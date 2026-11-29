@@ -17,6 +17,7 @@
 
 ## 第3段階：受験生テスト
 - `supabase/schema2.sql` … 匿名の利用計測・感想・運営ダッシュボード用。最後の行の合言葉を書き換えて実行
+- `supabase/schema3.sql` … 2つ目の部屋「放課後の教室」（30席）の席の並び。そのまま実行
 - テスターには `https://ouchanx.github.io/tomoshibi/?t=T01` のようにテスター番号つきURLを渡す
 - 運営ダッシュボード：`https://ouchanx.github.io/tomoshibi/admin.html`（合言葉で開く）
 - 計測は設定画面でオフにできる。名前・メール・位置情報は集めない

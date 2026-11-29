@@ -130,6 +130,17 @@ details.list summary{cursor:pointer;font-weight:700;font-size:14px;min-height:44
 .tt{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
 .tt td{padding:6px 4px;border-bottom:1px solid var(--line)}.tt td:last-child{text-align:right;white-space:nowrap;color:var(--soft)}
 .tt tr.brk td{color:var(--soft);font-size:13px}
+dialog{border:1px solid var(--line);border-radius:20px;background:var(--card);color:var(--ink);padding:20px;width:min(520px,calc(100vw - 24px));max-height:calc(100svh - 24px)}
+dialog::backdrop{background:rgba(10,6,20,.7)}
+dialog h2{font-size:19px;margin:0 0 8px}
+.stars{display:flex;gap:6px;margin-bottom:12px}.stars button{width:48px;height:48px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.05);font-size:22px;cursor:pointer;color:var(--soft)}
+.stars button[aria-pressed=true]{background:var(--lamp2);color:#2a1206;border-color:var(--lamp2)}
+.nps{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:3px;margin-bottom:4px}.nps button{min-height:44px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.05);font-size:13px;cursor:pointer;padding:0}
+.nps button[aria-pressed=true]{background:var(--lamp);color:#2a1206}
+.npsl{display:flex;justify-content:space-between;font-size:13px;color:var(--soft);margin-bottom:12px}
+.card.hi{border-color:var(--lamp);background:linear-gradient(160deg,#3a2546,var(--card))}
+.card.hi ol{margin:6px 0 0;padding-inline-start:1.3em;font-size:15px}
+.fbbtn{border:1px solid var(--line);background:none;border-radius:999px;min-height:40px;padding:0 14px;font-weight:700;font-size:14px;color:var(--lamp2);cursor:pointer}
 #sleep{position:fixed;inset:0;background:#000;z-index:50;display:grid;place-items:center;text-align:center;color:#6d6180;cursor:pointer}
 #sleep[hidden]{display:none}
 #sleep b{display:block;font-size:56px;font-weight:900;color:#8b6b4f;font-variant-numeric:tabular-nums}
@@ -147,6 +158,7 @@ details.list summary{cursor:pointer;font-weight:700;font-size:14px;min-height:44
     <a href="#exam" id="n-exam" data-i="navExam">受験</a>
     <a href="#prefs" id="n-prefs" data-i="navPrefs">せってい</a>
   </nav>
+  <button type="button" class="fbbtn" id="b-fb" data-i="fbBtn">感想を送る</button>
 </header>
 <main>
 <section class="view" id="v-room">
@@ -162,6 +174,8 @@ details.list summary{cursor:pointer;font-weight:700;font-size:14px;min-height:44
    <details class="list" id="list"><summary data-i="pickList">一覧から席を選ぶ</summary><div id="grids"></div></details>
   </div>
   <div>
+   <div class="card hi" id="onb" hidden></div>
+   <div class="card hi" id="ask" hidden></div>
    <div class="card" id="cdcard"></div>
    <div class="card">
     <h2 data-i="occTitle">いまの大図書館</h2>
@@ -259,6 +273,12 @@ details.list summary{cursor:pointer;font-weight:700;font-size:14px;min-height:44
    <div class="row" style="margin-top:12px"><label for="react" data-i="react">集中中にほかのアプリを見たら記録する</label><input type="checkbox" class="sw" id="react"></div>
   </div>
   <div class="card">
+   <h2 data-i="testTitle">テストへの協力</h2>
+   <div class="row"><label for="ana" data-i="anaL">使い方のデータを送る（匿名）</label><input type="checkbox" class="sw" id="ana"></div>
+   <p class="note" style="margin:6px 0 12px" data-i="anaHelp">開いた日、集中した時間、使った機能だけを送ります。名前・メール・位置情報は送りません。アプリを良くするためだけに使います。</p>
+   <label class="f" for="tester" data-i="testerL">テスター番号（招待URLから自動で入ります）</label><input type="text" id="tester" maxlength="16" autocomplete="off">
+  </div>
+  <div class="card">
    <h2 data-i="backup">バックアップ</h2>
    <p class="note" style="margin:0 0 10px" data-i="backupHelp">下の文字をコピーしてメモ等に保存してください。復元するときは貼り付けて「復元」を押します。</p>
    <textarea id="bk" spellcheck="false"></textarea>
@@ -268,6 +288,20 @@ details.list summary{cursor:pointer;font-weight:700;font-size:14px;min-height:44
  </div>
 </section>
 </main>
+<dialog id="fb" aria-labelledby="fbT">
+ <form method="dialog" id="fbForm">
+  <h2 id="fbT" data-i="fbTitle">ともしびの感想</h2>
+  <p class="f" data-i="fbQ1">使ってみて、どうでしたか？</p>
+  <div class="stars" id="fbStars" role="group"></div>
+  <p class="f" data-i="fbQ2">友達にすすめたいと思いますか？（0＝思わない、10＝とても思う）</p>
+  <div class="nps" id="fbNps" role="group"></div>
+  <div class="npsl"><span>0</span><span>10</span></div>
+  <label class="f" for="fbBody" data-i="fbQ3">よかったところ・困ったところ・ほしい機能（自由に）</label>
+  <textarea id="fbBody" maxlength="1000" style="font-family:inherit;font-size:16px"></textarea>
+  <p class="msg" id="fbMsg" aria-live="polite"></p>
+  <div class="acts"><button type="button" class="btn main" id="fbSend" data-i="fbSend">送る</button><button type="button" class="btn" id="fbClose" data-i="fbClose">閉じる</button></div>
+ </form>
+</dialog>
 <div id="sleep" hidden role="button" tabindex="0"><div><i></i><b id="sleepClock"></b><span data-i="sleepTap">集中中。タップでもどる</span></div></div>
 <script type="module">
 /* ================= i18n ================= */
@@ -290,6 +324,10 @@ you:"あなた",sample:"サンプル",tab:"別タブ",member:"利用者",focusFo
 m_sat:"{s} にすわりました。",m_left:"席を立ちました。",m_start:"机のランプがともりました。",m_pause:"一時停止中。5分たつと自動で再開します。",m_pauseOver:"5分たったので再開しました。",
 m_back:"おかえりなさい。席はそのままです。",m_break:"{m}分の灯りがともりました。{n}分休憩しましょう。",m_done:"{m}分の灯りがともりました。おつかれさま。",m_short:"1分未満だったので記録しませんでした。",m_breakEnd:"休憩おわり。もう1回やりますか？",
 m_taken:"その席はいま使われています。",m_blocked:"その席は、となりの人のひとり札で空けてあります。",m_soloNo:"両隣が空いているときだけ、ひとり札を出せます。",m_soloOn:"ひとり札を出しました。両隣には誰も座れません。",m_soloOff:"ひとり札をしまいました。",
+fbBtn:"感想を送る",fbTitle:"ともしびの感想",fbQ1:"使ってみて、どうでしたか？",fbQ2:"友達にすすめたいと思いますか？（0＝思わない、10＝とても思う）",fbQ3:"よかったところ・困ったところ・ほしい機能（自由に）",fbSend:"送る",fbClose:"閉じる",fbNeed:"星か文章のどちらかを入れてください。",fbThanks:"届きました。ありがとうございます！",fbQueued:"いまは送れないので、つながったときに送ります。ありがとうございます！",
+ask3:"3回の集中、おつかれさまでした。使ってみてどうですか？30秒で感想を送れます。",ask7:"使いはじめて1週間です。続けてみてどうですか？30秒で感想を送れます。",askGo:"感想を送る",askLater:"あとで",
+onbTitle:"はじめての方へ",onb1:"3Dの図書館で、好きな椅子をタップして席を選びます（「おまかせ」でもOK）",onb2:"科目を選んで「はじめる」。机のランプが橙にともります",onb3:"となりに座られたくないときは「ひとり札」を出せます",onbOk:"わかった",
+testTitle:"テストへの協力",anaL:"使い方のデータを送る（匿名）",anaHelp:"開いた日、集中した時間、使った機能だけを送ります。名前・メール・位置情報は送りません。アプリを良くするためだけに使います。",testerL:"テスター番号（招待URLから自動で入ります）",
 m_net:"通信できませんでした。少し待ってからもう一度どうぞ。",m_recover:"前回のセッションを、最後に保存した時点までで記録しました。",m_exam:"本番モードを始めました。最初は「{name}」です。",m_examEnd:"本番モードがすべて終わりました。おつかれさま。",m_examStop:"本番モードをやめました。",
 demoNoteOn:"「サンプル」の人は、人が少ない時間でも部屋がさみしく見えないように置いている見本です。それ以外は本物の利用者です。",demoNote:"プレビュー版のため、ほかの利用者は「サンプル」です。同じブラウザで別タブを開くと、タブ同士は実際に同期します。",
 today:"今日",streak:"連続日数",total:"これまでの合計",week:"この7日間",bySubj:"今週の科目別（月曜から）",goalHint:"目標時間は「せってい」の科目から決められます。",history:"最近の記録",
@@ -324,6 +362,10 @@ you:"You",sample:"Sample",tab:"Other tab",member:"Member",focusFor:"Focus {m} mi
 m_sat:"You sat down at {s}.",m_left:"You left your seat.",m_start:"Your desk lamp is lit.",m_pause:"Paused. It resumes by itself after 5 minutes.",m_pauseOver:"5 minutes passed, so it resumed.",
 m_back:"Welcome back. Your seat is still yours.",m_break:"{m} minutes of light added. Take a {n} min break.",m_done:"{m} minutes of light added. Nice work.",m_short:"Under a minute, so nothing was recorded.",m_breakEnd:"Break's over. One more round?",
 m_taken:"Someone is using that seat.",m_blocked:"That seat is kept free by a neighbour's solo card.",m_soloNo:"You can show a solo card only when both neighbours are free.",m_soloOn:"Solo card shown. Nobody can sit next to you.",m_soloOff:"Solo card put away.",
+fbBtn:"Send feedback",fbTitle:"Your thoughts on Tomoshibi",fbQ1:"How was it?",fbQ2:"Would you recommend it to a friend? (0 = no, 10 = definitely)",fbQ3:"What worked, what didn't, what you'd like (anything)",fbSend:"Send",fbClose:"Close",fbNeed:"Pick a star rating or write something.",fbThanks:"Received. Thank you!",fbQueued:"Can't send right now; it will go when you're back online. Thank you!",
+ask3:"Three focus sessions done. How is it going? Feedback takes 30 seconds.",ask7:"One week in. How is it going? Feedback takes 30 seconds.",askGo:"Send feedback",askLater:"Later",
+onbTitle:"First time here?",onb1:"Tap any chair in the 3D library to pick your seat (or let us choose)",onb2:"Pick a subject and press Start. Your desk lamp turns orange",onb3:"Don't want neighbours? Show a solo card",onbOk:"Got it",
+testTitle:"Helping with the test",anaL:"Send usage data (anonymous)",anaHelp:"Only the days you open the app, focus minutes and features used. No name, email or location. Used only to improve the app.",testerL:"Tester code (filled in from your invite link)",
 m_net:"Couldn't reach the server. Please try again shortly.",m_recover:"Your last session was recorded up to its last save.",m_exam:"Exam mode started. First: {name}.",m_examEnd:"Exam mode finished. Well done.",m_examStop:"Exam mode stopped.",
 demoNoteOn:"People marked Sample keep the hall from looking empty at quiet hours. Everyone else is a real person.",demoNote:"This is a preview, so the other people are samples. Open another tab in this browser and the two tabs really do sync.",
 today:"Today",streak:"Streak",total:"All time",week:"Last 7 days",bySubj:"This week by subject (from Monday)",goalHint:"Set weekly goals per subject in Settings.",history:"Recent sessions",
@@ -353,7 +395,9 @@ const TPL={tplUni:[["英語","English","lang"],["数学","Math","sci"],["国語"
 const lang0=(navigator.language||"ja").startsWith("ja")?"ja":"en";
 const P=Object.assign({lang:lang0,nick:"",color:COLORS[1],lp:false,react:true,dim:true,seat:-1,solo:false,id:uid()+uid(),
   subjects:[["英語","English","lang"],["数学","Math","sci"],["国語","Japanese","hum"],["その他","Other","other"]].map(([j,e,c])=>({id:uid(),name:lang0==="ja"?j:e,cat:c,goal:0})),
-  exams:[],curSubj:""},store.get("prefs",{}));
+  exams:[],curSubj:"",ana:true,tester:"",onboarded:false,asked3:false,asked7:false,firstDay:""},store.get("prefs",{}));
+{const q=new URLSearchParams(location.search).get("t");if(q&&/^[A-Za-z0-9_-]{1,16}$/.test(q))P.tester=q;}
+if(!P.firstDay)P.firstDay=new Date().toISOString().slice(0,10);
 const saveP=()=>store.set("prefs",P);saveP();
 let L=I18N[P.lang]||I18N.ja;
 const t=(k,v={})=>String(L[k]??I18N.ja[k]??k).replace(/\{(\w+)\}/g,(_,x)=>v[x]??"");
@@ -378,6 +422,8 @@ const saveSessions=()=>store.set("sessions",sessions);
 const dayKey=d=>{d=new Date(d);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const minsOn=k=>sessions.filter(s=>dayKey(s.start)===k).reduce((a,s)=>a+s.min,0);
 const record=(o)=>{sessions.push(o);saveSessions();Presence.upload?.(o)};
+/* anonymous usage events (opt-out in settings); queued locally, sent when online */
+const track=(name,props={})=>{if(!P.ana)return;const q=store.get("evq",[]);if(q.length>500)q.splice(0,100);q.push({name,props,at:new Date().toISOString()});store.set("evq",q);Presence.flush?.()};
 
 /* ================= timer ================= */
 const PAUSE_MAX=5*60e3,PAUSE_EVERY=25*60e3,MAX_WATCH=4*60,STALE=10*60e3;
@@ -393,8 +439,8 @@ function start(){
   if(P.seat<0&&!autoSeat())return;
   const sj=curSubj();P.curSubj=sj.id;saveP();
   S={phase:"focus",mode:S.mode,custom:S.custom,subj:sj.id,subjName:sj.name,cat:sj.cat,memo:$("memo").value.trim().slice(0,40),start:now(),acc:0,seg:now(),pauses:0,pausedMs:0,leaves:0};
-  saveS();msg("m_start");changed();Map3D.glowUp?.(P.seat)}
-function pause(){if(S.phase!=="focus"||pausesLeft()<1)return;S.acc+=now()-S.seg;S.phase="paused";S.pauseAt=now();S.pauses++;saveS();msg("m_pause");changed()}
+  saveS();msg("m_start");changed();Map3D.glowUp?.(P.seat);track("start",{mode:String(S.mode),min:S.mode?target():0,cat:S.cat})}
+function pause(){if(S.phase!=="focus"||pausesLeft()<1)return;S.acc+=now()-S.seg;S.phase="paused";S.pauseAt=now();S.pauses++;saveS();msg("m_pause");changed();track("pause",{n:S.pauses})}
 function resume(at,auto){const a=at||now();S.pausedMs+=a-S.pauseAt;S.phase="focus";S.seg=a;saveS();if(auto)msg("m_pauseOver");else $("msg").textContent="";changed()}
 function finish(complete){
   if(S.phase==="paused"){S.pausedMs+=now()-S.pauseAt;S.phase="focus";S.seg=now()}
@@ -402,7 +448,7 @@ function finish(complete){
   if(m>=1)record({id:S.start.toString(36),start:S.start,end:now(),min:m,subj:S.subj,subjName:S.subjName,cat:S.cat,memo:S.memo,mode:S.mode,pauses:S.pauses,pausedMin:Math.round(S.pausedMs/60e3),leaves:S.leaves,seat:P.seat});
   if(complete){const b=target()>=50?10:5;S={phase:"break",mode:S.mode,custom:S.custom,subj:S.subj,memo:S.memo,breakEnd:now()+b*60e3};msg("m_break",{m,n:b})}
   else{S={phase:"idle",mode:S.mode,custom:S.custom,subj:S.subj,memo:S.memo};m>=1?msg("m_done",{m}):msg("m_short")}
-  saveS();if(m>=1)Map3D.celebrate?.(P.seat);changed();if(curView==="log")renderLog();
+  saveS();if(m>=1)Map3D.celebrate?.(P.seat);changed();if(curView==="log")renderLog();track("finish",{min:m,complete:!!complete});renderAsk();
 }
 function skipBreak(){S={phase:"idle",mode:S.mode,custom:S.custom,subj:S.subj,memo:S.memo};saveS();msg("m_breakEnd");changed()}
 /* exam mode: real order and lengths of the Common Test */
@@ -416,18 +462,18 @@ const subjNameFor=k=>({eGeo:"地理歴史・公民",eSci:"理科",eJa:"国語",e
 function startExam(day,two,short){
   if(P.seat<0&&!autoSeat())return;
   S={phase:"exam",mode:S.mode,custom:S.custom,subj:S.subj,memo:S.memo,day,blocks:examBlocks(day,two,short),i:0,bStart:now(),start:now(),leaves:0};
-  saveS();msg("m_exam",{name:t(S.blocks[0].k)});location.hash="#room";changed();loop()}
+  saveS();track("exam_start",{day});msg("m_exam",{name:t(S.blocks[0].k)});location.hash="#room";changed();loop()}
 function recordBlock(b,st,en,partial){const m=Math.floor(Math.min(en-st,b.min*60e3)/60e3);if(b.brk||m<1)return;
   const name=P.lang==="ja"?subjNameFor(b.sub):t(b.sub);const sj=P.subjects.find(s=>s.name===name);
   record({id:st.toString(36)+"e",start:st,end:en,min:m,subj:sj?.id||"",subjName:name,cat:sj?.cat||b.cat,memo:t(b.k),mode:"exam",pauses:0,pausedMin:0,leaves:S.leaves,seat:P.seat,exam:1});Map3D.celebrate?.(P.seat)}
-function stopExam(){const b=S.blocks[S.i];if(b)recordBlock(b,S.bStart,now());S={phase:"idle",mode:S.mode,custom:S.custom,subj:S.subj,memo:S.memo};saveS();msg("m_examStop");changed()}
+function stopExam(){const b=S.blocks[S.i];if(b)recordBlock(b,S.bStart,now());S={phase:"idle",mode:S.mode,custom:S.custom,subj:S.subj,memo:S.memo};saveS();msg("m_examStop");changed();track("exam_end",{done:false})}
 function check(){
   if(S.phase==="paused"&&now()-S.pauseAt>=PAUSE_MAX)resume(S.pauseAt+PAUSE_MAX,true);
   if(S.phase==="focus"&&S.mode&&focusMs()>=target()*60e3)finish(true);
   if(S.phase==="focus"&&!S.mode&&focusMs()>=MAX_WATCH*60e3)finish(false);
   if(S.phase==="break"&&now()>=S.breakEnd){S={phase:"idle",mode:S.mode,custom:S.custom,subj:S.subj,memo:S.memo};saveS();msg("m_breakEnd");changed()}
   if(S.phase==="exam"){let moved=false;while(S.i<S.blocks.length&&now()>=S.bStart+S.blocks[S.i].min*60e3){const b=S.blocks[S.i],en=S.bStart+b.min*60e3;recordBlock(b,S.bStart,en);S.bStart=en;S.i++;moved=true}
-    if(S.i>=S.blocks.length){S={phase:"idle",mode:S.mode,custom:S.custom,subj:S.subj,memo:S.memo};msg("m_examEnd")}if(moved){saveS();Presence.push();Map3D.update?.()}}
+    if(S.i>=S.blocks.length){S={phase:"idle",mode:S.mode,custom:S.custom,subj:S.subj,memo:S.memo};msg("m_examEnd");track("exam_end",{done:true})}if(moved){saveS();Presence.push();Map3D.update?.()}}
 }
 const myPhase=()=>S.phase==="exam"?(S.blocks[S.i]?.brk?"break":"focus"):S.phase==="paused"?"break":S.phase;
 function renderTimer(){
@@ -457,7 +503,7 @@ setInterval(()=>{if(S.phase!=="idle")saveS()},30e3);
 /* leaving the page while focusing */
 document.addEventListener("visibilitychange",()=>{
   if(document.hidden){if(myPhase()==="focus"){S.hiddenAt=now();saveS()}clearTimeout(tick);Presence.push();return}
-  if(S.hiddenAt){const away=now()-S.hiddenAt;S.hiddenAt=0;if(away>30e3&&P.react&&S.phase!=="idle"){S.leaves=(S.leaves||0)+1;msg("m_back")}saveS()}
+  if(S.hiddenAt){const away=now()-S.hiddenAt;S.hiddenAt=0;if(away>30e3&&P.react&&S.phase!=="idle"){S.leaves=(S.leaves||0)+1;msg("m_back");track("away",{sec:Math.round(away/1000)})}saveS()}
   loop();Presence.push();wake();
 });
 /* dim screen after 60 s untouched while focusing (OLED black saves power) */
@@ -507,7 +553,12 @@ const Presence={
       else if(data==="ok"&&P.solo){P.solo=false;saveP();msg("m_soloNo");changed()}},300)},
   /* records: kept locally first, sent when online (offline-safe outbox) */
   upload(o){const q=store.get("outbox",[]);q.push(o);store.set("outbox",q);this.flush()},
-  async flush(){if(!this.online||!navigator.onLine)return;const q=store.get("outbox",[]);if(!q.length)return;
+  flushing:false,
+  async flush(){if(!this.online||!navigator.onLine||this.flushing)return;this.flushing=true;
+    try{const ev=store.get("evq",[]);if(ev.length){const {error}=await this.sb.from("events").insert(ev.map(e=>({tester:P.tester||"",name:e.name,props:e.props,created_at:e.at})));if(!error)store.set("evq",store.get("evq",[]).slice(ev.length))}
+      const fq=store.get("fbq",[]);if(fq.length){const {error}=await this.sb.from("feedback").insert(fq);if(!error)store.set("fbq",[])}
+      await this.flushSessions()}finally{this.flushing=false}},
+  async flushSessions(){const q=store.get("outbox",[]);if(!q.length)return;
     const rows=q.map(o=>({id:o.id,started_at:new Date(o.start).toISOString(),ended_at:new Date(o.end).toISOString(),minutes:o.min,subject:(o.subjName||"").slice(0,16),category:o.cat||"other",memo:(o.memo||"").slice(0,40),mode:String(o.mode??""),pauses:o.pauses||0,paused_minutes:o.pausedMin||0,leaves:o.leaves||0,seat:o.seat??null,exam:!!o.exam}));
     const {error}=await this.sb.from("sessions").upsert(rows,{onConflict:"user_id,id",ignoreDuplicates:true});if(!error)store.set("outbox",[])}
 };
@@ -542,7 +593,7 @@ async function sit(i){seating();if(occ[i]&&occ[i].kind!=="me"){msg("m_taken");re
   if(P.seat!==i){const r=await Presence.claim(i,solo);if(r==="taken"||r==="blocked"){msg(r==="blocked"?"m_blocked":"m_taken");changed();return}if(r==="error"){msg("m_net");return}solo=r==="ok_solo";P.seat=i;P.solo=solo}
   sel=i;saveP();msg("m_sat",{s:seatName(i)});Presence.push();changed();Map3D.focus?.(i)}
 function leave(){if(S.phase==="exam")stopExam();else if(S.phase==="focus"||S.phase==="paused")finish(false);P.seat=-1;P.solo=false;saveP();msg("m_left");Presence.leave();changed()}
-function toggleSolo(){if(P.seat<0)return;if(!P.solo){const busy=SEATS[P.seat].nb.some(j=>occ[j]&&occ[j].kind!=="sample");if(busy){msg("m_soloNo");return}P.solo=true;msg("m_soloOn")}else{P.solo=false;msg("m_soloOff")}saveP();Presence.push();changed()}
+function toggleSolo(){if(P.seat<0)return;if(!P.solo){const busy=SEATS[P.seat].nb.some(j=>occ[j]&&occ[j].kind!=="sample");if(busy){msg("m_soloNo");return}P.solo=true;msg("m_soloOn");track("solo_on")}else{P.solo=false;msg("m_soloOff")}saveP();Presence.push();changed()}
 $("b-sit").onclick=()=>sit(sel);$("b-auto").onclick=()=>{autoSeat()};$("b-leave").onclick=leave;$("b-solo").onclick=toggleSolo;
 function select(i){sel=i;renderPanel();Map3D.update?.()}
 const daysTo=d=>Math.round((new Date(d+"T00:00:00")-new Date(dayKey(now())+"T00:00:00"))/864e5);
@@ -724,7 +775,7 @@ $("b-addEx").onclick=()=>{const n=$("exName").value.trim().slice(0,24),d=$("exDa
 $("exams").onclick=e=>{const b=e.target.closest("button[data-del]");if(!b)return;P.exams=P.exams.filter(x=>x.id!==b.dataset.del);saveP();renderExam();renderCountdown()};
 /* ================= settings ================= */
 function renderPrefs(){
-  $("lang").value=P.lang;$("nick").value=P.nick;$("lp").checked=P.lp;$("react").checked=P.react;$("dim").checked=P.dim;
+  $("lang").value=P.lang;$("nick").value=P.nick;$("ana").checked=P.ana;$("tester").value=P.tester;$("lp").checked=P.lp;$("react").checked=P.react;$("dim").checked=P.dim;
   $("colors").innerHTML=COLORS.map(c=>`<button type="button" data-c="${c}" style="background:${c}" aria-label="${c}" aria-pressed="${P.color===c}"></button>`).join("");
   $("sjCat").innerHTML=Object.entries(CATS).map(([k,[n]])=>`<option value="${k}">${esc(t(n))}</option>`).join("");
   $("subjList").innerHTML=P.subjects.map(s=>`<li><i style="width:10px;height:10px;border-radius:50%;flex:none;background:${catCol(s.cat)}"></i><span class="nm">${esc(s.name)} <span style="color:var(--soft);font-size:13px">${esc(t(CATS[s.cat]?.[0]||"catOther"))}</span></span><input type="number" min="0" max="6000" step="30" value="${+s.goal||0}" data-goal="${esc(s.id)}" aria-label="${esc(s.name)}"><button type="button" data-rm="${esc(s.id)}">${esc(t("del"))}</button></li>`).join("");
@@ -736,10 +787,12 @@ $("subjList").addEventListener("change",e=>{const id=e.target.dataset.goal;if(!i
 $("subjList").addEventListener("click",e=>{const b=e.target.closest("button[data-rm]");if(!b||P.subjects.length<=1)return;P.subjects=P.subjects.filter(s=>s.id!==b.dataset.rm);subjChanged()});
 $("b-addSj").onclick=()=>{const n=$("sjName").value.trim().slice(0,16);if(!n||P.subjects.some(s=>s.name===n))return;P.subjects.push({id:uid(),name:n,cat:$("sjCat").value,goal:0});$("sjName").value="";subjChanged()};
 $("tpls").onclick=e=>{const b=e.target.closest("button[data-tpl]");if(!b)return;let n=0;for(const[j,en,c]of TPL[b.dataset.tpl]){const nm=P.lang==="ja"?j:en;if(!P.subjects.some(s=>s.name===nm)){P.subjects.push({id:uid(),name:nm,cat:c,goal:0});n++}}subjChanged();$("bkmsg").textContent="";$("sjName").placeholder=t("sjAdded",{n})};
-$("lang").onchange=e=>{P.lang=e.target.value;saveP();applyI18n();renderMaps();changed();show()};
+$("lang").onchange=e=>{P.lang=e.target.value;saveP();applyI18n();renderMaps();changed();show();renderOnb();renderAsk()};
 $("nick").oninput=e=>{P.nick=e.target.value.trim().slice(0,12);saveP();Presence.push();changed()};
 $("lp").onchange=e=>{P.lp=e.target.checked;saveP();Map3D.lowPower?.()};
 $("react").onchange=e=>{P.react=e.target.checked;saveP()};
+$("ana").onchange=e=>{P.ana=e.target.checked;saveP();if(!P.ana)store.set("evq",[])};
+$("tester").onchange=e=>{const v=e.target.value.trim();P.tester=/^[A-Za-z0-9_-]{0,16}$/.test(v)?v:P.tester;e.target.value=P.tester;saveP()};
 $("dim").onchange=e=>{P.dim=e.target.checked;saveP();wake()};
 $("colors").onclick=e=>{const b=e.target.closest("button");if(!b)return;P.color=b.dataset.c;saveP();renderPrefs();Presence.push();changed()};
 $("b-copy").onclick=async()=>{try{await navigator.clipboard.writeText($("bk").value);$("bkmsg").textContent=t("copied")}catch(e){$("bk").select();$("bkmsg").textContent=t("copyFail")}};
@@ -750,6 +803,27 @@ $("b-restore").onclick=()=>{try{const d=JSON.parse($("bk").value);if(!d||!Array.
   if(Array.isArray(d.exams))for(const e of d.exams)if(e&&/^\d{4}-\d{2}-\d{2}$/.test(e.date)&&P.exams.length<5&&!P.exams.some(x=>x.name===e.name&&x.date===e.date))P.exams.push({id:uid(),name:String(e.name).slice(0,24),date:e.date});
   saveP();renderSubjSelect();$("bkmsg").textContent=t("restored",{n});renderPrefs()}
   catch(e){$("bkmsg").textContent=t("badBackup")}};
+/* ================= feedback, onboarding, gentle asks ================= */
+let fbR=0,fbN=-1,fbTrig="manual";
+function openFb(trig){fbTrig=trig;fbR=0;fbN=-1;$("fbBody").value="";$("fbMsg").textContent="";drawFb();track("feedback_open",{trig});try{$("fb").showModal()}catch(e){$("fb").setAttribute("open","")}}
+function drawFb(){$("fbStars").innerHTML=[1,2,3,4,5].map(n=>`<button type="button" data-r="${n}" aria-pressed="${n<=fbR}" aria-label="${n}">★</button>`).join("");
+  $("fbNps").innerHTML=[...Array(11).keys()].map(n=>`<button type="button" data-n="${n}" aria-pressed="${n===fbN}">${n}</button>`).join("")}
+$("fbStars").onclick=e=>{const b=e.target.closest("button");if(b){fbR=+b.dataset.r;drawFb()}};
+$("fbNps").onclick=e=>{const b=e.target.closest("button");if(b){fbN=+b.dataset.n;drawFb()}};
+$("fbClose").onclick=()=>$("fb").close?.()??$("fb").removeAttribute("open");
+$("b-fb").onclick=()=>openFb("manual");
+$("fbSend").onclick=async()=>{const body=$("fbBody").value.trim().slice(0,1000);if(!fbR&&!body){$("fbMsg").textContent=t("fbNeed");return}
+  const row={tester:P.tester||"",name:(P.nick||"").slice(0,12),rating:fbR||null,recommend:fbN>=0?fbN:null,body,trigger:fbTrig};
+  if(Presence.online&&navigator.onLine){const {error}=await Presence.sb.from("feedback").insert(row);if(!error){$("fbMsg").textContent=t("fbThanks");setTimeout(()=>$("fb").close?.(),1400);return}}
+  const q=store.get("fbq",[]);q.push(row);store.set("fbq",q);$("fbMsg").textContent=t("fbQueued");setTimeout(()=>$("fb").close?.(),1800)};
+function renderOnb(){const el=$("onb");el.hidden=P.onboarded;if(P.onboarded)return;
+  el.innerHTML=`<h2>${esc(t("onbTitle"))}</h2><ol><li>${esc(t("onb1"))}</li><li>${esc(t("onb2"))}</li><li>${esc(t("onb3"))}</li></ol><div class="acts"><button type="button" class="btn main" id="onbOk">${esc(t("onbOk"))}</button></div>`;
+  $("onbOk").onclick=()=>{P.onboarded=true;saveP();renderOnb()}}
+function renderAsk(){const el=$("ask"),done=sessions.length,days=Math.floor((Date.now()-Date.parse(P.firstDay))/864e5);
+  const k=!P.asked3&&done>=3?"ask3":!P.asked7&&days>=7&&done>=1?"ask7":"";el.hidden=!k;if(!k)return;
+  el.innerHTML=`<p style="margin:0">${esc(t(k))}</p><div class="acts"><button type="button" class="btn main" id="askGo">${esc(t("askGo"))}</button><button type="button" class="btn" id="askNo">${esc(t("askLater"))}</button></div>`;
+  const mark=()=>{P[k==="ask3"?"asked3":"asked7"]=true;saveP();el.hidden=true};
+  $("askGo").onclick=()=>{mark();openFb(k)};$("askNo").onclick=mark}
 /* ================= routing & boot ================= */
 let curView="room";const VIEWS=["room","log","exam","prefs"];
 function show(){const v=(location.hash||"#room").slice(1);curView=VIEWS.includes(v)?v:"room";
@@ -760,7 +834,7 @@ applyI18n();renderMaps();renderSubjSelect();Ambient.build();
 $("memo").value=S.memo||"";$("custom").value=S.custom||40;
 /* crash recovery: if the last save is older than 10 minutes, close the session at that save */
 if(S.phase!=="idle"&&S.phase!=="break"&&S.hb&&Date.now()-S.hb>STALE){NOW=S.hb;check();if(S.phase==="exam")stopExam();else if(S.phase!=="idle"&&S.phase!=="break")finish(false);NOW=null;S={phase:"idle",mode:S.mode,custom:S.custom,subj:S.subj,memo:S.memo};saveS();msg("m_recover")}
-Presence.init();show();changed();loop();wake();
+Presence.init();show();changed();loop();wake();renderOnb();renderAsk();track("open",{lang:P.lang,w:innerWidth});
 build3D();
 </script>
 </body>

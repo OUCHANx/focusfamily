@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>ともしび 運営ダッシュボード</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<script src="config.js"></script>
+<style>
+/* VOICE plain operator's sheet: is the 30-person test working?
+   IDEA the test's own success line (10 of 30 open every day for two weeks) as the headline figure
+   PICTURE a 14-day bar chart of daily users, then one row per tester with 14 day-dots
+   COLOUR plum night, lantern orange for "opened that day", green for success
+   TYPE Zen Maru Gothic
+   LAYOUT pass form, KPI row, chart, tester table, feedback list */
+:root{color-scheme:dark;--bg:#1d1530;--card:#281e3c;--line:rgba(244,236,255,.1);--ink:#f4ecff;--soft:#b8acc9;--lamp:#ff8a3d;--lamp2:#ffc46b;--green:#7fd28f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Maru Gothic",system-ui,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:20px max(3vw,14px) 40px}
+h1{font-size:clamp(24px,4vw,34px);margin:0 0 4px;line-height:1.2}
+h2{font-size:17px;margin:0 0 8px}
+.sub{color:var(--soft);font-size:14px;margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin-bottom:12px}
+form{display:flex;gap:8px;flex-wrap:wrap}
+input{flex:1 1 220px;min-height:44px;font:inherit;font-size:16px;color:inherit;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+button{min-height:44px;border-radius:999px;border:1px solid var(--lamp);background:var(--lamp);color:#2a1206;font:inherit;font-weight:700;padding:0 22px;cursor:pointer}
+button.ghost{background:none;color:var(--ink);border-color:var(--line)}
+:is(button,input):focus-visible{outline:2px solid var(--lamp2);outline-offset:2px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:12px}
+@media(max-width:700px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpis .card{margin:0}.k{color:var(--soft);font-size:13px;margin:0}.v{font-size:clamp(28px,5vw,40px);font-weight:900;line-height:1.1;margin:4px 0 0;white-space:nowrap}.v small{font-size:15px;color:var(--soft);font-weight:500;margin-inline-start:4px}
+.goal .v{color:var(--green)}
+.chart{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;align-items:end;height:160px;margin-top:8px}
+.chart div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:12px;color:var(--soft)}
+.chart i{display:block;width:100%;background:var(--lamp);border-radius:4px 4px 0 0;min-height:2px}
+.chart b{font-size:12px;color:var(--ink);font-weight:700}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{color:var(--soft);font-weight:700;font-size:13px}
+td.n,th.n{text-align:right}
+.dots{display:flex;gap:2px}.dots i{width:9px;height:9px;border-radius:2px;background:rgba(255,255,255,.08)}.dots i.on{background:var(--lamp)}.dots i.fut{background:transparent;border:1px dashed rgba(255,255,255,.12)}
+.ok{color:var(--green);font-weight:700}
+.fb{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.fb li{background:rgba(255,255,255,.04);border-radius:12px;padding:10px 12px}
+.fb .m{font-size:13px;color:var(--soft)}
+.fb p{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.err{color:var(--lamp2);font-size:14px;min-height:1.4em;margin:8px 0 0}
+.note{color:var(--soft);font-size:13px}
+</style>
+</head>
+<body>
+<main>
+ <h1>ともしび テスト状況</h1>
+ <p class="sub">目標：テスターのうち10人以上が、使い始めてから14日間毎日開くこと。</p>
+ <div class="card" id="login">
+  <form id="f"><input type="password" id="pass" placeholder="運営の合言葉" autocomplete="current-password" aria-label="運営の合言葉"><button>開く</button></form>
+  <p class="err" id="err" aria-live="polite"></p>
+ </div>
+ <div id="out" hidden>
+  <div class="kpis">
+   <div class="card goal"><p class="k">14日間毎日（目標10人）</p><p class="v" id="k1"></p></div>
+   <div class="card"><p class="k">いまのところ毎日開いている</p><p class="v" id="k2"></p></div>
+   <div class="card"><p class="k">今日開いた人</p><p class="v" id="k3"></p></div>
+   <div class="card"><p class="k">テスター番号つきの人 / 全体</p><p class="v" id="k4"></p></div>
+  </div>
+  <div class="card"><h2>この14日間、毎日開いた人数</h2><div class="chart" id="chart"></div></div>
+  <div class="card"><h2>テスターごと（左から使い始めの日、橙＝開いた日）</h2><div class="scroll"><table id="people"></table></div>
+   <p class="note">名前は図書館での表示名です。番号のない人は、招待URL以外から来た人です。</p></div>
+  <div class="card"><h2>感想（新しい順）</h2><ul class="fb" id="fbs"></ul></div>
+  <button class="ghost" id="reload">更新</button> <span class="note" id="gen"></span>
+ </div>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const C=window.TOMOSHIBI_CONFIG||{};
+let pass="";try{pass=sessionStorage.getItem("tmsb-admin")||""}catch(e){}
+async function load(){
+  $("err").textContent="";
+  const r=await fetch(C.supabaseUrl+"/rest/v1/rpc/admin_stats",{method:"POST",headers:{apikey:C.supabaseKey,Authorization:"Bearer "+C.supabaseKey,"Content-Type":"application/json"},body:JSON.stringify({p_pass:pass})}).catch(()=>null);
+  if(!r||!r.ok){$("err").textContent="読み込めませんでした（"+(r?r.status:"通信エラー")+"）。schema2.sql を実行済みか確認してください。";return}
+  const d=await r.json();
+  if(d.error){$("err").textContent="合言葉が違います。";$("out").hidden=true;$("login").hidden=false;return}
+  try{sessionStorage.setItem("tmsb-admin",pass)}catch(e){}
+  $("login").hidden=true;$("out").hidden=false;render(d);
+}
+function render(d){
+  $("k1").innerHTML=`${d.streak14}<small>人</small>`;$("k2").innerHTML=`${d.on_track}<small>人</small>`;$("k3").innerHTML=`${d.active_today}<small>人</small>`;$("k4").innerHTML=`${d.testers}<small>/ ${d.users}人</small>`;
+  const days=[...Array(14)].map((_,i)=>{const x=new Date(Date.now()+9*36e5);x.setUTCDate(x.getUTCDate()-13+i);return x.toISOString().slice(0,10)});
+  const by=Object.fromEntries((d.daily||[]).map(x=>[x.d,x])),mx=Math.max(1,...days.map(k=>by[k]?.users||0));
+  $("chart").innerHTML=days.map(k=>{const u=by[k]?.users||0;return `<div title="${esc(k)}：${u}人・${by[k]?.minutes||0}分"><b>${u}</b><i style="height:${(u/mx*80).toFixed(0)}%"></i>${esc(+k.slice(8))}</div>`}).join("");
+  const today=days[13];
+  $("people").innerHTML=`<thead><tr><th>番号</th><th>名前</th><th>開始日</th><th>14日間</th><th class="n">開いた日</th><th class="n">合計</th><th class="n">今日</th><th>最後</th></tr></thead><tbody>`+
+   (d.people||[]).map(p=>{const start=new Date(p.first_day+"T00:00:00Z");const dots=[...Array(14)].map((_,i)=>{const x=new Date(start);x.setUTCDate(x.getUTCDate()+i);const k=x.toISOString().slice(0,10);return `<i class="${k>today?"fut":""}"></i>`});
+     return `<tr><td>${esc(p.tester||"—")}</td><td>${esc(p.name||p.id)}</td><td>${esc(p.first_day.slice(5))}</td><td><span class="dots">${dots.join("")}</span></td><td class="n ${p.d14>=14?"ok":""}">${p.d14} / ${p.days_since}</td><td class="n">${Math.round(p.minutes/6)/10}時間</td><td class="n">${p.today}分</td><td>${esc(p.last_day.slice(5))}</td></tr>`}).join("")+"</tbody>";
+  $("fbs").innerHTML=(d.feedback||[]).map(f=>`<li><div class="m">${esc(new Date(f.at).toLocaleString("ja-JP"))}・${esc(f.tester||"番号なし")}${f.name?"・"+esc(f.name):""}・${f.rating?"★".repeat(f.rating):"評価なし"}${f.recommend!=null?"・すすめたい度 "+esc(f.recommend):""}・${esc(f.trigger)}</div>${f.body?`<p>${esc(f.body)}</p>`:""}</li>`).join("")||`<li class="note">まだ感想はありません。</li>`;
+  $("gen").textContent="更新："+new Date(d.generated_at).toLocaleString("ja-JP");
+  paintDots(d);
+}
+function paintDots(d){const rows=$("people").tBodies[0].rows;(d.people||[]).forEach((p,i)=>{const set=new Set(p.days||[]);const start=new Date(p.first_day+"T00:00:00Z");[...rows[i].querySelectorAll(".dots i")].forEach((el,j)=>{const x=new Date(start);x.setUTCDate(x.getUTCDate()+j);if(set.has(x.toISOString().slice(0,10)))el.classList.add("on")})})}
+$("f").onsubmit=e=>{e.preventDefault();pass=$("pass").value;load()};
+$("reload").onclick=load;
+if(pass)load();
+}
+</script>
+</body>
+</html>

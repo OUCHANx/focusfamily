@@ -286,7 +286,7 @@ start:"はじめる",startNeedSeat:"空席にすわってはじめる",pause:"�
 mCustom:"カスタム",mWatch:"測るだけ",min:"{n}分",
 phIdle:"じゅんび中",phFocus:"集中中",phPaused:"一時停止中",phBreak:"休憩中",phExam:"本番モード {d}日目 {i}/{n}",
 subIdle:"時間と科目を選んで「はじめる」",subWatch:"測るだけ：おわるまでカウント",subPaused:"あと {t} で自動で再開（止めた時間は記録に入りません）",subBreak:"休憩が終わったら、またやろう",subExam:"{name}　次：{next}",subExamLast:"{name}　これで最後",
-you:"あなた",sample:"サンプル",tab:"別タブ",focusFor:"集中 {m}分",onBreak:"休憩中",idle:"準備中",soloTag:"ひとり札",
+you:"あなた",sample:"サンプル",tab:"別タブ",member:"利用者",focusFor:"集中 {m}分",onBreak:"休憩中",idle:"準備中",soloTag:"ひとり札",
 m_sat:"{s} にすわりました。",m_left:"席を立ちました。",m_start:"机のランプがともりました。",m_pause:"一時停止中。5分たつと自動で再開します。",m_pauseOver:"5分たったので再開しました。",
 m_back:"おかえりなさい。席はそのままです。",m_break:"{m}分の灯りがともりました。{n}分休憩しましょう。",m_done:"{m}分の灯りがともりました。おつかれさま。",m_short:"1分未満だったので記録しませんでした。",m_breakEnd:"休憩おわり。もう1回やりますか？",
 m_taken:"その席はいま使われています。",m_blocked:"その席は、となりの人のひとり札で空けてあります。",m_soloNo:"両隣が空いているときだけ、ひとり札を出せます。",m_soloOn:"ひとり札を出しました。両隣には誰も座れません。",m_soloOff:"ひとり札をしまいました。",
@@ -320,7 +320,7 @@ start:"Start",startNeedSeat:"Take a free seat and start",pause:"Pause ({n} left)
 mCustom:"Custom",mWatch:"Stopwatch",min:"{n} min",
 phIdle:"Getting ready",phFocus:"Focusing",phPaused:"Paused",phBreak:"On a break",phExam:"Exam mode · day {d} · {i}/{n}",
 subIdle:"Pick a length and subject, then Start",subWatch:"Stopwatch: counts up until you finish",subPaused:"Resumes in {t} (paused time isn't counted)",subBreak:"When the break is over, let's go again",subExam:"{name} · next: {next}",subExamLast:"{name} · last one",
-you:"You",sample:"Sample",tab:"Other tab",focusFor:"Focus {m} min",onBreak:"On a break",idle:"Getting ready",soloTag:"Solo",
+you:"You",sample:"Sample",tab:"Other tab",member:"Member",focusFor:"Focus {m} min",onBreak:"On a break",idle:"Getting ready",soloTag:"Solo",
 m_sat:"You sat down at {s}.",m_left:"You left your seat.",m_start:"Your desk lamp is lit.",m_pause:"Paused. It resumes by itself after 5 minutes.",m_pauseOver:"5 minutes passed, so it resumed.",
 m_back:"Welcome back. Your seat is still yours.",m_break:"{m} minutes of light added. Take a {n} min break.",m_done:"{m} minutes of light added. Nice work.",m_short:"Under a minute, so nothing was recorded.",m_breakEnd:"Break's over. One more round?",
 m_taken:"Someone is using that seat.",m_blocked:"That seat is kept free by a neighbour's solo card.",m_soloNo:"You can show a solo card only when both neighbours are free.",m_soloOn:"Solo card shown. Nobody can sit next to you.",m_soloOff:"Solo card put away.",
@@ -558,7 +558,7 @@ function renderPanel(){
   if(sel<0){$("seatname").textContent=t("pickSeat");$("seatst").textContent=t("pickSeatSub")}
   else{$("seatname").textContent=seatName(sel);
     $("seatst").innerHTML=!o?(blocked.has(sel)?`<span class="solo">${esc(t("blocked"))}</span>`:`<span class="free">${esc(t("free"))}</span>`):o.kind==="me"?esc(t("mine"))+(P.solo?` <span class="solo">${esc(t("soloTag"))}</span>`:""):
-      `${esc(o.name)}（${esc(o.kind==="tab"?t("tab"):t("sample"))}）・${esc(o.task||"")}・${esc(o.phase==="focus"?(o.since?t("focusFor",{m:Math.max(1,Math.floor((now()-o.since)/60e3))}):t("phFocus")):o.phase==="break"?t("onBreak"):t("idle"))}${o.solo?` <span class="solo">${esc(t("soloTag"))}</span>`:""}`}
+      `${esc(o.name)}（${esc(o.kind==="tab"?(Presence.online?t("member"):t("tab")):t("sample"))}）・${esc(o.task||"")}・${esc(o.phase==="focus"?(o.since?t("focusFor",{m:Math.max(1,Math.floor((now()-o.since)/60e3))}):t("phFocus")):o.phase==="break"?t("onBreak"):t("idle"))}${o.solo?` <span class="solo">${esc(t("soloTag"))}</span>`:""}`}
   $("b-sit").hidden=!(sel>=0&&!o&&!blocked.has(sel));$("b-auto").hidden=P.seat>=0;$("b-leave").hidden=P.seat<0;
   $("b-solo").hidden=P.seat<0||SEATS[P.seat].zone==="booth";$("b-solo").textContent=P.solo?t("soloOff"):t("soloOn");
   $("grids").innerHTML=[["win","zWin"],["hall","zHall"],["booth","zBooth"]].map(([z,k])=>`<p class="f">${esc(t(k))}</p><div class="grid">`+SEATS.map((s,i)=>s.zone!==z?"":`<button type="button" data-s="${i}" class="${occ[i]?(occ[i].kind==="me"?"me":"taken"):blocked.has(i)?"blk":""}" aria-pressed="${sel===i}" aria-label="${esc(seatName(i))}">${s.zone==="hall"?s.lbl.t+"-"+s.lbl.n:s.lbl.n}</button>`).join("")+`</div>`).join("");

@@ -335,7 +335,7 @@ const I18N={
 ja:{appName:"ともしび",tagline:"勉強した時間が、町の灯りになる。",navRoom:"へや",navLog:"きろく",navExam:"受験",navPrefs:"せってい",
 loading:"図書館を準備しています…",noGL:"この端末では3D表示ができませんでした。下の一覧から席を選べます。",hint:"ドラッグで回転・ピンチで拡大・席をタップ",viewAll:"全体",viewMine:"自分の席",
 lgFocus:"集中中",lgBreak:"休憩中",lgSolo:"ひとり札（両隣は空席のまま）",lgFree:"座れる席",pickList:"一覧から席を選ぶ",
-mapGrand:"ともしび大図書館",mapGrandSub:"100席・吹き抜けの本棚",mapClass:"放課後の教室",mapClassSub:"30席・夕焼けの窓",mapSoon:"準備中",occTitleC:"いまの放課後の教室",occSubC:"/ 30席・{f}人が集中中",zCwin:"窓側",zCmid:"まんなか",zCdoor:"廊下側",seatCwin:"教室・窓側 {n}",seatCmid:"教室・まんなか {n}",seatCdoor:"教室・廊下側 {n}",board1:"今日もおつかれさま",board2:"あと少し、いっしょにがんばろう",boardDate:"{m}月{d}日",boardDuty:"日直　ともる",m_moved:"{m}に移動しました。好きな席を選んでね。",m_moveExam:"本番モードの途中は移動できません。",
+mapGrand:"ともしび大図書館",mapGrandSub:"100席・吹き抜けの本棚",mapClass:"放課後の教室",mapClassSub:"30席・夕焼けの窓",mapSoon:"準備中",occTitleC:"いまの放課後の教室",occSubC:"/ 30席・{f}人が集中中",zCwin:"窓側",zCmid:"まんなか",zCdoor:"廊下側",seatCwin:"教室・窓側 {n}",seatCmid:"教室・まんなか {n}",seatCdoor:"教室・廊下側 {n}",board1:"今日もおつかれさま",board2:"あと少し、いっしょにがんばろう",boardDate:"{m}月{d}日",boardDuty:"日直　ともる",mottoT:"学級目標",motto:"毎日ひとつ、灯りをともす",m_moved:"{m}に移動しました。好きな席を選んでね。",m_moveExam:"本番モードの途中は移動できません。",
 occTitle:"いまの大図書館",occSub:"/ 100席・{f}人が集中中",zWin:"窓辺の席",zHall:"長テーブル",zBooth:"個室ブース",
 seatWin:"窓辺の席 {n}",seatHall:"長テーブル{t}・{n}番",seatBooth:"個室ブース {n}",
 pickSeat:"席を選んでください",pickSeatSub:"3Dの椅子をタップするか、一覧から選べます。",free:"空いています",mine:"あなたの席です",blocked:"ひとり札で空けてある席です（座れません）",
@@ -381,7 +381,7 @@ tasks:["英語","数学","国語","物理","化学","日本史","世界史","生
 en:{appName:"Tomoshibi",tagline:"Your study time lights up the town.",navRoom:"Hall",navLog:"Records",navExam:"Exams",navPrefs:"Settings",
 loading:"Opening the library…",noGL:"3D isn't available on this device. You can pick a seat from the list below.",hint:"Drag to rotate · pinch to zoom · tap a seat",viewAll:"Overview",viewMine:"My seat",
 lgFocus:"Focusing",lgBreak:"On a break",lgSolo:"Solo card (both neighbours kept free)",lgFree:"Free seat",pickList:"Pick a seat from a list",
-mapGrand:"Tomoshibi Grand Library",mapGrandSub:"100 seats · walls of books",mapClass:"After-school Classroom",mapClassSub:"30 seats · sunset windows",mapSoon:"Coming soon",occTitleC:"The classroom right now",occSubC:"/ 30 seats · {f} focusing",zCwin:"Window side",zCmid:"Middle",zCdoor:"Hallway side",seatCwin:"Classroom · window side {n}",seatCmid:"Classroom · middle {n}",seatCdoor:"Classroom · hallway side {n}",board1:"Great work today",board2:"A little more, together",boardDate:"{m}/{d}",boardDuty:"On duty: Tomoru",m_moved:"You moved to the {m}. Pick any seat.",m_moveExam:"Rooms cannot be changed during exam mode.",
+mapGrand:"Tomoshibi Grand Library",mapGrandSub:"100 seats · walls of books",mapClass:"After-school Classroom",mapClassSub:"30 seats · sunset windows",mapSoon:"Coming soon",occTitleC:"The classroom right now",occSubC:"/ 30 seats · {f} focusing",zCwin:"Window side",zCmid:"Middle",zCdoor:"Hallway side",seatCwin:"Classroom · window side {n}",seatCmid:"Classroom · middle {n}",seatCdoor:"Classroom · hallway side {n}",board1:"Great work today",board2:"A little more, together",boardDate:"{m}/{d}",boardDuty:"On duty: Tomoru",mottoT:"Class motto",motto:"Light one lamp every day",m_moved:"You moved to the {m}. Pick any seat.",m_moveExam:"Rooms cannot be changed during exam mode.",
 occTitle:"The library right now",occSub:"/ 100 seats · {f} focusing",zWin:"Window seats",zHall:"Long tables",zBooth:"Private booths",
 seatWin:"Window seat {n}",seatHall:"Table {t} · seat {n}",seatBooth:"Private booth {n}",
 pickSeat:"Choose a seat",pickSeatSub:"Tap a chair in 3D, or pick from the list.",free:"Free",mine:"This is your seat",blocked:"Kept free by a neighbour's solo card",
@@ -694,34 +694,57 @@ async function switchMap(id){if(id===P.map||!MAPS[id]||switching)return;if(S.pha
 const Map3D={};
 async function build3D(){
   let THREE,OrbitControls;
-  try{THREE=await import("three");({OrbitControls}=await import("three/addons/controls/OrbitControls.js"))}catch(e){return fail()}
+  let FX={},mergeGeometries,RoomEnvironment;const HQ=!P.lp;
+  try{THREE=await import("three");({OrbitControls}=await import("three/addons/controls/OrbitControls.js"));({mergeGeometries}=await import("three/addons/utils/BufferGeometryUtils.js"));
+    if(HQ){[{EffectComposer:FX.EffectComposer},{RenderPass:FX.RenderPass},{UnrealBloomPass:FX.UnrealBloomPass},{OutputPass:FX.OutputPass},{RoomEnvironment}]=await Promise.all(["postprocessing/EffectComposer","postprocessing/RenderPass","postprocessing/UnrealBloomPass","postprocessing/OutputPass","environments/RoomEnvironment"].map(p=>import("three/addons/"+p+".js")))}}catch(e){return fail()}
   const stage=$("stage");let renderer;
   try{renderer=new THREE.WebGLRenderer({antialias:!P.lp,powerPreference:"low-power"})}catch(e){return fail()}
   renderer.setPixelRatio(Math.min(devicePixelRatio||1,P.lp?1:1.5));renderer.outputColorSpace=THREE.SRGBColorSpace;
+  renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=P.map==="class"?1.05:.98;
+  if(HQ){renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap}
   stage.prepend(renderer.domElement);renderer.domElement.setAttribute("aria-label",t(P.map==="class"?"mapClass":"mapGrand"));
   const scene=new THREE.Scene();
   const camera=new THREE.PerspectiveCamera(38,1,.3,120);
   const controls=new OrbitControls(camera,renderer.domElement);
   controls.enableDamping=false;controls.minPolarAngle=.3;controls.maxPolarAngle=1.25;controls.minAzimuthAngle=-1;controls.maxAzimuthAngle=1;controls.screenSpacePanning=false;
-  const M=(c,o={})=>new THREE.MeshLambertMaterial({color:c,...o});
+  const M=(c,o={})=>{const{roughness,metalness,...l}=o;return HQ?new THREE.MeshStandardMaterial({color:c,roughness:.82,metalness:0,...o}):new THREE.MeshLambertMaterial({color:c,...l})};
+  if(HQ){const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture;scene.environmentIntensity=.28;pm.dispose()}
+  /* wood grain drawn in code, tinted per material */
+  const grain=(base,dark,n=26)=>{const c=document.createElement("canvas");c.width=c.height=256;const g=c.getContext("2d");g.fillStyle=base;g.fillRect(0,0,256,256);
+    let r=9;const rr=()=>(r=r*16807%2147483647)/2147483647;g.strokeStyle=dark;
+    for(let k=0;k<n;k++){g.globalAlpha=.12+rr()*.22;g.lineWidth=.6+rr()*2.2;const y0=rr()*256,a=2+rr()*6,f=.01+rr()*.03;g.beginPath();for(let x=0;x<=256;x+=8)g.lineTo(x,y0+Math.sin(x*f+k)*a);g.stroke()}
+    g.globalAlpha=1;const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;tx.wrapS=tx.wrapT=THREE.RepeatWrapping;tx.anisotropy=4;return tx};
+  const WM=(base,dark,o={})=>M("#ffffff",{map:grain(base,dark),...o});
+  const glowCol=(m,k)=>{m.color.multiplyScalar(HQ?k:1);return m};
   const box=(w,h,d,mat,x,y,z,parent=scene)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);parent.add(m);return m};
-  const brass=M("#c99a4a",{emissive:"#3a2608"});
+  const brass=M("#c99a4a",{emissive:"#3a2608",metalness:HQ?.7:0,roughness:.38});
+  const sunShadow=(sun,r,far)=>{if(!HQ)return;sun.castShadow=true;const c=sun.shadow.camera;c.left=c.bottom=-r;c.right=c.top=r;c.near=1;c.far=far;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0004;sun.shadow.normalBias=.03;sun.shadow.radius=4};
+  /* light shafts: a quad from the window to the floor, bright at the glass and fading out */
+  const shaft=(a,b,c,d,col,op)=>{const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute([...a,...b,...c,...d],3));const k=new THREE.Color(col);
+    g.setAttribute("color",new THREE.Float32BufferAttribute([k.r,k.g,k.b,k.r,k.g,k.b,0,0,0,0,0,0],3));g.setIndex([0,1,2,0,2,3]);
+    const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:op,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));scene.add(m);return m};
+  const motes=(n,box3,col)=>{const p=[];let r=3;const rr=()=>(r=r*16807%2147483647)/2147483647;for(let i=0;i<n;i++)p.push(box3[0]+rr()*(box3[3]-box3[0]),box3[1]+rr()*(box3[4]-box3[1]),box3[2]+rr()*(box3[5]-box3[2]));
+    const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(p,3));scene.add(new THREE.Points(g,new THREE.PointsMaterial({color:col,size:.045,transparent:true,opacity:.75,blending:THREE.AdditiveBlending,depthWrite:false})))};
   const ptl=(c,b,k,d,x,y,z)=>{const l=new THREE.PointLight(c,b,d,1.6);l.userData={b,k};l.position.set(x,y,z);scene.add(l);return l};
   let home,lim,walls,pts;
   if(P.map==="class"){({home,lim,walls,pts}=classroom())}else{
   scene.background=new THREE.Color("#1a1328");scene.fog=new THREE.Fog("#1a1328",38,70);controls.minDistance=7;controls.maxDistance=44;
   home=()=>{camera.position.set(9,21,27);controls.target.set(-.5,0,1.5);controls.update()};lim=[13,9];
-  const wood=M("#5a3523"),woodD=M("#3b2216"),woodL=M("#7a4a2e"),leather=M("#2f4f3c"),stone=M("#cfc2ad"),wallM=M("#43304a");
+  const wood=WM("#5a3523","#2a160c"),woodD=WM("#3b2216","#1a0c06"),woodL=WM("#7a4a2e","#3b2216"),leather=M(HQ?"#1f3a2b":"#2f4f3c",{roughness:.55}),stone=M("#cfc2ad",{roughness:.9}),wallM=M("#43304a");
   scene.add(new THREE.HemisphereLight("#ffe3c8","#24162e",1.05));
-  const sun=new THREE.DirectionalLight("#ffc890",1.2);sun.position.set(-6,14,-16);scene.add(sun);
+  const sun=new THREE.DirectionalLight("#ffc08a",HQ?2.1:1.2);sun.position.set(-6,14,-16);scene.add(sun);sunShadow(sun,19,50);
   pts=[-2,5].map(z=>ptl("#ffb46a",14,.5,22,-1.75,6.5,z));
   {const c=document.createElement("canvas");c.width=c.height=128;const g=c.getContext("2d");
    for(let y=0;y<8;y++)for(let x=0;x<5;x++){g.fillStyle=["#6b4329","#5e3a24","#74492d","#663f27"][(x+y*3)%4];g.fillRect(x*32+(y%2)*16-32,y*16,32,16);g.strokeStyle="rgba(0,0,0,.25)";g.strokeRect(x*32+(y%2)*16-32,y*16,32,16)}
    const tx=new THREE.CanvasTexture(c);tx.wrapS=tx.wrapT=THREE.RepeatWrapping;tx.repeat.set(10,7);tx.colorSpace=THREE.SRGBColorSpace;
    const f=new THREE.Mesh(new THREE.PlaneGeometry(30,20.5),new THREE.MeshLambertMaterial({map:tx}));f.rotation.x=-Math.PI/2;scene.add(f)}
-  {const c=new THREE.Mesh(new THREE.PlaneGeometry(2.6,15),M("#5a2440"));c.rotation.x=-Math.PI/2;c.position.set(-1.75,.01,2.6);scene.add(c);
+  {const rug=document.createElement("canvas");rug.width=128;rug.height=512;{const g=rug.getContext("2d");g.fillStyle="#5a2440";g.fillRect(0,0,128,512);g.strokeStyle="#c98a3a";g.lineWidth=4;g.strokeRect(8,8,112,496);g.lineWidth=1.5;g.strokeRect(16,16,96,480);
+     g.fillStyle="#7a3456";for(let y=48;y<480;y+=64){g.beginPath();g.moveTo(64,y-22);g.lineTo(86,y);g.lineTo(64,y+22);g.lineTo(42,y);g.fill();g.fillStyle="#d9a55a";g.beginPath();g.arc(64,y,4,0,7);g.fill();g.fillStyle="#7a3456"}
+     for(let x=10;x<120;x+=6){g.fillStyle="#d9a55a";g.fillRect(x,0,2,6);g.fillRect(x,506,2,6)}}
+   const rtx=new THREE.CanvasTexture(rug);rtx.colorSpace=THREE.SRGBColorSpace;rtx.anisotropy=4;
+   const c=new THREE.Mesh(new THREE.PlaneGeometry(2.6,15),M("#ffffff",{map:rtx,roughness:1}));c.rotation.x=-Math.PI/2;c.position.set(-1.75,.01,2.6);scene.add(c);
    const b=new THREE.Mesh(new THREE.PlaneGeometry(2.9,15.2),M("#c98a3a"));b.rotation.x=-Math.PI/2;b.position.set(-1.75,.005,2.6);scene.add(b)}
-  const backWall=new THREE.Group(),leftWall=new THREE.Group(),rightWall=new THREE.Group();scene.add(backWall,leftWall,rightWall);
+  const backWall=new THREE.Group(),leftWall=new THREE.Group(),rightWall=new THREE.Group();scene.add(backWall,leftWall,rightWall);for(const g of[backWall,leftWall,rightWall])g.userData.wall=1;
   box(30.6,11,.4,wallM,0,5.5,-10.45,backWall);box(.4,11,21,wallM,-15.2,5.5,0,leftWall);box(.4,11,21,wallM,15.2,5.5,0,rightWall);
   const bookSpots=[];let seed=5;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
   const shelf=(x0,z0,x1,z1,y0,y1,nx,nz,parent)=>{const len=Math.hypot(x1-x0,z1-z0),ux=(x1-x0)/len,uz=(z1-z0)/len,ang=Math.atan2(-uz,ux);
@@ -743,7 +766,7 @@ async function build3D(){
   for(const x of[-14,-7.2,3.6,10.3]){const c=new THREE.Mesh(new THREE.CylinderGeometry(.35,.42,11,14),stone);c.position.set(x,5.5,-8.6);backWall.add(c)}
   {const c=document.createElement("canvas");c.width=64;c.height=128;const g=c.getContext("2d");const gr=g.createLinearGradient(0,0,0,128);gr.addColorStop(0,"#2a1f4f");gr.addColorStop(.6,"#a8587a");gr.addColorStop(1,"#ffb070");
    g.fillStyle=gr;g.beginPath();g.moveTo(0,128);g.lineTo(0,32);g.arc(32,32,32,Math.PI,0);g.lineTo(64,128);g.fill();g.strokeStyle="#3b2216";g.lineWidth=3;g.beginPath();g.moveTo(32,0);g.lineTo(32,128);for(const y of[48,80,112]){g.moveTo(0,y);g.lineTo(64,y)}g.stroke();
-   const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;const mat=new THREE.MeshBasicMaterial({map:tx,transparent:true,alphaTest:.5});
+   const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;const mat=glowCol(new THREE.MeshBasicMaterial({map:tx,transparent:true,alphaTest:.5}),1.5);
    for(const wx of winX){const w=new THREE.Mesh(new THREE.PlaneGeometry(2.6,5.2),mat);w.position.set(wx,2.95,-10.22);backWall.add(w);box(2.9,.15,.5,stone,wx,.32,-10.05,backWall)}
    for(const wx of[-11,-3.9,3.2,10.3]){const w=new THREE.Mesh(new THREE.PlaneGeometry(1.6,3.2),mat);w.position.set(wx,9.3,-10.22);backWall.add(w)}}
   for(const cy of[230,335,440,545,650])for(const tx of[80,620]){const x=(tx+180-600)/40,z=(cy-400)/40;box(9,.08,1.1,wood,x,.75,z);box(8.9,.03,.9,leather,x,.795,z);for(const dx of[-4.3,4.3])box(.12,.75,.9,woodD,x+dx,.37,z)}
@@ -752,8 +775,19 @@ async function build3D(){
   for(let k=0;k<=8;k++)box(3.6,1.6,.06,woodL,12.5,.8,(120+k*80-400)/40);
   {const gl=new THREE.Mesh(new THREE.SphereGeometry(.5,20,14),M("#3d6f8a"));gl.position.set(-1.75,1.55,-2.9);scene.add(gl);box(.14,1,.14,brass,-1.75,.5,-2.9);const r=new THREE.Mesh(new THREE.TorusGeometry(.58,.03,6,24),brass);r.position.copy(gl.position);r.rotation.y=.6;scene.add(r)}
   /* lanterns instead of chandeliers: paper lamps that brighten with the number of people focusing */
-  const lanternMat=new THREE.MeshBasicMaterial({color:"#ffb36a"});
+  const lanternMat=glowCol(new THREE.MeshBasicMaterial({color:"#ffb36a"}),1.9);
   for(const z of[-4,1.5,7])for(const dx of[-1,0,1]){const l=new THREE.Mesh(new THREE.CylinderGeometry(.32,.32,.7,12),lanternMat);l.position.set(-1.75+dx*1.1,6.2+(dx?0:.4),z);scene.add(l);box(.02,3.5,.02,brass,l.position.x,8.4,z)}
+  /* sunset shafts through the tall windows, with dust drifting in them */
+  for(const wx of winX)shaft([wx-1.2,5.4,-10.1],[wx+1.2,5.4,-10.1],[wx+3.4,.03,-4.2],[wx+1.1,.03,-4.2],"#ffb070",.2);
+  motes(220,[-13,.6,-10,14,5.2,-4.5],"#ffd9a0");
+  /* potted palms by the columns, rolling ladders, book carts */
+  {const pot=M("#8a4a2a",{roughness:.7}),leaf=M("#3f7a45",{roughness:.7});
+   for(const x of[-13.1,-6.3,4.5,9.4]){const p=new THREE.Mesh(new THREE.CylinderGeometry(.32,.24,.6,14),pot);p.position.set(x,.3,-8.4);scene.add(p);
+     for(let k=0;k<7;k++){const l=new THREE.Mesh(new THREE.ConeGeometry(.12,1.1,6),leaf);const a=k/7*Math.PI*2;l.position.set(x+Math.cos(a)*.25,1.05,-8.4+Math.sin(a)*.25);l.rotation.set(Math.sin(a)*.7,0,-Math.cos(a)*.7);scene.add(l)}}
+   for(const z of[-5.5,3.2]){const g=new THREE.Group();g.position.set(-14.35,0,z);g.rotation.z=-.16;scene.add(g);for(const dz of[-.28,.28])box(.07,4.3,.07,woodL,0,2.15,dz,g);for(let y=.35;y<4.2;y+=.38)box(.05,.05,.56,brass,0,y,0,g)}
+   const pal=["#7a2a2a","#2b4a6b","#2f5a3c","#8a6a2a","#5a2f5a"];
+   for(const [x,z] of[[8.6,-1],[-12.6,7.6]]){box(1.3,.08,.55,woodL,x,.75,z);box(1.3,.08,.55,woodL,x,.35,z);for(const dx of[-.6,.6])for(const dz of[-.24,.24])box(.05,.72,.05,woodD,x+dx,.4,z+dz);
+     for(let k=0;k<9;k++)box(.09,.3,.24,M(pal[k%5]),x-.5+k*.125,.94,z);for(let k=0;k<6;k++)box(.14,.24,.32,M(pal[(k+2)%5]),x-.45+k*.18,.51,z)}}
   box(3,.12,1,stone,-1.75,.06,10.6);box(3.4,.06,.6,stone,-1.75,.03,11.3);
   for(const [x0,x1] of[[-15,-3.3],[-.2,15]]){box(x1-x0,.12,.25,stone,(x0+x1)/2,.9,10.1);box(x1-x0,.1,.3,stone,(x0+x1)/2,.05,10.1);for(let x=x0+.3;x<x1;x+=.5){const b=new THREE.Mesh(new THREE.CylinderGeometry(.06,.08,.8,6),stone);b.position.set(x,.45,10.1);scene.add(b)}}
   walls=()=>{rightWall.visible=camera.position.x<14;leftWall.visible=camera.position.x>-14};
@@ -764,14 +798,17 @@ async function build3D(){
   const chairSeat=inst(new THREE.BoxGeometry(.5,.08,.48),M("#ffffff")),chairBack=inst(new THREE.BoxGeometry(.5,.62,.07),M("#4a2a1a"));
   const bodies=inst(new THREE.CylinderGeometry(.17,.25,.6,10),M("#ffffff")),heads=inst(new THREE.SphereGeometry(.17,14,10),M("#ffffff"));
   const hair=inst(new THREE.SphereGeometry(.175,14,8,0,Math.PI*2,0,Math.PI*.55),M("#ffffff"));
-  const books=inst(new THREE.BoxGeometry(.42,.03,.3),M("#f3ead8")),shades=inst(new THREE.SphereGeometry(.14,12,6,0,Math.PI*2,0,Math.PI/2),new THREE.MeshBasicMaterial({color:"#ffffff"}));
+  const books=inst(new THREE.BoxGeometry(.42,.03,.3),M("#f3ead8")),shades=inst(new THREE.SphereGeometry(.14,12,6,0,Math.PI*2,0,Math.PI/2),glowCol(new THREE.MeshBasicMaterial({color:"#ffffff"}),2.2));
   const stems=inst(new THREE.CylinderGeometry(.02,.06,.32,6),brass);
   const cards=inst(new THREE.BoxGeometry(.22,.16,.02),new THREE.MeshBasicMaterial({color:"#b48cff"}));
-  const glow=inst(new THREE.CircleGeometry(.6,20),new THREE.MeshBasicMaterial({color:"#ffffff",transparent:true,opacity:.4,blending:THREE.AdditiveBlending,depthWrite:false}));
+  const glow=inst(new THREE.CircleGeometry(.6,20),new THREE.MeshBasicMaterial({color:"#ffffff",transparent:true,opacity:HQ?.28:.4,blending:THREE.AdditiveBlending,depthWrite:false}));
   const ring=new THREE.Mesh(new THREE.RingGeometry(.42,.52,28),new THREE.MeshBasicMaterial({color:"#ffc46b",side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.y=.02;scene.add(ring);
-  const spr=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),new THREE.MeshBasicMaterial({color:"#ffe2a0"}));scene.add(spr);
+  const spr=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),new THREE.MeshBasicMaterial({color:"#ffe2a0"}));spr.onBeforeRender=()=>spr.material.color.multiplyScalar(HQ?2.4:1);spr.onAfterRender=()=>spr.material.color.multiplyScalar(HQ?1/2.4:1);scene.add(spr);
   const sprGlow=new THREE.Mesh(new THREE.CircleGeometry(1,24),new THREE.MeshBasicMaterial({color:"#ffe2a0",transparent:true,opacity:.35,blending:THREE.AdditiveBlending,depthWrite:false}));scene.add(sprGlow);
   const marker=new THREE.Mesh(new THREE.ConeGeometry(.18,.4,12),new THREE.MeshBasicMaterial({color:"#ff8a3d"}));marker.rotation.x=Math.PI;scene.add(marker);
+  o.rotation.order="YXZ";
+  const chairLegs=inst(mergeGeometries([[-.21,-.2],[.21,-.2],[-.21,.2],[.21,.2]].map(([x,z])=>new THREE.BoxGeometry(.035,.44,.035).translate(x,.22,z))),M("#2a1a10",{roughness:.6}));
+  const armsL=inst(new THREE.CapsuleGeometry(.05,.26,4,8),M("#ffffff")),armsR=inst(new THREE.CapsuleGeometry(.05,.26,4,8),M("#ffffff"));
   const place=(m,i,s,lx,ly,lz,sx=1,sy=1,sz=1,rx=0)=>{const c=Math.cos(s.ry),sn=Math.sin(s.ry);o.position.set(s.x+lx*c+lz*sn,ly,s.z-lx*sn+lz*c);o.rotation.set(rx,s.ry,0);o.scale.set(sx,sy,sz);o.updateMatrix();m.setMatrixAt(i,o.matrix)};
   const hide=(m,i)=>{o.position.set(0,-9,0);o.scale.set(.001,.001,.001);o.rotation.set(0,0,0);o.updateMatrix();m.setMatrixAt(i,o.matrix)};
   const hairCols=["#2a1d17","#3b2a20","#1d1d22","#5a3a28","#6b4a2e"];
@@ -780,25 +817,31 @@ async function build3D(){
     let focusN=0;
     SEATS.forEach((s,i)=>{const p=occ[i],brk=p&&p.phase!=="focus",lean=brk?.14:0,lit=p&&p.phase==="focus";if(lit)focusN++;
       place(chairSeat,i,s,0,.46,.12);chairSeat.setColorAt(i,col.set(i===sel?"#ffc46b":p?"#5a3523":blocked.has(i)?"#6a4f9a":"#4f9a63"));
-      place(chairBack,i,s,0,.8,.38+lean*.5,1,1,1,lean);
+      place(chairBack,i,s,0,.8,.38+lean*.5,1,1,1,lean);place(chairLegs,i,s,0,0,.12);
       place(stems,i,s,.32,.9,s.bz-.12);place(shades,i,s,.32,1.06,s.bz-.12);
       shades.setColorAt(i,col.set(!p?LAMP.off:p.solo?LAMP.solo:lit?LAMP.focus:LAMP.break));
       if(p){place(bodies,i,s,0,.82,.08+lean);bodies.setColorAt(i,col.set(p.color||"#888"));place(heads,i,s,0,1.28,(brk?.2:-.02)+lean*.3);heads.setColorAt(i,col.set("#f0d5b8"));
         place(hair,i,s,0,1.3,(brk?.2:-.02)+lean*.3+.02,1,1,1,brk?-.2:.35);hair.setColorAt(i,col.set(hairCols[hash(p.id)%5]));
         if(lit)place(books,i,s,0,.82,s.bz);else hide(books,i);
+        for(const [m,sx] of[[armsL,-1],[armsR,1]]){if(brk)place(m,i,s,sx*.23,.82,.1+lean);else place(m,i,s,sx*.16,.93,-.15,1,1,1,1.03);m.setColorAt(i,col.set(p.color||"#888"))}
         if(p.solo)place(cards,i,s,-.3,.9,s.bz-.05);else hide(cards,i)}
-      else for(const m of[bodies,heads,hair,books,cards])hide(m,i);
+      else for(const m of[bodies,heads,hair,books,cards,armsL,armsR])hide(m,i);
       if(p&&!(!lit&&!p.solo)){place(glow,i,s,.1,.83,s.bz,1,1,1,-Math.PI/2);glow.setColorAt(i,col.set(p.solo&&!lit?"#5a3f8a":lit?"#ffb060":"#3f7a4a"))}else if(p){place(glow,i,s,.1,.83,s.bz,.7,.7,.7,-Math.PI/2);glow.setColorAt(i,col.set("#2f6a3a"))}else hide(glow,i)});
-    for(const m of[chairSeat,chairBack,bodies,heads,hair,books,shades,stems,glow,cards]){m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true}
+    for(const m of[chairSeat,chairBack,chairLegs,bodies,heads,hair,books,shades,stems,glow,cards,armsL,armsR]){m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true}
     for(const l of pts)l.intensity=l.userData.b+focusN*l.userData.k;
     ring.visible=sel>=0;if(sel>=0)ring.position.set(SEATS[sel].x,.02,SEATS[sel].z);
     {const m=totalMin(),on=P.seat>=0&&m>0;spr.visible=sprGlow.visible=on;if(on){const s=SEATS[P.seat],r=[.05,.07,.09,.11,.14][stageOf(m)],c=Math.cos(s.ry),sn=Math.sin(s.ry),lx=-.28,lz=s.bz-.05;
       spr.position.set(s.x+lx*c+lz*sn,.86+r,s.z-lx*sn+lz*c);spr.scale.setScalar(r);spr.material.color.set(spriteColor());sprGlow.position.copy(spr.position);sprGlow.scale.setScalar(r*3.2);sprGlow.quaternion.copy(camera.quaternion);sprGlow.material.color.set(spriteColor())}}
     marker.visible=P.seat>=0;if(P.seat>=0)marker.position.set(SEATS[P.seat].x,2.1,SEATS[P.seat].z);
     request()};
-  let pending=false;const request=()=>{if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;walls();renderer.render(scene,camera)})};
+  /* finishing touches: soft shadows from the sun only for furniture and people, bloom around the lamps */
+  if(HQ){scene.traverse(m=>{if(!m.isMesh||m.material.isMeshBasicMaterial)return;m.receiveShadow=true;let p=m,wall=false;while(p){if(p.userData.wall)wall=true;p=p.parent}if(!wall&&!m.userData.noCast)m.castShadow=true})}
+  let composer=null;
+  if(HQ){composer=new FX.EffectComposer(renderer);composer.addPass(new FX.RenderPass(scene,camera));composer.addPass(new FX.UnrealBloomPass(new THREE.Vector2(256,256),.45,.55,.95));composer.addPass(new FX.OutputPass())}
+  const draw=()=>composer?composer.render():renderer.render(scene,camera);
+  let pending=false;const request=()=>{if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;walls();draw()})};
   controls.addEventListener("change",()=>{const tg=controls.target;tg.x=Math.max(-lim[0],Math.min(lim[0],tg.x));tg.z=Math.max(-lim[1],Math.min(lim[1],tg.z));tg.y=0;request()});
-  const fit=()=>{const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w<560?50:38;camera.updateProjectionMatrix();request()};
+  const fit=()=>{const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);composer?.setSize(w,h);camera.aspect=w/h;camera.fov=w<560?50:38;camera.updateProjectionMatrix();request()};
   const ro=new ResizeObserver(fit);ro.observe(stage);
   const ray=new THREE.Raycaster(),v=new THREE.Vector2();let down=null;
   renderer.domElement.addEventListener("pointerdown",e=>{down=[e.clientX,e.clientY]});
@@ -807,28 +850,30 @@ async function build3D(){
     const hit=ray.intersectObjects([chairSeat,chairBack,bodies,heads,hair],false)[0];if(hit&&hit.instanceId!=null)select(hit.instanceId)});
   Map3D.focus=i=>{const s=SEATS[i];if(!s)return;const off=camera.position.clone().sub(controls.target).setLength(16);controls.target.set(s.x,0,s.z);camera.position.copy(controls.target).add(off);controls.update()};
   /* light rising from the desk: a short animation that stops by itself */
-  const orbMat=new THREE.MeshBasicMaterial({color:"#ffc46b",transparent:true,blending:THREE.AdditiveBlending,depthWrite:false});
+  const orbMat=glowCol(new THREE.MeshBasicMaterial({color:"#ffc46b"}),2.2);Object.assign(orbMat,{transparent:true,blending:THREE.AdditiveBlending,depthWrite:false});
   const rise=(i,n,dur)=>{const s=SEATS[i];if(!s||document.hidden)return;const orbs=[...Array(n)].map((_,k)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(.12+k%2*.05,10,8),orbMat.clone());m.userData.dx=(Math.random()-.5)*.6;m.userData.dz=(Math.random()-.5)*.6;m.userData.d=k*.12;scene.add(m);return m});
     const t0=performance.now();const step=()=>{const p=(performance.now()-t0)/dur;for(const m of orbs){const q=Math.max(0,Math.min(1,p-m.userData.d));m.position.set(s.x+m.userData.dx*q,1.1+q*6,s.z+m.userData.dz*q);m.material.opacity=q<.15?q/.15:1-q}
-      renderer.render(scene,camera);if(p<1.6)requestAnimationFrame(step);else{for(const m of orbs){scene.remove(m);m.geometry.dispose();m.material.dispose()}request()}};requestAnimationFrame(step)};
+      draw();if(p<1.6)requestAnimationFrame(step);else{for(const m of orbs){scene.remove(m);m.geometry.dispose();m.material.dispose()}request()}};requestAnimationFrame(step)};
   Map3D.celebrate=i=>rise(i,8,2200);Map3D.glowUp=i=>rise(i,3,1400);
   $("b-all").onclick=()=>home();$("b-mine").onclick=()=>{if(P.seat>=0)Map3D.focus(P.seat);else autoSeat()};
-  Map3D.lowPower=()=>{renderer.setPixelRatio(Math.min(devicePixelRatio||1,P.lp?1:1.5));fit()};
-  Map3D.destroy=()=>{ro.disconnect();controls.dispose();scene.traverse(m=>{m.geometry?.dispose();for(const x of[].concat(m.material||[])){x.map?.dispose();x.dispose()}});renderer.dispose();renderer.domElement.remove();Map3D.update=Map3D.focus=null};
+  Map3D.lowPower=()=>{const d=Map3D.destroy;Map3D.destroy=null;d?.();build3D()};
+  Map3D.destroy=()=>{ro.disconnect();controls.dispose();scene.traverse(m=>{m.geometry?.dispose();for(const x of[].concat(m.material||[])){x.map?.dispose();x.dispose()}});composer?.dispose?.();scene.environment?.dispose();renderer.dispose();renderer.domElement.remove();Map3D.update=Map3D.focus=null};
   $("loading")?.remove();$("hint").hidden=false;fit();Map3D.update();
   function fail(){if($("loading"))$("loading").textContent=t("noGL");$("list").open=true}
   /* ---------- after-school classroom: drawn in code, evening light through the windows ---------- */
   function classroom(){
     scene.background=new THREE.Color("#2b1c2e");scene.fog=new THREE.Fog("#2b1c2e",20,44);controls.minDistance=4.5;controls.maxDistance=22;
     const W=6.4,F=-5.2,B=5.8,H=3.6;
-    const cream=M("#e9d8bb"),woodC=M("#b07a4a"),woodCD=M("#7a5232"),metal=M("#6d7178"),white=M("#f4efe4");
+    const plaster=(()=>{const c=document.createElement("canvas");c.width=c.height=128;const g=c.getContext("2d");g.fillStyle="#efe0c4";g.fillRect(0,0,128,128);let r=5;const rr=()=>(r=r*16807%2147483647)/2147483647;for(let k=0;k<900;k++){g.fillStyle=rr()<.5?"rgba(120,90,60,.05)":"rgba(255,255,255,.06)";g.fillRect(rr()*128,rr()*128,2,2)}const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;tx.wrapS=tx.wrapT=THREE.RepeatWrapping;tx.repeat.set(6,2);return tx})();
+    const cream=M("#ffffff",{map:plaster,roughness:.95}),woodC=WM("#b07a4a","#6a4426"),woodCD=WM("#7a5232","#3e2614"),metal=M("#7d8188",{metalness:HQ?.55:0,roughness:.45}),white=M("#f4efe4"),alu=M("#cfd3d6",{metalness:HQ?.5:0,roughness:.35});
     scene.add(new THREE.HemisphereLight("#ffe2c4","#2a1c2e",.95));
-    const sun=new THREE.DirectionalLight("#ffa860",1.7);sun.position.set(-14,5.5,-3);scene.add(sun);
+    const sun=new THREE.DirectionalLight("#ffa45a",HQ?2.2:1.7);sun.position.set(-14,5.5,-3);scene.add(sun);sunShadow(sun,10,40);
     const canvasTex=(w,h,draw)=>{const c=document.createElement("canvas");c.width=w;c.height=h;draw(c.getContext("2d"),w,h);const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;return tx};
     {const tx=canvasTex(256,256,(g)=>{for(let x=0;x<8;x++)for(let y=0;y<4;y++){g.fillStyle=["#b3804f","#ad7a4b","#b78552","#a97648"][(x*3+y)%4];g.fillRect(x*32,y*64+(x%2)*32-32,32,64);g.fillRect(x*32,y*64+(x%2)*32+224,32,64);g.strokeStyle="rgba(60,30,10,.25)";g.strokeRect(x*32,y*64+(x%2)*32-32,32,64)}});
      tx.wrapS=tx.wrapT=THREE.RepeatWrapping;tx.repeat.set(8,5);
      const f=new THREE.Mesh(new THREE.PlaneGeometry(2*W,B-F),new THREE.MeshLambertMaterial({map:tx}));f.rotation.x=-Math.PI/2;f.position.z=(F+B)/2;scene.add(f)}
-    const frontWall=new THREE.Group(),leftWall=new THREE.Group(),rightWall=new THREE.Group();scene.add(frontWall,leftWall,rightWall);
+    const frontWall=new THREE.Group(),leftWall=new THREE.Group(),rightWall=new THREE.Group();scene.add(frontWall,leftWall,rightWall);for(const g of[frontWall,leftWall,rightWall])g.userData.wall=1;
+    box(2*W,.12,.1,woodCD,0,H-.06,F+.03,frontWall);box(.1,.12,B-F,woodCD,-W+.03,H-.06,(F+B)/2,leftWall);box(.1,.12,B-F,woodCD,W-.03,H-.06,(F+B)/2,rightWall);
     box(2*W+.4,H,.2,cream,0,H/2,F-.1,frontWall);box(.2,H,B-F,cream,-W-.1,H/2,(F+B)/2,leftWall);box(.2,H,B-F,cream,W+.1,H/2,(F+B)/2,rightWall);
     box(2*W,.9,.05,woodCD,0,.45,F+.02,frontWall);box(.05,.9,B-F,woodCD,-W+.02,.45,(F+B)/2,leftWall);box(.05,.9,B-F,woodCD,W-.02,.45,(F+B)/2,rightWall);
     /* blackboard with today's date and a chalk message */
@@ -852,25 +897,42 @@ async function build3D(){
        g.strokeStyle="#d8d0c0";g.lineWidth=5;g.strokeRect(2,2,w-4,h-4);g.beginPath();g.moveTo(w/2,0);g.lineTo(w/2,h);g.moveTo(0,h*.32);g.lineTo(w,h*.32);g.stroke()});
      const mat=new THREE.MeshBasicMaterial({map:tx});
      for(const z of[-3.5,-1.1,1.3,3.7]){const w=new THREE.Mesh(new THREE.PlaneGeometry(2,2.1),mat);w.rotation.y=Math.PI/2;w.position.set(-W+.03,2.05,z);leftWall.add(w);
-       box(.14,.05,2.1,M("#d8d0c0"),-W+.07,.98,z,leftWall);for(const dz of[-1.18,1.18])box(.22,2.3,.28,M("#f2dcc0"),-W+.14,2.05,z+dz,leftWall)}
+       box(.2,.05,2.1,alu,-W+.1,.98,z,leftWall);box(.08,.07,2.06,alu,-W+.06,3.1,z,leftWall);for(const dz of[-1.02,0,1.02])box(.08,2.1,dz?.06:.04,alu,-W+.06,2.05,z+dz,leftWall);box(.08,.04,2,alu,-W+.06,2.72,z,leftWall);
+       const cur=M("#f3e2c6",{roughness:1,side:THREE.DoubleSide});for(const dz of[-1.2,1.2])for(let k=0;k<4;k++){const c=new THREE.Mesh(new THREE.CylinderGeometry(.06,.07,2.3,8),cur);c.position.set(-W+.16+(k%2)*.07,2.02,z+dz+(k-1.5)*.075*Math.sign(dz));leftWall.add(c)}
+       box(.04,.04,2.8,alu,-W+.22,3.2,z,leftWall)}
+     for(const z of[-3.5,-1.1,1.3,3.7])shaft([-W+.1,3.05,z-.95],[-W+.1,3.05,z+.95],[1.2,.03,z+.95+1.6],[1.2,.03,z-.95+1.6],"#ffa860",.08);
+     motes(160,[-6,.5,-4.6,0,3.1,5],"#ffd9a0");
      const beam=new THREE.MeshBasicMaterial({color:"#ffb070",transparent:true,opacity:.16,blending:THREE.AdditiveBlending,depthWrite:false});
      for(const z of[-3.5,-1.1,1.3,3.7]){const p=new THREE.Mesh(new THREE.PlaneGeometry(4.6,1.7),beam);p.rotation.set(-Math.PI/2,0,-.18);p.position.set(-3.7,.012,z+.4);scene.add(p)}}
     /* corridor side: two sliding doors and a notice board */
     for(const z of[F+1.1,B-1.1]){box(.07,2.05,1,woodC,W-.04,1.02,z,rightWall);const gl=new THREE.Mesh(new THREE.PlaneGeometry(.55,.6),M("#c9d9e2"));gl.rotation.y=-Math.PI/2;gl.position.set(W-.08,1.55,z);rightWall.add(gl)}
-    box(.04,1.05,2.6,M("#b98a58"),W-.03,1.8,.4,rightWall);
+    box(.04,1.05,2.6,M("#b98a58",{roughness:1}),W-.03,1.8,.4,rightWall);box(.05,1.13,2.68,woodCD,W-.02,1.8,.4,rightWall).userData.noCast=1;
+    /* class motto on paper beside the blackboard, a speaker, the duty board */
+    {const c=document.createElement("canvas");c.width=512;c.height=160;const g=c.getContext("2d");g.fillStyle="#fbf5e6";g.fillRect(0,0,512,160);g.strokeStyle="#d8b070";g.lineWidth=8;g.strokeRect(6,6,500,148);
+     g.fillStyle="#3a2a20";g.font="bold 30px serif";g.textAlign="center";g.fillText(t("mottoT"),256,52);g.font="bold 44px serif";g.fillText(t("motto"),256,116);
+     const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;const m=new THREE.Mesh(new THREE.PlaneGeometry(1.7,.53),M("#ffffff",{map:tx,roughness:1}));m.position.set(4.9,2.65,F+.02);frontWall.add(m)}
+    box(.5,.34,.26,M("#e6e1d6"),-W+.5,H-.4,F+.15,frontWall);box(.4,.26,.02,M("#55504a"),-W+.5,H-.4,F+.29,frontWall);
     {let k=0;for(const [dz,dy,c] of[[-.9,.25,"#fff6dc"],[-.3,.3,"#ffd6d6"],[.35,.2,"#d6ecff"],[.9,.28,"#fff6dc"],[-.6,-.22,"#e0ffd6"],[.15,-.25,"#fff6dc"],[.8,-.2,"#ffe9b0"]])box(.02,.34,.28+(k++%2)*.08,M(c),W-.06,1.8+dy,.4+dz,rightWall)}
     /* cubby lockers at the back, a few bags inside */
-    box(10.6,1.05,.45,woodC,0,.52,B-.25);
+    box(10.6,1.05,.45,woodC,0,.52,B-.25);box(10.7,.05,.5,woodCD,0,1.07,B-.25);
+    box(.55,1.8,.5,M("#8f969c",{metalness:HQ?.4:0,roughness:.5}),W-.45,.9,B-.3);
+    /* class library under the windows */
+    {box(.34,.78,4.6,woodC,-W+.22,.39,0);const pal=["#7a2a2a","#2b4a6b","#2f5a3c","#8a6a2a","#5a2f5a","#c9b38a","#a0522d"];let r=11;const rr=()=>(r=r*16807%2147483647)/2147483647;
+     for(const y of[.12,.5]){let z=-2.2;while(z<2.2){const w=.05+rr()*.05,h=.24+rr()*.08;const b=box(.22,h,w,M(pal[Math.floor(rr()*7)]),-W+.24,y+h/2,z+w/2);if(rr()<.06)b.rotation.x=.25;z+=w+.006}box(.34,.03,4.6,woodCD,-W+.22,y-.02,0)}}
+    /* teacher's chair and the chalk eraser */
+    box(.46,.06,.44,woodCD,0,.62,F+1.75);box(.46,.5,.05,woodCD,0,.92,F+1.97);box(.3,.06,.12,M("#3a3a8a"),1.6,1.09,F+.16,frontWall);
     {const dark=M("#3e2a1c"),bags=["#2b4a6b","#7a2a2a","#2f5a3c","#5a2f5a","#8a6a2a"];let k=0;
      for(let c=0;c<14;c++)for(let r=0;r<2;r++){const x=-4.9+c*.755,y=.3+r*.46;box(.66,.38,.06,dark,x,y,B-.49);if((c*7+r*3)%4===0)box(.4,.26,.12,M(bags[k++%5]),x,y-.03,B-.55)}}
     {const pot=new THREE.Mesh(new THREE.CylinderGeometry(.2,.15,.36,12),M("#a0522d"));pot.position.set(-W+.5,.18,B-.6);scene.add(pot);for(const [dx,dy,r] of[[0,.55,.28],[.12,.75,.2],[-.1,.8,.18]]){const l=new THREE.Mesh(new THREE.SphereGeometry(r,10,8),M("#4f8a4a"));l.position.set(-W+.5+dx,dy,B-.6);scene.add(l)}}
     /* school desks (static, one set per seat) */
     {const N=SEATS.length,o=new THREE.Object3D();
      const mk=(geo,mat,n)=>{const m=new THREE.InstancedMesh(geo,mat,n);scene.add(m);return m};
-     const top=mk(new THREE.BoxGeometry(.62,.04,.44),M("#cf9f66"),N),shelf=mk(new THREE.BoxGeometry(.56,.12,.38),M("#5d6168"),N),legs=mk(new THREE.BoxGeometry(.03,.66,.38),metal,N*2);
+     const top=mk(new THREE.BoxGeometry(.62,.04,.44),WM("#d2a26a","#8a5a30",{roughness:.55}),N),shelf=mk(new THREE.BoxGeometry(.56,.12,.38),M("#5d6168"),N),legs=mk(new THREE.BoxGeometry(.03,.66,.38),metal,N*2);
      const put=(m,i,s,lx,ly,lz)=>{const c=Math.cos(s.ry),sn=Math.sin(s.ry);o.position.set(s.x+lx*c+lz*sn,ly,s.z-lx*sn+lz*c);o.rotation.set(0,s.ry,0);o.updateMatrix();m.setMatrixAt(i,o.matrix)};
-     SEATS.forEach((s,i)=>{put(top,i,s,0,.75,s.bz);put(shelf,i,s,0,.63,s.bz);put(legs,i*2,s,-.28,.33,s.bz);put(legs,i*2+1,s,.28,.33,s.bz)})}
-    const lt=[ptl("#ffd2a0",5,.35,16,0,3.3,.5)];
+     const bag=mk(new THREE.BoxGeometry(.08,.3,.34),M("#ffffff",{roughness:.7}),N),bc=new THREE.Color(),bags=["#2b3f5c","#6b2a2a","#2f4a3a","#3a3a3a","#7a5a2a"];
+     SEATS.forEach((s,i)=>{put(top,i,s,0,.75,s.bz);put(shelf,i,s,0,.63,s.bz);put(legs,i*2,s,-.28,.33,s.bz);put(legs,i*2+1,s,.28,.33,s.bz);
+       if(i%3!==1){put(bag,i,s,.35,.48,s.bz);bag.setColorAt(i,bc.set(bags[i%5]))}else{o.position.set(0,-9,0);o.updateMatrix();bag.setMatrixAt(i,o.matrix);bag.setColorAt(i,bc.set("#000"))}})}
+    const lt=[ptl("#ffd2a0",HQ?3.5:5,.35,16,0,3.3,.5)];
     return{home:()=>{camera.position.set(5.2,10.2,12.6);controls.target.set(-.2,0,.6);controls.update()},lim:[5,4.6],pts:lt,
       walls:()=>{rightWall.visible=camera.position.x<W-.3;leftWall.visible=camera.position.x>-W+.3}}}
 }

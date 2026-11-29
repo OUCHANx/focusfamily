@@ -1,4 +1,4 @@
--- ともしび 第4段階②: 2つ目の部屋「放課後の教室」（30席）
+-- Focuscity 第4段階②: 2つ目の部屋「放課後の教室」（30席）と、席のプロフィール
 -- Supabase の SQL Editor でこのファイルを丸ごと1回実行する（何回実行しても大丈夫）。
 -- 席は2つずつ並んだ机。ひとり札を出すと、となりの1席だけが空いたままになる。
 
@@ -37,3 +37,18 @@ insert into public.seat_layout (map_id, seat, zone, neighbors) values
   ('class', 28, 'cdoor', '{29}'),
   ('class', 29, 'cdoor', '{28}')
 on conflict (map_id, seat) do update set zone = excluded.zone, neighbors = excluded.neighbors;
+
+-- プロフィール（夢・連続日数・合計時間・回数）を、座っている間だけ部屋の人に見せる
+alter table public.seat_claims add column if not exists dream text not null default '' check (char_length(dream) <= 30);
+alter table public.seat_claims add column if not exists streak int not null default 0 check (streak between 0 and 10000);
+alter table public.seat_claims add column if not exists hours numeric(7,1) not null default 0 check (hours between 0 and 100000);
+alter table public.seat_claims add column if not exists nsess int not null default 0 check (nsess between 0 and 1000000);
+
+create or replace function public.set_profile(p_dream text, p_streak int, p_hours numeric, p_sessions int)
+returns void language sql security definer set search_path = public as $$
+  update seat_claims set dream = left(coalesce(p_dream, ''), 30),
+    streak = least(greatest(coalesce(p_streak, 0), 0), 10000),
+    hours = least(greatest(coalesce(p_hours, 0), 0), 100000),
+    nsess = least(greatest(coalesce(p_sessions, 0), 0), 1000000)
+  where user_id = auth.uid();
+$$;

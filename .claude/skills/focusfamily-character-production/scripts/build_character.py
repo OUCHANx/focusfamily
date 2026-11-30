@@ -189,6 +189,7 @@ def carve(o, lines, width=.022, depth=.018):
     """Carve continuous grooves into a finished mesh: each line is ((theta0, phi0), (theta1, phi1)) on the head shell;
     vertices near the line are pushed inward along their normal with a gaussian falloff (strand separation / parting)."""
     import numpy as np
+    if os.environ.get("FF_CARVE") != "1": return o   # off by default: review 7 read the carved grooves as "walnut" creases (score 58 -> 54)
     me = o.data; n = len(me.vertices)
     co = np.empty(n*3); me.vertices.foreach_get("co", co); co = co.reshape(-1, 3)
     nr = np.empty(n*3); me.vertices.foreach_get("normal", nr); nr = nr.reshape(-1, 3)

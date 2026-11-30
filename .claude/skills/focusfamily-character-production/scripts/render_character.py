@@ -22,7 +22,9 @@ def mat(name, col, rough=.78):
     mix.inputs["Factor"].default_value = 1; mix.inputs[6].default_value = (*col, 1)
     m.node_tree.links.new(va.outputs["Color"], mix.inputs[7]); m.node_tree.links.new(mix.outputs[2], b.inputs["Base Color"]); return m
 def srgb(h): h = h.lstrip("#"); return tuple((int(h[i:i+2], 16)/255)**2.2 for i in (0, 2, 4))
-SKIN, HAIRC, CLOTH, PANTS, SHOE = (mat(n, srgb(c), r) for n, c, r in (("skin", "#f6d6bd", .75), ("hair", "#5a3a28", .55), ("cloth", "#3f6fb0", .9), ("pants", "#4f5d86", .9), ("shoe", "#6a4a3a", .8)))
+SOLE = None
+SKIN, HAIRC, CLOTH, PANTS, SHOE = (mat(n, srgb(c), r) for n, c, r in (("skin", "#F5C99F", .7), ("hair", "#8B583C", .8), ("cloth", "#82945E", .95), ("pants", "#E8D3B4", .85), ("shoe", "#79523D", .75)))
+SOLE = mat("sole", srgb("#F1E4CC"), .9)
 root = bpy.data.objects.new("char", None); bpy.context.collection.objects.link(root)
 def place(name, m, loc, rot=(0, 0, 0), scl=(1, 1, 1)):
     src = P[name]; o = bpy.data.objects.new(name + "_i", src.data); bpy.context.collection.objects.link(o)
@@ -35,6 +37,7 @@ for s in (-1, 1):
     place("arm", CLOTH, (ax, 0, az), rot=(0, -th, 0))
     place("hand", SKIN, (ax + math.sin(th)*.365, 0, az - math.cos(th)*.365), scl=((-1 if s < 0 else 1), 1, 1))
     place("leg", PANTS, (s*.085, 0, LT)); place("shoe", SHOE, (s*.085, .02, 0))
+    if "sole" in P: place("sole", SOLE, (s*.085, .02, 0))
 for n, o in P.items(): o.hide_render = True; o.hide_set(True)
 sc = bpy.context.scene; sc.render.engine = "BLENDER_EEVEE_NEXT" if "BLENDER_EEVEE_NEXT" in [e.identifier for e in bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items] else "BLENDER_EEVEE"
 sc.render.film_transparent = True; sc.render.resolution_x = sc.render.resolution_y = SIZE; sc.view_settings.view_transform = "Standard"

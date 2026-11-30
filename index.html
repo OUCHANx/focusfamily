@@ -156,6 +156,36 @@ details.list summary{cursor:pointer;font-weight:700;font-size:14px;min-height:44
 .sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:var(--ink);transition:left .2s}
 .sw:checked{background:var(--lamp)}.sw:checked::after{left:25px}
 .colors{display:flex;flex-wrap:wrap;gap:8px}
+#v-room .room{display:block}#v-room .room>div:last-child{display:none}
+#v-room .stage{position:fixed;left:0;right:0;top:var(--hdr,64px);bottom:0;height:auto;min-height:0;border-radius:0;border:0;z-index:1}
+.stage .hud{position:absolute;top:10px;display:flex;gap:8px;z-index:6;align-items:center}.stage .hud.tl{left:12px;max-width:calc(100% - 130px)}.stage .hud.tright{right:12px}
+.stage .chip{border:1px solid var(--line);background:rgba(24,18,40,.88);border-radius:999px;padding:4px 14px;font-weight:700;font-size:14px;color:var(--ink);cursor:pointer;min-height:42px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stage .chip small{color:#9fe0a8;font-weight:700;margin-left:6px}
+.stage .round{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:rgba(24,18,40,.88);color:var(--ink);font-size:18px;cursor:pointer}
+.stage .round[aria-pressed=false]{opacity:.55}
+.stage .hudL{position:absolute;left:12px;top:64px;width:min(340px,calc(100% - 24px));max-height:calc(100% - 140px);overflow:auto;display:grid;gap:10px;z-index:5}
+.stage .drawer{position:absolute;right:12px;top:64px;width:min(350px,calc(100% - 24px));max-height:calc(100% - 90px);overflow:auto;display:grid;gap:10px;z-index:7}
+.stage .hudL .card,.stage .drawer .card{background:rgba(28,20,44,.94);margin:0;padding:12px 14px}
+.stage .drawer .legend,.stage .drawer .list,.stage .drawer .note{background:rgba(28,20,44,.94);border-radius:16px;padding:10px 12px;margin:0}
+.stage .hudL .clock{font-size:52px}
+.stage .bcard{position:absolute;left:12px;bottom:76px;width:min(360px,calc(100% - 24px));background:rgba(32,24,48,.96);border:1px solid var(--line);border-radius:22px;padding:14px 16px;z-index:8;box-shadow:0 14px 40px rgba(0,0,0,.45);animation:pop .25s ease-out}
+.stage .bcard h3{margin:0;font-size:19px}.stage .bcard .x{position:absolute;right:10px;top:10px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.08);color:inherit;cursor:pointer}
+.stage .bcard p{margin:2px 0;color:var(--soft);font-size:14px}.stage .bcard .live{color:#9fe0a8;font-weight:700}.stage .bcard .go{width:100%;margin-top:10px;min-height:48px;font-size:16px}
+.stage .places{position:absolute;left:50%;transform:translateX(-50%);bottom:76px;width:min(760px,calc(100% - 24px));display:flex;gap:10px;overflow-x:auto;padding:12px;background:rgba(32,24,48,.96);border-radius:22px;border:1px solid var(--line);z-index:8}
+.stage .places button{flex:0 0 140px;display:grid;gap:2px;justify-items:center;text-align:center;border:1px solid var(--line);background:rgba(255,255,255,.05);border-radius:16px;padding:10px 6px;color:inherit;font:inherit;cursor:pointer}
+.stage .places .em{font-size:30px;line-height:1.2}.stage .places b{font-size:13px}.stage .places small{font-size:12px;color:#9fe0a8}
+.stage .dock{position:absolute;left:12px;bottom:12px;display:flex;gap:8px;z-index:6}
+.stage .dock button,.stage .tools button{min-height:48px;border-radius:16px;padding:0 16px;font-weight:700;border:1px solid var(--line);background:rgba(24,18,40,.9);color:var(--ink);cursor:pointer}
+.stage .tools{left:50%!important;right:auto!important;transform:translateX(-50%);bottom:12px!important}
+.stage .tools .main2{background:#3f7ae0;border-color:#5a8ff0}
+.stage .mini{position:absolute;right:12px;bottom:12px;width:150px;height:150px;border-radius:16px;border:2px solid rgba(255,255,255,.35);z-index:5;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+.stage .hint{left:50%!important;transform:translateX(-50%);top:62px!important;transition:opacity .6s}
+.stage .pill{bottom:76px!important}
+.stage .toast{position:absolute;left:50%;top:110px;transform:translateX(-50%);background:rgba(24,18,40,.92);border:1px solid var(--line);border-radius:999px;padding:6px 16px;font-weight:700;z-index:9;pointer-events:none;max-width:calc(100% - 24px);text-align:center}
+.stage .bcard .em{font-size:34px;line-height:1}.stage .bcard .mu{display:inline-flex;gap:6px;align-items:center;margin-top:6px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:inherit;border-radius:999px;padding:4px 12px;font:inherit;font-size:14px;cursor:pointer}
+.stage .bcard .three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.stage .bcard .three button{display:grid;gap:4px;justify-items:center;padding:10px 4px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:inherit;font:inherit;font-weight:700;cursor:pointer}.stage .bcard .three span{font-size:28px}
+.stage .bcard.mid{left:50%;bottom:auto;top:50%;transform:translate(-50%,-50%);animation:none}
+@media(max-width:600px){.stage .hudL .card.tm{display:none}.stage .mini{width:96px;height:96px}.stage .dock button span,.stage .tools button{font-size:13px}.stage .hudL .clock{font-size:40px}}
 .stage .joy{position:absolute;left:14px;bottom:14px;width:112px;height:112px;border-radius:50%;background:rgba(20,14,34,.45);border:2px solid rgba(255,255,255,.25);touch-action:none}
 .stage .joy i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(255,226,168,.85);box-shadow:0 2px 10px rgba(0,0,0,.4)}
 @media (pointer:fine){.stage .joy{display:none}}
@@ -245,7 +275,15 @@ dialog h2{font-size:19px;margin:0 0 8px}
     <div class="mybar act" id="myAct" hidden></div>
     <div class="reward" id="reward" hidden></div>
     <div class="joy" id="joy" hidden><i></i></div>
-    <div class="tools"><button type="button" id="b-out" data-i="goOut" hidden>外に出る</button><button type="button" id="b-all" data-i="viewAll">全体</button><button type="button" id="b-mine" data-i="viewMine">自分の席</button><button type="button" id="b-eye" data-i="viewEye" hidden>席からの眺め</button></div>
+    <div class="hud tl"><button type="button" class="chip" id="b-back" hidden>←</button><button type="button" class="chip" id="placeChip"></button></div>
+    <div class="hud tright"><button type="button" class="round" id="b-music" aria-label="music">♪</button><button type="button" class="round" id="b-info" aria-label="info">≡</button></div>
+    <div class="hudL" id="hudL" hidden></div>
+    <div class="drawer" id="drawer" hidden></div>
+    <div class="bcard" id="bcard" hidden></div>
+    <div class="places" id="places" hidden></div>
+    <div class="dock" id="dock" hidden><button type="button" id="b-home">🏠 <span data-i="homeBtn">ホーム</span></button><button type="button" id="b-places">▦ <span data-i="allPlaces">すべての場所</span></button></div>
+    <div class="toast" id="toast" hidden></div><canvas class="mini" id="mini" width="300" height="300" hidden></canvas>
+    <div class="tools"><button type="button" id="b-out" data-i="goOut" hidden>外に出る</button><button type="button" id="b-all" data-i="viewAll">全体</button><button type="button" class="main2" id="b-quick" data-i="quickSeat" hidden>すぐ座る</button><button type="button" id="b-mine" data-i="viewMine">自分の席</button><button type="button" id="b-eye" data-i="viewEye" hidden>席からの眺め</button></div>
    </div>
    <div class="legend"><span><i style="background:var(--lamp)"></i><span data-i="lgFocus">集中中</span></span><span><i style="background:var(--green)"></i><span data-i="lgBreak">休憩中</span></span><span><i style="background:var(--purple)"></i><span data-i="lgSolo">ひとり札（両隣は空席のまま）</span></span><span><i style="background:#6fae7a;border-radius:2px"></i><span data-i="lgFree">座れる席</span></span></div>
    <details class="list" id="list"><summary data-i="pickList">一覧から席を選ぶ</summary><div id="grids"></div></details>
@@ -425,7 +463,7 @@ b5:"大図書館の奥で、栞（しおり）の付喪神が本をめくって�
 bookPrev:"もどる",bookNext:"つぎへ",bookEnd:"とじる",tmFocus:"……（となりで静かに灯っています）",tmBreak:"ふう、ひと休み。お茶でもどうぞ",tmPick:"好きな席を選んでね。窓辺も個室もあいてるよ",tmReady:"準備ができたら「はじめる」だよ",
 fbBtn:"感想を送る",fbTitle:"Focusfamilyの感想",fbQ1:"使ってみて、どうでしたか？",fbQ2:"友達にすすめたいと思いますか？（0＝思わない、10＝とても思う）",fbQ3:"よかったところ・困ったところ・ほしい機能（自由に）",fbSend:"送る",fbClose:"閉じる",fbNeed:"星か文章のどちらかを入れてください。",fbThanks:"届きました。ありがとうございます！",fbQueued:"いまは送れないので、つながったときに送ります。ありがとうございます！",
 ask3:"3回の集中、おつかれさまでした。使ってみてどうですか？30秒で感想を送れます。",ask7:"使いはじめて1週間です。続けてみてどうですか？30秒で感想を送れます。",askGo:"感想を送る",askLater:"あとで",
-onbTitle:"はじめての方へ",onb1:"3Dの図書館で、好きな椅子をタップして席を選びます（「おまかせ」でもOK）",onb2:"科目を選んで「はじめる」。机のランプが橙にともります",onb3:"となりに座られたくないときは「ひとり札」を出せます",onbOk:"わかった",
+onbTitle:"はじめての方へ",onb1:"町では地面をタップして歩きます。ホイールやピンチで町全体を見わたせます。建物をタップすると「入る？」が出ます",onb2:"中では歩いて、空いている椅子をタップ（「すぐ座る」でもOK）。座ると席からの眺めになり、左にタイマーが出ます",onb3:"右上の♪で建物ごとの音楽を変えられます。≡でくわしい情報を開けます",onbOk:"わかった",
 testTitle:"テストへの協力",anaL:"使い方のデータを送る（匿名）",anaHelp:"開いた日、集中した時間、使った機能だけを送ります。名前・メール・位置情報は送りません。アプリを良くするためだけに使います。",testerL:"テスター番号（招待URLから自動で入ります）",
 m_net:"通信できませんでした。少し待ってからもう一度どうぞ。",m_recover:"前回のセッションを、最後に保存した時点までで記録しました。",m_exam:"本番モードを始めました。最初は「{name}」です。",m_examEnd:"本番モードがすべて終わりました。おつかれさま。",m_examStop:"本番モードをやめました。",
 demoNoteOn:"「サンプル」の人は、人が少ない時間でも部屋がさみしく見えないように置いている見本です。それ以外は本物の利用者です。",demoNote:"プレビュー版のため、ほかの利用者は「サンプル」です。同じブラウザで別タブを開くと、タブ同士は実際に同期します。",
@@ -438,7 +476,7 @@ hbNote:"2025年度以降の共通テストの時間割をもとにした練習�
 eGeo1:"地理歴史・公民（第1解答科目）",eGeo:"地理歴史・公民",eGeo2:"地理歴史・公民（第2解答科目）",eJa:"国語",eEnR:"英語（リーディング）",eEnL:"英語（リスニング）",eSci1:"理科（第1解答科目）",eSci:"理科",eSci2:"理科（第2解答科目）",eM1:"数学①（数学I・A）",eM2:"数学②（数学II・B・C）",eInfo:"情報",eGap:"答案回収",
 subjTitle:"科目と週の目標",subjHelp:"科目ごとに週の目標時間（分）を決められます。0なら目標なし。",sjName:"科目名",sjCat:"分類",addSj:"科目を追加",tplTitle:"テンプレートから追加",
 catSci:"理系",catHum:"文系",catLang:"語学",catArt:"芸術",catOther:"その他",tplUni:"大学受験",tplHigh:"高校受験",tplQual:"資格",sjAdded:"{n}科目を追加しました。",
-lang:"言語 / Language",nick:"街での表示名",dreamLabel:"あなたの夢（プロフィールに出ます）",dreamPh:"例：第一志望に合格する",viewEye:"席からの眺め",mapCity:"Focusfamily",mapCitySub:"町を歩く",townNow:"いまの町",townSub:"人が{n}つの建物で勉強中",mapTrain:"夜行列車ほしぞら号",mapTrainSub:"24席・星空の車窓",mapCafe:"カフェ・よあけ",mapCafeSub:"24席・コーヒーの香り",mapLight:"大灯台の展望室",mapLightSub:"16席・海と街を一望",mapObs:"天文台",mapObsSub:"20席・星空のドーム",mapGreen:"温室",mapGreenSub:"24席・植物に囲まれて",mapWa:"和の自習室",mapWaSub:"20席・畳と障子",mapRoof:"屋上テラス",mapRoofSub:"24席・夜景を見ながら",mapNight:"深夜の自習室",mapNightSub:"40席・仕切りつきの机",ccTitle:"キャラクターをつくろう",ccName:"名前（町で表示されます）",ccHair:"髪型",ccHc:"髪の色",ccSkin:"はだの色",ccOk:"この子で町へ",ccBtn:"キャラ",goOut:"外に出る",hairs:"ショート|ボブ|ロング|おだんご",mapBloom:"カフェ・ブルーム",mapBloomSub:"24席・花とネオンのおしゃれカフェ",zBlBar:"窓際バー",zBlLong:"大理石の大テーブル",zBlSofa:"ソファ席",seatBlBar:"ブルーム・窓際 {n}",seatBlLong:"ブルーム・大テーブル {n}",seatBlSofa:"ブルーム・ソファ {n}",timerHint:"勉強用の椅子にすわると、ここにタイマーが出ます。",nsBoard1:"今日もおつかれさま",nsBoard2:"静かに・スマホはマナーモード",nsBoard3:"朝までひらいています",
+lang:"言語 / Language",nick:"街での表示名",dreamLabel:"あなたの夢（プロフィールに出ます）",dreamPh:"例：第一志望に合格する",viewEye:"席からの眺め",mapCity:"Focusfamily",mapCitySub:"町を歩く",townNow:"いまの町",townSub:"人が{n}つの建物で勉強中",mapTrain:"夜行列車ほしぞら号",mapTrainSub:"24席・星空の車窓",mapCafe:"カフェ・よあけ",mapCafeSub:"24席・コーヒーの香り",mapLight:"大灯台の展望室",mapLightSub:"16席・海と街を一望",mapObs:"天文台",mapObsSub:"20席・星空のドーム",mapGreen:"温室",mapGreenSub:"24席・植物に囲まれて",mapWa:"和の自習室",mapWaSub:"20席・畳と障子",mapRoof:"屋上テラス",mapRoofSub:"24席・夜景を見ながら",mapNight:"深夜の自習室",mapNightSub:"40席・仕切りつきの机",ccTitle:"キャラクターをつくろう",homeBtn:"ホーム",whereTo:"どこへ行く？",chSeat:"席を変える",chHome:"マイホーム",chTown:"町へ",enterQ:"この建物に入りますか？",musicHere:"ここで流れる音楽",peopleN:"{n}人",allPlaces:"すべての場所",quickSeat:"すぐ座る",enterBtn:"入る",nowStudying:"{n}人が勉強中",roomHint:"タップで歩いて、空いている席をタップ",townHint:"タップで歩く・ホイールやピンチで拡大縮小・建物をタップ",st_lofi:"ローファイ",st_piano:"ピアノ",st_chip:"8ビット",st_rain:"雨音",musicOff:"音楽オフ",m_music:"♪ {s}",myCityCard:"自分の街。勉強でためた灯りで飾ろう",ccName:"名前（町で表示されます）",ccHair:"髪型",ccHc:"髪の色",ccSkin:"はだの色",ccOk:"この子で町へ",ccBtn:"キャラ",goOut:"外に出る",hairs:"ショート|ボブ|ロング|おだんご",mapBloom:"カフェ・ブルーム",mapBloomSub:"24席・花とネオンのおしゃれカフェ",zBlBar:"窓際バー",zBlLong:"大理石の大テーブル",zBlSofa:"ソファ席",seatBlBar:"ブルーム・窓際 {n}",seatBlLong:"ブルーム・大テーブル {n}",seatBlSofa:"ブルーム・ソファ {n}",timerHint:"勉強用の椅子にすわると、ここにタイマーが出ます。",nsBoard1:"今日もおつかれさま",nsBoard2:"静かに・スマホはマナーモード",nsBoard3:"朝までひらいています",
 occNow:"いまの{m}",occSubN:"/ {c}席・{f}人が集中中",zTrWin:"窓側",zTrAisle:"通路側",seatTrWin:"列車・窓側 {n}",seatTrAisle:"列車・通路側 {n}",zCfWin:"窓ぎわカウンター",zCfTable:"テーブル",seatCfWin:"カフェ・カウンター {n}",seatCfTable:"カフェ・テーブル {n}",
 zLtSea:"海側",zLtCity:"街側",seatLtSea:"展望室・海側 {n}",seatLtCity:"展望室・街側 {n}",zObIn:"内側の輪",zObOut:"外側の輪",seatObIn:"天文台・内側 {n}",seatObOut:"天文台・外側 {n}",
 zGhA:"手前のテーブル",zGhB:"まんなかのテーブル",zGhC:"奥のテーブル",seatGhA:"温室・手前 {n}",seatGhB:"温室・まんなか {n}",seatGhC:"温室・奥 {n}",zWaFront:"前の列",zWaBack:"後ろの列",seatWaFront:"和室・前 {n}",seatWaBack:"和室・後ろ {n}",
@@ -475,7 +513,7 @@ b5:"Deep in the Grand Library, Shiori, the spirit of a bookmark, was turning pag
 bookPrev:"Back",bookNext:"Next",bookEnd:"Close",tmFocus:"... (glowing quietly beside you)",tmBreak:"Phew, a little rest. Some tea?",tmPick:"Pick any seat you like. Windows and booths are open.",tmReady:"Press Start when you're ready.",
 fbBtn:"Send feedback",fbTitle:"Your thoughts on Focusfamily",fbQ1:"How was it?",fbQ2:"Would you recommend it to a friend? (0 = no, 10 = definitely)",fbQ3:"What worked, what didn't, what you'd like (anything)",fbSend:"Send",fbClose:"Close",fbNeed:"Pick a star rating or write something.",fbThanks:"Received. Thank you!",fbQueued:"Can't send right now; it will go when you're back online. Thank you!",
 ask3:"Three focus sessions done. How is it going? Feedback takes 30 seconds.",ask7:"One week in. How is it going? Feedback takes 30 seconds.",askGo:"Send feedback",askLater:"Later",
-onbTitle:"First time here?",onb1:"Tap any chair in the 3D library to pick your seat (or let us choose)",onb2:"Pick a subject and press Start. Your desk lamp turns orange",onb3:"Don't want neighbours? Show a solo card",onbOk:"Got it",
+onbTitle:"First time here?",onb1:"In town, tap the ground to walk. Use the wheel or pinch to see the whole town. Tap a building to go in",onb2:"Inside, walk and tap a free chair (or Quick seat). Once seated you see your desk and the timer appears on the left",onb3:"Use ♪ at the top right to change each building's music. ≡ opens more details",onbOk:"Got it",
 testTitle:"Helping with the test",anaL:"Send usage data (anonymous)",anaHelp:"Only the days you open the app, focus minutes and features used. No name, email or location. Used only to improve the app.",testerL:"Tester code (filled in from your invite link)",
 m_net:"Couldn't reach the server. Please try again shortly.",m_recover:"Your last session was recorded up to its last save.",m_exam:"Exam mode started. First: {name}.",m_examEnd:"Exam mode finished. Well done.",m_examStop:"Exam mode stopped.",
 demoNoteOn:"People marked Sample keep the hall from looking empty at quiet hours. Everyone else is a real person.",demoNote:"This is a preview, so the other people are samples. Open another tab in this browser and the two tabs really do sync.",
@@ -488,7 +526,7 @@ hbNote:"Practice timetable based on the Common Test from 2025 on. Check the offi
 eGeo1:"Geo/History/Civics (1st)",eGeo:"Geo/History/Civics",eGeo2:"Geo/History/Civics (2nd)",eJa:"Japanese",eEnR:"English (Reading)",eEnL:"English (Listening)",eSci1:"Science (1st)",eSci:"Science",eSci2:"Science (2nd)",eM1:"Math I·A",eM2:"Math II·B·C",eInfo:"Informatics",eGap:"Papers collected",
 subjTitle:"Subjects and weekly goals",subjHelp:"Set a weekly goal in minutes per subject. 0 means no goal.",sjName:"Subject",sjCat:"Type",addSj:"Add subject",tplTitle:"Add from a template",
 catSci:"Science",catHum:"Humanities",catLang:"Languages",catArt:"Arts",catOther:"Other",tplUni:"University entrance",tplHigh:"High school entrance",tplQual:"Certifications",sjAdded:"Added {n} subjects.",
-lang:"Language / 言語",nick:"Name shown in the city",dreamLabel:"Your dream (shown on your profile)",dreamPh:"e.g. Get into my first-choice school",viewEye:"View from my seat",mapCity:"Focusfamily",mapCitySub:"Walk around town",townNow:"The town right now",townSub:"people studying in {n} buildings",mapTrain:"Night Train Hoshizora",mapTrainSub:"24 seats · starry windows",mapCafe:"Cafe Yoake",mapCafeSub:"24 seats · smell of coffee",mapLight:"Lighthouse Lookout",mapLightSub:"16 seats · sea and city views",mapObs:"Observatory",mapObsSub:"20 seats · under the star dome",mapGreen:"Greenhouse",mapGreenSub:"24 seats · among the plants",mapWa:"Tatami Study Room",mapWaSub:"20 seats · tatami and shoji",mapRoof:"Rooftop Terrace",mapRoofSub:"24 seats · city lights",mapNight:"Late-night Study Hall",mapNightSub:"40 seats · desks with dividers",ccTitle:"Make your character",ccName:"Name (shown in town)",ccHair:"Hair style",ccHc:"Hair colour",ccSkin:"Skin tone",ccOk:"Head into town",ccBtn:"Character",goOut:"Go outside",hairs:"Short|Bob|Long|Bun",mapBloom:"Cafe Bloom",mapBloomSub:"24 seats · flowers and neon",zBlBar:"Window bar",zBlLong:"Marble long table",zBlSofa:"Sofa seats",seatBlBar:"Bloom window {n}",seatBlLong:"Bloom long table {n}",seatBlSofa:"Bloom sofa {n}",timerHint:"Sit at a study seat and your timer appears here.",nsBoard1:"You showed up again tonight",nsBoard2:"Quiet please, phones on silent",nsBoard3:"Open until morning",
+lang:"Language / 言語",nick:"Name shown in the city",dreamLabel:"Your dream (shown on your profile)",dreamPh:"e.g. Get into my first-choice school",viewEye:"View from my seat",mapCity:"Focusfamily",mapCitySub:"Walk around town",townNow:"The town right now",townSub:"people studying in {n} buildings",mapTrain:"Night Train Hoshizora",mapTrainSub:"24 seats · starry windows",mapCafe:"Cafe Yoake",mapCafeSub:"24 seats · smell of coffee",mapLight:"Lighthouse Lookout",mapLightSub:"16 seats · sea and city views",mapObs:"Observatory",mapObsSub:"20 seats · under the star dome",mapGreen:"Greenhouse",mapGreenSub:"24 seats · among the plants",mapWa:"Tatami Study Room",mapWaSub:"20 seats · tatami and shoji",mapRoof:"Rooftop Terrace",mapRoofSub:"24 seats · city lights",mapNight:"Late-night Study Hall",mapNightSub:"40 seats · desks with dividers",ccTitle:"Make your character",homeBtn:"Home",whereTo:"Where to?",chSeat:"Change seat",chHome:"My Home",chTown:"Town",enterQ:"Go into this building?",musicHere:"Music here",peopleN:"{n}",allPlaces:"All places",quickSeat:"Quick seat",enterBtn:"Go in",nowStudying:"{n} studying",roomHint:"Tap to walk, then tap a free seat",townHint:"Tap to walk · wheel or pinch to zoom · tap a building",st_lofi:"Lo-fi",st_piano:"Piano",st_chip:"8-bit",st_rain:"Rain",musicOff:"Music off",m_music:"♪ {s}",myCityCard:"Your own district. Decorate it with the lights you earn",ccName:"Name (shown in town)",ccHair:"Hair style",ccHc:"Hair colour",ccSkin:"Skin tone",ccOk:"Head into town",ccBtn:"Character",goOut:"Go outside",hairs:"Short|Bob|Long|Bun",mapBloom:"Cafe Bloom",mapBloomSub:"24 seats · flowers and neon",zBlBar:"Window bar",zBlLong:"Marble long table",zBlSofa:"Sofa seats",seatBlBar:"Bloom window {n}",seatBlLong:"Bloom long table {n}",seatBlSofa:"Bloom sofa {n}",timerHint:"Sit at a study seat and your timer appears here.",nsBoard1:"You showed up again tonight",nsBoard2:"Quiet please, phones on silent",nsBoard3:"Open until morning",
 occNow:"The {m} right now",occSubN:"/ {c} seats · {f} focusing",zTrWin:"Window",zTrAisle:"Aisle",seatTrWin:"Train window {n}",seatTrAisle:"Train aisle {n}",zCfWin:"Window counter",zCfTable:"Tables",seatCfWin:"Café counter {n}",seatCfTable:"Café table {n}",
 zLtSea:"Sea side",zLtCity:"City side",seatLtSea:"Lookout sea side {n}",seatLtCity:"Lookout city side {n}",zObIn:"Inner ring",zObOut:"Outer ring",seatObIn:"Observatory inner {n}",seatObOut:"Observatory outer {n}",
 zGhA:"Front table",zGhB:"Middle table",zGhC:"Back table",seatGhA:"Greenhouse front {n}",seatGhB:"Greenhouse middle {n}",seatGhC:"Greenhouse back {n}",zWaFront:"Front rows",zWaBack:"Back rows",seatWaFront:"Tatami front {n}",seatWaBack:"Tatami back {n}",
@@ -580,7 +618,7 @@ const focusMs=()=>S.acc+(S.phase==="focus"?now()-S.seg:0);
 const target=()=>S.mode==="c"?Math.max(5,Math.min(180,+S.custom||25)):S.mode;
 const pausesLeft=()=>Math.floor(focusMs()/PAUSE_EVERY)+1-S.pauses;
 const fmt=ms=>{ms=Math.max(0,ms);const s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+":"+String(m).padStart(2,"0"):String(m).padStart(2,"0"))+":"+String(x).padStart(2,"0")};
-const msg=(k,v)=>{$("msg").textContent=t(k,v)};
+let toastT=0;const msg=(k,v)=>{const x=t(k,v);$("msg").textContent=x;const el=$("toast");if(!el)return;el.textContent=x;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{el.hidden=true},2600)};
 const curSubj=()=>subjOf($("subj").value)||P.subjects[0]||{id:"",name:"",cat:"other"};
 function start(){
   if(P.seat<0&&!autoSeat())return;
@@ -758,17 +796,66 @@ let sel=P.seat;
 async function sit(i){seating();if(occ[i]&&occ[i].kind!=="me"){msg("m_taken");return}if(blocked.has(i)){msg("m_blocked");return}
   let solo=P.solo&&SEATS[i].nb.every(j=>!occ[j]||occ[j].kind==="sample");
   if(P.seat!==i){const r=await Presence.claim(i,solo);if(r==="taken"||r==="blocked"){msg(r==="blocked"?"m_blocked":"m_taken");changed();return}if(r==="error"){msg("m_net");return}solo=r==="ok_solo";P.seat=i;P.solo=solo}
-  sel=i;profFor=-1;saveP();msg("m_sat",{s:seatName(i)});Presence.push();Presence.profile();changed();Map3D.focus?.(i)}
+  sel=i;profFor=-1;saveP();msg("m_sat",{s:seatName(i)});Presence.push();Presence.profile();changed();Map3D.focus?.(i);if(!P.city&&!P.mine){Map3D.wantEye=true;Map3D.setEye?.(true)}}
 function leave(){if(S.phase==="exam")stopExam();else if(S.phase==="focus"||S.phase==="paused")finish(false);P.seat=-1;P.solo=false;saveP();msg("m_left");Presence.leave();Map3D.setEye?.(false);changed()}
 function toggleSolo(){if(P.seat<0)return;if(!P.solo){const busy=SEATS[P.seat].nb.some(j=>occ[j]&&occ[j].kind!=="sample");if(busy){msg("m_soloNo");return}P.solo=true;msg("m_soloOn");track("solo_on")}else{P.solo=false;msg("m_soloOff")}saveP();Presence.push();changed()}
-$("b-sit").onclick=()=>sit(sel);$("b-auto").onclick=()=>{autoSeat()};$("b-leave").onclick=leave;$("b-solo").onclick=toggleSolo;
+$("b-sit").onclick=()=>sit(sel);$("b-auto").onclick=()=>{autoSeat()};$("b-leave").onclick=whereTo;$("b-solo").onclick=toggleSolo;
+function closeCard(){const c=$("bcard");c.hidden=true;c.className="bcard";Music.sync()}
+function whereTo(){const c=$("bcard");c.className="bcard mid";c.hidden=false;
+  c.innerHTML=`<button type="button" class="x" aria-label="close">✕</button><h3>${esc(t("whereTo"))}</h3><div class="three"><button type="button" data-w="seat"><span>🪑</span>${esc(t("chSeat"))}</button><button type="button" data-w="home"><span>🏠</span>${esc(t("chHome"))}</button><button type="button" data-w="town"><span>🗺️</span>${esc(t("chTown"))}</button></div>`;
+  c.querySelector(".x").onclick=closeCard;c.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>{const w=b.dataset.w;closeCard();leave();if(w==="home")goPlace("my");else if(w==="town")goPlace("city")})}
+const PLACE_EM={grand:"📚",class:"🏫",bloom:"🌸",train:"🚂",cafe:"☕",light:"🗼",obs:"🔭",green:"🌿",wa:"🍵",roof:"🌃",night:"🌙",my:"🏠"};
+const placeN=id=>(id===P.map&&!P.city&&!P.mine?occ.filter(Boolean).length:(Presence.cnt?.[id]||0)+Ambient.estimate(id));
+/* tapping a building (or walking into it) asks first, and plays that building's music */
+function openCard(k){if(!k)return;if(k.startsWith("lock:")){msg("m_cityLocked",{c:k.slice(5)});return}
+  const id=k==="my"?"my":k.startsWith("m:")?k.slice(2):null;if(!id||(id!=="my"&&!MAPS[id]))return;$("places").hidden=true;
+  const c=$("bcard");c.className="bcard";c.hidden=false;c.dataset.k=k;
+  const draw=()=>{const st=Music.station(id);c.innerHTML=`<button type="button" class="x" aria-label="close">✕</button><div class="em">${PLACE_EM[id]||"🏠"}</div><h3>${esc(t(id==="my"?"mapMy":MAPS[id].name))}</h3><p>${esc(t(id==="my"?"myCityCard":MAPS[id].name+"Sub"))}</p>`+
+    (id==="my"?"":`<p class="live">● ${esc(t("nowStudying",{n:placeN(id)}))}</p>`)+`<button type="button" class="mu" title="${esc(t("musicHere"))}">♪ ${esc(st==="off"?t("musicOff"):t("st_"+st))} ▸</button><button type="button" class="btn main go">${esc(t("enterBtn"))}</button>`;
+    c.querySelector(".x").onclick=closeCard;c.querySelector(".mu").onclick=()=>{Music.next(id);draw()};c.querySelector(".go").onclick=()=>{c.hidden=true;if(Map3D.enter)Map3D.enter(k);else if(id==="my")goPlace("my");else switchMap(id)}};
+  draw();Music.play(Music.station(id))}
+function renderPlaces(){const el=$("places");el.innerHTML=[...ROOMS,"my"].map(id=>`<button type="button" data-k="${id==="my"?"my":"m:"+id}"><span class="em">${PLACE_EM[id]}</span><b>${esc(t(id==="my"?"mapMy":MAPS[id].name))}</b><small>${id==="my"?"":"● "+esc(t("peopleN",{n:placeN(id)}))}</small></button>`).join("");
+  el.querySelectorAll("button").forEach(b=>b.onclick=()=>openCard(b.dataset.k))}
+$("b-places").onclick=()=>{const el=$("places");if(el.hidden){renderPlaces();$("bcard").hidden=true}el.hidden=!el.hidden};
+$("b-home").onclick=()=>goPlace("my");$("b-back").onclick=()=>{closeCard();goPlace("city")};$("b-info").onclick=$("placeChip").onclick=()=>{$("drawer").hidden=!$("drawer").hidden};
+$("b-quick").onclick=()=>{autoSeat()};$("b-music").onclick=()=>{const k=Music.here();Music.next(k);const st=Music.station(k);msg("m_music",{s:st==="off"?t("musicOff"):t("st_"+st)})};
+/* the 3D view fills the screen: the seat card and timer float on the left, everything else lives in the ≡ drawer */
+{const hl=$("hudL"),dr=$("drawer");hl.append($("seatname").parentElement,document.querySelector(".card.tm"),$("timer"));
+  dr.append($("onb"),$("ask"),$("cdcard"),$("occ").closest(".card"),$("peopleCard"),document.querySelector(".legend"),$("list"),$("timerHint"),$("demoNote"));
+  const hdr=()=>document.documentElement.style.setProperty("--hdr",document.querySelector("header").getBoundingClientRect().height+"px");hdr();addEventListener("resize",hdr);if(!P.onboarded)dr.hidden=false}
+/* ---------- music: small tunes made in the browser, one per building (changeable) ---------- */
+const Music=(()=>{let ac=null,master=null,noise=null,cur="off",timer=0,k=0,nextT=0,rain=null,armed=false;
+  const DEF={town:"lofi",grand:"piano",class:"chip",bloom:"lofi",train:"rain",cafe:"lofi",light:"piano",obs:"piano",green:"rain",wa:"piano",roof:"lofi",night:"rain",my:"chip"},ST=["lofi","piano","chip","rain","off"];
+  const ensure=()=>{if(ac)return ac;const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;ac=new C();master=ac.createGain();master.gain.value=.55;master.connect(ac.destination);
+    const b=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;noise=b;return ac};
+  const tone=(f,t,dur,type,vol,att=.01)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+att);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(master);o.start(t);o.stop(t+dur+.05)};
+  const hiss=(t,dur,vol,fq,type="highpass")=>{const s=ac.createBufferSource();s.buffer=noise;const f=ac.createBiquadFilter();f.type=type;f.frequency.value=fq;const g=ac.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(f);f.connect(g);g.connect(master);s.start(t,Math.random());s.stop(t+dur+.02)};
+  const kick=t=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(110,t);o.frequency.exponentialRampToValueAtTime(40,t+.15);g.gain.setValueAtTime(.4,t);g.gain.exponentialRampToValueAtTime(.0001,t+.25);o.connect(g);g.connect(master);o.start(t);o.stop(t+.3)};
+  const hz=n=>440*Math.pow(2,(n-69)/12),PROG=[[57,60,64,67],[53,57,60,64],[48,52,55,59],[52,55,59,62]],BPM={lofi:74,piano:64,chip:116,rain:56};
+  const sched=(t,n)=>{const ch=PROG[Math.floor(n/16)%4],s=n%16;
+    if(cur==="lofi"){if(s===0){ch.forEach(m=>tone(hz(m),t,3.4,"triangle",.035,.08));tone(hz(ch[0]-24),t,1.6,"sine",.16)}if(s===0||s===10)kick(t);if(s===4||s===12)hiss(t,.12,.1,1800,"bandpass");if(s%2===0)hiss(t,.04,.03,7000);if((s===6||s===14)&&Math.random()<.6)tone(hz(ch[(s/2)%4]+12),t,.7,"sine",.045)}
+    else if(cur==="piano"){if(s%2===0){const m=ch[(s/2)%4]+(s>=8?12:0);tone(hz(m),t,1.8,"sine",.07,.005);tone(hz(m)*2,t,.5,"sine",.012,.005)}if(s===0)tone(hz(ch[0]-12),t,3.5,"sine",.09,.005)}
+    else if(cur==="chip"){tone(hz(ch[s%4]+12),t,.11,"square",.022,.003);if(s%4===0)tone(hz(ch[0]-12),t,.22,"triangle",.11,.003);if(s%8===4)hiss(t,.05,.04,5000)}
+    else if(cur==="rain"){if(s===0)ch.forEach(m=>tone(hz(m-12),t,4.5,"sine",.025,1.2));if(Math.random()<.15)tone(hz(ch[s%4]+24),t,.9,"sine",.012,.005)}};
+  const loop=()=>{if(cur==="off")return;const spb=60/BPM[cur]/4;if(nextT<ac.currentTime)nextT=ac.currentTime+.05;while(nextT<ac.currentTime+.3){sched(nextT,k++);nextT+=spb}};
+  const rainOn=on=>{if(on&&!rain){const s=ac.createBufferSource();s.buffer=noise;s.loop=true;const f=ac.createBiquadFilter();f.type="lowpass";f.frequency.value=1400;const g=ac.createGain();g.gain.value=.11;s.connect(f);f.connect(g);g.connect(master);s.start();rain=s}if(!on&&rain){rain.stop();rain=null}};
+  const here=()=>P.city?"town":P.mine?"my":P.map,station=id=>(P.music&&P.music[id])||DEF[id]||"lofi";
+  const arm=()=>{if(armed)return;armed=true;const go=()=>{removeEventListener("pointerdown",go,true);removeEventListener("keydown",go,true);const s=cur;cur="";play(s)};addEventListener("pointerdown",go,true);addEventListener("keydown",go,true)};
+  function play(s){if(s===cur)return;cur=s;if(s==="off"){if(ac){rainOn(false);clearInterval(timer);timer=0}return}
+    if(!ensure())return;if(ac.state!=="running"){ac.resume().catch(()=>{});if(ac.state!=="running")arm()}k=0;nextT=0;rainOn(s==="rain");if(!timer)timer=setInterval(loop,100)}
+  const next=id=>{const s=station(id),n=ST[(ST.indexOf(s)+1)%ST.length];P.music={...(P.music||{}),[id]:n};saveP();if(id===here()||!$("bcard").hidden)play(n)};
+  return{play,next,here,station,sync:()=>play(station(here())),get cur(){return cur}}})();
+
 let profFor=-1;function select(i){sel=i;profFor=i;renderPanel();Map3D.update?.()}
 const daysTo=d=>Math.round((new Date(d+"T00:00:00")-new Date(dayKey(now())+"T00:00:00"))/864e5);
 function renderCountdown(){
   const up=P.exams.filter(e=>daysTo(e.date)>=0).sort((a,b)=>a.date<b.date?-1:1)[0];
   $("cdcard").innerHTML=up?`<a class="cd" href="#exam"><span>${esc(up.name)}${esc(t("cdLeft"))}</span><b>${daysTo(up.date)?esc(t("cdDays",{n:daysTo(up.date)})):esc(t("cdToday"))}</b></a>`:`<a class="cd" href="#exam"><span>${esc(t("cdNone"))}</span><span class="btn" style="display:inline-grid;place-items:center">${esc(t("cdAdd"))}</span></a>`}
 /* the timer only appears once you sit at a study seat (or while a session is running) */
-function timerVis(){const show=S.phase!=="idle"||(P.seat>=0&&!P.city&&!P.mine);$("timer").hidden=!show;$("timerHint").hidden=show}
+function timerVis(){const show=S.phase!=="idle"||(P.seat>=0&&!P.city&&!P.mine);$("timer").hidden=!show;$("timerHint").hidden=show;$("hudL").hidden=!show;
+  const n=P.city?ROOMS.reduce((a,id)=>a+(Presence.cnt?.[id]||0)+Ambient.estimate(id),0):P.mine?0:occ.filter(Boolean).length;
+  $("placeChip").textContent=P.city?`📍 ${t("mapCity")} · ${t("nowStudying",{n})}`:P.mine?`🏠 ${t("mapMy")}`:`${PLACE_EM[P.map]||"📍"} ${t(MAP.name)} · ${t("peopleN",{n})}`;
+  $("b-back").hidden=!!P.city;$("dock").hidden=$("mini").hidden=!P.city;if(!P.city)$("places").hidden=true}
 function renderPanel(){
   $("seatname").parentElement.hidden=!!(P.city||P.mine);document.querySelector(".legend").hidden=$("list").hidden=!!(P.city||P.mine);
   if(P.city){const rows=ROOMS.map(id=>[id,id===P.map&&P.seat>=0?occ.filter(Boolean).length:(Presence.cnt?.[id]||0)+Ambient.estimate(id)]),tot=rows.reduce((a,r)=>a+r[1],0),mx=Math.max(...rows.map(r=>r[1]),1);
@@ -1038,8 +1125,9 @@ async function build3D(){
   const LAMP={focus:"#ff9a4a",break:"#7fd28f",solo:"#b48cff",off:"#4a3a2a"};
   /* ---------- walking around the town as your own character ---------- */
   const W={x:0,z:13,ry:0,tx:null,tz:null,keys:new Set(),jx:0,jz:0,ph:0,busy:false};let me3=null;
-  if(CITY){
-    if(P.walk&&isFinite(P.walk.x)&&isFinite(P.walk.z)){W.x=P.walk.x;W.z=P.walk.z;W.ry=P.walk.ry||0}
+  if(CITY||!OUT){
+    if(!CITY){W.x=0;W.z=lim[1]*.85;W.ry=0}
+    else if(P.walk&&isFinite(P.walk.x)&&isFinite(P.walk.z)){W.x=P.walk.x;W.z=P.walk.z;W.ry=P.walk.ry||0}
     const av=AV(),g=new THREE.Group();scene.add(g);me3=g;
     const cloth=M(P.color||CLOTH[0],{roughness:.7}),skinM=M(AV_SKIN[av.skin],{roughness:.6}),legM=M("#3a3248",{roughness:.8});
     const add=(geo,mat,x,y,z)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);g.add(m);return m};
@@ -1053,35 +1141,46 @@ async function build3D(){
     if(HQ)g.traverse(m=>{if(m.isMesh)m.castShadow=true});
     const pose=()=>{const sw=Math.sin(W.ph)*.7;lim2[0].rotation.x=sw;lim2[1].rotation.x=-sw;arm2[0].rotation.x=-sw*.8;arm2[1].rotation.x=sw*.8;g.position.set(W.x,Math.abs(Math.sin(W.ph))*.05,W.z);g.rotation.y=W.ry;blob.position.x=W.x;blob.position.z=W.z};pose();
     ring.visible=false;
-    const R0=.35,blocked=(x,z)=>{if(Math.abs(x)>58||z>31||(z<-45.2&&Math.hypot(x-22,z+50)>7.4))return{};
+    const R0=.35,blocked=(x,z)=>{if(!CITY)return Math.abs(x)>lim[0]||Math.abs(z)>lim[1]?{}:null;if(Math.abs(x)>58||z>31||(z<-45.2&&Math.hypot(x-22,z+50)>7.4))return{};
       for(const c of cityCols){if(c.r!=null){if(Math.hypot(x-c.x,z-c.z)<c.r+R0)return c}else if(x>c.x0-R0&&x<c.x1+R0&&z>c.z0-R0&&z<c.z1+R0)return c}return null};
     const enter=k=>{W.busy=true;W.keys.clear();W.jx=W.jz=0;W.tx=null;W.ry+=Math.PI;P.walk={x:W.x,z:W.z,ry:W.ry};saveP();act(k);setTimeout(()=>{W.busy=false},900)};
     const step=dt=>{if(W.busy)return false;let ix=0,iz=0;const k=W.keys;if(k.has("f"))iz-=1;if(k.has("b"))iz+=1;if(k.has("l"))ix-=1;if(k.has("r"))ix+=1;ix+=W.jx;iz+=W.jz;
       let dx=0,dz=0,max=Infinity;const az=controls.getAzimuthalAngle();
-      if(ix||iz){W.tx=null;const fx=-Math.sin(az),fz2=-Math.cos(az),rx=Math.cos(az),rz=-Math.sin(az);dx=fx*-iz+rx*ix;dz=fz2*-iz+rz*ix}
-      else if(W.tx!=null){dx=W.tx-W.x;dz=W.tz-W.z;max=Math.hypot(dx,dz);if(max<.12){W.tx=null;dx=dz=0}}
+      if(ix||iz){W.tx=null;W.arrive=null;const fx=-Math.sin(az),fz2=-Math.cos(az),rx=Math.cos(az),rz=-Math.sin(az);dx=fx*-iz+rx*ix;dz=fz2*-iz+rz*ix}
+      else if(W.tx!=null){dx=W.tx-W.x;dz=W.tz-W.z;max=Math.hypot(dx,dz);if(max<.12){W.tx=null;dx=dz=0;const a=W.arrive;W.arrive=null;if(a)setTimeout(a)}}
       const L=Math.hypot(dx,dz);if(!L){W.ph=0;pose();ring.visible=false;return false}
       const sp=Math.min(max,Math.min(1,Math.hypot(ix,iz)||1)*5.4*dt);dx=dx/L*sp;dz=dz/L*sp;W.ry=Math.atan2(-dx,-dz);
       let nx=W.x+dx,nz=W.z+dz;const c=blocked(nx,nz);
-      if(c&&c.act){enter(c.act);return false}
+      if(c&&c.act){W.tx=null;W.keys.clear();W.jx=W.jz=0;ring.visible=false;W.ph=0;pose();const bc=$("bcard");if(bc.hidden||bc.dataset.k!==c.act)openCard(c.act);return false}
       if(c){if(!blocked(nx,W.z))nz=W.z;else if(!blocked(W.x,nz))nx=W.x;else{W.tx=null;ring.visible=false;pose();return false}}
       camera.position.x+=nx-W.x;camera.position.z+=nz-W.z;controls.target.x+=nx-W.x;controls.target.z+=nz-W.z;controls.update();
       W.x=nx;W.z=nz;W.ph+=dt*11;pose();return true};
-    let raf=0,lt=0;const tick=t=>{raf=0;const dt=lt?Math.min(.05,(t-lt)/1000):.016;lt=t;const mv=step(dt);request();if(mv||W.keys.size||W.jx||W.jz)raf=requestAnimationFrame(tick);else{lt=0;P.walk={x:W.x,z:W.z,ry:W.ry};saveP()}};
+    let raf=0,lt=0;const tick=t=>{raf=0;const dt=lt?Math.min(.1,(t-lt)/1000):.016;lt=t;const mv=step(dt);request();if(mv||W.keys.size||W.jx||W.jz)raf=requestAnimationFrame(tick);else{lt=0;if(CITY){P.walk={x:W.x,z:W.z,ry:W.ry};saveP()}}};
     const go=()=>{if(!raf&&!W.busy)raf=requestAnimationFrame(tick)};W.go=go;Map3D.W=W;
     W.walkTo=(x,z)=>{W.tx=x;W.tz=z;ring.position.set(x,.05,z);ring.visible=true;go()};
     const KEYS={ArrowUp:"f",KeyW:"f",ArrowDown:"b",KeyS:"b",ArrowLeft:"l",KeyA:"l",ArrowRight:"r",KeyD:"r"};
     const kd=e=>{if(curView!=="room"||e.target.closest?.("input,textarea,select")||document.querySelector("dialog[open]"))return;const k=KEYS[e.code];if(!k)return;e.preventDefault();W.keys.add(k);go()};
     const ku=e=>{const k=KEYS[e.code];if(k)W.keys.delete(k)},bl=()=>W.keys.clear();
     addEventListener("keydown",kd);addEventListener("keyup",ku);addEventListener("blur",bl);
-    const joy=$("joy"),knob=joy.firstElementChild;joy.hidden=false;let jid=null;
+    const joy=$("joy"),knob=joy.firstElementChild;joy.hidden=true;let jid=null;
     const jm=e=>{if(e.pointerId!==jid)return;const r=joy.getBoundingClientRect();let x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;const d=Math.hypot(x,y),m=40;if(d>m){x=x/d*m;y=y/d*m}knob.style.transform=`translate(${x}px,${y}px)`;W.jx=x/m;W.jz=y/m;go()};
     const jd=e=>{jid=e.pointerId;joy.setPointerCapture(jid);jm(e)},ju=e=>{if(e.pointerId!==jid)return;jid=null;W.jx=W.jz=0;knob.style.transform=""};
     joy.addEventListener("pointerdown",jd);joy.addEventListener("pointermove",jm);joy.addEventListener("pointerup",ju);joy.addEventListener("pointercancel",ju);
     Map3D.offWalk=()=>{removeEventListener("keydown",kd);removeEventListener("keyup",ku);removeEventListener("blur",bl);joy.removeEventListener("pointerdown",jd);joy.removeEventListener("pointermove",jm);joy.removeEventListener("pointerup",ju);joy.removeEventListener("pointercancel",ju);joy.hidden=true;if(raf)cancelAnimationFrame(raf)};
-    home=()=>{camera.position.set(W.x,13,W.z+15);controls.target.set(W.x,0,W.z);controls.update()};
-    controls.minAzimuthAngle=-Infinity;controls.maxAzimuthAngle=Infinity;controls.enablePan=false;
+    if(CITY){home=()=>{camera.position.set(W.x,13,W.z+15);controls.target.set(W.x,0,W.z);controls.update()};Map3D.enter=enter;
+      controls.minAzimuthAngle=-Infinity;controls.maxAzimuthAngle=Infinity;controls.enablePan=false}
+    /* rooms: walk up to a free chair and sit when you arrive; while seated your walker is hidden */
+    else{const cl=(v,m)=>Math.max(-m,Math.min(m,v));
+      W.sitAt=i=>{const s=SEATS[i];W.walkTo(cl(s.x+.9*Math.sin(s.ry),lim[0]),cl(s.z+.9*Math.cos(s.ry),lim[1]));W.arrive=()=>{if(P.seat<0&&!occ[i])sit(i)}};
+      W.syncSeat=()=>{const sat=P.seat>=0;if(sat){W.seat=P.seat;W.tx=null;W.arrive=null}else if(W.seat!=null&&SEATS[W.seat]){const s=SEATS[W.seat];W.x=cl(s.x+.9*Math.sin(s.ry),lim[0]);W.z=cl(s.z+.9*Math.cos(s.ry),lim[1]);W.ry=s.ry;W.seat=null;pose()}g.visible=blob.visible=!sat}}
   }
+  /* minimap of the town: tap it to walk there */
+  const mini=$("mini"),mg=mini.getContext("2d"),MX=x=>(x+60)*2.5,MZ=z=>(z+56)*2.5+40;let miniBase=null;
+  if(CITY){const c=document.createElement("canvas");c.width=c.height=300;const g=c.getContext("2d");g.fillStyle="#7aa35a";g.fillRect(0,0,300,300);g.fillStyle="#4a86c0";g.fillRect(0,0,300,MZ(-45.2));
+    g.fillStyle="#7aa35a";g.beginPath();g.arc(MX(22),MZ(-50),7.4*2.5,0,7);g.fill();g.fillStyle="#d8c49a";g.beginPath();g.arc(MX(0),MZ(4),14,0,7);g.fill();g.fillRect(MX(-1.6),MZ(-40),8,MZ(28)-MZ(-40));
+    g.font="22px sans-serif";g.textAlign="center";g.textBaseline="middle";for(const sp of spots)g.fillText(PLACE_EM[sp.map||"my"]||"🏠",MX(sp.x),MZ(sp.z));miniBase=c;
+    mini.onclick=e=>{const r=mini.getBoundingClientRect();W.walkTo?.((e.clientX-r.left)/r.width*300/2.5-60,((e.clientY-r.top)/r.height*300-40)/2.5-56)}}
+  const drawMini=()=>{if(!miniBase)return;mg.drawImage(miniBase,0,0);mg.save();mg.translate(MX(W.x),MZ(W.z));mg.rotate(-W.ry);mg.fillStyle="#ff8a3d";mg.beginPath();mg.moveTo(0,-11);mg.lineTo(7,6);mg.lineTo(-7,6);mg.closePath();mg.fill();mg.strokeStyle="#fff";mg.lineWidth=2;mg.stroke();mg.restore()};
 
   Map3D.update=()=>{
     let focusN=0;
@@ -1112,7 +1211,7 @@ async function build3D(){
       spr.position.set(s.x+lx*c+lz*sn,.86+r,s.z-lx*sn+lz*c);spr.scale.setScalar(r);spr.material.color.set(spriteColor());sprGlow.position.copy(spr.position);sprGlow.scale.setScalar(r*3.2);sprGlow.quaternion.copy(camera.quaternion);sprGlow.material.color.set(spriteColor())}}
     marker.visible=!OUT&&!eyeOn&&P.seat>=0;if(marker.visible)marker.position.set(SEATS[P.seat].x,2.1,SEATS[P.seat].z);
     if(eyeOn&&P.seat<0)Map3D.setEye(false);else if(eyeOn)eyeCam();
-    $("b-out").hidden=CITY;$("b-eye").hidden=OUT||eyeOn||P.seat<0;$("b-mine").hidden=OUT||eyeOn;$("hint").textContent=t(CITY?"cityHint":MY?"myHint":"hint");$("hint").hidden=eyeOn;
+    if(me3&&!CITY)W.syncSeat();$("b-out").hidden=true;$("b-all").hidden=CITY;$("b-quick").hidden=OUT||P.seat>=0;$("b-eye").hidden=OUT||eyeOn||P.seat<0;$("b-mine").hidden=OUT||eyeOn||P.seat<0;$("hint").textContent=t(CITY?"townHint":MY?"myHint":"roomHint");$("hint").hidden=eyeOn;
     request()};
   /* finishing touches: soft shadows from the sun only for furniture and people, bloom around the lamps */
   if(HQ){scene.traverse(m=>{if(!m.isMesh||m.material.isMeshBasicMaterial)return;m.receiveShadow=true;let p=m,wall=false;while(p){if(p.userData.wall)wall=true;p=p.parent}if(!wall&&!m.userData.noCast)m.castShadow=true})}
@@ -1140,17 +1239,17 @@ async function build3D(){
     if(CITY){const done=[];pos.sort((a,c)=>a.z-c.z);for(const q of pos){const w=q.b.offsetWidth+6,h=q.b.offsetHeight+4;let y=q.py;
       for(let n=0;n<8;n++){const hit=done.find(d=>Math.abs(d.x-q.px)<(d.w+w)/2&&y>d.y-d.h&&y-h<d.y);if(!hit)break;y=hit.y-hit.h-.5}
       done.push({x:q.px,y,w,h});q.b.style.transform=`translate(${q.px.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%)`}}};
-  tagBox.onclick=e=>{const b=e.target.closest(".tag");if(b)act(b.dataset.act)};
+  tagBox.onclick=e=>{const b=e.target.closest(".tag");if(!b)return;const k=b.dataset.act;if(CITY&&k!=="me"&&k!=="tower")openCard(k);else act(k)};
   const act=k=>{if(!k||k==="me")return;if(k==="my"){goPlace("my");return}if(k.startsWith("s:")){select(+k.slice(2));return}
     if(k.startsWith("m:")){switchMap(k.slice(2));return}if(k==="tower"){location.hash="#story";return}
     if(k.startsWith("lock:"))msg("m_cityLocked",{c:k.slice(5)});else if(k==="soon")msg("m_citySoon")};
-  let pending=false;const request=()=>{if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;walls();for(const g of eyeOnly)g.visible=eyeOn;draw();drawTags()})};
+  let pending=false;const request=()=>{if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;walls();for(const g of eyeOnly)g.visible=eyeOn;draw();drawTags();if(CITY)drawMini()})};
   /* the view from my own seat: eye height, drag to look around */
   const eyeCam=()=>{const s=SEATS[P.seat];if(!s)return;const c=Math.cos(s.ry),sn=Math.sin(s.ry),lz=.32;camera.position.set(s.x+lz*sn,1.36,s.z+lz*c);
     const a=s.ry+yaw;camera.lookAt(camera.position.x-Math.sin(a)*Math.cos(pitch),1.36+Math.sin(pitch),camera.position.z-Math.cos(a)*Math.cos(pitch))};
   Map3D.setEye=on=>{on=!!on&&!OUT&&P.seat>=0;if(on===eyeOn)return;eyeOn=on;Map3D.eyeOn=on;controls.enabled=!on;camera.near=on?.08:.3;yaw=0;pitch=-.16;
     if(on)eyeCam();else home();fit();Map3D.update()};
-  controls.addEventListener("change",()=>{const tg=controls.target;tg.x=Math.max(-lim[0],Math.min(lim[0],tg.x));tg.z=Math.max(-lim[1],Math.min(lim[1],tg.z));tg.y=0;request()});
+  controls.addEventListener("change",()=>{if(CITY&&scene.fog){const d=Math.max(0,camera.position.distanceTo(controls.target)-22);scene.fog.near=TOWN.fog[0]+d*.8;scene.fog.far=TOWN.fog[1]+d*1.5}const tg=controls.target;tg.x=Math.max(-lim[0],Math.min(lim[0],tg.x));tg.z=Math.max(-lim[1],Math.min(lim[1],tg.z));tg.y=0;request()});
   const fit=()=>{const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);composer?.setSize(w,h);camera.aspect=w/h;camera.fov=eyeOn?(w<560?72:60):OUT?(w<560?55:42):(w<560?50:38);camera.updateProjectionMatrix();request()};
   const ro=new ResizeObserver(fit);ro.observe(stage);
   const ray=new THREE.Raycaster(),v=new THREE.Vector2();let down=null;
@@ -1162,9 +1261,11 @@ async function build3D(){
   addEventListener("pointerup",()=>{last=null});
   renderer.domElement.addEventListener("pointerup",e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;const r=renderer.domElement.getBoundingClientRect();
     v.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(v,camera);
-    if(CITY){const h=ray.intersectObjects(picks,false)[0];if(h){W.walkTo(h.point.x,h.point.z);return}const gp=new THREE.Vector3();if(ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),0),gp))W.walkTo(gp.x,gp.z);return}
+    if(CITY){const h=ray.intersectObjects(picks,false)[0];if(h&&h.object.userData.act){openCard(h.object.userData.act);return}if(h){W.walkTo(h.point.x,h.point.z);return}const gp=new THREE.Vector3();if(ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),0),gp))W.walkTo(gp.x,gp.z);return}
     if(MY){my.move(ray);my.click(ray);return}
-    const hit=ray.intersectObjects([chairSeat,chairBack,bodies,heads,...hairs],false)[0];if(hit&&hit.instanceId!=null&&!(eyeOn&&hit.instanceId===P.seat))select(hit.instanceId)});
+    const hit=ray.intersectObjects([chairSeat,chairBack,bodies,heads,...hairs],false)[0];
+    if(hit&&hit.instanceId!=null){const i=hit.instanceId;if(eyeOn&&i===P.seat)return;if(P.seat<0&&!occ[i]&&!blocked.has(i)&&W.sitAt){W.sitAt(i);select(i);return}select(i);return}
+    if(P.seat<0&&!eyeOn&&W.walkTo){const gp=new THREE.Vector3();if(ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),0),gp))W.walkTo(gp.x,gp.z)}});
   Map3D.focus=i=>{const s=SEATS[i];if(!s||OUT)return;if(eyeOn){Map3D.update();return}const off=camera.position.clone().sub(controls.target).setLength(16);controls.target.set(s.x,0,s.z);camera.position.copy(controls.target).add(off);controls.update()};
   /* light rising from the desk: a short animation that stops by itself */
   const orbMat=glowCol(new THREE.MeshBasicMaterial({color:"#ffc46b"}),2.2);Object.assign(orbMat,{transparent:true,blending:THREE.AdditiveBlending,depthWrite:false});
@@ -1175,8 +1276,8 @@ async function build3D(){
   $("b-out").onclick=()=>goPlace("city");$("b-all").onclick=()=>{if(eyeOn){Map3D.wantEye=false;Map3D.setEye(false)}else home()};$("b-eye").onclick=()=>{Map3D.wantEye=true;Map3D.setEye(true)};$("b-mine").onclick=()=>{if(P.seat>=0)Map3D.focus(P.seat);else autoSeat()};
   if(CITY)home();
   Map3D.lowPower=()=>{const d=Map3D.destroy;Map3D.destroy=null;d?.();build3D()};
-  Map3D.destroy=()=>{Map3D.offWalk?.();Map3D.offWalk=null;ro.disconnect();controls.dispose();scene.traverse(m=>{m.geometry?.dispose();for(const x of[].concat(m.material||[])){x.map?.dispose();x.dispose()}});composer?.dispose?.();scene.environment?.dispose();renderer.dispose();renderer.domElement.remove();tagBox.innerHTML="";Map3D.update=Map3D.focus=Map3D.setEye=Map3D.place=null;$("akari").hidden=$("myBar").hidden=$("myAct").hidden=true;Map3D.eyeOn=false};
-  $("loading")?.remove();$("hint").hidden=false;fit();Map3D.update();if(!OUT&&P.seat>=0&&(S.phase==="focus"||S.phase==="exam")&&Map3D.wantEye!==false)Map3D.setEye(true);
+  Map3D.destroy=()=>{Map3D.offWalk?.();Map3D.offWalk=null;ro.disconnect();controls.dispose();scene.traverse(m=>{m.geometry?.dispose();for(const x of[].concat(m.material||[])){x.map?.dispose();x.dispose()}});composer?.dispose?.();scene.environment?.dispose();renderer.dispose();renderer.domElement.remove();tagBox.innerHTML="";Map3D.update=Map3D.focus=Map3D.setEye=Map3D.place=Map3D.enter=null;mini.onclick=null;$("akari").hidden=$("myBar").hidden=$("myAct").hidden=true;Map3D.eyeOn=false};
+  $("loading")?.remove();$("hint").hidden=false;$("bcard").hidden=true;Music.sync();fit();Map3D.update();if(!OUT&&P.seat>=0&&(S.phase==="focus"||S.phase==="exam")&&Map3D.wantEye!==false)Map3D.setEye(true);
   function fail(){if($("loading"))$("loading").textContent=t("noGL");$("list").open=true}
   /* ---------- My City: a little island you decorate with what you earned ---------- */
   function myCity(){
@@ -1269,7 +1370,7 @@ async function build3D(){
     return{home:()=>{camera.position.set(0,20,22);controls.target.set(0,0,1);controls.update()},lim:[11,11],walls:()=>{},pts:[],my}}
   /* ---------- Focusfamily at night: every lit window is someone studying ---------- */
   function city(){
-    scene.background=new THREE.Color(TOWN.sky);scene.fog=new THREE.Fog(TOWN.sky,TOWN.fog[0],TOWN.fog[1]);controls.minDistance=7;controls.maxDistance=60;controls.maxPolarAngle=1.25;
+    scene.background=new THREE.Color(TOWN.sky);scene.fog=new THREE.Fog(TOWN.sky,TOWN.fog[0],TOWN.fog[1]);controls.minDistance=7;controls.maxDistance=130;controls.maxPolarAngle=1.25;camera.far=420;camera.updateProjectionMatrix();
     scene.add(new THREE.HemisphereLight(TOWN.hemi[0],TOWN.hemi[1],HQ?.75:1.05));
     const sky=new THREE.DirectionalLight(TOWN.moon,HQ?.8:.7);sky.position.set(25,45,18);scene.add(sky);sunShadow(sky,52,130);
     const picks=[],spots=[],cols=[],o=new THREE.Object3D();let r=21;const rr=()=>(r=r*16807%2147483647)/2147483647;

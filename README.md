@@ -1,4 +1,4 @@
-# Focuscity（ウェブ版）
+# Focusfamily（ウェブ版）
 
 - `index.html` … アプリ本体（3D大図書館、タイマー、記録、受験、設定）
 - `config.js` … Supabase の Project URL と anon public key（空なら同じブラウザのタブ同士だけで同期するプレビュー動作）

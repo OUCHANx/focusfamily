@@ -159,8 +159,8 @@ def lobes(name, pos, neg=(), res=.012):
         m = max(semi); el = mb.elements.new(type="ELLIPSOID"); el.co = c; el.radius = m/K; el.stiffness = 3.2 if n else 2; el.use_negative = n
         el.size_x, el.size_y, el.size_z = (v/m for v in semi)
         if rot:
-            from mathutils import Euler
-            el.rotation = Euler([math.radians(a) for a in rot[0]]).to_quaternion()
+            from mathutils import Euler, Quaternion
+            el.rotation = rot[0] if isinstance(rot[0], Quaternion) else Euler([math.radians(a) for a in rot[0]]).to_quaternion()
     ob = bpy.data.objects.new(name + "_mb", mb); bpy.context.collection.objects.link(ob); bpy.context.view_layer.update()
     me = bpy.data.meshes.new_from_object(ob.evaluated_get(bpy.context.evaluated_depsgraph_get())); bpy.data.objects.remove(ob)
     o = link(me, name); smooth(o, 0)
@@ -170,36 +170,82 @@ CUT_FACE = ((0, .45, -.2), (.36, .24, .33)); CUT_NECK = ((0, .05, -.52), (.55, .
 CUT_EARS = [((s*.37, .0, -.06), (.06, .085, .075)) for s in (-1, 1)]
 CUT_SIDES = [((s*.4, .12, -.2), (.13, .3, .22)) for s in (-1, 1)]   # cheeks/ears free: hair ends at the temples
 
+# ---------- hair flow: directional locks lying on the crown + a parting groove ----------
+from mathutils import Matrix
+def flow(t0, p0, t1, p1, width, thick=.035, lift=.035, bulge=.02):
+    """A lock as an elongated ellipsoid lying on the hair surface from (theta0,phi0) to (theta1,phi1):
+    long axis along the flow, short axis along the surface normal. Returns a metaball element tuple."""
+    a = surf(t0, p0, lift); b = surf(t1, p1, lift); c = (a + b)/2; c = c + radial(c)*bulge
+    X = (b - a); L = X.length; X.normalize(); Z = radial(c); Z = (Z - X*Z.dot(X)).normalized(); Y = Z.cross(X)
+    q = Matrix((X, Y, Z)).transposed().to_quaternion()
+    return (tuple(c), (L/2 + width*.3, width, thick), q)
+
+def groove(t0, p0, t1, p1, width=.014, depth=.03, lift=.05):
+    a = surf(t0, p0, lift); b = surf(t1, p1, lift); c = (a + b)/2
+    X = (b - a); L = X.length; X.normalize(); Z = radial(c); Z = (Z - X*Z.dot(X)).normalized(); Y = Z.cross(X)
+    return (tuple(c), (L/2, width, depth), Matrix((X, Y, Z)).transposed().to_quaternion())
+
+def carve(o, lines, width=.022, depth=.018):
+    """Carve continuous grooves into a finished mesh: each line is ((theta0, phi0), (theta1, phi1)) on the head shell;
+    vertices near the line are pushed inward along their normal with a gaussian falloff (strand separation / parting)."""
+    import numpy as np
+    me = o.data; n = len(me.vertices)
+    co = np.empty(n*3); me.vertices.foreach_get("co", co); co = co.reshape(-1, 3)
+    nr = np.empty(n*3); me.vertices.foreach_get("normal", nr); nr = nr.reshape(-1, 3)
+    disp = np.zeros(n)
+    bm = bmesh.new(); bm.from_mesh(me); tree = BVHTree.FromBMesh(bm)
+    for (t0, p0), (t1, p1), *wd in lines:
+        w, d = (wd + [width, depth])[:2] if wd else (width, depth)
+        pts = []
+        for u in np.linspace(0, 1, 64):   # cast from the head centre outward and take the outermost hit = the hair surface
+            dvec = surf(t0 + (t1 - t0)*u, p0 + (p1 - p0)*u, .0).normalized()
+            hit = tree.ray_cast(dvec*1.5, -dvec, 2.0)[0]
+            if hit is not None: pts.append(tuple(hit))
+        if not pts: continue
+        pts = np.array(pts)
+        # distance from each vertex to the polyline (sampled), measured perpendicular to the radial direction
+        dmin = np.full(n, 9.0)
+        for q in pts: dmin = np.minimum(dmin, np.linalg.norm(co - q, axis=1))
+        taper = 1.0
+        disp = np.maximum(disp, d*np.exp(-(dmin/w)**2)*taper)
+    co -= nr*disp[:, None]; me.vertices.foreach_set("co", co.ravel()); me.update()
+    return o
+
 def lobes_short():
-    return lobes("hair0", [
-        ((0, -.03, .055), (.385, .37, .365)),                       # crown mass
-        ((-.14, .2, .23), (.17, .1, .12), (0, 25, -10)),            # big swept fringe lobe (kept close to the skull)
+    # smooth sculpted mass, then grooves carved along the flow (side part + strands sweeping away from it)
+    PART = 24
+    o = lobes("hair0", [
+        ((0, -.03, .055), (.385, .37, .365)),
+        ((-.14, .2, .23), (.17, .1, .12), (0, 25, -10)),
         ((.08, .22, .25), (.14, .09, .11), (0, -15, 5)),
-        ((.25, .17, .19), (.1, .09, .1)),                           # small end lobe
-        ((-.31, .13, .1), (.08, .12, .11)), ((.31, .13, .1), (.08, .12, .11)),   # temples (end above the ears)
-        ((0, -.2, -.14), (.3, .13, .17)),                           # nape
-        ((0, .1, .3), (.24, .2, .12)),                              # fills the seam between crown and fringe
-    ], [CUT_FACE, CUT_NECK] + CUT_EARS + CUT_SIDES)   # a soft dip where the fringe parts
+        ((.25, .17, .19), (.1, .09, .1)),
+        ((-.31, .13, .1), (.08, .12, .11)), ((.31, .13, .1), (.08, .12, .11)),
+        ((0, -.2, -.14), (.3, .13, .17)),
+        ((0, .1, .3), (.24, .2, .12)),
+    ], [CUT_FACE, CUT_NECK] + CUT_EARS + CUT_SIDES, res=.009)
+    return carve(o, [((PART, 36), (PART + 2, 86), .018, .026)] +
+                    [((PART - 12 - k*22, 82 - k*5), (PART - 45 - k*28, 34 - k*4)) for k in range(3)] +
+                    [((PART + 14, 76), (72, 36)), ((135, 72), (146, 5)), ((-135, 72), (-146, 5)), ((172, 74), (176, -5))])
 
 def lobes_bob():
-    return lobes("hair1", [
+    return carve(lobes("hair1", [
         ((0, -.02, .05), (.39, .375, .37)),
         ((-.15, .25, .21), (.16, .09, .12)), ((.15, .25, .21), (.16, .09, .12)), ((0, .27, .23), (.15, .09, .12)),
         ((-.31, .09, -.12), (.1, .17, .27), (0, -8, 0)), ((.31, .09, -.12), (.1, .17, .27), (0, 8, 0)),   # side curtains to the chin
         ((0, -.2, -.14), (.37, .21, .27)),                                                            # full back
-    ], [CUT_FACE, ((0, .05, -.62), (.55, .55, .2)), ((0, .4, -.42), (.24, .2, .14))])
+    ], [CUT_FACE, ((0, .05, -.62), (.55, .55, .2)), ((0, .4, -.42), (.24, .2, .14))]), [((0, 38), (0, 88), .018, .026)] + [((s*12, 84), (s*70, -20)) for s in (-1, 1)] + [((s*30, 80), (s*105, -25)) for s in (-1, 1)] + [((s*60, 80), (s*145, -25)) for s in (-1, 1)])
 
 def lobes_long():
-    return lobes("hair2", [
+    return carve(lobes("hair2", [
         ((0, -.02, .05), (.39, .375, .37)),
         ((-.12, .25, .22), (.17, .09, .12), (0, 20, -8)), ((.13, .26, .23), (.14, .09, .11)),
         ((-.3, .07, -.15), (.09, .14, .3)), ((.3, .07, -.15), (.09, .14, .3)),
         ((0, -.21, -.25), (.33, .15, .36)), ((0, -.25, -.58), (.27, .1, .26)),                          # long back, to the shoulder blades
         ((-.25, -.04, -.45), (.06, .07, .24)), ((.25, -.04, -.45), (.06, .07, .24)),                       # locks in front of the shoulders
-    ], [CUT_FACE, ((0, .4, -.45), (.24, .22, .16))])
+    ], [CUT_FACE, ((0, .4, -.45), (.24, .22, .16))]), [((-8, 38), (-6, 88), .018, .026)] + [((s*20, 82), (s*80, -30)) for s in (-1, 1)] + [((s*45, 80), (s*130, -40)) for s in (-1, 1)] + [((175, 80), (178, -40))])
 
 def lobes_bun():
-    o = lobes("hair3", [
+    o = carve(lobes("hair3", [
         ((0, -.03, .045), (.375, .36, .355)),
         ((-.12, .245, .22), (.17, .1, .12), (0, 22, -10)), ((.14, .25, .24), (.13, .09, .1)),
         ((-.31, .12, .06), (.07, .12, .14)), ((.31, .12, .06), (.07, .12, .14)),
@@ -207,7 +253,7 @@ def lobes_bun():
         ((0, -.22, .36), (.14, .13, .13)),                                                             # bun
         ((-.33, .13, -.17), (.028, .03, .11)), ((.33, .13, -.17), (.028, .03, .11)),                   # loose strands by the ears
         ((0, .1, .3), (.24, .2, .12)),
-    ], [CUT_FACE, CUT_NECK] + CUT_EARS + CUT_SIDES)
+    ], [CUT_FACE, CUT_NECK] + CUT_EARS + CUT_SIDES), [((s*15, 40), (s*60, 85)) for s in (-1, 1)] + [((s*80, 10), (s*150, 60)) for s in (-1, 1)] + [((s*120, -10), (s*170, 55)) for s in (-1, 1)])
     bpy.ops.mesh.primitive_torus_add(major_radius=.1, minor_radius=.026, major_segments=24, minor_segments=8, location=(0, -.19, .27)); band = bpy.context.object
     band.rotation_euler = (math.radians(-25), 0, 0); bpy.ops.object.transform_apply(rotation=True); smooth(band, 0)
     return join([o, band], "hair3")
@@ -358,7 +404,7 @@ def budget(o, tris):
     n = sum(len(p.vertices) - 2 for p in o.data.polygons)
     if n > tris:
         m = o.modifiers.new("d", "DECIMATE"); m.ratio = tris/n; apply(o, m)
-for k, o in parts.items(): budget(o, 6000 if k.startswith("hair") else 3600 if k == "head" else 1400)
+for k, o in parts.items(): budget(o, 8000 if k.startswith("hair") else 3600 if k == "head" else 1400)
 
 hd = parts["head"]
 for k in styles:  # hair: AO from itself and the head, roots a little darker than the tips

@@ -1,0 +1,37 @@
+---
+name: focusfamily-check
+description: Check Focusfamily before a pull request or after any change to index.html, admin.html or supabase/*.sql — syntax check, Japanese-only scan (including 3D sign text and aria-labels), screenshots of every screen on PC and phone, accessibility scan, SQL tests on a local Postgres, and two-user tests against a stand-in Supabase. Use it whenever the person asks to check, verify, review or ship Focusfamily work.
+---
+
+# Focusfamily check
+
+Run these in order. Fix what they find, then run them again. Only open a PR when all of them pass and you have looked at the screenshots yourself.
+
+## 1. Syntax
+```bash
+python3 -c "import re;s=open('index.html').read();open('/tmp/ff-app.mjs','w').write(re.findall(r'<script(?![^>]*src)[^>]*>(.*?)</script>',s,re.S)[-1])" && node --check /tmp/ff-app.mjs
+```
+(Use the session scratchpad instead of /tmp when one exists.)
+
+## 2. Screens, Japanese-only and accessibility
+```bash
+cd tools && npm i && node check.mjs
+```
+- Serves the repo locally with the live database switched off (config.js is replaced), opens it in the installed Google Chrome (`CHROME=/path` for another Chromium), with an English browser locale on purpose, and walks 23 screens on a PC (1280×800) and a phone (390×844): town, places, building card, friends, quests, store/closet/premium, calendar, entering a room, timer setup, focusing, reward, floor plan, profile, My Home, home desk, character creator, records, exam, story, settings.
+- Fails on: visible English (only "Focusfamily" is allowed), English `aria-label`s, English text drawn on 3D signs (`fillText`), buttons with no name, JavaScript errors. Warns on buttons under 32 px.
+- Then **look at the screenshots**: open `tools/shots/index.html` or read the PNGs. Check especially the phone ones for overlapping panels, text under buttons, and things covered by the right-hand menu. Send the person the screenshots that changed.
+- When you add a new screen or panel, add a step for it in `check.mjs`.
+
+## 3. Database (only when supabase/*.sql changed)
+```bash
+cd tools && node sql-test.mjs
+```
+- Runs every `supabase/schema*.sql` twice on PGlite (files must be re-runnable) and checks friends, gifts, room numbers, RLS and that anonymous visitors are locked out. Add checks for every new function.
+- For behaviour across two users, run `node mock-supabase.mjs` (port 8790), serve a copy of the site whose `config.js` points at `http://localhost:8790`, and open it on `http://localhost:…` and `http://127.0.0.1:…` (two origins = two users). The mock has no realtime: reload a tab to see the other user's latest seat.
+- After the PR is merged, the person must run the new schema file once in the Supabase SQL Editor. You can confirm it ran without writing anything: call the new function on the live project with only the publishable key; `permission denied` means it exists, `PGRST202` means it is missing (send the function's real parameters).
+
+## 4. Rules to re-check by eye
+- Original look; nothing copied from Focustown.
+- No free-text chat between strangers; friend requests need approval; block stays available.
+- Purchases show 準備中; Premium is free during the test.
+- Saved data keeps working (no renamed localStorage keys without migration).

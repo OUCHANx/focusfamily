@@ -1,0 +1,20 @@
+# Focusfamily — rules for working on this repo
+
+Focusfamily is a study-together web app for Japanese exam students: a walkable 3D town (three.js), study rooms with a focus timer, friends, quests and a closet. It is a static site (`index.html` holds the whole app; `admin.html` is the operator dashboard) served by GitHub Pages from `main`, with Supabase for seats, records, friends and gifts (`supabase/schema*.sql`).
+
+## The person
+- Non-technical, writes Japanese. Reply in simple Japanese, short, step by step. Say plainly what they must do themselves (press Merge, run SQL).
+- They dislike repeated approval prompts: batch work, avoid unnecessary tool calls.
+
+## Product rules (must keep)
+- **Japanese only on screen.** The only English allowed is the name "Focusfamily". This includes text drawn on 3D signboards (canvas `fillText`), `aria-label`s, placeholders and toasts. The English dictionary stays in code but the app always runs in Japanese.
+- **Original look.** Use Focustown only as a reference for the experience flow. Never copy its art, characters, building designs, names, logos or music.
+- **Safety for minors.** No free-text chat between strangers (room chat was declined). Friend requests need approval; blocking must stay available.
+- **Payments are not built.** Coins and Premium purchase buttons show 準備中; Premium content is free during the test.
+- Keep saved data working: never rename localStorage keys without a migration (keys start with `focusfamily.v1.`; the old `tomoshibi.v1.` keys are migrated on read).
+
+## How to work
+- One feature per branch and PR; stack branches when they touch the same lines and tell the person the merge order.
+- `main` is protected in practice: open a PR, the person merges. GitHub Pages deploys from `main` in about a minute.
+- Database changes go in a new `supabase/schemaN.sql` (idempotent, RLS on, functions only, `revoke ... from public, anon`). Test them locally first (see the `focusfamily-check` skill), then ask the person to run the file once in the Supabase SQL Editor.
+- Before every PR run the `focusfamily-check` skill: syntax check, Japanese-only scan, screenshots on PC and phone, and look at the screenshots.

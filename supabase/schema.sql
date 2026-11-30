@@ -260,5 +260,6 @@ insert into public.seat_layout (map_id, seat, zone, neighbors) values
 ('grand',97,'booth','{}'),
 ('grand',98,'booth','{}'),
 ('grand',99,'booth','{}')
-;
+
+on conflict do nothing;
 insert into public.rooms (id, map_id, n) values ('grand-1','grand',1) on conflict do nothing;

@@ -1,0 +1,4 @@
+.DS_Store
+tools/node_modules/
+tools/shots/
+tools/package-lock.json

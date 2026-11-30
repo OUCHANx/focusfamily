@@ -8,6 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
 <script src="config.js" onerror="void 0"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2216%22 fill=%22%231d1530%22/%3E%3Ccircle cx=%2232%22 cy=%2230%22 r=%2214%22 fill=%22%23ff9a4a%22/%3E%3Crect x=%2228%22 y=%2244%22 width=%228%22 height=%2210%22 rx=%223%22 fill=%22%23ffc46b%22/%3E%3C/svg%3E">
 <style>
 /* VOICE warm and quiet, a night town where every desk lamp is someone studying
    IDEA the Focusfamily Central Library as a 3D diorama; lamps glow orange when focusing, green on break, purple for "solo" cards
@@ -15,7 +16,7 @@
    COLOUR plum night ground, lantern orange accent, lamp green and solo purple as status
    TYPE Zen Maru Gothic 900/700/500
    LAYOUT tabs; room = 3D hall + seat/timer panel (stacked on phones); records, exams and settings share the frame */
-:root{color-scheme:dark;--bg:#1d1530;--card:#281e3c;--card2:#33264d;--line:rgba(244,236,255,.1);--ink:#f4ecff;--soft:#b8acc9;--lamp:#ff9a4a;--lamp2:#ffc46b;--wax:#ffe2a8;--gold:#f2c14e;--on-lamp:#2a1608;--lamp-deep:#d9730d;--green:#7fd28f;--purple:#b48cff;--pink:#ff8fb0;--panel:rgba(30,22,47,.95);--chip:rgba(24,18,40,.9);--r-s:8px;--r-m:14px;--r-l:22px;--r-pill:999px;--fs-1:11px;--fs-2:13px;--fs-3:15px;--fs-4:17px;--fs-5:20px;--fs-6:26px;--fs-7:34px}
+:root{color-scheme:dark;--bg:#1d1530;--card:#281e3c;--card2:#33264d;--line:rgba(244,236,255,.1);--ink:#f4ecff;--soft:#b8acc9;--lamp:#ff9a4a;--lamp2:#ffc46b;--wax:#ffe2a8;--gold:#f2c14e;--on-lamp:#2a1608;--lamp-deep:#d9730d;--green:#7fd28f;--purple:#b48cff;--pink:#ff8fb0;--panel:rgba(30,22,47,.95);--chip:rgba(24,18,40,.9);--r-s:8px;--r-m:14px;--r-l:22px;--r-pill:999px;--fs-1:12px;--fs-2:13px;--fs-3:15px;--fs-4:17px;--fs-5:20px;--fs-6:26px;--fs-7:34px;--danger:#ff8a8a;--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:24px;--space-6:32px;--space-7:48px;--space-8:64px;--lh-tight:1.25;--lh-body:1.6;--sh-1:0 1px 2px rgba(0,0,0,.3),0 2px 8px rgba(0,0,0,.25);--sh-2:0 2px 4px rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.35);--sh-3:0 4px 8px rgba(0,0,0,.3),0 14px 40px rgba(0,0,0,.45);--sh-4:0 8px 16px rgba(0,0,0,.35),0 24px 60px rgba(0,0,0,.55);--z-stage:1;--z-hud:5;--z-tools:6;--z-bar:7;--z-panel:8;--z-toast:9;--z-travel:20;--z-sleep:50;--hit:44px;--bar-gap:86px;--t-fast:120ms;--t-base:200ms;--t-slow:320ms;--ease-out:cubic-bezier(.2,.8,.2,1)}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Maru Gothic","Hiragino Maru Gothic ProN",system-ui,sans-serif;overflow-x:clip;min-height:100svh}
@@ -338,6 +339,66 @@ dialog h2{font-size:var(--fs-5);margin:0 0 8px}
 #sleep span{font-size:var(--fs-3)}
 #sleep i{display:block;width:14px;height:14px;border-radius:50%;background:#b8652a;margin:0 auto 18px;box-shadow:0 0 24px #b8652a}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ===== design-system pass (2026-11-30): docs/design/ui-audit-2026-11-30.md ===== */
+/* readable calendar: text colour follows the cell's lamp level */
+.calgrid .d.l1,.calgrid .d.l2{color:var(--ink)}
+.calgrid .d.l2{background:#8a5c2e}
+.calgrid .d.l1 small,.calgrid .d.l2 small{color:var(--wax)}
+.calgrid .d.l3{color:var(--on-lamp)}
+/* すぐ座る: dark text on a lighter blue (was white on #3f7ae0, 3.6:1) */
+.stage .tools .main2{background:#7aa6ff;border-color:#9dbcff;color:#0c1a3a}
+/* More drawer: one surface with grouped rows, ends above the bottom bar */
+.stage .drawer{max-height:calc(100% - 64px - var(--bar-gap));gap:0;padding:var(--space-1) 0;background:var(--panel);border:1px solid var(--line);border-radius:var(--r-l);box-shadow:var(--sh-3)}
+.stage .drawer>.card,.stage .drawer>.legend,.stage .drawer>.list,.stage .drawer>.note{background:none;border:0;border-radius:0;box-shadow:none;border-top:1px solid var(--line);padding:var(--space-3) var(--space-4)}
+.stage .drawer>:first-child{border-top:0}
+.stage .drawer>.card.hi{margin:var(--space-2) var(--space-3);border:1px solid rgba(255,196,107,.5);border-radius:var(--r-m);padding:var(--space-3)}
+.stage .drawer>.card.hi+*{border-top:0}
+.stage .drawer .zone{grid-template-columns:minmax(7em,9em) minmax(0,1fr) 2em}
+.stage .drawer .zone>:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stage:has(#drawer:not([hidden])) #hint{display:none}
+/* toasts: on phones, show them under the top chips so they never sit on sliders or the session bar */
+@media(max-width:600px){.stage .toast{bottom:auto;top:112px;max-width:calc(100% - 24px)}}
+/* bottom bar fits at 320: full width, equal buttons, 12px labels */
+@media(max-width:600px){
+ .stage .menu{left:var(--space-2);right:var(--space-2);transform:none;justify-content:space-between;bottom:max(8px,env(safe-area-inset-bottom))}
+ .stage .menu button{flex:1 1 0;width:auto;min-width:0;max-width:64px}
+ .stage .menu b{font-size:var(--fs-1);letter-spacing:-.02em}
+ .stage .menu span .ic,.stage .menu span svg{width:22px;height:22px}
+}
+/* phones: panels that hold the timer end above the bar */
+@media(max-width:600px){.stage .hudL{max-height:calc(100% - 64px - var(--bar-gap))}}
+/* touch targets: 44px on touch screens and narrow windows (WCAG 2.5.8, Apple HIG) */
+@media (pointer:coarse),(max-width:768px){
+ nav a{min-height:var(--hit)}
+ .stage .chip{min-height:var(--hit)}
+ .stage .tools.tools button{min-height:var(--hit)!important}
+ .stage .hudL .fold{min-height:var(--hit)}
+ .sheet .close,.stage .bcard .x,.prof .x{width:var(--hit);height:var(--hit)}
+ .stage .bcard .mu{min-height:var(--hit)}
+ .btn,.chips button,.calhead button,dialog button{min-height:var(--hit)}
+ .calhead button{min-width:var(--hit)}
+ @media(max-width:600px){.stage .chip.wallet{min-height:var(--hit)}}
+ .qtabs button,button[data-claim],button[data-del],button[data-rm],.fbbtn{min-height:var(--hit)}
+ #b-back{min-width:var(--hit)}
+ #dur{min-height:var(--hit)}
+ .cd{min-height:var(--hit);align-items:center}
+ .q .rw button,.qbonus button,.items li button,.items li input[type=number],.prof .sb2,.prof .pill2,.stage .mybar .btn,.stage .bcard .rooms button,.fr .row input,.stage .bcard .go2{min-height:var(--hit)}
+ dialog.cc .colors button{width:var(--hit);height:var(--hit)}
+ label:has(+ .sw){min-height:var(--hit);display:flex;align-items:center}
+ .sw{width:60px;height:36px;border-radius:18px}
+ .sw::after{top:4px;left:4px;width:28px;height:28px}
+ .sw:checked::after{left:28px}
+}
+/* records: one stat strip instead of three cards (anti-ai-patterns #2) */
+#v-log .stats,main .stats:not(.prof .stats){grid-template-columns:repeat(3,minmax(0,1fr));gap:0;background:var(--card);border:1px solid var(--line);border-radius:var(--r-l);overflow:hidden}
+#v-log .stats .card,main .stats:not(.prof .stats) .card{grid-column:auto;background:none;border:0;border-radius:0;box-shadow:none;margin:0;padding:var(--space-4) var(--space-3)}
+#v-log .stats .card+.card,main .stats:not(.prof .stats) .card+.card{border-left:1px solid var(--line)}
+@media(max-width:600px){main .stats:not(.prof .stats) .stat .v{font-size:var(--fs-6)}}
+/* quests: per-row claim is secondary; the chapter reward is the one primary */
+.q .rw button{background:rgba(255,154,74,.14);color:var(--lamp2);border:1px solid var(--lamp)}
+/* destructive buttons read as destructive */
+button[data-del],button[data-rm]{color:var(--danger)}
 </style>
 </head>
 <body>
@@ -519,7 +580,7 @@ dialog h2{font-size:var(--fs-5);margin:0 0 8px}
   <div class="card">
    <h2 data-i="backup">バックアップ</h2>
    <p class="note" style="margin:0 0 10px" data-i="backupHelp">下の文字をコピーしてメモ等に保存してください。復元するときは貼り付けて「復元」を押します。</p>
-   <textarea id="bk" spellcheck="false"></textarea>
+   <textarea id="bk" spellcheck="false" aria-label="バックアップ用の文字列"></textarea>
    <div class="acts"><button class="btn" id="b-copy" data-i="copy">コピー</button><button class="btn" id="b-restore" data-i="restore">復元</button></div>
    <p class="msg" id="bkmsg" aria-live="polite"></p>
   </div>

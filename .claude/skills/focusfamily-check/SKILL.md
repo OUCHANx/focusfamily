@@ -22,6 +22,10 @@ cd tools && npm i && node check.mjs
 - Then **look at the screenshots**: open `tools/shots/index.html` or read the PNGs. Check especially the phone ones for overlapping panels, text under buttons, and things covered by the right-hand menu. Send the person the screenshots that changed.
 - When you add a new screen or panel, add a step for it in `check.mjs`.
 
+## 2a. UI audit (any change people see)
+- `node tools/audit.mjs`: 14 screens × 8 widths (320–1920). Every count must stay at 0: overflow, contrast (incl. text < 12px), tap targets (44px on touch), unnamed, unlabeled, offscreen, covered, console errors. Details: the `ui-audit` skill.
+- Run it after `check.mjs` (check.mjs clears `tools/shots`).
+
 ## 2b. Characters, buildings, walking
 - `node tools/portrait.mjs grand` and `node tools/portrait.mjs bloom shots/p-bloom.png`: front close-ups of seated characters.
 - `node tools/townshot.mjs <x> <z> <zoom> <out.png>`: a building from close (library -18 6, school 18 5).

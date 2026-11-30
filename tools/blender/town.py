@@ -39,6 +39,32 @@ step = cube(1.3, .45, .12, y=.2, z=.06, b=.04)
 P["door"] = join("door", [door, knob, step])
 # chimney: unit 1 wide, 1 tall, with a cap
 P["chimney"] = join("chimney", [cube(.8, .8, 1, z=.5, b=.08), cube(1, 1, .18, z=1.02, b=.06)])
+# --- big buildings ---
+def lathe(name, prof, seg=24):
+    bm = bmesh.new(); rings = [[bm.verts.new((r*math.cos(t), r*math.sin(t), z)) for t in [i/seg*2*math.pi for i in range(seg)]] for (r, z) in prof]
+    for a2, b2 in zip(rings, rings[1:]):
+        for i in range(seg): bm.faces.new((a2[i], a2[(i+1) % seg], b2[(i+1) % seg], b2[i]))
+    bm.faces.new(rings[0][::-1]); bm.faces.new(rings[-1]); me = bpy.data.meshes.new(name); bm.normal_update(); bm.to_mesh(me)
+    o = bpy.data.objects.new(name, me); bpy.context.collection.objects.link(o)
+    for f in me.polygons: f.use_smooth = True
+    return o
+# column: unit height 1 centred on 0 (base and capital stay the same size when scaled? no - kept proportional, so used at ~5 units tall)
+P["column"] = join("column", [lathe("c", [(.0,-.5),(.46,-.5),(.46,-.47),(.4,-.45),(.38,-.43),(.36,-.41),(.33,.4),(.38,.42),(.42,.445),(.46,.46),(.46,.5),(.0,.5)])])
+# pediment: puffy triangle with a soft cornice, unit width/height/depth, base at 0, centred in x and depth
+bm = bmesh.new(); t = .1
+pts = [(-.5,0),(.5,0),(0,1)]
+vs = [bm.verts.new((x, -.5, z)) for x, z in pts] + [bm.verts.new((x, .5, z)) for x, z in pts]
+for f in [(0,1,2),(5,4,3),(0,3,4,1),(1,4,5,2),(2,5,3,0)]: bm.faces.new([vs[i] for i in f])
+me = bpy.data.meshes.new("ped"); bm.normal_update(); bm.to_mesh(me); ped = bpy.data.objects.new("ped", me); bpy.context.collection.objects.link(ped); bev(ped, .03, 3)
+P["pediment"] = join("pediment", [ped, cube(1.06, 1.1, .08, z=.02, b=.03)])
+# simple window frame for big buildings: frame + sill, unit opening
+P["frame"] = join("frame", [cube(1.14, .07, .09, z=.54), cube(1.14, .07, .09, z=-.54), cube(.09, .07, 1.17, x=-.54), cube(.09, .07, 1.17, x=.54), cube(1.26, .16, .07, y=.05, z=-.6, b=.025)])
+# spire: square soft pyramid, base 1 x 1 at z=0, height 1, with a ball on top
+bm = bmesh.new(); vs = [bm.verts.new(c) for c in [(-.5,-.5,0),(.5,-.5,0),(.5,.5,0),(-.5,.5,0),(0,0,1)]]
+for f in [(3,2,1,0),(0,1,4),(1,2,4),(2,3,4),(3,0,4)]: bm.faces.new([vs[i] for i in f])
+me = bpy.data.meshes.new("sp"); bm.normal_update(); bm.to_mesh(me); sp = bpy.data.objects.new("sp", me); bpy.context.collection.objects.link(sp); bev(sp, .06, 3)
+bpy.ops.mesh.primitive_uv_sphere_add(radius=.06, location=(0, 0, 1.0)); ball = bpy.context.object; bpy.ops.object.shade_smooth()
+P["spire"] = join("spire", [sp, ball])
 for o in bpy.data.objects: o.select_set(o.name in P)
 bpy.ops.export_scene.gltf(filepath=OUT, export_format="GLB", use_selection=True, export_materials="NONE", export_apply=True)
 print("EXPORTED", OUT, {k: len(v.data.polygons) for k, v in P.items()})

@@ -171,6 +171,7 @@ details.list summary{cursor:pointer;font-weight:700;font-size:14px;min-height:44
 /* fold: shrink the seat card + timer into one small strip (handy on phones) */
 .stage .hudL .fold{justify-self:start;min-height:36px;border-radius:999px;padding:0 14px;border:1px solid var(--line);background:rgba(24,18,40,.9);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
 .stage .hudL.min{width:auto;overflow:visible}
+.stage:has(#bcard:not([hidden])) .hudL,.stage:has(#places:not([hidden])) .hudL{display:none}
 .stage .hudL.min>.card:not(#timer){display:none!important}
 .stage .hudL.min #timer:not([hidden]){display:flex;align-items:baseline;gap:10px;padding:6px 14px;cursor:pointer}
 .stage .hudL.min #timer>:not(.clock):not(.phase){display:none}
@@ -290,7 +291,7 @@ dialog h2{font-size:19px;margin:0 0 8px}
     <div class="places" id="places" hidden></div>
     <div class="dock" id="dock" hidden><button type="button" id="b-home">🏠 <span data-i="homeBtn">ホーム</span></button><button type="button" id="b-places">▦ <span data-i="allPlaces">すべての場所</span></button></div>
     <div class="toast" id="toast" hidden></div><canvas class="mini" id="mini" width="300" height="300" hidden></canvas>
-    <div class="tools"><button type="button" id="b-out" data-i="goOut" hidden>外に出る</button><button type="button" id="b-all" data-i="viewAll">全体</button><button type="button" class="main2" id="b-quick" data-i="quickSeat" hidden>すぐ座る</button><button type="button" id="b-mine" data-i="viewMine">自分の席</button><button type="button" id="b-eye" data-i="viewEye" hidden>席からの眺め</button></div>
+    <div class="tools"><button type="button" id="b-out" data-i="goOut" hidden>外に出る</button><button type="button" id="b-all" data-i="viewAll">全体</button><button type="button" class="main2" id="b-quick" data-i="quickSeat" hidden>すぐ座る</button><button type="button" id="b-mine" data-i="viewMine">自分の席</button><button type="button" id="b-eye" data-i="viewEye" hidden>席からの眺め</button><button type="button" id="b-cam" hidden></button></div>
    </div>
    <div class="legend"><span><i style="background:var(--lamp)"></i><span data-i="lgFocus">集中中</span></span><span><i style="background:var(--green)"></i><span data-i="lgBreak">休憩中</span></span><span><i style="background:var(--purple)"></i><span data-i="lgSolo">ひとり札（両隣は空席のまま）</span></span><span><i style="background:#6fae7a;border-radius:2px"></i><span data-i="lgFree">座れる席</span></span></div>
    <details class="list" id="list"><summary data-i="pickList">一覧から席を選ぶ</summary><div id="grids"></div></details>
@@ -443,7 +444,7 @@ dialog h2{font-size:19px;margin:0 0 8px}
 /* ================= i18n ================= */
 const I18N={
 ja:{appName:"Focusfamily",tagline:"勉強した時間が、町の灯りになる。",navRoom:"へや",navLog:"きろく",navExam:"受験",navPrefs:"せってい",
-loading:"街を準備しています…",noGL:"この端末では3D表示ができませんでした。下の一覧から席を選べます。",hint:"ドラッグで回転・ピンチで拡大・席をタップ",viewAll:"全体",viewMine:"自分の席",
+loading:"街を準備しています…",noGL:"この端末では3D表示ができませんでした。下の一覧から席を選べます。",hint:"ドラッグで回転・ピンチで拡大・席をタップ",viewAll:"全体",camA:"🎥 {s}",cam_eye:"目線",cam_shoulder:"肩ごし",cam_front:"正面",cam_wide:"ひき",viewMine:"自分の席",
 lgFocus:"集中中",lgBreak:"休憩中",lgSolo:"ひとり札（両隣は空席のまま）",lgFree:"座れる席",pickList:"一覧から席を選ぶ",
 mapGrand:"中央図書館",mapGrandSub:"100席・吹き抜けの本棚",mapClass:"放課後の教室",mapClassSub:"30席・夕焼けの窓",mapSoon:"準備中",occTitleC:"いまの放課後の教室",occSubC:"/ 30席・{f}人が集中中",zCwin:"窓側",zCmid:"まんなか",zCdoor:"廊下側",seatCwin:"教室・窓側 {n}",seatCmid:"教室・まんなか {n}",seatCdoor:"教室・廊下側 {n}",board1:"今日もおつかれさま",board2:"あと少し、いっしょにがんばろう",boardDate:"{m}月{d}日",boardDuty:"日直　ともる",mottoT:"学級目標",motto:"毎日ひとつ、灯りをともす",m_moved:"{m}に移動しました。好きな席を選んでね。",m_moveExam:"本番モードの途中は移動できません。",m_cityLocked:"ここは第{c}章で開くよ。勉強を続けると読めるようになるんだ",m_citySoon:"ここはもうすぐオープンするよ。お楽しみに",
 occTitle:"いまの中央図書館",occSub:"/ 100席・{f}人が集中中",zWin:"窓辺の席",zHall:"長テーブル",zBooth:"個室ブース",
@@ -483,7 +484,7 @@ hbNote:"2025年度以降の共通テストの時間割をもとにした練習�
 eGeo1:"地理歴史・公民（第1解答科目）",eGeo:"地理歴史・公民",eGeo2:"地理歴史・公民（第2解答科目）",eJa:"国語",eEnR:"英語（リーディング）",eEnL:"英語（リスニング）",eSci1:"理科（第1解答科目）",eSci:"理科",eSci2:"理科（第2解答科目）",eM1:"数学①（数学I・A）",eM2:"数学②（数学II・B・C）",eInfo:"情報",eGap:"答案回収",
 subjTitle:"科目と週の目標",subjHelp:"科目ごとに週の目標時間（分）を決められます。0なら目標なし。",sjName:"科目名",sjCat:"分類",addSj:"科目を追加",tplTitle:"テンプレートから追加",
 catSci:"理系",catHum:"文系",catLang:"語学",catArt:"芸術",catOther:"その他",tplUni:"大学受験",tplHigh:"高校受験",tplQual:"資格",sjAdded:"{n}科目を追加しました。",
-lang:"言語 / Language",nick:"街での表示名",dreamLabel:"あなたの夢（プロフィールに出ます）",dreamPh:"例：第一志望に合格する",viewEye:"席からの眺め",mapCity:"Focusfamily",mapCitySub:"町を歩く",townNow:"いまの町",townSub:"人が{n}つの建物で勉強中",mapTrain:"夜行列車ほしぞら号",mapTrainSub:"24席・星空の車窓",mapCafe:"カフェ・よあけ",mapCafeSub:"24席・コーヒーの香り",mapLight:"大灯台の展望室",mapLightSub:"16席・海と街を一望",mapObs:"天文台",mapObsSub:"20席・星空のドーム",mapGreen:"温室",mapGreenSub:"24席・植物に囲まれて",mapWa:"和の自習室",mapWaSub:"20席・畳と障子",mapRoof:"屋上テラス",mapRoofSub:"24席・夜景を見ながら",mapNight:"深夜の自習室",mapNightSub:"40席・仕切りつきの机",ccTitle:"キャラクターをつくろう",homeBtn:"ホーム",whereTo:"どこへ行く？",chSeat:"席を変える",chHome:"マイホーム",chTown:"町へ",enterQ:"この建物に入りますか？",musicHere:"ここで流れる音楽",peopleN:"{n}人",allPlaces:"すべての場所",quickSeat:"すぐ座る",enterBtn:"入る",nowStudying:"{n}人が勉強中",roomHint:"タップで歩いて、空いている席をタップ",townHint:"タップで歩く・ホイールやピンチで拡大縮小・建物をタップ",st_lofi:"ローファイ",st_piano:"ピアノ",st_chip:"8ビット",st_rain:"雨音",musicOff:"音楽オフ",m_music:"♪ {s}",myCityCard:"自分の街。勉強でためた灯りで飾ろう",ccName:"名前（町で表示されます）",ccHair:"髪型",ccHc:"髪の色",ccSkin:"はだの色",ccOk:"この子で町へ",ccBtn:"キャラ",goOut:"外に出る",hairs:"ショート|ボブ|ロング|おだんご",mapBloom:"カフェ・ブルーム",mapBloomSub:"24席・花とネオンのおしゃれカフェ",zBlBar:"窓際バー",zBlLong:"大理石の大テーブル",zBlSofa:"ソファ席",seatBlBar:"ブルーム・窓際 {n}",seatBlLong:"ブルーム・大テーブル {n}",seatBlSofa:"ブルーム・ソファ {n}",timerHint:"勉強用の椅子にすわると、ここにタイマーが出ます。",fold:"▴ たたむ",unfold:"▾ ひらく",nsBoard1:"今日もおつかれさま",nsBoard2:"静かに・スマホはマナーモード",nsBoard3:"朝までひらいています",
+lang:"言語 / Language",nick:"街での表示名",dreamLabel:"あなたの夢（プロフィールに出ます）",dreamPh:"例：第一志望に合格する",viewEye:"席からの眺め",mapCity:"Focusfamily",mapCitySub:"町を歩く",townNow:"いまの町",townSub:"人が{n}つの建物で勉強中",mapTrain:"夜行列車ほしぞら号",mapTrainSub:"24席・星空の車窓",mapCafe:"カフェ・よあけ",mapCafeSub:"24席・コーヒーの香り",mapLight:"大灯台の展望室",mapLightSub:"16席・海と街を一望",mapObs:"天文台",mapObsSub:"20席・星空のドーム",mapGreen:"温室",mapGreenSub:"24席・植物に囲まれて",mapWa:"和の自習室",mapWaSub:"20席・畳と障子",mapRoof:"屋上テラス",mapRoofSub:"24席・夜景を見ながら",mapNight:"深夜の自習室",mapNightSub:"40席・仕切りつきの机",ccTitle:"キャラクターをつくろう",homeBtn:"ホーム",whereTo:"どこへ行く？",chSeat:"席を変える",chHome:"マイホーム",chTown:"町へ",enterQ:"この建物に入りますか？",musicHere:"ここで流れる音楽",peopleN:"{n}人",allPlaces:"すべての場所",quickSeat:"すぐ座る",enterBtn:"入る",nowStudying:"{n}人が勉強中",roomHint:"タップで歩いて、空いている席をタップ",townHint:"建物の名前をタップ・ぐっとズームすると自分が見えて歩けます",st_lofi:"ローファイ",st_piano:"ピアノ",st_chip:"8ビット",st_rain:"雨音",musicOff:"音楽オフ",m_music:"♪ {s}",myCityCard:"自分の街。勉強でためた灯りで飾ろう",ccName:"名前（町で表示されます）",ccHair:"髪型",ccHc:"髪の色",ccSkin:"はだの色",ccOk:"この子で町へ",ccBtn:"キャラ",goOut:"外に出る",hairs:"ショート|ボブ|ロング|おだんご",mapBloom:"カフェ・ブルーム",mapBloomSub:"24席・花とネオンのおしゃれカフェ",zBlBar:"窓際バー",zBlLong:"大理石の大テーブル",zBlSofa:"ソファ席",seatBlBar:"ブルーム・窓際 {n}",seatBlLong:"ブルーム・大テーブル {n}",seatBlSofa:"ブルーム・ソファ {n}",timerHint:"勉強用の椅子にすわると、ここにタイマーが出ます。",fold:"▴ たたむ",unfold:"▾ ひらく",nsBoard1:"今日もおつかれさま",nsBoard2:"静かに・スマホはマナーモード",nsBoard3:"朝までひらいています",
 occNow:"いまの{m}",occSubN:"/ {c}席・{f}人が集中中",zTrWin:"窓側",zTrAisle:"通路側",seatTrWin:"列車・窓側 {n}",seatTrAisle:"列車・通路側 {n}",zCfWin:"窓ぎわカウンター",zCfTable:"テーブル",seatCfWin:"カフェ・カウンター {n}",seatCfTable:"カフェ・テーブル {n}",
 zLtSea:"海側",zLtCity:"街側",seatLtSea:"展望室・海側 {n}",seatLtCity:"展望室・街側 {n}",zObIn:"内側の輪",zObOut:"外側の輪",seatObIn:"天文台・内側 {n}",seatObOut:"天文台・外側 {n}",
 zGhA:"手前のテーブル",zGhB:"まんなかのテーブル",zGhC:"奥のテーブル",seatGhA:"温室・手前 {n}",seatGhB:"温室・まんなか {n}",seatGhC:"温室・奥 {n}",zWaFront:"前の列",zWaBack:"後ろの列",seatWaFront:"和室・前 {n}",seatWaBack:"和室・後ろ {n}",
@@ -493,7 +494,7 @@ copied:"コピーしました。",copyFail:"コピーできませんでした。
 names:["みかん","しろくま","よる","ぽてと","あおい","こはる","ねこじた","すずめ","はるか","そら","もち","ゆず","かえで","りく","ひなた","つむぎ"],
 tasks:["英語","数学","国語","物理","化学","日本史","世界史","生物","英単語","過去問","簿記","情報","古文","地理","TOEIC","小論文"]},
 en:{appName:"Focusfamily",tagline:"Your study time lights up the town.",navRoom:"Hall",navLog:"Records",navExam:"Exams",navPrefs:"Settings",
-loading:"Opening the library…",noGL:"3D isn't available on this device. You can pick a seat from the list below.",hint:"Drag to rotate · pinch to zoom · tap a seat",viewAll:"Overview",viewMine:"My seat",
+loading:"Opening the library…",noGL:"3D isn't available on this device. You can pick a seat from the list below.",hint:"Drag to rotate · pinch to zoom · tap a seat",viewAll:"Overview",camA:"🎥 {s}",cam_eye:"My eyes",cam_shoulder:"Over shoulder",cam_front:"Face",cam_wide:"Wide",viewMine:"My seat",
 lgFocus:"Focusing",lgBreak:"On a break",lgSolo:"Solo card (both neighbours kept free)",lgFree:"Free seat",pickList:"Pick a seat from a list",
 mapGrand:"Central Library",mapGrandSub:"100 seats · walls of books",mapClass:"After-school Classroom",mapClassSub:"30 seats · sunset windows",mapSoon:"Coming soon",occTitleC:"The classroom right now",occSubC:"/ 30 seats · {f} focusing",zCwin:"Window side",zCmid:"Middle",zCdoor:"Hallway side",seatCwin:"Classroom · window side {n}",seatCmid:"Classroom · middle {n}",seatCdoor:"Classroom · hallway side {n}",board1:"Great work today",board2:"A little more, together",boardDate:"{m}/{d}",boardDuty:"On duty: Tomoru",mottoT:"Class motto",motto:"Light one lamp every day",m_moved:"You moved to the {m}. Pick any seat.",m_moveExam:"Rooms cannot be changed during exam mode.",m_cityLocked:"This opens in Chapter {c}. Keep studying to get there.",m_citySoon:"This place opens soon. Stay tuned.",
 occTitle:"The Central Library right now",occSub:"/ 100 seats · {f} focusing",zWin:"Window seats",zHall:"Long tables",zBooth:"Private booths",
@@ -533,7 +534,7 @@ hbNote:"Practice timetable based on the Common Test from 2025 on. Check the offi
 eGeo1:"Geo/History/Civics (1st)",eGeo:"Geo/History/Civics",eGeo2:"Geo/History/Civics (2nd)",eJa:"Japanese",eEnR:"English (Reading)",eEnL:"English (Listening)",eSci1:"Science (1st)",eSci:"Science",eSci2:"Science (2nd)",eM1:"Math I·A",eM2:"Math II·B·C",eInfo:"Informatics",eGap:"Papers collected",
 subjTitle:"Subjects and weekly goals",subjHelp:"Set a weekly goal in minutes per subject. 0 means no goal.",sjName:"Subject",sjCat:"Type",addSj:"Add subject",tplTitle:"Add from a template",
 catSci:"Science",catHum:"Humanities",catLang:"Languages",catArt:"Arts",catOther:"Other",tplUni:"University entrance",tplHigh:"High school entrance",tplQual:"Certifications",sjAdded:"Added {n} subjects.",
-lang:"Language / 言語",nick:"Name shown in the city",dreamLabel:"Your dream (shown on your profile)",dreamPh:"e.g. Get into my first-choice school",viewEye:"View from my seat",mapCity:"Focusfamily",mapCitySub:"Walk around town",townNow:"The town right now",townSub:"people studying in {n} buildings",mapTrain:"Night Train Hoshizora",mapTrainSub:"24 seats · starry windows",mapCafe:"Cafe Yoake",mapCafeSub:"24 seats · smell of coffee",mapLight:"Lighthouse Lookout",mapLightSub:"16 seats · sea and city views",mapObs:"Observatory",mapObsSub:"20 seats · under the star dome",mapGreen:"Greenhouse",mapGreenSub:"24 seats · among the plants",mapWa:"Tatami Study Room",mapWaSub:"20 seats · tatami and shoji",mapRoof:"Rooftop Terrace",mapRoofSub:"24 seats · city lights",mapNight:"Late-night Study Hall",mapNightSub:"40 seats · desks with dividers",ccTitle:"Make your character",homeBtn:"Home",whereTo:"Where to?",chSeat:"Change seat",chHome:"My Home",chTown:"Town",enterQ:"Go into this building?",musicHere:"Music here",peopleN:"{n}",allPlaces:"All places",quickSeat:"Quick seat",enterBtn:"Go in",nowStudying:"{n} studying",roomHint:"Tap to walk, then tap a free seat",townHint:"Tap to walk · wheel or pinch to zoom · tap a building",st_lofi:"Lo-fi",st_piano:"Piano",st_chip:"8-bit",st_rain:"Rain",musicOff:"Music off",m_music:"♪ {s}",myCityCard:"Your own district. Decorate it with the lights you earn",ccName:"Name (shown in town)",ccHair:"Hair style",ccHc:"Hair colour",ccSkin:"Skin tone",ccOk:"Head into town",ccBtn:"Character",goOut:"Go outside",hairs:"Short|Bob|Long|Bun",mapBloom:"Cafe Bloom",mapBloomSub:"24 seats · flowers and neon",zBlBar:"Window bar",zBlLong:"Marble long table",zBlSofa:"Sofa seats",seatBlBar:"Bloom window {n}",seatBlLong:"Bloom long table {n}",seatBlSofa:"Bloom sofa {n}",timerHint:"Sit at a study seat and your timer appears here.",fold:"▴ Fold",unfold:"▾ Open",nsBoard1:"You showed up again tonight",nsBoard2:"Quiet please, phones on silent",nsBoard3:"Open until morning",
+lang:"Language / 言語",nick:"Name shown in the city",dreamLabel:"Your dream (shown on your profile)",dreamPh:"e.g. Get into my first-choice school",viewEye:"View from my seat",mapCity:"Focusfamily",mapCitySub:"Walk around town",townNow:"The town right now",townSub:"people studying in {n} buildings",mapTrain:"Night Train Hoshizora",mapTrainSub:"24 seats · starry windows",mapCafe:"Cafe Yoake",mapCafeSub:"24 seats · smell of coffee",mapLight:"Lighthouse Lookout",mapLightSub:"16 seats · sea and city views",mapObs:"Observatory",mapObsSub:"20 seats · under the star dome",mapGreen:"Greenhouse",mapGreenSub:"24 seats · among the plants",mapWa:"Tatami Study Room",mapWaSub:"20 seats · tatami and shoji",mapRoof:"Rooftop Terrace",mapRoofSub:"24 seats · city lights",mapNight:"Late-night Study Hall",mapNightSub:"40 seats · desks with dividers",ccTitle:"Make your character",homeBtn:"Home",whereTo:"Where to?",chSeat:"Change seat",chHome:"My Home",chTown:"Town",enterQ:"Go into this building?",musicHere:"Music here",peopleN:"{n}",allPlaces:"All places",quickSeat:"Quick seat",enterBtn:"Go in",nowStudying:"{n} studying",roomHint:"Tap to walk, then tap a free seat",townHint:"Tap a building name · zoom in close to see yourself and walk",st_lofi:"Lo-fi",st_piano:"Piano",st_chip:"8-bit",st_rain:"Rain",musicOff:"Music off",m_music:"♪ {s}",myCityCard:"Your own district. Decorate it with the lights you earn",ccName:"Name (shown in town)",ccHair:"Hair style",ccHc:"Hair colour",ccSkin:"Skin tone",ccOk:"Head into town",ccBtn:"Character",goOut:"Go outside",hairs:"Short|Bob|Long|Bun",mapBloom:"Cafe Bloom",mapBloomSub:"24 seats · flowers and neon",zBlBar:"Window bar",zBlLong:"Marble long table",zBlSofa:"Sofa seats",seatBlBar:"Bloom window {n}",seatBlLong:"Bloom long table {n}",seatBlSofa:"Bloom sofa {n}",timerHint:"Sit at a study seat and your timer appears here.",fold:"▴ Fold",unfold:"▾ Open",nsBoard1:"You showed up again tonight",nsBoard2:"Quiet please, phones on silent",nsBoard3:"Open until morning",
 occNow:"The {m} right now",occSubN:"/ {c} seats · {f} focusing",zTrWin:"Window",zTrAisle:"Aisle",seatTrWin:"Train window {n}",seatTrAisle:"Train aisle {n}",zCfWin:"Window counter",zCfTable:"Tables",seatCfWin:"Café counter {n}",seatCfTable:"Café table {n}",
 zLtSea:"Sea side",zLtCity:"City side",seatLtSea:"Lookout sea side {n}",seatLtCity:"Lookout city side {n}",zObIn:"Inner ring",zObOut:"Outer ring",seatObIn:"Observatory inner {n}",seatObOut:"Observatory outer {n}",
 zGhA:"Front table",zGhB:"Middle table",zGhC:"Back table",seatGhA:"Greenhouse front {n}",seatGhB:"Greenhouse middle {n}",seatGhC:"Greenhouse back {n}",zWaFront:"Front rows",zWaBack:"Back rows",seatWaFront:"Tatami front {n}",seatWaBack:"Tatami back {n}",
@@ -818,7 +819,7 @@ function openCard(k){if(!k)return;if(k.startsWith("lock:")){msg("m_cityLocked",{
   const id=k==="my"?"my":k.startsWith("m:")?k.slice(2):null;if(!id||(id!=="my"&&!MAPS[id]))return;$("places").hidden=true;
   const c=$("bcard");c.className="bcard";c.hidden=false;c.dataset.k=k;
   const draw=()=>{const st=Music.station(id);c.innerHTML=`<button type="button" class="x" aria-label="close">✕</button><div class="em">${PLACE_EM[id]||"🏠"}</div><h3>${esc(t(id==="my"?"mapMy":MAPS[id].name))}</h3><p>${esc(t(id==="my"?"myCityCard":MAPS[id].name+"Sub"))}</p>`+
-    (id==="my"?"":`<p class="live">● ${esc(t("nowStudying",{n:placeN(id)}))}</p>`)+`<button type="button" class="mu" title="${esc(t("musicHere"))}">♪ ${esc(st==="off"?t("musicOff"):t("st_"+st))} ▸</button><button type="button" class="btn main go">${esc(t("enterBtn"))}</button>`;
+    (id==="my"?"":`<p class="live">● ${esc(t("nowStudying",{n:placeN(id)}))}</p>`)+`<p style="margin-top:8px">${esc(t("musicHere"))}</p><button type="button" class="mu" title="${esc(t("musicHere"))}">♪ ${esc(st==="off"?t("musicOff"):t("st_"+st))} ▸</button><p style="margin-top:10px;color:var(--ink);font-weight:700">${esc(t("enterQ"))}</p><button type="button" class="btn main go">${esc(t("enterBtn"))}</button>`;
     c.querySelector(".x").onclick=closeCard;c.querySelector(".mu").onclick=()=>{Music.next(id);draw()};c.querySelector(".go").onclick=()=>{c.hidden=true;if(Map3D.enter)Map3D.enter(k);else if(id==="my")goPlace("my");else switchMap(id)}};
   draw();Music.play(Music.station(id))}
 function renderPlaces(){const el=$("places");el.innerHTML=[...ROOMS,"my"].map(id=>`<button type="button" data-k="${id==="my"?"my":"m:"+id}"><span class="em">${PLACE_EM[id]}</span><b>${esc(t(id==="my"?"mapMy":MAPS[id].name))}</b><small>${id==="my"?"":"● "+esc(t("peopleN",{n:placeN(id)}))}</small></button>`).join("");
@@ -1131,7 +1132,7 @@ async function build3D(){
   const shine=inst(mergeGeometries([-.1,.1].flatMap(x=>[new THREE.SphereGeometry(.017,8,6).translate(x+.018,.024,0),new THREE.SphereGeometry(.008,6,4).translate(x-.016,-.02,0)])),new THREE.MeshBasicMaterial({color:"#ffffff"}));
   const mouths=inst(new THREE.TorusGeometry(.032,.009,6,14,Math.PI).rotateZ(Math.PI),new THREE.MeshBasicMaterial({color:"#6a2a24"}));
   const cheeks=inst(mergeGeometries([-.165,.165].map(x=>new THREE.SphereGeometry(.04,10,8).scale(1,.6,.4).translate(x,0,0))),new THREE.MeshBasicMaterial({color:"#f4a4a0",transparent:true,opacity:.85}));
-  let eyeOn=false,yaw=0,pitch=-.16;
+  let eyeOn=false,yaw=0,pitch=-.16,cam=store.get("cam","eye");const CAMS=["eye","shoulder","front","wide"];if(!CAMS.includes(cam))cam="eye";
   const place=(m,i,s,lx,ly,lz,sx=1,sy=1,sz=1,rx=0)=>{const c=Math.cos(s.ry),sn=Math.sin(s.ry);o.position.set(s.x+lx*c+lz*sn,ly,s.z-lx*sn+lz*c);o.rotation.set(rx,s.ry,0);o.scale.set(sx,sy,sz);o.updateMatrix();m.setMatrixAt(i,o.matrix)};
   const hide=(m,i)=>{o.position.set(0,-9,0);o.scale.set(.001,.001,.001);o.rotation.set(0,0,0);o.updateMatrix();m.setMatrixAt(i,o.matrix)};
   const hairCols=["#2a1d17","#3b2a20","#1d1d22","#5a3a28","#6b4a2e","#c9a25a","#8a4a2a","#1a1a2a"];
@@ -1180,7 +1181,8 @@ async function build3D(){
     const jd=e=>{jid=e.pointerId;joy.setPointerCapture(jid);jm(e)},ju=e=>{if(e.pointerId!==jid)return;jid=null;W.jx=W.jz=0;knob.style.transform=""};
     joy.addEventListener("pointerdown",jd);joy.addEventListener("pointermove",jm);joy.addEventListener("pointerup",ju);joy.addEventListener("pointercancel",ju);
     Map3D.offWalk=()=>{removeEventListener("keydown",kd);removeEventListener("keyup",ku);removeEventListener("blur",bl);joy.removeEventListener("pointerdown",jd);joy.removeEventListener("pointermove",jm);joy.removeEventListener("pointerup",ju);joy.removeEventListener("pointercancel",ju);joy.hidden=true;if(raf)cancelAnimationFrame(raf)};
-    if(CITY){home=()=>{camera.position.set(W.x,13,W.z+15);controls.target.set(W.x,0,W.z);controls.update()};Map3D.enter=enter;
+    W.show=v=>{g.visible=blob.visible=v};
+    if(CITY){home=()=>{camera.position.set(W.x,36,W.z+42);controls.target.set(W.x,0,W.z);controls.update()};Map3D.enter=enter;
       controls.minAzimuthAngle=-Infinity;controls.maxAzimuthAngle=Infinity;controls.enablePan=false}
     /* rooms: walk up to a free chair and sit when you arrive; while seated your walker is hidden */
     else{const cl=(v,m)=>Math.max(-m,Math.min(m,v));
@@ -1200,7 +1202,7 @@ async function build3D(){
     if(!OUT)SEATS.forEach((s,i)=>{const p=occ[i],brk=p&&p.phase!=="focus",lean=brk?.14:0,lit=p&&p.phase==="focus";if(lit)focusN++;
       place(chairSeat,i,s,0,.46,.12);chairSeat.setColorAt(i,col.set(i===sel?"#ffc46b":p?"#5a3523":blocked.has(i)?"#6a4f9a":"#4f9a63"));
       place(chairBack,i,s,0,.8,.38+lean*.5,1,1,1,lean);place(chairLegs,i,s,0,0,.12);
-      place(stems,i,s,.33,.79,s.bz-.12);place(shades,i,s,.33,.885,s.bz-.12);if(eyeOn&&i===P.seat){hide(stems,i);hide(shades,i)}
+      place(stems,i,s,.33,.79,s.bz-.12);place(shades,i,s,.33,.885,s.bz-.12);if(eyeOn&&cam==="eye"&&i===P.seat){hide(stems,i);hide(shades,i)}
       shades.setColorAt(i,col.set(!p?LAMP.off:p.solo?LAMP.solo:lit?LAMP.focus:LAMP.break));
       const PARTS=[bodies,heads,...hairs,books,cards,armsL,armsR,whites,eyes,shine,mouths,cheeks,lapBase,lapLid,lapScr,stack];
       if(p){const h=hash(p.id),hz=(brk?.1:-.03)+lean*.3,hy=1.2,lap=h%3===0;
@@ -1214,17 +1216,17 @@ async function build3D(){
         place(stack,i,s,-.3,.78,s.bz-.1,1,1,1,0);stack.setColorAt(i,col.set(BOOK[(h>>>11)%5]));
         for(const [m,sx] of[[armsL,-1],[armsR,1]]){if(brk)place(m,i,s,sx*.23,.66,.12+lean);else place(m,i,s,sx*.17,.83,-.13,1,1,1,1.4);m.setColorAt(i,col.set(p.color||CLOTH[h%8]))}
         if(p.solo)place(cards,i,s,-.3,.95,s.bz-.12);else hide(cards,i);
-        if(eyeOn&&i===P.seat)for(const m of[bodies,heads,...hairs,armsL,armsR,whites,eyes,shine,mouths,cheeks])hide(m,i)}
+        if(eyeOn&&cam==="eye"&&i===P.seat)for(const m of[bodies,heads,...hairs,armsL,armsR,whites,eyes,shine,mouths,cheeks])hide(m,i)}
       else for(const m of PARTS)hide(m,i);
       if(eyeOn)hide(glow,i);else if(p&&!(!lit&&!p.solo)){place(glow,i,s,.1,.83,s.bz,1,1,1,-Math.PI/2);glow.setColorAt(i,col.set(p.solo&&!lit?"#5a3f8a":lit?"#ffb060":"#3f7a4a"))}else if(p){place(glow,i,s,.1,.83,s.bz,.7,.7,.7,-Math.PI/2);glow.setColorAt(i,col.set("#2f6a3a"))}else hide(glow,i)});
     for(const m of[chairSeat,chairBack,chairLegs,bodies,heads,...hairs,books,shades,stems,glow,cards,armsL,armsR,whites,eyes,shine,mouths,cheeks,lapBase,lapLid,lapScr,stack]){m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true}
     for(const l of pts)l.intensity=l.userData.b+focusN*l.userData.k;
-    if(!OUT){ring.visible=sel>=0;if(ring.visible)ring.position.set(SEATS[sel].x,.02,SEATS[sel].z)}
+    if(!OUT){ring.visible=sel>=0&&!eyeOn;if(ring.visible)ring.position.set(SEATS[sel].x,.02,SEATS[sel].z)}
     {const m=totalMin(),on=!OUT&&P.seat>=0&&m>0;spr.visible=sprGlow.visible=on;if(on){const s=SEATS[P.seat],r=[.05,.07,.09,.11,.14][stageOf(m)],c=Math.cos(s.ry),sn=Math.sin(s.ry),lx=-.28,lz=s.bz-.05;
       spr.position.set(s.x+lx*c+lz*sn,.86+r,s.z-lx*sn+lz*c);spr.scale.setScalar(r);spr.material.color.set(spriteColor());sprGlow.position.copy(spr.position);sprGlow.scale.setScalar(r*3.2);sprGlow.quaternion.copy(camera.quaternion);sprGlow.material.color.set(spriteColor())}}
     marker.visible=!OUT&&!eyeOn&&P.seat>=0;if(marker.visible)marker.position.set(SEATS[P.seat].x,2.1,SEATS[P.seat].z);
     if(eyeOn&&P.seat<0)Map3D.setEye(false);else if(eyeOn)eyeCam();
-    if(me3&&!CITY)W.syncSeat();$("b-out").hidden=true;$("b-all").hidden=CITY;$("b-quick").hidden=OUT||P.seat>=0;$("b-eye").hidden=OUT||eyeOn||P.seat<0;$("b-mine").hidden=OUT||eyeOn||P.seat<0;$("hint").textContent=t(CITY?"townHint":MY?"myHint":"roomHint");$("hint").hidden=eyeOn;
+    if(me3&&!CITY)W.syncSeat();$("b-out").hidden=true;$("b-all").hidden=CITY;$("b-quick").hidden=OUT||P.seat>=0;$("b-eye").hidden=OUT||eyeOn||P.seat<0;$("b-mine").hidden=OUT||eyeOn||P.seat<0;{const cb=$("b-cam");cb.hidden=!eyeOn;if(eyeOn)cb.textContent=t("camA",{s:t("cam_"+cam)})}$("hint").textContent=t(CITY?"townHint":MY?"myHint":"roomHint");$("hint").hidden=eyeOn;
     request()};
   /* finishing touches: soft shadows from the sun only for furniture and people, bloom around the lamps */
   if(HQ){scene.traverse(m=>{if(!m.isMesh||m.material.isMeshBasicMaterial)return;m.receiveShadow=true;let p=m,wall=false;while(p){if(p.userData.wall)wall=true;p=p.parent}if(!wall&&!m.userData.noCast)m.castShadow=true})}
@@ -1233,11 +1235,11 @@ async function build3D(){
   const draw=()=>composer?composer.render():renderer.render(scene,camera);
   /* floating labels: building tags in the city, status tags over people in a room */
   const tagBox=$("tags"),pv=new THREE.Vector3(),tagEls=[];tagBox.innerHTML="";
-  const tagItems=()=>{if(MY)return[];if(CITY)return[...(me3?[{key:"me",x:W.x,y:2.1,z:W.z,cls:"me",html:`<b>${esc(P.nick||t("defName"))}</b>`}]:[]),...spots.map(sp=>{const n=sp.map?(P.map===sp.map&&!P.city?occ.filter(Boolean).length:(Presence.cnt[sp.map]||0)+Ambient.estimate(sp.map)):0;
+  const tagItems=()=>{if(MY)return[];if(CITY)return[...(me3&&closeUp()?[{key:"me",x:W.x,y:2.1,z:W.z,cls:"me",html:`<b>${esc(P.nick||t("defName"))}</b>`}]:[]),...spots.map(sp=>{const n=sp.map?(P.map===sp.map&&!P.city?occ.filter(Boolean).length:(Presence.cnt[sp.map]||0)+Ambient.estimate(sp.map)):0;
       return{key:sp.key,x:sp.x,y:sp.y,z:sp.z,cls:"big"+(sp.lock?" lock":""),html:`<b>${sp.lock?"🔒 ":""}${esc(t(sp.name))}</b><span>${esc(sp.map?t("cityPeople",{n}):t(sp.sub,sp.v))}</span>`}})];
     const cp=camera.position,list=[];
     occ.forEach((p,i)=>{if(!p)return;const s=SEATS[i];const d=Math.hypot(s.x-cp.x,s.z-cp.z);
-      if(p.kind==="me"){if(!eyeOn)list.push({d:-1,i,p})}else if(eyeOn?d<11:(d<15||i===sel))list.push({d:i===sel?-.5:d,i,p})});
+      if(eyeOn&&cam!=="eye")return;if(p.kind==="me"){if(!eyeOn)list.push({d:-1,i,p})}else if(eyeOn?d<11:(d<15||i===sel))list.push({d:i===sel?-.5:d,i,p})});
     list.sort((a,b)=>a.d-b.d);
     return list.slice(0,eyeOn?14:12).map(({i,p})=>{const s=SEATS[i],brk=p.phase!=="focus";return{key:"s:"+i,x:s.x,y:1.62,z:s.z+(brk?.2:0)*Math.cos(s.ry),cls:p.kind==="me"?"me":"",
       html:p.kind==="me"?`<b>${esc(t("you"))}</b>`:`<i style="background:${p.solo?"#b48cff":brk?"#7fd28f":"#ff9a4a"}"></i>${esc(p.name)} · ${esc(p.solo?t("lbSolo"):statusOf(p))}`}})};
@@ -1256,14 +1258,21 @@ async function build3D(){
   const act=k=>{if(!k||k==="me")return;if(k==="my"){goPlace("my");return}if(k.startsWith("s:")){select(+k.slice(2));return}
     if(k.startsWith("m:")){switchMap(k.slice(2));return}if(k==="tower"){location.hash="#story";return}
     if(k.startsWith("lock:"))msg("m_cityLocked",{c:k.slice(5)});else if(k==="soon")msg("m_citySoon")};
-  let pending=false;const request=()=>{if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;walls();for(const g of eyeOnly)g.visible=eyeOn;draw();drawTags();if(CITY)drawMini()})};
+  const NEAR=11,closeUp=()=>!CITY||camera.position.distanceTo(controls.target)<NEAR;
+  let pending=false;const request=()=>{if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;if(CITY&&W.show)W.show(closeUp());walls();for(const g of eyeOnly)g.visible=eyeOn;draw();drawTags();if(CITY)drawMini()})};
   /* the view from my own seat: eye height, drag to look around */
-  const eyeCam=()=>{const s=SEATS[P.seat];if(!s)return;const c=Math.cos(s.ry),sn=Math.sin(s.ry),lz=.32;camera.position.set(s.x+lz*sn,1.36,s.z+lz*c);
+  /* other angles once seated, framed like a thumbnail: [camera, look-at] in seat space (x right, z back) */
+  const SHOTS={shoulder:[[1.25,2.45,1.05],[-.1,.8,-.5]],front:[[.4,1.45,-1.3],[0,1.05,.02]],wide:[[-2.1,2.25,2.5],[.15,.95,-.4]]};
+  const eyeCam=()=>{const s=SEATS[P.seat];if(!s)return;const c=Math.cos(s.ry),sn=Math.sin(s.ry),at=(lx,y,lz)=>new THREE.Vector3(s.x+lx*c+lz*sn,y,s.z-lx*sn+lz*c);
+    if(cam!=="eye"&&SHOTS[cam]){const [cp,tp]=SHOTS[cam],tg=at(...tp),pos=at(...cp).sub(tg);pos.applyAxisAngle(new THREE.Vector3(0,1,0),yaw*.6);pos.y+=pitch*-1.2-.19;pos.add(tg);
+      const m=.25;pos.x=Math.max(-lim[0]-1+m,Math.min(lim[0]+1-m,pos.x));pos.z=Math.max(-lim[1]-1+m,Math.min(lim[1]+1-m,pos.z));camera.position.copy(pos);camera.lookAt(tg);return}
+    const lz=.32;camera.position.set(s.x+lz*sn,1.36,s.z+lz*c);
     const a=s.ry+yaw;camera.lookAt(camera.position.x-Math.sin(a)*Math.cos(pitch),1.36+Math.sin(pitch),camera.position.z-Math.cos(a)*Math.cos(pitch))};
+  $("b-cam").onclick=()=>{cam=CAMS[(CAMS.indexOf(cam)+1)%CAMS.length];store.set("cam",cam);yaw=0;pitch=-.16;fit();Map3D.update()};
   Map3D.setEye=on=>{on=!!on&&!OUT&&P.seat>=0;if(on===eyeOn)return;eyeOn=on;Map3D.eyeOn=on;controls.enabled=!on;camera.near=on?.08:.3;yaw=0;pitch=-.16;
     if(on)eyeCam();else home();fit();Map3D.update()};
   controls.addEventListener("change",()=>{if(CITY&&scene.fog){const d=Math.max(0,camera.position.distanceTo(controls.target)-22);scene.fog.near=TOWN.fog[0]+d*.8;scene.fog.far=TOWN.fog[1]+d*1.5}const tg=controls.target;tg.x=Math.max(-lim[0],Math.min(lim[0],tg.x));tg.z=Math.max(-lim[1],Math.min(lim[1],tg.z));tg.y=0;request()});
-  const fit=()=>{const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);composer?.setSize(w,h);camera.aspect=w/h;camera.fov=eyeOn?(w<560?72:60):OUT?(w<560?55:42):(w<560?50:38);camera.updateProjectionMatrix();request()};
+  const fit=()=>{const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);composer?.setSize(w,h);camera.aspect=w/h;camera.fov=eyeOn?(cam==="eye"?(w<560?72:60):cam==="wide"?(w<560?62:46):cam==="front"?(w<560?70:58):(w<560?60:46)):OUT?(w<560?55:42):(w<560?50:38);camera.updateProjectionMatrix();request()};
   const ro=new ResizeObserver(fit);ro.observe(stage);
   const ray=new THREE.Raycaster(),v=new THREE.Vector2();let down=null;
   let last=null;
@@ -1274,7 +1283,7 @@ async function build3D(){
   addEventListener("pointerup",()=>{last=null});
   renderer.domElement.addEventListener("pointerup",e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;const r=renderer.domElement.getBoundingClientRect();
     v.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(v,camera);
-    if(CITY){const h=ray.intersectObjects(picks,false)[0];if(h&&h.object.userData.act){openCard(h.object.userData.act);return}if(h){W.walkTo(h.point.x,h.point.z);return}const gp=new THREE.Vector3();if(ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),0),gp))W.walkTo(gp.x,gp.z);return}
+    if(CITY){const h=ray.intersectObjects(picks,false)[0];if(h&&h.object.userData.act){openCard(h.object.userData.act);return}if(!closeUp())return;if(h){W.walkTo(h.point.x,h.point.z);return}const gp=new THREE.Vector3();if(ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),0),gp))W.walkTo(gp.x,gp.z);return}
     if(MY){my.move(ray);my.click(ray);return}
     const hit=ray.intersectObjects([chairSeat,chairBack,bodies,heads,...hairs],false)[0];
     if(hit&&hit.instanceId!=null){const i=hit.instanceId;if(eyeOn&&i===P.seat)return;if(P.seat<0&&!occ[i]&&!blocked.has(i)&&W.sitAt){W.sitAt(i);select(i);return}select(i);return}

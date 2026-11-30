@@ -22,6 +22,12 @@ cd tools && npm i && node check.mjs
 - Then **look at the screenshots**: open `tools/shots/index.html` or read the PNGs. Check especially the phone ones for overlapping panels, text under buttons, and things covered by the right-hand menu. Send the person the screenshots that changed.
 - When you add a new screen or panel, add a step for it in `check.mjs`.
 
+## 2b. Characters, buildings, walking
+- `node tools/portrait.mjs grand` and `node tools/portrait.mjs bloom shots/p-bloom.png`: front close-ups of seated characters.
+- `node tools/townshot.mjs <x> <z> <zoom> <out.png>`: a building from close (library -18 6, school 18 5).
+- `node tools/walktest.mjs grand 749 494`: enter from the town (must arrive standing, seat -1), tap a free chair (must walk there and sit).
+- Look at each picture against DESIGN.md: one standout per screen, nothing covering the bottom bar, faces readable, no sharp boxes.
+
 ## 3. Database (only when supabase/*.sql changed)
 ```bash
 cd tools && node sql-test.mjs

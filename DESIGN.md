@@ -1,0 +1,37 @@
+# Focusfamily design rules
+
+Read this before changing anything people see. CLAUDE.md has the product rules; this file has the look.
+
+## The idea
+A small night town where every desk lamp is someone studying. The 3D town is the star of every screen; panels, bars and cards stay calm around it. Cute and toy-like (chunky, rounded, soft), never realistic, never copied from Animal Crossing or Focustown.
+
+## Colour (CSS variables in :root)
+- Night: `--bg` #1d1530, panels `--panel`, chips `--chip`, lines `--line`
+- Text: `--ink` (main), `--soft` (secondary)
+- Lamp light: `--lamp` #ff9a4a for actions only (one main button per view), `--lamp2` #ffc46b for meters and progress, `--wax` #ffe2a8 for highlighted numbers, `--gold` #f2c14e only for premium/crowns
+- States: `--green` break/open, `--purple` solo card, `--pink` sparingly
+- 3D world: every plain material snaps to the 24-colour palette `PAL` in index.html (woods, creams, stones, greens, night blues, brick reds, pinks, lamp golds, one purple). Add a colour to `PAL` rather than inventing one per object.
+
+## Type
+- Zen Maru Gothic for everything. Sizes only from `--fs-1`…`--fs-7` (11/13/15/17/20/26/34) plus the big timer digits.
+- Numbers that change (timer, wallet, counts) use tabular numerals; counts roll to their new value instead of jumping.
+- Japanese only on screen; the one English word allowed is Focusfamily.
+
+## Shape
+- Corner radii: `--r-s` 8, `--r-m` 14, `--r-l` 22, `--r-pill`. Small controls use s/m, panels and cards l, chips and tags pill.
+- Icons: the drawn `ICONS` set (24 px grid, 2 px round strokes); no emoji as interface icons.
+- 3D: no sharp boxes (`box()` is rounded), soft contact shadows under things that stand on the floor, chunky proportions. New shapes are modelled in Blender by script (`tools/blender/*.py` → `assets/*.glb`) and must keep a code fallback.
+
+## Motion
+- One standout moment per screen: the reward card's lamp lighting up, the building-unlock line, the hop when a session ends. Don't add glows or bounces elsewhere.
+- Motion answers the person: panels open with a short pop (~200 ms), toasts slide in (~220 ms) and stay long enough to read (2.2 s + 70 ms per character, up to 6 s, held while touched).
+- Characters always feel alive but quiet: blink, breathe, write while focusing, lean back on a break.
+- Everything respects `prefers-reduced-motion` (REDUCED / REDUCED_UI flags): no camera glides, no globe spin, no rolling numbers, no character life.
+
+## Layout
+- Town and rooms: full-screen 3D; place chip + wallet top left, friends top right, view tools right, one bottom bar (home/out/stand · places · quests · store · timer · more). Everything else goes in the More sheet.
+- Phones: sheets come from the bottom with a grab handle and close by dragging down; nothing may cover the bottom bar.
+- Empty states say the next step with one button.
+
+## Checking
+Run the `focusfamily-check` skill before every PR and look at the screenshots (also `tools/portrait.mjs` for character close-ups, `tools/townshot.mjs` for buildings, `tools/walktest.mjs` for walking in and sitting).

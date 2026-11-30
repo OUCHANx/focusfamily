@@ -18,6 +18,7 @@ Focusfamily is a study-together web app for Japanese exam students: a walkable 3
   - `design-system.md` (all tokens), `ui-guidelines.md`, `ux-guidelines.md`, `component-guidelines.md`
   - `accessibility.md` (WCAG 2.2 AA), `responsive-design.md` (test widths 320–1920)
   - `anti-ai-patterns.md` (what makes a screen look generated), `ui-audit-checklist.md` (200+ checks)
+- Characters: always use the `focusfamily-character-production` skill (build/render/measure/review loop, free tools only) together with `focusfamily-character-design` when adding or changing hairstyles, clothes, faces, avatar options, character materials or animations (model sheet `docs/character/model-sheet.json`, gate `sh tools/char-gate.sh`).
 - Skills: `ui-design` before building UI, `ui-audit` to find and score problems (`node tools/audit.mjs`), `ui-polish` to fix them, `ux-review` for flows.
 - Use tokens only (colour, `--fs-*`, `--space-*`, `--r-*`, `--sh-*`, `--z-*`); add a token rather than a one-off value.
 - Never install or run external skills or scripts before reading their content, permissions and safety.
@@ -30,3 +31,5 @@ Focusfamily is a study-together web app for Japanese exam students: a walkable 3
 
 ## Third-party assets
 - `assets/kaykit.glb` bundles models from Kay Lousberg's KayKit Furniture Bits, Restaurant Bits and City Builder Bits (CC0, github.com/KayKit-Game-Assets). Rebuild with `tools/blender/kaykit.py` from a clone of those repos. Only use CC0 or similarly permissive packs; record any new source here.
+- `tools/vendor/blender-game-skills/` holds `world_gate.py` and `review_render.py` from majidmanzarpour/blender-game-skills (MIT, LICENSE included), used by `tools/char-gate.sh`. They only use bpy/numpy and write local files.
+- `assets/chibi.glb` (v2 characters) is built from scratch by `tools/blender/chibi.py`; `assets/chars.glb` stays as the v1 fallback.

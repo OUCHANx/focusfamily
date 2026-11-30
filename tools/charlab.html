@@ -1,0 +1,72 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><title>Focusfamily キャラ確認</title>
+<style>html,body{margin:0;background:#1d1530;overflow:hidden}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+/* Character lab: ?view=turn|face|lineup|sit|walk &light=night|day &style=0..3. Sets window.ready when drawn. */
+import * as THREE from "three";import {GLTFLoader} from "three/addons/loaders/GLTFLoader.js";import {RoomEnvironment} from "three/addons/environments/RoomEnvironment.js";
+import {readParts,makeAvatar,SKIN,HAIR,EXPR} from "../js/chibi.js";
+const q=new URLSearchParams(location.search),view=q.get("view")||"turn",light=q.get("light")||"night",W=innerWidth,H=innerHeight;
+const r=new THREE.WebGLRenderer({antialias:true});r.setSize(W,H);r.setPixelRatio(Math.min(2,devicePixelRatio));r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=light==="day"?1.0:.98;r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;document.body.append(r.domElement);
+const sc=new THREE.Scene();sc.background=new THREE.Color(light==="day"?"#bfe3f2":"#2a2040");
+const pm=new THREE.PMREMGenerator(r);sc.environment=pm.fromScene(new RoomEnvironment(),.04).texture;sc.environmentIntensity=light==="day"?.5:.28;
+if(light==="day"){sc.add(new THREE.HemisphereLight("#fff6e0","#7a9a6a",1.6));const d=new THREE.DirectionalLight("#fff2dc",2.2);d.position.set(3,6,-4);d.castShadow=true;sc.add(d)}
+else{sc.add(new THREE.HemisphereLight("#a99ad8","#3a2a3a",1.1));const d=new THREE.DirectionalLight("#ffd2a0",1.3);d.position.set(2.5,4,-3);d.castShadow=true;sc.add(d);const p=new THREE.PointLight("#ffb060",2.2,6,1.5);p.position.set(-1.2,1.6,-1.4);sc.add(p)}
+const fl=new THREE.Mesh(new THREE.CircleGeometry(30,48).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({color:light==="day"?"#9ccf86":"#5a4436",roughness:.95}));fl.receiveShadow=true;sc.add(fl);
+const g=await new GLTFLoader().loadAsync("../assets/chibi.glb"),P=readParts(g.scene);
+const cam=new THREE.PerspectiveCamera(30,W/H,.05,100);const all=[];
+const mk=(o,x,z,ry)=>{const a=makeAvatar(P,o.av,o);a.root.position.set(x,0,z);a.root.rotation.y=ry;sc.add(a.root);all.push([a,o]);return a};
+const st=+(q.get("style")||0),base={av:{hair:st,hc:1,skin:0,eyes:0},cloth:"#3f6fb0"};
+const CL=["#3f6fb0","#c8553d","#4f8a5a","#e8d8b8","#7a5aa8","#d88a3a"];
+if(view==="turn"){[0,-Math.PI/4,-Math.PI/2,Math.PI].forEach((ry,i)=>mk(base,(1.5-i)*1.05,0,ry));cam.position.set(0,1.0,-7.2);cam.lookAt(0,.8,0)}
+else if(view==="face"){mk(base,0,0,0);cam.fov=22;cam.position.set(0,1.32,-2.6);cam.lookAt(0,1.2,0)}
+else if(view==="lineup"){for(let i=0;i<6;i++)mk({av:{hair:i%4,hc:[1,0,5,3,6,7][i],skin:[0,1,2,3,4,5][i],eyes:i%4},cloth:CL[i]},(2.5-i)*1.0,0,0);cam.position.set(0,1.1,-8.4);cam.lookAt(0,.8,0)}
+else if(view==="hair"){for(let i=0;i<4;i++)for(let j=0;j<3;j++)mk({av:{hair:i,hc:[1,5,7][j],skin:j,eyes:i},cloth:CL[i]},(1.5-i)*1.1,j*1.6,[0,-.8,2.6][j]);cam.position.set(0,2.6,-9);cam.lookAt(0,.9,1.4)}
+else if(view==="measure"){mk(base,0,0,0)}
+else if(view==="top"){for(let i=0;i<4;i++)mk({av:{hair:i,hc:1,skin:0},cloth:CL[i]},(1.5-i)*1.0,0,0);cam.position.set(0,4.2,1.8);cam.lookAt(0,1.1,0)}
+cam.updateProjectionMatrix();
+
+/* ---------- measure: orthographic silhouettes vs the model sheet (docs/character/model-sheet.json) ---------- */
+if(view==="measure"){
+  const spec=await (await fetch("../docs/character/model-sheet.json")).json();const N=400;
+  sc.background=new THREE.Color("#ffffff");fl.visible=false;sc.environment=null;sc.children.filter(o=>o.isLight).forEach(l=>l.visible=false);
+  const black=new THREE.MeshBasicMaterial({color:"#000000",side:THREE.DoubleSide});
+  const a=all[0]?.[0]||mk(base,0,0,0);a.tick(0,{reduced:true});a.root.traverse(o=>{if(o.isMesh)o.material=black});
+  a.root.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(a.root),H=bb.max.y-bb.min.y;
+  const oc=new THREE.OrthographicCamera(-.6*H,.6*H,1.1*H,-.1*H,.1,50);r.setSize(N,N);r.setPixelRatio(1);
+  const grab=(ry)=>{a.root.rotation.y=ry;oc.position.set(0,bb.min.y,-10);oc.lookAt(0,bb.min.y,0);oc.updateProjectionMatrix();r.render(sc,oc);
+    const gl=r.getContext(),px=new Uint8Array(N*N*4);gl.readPixels(0,0,N,N,gl.RGBA,gl.UNSIGNED_BYTE,px);const m=new Uint8Array(N*N);for(let y=0;y<N;y++)for(let x=0;x<N;x++)m[(N-1-y)*N+x]=px[(y*N+x)*4]<128?1:0;return m};
+  // pixel <-> unit (H=1): x in [-.6,.6], y in [-.1,1.1]
+  const U2P=(x,y)=>[(x+.6)/1.2*N,(1.1-y)/1.2*N],S=N/1.2;
+  const target=(v)=>{const c=document.createElement("canvas");c.width=c.height=N;const g=c.getContext("2d");g.fillStyle="#000";const t=spec[v];
+    const ell=(cx,cy,rx,ry)=>{const [px,py]=U2P(cx,cy);g.beginPath();g.ellipse(px,py,rx*S,ry*S,0,0,7);g.fill()};
+    ell(0,t.head.cy,t.head.rx,t.head.ry);
+    if(v==="front"){const T=t.torso,[x0,y0]=U2P(-T.halfTop,T.top),[x1]=U2P(T.halfTop,T.top),[x2,y2]=U2P(T.halfBottom,T.bottom),[x3]=U2P(-T.halfBottom,T.bottom);g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y0);g.lineTo(x2,y2);g.lineTo(x3,y2);g.fill();
+      for(const s of[-1,1]){const L=t.legs,[lx,ly]=U2P(s*L.x-L.half,L.top);g.fillRect(lx,ly,2*L.half*S,(L.top-L.bottom)*S);ell(s*t.shoes.x,t.shoes.cy,t.shoes.rx,t.shoes.ry);
+        const A=t.arms,an=A.angleDeg*Math.PI/180,ex=s*(A.shoulderX+Math.sin(an)*A.length),ey=A.shoulderY-Math.cos(an)*A.length,[p0x,p0y]=U2P(s*A.shoulderX,A.shoulderY),[p1x,p1y]=U2P(ex,ey);
+        g.lineCap="round";g.lineWidth=2*A.radius*S;g.strokeStyle="#000";g.beginPath();g.moveTo(p0x,p0y);g.lineTo(p1x,p1y);g.stroke();ell(ex,ey,A.hand,A.hand)}}
+    else{const T=t.torso,[x0,y0]=U2P(-T.half,T.top);g.fillRect(x0,y0,2*T.half*S,(T.top-T.bottom)*S);const L=t.legs,[lx,ly]=U2P(-L.half,L.top);g.fillRect(lx,ly,2*L.half*S,(L.top-L.bottom)*S);ell(t.shoes.dx,t.shoes.cy,t.shoes.rx,t.shoes.ry)}
+    const d=g.getImageData(0,0,N,N).data,m=new Uint8Array(N*N);for(let i=0;i<N*N;i++)m[i]=d[i*4+3]>128?1:0;return m};
+  const iou=(a2,b2)=>{let I=0,Uu=0;for(let i=0;i<a2.length;i++){I+=a2[i]&b2[i];Uu+=a2[i]|b2[i]}return I/Uu};
+  const prof=m=>{const rows=[];for(let y=0;y<N;y++){let l=-1,rr=-1,seg=0,prev=0;for(let x=0;x<N;x++){const v=m[y*N+x];if(v&&l<0)l=x;if(v)rr=x;if(v&&!prev)seg++;prev=v}rows.push({l,r:rr,w:l<0?0:rr-l+1,seg})}return rows};
+  const meas=(m)=>{const R=prof(m),Y=py=>1.1-py/N*1.2;let top=R.findIndex(q=>q.w),bot=N-1-[...R].reverse().findIndex(q=>q.w);
+    // neck = narrowest row between 35% and 60% from the top of the figure
+    let neck=top,nw=1e9;for(let y=Math.round(top+(bot-top)*.35);y<top+(bot-top)*.6;y++)if(R[y].w&&R[y].w<nw){nw=R[y].w;neck=y}
+    let headW=0;for(let y=top;y<neck;y++)headW=Math.max(headW,R[y].w);
+    // crotch: first row from the bottom-up region where the centre column is empty but both sides are filled
+    let crotch=bot;for(let y=neck+5;y<bot;y++){if(!m[y*N+N/2]){crotch=y;break}}
+    const run=y=>{let l=N/2,rr=N/2;if(!m[y*N+N/2])return 0;while(l>0&&m[y*N+l-1])l--;while(rr<N-1&&m[y*N+rr+1])rr++;return rr-l+1};
+    const torsoW=run(Math.round(neck+(crotch-neck)*.45));
+    const Hh=(bot-top);return{heightPx:Hh,headH:+((neck-top)/Hh).toFixed(3),headWoverH:+(headW/(neck-top)).toFixed(3),headsTall:+(Hh/(neck-top)).toFixed(2),headOverTorso:+(headW/Math.max(1,torsoW)).toFixed(2),legFraction:+((bot-crotch)/Hh).toFixed(3),torsoFraction:+((crotch-neck)/Hh).toFixed(3)}};
+  const out={};const cv=document.createElement("canvas");cv.width=N*2;cv.height=N;const g2=cv.getContext("2d");
+  for(const [k,v,ry] of[[0,"front",0],[1,"side",-Math.PI/2]]){const m=grab(ry),t=target(v);out[v]={iou:+iou(m,t).toFixed(3),...(v==="front"?meas(m):{})};
+    const im=g2.createImageData(N,N);for(let i=0;i<N*N;i++){const a1=m[i],b1=t[i];im.data[i*4]=a1&&b1?60:a1?40:b1?240:255;im.data[i*4+1]=a1&&b1?60:a1?120:b1?150:255;im.data[i*4+2]=a1&&b1?70:a1?240:b1?150:255;im.data[i*4+3]=255}g2.putImageData(im,k*N,0)}
+  const tm=meas(target("front"));out.targetFront=tm;out.spec=spec.targets;out.H=H;out.mPerPx=1.2*H/N;out.axisCol=N/2;out.groundRow=1.1/1.2*N;
+  window.mattes={};for(const v of["front","side"]){const t=target(v),c=document.createElement("canvas");c.width=c.height=N;const g=c.getContext("2d"),im=g.createImageData(N,N);for(let i=0;i<N*N;i++){const k=t[i]?0:255;im.data.set([k,k,k,255],i*4)}g.putImageData(im,0,0);window.mattes[v]=c.toDataURL("image/png")}
+  document.body.innerHTML="";cv.style.width="800px";document.body.append(cv);const pre=document.createElement("pre");pre.style.cssText="color:#fff;font:12px monospace";pre.textContent=JSON.stringify(out,null,1);document.body.append(pre);
+  window.result=out;window.ready=true;
+}
+
+if(view!=="measure"){
+const mood=q.get("mood");const t0=performance.now();let n=0;
+const loop=()=>{const t=(performance.now()-t0)/1000;for(const [a] of all)a.tick(1/60,{moving:view==="walk"?1:0,mood});r.render(sc,cam);if(++n>40)window.ready=true;requestAnimationFrame(loop)};loop();}
+</script></html>

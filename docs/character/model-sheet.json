@@ -1,0 +1,22 @@
+{
+  "_about": "Focusfamily chibi target model sheet. Units: fraction of total standing height H (feet at 0). Derived from the common traits of the two references (Animal Crossing: New Horizons player characters, FocusTown avatars): ~2 heads tall, head wider than the shoulders, short legs, arms open in an A, mitten hands. Original design; numbers, not copied art.",
+  "front": {
+    "head":  {"cy": 0.775, "rx": 0.25, "ry": 0.225, "note": "with hair; width/height ≈ 1.1"},
+    "torso": {"top": 0.555, "bottom": 0.255, "halfTop": 0.095, "halfBottom": 0.125},
+    "legs":  {"top": 0.27, "bottom": 0.03, "x": 0.048, "half": 0.033},
+    "shoes": {"cy": 0.03, "rx": 0.052, "ry": 0.032, "x": 0.05},
+    "arms":  {"shoulderY": 0.535, "shoulderX": 0.1, "angleDeg": 32, "length": 0.27, "radius": 0.028, "hand": 0.042}
+  },
+  "side": {
+    "head":  {"cy": 0.775, "rx": 0.225, "ry": 0.225, "note": "side: the head is round (depth ≈ height), as in both references"},
+    "torso": {"top": 0.555, "bottom": 0.255, "half": 0.095},
+    "legs":  {"top": 0.27, "bottom": 0.03, "half": 0.035},
+    "shoes": {"cy": 0.03, "rx": 0.07, "ry": 0.032, "dx": -0.015}
+  },
+  "face": {
+    "_about": "fractions of the head (skin) height from the chin / of head width",
+    "eyeCentreFromChin": 0.47, "eyeSpacingOfWidth": 0.38, "eyeHeightOfHead": 0.2, "eyeWidthOfWidth": 0.13,
+    "mouthFromChin": 0.25, "browFromChin": 0.66, "noseFromChin": 0.36
+  },
+  "targets": {"heads_tall": [1.9, 2.3], "head_width_over_torso": [1.8, 2.4], "head_width_over_height": [1.0, 1.15], "leg_fraction": [0.2, 0.28], "silhouette_iou_min": 0.8}
+}

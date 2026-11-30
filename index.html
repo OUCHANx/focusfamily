@@ -1215,7 +1215,10 @@ let switching=false;
 async function switchMap(id){if(!MAPS[id]||switching||(id===P.map&&!P.city&&!P.mine))return;if(P.homeSit)homeSit(false);
   if(!isOpen(id)){openCard("m:"+id);return}
   const sitNow=()=>{if(quickAfter){quickAfter=false;setTimeout(()=>{if(P.seat<0)autoSeat()},400)}};
-  if(id===P.map){switching=true;Travel.start(id);try{P.city=P.mine=false;saveP();await rebuild3D();sitNow()}finally{switching=false;Travel.end()}return}
+  if(id===P.map){switching=true;Travel.start(id);try{P.city=P.mine=false;saveP();
+    /* coming back into the same building with a different room number picked: move to that room */
+    const pk=(P.roomPick||{})[id];if(pk&&Presence.online&&Presence.room!==id+"-"+pk){if(P.seat>=0){P.seat=-1;P.solo=false;saveP();await Presence.leave()}await Presence.move()}
+    await rebuild3D();sitNow()}finally{switching=false;Travel.end()}return}
   if(S.phase==="exam"){msg("m_moveExam");return}
   P.city=P.mine=false;
   switching=true;$("maps").setAttribute("aria-busy","true");Travel.start(id);

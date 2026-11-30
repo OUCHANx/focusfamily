@@ -472,7 +472,7 @@ dialog h2{font-size:19px;margin:0 0 8px}
 /* ================= i18n ================= */
 const I18N={
 ja:{appName:"Focusfamily",tagline:"勉強した時間が、町の灯りになる。",navRoom:"へや",navLog:"きろく",navExam:"受験",navPrefs:"せってい",
-loading:"街を準備しています…",noGL:"この端末では3D表示ができませんでした。下の一覧から席を選べます。",hint:"ドラッグで回転・ピンチで拡大・席をタップ",viewAll:"全体",camA:"🎥 {s}",cam_eye:"目線",cam_shoulder:"肩ごし",cam_front:"正面",cam_wide:"ひき",viewMine:"自分の席",
+loading:"街を準備しています…",noGL:"この端末では3D表示ができませんでした。下の一覧から席を選べます。",hint:"ドラッグで回転・ピンチで拡大・席をタップ",viewAll:"全体",viewWalk:"歩く視点",camA:"🎥 {s}",cam_eye:"目線",cam_shoulder:"肩ごし",cam_front:"正面",cam_wide:"ひき",viewMine:"自分の席",
 lgFocus:"集中中",lgBreak:"休憩中",lgSolo:"ひとり札（両隣は空席のまま）",lgFree:"座れる席",pickList:"一覧から席を選ぶ",
 mapGrand:"中央図書館",mapGrandSub:"100席・吹き抜けの本棚",mapClass:"放課後の教室",mapClassSub:"30席・夕焼けの窓",mapSoon:"準備中",occTitleC:"いまの放課後の教室",occSubC:"/ 30席・{f}人が集中中",zCwin:"窓側",zCmid:"まんなか",zCdoor:"廊下側",seatCwin:"教室・窓側 {n}",seatCmid:"教室・まんなか {n}",seatCdoor:"教室・廊下側 {n}",board1:"今日もおつかれさま",board2:"あと少し、いっしょにがんばろう",boardDate:"{m}月{d}日",boardDuty:"日直　ともる",mottoT:"学級目標",motto:"毎日ひとつ、灯りをともす",m_moved:"{m}に移動しました。好きな席を選んでね。",m_moveExam:"本番モードの途中は移動できません。",m_cityLocked:"ここは第{c}章で開くよ。勉強を続けると読めるようになるんだ",m_citySoon:"ここはもうすぐオープンするよ。お楽しみに",
 occTitle:"いまの中央図書館",occSub:"/ 100席・{f}人が集中中",zWin:"窓辺の席",zHall:"長テーブル",zBooth:"個室ブース",
@@ -522,7 +522,7 @@ copied:"コピーしました。",copyFail:"コピーできませんでした。
 names:["みかん","しろくま","よる","ぽてと","あおい","こはる","ねこじた","すずめ","はるか","そら","もち","ゆず","かえで","りく","ひなた","つむぎ"],
 tasks:["英語","数学","国語","物理","化学","日本史","世界史","生物","英単語","過去問","簿記","情報","古文","地理","TOEIC","小論文"]},
 en:{appName:"Focusfamily",tagline:"Your study time lights up the town.",navRoom:"Hall",navLog:"Records",navExam:"Exams",navPrefs:"Settings",
-loading:"Opening the library…",noGL:"3D isn't available on this device. You can pick a seat from the list below.",hint:"Drag to rotate · pinch to zoom · tap a seat",viewAll:"Overview",camA:"🎥 {s}",cam_eye:"My eyes",cam_shoulder:"Over shoulder",cam_front:"Face",cam_wide:"Wide",viewMine:"My seat",
+loading:"Opening the library…",noGL:"3D isn't available on this device. You can pick a seat from the list below.",hint:"Drag to rotate · pinch to zoom · tap a seat",viewAll:"Overview",viewWalk:"Walk view",camA:"🎥 {s}",cam_eye:"My eyes",cam_shoulder:"Over shoulder",cam_front:"Face",cam_wide:"Wide",viewMine:"My seat",
 lgFocus:"Focusing",lgBreak:"On a break",lgSolo:"Solo card (both neighbours kept free)",lgFree:"Free seat",pickList:"Pick a seat from a list",
 mapGrand:"Central Library",mapGrandSub:"100 seats · walls of books",mapClass:"After-school Classroom",mapClassSub:"30 seats · sunset windows",mapSoon:"Coming soon",occTitleC:"The classroom right now",occSubC:"/ 30 seats · {f} focusing",zCwin:"Window side",zCmid:"Middle",zCdoor:"Hallway side",seatCwin:"Classroom · window side {n}",seatCmid:"Classroom · middle {n}",seatCdoor:"Classroom · hallway side {n}",board1:"Great work today",board2:"A little more, together",boardDate:"{m}/{d}",boardDuty:"On duty: Tomoru",mottoT:"Class motto",motto:"Light one lamp every day",m_moved:"You moved to the {m}. Pick any seat.",m_moveExam:"Rooms cannot be changed during exam mode.",m_cityLocked:"This opens in Chapter {c}. Keep studying to get there.",m_citySoon:"This place opens soon. Stay tuned.",
 occTitle:"The Central Library right now",occSub:"/ 100 seats · {f} focusing",zWin:"Window seats",zHall:"Long tables",zBooth:"Private booths",
@@ -1303,7 +1303,7 @@ async function build3D(){
       return{key:sp.key,x:sp.x,y:sp.y,z:sp.z,cls:"big"+(lk?" lock":""),html:`<b>${lk?"🔒 ":sp.map?'<i class="pin"></i>':""}${esc(t(sp.name))}</b><span>${esc(sp.map?(lk?t("leftShort",{left:leftFor(sp.map)})+" · ":"")+t("cityPeople",{n}):t(sp.sub,sp.v))}</span>`}})];
     const cp=camera.position,list=[];
     occ.forEach((p,i)=>{if(!p)return;const s=SEATS[i];const d=Math.hypot(s.x-cp.x,s.z-cp.z);
-      if(eyeOn&&cam!=="eye")return;if(p.kind==="me"){if(!eyeOn)list.push({d:-1,i,p})}else if(eyeOn?d<11:(d<15||i===sel))list.push({d:i===sel?-.5:d,i,p})});
+      if(eyeOn&&cam!=="eye")return;if(p.kind==="me"){if(!eyeOn)list.push({d:-1,i,p})}else if(planOn?i===sel:eyeOn?d<11:(d<15||i===sel))list.push({d:i===sel?-.5:d,i,p})});
     list.sort((a,b)=>a.d-b.d);
     return list.slice(0,eyeOn?14:12).map(({i,p})=>{const s=SEATS[i],brk=p.phase!=="focus";return{key:"s:"+i,x:s.x,y:1.62,z:s.z+(brk?.2:0)*Math.cos(s.ry),cls:p.kind==="me"?"me":"",
       html:p.kind==="me"?`<b class="you">YOU</b>${flagOf(p.cc)?`<span class="fl">${flagOf(p.cc)}</span>`:""}${p.phase==="focus"&&p.since?` ${esc(tagTime(p))}`:""}`:`<i style="background:${p.solo?"#b48cff":brk?"#7fd28f":"#ff9a4a"}"></i>${esc(p.name)}${flagOf(p.cc)?`<span class="fl">${flagOf(p.cc)}</span>`:""} · ${p.solo?esc(t("lbSolo")):brk?`<b class="brk">${esc(t("breakTag"))}</b>`:esc(tagTime(p))}`}})};
@@ -1333,7 +1333,7 @@ async function build3D(){
     const lz=.32;camera.position.set(s.x+lz*sn,1.36,s.z+lz*c);
     const a=s.ry+yaw;camera.lookAt(camera.position.x-Math.sin(a)*Math.cos(pitch),1.36+Math.sin(pitch),camera.position.z-Math.cos(a)*Math.cos(pitch))};
   $("b-cam").onclick=()=>{cam=CAMS[(CAMS.indexOf(cam)+1)%CAMS.length];store.set("cam",cam);yaw=0;pitch=-.16;fit();Map3D.update()};
-  Map3D.setEye=on=>{on=!!on&&!OUT&&P.seat>=0;if(on===eyeOn)return;eyeOn=on;Map3D.eyeOn=on;controls.enabled=!on;camera.near=on?.08:.3;yaw=0;pitch=-.16;
+  Map3D.setEye=on=>{on=!!on&&!OUT&&P.seat>=0;if(on&&planOn)plan(false);if(on===eyeOn)return;eyeOn=on;Map3D.eyeOn=on;controls.enabled=!on;camera.near=on?.08:.3;yaw=0;pitch=-.16;
     if(on)eyeCam();else home();fit();Map3D.update()};
   controls.addEventListener("change",()=>{if(CITY&&scene.fog){const d=Math.max(0,camera.position.distanceTo(controls.target)-22);scene.fog.near=TOWN.fog[0]+d*.8;scene.fog.far=TOWN.fog[1]+d*1.5}const tg=controls.target;tg.x=Math.max(-lim[0],Math.min(lim[0],tg.x));tg.z=Math.max(-lim[1],Math.min(lim[1],tg.z));tg.y=0;request()});
   const fit=()=>{const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);composer?.setSize(w,h);camera.aspect=w/h;camera.fov=eyeOn?(cam==="eye"?(w<560?72:60):cam==="wide"?(w<560?62:46):cam==="front"?(w<560?70:58):(w<560?60:46)):OUT?(w<560?55:42):(w<560?50:38);camera.updateProjectionMatrix();request()};
@@ -1359,10 +1359,20 @@ async function build3D(){
     const t0=performance.now();const step=()=>{const p=(performance.now()-t0)/dur;for(const m of orbs){const q=Math.max(0,Math.min(1,p-m.userData.d));m.position.set(s.x+m.userData.dx*q,1.1+q*6,s.z+m.userData.dz*q);m.material.opacity=q<.15?q/.15:1-q}
       draw();if(p<1.6)requestAnimationFrame(step);else{for(const m of orbs){scene.remove(m);m.geometry.dispose();m.material.dispose()}request()}};requestAnimationFrame(step)};
   Map3D.celebrate=i=>rise(i,8,2200);Map3D.glowUp=i=>rise(i,3,1400);
-  $("b-out").onclick=()=>goPlace("city");$("b-all").onclick=()=>{if(eyeOn){Map3D.wantEye=false;Map3D.setEye(false)}else home()};$("b-eye").onclick=()=>{Map3D.wantEye=true;Map3D.setEye(true)};$("b-mine").onclick=()=>{if(P.seat>=0)Map3D.focus(P.seat);else autoSeat()};
+  $("b-out").onclick=()=>goPlace("city");/* "Overview" = a floor plan seen straight from above; "Walk view" brings the usual angle back */
+  let planOn=false,saved=null;
+  const plan=on=>{if(OUT||on===planOn)return;planOn=on;
+    if(on){saved={a:[controls.minPolarAngle,controls.maxPolarAngle,controls.minAzimuthAngle,controls.maxAzimuthAngle,controls.maxDistance,controls.enableRotate],fog:scene.fog};
+      const fov=camera.fov*Math.PI/360,asp=camera.aspect||1,H=Math.max(lim[1]/Math.tan(fov),lim[0]/(Math.tan(fov)*asp))*1.3+3;renderer.clippingPlanes=[new THREE.Plane(new THREE.Vector3(0,-1,0),2.3)];
+      controls.minPolarAngle=controls.maxPolarAngle=0;controls.minAzimuthAngle=controls.maxAzimuthAngle=0;controls.maxDistance=H*1.3;controls.enableRotate=false;scene.fog=null;
+      camera.position.set(0,H,.001);controls.target.set(0,0,0);controls.update()}
+    else{renderer.clippingPlanes=[];const a=saved.a;[controls.minPolarAngle,controls.maxPolarAngle,controls.minAzimuthAngle,controls.maxAzimuthAngle,controls.maxDistance,controls.enableRotate]=a;scene.fog=saved.fog;home()}
+    $("b-all").textContent=t(on?"viewWalk":"viewAll");$("b-all").setAttribute("aria-pressed",String(on));request()};
+  Map3D.plan=plan;$("b-all").textContent=t("viewAll");$("b-all").setAttribute("aria-pressed","false");
+  $("b-all").onclick=()=>{if(eyeOn){Map3D.wantEye=false;Map3D.setEye(false)}plan(!planOn)};$("b-eye").onclick=()=>{Map3D.wantEye=true;Map3D.setEye(true)};$("b-mine").onclick=()=>{if(P.seat>=0)Map3D.focus(P.seat);else autoSeat()};
   if(CITY)home();
   Map3D.lowPower=()=>{const d=Map3D.destroy;Map3D.destroy=null;d?.();build3D()};
-  Map3D.destroy=()=>{Map3D.offWalk?.();Map3D.offWalk=null;ro.disconnect();controls.dispose();scene.traverse(m=>{m.geometry?.dispose();for(const x of[].concat(m.material||[])){x.map?.dispose();x.dispose()}});composer?.dispose?.();scene.environment?.dispose();renderer.dispose();renderer.domElement.remove();tagBox.innerHTML="";Map3D.update=Map3D.focus=Map3D.setEye=Map3D.place=Map3D.enter=null;mini.onclick=null;$("akari").hidden=$("myBar").hidden=$("myAct").hidden=true;Map3D.eyeOn=false};
+  Map3D.destroy=()=>{renderer.clippingPlanes=[];Map3D.offWalk?.();Map3D.offWalk=null;ro.disconnect();controls.dispose();scene.traverse(m=>{m.geometry?.dispose();for(const x of[].concat(m.material||[])){x.map?.dispose();x.dispose()}});composer?.dispose?.();scene.environment?.dispose();renderer.dispose();renderer.domElement.remove();tagBox.innerHTML="";Map3D.update=Map3D.focus=Map3D.setEye=Map3D.place=Map3D.enter=null;mini.onclick=null;$("akari").hidden=$("myBar").hidden=$("myAct").hidden=true;Map3D.eyeOn=false};
   $("loading")?.remove();$("hint").hidden=false;$("bcard").hidden=true;Music.sync();fit();Map3D.update();if(!OUT&&P.seat>=0&&(S.phase==="focus"||S.phase==="exam")&&Map3D.wantEye!==false)Map3D.setEye(true);
   function fail(){if($("loading"))$("loading").textContent=t("noGL");$("list").open=true}
   /* ---------- My City: a little island you decorate with what you earned ---------- */

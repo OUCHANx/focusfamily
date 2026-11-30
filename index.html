@@ -1112,18 +1112,21 @@ async function build3D(){
   const N=OUT?0:SEATS.length,o=new THREE.Object3D(),col=new THREE.Color();
   const inst=(geo,mat)=>{const m=new THREE.InstancedMesh(geo,mat,N);m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);scene.add(m);return m};
   const chairSeat=inst(new THREE.BoxGeometry(.5,.08,.48),M("#ffffff")),chairBack=inst(new THREE.BoxGeometry(.5,.62,.07),M("#4a2a1a"));
-  /* chibi people: a big round head, big eyes, four hair styles, a little body */
-  const bodies=inst(mergeGeometries([new THREE.CapsuleGeometry(.17,.2,4,12).translate(0,.74,0),new THREE.CylinderGeometry(.12,.17,.06,12).translate(0,.92,0)]),M("#ffffff",{roughness:.7}));
-  const heads=inst(new THREE.SphereGeometry(.27,24,18),M("#ffffff",{roughness:.6}));
-  const HR=.285,cap=()=>new THREE.SphereGeometry(HR,22,12,0,Math.PI*2,0,Math.PI*.52).rotateX(.32);
-  const fringe=()=>new THREE.SphereGeometry(.2,16,8).scale(1.32,.42,.62).translate(0,.13,-.17);
+  /* chibi people: an oversized round head, simple oval eyes, a small nose, stubby arms with round hands, soft cel shading */
+  const TG=(()=>{const c=document.createElement("canvas");c.width=4;c.height=1;const g=c.getContext("2d");["#b4aeb8","#dcd6dc","#f6f2f2","#ffffff"].forEach((v,k)=>{g.fillStyle=v;g.fillRect(k,0,1,1)});const tx=new THREE.CanvasTexture(c);tx.minFilter=tx.magFilter=THREE.NearestFilter;tx.generateMipmaps=false;return tx})();
+  /* soft, rounded 3D shading (smooth, slightly satin like vinyl toys) with a warm fill so faces never go dark */
+  const TM=(c,o={})=>HQ?new THREE.MeshStandardMaterial({color:c,roughness:.5,metalness:0,emissive:"#1e1820",...o}):new THREE.MeshLambertMaterial({color:c,emissive:"#1e1820",...o});
+  const HS=[1.2,1.08,1.12],HK=g=>g.scale(...HS);
+  const bodies=inst(mergeGeometries([new THREE.CapsuleGeometry(.16,.18,4,14).scale(1,1,.9).translate(0,.72,0),new THREE.CylinderGeometry(.1,.15,.06,14).translate(0,.9,0)]),TM("#ffffff"));
+  const heads=inst(HK(new THREE.SphereGeometry(.27,28,20)),TM("#ffffff",{emissive:"#4a362c"}));
+  const HR=.285,cap=()=>new THREE.SphereGeometry(HR,24,14,0,Math.PI*2,0,Math.PI*.56).rotateX(.22);
+  const fringe=()=>mergeGeometries([[-.13,.075,-.19,.11],[0,.1,-.205,.12],[.13,.075,-.19,.11],[-.21,-.02,-.12,.085],[.21,-.02,-.12,.085]].map(([x,y,z,r])=>new THREE.SphereGeometry(r,16,10).scale(1.05,.8,.7).translate(x,y,z)));
   const halfCyl=(r0,r1,h,y,th)=>new THREE.CylinderGeometry(r0,r1,h,22,1,true,-th/2,th).translate(0,y,0);
   const HAIR=[mergeGeometries([cap(),fringe()]),
     mergeGeometries([cap(),fringe(),halfCyl(HR,HR+.01,.3,-.08,Math.PI*1.3)]),
     mergeGeometries([cap(),fringe(),halfCyl(HR,HR-.03,.62,-.24,Math.PI*1.05)]),
-    mergeGeometries([cap(),fringe(),new THREE.SphereGeometry(.11,12,10).translate(0,.3,.1)])];
-  const hairM=new THREE.MeshStandardMaterial({color:"#ffffff",roughness:.55,side:THREE.DoubleSide});
-  const hairs=HAIR.map(g=>inst(g,HQ?hairM:new THREE.MeshLambertMaterial({color:"#ffffff",side:THREE.DoubleSide})));
+    mergeGeometries([cap(),fringe(),new THREE.SphereGeometry(.11,12,10).translate(0,.3,.1)])].map(HK);
+  const hairs=HAIR.map(g=>inst(g,TM("#ffffff",{side:THREE.DoubleSide})));
   /* desk things: open book or a laptop, a stack of books, and a little lantern */
   const books=inst(new THREE.BoxGeometry(.42,.03,.3),M("#f3ead8"));
   const scr=document.createElement("canvas");scr.width=128;scr.height=80;{const g=scr.getContext("2d");g.fillStyle="#f4f6fb";g.fillRect(0,0,128,80);g.fillStyle="#3b6fd8";g.fillRect(0,0,128,9);g.fillStyle="#c9d2e4";for(let y=16;y<74;y+=8)g.fillRect(10,y,30+((y*37)%70),3);g.fillStyle="#ffcf86";g.fillRect(84,18,34,22)}
@@ -1142,13 +1145,14 @@ async function build3D(){
   const marker=new THREE.Mesh(new THREE.ConeGeometry(.18,.4,12),new THREE.MeshBasicMaterial({color:"#ff8a3d"}));marker.rotation.x=Math.PI;scene.add(marker);
   o.rotation.order="YXZ";
   const chairLegs=inst(mergeGeometries([[-.21,-.2],[.21,-.2],[-.21,.2],[.21,.2]].map(([x,z])=>new THREE.BoxGeometry(.035,.44,.035).translate(x,.22,z))),M("#2a1a10",{roughness:.6}));
-  const armsL=inst(new THREE.CapsuleGeometry(.05,.26,4,8),M("#ffffff")),armsR=inst(new THREE.CapsuleGeometry(.05,.26,4,8),M("#ffffff"));
+  const armsL=inst(new THREE.CapsuleGeometry(.055,.2,4,10),TM("#ffffff")),armsR=inst(new THREE.CapsuleGeometry(.055,.2,4,10),TM("#ffffff"));
+  const handL=inst(new THREE.SphereGeometry(.062,12,10),TM("#ffffff",{emissive:"#4a362c"})),handR=inst(new THREE.SphereGeometry(.062,12,10),TM("#ffffff",{emissive:"#4a362c"}));
   /* faces: two eyes (half closed while focusing) and rosy cheeks */
-  const whites=inst(mergeGeometries([-.1,.1].map(x=>new THREE.SphereGeometry(.07,14,10).scale(.82,1.08,.42).translate(x,0,0))),new THREE.MeshBasicMaterial({color:"#fbfaf6"}));
-  const eyes=inst(mergeGeometries([-.1,.1].map(x=>new THREE.SphereGeometry(.052,14,10).scale(.85,1.05,.4).translate(x,0,0))),new THREE.MeshBasicMaterial({color:"#2a1d17"}));
-  const shine=inst(mergeGeometries([-.1,.1].flatMap(x=>[new THREE.SphereGeometry(.017,8,6).translate(x+.018,.024,0),new THREE.SphereGeometry(.008,6,4).translate(x-.016,-.02,0)])),new THREE.MeshBasicMaterial({color:"#ffffff"}));
-  const mouths=inst(new THREE.TorusGeometry(.032,.009,6,14,Math.PI).rotateZ(Math.PI),new THREE.MeshBasicMaterial({color:"#6a2a24"}));
-  const cheeks=inst(mergeGeometries([-.165,.165].map(x=>new THREE.SphereGeometry(.04,10,8).scale(1,.6,.4).translate(x,0,0))),new THREE.MeshBasicMaterial({color:"#f4a4a0",transparent:true,opacity:.85}));
+  const whites=inst(HK(new THREE.SphereGeometry(.03,12,8).scale(1.25,.9,.8).translate(0,-.075,-.262)),new THREE.MeshBasicMaterial({color:"#e9a48c"}));
+  const eyes=inst(HK(mergeGeometries([-.105,.105].map(x=>new THREE.SphereGeometry(.056,16,12).scale(.78,1.18,.4).translate(x,-.025,-.243)))),new THREE.MeshBasicMaterial({color:"#2a1d17"}));
+  const shine=inst(HK(mergeGeometries([-.105,.105].flatMap(x=>[new THREE.SphereGeometry(.017,8,6).translate(x+.016,.005,-.262),new THREE.SphereGeometry(.008,6,4).translate(x-.012,-.05,-.258)]))),new THREE.MeshBasicMaterial({color:"#ffffff"}));
+  const mouths=inst(HK(new THREE.TorusGeometry(.028,.008,6,14,Math.PI).rotateZ(Math.PI).translate(0,-.13,-.236)),new THREE.MeshBasicMaterial({color:"#6a2a24"}));
+  const cheeks=inst(HK(mergeGeometries([-.17,.17].map(x=>new THREE.SphereGeometry(.042,10,8).scale(1,.6,.4).translate(x,-.095,-.198)))),new THREE.MeshBasicMaterial({color:"#f4a4a0",transparent:true,opacity:.8}));
   let eyeOn=false,yaw=0,pitch=-.16,cam=store.get("cam","eye");const CAMS=["eye","shoulder","front","wide"];if(!CAMS.includes(cam))cam="eye";
   const place=(m,i,s,lx,ly,lz,sx=1,sy=1,sz=1,rx=0)=>{const c=Math.cos(s.ry),sn=Math.sin(s.ry);o.position.set(s.x+lx*c+lz*sn,ly,s.z-lx*sn+lz*c);o.rotation.set(rx,s.ry,0);o.scale.set(sx,sy,sz);o.updateMatrix();m.setMatrixAt(i,o.matrix)};
   const hide=(m,i)=>{o.position.set(0,-9,0);o.scale.set(.001,.001,.001);o.rotation.set(0,0,0);o.updateMatrix();m.setMatrixAt(i,o.matrix)};
@@ -1160,14 +1164,14 @@ async function build3D(){
     if(!CITY){W.x=0;W.z=lim[1]*.85;W.ry=0}
     else if(P.walk&&isFinite(P.walk.x)&&isFinite(P.walk.z)){W.x=P.walk.x;W.z=P.walk.z;W.ry=P.walk.ry||0}
     const av=AV(),g=new THREE.Group();scene.add(g);me3=g;
-    const cloth=M(P.color||CLOTH[0],{roughness:.7}),skinM=M(AV_SKIN[av.skin],{roughness:.6}),legM=M("#3a3248",{roughness:.8});
+    const cloth=TM(P.color||CLOTH[0]),skinM=TM(AV_SKIN[av.skin],{emissive:"#4a362c"}),pantsM=TM("#4f5d86"),shoeM=TM("#6a4a3a");
     const add=(geo,mat,x,y,z)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);g.add(m);return m};
-    add(bodies.geometry,cloth,0,0,0);add(heads.geometry,skinM,0,1.2,0);
-    add(HAIR[av.hair],new (HQ?THREE.MeshStandardMaterial:THREE.MeshLambertMaterial)({color:AV_HC[av.hc],side:THREE.DoubleSide,...(HQ?{roughness:.55}:{})}),0,1.2,0);
-    const fz=-.235;add(whites.geometry,whites.material,0,1.19,fz);add(eyes.geometry,eyes.material,0,1.19,fz-.02);add(shine.geometry,shine.material,0,1.19,fz-.045);
-    add(mouths.geometry,mouths.material,0,1.085,fz+.01);add(cheeks.geometry,cheeks.material,0,1.125,fz+.035);
-    const lim2=[-1,1].map(sx=>{const pv=new THREE.Group();pv.position.set(sx*.085,.46,0);g.add(pv);const l=new THREE.Mesh(new THREE.CapsuleGeometry(.065,.26,4,8),legM);l.position.y=-.22;pv.add(l);return pv});
-    const arm2=[-1,1].map(sx=>{const pv=new THREE.Group();pv.position.set(sx*.22,.92,0);g.add(pv);const a=new THREE.Mesh(armsL.geometry,cloth);a.position.y=-.17;pv.add(a);return pv});
+    add(bodies.geometry,cloth,0,0,0);add(new THREE.CylinderGeometry(.155,.17,.14,14),pantsM,0,.56,0);add(heads.geometry,skinM,0,1.23,0);
+    add(HAIR[av.hair],TM(AV_HC[av.hc],{side:THREE.DoubleSide}),0,1.23,0);
+    for(const m of[whites,eyes,shine,mouths,cheeks])add(m.geometry,m.material,0,1.23,0);
+    const lim2=[-1,1].map(sx=>{const pv=new THREE.Group();pv.position.set(sx*.08,.5,0);g.add(pv);const l=new THREE.Mesh(new THREE.CapsuleGeometry(.055,.2,4,8),skinM);l.position.y=-.24;pv.add(l);
+      const sh=new THREE.Mesh(new THREE.SphereGeometry(.075,12,10).scale(1,.65,1.35),shoeM);sh.position.set(0,-.42,-.025);pv.add(sh);return pv});
+    const arm2=[-1,1].map(sx=>{const pv=new THREE.Group();pv.position.set(sx*.2,.88,0);g.add(pv);const a=new THREE.Mesh(armsL.geometry,cloth);a.position.y=-.13;pv.add(a);const hd=new THREE.Mesh(handL.geometry,skinM);hd.position.y=-.28;pv.add(hd);return pv});
     const blob=new THREE.Mesh(new THREE.CircleGeometry(.4,20),new THREE.MeshBasicMaterial({color:"#000",transparent:true,opacity:.28,depthWrite:false}));blob.rotation.x=-Math.PI/2;blob.position.y=.03;scene.add(blob);
     if(HQ)g.traverse(m=>{if(m.isMesh)m.castShadow=true});
     const pose=()=>{const sw=Math.sin(W.ph)*.7;lim2[0].rotation.x=sw;lim2[1].rotation.x=-sw;arm2[0].rotation.x=-sw*.8;arm2[1].rotation.x=sw*.8;g.position.set(W.x,Math.abs(Math.sin(W.ph))*.05,W.z);g.rotation.y=W.ry;blob.position.x=W.x;blob.position.z=W.z};pose();
@@ -1221,22 +1225,23 @@ async function build3D(){
       place(chairBack,i,s,0,.8,.38+lean*.5,1,1,1,lean);place(chairLegs,i,s,0,0,.12);
       place(stems,i,s,.33,.79,s.bz-.12);place(shades,i,s,.33,.885,s.bz-.12);if(eyeOn&&cam==="eye"&&i===P.seat){hide(stems,i);hide(shades,i)}
       shades.setColorAt(i,col.set(!p?LAMP.off:p.solo?LAMP.solo:lit?LAMP.focus:LAMP.break));
-      const PARTS=[bodies,heads,...hairs,books,cards,armsL,armsR,whites,eyes,shine,mouths,cheeks,lapBase,lapLid,lapScr,stack];
-      if(p){const h=hash(p.id),hz=(brk?.1:-.03)+lean*.3,hy=1.2,lap=h%3===0;
+      const PARTS=[bodies,heads,...hairs,books,cards,armsL,armsR,handL,handR,whites,eyes,shine,mouths,cheeks,lapBase,lapLid,lapScr,stack];
+      if(p){const h=hash(p.id),hz=(brk?.1:-.03)+lean*.3,hy=1.23,lap=h%3===0;
         place(bodies,i,s,0,0,.08+lean*.6);bodies.setColorAt(i,col.set(p.color||CLOTH[h%8]));
         place(heads,i,s,0,hy,hz);heads.setColorAt(i,col.set(SKIN[(h>>>5)%5]));
         const av=p.kind==="me"&&P.avatar?AV():null,hs=av?av.hair:(h>>>3)%4;if(av)heads.setColorAt(i,col.set(AV_SKIN[av.skin]));hairs.forEach((m,k)=>{if(k===hs){place(m,i,s,0,hy,hz);m.setColorAt(i,col.set(av?AV_HC[av.hc]:hairCols[(h>>>8)%hairCols.length]))}else hide(m,i)});
-        const fz=hz-.235,look=lit?-.018:0;place(whites,i,s,0,hy-.01,fz);place(eyes,i,s,0,hy-.01+look,fz-.02,1,lit?.92:1,1);place(shine,i,s,0,hy-.01+look,fz-.045);
-        place(mouths,i,s,0,hy-.115,fz+.01,brk?1.25:1,brk?1.25:1,1);place(cheeks,i,s,0,hy-.075,fz+.035);
+        const look=lit?-.015:0;place(whites,i,s,0,hy,hz);place(eyes,i,s,0,hy+look,hz,1,lit?.9:1,1);place(shine,i,s,0,hy+look,hz);
+        place(mouths,i,s,0,hy,hz);place(cheeks,i,s,0,hy,hz);
         if(lit&&lap){place(lapBase,i,s,0,.79,s.bz+.04);place(lapLid,i,s,0,.9,s.bz-.09,1,1,1,-.28);place(lapScr,i,s,0,.9,s.bz-.0825,1,1,1,-.28);hide(books,i)}
         else{for(const m of[lapBase,lapLid,lapScr])hide(m,i);if(lit)place(books,i,s,0,.795,s.bz+.02);else hide(books,i)}
         place(stack,i,s,-.3,.78,s.bz-.1,1,1,1,0);stack.setColorAt(i,col.set(BOOK[(h>>>11)%5]));
-        for(const [m,sx] of[[armsL,-1],[armsR,1]]){if(brk)place(m,i,s,sx*.23,.66,.12+lean);else place(m,i,s,sx*.17,.83,-.13,1,1,1,1.4);m.setColorAt(i,col.set(p.color||CLOTH[h%8]))}
+        const skin=av?AV_SKIN[av.skin]:SKIN[(h>>>5)%5];
+        for(const [m,hd,sx] of[[armsL,handL,-1],[armsR,handR,1]]){if(brk){place(m,i,s,sx*.22,.66,.12+lean);place(hd,i,s,sx*.22,.5,.12+lean)}else{place(m,i,s,sx*.16,.82,-.13,1,1,1,1.4);place(hd,i,s,sx*.15,.8,-.29)}m.setColorAt(i,col.set(p.color||CLOTH[h%8]));hd.setColorAt(i,col.set(skin))}
         if(p.solo)place(cards,i,s,-.3,.95,s.bz-.12);else hide(cards,i);
-        if(eyeOn&&cam==="eye"&&i===P.seat)for(const m of[bodies,heads,...hairs,armsL,armsR,whites,eyes,shine,mouths,cheeks])hide(m,i)}
+        if(eyeOn&&cam==="eye"&&i===P.seat)for(const m of[bodies,heads,...hairs,armsL,armsR,handL,handR,whites,eyes,shine,mouths,cheeks])hide(m,i)}
       else for(const m of PARTS)hide(m,i);
       if(eyeOn)hide(glow,i);else if(p&&!(!lit&&!p.solo)){place(glow,i,s,.1,.83,s.bz,1,1,1,-Math.PI/2);glow.setColorAt(i,col.set(p.solo&&!lit?"#5a3f8a":lit?"#ffb060":"#3f7a4a"))}else if(p){place(glow,i,s,.1,.83,s.bz,.7,.7,.7,-Math.PI/2);glow.setColorAt(i,col.set("#2f6a3a"))}else hide(glow,i)});
-    for(const m of[chairSeat,chairBack,chairLegs,bodies,heads,...hairs,books,shades,stems,glow,cards,armsL,armsR,whites,eyes,shine,mouths,cheeks,lapBase,lapLid,lapScr,stack]){m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true}
+    for(const m of[chairSeat,chairBack,chairLegs,bodies,heads,...hairs,books,shades,stems,glow,cards,armsL,armsR,handL,handR,whites,eyes,shine,mouths,cheeks,lapBase,lapLid,lapScr,stack]){m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true}
     for(const l of pts)l.intensity=l.userData.b+focusN*l.userData.k;
     if(!OUT){ring.visible=sel>=0&&!eyeOn;if(ring.visible)ring.position.set(SEATS[sel].x,.02,SEATS[sel].z)}
     {const m=totalMin(),on=!OUT&&P.seat>=0&&m>0;spr.visible=sprGlow.visible=on;if(on){const s=SEATS[P.seat],r=[.05,.07,.09,.11,.14][stageOf(m)],c=Math.cos(s.ry),sn=Math.sin(s.ry),lx=-.28,lz=s.bz-.05;
@@ -2009,18 +2014,21 @@ function renderAsk(){const el=$("ask"),done=sessions.length,days=Math.floor((Dat
 
 /* ---------- character creator: shown once before you first walk into town, and from the キャラ button ---------- */
 function drawChibi(cv,av,cloth){const g=cv.getContext("2d"),W2=cv.width,H2=cv.height,s=W2/200;g.clearRect(0,0,W2,H2);g.save();g.scale(s,s);
-  const hc=AV_HC[av.hc],sk=AV_SKIN[av.skin];
-  g.fillStyle="rgba(0,0,0,.25)";g.beginPath();g.ellipse(100,222,46,9,0,0,7);g.fill();
-  g.fillStyle="#3a3248";g.fillRect(84,180,13,38);g.fillRect(103,180,13,38);
-  g.fillStyle=cloth;g.beginPath();g.roundRect(68,128,64,62,26);g.fill();g.beginPath();g.roundRect(54,136,16,44,8);g.fill();g.beginPath();g.roundRect(130,136,16,44,8);g.fill();
-  if(av.hair===2){g.fillStyle=hc;g.beginPath();g.roundRect(42,70,116,96,30);g.fill()}
-  if(av.hair===1){g.fillStyle=hc;g.beginPath();g.roundRect(44,64,112,66,26);g.fill()}
-  g.fillStyle=sk;g.beginPath();g.arc(100,86,54,0,7);g.fill();
-  g.fillStyle=hc;g.beginPath();g.arc(100,84,57,Math.PI*1.02,Math.PI*1.98);g.fill();g.beginPath();g.ellipse(100,52,46,18,0,0,7);g.fill();
-  if(av.hair===3){g.beginPath();g.arc(100,22,17,0,7);g.fill()}
-  for(const x of[78,122]){g.fillStyle="#fbfaf6";g.beginPath();g.ellipse(x,92,11,14,0,0,7);g.fill();g.fillStyle="#2a1d17";g.beginPath();g.ellipse(x,94,8.5,11,0,0,7);g.fill();g.fillStyle="#fff";g.beginPath();g.arc(x+3,89,3.2,0,7);g.fill()}
-  g.fillStyle="rgba(244,164,160,.85)";for(const x of[64,136]){g.beginPath();g.ellipse(x,108,8,5,0,0,7);g.fill()}
-  g.strokeStyle="#6a2a24";g.lineWidth=3;g.lineCap="round";g.beginPath();g.arc(100,110,6,.2,Math.PI-.2);g.stroke();g.restore()}
+  /* same look as in 3D: an oversized round head, simple oval eyes, small nose, stubby limbs with round hands and shoes */
+  const hc=AV_HC[av.hc],sk=AV_SKIN[av.skin],E=(x,y,rx,ry,c)=>{g.fillStyle=c;g.beginPath();g.ellipse(x,y,rx,ry,0,0,7);g.fill()},RR=(x,y,w,h,r,c)=>{g.fillStyle=c;g.beginPath();g.roundRect(x,y,w,h,r);g.fill()};
+  E(100,224,44,8,"rgba(0,0,0,.22)");
+  RR(86,186,11,30,5,sk);RR(103,186,11,30,5,sk);E(91,218,11,7,"#6a4a3a");E(109,218,11,7,"#6a4a3a");
+  RR(78,172,44,22,10,"#4f5d86");
+  RR(74,132,52,50,20,cloth);RR(60,138,15,34,7,cloth);RR(125,138,15,34,7,cloth);E(67,176,9,9,sk);E(133,176,9,9,sk);
+  if(av.hair===2)RR(30,62,140,96,34,hc);
+  if(av.hair===1)RR(32,56,136,74,30,hc);
+  E(100,84,66,58,sk);
+  g.fillStyle=hc;g.beginPath();g.ellipse(100,80,70,61,0,Math.PI*1.03,Math.PI*1.97);g.fill();E(100,46,56,20,hc);
+  if(av.hair===3)E(100,16,18,17,hc);
+  for(const x of[76,124]){E(x,88,8.5,13,"#2a1d17");E(x+3,82,3.4,3.4,"#fff");E(x-2,94,1.6,1.6,"#fff")}
+  E(100,101,5,3.8,"#e9a48c");
+  E(58,104,10,6,"rgba(244,164,160,.8)");E(142,104,10,6,"rgba(244,164,160,.8)");
+  g.strokeStyle="#6a2a24";g.lineWidth=2.6;g.lineCap="round";g.beginPath();g.arc(100,110,5,.25,Math.PI-.25);g.stroke();g.restore()}
 let ccAv=null,ccCol=null,ccAfter=null;
 function renderCC(){const av=ccAv;$("ccHair").innerHTML=t("hairs").split("|").map((n,k)=>`<button type="button" data-k="${k}" aria-pressed="${av.hair===k}">${esc(n)}</button>`).join("");
   const sw=(id,arr,cur)=>$(id).innerHTML=arr.map((c,k)=>`<button type="button" data-k="${k}" style="background:${c}" aria-label="${c}" aria-pressed="${cur===k}"></button>`).join("");

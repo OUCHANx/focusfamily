@@ -45,8 +45,10 @@ main{max-width:1360px;margin:0 auto;padding:0 max(3vw,14px) 40px}
 .stage .tags{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .tag{position:absolute;left:0;top:0;pointer-events:auto;transform:translate(-50%,-100%);white-space:nowrap;border:0;cursor:pointer;font:inherit;font-size:12px;line-height:1.3;padding:3px 9px;border-radius:999px;background:rgba(24,18,40,.82);color:#f4ecff;box-shadow:0 2px 8px rgba(0,0,0,.35);display:flex;gap:6px;align-items:center}
 .tag[hidden]{display:none}
+.people .live{color:#ffc46b;font-size:11px;font-weight:800;margin-left:4px}
 .tag i{width:8px;height:8px;border-radius:50%;flex:none}
 .tag.me{background:#ff9a4a;color:#2a1608;font-weight:700}
+.tag.real{background:rgba(24,18,40,.92);border:1.5px solid #ffc46b;font-weight:700;box-shadow:0 0 10px rgba(255,196,107,.35)}
 .tag .fl{margin-left:4px;font-size:1.05em}.tag b.you{letter-spacing:.06em}.tag b.brk{color:#9fe0a8;letter-spacing:.04em}
 .tag.big{font-size:14px;padding:6px 12px;border-radius:12px;flex-direction:column;gap:0;align-items:flex-start;background:rgba(24,18,40,.88);border:1px solid rgba(255,196,107,.5)}
 .tag.big b{font-size:15px}.tag.big span{font-size:12px;color:#d8c8f0}.tag.big.lock{border-color:rgba(255,255,255,.18);opacity:.85}
@@ -490,7 +492,7 @@ start:"はじめる",startNeedSeat:"空席にすわってはじめる",pause:"�
 mCustom:"カスタム",mWatch:"測るだけ",min:"{n}分",
 phIdle:"じゅんび中",phFocus:"集中中",phPaused:"一時停止中",phBreak:"休憩中",phExam:"本番モード {d}日目 {i}/{n}",
 subIdle:"時間を決めて「はじめる」",subWatch:"測るだけ：おわるまでカウント",subPaused:"あと {t} で自動で再開（止めた時間は記録に入りません）",subBreak:"休憩が終わったら、またやろう",subExam:"{name}　次：{next}",subExamLast:"{name}　これで最後",
-you:"あなた",breakTag:"休憩",sample:"サンプル",tab:"別タブ",member:"利用者",focusFor:"集中 {m}分",onBreak:"休憩中",idle:"準備中",soloTag:"ひとり札",
+you:"あなた",breakTag:"休憩",realOf:"（本物の利用者 {n}人）",liveTag:"利用者",sample:"サンプル",tab:"別タブ",member:"利用者",focusFor:"集中 {m}分",onBreak:"休憩中",idle:"準備中",soloTag:"ひとり札",
 m_sat:"{s} にすわりました。",m_left:"席を立ちました。",m_start:"机のランプがともりました。",m_pause:"一時停止中。5分たつと自動で再開します。",m_pauseOver:"5分たったので再開しました。",
 m_back:"おかえりなさい。席はそのままです。",m_break:"{m}分の灯りがともりました。{n}分休憩しましょう。",m_done:"{m}分の灯りがともりました。おつかれさま。",m_short:"1分未満だったので記録しませんでした。",m_breakEnd:"休憩おわり。もう1回やりますか？",
 m_taken:"その席はいま使われています。",m_blocked:"その席は、となりの人のひとり札で空けてあります。",m_soloNo:"両隣が空いているときだけ、ひとり札を出せます。",m_soloOn:"ひとり札を出しました。両隣には誰も座れません。",m_soloOff:"ひとり札をしまいました。",
@@ -540,7 +542,7 @@ start:"Start",startNeedSeat:"Take a free seat and start",pause:"Pause ({n} left)
 mCustom:"Custom",mWatch:"Stopwatch",min:"{n} min",
 phIdle:"Getting ready",phFocus:"Focusing",phPaused:"Paused",phBreak:"On a break",phExam:"Exam mode · day {d} · {i}/{n}",
 subIdle:"Set the time, then Start",subWatch:"Stopwatch: counts up until you finish",subPaused:"Resumes in {t} (paused time isn't counted)",subBreak:"When the break is over, let's go again",subExam:"{name} · next: {next}",subExamLast:"{name} · last one",
-you:"You",breakTag:"BREAK",sample:"Sample",tab:"Other tab",member:"Member",focusFor:"Focus {m} min",onBreak:"On a break",idle:"Getting ready",soloTag:"Solo",
+you:"You",breakTag:"BREAK",realOf:"({n} real)",liveTag:"LIVE",sample:"Sample",tab:"Other tab",member:"Member",focusFor:"Focus {m} min",onBreak:"On a break",idle:"Getting ready",soloTag:"Solo",
 m_sat:"You sat down at {s}.",m_left:"You left your seat.",m_start:"Your desk lamp is lit.",m_pause:"Paused. It resumes by itself after 5 minutes.",m_pauseOver:"5 minutes passed, so it resumed.",
 m_back:"Welcome back. Your seat is still yours.",m_break:"{m} minutes of light added. Take a {n} min break.",m_done:"{m} minutes of light added. Nice work.",m_short:"Under a minute, so nothing was recorded.",m_breakEnd:"Break's over. One more round?",
 m_taken:"Someone is using that seat.",m_blocked:"That seat is kept free by a neighbour's solo card.",m_soloNo:"You can show a solo card only when both neighbours are free.",m_soloOn:"Solo card shown. Nobody can sit next to you.",m_soloOff:"Solo card put away.",
@@ -814,8 +816,9 @@ const Presence={
 const SAMPLE_CC=["JP","JP","JP","JP","JP","JP","JP","JP","KR","TW","US","GB","IN","BR","FR","VN"];
 const Ambient={
   people:[],
-  estimate(id){const h=new Date().getHours(),n=Math.round((id==="class"?(h>=15&&h<19?.55:.4):id==="grand"?1:.5)*(h>=19?52:h<2?38:h<7?16:h<12?30:42)*MAPS[id].cap/100);return id==="grand"?n:Math.max(Math.round(MAPS[id].cap*.3),n)},
-  target(){return Math.max(0,this.estimate(P.map)-Presence.peers.size)},
+  /* sample people only keep a room from feeling empty: fewer than before, and each real person replaces two of them */
+  estimate(id){const h=new Date().getHours(),n=Math.round(.45*(id==="class"?(h>=15&&h<19?.55:.4):id==="grand"?1:.5)*(h>=19?52:h<2?38:h<7?16:h<12?30:42)*MAPS[id].cap/100);return Math.max(Math.round(MAPS[id].cap*.12),n)},
+  target(){return Math.max(0,this.estimate(P.map)-Presence.peers.size*2)},
   build(){const day=dayKey(now());this.people=[];for(let i=0;i<this.target();i++)this.people.push(this.make(day+":"+i))},
   make(key){const r=hash(key);return{id:"s"+key,ni:r%16,ti:(r>>>4)%16,color:COLORS[(r>>>8)%COLORS.length],phase:(r>>>11)%5?"focus":"break",since:now()-((r>>>14)%45+1)*60e3,pref:(r>>>20)%100,solo:(r>>>27)%9===0,cc:SAMPLE_CC[(r>>>23)%SAMPLE_CC.length]}},
   step(){for(const p of this.people){const r=Math.random();
@@ -989,8 +992,8 @@ function renderProf(){const el=$("prof"),p=sel>=0&&sel===profFor&&!P.city&&!P.mi
   el.hidden=false}
 $("prof").addEventListener("click",e=>{if(e.target.closest(".x")){sel=-1;renderPanel();Map3D.update?.()}});
 function renderPeople(){const list=occ.map((p,i)=>p&&{p,i}).filter(Boolean).sort((a,b)=>({me:0,tab:1,sample:2}[a.p.kind]-{me:0,tab:1,sample:2}[b.p.kind]));
-  $("peopleT").textContent=t("inRoom",{n:list.length});
-  $("people").innerHTML=list.map(({p,i})=>`<button type="button" data-s="${i}" aria-pressed="${sel===i}"><i style="background:${esc(p.color||"#888")}"></i><span><b>${esc(p.kind==="me"?p.name+"（"+t("you")+"）":p.name)}</b><small>${esc(p.task||"—")}</small></span><em>${esc(p.solo?t("lbSolo"):statusOf(p))}</em></button>`).join("")}
+  const nReal=list.filter(x=>x.p.kind!=="sample").length;$("peopleT").textContent=t("inRoom",{n:list.length})+" "+t("realOf",{n:nReal});
+  $("people").innerHTML=list.map(({p,i})=>`<button type="button" data-s="${i}" aria-pressed="${sel===i}"><i style="background:${esc(p.color||"#888")}"></i><span><b>${esc(p.kind==="me"?p.name+"（"+t("you")+"）":p.name)}${p.kind==="tab"?' <span class="live">● '+esc(t("liveTag"))+"</span>":""}</b><small>${esc(p.task||"—")}</small></span><em>${esc(p.solo?t("lbSolo"):statusOf(p))}</em></button>`).join("")}
 $("people").addEventListener("click",e=>{const b=e.target.closest("button[data-s]");if(b){const i=+b.dataset.s;select(i);if(!Map3D.eyeOn)Map3D.focus?.(i)}});
 $("b-shop").onclick=openShop;$("b-inv").onclick=openInv;
 $("grids").addEventListener("click",e=>{const b=e.target.closest("button[data-s]");if(b)select(+b.dataset.s)});
@@ -1329,9 +1332,9 @@ async function build3D(){
       return{key:sp.key,x:sp.x,y:sp.y,z:sp.z,cls:"big"+(lk?" lock":""),html:`<b>${lk?"🔒 ":sp.map?'<i class="pin"></i>':""}${esc(t(sp.name))}</b><span>${esc(sp.map?(lk?t("leftShort",{left:leftFor(sp.map)})+" · ":"")+t("cityPeople",{n}):t(sp.sub,sp.v))}</span>`}})];
     const cp=camera.position,list=[];
     occ.forEach((p,i)=>{if(!p)return;const s=SEATS[i];const d=Math.hypot(s.x-cp.x,s.z-cp.z);
-      if(eyeOn&&cam!=="eye")return;if(p.kind==="me"){if(!eyeOn)list.push({d:-1,i,p})}else if(planOn?i===sel:eyeOn?d<11:(d<15||i===sel))list.push({d:i===sel?-.5:d,i,p})});
+      if(eyeOn&&cam!=="eye")return;if(p.kind==="me"){if(!eyeOn)list.push({d:-1,i,p})}else if(p.kind==="tab"&&!planOn||(planOn?i===sel:eyeOn?d<11:(d<15||i===sel)))list.push({d:i===sel?-.5:p.kind==="tab"?-.4+d/1000:d,i,p})});
     list.sort((a,b)=>a.d-b.d);
-    return list.slice(0,eyeOn?14:12).map(({i,p})=>{const s=SEATS[i],brk=p.phase!=="focus";return{key:"s:"+i,x:s.x,y:1.62,z:s.z+(brk?.2:0)*Math.cos(s.ry),cls:p.kind==="me"?"me":"",
+    return list.slice(0,eyeOn?14:12).map(({i,p})=>{const s=SEATS[i],brk=p.phase!=="focus";return{key:"s:"+i,x:s.x,y:1.62,z:s.z+(brk?.2:0)*Math.cos(s.ry),cls:p.kind==="me"?"me":p.kind==="tab"?"real":"",
       html:p.kind==="me"?`<b class="you">YOU</b>${flagOf(p.cc)?`<span class="fl">${flagOf(p.cc)}</span>`:""}${p.phase==="focus"&&p.since?` ${esc(tagTime(p))}`:""}`:`<i style="background:${p.solo?"#b48cff":brk?"#7fd28f":"#ff9a4a"}"></i>${esc(p.name)}${flagOf(p.cc)?`<span class="fl">${flagOf(p.cc)}</span>`:""} · ${p.solo?esc(t("lbSolo")):brk?`<b class="brk">${esc(t("breakTag"))}</b>`:esc(tagTime(p))}`}})};
   const drawTags=()=>{const pos=[],items=tagItems(),W=renderer.domElement.clientWidth,H=renderer.domElement.clientHeight;
     while(tagEls.length<items.length){const b=document.createElement("button");b.type="button";b.className="tag";tagBox.appendChild(b);tagEls.push(b)}

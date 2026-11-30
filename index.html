@@ -176,6 +176,15 @@ details.list summary{cursor:pointer;font-weight:700;font-size:14px;min-height:44
 .stage .hudL.min #timer:not([hidden]){display:flex;align-items:baseline;gap:10px;padding:6px 14px;cursor:pointer}
 .stage .hudL.min #timer>:not(.clock):not(.phase){display:none}
 .stage .hudL.min .clock{font-size:26px!important;line-height:1.1}
+/* while focusing, the folded timer sits as a small clock at the bottom right */
+.stage .hudL.min{left:auto;right:12px;top:auto;bottom:76px;justify-items:end}
+.stage .sessbar{position:absolute;left:50%;transform:translateX(-50%);bottom:76px;display:flex;gap:8px;z-index:6;animation:pop .25s ease-out}
+.stage .sessbar .btn{min-height:52px;border-radius:18px;padding:0 20px;font-size:16px;white-space:nowrap}
+.stage .sessbar .main{font-size:17px;padding:0 28px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+#timer .durrow{display:flex;justify-content:space-between;align-items:baseline}#timer .durrow b{font-size:20px;color:#ffe2a8}
+#dur{width:100%;accent-color:#ffc46b;margin:4px 0 10px;min-height:32px}
+.stage .hudL:has(#setup:not([hidden])) .card.tm{display:none}
+#timer .gainpv{margin:8px 0 2px;font-weight:800;color:#ffc46b;font-size:15px}
 .stage .bcard{position:absolute;left:12px;bottom:76px;width:min(360px,calc(100% - 24px));background:rgba(32,24,48,.96);border:1px solid var(--line);border-radius:22px;padding:14px 16px;z-index:8;box-shadow:0 14px 40px rgba(0,0,0,.45);animation:pop .25s ease-out}
 .stage .bcard h3{margin:0;font-size:19px}.stage .bcard .x{position:absolute;right:10px;top:10px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.08);color:inherit;cursor:pointer}
 .stage .bcard p{margin:2px 0;color:var(--soft);font-size:14px}.stage .bcard .live{color:#9fe0a8;font-weight:700}.stage .bcard .go{width:100%;margin-top:10px;min-height:48px;font-size:16px}
@@ -290,6 +299,7 @@ dialog h2{font-size:19px;margin:0 0 8px}
     <div class="bcard" id="bcard" hidden></div>
     <div class="places" id="places" hidden></div>
     <div class="dock" id="dock" hidden><button type="button" id="b-home">🏠 <span data-i="homeBtn">ホーム</span></button><button type="button" id="b-places">▦ <span data-i="allPlaces">すべての場所</span></button></div>
+    <div class="sessbar" id="sessBar" hidden><button type="button" class="btn main" id="b-sess" data-i="sessGo">▶ セッションを始める</button><button type="button" class="btn" id="b-stand" data-i="leave">席を立つ</button></div>
     <div class="toast" id="toast" hidden></div><canvas class="mini" id="mini" width="300" height="300" hidden></canvas>
     <div class="tools"><button type="button" id="b-out" data-i="goOut" hidden>外に出る</button><button type="button" id="b-all" data-i="viewAll">全体</button><button type="button" class="main2" id="b-quick" data-i="quickSeat" hidden>すぐ座る</button><button type="button" id="b-mine" data-i="viewMine">自分の席</button><button type="button" id="b-eye" data-i="viewEye" hidden>席からの眺め</button><button type="button" id="b-cam" hidden></button></div>
    </div>
@@ -318,8 +328,10 @@ dialog h2{font-size:19px;margin:0 0 8px}
     <div class="clock" id="clock">25:00</div>
     <p class="sub" id="sub"></p>
     <div id="setup">
-     <div class="chips" id="modes" role="group"></div>
-     <div id="customRow" hidden><label class="f" for="custom" data-i="customLabel">集中する分数（5〜180分）</label><input type="number" id="custom" min="5" max="180" step="5" inputmode="numeric" style="margin-bottom:10px"></div>
+     <div class="durrow"><label class="f" for="dur" data-i="durLabel">集中する時間</label><b id="durV"></b></div>
+     <input type="range" id="dur" min="5" max="180" step="5" aria-describedby="durV">
+     <div class="chips" id="modes" role="group"><button type="button" id="b-watch" aria-pressed="false" data-i="mWatch">測るだけ</button></div>
+     <p class="gainpv" id="gainPv"></p>
      <div class="pair">
       <div><label class="f" for="subj" data-i="subjLabel">科目</label><select id="subj"></select></div>
       <div><label class="f" for="memo" data-i="memoLabel">内容（任意）</label><input type="text" id="memo" maxlength="40" autocomplete="off"></div>
@@ -332,6 +344,7 @@ dialog h2{font-size:19px;margin:0 0 8px}
      <button class="btn" id="b-end" data-i="end" hidden>おわる</button>
      <button class="btn" id="b-skip" data-i="skipBreak" hidden>休憩をとばす</button>
      <button class="btn" id="b-exitExam" data-i="exitExam" hidden>本番モードをやめる</button>
+     <button class="btn" id="b-setBack" data-i="setBack" hidden>もどる</button>
     </div>
     <p class="msg" id="msg" hidden></p>
    </div>
@@ -452,11 +465,11 @@ seatWin:"窓辺の席 {n}",seatHall:"長テーブル{t}・{n}番",seatBooth:"個
 pickSeat:"席を選んでください",pickSeatSub:"3Dの椅子をタップするか、一覧から選べます。",free:"空いています",mine:"あなたの席です",blocked:"ひとり札で空けてある席です（座れません）",
 sit:"この席にすわる",auto:"おまかせで空席へ",leave:"席を立つ",soloOn:"ひとり札を出す",soloOff:"ひとり札をしまう",
 cdNone:"受験日を登録すると、ここに残り日数が出ます。",cdAdd:"受験日を登録する",cdLeft:"あと",cdDays:"{n}日",cdToday:"今日が本番",
-customLabel:"集中する分数（5〜180分）",subjLabel:"科目",memoLabel:"内容（任意）",memoPh:"例：長文 2題",
+customLabel:"集中する分数（5〜180分）",subjLabel:"科目",memoLabel:"作業名（任意）",memoPh:"例：英単語 50個",durLabel:"集中する時間",sessGo:"▶ セッションを始める",setBack:"もどる",gainPv:"もらえるあかり ✨ +{n}",gainWatch:"もらえるあかり ✨ 1分ごとに +1",
 start:"はじめる",startNeedSeat:"空席にすわってはじめる",pause:"一時停止（残り{n}回）",pauseNone:"一時停止は25分ごとに1回",resume:"再開する",end:"おわる",skipBreak:"休憩をとばす",exitExam:"本番モードをやめる",
 mCustom:"カスタム",mWatch:"測るだけ",min:"{n}分",
 phIdle:"じゅんび中",phFocus:"集中中",phPaused:"一時停止中",phBreak:"休憩中",phExam:"本番モード {d}日目 {i}/{n}",
-subIdle:"時間と科目を選んで「はじめる」",subWatch:"測るだけ：おわるまでカウント",subPaused:"あと {t} で自動で再開（止めた時間は記録に入りません）",subBreak:"休憩が終わったら、またやろう",subExam:"{name}　次：{next}",subExamLast:"{name}　これで最後",
+subIdle:"時間を決めて「はじめる」",subWatch:"測るだけ：おわるまでカウント",subPaused:"あと {t} で自動で再開（止めた時間は記録に入りません）",subBreak:"休憩が終わったら、またやろう",subExam:"{name}　次：{next}",subExamLast:"{name}　これで最後",
 you:"あなた",sample:"サンプル",tab:"別タブ",member:"利用者",focusFor:"集中 {m}分",onBreak:"休憩中",idle:"準備中",soloTag:"ひとり札",
 m_sat:"{s} にすわりました。",m_left:"席を立ちました。",m_start:"机のランプがともりました。",m_pause:"一時停止中。5分たつと自動で再開します。",m_pauseOver:"5分たったので再開しました。",
 m_back:"おかえりなさい。席はそのままです。",m_break:"{m}分の灯りがともりました。{n}分休憩しましょう。",m_done:"{m}分の灯りがともりました。おつかれさま。",m_short:"1分未満だったので記録しませんでした。",m_breakEnd:"休憩おわり。もう1回やりますか？",
@@ -502,11 +515,11 @@ seatWin:"Window seat {n}",seatHall:"Table {t} · seat {n}",seatBooth:"Private bo
 pickSeat:"Choose a seat",pickSeatSub:"Tap a chair in 3D, or pick from the list.",free:"Free",mine:"This is your seat",blocked:"Kept free by a neighbour's solo card",
 sit:"Sit here",auto:"Find me a free seat",leave:"Leave seat",soloOn:"Show solo card",soloOff:"Put solo card away",
 cdNone:"Add an exam date and the countdown appears here.",cdAdd:"Add an exam date",cdLeft:"",cdDays:"{n} days left",cdToday:"Exam day",
-customLabel:"Focus minutes (5–180)",subjLabel:"Subject",memoLabel:"Details (optional)",memoPh:"e.g. 2 long passages",
+customLabel:"Focus minutes (5–180)",subjLabel:"Subject",memoLabel:"Task name (optional)",memoPh:"e.g. 50 vocab words",durLabel:"Focus time",sessGo:"▶ Start a session",setBack:"Back",gainPv:"You'll earn ✨ +{n} lights",gainWatch:"You'll earn ✨ +1 light per minute",
 start:"Start",startNeedSeat:"Take a free seat and start",pause:"Pause ({n} left)",pauseNone:"One pause per 25 min",resume:"Resume",end:"Finish",skipBreak:"Skip break",exitExam:"Stop exam mode",
 mCustom:"Custom",mWatch:"Stopwatch",min:"{n} min",
 phIdle:"Getting ready",phFocus:"Focusing",phPaused:"Paused",phBreak:"On a break",phExam:"Exam mode · day {d} · {i}/{n}",
-subIdle:"Pick a length and subject, then Start",subWatch:"Stopwatch: counts up until you finish",subPaused:"Resumes in {t} (paused time isn't counted)",subBreak:"When the break is over, let's go again",subExam:"{name} · next: {next}",subExamLast:"{name} · last one",
+subIdle:"Set the time, then Start",subWatch:"Stopwatch: counts up until you finish",subPaused:"Resumes in {t} (paused time isn't counted)",subBreak:"When the break is over, let's go again",subExam:"{name} · next: {next}",subExamLast:"{name} · last one",
 you:"You",sample:"Sample",tab:"Other tab",member:"Member",focusFor:"Focus {m} min",onBreak:"On a break",idle:"Getting ready",soloTag:"Solo",
 m_sat:"You sat down at {s}.",m_left:"You left your seat.",m_start:"Your desk lamp is lit.",m_pause:"Paused. It resumes by itself after 5 minutes.",m_pauseOver:"5 minutes passed, so it resumed.",
 m_back:"Welcome back. Your seat is still yours.",m_break:"{m} minutes of light added. Take a {n} min break.",m_done:"{m} minutes of light added. Nice work.",m_short:"Under a minute, so nothing was recorded.",m_breakEnd:"Break's over. One more round?",
@@ -620,7 +633,8 @@ const track=(name,props={})=>{if(!P.ana)return;const q=store.get("evq",[]);if(q.
 
 /* ================= timer ================= */
 const PAUSE_MAX=5*60e3,PAUSE_EVERY=25*60e3,MAX_WATCH=4*60,STALE=10*60e3;
-let S=Object.assign({phase:"idle",mode:25,custom:40,subj:"",memo:""},store.get("timer",{}));
+let S=Object.assign({phase:"idle",mode:25,custom:40,subj:"",memo:""},store.get("timer",{}));if(S.mode==="c")S.mode=Math.max(5,Math.min(180,+S.custom||25));
+let setupOpen=false;
 const saveS=()=>{if(S.phase!=="idle")S.hb=now();store.set("timer",S)};
 const focusMs=()=>S.acc+(S.phase==="focus"?now()-S.seg:0);
 const target=()=>S.mode==="c"?Math.max(5,Math.min(180,+S.custom||25)):S.mode;
@@ -642,7 +656,7 @@ function finish(complete){
   if(m>=1)record({id:S.start.toString(36),start:S.start,end:now(),min:m,subj:S.subj,subjName:S.subjName,cat:S.cat,memo:S.memo,mode:S.mode,pauses:S.pauses,pausedMin:Math.round(S.pausedMs/60e3),leaves:S.leaves,seat:P.seat,map:P.map});
   if(complete){const b=target()>=50?10:5;S={phase:"break",mode:S.mode,custom:S.custom,subj:S.subj,memo:S.memo,breakEnd:now()+b*60e3};msg("m_break",{m,n:b})}
   else{S={phase:"idle",mode:S.mode,custom:S.custom,subj:S.subj,memo:S.memo};m>=1?msg("m_done",{m}):msg("m_short")}
-  saveS();if(m>=1)Map3D.celebrate?.(P.seat);changed();if(curView==="log")renderLog();track("finish",{min:m,complete:!!complete});renderAsk();
+  setupOpen=false;saveS();if(m>=1)Map3D.celebrate?.(P.seat);changed();if(curView==="log")renderLog();track("finish",{min:m,complete:!!complete});renderAsk();
 }
 function skipBreak(){S={phase:"idle",mode:S.mode,custom:S.custom,subj:S.subj,memo:S.memo};saveS();msg("m_breakEnd");changed()}
 /* exam mode: real order and lengths of the Common Test */
@@ -678,21 +692,24 @@ function renderTimer(){
     if(ph==="idle"){clock=S.mode?fmt(target()*60e3):"00:00";sub=S.mode?t("subIdle"):t("subWatch")}
     else if(ph==="break"){clock=fmt(S.breakEnd-now());sub=t("subBreak")}
     else{clock=S.mode?fmt(target()*60e3-focusMs()):fmt(focusMs());sub=ph==="paused"?t("subPaused",{t:fmt(PAUSE_MAX-(now()-S.pauseAt))}):[S.subjName,S.memo].filter(Boolean).join("・")}}
-  $("phase").textContent=label;$("clock").textContent=clock;{const pl=$("pill");pl.hidden=ph==="idle"||!!P.city;if(!pl.hidden)pl.innerHTML=`<b>${esc(clock)}</b><span>${esc(S.subjName||label||"")}</span>`}$("sub").textContent=sub;$("sleepClock").textContent=clock;
+  $("phase").textContent=label;$("clock").textContent=clock;{const pl=$("pill");pl.hidden=ph==="idle"||!!P.city||!P.mine;if(!pl.hidden)pl.innerHTML=`<b>${esc(clock)}</b><span>${esc(S.subjName||label||"")}</span>`}$("sub").textContent=sub;$("sleepClock").textContent=clock;
   document.title=(ph==="idle"?"":clock+" · ")+t("appName");timerVis();renderTomoru();
   $("setup").hidden=ph!=="idle";
-  $("modes").innerHTML=[25,50,"c",0].map(m=>`<button type="button" data-m="${m}" aria-pressed="${S.mode===m}">${m==="c"?t("mCustom"):m?t("min",{n:m}):t("mWatch")}</button>`).join("");
-  $("customRow").hidden=S.mode!=="c";
+  {const d=$("dur");d.disabled=!S.mode;if(S.mode&&document.activeElement!==d)d.value=target();$("durV").textContent=S.mode?t("min",{n:target()}):t("mWatch");
+   $("b-watch").setAttribute("aria-pressed",String(!S.mode));$("gainPv").textContent=S.mode?t("gainPv",{n:target()+10}):t("gainWatch")}
+  $("b-setBack").hidden=ph!=="idle";
   $("b-start").textContent=P.seat<0?t("startNeedSeat"):t("start");
   const pl=ph==="focus"?pausesLeft():0;$("b-pause").textContent=pl>0?t("pause",{n:pl}):t("pauseNone");$("b-pause").disabled=pl<1;
   $("b-start").hidden=ph!=="idle";$("b-pause").hidden=ph!=="focus";$("b-resume").hidden=ph!=="paused";$("b-end").hidden=!(ph==="focus"||ph==="paused");$("b-skip").hidden=ph!=="break";$("b-exitExam").hidden=ph!=="exam";
 }
 let tick=0;
 const loop=()=>{clearTimeout(tick);renderTimer();if(!document.hidden&&S.phase!=="idle")tick=setTimeout(loop,1000-now()%1000+15)};
-$("modes").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||S.phase!=="idle")return;const m=b.dataset.m;S.mode=m==="c"?"c":+m;saveS();renderTimer()});
-$("custom").onchange=e=>{S.custom=Math.max(5,Math.min(180,Math.round(+e.target.value/5)*5||25));e.target.value=S.custom;saveS();renderTimer()};
+$("dur").oninput=e=>{if(S.phase!=="idle")return;S.mode=S.custom=+e.target.value;saveS();renderTimer()};
+$("b-watch").onclick=()=>{if(S.phase!=="idle")return;S.mode=S.mode?0:(+S.custom||25);saveS();renderTimer()};
+$("b-sess").onclick=()=>{setupOpen=true;window.setFold?.(false);timerVis();renderTimer()};
+$("b-setBack").onclick=()=>{setupOpen=false;timerVis()};
 $("subj").onchange=e=>{P.curSubj=e.target.value;saveP()};
-$("b-start").onclick=()=>{start();loop();if(S.phase!=="idle"&&matchMedia("(max-width:600px)").matches)window.setFold?.(true);if(P.seat>=0&&S.phase==="focus")Map3D.setEye?.(true)};$("b-pause").onclick=()=>{pause();loop()};$("b-resume").onclick=()=>{resume();loop()};$("b-end").onclick=()=>finish(false);$("b-skip").onclick=skipBreak;$("b-exitExam").onclick=stopExam;
+$("b-start").onclick=()=>{start();loop();if(S.phase!=="idle")window.setFold?.(true);if(P.seat>=0&&S.phase==="focus")Map3D.setEye?.(true)};$("b-pause").onclick=()=>{pause();loop()};$("b-resume").onclick=()=>{resume();loop()};$("b-end").onclick=()=>finish(false);$("b-skip").onclick=skipBreak;$("b-exitExam").onclick=stopExam;
 setInterval(()=>{if(S.phase!=="idle")saveS()},30e3);
 /* leaving the page while focusing */
 document.addEventListener("visibilitychange",()=>{
@@ -804,10 +821,10 @@ let sel=P.seat;
 async function sit(i){seating();if(occ[i]&&occ[i].kind!=="me"){msg("m_taken");return}if(blocked.has(i)){msg("m_blocked");return}
   let solo=P.solo&&SEATS[i].nb.every(j=>!occ[j]||occ[j].kind==="sample");
   if(P.seat!==i){const r=await Presence.claim(i,solo);if(r==="taken"||r==="blocked"){msg(r==="blocked"?"m_blocked":"m_taken");changed();return}if(r==="error"){msg("m_net");return}solo=r==="ok_solo";P.seat=i;P.solo=solo}
-  sel=i;profFor=-1;saveP();msg("m_sat",{s:seatName(i)});Presence.push();Presence.profile();changed();Map3D.focus?.(i);if(!P.city&&!P.mine){Map3D.wantEye=true;Map3D.setEye?.(true)}}
+  sel=i;profFor=-1;setupOpen=false;saveP();msg("m_sat",{s:seatName(i)});Presence.push();Presence.profile();changed();Map3D.focus?.(i);if(!P.city&&!P.mine){Map3D.wantEye=true;Map3D.setEye?.(true)}}
 function leave(){if(S.phase==="exam")stopExam();else if(S.phase==="focus"||S.phase==="paused")finish(false);P.seat=-1;P.solo=false;saveP();msg("m_left");Presence.leave();Map3D.setEye?.(false);changed()}
 function toggleSolo(){if(P.seat<0)return;if(!P.solo){const busy=SEATS[P.seat].nb.some(j=>occ[j]&&occ[j].kind!=="sample");if(busy){msg("m_soloNo");return}P.solo=true;msg("m_soloOn");track("solo_on")}else{P.solo=false;msg("m_soloOff")}saveP();Presence.push();changed()}
-$("b-sit").onclick=()=>sit(sel);$("b-auto").onclick=()=>{autoSeat()};$("b-leave").onclick=whereTo;$("b-solo").onclick=toggleSolo;
+$("b-sit").onclick=()=>sit(sel);$("b-auto").onclick=()=>{autoSeat()};$("b-leave").onclick=$("b-stand").onclick=whereTo;$("b-solo").onclick=toggleSolo;
 function closeCard(){const c=$("bcard");c.hidden=true;c.className="bcard";Music.sync()}
 function whereTo(){const c=$("bcard");c.className="bcard mid";c.hidden=false;
   c.innerHTML=`<button type="button" class="x" aria-label="close">✕</button><h3>${esc(t("whereTo"))}</h3><div class="three"><button type="button" data-w="seat"><span>🪑</span>${esc(t("chSeat"))}</button><button type="button" data-w="home"><span>🏠</span>${esc(t("chHome"))}</button><button type="button" data-w="town"><span>🗺️</span>${esc(t("chTown"))}</button></div>`;
@@ -866,7 +883,7 @@ function renderCountdown(){
   const up=P.exams.filter(e=>daysTo(e.date)>=0).sort((a,b)=>a.date<b.date?-1:1)[0];
   $("cdcard").innerHTML=up?`<a class="cd" href="#exam"><span>${esc(up.name)}${esc(t("cdLeft"))}</span><b>${daysTo(up.date)?esc(t("cdDays",{n:daysTo(up.date)})):esc(t("cdToday"))}</b></a>`:`<a class="cd" href="#exam"><span>${esc(t("cdNone"))}</span><span class="btn" style="display:inline-grid;place-items:center">${esc(t("cdAdd"))}</span></a>`}
 /* the timer only appears once you sit at a study seat (or while a session is running) */
-function timerVis(){const show=S.phase!=="idle"||(P.seat>=0&&!P.city&&!P.mine);$("timer").hidden=!show;$("timerHint").hidden=show;$("hudL").hidden=!show;
+function timerVis(){const seated=P.seat>=0&&!P.city&&!P.mine,show=S.phase!=="idle"||(seated&&setupOpen);$("timer").hidden=!show;$("timerHint").hidden=show;$("hudL").hidden=!show;$("sessBar").hidden=!(seated&&S.phase==="idle"&&!setupOpen);
   const n=P.city?ROOMS.reduce((a,id)=>a+(Presence.cnt?.[id]||0)+Ambient.estimate(id),0):P.mine?0:occ.filter(Boolean).length;
   $("placeChip").textContent=P.city?`📍 ${t("mapCity")} · ${t("nowStudying",{n})}`:P.mine?`🏠 ${t("mapMy")}`:`${PLACE_EM[P.map]||"📍"} ${t(MAP.name)} · ${t("peopleN",{n})}`;
   $("b-back").hidden=!!P.city;$("dock").hidden=$("mini").hidden=!P.city;if(!P.city)$("places").hidden=true}
@@ -2023,7 +2040,7 @@ function show(){const v=(location.hash||"#room").slice(1);curView=VIEWS.includes
 addEventListener("hashchange",show);
 if(P.seat<0&&!P.city){P.city=true;P.mine=false;saveP()}
 applyI18n();renderMaps();renderSubjSelect();Ambient.build();
-$("memo").value=S.memo||"";$("custom").value=S.custom||40;
+$("memo").value=S.memo||"";
 /* crash recovery: if the last save is older than 10 minutes, close the session at that save */
 if(S.phase!=="idle"&&S.phase!=="break"&&S.hb&&Date.now()-S.hb>STALE){NOW=S.hb;check();if(S.phase==="exam")stopExam();else if(S.phase!=="idle"&&S.phase!=="break")finish(false);NOW=null;S={phase:"idle",mode:S.mode,custom:S.custom,subj:S.subj,memo:S.memo};saveS();msg("m_recover")}
 Presence.init();show();changed();loop();wake();renderOnb();renderAsk();if(!P.avatar)openCC();track("open",{lang:P.lang,w:innerWidth});

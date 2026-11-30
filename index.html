@@ -1269,6 +1269,7 @@ const Travel=(()=>{
 /* chibi hair and body modelled in Blender (tools/blender/chars.py → assets/chars.glb); falls back to the code-built shapes */
 let charPartsP=null;
 function charParts(){return charPartsP||(charPartsP=(async()=>{try{const {GLTFLoader}=await import("three/addons/loaders/GLTFLoader.js");const ld=new GLTFLoader(),out={};
+  try{const g=await ld.loadAsync("assets/buildings.glb");out.bld={};for(const c of g.scene.children)out.bld[c.name]=c}catch(e){console.warn("buildings.glb",e)}
   for(const f of["assets/chars.glb","assets/props.glb","assets/town.glb","assets/kaykit.glb"]){try{const g=await ld.loadAsync(f);const kk=f.includes("kaykit");g.scene.traverse(o=>{if(kk&&o.isMesh){o.updateWorldMatrix(true,false);const geo=o.geometry.clone();geo.applyMatrix4(o.matrixWorld);geo.computeBoundingBox();const b=geo.boundingBox;geo.translate(-(b.min.x+b.max.x)/2,-b.min.y,-(b.min.z+b.max.z)/2);(out.kk||(out.kk={}))[o.name]={geo,mat:o.material};return}if(o.isMesh){o.updateWorldMatrix(true,false);const geo=o.geometry.clone();geo.applyMatrix4(o.matrixWorld);if(o.name==="window"||o.name==="door"||o.name==="frame")geo.rotateY(Math.PI);out[o.name]=geo}})}catch(e){console.warn(f,e)}}
   return out}catch(e){console.warn("chars.glb",e);return null}})())}
 async function rebuild3D(){Map3D.destroy?.();Map3D.destroy=null;renderMaps();changed();await build3D()}
@@ -1926,8 +1927,12 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
     /* utility poles with sagging wires along the main road */
     {const pole=M("#6a5440",{roughness:1}),wire=new THREE.LineBasicMaterial({color:"#1a1a1a"});const ps=[];for(let x=-52;x<=52;x+=13){if(Math.abs(x)<9)continue;ps.push([x,1.6]);box(.18,6,.18,pole,x,3,1.6);box(1.4,.1,.1,pole,x,5.6,1.6);solidC(x,1.6,.25)}
      for(let k=0;k<ps.length-1;k++){const [a]=ps[k],[b]=ps[k+1];if(b-a>14)continue;for(const dz of[-.6,.6]){const pts=[];for(let i=0;i<=12;i++){const t2=i/12;pts.push(new THREE.Vector3(a+(b-a)*t2,5.62-Math.sin(t2*Math.PI)*.5,1.6+dz))}scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),wire))}}}
+    /* landmark swap: the code-built shapes are replaced by the Blender building (tools/blender/buildings.py) when it loaded */
+    const bMark=()=>[scene.children.length,bigFrames.length];
+    const bSwap=([n0,f0],name,x,z,keep=()=>false)=>{const src=CG?.bld?.[name];if(!src)return;for(const o of scene.children.slice(n0))if(o.isMesh&&!o.isInstancedMesh&&!keep(o))scene.remove(o);bigFrames.length=f0;
+      const g=src.clone(true);g.position.set(x,0,z);if(HQ)g.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true}});scene.add(g)};
     /* Central Library: columns, pediment and a copper dome */
-    {const x=-18,z=-10,cream=M("#d9cdb5",{roughness:.85}),fz=z+4.2;
+    {const bm=bMark(),x=-18,z=-10,cream=M("#d9cdb5",{roughness:.85}),fz=z+4.2;
      box(15,.9,10,M("#8d8478"),x,.45,z);for(let k=0;k<3;k++)box(15,.3,.6,M("#a39a8c"),x,.15+k*.3,z+5.3-k*.6+1.2);
      box(13,6,7.2,cream,x,3.9,z);for(let k=0;k<8;k++){const c=new THREE.Mesh(CG?.column||new THREE.CylinderGeometry(.33,.38,5.4,14),M("#efe6d4"));c.position.set(x-5.6+k*1.6,3.6,fz+.6);if(CG?.column)c.scale.set(.95,5.4,.95);scene.add(c)}
      box(13.6,.8,1.8,cream,x,6.7,fz+.3);
@@ -1938,9 +1943,9 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
      for(let k=0;k<10;k++){const a=k/10*Math.PI*2;const w=plane(.5,.9,winWarm,x+Math.sin(a)*2.82,8.2,z-.8+Math.cos(a)*2.82,a)}
      const dome=new THREE.Mesh(new THREE.SphereGeometry(2.8,28,14,0,Math.PI*2,0,Math.PI/2),M("#4f8a7a",{roughness:.45,metalness:HQ?.35:0}));dome.position.set(x,9,z-.8);scene.add(dome);
      const lan=new THREE.Mesh(new THREE.CylinderGeometry(.45,.45,.9,12),glowM("#ffd27a",1.8));lan.position.set(x,12.1,z-.8);scene.add(lan);
-     ptl("#ffbe7a",HQ?14:10,0,16,x,3,fz+3);hit(15,12,10,x,5,z,"m:grand");spots.push({key:"m:grand",map:"grand",name:"cityLib",x,y:13.6,z:z-.8})}
+     bSwap(bm,"library",x,z);ptl("#ffbe7a",HQ?14:10,0,16,x,3,fz+3);hit(15,12,10,x,5,z,"m:grand");spots.push({key:"m:grand",map:"grand",name:"cityLib",x,y:13.6,z:z-.8})}
     /* school with a clock tower and a schoolyard */
-    {const x=18,z=-11,wall=M("#e7e2d6",{roughness:.85}),fz=z+3.05;
+    {const bm=bMark(),x=18,z=-11,wall=M("#e7e2d6",{roughness:.85}),fz=z+3.05;
      flat(20,9,M("#6e6250",{roughness:1}),x,z+8,.015);for(let k=0;k<11;k++)box(.08,1.1,.08,M("#8a8f96"),x-10+k*2,.55,z+12.4);box(20,.06,.06,M("#8a8f96"),x,1.05,z+12.4);
      box(19,7.6,6,wall,x,3.8,z);box(19.4,.5,6.4,M("#b8b0a2"),x,7.85,z);
      for(let fl=0;fl<3;fl++)for(let k=0;k<12;k++){if(Math.abs(k-5.5)<1)continue;plane(1.05,1.25,(k*7+fl*3)%5<2?winWarm:winDim,x-8.4+k*1.53,1.6+fl*2.3,fz+.02)}
@@ -1951,7 +1956,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
       g.lineWidth=7;g.beginPath();g.moveTo(64,64);g.lineTo(64+Math.sin(-.8)*30,64-Math.cos(-.8)*30);g.moveTo(64,64);g.lineTo(64,22);g.stroke();
       const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;const cl=new THREE.Mesh(new THREE.CircleGeometry(1.1,24),glowCol(new THREE.MeshBasicMaterial({map:tx}),1.3));cl.position.set(x,10.2,z+2.12);scene.add(cl)}
      box(3,.2,1.6,M("#b8b0a2"),x,2.9,fz+.8);plane(1.6,2.4,winWarm,x,1.2,fz+.03);
-     ptl("#ffcf9a",HQ?10:8,0,14,x,3,fz+4);hit(19,13,7,x,6,z,"m:class");spots.push({key:"m:class",map:"class",name:"cityClass",x,y:15,z:z+.4})}
+     bSwap(bm,"school",x,z,o=>o.position.z>z+4.5);ptl("#ffcf9a",HQ?10:8,0,14,x,3,fz+4);hit(19,13,7,x,6,z,"m:class");spots.push({key:"m:class",map:"class",name:"cityClass",x,y:15,z:z+.4})}
     /* the little station and the night train */
     {const x=0,z=-31,brick=M("#7a3f34",{roughness:.9});
      box(13,5.5,6,brick,x,2.75,z);box(13.6,.5,6.6,M("#3a2f3a"),x,5.75,z);const ar=new THREE.Mesh(new THREE.CircleGeometry(2.2,24,0,Math.PI),winWarm);ar.position.set(x,3.6,z+3.02);scene.add(ar);plane(4.4,2.2,winWarm,x,2.5,z+3.02);
@@ -1971,14 +1976,14 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
      for(const dx of[-2.4,0,2.4]){const tb=new THREE.Mesh(new THREE.CylinderGeometry(.45,.45,.06,12),M("#e8e0d0"));tb.position.set(x+dx,.75,z+5.6);scene.add(tb);box(.06,.75,.06,M("#333"),x+dx,.37,z+5.6);const um=new THREE.Mesh(new THREE.ConeGeometry(.9,.4,8),M("#2f5a4a"));um.position.set(x+dx,2.1,z+5.6);scene.add(um);box(.04,1.8,.04,M("#ddd"),x+dx,1.1,z+5.6)}
      ptl("#ffc07a",HQ?8:6,0,10,x,2.5,z+5);hit(8,5,8,x,2.5,z+1,"m:cafe");spots.push({key:"m:cafe",map:"cafe",name:"cityCafe",x,y:6,z})}
     /* Cafe Bloom: the stylish one */
-    {const x=12.5,z=12.8,wall=M("#f4ece2",{roughness:.85}),fz=z+2.5;
+    {const bm=bMark(),x=12.5,z=12.8,wall=M("#f4ece2",{roughness:.85}),fz=z+2.5;
      box(8,4.6,5,wall,x,2.3,z);box(8.4,.35,5.4,M("#8fa88a"),x,4.75,z);
      for(let k=0;k<3;k++){const sa=new THREE.Shape();sa.moveTo(-.85,0);sa.lineTo(.85,0);sa.lineTo(.85,1.6);sa.absarc(0,1.6,.85,0,Math.PI,false);sa.closePath();const w=new THREE.Mesh(new THREE.ShapeGeometry(sa,16),winWarm);w.position.set(x-2.6+k*2.6,.4,fz+.02);scene.add(w)}
      {const c=document.createElement("canvas");c.width=256;c.height=80;const g=c.getContext("2d");g.shadowColor="#ff6ab0";g.shadowBlur=14;g.fillStyle="#ffe4f2";g.font="italic bold 56px Georgia, serif";g.textAlign="center";g.fillText("ブルーム",128,58);
       const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;plane(3.2,1,glowCol(new THREE.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false}),2.2),x,3.85,fz+.04)}
      for(const dx of[-2.6,2.6]){const tb=new THREE.Mesh(new THREE.CylinderGeometry(.4,.4,.05,14),M("#f4f1ec"));tb.position.set(x+dx,.75,fz+1.6);scene.add(tb);box(.05,.75,.05,brass,x+dx,.37,fz+1.6)}
      for(const dx of[-3.7,3.7]){const pot=new THREE.Mesh(new THREE.CylinderGeometry(.35,.28,.6,12),M("#c97a5a"));pot.position.set(x+dx,.3,fz+.5);scene.add(pot);const b=new THREE.Mesh(new THREE.SphereGeometry(.6,10,8),M("#4f8a4a"));b.position.set(x+dx,1.05,fz+.5);scene.add(b)}
-     ptl("#ff9ad0",HQ?8:6,0,10,x,3,fz+2.5);hit(8,5,6,x,2.5,z+.5,"m:bloom");spots.push({key:"m:bloom",map:"bloom",name:"mapBloom",x,y:6,z})}
+     bSwap(bm,"bloom",x,z+.4,o=>o.position.z>fz+1);ptl("#ff9ad0",HQ?8:6,0,10,x,3,fz+2.5);hit(8,5,6,x,2.5,z+.5,"m:bloom");spots.push({key:"m:bloom",map:"bloom",name:"mapBloom",x,y:6,z})}
     /* five more study buildings */
     {const x=-27,z=-26;box(8,3,8,M("#d9d2c4",{roughness:.85}),x,1.5,z);
      const dome=new THREE.Mesh(new THREE.SphereGeometry(3.4,28,14,0,Math.PI*2,0,Math.PI/2),M("#c8ccd6",{roughness:.35,metalness:HQ?.5:0}));dome.position.set(x,3,z);scene.add(dome);

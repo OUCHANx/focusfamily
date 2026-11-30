@@ -1673,6 +1673,11 @@ async function build3D(){
   /* the town bends gently away from the centre of view, so far streets drop toward the horizon */
   const BEND={uBend:{value:CITY&&!REDUCED?.0008:0},uBendC:{value:new THREE.Vector2()}};
   const bendY=(x,z)=>{const dx=x-BEND.uBendC.value.x,dz=z-BEND.uBendC.value.y;return(dx*dx+dz*dz)*BEND.uBend.value};
+  /* large surfaces (ground, plazas, roads, big walls) get extra vertices so they bend as smoothly as what stands on them */
+  if(BEND.uBend.value){try{const {TessellateModifier}=await import("three/addons/modifiers/TessellateModifier.js");const tm=new TessellateModifier(3.5,7),done=new Map();
+    scene.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||!o.geometry?.attributes?.position)return;const g=o.geometry;if(!g.boundingBox)g.computeBoundingBox();const b=g.boundingBox,sc=o.getWorldScale(new THREE.Vector3());
+      const span=Math.max((b.max.x-b.min.x)*sc.x,(b.max.y-b.min.y)*sc.y,(b.max.z-b.min.z)*sc.z);if(span<6||g.attributes.position.count>6000)return;
+      let ng=done.get(g);if(!ng){const k=3.5/Math.max(sc.x,sc.y,sc.z);const t=new TessellateModifier(k,8);ng=t.modify(g);done.set(g,ng)}o.geometry=ng})}catch(e){console.warn("tessellate",e)}}
   if(BEND.uBend.value){scene.traverse(o=>{if(!o.isMesh&&!o.isInstancedMesh)return;for(const m of[].concat(o.material)){if(!m||m.userData.bent||m.isShaderMaterial)continue;m.userData.bent=1;
     m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,BEND);sh.vertexShader="uniform float uBend;uniform vec2 uBendC;\n"+sh.vertexShader.replace("#include <project_vertex>",`vec4 mvPosition=vec4(transformed,1.0);
 #ifdef USE_INSTANCING
@@ -1865,6 +1870,10 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
     const bigFrames=[];
     const plane=(w,h,mat,x,y,z,ry=0,parent=scene)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),mat);m.position.set(x,y,z);m.rotation.y=ry;parent.add(m);if(CITY&&CG?.frame&&parent===scene&&(mat===winWarm||mat===winDim)&&w<=2.4&&h<=3.2)bigFrames.push([x+Math.sin(ry)*.012,y,z+Math.cos(ry)*.012,w,h,ry]);return m};
     const flat=(w,d,mat,x,z,y=.01)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),mat);m.rotation.x=-Math.PI/2;m.position.set(x,y,z);scene.add(m);return m};
+    /* landmark swap: the code-built shapes are replaced by the Blender building (tools/blender/buildings.py) when it loaded */
+    const bMark=()=>[scene.children.length,bigFrames.length];
+    const bSwap=([n0,f0],name,x,z,keep=()=>false)=>{const src=CG?.bld?.[name];if(!src)return;for(const o of scene.children.slice(n0))if(o.isMesh&&!o.isInstancedMesh&&!keep(o)&&!o.material?.map&&!o.material?.transparent&&o.position.y>.06)scene.remove(o);bigFrames.length=f0;
+      const g=src.clone(true);g.position.set(x,0,z);if(HQ)g.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true}});scene.add(g)};
     /* ground, the sea to the north, dirt roads and the village square */
     const grass=M("#ffffff",{map:ctex(128,128,(g,w,h)=>{g.fillStyle=TOWN.ground;g.fillRect(0,0,w,h);let q=7;const qq=()=>(q=q*16807%2147483647)/2147483647;for(let k=0;k<700;k++){g.fillStyle=qq()<.5?TOWN.ground2:"#355a30";g.fillRect(qq()*w,qq()*h,2,3)}},40,26),roughness:1});
     flat(240,130,grass,0,19,0);
@@ -1887,14 +1896,14 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
     {const w=new THREE.Mesh(new THREE.CylinderGeometry(.7,.75,.8,16,1,true),M("#8a8478",{side:THREE.DoubleSide}));w.position.set(5,.4,7.5);scene.add(w);box(.1,1.6,.1,M("#5a4030"),4.3,1.2,7.5);box(.1,1.6,.1,M("#5a4030"),5.7,1.2,7.5);
      const rf=new THREE.Mesh(new THREE.ConeGeometry(1.1,.6,4),M("#5a4a42"));rf.rotation.y=Math.PI/4;rf.position.set(5,2.2,7.5);scene.add(rf);solidC(5,7.5,.9)}
     /* the lighthouse out on the cape */
-    {const x=22,z=-51,stone=M("#e6dccb",{roughness:.8}),band=M("#a5453a");
+    {const bm=bMark(),x=22,z=-51,stone=M("#e6dccb",{roughness:.8}),band=M("#a5453a");
      const add=(geo,mat,y)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);scene.add(m);return m};
      add(new THREE.CylinderGeometry(2.6,2.9,1.2,28),M("#6b6474"),.6);add(new THREE.CylinderGeometry(1.1,1.6,15,28),stone,8.7);
      for(const y of[5.2,10.4])add(new THREE.CylinderGeometry(1.42-y*.026,1.47-y*.026,.9,28),band,y);
      add(new THREE.CylinderGeometry(1.7,1.7,.35,28),M("#3a3442"),16.3);const rail=add(new THREE.TorusGeometry(1.65,.04,6,32),brass,16.9);rail.rotation.x=Math.PI/2;
      add(new THREE.CylinderGeometry(.9,.9,1.7,16),glowM("#ffd27a",2.2),17.3);add(new THREE.ConeGeometry(1.2,1.5,16),M("#3a2f3a"),18.9);add(new THREE.SphereGeometry(.18,10,8),brass,19.75);
      const halo=new THREE.Mesh(new THREE.CircleGeometry(3.2,32),new THREE.MeshBasicMaterial({color:"#ffc46b",transparent:true,opacity:.22,blending:THREE.AdditiveBlending,depthWrite:false}));halo.position.set(x,17.3,z+1.2);scene.add(halo);
-     ptl("#ffc27a",HQ?40:30,0,40,x,17.3,z+2);hit(4,20,4,x,10,z,"m:light");solidC(x,z,3,"m:light");spots.push({key:"m:light",map:"light",name:"mapLight",x,y:21,z})}
+     ptl("#ffc27a",HQ?40:30,0,40,x,17.3,z+2);bSwap(bm,"light",x,z);hit(4,20,4,x,10,z,"m:light");solidC(x,z,3,"m:light");spots.push({key:"m:light",map:"light",name:"mapLight",x,y:21,z})}
     /* village houses: plaster walls, soft roofs, framed windows, rounded doors (kit from tools/blender/town.py) */
     const KIT=CG?.roof?CG:null,frames=[],trimM=M("#efe2cc",{roughness:.8}),doorM=M("#7a4a2e",{roughness:.7});
     const frameAt=(x,y,z,w,h,ry=0)=>{if(KIT)frames.push([x,y,z,w,h,ry])};
@@ -1927,10 +1936,6 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
     /* utility poles with sagging wires along the main road */
     {const pole=M("#6a5440",{roughness:1}),wire=new THREE.LineBasicMaterial({color:"#1a1a1a"});const ps=[];for(let x=-52;x<=52;x+=13){if(Math.abs(x)<9)continue;ps.push([x,1.6]);box(.18,6,.18,pole,x,3,1.6);box(1.4,.1,.1,pole,x,5.6,1.6);solidC(x,1.6,.25)}
      for(let k=0;k<ps.length-1;k++){const [a]=ps[k],[b]=ps[k+1];if(b-a>14)continue;for(const dz of[-.6,.6]){const pts=[];for(let i=0;i<=12;i++){const t2=i/12;pts.push(new THREE.Vector3(a+(b-a)*t2,5.62-Math.sin(t2*Math.PI)*.5,1.6+dz))}scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),wire))}}}
-    /* landmark swap: the code-built shapes are replaced by the Blender building (tools/blender/buildings.py) when it loaded */
-    const bMark=()=>[scene.children.length,bigFrames.length];
-    const bSwap=([n0,f0],name,x,z,keep=()=>false)=>{const src=CG?.bld?.[name];if(!src)return;for(const o of scene.children.slice(n0))if(o.isMesh&&!o.isInstancedMesh&&!keep(o))scene.remove(o);bigFrames.length=f0;
-      const g=src.clone(true);g.position.set(x,0,z);if(HQ)g.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true}});scene.add(g)};
     /* Central Library: columns, pediment and a copper dome */
     {const bm=bMark(),x=-18,z=-10,cream=M("#d9cdb5",{roughness:.85}),fz=z+4.2;
      box(15,.9,10,M("#8d8478"),x,.45,z);for(let k=0;k<3;k++)box(15,.3,.6,M("#a39a8c"),x,.15+k*.3,z+5.3-k*.6+1.2);
@@ -1958,7 +1963,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
      box(3,.2,1.6,M("#b8b0a2"),x,2.9,fz+.8);plane(1.6,2.4,winWarm,x,1.2,fz+.03);
      bSwap(bm,"school",x,z,o=>o.position.z>z+4.5);ptl("#ffcf9a",HQ?10:8,0,14,x,3,fz+4);hit(19,13,7,x,6,z,"m:class");spots.push({key:"m:class",map:"class",name:"cityClass",x,y:15,z:z+.4})}
     /* the little station and the night train */
-    {const x=0,z=-31,brick=M("#7a3f34",{roughness:.9});
+    {const bm=bMark(),x=0,z=-31,brick=M("#7a3f34",{roughness:.9});
      box(13,5.5,6,brick,x,2.75,z);box(13.6,.5,6.6,M("#3a2f3a"),x,5.75,z);const ar=new THREE.Mesh(new THREE.CircleGeometry(2.2,24,0,Math.PI),winWarm);ar.position.set(x,3.6,z+3.02);scene.add(ar);plane(4.4,2.2,winWarm,x,2.5,z+3.02);
      for(const s of[-1,1])plane(1.4,2,winWarm,x+s*4.2,2.6,z+3.02);
      const rail=M("#9aa0a8",{metalness:HQ?.6:0,roughness:.4});for(const dz of[-.7,.7])box(150,.12,.12,rail,0,.18,z-6+dz);
@@ -1967,14 +1972,14 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
      for(let k=0;k<4;k++){const cx=x-11+k*7.2;box(6.8,2.4,2.4,M(k?"#1f2d63":"#18224f",{roughness:.5,metalness:HQ?.2:0}),cx,1.75,z-6);const rf=new THREE.Mesh(new THREE.CylinderGeometry(1.2,1.2,6.8,16,1,false,0,Math.PI),M("#26346f"));rf.rotation.z=Math.PI/2;rf.rotation.y=0;rf.position.set(cx,2.95,z-6);scene.add(rf);
        for(const s of[-1,1])plane(5.6,.7,winWarm,cx,2.15,z-6+s*1.21,s<0?Math.PI:0);for(let st=0;st<5;st++){const sp=new THREE.Mesh(new THREE.CircleGeometry(.08,5),glowM("#fff2b0",1.8));sp.position.set(cx-2.5+st*1.2,1.1,z-4.79);scene.add(sp)}}
      {const hl=new THREE.Mesh(new THREE.CircleGeometry(.3,12),glowM("#fff4c8",3));hl.position.set(x-14.42,1.6,z-6);hl.rotation.y=-Math.PI/2;scene.add(hl)}
-     hit(30,7,12,x,3,z-3,"m:train");spots.push({key:"m:train",map:"train",name:"cityTrain",x:x-10,y:5.5,z:z-3})}
+     bSwap(bm,"station",x,z,o=>o.position.z<z-3.4||Math.abs(o.position.x-x)>7);hit(30,7,12,x,3,z-3,"m:train");spots.push({key:"m:train",map:"train",name:"cityTrain",x:x-10,y:5.5,z:z-3})}
     /* café on the corner (coming soon) */
-    {const x=-16,z=14;box(8,4,6,M("#c98a5a",{roughness:.85}),x,2,z);box(8.4,.4,6.4,M("#4a3028"),x,4.2,z);
+    {const bm=bMark(),x=-16,z=14;box(8,4,6,M("#c98a5a",{roughness:.85}),x,2,z);box(8.4,.4,6.4,M("#4a3028"),x,4.2,z);
      for(let k=0;k<3;k++)plane(1.6,1.8,winWarm,x-2.6+k*2.6,1.8,z+3.02);
      {const c=document.createElement("canvas");c.width=64;c.height=16;const g=c.getContext("2d");for(let k=0;k<8;k++){g.fillStyle=k%2?"#f3e6cf":"#b8443a";g.fillRect(k*8,0,8,16)}const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;
       const aw=new THREE.Mesh(new THREE.PlaneGeometry(8,1.6),M("#ffffff",{map:tx,side:THREE.DoubleSide}));aw.position.set(x,3.1,z+3.6);aw.rotation.x=-.9;scene.add(aw)}
      for(const dx of[-2.4,0,2.4]){const tb=new THREE.Mesh(new THREE.CylinderGeometry(.45,.45,.06,12),M("#e8e0d0"));tb.position.set(x+dx,.75,z+5.6);scene.add(tb);box(.06,.75,.06,M("#333"),x+dx,.37,z+5.6);const um=new THREE.Mesh(new THREE.ConeGeometry(.9,.4,8),M("#2f5a4a"));um.position.set(x+dx,2.1,z+5.6);scene.add(um);box(.04,1.8,.04,M("#ddd"),x+dx,1.1,z+5.6)}
-     ptl("#ffc07a",HQ?8:6,0,10,x,2.5,z+5);hit(8,5,8,x,2.5,z+1,"m:cafe");spots.push({key:"m:cafe",map:"cafe",name:"cityCafe",x,y:6,z})}
+     ptl("#ffc07a",HQ?8:6,0,10,x,2.5,z+5);bSwap(bm,"cafe",x,z);hit(8,5,8,x,2.5,z+1,"m:cafe");spots.push({key:"m:cafe",map:"cafe",name:"cityCafe",x,y:6,z})}
     /* Cafe Bloom: the stylish one */
     {const bm=bMark(),x=12.5,z=12.8,wall=M("#f4ece2",{roughness:.85}),fz=z+2.5;
      box(8,4.6,5,wall,x,2.3,z);box(8.4,.35,5.4,M("#8fa88a"),x,4.75,z);
@@ -1985,31 +1990,31 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
      for(const dx of[-3.7,3.7]){const pot=new THREE.Mesh(new THREE.CylinderGeometry(.35,.28,.6,12),M("#c97a5a"));pot.position.set(x+dx,.3,fz+.5);scene.add(pot);const b=new THREE.Mesh(new THREE.SphereGeometry(.6,10,8),M("#4f8a4a"));b.position.set(x+dx,1.05,fz+.5);scene.add(b)}
      bSwap(bm,"bloom",x,z+.4,o=>o.position.z>fz+1);ptl("#ff9ad0",HQ?8:6,0,10,x,3,fz+2.5);hit(8,5,6,x,2.5,z+.5,"m:bloom");spots.push({key:"m:bloom",map:"bloom",name:"mapBloom",x,y:6,z})}
     /* five more study buildings */
-    {const x=-27,z=-26;box(8,3,8,M("#d9d2c4",{roughness:.85}),x,1.5,z);
+    {const bm=bMark(),x=-27,z=-26;box(8,3,8,M("#d9d2c4",{roughness:.85}),x,1.5,z);
      const dome=new THREE.Mesh(new THREE.SphereGeometry(3.4,28,14,0,Math.PI*2,0,Math.PI/2),M("#c8ccd6",{roughness:.35,metalness:HQ?.5:0}));dome.position.set(x,3,z);scene.add(dome);
      box(.9,3.6,7,glowM("#ffcf86",1.4),x,4.2,z,undefined);const sc=new THREE.Mesh(new THREE.CylinderGeometry(.35,.5,3,12),M("#3a3f52"));sc.position.set(x+.4,5.6,z-.6);sc.rotation.x=-.7;scene.add(sc);
      for(let k=0;k<4;k++)plane(1,1.4,winWarm,x-2.4+k*1.6,1.4,z+4.02);
-     ptl("#bcd0ff",HQ?8:6,0,12,x,2,z+5);hit(8,7,8,x,3.5,z,"m:obs");spots.push({key:"m:obs",map:"obs",name:"mapObs",x:x-2,y:6.5,z})}
-    {const x=27,z=-26,frame=M("#e8eef0",{roughness:.4}),glass=new THREE.MeshBasicMaterial({color:"#9fe0b0",transparent:true,opacity:.28,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});
+     ptl("#bcd0ff",HQ?8:6,0,12,x,2,z+5);bSwap(bm,"obs",x,z);hit(8,7,8,x,3.5,z,"m:obs");spots.push({key:"m:obs",map:"obs",name:"mapObs",x:x-2,y:6.5,z})}
+    {const bm=bMark(),x=27,z=-26,frame=M("#e8eef0",{roughness:.4}),glass=new THREE.MeshBasicMaterial({color:"#9fe0b0",transparent:true,opacity:.28,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});
      box(9,.4,6,M("#8a8f86"),x,.2,z);const body=new THREE.Mesh(new THREE.BoxGeometry(8.6,3,5.6),glass);body.position.set(x,1.9,z);scene.add(body);
      const rf=new THREE.Mesh(new THREE.CylinderGeometry(2.8,2.8,8.6,16,1,true,0,Math.PI),glass);rf.rotation.z=Math.PI/2;rf.scale.set(1,1,1);rf.position.set(x,3.4,z);scene.add(rf);
      for(let k=0;k<7;k++)box(.08,3,.08,frame,x-4.3+k*1.43,1.9,z+2.8);for(let k=0;k<7;k++)box(.08,3,.08,frame,x-4.3+k*1.43,1.9,z-2.8);box(8.7,.08,.08,frame,x,3.4,z+2.8);
      for(let k=0;k<9;k++){const c=new THREE.Mesh(new THREE.SphereGeometry(.55+rr()*.3,10,8),glowM(["#4fae6a","#6cc07a","#3f9a5a"][k%3],1.05));c.position.set(x-3.5+k*.9,1.1+rr()*.8,z+(rr()-.5)*3);scene.add(c)}
-     ptl("#c8ffd0",HQ?8:6,0,12,x,2.5,z);hit(9,6,6,x,2.8,z,"m:green");spots.push({key:"m:green",map:"green",name:"mapGreen",x,y:6.6,z})}
-    {const x=-28,z=13,wall=M("#efe4cc",{roughness:.9}),woodW=M("#5a3a26");
+     ptl("#c8ffd0",HQ?8:6,0,12,x,2.5,z);bSwap(bm,"green",x,z);hit(9,6,6,x,2.8,z,"m:green");spots.push({key:"m:green",map:"green",name:"mapGreen",x,y:6.6,z})}
+    {const bm=bMark(),x=-28,z=13,wall=M("#efe4cc",{roughness:.9}),woodW=M("#5a3a26");
      box(9,.6,7,M("#7a7068"),x,.3,z);box(8,3,6,wall,x,2.1,z);for(let k=0;k<9;k++)box(.12,3,.12,woodW,x-4+k,2.1,z+3.02);
      for(let k=0;k<4;k++)plane(1.7,2.2,glowM("#ffe2b0",1.3),x-3+k*2,2.1,z+3.04);
      {const sh=new THREE.Shape();sh.moveTo(-5.4,0);sh.lineTo(5.4,0);sh.lineTo(3.4,1.9);sh.lineTo(-3.4,1.9);sh.closePath();const rf=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:7.4,bevelEnabled:true,bevelSize:.14,bevelThickness:.14,bevelSegments:3,curveSegments:4}),M("#3a3f4a",{roughness:.6}));rf.position.set(x,3.6,z-3.7);scene.add(rf)}
      {const lt=new THREE.Mesh(new THREE.CylinderGeometry(.35,.35,.9,10),glowM("#ffb070",2));lt.position.set(x+4.6,1.4,z+4.2);scene.add(lt)}
-     ptl("#ffc890",HQ?8:6,0,12,x,2.5,z+5);hit(9,6,7,x,3,z,"m:wa");spots.push({key:"m:wa",map:"wa",name:"mapWa",x,y:6.6,z})}
-    {const x=10,z=-21,h=7.5;const b=tower(x,z,6,6,h,"#e8dcc4");
+     ptl("#ffc890",HQ?8:6,0,12,x,2.5,z+5);bSwap(bm,"wa",x,z);hit(9,6,7,x,3,z,"m:wa");spots.push({key:"m:wa",map:"wa",name:"mapWa",x,y:6.6,z})}
+    {const bm=bMark(),x=10,z=-21,h=7.5;const b=tower(x,z,6,6,h,"#e8dcc4");
      box(6.4,.3,6.4,M("#8a7a62"),x,h+2.3,z);box(6.4,.9,.12,M("#9aa0a8"),x,h+2.85,z+3.1);box(.12,.9,6.4,M("#9aa0a8"),x-3.1,h+2.85,z);box(.12,.9,6.4,M("#9aa0a8"),x+3.1,h+2.85,z);
      garland([x-2.8,h+3.8,z-2.8],[x+2.8,h+3.8,z+2.8],9,.5,["#ffd27a","#ff9a7a","#a8d8ff"]);for(const [a,c2] of[[-1.5,-1],[1.5,1]]){const um=new THREE.Mesh(new THREE.ConeGeometry(1,.4,8),M("#c84a3a"));um.position.set(x+a,h+3.4,z+c2);scene.add(um)}
-     ptl("#ffcf8a",HQ?8:6,0,10,x,h+1.5,z);hit(6,h+5,6,x,(h+5)/2,z,"m:roof");spots.push({key:"m:roof",map:"roof",name:"mapRoof",x,y:h+5.4,z})}
-    {const x=-10,z=-21;tower(x,z,6,5,4.6,"#d8cbb0");box(6.4,.3,1.6,M("#2a2a33"),x,2.6,z+3.2);
+     ptl("#ffcf8a",HQ?8:6,0,10,x,h+1.5,z);bSwap(bm,"roof",x,z);hit(6,h+5,6,x,(h+5)/2,z,"m:roof");spots.push({key:"m:roof",map:"roof",name:"mapRoof",x,y:h+5.4,z})}
+    {const bm=bMark(),x=-10,z=-21;tower(x,z,6,5,4.6,"#d8cbb0");box(6.4,.3,1.6,M("#2a2a33"),x,2.6,z+3.2);
      {const c=document.createElement("canvas");c.width=128;c.height=32;const g=c.getContext("2d");g.fillStyle="#141a30";g.fillRect(0,0,128,32);g.fillStyle="#9fd0ff";g.font="bold 20px sans-serif";g.textAlign="center";g.fillText("24時間 自習室",64,23);const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;
       plane(4,1,glowCol(new THREE.MeshBasicMaterial({map:tx}),1.6),x,3.4,z+2.53)}
-     plane(2,2.2,winBlue,x,1.2,z+2.53);ptl("#a8c8ff",HQ?8:6,0,10,x,2,z+4);hit(6,8,5,x,4,z,"m:night");spots.push({key:"m:night",map:"night",name:"mapNight",x,y:8.4,z})}
+     plane(2,2.2,winBlue,x,1.2,z+2.53);ptl("#a8c8ff",HQ?8:6,0,10,x,2,z+4);bSwap(bm,"night",x,z);hit(6,8,5,x,4,z,"m:night");spots.push({key:"m:night",map:"night",name:"mapNight",x,y:8.4,z})}
     /* the gate to My City: a wooden arch at the south end of the road */
     {const x=0,z=25,wood=M("#a8442e",{roughness:.7});box(.4,4.2,.4,wood,x-2.4,2.1,z);box(.4,4.2,.4,wood,x+2.4,2.1,z);box(6.4,.35,.6,M("#2a2420"),x,4.3,z);box(5.6,.3,.4,wood,x,3.6,z);
      for(const s of[-1,1]){const l=new THREE.Mesh(new THREE.CylinderGeometry(.25,.25,.6,10),glowM("#ffcf86",2));l.position.set(x+s*2.4,4.9,z);scene.add(l)}
@@ -2017,14 +2022,14 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
      hit(4.4,4,.8,x,2,z,"my");spots.push({key:"my",name:"mapMy",sub:"mapMySub",x,y:5.6,z})}
     /* park with a pond, benches and trees */
     {const x=17,z=15;flat(20,14,M("#1f3a2a",{roughness:1}),x,z,.016);const pond=new THREE.Mesh(new THREE.CircleGeometry(3.4,32),M("#1d3a5a",{roughness:.15,metalness:HQ?.5:0}));pond.rotation.x=-Math.PI/2;pond.position.set(x+3,.03,z+1);scene.add(pond);
-     for(const [dx,dz] of[[-6,-3],[-6,3]]){box(1.8,.1,.5,M("#7a5232"),x+dx,.5,z+dz);box(1.8,.5,.08,M("#7a5232"),x+dx,.8,z+dz-.25)}}
+     for(const [dx,dz] of[[-6,-3],[-6,3]]){const k=CG?.kk?.bench;if(k){const b=k.geo.boundingBox,me=new THREE.Mesh(k.geo,k.mat);me.scale.setScalar(1.9/(b.max.x-b.min.x));me.position.set(x+dx,0,z+dz);scene.add(me)}else{box(1.8,.1,.5,M("#7a5232"),x+dx,.5,z+dz);box(1.8,.5,.08,M("#7a5232"),x+dx,.8,z+dz-.25)}}}
     /* trees and street lamps (instanced) */
     {const spotsT=[];for(let k=0;k<26;k++)spotsT.push([17+(rr()-.5)*18,15+(rr()-.5)*12]);for(let k=0;k<170;k++){const a=rr()*Math.PI*2,R=50+rr()*26;const x=Math.sin(a)*R,z=Math.cos(a)*R*.8+8;if(z>-44)spotsT.push([x,z])}for(const [x,z] of[[-26,-2],[-20,24],[26,-2],[28,14],[-14,28],[14,28],[-26,-34],[30,-40]])spotsT.push([x,z]);for(let x=-24;x<=24;x+=8)if(Math.abs(x)>13){spotsT.push([x,8.3]);spotsT.push([x,-.3])}
      spotsT.splice(0,spotsT.length,...spotsT.filter(([x,z])=>Math.hypot(x-20,z-16)>3.6&&!(x>7.5&&x<17.5&&z>9.5&&z<19.5)));
-     const trunk=new THREE.InstancedMesh(new THREE.CylinderGeometry(.12,.16,1.4,6),M("#4a3428"),spotsT.length),crown=new THREE.InstancedMesh(new THREE.SphereGeometry(1,10,8),M("#24553a",{roughness:.8}),spotsT.length);
+     const trunk=new THREE.InstancedMesh(new THREE.CylinderGeometry(.12,.16,1.4,6),M("#4a3428"),spotsT.length),crown=new THREE.InstancedMesh(mergeGeometries([new THREE.SphereGeometry(.85,14,10),new THREE.SphereGeometry(.6,12,8).translate(.55,-.15,.25),new THREE.SphereGeometry(.62,12,8).translate(-.5,-.1,-.2),new THREE.SphereGeometry(.55,12,8).translate(.05,.45,-.1),new THREE.SphereGeometry(.5,12,8).translate(-.15,-.2,.6)]),M("#2f6a40",{roughness:.8}),spotsT.length);
      spotsT.forEach(([x,z],k)=>{o.rotation.set(0,0,0);o.position.set(x,.7,z);o.scale.set(1,1,1);o.updateMatrix();trunk.setMatrixAt(k,o.matrix);const s=.9+rr()*.5;o.position.set(x,1.9+s*.4,z);o.scale.set(s,s*1.15,s);o.updateMatrix();crown.setMatrixAt(k,o.matrix)});scene.add(trunk,crown);for(const [x,z] of spotsT)solidC(x,z,.45);
      const lamps=[];for(let x=-40;x<=40;x+=13)if(Math.abs(x)>9)for(const z of[1.2,6.8])lamps.push([x,z]);for(let z=-40;z<=24;z+=10)if(Math.abs(z-4)>9)for(const x of[-2.8,2.8])lamps.push([x,z]);
-     const pole=new THREE.InstancedMesh(new THREE.CylinderGeometry(.06,.09,3.4,6),M("#2a2a33",{metalness:HQ?.5:0,roughness:.5}),lamps.length),head=new THREE.InstancedMesh(new THREE.SphereGeometry(.26,10,8),glowM("#ffd9a0",2.4),lamps.length);
+     const pole=new THREE.InstancedMesh(mergeGeometries([new THREE.CylinderGeometry(.07,.09,3.1,10),new THREE.CylinderGeometry(.22,.26,.3,14).translate(0,-1.55,0),new THREE.CylinderGeometry(.13,.13,.1,12).translate(0,.2,0),new THREE.CylinderGeometry(.3,.12,.18,14).translate(0,1.62,0)]),M("#2a2a33",{metalness:HQ?.5:0,roughness:.5}),lamps.length),head=new THREE.InstancedMesh(new THREE.SphereGeometry(.26,10,8),glowM("#ffd9a0",2.4),lamps.length);
      const pool=new THREE.InstancedMesh(new THREE.CircleGeometry(2.2,20),new THREE.MeshBasicMaterial({color:"#ffb870",transparent:true,opacity:.16,blending:THREE.AdditiveBlending,depthWrite:false}),lamps.length);
      lamps.forEach(([x,z],k)=>{o.rotation.set(0,0,0);o.scale.set(1,1,1);o.position.set(x,1.7,z);o.updateMatrix();pole.setMatrixAt(k,o.matrix);o.position.set(x,3.45,z);o.updateMatrix();head.setMatrixAt(k,o.matrix);o.position.set(x,.06,z);o.rotation.set(-Math.PI/2,0,0);o.updateMatrix();pool.setMatrixAt(k,o.matrix)});scene.add(pole,head,pool)}
     /* stars */

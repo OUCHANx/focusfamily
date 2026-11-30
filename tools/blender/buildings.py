@@ -112,14 +112,101 @@ p.append(cube(.15, .15, 1.0, 0, -2.6, 4.6, green, b=.05))
 for x in (-3.4, 3.4): p.append(cyl(.45, .35, .7, x, -3.6, 0, brick, v=16)); p.append(ball(.55, x, -3.6, 1.0, m=green))
 B["bloom"] = group("bloom", p)
 
+
+roofD, brown, glass, tan, black, red = (mat("roofD", "#4a3028", .7), mat("brown", "#a8784a", .8), mat("glass", "#bfe8d0", .2), mat("tan", "#d0a070", .85), mat("black", "#2a2530", .6), mat("red", "#c8553d", .7))
+def gable(w, d, h, x, y, z, m, over=.5):  # puffy gable roof, ridge along X
+    bm = bmesh.new(); W, D = w/2 + over, d/2 + over
+    vs = [bm.verts.new(c) for c in [(-W, -D, 0), (W, -D, 0), (W, 0, h), (-W, 0, h), (-W, D, 0), (W, D, 0)]]
+    for f in [(0, 1, 2, 3), (3, 2, 5, 4), (0, 3, 4), (1, 5, 2), (0, 4, 5, 1)]: bm.faces.new([vs[i] for i in f])
+    me = bpy.data.meshes.new("g"); bm.normal_update(); bm.to_mesh(me); o = bpy.data.objects.new("g", me); bpy.context.collection.objects.link(o)
+    o.location = (x, y, z); bpy.context.view_layer.objects.active = o; bpy.ops.object.select_all(action="DESELECT"); o.select_set(True); bpy.ops.object.transform_apply(location=True)
+    s2 = o.modifiers.new("s", "SOLIDIFY"); s2.thickness = .3; bpy.ops.object.modifier_apply(modifier="s"); return put(bev(o, .12, 3), m)
+
+# ---- Cafe Yoake: brick café, striped awning, coffee-cup sign ----
+p = [cube(8, 6, 3.8, m=mat("brickW", "#c98a5a", .85), b=.3), gable(8, 6, 2.0, 0, 0, 3.8, roofD)]
+for x in (-2.6, 2.6): p += arch(1.7, 2.2, .25, x, -2.95, .5, glow)
+p += arch(1.4, 2.6, .3, 0, -3.0, 0, wood)
+for k in range(8): p.append(cube(1.0, 1.4, .18, -3.5 + k, -3.6, 2.95, red if k % 2 == 0 else white, b=.06))
+p.append(cyl(.75, .6, 1.0, 2.9, -3.2, 5.0, white, v=20, rot=(math.radians(90), 0, 0))); p.append(cyl(.55, .55, .12, 2.9, -3.75, 5.0, mat("coffee", "#5a3523", .5), v=20, rot=(math.radians(90), 0, 0)))
+bpy.ops.mesh.primitive_torus_add(major_radius=.35, minor_radius=.1, location=(3.75, -3.2, 5.0), rotation=(math.radians(90), 0, 0)); h = bpy.context.object; put(h, white); bpy.ops.object.shade_smooth(); p.append(h)
+B["cafe"] = group("cafe", p)
+
+# ---- Japanese study room: low wooden hall, deep tiled roof, sliding paper doors, noren ----
+p = [cube(9, 7, .5, m=stone, b=.15), cube(8.2, 6.2, 3.0, 0, 0, .5, mat("plaster", "#efe4cc", .9), b=.2)]
+for k in range(5): p.append(cube(1.4, .15, 2.2, -2.9 + k*1.45, -3.12, .7, mat("shoji", "#fff3dc", .6, .8), b=.03)); p.append(cube(.12, .25, 2.4, -3.62 + k*1.45, -3.15, .6, wood, b=.03))
+p.append(cube(.12, .25, 2.4, 3.62, -3.15, .6, wood, b=.03))
+bpy.ops.mesh.primitive_cube_add(size=1, location=(0, 0, 4.4)); r = bpy.context.object; r.scale = (10.6, 8.6, 2.2); bpy.ops.object.transform_apply(scale=True)
+bm = bmesh.new(); bm.from_mesh(r.data)
+for v in bm.verts:
+    if v.co.z > 4.4: v.co.x *= .62; v.co.y *= .35
+bm.to_mesh(r.data); bm.free(); p.append(put(bev(r, .22, 3), mat("tile", "#3a3f4a", .6)))
+for k in range(3): p.append(cube(.9, .08, 1.1, -1 + k*1.0, -3.4, 1.9, mat("noren", "#3d4a6a", .7), b=.03))
+for x in (-4.6, 4.6): p.append(cyl(.28, .28, .6, x, -3.6, 2.2, glow, v=12)); p.append(cyl(.32, .2, .15, x, -3.6, 2.8, black, v=12))
+B["wa"] = group("wa", p)
+
+# ---- Observatory: round stone base, big white dome with a slit, little telescope ----
+p = [cyl(4.0, 4.0, 3.2, 0, 0, 0, mat("obsStone", "#cfc3ac", .85), v=40, b=.3), cyl(4.3, 4.3, .4, 0, 0, 3.2, stone, v=40, b=.15)]
+p.append(half_ball(3.7, 0, 0, 3.6, sz=.95, m=mat("dome", "#e6e9f2", .35)))
+p.append(cube(1.0, 4.0, 3.2, 0, -1.6, 4.6, mat("slit", "#1d3654", .5), b=.2))
+p.append(cyl(.35, .45, 2.0, 0, -2.2, 6.0, gold, v=16, rot=(math.radians(-55), 0, 0)))
+p += arch(1.6, 2.4, .3, 0, -3.95, 0, wood)
+for k in range(6):
+    a2 = k/6*math.tau + .5
+    if abs(math.sin(a2)) > .9: continue
+    p.append(cube(.7, .2, 1.0, math.cos(a2)*4.0, math.sin(a2)*4.0, 1.4, glow, b=.06))
+B["obs"] = group("obs", p)
+
+# ---- Greenhouse: soft glass house with white frames and plants inside ----
+p = [cube(9, 6, .4, m=stone, b=.12), cube(8.4, 5.4, 2.6, 0, 0, .4, glass, b=.3), gable(8.4, 5.4, 2.0, 0, 0, 3.0, glass, over=.15)]
+for k in range(7): p.append(cube(.12, 5.6, 2.7, -3.6 + k*1.2, 0, .4, white, b=.04))
+p.append(cube(8.6, .14, .14, 0, -2.75, 3.0, white, b=.04)); p.append(cube(8.6, .14, .14, 0, 2.75, 3.0, white, b=.04))
+for k in range(9): p.append(ball(.6 + (k % 3)*.15, -3.4 + k*.85, (k % 2 - .5)*1.6, 1.1, m=green))
+p += arch(1.4, 2.4, .2, 0, -2.8, .4, white)
+B["green"] = group("green", p)
+
+# ---- Rooftop terrace: a small apartment block with a lit rooftop deck, parasols and string lights ----
+p = [cube(6, 6, 7.5, m=mat("apt", "#d8cbb0", .85), b=.3), cube(6.5, 6.5, .4, 0, 0, 7.5, stone, b=.15)]
+for fl in range(2):
+    for x in (-1.5, 1.5): p.append(cube(1.2, .2, 1.4, x, -3.05, 1.6 + fl*2.8, glow, b=.05)); p.append(cube(1.5, .5, .15, x, -3.25, 1.4 + fl*2.8, stone, b=.05))
+p += arch(1.4, 2.2, .3, 0, -3.05, 0, wood)
+for x in (-1.6, 1.6):
+    p.append(cyl(.06, .06, 1.6, x, -.5, 7.9, white, v=8)); p.append(cyl(1.1, .05, .5, x, -.5, 9.4, red if x < 0 else mat("yel", "#e0b050", .5), v=10))
+    p.append(cyl(.5, .5, .08, x, -.5, 8.6, white, v=16))
+for k in range(4): p.append(cube(6.2, .1, .1, 0, -3 + k*2, 8.9, black, b=.02))
+for k in range(12): p.append(ball(.08, -2.8 + k*.5, -3, 8.85, m=glow))
+B["roof"] = group("roof", p)
+
+# ---- Late-night study hall: compact modern block, big lit windows, round clock ----
+p = [cube(6, 5, 7.2, m=mat("nightW", "#e6e9f2", .7), b=.3), cube(6.4, 5.4, .4, 0, 0, 7.2, mat("navyT", "#3d4a6a", .6), b=.15)]
+for fl in range(2): p.append(cube(4.8, .2, 1.7, 0, -2.55, 1.0 + fl*2.6 + (0 if fl == 0 else .4), mat("blueglow", "#9fb8e0", .4, 1.2), b=.06))
+p.append(cube(5.4, .6, .2, 0, -2.75, 3.25, stone, b=.06))
+p.append(cyl(.7, .7, .2, 2.0, -2.6, 6.3, white, v=32, rot=(math.radians(90), 0, 0))); p.append(cube(.08, .1, .5, 2.0, -2.72, 6.3, black, b=.02))
+p.append(ball(.25, -2.2, -2.7, 6.4, m=mat("moon", "#ffe2a8", .4, 1.5)))
+B["night"] = group("night", p)
+
+# ---- Station: brick station house with a big arched window and a clock gable ----
+p = [cube(12.5, 5.5, 4.8, m=mat("stBrick", "#b65a44", .9), b=.3), gable(12.5, 5.5, 2.2, 0, 0, 4.8, mat("stRoof", "#3d4a6a", .6))]
+p += arch(4.0, 3.8, .3, 0, -2.75, .3, glow)
+for x in (-4.2, 4.2): p += arch(1.4, 2.0, .25, x, -2.75, 1.2, glow)
+p.append(cyl(.8, .8, .2, 0, -3.0, 5.4, white, v=32, rot=(math.radians(90), 0, 0))); p.append(cyl(.9, .9, .1, 0, -2.95, 5.4, gold, v=32, rot=(math.radians(90), 0, 0)))
+p.append(cube(6, 1.6, .25, 0, -3.4, 4.2, stone, b=.1))
+B["station"] = group("station", p)
+
+# ---- Lighthouse: chunky striped tower with a glowing lamp room and red cap ----
+p = [cyl(2.6, 2.6, .8, m=stone, v=32, b=.2)]
+for k in range(5): p.append(cyl(2.0 - k*.22, 1.78 - k*.22, 3.0, 0, 0, .8 + k*3.0, white if k % 2 == 0 else red, v=32, b=.08))
+p.append(cyl(1.7, 1.7, .35, 0, 0, 15.8, black, v=32)); p.append(cyl(1.05, 1.05, 2.0, 0, 0, 16.15, mat("lamp", "#ffe2a8", .3, 3.0), v=24))
+p.append(cyl(1.5, .2, 1.6, 0, 0, 18.15, red, v=24)); p.append(ball(.25, 0, 0, 19.9, m=gold))
+p += arch(1.2, 2.0, .3, 0, -2.0, .8, wood)
+B["light"] = group("light", p)
 for o in bpy.data.objects: o.select_set(True)
 bpy.ops.export_scene.gltf(filepath=OUT, export_format="GLB", use_selection=True, export_apply=True)
 print("EXPORTED", OUT, {k: len(v.children) for k, v in B.items()})
 if PNG:
-    for i, (k, g) in enumerate(B.items()): g.location.x = (i - 1) * 21
+    for i, (k, g) in enumerate(B.items()): g.location.x = (i % 6 - 2.5) * 17; g.location.y = (i // 6) * 22
     cam = bpy.data.cameras.new("c"); co = bpy.data.objects.new("c", cam); bpy.context.collection.objects.link(co)
-    co.location = (8, -46, 24); co.rotation_euler = (math.radians(64), 0, math.radians(10)); cam.lens = 38; bpy.context.scene.camera = co
+    co.location = (0, -60, 40); co.rotation_euler = (math.radians(58), 0, 0); cam.lens = 30; bpy.context.scene.camera = co
     sun = bpy.data.lights.new("s", "SUN"); sun.energy = 3; so = bpy.data.objects.new("s", sun); so.rotation_euler = (math.radians(50), math.radians(-20), math.radians(-30)); bpy.context.collection.objects.link(so)
     sc = bpy.context.scene; sc.render.engine = "BLENDER_EEVEE_NEXT" if "BLENDER_EEVEE_NEXT" in [e.identifier for e in bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items] else "BLENDER_EEVEE"
     sc.world = bpy.data.worlds.new("w"); sc.world.use_nodes = True; sc.world.node_tree.nodes["Background"].inputs[0].default_value = (.12, .14, .25, 1)
-    sc.render.resolution_x, sc.render.resolution_y = 1600, 700; sc.render.filepath = PNG; bpy.ops.render.render(write_still=True)
+    sc.render.resolution_x, sc.render.resolution_y = 1800, 1000; sc.render.filepath = PNG; bpy.ops.render.render(write_still=True)

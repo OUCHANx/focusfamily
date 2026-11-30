@@ -4,7 +4,7 @@
 # Usage: sh tools/char-gate.sh   (from the repo root). Results: tools/shots/charlab/ and $OUT (default /tmp/ff-gate)
 set -e
 B=${BLENDER:-/Applications/Blender.app/Contents/MacOS/Blender}; OUT=${OUT:-/tmp/ff-gate}; mkdir -p "$OUT"
-"$B" -b -P tools/blender/chibi.py -- assets/chibi.glb - "$OUT/stand.blend" 2>&1 | grep -E "EXPORTED|SAVED|Error" || true
+"$B" -b -P .claude/skills/focusfamily-character-production/scripts/build_character.py -- assets/chibi.glb - "$OUT/stand.blend" 2>&1 | grep -E "EXPORTED|SAVED|Error" || true
 J=$(cd tools && node charlab.mjs "" measure:day | head -1); echo "$J" > "$OUT/measure.json"
 read MPP AX GR <<EOT
 $(echo "$J" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const j=JSON.parse(s);console.log(j.mPerPx,j.axisCol,j.groundRow)})')

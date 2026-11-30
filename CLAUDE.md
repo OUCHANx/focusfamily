@@ -18,7 +18,7 @@ Focusfamily is a study-together web app for Japanese exam students: a walkable 3
   - `design-system.md` (all tokens), `ui-guidelines.md`, `ux-guidelines.md`, `component-guidelines.md`
   - `accessibility.md` (WCAG 2.2 AA), `responsive-design.md` (test widths 320–1920)
   - `anti-ai-patterns.md` (what makes a screen look generated), `ui-audit-checklist.md` (200+ checks)
-- Characters: always use the `focusfamily-character-design` skill when adding or changing hairstyles, clothes, faces, avatar options, character materials or animations (model sheet `docs/character/model-sheet.json`, gate `sh tools/char-gate.sh`).
+- Characters: always use the `focusfamily-character-production` skill (build/render/measure/review loop, free tools only) together with `focusfamily-character-design` when adding or changing hairstyles, clothes, faces, avatar options, character materials or animations (model sheet `docs/character/model-sheet.json`, gate `sh tools/char-gate.sh`).
 - Skills: `ui-design` before building UI, `ui-audit` to find and score problems (`node tools/audit.mjs`), `ui-polish` to fix them, `ux-review` for flows.
 - Use tokens only (colour, `--fs-*`, `--space-*`, `--r-*`, `--sh-*`, `--z-*`); add a token rather than a one-off value.
 - Never install or run external skills or scripts before reading their content, permissions and safety.

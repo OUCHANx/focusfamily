@@ -7,9 +7,10 @@ import * as THREE from "three";
 export const EXPR = {open: 0, blink: 1, focus: 2, happy: 3, calm: 4}, EXPR_N = 5, EYE_STYLES = 4;
 export const SKIN = ["#f6d6bd", "#eec3a2", "#dca883", "#b98063", "#fbe3d0", "#8f5a43"];
 export const HAIR = ["#3a2a22", "#5a3a28", "#24222c", "#7a4e30", "#a8743e", "#d8b26a", "#9a4a32", "#3a3654", "#e8e0d4", "#c86a8a"];
-const HS = 1.045;   // HEAD_SCALE in tools/blender/chibi.py
-export const SCALE_WEAR = [1.08*HS, 1.18*HS, 1.1*HS];            // hats/glasses were sized for the v1 head; v2 is rounder and wider
-const FW = .36*1.045, FH = .38*1.045, FC = -.035*1.045;                    // face projection window (head space, metres)
+let HS = 1.045, LEG = .4, HWR = 1;   // read from the GLB (extras on "head": ff_hs, ff_leg, ff_hw) in readParts()
+export const SCALE_WEAR = [1.08, 1.18, 1.1];
+export const wearScale = () => [1.08*HS*HWR, 1.18*HS, 1.1*HS];            // hats/glasses were sized for the v1 head; v2 is rounder and wider
+let FW = .36*1.045, FH = .38*1.045, FC = -.035*1.045;                    // face projection window (head space, metres)
 const CELL = 512, COLS = EXPR_N, ROWS = EYE_STYLES;
 
 /* ---------- face atlas ---------- */
@@ -22,21 +23,25 @@ export function faceAtlas() {
   const blush = (cx, cy, a) => { for (const s of [-1, 1]) { const x = X(s*.205) + cx, y = Y(-.105) + cy, gr = g.createRadialGradient(x, y, 1, x, y, 17);
     gr.addColorStop(0, `rgba(255,128,128,${a})`); gr.addColorStop(1, "rgba(255,128,128,0)"); g.fillStyle = gr; g.beginPath(); g.ellipse(x, y, 19, 12, 0, 0, 7); g.fill() } };
   const brows = (cx, cy, lift, tilt) => { g.strokeStyle = brow; g.lineWidth = 6.5; g.lineCap = "round";
-    for (const s of [-1, 1]) { const x = X(s*.135) + cx, y = Y(.08 + lift) + cy; g.beginPath(); g.moveTo(x - 11, y + 2 + s*tilt); g.quadraticCurveTo(x, y - 3, x + 11, y + 2 - s*tilt); g.stroke() } };
+    for (const s of [-1, 1]) { const x = X(s*.135) + cx, y = Y(.068 + lift) + cy; g.beginPath(); g.moveTo(x - 11, y + 2 + s*tilt); g.quadraticCurveTo(x, y - 3, x + 11, y + 2 - s*tilt); g.stroke() } };
   const eye = (cx, cy, s, style, mode) => {
-    const x = X(s*.13) + cx, y = Y(-.045) + cy;
+    const x = X(s*.13) + cx, y = Y(-.06) + cy;
     const rx = style === 2 ? 16 : style === 1 ? 19 : 21, ry = style === 2 ? 21 : style === 1 ? 25 : 28;
     g.lineCap = "round";
     if (mode === "blink") { g.strokeStyle = ink; g.lineWidth = 5; g.beginPath(); g.arc(x, y - 4, rx*.95, .15*Math.PI, .85*Math.PI); g.stroke(); return }
     if (mode === "happy") { g.strokeStyle = ink; g.lineWidth = 5.5; g.beginPath(); g.arc(x, y + 7, rx*.95, 1.15*Math.PI, 1.85*Math.PI); g.stroke(); return }
     g.save();
     const dy = 0, fo = mode === "focus";
-    const gr = g.createLinearGradient(0, y - ry, 0, y + ry); gr.addColorStop(0, "#1e120e"); gr.addColorStop(.6, "#3a2418"); gr.addColorStop(1, "#6a4430");
-    g.fillStyle = gr; g.beginPath(); g.ellipse(x, y + dy, rx, ry, 0, 0, 7); g.fill();
+    // white of the eye with a soft dark rim (both references show it), then a large iris that fills most of it
+    g.fillStyle = "#fbf7f2"; g.beginPath(); g.ellipse(x, y + dy, rx*1.08, ry*1.04, 0, 0, 7); g.fill();
+    g.strokeStyle = "rgba(43,26,20,.7)"; g.lineWidth = 1.8; g.stroke();
+    const ix = x + s*rx*.06, irx = rx*.82, iry = ry*.88;
+    const gr = g.createLinearGradient(0, y - iry, 0, y + iry); gr.addColorStop(0, "#1e120e"); gr.addColorStop(.55, "#3a2418"); gr.addColorStop(1, "#7a5034");
+    g.fillStyle = gr; g.beginPath(); g.ellipse(ix, y + dy + ry*.04, irx, iry, 0, 0, 7); g.fill();
     // highlights: looking down while focusing = highlights lower, eye a bit smaller
     const hy = fo ? .05 : -.38;
     g.fillStyle = "#f8f2ee"; g.beginPath(); g.ellipse(x + rx*.32, y + dy + ry*hy, rx*.34, ry*.28, 0, 0, 7); g.fill();
-    g.fillStyle = "rgba(248,242,238,.85)"; g.beginPath(); g.arc(x - rx*.35, y + dy + ry*(fo ? .62 : .45), rx*.16, 0, 7); g.fill();
+    g.fillStyle = "rgba(248,242,238,.7)"; g.beginPath(); g.arc(x - rx*.35, y + dy + ry*(fo ? .62 : .45), rx*.1, 0, 7); g.fill();
     g.restore();
     if (fo) { g.strokeStyle = ink; g.lineWidth = 4; g.beginPath(); g.arc(x, y + ry*.25, ry*1.02, 1.2*Math.PI, 1.8*Math.PI); g.stroke() }   // soft upper lid
     if (style === 0 || style === 3) { g.strokeStyle = ink; g.lineWidth = 4.5; g.beginPath(); g.ellipse(x, y + dy, rx + 1, ry + 1, 0, 1.12*Math.PI, 1.88*Math.PI); g.stroke() }
@@ -44,14 +49,14 @@ export function faceAtlas() {
     if (style === 3) { g.strokeStyle = ink; g.lineWidth = 4; const ox = x + s*rx*.85, oy = y - ry*.6;
       g.beginPath(); g.moveTo(ox - s*2, oy + 2); g.lineTo(ox + s*7, oy - 5); g.moveTo(ox - s*5, oy - 3); g.lineTo(ox + s*1, oy - 10); g.stroke() }
   };
-  const nose = (cx, cy) => { const x = X(0) + cx, y = Y(-.088) + cy, gr = g.createRadialGradient(x, y + 2, 0, x, y + 2, 7);
+  const nose = (cx, cy) => { const x = X(0) + cx, y = Y(-.105) + cy, gr = g.createRadialGradient(x, y + 2, 0, x, y + 2, 7);
     gr.addColorStop(0, "rgba(190,110,90,.32)"); gr.addColorStop(1, "rgba(190,110,90,0)"); g.fillStyle = gr; g.beginPath(); g.ellipse(x, y + 2, 7, 5, 0, 0, 7); g.fill() };
   const mouth = (cx, cy, mode) => {
-    const x = X(0) + cx, y = Y(-.165) + cy; g.lineCap = "round"; g.strokeStyle = mouthC; g.lineWidth = 4.5;
+    const x = X(0) + cx, y = Y(-.18) + cy; g.lineCap = "round"; g.strokeStyle = mouthC; g.lineWidth = 4.5;
     if (mode === "happy") { g.fillStyle = mouthC; g.beginPath(); g.moveTo(x - 13, y - 4); g.quadraticCurveTo(x, y - 1, x + 13, y - 4); g.quadraticCurveTo(x + 11, y + 13, x, y + 14); g.quadraticCurveTo(x - 11, y + 13, x - 13, y - 4); g.fill();
       g.fillStyle = "#f08a8a"; g.beginPath(); g.ellipse(x, y + 9, 6.5, 4, 0, 0, 7); g.fill(); return }
     if (mode === "focus") { g.beginPath(); g.moveTo(x - 5, y + 1); g.quadraticCurveTo(x, y + 4, x + 5, y + 1); g.stroke(); return }
-    const w = mode === "calm" ? 17 : 14; g.beginPath(); g.moveTo(x - w, y - 1); g.quadraticCurveTo(x, y + (mode === "calm" ? 9 : 6), x + w, y - 1); g.stroke();
+    const w = mode === "calm" ? 22 : 19; g.beginPath(); g.moveTo(x - w, y - 1); g.quadraticCurveTo(x, y + (mode === "calm" ? 9 : 6), x + w, y - 1); g.stroke();
   };
   const modes = ["open", "blink", "focus", "happy", "calm"];
   for (let r = 0; r < ROWS; r++) for (let k = 0; k < COLS; k++) {
@@ -125,8 +130,11 @@ export function clothMaterial({hq = true, color = "#ffffff"} = {}) {
 /* ---------- parts from assets/chibi.glb (three.js space: Y up, face toward -Z) ---------- */
 export function readParts(gltfScene) {
   const out = {};
-  gltfScene.traverse(o => { if (!o.isMesh) return; o.updateWorldMatrix(true, false); const g = o.geometry.clone(); g.applyMatrix4(o.matrixWorld); out[o.name] = g });
+  let ex = {};
+  gltfScene.traverse(o => { if (!o.isMesh) return; o.updateWorldMatrix(true, false); const g = o.geometry.clone(); g.applyMatrix4(o.matrixWorld); out[o.name] = g; if (o.name === "head") ex = o.userData || {} });
   if (!out.head) return null;
+  if (ex.ff_hs) { HS = ex.ff_hs; LEG = ex.ff_leg; HWR = (ex.ff_hw || .345)/.345; FW = .36*HS*HWR; FH = .38*HS; FC = -.035*HS }
+  else { out.leg.computeBoundingBox(); LEG = -out.leg.boundingBox.min.y }
   prepHead(out.head);
   // the v1 instancing code expects a centred sleeve; keep a centred copy next to the shoulder-pivot one
   if (out.arm) { out.armPivot = out.arm; out.arm = out.arm.clone().translate(0, .166, 0) }
@@ -149,10 +157,10 @@ export function makeAvatar(parts, av = {}, {hq = true, cloth = "#3b4a7a", pants 
   for (const k of [av.hat, av.glasses]) if (k && wear[k]) mesh(wear[k].geometry, wear[k].material, headG);   // wear geometry must already be in v2 head space (SCALE_WEAR)
   const arms = [-1, 1].map(s => { const pv = new THREE.Group(); pv.position.set(s*.19, .87, 0); pv.rotation.z = s*.52; pv.userData.rz = s*.52; torso.add(pv);
     mesh(parts.armPivot, clothM, pv); const h = mesh(parts.hand, skin, pv); h.position.y = -.37; if (s < 0) h.scale.x = -1; pv.userData.hand = h; return pv });
-  const DROP = seated ? 0 : -.06; S0.y = -DROP;   // standing: torso up .06 for longer legs (model sheet: legs ≈ .25 H)
+  const LT = LEG + .06; S0.y = seated ? 0 : LT - .4;   // hip joint height from the leg length in the GLB
   if (parts.hips && !seated) mesh(parts.hips, pantsM, torso);
-  const legs = [-1, 1].map(s => { const pv = new THREE.Group(); pv.position.set(s*.085, .4 - DROP, 0); root.add(pv);
-    const lg = mesh(parts.leg, pantsM, pv); lg.scale.y = 1.25; const sh = mesh(parts.shoe, shoeM, pv); sh.position.set(0, -.4 + DROP, -.02); return pv });
+  const legs = [-1, 1].map(s => { const pv = new THREE.Group(); pv.position.set(s*.085, LT, 0); root.add(pv);
+    mesh(parts.leg, pantsM, pv); const sh = mesh(parts.shoe, shoeM, pv); sh.position.set(0, -LT, -.02); return pv });
   if (seated) for (const l of legs) l.visible = false;
   const S = {t: 0, walk: 0, ph: 0, blinkAt: 1.5 + Math.random()*3, blinkEnd: 0, look: 0, lookAt: 6 + Math.random()*5, lookEnd: 0, lookDir: 0, expr: EXPR.open, style: (av.eyes ?? 0) % EYE_STYLES};
   const api = {root, head, hair, headG, torso, arms, legs, skin, hairM, clothM, state: S,

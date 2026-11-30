@@ -2,3 +2,5 @@
 tools/node_modules/
 tools/shots/
 tools/package-lock.json
+tools/.venv/
+research_notes/character/refs/

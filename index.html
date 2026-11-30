@@ -1577,7 +1577,7 @@ async function build3D(){
     for(const m of[armsL,armsR]){m.geometry=V2.arm;m.material=CH.clothMaterial({hq:HQ})}
     handR.geometry=V2.hand;handL.geometry=V2.hand.clone().rotateY(Math.PI);
     for(const m of[ears,brows,whites,eyes,shine,mouths,cheeks])m.geometry=E;
-    for(const k in wearM){wearM[k].geometry.scale(...CH.SCALE_WEAR);if(k!=="round"&&k!=="star")wearM[k].geometry.translate(0,.035,0)}}
+    for(const k in wearM){wearM[k].geometry.scale(...CH.wearScale());if(k!=="round"&&k!=="star")wearM[k].geometry.translate(0,.035,0)}}
   let eyeOn=false,yaw=0,pitch=-.16,cam=store.get("cam","auto");const CAMS=["auto","eye","shoulder","front","wide"];if(!CAMS.includes(cam))cam="auto";
   /* "auto" glides between the third-person shots on its own, like a slow film camera */
   const AUTO=["wide","shoulder","front","wide","eye"];let ai=0,glide=null;const shot=()=>cam==="auto"?AUTO[ai%AUTO.length]:cam;

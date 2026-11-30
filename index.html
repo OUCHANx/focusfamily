@@ -67,6 +67,8 @@ main{max-width:1360px;margin:0 auto;padding:0 max(3vw,14px) 40px}
 .people button[aria-pressed=true]{background:rgba(255,154,74,.16)}
 .people i{width:12px;height:12px;border-radius:50%}.people b{font-size:14px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.people small{font-size:12px;color:var(--soft);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.people em{font-style:normal;font-size:12px;color:var(--soft);white-space:nowrap}
 .stage [hidden]{display:none!important}
+.stage .chip.wallet{display:flex;gap:8px;font-size:13px;color:#ffe2a8}
+@media(max-width:600px){.stage .chip.wallet{gap:5px;font-size:12px;padding:4px 10px}}
 .stage .akari{position:absolute;left:12px;top:44px;background:rgba(24,18,40,.85);border:1px solid rgba(255,196,107,.5);color:#ffe2a8;border-radius:999px;padding:4px 14px;font-size:14px}
 .stage .akari b{font-size:17px;color:#fff}
 .stage .mybar{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:8px;background:rgba(24,18,40,.8);padding:8px;border-radius:18px;border:1px solid var(--line);flex-wrap:wrap;justify-content:center;max-width:calc(100% - 24px)}
@@ -171,6 +173,28 @@ details.list summary{cursor:pointer;font-weight:700;font-size:14px;min-height:44
 .colors{display:flex;flex-wrap:wrap;gap:8px}
 #v-room .room{display:block}#v-room .room>div:last-child{display:none}
 #v-room .stage{position:fixed;left:0;right:0;top:var(--hdr,64px);bottom:0;height:auto;min-height:0;border-radius:0;border:0;z-index:1}
+/* right-side menu: stand/out, quests, store, timer, calendar */
+.stage .menu{position:absolute;right:12px;top:64px;display:grid;gap:8px;z-index:6}
+.stage .menu button{position:relative;width:56px;min-height:56px;border-radius:16px;border:1px solid var(--line);background:rgba(24,18,40,.9);color:var(--ink);cursor:pointer;display:grid;place-items:center;gap:0;padding:4px 2px;font:inherit}
+.stage .menu span{font-size:20px;line-height:1.1}.stage .menu b{font-size:10px;font-weight:700;white-space:nowrap}
+.stage .menu .dot{position:absolute;right:4px;top:4px;width:10px;height:10px;border-radius:50%;background:#ff5a5a;border:2px solid #1a1328}
+.stage:has(#friends:not([hidden])) .menu,.stage:has(#drawer:not([hidden])) .menu{display:none}
+@media(max-width:600px){.stage .menu button{width:50px;min-height:50px}.stage:has(#hudL:not([hidden]):not(.min)) .menu,.stage:has(#places:not([hidden])) .menu{display:none}}
+.prem{text-align:center}.pmlist{text-align:left;margin:10px auto;max-width:320px;padding-left:20px;line-height:1.9}.pmtag{color:#f2c14e!important;font-weight:700;font-size:13px}
+.stage .bcard .rooms{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}.stage .bcard .rooms button{min-height:34px;border-radius:10px;padding:0 10px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:inherit;font:inherit;font-size:13px;cursor:pointer}.stage .bcard .rooms button[aria-pressed=true]{background:#ff9a4a;color:#2a1608;border-color:#ff9a4a}.stage .bcard .rooms small{margin-left:4px;opacity:.8}
+.clh{margin:12px 0 6px;font-size:14px;color:var(--soft)}.it.on{outline:2px solid #ff9a4a}.big2{font-size:28px;font-weight:800;text-align:center;margin:6px 0;color:#ffe2a8}
+.qtop{display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.05);border-radius:14px;padding:8px 10px;margin:6px 0 10px}.qtop .tf{width:56px;height:56px;flex:none}.qtop p{margin:0;font-size:14px}
+.qch{display:flex;justify-content:space-between;align-items:baseline;margin:4px 0}.qch b{font-size:16px}.qch small{color:var(--soft)}
+.qtabs{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}.qtabs button{min-height:34px;border-radius:999px;padding:0 12px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:inherit;font:inherit;font-size:13px;cursor:pointer}.qtabs button[aria-pressed=true]{background:#ff9a4a;color:#2a1608;border-color:#ff9a4a}.qtabs button:disabled{opacity:.45}
+.q{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;padding:10px 0;border-top:1px solid rgba(255,255,255,.08)}.q b{font-size:14px}.q small{color:var(--soft);font-size:12px}
+.q .qbar{grid-column:1;height:8px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden}.q .qbar .fill{display:block;height:100%;max-width:none;background:linear-gradient(90deg,#ffc46b,#ff9a4a)}
+.q .rw{grid-row:1/3;grid-column:2;display:grid;gap:4px;justify-items:end}.q .rw em{font-style:normal;font-size:13px;color:#ffe2a8;font-weight:700}
+.q .rw button{min-height:34px;border-radius:12px;padding:0 12px;border:0;background:#ff9a4a;color:#2a1608;font:inherit;font-weight:800;cursor:pointer}.q .done{color:#9fe0a8;font-size:13px;font-weight:700}
+.qbonus{margin-top:10px;padding:10px 12px;border-radius:14px;background:rgba(255,196,107,.12);display:flex;justify-content:space-between;align-items:center;gap:8px}.qbonus button{min-height:38px;border-radius:12px;padding:0 14px;border:0;background:#ff9a4a;color:#2a1608;font:inherit;font-weight:800;cursor:pointer}.qbonus button:disabled{opacity:.45}
+.calhead{display:flex;align-items:center;justify-content:space-between;margin:6px 0}.calhead b{font-size:18px}.calsum{margin:0 0 8px;color:var(--soft);font-size:14px}
+.calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.calgrid .w{font-size:12px;text-align:center;color:var(--soft)}
+.calgrid .d{aspect-ratio:1;border-radius:10px;background:rgba(255,255,255,.05);display:grid;place-items:center;align-content:center;font-size:13px;line-height:1.1}.calgrid .d small{font-size:10px;color:#2a1608;font-weight:700}
+.calgrid .d.l1{background:#5a4a3a}.calgrid .d.l2{background:#a8743a}.calgrid .d.l3{background:#e09a4a}.calgrid .d.l4{background:#ffc46b;color:#2a1608}.calgrid .d.today{outline:2px solid #ffe2a8}
 .stage .hud{position:absolute;top:10px;display:flex;gap:8px;z-index:6;align-items:center}.stage .hud.tl{left:12px;max-width:calc(100% - 130px)}.stage .hud.tright{right:12px}
 .stage .chip{border:1px solid var(--line);background:rgba(24,18,40,.88);border-radius:999px;padding:4px 14px;font-weight:700;font-size:14px;color:var(--ink);cursor:pointer;min-height:42px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stage .chip small{color:#9fe0a8;font-weight:700;margin-left:6px}
@@ -299,7 +323,7 @@ dialog h2{font-size:19px;margin:0 0 8px}
   <button type="button" class="fbbtn" id="b-cc" data-i="ccBtn">キャラ</button><button type="button" class="fbbtn" id="b-fb" data-i="fbBtn">感想を送る</button>
 </header>
 <main>
-<dialog class="sheet" id="shop"><div class="sh"><h2 data-i="shop">ショップ</h2><span id="shopAk"></span><button type="button" class="close" aria-label="close">✕</button></div><p class="note" data-i="shopHelp"></p><div class="items3" id="shopGrid"></div></dialog>
+<dialog class="sheet" id="shop"><div class="sh"><h2 data-i="mnStore">ストア</h2><span id="shopAk"></span><button type="button" class="close" aria-label="close">✕</button></div><div class="qtabs" id="storeTabs"></div><div id="tabShop"><p class="note" data-i="shopHelp"></p><div class="items3" id="shopGrid"></div></div><div id="tabOther" hidden></div></dialog>
 <dialog class="sheet" id="inv"><div class="sh"><h2 data-i="inv">もちもの</h2><button type="button" class="close" aria-label="close">✕</button></div><div class="items3" id="invGrid"></div></dialog>
 <dialog class="sheet cc" id="cc"><div class="sh"><h2 data-i="ccTitle">キャラクターをつくろう</h2></div>
  <div class="ccw"><canvas id="ccPrev" width="400" height="480"></canvas><div>
@@ -326,9 +350,10 @@ dialog h2{font-size:19px;margin:0 0 8px}
     <div class="mybar act" id="myAct" hidden></div>
     <div class="reward" id="reward" hidden></div>
     <div class="joy" id="joy" hidden><i></i></div>
-    <div class="hud tl"><button type="button" class="chip" id="b-back" hidden>←</button><button type="button" class="chip" id="placeChip"></button></div>
+    <div class="hud tl"><button type="button" class="chip" id="b-back" hidden>←</button><button type="button" class="chip" id="placeChip"></button><button type="button" class="chip wallet" id="wallet"></button></div>
     <div class="hud tright"><button type="button" class="round" id="b-friends" aria-label="friends">👥<i class="dot" id="frDot" hidden></i></button><button type="button" class="round" id="b-music" aria-label="music">♪</button><button type="button" class="round" id="b-info" aria-label="info">≡</button></div>
     <div class="hudL" id="hudL" hidden></div>
+    <div class="menu" id="menu"><button type="button" id="m-out"><span>🚪</span><b></b></button><button type="button" id="m-quest"><span>📜</span><b data-i="mnQuest">クエスト</b><i class="dot" id="qDot" hidden></i></button><button type="button" id="m-store"><span>🛍️</span><b data-i="mnStore">ストア</b></button><button type="button" id="m-timer"><span>⏱️</span><b data-i="mnTimer">タイマー</b></button><button type="button" id="m-cal"><span>📅</span><b data-i="mnCal">カレンダー</b></button></div>
     <div class="drawer" id="drawer" hidden></div>
     <div class="bcard" id="bcard" hidden></div>
     <div class="places" id="places" hidden></div>
@@ -473,6 +498,8 @@ dialog h2{font-size:19px;margin:0 0 8px}
 </main>
 <dialog id="book" aria-labelledby="bookNo"><p id="bookNo"></p><div id="bookArt"></div><p id="bookTxt" aria-live="polite"></p>
  <div class="acts"><button type="button" class="btn" id="bookPrev" data-i="bookPrev">もどる</button><button type="button" class="btn main" id="bookNext"></button></div></dialog>
+<dialog class="sheet" id="quests"><div class="sh"><h2 data-i="qTitle">ともるのクエスト帳</h2><button type="button" class="close" aria-label="close">✕</button></div><div id="qBody"></div></dialog>
+<dialog class="sheet" id="cal"><div class="sh"><h2 data-i="calTitle">カレンダー</h2><button type="button" class="close" aria-label="close">✕</button></div><div class="calhead"><button type="button" class="btn" id="calPrev">‹</button><b id="calMon"></b><button type="button" class="btn" id="calNext">›</button></div><p class="calsum" id="calSum"></p><div class="calgrid" id="calGrid"></div></dialog>
 <dialog id="fb" aria-labelledby="fbT">
  <form method="dialog" id="fbForm">
   <h2 id="fbT" data-i="fbTitle">Focusfamilyの感想</h2>
@@ -532,11 +559,11 @@ hbNote:"2025年度以降の共通テストの時間割をもとにした練習�
 eGeo1:"地理歴史・公民（第1解答科目）",eGeo:"地理歴史・公民",eGeo2:"地理歴史・公民（第2解答科目）",eJa:"国語",eEnR:"英語（リーディング）",eEnL:"英語（リスニング）",eSci1:"理科（第1解答科目）",eSci:"理科",eSci2:"理科（第2解答科目）",eM1:"数学①（数学Ⅰ・A）",eM2:"数学②（数学Ⅱ・B・C）",eInfo:"情報",eGap:"答案回収",
 subjTitle:"科目と週の目標",subjHelp:"科目ごとに週の目標時間（分）を決められます。0なら目標なし。",sjName:"科目名",sjCat:"分類",addSj:"科目を追加",tplTitle:"テンプレートから追加",
 catSci:"理系",catHum:"文系",catLang:"語学",catArt:"芸術",catOther:"その他",tplUni:"大学受験",tplHigh:"高校受験",tplQual:"資格",sjAdded:"{n}科目を追加しました。",
-lang:"言語",nick:"街での表示名",dreamLabel:"あなたの夢（プロフィールに出ます）",dreamPh:"例：第一志望に合格する",viewEye:"席からの眺め",mapCity:"Focusfamily",mapCitySub:"町を歩く",townNow:"いまの町",townSub:"人が{n}つの建物で勉強中",mapTrain:"夜行列車ほしぞら号",mapTrainSub:"24席・星空の車窓",mapCafe:"カフェ・よあけ",mapCafeSub:"24席・コーヒーの香り",mapLight:"大灯台の展望室",mapLightSub:"16席・海と街を一望",mapObs:"天文台",mapObsSub:"20席・星空のドーム",mapGreen:"温室",mapGreenSub:"24席・植物に囲まれて",mapWa:"和の自習室",mapWaSub:"20席・畳と障子",mapRoof:"屋上テラス",mapRoofSub:"24席・夜景を見ながら",mapNight:"深夜の自習室",mapNightSub:"40席・仕切りつきの机",ccTitle:"キャラクターをつくろう",homeBtn:"ホーム",whereTo:"どこへ行く？",chSeat:"席を変える",chHome:"マイホーム",chTown:"町へ",enterQ:"この建物に入りますか？",musicHere:"ここで流れる音楽",peopleN:"{n}人",allPlaces:"すべての場所",youTag:"あなた",unitHShort:"時間",frSearchPh:"ユーザー名で探す",pfMusic:"聴いている曲",pfIsFriend:"友だち",pfAdd:"友だち申請",pfGift:"灯りを贈る ✨5",pfSampleNote:"サンプルの人には申請や贈り物はできません",gift_got:"{n} さんから灯りが届きました ✨+5",gift_sent:"灯りを贈りました",gift_limit:"この人には今日もう贈りました",gift_no:"いまは贈れません",gift_poor:"あかりが足りません（✨5 必要）",frTitle:"友だち",frCount:"{n}人",frLoading:"読み込み中…",frOffline:"友だち機能はオンラインのときに使えます。",frMyId:"あなたのユーザー名（紹介コード）",frEdit:"変える",frSave:"保存",frCopy:"招待リンクをコピー",frInvited:"招待した人 {n}人",frBoostHelp:"友だちと同じ部屋で同時に集中した分だけ、あかりが2倍になります。",frAdd:"申請",frReceived:"届いた申請",frAccept:"承認",frDecline:"断る",frBlock:"ブロック",frList:"友だち",frGo:"会いに行く",frRemove:"やめる",frNone:"まだいません。ユーザー名で探すか、招待リンクを送ろう。",frSent:"申請中",frCancel:"取り消す",frFocusing:"集中中 {m}分",frThere:"いる",frOffline2:"いまはいない",frInvitedBy:"{h} さんから招待されました",frInviteGift:"招待のお礼に ✨30 あかり をもらいました。",frAddQ:"友だち申請する",frRemoveQ:"{h} と友だちをやめますか？",frBlockQ:"{h} をブロックしますか？申請も検索もできなくなります。",frBoost:"友だちブースト +{n}",fr_sent:"{h} に申請しました",fr_accepted:"{h} と友だちになりました！",fr_already:"{h} とはもう友だちか申請中です",fr_not_found:"そのユーザー名の人は見つかりませんでした",fr_self:"それはあなたのユーザー名です",fr_limit:"友だちの上限に達しました",fr_error:"うまくいきませんでした",fr_saved:"ユーザー名を変えました",fr_copied:"招待リンクをコピーしました",fr_blocked:"ブロックしました",fr_h_invalid:"半角の英小文字・数字・_（アンダーバー）で3〜15文字にしてください",fr_h_taken:"そのユーザー名はもう使われています",travelN:"いま {n}人が集中中",travelT:"{name}を準備しています…",openLocked:"開 {o}・鍵 {l}",quickEnter:"すぐ入る",enterPick:"入って席を選ぶ",unlockLeft:"あと{left}集中すると開きます",leftShort:"あと{left}",lockedBtn:"まだ入れません",unlockedNow:"{name}が開きました！",nextPlace:"次の建物",allOpen:"すべての建物が開いています",quickSeat:"すぐ座る",enterBtn:"入る",nowStudying:"{n}人が勉強中",roomHint:"タップで歩いて、空いている席をタップ",townHint:"建物の名前をタップ・ぐっとズームすると自分が見えて歩けます",st_lofi:"ローファイ",st_piano:"ピアノ",st_chip:"8ビット",st_rain:"雨音",musicOff:"音楽オフ",m_music:"♪ {s}",myCityCard:"自分の街。勉強でためた灯りで飾ろう",ccName:"名前（町で表示されます）",ccHair:"髪型",ccHc:"髪の色",ccSkin:"はだの色",ccOk:"この子で町へ",ccBtn:"キャラ",goOut:"外に出る",hairs:"ショート|ボブ|ロング|おだんご",mapBloom:"カフェ・ブルーム",mapBloomSub:"24席・花とネオンのおしゃれカフェ",zBlBar:"窓際バー",zBlLong:"大理石の大テーブル",zBlSofa:"ソファ席",seatBlBar:"ブルーム・窓際 {n}",seatBlLong:"ブルーム・大テーブル {n}",seatBlSofa:"ブルーム・ソファ {n}",timerHint:"勉強用の椅子にすわると、ここにタイマーが出ます。",fold:"▴ たたむ",unfold:"▾ ひらく",nsBoard1:"今日もおつかれさま",nsBoard2:"静かに・スマホはマナーモード",nsBoard3:"朝までひらいています",
+lang:"言語",nick:"街での表示名",dreamLabel:"あなたの夢（プロフィールに出ます）",dreamPh:"例：第一志望に合格する",viewEye:"席からの眺め",mapCity:"Focusfamily",mapCitySub:"町を歩く",townNow:"いまの町",townSub:"人が{n}つの建物で勉強中",mapTrain:"夜行列車ほしぞら号",mapTrainSub:"24席・星空の車窓",mapCafe:"カフェ・よあけ",mapCafeSub:"24席・コーヒーの香り",mapLight:"大灯台の展望室",mapLightSub:"16席・海と街を一望",mapObs:"天文台",mapObsSub:"20席・星空のドーム",mapGreen:"温室",mapGreenSub:"24席・植物に囲まれて",mapWa:"和の自習室",mapWaSub:"20席・畳と障子",mapRoof:"屋上テラス",mapRoofSub:"24席・夜景を見ながら",mapNight:"深夜の自習室",mapNightSub:"40席・仕切りつきの机",ccTitle:"キャラクターをつくろう",homeBtn:"ホーム",whereTo:"どこへ行く？",chSeat:"席を変える",chHome:"マイホーム",chTown:"町へ",enterQ:"この建物に入りますか？",musicHere:"ここで流れる音楽",peopleN:"{n}人",allPlaces:"すべての場所",coins:"コイン",stshop:"家具",stcloset:"クローゼット",stcoins:"コイン",stpremium:"プレミアム",clLocked:"クローゼットは、ともるのクエスト第1章のごほうびで開きます。",clHat:"ぼうし",clGlasses:"めがね",clOn:"着ている",clWear:"着る",wNone:"なし",wBeret:"ベレー帽",wKnit:"ニット帽",wStraw:"麦わら帽子",wCrown:"王冠",wRound:"丸めがね",wStar:"星のめがね",coinHelp:"コインは特別なアイテムに使えます。いまはクエストのごほうびでもらえます。購入は準備中です。",soon:"準備中",clPoor:"あかりが足りません",clPoorCoin:"コインが足りません",clBuyQ:"{n}を {p} で買いますか？",clChanged:"着がえました",pmTitle:"プレミアム",pmFree:"テスト期間中は、プレミアムの内容もすべて無料で使えます。",pm1:"👑 プレミアム専用の建物（天文台・屋上テラス）",pm2:"🚪 部屋番号を選んで入れる（すいている部屋へ）",pm3:"🪙 毎月コインがもらえる",pm4:"✨ 名前の横に王冠マーク",pmSoon:"お申し込みは準備中です",pmCard:"プレミアム専用（テスト期間中は無料）",rmTitle:"入る部屋",rmN:"{n}号室",rmAuto2:"おまかせ",rmFull:"その部屋は満席なので、おまかせで入りました",rmAuto:"その部屋に入れなかったので、おまかせで入りました",qTitle:"ともるのクエスト帳",qChNo:"第{n}章",qc1:"はじめての灯り",qc2:"町のなかま",qc3:"灯りの町",qProg:"{d} / {n} 達成",qClaim:"受け取る",qGot:"受け取りずみ",qBonus:"章のごほうび",qBonusCloset:"クローゼットが開く",qSayHi:"はじめまして、ともるだよ。ここに書いてあることを1つずつやってみよう！",qSayLeft:"あと{n}つ！いっしょにがんばろう。",qSayBonus:"全部できたね！下の「章のごほうび」を受け取って。",qSayDone:"この章はおしまい。次の章も見てみよう！",qGotMsg:"ごほうび ✨{n} を受け取りました",qBonusMsg:"章のごほうびを受け取りました！",qClosetOpen:"クローゼットが開きました！マイホームやストアから着替えられます",q1_first:"はじめての集中を終える",q1_home:"マイホームの机に座る",q1_decor:"マイホームにものを1つ置く",q1_exam:"受験日を登録する",q2_hour:"合計1時間集中する",q2_streak:"2日連続で勉強する",q2_friend:"友だちを1人つくる",q2_gift:"だれかに灯りを1回贈る",q3_five:"合計5時間集中する",q3_streak:"5日連続で勉強する",q3_open:"建物を5つ開ける",q3_rooms:"3つの部屋で勉強する",mnQuest:"クエスト",mnStore:"ストア",mnTimer:"タイマー",mnCal:"カレンダー",mnStand:"立つ",mnOut:"外へ",mnSoon:"準備中です",hmSit:"机に座る",hmStand:"立つ",hmCloset:"クローゼット",hmOut:"外へ",hm_sat:"机に座りました。タイマーが使えます",hm_stood:"机から立ちました",hm_timerTown:"建物に入って座るとタイマーが使えます",calTitle:"カレンダー",calMon:"{y}年{m}月",calSum:"勉強した日 {d}日・合計 {t}・連続 🔥{s}日",calWeek:"日|月|火|水|木|金|土",youTag:"あなた",unitHShort:"時間",frSearchPh:"ユーザー名で探す",pfMusic:"聴いている曲",pfIsFriend:"友だち",pfAdd:"友だち申請",pfGift:"灯りを贈る ✨5",pfSampleNote:"サンプルの人には申請や贈り物はできません",gift_got:"{n} さんから灯りが届きました ✨+5",gift_sent:"灯りを贈りました",gift_limit:"この人には今日もう贈りました",gift_no:"いまは贈れません",gift_poor:"あかりが足りません（✨5 必要）",frTitle:"友だち",frCount:"{n}人",frLoading:"読み込み中…",frOffline:"友だち機能はオンラインのときに使えます。",frMyId:"あなたのユーザー名（紹介コード）",frEdit:"変える",frSave:"保存",frCopy:"招待リンクをコピー",frInvited:"招待した人 {n}人",frBoostHelp:"友だちと同じ部屋で同時に集中した分だけ、あかりが2倍になります。",frAdd:"申請",frReceived:"届いた申請",frAccept:"承認",frDecline:"断る",frBlock:"ブロック",frList:"友だち",frGo:"会いに行く",frRemove:"やめる",frNone:"まだいません。ユーザー名で探すか、招待リンクを送ろう。",frSent:"申請中",frCancel:"取り消す",frFocusing:"集中中 {m}分",frThere:"いる",frOffline2:"いまはいない",frInvitedBy:"{h} さんから招待されました",frInviteGift:"招待のお礼に ✨30 あかり をもらいました。",frAddQ:"友だち申請する",frRemoveQ:"{h} と友だちをやめますか？",frBlockQ:"{h} をブロックしますか？申請も検索もできなくなります。",frBoost:"友だちブースト +{n}",fr_sent:"{h} に申請しました",fr_accepted:"{h} と友だちになりました！",fr_already:"{h} とはもう友だちか申請中です",fr_not_found:"そのユーザー名の人は見つかりませんでした",fr_self:"それはあなたのユーザー名です",fr_limit:"友だちの上限に達しました",fr_error:"うまくいきませんでした",fr_saved:"ユーザー名を変えました",fr_copied:"招待リンクをコピーしました",fr_blocked:"ブロックしました",fr_h_invalid:"半角の英小文字・数字・_（アンダーバー）で3〜15文字にしてください",fr_h_taken:"そのユーザー名はもう使われています",travelN:"いま {n}人が集中中",travelT:"{name}を準備しています…",openLocked:"開 {o}・鍵 {l}",quickEnter:"すぐ入る",enterPick:"入って席を選ぶ",unlockLeft:"あと{left}集中すると開きます",leftShort:"あと{left}",lockedBtn:"まだ入れません",unlockedNow:"{name}が開きました！",nextPlace:"次の建物",allOpen:"すべての建物が開いています",quickSeat:"すぐ座る",enterBtn:"入る",nowStudying:"{n}人が勉強中",roomHint:"タップで歩いて、空いている席をタップ",townHint:"建物の名前をタップ・ぐっとズームすると自分が見えて歩けます",st_lofi:"ローファイ",st_piano:"ピアノ",st_chip:"8ビット",st_rain:"雨音",musicOff:"音楽オフ",m_music:"♪ {s}",myCityCard:"あなたの家と庭。机で勉強したり、ためた灯りで飾ったりできます",ccName:"名前（町で表示されます）",ccHair:"髪型",ccHc:"髪の色",ccSkin:"はだの色",ccOk:"この子で町へ",ccBtn:"キャラ",goOut:"外に出る",hairs:"ショート|ボブ|ロング|おだんご",mapBloom:"カフェ・ブルーム",mapBloomSub:"24席・花とネオンのおしゃれカフェ",zBlBar:"窓際バー",zBlLong:"大理石の大テーブル",zBlSofa:"ソファ席",seatBlBar:"ブルーム・窓際 {n}",seatBlLong:"ブルーム・大テーブル {n}",seatBlSofa:"ブルーム・ソファ {n}",timerHint:"勉強用の椅子にすわると、ここにタイマーが出ます。",fold:"▴ たたむ",unfold:"▾ ひらく",nsBoard1:"今日もおつかれさま",nsBoard2:"静かに・スマホはマナーモード",nsBoard3:"朝までひらいています",
 occNow:"いまの{m}",occSubN:"/ {c}席・{f}人が集中中",zTrWin:"窓側",zTrAisle:"通路側",seatTrWin:"列車・窓側 {n}",seatTrAisle:"列車・通路側 {n}",zCfWin:"窓ぎわカウンター",zCfTable:"テーブル",seatCfWin:"カフェ・カウンター {n}",seatCfTable:"カフェ・テーブル {n}",
 zLtSea:"海側",zLtCity:"街側",seatLtSea:"展望室・海側 {n}",seatLtCity:"展望室・街側 {n}",zObIn:"内側の輪",zObOut:"外側の輪",seatObIn:"天文台・内側 {n}",seatObOut:"天文台・外側 {n}",
 zGhA:"手前のテーブル",zGhB:"まんなかのテーブル",zGhC:"奥のテーブル",seatGhA:"温室・手前 {n}",seatGhB:"温室・まんなか {n}",seatGhC:"温室・奥 {n}",zWaFront:"前の列",zWaBack:"後ろの列",seatWaFront:"和室・前 {n}",seatWaBack:"和室・後ろ {n}",
-zRfView:"夜景カウンター",zRfTable:"テーブル",seatRfView:"屋上・カウンター {n}",seatRfTable:"屋上・テーブル {n}",zNsFront:"前の列",zNsBack:"後ろの列",seatNsFront:"自習室・前 {n}",seatNsBack:"自習室・後ろ {n}",mapGrandSub2:"",mapMy:"マイシティ",mapMySub:"自分の街をデコる",akari:"あかり",shop:"ショップ",inv:"もちもの",shopHelp:"勉強した1分で1あかり。最後まで集中すると、さらに10あかり。買ったものは、すぐに置けます。",invEmpty:"もちものは空です。ショップで買ってみよう",rwTitle:"おつかれさま！",rwMin:"分 集中しました",rwGo:"マイシティに使う",myPlace:"置く場所をタップ",myMove:"新しい場所をタップ",rot:"回す",move:"動かす",stash:"しまう",cancel:"やめる",done:"とじる",myHint:"ドラッグで回転・ものをタップで編集",m_placed:"{n}を置いたよ。いい感じ！",m_noRoom:"そこには置けないみたい。ほかの場所を選んでね",it_path:"石だたみ",it_flower:"花だん",it_bush:"いけがき",it_fence:"木のさく",it_tree:"木",it_sakura:"桜",it_lamp:"街灯",it_vending:"自販機",it_bench:"ベンチ",it_desk:"外の勉強机",it_pond:"池",it_fountain:"噴水",it_statue:"灯り精の像",it_house:"小さな家",it_cafe:"カフェ",it_books:"本屋",it_clock:"時計塔",inRoom:"この部屋にいる人（{n}人）",you:"あなた",pfTask:"いまやっていること",pfDream:"夢",pfNoDream:"まだ書いていません",pfMyDream:"設定で夢を書くと、ここに出ます",pfStreak:"連続日数",pfHours:"合計時間",pfSess:"回数",pfMember:"利用者",pfSample:"サンプル",pfTab:"別タブ",lbFocus:"{m}分",lbBreak:"休憩中",lbIdle:"待機中",lbSolo:"ひとり札",cityLib:"中央図書館",cityClass:"放課後の教室",cityTrain:"夜行列車ほしぞら号",cityCafe:"カフェ・よあけ",cityTower:"大灯台",cityPeople:"{n}人が勉強中",cityLocked:"第{c}章で開きます",citySoon:"近日オープン",cityTowerSub:"物語を読む",cityHint:"矢印キー・地面タップで歩く／建物にふれると中へ",dreams:"第一志望に合格する|医者になる|英検準1級をとる|看護師になる|留学する|先生になる|宅建に一発合格|エンジニアになる|毎日2時間勉強する|薬剤師になる|弁護士になる|デザイナーになる",color:"服の色",dimL:"集中して60秒さわらないと画面を暗くする（電池の節約）",lowPower:"かるいモード（画質を下げて動きを軽くする）",react:"集中中にほかのアプリを見たら記録する",sleepTap:"集中中。タップでもどる",
+zRfView:"夜景カウンター",zRfTable:"テーブル",seatRfView:"屋上・カウンター {n}",seatRfTable:"屋上・テーブル {n}",zNsFront:"前の列",zNsBack:"後ろの列",seatNsFront:"自習室・前 {n}",seatNsBack:"自習室・後ろ {n}",mapGrandSub2:"",mapMy:"マイホーム",mapMySub:"家と庭・自分の机",akari:"あかり",shop:"ショップ",inv:"もちもの",shopHelp:"勉強した1分で1あかり。最後まで集中すると、さらに10あかり。買ったものは、すぐに置けます。",invEmpty:"もちものは空です。ショップで買ってみよう",rwTitle:"おつかれさま！",rwMin:"分 集中しました",rwGo:"マイシティに使う",myPlace:"置く場所をタップ",myMove:"新しい場所をタップ",rot:"回す",move:"動かす",stash:"しまう",cancel:"やめる",done:"とじる",myHint:"ドラッグで回転・「机に座る」で勉強・ものをタップで編集",m_placed:"{n}を置いたよ。いい感じ！",m_noRoom:"そこには置けないみたい。ほかの場所を選んでね",it_path:"石だたみ",it_flower:"花だん",it_bush:"いけがき",it_fence:"木のさく",it_tree:"木",it_sakura:"桜",it_lamp:"街灯",it_vending:"自販機",it_bench:"ベンチ",it_desk:"外の勉強机",it_pond:"池",it_fountain:"噴水",it_statue:"灯り精の像",it_house:"小さな家",it_cafe:"カフェ",it_books:"本屋",it_clock:"時計塔",inRoom:"この部屋にいる人（{n}人）",you:"あなた",pfTask:"いまやっていること",pfDream:"夢",pfNoDream:"まだ書いていません",pfMyDream:"設定で夢を書くと、ここに出ます",pfStreak:"連続日数",pfHours:"合計時間",pfSess:"回数",pfMember:"利用者",pfSample:"サンプル",pfTab:"別タブ",lbFocus:"{m}分",lbBreak:"休憩中",lbIdle:"待機中",lbSolo:"ひとり札",cityLib:"中央図書館",cityClass:"放課後の教室",cityTrain:"夜行列車ほしぞら号",cityCafe:"カフェ・よあけ",cityTower:"大灯台",cityPeople:"{n}人が勉強中",cityLocked:"第{c}章で開きます",citySoon:"近日オープン",cityTowerSub:"物語を読む",cityHint:"矢印キー・地面タップで歩く／建物にふれると中へ",dreams:"第一志望に合格する|医者になる|英検準1級をとる|看護師になる|留学する|先生になる|宅建に一発合格|エンジニアになる|毎日2時間勉強する|薬剤師になる|弁護士になる|デザイナーになる",color:"服の色",dimL:"集中して60秒さわらないと画面を暗くする（電池の節約）",lowPower:"かるいモード（画質を下げて動きを軽くする）",react:"集中中にほかのアプリを見たら記録する",sleepTap:"集中中。タップでもどる",
 backup:"バックアップ",backupHelp:"下の文字をコピーしてメモ等に保存してください。復元するときは貼り付けて「復元」を押します。",copy:"コピー",restore:"復元",
 copied:"コピーしました。",copyFail:"コピーできませんでした。文字を選んで手動でコピーしてください。",restored:"{n}件の記録を復元しました。",badBackup:"バックアップの形式が正しくありません。",defName:"灯し手",
 names:["みかん","しろくま","よる","ぽてと","あおい","こはる","ねこじた","すずめ","はるか","そら","もち","ゆず","かえで","りく","ひなた","つむぎ"],
@@ -582,7 +609,7 @@ hbNote:"Practice timetable based on the Common Test from 2025 on. Check the offi
 eGeo1:"Geo/History/Civics (1st)",eGeo:"Geo/History/Civics",eGeo2:"Geo/History/Civics (2nd)",eJa:"Japanese",eEnR:"English (Reading)",eEnL:"English (Listening)",eSci1:"Science (1st)",eSci:"Science",eSci2:"Science (2nd)",eM1:"Math I·A",eM2:"Math II·B·C",eInfo:"Informatics",eGap:"Papers collected",
 subjTitle:"Subjects and weekly goals",subjHelp:"Set a weekly goal in minutes per subject. 0 means no goal.",sjName:"Subject",sjCat:"Type",addSj:"Add subject",tplTitle:"Add from a template",
 catSci:"Science",catHum:"Humanities",catLang:"Languages",catArt:"Arts",catOther:"Other",tplUni:"University entrance",tplHigh:"High school entrance",tplQual:"Certifications",sjAdded:"Added {n} subjects.",
-lang:"Language / 言語",nick:"Name shown in the city",dreamLabel:"Your dream (shown on your profile)",dreamPh:"e.g. Get into my first-choice school",viewEye:"View from my seat",mapCity:"Focusfamily",mapCitySub:"Walk around town",townNow:"The town right now",townSub:"people studying in {n} buildings",mapTrain:"Night Train Hoshizora",mapTrainSub:"24 seats · starry windows",mapCafe:"Cafe Yoake",mapCafeSub:"24 seats · smell of coffee",mapLight:"Lighthouse Lookout",mapLightSub:"16 seats · sea and city views",mapObs:"Observatory",mapObsSub:"20 seats · under the star dome",mapGreen:"Greenhouse",mapGreenSub:"24 seats · among the plants",mapWa:"Tatami Study Room",mapWaSub:"20 seats · tatami and shoji",mapRoof:"Rooftop Terrace",mapRoofSub:"24 seats · city lights",mapNight:"Late-night Study Hall",mapNightSub:"40 seats · desks with dividers",ccTitle:"Make your character",homeBtn:"Home",whereTo:"Where to?",chSeat:"Change seat",chHome:"My Home",chTown:"Town",enterQ:"Go into this building?",musicHere:"Music here",peopleN:"{n}",allPlaces:"All places",youTag:"YOU",unitHShort:"h",frSearchPh:"Search by @ID",pfMusic:"Listening to",pfIsFriend:"Friend",pfAdd:"Add friend",pfGift:"Send a light ✨5",pfSampleNote:"Sample people can’t receive requests or gifts",gift_got:"{n} sent you a light ✨+5",gift_sent:"Light sent",gift_limit:"You already sent this person a light today",gift_no:"Can’t send right now",gift_poor:"Not enough lights (✨5 needed)",frTitle:"Friends",frCount:"{n}",frLoading:"Loading…",frOffline:"Friends work when you are online.",frMyId:"Your @ID (invite code)",frEdit:"Change",frSave:"Save",frCopy:"Copy invite link",frInvited:"Invited {n}",frBoostHelp:"Minutes you focus at the same time as a friend in the same room earn double lights.",frAdd:"Add",frReceived:"Requests",frAccept:"Accept",frDecline:"Decline",frBlock:"Block",frList:"Friends",frGo:"Join",frRemove:"Remove",frNone:"No friends yet. Search an @ID or send your invite link.",frSent:"Sent",frCancel:"Cancel",frFocusing:"Focusing {m} min",frThere:"Here",frOffline2:"Away",frInvitedBy:"{h} invited you",frInviteGift:"You got ✨30 lights as a welcome gift.",frAddQ:"Send a friend request",frRemoveQ:"Remove {h} from friends?",frBlockQ:"Block {h}? They can no longer find you or send requests.",frBoost:"Friend boost +{n}",fr_sent:"Request sent to {h}",fr_accepted:"You and {h} are now friends!",fr_already:"Already friends or request pending with {h}",fr_not_found:"No one has that @ID",fr_self:"That is your own @ID",fr_limit:"Friend limit reached",fr_error:"Something went wrong",fr_saved:"@ID changed",fr_copied:"Invite link copied",fr_blocked:"Blocked",fr_h_invalid:"Use 3–15 lowercase letters, numbers or _",fr_h_taken:"That @ID is taken",travelN:"{n} people focusing right now",travelT:"Getting {name} ready…",openLocked:"{o} open · {l} locked",quickEnter:"Go in now",enterPick:"Go in and pick a seat",unlockLeft:"Opens after {left} more focus",leftShort:"{left} to go",lockedBtn:"Not open yet",unlockedNow:"{name} is now open!",nextPlace:"Next building",allOpen:"Every building is open",quickSeat:"Quick seat",enterBtn:"Go in",nowStudying:"{n} studying",roomHint:"Tap to walk, then tap a free seat",townHint:"Tap a building name · zoom in close to see yourself and walk",st_lofi:"Lo-fi",st_piano:"Piano",st_chip:"8-bit",st_rain:"Rain",musicOff:"Music off",m_music:"♪ {s}",myCityCard:"Your own district. Decorate it with the lights you earn",ccName:"Name (shown in town)",ccHair:"Hair style",ccHc:"Hair colour",ccSkin:"Skin tone",ccOk:"Head into town",ccBtn:"Character",goOut:"Go outside",hairs:"Short|Bob|Long|Bun",mapBloom:"Cafe Bloom",mapBloomSub:"24 seats · flowers and neon",zBlBar:"Window bar",zBlLong:"Marble long table",zBlSofa:"Sofa seats",seatBlBar:"Bloom window {n}",seatBlLong:"Bloom long table {n}",seatBlSofa:"Bloom sofa {n}",timerHint:"Sit at a study seat and your timer appears here.",fold:"▴ Fold",unfold:"▾ Open",nsBoard1:"You showed up again tonight",nsBoard2:"Quiet please, phones on silent",nsBoard3:"Open until morning",
+lang:"Language / 言語",nick:"Name shown in the city",dreamLabel:"Your dream (shown on your profile)",dreamPh:"e.g. Get into my first-choice school",viewEye:"View from my seat",mapCity:"Focusfamily",mapCitySub:"Walk around town",townNow:"The town right now",townSub:"people studying in {n} buildings",mapTrain:"Night Train Hoshizora",mapTrainSub:"24 seats · starry windows",mapCafe:"Cafe Yoake",mapCafeSub:"24 seats · smell of coffee",mapLight:"Lighthouse Lookout",mapLightSub:"16 seats · sea and city views",mapObs:"Observatory",mapObsSub:"20 seats · under the star dome",mapGreen:"Greenhouse",mapGreenSub:"24 seats · among the plants",mapWa:"Tatami Study Room",mapWaSub:"20 seats · tatami and shoji",mapRoof:"Rooftop Terrace",mapRoofSub:"24 seats · city lights",mapNight:"Late-night Study Hall",mapNightSub:"40 seats · desks with dividers",ccTitle:"Make your character",homeBtn:"Home",whereTo:"Where to?",chSeat:"Change seat",chHome:"My Home",chTown:"Town",enterQ:"Go into this building?",musicHere:"Music here",peopleN:"{n}",allPlaces:"All places",coins:"Coins",stshop:"Furniture",stcloset:"Closet",stcoins:"Coins",stpremium:"Premium",clLocked:"The closet opens as the reward for chapter 1 of Tomoru’s quests.",clHat:"Hats",clGlasses:"Glasses",clOn:"Wearing",clWear:"Wear",wNone:"None",wBeret:"Beret",wKnit:"Knit cap",wStraw:"Straw hat",wCrown:"Crown",wRound:"Round glasses",wStar:"Star glasses",coinHelp:"Coins buy special items. For now you get them from quests. Buying coins is coming soon.",soon:"Soon",clPoor:"Not enough lights",clPoorCoin:"Not enough coins",clBuyQ:"Buy {n} for {p}?",clChanged:"Changed",pmTitle:"Premium",pmFree:"During the test everything in Premium is free.",pm1:"👑 Premium-only buildings (Observatory, Rooftop)",pm2:"🚪 Pick your room number",pm3:"🪙 Monthly coins",pm4:"✨ A crown by your name",pmSoon:"Sign-up coming soon",pmCard:"Premium (free during the test)",rmTitle:"Room",rmN:"Room {n}",rmAuto2:"Auto",rmFull:"That room is full, so you were placed automatically",rmAuto:"Couldn’t join that room, so you were placed automatically",qTitle:"Tomoru’s quest book",qChNo:"Ch. {n}",qc1:"First light",qc2:"Friends in town",qc3:"Town of lights",qProg:"{d} / {n} done",qClaim:"Claim",qGot:"Claimed",qBonus:"Chapter reward",qBonusCloset:"opens the closet",qSayHi:"Hi, I’m Tomoru! Let’s try these one by one.",qSayLeft:"{n} to go! Let’s do it together.",qSayBonus:"All done! Claim the chapter reward below.",qSayDone:"This chapter is finished. Check the next one!",qGotMsg:"Claimed ✨{n}",qBonusMsg:"Chapter reward claimed!",qClosetOpen:"The closet is open! Change clothes from My Home or the store",q1_first:"Finish your first focus session",q1_home:"Sit at your desk in My Home",q1_decor:"Place one thing in My Home",q1_exam:"Add your exam date",q2_hour:"Focus 1 hour in total",q2_streak:"Study 2 days in a row",q2_friend:"Make a friend",q2_gift:"Send someone a light",q3_five:"Focus 5 hours in total",q3_streak:"Study 5 days in a row",q3_open:"Open 5 buildings",q3_rooms:"Study in 3 different rooms",mnQuest:"Quests",mnStore:"Store",mnTimer:"Timer",mnCal:"Calendar",mnStand:"Stand",mnOut:"Out",mnSoon:"Coming soon",hmSit:"Sit at desk",hmStand:"Stand",hmCloset:"Closet",hmOut:"Go out",hm_sat:"You sat at your desk. The timer is ready",hm_stood:"You stood up",hm_timerTown:"Go into a building and sit to use the timer",calTitle:"Calendar",calMon:"{m}/{y}",calSum:"{d} study days · {t} · streak 🔥{s}",calWeek:"S|M|T|W|T|F|S",youTag:"YOU",unitHShort:"h",frSearchPh:"Search by @ID",pfMusic:"Listening to",pfIsFriend:"Friend",pfAdd:"Add friend",pfGift:"Send a light ✨5",pfSampleNote:"Sample people can’t receive requests or gifts",gift_got:"{n} sent you a light ✨+5",gift_sent:"Light sent",gift_limit:"You already sent this person a light today",gift_no:"Can’t send right now",gift_poor:"Not enough lights (✨5 needed)",frTitle:"Friends",frCount:"{n}",frLoading:"Loading…",frOffline:"Friends work when you are online.",frMyId:"Your @ID (invite code)",frEdit:"Change",frSave:"Save",frCopy:"Copy invite link",frInvited:"Invited {n}",frBoostHelp:"Minutes you focus at the same time as a friend in the same room earn double lights.",frAdd:"Add",frReceived:"Requests",frAccept:"Accept",frDecline:"Decline",frBlock:"Block",frList:"Friends",frGo:"Join",frRemove:"Remove",frNone:"No friends yet. Search an @ID or send your invite link.",frSent:"Sent",frCancel:"Cancel",frFocusing:"Focusing {m} min",frThere:"Here",frOffline2:"Away",frInvitedBy:"{h} invited you",frInviteGift:"You got ✨30 lights as a welcome gift.",frAddQ:"Send a friend request",frRemoveQ:"Remove {h} from friends?",frBlockQ:"Block {h}? They can no longer find you or send requests.",frBoost:"Friend boost +{n}",fr_sent:"Request sent to {h}",fr_accepted:"You and {h} are now friends!",fr_already:"Already friends or request pending with {h}",fr_not_found:"No one has that @ID",fr_self:"That is your own @ID",fr_limit:"Friend limit reached",fr_error:"Something went wrong",fr_saved:"@ID changed",fr_copied:"Invite link copied",fr_blocked:"Blocked",fr_h_invalid:"Use 3–15 lowercase letters, numbers or _",fr_h_taken:"That @ID is taken",travelN:"{n} people focusing right now",travelT:"Getting {name} ready…",openLocked:"{o} open · {l} locked",quickEnter:"Go in now",enterPick:"Go in and pick a seat",unlockLeft:"Opens after {left} more focus",leftShort:"{left} to go",lockedBtn:"Not open yet",unlockedNow:"{name} is now open!",nextPlace:"Next building",allOpen:"Every building is open",quickSeat:"Quick seat",enterBtn:"Go in",nowStudying:"{n} studying",roomHint:"Tap to walk, then tap a free seat",townHint:"Tap a building name · zoom in close to see yourself and walk",st_lofi:"Lo-fi",st_piano:"Piano",st_chip:"8-bit",st_rain:"Rain",musicOff:"Music off",m_music:"♪ {s}",myCityCard:"Your own district. Decorate it with the lights you earn",ccName:"Name (shown in town)",ccHair:"Hair style",ccHc:"Hair colour",ccSkin:"Skin tone",ccOk:"Head into town",ccBtn:"Character",goOut:"Go outside",hairs:"Short|Bob|Long|Bun",mapBloom:"Cafe Bloom",mapBloomSub:"24 seats · flowers and neon",zBlBar:"Window bar",zBlLong:"Marble long table",zBlSofa:"Sofa seats",seatBlBar:"Bloom window {n}",seatBlLong:"Bloom long table {n}",seatBlSofa:"Bloom sofa {n}",timerHint:"Sit at a study seat and your timer appears here.",fold:"▴ Fold",unfold:"▾ Open",nsBoard1:"You showed up again tonight",nsBoard2:"Quiet please, phones on silent",nsBoard3:"Open until morning",
 occNow:"The {m} right now",occSubN:"/ {c} seats · {f} focusing",zTrWin:"Window",zTrAisle:"Aisle",seatTrWin:"Train window {n}",seatTrAisle:"Train aisle {n}",zCfWin:"Window counter",zCfTable:"Tables",seatCfWin:"Café counter {n}",seatCfTable:"Café table {n}",
 zLtSea:"Sea side",zLtCity:"City side",seatLtSea:"Lookout sea side {n}",seatLtCity:"Lookout city side {n}",zObIn:"Inner ring",zObOut:"Outer ring",seatObIn:"Observatory inner {n}",seatObOut:"Observatory outer {n}",
 zGhA:"Front table",zGhB:"Middle table",zGhC:"Back table",seatGhA:"Greenhouse front {n}",seatGhB:"Greenhouse middle {n}",seatGhC:"Greenhouse back {n}",zWaFront:"Front rows",zWaBack:"Back rows",seatWaFront:"Tatami front {n}",seatWaBack:"Tatami back {n}",
@@ -613,7 +640,7 @@ const P=Object.assign({lang:lang0,nick:"",color:COLORS[1],lp:false,react:true,di
 {const q=new URLSearchParams(location.search).get("t");if(q&&/^[A-Za-z0-9_-]{1,16}$/.test(q))P.tester=q;}
 if(!P.firstDay)P.firstDay=new Date().toISOString().slice(0,10);
 const saveP=()=>store.set("prefs",P);saveP();
-P.lang="ja";
+P.lang="ja";if(!P.mine)P.homeSit=false;
 let L=I18N[P.lang]||I18N.ja;
 const t=(k,v={})=>String(L[k]??I18N.ja[k]??k).replace(/\{(\w+)\}/g,(_,x)=>v[x]??"");
 const applyI18n=()=>{L=I18N[P.lang]||I18N.ja;document.documentElement.lang=P.lang;document.title=t("appName");
@@ -682,7 +709,7 @@ const fmt=ms=>{ms=Math.max(0,ms);const s=Math.floor(ms/1000),h=Math.floor(s/3600
 let toastT=0;const msg=(k,v)=>{const x=t(k,v);$("msg").textContent=x;const el=$("toast");if(!el)return;el.textContent=x;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{el.hidden=true},2600)};
 const curSubj=()=>subjOf($("subj").value)||P.subjects[0]||{id:"",name:"",cat:"other"};
 function start(){
-  if(P.seat<0&&!autoSeat())return;
+  if(P.seat<0&&!(P.mine&&P.homeSit)&&!autoSeat())return;
   const sj=curSubj();P.curSubj=sj.id;saveP();
   S={phase:"focus",mode:S.mode,custom:S.custom,subj:sj.id,subjName:sj.name,cat:sj.cat,memo:$("memo").value.trim().slice(0,40),start:now(),acc:0,seg:now(),pauses:0,pausedMs:0,leaves:0};
   saveS();msg("m_start");changed();Map3D.glowUp?.(P.seat);track("start",{mode:String(S.mode),min:S.mode?target():0,cat:S.cat})}
@@ -692,7 +719,7 @@ function finish(complete){
   if(S.phase==="paused"){S.pausedMs+=now()-S.pauseAt;S.phase="focus";S.seg=now()}
   const cap=(S.mode?target():MAX_WATCH)*60e3,m=Math.floor(Math.min(focusMs(),cap)/60e3);
   if(m>=1){const boost=Math.min(S.fm||0,m),gain=m+boost+(complete?10:0),sn=S.subjName;lastBoost=boost;MC.akari+=gain;saveMC();renderAkari();setTimeout(()=>showReward(m,gain,sn),300)}
-  if(m>=1)record({id:S.start.toString(36),start:S.start,end:now(),min:m,subj:S.subj,subjName:S.subjName,cat:S.cat,memo:S.memo,mode:S.mode,pauses:S.pauses,pausedMin:Math.round(S.pausedMs/60e3),leaves:S.leaves,seat:P.seat,map:P.map});
+  if(m>=1)record({id:S.start.toString(36),start:S.start,end:now(),min:m,subj:S.subj,subjName:S.subjName,cat:S.cat,memo:S.memo,mode:S.mode,pauses:S.pauses,pausedMin:Math.round(S.pausedMs/60e3),leaves:S.leaves,seat:P.mine?-1:P.seat,map:P.mine?"my":P.map});
   if(complete){const b=target()>=50?10:5;S={phase:"break",mode:S.mode,custom:S.custom,subj:S.subj,memo:S.memo,breakEnd:now()+b*60e3};msg("m_break",{m,n:b})}
   else{S={phase:"idle",mode:S.mode,custom:S.custom,subj:S.subj,memo:S.memo};m>=1?msg("m_done",{m}):msg("m_short")}
   setupOpen=false;saveS();if(m>=1)Map3D.celebrate?.(P.seat);changed();if(curView==="log")renderLog();track("finish",{min:m,complete:!!complete});renderAsk();
@@ -731,7 +758,7 @@ function renderTimer(){
     if(ph==="idle"){clock=S.mode?fmt(target()*60e3):"00:00";sub=S.mode?t("subIdle"):t("subWatch")}
     else if(ph==="break"){clock=fmt(S.breakEnd-now());sub=t("subBreak")}
     else{clock=S.mode?fmt(target()*60e3-focusMs()):fmt(focusMs());sub=ph==="paused"?t("subPaused",{t:fmt(PAUSE_MAX-(now()-S.pauseAt))}):[S.subjName,S.memo].filter(Boolean).join("・")}}
-  $("phase").textContent=label;$("clock").textContent=clock;{const pl=$("pill");pl.hidden=ph==="idle"||!!P.city||!P.mine;if(!pl.hidden)pl.innerHTML=`<b>${esc(clock)}</b><span>${esc(S.subjName||label||"")}</span>`}$("sub").textContent=sub;$("sleepClock").textContent=clock;
+  $("phase").textContent=label;$("clock").textContent=clock;{const pl=$("pill");pl.hidden=true;if(!pl.hidden)pl.innerHTML=`<b>${esc(clock)}</b><span>${esc(S.subjName||label||"")}</span>`}$("sub").textContent=sub;$("sleepClock").textContent=clock;
   document.title=(ph==="idle"?"":clock+" · ")+t("appName");timerVis();renderTomoru();
   $("setup").hidden=ph!=="idle";
   {const d=$("dur");d.disabled=!S.mode;if(S.mode&&document.activeElement!==d)d.value=target();$("durV").textContent=S.mode?t("min",{n:target()}):t("mWatch");
@@ -790,7 +817,9 @@ const Presence={
       changed();return true}
     catch(e){console.warn("online mode unavailable",e);this.online=false;return false}},
   sub:null,
-  async join(){const sb=this.sb;const {data:room,error}=await sb.rpc("join_room",{p_map:P.map});if(error)throw error;this.room=room;
+  async join(){const sb=this.sb,pick=(P.roomPick||{})[P.map];let room=null;
+    if(pick){const r=await sb.rpc("join_room_n",{p_map:P.map,p_n:pick});if(!r.error&&r.data&&r.data.startsWith(P.map+"-"))room=r.data;else{msg(r.data==="full"?"rmFull":"rmAuto");P.roomPick[P.map]=0;saveP()}}
+    if(!room){const {data,error}=await sb.rpc("join_room",{p_map:P.map});if(error)throw error;room=data}this.room=room;
     const {data:rows}=await sb.from("seat_claims").select("*").eq("room_id",room).gt("updated_at",new Date(Date.now()-90e3).toISOString());
     for(const r of rows||[])this.row(r);
     this.sub=sb.channel("room:"+room).on("postgres_changes",{event:"*",schema:"public",table:"seat_claims",filter:"room_id=eq."+room},e=>{
@@ -803,7 +832,7 @@ const Presence={
   async profile(){if(!this.online||P.seat<0)return;const st=myStats();try{await this.sb.rpc("set_profile",{p_dream:(P.dream||"").slice(0,30),p_streak:st.streak,p_hours:st.hours,p_sessions:st.sess})}catch(e){}},
   cnt:{},
   async counts(){const c=Object.fromEntries(ROOMS.map(r=>[r,0]));
-    if(this.online){try{const {data}=await this.sb.from("seat_claims").select("room_id").gt("updated_at",new Date(Date.now()-90e3).toISOString());for(const r of data||[]){const m=String(r.room_id).split("-")[0];if(m in c)c[m]++}}catch(e){}}
+    if(this.online){try{const {data}=await this.sb.from("seat_claims").select("room_id").gt("updated_at",new Date(Date.now()-90e3).toISOString());this.rc={};for(const r of data||[]){const m=String(r.room_id).split("-")[0];if(m in c)c[m]++;this.rc[r.room_id]=(this.rc[r.room_id]||0)+1}}catch(e){}}
     else c[P.map]=this.peers.size+(P.seat>=0?1:0);
     this.cnt=c;return c},
   row(r){if(!r||r.user_id===this.uid)return;for(const[k,v]of this.peers)if(v.seat===r.seat&&k!==r.user_id)this.peers.delete(k);
@@ -866,7 +895,7 @@ async function sit(i){seating();if(occ[i]&&occ[i].kind!=="me"){msg("m_taken");re
   sel=i;profFor=-1;setupOpen=false;saveP();msg("m_sat",{s:seatName(i)});Presence.push();Presence.profile();changed();Map3D.focus?.(i);if(!P.city&&!P.mine){Map3D.wantEye=true;Map3D.setEye?.(true)}}
 function leave(){if(S.phase==="exam")stopExam();else if(S.phase==="focus"||S.phase==="paused")finish(false);P.seat=-1;P.solo=false;saveP();msg("m_left");Presence.leave();Map3D.setEye?.(false);changed()}
 function toggleSolo(){if(P.seat<0)return;if(!P.solo){const busy=SEATS[P.seat].nb.some(j=>occ[j]&&occ[j].kind!=="sample");if(busy){msg("m_soloNo");return}P.solo=true;msg("m_soloOn");track("solo_on")}else{P.solo=false;msg("m_soloOff")}saveP();Presence.push();changed()}
-$("b-sit").onclick=()=>sit(sel);$("b-auto").onclick=()=>{autoSeat()};$("b-leave").onclick=$("b-stand").onclick=whereTo;$("b-solo").onclick=toggleSolo;
+$("b-sit").onclick=()=>sit(sel);$("b-auto").onclick=()=>{autoSeat()};$("b-leave").onclick=whereTo;$("b-stand").onclick=()=>P.mine?homeSit(false):whereTo();$("b-solo").onclick=toggleSolo;
 function closeCard(){const c=$("bcard");c.hidden=true;c.className="bcard";Music.sync()}
 function whereTo(){const c=$("bcard");c.className="bcard mid";c.hidden=false;
   c.innerHTML=`<button type="button" class="x" aria-label="close">✕</button><h3>${esc(t("whereTo"))}</h3><div class="three"><button type="button" data-w="seat"><span>🪑</span>${esc(t("chSeat"))}</button><button type="button" data-w="home"><span>🏠</span>${esc(t("chHome"))}</button><button type="button" data-w="town"><span>🗺️</span>${esc(t("chTown"))}</button></div>`;
@@ -889,15 +918,16 @@ function openCard(k){if(!k)return;if(k.startsWith("lock:")){msg("m_cityLocked",{
   const id=k==="my"?"my":k.startsWith("m:")?k.slice(2):null;if(!id||(id!=="my"&&!MAPS[id]))return;$("places").hidden=true;
   const c=$("bcard");c.className="bcard";c.hidden=false;c.dataset.k=k;
   if(!isOpen(id)){const nu=nextUnlock(),pct=nu&&nu.id===id?nu.pct:Math.min(100,doneMin()/UNLOCK[id]*100);
-    c.innerHTML=`<button type="button" class="x" aria-label="close">✕</button>${photo(id)}<h3>🔒 ${esc(t(MAPS[id].name))}</h3><p>${esc(t(MAPS[id].name+"Sub"))}</p><p class="live">● ${esc(t("nowStudying",{n:placeN(id)}))}</p><p style="margin-top:10px;color:var(--ink);font-weight:700">${esc(t("unlockLeft",{left:leftFor(id)}))}</p><div class="ubar"><i style="width:${pct.toFixed(0)}%"></i></div><button type="button" class="btn go" disabled>🔒 ${esc(t("lockedBtn"))}</button>`;
+    c.innerHTML=`<button type="button" class="x" aria-label="close">✕</button>${photo(id)}<h3>🔒 ${crownOf(id)}${esc(t(MAPS[id].name))}</h3>${PREMIUM_ROOMS.includes(id)?`<p class="pmtag">${esc(t("pmCard"))}</p>`:""}<p>${esc(t(MAPS[id].name+"Sub"))}</p><p class="live">● ${esc(t("nowStudying",{n:placeN(id)}))}</p><p style="margin-top:10px;color:var(--ink);font-weight:700">${esc(t("unlockLeft",{left:leftFor(id)}))}</p><div class="ubar"><i style="width:${pct.toFixed(0)}%"></i></div><button type="button" class="btn go" disabled>🔒 ${esc(t("lockedBtn"))}</button>`;
     c.querySelector(".x").onclick=closeCard;return}
-  const draw=()=>{const st=Music.station(id);c.innerHTML=`<button type="button" class="x" aria-label="close">✕</button>${photo(id)}<h3>${esc(t(id==="my"?"mapMy":MAPS[id].name))}</h3><p>${esc(t(id==="my"?"myCityCard":MAPS[id].name+"Sub"))}</p>`+
-    (id==="my"?"":`<p class="live">● ${esc(t("nowStudying",{n:placeN(id)}))}</p>`)+`<p style="margin-top:8px">${esc(t("musicHere"))}</p><button type="button" class="mu" title="${esc(t("musicHere"))}">♪ ${esc(st==="off"?t("musicOff"):t("st_"+st))} ▸</button><p style="margin-top:10px;color:var(--ink);font-weight:700">${esc(t("enterQ"))}</p>`+(id==="my"?`<button type="button" class="btn main go">${esc(t("enterBtn"))}</button>`:`<button type="button" class="btn main go q">⚡ ${esc(t("quickEnter"))}</button><button type="button" class="btn go2">${esc(t("enterPick"))}</button>`);
+  const draw=()=>{const st=Music.station(id);c.innerHTML=`<button type="button" class="x" aria-label="close">✕</button>${photo(id)}<h3>${id==="my"?"":crownOf(id)}${esc(t(id==="my"?"mapMy":MAPS[id].name))}</h3>${PREMIUM_ROOMS.includes(id)?`<p class="pmtag">${esc(t("pmCard"))}</p>`:""}<p>${esc(t(id==="my"?"myCityCard":MAPS[id].name+"Sub"))}</p>`+
+    (id==="my"?"":`<p class="live">● ${esc(t("nowStudying",{n:placeN(id)}))}</p>`)+`<p style="margin-top:8px">${esc(t("musicHere"))}</p><button type="button" class="mu" title="${esc(t("musicHere"))}">♪ ${esc(st==="off"?t("musicOff"):t("st_"+st))} ▸</button>${id!=="my"&&Presence.online?roomPicker(id):""}<p style="margin-top:10px;color:var(--ink);font-weight:700">${esc(t("enterQ"))}</p>`+(id==="my"?`<button type="button" class="btn main go">${esc(t("enterBtn"))}</button>`:`<button type="button" class="btn main go q">⚡ ${esc(t("quickEnter"))}</button><button type="button" class="btn go2">${esc(t("enterPick"))}</button>`);
     const go=q=>{c.hidden=true;quickAfter=!!q;if(Map3D.enter)Map3D.enter(k);else if(id==="my")goPlace("my");else switchMap(id)};
+    c.querySelectorAll("[data-rn]").forEach(b=>b.onclick=()=>{P.roomPick=P.roomPick||{};P.roomPick[id]=+b.dataset.rn;saveP();draw()});
     c.querySelector(".x").onclick=closeCard;c.querySelector(".mu").onclick=()=>{Music.next(id);draw()};c.querySelector(".go").onclick=()=>go(id!=="my");const g2=c.querySelector(".go2");if(g2)g2.onclick=()=>go(false)};
   draw();Music.play(Music.station(id))}
 function renderPlaces(){const el=$("places"),nOpen=ROOMS.filter(isOpen).length;
-  el.innerHTML=`<h3>${esc(t("allPlaces"))} ${ROOMS.length}<small>${esc(t("openLocked",{o:nOpen,l:ROOMS.length-nOpen}))}</small></h3><div class="pg">`+[...ROOMS,"my"].map(id=>{const op=isOpen(id);return`<button type="button" class="${op?"":"lock"}" data-k="${id==="my"?"my":"m:"+id}">${photo(id)}<b>${esc(t(id==="my"?"mapMy":MAPS[id].name))}</b><small>${id==="my"?esc(t("mapMySub")):op?"● "+esc(t("peopleN",{n:placeN(id)})):"🔒 "+esc(t("leftShort",{left:leftFor(id)}))}</small></button>`}).join("")+"</div>";
+  el.innerHTML=`<h3>${esc(t("allPlaces"))} ${ROOMS.length}<small>${esc(t("openLocked",{o:nOpen,l:ROOMS.length-nOpen}))}</small></h3><div class="pg">`+[...ROOMS,"my"].map(id=>{const op=isOpen(id);return`<button type="button" class="${op?"":"lock"}" data-k="${id==="my"?"my":"m:"+id}">${photo(id)}<b>${id==="my"?"":crownOf(id)}${esc(t(id==="my"?"mapMy":MAPS[id].name))}</b><small>${id==="my"?esc(t("mapMySub")):op?"● "+esc(t("peopleN",{n:placeN(id)})):"🔒 "+esc(t("leftShort",{left:leftFor(id)}))}</small></button>`}).join("")+"</div>";
   el.querySelectorAll("button").forEach(b=>b.onclick=()=>openCard(b.dataset.k))}
 $("b-places").onclick=()=>{const el=$("places");if(el.hidden){renderPlaces();$("bcard").hidden=true}el.hidden=!el.hidden};
 $("b-home").onclick=()=>goPlace("my");$("b-back").onclick=()=>{closeCard();goPlace("city")};$("b-info").onclick=$("placeChip").onclick=()=>{$("drawer").hidden=!$("drawer").hidden};
@@ -941,7 +971,7 @@ function renderCountdown(){
   const up=P.exams.filter(e=>daysTo(e.date)>=0).sort((a,b)=>a.date<b.date?-1:1)[0];
   $("cdcard").innerHTML=up?`<a class="cd" href="#exam"><span>${esc(up.name)}${esc(t("cdLeft"))}</span><b>${daysTo(up.date)?esc(t("cdDays",{n:daysTo(up.date)})):esc(t("cdToday"))}</b></a>`:`<a class="cd" href="#exam"><span>${esc(t("cdNone"))}</span><span class="btn" style="display:inline-grid;place-items:center">${esc(t("cdAdd"))}</span></a>`}
 /* the timer only appears once you sit at a study seat (or while a session is running) */
-function timerVis(){const seated=P.seat>=0&&!P.city&&!P.mine,show=S.phase!=="idle"||(seated&&setupOpen);$("timer").hidden=!show;$("timerHint").hidden=show;$("hudL").hidden=!show;$("sessBar").hidden=!(seated&&S.phase==="idle"&&!setupOpen);
+function timerVis(){updateMenu();const seated=(P.seat>=0&&!P.city&&!P.mine)||(!!P.mine&&!!P.homeSit),show=S.phase!=="idle"||(seated&&setupOpen);$("timer").hidden=!show;$("timerHint").hidden=show;$("hudL").hidden=!show;$("sessBar").hidden=!(seated&&S.phase==="idle"&&!setupOpen);
   const n=P.city?ROOMS.reduce((a,id)=>a+(Presence.cnt?.[id]||0)+Ambient.estimate(id),0):P.mine?0:occ.filter(Boolean).length;
   $("placeChip").textContent=P.city?`📍 ${t("mapCity")} · ${t("nowStudying",{n})}`:P.mine?`🏠 ${t("mapMy")}`:`${PLACE_EM[P.map]||"📍"} ${t(MAP.name)} · ${t("peopleN",{n})}`;
   $("b-back").hidden=!!P.city;$("dock").hidden=$("mini").hidden=!P.city;if(!P.city)$("places").hidden=true}
@@ -972,9 +1002,10 @@ const MC=Object.assign({items:[],inv:{},akari:0,seeded:false,nk:1},store.get("my
 const saveMC=()=>store.set("mycity",MC);
 if(!MC.seeded){MC.akari=500+Math.floor(sessions.reduce((a,s)=>a+s.min,0));MC.inv={tree:2,lamp:2,bench:1,flower:3,path:8};MC.seeded=true;saveMC()}
 const itemName=k=>t("it_"+k);
-function renderAkari(){const el=$("akari");if(el)el.innerHTML=`✨ <b>${MC.akari.toLocaleString()}</b> ${esc(t("akari"))}`}
-function openShop(){const d=$("shop");$("shopGrid").innerHTML=Object.entries(CATALOG).map(([k,[pr,w,dd,em]])=>`<button type="button" class="it" data-buy="${k}" ${MC.akari<pr?"disabled":""}><span class="em">${em}</span><b>${esc(itemName(k))}</b><small>${w}×${dd}</small><em>✨ ${pr}</em></button>`).join("");
-  $("shopAk").innerHTML=`✨ <b>${MC.akari.toLocaleString()}</b> ${esc(t("akari"))}`;d.showModal()}
+function renderAkari(){const el=$("akari");if(el)el.innerHTML=`✨ <b>${MC.akari.toLocaleString()}</b> ${esc(t("akari"))}`;const w=$("wallet");if(w)w.innerHTML=`<span title="${esc(t("streak"))}">🔥${myStats().streak}</span><span title="${esc(t("akari"))}">✨${MC.akari.toLocaleString()}</span><span title="${esc(t("coins"))}">🪙${(MC.coins||0).toLocaleString()}</span>`}
+$("wallet").onclick=()=>openStore("shop");
+function openShop(){const d=$("shop");renderStore();$("shopGrid").innerHTML=Object.entries(CATALOG).map(([k,[pr,w,dd,em]])=>`<button type="button" class="it" data-buy="${k}" ${MC.akari<pr?"disabled":""}><span class="em">${em}</span><b>${esc(itemName(k))}</b><small>${w}×${dd}</small><em>✨ ${pr}</em></button>`).join("");
+  d.showModal()}
 function openInv(){const d=$("inv"),list=Object.entries(MC.inv).filter(([,n])=>n>0);
   $("invGrid").innerHTML=list.length?list.map(([k,n])=>`<button type="button" class="it" data-put="${k}"><span class="em">${CATALOG[k][3]}</span><b>${esc(itemName(k))}</b><em>×${n}</em></button>`).join(""):`<p class="note">${esc(t("invEmpty"))}</p>`;d.showModal()}
 $("shopGrid").addEventListener("click",e=>{const b=e.target.closest("[data-buy]");if(!b)return;const k=b.dataset.buy,pr=CATALOG[k][0];if(MC.akari<pr)return;
@@ -1001,7 +1032,7 @@ const Friends={handle:"",invited:0,list:[],ids:new Set(),ready:false,
   link(){return location.origin+location.pathname+"?f="+this.handle},
   hc:new Map(),
   handleOf(uid){if(!this.ready||!uid)return"";if(this.hc.has(uid))return this.hc.get(uid);this.hc.set(uid,"");this.rpc("handle_of",{p_user:uid}).then(({data})=>{if(data){this.hc.set(uid,data);renderProf()}},()=>{});return""},
-  async gift(uid){if(MC.akari<5){msg("gift_poor");return}const r=(await this.rpc("send_gift",{p_user:uid})).data;if(r==="ok"){MC.akari-=5;saveMC();renderAkari();msg("gift_sent")}else msg(r==="limit"?"gift_limit":"gift_no")},
+  async gift(uid){if(MC.akari<5){msg("gift_poor");return}const r=(await this.rpc("send_gift",{p_user:uid})).data;if(r==="ok"){MC.akari-=5;P.giftsSent=(P.giftsSent||0)+1;saveP();saveMC();renderAkari();msg("gift_sent")}else msg(r==="limit"?"gift_limit":"gift_no")},
   render(){const el=$("friends");
     if(!this.ready){el.innerHTML=`<h3>${esc(t("frTitle"))}</h3><p class="note">${esc(t(Presence.online?"frLoading":"frOffline"))}</p>`;return}
     const where=f=>f.map_id?`${PLACE_EM[f.map_id]||"📍"} ${t(MAPS[f.map_id]?.name||"mapCity")} · ${f.phase==="focus"?t("frFocusing",{m:f.since?Math.max(1,Math.floor((now()-Date.parse(f.since))/60e3)):0}):t("frThere")}`:t("frOffline2");
@@ -1030,6 +1061,96 @@ $("friends").addEventListener("click",e=>{const b=e.target.closest("button[data-
 {const f=new URLSearchParams(location.search).get("f");if(f&&/^@?[a-z0-9_]{3,15}$/i.test(f)){store.set("invite",f.replace(/^@/,"").toLowerCase());history.replaceState(null,"",location.pathname+location.hash)}}
 /* friend boost: every minute you focus while a friend focuses in the same room counts double */
 setInterval(()=>{if(S.phase!=="focus"||!Friends.ids.size)return;for(const p of Presence.peers.values())if(Friends.ids.has(p.id)&&p.phase==="focus"&&p.seat>=0){S.fm=(S.fm||0)+1;saveS();return}},60e3);
+/* ---------- My Home desk, the right-side menu and the calendar ---------- */
+function homeSit(v){if(v&&!P.mine)return;if(v)P.qHomeSat=true;if(!v&&(S.phase==="focus"||S.phase==="paused"))finish(false);P.homeSit=!!v;setupOpen=false;saveP();Map3D.homeSit?.(P.homeSit);msg(v?"hm_sat":"hm_stood");changed()}
+function updateMenu(){renderAkari();const seatedRoom=P.seat>=0&&!P.city&&!P.mine,seated=seatedRoom||(P.mine&&P.homeSit),o=$("m-out");o.hidden=!!P.city;o.querySelector("b").textContent=t(seated?"mnStand":"mnOut");o.querySelector("span").textContent=seated?"🧍":"🚪";
+  $("qDot").hidden=!(()=>{try{return Quests.claimable()}catch(e){return false}})()}
+$("m-out").onclick=()=>{if(P.mine){if(P.homeSit)homeSit(false);else goPlace("city")}else if(P.seat>=0)whereTo();else goPlace("city")};
+$("m-timer").onclick=()=>{const seated=(P.seat>=0&&!P.city&&!P.mine)||(P.mine&&P.homeSit);
+  if(S.phase!=="idle"){window.setFold?.(false);return}
+  if(seated){setupOpen=true;window.setFold?.(false);timerVis();renderTimer();return}
+  if(P.mine){homeSit(true);setupOpen=true;timerVis();renderTimer();return}
+  if(P.city){msg("hm_timerTown");$("b-places").click();return}
+  quickAfter=false;if(autoSeat()){setupOpen=true;setTimeout(()=>{timerVis();renderTimer()},400)}};
+$("m-store").onclick=()=>openStore("shop");$("m-quest").onclick=()=>openQuests();$("m-cal").onclick=()=>openCal();
+/* ---------- premium (payments not built yet: everything is free during the test) ---------- */
+const PREMIUM_ROOMS=["obs","roof"];
+const Premium={html(){return`<div class="prem"><p class="big2">👑 ${esc(t("pmTitle"))}</p><p class="note">${esc(t("pmFree"))}</p><ul class="pmlist">${["pm1","pm2","pm3","pm4"].map(k=>`<li>${esc(t(k))}</li>`).join("")}</ul><button type="button" class="btn main" disabled>${esc(t("pmSoon"))}</button></div>`}};
+/* choose a room number (several "servers" of the same building), or let the app pick */
+function roomPicker(id){const rc=Presence.rc||{},ns=Object.keys(rc).filter(r=>r.startsWith(id+"-")).map(r=>+r.split("-")[1]),mx=Math.max(1,...ns)+1,pick=(P.roomPick||{})[id]||0;
+  return`<p style="margin-top:8px">${esc(t("rmTitle"))}</p><div class="rooms">`+[0,...Array.from({length:Math.min(mx,6)},(_,k)=>k+1)].map(n=>`<button type="button" data-rn="${n}" aria-pressed="${pick===n}">${n?esc(t("rmN",{n}))+`<small>${rc[id+"-"+n]||0}</small>`:esc(t("rmAuto2"))}</button>`).join("")+`</div>`}
+const crownOf=id=>PREMIUM_ROOMS.includes(id)?"👑 ":"";
+let storeTab="shop";
+function openStore(tab){storeTab=tab||"shop";openShop()}
+/* the closet: hats and glasses, bought with lights or coins, opened by quest chapter 1 */
+const WEAR={hat:[["","wNone",0,""],["beret","wBeret",80,"akari"],["knit","wKnit",120,"akari"],["straw","wStraw",150,"akari"],["crown","wCrown",50,"coins"]],glasses:[["","wNone",0,""],["round","wRound",60,"akari"],["star","wStar",30,"coins"]]};
+const WEAR_EM={beret:"🧑‍🎨",knit:"🧶",straw:"👒",crown:"👑",round:"👓",star:"⭐"};
+function renderStore(){
+  $("storeTabs").innerHTML=["shop","closet","coins","premium"].map(k=>`<button type="button" data-st="${k}" aria-pressed="${storeTab===k}">${esc(t("st"+k))}</button>`).join("");
+  $("tabShop").hidden=storeTab!=="shop";const o=$("tabOther");o.hidden=storeTab==="shop";
+  $("shopAk").innerHTML=`✨ <b>${MC.akari.toLocaleString()}</b> 🪙 <b>${(MC.coins||0).toLocaleString()}</b>`;
+  if(storeTab==="closet"){if(!P.closetOpen){o.innerHTML=`<p class="note">${esc(t("clLocked"))}</p><button type="button" class="btn main" data-go="quests">📜 ${esc(t("mnQuest"))}</button>`;return}
+    const av=AV(),own=new Set(MC.owned||[]);
+    o.innerHTML=`<canvas id="clPrev" width="240" height="288" style="width:120px;display:block;margin:0 auto"></canvas>`+["hat","glasses"].map(slot=>`<h4 class="clh">${esc(t(slot==="hat"?"clHat":"clGlasses"))}</h4><div class="items3">`+WEAR[slot].map(([k,n,pr,cur])=>{const has=!k||own.has(k),on=(av[slot]||"")===k;
+      return`<button type="button" class="it${on?" on":""}" data-wear="${slot}:${k}"><span class="em">${k?WEAR_EM[k]:"🚫"}</span><b>${esc(t(n))}</b><em>${on?esc(t("clOn")):has?esc(t("clWear")):(cur==="coins"?"🪙 ":"✨ ")+pr}</em></button>`}).join("")+`</div>`).join("");
+    drawChibi($("clPrev"),av,P.color);return}
+  if(storeTab==="coins"){o.innerHTML=`<p class="big2">🪙 ${(MC.coins||0).toLocaleString()}</p><p class="note">${esc(t("coinHelp"))}</p><div class="items3">${[100,550,1200].map(n=>`<button type="button" class="it" disabled><span class="em">🪙</span><b>${n}</b><em>${esc(t("soon"))}</em></button>`).join("")}</div>`;return}
+  if(storeTab==="premium"){o.innerHTML=Premium.html();return}}
+$("storeTabs").addEventListener("click",e=>{const b=e.target.closest("[data-st]");if(b){storeTab=b.dataset.st;renderStore()}});
+$("tabOther").addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g){$("shop").close();openQuests();return}
+  const b=e.target.closest("[data-wear]");if(!b)return;const [slot,k]=b.dataset.wear.split(":"),it=WEAR[slot].find(x=>x[0]===k),own=new Set(MC.owned||[]);
+  if(k&&!own.has(k)){const [, ,pr,cur]=it;const have=cur==="coins"?(MC.coins||0):MC.akari;if(have<pr){msg(cur==="coins"?"clPoorCoin":"clPoor");return}
+    if(!confirm(t("clBuyQ",{n:t(it[1]),p:(cur==="coins"?"🪙":"✨")+pr})))return;if(cur==="coins")MC.coins-=pr;else MC.akari-=pr;MC.owned=[...own,k];saveMC();renderAkari()}
+  P.avatar={...AV(),[slot]:k};saveP();msg("clChanged");renderStore();Map3D.update?.();if(P.city||P.mine)rebuild3D()});
+/* ---------- Tomoru's quest book: chapters of 4 quests, each with a reward, and a chapter bonus ---------- */
+const Quests={
+  CH:[{id:1,name:"qc1",bonus:{akari:30,closet:1},qs:[
+        {id:"first",text:"q1_first",goal:1,get:()=>sessions.length,akari:20},
+        {id:"home",text:"q1_home",goal:1,get:()=>P.qHomeSat?1:0,akari:15},
+        {id:"decor",text:"q1_decor",goal:1,get:()=>MC.items.length,akari:20},
+        {id:"exam",text:"q1_exam",goal:1,get:()=>P.exams.length,akari:20}]},
+      {id:2,name:"qc2",bonus:{akari:50,coins:10},qs:[
+        {id:"hour",text:"q2_hour",goal:60,get:()=>doneMin(),akari:40},
+        {id:"streak2",text:"q2_streak",goal:2,get:()=>myStats().streak,akari:40},
+        {id:"friend",text:"q2_friend",goal:1,get:()=>Math.max(Friends.ids.size,P.qFriend?1:0),akari:40},
+        {id:"gift",text:"q2_gift",goal:1,get:()=>P.giftsSent||0,akari:30}]},
+      {id:3,name:"qc3",bonus:{akari:120,coins:20},qs:[
+        {id:"five",text:"q3_five",goal:300,get:()=>doneMin(),akari:80},
+        {id:"streak5",text:"q3_streak",goal:5,get:()=>myStats().streak,akari:80},
+        {id:"open5",text:"q3_open",goal:5,get:()=>ROOMS.filter(id=>!(UNLOCK[id]>0)||doneMin()>=UNLOCK[id]).length,akari:60},
+        {id:"rooms3",text:"q3_rooms",goal:3,get:()=>new Set(sessions.map(s=>s.map).filter(m=>m&&m!=="my")).size,akari:60}]}],
+  view:null,
+  st(){P.qc=P.qc||{};P.qb=P.qb||{};return P},
+  done(q){return Math.min(q.get()||0,q.goal)>=q.goal},
+  chOpen(c){return c.id===1||!!this.st().qb[c.id-1]},
+  claimable(){this.st();return this.CH.some(c=>this.chOpen(c)&&(c.qs.some(q=>this.done(q)&&!P.qc[c.id+"-"+q.id])||(!P.qb[c.id]&&c.qs.every(q=>P.qc[c.id+"-"+q.id]))))},
+  cur(){this.st();return(this.CH.find(c=>!P.qb[c.id])||this.CH[this.CH.length-1]).id},
+  open(){this.view=this.cur();this.render();$("quests").showModal()},
+  render(){const st=this.st(),c=this.CH.find(x=>x.id===this.view),all=c.qs.every(q=>st.qc[c.id+"-"+q.id]),left=c.qs.filter(q=>!st.qc[c.id+"-"+q.id]).length;
+    const say=st.qb[c.id]?t("qSayDone"):all?t("qSayBonus"):left===4&&c.id===1?t("qSayHi"):t("qSayLeft",{n:left});
+    $("qBody").innerHTML=`<div class="qtop"><div class="tf">${tomoruSVG("happy")}</div><p>${esc(say)}</p></div>
+      <div class="qtabs">${this.CH.map(x=>`<button type="button" data-ch="${x.id}" aria-pressed="${x.id===c.id}" ${this.chOpen(x)?"":"disabled"}>${this.chOpen(x)?"":"🔒 "}${esc(t("qChNo",{n:x.id}))}</button>`).join("")}</div>
+      <div class="qch"><b>${esc(t(c.name))}</b><small>${esc(t("qProg",{d:c.qs.length-left,n:c.qs.length}))}</small></div>`+
+      c.qs.map(q=>{const v=Math.min(q.get()||0,q.goal),ok=v>=q.goal,got=st.qc[c.id+"-"+q.id];
+        return`<div class="q"><span><b>${esc(t(q.text,{n:q.goal}))}</b><br><small>${q.goal>1?esc(q.goal>=60&&q.id!=="streak2"&&q.id!=="streak5"?hmFmt(v)+" / "+hmFmt(q.goal):v+" / "+q.goal):""}</small></span>
+          <span class="rw"><em>✨${q.akari}</em>${got?`<span class="done">✓ ${esc(t("qGot"))}</span>`:ok?`<button type="button" data-claim="${q.id}">${esc(t("qClaim"))}</button>`:""}</span>
+          <span class="qbar"><span class="fill" style="width:${(v/q.goal*100).toFixed(0)}%"></span></span></div>`}).join("")+
+      `<div class="qbonus"><span>🎁 ${esc(t("qBonus"))}：${c.bonus.akari?"✨"+c.bonus.akari:""}${c.bonus.coins?" 🪙"+c.bonus.coins:""}${c.bonus.closet?" ・"+esc(t("qBonusCloset")):""}</span>${st.qb[c.id]?`<span class="done">✓ ${esc(t("qGot"))}</span>`:`<button type="button" data-bonus="1" ${all?"":"disabled"}>${esc(t("qClaim"))}</button>`}</div>`},
+  claim(id){const c=this.CH.find(x=>x.id===this.view),q=c.qs.find(x=>x.id===id);if(!q||!this.done(q)||P.qc[c.id+"-"+id])return;P.qc[c.id+"-"+id]=true;MC.akari+=q.akari;saveMC();saveP();renderAkari();msg("qGotMsg",{n:q.akari});this.render();updateMenu()},
+  bonus(){const c=this.CH.find(x=>x.id===this.view);if(P.qb[c.id]||!c.qs.every(q=>P.qc[c.id+"-"+q.id]))return;P.qb[c.id]=true;MC.akari+=c.bonus.akari||0;MC.coins=(MC.coins||0)+(c.bonus.coins||0);if(c.bonus.closet)P.closetOpen=true;
+    saveMC();saveP();renderAkari();msg(c.bonus.closet?"qClosetOpen":"qBonusMsg");this.render();updateMenu()}};
+$("qBody").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.ch){Quests.view=+b.dataset.ch;Quests.render()}else if(b.dataset.claim)Quests.claim(b.dataset.claim);else if(b.dataset.bonus)Quests.bonus()});
+$("quests").addEventListener("click",e=>{if(e.target.closest(".close")||e.target===$("quests"))$("quests").close()});
+function openQuests(){Quests.open()}
+let calM=null;
+function openCal(){const d=new Date();calM=calM||{y:d.getFullYear(),m:d.getMonth()};renderCal();$("cal").showModal()}
+function renderCal(){const {y,m}=calM,first=new Date(y,m,1),days=new Date(y,m+1,0).getDate(),per={};for(const s of sessions){const k=dayKey(s.start);per[k]=(per[k]||0)+s.min}
+  const today=dayKey(now());let tot=0,act=0;const cells=[];for(let i=0;i<first.getDay();i++)cells.push(`<span></span>`);
+  for(let d=1;d<=days;d++){const k=dayKey(new Date(y,m,d)),v=per[k]||0;if(v){tot+=v;act++}const lv=!v?0:v<30?1:v<60?2:v<120?3:4;cells.push(`<span class="d l${lv}${k===today?" today":""}" title="${v}">${d}${v?`<small>${v>=60?Math.floor(v/60)+t("unitHShort"):v+t("unitMin")}</small>`:""}</span>`)}
+  $("calMon").textContent=t("calMon",{y,m:m+1});$("calSum").textContent=t("calSum",{d:act,t:hmFmt(tot),s:myStats().streak});
+  $("calGrid").innerHTML=t("calWeek").split("|").map(w=>`<span class="w">${esc(w)}</span>`).join("")+cells.join("")}
+$("calPrev").onclick=()=>{calM.m--;if(calM.m<0){calM.m=11;calM.y--}renderCal()};$("calNext").onclick=()=>{calM.m++;if(calM.m>11){calM.m=0;calM.y++}renderCal()};
+$("cal").addEventListener("click",e=>{if(e.target.closest(".close")||e.target===$("cal"))$("cal").close()});
 /* reward card after a focus session */
 function showReward(m,gain,sn){const el=$("reward"),tot=doneMin(),was=tot-m,opened=ROOMS.filter(id=>UNLOCK[id]>0&&was<UNLOCK[id]&&tot>=UNLOCK[id]),nu=nextUnlock(tot);
   const unl=opened.map(id=>`<p class="ru">🎉 ${esc(t("unlockedNow",{name:PLACE_EM[id]+" "+t(MAPS[id].name)}))}</p>`).join("");
@@ -1088,10 +1209,10 @@ const Travel=(()=>{
       el.classList.remove("out");el.hidden=false;shownAt=now();t0=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(draw)},
     async end(){if(!el||el.hidden)return;const wait=1500-(now()-shownAt);if(wait>0)await new Promise(r=>setTimeout(r,wait));el.classList.add("out");setTimeout(()=>{el.hidden=true;cancelAnimationFrame(raf)},460)}}})();
 async function rebuild3D(){Map3D.destroy?.();Map3D.destroy=null;renderMaps();changed();await build3D()}
-async function goPlace(k){if((k==="city"?P.city:P.mine)||switching)return;switching=true;try{P.city=k==="city";P.mine=k==="my";sel=-1;saveP();if(P.city)await Presence.counts();await rebuild3D()}finally{switching=false}}
+async function goPlace(k){if((k==="city"?P.city:P.mine)||switching)return;if(P.homeSit&&k!=="my")homeSit(false);switching=true;try{P.city=k==="city";P.mine=k==="my";sel=-1;saveP();if(P.city)await Presence.counts();await rebuild3D()}finally{switching=false}}
 /* moving rooms keeps the timer running; only the seat is given up */
 let switching=false;
-async function switchMap(id){if(!MAPS[id]||switching||(id===P.map&&!P.city&&!P.mine))return;
+async function switchMap(id){if(!MAPS[id]||switching||(id===P.map&&!P.city&&!P.mine))return;if(P.homeSit)homeSit(false);
   if(!isOpen(id)){openCard("m:"+id);return}
   const sitNow=()=>{if(quickAfter){quickAfter=false;setTimeout(()=>{if(P.seat<0)autoSeat()},400)}};
   if(id===P.map){switching=true;Travel.start(id);try{P.city=P.mine=false;saveP();await rebuild3D();sitNow()}finally{switching=false;Travel.end()}return}
@@ -1262,6 +1383,18 @@ async function build3D(){
     mergeGeometries([cap(),fringe(),halfCyl(HR,HR-.03,.62,-.24,Math.PI*1.05)]),
     mergeGeometries([cap(),fringe(),new THREE.SphereGeometry(.11,12,10).translate(0,.3,.1)])].map(HK);
   const hairs=HAIR.map(g=>inst(g,TM("#ffffff",{side:THREE.DoubleSide})));
+  /* closet: hats and glasses, drawn around the head centre */
+  const WEAR_GEO={
+    beret:()=>mergeGeometries([new THREE.SphereGeometry(.31,22,12).scale(1.22,.36,1.18).rotateZ(.14).translate(.03,.3,.02),new THREE.CylinderGeometry(.02,.025,.06,8).translate(.04,.42,.02)]),
+    knit:()=>mergeGeometries([new THREE.SphereGeometry(.33,22,12,0,Math.PI*2,0,Math.PI*.5).scale(1.12,1.02,1.1).translate(0,.06,.01),new THREE.TorusGeometry(.33,.04,8,24).rotateX(Math.PI/2).scale(1.12,1,1.1).translate(0,.07,.01),new THREE.SphereGeometry(.075,10,8).translate(0,.42,.02)]),
+    straw:()=>mergeGeometries([new THREE.CylinderGeometry(.55,.56,.03,28).translate(0,.24,0),new THREE.CylinderGeometry(.27,.3,.18,22).translate(0,.34,0)]),
+    crown:()=>mergeGeometries([new THREE.CylinderGeometry(.19,.2,.1,16,1,true).translate(0,.38,0),...[0,1,2,3,4].map(k=>new THREE.ConeGeometry(.045,.1,6).translate(Math.sin(k/5*Math.PI*2)*.19,.48,Math.cos(k/5*Math.PI*2)*.19))]),
+    round:()=>mergeGeometries([-.126,.126].map(x=>new THREE.TorusGeometry(.068,.011,6,18).translate(x,-.027,-.3)).concat([new THREE.BoxGeometry(.11,.012,.012).translate(0,-.02,-.305)])),
+    star:()=>mergeGeometries([-.126,.126].map(x=>new THREE.CylinderGeometry(.08,.08,.012,5).rotateX(Math.PI/2).translate(x,-.027,-.3)).concat([new THREE.BoxGeometry(.11,.012,.012).translate(0,-.02,-.305)]))};
+  const WEAR_COL={beret:"#c8553d",knit:"#4a7ac8",straw:"#e8cf8a",crown:"#f2c14e",round:"#2a2a33",star:"#ff8ad0"};
+  const wearM={};for(const k in WEAR_GEO)wearM[k]=inst(WEAR_GEO[k](),TM(WEAR_COL[k],k==="crown"?{side:THREE.DoubleSide,emissive:"#5a4410"}:{side:THREE.DoubleSide}));
+  const wear=Object.values(wearM);
+  const wearOf=(p,h)=>{if(p.kind==="me")return[AV().hat||"",AV().glasses||""];if(p.kind==="sample"){const r=(h>>>17)%20;return[r<2?"beret":r<4?"knit":r<5?"straw":"",(h>>>22)%9===0?"round":""]}return["",""]};
   /* desk things: open book or a laptop, a stack of books, and a little lantern */
   const books=inst(new THREE.BoxGeometry(.42,.03,.3),M("#f3ead8"));
   const scr=document.createElement("canvas");scr.width=128;scr.height=80;{const g=scr.getContext("2d");g.fillStyle="#f4f6fb";g.fillRect(0,0,128,80);g.fillStyle="#3b6fd8";g.fillRect(0,0,128,9);g.fillStyle="#c9d2e4";for(let y=16;y<74;y+=8)g.fillRect(10,y,30+((y*37)%70),3);g.fillStyle="#ffcf86";g.fillRect(84,18,34,22)}
@@ -1304,7 +1437,7 @@ async function build3D(){
     const cloth=TM(P.color||CLOTH[0]),skinM=TM(AV_SKIN[av.skin],{emissive:"#4a362c"}),pantsM=TM("#4f5d86"),shoeM=TM("#6a4a3a");
     const add=(geo,mat,x,y,z)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);g.add(m);return m};
     add(bodies.geometry,cloth,0,0,0);add(new THREE.CylinderGeometry(.155,.17,.14,14),pantsM,0,.56,0);add(heads.geometry,skinM,0,1.23,0);
-    add(HAIR[av.hair],TM(AV_HC[av.hc],{side:THREE.DoubleSide}),0,1.23,0);
+    add(HAIR[av.hair],TM(AV_HC[av.hc],{side:THREE.DoubleSide}),0,1.23,0);for(const k of[av.hat,av.glasses])if(k&&wearM[k])add(wearM[k].geometry,wearM[k].material,0,1.23,0);
     for(const m of[whites,eyes,shine,mouths,cheeks])add(m.geometry,m.material,0,1.23,0);
     const lim2=[-1,1].map(sx=>{const pv=new THREE.Group();pv.position.set(sx*.08,.5,0);g.add(pv);const l=new THREE.Mesh(new THREE.CapsuleGeometry(.055,.2,4,8),skinM);l.position.y=-.24;pv.add(l);
       const sh=new THREE.Mesh(new THREE.SphereGeometry(.075,12,10).scale(1,.65,1.35),shoeM);sh.position.set(0,-.42,-.025);pv.add(sh);return pv});
@@ -1347,6 +1480,13 @@ async function build3D(){
       W.sitAt=i=>{const s=SEATS[i];W.walkTo(cl(s.x+.9*Math.sin(s.ry),lim[0]),cl(s.z+.9*Math.cos(s.ry),lim[1]));W.arrive=()=>{if(P.seat<0&&!occ[i])sit(i)}};
       W.syncSeat=()=>{const sat=P.seat>=0;if(sat){W.seat=P.seat;W.tx=null;W.arrive=null}else if(W.seat!=null&&SEATS[W.seat]){const s=SEATS[W.seat];W.x=cl(s.x+.9*Math.sin(s.ry),lim[0]);W.z=cl(s.z+.9*Math.cos(s.ry),lim[1]);W.ry=s.ry;W.seat=null;pose()}g.visible=blob.visible=!sat}}
   }
+  /* My Home: your character sits at the outdoor desk while you study there */
+  if(MY&&my){const av=AV(),g=new THREE.Group(),cloth=M(P.color||CLOTH[0]),skinM=M(AV_SKIN[av.skin],{emissive:"#4a362c"});scene.add(g);
+    const add=(geo,mat,x,y,z,rx=0)=>{const me=new THREE.Mesh(geo,mat);me.position.set(x,y,z);me.rotation.x=rx;g.add(me);return me};
+    add(bodies.geometry,cloth,0,0,0);add(heads.geometry,skinM,0,1.23,-.03);add(HAIR[av.hair],M(AV_HC[av.hc],{side:THREE.DoubleSide}),0,1.23,-.03);for(const k of[av.hat,av.glasses])if(k&&wearM[k])add(wearM[k].geometry,wearM[k].material,0,1.23,-.03);
+    for(const m of[whites,eyes,shine,mouths,cheeks])add(m.geometry,m.material,0,1.23,-.03);
+    for(const sx of[-1,1]){add(armsL.geometry,cloth,sx*.16,.82,-.13,1.4);add(handL.geometry,skinM,sx*.15,.8,-.29)}
+    g.position.set(my.desk.x,0,my.desk.z+.08);g.visible=!!P.homeSit;Map3D.homeSit=v=>{g.visible=v;home();request()}}
   /* minimap of the town: tap it to walk there */
   const mini=$("mini"),mg=mini.getContext("2d"),MX=x=>(x+60)*2.5,MZ=z=>(z+56)*2.5+40;let miniBase=null;
   if(CITY){const c=document.createElement("canvas");c.width=c.height=300;const g=c.getContext("2d");g.fillStyle="#7aa35a";g.fillRect(0,0,300,300);g.fillStyle="#4a86c0";g.fillRect(0,0,300,MZ(-45.2));
@@ -1363,11 +1503,12 @@ async function build3D(){
       place(chairBack,i,s,0,.8,.38+lean*.5,1,1,1,lean);place(chairLegs,i,s,0,0,.12);
       place(stems,i,s,.33,.79,s.bz-.12);place(shades,i,s,.33,.885,s.bz-.12);if(eyeOn&&shot()==="eye"&&i===P.seat){hide(stems,i);hide(shades,i)}
       shades.setColorAt(i,col.set(!p?LAMP.off:p.solo?LAMP.solo:lit?LAMP.focus:LAMP.break));
-      const PARTS=[bodies,heads,...hairs,books,cards,armsL,armsR,handL,handR,whites,eyes,shine,mouths,cheeks,lapBase,lapLid,lapScr,stack];
+      const PARTS=[bodies,heads,...hairs,...wear,books,cards,armsL,armsR,handL,handR,whites,eyes,shine,mouths,cheeks,lapBase,lapLid,lapScr,stack];
       if(p){const h=hash(p.id),hz=(brk?.1:-.03)+lean*.3,hy=1.23,lap=h%3===0;
         place(bodies,i,s,0,0,.08+lean*.6);bodies.setColorAt(i,col.set(p.color||CLOTH[h%8]));
         place(heads,i,s,0,hy,hz);heads.setColorAt(i,col.set(SKIN[(h>>>5)%5]));
         const av=p.kind==="me"&&P.avatar?AV():null,hs=av?av.hair:(h>>>3)%4;if(av)heads.setColorAt(i,col.set(AV_SKIN[av.skin]));hairs.forEach((m,k)=>{if(k===hs){place(m,i,s,0,hy,hz);m.setColorAt(i,col.set(av?AV_HC[av.hc]:hairCols[(h>>>8)%hairCols.length]))}else hide(m,i)});
+        {const [ha,gl]=wearOf(p,h);for(const k in wearM){if(k===ha||k===gl)place(wearM[k],i,s,0,hy,hz);else hide(wearM[k],i)}}
         const look=lit?-.015:0;place(whites,i,s,0,hy,hz);place(eyes,i,s,0,hy+look,hz,1,lit?.9:1,1);place(shine,i,s,0,hy+look,hz);
         place(mouths,i,s,0,hy,hz);place(cheeks,i,s,0,hy,hz);
         if(lit&&lap){place(lapBase,i,s,0,.79,s.bz+.04);place(lapLid,i,s,0,.9,s.bz-.09,1,1,1,-.28);place(lapScr,i,s,0,.9,s.bz-.0825,1,1,1,-.28);hide(books,i)}
@@ -1376,19 +1517,19 @@ async function build3D(){
         const skin=av?AV_SKIN[av.skin]:SKIN[(h>>>5)%5];
         for(const [m,hd,sx] of[[armsL,handL,-1],[armsR,handR,1]]){if(brk){place(m,i,s,sx*.22,.66,.12+lean);place(hd,i,s,sx*.22,.5,.12+lean)}else{place(m,i,s,sx*.16,.82,-.13,1,1,1,1.4);place(hd,i,s,sx*.15,.8,-.29)}m.setColorAt(i,col.set(p.color||CLOTH[h%8]));hd.setColorAt(i,col.set(skin))}
         if(p.solo)place(cards,i,s,-.3,.95,s.bz-.12);else hide(cards,i);
-        if(eyeOn&&shot()==="eye"&&i===P.seat)for(const m of[bodies,heads,...hairs,armsL,armsR,handL,handR,whites,eyes,shine,mouths,cheeks])hide(m,i);
+        if(eyeOn&&shot()==="eye"&&i===P.seat)for(const m of[bodies,heads,...hairs,...wear,armsL,armsR,handL,handR,whites,eyes,shine,mouths,cheeks])hide(m,i);
         /* nobody blocks the shot: people right next to a third-person camera step out of frame */
-        if(thirdP&&i!==P.seat&&Math.hypot(s.x-cpos.x,s.z-cpos.z)<Math.max(1.6,dMe-.15))for(const m of[bodies,heads,...hairs,armsL,armsR,handL,handR,whites,eyes,shine,mouths,cheeks,books,lapBase,lapLid,lapScr,cards])hide(m,i)}
+        if(thirdP&&i!==P.seat&&Math.hypot(s.x-cpos.x,s.z-cpos.z)<Math.max(1.6,dMe-.15))for(const m of[bodies,heads,...hairs,...wear,armsL,armsR,handL,handR,whites,eyes,shine,mouths,cheeks,books,lapBase,lapLid,lapScr,cards])hide(m,i)}
       else for(const m of PARTS)hide(m,i);
       if(eyeOn)hide(glow,i);else if(p&&!(!lit&&!p.solo)){place(glow,i,s,.1,.83,s.bz,1,1,1,-Math.PI/2);glow.setColorAt(i,col.set(p.solo&&!lit?"#5a3f8a":lit?"#ffb060":"#3f7a4a"))}else if(p){place(glow,i,s,.1,.83,s.bz,.7,.7,.7,-Math.PI/2);glow.setColorAt(i,col.set("#2f6a3a"))}else hide(glow,i)});
-    for(const m of[chairSeat,chairBack,chairLegs,bodies,heads,...hairs,books,shades,stems,glow,cards,armsL,armsR,handL,handR,whites,eyes,shine,mouths,cheeks,lapBase,lapLid,lapScr,stack]){m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true}
+    for(const m of[chairSeat,chairBack,chairLegs,bodies,heads,...hairs,...wear,books,shades,stems,glow,cards,armsL,armsR,handL,handR,whites,eyes,shine,mouths,cheeks,lapBase,lapLid,lapScr,stack]){m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true}
     for(const l of pts)l.intensity=l.userData.b+focusN*l.userData.k;
     if(!OUT){ring.visible=sel>=0&&!eyeOn;if(ring.visible)ring.position.set(SEATS[sel].x,.02,SEATS[sel].z)}
     {const m=totalMin(),on=!OUT&&P.seat>=0&&m>0;spr.visible=sprGlow.visible=on;if(on){const s=SEATS[P.seat],r=[.05,.07,.09,.11,.14][stageOf(m)],c=Math.cos(s.ry),sn=Math.sin(s.ry),lx=-.28,lz=s.bz-.05;
       spr.position.set(s.x+lx*c+lz*sn,.86+r,s.z-lx*sn+lz*c);spr.scale.setScalar(r);spr.material.color.set(spriteColor());sprGlow.position.copy(spr.position);sprGlow.scale.setScalar(r*3.2);sprGlow.quaternion.copy(camera.quaternion);sprGlow.material.color.set(spriteColor())}}
     marker.visible=!OUT&&!eyeOn&&P.seat>=0;if(marker.visible)marker.position.set(SEATS[P.seat].x,2.1,SEATS[P.seat].z);
     if(eyeOn&&P.seat<0)Map3D.setEye(false);else if(eyeOn)eyeCam();
-    if(me3&&!CITY)W.syncSeat();$("b-out").hidden=true;$("b-all").hidden=CITY;$("b-quick").hidden=OUT||P.seat>=0;$("b-eye").hidden=OUT||eyeOn||P.seat<0;$("b-mine").hidden=OUT||eyeOn||P.seat<0;{const cb=$("b-cam");cb.hidden=!eyeOn;if(eyeOn)cb.textContent=t("camA",{s:t("cam_"+cam)+(cam==="auto"?"":"")})}$("hint").textContent=t(CITY?"townHint":MY?"myHint":"roomHint");$("hint").hidden=eyeOn;
+    if(me3&&!CITY)W.syncSeat();$("b-out").hidden=true;$("b-all").hidden=OUT;$("b-quick").hidden=OUT||P.seat>=0;$("b-eye").hidden=OUT||eyeOn||P.seat<0;$("b-mine").hidden=OUT||eyeOn||P.seat<0;{const cb=$("b-cam");cb.hidden=!eyeOn;if(eyeOn)cb.textContent=t("camA",{s:t("cam_"+cam)+(cam==="auto"?"":"")})}$("hint").textContent=t(CITY?"townHint":MY?"myHint":"roomHint");$("hint").hidden=eyeOn;
     request()};
   /* finishing touches: soft shadows from the sun only for furniture and people, bloom around the lamps */
   if(HQ){scene.traverse(m=>{if(!m.isMesh||m.material.isMeshBasicMaterial)return;m.receiveShadow=true;let p=m,wall=false;while(p){if(p.userData.wall)wall=true;p=p.parent}if(!wall&&!m.userData.noCast)m.castShadow=true})}
@@ -1397,9 +1538,9 @@ async function build3D(){
   const draw=()=>composer?composer.render():renderer.render(scene,camera);
   /* floating labels: building tags in the city, status tags over people in a room */
   const tagBox=$("tags"),pv=new THREE.Vector3(),tagEls=[];tagBox.innerHTML="";
-  const tagItems=()=>{if(MY)return[];if(CITY)return[...(me3&&closeUp()?[{key:"me",x:W.x,y:2.1,z:W.z,cls:"me",html:`<b>${esc(P.nick||t("defName"))}</b>`}]:[]),...spots.map(sp=>{const n=sp.map?(P.map===sp.map&&!P.city?occ.filter(Boolean).length:(Presence.cnt[sp.map]||0)+Ambient.estimate(sp.map)):0;
+  const tagItems=()=>{if(MY)return[{key:"h:sit",x:-8,y:1.9,z:-5.3,cls:"big",html:`<b>🪑 ${esc(t(P.homeSit?"hmStand":"hmSit"))}</b>`},{key:"h:closet",x:-10.4,y:2.6,z:-6.6,cls:"big",html:`<b>👕 ${esc(t("hmCloset"))}</b>`},{key:"h:out",x:-8.4,y:1.15,z:-7.1,cls:"big",html:`<b>🚪 ${esc(t("hmOut"))}</b>`}];if(CITY)return[...(me3&&closeUp()?[{key:"me",x:W.x,y:2.1,z:W.z,cls:"me",html:`<b>${esc(P.nick||t("defName"))}</b>`}]:[]),...spots.map(sp=>{const n=sp.map?(P.map===sp.map&&!P.city?occ.filter(Boolean).length:(Presence.cnt[sp.map]||0)+Ambient.estimate(sp.map)):0;
       const lk=sp.lock||(sp.map&&!isOpen(sp.map));
-      return{key:sp.key,x:sp.x,y:sp.y,z:sp.z,cls:"big"+(lk?" lock":""),html:`<b>${lk?"🔒 ":sp.map?'<i class="pin"></i>':""}${esc(t(sp.name))}</b><span>${esc(sp.map?(lk?t("leftShort",{left:leftFor(sp.map)})+" · ":"")+t("cityPeople",{n}):t(sp.sub,sp.v))}</span>`}})];
+      return{key:sp.key,x:sp.x,y:sp.y,z:sp.z,cls:"big"+(lk?" lock":""),html:`<b>${lk?"🔒 ":sp.map?'<i class="pin"></i>':""}${sp.map?crownOf(sp.map):""}${esc(t(sp.name))}</b><span>${esc(sp.map?(lk?t("leftShort",{left:leftFor(sp.map)})+" · ":"")+t("cityPeople",{n}):t(sp.sub,sp.v))}</span>`}})];
     const cp=camera.position,list=[];
     occ.forEach((p,i)=>{if(!p)return;const s=SEATS[i];const d=Math.hypot(s.x-cp.x,s.z-cp.z);
       if(eyeOn&&cam!=="eye")return;if(p.kind==="me"){if(!eyeOn)list.push({d:-1,i,p})}else if(p.kind==="tab"&&!planOn||(planOn?i===sel:eyeOn?d<11:(d<15||i===sel)))list.push({d:i===sel?-.5:p.kind==="tab"?-.4+d/1000:d,i,p})});
@@ -1418,7 +1559,7 @@ async function build3D(){
       for(let n=0;n<8;n++){const hit=done.find(d=>Math.abs(d.x-q.px)<(d.w+w)/2&&y>d.y-d.h&&y-h<d.y);if(!hit)break;y=hit.y-hit.h-.5}
       done.push({x:q.px,y,w,h});q.b.style.transform=`translate(${q.px.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%)`}}};
   tagBox.onclick=e=>{const b=e.target.closest(".tag");if(!b)return;const k=b.dataset.act;if(CITY&&k!=="me"&&k!=="tower")openCard(k);else act(k)};
-  const act=k=>{if(!k||k==="me")return;if(k==="my"){goPlace("my");return}if(k.startsWith("s:")){select(+k.slice(2));return}
+  const act=k=>{if(!k||k==="me")return;if(k==="h:sit"){homeSit(!P.homeSit);return}if(k==="h:closet"){openStore("closet");return}if(k==="h:out"){goPlace("city");return}if(k==="my"){goPlace("my");return}if(k.startsWith("s:")){select(+k.slice(2));return}
     if(k.startsWith("m:")){switchMap(k.slice(2));return}if(k==="tower"){location.hash="#story";return}
     if(k.startsWith("lock:"))msg("m_cityLocked",{c:k.slice(5)});else if(k==="soon")msg("m_citySoon")};
   const NEAR=11,closeUp=()=>!CITY||camera.position.distanceTo(controls.target)<NEAR;
@@ -1484,7 +1625,7 @@ async function build3D(){
   function fail(){if($("loading"))$("loading").textContent=t("noGL");$("list").open=true}
   /* ---------- My City: a little island you decorate with what you earned ---------- */
   function myCity(){
-    scene.background=new THREE.Color("#22305a");scene.fog=new THREE.Fog("#22305a",60,120);controls.minDistance=8;controls.maxDistance=46;controls.maxPolarAngle=1.25;
+    scene.background=new THREE.Color("#22305a");scene.fog=new THREE.Fog("#22305a",60,120);controls.minDistance=3;controls.maxDistance=46;controls.maxPolarAngle=1.25;
     scene.add(new THREE.HemisphereLight("#cfe0ff","#3a3048",HQ?1.1:1.3));
     const sun=new THREE.DirectionalLight("#ffd7a8",HQ?2:1.4);sun.position.set(-14,22,10);scene.add(sun);sunShadow(sun,16,70);
     const G=20,glowM=(c,k)=>glowCol(new THREE.MeshBasicMaterial({color:c}),k),o=new THREE.Object3D();
@@ -1541,7 +1682,9 @@ async function build3D(){
       g.traverse(me=>{if(me.isMesh){me.userData.key=it.k;if(HQ&&!me.material.isMeshBasicMaterial){me.castShadow=true;me.receiveShadow=true}}});return g};
     const draw=()=>{for(const g of byKey.values())itemsG.remove(g);byKey.clear();for(const it of MC.items){const g=makeItem(it);itemsG.add(g);byKey.set(it.k,g)}};draw();
     const occupied=(skip)=>{const set=new Set();for(const it of MC.items){if(it.k===skip)continue;const [w,d]=fp(it.t,it.r);for(let a=0;a<w;a++)for(let b=0;b<d;b++)set.add((it.x+a)+","+(it.z+b))}return set};
-    const fits=(t,x,z,r,skip)=>{const [w,d]=fp(t,r);if(x<0||z<0||x+w>G||z+d>G)return false;const occ2=occupied(skip);for(let a=0;a<w;a++)for(let b=0;b<d;b++)if(occ2.has((x+a)+","+(z+b)))return false;return true};
+    /* the north-west corner holds your house and study desk, so nothing can be placed there */
+    const HOME_CELLS=(x,z)=>x<5&&z<6;
+    const fits=(t,x,z,r,skip)=>{const [w,d]=fp(t,r);if(x<0||z<0||x+w>G||z+d>G)return false;for(let a=0;a<w;a++)for(let b=0;b<d;b++)if(HOME_CELLS(x+a,z+b))return false;const occ2=occupied(skip);for(let a=0;a<w;a++)for(let b=0;b<d;b++)if(occ2.has((x+a)+","+(z+b)))return false;return true};
     /* editing state: placing a new thing, or moving one that is already out */
     let mode=null,ghost=null,foot=null,hover=null,selKey=null;
     const footMat=new THREE.MeshBasicMaterial({color:"#6ad87a",transparent:true,opacity:.35,depthWrite:false});
@@ -1569,8 +1712,20 @@ async function build3D(){
         if(a==="stash"){const i=MC.items.findIndex(i=>i.k===selKey);if(i<0)return;const it=MC.items.splice(i,1)[0];MC.inv[it.t]=(MC.inv[it.t]||0)+1;selKey=null;commit();showBar();return}
         if(a==="done"){selKey=null;showBar()}}};
     bar.onclick=e=>{const b=e.target.closest("[data-a]");if(b)my.act(b.dataset.a)};
+    {const hg=new THREE.Group();scene.add(hg);
+     /* house: cream walls, a red roof, a lit window and a door */
+     B(hg,4,2.4,2.6,"#f2e6cf",-7.5,1.2,-8.6,{roughness:.9});const rf=prism(hg,4.6,1.5,3,"#c8553d",-7.5,2.4,-8.6);
+     B(hg,.9,1.5,.08,"#7a4a2a",-8.4,.75,-7.28);add(hg,new THREE.SphereGeometry(.05,8,6),m("#e8c060"),-8.1,.75,-7.22);
+     win(hg,.9,.8,-6.6,1.45,-7.28);B(hg,1.1,.08,.1,"#ffffff",-6.6,1,-7.25);B(hg,.5,.7,.5,"#b5b0a8",-6.4,3.2,-9.2);
+     /* study desk outside, facing the house */
+     B(hg,1.4,.08,.75,"#a8784a",-8,.76,-5.75);for(const [dx,dz] of[[-.62,-.3],[.62,-.3],[-.62,.3],[.62,.3]])B(hg,.07,.76,.07,"#6a4a32",-8+dx,.38,-5.75+dz);
+     B(hg,.5,.06,.48,"#c8553d",-8,.46,-5.05);B(hg,.5,.6,.06,"#7a4a2a",-8,.78,-4.8);for(const [dx,dz] of[[-.21,-.2],[.21,-.2],[-.21,.2],[.21,.2]])B(hg,.04,.46,.04,"#4a3222",-8+dx,.23,-5.05+dz);
+     B(hg,.4,.04,.28,"#f3ead8",-8,.82,-5.85);add(hg,new THREE.BoxGeometry(.13,.2,.13),glowM("#ffd58e",2.2),-7.5,.95,-6);B(hg,.16,.03,.16,"#2b2320",-7.5,.82,-6);
+     /* wardrobe by the door */
+     B(hg,.9,1.6,.5,"#8a5a3a",-9.5,.8,-7.1);B(hg,.04,1.4,.02,"#5a3a22",-9.5,.8,-6.84);}
+    my.desk={x:-8,z:-5.05};
     Map3D.place=t=>my.place(t);renderAkari();$("akari").hidden=false;$("myBar").hidden=false;
-    return{home:()=>{camera.position.set(0,20,22);controls.target.set(0,0,1);controls.update()},lim:[11,11],walls:()=>{},pts:[],my}}
+    return{home:()=>{if(P.homeSit){camera.position.set(-5.7,2.5,-2.4);controls.target.set(-8,1,-5.7)}else{camera.position.set(-1,9,5);controls.target.set(-6.5,.6,-6)}controls.update()},lim:[11,11],walls:()=>{},pts:[],my}}
   /* ---------- Focusfamily at night: every lit window is someone studying ---------- */
   function city(){
     scene.background=new THREE.Color(TOWN.sky);scene.fog=new THREE.Fog(TOWN.sky,TOWN.fog[0],TOWN.fog[1]);controls.minDistance=7;controls.maxDistance=130;controls.maxPolarAngle=1.25;camera.far=420;camera.updateProjectionMatrix();
@@ -2172,7 +2327,7 @@ function renderAsk(){const el=$("ask"),done=sessions.length,days=Math.floor((Dat
   $("askGo").onclick=()=>{mark();openFb(k)};$("askNo").onclick=mark}
 
 /* ---------- character creator: shown once before you first walk into town, and from the キャラ button ---------- */
-function drawChibi(cv,av,cloth){const g=cv.getContext("2d"),W2=cv.width,H2=cv.height,s=W2/200;g.clearRect(0,0,W2,H2);g.save();g.scale(s,s);
+function drawChibi(cv,av,cloth){const g=cv.getContext("2d"),W2=cv.width,H2=cv.height,s=W2/200;g.clearRect(0,0,W2,H2);g.save();g.scale(s,s);g.translate(0,12);
   /* same look as in 3D: an oversized round head, simple oval eyes, small nose, stubby limbs with round hands and shoes */
   const hc=AV_HC[av.hc],sk=AV_SKIN[av.skin],E=(x,y,rx,ry,c)=>{g.fillStyle=c;g.beginPath();g.ellipse(x,y,rx,ry,0,0,7);g.fill()},RR=(x,y,w,h,r,c)=>{g.fillStyle=c;g.beginPath();g.roundRect(x,y,w,h,r);g.fill()};
   E(100,224,44,8,"rgba(0,0,0,.22)");
@@ -2187,7 +2342,15 @@ function drawChibi(cv,av,cloth){const g=cv.getContext("2d"),W2=cv.width,H2=cv.he
   for(const x of[76,124]){E(x,88,8.5,13,"#2a1d17");E(x+3,82,3.4,3.4,"#fff");E(x-2,94,1.6,1.6,"#fff")}
   E(100,101,5,3.8,"#e9a48c");
   E(58,104,10,6,"rgba(244,164,160,.8)");E(142,104,10,6,"rgba(244,164,160,.8)");
-  g.strokeStyle="#6a2a24";g.lineWidth=2.6;g.lineCap="round";g.beginPath();g.arc(100,110,5,.25,Math.PI-.25);g.stroke();g.restore()}
+  g.strokeStyle="#6a2a24";g.lineWidth=2.6;g.lineCap="round";g.beginPath();g.arc(100,110,5,.25,Math.PI-.25);g.stroke();
+  /* closet items */
+  if(av.glasses==="round"){g.strokeStyle="#2a2a33";g.lineWidth=3;for(const x of[76,124]){g.beginPath();g.arc(x,88,15,0,7);g.stroke()}g.beginPath();g.moveTo(91,86);g.lineTo(109,86);g.stroke()}
+  if(av.glasses==="star"){g.fillStyle="rgba(255,138,208,.55)";g.strokeStyle="#ff8ad0";g.lineWidth=3;for(const x of[76,124]){g.beginPath();for(let k=0;k<10;k++){const r=k%2?8:17,a=-Math.PI/2+k*Math.PI/5;g.lineTo(x+Math.cos(a)*r,88+Math.sin(a)*r)}g.closePath();g.fill();g.stroke()}}
+  if(av.hat==="beret"){E(104,30,64,20,"#c8553d");E(108,12,4,7,"#c8553d")}
+  if(av.hat==="knit"){g.fillStyle="#4a7ac8";g.beginPath();g.ellipse(100,48,70,52,0,Math.PI,0);g.fill();RR(30,40,140,16,8,"#3a62a8");E(100,-2,11,11,"#e8eef8")}
+  if(av.hat==="straw"){E(100,44,96,16,"#e8cf8a");RR(62,12,76,34,14,"#e8cf8a");RR(62,34,76,9,3,"#c8553d")}
+  if(av.hat==="crown"){g.fillStyle="#f2c14e";g.beginPath();g.moveTo(66,34);for(const [x,y] of[[66,6],[83,22],[100,0],[117,22],[134,6],[134,34]])g.lineTo(x,y);g.closePath();g.fill()}
+  g.restore()}
 let ccAv=null,ccCol=null,ccAfter=null;
 function renderCC(){const av=ccAv;$("ccHair").innerHTML=t("hairs").split("|").map((n,k)=>`<button type="button" data-k="${k}" aria-pressed="${av.hair===k}">${esc(n)}</button>`).join("");
   const sw=(id,arr,cur)=>$(id).innerHTML=arr.map((c,k)=>`<button type="button" data-k="${k}" style="background:${c}" aria-label="${c}" aria-pressed="${cur===k}"></button>`).join("");

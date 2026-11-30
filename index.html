@@ -1278,7 +1278,7 @@ async function build3D(){
   const stage=$("stage");let renderer;
   try{renderer=new THREE.WebGLRenderer({antialias:!P.lp,powerPreference:"low-power"})}catch(e){return fail()}
   renderer.setPixelRatio(Math.min(devicePixelRatio||1,P.lp?1:1.5));renderer.outputColorSpace=THREE.SRGBColorSpace;
-  renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=P.map==="class"?1.05:.98;
+  renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=P.map==="class"?1.05:P.map==="bloom"&&!P.city&&!P.mine?.8:.98;
   if(HQ){renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap}
   stage.prepend(renderer.domElement);renderer.domElement.setAttribute("aria-label",t(P.city?"mapCity":P.mine?"mapMy":MAP.name));
   const scene=new THREE.Scene();
@@ -1449,7 +1449,7 @@ async function build3D(){
   const shades=inst(new THREE.BoxGeometry(.11,.17,.11),glowCol(new THREE.MeshBasicMaterial({color:"#ffffff"}),2.2));
   const SKIN=["#f3d2b8","#e8bf9c","#d9a77f","#b98063","#f6dcc8"],CLOTH=["#3b4a7a","#7a2f3a","#2f5a4a","#e8e0d0","#4a4a52","#8a6a3a","#5a3f7a","#c8783a"],BOOK=["#7a2a2a","#2b4a6b","#2f5a3c","#8a6a2a","#5a2f5a"];
   const cards=inst(new THREE.BoxGeometry(.22,.16,.02),new THREE.MeshBasicMaterial({color:"#b48cff"}));
-  const glow=inst(new THREE.CircleGeometry(.6,20),new THREE.MeshBasicMaterial({color:"#ffffff",transparent:true,opacity:HQ?.28:.4,blending:THREE.AdditiveBlending,depthWrite:false}));
+  const glow=inst(new THREE.CircleGeometry(.6,20),new THREE.MeshBasicMaterial({color:"#ffffff",transparent:true,opacity:(P.map==="bloom"?.45:1)*(HQ?.28:.4),blending:THREE.AdditiveBlending,depthWrite:false}));
   const ring=new THREE.Mesh(new THREE.RingGeometry(.42,.52,28),new THREE.MeshBasicMaterial({color:"#ffc46b",side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.y=.02;scene.add(ring);
   const spr=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),new THREE.MeshBasicMaterial({color:"#ffe2a0"}));spr.onBeforeRender=()=>spr.material.color.multiplyScalar(HQ?2.4:1);spr.onAfterRender=()=>spr.material.color.multiplyScalar(HQ?1/2.4:1);scene.add(spr);
   const sprGlow=new THREE.Mesh(new THREE.CircleGeometry(1,24),new THREE.MeshBasicMaterial({color:"#ffe2a0",transparent:true,opacity:.35,blending:THREE.AdditiveBlending,depthWrite:false}));scene.add(sprGlow);
@@ -1944,13 +1944,13 @@ async function build3D(){
     return{home:()=>{camera.position.set(4,50,44);controls.target.set(0,0,-9);controls.update()},lim:[80,70],walls:()=>{},pts:[],picks,spots,cols}}
   function bloomRoom(){
     scene.background=new THREE.Color("#1c1418");controls.minDistance=5;controls.maxDistance=28;
-    scene.add(new THREE.HemisphereLight("#fff0e4","#3a2a2a",HQ?.85:1.15));const pts2=[ptl("#ffd2a8",HQ?9:8,.25,12,-2.4,2.6,.2),ptl("#ffd2a8",HQ?9:8,.25,12,2.4,2.6,.2),ptl("#ff9ac8",HQ?4:3,.4,8,0,2.6,-4.6)];
+    scene.add(new THREE.HemisphereLight("#fff0e4","#3a2a2a",HQ?.55:.85));const pts2=[ptl("#ffd2a8",HQ?6:6,.1,12,-2.4,2.6,.2),ptl("#ffd2a8",HQ?6:6,.1,12,2.4,2.6,.2),ptl("#ff9ac8",HQ?3:2.5,.2,8,0,2.6,-4.6)];
     const W=14,D=11,H=3.6;
     const plaster=ctex(128,128,(g,w,h)=>{g.fillStyle="#efe6da";g.fillRect(0,0,w,h);let r=5;const rr=()=>(r=r*16807%2147483647)/2147483647;for(let k=0;k<900;k++){g.fillStyle=`rgba(${rr()<.5?"255,255,255":"190,170,150"},.18)`;g.fillRect(rr()*w,rr()*h,2,2)}},3,2);
     const sh=shell(W,D,H,M("#ffffff",{map:plaster,roughness:.95}),M("#f4ece2"));
     /* terrazzo floor */
-    floorP(W,D,M("#ffffff",{map:ctex(256,256,(g,w,h)=>{g.fillStyle="#e9e2d8";g.fillRect(0,0,w,h);let r=9;const rr=()=>(r=r*16807%2147483647)/2147483647;
-      for(let k=0;k<420;k++){g.fillStyle=["#c98a7a","#8fa88a","#d8b48a","#6a6a72","#f4f0ea"][k%5];g.beginPath();const x=rr()*w,y=rr()*h,a=2+rr()*5;g.moveTo(x,y);g.lineTo(x+a,y+rr()*a);g.lineTo(x+rr()*a,y+a);g.fill()}},4,3),roughness:HQ?.35:1}));
+    floorP(W,D,M("#ffffff",{map:ctex(256,256,(g,w,h)=>{g.fillStyle="#d4cbbf";g.fillRect(0,0,w,h);let r=9;const rr=()=>(r=r*16807%2147483647)/2147483647;
+      for(let k=0;k<420;k++){g.fillStyle=["#c98a7a","#8fa88a","#d8b48a","#6a6a72","#f4f0ea"][k%5];g.beginPath();const x=rr()*w,y=rr()*h,a=2+rr()*5;g.moveTo(x,y);g.lineTo(x+a,y+rr()*a);g.lineTo(x+rr()*a,y+a);g.fill()}},4,3),roughness:HQ?.7:1}));
     /* sage accent wall with an arched mirror on the left; terracotta arch frames on the back */
     box(.05,H,D-.2,M("#8fa88a",{roughness:.9}),-W/2+.03,H/2,0,sh.left);
     {const sa=new THREE.Shape();sa.moveTo(-.7,0);sa.lineTo(.7,0);sa.lineTo(.7,1.4);sa.absarc(0,1.4,.7,0,Math.PI,false);sa.closePath();
@@ -1965,11 +1965,11 @@ async function build3D(){
     /* window bar: walnut top, brass foot rail */
     box(9.6,.07,.6,WM("#7a4a2e","#3b2216",{roughness:.35}),0,.76,-4.82);box(9.6,.04,.04,brass,0,.18,-4.5);
     /* marble long table */
-    const marble=M("#ffffff",{map:ctex(256,128,(g,w,h)=>{g.fillStyle="#e4ddd6";g.fillRect(0,0,w,h);g.strokeStyle="rgba(130,120,130,.4)";g.lineWidth=1.5;let r=4;const rr=()=>(r=r*16807%2147483647)/2147483647;
+    const marble=M("#ffffff",{map:ctex(256,128,(g,w,h)=>{g.fillStyle="#d2c9c1";g.fillRect(0,0,w,h);g.strokeStyle="rgba(130,120,130,.4)";g.lineWidth=1.5;let r=4;const rr=()=>(r=r*16807%2147483647)/2147483647;
       for(let k=0;k<14;k++){g.beginPath();let x=rr()*w,y=rr()*h;g.moveTo(x,y);for(let j=0;j<8;j++){x+=10+rr()*25;y+=(rr()-.5)*20;g.lineTo(x,y)}g.stroke()}}),roughness:HQ?.18:1});
     box(7.8,.07,1.5,marble,0,.77,0);for(const x of[-2.6,2.6]){mesh(new THREE.CylinderGeometry(.08,.08,.72,12),brass,x,.37,0);mesh(new THREE.CylinderGeometry(.35,.4,.04,20),brass,x,.02,0)}
     /* pendant globes over the long table */
-    for(let k=0;k<5;k++){const x=-3+k*1.5;mesh(new THREE.CylinderGeometry(.006,.006,1.4,4),M("#222"),x,H-.7,0);mesh(new THREE.SphereGeometry(.2,16,12),GM("#ffe0b0",2.3),x,H-1.45,0);mesh(new THREE.CylinderGeometry(.05,.05,.08,10),brass,x,H-1.24,0)}
+    for(let k=0;k<5;k++){const x=-3+k*1.5;mesh(new THREE.CylinderGeometry(.006,.006,1.4,4),M("#222"),x,H-.7,0);mesh(new THREE.SphereGeometry(.2,16,12),GM("#ffe0b0",1.5),x,H-1.45,0);mesh(new THREE.CylinderGeometry(.05,.05,.08,10),brass,x,H-1.24,0)}
     /* sofa corner: velvet banquette, small round tables */
     const velvet=M("#3d6b5a",{roughness:.7});box(12.4,.45,.7,velvet,0,.23,4.95);box(12.4,.75,.2,velvet,0,.75,5.25);
     [-4.5,-1.5,1.5,4.5].forEach(x=>{const tb=mesh(new THREE.CylinderGeometry(.42,.42,.05,24),marble,x,.75,3.6);mesh(new THREE.CylinderGeometry(.04,.04,.72,8),brass,x,.37,3.6);mesh(new THREE.CylinderGeometry(.22,.26,.03,16),brass,x,.015,3.6);

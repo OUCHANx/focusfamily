@@ -31,14 +31,14 @@ const SCAN=()=>{const vis=el=>{if(!el)return false;const d=el.closest('dialog');
   return{latin:[...latin],noName,small:[...new Set(small)]}};
 
 const browser=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{channel:'chrome'});
-const W=ms=>new Promise(r=>setTimeout(r,ms)),report=[];
+const W=ms=>new Promise(r=>setTimeout(r,ms)),report=[],ROOM=process.env.ROOM||'grand'; /* ROOM=bloom node check.mjs to walk a different room */
 for(const [dev,vp] of[['pc',{width:1280,height:800}],['phone',{width:390,height:844}]]){
   const ctx=await browser.newContext({viewport:vp,deviceScaleFactor:1,locale:'en-US'});
   /* a returning user with some history, so every screen has something to show */
-  await ctx.addInitScript(()=>{if(localStorage.getItem('focusfamily.v1.prefs'))return;const now=Date.now(),d=864e5;
+  await ctx.addInitScript(room=>{if(localStorage.getItem('focusfamily.v1.prefs'))return;const now=Date.now(),d=864e5;
     localStorage.setItem('focusfamily.v1.prefs',JSON.stringify({lang:'en',nick:'テスト',onboarded:true,avatar:{hair:1,hc:0,skin:0,hat:'beret',glasses:''},color:'#3b4a7a',city:true,map:'grand',seat:-1,closetOpen:true,read:{1:true},exams:[{name:'共通テスト',date:new Date(now+60*d).toISOString().slice(0,10)}]}));
     localStorage.setItem('focusfamily.v1.mycity',JSON.stringify({items:[],inv:{flower:2},akari:420,coins:60,owned:['beret'],seeded:true,nk:1}));
-    localStorage.setItem('focusfamily.v1.sessions',JSON.stringify([0,1,3].map((k,i)=>({id:'s'+k,start:now-k*d-3600e3,end:now-k*d-1800e3,min:[35,50,25][i],subj:'',subjName:'英語',cat:'lang',memo:'',mode:25,pauses:0,pausedMin:0,leaves:0,seat:3,map:'grand'}))))});
+    localStorage.setItem('focusfamily.v1.sessions',JSON.stringify([0,1,3].map((k,i)=>({id:'s'+k,start:now-k*d-3600e3,end:now-k*d-1800e3,min:[35,50,25][i],subj:'',subjName:'英語',cat:'lang',memo:'',mode:25,pauses:0,pausedMin:0,leaves:0,seat:3,map:'grand'})).concat(room!=='grand'?[{id:'old',start:now-60*d,end:now-60*d+60e3,min:2000,subj:'',subjName:'',cat:'other',memo:'',mode:0,pauses:0,pausedMin:0,leaves:0,seat:-1,map:'grand'}]:[])))},ROOM);
   const page=await ctx.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
   const $=sel=>page.locator(sel).first(),clickJS=sel=>page.evaluate(s=>document.querySelector(s)?.click(),sel);
   const closeAll=()=>page.evaluate(()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());for(const id of['drawer','reward','bcard','places','friends'])document.getElementById(id)&&(document.getElementById(id).hidden=true)});
@@ -55,7 +55,7 @@ for(const [dev,vp] of[['pc',{width:1280,height:800}],['phone',{width:390,height:
     ['クローゼット',async()=>{await clickJS('#storeTabs [data-st="closet"]')}],
     ['プレミアム',async()=>{await clickJS('#storeTabs [data-st="premium"]')}],
     ['カレンダー',async()=>{await closeAll();await clickJS('#m-cal')}],
-    ['部屋に入る',async()=>{await closeAll();await clickJS('#b-places');await clickJS('#places button[data-k="m:grand"]');await W(300);await clickJS('#bcard .go.q');await W(700)}],
+    ['部屋に入る',async()=>{await closeAll();await clickJS('#b-places');await clickJS(`#places button[data-k="m:${ROOM}"]`);await W(300);await clickJS('#bcard .go.q');await W(700)}],
     ['部屋',async()=>{await W(7000);await closeAll()}],
     ['タイマー準備',async()=>{await clickJS('#b-sess')}],
     ['集中中',async()=>{await clickJS('#b-start');await W(1200)}],

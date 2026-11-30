@@ -54,6 +54,27 @@ for k, els in STYLES.items():
 parts["body"] = meta("body", [E((0, 0, .72), (.165, .14, .2)), E((0, 0, .555), (.18, .155, .09)), E((0, 0, .915), (.075, .07, .06))], res=.015)
 decimate(parts["body"], min(1, 900 / len(parts["body"].data.polygons)))
 
+# sleeve: soft tapered arm with a rolled cuff, centred, length .31 along Z (replaces the code capsule .055 x .2)
+def lathe(name, prof, seg=20):
+    import bmesh
+    bm = bmesh.new(); rings = []
+    for (r, z) in prof:
+        rings.append([bm.verts.new((r*math.cos(a), r*math.sin(a), z)) for a in [i/seg*2*math.pi for i in range(seg)]])
+    for a2, b2 in zip(rings, rings[1:]):
+        for i in range(seg): bm.faces.new((a2[i], a2[(i+1) % seg], b2[(i+1) % seg], b2[i]))
+    bm.faces.new(rings[0][::-1]); bm.faces.new(rings[-1])
+    me = bpy.data.meshes.new(name); bm.normal_update(); bm.to_mesh(me); o = bpy.data.objects.new(name, me); bpy.context.collection.objects.link(o)
+    for p in me.polygons: p.use_smooth = True
+    sub = o.modifiers.new("s", "SUBSURF"); sub.levels = 1; bpy.context.view_layer.objects.active = o; bpy.ops.object.modifier_apply(modifier="s"); return o
+parts["arm"] = lathe("arm", [(.0, .155), (.045, .152), (.064, .13), (.062, .04), (.056, -.09), (.066, -.115), (.066, -.14), (.05, -.155), (.0, -.157)])
+# mitten hand: round palm with a thumb bump
+parts["hand"] = meta("hand", [E((0, 0, 0), (.06, .048, .066)), E((.045, .02, .01), (.026, .024, .03))], res=.012)
+# collar for the body: a soft rolled ring at the neckline (same colour as the body)
+bpy.ops.mesh.primitive_torus_add(major_radius=.085, minor_radius=.022, major_segments=24, minor_segments=8, location=(0, .005, .905)); col = bpy.context.object; bpy.ops.object.shade_smooth()
+col.scale = (1.15, 1.0, .8); bpy.ops.object.transform_apply(scale=True)
+bpy.ops.object.select_all(action="DESELECT"); parts["body"].select_set(True); col.select_set(True); bpy.context.view_layer.objects.active = parts["body"]; bpy.ops.object.join()
+# ears, around the head centre (skin coloured in the app; mostly peeking out from the hair)
+parts["ears"] = meta("ears", [E((s*.318, -.01, -.045), (.045, .04, .06)) for s in (-1, 1)], res=.012)
 for ob in bpy.data.objects: ob.select_set(ob.name in parts)
 bpy.ops.export_scene.gltf(filepath=OUT, export_format="GLB", use_selection=True, export_materials="NONE", export_normals=True, export_apply=True)
 print("EXPORTED", OUT, {k: len(v.data.polygons) for k, v in parts.items()})

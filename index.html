@@ -1686,7 +1686,7 @@ async function build3D(){
     {const x=12.5,z=12.8,wall=M("#f4ece2",{roughness:.85}),fz=z+2.5;
      box(8,4.6,5,wall,x,2.3,z);box(8.4,.35,5.4,M("#8fa88a"),x,4.75,z);
      for(let k=0;k<3;k++){const sa=new THREE.Shape();sa.moveTo(-.85,0);sa.lineTo(.85,0);sa.lineTo(.85,1.6);sa.absarc(0,1.6,.85,0,Math.PI,false);sa.closePath();const w=new THREE.Mesh(new THREE.ShapeGeometry(sa,16),winWarm);w.position.set(x-2.6+k*2.6,.4,fz+.02);scene.add(w)}
-     {const c=document.createElement("canvas");c.width=256;c.height=80;const g=c.getContext("2d");g.shadowColor="#ff6ab0";g.shadowBlur=14;g.fillStyle="#ffe4f2";g.font="italic bold 56px Georgia, serif";g.textAlign="center";g.fillText("bloom",128,58);
+     {const c=document.createElement("canvas");c.width=256;c.height=80;const g=c.getContext("2d");g.shadowColor="#ff6ab0";g.shadowBlur=14;g.fillStyle="#ffe4f2";g.font="italic bold 56px Georgia, serif";g.textAlign="center";g.fillText("ブルーム",128,58);
       const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;plane(3.2,1,glowCol(new THREE.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false}),2.2),x,3.85,fz+.04)}
      for(const dx of[-2.6,2.6]){const tb=new THREE.Mesh(new THREE.CylinderGeometry(.4,.4,.05,14),M("#f4f1ec"));tb.position.set(x+dx,.75,fz+1.6);scene.add(tb);box(.05,.75,.05,brass,x+dx,.37,fz+1.6)}
      for(const dx of[-3.7,3.7]){const pot=new THREE.Mesh(new THREE.CylinderGeometry(.35,.28,.6,12),M("#c97a5a"));pot.position.set(x+dx,.3,fz+.5);scene.add(pot);const b=new THREE.Mesh(new THREE.SphereGeometry(.6,10,8),M("#4f8a4a"));b.position.set(x+dx,1.05,fz+.5);scene.add(b)}
@@ -1714,7 +1714,7 @@ async function build3D(){
      garland([x-2.8,h+3.8,z-2.8],[x+2.8,h+3.8,z+2.8],9,.5,["#ffd27a","#ff9a7a","#a8d8ff"]);for(const [a,c2] of[[-1.5,-1],[1.5,1]]){const um=new THREE.Mesh(new THREE.ConeGeometry(1,.4,8),M("#c84a3a"));um.position.set(x+a,h+3.4,z+c2);scene.add(um)}
      ptl("#ffcf8a",HQ?8:6,0,10,x,h+1.5,z);hit(6,h+5,6,x,(h+5)/2,z,"m:roof");spots.push({key:"m:roof",map:"roof",name:"mapRoof",x,y:h+5.4,z})}
     {const x=-10,z=-21;tower(x,z,6,5,4.6,"#d8cbb0");box(6.4,.3,1.6,M("#2a2a33"),x,2.6,z+3.2);
-     {const c=document.createElement("canvas");c.width=128;c.height=32;const g=c.getContext("2d");g.fillStyle="#141a30";g.fillRect(0,0,128,32);g.fillStyle="#9fd0ff";g.font="bold 20px sans-serif";g.textAlign="center";g.fillText("24h STUDY",64,23);const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;
+     {const c=document.createElement("canvas");c.width=128;c.height=32;const g=c.getContext("2d");g.fillStyle="#141a30";g.fillRect(0,0,128,32);g.fillStyle="#9fd0ff";g.font="bold 20px sans-serif";g.textAlign="center";g.fillText("24時間 自習室",64,23);const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;
       plane(4,1,glowCol(new THREE.MeshBasicMaterial({map:tx}),1.6),x,3.4,z+2.53)}
      plane(2,2.2,winBlue,x,1.2,z+2.53);ptl("#a8c8ff",HQ?8:6,0,10,x,2,z+4);hit(6,8,5,x,4,z,"m:night");spots.push({key:"m:night",map:"night",name:"mapNight",x,y:8.4,z})}
     /* the gate to My City: a wooden arch at the south end of the road */
@@ -1777,7 +1777,7 @@ async function build3D(){
     for(let k=0;k<4;k++)mesh(new THREE.CylinderGeometry(.12,.12,.12,14),M(["#f6d6e0","#f4e6c8","#7a4a2e","#c8e0b0"][k]),W/2-.6,1.16,.9+k*.28,sh.right);
     for(const y of[1.9,2.5])box(.3,.04,3.6,WM("#7a4a2e","#3b2216"),W/2-.17,y,.6,sh.right);for(let k=0;k<12;k++){const y=k<6?1.98:2.58;mesh(new THREE.CylinderGeometry(.07,.07,.16,10),M(["#f4f0ea","#e87a9a","#8fa88a","#d8b48a"][k%4]),W/2-.17,y+.04,-.9+(k%6)*.55,sh.right)}
     /* neon sign on the back wall */
-    {const tx=ctex(512,160,(g,w,h)=>{g.clearRect(0,0,w,h);g.shadowColor="#ff6ab0";g.shadowBlur=22;g.strokeStyle="#ff9ad0";g.lineWidth=7;g.font="italic bold 92px Georgia, serif";g.textAlign="center";g.strokeText("bloom",w/2,112);g.fillStyle="#ffe4f2";g.fillText("bloom",w/2,112)});
+    {const tx=ctex(512,160,(g,w,h)=>{g.clearRect(0,0,w,h);g.shadowColor="#ff6ab0";g.shadowBlur=22;g.strokeStyle="#ff9ad0";g.lineWidth=7;g.font="italic bold 92px Georgia, serif";g.textAlign="center";g.strokeText("bloom",w/2,112);g.fillStyle="#ffe4f2";g.fillText("ブルーム",w/2,112)});
      const n=new THREE.Mesh(new THREE.PlaneGeometry(2.4,.75),glowCol(new THREE.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false}),2));n.position.set(-W/2+.06,3.1,-.2);n.rotation.y=Math.PI/2;sh.left.add(n)}
     /* plants everywhere: tall potted ones, hanging ivy, flowers on the bar */
     plant(-6.4,-4.6,1.7);plant(6.3,-4.6,1.5);plant(-6.4,4.2,1.4);plant(-6.4,1.8,1.1);
@@ -1822,7 +1822,7 @@ async function build3D(){
     box(.8,1.05,5,WM("#5a3a24","#2a160c"),6.9,.52,1.8,sh.right);box(.9,.06,5.1,M("#e8e0d0",{roughness:.3}),6.9,1.07,1.8,sh.right);
     box(.5,.45,.6,M("#c8ccd2",{metalness:HQ?.7:0,roughness:.3}),6.9,1.32,.4,sh.right);mesh(new THREE.BoxGeometry(.5,.4,1.2),new THREE.MeshStandardMaterial({color:"#cfe8ff",transparent:true,opacity:.35,roughness:.05}),6.9,1.3,2.4,sh.right);
     for(let k=0;k<4;k++)mesh(new THREE.CylinderGeometry(.11,.11,.12,12),M(["#f4d0a0","#e8a0b0","#7a4a2e","#fff2d8"][k]),6.9,1.16,2+k*.27,sh.right);
-    {const mb=ctex(256,192,(g,w,h)=>{g.fillStyle="#1f2a22";g.fillRect(0,0,w,h);g.strokeStyle="#a8784a";g.lineWidth=10;g.strokeRect(0,0,w,h);g.fillStyle="#f4f1e6";g.font="bold 30px sans-serif";g.fillText("MENU",80,40);g.font="20px sans-serif";["Coffee 380","Latte 450","Cocoa 420","Cake 500"].forEach((x,i)=>g.fillText(x,30,80+i*28))});
+    {const mb=ctex(256,192,(g,w,h)=>{g.fillStyle="#1f2a22";g.fillRect(0,0,w,h);g.strokeStyle="#a8784a";g.lineWidth=10;g.strokeRect(0,0,w,h);g.fillStyle="#f4f1e6";g.font="bold 30px sans-serif";g.fillText("メニュー",62,40);g.font="20px sans-serif";["コーヒー 380","カフェラテ 450","ココア 420","ケーキ 500"].forEach((x,i)=>g.fillText(x,30,80+i*28))});
      const m=new THREE.Mesh(new THREE.PlaneGeometry(1.6,1.2),M("#ffffff",{map:mb}));m.position.set(W/2-.02,2.3,1.8);m.rotation.y=-Math.PI/2;sh.right.add(m)}
     for(const y of[1.6,2.3])box(.3,.04,3,WM("#7a4a2e","#3b2216"),-W/2+.17,y,0,sh.left);for(let k=0;k<10;k++)mesh(new THREE.CylinderGeometry(.08,.08,.2,10),new THREE.MeshStandardMaterial({color:["#d8a85a","#7a4a2e","#e8e0d0"][k%3],transparent:true,opacity:.85}),-W/2+.17,(k%2?2.43:1.73),-1.2+Math.floor(k/2)*.6,sh.left);
     plant(-6.6,4.8,1.6);plant(6.4,-4.6,1.4);plant(-6.6,-.8,1.2);

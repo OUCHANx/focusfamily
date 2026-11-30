@@ -1,7 +1,8 @@
--- Focuscity: 街の建物を10個に。8つの新しい部屋と、その席の並び
+-- Focuscity: 街の建物を11個に。9つの新しい部屋（おしゃれなカフェ・ブルームを含む）と、その席の並び
 -- Supabase の SQL Editor でこのファイルを丸ごと1回実行する（何回実行しても大丈夫）。schema3.sql のあとに実行する。
 
 insert into public.maps (id, capacity) values
+  ('bloom', 24),
   ('train', 24),
   ('cafe', 24),
   ('light', 16),
@@ -13,6 +14,30 @@ insert into public.maps (id, capacity) values
 on conflict (id) do update set capacity = excluded.capacity;
 
 insert into public.seat_layout (map_id, seat, zone, neighbors) values
+  ('bloom', 0, 'blBar', '{1}'),
+  ('bloom', 1, 'blBar', '{0,2}'),
+  ('bloom', 2, 'blBar', '{1,3}'),
+  ('bloom', 3, 'blBar', '{2,4}'),
+  ('bloom', 4, 'blBar', '{3,5}'),
+  ('bloom', 5, 'blBar', '{4}'),
+  ('bloom', 6, 'blLong', '{7}'),
+  ('bloom', 7, 'blLong', '{6,8}'),
+  ('bloom', 8, 'blLong', '{7,9}'),
+  ('bloom', 9, 'blLong', '{8,10}'),
+  ('bloom', 10, 'blLong', '{9}'),
+  ('bloom', 11, 'blLong', '{12}'),
+  ('bloom', 12, 'blLong', '{11,13}'),
+  ('bloom', 13, 'blLong', '{12,14}'),
+  ('bloom', 14, 'blLong', '{13,15}'),
+  ('bloom', 15, 'blLong', '{14}'),
+  ('bloom', 16, 'blSofa', '{17}'),
+  ('bloom', 17, 'blSofa', '{16}'),
+  ('bloom', 18, 'blSofa', '{19}'),
+  ('bloom', 19, 'blSofa', '{18}'),
+  ('bloom', 20, 'blSofa', '{21}'),
+  ('bloom', 21, 'blSofa', '{20}'),
+  ('bloom', 22, 'blSofa', '{23}'),
+  ('bloom', 23, 'blSofa', '{22}'),
   ('train', 0, 'trWin', '{1}'),
   ('train', 1, 'trAisle', '{0}'),
   ('train', 2, 'trWin', '{3}'),

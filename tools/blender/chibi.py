@@ -146,6 +146,64 @@ def hairline(front, side, back, temple=0):
         return front*fr**2 + side*(1 - fr**2 - bk**2) + back*bk**2 + temple*sd*fr
     return f
 
+# ---------- hair, method 2: a few big smooth lobes (metaballs) with negative cuts for the face, ears and neck ----------
+K = .575   # a metaball ellipsoid's surface sits at .575 x its radius (stiffness 2, threshold .6)
+def lobes(name, pos, neg=(), res=.012):
+    mb = bpy.data.metaballs.new(name); mb.resolution = res; mb.render_resolution = res; mb.threshold = .6
+    for (c, semi, *rot), n in [(e, False) for e in pos] + [(e, True) for e in neg]:
+        m = max(semi); el = mb.elements.new(type="ELLIPSOID"); el.co = c; el.radius = m/K; el.stiffness = 3.2 if n else 2; el.use_negative = n
+        el.size_x, el.size_y, el.size_z = (v/m for v in semi)
+        if rot:
+            from mathutils import Euler
+            el.rotation = Euler([math.radians(a) for a in rot[0]]).to_quaternion()
+    ob = bpy.data.objects.new(name + "_mb", mb); bpy.context.collection.objects.link(ob); bpy.context.view_layer.update()
+    me = bpy.data.meshes.new_from_object(ob.evaluated_get(bpy.context.evaluated_depsgraph_get())); bpy.data.objects.remove(ob)
+    o = link(me, name); smooth(o, 0)
+    m = o.modifiers.new("sm", "SMOOTH"); m.factor = .5; m.iterations = 6; apply(o, m)
+    return o
+CUT_FACE = ((0, .45, -.2), (.36, .24, .33)); CUT_NECK = ((0, .05, -.52), (.55, .55, .22))
+CUT_EARS = [((s*.37, .0, -.06), (.06, .085, .075)) for s in (-1, 1)]
+
+def lobes_short():
+    return lobes("hair0", [
+        ((0, -.03, .055), (.385, .37, .365)),                       # crown mass
+        ((-.14, .24, .23), (.17, .1, .12), (0, 25, -10)),           # big swept fringe lobe
+        ((.08, .265, .25), (.14, .09, .11), (0, -15, 5)),
+        ((.25, .2, .19), (.1, .09, .1)),                            # small end lobe
+        ((-.31, .13, .07), (.08, .13, .15)), ((.31, .13, .07), (.08, .13, .15)),   # temples
+        ((0, -.25, -.14), (.31, .15, .18)),                         # nape
+    ], [CUT_FACE, CUT_NECK, ((-.03, .34, .13), (.035, .08, .05))] + CUT_EARS)   # a soft dip where the fringe parts
+
+def lobes_bob():
+    return lobes("hair1", [
+        ((0, -.02, .05), (.39, .375, .37)),
+        ((-.15, .25, .21), (.16, .09, .12)), ((.15, .25, .21), (.16, .09, .12)), ((0, .27, .23), (.15, .09, .12)),
+        ((-.31, .09, -.12), (.1, .17, .27), (0, -8, 0)), ((.31, .09, -.12), (.1, .17, .27), (0, 8, 0)),   # side curtains to the chin
+        ((0, -.2, -.14), (.37, .21, .27)),                                                            # full back
+    ], [CUT_FACE, ((0, .05, -.62), (.55, .55, .2)), ((0, .4, -.42), (.24, .2, .14))])
+
+def lobes_long():
+    return lobes("hair2", [
+        ((0, -.02, .05), (.39, .375, .37)),
+        ((-.12, .25, .22), (.17, .09, .12), (0, 20, -8)), ((.13, .26, .23), (.14, .09, .11)),
+        ((-.3, .07, -.15), (.09, .14, .3)), ((.3, .07, -.15), (.09, .14, .3)),
+        ((0, -.22, -.25), (.37, .19, .4)), ((0, -.27, -.62), (.32, .12, .3)),                          # long back, to the shoulder blades
+        ((-.25, .06, -.5), (.075, .08, .3)), ((.25, .06, -.5), (.075, .08, .3)),                       # locks in front of the shoulders
+    ], [CUT_FACE, ((0, .4, -.45), (.24, .22, .16))])
+
+def lobes_bun():
+    o = lobes("hair3", [
+        ((0, -.03, .045), (.375, .36, .355)),
+        ((-.12, .245, .22), (.17, .1, .12), (0, 22, -10)), ((.14, .25, .24), (.13, .09, .1)),
+        ((-.31, .12, .06), (.07, .12, .14)), ((.31, .12, .06), (.07, .12, .14)),
+        ((0, -.24, -.08), (.3, .14, .2)),
+        ((0, -.22, .36), (.14, .13, .13)),                                                             # bun
+        ((-.33, .13, -.17), (.028, .03, .11)), ((.33, .13, -.17), (.028, .03, .11)),                   # loose strands by the ears
+    ], [CUT_FACE, CUT_NECK, ((.04, .34, .14), (.035, .08, .05))] + CUT_EARS)
+    bpy.ops.mesh.primitive_torus_add(major_radius=.1, minor_radius=.026, major_segments=24, minor_segments=8, location=(0, -.19, .27)); band = bpy.context.object
+    band.rotation_euler = (math.radians(-25), 0, 0); bpy.ops.object.transform_apply(rotation=True); smooth(band, 0)
+    return join([o, band], "hair3")
+
 def style_short():
     s = scalp("cap", hairline(44, 4, -58), extra=.04, crown=.03)
     P = [petal("f0", -26, 84, 14, 20, .24, th=.05, curl=.035, bend=6), petal("f1", 30, 82, 56, 26, .17, th=.045, curl=.03),
@@ -268,7 +326,7 @@ def bake_ao(o, occluders, rays=24, dist=.12, strength=.55, root=None):
         ca.data[v.index].color = (ao, ao, ao, 1)
 
 parts = {"head": head(), "body": body(), "hips": hips(), "arm": arm(), "hand": hand(), "leg": leg(), "shoe": shoe()}
-styles = {"hair0": style_short, "hair1": style_bob, "hair2": style_long, "hair3": style_bun}
+styles = {"hair0": lobes_short, "hair1": lobes_bob, "hair2": lobes_long, "hair3": lobes_bun}   # method 1 (petals: style_*) kept below for reference
 def solidify(o, voxel=.011, smooth_it=70):
     """Fuse all locks and the scalp into ONE smooth sculpted mass (like cozy-game solid hair): voxel remesh,
     then relax. Thin blade edges disappear; grooves remain where locks meet."""
@@ -278,8 +336,9 @@ def solidify(o, voxel=.011, smooth_it=70):
     for p in o.data.polygons: p.use_smooth = True
     return o
 for k, f in styles.items():
-    parts[k] = solidify(f())
-    parts[k].scale = (.885, 1, 1); bpy.context.view_layer.objects.active = parts[k]; parts[k].select_set(True)
+    parts[k] = f() if f.__name__.startswith("lobes") else solidify(f())
+    if not f.__name__.startswith("lobes"): parts[k].scale = (.885, 1, 1)
+    else: parts[k].scale = (.96, 1, 1.035); bpy.context.view_layer.objects.active = parts[k]; parts[k].select_set(True)
     bpy.ops.object.transform_apply(scale=True); parts[k].select_set(False)   # keep the hair hugging the skull sideways (model sheet: head width/height ≤ 1.15)
 
 HEAD_SCALE = 1.045   # head + hair together (model sheet: ~2.2–2.3 heads tall with legs at .25 H); js/chibi.js FW/FH/FC and SCALE_WEAR follow it

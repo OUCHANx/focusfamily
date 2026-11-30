@@ -10,7 +10,7 @@ export const HAIR = ["#3a2a22", "#5a3a28", "#24222c", "#7a4e30", "#a8743e", "#d8
 const HS = 1.045;   // HEAD_SCALE in tools/blender/chibi.py
 export const SCALE_WEAR = [1.08*HS, 1.18*HS, 1.1*HS];            // hats/glasses were sized for the v1 head; v2 is rounder and wider
 const FW = .36*1.045, FH = .38*1.045, FC = -.035*1.045;                    // face projection window (head space, metres)
-const CELL = 320, COLS = EXPR_N, ROWS = EYE_STYLES;
+const CELL = 512, COLS = EXPR_N, ROWS = EYE_STYLES;
 
 /* ---------- face atlas ---------- */
 let atlasTex = null;

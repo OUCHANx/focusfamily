@@ -544,7 +544,7 @@ names:["Mika","Polar","Noct","Potato","Aoi","Koharu","Sora","Sparrow","Haru","Sk
 tasks:["English","Math","Japanese","Physics","Chemistry","Japanese history","World history","Biology","Vocabulary","Past papers","Accounting","Informatics","Classics","Geography","TOEIC","Essay"]}};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const store={get(k,d){try{const v=localStorage.getItem("tomoshibi.v1."+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("tomoshibi.v1."+k,JSON.stringify(v))}catch(e){}}};
+const store={get(k,d){try{let v=localStorage.getItem("focusfamily.v1."+k);if(v==null){v=localStorage.getItem("tomoshibi.v1."+k);if(v!=null)localStorage.setItem("focusfamily.v1."+k,v)}return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("focusfamily.v1."+k,JSON.stringify(v))}catch(e){}}};
 try{navigator.storage?.persist?.()}catch(e){}
 const AV_SKIN=["#f3d2b8","#e8bf9c","#d9a77f","#b98063","#f6dcc8"],AV_HC=["#2a1d17","#3b2a20","#1d1d22","#5a3a28","#6b4a2e","#c9a25a","#8a4a2a","#1a1a2a"];
 const AV=()=>Object.assign({hair:0,hc:0,skin:0},P.avatar||{});
@@ -707,7 +707,7 @@ $("sleep").addEventListener("click",wake);$("sleep").addEventListener("keydown",
 
 /* ================= presence: BroadcastChannel now, Supabase Realtime in stage 2 ================= */
 /* presence: BroadcastChannel between tabs (preview) or Supabase Realtime (config.js present) */
-const CFG=window.TOMOSHIBI_CONFIG||{};
+const CFG=window.FOCUSFAMILY_CONFIG||window.TOMOSHIBI_CONFIG||{};
 const Presence={
   peers:new Map(),ch:null,online:false,sb:null,uid:null,room:null,
   me(){return{id:P.id,name:P.nick||t("defName"),color:P.color,seat:P.seat,solo:P.solo,phase:myPhase(),task:S.subjName||"",since:S.phase!=="idle"&&S.phase!=="break"?S.start:0,ts:now()}},
@@ -716,7 +716,7 @@ const Presence={
     if(CFG.supabaseUrl&&CFG.supabaseKey&&await this.connect())return;
     this.local();addEventListener("pagehide",()=>{try{this.ch?.postMessage({id:P.id,bye:1})}catch(e){}})},
   local(){try{this.ch?.close()}catch(e){}
-    try{this.ch=new BroadcastChannel("tomoshibi-"+P.map+"-1");this.ch.onmessage=e=>{const d=e.data||{};if(d.bye)this.peers.delete(d.id);else if(d.id&&d.id!==P.id){const fresh=!this.peers.has(d.id);this.peers.set(d.id,d);if(fresh)this.push()}changed()}}catch(e){this.ch=null}
+    try{this.ch=new BroadcastChannel("focusfamily-"+P.map+"-1");this.ch.onmessage=e=>{const d=e.data||{};if(d.bye)this.peers.delete(d.id);else if(d.id&&d.id!==P.id){const fresh=!this.peers.has(d.id);this.peers.set(d.id,d);if(fresh)this.push()}changed()}}catch(e){this.ch=null}
     this.push()},
   async connect(){
     try{
@@ -1870,7 +1870,7 @@ function renderPrefs(){
   $("sjCat").innerHTML=Object.entries(CATS).map(([k,[n]])=>`<option value="${k}">${esc(t(n))}</option>`).join("");
   $("subjList").innerHTML=P.subjects.map(s=>`<li><i style="width:10px;height:10px;border-radius:50%;flex:none;background:${catCol(s.cat)}"></i><span class="nm">${esc(s.name)} <span style="color:var(--soft);font-size:13px">${esc(t(CATS[s.cat]?.[0]||"catOther"))}</span></span><input type="number" min="0" max="6000" step="30" value="${+s.goal||0}" data-goal="${esc(s.id)}" aria-label="${esc(s.name)}"><button type="button" data-rm="${esc(s.id)}">${esc(t("del"))}</button></li>`).join("");
   $("tpls").innerHTML=Object.keys(TPL).map(k=>`<button type="button" data-tpl="${k}">${esc(t(k))}</button>`).join("");
-  $("bk").value=JSON.stringify({app:"tomoshibi",v:1,sessions,subjects:P.subjects,exams:P.exams});
+  $("bk").value=JSON.stringify({app:"focusfamily",v:1,sessions,subjects:P.subjects,exams:P.exams});
 }
 const subjChanged=()=>{saveP();renderPrefs();renderSubjSelect()};
 $("subjList").addEventListener("change",e=>{const id=e.target.dataset.goal;if(!id)return;const s=subjOf(id);if(s){s.goal=Math.max(0,Math.min(6000,Math.round(+e.target.value)||0));saveP()}});

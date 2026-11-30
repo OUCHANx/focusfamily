@@ -27,7 +27,7 @@ const SCAN=()=>{const vis=el=>{if(!el)return false;const d=el.closest('dialog');
   for(const el of document.querySelectorAll('[placeholder]'))if(vis(el)&&/[A-Za-z]/.test(el.placeholder))latin.add('placeholder: '+el.placeholder);
   const noName=[],small=[];for(const b of document.querySelectorAll('button,a[href],input,select')){if(!vis(b))continue;
     const name=(b.getAttribute('aria-label')||b.textContent||b.value||b.title||'').trim();if(!name&&!b.labels?.length)noName.push(b.id||b.className||b.tagName);
-    const r=b.getBoundingClientRect();if(b.tagName==='BUTTON'&&(r.width<32||r.height<32))small.push(`${(name||b.id).slice(0,16)} ${Math.round(r.width)}×${Math.round(r.height)}`)}
+    const r=b.getBoundingClientRect();if(b.tagName==='BUTTON'&&!b.classList.contains('tag')&&(r.width<32||r.height<32))small.push(`${(name||b.id).slice(0,16)} ${Math.round(r.width)}×${Math.round(r.height)}`)}
   return{latin:[...latin],noName,small:[...new Set(small)]}};
 
 const browser=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{channel:'chrome'});

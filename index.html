@@ -248,6 +248,7 @@ dialog h2{font-size:19px;margin:0 0 8px}
     <div class="acts"><button class="btn green" id="b-sit" data-i="sit" hidden>この席にすわる</button><button class="btn" id="b-auto" data-i="auto" hidden>おまかせで空席へ</button><button class="btn purple" id="b-solo" hidden></button><button class="btn" id="b-leave" data-i="leave" hidden>席を立つ</button></div>
    </div>
    <div class="card tm"><div id="tmFace"></div><div class="bub"><b data-i="tomoru">ともる</b><span id="tmSay" aria-live="polite"></span></div></div>
+   <p class="card note" id="timerHint" data-i="timerHint">勉強用の椅子にすわると、ここにタイマーが出ます。</p>
    <div class="card" id="timer">
     <p class="phase" id="phase"></p>
     <div class="clock" id="clock">25:00</div>
@@ -419,7 +420,11 @@ hbNote:"2025年度以降の共通テストの時間割をもとにした練習�
 eGeo1:"地理歴史・公民（第1解答科目）",eGeo:"地理歴史・公民",eGeo2:"地理歴史・公民（第2解答科目）",eJa:"国語",eEnR:"英語（リーディング）",eEnL:"英語（リスニング）",eSci1:"理科（第1解答科目）",eSci:"理科",eSci2:"理科（第2解答科目）",eM1:"数学①（数学I・A）",eM2:"数学②（数学II・B・C）",eInfo:"情報",eGap:"答案回収",
 subjTitle:"科目と週の目標",subjHelp:"科目ごとに週の目標時間（分）を決められます。0なら目標なし。",sjName:"科目名",sjCat:"分類",addSj:"科目を追加",tplTitle:"テンプレートから追加",
 catSci:"理系",catHum:"文系",catLang:"語学",catArt:"芸術",catOther:"その他",tplUni:"大学受験",tplHigh:"高校受験",tplQual:"資格",sjAdded:"{n}科目を追加しました。",
-lang:"言語 / Language",nick:"街での表示名",dreamLabel:"あなたの夢（プロフィールに出ます）",dreamPh:"例：第一志望に合格する",viewEye:"席からの眺め",mapCity:"Focuscity",mapCitySub:"街を見わたす",mapMy:"マイシティ",mapMySub:"自分の街をデコる",akari:"あかり",shop:"ショップ",inv:"もちもの",shopHelp:"勉強した1分で1あかり。最後まで集中すると、さらに10あかり。買ったものは、すぐに置けます。",invEmpty:"もちものは空です。ショップで買ってみよう",rwTitle:"おつかれさま！",rwMin:"分 集中しました",rwGo:"マイシティに使う",myPlace:"置く場所をタップ",myMove:"新しい場所をタップ",rot:"回す",move:"動かす",stash:"しまう",cancel:"やめる",done:"とじる",myHint:"ドラッグで回転・ものをタップで編集",m_placed:"{n}を置いたよ。いい感じ！",m_noRoom:"そこには置けないみたい。ほかの場所を選んでね",it_path:"石だたみ",it_flower:"花だん",it_bush:"いけがき",it_fence:"木のさく",it_tree:"木",it_sakura:"桜",it_lamp:"街灯",it_vending:"自販機",it_bench:"ベンチ",it_desk:"外の勉強机",it_pond:"池",it_fountain:"噴水",it_statue:"灯り精の像",it_house:"小さな家",it_cafe:"カフェ",it_books:"本屋",it_clock:"時計塔",inRoom:"この部屋にいる人（{n}人）",you:"あなた",pfTask:"いまやっていること",pfDream:"夢",pfNoDream:"まだ書いていません",pfMyDream:"設定で夢を書くと、ここに出ます",pfStreak:"連続日数",pfHours:"合計時間",pfSess:"回数",pfMember:"利用者",pfSample:"サンプル",pfTab:"別タブ",lbFocus:"{m}分",lbBreak:"休憩中",lbIdle:"待機中",lbSolo:"ひとり札",cityLib:"中央図書館",cityClass:"放課後の教室",cityTrain:"夜行列車ほしぞら号",cityCafe:"カフェ・よあけ",cityTower:"大灯台",cityPeople:"{n}人が勉強中",cityLocked:"第{c}章で開きます",citySoon:"近日オープン",cityTowerSub:"物語を読む",cityHint:"ドラッグで回転・建物をタップして入る",dreams:"第一志望に合格する|医者になる|英検準1級をとる|看護師になる|留学する|先生になる|宅建に一発合格|エンジニアになる|毎日2時間勉強する|薬剤師になる|弁護士になる|デザイナーになる",color:"服の色",dimL:"集中して60秒さわらないと画面を暗くする（電池の節約）",lowPower:"かるいモード（3Dの画質を下げる）",react:"集中中にほかのアプリを見たら記録する",sleepTap:"集中中。タップでもどる",
+lang:"言語 / Language",nick:"街での表示名",dreamLabel:"あなたの夢（プロフィールに出ます）",dreamPh:"例：第一志望に合格する",viewEye:"席からの眺め",mapCity:"Focuscity",mapCitySub:"街を見わたす",mapTrain:"夜行列車ほしぞら号",mapTrainSub:"24席・星空の車窓",mapCafe:"カフェ・よあけ",mapCafeSub:"24席・コーヒーの香り",mapLight:"大灯台の展望室",mapLightSub:"16席・海と街を一望",mapObs:"天文台",mapObsSub:"20席・星空のドーム",mapGreen:"温室",mapGreenSub:"24席・植物に囲まれて",mapWa:"和の自習室",mapWaSub:"20席・畳と障子",mapRoof:"屋上テラス",mapRoofSub:"24席・夜景を見ながら",mapNight:"深夜の自習室",mapNightSub:"40席・仕切りつきの机",timerHint:"勉強用の椅子にすわると、ここにタイマーが出ます。",nsBoard1:"今日もおつかれさま",nsBoard2:"静かに・スマホはマナーモード",nsBoard3:"朝までひらいています",
+occNow:"いまの{m}",occSubN:"/ {c}席・{f}人が集中中",zTrWin:"窓側",zTrAisle:"通路側",seatTrWin:"列車・窓側 {n}",seatTrAisle:"列車・通路側 {n}",zCfWin:"窓ぎわカウンター",zCfTable:"テーブル",seatCfWin:"カフェ・カウンター {n}",seatCfTable:"カフェ・テーブル {n}",
+zLtSea:"海側",zLtCity:"街側",seatLtSea:"展望室・海側 {n}",seatLtCity:"展望室・街側 {n}",zObIn:"内側の輪",zObOut:"外側の輪",seatObIn:"天文台・内側 {n}",seatObOut:"天文台・外側 {n}",
+zGhA:"手前のテーブル",zGhB:"まんなかのテーブル",zGhC:"奥のテーブル",seatGhA:"温室・手前 {n}",seatGhB:"温室・まんなか {n}",seatGhC:"温室・奥 {n}",zWaFront:"前の列",zWaBack:"後ろの列",seatWaFront:"和室・前 {n}",seatWaBack:"和室・後ろ {n}",
+zRfView:"夜景カウンター",zRfTable:"テーブル",seatRfView:"屋上・カウンター {n}",seatRfTable:"屋上・テーブル {n}",zNsFront:"前の列",zNsBack:"後ろの列",seatNsFront:"自習室・前 {n}",seatNsBack:"自習室・後ろ {n}",mapGrandSub2:"",mapMy:"マイシティ",mapMySub:"自分の街をデコる",akari:"あかり",shop:"ショップ",inv:"もちもの",shopHelp:"勉強した1分で1あかり。最後まで集中すると、さらに10あかり。買ったものは、すぐに置けます。",invEmpty:"もちものは空です。ショップで買ってみよう",rwTitle:"おつかれさま！",rwMin:"分 集中しました",rwGo:"マイシティに使う",myPlace:"置く場所をタップ",myMove:"新しい場所をタップ",rot:"回す",move:"動かす",stash:"しまう",cancel:"やめる",done:"とじる",myHint:"ドラッグで回転・ものをタップで編集",m_placed:"{n}を置いたよ。いい感じ！",m_noRoom:"そこには置けないみたい。ほかの場所を選んでね",it_path:"石だたみ",it_flower:"花だん",it_bush:"いけがき",it_fence:"木のさく",it_tree:"木",it_sakura:"桜",it_lamp:"街灯",it_vending:"自販機",it_bench:"ベンチ",it_desk:"外の勉強机",it_pond:"池",it_fountain:"噴水",it_statue:"灯り精の像",it_house:"小さな家",it_cafe:"カフェ",it_books:"本屋",it_clock:"時計塔",inRoom:"この部屋にいる人（{n}人）",you:"あなた",pfTask:"いまやっていること",pfDream:"夢",pfNoDream:"まだ書いていません",pfMyDream:"設定で夢を書くと、ここに出ます",pfStreak:"連続日数",pfHours:"合計時間",pfSess:"回数",pfMember:"利用者",pfSample:"サンプル",pfTab:"別タブ",lbFocus:"{m}分",lbBreak:"休憩中",lbIdle:"待機中",lbSolo:"ひとり札",cityLib:"中央図書館",cityClass:"放課後の教室",cityTrain:"夜行列車ほしぞら号",cityCafe:"カフェ・よあけ",cityTower:"大灯台",cityPeople:"{n}人が勉強中",cityLocked:"第{c}章で開きます",citySoon:"近日オープン",cityTowerSub:"物語を読む",cityHint:"ドラッグで回転・建物をタップして入る",dreams:"第一志望に合格する|医者になる|英検準1級をとる|看護師になる|留学する|先生になる|宅建に一発合格|エンジニアになる|毎日2時間勉強する|薬剤師になる|弁護士になる|デザイナーになる",color:"服の色",dimL:"集中して60秒さわらないと画面を暗くする（電池の節約）",lowPower:"かるいモード（3Dの画質を下げる）",react:"集中中にほかのアプリを見たら記録する",sleepTap:"集中中。タップでもどる",
 backup:"バックアップ",backupHelp:"下の文字をコピーしてメモ等に保存してください。復元するときは貼り付けて「復元」を押します。",copy:"コピー",restore:"復元",
 copied:"コピーしました。",copyFail:"コピーできませんでした。文字を選んで手動でコピーしてください。",restored:"{n}件の記録を復元しました。",badBackup:"バックアップの形式が正しくありません。",defName:"灯し手",
 names:["みかん","しろくま","よる","ぽてと","あおい","こはる","ねこじた","すずめ","はるか","そら","もち","ゆず","かえで","りく","ひなた","つむぎ"],
@@ -465,7 +470,11 @@ hbNote:"Practice timetable based on the Common Test from 2025 on. Check the offi
 eGeo1:"Geo/History/Civics (1st)",eGeo:"Geo/History/Civics",eGeo2:"Geo/History/Civics (2nd)",eJa:"Japanese",eEnR:"English (Reading)",eEnL:"English (Listening)",eSci1:"Science (1st)",eSci:"Science",eSci2:"Science (2nd)",eM1:"Math I·A",eM2:"Math II·B·C",eInfo:"Informatics",eGap:"Papers collected",
 subjTitle:"Subjects and weekly goals",subjHelp:"Set a weekly goal in minutes per subject. 0 means no goal.",sjName:"Subject",sjCat:"Type",addSj:"Add subject",tplTitle:"Add from a template",
 catSci:"Science",catHum:"Humanities",catLang:"Languages",catArt:"Arts",catOther:"Other",tplUni:"University entrance",tplHigh:"High school entrance",tplQual:"Certifications",sjAdded:"Added {n} subjects.",
-lang:"Language / 言語",nick:"Name shown in the city",dreamLabel:"Your dream (shown on your profile)",dreamPh:"e.g. Get into my first-choice school",viewEye:"View from my seat",mapCity:"Focuscity",mapCitySub:"See the whole city",mapMy:"My City",mapMySub:"Decorate your own district",akari:"lights",shop:"Shop",inv:"Inventory",shopHelp:"Each minute you study earns 1 light. Finish a full session for 10 more. You can place what you buy right away.",invEmpty:"Nothing here yet. Try the shop.",rwTitle:"Nice work!",rwMin:"min focused",rwGo:"Spend in My City",myPlace:"Tap where to place it",myMove:"Tap the new spot",rot:"Rotate",move:"Move",stash:"Put away",cancel:"Cancel",done:"Close",myHint:"Drag to rotate · tap an item to edit",m_placed:"Placed the {n}. Looks great!",m_noRoom:"That spot is taken. Try another one.",it_path:"Stone path",it_flower:"Flower bed",it_bush:"Hedge",it_fence:"Wooden fence",it_tree:"Tree",it_sakura:"Cherry tree",it_lamp:"Street lamp",it_vending:"Vending machine",it_bench:"Bench",it_desk:"Outdoor desk",it_pond:"Pond",it_fountain:"Fountain",it_statue:"Lamp sprite statue",it_house:"Little house",it_cafe:"Café",it_books:"Bookshop",it_clock:"Clock tower",inRoom:"In this room ({n})",you:"You",pfTask:"Working on",pfDream:"Dream",pfNoDream:"Not written yet",pfMyDream:"Write your dream in Settings and it shows here",pfStreak:"Day streak",pfHours:"Total hours",pfSess:"Sessions",pfMember:"Member",pfSample:"Sample",pfTab:"Other tab",lbFocus:"{m}m",lbBreak:"Break",lbIdle:"Idle",lbSolo:"Solo",cityLib:"Central Library",cityClass:"After-school Classroom",cityTrain:"Night Train Hoshizora",cityCafe:"Cafe Yoake",cityTower:"Great Lighthouse",cityPeople:"{n} studying",cityLocked:"Opens in Chapter {c}",citySoon:"Opening soon",cityTowerSub:"Read the story",cityHint:"Drag to rotate · tap a building to enter",dreams:"Get into my first-choice school|Become a doctor|Pass Eiken Pre-1|Become a nurse|Study abroad|Become a teacher|Pass the real-estate exam|Become an engineer|Study 2 hours a day|Become a pharmacist|Become a lawyer|Become a designer",color:"Clothes colour",dimL:"Darken the screen after 60s untouched while focusing (saves battery)",lowPower:"Light mode (lower 3D quality)",react:"Record when I leave for other apps while focusing",sleepTap:"Focusing. Tap to return",
+lang:"Language / 言語",nick:"Name shown in the city",dreamLabel:"Your dream (shown on your profile)",dreamPh:"e.g. Get into my first-choice school",viewEye:"View from my seat",mapCity:"Focuscity",mapCitySub:"See the whole city",mapTrain:"Night Train Hoshizora",mapTrainSub:"24 seats · starry windows",mapCafe:"Cafe Yoake",mapCafeSub:"24 seats · smell of coffee",mapLight:"Lighthouse Lookout",mapLightSub:"16 seats · sea and city views",mapObs:"Observatory",mapObsSub:"20 seats · under the star dome",mapGreen:"Greenhouse",mapGreenSub:"24 seats · among the plants",mapWa:"Tatami Study Room",mapWaSub:"20 seats · tatami and shoji",mapRoof:"Rooftop Terrace",mapRoofSub:"24 seats · city lights",mapNight:"Late-night Study Hall",mapNightSub:"40 seats · desks with dividers",timerHint:"Sit at a study seat and your timer appears here.",nsBoard1:"You showed up again tonight",nsBoard2:"Quiet please, phones on silent",nsBoard3:"Open until morning",
+occNow:"The {m} right now",occSubN:"/ {c} seats · {f} focusing",zTrWin:"Window",zTrAisle:"Aisle",seatTrWin:"Train window {n}",seatTrAisle:"Train aisle {n}",zCfWin:"Window counter",zCfTable:"Tables",seatCfWin:"Café counter {n}",seatCfTable:"Café table {n}",
+zLtSea:"Sea side",zLtCity:"City side",seatLtSea:"Lookout sea side {n}",seatLtCity:"Lookout city side {n}",zObIn:"Inner ring",zObOut:"Outer ring",seatObIn:"Observatory inner {n}",seatObOut:"Observatory outer {n}",
+zGhA:"Front table",zGhB:"Middle table",zGhC:"Back table",seatGhA:"Greenhouse front {n}",seatGhB:"Greenhouse middle {n}",seatGhC:"Greenhouse back {n}",zWaFront:"Front rows",zWaBack:"Back rows",seatWaFront:"Tatami front {n}",seatWaBack:"Tatami back {n}",
+zRfView:"View counter",zRfTable:"Tables",seatRfView:"Rooftop counter {n}",seatRfTable:"Rooftop table {n}",zNsFront:"Front rows",zNsBack:"Back rows",seatNsFront:"Study hall front {n}",seatNsBack:"Study hall back {n}",mapGrandSub2:"",mapMy:"My City",mapMySub:"Decorate your own district",akari:"lights",shop:"Shop",inv:"Inventory",shopHelp:"Each minute you study earns 1 light. Finish a full session for 10 more. You can place what you buy right away.",invEmpty:"Nothing here yet. Try the shop.",rwTitle:"Nice work!",rwMin:"min focused",rwGo:"Spend in My City",myPlace:"Tap where to place it",myMove:"Tap the new spot",rot:"Rotate",move:"Move",stash:"Put away",cancel:"Cancel",done:"Close",myHint:"Drag to rotate · tap an item to edit",m_placed:"Placed the {n}. Looks great!",m_noRoom:"That spot is taken. Try another one.",it_path:"Stone path",it_flower:"Flower bed",it_bush:"Hedge",it_fence:"Wooden fence",it_tree:"Tree",it_sakura:"Cherry tree",it_lamp:"Street lamp",it_vending:"Vending machine",it_bench:"Bench",it_desk:"Outdoor desk",it_pond:"Pond",it_fountain:"Fountain",it_statue:"Lamp sprite statue",it_house:"Little house",it_cafe:"Café",it_books:"Bookshop",it_clock:"Clock tower",inRoom:"In this room ({n})",you:"You",pfTask:"Working on",pfDream:"Dream",pfNoDream:"Not written yet",pfMyDream:"Write your dream in Settings and it shows here",pfStreak:"Day streak",pfHours:"Total hours",pfSess:"Sessions",pfMember:"Member",pfSample:"Sample",pfTab:"Other tab",lbFocus:"{m}m",lbBreak:"Break",lbIdle:"Idle",lbSolo:"Solo",cityLib:"Central Library",cityClass:"After-school Classroom",cityTrain:"Night Train Hoshizora",cityCafe:"Cafe Yoake",cityTower:"Great Lighthouse",cityPeople:"{n} studying",cityLocked:"Opens in Chapter {c}",citySoon:"Opening soon",cityTowerSub:"Read the story",cityHint:"Drag to rotate · tap a building to enter",dreams:"Get into my first-choice school|Become a doctor|Pass Eiken Pre-1|Become a nurse|Study abroad|Become a teacher|Pass the real-estate exam|Become an engineer|Study 2 hours a day|Become a pharmacist|Become a lawyer|Become a designer",color:"Clothes colour",dimL:"Darken the screen after 60s untouched while focusing (saves battery)",lowPower:"Light mode (lower 3D quality)",react:"Record when I leave for other apps while focusing",sleepTap:"Focusing. Tap to return",
 backup:"Backup",backupHelp:"Copy the text below and keep it somewhere safe. To restore, paste it back and press Restore.",copy:"Copy",restore:"Restore",
 copied:"Copied.",copyFail:"Could not copy. Select the text and copy it by hand.",restored:"Restored {n} sessions.",badBackup:"That backup is not in the right format.",defName:"Lamplighter",
 names:["Mika","Polar","Noct","Potato","Aoi","Koharu","Sora","Sparrow","Haru","Sky","Mochi","Yuzu","Maple","Riku","Hina","Tsumugi"],
@@ -497,14 +506,32 @@ const subjOf=id=>P.subjects.find(s=>s.id===id);
 
 /* ================= seats: one layout per map, with neighbours for solo cards ================= */
 const MAPS={
-  grand:{cap:100,zones:[["win","zWin","seatWin"],["hall","zHall","seatHall"],["booth","zBooth","seatBooth"]],occ:"occTitle",sub:"occSub",
+  grand:{cap:100,zones:[["win","zWin","seatWin"],["hall","zHall","seatHall"],["booth","zBooth","seatBooth"]],name:"mapGrand",occ:"occTitle",sub:"occSub",
     seats(add){for(let b=0;b<6;b++)for(let i=0;i<2;i++)add((130+b*155+(i?22:-22)*1.6-600)/40,-260/40,0,"win",{n:b*2+i+1},-.62,["w",b,0,i]);
       let tn=0;for(const cy of[230,335,440,545,650])for(const tx of[80,620]){tn++;let n=0;for(const side of[-1,1])for(let i=0;i<4;i++)add((tx+45+i*90-600)/40,(cy+side*40-400)/40,side<0?Math.PI:0,"hall",{t:tn,n:++n},-.62,["t",tn,side,i]);}
       for(let k=0;k<8;k++)add(510/40,(160+k*80-400)/40,-Math.PI/2,"booth",{n:k+1},-.7,["b",k,0,0])}},
   /* after-school classroom: 6 columns x 5 rows of school desks, set in pairs; a pair partner is the only neighbour */
-  class:{cap:30,zones:[["cwin","zCwin","seatCwin"],["cmid","zCmid","seatCmid"],["cdoor","zCdoor","seatCdoor"]],occ:"occTitleC",sub:"occSubC",
-    seats(add){const zs=["cwin","cmid","cdoor"];for(let p=0;p<3;p++)for(let r=0;r<5;r++)for(let k=0;k<2;k++)add((p-1)*3.3+(k?.37:-.37),-1.6+r*1.35,0,zs[p],{n:r*2+k+1},-.45,["c",p,r,k])}}
+  class:{cap:30,zones:[["cwin","zCwin","seatCwin"],["cmid","zCmid","seatCmid"],["cdoor","zCdoor","seatCdoor"]],name:"mapClass",occ:"occTitleC",sub:"occSubC",
+    seats(add){const zs=["cwin","cmid","cdoor"];for(let p=0;p<3;p++)for(let r=0;r<5;r++)for(let k=0;k<2;k++)add((p-1)*3.3+(k?.37:-.37),-1.6+r*1.35,0,zs[p],{n:r*2+k+1},-.45,["c",p,r,k])}},
+  /* night train: table bays of four, two on each side of the aisle */
+  train:{cap:24,name:"mapTrain",zones:[["trWin","zTrWin","seatTrWin"],["trAisle","zTrAisle","seatTrAisle"]],
+    seats(add){const c={trWin:0,trAisle:0};for(let b=0;b<3;b++)for(const sd of[-1,1])for(let f=0;f<2;f++)for(let p=0;p<2;p++){const z=p?"trAisle":"trWin";add(-6+b*6+(f?.78:-.78),sd*(p?.8:1.5),f?Math.PI/2:-Math.PI/2,z,{n:++c[z]},-.62,["tr",b*2+(sd>0?1:0),f,p])}}},
+  cafe:{cap:24,name:"mapCafe",zones:[["cfWin","zCfWin","seatCfWin"],["cfTable","zCfTable","seatCfTable"]],
+    seats(add){for(let k=0;k<8;k++)add(-5.25+k*1.5,-4.4,0,"cfWin",{n:k+1},-.55,["cw",0,0,k]);let n=0;[[-3.6,-.6],[3.6,-.6],[-3.6,3.2],[3.6,3.2]].forEach(([cx,cz],t)=>{for(const sd of[-1,1])for(let i=0;i<2;i++)add(cx+(i?.45:-.45),cz+sd*.78,sd>0?0:Math.PI,"cfTable",{n:++n},-.62,["ct",t,sd,i])})}},
+  light:{cap:16,name:"mapLight",zones:[["ltSea","zLtSea","seatLtSea"],["ltCity","zLtCity","seatLtCity"]],
+    seats(add){for(let k=0;k<16;k++){const a=(k+.5)/16*Math.PI*2;add(Math.sin(a)*4.3,Math.cos(a)*4.3,a+Math.PI,k<8?"ltSea":"ltCity",{n:k%8+1},-.62,["lt",0,0,k])}}},
+  obs:{cap:20,name:"mapObs",zones:[["obIn","zObIn","seatObIn"],["obOut","zObOut","seatObOut"]],
+    seats(add){for(let k=0;k<8;k++){const a=(k+.5)/8*Math.PI*2;add(Math.sin(a)*3.7,Math.cos(a)*3.7,a,"obIn",{n:k+1},-.55,["ob",0,0,k])}for(let k=0;k<12;k++){const a=(k+.5)/12*Math.PI*2;add(Math.sin(a)*5.6,Math.cos(a)*5.6,a,"obOut",{n:k+1},-.55,["ob",1,0,k])}}},
+  green:{cap:24,name:"mapGreen",zones:[["ghA","zGhA","seatGhA"],["ghB","zGhB","seatGhB"],["ghC","zGhC","seatGhC"]],
+    seats(add){[-3,.7,4.4].forEach((tz,t)=>{let n=0;for(const sd of[-1,1])for(let i=0;i<4;i++)add(-2.7+i*1.8,tz+sd*.78,sd>0?0:Math.PI,["ghA","ghB","ghC"][t],{n:++n},-.62,["gh",t,sd,i])})}},
+  wa:{cap:20,name:"mapWa",zones:[["waFront","zWaFront","seatWaFront"],["waBack","zWaBack","seatWaBack"]],
+    seats(add){for(let r=0;r<4;r++)for(let i=0;i<5;i++)add(-4.4+i*2.2,-2.4+r*1.9,0,r<2?"waFront":"waBack",{n:(r%2)*5+i+1},-.5,["wa",r,0,i])}},
+  roof:{cap:24,name:"mapRoof",zones:[["rfView","zRfView","seatRfView"],["rfTable","zRfTable","seatRfTable"]],
+    seats(add){for(let k=0;k<12;k++)add(-6.05+k*1.1,-4.6,0,"rfView",{n:k+1},-.55,["rv",0,0,k]);let n=0;[-4.5,0,4.5].forEach((cx,t)=>{for(const sd of[-1,1])for(let i=0;i<2;i++)add(cx+(i?.45:-.45),2+sd*.78,sd>0?0:Math.PI,"rfTable",{n:++n},-.62,["rt",t,sd,i])})}},
+  night:{cap:40,name:"mapNight",zones:[["nsFront","zNsFront","seatNsFront"],["nsBack","zNsBack","seatNsBack"]],
+    seats(add){for(let r=0;r<5;r++)for(let i=0;i<8;i++)add(-6.3+i*1.8,-4+r*1.9,0,r<2?"nsFront":"nsBack",{n:(r<2?r:r-2)*8+i+1},-.5,["ns",r,0,i])}}
 };
+const ROOMS=["grand","class","train","cafe","light","obs","green","wa","roof","night"];
 if(!MAPS[P.map])P.map="grand";
 const SEATS=[];let MAP=MAPS[P.map];
 function setSeats(id){MAP=MAPS[id];SEATS.length=0;MAP.seats((x,z,ry,zone,lbl,bz,grp)=>SEATS.push({x,z,ry,zone,lbl,bz,grp,nb:[]}));
@@ -583,7 +610,7 @@ function renderTimer(){
     else if(ph==="break"){clock=fmt(S.breakEnd-now());sub=t("subBreak")}
     else{clock=S.mode?fmt(target()*60e3-focusMs()):fmt(focusMs());sub=ph==="paused"?t("subPaused",{t:fmt(PAUSE_MAX-(now()-S.pauseAt))}):[S.subjName,S.memo].filter(Boolean).join("・")}}
   $("phase").textContent=label;$("clock").textContent=clock;{const pl=$("pill");pl.hidden=ph==="idle"||!!P.city;if(!pl.hidden)pl.innerHTML=`<b>${esc(clock)}</b><span>${esc(S.subjName||label||"")}</span>`}$("sub").textContent=sub;$("sleepClock").textContent=clock;
-  document.title=(ph==="idle"?"":clock+" · ")+t("appName");renderTomoru();
+  document.title=(ph==="idle"?"":clock+" · ")+t("appName");timerVis();renderTomoru();
   $("setup").hidden=ph!=="idle";
   $("modes").innerHTML=[25,50,"c",0].map(m=>`<button type="button" data-m="${m}" aria-pressed="${S.mode===m}">${m==="c"?t("mCustom"):m?t("min",{n:m}):t("mWatch")}</button>`).join("");
   $("customRow").hidden=S.mode!=="c";
@@ -650,7 +677,7 @@ const Presence={
     catch(e){console.warn("room unavailable online",e);this.online=false;$("demoNote").dataset.i="demoNote";$("demoNote").textContent=t("demoNote");this.local();return false}},
   async profile(){if(!this.online||P.seat<0)return;const st=myStats();try{await this.sb.rpc("set_profile",{p_dream:(P.dream||"").slice(0,30),p_streak:st.streak,p_hours:st.hours,p_sessions:st.sess})}catch(e){}},
   cnt:{},
-  async counts(){const c={grand:0,class:0};
+  async counts(){const c=Object.fromEntries(ROOMS.map(r=>[r,0]));
     if(this.online){try{const {data}=await this.sb.from("seat_claims").select("room_id").gt("updated_at",new Date(Date.now()-90e3).toISOString());for(const r of data||[]){const m=String(r.room_id).split("-")[0];if(m in c)c[m]++}}catch(e){}}
     else c[P.map]=this.peers.size+(P.seat>=0?1:0);
     this.cnt=c;return c},
@@ -677,7 +704,7 @@ const Presence={
 };
 const Ambient={
   people:[],
-  estimate(id){const h=new Date().getHours(),n=Math.round((id==="class"?(h>=15&&h<19?.55:.4):1)*(h>=19?52:h<2?38:h<7?16:h<12?30:42)*MAPS[id].cap/100);return id==="class"?Math.max(6,n):n},
+  estimate(id){const h=new Date().getHours(),n=Math.round((id==="class"?(h>=15&&h<19?.55:.4):id==="grand"?1:.5)*(h>=19?52:h<2?38:h<7?16:h<12?30:42)*MAPS[id].cap/100);return id==="grand"?n:Math.max(Math.round(MAPS[id].cap*.3),n)},
   target(){return Math.max(0,this.estimate(P.map)-Presence.peers.size)},
   build(){const day=dayKey(now());this.people=[];for(let i=0;i<this.target();i++)this.people.push(this.make(day+":"+i))},
   make(key){const r=hash(key);return{id:"s"+key,ni:r%16,ti:(r>>>4)%16,color:COLORS[(r>>>8)%COLORS.length],phase:(r>>>11)%5?"focus":"break",since:now()-((r>>>14)%45+1)*60e3,pref:(r>>>20)%100,solo:(r>>>27)%9===0}},
@@ -717,9 +744,11 @@ const daysTo=d=>Math.round((new Date(d+"T00:00:00")-new Date(dayKey(now())+"T00:
 function renderCountdown(){
   const up=P.exams.filter(e=>daysTo(e.date)>=0).sort((a,b)=>a.date<b.date?-1:1)[0];
   $("cdcard").innerHTML=up?`<a class="cd" href="#exam"><span>${esc(up.name)}${esc(t("cdLeft"))}</span><b>${daysTo(up.date)?esc(t("cdDays",{n:daysTo(up.date)})):esc(t("cdToday"))}</b></a>`:`<a class="cd" href="#exam"><span>${esc(t("cdNone"))}</span><span class="btn" style="display:inline-grid;place-items:center">${esc(t("cdAdd"))}</span></a>`}
+/* the timer only appears once you sit at a study seat (or while a session is running) */
+function timerVis(){const show=S.phase!=="idle"||(P.seat>=0&&!P.city&&!P.mine);$("timer").hidden=!show;$("timerHint").hidden=show}
 function renderPanel(){
   const used=occ.filter(Boolean),f=used.filter(p=>p.phase==="focus").length;
-  $("occ").textContent=used.length;$("occsub").textContent=t(MAP.sub,{f});$("occTitle").textContent=t(MAP.occ);
+  $("occ").textContent=used.length;$("occsub").textContent=MAP.sub?t(MAP.sub,{f}):t("occSubN",{c:MAP.cap,f});$("occTitle").textContent=MAP.occ?t(MAP.occ):t("occNow",{m:t(MAP.name)});
   $("zones").innerHTML=MAP.zones.map(([z,k])=>{const all=SEATS.filter(s=>s.zone===z).length,u=SEATS.reduce((a,s,i)=>a+(s.zone===z&&occ[i]?1:0),0);
     return `<div class="zone"><span>${esc(t(k))}</span><span class="tr"><span class="fl" style="width:${(u/all*100).toFixed(0)}%"></span></span><span class="n">${u} / ${all}</span></div>`}).join("");
   const o=sel>=0?occ[sel]:null;
@@ -730,7 +759,7 @@ function renderPanel(){
   $("b-sit").hidden=!(sel>=0&&!o&&!blocked.has(sel));$("b-auto").hidden=P.seat>=0;$("b-leave").hidden=P.seat<0;
   $("b-solo").hidden=P.seat<0||!SEATS[P.seat].nb.length;$("b-solo").textContent=P.solo?t("soloOff"):t("soloOn");
   $("grids").innerHTML=MAP.zones.map(([z,k])=>`<p class="f">${esc(t(k))}</p><div class="grid">`+SEATS.map((s,i)=>s.zone!==z?"":`<button type="button" data-s="${i}" class="${occ[i]?(occ[i].kind==="me"?"me":"taken"):blocked.has(i)?"blk":""}" aria-pressed="${sel===i}" aria-label="${esc(seatName(i))}">${s.zone==="hall"?s.lbl.t+"-"+s.lbl.n:s.lbl.n}</button>`).join("")+`</div>`).join("");
-  renderCountdown();renderPeople();renderProf();$("peopleCard").hidden=!!(P.city||P.mine);
+  timerVis();renderCountdown();renderPeople();renderProf();$("peopleCard").hidden=!!(P.city||P.mine);
 }
 /* ---------- My City: study earns light (あかり); spend it on things for your own district ---------- */
 const CATALOG={path:[5,1,1,"🟫"],flower:[20,1,1,"🌷"],bush:[15,1,1,"🌿"],fence:[10,1,1,"🪵"],tree:[30,1,1,"🌳"],sakura:[80,1,1,"🌸"],lamp:[40,1,1,"🏮"],vending:[60,1,1,"🥤"],bench:[35,2,1,"🪑"],desk:[120,2,1,"📖"],
@@ -777,7 +806,7 @@ $("b-shop").onclick=openShop;$("b-inv").onclick=openInv;
 $("grids").addEventListener("click",e=>{const b=e.target.closest("button[data-s]");if(b)select(+b.dataset.s)});
 function renderSubjSelect(){$("subj").innerHTML=P.subjects.map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("");if(subjOf(P.curSubj))$("subj").value=P.curSubj}
 function changed(){seating();renderPanel();renderTimer();Map3D.update?.()}
-const renderMaps=()=>{$("maps").innerHTML=[["city","mapCity","mapCitySub"],["my","mapMy","mapMySub"],["grand","mapGrand","mapGrandSub"],["class","mapClass","mapClassSub"]].map(([id,a,b])=>`<button type="button" data-map="${id}" aria-pressed="${id==="city"?!!P.city:id==="my"?!!P.mine:!P.city&&!P.mine&&P.map===id}"><b>${esc(t(a))}</b><span>${esc(t(b))}</span></button>`).join("")};
+const renderMaps=()=>{$("maps").innerHTML=[["city","mapCity","mapCitySub"],["my","mapMy","mapMySub"],...ROOMS.map(id=>[id,MAPS[id].name,MAPS[id].name+"Sub"])].map(([id,a,b])=>`<button type="button" data-map="${id}" aria-pressed="${id==="city"?!!P.city:id==="my"?!!P.mine:!P.city&&!P.mine&&P.map===id}"><b>${esc(t(a))}</b><span>${esc(t(b))}</span></button>`).join("")};
 $("maps").addEventListener("click",e=>{const b=e.target.closest("button[data-map]");if(b)(b.dataset.map==="city"||b.dataset.map==="my"?goPlace(b.dataset.map):switchMap(b.dataset.map))});
 async function rebuild3D(){Map3D.destroy?.();Map3D.destroy=null;renderMaps();changed();await build3D()}
 async function goPlace(k){if((k==="city"?P.city:P.mine)||switching)return;switching=true;try{P.city=k==="city";P.mine=k==="my";sel=-1;saveP();if(P.city)await Presence.counts();await rebuild3D()}finally{switching=false}}
@@ -791,7 +820,7 @@ async function switchMap(id){if(!MAPS[id]||switching||(id===P.map&&!P.city&&!P.m
   try{if(P.seat>=0){P.seat=-1;P.solo=false;saveP();await Presence.leave()}
     P.map=id;saveP();setSeats(id);sel=-1;await Presence.move();Ambient.build();
     Map3D.destroy?.();Map3D.destroy=null;renderMaps();changed();await build3D();
-    msg("m_moved",{m:t(id==="class"?"mapClass":"mapGrand")})}
+    msg("m_moved",{m:t(MAPS[id].name)})}
   finally{switching=false;$("maps").removeAttribute("aria-busy")}}
 
 /* ================= 3D library (render on demand: no frame loop) ================= */
@@ -806,7 +835,7 @@ async function build3D(){
   renderer.setPixelRatio(Math.min(devicePixelRatio||1,P.lp?1:1.5));renderer.outputColorSpace=THREE.SRGBColorSpace;
   renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=P.map==="class"?1.05:.98;
   if(HQ){renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap}
-  stage.prepend(renderer.domElement);renderer.domElement.setAttribute("aria-label",t(P.map==="class"?"mapClass":"mapGrand"));
+  stage.prepend(renderer.domElement);renderer.domElement.setAttribute("aria-label",t(P.city?"mapCity":P.mine?"mapMy":MAP.name));
   const scene=new THREE.Scene();
   const camera=new THREE.PerspectiveCamera(38,1,.3,120);
   const controls=new OrbitControls(camera,renderer.domElement);
@@ -830,9 +859,37 @@ async function build3D(){
   const motes=(n,box3,col)=>{const p=[];let r=3;const rr=()=>(r=r*16807%2147483647)/2147483647;for(let i=0;i<n;i++)p.push(box3[0]+rr()*(box3[3]-box3[0]),box3[1]+rr()*(box3[4]-box3[1]),box3[2]+rr()*(box3[5]-box3[2]));
     const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(p,3));scene.add(new THREE.Points(g,new THREE.PointsMaterial({color:col,size:.045,transparent:true,opacity:.75,blending:THREE.AdditiveBlending,depthWrite:false})))};
   const ptl=(c,b,k,d,x,y,z)=>{const l=new THREE.PointLight(c,b,d,1.6);l.userData={b,k};l.position.set(x,y,z);scene.add(l);return l};
-  const CITY=!!P.city,MY=!CITY&&!!P.mine,OUT=CITY||MY;let home,lim,walls,pts,picks=[],spots=[],my=null;
+  /* ---------- eight more rooms, all drawn in code ---------- */
+  function ctex(w,h,draw,rx=1,ry=1){const c=document.createElement("canvas");c.width=w;c.height=h;draw(c.getContext("2d"),w,h);const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;tx.wrapS=tx.wrapT=THREE.RepeatWrapping;tx.repeat.set(rx,ry);tx.anisotropy=4;return tx}
+  const GM=(c,k)=>glowCol(new THREE.MeshBasicMaterial({color:c}),k);
+  const mesh=(geo,mat,x,y,z,parent=scene)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);parent.add(m);return m};
+  const floorP=(w,d,mat,x=0,z=0)=>{const f=new THREE.Mesh(new THREE.PlaneGeometry(w,d),mat);f.rotation.x=-Math.PI/2;f.position.set(x,.002,z);scene.add(f);return f};
+  /* a box-shaped room: back/left/right walls hide when the camera is behind them; front wall and ceiling only in the seat view */
+  function shell(w,d,h,wallMat,ceilMat){const back=new THREE.Group(),left=new THREE.Group(),right=new THREE.Group(),front=new THREE.Group(),ceil=new THREE.Group();scene.add(back,left,right,front,ceil);
+    for(const g of[back,left,right,front,ceil])g.userData.wall=1;
+    box(w+.4,h,.2,wallMat,0,h/2,-d/2-.1,back);box(.2,h,d,wallMat,-w/2-.1,h/2,0,left);box(.2,h,d,wallMat,w/2+.1,h/2,0,right);box(w+.4,h,.2,wallMat,0,h/2,d/2+.1,front);
+    box(w+.4,.2,d+.4,ceilMat||wallMat,0,h+.1,0,ceil);
+    return{back,left,right,front,ceil,eyeOnly:[front,ceil],walls:()=>{left.visible=camera.position.x>-w/2+.2;right.visible=camera.position.x<w/2-.2;back.visible=camera.position.z>-d/2+.2}}}
+  const skyTex=(sea)=>ctex(512,256,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,"#070a22");gr.addColorStop(.6,"#1a1f4a");gr.addColorStop(1,sea?"#0d2038":"#2a2450");g.fillStyle=gr;g.fillRect(0,0,w,h);
+    let r=3;const rr=()=>(r=r*16807%2147483647)/2147483647;for(let k=0;k<260;k++){g.fillStyle=`rgba(255,255,255,${.3+rr()*.7})`;g.fillRect(rr()*w,rr()*h*.75,1+rr()*1.5,1+rr()*1.5)}
+    g.fillStyle="rgba(190,200,255,.08)";for(let k=0;k<60;k++){g.beginPath();g.arc(w*.2+k*6,h*.2+Math.sin(k*.2)*30+k*1.2,14+rr()*10,0,7);g.fill()}
+    if(sea){g.fillStyle="#0b1a30";g.fillRect(0,h*.72,w,h*.28);for(let k=0;k<90;k++){g.fillStyle=`rgba(255,210,140,${.2+rr()*.5})`;g.fillRect(rr()*w,h*.72+rr()*h*.25,6+rr()*14,1)}}
+    else{g.fillStyle="#141830";for(let x=0;x<w;x+=10){const hh=10+((x*31)%40);g.fillRect(x,h-hh,9,hh)}for(let k=0;k<120;k++){g.fillStyle=rr()<.7?"#ffcf86":"#bcd6ff";g.fillRect(rr()*w,h-rr()*40,2,2)}}});
+  const lampRow=(pts2,col="#ffd9a0",k=2.2,r=.05)=>{const im=new THREE.InstancedMesh(new THREE.SphereGeometry(r,8,6),GM(col,k),pts2.length);const o2=new THREE.Object3D();pts2.forEach((p,i)=>{o2.position.set(...p);o2.updateMatrix();im.setMatrixAt(i,o2.matrix)});scene.add(im);return im};
+  const garland=(a,b,n,sag,cols)=>{const pts2=[];for(let i=0;i<=n;i++){const t2=i/n;pts2.push([a[0]+(b[0]-a[0])*t2,a[1]+(b[1]-a[1])*t2-Math.sin(t2*Math.PI)*sag,a[2]+(b[2]-a[2])*t2])}
+    const groups={};pts2.forEach((p,i)=>{const c=cols[i%cols.length];(groups[c]=groups[c]||[]).push(p)});for(const c in groups)lampRow(groups[c],c,2.4,.045)};
+  const plant=(x,z,s=1,parent=scene)=>{mesh(new THREE.CylinderGeometry(.22*s,.17*s,.4*s,12),M("#9a5a3a"),x,.2*s,z,parent);for(let k=0;k<7;k++){const a=k/7*Math.PI*2;const l=mesh(new THREE.ConeGeometry(.08*s,.8*s,5),M("#3f8a45",{roughness:.8}),x+Math.cos(a)*.16*s,.7*s,z+Math.sin(a)*.16*s,parent);l.rotation.set(Math.sin(a)*.6,0,-Math.cos(a)*.6)}};
+  const deskEach=(top,leg,w=.8,dd=.5)=>{const N2=SEATS.length,o2=new THREE.Object3D();const T=new THREE.InstancedMesh(new THREE.BoxGeometry(w,.05,dd),top,N2),L=new THREE.InstancedMesh(mergeGeometries([[-1,-1],[1,-1],[-1,1],[1,1]].map(([a,b])=>new THREE.BoxGeometry(.04,.73,.04).translate(a*(w/2-.05),.365,b*(dd/2-.05)))),leg,N2);
+    SEATS.forEach((s,i)=>{const c=Math.cos(s.ry),sn=Math.sin(s.ry);o2.position.set(s.x+s.bz*sn,0,s.z+s.bz*c);o2.rotation.set(0,s.ry,0);o2.updateMatrix();L.setMatrixAt(i,o2.matrix);o2.position.y=.75;o2.updateMatrix();T.setMatrixAt(i,o2.matrix)});scene.add(T,L);return T};
+  const table=(x,z,w,d,top,leg,ry=0)=>{const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;scene.add(g);box(w,.06,d,top,0,.75,0,g);for(const [a,b] of[[-1,-1],[1,-1],[-1,1],[1,1]])box(.06,.72,.06,leg,a*(w/2-.08),.36,b*(d/2-.08),g);return g};
+  const towersAround=(R0,R1,n,skip)=>{let r=17;const rr=()=>(r=r*16807%2147483647)/2147483647;const tx=ctex(64,128,(g)=>{g.fillStyle="#000";g.fillRect(0,0,64,128);for(let y=0;y<16;y++)for(let x=0;x<4;x++){const v=rr();g.fillStyle=v<.4?(v<.08?"#bcd6ff":"#ffd08c"):"#121626";g.fillRect(x*16+3,y*8+2,10,5)}});tx.magFilter=THREE.NearestFilter;
+    for(let k=0;k<n;k++){const a=rr()*Math.PI*2;if(skip&&skip(a))continue;const R=R0+rr()*(R1-R0),w=3+rr()*4,h=6+rr()*22;const t2=tx.clone();t2.needsUpdate=true;t2.repeat.set(Math.max(1,Math.round(w/3)),Math.max(1,Math.round(h/3.2)));
+      const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,w),new (HQ?THREE.MeshStandardMaterial:THREE.MeshLambertMaterial)({color:"#22283a",emissive:"#ffffff",emissiveMap:t2,emissiveIntensity:HQ?1.4:1}));m.position.set(Math.sin(a)*R,h/2-6,Math.cos(a)*R);m.userData.noCast=1;scene.add(m)}};
+
+  const CITY=!!P.city,MY=!CITY&&!!P.mine,OUT=CITY||MY;let home,lim,walls,pts,picks=[],spots=[],my=null,eyeOnly=[];
+  const ROOM3D={class:classroom,train:trainRoom,cafe:cafeRoom,light:lightRoom,obs:obsRoom,green:greenRoom,wa:waRoom,roof:roofRoom,night:nightRoom};
   $("akari").hidden=$("myBar").hidden=$("myAct").hidden=true;Map3D.place=null;
-  if(CITY){({home,lim,walls,pts,picks,spots}=city())}else if(MY){({home,lim,walls,pts,my}=myCity())}else if(P.map==="class"){({home,lim,walls,pts}=classroom())}else{
+  if(CITY){({home,lim,walls,pts,picks,spots}=city())}else if(MY){({home,lim,walls,pts,my}=myCity())}else if(ROOM3D[P.map]){let eo;({home,lim,walls,pts,eyeOnly:eo}=ROOM3D[P.map]());eyeOnly=eo||[]}else{
   scene.background=new THREE.Color("#1a1328");scene.fog=new THREE.Fog("#1a1328",38,70);controls.minDistance=7;controls.maxDistance=44;
   home=()=>{camera.position.set(9,21,27);controls.target.set(-.5,0,1.5);controls.update()};lim=[13,9];
   const wood=WM("#5a3523","#2a160c"),woodD=WM("#3b2216","#1a0c06"),woodL=WM("#7a4a2e","#3b2216"),leather=M(HQ?"#1f3a2b":"#2f4f3c",{roughness:.55}),stone=M("#cfc2ad",{roughness:.9}),wallM=M("#43304a");
@@ -989,17 +1046,22 @@ async function build3D(){
     list.sort((a,b)=>a.d-b.d);
     return list.slice(0,eyeOn?14:12).map(({i,p})=>{const s=SEATS[i],brk=p.phase!=="focus";return{key:"s:"+i,x:s.x,y:1.62,z:s.z+(brk?.2:0)*Math.cos(s.ry),cls:p.kind==="me"?"me":"",
       html:p.kind==="me"?`<b>${esc(t("you"))}</b>`:`<i style="background:${p.solo?"#b48cff":brk?"#7fd28f":"#ff9a4a"}"></i>${esc(p.name)} · ${esc(p.solo?t("lbSolo"):statusOf(p))}`}})};
-  const drawTags=()=>{const items=tagItems(),W=renderer.domElement.clientWidth,H=renderer.domElement.clientHeight;
+  const drawTags=()=>{const pos=[],items=tagItems(),W=renderer.domElement.clientWidth,H=renderer.domElement.clientHeight;
     while(tagEls.length<items.length){const b=document.createElement("button");b.type="button";b.className="tag";tagBox.appendChild(b);tagEls.push(b)}
     tagEls.forEach((b,k)=>{const it=items[k];if(!it){b.hidden=true;return}pv.set(it.x,it.y,it.z).project(camera);
       if(pv.z>1||Math.abs(pv.x)>1.05||Math.abs(pv.y)>1.05){b.hidden=true;return}b.hidden=false;
       if(b.dataset.k!==it.key+it.html){b.innerHTML=it.html;b.className="tag "+it.cls;b.dataset.k=it.key+it.html;b.dataset.act=it.key}
-      b.style.transform=`translate(${((pv.x+1)/2*W).toFixed(1)}px,${((1-pv.y)/2*H).toFixed(1)}px) translate(-50%,-100%)`})};
+      const px=(pv.x+1)/2*W,py=(1-pv.y)/2*H;if(CITY){pos.push({b,px,py,z:pv.z});return}
+      b.style.transform=`translate(${px.toFixed(1)}px,${py.toFixed(1)}px) translate(-50%,-100%)`});
+    /* city: nearer building labels keep their place, farther ones move up out of the way */
+    if(CITY){const done=[];pos.sort((a,c)=>a.z-c.z);for(const q of pos){const w=q.b.offsetWidth+6,h=q.b.offsetHeight+4;let y=q.py;
+      for(let n=0;n<8;n++){const hit=done.find(d=>Math.abs(d.x-q.px)<(d.w+w)/2&&y>d.y-d.h&&y-h<d.y);if(!hit)break;y=hit.y-hit.h-.5}
+      done.push({x:q.px,y,w,h});q.b.style.transform=`translate(${q.px.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%)`}}};
   tagBox.onclick=e=>{const b=e.target.closest(".tag");if(b)act(b.dataset.act)};
   const act=k=>{if(!k)return;if(k.startsWith("s:")){select(+k.slice(2));return}
     if(k.startsWith("m:")){switchMap(k.slice(2));return}if(k==="tower"){location.hash="#story";return}
     if(k.startsWith("lock:"))msg("m_cityLocked",{c:k.slice(5)});else if(k==="soon")msg("m_citySoon")};
-  let pending=false;const request=()=>{if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;walls();draw();drawTags()})};
+  let pending=false;const request=()=>{if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;walls();for(const g of eyeOnly)g.visible=eyeOn;draw();drawTags()})};
   /* the view from my own seat: eye height, drag to look around */
   const eyeCam=()=>{const s=SEATS[P.seat];if(!s)return;const c=Math.cos(s.ry),sn=Math.sin(s.ry),lz=.32;camera.position.set(s.x+lz*sn,1.36,s.z+lz*c);
     const a=s.ry+yaw;camera.lookAt(camera.position.x-Math.sin(a)*Math.cos(pitch),1.36+Math.sin(pitch),camera.position.z-Math.cos(a)*Math.cos(pitch))};
@@ -1147,7 +1209,7 @@ async function build3D(){
      add(new THREE.CylinderGeometry(1.7,1.7,.35,28),M("#3a3442"),16.3);const rail=add(new THREE.TorusGeometry(1.65,.04,6,32),brass,16.9);rail.rotation.x=Math.PI/2;
      add(new THREE.CylinderGeometry(.9,.9,1.7,16),glowM("#ffd27a",2.2),17.3);add(new THREE.ConeGeometry(1.2,1.5,16),M("#3a2f3a"),18.9);add(new THREE.SphereGeometry(.18,10,8),brass,19.75);
      const halo=new THREE.Mesh(new THREE.CircleGeometry(3.2,32),new THREE.MeshBasicMaterial({color:"#ffc46b",transparent:true,opacity:.22,blending:THREE.AdditiveBlending,depthWrite:false}));halo.position.set(x,17.3,z+1.2);scene.add(halo);
-     ptl("#ffc27a",HQ?40:30,0,40,x,17.3,z+2);hit(4,20,4,x,10,z,"tower");spots.push({key:"tower",name:"cityTower",sub:"cityTowerSub",x,y:21,z})}
+     ptl("#ffc27a",HQ?40:30,0,40,x,17.3,z+2);hit(4,20,4,x,10,z,"m:light");spots.push({key:"m:light",map:"light",name:"mapLight",x,y:21,z})}
     /* window texture for towers: a grid where only some windows are lit */
     const towerTex=(seed)=>{const c=document.createElement("canvas");c.width=64;c.height=128;const g=c.getContext("2d");let q=seed;const qq=()=>(q=q*16807%2147483647)/2147483647;
       g.fillStyle="#000";g.fillRect(0,0,64,128);for(let y=0;y<16;y++)for(let x=0;x<4;x++){const v=qq();g.fillStyle=v<.38?(v<.08?"#bcd6ff":"#ffd08c"):"#121626";g.fillRect(x*16+3,y*8+2,10,5)}
@@ -1160,7 +1222,7 @@ async function build3D(){
     for(let x=-70;x<=70;x+=7.5)tower(x+rr()*2,-52-rr()*8,5+rr()*3,5+rr()*3,14+rr()*26);
     for(let x=-60;x<=60;x+=9)if(Math.abs(x)>8)tower(x+rr()*2,-40-rr()*3,5+rr()*2,4+rr()*2,9+rr()*14);
     for(const sx of[-1,1])for(let z=-34;z<=24;z+=8.5){tower(sx*(36+rr()*4),z,5+rr()*2,5+rr()*2,8+rr()*18);if(rr()<.7)tower(sx*(46+rr()*5),z+3,6,6,12+rr()*24)}
-    for(const [x,z] of[[-9,-19],[9,-19],[-28,-22],[28,-22],[-27,20],[27,22],[-6,22],[7,23]])tower(x,z,4+rr()*2,4+rr()*2,6+rr()*8,"#3a3548");
+    for(const [x,z] of[[27,22]])tower(x,z,4+rr()*2,4+rr()*2,6+rr()*8,"#3a3548");
     /* Central Library: columns, pediment and a copper dome */
     {const x=-18,z=-10,cream=M("#d9cdb5",{roughness:.85}),fz=z+4.2;
      box(15,.9,10,M("#8d8478"),x,.45,z);for(let k=0;k<3;k++)box(15,.3,.6,M("#a39a8c"),x,.15+k*.3,z+5.3-k*.6+1.2);
@@ -1197,14 +1259,40 @@ async function build3D(){
      for(let k=0;k<4;k++){const cx=x-11+k*7.2;box(6.8,2.4,2.4,M(k?"#1f2d63":"#18224f",{roughness:.5,metalness:HQ?.2:0}),cx,1.75,z-6);const rf=new THREE.Mesh(new THREE.CylinderGeometry(1.2,1.2,6.8,16,1,false,0,Math.PI),M("#26346f"));rf.rotation.z=Math.PI/2;rf.rotation.y=0;rf.position.set(cx,2.95,z-6);scene.add(rf);
        for(const s of[-1,1])plane(5.6,.7,winWarm,cx,2.15,z-6+s*1.21,s<0?Math.PI:0);for(let st=0;st<5;st++){const sp=new THREE.Mesh(new THREE.CircleGeometry(.08,5),glowM("#fff2b0",1.8));sp.position.set(cx-2.5+st*1.2,1.1,z-4.79);scene.add(sp)}}
      {const hl=new THREE.Mesh(new THREE.CircleGeometry(.3,12),glowM("#fff4c8",3));hl.position.set(x-14.42,1.6,z-6);hl.rotation.y=-Math.PI/2;scene.add(hl)}
-     hit(30,7,12,x,3,z-3,"lock:3");spots.push({key:"lock:3",lock:1,name:"cityTrain",sub:"cityLocked",v:{c:3},x,y:7.6,z:z-3})}
+     hit(30,7,12,x,3,z-3,"m:train");spots.push({key:"m:train",map:"train",name:"cityTrain",x:x-10,y:5.5,z:z-3})}
     /* café on the corner (coming soon) */
     {const x=-16,z=14;box(8,4,6,M("#c98a5a",{roughness:.85}),x,2,z);box(8.4,.4,6.4,M("#4a3028"),x,4.2,z);
      for(let k=0;k<3;k++)plane(1.6,1.8,winWarm,x-2.6+k*2.6,1.8,z+3.02);
      {const c=document.createElement("canvas");c.width=64;c.height=16;const g=c.getContext("2d");for(let k=0;k<8;k++){g.fillStyle=k%2?"#f3e6cf":"#b8443a";g.fillRect(k*8,0,8,16)}const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;
       const aw=new THREE.Mesh(new THREE.PlaneGeometry(8,1.6),M("#ffffff",{map:tx,side:THREE.DoubleSide}));aw.position.set(x,3.1,z+3.6);aw.rotation.x=-.9;scene.add(aw)}
      for(const dx of[-2.4,0,2.4]){const tb=new THREE.Mesh(new THREE.CylinderGeometry(.45,.45,.06,12),M("#e8e0d0"));tb.position.set(x+dx,.75,z+5.6);scene.add(tb);box(.06,.75,.06,M("#333"),x+dx,.37,z+5.6);const um=new THREE.Mesh(new THREE.ConeGeometry(.9,.4,8),M("#2f5a4a"));um.position.set(x+dx,2.1,z+5.6);scene.add(um);box(.04,1.8,.04,M("#ddd"),x+dx,1.1,z+5.6)}
-     ptl("#ffc07a",HQ?8:6,0,10,x,2.5,z+5);hit(8,5,8,x,2.5,z+1,"soon");spots.push({key:"soon",lock:1,name:"cityCafe",sub:"citySoon",x,y:6,z})}
+     ptl("#ffc07a",HQ?8:6,0,10,x,2.5,z+5);hit(8,5,8,x,2.5,z+1,"m:cafe");spots.push({key:"m:cafe",map:"cafe",name:"cityCafe",x,y:6,z})}
+    /* five more study buildings */
+    {const x=-27,z=-26;box(8,3,8,M("#d9d2c4",{roughness:.85}),x,1.5,z);
+     const dome=new THREE.Mesh(new THREE.SphereGeometry(3.4,28,14,0,Math.PI*2,0,Math.PI/2),M("#c8ccd6",{roughness:.35,metalness:HQ?.5:0}));dome.position.set(x,3,z);scene.add(dome);
+     box(.9,3.6,7,glowM("#ffcf86",1.4),x,4.2,z,undefined);const sc=new THREE.Mesh(new THREE.CylinderGeometry(.35,.5,3,12),M("#3a3f52"));sc.position.set(x+.4,5.6,z-.6);sc.rotation.x=-.7;scene.add(sc);
+     for(let k=0;k<4;k++)plane(1,1.4,winWarm,x-2.4+k*1.6,1.4,z+4.02);
+     ptl("#bcd0ff",HQ?8:6,0,12,x,2,z+5);hit(8,7,8,x,3.5,z,"m:obs");spots.push({key:"m:obs",map:"obs",name:"mapObs",x:x-2,y:6.5,z})}
+    {const x=27,z=-26,frame=M("#e8eef0",{roughness:.4}),glass=new THREE.MeshBasicMaterial({color:"#9fe0b0",transparent:true,opacity:.28,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});
+     box(9,.4,6,M("#8a8f86"),x,.2,z);const body=new THREE.Mesh(new THREE.BoxGeometry(8.6,3,5.6),glass);body.position.set(x,1.9,z);scene.add(body);
+     const rf=new THREE.Mesh(new THREE.CylinderGeometry(2.8,2.8,8.6,16,1,true,0,Math.PI),glass);rf.rotation.z=Math.PI/2;rf.scale.set(1,1,1);rf.position.set(x,3.4,z);scene.add(rf);
+     for(let k=0;k<7;k++)box(.08,3,.08,frame,x-4.3+k*1.43,1.9,z+2.8);for(let k=0;k<7;k++)box(.08,3,.08,frame,x-4.3+k*1.43,1.9,z-2.8);box(8.7,.08,.08,frame,x,3.4,z+2.8);
+     for(let k=0;k<9;k++){const c=new THREE.Mesh(new THREE.SphereGeometry(.55+rr()*.3,10,8),glowM(["#4fae6a","#6cc07a","#3f9a5a"][k%3],1.05));c.position.set(x-3.5+k*.9,1.1+rr()*.8,z+(rr()-.5)*3);scene.add(c)}
+     ptl("#c8ffd0",HQ?8:6,0,12,x,2.5,z);hit(9,6,6,x,2.8,z,"m:green");spots.push({key:"m:green",map:"green",name:"mapGreen",x,y:6.6,z})}
+    {const x=-7,z=21,wall=M("#efe4cc",{roughness:.9}),woodW=M("#5a3a26");
+     box(9,.6,7,M("#7a7068"),x,.3,z);box(8,3,6,wall,x,2.1,z);for(let k=0;k<9;k++)box(.12,3,.12,woodW,x-4+k,2.1,z+3.02);
+     for(let k=0;k<4;k++)plane(1.7,2.2,glowM("#ffe2b0",1.3),x-3+k*2,2.1,z+3.04);
+     {const sh=new THREE.Shape();sh.moveTo(-5.4,0);sh.lineTo(5.4,0);sh.lineTo(3.4,1.9);sh.lineTo(-3.4,1.9);sh.closePath();const rf=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:7.6,bevelEnabled:false}),M("#3a3f4a",{roughness:.6}));rf.position.set(x,3.6,z-3.8);scene.add(rf)}
+     {const lt=new THREE.Mesh(new THREE.CylinderGeometry(.35,.35,.9,10),glowM("#ffb070",2));lt.position.set(x+4.6,1.4,z+4.2);scene.add(lt)}
+     ptl("#ffc890",HQ?8:6,0,12,x,2.5,z+5);hit(9,6,7,x,3,z,"m:wa");spots.push({key:"m:wa",map:"wa",name:"mapWa",x,y:6.6,z})}
+    {const x=10,z=-21,h=12;const b=tower(x,z,6,6,h,"#34384c");
+     box(6.4,.9,.12,M("#9aa0a8"),x,h+.85,z+3.1);box(.12,.9,6.4,M("#9aa0a8"),x-3.1,h+.85,z);box(.12,.9,6.4,M("#9aa0a8"),x+3.1,h+.85,z);
+     garland([x-2.8,h+1.8,z-2.8],[x+2.8,h+1.8,z+2.8],9,.5,["#ffd27a","#ff9a7a","#a8d8ff"]);for(const [a,c2] of[[-1.5,-1],[1.5,1]]){const um=new THREE.Mesh(new THREE.ConeGeometry(1,.4,8),M("#c84a3a"));um.position.set(x+a,h+1.4,z+c2);scene.add(um)}
+     ptl("#ffcf8a",HQ?8:6,0,10,x,h+1.5,z);hit(6,h+3,6,x,(h+3)/2,z,"m:roof");spots.push({key:"m:roof",map:"roof",name:"mapRoof",x,y:h+3.4,z})}
+    {const x=-10,z=-21;tower(x,z,6,5,7,"#3a3548");box(6.4,.3,1.6,M("#2a2a33"),x,2.6,z+3.2);
+     {const c=document.createElement("canvas");c.width=128;c.height=32;const g=c.getContext("2d");g.fillStyle="#141a30";g.fillRect(0,0,128,32);g.fillStyle="#9fd0ff";g.font="bold 20px sans-serif";g.textAlign="center";g.fillText("24h STUDY",64,23);const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;
+      plane(4,1,glowCol(new THREE.MeshBasicMaterial({map:tx}),1.6),x,3.4,z+2.53)}
+     plane(2,2.2,winBlue,x,1.2,z+2.53);ptl("#a8c8ff",HQ?8:6,0,10,x,2,z+4);hit(6,8,5,x,4,z,"m:night");spots.push({key:"m:night",map:"night",name:"mapNight",x,y:8.4,z})}
     /* park with a pond, benches and trees */
     {const x=17,z=15;flat(20,14,M("#1f3a2a",{roughness:1}),x,z,.016);const pond=new THREE.Mesh(new THREE.CircleGeometry(3.4,32),M("#1d3a5a",{roughness:.15,metalness:HQ?.5:0}));pond.rotation.x=-Math.PI/2;pond.position.set(x+3,.03,z+1);scene.add(pond);
      for(const [dx,dz] of[[-6,-3],[-6,3]]){box(1.8,.1,.5,M("#7a5232"),x+dx,.5,z+dz);box(1.8,.5,.08,M("#7a5232"),x+dx,.8,z+dz-.25)}}
@@ -1224,7 +1312,160 @@ async function build3D(){
     /* stars */
     {const p=[];for(let k=0;k<500;k++){const a=rr()*Math.PI*2,e=.15+rr()*1.2,R=130;p.push(Math.cos(a)*Math.cos(e)*R,Math.sin(e)*R*.8+8,Math.sin(a)*Math.cos(e)*R-30)}
      const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(p,3));scene.add(new THREE.Points(g,new THREE.PointsMaterial({color:"#dfe6ff",size:.5,sizeAttenuation:true,fog:false})))}
-    return{home:()=>{camera.position.set(4,36,52);controls.target.set(0,0,-6);controls.update()},lim:[34,26],walls:()=>{},pts:[],picks,spots}}
+    return{home:()=>{camera.position.set(4,50,44);controls.target.set(0,0,-9);controls.update()},lim:[34,26],walls:()=>{},pts:[],picks,spots}}
+  function trainRoom(){
+    scene.background=new THREE.Color("#0a0d24");controls.minDistance=5;controls.maxDistance=30;
+    scene.add(new THREE.HemisphereLight("#c9c4ff","#2a1a24",HQ?.7:1));const pts2=[-6,0,6].map(x=>ptl("#ffd2a0",HQ?5:6,.25,9,x,2.3,0));
+    const W=20,D=4.4,H=2.7,sh=shell(W,D,H,M("#e8dcc4",{roughness:.8}),M("#f1e6cf"));
+    floorP(W,D,M("#ffffff",{map:ctex(64,64,(g)=>{g.fillStyle="#1f2a5a";g.fillRect(0,0,64,64);g.fillStyle="#2a3a72";for(let k=0;k<4;k++)g.fillRect(k*16+6,0,4,64)},10,2),roughness:1}));
+    floorP(W,.9,M("#7a2a34",{roughness:1}),0,0).position.y=.004;
+    for(const g of[sh.left,sh.right])box(.06,H,D,WM("#6a3a22","#3a1e10"),g===sh.left?-W/2+.04:W/2-.04,H/2,0,g);
+    box(W,.9,.06,WM("#7a4a2e","#3b2216"),0,.45,-D/2+.04,sh.back);box(W,.9,.06,WM("#7a4a2e","#3b2216"),0,.45,D/2-.04,sh.front);
+    const sky=GM("#ffffff",1.25);sky.map=skyTex(false);
+    for(const x of[-6,0,6])for(const [g,z,ry] of[[sh.back,-D/2+.08,0],[sh.front,D/2-.08,Math.PI]]){const w=new THREE.Mesh(new THREE.PlaneGeometry(3.4,1.25),sky);w.position.set(x,1.55,z);w.rotation.y=ry;g.add(w);
+      for(const dy of[-.68,.68])box(3.6,.08,.08,brass,x,1.55+dy,z+(z<0?.04:-.04),g);for(const dx of[-1.76,1.76,0])box(.08,1.4,.08,brass,x+dx,1.55,z+(z<0?.04:-.04),g)}
+    for(const z of[-D/2+.3,D/2-.3]){box(W-.4,.04,.5,brass,0,2.25,z,z<0?sh.back:sh.front)}
+    const wood=WM("#8a5a34","#4a2a14",{roughness:.45}),leg=M("#3a2a20");
+    for(const xb of[-6,0,6])for(const sd of[-1,1]){table(xb,sd*1.15,.9,1.3,wood,leg);mesh(new THREE.CylinderGeometry(.05,.07,.25,10),brass,xb,.9,sd*1.62)}
+    for(const x of[-9.9,9.9])box(.08,2.2,1,WM("#6a3a22","#3a1e10"),x,1.1,0,x<0?sh.left:sh.right);
+    lampRow([-8,-4,0,4,8].map(x=>[x,H-.05,0]),"#ffe2b0",2,.12).userData.wall=1;
+    /* the outside of the carriage below the floor, with bogies */
+    box(W+.6,.7,D+.5,M("#1a2552",{roughness:.5,metalness:HQ?.2:0}),0,-.36,0);box(W+.6,.06,D+.52,brass,0,-.05,0);
+    for(const x of[-7.5,7.5]){box(2.6,.5,D-.4,M("#15151c"),x,-.95,0);for(const dx of[-.8,.8])for(const z of[-D/2+.15,D/2-.15]){const wh=mesh(new THREE.CylinderGeometry(.42,.42,.12,18),M("#2a2a30",{metalness:HQ?.6:0}),x+dx,-.95,z);wh.rotation.x=Math.PI/2}}
+    return{home:()=>{camera.position.set(0,12.5,13.5);controls.target.set(0,-.2,.4);controls.update()},lim:[9,1.5],walls:sh.walls,pts:pts2,eyeOnly:sh.eyeOnly}}
+
+  function cafeRoom(){
+    scene.background=new THREE.Color("#1a1210");controls.minDistance=5;controls.maxDistance=30;
+    scene.add(new THREE.HemisphereLight("#ffe2c4","#2a1a14",HQ?.75:1.1));const pts2=[ptl("#ffc890",HQ?8:8,.25,12,-3.6,2.6,1.3),ptl("#ffc890",HQ?8:8,.25,12,3.6,2.6,1.3)];
+    const W=15,D=11,H=3.4;const brick=ctex(128,128,(g)=>{g.fillStyle="#6a3426";g.fillRect(0,0,128,128);for(let y=0;y<8;y++)for(let x=0;x<5;x++){g.fillStyle=["#9a4a34","#8a4230","#a65a40","#7e3c2c"][(x+y*2)%4];g.fillRect(x*32+(y%2)*16-16+2,y*16+2,28,12)}},5,2);
+    const sh=shell(W,D,H,M("#ffffff",{map:brick,roughness:.95}),M("#2a1c16"));
+    floorP(W,D,WM("#8a5a34","#4a2a14",{roughness:.6})).material.map.repeat.set(6,4);
+    const sky=GM("#ffffff",1.3);sky.map=skyTex(false);for(let k=0;k<4;k++){const w=new THREE.Mesh(new THREE.PlaneGeometry(3.2,2),sky);w.position.set(-5.4+k*3.6,1.9,-D/2+.02);sh.back.add(w);box(.12,2.2,.1,M("#2a1c16"),-7.2+k*3.6,1.9,-D/2+.06,sh.back)}
+    box(14.6,.07,.65,WM("#a8784a","#5a3a20",{roughness:.4}),0,.76,-4.95);box(14.6,.7,.05,M("#2a1c16"),0,.38,-4.66);
+    const wood=WM("#b07a4a","#6a4426",{roughness:.45}),leg=M("#2a1c16");for(const [cx,cz] of[[-3.6,-.6],[3.6,-.6],[-3.6,3.2],[3.6,3.2]]){table(cx,cz,1.5,.95,wood,leg);
+      const c=mesh(new THREE.CylinderGeometry(.004,.004,1.1,4),M("#222"),cx,2.85,cz);mesh(new THREE.ConeGeometry(.28,.25,16,1,true),M("#2a1c16",{side:THREE.DoubleSide}),cx,2.2,cz);mesh(new THREE.SphereGeometry(.12,10,8),GM("#ffd28a",2.6),cx,2.1,cz)}
+    /* counter with an espresso machine and a cake case */
+    box(.8,1.05,5,WM("#5a3a24","#2a160c"),6.9,.52,1.8,sh.right);box(.9,.06,5.1,M("#e8e0d0",{roughness:.3}),6.9,1.07,1.8,sh.right);
+    box(.5,.45,.6,M("#c8ccd2",{metalness:HQ?.7:0,roughness:.3}),6.9,1.32,.4,sh.right);mesh(new THREE.BoxGeometry(.5,.4,1.2),new THREE.MeshStandardMaterial({color:"#cfe8ff",transparent:true,opacity:.35,roughness:.05}),6.9,1.3,2.4,sh.right);
+    for(let k=0;k<4;k++)mesh(new THREE.CylinderGeometry(.11,.11,.12,12),M(["#f4d0a0","#e8a0b0","#7a4a2e","#fff2d8"][k]),6.9,1.16,2+k*.27,sh.right);
+    {const mb=ctex(256,192,(g,w,h)=>{g.fillStyle="#1f2a22";g.fillRect(0,0,w,h);g.strokeStyle="#a8784a";g.lineWidth=10;g.strokeRect(0,0,w,h);g.fillStyle="#f4f1e6";g.font="bold 30px sans-serif";g.fillText("MENU",80,40);g.font="20px sans-serif";["Coffee 380","Latte 450","Cocoa 420","Cake 500"].forEach((x,i)=>g.fillText(x,30,80+i*28))});
+     const m=new THREE.Mesh(new THREE.PlaneGeometry(1.6,1.2),M("#ffffff",{map:mb}));m.position.set(W/2-.02,2.3,1.8);m.rotation.y=-Math.PI/2;sh.right.add(m)}
+    for(const y of[1.6,2.3])box(.3,.04,3,WM("#7a4a2e","#3b2216"),-W/2+.17,y,0,sh.left);for(let k=0;k<10;k++)mesh(new THREE.CylinderGeometry(.08,.08,.2,10),new THREE.MeshStandardMaterial({color:["#d8a85a","#7a4a2e","#e8e0d0"][k%3],transparent:true,opacity:.85}),-W/2+.17,(k%2?2.43:1.73),-1.2+Math.floor(k/2)*.6,sh.left);
+    plant(-6.6,4.8,1.6);plant(6.4,-4.6,1.4);plant(-6.6,-.8,1.2);
+    garland([-7.3,3.1,-5.3],[7.3,3.1,-5.3],34,.25,["#ffd27a","#ffb07a","#fff2c0"]);
+    return{home:()=>{camera.position.set(5,12,13);controls.target.set(0,0,.2);controls.update()},lim:[6,4.5],walls:sh.walls,pts:pts2,eyeOnly:sh.eyeOnly}}
+
+  function lightRoom(){
+    scene.background=new THREE.Color("#060a1e");controls.minDistance=5;controls.maxDistance=26;
+    scene.add(new THREE.HemisphereLight("#b8c4ff","#1a1424",HQ?.6:1));const pts2=[ptl("#ffd27a",HQ?16:14,.3,12,0,2.3,0)];
+    const R=5.7;floorP(1,1,M("#000")).visible=false;
+    const fl=new THREE.Mesh(new THREE.CircleGeometry(R,48),WM("#7a4a2e","#3b2216",{roughness:.6}));fl.rotation.x=-Math.PI/2;fl.material.map.repeat.set(4,4);scene.add(fl);
+    const ring=new THREE.Mesh(new THREE.RingGeometry(R-.75,R-.15,64),WM("#9a6a3e","#4a2a14",{roughness:.4,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.y=.77;scene.add(ring);
+    mesh(new THREE.CylinderGeometry(R-.75,R-.75,.06,64,1,true),M("#5a3a24",{side:THREE.DoubleSide}),0,.75,0);
+    const wallLow=mesh(new THREE.CylinderGeometry(R,R,.95,64,1,true),M("#e6dccb",{side:THREE.BackSide}),0,.47,0);
+    const sea=GM("#ffffff",1.2);sea.map=skyTex(true);sea.map.repeat.set(3,1);sea.side=THREE.BackSide;mesh(new THREE.CylinderGeometry(R,R,2.4,64,1,true),sea,0,2.15,0);
+    for(let k=0;k<16;k++){const a=k/16*Math.PI*2;const b=box(.08,2.4,.08,brass,Math.sin(a)*(R-.05),2.15,Math.cos(a)*(R-.05));b.userData.noCast=1}
+    const top=new THREE.Group();scene.add(top);top.userData.wall=1;mesh(new THREE.ConeGeometry(R+.2,2.2,48,1,true),M("#3a2f3a",{side:THREE.BackSide}),0,4.45,0,top);
+    /* the great lens in the middle */
+    mesh(new THREE.CylinderGeometry(.9,1.1,.9,24),M("#3a3442"),0,.45,0);mesh(new THREE.CylinderGeometry(.7,.7,1.6,12),GM("#ffe2a0",2.6),0,1.7,0);for(const y of[1,1.5,2,2.5])mesh(new THREE.TorusGeometry(.72,.04,6,24),brass,0,y,0).rotation.x=Math.PI/2;
+    mesh(new THREE.CircleGeometry(2.4,32),new THREE.MeshBasicMaterial({color:"#ffc46b",transparent:true,opacity:.18,blending:THREE.AdditiveBlending,depthWrite:false}),0,.01,0).rotation.x=-Math.PI/2;
+    return{home:()=>{camera.position.set(0,11,10);controls.target.set(0,0,0);controls.update()},lim:[3,3],walls:()=>{},pts:pts2,eyeOnly:[top]}}
+
+  function obsRoom(){
+    scene.background=new THREE.Color("#07081a");controls.minDistance=5;controls.maxDistance=30;
+    scene.add(new THREE.HemisphereLight("#a8b0ff","#1a1430",HQ?.55:.9));const pts2=[ptl("#c8b8ff",HQ?6:6,.25,14,0,3,0)];
+    const R=7.3;const rug=ctex(512,512,(g,w)=>{g.fillStyle="#141a3a";g.fillRect(0,0,w,w);let r=5;const rr=()=>(r=r*16807%2147483647)/2147483647;g.strokeStyle="rgba(200,210,255,.35)";g.lineWidth=2;
+      for(let c=0;c<9;c++){const cx=60+rr()*390,cy=60+rr()*390;let px=cx,py=cy;g.beginPath();g.moveTo(px,py);for(let k=0;k<4;k++){px+=(rr()-.5)*90;py+=(rr()-.5)*90;g.lineTo(px,py)}g.stroke()}
+      for(let k=0;k<200;k++){g.fillStyle=`rgba(255,240,200,${.4+rr()*.6})`;g.beginPath();g.arc(rr()*w,rr()*w,1+rr()*2.5,0,7);g.fill()}g.strokeStyle="#c9a24a";g.lineWidth=6;g.beginPath();g.arc(256,256,250,0,7);g.stroke()});
+    const fl=new THREE.Mesh(new THREE.CircleGeometry(R,64),M("#2a2440",{roughness:.8}));fl.rotation.x=-Math.PI/2;scene.add(fl);const rugM=new THREE.Mesh(new THREE.CircleGeometry(R-.4,64),M("#ffffff",{map:rug,roughness:1}));rugM.rotation.x=-Math.PI/2;rugM.position.y=.004;scene.add(rugM);
+    mesh(new THREE.CylinderGeometry(R,R,2.4,64,1,true),M("#3a3352",{side:THREE.BackSide}),0,1.2,0);
+    for(let k=0;k<24;k++){const a=k/24*Math.PI*2;box(.1,2.4,.1,brass,Math.sin(a)*(R-.05),1.2,Math.cos(a)*(R-.05)).userData.noCast=1}
+    const dome=new THREE.Group();scene.add(dome);dome.userData.wall=1;const st=GM("#ffffff",1.2);st.map=skyTex(false);st.map.repeat.set(4,2);st.side=THREE.BackSide;
+    mesh(new THREE.SphereGeometry(R,48,24,0,Math.PI*2,0,Math.PI/2),st,0,2.4,0,dome);
+    for(let k=0;k<8;k++){const t2=mesh(new THREE.TorusGeometry(R,.06,6,48,Math.PI),brass,0,2.4,0);t2.rotation.y=k/8*Math.PI;t2.userData.noCast=1}
+    /* telescope */
+    mesh(new THREE.CylinderGeometry(.32,.6,1.2,20),M("#5a5478",{metalness:HQ?.5:0,roughness:.4}),0,.6,0);mesh(new THREE.SphereGeometry(.34,16,12),brass,0,1.32,0);
+    const tube=mesh(new THREE.CylinderGeometry(.32,.42,3.6,20),M("#e8e0d0",{metalness:HQ?.3:0,roughness:.35}),0,2.4,.6);tube.rotation.x=-.55;for(const d of[-1.2,0,1.2]){const rg=mesh(new THREE.TorusGeometry(.4,.05,6,20),brass,0,2.4+d*Math.cos(.55),.6+d*Math.sin(.55));rg.rotation.x=Math.PI/2-.55}
+    mesh(new THREE.CircleGeometry(.3,16),GM("#bfe0ff",2),0,2.4+1.8*Math.cos(.55),.6+1.8*Math.sin(.55)+.01).rotation.x=-Math.PI/2+.55;
+    deskEach(WM("#5a3a24","#2a160c",{roughness:.5}),M("#2a2a3a"),.8,.48);
+    return{home:()=>{camera.position.set(0,14,12);controls.target.set(0,0,0);controls.update()},lim:[4,4],walls:()=>{},pts:pts2,eyeOnly:[dome]}}
+
+  function greenRoom(){
+    scene.background=new THREE.Color("#0c1a1a");controls.minDistance=5;controls.maxDistance=32;
+    scene.add(new THREE.HemisphereLight("#d8ffe0","#1a2a1a",HQ?.7:1));const pts2=[-3,.7,4.4].map(z=>ptl("#ffe0a8",HQ?6:6,.25,10,0,2.8,z));
+    const W=16,D=12,H=3.6;const tile=ctex(64,64,(g)=>{g.fillStyle="#a8583a";g.fillRect(0,0,64,64);g.fillStyle="#b8684a";g.fillRect(1,1,30,30);g.fillRect(33,33,30,30);g.fillStyle="#9a4e34";g.fillRect(33,1,30,30);g.fillRect(1,33,30,30)},8,6);
+    floorP(W,D,M("#ffffff",{map:tile,roughness:.9}));
+    const glass=new THREE.MeshStandardMaterial({color:"#bfe8f0",transparent:true,opacity:.12,roughness:.05,metalness:.1,depthWrite:false}),frame=M("#f0f2f0",{roughness:.4});
+    const back=new THREE.Group(),left=new THREE.Group(),right=new THREE.Group(),front=new THREE.Group(),roof=new THREE.Group();scene.add(back,left,right,front,roof);for(const g of[back,left,right,front,roof])g.userData.wall=1;
+    const pane=(g,w,h,x,y,z,ry)=>{const p=mesh(new THREE.PlaneGeometry(w,h),glass,x,y,z,g);p.rotation.y=ry;p.userData.noCast=1};
+    pane(back,W,H,0,H/2,-D/2,0);pane(front,W,H,0,H/2,D/2,Math.PI);pane(left,D,H,-W/2,H/2,0,Math.PI/2);pane(right,D,H,W/2,H/2,0,-Math.PI/2);
+    for(let x=-W/2;x<=W/2+.01;x+=2){box(.08,H,.08,frame,x,H/2,-D/2,back);box(.08,H,.08,frame,x,H/2,D/2,front)}for(let z=-D/2;z<=D/2+.01;z+=2){box(.08,H,.08,frame,-W/2,H/2,z,left);box(.08,H,.08,frame,W/2,H/2,z,right)}
+    for(const y of[.6,H]){box(W,.08,.08,frame,0,y,-D/2,back);box(W,.08,.08,frame,0,y,D/2,front);box(.08,.08,D,frame,-W/2,y,0,left);box(.08,.08,D,frame,W/2,y,0,right)}
+    for(const s of[-1,1]){const p=mesh(new THREE.PlaneGeometry(W,D/2*1.12),glass,0,H+.9,s*D/4,roof);p.rotation.x=-Math.PI/2+s*.33;p.material.side=THREE.DoubleSide}
+    const sky=GM("#ffffff",1);sky.map=skyTex(false);sky.side=THREE.DoubleSide;const bg=mesh(new THREE.PlaneGeometry(60,20),sky,0,6,-20);bg.userData.noCast=1;
+    const wood=WM("#9a6a3e","#4a2a14",{roughness:.5}),leg=M("#f0f2f0");for(const tz of[-3,.7,4.4])table(0,tz,7.6,.95,wood,leg);
+    for(let k=0;k<7;k++){plant(-7.2,-5+k*1.7,1.3+(k%3)*.2);plant(7.2,-5+k*1.7,1.2+(k%2)*.3)}for(let k=0;k<6;k++)plant(-6+k*2.4,-5.4,1.1);
+    for(const [x,z] of[[-6.4,5.2],[6.4,5.2],[-6.4,-5.1],[6.4,-5.1]]){mesh(new THREE.CylinderGeometry(.15,.2,1.6,8),M("#6a4a32"),x,.8,z);for(const [dx,dy,dz,r] of[[0,2,0,.8],[.4,1.7,.2,.6],[-.4,1.8,-.2,.6]])mesh(new THREE.SphereGeometry(r,12,10),M("#3f8a45",{roughness:.8}),x+dx,dy,z+dz)}
+    for(const z of[-3,.7,4.4])garland([-7.8,3.4,z-1.8],[7.8,3.4,z-1.8],30,.35,["#fff2c0","#ffd27a"]);
+    motes(120,[-7,.5,-5,7,3.2,5],"#d8ffd0");
+    return{home:()=>{camera.position.set(6,13,14);controls.target.set(0,0,.4);controls.update()},lim:[6,5],walls:()=>{left.visible=camera.position.x>-W/2+.2;right.visible=camera.position.x<W/2-.2},pts:pts2,eyeOnly:[front,roof]}}
+
+  function waRoom(){
+    scene.background=new THREE.Color("#120e0a");controls.minDistance=5;controls.maxDistance=28;
+    scene.add(new THREE.HemisphereLight("#ffe8c8","#2a1e14",HQ?.75:1.1));const pts2=[ptl("#ffd8a0",HQ?7:8,.25,12,0,2.6,0)];
+    const W=13,D=10,H=3;const tat=ctex(256,256,(g,w)=>{const mat=(x,y,ww,hh)=>{g.fillStyle="#c9c08a";g.fillRect(x,y,ww,hh);g.strokeStyle="rgba(120,110,60,.25)";g.lineWidth=1;for(let k=2;k<(ww>hh?hh:ww);k+=4){g.beginPath();if(ww>hh){g.moveTo(x,y+k);g.lineTo(x+ww,y+k)}else{g.moveTo(x+k,y);g.lineTo(x+k,y+hh)}g.stroke()}g.fillStyle="#2a3a2a";if(ww>hh){g.fillRect(x,y,ww,4);g.fillRect(x,y+hh-4,ww,4)}else{g.fillRect(x,y,4,hh);g.fillRect(x+ww-4,y,4,hh)}};
+      mat(0,0,128,64);mat(128,0,64,128);mat(192,0,64,128);mat(0,64,64,128);mat(64,64,64,128);mat(128,128,128,64);mat(0,192,128,64);mat(128,192,128,64)},3,2.5);
+    floorP(W,D,M("#ffffff",{map:tat,roughness:1}));
+    const shoji=ctex(128,128,(g,w)=>{g.fillStyle="#f6eedc";g.fillRect(0,0,w,w);g.strokeStyle="#6a4a2e";g.lineWidth=4;for(let k=0;k<=w;k+=32){g.beginPath();g.moveTo(k,0);g.lineTo(k,w);g.stroke();g.beginPath();g.moveTo(0,k);g.lineTo(w,k);g.stroke()}},6,2);
+    const sh=shell(W,D,H,new THREE.MeshBasicMaterial({map:shoji,color:new THREE.Color("#fff0d8").multiplyScalar(HQ?1.15:1)}),WM("#8a6a4a","#4a3220"));
+    for(const g of[sh.back,sh.left,sh.right])for(const x of[-1,1])box(.14,H,.14,WM("#5a3a24","#2a160c"),0,H/2,0,g).position.set(g===sh.back?x*W/2:(g===sh.left?-W/2:W/2),H/2,g===sh.back?-D/2:x*D/2);
+    box(W,.12,.16,WM("#5a3a24","#2a160c"),0,2.2,-D/2+.05,sh.back);
+    /* tokonoma alcove: a scroll and an ikebana vase */
+    box(3,.25,1,WM("#5a3a24","#2a160c"),0,.12,-D/2+.55,sh.back);box(3.1,2.4,.1,M("#e8dcc0"),0,1.45,-D/2+.08,sh.back);
+    {const sc=ctex(128,384,(g,w,h)=>{g.fillStyle="#f8f2e2";g.fillRect(0,0,w,h);g.fillStyle="#6a4a2e";g.fillRect(0,0,w,18);g.fillRect(0,h-18,w,18);g.fillStyle="#1a1410";g.font="bold 72px serif";g.textAlign="center";g.fillText("一",64,130);g.fillText("灯",64,230);g.fillStyle="#c0302a";g.fillRect(84,300,22,22)});
+     const m=new THREE.Mesh(new THREE.PlaneGeometry(.6,1.8),M("#ffffff",{map:sc}));m.position.set(-.5,1.5,-D/2+.15);sh.back.add(m)}
+    mesh(new THREE.CylinderGeometry(.12,.16,.35,12),M("#2a3a4a",{roughness:.3}),.7,.42,-D/2+.55);for(let k=0;k<5;k++){const b=mesh(new THREE.CylinderGeometry(.01,.01,.9,4),M("#4a6a2a"),.7+(k-2)*.08,.95,-D/2+.55);b.rotation.z=(k-2)*.2;mesh(new THREE.SphereGeometry(.06,8,6),M(k%2?"#e85a6a":"#f8f0e0"),.7+(k-2)*.17,1.4-(Math.abs(k-2))*.06,-D/2+.55)}
+    deskEach(WM("#a87a4a","#5a3a20",{roughness:.5}),WM("#5a3a24","#2a160c"),.95,.55);
+    for(const [x,z] of[[-5.9,-4.4],[5.9,-4.4],[-5.9,4.4],[5.9,4.4]]){box(.4,.9,.4,WM("#5a3a24","#2a160c"),x,.45,z);mesh(new THREE.BoxGeometry(.32,.6,.32),GM("#ffe2b0",1.8),x,.62,z)}
+    plant(-5.8,0,1.2);
+    return{home:()=>{camera.position.set(4.5,11,12);controls.target.set(0,0,.2);controls.update()},lim:[5,4],walls:sh.walls,pts:pts2,eyeOnly:sh.eyeOnly}}
+
+  function roofRoom(){
+    scene.background=new THREE.Color("#0b0f26");scene.fog=new THREE.Fog("#0b0f26",30,90);controls.minDistance=5;controls.maxDistance=32;
+    scene.add(new THREE.HemisphereLight("#aab8ff","#2a1a24",HQ?.6:1));const pts2=[ptl("#ffc890",HQ?8:8,.25,14,0,3,1)];
+    const W=15,D=12;floorP(W,D,WM("#8a6a4e","#4a3424",{roughness:.7})).material.map.repeat.set(5,3);box(W+.6,.5,D+.6,M("#3a3a48"),0,-.25,0);
+    const glass=new THREE.MeshStandardMaterial({color:"#bfe8f0",transparent:true,opacity:.18,roughness:.05,depthWrite:false});
+    for(const [x,z,w,ry] of[[0,-D/2,W,0],[-W/2,0,D,Math.PI/2],[W/2,0,D,Math.PI/2]]){const p=mesh(new THREE.PlaneGeometry(w,1.1),glass,x,.55,z);p.rotation.y=ry;p.material.side=THREE.DoubleSide;p.userData.noCast=1;box(ry?.08:w,.06,ry?w:.08,brass,x,1.1,z)}
+    box(13.4,.07,.6,WM("#9a6a3e","#4a2a14",{roughness:.4}),0,.76,-5.15);box(13.4,.7,.05,M("#2a2a33"),0,.38,-4.88);
+    const wood=WM("#b07a4a","#6a4426",{roughness:.45}),leg=M("#2a2a33");for(const cx of[-4.5,0,4.5]){table(cx,2,1.5,.95,wood,leg)}
+    for(const [x,z] of[[-6.6,5.2],[6.6,5.2],[-6.6,-1.8],[6.6,-1.8]])plant(x,z,1.5);
+    for(let k=0;k<4;k++)garland([-7.4,3,-5.8+k*3.6],[7.4,3,-5.8+k*3.6+1.8],30,.4,["#ffd27a","#ffb07a","#fff2c0","#ff8a8a"]);
+    for(const [x,z] of[[-7.4,-5.8],[7.4,-5.8],[-7.4,5.8],[7.4,5.8]])box(.08,3.1,.08,M("#2a2a33"),x,1.55,z);
+    towersAround(18,48,70,a=>Math.abs(Math.atan2(Math.sin(a),Math.cos(a)))<.5);
+    {const lh=new THREE.Group();lh.position.set(-6,0,-40);scene.add(lh);mesh(new THREE.CylinderGeometry(.9,1.4,16,20),M("#e6dccb"),0,2,0,lh);mesh(new THREE.CylinderGeometry(.7,.7,1.4,12),GM("#ffd27a",2.6),0,10.6,0,lh)}
+    const st=[];let r=9;const rr=()=>(r=r*16807%2147483647)/2147483647;for(let k=0;k<400;k++){const a=rr()*Math.PI*2,e=.25+rr()*1.1;st.push(Math.cos(a)*Math.cos(e)*80,Math.sin(e)*60+10,Math.sin(a)*Math.cos(e)*80)}
+    const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(st,3));scene.add(new THREE.Points(g,new THREE.PointsMaterial({color:"#e8eeff",size:.35,fog:false})));
+    return{home:()=>{camera.position.set(5,12,14);controls.target.set(0,0,0);controls.update()},lim:[6,5],walls:()=>{},pts:pts2,eyeOnly:[]}}
+
+  function nightRoom(){
+    scene.background=new THREE.Color("#0e1220");controls.minDistance=5;controls.maxDistance=34;
+    scene.add(new THREE.HemisphereLight("#e8f0ff","#1a1e2a",HQ?.8:1.2));const pts2=[-3,3].map(x=>ptl("#e8f0ff",HQ?6:7,.15,14,x,2.8,0));
+    const W=17,D=12,H=3;const carpet=ctex(64,64,(g)=>{g.fillStyle="#3a4258";g.fillRect(0,0,64,64);g.fillStyle="#323a50";g.fillRect(0,0,32,32);g.fillRect(32,32,32,32)},10,7);
+    floorP(W,D,M("#ffffff",{map:carpet,roughness:1}));
+    const sh=shell(W,D,H,M("#e8eaee",{roughness:.85}),M("#f4f5f8"));
+    {const wb=ctex(512,192,(g,w,h)=>{g.fillStyle="#f8f9fb";g.fillRect(0,0,w,h);g.strokeStyle="#9aa3b0";g.lineWidth=8;g.strokeRect(0,0,w,h);g.fillStyle="#2a5ad8";g.font="bold 34px sans-serif";g.fillText(t("nsBoard1"),24,60);g.fillStyle="#d84a3a";g.font="26px sans-serif";g.fillText(t("nsBoard2"),24,110);g.fillStyle="#3a3a42";g.fillText(t("nsBoard3"),24,150)});
+     const m=new THREE.Mesh(new THREE.PlaneGeometry(5,1.9),M("#ffffff",{map:wb,roughness:.3}));m.position.set(-1.5,1.6,-D/2+.02);sh.back.add(m);
+     const ck=ctex(256,96,(g,w,h)=>{g.fillStyle="#101418";g.fillRect(0,0,w,h);g.fillStyle="#7affc8";g.font="bold 64px monospace";g.textAlign="center";const d=new Date();g.fillText(String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"),w/2,72)});
+     const c=new THREE.Mesh(new THREE.PlaneGeometry(1.6,.6),glowCol(new THREE.MeshBasicMaterial({map:ck}),1.3));c.position.set(4,2.2,-D/2+.02);sh.back.add(c)}
+    deskEach(M("#f0ece4",{roughness:.4}),M("#7a808a",{metalness:HQ?.4:0,roughness:.4}),1.2,.6);
+    {const part=new THREE.InstancedMesh(new THREE.BoxGeometry(.04,.55,.62),M("#5a7aa8",{roughness:.8}),SEATS.length*2),fr=new THREE.InstancedMesh(new THREE.BoxGeometry(1.2,.45,.04),M("#5a7aa8",{roughness:.8}),SEATS.length);const o2=new THREE.Object3D();let k=0;
+     SEATS.forEach((s,i)=>{for(const dx of[-.62,.62]){o2.position.set(s.x+dx,1.05,s.z+s.bz);o2.updateMatrix();part.setMatrixAt(k++,o2.matrix)}o2.position.set(s.x,1,s.z+s.bz-.3);o2.updateMatrix();fr.setMatrixAt(i,o2.matrix)});scene.add(part,fr)}
+    box(.8,1.7,.6,M("#3a6ad8"),W/2-.5,.85,3.5,sh.right);mesh(new THREE.PlaneGeometry(.5,.9),GM("#d8ecff",1.4),W/2-.81,1.05,3.5,sh.right).rotation.y=-Math.PI/2;
+    box(.4,1.1,.4,M("#e8eaee"),W/2-.4,.55,1.8,sh.right);mesh(new THREE.CylinderGeometry(.16,.16,.45,12),new THREE.MeshStandardMaterial({color:"#9ad0ff",transparent:true,opacity:.6}),W/2-.4,1.32,1.8,sh.right);
+    box(.4,2.2,3,WM("#7a5a3e","#3b2216"),-W/2+.25,1.1,2,sh.left);for(let k=0;k<20;k++)box(.25,.3,.08,M(["#2b4a6b","#7a2a2a","#2f5a3c","#8a6a2a"][k%4]),-W/2+.3,.5+Math.floor(k/5)*.5,.8+(k%5)*.55,sh.left);
+    plant(-7.6,-5.2,1.3);plant(7.6,-5.2,1.3);
+    const led=new THREE.Group();scene.add(led);led.userData.wall=1;for(const x of[-5,0,5])for(const z of[-3,1])mesh(new THREE.BoxGeometry(2,.04,.8),GM("#f4f8ff",1.6),x,H-.03,z,led);
+    return{home:()=>{camera.position.set(5,13,13.5);controls.target.set(0,0,0);controls.update()},lim:[7,5],walls:sh.walls,pts:pts2,eyeOnly:[...sh.eyeOnly,led]}}
   /* ---------- after-school classroom: drawn in code, evening light through the windows ---------- */
   function classroom(){
     scene.background=new THREE.Color("#2b1c2e");scene.fog=new THREE.Fog("#2b1c2e",20,44);controls.minDistance=4.5;controls.maxDistance=22;

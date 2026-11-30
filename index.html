@@ -74,6 +74,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 .stage .chip.wallet{display:flex;gap:8px;font-size:var(--fs-2);color:var(--wax)}
 @media(max-width:600px){.stage .chip.wallet{position:absolute;left:0;top:50px;gap:6px;font-size:var(--fs-2);padding:2px 10px;min-height:32px}.stage .hudL:not(.min){top:100px!important;max-height:calc(100% - 176px)!important}.stage .hud.tl{max-width:calc(100% - 172px)}}
 .stage:has(#reward:not([hidden])) .sessbar,.stage:has(#reward:not([hidden])) .toast{display:none}
+.stage .chip.wallet .n{font-weight:700;font-variant-numeric:tabular-nums}
 .stage .akari{display:none!important}
 .stage .mybar{bottom:86px!important;flex-wrap:nowrap!important;padding:6px!important}.stage .mybar .btn{min-height:40px;padding:0 16px}#b-shop{display:none}
 .stage .akari{position:absolute;left:12px;top:44px;background:var(--chip);border:1px solid rgba(255,196,107,.5);color:var(--wax);border-radius:var(--r-pill);padding:4px 14px;font-size:var(--fs-3)}
@@ -217,6 +218,7 @@ body.inroom>header{display:none}
 .q .rw button,.qbonus button{white-space:nowrap;flex:none}
 .q .rw button{min-height:34px;border-radius:var(--r-m);padding:0 12px;border:0;background:var(--lamp);color:var(--on-lamp);font:inherit;font-weight:800;cursor:pointer}.q .done{color:#9fe0a8;font-size:var(--fs-2);font-weight:700}
 .qbonus{margin-top:10px;padding:10px 12px;border-radius:var(--r-m);background:rgba(255,196,107,.12);display:flex;justify-content:space-between;align-items:center;gap:8px}.qbonus button{min-height:38px;border-radius:var(--r-m);padding:0 14px;border:0;background:var(--lamp);color:var(--on-lamp);font:inherit;font-weight:800;cursor:pointer}.qbonus button:disabled{opacity:.45}
+@media(max-width:600px){dialog.sheet::before,.stage .places::before,.stage .drawer::before{content:"";display:block;width:40px;height:5px;border-radius:3px;background:rgba(255,255,255,.25);margin:-4px auto 8px}}
 .calhead{display:flex;align-items:center;justify-content:space-between;margin:6px 0}.calhead b{font-size:var(--fs-4)}.calsum{margin:0 0 8px;color:var(--soft);font-size:var(--fs-3)}
 .calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.calgrid .w{font-size:var(--fs-2);text-align:center;color:var(--soft)}
 .calgrid .d{aspect-ratio:auto;height:46px;border-radius:var(--r-s);background:rgba(255,255,255,.05);display:grid;place-items:center;align-content:center;font-size:var(--fs-2);line-height:1.1}.calgrid .d small{font-size:var(--fs-1);color:var(--on-lamp);font-weight:700}
@@ -282,7 +284,8 @@ body.inroom>header{display:none}
 .stage .mini{position:absolute;right:12px;bottom:12px;width:150px;height:150px;border-radius:var(--r-l);border:1px solid var(--line);z-index:5;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.35)}
 .stage .hint{left:50%!important;transform:translateX(-50%);top:auto!important;bottom:200px;transition:opacity .6s;max-width:calc(100% - 40px);text-align:center}
 .stage .pill{bottom:76px!important}
-.stage .toast{position:absolute;left:50%;top:auto;bottom:150px;transform:translateX(-50%);background:var(--panel);border:1px solid var(--line);border-radius:var(--r-pill);padding:6px 16px;font-weight:700;z-index:9;pointer-events:none;max-width:calc(100% - 24px);text-align:center}
+.stage .toast small{display:block;font-size:var(--fs-1);color:var(--soft);font-weight:700;opacity:.8}.stage .toast.in{animation:toastIn .22s ease-out}@keyframes toastIn{from{opacity:0;transform:translate(-50%,8px)}}
+.stage .toast{position:absolute;left:50%;top:auto;bottom:150px;pointer-events:auto;transform:translateX(-50%);background:var(--panel);border:1px solid var(--line);border-radius:var(--r-pill);padding:6px 16px;font-weight:700;z-index:9;pointer-events:none;max-width:calc(100% - 24px);text-align:center}
 .stage .bcard .em{font-size:var(--fs-7);line-height:1}.stage .bcard .mu{display:inline-flex;gap:6px;align-items:center;margin-top:6px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:inherit;border-radius:var(--r-pill);padding:4px 12px;font:inherit;font-size:var(--fs-3);cursor:pointer}
 .stage .bcard .three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.stage .bcard .three button{display:grid;gap:4px;justify-items:center;padding:10px 4px;border-radius:var(--r-m);border:1px solid var(--line);background:rgba(255,255,255,.06);color:inherit;font:inherit;font-weight:700;cursor:pointer}.stage .bcard .three span{font-size:var(--fs-6)}
 .stage .bcard.mid{left:50%;bottom:auto;top:50%;transform:translate(-50%,-50%);animation:none}
@@ -736,7 +739,9 @@ const focusMs=()=>S.acc+(S.phase==="focus"?now()-S.seg:0);
 const target=()=>S.mode==="c"?Math.max(5,Math.min(180,+S.custom||25)):S.mode;
 const pausesLeft=()=>Math.floor(focusMs()/PAUSE_EVERY)+1-S.pauses;
 const fmt=ms=>{ms=Math.max(0,ms);const s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+":"+String(m).padStart(2,"0"):String(m).padStart(2,"0"))+":"+String(x).padStart(2,"0")};
-let toastT=0;const msg=(k,v)=>{$("hint").hidden=true;const x=t(k,v);$("msg").textContent=x;const el=$("toast");if(!el)return;el.textContent=x;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{el.hidden=true},2600)};
+let toastT=0,toastHold=false;const msg=(k,v)=>{$("hint").hidden=true;const x=t(k,v);$("msg").textContent=x;const el=$("toast");if(!el)return;
+  const prev=el.hidden?"":(el.dataset.cur||"");el.dataset.cur=x;el.innerHTML=(prev&&prev!==x?`<small>${esc(prev)}</small>`:"")+esc(x);el.hidden=false;el.classList.remove("in");void el.offsetWidth;el.classList.add("in");
+  clearTimeout(toastT);const life=Math.min(6000,2200+x.length*70),hide=()=>{if(toastHold){toastT=setTimeout(hide,600);return}el.hidden=true;el.dataset.cur=""};toastT=setTimeout(hide,life)};
 const curSubj=()=>subjOf($("subj").value)||P.subjects[0]||{id:"",name:"",cat:"other"};
 function start(){
   if(P.seat<0&&!(P.mine&&P.homeSit)&&!autoSeat())return;
@@ -1038,8 +1043,18 @@ if(!MC.seeded){MC.akari=500+Math.floor(sessions.reduce((a,s)=>a+s.min,0));MC.inv
 /* a few starter things around the house so My Home never opens as a bare field */
 if(!MC.starter){if(!MC.items.length){for(const [t2,x,z] of[["flower",5,2],["flower",5,4],["tree",7,0],["lamp",5,6],["path",2,6],["path",2,7],["path",2,8],["bush",0,7]])MC.items.push({k:MC.nk++,t:t2,x,z,r:0})}MC.starter=true;saveMC()}
 const itemName=k=>t("it_"+k);
-function renderAkari(){const el=$("akari");if(el)el.innerHTML=`${ic("spark","sp-c cur")}<b>${MC.akari.toLocaleString()}</b> ${esc(t("akari"))}`;const w=$("wallet");if(w)w.innerHTML=`<span title="${esc(t("streak"))}">${ic("flame","fl-c")}${myStats().streak}</span><span title="${esc(t("akari"))}">${ic("spark","sp-c")}${MC.akari.toLocaleString()}</span><span title="${esc(t("coins"))}">${ic("coin","co-c")}${(MC.coins||0).toLocaleString()}</span>`}
+const REDUCED_UI=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const rollTo=(el,to)=>{const from=+(el.dataset.v??to);el.dataset.v=to;if(from===to||REDUCED_UI){el.textContent=to.toLocaleString();return}const t0=performance.now(),d=Math.min(900,240+Math.abs(to-from)*8);
+  const step=t=>{const k=Math.min(1,(t-t0)/d),e=1-Math.pow(1-k,3);el.textContent=Math.round(from+(to-from)*e).toLocaleString();if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)};
+function renderAkari(){const el=$("akari");if(el)el.innerHTML=`${ic("spark","sp-c cur")}<b>${MC.akari.toLocaleString()}</b> ${esc(t("akari"))}`;const w=$("wallet");if(w)(w.dataset.ok||(w.innerHTML=`<span title="${esc(t("streak"))}">${ic("flame","fl-c")}<b class="n" id="wSt"></b></span><span title="${esc(t("akari"))}">${ic("spark","sp-c")}<b class="n" id="wAk"></b></span><span title="${esc(t("coins"))}">${ic("coin","co-c")}<b class="n" id="wCo"></b></span>`,w.dataset.ok=1));rollTo($("wSt"),myStats().streak);rollTo($("wAk"),MC.akari);rollTo($("wCo"),MC.coins||0)}
 $("wallet").onclick=()=>openStore("shop");
+/* phones: drag a sheet or side panel down by its top to close it; Esc closes the open panel */
+{const close=el=>{if(el.tagName==="DIALOG"){if(el.id!=="cc"||P.avatar)el.close()}else el.hidden=true};
+  const dragClose=el=>{let y0=null,id=null;el.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse")return;const r=el.getBoundingClientRect();if(e.clientY-r.top>64||e.target.closest("button,input,select,textarea,a"))return;y0=e.clientY;id=e.pointerId;el.style.transition="none"});
+    el.addEventListener("pointermove",e=>{if(e.pointerId!==id||y0==null)return;const dy=Math.max(0,e.clientY-y0);el.style.translate=`0 ${dy}px`});
+    const up=e=>{if(e.pointerId!==id||y0==null)return;const dy=e.clientY-y0;y0=null;el.style.transition="translate .18s ease-out";el.style.translate="";if(dy>80)close(el)};el.addEventListener("pointerup",up);el.addEventListener("pointercancel",up)};
+  for(const id of["shop","inv","quests","cal","fb","places","friends","drawer"])$(id)&&dragClose($(id));
+  addEventListener("keydown",e=>{if(e.key!=="Escape"||document.querySelector("dialog[open]"))return;for(const id of["friends","places","bcard","drawer","prof"]){const el=$(id);if(el&&!el.hidden){el.hidden=true;e.preventDefault();return}}})}{const tt=$("toast");tt.addEventListener("pointerenter",()=>toastHold=true);tt.addEventListener("pointerleave",()=>toastHold=false);tt.addEventListener("touchstart",()=>toastHold=true,{passive:true});tt.addEventListener("touchend",()=>toastHold=false)}
 function openShop(){const d=$("shop");renderStore();$("shopGrid").innerHTML=Object.entries(CATALOG).map(([k,[pr,w,dd,em]])=>`<button type="button" class="it" data-buy="${k}" ${MC.akari<pr?"disabled":""}><span class="em">${em}</span><b>${esc(itemName(k))}</b><small>${w}×${dd}</small><em>${ic("spark","sp-c cur")}${pr}</em>${MC.akari<pr?`<small class="short">${esc(t("shortBy",{n:pr-MC.akari}))}</small>`:""}</button>`).join("");
   d.showModal()}
 function openInv(){const d=$("inv"),list=Object.entries(MC.inv).filter(([,n])=>n>0);

@@ -13,6 +13,9 @@ Focusfamily is a study-together web app for Japanese exam students: a walkable 3
 - **Payments are not built.** Coins and Premium purchase buttons show 準備中; Premium content is free during the test.
 - Keep saved data working: never rename localStorage keys without a migration (keys start with `focusfamily.v1.`; the old `tomoshibi.v1.` keys are migrated on read).
 
+## Design
+- Follow DESIGN.md for colour, type, shape, motion and layout.
+
 ## How to work
 - One feature per branch and PR; stack branches when they touch the same lines and tell the person the merge order.
 - `main` is protected in practice: open a PR, the person merges. GitHub Pages deploys from `main` in about a minute.

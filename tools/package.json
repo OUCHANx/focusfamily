@@ -1,0 +1,15 @@
+{
+  "name": "focusfamily-tools",
+  "private": true,
+  "type": "module",
+  "description": "Local checks for Focusfamily: screenshots of every screen, Japanese-only and accessibility scans, SQL tests on PGlite, a stand-in Supabase for two-user tests.",
+  "scripts": {
+    "check": "node check.mjs",
+    "sql": "node sql-test.mjs",
+    "mock": "node mock-supabase.mjs"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.2.17",
+    "playwright-core": "^1.48.0"
+  }
+}

@@ -1248,6 +1248,11 @@ const Travel=(()=>{
   return{start(id){el=$("travel");const n=ROOMS.reduce((a,r)=>a+placeN(r),0)+Presence.peers.size;$("travelN").textContent=t("travelN",{n:n.toLocaleString()});$("travelT").textContent=t("travelT",{name:t(MAPS[id].name)});
       el.classList.remove("out");el.hidden=false;shownAt=now();t0=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(draw)},
     async end(){if(!el||el.hidden)return;const wait=1500-(now()-shownAt);if(wait>0)await new Promise(r=>setTimeout(r,wait));el.classList.add("out");setTimeout(()=>{el.hidden=true;cancelAnimationFrame(raf)},460)}}})();
+/* chibi hair and body modelled in Blender (tools/blender/chars.py → assets/chars.glb); falls back to the code-built shapes */
+let charPartsP=null;
+function charParts(){return charPartsP||(charPartsP=(async()=>{try{const {GLTFLoader}=await import("three/addons/loaders/GLTFLoader.js");const ld=new GLTFLoader(),out={};
+  for(const f of["assets/chars.glb","assets/props.glb"]){try{const g=await ld.loadAsync(f);g.scene.traverse(o=>{if(o.isMesh){o.updateWorldMatrix(true,false);const geo=o.geometry.clone();geo.applyMatrix4(o.matrixWorld);out[o.name]=geo}})}catch(e){console.warn(f,e)}}
+  return out}catch(e){console.warn("chars.glb",e);return null}})())}
 async function rebuild3D(){Map3D.destroy?.();Map3D.destroy=null;renderMaps();changed();await build3D()}
 async function goPlace(k){if((k==="city"?P.city:P.mine)||switching)return;if(P.homeSit&&k!=="my")homeSit(false);switching=true;try{P.city=k==="city";P.mine=k==="my";sel=-1;saveP();if(P.city)await Presence.counts();await rebuild3D()}finally{switching=false}}
 /* moving rooms keeps the timer running; only the seat is given up */
@@ -1272,13 +1277,13 @@ async function switchMap(id){if(!MAPS[id]||switching||(id===P.map&&!P.city&&!P.m
 const Map3D={};if(location.search.includes("ff-test"))window.__ff={Map3D};
 async function build3D(){
   let THREE,OrbitControls;
-  let FX={},mergeGeometries,RoomEnvironment;const HQ=!P.lp;
-  try{THREE=await import("three");({OrbitControls}=await import("three/addons/controls/OrbitControls.js"));({mergeGeometries}=await import("three/addons/utils/BufferGeometryUtils.js"));
+  let FX={},mergeGeometries,RoomEnvironment,RoundedBoxGeometry,CG=null;const HQ=!P.lp;
+  try{THREE=await import("three");({OrbitControls}=await import("three/addons/controls/OrbitControls.js"));({mergeGeometries}=await import("three/addons/utils/BufferGeometryUtils.js"));({RoundedBoxGeometry}=await import("three/addons/geometries/RoundedBoxGeometry.js"));CG=await charParts();
     if(HQ){[{EffectComposer:FX.EffectComposer},{RenderPass:FX.RenderPass},{UnrealBloomPass:FX.UnrealBloomPass},{OutputPass:FX.OutputPass},{RoomEnvironment}]=await Promise.all(["postprocessing/EffectComposer","postprocessing/RenderPass","postprocessing/UnrealBloomPass","postprocessing/OutputPass","environments/RoomEnvironment"].map(p=>import("three/addons/"+p+".js")))}}catch(e){return fail()}
   const stage=$("stage");let renderer;
   try{renderer=new THREE.WebGLRenderer({antialias:!P.lp,powerPreference:"low-power"})}catch(e){return fail()}
   renderer.setPixelRatio(Math.min(devicePixelRatio||1,P.lp?1:1.5));renderer.outputColorSpace=THREE.SRGBColorSpace;
-  renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=P.map==="class"?1.05:.98;
+  renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=P.map==="class"?1.05:P.map==="bloom"&&!P.city&&!P.mine?.8:.98;
   if(HQ){renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap}
   stage.prepend(renderer.domElement);renderer.domElement.setAttribute("aria-label",t(P.city?"mapCity":P.mine?"mapMy":MAP.name));
   const scene=new THREE.Scene();
@@ -1294,7 +1299,10 @@ async function build3D(){
     g.globalAlpha=1;const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;tx.wrapS=tx.wrapT=THREE.RepeatWrapping;tx.anisotropy=4;return tx};
   const WM=(base,dark,o={})=>M("#ffffff",{map:grain(base,dark),...o});
   const glowCol=(m,k)=>{m.color.multiplyScalar(HQ?k:1);return m};
-  const box=(w,h,d,mat,x,y,z,parent=scene)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);parent.add(m);return m};
+  /* toy look: soft rounded edges on every box, so light catches the corners (geometries are cached by size) */
+  const boxCache=new Map(),rbox=(w,h,d)=>{const k=w.toFixed(3)+"|"+h.toFixed(3)+"|"+d.toFixed(3);let g=boxCache.get(k);if(g)return g;const mn=Math.min(w,h,d);
+    g=mn<.03||!RoundedBoxGeometry?new THREE.BoxGeometry(w,h,d):new RoundedBoxGeometry(w,h,d,mn<.15?1:2,Math.min(mn*.22,.09));boxCache.set(k,g);return g};
+  const box=(w,h,d,mat,x,y,z,parent=scene)=>{const m=new THREE.Mesh(rbox(w,h,d),mat);m.position.set(x,y,z);parent.add(m);return m};
   const brass=M("#c99a4a",{emissive:"#3a2608",metalness:HQ?.7:0,roughness:.38});
   const sunShadow=(sun,r,far)=>{if(!HQ)return;sun.castShadow=true;const c=sun.shadow.camera;c.left=c.bottom=-r;c.right=c.top=r;c.near=1;c.far=far;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0004;sun.shadow.normalBias=.03;sun.shadow.radius=4};
   /* light shafts: a quad from the window to the floor, bright at the glass and fading out */
@@ -1409,14 +1417,19 @@ async function build3D(){
   }
   home();
   const N=OUT?0:SEATS.length,o=new THREE.Object3D(),col=new THREE.Color();
+  /* people blink, breathe and write (about 8 updates a second; off with reduced motion or the light mode) */
+  const LIFE=HQ&&!REDUCED&&!OUT;
   const inst=(geo,mat)=>{const m=new THREE.InstancedMesh(geo,mat,N);m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);m.frustumCulled=false;scene.add(m);return m};
-  const chairSeat=inst(new THREE.BoxGeometry(.5,.08,.48),M("#ffffff")),chairBack=inst(new THREE.BoxGeometry(.5,.62,.07),M("#4a2a1a"));
+  const chairSeat=inst(CG?.chairSeat||rbox(.5,.09,.48),M("#ffffff")),chairBack=inst(CG?.chairBack||rbox(.5,.62,.08),M("#4a2a1a"));
+  /* soft contact shadow under every chair, so nothing floats */
+  const shTex=(()=>{const c=document.createElement("canvas");c.width=c.height=64;const g=c.getContext("2d"),gr=g.createRadialGradient(32,32,2,32,32,31);gr.addColorStop(0,"rgba(20,12,30,.55)");gr.addColorStop(1,"rgba(20,12,30,0)");g.fillStyle=gr;g.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})();
+  const blobs=inst(new THREE.PlaneGeometry(1.1,1.1).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:shTex,transparent:true,depthWrite:false}));
   /* chibi people: an oversized round head, simple oval eyes, a small nose, stubby arms with round hands, soft cel shading */
   const TG=(()=>{const c=document.createElement("canvas");c.width=4;c.height=1;const g=c.getContext("2d");["#b4aeb8","#dcd6dc","#f6f2f2","#ffffff"].forEach((v,k)=>{g.fillStyle=v;g.fillRect(k,0,1,1)});const tx=new THREE.CanvasTexture(c);tx.minFilter=tx.magFilter=THREE.NearestFilter;tx.generateMipmaps=false;return tx})();
   /* soft, rounded 3D shading (smooth, slightly satin like vinyl toys) with a warm fill so faces never go dark */
   const TM=(c,o={})=>HQ?new THREE.MeshStandardMaterial({color:c,roughness:.5,metalness:0,emissive:"#1e1820",...o}):new THREE.MeshLambertMaterial({color:c,emissive:"#1e1820",...o});
   const HS=[1.2,1.08,1.12],HK=g=>g.scale(...HS);
-  const bodies=inst(mergeGeometries([new THREE.CapsuleGeometry(.16,.18,4,14).scale(1,1,.9).translate(0,.72,0),new THREE.CylinderGeometry(.1,.15,.06,14).translate(0,.9,0)]),TM("#ffffff"));
+  const bodies=inst(CG?.body||mergeGeometries([new THREE.CapsuleGeometry(.16,.18,4,14).scale(1,1,.9).translate(0,.72,0),new THREE.CylinderGeometry(.1,.15,.06,14).translate(0,.9,0)]),TM("#ffffff"));
   const heads=inst(HK(new THREE.SphereGeometry(.27,28,20)),TM("#ffffff",{emissive:"#4a362c"}));
   const HR=.285,cap=()=>new THREE.SphereGeometry(HR,24,14,0,Math.PI*2,0,Math.PI*.56).rotateX(.22);
   const fringe=()=>mergeGeometries([[-.13,.075,-.19,.11],[0,.1,-.205,.12],[.13,.075,-.19,.11],[-.21,-.02,-.12,.085],[.21,-.02,-.12,.085]].map(([x,y,z,r])=>new THREE.SphereGeometry(r,16,10).scale(1.05,.8,.7).translate(x,y,z)));
@@ -1425,13 +1438,14 @@ async function build3D(){
     mergeGeometries([cap(),fringe(),halfCyl(HR,HR+.01,.3,-.08,Math.PI*1.3)]),
     mergeGeometries([cap(),fringe(),halfCyl(HR,HR-.03,.62,-.24,Math.PI*1.05)]),
     mergeGeometries([cap(),fringe(),new THREE.SphereGeometry(.11,12,10).translate(0,.3,.1)])].map(HK);
+  if(CG?.hair0)HAIR.splice(0,4,CG.hair0,CG.hair1,CG.hair2,CG.hair3);
   const hairs=HAIR.map(g=>inst(g,TM("#ffffff",{side:THREE.DoubleSide,emissive:"#241a20",roughness:.42})));
   /* closet: hats and glasses, drawn around the head centre */
   const WEAR_GEO={
-    beret:()=>mergeGeometries([new THREE.SphereGeometry(.31,22,12).scale(1.22,.36,1.18).rotateZ(.14).translate(.03,.3,.02),new THREE.CylinderGeometry(.02,.025,.06,8).translate(.04,.42,.02)]),
-    knit:()=>mergeGeometries([new THREE.SphereGeometry(.33,22,12,0,Math.PI*2,0,Math.PI*.5).scale(1.12,1.02,1.1).translate(0,.06,.01),new THREE.TorusGeometry(.33,.04,8,24).rotateX(Math.PI/2).scale(1.12,1,1.1).translate(0,.07,.01),new THREE.SphereGeometry(.075,10,8).translate(0,.42,.02)]),
-    straw:()=>mergeGeometries([new THREE.CylinderGeometry(.55,.56,.03,28).translate(0,.24,0),new THREE.CylinderGeometry(.27,.3,.18,22).translate(0,.34,0)]),
-    crown:()=>mergeGeometries([new THREE.CylinderGeometry(.19,.2,.1,16,1,true).translate(0,.38,0),...[0,1,2,3,4].map(k=>new THREE.ConeGeometry(.045,.1,6).translate(Math.sin(k/5*Math.PI*2)*.19,.48,Math.cos(k/5*Math.PI*2)*.19))]),
+    beret:()=>mergeGeometries([new THREE.SphereGeometry(.31,22,12).scale(1.22,.36,1.18).rotateZ(.14).translate(.03,.345,.02),new THREE.CylinderGeometry(.02,.025,.06,8).translate(.04,.465,.02)]),
+    knit:()=>mergeGeometries([new THREE.SphereGeometry(.33,22,12,0,Math.PI*2,0,Math.PI*.5).scale(1.16,1.06,1.14).translate(0,.08,.0),new THREE.TorusGeometry(.33,.04,8,24).rotateX(Math.PI/2).scale(1.16,1,1.14).translate(0,.09,.0),new THREE.SphereGeometry(.075,10,8).translate(0,.47,.0)]),
+    straw:()=>mergeGeometries([new THREE.CylinderGeometry(.56,.57,.03,28).translate(0,.29,0),new THREE.CylinderGeometry(.28,.31,.18,22).translate(0,.39,0)]),
+    crown:()=>mergeGeometries([new THREE.CylinderGeometry(.19,.2,.1,16,1,true).translate(0,.42,0),...[0,1,2,3,4].map(k=>new THREE.ConeGeometry(.045,.1,6).translate(Math.sin(k/5*Math.PI*2)*.19,.52,Math.cos(k/5*Math.PI*2)*.19))]),
     round:()=>mergeGeometries([-.126,.126].map(x=>new THREE.TorusGeometry(.068,.011,6,18).translate(x,-.027,-.3)).concat([new THREE.BoxGeometry(.11,.012,.012).translate(0,-.02,-.305)])),
     star:()=>mergeGeometries([-.126,.126].map(x=>new THREE.CylinderGeometry(.08,.08,.012,5).rotateX(Math.PI/2).translate(x,-.027,-.3)).concat([new THREE.BoxGeometry(.11,.012,.012).translate(0,-.02,-.305)]))};
   const WEAR_COL={beret:"#c8553d",knit:"#4a7ac8",straw:"#e8cf8a",crown:"#f2c14e",round:"#2a2a33",star:"#ff8ad0"};
@@ -1439,23 +1453,23 @@ async function build3D(){
   const wear=Object.values(wearM);
   const wearOf=(p,h)=>{if(p.kind==="me")return[AV().hat||"",AV().glasses||""];if(p.kind==="sample"){const r=(h>>>17)%20;return[r<2?"beret":r<4?"knit":r<5?"straw":"",(h>>>22)%9===0?"round":""]}return["",""]};
   /* desk things: open book or a laptop, a stack of books, and a little lantern */
-  const books=inst(new THREE.BoxGeometry(.42,.03,.3),M("#f3ead8"));
+  const books=inst(CG?.books||new THREE.BoxGeometry(.42,.03,.3),M("#f3ead8"));
   const scr=document.createElement("canvas");scr.width=128;scr.height=80;{const g=scr.getContext("2d");g.fillStyle="#f4f6fb";g.fillRect(0,0,128,80);g.fillStyle="#3b6fd8";g.fillRect(0,0,128,9);g.fillStyle="#c9d2e4";for(let y=16;y<74;y+=8)g.fillRect(10,y,30+((y*37)%70),3);g.fillStyle="#ffcf86";g.fillRect(84,18,34,22)}
   const scrTx=new THREE.CanvasTexture(scr);scrTx.colorSpace=THREE.SRGBColorSpace;
   const lapBase=inst(new THREE.BoxGeometry(.36,.02,.25),M("#9aa3b0",{metalness:HQ?.5:0,roughness:.35})),lapLid=inst(new THREE.BoxGeometry(.36,.24,.012),M("#9aa3b0",{metalness:HQ?.5:0,roughness:.35})),lapScr=inst(new THREE.PlaneGeometry(.33,.21),glowCol(new THREE.MeshBasicMaterial({map:scrTx}),1.15));
-  const stack=inst(mergeGeometries([new THREE.BoxGeometry(.22,.05,.16).translate(0,.025,0),new THREE.BoxGeometry(.2,.045,.15).rotateY(.25).translate(.01,.072,0),new THREE.BoxGeometry(.18,.04,.14).rotateY(-.15).translate(-.01,.114,0)]),M("#ffffff",{roughness:.8}));
-  const stems=inst(mergeGeometries([new THREE.BoxGeometry(.15,.025,.15).translate(0,0,0),new THREE.ConeGeometry(.12,.08,4).rotateY(Math.PI/4).translate(0,.24,0),new THREE.TorusGeometry(.03,.008,4,10).translate(0,.3,0),
+  const stack=inst(CG?.stack||mergeGeometries([new THREE.BoxGeometry(.22,.05,.16).translate(0,.025,0),new THREE.BoxGeometry(.2,.045,.15).rotateY(.25).translate(.01,.072,0),new THREE.BoxGeometry(.18,.04,.14).rotateY(-.15).translate(-.01,.114,0)]),M("#ffffff",{roughness:.8}));
+  const stems=inst(CG?.stems||mergeGeometries([new THREE.BoxGeometry(.15,.025,.15).translate(0,0,0),new THREE.ConeGeometry(.12,.08,4).rotateY(Math.PI/4).translate(0,.24,0),new THREE.TorusGeometry(.03,.008,4,10).translate(0,.3,0),
     ...[[-1,-1],[1,-1],[-1,1],[1,1]].map(([a,b])=>new THREE.BoxGeometry(.016,.2,.016).translate(a*.062,.11,b*.062))]),M("#2b2320",{roughness:.5,metalness:HQ?.3:0}));
-  const shades=inst(new THREE.BoxGeometry(.11,.17,.11),glowCol(new THREE.MeshBasicMaterial({color:"#ffffff"}),2.2));
+  const shades=inst(CG?.shades||new THREE.BoxGeometry(.11,.17,.11),glowCol(new THREE.MeshBasicMaterial({color:"#ffffff"}),2.2));
   const SKIN=["#f3d2b8","#e8bf9c","#d9a77f","#b98063","#f6dcc8"],CLOTH=["#3b4a7a","#7a2f3a","#2f5a4a","#e8e0d0","#4a4a52","#8a6a3a","#5a3f7a","#c8783a"],BOOK=["#7a2a2a","#2b4a6b","#2f5a3c","#8a6a2a","#5a2f5a"];
   const cards=inst(new THREE.BoxGeometry(.22,.16,.02),new THREE.MeshBasicMaterial({color:"#b48cff"}));
-  const glow=inst(new THREE.CircleGeometry(.6,20),new THREE.MeshBasicMaterial({color:"#ffffff",transparent:true,opacity:HQ?.28:.4,blending:THREE.AdditiveBlending,depthWrite:false}));
+  const glow=inst(new THREE.CircleGeometry(.6,20),new THREE.MeshBasicMaterial({color:"#ffffff",transparent:true,opacity:(P.map==="bloom"?.45:1)*(HQ?.28:.4),blending:THREE.AdditiveBlending,depthWrite:false}));
   const ring=new THREE.Mesh(new THREE.RingGeometry(.42,.52,28),new THREE.MeshBasicMaterial({color:"#ffc46b",side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.y=.02;scene.add(ring);
   const spr=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),new THREE.MeshBasicMaterial({color:"#ffe2a0"}));spr.onBeforeRender=()=>spr.material.color.multiplyScalar(HQ?2.4:1);spr.onAfterRender=()=>spr.material.color.multiplyScalar(HQ?1/2.4:1);scene.add(spr);
   const sprGlow=new THREE.Mesh(new THREE.CircleGeometry(1,24),new THREE.MeshBasicMaterial({color:"#ffe2a0",transparent:true,opacity:.35,blending:THREE.AdditiveBlending,depthWrite:false}));scene.add(sprGlow);
   const marker=new THREE.Mesh(new THREE.ConeGeometry(.18,.4,12),new THREE.MeshBasicMaterial({color:"#ff8a3d"}));marker.rotation.x=Math.PI;scene.add(marker);
   o.rotation.order="YXZ";
-  const chairLegs=inst(mergeGeometries([[-.21,-.2],[.21,-.2],[-.21,.2],[.21,.2]].map(([x,z])=>new THREE.BoxGeometry(.035,.44,.035).translate(x,.22,z))),M("#2a1a10",{roughness:.6}));
+  const chairLegs=inst(CG?.chairLegs||mergeGeometries([[-.21,-.2],[.21,-.2],[-.21,.2],[.21,.2]].map(([x,z])=>new THREE.BoxGeometry(.035,.44,.035).translate(x,.22,z))),M("#2a1a10",{roughness:.6}));
   const armsL=inst(new THREE.CapsuleGeometry(.055,.2,4,10),TM("#ffffff")),armsR=inst(new THREE.CapsuleGeometry(.055,.2,4,10),TM("#ffffff"));
   const handL=inst(new THREE.SphereGeometry(.062,12,10),TM("#ffffff",{emissive:"#4a362c"})),handR=inst(new THREE.SphereGeometry(.062,12,10),TM("#ffffff",{emissive:"#4a362c"}));
   /* faces: two eyes (half closed while focusing) and rosy cheeks */
@@ -1545,32 +1559,36 @@ async function build3D(){
 
   Map3D.update=()=>{
     if(eyeOn&&P.seat>=0&&!glide)eyeCam();const cpos=camera.position,thirdP=eyeOn&&shot()!=="eye",myS=SEATS[P.seat],dMe=myS?Math.hypot(myS.x-cpos.x,myS.z-cpos.z):0;
-    let focusN=0;
+    let focusN=0;const packN=new Map();
     if(!OUT)SEATS.forEach((s,i)=>{const p=occ[i],brk=p&&p.phase!=="focus",lean=brk?.14:0,lit=p&&p.phase==="focus";if(lit)focusN++;
       place(chairSeat,i,s,0,.46,.12);chairSeat.setColorAt(i,col.set(i===sel?"#ffc46b":p?"#5a3523":blocked.has(i)?"#6a4f9a":"#4f9a63"));
-      place(chairBack,i,s,0,.8,.38+lean*.5,1,1,1,lean);place(chairLegs,i,s,0,0,.12);
-      place(stems,i,s,.33,.79,s.bz-.12);place(shades,i,s,.33,.885,s.bz-.12);if(eyeOn&&shot()==="eye"&&i===P.seat){hide(stems,i);hide(shades,i)}
+      place(chairBack,i,s,0,.8,.38+lean*.5,1,1,1,lean);place(chairLegs,i,s,0,0,.12);place(blobs,i,s,0,.012,.05,p?1:.8,1,p?1:.8);
+      place(stems,i,s,.33,.79,s.bz-.12);place(shades,i,s,.33,CG?.shades?1.0:.885,s.bz-.12,CG?.shades?.85:1,CG?.shades?.6:1,CG?.shades?.85:1);if(eyeOn&&shot()==="eye"&&i===P.seat){hide(stems,i);hide(shades,i)}
       shades.setColorAt(i,col.set(!p?LAMP.off:p.solo?LAMP.solo:lit?LAMP.focus:LAMP.break));
-      const PARTS=[bodies,heads,...hairs,...wear,books,cards,armsL,armsR,handL,handR,whites,eyes,shine,mouths,cheeks,lapBase,lapLid,lapScr,stack];
-      if(p){const h=hash(p.id),hz=(brk?.1:-.03)+lean*.3,hy=1.23,lap=h%3===0;
-        place(bodies,i,s,0,0,.08+lean*.6);bodies.setColorAt(i,col.set(p.color||CLOTH[h%8]));
+      const PARTS=[bodies,heads,books,cards,armsL,armsR,handL,handR,whites,eyes,shine,mouths,cheeks,lapBase,lapLid,lapScr,stack];
+      if(p){const h=hash(p.id),T=performance.now(),ph=(h%628)/100,hop=p.kind==="me"&&Map3D.hopUntil>T?Math.sin((1-(Map3D.hopUntil-T)/900)*Math.PI)*.22:0,hz=(brk?.1:-.03)+lean*.3,hy=1.23+hop,lap=h%3===0;
+        const breathe=LIFE?1+Math.sin(T/950+ph)*.014:1,blink=LIFE&&((T/1000+(h%97)/9)%4.3)<.14,wr=LIFE&&lit?Math.sin(T/230+ph)*.07:0;
+        place(bodies,i,s,0,hop,.08+lean*.6,1,breathe,1);bodies.setColorAt(i,col.set(p.color||CLOTH[h%8]));
         place(heads,i,s,0,hy,hz);heads.setColorAt(i,col.set(SKIN[(h>>>5)%5]));
-        const av=p.kind==="me"&&P.avatar?AV():null,hs=av?av.hair:(h>>>3)%4;if(av)heads.setColorAt(i,col.set(AV_SKIN[av.skin]));hairs.forEach((m,k)=>{if(k===hs){place(m,i,s,0,hy,hz);m.setColorAt(i,col.set(av?AV_HC[av.hc]:hairCols[(h>>>8)%hairCols.length]))}else hide(m,i)});
-        {const [ha,gl]=wearOf(p,h);for(const k in wearM){if(k===ha||k===gl)place(wearM[k],i,s,0,hy,hz);else hide(wearM[k],i)}}
-        const look=lit?-.015:0;place(whites,i,s,0,hy,hz);place(eyes,i,s,0,hy+look,hz,1,lit?.9:1,1);place(shine,i,s,0,hy+look,hz);
+        const av=p.kind==="me"&&P.avatar?AV():null,hs=av?av.hair:(h>>>3)%4;if(av)heads.setColorAt(i,col.set(AV_SKIN[av.skin]));
+        const gone=(eyeOn&&shot()==="eye"&&i===P.seat)||(thirdP&&i!==P.seat&&Math.hypot(s.x-cpos.x,s.z-cpos.z)<Math.max(1.6,dMe-.15));
+        if(!gone){const m=hairs[hs],j=packN.get(m)||0;packN.set(m,j+1);place(m,j,s,0,hy,hz);m.setColorAt(j,col.set(av?AV_HC[av.hc]:hairCols[(h>>>8)%hairCols.length]));
+          const [ha,gl]=wearOf(p,h);for(const k of[ha,gl])if(k&&wearM[k]){const w=wearM[k],jj=packN.get(w)||0;packN.set(w,jj+1);place(w,jj,s,0,hy,hz)}}
+        const look=lit?-.015:0;place(whites,i,s,0,hy,hz);place(eyes,i,s,0,hy+look,hz,1,blink?.12:lit?.9:1,1);if(blink)hide(shine,i);else place(shine,i,s,0,hy+look,hz);
         place(mouths,i,s,0,hy,hz);place(cheeks,i,s,0,hy,hz);
         if(lit&&lap){place(lapBase,i,s,0,.79,s.bz+.04);place(lapLid,i,s,0,.9,s.bz-.09,1,1,1,-.28);place(lapScr,i,s,0,.9,s.bz-.0825,1,1,1,-.28);hide(books,i)}
         else{for(const m of[lapBase,lapLid,lapScr])hide(m,i);if(lit)place(books,i,s,0,.795,s.bz+.02);else hide(books,i)}
         place(stack,i,s,-.3,.78,s.bz-.1,1,1,1,0);stack.setColorAt(i,col.set(BOOK[(h>>>11)%5]));
         const skin=av?AV_SKIN[av.skin]:SKIN[(h>>>5)%5];
-        for(const [m,hd,sx] of[[armsL,handL,-1],[armsR,handR,1]]){if(brk){place(m,i,s,sx*.22,.66,.12+lean);place(hd,i,s,sx*.22,.5,.12+lean)}else{place(m,i,s,sx*.16,.82,-.13,1,1,1,1.4);place(hd,i,s,sx*.15,.8,-.29)}m.setColorAt(i,col.set(p.color||CLOTH[h%8]));hd.setColorAt(i,col.set(skin))}
+        for(const [m,hd,sx] of[[armsL,handL,-1],[armsR,handR,1]]){if(brk){place(m,i,s,sx*.22,.66,.12+lean);place(hd,i,s,sx*.22,.5,.12+lean)}else{const w2=sx>0?wr:0;place(m,i,s,sx*.16,.82+hop,-.13,1,1,1,1.4+w2);place(hd,i,s,sx*.15+w2*.3,.8+hop+w2*.2,-.29)}m.setColorAt(i,col.set(p.color||CLOTH[h%8]));hd.setColorAt(i,col.set(skin))}
         if(p.solo)place(cards,i,s,-.3,.95,s.bz-.12);else hide(cards,i);
-        if(eyeOn&&shot()==="eye"&&i===P.seat)for(const m of[bodies,heads,...hairs,...wear,armsL,armsR,handL,handR,whites,eyes,shine,mouths,cheeks])hide(m,i);
+        if(eyeOn&&shot()==="eye"&&i===P.seat)for(const m of[bodies,heads,armsL,armsR,handL,handR,whites,eyes,shine,mouths,cheeks])hide(m,i);
         /* nobody blocks the shot: people right next to a third-person camera step out of frame */
-        if(thirdP&&i!==P.seat&&Math.hypot(s.x-cpos.x,s.z-cpos.z)<Math.max(1.6,dMe-.15))for(const m of[bodies,heads,...hairs,...wear,armsL,armsR,handL,handR,whites,eyes,shine,mouths,cheeks,books,lapBase,lapLid,lapScr,cards])hide(m,i)}
+        if(thirdP&&i!==P.seat&&Math.hypot(s.x-cpos.x,s.z-cpos.z)<Math.max(1.6,dMe-.15))for(const m of[bodies,heads,armsL,armsR,handL,handR,whites,eyes,shine,mouths,cheeks,books,lapBase,lapLid,lapScr,cards])hide(m,i)}
       else for(const m of PARTS)hide(m,i);
       if(eyeOn)hide(glow,i);else if(p&&!(!lit&&!p.solo)){place(glow,i,s,.1,.83,s.bz,1,1,1,-Math.PI/2);glow.setColorAt(i,col.set(p.solo&&!lit?"#5a3f8a":lit?"#ffb060":"#3f7a4a"))}else if(p){place(glow,i,s,.1,.83,s.bz,.7,.7,.7,-Math.PI/2);glow.setColorAt(i,col.set("#2f6a3a"))}else hide(glow,i)});
-    for(const m of[chairSeat,chairBack,chairLegs,bodies,heads,...hairs,...wear,books,shades,stems,glow,cards,armsL,armsR,handL,handR,whites,eyes,shine,mouths,cheeks,lapBase,lapLid,lapScr,stack]){m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true}
+    for(const m of[blobs,chairSeat,chairBack,chairLegs,bodies,heads,...hairs,...wear,books,shades,stems,glow,cards,armsL,armsR,handL,handR,whites,eyes,shine,mouths,cheeks,lapBase,lapLid,lapScr,stack]){m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true}
+    for(const m of[...hairs,...wear])m.count=packN.get(m)||0;
     for(const l of pts)l.intensity=l.userData.b+focusN*l.userData.k;
     if(!OUT){ring.visible=sel>=0&&!eyeOn;if(ring.visible)ring.position.set(SEATS[sel].x,.02,SEATS[sel].z)}
     {const m=totalMin(),on=!OUT&&P.seat>=0&&m>0;spr.visible=sprGlow.visible=on;if(on){const s=SEATS[P.seat],r=[.05,.07,.09,.11,.14][stageOf(m)],c=Math.cos(s.ry),sn=Math.sin(s.ry),lx=-.28,lz=s.bz-.05;
@@ -1646,7 +1664,7 @@ async function build3D(){
     v.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(v,camera);
     if(CITY){const h=ray.intersectObjects(picks,false)[0];if(h&&h.object.userData.act){openCard(h.object.userData.act);return}if(!closeUp())return;if(h){W.walkTo(h.point.x,h.point.z);return}const gp=new THREE.Vector3();if(ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),0),gp))W.walkTo(gp.x,gp.z);return}
     if(MY){my.move(ray);my.click(ray);return}
-    const hit=ray.intersectObjects([chairSeat,chairBack,bodies,heads,...hairs],false)[0];
+    const hit=ray.intersectObjects([chairSeat,chairBack,bodies,heads],false)[0];
     if(hit&&hit.instanceId!=null){const i=hit.instanceId;if(eyeOn&&i===P.seat)return;if(P.seat<0&&!occ[i]&&!blocked.has(i)&&W.sitAt){W.sitAt(i);select(i);return}select(i);return}
     if(P.seat<0&&!eyeOn&&W.walkTo){const gp=new THREE.Vector3();if(ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),0),gp))W.walkTo(gp.x,gp.z)}});
   Map3D.focus=i=>{const s=SEATS[i];if(!s||OUT)return;if(eyeOn){Map3D.update();return}const off=camera.position.clone().sub(controls.target).setLength(16);controls.target.set(s.x,0,s.z);camera.position.copy(controls.target).add(off);controls.update()};
@@ -1655,7 +1673,7 @@ async function build3D(){
   const rise=(i,n,dur)=>{const s=SEATS[i];if(!s||OUT||document.hidden)return;const orbs=[...Array(n)].map((_,k)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(.12+k%2*.05,10,8),orbMat.clone());m.userData.dx=(Math.random()-.5)*.6;m.userData.dz=(Math.random()-.5)*.6;m.userData.d=k*.12;scene.add(m);return m});
     const t0=performance.now();const step=()=>{const p=(performance.now()-t0)/dur;for(const m of orbs){const q=Math.max(0,Math.min(1,p-m.userData.d));m.position.set(s.x+m.userData.dx*q,1.1+q*6,s.z+m.userData.dz*q);m.material.opacity=q<.15?q/.15:1-q}
       draw();if(p<1.6)requestAnimationFrame(step);else{for(const m of orbs){scene.remove(m);m.geometry.dispose();m.material.dispose()}request()}};requestAnimationFrame(step)};
-  Map3D.celebrate=i=>rise(i,8,2200);Map3D.glowUp=i=>rise(i,3,1400);
+  Map3D.celebrate=i=>{Map3D.hopUntil=performance.now()+900;rise(i,8,2200)};Map3D.glowUp=i=>rise(i,3,1400);
   $("b-out").onclick=()=>goPlace("city");/* "Overview" = a floor plan seen straight from above; "Walk view" brings the usual angle back */
   let planOn=false,saved=null;
   const plan=on=>{if(OUT||on===planOn)return;planOn=on;
@@ -1669,7 +1687,8 @@ async function build3D(){
   $("b-all").onclick=()=>{if(eyeOn){Map3D.wantEye=false;Map3D.setEye(false)}plan(!planOn)};$("b-eye").onclick=()=>{Map3D.wantEye=true;Map3D.setEye(true)};$("b-mine").onclick=()=>{if(P.seat>=0)Map3D.focus(P.seat);else autoSeat()};
   if(CITY)home();
   Map3D.lowPower=()=>{const d=Map3D.destroy;Map3D.destroy=null;d?.();build3D()};
-  Map3D.destroy=()=>{clearInterval(autoT);renderer.clippingPlanes=[];Map3D.offWalk?.();Map3D.offWalk=null;ro.disconnect();controls.dispose();scene.traverse(m=>{m.geometry?.dispose();for(const x of[].concat(m.material||[])){x.map?.dispose();x.dispose()}});composer?.dispose?.();scene.environment?.dispose();renderer.dispose();renderer.domElement.remove();tagBox.innerHTML="";Map3D.update=Map3D.focus=Map3D.setEye=Map3D.place=Map3D.enter=null;mini.onclick=null;$("akari").hidden=$("myBar").hidden=$("myAct").hidden=true;Map3D.eyeOn=false};
+  const lifeT=LIFE?setInterval(()=>{if(!document.hidden&&curView==="room"&&!switching){Map3D.update?.();request()}},125):0;
+  Map3D.destroy=()=>{clearInterval(lifeT);clearInterval(autoT);renderer.clippingPlanes=[];Map3D.offWalk?.();Map3D.offWalk=null;ro.disconnect();controls.dispose();scene.traverse(m=>{m.geometry?.dispose();for(const x of[].concat(m.material||[])){x.map?.dispose();x.dispose()}});composer?.dispose?.();scene.environment?.dispose();renderer.dispose();renderer.domElement.remove();tagBox.innerHTML="";Map3D.update=Map3D.focus=Map3D.setEye=Map3D.place=Map3D.enter=null;mini.onclick=null;$("akari").hidden=$("myBar").hidden=$("myAct").hidden=true;Map3D.eyeOn=false};
   $("loading")?.remove();{const hn=P.hintN||0;$("hint").hidden=hn>=3;if(!Map3D.hintCounted){Map3D.hintCounted=1;P.hintN=hn+1;saveP()}stage.addEventListener("pointerdown",()=>{$("hint").hidden=true},{once:true})}$("bcard").hidden=true;Music.sync();fit();Map3D.update();if(!OUT&&P.seat>=0&&(S.phase==="focus"||S.phase==="exam")&&Map3D.wantEye!==false)Map3D.setEye(true);
   function fail(){if($("loading"))$("loading").textContent=t("noGL");$("list").open=true}
   /* ---------- My City: a little island you decorate with what you earned ---------- */
@@ -1944,13 +1963,13 @@ async function build3D(){
     return{home:()=>{camera.position.set(4,50,44);controls.target.set(0,0,-9);controls.update()},lim:[80,70],walls:()=>{},pts:[],picks,spots,cols}}
   function bloomRoom(){
     scene.background=new THREE.Color("#1c1418");controls.minDistance=5;controls.maxDistance=28;
-    scene.add(new THREE.HemisphereLight("#fff0e4","#3a2a2a",HQ?.85:1.15));const pts2=[ptl("#ffd2a8",HQ?9:8,.25,12,-2.4,2.6,.2),ptl("#ffd2a8",HQ?9:8,.25,12,2.4,2.6,.2),ptl("#ff9ac8",HQ?4:3,.4,8,0,2.6,-4.6)];
+    scene.add(new THREE.HemisphereLight("#fff0e4","#3a2a2a",HQ?.55:.85));const pts2=[ptl("#ffd2a8",HQ?6:6,.1,12,-2.4,2.6,.2),ptl("#ffd2a8",HQ?6:6,.1,12,2.4,2.6,.2),ptl("#ff9ac8",HQ?3:2.5,.2,8,0,2.6,-4.6)];
     const W=14,D=11,H=3.6;
     const plaster=ctex(128,128,(g,w,h)=>{g.fillStyle="#efe6da";g.fillRect(0,0,w,h);let r=5;const rr=()=>(r=r*16807%2147483647)/2147483647;for(let k=0;k<900;k++){g.fillStyle=`rgba(${rr()<.5?"255,255,255":"190,170,150"},.18)`;g.fillRect(rr()*w,rr()*h,2,2)}},3,2);
     const sh=shell(W,D,H,M("#ffffff",{map:plaster,roughness:.95}),M("#f4ece2"));
     /* terrazzo floor */
-    floorP(W,D,M("#ffffff",{map:ctex(256,256,(g,w,h)=>{g.fillStyle="#e9e2d8";g.fillRect(0,0,w,h);let r=9;const rr=()=>(r=r*16807%2147483647)/2147483647;
-      for(let k=0;k<420;k++){g.fillStyle=["#c98a7a","#8fa88a","#d8b48a","#6a6a72","#f4f0ea"][k%5];g.beginPath();const x=rr()*w,y=rr()*h,a=2+rr()*5;g.moveTo(x,y);g.lineTo(x+a,y+rr()*a);g.lineTo(x+rr()*a,y+a);g.fill()}},4,3),roughness:HQ?.35:1}));
+    floorP(W,D,M("#ffffff",{map:ctex(256,256,(g,w,h)=>{g.fillStyle="#d4cbbf";g.fillRect(0,0,w,h);let r=9;const rr=()=>(r=r*16807%2147483647)/2147483647;
+      for(let k=0;k<420;k++){g.fillStyle=["#c98a7a","#8fa88a","#d8b48a","#6a6a72","#f4f0ea"][k%5];g.beginPath();const x=rr()*w,y=rr()*h,a=2+rr()*5;g.moveTo(x,y);g.lineTo(x+a,y+rr()*a);g.lineTo(x+rr()*a,y+a);g.fill()}},4,3),roughness:HQ?.7:1}));
     /* sage accent wall with an arched mirror on the left; terracotta arch frames on the back */
     box(.05,H,D-.2,M("#8fa88a",{roughness:.9}),-W/2+.03,H/2,0,sh.left);
     {const sa=new THREE.Shape();sa.moveTo(-.7,0);sa.lineTo(.7,0);sa.lineTo(.7,1.4);sa.absarc(0,1.4,.7,0,Math.PI,false);sa.closePath();
@@ -1965,11 +1984,11 @@ async function build3D(){
     /* window bar: walnut top, brass foot rail */
     box(9.6,.07,.6,WM("#7a4a2e","#3b2216",{roughness:.35}),0,.76,-4.82);box(9.6,.04,.04,brass,0,.18,-4.5);
     /* marble long table */
-    const marble=M("#ffffff",{map:ctex(256,128,(g,w,h)=>{g.fillStyle="#e4ddd6";g.fillRect(0,0,w,h);g.strokeStyle="rgba(130,120,130,.4)";g.lineWidth=1.5;let r=4;const rr=()=>(r=r*16807%2147483647)/2147483647;
+    const marble=M("#ffffff",{map:ctex(256,128,(g,w,h)=>{g.fillStyle="#d2c9c1";g.fillRect(0,0,w,h);g.strokeStyle="rgba(130,120,130,.4)";g.lineWidth=1.5;let r=4;const rr=()=>(r=r*16807%2147483647)/2147483647;
       for(let k=0;k<14;k++){g.beginPath();let x=rr()*w,y=rr()*h;g.moveTo(x,y);for(let j=0;j<8;j++){x+=10+rr()*25;y+=(rr()-.5)*20;g.lineTo(x,y)}g.stroke()}}),roughness:HQ?.18:1});
     box(7.8,.07,1.5,marble,0,.77,0);for(const x of[-2.6,2.6]){mesh(new THREE.CylinderGeometry(.08,.08,.72,12),brass,x,.37,0);mesh(new THREE.CylinderGeometry(.35,.4,.04,20),brass,x,.02,0)}
     /* pendant globes over the long table */
-    for(let k=0;k<5;k++){const x=-3+k*1.5;mesh(new THREE.CylinderGeometry(.006,.006,1.4,4),M("#222"),x,H-.7,0);mesh(new THREE.SphereGeometry(.2,16,12),GM("#ffe0b0",2.3),x,H-1.45,0);mesh(new THREE.CylinderGeometry(.05,.05,.08,10),brass,x,H-1.24,0)}
+    for(let k=0;k<5;k++){const x=-3+k*1.5;mesh(new THREE.CylinderGeometry(.006,.006,1.4,4),M("#222"),x,H-.7,0);mesh(new THREE.SphereGeometry(.2,16,12),GM("#ffe0b0",1.5),x,H-1.45,0);mesh(new THREE.CylinderGeometry(.05,.05,.08,10),brass,x,H-1.24,0)}
     /* sofa corner: velvet banquette, small round tables */
     const velvet=M("#3d6b5a",{roughness:.7});box(12.4,.45,.7,velvet,0,.23,4.95);box(12.4,.75,.2,velvet,0,.75,5.25);
     [-4.5,-1.5,1.5,4.5].forEach(x=>{const tb=mesh(new THREE.CylinderGeometry(.42,.42,.05,24),marble,x,.75,3.6);mesh(new THREE.CylinderGeometry(.04,.04,.72,8),brass,x,.37,3.6);mesh(new THREE.CylinderGeometry(.22,.26,.03,16),brass,x,.015,3.6);

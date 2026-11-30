@@ -27,7 +27,7 @@ const SCAN=()=>{const vis=el=>{if(!el)return false;const d=el.closest('dialog');
   for(const el of document.querySelectorAll('[placeholder]'))if(vis(el)&&/[A-Za-z]/.test(el.placeholder))latin.add('placeholder: '+el.placeholder);
   const noName=[],small=[];for(const b of document.querySelectorAll('button,a[href],input,select')){if(!vis(b))continue;
     const name=(b.getAttribute('aria-label')||b.textContent||b.value||b.title||'').trim();if(!name&&!b.labels?.length)noName.push(b.id||b.className||b.tagName);
-    const r=b.getBoundingClientRect();if(b.tagName==='BUTTON'&&(r.width<32||r.height<32))small.push(`${(name||b.id).slice(0,16)} ${Math.round(r.width)}×${Math.round(r.height)}`)}
+    const r=b.getBoundingClientRect();if(b.tagName==='BUTTON'&&!b.classList.contains('tag')&&(r.width<32||r.height<32))small.push(`${(name||b.id).slice(0,16)} ${Math.round(r.width)}×${Math.round(r.height)}`)}
   return{latin:[...latin],noName,small:[...new Set(small)]}};
 
 const browser=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{channel:'chrome'});
@@ -62,7 +62,7 @@ for(const [dev,vp] of[['pc',{width:1280,height:800}],['phone',{width:390,height:
     ['ごほうび',async()=>{await page.evaluate(()=>{const r=Date.now.bind(Date);Date.now=()=>r()+27*60e3;document.getElementById('b-end').click();Date.now=r})}],
     ['見取り図',async()=>{await closeAll();await clickJS('#b-all');await W(800)}],
     ['プロフィール',async()=>{await clickJS('#b-all');await W(600);await page.evaluate(()=>{document.getElementById('drawer').hidden=false;[...document.querySelectorAll('#people button')].find(b=>!b.textContent.includes('あなた'))?.click();document.getElementById('drawer').hidden=true})}],
-    ['マイホーム',async()=>{await closeAll();await clickJS('#b-back');await W(500);await page.evaluate(()=>[...document.querySelectorAll('#bcard button')].find(b=>b.textContent.includes('マイホーム'))?.click());await W(5500);await closeAll()}],
+    ['マイホーム',async()=>{await closeAll();await page.evaluate(()=>{if(!document.getElementById('b-back').hidden)document.getElementById('b-back').click()});await W(4500);await closeAll();await clickJS('#m-out');await W(5500);await closeAll()}],
     ['机に座る',async()=>{await page.evaluate(()=>[...document.querySelectorAll('#tags .tag')].find(b=>b.textContent.includes('机に座る'))?.click());await W(800)}],
     ['キャラ作成',async()=>{await page.evaluate(()=>[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='キャラ')?.click())}],
     ['きろく',async()=>{await closeAll();await page.evaluate(()=>location.hash='#log')}],

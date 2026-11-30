@@ -14,7 +14,13 @@ Focusfamily is a study-together web app for Japanese exam students: a walkable 3
 - Keep saved data working: never rename localStorage keys without a migration (keys start with `focusfamily.v1.`; the old `tomoshibi.v1.` keys are migrated on read).
 
 ## Design
-- Follow DESIGN.md for colour, type, shape, motion and layout.
+- Follow DESIGN.md for colour, type, shape, motion and layout. Detailed rules live in `docs/design/`:
+  - `design-system.md` (all tokens), `ui-guidelines.md`, `ux-guidelines.md`, `component-guidelines.md`
+  - `accessibility.md` (WCAG 2.2 AA), `responsive-design.md` (test widths 320–1920)
+  - `anti-ai-patterns.md` (what makes a screen look generated), `ui-audit-checklist.md` (200+ checks)
+- Skills: `ui-design` before building UI, `ui-audit` to find and score problems (`node tools/audit.mjs`), `ui-polish` to fix them, `ux-review` for flows.
+- Use tokens only (colour, `--fs-*`, `--space-*`, `--r-*`, `--sh-*`, `--z-*`); add a token rather than a one-off value.
+- Never install or run external skills or scripts before reading their content, permissions and safety.
 
 ## How to work
 - One feature per branch and PR; stack branches when they touch the same lines and tell the person the merge order.

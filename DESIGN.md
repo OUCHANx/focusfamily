@@ -9,11 +9,11 @@ A small night town where every desk lamp is someone studying. The 3D town is the
 - Night: `--bg` #1d1530, panels `--panel`, chips `--chip`, lines `--line`
 - Text: `--ink` (main), `--soft` (secondary)
 - Lamp light: `--lamp` #ff9a4a for actions only (one main button per view), `--lamp2` #ffc46b for meters and progress, `--wax` #ffe2a8 for highlighted numbers, `--gold` #f2c14e only for premium/crowns
-- States: `--green` break/open, `--purple` solo card, `--pink` sparingly
+- States: `--green` break/open, `--purple` solo card, `--pink` cosmetics only, `--danger` destructive (remove, block, delete)
 - 3D world: every plain material snaps to the 24-colour palette `PAL` in index.html (woods, creams, stones, greens, night blues, brick reds, pinks, lamp golds, one purple). Add a colour to `PAL` rather than inventing one per object.
 
 ## Type
-- Zen Maru Gothic for everything. Sizes only from `--fs-1`…`--fs-7` (11/13/15/17/20/26/34) plus the big timer digits.
+- Zen Maru Gothic for everything. Sizes only from `--fs-1`…`--fs-7` (12/13/15/17/20/26/34; nothing under 12px) plus the big timer digits.
 - Numbers that change (timer, wallet, counts) use tabular numerals; counts roll to their new value instead of jumping.
 - Japanese only on screen; the one English word allowed is Focusfamily.
 
@@ -21,6 +21,13 @@ A small night town where every desk lamp is someone studying. The 3D town is the
 - Corner radii: `--r-s` 8, `--r-m` 14, `--r-l` 22, `--r-pill`. Small controls use s/m, panels and cards l, chips and tags pill.
 - Icons: the drawn `ICONS` set (24 px grid, 2 px round strokes); no emoji as interface icons.
 - 3D: no sharp boxes (`box()` is rounded), soft contact shadows under things that stand on the floor, chunky proportions. New shapes are modelled in Blender by script (`tools/blender/*.py` → `assets/*.glb`) and must keep a code fallback.
+
+## Space, depth, layers
+- Spacing `--space-1…8` (4/8/12/16/24/32/48/64): more space between groups than inside them.
+- Shadows `--sh-1…4`, neutral and two-part; coloured glow only on lights.
+- Layers `--z-stage/hud/tools/bar/panel/toast/travel/sleep` (1/5/6/7/8/9/20/50).
+- Touch targets 44px; bottom bar fits at 320px; panels end above it (`--bar-gap`).
+- Full tables in `docs/design/design-system.md`.
 
 ## Motion
 - One standout moment per screen: the reward card's lamp lighting up, the building-unlock line, the hop when a session ends. Don't add glows or bounces elsewhere.
@@ -34,4 +41,5 @@ A small night town where every desk lamp is someone studying. The 3D town is the
 - Empty states say the next step with one button.
 
 ## Checking
+Run `node tools/audit.mjs` (14 screens × 8 widths: contrast, tap sizes, overflow, overlap) and walk `docs/design/ui-audit-checklist.md` for UI changes.
 Run the `focusfamily-check` skill before every PR and look at the screenshots (also `tools/portrait.mjs` for character close-ups, `tools/townshot.mjs` for buildings, `tools/walktest.mjs` for walking in and sitting).

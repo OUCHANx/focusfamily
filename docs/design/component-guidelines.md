@@ -1,0 +1,35 @@
+# Component guidelines
+
+Each component: when to use, anatomy, states, a11y, Focusfamily notes. "States" always means default, hover (pointer:fine only), active/pressed, focus-visible, disabled, loading where async.
+
+| Component | Use | Anatomy / size | States & rules | A11y |
+|---|---|---|---|---|
+| **Button** | an action | label (verb), optional 20px icon; 44px (touch), 52px session bar; `--r-m` | primary `--lamp` (1 per view), secondary outline, quiet text, danger; loading keeps width + "…中" | `<button>`; icon-only needs `aria-label` |
+| **Input** | short text (nickname, @ID) | label above, 44px, `--card2` fill, `--r-s`, 16px on phones | focus ring `--lamp2`; error text below in `--danger` + icon | `<label for>`; `aria-describedby` for hint/error |
+| **Textarea** | memo, feedback, backup | as Input, min 3 rows | counter when limited | needs a label (backup box was missing one) |
+| **Select** | subject, sort | native `<select>`, 44px, `color-scheme:dark` | — | label |
+| **Checkbox** | multi-choice in settings | 20px box inside 44px row | checked uses `--lamp` | native input + label |
+| **Radio / Segmented** | one of few (minutes 25/50/90, store tabs) | pill group, 44px each, selected `--ink` fill | arrow keys move | `aria-pressed` or radio group |
+| **Toggle** | on/off setting | 44×28 switch inside a 44px row with label left | on `--lamp`, off `--line` | `role=switch` `aria-checked` or checkbox |
+| **Dropdown / Popover** | small menus (sort, view) | `--panel`, `--sh-2`, `--r-m`, ≤ 280px | closes on outside tap/Esc; not clipped | focus first item |
+| **Tooltip** | desktop-only hint on icon buttons | `--fs-2`, `--chip` | never the only label | `aria-label` carries the text |
+| **Dialog / Modal** | blocking choice, forms, store, quests | `dialog.sheet`: title row (h2 + close 44px), body scroll, ≤ 640px, `--r-l`, `--sh-4` | Esc, close button, backdrop click; phone: handle + drag down | native dialog, focus returns |
+| **Drawer** | More menu | right side on desktop (≤ 350px), bottom sheet on phone; ends above the bar | one surface, grouped rows, no cards inside | `aria-label` on the region |
+| **Sidebar** | not used (3D is the main surface) | — | — | — |
+| **Navigation (bottom bar)** | 6 main destinations in 3D | 56px buttons, icon 24 + label 12px; full width on phones | current/pressed state; badge dot for claimables | `<nav aria-label="メニュー">`, labels visible |
+| **Header nav** | pages | links 44px tall, current = `--lamp` pill | scrolls horizontally on phones | `aria-current=page` |
+| **Tabs** | store categories, quest chapters | segmented pills 44px | selected `--ink` fill + weight; locked shows lock icon | `aria-pressed`/`aria-selected` |
+| **Table** | records list on desktop | rows with dividers, tabular numbers, right-aligned numbers | zebra not needed | `<table>` with headers |
+| **List** | friends, quests, places | row 56–64px: icon/avatar, title + meta, trailing action | divider between rows; no boxed rows | `<ul>`; action buttons named |
+| **Card** | a distinct, pickable object (building card, store item, place photo) | `--panel`/`--card`, `--r-l`, padding 14–16 | only clickable cards lift on hover | the whole card is one button or has one |
+| **Badge** | counts, "new", premium | pill `--fs-2`, 20px tall | colour + text | text, not colour only |
+| **Toast** | result of an action | pill, `--panel`, `--sh-2`, above the session bar | 2.2s + 70ms/char ≤ 6s; held on touch | `role=status` |
+| **Alert (inline)** | form error, connection problem | row with icon + text + action | stays until resolved | `role=alert` for errors |
+| **Pagination** | calendar months | ‹ › buttons 44px + month label | disabled at bounds | names "前の月" "次の月" |
+| **Search** | friend @ID | input + button 申請; Enter submits | shows result row or "見つかりませんでした" | label |
+| **Skeleton** | lists that load from Supabase | grey rows the same height as real rows | ≤ 300ms → nothing; > 300ms skeleton | `aria-busy` |
+| **Empty state** | no friends/records/quests | one line + one button | — | — |
+| **Error state** | network/database failure | what happened + 再試行 button | keeps entered data | `role=alert` |
+| **Chip** | place, wallet, filters | pill 44px (touch) / 36px (desktop), `--chip` | truncate long text with ellipsis | named |
+| **Progress / meter** | quest progress, unlock, timer | 8px bar `--lamp2` on `--line` + number | — | `role=progressbar` with values or text |
+| **3D tag** | people and buildings in the world | pill / rounded rect, `--fs-2`, 30px+ on touch | hidden when a panel opens | buttons with names |

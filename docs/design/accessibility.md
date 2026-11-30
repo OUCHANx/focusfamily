@@ -1,0 +1,26 @@
+# Accessibility (target: WCAG 2.2 AA)
+
+| Rule | Requirement | How we check |
+|---|---|---|
+| Contrast | text 4.5:1, large 3:1, UI parts and focus 3:1 | `tools/audit.mjs` (contrast) |
+| Min text | 12px; inputs 16px on phones | audit TINY |
+| Targets | 44×44 on touch, ≥ 24×24 everywhere (2.5.8), 8px gap | audit targets |
+| Names | every control has a Japanese accessible name | check.mjs, audit unnamed/unlabeled |
+| Keyboard | everything reachable with Tab; Enter/Space activate; Esc closes; arrow keys move in segmented controls | manual |
+| Focus | `:focus-visible` 2px `--lamp2` outline, offset 2px; never removed | manual + screenshot |
+| Not obscured | focused element not hidden under the bottom bar or toast (2.4.11) | audit covered |
+| Dialogs | native `<dialog>`; focus moves in and returns; title via `aria-labelledby` | manual |
+| Live | toasts `role=status`; timer phase changes announced once | manual |
+| Colour | states also have text/icon (1.4.1) | review |
+| Motion | `prefers-reduced-motion` turns off camera glides, number rolls, character life, pops | REDUCED flags |
+| Reflow | no horizontal scroll at 320 CSS px (1.4.10) | audit overflow |
+| Zoom | pinch zoom allowed; 200% zoom usable | manual |
+| Language | `<html lang="ja">` | check.mjs |
+| 3D | the canvas has a text alternative: the places list and seat list cover everything you can do by tapping 3D | review |
+| Time limits | the timer is user-set; pausing is always possible | review |
+
+## Patterns
+- Icon button: `<button aria-label="閉じる"><svg aria-hidden="true">…</svg></button>`.
+- Toggle: `<button aria-pressed="true">`. Segmented: `role=radiogroup` or pressed buttons with one selected.
+- Inputs: visible `<label>`; hints with `aria-describedby`.
+- Decorative emoji in text: wrap in `<span aria-hidden="true">`.

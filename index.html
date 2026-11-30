@@ -1673,6 +1673,11 @@ async function build3D(){
   /* the town bends gently away from the centre of view, so far streets drop toward the horizon */
   const BEND={uBend:{value:CITY&&!REDUCED?.0008:0},uBendC:{value:new THREE.Vector2()}};
   const bendY=(x,z)=>{const dx=x-BEND.uBendC.value.x,dz=z-BEND.uBendC.value.y;return(dx*dx+dz*dz)*BEND.uBend.value};
+  /* large surfaces (ground, plazas, roads, big walls) get extra vertices so they bend as smoothly as what stands on them */
+  if(BEND.uBend.value){try{const {TessellateModifier}=await import("three/addons/modifiers/TessellateModifier.js");const tm=new TessellateModifier(3.5,7),done=new Map();
+    scene.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||!o.geometry?.attributes?.position)return;const g=o.geometry;if(!g.boundingBox)g.computeBoundingBox();const b=g.boundingBox,sc=o.getWorldScale(new THREE.Vector3());
+      const span=Math.max((b.max.x-b.min.x)*sc.x,(b.max.y-b.min.y)*sc.y,(b.max.z-b.min.z)*sc.z);if(span<6||g.attributes.position.count>6000)return;
+      let ng=done.get(g);if(!ng){const k=3.5/Math.max(sc.x,sc.y,sc.z);const t=new TessellateModifier(k,8);ng=t.modify(g);done.set(g,ng)}o.geometry=ng})}catch(e){console.warn("tessellate",e)}}
   if(BEND.uBend.value){scene.traverse(o=>{if(!o.isMesh&&!o.isInstancedMesh)return;for(const m of[].concat(o.material)){if(!m||m.userData.bent||m.isShaderMaterial)continue;m.userData.bent=1;
     m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,BEND);sh.vertexShader="uniform float uBend;uniform vec2 uBendC;\n"+sh.vertexShader.replace("#include <project_vertex>",`vec4 mvPosition=vec4(transformed,1.0);
 #ifdef USE_INSTANCING

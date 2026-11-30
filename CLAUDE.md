@@ -21,3 +21,6 @@ Focusfamily is a study-together web app for Japanese exam students: a walkable 3
 - `main` is protected in practice: open a PR, the person merges. GitHub Pages deploys from `main` in about a minute.
 - Database changes go in a new `supabase/schemaN.sql` (idempotent, RLS on, functions only, `revoke ... from public, anon`). Test them locally first (see the `focusfamily-check` skill), then ask the person to run the file once in the Supabase SQL Editor.
 - Before every PR run the `focusfamily-check` skill: syntax check, Japanese-only scan, screenshots on PC and phone, and look at the screenshots.
+
+## Third-party assets
+- `assets/kaykit.glb` bundles models from Kay Lousberg's KayKit Furniture Bits, Restaurant Bits and City Builder Bits (CC0, github.com/KayKit-Game-Assets). Rebuild with `tools/blender/kaykit.py` from a clone of those repos. Only use CC0 or similarly permissive packs; record any new source here.

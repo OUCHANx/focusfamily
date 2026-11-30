@@ -25,7 +25,7 @@ cd tools && npm i && node check.mjs
 ## 2b. Characters, buildings, walking
 - `node tools/portrait.mjs grand` and `node tools/portrait.mjs bloom shots/p-bloom.png`: front close-ups of seated characters.
 - `node tools/townshot.mjs <x> <z> <zoom> <out.png>`: a building from close (library -18 6, school 18 5).
-- `node tools/walktest.mjs grand 749 494`: enter from the town (must arrive standing, seat -1), tap a free chair (must walk there and sit).
+- `node tools/walktest.mjs grand` (and `bloom`): enter from the town (must arrive standing, seat -1), tap a free green chair found in the screenshot (must walk there and sit). Run it after any change that touches the 3D scene: raycasting the scene early can break chair taps.
 - Look at each picture against DESIGN.md: one standout per screen, nothing covering the bottom bar, faces readable, no sharp boxes.
 
 ## 3. Database (only when supabase/*.sql changed)

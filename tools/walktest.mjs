@@ -10,7 +10,10 @@ await p.evaluate(async r=>{const W=ms=>new Promise(x=>setTimeout(x,ms)),$=x=>doc
 await W(9000);await p.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));
 console.log('after entering: seat',await seat(),'start bar visible',await p.evaluate(()=>!document.getElementById('sessBar').hidden));
 await p.screenshot({path:path.join(OUT,'walk-1.png')});
-const pt={x:+(process.argv[3]||749),y:+(process.argv[4]||494)};
+const shot=(await p.screenshot()).toString('base64');
+const cands=await p.evaluate(async b64=>{const im=new Image();im.src='data:image/png;base64,'+b64;await im.decode();const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);
+  const d=g.getImageData(0,0,c.width,c.height).data,out=[];for(let y=Math.floor(c.height*.4);y<c.height*.72;y+=6)for(let x=Math.floor(c.width*.45);x<c.width*.66;x+=6){const i=(y*c.width+x)*4,r=d[i],gg=d[i+1],bb=d[i+2];if(gg>120&&gg>r*1.4&&gg>bb*1.2)out.push({x,y})}return out},shot);
+const pt=process.argv[3]?{x:+process.argv[3],y:+process.argv[4]}:cands[Math.floor(cands.length/2)];
 console.log('free chair at',pt);
 if(pt){await p.mouse.click(pt.x,pt.y);await W(600);await p.screenshot({path:path.join(OUT,'walk-2.png')});await W(7000);
   console.log('after tapping a chair: seat',await seat(),'start bar visible',await p.evaluate(()=>!document.getElementById('sessBar').hidden));await p.screenshot({path:path.join(OUT,'walk-3.png')})}

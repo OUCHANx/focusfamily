@@ -22,8 +22,8 @@ export function faceAtlas() {
   const ink = "#2b1a14", brow = "rgba(58,36,26,.92)", mouthC = "#7a3226";
   const blush = (cx, cy, a) => { for (const s of [-1, 1]) { const x = X(s*.205) + cx, y = Y(-.105) + cy, gr = g.createRadialGradient(x, y, 1, x, y, 17);
     gr.addColorStop(0, `rgba(255,128,128,${a})`); gr.addColorStop(1, "rgba(255,128,128,0)"); g.fillStyle = gr; g.beginPath(); g.ellipse(x, y, 19, 12, 0, 0, 7); g.fill() } };
-  const brows = (cx, cy, lift, tilt) => { g.strokeStyle = brow; g.lineWidth = 6.5; g.lineCap = "round";
-    for (const s of [-1, 1]) { const x = X(s*.135) + cx, y = Y(.068 + lift) + cy; g.beginPath(); g.moveTo(x - 11, y + 2 + s*tilt); g.quadraticCurveTo(x, y - 3, x + 11, y + 2 - s*tilt); g.stroke() } };
+  const brows = (cx, cy, lift, tilt) => { g.strokeStyle = brow; g.lineWidth = 4.2; g.lineCap = "round";
+    for (const s of [-1, 1]) { const x = X(s*.13) + cx, y = Y(.05 + lift) + cy; g.beginPath(); g.moveTo(x - 11, y + 2 + s*tilt); g.quadraticCurveTo(x, y - 3, x + 11, y + 2 - s*tilt); g.stroke() } };
   const eye = (cx, cy, s, style, mode) => {
     // Notion spec: vertical oval, width ~10 % / height ~15 % of the head, centres ~32 % of head width apart
     const x = X(s*.128) + cx, y = Y(-.06) + cy;
@@ -33,11 +33,10 @@ export function faceAtlas() {
     if (mode === "calm") { g.lineWidth = 5; g.beginPath(); g.arc(x, y + 6, rx*1.05, 1.18*Math.PI, 1.82*Math.PI); g.stroke(); return }   // にっこり
     const sc = mode === "surprised" ? 1.12 : 1, fo = mode === "focus";
     // soft ivory white just around the iris, then a dark-brown iris and one small highlight
-    g.fillStyle = "#fbf3e6"; g.beginPath(); g.ellipse(x, y, rx*1.1*sc, ry*1.06*sc, 0, 0, 7); g.fill();
+    g.fillStyle = "#fbf3e6"; g.beginPath(); g.ellipse(x, y, rx*1.04*sc, ry*1.03*sc, 0, 0, 7); g.fill();
     const gr = g.createLinearGradient(0, y - ry, 0, y + ry); gr.addColorStop(0, "#2a1810"); gr.addColorStop(1, "#503628");
-    g.fillStyle = gr; g.beginPath(); g.ellipse(x + s*.5, y + (fo ? ry*.12 : ry*.04), rx*.92*sc, ry*.92*sc, 0, 0, 7); g.fill();
+    g.fillStyle = gr; g.beginPath(); g.ellipse(x + s*.5, y + (fo ? ry*.2 : ry*.04), rx*.95*sc, ry*(fo ? .85 : .95)*sc, 0, 0, 7); g.fill();
     g.fillStyle = "#fffaf2"; g.beginPath(); g.arc(x + rx*.28, y - ry*(fo ? .05 : .38), rx*.3, 0, 7); g.fill();
-    if (fo) { g.lineWidth = 3.5; g.beginPath(); g.arc(x, y + ry*.5, ry*1.15, 1.25*Math.PI, 1.75*Math.PI); g.stroke() }   // soft lid: looking down at the book
     if (style === 3) { g.lineWidth = 3.5; const ox = x + s*rx*.95, oy = y - ry*.7; g.beginPath(); g.moveTo(ox - s*2, oy + 2); g.lineTo(ox + s*6, oy - 4); g.stroke() }   // まつげ
     if (style === 1) { g.lineWidth = 3.5; g.beginPath(); g.arc(x, y + 3, ry*1.02, 1.2*Math.PI, 1.8*Math.PI); g.stroke() }   // やさしい: soft lid line
   };
@@ -114,11 +113,17 @@ export function skinMaterial({hq = true} = {}) {
 }
 export function hairMaterial({hq = true} = {}) {
   if (!hq) return new THREE.MeshLambertMaterial({color: "#ffffff", emissive: "#1c1418", vertexColors: true});
-  const m = new THREE.MeshStandardMaterial({color: "#ffffff", roughness: .72, metalness: 0, emissive: "#1c1418", envMapIntensity: .55, vertexColors: true}); warmFill(m, "chibi-hair", .05, .07); return m;
+  const m = new THREE.MeshStandardMaterial({color: "#ffffff", roughness: .72, metalness: 0, emissive: "#1c1418", envMapIntensity: .55, vertexColors: true}); warmFill(m, "chibi-hair", .03, .05); return m;
 }
 export function clothMaterial({hq = true, color = "#ffffff"} = {}) {
   if (!hq) return new THREE.MeshLambertMaterial({color, emissive: "#1a1420", vertexColors: true});
-  const m = new THREE.MeshStandardMaterial({color, roughness: .9, metalness: 0, emissive: "#1a1420", envMapIntensity: .45, vertexColors: true}); warmFill(m, "chibi-cloth", .06, .08); return m;
+  const m = new THREE.MeshStandardMaterial({color, roughness: .92, metalness: 0, emissive: "#1a1420", envMapIntensity: .45, vertexColors: true}); warmFill(m, "chibi-cloth", .06, .08);
+  const prev = m.onBeforeCompile;   // soft knit ribs so the sweater doesn't read as vinyl
+  m.onBeforeCompile = (sh, r) => { prev.call(m, sh, r);
+    sh.vertexShader = "varying vec3 vKnit;\n" + sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvKnit=position;");
+    sh.fragmentShader = "varying vec3 vKnit;\n" + sh.fragmentShader.replace("#include <color_fragment>", "#include <color_fragment>\n{float a=atan(vKnit.x,vKnit.z);float rib=.5+.5*sin(a*46.);float row=.5+.5*sin(vKnit.y*260.);diffuseColor.rgb*=1.-.07*rib-.025*row;}") };
+  m.customProgramCacheKey = () => "chibi-cloth-knit";
+  return m;
 }
 
 /* ---------- parts from assets/chibi.glb (three.js space: Y up, face toward -Z) ---------- */
@@ -149,7 +154,7 @@ export function makeAvatar(parts, av = {}, {hq = true, cloth = "#82945E", pants 
   const head = mesh(parts.head, skin, headG);
   const hair = mesh(parts["hair" + ((av.hair ?? 0) % 4)] || parts.hair0, hairM, headG);
   for (const k of [av.hat, av.glasses]) if (k && wear[k]) mesh(wear[k].geometry, wear[k].material, headG);   // wear geometry must already be in v2 head space (SCALE_WEAR)
-  const arms = [-1, 1].map(s => { const pv = new THREE.Group(); pv.position.set(s*.19, .87, 0); pv.rotation.z = s*.52; pv.userData.rz = s*.52; torso.add(pv);
+  const arms = [-1, 1].map(s => { const pv = new THREE.Group(); pv.position.set(s*.2, .86, 0); pv.rotation.z = s*.3; pv.userData.rz = s*.3; torso.add(pv);
     mesh(parts.armPivot, clothM, pv); const h = mesh(parts.hand, skin, pv); h.position.y = -.37; if (s < 0) h.scale.x = -1; pv.userData.hand = h; return pv });
   const LT = LEG + .06; S0.y = seated ? 0 : LT - .4;   // hip joint height from the leg length in the GLB
   if (parts.hips && !seated) mesh(parts.hips, pantsM, torso);

@@ -1802,8 +1802,9 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
       if(!camSolids){camSolids=[];const v=new THREE.Vector3();scene.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||!o.visible||o.material?.transparent||!o.geometry?.attributes?.position)return;if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();o.getWorldScale(v);if(o.geometry.boundingSphere.radius*Math.max(v.x,v.y,v.z)<.35)return;let p=o,me=false;while(p){if(p===me3)me=true;p=p.parent}if(!me)camSolids.push(o)})}
       const clear=v=>{if(Math.abs(v.x)>lim[0]+1-m||Math.abs(v.z)>lim[1]+1-m)return false;const d=v.clone().sub(tg),L=d.length();camRay.set(tg,d.normalize());camRay.far=L;return !camRay.intersectObjects(camSolids,false).length};
       /* stay in front of the person (never swing behind): try angles within ±85°, then come closer */
-      if(camPick.key!==key){camPick.key=key;camPick.a=null;camPick.k=1;out:for(const k of[1,.8,.62,.48])for(const a of[0,.5,-.5,1,-1,1.45,-1.45]){if(clear(off.clone().multiplyScalar(k).applyAxisAngle(Y,a).add(tg))){camPick.a=a;camPick.k=k;break out}}}
-      if(camPick.a!=null)pos=off.clone().multiplyScalar(camPick.k).applyAxisAngle(Y,camPick.a).add(tg);
+      /* never come much closer than the shot (that filled the screen with hair): swing around, then rise above the obstacle */
+      if(camPick.key!==key){camPick.key=key;camPick.a=0;camPick.k=1;camPick.up=0;out:for(const up of[0,.35,.7])for(const k of[1,.85])for(const a of[0,.5,-.5,1,-1,1.45,-1.45]){if(clear(off.clone().multiplyScalar(k).applyAxisAngle(Y,a).add(tg).add(new THREE.Vector3(0,up,0)))){camPick.a=a;camPick.k=k;camPick.up=up;break out}}}
+      pos=off.clone().multiplyScalar(camPick.k).applyAxisAngle(Y,camPick.a).add(tg);pos.y+=camPick.up;
       if(!pos){pos=off.clone().add(tg);pos.x=Math.max(-lim[0]-1+m,Math.min(lim[0]+1-m,pos.x));pos.z=Math.max(-lim[1]-1+m,Math.min(lim[1]+1-m,pos.z))}}
     else{const lz=.32,a=s.ry+yaw;pos=new THREE.Vector3(s.x+lz*sn,1.36,s.z+lz*c);tg=new THREE.Vector3(pos.x-Math.sin(a)*Math.cos(pitch),1.36+Math.sin(pitch),pos.z-Math.cos(a)*Math.cos(pitch))}
     /* auto: ease from the previous shot to this one */

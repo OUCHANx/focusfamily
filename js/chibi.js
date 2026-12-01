@@ -5,7 +5,7 @@
 import * as THREE from "three";
 
 export const EXPR = {open: 0, blink: 1, focus: 2, happy: 3, calm: 4, surprised: 5, sleepy: 6}, EXPR_N = 7, EYE_STYLES = 4;   // Notion v1.0: Neutral, Smile(calm), Excited(happy), Focused, Surprised, Sleepy
-export const SKIN = ["#F5C99F", "#f6d6bd", "#eec3a2", "#dca883", "#b98063", "#fbe3d0", "#8f5a43"];
+export const SKIN = ["#F2BD90", "#f6d6bd", "#eec3a2", "#dca883", "#b98063", "#fbe3d0", "#8f5a43"];
 export const HAIR = ["#3a2a22", "#5a3a28", "#24222c", "#7a4e30", "#a8743e", "#d8b26a", "#9a4a32", "#3a3654", "#e8e0d4", "#c86a8a"];
 let HS = 1.045, LEG = .4, HWR = 1;   // read from the GLB (extras on "head": ff_hs, ff_leg, ff_hw) in readParts()
 export const SCALE_WEAR = [1.08, 1.18, 1.1];
@@ -22,18 +22,19 @@ export function faceAtlas() {
   const ink = "#2b1a14", brow = "rgba(58,36,26,.92)", mouthC = "#7a3226";
   const blush = (cx, cy, a) => { for (const s of [-1, 1]) { const x = X(s*.205) + cx, y = Y(-.105) + cy, gr = g.createRadialGradient(x, y, 1, x, y, 17);
     gr.addColorStop(0, `rgba(255,128,128,${a})`); gr.addColorStop(1, "rgba(255,128,128,0)"); g.fillStyle = gr; g.beginPath(); g.ellipse(x, y, 19, 12, 0, 0, 7); g.fill() } };
-  const brows = (cx, cy, lift, tilt) => { g.strokeStyle = brow; g.lineWidth = 4.2; g.lineCap = "round";
-    for (const s of [-1, 1]) { const x = X(s*.13) + cx, y = Y(.05 + lift) + cy; g.beginPath(); g.moveTo(x - 11, y + 2 + s*tilt); g.quadraticCurveTo(x, y - 3, x + 11, y + 2 - s*tilt); g.stroke() } };
+  const brows = (cx, cy, lift, tilt) => { g.strokeStyle = brow; g.lineWidth = 5.4; g.lineCap = "round";
+    for (const s of [-1, 1]) { const x = X(s*.122) + cx, y = Y(.04 + lift) + cy; g.beginPath(); g.moveTo(x - 11, y + 2 + s*tilt); g.quadraticCurveTo(x, y - 3, x + 11, y + 2 - s*tilt); g.stroke() } };
   const eye = (cx, cy, s, style, mode) => {
     // Notion spec: vertical oval, width ~10 % / height ~15 % of the head, centres ~32 % of head width apart
-    const x = X(s*.128) + cx, y = Y(-.06) + cy;
+    const x = X(s*.118) + cx, y = Y(-.045) + cy;
     const rx = [13, 12, 11, 13][style], ry = [19, 17, 16, 19][style];
     g.lineCap = "round"; g.strokeStyle = ink;
-    if (mode === "blink" || mode === "sleepy") { g.lineWidth = 5; g.beginPath(); g.arc(x, y - 4, rx*1.05, .18*Math.PI, .82*Math.PI); g.stroke(); return }
-    if (mode === "calm") { g.lineWidth = 5; g.beginPath(); g.arc(x, y + 6, rx*1.05, 1.18*Math.PI, 1.82*Math.PI); g.stroke(); return }   // にっこり
+    if (mode === "blink") { g.lineWidth = 5; g.beginPath(); g.moveTo(x - rx, y + 2); g.lineTo(x + rx, y + 2); g.stroke(); return }
+    if (mode === "sleepy") { g.lineWidth = 5; g.beginPath(); g.arc(x, y - 6, rx*1.1, .2*Math.PI, .8*Math.PI); g.stroke(); return }
+    if (mode === "calm") { g.lineWidth = 5.5; g.beginPath(); g.arc(x, y + 9, rx*1.15, 1.15*Math.PI, 1.85*Math.PI); g.stroke(); return }   // にっこり
     const sc = mode === "surprised" ? 1.12 : 1, fo = mode === "focus";
     // soft ivory white just around the iris, then a dark-brown iris and one small highlight
-    g.fillStyle = "#fbf3e6"; g.beginPath(); g.ellipse(x, y, rx*1.04*sc, ry*1.03*sc, 0, 0, 7); g.fill();
+    
     const gr = g.createLinearGradient(0, y - ry, 0, y + ry); gr.addColorStop(0, "#2a1810"); gr.addColorStop(1, "#503628");
     g.fillStyle = gr; g.beginPath(); g.ellipse(x + s*.5, y + (fo ? ry*.2 : ry*.04), rx*.95*sc, ry*(fo ? .85 : .95)*sc, 0, 0, 7); g.fill();
     g.fillStyle = "#fffaf2"; g.beginPath(); g.arc(x + rx*.28, y - ry*(fo ? .05 : .38), rx*.3, 0, 7); g.fill();
@@ -49,13 +50,13 @@ export function faceAtlas() {
     if (mode === "focus") { g.beginPath(); g.moveTo(x - 6, y); g.quadraticCurveTo(x, y + 4, x + 6, y); g.stroke(); return }
     if (mode === "surprised") { g.fillStyle = mouthC; g.beginPath(); g.ellipse(x, y + 3, 5, 6.5, 0, 0, 7); g.fill(); return }
     if (mode === "sleepy") { g.beginPath(); g.moveTo(x - 6, y + 2); g.quadraticCurveTo(x, y - 1, x + 6, y + 2); g.stroke(); return }
-    const w = mode === "calm" ? 13 : 10; g.beginPath(); g.moveTo(x - w, y - 1); g.quadraticCurveTo(x, y + (mode === "calm" ? 9 : 6), x + w, y - 1); g.stroke();
+    const w = mode === "calm" ? 16 : 12; g.beginPath(); g.moveTo(x - w, y - 1); g.quadraticCurveTo(x, y + (mode === "calm" ? 9 : 6), x + w, y - 1); g.stroke();
   };
   const modes = ["open", "blink", "focus", "happy", "calm", "surprised", "sleepy"];
   for (let r = 0; r < ROWS; r++) for (let k = 0; k < COLS; k++) {
     const cx = 0, cy = 0, m = modes[k]; g.save(); g.translate(k*CELL, r*CELL); g.scale(Z, Z);
     blush(cx, cy, m === "happy" || m === "calm" ? .55 : .38);
-    brows(cx, cy, m === "focus" ? -.008 : m === "surprised" ? .025 : m === "calm" || m === "happy" ? .01 : m === "sleepy" ? -.004 : 0, m === "sleepy" ? 2 : 0);
+    brows(cx, cy, m === "focus" ? -.01 : m === "surprised" ? .03 : m === "calm" || m === "happy" ? .015 : m === "sleepy" ? -.006 : 0, m === "sleepy" ? 3 : m === "focus" ? -3 : m === "surprised" ? -1.5 : 0);
     for (const s of [-1, 1]) eye(cx, cy, s, r, m);
     nose(cx, cy); mouth(cx, cy, m); g.restore();
   }
@@ -143,7 +144,7 @@ export function readParts(gltfScene) {
 
 /* ---------- a whole character as a group (walker, home desk, lab) ---------- */
 /* av: {hair, hc, skin, eyes, hat, glasses}; colours: cloth, pants, shoes. wear: {name: {geometry, material}} */
-export function makeAvatar(parts, av = {}, {hq = true, cloth = "#82945E", pants = "#E8D3B4", shoes = "#79523D", sole = "#F1E4CC", wear = {}, hairCol, skinCol, seated = false} = {}) {
+export function makeAvatar(parts, av = {}, {hq = true, cloth = "#82945E", pants = "#D9BF98", shoes = "#79523D", sole = "#F1E4CC", wear = {}, hairCol, skinCol, seated = false} = {}) {
   const root = new THREE.Group(), torso = new THREE.Group(), headG = new THREE.Group(), S0 = {y: 0};
   root.add(torso); torso.add(headG); headG.position.set(0, 1.23, seated ? 0 : -.035);
   const skin = faceMaterial({hq}); skin.color.set(skinCol || SKIN[av.skin ?? 0] || SKIN[0]);

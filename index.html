@@ -487,6 +487,30 @@ nav a[aria-current=page]{background:var(--lamp);color:var(--on-lamp)}
 input::placeholder,textarea::placeholder{color:#9a8068}
 input:disabled,select:disabled,textarea:disabled{background:var(--card2);color:var(--soft)}
 .lk{color:#4a3020!important;text-shadow:0 1px 0 #fff}
+/* ---- timer & seat panel on the RIGHT (desktop / tablet); view tools move to the left under the chips ---- */
+@media(min-width:601px){
+ .stage .hudL{left:auto;right:12px;top:64px}
+ .stage .hudL.min{right:12px}
+ .stage .tools.tools{right:auto!important;left:12px!important;top:64px;justify-items:start}
+ .stage:has(#hudL:not(.min) #setup:not([hidden])) .coach{right:auto;left:12px}
+}
+/* ---- cuter: stitched edges, pastel icon buttons, a little alarm-clock timer ---- */
+.stage .hudL .card,dialog.sheet{position:relative}
+.stage input,.stage select,.stage textarea{background:#fffdf8;color:var(--ink)}
+.stage .bcard::after,.stage .hudL .card::after,dialog.sheet::after,.reward::after,.stage .menu::after{content:"";position:absolute;inset:5px;border:1.5px dashed rgba(138,96,64,.35);border-radius:calc(var(--r-l) - 5px);pointer-events:none}
+.stage .menu::after{border-radius:22px}
+.stage .menu button>span{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--c,#f6dcb8);box-shadow:inset 0 -3px 0 rgba(0,0,0,.08);transition:transform var(--t-fast) var(--ease-out)}
+.stage .menu button:hover>span{transform:translateY(-2px) rotate(-6deg)}
+.stage .menu button:nth-child(1){--c:#ffd9b0}.stage .menu button:nth-child(2){--c:#cfe9c4}.stage .menu button:nth-child(3){--c:#fbd3dc}
+.stage .menu button:nth-child(4){--c:#d6e4fb}.stage .menu button:nth-child(5){--c:#ffe6a6}.stage .menu button:nth-child(6){--c:#e6dcf6}
+.stage .menu .ic{color:#6b4a2e;width:20px;height:20px}
+.stage .hudL .clock{display:inline-block;background:#fff3dc;border:2.5px solid var(--edge);border-radius:20px;padding:2px 16px 0;box-shadow:inset 0 -4px 0 rgba(138,96,64,.15),0 3px 0 var(--ledge);color:#5a3418}
+.stage .hudL #phase{display:inline-block;background:var(--lamp);color:var(--on-lamp);border-radius:var(--r-pill);padding:2px 12px;font-weight:900}
+.stage .chip:first-child,.stage #placeChip{background:#fff3dc}
+.tag:not(.big){border-radius:12px 12px 12px 4px}
+.btn,.chips button,.qtabs button{border-radius:16px}
+.btn.main{border-radius:18px}
+@media(prefers-reduced-motion:reduce){.stage .menu button:hover>span{transform:none}}
 /* the 3D stage keeps the night sky behind */
 .stage{background:var(--sky)}
 </style>

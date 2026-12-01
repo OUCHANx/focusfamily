@@ -76,6 +76,13 @@ export const PRESETS = {
   orbit: {name: "小さな宇宙飛行士", hair: {id: "hair_short", color: 2}, fullBody: {id: "full_space", color: "#E9E2D0"}, shoes: {id: "shoes_boots", color: "#E9E2D0"},
     headwear: {id: "headwear_helmet", color: "#E9E2D0"}, back: {id: "back_pack", color: "#B8C2CF"}},
 };
+/* rewards (Notion §6): skins open with study milestones; nothing is paid and basic self-expression is never locked */
+export const SKIN_UNLOCK = {bookworm: {min: 0}, kitty: {min: 60}, moonlight: {min: 180}, campus: {sess: 10}, sleepy: {streak: 3},
+  forest: {min: 600}, studio: {sess: 25}, rainy: {streak: 7}, spell: {min: 1500}, orbit: {min: 3000}};
+export function skinStatus(key, st) {   // st: {min, sess, streak}
+  const u = SKIN_UNLOCK[key] || {}, need = u.min != null ? ["min", u.min] : u.sess != null ? ["sess", u.sess] : ["streak", u.streak || 0];
+  const have = st[need[0]] || 0; return {open: have >= need[1], kind: need[0], need: need[1], have, ratio: Math.min(1, need[1] ? have/need[1] : 1)};
+}
 export function applyPreset(avatar, key) {
   const p = PRESETS[key]; if (!p) return avatar;
   const a = {...normalize(avatar), top: {id: "top_sweater", color: "#82945E"}, bottom: {id: "bottom_pants", color: "#D9BF98"}, headwear: null, eyewear: null, neck: null, back: null, faceAccessory: null, handheld: null, fullBody: null};

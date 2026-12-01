@@ -406,6 +406,8 @@ dialog.cc canvas.ccp3{width:100%;height:auto;aspect-ratio:400/480;display:block}
 .skins .sk b{font-size:var(--fs-3)}.skins .sk em{font-style:normal;font-size:var(--fs-2);color:var(--lamp2);font-weight:700}
 .skins .sk small{font-size:var(--fs-1);color:var(--soft)}.skins .sk.on{border-color:var(--lamp);background:rgba(255,154,74,.12)}
 .skins .sk.locked b{color:var(--soft)}.skins .sk .bar{display:block;height:6px;border-radius:3px;background:var(--line);overflow:hidden}.skins .sk .bar i{display:block;height:100%;background:var(--lamp2)}
+@media(max-width:360px){nav{-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}nav a{padding:0 10px}}
+@media(max-width:380px){.stage .toast{top:auto;bottom:calc(var(--bar-gap) - 6px);font-size:var(--fs-2);max-width:calc(100% - 16px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:var(--z-toast)}}
 </style>
 </head>
 <body>
@@ -1728,7 +1730,11 @@ async function build3D(){
           const c=Math.cos(s.ry),sn=Math.sin(s.ry),lz=.08+lean*.6;meSeat.root.position.set(s.x+lz*sn,hop,s.z+lz*c);meSeat.root.rotation.y=s.ry;
           meSeat.headG.position.set(0,1.23,hz-lz);meSeat.headG.rotation.x=lit?.13:0;
           const st=AV().eyes||0,ex=hop?3:blink?1:lit?2:brk?4:0;meSeat.skin.userData.face.value=st*CH.EXPR_N+ex;
-          meSeat.arms[1].rotation.x=-1.25-wr;meSeat.root.visible=true}
+          {const T2=T/1000,br=LIFE?Math.sin(T2*2*Math.PI/3.6+ph):0;meSeat.torso.scale.set(1-br*.004,1+br*.008,1-br*.004);
+            const strNow=LIFE&&brk&&((T2+(h%211)/7)%38)<2.6,turnNow=LIFE&&lit&&((T2+(h%113)/9)%14)<.7;
+            if(strNow){for(const a of meSeat.arms){a.rotation.x=-3;a.rotation.z=0}meSeat.skin.userData.face.value=st*CH.EXPR_N+1}
+            else{meSeat.arms[0].rotation.x=-1.25;meSeat.arms[1].rotation.x=-1.25-wr-(turnNow?.25:0);meSeat.arms[0].rotation.z=-.1;meSeat.arms[1].rotation.z=turnNow?-.35:.1}}
+          meSeat.root.visible=true}
         /* nobody blocks the shot: people right next to a third-person camera step out of frame */
         if(thirdP&&i!==P.seat&&Math.hypot(s.x-cpos.x,s.z-cpos.z)<Math.max(1.6,dMe-.15))for(const m of[bodies,heads,ears,brows,armsL,armsR,handL,handR,whites,eyes,shine,mouths,cheeks,books,lapBase,lapLid,lapScr,cards])hide(m,i)}
       else for(const m of PARTS)hide(m,i);

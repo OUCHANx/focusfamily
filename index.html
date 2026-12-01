@@ -400,6 +400,7 @@ dialog h2{font-size:var(--fs-5);margin:0 0 8px}
 /* destructive buttons read as destructive */
 button[data-del],button[data-rm]{color:var(--danger)}
 dialog.cc canvas.ccp3{width:100%;height:auto;aspect-ratio:400/480;display:block}
+.stage canvas.retro{image-rendering:pixelated;image-rendering:crisp-edges}
 </style>
 </head>
 <body>
@@ -571,6 +572,7 @@ dialog.cc canvas.ccp3{width:100%;height:auto;aspect-ratio:400/480;display:block}
   <div class="card">
    <div class="row"><label for="dim" data-i="dimL">集中して60秒さわらないと画面を暗くする（電池の節約）</label><input type="checkbox" class="sw" id="dim"></div>
    <div class="row" style="margin-top:12px"><label for="lp" data-i="lowPower">かるいモード（画質を下げて動きを軽くする）</label><input type="checkbox" class="sw" id="lp"></div>
+   <label class="f" for="look" data-i="lookLabel" style="margin-top:12px">画面の雰囲気</label><select id="look"><option value="retro" data-i="lookRetro">レトロ（ゲーム機のような粗い画面）</option><option value="clear" data-i="lookClear">くっきり</option></select>
    <div class="row" style="margin-top:12px"><label for="react" data-i="react">集中中にほかのアプリを見たら記録する</label><input type="checkbox" class="sw" id="react"></div>
   </div>
   <div class="card">
@@ -609,6 +611,7 @@ dialog.cc canvas.ccp3{width:100%;height:auto;aspect-ratio:400/480;display:block}
 </dialog>
 <div id="sleep" hidden role="button" tabindex="0"><div><i></i><b id="sleepClock"></b><span data-i="sleepTap">集中中。タップでもどる</span></div></div>
 <script type="module">
+import * as AVM from "./js/avatar.js";
 /* ================= i18n ================= */
 const I18N={
 ja:{appName:"Focusfamily",tagline:"勉強した時間が、町の灯りになる。",navRoom:"へや",navLog:"きろく",navExam:"受験",navPrefs:"せってい",
@@ -656,7 +659,7 @@ lang:"言語",nick:"街での表示名",dreamLabel:"あなたの夢（プロフ�
 occNow:"いまの{m}",occSubN:"/ {c}席・{f}人が集中中",zTrWin:"窓側",zTrAisle:"通路側",seatTrWin:"列車・窓側 {n}",seatTrAisle:"列車・通路側 {n}",zCfWin:"窓ぎわカウンター",zCfTable:"テーブル",seatCfWin:"カフェ・カウンター {n}",seatCfTable:"カフェ・テーブル {n}",
 zLtSea:"海側",zLtCity:"街側",seatLtSea:"展望室・海側 {n}",seatLtCity:"展望室・街側 {n}",zObIn:"内側の輪",zObOut:"外側の輪",seatObIn:"天文台・内側 {n}",seatObOut:"天文台・外側 {n}",
 zGhA:"手前のテーブル",zGhB:"まんなかのテーブル",zGhC:"奥のテーブル",seatGhA:"温室・手前 {n}",seatGhB:"温室・まんなか {n}",seatGhC:"温室・奥 {n}",zWaFront:"前の列",zWaBack:"後ろの列",seatWaFront:"和室・前 {n}",seatWaBack:"和室・後ろ {n}",
-zRfView:"夜景カウンター",zRfTable:"テーブル",seatRfView:"屋上・カウンター {n}",seatRfTable:"屋上・テーブル {n}",zNsFront:"前の列",zNsBack:"後ろの列",seatNsFront:"自習室・前 {n}",seatNsBack:"自習室・後ろ {n}",mapGrandSub2:"",mapMy:"マイホーム",mapMySub:"家と庭・自分の机",akari:"あかり",shop:"ショップ",inv:"もちもの",shopHelp:"勉強した1分で1あかり。最後まで集中すると、さらに10あかり。買ったものは、すぐに置けます。",invEmpty:"もちものは空です。ショップで買ってみよう",rwTitle:"おつかれさま！",rwMin:"分 集中しました",rwGo:"マイホームで使う",myPlace:"置く場所をタップ",myMove:"新しい場所をタップ",rot:"回す",move:"動かす",stash:"しまう",cancel:"やめる",done:"とじる",myHint:"ドラッグで回転・「机に座る」で勉強・ものをタップで編集",m_placed:"{n}を置いたよ。いい感じ！",m_noRoom:"そこには置けないみたい。ほかの場所を選んでね",it_sofa:"ソファ",it_armchair:"ひとりがけソファ",it_bed:"ベッド",it_shelf:"飾り棚",it_floorlamp:"スタンドライト",it_lowtable:"ローテーブル",it_cactus:"サボテン",it_rug:"ラグ",it_frame:"写真立て",it_crate:"野菜のかご",it_ctable:"カフェテーブル",it_hydrant:"消火栓",it_watertower:"給水塔",it_path:"石だたみ",it_flower:"花だん",it_bush:"いけがき",it_fence:"木のさく",it_tree:"木",it_sakura:"桜",it_lamp:"街灯",it_vending:"自販機",it_bench:"ベンチ",it_desk:"外の勉強机",it_pond:"池",it_fountain:"噴水",it_statue:"灯り精の像",it_house:"小さな家",it_cafe:"カフェ",it_books:"本屋",it_clock:"時計塔",inRoom:"この部屋にいる人（{n}人）",you:"あなた",pfTask:"いまやっていること",pfDream:"夢",pfNoDream:"まだ書いていません",pfMyDream:"設定で夢を書くと、ここに出ます",pfStreak:"連続日数",pfHours:"合計時間",pfSess:"回数",pfMember:"利用者",pfSample:"サンプル",pfTab:"別タブ",lbFocus:"{m}分",lbBreak:"休憩中",lbIdle:"待機中",lbSolo:"ひとり札",cityLib:"中央図書館",cityClass:"放課後の教室",cityTrain:"夜行列車ほしぞら号",cityCafe:"カフェ・よあけ",cityTower:"大灯台",cityPeople:"{n}人が勉強中",cityLocked:"第{c}章で開きます",citySoon:"近日オープン",cityTowerSub:"物語を読む",cityHint:"矢印キー・地面タップで歩く／建物にふれると中へ",dreams:"第一志望に合格する|医者になる|英検準1級をとる|看護師になる|留学する|先生になる|宅建に一発合格|エンジニアになる|毎日2時間勉強する|薬剤師になる|弁護士になる|デザイナーになる",color:"服の色",dimL:"集中して60秒さわらないと画面を暗くする（電池の節約）",lowPower:"かるいモード（画質を下げて動きを軽くする）",react:"集中中にほかのアプリを見たら記録する",sleepTap:"集中中。タップでもどる",
+zRfView:"夜景カウンター",zRfTable:"テーブル",seatRfView:"屋上・カウンター {n}",seatRfTable:"屋上・テーブル {n}",zNsFront:"前の列",zNsBack:"後ろの列",seatNsFront:"自習室・前 {n}",seatNsBack:"自習室・後ろ {n}",mapGrandSub2:"",mapMy:"マイホーム",mapMySub:"家と庭・自分の机",akari:"あかり",shop:"ショップ",inv:"もちもの",shopHelp:"勉強した1分で1あかり。最後まで集中すると、さらに10あかり。買ったものは、すぐに置けます。",invEmpty:"もちものは空です。ショップで買ってみよう",rwTitle:"おつかれさま！",rwMin:"分 集中しました",rwGo:"マイホームで使う",myPlace:"置く場所をタップ",myMove:"新しい場所をタップ",rot:"回す",move:"動かす",stash:"しまう",cancel:"やめる",done:"とじる",myHint:"ドラッグで回転・「机に座る」で勉強・ものをタップで編集",m_placed:"{n}を置いたよ。いい感じ！",m_noRoom:"そこには置けないみたい。ほかの場所を選んでね",it_sofa:"ソファ",it_armchair:"ひとりがけソファ",it_bed:"ベッド",it_shelf:"飾り棚",it_floorlamp:"スタンドライト",it_lowtable:"ローテーブル",it_cactus:"サボテン",it_rug:"ラグ",it_frame:"写真立て",it_crate:"野菜のかご",it_ctable:"カフェテーブル",it_hydrant:"消火栓",it_watertower:"給水塔",it_path:"石だたみ",it_flower:"花だん",it_bush:"いけがき",it_fence:"木のさく",it_tree:"木",it_sakura:"桜",it_lamp:"街灯",it_vending:"自販機",it_bench:"ベンチ",it_desk:"外の勉強机",it_pond:"池",it_fountain:"噴水",it_statue:"灯り精の像",it_house:"小さな家",it_cafe:"カフェ",it_books:"本屋",it_clock:"時計塔",inRoom:"この部屋にいる人（{n}人）",you:"あなた",pfTask:"いまやっていること",pfDream:"夢",pfNoDream:"まだ書いていません",pfMyDream:"設定で夢を書くと、ここに出ます",pfStreak:"連続日数",pfHours:"合計時間",pfSess:"回数",pfMember:"利用者",pfSample:"サンプル",pfTab:"別タブ",lbFocus:"{m}分",lbBreak:"休憩中",lbIdle:"待機中",lbSolo:"ひとり札",cityLib:"中央図書館",cityClass:"放課後の教室",cityTrain:"夜行列車ほしぞら号",cityCafe:"カフェ・よあけ",cityTower:"大灯台",cityPeople:"{n}人が勉強中",cityLocked:"第{c}章で開きます",citySoon:"近日オープン",cityTowerSub:"物語を読む",cityHint:"矢印キー・地面タップで歩く／建物にふれると中へ",dreams:"第一志望に合格する|医者になる|英検準1級をとる|看護師になる|留学する|先生になる|宅建に一発合格|エンジニアになる|毎日2時間勉強する|薬剤師になる|弁護士になる|デザイナーになる",color:"服の色",dimL:"集中して60秒さわらないと画面を暗くする（電池の節約）",lowPower:"かるいモード（画質を下げて動きを軽くする）",clSkin:"コーデ（スキン）",clSkinNote:"テスト中はすべて無料で着られます",clSkinNone:"いつもの服",lookLabel:"画面の雰囲気",lookRetro:"レトロ（ゲーム機のような粗い画面）",lookClear:"くっきり",react:"集中中にほかのアプリを見たら記録する",sleepTap:"集中中。タップでもどる",
 backup:"バックアップ",backupHelp:"下の文字をコピーしてメモ等に保存してください。復元するときは貼り付けて「復元」を押します。",copy:"コピー",restore:"復元",
 copied:"コピーしました。",copyFail:"コピーできませんでした。文字を選んで手動でコピーしてください。",restored:"{n}件の記録を復元しました。",badBackup:"バックアップの形式が正しくありません。",defName:"灯し手",
 names:["みかん","しろくま","よる","ぽてと","あおい","こはる","ねこじた","すずめ","はるか","そら","もち","ゆず","かえで","りく","ひなた","つむぎ"],
@@ -706,7 +709,7 @@ lang:"Language / 言語",nick:"Name shown in the city",dreamLabel:"Your dream (s
 occNow:"The {m} right now",occSubN:"/ {c} seats · {f} focusing",zTrWin:"Window",zTrAisle:"Aisle",seatTrWin:"Train window {n}",seatTrAisle:"Train aisle {n}",zCfWin:"Window counter",zCfTable:"Tables",seatCfWin:"Café counter {n}",seatCfTable:"Café table {n}",
 zLtSea:"Sea side",zLtCity:"City side",seatLtSea:"Lookout sea side {n}",seatLtCity:"Lookout city side {n}",zObIn:"Inner ring",zObOut:"Outer ring",seatObIn:"Observatory inner {n}",seatObOut:"Observatory outer {n}",
 zGhA:"Front table",zGhB:"Middle table",zGhC:"Back table",seatGhA:"Greenhouse front {n}",seatGhB:"Greenhouse middle {n}",seatGhC:"Greenhouse back {n}",zWaFront:"Front rows",zWaBack:"Back rows",seatWaFront:"Tatami front {n}",seatWaBack:"Tatami back {n}",
-zRfView:"View counter",zRfTable:"Tables",seatRfView:"Rooftop counter {n}",seatRfTable:"Rooftop table {n}",zNsFront:"Front rows",zNsBack:"Back rows",seatNsFront:"Study hall front {n}",seatNsBack:"Study hall back {n}",mapGrandSub2:"",mapMy:"My City",mapMySub:"Decorate your own district",akari:"lights",shop:"Shop",inv:"Inventory",shopHelp:"Each minute you study earns 1 light. Finish a full session for 10 more. You can place what you buy right away.",invEmpty:"Nothing here yet. Try the shop.",rwTitle:"Nice work!",rwMin:"min focused",rwGo:"Spend at My Home",myPlace:"Tap where to place it",myMove:"Tap the new spot",rot:"Rotate",move:"Move",stash:"Put away",cancel:"Cancel",done:"Close",myHint:"Drag to rotate · tap an item to edit",m_placed:"Placed the {n}. Looks great!",m_noRoom:"That spot is taken. Try another one.",it_sofa:"Sofa",it_armchair:"Armchair",it_bed:"Bed",it_shelf:"Display shelf",it_floorlamp:"Floor lamp",it_lowtable:"Low table",it_cactus:"Cactus",it_rug:"Rug",it_frame:"Photo frame",it_crate:"Veggie crate",it_ctable:"Café table",it_hydrant:"Fire hydrant",it_watertower:"Water tower",it_path:"Stone path",it_flower:"Flower bed",it_bush:"Hedge",it_fence:"Wooden fence",it_tree:"Tree",it_sakura:"Cherry tree",it_lamp:"Street lamp",it_vending:"Vending machine",it_bench:"Bench",it_desk:"Outdoor desk",it_pond:"Pond",it_fountain:"Fountain",it_statue:"Lamp sprite statue",it_house:"Little house",it_cafe:"Café",it_books:"Bookshop",it_clock:"Clock tower",inRoom:"In this room ({n})",you:"You",pfTask:"Working on",pfDream:"Dream",pfNoDream:"Not written yet",pfMyDream:"Write your dream in Settings and it shows here",pfStreak:"Day streak",pfHours:"Total hours",pfSess:"Sessions",pfMember:"Member",pfSample:"Sample",pfTab:"Other tab",lbFocus:"{m}m",lbBreak:"Break",lbIdle:"Idle",lbSolo:"Solo",cityLib:"Central Library",cityClass:"After-school Classroom",cityTrain:"Night Train Hoshizora",cityCafe:"Cafe Yoake",cityTower:"Great Lighthouse",cityPeople:"{n} studying",cityLocked:"Opens in Chapter {c}",citySoon:"Opening soon",cityTowerSub:"Read the story",cityHint:"Arrow keys, WASD or tap the ground to walk · touch a building to go in",dreams:"Get into my first-choice school|Become a doctor|Pass Eiken Pre-1|Become a nurse|Study abroad|Become a teacher|Pass the real-estate exam|Become an engineer|Study 2 hours a day|Become a pharmacist|Become a lawyer|Become a designer",color:"Clothes colour",dimL:"Darken the screen after 60s untouched while focusing (saves battery)",lowPower:"Light mode (lower 3D quality)",react:"Record when I leave for other apps while focusing",sleepTap:"Focusing. Tap to return",
+zRfView:"View counter",zRfTable:"Tables",seatRfView:"Rooftop counter {n}",seatRfTable:"Rooftop table {n}",zNsFront:"Front rows",zNsBack:"Back rows",seatNsFront:"Study hall front {n}",seatNsBack:"Study hall back {n}",mapGrandSub2:"",mapMy:"My City",mapMySub:"Decorate your own district",akari:"lights",shop:"Shop",inv:"Inventory",shopHelp:"Each minute you study earns 1 light. Finish a full session for 10 more. You can place what you buy right away.",invEmpty:"Nothing here yet. Try the shop.",rwTitle:"Nice work!",rwMin:"min focused",rwGo:"Spend at My Home",myPlace:"Tap where to place it",myMove:"Tap the new spot",rot:"Rotate",move:"Move",stash:"Put away",cancel:"Cancel",done:"Close",myHint:"Drag to rotate · tap an item to edit",m_placed:"Placed the {n}. Looks great!",m_noRoom:"That spot is taken. Try another one.",it_sofa:"Sofa",it_armchair:"Armchair",it_bed:"Bed",it_shelf:"Display shelf",it_floorlamp:"Floor lamp",it_lowtable:"Low table",it_cactus:"Cactus",it_rug:"Rug",it_frame:"Photo frame",it_crate:"Veggie crate",it_ctable:"Café table",it_hydrant:"Fire hydrant",it_watertower:"Water tower",it_path:"Stone path",it_flower:"Flower bed",it_bush:"Hedge",it_fence:"Wooden fence",it_tree:"Tree",it_sakura:"Cherry tree",it_lamp:"Street lamp",it_vending:"Vending machine",it_bench:"Bench",it_desk:"Outdoor desk",it_pond:"Pond",it_fountain:"Fountain",it_statue:"Lamp sprite statue",it_house:"Little house",it_cafe:"Café",it_books:"Bookshop",it_clock:"Clock tower",inRoom:"In this room ({n})",you:"You",pfTask:"Working on",pfDream:"Dream",pfNoDream:"Not written yet",pfMyDream:"Write your dream in Settings and it shows here",pfStreak:"Day streak",pfHours:"Total hours",pfSess:"Sessions",pfMember:"Member",pfSample:"Sample",pfTab:"Other tab",lbFocus:"{m}m",lbBreak:"Break",lbIdle:"Idle",lbSolo:"Solo",cityLib:"Central Library",cityClass:"After-school Classroom",cityTrain:"Night Train Hoshizora",cityCafe:"Cafe Yoake",cityTower:"Great Lighthouse",cityPeople:"{n} studying",cityLocked:"Opens in Chapter {c}",citySoon:"Opening soon",cityTowerSub:"Read the story",cityHint:"Arrow keys, WASD or tap the ground to walk · touch a building to go in",dreams:"Get into my first-choice school|Become a doctor|Pass Eiken Pre-1|Become a nurse|Study abroad|Become a teacher|Pass the real-estate exam|Become an engineer|Study 2 hours a day|Become a pharmacist|Become a lawyer|Become a designer",color:"Clothes colour",dimL:"Darken the screen after 60s untouched while focusing (saves battery)",lowPower:"Light mode (lower 3D quality)",clSkin:"Outfits (skins)",clSkinNote:"All free during the test",clSkinNone:"Everyday clothes",lookLabel:"Screen look",lookRetro:"Retro (handheld-style pixels)",lookClear:"Sharp",react:"Record when I leave for other apps while focusing",sleepTap:"Focusing. Tap to return",
 backup:"Backup",backupHelp:"Copy the text below and keep it somewhere safe. To restore, paste it back and press Restore.",copy:"Copy",restore:"Restore",
 copied:"Copied.",copyFail:"Could not copy. Select the text and copy it by hand.",restored:"Restored {n} sessions.",badBackup:"That backup is not in the right format.",defName:"Lamplighter",
 names:["Mika","Polar","Noct","Potato","Aoi","Koharu","Sora","Sparrow","Haru","Sky","Mochi","Yuzu","Maple","Riku","Hina","Tsumugi"],
@@ -716,7 +719,8 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const store={get(k,d){try{let v=localStorage.getItem("focusfamily.v1."+k);if(v==null){v=localStorage.getItem("tomoshibi.v1."+k);if(v!=null)localStorage.setItem("focusfamily.v1."+k,v)}return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("focusfamily.v1."+k,JSON.stringify(v))}catch(e){}}};
 try{navigator.storage?.persist?.()}catch(e){}
 const AV_SKIN=["#f3d2b8","#e8bf9c","#d9a77f","#b98063","#f6dcc8"],AV_HC=["#2a1d17","#3b2a20","#1d1d22","#5a3a28","#6b4a2e","#c9a25a","#8a4a2a","#1a1a2a"];
-const AV=()=>Object.assign({hair:0,hc:0,skin:0,eyes:0},P.avatar||{});const CLOTH_DEF="#3b4a7a";
+/* avatar: saved as slot items + colours (js/avatar.js, v2); AV() gives the older shape the 3D code reads */
+const AV=()=>Object.assign({hair:0,hc:0,skin:0,eyes:0},P.avatar?AVM.legacy(AVM.normalize(P.avatar,P.color)):{});const AVX=()=>AVM.normalize(P.avatar,P.color);const CLOTH_DEF="#3b4a7a";
 const COLORS=["#c0504d","#3f7cac","#5f9e6e","#d9b46a","#8a6bb8","#d98a4e","#e8e1d4","#3a9e98"];
 const CATS={sci:["catSci","#5aa0ff"],hum:["catHum","#ff9a4a"],lang:["catLang","#6fcf8f"],art:["catArt","#ff8fb0"],other:["catOther","#e8e4f0"]};
 const uid=()=>Math.random().toString(36).slice(2,9);
@@ -735,7 +739,7 @@ const P=Object.assign({lang:lang0,nick:"",color:COLORS[1],lp:false,react:true,di
   exams:[],curSubj:"",ana:true,tester:"",onboarded:false,asked3:false,asked7:false,firstDay:""},store.get("prefs",{}));
 {const q=new URLSearchParams(location.search).get("t");if(q&&/^[A-Za-z0-9_-]{1,16}$/.test(q))P.tester=q;}
 if(!P.firstDay)P.firstDay=new Date().toISOString().slice(0,10);
-const saveP=()=>store.set("prefs",P);saveP();
+const saveP=()=>store.set("prefs",P);if(P.avatar&&P.avatar.v!==AVM.AVATAR_V)P.avatar=AVM.normalize(P.avatar,P.color);saveP();
 P.lang="ja";if(!P.mine)P.homeSit=false;
 let L=I18N[P.lang]||I18N.ja;
 const t=(k,v={})=>String(L[k]??I18N.ja[k]??k).replace(/\{(\w+)\}/g,(_,x)=>v[x]??"");
@@ -1213,15 +1217,18 @@ function renderStore(){
     const av=AV(),own=new Set(MC.owned||[]);
     o.innerHTML=`<canvas id="clPrev" width="240" height="288" style="width:120px;display:block;margin:0 auto"></canvas>`+["hat","glasses"].map(slot=>`<h4 class="clh">${esc(t(slot==="hat"?"clHat":"clGlasses"))}</h4><div class="items3">`+WEAR[slot].map(([k,n,pr,cur])=>{const has=!k||own.has(k),on=(av[slot]||"")===k;
       return`<button type="button" class="it${on?" on":""}" data-wear="${slot}:${k}"><canvas class="wthumb" data-thumb="${slot}:${k}" width="120" height="144"></canvas><b>${esc(t(n))}</b><em>${on?esc(t("clOn")):has?esc(t("clWear")):(cur==="coins"?ic("coin","co-c cur"):ic("spark","sp-c cur"))+pr}</em></button>`}).join("")+`</div>`).join("");
+    {const cur=P.avatar?.preset||"";o.insertAdjacentHTML("beforeend",`<h4 class="clh">${esc(t("clSkin"))}</h4><p class="note">${esc(t("clSkinNote"))}</p><div class="chips">`+[["","clSkinNone"],...Object.keys(AVM.PRESETS).map(k=>[k,null])].map(([k,n])=>`<button type="button" data-skin="${k}" aria-pressed="${cur===k}">${esc(n?t(n):AVM.PRESETS[k].name)}</button>`).join("")+`</div>`)}
     drawChibi($("clPrev"),av,P.color);for(const cv of o.querySelectorAll("canvas[data-thumb]")){const [sl,k]=cv.dataset.thumb.split(":");drawChibi(cv,{...av,[sl]:k},P.color)}return}
   if(storeTab==="coins"){o.innerHTML=`<p class="big2">🪙 ${(MC.coins||0).toLocaleString()}</p><p class="note">${esc(t("coinHelp"))}</p><div class="items3">${[100,550,1200].map(n=>`<button type="button" class="it" disabled><span class="em">🪙</span><b>${n}</b><em>${esc(t("soon"))}</em></button>`).join("")}</div>`;return}
   if(storeTab==="premium"){o.innerHTML=Premium.html();return}}
 $("storeTabs").addEventListener("click",e=>{const b=e.target.closest("[data-st]");if(b){storeTab=b.dataset.st;renderStore()}});
 $("tabOther").addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g){$("shop").close();openQuests();return}
+  const sk=e.target.closest("[data-skin]");if(sk){const k=sk.dataset.skin,keep=AVX();let a=k?AVM.applyPreset(keep,k):{...AVM.normalize(null,P.color),hair:keep.hair};
+    a.skin=keep.skin;a.eyes=keep.eyes;if(a.hair&&keep.hair)a.hair={...a.hair,color:keep.hair.color};a.preset=k;P.avatar=a;if(a.top?.color)P.color=a.top.color;saveP();msg("clChanged");renderStore();Map3D.update?.();rebuild3D();return}
   const b=e.target.closest("[data-wear]");if(!b)return;const [slot,k]=b.dataset.wear.split(":"),it=WEAR[slot].find(x=>x[0]===k),own=new Set(MC.owned||[]);
   if(k&&!own.has(k)){const [, ,pr,cur]=it;const have=cur==="coins"?(MC.coins||0):MC.akari;if(have<pr){msg(cur==="coins"?"clPoorCoin":"clPoor");return}
     if(!confirm(t("clBuyQ",{n:t(it[1]),p:(cur==="coins"?"🪙":"✨")+pr})))return;if(cur==="coins")MC.coins-=pr;else MC.akari-=pr;MC.owned=[...own,k];saveMC();renderAkari()}
-  P.avatar={...AV(),[slot]:k};saveP();msg("clChanged");renderStore();Map3D.update?.();if(P.city||P.mine)rebuild3D()});
+  P.avatar=AVM.fromLegacy({...AV(),[slot]:k},P.color,P.avatar);saveP();msg("clChanged");renderStore();Map3D.update?.();if(P.city||P.mine)rebuild3D()});
 /* ---------- Tomoru's quest book: chapters of 4 quests, each with a reward, and a chapter bonus ---------- */
 const Quests={
   CH:[{id:1,name:"qc1",bonus:{akari:30,closet:1},qs:[
@@ -1363,10 +1370,14 @@ async function build3D(){
   let THREE,OrbitControls;
   let FX={},mergeGeometries,RoomEnvironment,RoundedBoxGeometry,CG=null;const HQ=!P.lp;
   try{THREE=await import("three");({OrbitControls}=await import("three/addons/controls/OrbitControls.js"));({mergeGeometries}=await import("three/addons/utils/BufferGeometryUtils.js"));({RoundedBoxGeometry}=await import("three/addons/geometries/RoundedBoxGeometry.js"));CG=await charParts();
-    if(HQ){[{EffectComposer:FX.EffectComposer},{RenderPass:FX.RenderPass},{UnrealBloomPass:FX.UnrealBloomPass},{OutputPass:FX.OutputPass},{RoomEnvironment}]=await Promise.all(["postprocessing/EffectComposer","postprocessing/RenderPass","postprocessing/UnrealBloomPass","postprocessing/OutputPass","environments/RoomEnvironment"].map(p=>import("three/addons/"+p+".js")))}}catch(e){return fail()}
+    if(HQ){[{EffectComposer:FX.EffectComposer},{RenderPass:FX.RenderPass},{UnrealBloomPass:FX.UnrealBloomPass},{OutputPass:FX.OutputPass},{RoomEnvironment},{ShaderPass:FX.ShaderPass}]=await Promise.all(["postprocessing/EffectComposer","postprocessing/RenderPass","postprocessing/UnrealBloomPass","postprocessing/OutputPass","environments/RoomEnvironment","postprocessing/ShaderPass"].map(p=>import("three/addons/"+p+".js")))}}catch(e){return fail()}
   const stage=$("stage");let renderer;
-  try{renderer=new THREE.WebGLRenderer({antialias:!P.lp,powerPreference:"low-power"})}catch(e){return fail()}
-  renderer.setPixelRatio(Math.min(devicePixelRatio||1,P.lp?1:1.5));renderer.outputColorSpace=THREE.SRGBColorSpace;
+  const RETRO=(P.look||"retro")==="retro";
+  try{renderer=new THREE.WebGLRenderer({antialias:!P.lp&&!RETRO,powerPreference:"low-power"})}catch(e){return fail()}
+  /* "レトロ" look (default): the 3D is drawn at about 400 px tall and enlarged without smoothing, like a handheld console screen; tags and panels stay sharp */
+  const retroRatio=()=>{const h=stage.clientHeight||600,w=stage.clientWidth||800;return Math.max(.34,Math.min(.75,Math.max(400/h,300/w)))};
+  if(RETRO)renderer.domElement.classList.add("retro");
+  renderer.setPixelRatio(RETRO?retroRatio():Math.min(devicePixelRatio||1,P.lp?1:1.5));renderer.outputColorSpace=THREE.SRGBColorSpace;
   renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=P.map==="class"?1.05:P.map==="bloom"&&!P.city&&!P.mine?.8:.98;
   if(HQ){renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap}
   stage.prepend(renderer.domElement);renderer.domElement.setAttribute("aria-label",t(P.city?"mapCity":P.mine?"mapMy":MAP.name));
@@ -1569,7 +1580,7 @@ async function build3D(){
   const mouths=inst(HK(new THREE.TorusGeometry(.028,.008,6,14,Math.PI).rotateZ(Math.PI).translate(0,-.13,-.236)),new THREE.MeshBasicMaterial({color:"#6a2a24"}));
   const cheeks=inst(HK(mergeGeometries([-.17,.17].map(x=>new THREE.SphereGeometry(.042,10,8).scale(1,.6,.4).translate(x,-.095,-.198)))),new THREE.MeshBasicMaterial({color:"#f4a4a0",transparent:true,opacity:.8}));
   /* v2 characters: Blender head with a texture face (no floating eye/mouth spheres), clump hair, shirt body */
-  const V2=CG?.v2,CH=CG?.CH;Map3D.meTick=null;
+  const V2=CG?.v2,CH=CG?.CH;Map3D.meTick=null;let meSeat=null;
   if(V2){const E=new THREE.BufferGeometry();
     bodies.geometry=V2.body;bodies.material=CH.clothMaterial({hq:HQ});
     V2.head.setAttribute("aFace",new THREE.InstancedBufferAttribute(new Float32Array(N),1).setUsage(THREE.DynamicDrawUsage));heads.geometry=V2.head;heads.material=CH.faceMaterial({hq:HQ});
@@ -1592,7 +1603,7 @@ async function build3D(){
     else if(P.walk&&isFinite(P.walk.x)&&isFinite(P.walk.z)){W.x=P.walk.x;W.z=P.walk.z;W.ry=P.walk.ry||0}
     const av=AV(),g=new THREE.Group();scene.add(g);me3=g;
     let AVT=null,lim2=[],arm2=[];
-    if(V2){AVT=CH.makeAvatar(V2,av,{hq:HQ,cloth:P.color||CLOTH[0],wear:wearM,hairCol:AV_HC[av.hc],skinCol:AV_SKIN[av.skin]});g.add(AVT.root)}
+    if(V2){AVT=CH.makeAvatar(V2,av,{hq:HQ,outfit:P.avatar?AVM.outfitOf(AVX()):null,cloth:P.color||CLOTH[0],wear:wearM,hairCol:AV_HC[av.hc],skinCol:AV_SKIN[av.skin]});g.add(AVT.root)}
     else{
     const cloth=TM(P.color||CLOTH[0]),skinM=TM(AV_SKIN[av.skin],{emissive:"#4a362c"}),pantsM=TM("#4f5d86"),shoeM=TM("#6a4a3a");
     const add=(geo,mat,x,y,z)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);g.add(m);return m};
@@ -1644,7 +1655,7 @@ async function build3D(){
       W.syncSeat=()=>{const sat=P.seat>=0;if(sat){W.seat=P.seat;W.tx=null;W.arrive=null}else if(W.seat!=null&&SEATS[W.seat]){const s=SEATS[W.seat];W.x=cl(s.x+.9*Math.sin(s.ry),lim[0]);W.z=cl(s.z+.9*Math.cos(s.ry),lim[1]);W.ry=s.ry;W.seat=null;pose()}g.visible=blob.visible=!sat}}
   }
   /* My Home: your character sits at the outdoor desk while you study there */
-  if(MY&&my&&V2){const av=AV(),g=new THREE.Group();scene.add(g);const A=CH.makeAvatar(V2,av,{hq:HQ,cloth:P.color||CLOTH[0],wear:wearM,hairCol:AV_HC[av.hc],skinCol:AV_SKIN[av.skin],seated:true});g.add(A.root);
+  if(MY&&my&&V2){const av=AV(),g=new THREE.Group();scene.add(g);const A=CH.makeAvatar(V2,av,{hq:HQ,outfit:P.avatar?AVM.outfitOf(AVX()):null,cloth:P.color||CLOTH[0],wear:wearM,hairCol:AV_HC[av.hc],skinCol:AV_SKIN[av.skin],seated:true});g.add(A.root);
     A.headG.position.z=-.03;A.headG.rotation.x=.12;for(const a of A.arms){a.rotation.x=-1.2;a.rotation.z*=.4}A.skin.userData.face.value=CH.faceIndex(av.eyes||0,CH.EXPR.focus);
     g.position.set(my.desk.x,0,my.desk.z+.08);g.visible=!!P.homeSit;Map3D.homeSit=v=>{g.visible=v;home();request()}}
   else if(MY&&my){const av=AV(),g=new THREE.Group(),cloth=M(P.color||CLOTH[0]),skinM=M(AV_SKIN[av.skin],{emissive:"#4a362c"});scene.add(g);
@@ -1669,6 +1680,7 @@ async function build3D(){
   Map3D.update=()=>{
     if(eyeOn&&P.seat>=0&&!glide)eyeCam();const cpos=camera.position,thirdP=eyeOn&&shot()!=="eye",myS=SEATS[P.seat],dMe=myS?Math.hypot(myS.x-cpos.x,myS.z-cpos.z):0;
     let focusN=0;const packN=new Map();
+    if(meSeat)meSeat.root.visible=false;
     if(!OUT)SEATS.forEach((s,i)=>{const p=occ[i],brk=p&&p.phase!=="focus",lean=brk?.14:0,lit=p&&p.phase==="focus";if(lit)focusN++;
       place(chairSeat,i,s,0,.46,.12);chairSeat.setColorAt(i,col.set(i===sel?"#ffc46b":p?"#5a3523":blocked.has(i)?"#6a4f9a":"#4f9a63"));
       place(chairBack,i,s,0,.8,.38+lean*.5,1,1,1,lean);place(chairLegs,i,s,0,0,.12);place(blobs,i,s,0,.012,.05,p?1:.8,1,p?1:.8);
@@ -1681,12 +1693,14 @@ async function build3D(){
         const tilt=V2&&lit?.13:0,str=V2&&LIFE&&brk&&((T/1000+(h%211)/7)%38)<2.6;
         place(heads,i,s,0,hy,hz,1,1,1,tilt);heads.setColorAt(i,col.set(SKIN[(h>>>5)%5]));
         const av=p.kind==="me"&&P.avatar?AV():null,hs=av?av.hair:(h>>>3)%4;if(av)heads.setColorAt(i,col.set(AV_SKIN[av.skin]));
-        const gone=(eyeOn&&shot()==="eye"&&i===P.seat)||(thirdP&&i!==P.seat&&Math.hypot(s.x-cpos.x,s.z-cpos.z)<Math.max(1.6,dMe-.15));
+        /* my own character wears its outfit (js/avatar.js): drawn as one dressed figure instead of the instanced parts */
+        const meDressed=!!(V2&&p.kind==="me"&&P.avatar&&!(eyeOn&&shot()==="eye"));
+        const gone=meDressed||(eyeOn&&shot()==="eye"&&i===P.seat)||(thirdP&&i!==P.seat&&Math.hypot(s.x-cpos.x,s.z-cpos.z)<Math.max(1.6,dMe-.15));
         place(ears,i,s,0,hy,hz);ears.setColorAt(i,col.set(av?AV_SKIN[av.skin]:SKIN[(h>>>5)%5]));
         place(brows,i,s,0,hy+(brk?.012:0),hz);brows.setColorAt(i,col.set(av?AV_HC[av.hc]:hairCols[(h>>>8)%hairCols.length]).multiplyScalar(.42));
         if(!gone){const m=hairs[hs],j=packN.get(m)||0;packN.set(m,j+1);place(m,j,s,0,hy,hz,1,1,1,tilt);m.setColorAt(j,col.set(av?AV_HC[av.hc]:hairCols[(h>>>8)%hairCols.length]));
           const [ha,gl]=wearOf(p,h);for(const k of[ha,gl])if(k&&wearM[k]){const w=wearM[k],jj=packN.get(w)||0;packN.set(w,jj+1);place(w,jj,s,0,hy,hz,1,1,1,tilt)}}
-        if(V2){const st=av?(av.eyes||0):(h>>>13)%4,ex=hop?3:(blink||str)?1:lit?2:brk?4:0;heads.geometry.attributes.aFace.setX(i,st*5+ex)}
+        if(V2){const st=av?(av.eyes||0):(h>>>13)%4,ex=hop?3:(blink||str)?1:lit?2:brk?4:0;heads.geometry.attributes.aFace.setX(i,st*CH.EXPR_N+ex)}
         const look=lit?-.015:0;place(whites,i,s,0,hy,hz);place(eyes,i,s,0,hy+look,hz,1,blink?.12:lit?.9:1,1);if(blink)hide(shine,i);else place(shine,i,s,0,hy+look,hz);
         place(mouths,i,s,0,hy,hz);place(cheeks,i,s,0,hy,hz);
         if(lit&&lap){place(lapBase,i,s,0,.79,s.bz+.04);place(lapLid,i,s,0,.9,s.bz-.09,1,1,1,-.28);place(lapScr,i,s,0,.9,s.bz-.0825,1,1,1,-.28);hide(books,i)}
@@ -1697,6 +1711,13 @@ async function build3D(){
         for(const [m,hd,sx] of[[armsL,handL,-1],[armsR,handR,1]]){if(str){place(m,i,s,sx*.19,1.3,.08+lean);place(hd,i,s,sx*.19,1.47,.08+lean)}else if(brk&&!V2){place(m,i,s,sx*.22,.66,.12+lean);place(hd,i,s,sx*.22,.5,.12+lean)}else if(brk){place(m,i,s,sx*.17,.8,-.08+lean*.4,1,1,1,1.15);place(hd,i,s,sx*.13,.76,-.22+lean*.4)}else{const w2=sx>0?wr:(V2&&lap&&LIFE&&lit?Math.sin(T/150+ph+1.7)*.05:0),pt=sx>0?tw:0;place(m,i,s,sx*.16-pt*.12,.82+hop+pt*.04,-.13,1,1,1,1.4+w2);place(hd,i,s,sx*.15+w2*.3-pt*.2,.8+hop+w2*.2+pt*.06,-.29)}m.setColorAt(i,col.set(p.color||CLOTH[h%8]));hd.setColorAt(i,col.set(skin))}
         if(p.solo)place(cards,i,s,-.3,.95,s.bz-.12);else hide(cards,i);
         if(eyeOn&&shot()==="eye"&&i===P.seat)for(const m of[bodies,heads,ears,brows,armsL,armsR,handL,handR,whites,eyes,shine,mouths,cheeks])hide(m,i);
+        if(meDressed){for(const m of[bodies,heads,ears,brows,armsL,armsR,handL,handR,whites,eyes,shine,mouths,cheeks])hide(m,i);
+          if(!meSeat){const A=CH.makeAvatar(V2,AV(),{hq:HQ,wear:wearM,hairCol:AV_HC[AV().hc],skinCol:AV_SKIN[AV().skin],seated:true,outfit:AVM.outfitOf(AVX())});scene.add(A.root);meSeat=A;
+            for(const a of A.arms){a.rotation.x=-1.25;a.rotation.z*=.35}if(HQ)A.root.traverse(m=>{if(m.isMesh)m.castShadow=true})}
+          const c=Math.cos(s.ry),sn=Math.sin(s.ry),lz=.08+lean*.6;meSeat.root.position.set(s.x+lz*sn,hop,s.z+lz*c);meSeat.root.rotation.y=s.ry;
+          meSeat.headG.position.set(0,1.23,hz-lz);meSeat.headG.rotation.x=lit?.13:0;
+          const st=AV().eyes||0,ex=hop?3:blink?1:lit?2:brk?4:0;meSeat.skin.userData.face.value=st*CH.EXPR_N+ex;
+          meSeat.arms[1].rotation.x=-1.25-wr;meSeat.root.visible=true}
         /* nobody blocks the shot: people right next to a third-person camera step out of frame */
         if(thirdP&&i!==P.seat&&Math.hypot(s.x-cpos.x,s.z-cpos.z)<Math.max(1.6,dMe-.15))for(const m of[bodies,heads,ears,brows,armsL,armsR,handL,handR,whites,eyes,shine,mouths,cheeks,books,lapBase,lapLid,lapScr,cards])hide(m,i)}
       else for(const m of PARTS)hide(m,i);
@@ -1714,7 +1735,15 @@ async function build3D(){
   /* finishing touches: soft shadows from the sun only for furniture and people, bloom around the lamps */
   if(HQ){scene.traverse(m=>{if(!m.isMesh||m.material.isMeshBasicMaterial)return;m.receiveShadow=true;let p=m,wall=false;while(p){if(p.userData.wall)wall=true;p=p.parent}if(!wall&&!m.userData.noCast)m.castShadow=true})}
   let composer=null;
-  if(HQ){composer=new FX.EffectComposer(renderer);composer.addPass(new FX.RenderPass(scene,camera));composer.addPass(new FX.UnrealBloomPass(new THREE.Vector2(256,256),.45,.55,.95));composer.addPass(new FX.OutputPass())}
+  if(HQ){composer=new FX.EffectComposer(renderer);composer.addPass(new FX.RenderPass(scene,camera));composer.addPass(new FX.UnrealBloomPass(new THREE.Vector2(256,256),.45,.55,.95));composer.addPass(new FX.OutputPass());
+    if(RETRO&&FX.ShaderPass){const gp=new FX.ShaderPass({uniforms:{tDiffuse:{value:null},uT:{value:0}},vertexShader:"varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
+      fragmentShader:`uniform sampler2D tDiffuse;uniform float uT;varying vec2 vUv;
+float bayer(vec2 p){ivec2 q=ivec2(mod(p,4.));int i=q.x+q.y*4;float m[16]=float[16](0.,8.,2.,10.,12.,4.,14.,6.,3.,11.,1.,9.,15.,7.,13.,5.);return m[i]/16.-.47;}
+float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233))+uT)*43758.5453);}
+void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
+ c.rgb+=(h(px)-.5)*.035;                               // fine grain
+ float L=40.;c.rgb=floor(c.rgb*L+.5+bayer(px)*.9)/L;   // slight colour steps with ordered dither (handheld-screen feel)
+ gl_FragColor=vec4(clamp(c.rgb,0.,1.),1.);}`});gp.material.toneMapped=false;composer.addPass(gp);Map3D.grain=gp}}
   const draw=()=>composer?composer.render():renderer.render(scene,camera);
   /* floating labels: building tags in the city, status tags over people in a room */
   const tagBox=$("tags"),pv=new THREE.Vector3(),tagEls=[];tagBox.innerHTML="";
@@ -1788,8 +1817,9 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
       if(!camSolids){camSolids=[];const v=new THREE.Vector3();scene.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||!o.visible||o.material?.transparent||!o.geometry?.attributes?.position)return;if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();o.getWorldScale(v);if(o.geometry.boundingSphere.radius*Math.max(v.x,v.y,v.z)<.35)return;let p=o,me=false;while(p){if(p===me3)me=true;p=p.parent}if(!me)camSolids.push(o)})}
       const clear=v=>{if(Math.abs(v.x)>lim[0]+1-m||Math.abs(v.z)>lim[1]+1-m)return false;const d=v.clone().sub(tg),L=d.length();camRay.set(tg,d.normalize());camRay.far=L;return !camRay.intersectObjects(camSolids,false).length};
       /* stay in front of the person (never swing behind): try angles within ±85°, then come closer */
-      if(camPick.key!==key){camPick.key=key;camPick.a=null;camPick.k=1;out:for(const k of[1,.8,.62,.48])for(const a of[0,.5,-.5,1,-1,1.45,-1.45]){if(clear(off.clone().multiplyScalar(k).applyAxisAngle(Y,a).add(tg))){camPick.a=a;camPick.k=k;break out}}}
-      if(camPick.a!=null)pos=off.clone().multiplyScalar(camPick.k).applyAxisAngle(Y,camPick.a).add(tg);
+      /* never come much closer than the shot (that filled the screen with hair): swing around, then rise above the obstacle */
+      if(camPick.key!==key){camPick.key=key;camPick.a=0;camPick.k=1;camPick.up=0;out:for(const up of[0,.35,.7])for(const k of[1,.85])for(const a of[0,.5,-.5,1,-1,1.45,-1.45]){if(clear(off.clone().multiplyScalar(k).applyAxisAngle(Y,a).add(tg).add(new THREE.Vector3(0,up,0)))){camPick.a=a;camPick.k=k;camPick.up=up;break out}}}
+      pos=off.clone().multiplyScalar(camPick.k).applyAxisAngle(Y,camPick.a).add(tg);pos.y+=camPick.up;
       if(!pos){pos=off.clone().add(tg);pos.x=Math.max(-lim[0]-1+m,Math.min(lim[0]+1-m,pos.x));pos.z=Math.max(-lim[1]-1+m,Math.min(lim[1]+1-m,pos.z))}}
     else{const lz=.32,a=s.ry+yaw;pos=new THREE.Vector3(s.x+lz*sn,1.36,s.z+lz*c);tg=new THREE.Vector3(pos.x-Math.sin(a)*Math.cos(pitch),1.36+Math.sin(pitch),pos.z-Math.cos(a)*Math.cos(pitch))}
     /* auto: ease from the previous shot to this one */
@@ -1803,7 +1833,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
   Map3D.setEye=on=>{on=!!on&&!OUT&&P.seat>=0;if(on&&planOn)plan(false);if(on===eyeOn)return;eyeOn=on;Map3D.eyeOn=on;controls.enabled=!on;camera.near=on?.08:.3;yaw=0;pitch=-.16;
     if(on)eyeCam();else home();fit();Map3D.update()};
   controls.addEventListener("change",()=>{if(CITY&&scene.fog){const d=Math.max(0,camera.position.distanceTo(controls.target)-22);scene.fog.near=TOWN.fog[0]+d*.8;scene.fog.far=TOWN.fog[1]+d*1.5}const tg=controls.target;tg.x=Math.max(-lim[0],Math.min(lim[0],tg.x));tg.z=Math.max(-lim[1],Math.min(lim[1],tg.z));tg.y=0;request()});
-  const fit=()=>{const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);composer?.setSize(w,h);camera.aspect=w/h;camera.fov=eyeOn?((c=>c==="eye"?(w<560?72:60):c==="wide"?(w<560?62:46):c==="front"?(w<560?70:58):(w<560?60:46))(shot())):OUT?(w<560?55:42):(w<560?50:38);camera.updateProjectionMatrix();request()};
+  const fit=()=>{const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;if(RETRO)renderer.setPixelRatio(retroRatio());renderer.setSize(w,h,false);composer?.setSize(w,h);camera.aspect=w/h;camera.fov=eyeOn?((c=>c==="eye"?(w<560?72:60):c==="wide"?(w<560?62:46):c==="front"?(w<560?70:58):(w<560?60:46))(shot())):OUT?(w<560?55:42):(w<560?50:38);camera.updateProjectionMatrix();request()};
   const ro=new ResizeObserver(fit);ro.observe(stage);
   const ray=new THREE.Raycaster(),v=new THREE.Vector2();let down=null;
   let last=null;
@@ -2454,7 +2484,7 @@ $("b-addEx").onclick=()=>{const n=$("exName").value.trim().slice(0,24),d=$("exDa
 $("exams").onclick=e=>{const b=e.target.closest("button[data-del]");if(!b)return;P.exams=P.exams.filter(x=>x.id!==b.dataset.del);saveP();renderExam();renderCountdown()};
 /* ================= settings ================= */
 function renderPrefs(){
-  $("lang").value=P.lang;$("nick").value=P.nick;$("dream").value=P.dream||"";$("ana").checked=P.ana;$("tester").value=P.tester;$("lp").checked=P.lp;$("react").checked=P.react;$("dim").checked=P.dim;
+  $("lang").value=P.lang;$("nick").value=P.nick;$("dream").value=P.dream||"";$("ana").checked=P.ana;$("tester").value=P.tester;$("lp").checked=P.lp;$("look").value=P.look||"retro";$("react").checked=P.react;$("dim").checked=P.dim;
   $("colors").innerHTML=COLORS.map(c=>`<button type="button" data-c="${c}" style="background:${c}" aria-label="${c}" aria-pressed="${P.color===c}"></button>`).join("");
   $("sjCat").innerHTML=Object.entries(CATS).map(([k,[n]])=>`<option value="${k}">${esc(t(n))}</option>`).join("");
   $("subjList").innerHTML=P.subjects.map(s=>`<li><i style="width:10px;height:10px;border-radius:50%;flex:none;background:${catCol(s.cat)}"></i><span class="nm">${esc(s.name)} <span style="color:var(--soft);font-size:13px">${esc(t(CATS[s.cat]?.[0]||"catOther"))}</span></span><input type="number" min="0" max="6000" step="30" value="${+s.goal||0}" data-goal="${esc(s.id)}" aria-label="${esc(s.name)}"><button type="button" data-rm="${esc(s.id)}">${esc(t("del"))}</button></li>`).join("");
@@ -2470,6 +2500,7 @@ $("lang").onchange=e=>{P.lang=e.target.value;saveP();applyI18n();renderMaps();tm
 $("nick").oninput=e=>{P.nick=e.target.value.trim().slice(0,12);saveP();Presence.push();changed()};
 $("dream").oninput=e=>{P.dream=e.target.value.trim().slice(0,30);saveP();clearTimeout(dreamT);dreamT=setTimeout(()=>Presence.profile?.(),800)};let dreamT=0;
 $("lp").onchange=e=>{P.lp=e.target.checked;saveP();Map3D.lowPower?.()};
+$("look").onchange=e=>{P.look=e.target.value;saveP();Map3D.lowPower?.()};
 $("react").onchange=e=>{P.react=e.target.checked;saveP()};
 $("ana").onchange=e=>{P.ana=e.target.checked;saveP();if(!P.ana)store.set("evq",[])};
 $("tester").onchange=e=>{const v=e.target.value.trim();P.tester=/^[A-Za-z0-9_-]{0,16}$/.test(v)?v:P.tester;e.target.value=P.tester;saveP()};
@@ -2612,7 +2643,7 @@ function openCC(after){ccAv=AV();ccCol=P.color;ccAfter=after||null;$("ccName").v
 for(const [id,key] of[["ccHair","hair"],["ccHc","hc"],["ccSkin","skin"],["ccEyes","eyes"]])$(id).onclick=e=>{const b=e.target.closest("button[data-k]");if(!b)return;ccAv[key]=+b.dataset.k;renderCC()};
 $("ccCloth").onclick=e=>{const b=e.target.closest("button[data-k]");if(!b)return;ccCol=COLORS[+b.dataset.k];renderCC()};
 $("cc").addEventListener("cancel",e=>{if(!P.avatar)e.preventDefault()});
-$("ccOk").onclick=async()=>{P.avatar={...ccAv};P.color=ccCol;P.nick=$("ccName").value.trim().slice(0,12);saveP();$("cc").close();Presence.push();changed();
+$("ccOk").onclick=async()=>{P.avatar=AVM.fromLegacy(ccAv,ccCol,P.avatar);P.color=ccCol;P.nick=$("ccName").value.trim().slice(0,12);saveP();$("cc").close();Presence.push();changed();
   const f=ccAfter;ccAfter=null;if(f)f();else if(Map3D.destroy){Map3D.destroy();Map3D.destroy=null;await build3D()}};
 $("b-cc").onclick=()=>openCC();
 /* ================= routing & boot ================= */

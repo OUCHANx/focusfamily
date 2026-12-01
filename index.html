@@ -1941,7 +1941,7 @@ async function build3D(){buildReady=false;
   if(V2){const E=new THREE.BufferGeometry();
     bodies.geometry=V2.body;bodies.material=CH.clothMaterial({hq:HQ});
     V2.head.setAttribute("aFace",new THREE.InstancedBufferAttribute(new Float32Array(N),1).setUsage(THREE.DynamicDrawUsage));heads.geometry=V2.head;heads.material=CH.faceMaterial({hq:HQ});
-    for(let k=0;k<10;k++)if(V2["hair"+k])HAIR[k]=V2["hair"+k];hairs.forEach((m,k)=>{m.geometry=HAIR[k];m.material=CH.hairMaterial({hq:HQ});m.material.side=THREE.DoubleSide});
+    for(let k=0;k<10;k++)if(V2["hair"+k])HAIR[k]=V2["hair"+k];for(const k in wearM)if(V2["wear_"+k])wearM[k].geometry=V2["wear_"+k];hairs.forEach((m,k)=>{m.geometry=HAIR[k];m.material=CH.hairMaterial({hq:HQ});m.material.side=THREE.DoubleSide});
     for(const m of[armsL,armsR]){m.geometry=V2.arm;m.material=CH.clothMaterial({hq:HQ})}
     handR.geometry=V2.hand;handL.geometry=V2.hand.clone().rotateY(Math.PI);
     for(const m of[ears,brows,whites,eyes,shine,mouths,cheeks])m.geometry=E;
@@ -1960,7 +1960,11 @@ async function build3D(){buildReady=false;
     else if(P.walk&&isFinite(P.walk.x)&&isFinite(P.walk.z)){W.x=P.walk.x;W.z=P.walk.z;W.ry=P.walk.ry||0}
     const av=AV(),g=new THREE.Group();scene.add(g);me3=g;
     let AVT=null,lim2=[],arm2=[];
-    if(V2){AVT=CH.makeAvatar(V2,av,{hq:HQ,outfit:P.avatar?AVM.outfitOf(AVX()):null,cloth:P.color||CLOTH[0],wear:wearM,hairCol:AV_HC[av.hc],skinCol:AV_SKIN[av.skin]});g.add(AVT.root)}
+    let TMG=null;
+    if(V2){AVT=CH.makeAvatar(V2,av,{hq:HQ,outfit:P.avatar?AVM.outfitOf(AVX()):null,cloth:P.color||CLOTH[0],wear:wearM,hairCol:AV_HC[av.hc],skinCol:AV_SKIN[av.skin]});g.add(AVT.root);
+      /* Tomoru, the lantern guide, floats beside you in town */
+      if(CITY&&V2.tomoru){TMG=new THREE.Group();for(const [k,c,o] of[["tomoru","#FFE6B8",{emissive:"#ffb04a",emissiveIntensity:.55}],["tomoru_trim","#6a4630",{}],["tomoru_eyes","#3a2a22",{}]]){const m=new THREE.Mesh(V2[k],new THREE.MeshStandardMaterial({color:c,roughness:.8,metalness:0,...o}));m.castShadow=HQ;TMG.add(m)}
+        TMG.position.set(.78,1.55,.15);TMG.scale.setScalar(.95);g.add(TMG)}}
     else{
     const cloth=TM(P.color||CLOTH[0]),skinM=TM(AV_SKIN[av.skin],{emissive:"#4a362c"}),pantsM=TM("#4f5d86"),shoeM=TM("#6a4a3a");
     const add=(geo,mat,x,y,z)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);g.add(m);return m};
@@ -1973,7 +1977,7 @@ async function build3D(){buildReady=false;
     }
     const blob=new THREE.Mesh(new THREE.CircleGeometry(.4,20),new THREE.MeshBasicMaterial({color:"#000",transparent:true,opacity:.28,depthWrite:false}));blob.rotation.x=-Math.PI/2;blob.position.y=.03;scene.add(blob);
     if(HQ)g.traverse(m=>{if(m.isMesh)m.castShadow=true});
-    const pose=()=>{if(AVT){AVT.tick(W.dt||.016,{moving:W.mv?1:0,reduced:REDUCED||!HQ});g.position.set(W.x,0,W.z)}else{const sw=Math.sin(W.ph)*.7;lim2[0].rotation.x=sw;lim2[1].rotation.x=-sw;arm2[0].rotation.x=-sw*.8;arm2[1].rotation.x=sw*.8;g.position.set(W.x,Math.abs(Math.sin(W.ph))*.05,W.z)}g.rotation.y=W.ry;blob.position.x=W.x;blob.position.z=W.z};pose();
+    const pose=()=>{if(AVT){AVT.tick(W.dt||.016,{moving:W.mv?1:0,reduced:REDUCED||!HQ});g.position.set(W.x,0,W.z);if(TMG&&!REDUCED){const t2=performance.now()/1000;TMG.position.y=1.55+Math.sin(t2*2.1)*.06;TMG.rotation.y=Math.sin(t2*.9)*.35}}else{const sw=Math.sin(W.ph)*.7;lim2[0].rotation.x=sw;lim2[1].rotation.x=-sw;arm2[0].rotation.x=-sw*.8;arm2[1].rotation.x=sw*.8;g.position.set(W.x,Math.abs(Math.sin(W.ph))*.05,W.z)}g.rotation.y=W.ry;blob.position.x=W.x;blob.position.z=W.z};pose();
     ring.visible=false;
     const R0=.35,blocked=(x,z)=>{if(!CITY)return Math.abs(x)>lim[0]||Math.abs(z)>lim[1]?{}:null;if(Math.abs(x)>58||z>31||(z<-45.2&&Math.hypot(x-22,z+50)>7.4))return{};
       for(const c of cityCols){if(c.r!=null){if(Math.hypot(x-c.x,z-c.z)<c.r+R0)return c}else if(x>c.x0-R0&&x<c.x1+R0&&z>c.z0-R0&&z<c.z1+R0)return c}return null};

@@ -107,6 +107,13 @@ function warmFill(m, key, fill = .16, rim = .1) {
     `#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb*${fill.toFixed(3)};\n{float rr=1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.);totalEmissiveRadiance += vec3(1.,.9,.82)*pow(rr,3.)*${rim.toFixed(3)};}`) };
   m.customProgramCacheKey = () => key + "-warm";
 }
+/* printed patterns on cloth (object space): "stripe" (socks), "stars" (small stars and moons on knit / pyjamas) */
+const PATTERN = (p, c2) => { if (!p) return ""; const c = new THREE.Color(c2); const v = `vec3(${c.r.toFixed(3)},${c.g.toFixed(3)},${c.b.toFixed(3)})`;
+  if (p === "stripe") return `\n{float s=step(.5,fract(vKnit.y*16.));diffuseColor.rgb=mix(diffuseColor.rgb,${v},s*.92);}`;
+  return `\n{vec2 q=vec2(atan(vKnit.x,vKnit.z)*2.2,vKnit.y*13.);vec2 i=floor(q),f=fract(q)-.5;float h=fract(sin(dot(i,vec2(12.9898,78.233)))*43758.5);`
+    + `vec2 o=(vec2(fract(h*7.1),fract(h*3.7))-.5)*.4;float d=length(f-o);float star=h>.45?1.-smoothstep(.07,.1,d):0.;`
+    + `float moon=h<.18?(1.-smoothstep(.12,.15,d))*smoothstep(.1,.13,length(f-o-vec2(.06,.04))):0.;diffuseColor.rgb=mix(diffuseColor.rgb,${v},max(star,moon)*.9);}`;
+};
 /* ---------- materials: soft, matte, warm; no metal, low specular, a warm fill so faces never go dark ---------- */
 export function skinMaterial({hq = true} = {}) {
   return hq ? new THREE.MeshStandardMaterial({color: "#ffffff", roughness: .78, metalness: 0, emissive: "#3a2620", envMapIntensity: .5})
@@ -116,14 +123,14 @@ export function hairMaterial({hq = true} = {}) {
   if (!hq) return new THREE.MeshLambertMaterial({color: "#ffffff", emissive: "#1c1418", vertexColors: true});
   const m = new THREE.MeshStandardMaterial({color: "#ffffff", roughness: .72, metalness: 0, emissive: "#1c1418", envMapIntensity: .55, vertexColors: true}); warmFill(m, "chibi-hair", .03, .05); return m;
 }
-export function clothMaterial({hq = true, color = "#ffffff"} = {}) {
+export function clothMaterial({hq = true, color = "#ffffff", pattern = null, color2 = "#F4EFE6"} = {}) {
   if (!hq) return new THREE.MeshLambertMaterial({color, emissive: "#1a1420", vertexColors: true});
   const m = new THREE.MeshStandardMaterial({color, roughness: .92, metalness: 0, emissive: "#1a1420", envMapIntensity: .45, vertexColors: true}); warmFill(m, "chibi-cloth", .06, .08);
   const prev = m.onBeforeCompile;   // soft knit ribs so the sweater doesn't read as vinyl
   m.onBeforeCompile = (sh, r) => { prev.call(m, sh, r);
     sh.vertexShader = "varying vec3 vKnit;\n" + sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvKnit=position;");
-    sh.fragmentShader = "varying vec3 vKnit;\n" + sh.fragmentShader.replace("#include <color_fragment>", "#include <color_fragment>\n{float a=atan(vKnit.x,vKnit.z);float rib=.5+.5*sin(a*46.);float row=.5+.5*sin(vKnit.y*260.);diffuseColor.rgb*=1.-.07*rib-.025*row;}") };
-  m.customProgramCacheKey = () => "chibi-cloth-knit";
+    sh.fragmentShader = "varying vec3 vKnit;\n" + sh.fragmentShader.replace("#include <color_fragment>", "#include <color_fragment>\n{float a=atan(vKnit.x,vKnit.z);float rib=.5+.5*sin(a*46.);float row=.5+.5*sin(vKnit.y*260.);diffuseColor.rgb*=1.-.07*rib-.025*row;}" + PATTERN(pattern, color2)) };
+  m.customProgramCacheKey = () => "chibi-cloth-knit" + (pattern ? "-" + pattern + color2 : "");
   return m;
 }
 
@@ -150,7 +157,7 @@ export function makeAvatar(parts, av = {}, {hq = true, cloth = "#82945E", pants 
   root.add(torso); torso.add(headG); headG.position.set(0, 1.23, seated ? 0 : -.035);
   const skin = faceMaterial({hq}); skin.color.set(skinCol || SKIN[av.skin ?? 0] || SKIN[0]);
   const hairM = hairMaterial({hq}); hairM.color.set(O.hairColor || hairCol || HAIR[av.hc ?? 0] || HAIR[0]); hairM.side = THREE.DoubleSide;
-  const clothM = clothMaterial({hq, color: O.cloth || cloth}), pantsM = clothMaterial({hq, color: O.pants || pants}), legM = O.legs ? clothMaterial({hq, color: O.legs}) : null, shoeM = clothMaterial({hq, color: O.shoes || shoes}), soleM = clothMaterial({hq, color: sole});
+  const clothM = clothMaterial({hq, color: O.cloth || cloth, ...(O.pattern || {})}), pantsM = clothMaterial({hq, color: O.pants || pants, ...(O.pantsPattern || {})}), legM = O.legs ? clothMaterial({hq, color: O.legs, ...(O.legPattern || {})}) : O.pantsPattern ? pantsM : null, shoeM = clothMaterial({hq, color: O.shoes || shoes}), soleM = clothMaterial({hq, color: sole});
   const mesh = (g, m, parent) => { const x = new THREE.Mesh(g, m); x.castShadow = true; parent.add(x); return x };
   mesh((O.top && parts[O.top]) || parts.body, clothM, torso);
   for (const x of O.extras || []) { if (!parts[x.part]) continue;   // outfit parts (collar, hood, helmet, bag, book…)
@@ -160,11 +167,12 @@ export function makeAvatar(parts, av = {}, {hq = true, cloth = "#82945E", pants 
   const hair = mesh(parts["hair" + (av.hair ?? 0)] || parts["hair" + ((av.hair ?? 0) % 4)] || parts.hair0, hairM, headG);
   for (const k of [av.hat, av.glasses]) if (k && wear[k]) mesh(wear[k].geometry, wear[k].material, headG);   // wear geometry must already be in v2 head space (SCALE_WEAR)
   const arms = [-1, 1].map(s => { const pv = new THREE.Group(); pv.position.set(s*.2, .86, 0); pv.rotation.z = s*.3; pv.userData.rz = s*.3; torso.add(pv);
-    mesh(parts.armPivot, clothM, pv); const h = mesh(parts.hand, skin, pv); h.position.y = -.37; if (s < 0) h.scale.x = -1; pv.userData.hand = h; return pv });
+    mesh(parts.armPivot, clothM, pv); const h = mesh(parts.hand, O.hands ? clothMaterial({hq, color: O.hands}) : skin, pv); h.position.y = -.37; if (s < 0) h.scale.x = -1; pv.userData.hand = h; return pv });
   const LT = LEG + .06; S0.y = seated ? 0 : LT - .4;   // hip joint height from the leg length in the GLB
   if (parts.hips && !seated) mesh((O.hips && parts[O.hips]) || parts.hips, pantsM, torso);
   const legs = [-1, 1].map(s => { const pv = new THREE.Group(); pv.position.set(s*.085, LT, 0); root.add(pv);
-    mesh(parts.leg, legM || pantsM, pv); const sh = mesh((O.shoe && parts[O.shoe]) || parts.shoe, shoeM, pv); sh.position.set(0, -LT, -.02); if (parts.sole) { const so = mesh(parts.sole, soleM, pv); so.position.copy(sh.position) } return pv });
+    mesh((O.legPart && parts[O.legPart]) || parts.leg, legM || pantsM, pv); const sh = mesh((O.shoe && parts[O.shoe]) || parts.shoe, shoeM, pv); sh.position.set(0, -LT, -.02);
+    for (const x of O.shoeExtras || []) if (parts[x.part]) { const e = mesh(parts[x.part], clothMaterial({hq, color: x.color}), pv); e.position.copy(sh.position) } if (parts.sole) { const so = mesh(parts.sole, soleM, pv); so.position.copy(sh.position) } return pv });
   if (seated) for (const l of legs) l.visible = false;
   const S = {t: 0, walk: 0, ph: 0, blinkAt: 1.5 + Math.random()*3, blinkEnd: 0, look: 0, lookAt: 6 + Math.random()*5, lookEnd: 0, lookDir: 0, expr: EXPR.open, style: (av.eyes ?? 0) % EYE_STYLES};
   const api = {root, head, hair, headG, torso, arms, legs, skin, hairM, clothM, state: S,

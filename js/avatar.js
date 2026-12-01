@@ -30,7 +30,7 @@ export const CATALOG = [
   // First Skin Collection parts (GLB parts in assets/chibi.glb; space: body = seat space, head = head centre)
   I("top_cardigan", "top", "カーディガン", "top_cardigan", {palette: ["#6D7D50", "#82945E", "#a8743e"], extras: [{part: "top_collar", space: "body", color: "#F4EFE6"}], unlock: {type: "quest"}}),
   I("top_hoodie", "top", "ねこみみパーカー", "top_hoodie", {palette: ["#F08C78", "#e8d8b8", "#7a5aa8"], extras: [{part: "top_hoodie_cat", space: "body", color: "#F4EFE6"}], unlock: {type: "quest"}}),
-  I("full_space", "fullBody", "うちゅうふく", "full_space", {palette: ["#E9E2D0"], conflicts: ["slot:top", "slot:bottom"], unlock: {type: "quest"}}),
+  I("full_space", "fullBody", "うちゅうふく", "full_space", {palette: ["#E9E2D0"], hands: "#B8C2CF", conflicts: ["slot:top", "slot:bottom"], unlock: {type: "quest"}}),
   I("bottom_shorts", "bottom", "ショートパンツ", "bottom_shorts", {palette: ["#2E2A2E", "#4f5d86"], legColor: "#F4EFE6"}),
   I("shoes_boots", "shoes", "ブーツ", "shoes_boots", {palette: ["#79523D", "#E9E2D0", "#3a3654"]}),
   I("shoes_sneakers", "shoes", "スニーカー", "shoes_sneakers", {palette: ["#F4EFE6", "#8A5A3A", "#3a3654"]}),
@@ -40,11 +40,16 @@ export const CATALOG = [
   I("back_pack", "back", "さんそパック", "back_pack", {palette: ["#B8C2CF"]}),
   I("handheld_book", "handheld", "かわの本", "hand_book", {palette: ["#7A2F3A"]}),
   I("bottom_skirt", "bottom", "プリーツスカート", "bottom_skirt", {palette: ["#F1E4CC", "#d98aa0"], legColor: "#3a3654"}),
+  I("bottom_skirt_stripe", "bottom", "スカートとしましま靴下", "bottom_skirt", {palette: ["#d98aa0", "#F1E4CC"], legColor: "#2E3A6B", legPattern: {pattern: "stripe", color2: "#F4EFE6"}}),
+  I("top_moonknit", "top", "月がらニット", "body", {unlock: {type: "quest"}, palette: ["#B9A6D9", "#2E3A6B"], pattern: {pattern: "stars", color2: "#F7EBC8"}}),
+  I("top_pajama", "top", "星のパジャマ（上）", "body", {unlock: {type: "quest"}, palette: ["#2E3A6B"], pattern: {pattern: "stars", color2: "#F1E4CC"}}),
+  I("bottom_pajama", "bottom", "星のパジャマ（下）", "leg", {unlock: {type: "quest"}, palette: ["#2E3A6B"], pattern: {pattern: "stars", color2: "#F1E4CC"}}),
+  I("bottom_cargo", "bottom", "カーゴパンツ", "leg", {palette: ["#5a4a3a", "#C9B48A"], legPart: "leg_cargo"}),
   I("bottom_overall", "bottom", "オーバーオール", "bottom_overall", {palette: ["#D9A440"]}),
   I("top_varsity", "top", "スタジャン", "top_varsity", {palette: ["#2F8A86"], extras: [{part: "top_varsity_rib", space: "body", color: "#F1E4CC"}]}),
   I("top_smock", "top", "えのぐスモック", "top_smock", {palette: ["#F1E4CC"], extras: [{part: "pin_button", space: "body", color: "#E07A5F"}]}),
   I("full_raincoat", "fullBody", "レインコート", "full_raincoat", {palette: ["#F2C230"], conflicts: ["slot:top"]}),
-  I("shoes_slippers", "shoes", "くまスリッパ", "shoes_slippers", {palette: ["#E8D3B4"]}),
+  I("shoes_slippers", "shoes", "くまスリッパ", "shoes_slippers", {palette: ["#E8D3B4"], extras: [{part: "slipper_face", color: "#5a3a2a"}]}),
   I("headwear_cap", "headwear", "キャップ", "headwear_cap", {space: "head", palette: ["#F2C230"]}),
   I("headwear_nightcap", "headwear", "ナイトキャップ", "headwear_nightcap", {space: "head", palette: ["#2E3A6B"]}),
   I("headwear_bucket", "headwear", "バケットハット", "headwear_bucket", {space: "head", palette: ["#6D7D50"], extras: [{part: "badge_leaf", space: "head", color: "#7FB069"}]}),
@@ -64,15 +69,15 @@ export const PRESETS = {
     shoes: {id: "shoes_basic", color: "#79523D"}, eyewear: {id: "eyewear_round", color: null}, back: {id: "back_bag", color: "#8A5A3A"}, handheld: {id: "handheld_book", color: "#7A2F3A"}},
   kitty: {name: "猫耳のくつろぎ屋", hair: {id: "hair_bob", color: 0}, top: {id: "top_hoodie", color: "#F08C78"}, bottom: {id: "bottom_shorts", color: "#2E2A2E"},
     shoes: {id: "shoes_boots", color: "#79523D"}, headwear: {id: "headwear_hood_cat", color: null}},
-  moonlight: {name: "月明かりの夢想家", hair: {id: "hair_loose", color: "#3a2a22"}, top: {id: "top_sweater", color: "#B9A6D9"}, bottom: {id: "bottom_skirt", color: "#F1E4CC"},
+  moonlight: {name: "月明かりの夢想家", hair: {id: "hair_loose", color: "#3a2a22"}, top: {id: "top_moonknit", color: "#B9A6D9"}, bottom: {id: "bottom_skirt", color: "#F1E4CC"},
     shoes: {id: "shoes_boots", color: "#F4EFE6"}, faceAccessory: {id: "faceAccessory_starpin", color: "#E7B84A"}},
-  campus: {name: "音楽好きのキャンパス派", hair: {id: "hair_curly", color: "#2e2420"}, top: {id: "top_varsity", color: "#2F8A86"}, bottom: {id: "bottom_pants", color: "#5a4a3a"},
+  campus: {name: "音楽好きのキャンパス派", hair: {id: "hair_curly", color: "#2e2420"}, top: {id: "top_varsity", color: "#2F8A86"}, bottom: {id: "bottom_cargo", color: "#C9B48A"},
     shoes: {id: "shoes_sneakers", color: "#F4EFE6"}, headwear: {id: "headwear_cap", color: "#F2C230"}, neck: {id: "neck_headphones", color: "#F1E4CC"}},
-  sleepy: {name: "夜更かしの星", hair: {id: "hair_messy", color: "#e8e0d4"}, top: {id: "top_sweater", color: "#2E3A6B"}, bottom: {id: "bottom_pants", color: "#2E3A6B"},
+  sleepy: {name: "夜更かしの星", hair: {id: "hair_messy", color: "#e8e0d4"}, top: {id: "top_pajama", color: "#2E3A6B"}, bottom: {id: "bottom_pajama", color: "#2E3A6B"},
     shoes: {id: "shoes_slippers", color: "#E8D3B4"}, headwear: {id: "headwear_nightcap", color: "#2E3A6B"}},
   forest: {name: "森の探検家", hair: {id: "hair_braids", color: "#9a4a32"}, top: {id: "top_sweater", color: "#F1E4CC"}, bottom: {id: "bottom_overall", color: "#D9A440"},
     shoes: {id: "shoes_boots", color: "#79523D"}, headwear: {id: "headwear_bucket", color: "#6D7D50"}, back: {id: "back_rucksack", color: "#6D7D50"}},
-  spell: {name: "魔法学の見習い", hair: {id: "hair_wave", color: "#6a3a6a"}, top: {id: "top_sweater", color: "#7A2F3A"}, bottom: {id: "bottom_skirt", color: "#d98aa0"},
+  spell: {name: "魔法学の見習い", hair: {id: "hair_wave", color: "#6a3a6a"}, top: {id: "top_sweater", color: "#7A2F3A"}, bottom: {id: "bottom_skirt_stripe", color: "#d98aa0"},
     shoes: {id: "shoes_basic", color: "#3a2a22"}, headwear: {id: "headwear_witch", color: "#5A2A4A"}, back: {id: "back_cape", color: "#7A2F3A"}, handheld: {id: "handheld_book", color: "#5A2A4A"}},
   studio: {name: "絵の具のアーティスト", hair: {id: "hair_wave", color: "#e07a5f"}, top: {id: "top_smock", color: "#F1E4CC"}, bottom: {id: "bottom_shorts", color: "#8C9AAE"},
     shoes: {id: "shoes_sneakers", color: "#8A5A3A"}, headwear: {id: "headwear_beret", color: null}, handheld: {id: "handheld_brush", color: "#a8743e"},
@@ -100,7 +105,8 @@ export function outfitOf(a) {
   const full = a.fullBody && byId(a.fullBody.id), top = full || byId(a.top?.id), keepBot = full && !full.conflicts.includes("slot:bottom"), bot = (!full || keepBot) && byId(a.bottom?.id), sh = byId(a.shoes?.id);
   const topColor = (full ? a.fullBody.color : a.top?.color) || top?.palette?.[0];
   const o = {top: top?.part === "body" ? null : top?.part, cloth: topColor, pants: full && !keepBot ? topColor : a.bottom?.color, legs: full && !keepBot ? topColor : bot?.legColor || null,
-    hips: bot && bot.part !== "leg" ? bot.part : null, hairColor: typeof a.hair?.color === "string" ? a.hair.color : null, shoe: sh?.part === "shoe" ? null : sh?.part, shoes: a.shoes?.color, extras: []};
+    hips: bot && bot.part !== "leg" ? bot.part : null, pattern: top?.pattern || null, pantsPattern: (full && !keepBot ? top?.pattern : bot?.pattern) || null,
+    legPattern: bot?.legPattern || null, hands: full?.hands || null, legPart: bot?.legPart || null, shoeExtras: sh?.extras || [], hairColor: typeof a.hair?.color === "string" ? a.hair.color : null, shoe: sh?.part === "shoe" ? null : sh?.part, shoes: a.shoes?.color, extras: []};
   for (const it of [top, ...(full ? [] : [])]) for (const x of it?.extras || []) o.extras.push(x);
   for (const s of ["headwear", "neck", "back", "faceAccessory", "handheld"]) {
     const it = a[s] && byId(a[s].id); if (!it || !CATALOG_PARTS.has(it.part)) continue;

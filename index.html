@@ -725,7 +725,7 @@ small{font-size:var(--fs-2)}
    <div class="row"><label for="dim" data-i="dimL">集中して60秒さわらないと画面を暗くする（電池の節約）</label><input type="checkbox" class="sw" id="dim"></div>
    <div class="row" style="margin-top:12px"><label for="lp" data-i="lowPower">かるいモード（画質を下げて動きを軽くする）</label><input type="checkbox" class="sw" id="lp"></div>
    <p class="f" data-i="themeLabel" style="margin-top:12px">画面の色</p><div class="theme-pick" id="themePick"></div>
-   <label class="f" for="look" data-i="lookLabel" style="margin-top:12px">画面の雰囲気</label><select id="look"><option value="retro" data-i="lookRetro">レトロ（ゲーム機のような粗い画面）</option><option value="clear" data-i="lookClear">くっきり</option></select>
+   <label class="f" for="look" data-i="lookLabel" style="margin-top:12px">画面の雰囲気</label><select id="look"><option value="clear" data-i="lookClear">くっきり</option><option value="retro" data-i="lookRetro">レトロ（ゲーム機のような粗い画面）</option></select>
    <div class="row" style="margin-top:12px"><label for="react" data-i="react">集中中にほかのアプリを見たら記録する</label><input type="checkbox" class="sw" id="react"></div>
   </div>
   <div class="card">
@@ -1578,12 +1578,12 @@ async function build3D(){buildReady=false;
   try{THREE=await import("three");({OrbitControls}=await import("three/addons/controls/OrbitControls.js"));({mergeGeometries}=await import("three/addons/utils/BufferGeometryUtils.js"));({RoundedBoxGeometry}=await import("three/addons/geometries/RoundedBoxGeometry.js"));CG=await charParts();
     if(HQ){[{EffectComposer:FX.EffectComposer},{RenderPass:FX.RenderPass},{UnrealBloomPass:FX.UnrealBloomPass},{OutputPass:FX.OutputPass},{RoomEnvironment},{ShaderPass:FX.ShaderPass}]=await Promise.all(["postprocessing/EffectComposer","postprocessing/RenderPass","postprocessing/UnrealBloomPass","postprocessing/OutputPass","environments/RoomEnvironment","postprocessing/ShaderPass"].map(p=>import("three/addons/"+p+".js")))}}catch(e){return fail()}
   const stage=$("stage");let renderer;
-  const RETRO=(P.look||"retro")==="retro";
+  const RETRO=P.look==="retro";   /* default is sharp; the retro look is an option in settings */
   try{renderer=new THREE.WebGLRenderer({antialias:!P.lp&&!RETRO,powerPreference:"low-power"})}catch(e){return fail()}
   /* "レトロ" look (default): the 3D is drawn at about 620 px tall and enlarged without smoothing, like a handheld console screen; tags and panels stay sharp */
   const retroRatio=()=>{const h=stage.clientHeight||600,w=stage.clientWidth||800;return Math.max(.5,Math.min(1,Math.max(620/h,460/w)))};
   if(RETRO)renderer.domElement.classList.add("retro");
-  renderer.setPixelRatio(RETRO?retroRatio():Math.min(devicePixelRatio||1,P.lp?1:1.5));renderer.outputColorSpace=THREE.SRGBColorSpace;
+  renderer.setPixelRatio(RETRO?retroRatio():Math.min(devicePixelRatio||1,P.lp?1:2));renderer.outputColorSpace=THREE.SRGBColorSpace;
   renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=P.map==="class"?1.05:P.map==="bloom"&&!P.city&&!P.mine?.8:.98;
   if(HQ){renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap}
   stage.prepend(renderer.domElement);renderer.domElement.setAttribute("aria-label",t(P.city?"mapCity":P.mine?"mapMy":MAP.name));
@@ -2694,7 +2694,7 @@ $("b-addEx").onclick=()=>{const n=$("exName").value.trim().slice(0,24),d=$("exDa
 $("exams").onclick=e=>{const b=e.target.closest("button[data-del]");if(!b)return;P.exams=P.exams.filter(x=>x.id!==b.dataset.del);saveP();renderExam();renderCountdown()};
 /* ================= settings ================= */
 function renderPrefs(){
-  $("lang").value=P.lang;$("nick").value=P.nick;$("dream").value=P.dream||"";$("ana").checked=P.ana;$("tester").value=P.tester;$("lp").checked=P.lp;$("look").value=P.look||"retro";$("react").checked=P.react;$("dim").checked=P.dim;
+  $("lang").value=P.lang;$("nick").value=P.nick;$("dream").value=P.dream||"";$("ana").checked=P.ana;$("tester").value=P.tester;$("lp").checked=P.lp;$("look").value=P.look||"clear";$("react").checked=P.react;$("dim").checked=P.dim;
   $("colors").innerHTML=COLORS.map(c=>`<button type="button" data-c="${c}" style="background:${c}" aria-label="${c}" aria-pressed="${P.color===c}"></button>`).join("");
   $("sjCat").innerHTML=Object.entries(CATS).map(([k,[n]])=>`<option value="${k}">${esc(t(n))}</option>`).join("");
   $("subjList").innerHTML=P.subjects.map(s=>`<li><i style="width:10px;height:10px;border-radius:50%;flex:none;background:${catCol(s.cat)}"></i><span class="nm">${esc(s.name)} <span style="color:var(--soft);font-size:13px">${esc(t(CATS[s.cat]?.[0]||"catOther"))}</span></span><input type="number" min="0" max="6000" step="30" value="${+s.goal||0}" data-goal="${esc(s.id)}" aria-label="${esc(s.name)}"><button type="button" data-rm="${esc(s.id)}">${esc(t("del"))}</button></li>`).join("");

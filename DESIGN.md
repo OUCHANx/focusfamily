@@ -5,6 +5,13 @@ Read this before changing anything people see. CLAUDE.md has the product rules; 
 ## The idea
 A small night town where every desk lamp is someone studying. The 3D town is the star of every screen; panels, bars and cards stay calm around it. Cute and toy-like (chunky, rounded, soft), never realistic, never copied from Animal Crossing or Focustown.
 
+## Look: cozy paper (2026-12-01)
+All UI is cream paper with brown ink over the night-town 3D, built token → component → block → screen (see research_notes/ui/focustown-tobimori-ui.md and the BONO video notes):
+- Surfaces `--panel`/`--card` cream, text `--ink` dark brown (never black), rims `--edge` brown 2–2.5px, a solid `--ledge` under every raised thing (buttons press down 3px).
+- One primary per view: orange `--lamp` with a dark-orange ledge; everything else is a cream button with a brown rim.
+- Bottom bar is a rounded paper tray; 3D name tags are small paper labels; toasts and the coach are speech bubbles.
+- The 3D world keeps its night sky (`--sky`); only the UI is paper.
+
 ## Colour (CSS variables in :root)
 - Night: `--bg` #1d1530, panels `--panel`, chips `--chip`, lines `--line`
 - Text: `--ink` (main), `--soft` (secondary)

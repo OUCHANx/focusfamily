@@ -649,6 +649,19 @@ p,li,small,h2,h3,h4,.note,b,span{word-break:auto-phrase;text-wrap:pretty}
 .skins{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
 .skins .sk{grid-template-columns:60px 1fr;align-items:start;align-content:start}
 .skins .sk .skp{background:var(--card2)}
+/* ---- AI-check round 3 follow-ups ---- */
+/* bottom bar: one neutral disc for every icon (state colours are not decoration) */
+.stage .menu button>span{background:var(--card2)}
+.stage .menu button:nth-child(n){--c:var(--card2)}
+.stage .bcard::before,.reward::before,dialog.sheet .sh::after{display:none}
+/* phone store header: ribbon shrinks, wallets keep their padding */
+@media(max-width:600px){.shop-top{flex-wrap:wrap;row-gap:var(--space-2)}.shop-ribbon{max-width:calc(100% - 64px);overflow:hidden;text-overflow:ellipsis}.wallets{order:3;flex-basis:100%;margin-left:0}.wal{padding:0 12px}}
+/* focus ring only for keyboard */
+button:focus:not(:focus-visible){outline:none}
+.qbar{min-height:8px}
+.colors button[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 3px var(--lamp)}
+.subj .nm i{box-shadow:0 0 0 2px var(--edge)}
+.sc-art small{font-size:var(--fs-2)}
 /* the 3D stage keeps the night sky behind */
 .stage{background:var(--sky)}
 </style>

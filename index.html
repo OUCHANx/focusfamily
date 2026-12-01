@@ -611,6 +611,7 @@ dialog.cc canvas.ccp3{width:100%;height:auto;aspect-ratio:400/480;display:block}
 </dialog>
 <div id="sleep" hidden role="button" tabindex="0"><div><i></i><b id="sleepClock"></b><span data-i="sleepTap">集中中。タップでもどる</span></div></div>
 <script type="module">
+import * as AVM from "./js/avatar.js";
 /* ================= i18n ================= */
 const I18N={
 ja:{appName:"Focusfamily",tagline:"勉強した時間が、町の灯りになる。",navRoom:"へや",navLog:"きろく",navExam:"受験",navPrefs:"せってい",
@@ -718,7 +719,8 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const store={get(k,d){try{let v=localStorage.getItem("focusfamily.v1."+k);if(v==null){v=localStorage.getItem("tomoshibi.v1."+k);if(v!=null)localStorage.setItem("focusfamily.v1."+k,v)}return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("focusfamily.v1."+k,JSON.stringify(v))}catch(e){}}};
 try{navigator.storage?.persist?.()}catch(e){}
 const AV_SKIN=["#f3d2b8","#e8bf9c","#d9a77f","#b98063","#f6dcc8"],AV_HC=["#2a1d17","#3b2a20","#1d1d22","#5a3a28","#6b4a2e","#c9a25a","#8a4a2a","#1a1a2a"];
-const AV=()=>Object.assign({hair:0,hc:0,skin:0,eyes:0},P.avatar||{});const CLOTH_DEF="#3b4a7a";
+/* avatar: saved as slot items + colours (js/avatar.js, v2); AV() gives the older shape the 3D code reads */
+const AV=()=>Object.assign({hair:0,hc:0,skin:0,eyes:0},P.avatar?AVM.legacy(AVM.normalize(P.avatar,P.color)):{});const AVX=()=>AVM.normalize(P.avatar,P.color);const CLOTH_DEF="#3b4a7a";
 const COLORS=["#c0504d","#3f7cac","#5f9e6e","#d9b46a","#8a6bb8","#d98a4e","#e8e1d4","#3a9e98"];
 const CATS={sci:["catSci","#5aa0ff"],hum:["catHum","#ff9a4a"],lang:["catLang","#6fcf8f"],art:["catArt","#ff8fb0"],other:["catOther","#e8e4f0"]};
 const uid=()=>Math.random().toString(36).slice(2,9);
@@ -737,7 +739,7 @@ const P=Object.assign({lang:lang0,nick:"",color:COLORS[1],lp:false,react:true,di
   exams:[],curSubj:"",ana:true,tester:"",onboarded:false,asked3:false,asked7:false,firstDay:""},store.get("prefs",{}));
 {const q=new URLSearchParams(location.search).get("t");if(q&&/^[A-Za-z0-9_-]{1,16}$/.test(q))P.tester=q;}
 if(!P.firstDay)P.firstDay=new Date().toISOString().slice(0,10);
-const saveP=()=>store.set("prefs",P);saveP();
+const saveP=()=>store.set("prefs",P);if(P.avatar&&P.avatar.v!==AVM.AVATAR_V)P.avatar=AVM.normalize(P.avatar,P.color);saveP();
 P.lang="ja";if(!P.mine)P.homeSit=false;
 let L=I18N[P.lang]||I18N.ja;
 const t=(k,v={})=>String(L[k]??I18N.ja[k]??k).replace(/\{(\w+)\}/g,(_,x)=>v[x]??"");
@@ -1223,7 +1225,7 @@ $("tabOther").addEventListener("click",e=>{const g=e.target.closest("[data-go]")
   const b=e.target.closest("[data-wear]");if(!b)return;const [slot,k]=b.dataset.wear.split(":"),it=WEAR[slot].find(x=>x[0]===k),own=new Set(MC.owned||[]);
   if(k&&!own.has(k)){const [, ,pr,cur]=it;const have=cur==="coins"?(MC.coins||0):MC.akari;if(have<pr){msg(cur==="coins"?"clPoorCoin":"clPoor");return}
     if(!confirm(t("clBuyQ",{n:t(it[1]),p:(cur==="coins"?"🪙":"✨")+pr})))return;if(cur==="coins")MC.coins-=pr;else MC.akari-=pr;MC.owned=[...own,k];saveMC();renderAkari()}
-  P.avatar={...AV(),[slot]:k};saveP();msg("clChanged");renderStore();Map3D.update?.();if(P.city||P.mine)rebuild3D()});
+  P.avatar=AVM.fromLegacy({...AV(),[slot]:k},P.color,P.avatar);saveP();msg("clChanged");renderStore();Map3D.update?.();if(P.city||P.mine)rebuild3D()});
 /* ---------- Tomoru's quest book: chapters of 4 quests, each with a reward, and a chapter bonus ---------- */
 const Quests={
   CH:[{id:1,name:"qc1",bonus:{akari:30,closet:1},qs:[
@@ -1598,7 +1600,7 @@ async function build3D(){
     else if(P.walk&&isFinite(P.walk.x)&&isFinite(P.walk.z)){W.x=P.walk.x;W.z=P.walk.z;W.ry=P.walk.ry||0}
     const av=AV(),g=new THREE.Group();scene.add(g);me3=g;
     let AVT=null,lim2=[],arm2=[];
-    if(V2){AVT=CH.makeAvatar(V2,av,{hq:HQ,cloth:P.color||CLOTH[0],wear:wearM,hairCol:AV_HC[av.hc],skinCol:AV_SKIN[av.skin]});g.add(AVT.root)}
+    if(V2){AVT=CH.makeAvatar(V2,av,{hq:HQ,...(P.avatar?AVM.colors(AVX()):{}),cloth:P.color||CLOTH[0],wear:wearM,hairCol:AV_HC[av.hc],skinCol:AV_SKIN[av.skin]});g.add(AVT.root)}
     else{
     const cloth=TM(P.color||CLOTH[0]),skinM=TM(AV_SKIN[av.skin],{emissive:"#4a362c"}),pantsM=TM("#4f5d86"),shoeM=TM("#6a4a3a");
     const add=(geo,mat,x,y,z)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);g.add(m);return m};
@@ -2628,7 +2630,7 @@ function openCC(after){ccAv=AV();ccCol=P.color;ccAfter=after||null;$("ccName").v
 for(const [id,key] of[["ccHair","hair"],["ccHc","hc"],["ccSkin","skin"],["ccEyes","eyes"]])$(id).onclick=e=>{const b=e.target.closest("button[data-k]");if(!b)return;ccAv[key]=+b.dataset.k;renderCC()};
 $("ccCloth").onclick=e=>{const b=e.target.closest("button[data-k]");if(!b)return;ccCol=COLORS[+b.dataset.k];renderCC()};
 $("cc").addEventListener("cancel",e=>{if(!P.avatar)e.preventDefault()});
-$("ccOk").onclick=async()=>{P.avatar={...ccAv};P.color=ccCol;P.nick=$("ccName").value.trim().slice(0,12);saveP();$("cc").close();Presence.push();changed();
+$("ccOk").onclick=async()=>{P.avatar=AVM.fromLegacy(ccAv,ccCol,P.avatar);P.color=ccCol;P.nick=$("ccName").value.trim().slice(0,12);saveP();$("cc").close();Presence.push();changed();
   const f=ccAfter;ccAfter=null;if(f)f();else if(Map3D.destroy){Map3D.destroy();Map3D.destroy=null;await build3D()}};
 $("b-cc").onclick=()=>openCC();
 /* ================= routing & boot ================= */

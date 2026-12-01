@@ -149,7 +149,7 @@ export function makeAvatar(parts, av = {}, {hq = true, cloth = "#82945E", pants 
   const root = new THREE.Group(), torso = new THREE.Group(), headG = new THREE.Group(), S0 = {y: 0};
   root.add(torso); torso.add(headG); headG.position.set(0, 1.23, seated ? 0 : -.035);
   const skin = faceMaterial({hq}); skin.color.set(skinCol || SKIN[av.skin ?? 0] || SKIN[0]);
-  const hairM = hairMaterial({hq}); hairM.color.set(hairCol || HAIR[av.hc ?? 0] || HAIR[0]); hairM.side = THREE.DoubleSide;
+  const hairM = hairMaterial({hq}); hairM.color.set(O.hairColor || hairCol || HAIR[av.hc ?? 0] || HAIR[0]); hairM.side = THREE.DoubleSide;
   const clothM = clothMaterial({hq, color: O.cloth || cloth}), pantsM = clothMaterial({hq, color: O.pants || pants}), legM = O.legs ? clothMaterial({hq, color: O.legs}) : null, shoeM = clothMaterial({hq, color: O.shoes || shoes}), soleM = clothMaterial({hq, color: sole});
   const mesh = (g, m, parent) => { const x = new THREE.Mesh(g, m); x.castShadow = true; parent.add(x); return x };
   mesh((O.top && parts[O.top]) || parts.body, clothM, torso);

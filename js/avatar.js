@@ -35,6 +35,23 @@ export const CATALOG = [
   I("back_bag", "back", "ななめがけバッグ", "back_bag", {palette: ["#8A5A3A"]}),
   I("back_pack", "back", "さんそパック", "back_pack", {palette: ["#B8C2CF"]}),
   I("handheld_book", "handheld", "かわの本", "hand_book", {palette: ["#7A2F3A"]}),
+  I("bottom_skirt", "bottom", "プリーツスカート", "bottom_skirt", {palette: ["#F1E4CC", "#d98aa0"], legColor: "#3a3654"}),
+  I("bottom_overall", "bottom", "オーバーオール", "bottom_overall", {palette: ["#D9A440"]}),
+  I("top_varsity", "top", "スタジャン", "top_varsity", {palette: ["#2F8A86"], extras: [{part: "top_varsity_rib", space: "body", color: "#F1E4CC"}]}),
+  I("top_smock", "top", "えのぐスモック", "top_smock", {palette: ["#F1E4CC"]}),
+  I("full_raincoat", "fullBody", "レインコート", "full_raincoat", {palette: ["#F2C230"], conflicts: ["slot:top"]}),
+  I("shoes_slippers", "shoes", "くまスリッパ", "shoes_slippers", {palette: ["#E8D3B4"]}),
+  I("headwear_cap", "headwear", "キャップ", "headwear_cap", {space: "head", palette: ["#F2C230"]}),
+  I("headwear_nightcap", "headwear", "ナイトキャップ", "headwear_nightcap", {space: "head", palette: ["#2E3A6B"]}),
+  I("headwear_bucket", "headwear", "バケットハット", "headwear_bucket", {space: "head", palette: ["#6D7D50"]}),
+  I("headwear_witch", "headwear", "まほうの帽子", "headwear_witch", {space: "head", palette: ["#5A2A4A"], extras: [{part: "headwear_witch_band", space: "head", color: "#E7B84A"}]}),
+  I("headwear_rainhood", "headwear", "レインフード", "headwear_rainhood", {space: "head", followTop: true}),
+  I("neck_headphones", "neck", "ヘッドホン", "neck_headphones", {palette: ["#F1E4CC"]}),
+  I("back_rucksack", "back", "リュック", "back_rucksack", {palette: ["#6D7D50"]}),
+  I("back_cape", "back", "ケープ", "back_cape", {palette: ["#7A2F3A"]}),
+  I("back_frogbag", "back", "カエルのバッグ", "back_frogbag", {palette: ["#7FB069"]}),
+  I("handheld_brush", "handheld", "えふで", "handheld_brush", {palette: ["#a8743e"]}),
+  I("faceAccessory_starpin", "faceAccessory", "星のヘアピン", "faceAccessory_starpin", {space: "head", palette: ["#E7B84A"]}),
 ];
 /* skins = presets: a set of item IDs + colours (Notion §4 First Skin Collection; the other 7 follow the same pattern) */
 export const PRESETS = {
@@ -42,6 +59,20 @@ export const PRESETS = {
     shoes: {id: "shoes_basic", color: "#79523D"}, eyewear: {id: "eyewear_round", color: null}, back: {id: "back_bag", color: "#8A5A3A"}, handheld: {id: "handheld_book", color: "#7A2F3A"}},
   kitty: {name: "猫耳のくつろぎ屋", hair: {id: "hair_bob", color: 0}, top: {id: "top_hoodie", color: "#F08C78"}, bottom: {id: "bottom_shorts", color: "#2E2A2E"},
     shoes: {id: "shoes_boots", color: "#79523D"}, headwear: {id: "headwear_hood_cat", color: null}},
+  moonlight: {name: "月明かりの夢想家", hair: {id: "hair_bob", color: "#3a2a22"}, top: {id: "top_sweater", color: "#B9A6D9"}, bottom: {id: "bottom_skirt", color: "#F1E4CC"},
+    shoes: {id: "shoes_boots", color: "#F4EFE6"}, faceAccessory: {id: "faceAccessory_starpin", color: "#E7B84A"}},
+  campus: {name: "音楽好きのキャンパス派", hair: {id: "hair_short", color: "#2e2420"}, top: {id: "top_varsity", color: "#2F8A86"}, bottom: {id: "bottom_pants", color: "#5a4a3a"},
+    shoes: {id: "shoes_basic", color: "#F4EFE6"}, headwear: {id: "headwear_cap", color: "#F2C230"}, neck: {id: "neck_headphones", color: "#F1E4CC"}},
+  sleepy: {name: "夜更かしの星", hair: {id: "hair_short", color: "#e8e0d4"}, top: {id: "top_sweater", color: "#2E3A6B"}, bottom: {id: "bottom_pants", color: "#2E3A6B"},
+    shoes: {id: "shoes_slippers", color: "#E8D3B4"}, headwear: {id: "headwear_nightcap", color: "#2E3A6B"}},
+  forest: {name: "森の探検家", hair: {id: "hair_long", color: "#9a4a32"}, top: {id: "top_sweater", color: "#F1E4CC"}, bottom: {id: "bottom_overall", color: "#D9A440"},
+    shoes: {id: "shoes_boots", color: "#79523D"}, headwear: {id: "headwear_bucket", color: "#6D7D50"}, back: {id: "back_rucksack", color: "#6D7D50"}},
+  spell: {name: "魔法学の見習い", hair: {id: "hair_long", color: "#6a3a6a"}, top: {id: "top_sweater", color: "#7A2F3A"}, bottom: {id: "bottom_skirt", color: "#d98aa0"},
+    shoes: {id: "shoes_basic", color: "#3a2a22"}, headwear: {id: "headwear_witch", color: "#5A2A4A"}, back: {id: "back_cape", color: "#7A2F3A"}, handheld: {id: "handheld_book", color: "#5A2A4A"}},
+  studio: {name: "絵の具のアーティスト", hair: {id: "hair_bob", color: "#e07a5f"}, top: {id: "top_smock", color: "#F1E4CC"}, bottom: {id: "bottom_shorts", color: "#8C9AAE"},
+    shoes: {id: "shoes_basic", color: "#F4EFE6"}, headwear: {id: "headwear_beret", color: null}, handheld: {id: "handheld_brush", color: "#a8743e"}},
+  rainy: {name: "雨の日の散歩人", hair: {id: "hair_short", color: "#3a2a22"}, fullBody: {id: "full_raincoat", color: "#F2C230"}, bottom: {id: "bottom_shorts", color: "#3a3654"},
+    shoes: {id: "shoes_boots", color: "#2F8A86"}, headwear: {id: "headwear_rainhood", color: null}, back: {id: "back_frogbag", color: "#7FB069"}},
   orbit: {name: "小さな宇宙飛行士", hair: {id: "hair_short", color: 2}, fullBody: {id: "full_space", color: "#E9E2D0"}, shoes: {id: "shoes_boots", color: "#E9E2D0"},
     headwear: {id: "headwear_helmet", color: "#E9E2D0"}, back: {id: "back_pack", color: "#B8C2CF"}},
 };
@@ -53,10 +84,10 @@ export function applyPreset(avatar, key) {
 }
 /* what the 3D code needs to dress a character: top/shoe part names, colours, extra parts */
 export function outfitOf(a) {
-  const full = a.fullBody && byId(a.fullBody.id), top = full || byId(a.top?.id), bot = !full && byId(a.bottom?.id), sh = byId(a.shoes?.id);
+  const full = a.fullBody && byId(a.fullBody.id), top = full || byId(a.top?.id), keepBot = full && !full.conflicts.includes("slot:bottom"), bot = (!full || keepBot) && byId(a.bottom?.id), sh = byId(a.shoes?.id);
   const topColor = (full ? a.fullBody.color : a.top?.color) || top?.palette?.[0];
-  const o = {top: top?.part === "body" ? null : top?.part, cloth: topColor, pants: full ? topColor : a.bottom?.color, legs: full ? topColor : bot?.legColor || null,
-    hips: !full && bot?.part === "bottom_shorts" ? "bottom_shorts" : null, shoe: sh?.part === "shoe" ? null : sh?.part, shoes: a.shoes?.color, extras: []};
+  const o = {top: top?.part === "body" ? null : top?.part, cloth: topColor, pants: full && !keepBot ? topColor : a.bottom?.color, legs: full && !keepBot ? topColor : bot?.legColor || null,
+    hips: bot && bot.part !== "leg" ? bot.part : null, hairColor: typeof a.hair?.color === "string" ? a.hair.color : null, shoe: sh?.part === "shoe" ? null : sh?.part, shoes: a.shoes?.color, extras: []};
   for (const it of [top, ...(full ? [] : [])]) for (const x of it?.extras || []) o.extras.push(x);
   for (const s of ["headwear", "neck", "back", "faceAccessory", "handheld"]) {
     const it = a[s] && byId(a[s].id); if (!it || !CATALOG_PARTS.has(it.part)) continue;
@@ -65,7 +96,7 @@ export function outfitOf(a) {
   }
   return o;
 }
-const CATALOG_PARTS = new Set(["hood_cat", "helm_space", "back_bag", "back_pack", "hand_book"]);
+const CATALOG_PARTS = new Set(CATALOG.filter(x => !["hair", "top", "bottom", "fullBody", "shoes"].includes(x.slot) && x.part && !["beret", "knit", "straw", "crown", "round", "star"].includes(x.part)).map(x => x.part));
 export const byId = id => CATALOG.find(x => x.id === id) || null;
 const HAIRS = ["hair_short", "hair_bob", "hair_long", "hair_bun"];
 const DEFAULTS = {hair: {id: "hair_short", color: 0}, top: {id: "top_sweater", color: "#82945E"}, bottom: {id: "bottom_pants", color: "#D9BF98"},

@@ -157,7 +157,7 @@ export function makeAvatar(parts, av = {}, {hq = true, cloth = "#82945E", pants 
     const m = clothMaterial({hq, color: x.color}); if (x.alpha) { m.transparent = true; m.opacity = x.alpha; m.depthWrite = false; m.roughness = .15 }
     const e = mesh(parts[x.part], m, x.space === "head" ? headG : torso); if (x.alpha) e.renderOrder = 2 }
   const head = mesh(parts.head, skin, headG);
-  const hair = mesh(parts["hair" + ((av.hair ?? 0) % 4)] || parts.hair0, hairM, headG);
+  const hair = mesh(parts["hair" + (av.hair ?? 0)] || parts["hair" + ((av.hair ?? 0) % 4)] || parts.hair0, hairM, headG);
   for (const k of [av.hat, av.glasses]) if (k && wear[k]) mesh(wear[k].geometry, wear[k].material, headG);   // wear geometry must already be in v2 head space (SCALE_WEAR)
   const arms = [-1, 1].map(s => { const pv = new THREE.Group(); pv.position.set(s*.2, .86, 0); pv.rotation.z = s*.3; pv.userData.rz = s*.3; torso.add(pv);
     mesh(parts.armPivot, clothM, pv); const h = mesh(parts.hand, skin, pv); h.position.y = -.37; if (s < 0) h.scale.x = -1; pv.userData.hand = h; return pv });

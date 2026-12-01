@@ -24,7 +24,48 @@ export const CATALOG = [
   I("headwear_crown", "headwear", "王冠", "crown", {unlock: {type: "coins", price: 50}}),
   I("eyewear_round", "eyewear", "まるめがね", "round", {unlock: {type: "akari", price: 60}}),
   I("eyewear_star", "eyewear", "星めがね", "star", {unlock: {type: "coins", price: 30}}),
+  // First Skin Collection parts (GLB parts in assets/chibi.glb; space: body = seat space, head = head centre)
+  I("top_cardigan", "top", "カーディガン", "top_cardigan", {palette: ["#6D7D50", "#82945E", "#a8743e"], extras: [{part: "top_collar", space: "body", color: "#F4EFE6"}], unlock: {type: "quest"}}),
+  I("top_hoodie", "top", "ねこみみパーカー", "top_hoodie", {palette: ["#F08C78", "#e8d8b8", "#7a5aa8"], unlock: {type: "quest"}}),
+  I("full_space", "fullBody", "うちゅうふく", "full_space", {palette: ["#E9E2D0"], conflicts: ["slot:top", "slot:bottom"], unlock: {type: "quest"}}),
+  I("bottom_shorts", "bottom", "ショートパンツ", "bottom_shorts", {palette: ["#2E2A2E", "#4f5d86"], legColor: "#F4EFE6"}),
+  I("shoes_boots", "shoes", "ブーツ", "shoes_boots", {palette: ["#79523D", "#E9E2D0", "#3a3654"]}),
+  I("headwear_hood_cat", "headwear", "ねこみみフード", "hood_cat", {space: "head", followTop: true, conflicts: ["slot:eyewear"]}),
+  I("headwear_helmet", "headwear", "うちゅうヘルメット", "helm_space", {space: "head", palette: ["#E9E2D0"], extras: [{part: "helm_visor", space: "head", color: "#bfe3f2", alpha: .28}]}),
+  I("back_bag", "back", "ななめがけバッグ", "back_bag", {palette: ["#8A5A3A"]}),
+  I("back_pack", "back", "さんそパック", "back_pack", {palette: ["#B8C2CF"]}),
+  I("handheld_book", "handheld", "かわの本", "hand_book", {palette: ["#7A2F3A"]}),
 ];
+/* skins = presets: a set of item IDs + colours (Notion §4 First Skin Collection; the other 7 follow the same pattern) */
+export const PRESETS = {
+  bookworm: {name: "図書館の読書家", hair: {id: "hair_short", color: 1}, top: {id: "top_cardigan", color: "#6D7D50"}, bottom: {id: "bottom_pants", color: "#D9BF98"},
+    shoes: {id: "shoes_basic", color: "#79523D"}, eyewear: {id: "eyewear_round", color: null}, back: {id: "back_bag", color: "#8A5A3A"}, handheld: {id: "handheld_book", color: "#7A2F3A"}},
+  kitty: {name: "猫耳のくつろぎ屋", hair: {id: "hair_bob", color: 0}, top: {id: "top_hoodie", color: "#F08C78"}, bottom: {id: "bottom_shorts", color: "#2E2A2E"},
+    shoes: {id: "shoes_boots", color: "#79523D"}, headwear: {id: "headwear_hood_cat", color: null}},
+  orbit: {name: "小さな宇宙飛行士", hair: {id: "hair_short", color: 2}, fullBody: {id: "full_space", color: "#E9E2D0"}, shoes: {id: "shoes_boots", color: "#E9E2D0"},
+    headwear: {id: "headwear_helmet", color: "#E9E2D0"}, back: {id: "back_pack", color: "#B8C2CF"}},
+};
+export function applyPreset(avatar, key) {
+  const p = PRESETS[key]; if (!p) return avatar;
+  const a = {...normalize(avatar), top: {id: "top_sweater", color: "#82945E"}, bottom: {id: "bottom_pants", color: "#D9BF98"}, headwear: null, eyewear: null, neck: null, back: null, faceAccessory: null, handheld: null, fullBody: null};
+  for (const s of SLOTS) if (p[s]) a[s] = {...p[s]};
+  return a;
+}
+/* what the 3D code needs to dress a character: top/shoe part names, colours, extra parts */
+export function outfitOf(a) {
+  const full = a.fullBody && byId(a.fullBody.id), top = full || byId(a.top?.id), bot = !full && byId(a.bottom?.id), sh = byId(a.shoes?.id);
+  const topColor = (full ? a.fullBody.color : a.top?.color) || top?.palette?.[0];
+  const o = {top: top?.part === "body" ? null : top?.part, cloth: topColor, pants: full ? topColor : a.bottom?.color, legs: full ? topColor : bot?.legColor || null,
+    hips: !full && bot?.part === "bottom_shorts" ? "bottom_shorts" : null, shoe: sh?.part === "shoe" ? null : sh?.part, shoes: a.shoes?.color, extras: []};
+  for (const it of [top, ...(full ? [] : [])]) for (const x of it?.extras || []) o.extras.push(x);
+  for (const s of ["headwear", "neck", "back", "faceAccessory", "handheld"]) {
+    const it = a[s] && byId(a[s].id); if (!it || !CATALOG_PARTS.has(it.part)) continue;
+    o.extras.push({part: it.part, space: it.space || "body", color: it.followTop ? topColor : (a[s].color || it.palette?.[0] || "#ffffff")});
+    for (const x of it.extras || []) o.extras.push(x);
+  }
+  return o;
+}
+const CATALOG_PARTS = new Set(["hood_cat", "helm_space", "back_bag", "back_pack", "hand_book"]);
 export const byId = id => CATALOG.find(x => x.id === id) || null;
 const HAIRS = ["hair_short", "hair_bob", "hair_long", "hair_bun"];
 const DEFAULTS = {hair: {id: "hair_short", color: 0}, top: {id: "top_sweater", color: "#82945E"}, bottom: {id: "bottom_pants", color: "#D9BF98"},

@@ -495,8 +495,110 @@ def bake_ao(o, occluders, rays=24, dist=.12, strength=.55, root=None):
         if root is not None: ao *= root(v.co)
         ca.data[v.index].color = (ao, ao, ao, 1)
 
+# ---------- First Skin Collection parts (Notion spec §4): body-space outfit parts + head-space headwear ----------
+def ball(name, c, r, seg=16):
+    bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=seg, v_segments=max(8, seg*2//3), radius=1)
+    for v in bm.verts: v.co = V((v.co.x*r[0] + c[0], v.co.y*r[1] + c[1], v.co.z*r[2] + c[2]))
+    me = bpy.data.meshes.new(name); bm.to_mesh(me); o = link(me, name); smooth(o, 0); return o
+
+def rbox(name, c, size, bevel=.012):
+    bpy.ops.mesh.primitive_cube_add(size=1, location=c); o = bpy.context.object; o.name = name; o.scale = size
+    bpy.ops.object.transform_apply(scale=True)
+    m = o.modifiers.new("b", "BEVEL"); m.width = bevel; m.segments = 3; apply(o, m); smooth(o, 0); return o
+
+def torso_like(name, grow, sy=.84):
+    prof = [(.0, .44), (.21, .44), (.24, .46), (.25, .52), (.245, .6), (.225, .7), (.195, .79), (.172, .86), (.14, .9), (.09, .925), (.0, .93)]
+    return lathe(name, [(r + (grow if r > 0 else 0), z) for r, z in prof], sx=1.0, sy=sy)
+
+def cardigan():   # open-front cardigan over a white collared shirt: placket, buttons, collar points
+    t = torso_like("cardigan_t", .014)
+    pk = rbox("placket", (0, .225, .66), (.05, .02, .42), .008)
+    bt = [ball(f"btn{k}", (0, .238, .55 + k*.1), (.013, .008, .013), 10) for k in range(3)]
+    return join([t, pk] + bt, "top_cardigan")
+
+def shirt_collar():   # white collar points peeking over the cardigan (separate colour)
+    L = []
+    for g in (-1, 1):
+        bm = bmesh.new()
+        pts = [V((g*.02, .1, .93)), V((g*.12, .1, .9)), V((g*.07, .16, .84))]
+        vs = [bm.verts.new(p) for p in pts]; f = bm.faces.new(vs)
+        bmesh.ops.extrude_face_region(bm, geom=[f]); 
+        for v in bm.verts[3:]: v.co.y += .015
+        me = bpy.data.meshes.new("cp"); bm.to_mesh(me); o = link(me, f"collar{g}"); smooth(o, 0)
+        m = o.modifiers.new("ss", "SUBSURF"); m.levels = 2; apply(o, m); L.append(o)
+    return join(L, "top_collar")
+
+def hoodie():   # oversized hoodie with a kangaroo pocket (cat face is drawn on the pocket in the app colours)
+    t = torso_like("hoodie_t", .02)
+    pocket = rbox("pocket", (0, .215, .55), (.2, .03, .12), .02)
+    return join([t, pocket], "top_hoodie")
+
+def hood_cat():   # hood around the head (head space) with a face opening and two cat ears
+    bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=40, v_segments=24, radius=1)
+    kill = []
+    for v in bm.verts:
+        x, y, z = v.co
+        if y > .35 and z < .62 and abs(x) < .82: kill.append(v); continue   # face opening
+        v.co = V((x*(HW + .14), y*(HD + .14), z*(HT + .16) if z > 0 else z*(HB + .02)))
+    bmesh.ops.delete(bm, geom=kill, context="VERTS")
+    me = bpy.data.meshes.new("hood"); bm.to_mesh(me); o = link(me, "hood"); smooth(o, 0)
+    m = o.modifiers.new("t", "SOLIDIFY"); m.thickness = .03; m.offset = 1; apply(o, m)
+    ears = []
+    for g in (-1, 1):
+        bpy.ops.mesh.primitive_cone_add(vertices=16, radius1=.11, radius2=.02, depth=.17, location=(g*.25, -.02, HT + .19))
+        e = bpy.context.object; e.rotation_euler = (0, g*math.radians(-22), 0); e.scale = (1, .55, 1)
+        bpy.ops.object.transform_apply(rotation=True, scale=True)
+        mm = e.modifiers.new("ss", "SUBSURF"); mm.levels = 2; apply(e, mm); smooth(e, 0); ears.append(e)
+    return join([o] + ears, "hood_cat")
+
+def shorts():
+    return lathe("bottom_shorts", [(.0, .38), (.17, .38), (.18, .41), (.175, .46), (.17, .5), (.0, .505)], sx=1.0, sy=.82)
+
+def boots():   # taller shoe (same placement as "shoe")
+    o = shoe(); o.name = "boots"
+    bpy.context.view_layer.objects.active = o
+    cuff = lathe("bootcuff", [(.0, .05), (.07, .05), (.078, .1), (.075, .16), (.0, .16)], seg=20)
+    return join([o, cuff], "shoes_boots")
+
+def spacesuit():   # puffy suit torso with a belt ring and chest panel (fullBody)
+    t = torso_like("suit_t", .035, sy=.9)
+    belt = None
+    bpy.ops.mesh.primitive_torus_add(major_radius=.27, minor_radius=.03, major_segments=32, minor_segments=8, location=(0, 0, .52)); belt = bpy.context.object
+    belt.scale = (1, .9, 1); bpy.ops.object.transform_apply(scale=True); smooth(belt, 0)
+    panel = rbox("panel", (0, .245, .7), (.17, .03, .12), .02)
+    return join([t, belt, panel], "full_space")
+
+def helmet():   # round helmet shell (head space) with a big front opening; the visor is a separate transparent part
+    bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=40, v_segments=24, radius=1)
+    kill = [v for v in bm.verts if v.co.y > .25 and -.75 < v.co.z < .7]
+    for v in bm.verts: v.co = V((v.co.x*.56, v.co.y*.53, v.co.z*.56 + .02))
+    bmesh.ops.delete(bm, geom=kill, context="VERTS")
+    me = bpy.data.meshes.new("helm"); bm.to_mesh(me); o = link(me, "helm_space"); smooth(o, 0)
+    m = o.modifiers.new("t", "SOLIDIFY"); m.thickness = .035; m.offset = 1; apply(o, m)
+    v = ball("helm_visor", (0, .0, .02), (.55, .52, .55), 32)
+    return o, v
+
+def oxygen_pack():
+    a = rbox("tank", (0, -.27, .7), (.3, .14, .32), .05)
+    return a
+
+def bag():   # crossbody bag at the hip with a strap from the opposite shoulder
+    b = rbox("bagbox", (.2, .17, .52), (.14, .05, .11), .025)
+    bpy.ops.mesh.primitive_torus_add(major_radius=.32, minor_radius=.012, major_segments=40, minor_segments=6, location=(.02, 0, .72)); st = bpy.context.object
+    st.rotation_euler = (0, math.radians(38), 0); st.scale = (.82, .9, 1); bpy.ops.object.transform_apply(rotation=True, scale=True); smooth(st, 0)
+    return join([b, st], "back_bag")
+
+def book():   # leather-bound book held in front (body space, at the hands)
+    o = rbox("hand_book", (0, 0, 0), (.15, .035, .19), .012)   # held at the right hand (hip height, a little forward)
+    o.rotation_euler = (math.radians(-10), 0, math.radians(-12)); o.location = (.27, .1, .5); bpy.context.view_layer.objects.active = o
+    bpy.ops.object.transform_apply(location=True, rotation=True); return o
+
 parts = {"head": head(), "body": body(), "hips": hips(), "arm": arm(), "hand": hand(), "leg": leg(), "shoe": shoe(), "sole": sole()}
 parts["sole"].location = (0, .03, 0); bpy.context.view_layer.objects.active = parts["sole"]; parts["sole"].select_set(True); bpy.ops.object.transform_apply(location=True); parts["sole"].select_set(False)
+for _n, _f in (("top_cardigan", cardigan), ("top_collar", shirt_collar), ("top_hoodie", hoodie), ("hood_cat", hood_cat), ("bottom_shorts", shorts),
+               ("shoes_boots", boots), ("full_space", spacesuit), ("back_pack", oxygen_pack), ("back_bag", bag), ("hand_book", book)):
+    parts[_n] = _f(); parts[_n].name = _n
+_h, _v = helmet(); parts["helm_space"] = _h; parts["helm_visor"] = _v
 styles = {"hair0": leaf_short, "hair1": leaf_bob, "hair2": leaf_long, "hair3": leaf_bun}   # method 1 (petals: style_*) kept below for reference
 def solidify(o, voxel=.011, smooth_it=70):
     """Fuse all locks and the scalp into ONE smooth sculpted mass (like cozy-game solid hair): voxel remesh,
@@ -513,7 +615,7 @@ for k, f in styles.items():
     bpy.ops.object.transform_apply(scale=True); parts[k].select_set(False)   # keep the hair hugging the skull sideways (model sheet: head width/height ≤ 1.15)
 
 HEAD_SCALE = HEAD_SCALE_ENV   # head + hair together (model sheet: ~2.2–2.3 heads tall with legs at .25 H); js/chibi.js FW/FH/FC and SCALE_WEAR follow it
-for k in ["head"] + list(styles):
+for k in ["head", "hood_cat", "helm_space", "helm_visor"] + list(styles):
     o = parts[k]; o.scale = (HEAD_SCALE,)*3; bpy.context.view_layer.objects.active = o; o.select_set(True); bpy.ops.object.transform_apply(scale=True); o.select_set(False)
 # keep budgets: hair ≤ 4k tris, head ≤ 3.6k, the rest ≤ 1.2k
 def budget(o, tris):
@@ -526,7 +628,7 @@ hd = parts["head"]
 for k in styles:  # hair: AO from itself and the head, roots a little darker than the tips
     bake_ao(parts[k], [parts[k], hd], strength=.32, root=lambda co: .92 + .08*min(1, max(0, (co.length - .33)/.12)))
 bake_ao(hd, [hd] + [parts[k] for k in ("hair0",)], strength=.0)  # head stays clean (face is a texture)
-for k in ("body", "hips", "arm", "hand", "leg", "shoe", "sole"): bake_ao(parts[k], [parts[k]], strength=.35)
+for k in ("body", "hips", "arm", "hand", "leg", "shoe", "sole", "top_cardigan", "top_hoodie", "hood_cat", "bottom_shorts", "shoes_boots", "full_space", "back_pack", "back_bag", "hand_book", "helm_space", "helm_visor", "top_collar"): bake_ao(parts[k], [parts[k]], strength=.3)
 
 parts["head"]["ff_leg"] = LEG; parts["head"]["ff_hs"] = HEAD_SCALE; parts["head"]["ff_hw"] = HW
 for ob in bpy.data.objects: ob.select_set(ob.name in parts)

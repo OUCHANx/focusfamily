@@ -144,23 +144,27 @@ export function readParts(gltfScene) {
 
 /* ---------- a whole character as a group (walker, home desk, lab) ---------- */
 /* av: {hair, hc, skin, eyes, hat, glasses}; colours: cloth, pants, shoes. wear: {name: {geometry, material}} */
-export function makeAvatar(parts, av = {}, {hq = true, cloth = "#82945E", pants = "#D9BF98", shoes = "#79523D", sole = "#F1E4CC", wear = {}, hairCol, skinCol, seated = false} = {}) {
+export function makeAvatar(parts, av = {}, {hq = true, cloth = "#82945E", pants = "#D9BF98", shoes = "#79523D", sole = "#F1E4CC", wear = {}, hairCol, skinCol, seated = false, outfit = null} = {}) {
+  const O = outfit || {};
   const root = new THREE.Group(), torso = new THREE.Group(), headG = new THREE.Group(), S0 = {y: 0};
   root.add(torso); torso.add(headG); headG.position.set(0, 1.23, seated ? 0 : -.035);
   const skin = faceMaterial({hq}); skin.color.set(skinCol || SKIN[av.skin ?? 0] || SKIN[0]);
   const hairM = hairMaterial({hq}); hairM.color.set(hairCol || HAIR[av.hc ?? 0] || HAIR[0]); hairM.side = THREE.DoubleSide;
-  const clothM = clothMaterial({hq, color: cloth}), pantsM = clothMaterial({hq, color: pants}), shoeM = clothMaterial({hq, color: shoes}), soleM = clothMaterial({hq, color: sole});
+  const clothM = clothMaterial({hq, color: O.cloth || cloth}), pantsM = clothMaterial({hq, color: O.pants || pants}), legM = O.legs ? clothMaterial({hq, color: O.legs}) : null, shoeM = clothMaterial({hq, color: O.shoes || shoes}), soleM = clothMaterial({hq, color: sole});
   const mesh = (g, m, parent) => { const x = new THREE.Mesh(g, m); x.castShadow = true; parent.add(x); return x };
-  mesh(parts.body, clothM, torso);
+  mesh((O.top && parts[O.top]) || parts.body, clothM, torso);
+  for (const x of O.extras || []) { if (!parts[x.part]) continue;   // outfit parts (collar, hood, helmet, bag, book…)
+    const m = clothMaterial({hq, color: x.color}); if (x.alpha) { m.transparent = true; m.opacity = x.alpha; m.depthWrite = false; m.roughness = .15 }
+    const e = mesh(parts[x.part], m, x.space === "head" ? headG : torso); if (x.alpha) e.renderOrder = 2 }
   const head = mesh(parts.head, skin, headG);
   const hair = mesh(parts["hair" + ((av.hair ?? 0) % 4)] || parts.hair0, hairM, headG);
   for (const k of [av.hat, av.glasses]) if (k && wear[k]) mesh(wear[k].geometry, wear[k].material, headG);   // wear geometry must already be in v2 head space (SCALE_WEAR)
   const arms = [-1, 1].map(s => { const pv = new THREE.Group(); pv.position.set(s*.2, .86, 0); pv.rotation.z = s*.3; pv.userData.rz = s*.3; torso.add(pv);
     mesh(parts.armPivot, clothM, pv); const h = mesh(parts.hand, skin, pv); h.position.y = -.37; if (s < 0) h.scale.x = -1; pv.userData.hand = h; return pv });
   const LT = LEG + .06; S0.y = seated ? 0 : LT - .4;   // hip joint height from the leg length in the GLB
-  if (parts.hips && !seated) mesh(parts.hips, pantsM, torso);
+  if (parts.hips && !seated) mesh((O.hips && parts[O.hips]) || parts.hips, pantsM, torso);
   const legs = [-1, 1].map(s => { const pv = new THREE.Group(); pv.position.set(s*.085, LT, 0); root.add(pv);
-    mesh(parts.leg, pantsM, pv); const sh = mesh(parts.shoe, shoeM, pv); sh.position.set(0, -LT, -.02); if (parts.sole) { const so = mesh(parts.sole, soleM, pv); so.position.copy(sh.position) } return pv });
+    mesh(parts.leg, legM || pantsM, pv); const sh = mesh((O.shoe && parts[O.shoe]) || parts.shoe, shoeM, pv); sh.position.set(0, -LT, -.02); if (parts.sole) { const so = mesh(parts.sole, soleM, pv); so.position.copy(sh.position) } return pv });
   if (seated) for (const l of legs) l.visible = false;
   const S = {t: 0, walk: 0, ph: 0, blinkAt: 1.5 + Math.random()*3, blinkEnd: 0, look: 0, lookAt: 6 + Math.random()*5, lookEnd: 0, lookDir: 0, expr: EXPR.open, style: (av.eyes ?? 0) % EYE_STYLES};
   const api = {root, head, hair, headG, torso, arms, legs, skin, hairM, clothM, state: S,

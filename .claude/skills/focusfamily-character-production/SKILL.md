@@ -7,6 +7,9 @@ description: Produce or change Focusfamily's 3D characters end to end without pa
 
 Free tools only: Blender 5.3 (headless, `/Applications/Blender.app/Contents/MacOS/Blender`), Python venv `tools/.venv` (Pillow, NumPy, OpenCV), Node + Playwright (in-app renders). No paid APIs, no image/3D generators, no Blender MCP needed.
 
+## Design target
+The client's Notion spec v1.0 is the primary target: read `references/notion-spec-v1.md` first. ACNH and FocusTown are secondary references for shared principles only.
+
 ## The loop
 1. **References** (only Animal Crossing: New Horizons and FocusTown). Individual high-resolution images, never search-result grids. Keep them in `research_notes/character/refs/` (git-ignored) with `SOURCES.txt`. See `references/sources.md`.
 2. **Measure the references**: `tools/.venv/bin/python scripts/compare_character.py measure <ref.png>` (transparent PNGs measure best; others use `--tol`).
@@ -28,7 +31,7 @@ Free tools only: Blender 5.3 (headless, `/Applications/Blender.app/Contents/MacO
 See `references/character-proportions.md`.
 
 ## References
-art-direction · character-proportions · modeling · hair · face · clothing · materials · animation · quality-checklist · sources
+notion-spec-v1 · art-direction · character-proportions · modeling · hair · face · clothing · materials · animation · quality-checklist · sources
 
 ## Done when
 Numbers inside the target ranges, the reviewer finds no uncanny/copied issues, the renders sit naturally beside the references, and all app checks pass.

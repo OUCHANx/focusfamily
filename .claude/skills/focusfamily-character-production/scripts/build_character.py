@@ -17,8 +17,8 @@ BLEND = argv[2] if len(argv) > 2 else None   # optional: save the standing chara
 bpy.ops.wm.read_factory_settings(use_empty=True)
 import os
 # proportion knobs (variants): leg length, head scale, head boxiness; recorded in the GLB (glTF extras on "head")
-LEG = float(os.environ.get("FF_LEG", ".32"))          # trouser leg length (hip joint -> ankle)
-HEAD_SCALE_ENV = float(os.environ.get("FF_HS", "1.06"))
+LEG = float(os.environ.get("FF_LEG", ".26"))          # trouser leg length (hip joint -> ankle)
+HEAD_SCALE_ENV = float(os.environ.get("FF_HS", "1.08"))
 BOX = float(os.environ.get("FF_BOX", ".7"))          # superellipse exponent for the face side (lower = boxier)
 
 # ---------- proportions (metres; head centre is the origin for head-space parts) ----------
@@ -159,8 +159,8 @@ def lobes(name, pos, neg=(), res=.012):
         m = max(semi); el = mb.elements.new(type="ELLIPSOID"); el.co = c; el.radius = m/K; el.stiffness = 3.2 if n else 2; el.use_negative = n
         el.size_x, el.size_y, el.size_z = (v/m for v in semi)
         if rot:
-            from mathutils import Euler
-            el.rotation = Euler([math.radians(a) for a in rot[0]]).to_quaternion()
+            from mathutils import Euler, Quaternion
+            el.rotation = rot[0] if isinstance(rot[0], Quaternion) else Euler([math.radians(a) for a in rot[0]]).to_quaternion()
     ob = bpy.data.objects.new(name + "_mb", mb); bpy.context.collection.objects.link(ob); bpy.context.view_layer.update()
     me = bpy.data.meshes.new_from_object(ob.evaluated_get(bpy.context.evaluated_depsgraph_get())); bpy.data.objects.remove(ob)
     o = link(me, name); smooth(o, 0)
@@ -170,36 +170,149 @@ CUT_FACE = ((0, .45, -.2), (.36, .24, .33)); CUT_NECK = ((0, .05, -.52), (.55, .
 CUT_EARS = [((s*.37, .0, -.06), (.06, .085, .075)) for s in (-1, 1)]
 CUT_SIDES = [((s*.4, .12, -.2), (.13, .3, .22)) for s in (-1, 1)]   # cheeks/ears free: hair ends at the temples
 
+# ---------- hair flow: directional locks lying on the crown + a parting groove ----------
+from mathutils import Matrix
+def flow(t0, p0, t1, p1, width, thick=.035, lift=.035, bulge=.02):
+    """A lock as an elongated ellipsoid lying on the hair surface from (theta0,phi0) to (theta1,phi1):
+    long axis along the flow, short axis along the surface normal. Returns a metaball element tuple."""
+    a = surf(t0, p0, lift); b = surf(t1, p1, lift); c = (a + b)/2; c = c + radial(c)*bulge
+    X = (b - a); L = X.length; X.normalize(); Z = radial(c); Z = (Z - X*Z.dot(X)).normalized(); Y = Z.cross(X)
+    q = Matrix((X, Y, Z)).transposed().to_quaternion()
+    return (tuple(c), (L/2 + width*.3, width, thick), q)
+
+def groove(t0, p0, t1, p1, width=.014, depth=.03, lift=.05):
+    a = surf(t0, p0, lift); b = surf(t1, p1, lift); c = (a + b)/2
+    X = (b - a); L = X.length; X.normalize(); Z = radial(c); Z = (Z - X*Z.dot(X)).normalized(); Y = Z.cross(X)
+    return (tuple(c), (L/2, width, depth), Matrix((X, Y, Z)).transposed().to_quaternion())
+
+def carve(o, lines, width=.022, depth=.018):
+    """Carve continuous grooves into a finished mesh: each line is ((theta0, phi0), (theta1, phi1)) on the head shell;
+    vertices near the line are pushed inward along their normal with a gaussian falloff (strand separation / parting)."""
+    import numpy as np
+    if os.environ.get("FF_CARVE") != "1": return o   # off by default: review 7 read the carved grooves as "walnut" creases (score 58 -> 54)
+    me = o.data; n = len(me.vertices)
+    co = np.empty(n*3); me.vertices.foreach_get("co", co); co = co.reshape(-1, 3)
+    nr = np.empty(n*3); me.vertices.foreach_get("normal", nr); nr = nr.reshape(-1, 3)
+    disp = np.zeros(n)
+    bm = bmesh.new(); bm.from_mesh(me); tree = BVHTree.FromBMesh(bm)
+    for (t0, p0), (t1, p1), *wd in lines:
+        w, d = (wd + [width, depth])[:2] if wd else (width, depth)
+        pts = []
+        for u in np.linspace(0, 1, 64):   # cast from the head centre outward and take the outermost hit = the hair surface
+            dvec = surf(t0 + (t1 - t0)*u, p0 + (p1 - p0)*u, .0).normalized()
+            hit = tree.ray_cast(dvec*1.5, -dvec, 2.0)[0]
+            if hit is not None: pts.append(tuple(hit))
+        if not pts: continue
+        pts = np.array(pts)
+        # distance from each vertex to the polyline (sampled), measured perpendicular to the radial direction
+        dmin = np.full(n, 9.0)
+        for q in pts: dmin = np.minimum(dmin, np.linalg.norm(co - q, axis=1))
+        taper = 1.0
+        disp = np.maximum(disp, d*np.exp(-(dmin/w)**2)*taper)
+    co -= nr*disp[:, None]; me.vertices.foreach_set("co", co.ravel()); me.update()
+    return o
+
+# ---------- hair v3 (Notion spec v1.0): a smooth cap + flat leaf/petal-like locks layered on it ----------
+def leaf_path(name, P, Nh, w0, th, seg=18, ring=10, tipw=.35):
+    """A flat lock along points P (Vectors) with outward normals Nh. Leaf-shaped width: narrow root (tucked in),
+    widest around 40 %, rounded tip; elliptical section, thicker in the middle (root/mid/tip thickness differ)."""
+    from mathutils.geometry import interpolate_bezier
+    # resample a smooth curve through P (Catmull-Rom)
+    def cr(p0, p1, p2, p3, t):
+        return .5*((2*p1) + (-p0 + p2)*t + (2*p0 - 5*p1 + 4*p2 - p3)*t*t + (-p0 + 3*p1 - 3*p2 + p3)*t*t*t)
+    Q = [P[0]] + P + [P[-1]]; NQ = [Nh[0]] + Nh + [Nh[-1]]
+    C, NN = [], []
+    per = max(2, seg//(len(P) - 1))
+    for i in range(1, len(Q) - 2):
+        for k in range(per):
+            t = k/per; C.append(cr(Q[i-1], Q[i], Q[i+1], Q[i+2], t)); NN.append((NQ[i]*(1 - t) + NQ[i+1]*t).normalized())
+    C.append(P[-1]); NN.append(Nh[-1])
+    L = len(C); bm = bmesh.new(); rings = []
+    for i, c in enumerate(C):
+        s = i/(L - 1)
+        tan = (C[min(L-1, i+1)] - C[max(0, i-1)]).normalized(); nrm = (NN[i] - tan*NN[i].dot(tan)).normalized(); side = tan.cross(nrm).normalized()
+        # leaf: narrow root, widest at ~40 %, then a broad rounded tip (quarter-circle end over the last 12 %)
+        w = w0*math.sin(math.pi*(.18 + .7*s))**.6 * (.6 + .4*sstep(0, .25, s))
+        if s > .88: w *= math.sqrt(max(0, 1 - ((s - .88)/.12)**2))
+        w = max(w, .006)
+        h = th*(.6 + .6*math.sin(math.pi*min(1, .15 + s))*(1 - .4*s))
+        r = []
+        for j in range(ring):
+            a2 = j/ring*2*math.pi; ca, sa = math.cos(a2), math.sin(a2)
+            r.append(bm.verts.new(c + side*(ca*w) + nrm*(sa*h*(1 if sa > 0 else .45))))
+        rings.append(r)
+    for a2, b2 in zip(rings, rings[1:]):
+        for j in range(ring): bm.faces.new((a2[j], a2[(j+1) % ring], b2[(j+1) % ring], b2[j]))
+    bm.faces.new(rings[0][::-1]); bm.faces.new(rings[-1])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    me = bpy.data.meshes.new(name); bm.to_mesh(me); o = link(me, name); smooth(o, 0)
+    m = o.modifiers.new("ss", "SUBSURF"); m.levels = 1; apply(o, m)
+    return o
+
+def lock(name, path, w0, th=.05, lift=.03, curl=.0, out=.0):
+    """path: list of (theta, phi) on the head shell (or Vectors); lifted above the cap; tip curls by `curl` toward the head."""
+    P, N = [], []
+    for i, q in enumerate(path):
+        u = i/(len(path) - 1)
+        if isinstance(q, Vector): p = q; n = radial(q)
+        else: p = surf(q[0], q[1], lift + out*u + .012*math.sin(u*math.pi)); n = radial(p)
+        p = p - n*curl*u*u; P.append(p); N.append(n)
+    return leaf_path(name, P, N, w0, th)
+
+def leaf_short():
+    """Notion spec v1.0 base hair: fluffy, 5 fringe locks, side and back locks whose tips flip outward, one springy tuft."""
+    cap = lobes("cap0", [((0, -.01, .01), (.385, .34, .375)), ((0, -.17, -.12), (.28, .12, .16))],
+                [CUT_FACE, CUT_NECK] + CUT_EARS + CUT_SIDES)
+    L = []
+    for k, (t, lean, w) in enumerate(((-48, -12, .15), (-26, 4, .17), (-4, -8, .18), (18, 6, .17), (40, 14, .15))):
+        L.append(lock(f"f{k}", [(t*.5, 88), (t*.8, 66), (t + lean*.5, 40), (t + lean, 14)], w, th=.06, lift=.04, curl=.03))
+    for k, t in enumerate((-125, -80, -35, 10, 55, 100, 145, 180)):
+        L.append(lock(f"c{k}", [(165, 86), (t*.4 + 100, 76), (t, 54)], .19, th=.06, lift=.045))
+    for g in (-1, 1):   # sides and back: tips flip outward (negative curl + outward push)
+        L += [lock(f"s{g}", [(g*56, 76), (g*70, 46), (g*80, 18)], .17, th=.055, lift=.04, curl=-.02, out=.008),
+              lock(f"t{g}", [(g*98, 74), (g*108, 42), (g*116, 8)], .19, th=.055, lift=.04, curl=-.025, out=.012)]
+        L += [lock(f"b{g}{k}", [(g*t, 76), (g*(t + 4), 30), (g*(t + 6), -26)], .21, th=.06, lift=.04, curl=-.03, out=.015) for k, t in enumerate((135, 160))]
+    L.append(lock("b0", [(180, 78), (180, 30), (180, -28)], .22, th=.06, lift=.04, curl=-.03, out=.015))
+    a0 = surf(165, 88, .06); up = radial(a0)
+    L.append(leaf_path("ahoge", [a0, a0 + up*.07 + V((0, .03, 0)), a0 + up*.12 + V((0, .09, 0)), a0 + up*.1 + V((0, .15, 0))],
+                       [up, up, (up + V((0, .5, 0))).normalized(), V((0, .5, -.8)).normalized()], .075, .035))
+    return join([cap] + L, "hair0")
+
 def lobes_short():
-    return lobes("hair0", [
-        ((0, -.03, .055), (.385, .37, .365)),                       # crown mass
-        ((-.14, .2, .23), (.17, .1, .12), (0, 25, -10)),            # big swept fringe lobe (kept close to the skull)
+    # smooth sculpted mass, then grooves carved along the flow (side part + strands sweeping away from it)
+    PART = 24
+    o = lobes("hair0", [
+        ((0, -.03, .055), (.385, .37, .365)),
+        ((-.14, .2, .23), (.17, .1, .12), (0, 25, -10)),
         ((.08, .22, .25), (.14, .09, .11), (0, -15, 5)),
-        ((.25, .17, .19), (.1, .09, .1)),                           # small end lobe
-        ((-.31, .13, .1), (.08, .12, .11)), ((.31, .13, .1), (.08, .12, .11)),   # temples (end above the ears)
-        ((0, -.2, -.14), (.3, .13, .17)),                           # nape
-        ((0, .1, .3), (.24, .2, .12)),                              # fills the seam between crown and fringe
-    ], [CUT_FACE, CUT_NECK] + CUT_EARS + CUT_SIDES)   # a soft dip where the fringe parts
+        ((.25, .17, .19), (.1, .09, .1)),
+        ((-.31, .13, .1), (.08, .12, .11)), ((.31, .13, .1), (.08, .12, .11)),
+        ((0, -.2, -.14), (.3, .13, .17)),
+        ((0, .1, .3), (.24, .2, .12)),
+    ], [CUT_FACE, CUT_NECK] + CUT_EARS + CUT_SIDES, res=.009)
+    return carve(o, [((PART, 36), (PART + 2, 86), .018, .026)] +
+                    [((PART - 12 - k*22, 82 - k*5), (PART - 45 - k*28, 34 - k*4)) for k in range(3)] +
+                    [((PART + 14, 76), (72, 36)), ((135, 72), (146, 5)), ((-135, 72), (-146, 5)), ((172, 74), (176, -5))])
 
 def lobes_bob():
-    return lobes("hair1", [
+    return carve(lobes("hair1", [
         ((0, -.02, .05), (.39, .375, .37)),
         ((-.15, .25, .21), (.16, .09, .12)), ((.15, .25, .21), (.16, .09, .12)), ((0, .27, .23), (.15, .09, .12)),
         ((-.31, .09, -.12), (.1, .17, .27), (0, -8, 0)), ((.31, .09, -.12), (.1, .17, .27), (0, 8, 0)),   # side curtains to the chin
         ((0, -.2, -.14), (.37, .21, .27)),                                                            # full back
-    ], [CUT_FACE, ((0, .05, -.62), (.55, .55, .2)), ((0, .4, -.42), (.24, .2, .14))])
+    ], [CUT_FACE, ((0, .05, -.62), (.55, .55, .2)), ((0, .4, -.42), (.24, .2, .14))]), [((0, 38), (0, 88), .018, .026)] + [((s*12, 84), (s*70, -20)) for s in (-1, 1)] + [((s*30, 80), (s*105, -25)) for s in (-1, 1)] + [((s*60, 80), (s*145, -25)) for s in (-1, 1)])
 
 def lobes_long():
-    return lobes("hair2", [
+    return carve(lobes("hair2", [
         ((0, -.02, .05), (.39, .375, .37)),
         ((-.12, .25, .22), (.17, .09, .12), (0, 20, -8)), ((.13, .26, .23), (.14, .09, .11)),
         ((-.3, .07, -.15), (.09, .14, .3)), ((.3, .07, -.15), (.09, .14, .3)),
         ((0, -.21, -.25), (.33, .15, .36)), ((0, -.25, -.58), (.27, .1, .26)),                          # long back, to the shoulder blades
         ((-.25, -.04, -.45), (.06, .07, .24)), ((.25, -.04, -.45), (.06, .07, .24)),                       # locks in front of the shoulders
-    ], [CUT_FACE, ((0, .4, -.45), (.24, .22, .16))])
+    ], [CUT_FACE, ((0, .4, -.45), (.24, .22, .16))]), [((-8, 38), (-6, 88), .018, .026)] + [((s*20, 82), (s*80, -30)) for s in (-1, 1)] + [((s*45, 80), (s*130, -40)) for s in (-1, 1)] + [((175, 80), (178, -40))])
 
 def lobes_bun():
-    o = lobes("hair3", [
+    o = carve(lobes("hair3", [
         ((0, -.03, .045), (.375, .36, .355)),
         ((-.12, .245, .22), (.17, .1, .12), (0, 22, -10)), ((.14, .25, .24), (.13, .09, .1)),
         ((-.31, .12, .06), (.07, .12, .14)), ((.31, .12, .06), (.07, .12, .14)),
@@ -207,7 +320,7 @@ def lobes_bun():
         ((0, -.22, .36), (.14, .13, .13)),                                                             # bun
         ((-.33, .13, -.17), (.028, .03, .11)), ((.33, .13, -.17), (.028, .03, .11)),                   # loose strands by the ears
         ((0, .1, .3), (.24, .2, .12)),
-    ], [CUT_FACE, CUT_NECK] + CUT_EARS + CUT_SIDES)
+    ], [CUT_FACE, CUT_NECK] + CUT_EARS + CUT_SIDES), [((s*15, 40), (s*60, 85)) for s in (-1, 1)] + [((s*80, 10), (s*150, 60)) for s in (-1, 1)] + [((s*120, -10), (s*170, 55)) for s in (-1, 1)])
     bpy.ops.mesh.primitive_torus_add(major_radius=.1, minor_radius=.026, major_segments=24, minor_segments=8, location=(0, -.19, .27)); band = bpy.context.object
     band.rotation_euler = (math.radians(-25), 0, 0); bpy.ops.object.transform_apply(rotation=True); smooth(band, 0)
     return join([o, band], "hair3")
@@ -270,11 +383,11 @@ def lathe(name, prof, seg=28, sx=1.0, sy=1.0):
 
 def body():
     # a small bell-shaped shirt: narrow soft shoulders, slight belly, hem that flares a touch; neck hidden by the head
-    t = lathe("torso", [(.0, .5), (.19, .5), (.212, .52), (.215, .56), (.206, .64), (.192, .72), (.185, .8), (.175, .86), (.148, .905), (.09, .93), (.0, .936)], sx=1.0, sy=.84)
+    t = lathe("torso", [(.0, .5), (.19, .5), (.212, .52), (.215, .56), (.206, .64), (.192, .72), (.19, .8), (.17, .86), (.14, .9), (.09, .925), (.0, .93)], sx=1.0, sy=.84)
     # hem band and a soft collar
-    bpy.ops.mesh.primitive_torus_add(major_radius=.21, minor_radius=.017, major_segments=32, minor_segments=8, location=(0, 0, .535)); hem = bpy.context.object
+    bpy.ops.mesh.primitive_torus_add(major_radius=.212, minor_radius=.026, major_segments=32, minor_segments=8, location=(0, 0, .535)); hem = bpy.context.object
     hem.scale = (1, .84, 1); bpy.ops.object.transform_apply(scale=True); smooth(hem, 0)
-    bpy.ops.mesh.primitive_torus_add(major_radius=.07, minor_radius=.02, major_segments=24, minor_segments=8, location=(0, .01, .918)); col = bpy.context.object
+    bpy.ops.mesh.primitive_torus_add(major_radius=.075, minor_radius=.03, major_segments=24, minor_segments=8, location=(0, .01, .918)); col = bpy.context.object
     col.scale = (1.15, 1.0, .7); bpy.ops.object.transform_apply(scale=True); smooth(col, 0)
     return join([t, hem, col], "body")
 
@@ -294,18 +407,20 @@ def hand():  # mitten: round palm, thumb nub; centred, fingers toward -Z
 
 def leg():  # trouser leg from the hip pivot (z=0) down to z=-LEG, a little wider at the hem (the app reads LEG from the bbox)
     L = LEG
-    return lathe("leg", [(.0, .02), (.062, .015), (.068, -.03), (.058, -L*.55), (.064, -L*.9), (.062, -L*.98), (.0, -L)], seg=20)
+    return lathe("leg", [(.0, .02), (.074, .015), (.08, -.03), (.072, -L*.55), (.08, -L*.82), (.084, -L*.92), (.08, -L*.99), (.0, -L)], seg=20)   # short, thick, rolled hem
 
 def hips():  # rounded shorts/pelvis under the shirt hem, so legs never look detached (seat space)
     return lathe("hips", [(.0, .38), (.1, .382), (.14, .41), (.15, .46), (.15, .53), (.0, .535)], sx=1.0, sy=.76)
 
-def shoe():  # rounded toe-heavy shoe, sole at z=0, toe toward +Y
+def shoe():  # round-toed upper sitting on a thick sole (sole is its own part "sole" so it can be a light colour)
     bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=24, v_segments=14, radius=1)
     for v in bm.verts:
-        x, y, z = v.co
-        zz = max(z, -.55)  # flat sole
-        v.co = V((x*.1*(1 + .1*y), y*.14 + .03, (zz + .55)*.09))
+        x, y, z = v.co; zz = max(z, -.3)
+        v.co = V((x*.085*(1 + .12*y), y*.13 + .03, .025 + (zz + .3)*.075))
     me = bpy.data.meshes.new("shoe"); bm.to_mesh(me); o = link(me, "shoe"); smooth(o, 0); return o
+
+def sole():
+    return lathe("sole", [(.0, .0), (.1, .0), (.105, .012), (.1, .028), (.0, .03)], seg=28, sx=.86, sy=1.3)
 
 # ---------- baked shading in vertex colours: soft AO (+ hair darker at the roots) ----------
 def bake_ao(o, occluders, rays=24, dist=.12, strength=.55, root=None):
@@ -334,8 +449,9 @@ def bake_ao(o, occluders, rays=24, dist=.12, strength=.55, root=None):
         if root is not None: ao *= root(v.co)
         ca.data[v.index].color = (ao, ao, ao, 1)
 
-parts = {"head": head(), "body": body(), "hips": hips(), "arm": arm(), "hand": hand(), "leg": leg(), "shoe": shoe()}
-styles = {"hair0": lobes_short, "hair1": lobes_bob, "hair2": lobes_long, "hair3": lobes_bun}   # method 1 (petals: style_*) kept below for reference
+parts = {"head": head(), "body": body(), "hips": hips(), "arm": arm(), "hand": hand(), "leg": leg(), "shoe": shoe(), "sole": sole()}
+parts["sole"].location = (0, .03, 0); bpy.context.view_layer.objects.active = parts["sole"]; parts["sole"].select_set(True); bpy.ops.object.transform_apply(location=True); parts["sole"].select_set(False)
+styles = {"hair0": leaf_short, "hair1": lobes_bob, "hair2": lobes_long, "hair3": lobes_bun}   # method 1 (petals: style_*) kept below for reference
 def solidify(o, voxel=.011, smooth_it=70):
     """Fuse all locks and the scalp into ONE smooth sculpted mass (like cozy-game solid hair): voxel remesh,
     then relax. Thin blade edges disappear; grooves remain where locks meet."""
@@ -345,8 +461,8 @@ def solidify(o, voxel=.011, smooth_it=70):
     for p in o.data.polygons: p.use_smooth = True
     return o
 for k, f in styles.items():
-    parts[k] = f() if f.__name__.startswith("lobes") else solidify(f())
-    if not f.__name__.startswith("lobes"): parts[k].scale = (.885, 1, 1)
+    parts[k] = f() if f.__name__.startswith(("lobes", "leaf")) else solidify(f())
+    if not f.__name__.startswith(("lobes", "leaf")): parts[k].scale = (.885, 1, 1)
     else: parts[k].scale = (.96, 1, 1.035); bpy.context.view_layer.objects.active = parts[k]; parts[k].select_set(True)
     bpy.ops.object.transform_apply(scale=True); parts[k].select_set(False)   # keep the hair hugging the skull sideways (model sheet: head width/height ≤ 1.15)
 
@@ -358,13 +474,13 @@ def budget(o, tris):
     n = sum(len(p.vertices) - 2 for p in o.data.polygons)
     if n > tris:
         m = o.modifiers.new("d", "DECIMATE"); m.ratio = tris/n; apply(o, m)
-for k, o in parts.items(): budget(o, 6000 if k.startswith("hair") else 3600 if k == "head" else 1400)
+for k, o in parts.items(): budget(o, 12000 if k == "hair0" else 8000 if k.startswith("hair") else 3600 if k == "head" else 1400)
 
 hd = parts["head"]
 for k in styles:  # hair: AO from itself and the head, roots a little darker than the tips
     bake_ao(parts[k], [parts[k], hd], strength=.32, root=lambda co: .92 + .08*min(1, max(0, (co.length - .33)/.12)))
 bake_ao(hd, [hd] + [parts[k] for k in ("hair0",)], strength=.0)  # head stays clean (face is a texture)
-for k in ("body", "hips", "arm", "hand", "leg", "shoe"): bake_ao(parts[k], [parts[k]], strength=.35)
+for k in ("body", "hips", "arm", "hand", "leg", "shoe", "sole"): bake_ao(parts[k], [parts[k]], strength=.35)
 
 parts["head"]["ff_leg"] = LEG; parts["head"]["ff_hs"] = HEAD_SCALE; parts["head"]["ff_hw"] = HW
 for ob in bpy.data.objects: ob.select_set(ob.name in parts)
@@ -404,7 +520,7 @@ if BLEND:  # standing pose exactly as makeAvatar() in js/chibi.js (three.js y = 
         th = sgn*.52; ax, az = sgn*.19, .87 + T
         place("arm", (ax, 0, az), rot=(0, -th, 0))
         place("hand", (ax + math.sin(th)*.365, 0, az - math.cos(th)*.365), scl=((-1 if sgn < 0 else 1), 1, 1))
-        place("leg", (sgn*.085, 0, LT)); place("shoe", (sgn*.085, .02, 0))
+        place("leg", (sgn*.085, 0, LT)); place("shoe", (sgn*.085, .02, 0)); place("sole", (sgn*.085, .02, 0))
     for ob in parts.values(): ob.hide_render = True
     bpy.ops.wm.save_as_mainfile(filepath=BLEND)
     print("SAVED", BLEND)

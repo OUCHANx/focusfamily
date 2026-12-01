@@ -15,8 +15,8 @@ const fl=new THREE.Mesh(new THREE.CircleGeometry(30,48).rotateX(-Math.PI/2),new 
 const g=await new GLTFLoader().loadAsync("../assets/chibi.glb"),P=readParts(g.scene);
 const cam=new THREE.PerspectiveCamera(30,W/H,.05,100);const all=[];
 const mk=(o,x,z,ry)=>{const a=makeAvatar(P,o.av,o);a.root.position.set(x,0,z);a.root.rotation.y=ry;sc.add(a.root);all.push([a,o]);return a};
-const st=+(q.get("style")||0),base={av:{hair:st,hc:1,skin:0,eyes:0},cloth:"#3f6fb0"};
-const CL=["#3f6fb0","#c8553d","#4f8a5a","#e8d8b8","#7a5aa8","#d88a3a"];
+const st=+(q.get("style")||0),base={av:{hair:st,hc:1,skin:0,eyes:0},cloth:"#82945E"};
+const CL=["#82945E","#c8553d","#4f8a5a","#e8d8b8","#7a5aa8","#d88a3a"];
 if(view==="turn"){[0,-Math.PI/4,-Math.PI/2,Math.PI].forEach((ry,i)=>mk(base,(1.5-i)*1.05,0,ry));cam.position.set(0,1.0,-7.2);cam.lookAt(0,.8,0)}
 else if(view==="face"){mk(base,0,0,0);cam.fov=22;cam.position.set(0,1.32,-2.6);cam.lookAt(0,1.2,0)}
 else if(view==="lineup"){for(let i=0;i<6;i++)mk({av:{hair:i%4,hc:[1,0,5,3,6,7][i],skin:[0,1,2,3,4,5][i],eyes:i%4},cloth:CL[i]},(2.5-i)*1.0,0,0);cam.position.set(0,1.1,-8.4);cam.lookAt(0,.8,0)}

@@ -21,11 +21,11 @@ const MEASURE=touch=>{const lum=c=>{const v=c.map(x=>{x/=255;return x<=.03928?x/
     const bg=bgOf(el),f=fg.c.map((v,i)=>v*fg.a+bg[i]*(1-fg.a)),L1=lum(f),L2=lum(bg),ratio=(Math.max(L1,L2)+.05)/(Math.min(L1,L2)+.05),px=parseFloat(cs.fontSize),bold=+cs.fontWeight>=700,large=px>=24||(px>=18.66&&bold);
     if(ratio<(large?3:4.5))out.contrast.push(`${n.nodeValue.trim().slice(0,18)} ${ratio.toFixed(2)}:1 (${px}px)`);if(px<12)out.contrast.push(`TINY ${n.nodeValue.trim().slice(0,18)} ${px}px`)}
   const min=touch?44:24,bar=document.getElementById('menu')?.getBoundingClientRect();
-  for(const el of document.querySelectorAll('button,a[href],input,select,textarea,[role=button]')){if(!vis(el)||el.classList.contains('tag'))continue;const r=el.getBoundingClientRect(),nm=name(el);
+  for(const el of document.querySelectorAll('button,a[href],input,select,textarea,[role=button]')){if(!vis(el))continue;let r=el.getBoundingClientRect();if(el.classList.contains('tag')){const a=getComputedStyle(el,'::after');const h=parseFloat(a.height)||r.height;r={left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width+(parseFloat(a.left)<0?-2*parseFloat(a.left):0),height:Math.max(r.height,h)}}const nm=name(el);
     const lr=[...(el.labels||[])].map(l=>l.getBoundingClientRect()).find(q=>q.width>=min-1&&q.height>=min-1);if(!lr&&(r.width<min-1||r.height<min-1))out.targets.push(`${nm||el.id} ${Math.round(r.width)}×${Math.round(r.height)}`);
     if(!nm&&!el.labels?.length&&!['INPUT','SELECT','TEXTAREA'].includes(el.tagName))out.unnamed.push(el.id||el.className);
     if(['INPUT','SELECT','TEXTAREA'].includes(el.tagName)&&el.type!=='hidden'&&!el.labels?.length&&!el.getAttribute('aria-label'))out.unlabeled.push(el.id||el.name||el.type);
-    if(clipped(el))continue;if(r.right>innerWidth+1||r.left<-1)out.offscreen.push(nm||el.id);
+    if(clipped(el))continue;if(!el.classList.contains('tag')&&(r.right>innerWidth+1||r.left<-1))out.offscreen.push(nm||el.id);
     if(bar&&!el.closest('#menu')&&r.bottom>bar.top+4&&r.top<bar.bottom&&r.right>bar.left&&r.left<bar.right&&getComputedStyle(document.getElementById('menu')).display!=='none'){const top=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);if(top&&top.closest('#menu'))out.covered.push(nm||el.id)}}
   for(const k of['contrast','targets','unnamed','unlabeled','offscreen','covered'])out[k]=[...new Set(out[k])];return out};
 const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{channel:'chrome'});const W=ms=>new Promise(r=>setTimeout(r,ms));const report=[];

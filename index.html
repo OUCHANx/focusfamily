@@ -16,7 +16,7 @@
    COLOUR plum night ground, lantern orange accent, lamp green and solo purple as status
    TYPE Zen Maru Gothic 900/700/500
    LAYOUT tabs; room = 3D hall + seat/timer panel (stacked on phones); records, exams and settings share the frame */
-:root{color-scheme:dark;--bg:#1d1530;--card:#281e3c;--card2:#33264d;--line:rgba(244,236,255,.1);--ink:#f4ecff;--soft:#b8acc9;--lamp:#ff9a4a;--lamp2:#ffc46b;--wax:#ffe2a8;--gold:#f2c14e;--on-lamp:#2a1608;--lamp-deep:#d9730d;--green:#7fd28f;--purple:#b48cff;--pink:#ff8fb0;--panel:rgba(30,22,47,.95);--chip:rgba(24,18,40,.9);--r-s:8px;--r-m:14px;--r-l:22px;--r-pill:999px;--fs-1:12px;--fs-2:13px;--fs-3:15px;--fs-4:17px;--fs-5:20px;--fs-6:26px;--fs-7:34px;--danger:#ff8a8a;--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:24px;--space-6:32px;--space-7:48px;--space-8:64px;--lh-tight:1.25;--lh-body:1.6;--sh-1:0 1px 2px rgba(0,0,0,.3),0 2px 8px rgba(0,0,0,.25);--sh-2:0 2px 4px rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.35);--sh-3:0 4px 8px rgba(0,0,0,.3),0 14px 40px rgba(0,0,0,.45);--sh-4:0 8px 16px rgba(0,0,0,.35),0 24px 60px rgba(0,0,0,.55);--z-stage:1;--z-hud:5;--z-tools:6;--z-bar:7;--z-panel:8;--z-toast:9;--z-travel:20;--z-sleep:50;--hit:44px;--bar-gap:86px;--t-fast:120ms;--t-base:200ms;--t-slow:320ms;--ease-out:cubic-bezier(.2,.8,.2,1)}
+:root{color-scheme:light;--bg:#f4e9d4;--card:#fffaf0;--card2:#f3e7cf;--line:rgba(110,72,40,.22);--ink:#4a3020;--soft:#6b513b;--lamp:#ff9a4a;--lamp2:#a3540a;--wax:#9a4f0c;--gold:#b98a1c;--on-lamp:#3a1d08;--lamp-deep:#d9730d;--green:#2c7340;--purple:#6a42b8;--pink:#c8507a;--panel:rgba(255,248,234,.97);--chip:rgba(255,248,234,.95);--edge:#8a6040;--ledge:#c9a87e;--sky:#1d1530;--lamp-ledge:#b85d18;--stitch:rgba(138,96,64,.35);--deco:#f4a6b8;--r-s:8px;--r-m:16px;--r-l:22px;--r-pill:999px;--fs-1:12px;--fs-2:13px;--fs-3:15px;--fs-4:17px;--fs-5:20px;--fs-6:26px;--fs-7:34px;--danger:#c0392b;--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:24px;--space-6:32px;--space-7:48px;--space-8:64px;--lh-tight:1.25;--lh-body:1.6;--sh-1:0 3px 0 var(--ledge),0 4px 10px rgba(40,20,10,.18);--sh-2:0 4px 0 var(--ledge),0 10px 24px rgba(40,20,10,.25);--sh-3:0 5px 0 var(--ledge),0 14px 34px rgba(40,20,10,.3);--sh-4:0 6px 0 var(--ledge),0 24px 60px rgba(20,10,5,.4);--z-stage:1;--z-hud:5;--z-tools:6;--z-bar:7;--z-panel:8;--z-toast:9;--z-travel:20;--z-sleep:50;--hit:44px;--bar-gap:86px;--t-fast:120ms;--t-base:200ms;--t-slow:320ms;--ease-out:cubic-bezier(.2,.8,.2,1)}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Maru Gothic","Hiragino Maru Gothic ProN",system-ui,sans-serif;overflow-x:clip;min-height:100svh}
@@ -47,18 +47,18 @@ main{max-width:1360px;margin:0 auto;padding:0 max(3vw,14px) 40px}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--lamp2);outline-offset:2px}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}
 @media (pointer:coarse){.tag{min-height:30px;padding:5px 10px!important}}
-.tag{position:absolute;left:0;top:0;pointer-events:auto;transform:translate(-50%,-100%);white-space:nowrap;border:0;cursor:pointer;font:inherit;font-size:var(--fs-2);line-height:1.3;padding:3px 9px;border-radius:var(--r-pill);background:var(--chip);color:#f4ecff;box-shadow:0 2px 8px rgba(0,0,0,.35);display:flex;gap:6px;align-items:center}
+.tag{position:absolute;left:0;top:0;pointer-events:auto;transform:translate(-50%,-100%);white-space:nowrap;border:0;cursor:pointer;font:inherit;font-size:var(--fs-2);line-height:1.3;padding:3px 9px;border-radius:var(--r-pill);background:var(--chip);color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.35);display:flex;gap:6px;align-items:center}
 .tag[hidden]{display:none}
-.people .live{color:var(--lamp2);font-size:var(--fs-1);font-weight:800;margin-left:4px}
+.people .live{color:var(--lamp2);font-size:var(--fs-1);font-weight:900;margin-left:4px}
 .tag i{width:8px;height:8px;border-radius:50%;flex:none}
 .tag.me{background:var(--lamp);color:var(--on-lamp);font-weight:700}
 .tag.real{background:var(--panel);border:1.5px solid var(--lamp2);font-weight:700;box-shadow:0 0 10px rgba(255,196,107,.35)}
-.tag .fl{margin-left:4px;font-size:1.05em}.tag b.you{letter-spacing:.06em}.tag b.brk{color:#9fe0a8;letter-spacing:.04em}
+.tag .fl{margin-left:4px;font-size:1.05em}.tag b.you{letter-spacing:.06em}.tag b.brk{color:var(--green);letter-spacing:.04em}
 .tag.big{font-size:var(--fs-3);padding:6px 12px;border-radius:var(--r-m);flex-direction:column;gap:0;align-items:flex-start;background:var(--chip);border:1px solid rgba(255,196,107,.5)}
 .tag.big.far{padding:4px 10px;font-size:var(--fs-2)}.tag.big.far b{font-size:var(--fs-2)}.tag.big.lock.far{opacity:.7}
-.tag.big b{font-size:var(--fs-3)}.tag.big span{font-size:var(--fs-2);color:#d8c8f0}.tag.big.lock{border-color:rgba(255,255,255,.18);opacity:.85}
+.tag.big b{font-size:var(--fs-3)}.tag.big span{font-size:var(--fs-2);color:var(--soft)}.tag.big.lock{border-color:rgba(255,255,255,.18);opacity:.85}
 .stage .prof{position:absolute;left:12px;top:44px;width:min(290px,calc(100% - 24px));background:var(--panel);border:1px solid var(--line);border-radius:var(--r-l);padding:14px 16px;color:var(--ink);box-shadow:0 10px 30px rgba(0,0,0,.4)}
-.prof .pacts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.prof .sb2{min-height:38px;border-radius:var(--r-m);padding:0 12px;border:1px solid var(--line);background:rgba(255,255,255,.08);color:inherit;font:inherit;font-size:var(--fs-2);font-weight:700;cursor:pointer}.prof .sb2.gift{background:var(--lamp);color:var(--on-lamp);border-color:var(--lamp)}.prof .pill2{display:inline-flex;align-items:center;min-height:38px;padding:0 12px;border-radius:var(--r-m);background:rgba(127,210,143,.18);color:#9fe0a8;font-size:var(--fs-2);font-weight:700}.prof .pnote{margin:10px 0 0;font-size:var(--fs-2);color:var(--soft)}
+.prof .pacts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.prof .sb2{min-height:38px;border-radius:var(--r-m);padding:0 12px;border:1px solid var(--line);background:rgba(255,255,255,.08);color:inherit;font:inherit;font-size:var(--fs-2);font-weight:700;cursor:pointer}.prof .sb2.gift{background:var(--lamp);color:var(--on-lamp);border-color:var(--lamp)}.prof .pill2{display:inline-flex;align-items:center;min-height:38px;padding:0 12px;border-radius:var(--r-m);background:rgba(127,210,143,.18);color:var(--green);font-size:var(--fs-2);font-weight:700}.prof .pnote{margin:10px 0 0;font-size:var(--fs-2);color:var(--soft)}
 .prof .x{position:absolute;right:8px;top:8px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(255,255,255,.08);color:inherit;cursor:pointer;font-size:var(--fs-4)}
 .prof .who{display:flex;gap:10px;align-items:center;margin-bottom:10px}.prof .av{width:38px;height:38px;border-radius:50%;flex:none;border:3px solid rgba(255,255,255,.2)}
 .prof .who b{font-size:var(--fs-4);display:block}.prof .who small{color:var(--soft);font-size:var(--fs-2)}
@@ -87,12 +87,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 .reward .rt{margin:0;font-size:var(--fs-3);color:var(--soft)}.reward .rm{margin:4px 0 0;font-size:var(--fs-4)}.reward .rm b{font-size:44px;color:var(--wax)}.reward .rs{display:inline-block;margin:6px 0 0;background:rgba(255,255,255,.08);border-radius:var(--r-pill);padding:2px 12px;font-size:var(--fs-2)}
 .reward .rglow{width:64px;height:64px;margin:-6px auto 6px;border-radius:50%;background:radial-gradient(circle,#fff3d6 0 18%,#ffc46b 30%,rgba(255,154,74,.0) 70%);animation:lampOn 1.4s ease-out both}
 @keyframes lampOn{0%{opacity:0;transform:scale(.4)}45%{opacity:1;transform:scale(1.25)}100%{opacity:1;transform:scale(1)}}
-.reward .rg{font-size:var(--fs-6);font-weight:800;margin:10px 0 12px;color:var(--lamp2)}.reward .rg span{font-size:var(--fs-3)}
-.reward .ru{margin:0 0 10px;font-weight:800;color:var(--green);line-height:1.35}.reward .ru small{display:block;font-size:var(--fs-1);color:var(--soft);font-weight:700}.reward .rn{margin:0 0 12px;text-align:left}.reward .rn p{margin:0 0 4px;font-size:var(--fs-2);display:flex;justify-content:space-between;gap:6px}.reward .rn span{color:var(--lamp2);font-weight:700}
+.reward .rg{font-size:var(--fs-6);font-weight:900;margin:10px 0 12px;color:var(--lamp2)}.reward .rg span{font-size:var(--fs-3)}
+.reward .ru{margin:0 0 10px;font-weight:900;color:var(--green);line-height:1.35}.reward .ru small{display:block;font-size:var(--fs-1);color:var(--soft);font-weight:700}.reward .rn{margin:0 0 12px;text-align:left}.reward .rn p{margin:0 0 4px;font-size:var(--fs-2);display:flex;justify-content:space-between;gap:6px}.reward .rn span{color:var(--lamp2);font-weight:700}
 .ubar{height:10px;border-radius:var(--r-pill);background:rgba(127,104,80,.25);overflow:hidden}.ubar i{display:block;height:100%;border-radius:var(--r-pill);background:linear-gradient(90deg,var(--lamp2),var(--lamp))}
 .bcard .ubar{margin:6px 0 2px;background:rgba(255,255,255,.12)}
 .tag .pin{display:inline-block;width:9px;height:9px;border-radius:50%;background:#58d06c;box-shadow:0 0 6px #58d06c;margin-right:5px;vertical-align:1px}
-.stage .places button.lock small{color:#d8c8f0}
+.stage .places button.lock small{color:var(--soft)}
 dialog.sheet{width:min(640px,94vw);max-height:84vh;border:1px solid var(--line);border-radius:var(--r-l);background:var(--card);color:var(--ink);padding:16px 18px}
 dialog.sheet::backdrop{background:rgba(10,6,20,.6)}
 .sheet .sh{display:flex;align-items:center;gap:12px}.sheet .sh h2{margin:0;font-size:var(--fs-5);flex:1}.sheet .close{width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.08);color:inherit;font-size:var(--fs-4);cursor:pointer}
@@ -102,7 +102,7 @@ dialog.sheet::backdrop{background:rgba(10,6,20,.6)}
 /* entering a room: a dotted night globe with desk lamps lit wherever people are focusing */
 .stage .travel{position:absolute;inset:0;z-index:20;display:grid;place-content:center;justify-items:center;gap:6px;background:radial-gradient(circle at 50% 42%,#2a2350,#0d0a1c 70%);transition:opacity .45s;text-align:center;padding:16px}
 .stage .travel.out{opacity:0}.stage .travel canvas{width:min(340px,70vw,50vh);height:auto;aspect-ratio:1}
-.stage .travel .tn{margin:8px 0 0;font-size:var(--fs-5);font-weight:800;color:var(--wax)}.stage .travel .tt{margin:0;color:var(--soft);font-size:var(--fs-3)}
+.stage .travel .tn{margin:8px 0 0;font-size:var(--fs-5);font-weight:900;color:var(--wax)}.stage .travel .tt{margin:0;color:var(--soft);font-size:var(--fs-3)}
 .stage .loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--soft);font-size:var(--fs-3);text-align:center;padding:20px}
 .btn,.tools button{border:1px solid var(--line);background:rgba(40,30,60,.88);border-radius:var(--r-pill);min-height:44px;padding:0 16px;font-weight:700;font-size:var(--fs-3);cursor:pointer}
 .btn.main{background:var(--lamp);color:#2a1206;border-color:var(--lamp);padding:0 24px}
@@ -132,7 +132,7 @@ dialog.sheet::backdrop{background:rgba(10,6,20,.6)}
 .chips button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .chips button:disabled{opacity:.4;cursor:default}
 label.f,p.f{display:block;font-size:var(--fs-2);color:var(--soft);margin:0 0 4px}
-input[type=text],input[type=number],input[type=date],select,textarea{width:100%;min-height:44px;font-size:var(--fs-4);background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:var(--r-m);padding:8px 12px}
+input[type=text],input[type=number],input[type=date],select,textarea{width:100%;min-height:44px;font-size:var(--fs-4);background:#fffdf8;color:var(--ink);border:2px solid var(--line);border-radius:var(--r-m);padding:8px 12px}
 textarea{min-height:110px;font-size:var(--fs-2);font-family:ui-monospace,monospace}
 .pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-bottom:8px}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
@@ -200,7 +200,7 @@ details.list summary{cursor:pointer;font-weight:700;font-size:var(--fs-3);min-he
 body.inroom>header{display:none}
 .ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:-5px}
 .stage .menu .ic,.more .ic{width:24px;height:24px}.stage .round .ic{width:22px;height:22px;vertical-align:middle}
-.chip.wallet .ic{width:15px;height:15px;margin-right:3px;vertical-align:-2px}.ic.fl-c{color:#ff7a4a}.ic.sp-c{color:var(--wax)}.ic.co-c{color:#cfd3dc}
+.chip.wallet .ic{width:15px;height:15px;margin-right:3px;vertical-align:-2px}.ic.fl-c{color:#ff7a4a}.ic.sp-c{color:var(--wax)}.ic.co-c{color:var(--soft)}
 .ic.cur{width:15px;height:15px;margin-right:2px;vertical-align:-2px}
 .ic.lk{width:14px;height:14px;margin-right:4px;vertical-align:-2px}.ic.cr{width:16px;height:16px;color:var(--gold);margin-right:3px;vertical-align:-2px}.big2 .ic.cr{width:28px;height:28px;vertical-align:-4px}
 #b-cam .ic{width:18px;height:18px;margin-right:6px;vertical-align:-4px}
@@ -209,7 +209,7 @@ body.inroom>header{display:none}
 .stage .bcard .rooms{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}.stage .bcard .rooms button{min-height:34px;border-radius:var(--r-s);padding:0 10px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:inherit;font:inherit;font-size:var(--fs-2);cursor:pointer}.stage .bcard .rooms button[aria-pressed=true]{background:var(--lamp);color:var(--on-lamp);border-color:var(--lamp)}.stage .bcard .rooms small{margin-left:4px;opacity:.8}
 .wthumb{width:50px;height:60px;display:block;margin:0 auto}
 .it small.short{color:var(--lamp2);font-weight:700}
-.clh{margin:12px 0 6px;font-size:var(--fs-3);color:var(--soft)}.it.on{outline:2px solid var(--lamp)}.big2{font-size:var(--fs-6);font-weight:800;text-align:center;margin:6px 0;color:var(--wax)}
+.clh{margin:12px 0 6px;font-size:var(--fs-3);color:var(--soft)}.it.on{outline:2px solid var(--lamp)}.big2{font-size:var(--fs-6);font-weight:900;text-align:center;margin:6px 0;color:var(--wax)}
 .qtop{display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.05);border-radius:var(--r-m);padding:8px 10px;margin:6px 0 10px}.qtop .tf{width:56px;height:56px;flex:none}.qtop p{margin:0;font-size:var(--fs-3)}
 .qch{display:flex;justify-content:space-between;align-items:baseline;margin:4px 0}.qch b{font-size:var(--fs-4)}.qch small{color:var(--soft)}
 .qtabs{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}.qtabs button{min-height:34px;border-radius:var(--r-pill);padding:0 12px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:inherit;font:inherit;font-size:var(--fs-2);cursor:pointer}.qtabs button[aria-pressed=true]{background:var(--lamp);color:var(--on-lamp);border-color:var(--lamp)}.qtabs button:disabled{opacity:.45}
@@ -217,8 +217,8 @@ body.inroom>header{display:none}
 .q .qbar{grid-column:1;height:8px;border-radius:var(--r-pill);background:rgba(255,255,255,.1);overflow:hidden}.q .qbar .fill{display:block;height:100%;max-width:none;background:linear-gradient(90deg,var(--lamp2),var(--lamp))}
 .q .rw{grid-row:1/3;grid-column:2;display:grid;gap:4px;justify-items:end}.q .rw em{font-style:normal;font-size:var(--fs-2);color:var(--wax);font-weight:700}
 .q .rw button,.qbonus button{white-space:nowrap;flex:none}
-.q .rw button{min-height:34px;border-radius:var(--r-m);padding:0 12px;border:0;background:var(--lamp);color:var(--on-lamp);font:inherit;font-weight:800;cursor:pointer}.q .done{color:#9fe0a8;font-size:var(--fs-2);font-weight:700}
-.qbonus{margin-top:10px;padding:10px 12px;border-radius:var(--r-m);background:rgba(255,196,107,.12);display:flex;justify-content:space-between;align-items:center;gap:8px}.qbonus button{min-height:38px;border-radius:var(--r-m);padding:0 14px;border:0;background:var(--lamp);color:var(--on-lamp);font:inherit;font-weight:800;cursor:pointer}.qbonus button:disabled{opacity:.45}
+.q .rw button{min-height:34px;border-radius:var(--r-m);padding:0 12px;border:0;background:var(--lamp);color:var(--on-lamp);font:inherit;font-weight:900;cursor:pointer}.q .done{color:var(--green);font-size:var(--fs-2);font-weight:700}
+.qbonus{margin-top:10px;padding:10px 12px;border-radius:var(--r-m);background:rgba(255,196,107,.12);display:flex;justify-content:space-between;align-items:center;gap:8px}.qbonus button{min-height:38px;border-radius:var(--r-m);padding:0 14px;border:0;background:var(--lamp);color:var(--on-lamp);font:inherit;font-weight:900;cursor:pointer}.qbonus button:disabled{opacity:.45}
 @media(max-width:600px){dialog.sheet::before,.stage .places::before,.stage .drawer::before{content:"";display:block;width:40px;height:5px;border-radius:3px;background:rgba(255,255,255,.25);margin:-4px auto 8px}}
 .calhead{display:flex;align-items:center;justify-content:space-between;margin:6px 0}.calhead b{font-size:var(--fs-4)}.calsum{margin:0 0 8px;color:var(--soft);font-size:var(--fs-3)}
 .calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.calgrid .w{font-size:var(--fs-2);text-align:center;color:var(--soft)}
@@ -227,7 +227,7 @@ body.inroom>header{display:none}
 .calgrid .d.l4{background:var(--lamp2);color:var(--on-lamp)}.calgrid .d.today{outline:2px solid var(--wax)}
 .stage .hud{position:absolute;top:10px;display:flex;gap:8px;z-index:6;align-items:center}.stage .hud.tl{left:12px;max-width:calc(100% - 130px)}.stage .hud.tright{right:12px}
 .stage .chip{border:1px solid var(--line);background:var(--chip);border-radius:var(--r-pill);padding:4px 14px;font-weight:700;font-size:var(--fs-3);color:var(--ink);cursor:pointer;min-height:42px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.stage .chip small{color:#9fe0a8;font-weight:700;margin-left:6px}
+.stage .chip small{color:var(--green);font-weight:700;margin-left:6px}
 .stage .round{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--chip);color:var(--ink);font-size:var(--fs-4);cursor:pointer}
 .stage .round[aria-pressed=false]{opacity:.55}
 .stage .hudL{position:absolute;left:12px;top:64px;width:min(340px,calc(100% - 24px));max-height:calc(100% - 140px);overflow:auto;display:grid;gap:10px;z-index:5}
@@ -251,21 +251,21 @@ body.inroom>header{display:none}
 #timer .durrow{display:flex;justify-content:space-between;align-items:baseline}#timer .durrow b{font-size:var(--fs-5);color:var(--wax)}
 #dur{width:100%;accent-color:var(--lamp2);margin:4px 0 10px;min-height:32px}
 .stage .hudL:has(#setup:not([hidden])) .card.tm{display:none}
-#timer .gainpv{margin:8px 0 2px;font-weight:800;color:var(--lamp2);font-size:var(--fs-3)}
+#timer .gainpv{margin:8px 0 2px;font-weight:900;color:var(--lamp2);font-size:var(--fs-3)}
 .stage .bcard{position:absolute;left:12px;bottom:76px;width:min(360px,calc(100% - 24px));background:var(--panel);border:1px solid var(--line);border-radius:var(--r-l);padding:14px 16px;z-index:8;box-shadow:0 14px 40px rgba(0,0,0,.45);animation:pop .25s ease-out}
 .stage .bcard h3{margin:0;font-size:var(--fs-5)}.stage .bcard .x{position:absolute;right:10px;top:10px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.08);color:inherit;cursor:pointer}
-.stage .bcard p{margin:2px 0;color:var(--soft);font-size:var(--fs-3)}.stage .bcard .live{color:#9fe0a8;font-weight:700}.stage .bcard .go{width:100%;margin-top:10px;min-height:48px;font-size:var(--fs-4)}
+.stage .bcard p{margin:2px 0;color:var(--soft);font-size:var(--fs-3)}.stage .bcard .live{color:var(--green);font-weight:700}.stage .bcard .go{width:100%;margin-top:10px;min-height:48px;font-size:var(--fs-4)}
 /* friends panel (same sheet as All places, on the right) */
 .stage .places.fr{left:auto;right:12px;width:min(380px,calc(100% - 24px))}
 .stage .round{position:relative}.stage .round .dot{position:absolute;right:4px;top:4px;width:10px;height:10px;border-radius:50%;background:#ff5a5a;border:2px solid #1a1328}
 .fr .me{background:rgba(255,255,255,.06);border-radius:var(--r-m);padding:10px 12px;margin-bottom:10px}.fr .me b{font-size:var(--fs-4);color:var(--wax)}.fr .me p{margin:4px 0;font-size:var(--fs-2);color:var(--soft)}
 .fr .row{display:flex;gap:6px;align-items:center;margin:6px 0}.fr .row input{flex:1;min-width:0;min-height:40px;border-radius:var(--r-m);border:1px solid var(--line);background:rgba(0,0,0,.25);color:inherit;padding:0 10px;font:inherit}
 .fr .sb{min-height:36px;border-radius:var(--r-m);padding:0 12px;border:1px solid var(--line);background:rgba(255,255,255,.08);color:inherit;font:inherit;font-size:var(--fs-2);font-weight:700;cursor:pointer;white-space:nowrap}.fr .sb.main{background:var(--lamp);color:var(--on-lamp);border-color:var(--lamp)}
-.fr h4{margin:14px 0 6px;font-size:var(--fs-2);color:var(--soft)}.fr .fm{font-size:var(--fs-2);margin:4px 0;min-height:1em;color:#9fe0a8}
+.fr h4{margin:14px 0 6px;font-size:var(--fs-2);color:var(--soft)}.fr .fm{font-size:var(--fs-2);margin:4px 0;min-height:1em;color:var(--green)}
 .fr .f{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid rgba(255,255,255,.08)}.fr .f i{width:12px;height:12px;border-radius:50%}
-.fr .f b{font-size:var(--fs-3)}.fr .f small{display:block;font-size:var(--fs-2);color:var(--soft)}.fr .f small.on{color:#9fe0a8}.fr .f .acts2{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.fr .f b{font-size:var(--fs-3)}.fr .f small{display:block;font-size:var(--fs-2);color:var(--soft)}.fr .f small.on{color:var(--green)}.fr .f .acts2{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
 .fr .tiny{background:none;border:0;color:var(--soft);font:inherit;font-size:var(--fs-2);text-decoration:underline;cursor:pointer;padding:2px}
-.tag.real.friend{border-color:#7fd28f;box-shadow:0 0 10px rgba(127,210,143,.45)}
+.tag.real.friend{border-color:var(--green);box-shadow:0 0 10px rgba(127,210,143,.45)}
 /* all places: a photo grid on the left (bottom sheet on phones) */
 .stage .places{position:absolute;left:12px;top:64px;bottom:76px;width:min(400px,calc(100% - 24px));overflow-y:auto;padding:12px;background:var(--panel);border-radius:var(--r-l);border:1px solid var(--line);z-index:8;animation:pop .2s ease-out}
 .stage .places h3{margin:0 0 10px;font-size:var(--fs-4);display:flex;justify-content:space-between;align-items:center}.stage .places h3 small{font-size:var(--fs-2);color:var(--soft);font-weight:700}
@@ -274,8 +274,8 @@ body.inroom>header{display:none}
 .stage .places button:hover{border-color:rgba(255,196,107,.7)}
 .ph{position:relative;display:block;aspect-ratio:16/10;background:linear-gradient(135deg,#4a3a6a,#2a2040);overflow:hidden}.ph img{width:100%;height:100%;object-fit:cover;display:block}
 .ph .em{position:absolute;left:6px;top:4px;font-size:var(--fs-5);filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
-.ph .lk{position:absolute;inset:0;display:grid;place-items:center;background:rgba(14,10,24,.55);font-size:var(--fs-6)}
-.stage .places b{font-size:var(--fs-2);padding:0 8px;line-height:1.3}.stage .places small{font-size:var(--fs-2);color:#9fe0a8;padding:0 8px}
+.ph .lk{position:absolute;inset:0;display:grid;place-items:center;background:rgba(255,248,234,.82);font-size:var(--fs-6);color:#4a3020}
+.stage .places b{font-size:var(--fs-2);padding:0 8px;line-height:1.3}.stage .places small{font-size:var(--fs-2);color:var(--green);padding:0 8px}
 .stage .bcard .ph{border-radius:var(--r-m);margin:-2px 0 8px}.stage .bcard .go2{width:100%;margin-top:8px;min-height:40px;font-size:var(--fs-3)}
 @media(max-width:600px){.stage .places{top:auto;left:8px;right:8px;width:auto;max-height:62%}}
 .stage .dock{position:absolute;left:12px;bottom:12px;display:flex;gap:8px;z-index:6}
@@ -425,6 +425,125 @@ dialog.cc canvas.ccp3{width:100%;height:auto;aspect-ratio:400/480;display:block}
 .stage:has(#coach:not([hidden])) .toast,.stage:has(#coach:not([hidden])) #hint{display:none}
 .stage:has(#hudL:not(.min) #setup:not([hidden])) .coach{left:auto;right:12px;transform:none}
 .stage:has(#sessBar:not([hidden])) .coach{bottom:calc(var(--bar-gap) + 66px)}
+
+/* ===== Cozy paper UI (2026-12-01): FocusTown / Animal Crossing traits as our own components =====
+   tokens: cream paper (--panel/--card), brown ink and edge, a solid "ledge" under every raised thing.
+   components: chunky buttons that press down, paper panels with a brown rim, round icon bar, name pills. */
+.btn,.chips button,.qtabs button,.stage .chip,.stage .tools.tools button,.fbbtn,.stage .bcard .mu,.stage .hudL .fold,.skins .sk,.items3 .it{
+  background:var(--card);color:var(--ink);border:2px solid var(--edge);box-shadow:0 3px 0 var(--ledge);font-weight:700;transition:transform var(--t-fast),box-shadow var(--t-fast)}
+.btn:active,.chips button:active,.qtabs button:active,.stage .chip:active,.stage .tools.tools button:active,.skins .sk:active{transform:translateY(3px);box-shadow:0 0 0 var(--ledge)}
+.btn.main,#b-start,#rwAgain,#b-sess{background:var(--lamp);color:var(--on-lamp);border-color:var(--lamp-ledge);box-shadow:0 4px 0 var(--lamp-ledge);font-weight:900}
+.btn.main:active{box-shadow:0 0 0 var(--lamp-ledge)}
+.btn.green{background:#7fd28f;color:#123a1c;border-color:#3f8a4f;box-shadow:0 3px 0 #3f8a4f}
+.chips button[aria-pressed=true],.qtabs button[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink);box-shadow:0 3px 0 #2a1a10}
+.btn:disabled,.chips button:disabled{opacity:.5;box-shadow:none}
+/* panels: paper with a brown rim */
+.stage .bcard,.stage .places,.stage .drawer,.stage .hudL .card,dialog.sheet,.reward,.stage .friends,#friends{background:var(--panel);color:var(--ink);border:2.5px solid var(--edge);box-shadow:var(--sh-3)}
+.stage .hudL .card{border-radius:var(--r-l)}
+dialog.sheet::backdrop{background:rgba(40,24,14,.45)}
+.sheet .close,.stage .bcard .x,.prof .x{background:var(--card);color:var(--ink);border:2px solid var(--edge);box-shadow:0 2px 0 var(--ledge)}
+/* the round icon bar */
+.stage .menu{background:var(--panel);border:2.5px solid var(--edge);box-shadow:var(--sh-2);border-radius:var(--r-l)}
+.stage .menu button{background:transparent;border:0;color:var(--ink);border-radius:var(--r-l)}
+.stage .menu button:hover{background:var(--card2)}
+.stage .menu b{color:var(--soft);font-weight:900}
+.stage .menu .ic{color:var(--edge)}
+/* top chips: place, wallet, friends, tools */
+.stage .chip,.stage .tools.tools button{border-radius:var(--r-pill)}
+.stage .chip.wallet{color:var(--ink)}
+.stage .chip small{color:var(--green)}
+/* 3D name tags read as little paper labels */
+.tag{background:var(--panel);color:var(--ink);border:2px solid var(--edge);box-shadow:0 2px 0 var(--ledge)}
+.tag.big{background:var(--panel);border:2px solid var(--edge)}
+.tag.big span{color:var(--soft)}
+.tag.me{background:var(--lamp);color:var(--on-lamp);border-color:var(--lamp-ledge)}
+.tag b.brk{color:var(--green)}
+/* toast / coach / hint as speech bubbles */
+.stage .toast{background:var(--panel);color:var(--ink);border:2px solid var(--edge);box-shadow:0 3px 0 var(--ledge)}
+.stage .coach{background:var(--panel);color:var(--ink);border:2.5px solid var(--edge);box-shadow:var(--sh-2)}
+.stage .hint{background:rgba(255,248,234,.92);color:var(--ink);border:1.5px solid var(--edge)}
+/* timer: big friendly digits */
+.stage .hudL .clock{color:var(--ink);font-weight:900;letter-spacing:.01em}
+#dur{accent-color:var(--lamp)}
+/* pages (records, exam, settings): paper on a warm desk */
+body{background:var(--bg)}
+.card{background:var(--card);border:2px solid var(--line);box-shadow:0 3px 0 rgba(110,72,40,.12)}
+input,select,textarea{background:#fffdf8;color:var(--ink);border:2px solid var(--line);border-radius:var(--r-m)}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
+header{background:var(--bg)}
+nav{background:var(--card2)}
+nav a{color:var(--soft)}
+nav a[aria-current=page]{background:var(--lamp);color:var(--on-lamp)}
+/* calendar: lamp levels on paper (text always dark) */
+.calgrid .d{background:var(--card2);color:var(--ink)}
+.calgrid .d.l1{background:#f3d9b0}.calgrid .d.l2{background:#f0bf7a}.calgrid .d.l3{background:#e9a04a}.calgrid .d.l4{background:var(--lamp)}
+.calgrid .d small,.calgrid .d.l1 small,.calgrid .d.l2 small{color:#5a3010}
+.calgrid .d.l1,.calgrid .d.l2,.calgrid .d.l3,.calgrid .d.l4{color:#3a1d08}
+.calgrid .d.l3,.calgrid .d.l4{box-shadow:none}
+.lk{background:rgba(255,248,234,.82);color:var(--ink);font-size:var(--fs-5)}
+.q .rw button{background:var(--card);color:var(--wax);border:2px solid var(--wax)}
+.reward{background:radial-gradient(120% 60% at 50% 0%,rgba(255,180,90,.28),rgba(255,180,90,0) 70%),var(--panel)!important;border:2.5px solid var(--edge)}
+.reward .rs{background:var(--card2);border:1.5px solid var(--line)}
+input::placeholder,textarea::placeholder{color:#9a8068}
+input:disabled,select:disabled,textarea:disabled{background:var(--card2);color:var(--soft)}
+.lk{color:#4a3020!important;text-shadow:0 1px 0 #fff}
+/* ---- timer & seat panel on the RIGHT (desktop / tablet); view tools move to the left under the chips ---- */
+@media(min-width:601px){
+ .stage .hudL{left:auto;right:12px;top:64px}
+ .stage .hudL.min{right:12px}
+ .stage .tools.tools{right:auto!important;left:12px!important;top:64px;justify-items:start}
+ .stage:has(#hudL:not(.min) #setup:not([hidden])) .coach{right:auto;left:12px}
+}
+/* ---- cuter: stitched edges, pastel icon buttons, a little alarm-clock timer ---- */
+.stage .hudL .card,dialog.sheet{position:relative}
+.stage input,.stage select,.stage textarea{background:#fffdf8;color:var(--ink)}
+.stage .bcard::after,.stage .hudL .card::after,dialog.sheet::after,.reward::after,.stage .menu::after{content:"";position:absolute;inset:5px;border:1.5px dashed var(--stitch);border-radius:calc(var(--r-l) - 5px);pointer-events:none}
+.stage .menu::after{border-radius:calc(var(--r-l) - 5px)}
+.stage .menu button>span{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--c,#f6dcb8);box-shadow:inset 0 -3px 0 rgba(0,0,0,.08);transition:transform var(--t-fast) var(--ease-out)}
+.stage .menu button:hover>span{transform:translateY(-2px) rotate(-6deg)}
+.stage .menu button:nth-child(1){--c:#ffd9b0}.stage .menu button:nth-child(2){--c:#cfe9c4}.stage .menu button:nth-child(3){--c:#fbd3dc}
+.stage .menu button:nth-child(4){--c:#d6e4fb}.stage .menu button:nth-child(5){--c:#ffe6a6}.stage .menu button:nth-child(6){--c:#e6dcf6}
+.stage .menu .ic{color:#6b4a2e;width:20px;height:20px}
+.stage .hudL .clock{display:inline-block;background:#fff3dc;border:2.5px solid var(--edge);border-radius:var(--r-l);padding:2px 16px 0;box-shadow:inset 0 -4px 0 rgba(138,96,64,.15),0 3px 0 var(--ledge);color:#5a3418}
+.stage .hudL #phase{display:inline-block;background:var(--lamp);color:var(--on-lamp);border-radius:var(--r-pill);padding:2px 12px;font-weight:900}
+.stage .chip:first-child,.stage #placeChip{background:#fff3dc}
+.tag:not(.big){border-radius:12px 12px 12px 4px}
+.btn,.chips button,.qtabs button{border-radius:var(--r-m)}
+.btn.main{border-radius:var(--r-m)}
+@media(prefers-reduced-motion:reduce){.stage .menu button:hover>span{transform:none}}
+/* ---- colour themes (せってい → 画面の色). Same components, different paper ---- */
+:root[data-theme=sakura]{--bg:#fbe8ee;--card:#fff8fa;--card2:#fce3ea;--panel:rgba(255,248,250,.97);--chip:rgba(255,248,250,.95);--ink:#5a2a3a;--soft:#7d4f5f;--edge:#c27089;--ledge:#efb6c6;--line:rgba(194,112,137,.25);
+  --lamp:#ff8fb1;--on-lamp:#4a1024;--lamp-ledge:#d0587c;--lamp2:#b0406a;--wax:#a83a62;--stitch:rgba(194,112,137,.45);--deco:#ffb3c7}
+:root[data-theme=lavender]{--bg:#efe8fb;--card:#fbf8ff;--card2:#ebe2fb;--panel:rgba(251,248,255,.97);--chip:rgba(251,248,255,.95);--ink:#3e2c5e;--soft:#62507f;--edge:#8f74c2;--ledge:#cdbdee;--line:rgba(143,116,194,.25);
+  --lamp:#b79cf4;--on-lamp:#241246;--lamp-ledge:#7c5cc4;--lamp2:#6a46b0;--wax:#6a3fb0;--stitch:rgba(143,116,194,.45);--deco:#c9b5ff}
+:root[data-theme=mint]{--bg:#e6f4ee;--card:#f8fffb;--card2:#dcf1e7;--panel:rgba(248,255,251,.97);--chip:rgba(248,255,251,.95);--ink:#24443a;--soft:#46665a;--edge:#5f9c86;--ledge:#acd8c6;--line:rgba(95,156,134,.25);
+  --lamp:#7fd6b4;--on-lamp:#0e3326;--lamp-ledge:#3f9a7a;--lamp2:#2c7a5c;--wax:#2b7558;--green:#1f6b45;--stitch:rgba(95,156,134,.45);--deco:#9fe3c9}
+/* little sparkles on panels and the reward card (decoration, hidden from screen readers by being CSS only) */
+.stage .bcard::before,.reward::before,dialog.sheet .sh::after{content:"✦";position:absolute;color:var(--deco);font-size:18px;line-height:1;pointer-events:none}
+.stage .bcard::before{right:16px;bottom:14px}
+.reward::before{left:18px;top:16px;font-size:22px}
+dialog.sheet .sh{position:relative}dialog.sheet .sh::after{right:58px;top:-2px;font-size:14px}
+.stage .menu .dot{background:var(--deco);border-color:var(--panel)}
+.stage .hudL #phase{background:var(--lamp);color:var(--on-lamp)}
+.stage .hudL .clock{background:var(--card);border-color:var(--edge);color:var(--ink);box-shadow:inset 0 -4px 0 var(--card2),0 3px 0 var(--ledge)}
+.chips button[aria-pressed=true],.qtabs button[aria-pressed=true]{background:var(--lamp);color:var(--on-lamp);border-color:var(--lamp-ledge);box-shadow:0 3px 0 var(--lamp-ledge)}
+.theme-pick{display:flex;gap:var(--space-2);flex-wrap:wrap}
+.theme-pick button{display:flex;align-items:center;gap:var(--space-2);min-height:var(--hit);padding:0 14px;border-radius:var(--r-m);border:2px solid var(--edge);background:var(--card);color:var(--ink);font:inherit;font-weight:700;box-shadow:0 3px 0 var(--ledge);cursor:pointer}
+.theme-pick button i{width:18px;height:18px;border-radius:50%;border:2px solid rgba(0,0,0,.15)}
+.theme-pick button[aria-pressed=true]{outline:3px solid var(--lamp);outline-offset:2px}
+/* ---- type & shape unification (2026-12-01): one family, weights 500/700/900 only, sizes from --fs-*, radii --r-s/m/l/pill ---- */
+body{font-weight:500}
+button,input,select,textarea{font:inherit}
+h1,h2,h3,h4{font-weight:900;line-height:var(--lh-tight)}
+p,li{line-height:var(--lh-body)}
+.btn,.chips button,.qtabs button,.q .rw button,.qbonus button,.sheet .close,.fbbtn,.stage .chip,.stage .tools.tools button{min-height:40px}
+.sheet .close{min-width:40px}
+@media (pointer:coarse),(max-width:768px){.btn,.chips button,.qtabs button,.q .rw button,.qbonus button,.sheet .close,.fbbtn,.stage .chip,.stage .tools.tools button{min-height:var(--hit)}.sheet .close{min-width:var(--hit)}}
+button[data-del],button[data-rm],.items li button{background:var(--card);color:var(--danger);border:2px solid currentColor;border-radius:var(--r-m);box-shadow:0 3px 0 var(--ledge);font-weight:700;padding:0 12px}
+header>.btn,header>.fbbtn{margin-left:0}
+.hdr-acts{display:flex;gap:var(--space-2)}
+/* the 3D stage keeps the night sky behind */
+.stage{background:var(--sky)}
 </style>
 </head>
 <body>
@@ -437,7 +556,7 @@ dialog.cc canvas.ccp3{width:100%;height:auto;aspect-ratio:400/480;display:block}
     <a href="#story" id="n-story" data-i="navStory">物語</a>
     <a href="#prefs" id="n-prefs" data-i="navPrefs">せってい</a>
   </nav>
-  <button type="button" class="fbbtn" id="b-cc" data-i="ccBtn">キャラ</button><button type="button" class="fbbtn" id="b-fb" data-i="fbBtn">感想を送る</button>
+  <div class="hdr-acts"><button type="button" class="fbbtn" id="b-cc" data-i="ccBtn">キャラ</button><button type="button" class="fbbtn" id="b-fb" data-i="fbBtn">感想を送る</button></div>
 </header>
 <main>
 <dialog class="sheet" id="shop"><div class="sh"><h2 data-i="mnStore">ストア</h2><span id="shopAk"></span><button type="button" class="close" aria-label="閉じる">✕</button></div><div class="qtabs" id="storeTabs"></div><div id="tabShop"><p class="note" data-i="shopHelp"></p><div class="items3" id="shopGrid"></div></div><div id="tabOther" hidden></div></dialog>
@@ -600,6 +719,7 @@ dialog.cc canvas.ccp3{width:100%;height:auto;aspect-ratio:400/480;display:block}
   <div class="card">
    <div class="row"><label for="dim" data-i="dimL">集中して60秒さわらないと画面を暗くする（電池の節約）</label><input type="checkbox" class="sw" id="dim"></div>
    <div class="row" style="margin-top:12px"><label for="lp" data-i="lowPower">かるいモード（画質を下げて動きを軽くする）</label><input type="checkbox" class="sw" id="lp"></div>
+   <p class="f" data-i="themeLabel" style="margin-top:12px">画面の色</p><div class="theme-pick" id="themePick"></div>
    <label class="f" for="look" data-i="lookLabel" style="margin-top:12px">画面の雰囲気</label><select id="look"><option value="retro" data-i="lookRetro">レトロ（ゲーム機のような粗い画面）</option><option value="clear" data-i="lookClear">くっきり</option></select>
    <div class="row" style="margin-top:12px"><label for="react" data-i="react">集中中にほかのアプリを見たら記録する</label><input type="checkbox" class="sw" id="react"></div>
   </div>
@@ -687,7 +807,7 @@ lang:"言語",nick:"街での表示名",dreamLabel:"あなたの夢（プロフ�
 occNow:"いまの{m}",occSubN:"/ {c}席・{f}人が集中中",zTrWin:"窓側",zTrAisle:"通路側",seatTrWin:"列車・窓側 {n}",seatTrAisle:"列車・通路側 {n}",zCfWin:"窓ぎわカウンター",zCfTable:"テーブル",seatCfWin:"カフェ・カウンター {n}",seatCfTable:"カフェ・テーブル {n}",
 zLtSea:"海側",zLtCity:"街側",seatLtSea:"展望室・海側 {n}",seatLtCity:"展望室・街側 {n}",zObIn:"内側の輪",zObOut:"外側の輪",seatObIn:"天文台・内側 {n}",seatObOut:"天文台・外側 {n}",
 zGhA:"手前のテーブル",zGhB:"まんなかのテーブル",zGhC:"奥のテーブル",seatGhA:"温室・手前 {n}",seatGhB:"温室・まんなか {n}",seatGhC:"温室・奥 {n}",zWaFront:"前の列",zWaBack:"後ろの列",seatWaFront:"和室・前 {n}",seatWaBack:"和室・後ろ {n}",
-zRfView:"夜景カウンター",zRfTable:"テーブル",seatRfView:"屋上・カウンター {n}",seatRfTable:"屋上・テーブル {n}",zNsFront:"前の列",zNsBack:"後ろの列",seatNsFront:"自習室・前 {n}",seatNsBack:"自習室・後ろ {n}",mapGrandSub2:"",mapMy:"マイホーム",mapMySub:"家と庭・自分の机",akari:"あかり",shop:"ショップ",inv:"もちもの",shopHelp:"勉強した1分で1あかり。最後まで集中すると、さらに10あかり。買ったものは、すぐに置けます。",invEmpty:"もちものは空です。ショップで買ってみよう",rwTitle:"おつかれさま！",rwMin:"分 集中しました",rwGo:"マイホームで使う",myPlace:"置く場所をタップ",myMove:"新しい場所をタップ",rot:"回す",move:"動かす",stash:"しまう",cancel:"やめる",done:"とじる",myHint:"ドラッグで回転・「机に座る」で勉強・ものをタップで編集",m_placed:"{n}を置いたよ。いい感じ！",m_noRoom:"そこには置けないみたい。ほかの場所を選んでね",it_sofa:"ソファ",it_armchair:"ひとりがけソファ",it_bed:"ベッド",it_shelf:"飾り棚",it_floorlamp:"スタンドライト",it_lowtable:"ローテーブル",it_cactus:"サボテン",it_rug:"ラグ",it_frame:"写真立て",it_crate:"野菜のかご",it_ctable:"カフェテーブル",it_hydrant:"消火栓",it_watertower:"給水塔",it_path:"石だたみ",it_flower:"花だん",it_bush:"いけがき",it_fence:"木のさく",it_tree:"木",it_sakura:"桜",it_lamp:"街灯",it_vending:"自販機",it_bench:"ベンチ",it_desk:"外の勉強机",it_pond:"池",it_fountain:"噴水",it_statue:"灯り精の像",it_house:"小さな家",it_cafe:"カフェ",it_books:"本屋",it_clock:"時計塔",inRoom:"この部屋にいる人（{n}人）",you:"あなた",pfTask:"いまやっていること",pfDream:"夢",pfNoDream:"まだ書いていません",pfMyDream:"設定で夢を書くと、ここに出ます",pfStreak:"連続日数",pfHours:"合計時間",pfSess:"回数",pfMember:"利用者",pfSample:"サンプル",pfTab:"別タブ",lbFocus:"{m}分",lbBreak:"休憩中",lbIdle:"待機中",lbSolo:"ひとり札",cityLib:"中央図書館",cityClass:"放課後の教室",cityTrain:"夜行列車ほしぞら号",cityCafe:"カフェ・よあけ",cityTower:"大灯台",cityPeople:"{n}人が勉強中",cityLocked:"第{c}章で開きます",citySoon:"近日オープン",cityTowerSub:"物語を読む",cityHint:"矢印キー・地面タップで歩く／建物にふれると中へ",dreams:"第一志望に合格する|医者になる|英検準1級をとる|看護師になる|留学する|先生になる|宅建に一発合格|エンジニアになる|毎日2時間勉強する|薬剤師になる|弁護士になる|デザイナーになる",color:"服の色",dimL:"集中して60秒さわらないと画面を暗くする（電池の節約）",lowPower:"かるいモード（画質を下げて動きを軽くする）",clSkin:"コーデ（スキン）",clSkinNote:"勉強するとスキンが手に入ります。まだのスキンも試着できます",clSkinNone:"いつもの服",clTry:"試着する",clReset:"リセット",clSave:"このコーデを保存",clSaved:"コーデを保存しました",clLooks:"マイコーデ",clLooksNone:"気に入った組み合わせを保存できます（3つまで）",clLookName:"マイコーデ{n}",clColor:"色",clFromSkin:"「{n}」で解放",rwAgain:"もう1回集中する",rwRest:"休憩する",rwNextSkin:"次のスキン",rwLeftSess:"あと{n}回",rwLeftDays:"あと{n}日",clTryMsg:"試着中です。条件を満たすとずっと着られます",clNeedMin:"合計{n}時間で解放（いま{h}時間）",clNeedSess:"{n}回の勉強で解放（いま{h}回）",clNeedStreak:"{n}日連続で解放（いま{h}日）",lookLabel:"画面の雰囲気",lookRetro:"レトロ（ゲーム機のような粗い画面）",lookClear:"くっきり",react:"集中中にほかのアプリを見たら記録する",sleepTap:"集中中。タップでもどる",
+zRfView:"夜景カウンター",zRfTable:"テーブル",seatRfView:"屋上・カウンター {n}",seatRfTable:"屋上・テーブル {n}",zNsFront:"前の列",zNsBack:"後ろの列",seatNsFront:"自習室・前 {n}",seatNsBack:"自習室・後ろ {n}",mapGrandSub2:"",mapMy:"マイホーム",mapMySub:"家と庭・自分の机",akari:"あかり",shop:"ショップ",inv:"もちもの",shopHelp:"勉強した1分で1あかり。最後まで集中すると、さらに10あかり。買ったものは、すぐに置けます。",invEmpty:"もちものは空です。ショップで買ってみよう",rwTitle:"おつかれさま！",rwMin:"分 集中しました",rwGo:"マイホームで使う",myPlace:"置く場所をタップ",myMove:"新しい場所をタップ",rot:"回す",move:"動かす",stash:"しまう",cancel:"やめる",done:"とじる",myHint:"ドラッグで回転・「机に座る」で勉強・ものをタップで編集",m_placed:"{n}を置いたよ。いい感じ！",m_noRoom:"そこには置けないみたい。ほかの場所を選んでね",it_sofa:"ソファ",it_armchair:"ひとりがけソファ",it_bed:"ベッド",it_shelf:"飾り棚",it_floorlamp:"スタンドライト",it_lowtable:"ローテーブル",it_cactus:"サボテン",it_rug:"ラグ",it_frame:"写真立て",it_crate:"野菜のかご",it_ctable:"カフェテーブル",it_hydrant:"消火栓",it_watertower:"給水塔",it_path:"石だたみ",it_flower:"花だん",it_bush:"いけがき",it_fence:"木のさく",it_tree:"木",it_sakura:"桜",it_lamp:"街灯",it_vending:"自販機",it_bench:"ベンチ",it_desk:"外の勉強机",it_pond:"池",it_fountain:"噴水",it_statue:"灯り精の像",it_house:"小さな家",it_cafe:"カフェ",it_books:"本屋",it_clock:"時計塔",inRoom:"この部屋にいる人（{n}人）",you:"あなた",pfTask:"いまやっていること",pfDream:"夢",pfNoDream:"まだ書いていません",pfMyDream:"設定で夢を書くと、ここに出ます",pfStreak:"連続日数",pfHours:"合計時間",pfSess:"回数",pfMember:"利用者",pfSample:"サンプル",pfTab:"別タブ",lbFocus:"{m}分",lbBreak:"休憩中",lbIdle:"待機中",lbSolo:"ひとり札",cityLib:"中央図書館",cityClass:"放課後の教室",cityTrain:"夜行列車ほしぞら号",cityCafe:"カフェ・よあけ",cityTower:"大灯台",cityPeople:"{n}人が勉強中",cityLocked:"第{c}章で開きます",citySoon:"近日オープン",cityTowerSub:"物語を読む",cityHint:"矢印キー・地面タップで歩く／建物にふれると中へ",dreams:"第一志望に合格する|医者になる|英検準1級をとる|看護師になる|留学する|先生になる|宅建に一発合格|エンジニアになる|毎日2時間勉強する|薬剤師になる|弁護士になる|デザイナーになる",color:"服の色",dimL:"集中して60秒さわらないと画面を暗くする（電池の節約）",lowPower:"かるいモード（画質を下げて動きを軽くする）",clSkin:"コーデ（スキン）",clSkinNote:"勉強するとスキンが手に入ります。まだのスキンも試着できます",clSkinNone:"いつもの服",clTry:"試着する",clReset:"リセット",clSave:"このコーデを保存",clSaved:"コーデを保存しました",clLooks:"マイコーデ",clLooksNone:"気に入った組み合わせを保存できます（3つまで）",clLookName:"マイコーデ{n}",clColor:"色",clFromSkin:"「{n}」で解放",rwAgain:"もう1回集中する",rwRest:"休憩する",rwNextSkin:"次のスキン",rwLeftSess:"あと{n}回",rwLeftDays:"あと{n}日",clTryMsg:"試着中です。条件を満たすとずっと着られます",clNeedMin:"合計{n}時間で解放（いま{h}時間）",clNeedSess:"{n}回の勉強で解放（いま{h}回）",clNeedStreak:"{n}日連続で解放（いま{h}日）",lookLabel:"画面の雰囲気",themeLabel:"画面の色",theme_cream:"クリーム",theme_sakura:"さくら",theme_lavender:"ラベンダー",theme_mint:"ミント",themeChanged:"画面の色を変えました",lookRetro:"レトロ（ゲーム機のような粗い画面）",lookClear:"くっきり",react:"集中中にほかのアプリを見たら記録する",sleepTap:"集中中。タップでもどる",
 backup:"バックアップ",backupHelp:"下の文字をコピーしてメモ等に保存してください。復元するときは貼り付けて「復元」を押します。",copy:"コピー",restore:"復元",
 copied:"コピーしました。",copyFail:"コピーできませんでした。文字を選んで手動でコピーしてください。",restored:"{n}件の記録を復元しました。",badBackup:"バックアップの形式が正しくありません。",defName:"灯し手",
 names:["みかん","しろくま","よる","ぽてと","あおい","こはる","ねこじた","すずめ","はるか","そら","もち","ゆず","かえで","りく","ひなた","つむぎ"],
@@ -737,7 +857,7 @@ lang:"Language / 言語",nick:"Name shown in the city",dreamLabel:"Your dream (s
 occNow:"The {m} right now",occSubN:"/ {c} seats · {f} focusing",zTrWin:"Window",zTrAisle:"Aisle",seatTrWin:"Train window {n}",seatTrAisle:"Train aisle {n}",zCfWin:"Window counter",zCfTable:"Tables",seatCfWin:"Café counter {n}",seatCfTable:"Café table {n}",
 zLtSea:"Sea side",zLtCity:"City side",seatLtSea:"Lookout sea side {n}",seatLtCity:"Lookout city side {n}",zObIn:"Inner ring",zObOut:"Outer ring",seatObIn:"Observatory inner {n}",seatObOut:"Observatory outer {n}",
 zGhA:"Front table",zGhB:"Middle table",zGhC:"Back table",seatGhA:"Greenhouse front {n}",seatGhB:"Greenhouse middle {n}",seatGhC:"Greenhouse back {n}",zWaFront:"Front rows",zWaBack:"Back rows",seatWaFront:"Tatami front {n}",seatWaBack:"Tatami back {n}",
-zRfView:"View counter",zRfTable:"Tables",seatRfView:"Rooftop counter {n}",seatRfTable:"Rooftop table {n}",zNsFront:"Front rows",zNsBack:"Back rows",seatNsFront:"Study hall front {n}",seatNsBack:"Study hall back {n}",mapGrandSub2:"",mapMy:"My City",mapMySub:"Decorate your own district",akari:"lights",shop:"Shop",inv:"Inventory",shopHelp:"Each minute you study earns 1 light. Finish a full session for 10 more. You can place what you buy right away.",invEmpty:"Nothing here yet. Try the shop.",rwTitle:"Nice work!",rwMin:"min focused",rwGo:"Spend at My Home",myPlace:"Tap where to place it",myMove:"Tap the new spot",rot:"Rotate",move:"Move",stash:"Put away",cancel:"Cancel",done:"Close",myHint:"Drag to rotate · tap an item to edit",m_placed:"Placed the {n}. Looks great!",m_noRoom:"That spot is taken. Try another one.",it_sofa:"Sofa",it_armchair:"Armchair",it_bed:"Bed",it_shelf:"Display shelf",it_floorlamp:"Floor lamp",it_lowtable:"Low table",it_cactus:"Cactus",it_rug:"Rug",it_frame:"Photo frame",it_crate:"Veggie crate",it_ctable:"Café table",it_hydrant:"Fire hydrant",it_watertower:"Water tower",it_path:"Stone path",it_flower:"Flower bed",it_bush:"Hedge",it_fence:"Wooden fence",it_tree:"Tree",it_sakura:"Cherry tree",it_lamp:"Street lamp",it_vending:"Vending machine",it_bench:"Bench",it_desk:"Outdoor desk",it_pond:"Pond",it_fountain:"Fountain",it_statue:"Lamp sprite statue",it_house:"Little house",it_cafe:"Café",it_books:"Bookshop",it_clock:"Clock tower",inRoom:"In this room ({n})",you:"You",pfTask:"Working on",pfDream:"Dream",pfNoDream:"Not written yet",pfMyDream:"Write your dream in Settings and it shows here",pfStreak:"Day streak",pfHours:"Total hours",pfSess:"Sessions",pfMember:"Member",pfSample:"Sample",pfTab:"Other tab",lbFocus:"{m}m",lbBreak:"Break",lbIdle:"Idle",lbSolo:"Solo",cityLib:"Central Library",cityClass:"After-school Classroom",cityTrain:"Night Train Hoshizora",cityCafe:"Cafe Yoake",cityTower:"Great Lighthouse",cityPeople:"{n} studying",cityLocked:"Opens in Chapter {c}",citySoon:"Opening soon",cityTowerSub:"Read the story",cityHint:"Arrow keys, WASD or tap the ground to walk · touch a building to go in",dreams:"Get into my first-choice school|Become a doctor|Pass Eiken Pre-1|Become a nurse|Study abroad|Become a teacher|Pass the real-estate exam|Become an engineer|Study 2 hours a day|Become a pharmacist|Become a lawyer|Become a designer",color:"Clothes colour",dimL:"Darken the screen after 60s untouched while focusing (saves battery)",lowPower:"Light mode (lower 3D quality)",clSkin:"Outfits (skins)",clSkinNote:"Study to earn skins. You can try locked ones on",clSkinNone:"Everyday clothes",clTry:"Try on",clReset:"Reset",clSave:"Save this look",clSaved:"Look saved",clLooks:"My looks",clLooksNone:"Save up to 3 favourite looks",clLookName:"Look {n}",clColor:"Colour",clFromSkin:"Unlocked by “{n}”",rwAgain:"Focus again",rwRest:"Take a break",rwNextSkin:"Next skin",rwLeftSess:"{n} more",rwLeftDays:"{n} more days",clTryMsg:"Trying on. Meet the goal to keep it",clNeedMin:"Unlocks at {n} h total (now {h} h)",clNeedSess:"Unlocks after {n} sessions (now {h})",clNeedStreak:"Unlocks at a {n}-day streak (now {h})",lookLabel:"Screen look",lookRetro:"Retro (handheld-style pixels)",lookClear:"Sharp",react:"Record when I leave for other apps while focusing",sleepTap:"Focusing. Tap to return",
+zRfView:"View counter",zRfTable:"Tables",seatRfView:"Rooftop counter {n}",seatRfTable:"Rooftop table {n}",zNsFront:"Front rows",zNsBack:"Back rows",seatNsFront:"Study hall front {n}",seatNsBack:"Study hall back {n}",mapGrandSub2:"",mapMy:"My City",mapMySub:"Decorate your own district",akari:"lights",shop:"Shop",inv:"Inventory",shopHelp:"Each minute you study earns 1 light. Finish a full session for 10 more. You can place what you buy right away.",invEmpty:"Nothing here yet. Try the shop.",rwTitle:"Nice work!",rwMin:"min focused",rwGo:"Spend at My Home",myPlace:"Tap where to place it",myMove:"Tap the new spot",rot:"Rotate",move:"Move",stash:"Put away",cancel:"Cancel",done:"Close",myHint:"Drag to rotate · tap an item to edit",m_placed:"Placed the {n}. Looks great!",m_noRoom:"That spot is taken. Try another one.",it_sofa:"Sofa",it_armchair:"Armchair",it_bed:"Bed",it_shelf:"Display shelf",it_floorlamp:"Floor lamp",it_lowtable:"Low table",it_cactus:"Cactus",it_rug:"Rug",it_frame:"Photo frame",it_crate:"Veggie crate",it_ctable:"Café table",it_hydrant:"Fire hydrant",it_watertower:"Water tower",it_path:"Stone path",it_flower:"Flower bed",it_bush:"Hedge",it_fence:"Wooden fence",it_tree:"Tree",it_sakura:"Cherry tree",it_lamp:"Street lamp",it_vending:"Vending machine",it_bench:"Bench",it_desk:"Outdoor desk",it_pond:"Pond",it_fountain:"Fountain",it_statue:"Lamp sprite statue",it_house:"Little house",it_cafe:"Café",it_books:"Bookshop",it_clock:"Clock tower",inRoom:"In this room ({n})",you:"You",pfTask:"Working on",pfDream:"Dream",pfNoDream:"Not written yet",pfMyDream:"Write your dream in Settings and it shows here",pfStreak:"Day streak",pfHours:"Total hours",pfSess:"Sessions",pfMember:"Member",pfSample:"Sample",pfTab:"Other tab",lbFocus:"{m}m",lbBreak:"Break",lbIdle:"Idle",lbSolo:"Solo",cityLib:"Central Library",cityClass:"After-school Classroom",cityTrain:"Night Train Hoshizora",cityCafe:"Cafe Yoake",cityTower:"Great Lighthouse",cityPeople:"{n} studying",cityLocked:"Opens in Chapter {c}",citySoon:"Opening soon",cityTowerSub:"Read the story",cityHint:"Arrow keys, WASD or tap the ground to walk · touch a building to go in",dreams:"Get into my first-choice school|Become a doctor|Pass Eiken Pre-1|Become a nurse|Study abroad|Become a teacher|Pass the real-estate exam|Become an engineer|Study 2 hours a day|Become a pharmacist|Become a lawyer|Become a designer",color:"Clothes colour",dimL:"Darken the screen after 60s untouched while focusing (saves battery)",lowPower:"Light mode (lower 3D quality)",clSkin:"Outfits (skins)",clSkinNote:"Study to earn skins. You can try locked ones on",clSkinNone:"Everyday clothes",clTry:"Try on",clReset:"Reset",clSave:"Save this look",clSaved:"Look saved",clLooks:"My looks",clLooksNone:"Save up to 3 favourite looks",clLookName:"Look {n}",clColor:"Colour",clFromSkin:"Unlocked by “{n}”",rwAgain:"Focus again",rwRest:"Take a break",rwNextSkin:"Next skin",rwLeftSess:"{n} more",rwLeftDays:"{n} more days",clTryMsg:"Trying on. Meet the goal to keep it",clNeedMin:"Unlocks at {n} h total (now {h} h)",clNeedSess:"Unlocks after {n} sessions (now {h})",clNeedStreak:"Unlocks at a {n}-day streak (now {h})",lookLabel:"Screen look",themeLabel:"Colours",theme_cream:"Cream",theme_sakura:"Sakura",theme_lavender:"Lavender",theme_mint:"Mint",themeChanged:"Colours changed",lookRetro:"Retro (handheld-style pixels)",lookClear:"Sharp",react:"Record when I leave for other apps while focusing",sleepTap:"Focusing. Tap to return",
 backup:"Backup",backupHelp:"Copy the text below and keep it somewhere safe. To restore, paste it back and press Restore.",copy:"Copy",restore:"Restore",
 copied:"Copied.",copyFail:"Could not copy. Select the text and copy it by hand.",restored:"Restored {n} sessions.",badBackup:"That backup is not in the right format.",defName:"Lamplighter",
 names:["Mika","Polar","Noct","Potato","Aoi","Koharu","Sora","Sparrow","Haru","Sky","Mochi","Yuzu","Maple","Riku","Hina","Tsumugi"],
@@ -2586,6 +2706,10 @@ $("nick").oninput=e=>{P.nick=e.target.value.trim().slice(0,12);saveP();Presence.
 $("dream").oninput=e=>{P.dream=e.target.value.trim().slice(0,30);saveP();clearTimeout(dreamT);dreamT=setTimeout(()=>Presence.profile?.(),800)};let dreamT=0;
 $("lp").onchange=e=>{P.lp=e.target.checked;saveP();Map3D.lowPower?.()};
 $("look").onchange=e=>{P.look=e.target.value;saveP();Map3D.lowPower?.()};
+/* colour themes: the same paper UI in cream / sakura / lavender / mint */
+const THEMES=[["cream","#f4e9d4"],["sakura","#ffb3c7"],["lavender","#c9b5ff"],["mint","#9fe3c9"]];
+const applyTheme=()=>{document.documentElement.dataset.theme=P.theme||"cream";const tp=$("themePick");if(tp)tp.innerHTML=THEMES.map(([k,c])=>`<button type="button" data-theme="${k}" aria-pressed="${(P.theme||"cream")===k}"><i style="background:${c}"></i>${esc(t("theme_"+k))}</button>`).join("")};
+$("themePick").onclick=e=>{const b=e.target.closest("[data-theme]");if(!b)return;P.theme=b.dataset.theme;saveP();applyTheme();msg("themeChanged")};applyTheme();
 $("react").onchange=e=>{P.react=e.target.checked;saveP()};
 $("ana").onchange=e=>{P.ana=e.target.checked;saveP();if(!P.ana)store.set("evq",[])};
 $("tester").onchange=e=>{const v=e.target.value.trim();P.tester=/^[A-Za-z0-9_-]{0,16}$/.test(v)?v:P.tester;e.target.value=P.tester;saveP()};

@@ -1387,8 +1387,8 @@ async function build3D(){
   const stage=$("stage");let renderer;
   const RETRO=(P.look||"retro")==="retro";
   try{renderer=new THREE.WebGLRenderer({antialias:!P.lp&&!RETRO,powerPreference:"low-power"})}catch(e){return fail()}
-  /* "レトロ" look (default): the 3D is drawn at about 400 px tall and enlarged without smoothing, like a handheld console screen; tags and panels stay sharp */
-  const retroRatio=()=>{const h=stage.clientHeight||600,w=stage.clientWidth||800;return Math.max(.34,Math.min(.75,Math.max(400/h,300/w)))};
+  /* "レトロ" look (default): the 3D is drawn at about 620 px tall and enlarged without smoothing, like a handheld console screen; tags and panels stay sharp */
+  const retroRatio=()=>{const h=stage.clientHeight||600,w=stage.clientWidth||800;return Math.max(.5,Math.min(1,Math.max(620/h,460/w)))};
   if(RETRO)renderer.domElement.classList.add("retro");
   renderer.setPixelRatio(RETRO?retroRatio():Math.min(devicePixelRatio||1,P.lp?1:1.5));renderer.outputColorSpace=THREE.SRGBColorSpace;
   renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=P.map==="class"?1.05:P.map==="bloom"&&!P.city&&!P.mine?.8:.98;
@@ -1758,8 +1758,8 @@ async function build3D(){
 float bayer(vec2 p){ivec2 q=ivec2(mod(p,4.));int i=q.x+q.y*4;float m[16]=float[16](0.,8.,2.,10.,12.,4.,14.,6.,3.,11.,1.,9.,15.,7.,13.,5.);return m[i]/16.-.47;}
 float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233))+uT)*43758.5453);}
 void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
- c.rgb+=(h(px)-.5)*.035;                               // fine grain
- float L=40.;c.rgb=floor(c.rgb*L+.5+bayer(px)*.9)/L;   // slight colour steps with ordered dither (handheld-screen feel)
+ c.rgb+=(h(px)-.5)*.018;                               // fine grain
+ float L=64.;c.rgb=floor(c.rgb*L+.5+bayer(px)*.6)/L;   // slight colour steps with ordered dither (handheld-screen feel)
  gl_FragColor=vec4(clamp(c.rgb,0.,1.),1.);}`});gp.material.toneMapped=false;composer.addPass(gp);Map3D.grain=gp}}
   const draw=()=>composer?composer.render():renderer.render(scene,camera);
   /* floating labels: building tags in the city, status tags over people in a room */

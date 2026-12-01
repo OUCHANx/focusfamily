@@ -16,7 +16,7 @@
    COLOUR plum night ground, lantern orange accent, lamp green and solo purple as status
    TYPE Zen Maru Gothic 900/700/500
    LAYOUT tabs; room = 3D hall + seat/timer panel (stacked on phones); records, exams and settings share the frame */
-:root{color-scheme:light;--bg:#f4e9d4;--card:#fffaf0;--card2:#f3e7cf;--line:rgba(110,72,40,.22);--ink:#4a3020;--soft:#6b513b;--lamp:#ff9a4a;--lamp2:#a3540a;--wax:#9a4f0c;--gold:#b98a1c;--on-lamp:#3a1d08;--lamp-deep:#d9730d;--green:#2c7340;--purple:#6a42b8;--pink:#c8507a;--panel:rgba(255,248,234,.97);--chip:rgba(255,248,234,.95);--edge:#8a6040;--ledge:#c9a87e;--sky:#1d1530;--lamp-ledge:#b85d18;--stitch:rgba(138,96,64,.35);--deco:#f4a6b8;--r-s:8px;--r-m:14px;--r-l:22px;--r-pill:999px;--fs-1:12px;--fs-2:13px;--fs-3:15px;--fs-4:17px;--fs-5:20px;--fs-6:26px;--fs-7:34px;--danger:#c0392b;--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:24px;--space-6:32px;--space-7:48px;--space-8:64px;--lh-tight:1.25;--lh-body:1.6;--sh-1:0 3px 0 var(--ledge),0 4px 10px rgba(40,20,10,.18);--sh-2:0 4px 0 var(--ledge),0 10px 24px rgba(40,20,10,.25);--sh-3:0 5px 0 var(--ledge),0 14px 34px rgba(40,20,10,.3);--sh-4:0 6px 0 var(--ledge),0 24px 60px rgba(20,10,5,.4);--z-stage:1;--z-hud:5;--z-tools:6;--z-bar:7;--z-panel:8;--z-toast:9;--z-travel:20;--z-sleep:50;--hit:44px;--bar-gap:86px;--t-fast:120ms;--t-base:200ms;--t-slow:320ms;--ease-out:cubic-bezier(.2,.8,.2,1)}
+:root{color-scheme:light;--bg:#f4e9d4;--card:#fffaf0;--card2:#f3e7cf;--line:rgba(110,72,40,.22);--ink:#4a3020;--soft:#6b513b;--lamp:#ff9a4a;--lamp2:#a3540a;--wax:#9a4f0c;--gold:#b98a1c;--on-lamp:#3a1d08;--lamp-deep:#d9730d;--green:#2c7340;--purple:#6a42b8;--pink:#c8507a;--panel:rgba(255,248,234,.97);--chip:rgba(255,248,234,.95);--edge:#8a6040;--ledge:#c9a87e;--sky:#1d1530;--lamp-ledge:#b85d18;--stitch:rgba(138,96,64,.35);--deco:#f4a6b8;--r-s:8px;--r-m:16px;--r-l:22px;--r-pill:999px;--fs-1:12px;--fs-2:13px;--fs-3:15px;--fs-4:17px;--fs-5:20px;--fs-6:26px;--fs-7:34px;--danger:#c0392b;--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:24px;--space-6:32px;--space-7:48px;--space-8:64px;--lh-tight:1.25;--lh-body:1.6;--sh-1:0 3px 0 var(--ledge),0 4px 10px rgba(40,20,10,.18);--sh-2:0 4px 0 var(--ledge),0 10px 24px rgba(40,20,10,.25);--sh-3:0 5px 0 var(--ledge),0 14px 34px rgba(40,20,10,.3);--sh-4:0 6px 0 var(--ledge),0 24px 60px rgba(20,10,5,.4);--z-stage:1;--z-hud:5;--z-tools:6;--z-bar:7;--z-panel:8;--z-toast:9;--z-travel:20;--z-sleep:50;--hit:44px;--bar-gap:86px;--t-fast:120ms;--t-base:200ms;--t-slow:320ms;--ease-out:cubic-bezier(.2,.8,.2,1)}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Maru Gothic","Hiragino Maru Gothic ProN",system-ui,sans-serif;overflow-x:clip;min-height:100svh}
@@ -49,7 +49,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 @media (pointer:coarse){.tag{min-height:30px;padding:5px 10px!important}}
 .tag{position:absolute;left:0;top:0;pointer-events:auto;transform:translate(-50%,-100%);white-space:nowrap;border:0;cursor:pointer;font:inherit;font-size:var(--fs-2);line-height:1.3;padding:3px 9px;border-radius:var(--r-pill);background:var(--chip);color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.35);display:flex;gap:6px;align-items:center}
 .tag[hidden]{display:none}
-.people .live{color:var(--lamp2);font-size:var(--fs-1);font-weight:800;margin-left:4px}
+.people .live{color:var(--lamp2);font-size:var(--fs-1);font-weight:900;margin-left:4px}
 .tag i{width:8px;height:8px;border-radius:50%;flex:none}
 .tag.me{background:var(--lamp);color:var(--on-lamp);font-weight:700}
 .tag.real{background:var(--panel);border:1.5px solid var(--lamp2);font-weight:700;box-shadow:0 0 10px rgba(255,196,107,.35)}
@@ -87,8 +87,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 .reward .rt{margin:0;font-size:var(--fs-3);color:var(--soft)}.reward .rm{margin:4px 0 0;font-size:var(--fs-4)}.reward .rm b{font-size:44px;color:var(--wax)}.reward .rs{display:inline-block;margin:6px 0 0;background:rgba(255,255,255,.08);border-radius:var(--r-pill);padding:2px 12px;font-size:var(--fs-2)}
 .reward .rglow{width:64px;height:64px;margin:-6px auto 6px;border-radius:50%;background:radial-gradient(circle,#fff3d6 0 18%,#ffc46b 30%,rgba(255,154,74,.0) 70%);animation:lampOn 1.4s ease-out both}
 @keyframes lampOn{0%{opacity:0;transform:scale(.4)}45%{opacity:1;transform:scale(1.25)}100%{opacity:1;transform:scale(1)}}
-.reward .rg{font-size:var(--fs-6);font-weight:800;margin:10px 0 12px;color:var(--lamp2)}.reward .rg span{font-size:var(--fs-3)}
-.reward .ru{margin:0 0 10px;font-weight:800;color:var(--green);line-height:1.35}.reward .ru small{display:block;font-size:var(--fs-1);color:var(--soft);font-weight:700}.reward .rn{margin:0 0 12px;text-align:left}.reward .rn p{margin:0 0 4px;font-size:var(--fs-2);display:flex;justify-content:space-between;gap:6px}.reward .rn span{color:var(--lamp2);font-weight:700}
+.reward .rg{font-size:var(--fs-6);font-weight:900;margin:10px 0 12px;color:var(--lamp2)}.reward .rg span{font-size:var(--fs-3)}
+.reward .ru{margin:0 0 10px;font-weight:900;color:var(--green);line-height:1.35}.reward .ru small{display:block;font-size:var(--fs-1);color:var(--soft);font-weight:700}.reward .rn{margin:0 0 12px;text-align:left}.reward .rn p{margin:0 0 4px;font-size:var(--fs-2);display:flex;justify-content:space-between;gap:6px}.reward .rn span{color:var(--lamp2);font-weight:700}
 .ubar{height:10px;border-radius:var(--r-pill);background:rgba(127,104,80,.25);overflow:hidden}.ubar i{display:block;height:100%;border-radius:var(--r-pill);background:linear-gradient(90deg,var(--lamp2),var(--lamp))}
 .bcard .ubar{margin:6px 0 2px;background:rgba(255,255,255,.12)}
 .tag .pin{display:inline-block;width:9px;height:9px;border-radius:50%;background:#58d06c;box-shadow:0 0 6px #58d06c;margin-right:5px;vertical-align:1px}
@@ -102,7 +102,7 @@ dialog.sheet::backdrop{background:rgba(10,6,20,.6)}
 /* entering a room: a dotted night globe with desk lamps lit wherever people are focusing */
 .stage .travel{position:absolute;inset:0;z-index:20;display:grid;place-content:center;justify-items:center;gap:6px;background:radial-gradient(circle at 50% 42%,#2a2350,#0d0a1c 70%);transition:opacity .45s;text-align:center;padding:16px}
 .stage .travel.out{opacity:0}.stage .travel canvas{width:min(340px,70vw,50vh);height:auto;aspect-ratio:1}
-.stage .travel .tn{margin:8px 0 0;font-size:var(--fs-5);font-weight:800;color:var(--wax)}.stage .travel .tt{margin:0;color:var(--soft);font-size:var(--fs-3)}
+.stage .travel .tn{margin:8px 0 0;font-size:var(--fs-5);font-weight:900;color:var(--wax)}.stage .travel .tt{margin:0;color:var(--soft);font-size:var(--fs-3)}
 .stage .loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--soft);font-size:var(--fs-3);text-align:center;padding:20px}
 .btn,.tools button{border:1px solid var(--line);background:rgba(40,30,60,.88);border-radius:var(--r-pill);min-height:44px;padding:0 16px;font-weight:700;font-size:var(--fs-3);cursor:pointer}
 .btn.main{background:var(--lamp);color:#2a1206;border-color:var(--lamp);padding:0 24px}
@@ -132,7 +132,7 @@ dialog.sheet::backdrop{background:rgba(10,6,20,.6)}
 .chips button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .chips button:disabled{opacity:.4;cursor:default}
 label.f,p.f{display:block;font-size:var(--fs-2);color:var(--soft);margin:0 0 4px}
-input[type=text],input[type=number],input[type=date],select,textarea{width:100%;min-height:44px;font-size:var(--fs-4);background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:var(--r-m);padding:8px 12px}
+input[type=text],input[type=number],input[type=date],select,textarea{width:100%;min-height:44px;font-size:var(--fs-4);background:#fffdf8;color:var(--ink);border:2px solid var(--line);border-radius:var(--r-m);padding:8px 12px}
 textarea{min-height:110px;font-size:var(--fs-2);font-family:ui-monospace,monospace}
 .pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-bottom:8px}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
@@ -209,7 +209,7 @@ body.inroom>header{display:none}
 .stage .bcard .rooms{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}.stage .bcard .rooms button{min-height:34px;border-radius:var(--r-s);padding:0 10px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:inherit;font:inherit;font-size:var(--fs-2);cursor:pointer}.stage .bcard .rooms button[aria-pressed=true]{background:var(--lamp);color:var(--on-lamp);border-color:var(--lamp)}.stage .bcard .rooms small{margin-left:4px;opacity:.8}
 .wthumb{width:50px;height:60px;display:block;margin:0 auto}
 .it small.short{color:var(--lamp2);font-weight:700}
-.clh{margin:12px 0 6px;font-size:var(--fs-3);color:var(--soft)}.it.on{outline:2px solid var(--lamp)}.big2{font-size:var(--fs-6);font-weight:800;text-align:center;margin:6px 0;color:var(--wax)}
+.clh{margin:12px 0 6px;font-size:var(--fs-3);color:var(--soft)}.it.on{outline:2px solid var(--lamp)}.big2{font-size:var(--fs-6);font-weight:900;text-align:center;margin:6px 0;color:var(--wax)}
 .qtop{display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.05);border-radius:var(--r-m);padding:8px 10px;margin:6px 0 10px}.qtop .tf{width:56px;height:56px;flex:none}.qtop p{margin:0;font-size:var(--fs-3)}
 .qch{display:flex;justify-content:space-between;align-items:baseline;margin:4px 0}.qch b{font-size:var(--fs-4)}.qch small{color:var(--soft)}
 .qtabs{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}.qtabs button{min-height:34px;border-radius:var(--r-pill);padding:0 12px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:inherit;font:inherit;font-size:var(--fs-2);cursor:pointer}.qtabs button[aria-pressed=true]{background:var(--lamp);color:var(--on-lamp);border-color:var(--lamp)}.qtabs button:disabled{opacity:.45}
@@ -217,8 +217,8 @@ body.inroom>header{display:none}
 .q .qbar{grid-column:1;height:8px;border-radius:var(--r-pill);background:rgba(255,255,255,.1);overflow:hidden}.q .qbar .fill{display:block;height:100%;max-width:none;background:linear-gradient(90deg,var(--lamp2),var(--lamp))}
 .q .rw{grid-row:1/3;grid-column:2;display:grid;gap:4px;justify-items:end}.q .rw em{font-style:normal;font-size:var(--fs-2);color:var(--wax);font-weight:700}
 .q .rw button,.qbonus button{white-space:nowrap;flex:none}
-.q .rw button{min-height:34px;border-radius:var(--r-m);padding:0 12px;border:0;background:var(--lamp);color:var(--on-lamp);font:inherit;font-weight:800;cursor:pointer}.q .done{color:var(--green);font-size:var(--fs-2);font-weight:700}
-.qbonus{margin-top:10px;padding:10px 12px;border-radius:var(--r-m);background:rgba(255,196,107,.12);display:flex;justify-content:space-between;align-items:center;gap:8px}.qbonus button{min-height:38px;border-radius:var(--r-m);padding:0 14px;border:0;background:var(--lamp);color:var(--on-lamp);font:inherit;font-weight:800;cursor:pointer}.qbonus button:disabled{opacity:.45}
+.q .rw button{min-height:34px;border-radius:var(--r-m);padding:0 12px;border:0;background:var(--lamp);color:var(--on-lamp);font:inherit;font-weight:900;cursor:pointer}.q .done{color:var(--green);font-size:var(--fs-2);font-weight:700}
+.qbonus{margin-top:10px;padding:10px 12px;border-radius:var(--r-m);background:rgba(255,196,107,.12);display:flex;justify-content:space-between;align-items:center;gap:8px}.qbonus button{min-height:38px;border-radius:var(--r-m);padding:0 14px;border:0;background:var(--lamp);color:var(--on-lamp);font:inherit;font-weight:900;cursor:pointer}.qbonus button:disabled{opacity:.45}
 @media(max-width:600px){dialog.sheet::before,.stage .places::before,.stage .drawer::before{content:"";display:block;width:40px;height:5px;border-radius:3px;background:rgba(255,255,255,.25);margin:-4px auto 8px}}
 .calhead{display:flex;align-items:center;justify-content:space-between;margin:6px 0}.calhead b{font-size:var(--fs-4)}.calsum{margin:0 0 8px;color:var(--soft);font-size:var(--fs-3)}
 .calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.calgrid .w{font-size:var(--fs-2);text-align:center;color:var(--soft)}
@@ -251,7 +251,7 @@ body.inroom>header{display:none}
 #timer .durrow{display:flex;justify-content:space-between;align-items:baseline}#timer .durrow b{font-size:var(--fs-5);color:var(--wax)}
 #dur{width:100%;accent-color:var(--lamp2);margin:4px 0 10px;min-height:32px}
 .stage .hudL:has(#setup:not([hidden])) .card.tm{display:none}
-#timer .gainpv{margin:8px 0 2px;font-weight:800;color:var(--lamp2);font-size:var(--fs-3)}
+#timer .gainpv{margin:8px 0 2px;font-weight:900;color:var(--lamp2);font-size:var(--fs-3)}
 .stage .bcard{position:absolute;left:12px;bottom:76px;width:min(360px,calc(100% - 24px));background:var(--panel);border:1px solid var(--line);border-radius:var(--r-l);padding:14px 16px;z-index:8;box-shadow:0 14px 40px rgba(0,0,0,.45);animation:pop .25s ease-out}
 .stage .bcard h3{margin:0;font-size:var(--fs-5)}.stage .bcard .x{position:absolute;right:10px;top:10px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.08);color:inherit;cursor:pointer}
 .stage .bcard p{margin:2px 0;color:var(--soft);font-size:var(--fs-3)}.stage .bcard .live{color:var(--green);font-weight:700}.stage .bcard .go{width:100%;margin-top:10px;min-height:48px;font-size:var(--fs-4)}
@@ -443,7 +443,7 @@ dialog.cc canvas.ccp3{width:100%;height:auto;aspect-ratio:400/480;display:block}
 dialog.sheet::backdrop{background:rgba(40,24,14,.45)}
 .sheet .close,.stage .bcard .x,.prof .x{background:var(--card);color:var(--ink);border:2px solid var(--edge);box-shadow:0 2px 0 var(--ledge)}
 /* the round icon bar */
-.stage .menu{background:var(--panel);border:2.5px solid var(--edge);box-shadow:var(--sh-2);border-radius:28px}
+.stage .menu{background:var(--panel);border:2.5px solid var(--edge);box-shadow:var(--sh-2);border-radius:var(--r-l)}
 .stage .menu button{background:transparent;border:0;color:var(--ink);border-radius:var(--r-l)}
 .stage .menu button:hover{background:var(--card2)}
 .stage .menu b{color:var(--soft);font-weight:900}
@@ -498,18 +498,18 @@ input:disabled,select:disabled,textarea:disabled{background:var(--card2);color:v
 .stage .hudL .card,dialog.sheet{position:relative}
 .stage input,.stage select,.stage textarea{background:#fffdf8;color:var(--ink)}
 .stage .bcard::after,.stage .hudL .card::after,dialog.sheet::after,.reward::after,.stage .menu::after{content:"";position:absolute;inset:5px;border:1.5px dashed var(--stitch);border-radius:calc(var(--r-l) - 5px);pointer-events:none}
-.stage .menu::after{border-radius:22px}
+.stage .menu::after{border-radius:calc(var(--r-l) - 5px)}
 .stage .menu button>span{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--c,#f6dcb8);box-shadow:inset 0 -3px 0 rgba(0,0,0,.08);transition:transform var(--t-fast) var(--ease-out)}
 .stage .menu button:hover>span{transform:translateY(-2px) rotate(-6deg)}
 .stage .menu button:nth-child(1){--c:#ffd9b0}.stage .menu button:nth-child(2){--c:#cfe9c4}.stage .menu button:nth-child(3){--c:#fbd3dc}
 .stage .menu button:nth-child(4){--c:#d6e4fb}.stage .menu button:nth-child(5){--c:#ffe6a6}.stage .menu button:nth-child(6){--c:#e6dcf6}
 .stage .menu .ic{color:#6b4a2e;width:20px;height:20px}
-.stage .hudL .clock{display:inline-block;background:#fff3dc;border:2.5px solid var(--edge);border-radius:20px;padding:2px 16px 0;box-shadow:inset 0 -4px 0 rgba(138,96,64,.15),0 3px 0 var(--ledge);color:#5a3418}
+.stage .hudL .clock{display:inline-block;background:#fff3dc;border:2.5px solid var(--edge);border-radius:var(--r-l);padding:2px 16px 0;box-shadow:inset 0 -4px 0 rgba(138,96,64,.15),0 3px 0 var(--ledge);color:#5a3418}
 .stage .hudL #phase{display:inline-block;background:var(--lamp);color:var(--on-lamp);border-radius:var(--r-pill);padding:2px 12px;font-weight:900}
 .stage .chip:first-child,.stage #placeChip{background:#fff3dc}
 .tag:not(.big){border-radius:12px 12px 12px 4px}
-.btn,.chips button,.qtabs button{border-radius:16px}
-.btn.main{border-radius:18px}
+.btn,.chips button,.qtabs button{border-radius:var(--r-m)}
+.btn.main{border-radius:var(--r-m)}
 @media(prefers-reduced-motion:reduce){.stage .menu button:hover>span{transform:none}}
 /* ---- colour themes (せってい → 画面の色). Same components, different paper ---- */
 :root[data-theme=sakura]{--bg:#fbe8ee;--card:#fff8fa;--card2:#fce3ea;--panel:rgba(255,248,250,.97);--chip:rgba(255,248,250,.95);--ink:#5a2a3a;--soft:#7d4f5f;--edge:#c27089;--ledge:#efb6c6;--line:rgba(194,112,137,.25);
@@ -528,9 +528,20 @@ dialog.sheet .sh{position:relative}dialog.sheet .sh::after{right:58px;top:-2px;f
 .stage .hudL .clock{background:var(--card);border-color:var(--edge);color:var(--ink);box-shadow:inset 0 -4px 0 var(--card2),0 3px 0 var(--ledge)}
 .chips button[aria-pressed=true],.qtabs button[aria-pressed=true]{background:var(--lamp);color:var(--on-lamp);border-color:var(--lamp-ledge);box-shadow:0 3px 0 var(--lamp-ledge)}
 .theme-pick{display:flex;gap:var(--space-2);flex-wrap:wrap}
-.theme-pick button{display:flex;align-items:center;gap:var(--space-2);min-height:var(--hit);padding:0 14px;border-radius:16px;border:2px solid var(--edge);background:var(--card);color:var(--ink);font:inherit;font-weight:700;box-shadow:0 3px 0 var(--ledge);cursor:pointer}
+.theme-pick button{display:flex;align-items:center;gap:var(--space-2);min-height:var(--hit);padding:0 14px;border-radius:var(--r-m);border:2px solid var(--edge);background:var(--card);color:var(--ink);font:inherit;font-weight:700;box-shadow:0 3px 0 var(--ledge);cursor:pointer}
 .theme-pick button i{width:18px;height:18px;border-radius:50%;border:2px solid rgba(0,0,0,.15)}
 .theme-pick button[aria-pressed=true]{outline:3px solid var(--lamp);outline-offset:2px}
+/* ---- type & shape unification (2026-12-01): one family, weights 500/700/900 only, sizes from --fs-*, radii --r-s/m/l/pill ---- */
+body{font-weight:500}
+button,input,select,textarea{font:inherit}
+h1,h2,h3,h4{font-weight:900;line-height:var(--lh-tight)}
+p,li{line-height:var(--lh-body)}
+.btn,.chips button,.qtabs button,.q .rw button,.qbonus button,.sheet .close,.fbbtn,.stage .chip,.stage .tools.tools button{min-height:40px}
+.sheet .close{min-width:40px}
+@media (pointer:coarse),(max-width:768px){.btn,.chips button,.qtabs button,.q .rw button,.qbonus button,.sheet .close,.fbbtn,.stage .chip,.stage .tools.tools button{min-height:var(--hit)}.sheet .close{min-width:var(--hit)}}
+button[data-del],button[data-rm],.items li button{background:var(--card);color:var(--danger);border:2px solid currentColor;border-radius:var(--r-m);box-shadow:0 3px 0 var(--ledge);font-weight:700;padding:0 12px}
+header>.btn,header>.fbbtn{margin-left:0}
+.hdr-acts{display:flex;gap:var(--space-2)}
 /* the 3D stage keeps the night sky behind */
 .stage{background:var(--sky)}
 </style>
@@ -545,7 +556,7 @@ dialog.sheet .sh{position:relative}dialog.sheet .sh::after{right:58px;top:-2px;f
     <a href="#story" id="n-story" data-i="navStory">物語</a>
     <a href="#prefs" id="n-prefs" data-i="navPrefs">せってい</a>
   </nav>
-  <button type="button" class="fbbtn" id="b-cc" data-i="ccBtn">キャラ</button><button type="button" class="fbbtn" id="b-fb" data-i="fbBtn">感想を送る</button>
+  <div class="hdr-acts"><button type="button" class="fbbtn" id="b-cc" data-i="ccBtn">キャラ</button><button type="button" class="fbbtn" id="b-fb" data-i="fbBtn">感想を送る</button></div>
 </header>
 <main>
 <dialog class="sheet" id="shop"><div class="sh"><h2 data-i="mnStore">ストア</h2><span id="shopAk"></span><button type="button" class="close" aria-label="閉じる">✕</button></div><div class="qtabs" id="storeTabs"></div><div id="tabShop"><p class="note" data-i="shopHelp"></p><div class="items3" id="shopGrid"></div></div><div id="tabOther" hidden></div></dialog>

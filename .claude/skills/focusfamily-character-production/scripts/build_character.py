@@ -832,6 +832,72 @@ def button_pin():   # Color Studio: a big sewing-button pin on the smock (seat s
 def earrings():   # Color Studio: small gold earrings under the ears (head space)
     return join([ball(f"er{g}", (g*.375, .0, EAR_Z - .1), (.025, .025, .025), 12) for g in (-1, 1)], "faceAccessory_earrings")
 
+
+# ---------- round 2: cargo leg, bear-slipper face, closet hats and glasses (v1 three.js sizes, head space, not head-scaled), Tomoru ----------
+def leg_cargo():   # trouser leg with a big patch pocket on the front of the thigh
+    l = leg(); l.name = "lc_leg"
+    p = rbox("lc_pk", (0, .09, -LEG*.42), (.1, .03, .09), .012)
+    flap = rbox("lc_fl", (0, .1, -LEG*.42 + .05), (.105, .034, .025), .008)
+    return join([l, p, flap], "leg_cargo")
+
+def slipper_face():   # eyes and nose on the bear slipper toe (shoe space)
+    return join([ball(f"sfe{g}", (g*.032, .145, .075), (.012, .008, .012), 8) for g in (-1, 1)] + [ball("sfn", (0, .162, .056), (.016, .01, .012), 8)], "slipper_face")
+
+# closet hats and glasses sized for the v2 head with hair (hair0: half-width .47, top .54–.6; face front y .34, eyes at z 0, x ±.17)
+def wear_beret():
+    b = ball("wb_b", (.05, -.02, .52), (.42, .4, .11), 28); b.rotation_euler = (0, math.radians(9), 0)
+    bpy.context.view_layer.objects.active = b; b.select_set(True); bpy.ops.object.transform_apply(rotation=True); b.select_set(False)
+    st = ball("wb_s", (.08, -.02, .64), (.025, .025, .035), 8)
+    return join([b, st], "wear_beret")
+
+def wear_knit():
+    d = lathe("wk_d", [(.0, .64), (.22, .62), (.38, .53), (.47, .4), (.5, .26), (.5, .2)], seg=32)
+    bpy.ops.mesh.primitive_torus_add(major_radius=.5, minor_radius=.055, major_segments=32, minor_segments=8, location=(0, 0, .21)); r = bpy.context.object; smooth(r, 0)
+    pom = ball("wk_p", (0, 0, .69), (.09, .09, .085), 14)
+    return join([d, r, pom], "wear_knit")
+
+def wear_straw():
+    br = lathe("ws_b", [(.36, .43), (.58, .405), (.6, .39), (.36, .41)], seg=40)
+    cr = lathe("ws_c", [(.0, .66), (.3, .66), (.36, .62), (.4, .42), (.0, .42)], seg=32)
+    bpy.ops.mesh.primitive_torus_add(major_radius=.392, minor_radius=.026, major_segments=32, minor_segments=6, location=(0, 0, .47)); band = bpy.context.object; smooth(band, 0)
+    return join([br, cr, band], "wear_straw")
+
+def wear_crown():
+    ring = lathe("wc_r", [(.2, .55), (.225, .55), (.23, .66), (.205, .66)], seg=32)
+    pts = []
+    for k in range(5):
+        a = k/5*2*math.pi; pts.append(ball(f"wc_p{k}", (math.sin(a)*.215, math.cos(a)*.215, .69), (.035, .035, .06), 10))
+        pts.append(ball(f"wc_j{k}", (math.sin(a)*.22, math.cos(a)*.22, .75), (.026, .026, .026), 8))
+    return join([ring] + pts, "wear_crown")
+
+def _lens(name, x, star=False):
+    if star:
+        bm = bmesh.new(); vs = []
+        for k in range(10):
+            r = .1 if k % 2 == 0 else .046; a = math.pi/2 + k*math.pi/5; vs.append(bm.verts.new((x + math.cos(a)*r, 0, math.sin(a)*r)))
+        bm.faces.new(vs); me = bpy.data.meshes.new(name); bm.to_mesh(me); o = link(me, name)
+        m = o.modifiers.new("t", "SOLIDIFY"); m.thickness = .016; apply(o, m); smooth(o, 0); return o
+    bpy.ops.mesh.primitive_torus_add(major_radius=.085, minor_radius=.014, major_segments=24, minor_segments=8, location=(x, 0, 0)); o = bpy.context.object
+    o.rotation_euler = (math.radians(90), 0, 0); bpy.ops.object.transform_apply(rotation=True); smooth(o, 0); return o
+
+def wear_glasses(star):
+    L = [_lens(f"wg{star}{g}", g*.17, star) for g in (-1, 1)] + [rbox(f"wgb{star}", (0, 0, .01), (.09, .014, .014), .005)]
+    for g in (-1, 1): L.append(rbox(f"wgt{star}{g}", (g*.27, -.12, .02), (.014, .26, .014), .005))   # temples back toward the ears
+    o = join(L, "wear_star" if star else "wear_round"); o.location = (0, .375, .05); bpy.context.view_layer.objects.active = o
+    bpy.ops.object.transform_apply(location=True); return o
+
+def tomoru():   # Tomoru: a small paper-lantern guide (ribbed cream body, dark caps, handle, two dot eyes, tiny hands)
+    body = lathe("tm_b", [(.0, -.2), (.1, -.2), (.17, -.14), (.2, -.04), (.2, .05), (.17, .14), (.1, .2), (.0, .2)], seg=32)
+    for v in body.data.vertices:   # soft paper ribs
+        a = math.atan2(v.co.y, v.co.x); r = math.hypot(v.co.x, v.co.y); f = 1 + .025*math.cos(a*12)
+        v.co.x *= f; v.co.y *= f
+    caps = [lathe(f"tm_c{k}", [(.0, z0), (.1, z0), (.105, z1), (.0, z1)], seg=24) for k, (z0, z1) in enumerate(((-.235, -.19), (.19, .235)))]
+    bpy.ops.mesh.primitive_torus_add(major_radius=.07, minor_radius=.012, major_segments=24, minor_segments=6, location=(0, 0, .29)); h = bpy.context.object
+    h.rotation_euler = (math.radians(90), 0, 0); bpy.ops.object.transform_apply(rotation=True); smooth(h, 0)
+    hands = [ball(f"tm_h{g}", (g*.21, .03, -.04), (.035, .035, .035), 10) for g in (-1, 1)]
+    eyes = [ball(f"tm_e{g}", (g*.065, .2, .03), (.024, .02, .032), 10) for g in (-1, 1)]
+    return join([body] + hands, "tomoru"), join(caps + [h], "tomoru_trim"), join(eyes, "tomoru_eyes")
+
 for _n, _f in (("top_cardigan", cardigan), ("top_collar", shirt_collar), ("top_hoodie", hoodie), ("hood_cat", hood_cat), ("bottom_shorts", shorts),
                ("shoes_boots", boots), ("full_space", spacesuit), ("back_pack", oxygen_pack), ("back_bag", bag), ("hand_book", book)):
     parts[_n] = _f(); parts[_n].name = _n
@@ -845,6 +911,10 @@ _a, _b = witch_hat(); parts["headwear_witch"] = _a; parts["headwear_witch_band"]
 for _n, _f in (("top_hoodie_cat", cat_pocket), ("shoes_sneakers", sneakers), ("badge_leaf", leaf_badge), ("neck_ribbon", ribbon),
                ("pin_button", button_pin), ("faceAccessory_earrings", earrings)):
     parts[_n] = _f(); parts[_n].name = _n
+for _n, _f in (("leg_cargo", leg_cargo), ("slipper_face", slipper_face), ("wear_beret", wear_beret), ("wear_knit", wear_knit), ("wear_straw", wear_straw),
+               ("wear_crown", wear_crown), ("wear_round", lambda: wear_glasses(False)), ("wear_star", lambda: wear_glasses(True))):
+    parts[_n] = _f(); parts[_n].name = _n
+_a, _b, _c = tomoru(); parts["tomoru"] = _a; parts["tomoru_trim"] = _b; parts["tomoru_eyes"] = _c
 _r = hood_cat(False)
 parts["headwear_rainhood"] = _r; _r.name = "headwear_rainhood"
 styles = {"hair0": leaf_short, "hair1": leaf_bob, "hair2": leaf_long, "hair3": leaf_bun, "hair4": hair_curly, "hair5": hair_loose,
@@ -878,7 +948,7 @@ for k in styles:  # hair: AO from itself and the head, roots a little darker tha
     bake_ao(parts[k], [parts[k], hd], strength=.32, root=lambda co: .92 + .08*min(1, max(0, (co.length - .33)/.12)))
 bake_ao(hd, [hd] + [parts[k] for k in ("hair0",)], strength=.0)  # head stays clean (face is a texture)
 for k in ("body", "hips", "arm", "hand", "leg", "shoe", "sole", "top_cardigan", "top_hoodie", "hood_cat", "bottom_shorts", "shoes_boots", "full_space", "back_pack", "back_bag", "hand_book", "helm_space", "helm_visor", "top_collar"): bake_ao(parts[k], [parts[k]], strength=.3)
-for k in [n for n in parts if n.startswith(("bottom_skirt", "headwear_cap", "neck_", "headwear_nightcap", "shoes_slippers", "bottom_overall", "headwear_bucket", "back_rucksack", "back_cape", "top_smock", "handheld_brush", "full_raincoat", "back_frogbag", "faceAccessory", "top_varsity", "headwear_witch", "headwear_rainhood", "top_hoodie_cat", "shoes_sneakers", "badge_leaf", "pin_button"))]: bake_ao(parts[k], [parts[k]], strength=.25)
+for k in [n for n in parts if n.startswith(("bottom_skirt", "headwear_cap", "neck_", "headwear_nightcap", "shoes_slippers", "bottom_overall", "headwear_bucket", "back_rucksack", "back_cape", "top_smock", "handheld_brush", "full_raincoat", "back_frogbag", "faceAccessory", "top_varsity", "headwear_witch", "headwear_rainhood", "top_hoodie_cat", "shoes_sneakers", "badge_leaf", "pin_button", "leg_cargo", "wear_", "tomoru"))]: bake_ao(parts[k], [parts[k]], strength=.25)
 
 parts["head"]["ff_leg"] = LEG; parts["head"]["ff_hs"] = HEAD_SCALE; parts["head"]["ff_hw"] = HW
 for ob in bpy.data.objects: ob.select_set(ob.name in parts)

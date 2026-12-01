@@ -13,7 +13,11 @@ await p.screenshot({path:path.join(OUT,'walk-1.png')});
 const shot=(await p.screenshot()).toString('base64');
 const cands=await p.evaluate(async b64=>{const im=new Image();im.src='data:image/png;base64,'+b64;await im.decode();const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);
   const d=g.getImageData(0,0,c.width,c.height).data,out=[];for(let y=Math.floor(c.height*.4);y<c.height*.72;y+=6)for(let x=Math.floor(c.width*.45);x<c.width*.66;x+=6){const i=(y*c.width+x)*4,r=d[i],gg=d[i+1],bb=d[i+2];if(gg>120&&gg>r*1.4&&gg>bb*1.2)out.push({x,y})}return out},shot);
-const pt=process.argv[3]?{x:+process.argv[3],y:+process.argv[4]}:cands[Math.floor(cands.length/2)];
+/* skip spots covered by a name tag or panel (tapping a tag opens a profile instead of walking) */
+const ok=await p.evaluate(cs=>cs.filter(c=>{const e=document.elementFromPoint(c.x,c.y);return e&&e.tagName==='CANVAS'&&![...document.querySelectorAll('.tag')].some(t=>{const r=t.getBoundingClientRect();return c.x>r.left-12&&c.x<r.right+12&&c.y>r.top-12&&c.y<r.bottom+40})}),cands);
+/* prefer the lowest green spot of the largest cluster (chair seats nearest the camera, away from people sitting behind) */
+const pool=(ok.length?ok:cands).slice().sort((a,b)=>b.y-a.y);
+const pt=process.argv[3]?{x:+process.argv[3],y:+process.argv[4]}:pool[Math.min(2,pool.length-1)];
 console.log('free chair at',pt);
 if(pt){await p.mouse.click(pt.x,pt.y);await W(600);await p.screenshot({path:path.join(OUT,'walk-2.png')});await W(7000);
   console.log('after tapping a chair: seat',await seat(),'start bar visible',await p.evaluate(()=>!document.getElementById('sessBar').hidden));await p.screenshot({path:path.join(OUT,'walk-3.png')})}

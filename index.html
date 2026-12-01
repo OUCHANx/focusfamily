@@ -1892,13 +1892,14 @@ async function build3D(){buildReady=false;
     mergeGeometries([cap(),fringe(),halfCyl(HR,HR+.01,.3,-.08,Math.PI*1.3)]),
     mergeGeometries([cap(),fringe(),halfCyl(HR,HR-.03,.62,-.24,Math.PI*1.05)]),
     mergeGeometries([cap(),fringe(),new THREE.SphereGeometry(.11,12,10).translate(0,.3,.1)])].map(HK);
+  for(let k=4;k<10;k++)HAIR.push(HAIR[k%4]);
   if(CG?.hair0)HAIR.splice(0,4,CG.hair0,CG.hair1,CG.hair2,CG.hair3);
   const hairs=HAIR.map(g=>inst(g,TM("#ffffff",{side:THREE.DoubleSide,emissive:"#241a20",roughness:.42})));
   /* closet: hats and glasses, drawn around the head centre */
   const WEAR_GEO={
-    beret:()=>mergeGeometries([new THREE.SphereGeometry(.31,22,12).scale(1.22,.36,1.18).rotateZ(.14).translate(.03,.345,.02),new THREE.CylinderGeometry(.02,.025,.06,8).translate(.04,.465,.02)]),
+    beret:()=>mergeGeometries([new THREE.SphereGeometry(.27,22,12).scale(1.18,.34,1.14).rotateZ(.14).translate(.03,.34,.02),new THREE.CylinderGeometry(.018,.022,.05,8).translate(.04,.445,.02)]),
     knit:()=>mergeGeometries([new THREE.SphereGeometry(.33,22,12,0,Math.PI*2,0,Math.PI*.5).scale(1.16,1.06,1.14).translate(0,.08,.0),new THREE.TorusGeometry(.33,.04,8,24).rotateX(Math.PI/2).scale(1.16,1,1.14).translate(0,.09,.0),new THREE.SphereGeometry(.075,10,8).translate(0,.47,.0)]),
-    straw:()=>mergeGeometries([new THREE.CylinderGeometry(.56,.57,.03,28).translate(0,.29,0),new THREE.CylinderGeometry(.28,.31,.18,22).translate(0,.39,0)]),
+    straw:()=>mergeGeometries([new THREE.CylinderGeometry(.46,.47,.03,28).translate(0,.3,0),new THREE.CylinderGeometry(.25,.28,.16,22).translate(0,.39,0)]),
     crown:()=>mergeGeometries([new THREE.CylinderGeometry(.19,.2,.1,16,1,true).translate(0,.42,0),...[0,1,2,3,4].map(k=>new THREE.ConeGeometry(.045,.1,6).translate(Math.sin(k/5*Math.PI*2)*.19,.52,Math.cos(k/5*Math.PI*2)*.19))]),
     round:()=>mergeGeometries([-.126,.126].map(x=>new THREE.TorusGeometry(.068,.011,6,18).translate(x,-.027,-.3)).concat([new THREE.BoxGeometry(.11,.012,.012).translate(0,-.02,-.305)])),
     star:()=>mergeGeometries([-.126,.126].map(x=>new THREE.CylinderGeometry(.08,.08,.012,5).rotateX(Math.PI/2).translate(x,-.027,-.3)).concat([new THREE.BoxGeometry(.11,.012,.012).translate(0,-.02,-.305)]))};
@@ -1940,7 +1941,7 @@ async function build3D(){buildReady=false;
   if(V2){const E=new THREE.BufferGeometry();
     bodies.geometry=V2.body;bodies.material=CH.clothMaterial({hq:HQ});
     V2.head.setAttribute("aFace",new THREE.InstancedBufferAttribute(new Float32Array(N),1).setUsage(THREE.DynamicDrawUsage));heads.geometry=V2.head;heads.material=CH.faceMaterial({hq:HQ});
-    HAIR.splice(0,4,V2.hair0,V2.hair1,V2.hair2,V2.hair3);hairs.forEach((m,k)=>{m.geometry=HAIR[k];m.material=CH.hairMaterial({hq:HQ});m.material.side=THREE.DoubleSide});
+    for(let k=0;k<10;k++)if(V2["hair"+k])HAIR[k]=V2["hair"+k];hairs.forEach((m,k)=>{m.geometry=HAIR[k];m.material=CH.hairMaterial({hq:HQ});m.material.side=THREE.DoubleSide});
     for(const m of[armsL,armsR]){m.geometry=V2.arm;m.material=CH.clothMaterial({hq:HQ})}
     handR.geometry=V2.hand;handL.geometry=V2.hand.clone().rotateY(Math.PI);
     for(const m of[ears,brows,whites,eyes,shine,mouths,cheeks])m.geometry=E;
@@ -2054,7 +2055,7 @@ async function build3D(){buildReady=false;
         const gone=meDressed||(eyeOn&&shot()==="eye"&&i===P.seat)||(thirdP&&i!==P.seat&&Math.hypot(s.x-cpos.x,s.z-cpos.z)<Math.max(1.6,dMe-.15));
         place(ears,i,s,0,hy,hz);ears.setColorAt(i,col.set(av?AV_SKIN[av.skin]:SKIN[(h>>>5)%5]));
         place(brows,i,s,0,hy+(brk?.012:0),hz);brows.setColorAt(i,col.set(av?AV_HC[av.hc]:hairCols[(h>>>8)%hairCols.length]).multiplyScalar(.42));
-        if(!gone){const m=hairs[hs],j=packN.get(m)||0;packN.set(m,j+1);place(m,j,s,0,hy,hz,1,1,1,tilt);m.setColorAt(j,col.set(av?AV_HC[av.hc]:hairCols[(h>>>8)%hairCols.length]));
+        if(!gone){const m=hairs[hs]||hairs[0],j=packN.get(m)||0;packN.set(m,j+1);place(m,j,s,0,hy,hz,1,1,1,tilt);m.setColorAt(j,col.set(av?AV_HC[av.hc]:hairCols[(h>>>8)%hairCols.length]));
           const [ha,gl]=wearOf(p,h);for(const k of[ha,gl])if(k&&wearM[k]){const w=wearM[k],jj=packN.get(w)||0;packN.set(w,jj+1);place(w,jj,s,0,hy,hz,1,1,1,tilt)}}
         if(V2){const st=av?(av.eyes||0):(h>>>13)%4,ex=hop?3:(blink||str)?1:lit?2:brk?4:0;heads.geometry.attributes.aFace.setX(i,st*CH.EXPR_N+ex)}
         const look=lit?-.015:0;place(whites,i,s,0,hy,hz);place(eyes,i,s,0,hy+look,hz,1,blink?.12:lit?.9:1,1);if(blink)hide(shine,i);else place(shine,i,s,0,hy+look,hz);
@@ -2974,7 +2975,7 @@ function renderAsk(){const el=$("ask"),done=sessions.length,days=Math.floor((Dat
   $("askGo").onclick=()=>{mark();openFb(k)};$("askNo").onclick=mark}
 
 /* ---------- character creator: shown once before you first walk into town, and from the キャラ button ---------- */
-function drawChibi(cv,av,cloth){const g=cv.getContext("2d"),W2=cv.width,H2=cv.height,s=W2/200;g.clearRect(0,0,W2,H2);g.save();g.scale(s,s);g.translate(0,12);
+function drawChibi(cv,av,cloth){av={...av,hair:[0,1,2,3,0,1,2,2,0,0][av.hair|0]??0};const g=cv.getContext("2d"),W2=cv.width,H2=cv.height,s=W2/200;g.clearRect(0,0,W2,H2);g.save();g.scale(s,s);g.translate(0,12);
   /* same look as in 3D: an oversized round head, simple oval eyes, small nose, stubby limbs with round hands and shoes */
   const hc=AV_HC[av.hc],sk=AV_SKIN[av.skin],E=(x,y,rx,ry,c)=>{g.fillStyle=c;g.beginPath();g.ellipse(x,y,rx,ry,0,0,7);g.fill()},RR=(x,y,w,h,r,c)=>{g.fillStyle=c;g.beginPath();g.roundRect(x,y,w,h,r);g.fill()};
   E(100,224,44,8,"rgba(0,0,0,.22)");

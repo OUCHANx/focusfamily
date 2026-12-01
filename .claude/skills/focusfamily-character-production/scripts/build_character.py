@@ -589,7 +589,7 @@ def bag():   # crossbody bag at the hip with a strap from the opposite shoulder
     return join([b, st], "back_bag")
 
 def book():   # leather-bound book held in front (body space, at the hands)
-    o = rbox("hand_book", (0, 0, 0), (.15, .035, .19), .012)   # held at the right hand (hip height, a little forward)
+    o = rbox("hand_book", (0, 0, 0), (.2, .045, .25), .014)   # held at the right hand (hip height, a little forward)
     o.rotation_euler = (math.radians(-10), 0, math.radians(-12)); o.location = (.27, .1, .5); bpy.context.view_layer.objects.active = o
     bpy.ops.object.transform_apply(location=True, rotation=True); return o
 
@@ -713,6 +713,125 @@ def star_pin():   # star hairpin above the left temple (head space)
     o.location = (.3, .2, .3); o.rotation_euler = (0, 0, math.radians(30)); bpy.context.view_layer.objects.active = o
     bpy.ops.object.transform_apply(location=True, rotation=True); smooth(o, 0); return o
 
+# ---------- more skin parts (docs/character/higgsfield-3d-list: hairstyles 6–11, cat pocket, sneakers, badge, ribbon, pin, earrings) ----------
+def _cap(name, back=True):
+    return lobes(name, [((0, -.01, .02), (.385, .345, .37))] + ([((0, -.14, -.1), (.29, .13, .14))] if back else [((0, -.15, -.04), (.27, .11, .1))]),
+                 [CUT_FACE, CUT_NECK] + CUT_EARS)
+
+def hair_curly():   # Campus Beat: short; the playful flicks sit low (temples, sides, nape) so a cap fits over the crown
+    cap = _cap("cap4"); L = []; _fringe(L, spread=1.05, end=20, lean=1.6); _crown(L)
+    for k, t in enumerate(range(-160, 181, 40)):
+        if abs(t) < 40: continue                      # face
+        g = 1 if k % 2 else -1
+        L.append(lock(f"k{k}", [(t, 34), (t + g*12, 12), (t + g*22, -6)], .15, th=.055, lift=.045, curl=-.07, out=.03))
+    for g in (-1, 1):
+        L.append(lock(f"x{g}", [(g*64, 40), (g*76, 18), (g*88, 0)], .13, th=.05, lift=.045, curl=-.08, out=.035))
+    return join([cap] + L, "hair4")
+
+def hair_loose():   # Moonlight: shoulder length, soft loose curls flipping outward at the tips
+    cap = _cap("cap5"); L = []; _fringe(L, end=16, lean=.4); _crown(L)
+    for g in (-1, 1):
+        for k, (t, dx, dy) in enumerate(((66, .38, .06), (104, .4, -.1), (140, .3, -.22))):
+            p0 = surf(g*t, 72, .045); p1 = surf(g*(t + 4), 8, .055)
+            L.append(lock(f"m{g}{k}", [p0, p1, V((g*dx, dy, -.36)), V((g*(dx + .07), dy, -.52)), V((g*(dx + .11), dy + .02, -.46))], .19, th=.065))
+    L.append(lock("m0", [surf(180, 76, .045), surf(180, 8, .055), V((0, -.37, -.38)), V((0, -.42, -.52)), V((0, -.46, -.46))], .24, th=.065))
+    return join([cap] + L, "hair5")
+
+def _braid(g):
+    """A plait from behind the ear down to the shoulder: alternating flattened beads + a tie and a soft tuft."""
+    B = []; start = V((g*.3, -.13, -.16))
+    for k in range(9):
+        u = k/8; c = start + V((g*.04*u, .07*u, -.05*k)); s = .085 - .02*u
+        off = (.012 if k % 2 else -.012)*g   # alternate the beads left/right so it reads as a plait
+        B.append(ball(f"br{g}{k}", c + V((off, 0, 0)), (s*1.05, s*.85, s*.75), 14))
+    end = start + V((g*.04, .07, -.05*9))
+    B.append(ball(f"bt{g}", end + V((0, 0, .02)), (.035, .035, .03), 12))
+    B.append(ball(f"bq{g}", end + V((0, 0, -.05)), (.05, .045, .06), 14))
+    return B
+
+def hair_braids():   # Forest Scout: two plaits from behind the ears
+    cap = _cap("cap6"); L = []; _fringe(L, end=14, lean=.6); _crown(L)
+    for g in (-1, 1):
+        L.append(lock(f"s{g}", [(g*60, 74), (g*72, 40), (g*84, 6)], .17, th=.055, lift=.045, curl=.03))
+        L += _braid(g)
+    return join([cap] + L, "hair6")
+
+def hair_wave():   # Spellbound / Color Studio: big soft waves a little past the shoulders
+    cap = _cap("cap7"); L = []; _fringe(L, spread=1.1, end=15, lean=.8); _crown(L)
+    for g in (-1, 1):
+        for k, (t, dx, dy) in enumerate(((68, .37, .07), (102, .39, -.09), (138, .31, -.22), (162, .17, -.3))):
+            p0 = surf(g*t, 72, .045); p1 = surf(g*(t + 4), 10, .055)
+            pts = [p0, p1] + [V((g*(dx + .05*math.sin(z*9 + k)), dy, z)) for z in (-.3, -.45, -.6, -.74)]
+            L.append(lock(f"v{g}{k}", pts, .2, th=.065))
+    pts = [surf(180, 76, .045), surf(180, 10, .055)] + [V((.05*math.sin(z*9), -.36, z)) for z in (-.3, -.45, -.6, -.76)]
+    L.append(lock("v0", pts, .25, th=.065))
+    return join([cap] + L, "hair7")
+
+def hair_curls():   # Little Orbit: short tight curls close to the head (fits inside the helmet)
+    cap = lobes("cap8", [((0, -.01, .03), (.385, .345, .37)), ((0, -.14, -.1), (.29, .13, .14))], [CUT_FACE, CUT_NECK] + CUT_EARS)
+    L = []
+    for i, ph in enumerate((84, 70, 56, 42, 28)):
+        n = max(1, int(19*math.cos(math.radians(ph)) + 1))
+        for j in range(n):
+            th = -180 + 360*(j + .5*(i % 2))/n
+            if ph < 50 and abs(th) < 55: continue          # keep the face and forehead free
+            if ph < 30 and abs(abs(th) - 90) < 22: continue  # and the ears
+            p = surf(th, ph, .02); L.append(ball(f"q{i}_{j}", p, (.068, .068, .06), 10))
+    for k, t in enumerate((-36, -12, 12, 36)):
+        L.append(ball(f"qf{k}", surf(t, 60, .035), (.065, .055, .055), 10))
+    return join([cap] + L, "hair8")
+
+def hair_messy():   # Sleepy Star: short bed-head; the stray locks stick out at the sides and nape (the nightcap covers the crown)
+    cap = _cap("cap9"); L = []; _fringe(L, spread=1.0, end=22, lean=-1.2); _crown(L)
+    for k, (t, ph) in enumerate(((-70, 30), (70, 26), (150, 20), (-140, 24), (180, 10))):
+        a0 = surf(t, ph, .045); out = radial(a0); g = 1 if k % 2 else -1
+        pts = [a0, a0 + out*.05, a0 + out*.1 + V((0, 0, .03*g)), a0 + out*.13 + V((.02*g, 0, .05*g))]
+        L.append(leaf_path(f"bed{k}", pts, [out]*4, .06, .024, seg=16))
+    for g in (-1, 1):
+        L.append(lock(f"s{g}", [(g*60, 74), (g*74, 42), (g*86, 12)], .17, th=.055, lift=.045, curl=-.04, out=.02))
+        L.append(lock(f"t{g}", [(g*110, 74), (g*122, 40), (g*132, 6)], .19, th=.055, lift=.045, curl=-.04, out=.02))
+    return join([cap] + L, "hair9")
+
+def cat_pocket():   # Kitty Cozy: a cat face patch with two ears on the hoodie pocket (separate colour)
+    face = ball("cpf", (0, .235, .56), (.12, .02, .085), 20)
+    ears = []
+    for g in (-1, 1):
+        bm = bmesh.new(); pts = [V((g*.11, .235, .6)), V((g*.04, .235, .63)), V((g*.095, .235, .7))]
+        vs = [bm.verts.new(p) for p in pts]; f = bm.faces.new(vs); r = bmesh.ops.extrude_face_region(bm, geom=[f])
+        for v in [e for e in r["geom"] if isinstance(e, bmesh.types.BMVert)]: v.co.y += .025
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        me = bpy.data.meshes.new("ce"); bm.to_mesh(me); e = link(me, f"cear{g}"); smooth(e, 0); ears.append(e)
+    return join([face] + ears, "top_hoodie_cat")
+
+def sneakers():   # Campus Beat / Color Studio: low sneaker with a toe cap and lace bumps
+    o = shoe(); o.name = "snk"
+    toe = ball("toe", (0, .13, .045), (.075, .05, .04), 16)
+    laces = [rbox(f"lc{k}", (0, .055 - k*.035, .1 - k*.006), (.07, .014, .012), .005) for k in range(3)]
+    return join([o, toe] + laces, "shoes_sneakers")
+
+def leaf_badge():   # Forest Scout: a leaf badge on the bucket hat (head space)
+    bm = bmesh.new(); pts = []
+    for k in range(16):
+        a3 = k/16*2*math.pi; pts.append(bm.verts.new((math.cos(a3)*.03*(1 - .25*math.cos(a3)), 0, math.sin(a3)*.06)))
+    bm.faces.new(pts); me = bpy.data.meshes.new("lf"); bm.to_mesh(me); o = link(me, "badge_leaf")
+    m = o.modifiers.new("t", "SOLIDIFY"); m.thickness = .018; apply(o, m)
+    o.rotation_euler = (math.radians(10), 0, math.radians(-30)); o.location = (.21, .36, .42)
+    bpy.context.view_layer.objects.active = o; bpy.ops.object.transform_apply(location=True, rotation=True); smooth(o, 0); return o
+
+def ribbon():   # Spellbound: a bow at the neck (seat space)
+    loops = [ball(f"rl{g}", (g*.06, .17, .88), (.055, .022, .035), 14) for g in (-1, 1)]
+    knot = ball("rk", (0, .185, .88), (.022, .02, .024), 10)
+    tails = [rbox(f"rt{g}", (g*.025, .175, .83), (.025, .01, .07), .006) for g in (-1, 1)]
+    return join(loops + [knot] + tails, "neck_ribbon")
+
+def button_pin():   # Color Studio: a big sewing-button pin on the smock (seat space)
+    d = lathe("pin_d", [(.0, .0), (.035, .0), (.04, .006), (.035, .014), (.0, .012)], seg=20)
+    d.rotation_euler = (math.radians(-80), 0, 0); d.location = (-.1, .225, .72)
+    bpy.context.view_layer.objects.active = d; bpy.ops.object.transform_apply(location=True, rotation=True); d.name = "pin_button"; return d
+
+def earrings():   # Color Studio: small gold earrings under the ears (head space)
+    return join([ball(f"er{g}", (g*.375, .0, EAR_Z - .1), (.025, .025, .025), 12) for g in (-1, 1)], "faceAccessory_earrings")
+
 for _n, _f in (("top_cardigan", cardigan), ("top_collar", shirt_collar), ("top_hoodie", hoodie), ("hood_cat", hood_cat), ("bottom_shorts", shorts),
                ("shoes_boots", boots), ("full_space", spacesuit), ("back_pack", oxygen_pack), ("back_bag", bag), ("hand_book", book)):
     parts[_n] = _f(); parts[_n].name = _n
@@ -723,9 +842,13 @@ for _n, _f in (("bottom_skirt", skirt), ("headwear_cap", cap), ("neck_headphones
     parts[_n] = _f(); parts[_n].name = _n
 _a, _b = varsity(); parts["top_varsity"] = _a; parts["top_varsity_rib"] = _b
 _a, _b = witch_hat(); parts["headwear_witch"] = _a; parts["headwear_witch_band"] = _b
+for _n, _f in (("top_hoodie_cat", cat_pocket), ("shoes_sneakers", sneakers), ("badge_leaf", leaf_badge), ("neck_ribbon", ribbon),
+               ("pin_button", button_pin), ("faceAccessory_earrings", earrings)):
+    parts[_n] = _f(); parts[_n].name = _n
 _r = hood_cat(False)
 parts["headwear_rainhood"] = _r; _r.name = "headwear_rainhood"
-styles = {"hair0": leaf_short, "hair1": leaf_bob, "hair2": leaf_long, "hair3": leaf_bun}   # method 1 (petals: style_*) kept below for reference
+styles = {"hair0": leaf_short, "hair1": leaf_bob, "hair2": leaf_long, "hair3": leaf_bun, "hair4": hair_curly, "hair5": hair_loose,
+          "hair6": hair_braids, "hair7": hair_wave, "hair8": hair_curls, "hair9": hair_messy}   # method 1 (petals: style_*) kept below for reference
 def solidify(o, voxel=.011, smooth_it=70):
     """Fuse all locks and the scalp into ONE smooth sculpted mass (like cozy-game solid hair): voxel remesh,
     then relax. Thin blade edges disappear; grooves remain where locks meet."""
@@ -735,27 +858,27 @@ def solidify(o, voxel=.011, smooth_it=70):
     for p in o.data.polygons: p.use_smooth = True
     return o
 for k, f in styles.items():
-    parts[k] = f() if f.__name__.startswith(("lobes", "leaf")) else solidify(f())
-    if not f.__name__.startswith(("lobes", "leaf")): parts[k].scale = (.885, 1, 1)
+    parts[k] = f() if f.__name__.startswith(("lobes", "leaf", "hair_")) else solidify(f())
+    if not f.__name__.startswith(("lobes", "leaf", "hair_")): parts[k].scale = (.885, 1, 1)
     else: parts[k].scale = (.96, 1, 1.035); bpy.context.view_layer.objects.active = parts[k]; parts[k].select_set(True)
     bpy.ops.object.transform_apply(scale=True); parts[k].select_set(False)   # keep the hair hugging the skull sideways (model sheet: head width/height ≤ 1.15)
 
 HEAD_SCALE = HEAD_SCALE_ENV   # head + hair together (model sheet: ~2.2–2.3 heads tall with legs at .25 H); js/chibi.js FW/FH/FC and SCALE_WEAR follow it
-for k in ["head", "hood_cat", "helm_space", "helm_visor", "headwear_cap", "headwear_nightcap", "headwear_bucket", "headwear_witch", "headwear_witch_band", "headwear_rainhood", "faceAccessory_starpin"] + list(styles):
+for k in ["head", "hood_cat", "helm_space", "helm_visor", "headwear_cap", "headwear_nightcap", "headwear_bucket", "headwear_witch", "headwear_witch_band", "headwear_rainhood", "faceAccessory_starpin", "badge_leaf", "faceAccessory_earrings"] + list(styles):
     o = parts[k]; o.scale = (HEAD_SCALE,)*3; bpy.context.view_layer.objects.active = o; o.select_set(True); bpy.ops.object.transform_apply(scale=True); o.select_set(False)
 # keep budgets: hair ≤ 4k tris, head ≤ 3.6k, the rest ≤ 1.2k
 def budget(o, tris):
     n = sum(len(p.vertices) - 2 for p in o.data.polygons)
     if n > tris:
         m = o.modifiers.new("d", "DECIMATE"); m.ratio = tris/n; apply(o, m)
-for k, o in parts.items(): budget(o, 12000 if k.startswith("hair") else 3600 if k == "head" else 1400)
+for k, o in parts.items(): budget(o, (12000 if k in ("hair0", "hair1", "hair2", "hair3") else 6000) if k.startswith("hair") else 3600 if k == "head" else 1400)
 
 hd = parts["head"]
 for k in styles:  # hair: AO from itself and the head, roots a little darker than the tips
     bake_ao(parts[k], [parts[k], hd], strength=.32, root=lambda co: .92 + .08*min(1, max(0, (co.length - .33)/.12)))
 bake_ao(hd, [hd] + [parts[k] for k in ("hair0",)], strength=.0)  # head stays clean (face is a texture)
 for k in ("body", "hips", "arm", "hand", "leg", "shoe", "sole", "top_cardigan", "top_hoodie", "hood_cat", "bottom_shorts", "shoes_boots", "full_space", "back_pack", "back_bag", "hand_book", "helm_space", "helm_visor", "top_collar"): bake_ao(parts[k], [parts[k]], strength=.3)
-for k in [n for n in parts if n.startswith(("bottom_skirt", "headwear_cap", "neck_", "headwear_nightcap", "shoes_slippers", "bottom_overall", "headwear_bucket", "back_rucksack", "back_cape", "top_smock", "handheld_brush", "full_raincoat", "back_frogbag", "faceAccessory", "top_varsity", "headwear_witch", "headwear_rainhood"))]: bake_ao(parts[k], [parts[k]], strength=.25)
+for k in [n for n in parts if n.startswith(("bottom_skirt", "headwear_cap", "neck_", "headwear_nightcap", "shoes_slippers", "bottom_overall", "headwear_bucket", "back_rucksack", "back_cape", "top_smock", "handheld_brush", "full_raincoat", "back_frogbag", "faceAccessory", "top_varsity", "headwear_witch", "headwear_rainhood", "top_hoodie_cat", "shoes_sneakers", "badge_leaf", "pin_button"))]: bake_ao(parts[k], [parts[k]], strength=.25)
 
 parts["head"]["ff_leg"] = LEG; parts["head"]["ff_hs"] = HEAD_SCALE; parts["head"]["ff_hw"] = HW
 for ob in bpy.data.objects: ob.select_set(ob.name in parts)

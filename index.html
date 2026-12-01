@@ -673,6 +673,32 @@ dialog.sheet{inset:0 0 var(--bar-gap) 0;margin:auto}
 .pm-rows li b{display:block;font-size:var(--fs-3)}.pm-rows li small{font-size:var(--fs-2);color:var(--soft)}
 .pm-ic{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--card2);color:var(--edge)}
 .pm-ic .ic{width:22px;height:22px}
+/* purchase screens */
+.buy-packs li{grid-template-columns:44px 1fr auto}
+.buy-packs small{display:block;line-height:var(--lh-body)}
+.buy-first{color:var(--lamp-deep);font-weight:700}
+.buy-best{display:inline-block;margin-top:var(--space-1);padding:2px 10px;border-radius:var(--r-pill);background:var(--card2);border:2px solid var(--edge);font-style:normal;font-weight:700;font-size:var(--fs-1)}
+.coin-pile[data-n="2"] .ic,.coin-pile[data-n="3"] .ic{width:26px;height:26px}.coin-pile[data-n="4"] .ic{width:30px;height:30px}
+.buy-price{min-width:96px;min-height:var(--hit);font-variant-numeric:tabular-nums}
+.buy-h{margin:var(--space-4) 0 var(--space-1);font-size:var(--fs-4)}
+.buy-lead{margin:0 0 var(--space-2);color:var(--soft);font-size:var(--fs-2);line-height:var(--lh-body)}
+.buy-plans{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-3);margin:var(--space-4) 0 var(--space-3)}
+.buy-plans button{display:grid;gap:2px;text-align:left;padding:var(--space-3) var(--space-4);border-radius:var(--r-m);border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer;min-height:var(--hit)}
+.buy-plans button[aria-checked=true]{border-color:var(--lamp);box-shadow:0 3px 0 var(--lamp-ledge)}
+.buy-plans span{font-size:var(--fs-5);font-weight:900}.buy-plans span small{font-size:var(--fs-2);font-weight:700;color:var(--soft)}
+.buy-sub{font-size:var(--fs-1);color:var(--soft)}
+.buy-go{width:100%}
+.buy-links{display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-4);margin:var(--space-4) 0 0}
+.buy-links .link,.buy-back{background:none;border:0;padding:0;min-height:var(--hit);color:var(--ink);font:inherit;font-size:var(--fs-2);font-weight:700;text-decoration:underline;cursor:pointer}
+.buy-dl{display:grid;grid-template-columns:minmax(7em,auto) 1fr;gap:var(--space-2) var(--space-3);margin:var(--space-3) 0;padding:var(--space-3) var(--space-4);border-radius:var(--r-m);background:var(--card2)}
+.buy-dl dt{font-weight:700;font-size:var(--fs-2)}.buy-dl dd{margin:0;font-size:var(--fs-2);line-height:var(--lh-body)}
+.buy-minor{margin:0 0 var(--space-3);padding:var(--space-3) var(--space-4);border-radius:var(--r-m);border:2px solid var(--edge);font-size:var(--fs-2);line-height:var(--lh-body)}.buy-minor b{display:block}
+.buy-age{margin:0 0 var(--space-3);padding:var(--space-3) var(--space-4);border-radius:var(--r-m);border:2px solid var(--edge)}
+.buy-age-row{display:flex;flex-wrap:wrap;align-items:end;gap:var(--space-3);margin-top:var(--space-2)}.buy-age-row label{display:grid;gap:2px;font-size:var(--fs-2);font-weight:700}
+.buy-age select{min-height:var(--hit);font:inherit;border-radius:var(--r-s);border:2px solid var(--line);background:var(--card);color:var(--ink);padding:0 var(--space-2)}
+.buy-ul{margin:var(--space-3) 0;padding-left:1.2em;line-height:var(--lh-body);font-size:var(--fs-2)}.buy-ul li{margin-bottom:var(--space-2)}
+.sk em small.yen{font-size:var(--fs-1);font-weight:700;color:var(--soft)}
+@media (max-width:420px){.buy-plans{grid-template-columns:1fr}.buy-dl{grid-template-columns:1fr}.buy-dl dd{margin-bottom:var(--space-2)}}
 .pm-rows em{font-style:normal;font-weight:900;font-size:var(--fs-2);color:var(--wax)}
 /* the store keeps a steady height so switching tabs doesn't make the window jump */
 dialog.shopd[open]{height:min(720px,calc(100dvh - var(--bar-gap) - 24px))}
@@ -1426,7 +1452,7 @@ function renderShopGrid(){const ks=Object.keys(CATALOG).filter(k=>shopCat==="all
 function openShop(){const d=$("shop");renderStore();renderShopGrid();d.showModal()}
 $("shopCats").addEventListener("click",e=>{const b=e.target.closest("[data-cat2]");if(b){shopCat=b.dataset.cat2;renderShopGrid()}});
 $("shopFeat").addEventListener("click",e=>{const b=e.target.closest("[data-buy]");if(b)buyItem(b.dataset.buy)});
-$("shopAk").addEventListener("click",e=>{const b=e.target.closest("[data-st]");if(b){storeTab="coins";renderStore()}});
+$("shopAk").addEventListener("click",e=>{const b=e.target.closest("[data-st]");if(b){storeTab="coins";Buy.view=null;renderStore()}});
 function openInv(){const d=$("inv"),list=Object.entries(MC.inv).filter(([,n])=>n>0);
   $("invGrid").innerHTML=list.length?list.map(([k,n])=>`<button type="button" class="it" data-put="${k}">${thumb(k)}<b>${esc(itemName(k))}</b><em>×${n}</em></button>`).join(""):`<p class="note">${esc(t("invEmpty"))}</p>`;d.showModal()}
 function buyItem(k){const pr=CATALOG[k][0];if(MC.akari<pr){msg("clPoor");return}
@@ -1551,14 +1577,84 @@ function renderStore(){
           (x.open?`<em>${esc(on?t("clOn"):t("clWear"))}</em>`:`<span class="bar"><i style="width:${Math.round(x.ratio*100)}%"></i></span><small class="cond">${esc(cond(x))}</small><em>${esc(t("clTry"))}</em>`)+`</button>`}).join("")+`</div>`}
     else{const slot=clCat,items=AVM.CATALOG.filter(x=>x.slot===slot),curId=ax[slot]?.id||"",optional=!["hair","top","bottom","shoes"].includes(slot);
       h+=`<div class="skins">`+(optional?`<button type="button" class="sk${curId?"":" on"}" data-item="${slot}:"><b>${esc(t("wNone"))}</b><em>${esc(curId?t("clWear"):t("clOn"))}</em></button>`:"")+
-        items.map(it=>{const s2=itemState(it,stt),on=curId===it.id;return`<button type="button" class="sk${on?" on":""}${s2.own?"":" locked"}" data-item="${slot}:${it.id}"><b>${esc(it.name)}</b><em>${on?esc(t("clOn")):s2.own?esc(t("clWear")):s2.price?(s2.cur==="coins"?ic("coin","co-c cur"):ic("spark","sp-c cur"))+s2.price:esc(t("clTry"))}</em>${!s2.own&&s2.skin?`<small>${esc(t("clFromSkin",{n:AVM.PRESETS[s2.skin].name}))}</small>`:""}</button>`}).join("")+`</div>`;
+        items.map(it=>{const s2=itemState(it,stt),on=curId===it.id;return`<button type="button" class="sk${on?" on":""}${s2.own?"":" locked"}" data-item="${slot}:${it.id}"><b>${esc(it.name)}</b><em>${on?esc(t("clOn")):s2.own?esc(t("clWear")):s2.price?(s2.cur==="coins"?ic("coin","co-c cur")+s2.price+`<small class="yen">（${s2.price}円）</small>`:ic("spark","sp-c cur")+s2.price):esc(t("clTry"))}</em>${!s2.own&&s2.skin?`<small>${esc(t("clFromSkin",{n:AVM.PRESETS[s2.skin].name}))}</small>`:""}</button>`}).join("")+`</div>`;
       const curIt=AVM.byId(curId),pal=slot==="hair"?AV_HC.map((c,i)=>[i,c]):(curIt?.palette||[]).map(c=>[c,c]);
       if(curIt&&pal.length>1)h+=`<h4 class="clh">${esc(t("clColor"))}</h4><div class="colors">${pal.map(([v,c])=>`<button type="button" class="sw2${String(ax[slot]?.color)===String(v)?" on":""}" data-color="${slot}:${v}" style="background:${c}" aria-label="${esc(t("clColor"))}"></button>`).join("")}</div>`}
     o.innerHTML=h;clPreview();return}
-  if(storeTab==="coins"){o.innerHTML=`<p class="pm-status"><b>${ic("coin","co-c cur")} ${(MC.coins||0).toLocaleString()}</b>${esc(t("coinHelp"))}</p><ul class="pm-rows">${[100,550,1200].map(n=>`<li><span class="pm-ic">${ic("coin")}</span><span><b>${n} ${esc(t("coinUnit"))}</b></span><em>${esc(t("soon"))}</em></li>`).join("")}</ul>`;return}
-  if(storeTab==="premium"){o.innerHTML=Premium.html();return}}
-$("storeTabs").addEventListener("click",e=>{const b=e.target.closest("[data-st]");if(b){storeTab=b.dataset.st;renderStore()}});
-$("tabOther").addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g){$("shop").close();openQuests();return}
+  if(storeTab==="coins"||storeTab==="premium"){o.innerHTML=Buy.html(storeTab);return}}
+$("storeTabs").addEventListener("click",e=>{const b=e.target.closest("[data-st]");if(b){storeTab=b.dataset.st;Buy.view=null;renderStore()}});
+/* ---------- purchase screens (reports/課金画面の購買意欲デザイン.md): prices in yen, 1 coin = 1 yen, honest bonus, no timers,
+   a final confirmation with the 特商法12条の6 items, age check and monthly caps for minors. Payment itself is 準備中. ---------- */
+const Buy={view:null,plan:"year",
+  PACKS:[{y:160,c:160},{y:480,c:500},{y:980,c:1050},{y:1960,c:2150},{y:4900,c:5500}],
+  PLANS:{month:{y:480,per:"bPerMonth"},year:{y:3960,per:"bPerYear"}},
+  yen:n=>n.toLocaleString()+"円",
+  age(){const b=P.birth;if(!b)return null;const [y,m]=b.split("-").map(Number),d=new Date();return d.getFullYear()-y-((d.getMonth()+1)<m?1:0)},
+  cap(){const a=this.age();return a==null?null:a<16?5000:a<18?10000:0},
+  spent(){const k=new Date().toISOString().slice(0,7);return(MC.spend||{})[k]||0},
+  first(y){return!(MC.bought||[]).includes(y)},
+  html(tab){const v=this.view;if(v&&v.tab===tab)return v.kind==="confirm"?this.confirm(v):v.kind==="law"?this.law():this.parents();
+    return tab==="coins"?this.coins():this.prem()},
+  foot(){return`<p class="buy-links"><button type="button" class="link" data-bv="law">${esc(t("bLaw"))}</button><button type="button" class="link" data-bv="parents">${esc(t("bParents"))}</button></p>`},
+  coins(){const best=this.PACKS.reduce((a,p)=>p.c/p.y>a.c/a.y?p:a);
+    return`<p class="pm-status"><b>${ic("coin","co-c cur")} ${(MC.coins||0).toLocaleString()} ${esc(t("coinUnit"))}</b>${esc(t("bCoinRate"))}</p>
+    <ul class="pm-rows buy-packs">${this.PACKS.map((p,i)=>{const extra=p.c-p.y;return`<li><span class="pm-ic coin-pile" data-n="${i}">${ic("coin")}</span>
+      <span><b>${p.c.toLocaleString()} ${esc(t("coinUnit"))}</b><small>${extra>0?esc(t("bExtra",{n:extra,p:Math.round(extra/p.y*100)})):esc(t("bNoExtra"))}${this.first(p.y)?` ・ <span class="buy-first">${esc(t("bFirst",{n:p.c.toLocaleString()}))}</span>`:""}</small>${p===best?`<i class="buy-best">${esc(t("bBest"))}</i>`:""}</span>
+      <button type="button" class="btn buy-price" data-pack="${p.y}" aria-label="${esc(t("bPackAria",{c:p.c.toLocaleString(),y:this.yen(p.y)}))}">${this.yen(p.y)}</button></li>`}).join("")}</ul>
+    <p class="note">${esc(t("bCoinUse"))}</p>${this.foot()}`},
+  prem(){const rows=[["crown","pm1"],["door","pm2"],["coin","pm3"],["spark","pm4"]],pl=this.PLANS,m=pl.month.y,yr=pl.year.y,off=Math.round((1-yr/(m*12))*100);
+    return`<p class="pm-status"><b>${esc(t("pmOn"))}</b>${esc(t("pmFree"))}</p>
+    <h3 class="buy-h">${esc(t("bSupportH"))}</h3><p class="buy-lead">${esc(t("bSupport"))}</p>
+    <ul class="pm-rows">${rows.map(([i,k])=>`<li><span class="pm-ic">${ic(i)}</span><span><b>${esc(t(k))}</b><small>${esc(t(k+"d"))}</small></span><em>${esc(t("pmUsing"))}</em></li>`).join("")}</ul>
+    <div class="buy-plans" role="radiogroup" aria-label="${esc(t("bPlan"))}">${["month","year"].map(k=>`<button type="button" role="radio" aria-checked="${this.plan===k}" data-plan="${k}"><b>${esc(t(k==="month"?"bMonth":"bYear"))}</b><span>${this.yen(pl[k].y)}<small>${esc(t(pl[k].per))}</small></span>${k==="year"?`<small class="buy-sub">${esc(t("bYearNote",{m:this.yen(Math.round(yr/12)),p:off}))}</small>`:`<small class="buy-sub">${esc(t("bMonthNote"))}</small>`}</button>`).join("")}</div>
+    <button type="button" class="btn main buy-go" data-prem="${this.plan}">${esc(t("bPremGo"))}</button>
+    <p class="note">${esc(t("bCancelHow"))}</p>${this.foot()}`},
+  ageForm(){const y=new Date().getFullYear();return`<div class="buy-age"><b>${esc(t("bAgeQ"))}</b><p class="note">${esc(t("bAgeWhy"))}</p>
+    <div class="buy-age-row"><label>${esc(t("bYearOf"))}<select id="bAgeY">${Array.from({length:80},(_,i)=>y-6-i).map(v=>`<option>${v}</option>`).join("")}</select></label>
+    <label>${esc(t("bMonthOf"))}<select id="bAgeM">${Array.from({length:12},(_,i)=>`<option>${i+1}</option>`).join("")}</select></label>
+    <button type="button" class="btn" data-age="1">${esc(t("bAgeSave"))}</button></div></div>`},
+  confirm(v){const isP=v.what==="prem",price=isP?this.PLANS[v.plan].y:v.pack.y,name=isP?t(v.plan==="month"?"bPremMonth":"bPremYear"):t("bPackName",{c:v.pack.c.toLocaleString()});
+    const cap=this.cap(),left=cap?cap-this.spent():null,over=cap&&price>left;
+    const next=new Date();if(isP)next.setMonth(next.getMonth()+(v.plan==="month"?1:12));
+    const rows=[["bRowItem",name+(!isP&&this.first(v.pack.y)?t("bRowFirst",{n:v.pack.c.toLocaleString()}):"")],["bRowQty",t("bOne")],["bRowPrice",this.yen(price)+t("bTax")],
+      ["bRowPay",t(isP?"bPayWhenSub":"bPayWhen")],["bRowGet",t(isP?"bGetSub":"bGet")],
+      ...(isP?[["bRowTerm",t(v.plan==="month"?"bTermM":"bTermY",{d:`${next.getMonth()+1}月${next.getDate()}日`,y:this.yen(price)})],["bRowCancel",t("bCancelSub")]]:[["bRowCancel",t("bCancel")],["bRowExp",t("bExp")]])];
+    return`<button type="button" class="link buy-back" data-bv="back">${esc(t("bBack"))}</button><h3 class="buy-h">${esc(t("bConfirmH"))}</h3>
+    <dl class="buy-dl">${rows.map(([k,x])=>`<dt>${esc(t(k))}</dt><dd>${esc(x)}</dd>`).join("")}</dl>
+    ${this.age()==null?this.ageForm():cap?`<p class="buy-minor"><b>${esc(t("bAskParent"))}</b>${esc(t("bCapLeft",{c:this.yen(cap),l:this.yen(Math.max(0,left))}))}${over?`<br>${esc(t("bOverCap"))}`:""}</p>`:""}
+    <button type="button" class="btn main buy-go" disabled aria-describedby="buySoon">${esc(t("bPayBtn",{y:this.yen(price)}))}</button>
+    <p class="note" id="buySoon">${esc(t("bSoonPay"))}</p>`},
+  law(){const rows=["bLawSeller","bLawAddr","bLawContact","bLawPrice","bLawPay","bLawWhen","bLawCancel","bLawEnv"];
+    return`<button type="button" class="link buy-back" data-bv="back">${esc(t("bBack"))}</button><h3 class="buy-h">${esc(t("bLaw"))}</h3><dl class="buy-dl">${rows.map(k=>`<dt>${esc(t(k))}</dt><dd>${esc(t(k+"V"))}</dd>`).join("")}</dl>`},
+  parents(){return`<button type="button" class="link buy-back" data-bv="back">${esc(t("bBack"))}</button><h3 class="buy-h">${esc(t("bParents"))}</h3>
+    <ul class="buy-ul">${["bPar1","bPar2","bPar3","bPar4"].map(k=>`<li>${esc(t(k))}</li>`).join("")}</ul>`},
+  click(e){const T=e.target,go=v=>{this.view=v;renderStore();$("tabOther").scrollTop=0;return true};
+    const bv=T.closest("[data-bv]");if(bv)return go(bv.dataset.bv==="back"?null:{tab:storeTab,kind:bv.dataset.bv});
+    const pk=T.closest("[data-pack]");if(pk)return go({tab:"coins",kind:"confirm",what:"coins",pack:this.PACKS.find(p=>p.y===+pk.dataset.pack)});
+    const pl=T.closest("[data-plan]");if(pl){this.plan=pl.dataset.plan;renderStore();return true}
+    if(T.closest("[data-prem]"))return go({tab:"premium",kind:"confirm",what:"prem",plan:this.plan});
+    if(T.closest("[data-age]")){P.birth=`${$("bAgeY").value}-${String($("bAgeM").value).padStart(2,"0")}`;saveP();renderStore();return true}
+    return false}};
+Object.assign(I18N.ja,{bCoinRate:"1コイン＝1円ぶん。コインは特別な服や家具に使えます。",bExtra:"{n}コイン おまけ（+{p}%）",bNoExtra:"おまけなし",bFirst:"はじめての1回は {n}コイン 追加",bBest:"いちばんお得",
+  bPackAria:"{c}コインを{y}で買う",bCoinUse:"コインの有効期限はありません。勉強の機能は、コインがなくても全部使えます。",bLaw:"特定商取引法にもとづく表示",bParents:"保護者の方へ",
+  bSupportH:"Focusfamilyを応援する",bSupport:"プレミアムの代金は、新しい部屋や服づくりと、サーバーの費用に使います。勉強の機能は、これからもずっと無料です。",
+  bPlan:"プランをえらぶ",bMonth:"毎月",bYear:"1年ごと",bPerMonth:"／月",bPerYear:"／年",bYearNote:"月あたり {m}・{p}%お得",bMonthNote:"いつでもやめられます",bPremGo:"申し込み内容を見る",
+  bCancelHow:"やめるときは「ストア → プレミアム → 解約する」で、いつでもやめられます。",
+  bAgeQ:"生まれた年と月を教えてね",bAgeWhy:"はじめて買うときだけ聞いています。年齢にあわせて、1か月に使える金額の上限を決めるためです。",bYearOf:"年",bMonthOf:"月",bAgeSave:"きめる",
+  bPremMonth:"プレミアム（毎月）",bPremYear:"プレミアム（1年ごと）",bPackName:"{c}コイン",bRowFirst:"（はじめての1回は {n}コイン 追加）",
+  bRowItem:"買うもの",bRowQty:"数量",bOne:"1つ",bRowPrice:"支払う金額",bTax:"（税込）",bRowPay:"支払いの時期と方法",bPayWhen:"申し込んだときに、クレジットカードなどで払います",
+  bPayWhenSub:"申し込んだときと、そのあと更新日ごとに、クレジットカードなどで払います",bRowGet:"受け取り",bGet:"払ったあと、すぐにコインが増えます",bGetSub:"払ったあと、すぐに使えるようになります",
+  bRowTerm:"契約の期間と更新",bTermM:"1か月ごとに自動で更新します。次の支払いは{d}・{y}です",bTermY:"1年ごとに自動で更新します。次の支払いは{d}・{y}です",
+  bRowCancel:"取り消し・解約",bCancel:"デジタルの商品のため、受け取ったあとは取り消せません。18歳未満の人が保護者の同意なく買った場合は、取り消せることがあります",
+  bCancelSub:"いつでも解約できます。更新日の前日までに解約すると、次から払いません。日割りの返金はありません",bRowExp:"コインの有効期限",bExp:"ありません",
+  bConfirmH:"申し込み内容の確認",bBack:"もどる",bAskParent:"保護者の人に、買ってもいいか聞いてね。",bCapLeft:"今月の上限は{c}（あと{l}）です。",bOverCap:"今月はもう上限まで使ったので、この商品は来月まで買えません。",
+  bPayBtn:"申し込む（{y}を払う）・準備中",bSoonPay:"お支払いの仕組みは準備中です。いまはまだ買えません。",
+  bLawSeller:"販売事業者",bLawAddr:"所在地",bLawContact:"連絡先",bLawPrice:"販売価格",bLawPay:"支払い方法",bLawWhen:"引き渡しの時期",bLawCancel:"返品・解約",bLawEnv:"動作環境",
+  bLawSellerV:"準備中（販売を始める前にのせます）",bLawAddrV:"準備中（請求があれば、すぐにお知らせします）",bLawContactV:"準備中",bLawPriceV:"それぞれの商品のページにのせた金額（税込）",
+  bLawPayV:"クレジットカードなど（準備中）",bLawWhenV:"支払いが終わったあと、すぐ",bLawCancelV:"デジタルの商品のため、受け取ったあとの返品はできません。プレミアムはいつでも解約できます",bLawEnvV:"新しいブラウザ（Chrome・Safari・Edge）",
+  bPar1:"18歳未満の人は、1か月に使える金額に上限があります（16歳未満は5,000円、16〜17歳は10,000円）。",bPar2:"はじめて買うときに、生まれた年と月を聞いています。",
+  bPar3:"スマホの見守り機能（iPhoneのスクリーンタイム、Androidのファミリーリンク）で、使える時間やお金をさらに決められます。",bPar4:"勉強の機能は、お金を払わなくても全部使えます。ガチャや、急がせる期間限定の売り方はしていません。"});
+$("tabOther").addEventListener("click",e=>{if(Buy.click(e))return;const g=e.target.closest("[data-go]");if(g){$("shop").close();openQuests();return}
   const sk=e.target.closest("[data-skin]");if(sk){const k=sk.dataset.skin,keep=AVX();if(sk.dataset.try){if(!tryBack)tryBack={a:P.avatar,c:P.color};msg("clTryMsg")}else tryBack=null;let a=k?AVM.applyPreset(keep,k):{...AVM.normalize(null,P.color),hair:keep.hair};
     a.skin=keep.skin;a.eyes=keep.eyes;if(a.hair&&keep.hair)a.hair={...a.hair,color:keep.hair.color};a.preset=k;P.avatar=a;if(a.top?.color)P.color=a.top.color;saveP();msg("clChanged");renderStore();rebuildSoon();return}
   const ct=e.target.closest("[data-cat]");if(ct){clCat=ct.dataset.cat;renderStore();return}

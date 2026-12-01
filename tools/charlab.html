@@ -14,7 +14,7 @@ else{sc.add(new THREE.HemisphereLight("#a99ad8","#3a2a3a",1.1));const d=new THRE
 const fl=new THREE.Mesh(new THREE.CircleGeometry(30,48).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({color:light==="day"?"#9ccf86":"#5a4436",roughness:.95}));fl.receiveShadow=true;sc.add(fl);
 const g=await new GLTFLoader().loadAsync("../assets/chibi.glb"),P=readParts(g.scene);
 const cam=new THREE.PerspectiveCamera(30,W/H,.05,100);const all=[];
-const mk=(o,x,z,ry)=>{const a=makeAvatar(P,o.av,o);a.root.position.set(x,0,z);a.root.rotation.y=ry;sc.add(a.root);all.push([a,o]);return a};
+const mk=(o,x,z,ry)=>{const a=makeAvatar(P,o.av,o);if(q.get("wave"))a.wave(999);a.root.position.set(x,0,z);a.root.rotation.y=ry;sc.add(a.root);all.push([a,o]);return a};
 const st=+(q.get("style")||0),base={av:{hair:st,hc:1,skin:0,eyes:0},cloth:"#82945E"};
 const CL=["#82945E","#c8553d","#4f8a5a","#e8d8b8","#7a5aa8","#d88a3a"];
 if(view==="turn"){[0,-Math.PI/4,-Math.PI/2,Math.PI].forEach((ry,i)=>mk(base,(1.5-i)*1.05,0,ry));cam.position.set(0,1.0,-7.2);cam.lookAt(0,.8,0)}

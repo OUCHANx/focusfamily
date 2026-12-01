@@ -174,7 +174,7 @@ export function makeAvatar(parts, av = {}, {hq = true, cloth = "#82945E", pants 
     mesh((O.legPart && parts[O.legPart]) || parts.leg, legM || pantsM, pv); const sh = mesh((O.shoe && parts[O.shoe]) || parts.shoe, shoeM, pv); sh.position.set(0, -LT, -.02);
     for (const x of O.shoeExtras || []) if (parts[x.part]) { const e = mesh(parts[x.part], clothMaterial({hq, color: x.color}), pv); e.position.copy(sh.position) } if (parts.sole) { const so = mesh(parts.sole, soleM, pv); so.position.copy(sh.position) } return pv });
   if (seated) for (const l of legs) l.visible = false;
-  const S = {t: 0, walk: 0, ph: 0, blinkAt: 1.5 + Math.random()*3, blinkEnd: 0, look: 0, lookAt: 6 + Math.random()*5, lookEnd: 0, lookDir: 0, expr: EXPR.open, style: (av.eyes ?? 0) % EYE_STYLES};
+  const S = {waveUntil: 0, waveFrom: 0, t: 0, walk: 0, ph: 0, blinkAt: 1.5 + Math.random()*3, blinkEnd: 0, look: 0, lookAt: 6 + Math.random()*5, lookEnd: 0, lookDir: 0, expr: EXPR.open, style: (av.eyes ?? 0) % EYE_STYLES};
   const api = {root, head, hair, headG, torso, arms, legs, skin, hairM, clothM, state: S,
     /* moving: 0..1 speed; mood: "focus" | "happy" | "calm" | null */
     tick(dt, {moving = 0, mood = null, reduced = false, quiet = false} = {}) {
@@ -185,6 +185,9 @@ export function makeAvatar(parts, av = {}, {hq = true, cloth = "#82945E", pants 
       const w = S.walk, sw = Math.sin(S.ph);
       for (const [i, l] of legs.entries()) l.rotation.x = (i ? -1 : 1)*sw*.62*w;
       for (const [i, a] of arms.entries()) a.rotation.x = (i ? 1 : -1)*sw*.5*w + (still ? 0 : Math.sin(t*1.7 + i)*.02*(1 - w));
+      // wave hello: the right arm goes up and swings (api.wave())
+      const wv = !reduced && t < S.waveUntil ? Math.min(1, (S.waveUntil - t)/.25, (t - S.waveFrom)/.25) : 0;
+      arms[1].rotation.z = arms[1].userData.rz + wv*(1.55 + Math.sin(t*11)*.3); arms[1].rotation.x += wv*.55;
       const breathe = still ? 0 : Math.sin(t*2*Math.PI/3.6);
       torso.position.y = S0.y + Math.abs(Math.sin(S.ph))*.03*w + breathe*.004;
       torso.rotation.x = .07*w;                                   // lean into the walk
@@ -200,6 +203,7 @@ export function makeAvatar(parts, av = {}, {hq = true, cloth = "#82945E", pants 
       skin.userData.face.value = faceIndex(S.style, e);
       return S.blinkAt;  // when the next visible change is due (for on-demand renderers)
     },
+    wave(sec = 1.6) { S.waveFrom = S.t; S.waveUntil = S.t + sec },
     setColors({cloth: c, hair: h, skin: k} = {}) { if (c) clothM.color.set(c); if (h) hairM.color.set(h); if (k) skin.color.set(k) }};
   api.tick(0);
   return api;

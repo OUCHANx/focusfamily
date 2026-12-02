@@ -46,12 +46,10 @@ export function faceAtlas() {
   const mouth = (cx, cy, mode) => {
     const x = X(0) + cx, y = Y(-.18) + cy; g.lineCap = "round"; g.strokeStyle = mouthC; g.lineWidth = 4.5;
     if (mode === "happy") { g.fillStyle = mouthC; g.beginPath(); g.moveTo(x - 19, y - 5); g.quadraticCurveTo(x, y - 1, x + 19, y - 5); g.quadraticCurveTo(x + 16, y + 19, x, y + 20); g.quadraticCurveTo(x - 16, y + 19, x - 19, y - 5); g.fill();
-      g.fillStyle = "#f08a8a"; g.beginPath(); g.ellipse(x, y + 13, 9, 5.5, 0, 0, 7); g.fill();
-      g.fillStyle = "#ffd36a"; for (const s of [-1, 1]) { const sx = X(s*.26), sy = Y(.06); g.beginPath(); for (let k = 0; k < 8; k++) { const r = k % 2 ? 2.2 : 7, a = k*Math.PI/4; g.lineTo(sx + Math.cos(a)*r, sy + Math.sin(a)*r) } g.fill() } return }
+      g.fillStyle = "#f08a8a"; g.beginPath(); g.ellipse(x, y + 13, 9, 5.5, 0, 0, 7); g.fill(); return }
     if (mode === "focus") { g.beginPath(); g.moveTo(x - 8, y + 1); g.lineTo(x + 8, y + 1); g.stroke(); return }
     if (mode === "surprised") { g.fillStyle = mouthC; g.beginPath(); g.ellipse(x, y + 4, 8.5, 11, 0, 0, 7); g.fill(); return }
-    if (mode === "sleepy") { g.beginPath(); g.moveTo(x - 6, y + 2); g.quadraticCurveTo(x, y - 1, x + 6, y + 2); g.stroke();
-      g.strokeStyle = "rgba(90,110,170,.85)"; g.lineWidth = 3; for (const [zx, zy, zs] of [[X(.25), Y(.12), 7], [X(.3), Y(.19), 5]]) { g.beginPath(); g.moveTo(zx, zy); g.lineTo(zx + zs, zy); g.lineTo(zx, zy + zs); g.lineTo(zx + zs, zy + zs); g.stroke() } return }
+    if (mode === "sleepy") { g.beginPath(); g.moveTo(x - 6, y + 2); g.quadraticCurveTo(x, y - 1, x + 6, y + 2); g.stroke(); return }
     const w = mode === "calm" ? 16 : 12; g.beginPath(); g.moveTo(x - w, y - 1); g.quadraticCurveTo(x, y + (mode === "calm" ? 9 : 6), x + w, y - 1); g.stroke();
   };
   const modes = ["open", "blink", "focus", "happy", "calm", "surprised", "sleepy"];
@@ -66,6 +64,25 @@ export function faceAtlas() {
   atlasTex.minFilter = THREE.LinearMipmapLinearFilter; atlasTex.generateMipmaps = true;
   return atlasTex;
 }
+/* expression marks that float beside the head (outside the face area): sparkle, Zz, ! — drawn shapes, no text */
+let markTex = null;
+function marksTexture() {
+  if (markTex) return markTex;
+  const c = document.createElement("canvas"); c.width = 384; c.height = 128; const g = c.getContext("2d"); g.lineCap = g.lineJoin = "round";
+  const star = (x, y, r, col) => { g.fillStyle = col; g.beginPath(); for (let k = 0; k < 8; k++) { const rr = k % 2 ? r*.32 : r, a = k*Math.PI/4 - Math.PI/2; g.lineTo(x + Math.cos(a)*rr, y + Math.sin(a)*rr) } g.closePath(); g.fill() };
+  star(52, 56, 40, "#ffcf4a"); star(98, 96, 20, "#ffe08a"); star(104, 30, 14, "#ffe08a");          // sparkle
+  g.strokeStyle = "#5a6eaa"; g.lineWidth = 10;                                                     // Zz
+  for (const [x, y, z] of [[150, 52, 46], [214, 22, 28]]) { g.beginPath(); g.moveTo(x, y); g.lineTo(x + z, y); g.lineTo(x, y + z); g.lineTo(x + z, y + z); g.stroke() }
+  g.fillStyle = "#e0583a"; g.beginPath(); g.roundRect(304, 12, 26, 72, 13); g.fill(); g.beginPath(); g.arc(317, 106, 14, 0, 7); g.fill();   // !
+  markTex = new THREE.CanvasTexture(c); markTex.colorSpace = THREE.SRGBColorSpace; return markTex;
+}
+const MARKS = {sparkle: 0, zz: 1, bang: 2};
+function makeMark() {
+  const tex = marksTexture().clone(); tex.repeat.set(1/3, 1); tex.needsUpdate = true;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({map: tex, transparent: true, depthWrite: false})); sp.scale.set(.42, .42, 1); sp.visible = false; sp.renderOrder = 3;
+  return sp;
+}
+export const EXPR_MARK = ["", "", "", "sparkle", "", "bang", "zz"];   // by expression index (open, blink, focus, happy, calm, surprised, sleepy)
 export const faceIndex = (style, expr) => (style % ROWS)*COLS + (expr % COLS);
 
 /* ---------- head: projected face coordinates (u, v, front weight) ---------- */
@@ -163,9 +180,11 @@ export function makeAvatar(parts, av = {}, {hq = true, cloth = "#82945E", pants 
   const mesh = (g, m, parent) => { const x = new THREE.Mesh(g, m); x.castShadow = true; parent.add(x); return x };
   mesh((O.top && parts[O.top]) || parts.body, clothM, torso);
   for (const x of O.extras || []) { if (!parts[x.part]) continue;   // outfit parts (collar, hood, helmet, bag, book…)
-    const m = clothMaterial({hq, color: x.color}); if (x.alpha) { m.transparent = true; m.opacity = x.alpha; m.depthWrite = false; m.roughness = .15 }
+    const m = x.alpha ? new THREE.MeshStandardMaterial({color: x.color, roughness: .3, metalness: 0, transparent: true, opacity: x.alpha, depthWrite: false, envMapIntensity: .15})   // clear glass (visor)
+                      : clothMaterial({hq, color: x.color});
     const e = mesh(parts[x.part], m, x.space === "head" ? headG : torso); if (x.alpha) e.renderOrder = 2 }
   const head = mesh(parts.head, skin, headG);
+  const markSp = makeMark(); markSp.position.set(-.5, .42, 0); headG.add(markSp);   // beside the head, toward the viewer's right
   const hair = mesh(parts["hair" + (av.hair ?? 0)] || parts["hair" + ((av.hair ?? 0) % 4)] || parts.hair0, hairM, headG);
   for (const k of [av.hat, av.glasses]) if (k && wear[k]) mesh(wear[k].geometry, wear[k].material, headG);   // wear geometry must already be in v2 head space (SCALE_WEAR)
   const arms = [-1, 1].map(s => { const pv = new THREE.Group(); pv.position.set(s*.2, .86, 0); pv.rotation.z = s*.3; pv.userData.rz = s*.3; torso.add(pv);
@@ -206,6 +225,8 @@ export function makeAvatar(parts, av = {}, {hq = true, cloth = "#82945E", pants 
       return S.blinkAt;  // when the next visible change is due (for on-demand renderers)
     },
     wave(sec = 1.6) { S.waveFrom = S.t; S.waveUntil = S.t + sec },
+    /* show a mark beside the head: "sparkle" | "zz" | "bang" | null */
+    mark(kind) { const k = MARKS[kind]; if (k == null) { markSp.visible = false; return } markSp.visible = true; markSp.material.map.offset.set(k/3, 0); markSp.position.x = kind === "zz" ? -.46 : -.5 },
     setColors({cloth: c, hair: h, skin: k} = {}) { if (c) clothM.color.set(c); if (h) hairM.color.set(h); if (k) skin.color.set(k) }};
   api.tick(0);
   return api;

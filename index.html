@@ -1835,7 +1835,7 @@ async function build3D(){buildReady=false;
   if(RETRO)renderer.domElement.classList.add("retro");
   renderer.setPixelRatio(RETRO?retroRatio():Math.min(devicePixelRatio||1,P.lp?1:1.5));renderer.outputColorSpace=THREE.SRGBColorSpace;
   renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=P.map==="class"?1.05:P.map==="bloom"&&!P.city&&!P.mine?.8:.98;
-  if(HQ){renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap}
+  let shT=0;if(HQ){renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false}   /* shadows redraw at most 4 times a second (half the draw calls on phones) */
   stage.prepend(renderer.domElement);renderer.domElement.setAttribute("aria-label",t(P.city?"mapCity":P.mine?"mapMy":MAP.name));
   const scene=new THREE.Scene();
   const camera=new THREE.PerspectiveCamera(38,1,.3,120);
@@ -2178,7 +2178,7 @@ async function build3D(){buildReady=false;
             for(const a of A.arms){a.rotation.x=1.25;a.rotation.z*=.35}if(HQ)A.root.traverse(m=>{if(m.isMesh)m.castShadow=true});A.waveUntil=performance.now()+1800}
           const c=Math.cos(s.ry),sn=Math.sin(s.ry),lz=.08+lean*.6;meSeat.root.position.set(s.x+lz*sn,hop,s.z+lz*c);meSeat.root.rotation.y=s.ry;
           meSeat.headG.position.set(0,1.23,hz-lz);meSeat.headG.rotation.x=lit?.13:0;
-          const st=AV().eyes||0,ex=hop?3:blink?1:lit?2:brk?4:0;meSeat.skin.userData.face.value=st*CH.EXPR_N+ex;
+          const st=AV().eyes||0,ex=hop?3:blink?1:lit?2:brk?4:0;meSeat.skin.userData.face.value=st*CH.EXPR_N+ex;meSeat.mark?.(hop?"sparkle":null);
           {const T2=T/1000,br=LIFE?Math.sin(T2*2*Math.PI/3.6+ph):0;meSeat.torso.scale.set(1-br*.004,1+br*.008,1-br*.004);
             const strNow=LIFE&&brk&&((T2+(h%211)/7)%38)<2.6,turnNow=LIFE&&lit&&((T2+(h%113)/9)%14)<.7;
             if(strNow){for(const a of meSeat.arms){a.rotation.x=3;a.rotation.z=0}meSeat.skin.userData.face.value=st*CH.EXPR_N+1}
@@ -2211,7 +2211,7 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
  c.rgb+=(h(px)-.5)*.018;                               // fine grain
  float L=64.;c.rgb=floor(c.rgb*L+.5+bayer(px)*.6)/L;   // slight colour steps with ordered dither (handheld-screen feel)
  gl_FragColor=vec4(clamp(c.rgb,0.,1.),1.);}`});gp.material.toneMapped=false;composer.addPass(gp);Map3D.grain=gp}}
-  const draw=()=>composer?composer.render():renderer.render(scene,camera);
+  const draw=()=>{if(HQ){const n=performance.now();if(n-shT>250||W.mv){renderer.shadowMap.needsUpdate=true;shT=n}}composer?composer.render():renderer.render(scene,camera)};
   /* floating labels: building tags in the city, status tags over people in a room */
   const tagBox=$("tags"),pv=new THREE.Vector3(),tagEls=[];tagBox.innerHTML="";
   const tagItems=()=>{if(MY)return[{key:"h:sit",x:-8,y:1.3,z:-5.2,cls:"big",html:`<b>🪑 ${esc(t(P.homeSit?"hmStand":"hmSit"))}</b>`},{key:"h:closet",x:-9.5,y:2.5,z:-6.9,cls:"big",html:`<b>👕 ${esc(t("hmCloset"))}</b>`},{key:"h:out",x:-8.4,y:2.15,z:-7.1,cls:"big",html:`<b>🚪 ${esc(t("hmOut"))}</b>`}];if(CITY)return[...(me3&&closeUp()?[{key:"me",x:W.x,y:2.1,z:W.z,cls:"me",html:`<b>${esc(P.nick||t("defName"))}</b>`}]:[]),...spots.map(sp=>{const n=sp.map?(P.map===sp.map&&!P.city?occ.filter(Boolean).length:(Presence.cnt[sp.map]||0)+Ambient.estimate(sp.map)):0;

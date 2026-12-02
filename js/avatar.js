@@ -35,7 +35,7 @@ export const CATALOG = [
   I("shoes_boots", "shoes", "ブーツ", "shoes_boots", {palette: ["#79523D", "#E9E2D0", "#3a3654"]}),
   I("shoes_sneakers", "shoes", "スニーカー", "shoes_sneakers", {palette: ["#F4EFE6", "#8A5A3A", "#3a3654"]}),
   I("headwear_hood_cat", "headwear", "ねこみみフード", "hood_cat", {space: "head", followTop: true, conflicts: ["slot:eyewear"]}),
-  I("headwear_helmet", "headwear", "うちゅうヘルメット", "helm_space", {space: "head", palette: ["#E9E2D0"], extras: [{part: "helm_visor", space: "head", color: "#d6eef8", alpha: .13}]}),
+  I("headwear_helmet", "headwear", "うちゅうヘルメット", "helm_space", {space: "head", palette: ["#E9E2D0"], extras: [{part: "helm_visor", space: "head", color: "#eaf6ff", alpha: .1}]}),
   I("back_bag", "back", "ななめがけバッグ", "back_bag", {palette: ["#8A5A3A"]}),
   I("back_pack", "back", "さんそパック", "back_pack", {palette: ["#B8C2CF"]}),
   I("handheld_book", "handheld", "かわの本", "hand_book", {palette: ["#7A2F3A"]}),

@@ -21,18 +21,18 @@ export function faceAtlas() {
   const B = 256, Z = CELL/B, K = B/(2*FW), X = x => B/2 + x*K, Y = y => B/2 - (y - FC)*K;   // drawn in a 256 grid, scaled to CELL
   const ink = "#2b1a14", brow = "rgba(58,36,26,.92)", mouthC = "#7a3226";
   const blush = (cx, cy, a) => { for (const s of [-1, 1]) { const x = X(s*.205) + cx, y = Y(-.105) + cy, gr = g.createRadialGradient(x, y, 1, x, y, 17);
-    gr.addColorStop(0, `rgba(255,128,128,${a})`); gr.addColorStop(1, "rgba(255,128,128,0)"); g.fillStyle = gr; g.beginPath(); g.ellipse(x, y, 19, 12, 0, 0, 7); g.fill() } };
+    gr.addColorStop(0, `rgba(255,128,128,${a})`); gr.addColorStop(1, "rgba(255,128,128,0)"); g.fillStyle = gr; g.beginPath(); g.ellipse(x, y, 21, 13, 0, 0, 7); g.fill() } };
   const brows = (cx, cy, lift, tilt) => { g.strokeStyle = brow; g.lineWidth = 5.4; g.lineCap = "round";
     for (const s of [-1, 1]) { const x = X(s*.122) + cx, y = Y(.04 + lift) + cy; g.beginPath(); g.moveTo(x - 11, y + 2 + s*tilt); g.quadraticCurveTo(x, y - 3, x + 11, y + 2 - s*tilt); g.stroke() } };
   const eye = (cx, cy, s, style, mode) => {
     // Notion spec: vertical oval, width ~10 % / height ~15 % of the head, centres ~32 % of head width apart
-    const x = X(s*.118) + cx, y = Y(-.045) + cy;
-    const rx = [13, 12, 11, 13][style], ry = [19, 17, 16, 19][style];
+    const x = X(s*.112) + cx, y = Y(-.045) + cy;
+    const rx = [14.6, 13.4, 12.3, 14.6][style], ry = [21.3, 19, 17.9, 21.3][style];
     g.lineCap = "round"; g.strokeStyle = ink;
     if (mode === "blink") { g.lineWidth = 5; g.beginPath(); g.moveTo(x - rx, y + 2); g.lineTo(x + rx, y + 2); g.stroke(); return }
     if (mode === "sleepy") { g.lineWidth = 5; g.beginPath(); g.arc(x, y - 6, rx*1.1, .2*Math.PI, .8*Math.PI); g.stroke(); return }
     if (mode === "calm") { g.lineWidth = 5.5; g.beginPath(); g.arc(x, y + 9, rx*1.15, 1.15*Math.PI, 1.85*Math.PI); g.stroke(); return }   // にっこり
-    const sc = mode === "surprised" ? 1.12 : 1, fo = mode === "focus";
+    const sc = mode === "surprised" ? 1.2 : 1, fo = mode === "focus";
     // soft ivory white just around the iris, then a dark-brown iris and one small highlight
     
     const gr = g.createLinearGradient(0, y - ry, 0, y + ry); gr.addColorStop(0, "#2a1810"); gr.addColorStop(1, "#503628");
@@ -45,18 +45,20 @@ export function faceAtlas() {
     g.fillStyle = "rgba(226,140,110,.75)"; g.beginPath(); g.ellipse(x, y, 4.2, 3.4, 0, 0, 7); g.fill() };
   const mouth = (cx, cy, mode) => {
     const x = X(0) + cx, y = Y(-.18) + cy; g.lineCap = "round"; g.strokeStyle = mouthC; g.lineWidth = 4.5;
-    if (mode === "happy") { g.fillStyle = mouthC; g.beginPath(); g.moveTo(x - 13, y - 4); g.quadraticCurveTo(x, y - 1, x + 13, y - 4); g.quadraticCurveTo(x + 11, y + 13, x, y + 14); g.quadraticCurveTo(x - 11, y + 13, x - 13, y - 4); g.fill();
-      g.fillStyle = "#f08a8a"; g.beginPath(); g.ellipse(x, y + 9, 6.5, 4, 0, 0, 7); g.fill(); return }
-    if (mode === "focus") { g.beginPath(); g.moveTo(x - 6, y); g.quadraticCurveTo(x, y + 4, x + 6, y); g.stroke(); return }
-    if (mode === "surprised") { g.fillStyle = mouthC; g.beginPath(); g.ellipse(x, y + 3, 5, 6.5, 0, 0, 7); g.fill(); return }
-    if (mode === "sleepy") { g.beginPath(); g.moveTo(x - 6, y + 2); g.quadraticCurveTo(x, y - 1, x + 6, y + 2); g.stroke(); return }
+    if (mode === "happy") { g.fillStyle = mouthC; g.beginPath(); g.moveTo(x - 19, y - 5); g.quadraticCurveTo(x, y - 1, x + 19, y - 5); g.quadraticCurveTo(x + 16, y + 19, x, y + 20); g.quadraticCurveTo(x - 16, y + 19, x - 19, y - 5); g.fill();
+      g.fillStyle = "#f08a8a"; g.beginPath(); g.ellipse(x, y + 13, 9, 5.5, 0, 0, 7); g.fill();
+      g.fillStyle = "#ffd36a"; for (const s of [-1, 1]) { const sx = X(s*.26), sy = Y(.06); g.beginPath(); for (let k = 0; k < 8; k++) { const r = k % 2 ? 2.2 : 7, a = k*Math.PI/4; g.lineTo(sx + Math.cos(a)*r, sy + Math.sin(a)*r) } g.fill() } return }
+    if (mode === "focus") { g.beginPath(); g.moveTo(x - 8, y + 1); g.lineTo(x + 8, y + 1); g.stroke(); return }
+    if (mode === "surprised") { g.fillStyle = mouthC; g.beginPath(); g.ellipse(x, y + 4, 8.5, 11, 0, 0, 7); g.fill(); return }
+    if (mode === "sleepy") { g.beginPath(); g.moveTo(x - 6, y + 2); g.quadraticCurveTo(x, y - 1, x + 6, y + 2); g.stroke();
+      g.strokeStyle = "rgba(90,110,170,.85)"; g.lineWidth = 3; for (const [zx, zy, zs] of [[X(.25), Y(.12), 7], [X(.3), Y(.19), 5]]) { g.beginPath(); g.moveTo(zx, zy); g.lineTo(zx + zs, zy); g.lineTo(zx, zy + zs); g.lineTo(zx + zs, zy + zs); g.stroke() } return }
     const w = mode === "calm" ? 16 : 12; g.beginPath(); g.moveTo(x - w, y - 1); g.quadraticCurveTo(x, y + (mode === "calm" ? 9 : 6), x + w, y - 1); g.stroke();
   };
   const modes = ["open", "blink", "focus", "happy", "calm", "surprised", "sleepy"];
   for (let r = 0; r < ROWS; r++) for (let k = 0; k < COLS; k++) {
     const cx = 0, cy = 0, m = modes[k]; g.save(); g.translate(k*CELL, r*CELL); g.scale(Z, Z);
-    blush(cx, cy, m === "happy" || m === "calm" ? .55 : .38);
-    brows(cx, cy, m === "focus" ? -.01 : m === "surprised" ? .03 : m === "calm" || m === "happy" ? .015 : m === "sleepy" ? -.006 : 0, m === "sleepy" ? 3 : m === "surprised" ? -1.5 : 0);   // focus keeps level brows: concentrating, not angry
+    blush(cx, cy, m === "happy" || m === "calm" ? .7 : .5);
+    brows(cx, cy, m === "focus" ? -.012 : m === "surprised" ? .045 : m === "calm" || m === "happy" ? .02 : m === "sleepy" ? -.008 : 0, m === "focus" ? 2.5 : m === "sleepy" ? -3.5 : 0);   // focus keeps level brows: concentrating, not angry
     for (const s of [-1, 1]) eye(cx, cy, s, r, m);
     nose(cx, cy); mouth(cx, cy, m); g.restore();
   }
@@ -107,6 +109,13 @@ function warmFill(m, key, fill = .16, rim = .1) {
     `#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb*${fill.toFixed(3)};\n{float rr=1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.);totalEmissiveRadiance += vec3(1.,.9,.82)*pow(rr,3.)*${rim.toFixed(3)};}`) };
   m.customProgramCacheKey = () => key + "-warm";
 }
+/* printed patterns on cloth (object space): "stripe" (socks), "stars" (small stars and moons on knit / pyjamas) */
+const PATTERN = (p, c2) => { if (!p) return ""; const c = new THREE.Color(c2); const v = `vec3(${c.r.toFixed(3)},${c.g.toFixed(3)},${c.b.toFixed(3)})`;
+  if (p === "stripe") return `\n{float s=step(.5,fract(vKnit.y*16.));diffuseColor.rgb=mix(diffuseColor.rgb,${v},s*.92);}`;
+  return `\n{vec2 q=vec2(atan(vKnit.x,vKnit.z)*2.2,vKnit.y*13.);vec2 i=floor(q),f=fract(q)-.5;float h=fract(sin(dot(i,vec2(12.9898,78.233)))*43758.5);`
+    + `vec2 o=(vec2(fract(h*7.1),fract(h*3.7))-.5)*.4;float d=length(f-o);float star=h>.45?1.-smoothstep(.07,.1,d):0.;`
+    + `float moon=h<.18?(1.-smoothstep(.12,.15,d))*smoothstep(.1,.13,length(f-o-vec2(.06,.04))):0.;diffuseColor.rgb=mix(diffuseColor.rgb,${v},max(star,moon)*.9);}`;
+};
 /* ---------- materials: soft, matte, warm; no metal, low specular, a warm fill so faces never go dark ---------- */
 export function skinMaterial({hq = true} = {}) {
   return hq ? new THREE.MeshStandardMaterial({color: "#ffffff", roughness: .78, metalness: 0, emissive: "#3a2620", envMapIntensity: .5})
@@ -116,14 +125,14 @@ export function hairMaterial({hq = true} = {}) {
   if (!hq) return new THREE.MeshLambertMaterial({color: "#ffffff", emissive: "#1c1418", vertexColors: true});
   const m = new THREE.MeshStandardMaterial({color: "#ffffff", roughness: .72, metalness: 0, emissive: "#1c1418", envMapIntensity: .55, vertexColors: true}); warmFill(m, "chibi-hair", .03, .05); return m;
 }
-export function clothMaterial({hq = true, color = "#ffffff"} = {}) {
+export function clothMaterial({hq = true, color = "#ffffff", pattern = null, color2 = "#F4EFE6"} = {}) {
   if (!hq) return new THREE.MeshLambertMaterial({color, emissive: "#1a1420", vertexColors: true});
   const m = new THREE.MeshStandardMaterial({color, roughness: .92, metalness: 0, emissive: "#1a1420", envMapIntensity: .45, vertexColors: true}); warmFill(m, "chibi-cloth", .06, .08);
   const prev = m.onBeforeCompile;   // soft knit ribs so the sweater doesn't read as vinyl
   m.onBeforeCompile = (sh, r) => { prev.call(m, sh, r);
     sh.vertexShader = "varying vec3 vKnit;\n" + sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvKnit=position;");
-    sh.fragmentShader = "varying vec3 vKnit;\n" + sh.fragmentShader.replace("#include <color_fragment>", "#include <color_fragment>\n{float a=atan(vKnit.x,vKnit.z);float rib=.5+.5*sin(a*46.);float row=.5+.5*sin(vKnit.y*260.);diffuseColor.rgb*=1.-.07*rib-.025*row;}") };
-  m.customProgramCacheKey = () => "chibi-cloth-knit";
+    sh.fragmentShader = "varying vec3 vKnit;\n" + sh.fragmentShader.replace("#include <color_fragment>", "#include <color_fragment>\n{float a=atan(vKnit.x,vKnit.z);float rib=.5+.5*sin(a*46.);float row=.5+.5*sin(vKnit.y*260.);diffuseColor.rgb*=1.-.07*rib-.025*row;}" + PATTERN(pattern, color2)) };
+  m.customProgramCacheKey = () => "chibi-cloth-knit" + (pattern ? "-" + pattern + color2 : "");
   return m;
 }
 
@@ -150,7 +159,7 @@ export function makeAvatar(parts, av = {}, {hq = true, cloth = "#82945E", pants 
   root.add(torso); torso.add(headG); headG.position.set(0, 1.23, seated ? 0 : -.035);
   const skin = faceMaterial({hq}); skin.color.set(skinCol || SKIN[av.skin ?? 0] || SKIN[0]);
   const hairM = hairMaterial({hq}); hairM.color.set(O.hairColor || hairCol || HAIR[av.hc ?? 0] || HAIR[0]); hairM.side = THREE.DoubleSide;
-  const clothM = clothMaterial({hq, color: O.cloth || cloth}), pantsM = clothMaterial({hq, color: O.pants || pants}), legM = O.legs ? clothMaterial({hq, color: O.legs}) : null, shoeM = clothMaterial({hq, color: O.shoes || shoes}), soleM = clothMaterial({hq, color: sole});
+  const clothM = clothMaterial({hq, color: O.cloth || cloth, ...(O.pattern || {})}), pantsM = clothMaterial({hq, color: O.pants || pants, ...(O.pantsPattern || {})}), legM = O.legs ? clothMaterial({hq, color: O.legs, ...(O.legPattern || {})}) : O.pantsPattern ? pantsM : null, shoeM = clothMaterial({hq, color: O.shoes || shoes}), soleM = clothMaterial({hq, color: sole});
   const mesh = (g, m, parent) => { const x = new THREE.Mesh(g, m); x.castShadow = true; parent.add(x); return x };
   mesh((O.top && parts[O.top]) || parts.body, clothM, torso);
   for (const x of O.extras || []) { if (!parts[x.part]) continue;   // outfit parts (collar, hood, helmet, bag, book…)
@@ -160,13 +169,14 @@ export function makeAvatar(parts, av = {}, {hq = true, cloth = "#82945E", pants 
   const hair = mesh(parts["hair" + (av.hair ?? 0)] || parts["hair" + ((av.hair ?? 0) % 4)] || parts.hair0, hairM, headG);
   for (const k of [av.hat, av.glasses]) if (k && wear[k]) mesh(wear[k].geometry, wear[k].material, headG);   // wear geometry must already be in v2 head space (SCALE_WEAR)
   const arms = [-1, 1].map(s => { const pv = new THREE.Group(); pv.position.set(s*.2, .86, 0); pv.rotation.z = s*.3; pv.userData.rz = s*.3; torso.add(pv);
-    mesh(parts.armPivot, clothM, pv); const h = mesh(parts.hand, skin, pv); h.position.y = -.37; if (s < 0) h.scale.x = -1; pv.userData.hand = h; return pv });
+    mesh(parts.armPivot, clothM, pv); const h = mesh(parts.hand, O.hands ? clothMaterial({hq, color: O.hands}) : skin, pv); h.position.y = -.37; if (s < 0) h.scale.x = -1; pv.userData.hand = h; return pv });
   const LT = LEG + .06; S0.y = seated ? 0 : LT - .4;   // hip joint height from the leg length in the GLB
   if (parts.hips && !seated) mesh((O.hips && parts[O.hips]) || parts.hips, pantsM, torso);
   const legs = [-1, 1].map(s => { const pv = new THREE.Group(); pv.position.set(s*.085, LT, 0); root.add(pv);
-    mesh(parts.leg, legM || pantsM, pv); const sh = mesh((O.shoe && parts[O.shoe]) || parts.shoe, shoeM, pv); sh.position.set(0, -LT, -.02); if (parts.sole) { const so = mesh(parts.sole, soleM, pv); so.position.copy(sh.position) } return pv });
+    mesh((O.legPart && parts[O.legPart]) || parts.leg, legM || pantsM, pv); const sh = mesh((O.shoe && parts[O.shoe]) || parts.shoe, shoeM, pv); sh.position.set(0, -LT, -.02);
+    for (const x of O.shoeExtras || []) if (parts[x.part]) { const e = mesh(parts[x.part], clothMaterial({hq, color: x.color}), pv); e.position.copy(sh.position) } if (parts.sole) { const so = mesh(parts.sole, soleM, pv); so.position.copy(sh.position) } return pv });
   if (seated) for (const l of legs) l.visible = false;
-  const S = {t: 0, walk: 0, ph: 0, blinkAt: 1.5 + Math.random()*3, blinkEnd: 0, look: 0, lookAt: 6 + Math.random()*5, lookEnd: 0, lookDir: 0, expr: EXPR.open, style: (av.eyes ?? 0) % EYE_STYLES};
+  const S = {waveUntil: 0, waveFrom: 0, t: 0, walk: 0, ph: 0, blinkAt: 1.5 + Math.random()*3, blinkEnd: 0, look: 0, lookAt: 6 + Math.random()*5, lookEnd: 0, lookDir: 0, expr: EXPR.open, style: (av.eyes ?? 0) % EYE_STYLES};
   const api = {root, head, hair, headG, torso, arms, legs, skin, hairM, clothM, state: S,
     /* moving: 0..1 speed; mood: "focus" | "happy" | "calm" | null */
     tick(dt, {moving = 0, mood = null, reduced = false, quiet = false} = {}) {
@@ -177,6 +187,9 @@ export function makeAvatar(parts, av = {}, {hq = true, cloth = "#82945E", pants 
       const w = S.walk, sw = Math.sin(S.ph);
       for (const [i, l] of legs.entries()) l.rotation.x = (i ? -1 : 1)*sw*.62*w;
       for (const [i, a] of arms.entries()) a.rotation.x = (i ? 1 : -1)*sw*.5*w + (still ? 0 : Math.sin(t*1.7 + i)*.02*(1 - w));
+      // wave hello: the right arm goes up and swings (api.wave())
+      const wv = !reduced && t < S.waveUntil ? Math.min(1, (S.waveUntil - t)/.25, (t - S.waveFrom)/.25) : 0;
+      arms[1].rotation.z = arms[1].userData.rz + wv*(1.55 + Math.sin(t*11)*.3); arms[1].rotation.x += wv*.55;
       const breathe = still ? 0 : Math.sin(t*2*Math.PI/3.6);
       torso.position.y = S0.y + Math.abs(Math.sin(S.ph))*.03*w + breathe*.004;
       torso.rotation.x = .07*w;                                   // lean into the walk
@@ -192,6 +205,7 @@ export function makeAvatar(parts, av = {}, {hq = true, cloth = "#82945E", pants 
       skin.userData.face.value = faceIndex(S.style, e);
       return S.blinkAt;  // when the next visible change is due (for on-demand renderers)
     },
+    wave(sec = 1.6) { S.waveFrom = S.t; S.waveUntil = S.t + sec },
     setColors({cloth: c, hair: h, skin: k} = {}) { if (c) clothM.color.set(c); if (h) hairM.color.set(h); if (k) skin.color.set(k) }};
   api.tick(0);
   return api;

@@ -4,7 +4,7 @@
 <script type="module">
 /* Character lab: ?view=turn|face|lineup|sit|walk &light=night|day &style=0..3. Sets window.ready when drawn. */
 import * as THREE from "three";import {GLTFLoader} from "three/addons/loaders/GLTFLoader.js";import {RoomEnvironment} from "three/addons/environments/RoomEnvironment.js";
-import {readParts,makeAvatar,SKIN,HAIR,EXPR,faceIndex} from "../js/chibi.js";import * as AVM from "../js/avatar.js";
+import {readParts,makeAvatar,SKIN,HAIR,EXPR,faceIndex,EXPR_MARK} from "../js/chibi.js";import * as AVM from "../js/avatar.js";
 const q=new URLSearchParams(location.search),view=q.get("view")||"turn",light=q.get("light")||"night",W=innerWidth,H=innerHeight;
 const r=new THREE.WebGLRenderer({antialias:true,alpha:true});r.setSize(W,H);r.setPixelRatio(Math.min(2,devicePixelRatio));r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=light==="day"?1.0:.98;r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;document.body.append(r.domElement);
 const sc=new THREE.Scene();sc.background=new THREE.Color(light==="day"?"#bfe3f2":"#2a2040");
@@ -73,5 +73,5 @@ if(view==="measure"){
 
 if(view!=="measure"){
 const mood=q.get("mood");const t0=performance.now();let n=0;
-const loop=()=>{const t=(performance.now()-t0)/1000;for(const [a,o] of all){a.tick(1/60,{moving:view==="walk"?1:0,mood,reduced:o.expr!=null});if(o.expr!=null)a.skin.userData.face.value=faceIndex(0,o.expr)}r.render(sc,cam);if(++n>40)window.ready=true;requestAnimationFrame(loop)};loop();}
+const loop=()=>{const t=(performance.now()-t0)/1000;for(const [a,o] of all){a.tick(1/60,{moving:view==="walk"?1:0,mood,reduced:o.expr!=null});if(o.expr!=null){a.skin.userData.face.value=faceIndex(0,o.expr);a.mark(EXPR_MARK[o.expr]||null)}}r.render(sc,cam);if(++n>40)window.ready=true;requestAnimationFrame(loop)};loop();}
 </script></html>

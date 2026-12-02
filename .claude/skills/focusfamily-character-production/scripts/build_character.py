@@ -268,6 +268,46 @@ def _crown(L):
     for k, t in enumerate((-125, -80, -35, 10, 55, 100, 145, 180)):
         L.append(lock(f"c{k}", [(165, 86), (t*.4 + 100, 76), (t, 54)], .19, th=.06, lift=.045))
 
+
+# ---------- hair, method 4 (review 11): soft rounded clumps that melt into a cap (metaballs, low stiffness for shallow grooves) ----------
+def _clump(theta, phi, semi, lift=.02, tuck=.3, drop=0.0):
+    """A rounded lock lying on the skull at (theta, phi). semi = (width, thickness off the skull, half length);
+    its long axis runs down the head and the tip tucks in a little."""
+    c = surf(theta, phi, lift) + V((0, 0, -drop)); n = radial(c)
+    d = (V((0, 0, -1)) - n*tuck); d = (d - n*d.dot(n)*.6).normalized()
+    y = (n - d*n.dot(d)).normalized(); x = y.cross(d).normalized()
+    q = Matrix((x, y, d)).transposed().to_quaternion()
+    return (tuple(c), semi, q)
+
+def hair_clumps():
+    """Base short hair: a soft cap, 6 fringe clumps of uneven length with a side part, 2 clumps per side,
+    5 back clumps that taper into the nape (no ledge), and 3 small crown tufts (separate strands)."""
+    pos = [((0, -.01, .04), (.39, .355, .375))]
+    for k, (t, ln) in enumerate(((-54, .0), (-34, .025), (-15, -.012), (5, .018), (24, -.015), (44, .008))):   # side part ~1/3 from the left
+        pos.append(_clump(t, 34 - ln*100, (.072, .03, .085 + ln), lift=.03, tuck=.5))
+    for g in (-1, 1):
+        pos += [_clump(g*72, 22, (.068, .032, .1), lift=.025, tuck=.35), _clump(g*104, 16, (.072, .034, .11), lift=.025, tuck=.35)]
+    for t in (138, 160, 180, -160, -138):
+        pos.append(_clump(t, 14, (.1, .034, .12), lift=.02, tuck=.55, drop=.0))
+    mb = bpy.data.metaballs.new("hair_c"); mb.resolution = .011; mb.render_resolution = .011; mb.threshold = .6
+    for i, (c, semi, *rot) in enumerate(pos):
+        m = max(semi); el = mb.elements.new(type="ELLIPSOID"); el.co = c; el.radius = m/K; el.stiffness = 2.6 if i else 2.0
+        el.size_x, el.size_y, el.size_z = (v/m for v in semi)
+        if rot: el.rotation = rot[0]
+    for c, semi in [CUT_FACE, CUT_NECK] + CUT_EARS:
+        m = max(semi); el = mb.elements.new(type="ELLIPSOID"); el.co = c; el.radius = m/K; el.stiffness = 3.2; el.use_negative = True
+        el.size_x, el.size_y, el.size_z = (v/m for v in semi)
+    ob = bpy.data.objects.new("hair_c_mb", mb); bpy.context.collection.objects.link(ob); bpy.context.view_layer.update()
+    me = bpy.data.meshes.new_from_object(ob.evaluated_get(bpy.context.evaluated_depsgraph_get())); bpy.data.objects.remove(ob)
+    o = link(me, "hair_cap"); smooth(o, 0)
+    m = o.modifiers.new("sm", "SMOOTH"); m.factor = .5; m.iterations = 4; apply(o, m)
+    T = []
+    for j, (t, lean, h) in enumerate(((-22, -1, .07), (8, .3, .09), (34, 1, .065))):   # 3 small soft flicks fanning out at the crown
+        a0 = surf(180 + t, 80, .02); out = V((math.sin(math.radians(t))*lean*.5, -.25, 1)).normalized()
+        pts = [a0, a0 + out*h*.45, a0 + out*h + V((lean*.012, .0, 0)), a0 + out*h*1.25 + V((lean*.03, .02, -.012))]
+        T.append(leaf_path(f"tuft{j}", pts, [V((0, -1, 0))]*len(pts), .032, .016, seg=16))
+    return join([o] + T, "hair0")
+
 def leaf_short():
     """Notion spec v1.0 base hair: fluffy, 5 fringe locks, side and back locks whose tips flip outward, one springy tuft."""
     cap = lobes("cap0", [((0, -.01, .02), (.385, .34, .37)), ((0, -.15, -.04), (.27, .11, .1))],
@@ -917,7 +957,7 @@ for _n, _f in (("leg_cargo", leg_cargo), ("slipper_face", slipper_face), ("wear_
 _a, _b, _c = tomoru(); parts["tomoru"] = _a; parts["tomoru_trim"] = _b; parts["tomoru_eyes"] = _c
 _r = hood_cat(False)
 parts["headwear_rainhood"] = _r; _r.name = "headwear_rainhood"
-styles = {"hair0": leaf_short, "hair1": leaf_bob, "hair2": leaf_long, "hair3": leaf_bun, "hair4": hair_curly, "hair5": hair_loose,
+styles = {"hair0": (hair_clumps if os.environ.get("FF_HAIR0", "leaf") == "clumps" else leaf_short), "hair1": leaf_bob, "hair2": leaf_long, "hair3": leaf_bun, "hair4": hair_curly, "hair5": hair_loose,
           "hair6": hair_braids, "hair7": hair_wave, "hair8": hair_curls, "hair9": hair_messy}   # method 1 (petals: style_*) kept below for reference
 def solidify(o, voxel=.011, smooth_it=70):
     """Fuse all locks and the scalp into ONE smooth sculpted mass (like cozy-game solid hair): voxel remesh,

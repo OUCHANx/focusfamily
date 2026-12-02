@@ -8,7 +8,7 @@ await db.exec(`create role anon; create role authenticated; create schema auth; 
 create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('test.uid', true),'')::uuid $$; create publication supabase_realtime;`);
 for(const f of fs.readdirSync(D).filter(f=>/^schema\d*\.sql$/.test(f)&&f!=='schema2.sql').sort())await db.exec(fs.readFileSync(D+'/'+f,'utf8'));
 const b64=o=>Buffer.from(JSON.stringify(o)).toString('base64url');
-const SETOF=new Set(['list_friends','take_gifts']);
+const SETOF=new Set(['list_friends','take_gifts','room_messages_since','friends_month','list_plans']);
 const send=(res,code,body)=>{res.writeHead(code,{'content-type':'application/json','access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'*','access-control-expose-headers':'*'});res.end(body===undefined?'':JSON.stringify(body))};
 http.createServer(async(req,res)=>{if(req.method==='OPTIONS')return send(res,204);
   let body='';for await(const c of req)body+=c;const u=new URL(req.url,'http://x');

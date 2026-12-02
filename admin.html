@@ -47,6 +47,7 @@ td.n,th.n{text-align:right}
 .fb li{background:rgba(255,255,255,.04);border-radius:12px;padding:10px 12px}
 .fb .m{font-size:13px;color:var(--soft)}
 .fb p{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.fb .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.fb .acts button{padding:0 16px;font-size:14px}.fb li.done{opacity:.65}
 .err{color:var(--lamp2);font-size:14px;min-height:1.4em;margin:8px 0 0}
 .note{color:var(--soft);font-size:13px}
 </style>
@@ -69,6 +70,7 @@ td.n,th.n{text-align:right}
   <div class="card"><h2>この14日間、毎日開いた人数</h2><div class="chart" id="chart"></div></div>
   <div class="card"><h2>テスターごと（左から使い始めの日、橙＝開いた日）</h2><div class="scroll"><table id="people"></table></div>
    <p class="note">名前は図書館での表示名です。番号のない人は、招待URL以外から来た人です。</p></div>
+  <div class="card"><h2>チャットの通報</h2><p class="note">「消す」はその発言だけ、「7日停止」は発言を消してその人のチャットを7日間止めます。「問題なし」にすると、もう一度表示されます。</p><ul class="fb" id="reps" aria-live="polite"></ul></div>
   <div class="card"><h2>感想（新しい順）</h2><ul class="fb" id="fbs"></ul></div>
   <button class="ghost" id="reload">更新</button> <span class="note" id="gen"></span>
  </div>
@@ -86,8 +88,17 @@ async function load(){
   const d=await r.json();
   if(d.error){$("err").textContent="合言葉が違います。";$("out").hidden=true;$("login").hidden=false;return}
   try{sessionStorage.setItem("tmsb-admin",pass)}catch(e){}
-  $("login").hidden=true;$("out").hidden=false;render(d);
+  $("login").hidden=true;$("out").hidden=false;render(d);reports();
 }
+/* chat reports (schema9.sql): same pass phrase, nothing comes back without it */
+const STAMPS={s1:"がんばろう！",s2:"おつかれさま",s3:"いっしょにがんばろう",s4:"休けいしよう",s5:"ファイト！",s6:"ありがとう",s7:"おはよう",s8:"おやすみ"};
+const rpc=(fn,a)=>fetch(C.supabaseUrl+"/rest/v1/rpc/"+fn,{method:"POST",headers:{apikey:C.supabaseKey,Authorization:"Bearer "+C.supabaseKey,"Content-Type":"application/json"},body:JSON.stringify({p_pass:pass,...a})}).then(r=>r.ok?r.json():null).catch(()=>null);
+async function reports(){const d=await rpc("admin_reports"),el=$("reps");
+  if(!d){el.innerHTML=`<li class="note">通報を読み込めませんでした。schema9.sql を実行済みか確認してください。</li>`;return}
+  el.innerHTML=(d.reports||[]).map(r=>`<li class="${r.reviewed?"done":""}"><div class="m">${esc(new Date(r.created_at).toLocaleString("ja-JP"))}・${esc(r.room_id)}・${esc(r.name||"名前なし")} @${esc(r.handle)}・通報${r.n}件・${r.hidden?"非表示":"表示中"}${r.reviewed?"・確認ずみ":""}${r.banned?"・チャット停止中":""}</div><p>${esc(r.kind==="stamp"?"［スタンプ］"+(STAMPS[r.body]||r.body):r.body)}</p>
+    <div class="acts"><button type="button" class="ghost" data-act="hide" data-id="${r.id}">消す</button><button type="button" class="ghost" data-act="keep" data-id="${r.id}">問題なし</button>${r.banned?`<button type="button" class="ghost" data-act="unban" data-id="${r.id}">停止をやめる</button>`:`<button type="button" class="ghost" data-act="ban" data-id="${r.id}">7日停止</button>`}</div></li>`).join("")||`<li class="note">通報はありません。</li>`}
+$("reps").onclick=async e=>{const b=e.target.closest("[data-act]");if(!b)return;if(b.dataset.act==="ban"&&!confirm("この人のチャットを7日間止めますか？"))return;b.disabled=true;
+  const r=await rpc("admin_moderate",{p_id:+b.dataset.id,p_act:b.dataset.act});if(r!=="ok")alert("変更できませんでした");reports()};
 function render(d){
   $("k1").innerHTML=`${d.streak14}<small>人</small>`;$("k2").innerHTML=`${d.on_track}<small>人</small>`;$("k3").innerHTML=`${d.active_today}<small>人</small>`;$("k4").innerHTML=`${d.testers}<small>/ ${d.users}人</small>`;
   const days=[...Array(14)].map((_,i)=>{const x=new Date(Date.now()+9*36e5);x.setUTCDate(x.getUTCDate()-13+i);return x.toISOString().slice(0,10)});

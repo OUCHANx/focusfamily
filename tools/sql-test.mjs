@@ -6,6 +6,8 @@ const D=new URL('../supabase/',import.meta.url).pathname,db=new PGlite();let fai
 const ok=(name,got,want)=>{const p=JSON.stringify(got)===JSON.stringify(want);if(!p)fail++;console.log(`${p?'ok  ':'FAIL'} ${name}${p?'':` → got ${JSON.stringify(got)}, want ${JSON.stringify(want)}`}`)};
 await db.exec(`create role anon; create role authenticated; create schema auth; create table auth.users(id uuid primary key);
 create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('test.uid', true),'')::uuid $$; create publication supabase_realtime;`);
+await db.exec(`create schema extensions; create function extensions.crypt(a text,b text) returns text language sql immutable as $$ select 'h:'||a $$;
+create table public.admin_config(id int primary key,pass_hash text not null); alter table public.admin_config enable row level security; insert into public.admin_config values (1,'h:secret');`);
 const files=fs.readdirSync(D).filter(f=>/^schema\d*\.sql$/.test(f)&&f!=='schema2.sql').sort();
 for(const f of[...files,...files]){try{await db.exec(fs.readFileSync(D+f,'utf8'))}catch(e){fail++;console.log('FAIL running',f,e.message)}}
 console.log('ran',files.join(', '),'(twice)');
@@ -41,6 +43,16 @@ ok('take gifts once',(await as(B,`select handle from take_gifts()`)).map(r=>r.ha
 /* room numbers */
 ok('room n1',await one(A,`select join_room_n('obs',1)`),'obs-1');ok('room n2',await one(A,`select join_room_n('obs',2)`),'obs-2');ok('room too far',await one(A,`select join_room_n('obs',9)`),'too_far');
 /* schema8: room chat, reports, friends ranking, study plans */
+const D4='00000000-0000-0000-0000-00000000000d',E5='00000000-0000-0000-0000-00000000000e',F6='00000000-0000-0000-0000-00000000000f';
+await db.query('insert into auth.users values ($1),($2),($3)',[D4,E5,F6]);
+ok('chat before age check',await one(B,`select send_room_message('grand-1','text','やあ')`),'age');
+ok('read before age check',(await as(A,`select count(*)::int n from room_messages_since('grand-1',0)`))[0].n,0);
+for(const u of[A,B,C,D4,E5])await one(u,`select set_chat_age('2008-04')`);
+const Y=new Date().getFullYear();ok('age under 13',await one(F6,`select set_chat_age('${Y-10}-01')`),'under');
+ok('age cannot be changed',await one(F6,`select set_chat_age('2000-01')`),'under');ok('age invalid',await one(F6,`select set_chat_age('abc')`),'invalid');
+const ng=async x=>(await db.query('select _chat_ng($1) v',[x])).rows[0].v;
+for(const x of['オンラインで勉強中','サブスクの話','いいところすき','数学ばかり','ラインマーカー買った','ノート12ページ','2026年12月','ディスコグラフィー'])ok('allowed: '+x,await ng(x),false);
+for(const x of['LINE交換しよ','ラ イ ン 教えて','０９０-１２３４-５６７８','09012345678','https://x.y','abc.com見て','@taro_123','会おうよ','死 ね','インスタやってる？'])ok('blocked: '+x,await ng(x),true);
 ok('chat not seated',await one(A,`select send_room_message('grand-1','text','こんにちは')`),'not_seated');
 ok('chat ok',await one(B,`select send_room_message('grand-1','text','がんばろう')`),'ok');
 ok('chat too fast',await one(B,`select send_room_message('grand-1','text','もう一回')`),'too_fast');
@@ -57,7 +69,6 @@ ok('blocked C cannot read B? (C not blocked by B)',(await as(C,`select count(*):
 const mid=await one(A,`select min(id) from room_messages_since('grand-1',0)`);
 ok('report',await one(A,`select report_message($1,'わるぐち')`,[mid]),'ok');ok('report twice',await one(A,`select report_message($1,'')`,[mid]),'already');
 ok('report own',await one(B,`select report_message($1,'')`,[mid]),'no');
-await db.query(`insert into auth.users values ('00000000-0000-0000-0000-00000000000d'),('00000000-0000-0000-0000-00000000000e')`);
 await one('00000000-0000-0000-0000-00000000000d',`select report_message($1,'')`,[mid]);await one('00000000-0000-0000-0000-00000000000e',`select report_message($1,'')`,[mid]);
 ok('hidden after 3 reports',(await as(A,`select count(*)::int n from room_messages_since('grand-1',0)`))[0].n,2);
 await db.exec(`reset role; insert into sessions(id,user_id,started_at,ended_at,minutes) values ('s1','${B}',now(),now(),40),('s2','${A}',now(),now(),25)`);
@@ -67,9 +78,18 @@ ok('plan bad',await one(A,`select create_plan('','grand',now()+interval '1 hour'
 const pid=await one(B,`select id from list_plans()`);ok('friend sees plan',pid!=null,true);
 ok('friend joins',await one(B,`select join_plan($1,true)`,[pid]),'ok');ok('members 2',await one(A,`select members from list_plans()`),2);
 ok('stranger cannot see',(await as(C,`select count(*)::int n from list_plans()`))[0].n,0);ok('stranger cannot join',await one(C,`select join_plan($1,true)`,[pid]),'no');
+/* schema9: moderation */
+ok('under 13 cannot report',await one(F6,`select report_message($1,'')`,[mid]),'no');
+ok('admin wrong pass',(await one(A,`select admin_reports('x')`)).error,'bad_pass');
+const rep=(await one(A,`select admin_reports('secret')`)).reports;ok('admin sees report',[rep.length,rep[0].n,rep[0].hidden,rep[0].handle],[1,3,true,'bee_1']);
+ok('keep',await one(A,`select admin_moderate('secret',$1,'keep')`,[mid]),'ok');ok('kept is back',(await as(A,`select count(*)::int n from room_messages_since('grand-1',0)`))[0].n,3);
+ok('moderate wrong pass',await one(A,`select admin_moderate('x',$1,'ban')`,[mid]),'bad_pass');
+ok('ban',await one(A,`select admin_moderate('secret',$1,'ban')`,[mid]),'ok');ok('banned cannot send',await one(B,`select send_room_message('grand-1','text','まだ？')`),'banned');
+ok('unban',await one(A,`select admin_moderate('secret',$1,'unban')`,[mid]),'ok');
 /* tables closed, anonymous visitors locked out */
 await db.exec(`reset role; grant usage on schema public to authenticated; grant select on all tables in schema public to authenticated; set role authenticated`);
 ok('profiles closed (RLS)',(await db.query('select count(*)::int n from profiles')).rows[0].n,0);
 await db.exec(`reset role; set role anon`);let anon='open';try{await db.query(`select find_user('aoi')`)}catch(e){anon='locked'}ok('anon locked out',anon,'locked');
 let anon2='open';try{await db.query(`select room_messages_since('grand-1',0)`)}catch(e){anon2='locked'}ok('anon chat locked out',anon2,'locked');
+let a3='open';try{await db.query('select * from chat_members')}catch(e){a3='locked'}ok('anon cannot read chat_members',a3,'locked');
 console.log(fail?`\n${fail} check(s) failed`:'\nall checks passed');process.exit(fail?1:0);

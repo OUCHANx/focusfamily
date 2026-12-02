@@ -6,6 +6,8 @@ import {PGlite} from '@electric-sql/pglite';import http from 'http';import fs fr
 const D=new URL('../supabase/',import.meta.url).pathname,db=new PGlite();
 await db.exec(`create role anon; create role authenticated; create schema auth; create table auth.users(id uuid primary key);
 create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('test.uid', true),'')::uuid $$; create publication supabase_realtime;`);
+await db.exec(`create schema extensions; create function extensions.crypt(a text,b text) returns text language sql immutable as $$ select 'h:'||a $$; create table public.admin_config(id int primary key,pass_hash text not null); insert into public.admin_config values (1,'h:secret');
+create function public.admin_stats(p_pass text) returns jsonb language sql as $$ select case when p_pass='secret' then '{"streak14":0,"on_track":0,"active_today":0,"testers":0,"users":0,"daily":[],"people":[],"feedback":[],"generated_at":"2026-12-02T00:00:00Z"}'::jsonb else '{"error":"bad_pass"}'::jsonb end $$`);
 for(const f of fs.readdirSync(D).filter(f=>/^schema\d*\.sql$/.test(f)&&f!=='schema2.sql').sort())await db.exec(fs.readFileSync(D+'/'+f,'utf8'));
 const b64=o=>Buffer.from(JSON.stringify(o)).toString('base64url');
 const SETOF=new Set(['list_friends','take_gifts','room_messages_since','friends_month','list_plans']);

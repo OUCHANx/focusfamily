@@ -56,7 +56,7 @@ export function faceAtlas() {
   for (let r = 0; r < ROWS; r++) for (let k = 0; k < COLS; k++) {
     const cx = 0, cy = 0, m = modes[k]; g.save(); g.translate(k*CELL, r*CELL); g.scale(Z, Z);
     blush(cx, cy, m === "happy" || m === "calm" ? .7 : .5);
-    brows(cx, cy, m === "focus" ? -.012 : m === "surprised" ? .045 : m === "calm" || m === "happy" ? .02 : m === "sleepy" ? -.008 : 0, m === "focus" ? 2.5 : m === "sleepy" ? -3.5 : 0);   // focus keeps level brows: concentrating, not angry
+    brows(cx, cy, m === "focus" ? -.012 : m === "surprised" ? .045 : m === "calm" || m === "happy" ? .02 : m === "sleepy" ? -.008 : 0, m === "sleepy" ? -3.5 : 0);   // focus keeps level brows: concentrating, not angry
     for (const s of [-1, 1]) eye(cx, cy, s, r, m);
     nose(cx, cy); mouth(cx, cy, m); g.restore();
   }

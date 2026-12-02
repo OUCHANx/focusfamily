@@ -2246,7 +2246,8 @@ async function build3D(){buildReady=false;
   const drawMini=()=>{if(!miniBase)return;mg.drawImage(miniBase,0,0);mg.save();mg.translate(MX(W.x),MZ(W.z));mg.rotate(-W.ry);mg.shadowColor="rgba(255,154,74,.9)";mg.shadowBlur=12;mg.fillStyle="#ff9a4a";mg.beginPath();mg.moveTo(0,-13);mg.lineTo(8,7);mg.lineTo(0,3);mg.lineTo(-8,7);mg.closePath();mg.fill();mg.shadowBlur=0;mg.strokeStyle="#fff";mg.lineWidth=2;mg.stroke();mg.restore()};
 
   Map3D.update=()=>{if(!buildReady)return;
-    if(eyeOn&&P.seat>=0&&!glide)eyeCam();const cpos=camera.position,thirdP=eyeOn&&shot()!=="eye",myS=SEATS[P.seat],dMe=myS?Math.hypot(myS.x-cpos.x,myS.z-cpos.z):0;
+    if(eyeOn&&P.seat>=0&&!glide)eyeCam();const eyeClear=s=>myS&&Math.cos(s.ry-myS.ry)>.5?2.6:1.5,   /* someone facing the same way right in front of me (class rows) shows only the back of the head: hide from further away */
+      cpos=camera.position,thirdP=eyeOn&&shot()!=="eye",myS=SEATS[P.seat],dMe=myS?Math.hypot(myS.x-cpos.x,myS.z-cpos.z):0;
     let focusN=0;const packN=new Map();
     if(meSeat)meSeat.root.visible=false;
     if(!OUT)SEATS.forEach((s,i)=>{const p=occ[i],brk=p&&p.phase!=="focus",lean=brk?.14:0,lit=p&&p.phase==="focus";if(lit)focusN++;
@@ -2263,7 +2264,7 @@ async function build3D(){buildReady=false;
         const av=p.kind==="me"&&P.avatar?AV():null,hs=av?av.hair:(h>>>3)%4;if(av)heads.setColorAt(i,col.set(AV_SKIN[av.skin]));
         /* my own character wears its outfit (js/avatar.js): drawn as one dressed figure instead of the instanced parts */
         const meDressed=!!(V2&&p.kind==="me"&&P.avatar&&!(eyeOn&&shot()==="eye"));
-        const gone=meDressed||(eyeOn&&shot()==="eye"&&i===P.seat)||(thirdP&&i!==P.seat&&Math.hypot(s.x-cpos.x,s.z-cpos.z)<Math.max(1.6,dMe-.15));
+        const gone=meDressed||(eyeOn&&shot()==="eye"&&i===P.seat)||(thirdP&&i!==P.seat&&Math.hypot(s.x-cpos.x,s.z-cpos.z)<Math.max(1.6,dMe-.15))||(eyeOn&&shot()==="eye"&&i!==P.seat&&Math.hypot(s.x-cpos.x,s.z-cpos.z)<eyeClear(s));
         place(ears,i,s,0,hy,hz);ears.setColorAt(i,col.set(av?AV_SKIN[av.skin]:SKIN[(h>>>5)%5]));
         place(brows,i,s,0,hy+(brk?.012:0),hz);brows.setColorAt(i,col.set(av?AV_HC[av.hc]:hairCols[(h>>>8)%hairCols.length]).multiplyScalar(.42));
         if(!gone){const m=hairs[hs]||hairs[0],j=packN.get(m)||0;packN.set(m,j+1);place(m,j,s,0,hy,hz,1,1,1,tilt);m.setColorAt(j,col.set(av?AV_HC[av.hc]:hairCols[(h>>>8)%hairCols.length]));
@@ -2272,7 +2273,7 @@ async function build3D(){buildReady=false;
         const look=lit?-.015:0;place(whites,i,s,0,hy,hz);place(eyes,i,s,0,hy+look,hz,1,blink?.12:lit?.9:1,1);if(blink)hide(shine,i);else place(shine,i,s,0,hy+look,hz);
         place(mouths,i,s,0,hy,hz);place(cheeks,i,s,0,hy,hz);
         if(lit&&lap){place(lapBase,i,s,0,.79,s.bz+.04);place(lapLid,i,s,0,.9,s.bz-.09,1,1,1,-.28);place(lapScr,i,s,0,.9,s.bz-.0825,1,1,1,-.28);hide(books,i)}
-        else{for(const m of[lapBase,lapLid,lapScr])hide(m,i);if(lit)place(books,i,s,0,.795,s.bz+.02);else hide(books,i)}
+        else{for(const m of[lapBase,lapLid,lapScr])hide(m,i);if(lit)place(books,i,s,0,.825,s.bz+.02);else hide(books,i)}
         place(stack,i,s,-.3,.78,s.bz-.1,1,1,1,0);stack.setColorAt(i,col.set(BOOK[(h>>>11)%5]));
         const skin=av?AV_SKIN[av.skin]:SKIN[(h>>>5)%5];
         const turn=V2&&LIFE&&lit&&!lap&&h%3===1&&((T/1000+(h%113)/9)%14)<.7,tw=turn?Math.sin(((T/1000+(h%113)/9)%14)/.7*Math.PI):0;
@@ -2292,7 +2293,7 @@ async function build3D(){buildReady=false;
             else{const ty=lap&&LIFE&&lit;meSeat.arms[0].rotation.x=1.25+(ty?Math.sin(T/150+ph+1.7)*.12:0);meSeat.arms[1].rotation.x=1.25+(ty?Math.sin(T/150+ph)*.12:wr)+(turnNow&&!ty?.25:0);meSeat.arms[0].rotation.z=-.1;meSeat.arms[1].rotation.z=turnNow&&!ty?-.35:.1}}
           meSeat.root.visible=true}
         /* nobody blocks the shot: people right next to a third-person camera step out of frame */
-        if(thirdP&&i!==P.seat&&Math.hypot(s.x-cpos.x,s.z-cpos.z)<Math.max(1.6,dMe-.15))for(const m of[bodies,heads,ears,brows,armsL,armsR,handL,handR,whites,eyes,shine,mouths,cheeks,books,lapBase,lapLid,lapScr,cards])hide(m,i)}
+        if(i!==P.seat&&(thirdP&&Math.hypot(s.x-cpos.x,s.z-cpos.z)<Math.max(1.6,dMe-.15)||eyeOn&&shot()==="eye"&&Math.hypot(s.x-cpos.x,s.z-cpos.z)<eyeClear(s)))for(const m of[bodies,heads,ears,brows,armsL,armsR,handL,handR,whites,eyes,shine,mouths,cheeks,books,lapBase,lapLid,lapScr,cards])hide(m,i)}
       else for(const m of PARTS)hide(m,i);
       if(eyeOn)hide(glow,i);else if(p&&!(!lit&&!p.solo)){place(glow,i,s,.1,.83,s.bz,1,1,1,-Math.PI/2);glow.setColorAt(i,col.set(p.solo&&!lit?"#5a3f8a":lit?"#ffb060":"#3f7a4a"))}else if(p){place(glow,i,s,.1,.83,s.bz,.7,.7,.7,-Math.PI/2);glow.setColorAt(i,col.set("#2f6a3a"))}else hide(glow,i)});
     for(const m of[blobs,chairSeat,chairBack,chairLegs,bodies,heads,ears,brows,...hairs,...wear,books,shades,stems,glow,cards,armsL,armsR,handL,handR,whites,eyes,shine,mouths,cheeks,lapBase,lapLid,lapScr,stack]){m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true}
@@ -2344,7 +2345,7 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
   const act=k=>{if(!k||k==="me")return;if(k==="h:sit"){homeSit(!P.homeSit);return}if(k==="h:closet"){openStore("closet");return}if(k==="h:out"){goPlace("city");return}if(k==="my"){goPlace("my");return}if(k.startsWith("s:")){select(+k.slice(2));return}
     if(k.startsWith("m:")){switchMap(k.slice(2));return}if(k==="tower"){location.hash="#story";return}
     if(k.startsWith("lock:"))msg("m_cityLocked",{c:k.slice(5)});else if(k==="soon")msg("m_citySoon")};
-  const NEAR=11,closeUp=()=>!CITY||camera.position.distanceTo(controls.target)<NEAR;
+  const NEAR=30,closeUp=()=>!CITY||camera.position.distanceTo(controls.target)<NEAR;
   /* every square pointed roof or cap left in the scene becomes the soft Blender spire */
   if(CG?.spire){const cache=new Map();scene.traverse(o=>{const g=o.geometry;if(!o.isMesh||o.isInstancedMesh||g?.type!=="ConeGeometry"||g.parameters.radialSegments!==4)return;const {radius:r,height:h}=g.parameters,k=r.toFixed(3)+"|"+h.toFixed(3);
     let ng=cache.get(k);if(!ng){ng=CG.spire.clone().rotateY(Math.PI/4).scale(r*Math.SQRT2,h,r*Math.SQRT2).translate(0,-h/2,0);cache.set(k,ng)}o.geometry=ng})}
@@ -2383,7 +2384,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
   let camSolids=null;const camRay=new THREE.Raycaster(),camPick={key:null,a:null};
   const eyeCam=()=>{const s=SEATS[P.seat];if(!s)return;const c=Math.cos(s.ry),sn=Math.sin(s.ry),at=(lx,y,lz)=>new THREE.Vector3(s.x+lx*c+lz*sn,y,s.z-lx*sn+lz*c);
     const sh=shot(),SH=Object.assign({},SHOTS,ROOM_SHOTS[P.map]||{});let pos,tg;
-    if(sh!=="eye"&&SH[sh]){const [cp,tp]=SH[sh];tg=at(...tp);const off=at(...cp).sub(tg);off.applyAxisAngle(new THREE.Vector3(0,1,0),yaw*.6);off.y+=pitch*-1.2-.19;
+    if(sh!=="eye"&&SH[sh]){const [cp,tp]=SH[sh];tg=at(...tp);const off=at(...cp).sub(tg),FAR=sh==="front"?(stage.clientWidth<560?1.5:1.2):1;off.multiplyScalar(FAR);off.applyAxisAngle(new THREE.Vector3(0,1,0),yaw*.6);off.y+=pitch*-1.2-.19;
       /* a wall right behind the shot would push the camera into the face: swing around the person until it fits */
       const m=.25,Y=new THREE.Vector3(0,1,0),key=P.seat+"|"+sh+"|"+yaw.toFixed(2)+"|"+pitch.toFixed(2);
       /* and nothing solid (desks, shelves, walls) between the camera and the person; the choice is cached per seat and shot */
@@ -2395,14 +2396,16 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
         out:for(const up of[0,.35,.7,1.1])for(const k of[1,.85,.7])for(const a of[0,.5,-.5,1,-1,1.45,-1.45]){if(clear(off.clone().multiplyScalar(k).applyAxisAngle(Y,a).add(tg).add(new THREE.Vector3(0,up,0)))){camPick.a=a;camPick.k=k;camPick.up=up;found=true;break out}}
         /* boxed in (booths, shelves on every side): look down at the face from above the table instead of sitting inside a wall */
         if(!found)camPick.top=true}
-      if(camPick.top){pos=at(.15,1.9,-1.38);tg=at(0,1.1,0)}
+      if(camPick.top){pos=at(.2,2.15,-1.38*FAR);tg=at(0,1.02,0)}
       else{pos=off.clone().multiplyScalar(camPick.k).applyAxisAngle(Y,camPick.a).add(tg);pos.y+=camPick.up}
       if(!pos){pos=off.clone().add(tg);pos.x=Math.max(-lim[0]-1+m,Math.min(lim[0]+1-m,pos.x));pos.z=Math.max(-lim[1]-1+m,Math.min(lim[1]+1-m,pos.z))}}
-    else{const lz=.32,a=s.ry+yaw;pos=new THREE.Vector3(s.x+lz*sn,1.36,s.z+lz*c);tg=new THREE.Vector3(pos.x-Math.sin(a)*Math.cos(pitch),1.36+Math.sin(pitch),pos.z-Math.cos(a)*Math.cos(pitch))}
+    else{const lz=.32,a=s.ry+yaw,pt=pitch-.22;   /* my eyes: tilted down a little so the desk and notebook are in view */
+      pos=new THREE.Vector3(s.x+lz*sn,1.42,s.z+lz*c);tg=new THREE.Vector3(pos.x-Math.sin(a)*Math.cos(pt),1.42+Math.sin(pt),pos.z-Math.cos(a)*Math.cos(pt))}
     /* auto: ease from the previous shot to this one */
     if(glide){const k=Math.min(1,(performance.now()-glide.t)/2600),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;pos=glide.p.clone().lerp(pos,e);tg=glide.g.clone().lerp(tg,e);if(k>=1)glide=null}
     camera.position.copy(pos);camera.lookAt(tg);camera.userData.tg=tg};
-  const autoNext=()=>{if(!eyeOn||cam!=="auto"||document.hidden)return;glide=REDUCED?null:{p:camera.position.clone(),g:(camera.userData.tg||new THREE.Vector3()).clone(),t:performance.now()};ai++;yaw=0;pitch=-.16;camera.near=shot()==="eye"?.08:.3;fit();Map3D.update();
+  const autoNext=()=>{if(!eyeOn||cam!=="auto"||document.hidden||myPhase()==="focus")return;   /* never move the picture while someone is focusing */
+    glide=REDUCED?null:{p:camera.position.clone(),g:(camera.userData.tg||new THREE.Vector3()).clone(),t:performance.now()};ai++;yaw=0;pitch=-.16;camera.near=shot()==="eye"?.08:.3;fit();Map3D.update();
     if(REDUCED){eyeCam();Map3D.update();request();return}
     const run=()=>{if(!glide){Map3D.update();return}eyeCam();request();requestAnimationFrame(run)};requestAnimationFrame(run)};
   const autoT=setInterval(autoNext,22000);
@@ -2421,11 +2424,13 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
   addEventListener("pointerup",()=>{last=null});
   renderer.domElement.addEventListener("pointerup",e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;const r=renderer.domElement.getBoundingClientRect();
     v.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(v,camera);
-    if(CITY){const h=ray.intersectObjects(picks,false)[0];if(h&&h.object.userData.act){openCard(h.object.userData.act);return}if(!closeUp())return;if(h){W.walkTo(h.point.x,h.point.z);return}const gp=new THREE.Vector3();if(ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),0),gp))W.walkTo(gp.x,gp.z);return}
+    if(CITY){const h=ray.intersectObjects(picks,false)[0];if(h&&h.object.userData.act){openCard(h.object.userData.act);return}if(!closeUp())zoomMe();if(h){W.walkTo(h.point.x,h.point.z);return}const gp=new THREE.Vector3();if(ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),0),gp))W.walkTo(gp.x,gp.z);return}
     if(MY){my.move(ray);my.click(ray);return}
     const hit=ray.intersectObjects([chairSeat,chairBack,bodies,heads],false)[0];
     if(hit&&hit.instanceId!=null){const i=hit.instanceId;if(eyeOn&&i===P.seat)return;if(P.seat<0&&!occ[i]&&!blocked.has(i)&&W.sitAt){W.sitAt(i);select(i);return}select(i);return}
     if(P.seat<0&&!eyeOn&&W.walkTo){const gp=new THREE.Vector3();if(ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),0),gp))W.walkTo(gp.x,gp.z)}});
+  /* from the overview: glide in until your own character fills a fair part of the screen (the walk itself keeps it centred) */
+  function zoomMe(){const t0=performance.now(),d0=camera.position.distanceTo(controls.target),d1=15,run=n=>{const k=REDUCED?1:Math.min(1,(n-t0)/700),e=1-Math.pow(1-k,3),off=camera.position.clone().sub(controls.target).setLength(d0+(d1-d0)*e);camera.position.copy(controls.target).add(off);controls.update();request();if(k<1)requestAnimationFrame(run)};run(t0)}
   Map3D.focus=i=>{const s=SEATS[i];if(!s||OUT)return;if(eyeOn){Map3D.update();return}const off=camera.position.clone().sub(controls.target).setLength(16);controls.target.set(s.x,0,s.z);camera.position.copy(controls.target).add(off);controls.update()};
   /* light rising from the desk: a short animation that stops by itself */
   const orbMat=glowCol(new THREE.MeshBasicMaterial({color:"#ffc46b"}),2.2);Object.assign(orbMat,{transparent:true,blending:THREE.AdditiveBlending,depthWrite:false});

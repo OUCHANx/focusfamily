@@ -22,7 +22,7 @@ HEAD_SCALE_ENV = float(os.environ.get("FF_HS", "1.08"))
 BOX = float(os.environ.get("FF_BOX", ".7"))          # superellipse exponent for the face side (lower = boxier)
 
 # ---------- proportions (metres; head centre is the origin for head-space parts) ----------
-HW, HD, HT, HB = float(os.environ.get('FF_HW', '.372')), .32, .36, .315   # head half-width, half-depth, half-height above / below centre
+HW, HD, HT, HB = float(os.environ.get('FF_HW', '.35')), .32, .36, .315   # head half-width, half-depth, half-height above / below centre
 EAR_Z = -.035                              # ears sit a little below the eye line, like a toy
 
 def smooth(o, levels=1):
@@ -259,10 +259,10 @@ def lock(name, path, w0, th=.05, lift=.03, curl=.0, out=.0):
         p = p - n*curl*u*u; P.append(p); N.append(n)
     return leaf_path(name, P, N, w0, th)
 
-def _fringe(L, spread=1.0, end=14, lean=1.0):
+def _fringe(L, spread=1.0, end=14, lean=1.0, vary=(0, 0, 0, 0, 0)):
     for k, (t, ln, w) in enumerate(((-48, -12, .15), (-26, 4, .17), (-4, -8, .18), (18, 6, .17), (40, 14, .15))):
         t *= spread; ln *= lean
-        L.append(lock(f"f{k}", [(t*.5, 88), (t*.8, 66), (t + ln*.5, 40), (t + ln, end)], w*.92, th=.07, lift=.055, curl=.04, out=.012))
+        L.append(lock(f"f{k}", [(t*.5, 88), (t*.8, 66), (t + ln*.5, 40), (t + ln, end + vary[k])], w*.92, th=.07, lift=.055, curl=.04, out=.012))
 
 def _crown(L):
     for k, t in enumerate((-125, -80, -35, 10, 55, 100, 145, 180)):
@@ -272,14 +272,14 @@ def leaf_short():
     """Notion spec v1.0 base hair: fluffy, 5 fringe locks, side and back locks whose tips flip outward, one springy tuft."""
     cap = lobes("cap0", [((0, -.01, .02), (.385, .34, .37)), ((0, -.15, -.04), (.27, .11, .1))],
                 [CUT_FACE, CUT_NECK] + CUT_EARS + CUT_SIDES)
-    L = []; _fringe(L); _crown(L)
+    L = []; _fringe(L, vary=(10, -4, 4, -6, 8)); _crown(L)
     for g in (-1, 1):   # sides and back: tips flip outward (negative curl + outward push)
         L += [lock(f"s{g}", [(g*56, 76), (g*70, 46), (g*80, 18)], .17, th=.055, lift=.04, curl=-.02, out=.008),
               lock(f"t{g}", [(g*98, 74), (g*108, 42), (g*116, 8)], .19, th=.055, lift=.04, curl=-.025, out=.012)]
         L += [lock(f"b{g}{k}", [(g*t, 76), (g*(t + 4), 34), (g*(t + 6), -4)], .21, th=.06, lift=.04, curl=-.035, out=.02) for k, t in enumerate((135, 160))]
     L.append(lock("b0", [(180, 78), (180, 34), (180, -6)], .22, th=.06, lift=.04, curl=-.035, out=.02))
     # springy tuft: rises from the crown and curls sideways so it reads as a curl from the front too
-    for j, (dx, dy, h) in enumerate(((-.03, 0, .09), (.02, .02, .11), (.06, -.01, .08))):   # small 2–3 strand tuft
+    for j, (dx, dy, h) in enumerate(((-.025, 0, .05), (.02, .02, .065), (.05, -.01, .045))):   # small 2–3 strand tuft
         a0 = surf(172 + j*8, 87, .045)
         pts = [a0, a0 + V((dx*.3, dy, h*.6)), a0 + V((dx, dy + .02, h)), a0 + V((dx*1.6, dy + .03, h*.8))]
         L.append(leaf_path(f"ahoge{j}", pts, [V((0, -1, 0))]*len(pts), .03, .016, seg=16))
@@ -433,8 +433,8 @@ def body():
     # hem band and a soft collar
     bpy.ops.mesh.primitive_torus_add(major_radius=.226, minor_radius=.034, major_segments=32, minor_segments=8, location=(0, 0, .465)); hem = bpy.context.object
     hem.scale = (1, .84, 1); bpy.ops.object.transform_apply(scale=True); smooth(hem, 0)
-    bpy.ops.mesh.primitive_torus_add(major_radius=.1, minor_radius=.045, major_segments=24, minor_segments=8, location=(0, .01, .915)); col = bpy.context.object
-    col.scale = (1.15, 1.0, .7); bpy.ops.object.transform_apply(scale=True); smooth(col, 0)
+    bpy.ops.mesh.primitive_torus_add(major_radius=.115, minor_radius=.038, major_segments=24, minor_segments=8, location=(0, .015, .905)); col = bpy.context.object
+    col.scale = (1.2, 1.0, .5); bpy.ops.object.transform_apply(scale=True); smooth(col, 0)
     return join([t, hem, col], "body")
 
 def arm():  # oversized sleeve from the shoulder pivot (z=0): full at the top, thinner toward the wrist, thick rolled cuff
@@ -462,11 +462,11 @@ def shoe():  # round-toed upper sitting on a thick sole (sole is its own part "s
     bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=24, v_segments=14, radius=1)
     for v in bm.verts:
         x, y, z = v.co; zz = max(z, -.3)
-        v.co = V((x*.085*(1 + .12*y), y*.13 + .03, .025 + (zz + .3)*.075))
+        v.co = V((x*.09*(1 + .12*y), y*.135 + .03, .03 + (zz + .3)*.086))
     me = bpy.data.meshes.new("shoe"); bm.to_mesh(me); o = link(me, "shoe"); smooth(o, 0); return o
 
 def sole():
-    return lathe("sole", [(.0, .0), (.1, .0), (.105, .012), (.1, .028), (.0, .03)], seg=28, sx=.86, sy=1.3)
+    return lathe("sole", [(.0, .0), (.105, .0), (.11, .014), (.105, .034), (.0, .036)], seg=28, sx=.86, sy=1.3)
 
 # ---------- baked shading in vertex colours: soft AO (+ hair darker at the roots) ----------
 def bake_ao(o, occluders, rays=24, dist=.12, strength=.55, root=None):
@@ -945,7 +945,7 @@ for k, o in parts.items(): budget(o, (12000 if k in ("hair0", "hair1", "hair2", 
 
 hd = parts["head"]
 for k in styles:  # hair: AO from itself and the head, roots a little darker than the tips
-    bake_ao(parts[k], [parts[k], hd], strength=.32, root=lambda co: .92 + .08*min(1, max(0, (co.length - .33)/.12)))
+    bake_ao(parts[k], [parts[k], hd], strength=.2, root=lambda co: .96 + .04*min(1, max(0, (co.length - .33)/.12)))
 bake_ao(hd, [hd] + [parts[k] for k in ("hair0",)], strength=.0)  # head stays clean (face is a texture)
 for k in ("body", "hips", "arm", "hand", "leg", "shoe", "sole", "top_cardigan", "top_hoodie", "hood_cat", "bottom_shorts", "shoes_boots", "full_space", "back_pack", "back_bag", "hand_book", "helm_space", "helm_visor", "top_collar"): bake_ao(parts[k], [parts[k]], strength=.3)
 for k in [n for n in parts if n.startswith(("bottom_skirt", "headwear_cap", "neck_", "headwear_nightcap", "shoes_slippers", "bottom_overall", "headwear_bucket", "back_rucksack", "back_cape", "top_smock", "handheld_brush", "full_raincoat", "back_frogbag", "faceAccessory", "top_varsity", "headwear_witch", "headwear_rainhood", "top_hoodie_cat", "shoes_sneakers", "badge_leaf", "pin_button", "leg_cargo", "wear_", "tomoru"))]: bake_ao(parts[k], [parts[k]], strength=.25)

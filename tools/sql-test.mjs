@@ -40,8 +40,36 @@ ok('gift',await one(A,`select send_gift($1)`,[B]),'ok');ok('gift daily limit',aw
 ok('take gifts once',(await as(B,`select handle from take_gifts()`)).map(r=>r.handle),['aoi']);ok('take gifts empty',(await as(B,`select * from take_gifts()`)).length,0);
 /* room numbers */
 ok('room n1',await one(A,`select join_room_n('obs',1)`),'obs-1');ok('room n2',await one(A,`select join_room_n('obs',2)`),'obs-2');ok('room too far',await one(A,`select join_room_n('obs',9)`),'too_far');
+/* schema8: room chat, reports, friends ranking, study plans */
+ok('chat not seated',await one(A,`select send_room_message('grand-1','text','こんにちは')`),'not_seated');
+ok('chat ok',await one(B,`select send_room_message('grand-1','text','がんばろう')`),'ok');
+ok('chat too fast',await one(B,`select send_room_message('grand-1','text','もう一回')`),'too_fast');
+await db.exec(`reset role; update room_messages set created_at=now()-interval '10 seconds'`);
+ok('chat ng url',await one(B,`select send_room_message('grand-1','text','見て https://x.example')`),'ng');
+ok('chat ng phone',await one(B,`select send_room_message('grand-1','text','090-1234-5678')`),'ng');
+ok('chat ok ばかり',await one(B,`select send_room_message('grand-1','text','数学ばかりやってる')`),'ok');
+await db.exec(`reset role; update room_messages set created_at=now()-interval '10 seconds'`);
+ok('stamp ok',await one(B,`select send_room_message('grand-1','stamp','s3')`),'ok');
+await db.exec(`reset role; update room_messages set created_at=now()-interval '10 seconds'`);
+ok('stamp invalid',await one(B,`select send_room_message('grand-1','stamp','hello')`),'invalid');
+ok('A reads chat',(await as(A,`select body from room_messages_since('grand-1',0) order by id`)).map(r=>r.body),['がんばろう','数学ばかりやってる','s3']);
+ok('blocked C cannot read B? (C not blocked by B)',(await as(C,`select count(*)::int n from room_messages_since('grand-1',0)`))[0].n,3);
+const mid=await one(A,`select min(id) from room_messages_since('grand-1',0)`);
+ok('report',await one(A,`select report_message($1,'わるぐち')`,[mid]),'ok');ok('report twice',await one(A,`select report_message($1,'')`,[mid]),'already');
+ok('report own',await one(B,`select report_message($1,'')`,[mid]),'no');
+await db.query(`insert into auth.users values ('00000000-0000-0000-0000-00000000000d'),('00000000-0000-0000-0000-00000000000e')`);
+await one('00000000-0000-0000-0000-00000000000d',`select report_message($1,'')`,[mid]);await one('00000000-0000-0000-0000-00000000000e',`select report_message($1,'')`,[mid]);
+ok('hidden after 3 reports',(await as(A,`select count(*)::int n from room_messages_since('grand-1',0)`))[0].n,2);
+await db.exec(`reset role; insert into sessions(id,user_id,started_at,ended_at,minutes) values ('s1','${B}',now(),now(),40),('s2','${A}',now(),now(),25)`);
+ok('friends month',(await as(A,`select handle,minutes,me from friends_month()`)),[{handle:'bee_1',minutes:40,me:false},{handle:'aoi',minutes:25,me:true}]);
+ok('plan create',await one(A,`select create_plan('数学 2時間','grand',now()+interval '1 hour',60)`),'ok');
+ok('plan bad',await one(A,`select create_plan('','grand',now()+interval '1 hour',60)`),'invalid');
+const pid=await one(B,`select id from list_plans()`);ok('friend sees plan',pid!=null,true);
+ok('friend joins',await one(B,`select join_plan($1,true)`,[pid]),'ok');ok('members 2',await one(A,`select members from list_plans()`),2);
+ok('stranger cannot see',(await as(C,`select count(*)::int n from list_plans()`))[0].n,0);ok('stranger cannot join',await one(C,`select join_plan($1,true)`,[pid]),'no');
 /* tables closed, anonymous visitors locked out */
 await db.exec(`reset role; grant usage on schema public to authenticated; grant select on all tables in schema public to authenticated; set role authenticated`);
 ok('profiles closed (RLS)',(await db.query('select count(*)::int n from profiles')).rows[0].n,0);
 await db.exec(`reset role; set role anon`);let anon='open';try{await db.query(`select find_user('aoi')`)}catch(e){anon='locked'}ok('anon locked out',anon,'locked');
+let anon2='open';try{await db.query(`select room_messages_since('grand-1',0)`)}catch(e){anon2='locked'}ok('anon chat locked out',anon2,'locked');
 console.log(fail?`\n${fail} check(s) failed`:'\nall checks passed');process.exit(fail?1:0);

@@ -1106,20 +1106,20 @@ const MAPS={
   cafe:{cap:24,name:"mapCafe",zones:[["cfWin","zCfWin","seatCfWin"],["cfTable","zCfTable","seatCfTable"]],
     seats(add){for(let k=0;k<8;k++)add(-5.25+k*1.5,-4.4,0,"cfWin",{n:k+1},-.55,["cw",0,0,k]);let n=0;[[-3.6,-.6],[3.6,-.6],[-3.6,3.2],[3.6,3.2]].forEach(([cx,cz],t)=>{for(const sd of[-1,1])for(let i=0;i<2;i++)add(cx+(i?.45:-.45),cz+sd*.78,sd>0?0:Math.PI,"cfTable",{n:++n},-.62,["ct",t,sd,i])})}},
   light:{cap:16,name:"mapLight",zones:[["ltSea","zLtSea","seatLtSea"],["ltCity","zLtCity","seatLtCity"]],
-    seats(add){for(let k=0;k<16;k++){const a=(k+.5)/16*Math.PI*2;add(Math.sin(a)*4.3,Math.cos(a)*4.3,a+Math.PI,k<8?"ltSea":"ltCity",{n:k%8+1},-.62,["lt",0,0,k])}}},
+    seats(add){for(let k=0;k<16;k++){const a=(k+.5+(k%2?-.15:.15))/16*Math.PI*2;add(Math.sin(a)*4.3,Math.cos(a)*4.3,a+Math.PI,k<8?"ltSea":"ltCity",{n:k%8+1},-.62,["lt",0,0,k])}}},
   obs:{cap:20,name:"mapObs",zones:[["obIn","zObIn","seatObIn"],["obOut","zObOut","seatObOut"]],
-    seats(add){for(let k=0;k<8;k++){const a=(k+.5)/8*Math.PI*2;add(Math.sin(a)*3.7,Math.cos(a)*3.7,a,"obIn",{n:k+1},-.55,["ob",0,0,k])}for(let k=0;k<12;k++){const a=(k+.5)/12*Math.PI*2;add(Math.sin(a)*5.6,Math.cos(a)*5.6,a,"obOut",{n:k+1},-.55,["ob",1,0,k])}}},
+    seats(add){for(let k=0;k<8;k++){const a=(k+.5+(k%2?-.26:.26))/8*Math.PI*2;add(Math.sin(a)*3.7,Math.cos(a)*3.7,a,"obIn",{n:k+1},-.55,["ob",0,0,k])}for(let k=0;k<12;k++){const a=(k+.5+(k%2?-.27:.27))/12*Math.PI*2;add(Math.sin(a)*5.6,Math.cos(a)*5.6,a,"obOut",{n:k+1},-.55,["ob",1,0,k])}}},
   green:{cap:24,name:"mapGreen",zones:[["ghA","zGhA","seatGhA"],["ghB","zGhB","seatGhB"],["ghC","zGhC","seatGhC"]],
-    seats(add){[-3,.7,4.4].forEach((tz,t)=>{let n=0;for(const sd of[-1,1])for(let i=0;i<4;i++)add(-2.7+i*1.8,tz+sd*.78,sd>0?0:Math.PI,["ghA","ghB","ghC"][t],{n:++n},-.62,["gh",t,sd,i])})}},
+    seats(add){[-3,.7,4.4].forEach((tz,t)=>{let n=0;for(const sd of[-1,1])for(let i=0;i<4;i++)add([-2.35,-1.1,1.1,2.35][i],tz+sd*.78,sd>0?0:Math.PI,["ghA","ghB","ghC"][t],{n:++n},-.62,["gh",t,sd,i])})}},
   wa:{cap:20,name:"mapWa",zones:[["waFront","zWaFront","seatWaFront"],["waBack","zWaBack","seatWaBack"]],
-    seats(add){for(let r=0;r<4;r++)for(let i=0;i<5;i++)add(-4.4+i*2.2,-2.4+r*1.9,0,r<2?"waFront":"waBack",{n:(r%2)*5+i+1},-.5,["wa",r,0,i])}},
+    seats(add){for(let r=0;r<4;r++)for(let i=0;i<5;i++)add(-2.9+i*1.45,-2.4+r*1.75,0,r<2?"waFront":"waBack",{n:(r%2)*5+i+1},-.5,["wa",r,0,i])}},
   roof:{cap:24,name:"mapRoof",zones:[["rfView","zRfView","seatRfView"],["rfTable","zRfTable","seatRfTable"]],
     seats(add){for(let k=0;k<12;k++)add(-6.05+k*1.1,-4.6,0,"rfView",{n:k+1},-.55,["rv",0,0,k]);let n=0;[-4.5,0,4.5].forEach((cx,t)=>{for(const sd of[-1,1])for(let i=0;i<2;i++)add(cx+(i?.45:-.45),2+sd*.78,sd>0?0:Math.PI,"rfTable",{n:++n},-.62,["rt",t,sd,i])})}},
   bloom:{cap:24,name:"mapBloom",zones:[["blBar","zBlBar","seatBlBar"],["blLong","zBlLong","seatBlLong"],["blSofa","zBlSofa","seatBlSofa"]],
     seats(add){for(let k=0;k<6;k++)add(-3.75+k*1.5,-4.2,0,"blBar",{n:k+1},-.55,["bw",0,0,k]);let n=0;for(const sd of[-1,1])for(let i=0;i<5;i++)add(-3+i*1.5,sd*.8,sd>0?0:Math.PI,"blLong",{n:++n},-.62,["bt",0,sd,i]);
       n=0;[-4.5,-1.5,1.5,4.5].forEach((x,t)=>{for(const sd of[-1,1])add(x,3.6+sd*.62,sd>0?0:Math.PI,"blSofa",{n:++n},-.55,["bs",t,0,sd>0?1:0])})}},
   night:{cap:40,name:"mapNight",zones:[["nsFront","zNsFront","seatNsFront"],["nsBack","zNsBack","seatNsBack"]],
-    seats(add){for(let r=0;r<5;r++)for(let i=0;i<8;i++)add(-6.3+i*1.8,-4+r*1.9,0,r<2?"nsFront":"nsBack",{n:(r<2?r:r-2)*8+i+1},-.5,["ns",r,0,i])}}
+    seats(add){for(let r=0;r<5;r++)for(let i=0;i<8;i++)add((i-3.5)*1.3+(i<4?-.55:.55),-4+r*1.8,0,r<2?"nsFront":"nsBack",{n:(r<2?r:r-2)*8+i+1},-.5,["ns",r,0,i])}}
 };
 const ROOMS=["grand","class","bloom","train","cafe","light","obs","green","wa","roof","night"];
 if(!MAPS[P.map])P.map="grand";
@@ -2397,7 +2397,10 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
       const m=.25,Y=new THREE.Vector3(0,1,0),key=P.seat+"|"+sh+"|"+yaw.toFixed(2)+"|"+pitch.toFixed(2);
       /* and nothing solid (desks, shelves, walls) between the camera and the person; the choice is cached per seat and shot */
       if(!camSolids){camSolids=[];const v=new THREE.Vector3();scene.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||!o.visible||o.material?.transparent||!o.geometry?.attributes?.position)return;if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();o.getWorldScale(v);if(o.geometry.boundingSphere.radius*Math.max(v.x,v.y,v.z)<.35)return;let p=o,me=false;while(p){if(p===me3)me=true;p=p.parent}if(!me)camSolids.push(o)})}
-      const clear=v=>{if(Math.abs(v.x)>lim[0]+1-m||Math.abs(v.z)>lim[1]+1-m)return false;const d=v.clone().sub(tg),L=d.length();camRay.set(tg,d.normalize());camRay.far=L;return !camRay.intersectObjects(camSolids,false).length};
+      const clear=v=>{if(Math.abs(v.x)>lim[0]+1-m||Math.abs(v.z)>lim[1]+1-m)return false;const d=v.clone().sub(tg),L=d.length();camRay.set(tg,d.normalize());camRay.far=L;if(camRay.intersectObjects(camSolids,false).length)return false;
+        /* and nothing right beside or in front of the lens */
+        const f=d.clone().negate(),r=new THREE.Vector3().crossVectors(f,Y).normalize();camRay.far=.6;for(const k of[-.75,-.4,.4,.75]){camRay.set(v,f.clone().addScaledVector(r,k).normalize());if(camRay.intersectObjects(camSolids,false).length)return false}
+        camRay.set(v,f.clone().addScaledVector(Y,-.5).normalize());return !camRay.intersectObjects(camSolids,false).length};
       /* stay in front of the person (never swing behind): try angles within ±85°, then come closer */
       /* never come much closer than the shot (that filled the screen with hair): swing around, then rise above the obstacle */
       if(camPick.key!==key){camPick.key=key;camPick.a=0;camPick.k=1;camPick.up=0;camPick.top=false;let found=false;
@@ -2412,6 +2415,13 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
     /* auto: ease from the previous shot to this one */
     if(glide){const k=Math.min(1,(performance.now()-glide.t)/2600),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;pos=glide.p.clone().lerp(pos,e);tg=glide.g.clone().lerp(tg,e);if(k>=1)glide=null}
     camera.position.copy(pos);camera.lookAt(tg);camera.userData.tg=tg};
+  /* test hook (tools/camall.mjs): is the lens blocked? share of a 9×7 grid of rays that hit something closer than 0.55 m, for every seat and shot */
+  if(window.__ffTest)window.__ffCam=()=>{const keep=[P.seat,cam,eyeOn],R=new THREE.Raycaster(),out=[],v2=new THREE.Vector2(),solid=[];eyeOn=true;Map3D.eyeOn=true;
+    scene.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&!o.isSprite&&!o.material?.transparent&&o.geometry?.attributes?.position){let p=o,me=false;while(p){if(p===me3||p===meSeat?.root)me=true;p=p.parent}if(!me)solid.push(o)}});
+    for(let i=0;i<SEATS.length;i++)for(const c of["eye","shoulder","front","wide"]){P.seat=i;cam=c;glide=null;yaw=0;pitch=-.16;fit();eyeCam();walls();for(const g of eyeOnly)g.visible=true;camera.updateMatrixWorld();const vis=solid.filter(o=>{let p=o;while(p){if(!p.visible)return false;p=p.parent}return true});
+      let near=0,n=0;for(let x=-4;x<=4;x++)for(let y=-3;y<=3;y++){v2.set(x/4.4,y/3.4);R.setFromCamera(v2,camera);R.near=camera.near;R.far=.55;n++;if(R.intersectObjects(vis,false).length)near++}
+      out.push([i,c,+(near/n).toFixed(2),camPick.top&&c!=="eye"?1:0])}
+    [P.seat,cam]=keep;return out};
   const autoNext=()=>{if(!eyeOn||cam!=="auto"||document.hidden||myPhase()==="focus")return;   /* never move the picture while someone is focusing */
     glide=REDUCED?null:{p:camera.position.clone(),g:(camera.userData.tg||new THREE.Vector3()).clone(),t:performance.now()};ai++;yaw=0;pitch=-.16;camera.near=shot()==="eye"?.08:.3;fit();Map3D.update();
     if(REDUCED){eyeCam();Map3D.update();request();return}

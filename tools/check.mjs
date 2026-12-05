@@ -47,8 +47,8 @@ for(const [dev,vp] of[['pc',{width:1280,height:800}],['phone',{width:390,height:
   await page.goto(URL0+'#room');await W(6500);await closeAll();
   const steps=[
     ['町',async()=>{}],
-    ['すべての場所',async()=>{await clickJS('#b-places')}],
-    ['建物カード',async()=>{await clickJS('#places button[data-k="m:grand"]')}],
+    ['建物カード',async()=>{await clickJS('#lbRail button[data-k="m:grand"]')}],
+    ['町を歩く',async()=>{await closeAll();await clickJS('#lbWalk')}],
     ['友だち',async()=>{await closeAll();await clickJS('#b-friends')}],
     ['クエスト',async()=>{await closeAll();await clickJS('#m-quest')}],
     ['ストア',async()=>{await closeAll();await clickJS('#m-store')}],

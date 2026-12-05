@@ -1976,6 +1976,8 @@ addEventListener("keydown",e=>{if(e.defaultPrevented||e.altKey||e.ctrlKey||e.met
   const vis=id=>{const b=$(id);return b&&!b.hidden&&!b.disabled&&P.seat>=0};   /* the timer panel may be folded while focusing */
   if(e.code==="Space"&&!document.querySelector("dialog[open]")&&curView==="room"&&!tg.closest?.("button,a")){const id=["b-start","b-pause","b-resume"].find(vis);if(id){e.preventDefault();$(id).click()}}
   if(e.key==="Escape"&&!document.querySelector("dialog[open]")){const open=["reward","bcard","places","friends","drawer"].find(id=>$(id)&&!$(id).hidden);if(open){$(open).hidden=true;e.preventDefault()}}});
+/* face number for a single avatar: your own face (with face options) has a one-row atlas, so only the expression counts */
+const faceVal=(A,st,ex)=>A.skin.userData.rows===1?ex:st*7+ex;
 async function rebuild3D(){buildReady=false;Map3D.destroy?.();Map3D.destroy=null;renderMaps();changed();await build3D()}
 async function goPlace(k){if((k==="city"?P.city:P.mine)||switching)return;if(P.homeSit&&k!=="my")homeSit(false);switching=true;try{P.city=k==="city";P.mine=k==="my";sel=-1;saveP();if(P.city)await Presence.counts();await rebuild3D()}finally{switching=false}}
 /* moving rooms keeps the timer running; only the seat is given up */
@@ -2295,7 +2297,7 @@ async function build3D(){buildReady=false;
   }
   /* My Home: your character sits at the outdoor desk while you study there */
   if(MY&&my&&V2){const av=AV(),g=new THREE.Group();scene.add(g);const A=CH.makeAvatar(V2,av,{hq:HQ,outfit:P.avatar?AVM.outfitOf(AVX()):null,cloth:P.color||CLOTH[0],wear:wearM,hairCol:HCC(av.hc),skinCol:SKC(av.skin),seated:true});g.add(A.root);
-    A.headG.position.z=-.03;A.headG.rotation.x=.12;for(const a of A.arms){a.rotation.x=1.2;a.rotation.z*=.4}A.skin.userData.face.value=CH.faceIndex(av.eyes||0,CH.EXPR.focus);
+    A.headG.position.z=-.03;A.headG.rotation.x=.12;for(const a of A.arms){a.rotation.x=1.2;a.rotation.z*=.4}A.skin.userData.face.value=faceVal(A,av.eyes||0,CH.EXPR.focus);
     g.position.set(my.desk.x,0,my.desk.z+.08);g.visible=!!P.homeSit;Map3D.homeSit=v=>{g.visible=v;home();request()}}
   else if(MY&&my){const av=AV(),g=new THREE.Group(),cloth=M(P.color||CLOTH[0]),skinM=M(SKC(av.skin),{emissive:"#4a362c"});scene.add(g);
     const add=(geo,mat,x,y,z,rx=0)=>{const me=new THREE.Mesh(geo,mat);me.position.set(x,y,z);me.rotation.x=rx;g.add(me);return me};
@@ -2358,10 +2360,10 @@ async function build3D(){buildReady=false;
             for(const a of A.arms){a.rotation.x=1.25;a.rotation.z*=.35}if(HQ)A.root.traverse(m=>{if(m.isMesh)m.castShadow=true});A.waveUntil=performance.now()+1800}
           const c=Math.cos(s.ry),sn=Math.sin(s.ry),lz=.08+lean*.6;meSeat.root.position.set(s.x+lz*sn,hop,s.z+lz*c);meSeat.root.rotation.y=s.ry;
           meSeat.headG.position.set(0,1.23,hz-lz);meSeat.headG.rotation.x=lit?.13:0;
-          const st=AV().eyes||0,ex=hop?3:blink?1:lit?2:brk?4:0;meSeat.skin.userData.face.value=st*CH.EXPR_N+ex;meSeat.mark?.(hop?"sparkle":null);
+          const st=AV().eyes||0,ex=hop?3:blink?1:lit?2:brk?4:0;meSeat.skin.userData.face.value=faceVal(meSeat,st,ex);meSeat.mark?.(hop?"sparkle":null);
           {const T2=T/1000,br=LIFE?Math.sin(T2*2*Math.PI/3.6+ph):0;meSeat.torso.scale.set(1-br*.004,1+br*.008,1-br*.004);
             const strNow=LIFE&&brk&&((T2+(h%211)/7)%38)<2.6,turnNow=LIFE&&lit&&((T2+(h%113)/9)%14)<.7;
-            if(strNow){for(const a of meSeat.arms){a.rotation.x=3;a.rotation.z=0}meSeat.skin.userData.face.value=st*CH.EXPR_N+1}
+            if(strNow){for(const a of meSeat.arms){a.rotation.x=3;a.rotation.z=0}meSeat.skin.userData.face.value=faceVal(meSeat,st,1)}
             else if(LIFE&&meSeat.waveUntil>T){const k=Math.min(1,(meSeat.waveUntil-T)/250);meSeat.arms[0].rotation.x=1.25;meSeat.arms[0].rotation.z=-.1;meSeat.arms[1].rotation.x=1.25*(1-k)+k*.55;meSeat.arms[1].rotation.z=.1+k*(1.55+Math.sin(T/90)*.3)}
             else{const ty=lap&&LIFE&&lit;meSeat.arms[0].rotation.x=1.25+(ty?Math.sin(T/150+ph+1.7)*.12:0);meSeat.arms[1].rotation.x=1.25+(ty?Math.sin(T/150+ph)*.12:wr)+(turnNow&&!ty?.25:0);meSeat.arms[0].rotation.z=-.1;meSeat.arms[1].rotation.z=turnNow&&!ty?-.35:.1}}
           meSeat.root.visible=true}

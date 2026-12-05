@@ -4,7 +4,7 @@
 <script type="module">
 /* Character lab: ?view=turn|face|lineup|sit|walk &light=night|day &style=0..3. Sets window.ready when drawn. */
 import * as THREE from "three";import {GLTFLoader} from "three/addons/loaders/GLTFLoader.js";import {RoomEnvironment} from "three/addons/environments/RoomEnvironment.js";
-import {readParts,makeAvatar,SKIN,HAIR,EXPR,faceIndex,EXPR_MARK} from "../js/chibi.js";import * as AVM from "../js/avatar.js";
+import {readParts,makeAvatar,SKIN,HAIR,EXPR,faceIndex,EXPR_MARK,wearScale} from "../js/chibi.js";import {mergeGeometries} from "three/addons/utils/BufferGeometryUtils.js";import * as AVM from "../js/avatar.js";
 const q=new URLSearchParams(location.search),view=q.get("view")||"turn",light=q.get("light")||"night",W=innerWidth,H=innerHeight;
 const r=new THREE.WebGLRenderer({antialias:true,alpha:true});r.setSize(W,H);r.setPixelRatio(Math.min(2,devicePixelRatio));r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=light==="day"?1.0:.98;r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;document.body.append(r.domElement);
 const sc=new THREE.Scene();sc.background=new THREE.Color(light==="day"?"#bfe3f2":"#2a2040");
@@ -21,6 +21,15 @@ if(view==="turn"){[0,-Math.PI/4,-Math.PI/2,Math.PI].forEach((ry,i)=>mk(base,(1.5
 else if(view==="face"){mk(base,0,0,0);cam.fov=22;cam.position.set(0,1.32,-2.6);cam.lookAt(0,1.2,0)}
 else if(view==="lineup"){for(let i=0;i<6;i++)mk({av:{hair:i%4,hc:[1,0,5,3,6,7][i],skin:[0,1,2,3,4,5][i],eyes:i%4},cloth:CL[i]},(2.5-i)*1.0,0,0);cam.position.set(0,1.1,-8.4);cam.lookAt(0,.8,0)}
 else if(view==="hair"){for(let i=0;i<4;i++)for(let j=0;j<3;j++)mk({av:{hair:i,hc:[1,5,7][j],skin:j,eyes:i},cloth:CL[i]},(1.5-i)*1.1,j*1.6,[0,-.8,2.6][j]);cam.position.set(0,2.6,-9);cam.lookAt(0,.9,1.4)}
+else if(view==="hats"){/* the closet hats (same shapes as index.html WEAR_GEO) on several hairstyles */
+  const G={beret:()=>mergeGeometries([new THREE.SphereGeometry(.27,22,12).scale(1.18,.34,1.14).rotateZ(.14).translate(.03,.34,.02),new THREE.CylinderGeometry(.018,.022,.05,8).translate(.04,.445,.02)]),
+    knit:()=>mergeGeometries([new THREE.SphereGeometry(.33,22,12,0,Math.PI*2,0,Math.PI*.5).scale(1.16,1.06,1.14).translate(0,.08,.0),new THREE.TorusGeometry(.33,.04,8,24).rotateX(Math.PI/2).scale(1.16,1,1.14).translate(0,.09,.0),new THREE.SphereGeometry(.075,10,8).translate(0,.47,.0)]),
+    straw:()=>mergeGeometries([new THREE.CylinderGeometry(.46,.47,.03,28).translate(0,.3,0),new THREE.CylinderGeometry(.25,.28,.16,22).translate(0,.39,0)]),
+    crown:()=>mergeGeometries([new THREE.CylinderGeometry(.19,.2,.1,16,1,true).translate(0,.42,0),...[0,1,2,3,4].map(k=>new THREE.ConeGeometry(.045,.1,6).translate(Math.sin(k/5*Math.PI*2)*.19,.52,Math.cos(k/5*Math.PI*2)*.19))])};
+  if(window.HATGEO)Object.assign(G,window.HATGEO);
+  const C={beret:"#c8553d",knit:"#4a7ac8",straw:"#e8cf8a",crown:"#f2c14e"},wear={};for(const k in G){const g=P["wear_"+k]?P["wear_"+k].clone():G[k]();if(q.get("double")||!P["wear_"+k]){g.scale(...wearScale());g.translate(0,.035,0)}wear[k]={geometry:g,material:new THREE.MeshStandardMaterial({color:C[k],roughness:.85,side:THREE.DoubleSide})}}
+  const HS=(q.get("hairs")||"0,2,3,8,10").split(",").map(Number),HT=Object.keys(G);
+  HT.forEach((h,j)=>HS.forEach((hr,i)=>mk({av:{hair:hr,hc:5,skin:0,eyes:0,hat:h},wear,cloth:CL[i%CL.length]},((HS.length-1)/2-i)*1.05,j*2.4,0)));cam.fov=30;cam.position.set(0,7.5,-6.5);cam.lookAt(0,.9,3.4)}
 else if(view==="measure"){mk(base,0,0,0)}
 else if(view==="one"){document.documentElement.style.background=document.body.style.background="transparent";const k=q.get("preset");const a=k?AVM.applyPreset(null,k):AVM.normalize(null),L=AVM.legacy(a);sc.background=null;r.setClearColor(0,0);fl.visible=false;mk({av:L,outfit:AVM.outfitOf(a),hairCol:HAIR[L.hc],skinCol:SKIN[0]},0,0,.35);cam.fov=24;cam.position.set(0,1.0,-4.6);cam.lookAt(0,.82,0)}
 else if(view==="skins"||view==="skins10"){const K=view==="skins"?["bookworm","kitty","orbit"]:Object.keys(AVM.PRESETS);const WC={beret:"#c8553d",knit:"#4a7ac8",straw:"#e8cf8a",crown:"#f2c14e",round:"#2a2a33",star:"#ff8ad0"},wear={};for(const w in WC)if(P["wear_"+w])wear[w]={geometry:P["wear_"+w],material:new THREE.MeshStandardMaterial({color:WC[w],roughness:.8})};

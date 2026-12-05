@@ -1412,7 +1412,7 @@ const leftFor=id=>hmFmt(Math.max(1,UNLOCK[id]-doneMin()));
 /* the next building to open, with progress from the previous threshold: {id,left,pct} or null when all are open */
 function nextUnlock(tot=doneMin()){const order=ROOMS.filter(id=>UNLOCK[id]>0).sort((a,b)=>UNLOCK[a]-UNLOCK[b]),id=order.find(id=>tot<UNLOCK[id]);if(!id)return null;
   const prev=Math.max(0,...order.filter(x=>UNLOCK[x]<UNLOCK[id]).map(x=>UNLOCK[x]));return{id,left:UNLOCK[id]-tot,pct:Math.max(0,Math.min(100,(tot-prev)/(UNLOCK[id]-prev)*100))}}
-const photo=id=>`<span class="ph">${id==="my"?"":`<img src="places/${id}.jpg" alt="" loading="lazy" onerror="this.remove()">`}<span class="em">${PLACE_EM[id]||"🏠"}</span>${isOpen(id)?"":`<span class="lk">${ic("lock")}</span>`}</span>`;
+const photo=id=>`<span class="ph">${id==="my"?"":`<img src="places/${id}.webp" alt="" loading="lazy" onerror="this.remove()">`}<span class="em">${PLACE_EM[id]||"🏠"}</span>${isOpen(id)?"":`<span class="lk">${ic("lock")}</span>`}</span>`;
 let quickAfter=false;
 const placeN=id=>(id===P.map&&!P.city&&!P.mine?occ.filter(Boolean).length:(Presence.cnt?.[id]||0)+Ambient.estimate(id));
 /* tapping a building (or walking into it) asks first, and plays that building's music */

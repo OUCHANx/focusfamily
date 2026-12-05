@@ -8,7 +8,7 @@ import {chromium} from 'playwright-core';import http from 'http';import fs from 
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),OUT=path.join(ROOT,'tools','shots','audit');fs.rmSync(OUT,{recursive:true,force:true});fs.mkdirSync(OUT,{recursive:true});
 const WIDTHS=(process.argv[2]||'320,375,390,768,1024,1280,1440,1920').split(',').map(Number),H={320:640,375:812,390:844,768:1024,1024:768,1280:800,1440:900,1920:1080};
 const srv=http.createServer((q,s)=>{const u=decodeURIComponent(new URL(q.url,'http://x').pathname);if(u==='/config.js'){s.end('window.FOCUSFAMILY_CONFIG={};');return}const f=path.join(ROOT,u==='/'?'index.html':u);if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){s.writeHead(404);return s.end()}s.writeHead(200,{'content-type':f.endsWith('.html')?'text/html; charset=utf-8':f.endsWith('.js')?'text/javascript':'application/octet-stream'});fs.createReadStream(f).pipe(s)}).listen(0);
-const URL0=`http://127.0.0.1:${srv.address().port}/index.html`;
+const URL0=`http://127.0.0.1:${srv.address().port}/index.html?ff-test`;
 const MEASURE=touch=>{const lum=c=>{const v=c.map(x=>{x/=255;return x<=.03928?x/12.92:Math.pow((x+.055)/1.055,2.4)});return .2126*v[0]+.7152*v[1]+.0722*v[2]};
   const rgb=s=>{const m=s.match(/rgba?\(([^)]+)\)/);if(!m)return null;const p=m[1].split(/[ ,\/]+/).filter(Boolean).map(Number);return{c:p.slice(0,3),a:p.length>3?p[3]:1}};
   const vis=el=>{const d=el.closest('dialog');if(d&&!d.open)return false;const r=el.getBoundingClientRect();if(!r.width||!r.height)return false;let e=el;while(e){const cs=getComputedStyle(e);if(cs.display==='none'||cs.visibility==='hidden'||+cs.opacity===0)return false;e=e.parentElement}return r.bottom>0&&r.right>0&&r.top<innerHeight&&r.left<innerWidth};
@@ -27,7 +27,15 @@ const MEASURE=touch=>{const lum=c=>{const v=c.map(x=>{x/=255;return x<=.03928?x/
     if(['INPUT','SELECT','TEXTAREA'].includes(el.tagName)&&el.type!=='hidden'&&!el.labels?.length&&!el.getAttribute('aria-label'))out.unlabeled.push(el.id||el.name||el.type);
     if(clipped(el))continue;if(r.right>innerWidth+1||r.left<-1)out.offscreen.push(nm||el.id);
     if(bar&&!el.closest('#menu')&&r.bottom>bar.top+4&&r.top<bar.bottom&&r.right>bar.left&&r.left<bar.right&&getComputedStyle(document.getElementById('menu')).display!=='none'){const top=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);if(top&&top.closest('#menu'))out.covered.push(nm||el.id)}}
-  for(const k of['contrast','targets','unnamed','unlabeled','offscreen','covered'])out[k]=[...new Set(out[k])];return out};
+  /* floating pieces (anything positioned absolute/fixed that holds a button or text) must not sit on top of each other */
+  out.overlap=[];{const units=new Set(),unitOf=el=>{for(let e=el;e&&e!==document.body;e=e.parentElement){const cs=getComputedStyle(e);if(cs.position==='fixed'||cs.position==='absolute')return e}return null};
+    for(const el of document.querySelectorAll('button,a[href],input,p,b,span,h2,h3,canvas.mini')){if(!vis(el)||el.closest('.tag,.tagtip,dialog,.toast')||getComputedStyle(el.closest('[style*=visibility]')||el).visibility==='hidden')continue;const u=unitOf(el);if(!u||u.classList.contains('tag')||getComputedStyle(u).visibility==='hidden')continue;const r=u.getBoundingClientRect();if(r.width<4||r.height<4||(r.width>=innerWidth*.9&&r.height>=innerHeight*.9))continue;units.add(u)}
+    /* the part you can actually see: clipped by scrolling or hidden-overflow ancestors */
+    const seen2=u=>{let r=u.getBoundingClientRect(),l=r.left,t=r.top,rt=r.right,b=r.bottom;for(let e=u.parentElement;e&&e!==document.body;e=e.parentElement){const o=getComputedStyle(e).overflow;if(o!=='visible'){const q=e.getBoundingClientRect();l=Math.max(l,q.left);t=Math.max(t,q.top);rt=Math.min(rt,q.right);b=Math.min(b,q.bottom)}}return{left:l,top:t,right:rt,bottom:b}};
+    const L=[...units],nm2=u=>u.id||(u.className&&String(u.className).split(' ')[0])||u.tagName;
+    for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],c=L[j];if(a.contains(c)||c.contains(a))continue;const A=seen2(a),B=seen2(c),ox=Math.min(A.right,B.right)-Math.max(A.left,B.left),oy=Math.min(A.bottom,B.bottom)-Math.max(A.top,B.top);
+      if(ox>4&&oy>4)out.overlap.push(`${nm2(a)} × ${nm2(c)} (${Math.round(ox)}×${Math.round(oy)})`)}}
+  for(const k of['contrast','targets','unnamed','unlabeled','offscreen','covered','overlap'])out[k]=[...new Set(out[k])];return out};
 const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{channel:'chrome'});const W=ms=>new Promise(r=>setTimeout(r,ms));const report=[];
 for(const w of WIDTHS){const touch=w<=768;const ctx=await b.newContext({viewport:{width:w,height:H[w]||900},hasTouch:touch,isMobile:w<=390,locale:'ja-JP'});
   await ctx.addInitScript(TH=>{if(localStorage.getItem('focusfamily.v1.prefs'))return;const now=Date.now(),d=864e5;localStorage.setItem('focusfamily.v1.prefs',JSON.stringify({nick:'テスト',onboarded:true,avatar:{hair:1,hc:0,skin:0},city:true,map:'grand',seat:-1,hintN:9,closetOpen:true,theme:TH,exams:[{name:'共通テスト',date:new Date(now+60*d).toISOString().slice(0,10)}]}));
@@ -39,10 +47,13 @@ for(const w of WIDTHS){const touch=w<=768;const ctx=await b.newContext({viewport
     ['クエスト',async()=>{await close();await js(()=>document.getElementById('m-quest').click())}],['ストア',async()=>{await close();await js(()=>document.getElementById('m-store').click())}],
     ['カレンダー',async()=>{await close();await js(()=>document.getElementById('m-cal').click())}],
     ['部屋',async()=>{await close();await js(()=>{document.getElementById('b-places').click();document.querySelector('#places button[data-k="m:grand"]').click();document.querySelector('#bcard .go').click()});await W(8500);await close()}],
+    ['部屋・人のプロフィール',async()=>{await js(()=>{const sel=window.__ff.select,{occ}=window.__ff.Map3D.seatInfo();const k=occ.findIndex(Boolean);if(k>=0)sel(k)});await W(400)}],
+    ['部屋・チャット',async()=>{await js(()=>{document.getElementById('prof').hidden=true;document.getElementById('b-chat')?.click()});await W(400)}],
     ['着席・タイマー',async()=>{await js(()=>document.getElementById('b-quick').click());await W(2500);await close();await js(()=>document.getElementById('b-sess').click())}],
+    ['集中中・人のプロフィール',async()=>{await js(()=>{const sel=window.__ff.select,{occ}=window.__ff.Map3D.seatInfo();const k=occ.findIndex((o,i)=>o&&i!==JSON.parse(localStorage.getItem('focusfamily.v1.prefs')).seat);if(k>=0)sel(k)});await W(400)}],
     ['ごほうび',async()=>{await js(()=>{document.getElementById('b-start').click();const r=Date.now.bind(Date);Date.now=()=>r()+27*60e3;document.getElementById('b-end').click();Date.now=r})}],
     ['きろく',async()=>{await close();await js(()=>location.hash='#log')}],['受験',()=>js(()=>location.hash='#exam')],['せってい',()=>js(()=>location.hash='#prefs')]];
   for(const [nm,fn] of steps){try{await fn();await W(700);const file=`${w}-${nm}.png`;await p.screenshot({path:path.join(OUT,file)});report.push({w,screen:nm,file,...await p.evaluate(MEASURE,touch)})}catch(e){report.push({w,screen:nm,error:e.message})}}
   if(errs.length)report.push({w,screen:'console',error:[...new Set(errs)].join(' / ')});await ctx.close()}
 await b.close();srv.close();fs.writeFileSync(path.join(OUT,'report.json'),JSON.stringify(report,null,1));
-const cnt=k=>report.reduce((a,r)=>a+(r[k]?.length||0),0);console.log(`screens ${report.length} | overflow ${report.filter(r=>r.overflow).length} | contrast ${cnt('contrast')} | targets ${cnt('targets')} | unnamed ${cnt('unnamed')} | unlabeled ${cnt('unlabeled')} | offscreen ${cnt('offscreen')} | covered ${cnt('covered')} | errors ${report.filter(r=>r.error).length}`);
+const cnt=k=>report.reduce((a,r)=>a+(r[k]?.length||0),0);console.log(`screens ${report.length} | overflow ${report.filter(r=>r.overflow).length} | contrast ${cnt('contrast')} | targets ${cnt('targets')} | unnamed ${cnt('unnamed')} | unlabeled ${cnt('unlabeled')} | offscreen ${cnt('offscreen')} | covered ${cnt('covered')} | overlap ${cnt('overlap')} | errors ${report.filter(r=>r.error).length}`);

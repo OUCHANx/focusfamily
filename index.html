@@ -760,6 +760,11 @@ dialog.shopd[open]{height:min(720px,calc(100dvh - var(--bar-gap) - 24px))}
 .stage{background:var(--sky)}
 /* picture icons read better a little larger than line icons */
 .stage .menu span .ic.gi{width:28px;height:28px}.stage .round .ic.gi{width:28px;height:28px}
+.prof .stats span{color:var(--ink)}
+.stage #b-back,.stage #wallet{flex:none}
+.stage .tools.tools button,#b-solo{display:inline-flex;align-items:center;gap:6px}.stage .tools.tools button .ic,#b-solo .ic{width:22px;height:22px}#b-back .ic{width:24px;height:24px}
+.stage #placeChip{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stage.sheet-open #prof,.stage.sheet-open #chatP,.stage.sheet-open #spkP,.stage.sheet-open #hudL,.stage.sheet-open .tools,.stage.sheet-open #mini,.stage.sheet-open #hint{visibility:hidden}
 </style>
 </head>
 <body>
@@ -822,7 +827,7 @@ dialog.shopd[open]{height:min(720px,calc(100dvh - var(--bar-gap) - 24px))}
     <div class="mybar act" id="myAct" hidden></div>
     <div class="reward" id="reward" hidden></div>
     <div class="joy" id="joy" hidden><i></i></div>
-    <div class="hud tl"><button type="button" class="chip" id="b-back" hidden>←</button><button type="button" class="chip" id="placeChip"></button><button type="button" class="chip wallet" id="wallet"></button></div>
+    <div class="hud tl"><button type="button" class="chip" id="b-back" aria-label="もどる" hidden><span data-ic="back"></span></button><button type="button" class="chip" id="placeChip"></button><button type="button" class="chip wallet" id="wallet"></button></div>
     <div class="hud tright"><button type="button" class="round" id="b-spk" aria-label="スピーカー（曲と環境音）" aria-expanded="false"><span data-ic="speaker"></span></button><button type="button" class="round" id="b-chat" aria-label="部屋のチャット" aria-expanded="false" hidden><span data-ic="chat"></span><i class="dot" id="chatDot" hidden></i></button><button type="button" class="round" id="b-friends" aria-label="友だちとグループ"><span data-ic="friends"></span><i class="dot" id="frDot" hidden></i></button></div>
     <section class="chatp" id="chatP" hidden aria-label="部屋のチャット"></section>
     <section class="chatp spkp" id="spkP" hidden aria-labelledby="spkH"></section>
@@ -835,7 +840,7 @@ dialog.shopd[open]{height:min(720px,calc(100dvh - var(--bar-gap) - 24px))}
     <div class="dock" id="dock" hidden><button type="button" id="b-home">🏠 <span data-i="homeBtn">ホーム</span></button></div>
     <div class="sessbar" id="sessBar" hidden><button type="button" class="btn main" id="b-sess" data-i="sessGo">▶ セッションを始める</button><button type="button" class="btn" id="b-stand" data-i="leave">席を立つ</button></div>
     <div class="toast" id="toast" hidden></div><div class="tagtip" id="tagTip" hidden aria-hidden="true"></div><canvas class="mini" id="mini" width="300" height="300" hidden></canvas>
-    <div class="tools"><button type="button" id="b-out" data-i="goOut" hidden>外に出る</button><button type="button" id="b-all" data-i="viewAll">全体</button><button type="button" class="main2" id="b-quick" data-i="quickSeat" hidden>すぐ座る</button><button type="button" id="b-mine" data-i="viewMine">自分の席</button><button type="button" id="b-eye" data-i="viewEye" hidden>席からの眺め</button><button type="button" id="b-cam" hidden></button></div>
+    <div class="tools"><button type="button" id="b-out" data-i="goOut" hidden>外に出る</button><button type="button" id="b-all"><span data-ic="overview"></span><span data-i="viewAll">全体</span></button><button type="button" class="main2" id="b-quick" hidden><span data-ic="sit"></span><span data-i="quickSeat">すぐ座る</span></button><button type="button" id="b-mine"><span data-ic="myseat"></span><span data-i="viewMine">自分の席</span></button><button type="button" id="b-eye" hidden><span data-ic="view"></span><span data-i="viewEye">席からの眺め</span></button><button type="button" id="b-cam" hidden></button></div>
    </div>
    <div class="legend"><span><i style="background:var(--lamp)"></i><span data-i="lgFocus">集中中</span></span><span><i style="background:var(--green)"></i><span data-i="lgBreak">休憩中</span></span><span><i style="background:var(--purple)"></i><span data-i="lgSolo">ひとり札（両隣は空席のまま）</span></span><span><i style="background:#6fae7a;border-radius:2px"></i><span data-i="lgFree">座れる席</span></span></div>
    <details class="list" id="list"><summary data-i="pickList">一覧から席を選ぶ</summary><div id="grids"></div></details>
@@ -1103,6 +1108,32 @@ copied:"Copied.",copyFail:"Could not copy. Select the text and copy it by hand."
 names:["Mika","Polar","Noct","Potato","Aoi","Koharu","Sora","Sparrow","Haru","Sky","Mochi","Yuzu","Maple","Riku","Hina","Tsumugi"],
 tasks:["English","Math","Japanese","Physics","Chemistry","Japanese history","World history","Biology","Vocabulary","Past papers","Accounting","Informatics","Classics","Geography","TOEIC","Essay"]}};
 const $=id=>document.getElementById(id);
+/* floating panels never sit on top of each other or on the buttons: each open panel starts below the buttons above it, ends above the
+   bottom bar, and panels in the same column stack. While a sheet or the reward card is open, the side panels step back. */
+const Float=(()=>{let q=0;const st=$("stage"),PANELS=["prof","chatP","spkP","hudL"],SHEETS=["drawer","places","friends","bcard","reward"];
+  const shown=e=>e&&!e.hidden&&getComputedStyle(e).display!=="none";
+  const run=()=>{q=0;if(!st||!shown(st))return;const S=st.getBoundingClientRect(),sheet=SHEETS.some(id=>shown($(id)));st.classList.toggle("sheet-open",sheet);
+    const box=e=>e.getBoundingClientRect(),across=(a,b)=>Math.min(a.right,b.right)-Math.max(a.left,b.left)>4;
+    const above=[...st.querySelectorAll(".hud.tl .chip,.hud.tright,.tools button")].filter(e=>shown(e)&&e.offsetParent).map(box),
+      below=["menu","sessBar","dock","hint","myBar"].map($).filter(e=>shown(e)&&e.offsetParent).map(box),placed=[];
+    /* a sheet that would reach over the top buttons or the bottom bar gets shorter and scrolls */
+    for(const id of SHEETS){const e=$(id);if(!shown(e))continue;for(const k of["top","bottom","max-height","transform"])e.style.removeProperty(k);const r=box(e);
+      let top=r.top,end=r.bottom;for(const a of above)if(across(a,r)&&a.bottom+8>top)top=a.bottom+8;for(const b of below)if(id!=="reward"&&across(b,r)&&b.top-8<end)end=b.top-8;if(id==="reward"){const m=$("menu");if(shown(m)){const b=box(m);if(across(b,r)&&b.top-8<end)end=b.top-8}}
+      if(top>r.top||end<r.bottom){e.style.setProperty("top",(top-S.top)+"px","important");e.style.setProperty("bottom",(S.bottom-end)+"px","important");e.style.setProperty("max-height",(end-top)+"px","important");e.style.overflowY="auto";if(id==="reward")e.style.setProperty("transform","translateX(-50%)","important")}}
+    if(sheet)return;
+    /* the top-left row (back, place, wallet) stops before the round buttons on the right */
+    {const tl=st.querySelector(".hud.tl"),tr=st.querySelector(".hud.tright");if(tl&&tr&&shown(tr)){tl.style.removeProperty("max-width");const a=box(tl),b=box(tr);if(a.right>b.left-6)tl.style.setProperty("max-width",Math.max(120,b.left-6-a.left)+"px","important")}}
+    for(const id of PANELS){const e=$(id);if(shown(e)&&e.classList.contains("min"))below.push(box(e))}
+    for(const id of PANELS){const e=$(id);if(!shown(e)||e.classList.contains("min"))continue;
+      for(const k of["top","bottom","max-height","visibility"])e.style.removeProperty(k);const r=box(e);
+      let top=r.top;for(const a of[...above,...placed])if(across(a,r)&&a.bottom+8>top)top=a.bottom+8;
+      let end=S.bottom-8;for(const b of below)if(across(b,r)&&b.top-8<end)end=b.top-8;
+      if(end-top<90){e.style.setProperty("visibility","hidden","important");continue}
+      e.style.setProperty("top",(top-S.top)+"px","important");e.style.setProperty("bottom","auto","important");if(r.height>end-top)e.style.setProperty("max-height",(end-top)+"px","important");e.style.overflowY="auto";placed.push({left:r.left,right:r.right,top,bottom:Math.min(top+r.height,end)})}};
+  const later=()=>{if(!q)q=requestAnimationFrame(run)};
+  if(st){const mo=new MutationObserver(later);mo.observe(st,{subtree:true,attributes:true,attributeFilter:["hidden"]});for(const id of PANELS)$(id)&&mo.observe($(id),{childList:true});addEventListener("resize",later)}
+  return{later}})();
+
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const store={get(k,d){try{let v=localStorage.getItem("focusfamily.v1."+k);if(v==null){v=localStorage.getItem("tomoshibi.v1."+k);if(v!=null)localStorage.setItem("focusfamily.v1."+k,v)}return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("focusfamily.v1."+k,JSON.stringify(v))}catch(e){}}};
 try{navigator.storage?.persist?.()}catch(e){}
@@ -1124,7 +1155,7 @@ const flagOf=cc=>cc&&/^[A-Z]{2}$/.test(cc)?String.fromCodePoint(...[...cc].map(c
 /* Focusfamily icon set: drawn for this app (24px grid, 2px round strokes); filled ones are the wallet and the crown */
 const ICONS={home:`<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>`,door:`<path d="M6 21V4.5A1.5 1.5 0 0 1 7.5 3H16v18"/><path d="M3 21h18"/><circle cx="13" cy="12" r=".9" fill="currentColor"/>`,stand:`<circle cx="12" cy="4.5" r="2"/><path d="M12 7v7"/><path d="M8 10.5h8"/><path d="M12 14l-3 7"/><path d="M12 14l3 7"/>`,places:`<rect x="4" y="4" width="7" height="7" rx="1.6"/><rect x="13" y="4" width="7" height="7" rx="1.6"/><rect x="4" y="13" width="7" height="7" rx="1.6"/><rect x="13" y="13" width="7" height="7" rx="1.6"/>`,quest:`<path d="M8 4h10a2 2 0 0 1 2 2v1h-9"/><path d="M8 4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V7"/><path d="M10 11h6"/><path d="M10 15h4"/>`,store:`<path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>`,timer:`<circle cx="12" cy="13" r="8"/><path d="M12 13V9"/><path d="M9.5 2.5h5"/>`,more:`<path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/>`,calendar:`<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16"/><path d="M9 3v4"/><path d="M15 3v4"/>`,music:`<path d="M9 18V5.5l10.5-2v12.5"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17" cy="16" r="2.5"/>`,chart:`<path d="M5 20V11"/><path d="M12 20V5"/><path d="M19 20v-6"/>`,exam:`<path d="M2.5 9.5L12 5l9.5 4.5L12 14z"/><path d="M6.5 11.5v4.5c3 2 8 2 11 0v-4.5"/>`,book:`<path d="M4.5 18.5V5A2 2 0 0 1 6.5 3h13v14h-13a2 2 0 0 0-2 2v0a2 2 0 0 0 2 2h13"/>`,gear:`<circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>`,person:`<circle cx="12" cy="8" r="4"/><path d="M4.5 21c1-4 4.5-6 7.5-6s6.5 2 7.5 6"/>`,mail:`<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/>`,chat:`<path d="M4 5.5h16v10H9.5L5 19.5v-4H4z"/><path d="M8 9.5h8M8 12.5h5"/>`,friends:`<circle cx="9" cy="8" r="3.4"/><circle cx="17" cy="9" r="2.6"/><path d="M2.5 20c.6-3.6 3.4-5.6 6.5-5.6s5.9 2 6.5 5.6"/><path d="M16 14.6c2.6 0 4.8 1.6 5.5 4.6"/>`,lock:`<rect x="5" y="11" width="14" height="10" rx="2.2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>`,camera:`<rect x="3" y="7" width="13" height="10" rx="2"/><path d="M16 11l5-3v8l-5-3"/>`,crown:`<path d="M3.5 8.5l4.2 4 4.3-7 4.3 7 4.2-4L18.6 19H5.4z" fill="currentColor" stroke="none"/>`,flame:`<path d="M12 2.5c1.2 4 6 6 6 11.5a6 6 0 0 1-12 0c0-3 1.8-5 3-6.2.2 2 1.2 3.2 2.3 3.2C11 7.5 12 5.6 12 2.5z" fill="currentColor" stroke="none"/>`,spark:`<path d="M12 2.5l2.3 6.6L21 11.5l-6.7 2.3L12 20.5l-2.3-6.7L3 11.5l6.7-2.4z" fill="currentColor" stroke="none"/>`,coin:`<circle cx="12" cy="12" r="8.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="5.2" fill="none" stroke="rgba(0,0,0,.25)" stroke-width="1.6"/>`};
 /* icons made with Higgsfield (assets/ui/*.webp, tools/ui/cut_sheet.py); the menu "more" stays a drawn line icon */
-const GEN_IC=new Set("home door stand places quest store timer calendar music chart exam book gear person mail chat friends lock camera crown flame spark coin speaker".split(" "));
+const GEN_IC=new Set("home door stand places quest store timer calendar music chart exam book gear person mail chat friends lock camera crown flame spark coin speaker overview sit myseat view back solo".split(" "));
 const ic=(n,cls="")=>GEN_IC.has(n)?`<img class="ic gi ${cls}" src="assets/ui/${n}.webp" alt="" aria-hidden="true" draggable="false" decoding="async">`:`<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]||""}</svg>`;
 const P=Object.assign({lang:lang0,nick:"",color:COLORS[1],lp:false,react:true,dim:true,seat:-1,solo:false,map:"grand",city:false,mine:false,dream:"",id:uid()+uid(),
   subjects:[["英語","English","lang"],["数学","Math","sci"],["国語","Japanese","hum"],["その他","Other","other"]].map(([j,e,c])=>({id:uid(),name:lang0==="ja"?j:e,cat:c,goal:0})),
@@ -1511,7 +1542,7 @@ function renderPanel(){
     $("seatst").innerHTML=!o?(blocked.has(sel)?`<span class="solo">${esc(t("blocked"))}</span>`:`<span class="free">${esc(t("free"))}</span>`):o.kind==="me"?esc(t("mine"))+(P.solo?` <span class="solo">${esc(t("soloTag"))}</span>`:""):
       `${esc(o.name)}（${esc(o.kind==="tab"?(Presence.online?t("member"):t("tab")):t("sample"))}）・${esc(o.task||"")}・${esc(o.phase==="focus"?(o.since?t("focusFor",{m:Math.max(1,Math.floor((now()-o.since)/60e3))}):t("phFocus")):o.phase==="break"?t("onBreak"):t("idle"))}${o.solo?` <span class="solo">${esc(t("soloTag"))}</span>`:""}`}
   $("b-sit").hidden=!(sel>=0&&!o&&!blocked.has(sel));$("b-auto").hidden=P.seat>=0;$("b-leave").hidden=P.seat<0;
-  $("b-solo").hidden=P.seat<0||!SEATS[P.seat].nb.length;$("b-solo").textContent=P.solo?t("soloOff"):t("soloOn");
+  $("b-solo").hidden=P.seat<0||!SEATS[P.seat].nb.length;$("b-solo").innerHTML=ic("solo")+esc(P.solo?t("soloOff"):t("soloOn"));
   $("grids").innerHTML=MAP.zones.map(([z,k])=>`<p class="f">${esc(t(k))}</p><div class="grid">`+SEATS.map((s,i)=>s.zone!==z?"":`<button type="button" data-s="${i}" class="${occ[i]?(occ[i].kind==="me"?"me":"taken"):blocked.has(i)?"blk":""}" aria-pressed="${sel===i}" aria-label="${esc(seatName(i))}">${s.zone==="hall"?s.lbl.t+"-"+s.lbl.n:s.lbl.n}</button>`).join("")+`</div>`).join("");
   timerVis();renderCountdown();renderPeople();renderProf();$("peopleCard").hidden=!!(P.city||P.mine);
 }
@@ -2105,7 +2136,7 @@ async function switchMap(id){if(!MAPS[id]||switching||(id===P.map&&!P.city&&!P.m
   finally{switching=false;$("maps").removeAttribute("aria-busy");Travel.end()}}
 
 /* ================= 3D library (render on demand: no frame loop) ================= */
-const Map3D={};if(location.search.includes("ff-test"))window.__ff={Map3D};
+const Map3D={};if(location.search.includes("ff-test"))window.__ff={Map3D,select:i=>select(i)};
 async function build3D(){buildReady=false;
   let THREE,OrbitControls;
   let FX={},mergeGeometries,RoomEnvironment,RoundedBoxGeometry,CG=null;const HQ=!P.lp;
@@ -2660,8 +2691,8 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
       controls.minPolarAngle=controls.maxPolarAngle=0;controls.minAzimuthAngle=controls.maxAzimuthAngle=0;controls.maxDistance=H*1.3;controls.enableRotate=false;scene.fog=null;
       camera.position.set(0,H,.001);controls.target.set(0,0,0);controls.update()}
     else{renderer.clippingPlanes=[];const a=saved.a;[controls.minPolarAngle,controls.maxPolarAngle,controls.minAzimuthAngle,controls.maxAzimuthAngle,controls.maxDistance,controls.enableRotate]=a;scene.fog=saved.fog;home()}
-    $("b-all").textContent=t(on?"viewWalk":"viewAll");$("b-all").setAttribute("aria-pressed",String(on));request()};
-  Map3D.plan=plan;$("b-all").textContent=t("viewAll");$("b-all").setAttribute("aria-pressed","false");
+    $("b-all").innerHTML=ic("overview")+esc(t(on?"viewWalk":"viewAll"));$("b-all").setAttribute("aria-pressed",String(on));request()};
+  Map3D.plan=plan;$("b-all").innerHTML=ic("overview")+esc(t("viewAll"));$("b-all").setAttribute("aria-pressed","false");
   $("b-all").onclick=()=>{if(eyeOn){Map3D.wantEye=false;Map3D.setEye(false)}plan(!planOn)};$("b-eye").onclick=()=>{Map3D.wantEye=true;Map3D.setEye(true)};$("b-mine").onclick=()=>{if(P.seat>=0)Map3D.focus(P.seat);else autoSeat()};
   if(CITY)home();
   Map3D.lowPower=()=>{const d=Map3D.destroy;Map3D.destroy=null;d?.();build3D()};

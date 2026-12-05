@@ -271,6 +271,13 @@ img.ic{object-fit:contain;user-select:none;-webkit-user-drag:none}.ic.gi{filter:
 .fr h4{margin:14px 0 6px;font-size:var(--fs-2);color:var(--soft)}.fr .fm{font-size:var(--fs-2);margin:4px 0;min-height:1em;color:var(--green)}
 .fr .f{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid rgba(255,255,255,.08)}.fr .f i{width:12px;height:12px;border-radius:50%}
 .fr .f b{font-size:var(--fs-3)}.fr .f small{display:block;font-size:var(--fs-2);color:var(--soft)}.fr .f small.on{color:var(--green)}.fr .f .acts2{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.fr .frtabs{margin:0 0 var(--space-2)}.fr .frtabs button{flex:1}.fr .gr{display:block;width:100%;text-align:start;padding:var(--space-2) var(--space-3);margin:0 0 var(--space-2);border:1px solid var(--line);border-radius:var(--r-m);background:rgba(255,255,255,.06);color:inherit;font:inherit;cursor:pointer;min-height:var(--hit)}.fr .gr:hover{border-color:var(--lamp)}.fr .gr b{font-size:var(--fs-3)}.fr .gr small{display:block;font-size:var(--fs-2);color:var(--soft)}.fr .on{color:var(--green)}
+.fr .gacts{display:flex;flex-wrap:wrap;gap:var(--space-1);margin:var(--space-2) 0}.fr .gacts .sb{min-height:var(--hit)}.fr .gform{margin:var(--space-2) 0 var(--space-3)}.fr .gpub{border:0;padding:0;margin:0;display:grid;gap:var(--space-1);font-size:var(--fs-2)}.fr .gpub legend{font-weight:700;padding:0;margin-bottom:2px}.fr .gpub label{display:flex;gap:var(--space-1);align-items:center;min-height:var(--hit);font-weight:400}
+.fr .gm,.fr .gf{grid-template-columns:1fr auto}.fr .gcode{letter-spacing:.12em}.fr .gback{min-height:var(--hit);margin-bottom:var(--space-1)}.fr .gend{display:flex;flex-wrap:wrap;gap:var(--space-3);margin-top:var(--space-4)}.fr .tiny.danger{color:var(--danger)}.fr .gsafe{margin-top:var(--space-3)}
+.stage .places.fr button{display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:0 var(--space-3);overflow:visible;text-align:center}
+.stage .places.fr button.tiny{border:0;background:none;padding:0 var(--space-1);min-height:var(--hit);color:var(--soft)}.stage .places.fr button.tiny.danger{color:var(--danger)}.stage .places.fr button.gback{padding:0}
+.stage .places.fr button.gr{display:block;width:100%;text-align:start;padding:var(--space-2) var(--space-3)}.stage .places.fr .frtabs button{flex:1}
+.stage .places.fr .sb.main{background:var(--lamp);color:var(--on-lamp);border-color:var(--lamp)}.fr .me b.gcode{display:inline-block;font-size:var(--fs-5);margin-inline-end:var(--space-2)}.fr .me{background:var(--card)}.stage .places.fr .gr small,.stage .places.fr .pl small{color:var(--soft)}.stage .places.fr small .on,.stage .places.fr small.on{color:var(--green)}
 .fr .tiny{background:none;border:0;color:var(--soft);font:inherit;font-size:var(--fs-2);text-decoration:underline;cursor:pointer;padding:2px}
 .tag.real.friend{border-color:var(--green);box-shadow:0 0 10px rgba(127,210,143,.45)}
 /* all places: a photo grid on the left (bottom sheet on phones) */
@@ -806,7 +813,7 @@ dialog.shopd[open]{height:min(720px,calc(100dvh - var(--bar-gap) - 24px))}
     <div class="reward" id="reward" hidden></div>
     <div class="joy" id="joy" hidden><i></i></div>
     <div class="hud tl"><button type="button" class="chip" id="b-back" hidden>←</button><button type="button" class="chip" id="placeChip"></button><button type="button" class="chip wallet" id="wallet"></button></div>
-    <div class="hud tright"><button type="button" class="round" id="b-chat" aria-label="部屋のチャット" aria-expanded="false" hidden><span data-ic="chat"></span><i class="dot" id="chatDot" hidden></i></button><button type="button" class="round" id="b-friends" aria-label="友だち"><span data-ic="friends"></span><i class="dot" id="frDot" hidden></i></button></div>
+    <div class="hud tright"><button type="button" class="round" id="b-chat" aria-label="部屋のチャット" aria-expanded="false" hidden><span data-ic="chat"></span><i class="dot" id="chatDot" hidden></i></button><button type="button" class="round" id="b-friends" aria-label="友だちとグループ"><span data-ic="friends"></span><i class="dot" id="frDot" hidden></i></button></div>
     <section class="chatp" id="chatP" hidden aria-label="部屋のチャット"></section>
     <div class="hudL" id="hudL" hidden></div>
     <div class="menu" id="menu"><button type="button" id="m-out"><span data-ic="door"></span><b></b></button><button type="button" id="b-places"><span data-ic="places"></span><b data-i="mnPlaces">場所</b></button><button type="button" id="m-quest"><span data-ic="quest"></span><b data-i="mnQuest">クエスト</b><i class="dot" id="qDot" hidden></i></button><button type="button" id="m-store"><span data-ic="store"></span><b data-i="mnStore">ストア</b></button><button type="button" id="m-timer"><span data-ic="timer"></span><b data-i="mnTimer">タイマー</b></button><button type="button" id="b-info" aria-label="その他"><span data-ic="more"></span><b data-i="mnMore">その他</b></button></div>
@@ -1606,11 +1613,11 @@ const Friends={handle:"",invited:0,list:[],ids:new Set(),ready:false,
       this.handle=data.handle;this.invited=data.invited||0;this.ready=true;if(this.invited>(P.invitedSeen||0)){P.invitedSeen=this.invited;saveP()}
       const inv=store.get("invite","");if(inv){store.set("invite","");const r=(await this.rpc("claim_invite",{p_handle:inv})).data;
         if(r==="ok"){MC.akari+=30;saveMC();renderAkari();this.offer(inv)}}
-      await this.refresh();setInterval(()=>this.refresh(),45e3)}catch(e){console.warn("friends unavailable",e)}},
+      await this.refresh();Groups.invite();setInterval(()=>this.refresh(),45e3)}catch(e){console.warn("friends unavailable",e)}},
   async refresh(){if(!this.ready)return;
     try{const g=(await this.rpc("take_gifts")).data||[];for(const x of g){MC.akari+=5;saveMC();renderAkari();msg("gift_got",{n:x.name||("@"+x.handle)})}}catch(e){}
     const {data}=await this.rpc("list_friends");this.list=data||[];this.ids=new Set(this.list.filter(f=>f.state==="friend").map(f=>f.user_id));
-    $("frDot").hidden=!this.list.some(f=>f.state==="received");if(!$("friends").hidden)this.render();changed()},
+    $("frDot").hidden=!this.list.some(f=>f.state==="received");if(!$("friends").hidden){if(this.tab==="gr")Groups.refresh();else this.render()}changed()},
   offer(h){const c=$("bcard");c.className="bcard mid";c.hidden=false;c.dataset.k="";c.innerHTML=`<button type="button" class="x" aria-label="閉じる">✕</button><div class="em">👥</div><h3>${esc(t("frInvitedBy",{h:"@"+h}))}</h3><p>${esc(t("frInviteGift"))}</p><button type="button" class="btn main go">${esc(t("frAddQ"))}</button>`;
     c.querySelector(".x").onclick=closeCard;c.querySelector(".go").onclick=async()=>{c.hidden=true;await this.request(h)}},
   async request(h){const r=(await this.rpc("request_friend",{p_handle:h})).data;msg("fr_"+(r||"error"),{h:"@"+String(h).replace(/^@/,"")});await this.refresh();return r},
@@ -1618,12 +1625,15 @@ const Friends={handle:"",invited:0,list:[],ids:new Set(),ready:false,
   hc:new Map(),
   handleOf(uid){if(!this.ready||!uid)return"";if(this.hc.has(uid))return this.hc.get(uid);this.hc.set(uid,"");this.rpc("handle_of",{p_user:uid}).then(({data})=>{if(data){this.hc.set(uid,data);renderProf()}},()=>{});return""},
   async gift(uid){if(MC.akari<5){msg("gift_poor");return}const r=(await this.rpc("send_gift",{p_user:uid})).data;if(r==="ok"){MC.akari-=5;P.giftsSent=(P.giftsSent||0)+1;saveP();saveMC();renderAkari();msg("gift_sent")}else msg(r==="limit"?"gift_limit":"gift_no")},
+  tab:"fr",
+  tabs(){return`<div class="chips frtabs" role="tablist">${[["fr","frTabF"],["gr","frTabG"]].map(([k,n])=>`<button type="button" role="tab" data-a="tab" data-t="${k}" aria-selected="${this.tab===k}" aria-pressed="${this.tab===k}">${esc(t(n))}</button>`).join("")}</div>`},
   render(){const el=$("friends");
+    if(this.ready&&this.tab==="gr"){el.innerHTML=this.tabs()+Groups.html();return}
     if(!this.ready){el.innerHTML=`<h3>${esc(t("frTitle"))}</h3><p class="note">${esc(t(Presence.online?"frLoading":"frOffline"))}</p>`;return}
     const where=f=>f.map_id?`${PLACE_EM[f.map_id]||"📍"} ${t(MAPS[f.map_id]?.name||"mapCity")} · ${f.phase==="focus"?t("frFocusing",{m:f.since?Math.max(1,Math.floor((now()-Date.parse(f.since))/60e3)):0}):t("frThere")}`:t("frOffline2");
     const row=(f,acts)=>`<div class="f"><i style="background:${esc(f.color||"#888")}"></i><span><b>${esc(f.name||"?")}${flagOf(f.country)?" "+flagOf(f.country):""}</b> <small>@${esc(f.handle)}</small>${f.state==="friend"?`<small class="${f.map_id?"on":""}">${esc(where(f))}</small>`:""}</span><span class="acts2">${acts}</span></div>`;
     const rec=this.list.filter(f=>f.state==="received"),fr=this.list.filter(f=>f.state==="friend"),sent=this.list.filter(f=>f.state==="sent");
-    el.innerHTML=`<h3>${esc(t("frTitle"))}<small>${esc(t("frCount",{n:fr.length}))}</small></h3>
+    el.innerHTML=this.tabs()+`<h3>${esc(t("frTitle"))}<small>${esc(t("frCount",{n:fr.length}))}</small></h3>
       <div class="me"><p>${esc(t("frMyId"))}</p><b>@${esc(this.handle)}</b> <button type="button" class="tiny" data-a="edit">${esc(t("frEdit"))}</button>
       <div class="row" id="frEditRow" hidden><input id="frNew" maxlength="15" value="${esc(this.handle)}" autocomplete="off"><button type="button" class="sb main" data-a="save">${esc(t("frSave"))}</button></div>
       <div class="row"><button type="button" class="sb main" data-a="copy">🔗 ${esc(t("frCopy"))}</button><span style="font-size:12px;color:var(--soft)">${esc(t("frInvited",{n:this.invited}))}</span></div>
@@ -1642,6 +1652,8 @@ const Friends={handle:"",invited:0,list:[],ids:new Set(),ready:false,
   async extras(){try{const {data:rk}=await this.rpc("friends_month");const R=$("frRank");if(R)R.innerHTML=(rk||[]).map((r,i)=>`<li class="${r.me?"me":""}"><span>${i+1}</span><b>${esc(r.me?t("you"):(r.name||"@"+r.handle))}</b><em>${esc(hmFmt(r.minutes))}</em></li>`).join("")||`<li class="note">${esc(t("rkNone"))}</li>`;
       const {data:pl}=await this.rpc("list_plans");const E=$("frPlans");if(E)E.innerHTML=(pl||[]).map(x=>{const d=new Date(x.starts_at);return`<div class="pl"><span><b>${esc(x.title)}</b><small>${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}・${x.minutes}分・${esc(t(MAPS[x.map_id]?.name||"mapCity"))}・${esc(t("plBy",{n:x.mine?t("you"):x.owner_name||"@"+x.owner_handle,m:x.members}))}</small></span>${x.mine?`<button type="button" class="tiny" data-a="plleave" data-p="${x.id}">${esc(t("plDelete"))}</button>`:x.joined?`<button type="button" class="tiny" data-a="plleave" data-p="${x.id}">${esc(t("plLeave"))}</button>`:`<button type="button" class="sb main" data-a="pljoin" data-p="${x.id}">${esc(t("plJoin"))}</button>`}</div>`}).join("")||`<p class="note">${esc(t("plNone"))}</p>`}catch(e){}},
   async act(b){const a=b.dataset.a,h=b.dataset.h,M=$("frMsg");
+    if(a==="tab"){this.tab=b.dataset.t;this.render();if(this.tab==="gr")Groups.refresh();else this.refresh();$("friends").querySelector(`[data-t="${this.tab}"]`)?.focus();return}
+    if(a[0]==="g"&&a!=="go"){Groups.act(b);return}
     if(a==="edit"){$("frEditRow").hidden=false;$("frNew").focus();return}
     if(a==="save"){const r=(await this.rpc("set_handle",{p_handle:$("frNew").value})).data;if(r==="ok"){const {data}=await this.rpc("my_profile",{p_name:null,p_color:null,p_country:null});this.handle=data.handle;this.render();msg("fr_saved")}else M.textContent=t("fr_h_"+(r||"invalid"));return}
     if(a==="copy"){try{await navigator.clipboard.writeText(this.link());msg("fr_copied")}catch(e){M.textContent=this.link()}return}
@@ -1653,9 +1665,100 @@ const Friends={handle:"",invited:0,list:[],ids:new Set(),ready:false,
       if(r==="ok"){msg("pl_ok");this.render()}else $("plMsg").textContent=t("pl_"+(r||"invalid"));return}
     if(a==="pljoin"||a==="plleave"){await this.rpc("join_plan",{p_id:+b.dataset.p,p_join:a==="pljoin"});this.extras();return}
     if(a==="go"){$("friends").hidden=true;quickAfter=false;switchMap(b.dataset.m)}}};
+/* ---------- groups (schema10.sql): make one, invite with a 6-letter code, plan study times together ---------- */
+const G_PURP=["exam","test","license","reading","other"];
+const Groups={list:null,view:0,detail:null,mode:"",found:null,
+  rpc(n,a){return Friends.rpc(n,a)},
+  paint(){if(Friends.tab==="gr"&&!$("friends").hidden)Friends.render()},
+  async refresh(){try{const {data}=await this.rpc("my_groups");this.list=data||[]}catch(e){this.list=this.list||[]}
+    if(this.view){try{const {data}=await this.rpc("group_detail",{p_id:this.view});this.detail=data;if(!data)this.view=0}catch(e){}}this.paint()},
+  async open(id){this.view=id;this.detail=null;this.mode="";this.paint();await this.refresh();$("friends").scrollTop=0},
+  when(iso){const d=new Date(iso);return`${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`},
+  soon(){const d=new Date(Date.now()+36e5);d.setMinutes(0,0,0);const z=n=>String(n).padStart(2,"0");return`${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}T${z(d.getHours())}:00`},
+  placeSel(id){return`<select id="${id}">${ROOMS.filter(r=>MAPS[r]).map(r=>`<option value="${r}">${esc(t(MAPS[r].name))}</option>`).join("")}</select>`},
+  html(){if(this.view)return this.detailHtml();const L=this.list,m=this.mode;
+    let h=`<h3>${esc(t("grTitle"))}${L&&L.length?`<small>${esc(t("grCount",{n:L.length}))}</small>`:""}</h3>`;
+    if(L==null)h+=`<p class="note">${esc(t("frLoading"))}</p>`;
+    else if(!L.length)h+=`<p class="note">${esc(t("grEmpty"))}</p>`;
+    else h+=L.map(g=>`<button type="button" class="gr" data-a="gopen" data-g="${g.id}"><b>${esc(g.name)}</b><small>${esc(t("grp_"+g.purpose))}・${esc(t("grMembers",{n:g.members}))}${g.studying?`・<span class="on">${esc(t("grStudying",{n:g.studying}))}</span>`:""}</small>${g.next_at?`<small>${esc(t("grNext",{d:this.when(g.next_at),p:g.next_title}))}</small>`:""}</button>`).join("");
+    h+=`<div class="gacts">${[["new","grMake"],["code","grJoinCode"],["find","grFind"]].map(([k,n])=>`<button type="button" class="sb${!m&&k==="new"?" main":""}" data-a="gmode" data-m="${k}" aria-expanded="${m===k}">${esc(t(n))}</button>`).join("")}</div>`;
+    if(m==="new")h+=`<div class="pl-form gform"><label>${esc(t("grName"))}<input id="gN" maxlength="20" placeholder="${esc(t("grNamePh"))}" autocomplete="off"></label>
+      <label>${esc(t("grPurpose"))}<select id="gP">${G_PURP.map(k=>`<option value="${k}">${esc(t("grp_"+k))}</option>`).join("")}</select></label>
+      <fieldset class="gpub"><legend>${esc(t("grWho"))}</legend><label><input type="radio" name="gV" value="0" checked> ${esc(t("grPrivate"))}</label><label><input type="radio" name="gV" value="1"> ${esc(t("grPublic"))}</label></fieldset>
+      <button type="button" class="sb main" data-a="gcreate">${esc(t("grCreate"))}</button><p class="fm" id="gMsg" role="status"></p></div>`;
+    if(m==="code")h+=`<div class="pl-form gform"><label>${esc(t("grCode"))}<input id="gC" maxlength="6" placeholder="${esc(t("grCodePh"))}" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+      <button type="button" class="sb main" data-a="gjoin">${esc(t("grJoin"))}</button><p class="fm" id="gMsg" role="status"></p></div>`;
+    if(m==="find"){const a=Chat.age();
+      if(a==null){const y=new Date().getFullYear();h+=`<div class="pl-form gform"><p class="note">${esc(t("grAgeQ"))}</p><label>${esc(t("bYearOf"))}<select id="gY">${Array.from({length:80},(_,i)=>y-6-i).map(v=>`<option>${v}</option>`).join("")}</select></label><label>${esc(t("bMonthOf"))}<select id="gM">${Array.from({length:12},(_,i)=>`<option>${i+1}</option>`).join("")}</select></label><button type="button" class="sb main" data-a="gage">${esc(t("bAgeSave"))}</button></div>`}
+      else if(a<13||Chat.under)h+=`<p class="note">${esc(t("grUnder13"))}</p>`;
+      else{h+=`<div class="pl-form gform"><label>${esc(t("grSearch"))}<input id="gQ" maxlength="20" placeholder="${esc(t("grSearchPh"))}" autocomplete="off"></label>
+        <label>${esc(t("grPurpose"))}<select id="gF"><option value="">${esc(t("grAll"))}</option>${G_PURP.map(k=>`<option value="${k}">${esc(t("grp_"+k))}</option>`).join("")}</select></label>
+        <button type="button" class="sb main" data-a="gsearch">${esc(t("grSearchBtn"))}</button></div>`;
+        if(this.found)h+=this.found.length?this.found.map(g=>`<div class="f gf"><span><b>${esc(g.name)}</b><small>${esc(t("grp_"+g.purpose))}・${esc(t("grMembers",{n:g.members}))}</small></span><span class="acts2">${g.joined?`<button type="button" class="sb" data-a="gopen" data-g="${g.id}">${esc(t("grOpen"))}</button>`:`<button type="button" class="sb main" data-a="gjoinid" data-g="${g.id}">${esc(t("grJoin"))}</button><button type="button" class="tiny" data-a="greport" data-g="${g.id}">${esc(t("grReport"))}</button>`}</span></div>`).join(""):`<p class="note">${esc(t("grFoundNone"))}</p>`}}
+    return h+`<p class="note gsafe">${esc(t("grSafe"))}</p>`},
+  detailHtml(){const g=this.detail;const back=`<button type="button" class="tiny gback" data-a="gback">${esc(t("grBack"))}</button>`;
+    if(!g)return back+`<p class="note">${esc(t("frLoading"))}</p>`;
+    const nowT=Date.now();
+    const plan=p=>{const st=Date.parse(p.starts_at),live=nowT>=st-6e5&&nowT<st+p.minutes*6e4;
+      const act=p.joined?(live&&MAPS[p.map_id]?`<button type="button" class="sb main" data-a="go" data-m="${esc(p.map_id)}">${esc(t("grGoNow"))}</button>`:"")+`<button type="button" class="tiny" data-a="gpleave" data-p="${p.id}">${esc(t(p.mine||g.mine?"plDelete":"plLeave"))}</button>`:`<button type="button" class="sb main" data-a="gpjoin" data-p="${p.id}">${esc(t("plJoin"))}</button>`;
+      return`<div class="pl"><span><b>${esc(p.title)}</b><small>${esc(this.when(p.starts_at))}・${p.minutes}分・${esc(t(MAPS[p.map_id]?.name||"mapCity"))}・${esc(t("grPlanN",{n:p.n}))}${live?`・<span class="on">${esc(t("grLive"))}</span>`:""}</small></span><span class="acts2">${act}</span></div>`};
+    const mem=x=>`<div class="f gm"><span><b>${esc(x.me?t("you"):(x.name||"@"+x.handle))}</b> <small>@${esc(x.handle)}${x.owner?`・${esc(t("grLeader"))}`:""}</small>${x.studying?`<small class="on">${esc(t("grNowStudy",{p:t(MAPS[x.map_id]?.name||"mapCity")}))}</small>`:""}</span><span class="acts2">${!x.me&&x.studying&&MAPS[x.map_id]?`<button type="button" class="sb" data-a="go" data-m="${esc(x.map_id)}">${esc(t("frGo"))}</button>`:""}${g.mine&&!x.me?`<button type="button" class="tiny" data-a="gkick" data-h="${esc(x.handle)}">${esc(t("grKick"))}</button>`:""}</span></div>`;
+    return back+`<h3>${esc(g.name)}<small>${esc(t("grp_"+g.purpose))}・${esc(t(g.is_public?"grIsPublic":"grIsPrivate"))}</small></h3>
+      <div class="me"><p>${esc(t("grInviteH"))}</p><b class="gcode">${esc(g.code)}</b> <button type="button" class="sb" data-a="gcopy">${esc(t("grCopy"))}</button><p>${esc(t("grInviteHelp"))}</p></div>
+      <h4>${esc(t("grPlans"))}</h4>${g.plans.length?g.plans.map(plan).join(""):`<p class="note">${esc(t("grPlansNone"))}</p>`}
+      <details class="pl-new"${g.plans.length?"":" open"}><summary>${esc(t("grPlanNew"))}</summary><div class="pl-form"><label>${esc(t("plTitle"))}<input id="gpT" maxlength="20" placeholder="${esc(t("plTitlePh"))}"></label>
+        <label>${esc(t("plWhen"))}<input id="gpW" type="datetime-local" value="${this.soon()}"></label><label>${esc(t("plMin"))}<select id="gpM">${[25,50,60,90,120].map(m=>`<option value="${m}"${m===50?" selected":""}>${m}分</option>`).join("")}</select></label>
+        <label>${esc(t("plWhere"))}${this.placeSel("gpP")}</label><button type="button" class="sb main" data-a="gpmake">${esc(t("grPlanMake"))}</button><p class="fm" id="gpMsg" role="status"></p></div></details>
+      <h4>${esc(t("grMemH",{n:g.members.length}))}</h4>${g.members.map(mem).join("")}
+      <div class="gend"><button type="button" class="tiny" data-a="gleave">${esc(t("grLeave"))}</button>${g.mine?`<button type="button" class="tiny danger" data-a="gdel">${esc(t("grDelete"))}</button>`:""}${g.is_public&&!g.mine?`<button type="button" class="tiny" data-a="greport" data-g="${g.id}">${esc(t("grReport"))}</button>`:""}</div>`},
+  link(c){return location.origin+location.pathname+"?g="+c},
+  async join(id,code){const r=(await this.rpc("join_group",{p_id:id,p_code:code})).data;
+    if(r==="ok"||r==="already"){await this.refresh();const g=code?this.list.find(x=>x.code===code.toUpperCase()):this.list.find(x=>x.id===id);msg(r==="ok"?"gr_joined":"gr_already");if(g)this.open(g.id)}else{const M=$("gMsg");if(M)M.textContent=t("gr_"+(r||"error"));else msg("gr_"+(r||"error"))}return r},
+  async act(b){const a=b.dataset.a,g=+b.dataset.g||0,D=this.detail;
+    if(a==="gmode"){this.mode=this.mode===b.dataset.m?"":b.dataset.m;this.found=null;this.paint();({new:"gN",code:"gC",find:"gQ"})[this.mode]&&$(({new:"gN",code:"gC",find:"gQ"})[this.mode])?.focus();return}
+    if(a==="gopen"){this.open(g);return}
+    if(a==="gback"){this.view=0;this.detail=null;this.paint();this.refresh();return}
+    if(a==="gcreate"){const r=(await this.rpc("create_group",{p_name:$("gN").value,p_purpose:$("gP").value,p_public:document.querySelector('input[name=gV]:checked')?.value==="1"})).data||{};
+      if(r.ok){msg("gr_made");this.mode="";await this.open(r.id)}else $("gMsg").textContent=t("gr_"+(r.error||"error"));return}
+    if(a==="gjoin"){const c=$("gC").value.trim();if(!/^[A-Za-z2-9]{6}$/.test(c)){$("gMsg").textContent=t("gr_not_found");return}await this.join(null,c);return}
+    if(a==="gjoinid"){await this.join(g,null);return}
+    if(a==="gage"){P.birth=`${$("gY").value}-${String($("gM").value).padStart(2,"0")}`;saveP();await Chat.sendAge(true);this.paint();return}
+    if(a==="gsearch"){try{const {data}=await this.rpc("find_groups",{p_q:$("gQ").value,p_purpose:$("gF").value});this.found=data||[]}catch(e){this.found=[]}const q=$("gQ").value,f=$("gF").value;this.paint();$("gQ").value=q;$("gF").value=f;return}
+    if(a==="greport"){if(!confirm(t("grReportQ")))return;const r=(await this.rpc("report_group",{p_id:g})).data;msg(r==="ok"||r==="already"?"gr_reported":"gr_error");return}
+    if(!D)return;
+    if(a==="gcopy"){try{await navigator.clipboard.writeText(this.link(D.code));msg("gr_copied")}catch(e){msg("gr_codeIs",{c:D.code})}return}
+    if(a==="gpmake"){const w=$("gpW").value,r=(await this.rpc("create_group_plan",{p_group:D.id,p_title:$("gpT").value,p_map:$("gpP").value,p_starts:w?new Date(w).toISOString():null,p_minutes:+$("gpM").value})).data;
+      if(r==="ok"){msg("gr_planMade");await this.refresh()}else $("gpMsg").textContent=t("grp_err_"+(r||"invalid"));return}
+    if(a==="gpjoin"||a==="gpleave"){await this.rpc("join_group_plan",{p_id:+b.dataset.p,p_join:a==="gpjoin"});await this.refresh();return}
+    if(a==="gkick"){if(!confirm(t("grKickQ",{h:"@"+b.dataset.h})))return;await this.rpc("remove_group_member",{p_group:D.id,p_handle:b.dataset.h});await this.refresh();return}
+    if(a==="gleave"){if(!confirm(t("grLeaveQ",{n:D.name})))return;await this.rpc("leave_group",{p_id:D.id});this.view=0;this.detail=null;msg("gr_left");await this.refresh();return}
+    if(a==="gdel"){if(!confirm(t("grDeleteQ",{n:D.name})))return;await this.rpc("delete_group",{p_id:D.id});this.view=0;this.detail=null;msg("gr_deleted");await this.refresh();return}},
+  /* ?g=CODE invite links: ask once, after the friends system is ready */
+  /* the town may still be closing cards while it loads, so the question is shown again until it is answered (at most 5 times) */
+  async invite(n=0){const c=n?this.pend:store.get("ginvite","");if(!c)return;if(!n){store.set("ginvite","");this.pend=c}const el=$("bcard");
+    if(!n||el.hidden&&!document.querySelector("dialog[open]")){el.className="bcard mid";el.hidden=false;el.dataset.k="";
+      el.innerHTML=`<button type="button" class="x" aria-label="閉じる">✕</button><h3>${esc(t("grInvited"))}</h3><p>${esc(t("grInvitedP",{c}))}</p><button type="button" class="btn main go">${esc(t("grJoin"))}</button>`;
+      el.querySelector(".x").onclick=()=>{this.pend="";closeCard()};el.querySelector(".go").onclick=async()=>{this.pend="";el.hidden=true;Friends.tab="gr";Groups.view=0;$("places").hidden=$("drawer").hidden=true;$("friends").hidden=false;Friends.render();await this.join(null,c)}}
+    if(n<5)setTimeout(()=>this.pend&&this.invite(n+1),2500)}};
+Object.assign(I18N.ja,{frTabF:"友だち",frTabG:"グループ",grTitle:"グループ",grCount:"{n}こ",grEmpty:"グループの仲間と勉強の予定を立てて、同じ時間に同じ部屋で勉強できます。作るか、招待コードで入ろう。",
+  grMembers:"{n}人",grStudying:"いま{n}人が勉強中",grNext:"次の予定：{d} {p}",grMake:"グループを作る",grJoinCode:"コードで入る",grFind:"公開グループを探す",
+  grName:"グループの名前",grNamePh:"例：朝の数学部",grPurpose:"目的",grWho:"だれが入れる？",grPrivate:"招待コードを知っている人だけ（おすすめ）",grPublic:"だれでも探せる（13歳から）",grCreate:"この内容で作る",
+  grCode:"招待コード（6文字）",grCodePh:"例：AB3CD5",grJoin:"グループに入る",grAgeQ:"公開グループは13歳から使えます。生まれた年と月を教えてね。",grUnder13:"公開グループは13歳から使えます。招待コードがあれば、友だちのグループには入れます。",
+  grSearch:"グループの名前",grSearchPh:"例：英語",grAll:"すべて",grSearchBtn:"この条件で探す",grFoundNone:"見つかりませんでした。条件を変えるか、自分で作ってみよう",grOpen:"ひらく",grReport:"通報",grReportQ:"このグループを通報しますか？（名前がよくないときなど）",
+  grSafe:"グループには、学校名・住所・SNSのIDを書かないでね。知らない人に会う約束はしないでね。",grBack:"グループ一覧にもどる",grGoNow:"いまから入る",grLive:"いま勉強中",grPlanN:"{n}人が参加",
+  grLeader:"リーダー",grNowStudy:"{p}で勉強中",grKick:"外す",grIsPublic:"公開",grIsPrivate:"招待のみ",grInviteH:"招待コード",grCopy:"招待リンクをコピー",grInviteHelp:"コードかリンクを友だちに送ると、このグループに入れます（30人まで）。",
+  grPlans:"勉強の予定",grPlansNone:"まだ予定はありません。時間と場所を決めて、みんなで勉強しよう",grPlanNew:"予定をつくる",grPlanMake:"予定をつくる",grMemH:"メンバー（{n}人）",
+  grLeave:"グループからぬける",grDelete:"グループを消す",grKickQ:"{h}さんをグループから外しますか？",grLeaveQ:"「{n}」からぬけますか？",grDeleteQ:"「{n}」を消しますか？メンバー全員のグループと予定がなくなります。",
+  grInvited:"グループに招待されています",grInvitedP:"招待コード {c} のグループに入りますか？",
+  grp_exam:"受験",grp_test:"定期テスト",grp_license:"資格",grp_reading:"読書",grp_other:"そのほか",
+  gr_made:"グループを作りました。招待コードを友だちに送ろう",gr_joined:"グループに入りました",gr_already:"もう入っているグループです",gr_not_found:"そのコードのグループは見つかりません",gr_full:"このグループは30人でいっぱいです",
+  gr_limit:"入れるグループは10こまで（作れるのは3こまで）です",gr_age:"公開グループは13歳から使えます",gr_no:"このグループには入れません",gr_invalid:"名前（20字まで）を入れてね",gr_ng:"連絡先・URL・きつい言葉は名前に使えません",
+  gr_error:"うまくいきませんでした。少し待ってからもう一度どうぞ",gr_reported:"通報しました。ありがとう",gr_copied:"招待リンクをコピーしました",gr_codeIs:"招待コードは {c} です",gr_planMade:"予定をつくりました。メンバーに見えます",
+  gr_left:"グループからぬけました",gr_deleted:"グループを消しました",grp_err_invalid:"なにをするか・いつ（30日以内）を入れてね",grp_err_ng:"連絡先・URL・きつい言葉は使えません",grp_err_limit:"予定は10こまでです",grp_err_no:"このグループのメンバーではありません"});
 for(const el of document.querySelectorAll("[data-ic]"))el.innerHTML=ic(el.dataset.ic);
 $("b-friends").onclick=()=>{const el=$("friends");if(el.hidden){Friends.render();$("places").hidden=$("bcard").hidden=$("drawer").hidden=true;Friends.refresh()}el.hidden=!el.hidden};
 $("friends").addEventListener("click",e=>{const b=e.target.closest("button[data-a]");if(b)Friends.act(b)});
+{const g=new URLSearchParams(location.search).get("g");if(g&&/^[A-Za-z2-9]{6}$/.test(g)){store.set("ginvite",g.toUpperCase());history.replaceState(null,"",location.pathname+location.hash)}}
 {const f=new URLSearchParams(location.search).get("f");if(f&&/^@?[a-z0-9_]{3,15}$/i.test(f)){store.set("invite",f.replace(/^@/,"").toLowerCase());history.replaceState(null,"",location.pathname+location.hash)}}
 /* friend boost: every minute you focus while a friend focuses in the same room counts double */
 setInterval(()=>{if(S.phase!=="focus"||!Friends.ids.size)return;for(const p of Presence.peers.values())if(Friends.ids.has(p.id)&&p.phase==="focus"&&p.seat>=0){S.fm=(S.fm||0)+1;saveS();return}},60e3);

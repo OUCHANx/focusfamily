@@ -2414,7 +2414,10 @@ async function build3D(){buildReady=false;
       controls.minAzimuthAngle=-Infinity;controls.maxAzimuthAngle=Infinity}
     /* rooms: walk up to a free chair and sit when you arrive; while seated your walker is hidden */
     else{const cl=(v,m)=>Math.max(-m,Math.min(m,v));
-      W.sitAt=i=>{const s=SEATS[i];W.walkTo(...freeSpot(cl(s.x+.9*Math.sin(s.ry),lim[0]),cl(s.z+.9*Math.cos(s.ry),lim[1])));W.arrive=()=>{if(P.seat<0&&!occ[i])sit(i)}};
+      W.sitAt=i=>{const s=SEATS[i],to=freeSpot(cl(s.x+.9*Math.sin(s.ry),lim[0]),cl(s.z+.9*Math.cos(s.ry),lim[1]));W.walkTo(...to);const fn=()=>{clearTimeout(W.sitT);if(P.seat<0&&!occ[i])sit(i)};W.arrive=fn;
+        /* if something keeps you from reaching the chair, hop next to it after a few seconds and sit anyway */
+        clearTimeout(W.sitT);W.sitT=setTimeout(()=>{if(W.arrive!==fn||P.seat>=0)return;W.arrive=null;W.tx=null;ring.visible=false;[W.x,W.z]=to;pose();request();fn()},4000)};
+      Map3D.seatInfo=()=>({seats:SEATS,occ});
       W.syncSeat=()=>{const sat=P.seat>=0;if(sat){W.seat=P.seat;W.tx=null;W.arrive=null}else if(W.seat!=null&&SEATS[W.seat]){const s=SEATS[W.seat];W.x=cl(s.x+.9*Math.sin(s.ry),lim[0]);W.z=cl(s.z+.9*Math.cos(s.ry),lim[1]);[W.x,W.z]=freeSpot(W.x,W.z);W.ry=s.ry;W.seat=null;pose()}g.visible=blob.visible=!sat}}
   }
   /* My Home: your character sits at the outdoor desk while you study there */

@@ -9,6 +9,9 @@ export const SKIN = ["#F2BD90", "#f4c9a4", "#eebb94", "#dca27a", "#b4785a", "#f6
 export const HAIR = ["#3a2a22", "#5a3a28", "#24222c", "#7a4e30", "#a8743e", "#d8b26a", "#9a4a32", "#3a3654", "#e8e0d4", "#c86a8a"];
 let HS = 1.045, LEG = .4, HWR = 1;   // read from the GLB (extras on "head": ff_hs, ff_leg, ff_hw) in readParts()
 export const SCALE_WEAR = [1.08, 1.18, 1.1];
+/* hats from chibi.glb made narrower in the app (the person found them too big, 2026-12-05); height kept so they still sit on the hair */
+export const HAT_FIT = {straw: [.76, .9, .76], beret: [.86, 1, .86], knit: [.93, 1, .93], crown: [.9, 1, .9]};
+export const fitHat = (k, g) => { const f = HAT_FIT[k]; if (f) g.scale(...f); return g; };
 export const wearScale = () => [1.08*HS*HWR, 1.18*HS, 1.1*HS];            // hats/glasses were sized for the v1 head; v2 is rounder and wider
 let FW = .36*1.045, FH = .38*1.045, FC = -.035*1.045;                    // face projection window (head space, metres)
 const CELL = 512, COLS = EXPR_N, ROWS = EYE_STYLES;

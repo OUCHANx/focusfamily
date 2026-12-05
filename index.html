@@ -2217,11 +2217,12 @@ async function build3D(){buildReady=false;
   if(V2){const E=new THREE.BufferGeometry();
     bodies.geometry=V2.body;bodies.material=CH.clothMaterial({hq:HQ});
     V2.head.setAttribute("aFace",new THREE.InstancedBufferAttribute(new Float32Array(N),1).setUsage(THREE.DynamicDrawUsage));heads.geometry=V2.head;heads.material=CH.faceMaterial({hq:HQ});
-    for(let k=0;k<10;k++)if(V2["hair"+k])HAIR[k]=V2["hair"+k];for(const k in wearM)if(V2["wear_"+k])wearM[k].geometry=V2["wear_"+k];hairs.forEach((m,k)=>{m.geometry=HAIR[k];m.material=CH.hairMaterial({hq:HQ});m.material.side=THREE.DoubleSide});
+    for(let k=0;k<10;k++)if(V2["hair"+k])HAIR[k]=V2["hair"+k];const wearV2=new Set();for(const k in wearM)if(V2["wear_"+k]){wearM[k].geometry=CH.fitHat(k,V2["wear_"+k].clone());wearV2.add(k)}hairs.forEach((m,k)=>{m.geometry=HAIR[k];m.material=CH.hairMaterial({hq:HQ});m.material.side=THREE.DoubleSide});
     for(const m of[armsL,armsR]){m.geometry=V2.arm;m.material=CH.clothMaterial({hq:HQ})}
     handR.geometry=V2.hand;handL.geometry=V2.hand.clone().rotateY(Math.PI);
     for(const m of[ears,brows,whites,eyes,shine,mouths,cheeks])m.geometry=E;
-    for(const k in wearM){wearM[k].geometry.scale(...CH.wearScale());if(k!=="round"&&k!=="star")wearM[k].geometry.translate(0,.035,0)}}
+    /* hats from chibi.glb are already sized for the v2 head; only the drawn fallbacks need scaling (scaling both made hats too big and floating) */
+    for(const k in wearM){if(wearV2.has(k))continue;wearM[k].geometry.scale(...CH.wearScale());if(k!=="round"&&k!=="star")wearM[k].geometry.translate(0,.035,0)}}
   let eyeOn=false,yaw=0,pitch=-.16,cam=store.get("cam","auto");const CAMS=["auto","eye","shoulder","front","wide"];if(!CAMS.includes(cam))cam="auto";
   /* "auto" glides between the third-person shots on its own, like a slow film camera */
   const AUTO=["front","wide","front","shoulder"];   /* start on my face (people bond with a character they can see) */let ai=0,glide=null;const shot=()=>cam==="auto"?AUTO[ai%AUTO.length]:cam;

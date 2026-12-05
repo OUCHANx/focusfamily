@@ -2067,6 +2067,8 @@ const Travel=(()=>{
 let charPartsP=null;
 function charParts(){return charPartsP||(charPartsP=(async()=>{try{const {GLTFLoader}=await import("three/addons/loaders/GLTFLoader.js");const ld=new GLTFLoader(),out={};
   try{const g=await ld.loadAsync("assets/buildings.glb");out.bld={};for(const c of g.scene.children)out.bld[c.name]=c}catch(e){console.warn("buildings.glb",e)}
+  /* buildings remade with Higgsfield image-to-3D (tools/blender/hf_building.py → assets/bld/<name>.glb) replace the Blender ones of the same name */
+  if(out.bld)await Promise.all(["library"].map(n=>ld.loadAsync("assets/bld/"+n+".glb").then(g=>{const c=g.scene.children[0];if(c){c.name=n;out.bld[n]=c}}).catch(e=>console.warn("bld/"+n,e))));
   for(const f of["assets/chars.glb","assets/props.glb","assets/town.glb","assets/kaykit.glb"]){try{const g=await ld.loadAsync(f);const kk=f.includes("kaykit");g.scene.traverse(o=>{if(kk&&o.isMesh){o.updateWorldMatrix(true,false);const geo=o.geometry.clone();geo.applyMatrix4(o.matrixWorld);geo.computeBoundingBox();const b=geo.boundingBox;geo.translate(-(b.min.x+b.max.x)/2,-b.min.y,-(b.min.z+b.max.z)/2);(out.kk||(out.kk={}))[o.name]={geo,mat:o.material};return}if(o.isMesh){o.updateWorldMatrix(true,false);const geo=o.geometry.clone();geo.applyMatrix4(o.matrixWorld);if(o.name==="window"||o.name==="door"||o.name==="frame")geo.rotateY(Math.PI);out[o.name]=geo}})}catch(e){console.warn(f,e)}}
   /* v2 characters (tools/blender/chibi.py → assets/chibi.glb, js/chibi.js); v1 parts above stay as the fallback */
   try{const CH=await import("./js/chibi.js"),g=await ld.loadAsync("assets/chibi.glb");out.v2=CH.readParts(g.scene);if(out.v2)out.CH=CH}catch(e){console.warn("chibi.glb",e)}

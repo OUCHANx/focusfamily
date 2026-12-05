@@ -26,7 +26,11 @@ How a screen should look. Tokens in `design-system.md`; patterns to avoid in `an
 - Icon-only buttons need `aria-label` in Japanese and a ≥44px hit area even if the icon is 24px.
 
 ## Icons
-- From `ICONS` only, 2px round stroke, sizes 16/20/24. No emoji as interface icons. Emoji are allowed as content (a building's emoji in its own name).
+- Always through `ic(name)`. Names in `GEN_IC` show the generated picture icon (`assets/ui/<name>.webp`, 96px square, transparent); the rest use the drawn `ICONS` line set (2px round stroke). Sizes 16/20/24/32.
+- A new picture icon uses the same style sentence as the others (soft-clay vinyl-toy, cream/orange/honey/gold/brown, small teal accents, white background, no text) and is cut with `blender -b -P tools/ui/cut_sheet.py -- sheet.png assets/ui 96 name…`. Check it at 24px on the night sky and on cream.
+- Picture icons carry their own colour; do not rely on CSS colour classes for meaning — the label or number next to it says it.
+- No emoji as interface icons. Emoji are allowed as content (a building's emoji in its own name).
+- Effects (`assets/ui/fx/`: sparkles, confetti, rays, heart, star, wreath) are for reward moments only: the focus reward card and quest claims. One at a time, short, nothing when motion is reduced.
 
 ## Text
 - Start-align. Centre only titles of dialogs, single numbers and the empty-state line.

@@ -15,9 +15,10 @@ export const SLOT_NAMES = {hair: "髪型", top: "トップス", bottom: "ボト�
 const I = (id, slot, name, part, o = {}) => ({id, slot, name, part, hide: [], conflicts: [], palette: [], unlock: {type: "free"}, ...o});
 export const CATALOG = [
   I("hair_short", "hair", "ショート", "hair0"), I("hair_bob", "hair", "ボブ", "hair1"), I("hair_long", "hair", "ロング", "hair2"), I("hair_bun", "hair", "おだんご", "hair3"),
-  I("hair_curly", "hair", "くせ毛", "hair4", {unlock: {type: "quest"}}), I("hair_loose", "hair", "ゆるふわカール", "hair5", {unlock: {type: "quest"}}),
-  I("hair_braids", "hair", "三つ編み", "hair6", {unlock: {type: "quest"}}), I("hair_wave", "hair", "ウェーブ", "hair7", {unlock: {type: "quest"}}),
-  I("hair_curls", "hair", "くるくる", "hair8", {unlock: {type: "quest"}}), I("hair_messy", "hair", "ねぐせ", "hair9", {unlock: {type: "quest"}}),
+  I("hair_curly", "hair", "くせ毛", "hair4"), I("hair_loose", "hair", "ゆるふわカール", "hair5"),
+  I("hair_braids", "hair", "三つ編み", "hair6"), I("hair_wave", "hair", "ウェーブ", "hair7"),
+  I("hair_curls", "hair", "もこもこ", "hair8"), I("hair_messy", "hair", "ねぐせ", "hair9"),
+  I("hair_twintails", "hair", "ふたつ結び", "hair10"), I("hair_ponytail", "hair", "ポニーテール", "hair11"), I("hair_spiky", "hair", "ツンツン", "hair12"),
   I("top_sweater", "top", "ざっくりセーター", "body", {palette: ["#82945E", "#6D7D50", "#c8553d", "#e8d8b8", "#7a5aa8", "#3f6fb0"]}),
   I("bottom_pants", "bottom", "コットンパンツ", "leg", {palette: ["#D9BF98", "#4f5d86", "#5a4a3a"]}),
   I("shoes_basic", "shoes", "まるいくつ", "shoe", {palette: ["#79523D", "#3a3654", "#c8553d"]}),
@@ -41,17 +42,17 @@ export const CATALOG = [
   I("handheld_book", "handheld", "かわの本", "hand_book", {palette: ["#7A2F3A"]}),
   I("bottom_skirt", "bottom", "プリーツスカート", "bottom_skirt", {palette: ["#F1E4CC", "#d98aa0"], legColor: "#3a3654"}),
   I("bottom_skirt_stripe", "bottom", "スカートとしましま靴下", "bottom_skirt", {palette: ["#d98aa0", "#F1E4CC"], legColor: "#2E3A6B", legPattern: {pattern: "stripe", color2: "#F4EFE6"}}),
-  I("top_moonknit", "top", "月がらニット", "body", {unlock: {type: "quest"}, palette: ["#B9A6D9", "#2E3A6B"], pattern: {pattern: "stars", color2: "#F7EBC8"}}),
+  I("top_moonknit", "top", "月がらニット", "body", {extras: [{part: "patch_moon", space: "body", color: "#F7EBC8"}], unlock: {type: "quest"}, palette: ["#B9A6D9", "#2E3A6B"], pattern: {pattern: "stars", color2: "#F7EBC8"}}),
   I("top_pajama", "top", "星のパジャマ（上）", "body", {unlock: {type: "quest"}, palette: ["#2E3A6B"], pattern: {pattern: "stars", color2: "#F1E4CC"}}),
   I("bottom_pajama", "bottom", "星のパジャマ（下）", "leg", {unlock: {type: "quest"}, palette: ["#2E3A6B"], pattern: {pattern: "stars", color2: "#F1E4CC"}}),
   I("bottom_cargo", "bottom", "カーゴパンツ", "leg", {palette: ["#5a4a3a", "#C9B48A"], legPart: "leg_cargo"}),
   I("bottom_overall", "bottom", "オーバーオール", "bottom_overall", {palette: ["#D9A440"]}),
-  I("top_varsity", "top", "スタジャン", "top_varsity", {palette: ["#2F8A86"], extras: [{part: "top_varsity_rib", space: "body", color: "#F1E4CC"}]}),
-  I("top_smock", "top", "えのぐスモック", "top_smock", {palette: ["#F1E4CC"], extras: [{part: "pin_button", space: "body", color: "#E07A5F"}]}),
+  I("top_varsity", "top", "スタジャン", "top_varsity", {palette: ["#2F8A86"], sleeve: "#F1E4CC", extras: [{part: "patch_star", space: "body", color: "#F1E4CC"}, {part: "top_varsity_rib", space: "body", color: "#F1E4CC"}]}),
+  I("top_smock", "top", "えのぐスモック", "top_smock", {palette: ["#F1E4CC"], extras: [{part: "pin_button", space: "body", color: "#E07A5F"}, {part: "patch_a", space: "body", color: "#4f86c6"}, {part: "patch_b", space: "body", color: "#e0b050"}, {part: "patch_c", space: "body", color: "#d9688a"}]}),
   I("full_raincoat", "fullBody", "レインコート", "full_raincoat", {palette: ["#F2C230"], conflicts: ["slot:top"]}),
   I("shoes_slippers", "shoes", "くまスリッパ", "shoes_slippers", {palette: ["#E8D3B4"], extras: [{part: "slipper_face", color: "#5a3a2a"}]}),
   I("headwear_cap", "headwear", "キャップ", "headwear_cap", {space: "head", palette: ["#F2C230"]}),
-  I("headwear_nightcap", "headwear", "ナイトキャップ", "headwear_nightcap", {space: "head", palette: ["#2E3A6B"]}),
+  I("headwear_nightcap", "headwear", "ナイトキャップ", "headwear_nightcap", {space: "head", palette: ["#2E3A6B"], extras: [{part: "headwear_nightcap_trim", space: "head", color: "#F4EFE6"}]}),
   I("headwear_bucket", "headwear", "バケットハット", "headwear_bucket", {space: "head", palette: ["#6D7D50"], extras: [{part: "badge_leaf", space: "head", color: "#7FB069"}]}),
   I("headwear_witch", "headwear", "まほうの帽子", "headwear_witch", {space: "head", palette: ["#5A2A4A"], extras: [{part: "headwear_witch_band", space: "head", color: "#E7B84A"}]}),
   I("headwear_rainhood", "headwear", "レインフード", "headwear_rainhood", {space: "head", followTop: true}),
@@ -106,7 +107,7 @@ export function outfitOf(a) {
   const topColor = (full ? a.fullBody.color : a.top?.color) || top?.palette?.[0];
   const o = {top: top?.part === "body" ? null : top?.part, cloth: topColor, pants: full && !keepBot ? topColor : a.bottom?.color, legs: full && !keepBot ? topColor : bot?.legColor || null,
     hips: bot && bot.part !== "leg" ? bot.part : null, pattern: top?.pattern || null, pantsPattern: (full && !keepBot ? top?.pattern : bot?.pattern) || null,
-    legPattern: bot?.legPattern || null, hands: full?.hands || null, legPart: bot?.legPart || null, shoeExtras: sh?.extras || [], hairColor: typeof a.hair?.color === "string" ? a.hair.color : null, shoe: sh?.part === "shoe" ? null : sh?.part, shoes: a.shoes?.color, extras: []};
+    legPattern: bot?.legPattern || null, hands: full?.hands || null, legPart: bot?.legPart || null, sleeve: top?.sleeve || null, shoeExtras: sh?.extras || [], hairColor: typeof a.hair?.color === "string" ? a.hair.color : null, shoe: sh?.part === "shoe" ? null : sh?.part, shoes: a.shoes?.color, extras: []};
   for (const it of [top, ...(full ? [] : [])]) for (const x of it?.extras || []) o.extras.push(x);
   for (const s of ["headwear", "neck", "back", "faceAccessory", "handheld"]) {
     const it = a[s] && byId(a[s].id); if (!it || !CATALOG_PARTS.has(it.part)) continue;
@@ -117,7 +118,7 @@ export function outfitOf(a) {
 }
 const CATALOG_PARTS = new Set(CATALOG.filter(x => !["hair", "top", "bottom", "fullBody", "shoes"].includes(x.slot) && x.part && !["beret", "knit", "straw", "crown", "round", "star"].includes(x.part)).map(x => x.part));
 export const byId = id => CATALOG.find(x => x.id === id) || null;
-const HAIRS = ["hair_short", "hair_bob", "hair_long", "hair_bun", "hair_curly", "hair_loose", "hair_braids", "hair_wave", "hair_curls", "hair_messy"];   // index = GLB part hairN
+export const HAIRS = ["hair_short", "hair_bob", "hair_long", "hair_bun", "hair_curly", "hair_loose", "hair_braids", "hair_wave", "hair_curls", "hair_messy", "hair_twintails", "hair_ponytail", "hair_spiky"];   // index = GLB part hairN
 const DEFAULTS = {hair: {id: "hair_short", color: 0}, top: {id: "top_sweater", color: "#82945E"}, bottom: {id: "bottom_pants", color: "#D9BF98"},
   fullBody: null, shoes: {id: "shoes_basic", color: "#79523D"}, headwear: null, eyewear: null, neck: null, back: null, faceAccessory: null, handheld: null};
 
@@ -136,15 +137,21 @@ export function normalize(raw, legacyColor) {
   if (r.glasses) a.eyewear = {id: "eyewear_" + r.glasses, color: null};
   return a;
 }
-/* v2 -> the v1 shape still read by the 3D code ({hair index, hc, skin, eyes, hat, glasses}) */
+/* v2 -> the v1 shape still read by the 3D code ({hair index, hc, skin, eyes, hat, glasses}) plus the face and body options.
+   hc and skin are a palette index or, when picked freely, a "#rrggbb" string. */
+const colorOf = v => typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v) ? v : v | 0;
+export const FACE_BODY = ["eyeC", "brow", "mouth", "cheek", "ht", "bd"];
 export function legacy(a) {
-  return {hair: Math.max(0, HAIRS.indexOf(a.hair?.id)), hc: a.hair?.color | 0, skin: a.skin | 0, eyes: a.eyes | 0,
+  const o = {hair: Math.max(0, HAIRS.indexOf(a.hair?.id)), hc: colorOf(a.hair?.color), skin: colorOf(a.skin), eyes: a.eyes | 0,
     hat: a.headwear ? byId(a.headwear.id)?.part || "" : "", glasses: a.eyewear ? byId(a.eyewear.id)?.part || "" : ""};
+  for (const k of FACE_BODY) if (a[k] != null) o[k] = a[k];
+  return o;
 }
 /* apply a v1-shaped edit (character creator) onto a v2 avatar without losing the other slots */
 export function fromLegacy(v1, color, prev) {
   const a = normalize(prev, color), n = normalize(v1, color);
-  a.skin = n.skin; a.eyes = n.eyes; a.hair = n.hair; if (color) a.top = {...a.top, color};
+  a.skin = colorOf(v1.skin); a.eyes = n.eyes; a.hair = {id: HAIRS[v1.hair | 0] || HAIRS[0], color: colorOf(v1.hc)}; if (color) a.top = {...a.top, color};
+  for (const k of FACE_BODY) { if (v1[k] != null) a[k] = v1[k]; else delete a[k] }
   a.headwear = n.headwear; a.eyewear = n.eyewear; return a;
 }
 /* equip an item (or clear a slot with id null), honouring conflicts and fullBody exclusivity; returns a new avatar */

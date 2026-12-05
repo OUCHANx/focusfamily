@@ -467,27 +467,37 @@ def lathe(name, prof, seg=28, sx=1.0, sy=1.0):
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     me = bpy.data.meshes.new(name); bm.to_mesh(me); o = link(me, name); smooth(o, 1); return o
 
+def ribbed(name, prof, n=26, depth=.045, seg=104, sx=1.0, sy=1.0):
+    """A knit band: lathe whose surface is cut by n vertical ribs."""
+    bm = bmesh.new(); rings = []
+    for (r, z) in prof:
+        rings.append([bm.verts.new((r*(1 - depth*(.5 + .5*math.cos(i/seg*2*math.pi*n)))*sx*math.cos(i/seg*2*math.pi), r*(1 - depth*(.5 + .5*math.cos(i/seg*2*math.pi*n)))*sy*math.sin(i/seg*2*math.pi), z)) for i in range(seg)])
+    for a2, b2 in zip(rings, rings[1:]):
+        for i in range(seg): bm.faces.new((a2[i], a2[(i+1) % seg], b2[(i+1) % seg], b2[i]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    me = bpy.data.meshes.new(name); bm.to_mesh(me); o = link(me, name); smooth(o, 0); return o
+
 def body():
     # a small bell-shaped shirt: narrow soft shoulders, slight belly, hem that flares a touch; neck hidden by the head
     t = lathe("torso", [(.0, .44), (.21, .44), (.24, .46), (.25, .52), (.245, .6), (.225, .7), (.195, .79), (.172, .86), (.14, .9), (.09, .925), (.0, .93)], sx=1.0, sy=.84)
-    # hem band and a soft collar
-    bpy.ops.mesh.primitive_torus_add(major_radius=.226, minor_radius=.034, major_segments=32, minor_segments=8, location=(0, 0, .465)); hem = bpy.context.object
-    hem.scale = (1, .84, 1); bpy.ops.object.transform_apply(scale=True); smooth(hem, 0)
-    bpy.ops.mesh.primitive_torus_add(major_radius=.115, minor_radius=.038, major_segments=24, minor_segments=8, location=(0, .015, .905)); col = bpy.context.object
-    col.scale = (1.2, 1.0, .5); bpy.ops.object.transform_apply(scale=True); smooth(col, 0)
+    # ribbed hem band (about 13 % of the torso) and a ribbed crew collar
+    hem = ribbed("hem", [(.0, .425), (.225, .425), (.25, .435), (.256, .46), (.252, .487), (.236, .5)], n=30, sy=.86)
+    col = ribbed("collar", [(.105, .885), (.135, .888), (.146, .905), (.138, .925), (.11, .932)], n=20, sy=.92)
     return join([t, hem, col], "body")
 
 def arm():  # oversized sleeve from the shoulder pivot (z=0): full at the top, thinner toward the wrist, thick rolled cuff
-    return lathe("arm", [(.0, .0), (.062, -.005), (.07, -.03), (.064, -.14), (.054, -.25), (.064, -.27), (.066, -.3), (.062, -.325), (.0, -.333)], seg=20)
+    sl = lathe("arm_s", [(.0, .012), (.05, .01), (.076, -.012), (.084, -.05), (.078, -.11), (.073, -.17), (.078, -.225), (.084, -.258), (.07, -.272), (.0, -.274)], seg=24)
+    cf = ribbed("arm_c", [(.0, -.26), (.062, -.26), (.072, -.27), (.073, -.3), (.069, -.325), (.05, -.333), (.0, -.333)], n=14, seg=56)
+    return join([sl, cf], "arm")
 
 def hand():  # mitten: round palm, thumb nub; centred, fingers toward -Z
     bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=20, v_segments=14, radius=1)
     for v in bm.verts:
-        x, y, z = v.co; v.co = V((x*.094, y*.08, z*.095 - .008*(1 - z*z)))
+        x, y, z = v.co; v.co = V((x*.082, y*.072, z*.084 - .008*(1 - z*z)))
     me = bpy.data.meshes.new("palm"); bm.to_mesh(me); p = link(me, "palm"); smooth(p, 0)
     bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=12, v_segments=8, radius=1)
     for v in bm.verts:
-        x, y, z = v.co; v.co = V((x*.032 + .08, y*.032 + .018, z*.04 + .012))
+        x, y, z = v.co; v.co = V((x*.028 + .068, y*.028 + .016, z*.035 + .012))
     me = bpy.data.meshes.new("thumb"); bm.to_mesh(me); th = link(me, "thumb"); smooth(th, 0)
     return join([p, th], "hand")
 
@@ -523,6 +533,7 @@ def bake_ao(o, occluders, rays=24, dist=.12, strength=.55, root=None):
     me = o.data
     if not me.color_attributes: me.color_attributes.new("Col", "FLOAT_COLOR", "POINT")
     ca = me.color_attributes[0]; me.color_attributes.active_color = ca
+    me.color_attributes.render_color_index = me.color_attributes.active_color_index   # the exporter writes the render layer
     mw = o.matrix_world; nm = mw.to_3x3().inverted().transposed()
     for v in me.vertices:
         p = mw @ v.co; n = (nm @ v.normal).normalized(); hit = 0; tot = 0
@@ -585,7 +596,7 @@ def hood_cat(ears_on=True):   # hood around the head (head space) with a face op
     m = o.modifiers.new("t", "SOLIDIFY"); m.thickness = .03; m.offset = 1; apply(o, m)
     ears = []
     for g in ((-1, 1) if ears_on else ()):
-        bpy.ops.mesh.primitive_cone_add(vertices=16, radius1=.11, radius2=.02, depth=.17, location=(g*.25, -.02, HT + .19))
+        bpy.ops.mesh.primitive_cone_add(vertices=16, radius1=.15, radius2=.012, depth=.25, location=(g*.26, -.02, HT + .2))
         e = bpy.context.object; e.rotation_euler = (0, g*math.radians(-22), 0); e.scale = (1, .55, 1)
         bpy.ops.object.transform_apply(rotation=True, scale=True)
         mm = e.modifiers.new("ss", "SUBSURF"); mm.levels = 2; apply(e, mm); smooth(e, 0); ears.append(e)
@@ -666,17 +677,54 @@ def headphones():   # around the neck (seat space)
     cups = [ball(f"cup{g}", (g*.17, .07, .84), (.055, .065, .065), 16) for g in (-1, 1)]
     return join([band] + cups, "neck_headphones")
 
-def nightcap():   # long soft cone that flops to the side, pompom at the end (head space)
-    bm = bmesh.new(); seg = 24; rings = []
-    for k in range(13):
-        u = k/12; r = .42*(1 - u)**1.1 + .02; c = V((.3*u*u, -.05*u, .3 + .32*u - .27*u*u*u))
-        rings.append([bm.verts.new(c + V((r*math.cos(i/seg*2*math.pi), r*.95*math.sin(i/seg*2*math.pi), 0))) for i in range(seg)])
+def nightcap():   # floppy cone: folds over and hangs down one side; rim and pompom are a separate light part (head space)
+    bm = bmesh.new(); seg = 28; rings = []; N = 18
+    for k in range(N + 1):
+        u = k/N; a = u*2.05; r = .455*(1 - u)**1.05 + .045
+        c = V((.02 + .42*(1 - math.cos(a)), -.03, .22 + .42*math.sin(a) - .03*u)); ax = V((math.sin(a), 0, math.cos(a)))
+        sx = ax.cross(V((0, 1, 0))).normalized(); rings.append([bm.verts.new(c + sx*(r*math.cos(t)) + V((0, 1, 0))*(r*.94*math.sin(t))) for t in [i/seg*2*math.pi for i in range(seg)]])
     for a2, b2 in zip(rings, rings[1:]):
         for i in range(seg): bm.faces.new((a2[i], a2[(i+1) % seg], b2[(i+1) % seg], b2[i]))
-    me = bpy.data.meshes.new("ncap"); bm.to_mesh(me); o = link(me, "ncap"); smooth(o, 1)
-    pom = ball("pom", (.33, -.05, .37), (.075, .075, .075), 16)
-    bpy.ops.mesh.primitive_torus_add(major_radius=.42, minor_radius=.04, major_segments=32, minor_segments=8, location=(0, 0, .3)); rim = bpy.context.object; smooth(rim, 0)
-    return join([o, pom, rim], "headwear_nightcap")
+    bm.faces.new(rings[-1]); bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    me = bpy.data.meshes.new("ncap"); bm.to_mesh(me); o = link(me, "headwear_nightcap"); smooth(o, 1)
+    end = V((.02 + .42*(1 - math.cos(2.05)), -.03, .22 + .42*math.sin(2.05) - .03))
+    pom = ball("pom", end + V((.035, 0, -.06)), (.1, .1, .1), 16)
+    rim = ribbed("ncap_rim", [(.43, .17), (.478, .175), (.49, .22), (.478, .265), (.44, .27)], n=34, sy=.96)
+    return o, join([rim, pom], "headwear_nightcap_trim")
+
+def chest_patch(name, kind):   # flat patches on the chest: moon (Moonlight), star (Campus Beat), paint splats (Color Studio)
+    PR = [(.38, .265), (.44, .255), (.52, .262), (.6, .252), (.7, .232), (.79, .2), (.86, .18)]   # torso radius by height (a little outside the widest top)
+    def rad(z):
+        for (z0, r0), (z1, r1) in zip(PR, PR[1:]):
+            if z <= z1: return r0 + (r1 - r0)*max(0, (z - z0)/(z1 - z0))
+        return PR[-1][1]
+    def wrap(nm, rings, x, z):   # rings: lists of (x, z) points, skinned ring to ring and wrapped onto the chest
+        bm = bmesh.new(); R = [[bm.verts.new((px + x, 0, pz + z)) for px, pz in r] for r in rings]
+        closed = kind != "moon"
+        for a2, b2 in zip(R, R[1:]):
+            n = len(a2)
+            for k in range(n if closed else n - 1):
+                try: bm.faces.new((a2[k], a2[(k+1) % n], b2[(k+1) % n], b2[k]))
+                except ValueError: pass
+        if closed: bm.faces.new(R[0])
+        for v in bm.verts:
+            r = rad(v.co.z); v.co.y = math.sqrt(max(1e-4, r*r - v.co.x*v.co.x))*.86 + .022
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.normal_update()
+        if sum(f.normal.y for f in bm.faces) < 0: bmesh.ops.reverse_faces(bm, faces=bm.faces)
+        me = bpy.data.meshes.new(nm); bm.to_mesh(me); o = link(me, nm)
+        m = o.modifiers.new("t", "SOLIDIFY"); m.thickness = .022; m.offset = -1; apply(o, m); return o
+    if kind == "moon":   # crescent: strip between the outer arc and the inner arc
+        A = [math.radians(55 + 250*k/24) for k in range(25)]; rings = []
+        out = [(math.cos(t)*.085, math.sin(t)*.085) for t in A]; B2 = [math.radians(98 + 164*k/24) for k in range(25)]
+        inn = [(.042 + math.cos(t)*.07, math.sin(t)*.07) for t in B2]; inn[0] = out[0]; inn[-1] = out[-1]
+        for q in (0, .33, .66, 1): rings.append([(a[0]*(1 - q) + b[0]*q, a[1]*(1 - q) + b[1]*q) for a, b in zip(out, inn)])
+        return wrap(name, rings, .01, .66)
+    def blob(nm, f, x, z):
+        T = [k/30*2*math.pi for k in range(30)]; return wrap(nm, [[(math.cos(t)*f(t)*q, math.sin(t)*f(t)*q) for t in T] for q in (.25, .6, 1)], x, z)
+    if kind == "star":
+        return blob(name, lambda t: .05/(1 + .5*abs(math.sin(2.5*(t - math.pi/2)))*1.6)*1.25, .09, .72)
+    L = [blob(f"{name}{k}", (lambda r, k: lambda t: r*(1 + .22*math.sin(t*3 + k) + .1*math.cos(t*5)))(r, k), x, z) for k, (x, z, r) in enumerate({"a": ((-.12, .62, .038), (.1, .46, .03)), "b": ((.03, .57, .042), (-.07, .44, .026)), "c": ((.14, .62, .03), (-.02, .7, .024))}[kind])]
+    return join(L, name)
 
 def slippers():   # bear slippers: fluffy round slipper with two ears
     o = ball("slip", (0, .03, .045), (.09, .13, .055), 20)
@@ -759,13 +807,13 @@ def _cap(name, back=True):
                  [CUT_FACE, CUT_NECK] + CUT_EARS)
 
 def hair_curly():   # Campus Beat: short; the playful flicks sit low (temples, sides, nape) so a cap fits over the crown
-    cap = _cap("cap4"); L = []; _fringe(L, spread=1.05, end=20, lean=1.6); _crown(L)
+    cap = _cap("cap4"); L = []; _fringe(L, spread=1.0, end=34, lean=.6); _crown(L)
     for k, t in enumerate(range(-160, 181, 40)):
-        if abs(t) < 40: continue                      # face
+        if abs(t) < 85: continue                      # face and cheeks
         g = 1 if k % 2 else -1
         L.append(lock(f"k{k}", [(t, 34), (t + g*12, 12), (t + g*22, -6)], .15, th=.055, lift=.045, curl=-.07, out=.03))
     for g in (-1, 1):
-        L.append(lock(f"x{g}", [(g*64, 40), (g*76, 18), (g*88, 0)], .13, th=.05, lift=.045, curl=-.08, out=.035))
+        L.append(lock(f"x{g}", [(g*74, 34), (g*82, 16), (g*90, 2)], .1, th=.04, lift=.035, curl=-.05, out=.02))
     return join([cap] + L, "hair4")
 
 def hair_loose():   # Moonlight: shoulder length, soft loose curls flipping outward at the tips
@@ -923,7 +971,7 @@ def _lens(name, x, star=False):
 def wear_glasses(star):
     L = [_lens(f"wg{star}{g}", g*.17, star) for g in (-1, 1)] + [rbox(f"wgb{star}", (0, 0, .01), (.09, .014, .014), .005)]
     for g in (-1, 1): L.append(rbox(f"wgt{star}{g}", (g*.27, -.12, .02), (.014, .26, .014), .005))   # temples back toward the ears
-    o = join(L, "wear_star" if star else "wear_round"); o.location = (0, .375, .05); bpy.context.view_layer.objects.active = o
+    o = join(L, "wear_star" if star else "wear_round"); o.location = (0, .375, .012); bpy.context.view_layer.objects.active = o
     bpy.ops.object.transform_apply(location=True); return o
 
 def tomoru():   # Tomoru: a small paper-lantern guide (ribbed cream body, dark caps, handle, two dot eyes, tiny hands)
@@ -942,10 +990,12 @@ for _n, _f in (("top_cardigan", cardigan), ("top_collar", shirt_collar), ("top_h
                ("shoes_boots", boots), ("full_space", spacesuit), ("back_pack", oxygen_pack), ("back_bag", bag), ("hand_book", book)):
     parts[_n] = _f(); parts[_n].name = _n
 _h, _v = helmet(); parts["helm_space"] = _h; parts["helm_visor"] = _v
-for _n, _f in (("bottom_skirt", skirt), ("headwear_cap", cap), ("neck_headphones", headphones), ("headwear_nightcap", nightcap), ("shoes_slippers", slippers),
+for _n, _f in (("bottom_skirt", skirt), ("headwear_cap", cap), ("neck_headphones", headphones), ("shoes_slippers", slippers),
                ("bottom_overall", overall), ("headwear_bucket", bucket), ("back_rucksack", rucksack), ("back_cape", cape), ("top_smock", smock),
                ("handheld_brush", brush), ("full_raincoat", raincoat), ("back_frogbag", frog_bag), ("faceAccessory_starpin", star_pin)):
     parts[_n] = _f(); parts[_n].name = _n
+_a, _b = nightcap(); parts["headwear_nightcap"] = _a; parts["headwear_nightcap_trim"] = _b
+for _k in ("moon", "star", "a", "b", "c"): parts["patch_" + _k] = chest_patch("patch_" + _k, _k); parts["patch_" + _k].name = "patch_" + _k
 _a, _b = varsity(); parts["top_varsity"] = _a; parts["top_varsity_rib"] = _b
 _a, _b = witch_hat(); parts["headwear_witch"] = _a; parts["headwear_witch_band"] = _b
 for _n, _f in (("top_hoodie_cat", cat_pocket), ("shoes_sneakers", sneakers), ("badge_leaf", leaf_badge), ("neck_ribbon", ribbon),
@@ -974,21 +1024,55 @@ for k, f in styles.items():
     bpy.ops.object.transform_apply(scale=True); parts[k].select_set(False)   # keep the hair hugging the skull sideways (model sheet: head width/height ≤ 1.15)
 
 HEAD_SCALE = HEAD_SCALE_ENV   # head + hair together (model sheet: ~2.2–2.3 heads tall with legs at .25 H); js/chibi.js FW/FH/FC and SCALE_WEAR follow it
-for k in ["head", "hood_cat", "helm_space", "helm_visor", "headwear_cap", "headwear_nightcap", "headwear_bucket", "headwear_witch", "headwear_witch_band", "headwear_rainhood", "faceAccessory_starpin", "badge_leaf", "faceAccessory_earrings"] + list(styles):
+for k in ["head", "hood_cat", "helm_space", "helm_visor", "headwear_cap", "headwear_nightcap", "headwear_nightcap_trim", "headwear_bucket", "headwear_witch", "headwear_witch_band", "headwear_rainhood", "faceAccessory_starpin", "badge_leaf", "faceAccessory_earrings"] + list(styles):
     o = parts[k]; o.scale = (HEAD_SCALE,)*3; bpy.context.view_layer.objects.active = o; o.select_set(True); bpy.ops.object.transform_apply(scale=True); o.select_set(False)
+# ---------- generated hair (docs/character/higgsfield-production.md): Meshy shapes fitted to this head by extract_hair.py ----------
+# tools/blender/genhair/<name>.glb are head-local and already at the final head scale. Same part names, so saved avatars keep their hair.
+GENHAIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "..", "tools", "blender", "genhair")
+GEN = {"hair0": "short", "hair1": "bob", "hair2": "long", "hair3": "bun", "hair4": "kuse", "hair6": "braids", "hair7": "wave",
+       "hair8": "fuwa", "hair9": "messy", "hair10": "twintails", "hair11": "ponytail", "hair12": "spiky"}
+def _tail(g):
+    """A soft twin tail from above the ear: a short tie, then a fat tuft that swells and tapers toward the shoulder."""
+    B = [ball(f"tt{g}", V((g*.31, -.1, .06)), (.045, .05, .045), 10)]
+    for k in range(8):
+        u = k/7; c = V((g*(.34 + .1*math.sin(u*2.2)), -.12 - .03*u, .0 - .5*u)); r = .05 + .045*math.sin(math.pi*min(1, u*1.15))
+        B.append(ball(f"tl{g}{k}", c, (r, r*.9, r*1.1), 12))
+    return B
+def _genpiece(objs):   # procedural add-ons are modelled in the pre-scale head space like the other styles
+    for o in objs:
+        o.scale = (.96*HEAD_SCALE, HEAD_SCALE, 1.035*HEAD_SCALE); bpy.context.view_layer.objects.active = o; o.select_set(True)
+        bpy.ops.object.transform_apply(scale=True); o.select_set(False)
+        m = o.modifiers.new("d", "DECIMATE"); m.ratio = .2; apply(o, m)   # beads are small on screen: keep the add-ons light
+    return objs
+if os.path.isdir(GENHAIR) and os.environ.get("FF_GENHAIR", "1") != "0":
+    for k, f in GEN.items():
+        fp = os.path.join(GENHAIR, f + ".glb")
+        if not os.path.exists(fp): continue
+        before = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=fp)
+        new = [o for o in bpy.data.objects if o not in before]; g = [o for o in new if o.type == "MESH"][0]
+        g.data.transform(g.matrix_world); g.parent = None; g.matrix_world.identity()
+        for o in new:
+            if o is not g: bpy.data.objects.remove(o)
+        extra = _genpiece([b for gg in (-1, 1) for b in _braid(gg)]) if k == "hair6" else _genpiece([b for gg in (-1, 1) for b in _tail(gg)]) if k == "hair10" else []
+        if extra: g = join([g] + extra, "gen_" + k)
+        for a in list(g.data.color_attributes): g.data.color_attributes.remove(a)   # bake_ao makes the per-vertex shade layer later
+        if k in parts: bpy.data.objects.remove(parts[k])
+        g.name = k; g.data.name = k; parts[k] = g
+        for p in g.data.polygons: p.use_smooth = True
+        if k not in styles: styles[k] = None
 # keep budgets: hair ≤ 4k tris, head ≤ 3.6k, the rest ≤ 1.2k
 def budget(o, tris):
     n = sum(len(p.vertices) - 2 for p in o.data.polygons)
     if n > tris:
         m = o.modifiers.new("d", "DECIMATE"); m.ratio = tris/n; apply(o, m)
-for k, o in parts.items(): budget(o, (12000 if k in ("hair0", "hair1", "hair2", "hair3") else 6000) if k.startswith("hair") else 3600 if k == "head" else 1400)
+for k, o in parts.items(): budget(o, (3000 if k in GEN else 12000 if k in ("hair0", "hair1", "hair2", "hair3") else 6000) if k.startswith("hair") else 3600 if k == "head" else 1400)
 
 hd = parts["head"]
 for k in styles:  # hair: AO from itself and the head, roots a little darker than the tips
     bake_ao(parts[k], [parts[k], hd], strength=.2, root=lambda co: .96 + .04*min(1, max(0, (co.length - .33)/.12)))
 bake_ao(hd, [hd] + [parts[k] for k in ("hair0",)], strength=.0)  # head stays clean (face is a texture)
 for k in ("body", "hips", "arm", "hand", "leg", "shoe", "sole", "top_cardigan", "top_hoodie", "hood_cat", "bottom_shorts", "shoes_boots", "full_space", "back_pack", "back_bag", "hand_book", "helm_space", "helm_visor", "top_collar"): bake_ao(parts[k], [parts[k]], strength=.3)
-for k in [n for n in parts if n.startswith(("bottom_skirt", "headwear_cap", "neck_", "headwear_nightcap", "shoes_slippers", "bottom_overall", "headwear_bucket", "back_rucksack", "back_cape", "top_smock", "handheld_brush", "full_raincoat", "back_frogbag", "faceAccessory", "top_varsity", "headwear_witch", "headwear_rainhood", "top_hoodie_cat", "shoes_sneakers", "badge_leaf", "pin_button", "leg_cargo", "wear_", "tomoru"))]: bake_ao(parts[k], [parts[k]], strength=.25)
+for k in [n for n in parts if n.startswith(("bottom_skirt", "headwear_cap", "neck_", "headwear_nightcap", "shoes_slippers", "bottom_overall", "headwear_bucket", "back_rucksack", "back_cape", "top_smock", "handheld_brush", "full_raincoat", "back_frogbag", "faceAccessory", "top_varsity", "headwear_witch", "headwear_rainhood", "top_hoodie_cat", "shoes_sneakers", "badge_leaf", "pin_button", "leg_cargo", "wear_", "tomoru", "patch_"))]: bake_ao(parts[k], [parts[k]], strength=.25)
 
 parts["head"]["ff_leg"] = LEG; parts["head"]["ff_hs"] = HEAD_SCALE; parts["head"]["ff_hw"] = HW
 for ob in bpy.data.objects: ob.select_set(ob.name in parts)

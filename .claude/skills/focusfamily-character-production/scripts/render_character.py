@@ -1,5 +1,5 @@
 """Render a Focusfamily character GLB in Blender, assembled in the standing pose used by js/chibi.js.
-  Blender -b -P render_character.py -- <chibi.glb> <outdir> [--hair 0..3] [--light day|night|both] [--size 900]
+  Blender -b -P render_character.py -- <chibi.glb> <outdir> [--hair 0..3, -1 = no hair] [--hairglb gen.glb] [--light day|night|both] [--size 900]
 Writes <outdir>/{front,q45,side,back,top}-{day,night}.png (transparent film, so the alpha is the silhouette for
 compare_character.py) and <outdir>/sheet-<light>.png (four views side by side).
 The face is NOT in these renders (it is drawn by the app's shader); use tools/charlab.mjs for the final look with faces."""
@@ -12,6 +12,10 @@ os.makedirs(OUT, exist_ok=True)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=GLB)
 P = {o.name: o for o in bpy.data.objects if o.type == "MESH"}
+if opt.get("--hairglb"):   # try a generated hair (head-local GLB from the Higgsfield pipeline) in place of hair<N>
+    bpy.ops.import_scene.gltf(filepath=opt["--hairglb"]); g = [o for o in bpy.context.selected_objects if o.type == "MESH"][0]
+    g.data.transform(g.matrix_world); g.matrix_world.identity(); P["hair%d" % HAIR].hide_render = True; P["hair%d" % HAIR] = g
+    for x in bpy.context.selected_objects: x.hide_render = True
 ex = P["head"]; LEG = float(ex.get("ff_leg", .4)); LT = LEG + .06; T = LT - .40
 def mat(name, col, rough=.78):
     m = bpy.data.materials.new(name); m.use_nodes = True; b = m.node_tree.nodes["Principled BSDF"]
@@ -31,7 +35,8 @@ def place(name, m, loc, rot=(0, 0, 0), scl=(1, 1, 1)):
     o.data.materials.clear(); o.data.materials.append(m); o.location = loc; o.rotation_euler = rot; o.scale = scl; o.parent = root; return o
 # glTF import converts back to Blender Z-up with the face toward +Y; parts sit relative to their own origins
 place("body", CLOTH, (0, 0, T)); place("hips", PANTS, (0, 0, T))
-place("head", SKIN, (0, .035, 1.23 + T)); place("hair%d" % HAIR, HAIRC, (0, .035, 1.23 + T))
+place("head", SKIN, (0, .035, 1.23 + T))
+if HAIR >= 0: place("hair%d" % HAIR, HAIRC, (0, .035, 1.23 + T))   # --hair -1: bald base for generated hair
 for s in (-1, 1):
     th = s*.52; ax, az = s*.19, .87 + T
     place("arm", CLOTH, (ax, 0, az), rot=(0, -th, 0))

@@ -11,10 +11,10 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="assets/icon-180.png"><meta name="theme-color" content="#2a1f3a"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Focusfamily">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2216%22 fill=%22%231d1530%22/%3E%3Ccircle cx=%2232%22 cy=%2230%22 r=%2214%22 fill=%22%23ff9a4a%22/%3E%3Crect x=%2228%22 y=%2244%22 width=%228%22 height=%2210%22 rx=%223%22 fill=%22%23ffc46b%22/%3E%3C/svg%3E">
 <style>
-/* VOICE warm and quiet, a night town where every desk lamp is someone studying
-   IDEA the Focusfamily Central Library as a 3D diorama; lamps glow orange when focusing, green on break, purple for "solo" cards
-   PICTURE the hall cut away at the front: tall shelves, gallery, dusk windows, long tables with lamps
-   COLOUR plum night ground, lantern orange accent, lamp green and solo purple as status
+/* VOICE warm and quiet, a night town where people sit down and focus together
+   IDEA the Focusfamily Central Library as a 3D diorama; the dot on a name tag is orange when focusing, green on break, purple for "solo" cards
+   PICTURE the hall cut away at the front: tall shelves, gallery, dusk windows, long tables (no desk lamps: the person dropped them on 2026-12-22)
+   COLOUR plum night ground, orange accent, green and solo purple as status
    TYPE Zen Maru Gothic 900/700/500
    LAYOUT tabs; room = 3D hall + seat/timer panel (stacked on phones); records, exams and settings share the frame */
 :root{color-scheme:light;--bg:#f4e9d4;--card:#fffaf0;--card2:#f3e7cf;--line:rgba(110,72,40,.22);--ink:#4a3020;--soft:#6b513b;--lamp:#ff9a4a;--lamp2:#a3540a;--wax:#9a4f0c;--gold:#b98a1c;--on-lamp:#3a1d08;--lamp-deep:#d9730d;--green:#2c7340;--purple:#6a42b8;--pink:#c8507a;--panel:rgba(255,248,234,.97);--chip:rgba(255,248,234,.95);--edge:#8a6040;--ledge:#c9a87e;--sky:#1d1530;--lamp-ledge:#b85d18;--stitch:rgba(138,96,64,.35);--deco:#f4a6b8;--r-s:8px;--r-m:16px;--r-l:22px;--r-pill:999px;--fs-1:12px;--fs-2:13px;--fs-3:15px;--fs-4:17px;--fs-5:20px;--fs-6:26px;--fs-7:34px;--danger:#c0392b;--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:24px;--space-6:32px;--space-7:48px;--space-8:64px;--lh-tight:1.25;--lh-body:1.6;--sh-1:0 3px 0 var(--ledge),0 4px 10px rgba(40,20,10,.18);--sh-2:0 4px 0 var(--ledge),0 10px 24px rgba(40,20,10,.25);--sh-3:0 5px 0 var(--ledge),0 14px 34px rgba(40,20,10,.3);--sh-4:0 6px 0 var(--ledge),0 24px 60px rgba(20,10,5,.4);--z-stage:1;--z-hud:5;--z-tools:6;--z-bar:7;--z-panel:8;--z-toast:9;--z-travel:20;--z-sleep:50;--hit:44px;--bar-gap:86px;--t-fast:120ms;--t-base:200ms;--t-slow:320ms;--ease-out:cubic-bezier(.2,.8,.2,1)}
@@ -24,7 +24,6 @@ body{background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Maru Gothic","Hira
 button,input,select,textarea{font:inherit;color:inherit}
 header{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding:12px max(3vw,14px);max-width:1360px;margin:0 auto}
 .brand{font-weight:900;font-size:var(--fs-5);letter-spacing:.06em;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
-.brand small{font-weight:500;color:var(--soft);font-size:var(--fs-2);letter-spacing:0}
 .brand .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--lamp);box-shadow:0 0 12px var(--lamp);margin-inline-end:8px;transform:translateY(-2px)}
 nav{display:flex;gap:2px;background:rgba(255,255,255,.05);border-radius:var(--r-pill);padding:4px;overflow-x:auto}
 nav a{flex:none;color:var(--soft);text-decoration:none;font-weight:700;font-size:var(--fs-3);padding:0 14px;min-height:40px;display:grid;place-items:center;border-radius:var(--r-pill)}
@@ -86,13 +85,13 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 .stage .reward{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(320px,88%);text-align:center;background:radial-gradient(120% 70% at 50% 0%,rgba(255,180,90,.30),rgba(255,180,90,0) 60%),var(--panel);color:var(--ink);border-radius:var(--r-l);padding:22px 20px 18px;box-shadow:0 24px 60px rgba(0,0,0,.55),0 0 70px rgba(255,154,74,.22);border:1px solid rgba(255,196,107,.45);animation:pop .35s ease-out}
 @keyframes pop{from{transform:translate(-50%,-44%) scale(.9);opacity:0}}
 .reward .rt{margin:0;font-size:var(--fs-3);color:var(--soft)}.reward .rm{margin:4px 0 0;font-size:var(--fs-4)}.reward .rm b{font-size:44px;color:var(--wax)}.reward .rs{display:inline-block;margin:6px 0 0;background:rgba(255,255,255,.08);border-radius:var(--r-pill);padding:2px 12px;font-size:var(--fs-2)}
-.reward .rglow{position:relative;width:72px;height:72px;margin:-6px auto 6px;border-radius:50%;background:radial-gradient(circle,#fff3d6 0 14%,rgba(255,196,107,.55) 30%,rgba(255,154,74,0) 68%);animation:lampOn 1.4s ease-out both}
+.reward .rglow{position:relative;width:72px;height:72px;margin:-6px auto 6px;border-radius:50%;background:radial-gradient(circle,#fff3d6 0 14%,rgba(255,196,107,.55) 30%,rgba(255,154,74,0) 68%);animation:glowOn 1.4s ease-out both}
 .reward .rglow img{position:absolute;pointer-events:none;user-select:none}.reward .rfx-rays{inset:-22px;width:116px;height:116px;opacity:.85;animation:rwSpin 14s linear infinite}.reward .rfx-sp{inset:12px;width:48px;height:48px}
 .reward .rfx-conf{left:50%;top:-34px;width:150px;height:150px;margin-left:-75px;animation:rwConf 1.8s ease-out .15s both}
 .fxb{position:fixed;width:72px;height:72px;margin:-36px 0 0 -36px;z-index:var(--z-toast);pointer-events:none;animation:fxPop 1s ease-out both}.fxb.big{width:180px;height:180px;margin:-90px 0 0 -90px}
 @keyframes fxPop{0%{opacity:0;transform:scale(.4)}30%{opacity:1;transform:scale(1.1)}100%{opacity:0;transform:translateY(-24px) scale(1)}}
 @keyframes rwSpin{to{transform:rotate(360deg)}}@keyframes rwConf{0%{opacity:0;transform:translateY(-10px) scale(.6)}25%{opacity:1}100%{opacity:0;transform:translateY(40px) scale(1.1)}}
-@keyframes lampOn{0%{opacity:0;transform:scale(.4)}45%{opacity:1;transform:scale(1.25)}100%{opacity:1;transform:scale(1)}}
+@keyframes glowOn{0%{opacity:0;transform:scale(.4)}45%{opacity:1;transform:scale(1.25)}100%{opacity:1;transform:scale(1)}}
 .reward .rg{font-size:var(--fs-6);font-weight:900;margin:10px 0 12px;color:var(--lamp2)}.reward .rg span{font-size:var(--fs-3)}
 .reward .ru{margin:0 0 10px;font-weight:900;color:var(--green);line-height:1.35}.reward .ru small{display:block;font-size:var(--fs-1);color:var(--soft);font-weight:700}.reward .rn{margin:0 0 12px;text-align:left}.reward .rn p{margin:0 0 4px;font-size:var(--fs-2);display:flex;justify-content:space-between;gap:6px}.reward .rn span{color:var(--lamp2);font-weight:700}
 .ubar{height:10px;border-radius:var(--r-pill);background:rgba(127,104,80,.25);overflow:hidden}.ubar i{display:block;height:100%;border-radius:var(--r-pill);background:linear-gradient(90deg,var(--lamp2),var(--lamp))}
@@ -105,7 +104,7 @@ dialog.sheet::backdrop{background:rgba(10,6,20,.6)}
 .items3{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:10px}
 .items3 .it{display:grid;justify-items:center;gap:2px;border:1px solid var(--line);background:var(--card2);border-radius:var(--r-m);padding:10px 8px;color:inherit;font:inherit;cursor:pointer}
 .items3 .it:disabled{opacity:.45;cursor:default}.items3 .em{font-size:var(--fs-6);line-height:1.2}.items3 b{font-size:var(--fs-3)}.items3 small{font-size:var(--fs-1);color:var(--soft)}.items3 em{font-style:normal;font-size:var(--fs-2);color:var(--lamp2)}
-/* entering a room: a dotted night globe with desk lamps lit wherever people are focusing */
+/* entering a room: a dotted night globe with small lights wherever people are focusing */
 .stage .travel{position:absolute;inset:0;z-index:20;display:grid;place-content:center;justify-items:center;gap:6px;background:radial-gradient(circle at 50% 42%,#2a2350,#0d0a1c 70%);transition:opacity .45s;text-align:center;padding:16px}
 .stage .travel.out{opacity:0}.stage .travel canvas{width:min(340px,70vw,50vh);height:auto;aspect-ratio:1}
 .stage .travel .tn{margin:8px 0 0;font-size:var(--fs-5);font-weight:900;color:var(--wax)}.stage .travel .tt{margin:0;color:var(--soft);font-size:var(--fs-3)}
@@ -769,7 +768,7 @@ dialog.shopd[open]{height:min(720px,calc(100dvh - var(--bar-gap) - 24px))}
 </head>
 <body>
 <header>
-  <div class="brand"><span><i class="dot"></i><span data-i="appName">Focusfamily</span></span><small data-i="tagline">勉強した時間が、町の灯りになる。</small></div>
+  <div class="brand"><span><i class="dot"></i><span data-i="appName">Focusfamily</span></span></div>
   <nav aria-label="メニュー">
     <a href="#room" id="n-room" data-i="navRoom">へや</a>
     <a href="#log" id="n-log" data-i="navLog">きろく</a>
@@ -1007,7 +1006,7 @@ dialog.shopd[open]{height:min(720px,calc(100dvh - var(--bar-gap) - 24px))}
 import * as AVM from "./js/avatar.js";
 /* ================= i18n ================= */
 const I18N={
-ja:{appName:"Focusfamily",tagline:"勉強した時間が、町の灯りになる。",navRoom:"へや",navLog:"きろく",navExam:"受験",navPrefs:"せってい",
+ja:{appName:"Focusfamily",navRoom:"へや",navLog:"きろく",navExam:"受験",navPrefs:"せってい",
 loading:"街を準備しています…",noGL:"この端末では立体表示ができませんでした。下の一覧から席を選べます。",hint:"ドラッグで移動・ピンチで拡大・席をタップ",viewAll:"全体",viewWalk:"歩く視点",camA:"🎥 {s}",cam_auto:"おまかせ",cam_eye:"目線",cam_shoulder:"肩ごし",cam_front:"正面",cam_wide:"ひき",viewMine:"自分の席",
 lgFocus:"集中中",lgBreak:"休憩中",lgSolo:"ひとり札（両隣は空席のまま）",lgFree:"座れる席",pickList:"一覧から席を選ぶ",
 mapGrand:"中央図書館",mapGrandSub:"100席・吹き抜けの本棚",mapClass:"放課後の教室",mapClassSub:"30席・夕焼けの窓",mapSoon:"準備中",occTitleC:"いまの放課後の教室",occSubC:"/ 30席・{f}人が集中中",zCwin:"窓側",zCmid:"まんなか",zCdoor:"廊下側",seatCwin:"教室・窓側 {n}",seatCmid:"教室・まんなか {n}",seatCdoor:"教室・廊下側 {n}",board1:"今日もおつかれさま",board2:"あと少し、いっしょにがんばろう",boardDate:"{m}月{d}日",boardDuty:"日直　ともる",mottoT:"学級目標",motto:"毎日ひとつ、灯りをともす",m_moved:"{m}に移動しました。好きな席を選んでね。",m_moveExam:"本番モードの途中は移動できません。",m_cityLocked:"ここは第{c}章で開くよ。勉強を続けると読めるようになるんだ",m_citySoon:"ここはもうすぐオープンするよ。お楽しみに",
@@ -1022,16 +1021,16 @@ mCustom:"カスタム",mWatch:"測るだけ",min:"{n}分",
 phIdle:"じゅんび中",phFocus:"集中中",phPaused:"一時停止中",phBreak:"休憩中",phExam:"本番モード {d}日目 {i}/{n}",
 subIdle:"時間を決めて「はじめる」",subWatch:"測るだけ：おわるまでカウント",subPaused:"あと {t} で自動で再開（止めた時間は記録に入りません）",subBreak:"休憩が終わったら、またやろう",subExam:"{name}　次：{next}",subExamLast:"{name}　これで最後",
 you:"あなた",breakTag:"休憩",realOf:"（本物の利用者 {n}人）",liveTag:"利用者",sample:"サンプル",tab:"別タブ",member:"利用者",focusFor:"集中 {m}分",onBreak:"休憩中",idle:"準備中",soloTag:"ひとり札",
-m_sat:"{s} にすわりました。",m_left:"席を立ちました。",m_start:"机のランプがともりました。",m_pause:"一時停止中。5分たつと自動で再開します。",m_pauseOver:"5分たったので再開しました。",
+m_sat:"{s} にすわりました。",m_left:"席を立ちました。",m_start:"集中をはじめました。",m_pause:"一時停止中。5分たつと自動で再開します。",m_pauseOver:"5分たったので再開しました。",
 m_back:"おかえりなさい。席はそのままです。",m_break:"{m}分の灯りがともりました。{n}分休憩しましょう。",m_done:"{m}分の灯りがともりました。おつかれさま。",m_short:"1分未満だったので記録しませんでした。",m_breakEnd:"休憩おわり。もう1回やりますか？",
 m_taken:"その席はいま使われています。",m_blocked:"その席は、となりの人のひとり札で空けてあります。",m_soloNo:"両隣が空いているときだけ、ひとり札を出せます。",m_soloOn:"ひとり札を出しました。両隣には誰も座れません。",m_soloOff:"ひとり札をしまいました。",
 navStory:"物語",tomoru:"ともる",spriteTitle:"あなたの灯り精",chTitle:"Focusfamilyの物語",chHelp:"章は勉強した時間で開きます。お金では開きません。",
-st0:"たね火",st1:"ほたる",st2:"ろうそく",st3:"ランタン",st4:"灯台",stNone:"まだ眠っている",stBorn:"最初の勉強で、机のランプから生まれます",stNext:"「{name}」まで あと{left}",stMax:"いちばん大きく育ちました",stCol:"よく勉強している「{c}」の色に染まっています",stColLater:"「ランタン」まで育つと、よく勉強する分野の色に変わります（理系は青、文系は橙、語学は緑、芸術は桃）",
+st0:"たね火",st1:"ほたる",st2:"ろうそく",st3:"ランタン",st4:"灯台",stNone:"まだ眠っている",stBorn:"最初の勉強を終えると生まれます",stNext:"「{name}」まで あと{left}",stMax:"いちばん大きく育ちました",stCol:"よく勉強している「{c}」の色に染まっています",stColLater:"「ランタン」まで育つと、よく勉強する分野の色に変わります（理系は青、文系は橙、語学は緑、芸術は桃）",
 chNo:"第{n}章",c1:"消えた灯台",c2:"放課後の鐘",c3:"星へ向かう列車",c4:"こもれびの珈琲",c5:"屋上の約束",c6:"雪の夜の書斎",c7:"星を測る",c8:"海辺の駅",c9:"春を待つ縁側",c10:"灯台のてっぺん",
 chLocked:"？？？",chRead:"読んだ",chNew:"新しい章",chSoon:"お話は準備中",chLeft:"あと{left}の勉強で開く",chOpen:"読む",hmH:"{h}時間{m}分",hmM:"{m}分",
 b1:"ここは、Focusfamily。世界中で机に向かう人の灯りで、光っている街です。",b2:"ある夜、街の真ん中の大灯台の火が、ふっと消えました。ビルの窓もひとつずつ暗くなり、街は静かに眠ってしまいました。",
 b3:"「あっ、来てくれたんだね！ ぼく、ともる。むかし、だれかの受験の夜をずっと照らしていた提灯なんだ」",b4:"「きみは新しい灯し手。きみが勉強した1分1分が、この街の灯りになるんだよ」",
-b5:"大図書館の奥で、栞（しおり）の付喪神が本をめくっていました。「……最初の灯りは、ここから。席に座って、25分。それだけでいいの」",b6:"あなたの机のランプに、小さな火がともりました。その火から、米粒ほどの光、灯り精が生まれたのです。（第1章 おわり）",b6b:"最初の勉強を終えると、あなたの灯り精が生まれます。",
+b5:"大図書館の奥で、栞（しおり）の付喪神が本をめくっていました。「……最初の灯りは、ここから。席に座って、25分。それだけでいいの」",b6:"あなたの机の上に、小さな光がともりました。その光から、米粒ほどの灯り精が生まれたのです。（第1章 おわり）",b6b:"最初の勉強を終えると、あなたの灯り精が生まれます。",
 bookPrev:"もどる",bookNext:"つぎへ",bookEnd:"とじる",tmFocus:"……（となりで静かに灯っています）",tmBreak:"ふう、ひと休み。お茶でもどうぞ",tmPick:"好きな席を選んでね。窓辺も個室もあいてるよ",tmReady:"準備ができたら「はじめる」だよ",
 fbBtn:"感想を送る",fbTitle:"Focusfamilyの感想",fbQ1:"使ってみて、どうでしたか？",fbQ2:"友達にすすめたいと思いますか？（0＝思わない、10＝とても思う）",fbQ3:"よかったところ・困ったところ・ほしい機能（自由に）",fbSend:"送る",fbClose:"閉じる",fbNeed:"星か文章のどちらかを入れてください。",fbThanks:"届きました。ありがとうございます！",fbQueued:"いまは送れないので、つながったときに送ります。ありがとうございます！",
 ask3:"3回の集中、おつかれさまでした。使ってみてどうですか？30秒で感想を送れます。",ask7:"使いはじめて1週間です。続けてみてどうですか？30秒で感想を送れます。",askGo:"感想を送る",askLater:"あとで",
@@ -1057,7 +1056,7 @@ backup:"バックアップ",backupHelp:"下の文字をコピーしてメモ等�
 copied:"コピーしました。",copyFail:"コピーできませんでした。文字を選んで手動でコピーしてください。",restored:"{n}件の記録を復元しました。",badBackup:"バックアップの形式が正しくありません。",defName:"灯し手",
 names:["みかん","しろくま","よる","ぽてと","あおい","こはる","ねこじた","すずめ","はるか","そら","もち","ゆず","かえで","りく","ひなた","つむぎ"],
 tasks:["英語","数学","国語","物理","化学","日本史","世界史","生物","英単語","過去問","簿記","情報","古文","地理","TOEIC","小論文"]},
-en:{appName:"Focusfamily",tagline:"Your study time lights up the town.",navRoom:"Hall",navLog:"Records",navExam:"Exams",navPrefs:"Settings",
+en:{appName:"Focusfamily",navRoom:"Hall",navLog:"Records",navExam:"Exams",navPrefs:"Settings",
 loading:"Opening the library…",noGL:"3D isn't available on this device. You can pick a seat from the list below.",hint:"Drag to rotate · pinch to zoom · tap a seat",viewAll:"Overview",viewWalk:"Walk view",camA:"🎥 {s}",cam_auto:"Auto",cam_eye:"My eyes",cam_shoulder:"Over shoulder",cam_front:"Face",cam_wide:"Wide",viewMine:"My seat",
 lgFocus:"Focusing",lgBreak:"On a break",lgSolo:"Solo card (both neighbours kept free)",lgFree:"Free seat",pickList:"Pick a seat from a list",
 mapGrand:"Central Library",mapGrandSub:"100 seats · walls of books",mapClass:"After-school Classroom",mapClassSub:"30 seats · sunset windows",mapSoon:"Coming soon",occTitleC:"The classroom right now",occSubC:"/ 30 seats · {f} focusing",zCwin:"Window side",zCmid:"Middle",zCdoor:"Hallway side",seatCwin:"Classroom · window side {n}",seatCmid:"Classroom · middle {n}",seatCdoor:"Classroom · hallway side {n}",board1:"Great work today",board2:"A little more, together",boardDate:"{m}/{d}",boardDuty:"On duty: Tomoru",mottoT:"Class motto",motto:"Light one lamp every day",m_moved:"You moved to the {m}. Pick any seat.",m_moveExam:"Rooms cannot be changed during exam mode.",m_cityLocked:"This opens in Chapter {c}. Keep studying to get there.",m_citySoon:"This place opens soon. Stay tuned.",
@@ -1072,16 +1071,16 @@ mCustom:"Custom",mWatch:"Stopwatch",min:"{n} min",
 phIdle:"Getting ready",phFocus:"Focusing",phPaused:"Paused",phBreak:"On a break",phExam:"Exam mode · day {d} · {i}/{n}",
 subIdle:"Set the time, then Start",subWatch:"Stopwatch: counts up until you finish",subPaused:"Resumes in {t} (paused time isn't counted)",subBreak:"When the break is over, let's go again",subExam:"{name} · next: {next}",subExamLast:"{name} · last one",
 you:"You",breakTag:"BREAK",realOf:"({n} real)",liveTag:"LIVE",sample:"Sample",tab:"Other tab",member:"Member",focusFor:"Focus {m} min",onBreak:"On a break",idle:"Getting ready",soloTag:"Solo",
-m_sat:"You sat down at {s}.",m_left:"You left your seat.",m_start:"Your desk lamp is lit.",m_pause:"Paused. It resumes by itself after 5 minutes.",m_pauseOver:"5 minutes passed, so it resumed.",
+m_sat:"You sat down at {s}.",m_left:"You left your seat.",m_start:"Focus started.",m_pause:"Paused. It resumes by itself after 5 minutes.",m_pauseOver:"5 minutes passed, so it resumed.",
 m_back:"Welcome back. Your seat is still yours.",m_break:"{m} minutes of light added. Take a {n} min break.",m_done:"{m} minutes of light added. Nice work.",m_short:"Under a minute, so nothing was recorded.",m_breakEnd:"Break's over. One more round?",
 m_taken:"Someone is using that seat.",m_blocked:"That seat is kept free by a neighbour's solo card.",m_soloNo:"You can show a solo card only when both neighbours are free.",m_soloOn:"Solo card shown. Nobody can sit next to you.",m_soloOff:"Solo card put away.",
 navStory:"Story",tomoru:"Tomoru",spriteTitle:"Your lamp sprite",chTitle:"The story of Focusfamily",chHelp:"Chapters open with study time, never with money.",
-st0:"Ember",st1:"Firefly",st2:"Candle",st3:"Lantern",st4:"Lighthouse",stNone:"Still asleep",stBorn:"It is born from your desk lamp on your first session",stNext:"{left} until {name}",stMax:"Fully grown",stCol:"Tinted by what you study most: {c}",stColLater:"At Lantern it takes the colour of what you study most (science blue, humanities orange, languages green, arts pink)",
+st0:"Ember",st1:"Firefly",st2:"Candle",st3:"Lantern",st4:"Lighthouse",stNone:"Still asleep",stBorn:"It is born when you finish your first session",stNext:"{left} until {name}",stMax:"Fully grown",stCol:"Tinted by what you study most: {c}",stColLater:"At Lantern it takes the colour of what you study most (science blue, humanities orange, languages green, arts pink)",
 chNo:"Chapter {n}",c1:"The Lighthouse Went Dark",c2:"The After-school Bell",c3:"The Train to the Stars",c4:"Sunlit Coffee",c5:"A Rooftop Promise",c6:"A Study on a Snowy Night",c7:"Measuring Stars",c8:"The Seaside Station",c9:"A Veranda Waiting for Spring",c10:"Top of the Lighthouse",
 chLocked:"???",chRead:"Read",chNew:"New chapter",chSoon:"Story coming soon",chLeft:"Opens after {left} more study",chOpen:"Read",hmH:"{h} h {m} min",hmM:"{m} min",
 b1:"This is Focusfamily. It shines with the lamps of people studying all over the world.",b2:"One night the great lighthouse in the middle of the city went out. One by one the windows went dark, and the whole city fell asleep.",
 b3:"\"Oh, you came! I'm Tomoru. Long ago I was a paper lantern that lit someone's exam nights.\"",b4:"\"You're the new lamplighter. Every minute you study becomes light for this city.\"",
-b5:"Deep in the Grand Library, Shiori, the spirit of a bookmark, was turning pages. \"The first light starts here. Take a seat. Twenty-five minutes. That's all.\"",b6:"A small flame lit your desk lamp. From it, a speck of light was born: your lamp sprite. (End of Chapter 1)",b6b:"Finish your first session and your lamp sprite is born.",
+b5:"Deep in the Grand Library, Shiori, the spirit of a bookmark, was turning pages. \"The first light starts here. Take a seat. Twenty-five minutes. That's all.\"",b6:"A small light appeared on your desk. From it, a speck of light was born: your light sprite. (End of Chapter 1)",b6b:"Finish your first session and your lamp sprite is born.",
 bookPrev:"Back",bookNext:"Next",bookEnd:"Close",tmFocus:"... (glowing quietly beside you)",tmBreak:"Phew, a little rest. Some tea?",tmPick:"Pick any seat you like. Windows and booths are open.",tmReady:"Press Start when you're ready.",
 fbBtn:"Send feedback",fbTitle:"Your thoughts on Focusfamily",fbQ1:"How was it?",fbQ2:"Would you recommend it to a friend? (0 = no, 10 = definitely)",fbQ3:"What worked, what didn't, what you'd like (anything)",fbSend:"Send",fbClose:"Close",fbNeed:"Pick a star rating or write something.",fbThanks:"Received. Thank you!",fbQueued:"Can't send right now; it will go when you're back online. Thank you!",
 ask3:"Three focus sessions done. How is it going? Feedback takes 30 seconds.",ask7:"One week in. How is it going? Feedback takes 30 seconds.",askGo:"Send feedback",askLater:"Later",
@@ -2327,18 +2326,14 @@ async function build3D(){buildReady=false;
   const wearM={};for(const k in WEAR_GEO)wearM[k]=inst(WEAR_GEO[k](),TM(WEAR_COL[k],k==="crown"?{side:THREE.DoubleSide,emissive:"#5a4410"}:{side:THREE.DoubleSide,roughness:.85}));
   const wear=Object.values(wearM);Map3D.wear=wearM;
   const wearOf=(p,h)=>{if(p.kind==="me")return[AV().hat||"",AV().glasses||""];if(p.kind==="sample"){const r=(h>>>17)%20;return[r<2?"beret":r<4?"knit":r<5?"straw":"",(h>>>22)%9===0?"round":""]}return["",""]};
-  /* desk things: open book or a laptop, a stack of books, and a little lantern */
+  /* desk things: open book or a laptop, and a stack of books (no desk lamp) */
   const books=inst(CG?.books||new THREE.BoxGeometry(.42,.03,.3),M("#f3ead8"));
   const scr=document.createElement("canvas");scr.width=128;scr.height=80;{const g=scr.getContext("2d");g.fillStyle="#f4f6fb";g.fillRect(0,0,128,80);g.fillStyle="#3b6fd8";g.fillRect(0,0,128,9);g.fillStyle="#c9d2e4";for(let y=16;y<74;y+=8)g.fillRect(10,y,30+((y*37)%70),3);g.fillStyle="#ffcf86";g.fillRect(84,18,34,22)}
   const scrTx=new THREE.CanvasTexture(scr);scrTx.colorSpace=THREE.SRGBColorSpace;
   const lapBase=inst(new THREE.BoxGeometry(.36,.02,.25),M("#9aa3b0",{metalness:HQ?.5:0,roughness:.35})),lapLid=inst(new THREE.BoxGeometry(.36,.24,.012),M("#9aa3b0",{metalness:HQ?.5:0,roughness:.35})),lapScr=inst(new THREE.PlaneGeometry(.33,.21),glowCol(new THREE.MeshBasicMaterial({map:scrTx}),1.15));
   const stack=inst(CG?.stack||mergeGeometries([new THREE.BoxGeometry(.22,.05,.16).translate(0,.025,0),new THREE.BoxGeometry(.2,.045,.15).rotateY(.25).translate(.01,.072,0),new THREE.BoxGeometry(.18,.04,.14).rotateY(-.15).translate(-.01,.114,0)]),M("#ffffff",{roughness:.8}));
-  const stems=inst(CG?.stems||mergeGeometries([new THREE.BoxGeometry(.15,.025,.15).translate(0,0,0),new THREE.ConeGeometry(.12,.08,4).rotateY(Math.PI/4).translate(0,.24,0),new THREE.TorusGeometry(.03,.008,4,10).translate(0,.3,0),
-    ...[[-1,-1],[1,-1],[-1,1],[1,1]].map(([a,b])=>new THREE.BoxGeometry(.016,.2,.016).translate(a*.062,.11,b*.062))]),M("#2b2320",{roughness:.5,metalness:HQ?.3:0}));
-  const shades=inst(CG?.shades||new THREE.BoxGeometry(.11,.17,.11),glowCol(new THREE.MeshBasicMaterial({color:"#ffffff"}),2.2));
   const SKIN=["#f3c9a6","#e8b48c","#d79f74","#b4785a","#f6d2b2"],CLOTH=["#3b4a7a","#7a2f3a","#2f5a4a","#e8e0d0","#4a4a52","#8a6a3a","#5a3f7a","#c8783a"],BOOK=["#7a2a2a","#2b4a6b","#2f5a3c","#8a6a2a","#5a2f5a"];
   const cards=inst(new THREE.BoxGeometry(.22,.16,.02),new THREE.MeshBasicMaterial({color:"#b48cff"}));
-  const glow=inst(new THREE.CircleGeometry(.6,20),new THREE.MeshBasicMaterial({color:"#ffffff",transparent:true,opacity:(P.map==="bloom"?.45:1)*(HQ?.28:.4),blending:THREE.AdditiveBlending,depthWrite:false}));
   const ring=new THREE.Mesh(new THREE.RingGeometry(.42,.52,28),new THREE.MeshBasicMaterial({color:"#ffc46b",side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.y=.02;scene.add(ring);
   const spr=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),new THREE.MeshBasicMaterial({color:"#ffe2a0"}));spr.onBeforeRender=()=>spr.material.color.multiplyScalar(HQ?2.4:1);spr.onAfterRender=()=>spr.material.color.multiplyScalar(HQ?1/2.4:1);scene.add(spr);
   const sprGlow=new THREE.Mesh(new THREE.CircleGeometry(1,24),new THREE.MeshBasicMaterial({color:"#ffe2a0",transparent:true,opacity:.35,blending:THREE.AdditiveBlending,depthWrite:false}));scene.add(sprGlow);
@@ -2373,7 +2368,6 @@ async function build3D(){buildReady=false;
   const place=(m,i,s,lx,ly,lz,sx=1,sy=1,sz=1,rx=0)=>{const c=Math.cos(s.ry),sn=Math.sin(s.ry);o.position.set(s.x+lx*c+lz*sn,ly,s.z-lx*sn+lz*c);o.rotation.set(rx,s.ry,0);o.scale.set(sx,sy,sz);o.updateMatrix();m.setMatrixAt(i,o.matrix)};
   const hide=(m,i)=>{o.position.set(0,-9,0);o.scale.set(.001,.001,.001);o.rotation.set(0,0,0);o.updateMatrix();m.setMatrixAt(i,o.matrix)};
   const hairCols=["#3a2a22","#4a3428","#2e2a34","#6a4630","#7a5434","#c9a25a","#9a5a34","#2e2c40"];
-  const LAMP={focus:"#ff9a4a",break:"#7fd28f",solo:"#b48cff",off:"#4a3a2a"};
   /* ---------- walking around the town as your own character ---------- */
   const W={x:0,z:13,ry:0,tx:null,tz:null,keys:new Set(),jx:0,jz:0,ph:0,busy:false};let me3=null;
   if(CITY||!OUT){
@@ -2491,8 +2485,6 @@ async function build3D(){buildReady=false;
     if(!OUT)SEATS.forEach((s,i)=>{const p=occ[i],brk=p&&p.phase!=="focus",lean=brk?.14:0,lit=p&&p.phase==="focus";if(lit)focusN++;
       place(chairSeat,i,s,0,.46,.12);chairSeat.setColorAt(i,col.set(i===sel?"#ffc46b":p?"#5a3523":blocked.has(i)?"#6a4f9a":"#4f9a63"));
       place(chairBack,i,s,0,.8,.38+lean*.5,1,1,1,lean);place(chairLegs,i,s,0,0,.12);place(blobs,i,s,0,.012,.05,p?1:.8,1,p?1:.8);
-      place(stems,i,s,.33,.79,s.bz-.12);place(shades,i,s,.33,CG?.shades?1.0:.885,s.bz-.12,CG?.shades?.85:1,CG?.shades?.6:1,CG?.shades?.85:1);if(eyeOn&&shot()==="eye"&&i===P.seat){hide(stems,i);hide(shades,i)}
-      shades.setColorAt(i,col.set(!p?LAMP.off:p.solo?LAMP.solo:lit?LAMP.focus:LAMP.break));
       const PARTS=[bodies,heads,ears,brows,books,cards,armsL,armsR,handL,handR,whites,eyes,shine,mouths,cheeks,lapBase,lapLid,lapScr,stack];
       if(p){const h=hash(p.id),T=performance.now(),ph=(h%628)/100,hop=p.kind==="me"&&Map3D.hopUntil>T?Math.sin((1-(Map3D.hopUntil-T)/900)*Math.PI)*.22:0,hz=(brk?.1:-.03)+lean*.3,hy=1.23+hop,lap=h%3===0;
         const breathe=LIFE?1+Math.sin(T/950+ph)*.014:1,blink=LIFE&&((T/1000+(h%97)/9)%4.3)<.14,wr=LIFE&&lit?Math.sin(T/230+ph)*.07:0;
@@ -2532,9 +2524,8 @@ async function build3D(){buildReady=false;
           meSeat.root.visible=true}
         /* nobody blocks the shot: people right next to a third-person camera step out of frame */
         if(i!==P.seat&&(thirdP&&Math.hypot(s.x-cpos.x,s.z-cpos.z)<Math.max(1.6,dMe-.15)||eyeOn&&shot()==="eye"&&Math.hypot(s.x-cpos.x,s.z-cpos.z)<eyeClear(s)||behind(s)))for(const m of[bodies,heads,ears,brows,armsL,armsR,handL,handR,whites,eyes,shine,mouths,cheeks,books,lapBase,lapLid,lapScr,cards])hide(m,i)}
-      else for(const m of PARTS)hide(m,i);
-      if(eyeOn)hide(glow,i);else if(p&&!(!lit&&!p.solo)){place(glow,i,s,.1,.83,s.bz,1,1,1,-Math.PI/2);glow.setColorAt(i,col.set(p.solo&&!lit?"#5a3f8a":lit?"#ffb060":"#3f7a4a"))}else if(p){place(glow,i,s,.1,.83,s.bz,.7,.7,.7,-Math.PI/2);glow.setColorAt(i,col.set("#2f6a3a"))}else hide(glow,i)});
-    for(const m of[blobs,chairSeat,chairBack,chairLegs,bodies,heads,ears,brows,...hairs,...wear,books,shades,stems,glow,cards,armsL,armsR,handL,handR,whites,eyes,shine,mouths,cheeks,lapBase,lapLid,lapScr,stack]){m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true}
+      else for(const m of PARTS)hide(m,i)});
+    for(const m of[blobs,chairSeat,chairBack,chairLegs,bodies,heads,ears,brows,...hairs,...wear,books,cards,armsL,armsR,handL,handR,whites,eyes,shine,mouths,cheeks,lapBase,lapLid,lapScr,stack]){m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true}
     for(const m of[...hairs,...wear])m.count=packN.get(m)||0;if(V2)heads.geometry.attributes.aFace.needsUpdate=true;
     for(const l of pts)l.intensity=l.userData.b+focusN*l.userData.k;
     if(!OUT){ring.visible=sel>=0&&!eyeOn;if(ring.visible)ring.position.set(SEATS[sel].x,.02,SEATS[sel].z)}
@@ -2544,7 +2535,7 @@ async function build3D(){buildReady=false;
     if(eyeOn&&P.seat<0)Map3D.setEye(false);else if(eyeOn)eyeCam();
     if(me3&&!CITY)W.syncSeat();$("b-chat").hidden=OUT;if(OUT)Chat.close();$("b-out").hidden=true;$("b-all").hidden=OUT;$("b-quick").hidden=OUT||P.seat>=0;$("b-eye").hidden=OUT||eyeOn||P.seat<0;$("b-mine").hidden=OUT||eyeOn||P.seat<0;{const cb=$("b-cam");cb.hidden=!eyeOn;if(eyeOn)cb.innerHTML=ic("camera")+esc(t("cam_"+cam))}$("hint").textContent=t(CITY?"townHint":MY?"myHint":"roomHint");$("hint").hidden=eyeOn;
     request()};
-  /* finishing touches: soft shadows from the sun only for furniture and people, bloom around the lamps */
+  /* finishing touches: soft shadows from the sun only for furniture and people, bloom around the lights */
   if(HQ){scene.traverse(m=>{if(!m.isMesh||m.material.isMeshBasicMaterial)return;m.receiveShadow=true;let p=m,wall=false;while(p){if(p.userData.wall)wall=true;p=p.parent}if(!wall&&!m.userData.noCast)m.castShadow=true})}
   let composer=null;
   if(HQ){composer=new FX.EffectComposer(renderer);composer.addPass(new FX.RenderPass(scene,camera));composer.addPass(new FX.UnrealBloomPass(new THREE.Vector2(256,256),.45,.55,.95));composer.addPass(new FX.OutputPass());
@@ -2596,11 +2587,11 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
   /* every square pointed roof or cap left in the scene becomes the soft Blender spire */
   if(CG?.spire){const cache=new Map();scene.traverse(o=>{const g=o.geometry;if(!o.isMesh||o.isInstancedMesh||g?.type!=="ConeGeometry"||g.parameters.radialSegments!==4)return;const {radius:r,height:h}=g.parameters,k=r.toFixed(3)+"|"+h.toFixed(3);
     let ng=cache.get(k);if(!ng){ng=CG.spire.clone().rotateY(Math.PI/4).scale(r*Math.SQRT2,h,r*Math.SQRT2).translate(0,-h/2,0);cache.set(k,ng)}o.geometry=ng})}
-  /* rooms: KayKit plants, shelves and lamps along the walls, only where the floor is truly empty */
-  if(!OUT&&CG?.kk){const DEC={grand:["cactus_medium_A","lamp_standing","book_set","cactus_small_A"],class:["cactus_small_A","book_set","cactus_medium_A"],bloom:["cactus_medium_A","lamp_standing","jar_A_medium","cactus_small_A"],
-      cafe:["crate_carrots","cactus_medium_A","lamp_standing","menu"],train:["book_set","cactus_small_A"],light:["cactus_medium_A","lamp_standing"],obs:["lamp_standing","cactus_small_A","book_set"],green:["cactus_medium_A","cactus_small_A","crate_carrots"],
-      wa:["cactus_small_A","book_set"],roof:["cactus_medium_A","lamp_standing","cactus_small_A"],night:["lamp_standing","cactus_small_A","cactus_medium_A"]}[P.map]||["cactus_medium_A"];
-    const FIT={cactus_medium_A:[.55,.55],cactus_small_A:[.38,.38],lamp_standing:[.5,.5,1.5],shelf_B_large_decorated:[1.2,.35],shelf_A_big:[1.2,.35],jar_A_medium:[.3,.3],crate_carrots:[.6,.6],menu:[.4,.3],book_set:[.5,.3]};
+  /* rooms: KayKit plants and books along the walls, only where the floor is truly empty (no floor lamps) */
+  if(!OUT&&CG?.kk){const DEC={grand:["cactus_medium_A","book_set","cactus_small_A"],class:["cactus_small_A","book_set","cactus_medium_A"],bloom:["cactus_medium_A","jar_A_medium","cactus_small_A"],
+      cafe:["crate_carrots","cactus_medium_A","menu"],train:["book_set","cactus_small_A"],light:["cactus_medium_A","cactus_small_A"],obs:["cactus_small_A","book_set"],green:["cactus_medium_A","cactus_small_A","crate_carrots"],
+      wa:["cactus_small_A","book_set"],roof:["cactus_medium_A","cactus_small_A"],night:["cactus_small_A","cactus_medium_A"]}[P.map]||["cactus_medium_A"];
+    const FIT={cactus_medium_A:[.55,.55],cactus_small_A:[.38,.38],shelf_B_large_decorated:[1.2,.35],shelf_A_big:[1.2,.35],jar_A_medium:[.3,.3],crate_carrots:[.6,.6],menu:[.4,.3],book_set:[.5,.3]};
     scene.updateMatrixWorld(true);const rc=new THREE.Raycaster(),down=new THREE.Vector3(0,-1,0),solid=[];scene.traverse(o=>{let v=o,ok=true;while(v){if(!v.visible){ok=false;break}v=v.parent}if(ok&&o.isMesh&&!o.isInstancedMesh&&!o.material?.transparent)solid.push(o)});
     const empty=(x,z,r)=>{for(const [dx,dz] of[[0,0],[r,0],[-r,0],[0,r],[0,-r]]){rc.set(new THREE.Vector3(x+dx,2.2,z+dz),down);const h=rc.intersectObjects(solid,false)[0];if(!h||h.point.y>.12)return false}return SEATS.every(t=>Math.hypot(t.x-x,t.z-z)>1.1)};
     const spots2=[];for(const [w,h] of[[lim[0]+.3,lim[1]+.3],[lim[0]-.3,lim[1]-.3]])for(let k=0;k<26;k++){const a=k/26*Math.PI*2,x=Math.max(-w,Math.min(w,Math.cos(a)*w*1.4)),z=Math.max(-h,Math.min(h,Math.sin(a)*h*1.4));spots2.push([x,z])}
@@ -3441,9 +3432,9 @@ const sceneSVG=k=>{const sky=`<defs><linearGradient id="bks" x1="0" y1="0" x2="0
   const light=on=>`<g><path d="M300 200l10 -110h14l10 110z" fill="#e9ddf5"/><path d="M304 160h30M306 130h26" stroke="#c0504d" stroke-width="8"/><rect x="302" y="78" width="30" height="16" rx="3" fill="#4b3a72"/><path d="M296 78l21 -16l21 16z" fill="#5a4786"/>${on?`<circle cx="317" cy="86" r="40" fill="url(#bkg)"/><path d="M317 86L120 40v90z" fill="#ffc46b" opacity=".12"/>`:`<rect x="310" y="82" width="14" height="10" fill="#1a1328"/>`}</g>`;
   const tom=(x,y,s,m)=>`<g transform="translate(${x} ${y}) scale(${s})"><circle cx="60" cy="76" r="80" fill="url(#bkg)" opacity=".5"/>${tomoruSVG(m).replace(/^<svg[^>]*>|<\/svg>$/g,"")}</g>`;
   const shelves=()=>{let h=`<rect width="400" height="240" fill="#2b1d16"/>`;const pal=["#7a2a2a","#2b4a6b","#2f5a3c","#8a6a2a","#5a2f5a","#a0522d"];for(let r=0;r<4;r++){h+=`<rect x="0" y="${30+r*52}" width="400" height="6" fill="#5a3523"/>`;for(let i=0;i<40;i++)h+=`<rect x="${i*10+(r*3)%7}" y="${30+r*52-34+(i*7)%8}" width="8" height="${34-(i*7)%8}" fill="${pal[(i+r)%6]}" opacity=".8"/>`}return h};
-  const desk=on=>`<rect x="60" y="190" width="280" height="14" rx="3" fill="#6b4329"/><rect x="70" y="204" width="10" height="36" fill="#3b2216"/><rect x="320" y="204" width="10" height="36" fill="#3b2216"/><path d="M250 190v-34" stroke="#c99a4a" stroke-width="4"/><path d="M232 158h36l-6 -16h-24z" fill="${on?"#ffb060":"#2f5a44"}"/>${on?`<circle cx="250" cy="170" r="50" fill="url(#bkg)"/>`:""}<rect x="140" y="182" width="70" height="8" rx="1" fill="#f3ead8"/>`;
+  const desk=on=>`<rect x="60" y="190" width="280" height="14" rx="3" fill="#6b4329"/><rect x="70" y="204" width="10" height="36" fill="#3b2216"/><rect x="320" y="204" width="10" height="36" fill="#3b2216"/>${on?`<circle cx="200" cy="160" r="52" fill="#ffc46b" opacity=".12"/><circle cx="200" cy="160" r="30" fill="#ffc46b" opacity=".16"/>`:""}<rect x="165" y="182" width="70" height="8" rx="1" fill="#f3ead8"/>`;
   const S={town:sky+st+town(.9)+light(true),dark:sky+st+town(0)+light(false),tomoru:sky+st+town(0)+light(false)+tom(140,40,1.1,"happy"),lamp:sky+st+town(.15)+light(false)+tom(50,60,.8,"happy")+`<text x="230" y="120" font-size="44" font-weight="900" fill="#ffc46b" font-family="Zen Maru Gothic,sans-serif">1分</text>`,
-    shiori:shelves()+`<g transform="translate(200 120)">${shioriSVG()}</g>`+tom(290,120,.6,"happy"),first:shelves()+desk(true)+`<circle cx="250" cy="146" r="6" fill="#ffe2a0"/><circle cx="250" cy="146" r="14" fill="#ffe2a0" opacity=".3"/>`+tom(20,96,.6,"happy")};
+    shiori:shelves()+`<g transform="translate(200 120)">${shioriSVG()}</g>`+tom(290,120,.6,"happy"),first:shelves()+desk(true)+`<circle cx="200" cy="156" r="6" fill="#ffe2a0"/><circle cx="200" cy="156" r="14" fill="#ffe2a0" opacity=".3"/>`+tom(20,96,.6,"happy")};
   return `<svg viewBox="0 0 400 240" role="img" aria-hidden="true">${S[k]}</svg>`};
 const CHAPTERS=[[0,"c1"],[180,"c2"],[480,"c3"],[900,"c4"],[1500,"c5"],[2400,"c6"],[3600,"c7"],[5100,"c8"],[7200,"c9"],[9600,"c10"]];
 const BOOK={1:[["town","b1"],["dark","b2"],["tomoru","b3"],["lamp","b4"],["shiori","b5"],["first","b6"]]};

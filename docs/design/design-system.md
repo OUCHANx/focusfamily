@@ -24,7 +24,7 @@ All tokens live in `:root` at the top of `index.html`. Use the token, never a ra
 | `--pink` | #ff8fb0 | cosmetics only |
 | `--danger` | #ff8a8a | destructive text (remove, block, delete) — 6.6:1 on --card |
 
-3D colours come from `PAL` (24 colours) via `snapC()`. UI colours never appear in the 3D world except the lamp glow.
+3D colours come from `PAL` (24 colours) via `snapC()`. UI colours never appear in the 3D world except as state colours (the chair you picked, the solo card).
 
 ## Type
 | Token | px | Use |
@@ -59,7 +59,7 @@ All tokens live in `:root` at the top of `index.html`. Use the token, never a ra
 | `--sh-2` | 0 2px 4px rgba(0,0,0,.3), 0 10px 30px rgba(0,0,0,.35) | bottom bar, timer, toasts |
 | `--sh-3` | 0 4px 8px rgba(0,0,0,.3), 0 14px 40px rgba(0,0,0,.45) | building card, places panel |
 | `--sh-4` | 0 8px 16px rgba(0,0,0,.35), 0 24px 60px rgba(0,0,0,.55) | dialogs, reward card |
-Glow (`0 0 Npx` coloured) only on things that are lights: lamps, the reward lamp, the "you" tag.
+Glow (`0 0 Npx` coloured) only on things that are lights: lights in the 3D world, the reward glow, the "you" tag.
 
 ## Layers (z-index)
 | Token | Value | What |

@@ -2,7 +2,7 @@
 
 Patterns that make an interface look generated rather than designed. Each entry: what it is, a bad and a good example (from this codebase where possible), how to fix it, and when it is allowed here. Sources in brackets; see "Sources" at the end.
 
-Focusfamily's own exceptions in one line: the night town lit by desk lamps is the brand, so **warm glow on lamps and lit windows, rounded toy-like shapes and a dark theme are chosen, not defaults**. Everything else below applies normally.
+Focusfamily's own exceptions in one line: the night town is the brand, so **warm glow on lights and lit windows, rounded toy-like shapes and a dark theme are chosen, not defaults**. Everything else below applies normally.
 
 ---
 
@@ -55,7 +55,7 @@ Focusfamily's own exceptions in one line: the night town lit by desk lamps is th
 
 ### 10. Decorative glow
 - **Problem:** coloured glows and blur blobs on UI that isn't a light. [developersdigest #8; avoid-ai-design C11]
-- **Fix:** glow only on things that are lights in the world (lamps, lit windows, the reward lamp moment). UI shadows are neutral and layered.
+- **Fix:** glow only on things that are lights in the world (street lights, lanterns, lit windows, the reward glow moment). UI shadows are neutral and layered.
 - **Allowed when:** the element represents light (Focusfamily brand).
 
 ### 11. Several accents fighting
@@ -126,7 +126,7 @@ Focusfamily's own exceptions in one line: the night town lit by desk lamps is th
 ## Motion
 
 ### 28. Everything animates
-- **Fix:** one standout per screen (reward lamp, unlock line, hop); panels pop ≤ 220 ms; no scroll-triggered reveals. [Taste; Vercel]
+- **Fix:** one standout per screen (reward glow, unlock line, hop); panels pop ≤ 220 ms; no scroll-triggered reveals. [Taste; Vercel]
 
 ### 29. Bounce/elastic easing on routine UI
 - **Fix:** ease-out, no overshoot, for dialogs and sheets. [Impeccable]

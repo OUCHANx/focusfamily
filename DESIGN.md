@@ -3,7 +3,9 @@
 Read this before changing anything people see. CLAUDE.md has the product rules; this file has the look.
 
 ## The idea
-A small night town where every desk lamp is someone studying. The 3D town is the star of every screen; panels, bars and cards stay calm around it. Cute and toy-like (chunky, rounded, soft), never realistic, never copied from Animal Crossing or Focustown.
+A small night town where people sit down and focus together. The 3D town is the star of every screen; panels, bars and cards stay calm around it. Cute and toy-like (chunky, rounded, soft), never realistic, never copied from Animal Crossing or Focustown.
+
+No motto under the name, no desk lamps and no floor lamps in the study rooms: the person dropped them on 2026-12-22, do not bring them back. A person's state shows as the dot on their name tag (orange focusing, green on a break, purple solo card).
 
 ## Look: cozy paper (2026-12-01)
 All UI is cream paper with brown ink over the night-town 3D, built token → component → block → screen (see research_notes/ui/focustown-tobimori-ui.md and the BONO video notes):
@@ -15,9 +17,9 @@ All UI is cream paper with brown ink over the night-town 3D, built token → com
 ## Colour (CSS variables in :root)
 - Night: `--bg` #1d1530, panels `--panel`, chips `--chip`, lines `--line`
 - Text: `--ink` (main), `--soft` (secondary)
-- Lamp light: `--lamp` #ff9a4a for actions only (one main button per view), `--lamp2` #ffc46b for meters and progress, `--wax` #ffe2a8 for highlighted numbers, `--gold` #f2c14e only for premium/crowns
+- Accent (the tokens keep the name lamp): `--lamp` #ff9a4a for actions only (one main button per view), `--lamp2` #ffc46b for meters and progress, `--wax` #ffe2a8 for highlighted numbers, `--gold` #f2c14e only for premium/crowns
 - States: `--green` break/open, `--purple` solo card, `--pink` cosmetics only, `--danger` destructive (remove, block, delete)
-- 3D world: every plain material snaps to the 24-colour palette `PAL` in index.html (woods, creams, stones, greens, night blues, brick reds, pinks, lamp golds, one purple). Add a colour to `PAL` rather than inventing one per object.
+- 3D world: every plain material snaps to the 24-colour palette `PAL` in index.html (woods, creams, stones, greens, night blues, brick reds, pinks, warm golds, one purple). Add a colour to `PAL` rather than inventing one per object.
 
 ## Type
 - Zen Maru Gothic for everything. Sizes only from `--fs-1`…`--fs-7` (12/13/15/17/20/26/34; nothing under 12px) plus the big timer digits.
@@ -37,7 +39,7 @@ All UI is cream paper with brown ink over the night-town 3D, built token → com
 - Full tables in `docs/design/design-system.md`.
 
 ## Motion
-- One standout moment per screen: the reward card's lamp lighting up, the building-unlock line, the hop when a session ends. Don't add glows or bounces elsewhere.
+- One standout moment per screen: the reward card's glow lighting up, the building-unlock line, the hop when a session ends. Don't add glows or bounces elsewhere.
 - Motion answers the person: panels open with a short pop (~200 ms), toasts slide in (~220 ms) and stay long enough to read (2.2 s + 70 ms per character, up to 6 s, held while touched).
 - Characters always feel alive but quiet: blink, breathe, write while focusing, lean back on a break.
 - Everything respects `prefers-reduced-motion` (REDUCED / REDUCED_UI flags): no camera glides, no globe spin, no rolling numbers, no character life.

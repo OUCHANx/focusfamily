@@ -20,7 +20,7 @@ Text counts gzipped, .glb, pictures and letters as they are: GitHub Pages does n
 | What | Limit (kB) | Measured 2026-12-23 | Before |
 |---|---|---|---|
 | `first visit: town` | 3400 | 3,293 | 12,535 |
-| `first visit: first room` | 3650 | 3,522 | 12,548 |
+| `first visit: first room` | 3650 | 3,592 | 12,548 |
 
 Hard ceiling for the first town view: 5 MB. Of today's 3.3 MB: 3D files 2.1 MB, letters 0.35 MB, the page 0.27 MB, three.js 0.23 MB, small pictures, icons and scripts 0.3 MB, the server's script 0.06 MB.
 

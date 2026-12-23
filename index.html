@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-N98WcttWgibO/UYO3hevaLFMjxtpeynnV5eG0m9yyR4=' 'sha256-4U+hBmM3AtuxBc4eMnFDhW1ZA2/Z0RRTJAftIh/B/NE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co wss://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-N98WcttWgibO/UYO3hevaLFMjxtpeynnV5eG0m9yyR4=' 'sha256-nTABSWTu9IeMKUJxd1xUu/O8anVjAejgNauXuMdsCYQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co wss://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -1009,13 +1009,12 @@ dialog.sheet::backdrop{
 .stage .no3d{
 	position:absolute;
 	z-index:var(--z-stage);
-	left:var(--space-3);
-	right:var(--space-3);
-	top:50%;
-	transform:translateY(-50%);
+	/* between the chips at the top and the session bar at the bottom */
+	inset:116px var(--space-3) 172px;
+	margin:auto;
+	height:fit-content;
 	max-width:440px;
-	max-height:min(480px,calc(100% - 320px));
-	margin:0 auto;
+	max-height:calc(100% - 288px);
 	overflow:auto;
 	overscroll-behavior:contain;
 	background:var(--card);
@@ -1024,6 +1023,10 @@ dialog.sheet::backdrop{
 	border-radius:var(--r-l);
 	box-shadow:var(--sh-2);
 	padding:var(--space-4)
+}
+.stage .no3d .grid button{
+	width:44px;
+	height:44px
 }
 /* these only move the picture */
 .stage:has(.no3d) .mini,.stage:has(.no3d) #b-all,.stage:has(.no3d) #b-mine{
@@ -1044,9 +1047,18 @@ dialog.sheet::backdrop{
 }
 @media (max-height:499.98px){
 	.stage .no3d{
-		top:64px;
-		transform:none;
-		max-height:calc(100% - 64px - 88px)
+		inset:64px var(--space-3) 92px;
+		max-height:calc(100% - 156px);
+		max-width:720px;
+		display:flex;
+		gap:var(--space-5)
+	}
+	.stage .no3d>div{
+		flex:1 1 0
+	}
+	.stage .no3d .list{
+		flex:1.4 1 0;
+		margin-top:0
 	}
 }
 .btn,.tools button{
@@ -13763,8 +13775,12 @@ $("people").addEventListener("click", e => {
 $("b-shop").onclick = openShop;
 $("b-inv").onclick = openInv;
 $("grids").addEventListener("click", e => {
-	const b = e.target.closest("button[data-s]");
-	if (b) select(+b.dataset.s);
+	const b = e.target.closest("button[data-s]"),
+		i = b && +b.dataset.s;
+	if (!b) return;
+	select(i);
+	/* without the 3D picture there is no "sit here" sign over the seat: a tap on a free one is enough */
+	if (No3D.why && !occ[i] && S.phase === "idle") sit(i);
 });
 function renderSubjSelect() {
 	$("subj").innerHTML = P.subjects.map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("");
@@ -14142,9 +14158,9 @@ async function switchMap(id) {
 
 Object.assign(I18N.ja, {
 	n3Net: "つながりませんでした。",
-	n3NetRoom: "立体の部屋を読みこめませんでした。席えらびとタイマーは、このまま使えます。",
-	n3NetTown: "立体の町を読みこめませんでした。勉強部屋とタイマーは、このまま使えます。",
-	n3NetMy: "立体の家を読みこめませんでした。勉強部屋とタイマーは、このまま使えます。",
+	n3NetRoom: "立体の部屋を読みこめませんでした。席とタイマーは使えます。",
+	n3NetTown: "立体の町を読みこめませんでした。勉強部屋とタイマーは使えます。",
+	n3NetMy: "立体の家を読みこめませんでした。勉強部屋とタイマーは使えます。",
 	n3GlTown: "この端末では立体表示ができませんでした。場所をえらぶと、席の一覧が出ます。",
 	n3Again: "もう一度ためす",
 	n3Busy: "つないでいます…",
@@ -14165,7 +14181,7 @@ const No3D = {
 			c.id = "no3d";
 			c.className = "no3d";
 			c.setAttribute("role", "status");
-			c.innerHTML = `<h2></h2><p></p><div class="acts"><button type="button" class="btn main" id="n3Again"></button><button type="button" class="btn" id="n3Place">${esc(t("n3Place"))}</button></div>`;
+			c.innerHTML = `<div><h2></h2><p></p><div class="acts"><button type="button" class="btn main" id="n3Again"></button><button type="button" class="btn" id="n3Place">${esc(t("n3Place"))}</button></div></div>`;
 			$("stage").append(c);
 			$("n3Again").onclick = () => this.retry(true);
 			$("n3Place").onclick = () => $("b-places").click();

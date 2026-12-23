@@ -38,7 +38,7 @@ const drawn=(p,ms=60e3)=>p.waitForFunction(()=>!document.getElementById('loading
 const card=(p,ms=30e3)=>p.waitForFunction(()=>document.getElementById('no3d'),null,{timeout:ms}).then(()=>true,()=>false);
 const shot=(p,n)=>p.screenshot({path:path.join(OUT,n+'.png')});
 /* a real tap in the middle of the element, which must belong to it */
-const tap=async(p,sel)=>{const l=p.locator(sel).first();await l.scrollIntoViewIfNeeded({timeout:4000}).catch(()=>{});const r=await l.boundingBox({timeout:1000}).catch(()=>null);if(!r)return false;const x=r.x+r.width/2,y=r.y+r.height/2;
+const tap=async(p,sel)=>{const l=p.locator(sel).first();await l.scrollIntoViewIfNeeded({timeout:4000}).catch(()=>{});const r=await l.boundingBox({timeout:6000}).catch(()=>null);if(!r)return false;const x=r.x+r.width/2,y=r.y+r.height/2;
   const hit=await p.evaluate(([s,x,y])=>!!document.elementFromPoint(x,y)?.closest(s),[sel,x,y]);if(!hit)return false;await p.mouse.click(x,y);await W(400);return r.height>=39.5};
 const see=(p,s)=>p.evaluate(s=>{const e=document.querySelector(s);return e?.checkVisibility()?e.innerText:null},s);
 const dialogs=p=>p.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));
@@ -48,8 +48,8 @@ async function enter(p){await tap(p,'#n3Place');await W(500);await tap(p,'#place
 /* seat and session without the 3D picture, by hand */
 async function study(p,name){
   ok(name+': a free seat can be picked in the list',await tap(p,'#no3d .grid button:not([class*=taken]):not(.blk)'));
-  ok(name+': sit down',await tap(p,'#b-sit'));await W(900);await dialogs(p);await shot(p,name+'-seated');
-  if(!await see(p,'#b-start'))await tap(p,'#b-fold');
+  await W(900);await dialogs(p);await shot(p,name+'-seated');
+  ok(name+': seated, the session bar shows',await tap(p,'#b-sess'));await W(700);
   ok(name+': start',await tap(p,'#b-start'));await W(1200);await dialogs(p);
   ok(name+': the timer runs',(await phase(p))==='focus',await phase(p));await shot(p,name+'-timer')}
 const part={
@@ -109,7 +109,7 @@ async gl(){const v=await visit({prefs:ROOM,init:()=>{const g=HTMLCanvasElement.p
 async offline(){const v=await visit({prefs:{...ROOM,seat:5},serviceWorkers:'allow'});ok('offline: first visit stands',await drawn(v.p));await v.p.waitForFunction(async()=>{const c=await caches.open((await caches.keys())[0]||'x');const n=(await c.keys()).length;const s=window.__n===n;window.__n=n;return s&&n>25},null,{timeout:40e3,polling:2500}).catch(()=>{});
   console.log('     kept files:',await v.p.evaluate(async()=>(await(await caches.open((await caches.keys())[0])).keys()).length));await down();
   await v.p.goto(AT+'/index.html?utm_source=x#room').catch(e=>console.log(e.message));ok('offline: the room stands without a connection',await drawn(v.p));await W(1000);await dialogs(v.p);
-  if(!await see(v.p,'#b-start'))await tap(v.p,'#b-fold');await tap(v.p,'#b-start');await W(1200);await dialogs(v.p);ok('offline: a session starts',(await phase(v.p))==='focus',await phase(v.p));
+  await W(4000);if(!await see(v.p,'#b-start'))ok('offline: the session bar',await tap(v.p,'#b-sess'));await W(700);await tap(v.p,'#b-start');await W(1200);await dialogs(v.p);ok('offline: a session starts',(await phase(v.p))==='focus',await phase(v.p));
   const f=await v.p.evaluate(async()=>{await document.fonts.ready;return[...document.fonts].filter(f=>f.status==='loaded').length});ok('offline: the letters are there',f>=3,String(f));await shot(v.p,'offline');await v.ctx.close();await serve()}
 };
 setTimeout(()=>{console.log('FAIL timeout');process.exit(1)},400e3);

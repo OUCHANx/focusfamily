@@ -21,7 +21,7 @@ const down=()=>new Promise(r=>{srv.close(r);srv.closeAllConnections()});
 await serve();const AT=`http://localhost:${port}`;
 const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{}).catch(()=>chromium.launch({channel:'chrome'})).catch(()=>chromium.launch({executablePath:'/opt/pw-browsers/chromium'}));
 const W=ms=>new Promise(r=>setTimeout(r,ms));let fail=0;const ok=(n,c,x='')=>{if(!c)fail++;console.log(c?'ok  ':'FAIL',n,c?'':typeof x==='string'?x:JSON.stringify(x))};
-const USER={nick:'ゆき',onboarded:true,avatar:{hair:0,hc:0,skin:0},city:true,map:'grand',seat:-1,hintN:9},ROOM={...USER,city:false};
+const USER={nick:'ゆき',onboarded:true,helloD:'2999-12-31',avatar:{hair:0,hc:0,skin:0},city:true,map:'grand',seat:-1,hintN:9},ROOM={...USER,city:false};
 async function visit({prefs,hash='#room',vp={width:390,height:844},page='/index.html',init,answer,...o}={}){
   const ctx=await b.newContext({viewport:vp,isMobile:vp.width<900,hasTouch:vp.width<900,locale:'ja-JP',timezoneId:'Asia/Tokyo',serviceWorkers:'block',...o});
   const v={ctx,out:[],bad:[],errs:[],own:[]};

@@ -74,7 +74,7 @@ export const PRESETS = {
     shoes: {id: "shoes_boots", color: "#F4EFE6"}, faceAccessory: {id: "faceAccessory_starpin", color: "#E7B84A"}},
   campus: {name: "音楽好きのキャンパス派", hair: {id: "hair_curly", color: "#2e2420"}, top: {id: "top_varsity", color: "#2F8A86"}, bottom: {id: "bottom_cargo", color: "#C9B48A"},
     shoes: {id: "shoes_sneakers", color: "#F4EFE6"}, headwear: {id: "headwear_cap", color: "#F2C230"}, neck: {id: "neck_headphones", color: "#F1E4CC"}},
-  sleepy: {name: "夜更かしの星", hair: {id: "hair_messy", color: "#e8e0d4"}, top: {id: "top_pajama", color: "#2E3A6B"}, bottom: {id: "bottom_pajama", color: "#2E3A6B"},
+  sleepy: {name: "星を数える人", hair: {id: "hair_messy", color: "#e8e0d4"}, top: {id: "top_pajama", color: "#2E3A6B"}, bottom: {id: "bottom_pajama", color: "#2E3A6B"},
     shoes: {id: "shoes_slippers", color: "#E8D3B4"}, headwear: {id: "headwear_nightcap", color: "#2E3A6B"}},
   forest: {name: "森の探検家", hair: {id: "hair_braids", color: "#9a4a32"}, top: {id: "top_sweater", color: "#F1E4CC"}, bottom: {id: "bottom_overall", color: "#D9A440"},
     shoes: {id: "shoes_boots", color: "#79523D"}, headwear: {id: "headwear_bucket", color: "#6D7D50"}, back: {id: "back_rucksack", color: "#6D7D50"}},

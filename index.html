@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-W2/L/zmIU8PgCe3/xHEmi6vsXVRPDmU3Tpapvbfle5A=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-MpUTHWFIk2JKDOZTgxgxKnc7qGzkuJMcGM9IXhZZdwU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co wss://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-DxRAuNT31chcX071e1sgidlxC+C88Sh78WRq4Bam9JU=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-c4fnjlwZTUrsYJvge9adQm83tQ6C3Ls1C13vQJRHEDA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co wss://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -166,9 +166,9 @@ addEventListener("unhandledrejection", e => Oops.note(e.reason));
 	"imports": {
 		"three": "./vendor/three-0.170.0/three.module.min.js",
 		"three/addons/": "./vendor/three-0.170.0/addons/",
-		"./js/avatar.js": "./js/avatar.js?v=85a4f9",
+		"./js/avatar.js": "./js/avatar.js?v=a26f3b",
 		"./js/chibi.js": "./js/chibi.js?v=b872d7",
-		"./js/day.js": "./js/day.js?v=518f4a",
+		"./js/day.js": "./js/day.js?v=9760f6",
 		"./js/qr.js": "./js/qr.js?v=699684",
 		"./js/week.js": "./js/week.js?v=72c019"
 	}
@@ -4861,7 +4861,7 @@ body:has(#coach:not([hidden])) #hint{
 	transform:translateY(3px);
 	box-shadow:0 0 0 var(--ledge)
 }
-.btn.main,#b-start,#rwAgain{
+.btn.main,#b-start{
 	background:var(--lamp);
 	color:var(--on-lamp);
 	border-color:var(--lamp-ledge);
@@ -7344,6 +7344,221 @@ body:has(#startD[open]) :is(.over,.stage .hud,.stage .sessbar){
 		height:56px
 	}
 }
+/* the character as a round picture: a piece of the evening sky, in every colour theme */
+.spirit{
+	flex:none;
+	width:var(--space-8);
+	height:var(--space-8);
+	overflow:hidden;
+	border-radius:50%;
+	background:#2c2350
+}
+.spirit svg{
+	display:block;
+	width:100%;
+	height:100%
+}
+.reward>.spirit{
+	width:96px;
+	height:96px;
+	margin:var(--space-1) auto var(--space-3)
+}
+/* the three first cards */
+.reward .rsteps{
+	display:flex;
+	justify-content:center;
+	gap:var(--space-2);
+	margin:var(--space-3) 0 0
+}
+.reward .rsteps i{
+	width:var(--space-2);
+	height:var(--space-2);
+	border:1px solid var(--edge);
+	border-radius:50%
+}
+.reward .rsteps .on{
+	background:var(--ink);
+	border-color:var(--ink)
+}
+.reward .rname{
+	display:grid;
+	justify-items:start;
+	margin:var(--space-3) 0 0
+}
+.reward .rname label{
+	font-size:var(--fs-2);
+	font-weight:700
+}
+.reward .rname .rlink{
+	justify-self:center;
+	margin:0
+}
+/* rest, and the line about the next day */
+.reward .rcare{
+	margin:var(--space-2) 0;
+	padding:var(--space-2) var(--space-3);
+	border-radius:var(--r-s);
+	background:var(--card2);
+	font-size:var(--fs-3);
+	font-weight:700;
+	line-height:1.5
+}
+.reward .rtm{
+	margin:0 0 var(--space-2);
+	font-size:var(--fs-2);
+	line-height:1.5
+}
+.reward .rwhy+.rtasks{
+	margin-top:var(--space-3)
+}
+/* the title: a line of its own, in front of the falling paper */
+.reward .rbody{
+	position:relative
+}
+.reward:not(.next) .rt{
+	font-size:var(--fs-4);
+	font-weight:900;
+	color:var(--ink)
+}
+.reward .rq+.rtm{
+	margin-top:var(--space-2);
+	font-size:var(--fs-3);
+	font-weight:700
+}
+@media (max-height:700px){
+	.reward>.spirit{
+		width:var(--space-8);
+		height:var(--space-8);
+		margin:0 auto var(--space-2)
+	}
+	.reward .rcare{
+		margin:var(--space-1) 0;
+		font-size:var(--fs-2)
+	}
+	.reward .rsteps{
+		margin-top:var(--space-2)
+	}
+	/* the line about tomorrow takes the place of the next goal */
+	.reward .rtm~.rn{
+		display:none
+	}
+}
+@media (max-height:600px){
+	.reward>.spirit{
+		width:var(--space-7);
+		height:var(--space-7)
+	}
+	.reward .rq{
+		font-size:var(--fs-4)
+	}
+	.reward .rwhy:has(+.rname){
+		display:none
+	}
+	.reward .rname,.reward .rwhy+.rtasks{
+		margin-top:var(--space-1)
+	}
+	.stage .bcard.hello{
+		gap:var(--space-2)
+	}
+	.hello .spirit{
+		width:var(--space-7);
+		height:var(--space-7)
+	}
+	.stage .bcard.hello h3{
+		font-size:var(--fs-4)
+	}
+}
+/* the welcome card */
+.stage .bcard.hello{
+	display:grid;
+	gap:var(--space-3)
+}
+.stage .bcard.hello[hidden]{
+	display:none
+}
+.hello .hetop{
+	display:flex;
+	align-items:center;
+	gap:var(--space-3);
+	padding-inline-end:var(--space-6)
+}
+.stage .bcard.hello :is(h3,p){
+	margin:0;
+	padding:0;
+	overflow-wrap:anywhere
+}
+.hello h3 span{
+	display:inline-block
+}
+.stage .bcard.hello .hesay{
+	color:var(--ink)
+}
+.hello .heweek{
+	display:grid;
+	gap:var(--space-2)
+}
+.hello .btn{
+	min-height:var(--hit)
+}
+.hello .btn.main{
+	min-height:var(--hit-l);
+	font-size:var(--fs-4)
+}
+.hello .btn span{
+	display:inline-block
+}
+@media (max-width:359.98px){
+	.hello .btn.main{
+		font-size:var(--fs-3);
+		padding-inline:var(--space-2)
+	}
+}
+/* a phone on its side: the week as a number, two things in a row */
+@media (max-height:500px){
+	.reward>.spirit,.hello .dayweek{
+		display:none
+	}
+	.reward .rname{
+		grid-template-columns:auto 1fr auto;
+		align-items:center;
+		gap:var(--space-3)
+	}
+	.stage .bcard.hello{
+		width:min(480px,calc(100% - 24px));
+		grid-template-columns:1fr 1fr;
+		align-items:center
+	}
+	.hello .hetop,.hello .hesay,.hello .btn.main:last-child{
+		grid-column:1/-1
+	}
+	.hello .hesay:has(+.heweek){
+		grid-column:1
+	}
+	.hello .btn{
+		font-size:var(--fs-3)
+	}
+}
+/* the name of the character on the page of the story */
+.spedit{
+	text-align:center
+}
+.spedit summary{
+	display:inline-flex;
+	align-items:center;
+	min-height:var(--hit);
+	padding-inline:var(--space-3);
+	font-size:var(--fs-2);
+	text-decoration:underline;
+	cursor:pointer
+}
+.spform{
+	display:flex;
+	gap:var(--space-2)
+}
+.spform input{
+	flex:1;
+	min-width:0
+}
 /* in the calendar: in the corner of the day */
 .calgrid .d{
 	position:relative
@@ -7732,7 +7947,7 @@ body:has(#startD[open]) :is(.over,.stage .hud,.stage .sessbar){
 
 <section class="view" id="v-story" hidden>
  <div class="story">
-  <div class="card"><h2 data-i="spriteTitle">あなたの灯り精</h2><div id="sprite"></div><p class="sn" id="spriteName"></p><p class="ss" id="spriteSub"></p>
+  <div class="card"><h2 data-i="spriteTitle">あなたの灯り精</h2><div id="sprite"></div><p class="sn" id="spriteName"></p><p class="ss" id="spriteSub"></p><details class="spedit" id="spriteEdit" hidden><summary data-i="spEdit">名前をかえる</summary><form class="spform" id="spriteForm"><input type="text" id="spriteIn" maxlength="10" autocomplete="off" aria-label="灯り精の名前"><button type="submit" class="btn" data-i="spOk">決める</button></form></details>
    <div class="tr"><span class="fl" id="spriteBar" style="background:var(--lamp2)"></span></div><p class="note" id="spriteCat"></p></div>
   <div class="card"><h2 data-i="chTitle">Focusfamilyの物語</h2><p class="note" style="margin:0" data-i="chHelp">章は勉強した時間で開きます。お金では開きません。</p><ul class="chs" id="chapters"></ul></div>
  </div>
@@ -7977,6 +8192,7 @@ const I18N = {
 		m_done: "{m}分集中しました。おつかれさまでした。",
 		m_short: "1分未満だったので記録しませんでした。",
 		m_breakEnd: "休憩おわり。もう1回やりますか？",
+		m_breakLate: "休憩がおわりました。",
 		m_taken: "その席はいま使われています。",
 		m_seatMoved: "席がほかの人にわたったので、空いている席に移りました。",
 		m_seatMovedOn: "席がほかの人にわたったので、空いている席に移りました。記録は続いています。",
@@ -8343,6 +8559,7 @@ const I18N = {
 		qClaim: "受け取る",
 		qGot: "受け取りずみ",
 		qBonus: "章のごほうび",
+		qBonusOf: "クエスト第{n}章のごほうび",
 		qSayHi: "はじめまして、ともるだよ。ここに書いてあることを1つずつやってみよう！",
 		qSayLeft: "あと{n}つ！いっしょにがんばろう。",
 		qSayBonus: "全部できたね！下の「章のごほうび」を受け取って。",
@@ -9550,9 +9767,9 @@ const esc = s =>
 	);
 /* the app's own files with a fingerprint of their content, written by tools/fmt.mjs (tools/files.mjs): a changed file gets a new address, an unchanged one is never loaded twice */
 const FILES = {
-	"js/avatar.js": "85a4f9",
+	"js/avatar.js": "a26f3b",
 	"js/chibi.js": "b872d7",
-	"js/day.js": "518f4a",
+	"js/day.js": "9760f6",
 	"js/qr.js": "699684",
 	"js/week.js": "72c019",
 	"assets/bld/library.glb": "acf6b0",
@@ -10000,7 +10217,7 @@ function tidy({prefs: Q, sessions: R, mycity: M, timer: T}) {
 		rows = (a, good) => (Array.isArray(a) ? a.filter(x => isObj(x) && good(x)) : []),
 		cat = c => (["sci", "hum", "lang", "art", "other"].includes(c) ? c : "other"),
 		key = (x, i) => (text(x.id) || Number.isFinite(x.id) ? x.id : "r" + Date.now().toString(36) + i);
-	for (const k of ["nick", "dream", "color", "map", "curSubj"])
+	for (const k of ["nick", "dream", "color", "map", "curSubj", "helloD", "nightD", "planD", "spName"])
 		if (k in Q && typeof Q[k] !== "string") delete Q[k];
 	if ("subjects" in Q)
 		Q.subjects = rows(Q.subjects, x => text(x.name)).map((x, i) => ({
@@ -10667,10 +10884,10 @@ const Day = {
 			saveP();
 		}
 	},
-	/* pays the finished tasks. For the reward card of a session of day k: {v: that day, closed, paid} */
-	pay(k = dayKey(now()), hold = false) {
+	/* pays the finished tasks: {v: that day, closed, paid} */
+	pay(k = dayKey(now())) {
 		const closed = this.closed === k,
-			paid = hold ? [] : DAY.settle({T: this.tally(), log: days, today: dayKey(now()), P});
+			paid = DAY.settle({T: this.tally(), log: days, today: dayKey(now()), P});
 		this.closed = "";
 		if (paid.length) {
 			MC.akari += paid.reduce((a, x) => a + x.pay, 0);
@@ -10679,6 +10896,13 @@ const Day = {
 			renderAkari();
 		}
 		return {v: this.now(k), closed, paid};
+	},
+	/* for the reward card of a session of m minutes that belongs to day k: tasks and quests are paid, and care says whether it is time to rest ("night", "day", "row" or "") */
+	card(k, m) {
+		const o = this.pay(k),
+			quests = Quests.settle(),
+			care = DAY.careOf({m, day: o.v.min, row: DAY.rowOf(sessions), hour: new Date(now()).getHours()});
+		return {...o, quests, care};
 	},
 	/* a to-do was ticked or the goal was changed: paid at once, unless a session runs (then its card pays) or あかり were never explained yet (the first card does that) */
 	touch() {
@@ -11239,6 +11463,8 @@ Object.assign(I18N.ja, {
 	ntfFocus: "{m}分の集中がおわりました。おつかれさまです。",
 	ntfBreak: "休憩がおわりました。もう1回やりますか？"
 });
+/* from 23:00 to 04:00 nothing asks for one more session; whoever wants to go on can */
+const late = () => DAY.nightAt(new Date(now()).getHours());
 const Ntf = {
 	ok: () => "Notification" in window && Notification.permission === "granted",
 	send(body) {
@@ -11263,7 +11489,8 @@ function endSignal(kind, m, body) {
 	try {
 		navigator.vibrate?.(kind === "break" ? [120] : [160, 90, 160]);
 	} catch (e) {}
-	if (document.hidden) Ntf.send(body || (kind === "break" ? t("ntfBreak") : t("ntfFocus", {m})));
+	if (document.hidden)
+		Ntf.send(body || (kind === "break" ? t(late() ? "m_breakLate" : "ntfBreak") : t("ntfFocus", {m})));
 }
 /* o.sig: the session ended by itself (not by the student's own press), so it rings. o.at: the moment the studying really stopped (only the time up to it is recorded). o.say: m => [key, values] for the one message shown instead of the usual one (null: the caller says it). o.note: one line on the reward card that says why it ended */
 function finish(complete, o = {}) {
@@ -11280,7 +11507,8 @@ function finish(complete, o = {}) {
 		/* the moment the counted time ended: a timer that ran out behind a dark screen is finished later */
 		end = at - Math.max(0, S.acc + at - S.seg - cap),
 		sn = S.subjName;
-	let gain = 0;
+	let gain = 0,
+		rec = null;
 	if (card) {
 		Boost.settle(at);
 		const boost = Math.min(S.fm || 0, m);
@@ -11292,31 +11520,34 @@ function finish(complete, o = {}) {
 	}
 	if (m >= 1) {
 		const away = Away.min(S.start, end, m);
-		record({
-			id: S.start.toString(36),
-			start: S.start,
-			end: at,
-			min: m,
-			subj: S.subj,
-			subjName: S.subjName,
-			cat: S.cat,
-			memo: S.memo,
-			mode: S.mode,
-			pauses: S.pauses,
-			pausedMin: Math.round(S.pausedMs / 60e3),
-			leaves: S.leaves,
-			seat: P.mine ? -1 : P.seat,
-			map: P.mine ? "my" : P.map,
-			...(away ? {away} : {})
-		});
+		record(
+			(rec = {
+				id: S.start.toString(36),
+				start: S.start,
+				end: at,
+				min: m,
+				subj: S.subj,
+				subjName: S.subjName,
+				cat: S.cat,
+				memo: S.memo,
+				mode: S.mode,
+				pauses: S.pauses,
+				pausedMin: Math.round(S.pausedMs / 60e3),
+				leaves: S.leaves,
+				seat: P.mine ? -1 : P.seat,
+				map: P.mine ? "my" : P.map,
+				...(away ? {away} : {})
+			})
+		);
 	}
+	let care = "";
 	if (card) {
-		/* the first card of all only explains; what is finished is paid with the next one */
-		const day = Day.pay(dayKey(S.start), !P.akTold);
-		setTimeout(() => showReward(m, gain, sn, o.note, day), 300);
+		const day = Day.card(dayKey(S.start), m);
+		care = day.care;
+		setTimeout(() => showReward(m, gain, sn, o.note, {...day, at: rec.start}), 300);
 	}
 	if (complete) {
-		const b = target() >= 50 ? 10 : 5;
+		const b = DAY.breakOf(target(), care);
 		S = {phase: "break", mode: S.mode, custom: S.custom, subj: S.subj, memo: S.memo, breakEnd: at + b * 60e3};
 		msg("m_break", {m, n: b});
 	} else {
@@ -11351,7 +11582,7 @@ function strictEnd() {
 function skipBreak() {
 	S = {phase: "idle", mode: S.mode, custom: S.custom, subj: S.subj, memo: S.memo};
 	saveS();
-	msg("m_breakEnd");
+	msg(late() ? "m_breakLate" : "m_breakEnd");
 	changed();
 	showNext();
 }
@@ -11361,6 +11592,7 @@ Object.assign(I18N.ja, {
 	nxTitle: "休憩おわり",
 	nxAsk: "もう1回やりますか？",
 	nxLater: "今日はここまで",
+	nxLate: "ここまでにしますか？",
 	nxSame: "さっきと同じ {x}"
 });
 function startAgain() {
@@ -11392,36 +11624,45 @@ function showNext() {
 	const same = [S.mode ? t("min", {n: target()}) : t("mWatch"), subjOf(S.subj)?.name]
 		.filter(Boolean)
 		.join("・");
-	el.innerHTML = `<button type="button" class="x" id="rwX" aria-label="${esc(t("done"))}">✕</button><div class="rbody" tabindex="-1"><p class="rq">${esc(t("nxTitle"))}</p><p class="rt">${esc(t("nxAsk"))}</p><p class="rs">${esc(t("nxSame", {x: same}))}</p></div><div class="rfoot"><div class="racts"><button type="button" class="btn main" id="rwAgain">${esc(t("rwAgain"))}</button><button type="button" class="btn" id="rwRest">${esc(t("nxLater"))}</button></div></div>`;
+	el.innerHTML = `<button type="button" class="x" id="rwX" aria-label="${esc(t("done"))}">✕</button><div class="rbody" tabindex="-1"><p class="rq">${esc(t("nxTitle"))}</p><p class="rt">${esc(t(late() ? "nxLate" : "nxAsk"))}</p><p class="rs">${esc(t("nxSame", {x: same}))}</p></div><div class="rfoot">${rewardActs(late(), "nxLater")}</div>`;
 	el.classList.add("next");
 	Ch1.yield();
 	el.hidden = false;
 	rewardWire(el);
 }
-function rewardWire(el) {
+/* the two answers of a reward card. rest: the quiet one is the main one (at night, after a long time) */
+const rewardActs = (rest, label) => {
+	const again = `<button type="button" class="btn${rest ? "" : " main"}" id="rwAgain">${esc(t("rwAgain"))}</button>`,
+		stop = `<button type="button" class="btn${rest ? " main" : ""}" id="rwRest">${esc(t(label))}</button>`;
+	return `<div class="racts">${rest ? stop + again : again + stop}</div>`;
+};
+/* o.end: 今日はここまで also ends the break that runs; o.quiet: no other card comes behind this one */
+function rewardWire(el, o = {}) {
 	const shut = () => {
-		el.hidden = true;
-	};
-	$("rwX").onclick = $("rwRest").onclick = () => {
+			el.hidden = true;
+		},
+		on = (id, f) => {
+			if ($(id)) $(id).onclick = f;
+		};
+	on("rwX", () => {
 		shut();
-		Ch1.offer();
-	};
-	if ($("rwExam"))
-		$("rwExam").onclick = () => {
-			shut();
-			ExamAsk.open();
-		};
-	if ($("rwGo"))
-		$("rwGo").onclick = () => {
-			shut();
-			goPlace("my");
-		};
-	$("rwAgain").onclick = () => {
+		if (!o.quiet) Ch1.offer();
+	});
+	on("rwRest", () => {
+		shut();
+		if (o.end && S.phase === "break") {
+			S = {phase: "idle", mode: S.mode, custom: S.custom, subj: S.subj, memo: S.memo};
+			saveS();
+			changed();
+		}
+		if (!o.quiet) Ch1.offer();
+	});
+	on("rwAgain", () => {
 		shut();
 		startAgain();
-	};
+	});
 	if (!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || ""))
-		$("rwAgain").focus({preventScroll: true});
+		el.querySelector(".btn.main")?.focus({preventScroll: true});
 }
 /* exam mode: real order and lengths of the Common Test */
 const examBlocks = (day, two, short) => {
@@ -11563,8 +11804,8 @@ function examCard(sig) {
 		sn = t("own_" + (S.kind || "ct"));
 	if (m >= 1) {
 		lastBoost = 0;
-		const day = Day.pay(dayKey(S.xk || now()), !P.akTold);
-		setTimeout(() => showReward(m, g, sn, "", day), 300);
+		const day = Day.card(dayKey(S.xk || now()), m);
+		setTimeout(() => showReward(m, g, sn, "", {...day, at: S.start}), 300);
 	}
 	if (sig) endSignal("focus", m);
 }
@@ -11624,12 +11865,12 @@ function check() {
 	if (S.phase === "focus" && S.mode && focusMs() >= target() * 60e3) finish(true);
 	if (S.phase === "focus" && !S.mode && focusMs() >= MAX_WATCH * 60e3) finish(false, {sig: 1});
 	if (S.phase === "break" && now() >= S.breakEnd) {
-		const late = now() - S.breakEnd > 60 * 60e3;
+		const old = now() - S.breakEnd > 60 * 60e3;
 		S = {phase: "idle", mode: S.mode, custom: S.custom, subj: S.subj, memo: S.memo};
 		saveS();
-		msg("m_breakEnd");
+		msg(late() ? "m_breakLate" : "m_breakEnd");
 		changed();
-		if (!late) {
+		if (!old) {
 			showNext();
 			endSignal("break");
 		}
@@ -11989,8 +12230,8 @@ $("subj").onchange = e => {
 	memoHint();
 };
 setTimeout(memoHint, 0);
-async function begin() {
-	if (S.phase === "idle" && testOn()) await startOwn("teiki");
+async function begin(plain) {
+	if (S.phase === "idle" && testOn() && plain !== true) await startOwn("teiki");
 	else start();
 	loop();
 	if (S.phase !== "idle") window.setFold?.(true);
@@ -14551,9 +14792,9 @@ function renderAkari() {
 			.join("");
 		w.dataset.ok = 1;
 	}
-	/* a counter appears when it means something: あかり with the first reward or the first look into the store, coins with the first coin. The days of study are not a counter up here: they stand in きろく and in the sheet of today's goal */
-	const show = {wAk: sessions.length > 0 || !!P.akSeen, wCo: (MC.coins || 0) > 0 || !!P.coSeen};
-	if (MC.coins > 0 && !P.coSeen) {
+	/* a counter appears when it means something: あかり with the first reward, coins with the first coin. The days of study are not a counter up here: they stand in きろく and in the sheet of today's goal */
+	const show = {wAk: sessions.length > 0, wCo: sessions.length > 0 && ((MC.coins || 0) > 0 || !!P.coSeen)};
+	if (show.wCo && MC.coins > 0 && !P.coSeen) {
 		P.coSeen = true;
 		saveP();
 	}
@@ -14654,11 +14895,6 @@ function renderShopGrid() {
 }
 function openShop() {
 	const d = $("shop");
-	if (!P.akSeen) {
-		P.akSeen = true;
-		saveP();
-		renderAkari();
-	}
 	renderStore();
 	renderShopGrid();
 	d.showModal();
@@ -16400,9 +16636,11 @@ function homeSit(v) {
 }
 function updateMenu() {
 	renderAkari();
+	/* until the first finished session: no store, no counters, no dot. The first reward says that they are open now */
+	$("drawer").querySelector("[data-go=store]").hidden = !sessions.length;
 	$("qDot").hidden = $("qDot2").hidden = !(() => {
 		try {
-			return Quests.claimable();
+			return sessions.length > 0 && Quests.claimable();
 		} catch (e) {
 			return false;
 		}
@@ -17441,6 +17679,31 @@ const Quests = {
 				.join("") +
 			`<div class="qbonus"><span>${esc(t(all || st.qb[c.id] ? "qBonus" : undone ? "qBonusWhy" : "qBonusAll", {n: undone}))} ${c.bonus.akari ? ic("spark", "sp-c cur") + c.bonus.akari : ""}${c.bonus.coins ? " " + ic("coin", "co-c cur") + c.bonus.coins : ""}</span>${st.qb[c.id] ? `<span class="done">✓ ${esc(t("qGot"))}</span>` : all ? `<button type="button" data-bonus="1">${esc(t("qClaim"))}</button>` : ""}</div>`;
 	},
+	/* pays every finished quest and chapter at once, for the reward card. What was finished elsewhere can still be taken in the book */
+	settle() {
+		const out = [];
+		this.st();
+		for (const c of this.CH) {
+			if (!this.chOpen(c)) break;
+			for (const q of c.qs)
+				if (!P.qc[c.id + "-" + q.id] && this.done(q)) {
+					P.qc[c.id + "-" + q.id] = true;
+					out.push({text: t(q.text, {n: q.goal}), akari: q.akari});
+				}
+			if (!P.qb[c.id] && c.qs.every(q => P.qc[c.id + "-" + q.id])) {
+				P.qb[c.id] = true;
+				out.push({text: t("qBonusOf", {n: c.id}), akari: c.bonus.akari || 0, coins: c.bonus.coins || 0});
+			}
+		}
+		if (out.length) {
+			MC.akari += out.reduce((a, x) => a + x.akari, 0);
+			MC.coins = (MC.coins || 0) + out.reduce((a, x) => a + (x.coins || 0), 0);
+			saveMC();
+			saveP();
+			updateMenu();
+		}
+		return out;
+	},
 	claim(id) {
 		const c = this.CH.find(x => x.id === this.view),
 			q = c.qs.find(x => x.id === id);
@@ -17575,6 +17838,18 @@ function drawDayRow() {
 		}
 	}
 }
+/* the seven days of this week, Monday to Sunday */
+function weekDots(r, id) {
+	const wd = t("calWeek").split("|"),
+		name = i => wd[(i + 1) % 7],
+		on = r.days.flatMap((x, i) => (x.on ? [name(i)] : []));
+	return `<div class="dayweek"${id ? ` id="${id}"` : ""} role="img" aria-label="${esc(on.length ? t("dyWeekAria", {d: on.join("・")}) : t("dyWeekNone"))}">${r.days
+		.map(
+			(x, i) =>
+				`<span class="${x.on ? "on" : ""}${x.today ? " today" : ""}"><small>${name(i)}</small><i></i></span>`
+		)
+		.join("")}</div>`;
+}
 function renderDay() {
 	const v = Day.now(),
 		r = Day.week(),
@@ -17598,16 +17873,7 @@ function renderDay() {
 				`<li class="${x.done ? "ok" : ""}"><i aria-hidden="true"></i><span>${esc(dayTask(x))}${x.done ? `<small>${esc(t(x.paid ? "dyTDone" : "dyTNext"))}</small>` : ""}</span><em>${ic("spark", "sp-c cur")}+${x.pay}</em></li>`
 		)
 		.join("");
-	const wd = t("calWeek").split("|"),
-		name = i => wd[(i + 1) % 7],
-		on = r.days.flatMap((x, i) => (x.on ? [name(i)] : []));
-	$("dayWeek").setAttribute("aria-label", on.length ? t("dyWeekAria", {d: on.join("・")}) : t("dyWeekNone"));
-	$("dayWeek").innerHTML = r.days
-		.map(
-			(x, i) =>
-				`<span class="${x.on ? "on" : ""}${x.today ? " today" : ""}"><small>${name(i)}</small><i></i></span>`
-		)
-		.join("");
+	$("dayWeek").outerHTML = weekDots(r, "dayWeek");
 	$("dayRest").textContent = r.met
 		? t("dyMet")
 		: t(r.need < DAY.DAYS ? "dyRestShort" : "dyRest", {n: r.need});
@@ -17711,6 +17977,34 @@ $("cal").addEventListener("click", e => {
 Object.assign(I18N.ja, {
 	rwAkari: "あかりは、マイホームの家具や服と交換できます。",
 	rwCloset: "クローゼットが開きました。服を着がえられます。",
+	rwNext: "つぎへ",
+	rwSkip: "とばす",
+	rwStep: "{a}/{n}",
+	rwEnd: "今日はここまで",
+	rwPause: "すこし休む",
+	rwNight: "おそい時間になりました。きりのいいところで休みましょう。",
+	rwLongRow: "{n}つづけて集中しました。すこし休みましょう。",
+	rwLongDay: "今日は{n}集中しました。長めに休みましょう。",
+	rwPaid: "できたこと {n}つ",
+	rwMore: "ほか{n}つ",
+	rwBorn: "あなたの灯り精が生まれました",
+	rwBornP: "勉強した時間で、すこしずつ育ちます。「物語」でいつでも会えます。",
+	rwName: "名前",
+	rwNameOther: "ほかの名前にする",
+	rwNameOk: "この名前にする",
+	rwNames: "ぽか・ころん・まめ・ひより・こはる・ふわ・てん・もも",
+	rwOpenT: "また来てくださいね",
+	rwOpen: "クローゼット、ストア、クエストが開きました。下の「その他」にあります。",
+	tmDay: "あした",
+	tmDayN: "つぎの日",
+	tmCount: "{d}も来ると、今週{n}日目です。",
+	tmReach: "{d}も来ると、今週の目安の{n}日にとどきます。",
+	tmFree: "今週の目安には、もうとどいています。{d}はお休みでも大丈夫です。",
+	tmWeek: "{d}から、新しい1週間です。",
+	tmPlan: "あしたの同じ時間に予定を入れる",
+	tmTitle: "Focusfamilyで勉強（{x}）",
+	tmFile: "あしたの勉強.ics",
+	tmDone: "予定のファイルを保存しました。開くと、カレンダーに{h}の予定が入ります。",
 	rwExam: "受験日と科目を入れる",
 	clStart: "タイマーを開く",
 	edTitle: "受験の準備",
@@ -17731,12 +18025,125 @@ if (sessions.length) {
 		saveP();
 	}
 }
+/* the character of the student, as a small round picture. Drawn in one place: the reward card, the welcome card */
+const spirit = () =>
+	`<div class="spirit" aria-hidden="true">${spriteSVG(stageOf(totalMin()), spriteColor()).replace(/viewBox="[^"]*"/, `viewBox="${["-19 -19 38 38", "-44 -46 88 88"][stageOf(totalMin())] || "-72 -84 144 144"}"`)}</div>`;
+/* one line about the next day, and a plan for it in the student's own calendar */
+const Tomorrow = {
+	word: () => t(new Date(now()).getHours() < DAY.NIGHT[1] ? "tmDayN" : "tmDay"),
+	/* told when the day has come to its end: the goal is reached, or it is evening */
+	due(day) {
+		const h = new Date(now()).getHours();
+		return !!day?.v && (day.v.done || h >= 20 || h < DAY.NIGHT[1]);
+	},
+	say(day) {
+		const r = Day.week(),
+			k = dayKey(now()),
+			next = DAY.shift(k, 1),
+			d = this.word();
+		/* a session over 04:00: the new day has begun, there is nothing to say about the one after it */
+		if (day?.v && day.v.k !== k) return "";
+		if (DAY.monday(next) !== DAY.monday(k)) return t("tmWeek", {d});
+		return r.met ? t("tmFree", {d}) : t(r.n + 1 === r.need ? "tmReach" : "tmCount", {d, n: r.n + 1});
+	},
+	/* once a day, and not for a session that began late at night: nothing here invites to that hour again */
+	can(o) {
+		if (!o.at || P.planD === dayKey(now()) || !(o.first || this.due(o.day))) return false;
+		const d = new Date(o.at),
+			m = d.getHours() * 60 + d.getMinutes();
+		return m >= 5 * 60 && m <= 22 * 60 + 30 && now() - o.at < 12 * 3600e3;
+	},
+	async plan(o) {
+		const d = new Date(o.at);
+		d.setDate(d.getDate() + 1);
+		d.setSeconds(0, 0);
+		const text = DAY.calFile({
+				at: d.getTime(),
+				min: Math.max(10, o.m),
+				title: t("tmTitle", {x: [o.sn, t("min", {n: o.m})].filter(Boolean).join("・")}),
+				url: location.origin + location.pathname,
+				id: uid() + uid() + "@focusfamily",
+				made: Date.now()
+			}),
+			f = new File([text], t("tmFile"), {type: "text/calendar"});
+		/* the app on the home screen of an iPhone cannot download: there the share sheet takes the file */
+		if (!(await giveFile(f, onIos() && Install.on))) return "";
+		P.planD = dayKey(now());
+		saveP();
+		track("plan", {h: d.getHours()});
+		return t("tmDone", {h: d.getHours() + ":" + String(d.getMinutes()).padStart(2, "0")});
+	}
+};
+/* the quiet link under the two answers; f gives back a sentence that takes its place, or nothing */
+function rewardLink(el, id, label, f) {
+	const b = document.createElement("button");
+	b.type = "button";
+	b.className = "rlink";
+	b.id = id;
+	b.textContent = t(label);
+	b.onclick = async () => {
+		const say = await f();
+		if (!say) return;
+		const p = document.createElement("p");
+		p.className = "rwhy";
+		p.setAttribute("role", "status");
+		p.textContent = say;
+		b.replaceWith(p);
+	};
+	el.querySelector(".rfoot").append(b);
+}
+/* one offer on a card: the first of this list that is due. o: {first: it is the last of the three first cards, m, sn, at, day} */
+const OFFERS = [
+	{due: o => !o.first && Backup.due(), offer: el => Backup.offer(el)},
+	{due: () => Install.due(), offer: el => Install.offer(el)},
+	{
+		/* the exam date, for whoever chose 受験 and has none yet, on three cards at most */
+		due: () => P.goal === "juken" && !P.exams.length && (P.examAsk || 0) < 3,
+		offer(el) {
+			P.examAsk = (P.examAsk || 0) + 1;
+			saveP();
+			rewardLink(el, "rwExam", "rwExam", () => {
+				el.hidden = true;
+				ExamAsk.open();
+			});
+		}
+	},
+	{due: o => Tomorrow.can(o), offer: (el, o) => rewardLink(el, "rwPlan", "tmPlan", () => Tomorrow.plan(o))},
+	{
+		due: o => !o.first,
+		offer: el =>
+			rewardLink(el, "rwGo", "rwGo", () => {
+				el.hidden = true;
+				goPlace("my");
+			})
+	}
+];
+const offerOne = (el, o) => OFFERS.find(x => x.due(o))?.offer(el, o);
+/* rest: one line, one reason. The line for the night comes once a night, the order of the buttons stays kind until the morning */
+function careLine(day) {
+	const k = day?.care;
+	if (k === "night") {
+		const d = dayKey(now());
+		if (P.nightD === d) return "";
+		P.nightD = d;
+		saveP();
+		return t("rwNight");
+	}
+	return k === "row"
+		? t("rwLongRow", {n: hmFmt(DAY.rowOf(sessions))})
+		: k === "day"
+			? t("rwLongDay", {n: hmFmt(day.v.min)})
+			: "";
+}
+const restLabel = day =>
+	day?.care === "night" ? "rwEnd" : S.phase === "break" ? "rwRest" : day?.care ? "rwPause" : "done";
 function showReward(m, gain, sn, note, day) {
 	const el = $("reward"),
 		tot = doneMin(),
 		was = tot - m,
 		opened = ROOMS.filter(id => UNLOCK[id] > 0 && was < UNLOCK[id] && tot >= UNLOCK[id]),
-		nu = nextUnlock(tot);
+		nu = nextUnlock(tot),
+		first = !P.akTold;
 	const unl = opened
 		.map(
 			id =>
@@ -17746,50 +18153,116 @@ function showReward(m, gain, sn, note, day) {
 	const nx = nu
 		? `<div class="rn"><p>${esc(t("nextPlace"))}：${PLACE_EM[nu.id]} ${esc(t(MAPS[nu.id].name))}<span>${esc(t("leftShort", {left: hmFmt(nu.left)}))}</span></p><div class="ubar"><i style="width:${nu.pct.toFixed(0)}%"></i></div></div>`
 		: `<p class="ru">${esc(t("allOpen"))}</p>`;
-	/* the first reward says what あかり are for and what has opened; the exam date is offered to whoever chose 受験 and has none yet, on three cards at most.
-	   One offer on a card: the first card explains and offers no more than the exam date; later the backup comes first, then the home screen, then the exam date */
-	const first = !P.akTold,
-		offer = first ? null : Backup.due() ? Backup : Install.due() ? Install : null,
-		ask = !offer && P.goal === "juken" && !P.exams.length && (P.examAsk || 0) < 3;
-	const news =
-		(first ? `<p class="rwhy">${esc(t("rwAkari"))}</p>` : "") +
-		(closetNew ? `<p class="rwhy">${esc(t("rwCloset"))}</p>` : "");
+	const news = first
+		? `<p class="rwhy">${esc(t("rwAkari"))}</p>`
+		: closetNew
+			? `<p class="rwhy">${esc(t("rwCloset"))}</p>`
+			: "";
 	closetNew = false;
-	if (first && !P.read?.[1]) P.ch1 = 1;
-	if (first || ask) {
-		P.akTold = true;
-		if (ask) P.examAsk = (P.examAsk || 0) + 1;
-		saveP();
-	}
 	/* one goal, the one that is nearest: the next building or the next clothes */
 	const skin = nextSkin(),
 		goal = !nu && !skin ? nx : skin && (!nu || skin.ratio * 100 > nu.pct) ? skin.html : nx;
-	/* today: the stamp when the goal was reached just now, otherwise how far it is; then the tasks that were paid. The first card has enough to say and only shows the stamp */
+	/* what was finished with this session is paid here, tasks and quests together: three lines at most, one on a low screen */
+	const got = [...(day?.quests || []), ...(day?.paid || []).map(x => ({text: dayTask(x), akari: x.pay}))],
+		sum = a => a.reduce((n, x) => n + x.akari, 0),
+		coin = a => a.reduce((n, x) => n + (x.coins || 0), 0),
+		li = (cls, text, a) =>
+			`<li${cls}><span>${esc(text)}</span><em>${ic("spark", "sp-c cur")}+${sum(a)}${coin(a) ? ` ${ic("coin", "co-c cur")}+${coin(a)}` : ""}</em></li>`,
+		top = got.slice(0, got.length > 3 ? 2 : 3),
+		more = got.slice(top.length),
+		paid = got.length
+			? `<ul class="rtasks">${li(' class="sum"', t("rwPaid", {n: got.length}), got)}${top.map(x => li("", x.text, [x])).join("")}${more.length ? li("", t("rwMore", {n: more.length}), more) : ""}</ul>`
+			: "";
+	/* today: the stamp when the goal was reached just now, otherwise how far it is. The first card has enough to say and only shows the stamp */
 	const v = day?.v,
+		rest = first ? "" : careLine(day),
 		today = !v
 			? ""
-			: (day.closed
-					? `<p class="rday got">${dayStamp()}${esc(t("rwDay"))}</p><p class="rwhy">${esc(t("rwStop"))}</p>`
-					: first
-						? ""
-						: `<p class="rday">${dayRing(v)}<span>${esc(t("dyT"))} <b>${esc(v.done ? t("dyRowDone", {m: v.min}) : t("dyRow", {m: v.min, g: v.goal}))}</b></span></p>`) +
-				(day.paid.length
-					? `<ul class="rtasks"><li class="sum"><span>${esc(t("dyTasks"))} ${esc(t("dyTN", {n: day.paid.length}))}</span><em>${ic("spark", "sp-c cur")}+${day.paid.reduce((a, x) => a + x.pay, 0)}</em></li>${day.paid
-							.slice(-3)
-							.map(
-								x => `<li><span>${esc(dayTask(x))}</span><em>${ic("spark", "sp-c cur")}+${x.pay}</em></li>`
-							)
-							.join("")}</ul>`
-					: "");
+			: day.closed
+				? `<p class="rday got">${dayStamp()}${esc(t("rwDay"))}</p>${first || rest ? "" : `<p class="rwhy">${esc(t("rwStop"))}</p>`}`
+				: first || day.care
+					? ""
+					: `<p class="rday">${dayRing(v)}<span>${esc(t("dyT"))} <b>${esc(v.done ? t("dyRowDone", {m: v.min}) : t("dyRow", {m: v.min, g: v.goal}))}</b></span></p>`,
+		tm = !first && Tomorrow.due(day) ? Tomorrow.say(day) : "";
 	el.classList.remove("next");
-	el.innerHTML = `<button type="button" class="x" id="rwX" aria-label="${esc(t("done"))}">✕</button><div class="rglow${day?.closed ? " st" : ""}" aria-hidden="true"><img class="rfx-rays" src="${asset("assets/ui/fx/rays.webp")}" alt=""><img class="rfx-conf" src="${asset("assets/ui/fx/confetti.webp")}" alt="">${day?.closed ? dayStamp(true) : `<img class="rfx-sp" src="${asset("assets/ui/fx/sparkles.webp")}" alt="">`}</div><div class="rbody" tabindex="-1"><p class="rt">${esc(t("rwTitle"))}</p><p class="rm"><b>${m}</b> ${esc(t("rwMin"))}</p>${sn ? `<p class="rs">${esc(sn)}</p>` : ""}${note ? `<p class="rwhy">${esc(note)}</p>` : ""}<p class="rg">${ic("spark", "sp-c cur")} +${gain} <span>${esc(t("akari"))}</span></p>${news}${today}${lastBoost ? `<p class="ru">👥 ${esc(t("frBoost", {n: lastBoost}))}</p>` : ""}${unl}${first ? "" : goal}</div><div class="rfoot"><div class="racts"><button type="button" class="btn main" id="rwAgain">${esc(t("rwAgain"))}</button><button type="button" class="btn" id="rwRest">${esc(t(S.phase === "break" ? "rwRest" : "done"))}</button></div>${ask ? `<button type="button" class="rlink" id="rwExam">${esc(t("rwExam"))}</button>` : `<button type="button" class="rlink" id="rwGo">${esc(t("rwGo"))}</button>`}</div>`;
-	/* the card stays until the student closes it (✕, the second button, Esc) or starts the next session */
-	offer?.offer(el);
+	const glow = `<div class="rglow${day?.closed ? " st" : ""}" aria-hidden="true"><img class="rfx-rays" src="${asset("assets/ui/fx/rays.webp")}" alt=""><img class="rfx-conf" src="${asset("assets/ui/fx/confetti.webp")}" alt="">${day?.closed ? dayStamp(true) : `<img class="rfx-sp" src="${asset("assets/ui/fx/sparkles.webp")}" alt="">`}</div>`,
+		body = `<p class="rt">${esc(t("rwTitle"))}</p><p class="rm"><b>${m}</b> ${esc(t("rwMin"))}</p>${sn ? `<p class="rs">${esc(sn)}</p>` : ""}${note ? `<p class="rwhy">${esc(note)}</p>` : ""}<p class="rg">${ic("spark", "sp-c cur")} +${gain} <span>${esc(t("akari"))}</span></p>${rest ? `<p class="rcare">${esc(rest)}</p>` : ""}${news}${today}${tm ? `<p class="rtm">${esc(tm)}</p>` : ""}${paid}${lastBoost ? `<p class="ru">👥 ${esc(t("frBoost", {n: lastBoost}))}</p>` : ""}${unl}`,
+		o = {m, sn, at: day?.at, day};
 	$("places").hidden = true;
 	Ch1.yield();
-	el.hidden = false;
-	rewardWire(el);
+	if (first) return First.open(el, glow, body, o);
+	rewardCard(
+		el,
+		/* when it is time to rest, nothing points to the next goal */
+		glow + rewardBody(body + (day?.care ? "" : goal)),
+		rewardActs(!!day?.care, restLabel(day))
+	);
+	offerOne(el, o);
+	rewardWire(el, {end: day?.care === "night"});
 }
+const rewardBody = html => `<div class="rbody" tabindex="-1">${html}</div>`;
+/* the card stays until the student closes it (✕, the second button, Esc) or starts the next session */
+function rewardCard(el, html, foot) {
+	el.innerHTML = `<button type="button" class="x" id="rwX" aria-label="${esc(t("done"))}">✕</button>${html}<div class="rfoot">${foot}</div>`;
+	el.hidden = false;
+	Float.later();
+}
+/* the very first reward: three short cards. What was earned and what あかり are for; the character is born and gets a name; tomorrow, and what is open now. とばす and ✕ end them at any point */
+const First = {
+	open(el, glow, body, o) {
+		P.akTold = true;
+		if (!P.read?.[1]) P.ch1 = 1;
+		saveP();
+		this.card(el, 1, glow + rewardBody(body), "rwNext", () => this.born(el, o));
+	},
+	card(el, n, html, label, go) {
+		rewardCard(
+			el,
+			html,
+			`<p class="rsteps"><span class="vh">${esc(t("rwStep", {a: n, n: 3}))}</span>${[1, 2, 3].map(i => `<i${i === n ? ' class="on"' : ""}></i>`).join("")}</p><div class="racts"><button type="button" class="btn main" id="rwGoOn">${esc(t(label))}</button><button type="button" class="btn" id="rwRest">${esc(t("rwSkip"))}</button></div>`
+		);
+		rewardWire(el, {quiet: true});
+		$("rwGoOn").onclick = go;
+	},
+	born(el, o) {
+		const names = t("rwNames").split("・");
+		let i = Math.floor(Math.random() * names.length);
+		this.card(
+			el,
+			2,
+			spirit() +
+				rewardBody(
+					`<p class="rq">${esc(t("rwBorn"))}</p><p class="rwhy">${esc(t("rwBornP"))}</p><form class="rname" id="rwNameF"><label for="rwNameIn">${esc(t("rwName"))}</label><input type="text" id="rwNameIn" maxlength="10" autocomplete="off" enterkeyhint="done"><button type="button" class="rlink" id="rwOther">${esc(t("rwNameOther"))}</button></form>`
+				),
+			"rwNameOk",
+			() => nameSprite($("rwNameIn")) && this.tomorrow(el, o)
+		);
+		$("rwNameIn").value = P.spName || names[i];
+		$("rwOther").onclick = () => {
+			i = (i + 1) % names.length;
+			$("rwNameIn").value = names[i];
+		};
+		$("rwNameF").onsubmit = e => {
+			e.preventDefault();
+			$("rwGoOn").click();
+		};
+	},
+	tomorrow(el, o) {
+		const care = careLine(o.day),
+			say = Tomorrow.say(o.day);
+		rewardCard(
+			el,
+			spirit() +
+				rewardBody(
+					`<p class="rq">${esc(t("rwOpenT"))}</p>${care ? `<p class="rcare">${esc(care)}</p>` : ""}${say ? `<p class="rtm">${esc(say)}</p>` : ""}<p class="rwhy">${esc(t("rwOpen"))}</p>`
+				),
+			`<p class="rsteps"><span class="vh">${esc(t("rwStep", {a: 3, n: 3}))}</span><i></i><i></i><i class="on"></i></p>` +
+				rewardActs(!!o.day?.care, restLabel(o.day))
+		);
+		offerOne(el, {...o, first: true});
+		rewardWire(el, {quiet: true, end: o.day?.care === "night"});
+	}
+};
 /* the skin closest to unlocking, as encouragement on the reward card */
 function nextSkin() {
 	const stt = Day.looks();
@@ -23975,7 +24448,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 	No3D.clear();
 	if (CITY) fetchRoomsAhead();
 	keepFiles();
-	$("bcard").hidden = true;
+	if (!$("bcard").classList.contains("hello")) $("bcard").hidden = true;
 	Music.sync();
 	Quality.fresh();
 	Map3D.update();
@@ -28892,6 +29365,28 @@ const Pack = {
 		return JSON.parse(new TextDecoder().decode(await this.run(b, new DecompressionStream("gzip"))));
 	}
 };
+const onIos = () =>
+	/iP(hone|ad|od)/.test(navigator.userAgent) ||
+	(/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
+/* hands a file made here to the student: through the share sheet where share is asked for and possible, otherwise as a download; false when the sheet was closed */
+async function giveFile(f, share) {
+	if (share && navigator.canShare?.({files: [f]})) {
+		try {
+			await navigator.share({files: [f]});
+			return true;
+		} catch (e) {
+			return false;
+		}
+	}
+	const a = document.createElement("a");
+	a.href = URL.createObjectURL(f);
+	a.download = f.name;
+	document.body.append(a);
+	a.click();
+	a.remove();
+	setTimeout(() => URL.revokeObjectURL(a.href), 60e3);
+	return true;
+}
 const Backup = {
 	/* what is saved now, key by key, together with what is only in memory because saving failed; all: also what stays on this device (for the undo) */
 	keys(all) {
@@ -28967,24 +29462,7 @@ const Backup = {
 			type: "application/json"
 		});
 		/* iPhone and iPad: the share sheet has 「"ファイル"に保存」; a download would only open the text */
-		const ios =
-			/iP(hone|ad|od)/.test(navigator.userAgent) ||
-			(/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
-		if (ios && navigator.canShare?.({files: [f]})) {
-			try {
-				await navigator.share({files: [f]});
-			} catch (e) {
-				return false;
-			}
-		} else {
-			const a = document.createElement("a");
-			a.href = URL.createObjectURL(f);
-			a.download = f.name;
-			document.body.append(a);
-			a.click();
-			a.remove();
-			setTimeout(() => URL.revokeObjectURL(a.href), 60e3);
-		}
+		if (!(await giveFile(f, onIos()))) return false;
 		this.done("file");
 		return true;
 	},
@@ -29263,11 +29741,13 @@ ${mood === "happy" ? `<path d="M53 86q7 7 14 0" stroke="#3b2025" stroke-width="3
 const shioriSVG =
 	() => `<g><path d="M-22 -60h44v104l-22 -16l-22 16z" fill="#f2e6cc" stroke="#7a5a3a" stroke-width="2"/><path d="M-22 -60h44v14h-44z" fill="#6b4fa0"/><path d="M0 44q6 18 -4 34" stroke="#b48cff" stroke-width="3" fill="none"/><circle cx="-4" cy="80" r="5" fill="#b48cff"/>
 <ellipse cx="-8" cy="-18" rx="3" ry="4" fill="#3b2025"/><ellipse cx="8" cy="-18" rx="3" ry="4" fill="#3b2025"/><path d="M-4 -6q4 3 8 0" stroke="#3b2025" stroke-width="2" fill="none"/><ellipse cx="-14" cy="-10" rx="4" ry="2.4" fill="#ff8fb0" opacity=".6"/><ellipse cx="14" cy="-10" rx="4" ry="2.4" fill="#ff8fb0" opacity=".6"/></g>`;
+const SLEEP = "#5a4a6a";
 const spriteSVG = (stage, col) => {
 	const r = [10, 16, 22, 28, 36][stage];
+	/* asleep until the first session: no face yet */
 	const face =
-		stage >= 2
-			? `<ellipse cx="-${r * 0.3}" cy="-2" rx="${r * 0.09}" ry="${r * 0.12}" fill="#3b2025"/><ellipse cx="${r * 0.3}" cy="-2" rx="${r * 0.09}" ry="${r * 0.12}" fill="#3b2025"/><path d="M-${r * 0.15} ${r * 0.25}q${r * 0.15} ${r * 0.12} ${r * 0.3} 0" stroke="#3b2025" stroke-width="2" fill="none"/>`
+		col !== SLEEP
+			? `<ellipse cx="-${r * 0.3}" cy="-${r * 0.08}" rx="${r * 0.09}" ry="${r * 0.12}" fill="#3b2025"/><ellipse cx="${r * 0.3}" cy="-${r * 0.08}" rx="${r * 0.09}" ry="${r * 0.12}" fill="#3b2025"/><path d="M-${r * 0.15} ${r * 0.25}q${r * 0.15} ${r * 0.12} ${r * 0.3} 0" stroke="#3b2025" stroke-width="${Math.min(2, r * 0.08)}" stroke-linecap="round" fill="none"/>`
 			: "";
 	const wings =
 		stage === 1
@@ -29662,8 +30142,12 @@ function renderStory() {
 	const m = totalMin(),
 		st = stageOf(m),
 		nx = STAGES[st + 1];
-	$("sprite").innerHTML = m > 0 ? spriteSVG(st, spriteColor()) : spriteSVG(0, "#5a4a6a");
-	$("spriteName").textContent = m > 0 ? t(STAGES[st][1]) : t("stNone");
+	$("sprite").innerHTML = m > 0 ? spriteSVG(st, spriteColor()) : spriteSVG(0, SLEEP);
+	$("spriteName").textContent =
+		m > 0 ? (P.spName ? P.spName + "（" + t(STAGES[st][1]) + "）" : t(STAGES[st][1])) : t("stNone");
+	$("spriteEdit").hidden = m <= 0;
+	$("spriteEdit").open = false;
+	$("spriteIn").value = P.spName || "";
 	$("spriteSub").textContent =
 		m === 0 ? t("stBorn") : nx ? t("stNext", {name: t(nx[1]), left: hm(nx[0] - m)}) : t("stMax");
 	$("spriteBar").style.width =
@@ -29677,6 +30161,18 @@ function renderStory() {
 		return `<li class="${open ? "" : "lock"}"><span class="cn">${esc(t("chNo", {n}))}</span><span class="ct">${esc(open ? t(key) : t("chLocked"))}<small>${esc(open ? (has ? (P.read?.[n] ? t("chRead") : t("chNew")) : t("chSoon")) : i === next ? (i ? t("chLeft", {left: hm(need - m)}) : t("chFirst")) : t("farOff"))}</small>${i === next ? `<span class="ubar"><i style="width:${Math.round((100 * (m - (CHAPTERS[i - 1]?.[0] || 0))) / (need - (CHAPTERS[i - 1]?.[0] || 0)))}%"></i></span>` : ""}</span>${open && has ? `<button type="button" class="btn" data-ch="${n}">${esc(t("chOpen"))}</button>` : ""}</li>`;
 	}).join("");
 }
+Object.assign(I18N.ja, {spEdit: "名前をかえる", spOk: "決める"});
+/* the name of the character stays on this device. Words of despair are not kept as a name: the numbers to call open instead */
+const nameSprite = el => {
+	if (careStop(el)) return false;
+	P.spName = el.value.replace(/\s+/g, " ").trim().slice(0, 10);
+	saveP();
+	return true;
+};
+$("spriteForm").onsubmit = e => {
+	e.preventDefault();
+	if (nameSprite($("spriteIn"))) renderStory();
+};
 $("chapters").onclick = e => {
 	const b = e.target.closest("button[data-ch]");
 	if (b) openBook(+b.dataset.ch);
@@ -30481,6 +30977,95 @@ $("stWalk").onclick = () => {
 	Start.done("walk");
 	goPlace("city");
 };
+/* ================= the welcome card: once on each study day, before anything else was opened =================
+   Never on the first day, never while a session runs, and never over something the student has opened himself. The town goes on loading behind it. */
+Object.assign(I18N.ja, {
+	heT: "おかえりなさい、{n}さん",
+	heYest: "きのうは{x}、勉強しました。",
+	heTodo: "今日やること：{x}",
+	heAway: "また会えてうれしいです。10分だけ、やってみませんか？",
+	heNew: "はじめての集中、10分だけやってみませんか？",
+	heShort: "10分だけはじめる",
+	heYSame: "きのうと同じ",
+	heSame: "前と同じ",
+	heGoS: "ではじめる",
+	heWait: "席に案内しています…"
+});
+const Hello = {
+	SHORT: 10,
+	tm: 0,
+	due() {
+		const k = dayKey(now());
+		return (
+			!!P.avatar &&
+			P.day1 < k &&
+			!(P.helloD >= k) &&
+			curView === "room" &&
+			S.phase === "idle" &&
+			!askHold &&
+			!switching &&
+			!setupOpen &&
+			!document.hidden &&
+			!Day.now().n &&
+			!Friends.offerH &&
+			!store.get("inviter", null) &&
+			!Start.due() &&
+			!document.querySelector("dialog[open]") &&
+			!["bcard", "places", "friends", "drawer", "reward", "spkP", "chatP", "prof"].some(isUp)
+		);
+	},
+	/* a page that stayed open over night, or that was on another page of the app: when the student looks at the town or the room again */
+	later() {
+		clearTimeout(this.tm);
+		this.tm = setTimeout(() => this.show(), 600);
+	},
+	/* the same subject and length as the last time, when the timer still stands there; otherwise just what it is set to */
+	plan() {
+		const s = sessions.at(-1),
+			same = !testOn() && s && !s.exam && s.mode === S.mode && s.subj === ($("subj").value || "");
+		return {
+			x: Bar.plan(),
+			as: same ? t(Day.week().yesterday ? "heYSame" : "heSame") : ""
+		};
+	},
+	show() {
+		if (!this.due()) return;
+		const r = Day.week(),
+			away = !sessions.length || r.away >= 3,
+			todo = away ? null : todoList().find(x => !x.done),
+			{x, as} = this.plan(),
+			/* the last word stays in one piece on a narrow phone */
+			same = `<span>${esc(as ? as + "（" + x + "）" : x)}</span><span>${esc(t("heGoS"))}</span>`,
+			c = $("bcard");
+		P.helloD = dayKey(now());
+		saveP();
+		c.className = "bcard mid hello";
+		c.dataset.k = "";
+		c.innerHTML = `<button type="button" class="x" aria-label="閉じる">✕</button><div class="hetop">${sessions.length ? spirit() : ""}<h3>${phrases(t("heT", {n: P.nick}))}</h3></div>${
+			away
+				? `<p class="hesay">${esc(t(sessions.length ? "heAway" : "heNew"))}</p>`
+				: `${r.yesterday ? `<p class="hesay">${esc(t("heYest", {x: hmFmt(r.yesterday)}))}</p>` : ""}<div class="heweek"><b>${esc(r.n ? t("dyWeekN", {n: weekN(r)}) : t("dyWeek") + "：" + t("dyFresh"))}</b>${weekDots(r)}</div>${todo ? `<p class="hesay">${esc(t("heTodo", {x: todo.t}))}</p>` : ""}`
+		}<button type="button" class="btn main" data-w="go">${away ? esc(t("heShort")) : same}</button>${away && sessions.length ? `<button type="button" class="btn" data-w="same">${same}</button>` : ""}`;
+		c.hidden = false;
+		track("hello", {away: Math.min(99, r.away)});
+		c.querySelector(".x").onclick = closeCard;
+		c.querySelector("[data-w=go]").onclick = e => this.go(e.currentTarget, away);
+		const s = c.querySelector("[data-w=same]");
+		if (s) s.onclick = e => this.go(e.currentTarget, false);
+	},
+	async go(b, short) {
+		if (switching) return;
+		b.textContent = t("heWait");
+		track("hello_go", {short: short ? 1 : 0});
+		if (!short) return Bar.cont();
+		S.mode = "c";
+		S.custom = this.SHORT;
+		saveS();
+		changed();
+		closeCard();
+		if (await takeSeat(lastRoom())) begin(true);
+	}
+};
 /* ================= routing & boot ================= */
 let curView = "room";
 const VIEWS = ["room", "log", "exam", "story", "prefs"];
@@ -30501,6 +31086,7 @@ function show() {
 	if (curView === "exam") renderExam();
 	if (curView === "story") renderStory();
 	if (curView === "room") renderCountdown();
+	if (curView === "room") Hello.later();
 }
 addEventListener("hashchange", () => {
 	const was = curView;
@@ -30754,6 +31340,8 @@ renderAsk();
 if (!P.avatar && !InApp.ask(() => openCC())) openCC();
 if (P.avatar) Start.show();
 Install.first();
+Hello.show();
+document.addEventListener("visibilitychange", () => Hello.later());
 track("open", {
 	lang: P.lang,
 	w: innerWidth,

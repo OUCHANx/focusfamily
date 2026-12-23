@@ -54,7 +54,8 @@ const openDlg=p=>p.evaluate(()=>[...document.querySelectorAll('dialog[open]')].m
 /* a real tap: the middle of the element must belong to it */
 const tap=async(p,sel)=>{const l=p.locator(sel).first();await l.scrollIntoViewIfNeeded().catch(()=>{});const r=await l.boundingBox();if(!r)return false;const x=r.x+r.width/2,y=r.y+r.height/2;
   const hit=await p.evaluate(([s,x,y])=>{const e=document.elementFromPoint(x,y);return !!e&&!!e.closest(s)},[sel,x,y]);if(!hit)return false;await p.touchscreen.tap(x,y);await W(250);return r.height>=43.5};
-const seated={city:false,map:'grand',seat:5};
+/* every quest is taken already, so that the sums hold sessions and tasks only; helloD: the welcome card was seen (daytest.mjs h) */
+const seated={city:false,map:'grand',seat:5,helloD:'2999-12-31',qc:Object.fromEntries('1-first 1-home 1-decor 1-exam 2-hour 2-streak2 2-friend 2-gift 3-five 3-streak5 3-open5 3-rooms3'.split(' ').map(k=>[k,true])),qb:{1:true,2:true,3:true}};
 const withPrefs=(ls,o)=>({...ls,[PRE+'prefs']:JSON.stringify({...JSON.parse(ls[PRE+'prefs']),...o})});
 /* what the small tasks of the day paid (daytest.mjs) */
 const paid=p=>p.evaluate(()=>Object.values(JSON.parse(localStorage.getItem('focusfamily.v1.days')||'{}')).reduce((n,d)=>n+(d.p?.one?5:0)+(d.p?.goal?10:0)+(d.p?.more?5:0),0));
@@ -139,7 +140,7 @@ async c(){
   await js(x1,()=>{MC.akari+=1;saveMC();saveP();saveSessions()});await W(2500);const y=[(await get(x1,'mycity')).akari,(await get(x1,'sessions')).length,(await get(x1,'prefs')).nick,await js(x2,()=>P.nick+sessions.length)];ok('c: data cleared under an open tab with records: they stay',y.join()==='743,3,ゆき,ゆき3',y);await c4.close();
 },
 async d(){
-  const F=withPrefs(fixture('today'),{...seated,onboarded:true});
+  const F=withPrefs(fixture('today'),{...seated,onboarded:true,helloD:'2999-12-31'});
   const c=await ctxOf(F,{init:()=>{const s=Storage.prototype.setItem;window.__full=localStorage.getItem('test.full')==='1';Storage.prototype.setItem=function(k,v){if(window.__full&&k.startsWith('focusfamily.v1.')&&String(v).length>(this.getItem(k)||'').length)throw new DOMException('full','QuotaExceededError');return s.call(this,k,v)}}}),p=await page(c);
   await start(p);await W(300);await p.evaluate(()=>{window.__full=true;window.__fwd(51*6e4)});await W(1500);
   const l=await text(p,'#keepline');ok('d: a failed save is said, and stays',/この(スマホ|タブレット)に保存できませんでした/.test(l)&&/コピーして保存/.test(l),l);ok('d: the session is not in the storage but on the screen',(await get(p,'sessions')).length===3&&await js(p,()=>sessions.length)===4);

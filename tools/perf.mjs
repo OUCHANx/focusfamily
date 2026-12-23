@@ -33,7 +33,7 @@ async function open({prefs = {}, more = {}, ctx: c = {}, init, first = false} = 
 		window.__long = []; try { new PerformanceObserver(l => l.getEntries().forEach(e => window.__long.push([Math.round(e.startTime), Math.round(e.duration)]))).observe({type: "longtask", buffered: true}); } catch (e) {}
 		if (localStorage.getItem("focusfamily.v1.prefs")) return;
 		const L = (k, v) => localStorage.setItem("focusfamily.v1." + k, JSON.stringify(v));
-		if (!first) L("prefs", {nick: "テスト", onboarded: true, hintN: 9, firstDay: "2026-12-01", avatar: {hair: 1, hc: 3, skin: 0}, city: false, map: "cafe", seat: 3, q: "high", ...prefs});
+		if (!first) L("prefs", {nick: "テスト", onboarded: true, helloD: "2999-12-31", hintN: 9, firstDay: "2026-12-01", avatar: {hair: 1, hc: 3, skin: 0}, city: false, map: "cafe", seat: 3, q: "high", ...prefs});
 		L("sessions", [{id: "o", start: Date.now() - 9e8, end: Date.now() - 9e8 + 6e4, min: 2000, subj: "", subjName: "", cat: "other", memo: "", mode: 0, pauses: 0}]);
 		for (const k in more) L(k, more[k]);
 	}, {prefs, more, first});

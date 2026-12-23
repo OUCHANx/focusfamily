@@ -15,7 +15,7 @@ async function open(prefs, [width, height], hour, motion = "reduce") {
 	const ctx = await b.newContext({viewport: {width, height}, locale: "ja-JP", timezoneId: "Asia/Tokyo", serviceWorkers: "block", bypassCSP: true /* serve() writes into the page */, reducedMotion: motion, hasTouch: width < 900});
 	await cacheNet(ctx);
 	await ctx.addInitScript(({prefs, hour}) => {
-		if (!localStorage.getItem("focusfamily.v1.prefs")) localStorage.setItem("focusfamily.v1.prefs", JSON.stringify({nick: "テスト", onboarded: true, hintN: 9, closetOpen: true, firstDay: "2026-12-01", avatar: {hair: 0, hc: 0, skin: 0}, map: "cafe", city: true, seat: -1, q: "high", ...prefs}));
+		if (!localStorage.getItem("focusfamily.v1.prefs")) localStorage.setItem("focusfamily.v1.prefs", JSON.stringify({nick: "テスト", onboarded: true, helloD: "2999-12-31", hintN: 9, closetOpen: true, firstDay: "2026-12-01", avatar: {hair: 0, hc: 0, skin: 0}, map: "cafe", city: true, seat: -1, q: "high", ...prefs}));
 		/* the clock runs, but starts at the wanted time of a winter day in Japan; __at(h, m) moves it */
 		const D = Date;
 		let off = 0;

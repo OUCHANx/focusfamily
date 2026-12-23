@@ -37,7 +37,7 @@ async function open(prefs={},opt={}){
   /* a moved clock starts at three in the afternoon in Japan, before the saved data is made: late in the evening it would run past midnight into another day */
   if(clock)await ctx.clock.install({time:new Date().toISOString().slice(0,10)+'T06:00:00Z'});
   await ctx.addInitScript(pr=>{if(!/^http/.test(location.protocol)||localStorage.getItem('focusfamily.v1.prefs'))return;const now=Date.now();
-    localStorage.setItem('focusfamily.v1.prefs',JSON.stringify(Object.assign({nick:'テスト',onboarded:true,avatar:{hair:1,hc:3,skin:0},color:'#7a2f3a',city:false,map:'grand',seat:5,hintN:9,closetOpen:true,lp:true,dim:false},pr)));
+    localStorage.setItem('focusfamily.v1.prefs',JSON.stringify(Object.assign({nick:'テスト',onboarded:true,helloD:'2999-12-31',qc:Object.fromEntries('1-first 1-home 1-decor 1-exam 2-hour 2-streak2 2-friend 2-gift 3-five 3-streak5 3-open5 3-rooms3'.split(' ').map(k=>[k,true])),qb:{1:true,2:true,3:true},avatar:{hair:1,hc:3,skin:0},color:'#7a2f3a',city:false,map:'grand',seat:5,hintN:9,closetOpen:true,lp:true,dim:false},pr)));
     localStorage.setItem('focusfamily.v1.sessions',JSON.stringify([{id:'s0',start:now-864e5-36e5,end:now-864e5,min:30,subj:'',subjName:'英語',cat:'lang',memo:'',mode:25,pauses:0,pausedMin:0,leaves:0,seat:3,map:'grand'}]))},prefs);
   if(fix)await ctx.addInitScript(f=>{if(!/^http/.test(location.protocol)||sessionStorage.getItem('fixed'))return;sessionStorage.setItem('fixed','1');const now=Date.now();
     for(const [k,v] of Object.entries(f)){if(k==='timer')for(const x of ['start','seg','hb','pauseAt','hiddenAt','bStart','breakEnd'])if(typeof v[x]==='number')v[x]+=now;localStorage.setItem('focusfamily.v1.'+k,JSON.stringify(v))}},fix);

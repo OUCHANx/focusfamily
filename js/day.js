@@ -1,4 +1,4 @@
-/* The rules of a day: today's goal, the three small tasks, the rhythm of the week and the sums of あかり.
+/* The rules of a day: today's goal, the three small tasks, the rhythm of the week, the sums of あかり, rest at night and on long days, and the calendar file for tomorrow.
    Only rules: no page, no storage, no clock. index.html (`Day`) gives in what is saved and asks; tools/daytest.mjs checks them. The sums and the reasons stand in docs/design/rewards.md.
    A day is a text like "2026-12-23": the study day, which begins at 04:00 (dayKey in index.html).
    What is kept: prefs.goalMin (only when the student chose a goal), prefs.rh (what must never be lost: {d: most days in a week, w: most weeks in a row, s: short sessions that counted before December 2026}) and the log of days:
@@ -175,6 +175,86 @@ export function rhythm(T, today, keep = {}) {
 		yesterday: T.get(shift(today, -1))?.min || 0,
 		away: before ? Math.round((Date.parse(today) - Date.parse(before)) / 864e5) : 0 /* days since the last study day before today */
 	};
+}
+/* ---------- kind at night and on long days: words and the order of two buttons, never a lock and never fewer あかり ---------- */
+export const NIGHT = [23, 4]; /* from 23:00 until the study day ends */
+export const nightAt = h => h >= NIGHT[0] || h < NIGHT[1];
+export const REST = 4, /* minutes between two sessions that count as a break */
+	LONG_ROW = 90,
+	LONG_DAY = 180;
+/* minutes of study up to the last record without a break in between */
+export function rowOf(sessions) {
+	let min = 0,
+		next = 0;
+	for (let i = sessions.length; i--; ) {
+		const s = sessions[i];
+		if (!(s.min >= 1)) continue;
+		if (next && (next - s.end) / 6e4 >= REST) break;
+		min += s.min;
+		next = s.start;
+	}
+	return min;
+}
+/* what the card of a finished session says, one thing only: "night", "day" (three hours in a day, and each three hours after that) or "row" (90 minutes without a break), otherwise "".
+   m: minutes of this session, day: minutes of its day together with it, row: rowOf(), hour: on the clock of the student */
+export const careOf = ({m, day, row, hour}) =>
+	nightAt(hour)
+		? "night"
+		: Math.floor(day / LONG_DAY) > Math.floor((day - m) / LONG_DAY)
+			? "day"
+			: row >= LONG_ROW
+				? "row"
+				: "";
+/* the break that follows, in minutes */
+export const breakOf = (len, care) => (care === "day" ? 20 : care === "row" || len >= 50 ? 10 : 5);
+
+/* ---------- a plan for tomorrow: a calendar file made on the device (RFC 5545). The time has no zone, so it is the time on the student's own clock ---------- */
+export function calFile({at, min, title, text = "", url = "", id, made = at}) {
+	const two = n => String(n).padStart(2, "0"),
+		local = d =>
+			`${d.getFullYear()}${two(d.getMonth() + 1)}${two(d.getDate())}T${two(d.getHours())}${two(d.getMinutes())}00`,
+		utc = d => d.toISOString().replace(/[-:]|\.\d+/g, ""),
+		say = s => s.replace(/[\\;,]/g, "\\$&").replace(/\r?\n/g, "\\n"),
+		/* a line has 75 bytes at most; the rest goes on in the next one, which begins with a space */
+		fold = s => {
+			let out = "",
+				n = 0;
+			for (const c of s) {
+				const b = c.codePointAt(0),
+					w = b < 0x80 ? 1 : b < 0x800 ? 2 : b < 0x10000 ? 3 : 4;
+				if (n + w > 74) {
+					out += "\r\n ";
+					n = 1;
+				}
+				out += c;
+				n += w;
+			}
+			return out;
+		};
+	return (
+		[
+			"BEGIN:VCALENDAR",
+			"VERSION:2.0",
+			"PRODID:-//Focusfamily//JA",
+			"BEGIN:VEVENT",
+			"UID:" + id,
+			"DTSTAMP:" + utc(new Date(made)),
+			"DTSTART:" + local(new Date(at)),
+			"DTEND:" + local(new Date(at + min * 6e4)),
+			"SUMMARY:" + say(title),
+			...(text ? ["DESCRIPTION:" + say(text)] : []),
+			...(url ? ["URL:" + url] : []),
+			"BEGIN:VALARM",
+			"ACTION:DISPLAY",
+			"TRIGGER:-PT5M",
+			"DESCRIPTION:" + say(title),
+			"END:VALARM",
+			"END:VEVENT",
+			"END:VCALENDAR"
+		]
+			.map(fold)
+			.join("\r\n") + "\r\n"
+	);
 }
 /* what opens looks (js/avatar.js, skinStatus): minutes, sessions from 15 minutes on, days of this week, most days in a week */
 export const looks = (sessions, r, keep = {}) => ({

@@ -42,7 +42,7 @@ const save = o => {
 		for (const [k, v] of Object.entries(o)) localStorage.setItem("focusfamily.v1." + k, JSON.stringify(v));
 	},
 	NOW = Date.now(),
-	ROOM = {nick: "ひみつの名前", onboarded: true, avatar: {hair: 1, hc: 3, skin: 0}, city: false, map: "grand", seat: 5, hints: {town: 3, room: 3, my: 3}},
+	ROOM = {nick: "ひみつの名前", onboarded: true, helloD: "2999-12-31", avatar: {hair: 1, hc: 3, skin: 0}, city: false, map: "grand", seat: 5, hints: {town: 3, room: 3, my: 3}},
 	stored = (v, k) => v.p.evaluate(x => JSON.parse(localStorage.getItem(x) || "null"), K + k),
 	shot = (v, n) => v.p.screenshot({path: path.join(OUT, n + ".png")}),
 	canTap = async (v, s) => {

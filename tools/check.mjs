@@ -36,7 +36,7 @@ for(const [dev,vp] of[['pc',{width:1280,height:800}],['phone',{width:390,height:
   const ctx=await browser.newContext({viewport:vp,deviceScaleFactor:1,locale:'en-US'});
   /* a returning user with some history, so every screen has something to show */
   await ctx.addInitScript(room=>{if(localStorage.getItem('focusfamily.v1.prefs'))return;const now=Date.now(),d=864e5;
-    localStorage.setItem('focusfamily.v1.prefs',JSON.stringify({lang:'en',nick:'テスト',onboarded:true,avatar:{hair:1,hc:0,skin:0,hat:'beret',glasses:''},color:'#3b4a7a',city:true,map:'grand',seat:-1,closetOpen:true,read:{1:true},exams:[{name:'共通テスト',date:new Date(now+60*d).toISOString().slice(0,10)}]}));
+    localStorage.setItem('focusfamily.v1.prefs',JSON.stringify({lang:'en',nick:'テスト',onboarded:true,helloD:'2999-12-31',avatar:{hair:1,hc:0,skin:0,hat:'beret',glasses:''},color:'#3b4a7a',city:true,map:'grand',seat:-1,closetOpen:true,read:{1:true},exams:[{name:'共通テスト',date:new Date(now+60*d).toISOString().slice(0,10)}]}));
     localStorage.setItem('focusfamily.v1.mycity',JSON.stringify({items:[],inv:{flower:2},akari:420,coins:60,owned:['beret'],seeded:true,nk:1}));
     localStorage.setItem('focusfamily.v1.sessions',JSON.stringify([0,1,3].map((k,i)=>({id:'s'+k,start:now-k*d-3600e3,end:now-k*d-1800e3,min:[35,50,25][i],subj:'',subjName:'英語',cat:'lang',memo:'',mode:25,pauses:0,pausedMin:0,leaves:0,seat:3,map:'grand'})).concat(room!=='grand'?[{id:'old',start:now-60*d,end:now-60*d+60e3,min:2000,subj:'',subjName:'',cat:'other',memo:'',mode:0,pauses:0,pausedMin:0,leaves:0,seat:-1,map:'grand'}]:[])))},ROOM);
   const page=await ctx.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));

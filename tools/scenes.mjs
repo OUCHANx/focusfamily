@@ -91,7 +91,7 @@ export function freezeInit({scene, look, looks, sessions, prefs = {}, at = 19}) 
 	const L = (k, v) => localStorage.setItem("focusfamily.v1." + k, JSON.stringify(v));
 	const kind = scene.split("-")[0], seat = scene.endsWith("-seat"), home = ["town", "home", "cc", "cl"].includes(kind);
 	/* the room must be known before the page starts: the seats are laid out once, on load */
-	L("prefs", {nick: "テスト", q: "high", onboarded: true, hintN: 9, closetOpen: true, firstDay: "2026-12-01", avatar: look, city: true, map: home ? "grand" : kind, seat: -1, ...prefs});
+	L("prefs", {nick: "テスト", q: "high", onboarded: true, helloD: "2999-12-31", hintN: 9, closetOpen: true, firstDay: "2026-12-01", avatar: look, city: true, map: home ? "grand" : kind, seat: -1, ...prefs});
 	L("cam", "wide");
 	if (sessions) L("sessions", [{id: "o", start: T0 - 9e8, end: T0 - 9e8 + 6e4, min: 2000, subj: "", subjName: "", cat: "other", memo: "", mode: 0, pauses: 0}]);
 	const it = [["sofa", 7, 3], ["rug", 7, 5], ["lowtable", 7, 7], ["armchair", 10, 4], ["floorlamp", 10, 2], ["cactus", 11, 7], ["shelf", 13, 3], ["frame", 12, 7], ["bed", 14, 6], ["ctable", 4, 10], ["crate", 6, 10], ["bench", 8, 10], ["lamp", 11, 10], ["bush", 13, 10], ["hydrant", 15, 10], ["watertower", 16, 3], ["house", 3, 5], ["cafe", 19, 6], ["clock", 19, 10]];

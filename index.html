@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-N98WcttWgibO/UYO3hevaLFMjxtpeynnV5eG0m9yyR4=' 'sha256-bEM2FooDxUVWV0jGL+1X7nvyUZ366Vuu8Kx/XKqt3Rc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co wss://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-MT99ll8FFcSIOokaGOtyDs0QRJaPnb/m3ufm1l5sixM=' 'sha256-8Vv5z720U+KtREQGE7mqiLu/8C3eM6nvmdmKMVgp7ic=' 'sha256-xe0ivpiMfHCgT6dhGPeNQGBE7eHgxSKPI402FXmTcZ8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co wss://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -14,12 +14,88 @@
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://ouchanx.github.io/focusfamily/assets/og.jpg">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/zen-maru-500-a.woff2"><link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/zen-maru-700-a.woff2"><link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/zen-maru-900-a.woff2">
 <link rel="stylesheet" href="assets/fonts/zen-maru.css" media="print" id="moreFonts">
+<script>
+/* the version of the app: tools/release.mjs writes it here and in version.json */
+const APP_VER = "2026.12.23";
+/* when something in the program breaks: counted for the operator (Err.send, further down), and only when the screen cannot be used any more a line with 「開き直す」 appears.
+   This stands before everything else, so that it also works when the rest of the script does not start. */
+const Oops = {
+	up: false /* the whole script ran to its end */,
+	list: [] /* not reported yet */,
+	send: null,
+	times: [],
+	/* no words of the student can be inside: quoted parts, addresses, long numbers and everything Japanese are cut out */
+	clean: m =>
+		String(m)
+			.replace(/https?:\S+|\S+@\S+/g, "…")
+			.replace(/(reading |setting )?(["'`「“])[^"'`」”]*(["'`」”]|$)/g, (x, k) => (k ? x : "…"))
+			.replace(/[^ -~…]+/g, "…")
+			.replace(/\d{5,}/g, "…")
+			.slice(0, 120),
+	/* not a fault of the program: no connection, a sound or a copy the browser did not allow, a browser extension */
+	quiet:
+		/ResizeObserver|^Script error|failed to fetch|Load failed|network|connection|dynamically imported|importing a module|abort|not ?allowed/i,
+	note(e, file, line) {
+		const stack = String((e && e.stack) || ""),
+			at = stack.match(/([\w.-]*)(?:\?[^:\s)]*)?(?:#[^:\s)]*)?:(\d+):\d+/) || [],
+			m = this.clean((e && (e.message || e.code)) || e || "");
+		if (/-extension:/.test(file || stack)) return;
+		const t = Date.now();
+		this.times = this.times.filter(x => t - x < 10e3).concat(t);
+		/* the script never got to its end, or the same thing fails again and again (the clock, the picture) */
+		if (!this.up) setTimeout(() => this.up || this.line(), 1500);
+		else if (this.times.length > 4) this.line();
+		if (!m || this.quiet.test(m + ((e && e.name) || ""))) return;
+		const o = {
+			m,
+			f: String(file || at[1] || "")
+				.split(/[?#]/)[0]
+				.split("/")
+				.pop()
+				.slice(0, 40),
+			l: line || +at[2] || 0,
+			v: APP_VER
+		};
+		if (this.send) return this.send(o);
+		this.list.push(o);
+		/* the script did not start: kept for the next time it does */
+		try {
+			localStorage.setItem("focusfamily.v1.err0", JSON.stringify(this.list.slice(0, 3)));
+		} catch (x) {}
+	},
+	line() {
+		if (document.getElementById("errline") || !document.body) return;
+		const d = document.createElement("div");
+		d.id = "errline";
+		d.className = "keepline low";
+		d.setAttribute("role", "alert");
+		d.innerHTML =
+			'<div><b>うまく動かなかったところがあります</b><span>記録はそのまま残っています。</span></div><button type="button" class="x" aria-label="閉じる">✕</button><button type="button" class="btn main">開き直す</button>';
+		d.querySelector(".x").onclick = () => d.remove();
+		d.querySelector(".btn").onclick = () => location.reload();
+		document.body.append(d);
+	}
+};
+addEventListener(
+	"error",
+	e => {
+		/* a script that did not arrive; a missing picture is no fault */
+		if (e.target !== window)
+			return e.target.tagName === "SCRIPT" && Oops.note("script did not start", e.target.src || "index.html");
+		Oops.note(e.error || e.message, e.filename, e.lineno);
+	},
+	true
+);
+addEventListener("unhandledrejection", e => Oops.note(e.reason));
+</script>
 <script src="config.js"></script>
 <script type="importmap">
 {
 	"imports": {
 		"three": "./vendor/three-0.170.0/three.module.min.js",
-		"three/addons/": "./vendor/three-0.170.0/addons/"
+		"three/addons/": "./vendor/three-0.170.0/addons/",
+		"./js/avatar.js": "./js/avatar.js?v=b48777",
+		"./js/chibi.js": "./js/chibi.js?v=7c3461"
 	}
 }
 </script>
@@ -4075,6 +4151,122 @@ dialog.cc .ccw>div{
 	grid-column:1/-1;
 	margin-top:var(--space-2)
 }
+.keepline.low{
+	top:auto;
+	bottom:calc(env(safe-area-inset-bottom) + var(--space-2))
+}
+/* a new version is there: a quiet chip under the chips and round buttons at the top */
+.newver{
+	position:fixed;
+	top:calc(env(safe-area-inset-top) + var(--space-8)*2 + var(--space-6));
+	left:0;
+	right:0;
+	margin:0 auto;
+	width:max-content;
+	max-width:calc(100vw - var(--space-4));
+	z-index:var(--z-toast);
+	display:flex;
+	align-items:center;
+	gap:var(--space-2);
+	padding:var(--space-1) var(--space-1) var(--space-1) var(--space-4);
+	border:2px solid var(--edge);
+	border-radius:var(--r-l);
+	background:var(--card);
+	color:var(--ink);
+	box-shadow:var(--sh-2);
+	font-size:var(--fs-2);
+	font-weight:700;
+	line-height:1.4
+}
+.newver[hidden],body:not(.inroom) .newver,body:has(:is(#reward,#bcard,#coach,#places,#friends,#drawer,#chatP,#spkP,#keepline):not([hidden])) .newver{
+	display:none
+}
+.newver .btn{
+	flex:none
+}
+.newver .x{
+	flex:none;
+	width:var(--hit);
+	height:var(--hit);
+	border:0;
+	border-radius:50%;
+	background:none;
+	color:inherit;
+	font:inherit;
+	cursor:pointer
+}
+.verline{
+	grid-column:1/-1;
+	margin:0;
+	text-align:center
+}
+#inst>p{
+	margin:var(--space-2) 0 0;
+	font-size:var(--fs-3);
+	line-height:1.6
+}
+.insteps{
+	margin:var(--space-3) 0 0;
+	padding:0;
+	list-style:none;
+	counter-reset:step
+}
+.insteps li{
+	counter-increment:step;
+	display:grid;
+	grid-template-columns:var(--space-6) 1fr auto;
+	gap:var(--space-3);
+	align-items:center;
+	padding:var(--space-3) 0;
+	border-top:1px solid var(--line)
+}
+.insteps li::before{
+	content:counter(step);
+	width:var(--space-6);
+	height:var(--space-6);
+	display:grid;
+	place-items:center;
+	align-self:start;
+	border-radius:50%;
+	background:var(--lamp2);
+	color:var(--on-lamp);
+	font-weight:900
+}
+.insteps p{
+	margin:0;
+	font-size:var(--fs-3);
+	line-height:1.6
+}
+.insteps .btn{
+	margin-top:var(--space-2)
+}
+.insteps svg,.insteps img{
+	width:var(--space-7);
+	height:var(--space-7);
+	border-radius:var(--r-m)
+}
+.insteps svg{
+	fill:none;
+	stroke:currentColor;
+	stroke-width:3;
+	stroke-linecap:round;
+	stroke-linejoin:round
+}
+.insold{
+	display:flex;
+	flex-wrap:wrap;
+	align-items:center;
+	gap:var(--space-2) var(--space-3);
+	margin:var(--space-3) 0 var(--space-3);
+	padding:0 0 var(--space-3);
+	border-bottom:1px solid var(--line)
+}
+.insold p{
+	flex:1 1 180px;
+	margin:0;
+	font-size:var(--fs-3);
+	line-height:1.5
+}
 .bkday{
 	margin:var(--space-3) 0 0;
 	font-size:var(--fs-3);
@@ -6216,6 +6408,7 @@ dialog.shopd[open]{
    <div class="acts"><button type="button" class="btn" id="b-restore" data-i="bkBack">バックアップから戻す</button><button type="button" class="btn" id="b-undo" data-i="bkUndo" hidden>もとにもどす</button></div>
    <p class="msg" id="bkmsg" aria-live="polite"></p>
   </div>
+  <p class="note verline" id="ver"></p>
  </div>
 </section>
 </main>
@@ -6231,6 +6424,16 @@ dialog.shopd[open]{
  <div id="bkOut" hidden></div>
  <p class="msg err" id="bkErr" role="alert"></p></dialog>
 <div class="keepline" id="keepline" role="status" hidden></div>
+<div class="newver" id="newver" role="status" hidden></div>
+<dialog class="sheet" id="inst" aria-labelledby="instT"><div class="sh"><h2 id="instT" data-i="pwaHome">ホーム画面に追加</h2><button type="button" class="close" aria-label="閉じる">✕</button></div>
+ <p data-i="insP"></p>
+ <ol class="insteps">
+  <li><div><p id="ins1" role="status"></p><button type="button" class="btn main" id="insCopy" data-i="bkCopy">コピーする</button></div></li>
+  <li><p data-i="ins2"></p><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M17 20h-5v20h24V20h-5M24 30V7M17 14l7-7 7 7"/></svg></li>
+  <li><p data-i="ins3"></p><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="9" y="9" width="30" height="30" rx="8"/><path d="M24 17v14M17 24h14"/></svg></li>
+  <li><p data-i="ins4"></p><img src="assets/icon-192.png" alt="" width="48" height="48" loading="lazy"></li>
+ </ol>
+ <p class="note" id="insFr" data-i="insFr" hidden></p></dialog>
 <dialog class="sheet away" id="away" aria-labelledby="awayT"><div class="sh"><h2 id="awayT"></h2></div><p id="awayP"></p><div class="awayActs"><button type="button" class="btn main" id="awayYes"></button><button type="button" class="btn" id="awayNo"></button></div></dialog>
 <dialog id="fb" aria-labelledby="fbT">
  <form method="dialog" id="fbForm">
@@ -6555,10 +6758,11 @@ const I18N = {
 		mix_waves: "波",
 		mix_birds: "鳥",
 		pwaBtn: "追加する",
+		pwaHome: "ホーム画面に追加",
 		pwaAlready: "もうホーム画面から開いています",
 		pwaDone: "ホーム画面に追加しました",
 		pwaLater: "あとで追加できます",
-		pwaIos: "Safariの下にある共有ボタン（四角と矢印）から「ホーム画面に追加」を選んでください",
+		pwaIos: "このページをSafariで開いてから、もう一度おしてください",
 		pwaOther: "ブラウザのメニューから「ホーム画面に追加」または「アプリをインストール」を選んでください",
 		unlockInvite: "または、友だちを{n}人招待すると全部の場所が開きます（いま{h}人）",
 		unlockPrem: "または、プレミアムで全部の場所が開きます（準備中）",
@@ -7973,8 +8177,110 @@ const esc = s =>
 		/[&<>"']/g,
 		c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"})[c]
 	);
-/* the version of the app; the backup carries it */
-const APP_VER = "2026.12.23";
+/* the app's own files with a fingerprint of their content, written by tools/fmt.mjs (tools/files.mjs): a changed file gets a new address, an unchanged one is never loaded twice */
+const FILES = {
+	"js/avatar.js": "b48777",
+	"js/chibi.js": "7c3461",
+	"assets/bld/library.glb": "7dd38e",
+	"assets/buildings.glb": "02582b",
+	"assets/chars.glb": "f9a6a3",
+	"assets/chibi.glb": "de4046",
+	"assets/items/armchair.png": "1579d5",
+	"assets/items/bed.png": "aeaa29",
+	"assets/items/bench.png": "465ab3",
+	"assets/items/books.png": "6d49e4",
+	"assets/items/bush.png": "e9c616",
+	"assets/items/cactus.png": "681532",
+	"assets/items/cafe.png": "3492ea",
+	"assets/items/clock.png": "73fd83",
+	"assets/items/crate.png": "b21db0",
+	"assets/items/ctable.png": "a18a86",
+	"assets/items/desk.png": "be89b9",
+	"assets/items/fence.png": "93e98b",
+	"assets/items/floorlamp.png": "bd53db",
+	"assets/items/flower.png": "62b195",
+	"assets/items/fountain.png": "58616b",
+	"assets/items/frame.png": "dd2e78",
+	"assets/items/house.png": "8842dc",
+	"assets/items/hydrant.png": "566101",
+	"assets/items/lamp.png": "6a6bda",
+	"assets/items/lowtable.png": "3708d5",
+	"assets/items/path.png": "637bf2",
+	"assets/items/pond.png": "7fed17",
+	"assets/items/rug.png": "70b198",
+	"assets/items/sakura.png": "002c90",
+	"assets/items/shelf.png": "89738a",
+	"assets/items/sofa.png": "566c6e",
+	"assets/items/statue.png": "70a248",
+	"assets/items/tree.png": "c4425c",
+	"assets/items/vending.png": "d40a69",
+	"assets/items/watertower.png": "f7019c",
+	"assets/kaykit.glb": "75cc63",
+	"assets/plaza.glb": "dc1e26",
+	"assets/plaza.json": "8ae728",
+	"assets/props.glb": "838a25",
+	"assets/skins/bookworm.png": "a5feca",
+	"assets/skins/campus.png": "ecb34a",
+	"assets/skins/forest.png": "22835c",
+	"assets/skins/kitty.png": "9217d3",
+	"assets/skins/moonlight.png": "cdebb8",
+	"assets/skins/none.png": "9e6849",
+	"assets/skins/orbit.png": "1368e7",
+	"assets/skins/rainy.png": "1fee20",
+	"assets/skins/sleepy.png": "aff118",
+	"assets/skins/spell.png": "7d705f",
+	"assets/skins/studio.png": "24f3f0",
+	"assets/town.glb": "25092a",
+	"assets/ui/back.webp": "254671",
+	"assets/ui/book.webp": "f144a4",
+	"assets/ui/calendar.webp": "b577a3",
+	"assets/ui/camera.webp": "bb4b4e",
+	"assets/ui/chart.webp": "79e773",
+	"assets/ui/chat.webp": "4c3219",
+	"assets/ui/coin.webp": "56a55b",
+	"assets/ui/crown.webp": "266219",
+	"assets/ui/door.webp": "c75fad",
+	"assets/ui/exam.webp": "df759e",
+	"assets/ui/flame.webp": "4da67d",
+	"assets/ui/friends.webp": "12c870",
+	"assets/ui/fx/confetti.webp": "fb6952",
+	"assets/ui/fx/heart.webp": "7f8ab3",
+	"assets/ui/fx/rays.webp": "507fcb",
+	"assets/ui/fx/sparkles.webp": "d133eb",
+	"assets/ui/fx/star.webp": "8f5f55",
+	"assets/ui/fx/wreath.webp": "f2d90d",
+	"assets/ui/gear.webp": "ac4c65",
+	"assets/ui/home.webp": "74c14d",
+	"assets/ui/lock.webp": "0da825",
+	"assets/ui/mail.webp": "18f7b0",
+	"assets/ui/more.webp": "be73da",
+	"assets/ui/music.webp": "5d15b4",
+	"assets/ui/myseat.webp": "599edf",
+	"assets/ui/overview.webp": "70b5d2",
+	"assets/ui/person.webp": "04030f",
+	"assets/ui/places.webp": "17bd55",
+	"assets/ui/quest.webp": "c31bee",
+	"assets/ui/sit.webp": "ba9614",
+	"assets/ui/solo.webp": "d9f93f",
+	"assets/ui/spark.webp": "4fd2f1",
+	"assets/ui/speaker.webp": "a85201",
+	"assets/ui/stand.webp": "f5059e",
+	"assets/ui/store.webp": "25805d",
+	"assets/ui/timer.webp": "319b1e",
+	"assets/ui/view.webp": "a392ca",
+	"places/bloom.webp": "e2ef1e",
+	"places/cafe.webp": "4fc230",
+	"places/class.webp": "6f6177",
+	"places/grand.webp": "fda831",
+	"places/green.webp": "e764f1",
+	"places/light.webp": "6511a7",
+	"places/night.webp": "b4cc00",
+	"places/obs.webp": "6697a3",
+	"places/roof.webp": "5c11d9",
+	"places/train.webp": "1a44d0",
+	"places/wa.webp": "e3645e"
+};
+const asset = f => (FILES[f] ? f + "?v=" + FILES[f] : f);
 /* the study day starts at 4 in the morning: studying until 1:30 belongs to the evening before. Every "today", streak, week and month in the app goes through these helpers; only stored times are converted, nothing stored changes. */
 const DAY_FROM = 4;
 /* calendar date of a Date object as "2026-12-23" */
@@ -7999,7 +8305,7 @@ const STORE_PRE = "focusfamily.v1.",
 	STORE_BIG = new Set(["prefs", "sessions", "mycity"]),
 	/* can be made again or belongs to this moment on this device: never in a backup */
 	STORE_TEMP = new Set(
-		"evq fbq outbox chatsrv slow3d tab gen undo test invite ginvite inviter inapp".split(" ")
+		"evq fbq outbox chatsrv slow3d tab gen undo test invite ginvite inviter inapp errn err0".split(" ")
 	);
 /* the readable part of a damaged save: whole rows of a list, or an object up to the last complete entry */
 function salvage(raw, list) {
@@ -8419,7 +8725,7 @@ const GEN_IC = new Set(
 );
 const ic = (n, cls = "") =>
 	GEN_IC.has(n)
-		? `<img class="ic gi ${cls}" src="assets/ui/${n}.webp" alt="" aria-hidden="true" draggable="false" decoding="async">`
+		? `<img class="ic gi ${cls}" src="${asset(`assets/ui/${n}.webp`)}" alt="" aria-hidden="true" draggable="false" decoding="async">`
 		: `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ""}</svg>`;
 const P = Object.assign(
 	{
@@ -8858,6 +9164,17 @@ const track = (name, props = {}) => {
 	q.push({name, props, at: new Date().toISOString()});
 	store.set("evq", q);
 	Presence.flush?.();
+};
+
+/* faults of the program: at most 5 a day, each once; nothing when 「使い方のデータを送る」 is off (track) */
+const sendErr = o => {
+	const d = dayKey(now());
+	let n = store.get("errn", {});
+	if (n.d !== d) n = {d, m: []};
+	if (n.m.length >= 5 || n.m.includes(o.m)) return;
+	n.m.push(o.m);
+	store.set("errn", n);
+	track("err", o);
 };
 
 /* ================= timer ================= */
@@ -10610,7 +10927,7 @@ function nextUnlock(tot = doneMin()) {
 	};
 }
 const photo = id =>
-	`<span class="ph">${id === "my" ? "" : `<img src="places/${id}.webp" alt="" loading="lazy" data-gone>`}<span class="em">${PLACE_EM[id] || "🏠"}</span>${isOpen(id) ? "" : `<span class="lk">${ic("lock")}</span>`}</span>`;
+	`<span class="ph">${id === "my" ? "" : `<img src="${asset(`places/${id}.webp`)}" alt="" loading="lazy" data-gone>`}<span class="em">${PLACE_EM[id] || "🏠"}</span>${isOpen(id) ? "" : `<span class="lk">${ic("lock")}</span>`}</span>`;
 let quickAfter = false;
 const placeN = id =>
 	id === P.map && !P.city && !P.mine
@@ -11493,7 +11810,7 @@ const SHOP_CAT = {
 	build: ["path", "fence", "watertower", "house", "cafe", "books"]
 };
 /* real 3D pictures of each item (tools/itemshots.mjs → assets/items/*.png) */
-const thumb = k => `<img class="thumb" src="assets/items/${k}.png" alt="" loading="lazy">`;
+const thumb = k => `<img class="thumb" src="${asset(`assets/items/${k}.png`)}" alt="" loading="lazy">`;
 const SHOP_BG = {nature: "#dff1d8", furn: "#f7e2c8", light: "#fff0c2", build: "#e3e8f6"};
 const catOf = k => Object.keys(SHOP_CAT).find(c => SHOP_CAT[c].includes(k)) || "furn";
 let shopCat = "all";
@@ -12954,13 +13271,13 @@ function renderStore() {
 						: t("clNeedStreak", {n: x.need, h: x.have})
 				).replace(/（/, "\n（");
 			h +=
-				`<p class="note">${esc(t("clSkinNote"))}</p><div class="skins"><button type="button" class="sk${cur === "" ? " on" : ""}" data-skin=""><img class="skp" src="assets/skins/none.png" alt=""><b>${esc(t("clSkinNone"))}</b><em>${esc(cur === "" ? t("clOn") : t("clWear"))}</em></button>` +
+				`<p class="note">${esc(t("clSkinNote"))}</p><div class="skins"><button type="button" class="sk${cur === "" ? " on" : ""}" data-skin=""><img class="skp" src="${asset("assets/skins/none.png")}" alt=""><b>${esc(t("clSkinNone"))}</b><em>${esc(cur === "" ? t("clOn") : t("clWear"))}</em></button>` +
 				Object.keys(AVM.PRESETS)
 					.map(k => {
 						const x = AVM.skinStatus(k, stt),
 							on = cur === k;
 						return (
-							`<button type="button" class="sk${on ? " on" : ""}${x.open ? "" : " locked"}" data-skin="${k}"${x.open ? "" : ` data-try="1"`}><img class="skp" src="assets/skins/${k}.png" alt="" loading="lazy"><b>${esc(AVM.PRESETS[k].name)}</b>` +
+							`<button type="button" class="sk${on ? " on" : ""}${x.open ? "" : " locked"}" data-skin="${k}"${x.open ? "" : ` data-try="1"`}><img class="skp" src="${asset(`assets/skins/${k}.png`)}" alt="" loading="lazy"><b>${esc(AVM.PRESETS[k].name)}</b>` +
 							(x.open
 								? `<em>${esc(on ? t("clOn") : t("clWear"))}</em>`
 								: `<span class="bar"><i style="width:${Math.round(x.ratio * 100)}%"></i></span><small class="cond">${esc(cond(x))}</small><em>${esc(t("clTry"))}</em>`) +
@@ -13513,7 +13830,7 @@ function fxBurst(x, y, kind) {
 	if (REDUCED_UI) return;
 	const big = kind === "bonus",
 		im = document.createElement("img");
-	im.src = `assets/ui/fx/${big ? "confetti" : "sparkles"}.webp`;
+	im.src = asset(`assets/ui/fx/${big ? "confetti" : "sparkles"}.webp`);
 	im.alt = "";
 	im.className = "fxb" + (big ? " big" : "");
 	im.setAttribute("aria-hidden", "true");
@@ -13622,9 +13939,9 @@ function showReward(m, gain, sn, note) {
 		? `<div class="rn"><p>${esc(t("nextPlace"))}：${PLACE_EM[nu.id]} ${esc(t(MAPS[nu.id].name))}<span>${esc(t("leftShort", {left: hmFmt(nu.left)}))}</span></p><div class="ubar"><i style="width:${nu.pct.toFixed(0)}%"></i></div></div>`
 		: `<p class="ru">${esc(t("allOpen"))}</p>`;
 	el.classList.remove("next");
-	el.innerHTML = `<button type="button" class="x" id="rwX" aria-label="${esc(t("done"))}">✕</button><div class="rwin"><div class="rglow" aria-hidden="true"><img class="rfx-rays" src="assets/ui/fx/rays.webp" alt=""><img class="rfx-conf" src="assets/ui/fx/confetti.webp" alt=""><img class="rfx-sp" src="assets/ui/fx/sparkles.webp" alt=""></div><p class="rt">${esc(t("rwTitle"))}</p><p class="rm"><b>${m}</b> ${esc(t("rwMin"))}</p>${sn ? `<p class="rs">${esc(sn)}</p>` : ""}${note ? `<p class="rwhy">${esc(note)}</p>` : ""}<p class="rg">${ic("spark", "sp-c cur")} +${gain} <span>${esc(t("akari"))}</span></p>${lastBoost ? `<p class="ru">👥 ${esc(t("frBoost", {n: lastBoost}))}</p>` : ""}${unl}${nx}${nextSkinHtml()}<button type="button" class="rlink" id="rwGo">${esc(t("rwGo"))}</button></div><div class="racts"><button type="button" class="btn main" id="rwAgain">${esc(t("rwAgain"))}</button><button type="button" class="btn" id="rwRest">${esc(t(S.phase === "break" ? "rwRest" : "done"))}</button></div>`;
+	el.innerHTML = `<button type="button" class="x" id="rwX" aria-label="${esc(t("done"))}">✕</button><div class="rwin"><div class="rglow" aria-hidden="true"><img class="rfx-rays" src="${asset("assets/ui/fx/rays.webp")}" alt=""><img class="rfx-conf" src="${asset("assets/ui/fx/confetti.webp")}" alt=""><img class="rfx-sp" src="${asset("assets/ui/fx/sparkles.webp")}" alt=""></div><p class="rt">${esc(t("rwTitle"))}</p><p class="rm"><b>${m}</b> ${esc(t("rwMin"))}</p>${sn ? `<p class="rs">${esc(sn)}</p>` : ""}${note ? `<p class="rwhy">${esc(note)}</p>` : ""}<p class="rg">${ic("spark", "sp-c cur")} +${gain} <span>${esc(t("akari"))}</span></p>${lastBoost ? `<p class="ru">👥 ${esc(t("frBoost", {n: lastBoost}))}</p>` : ""}${unl}${nx}${nextSkinHtml()}<button type="button" class="rlink" id="rwGo">${esc(t("rwGo"))}</button></div><div class="racts"><button type="button" class="btn main" id="rwAgain">${esc(t("rwAgain"))}</button><button type="button" class="btn" id="rwRest">${esc(t(S.phase === "break" ? "rwRest" : "done"))}</button></div>`;
 	/* the card stays until the student closes it (✕, the second button, Esc) or starts the next session */
-	Backup.remind(el);
+	Backup.remind(el) || Install.offer(el);
 	$("places").hidden = true;
 	el.hidden = false;
 	rewardWire(el);
@@ -13789,6 +14106,7 @@ function changed() {
 	seating();
 	renderPanel();
 	renderTimer();
+	Ver.draw();
 	Map3D.update?.();
 }
 const renderMaps = () => {
@@ -14000,7 +14318,7 @@ function plazaParts() {
 				const {GLTFLoader} = await import("three/addons/loaders/GLTFLoader.js");
 				const [g, lay] = await Promise.all([
 					new GLTFLoader().loadAsync("assets/plaza.glb"),
-					fetch("assets/plaza.json").then(r => r.json())
+					fetch(asset("assets/plaza.json")).then(r => r.json())
 				]);
 				const parts = {scenery: []};
 				for (const c of g.scene.children) {
@@ -14056,7 +14374,7 @@ async function rebuild3D() {
 	Map3D.destroy = null;
 	renderMaps();
 	changed();
-	await build3D();
+	await draw3D();
 }
 async function goPlace(k) {
 	if ((k === "city" ? P.city : P.mine) || switching) return;
@@ -14145,7 +14463,7 @@ async function switchMap(id) {
 		Map3D.destroy = null;
 		renderMaps();
 		changed();
-		await build3D();
+		await draw3D();
 		msg("m_moved", {m: t(MAPS[id].name)});
 		sitNow();
 	} finally {
@@ -14186,6 +14504,8 @@ const No3D = {
 			$("n3Again").onclick = () => this.retry(true);
 			$("n3Place").onclick = () => $("b-places").click();
 		}
+		/* a device without the 3D picture is used all the same: its files are kept for a visit without a connection too */
+		if (why === "gl") keepFiles();
 		const net = why === "net",
 			out = P.city || P.mine;
 		c.querySelector("h2").hidden = !net;
@@ -14235,6 +14555,14 @@ addEventListener("online", () => No3D.retry(false));
 /* ================= 3D library (render on demand: no frame loop) ================= */
 const Map3D = {};
 if (location.search.includes("ff-test")) window.__ff = {Map3D, select: i => select(i)};
+/* a fault while the scene is built must not leave the cover up for good: the line with 「開き直す」 comes, and the list of seats takes the place of the picture */
+const draw3D = () =>
+	build3D().catch(e => {
+		console.warn("3d", e);
+		Oops.note(e);
+		Oops.line();
+		No3D.show("gl");
+	});
 async function build3D() {
 	buildReady = false;
 	let THREE, OrbitControls;
@@ -14246,6 +14574,8 @@ async function build3D() {
 	const HQ = !P.lp;
 	try {
 		THREE = await import("three");
+		/* every 3D file and picture three.js loads gets the address with its fingerprint */
+		THREE.DefaultLoadingManager.setURLModifier(asset);
 		({OrbitControls} = await import("three/addons/controls/OrbitControls.js"));
 		({mergeGeometries} = await import("three/addons/utils/BufferGeometryUtils.js"));
 		({RoundedBoxGeometry} = await import("three/addons/geometries/RoundedBoxGeometry.js"));
@@ -17609,7 +17939,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		const d = Map3D.destroy;
 		Map3D.destroy = null;
 		d?.();
-		build3D();
+		draw3D();
 	};
 	/* town: soft smoke from the café chimney; the town only keeps drawing (6 times a second) while you are close enough to see it */
 	const puffs =
@@ -21881,11 +22211,143 @@ $("mix").addEventListener("input", e => {
 if (Object.values(P.amb || {}).some(v => v > 0)) setTimeout(() => Music.amb(), 500);
 /* a room card whose picture did not arrive shows its sign only */
 document.addEventListener("error", e => e.target.dataset?.gone != null && e.target.remove(), true);
-/* add to the home screen: Chrome/Android shows its own prompt; iPhone needs Safari's share menu */
+/* ================= a new version =================
+   version.json is asked for when the page is looked at again and every 30 minutes. The page never opens again by itself: a chip offers it, and never during a session. */
+Object.assign(I18N.ja, {
+	verNew: "新しいバージョンがあります",
+	verGo: "更新する",
+	verNo: "バージョン {v}"
+});
+const Ver = {
+	next: "" /* the newer version that is waiting */,
+	shut: "" /* closed with ✕: not shown again before the next version */,
+	at: Date.now(),
+	async look() {
+		this.at = Date.now();
+		try {
+			const {v} = await (await fetch("version.json", {cache: "no-store"})).json();
+			/* just updated, but the page itself has not reached every server yet: do not ask again and again */
+			const tried = sessionStorage.getItem("focusfamily.ver");
+			if (/^[\d.]{8,16}$/.test(v) && v.localeCompare(APP_VER, "en", {numeric: true}) > 0 && v !== tried)
+				this.next = v;
+			else this.next = "";
+		} catch (e) {}
+		this.draw();
+	},
+	draw() {
+		const el = $("newver");
+		el.hidden = !this.next || this.next === this.shut || S.phase !== "idle";
+		if (el.hidden || el.firstChild) return;
+		el.innerHTML = `<span>${esc(t("verNew"))}</span><button type="button" class="btn">${esc(t("verGo"))}</button><button type="button" class="x" aria-label="閉じる">✕</button>`;
+		el.querySelector(".x").onclick = () => {
+			this.shut = this.next;
+			this.draw();
+		};
+		el.querySelector(".btn").onclick = () => {
+			if (S.phase !== "idle") return this.draw();
+			try {
+				sessionStorage.setItem("focusfamily.ver", this.next);
+			} catch (e) {}
+			track("update", {v: this.next});
+			location.reload();
+		};
+	}
+};
+$("ver").textContent = t("verNo", {v: APP_VER});
+document.addEventListener("visibilitychange", () => {
+	if (!document.hidden && Date.now() - Ver.at > 60e3) Ver.look();
+});
+setInterval(() => document.hidden || Ver.look(), 30 * 60e3);
+/* the page may have come from the kept copy (weak connection): asked once the start is over */
+setTimeout(() => Ver.look(), 8e3);
+/* ================= home screen =================
+   Offered on the reward card of the first finished session and once more on another day; never inside the installed app. Chrome and Android show their own prompt (pwaEv).
+   On iPhone and iPad the app on the home screen begins empty (its storage is its own), so the steps start with a copy of the backup and end with putting it back; Install.first() offers that on its first screen. */
+Object.assign(I18N.ja, {
+	insOffer: "ホーム画面に追加すると、アプリのようにすぐ開けます。",
+	insOfferPc: "アプリとして追加すると、すぐに開けます。",
+	insHow: "やり方を見る",
+	insDone: "追加しました。つぎからは、そこから開けます。",
+	insLater: "「せってい」から、いつでも追加できます。",
+	insP: "ホーム画面のアプリは、はじめは空です。記録をコピーして持っていきます。",
+	ins1: "いまの記録をコピーします。",
+	ins1ok: "コピーしました。はりつけるまで、ほかの文字はコピーしないでください。",
+	ins2: "共有ボタンをおします。画面の下か右上、または「…」の中にあります。",
+	ins3: "「ホーム画面に追加」をえらんで、「追加」をおします。",
+	ins4: "ホーム画面のFocusfamilyを開きます。「バックアップから戻す」をえらんで、はりつけます。",
+	insFr: "友だちとグループは、ホーム画面のアプリでもう一度つなぎます。",
+	insOld: "ブラウザで使っていた記録を、ここに戻せます。"
+});
 let pwaEv = null;
 addEventListener("beforeinstallprompt", e => {
 	e.preventDefault();
 	pwaEv = e;
+});
+const Install = {
+	on: matchMedia("(display-mode: standalone)").matches || navigator.standalone === true,
+	/* a browser on iPhone or iPad that has 「ホーム画面に追加」 (not the small browsers inside other apps) */
+	ios:
+		(/iP(hone|ad|od)/.test(navigator.userAgent) ||
+			(/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1)) &&
+		/Safari\//.test(navigator.userAgent) &&
+		!/Line\/|Instagram|FBA[NV]|Twitter|TikTok|musical_ly|YJApp|GSA\//.test(navigator.userAgent),
+	mates: () => !!(Friends.list?.length || Groups.list?.length),
+	ok(how) {
+		if (P.instOk) return;
+		P.instOk = true;
+		saveP();
+		track("install_ok", {how});
+	},
+	async prompt() {
+		const e = pwaEv;
+		pwaEv = null;
+		e.prompt();
+		return (await e.userChoice).outcome === "accepted";
+	},
+	offer(el) {
+		const day = dayKey(now()),
+			n = P.inst?.n || 0;
+		/* on iPhone friends stay with the browser, so somebody who has some is not talked into it */
+		if (this.on || n >= 2 || P.inst?.d === day || !(pwaEv || (this.ios && !this.mates()))) return;
+		P.inst = {n: n + 1, d: day};
+		saveP();
+		track("install_shown", {how: pwaEv ? "prompt" : "ios", at: "reward"});
+		const d = document.createElement("div");
+		d.className = "bkr";
+		d.innerHTML = `<p role="status">${esc(t(matchMedia("(pointer:coarse)").matches ? "insOffer" : "insOfferPc"))}</p><button type="button" class="btn">${esc(t(pwaEv ? "pwaBtn" : "insHow"))}</button>`;
+		d.querySelector("button").onclick = async () => {
+			if (!pwaEv) return this.steps();
+			const ok = await this.prompt();
+			d.querySelector("p").textContent = t(ok ? "insDone" : "insLater");
+			d.querySelector("button").remove();
+		};
+		el.querySelector(".racts").prepend(d);
+	},
+	steps() {
+		$("insFr").hidden = !this.mates();
+		$("ins1").textContent = t("ins1");
+		$("insCopy").hidden = false;
+		$("inst").showModal();
+	},
+	/* the first screen of the empty app on the home screen */
+	first() {
+		if (this.on) this.ok("open");
+		if (!this.on || P.avatar || sessions.length || !$("cc").open) return;
+		const d = document.createElement("div");
+		d.className = "insold";
+		d.innerHTML = `<p>${esc(t("insOld"))}</p><button type="button" class="btn">${esc(t("bkBack"))}</button>`;
+		d.querySelector("button").onclick = () => Backup.open();
+		$("cc").querySelector(".sh").after(d);
+	}
+};
+addEventListener("appinstalled", () => Install.ok("prompt"));
+$("insCopy").onclick = async () => {
+	const ok = await Backup.copy();
+	$("ins1").textContent = t(ok ? "ins1ok" : "bkNoCopy");
+	if (ok) $("insCopy").hidden = true;
+};
+$("inst").addEventListener("click", e => {
+	if (e.target.closest(".close") || e.target === $("inst")) $("inst").close();
 });
 /* the first visit loads its files before the service worker watches: once the picture stands, it is told which files that were, so that the next visit opens without a connection */
 let filesKept = false;
@@ -21894,36 +22356,34 @@ function keepFiles() {
 	filesKept = true;
 	const tell = async () =>
 		(await navigator.serviceWorker.ready).active?.postMessage({
+			/* every address of this version: what is not in the list belongs to an older one and is thrown away */
+			files: Object.keys(FILES).map(asset),
 			keep: performance
 				.getEntriesByType("resource")
 				.map(e => e.name)
 				.filter(u => u.startsWith(location.origin))
 				/* small signs that the first visit did not show yet */
-				.concat([...GEN_IC].map(n => new URL(`assets/ui/${n}.webp`, location).href))
+				.concat([...GEN_IC].map(n => asset(`assets/ui/${n}.webp`)))
 		});
 	/* at once, because a first visit can be short; and again for what came a little later */
 	tell();
 	setTimeout(tell, 10e3);
 }
 if ("serviceWorker" in navigator && location.protocol !== "file:")
-	addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+	addEventListener("load", () =>
+		navigator.serviceWorker.register("sw.js", {updateViaCache: "none"}).catch(() => {})
+	);
 $("pwaBtn").onclick = async () => {
-	const n = $("pwaNote");
-	if (matchMedia("(display-mode: standalone)").matches) {
-		n.hidden = false;
-		n.textContent = t("pwaAlready");
-		return;
-	}
-	if (pwaEv) {
-		pwaEv.prompt();
-		const r = await pwaEv.userChoice;
-		pwaEv = null;
-		n.hidden = false;
-		n.textContent = t(r.outcome === "accepted" ? "pwaDone" : "pwaLater");
-		return;
-	}
-	n.hidden = false;
-	n.textContent = t(/iPhone|iPad|iPod/.test(navigator.userAgent) ? "pwaIos" : "pwaOther");
+	const n = $("pwaNote"),
+		say = k => {
+			n.hidden = false;
+			n.textContent = t(k);
+		};
+	if (Install.on) return say("pwaAlready");
+	if (pwaEv || Install.ios) track("install_shown", {how: pwaEv ? "prompt" : "ios", at: "prefs"});
+	if (pwaEv) return say((await Install.prompt()) ? "pwaDone" : "pwaLater");
+	if (Install.ios) return Install.steps();
+	say(/iP(hone|ad|od)/.test(navigator.userAgent) ? "pwaIos" : "pwaOther");
 };
 $("strict").onchange = e => {
 	P.strict = e.target.checked;
@@ -22279,6 +22739,7 @@ const Backup = {
 			if (ok) d.querySelector("button").remove();
 		};
 		el.querySelector(".racts").prepend(d);
+		return true;
 	},
 	/* ----- putting one back ----- */
 	got: null,
@@ -22369,6 +22830,7 @@ const Backup = {
 			next.prefs = Object.assign(next.prefs, {
 				id: P.id,
 				birth: P.birth,
+				instOk: P.instOk,
 				lang: "ja",
 				seat: -1,
 				solo: false,
@@ -23435,7 +23897,7 @@ $("ccOk").onclick = async () => {
 	else if (Map3D.destroy) {
 		Map3D.destroy();
 		Map3D.destroy = null;
-		await build3D();
+		await draw3D();
 	}
 };
 $("ccOk").addEventListener("click", () => guardText("nick"));
@@ -23681,8 +24143,17 @@ wake();
 renderOnb();
 renderAsk();
 if (!P.avatar) openCC();
-track("open", {lang: P.lang, w: innerWidth});
-build3D();
+Install.first();
+track("open", {lang: P.lang, w: innerWidth, v: APP_VER, app: Install.on ? 1 : 0});
+draw3D();
+Oops.up = true;
+/* what went wrong before this point, and at a start that did not get this far */
+{
+	const old = store.get("err0", []);
+	if (old.length) localStorage.removeItem(STORE_PRE + "err0");
+	Oops.send = sendErr;
+	for (const o of old.concat(Oops.list.splice(0))) if (plain(o)) sendErr(o);
+}
 </script>
 </body>
 </html>

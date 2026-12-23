@@ -1,0 +1,38 @@
+/* The addresses of the app's own files carry a short fingerprint of their content (assets/plaza.glb?v=3fa2c1): a changed file has a new
+   address, so nobody sees an old picture or script beside a new page, and an unchanged one is never loaded twice (sw.js).
+   tools/fmt.mjs calls withFiles() for index.html before every commit; it writes
+     - the list FILES in the script (used by asset("assets/…")),
+     - the lines for js/*.js in the import map,
+     - ?v=… behind the addresses in <link rel="preload"> and <link rel="modulepreload">.
+   Letters (assets/fonts), vendor/ and the icons of the home screen keep their plain names. */
+import crypto from "crypto";
+import fs from "fs";
+import path from "path";
+import {fileURLToPath} from "url";
+export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+
+export function files(root = ROOT) {
+	const out = {},
+		walk = dir => {
+			for (const f of fs.readdirSync(path.join(root, dir), {withFileTypes: true}).sort((a, b) => (a.name < b.name ? -1 : 1))) {
+				const p = `${dir}/${f.name}`;
+				if (f.isDirectory()) p === "assets/fonts" || walk(p);
+				else if (/\.(js|json|glb|webp|png)$/.test(f.name) && !/^assets\/icon-/.test(p)) out[p] = crypto.createHash("sha256").update(fs.readFileSync(path.join(root, p))).digest("hex").slice(0, 6);
+			}
+		};
+	for (const d of ["js", "assets", "places"]) walk(d);
+	return out;
+}
+export function withFiles(html, F = files()) {
+	const at = f => `${f}?v=${F[f]}`;
+	if (!/const FILES = \{[^}]*\};/.test(html)) return html;
+	return html
+		.replace(/const FILES = \{[^}]*\};/, () => `const FILES = {\n${Object.entries(F).map(([f, h]) => `\t"${f}": "${h}"`).join(",\n")}\n};`)
+		.replace(/(<script type="importmap">)([\s\S]*?)(<\/script>)/, (_, a, json, z) => {
+			const m = JSON.parse(json);
+			for (const k in m.imports) if (k.startsWith("./js/")) delete m.imports[k];
+			for (const f in F) if (f.startsWith("js/")) m.imports["./" + f] = "./" + at(f);
+			return `${a}\n${JSON.stringify(m, null, "\t")}\n${z}`;
+		})
+		.replace(/<link rel="(?:module)?preload"[^>]*>/g, l => l.replace(/href="([^"?]+)(?:\?v=\w+)?"/, (all, f) => (F[f] ? `href="${at(f)}"` : all)));
+}

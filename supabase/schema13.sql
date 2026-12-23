@@ -143,9 +143,9 @@ language sql stable security definer set search_path = public as $$
   select _friends(p_who, p_viewer) and exists (select 1 from people where user_id = p_who and show_room);
 $$;
 
--- だれにでも見せてよい科目の名前か（よくある科目だけ。数学Ⅱ・B のような番号は付いていてよい）
+-- だれにでも見せてよい科目の名前か（よくある科目だけ。数学Ⅱ・B のような番号は付いていてよい）。tick が1人ずつ呼ぶので、表を使わない・設定も変えない軽い関数にする
 create or replace function public._subject_plain(p text) returns boolean
-language sql immutable set search_path = public as $$
+language sql immutable as $$
   select coalesce(btrim(p) ~ ('^(英語|英語（リーディング）|英語（リスニング）|リーディング|リスニング|英単語|英文法|英作文|英会話|数学|算数|国語|現代文|現代の国語|言語文化|古文|漢文|古典|漢字|作文|小論文|理科|物理|物理基礎|化学|化学基礎|生物|生物基礎|地学|地学基礎'
     || '|理科（第[12１２]解答科目）|社会|歴史|歴史総合|日本史|日本史探究|世界史|世界史探究|地理|地理総合|地理探究|公民|公共|倫理|政治・経済|政治経済|政経|現代社会|公共・倫理・政経|地理歴史|地理歴史・公民|地理歴史・公民（第[12１２]解|地理歴史・公民（第[12１２]解答科目）'
     || '|情報|情報Ⅰ|情報[I1]|音楽|美術|書道|技術|家庭科|技術家庭|保健体育|体育|道徳|総合|面接|簿記|TOEIC|TOEFL|英検|漢検|数検|宅建|基本情報|ITパスポート|資格|プログラミング'

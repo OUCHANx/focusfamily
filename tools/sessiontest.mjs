@@ -6,7 +6,10 @@
    d  reward card: stays, its main button starts the next session during the break; the invitation after a break stays and works
    e  おわる: at once under 60 s; after that the first press arms, the second ends, and the armed state goes away after 4 s (also by keyboard)
    f  standing up during a session: どこへ行く？ says the session is recorded up to now and ended, with the minutes; no browser dialog
-   g  phone Back: closes the top dialog / sheet and stays in the app; the app's own page changes still work; Back is never a dead press */
+   g  phone Back: closes the top dialog / sheet and stays in the app; the app's own page changes still work; Back is never a dead press
+   h  end signal: chime + vibration at the end of a session and of a break, the dim screen wakes, おわりの音 off is silent, the notification question only after the student's tap,
+      a notification only while the page is hidden, and a page that was frozen past the end handles it at once
+   (h-n use stand-ins for sound, vibration, notifications, the screen wake lock and a hidden page: see STUB) */
 import {chromium} from 'playwright-core';import http from 'http';import fs from 'fs';import path from 'path';import {fileURLToPath} from 'url';
 const ROOT=process.env.ROOT||path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),OUT=process.argv[2]||path.join(ROOT,'tools','shots','session');fs.mkdirSync(OUT,{recursive:true});
 const ONLY=(process.env.ONLY||'').split(',').filter(Boolean),on=k=>!ONLY.length||ONLY.includes(k);
@@ -19,10 +22,13 @@ const W=ms=>new Promise(r=>setTimeout(r,ms));let fail=0;const ok=(n,c,x='')=>{if
 const PHONES=[[390,844],[390,664],[360,640],[320,568],[844,390]];
 /* a student who has used the app before and whose seat is restored on load (prefs.onboarded=false gives the first visit with the coach card) */
 async function open(prefs={},opt={}){
-  const {clock,first,...copt}=opt;const ctx=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true,locale:'ja-JP',timezoneId:'Asia/Tokyo',...copt});
+  const {clock,first,stub,fix,...copt}=opt;const ctx=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true,locale:'ja-JP',timezoneId:'Asia/Tokyo',...copt});
   await ctx.addInitScript(pr=>{if(!/^http/.test(location.protocol)||localStorage.getItem('focusfamily.v1.prefs'))return;const now=Date.now();
     localStorage.setItem('focusfamily.v1.prefs',JSON.stringify(Object.assign({nick:'テスト',onboarded:true,avatar:{hair:1,hc:3,skin:0},color:'#7a2f3a',city:false,map:'grand',seat:5,hintN:9,closetOpen:true,lp:true,dim:false},pr)));
     localStorage.setItem('focusfamily.v1.sessions',JSON.stringify([{id:'s0',start:now-864e5-36e5,end:now-864e5,min:30,subj:'',subjName:'英語',cat:'lang',memo:'',mode:25,pauses:0,pausedMin:0,leaves:0,seat:3,map:'grand'}]))},prefs);
+  if(fix)await ctx.addInitScript(f=>{if(!/^http/.test(location.protocol)||sessionStorage.getItem('fixed'))return;sessionStorage.setItem('fixed','1');const now=Date.now();
+    for(const [k,v] of Object.entries(f)){if(k==='timer')for(const x of ['start','seg','hb','pauseAt','hiddenAt','bStart','breakEnd'])if(typeof v[x]==='number')v[x]+=now;localStorage.setItem('focusfamily.v1.'+k,JSON.stringify(v))}},fix);
+  if(stub)await ctx.addInitScript(STUB,stub===true?{}:stub);
   const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message+' @ '+String(e.stack).split('\n').slice(1,3).join(' / ').slice(0,200)));p.on('dialog',d=>{errs.push('browser dialog: '+d.message());d.accept()});
   if(opt.clock)await p.clock.install();
   await p.goto(URL0+'#room');
@@ -30,6 +36,17 @@ async function open(prefs={},opt={}){
   await p.waitForFunction(()=>document.getElementById('loading')?.hidden!==false&&!document.getElementById('sessBar').hidden,null,{timeout:60e3}).catch(()=>{});await W(1500);
   await p.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));
   return{ctx,p,errs}}
+/* stand-ins that count what the app asks the device to do: window.__t = {osc: sound notes made, vib: vibrations, ntf: notifications, ask: permission questions, wl: wake lock requests / releases / held now}.
+   window.__hide(true|false) makes the page hidden or visible the way a phone does (the browser lets go of the wake lock when the page hides). o.perm / o.grant: notification permission now / after asking; o.wl=false: no wake lock in this browser. */
+function STUB(o){if(!/^http/.test(location.protocol))return;const T=window.__t={osc:0,vib:[],ntf:[],ask:0,wl:{req:0,rel:0,held:0}};
+  const C=window.AudioContext||window.webkitAudioContext;if(C){const f=C.prototype.createOscillator;C.prototype.createOscillator=function(){T.osc++;return f.call(this)}}
+  Object.defineProperty(Navigator.prototype,'vibrate',{configurable:true,value(p){T.vib.push(p);return true}});
+  class N{constructor(t,x){T.ntf.push({t,body:x&&x.body})}static requestPermission(){T.ask++;N.permission=o.grant||'granted';return Promise.resolve(N.permission)}}N.permission=o.perm||'default';window.Notification=N;
+  const live=new Set();
+  if(o.wl===false)delete Navigator.prototype.wakeLock;
+  else Object.defineProperty(Navigator.prototype,'wakeLock',{configurable:true,get:()=>({request(){T.wl.req++;if(document.hidden||o.wl==='fail')return Promise.reject(new DOMException('no','NotAllowedError'));const s=new EventTarget();s.released=false;s.release=()=>{if(!s.released){s.released=true;live.delete(s);T.wl.rel++;T.wl.held=live.size;s.dispatchEvent(new Event('release'))}return Promise.resolve()};live.add(s);T.wl.held=live.size;return Promise.resolve(s)}})});
+  window.__hide=h=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>h});Object.defineProperty(document,'visibilityState',{configurable:true,get:()=>h?'hidden':'visible'});
+    const ev=()=>document.dispatchEvent(new Event('visibilitychange'));if(h&&o.evFirst)ev();if(h)for(const s of [...live])s.release();if(!h||!o.evFirst)ev()}}
 /* a real tap; a tap that something else swallows is a failure */
 const tap=async(p,sel)=>{try{await p.locator(sel).first().click({timeout:6000});return true}catch(e){console.log('     tap failed:',sel,String(e.message).split('\n').slice(0,4).join(' / ').slice(0,300));return false}};
 /* the element is inside the screen and is the top thing at its own centre */
@@ -115,4 +132,46 @@ if(on('g')){const {ctx,p,errs}=await open({});const s=()=>nav(p),back=()=>goBack
   /* first visit: the character creator must not be skipped with Back, and Back must not be trapped */
   {const {ctx,p,errs}=await open({avatar:null,nick:'',city:true,seat:-1},{first:true});x=await nav(p);ok('g: first visit shows the character creator',x.dlg==='cc',JSON.stringify(x));
    x=await goBack(p);ok('g: Back does not skip the creator',x.app&&x.dlg==='cc',JSON.stringify(x));x=await goBack(p);ok('g: a second Back leaves',!x.app,JSON.stringify(x));await ctx.close()}}
+/* ---------- step 2: the truth of a session and its end ---------- */
+const QUIET={music:{grand:'off',town:'off',my:'off'}};   /* no tune, so every sound note counted is the chime */
+const T=p=>p.evaluate(()=>{const $=x=>document.getElementById(x);return{...JSON.parse(JSON.stringify(window.__t)),sleep:!$('sleep').hidden,phaseTxt:$('phase').textContent,msg:$('msg').textContent,hidden:document.hidden}});
+const prefsOf=p=>p.evaluate(()=>JSON.parse(localStorage.getItem('focusfamily.v1.prefs')));
+/* start a session from wherever the timer panel is (folded, setup closed, invitation open) */
+const begin2=async p=>{await p.evaluate(()=>{document.getElementById('reward').hidden=true});const v=i=>p.evaluate(i=>{const e=document.getElementById(i);return !!e&&!e.hidden&&e.getBoundingClientRect().width>0},i);
+  if(!await v('b-start')){if(await v('b-sess'))await tap(p,'#b-sess');else await tap(p,'#m-timer');await W(800)}const r=await tap(p,'#b-start');await W(900);return r&&(await st(p)).phase==='focus'};
+const toPage=async(p,h)=>{await p.evaluate(h=>{document.getElementById('reward').hidden=true;location.hash=h},h);await W(700)};
+if(on('h')){const {ctx,p,errs}=await open({...QUIET,dim:true},{clock:true,stub:true});
+  let x=await T(p);ok('h: nothing asks for notification permission on load',x.ask===0,JSON.stringify(x));
+  ok('h: session starts',await begin(p)&&(await st(p)).phase==='focus');
+  await ff(p,2);x=await T(p);ok('h: after 60 s untouched the dim screen shows and nothing has rung',x.sleep&&x.osc===0&&x.vib.length===0,JSON.stringify(x));
+  await ff(p,24);x=await T(p);let s=await st(p);
+  ok('h: at the end the chime plays and the phone vibrates once',x.osc>=4&&x.vib.length===1,JSON.stringify(x));
+  ok('h: the dim screen is gone, the reward card shows and nothing says 集中中',!x.sleep&&s.reward&&s.phase==='break'&&x.phaseTxt!=='集中中',JSON.stringify({x,s}));
+  ok('h: no notification without the setting',x.ntf.length===0);
+  const o1=x.osc;await tap(p,'#rwRest');await ff(p,6);x=await T(p);s=await st(p);
+  ok('h: the end of the break rings (softer) and vibrates too',s.phase==='idle'&&x.osc>=o1+2&&x.vib.length===2,JSON.stringify({x,s}));
+  /* settings: おわりの音 off, notification on (the question comes only now) */
+  await toPage(p,'#prefs');ok('h: おわりの音 is on by default and can be tapped',await p.evaluate(()=>document.getElementById('endSnd').checked)&&await tap(p,'#endSnd'));await W(300);
+  ok('h: おわりを通知でしらせる can be tapped',await tap(p,'#endNtf'));await W(500);x=await T(p);let pr=await prefsOf(p);
+  ok('h: the permission question came once, after the tap, and both settings are saved',x.ask===1&&pr.endNtf===true&&pr.endSnd===false,JSON.stringify({ask:x.ask,endNtf:pr.endNtf,endSnd:pr.endSnd}));
+  await p.screenshot({path:path.join(OUT,'prefs-end.png')});
+  const sw=await p.evaluate(()=>['endSnd','endNtf'].map(i=>{const r=document.getElementById(i).closest('.row').getBoundingClientRect();return Math.round(r.height)}));ok('h: both rows are at least 44 px high',sw.every(v=>v>=44),JSON.stringify(sw));
+  await toPage(p,'#room');const o2=x.osc;ok('h: next session starts',await begin2(p));
+  await p.evaluate(()=>window.__hide(true));await ff(p,26);x=await T(p);s=await st(p);
+  ok('h: hidden page: the end is still handled at its time, with one notification that names the minutes',s.phase==='break'&&x.ntf.length===1&&/25分/.test(x.ntf[0].body)&&x.ntf[0].t==='Focusfamily',JSON.stringify({x,s}));
+  ok('h: with おわりの音 off there is no chime, the vibration stays',x.osc===o2&&x.vib.length===3,JSON.stringify(x));
+  await p.evaluate(()=>window.__hide(false));await W(600);
+  /* frozen page: the clock jumps past the end without any timer running, then the page comes back */
+  await toPage(p,'#prefs');await tap(p,'#endSnd');await W(300);await toPage(p,'#room');x=await T(p);const o3=x.osc,v3=x.vib.length;
+  await unfold(p);ok('h: third session starts',await tap(p,'#b-skip')&&(await W(500),await begin2(p)));
+  await ff(p,2);await p.evaluate(()=>window.__hide(true));await W(300);const n3=(await st(p)).n;
+  await p.clock.setSystemTime(await p.evaluate(()=>Date.now()+40*60e3));await W(400);s=await st(p);ok('h: frozen: nothing happens while frozen',s.phase==='focus'&&s.n===n3,JSON.stringify(s));
+  await p.evaluate(()=>window.__hide(false));await W(1200);x=await T(p);s=await st(p);
+  ok('h: frozen page comes back after the end: recorded 25 min at once, chime, vibration, reward card, no dim screen',s.phase==='break'&&s.n===n3+1&&s.lastMin===25&&s.reward&&!x.sleep&&x.osc>=o3+4&&x.vib.length===v3+1,JSON.stringify({x,s}));
+  ok('h: no script errors, no browser dialogs',!errs.length,errs.join(' | '));await ctx.close();
+  /* permission refused: one line says so and the switch goes back */
+  {const {ctx,p,errs}=await open(QUIET,{stub:{grant:'denied'}});await toPage(p,'#prefs');await tap(p,'#endNtf');await W(600);
+   const d=await p.evaluate(()=>{const n=document.getElementById('ntfNote');return{on:document.getElementById('endNtf').checked,note:n.hidden?'':n.textContent,saved:!!JSON.parse(localStorage.getItem('focusfamily.v1.prefs')).endNtf}});
+   ok('h: permission refused: the switch goes back and one line says so',!d.on&&!d.saved&&/通知がゆるされていません/.test(d.note),JSON.stringify(d));await p.screenshot({path:path.join(OUT,'prefs-denied.png')});
+   ok('h: refused: no script errors',!errs.length,errs.join(' | '));await ctx.close()}}
 await b.close();srv.close();console.log(fail?`\n${fail} check(s) FAILED`:'\nall checks passed');process.exit(fail?1:0);

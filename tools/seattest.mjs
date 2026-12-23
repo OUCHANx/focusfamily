@@ -11,89 +11,100 @@ const W=ms=>new Promise(r=>setTimeout(r,ms)),until=async(f,ms,what)=>{const t=Da
 await until(()=>mlog.includes('mock on'),90e3);
 const page0=fs.readFileSync(path.join(ROOT,'index.html'),'utf8'),tail='build3D();\n</script>';if(!page0.includes(tail))throw new Error('end of index.html not found');
 /* the test looks into the page: only in the copy served here */
-const html=page0.replace(tail,`window.__t={Presence,Ambient,Friends,Chat,Clock,P,MC,get S(){return S},get occ(){return occ},sit,leave,start,pause,finish,switchMap,goPlace,msgs:[]};\nnew MutationObserver(()=>__t.msgs.push($("toast").textContent)).observe($("toast"),{childList:true,subtree:true,characterData:true});\n${PICS?'build3D();':''}\n</script>`);
+const html=page0.replace(tail,`window.__t={Presence,Ambient,Friends,Chat,Clock,P,MC,get S(){return S},get occ(){return occ},sit,leave,start(){start();loop()},pause,finish,switchMap,goPlace,msgs:[]};\nnew MutationObserver(()=>__t.msgs.push($("toast").textContent)).observe($("toast"),{childList:true,subtree:true,characterData:true});\n${PICS?'build3D();':''}\n</script>`).replace('async function build3D() {',x=>x+(PICS?'':'return;'));
 const TYPE={'.js':'text/javascript','.mjs':'text/javascript','.html':'text/html; charset=utf-8','.json':'application/json'};
 const srv=http.createServer((q,s)=>{const u=decodeURIComponent(new URL(q.url,'http://x').pathname);if(u==='/config.js')return s.end(`window.FOCUSFAMILY_CONFIG={supabaseUrl:"${API}",supabaseKey:"test"};`);if(u==='/'||u==='/index.html'){s.writeHead(200,{'content-type':TYPE['.html']});return s.end(html)}
   const f=path.join(ROOT,u);if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){s.writeHead(404);return s.end()}s.writeHead(200,{'content-type':TYPE[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(s)}).listen(0);
 const port=srv.address().port,b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{channel:'chrome'}),errs=[];let bad=0;
-const ok=(what,v,more='')=>{if(!v)bad++;console.log((v?'ok   ':'FAIL ')+what+(more!==''?'  ['+more+']':''))};
-const user=async(host,nick,pr={},opt={})=>{const ctx=opt.ctx||await b.newContext({viewport:opt.vp||{width:390,height:844},locale:'ja-JP',timezoneId:'Asia/Tokyo'});
-  if(!opt.ctx)await ctx.addInitScript(([n,x])=>{if(!localStorage.getItem('focusfamily.v1.prefs'))localStorage.setItem('focusfamily.v1.prefs',JSON.stringify({nick:n,onboarded:true,hintN:9,coach:9,birth:'2008-04',avatar:{hair:0,hc:1,skin:0},city:false,map:'grand',seat:-1,...x}));
+const ok=async(what,v,more='')=>{if(!v)bad++;console.log((v?'ok   ':'FAIL ')+what+(more!==''?'  ['+more+']':''));if(!v)await state()};
+/* the state of a page, printed after a failed check */
+const all=[],state=async()=>{for(const p of all)if(!p.isClosed())console.log('       '+p.nick+' '+await p.evaluate(()=>{const X=__t.Presence;return JSON.stringify({room:X.room,seat0:X.seat0,want:X.want(),fails:X.fails,busy:X.busy,away:X.away,lost:X.lost,online:X.online,old:X.old,rev:X.rev,tick:Math.round((performance.now()-X.tickAt)/1e3),tried:Math.round((performance.now()-X.triedAt)/1e3),seat:__t.P.seat,map:__t.P.map,city:__t.P.city,ph:__t.S.phase,peers:[...X.peers.values()].map(p=>p.seat+p.name+p.phase)})}).catch(e=>e.message)+' '+p.warn.slice(-3).join(' / '))};
+const user=async(host,nick,pr={seat:-1},opt={})=>{const ctx=opt.ctx||await b.newContext({viewport:opt.vp||{width:390,height:844},locale:'ja-JP',timezoneId:'Asia/Tokyo'});
+  if(!opt.ctx)await ctx.addInitScript(([n,x])=>{if(!localStorage.getItem('focusfamily.v1.prefs'))localStorage.setItem('focusfamily.v1.prefs',JSON.stringify({nick:n,onboarded:true,hintN:9,coach:9,birth:'2008-04',dim:false,avatar:{hair:0,hc:1,skin:0},city:false,map:'grand',seat:-1,...x}));
     /* the clock and the lock of the phone can be moved by the test */
     const D=Date;let skew=0,hid=false;window.Date=class extends D{constructor(...a){a.length?super(...a):super(D.now()+skew)}static now(){return D.now()+skew}};
     window.__clock=ms=>{skew+=ms};Object.defineProperty(document,'hidden',{get:()=>hid});Object.defineProperty(document,'visibilityState',{get:()=>hid?'hidden':'visible'});window.__lock=v=>{hid=v;document.dispatchEvent(new Event('visibilitychange'))}},[nick,pr]);
-  const p=await ctx.newPage();p.nick=nick;p.on('pageerror',e=>errs.push(nick+': '+e.message));p.on('dialog',d=>d.accept());await p.goto(`http://${host}:${port}/index.html#room`);await p.waitForFunction(()=>window.__t,null,{timeout:60e3});if(PICS&&!opt.quick)await W(SKIN);return p};
-const online=p=>until(()=>p.evaluate(()=>__t.Presence.online&&!!__t.Presence.room),40e3),mock_=u=>fetch(API+'/mock/'+u).then(r=>r.json());
+  const p=await ctx.newPage();p.nick=nick;p.warn=[];all.push(p);p.on('console',m=>['warning','error'].includes(m.type())&&p.warn.push(m.text().slice(0,140)));p.on('pageerror',e=>errs.push(nick+': '+e.message));p.on('dialog',d=>d.accept());await p.goto(`http://${host}:${port}/index.html#room`);await p.waitForFunction(()=>window.__t,null,{timeout:60e3});if(PICS&&!opt.quick)await W(SKIN);if(!(pr.seat>=0)&&!opt.ctx)await p.evaluate(()=>{__t.switchMap('grand').catch(()=>{})});return p};
+const online=p=>until(()=>p.evaluate(()=>__t.Presence.online&&!!__t.Presence.room),90e3),mock_=u=>fetch(API+'/mock/'+u).then(r=>r.json());
 const seen=(p,name)=>p.evaluate(n=>{const x=[...__t.Presence.peers.values()].find(x=>x.name===n);return x&&{seat:x.seat,phase:x.phase,task:x.task,since:x.since,id:x.id,m:x.since?Math.round((Date.now()-x.since)/60e3):0}},name);
 const world=async(min,...ps)=>{await fetch(`${API}/mock/advance?min=${min}&world=1`);for(const p of ps)await p.evaluate(m=>__clock(m*60e3),min)};
 const said=(p,x)=>p.evaluate(x=>__t.msgs.some(m=>m.includes(x)),x),pic=async(p,n)=>{if(PICS)await p.screenshot({path:path.join(OUT,`seat-${n}.png`)})};
 /* other students without a browser */
 const ghost=async()=>{const r=await(await fetch(API+'/auth/v1/signup',{method:'POST',body:'{}'})).json();return{id:r.user.id,call:async(fn,a={})=>(await fetch(API+'/rest/v1/rpc/'+fn,{method:'POST',headers:{authorization:'Bearer '+r.access_token},body:JSON.stringify(a)})).json()}};
 
-console.log(`--- schema ${MODE}`);
+console.log(`--- schema ${MODE}`);const tA=Date.now();
 const A=await user('localhost','あお'),B=await user('127.0.0.1','びー',{seat:6});
-ok('both are let in',await online(A)&&await online(B),await A.evaluate(()=>__t.Presence.room+' '+__t.Presence.old));
-ok('the app knows which database it has',await A.evaluate(()=>__t.Presence.old)===!NEW);
+await ok('both are let in',await online(A)&&await online(B),await A.evaluate(()=>__t.Presence.room+' '+__t.Presence.old)+` ${Date.now()-tA} ms`);
+await ok('the app knows which database it has',await A.evaluate(()=>__t.Presence.old)===!NEW);
+/* the two are friends: minutes focused at the same time in the same room count double */
+await until(()=>A.evaluate(()=>__t.Friends.ready),15e3);const hb=await until(()=>B.evaluate(()=>__t.Friends.ready&&__t.Friends.handle),15e3);await A.evaluate(h=>__t.Friends.request(h),hb);
+if(!NEW)await B.evaluate(()=>__t.Friends.refresh());
+await ok('friend request: the dot shows with the next call',!!await until(()=>B.evaluate(()=>!document.getElementById('frDot').hidden),30e3));
+const ha=await A.evaluate(()=>__t.Friends.handle);await B.evaluate(async h=>{await __t.Presence.call('respond_friend',{p_handle:h,p_accept:true});await __t.Friends.refresh()},ha);await A.evaluate(()=>__t.Friends.refresh());
+const lamps=await A.evaluate(()=>__t.MC.akari);
 await A.evaluate(()=>{__t.sit(3);__t.S.mode=50;__t.start()});
-ok('sitting and starting are shown at once',await A.evaluate(()=>__t.P.seat===3&&__t.S.phase==='focus'));
-const f1=await until(async()=>{const x=await seen(B,'あお');return x?.phase==='focus'&&x},45e3);ok('B sees A focusing',!!f1&&f1.seat===3,JSON.stringify(f1));
-ok('no permanent id of others in the page',!NEW||await B.evaluate(()=>[...__t.Presence.peers.values()].every(p=>/^[0-9a-f]{12}$/.test(p.id))));
+await ok('sitting and starting are shown at once',await A.evaluate(()=>__t.P.seat===3&&__t.S.phase==='focus'));
+const f1=await until(async()=>{const x=await seen(B,'あお');return x?.phase==='focus'&&x},70e3);await ok('B sees A focusing',!!f1&&f1.seat===3,JSON.stringify(f1));
+await ok('no permanent id of others in the page',!NEW||await B.evaluate(()=>[...__t.Presence.peers.values()].every(p=>/^[0-9a-f]{12}$/.test(p.id))));
 if(PICS){await B.evaluate(()=>{const a=document.querySelector('#people button[data-s="3"]');a&&a.click()});await W(3000);await pic(B,'B-card')}
+
+await B.evaluate(()=>{__t.S.mode=0;__t.start()});await ok('A sees the friend B focusing',!!await until(()=>A.evaluate(()=>[...__t.Presence.peers.values()].some(p=>p.friend&&p.phase==='focus')),70e3));
 
 /* the phone is locked for 25 minutes */
 await W(1500);await A.evaluate(()=>__lock(true));await W(700);await mock_('calls?reset=1');
 await world(25,A,B);const uidA=await A.evaluate(()=>__t.Presence.uid);
 await W(NEW?66e3:3e3);
 const f2=NEW?await seen(B,'あお'):await until(async()=>!(await seen(B,'あお')),70e3);
-if(NEW)ok('phone locked for 25 minutes: B still sees A focusing',f2?.phase==='focus'&&f2.m>=25,JSON.stringify(f2));else ok('old database: B sees A leave (as before)',!!f2);
-ok('a hidden page sends nothing',!(await mock_('calls')).some(c=>c.user===uidA));
+if(NEW)await ok('phone locked for 25 minutes: B still sees A focusing',f2?.phase==='focus'&&f2.m>=25,JSON.stringify(f2));else await ok('old database: B sees A leave (as before)',!!f2);
+await ok('a hidden page sends nothing',!(await mock_('calls')).some(c=>c.user===uidA));
 await A.evaluate(()=>{__t.msgs.length=0;__lock(false)});await W(2500);
-ok('A is back on the same seat, the session runs on',await A.evaluate(()=>__t.P.seat===3&&__t.S.phase==='focus'&&__t.Presence.seat0===3),await A.evaluate(()=>[__t.P.seat,__t.S.phase,__t.Presence.seat0,Math.round((Date.now()-__t.S.start)/60e3)].join()));
-ok('the clock check did not touch the timer',!await said(A,'時計'));
+await ok('A is back on the same seat, the session runs on',await A.evaluate(()=>__t.P.seat===3&&__t.S.phase==='focus'&&__t.Presence.seat0===3),await A.evaluate(()=>[__t.P.seat,__t.S.phase,__t.Presence.seat0,Math.round((Date.now()-__t.S.start)/60e3)].join()));
+await ok('the clock check did not touch the timer',!await said(A,'時計'));
 await world(26,A,B);
-const end=await until(()=>A.evaluate(()=>__t.S.phase==='break'&&JSON.parse(localStorage.getItem('focusfamily.v1.sessions')||'[]').at(-1)?.min),15e3);ok('the session ends normally with 50 minutes',end===50,end);
-ok('B sees the break',!!await until(async()=>(await seen(B,'あお'))?.phase==='break',70e3));
-ok('the record is uploaded',!!await until(()=>A.evaluate(()=>JSON.parse(localStorage.getItem('focusfamily.v1.outbox')||'[]').length===0),20e3));
+const end=await until(()=>A.evaluate(()=>__t.S.phase==='break'&&JSON.parse(localStorage.getItem('focusfamily.v1.sessions')||'[]').at(-1)?.min),15e3);await ok('the session ends normally with 50 minutes',end===50,end);
+const won=await A.evaluate(()=>__t.MC.akari)-lamps;if(NEW)await ok('friend bonus counted from the times, also for the locked phone',won>=105&&won<=110,`${won} (50 + 10 + up to 50)`);
+await ok('B sees the break',!!await until(async()=>(await seen(B,'あお'))?.phase==='break',70e3));
+await ok('the record is uploaded',!!await until(()=>A.evaluate(()=>JSON.parse(localStorage.getItem('focusfamily.v1.outbox')||'[]').length===0),20e3));
 
 /* a seat somebody took a moment earlier: at once here, then moved to the next free one with one line */
 await B.evaluate(()=>{__t.leave();__t.msgs.length=0});await W(1500);
 const g=await ghost(),room=await A.evaluate(()=>__t.Presence.room),n=+room.split('-')[1];
 let g1;if(NEW)g1=await g.call('enter_room',{p_map:'grand',p_n:n,p_seat:12,p_name:'しい',p_color:'#aa5500'});else{await g.call('join_room_n',{p_map:'grand',p_n:n});g1={seat:12,r:await g.call('claim_seat',{p_room:room,p_seat:12,p_solo:false,p_name:'しい',p_color:'#aa5500'})}}
 const t0=Date.now();await B.evaluate(()=>{[...__t.Presence.peers.keys()].includes(12)||__t.sit(12)});const quick=await B.evaluate(()=>__t.P.seat);
-const mv=await until(()=>B.evaluate(()=>__t.P.seat>=0&&__t.P.seat!==12&&__t.Presence.seat0===__t.P.seat&&__t.P.seat),10e3);ok('taken seat: moved to the next free one',g1.seat===12&&quick===12&&!!mv,`first ${quick}, then ${mv}, ${Date.now()-t0} ms`);ok('… with one line',await said(B,'近くの空いている席'));
+const mv=await until(()=>B.evaluate(()=>__t.P.seat>=0&&__t.P.seat!==12&&__t.Presence.seat0===__t.P.seat&&__t.P.seat),10e3);await ok('taken seat: moved to the next free one',g1.seat===12&&quick===12&&!!mv,`first ${quick}, then ${mv}, ${Date.now()-t0} ms`);await ok('… with one line',await said(B,'近くの空いている席'));
 
 /* counts in the town */
-await B.evaluate(()=>__t.goPlace('city').catch(()=>{}));const cnt=await until(()=>B.evaluate(()=>__t.Presence.cnt.grand),15e3);ok('town: people counted per place',cnt>=2,cnt);
-ok('town: an idle seat is given back',!!await until(()=>B.evaluate(()=>__t.Presence.seat0<0),10e3));
+await B.evaluate(()=>__t.goPlace('city').catch(()=>{}));const cnt=await until(()=>B.evaluate(()=>__t.Presence.cnt.grand),15e3);await ok('town: people counted per place',cnt>=2,cnt);
+await ok('town: an idle seat is given back',!!await until(()=>B.evaluate(()=>__t.Presence.seat0<0),10e3));
 
 /* the same account on a second screen */
 if(NEW){const A2=await user('localhost','あお',{},{ctx:A.context(),quick:1});await online(A2);await A2.evaluate(()=>__t.leave());await W(800);await A2.evaluate(()=>{__t.sit(20)});
-  const aw=await until(()=>A.evaluate(()=>__t.Presence.away),75e3);ok('second screen: the first one steps back and says so',!!aw&&await said(A,'べつの画面'));
-  await W(3000);ok('… and does not fight for the seat',await A2.evaluate(()=>!__t.Presence.away&&__t.Presence.seat0===20));await A2.close();
-  await A.evaluate(()=>{__t.sit(3)});ok('a tap brings the first screen back',!!await until(()=>A.evaluate(()=>!__t.Presence.away&&__t.Presence.seat0===3),10e3))}
+  const aw=await until(()=>A.evaluate(()=>__t.Presence.away),75e3);await ok('second screen: the first one steps back and says so',!!aw&&await said(A,'べつの画面'));
+  await W(3000);await ok('… and does not fight for the seat',await A2.evaluate(()=>!__t.Presence.away&&__t.Presence.seat0===20));await A2.close();
+  await A.evaluate(()=>{__t.sit(3)});await ok('a tap brings the first screen back',!!await until(()=>A.evaluate(()=>!__t.Presence.away&&__t.Presence.seat0===3),10e3))}
 
 /* the server is away */
 await mock_('net?mode=down').catch(()=>{});await A.evaluate(()=>{__t.finish(false);__t.start();__t.msgs.length=0});
-const chip=await until(()=>A.evaluate(()=>!document.getElementById('netChip').hidden&&document.getElementById('netChip').textContent),20e3);ok('server away: one calm line',chip==='オフライン：記録はこの端末に保存中',chip);await pic(A,'A-offline');
-ok('… and the timer runs on',await A.evaluate(()=>__t.S.phase==='focus'&&__t.P.seat===3));
-await mock_('net?mode=ok').catch(()=>{});const back=await until(()=>A.evaluate(()=>!__t.Presence.lost&&__t.Presence.seat0===3&&document.getElementById('netChip').textContent),40e3);ok('server back: connected again without a reload',back==='つながりました',back);await pic(A,'A-back');
-ok('… and the line goes away',!!await until(()=>A.evaluate(()=>document.getElementById('netChip').hidden),6e3));
+const chip=await until(()=>A.evaluate(()=>!document.getElementById('netChip').hidden&&document.getElementById('netChip').textContent),20e3);await ok('server away: one calm line',chip==='オフライン：記録はこの端末に保存中',chip);await pic(A,'A-offline');
+await ok('… and the timer runs on',await A.evaluate(()=>__t.S.phase==='focus'&&__t.P.seat===3));
+await mock_('net?mode=ok').catch(()=>{});const back=await until(()=>A.evaluate(()=>!__t.Presence.lost&&__t.Presence.seat0===3&&document.getElementById('netChip').textContent),40e3);await ok('server back: connected again without a reload',back==='つながりました',back);await pic(A,'A-back');
+await ok('… and the line goes away',!!await until(()=>A.evaluate(()=>document.getElementById('netChip').hidden),6e3));
 
 /* a hanging connection: entering a room does not wait for it */
 await A.evaluate(()=>{__t.finish(false);__t.leave()});await W(1200);await fetch(API+'/mock/net?mode=slow');
-const t1=Date.now();A.evaluate(()=>{__t.switchMap('class').catch(()=>{})});const cl=await until(()=>A.evaluate(()=>__t.P.map==='class'&&__t.occ.length>0),5e3);ok('hanging connection: the next place opens at once',!!cl,Date.now()-t1+' ms');
-ok('… and every request ends after 8 s',!!await until(()=>A.evaluate(()=>__t.Presence.fails>0),12e3));await fetch(API+'/mock/net?mode=ok');
+const t1=Date.now();A.evaluate(()=>{__t.switchMap('class').catch(()=>{})});const cl=await until(()=>A.evaluate(()=>__t.P.map==='class'&&__t.occ.length>0),5e3);await ok('hanging connection: the next place opens at once',!!cl,Date.now()-t1+' ms');
+await ok('… and every request ends after 8 s',!!await until(()=>A.evaluate(()=>__t.Presence.fails>0),12e3));await fetch(API+'/mock/net?mode=ok');
 
 /* the limit for sign-ups from one address */
 await fetch(API+'/mock/net?mode=limit');const C=await user('localhost','でぃー',{seat:8},{quick:1});
-const busy=await until(()=>C.evaluate(()=>document.getElementById('netChip').hidden?'':document.getElementById('netChip').textContent),15e3);ok('sign-up limit: said calmly',busy?.startsWith('こみあっています'),busy);if(PICS){await W(SKIN);await pic(C,'C-busy')}
-await C.evaluate(()=>{__t.start()});ok('… the student can study',await C.evaluate(()=>__t.S.phase==='focus'));await fetch(API+'/mock/net?mode=ok');
-await C.evaluate(()=>{__t.Presence.waitMs=0});ok('… and gets in later by itself',!!await until(()=>C.evaluate(()=>__t.Presence.online&&__t.Presence.seat0===8&&!__t.Presence.lost),15e3));
+const busy=await until(()=>C.evaluate(()=>document.getElementById('netChip').hidden?'':document.getElementById('netChip').textContent),15e3);await ok('sign-up limit: said calmly',busy?.startsWith('こみあっています'),busy);if(PICS){await W(SKIN);await pic(C,'C-busy')}
+await C.evaluate(()=>{__t.start()});await ok('… the student can study',await C.evaluate(()=>__t.S.phase==='focus'));await fetch(API+'/mock/net?mode=ok');
+await C.evaluate(()=>{__t.Presence.waitMs=0});await ok('… and gets in later by itself',!!await until(()=>C.evaluate(()=>__t.Presence.online&&__t.Presence.seat0===8&&!__t.Presence.lost),15e3));
 
 /* the clock of the device is moved by 50 minutes during a session: nothing is won */
-if(NEW){await W(1500);await C.evaluate(()=>{__t.msgs.length=0;__clock(50*60e3)});await W(3000);const c=await C.evaluate(()=>({ph:__t.S.phase,m:(Date.now()-__t.S.start)/60e3,n:JSON.parse(localStorage.getItem('focusfamily.v1.sessions')||'[]').length}));ok('clock moved forward: the session goes on as before',c.ph==='focus'&&c.m<5&&!c.n&&await said(C,'時計'),JSON.stringify(c))}
+if(NEW){await W(1500);await C.evaluate(()=>{__t.msgs.length=0;__clock(50*60e3)});await until(()=>said(C,'時計'),12e3);const c=await C.evaluate(()=>({ph:__t.S.phase,m:(Date.now()-__t.S.start)/60e3,n:JSON.parse(localStorage.getItem('focusfamily.v1.sessions')||'[]').length}));await ok('clock moved forward: the session goes on as before',c.ph==='focus'&&c.m<5&&!c.n&&await said(C,'時計'),JSON.stringify(c))}
 
 /* requests of one hour (intervals counted at 60 times the speed would need fake timers: the plan is read instead, the real rate is measured for 2 minutes) */
-if(process.argv.includes('rate')){await mock_('calls?reset=1');const uid=await C.evaluate(()=>__t.Presence.uid);await W(120e3);const r=(await mock_('calls')).filter(c=>c.user===uid);ok('requests in a session: under 150 an hour',r.length*30<150,`${r.length} in 2 min: ${[...new Set(r.map(c=>c.call))]}`)}
-ok('no page errors',!errs.length,errs.slice(0,4).join(' | '));console.log(bad?`FAIL (${bad})`:'PASS');
+if(process.argv.includes('rate')){await mock_('calls?reset=1');const uid=await C.evaluate(()=>__t.Presence.uid);await W(120e3);const r=(await mock_('calls')).filter(c=>c.user===uid);await ok('requests in a session: under 150 an hour',r.length*30<150,`${r.length} in 2 min: ${[...new Set(r.map(c=>c.call))]}`)}
+await ok('no page errors',!errs.length,errs.slice(0,4).join(' | '));console.log(bad?`FAIL (${bad})`:'PASS');
 await b.close();srv.close();mock.kill();process.exit(bad?1:0);

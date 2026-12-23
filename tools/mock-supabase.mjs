@@ -49,7 +49,7 @@ http.createServer(async(req,res)=>{if(req.method==='OPTIONS')return send(res,204
     const t=u.pathname.match(/^\/rest\/v1\/(\w+)/);
     if(t&&req.method==='POST'){const rows=[].concat(JSON.parse(body||'[]'));if(!rows.length)return send(res,201,[]);const cols=[...new Set(rows.flatMap(Object.keys))].filter(k=>/^\w+$/.test(k)).join(',');
       await asUser(uid,`insert into public.${t[1]}(${cols}) select ${cols} from json_populate_recordset(null::public.${t[1]},$1) on conflict do nothing`,[JSON.stringify(rows)]);return send(res,201,[])}
-    if(t){if(req.method!=='GET')return send(res,201,[]);const conds=[],vals=[];for(const [k,v] of q){if(k==='select'||!/^\w+$/.test(k))continue;const [op,...rest]=v.split('.');vals.push(rest.join('.'));conds.push(`${k} ${op==='gt'?'>':'='} $${vals.length}`)}
+    if(t){if(req.method!=='GET')return send(res,201,[]);const conds=[],vals=[];for(const [k,v] of q){if(k==='select'||!/^\w+$/.test(k))continue;const [op,...rest]=v.split('.');vals.push(skew&&k==='updated_at'?new Date(Date.parse(rest.join('.'))-skew).toISOString():rest.join('.'));conds.push(`${k} ${op==='gt'?'>':'='} $${vals.length}`)}
       const r=await asUser(uid,`select * from public.${t[1]}${conds.length?' where '+conds.join(' and '):''}`,vals);return send(res,200,r.rows)}
     send(res,404,{})}catch(e){console.log('ERR',req.url,e.message);const[st,code]=CODES[e.code]||[400,e.code||'P0001'];send(res,st,{message:e.message,code})}
 }).listen(PORT,()=>console.log(`mock on ${PORT} (${files.at(-1)})`));

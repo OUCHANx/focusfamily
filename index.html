@@ -9138,6 +9138,7 @@ document.addEventListener("visibilitychange", () => {
 let idleT = 0;
 function wake() {
 	$("sleep").hidden = true;
+	Presence.touchAt = performance.now();
 	clearTimeout(idleT);
 	idleT = setTimeout(() => {
 		if (P.dim && myPhase() === "focus" && !document.hidden && !askHold) $("sleep").hidden = false;
@@ -9155,6 +9156,7 @@ const CFG = window.FOCUSFAMILY_CONFIG || window.TOMOSHIBI_CONFIG || {};
 Object.assign(I18N.ja, {
 	m_seatMoved: "その席は先に使われていたので、近くの空いている席に移りました。",
 	m_elsewhere: "べつの画面でこのアプリを使っています。この画面で部屋に入るには、席をえらんでください。",
+	m_elsewhere2: "べつの画面でもこのアプリを使っています。ほかの人には、そちらの席が見えています。",
 	m_moveLimit: "部屋をたくさん移ったので、少しのあいだ、ほかの利用者は見えません。",
 	m_clock: "この端末の時計が変わったので、タイマーを合わせました。",
 	m_boostLate: "友だちといっしょに集中した分、あかりを{n}たしました。",
@@ -9465,9 +9467,10 @@ const Presence = {
 	   has touched the screen for 3 minutes, else 20. In the town 60 for the numbers on the buildings */
 	every() {
 		if (!this.want() || this.away) return 60e3;
-		if (Chat.open && Chat.usable()) return 6e3;
+		const still = performance.now() - this.touchAt;
+		if (Chat.open && Chat.usable() && still < 120e3) return 6e3;
 		if (!$("sleep").hidden) return this.old ? 60e3 : 120e3;
-		return S.phase !== "idle" || performance.now() - this.touchAt > 180e3 ? 60e3 : 20e3;
+		return S.phase !== "idle" || still > 180e3 ? 60e3 : 20e3;
 	},
 	beat() {
 		if (document.hidden || !this.cfg) return;
@@ -9549,6 +9552,7 @@ const Presence = {
 			this.good();
 			if (first) {
 				this.flush();
+				Chat.render();
 				changed();
 			}
 			if (!Friends.ready) Friends.init();
@@ -9788,7 +9792,12 @@ const Presence = {
 			this.room = null;
 			this.seat0 = -1;
 			this.drop();
-			msg("m_elsewhere");
+			if (S.phase === "idle") {
+				P.seat = sel = -1;
+				P.solo = false;
+				Map3D.setEye?.(false);
+			}
+			msg(P.seat < 0 ? "m_elsewhere" : "m_elsewhere2");
 			changed();
 			return false;
 		}
@@ -10285,7 +10294,7 @@ function sit(i) {
 	}
 	const solo = P.solo && SEATS[i].nb.every(j => !occ[j] || occ[j].kind === "sample");
 	/* sit down here at once; Presence claims the seat in the background and moves us to the next free one if somebody was faster */
-	if (P.seat !== i) {
+	if (P.seat !== i || Presence.away) {
 		P.seat = i;
 		P.solo = solo;
 		Presence.seat();

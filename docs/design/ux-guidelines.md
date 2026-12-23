@@ -40,7 +40,7 @@ Every change must keep this flow at most one tap per step.
 - おまかせ and はじめる choose a seat at a long table near real people (`freeSeat`); booths and single seats are only taken by those who choose them.
 - Place chip (top left): the list of places; on top the summary of the town or the room (who is here, free seats, days until the exam, 町へ出る).
 - あかり chip (town and マイホーム, not in study rooms): the store.
-- A running session: the block with the time, nothing else. A tap anywhere, a key or the mouse brings for 4 s: the bar, the chips and above the bar 一時停止 · おわる · やること (list of today, seat, 音楽と環境音). 一時停止: the buttons stay, 再開する is the middle of the bar. 60 s without a touch: the dark picture; one tap leads back. (`tools/calmtest.mjs`)
+- A running session: the block with the time, nothing else. A tap anywhere, a key or the mouse brings for 4 s: the bar, the chips and above the bar 一時停止 · おわる · やること (opens the panel with the list of today in sight; 音楽と環境音 above it, the seat below). A used pause leaves that row, a break has only つづける in the bar; the panel holds the rest. A panel or page that was open never changes the picture of the room. Whatever ends a running session asks first and names the minutes, also 席を立つ at home. (`tools/edgetest.mjs`) 一時停止: the buttons stay, 再開する is the middle of the bar. 60 s without a touch: the dark picture; one tap leads back. (`tools/calmtest.mjs`)
 - Pages (きろく, 受験・テスト, 物語, せってい): one row with back and title.
 
 ## Review questions (ralabs)

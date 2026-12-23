@@ -4,7 +4,7 @@
    c  a key brings them back, a key on a button nobody sees presses nothing; Space still pauses
    d  「この部屋で◯人が集中中」 counts real people only and is not there when I am alone
    e  60 s without a touch: the last picture of the room, dark, with the time and the quiet line; nothing is drawn; the letters move every minute; the first tap only wakes; もっと暗く is black
-   f  a pause keeps the buttons, its message shows, the bar goes on with 再開する
+   f  a pause keeps the buttons, the line under the time says what happens and it is read aloud, the bar goes on with 再開する
    g  the first three sessions say how to get the buttons back, the fourth does not
    h  reduced motion: the buttons go without a fade, and the picture does not glide
    node calmtest.mjs [390x844 …]   (ROOT=/other/checkout, CHROME=/path, OUT=/folder for the pictures) */
@@ -182,7 +182,7 @@ for (const size of sizes) {
 		/* f: pause */
 		await v.tap("#b-pause");
 		await wait(1200);
-		T("f: the pause is said", /一時停止/.test((await p.evaluate(() => window.__said.join())) || ""));
+		T("f: the pause is said", /一時停止中 .*5分をこえると/.test(await v.text("#fview")) && /一時停止/.test(await p.evaluate(() => document.querySelector("#live").textContent)));
 		await wait(5000);
 		const s2 = await seen(),
 			orange = await p.evaluate(() => [...document.querySelectorAll("#stage button,#menu button")].filter(e => e.getClientRects().length && getComputedStyle(e).visibility !== "hidden" && getComputedStyle(e).backgroundColor === "rgb(255, 154, 74)").map(e => e.id));

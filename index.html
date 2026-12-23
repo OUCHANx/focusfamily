@@ -471,6 +471,7 @@ dialog.cc canvas.ccp3{width:100%;height:auto;aspect-ratio:400/480;display:block}
 .stage .reward .x{position:absolute;right:var(--space-2);top:var(--space-2);z-index:3;width:var(--hit);height:var(--hit);border-radius:50%;background:var(--card);color:var(--ink);border:2px solid var(--edge);box-shadow:0 2px 0 var(--ledge);font:inherit;cursor:pointer}
 .vh{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .btn.armed{border-color:var(--danger);color:var(--danger)}
+.reward .rwhy{margin:var(--space-2) 0 0;font-size:var(--fs-2);line-height:1.5;color:var(--ink)}
 .reward.next{padding-top:var(--space-6)}.reward .rq{margin:0;font-size:var(--fs-5);font-weight:900}.reward.next .rt{margin-top:var(--space-1)}
 .reward .rlink{margin-top:var(--space-2);background:none;border:0;color:var(--soft);font:inherit;font-size:var(--fs-2);text-decoration:underline;cursor:pointer;min-height:var(--hit)}
 /* 7. the floating hint never sits under a card, dialog or the reward */
@@ -1069,9 +1070,9 @@ customLabel:"集中する分数（5〜180分）",subjLabel:"科目",memoLabel:"�
 start:"はじめる",startNeedSeat:"空席にすわってはじめる",pause:"一時停止（残り{n}回）",pauseNone:"一時停止は25分ごとに1回",resume:"再開する",end:"おわる",skipBreak:"休憩をとばす",exitExam:"本番モードをやめる",
 mCustom:"カスタム",mWatch:"測るだけ",min:"{n}分",
 phIdle:"じゅんび中",phFocus:"集中中",phPaused:"一時停止中",phBreak:"休憩中",phExam:"本番モード {d}日目 {i}/{n}",
-subIdle:"時間を決めて「はじめる」",subWatch:"測るだけ：おわるまでカウント",subPaused:"あと {t} で自動で再開（止めた時間は記録に入りません）",subBreak:"休憩が終わったら、またやろう",subExam:"{name}　次：{next}",subExamLast:"{name}　これで最後",
+subIdle:"時間を決めて「はじめる」",subWatch:"測るだけ：おわるまでカウント",subPaused:"あと {t}。5分をこえると、止めたところまでを記録しておわります。",subBreak:"休憩が終わったら、またやろう",subExam:"{name}　次：{next}",subExamLast:"{name}　これで最後",
 you:"あなた",breakTag:"休憩",realOf:"（本物の利用者 {n}人）",liveTag:"利用者",sample:"サンプル",tab:"別タブ",member:"利用者",focusFor:"集中 {m}分",onBreak:"休憩中",idle:"準備中",soloTag:"ひとり札",
-m_sat:"{s} にすわりました。",m_left:"席を立ちました。",m_start:"集中をはじめました。",m_pause:"一時停止中。5分たつと自動で再開します。",m_pauseOver:"5分たったので再開しました。",
+m_sat:"{s} にすわりました。",m_left:"席を立ちました。",m_start:"集中をはじめました。",m_pause:"一時停止中。5分をこえると、ここまでを記録しておわります。",m_pauseOver:"一時停止が5分をこえたので、{m}分で記録しました。",
 m_back:"おかえりなさい。席はそのままです。",m_break:"{m}分の灯りがともりました。{n}分休憩しましょう。",m_done:"{m}分の灯りがともりました。おつかれさま。",m_short:"1分未満だったので記録しませんでした。",m_breakEnd:"休憩おわり。もう1回やりますか？",
 m_taken:"その席はいま使われています。",m_blocked:"その席は、となりの人のひとり札で空けてあります。",m_soloNo:"両隣が空いているときだけ、ひとり札を出せます。",m_soloOn:"ひとり札を出しました。両隣には誰も座れません。",m_soloOff:"ひとり札をしまいました。",
 navStory:"物語",tomoru:"ともる",spriteTitle:"あなたの灯り精",chTitle:"Focusfamilyの物語",chHelp:"章は勉強した時間で開きます。お金では開きません。",
@@ -1294,7 +1295,15 @@ function start(mk,mv){
   S={phase:"focus",mode:S.mode,custom:S.custom,subj:sj.id,subjName:sj.name,cat:sj.cat,memo:$("memo").value.trim().slice(0,40),start:now(),acc:0,seg:now(),pauses:0,pausedMs:0,leaves:0};
   saveS();msg(mk||"m_start",mv);changed();Map3D.glowUp?.(P.seat);track("start",{mode:String(S.mode),min:S.mode?target():0,cat:S.cat})}
 function pause(){if(S.phase!=="focus"||pausesLeft()<1)return;S.acc+=now()-S.seg;S.phase="paused";S.pauseAt=now();S.pauses++;saveS();msg("m_pause");changed();track("pause",{n:S.pauses})}
-function resume(at,auto){const a=at||now();S.pausedMs+=a-S.pauseAt;S.phase="focus";S.seg=a;saveS();if(auto)msg("m_pauseOver");else $("msg").textContent="";changed()}
+function resume(){const a=now();S.pausedMs+=a-S.pauseAt;S.phase="focus";S.seg=a;saveS();$("msg").textContent="";changed()}
+/* a message that must not be missed (the session ended by itself while the student may not have been looking): shown now if the page is visible, and once more at the student's first touch or return */
+let sayAgain=null;
+function sayStay(k,v){sayAgain={k,v,at:Date.now()};if(!document.hidden)msg(k,v)}
+function sayBack(){if(!sayAgain||document.hidden)return;const s=sayAgain;sayAgain=null;if(Date.now()-s.at>4000)msg(s.k,s.v)}
+for(const ev of["pointerdown","keydown"])addEventListener(ev,sayBack,{capture:true,passive:true});
+/* a pause may last 5 minutes. After that the session is over and recorded as it stood when the pause began: the minutes studied keep their あかり, the time away is never recorded as study. */
+Object.assign(I18N.ja,{m_pauseOver0:"一時停止が5分をこえたので、おわりました。1分未満なので記録はありません。",rwPauseOver:"一時停止が5分をこえたので、ここまでで記録しました。"});
+function pauseOver(){const m=finish(false,{at:S.pauseAt,sig:1,note:t("rwPauseOver"),say:()=>null});sayStay(m>=1?"m_pauseOver":"m_pauseOver0",{m});track("pause_over",{min:m})}
 /* the end of a focus session or of a break: a soft chime (setting おわりの音), a short vibration, the dim screen wakes, and a notification for students who asked for one (only while they look at another screen) */
 Object.assign(I18N.ja,{endSndL:"おわりの音",endNtfL:"おわりを通知でしらせる",ntfNo:"このブラウザでは通知が使えません。",ntfDenied:"通知がゆるされていません。ブラウザの設定で通知をゆるすと使えます。",ntfOn:"ほかの画面を見ているときに、おわりを通知します。スマホの画面を消しているあいだは、おくれることがあります。",ntfFocus:"{m}分の集中がおわりました。おつかれさまです。",ntfBreak:"休憩がおわりました。もう1回やりますか？"});
 const Ntf={ok:()=>"Notification" in window&&Notification.permission==="granted",
@@ -1304,15 +1313,15 @@ function endSignal(kind,m){wake();
   if(P.endSnd!==false)Music.chime(kind);
   try{navigator.vibrate?.(kind==="break"?[120]:[160,90,160])}catch(e){}
   if(document.hidden)Ntf.send(kind==="break"?t("ntfBreak"):t("ntfFocus",{m}))}
-/* o.sig: the session ended by itself (not by the student's own press), so it rings. o.at: the moment the studying really stopped (only the time up to it is recorded). o.say: m => [key, values] for the one message shown instead of the usual one */
+/* o.sig: the session ended by itself (not by the student's own press), so it rings. o.at: the moment the studying really stopped (only the time up to it is recorded). o.say: m => [key, values] for the one message shown instead of the usual one (null: the caller says it). o.note: one line on the reward card that says why it ended */
 function finish(complete,o={}){
   const at=o.at||now();
   if(S.phase==="paused"){S.pausedMs+=Math.max(0,at-S.pauseAt);S.phase="focus";S.seg=at}
   const cap=(S.mode?target():MAX_WATCH)*60e3,m=Math.floor(Math.min(S.acc+Math.max(0,at-S.seg),cap)/60e3);
-  if(m>=1&&!S.strictFail){const boost=Math.min(S.fm||0,m),gain=m+boost+(complete?10:0),sn=S.subjName;lastBoost=boost;MC.akari+=gain;saveMC();renderAkari();setTimeout(()=>showReward(m,gain,sn),300)}
+  if(m>=1&&!S.strictFail){const boost=Math.min(S.fm||0,m),gain=m+boost+(complete?10:0),sn=S.subjName;lastBoost=boost;MC.akari+=gain;saveMC();renderAkari();setTimeout(()=>showReward(m,gain,sn,o.note),300)}
   if(m>=1)record({id:S.start.toString(36),start:S.start,end:at,min:m,subj:S.subj,subjName:S.subjName,cat:S.cat,memo:S.memo,mode:S.mode,pauses:S.pauses,pausedMin:Math.round(S.pausedMs/60e3),leaves:S.leaves,seat:P.mine?-1:P.seat,map:P.mine?"my":P.map});
   if(complete){const b=target()>=50?10:5;S={phase:"break",mode:S.mode,custom:S.custom,subj:S.subj,memo:S.memo,breakEnd:now()+b*60e3};msg("m_break",{m,n:b})}
-  else{S={phase:"idle",mode:S.mode,custom:S.custom,subj:S.subj,memo:S.memo};o.say?msg(...o.say(m)):m>=1?msg("m_done",{m}):msg("m_short")}
+  else{S={phase:"idle",mode:S.mode,custom:S.custom,subj:S.subj,memo:S.memo};const say=o.say?o.say(m):[m>=1?"m_done":"m_short",{m}];if(say)msg(...say)}
   setupOpen=false;saveS();if(m>=1)Map3D.celebrate?.(P.seat);changed();if(curView==="log")renderLog();track("finish",{min:m,complete:!!complete});renderAsk();
   if(complete||o.sig)endSignal("focus",m);return m;
 }
@@ -1362,7 +1371,7 @@ function recordBlock(b,st,en,partial){const m=Math.floor(Math.min(en-st,b.min*60
 function stopExam(){const b=S.blocks[S.i];if(b)recordBlock(b,S.bStart,now());S={phase:"idle",mode:S.mode,custom:S.custom,subj:S.subj,memo:S.memo};saveS();msg("m_examStop");changed();track("exam_end",{done:false})}
 function check(){
   if(S.phase==="focus"&&P.strict&&S.hiddenAt&&now()-S.hiddenAt>15e3){if(!document.hidden)strictEnd();return}   /* strict mode: nothing counts after leaving; said once when the student is back */
-  if(S.phase==="paused"&&now()-S.pauseAt>=PAUSE_MAX)resume(S.pauseAt+PAUSE_MAX,true);
+  if(S.phase==="paused"&&now()-S.pauseAt>=PAUSE_MAX)pauseOver();
   if(S.phase==="focus"&&S.mode&&focusMs()>=target()*60e3)finish(true);
   if(S.phase==="focus"&&!S.mode&&focusMs()>=MAX_WATCH*60e3)finish(false,{sig:1});
   if(S.phase==="break"&&now()>=S.breakEnd){const late=now()-S.breakEnd>60*60e3;S={phase:"idle",mode:S.mode,custom:S.custom,subj:S.subj,memo:S.memo};saveS();msg("m_breakEnd");changed();if(!late){showNext();endSignal("break")}}
@@ -1447,7 +1456,7 @@ document.addEventListener("visibilitychange",()=>{
     /* strict mode (opt-in): leaving the app for more than 15 s during focus ends the session without the reward */
     if(P.strict&&away>15e3&&S.phase==="focus"){S.hiddenAt=now()-away;strictEnd();loop();Presence.push();return}
     if(away>30e3&&P.react&&S.phase!=="idle"){S.leaves=(S.leaves||0)+1;msg("m_back");track("away",{sec:Math.round(away/1000)})}saveS()}
-  loop();Presence.push();wake();
+  loop();Presence.push();wake();sayBack();
 });
 /* dim screen after 60 s untouched while focusing (OLED black saves power) */
 let idleT=0;
@@ -2186,10 +2195,10 @@ function renderCal(){const {y,m}=calM,first=new Date(y,m,1),days=new Date(y,m+1,
 $("calPrev").onclick=()=>{calM.m--;if(calM.m<0){calM.m=11;calM.y--}renderCal()};$("calNext").onclick=()=>{calM.m++;if(calM.m>11){calM.m=0;calM.y++}renderCal()};
 $("cal").addEventListener("click",e=>{if(e.target.closest(".close")||e.target===$("cal"))$("cal").close()});
 /* reward card after a focus session */
-function showReward(m,gain,sn){const el=$("reward"),tot=doneMin(),was=tot-m,opened=ROOMS.filter(id=>UNLOCK[id]>0&&was<UNLOCK[id]&&tot>=UNLOCK[id]),nu=nextUnlock(tot);
+function showReward(m,gain,sn,note){const el=$("reward"),tot=doneMin(),was=tot-m,opened=ROOMS.filter(id=>UNLOCK[id]>0&&was<UNLOCK[id]&&tot>=UNLOCK[id]),nu=nextUnlock(tot);
   const unl=opened.map(id=>`<p class="ru"><small>${esc(t("newPlace"))}</small>${ic("door","pc-ic")}${esc(t(MAPS[id].name))}</p>`).join("");
   const nx=nu?`<div class="rn"><p>${esc(t("nextPlace"))}：${PLACE_EM[nu.id]} ${esc(t(MAPS[nu.id].name))}<span>${esc(t("leftShort",{left:hmFmt(nu.left)}))}</span></p><div class="ubar"><i style="width:${nu.pct.toFixed(0)}%"></i></div></div>`:`<p class="ru">${esc(t("allOpen"))}</p>`;
-  el.classList.remove("next");el.innerHTML=`<button type="button" class="x" id="rwX" aria-label="${esc(t("done"))}">✕</button><div class="rglow" aria-hidden="true"><img class="rfx-rays" src="assets/ui/fx/rays.webp" alt=""><img class="rfx-conf" src="assets/ui/fx/confetti.webp" alt=""><img class="rfx-sp" src="assets/ui/fx/sparkles.webp" alt=""></div><p class="rt">${esc(t("rwTitle"))}</p><p class="rm"><b>${m}</b> ${esc(t("rwMin"))}</p>${sn?`<p class="rs">${esc(sn)}</p>`:""}<p class="rg">${ic("spark","sp-c cur")} +${gain} <span>${esc(t("akari"))}</span></p>${lastBoost?`<p class="ru">👥 ${esc(t("frBoost",{n:lastBoost}))}</p>`:""}${unl}${nx}${nextSkinHtml()}<div class="racts"><button type="button" class="btn main" id="rwAgain">${esc(t("rwAgain"))}</button><button type="button" class="btn" id="rwRest">${esc(t(S.phase==="break"?"rwRest":"done"))}</button></div><button type="button" class="rlink" id="rwGo">${esc(t("rwGo"))}</button>`;
+  el.classList.remove("next");el.innerHTML=`<button type="button" class="x" id="rwX" aria-label="${esc(t("done"))}">✕</button><div class="rglow" aria-hidden="true"><img class="rfx-rays" src="assets/ui/fx/rays.webp" alt=""><img class="rfx-conf" src="assets/ui/fx/confetti.webp" alt=""><img class="rfx-sp" src="assets/ui/fx/sparkles.webp" alt=""></div><p class="rt">${esc(t("rwTitle"))}</p><p class="rm"><b>${m}</b> ${esc(t("rwMin"))}</p>${sn?`<p class="rs">${esc(sn)}</p>`:""}${note?`<p class="rwhy">${esc(note)}</p>`:""}<p class="rg">${ic("spark","sp-c cur")} +${gain} <span>${esc(t("akari"))}</span></p>${lastBoost?`<p class="ru">👥 ${esc(t("frBoost",{n:lastBoost}))}</p>`:""}${unl}${nx}${nextSkinHtml()}<div class="racts"><button type="button" class="btn main" id="rwAgain">${esc(t("rwAgain"))}</button><button type="button" class="btn" id="rwRest">${esc(t(S.phase==="break"?"rwRest":"done"))}</button></div><button type="button" class="rlink" id="rwGo">${esc(t("rwGo"))}</button>`;
   /* the card stays until the student closes it (✕, the second button, Esc) or starts the next session */
   el.hidden=false;rewardWire(el)}
 /* the skin closest to unlocking, as encouragement on the reward card */

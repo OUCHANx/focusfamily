@@ -11,6 +11,7 @@
       a notification only while the page is hidden, and a page that was frozen past the end handles it at once
    i  screen wake lock: taken while focusing, let go on pause / break / end, taken again when the page is visible again; off by setting; always in strict mode; no error where it is missing or refused
    j  strict mode: leaving for more than 15 s ends the session with only the minutes before leaving, no あかり, no dim screen and one message; a short look away changes nothing; the timer does not complete while away
+   k  pause limit: the paused timer shows the time left and the rule; after 5 minutes the session ends, recorded as it stood when the pause began, with its あかり, and one line says so (also when the student comes back later); a shorter pause still resumes
    (h-n use stand-ins for sound, vibration, notifications, the screen wake lock and a hidden page: see STUB) */
 import {chromium} from 'playwright-core';import http from 'http';import fs from 'fs';import path from 'path';import {fileURLToPath} from 'url';
 const ROOT=process.env.ROOT||path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),OUT=process.argv[2]||path.join(ROOT,'tools','shots','session');fs.mkdirSync(OUT,{recursive:true});
@@ -212,4 +213,26 @@ if(on('j')){const {ctx,p,errs}=await open({...QUIET,dim:true,strict:true},{clock
   await p.clock.fastForward(4*60e3);await p.reload();await p.waitForFunction(()=>document.getElementById('loading')?.hidden!==false,null,{timeout:60e3}).catch(()=>{});await W(2500);await p.clock.fastForward(2000);await W(600);
   s=await st(p);ok('j: page dropped while away and reopened: ended with the 2 minutes before leaving',s.phase==='idle'&&s.n===n0+2&&s.lastMin===2&&await akari(p)===a0,JSON.stringify(s));
   ok('j: no script errors, no browser dialogs',!errs.length,errs.join(' | '));await ctx.close()}
+if(on('k')){const {ctx,p,errs}=await open(QUIET,{clock:true,stub:true,viewport:{width:390,height:664}});
+  const a0=await akari(p),n0=(await st(p)).n;ok('k: session starts',await begin(p)&&(await st(p)).phase==='focus');
+  await ff(p,3);await unfold(p);ok('k: 一時停止 can be tapped',await tap(p,'#b-pause'));await W(600);await p.clock.fastForward(20e3);await W(1200);
+  let d=await p.evaluate(()=>{const e=document.getElementById('sub'),r=e.getBoundingClientRect(),h=document.getElementById('hudL').getBoundingClientRect();return{sub:e.textContent,vis:r.height>0&&r.top>=h.top&&r.bottom<=h.bottom+1&&r.right<=innerWidth}});
+  ok('k: while paused the time left and the rule are shown',/あと\s*04:\d\d/.test(d.sub)&&/5分をこえると/.test(d.sub)&&/記録/.test(d.sub)&&d.vis,JSON.stringify(d));await p.screenshot({path:path.join(OUT,'paused-390x664.png')});
+  await p.setViewportSize({width:320,height:568});await W(1200);d=await p.evaluate(()=>{const e=document.getElementById('sub'),r=e.getBoundingClientRect();return{w:Math.round(r.width),right:Math.round(r.right),h:Math.round(r.height)}});
+  ok('k: 320 px wide: the line stays inside the screen and 再開する can be tapped',d.right<=320&&d.h>0&&(await hit(p,'#b-resume')).ok,JSON.stringify(d));await p.screenshot({path:path.join(OUT,'paused-320x568.png')});await p.setViewportSize({width:390,height:664});await W(900);
+  const o0=(await T(p)).osc;await ff(p,5);let s=await st(p),x=await T(p),a1=await akari(p);
+  ok('k: 5 minutes of pause: the session is over and recorded with the 3 minutes before the pause',s.phase==='idle'&&s.n===n0+1&&s.lastMin===3,JSON.stringify(s));
+  ok('k: the あかり for those 3 minutes is paid and the end rings',a1===a0+3&&x.osc>o0&&x.vib.length===1,JSON.stringify({a0,a1,osc:[o0,x.osc],vib:x.vib}));
+  ok('k: the reward card says why, and one message gives the minutes',s.reward&&/一時停止が5分をこえたので/.test(s.rewardTxt)&&/一時停止が5分をこえたので、3分で記録しました/.test(x.msg)&&!/再開しました/.test(x.msg+s.toast),JSON.stringify({r:s.rewardTxt,msg:x.msg,toast:s.toast}));
+  await p.screenshot({path:path.join(OUT,'pause-over.png')});
+  /* away from the app when the limit passes: the line comes when the student is back */
+  await p.clock.fastForward(8e3);await W(300);ok('k: next session starts',await begin2(p));await ff(p,2);await unfold(p);await tap(p,'#b-pause');await W(500);await p.evaluate(()=>window.__hide(true));await ff(p,6);
+  s=await st(p);ok('k: away during the pause: ended at 5 minutes with the 2 minutes studied',s.phase==='idle'&&s.n===n0+2&&s.lastMin===2,JSON.stringify(s));
+  await p.clock.fastForward(30*60e3);await W(300);const m0=(await T(p)).msg;await p.evaluate(()=>window.__hide(false));await W(900);s=await st(p);x=await T(p);
+  ok('k: back half an hour later: the line is said on return and the card that says why is still there',!/一時停止が5分/.test(m0)&&/一時停止が5分をこえたので、2分で記録しました/.test(x.msg)&&s.reward&&/一時停止が5分をこえたので/.test(s.rewardTxt),JSON.stringify({m0,msg:x.msg,r:s.rewardTxt}));
+  /* a pause shorter than 5 minutes resumes and its time is not study */
+  await p.clock.fastForward(8e3);await W(300);ok('k: third session starts',await begin2(p));await ff(p,1);await unfold(p);await tap(p,'#b-pause');await W(400);await ff(p,3);ok('k: 再開する can be tapped after 3 minutes of pause',await tap(p,'#b-resume')&&(await W(600),(await st(p)).phase==='focus'));
+  await ff(p,23);s=await st(p);ok('k: the paused minutes are not counted as study (27 min after the start the 25 min timer still runs)',s.phase==='focus',JSON.stringify(s));
+  await ff(p,2);s=await st(p);ok('k: it completes after 25 studied minutes',s.phase==='break'&&s.lastMin===25,JSON.stringify(s));
+  ok('k: no script errors, no browser dialogs',!errs.length,errs.join(' | '));await ctx.close()}
 await b.close();srv.close();console.log(fail?`\n${fail} check(s) FAILED`:'\nall checks passed');process.exit(fail?1:0);

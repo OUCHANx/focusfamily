@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-7416jX8RY8GLL5ntS88rV8vNP8RaQkFPebhLgiBh8vo=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-sQliWqCZA7KjytydMesCPrqhamOSJnFhBTxtNFpnwfM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co wss://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-7416jX8RY8GLL5ntS88rV8vNP8RaQkFPebhLgiBh8vo=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-cUnowGatAEYiCpRYwLgrIeSZC4nNJD8PCZNd5Cy7SdU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co wss://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -9213,7 +9213,7 @@ const FILES = {
 	"js/qr.js": "699684",
 	"js/week.js": "72c019",
 	"assets/bld/library.glb": "acf6b0",
-	"assets/buildings.glb": "d866ab",
+	"assets/buildings.glb": "d16cd7",
 	"assets/chars.glb": "b99fb7",
 	"assets/chibi.glb": "de45f3",
 	"assets/items/armchair.png": "1579d5",
@@ -18213,25 +18213,25 @@ function coarse(THREE, g, cell) {
      beam   sun or moonlight falling into a room: colour, strength of the lamp behind it, of the shafts, of the patch on the floor */
 const GRADE = {
 	morning: {
-		sky: ["#6f9ad6", "#a4c3ea", "#f6dcc4", "#ffd49e"],
-		fog: "#ecd6bf",
-		hemi: ["#cfdcff", "#80785a", 0.75],
-		sun: ["#ffcb8a", 2, 44, 20, 18],
+		sky: ["#5b9be0", "#94c8f0", "#cbe4ee", "#ffe4b0"],
+		fog: "#cfe0e2",
+		hemi: ["#cfe4ff", "#74805c", 0.8],
+		sun: ["#ffdfa6", 1.9, 44, 20, 18],
 		env: 0.26,
-		land: [1.2, 1.12, 1.05],
-		things: [1, 0.98, 0.97],
-		sea: ["#8fb0cc", "#3f6f96", "#ffe6c0", 0.5],
-		water: [1.1, 1.05, 1],
+		land: [1.1, 1.2, 1.12],
+		things: [0.98, 0.99, 1],
+		sea: ["#9cc4da", "#3f7c9f", "#fff2d0", 0.5],
+		water: [1.1, 1.12, 1.05],
 		lamp: 0,
 		win: 0.25,
 		stars: 0,
-		cloud: ["#fff1e4", 0.55],
-		orb: ["#fff0cc", 2.4, 0.7, 13, 4, 0],
-		hills: ["#8fa6b4", "#5f8462"],
+		cloud: ["#fff4ea", 0.7],
+		orb: ["#fff4cf", 2.4, 0.4, 3, 4, 0],
+		hills: ["#9ab9c4", "#648f6c"],
 		pane: 0.92,
-		paper: ["#ffecd0", 1.12],
-		room: ["#ffe6cc", 1.12],
-		beam: ["#ffd9a4", 2, 0.16, 0.13]
+		paper: ["#fff0d8", 1.12],
+		room: ["#fff2de", 1.15],
+		beam: ["#ffe4b8", 2, 0.15, 0.13]
 	},
 	day: {
 		sky: ["#3f86d6", "#79b4ec", "#b9dcf5", "#dcedf4"],
@@ -18255,10 +18255,10 @@ const GRADE = {
 		beam: ["#fff0d2", 1.9, 0.1, 0.1]
 	},
 	evening: {
-		sky: ["#3f4f96", "#8a6aa8", "#f0987a", "#ffcb8c"],
-		fog: "#c48f90",
-		hemi: ["#c2a4d8", "#5c4638", 0.66],
-		sun: ["#ffa564", 1.9, -44, 20, 14],
+		sky: ["#3a4690", "#8a5fa6", "#ee7f6c", "#ffb066"],
+		fog: "#b9788c",
+		hemi: ["#b99ade", "#5c4038", 0.62],
+		sun: ["#ff9450", 2, -44, 20, 14],
 		env: 0.26,
 		land: [1.15, 1.06, 1],
 		things: [1.02, 0.92, 0.95],
@@ -18268,7 +18268,7 @@ const GRADE = {
 		win: 0.85,
 		stars: 0.15,
 		cloud: ["#ffb49a", 0.6],
-		orb: ["#ffd79a", 2.8, 1, -11, 3, 0],
+		orb: ["#ffc87a", 2.8, 0.8, -9, 3, 0],
 		hills: ["#6a4a72", "#3c3450"],
 		pane: 1.05,
 		paper: ["#ffc396", 1.1],
@@ -18310,7 +18310,7 @@ const nextPart = () => {
 		n = DAYPARTS.find(([h]) => h > d.getHours());
 	return new Date(d.getFullYear(), d.getMonth(), d.getDate() + (n ? 0 : 1), n ? n[0] : 5, 0, 1) - d;
 };
-Object.assign(I18N.ja, {meTap: "{n}（押すと自分が大きく見えます）"});
+Object.assign(I18N.ja, {meTap: "{n}（押すと自分が大きく見えます）", meBack: "{n}（押すと町が広く見えます）"});
 /* the floor around a room, seen from above (landUnder); greenhouse and roof terrace stand under the open sky */
 const GROUND = {
 	grand: "#3d3350",
@@ -18752,7 +18752,8 @@ async function buildScene() {
 		c.far = far;
 		sun.shadow.mapSize.setScalar(innerWidth < 900 ? 1024 : 2048);
 		sun.shadow.bias = -0.0004;
-		sun.shadow.normalBias = 0.03;
+		/* one point of the shadow picture covers a good piece of ground: with a low sun it would throw stripes on it */
+		sun.shadow.normalBias = Math.max(0.03, (3.2 * r) / sun.shadow.mapSize.x);
 		sun.shadow.radius = 4;
 	};
 	/* the even light of a room with windows takes a little of the colour outside */
@@ -18802,6 +18803,16 @@ async function buildScene() {
 		byHour(q => beams(q, m.material, q.beam[2]));
 		return m;
 	};
+	let dot = null;
+	const dotTx = () =>
+		(dot ||= ctex(16, 16, g => {
+			const gr = g.createRadialGradient(8, 8, 0, 8, 8, 8);
+			gr.addColorStop(0, "#ffffff");
+			gr.addColorStop(0.5, "#b0b0b0");
+			gr.addColorStop(1, "#000000");
+			g.fillStyle = gr;
+			g.fillRect(0, 0, 16, 16);
+		}));
 	const motes = (n, box3, col) => {
 		const p = [];
 		let r = 3;
@@ -18819,7 +18830,8 @@ async function buildScene() {
 				g,
 				new THREE.PointsMaterial({
 					color: col,
-					size: 0.045,
+					size: 0.055,
+					map: dotTx(),
 					transparent: true,
 					opacity: 0.75,
 					blending: THREE.AdditiveBlending,
@@ -18987,10 +18999,22 @@ async function buildScene() {
 		});
 		return m;
 	};
+	const FLOOR = 5;
+	/* light on a floor shows the colour of the floor: grass stays green, sand turns warm. (The light quality has no room for more than twice the brightness: there it is only added) */
+	const floorLight = () => {
+		const m = poolMat();
+		if (!HQ) return m;
+		m.blending = THREE.CustomBlending;
+		m.blendSrc = THREE.DstColorFactor;
+		m.blendDst = THREE.OneFactor;
+		byHour(q => m.color.setRGB(1.25, 0.92, 0.62).multiplyScalar(q.lamp * FLOOR));
+		return m;
+	};
 	const pools = (list, y = 0.1) => {
 		const im = new THREE.InstancedMesh(
-				new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2),
-				poolMat(),
+				/* in the town it bends with the ground, or the kerbs come through */
+				new THREE.PlaneGeometry(1, 1, P.city ? 4 : 1, P.city ? 4 : 1).rotateX(-Math.PI / 2),
+				floorLight(),
 				list.length
 			),
 			o = new THREE.Object3D(),
@@ -19045,6 +19069,8 @@ void main(){vec3 d=normalize(vD);float y=d.y;
   o*=1.-.13*smoothstep(.36,.3,length(p-vec2(.32,.25)))-.1*smoothstep(.26,.2,length(p-vec2(-.38,.05)))-.11*smoothstep(.3,.24,length(p-vec2(.05,-.42)))-.07*smoothstep(.16,.11,length(p-vec2(-.15,.52)));
   o*=1.-.18*smoothstep(.55,1.,length(p));}
  c+=uO*uQ.y*(exp(-a*a/(r*r*5.))*.34+exp(-a/(r*4.))*.2);
+ /* the sun is always brighter than the glow around it */
+ if(uQ.z<.5) o=max(o*1.7,c*1.3);
  c=mix(c,o,e);c+=(h2(gl_FragCoord.xy)-.5)*.006;
  gl_FragColor=vec4(max(c,0.),1.);
 #include <tonemapping_fragment>
@@ -19113,19 +19139,23 @@ void main(){vec3 d=normalize(vD);float y=d.y;
 			su.uK.value = q.stars;
 			stars.visible = q.stars > 0;
 		});
+		const eye = new THREE.Vector3();
 		skyFollow = () => {
 			const y = camera.position.y;
-			g.position.set(
-				camera.position.x,
-				/* in the town it follows the line of the hills, so that sun and moon stand above them from every height */
-				y -
-					R *
-						(P.city
-							? ((y + 28) / (camera.position.z + 159) - (REDUCED ? 0.045 : 0)) *
-								Math.min(1, Math.max(0, (y - 3) / 30))
-							: base + sink * Math.min(1, Math.max(0, (y - 5) / high))),
-				camera.position.z
-			);
+			/* in the town it follows the line of the hills, so that sun and moon stand above them from every height */
+			let k = P.city
+				? ((y + 28) / (camera.position.z + 159) - (REDUCED ? 0.045 : 0)) *
+					Math.min(1, Math.max(0, (y - 3) / 30))
+				: base + sink * Math.min(1, Math.max(0, (y - 5) / high));
+			/* a sun or moon cut by the upper edge comes down a little, at most 3 degrees */
+			if (P.city) {
+				const deg = Math.PI / 180,
+					d = u.uD.value,
+					top = Math.asin(camera.getWorldDirection(eye).y) + (camera.fov / 2 - 0.5 - u.uQ.value.x) * deg,
+					over = Math.atan2(d.y - k, Math.hypot(d.x, d.z)) - top;
+				k += Math.min(3 * deg, Math.max(0, over));
+			}
+			g.position.set(camera.position.x, y - R * k, camera.position.z);
 			su.uP.value = Math.max(1, renderer.getPixelRatio());
 		};
 		/* where the sun or the moon stands on the screen, and its radius there (points) */
@@ -19434,60 +19464,283 @@ void main(){vec3 d=normalize(vD);float y=d.y;
 			box(0.06, 0.72, 0.06, leg, a * (w / 2 - 0.08), 0.36, b * (d / 2 - 0.08), g);
 		return g;
 	};
-	/* around an open-air room: low hills, farmhouses with lit windows and trees (the countryside town skin) */
-	const towersAround = (R0, R1, n, skip) => {
+	/* ---------- the ground around a place under the open sky (roof terrace, greenhouse) ----------
+	   garden: lawn with soft patches, sand paths and the shade at the foot of the house, painted by the graphics chip (no picture). way.at / way.glsl: how far a point is
+	   from the edge of the nearest path (below 0: on it), once for the page and once for the chip */
+	const garden = (way, w, d, y) => {
+		const m = tone(M("#ffffff", {roughness: 1}), "land"),
+			g = mesh(new THREE.CircleGeometry(200, 40), m, 0, y, 0);
+		g.rotation.x = -Math.PI / 2;
+		g.userData.noCast = 1;
+		m.customProgramCacheKey = () => "garden" + way.glsl;
+		m.onBeforeCompile = sh => {
+			sh.vertexShader =
+				"varying vec2 vG;\n" +
+				sh.vertexShader.replace(
+					"#include <begin_vertex>",
+					"#include <begin_vertex>\nvG=(modelMatrix*vec4(position,1.)).xz;"
+				);
+			sh.fragmentShader =
+				`varying vec2 vG;
+float gh(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+float gn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(gh(i),gh(i+vec2(1.,0.)),f.x),mix(gh(i+vec2(0.,1.)),gh(i+vec2(1.,1.)),f.x),f.y);}
+float way(vec2 p){return ${way.glsl};}
+` +
+				sh.fragmentShader.replace(
+					"#include <map_fragment>",
+					`{vec2 p=vG;float px=length(fwidth(p)),e=way(p),n=gn(p*.16)*.65+gn(p*.6)*.35;
+ vec3 c=mix(vec3(.085,.21,.058),vec3(.15,.3,.08),smoothstep(.3,.7,n));
+ c*=.94+.12*gn(p*3.);
+ c=mix(c,vec3(.3,.235,.15),1.-smoothstep(.16,.16+px+.04,e));
+ c=mix(c,vec3(.5,.39,.25)*(.95+.1*gn(p*2.)),1.-smoothstep(-px-.04,0.,e));
+ vec2 a=abs(p)-vec2(${(w / 2).toFixed(2)},${(d / 2).toFixed(2)});float s=length(max(a,0.));
+ c*=1.-.6*exp(-s*.75);
+ diffuseColor.rgb*=c;}`
+				);
+		};
+		return g;
+	};
+	/* n places in a square of the given half width, always the same ones; [x, z, a number from 0 to 1] */
+	const scatter = (n, half, ok) => {
+		const out = [];
 		let r = 17;
 		const rr = () => (r = (r * 16807) % 2147483647) / 2147483647;
-		for (let k = 0; k < n; k++) {
-			const a = rr() * Math.PI * 2;
-			if (skip && skip(a)) continue;
-			const R = R0 + rr() * (R1 - R0),
-				x = Math.sin(a) * R,
-				z = Math.cos(a) * R;
-			if (rr() < 0.5) {
-				const w = 2.5 + rr() * 2,
-					h = 2 + rr();
-				const m = mesh(new THREE.BoxGeometry(w, h, w * 0.8), M("#d8cbb0", {roughness: 0.9}), x, h / 2 - 6, z);
-				m.rotation.y = a;
-				m.userData.noCast = 1;
-				const rf = mesh(
-					new THREE.ConeGeometry(w * 0.8, 1.3, 4),
-					M(["#4a5a7a", "#7a3a32", "#3a4a3a"][k % 3]),
-					x,
-					h - 6 + 0.6,
-					z
-				);
-				rf.rotation.y = a + Math.PI / 4;
-				rf.userData.noCast = 1;
-				const wl = mesh(
-					new THREE.PlaneGeometry(0.7, 0.6),
-					tone(GM("#ffcf86", 1.6), "win"),
-					x - Math.sin(a) * (w * 0.4 + 0.02),
-					h / 2 - 6 + 0.2,
-					z - Math.cos(a) * (w * 0.4 + 0.02)
-				);
-				wl.rotation.y = a + Math.PI;
-			} else {
-				const c = mesh(
-					new THREE.SphereGeometry(1.4 + rr(), 10, 8),
-					M(["#2f5a34", "#3a6a3a", "#2a4e30"][k % 3], {roughness: 0.9}),
-					x,
-					-4.2,
-					z
-				);
-				c.userData.noCast = 1;
-			}
+		for (let k = 0; k < n * 12 && out.length < n; k++) {
+			const x = (rr() * 2 - 1) * half,
+				z = (rr() * 2 - 1) * half,
+				u = rr();
+			if (ok(x, z) && !out.some(q => Math.hypot(q[0] - x, q[1] - z) < 2.6)) out.push([x, z, u]);
 		}
+		return out;
+	};
+	/* many shapes of one kind in one draw call. list: [x, y, z, width, height, depth, turn, colour] */
+	const many = (geo, mat, list) => {
+		const im = new THREE.InstancedMesh(geo, mat, list.length),
+			o = new THREE.Object3D(),
+			c = new THREE.Color();
+		list.forEach(([x, y, z, w, h, d, ry, col], i) => {
+			o.position.set(x, y, z);
+			o.scale.set(w, h, d);
+			o.rotation.y = ry;
+			o.updateMatrix();
+			im.setMatrixAt(i, o.matrix);
+			if (col) im.setColorAt(i, c.set(col));
+		});
+		im.userData.noCast = 1;
+		scene.add(im);
+		return im;
+	};
+	/* the shade at the foot of things on a lawn: [x, z, width, depth, turn] */
+	const shades = (list, y) => {
+		const tx = ctex(64, 64, g => {
+			const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+			for (let k = 0; k <= 8; k++)
+				gr.addColorStop(k / 8, `rgba(8,24,22,${(0.62 * Math.pow(1 - (k / 8) ** 2, 1.6)).toFixed(3)})`);
+			g.fillStyle = gr;
+			g.fillRect(0, 0, 64, 64);
+		});
+		many(
+			new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2),
+			new THREE.MeshBasicMaterial({map: tx, transparent: true, depthWrite: false}),
+			list.map(([x, z, w, d, ry = 0], i) => [x, y + i * 0.0003, z, w, 1, d, ry])
+		);
+	};
+	/* round trees with a trunk, like those of the town */
+	const trees = (list, y) => {
+		const crown = [],
+			trunk = [];
+		for (const [x, z, u] of list) {
+			const s = 0.85 + u * 0.6,
+				c = ["#4c8a3c", "#3d7a3a", "#5c9a44"][Math.floor(u * 9) % 3];
+			trunk.push([x, y + 0.7 * s, z, 0.3 * s, 1.4 * s, 0.3 * s, 0]);
+			crown.push(
+				[x, y + 2.1 * s, z, 1.25 * s, 1.15 * s, 1.25 * s, u * 9, c],
+				[x + 0.75 * s, y + 1.75 * s, z + 0.35 * s, 0.8 * s, 0.75 * s, 0.8 * s, u * 5, c],
+				[x - 0.7 * s, y + 1.8 * s, z - 0.3 * s, 0.75 * s, 0.7 * s, 0.75 * s, u * 7, c]
+			);
+		}
+		shades(
+			list.map(([x, z, u]) => [x, z, 4 + u * 2, 4 + u * 2]),
+			y + 0.03
+		);
+		many(new THREE.CylinderGeometry(0.4, 0.6, 1, 6), tone(M("#6a4a32"), "things"), trunk);
+		many(new THREE.IcosahedronGeometry(1, 1), tone(M("#ffffff", {roughness: 0.9}), "things"), crown);
+	};
+	/* under the roof terrace: two floors of its house, streets with houses and trees, and mountains in the haze */
+	const village = (w, d) => {
+		const Y = -6,
+			Z = [-37, -14.5, 14.5, 37],
+			X = [-41, -15.5, 15.5, 41],
+			sz = (x, k) => Z[k] + 1.6 * Math.sin(x * 0.07 + k * 2),
+			sx = (z, k) => X[k] + 1.2 * Math.sin(z * 0.08 + k * 2),
+			way = {
+				at: (x, z) =>
+					Math.min(
+						...Z.map((_, k) => Math.abs(z - sz(x, k)) - 1.5),
+						...X.map((_, k) => Math.abs(x - sx(z, k)) - 1.2)
+					),
+				glsl: `min(${[
+					[0, 1],
+					[2, 3]
+				]
+					.map(
+						q =>
+							`min(${q
+								.map(
+									k =>
+										`min(abs(p.y-(${Z[k].toFixed(1)})-1.6*sin(p.x*.07+${k * 2}.))-1.5,abs(p.x-(${X[k].toFixed(1)})-1.2*sin(p.y*.08+${k * 2}.))-1.2)`
+								)
+								.join()})`
+					)
+					.join()})`
+			},
+			homes = [];
+		let r = 17;
+		const rr = () => (r = (r * 16807) % 2147483647) / 2147483647;
+		box(w, 5.6, d, tone(M("#d8c9ae", {roughness: 0.9}), "things"), 0, -3.2, 0);
+		garden(way, w, d, Y);
+		for (let k = 0; k < 4; k++)
+			for (const side of [-1, 1])
+				for (let x = -62 + side * 2; x < 63; x += 8.6) {
+					const u = rr(),
+						W = 4.4 + rr() * 1.6,
+						D = 3.8 + rr() * 0.8,
+						z = sz(x, k) + side * (3.4 + D / 2);
+					if (
+						u < 0.2 ||
+						(Math.abs(x) < 12 && Math.abs(z) < 12) ||
+						(Math.abs(x + 6) < 6 && z < -38) ||
+						X.some((_, j) => Math.abs(x - sx(z, j)) < W / 2 + 1.7)
+					)
+						continue;
+					homes.push({
+						x,
+						z,
+						W,
+						D,
+						H: 2.3 + rr() * 0.5,
+						side,
+						u,
+						ry: Math.atan(-0.112 * Math.cos(x * 0.07 + k * 2))
+					});
+				}
+		const wall = [],
+			roof = [],
+			win = [],
+			lit = [],
+			at = (h, a, b) => [
+				h.x + Math.cos(h.ry) * a + Math.sin(h.ry) * b,
+				h.z - Math.sin(h.ry) * a + Math.cos(h.ry) * b
+			];
+		homes.forEach((h, i) => {
+			const {x, z, W, D, H, side, ry} = h;
+			wall.push([x, Y + H / 2, z, W, H, D, ry, ["#f3e8d0", "#ead9bd", "#dfe0d4"][i % 3]]);
+			roof.push([
+				x,
+				Y + H - 0.08,
+				z,
+				W + 0.7,
+				1.5,
+				D + 0.9,
+				ry,
+				["#b4553f", "#4f6a94", "#7d5a44", "#5a7a5c"][(i * 7) % 4]
+			]);
+			/* a door to the street, windows on both long sides */
+			for (const s of [-1, 1])
+				for (const a of s === -side ? [-0.31, 0.31] : [-0.27, 0.27]) {
+					const [wx, wz] = at(h, a * W, s * (D / 2 + 0.02));
+					win.push([
+						wx,
+						Y + H * 0.56,
+						wz,
+						0.95,
+						0.85,
+						1,
+						ry + (s < 0 ? Math.PI : 0),
+						i % 4 ? "#ffffff" : "#7d8292"
+					]);
+				}
+			const [dx, dz] = at(h, 0, -side * (D / 2));
+			wall.push([dx, Y + 0.75, dz, 0.8, 1.5, 0.12, ry, "#7a5238"]);
+			const [lx, lz] = at(h, 0, -side * (D / 2 + 1.1));
+			lit.push([lx, lz, W + 2, 5, ry, 0.5]);
+		});
+		/* windows on both floors of the house below the terrace, with a sill */
+		for (const [n, half, turn] of [
+			[5, d / 2, 0],
+			[5, d / 2, Math.PI],
+			[4, w / 2, Math.PI / 2],
+			[4, w / 2, -Math.PI / 2]
+		])
+			for (let k = 0; k < n; k++)
+				for (const y of [-1.9, -4.5]) {
+					const a = (k - (n - 1) / 2) * 2.7,
+						on = b => [Math.cos(turn) * a + Math.sin(turn) * b, -Math.sin(turn) * a + Math.cos(turn) * b],
+						put = (h, w, ph, dep, c) => {
+							const [px, pz] = on(half + dep / 2);
+							wall.push([px, h, pz, w, ph, dep, turn, c]);
+						},
+						[px, pz] = on(half + 0.12);
+					/* some rooms are dark */
+					win.push([
+						px,
+						y,
+						pz,
+						1.2,
+						1.4,
+						1,
+						turn,
+						(k * 3 + (y < -3 ? 1 : 0) + n) % 5 < 2 ? "#ffffff" : "#7d8292"
+					]);
+					put(y, 1.42, 1.62, 0.1, "#fff8ea");
+					put(y, 0.07, 1.4, 0.2, "#fff8ea");
+					put(y + 0.15, 1.2, 0.07, 0.2, "#fff8ea");
+					put(y - 0.84, 1.7, 0.12, 0.34, "#c9b592");
+				}
+		const gable = new THREE.BufferGeometry();
+		{
+			/* a ridge roof 1 wide, 1 high, 1 deep, with flat sides */
+			const A = [-0.5, 0, -0.5],
+				B = [0.5, 0, -0.5],
+				C = [0.5, 0, 0.5],
+				E = [-0.5, 0, 0.5],
+				F = [-0.5, 1, 0],
+				G = [0.5, 1, 0];
+			gable.setAttribute(
+				"position",
+				new THREE.Float32BufferAttribute([E, C, G, E, G, F, B, A, F, B, F, G, A, E, F, C, B, G].flat(), 3)
+			);
+			gable.computeVertexNormals();
+		}
+		shades(
+			homes.map(h => [h.x, h.z, h.W + 4.2, h.D + 4.2, h.ry]),
+			Y + 0.02
+		);
+		many(new THREE.BoxGeometry(1, 1, 1), tone(M("#ffffff", {roughness: 0.9}), "things"), wall);
+		many(gable, tone(M("#ffffff", {roughness: 0.85}), "things"), roof);
+		many(new THREE.PlaneGeometry(1, 1), tone(GM("#ffcf86", 1.6), "win"), win);
+		pools(lit, Y + 0.08);
+		trees(
+			scatter(
+				90,
+				60,
+				(x, z) =>
+					(Math.abs(x) > w / 2 + 1.8 || Math.abs(z) > d / 2 + 1.8) &&
+					way.at(x, z) > 1.5 &&
+					!(Math.abs(x + 6) < 3.5 && Math.abs(z + 40) < 3) &&
+					!homes.some(h => Math.abs(h.x - x) < h.W / 2 + 1.5 && Math.abs(h.z - z) < h.D / 2 + 1.5)
+			),
+			Y
+		);
 		for (let k = 0; k < 14; k++) {
 			const a = (k / 14) * Math.PI * 2;
-			const m = mesh(
+			mesh(
 				new THREE.ConeGeometry(30 + rr() * 16, 16 + rr() * 18, 7),
-				M(["#2c4a44", "#34564a", "#3d5f52"][k % 3], {roughness: 1}),
+				tone(M(["#2c4a44", "#34564a", "#3d5f52"][k % 3], {roughness: 1}), "land"),
 				Math.sin(a) * 95,
 				-2,
 				Math.cos(a) * 95
-			);
-			m.userData.noCast = 1;
+			).userData.noCast = 1;
 		}
 	};
 
@@ -20206,7 +20459,7 @@ diffuseColor.rgb*=1.-wp*.85;totalEmissiveRadiance+=vec3(1.,.62,.26)*wp*1.3;`
 	scene.add(ring);
 	const spr = new THREE.Mesh(
 		new THREE.SphereGeometry(1, 16, 12),
-		new THREE.MeshBasicMaterial({color: "#ffe2a0"})
+		new THREE.MeshBasicMaterial({color: "#ffe2a0", map: shadeM("#ffffff").map})
 	);
 	spr.onBeforeRender = () => spr.material.color.multiplyScalar(HQ ? SHINE : 1);
 	spr.onAfterRender = () => spr.material.color.multiplyScalar(HQ ? 1 / SHINE : 1);
@@ -21677,12 +21930,15 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 				return;
 			}
 			b.hidden = false;
-			if (b.dataset.k !== it.key + it.cls + it.html) {
+			/* what a tap on my own name does next is said in its spoken name */
+			const near = it.key === "me" && CITY && isNear();
+			if (b.dataset.k !== it.key + it.cls + near + it.html) {
 				b.innerHTML = it.html;
 				b.className = "tag " + it.cls;
-				b.dataset.k = it.key + it.cls + it.html;
+				b.dataset.k = it.key + it.cls + near + it.html;
 				b.dataset.act = it.key;
-				if (it.key === "me") b.setAttribute("aria-label", t("meTap", {n: P.nick || t("defName")}));
+				if (it.key === "me")
+					b.setAttribute("aria-label", t(near ? "meBack" : "meTap", {n: P.nick || t("defName")}));
 				else b.removeAttribute("aria-label");
 			}
 			pos.push({b, px: ((pv.x + 1) / 2) * W, py: ((1 - pv.y) / 2) * H, foot, z: it.aim ? -9 : pv.z});
@@ -22886,11 +23142,12 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		controls.update();
 	};
 	controls.addEventListener("start", () => (aiming = false));
+	let sized = "";
 	const fit = () => {
 		const w = stage.clientWidth,
 			h = stage.clientHeight;
 		if (!w || !h) return;
-		renderer.setPixelRatio((ratio = pixels()));
+		ratio = pixels();
 		/* retro: a hair wider than the stage when its pixels do not divide evenly, so that no block is squeezed */
 		const cv = renderer.domElement,
 			whole = x => (retro ? Math.ceil(x * ratio - 0.01) / ratio : x),
@@ -22899,7 +23156,14 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		cv.classList.toggle("retro", retro);
 		cv.style.width = retro ? cw + "px" : "";
 		cv.style.height = retro ? ch + "px" : "";
-		renderer.setSize(cw + 1e-3, ch + 1e-3, false);
+		/* another size empties the canvas: only when it really is another one, and the picture is drawn in the same step (below) */
+		const size = [ratio, cw, ch].join(),
+			empty = size !== sized;
+		sized = size;
+		if (empty) {
+			renderer.setPixelRatio(ratio);
+			renderer.setSize(cw + 1e-3, ch + 1e-3, false);
+		}
 		if (composer) {
 			composer.setSize(cv.width, cv.height);
 			/* 4 samples a pixel; 2 when the picture is so big (or the phone so slow) that 4 would cost too much memory. Retro wants its steps */
@@ -22931,6 +23195,11 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		aimFirst();
 		if (CITY) town.again();
 		request("resize");
+		if (empty && raf0) {
+			cancelAnimationFrame(raf0);
+			lastDraw = -1e9;
+			frame(performance.now());
+		}
 	};
 	const ro = new ResizeObserver(fit);
 	ro.observe(stage);
@@ -26052,6 +26321,38 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		const st = skyPane(skyTex("", 512, 256, 1, 2));
 		st.side = THREE.BackSide;
 		mesh(new THREE.SphereGeometry(R, 48, 24, 0, Math.PI * 2, 0, Math.PI / 2), st, 0, 2.4, 0, dome);
+		/* the painted sky is too coarse for the strip above the wall that a seated student sees: sharp stars in front of it */
+		{
+			const p = [],
+				c = [];
+			let r = 5;
+			const rr = () => (r = (r * 16807) % 2147483647) / 2147483647;
+			for (let k = 0; k < 420; k++) {
+				const a = rr() * Math.PI * 2,
+					y = 0.015 + Math.pow(rr(), 1.6) * 0.95,
+					q = Math.sqrt(1 - y * y) * (R - 0.15),
+					b = 0.35 + rr() * rr() * 0.65;
+				p.push(Math.sin(a) * q, 2.4 + y * (R - 0.15), Math.cos(a) * q);
+				c.push(b, b * 0.97, b * (0.85 + rr() * 0.15));
+			}
+			const g = new THREE.BufferGeometry();
+			g.setAttribute("position", new THREE.Float32BufferAttribute(p, 3));
+			g.setAttribute("color", new THREE.Float32BufferAttribute(c, 3));
+			dome.add(
+				new THREE.Points(
+					g,
+					new THREE.PointsMaterial({
+						map: dotTx(),
+						size: 4 * Math.max(1, renderer.getPixelRatio()),
+						sizeAttenuation: false,
+						vertexColors: true,
+						transparent: true,
+						blending: THREE.AdditiveBlending,
+						depthWrite: false
+					})
+				)
+			);
+		}
 		for (let k = 0; k < 8; k++) {
 			const t2 = mesh(new THREE.TorusGeometry(R, 0.06, 6, 48, Math.PI), brass, 0, 2.4, 0);
 			t2.rotation.y = (k / 8) * Math.PI;
@@ -26186,10 +26487,23 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		}
 		const hill = M("#4f8a48", {roughness: 1});
 		tone(hill, "land");
-		/* the lawn the house stands on, and the hills around it */
-		const lawn = mesh(new THREE.CircleGeometry(200, 40), hill, 0, -0.35, 0);
-		lawn.rotation.x = -Math.PI / 2;
-		lawn.userData.noCast = 1;
+		/* it stands on a stone base in a garden: a path to the door and one that passes by, trees, and hills all round */
+		box(W + 0.7, 0.4, D + 0.7, tone(M("#b8ac96", {roughness: 0.9}), "land"), 0, -0.215, 0);
+		const way = {
+			at: (x, z) =>
+				Math.min(Math.abs(z - 13 - 2.2 * Math.sin(x * 0.09)) - 1.2, z > 0 && z < 13 ? Math.abs(x) - 1.1 : 99),
+			glsl: "min(abs(p.y-13.-2.2*sin(p.x*.09))-1.2,p.y>0.&&p.y<13.?abs(p.x)-1.1:99.)"
+		};
+		garden(way, W + 0.7, D + 0.7, -0.35);
+		trees(
+			scatter(
+				44,
+				62,
+				(x, z) =>
+					(Math.abs(x) > 13 || Math.abs(z) > 11.5) && way.at(x, z) > 1.8 && !(z > 8 && Math.abs(x) < 26)
+			),
+			-0.35
+		);
 		for (let k = 0; k < 14; k++) {
 			const a = (k / 14) * Math.PI * 2,
 				r = 62 + ((k * 5) % 7) * 4,
@@ -26479,13 +26793,13 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			[7.4, 5.8]
 		])
 			box(0.08, 3.1, 0.08, M("#2a2a33"), x, 1.55, z);
-		towersAround(18, 48, 70, a => Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) < 0.5);
+		village(W, D);
 		{
 			const lh = new THREE.Group();
 			lh.position.set(-6, 0, -40);
 			scene.add(lh);
-			mesh(new THREE.CylinderGeometry(0.9, 1.4, 16, 20), M("#e6dccb"), 0, 2, 0, lh);
-			mesh(new THREE.CylinderGeometry(0.7, 0.7, 1.4, 12), GM("#ffd27a", 2.6), 0, 10.6, 0, lh);
+			mesh(new THREE.CylinderGeometry(0.9, 1.4, 16, 20), tone(M("#e6dccb"), "things"), 0, 2, 0, lh);
+			mesh(new THREE.CylinderGeometry(0.7, 0.7, 1.4, 12), tone(GM("#ffd27a", 2.6), "lamp"), 0, 10.6, 0, lh);
 		}
 		return {
 			home: () => {
@@ -26776,8 +27090,10 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 					frontWall
 				);
 		}
-		/* wall clock, hands at 16:40 */
+		/* wall clock: the student's own time when the room was entered, like the clock of the late-night study hall */
 		{
+			const now = new Date(),
+				min = now.getMinutes();
 			const c = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.05, 24), white);
 			c.rotation.x = Math.PI / 2;
 			c.position.set(0, 3.08, F + 0.04);
@@ -26786,8 +27102,8 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			rim.position.copy(c.position);
 			frontWall.add(rim);
 			for (const [len, a] of [
-				[0.15, (-(4 + 40 / 60) / 12) * Math.PI * 2],
-				[0.22, (-40 / 60) * Math.PI * 2]
+				[0.15, (-((now.getHours() % 12) + min / 60) / 12) * Math.PI * 2],
+				[0.22, (-min / 60) * Math.PI * 2]
 			]) {
 				const hnd = box(0.025, len, 0.01, M("#222"), 0, 0, 0, frontWall);
 				hnd.geometry.translate(0, len / 2, 0);

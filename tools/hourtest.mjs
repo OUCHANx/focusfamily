@@ -92,16 +92,28 @@ const HOURS = [[7, "morning"], [12, "day"], [17, "evening"], [19, "night"]];
 	await p.context().close();
 }
 /* the moon stands in the opening view, not behind a button or a name */
-for (const size of [[1280, 800], [390, 844], [360, 640]]) {
-	const p = await open({}, size, 20, "no-preference");
+for (const size of [[1280, 800], [390, 844], [360, 640], [768, 1024], [1280, 800, "reduce"]]) {
+	const p = await open({}, size, 20, size[2] || "no-preference");
 	/* the camera comes down slowly first */
 	await p.waitForFunction(() => { const d = window.__ff.Map3D.view().d, n = performance.now(); if (window.__d !== d) { window.__d = d; window.__t = n; } return n - window.__t > 900; }, null, {timeout: 60000, polling: 100});
-	await pic(p, "moon-" + size[0]);
+	await pic(p, "moon-" + size.join("-"));
 	const m = await p.evaluate(() => { const [x, y, r] = window.__ff.Map3D.orb(), at = [[0, 0], [-r, 0], [r, 0], [0, -r], [0, r]].map(([a, b]) => document.elementFromPoint(x + a, y + b)); return {x: Math.round(x), y: Math.round(y), r: Math.round(r), free: at.filter(e => e?.tagName === "CANVAS").length, hides: at.filter(e => e && e.tagName !== "CANVAS").map(e => e.id || e.className || e.tagName)}; });
 	/* seen, not behind a hill: the picture is bright there */
-	const c = await mean(path.join(OUT, `moon-${size[0]}.png`), [(m.x - 2) / size[0], (m.y - 2) / size[1], 4 / size[0], 4 / size[1]]);
-	/* on the narrowest phone a name may touch its edge */
-	say(m.free >= (size[0] < 390 ? 4 : 5) && light(c) > 170, `${size}: the moon is in the opening view and free`, JSON.stringify({...m, c}));
+	const c = await mean(path.join(OUT, `moon-${size.join("-")}.png`), [(m.x - 2) / size[0], (m.y - (size[2] ? m.r * 0.6 : 0) - 2) / size[1], 4 / size[0], 4 / size[1]]);
+	/* on the narrowest phone a name may touch its edge; with less motion the town is flat and the hills hide the lower half of the moon */
+	say(m.y - m.r >= 0, `${size}: the whole moon is in the picture`, `${m.y - m.r} points above it`);
+	/* in the morning and in the evening the sun is brighter than the sky around it (it stands partly behind the hills: its upper half counts) */
+	if (size[0] !== 360) for (const [h, k] of [[7, "morning"], [17, "evening"]]) {
+		await p.evaluate(h => (window.__at(h), window.__ff.Map3D.hour()), h);
+		await wait(2500);
+		const f = await pic(p, `sun-${k}-${size.join("-")}`), at = (await p.evaluate(() => { const [x, y, r] = window.__ff.Map3D.orb(), see = (a, b) => x + a * r > 3 && y + b * r > 3 && document.elementFromPoint(x + a * r, y + b * r)?.tagName === "CANVAS"; return {top: y - r, disc: [-0.8, -0.55, -0.3, 0].flatMap(b => [-0.5, -0.25, 0, 0.25, 0.5].map(a => [a, b])).filter(([a, b]) => Math.hypot(a, b) < 0.85).filter(q => see(...q)).map(([a, b]) => [x + a * r, y + b * r]), sky: [[-1.25, -0.5], [1.25, -0.5], [-0.95, -0.95], [0.95, -0.95], [0, -1.35], [-1.6, -0.6], [1.6, -0.6], [-1.3, -0.2], [1.3, -0.2], [-1.9, -0.8], [1.9, -0.8]].filter(q => see(...q)).map(([a, b]) => [x + a * r, y + b * r])}; }));
+		const of = async l => Math.round((await Promise.all(l.map(async ([x, y]) => light(await mean(f, [(x - 1) / size[0], (y - 1) / size[1], 3 / size[0], 3 / size[1]]))))).reduce((a, b) => a + b, 0) / l.length);
+		/* on a narrow phone it may stand behind a button */
+		if ((at.disc.length < 2 && size[0] < 500) || (at.disc.length > 1 && !at.sky.length)) { console.log("      ", `${size}: buttons stand over the sun or all round it (${k})`); continue; }
+		const disc = await of(at.disc.slice(0, 3)), sky = await of(at.sky);
+		say(at.disc.length > 1 && at.sky.length > 1 && disc >= sky + 5, `${size}: the sun is brighter than the sky beside it (${k})`, `${disc} against ${sky}, its top ${Math.round(at.top)} points below the edge`);
+	}
+	say(m.free >= (size[0] < 390 || size[2] ? 4 : 5) && light(c) > 170, `${size}: the moon is in the opening view and free`, JSON.stringify({...m, c}));
 	await p.context().close();
 }
 await b.close(); srv.close();

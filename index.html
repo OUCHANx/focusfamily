@@ -5206,6 +5206,73 @@ dialog.sheet .sh::after{
 	outline:3px solid var(--lamp);
 	outline-offset:2px
 }
+/* the look of the 3D: two small pictures of the same scene */
+.look-pick{
+	display:grid;
+	grid-template-columns:repeat(2,minmax(0,200px));
+	gap:var(--space-3);
+	margin:var(--space-3) 0 var(--space-2);
+	padding:0;
+	border:0
+}
+.look-pick legend{
+	padding:0;
+	font-size:var(--fs-2);
+	color:var(--soft);
+	margin-bottom:var(--space-1)
+}
+.look-pick label{
+	position:relative;
+	display:block;
+	cursor:pointer
+}
+.look-pick input{
+	position:absolute;
+	inset:0;
+	width:100%;
+	height:100%;
+	margin:0;
+	opacity:0;
+	cursor:pointer
+}
+.look-pick .pic{
+	display:block;
+	overflow:hidden;
+	height:100%;
+	border-radius:var(--r-m);
+	border:2px solid var(--edge);
+	background:var(--card);
+	color:var(--ink);
+	box-shadow:0 3px 0 var(--ledge)
+}
+.look-pick img{
+	display:block;
+	width:100%;
+	height:auto
+}
+.look-pick :is(b,small){
+	display:block;
+	font-size:var(--fs-3);
+	font-weight:700;
+	text-align:center
+}
+.look-pick b{
+	padding-top:var(--space-2)
+}
+.look-pick small{
+	padding-bottom:var(--space-2);
+	font-size:var(--fs-1);
+	font-weight:500;
+	color:var(--soft)
+}
+.look-pick input:checked + .pic{
+	outline:3px solid var(--lamp);
+	outline-offset:2px
+}
+.look-pick input:focus-visible + .pic{
+	outline:3px solid var(--lamp2);
+	outline-offset:4px
+}
 /* ---- type & shape unification (2026-12-01): one family, weights 500/700/900 only, sizes from --fs-*, radii --r-s/m/l/pill ---- */
 body{
 	font-weight:500
@@ -6616,9 +6683,12 @@ dialog.shopd[open]{
    <div class="row" style="margin-top:12px"><span data-i="pwaLabel">ホーム画面に追加（アプリのように開ける）</span><button type="button" class="btn" id="pwaBtn" data-i="pwaBtn">追加する</button></div><p class="note" id="pwaNote" hidden></p>
    <h3 class="mix-h" data-i="mixH">環境音ミキサー</h3><div class="mix" id="mix"></div>
    <p class="f" data-i="themeLabel" style="margin-top:12px">画面の色</p><div class="theme-pick" id="themePick"></div>
-   <label class="f" for="look" data-i="lookLabel" style="margin-top:12px">画面の雰囲気</label><select id="look"><option value="retro" data-i="lookRetro">レトロ（ドット絵のような画面）</option><option value="clear" data-i="lookClear">くっきり</option></select>
-   <label class="f" for="quality" data-i="qualL" style="margin-top:var(--space-3)">画質</label><select id="quality" aria-describedby="qualN"><option value="auto" data-i="qualAuto">自動（おすすめ）</option><option value="high" data-i="qualHigh">きれい</option><option value="low" data-i="qualLow">かるい（動きが少なく、電池が長もち）</option></select>
-   <p class="note" id="qualN" data-i="qualN">「くっきり」より「レトロ」のほうが電池をつかいません。</p>
+   <fieldset class="look-pick" id="look" aria-describedby="lookN"><legend class="f" data-i="lookLabel">画面の雰囲気</legend>
+    <label><input type="radio" name="look" value="clear"><span class="pic"><img src="assets/ui/look-clear.webp" width="320" height="200" alt="" loading="lazy" decoding="async"><b data-i="lookClear">くっきり</b><small data-i="lookClearS">なめらかな線</small></span></label>
+    <label><input type="radio" name="look" value="retro"><span class="pic"><img src="assets/ui/look-retro.webp" width="320" height="200" alt="" loading="lazy" decoding="async"><b data-i="lookRetro">レトロ</b><small data-i="lookRetroS">ドット絵ふう</small></span></label>
+   </fieldset>
+   <p class="note" id="lookN" data-i="lookN">「レトロ」のほうが電池をつかいません。</p>
+   <label class="f" for="quality" data-i="qualL" style="margin-top:var(--space-3)">画質</label><select id="quality"><option value="auto" data-i="qualAuto">自動（おすすめ）</option><option value="high" data-i="qualHigh">きれい</option><option value="low" data-i="qualLow">かるい（動きが少なく、電池が長もち）</option></select>
    <div class="row" style="margin-top:12px"><label for="react" data-i="react">集中中にほかのアプリを見たら記録する</label><input type="checkbox" class="sw" id="react"></div>
    <div class="row" style="margin-top:12px"><label for="strict" data-i="strictL">きびしいモード（集中中に15秒以上ほかのアプリを見ると、その回は終わってあかりがもらえない）</label><input type="checkbox" class="sw" id="strict"></div>
   </div>
@@ -7461,7 +7531,7 @@ const I18N = {
 		theme_lavender: "ラベンダー",
 		theme_mint: "ミント",
 		themeChanged: "画面の色を変えました",
-		lookRetro: "レトロ（ドット絵のような画面）",
+		lookRetro: "レトロ",
 		lookClear: "くっきり",
 		react: "集中中にほかのアプリを見たら記録する",
 		sleepTap: "集中中。タップでもどる",
@@ -15332,12 +15402,14 @@ const Draw = (() => {
 /* ---------- one WebGL renderer for the whole visit ----------
    Rooms swap the scene; the canvas, the compiled effects and the environment light stay. Only a lost context that does not come back makes a new one. */
 let GL3 = null;
-function glHost(THREE) {
-	if (GL3) return GL3;
-	/* no antialias here: the normal quality draws into its own buffers, the light quality never had it */
-	const r = new THREE.WebGLRenderer({antialias: false, powerPreference: "low-power"}),
+function glHost(THREE, light) {
+	if (GL3?.light === light) return GL3;
+	GL3?.free();
+	/* smooth edges: the light quality has no effects, so its canvas smooths them itself; the normal quality draws the scene into its own smoothed buffer (samples in fit)
+	   and would only pay twice. A canvas cannot change this later, so changing the quality makes a new one */
+	const r = new THREE.WebGLRenderer({antialias: light, powerPreference: "low-power"}),
 		/* losses: how often the context went away; redo: a build stopped because of that */
-		h = {r, env: null, post: null, losses: 0, redo: false};
+		h = {r, light, env: null, post: null, losses: 0, redo: false};
 	r.outputColorSpace = THREE.SRGBColorSpace;
 	r.toneMapping = THREE.ACESFilmicToneMapping;
 	r.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -15367,6 +15439,9 @@ function glHost(THREE) {
 	});
 	h.drop = () => {
 		Map3D.destroy?.();
+		h.free();
+	};
+	h.free = () => {
 		h.post?.composer.dispose();
 		h.env?.dispose();
 		r.dispose();
@@ -15631,31 +15706,31 @@ async function buildScene() {
 	if (dead) return;
 	const stage = $("stage");
 	let renderer;
-	const RETRO = (P.look || "retro") === "retro";
+	let retro = P.look === "retro";
 	try {
-		renderer = glHost(THREE).r;
+		renderer = glHost(THREE, !HQ).r;
 	} catch (e) {
 		return fail();
 	}
 	const host = GL3;
-	/* "レトロ" look (default): the 3D is drawn at about 620 px tall and enlarged without smoothing, like a handheld console screen; tags and panels stay sharp */
-	const retroRatio = () => {
-		const h = stage.clientHeight || 600,
-			w = stage.clientWidth || 800;
-		return Math.max(0.5, Math.min(1, Math.max(620 / h, 460 / w)));
-	};
-	renderer.domElement.classList.toggle("retro", RETRO);
-	/* small screens draw fewer pixels while a session runs: nobody looks at the edges of a far shelf for 50 minutes */
+	/* "くっきり" (default) draws up to 1.5 pixels a point with smooth edges. "レトロ" (a choice in the settings) draws every point of the picture as a block of exactly
+	   2x2 or 3x3 pixels of the screen, so that all blocks have the same size; tags and panels stay sharp */
+	const dpr = () => devicePixelRatio || 1,
+		block = () => (dpr() >= 2.5 ? 3 : 2),
+		BIG = 4.2e6;
+	/* small screens draw fewer pixels while a session runs: nobody looks at the edges of a far shelf for 50 minutes; a huge screen never gets more than BIG */
 	const pixels = () =>
-		(RETRO
-			? retroRatio()
+		retro
+			? dpr() / block()
 			: Math.min(
-					devicePixelRatio || 1,
-					!HQ ? 1 : Quality.small() && ["focus", "exam"].includes(S.phase) ? 1.25 : 1.5
-				)) * (HQ && Quality.down > 2 ? 0.8 : 1);
+					Math.min(dpr(), !HQ ? 1 : Quality.small() && ["focus", "exam"].includes(S.phase) ? 1.25 : 1.5) *
+						(HQ && Quality.down > 2 ? 0.8 : 1),
+					Math.sqrt(BIG / Math.max(1, stage.clientWidth * stage.clientHeight))
+				);
 	renderer.setPixelRatio(pixels());
-	renderer.toneMappingExposure =
-		P.map === "class" ? 1.05 : P.map === "bloom" && !P.city && !P.mine ? 0.8 : 0.98;
+	/* how bright each scene is developed; the rooms with white walls and desks get less, so that white keeps its shading */
+	const EXPOSURE = {class: 1.05, bloom: 0.8, night: 0.9};
+	renderer.toneMappingExposure = (!P.city && !P.mine && EXPOSURE[P.map]) || 0.98;
 	renderer.shadowMap.enabled = HQ && Quality.down < 1;
 	/* the shadows are drawn again only when something that throws one has moved */
 	let shT = 0,
@@ -15699,7 +15774,8 @@ async function buildScene() {
 			"applyLevel",
 			"shade",
 			"lowPower",
-			"redraw"
+			"redraw",
+			"look"
 		])
 			Map3D[k] = null;
 		Map3D.offWalk?.();
@@ -15814,8 +15890,10 @@ async function buildScene() {
 		return tx;
 	};
 	const WM = (base, dark, o = {}) => M("#ffffff", {map: grain(base, dark), ...o});
+	/* things that shine: never more than 1.6 times their colour, or they burn to plain white and lose their shape */
+	const SHINE = 1.6;
 	const glowCol = (m, k) => {
-		m.color.multiplyScalar(HQ ? k : 1);
+		m.color.multiplyScalar(HQ ? Math.min(k, SHINE) : 1);
 		return m;
 	};
 	/* toy look: soft rounded edges on every box, so light catches the corners (geometries are cached by size) */
@@ -15923,6 +16001,25 @@ async function buildScene() {
 		return tx;
 	}
 	const GM = (c, k) => glowCol(new THREE.MeshBasicMaterial({color: c}), k);
+	/* a shade with a light inside: brightest a little below the middle, darker and warmer at both ends, so that a globe stays round and a paper lantern stays paper */
+	let shadeTx = null;
+	const shadeM = c =>
+		glowCol(
+			new THREE.MeshBasicMaterial({
+				color: c,
+				map: (shadeTx ||= ctex(4, 64, (g, w, h) => {
+					const gr = g.createLinearGradient(0, 0, 0, h);
+					gr.addColorStop(0, "#a8764c");
+					gr.addColorStop(0.3, "#e6c4a0");
+					gr.addColorStop(0.6, "#ffffff");
+					gr.addColorStop(0.82, "#f0d6b8");
+					gr.addColorStop(1, "#c89a70");
+					g.fillStyle = gr;
+					g.fillRect(0, 0, w, h);
+				}))
+			}),
+			SHINE
+		);
 	const mesh = (geo, mat, x, y, z, parent = scene) => {
 		const m = new THREE.Mesh(geo, mat);
 		m.position.set(x, y, z);
@@ -15964,52 +16061,146 @@ async function buildScene() {
 			}
 		};
 	}
-	const skyTex = sea =>
-		ctex(512, 256, (g, w, h) => {
-			const gr = g.createLinearGradient(0, 0, 0, h);
-			gr.addColorStop(0, "#070a22");
-			gr.addColorStop(0.6, "#1a1f4a");
-			gr.addColorStop(1, sea ? "#0d2038" : "#2a2450");
-			g.fillStyle = gr;
-			g.fillRect(0, 0, w, h);
-			let r = 3;
-			const rr = () => (r = (r * 16807) % 2147483647) / 2147483647;
-			for (let k = 0; k < 260; k++) {
-				g.fillStyle = `rgba(255,255,255,${0.3 + rr() * 0.7})`;
-				g.fillRect(rr() * w, rr() * h * 0.75, 1 + rr() * 1.5, 1 + rr() * 1.5);
-			}
-			g.fillStyle = "rgba(190,200,255,.08)";
-			for (let k = 0; k < 60; k++) {
-				g.beginPath();
-				g.arc(w * 0.2 + k * 6, h * 0.2 + Math.sin(k * 0.2) * 30 + k * 1.2, 14 + rr() * 10, 0, 7);
-				g.fill();
-			}
-			if (sea) {
-				g.fillStyle = "#0b1a30";
-				g.fillRect(0, h * 0.72, w, h * 0.28);
-				for (let k = 0; k < 90; k++) {
-					g.fillStyle = `rgba(255,210,140,${0.2 + rr() * 0.5})`;
-					g.fillRect(rr() * w, h * 0.72 + rr() * h * 0.25, 6 + rr() * 14, 1);
+	/* the night sky behind the windows, drawn in code: a deep gradient, stars of different size and colour, and the Milky Way as a soft cloudy band with a dark lane.
+	   The left and right edges fit together. below: "hills", "sea" or "" (only sky). wide: how much wider than high one pixel is shown, so that stars stay round.
+	   512x256 points; 1024 wide only where the window fills the view (cafe, train, lighthouse), see docs/design/3d-budget.md */
+	const skyTex = (below, w = 512, h = 256, wide = 1, rx = 1) =>
+		ctex(
+			w,
+			h,
+			g => {
+				const TAU = Math.PI * 2,
+					px = w / 512,
+					gr = g.createLinearGradient(0, 0, 0, h),
+					/* the middle of the band: one slow wave over the whole width */
+					mid = u => 0.34 + 0.2 * Math.sin(u * TAU - 0.9);
+				let r = 3;
+				const rr = () => (r = (r * 16807) % 2147483647) / 2147483647;
+				gr.addColorStop(0, "#060a20");
+				gr.addColorStop(0.5, "#131a42");
+				gr.addColorStop(0.8, below === "sea" ? "#1b2c50" : "#2b2a5a");
+				gr.addColorStop(1, below === "sea" ? "#20365a" : "#41335f");
+				g.fillStyle = gr;
+				g.fillRect(0, 0, w, h);
+				/* the band: soft noise under a bell curve, small and enlarged smoothly */
+				const nw = 192,
+					nh = 96,
+					c = document.createElement("canvas"),
+					rnd = Float32Array.from({length: 4096}, rr),
+					noise = (x, y, n) => {
+						const xi = Math.floor(x),
+							yi = Math.floor(y),
+							at = (i, j) => rnd[((((i % n) + n) % n) * 57 + (j & 63) * 131 + n * 7) & 4095],
+							s = t => t * t * (3 - 2 * t),
+							a = s(x - xi),
+							b = s(y - yi);
+						return (
+							(at(xi, yi) * (1 - a) + at(xi + 1, yi) * a) * (1 - b) +
+							(at(xi, yi + 1) * (1 - a) + at(xi + 1, yi + 1) * a) * b
+						);
+					};
+				c.width = nw;
+				c.height = nh;
+				const c2 = c.getContext("2d"),
+					im = c2.createImageData(nw, nh),
+					cloud = (u, v) =>
+						noise(u * 6, v * 5, 6) * 0.5 + noise(u * 13, v * 11, 13) * 0.3 + noise(u * 29, v * 23, 29) * 0.2,
+					band = (u, v) => {
+						const d = (v - mid(u) + (cloud(u, v) - 0.5) * 0.16) / 0.12;
+						return Math.exp(-d * d * 0.9);
+					};
+				for (let y = 0, k = 0; y < nh; y++)
+					for (let x = 0; x < nw; x++, k += 4) {
+						const u = x / nw,
+							v = y / nh,
+							n = cloud(u, v),
+							d = (v - mid(u) + (n - 0.5) * 0.16) / 0.12,
+							lane = Math.exp(-Math.pow((d - 0.15) * 3.2, 2)) * (n > 0.45 ? 1 : n / 0.45),
+							a = Math.exp(-d * d * 0.9) * (0.25 + n * 0.95) * (1 - lane * 0.6);
+						im.data[k] = 150 + 60 * n;
+						im.data[k + 1] = 155 + 40 * n;
+						im.data[k + 2] = 225;
+						im.data[k + 3] = Math.min(255, a * 118);
+					}
+				c2.putImageData(im, 0, 0);
+				g.imageSmoothingQuality = "high";
+				g.drawImage(c, 0, 0, w, h);
+				/* stars: many faint ones, closer together inside the band; a few bright ones with a small glow */
+				const star = (x, y, q, col, a) => {
+					g.fillStyle = col;
+					for (const dx of x < 6 ? [0, w] : x > w - 6 ? [0, -w] : [0])
+						for (const [k, al] of q > 1.05
+							? [
+									[3.4, 0.06],
+									[2, 0.16],
+									[1, 1]
+								]
+							: [[1, 1]]) {
+							g.globalAlpha = a * al;
+							g.beginPath();
+							g.ellipse(x + dx, y, (q * k * px) / wide, q * k * px, 0, 0, TAU);
+							g.fill();
+						}
+				};
+				for (let k = 0, n = Math.round(460 * wide); k < n; k++) {
+					const u = rr(),
+						v = rr() * (below ? 0.8 : 1),
+						inBand = band(u, v);
+					if (rr() > 0.3 + inBand * 0.7) continue;
+					const big = rr();
+					star(
+						u * w,
+						v * h,
+						big > 0.97 ? 1.35 : 0.42 + big * 0.42,
+						["#ffffff", "#dfe8ff", "#c9d8ff", "#ffeccc"][Math.floor(rr() * 4)],
+						(0.35 + rr() * 0.6) * (1 - v * 0.45)
+					);
 				}
-			} else {
-				/* countryside: two layers of hills with a few farmhouse lights */ for (const [c, b, a] of [
-					["#1a2438", 62, 26],
-					["#142018", 36, 14]
-				]) {
-					g.fillStyle = c;
-					g.beginPath();
-					g.moveTo(0, h);
-					for (let x = 0; x <= w; x += 8)
-						g.lineTo(x, h - b - Math.sin(x * 0.021 + a) * a - Math.sin(x * 0.057) * a * 0.4);
-					g.lineTo(w, h);
-					g.fill();
+				g.globalAlpha = 1;
+				if (below === "sea") {
+					const wg = g.createLinearGradient(0, h * 0.72, 0, h);
+					wg.addColorStop(0, "#16294a");
+					wg.addColorStop(1, "#081426");
+					g.fillStyle = wg;
+					g.fillRect(0, h * 0.72, w, h * 0.28);
+					/* the light of the tower on the waves: short near the horizon, longer below */
+					for (let k = 0; k < 90 * wide; k++) {
+						const v = rr() * rr();
+						g.fillStyle = `rgba(255,214,150,${0.12 + rr() * 0.3})`;
+						g.fillRect(rr() * w, h * (0.73 + v * 0.26), ((3 + v * 16 + rr() * 5) * px) / wide, px);
+					}
+				} else if (below) {
+					/* countryside: two layers of hills with a few farmhouse lights */
+					for (const [c, b, a, n] of [
+						["#1c2542", 0.235, 0.075, 2],
+						["#121c1c", 0.135, 0.045, 3]
+					]) {
+						g.fillStyle = c;
+						g.beginPath();
+						g.moveTo(0, h);
+						for (let x = 0; x <= w; x += 4) {
+							const u = (x / w) * TAU;
+							g.lineTo(x, h * (1 - b - Math.sin(u * n + a * 40) * a - Math.sin(u * n * 3 + 1) * a * 0.3));
+						}
+						g.lineTo(w, h);
+						g.fill();
+					}
+					for (let k = 0; k < 26; k++) {
+						g.fillStyle = `rgba(255,207,134,${0.55 + rr() * 0.45})`;
+						g.beginPath();
+						g.arc(rr() * w, h * (0.905 + rr() * 0.085), 1.1 * px, 0, TAU);
+						g.fill();
+					}
 				}
-				for (let k = 0; k < 26; k++) {
-					g.fillStyle = "#ffcf86";
-					g.fillRect(rr() * w, h - 6 - rr() * 26, 2, 2);
-				}
-			}
-		});
+			},
+			rx
+		);
+	/* the k-th window shows another part of the same sky */
+	const skyPart = (geo, k, share = 0.8) => {
+		const uv = geo.attributes.uv;
+		for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * share + k * 0.37);
+		return geo;
+	};
 	const lightRow = (pts2, col = "#ffd9a0", k = 2.2, r = 0.05) => {
 		const im = new THREE.InstancedMesh(new THREE.SphereGeometry(r, 8, 6), GM(col, k), pts2.length);
 		const o2 = new THREE.Object3D();
@@ -16482,7 +16673,7 @@ async function buildScene() {
 			scene.add(r);
 		}
 		/* lanterns instead of chandeliers: paper lanterns that brighten with the number of people focusing */
-		const lanternMat = glowCol(new THREE.MeshBasicMaterial({color: "#ffb36a"}), 1.9);
+		const lanternMat = shadeM("#ffc484");
 		for (const z of [-4, 1.5, 7])
 			for (const dx of [-1, 0, 1]) {
 				const l = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.7, 12), lanternMat);
@@ -16790,15 +16981,25 @@ async function buildScene() {
 		new THREE.SphereGeometry(1, 16, 12),
 		new THREE.MeshBasicMaterial({color: "#ffe2a0"})
 	);
-	spr.onBeforeRender = () => spr.material.color.multiplyScalar(HQ ? 2.4 : 1);
-	spr.onAfterRender = () => spr.material.color.multiplyScalar(HQ ? 1 / 2.4 : 1);
+	spr.onBeforeRender = () => spr.material.color.multiplyScalar(HQ ? SHINE : 1);
+	spr.onAfterRender = () => spr.material.color.multiplyScalar(HQ ? 1 / SHINE : 1);
 	scene.add(spr);
+	/* its halo fades out to nothing: bright in the middle, black (= nothing, the light is added) at the rim */
+	const halo = new THREE.RingGeometry(0.001, 1, 32, 6);
+	{
+		const p = halo.attributes.position,
+			c = new Float32Array(p.count * 3);
+		for (let i = 0; i < p.count; i++)
+			c.fill(Math.pow(1 - Math.hypot(p.getX(i), p.getY(i)), 2), i * 3, i * 3 + 3);
+		halo.setAttribute("color", new THREE.BufferAttribute(c, 3));
+	}
 	const sprGlow = new THREE.Mesh(
-		new THREE.CircleGeometry(1, 24),
+		halo,
 		new THREE.MeshBasicMaterial({
 			color: "#ffe2a0",
+			vertexColors: true,
 			transparent: true,
-			opacity: 0.35,
+			opacity: 0.6,
 			blending: THREE.AdditiveBlending,
 			depthWrite: false
 		})
@@ -18015,7 +18216,7 @@ async function buildScene() {
 	} else {
 		/* simple materials get no light from the sky picture (sky3): this even light takes its place, so that the light quality is as bright as the normal one.
 		   Measured per scene with tools/perf.mjs bright */
-		const FILL = {town: 1.6, home: 1.2, class: 0.5, train: 0.6, light: 2.8, obs: 1.4, green: 1.5, roof: 1.6};
+		const FILL = {town: 1.6, home: 1.2, class: 0.5, train: 0.6, light: 1.9, obs: 1.4, green: 1.5, roof: 1.6};
 		scene.add(new THREE.AmbientLight("#ffffff", FILL[CITY ? "town" : MY ? "home" : P.map] || 1));
 	}
 	let composer = null;
@@ -18023,7 +18224,7 @@ async function buildScene() {
 		if (!host.post) {
 			const c = new FX.EffectComposer(renderer),
 				scenePass = new FX.RenderPass(scene, camera),
-				glow = new FX.UnrealBloomPass(new THREE.Vector2(256, 256), 0.45, 0.55, 0.95);
+				glow = new FX.UnrealBloomPass(new THREE.Vector2(256, 256), 0.3, 0.4, 0.95);
 			c.addPass(scenePass);
 			c.addPass(glow);
 			c.addPass(new FX.OutputPass());
@@ -18041,14 +18242,36 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 			});
 			gp.material.toneMapped = false;
 			c.addPass(gp);
-			host.post = {composer: c, scenePass, glow, gp};
+			/* the scene is always drawn into the second buffer, which smooths the edges; the first one only carries finished pictures */
+			c.renderTarget1.depthBuffer = false;
+			c.setPixelRatio(1);
+			const gl = renderer.getContext(),
+				most = gl.getInternalformatParameter(gl.RENDERBUFFER, gl.RGBA16F, gl.SAMPLES)?.[0] || 0;
+			host.post = {
+				composer: c,
+				scenePass,
+				glow,
+				gp,
+				render: () => {
+					c.writeBuffer = c.renderTarget1;
+					c.readBuffer = c.renderTarget2;
+					c.render();
+				},
+				smooth: n => {
+					const b = c.renderTarget2;
+					n = Math.min(n, most);
+					if (b.samples === n) return;
+					b.samples = n;
+					b.dispose();
+				}
+			};
 		}
 		const p = host.post;
 		composer = p.composer;
 		p.scenePass.scene = scene;
 		p.scenePass.camera = camera;
 		p.glow.enabled = Quality.down < 2;
-		p.gp.enabled = RETRO;
+		p.gp.enabled = retro;
 		bin.push(() => {
 			p.scenePass.scene = p.scenePass.camera = null;
 		});
@@ -18068,7 +18291,7 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 			}
 		}
 		try {
-			composer ? composer.render() : renderer.render(scene, camera);
+			composer ? host.post.render() : renderer.render(scene, camera);
 		} catch (e) {
 			/* the context went away in the middle of the picture: drawn again when it comes back */
 			if (!renderer.getContext().isContextLost()) throw e;
@@ -19040,12 +19263,21 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			h = stage.clientHeight;
 		if (!w || !h) return;
 		renderer.setPixelRatio((ratio = pixels()));
-		renderer.setSize(w, h, false);
+		/* retro: a hair wider than the stage when its pixels do not divide evenly, so that no block is squeezed */
+		const cv = renderer.domElement,
+			whole = x => (retro ? Math.ceil(x * ratio - 0.01) / ratio : x),
+			cw = whole(w),
+			ch = whole(h);
+		cv.classList.toggle("retro", retro);
+		cv.style.width = retro ? cw + "px" : "";
+		cv.style.height = retro ? ch + "px" : "";
+		renderer.setSize(cw + 1e-3, ch + 1e-3, false);
 		if (composer) {
-			composer.setPixelRatio(ratio);
-			composer.setSize(w, h);
+			composer.setSize(cv.width, cv.height);
+			/* 4 samples a pixel; 2 when the picture is so big (or the phone so slow) that 4 would cost too much memory. Retro wants its steps */
+			host.post.smooth(retro ? 0 : cv.width * cv.height > 2.5e6 || Quality.down > 2 ? 2 : 4);
 		}
-		camera.aspect = w / h;
+		camera.aspect = cw / ch;
 		camera.fov = eyeOn
 			? (c =>
 					c === "eye"
@@ -19310,6 +19542,12 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 	};
 	if (CITY) home();
 	Map3D.lowPower = () => build3D();
+	/* the look changes on the spot: only the size of the picture and the last effect differ */
+	Map3D.look = () => {
+		retro = P.look === "retro";
+		if (composer) host.post.gp.enabled = retro;
+		fit();
+	};
 	/* town: soft smoke from the café chimney */
 	const puffs =
 		CITY && HQ && CG?.bld?.cafe
@@ -21592,7 +21830,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			sa.closePath();
 			const mi = new THREE.Mesh(
 				new THREE.ShapeGeometry(sa, 20),
-				M("#cfd8e0", {roughness: 0.05, metalness: HQ ? 0.9 : 0})
+				M("#98a4ac", {roughness: 0.34, metalness: HQ ? 0.9 : 0})
 			);
 			mi.position.set(-W / 2 + 0.08, 0.6, -0.2);
 			mi.rotation.y = Math.PI / 2;
@@ -21605,7 +21843,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		}
 		/* big arched windows over the city */
 		const sky = GM("#ffffff", 1.3);
-		sky.map = skyTex(false);
+		sky.map = skyTex("hills");
 		for (let k = 0; k < 3; k++) {
 			const x = -4.2 + k * 4.2,
 				sa = new THREE.Shape();
@@ -21618,6 +21856,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			const uv = g2.attributes.uv,
 				pp = g2.attributes.position;
 			for (let i = 0; i < uv.count; i++) uv.setXY(i, (pp.getX(i) + 1.6) / 3.2, pp.getY(i) / 3.2);
+			skyPart(g2, k, 0.5);
 			const w = new THREE.Mesh(g2, sky);
 			w.position.set(x, 0.35, -D / 2 + 0.02);
 			sh.back.add(w);
@@ -21660,10 +21899,11 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			mesh(new THREE.CylinderGeometry(0.35, 0.4, 0.04, 20), brass, x, 0.02, 0);
 		}
 		/* pendant globes over the long table */
+		const globe = shadeM("#ffe0b0");
 		for (let k = 0; k < 5; k++) {
 			const x = -3 + k * 1.5;
 			mesh(new THREE.CylinderGeometry(0.006, 0.006, 1.4, 4), M("#222"), x, H - 0.7, 0);
-			mesh(new THREE.SphereGeometry(0.2, 16, 12), GM("#ffe0b0", 1.5), x, H - 1.45, 0);
+			mesh(new THREE.SphereGeometry(0.2, 24, 16), globe, x, H - 1.45, 0);
 			mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.08, 10), brass, x, H - 1.24, 0);
 		}
 		/* sofa corner: velvet banquette, small round tables */
@@ -21854,13 +22094,13 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		box(W, 0.9, 0.06, WM("#7a4a2e", "#3b2216"), 0, 0.45, -D / 2 + 0.04, sh.back);
 		box(W, 0.9, 0.06, WM("#7a4a2e", "#3b2216"), 0, 0.45, D / 2 - 0.04, sh.front);
 		const sky = GM("#ffffff", 1.25);
-		sky.map = skyTex(false);
+		sky.map = skyTex("hills", 1024, 512);
 		for (const x of [-6, 0, 6])
 			for (const [g, z, ry] of [
 				[sh.back, -D / 2 + 0.08, 0],
 				[sh.front, D / 2 - 0.08, Math.PI]
 			]) {
-				const w = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 1.25), sky);
+				const w = new THREE.Mesh(skyPart(new THREE.PlaneGeometry(3.4, 1.25), x / 6, 0.95), sky);
 				w.position.set(x, 1.55, z);
 				w.rotation.y = ry;
 				g.add(w);
@@ -21947,9 +22187,9 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		const sh = shell(W, D, H, M("#ffffff", {map: brick, roughness: 0.95}), M("#2a1c16"));
 		floorP(W, D, WM("#8a5a34", "#4a2a14", {roughness: 0.6})).material.map.repeat.set(6, 4);
 		const sky = GM("#ffffff", 1.3);
-		sky.map = skyTex(false);
+		sky.map = skyTex("hills", 1024, 512);
 		for (let k = 0; k < 4; k++) {
-			const w = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 2), sky);
+			const w = new THREE.Mesh(skyPart(new THREE.PlaneGeometry(3.2, 2), k), sky);
 			w.position.set(-5.4 + k * 3.6, 1.9, -D / 2 + 0.02);
 			sh.back.add(w);
 			box(0.12, 2.2, 0.1, M("#2a1c16"), -7.2 + k * 3.6, 1.9, -D / 2 + 0.06, sh.back);
@@ -22081,8 +22321,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			0
 		);
 		const sea = GM("#ffffff", 1.2);
-		sea.map = skyTex(true);
-		sea.map.repeat.set(3, 1);
+		sea.map = skyTex("sea", 1024, 256, 1.86, 2);
 		sea.side = THREE.BackSide;
 		mesh(new THREE.CylinderGeometry(R, R, 2.4, 64, 1, true), sea, 0, 2.15, 0);
 		for (let k = 0; k < 16; k++) {
@@ -22103,7 +22342,31 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		);
 		/* the great lens in the middle */
 		mesh(new THREE.CylinderGeometry(0.9, 1.1, 0.9, 24), M("#3a3442"), 0, 0.45, 0);
-		mesh(new THREE.CylinderGeometry(0.7, 0.7, 1.6, 12), GM("#ffe2a0", 2.6), 0, 1.7, 0);
+		/* twelve panes of ribbed glass: every pane is brightest in its middle, every rib has a darker edge */
+		const lens = GM("#ffe2a0", SHINE);
+		lens.map = ctex(
+			64,
+			128,
+			(g, w, h) => {
+				const side = g.createLinearGradient(0, 0, w, 0);
+				side.addColorStop(0, "#b07a3c");
+				side.addColorStop(0.22, "#f0cc94");
+				side.addColorStop(0.5, "#ffffff");
+				side.addColorStop(0.78, "#f0cc94");
+				side.addColorStop(1, "#b07a3c");
+				g.fillStyle = side;
+				g.fillRect(0, 0, w, h);
+				for (let y = 0; y < h; y += 8) {
+					g.fillStyle = "rgba(140,84,30,.34)";
+					g.fillRect(0, y, w, 2);
+					g.fillStyle = "rgba(140,84,30,.14)";
+					g.fillRect(0, y + 2, w, 2);
+				}
+			},
+			12
+		);
+		mesh(new THREE.CylinderGeometry(0.7, 0.7, 1.6, 24), lens, 0, 1.7, 0);
+		mesh(new THREE.CylinderGeometry(0.5, 0.76, 0.14, 24), brass, 0, 2.56, 0);
 		for (const y of [1, 1.5, 2, 2.5])
 			mesh(new THREE.TorusGeometry(0.72, 0.04, 6, 24), brass, 0, y, 0).rotation.x = Math.PI / 2;
 		mesh(
@@ -22191,8 +22454,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		scene.add(dome);
 		dome.userData.wall = 1;
 		const st = GM("#ffffff", 1.2);
-		st.map = skyTex(false);
-		st.map.repeat.set(4, 2);
+		st.map = skyTex("", 512, 256, 1, 2);
 		st.side = THREE.BackSide;
 		mesh(new THREE.SphereGeometry(R, 48, 24, 0, Math.PI * 2, 0, Math.PI / 2), st, 0, 2.4, 0, dome);
 		for (let k = 0; k < 8; k++) {
@@ -22319,7 +22581,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			p.material.side = THREE.DoubleSide;
 		}
 		const sky = GM("#ffffff", 1);
-		sky.map = skyTex(false);
+		sky.map = skyTex("hills", 512, 256, 1, 1.5);
 		sky.side = THREE.DoubleSide;
 		const bg = mesh(new THREE.PlaneGeometry(60, 20), sky, 0, 6, -20);
 		bg.userData.noCast = 1;
@@ -22502,6 +22764,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			);
 		}
 		deskEach(WM("#a87a4a", "#5a3a20", {roughness: 0.5}), WM("#5a3a24", "#2a160c"), 0.95, 0.55);
+		const paper = shadeM("#ffdca4");
 		for (const [x, z] of [
 			[-5.9, -4.4],
 			[5.9, -4.4],
@@ -22509,7 +22772,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			[5.9, 4.4]
 		]) {
 			box(0.4, 0.9, 0.4, WM("#5a3a24", "#2a160c"), x, 0.45, z);
-			mesh(new THREE.BoxGeometry(0.32, 0.6, 0.32), GM("#ffe2b0", 1.8), x, 0.62, z);
+			mesh(new THREE.BoxGeometry(0.32, 0.6, 0.32), paper, x, 0.62, z);
 		}
 		plant(-5.8, 0, 1.2);
 		return {
@@ -22678,7 +22941,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			sh.back.add(c);
 		}
 		deskEach(
-			M("#f0ece4", {roughness: 0.4}),
+			M("#e2dfd8", {roughness: 0.8}),
 			M("#7a808a", {metalness: HQ ? 0.4 : 0, roughness: 0.4}),
 			1.2,
 			0.6
@@ -23433,7 +23696,8 @@ function renderPrefs() {
 	$("quality").value = P.q;
 	$("chatOn").checked = !P.chatOff;
 	$("strict").checked = !!P.strict;
-	$("look").value = P.look || "retro";
+	for (const r of $("look").querySelectorAll("input"))
+		r.checked = r.value === (P.look === "retro" ? "retro" : "clear");
 	$("react").checked = P.react;
 	$("dim").checked = P.dim;
 	$("awake").checked = P.awake !== false;
@@ -23685,7 +23949,9 @@ Object.assign(I18N.ja, {
 	qualAuto: "自動（おすすめ）",
 	qualHigh: "きれい",
 	qualLow: "かるい（動きが少なく、電池が長もち）",
-	qualN: "「くっきり」より「レトロ」のほうが電池をつかいません。"
+	lookN: "「レトロ」のほうが電池をつかいません。",
+	lookClearS: "なめらかな線",
+	lookRetroS: "ドット絵ふう"
 });
 $("quality").onchange = e => {
 	P.q = e.target.value;
@@ -23700,7 +23966,7 @@ $("quality").onchange = e => {
 $("look").onchange = e => {
 	P.look = e.target.value;
 	saveP();
-	Map3D.lowPower?.();
+	Map3D.look?.();
 };
 /* colour themes: the same paper UI in cream / sakura / lavender / mint */
 const THEMES = [

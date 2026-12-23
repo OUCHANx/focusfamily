@@ -64,6 +64,7 @@ if (all || what === "visit" || what === "scenes") {
 			line(s, r.tris, "triangles", 0); line(s, r.calls, "draw calls", 1);
 			/* the frame that also draws the shadows and everybody outside the picture anew: only when somebody moved */
 			line(s, r.shadowTris, "triangles, moved", 2); line(s, r.shadowCalls, "draw calls, moved", 3);
+			line(s, r.tex, "kB of pictures", 4);
 			if (r.errs.length) { bad++; console.log("ERROR " + s + ": " + r.errs.slice(0, 3).join(" | ").slice(0, 300)); }
 		}
 		srv.close();

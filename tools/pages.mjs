@@ -208,6 +208,9 @@ const foot = (p, up, timer) =>
 		.filter(q => !q.bare && !!q.timer === timer)
 		.map(q => (q === p ? `<a aria-current="page">${esc(q.title)}</a>` : `<a href="${up}${q.dir}/">${esc(q.title)}</a>`))
 		.join("");
+/* the three files with the most used letters stand in the app's own page, zen-maru.css holds the rest: without them a page mixes two kinds of letters */
+const letters = (read("index.html").match(/@font-face\{[^}]+zen-maru-\d+-a\.woff2[^}]+\}/g) || []).map(r => r.replace(/\s*\n\s*/g, ""));
+if (letters.length !== 3) bad.push("index.html does not name its three main letter files any more");
 const print = p => {
 	const up = "../".repeat(p.dir.split("/").length);
 	return `<!DOCTYPE html>
@@ -226,7 +229,9 @@ ${
 }
 <link rel="canonical" href="${esc(address(p.dir + "/"))}">
 <link rel="icon" type="image/png" sizes="48x48" href="${up}assets/icon-48.png"><link rel="apple-touch-icon" href="${up}assets/icon-180.png"><meta name="theme-color" content="${token("--bg")}">
-${has("assets/fonts/zen-maru.css") ? `<link rel="stylesheet" href="${up}assets/fonts/zen-maru.css">\n` : ""}<style>
+<link rel="stylesheet" href="${up}assets/fonts/zen-maru.css">
+<style>
+${letters.map(r => r.replace("url(", "url(" + up)).join("\n")}
 ${STYLE}${p.style ? "\n" + p.style : ""}
 </style>
 </head>

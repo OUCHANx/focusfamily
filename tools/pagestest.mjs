@@ -51,6 +51,18 @@ const save = o => {
 		for (let i = 0; i < 40 && (a = await v.aim(s)).why === "waits for the letters"; i++) await wait(250);
 		return [!a.why, a];
 	},
+	/* words of a page that the browser draws with a letter of the device: a page that lacks one of the letter files looks like two kinds of writing */
+	foreign = async v => {
+		const c = await v.ctx.newCDPSession(v.p),
+			out = [];
+		await c.send("DOM.enable");
+		await c.send("CSS.enable");
+		const {root} = await c.send("DOM.getDocument"),
+			{nodeIds} = await c.send("DOM.querySelectorAll", {nodeId: root.nodeId, selector: "body *"});
+		for (const nodeId of nodeIds) for (const f of (await c.send("CSS.getPlatformFontsForNode", {nodeId})).fonts) if (!f.isCustomFont) out.push(`${f.familyName} ${f.glyphCount}: ${(await c.send("DOM.getOuterHTML", {nodeId})).outerHTML.slice(0, 80)}`);
+		await c.detach();
+		return out;
+	},
 	SIZES = [[320, 568], [360, 640], [390, 844], [390, 664], [844, 390], [1280, 800]];
 /* a stand-in for the server: every row that the app wants to store is kept in window.__rows */
 const server = async v =>
@@ -106,7 +118,10 @@ await part("a", async () => {
 			if (w === 390 && h === 844) {
 				for (const l of new Set([...r.links, ...(await v.p.evaluate(() => [...document.images].map(i => i.src)))].filter(l => l.startsWith(srv.url)).map(l => l.split("#")[0]))) ok(`a: ${d} → ${l.slice(srv.url.length) || "the app"}`, (await v.p.request.get(l)).ok());
 				await v.p.evaluate(() => document.querySelectorAll("img").forEach(i => (i.loading = "eager")));
+				await v.until(() => document.fonts.status === "loaded", null, 30000, "letters");
 				await wait(500);
+				const strange = await foreign(v);
+				ok(`a: ${d} is drawn with the app's own letters only`, !strange.length, strange.slice(0, 6));
 				await v.p.screenshot({path: path.join(OUT, `${d.replace("/", "-")}-phone.png`), fullPage: true});
 			}
 			if (w === 1280 || w === 320) await shot(v, `${d.replace("/", "-")}-${w}`);

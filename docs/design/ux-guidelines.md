@@ -1,11 +1,11 @@
 # UX guidelines
 
 ## Core flow
-Open app → town (I see people studying) → pick a building (card shows who's inside and what opens next) → 入る (walk in, standing) → tap a free chair → set minutes → はじめる → focus → reward (lamp lights, coins) → stay or leave.
+Open app → town (I see people studying) → pick a building (card shows who's inside and what opens next) → 入る (walk in, standing) → tap a free chair → set minutes → はじめる → focus → reward (glow, coins) → stay or leave.
 Every change must keep this flow at most one tap per step.
 
 ## Principles
-1. **The town answers first.** Before any text, the 3D world shows status: lamps lit = people focusing; green = on break; locked buildings dimmed with a lock and "あと◯分".
+1. **The town answers first.** Before any text, the 3D world shows status: people at their desks, each name tag with a dot (orange = focusing, green = on a break, purple = solo card); locked buildings dimmed with a lock and "あと◯分".
 2. **One decision per moment.** The building card asks one thing (入る). The timer asks minutes (with a preset) and subject (optional).
 3. **Never trap.** Every panel closes by ×, Esc, tapping outside (dialogs) or dragging down (phone sheets). The first bar button always takes you up one level (立つ → 外へ → ホーム).
 4. **Explain locked things.** A disabled control states the condition and the progress (あと30分集中すると開きます).

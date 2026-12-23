@@ -12,7 +12,7 @@ Each item is a yes/no check. "Auto" = measured by `tools/audit.mjs` or `tools/ch
 7. The 3D world is the hero in town/rooms; panels never cover more than ~45% of a phone screen at rest. [FF]
 8. Information order matches task order (choose → act → result). [RL]
 9. Repeated information is not shown twice on the same screen (e.g. clock in strip and pill). [FF]
-10. Choices specific to Focusfamily are visible (lamps, night, chibi); the screen wouldn't fit an unrelated product unchanged. [RL Q2]
+10. Choices specific to Focusfamily are visible (night town, chibi, paper UI); the screen wouldn't fit an unrelated product unchanged. [RL Q2]
 
 ## 2. Layout and spacing
 11. Spacing values come only from `--space-*`. [FF]

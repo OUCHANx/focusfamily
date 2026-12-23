@@ -1,12 +1,14 @@
 -- Focusfamily 第11段階: 安全の穴をふさぐ
---   チャットは座っている人だけが読める・通報の数え方・名前や夢や科目や@IDにもNGワード・NGワードの作り直し・
+--   チャットは座っている人だけが読める・知らない人どうしはスタンプだけ（文字は友だちと、招待コードで入る同じグループの人にだけ届く）・通報の数え方・名前や夢や科目や@IDにもNGワード・NGワードの作り直し・
+--   名前・夢・科目は1日に変えられる数を決める・チャットの文字は、送るときに画面に名前が出ていた人にだけ届く・
 --   勉強時間の水増し止め（友だちランキングは、終わって3日以内に送られた記録だけ数える）・
 --   回数の上限（友だち申請、断られた相手への送り直し、グループのコード、@ID検索、感想、利用データ）・
 --   利用データの名前の決まり・運営の合言葉（見本の合言葉は使えない。15文字以上の合言葉なら、だれかがまちがいを送り続けても必ず入れる。
 --   入ったあとは12時間の入場券で動く）
 -- Supabase の SQL Editor でこのファイルを丸ごと1回実行する（schema10.sql のあと）。何度実行しても壊れない。
 -- 注意: あとから古い schema ファイルを実行し直したときは、最後にもう一度このファイルを実行する（古い関数にもどるため）。
--- 今のアプリはこのファイルを実行する前も後もそのまま動く（関数の名前・引数・返す値は変えていない）。
+-- アプリはこのファイルを実行する前も後も動く（今ある関数の名前と引数は変えていない）。先に新しいアプリを公開して、
+-- サイトが新しくなったら、すぐに実行する（前のアプリを開いたままの人には、読み込み直すまで、新しいスタンプ4つが空の吹き出しに見える）。
 --
 -- 運営がすること:
 --   ・合言葉を決め直す（このファイルを実行したあと、SQL Editor で次の1行を1回。'…' の中を自分で決めた合言葉に書き換える）:
@@ -17,6 +19,7 @@
 --     出てきた tok: で始まる長い文字を、合言葉の欄にそのまま貼る（12時間使える。人に見せない）
 --   ・止めたい言葉を足す:  insert into public.chat_words (word) values ('止めたい言葉') on conflict do nothing;
 --     （ひらがな・カタカナ・漢字・英字・数字が2文字以上ある言葉だけ。記号や絵文字だけの言葉はエラーになって入らない）
+--   ・チャットの文字がだれに届くかを変える（はじめは 'friends' = 友だちと同じグループだけ。'all' = 部屋のみんな）:  update public.app_settings set value = 'all' where key = 'room_text';
 
 -- ---------- 0. 回数の上限（どの関数からも使う小さな道具） ----------
 -- 「だれが・何を・どの時間わくで・何回」だけを残す。2日たったものは消す。表は関数からしか読めない・書けない。
@@ -282,6 +285,45 @@ begin
   return case when p_solo then 'ok_solo' else 'ok' end;
 end $$;
 
+-- 名前・夢・科目は、ほかの生徒の画面にそのまま出る。言葉のやりとりの代わりに使われないように、1日に使えるちがう言葉の数を決める:
+-- 名前5つ・夢3つ・科目10こ。今日もう使った言葉にもどすのは数えない。空と決まった名前（灯し手）も数えない。
+-- どの関数から保存しても効くように、表のトリガーで調べる。上限をこえた言葉は保存せず、前のものを残す
+create or replace function public._label_ok(p_uid uuid, p_kind text, p_new text, p_max int) returns boolean
+language plpgsql security definer set search_path = public as $$
+declare a text := p_kind || ':' || left(md5(coalesce(p_new, '')), 16); b timestamptz := to_timestamp(floor(extract(epoch from now()) / 86400) * 86400);
+begin
+  if coalesce(p_new, '') in ('', '灯し手') then return true; end if;
+  if exists (select 1 from rate_hits where user_id = p_uid and bucket = b and action = a) then return true; end if;
+  if (select count(*) from rate_hits where user_id = p_uid and bucket = b and starts_with(action, p_kind || ':')) >= p_max then return false; end if;
+  insert into rate_hits (user_id, action, bucket, n) values (p_uid, a, b, 1) on conflict do nothing;
+  return true;
+end $$;
+
+create or replace function public._label_guard() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if tg_table_name = 'profiles' then
+    if (tg_op = 'INSERT' or new.name is distinct from old.name) and not _label_ok(new.user_id, 'nm', new.name, 5) then
+      new.name := case when tg_op = 'UPDATE' then old.name else '' end;
+    end if;
+    return new;
+  end if;
+  if (tg_op = 'INSERT' or new.name is distinct from old.name) and not _label_ok(new.user_id, 'nm', new.name, 5) then
+    new.name := case when tg_op = 'UPDATE' then old.name else coalesce(nullif((select name from profiles where user_id = new.user_id), ''), '灯し手') end;
+  end if;
+  if (tg_op = 'INSERT' or new.subject is distinct from old.subject) and not _label_ok(new.user_id, 'sj', new.subject, 10) then
+    new.subject := case when tg_op = 'UPDATE' then old.subject else '' end;
+  end if;
+  if (tg_op = 'INSERT' or new.dream is distinct from old.dream) and not _label_ok(new.user_id, 'dr', new.dream, 3) then
+    new.dream := case when tg_op = 'UPDATE' then old.dream else '' end;
+  end if;
+  return new;
+end $$;
+drop trigger if exists label_guard on public.seat_claims;
+create trigger label_guard before insert or update of name, subject, dream on public.seat_claims for each row execute function public._label_guard();
+drop trigger if exists label_guard on public.profiles;
+create trigger label_guard before insert or update of name on public.profiles for each row execute function public._label_guard();
+
 -- 夢はNGワードを調べる。連続日数・合計時間・回数は「ありえる上限」まで（safety-10）:
 -- このアプリは2026年11月に始まったので、2026-09-01 からの日数より長い連続日数、1日16時間・1日60回より多い合計はありえない
 create or replace function public.set_profile(p_dream text, p_streak int, p_hours numeric, p_sessions int)
@@ -373,16 +415,162 @@ begin
   end if;
 end $$;
 
--- ---------- 3. チャットは「その部屋に座っている人」だけが読める（safety-08） ----------
+-- ---------- 3. チャット: 座っている人だけが読める（safety-08）。知らない人どうしはスタンプだけ（safety-20） ----------
+-- 運営が決める設定。アプリからは読めない・書けない（SQL Editor からだけ）。もう一度実行しても、運営が変えた値はそのまま残る。
+create table if not exists public.app_settings (
+  key text primary key check (char_length(key) <= 40),
+  value text not null check (char_length(value) <= 200),
+  constraint app_settings_room_text check (key <> 'room_text' or value in ('friends', 'all'))
+);
+alter table public.app_settings enable row level security;
+insert into public.app_settings (key, value) values ('room_text', 'friends') on conflict (key) do nothing;
+
+-- shown_to = その文字を届けた人（送ったときに席にいて、送る人の画面に名前が出ていた人）。文字を読めるのも通報できるのも、この人たち。
+-- sent_name = 送ったときの名前（あとで名前を変えても、運営にはこの名前が見える）
+alter table public.room_messages add column if not exists shown_to uuid[];
+alter table public.room_messages add column if not exists sent_name text;
+-- off = 設定で「部屋のチャットを使う」を切っている人。文字の「とどく人」に入れない
+alter table public.chat_members add column if not exists off boolean not null default false;
+
+-- 知っている人どうし: 友だち（承認ずみ）か、招待コードで入る同じグループの人。公開グループの人は「知らない人」。ブロックがあればいつも false
+create or replace function public._chat_known(x uuid, y uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select coalesce(x <> y and not _blocked(x, y) and (_friends(x, y) or exists (
+    select 1 from group_members a join group_members b on b.group_id = a.group_id join groups g on g.id = a.group_id
+    where a.user_id = x and b.user_id = y and not g.is_public)), false);
+$$;
+
+-- 設定が 'all'（文字も部屋のみんなに届く）かどうか
+create or replace function public._chat_all() returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from app_settings where key = 'room_text' and value = 'all');
+$$;
+
+-- viewer が author の発言を見てよい間がらか。スタンプは部屋のみんな、文字は本人と知っている人だけ
+create or replace function public._chat_visible(viewer uuid, author uuid, kind text) returns boolean
+language sql stable security definer set search_path = public as $$
+  select coalesce(viewer = author or (not _blocked(viewer, author) and (kind = 'stamp' or _chat_all() or _chat_known(viewer, author))), false);
+$$;
+
+-- 1つの発言を viewer が読めるか: 間がらがよくて、文字なら届けた人（shown_to）に入っていること
+create or replace function public._chat_sees(viewer uuid, author uuid, kind text, shown uuid[]) returns boolean
+language sql stable security definer set search_path = public as $$
+  select _chat_visible(viewer, author, kind) and (kind = 'stamp' or viewer = author or viewer = any(coalesce(shown, '{}')) or _chat_all());
+$$;
+
+-- p_uid がいま p_room で文字を送ったら読める人（席にいて、13歳以上の確認がすみ、停止中でなく、チャットを切っていない人）
+create or replace function public._chat_readers(p_uid uuid, p_room text) returns uuid[]
+language sql stable security definer set search_path = public as $$
+  select coalesce(array_agg(distinct s.user_id), '{}') from seat_claims s
+  where s.room_id = p_room and s.user_id <> p_uid and s.updated_at > now() - interval '90 seconds'
+    and _chat_ok(s.user_id) and not exists (select 1 from chat_members c where c.user_id = s.user_id and c.off)
+    and _chat_visible(s.user_id, p_uid, 'text');
+$$;
+
+-- 「とどく人」1人分のしるし。画面はこれを受け取り、送るときにそのまま返す（だれのことかは、ほかの人にはわからない）
+create or replace function public._chat_key(p_uid uuid, p_reader uuid) returns text
+language sql immutable set search_path = public as $$
+  select left(md5(p_uid::text || '>' || p_reader::text), 16);
+$$;
+
+-- 文字を送れるか・だれに届くか: {"text": 送れるか, "names": 届く人の名前（5人まで）, "n": 届く人の数, "to": 届く人のしるし}。
+-- 知っている人が部屋にいるのに、まだ文字を読めないときは "wait": true も付く（理由は返さない）。
+-- 設定が 'all' のときは "all": true も付く（部屋のみんなに届く）。その部屋に座っている人だけが聞ける
+create or replace function public.chat_scope(p_room text) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare uid uuid := auth.uid(); r uuid[] := '{}'; a boolean := false; w boolean := false; ok boolean;
+begin
+  ok := uid is not null and _chat_ok(uid)
+    and exists (select 1 from seat_claims where user_id = uid and room_id = p_room and updated_at > now() - interval '90 seconds');
+  if ok then
+    r := _chat_readers(uid, p_room);
+    a := _chat_all();
+    w := exists (select 1 from seat_claims s where s.room_id = p_room and s.updated_at > now() - interval '90 seconds'
+      and s.user_id <> all (r) and _chat_known(uid, s.user_id));
+  end if;
+  return jsonb_build_object('text', ok and (a or cardinality(r) > 0), 'n', cardinality(r),
+      'to', coalesce((select jsonb_agg(_chat_key(uid, x)) from unnest(r) x), '[]'), 'names', coalesce((
+      select jsonb_agg(x.nm order by x.fr desc, x.nm) from (
+        select coalesce(nullif(p.name, ''), '@' || p.handle) as nm, _friends(uid, p.user_id) as fr
+        from profiles p where p.user_id = any(r) order by fr desc, nm limit 5) x), '[]'))
+    || case when a then '{"all": true}'::jsonb else '{}'::jsonb end || case when w then '{"wait": true}'::jsonb else '{}'::jsonb end;
+end $$;
+
+-- 設定の「部屋のチャットを使う」をサーバーに伝える（はい・いいえだけ）
+create or replace function public.set_chat_on(p_on boolean) returns text
+language plpgsql security definer set search_path = public as $$
+begin
+  update chat_members set off = not p_on where user_id = auth.uid() and p_on is not null;
+  return case when found then 'ok' else 'none' end;
+end $$;
+
+-- 送る。p_to = 画面に出ていた「とどく人」のしるし。文字は、いま読める人のうち、しるしのある人にだけ届く（null = いま読める人みんな）。
+-- 番号は送った時刻（100万分の1秒）から作る。続き番号ではないので、ほかの人がどれだけ話しているかは番号からわからない
+create or replace function public._chat_send(p_uid uuid, p_room text, p_kind text, p_body text, p_to text[]) returns text
+language plpgsql security definer set search_path = public as $$
+declare b text := btrim(coalesce(p_body, '')); c chat_members; r uuid[]; mid bigint := floor(extract(epoch from clock_timestamp()) * 1000000)::bigint;
+begin
+  if p_uid is null then return 'invalid'; end if;
+  if p_kind is null or p_kind not in ('text', 'stamp') or char_length(b) not between 1 and 60 then return 'invalid'; end if;
+  if p_kind = 'stamp' and b !~ '^s([1-9]|1[0-2])$' then return 'invalid'; end if;
+  select * into c from chat_members where user_id = p_uid;
+  if c.user_id is null or not c.ok then return 'age'; end if;
+  if c.banned_until > now() then return 'banned'; end if;
+  if not exists (select 1 from seat_claims where user_id = p_uid and room_id = p_room and updated_at > now() - interval '90 seconds') then return 'not_seated'; end if;
+  if exists (select 1 from room_messages where user_id = p_uid and created_at > now() - interval '3 seconds') then return 'too_fast'; end if;
+  if (select count(*) from room_messages where user_id = p_uid and created_at > now() - interval '10 minutes') >= 20 then return 'limit'; end if;
+  if p_kind = 'text' then
+    if _chat_ng(b) then return 'ng'; end if;
+    r := _chat_readers(p_uid, p_room);
+    if p_to is not null and not _chat_all() then
+      select coalesce(array_agg(x), '{}') into r from unnest(r) x where _chat_key(p_uid, x) = any (p_to);
+    end if;
+    if cardinality(r) = 0 and not _chat_all() then return 'no_friend'; end if;
+  end if;
+  loop
+    insert into room_messages (id, room_id, user_id, kind, body, shown_to, sent_name) overriding system value
+      values (mid, p_room, p_uid, p_kind, b, r, (select name from profiles where user_id = p_uid)) on conflict (id) do nothing;
+    exit when found;
+    mid := mid + 1;
+  end loop;
+  if random() < .02 then delete from room_messages where created_at < now() - interval '30 days'; end if;   -- 30日で消す
+  return 'ok';
+end $$;
+
+-- 文字を送る（今のアプリ）: 'ok' / 'invalid' / 'age' / 'banned' / 'not_seated' / 'too_fast' / 'limit' / 'ng'
+-- / 'no_friend'（画面に出ていた人のうち、いま文字を読める人がこの部屋にいない）
+create or replace function public.send_room_text(p_room text, p_body text, p_to text[]) returns text
+language sql security definer set search_path = public as $$
+  select _chat_send(auth.uid(), p_room, 'text', p_body, coalesce(p_to, '{}'));
+$$;
+
+-- スタンプを送る。前のアプリは文字もここから送る: 届くのは、いま読める友だちと同じグループの人だけ。
+-- 前のアプリは 'no_friend' を知らないので、かわりに 'error'（送れませんでした）を返す
+create or replace function public.send_room_message(p_room text, p_kind text, p_body text) returns text
+language sql security definer set search_path = public as $$
+  select case r when 'no_friend' then 'error' else r end from _chat_send(auth.uid(), p_room, p_kind, p_body, null) r;
+$$;
+
+-- p_uid が読める発言。チャットの発言を返す関数は、かならずこれを使う（席にいるかどうかは、呼ぶ側でたしかめる）。
+-- 知らない人の名前は返さない（空）: 自由に決められる名前が、スタンプのとなりで言葉の代わりにならないように
+create or replace function public._chat_rows(p_uid uuid, p_room text, p_after bigint)
+returns table (id bigint, user_id uuid, name text, handle text, kind text, body text, mine boolean, created_at timestamptz)
+language sql stable security definer set search_path = public as $$
+  select m.id, m.user_id, case when m.user_id = p_uid or _chat_all() or _chat_known(p_uid, m.user_id)
+      then coalesce(nullif(m.sent_name, ''), nullif(p.name, ''), '@' || p.handle, '') else '' end,
+    coalesce(p.handle, ''), m.kind, m.body, m.user_id = p_uid, m.created_at
+  from room_messages m left join profiles p on p.user_id = m.user_id
+  where _chat_ok(p_uid) and m.room_id = p_room and m.id > coalesce(p_after, 0) and not m.hidden
+    and m.created_at > now() - interval '3 hours' and _chat_sees(p_uid, m.user_id, m.kind, m.shown_to)
+  order by m.id desc limit 50;
+$$;
+
 create or replace function public.room_messages_since(p_room text, p_after bigint)
 returns table (id bigint, user_id uuid, name text, handle text, kind text, body text, mine boolean, created_at timestamptz)
 language sql stable security definer set search_path = public as $$
-  select m.id, m.user_id, coalesce(p.name, ''), coalesce(p.handle, ''), m.kind, m.body, m.user_id = auth.uid(), m.created_at
-  from room_messages m left join profiles p on p.user_id = m.user_id
-  where _chat_ok(auth.uid()) and m.room_id = p_room and m.id > coalesce(p_after, 0) and not m.hidden
-    and exists (select 1 from seat_claims s where s.user_id = auth.uid() and s.room_id = p_room and s.updated_at > now() - interval '90 seconds')
-    and m.created_at > now() - interval '3 hours' and not _blocked(m.user_id, auth.uid())
-  order by m.id desc limit 50;
+  select r.* from _chat_rows(auth.uid(), p_room, p_after) r
+  where exists (select 1 from seat_claims s where s.user_id = auth.uid() and s.room_id = p_room and s.updated_at > now() - interval '90 seconds')
+  order by r.id desc;
 $$;
 
 -- ---------- 4. 通報の数え方（safety-07） ----------
@@ -417,7 +605,8 @@ $$;
 alter table public.message_reports add column if not exists counted boolean not null default true;
 alter table public.group_reports add column if not exists counted boolean not null default true;
 
--- 通報: 'ok' / 'already' / 'no'（自分の発言・13歳未満・1日100件をこえた）
+-- 通報: 'ok' / 'already' / 'no'（自分の発言・見えない発言・13歳未満・1日100件をこえた）
+-- 見えない発言（知らない人の文字など）は、ない番号と同じ 'no'。とどいた文字は、あとで友だちでなくなっても、ブロックされても通報できる
 -- 通報はすべて運営に残る。自動で消す3件に数えるのは、次の3つがそろった通報だけ:
 --   ・その部屋にいま座っているか、3時間以内に座っていた
 --   ・年れいの質問に答えてから24時間以上たっている（作ったばかりの捨てアカウントを3つ座らせても消せない）
@@ -427,8 +616,9 @@ returns text language plpgsql security definer set search_path = public as $$
 declare uid uuid := auth.uid(); m record; n int; today int; cnt boolean;
 begin
   if uid is null or not _chat_ok(uid) then return 'no'; end if;
-  select room_id, user_id into m from room_messages where id = p_id;
+  select room_id, user_id, kind, shown_to into m from room_messages where id = p_id;
   if not found or m.user_id = uid then return 'no'; end if;
+  if not (_chat_sees(uid, m.user_id, m.kind, m.shown_to) or uid = any(coalesce(m.shown_to, '{}'))) then return 'no'; end if;
   if exists (select 1 from message_reports where message_id = p_id and reporter = uid) then return 'already'; end if;
   select count(*) into today from message_reports where reporter = uid and created_at > now() - interval '1 day';
   if today >= 100 then return 'no'; end if;
@@ -780,14 +970,14 @@ drop function if exists public._admin_locked();
 
 -- schema9.sql の admin_reports と同じ使い方。100件に入れる順番だけ変えた: まだ見ていないもの → 数えた通報が多いもの → 新しいもの。
 -- （新しい順だけだと、1人が新しい発言を100件通報するだけで、本当に困っている人の通報が一覧から消えてしまう）
--- 返す中身に "counted"（自動で消す3件に数えた通報の数）が1つ増える
+-- 返す中身に "counted"（自動で消す3件に数えた通報の数）と "name_now"（いまの名前）が増える。"name" は送ったときの名前
 create or replace function public.admin_reports(p_pass text) returns jsonb
 language plpgsql security definer set search_path = public as $$
 begin
   if not _admin_ok(p_pass) then return jsonb_build_object('error', 'bad_pass'); end if;
   return jsonb_build_object('reports', coalesce((select jsonb_agg(x order by x.reviewed, x.counted desc, x.n desc, x.id desc) from (
     select m.id, m.body, m.kind, m.hidden, m.reviewed, m.room_id, m.created_at, count(r.*)::int as n, (count(r.*) filter (where r.counted))::int as counted,
-      coalesce(p.name, '') as name, coalesce(p.handle, '') as handle, (c.banned_until > now()) is true as banned
+      coalesce(nullif(m.sent_name, ''), p.name, '') as name, coalesce(p.name, '') as name_now, coalesce(p.handle, '') as handle, (c.banned_until > now()) is true as banned
     from message_reports r join room_messages m on m.id = r.message_id left join profiles p on p.user_id = m.user_id left join chat_members c on c.user_id = m.user_id
     group by m.id, p.name, p.handle, c.banned_until order by m.reviewed, counted desc, n desc, m.id desc limit 100) x), '[]'));
 end $$;
@@ -848,14 +1038,18 @@ end $$;
 
 -- ---------- 権限 ----------
 -- 新しい表は関数（security definer）からだけ使う。アプリからは直接さわれない
-revoke all on table public.rate_hits, public.chat_words, public.seat_visits, public.admin_attempts, public.admin_sessions, public.friend_declines, public.schema_done from public, anon, authenticated;
+revoke all on table public.rate_hits, public.chat_words, public.seat_visits, public.admin_attempts, public.admin_sessions, public.friend_declines, public.schema_done, public.app_settings from public, anon, authenticated;
 revoke all on function public._rate(uuid, text, int, int), public._rate_left(uuid, text, int, int), public._chat_norm(text), public._chat_word_guard(), public._chat_why(text), public._chat_ng(text),
   public._safe_name(text, uuid), public._clean_saved_text(), public._seat_left(), public._was_in_room(uuid, text), public._friend_declined(),
+  public._chat_known(uuid, uuid), public._chat_visible(uuid, uuid, text), public._chat_readers(uuid, text), public._chat_all(), public._chat_sees(uuid, uuid, text, uuid[]),
+  public._chat_key(uuid, uuid), public._chat_send(uuid, text, text, text, text[]), public._chat_rows(uuid, text, bigint), public._label_ok(uuid, text, text, int), public._label_guard(),
   public._session_guard(), public._event_guard(), public._feedback_guard(), public._admin_wait(), public._admin_session(), public._admin_sample(text), public._admin_long(text), public._set_admin_pass(text), public._admin_check(text), public._admin_ok(text) from public, anon, authenticated;
 revoke all on function public.text_ok(text), public.my_profile(text, text, text), public.set_handle(text), public.room_messages_since(text, bigint), public.report_message(bigint, text),
+  public.send_room_message(text, text, text), public.send_room_text(text, text, text[]), public.set_chat_on(boolean), public.chat_scope(text),
   public.report_group(bigint), public.request_friend(text), public.find_user(text), public.handle_of(uuid), public.join_group(bigint, text), public.friends_month() from public, anon;
 grant execute on function public.text_ok(text), public.claim_seat(text, int, boolean, text, text), public.heartbeat(text, text, timestamptz, boolean, text, text),
   public.set_profile(text, int, numeric, int), public.my_profile(text, text, text), public.set_handle(text), public.room_messages_since(text, bigint), public.report_message(bigint, text),
+  public.send_room_message(text, text, text), public.send_room_text(text, text, text[]), public.set_chat_on(boolean), public.chat_scope(text),
   public.report_group(bigint), public.request_friend(text), public.find_user(text), public.handle_of(uuid), public.join_group(bigint, text), public.friends_month() to authenticated;
 -- 運営画面はログインなしで開くので anon にも渡す（合言葉がないと何も返さない）
 revoke all on function public.admin_stats(text), public.admin_reports(text) from public;

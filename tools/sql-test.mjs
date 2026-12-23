@@ -57,6 +57,9 @@ ok('take gifts once',(await as(B,`select handle from take_gifts()`)).map(r=>r.ha
 /* room numbers */
 ok('room n1',await one(A,`select join_room_n('obs',1)`),'obs-1');ok('room n2',await one(A,`select join_room_n('obs',2)`),'obs-2');ok('room too far',await one(A,`select join_room_n('obs',9)`),'too_far');
 /* schema8: room chat, reports, friends ranking, study plans */
+/* these older checks are about words that everybody in the room can read: switch room_text = 'all'. The default ('friends') has its own block "safety-20" below */
+ok("room_text is 'friends' unless the operator changes it",(await db.query(`select value from app_settings where key='room_text'`)).rows[0].value,'friends');
+await db.exec(`reset role; update app_settings set value='all' where key='room_text'`);
 const D4='00000000-0000-0000-0000-00000000000d',E5='00000000-0000-0000-0000-00000000000e',F6='00000000-0000-0000-0000-00000000000f';
 await db.query('insert into auth.users values ($1),($2),($3)',[D4,E5,F6]);
 ok('chat before age check',await one(B,`select send_room_message('grand-1','text','やあ')`),'age');
@@ -398,6 +401,119 @@ await db.exec(`reset role; update admin_attempts set at=clock_timestamp()-interv
   ok('…and the right password works at once',typeof (await adm('admin_stats','secret')).users,'number')}
 await db.exec(`reset role; delete from admin_attempts`);
 ok('the password check no longer sleeps',(await row(`select count(*)::int n from pg_proc where proname in ('_admin_ok','admin_stats') and prosrc like '%pg_sleep%'`)).n,0);
+/* safety-20: between strangers only stamps; written words reach accepted friends and members of the same invitation-code group who are seated in this room */
+{const sw=v=>db.exec(`reset role; update app_settings set value='${v}' where key='room_text'`),wait=()=>db.exec(`reset role; update room_messages set created_at=created_at-interval '10 seconds'`);
+  const[P1,P2,P3,P4,P5,K]=[await mk(801,1),await mk(802,1),await mk(803,1),await mk(804,1),await mk(805,1),await mk(806)];
+  await one(K,`select set_chat_age('${Y-10}-01')`);
+  const nm={[P1]:'いち',[P2]:'に',[P3]:'さん',[P4]:'よん',[P5]:'ご',[K]:'ちび'},hd={};
+  for(const u in nm)hd[u]=(await one(u,`select my_profile('${nm[u]}','#112233','')`)).handle;
+  const fr=async(x,y)=>{await one(x,`select request_friend('${hd[y]}')`);return one(y,`select respond_friend('${hd[x]}',true)`)};
+  const sit=async(u,seat,room='obs-1')=>one(u,`select claim_seat('${room}',${seat},false,'x','#112233')`);
+  await db.exec(`reset role; delete from seat_claims where room_id='obs-1'`);
+  const free=(await (async()=>{await db.exec('reset role');return(await db.query(`select seat from (select generate_series(0,40) seat) g where not exists (select 1 from seat_claims where room_id='obs-1' and seat=g.seat) order by seat`)).rows})()).map(r=>r.seat).filter(x=>x%2===0);
+  /* like the app: words go to the readers that chat_scope has just named */
+  const text=(u,body,to)=>one(u,`select send_room_text('obs-1',$1,$2)`,[body,to]);
+  const say=async(u,body,kind='text')=>{await wait();return kind==='text'?text(u,body,(await scope(u)).to):one(u,`select send_room_message('obs-1','${kind}',$1)`,[body])};
+  const sees=async u=>(await as(u,`select body from room_messages_since('obs-1',0) order by id`)).map(r=>r.body),scope=u=>one(u,`select chat_scope('obs-1')`);
+  const none={text:false,n:0,names:[]},same=(x,y)=>[x.text,x.n,x.names,x.all??null].join('|')===[y.text,y.n,y.names,y.all??null].join('|');
+  ok("in 'all' the scope says so",same(await (async()=>{await sit(P1,free[0]);return scope(P1)})(),{text:true,n:0,names:[],all:true}),true);
+  await sw('friends');
+  ok('alone in the room: no words',[same(await scope(P1),none),await say(P1,'だれかいる？')],[true,'no_friend']);
+  await sit(P2,free[1]);await sit(P3,free[2]);
+  ok('strangers in the room: no words, nothing stored',[same(await scope(P1),none),await say(P1,'はじめまして'),(await row(`select count(*)::int n from room_messages where user_id='${P1}'`)).n],[true,'no_friend',0]);
+  ok('the other answers stay as they were and come first',[await say(P1,'https://x.example'),await one(P1,`select send_room_message('obs-1','stamp','hello')`),await one(P1,`select send_room_text('grand-1','やあ','{}')`),await text(K,'やあ',[])],['ng','invalid','not_seated','age']);
+  ok('stamps reach everybody',[await say(P1,'s1','stamp'),await sees(P2),await sees(P3)],['ok',['s1'],['s1']]);
+  ok('stamps s1 to s12, nothing else',[await say(P1,'s12','stamp'),await say(P1,'s13','stamp'),await say(P1,'s0','stamp'),await say(P1,'s1x','stamp')],['ok','invalid','invalid','invalid']);
+  ok('a request alone does not make somebody known',[await one(P1,`select request_friend('${hd[P2]}')`),same(await scope(P1),none),await say(P1,'やあ')],['sent',true,'no_friend']);
+  await one(P2,`select respond_friend('${hd[P1]}',true)`);
+  ok('a friend in the room: words and the name of the reader',[same(await scope(P1),{text:true,n:1,names:['に']}),same(await scope(P2),{text:true,n:1,names:['いち']}),same(await scope(P3),none)],[true,true,true]);
+  ok('the friend reads it, the third student in the room does not',[await say(P1,'数学の宿題おわった'),(await sees(P1)).at(-1),(await sees(P2)).at(-1),await sees(P3)],['ok','数学の宿題おわった','数学の宿題おわった',['s1','s12']]);
+  const last=async()=>(await row('select max(id) id from room_messages')).id,m1=await last();
+  ok('a message that was never shown to somebody is like one that does not exist: no report, no trace',[await one(P3,`select report_message($1,'x')`,[m1]),await one(P3,`select report_message(999999999,'x')`),await one(P3,`select report_message($1,'x')`,[m1]),(await row('select count(*)::int n from message_reports where message_id=$1',[m1])).n],['no','no','no',0]);
+  ok('the friend can report it',[await one(P2,`select report_message($1,'x')`,[m1]),await one(P2,`select report_message($1,'x')`,[m1])],['ok','already']);
+  /* groups */
+  const g1=await one(P1,`select create_group('よるの勉強','exam',false)`),g2=await one(P1,`select create_group('みんなの勉強','exam',true)`);
+  const g2id=(await row(`select id from groups where code='${g2.code}'`)).id;
+  ok('P3 joins the public group',await one(P3,`select join_group(${g2id},null)`)!=null,true);
+  ok('members of a public group stay strangers',[(await row(`select count(*)::int n from group_members where group_id=${g2id} and user_id='${P3}'`)).n,same(await scope(P3),none),(await sees(P3)).includes('数学の宿題おわった')],[1,true,false]);
+  await one(P3,`select join_group(null,'${g1.code}')`);
+  ok('members of the same invitation-code group are known',[same(await scope(P3),{text:true,n:1,names:['いち']}),same(await scope(P1),{text:true,n:2,names:['に','さん']}),await say(P3,'グループからこんにちは'),(await sees(P1)).at(-1),(await sees(P2)).includes('グループからこんにちは')],[true,true,'ok','グループからこんにちは',false]);
+  /* the friend leaves the room; a seat without a sign of life for 90 seconds does not count either */
+  await one(P3,`select leave_seat()`);await one(P2,`select leave_seat()`);
+  ok('friends who left the room do not count',[same(await scope(P1),none),await say(P1,'まだいる？')],[true,'no_friend']);
+  await sit(P2,free[1]);await db.exec(`reset role; update seat_claims set updated_at=now()-interval '2 minutes' where user_id='${P2}'`);
+  ok('a friend whose seat is older than 90 seconds does not count',[same(await scope(P1),none),await say(P1,'まだいる？')],[true,'no_friend']);
+  await fresh();
+  ok('chat_scope answers only somebody seated in that room',[same(await one(P1,`select chat_scope('grand-1')`),none),same(await scope(P4),none),same(await one(P1,`select chat_scope(null)`),none)],[true,true,true]);
+  /* a friend under 13 or suspended is not a reader */
+  await fr(P4,K);await sit(P4,free[3]);await sit(K,free[4]);
+  ok('a friend under 13 is not a reader and reads nothing',[same(await scope(P4),none),await say(P4,'やあ'),await sees(K),same(await scope(K),none)],[true,'no_friend',[],true]);
+  await fr(P4,P5);await sit(P5,free[5]);ok('a friend of 13 or over is',same(await scope(P4),{text:true,n:1,names:['ご']}),true);
+  await db.exec(`reset role; update chat_members set banned_until=now()+interval '1 day' where user_id='${P5}'`);
+  ok('a suspended friend is not a reader',[same(await scope(P4),none),await say(P4,'やあ'),same(await scope(P5),none)],[true,'no_friend',true]);
+  /* ending a friendship or blocking ends it at once, in both directions; words already received can still be reported */
+  await say(P1,'さいごの文字');const m2x=await last();
+  ok('the friend reads the last words',(await sees(P2)).at(-1),'さいごの文字');
+  await one(P1,`select block_user('${hd[P2]}')`);
+  ok('a block ends words and stamps in both directions',[same(await scope(P1),none),same(await scope(P2),none),await say(P2,'おーい'),await sees(P2),(await sees(P1)).includes('おーい')],[true,true,'no_friend',[],false]);
+  ok('words that were shown to somebody can be reported after the author blocked them',[await one(P2,`select report_message($1,'x')`,[m2x]),await one(P3,`select report_message($1,'x')`,[m2x])],['ok','no']);
+  await sit(P3,free[2]);await one(P3,`select block_user('${hd[P1]}')`);
+  ok('a block wins over a common group',[same(await scope(P1),none),same(await scope(P3),none)],[true,true]);
+  /* more than five known readers: five names and the number */
+  await db.exec(`reset role; delete from seat_claims where room_id='obs-1' and user_id in ('${P1}','${K}')`);
+  {const F=[];for(let i=0;i<6;i++){const u=await mk(820+i,1);hd[u]=(await one(u,`select my_profile('友${i}','#112233','')`)).handle;await fr(u,P5);await sit(u,[free[0],free[4],free[6],free[7],free[8],free[9]][i]);F.push(u)}
+    await db.exec(`reset role; update chat_members set banned_until=null where user_id='${P5}'; delete from friendships where '${P4}' in (a,b)`);
+    ok('five names at most, and the number',same(await scope(P5),{text:true,n:6,names:['友0','友1','友2','友3','友4']}),true)}
+  /* the readers on the panel and nobody else (new people of their own, in a room of their own) */
+  {const room='obs-1',L={};await db.exec(`reset role; delete from seat_claims where room_id='obs-1'`);
+    for(const[i,k]of['A','B','C','D'].entries()){const u=await mk(840+i,1);hd[u]=(await one(u,`select my_profile('名${k}','#112233','')`)).handle;L[k]=u}
+    const texts=async u=>(await as(u,`select body from room_messages_since('obs-1',0) where kind='text' order by id`)).map(r=>r.body);
+    await fr(L.A,L.B);await fr(L.A,L.C);await sit(L.A,free[0]);await sit(L.B,free[1]);
+    const to=(await scope(L.A)).to;await sit(L.C,free[2]);await wait();
+    ok('a friend who sits down after the names were shown does not read what was typed for the others',[to.length,await text(L.A,'ないしょの話',to),await texts(L.B),await texts(L.C)],[1,'ok',['ないしょの話'],[]]);
+    const secret=await last();ok('…and cannot report it either: for them it does not exist',await one(L.C,`select report_message($1,'x')`,[secret]),'no');
+    ok('with the new names it reaches both',[(await scope(L.A)).to.length,await say(L.A,'三人だね'),await texts(L.B),await texts(L.C)],[2,'ok',['ないしょの話','三人だね'],['三人だね']]);
+    await wait();ok('marks that belong to somebody else, or none, reach nobody',[await text(L.A,'やあ',['abc']),await text(L.A,'やあ',[]),await text(L.A,'やあ',null),await text(L.B,'やあ',to)],Array(4).fill('no_friend'));
+    await sit(L.D,free[3]);await fr(L.D,L.A);ok('somebody who becomes a friend later does not get earlier words',await texts(L.D),[]);
+    await one(L.A,`select remove_friend('${hd[L.C]}')`);ok('after the friendship ended: words that were received can be reported, but not read again',[await one(L.C,`select report_message($1,'x')`,[(await row(`select id from room_messages where body='三人だね'`)).id]),await texts(L.C)],['ok',[]]);
+    /* the previous app sends words through send_room_message and does not know 'no_friend' */
+    await wait();ok('the previous app: words reach friends only; without one it gets an answer it can show',[await one(L.B,`select send_room_message('obs-1','text','まえのアプリから')`),(await texts(L.A)).at(-1),(await texts(L.D)).length,await one(L.C,`select send_room_message('obs-1','text','やあ')`)],['ok','まえのアプリから',0,'error']);
+    /* the name beside a stamp */
+    await wait();await one(L.C,`select send_room_message('obs-1','stamp','s1')`);
+    const names=async u=>(await as(u,`select distinct on (user_id) user_id, name from room_messages_since('obs-1',0) order by user_id, id desc`)).map(r=>r.name).sort();
+    ok('a stranger’s stamp comes without the freely chosen name; friends have theirs',[(await as(L.A,`select name from room_messages_since('obs-1',0) where user_id='${L.C}' limit 1`))[0].name,(await as(L.A,`select name from room_messages_since('obs-1',0) where user_id='${L.B}' limit 1`))[0].name,(await as(L.C,`select name from room_messages_since('obs-1',0) where mine limit 1`))[0].name],['','名B','名C']);
+    /* a friend who cannot read yet, and one who has switched the chat off */
+    const u=await mk(850);hd[u]=(await one(u,`select my_profile('まだ','#112233','')`)).handle;await sit(u,free[4]);await fr(L.C,u);
+    ok('a friend who has not answered the age question: no words, but the panel hears that somebody is there',[same(await scope(L.C),none),(await scope(L.C)).wait,(await scope(L.B)).wait??null],[true,true,null]);
+    await one(u,`select set_chat_age('2008-01')`);ok('…after the answer they can read',[(await scope(L.C)).n,(await scope(L.C)).wait??null],[1,null]);
+    ok('chat switched off: not named, nothing arrives; on again: back',[await one(u,`select set_chat_on(false)`),(await scope(L.C)).n,(await scope(L.C)).wait,await say(L.C,'よめるかな'),await one(u,`select set_chat_on(true)`),(await scope(L.C)).n,await one(await mk(851),`select set_chat_on(false)`)],['ok',0,true,'no_friend','ok',1,'none']);
+    /* numbers tell the time, not how much others write */
+    const own=async()=>(await row(`select id, floor(extract(epoch from created_at)*1000000)::bigint::text at from room_messages where user_id='${L.C}' order by id desc limit 1`));
+    await db.exec(`reset role; update room_messages set created_at=created_at-interval '10 seconds'`);await one(L.C,`select send_room_message('obs-1','stamp','s2')`);const n1=await own();
+    ok('the number of a message is its time (to a second), a safe whole number',[Math.abs(Number(n1.id)-Number(n1.at))<1e6,Number.isSafeInteger(Number(n1.id))],[true,true]);
+    /* names, subjects and dreams change a few times a day, whichever function stores them */
+    const seat=async()=>row(`select name,subject,dream from seat_claims where user_id='${L.D}'`),hb=(n,sj)=>one(L.D,`select heartbeat('focus',$1,now(),false,$2,'#112233')`,[sj,n]);
+    const seen=new Set();for(const w of['きみの','ことが','すきだ','えきの','まえで','まって','いるよ']){await one(L.D,`select my_profile('${w}','#112233','')`);await hb(w,'');seen.add((await seat()).name);seen.add((await row(`select name from profiles where user_id='${L.D}'`)).name)}
+    ok('at most five different names a day, on the seat and in the profile together',[seen.size<=5,(await seat()).name===(await row(`select name from profiles where user_id='${L.D}'`)).name],[true,true]);
+    const back=[...seen][0];await one(L.D,`select my_profile('${back}','#112233','')`);await hb(back,'');ok('going back to a name of today is free',[(await seat()).name,(await row(`select name from profiles where user_id='${L.D}'`)).name],[back,back]);
+    await one(L.D,`select claim_seat('obs-1',${free[3]},false,'べつの名','#112233')`);ok('a new seat does not get round it',(await seat()).name,back);
+    const sj=new Set(),dr=new Set();for(let i=0;i<14;i++){await hb(back,'科目'+'あいうえおかきくけこさしすせ'[i]);sj.add((await seat()).subject)}for(let i=0;i<6;i++){await as(L.D,`select set_profile('夢${'あいうえおか'[i]}',1,1,1)`);dr.add((await seat()).dream)}
+    ok('ten subjects and three dreams a day',[sj.size,dr.size],[10,3]);
+    await db.exec(`reset role; update rate_hits set bucket=bucket-interval '1 day' where user_id='${L.D}'`);await hb('あしたの名','');ok('the next day a new name works again',(await seat()).name,'あしたの名');
+    /* the operator sees the name that was used */
+    const id=(await row(`select id from room_messages where body='s2' and user_id='${L.C}' order by id desc limit 1`)).id;await one(L.C,`select my_profile('かえた名','#112233','')`);await one(L.A,`select report_message($1,'x')`,[id]);
+    ok('a report keeps the name at the time of sending, with the present one beside it',(({name,name_now})=>[name,name_now])((await one('',`select admin_reports('secret')`)).reports.find(r=>r.id==id)),['名C','かえた名']);
+    ok('the new helpers are closed to the app',[await tryAs(L.A,`select _chat_send('${L.B}','obs-1','stamp','s1',null)`),await tryAs(L.A,`select * from _chat_rows('${L.B}','obs-1',0)`),await tryAs(L.A,`select _chat_key('${L.A}','${L.B}')`),await tryAs(L.A,`select _label_ok('${L.B}','nm','x',5)`),await tryAs('',`select send_room_text('obs-1','x','{}')`),await tryAs('',`select set_chat_on(false)`)],Array(6).fill('refused'));
+    await db.exec(`reset role; delete from seat_claims where room_id='obs-1'`);await sit(P4,free[3]);await sit(P5,free[5]);await sit(P3,free[2]);await sit(N(820),free[0]);
+  }
+  /* the switch */
+  await sw('all');ok("switch 'all': everybody in the room reads words again, a block still wins",[await say(P4,'みんなこんにちは'),(await sees(P5)).at(-1),(await scope(P4)).all,(await one(P1,`select leave_seat()`),await one(N(820),`select leave_seat()`),await sit(P1,free[0]),await say(P1,'きこえる？')),(await sees(P5)).at(-1),(await sees(P3)).includes('きこえる？')],['ok','みんなこんにちは',true,'ok','きこえる？',false]);
+  await db.exec(fs.readFileSync(D+'schema11.sql','utf8'));
+  ok('running schema11.sql again keeps the choice of the operator',(await row(`select value from app_settings where key='room_text'`)).value,'all');
+  await sw('friends');ok("back to 'friends': the words of strangers are gone from the answer",(await sees(P5)).filter(x=>!/^s\d+$/.test(x)),[]);
+  ok('a mistyped value is refused',await sw('everyone').then(()=>'stored',()=>'refused'),'refused');
+  ok('the setting and the helpers are closed to the app',[await tryAs(P1,'select * from app_settings'),await tryAs(P1,`update app_settings set value='all' returning 1`),await tryAs('','select * from app_settings'),await tryAs(P1,`select _chat_known('${P1}','${P2}')`),await tryAs(P1,`select _chat_visible('${P1}','${P2}','text')`),await tryAs(P1,`select _chat_readers('${P1}','obs-1')`),await tryAs('',`select chat_scope('obs-1')`),await tryAs('',`select send_room_message('obs-1','stamp','s1')`)],Array(8).fill('refused'));
+}
 /* tables closed: every check below runs as the role the app uses (authenticated) or as a visitor (anon), with Supabase's default privileges */
 await db.exec(`reset role; insert into chat_words(word) values ('ためしの言葉'); insert into seat_visits(user_id,room_id) values ('${A}','grand-1') on conflict do nothing; insert into admin_attempts default values`);
 ok('own profile row cannot be read directly (RLS)',await tryAs(A,'select * from profiles'),0);

@@ -86,7 +86,7 @@ async function load(){
   const r=await fetch(C.supabaseUrl+"/rest/v1/rpc/admin_stats",{method:"POST",headers:{apikey:C.supabaseKey,Authorization:"Bearer "+C.supabaseKey,"Content-Type":"application/json"},body:JSON.stringify({p_pass:pass})}).catch(()=>null);
   if(!r||!r.ok){$("err").textContent="読み込めませんでした（"+(r?r.status:"通信エラー")+"）。schema2.sql を実行済みか確認してください。";return}
   const d=await r.json();
-  if(d.error){$("err").textContent="合言葉が違います。";$("out").hidden=true;$("login").hidden=false;return}
+  if(d.error){$("err").textContent=d.locked?"まちがいが続いたので、15分ほど入れません。少し待ってからもう一度どうぞ。":"合言葉が違います。";$("out").hidden=true;$("login").hidden=false;return}
   try{sessionStorage.setItem("tmsb-admin",pass)}catch(e){}
   $("login").hidden=true;$("out").hidden=false;render(d);reports();
 }

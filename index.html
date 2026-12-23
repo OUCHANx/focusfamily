@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-zFu3MChTScpdDxwQmCGjg28X45/mJuAx6L/P5nF6NjM=' 'sha256-FHRsz4MVnyuEhJCeVQadOzAPTm/B5M4iPCMLUe0hMo0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co wss://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-zFu3MChTScpdDxwQmCGjg28X45/mJuAx6L/P5nF6NjM=' 'sha256-1Cx2wy8VZL9u37nq08CKtQg+F5YAdbUcHTgxTzGx6vA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co wss://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -236,6 +236,7 @@ addEventListener("unhandledrejection", e => Oops.note(e.reason));
 	--bar-gap:calc(90px + max(0px,env(safe-area-inset-bottom,0px) - 8px));
 	--fs-bar:12px;
 	--fs-clock:clamp(56px,5vw,76px);
+	--fs-clock-s:clamp(56px,16vw,64px);
 	--bar-b:56px;
 	--bar-go:68px;
 	--dock-w:372px;
@@ -244,7 +245,12 @@ addEventListener("unhandledrejection", e => Oops.note(e.reason));
 	--top-row:56px;
 	--top-rows:84px;
 	--coach-h:72px;
-	--sleep-ink:#857999;
+	--sleep-ink:#a99db6;
+	--fv-ink:#fff8ea;
+	--fv-soft:#eaddc8;
+	--fv-line:rgba(255,248,234,.3);
+	--fv-shade:rgba(29,21,48,.76);
+	--dark:rgba(8,5,14,.8);
 	--chat-w:400px;
 	--chat-h:600px;
 	--stamp-w:78px;
@@ -3714,39 +3720,6 @@ dialog h2{
 	color:var(--soft);
 	margin:0 0 8px
 }
-#sleep{
-	position:fixed;
-	inset:0;
-	background:#000;
-	z-index:50;
-	display:grid;
-	place-items:center;
-	text-align:center;
-	color:var(--sleep-ink);
-	cursor:pointer
-}
-#sleep[hidden]{
-	display:none
-}
-#sleep b{
-	display:block;
-	font-size:56px;
-	font-weight:900;
-	color:#8b6b4f;
-	font-variant-numeric:tabular-nums
-}
-#sleep span{
-	font-size:var(--fs-3)
-}
-#sleep i{
-	display:block;
-	width:14px;
-	height:14px;
-	border-radius:50%;
-	background:#b8652a;
-	margin:0 auto 18px;
-	box-shadow:0 0 24px #b8652a
-}
 @media(prefers-reduced-motion:reduce){
 	*{
 		transition:none!important
@@ -6884,6 +6857,209 @@ body:has(#startD[open]) :is(.over,.stage .hud,.stage .sessbar){
 	font-size:var(--fs-3);
 	color:var(--soft)
 }
+/* ===== the calm focus view (2026-12-23) =====
+   One block of light letters on a soft night shade at the top of the picture; no paper, no rim, nothing to press. The same block stands on the dark screen (#sleep), so nothing jumps when the light goes down */
+.fview{
+	position:absolute;
+	inset:0 0 auto;
+	z-index:var(--z-stage);
+	display:grid;
+	justify-items:center;
+	align-content:start;
+	gap:var(--space-1);
+	padding:calc(env(safe-area-inset-top,0px) + var(--top-row) + var(--space-3)) var(--space-4) var(--space-8);
+	background:linear-gradient(var(--fv-shade) 0 66%,transparent);
+	color:var(--fv-ink);
+	text-align:center;
+	text-shadow:0 1px 4px var(--fv-shade);
+	pointer-events:none
+}
+.fview[hidden]{
+	display:none
+}
+.fview p{
+	margin:0;
+	max-width:34ch;
+	font-size:var(--fs-3);
+	font-weight:700;
+	color:var(--fv-soft);
+	text-wrap:balance
+}
+.fview p[hidden]{
+	display:none
+}
+.fview .fv-ph{
+	display:inline-flex;
+	align-items:center;
+	gap:var(--space-2)
+}
+.fv-ph::before{
+	content:"";
+	width:8px;
+	height:8px;
+	border-radius:50%;
+	background:var(--fv-soft)
+}
+#fvPh:is([data-ph=focus],[data-ph=exam])::before{
+	background:var(--lamp)
+}
+.fv-clock{
+	font-size:var(--fs-clock);
+	font-weight:900;
+	line-height:1.1;
+	font-variant-numeric:tabular-nums
+}
+.fview .fv-sub{
+	color:var(--fv-ink);
+	overflow-wrap:anywhere
+}
+.fv-bar{
+	width:min(220px,60%);
+	height:3px;
+	margin-block:var(--space-1);
+	border-radius:var(--r-pill);
+	background:var(--fv-line);
+	overflow:hidden
+}
+.fv-bar[hidden]{
+	display:none
+}
+.fv-bar i{
+	display:block;
+	height:100%;
+	background:var(--fv-ink);
+	transform-origin:0 50%
+}
+.fview .fv-who,.fview .fv-tip{
+	font-size:var(--fs-2);
+	font-weight:500
+}
+.fview .fv-tip{
+	opacity:0;
+	transition:opacity var(--t-slow)
+}
+body.calm .fv-tip{
+	opacity:1
+}
+/* a sheet, the reward or the first choice has the screen for itself */
+.stage.sheet-open .fview,body:has(#startD[open]) .stage .fview{
+	visibility:hidden
+}
+body.fv .stage .hudL.min{
+	display:none
+}
+.stage .sessbar .acts{
+	display:flex;
+	flex-wrap:wrap;
+	justify-content:center;
+	gap:var(--space-2);
+	margin:0
+}
+.stage .sessbar .acts .btn{
+	margin:0
+}
+/* on the picture every button is paper */
+.stage .sessbar #b-end{
+	background:var(--panel);
+	color:var(--ink);
+	border:2px solid var(--edge);
+	box-shadow:var(--sh-1);
+	text-decoration:none
+}
+body.fv .stage .sessbar #b-sess{
+	order:1
+}
+/* the middle of the bar resumes and starts again */
+.stage .sessbar #b-resume{
+	display:none
+}
+.stage .sessbar:has(#b-end.armed) :is(#b-pause,#b-sess){
+	display:none
+}
+body.fv .stage .sessbar{
+	flex-wrap:wrap;
+	justify-content:center
+}
+/* everything but the block goes 4 s after the last touch */
+.stage>:not(canvas,.fview,.loading,.travel),.over>*{
+	transition:opacity var(--t-slow)
+}
+body.calm :is(.stage>:not(canvas,.fview,.loading,.travel),.over>*){
+	opacity:0
+}
+body.calm :is(.stage>:not(canvas,.fview,.loading,.travel),.over>*),body.calm :is(.stage>:not(canvas,.fview,.loading,.travel),.over>*) *{
+	pointer-events:none!important
+}
+/* 60 s without a touch: the last picture of the room at low light, only the time on it */
+#sleep{
+	position:fixed;
+	inset:0;
+	z-index:var(--z-sleep);
+	background:var(--dark);
+	cursor:pointer;
+	animation:dusk .9s var(--ease-out)
+}
+@keyframes dusk{
+	from{
+		opacity:0
+	}
+}
+#sleep[hidden]{
+	display:none
+}
+#sleep.black{
+	background:#000
+}
+#sleep .fview{
+	background:none;
+	transform:translate(var(--dx,0),var(--dy,0))
+}
+#sleep.black .fview{
+	inset:30% 0 auto
+}
+#sleep :is(p,b){
+	color:var(--sleep-ink)
+}
+body.dim :is(.stage>:not(canvas),.over,#toast,#hint){
+	visibility:hidden!important
+}
+@media (min-width:600px) and (min-height:500px){
+	.fview{
+		padding-top:calc(env(safe-area-inset-top,0px) + var(--space-5));
+		background:radial-gradient(540px 370px at 50% 0,var(--fv-shade) 62%,transparent)
+	}
+}
+@media (max-width:599.98px),(max-height:499.98px){
+	.fview .fv-clock{
+		font-size:var(--fs-clock-s)
+	}
+}
+/* a phone held sideways: the block stands on the left, the picture on the right */
+@media (max-height:499.98px) and (orientation:landscape){
+	.fview{
+		inset:0 auto 0 0;
+		width:min(340px,46%);
+		padding:calc(var(--top-row) + var(--space-2)) var(--space-8) var(--space-3) var(--space-3);
+		background:linear-gradient(90deg,var(--fv-shade) 0 74%,transparent)
+	}
+	#sleep.black .fview{
+		inset:0 auto 0 0
+	}
+}
+@media (max-width:374.98px){
+	body.fv .stage .sessbar .btn.btn{
+		padding-inline:var(--space-2)
+	}
+	/* no room for this line beside the time; a record that could not be saved says so by itself (.keepline) */
+	body.fv #netChip{
+		display:none
+	}
+}
+@media (prefers-reduced-motion:reduce){
+	#sleep{
+		animation:none
+	}
+}
 /* PC and wide tablets: larger controls, the time large at the top, friends as a column of their own */
 @media (min-width:1024px){
 	:root{
@@ -7018,6 +7194,7 @@ body:has(#startD[open]) :is(.over,.stage .hud,.stage .sessbar){
     <div class="hud tright"><button type="button" class="round" id="b-spk" aria-label="スピーカー（曲と環境音）" aria-expanded="false"><span data-ic="speaker"></span></button><button type="button" class="round" id="b-chat" aria-label="部屋のチャット" aria-expanded="false" hidden><span data-ic="chat"></span><i class="dot" id="chatDot" hidden></i></button><button type="button" class="round view" id="b-view" hidden></button></div>
     <section class="chatp" id="chatP" hidden tabindex="-1" aria-label="部屋のチャット"></section>
     <section class="chatp spkp" id="spkP" hidden aria-labelledby="spkH"></section>
+    <div class="fview" id="fview" hidden><p class="fv-ph" id="fvPh"></p><b class="fv-clock" id="fvClock"></b><p class="fv-sub" id="fvSub"></p><div class="fv-bar" id="fvBar" aria-hidden="true"><i></i></div><p class="fv-who" id="fvWho" hidden></p><p class="fv-tip" id="fvTip" aria-hidden="true" hidden></p></div>
     <div class="hudL" id="hudL" hidden></div>
     <div class="bcard" id="bcard" hidden></div>
     <div class="places" id="places" hidden>
@@ -7147,8 +7324,9 @@ body:has(#startD[open]) :is(.over,.stage .hud,.stage .sessbar){
    <p class="f" style="margin:12px 0 6px" data-i="color">服の色</p><div class="colors" id="colors"></div>
   </div>
   <div class="card">
-   <div class="row"><label for="dim" data-i="dimL">集中して60秒さわらないと画面を暗くする（電池の節約）</label><input type="checkbox" class="sw" id="dim"></div>
-   <div id="awakeBox"><div class="row setrow"><label for="awake" data-i="awakeL">集中中は画面をつけたままにする</label><input type="checkbox" class="sw" id="awake"></div><p class="note" data-i="awakeN">画面を暗くする設定がオンなら、つけたままでも電池はあまりへりません。</p></div>
+   <div class="row"><label for="dim" data-i="dimL">画面を暗くする（集中中に60秒さわらないとき）</label><input type="checkbox" class="sw" id="dim"></div>
+   <div class="row setrow" id="darkRow"><label for="dark" data-i="darkL">もっと暗く（電池を節約）</label><input type="checkbox" class="sw" id="dark" aria-describedby="darkN"></div><p class="note" id="darkN" data-i="darkN">部屋の絵を消して、まっ黒な画面に時計だけを出します。</p>
+   <div id="awakeBox"><div class="row setrow"><label for="awake" data-i="awakeL">集中中は画面をつけたままにする</label><input type="checkbox" class="sw" id="awake"></div><p class="note" data-i="awakeN">電池がへるのが気になるときは、「もっと暗く」もオンにしてください。</p></div>
    <div class="row setrow"><label for="endSnd" data-i="endSndL">おわりの音</label><input type="checkbox" class="sw" id="endSnd"></div>
    <div class="row setrow"><label for="endNtf" data-i="endNtfL">おわりを通知でしらせる</label><input type="checkbox" class="sw" id="endNtf"></div><p class="note" id="ntfNote" role="status" hidden></p>
    <div class="row" style="margin-top:12px"><label for="chatOn" data-i="chSetting">部屋のチャットを使う（スタンプと、友だちへのひとこと）</label><input type="checkbox" class="sw" id="chatOn"></div>
@@ -7234,7 +7412,7 @@ body:has(#startD[open]) :is(.over,.stage .hud,.stage .sessbar){
 </div>
 <div class="bubble" id="hint" hidden></div>
 <div class="bubble" id="toast" aria-hidden="true" hidden></div><p class="vh" id="live" role="status"></p>
-<div id="sleep" hidden role="button" tabindex="0"><div><i></i><b id="sleepClock"></b><span data-i="sleepTap">集中中。タップでもどる</span></div></div>
+<div id="sleep" hidden role="button" tabindex="0"><div class="fview"><p class="fv-ph" id="sleepPh"></p><b class="fv-clock" id="sleepClock"></b><p class="fv-who" id="sleepWho"></p></div></div>
 <script type="module">
 import * as AVM from "./js/avatar.js";
 /* the rest of the letters: not needed for the first picture */
@@ -7990,7 +8168,9 @@ const I18N = {
 		cityTowerSub: "物語を読む",
 		cityHint: "矢印キー・地面タップで歩く／建物にふれると中へ",
 		color: "服の色",
-		dimL: "集中して60秒さわらないと画面を暗くする（電池の節約）",
+		dimL: "画面を暗くする（集中中に60秒さわらないとき）",
+		darkL: "もっと暗く（電池を節約）",
+		darkN: "部屋の絵を消して、まっ黒な画面に時計だけを出します。",
 		clSkin: "コーデ（スキン）",
 		clSkinNote: "勉強するとスキンが手に入ります。まだのスキンも試着できます",
 		clSkinNone: "いつもの服",
@@ -10241,7 +10421,7 @@ const Slot = {
 		return this.boxes(
 			all
 				? [
-						..."menu sessBar dock mini myBar myAct joy coach hudL prof chatP spkP drawer bcard places friends reward ask"
+						..."fview menu sessBar dock mini myBar myAct joy coach hudL prof chatP spkP drawer bcard places friends reward ask"
 							.split(" ")
 							.map($),
 						...$("stage").querySelectorAll(".hud.tl .chip,.hud.tright")
@@ -10322,6 +10502,12 @@ const Toast = {
 			" "
 		)
 	),
+	/* while somebody is focusing these are only read aloud: the clock on the screen says the same */
+	MUTE: new Set(
+		"m_start m_again m_exam m_back m_awayGo coachDone m_seatMoved m_seatMovedOn m_seatGone m_seatGoneOn".split(
+			" "
+		)
+	),
 	/* these come from other people, whatever the student is doing */
 	NEWS: new Set(["gift_got", "netOn"]),
 	/* on the first visit the coach already says what comes next */
@@ -10347,6 +10533,15 @@ const Toast = {
 	},
 	show(k, v) {
 		if (!P.onboarded && this.TOLD.has(k)) return;
+		if (this.busy() && this.MUTE.has(k)) {
+			$("msg").textContent = t(k, v);
+			this.say(t(k, v), [...document.querySelectorAll("dialog[open]")].pop() || document.body);
+			/* a seat that is lost is said again when the session is over */
+			if (k.startsWith("m_seat"))
+				this.wait = [...this.wait.filter(x => !x.k.startsWith("m_seat")), {k: k.replace("On", ""), v}];
+			this.later();
+			return;
+		}
 		if (this.busy() && !this.ABOUT.has(k) && (this.NEWS.has(k) || performance.now() - this.touched > 4000)) {
 			this.wait = [...this.wait.filter(x => x.k !== k || x.v !== v), {k, v}].slice(-4);
 			this.later();
@@ -10406,7 +10601,9 @@ const Toast = {
 			return;
 		}
 		const m = this.wait.shift();
-		if (m) this.show(m.k, m.v);
+		if (!m) return;
+		if (m.k.startsWith("m_seat") && !inRoom()) return this.later();
+		this.show(m.k, m.v);
 	}
 };
 const msg = (k, v) => Toast.show(k, v);
@@ -10769,6 +10966,7 @@ async function startExam(day, two, short) {
 	track("exam_start", {day});
 	msg("m_exam", {name: blkName(S.blocks[0])});
 	location.hash = "#room";
+	window.setFold?.(true);
 	changed();
 	loop();
 }
@@ -10818,6 +11016,7 @@ async function startOwn(kind) {
 	track("exam_start", {kind});
 	msg("m_exam", {name: blkName(S.blocks[0])});
 	location.hash = "#room";
+	window.setFold?.(true);
 	changed();
 	loop();
 }
@@ -11028,7 +11227,7 @@ const myPhase = () =>
 /* keep the screen awake while a focus or exam block runs (setting, on by default; always in strict mode, where a screen that locks would end the session). Let go on pause, break and end; taken again when the page is visible again. Browsers without it: nothing happens. */
 Object.assign(I18N.ja, {
 	awakeL: "集中中は画面をつけたままにする",
-	awakeN: "画面を暗くする設定がオンなら、つけたままでも電池はあまりへりません。"
+	awakeN: "電池がへるのが気になるときは、「もっと暗く」もオンにしてください。"
 });
 const Awake = (() => {
 	let lock = null,
@@ -11107,11 +11306,11 @@ function renderTimer() {
 		if (!pl.hidden) pl.innerHTML = `<b>${esc(clock)}</b><span>${esc(S.subjName || label || "")}</span>`;
 	}
 	$("sub").textContent = sub;
-	$("sleepClock").textContent = clock;
-	if (myPhase() !== "focus") $("sleep").hidden = true; /* the dim screen never outlives the focus */
+	if (myPhase() !== "focus") Dim.off(); /* the dim screen never outlives the focus */
 	Awake.sync();
 
 	document.title = (ph === "idle" ? "" : clock + " · ") + t("appName");
+	Calm.draw(label, clock, sub);
 	timerVis();
 	renderTomoru();
 	$("setup").hidden = ph !== "idle";
@@ -11143,7 +11342,7 @@ function renderTimer() {
 	$("b-start").textContent = t(P.seat < 0 && !P.mine ? "startNeedSeat" : "start");
 	$("b-other").hidden = !!P.mine || ph !== "idle";
 	const pl = ph === "focus" ? pausesLeft() : 0;
-	$("b-pause").textContent = pl > 0 ? t("pause", {n: pl}) : t("pauseNone");
+	$("b-pause").textContent = pl > 0 ? t(Calm.on ? "nvPause" : "pause", {n: pl}) : t("pauseNone");
 	$("b-pause").disabled = pl < 1;
 	$("b-start").hidden = ph !== "idle";
 	$("b-pause").hidden = ph !== "focus";
@@ -11275,6 +11474,7 @@ $("b-pause").onclick = () => {
 };
 $("b-resume").onclick = () => {
 	resume();
+	window.setFold?.(true);
 	loop();
 };
 $("b-skip").onclick = skipBreak;
@@ -11351,18 +11551,198 @@ document.addEventListener("visibilitychange", () => {
 	wake();
 	sayBack();
 });
-/* dim screen after 60 s untouched while focusing (OLED black saves power) */
+/* ================= the calm focus view =================
+   While a session runs in a room (or at the desk at home) one block says what matters: 集中中, the time, the subject, a thin line and how many real people focus in this room (#fview).
+   Everything else (chips, name tags, bottom bar, 一時停止 / おわる) goes 4 s after the last touch and comes back with a tap, a key, the mouse or keyboard focus.
+   After 60 s without a touch the last picture of the room stays dark under the clock and nothing is drawn any more (Dim). */
+Object.assign(I18N.ja, {
+	fvWho: "この部屋で{n}人が集中中",
+	fvTip: "画面にさわると、ボタンが出ます",
+	fvTipPc: "マウスを動かすと、ボタンが出ます",
+	fvMore: "やること",
+	fvMoreA: "今日やること・席・音楽を出す",
+	nvPause: "一時停止"
+});
+const Dim = {
+	/* the picture of the room as it is; true black (せってい: もっと暗く) also where there is no picture: on a page, without 3D */
+	on() {
+		/* an open panel is folded: what comes back later is the calm view */
+		if (curView === "room" && !Calm.on) window.setFold?.(true);
+		const el = $("sleep"),
+			black = !!P.dark || curView !== "room" || !!No3D.why || !Calm.on;
+		el.classList.toggle("black", black);
+		el.setAttribute("aria-label", t("sleepTap"));
+		this.draw();
+		el.hidden = false;
+		document.body.classList.toggle("dim", !black);
+	},
+	off() {
+		if ($("sleep").hidden) return;
+		$("sleep").hidden = true;
+		document.body.classList.remove("dim");
+	},
+	/* the letters move a few points every minute: nothing burns into the screen */
+	draw() {
+		const m = Math.floor(now() / 60e3) % 8;
+		$("sleep").style.setProperty("--dx", [0, 5, 8, 5, 0, -5, -8, -5][m] + "px");
+		$("sleep").style.setProperty("--dy", [0, 3, 6, 9, 12, 9, 6, 3][m] + "px");
+	}
+};
+const Calm = {
+	STAY: 4000,
+	TIPS: 3,
+	on: false,
+	/* this tap or key only brought the buttons back: it presses nothing */
+	ate: false,
+	woke: -1e9,
+	tm: 0,
+	tip: null,
+	calm: () => document.body.classList.contains("calm"),
+	draw(label, clock, sub) {
+		const on =
+			S.phase !== "idle" && !P.city && !No3D.why && !$("loading") && $("hudL").classList.contains("min");
+		const put = (id, x) => $(id).textContent !== x && ($(id).textContent = x);
+		if (S.phase !== "focus" && S.phase !== "exam") this.tip = null;
+		put("fvPh", label);
+		$("fvPh").dataset.ph = S.phase;
+		put("fvClock", clock);
+		put("fvSub", S.phase === "focus" ? this.what() : sub);
+		const b = S.phase === "exam" ? S.blocks[S.i] : null,
+			done = b
+				? (now() - S.bStart) / (b.min * 60e3)
+				: S.mode && (S.phase === "focus" || S.phase === "paused")
+					? focusMs() / (target() * 60e3)
+					: null;
+		$("fvBar").hidden = done == null;
+		if (done != null)
+			$("fvBar").firstChild.style.transform = `scaleX(${Math.max(0, Math.min(1, done)).toFixed(3)})`;
+		const n =
+			myPhase() === "focus" && !P.city && !P.mine
+				? occ.filter(p => p && p.kind === "tab" && p.phase === "focus").length
+				: 0;
+		for (const id of ["fvWho", "sleepWho"]) {
+			$(id).hidden = !n;
+			put(id, n ? t("fvWho", {n: n + 1}) : "");
+		}
+		put("sleepPh", label);
+		put("sleepClock", clock);
+		if (!$("sleep").hidden) Dim.draw();
+		if (on !== this.on) {
+			this.on = on;
+			$("fview").hidden = !on;
+			document.body.classList.toggle("fv", on);
+			window.layActs?.();
+			if (on) this.show();
+			else this.stay();
+			Map3D.compose?.();
+		}
+		if (on && myPhase() !== "focus") this.stay();
+		else if (on && !this.tm && !this.calm()) this.show();
+	},
+	/* 英語・単語; without a note of my own the first thing on today's list that is not done */
+	what: () => [S.subjName, S.memo || todoList().find(x => !x.done)?.t].filter(Boolean).join("・"),
+	/* the buttons are here, and stay while something is open */
+	show() {
+		document.body.classList.remove("calm");
+		clearTimeout(this.tm);
+		this.tm = 0;
+		if (this.on && myPhase() === "focus") this.tm = setTimeout(() => this.hide(), this.STAY);
+	},
+	stay() {
+		document.body.classList.remove("calm");
+		clearTimeout(this.tm);
+		this.tm = 0;
+	},
+	held: () =>
+		askHold ||
+		!!endArm ||
+		!!document.querySelector("dialog[open]") ||
+		["prof", "chatP", "spkP", "bcard", "places", "drawer", "reward", "travel"].some(isUp) ||
+		(isUp("friends") && !$("friends").classList.contains("docked")),
+	hide() {
+		this.tm = 0;
+		if (!this.on || myPhase() !== "focus") return;
+		if (this.held()) return void (this.tm = setTimeout(() => this.hide(), 1000));
+		/* the first three sessions say how to get the buttons back */
+		if (this.tip == null) {
+			this.tip = (P.calmN || 0) < this.TIPS;
+			if (this.tip) {
+				P.calmN = (P.calmN || 0) + 1;
+				saveP();
+			}
+		}
+		$("fvTip").hidden = !this.tip;
+		$("fvTip").textContent = t(matchMedia("(hover:hover)").matches ? "fvTipPc" : "fvTip");
+		document.body.classList.add("calm");
+	}
+};
 let idleT = 0;
 function wake() {
-	$("sleep").hidden = true;
+	Dim.off();
 	clearTimeout(idleT);
 	idleT = setTimeout(() => {
-		if (P.dim && myPhase() === "focus" && !document.hidden && !askHold) $("sleep").hidden = false;
+		if (P.dim && myPhase() === "focus" && !document.hidden && !askHold) Dim.on();
 	}, 60e3);
 }
-for (const ev of ["pointerdown", "keydown", "wheel"]) addEventListener(ev, wake, {passive: true});
+for (const ev of ["pointerdown", "keydown", "wheel"]) {
+	addEventListener(
+		ev,
+		e => {
+			/* a mouse that moves and clicks at once cannot have seen the buttons it just brought back */
+			const gone = Calm.calm() || !$("sleep").hidden || performance.now() - Calm.woke < 300;
+			Calm.ate = gone && ev === "pointerdown";
+			if (Calm.on) Calm.show();
+			/* a key that would press a button nobody sees only brings it back; in the dark every key only wakes */
+			if (
+				gone &&
+				ev === "keydown" &&
+				["Enter", " "].includes(e.key) &&
+				(!$("sleep").hidden || document.activeElement?.closest?.("button,a"))
+			) {
+				e.preventDefault();
+				e.stopPropagation();
+				wake();
+			}
+		},
+		{capture: true}
+	);
+	addEventListener(ev, wake, {passive: true});
+}
+addEventListener(
+	"click",
+	e => {
+		if (!Calm.ate || !e.detail) return;
+		Calm.ate = false;
+		e.preventDefault();
+		e.stopPropagation();
+		Music.unlock();
+	},
+	{capture: true}
+);
+{
+	/* moving the mouse shows the buttons (and wakes the dark screen); a finger that turns the view keeps them */
+	let way = 0,
+		at = 0;
+	addEventListener(
+		"pointermove",
+		e => {
+			if (!Calm.on) return;
+			if (e.timeStamp - at > 1000) way = 0;
+			at = e.timeStamp;
+			way += Math.abs(e.movementX || 0) + Math.abs(e.movementY || 0);
+			if (e.pointerType !== "mouse" ? !e.buttons : way < 8) return;
+			way = 0;
+			if (Calm.calm() || !$("sleep").hidden) Calm.woke = performance.now();
+			if (!$("sleep").hidden) wake();
+			Calm.show();
+		},
+		{passive: true}
+	);
+	addEventListener("focusin", () => Calm.on && Calm.calm() && Calm.show());
+	/* a phone that is turned was taken in the hand; and the picture needs its new size */
+	addEventListener("resize", () => $("sleep").hidden || wake());
+}
 $("sleep").addEventListener("click", wake);
-$("sleep").addEventListener("keydown", wake);
 
 /* ================= presence: BroadcastChannel now, Supabase Realtime in stage 2 ================= */
 /* presence: BroadcastChannel between tabs (preview) or Supabase Realtime (config.js present) */
@@ -12372,12 +12752,14 @@ $("b-town").onclick = () => {
 		fb.textContent = t(v ? "unfold" : "fold");
 		fb.setAttribute("aria-expanded", String(!v));
 		store.set("hudMin", v);
-		if (S.phase !== "idle") timerVis();
+		if (S.phase !== "idle") renderTimer();
 	};
 	window.setFold = setFold;
-	hl.classList.toggle("min", store.get("hudMin", false));
-	fb.textContent = t(store.get("hudMin", false) ? "unfold" : "fold");
-	fb.setAttribute("aria-expanded", String(!store.get("hudMin", false)));
+	/* a session that is still running opens in the calm view */
+	const min0 = RUN(S.phase) || store.get("hudMin", false);
+	hl.classList.toggle("min", min0);
+	fb.textContent = t(min0 ? "unfold" : "fold");
+	fb.setAttribute("aria-expanded", String(!min0));
 	fb.onclick = () => {
 		if (S.phase === "idle") {
 			setupOpen = false;
@@ -12394,15 +12776,17 @@ $("b-town").onclick = () => {
 		gr.className = "grab";
 		gr.setAttribute("aria-hidden", "true");
 		hl.prepend(gr);
-		const lay = () => {
+		/* 一時停止 / おわる stand in the panel; in the calm view above the bottom bar */
+		const lay = (window.layActs = () => {
 			tm.after(sc);
-			if (PHONE.matches) hl.append(tmc, acts);
-			else {
-				tm.before(tmc);
-				tm.insertBefore(acts, $("msg"));
-			}
+			if (Calm.on) $("sessBar").append(acts);
+			if (PHONE.matches) hl.append(tmc);
+			else tm.before(tmc);
+			if (Calm.on) return Float.later();
+			if (PHONE.matches) hl.append(acts);
+			else tm.insertBefore(acts, $("msg"));
 			Float.later();
-		};
+		});
 		PHONE.addEventListener("change", lay);
 		lay();
 	}
@@ -12872,7 +13256,7 @@ function timerVis() {
 	const rest = (S.phase === "paused" || S.phase === "break") && $("hudL").classList.contains("min");
 	const room = !P.city && !P.mine,
 		last = P.city && S.phase === "idle" ? Bar.last() : "";
-	$("b-sess").hidden = !((seated && S.phase === "idle" && !setupOpen) || rest);
+	$("b-sess").hidden = !((seated && S.phase === "idle" && !setupOpen) || rest || Calm.on);
 	$("b-cont").hidden = !last;
 	$("sessBar").hidden = $("b-sess").hidden && !last;
 	if (last && $("b-cont").dataset.x !== last) {
@@ -12891,11 +13275,12 @@ function timerVis() {
 			? `<span class="pc-cd">${esc(daysTo(up.date) ? t("nvDays", {n: daysTo(up.date)}) : t("cdToday"))}</span>`
 			: "");
 	const idle = S.phase === "idle",
-		what = idle ? Bar.plan() : t(S.phase === "break" ? "phBreak" : "nvPaused"),
-		say = t(idle ? "nvPlan" : "nvOf", {x: what});
+		what = idle ? Bar.plan() : t(Calm.on ? "fvMore" : S.phase === "break" ? "phBreak" : "nvPaused"),
+		say = t(idle ? "nvPlan" : Calm.on ? "fvMoreA" : "nvOf", {x: what});
 	if ($("b-sess").getAttribute("aria-label") !== say) {
 		$("b-sess").setAttribute("aria-label", say);
-		$("b-sess").innerHTML = `<b>${esc(what)}</b><span>${esc(t(idle ? "nvChange" : "nvPanel"))}</span>`;
+		$("b-sess").innerHTML =
+			`<b>${esc(what)}</b>` + (Calm.on ? "" : `<span>${esc(t(idle ? "nvChange" : "nvPanel"))}</span>`);
 	}
 	$("dock").hidden = $("mini").hidden = !P.city;
 	/* the list of places closes when the place changes; it used to close at every tick of a running timer, so 場所 did nothing in a session */
@@ -12954,7 +13339,7 @@ function renderPanel() {
 					? `${esc(o.name)} ${smpMark()}`
 					: `${esc(o.name)}（${esc(o.kind === "tab" ? t("member") : t("sample"))}）・${esc(o.task || "")}・${esc(o.phase === "focus" ? (o.since ? t("focusFor", {m: Math.max(1, Math.floor((now() - o.since) / 60e3))}) : t("phFocus")) : o.phase === "break" ? t("onBreak") : t("idle"))}${o.solo ? ` <span class="solo">${esc(t("soloTag"))}</span>` : ""}`;
 	}
-	$("b-sit").hidden = !!P.mine || !(sel >= 0 && !o && !blocked.has(sel));
+	$("b-sit").hidden = !!P.mine || myPhase() === "focus" || !(sel >= 0 && !o && !blocked.has(sel));
 	$("b-auto").hidden = !!P.mine || P.seat >= 0;
 	$("b-leave").hidden = P.mine ? !P.homeSit : P.seat < 0;
 	$("b-solo").hidden = P.seat < 0 || !SEATS[P.seat].nb.length;
@@ -14816,6 +15201,8 @@ function homeSit(v) {
 function updateMenu() {
 	renderAkari();
 	$("qDot").hidden = $("qDot2").hidden = !(() => {
+		/* never while somebody is focusing */
+		if (Toast.busy()) return false;
 		try {
 			return Quests.claimable();
 		} catch (e) {
@@ -14850,7 +15237,7 @@ Object.assign(I18N.ja, {
 	nvBreak: "休憩 {x}",
 	nvPaused: "一時停止中",
 	nvPanel: "操作を出す",
-	nvOpen: "{x}。一時停止とおわるは、ここをおすと出ます",
+	nvOpen: "{x}。やること・席・音楽は、ここをおすと出ます",
 	nvPlan: "科目と時間をかえる（いまは{x}）",
 	nvChange: "かえる",
 	nvOf: "{x}。操作を出す",
@@ -14869,7 +15256,7 @@ const HELP = [
 	],
 	["sit", "席を立つ", "「かえる」をおすと出る画面のいちばん下か、自分の名札から立てます。"],
 	["overview", "部屋の見え方", "部屋の右上のボタンをおすたびに、席・全体・歩く、とかわります。"],
-	["view", "一時停止・おわる", "タイマーが動いているときは、下のまん中の時間をおします。"],
+	["view", "一時停止・おわる", "集中しているあいだ、ボタンは消えています。画面にさわると、下に出ます。"],
 	[
 		"places",
 		"場所をえらぶ",
@@ -14979,7 +15366,7 @@ const Bar = {
 		this.shut();
 		$("places").hidden = true;
 		if (!$("bcard").hidden) closeCard();
-		if (S.phase === "focus" || S.phase === "exam") return window.setFold?.(!page && shown);
+		if (S.phase === "focus" || S.phase === "exam") return window.setFold?.(page || shown);
 		if (S.phase === "paused") return $("b-resume").click();
 		if (S.phase === "break") return startAgain();
 		if (this.seated()) return $("b-start").click();
@@ -17074,7 +17461,16 @@ function coarse(THREE, g, cell) {
 }
 const Map3D = {};
 if (location.search.includes("ff-test"))
-	window.__ff = {Map3D, Quality, select: i => select(i), switchMap, goPlace, pip, msg: (k, v) => msg(k, v)};
+	window.__ff = {
+		Map3D,
+		Quality,
+		select: i => select(i),
+		switchMap,
+		goPlace,
+		pip,
+		msg: (k, v) => msg(k, v),
+		dim: () => Dim.on()
+	};
 /* how long the first town and the first room of a visit took to build on this phone (no other data): the only way to see real devices */
 const seen3D = new Set();
 const track3D = ms => {
@@ -17232,6 +17628,7 @@ async function buildScene() {
 			"update",
 			"focus",
 			"setEye",
+			"compose",
 			"place",
 			"enter",
 			"homeSit",
@@ -18536,11 +18933,12 @@ async function buildScene() {
 		cam = store.get("cam", "auto");
 	const CAMS = ["auto", "eye", "shoulder", "front", "wide"];
 	if (!CAMS.includes(cam)) cam = "auto";
-	/* "auto" glides between the third-person shots on its own, like a slow film camera */
-	const AUTO = ["front", "wide", "front", "shoulder"];
-	/* start on my face (people bond with a character they can see) */ let ai = 0,
-		glide = null;
-	const shot = () => (cam === "auto" ? AUTO[ai % AUTO.length] : cam);
+	/* 自動: the good shots of the seat I have (goodShots), the best one first. Before a session it glides on to the next one now and then, while somebody is focusing it stands still */
+	let ai = 0,
+		glide = null,
+		good = {key: "", list: []};
+	const autoShot = () => good.list[ai % good.list.length] || null,
+		shot = () => (cam === "auto" ? autoShot()?.k || "front" : cam);
 	const place = (m, i, s, lx, ly, lz, sx = 1, sy = 1, sz = 1, rx = 0) => {
 		const c = Math.cos(s.ry),
 			sn = Math.sin(s.ry);
@@ -19721,7 +20119,7 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 			safe = {w, h, top: 8, end: h - 8, solid: []};
 			if (see($("menu"))) safe.end = Math.min(safe.end, box($("menu")).t);
 			for (const e of stage.querySelectorAll(
-				".hud.tl .chip,.hud.tright .round,#mini,#sessBar,#dock,#myBar,#coach,#hudL,#prof,#chatP,#spkP"
+				".hud.tl .chip,.hud.tright .round,#fview:not([hidden]) .fv-clock,#fview:not([hidden]) .fv-sub,#mini,#sessBar,#dock,#myBar,#coach,#hudL,#prof,#chatP,#spkP"
 			))
 				if (see(e)) safe.solid.push(box(e));
 			return safe;
@@ -20264,78 +20662,264 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			]
 		}
 	};
+	/* a point in seat space (x right, z back) in the room */
+	const seatAt = (s, lx, y, lz) => {
+		const c = Math.cos(s.ry),
+			sn = Math.sin(s.ry);
+		return new THREE.Vector3(s.x + lx * c + lz * sn, y, s.z - lx * sn + lz * c);
+	};
+	/* the things a lens can bump into or be blocked by: everything solid but the people. Also the single shapes that mergeStill put on the layer that is not drawn */
 	let camSolids = null;
-	/* also asks the single shapes that mergeStill put on the layer that is not drawn */
 	const camRay = new THREE.Raycaster(),
 		camPick = {key: null, a: null};
 	camRay.layers.enableAll();
+	const solids = () => {
+		if (camSolids) return camSolids;
+		camSolids = [];
+		const v = new THREE.Vector3(),
+			all = new Set(single);
+		scene.traverse(o => all.add(o));
+		all.forEach(o => {
+			if (
+				!o.isMesh ||
+				o.userData.merged ||
+				o.isInstancedMesh ||
+				!o.visible ||
+				o.material?.transparent ||
+				!o.geometry?.attributes?.position
+			)
+				return;
+			if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
+			o.getWorldScale(v);
+			if (o.geometry.boundingSphere.radius * Math.max(v.x, v.y, v.z) < 0.35) return;
+			for (let p = o; p; p = p.parent) if (p === me3 || p === meSeat?.root) return;
+			camSolids.push(o);
+		});
+		return camSolids;
+	};
+	const UP = new THREE.Vector3(0, 1, 0);
+	/* nothing solid between the lens and the person, right beside or in front of the lens, and the lens inside the room */
+	const lensFree = (v, tg) => {
+		const m = 0.25,
+			list = solids();
+		if (Math.abs(v.x) > lim[0] + 1 - m || Math.abs(v.z) > lim[1] + 1 - m) return false;
+		const d = v.clone().sub(tg),
+			L = d.length();
+		camRay.near = 0;
+		camRay.set(tg, d.normalize());
+		camRay.far = L;
+		if (camRay.intersectObjects(list, false).length) return false;
+		const f = d.clone().negate(),
+			r = new THREE.Vector3().crossVectors(f, UP).normalize();
+		camRay.far = 0.6;
+		for (const k of [-0.75, -0.4, 0.4, 0.75]) {
+			camRay.set(v, f.clone().addScaledVector(r, k).normalize());
+			if (camRay.intersectObjects(list, false).length) return false;
+		}
+		camRay.set(v, f.clone().addScaledVector(UP, -0.5).normalize());
+		return !camRay.intersectObjects(list, false).length;
+	};
+	/* upright phones: less, the clock stands where the face across the table would be */
+	const eyeDip = () => (stage.clientWidth < stage.clientHeight && !$("fview").hidden ? 0.1 : 0.22);
+	const farBy = k => (k === "front" ? (stage.clientWidth < 560 ? 1.5 : 1.2) : 1);
+	/* the small set 自動 chooses from: [kind, lens, aim] in seat space, each also mirrored */
+	const LOOKS = [
+		["front", [0.45, 1.5, -1.7], [0, 1.05, 0.02]],
+		["front", [1.15, 1.6, -1.4], [0, 1.05, 0.05]],
+		["front", [1.1, 1.95, -2.1], [0, 1, 0.1]],
+		["wide", [2.3, 1.9, -2.6], [-0.2, 0.95, 0.2]],
+		["wide", [2.5, 2.6, 3.1], [-0.15, 0.95, -0.45]],
+		["shoulder", [1.6, 2.75, 1.7], [-0.12, 0.85, -0.6]]
+	].flatMap(([k, c, t]) => [
+		{k, c, t},
+		{k, c: [-c[0], c[1], c[2]], t: [-t[0], t[1], t[2]]}
+	]);
+	/* rooms without a roof: nothing behind the things is the sky, not a dark corner */
+	const SKY = new Set(["roof", "green", "obs"]);
+	/* what a shot shows of the part of the picture that stays free beside the clock: other people (n; f of them with their face), the share of rays that end at a wall or
+	   a chair close by or at the back of my own head (wall), and at a window or the sky (open) */
+	const rateShot = (s, L) => {
+		const far = farBy(L.k),
+			tg = seatAt(s, ...L.t),
+			pos = seatAt(s, ...L.c)
+				.sub(tg)
+				.multiplyScalar(far)
+				.add(tg);
+		if (L.k !== "eye" && !lensFree(pos, tg)) return null;
+		camera.fov = fovOf(L.k);
+		camera.position.copy(pos);
+		camera.lookAt(tg);
+		offCentre();
+		camera.updateProjectionMatrix();
+		camera.updateMatrixWorld();
+		const list = solids(),
+			R = freeRect(),
+			w = stage.clientWidth,
+			h = stage.clientHeight,
+			ndc = (x, y) => new THREE.Vector2((x / w) * 2 - 1, 1 - (y / h) * 2),
+			head = q => seatAt(q, 0, 1.33, -0.02),
+			dMe = Math.hypot(s.x - pos.x, s.z - pos.z),
+			ux = (s.x - pos.x) / (dMe || 1),
+			uz = (s.z - pos.z) / (dMe || 1),
+			/* the same people people() leaves out of such a picture */
+			gone = q => {
+				const d = Math.hypot(q.x - pos.x, q.z - pos.z),
+					dx = q.x - s.x,
+					dz = q.z - s.z,
+					f = dx * ux + dz * uz;
+				return L.k === "eye"
+					? d < (Math.cos(q.ry - s.ry) > 0.5 ? 2.6 : 1.5)
+					: d < Math.max(1.6, dMe - 0.15) ||
+							(L.k === "front" && f > 0.2 && f < 3.4 && Math.abs(dx * uz - dz * ux) < 0.55);
+			},
+			myHead = new THREE.Sphere(head(s), 0.33),
+			others = SEATS.map((q, i) => i)
+				.filter(i => i !== SEATS.indexOf(s) && occ[i] && !gone(SEATS[i]))
+				.map(i => SEATS[i]),
+			hit = new THREE.Vector3(),
+			nor = new THREE.Vector3(),
+			nm = new THREE.Matrix3();
+		let n = 0,
+			f = 0,
+			wall = 0,
+			open = 0,
+			N = 0;
+		for (const q of others) {
+			const c = head(q),
+				d = c.distanceTo(pos),
+				p = c.clone().project(camera),
+				x = ((p.x + 1) / 2) * w,
+				y = ((1 - p.y) / 2) * h;
+			if (d > 8 || p.z > 1 || x < R.x0 - 4 || x > R.x1 + 4 || y < R.y0 || y > R.y1) continue;
+			camRay.set(pos, c.clone().sub(pos).normalize());
+			camRay.far = d - 0.3;
+			if (L.k !== "eye" && dMe < d && camRay.ray.intersectSphere(myHead, hit)) continue;
+			if (camRay.intersectObjects(list, false).length) continue;
+			/* hidden behind somebody else */
+			if (
+				others.some(
+					o =>
+						o !== q &&
+						camRay.ray.intersectSphere(new THREE.Sphere(head(o), 0.24), hit) &&
+						hit.distanceTo(pos) < d - 0.4
+				)
+			)
+				continue;
+			n++;
+			/* a person looks along -z of the seat */
+			if ((pos.x - q.x) * -Math.sin(q.ry) + (pos.z - q.z) * -Math.cos(q.ry) > 0.1 * d) f++;
+		}
+		const behind = -ux * -Math.sin(s.ry) - uz * -Math.cos(s.ry) < -0.2;
+		for (let a = 0; a < 8; a++)
+			for (let b = 0; b < 8; b++) {
+				N++;
+				camRay.setFromCamera(
+					ndc(R.x0 + ((a + 0.5) / 8) * (R.x1 - R.x0), R.y0 + ((b + 0.5) / 8) * (R.y1 - R.y0)),
+					camera
+				);
+				camRay.near = 0;
+				camRay.far = 60;
+				const g = camRay.intersectObjects(list, false)[0],
+					dg = g ? g.distance : 60;
+				if (L.k !== "eye" && camRay.ray.intersectSphere(myHead, hit) && hit.distanceTo(pos) < dg) {
+					if (behind) wall++;
+					continue;
+				}
+				if (g ? g.object.material.isMeshBasicMaterial && dg > 1.5 : SKY.has(P.map)) open++;
+				if (!g || g.object.material.isMeshBasicMaterial) continue;
+				nor.copy(g.face.normal).applyMatrix3(nm.getNormalMatrix(g.object.matrixWorld)).normalize();
+				if (dg < 1.1 || (dg < 2.8 && Math.abs(nor.y) < 0.6)) wall++;
+			}
+		wall /= N;
+		open /= N;
+		return {
+			...L,
+			n,
+			f,
+			wall,
+			open,
+			/* people first, then faces, a window, my own face; a wall takes away */
+			mark:
+				Math.min(4, n) +
+				Math.min(3, f) * 0.7 +
+				Math.min(1, open / 0.12) +
+				(L.k === "front" ? 1 : 0) -
+				wall * 6
+		};
+	};
+	/* the good shots of a seat, best first: other people or a window in view, never more than 40 % wall */
+	const goodShots = () => {
+		const s = SEATS[P.seat],
+			key = P.seat + "|" + (stage.clientWidth < 560) + "|" + (stage.clientWidth > stage.clientHeight);
+		if (!s || cam !== "auto" || good.key === key) return;
+		const was = [camera.position.clone(), camera.quaternion.clone(), camera.fov];
+		const all = [...LOOKS, {k: "eye", c: [0, 1.42, 0.32], t: [0, 1.42 - eyeDip(), -0.68]}]
+				.map(L => rateShot(s, L))
+				.filter(Boolean)
+				.sort((a, b) => b.mark - a.mark),
+			ok = all.filter(x => x.wall <= 0.4 && (x.n > 1 || x.open >= 0.08));
+		good = {key, all, list: (ok.length ? ok : all.filter(x => x.wall <= 0.4).slice(0, 1)).slice(0, 3)};
+		ai = 0;
+		camera.position.copy(was[0]);
+		camera.quaternion.copy(was[1]);
+		camera.fov = was[2];
+		offCentre(0);
+	};
+	/* the part of the picture that stays free beside the clock (#fview) of a session: the shot is aimed at its middle. {x0, x1, y0, y1} in points */
+	const freeRect = () => {
+		const w = stage.clientWidth,
+			h = stage.clientHeight,
+			e = $("fview").hidden ? null : $("fview").getBoundingClientRect(),
+			st = stage.getBoundingClientRect(),
+			low = h - 90;
+		if (!e || !e.width) return {x0: 0, x1: w, y0: h * 0.1, y1: low, w, h};
+		const side = e.height > h * 0.8;
+		return side
+			? {x0: Math.min(w * 0.45, e.right - st.left - 60), x1: w, y0: 0, y1: h, w, h}
+			: {x0: 0, x1: w, y0: Math.min(h * 0.5, e.bottom - st.top - 50), y1: low, w, h};
+	};
+	/* moves the picture so that its middle lies in the middle of the free part; k: how much of the way (0 to 1) from the place it had (from) */
+	let shifted = [0, 0];
+	const offCentre = (k = 1, from = shifted) => {
+		const R = freeRect(),
+			to = $("fview").hidden ? [0, 0] : [(R.w - R.x0 - R.x1) / 2, (R.h - R.y0 - R.y1) / 2],
+			at = to.map((x, i) => from[i] + (x - from[i]) * k);
+		if (at[0] || at[1]) camera.setViewOffset(R.w, R.h, at[0], at[1], R.w, R.h);
+		else camera.clearViewOffset();
+		return at;
+	};
 	const eyeCam = () => {
 		const s = SEATS[P.seat];
 		if (!s) return;
-		const c = Math.cos(s.ry),
-			sn = Math.sin(s.ry),
-			at = (lx, y, lz) => new THREE.Vector3(s.x + lx * c + lz * sn, y, s.z - lx * sn + lz * c);
-		const sh = shot(),
+		goodShots();
+		const at = (...a) => seatAt(s, ...a),
+			L = cam === "auto" ? autoShot() : null,
+			sh = shot(),
 			SH = Object.assign({}, SHOTS, ROOM_SHOTS[P.map] || {});
 		let pos, tg;
-		if (sh !== "eye" && SH[sh]) {
+		if (L && L.k !== "eye") {
+			tg = at(...L.t);
+			pos = at(...L.c)
+				.sub(tg)
+				.multiplyScalar(farBy(L.k))
+				.applyAxisAngle(UP, yaw * 0.6);
+			pos.y += (pitch + 0.16) * -1.2;
+			pos.add(tg);
+			pos.y = Math.max(0.6, pos.y);
+		} else if (sh !== "eye" && SH[sh]) {
 			const [cp, tp] = SH[sh];
 			tg = at(...tp);
 			const off = at(...cp).sub(tg),
-				FAR = sh === "front" ? (stage.clientWidth < 560 ? 1.5 : 1.2) : 1;
+				FAR = farBy(sh);
 			off.multiplyScalar(FAR);
-			off.applyAxisAngle(new THREE.Vector3(0, 1, 0), yaw * 0.6);
+			off.applyAxisAngle(UP, yaw * 0.6);
 			off.y += pitch * -1.2 - 0.19;
-			/* a wall right behind the shot would push the camera into the face: swing around the person until it fits */
+			/* a wall right behind the shot would push the camera into the face, and nothing solid (desks, shelves, walls) may stand between the camera and the person:
+			   swing around the person until it fits; the choice is kept per seat and shot */
 			const m = 0.25,
-				Y = new THREE.Vector3(0, 1, 0),
-				key = P.seat + "|" + sh + "|" + yaw.toFixed(2) + "|" + pitch.toFixed(2);
-			/* and nothing solid (desks, shelves, walls) between the camera and the person; the choice is cached per seat and shot */
-			if (!camSolids) {
-				camSolids = [];
-				const v = new THREE.Vector3(),
-					all = new Set(single);
-				scene.traverse(o => all.add(o));
-				all.forEach(o => {
-					if (
-						!o.isMesh ||
-						o.userData.merged ||
-						o.isInstancedMesh ||
-						!o.visible ||
-						o.material?.transparent ||
-						!o.geometry?.attributes?.position
-					)
-						return;
-					if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
-					o.getWorldScale(v);
-					if (o.geometry.boundingSphere.radius * Math.max(v.x, v.y, v.z) < 0.35) return;
-					let p = o,
-						me = false;
-					while (p) {
-						if (p === me3) me = true;
-						p = p.parent;
-					}
-					if (!me) camSolids.push(o);
-				});
-			}
-			const clear = v => {
-				if (Math.abs(v.x) > lim[0] + 1 - m || Math.abs(v.z) > lim[1] + 1 - m) return false;
-				const d = v.clone().sub(tg),
-					L = d.length();
-				camRay.set(tg, d.normalize());
-				camRay.far = L;
-				if (camRay.intersectObjects(camSolids, false).length) return false;
-				/* and nothing right beside or in front of the lens */
-				const f = d.clone().negate(),
-					r = new THREE.Vector3().crossVectors(f, Y).normalize();
-				camRay.far = 0.6;
-				for (const k of [-0.75, -0.4, 0.4, 0.75]) {
-					camRay.set(v, f.clone().addScaledVector(r, k).normalize());
-					if (camRay.intersectObjects(camSolids, false).length) return false;
-				}
-				camRay.set(v, f.clone().addScaledVector(Y, -0.5).normalize());
-				return !camRay.intersectObjects(camSolids, false).length;
-			};
+				Y = UP,
+				key = P.seat + "|" + sh + "|" + yaw.toFixed(2) + "|" + pitch.toFixed(2),
+				clear = v => lensFree(v, tg);
 			/* stay in front of the person (never swing behind): try angles within ±85°, then come closer */
 			/* never come much closer than the shot (that filled the screen with hair): swing around, then rise above the obstacle */
 			if (camPick.key !== key) {
@@ -20381,10 +20965,9 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 				pos.z = Math.max(-lim[1] - 1 + m, Math.min(lim[1] + 1 - m, pos.z));
 			}
 		} else {
-			const lz = 0.32,
-				a = s.ry + yaw,
-				pt = pitch - 0.22; /* my eyes: tilted down a little so the desk and notebook are in view */
-			pos = new THREE.Vector3(s.x + lz * sn, 1.42, s.z + lz * c);
+			const a = s.ry + yaw,
+				pt = pitch - eyeDip(); /* my eyes: tilted down a little so the desk and notebook are in view */
+			pos = at(0, 1.42, 0.32);
 			tg = new THREE.Vector3(
 				pos.x - Math.sin(a) * Math.cos(pt),
 				1.42 + Math.sin(pt),
@@ -20397,8 +20980,9 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 				e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
 			pos = glide.p.clone().lerp(pos, e);
 			tg = glide.g.clone().lerp(tg, e);
+			shifted = offCentre(e, glide.off);
 			if (k >= 1) glide = null;
-		}
+		} else shifted = offCentre();
 		camera.position.copy(pos);
 		camera.lookAt(tg);
 		camera.userData.tg = tg;
@@ -20470,23 +21054,15 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			[P.seat, cam] = keep;
 			return out;
 		};
-	const autoNext = () => {
-		if (
-			!eyeOn ||
-			cam !== "auto" ||
-			myPhase() === "focus" ||
-			Draw.covered() ||
-			performance.now() - Draw.touched > 120e3
-		)
-			return; /* never move the picture while someone is focusing */
+	const moveOn = () => {
 		glide = REDUCED
 			? null
 			: {
 					p: camera.position.clone(),
 					g: (camera.userData.tg || new THREE.Vector3()).clone(),
+					off: shifted,
 					t: performance.now()
 				};
-		ai++;
 		yaw = 0;
 		pitch = -0.16;
 		camera.near = shot() === "eye" ? 0.08 : 0.3;
@@ -20510,6 +21086,32 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		};
 		requestAnimationFrame(run);
 	};
+	const autoNext = () => {
+		if (!eyeOn || cam !== "auto" || Draw.covered() || performance.now() - Draw.touched > 120e3) return;
+		/* never move the picture while someone is focusing, unless everybody in it has left and another shot shows more */
+		if (myPhase() === "focus") {
+			const was = [good, ai],
+				L = autoShot(),
+				same = x => x.c.join() === L.c.join();
+			if (!L) return;
+			good = {key: "", list: []};
+			goodShots();
+			const x = good.all?.find(same);
+			if (!good.list[0] || same(good.list[0]) || (x && (x.n || x.open >= 0.08))) [good, ai] = was;
+			else moveOn();
+			return;
+		}
+		if (good.list.length < 2) return;
+		ai++;
+		moveOn();
+	};
+	/* a session starts or ends: the best shot for the people who sit here now, in the part of the screen beside the clock */
+	Map3D.compose = () => {
+		if (!eyeOn || P.seat < 0) return;
+		good.key = "";
+		goodShots();
+		moveOn();
+	};
 	const autoT = setInterval(autoNext, 22000);
 	bin.push(() => clearInterval(autoT));
 	/* せってい → 席からの見え方 */
@@ -20517,7 +21119,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		if (!CAMS.includes(k)) return;
 		cam = k;
 		glide = null;
-		ai = 0;
+		good.key = "";
 		yaw = 0;
 		pitch = -0.16;
 		fit();
@@ -20534,7 +21136,12 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		yaw = 0;
 		pitch = -0.16;
 		if (on) eyeCam();
-		else home();
+		else {
+			glide = null;
+			shifted = [0, 0];
+			camera.clearViewOffset();
+			home();
+		}
 		fit();
 		Map3D.update();
 	};
@@ -20550,6 +21157,22 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		tg.y = 0;
 		request("camera");
 	});
+	const fovOf = k => {
+		const slim = stage.clientWidth < 560;
+		return k === "eye"
+			? slim
+				? 72
+				: 60
+			: k === "front"
+				? slim
+					? 70
+					: 58
+				: k === "wide" && slim
+					? 62
+					: slim
+						? 60
+						: 46;
+	};
 	let ratio = 0;
 	/* first visit: the town opens on the library, its name tag in the middle of the screen, until the student moves the map */
 	let aiming = CITY && !P.onboarded;
@@ -20586,30 +21209,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			composer.setSize(w, h);
 		}
 		camera.aspect = w / h;
-		camera.fov = eyeOn
-			? (c =>
-					c === "eye"
-						? w < 560
-							? 72
-							: 60
-						: c === "wide"
-							? w < 560
-								? 62
-								: 46
-							: c === "front"
-								? w < 560
-									? 70
-									: 58
-								: w < 560
-									? 60
-									: 46)(shot())
-			: OUT
-				? w < 560
-					? 55
-					: 42
-				: w < 560
-					? 50
-					: 38;
+		camera.fov = eyeOn ? fovOf(shot()) : OUT ? (w < 560 ? 55 : 42) : w < 560 ? 50 : 38;
 		camera.updateProjectionMatrix();
 		if (planOn) planFit();
 		aimFirst();
@@ -20659,7 +21259,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 	renderer.domElement.addEventListener(
 		"pointerup",
 		e => {
-			if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return;
+			if (!down || Calm.ate || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return;
 			const r = renderer.domElement.getBoundingClientRect();
 			v.set(((e.clientX - r.left) / r.width) * 2 - 1, (-(e.clientY - r.top) / r.height) * 2 + 1);
 			ray.setFromCamera(v, camera);
@@ -20791,7 +21391,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 					.filter(e => e.getClientRects().length)
 					.map(e => e.getBoundingClientRect()[k] - y0);
 		return {
-			top: Math.max(0, ...at("#stage .hud.tl .chip,#stage .hud.tright .round", "bottom")) + 8,
+			top: Math.max(0, ...at("#stage .hud.tl .chip,#stage .hud.tright .round,#fview .fv-sub", "bottom")) + 8,
 			end: Math.min(stage.clientHeight, ...at("#menu,#sessBar", "top")) - 8
 		};
 	};
@@ -20899,6 +21499,30 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 				h,
 				...planFree()
 			};
+		};
+	/* tools/camall.mjs: what 自動 chooses for every seat, with the people the app would show there */
+	if (window.__ff)
+		Map3D.rated = () =>
+			good.all?.map(x =>
+				[x.k, x.c.join(), x.n, x.f, +x.wall.toFixed(2), +x.open.toFixed(2), +x.mark.toFixed(1)].join(" ")
+			);
+	if (window.__ff)
+		Map3D.shots = () => {
+			const was = [P.seat, good];
+			const out = SEATS.map((s, i) => {
+				P.seat = i;
+				seating();
+				good = {key: "", list: []};
+				goodShots();
+				const n = Math.min(good.list.length, 3),
+					L = good.list[0];
+				return L
+					? [i, s.zone, L.k, L.n, L.f, +L.wall.toFixed(2), +L.open.toFixed(2), n]
+					: [i, s.zone, "none"];
+			});
+			[P.seat, good] = was;
+			seating();
+			return out;
 		};
 	if (CITY) home();
 	Map3D.lowPower = () => draw3D();
@@ -25030,6 +25654,8 @@ function renderPrefs() {
 	$("look").value = P.look || "retro";
 	$("react").checked = P.react;
 	$("dim").checked = P.dim;
+	$("dark").checked = !!P.dark;
+	$("darkRow").hidden = $("darkN").hidden = !P.dim;
 	$("awake").checked = P.awake !== false;
 	$("awakeBox").hidden = !Awake.can;
 	$("endSnd").checked = P.endSnd !== false;
@@ -25530,8 +26156,13 @@ $("tester").onchange = e => {
 };
 $("dim").onchange = e => {
 	P.dim = e.target.checked;
+	$("darkRow").hidden = $("darkN").hidden = !P.dim;
 	saveP();
 	wake();
+};
+$("dark").onchange = e => {
+	P.dark = e.target.checked;
+	saveP();
 };
 $("awake").onchange = e => {
 	P.awake = e.target.checked;

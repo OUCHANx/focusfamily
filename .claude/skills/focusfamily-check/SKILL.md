@@ -7,23 +7,22 @@ description: Check Focusfamily before a pull request or after any change to inde
 
 Run these in order. Fix what they find, then run them again. Only open a PR when all of them pass and you have looked at the screenshots yourself.
 
-## 1. Syntax
+## 1. Everything quick, with one command
 ```bash
-python3 -c "import re;s=open('index.html').read();open('/tmp/ff-app.mjs','w').write(re.findall(r'<script(?![^>]*src)[^>]*>(.*?)</script>',s,re.S)[-1])" && node --check /tmp/ff-app.mjs
+cd tools && npm ci && node fmt.mjs && node ci.mjs fast
 ```
-(Use the session scratchpad instead of /tmp when one exists.)
-
-```bash
-cd tools && npm i && node fmt.mjs --check
-```
-`index.html` and `admin.html` are kept one statement per line. After editing run `node tools/fmt.mjs`: it re-prints both pages and stops without writing if anything but white space would change.
+- `fmt.mjs` re-prints `index.html` and `admin.html` (one statement per line) and writes the fingerprints and the policy line; it stops without writing if anything but white space would change.
+- `ci.mjs fast` (under a minute, no browser): syntax, layout, `dictcheck.mjs` (keys written twice, missing keys, families of keys, English), `refcheck.mjs` (every file, id and icon that is named exists), pages, documents, files of the site, version, vendor, seats, database, sizes. `node ci.mjs fast words db` runs single ones.
+- A new way to put a key or a file name together at run time needs one line in the table at the top of `dictcheck.mjs` or `refcheck.mjs`; the message says which. Latin words that a Japanese text may contain stand in `japanese.mjs`, for all checks.
+- `node ci.mjs screens` (about 10 minutes): first visit, all screens (part 2) and the timer in the installed Chrome.
+- GitHub runs both commands for every pull request (`.github/workflows/check.yml`) and writes the result in Japanese on the page of the run. Red = fix it before the person merges. A new check goes into the table in `ci.mjs`, with a sentence that says what a red one means for a student.
 
 ## 2. Screens, Japanese-only and accessibility
 ```bash
-cd tools && npm i && node check.mjs
+cd tools && node check.mjs
 ```
 - Serves the repo locally with the live database switched off (config.js is replaced), opens it in the installed Google Chrome (`CHROME=/path` for another Chromium), with an English browser locale on purpose, and walks 23 screens on a PC (1280×800) and a phone (390×844): town, places, building card, friends, quests, store/closet/premium, calendar, entering a room, timer setup, focusing, reward, floor plan, profile, My Home, home desk, character creator, records, exam, story, settings.
-- Fails on: visible English (only "Focusfamily" is allowed), English `aria-label`s, English text drawn on 3D signs (`fillText`), buttons with no name, JavaScript errors. Warns on buttons under 32 px.
+- Exit 1 on: visible English (only "Focusfamily" is allowed), English `aria-label`s, English text drawn on 3D signs (`fillText`), buttons with no name, JavaScript errors. Warns on buttons under 32 px.
 - Then **look at the screenshots**: open `tools/shots/index.html` or read the PNGs. Check especially the phone ones for overlapping panels, text under buttons, and things covered by the right-hand menu. Send the person the screenshots that changed.
 - When you add a new screen or panel, add a step for it in `check.mjs`.
 

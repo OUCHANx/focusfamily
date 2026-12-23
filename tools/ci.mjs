@@ -49,9 +49,28 @@ const env = {...process.env},
 /* the installed Chrome */
 if (what === "screens" && !env.CHROME) {
 	env.CHROME = ["/usr/bin/google-chrome", "/usr/bin/google-chrome-stable", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/chromium"].find(f => fs.existsSync(f));
-	if (!env.CHROME) {
-		console.log("Chrome was not found: set CHROME=/path/to/chrome");
-		summary("**画面の検査ができませんでした。** 検査に使う Chrome が見つかりません。アプリのまちがいではありません。");
+}
+/* does this machine have a browser that draws 3D? Otherwise every check would be red although the app is fine */
+if (what === "screens") {
+	let fault = env.CHROME ? "" : "Chrome was not found: set CHROME=/path/to/chrome";
+	if (!fault)
+		try {
+			const {chromium} = await import("playwright-core"),
+				b = await chromium.launch({executablePath: env.CHROME}),
+				p = await b.newPage(),
+				gl = await p.evaluate(() => {
+					const g = document.createElement("canvas").getContext("webgl2");
+					return g && g.getParameter(g.getExtension("WEBGL_debug_renderer_info")?.UNMASKED_RENDERER_WEBGL || g.RENDERER);
+				});
+			console.log(`Chrome ${b.version()}, ${gl || "no 3D"}`);
+			if (!gl) fault = "this Chrome cannot draw 3D (no WebGL 2)";
+			await b.close();
+		} catch (e) {
+			fault = e.message.split("\n").filter(l => !/scaling_|<launching>|^\[pid=\d+\]\[err\] #/.test(l)).slice(0, 12).join("\n");
+		}
+	if (fault) {
+		console.log(`だめ    検査に使う Chrome が動きません（アプリのまちがいではありません）\n${fault}`);
+		summary("## 画面の検査：🔴 はじめられませんでした\n\n検査に使う Chrome が動きませんでした。アプリのまちがいではありませんが、画面はまだ確かめられていません。\n\n**Merge（マージ）は押さないでください。** Claude に「画面の検査がはじまりません」と伝えて、このページの住所を貼ってください。");
 		process.exit(1);
 	}
 }
@@ -91,8 +110,9 @@ for (const s of ["SIGINT", "SIGTERM"])
 
 /* the lines that name the fault; without such lines the end of the output */
 function told(out) {
-	const lines = out.trimEnd().split("\n"),
-		hit = lines.filter(l => /WRONG|FAIL|OVER|ERROR|ERR |EN |NONAME|Error:|not in the project layout|stopped after|run: node/.test(l));
+	/* without what Chrome itself writes */
+	const lines = out.trimEnd().split("\n").filter(l => !/\[pid=\d+\]\[err\]/.test(l)),
+		hit = lines.filter(l => /^\s*(WRONG|FAIL|OVER|ERROR)\b|\b(ERR|EN|NONAME) |^\s*static: |Error:|not in the project layout|stopped after|run: node/.test(l));
 	return (hit.length ? hit : lines).slice(-30).map(l => l.slice(0, 400));
 }
 const rows = [],

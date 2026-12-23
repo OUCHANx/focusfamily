@@ -37,12 +37,14 @@ python3 -m http.server 8000     # このフォルダで。http://localhost:8000/
 
 ## 直したあと
 ```bash
-cd tools && npm i
+cd tools && npm ci
 node fmt.mjs          # index.html と admin.html の形をそろえる
 node pages.mjs        # 説明ページ、robots.txt、sitemap.xml を作り直す
-node docstest.mjs     # この地図と docs/architecture.md が、いまのファイルと合っているか
-node publish.mjs      # サイトに出すファイルと、出さなくてよいファイル
+node ci.mjs fast      # すばやい検査（言葉、ファイル、データベース、重さなど。1分くらい）
+node ci.mjs screens   # 画面の検査（Chrome で、スマホとパソコンの画面。10分くらい）
 ```
+`main` への変更（プルリクエスト）を出すと、GitHub が同じ検査を自動でします（`.github/workflows/check.yml`）。🔴 のときは Merge を押さずに、Claude に伝えてください。
+
 画面を確かめる手順は `.claude/skills/focusfamily-check/SKILL.md` にあります。説明ページを直すときは、`about/` などの中ではなく `tools/pages/` の文を直します。
 
 ## 外のサーバーを使わない

@@ -1664,6 +1664,8 @@ begin
   perform pg_advisory_xact_lock(hashtext('account:' || least(m.user_id, uid)));
   perform pg_advisory_xact_lock(hashtext('account:' || greatest(m.user_id, uid)));
   perform _move_rows(m.user_id, uid);
+  -- 停止は、前の端末にも残る
+  insert into user_bans (user_id, n, until, at, key) select m.user_id, b.n, b.until, b.at, b.key from user_bans b where b.user_id = uid and b.n > 0 on conflict (user_id) do nothing;
   -- この端末のアカウントが前に引っこしていても、いまは使っているアカウント
   delete from account_moves where user_id = uid;
   update account_moves set moved_to = uid where moved_to = m.user_id;

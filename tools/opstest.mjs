@@ -121,6 +121,30 @@ try {
 		await shot(v, "news-390");
 		ok("…read: the dots are gone", await v.p.evaluate(() => [document.querySelector("#newsDot").hidden, document.querySelector("#qDot").hidden || !document.querySelector("#qDot2").hidden]), [true, true]);
 		/* feedback, opened from the news */
+		await v.p.keyboard.press("Escape");
+		ok("…closed by key: the reading goes on at その他", await until(() => v.p.evaluate(() => document.activeElement.id === "b-info")));
+		await v.p.setViewportSize({width: 844, height: 390});
+		await wait(600);
+		await v.tap("#b-info");
+		await wait(500);
+		ok(
+			"on its side all three groups and the news fit above the bar, nothing lies over another",
+			await v.p.evaluate(() => {
+				const top = document.querySelector("#menu").getBoundingClientRect().top,
+					l = [...document.querySelectorAll("#drawer .more button")],
+					r = l.map(e => e.getBoundingClientRect()),
+					n = document.querySelector("#newsC").getBoundingClientRect(),
+					hit = l.filter((e, i) => !e.contains(document.elementFromPoint(r[i].x + r[i].width / 2, r[i].y + r[i].height / 2)));
+				return [r.every(b => b.bottom <= top), hit.length, r.some(b => b.right > n.left && b.left < n.right && b.bottom > n.top + 1 && b.top < n.bottom - 1), n.height >= 44];
+			}),
+			[true, 0, false, true]
+		);
+		await shot(v, "more-844");
+		await v.p.setViewportSize({width: 390, height: 844});
+		await wait(600);
+		await v.p.evaluate(() => (document.querySelector("#drawer").hidden = false));
+		await wait(300);
+		await v.tap("#newsC");
 		await v.tap("#newsD .btn");
 		await v.tap("#fbKind [data-k=wish]");
 		await v.p.fill("#fbBody", "雨の音がほしいです");
@@ -151,6 +175,22 @@ try {
 		await sql(P0, "insert into feedback(user_id,body) select user_id,'x'||i from feedback, generate_series(1,4) i");
 		await again("六つめ");
 		ok("the sixth of a day: said kindly", await until(async () => /1日に5回/.test(await v.text("#fbMsg"))));
+		await end(v);
+	}
+	/* ---- the operator empties a name ---- */
+	{
+		const v = await open(0, "", {old: {prefs: {nick: "わるいなまえ"}}}),
+			name = async () => (await sql(P0, "select p.name from profiles p order by created_at desc limit 1"))[0]?.name,
+			there = () => v.until(() => !document.querySelector("#loading"), null, 90000, "room");
+		await online(v);
+		ok("a name reaches the server", await until(async () => (await name()) === "わるいなまえ", 60000));
+		await sql(P0, "select admin_act('secret','user',(select handle from profiles order by created_at desc limit 1),'hide')");
+		ok("…the operator empties it", await name(), "");
+		await v.p.reload();
+		await there();
+		const mine = await until(() => v.p.evaluate(() => (n => (n && n !== "わるいなまえ" ? n : ""))(JSON.parse(localStorage.getItem("focusfamily.v1.prefs")).nick)), 60000);
+		ok("…the app opened again: it does not come back, a friendly name stands there, here and on the server", !!mine && (await until(async () => (await name()) === mine)));
+		ok("…and the student is told", await until(async () => /運営が使えなくしました/.test(await v.p.evaluate(() => document.querySelector("#msg").textContent + document.querySelector("#toast").textContent))));
 		await end(v);
 	}
 	/* ---- a database without schema14.sql ---- */

@@ -15,6 +15,7 @@
 --   ・応援はただ。同じ人には1日1回。13歳未満と、まだ答えていない人に届くのは友だちからだけ（送った人への返事は同じ）。
 --   ・招待は、招待した人が、リンクを開いたあとに合わせて25分勉強したときに1人と数える（これまでに数えた分は、そのまま残る）。
 --   ・今週のボードは「自分の目標に届いた日の数」、同じなら時間（1日600分まで）。出るのは5人までと自分。「出ない」を選んだ人は出ない。0日の人は出さない。
+--   ・運営が空にした名前・夢・科目は、本人の端末から同じものがもう一度届いても使わない（1年）。残すのは、元の言葉がわからない形のしるしだけ。
 --   ・残す長さ: 運営がしたことの記録は180日、感想は12か月、開いた応援は90日・開かれない応援は1年、合言葉のまちがいは1日（どこからかは、元にもどせない形で）。
 --
 -- 新しい関数（アプリが使うもの）:
@@ -131,6 +132,8 @@ begin
       where x.token_hash = encode(sha256(convert_to(k, 'UTF8')), 'hex') and x.expires_at > now()) then return 'tok'; end if;
     return 'bad';
   end if;
+  -- 合言葉そのものは、書きこめる呼び方（この画面の呼び方）のときだけ確かめる
+  if current_setting('transaction_read_only') = 'on' then return 'bad'; end if;
   select pass_hash into h from admin_config where id = 1;
   if h is null then return 'bad'; end if;
   s := _admin_src();
@@ -265,18 +268,20 @@ $$;
 --   n 始めた人 / d1 次の日に来た / d7 7〜13日めに来た / d30 30〜36日めに来た（来た = 開いたか、勉強した）
 --   funnel はじめの7日でどこまで進んだか（使い方の数字を送っている人だけ。先に進んだ人は、手前も通ったと数える）
 --     [開いた, キャラクターを作った, 部屋に入った, 席に座った, 集中を始めた, はじめて終えた, 別の日にも来た]
+--     終えた = 決めた時間の最後までできたか、25分以上できた。とちゅうでやめた短い集中は数えない
 --   src {入口: [人数, はじめて終えた人, 7〜13日めに来た人]} / invited 招待で来た人 [人数, はじめて終えた人, 7〜13日めに来た人]
 create or replace function public._stat_week(p_week date) returns jsonb
 language sql stable security definer set search_path = public as $$
   with c as materialized (select user_id, _study_day(created_at) as d0, invited_by is not null as inv from profiles where created_at >= _day_at(p_week) and created_at < _day_at(p_week + 7)),
   e as materialized (select e.user_id, e.name, e.props, e.created_at, _study_day(e.created_at) - c.d0 as k from events e join c using (user_id)
     where e.created_at >= _day_at(p_week) and e.created_at < _day_at(p_week + 43)),
-  s as materialized (select s.user_id, _study_day(s.started_at) - c.d0 as k from sessions s join c using (user_id) where s.started_at >= _day_at(p_week) and s.started_at < _day_at(p_week + 43)),
+  s as materialized (select s.user_id, _study_day(s.started_at) - c.d0 as k, s.minutes from sessions s join c using (user_id) where s.started_at >= _day_at(p_week) and s.started_at < _day_at(p_week + 43)),
   v as (select user_id, bool_or(k = 1) as d1, bool_or(k between 7 and 13) as d7, bool_or(k between 30 and 36) as d30, bool_or(k between 1 and 7) as again from (select user_id, k from e union all select user_id, k from s) x group by user_id),
-  t as (select user_id, max(case name when 'creator_done' then 2 when 'enter_room' then 3 when 'sit' then 4 when 'start' then 5 when 'finish' then 6 when 'first_finish' then 6 else 1 end) as step,
+  t as (select user_id, max(case name when 'creator_done' then 2 when 'enter_room' then 3 when 'sit' then 4 when 'start' then 5
+        when 'finish' then case when props->>'complete' = 'true' or (case when jsonb_typeof(props->'min') = 'number' then (props->>'min')::numeric end) >= 25 then 6 else 5 end when 'first_finish' then 6 else 1 end) as step,
       (array_agg(props->>'s' order by created_at) filter (where name = 'source'))[1] as src from e where k between 0 and 7 group by user_id),
   a as (select c.*, coalesce(v.d1, false) as d1, coalesce(v.d7, false) as d7, coalesce(v.d30, false) as d30, t.src, t.step is not null as told, case when t.step = 6 and v.again then 7 else t.step end as step,
-      coalesce(t.step >= 6, false) or exists (select 1 from s where s.user_id = c.user_id and s.k between 0 and 7) as fin from c left join v using (user_id) left join t using (user_id)),
+      coalesce(t.step >= 6, false) or exists (select 1 from s where s.user_id = c.user_id and s.k between 0 and 7 and s.minutes >= 25) as fin from c left join v using (user_id) left join t using (user_id)),
   o as (select _study_day(now()) - p_week as age)
   select jsonb_build_object('n', (select count(*) from a),
     'd1', case when o.age > 7 then (select count(*) from a where d1) end, 'd7', case when o.age > 19 then (select count(*) from a where d7) end, 'd30', case when o.age > 42 then (select count(*) from a where d30) end,
@@ -337,6 +342,7 @@ begin
     delete from admin_attempts where at < t - interval '1 day';
     delete from invites where friend is null and done_at is null;
     delete from stat_hours where hour < t - interval '400 days';
+    delete from label_stops where at < t - interval '1 year';
   exception when others then err := left(sqlerrm, 200);
     update server_state set body = coalesce(body, '{}') || jsonb_build_object('err', err) where key = 'stats';
   end;
@@ -712,11 +718,11 @@ begin
 end $$;
 
 -- ---------- 13. カードの合計は友だちだけ・書き出しに新しいものを足す ----------
--- schema13.sql の seat_card と my_data を、名前を変えて中で呼ぶ（schema13.sql を実行し直して新しくなっていたら、それを使う）
+-- schema13.sql の seat_card と my_data と my_profile を、名前を変えて中で呼ぶ（schema13.sql を実行し直して新しくなっていたら、それを使う）
 do $$
 declare r record;
 begin
-  for r in select * from (values ('seat_card', 'text', '_seat_card_13'), ('my_data', '', '_my_data_13')) x(f, a, k) loop
+  for r in select * from (values ('seat_card', 'text', '_seat_card_13'), ('my_data', '', '_my_data_13'), ('my_profile', 'text,text,text', '_my_profile_13')) x(f, a, k) loop
     if position(r.k in (select prosrc from pg_proc where oid = to_regprocedure(format('public.%s(%s)', r.f, r.a)))) = 0 then
       execute format('drop function if exists public.%I(%s)', r.k, r.a);
       execute format('alter function public.%I(%s) rename to %I', r.f, r.a, r.k);
@@ -739,9 +745,18 @@ declare uid uuid := auth.uid(); o jsonb := _my_data_13();
 begin
   if uid is null or o ? 'error' then return o; end if;
   return o || jsonb_build_object('social', my_social() || jsonb_build_object('goals', coalesce((select goals from people where user_id = uid), '[]')),
+    'emptied', (select count(*) from label_stops where user_id = uid),
     'cheers', (select jsonb_build_object('sent', count(*) filter (where sender = uid), 'received', count(*) filter (where receiver = uid)) from cheers where sender = uid or receiver = uid),
     'invites', (select jsonb_build_object('came', count(*), 'done', count(done_at)) from invites where inviter = uid),
     'plan_asks', coalesce((select jsonb_agg(jsonb_build_object('at', s.starts_at, 'min', s.minutes, 'mine', s.owner = uid, 'answer', a.answer) order by s.starts_at) from plan_asks a join study_plans s on s.id = a.plan_id where a.user_id = uid or s.owner = uid), '[]'));
+end $$;
+
+-- 運営が空にした名前を、アプリがもう一度送ってきたときは rename = true も返す（アプリは新しい名前に変えてもらう）
+create or replace function public.my_profile(p_name text, p_color text, p_country text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare o jsonb := _my_profile_13(p_name, p_color, p_country);
+begin
+  return o || case when _label_stopped(auth.uid(), 'nm', p_name) then '{"rename": true}'::jsonb else '{}' end;
 end $$;
 
 -- ---------- 14. まとめて受け取る ----------
@@ -785,16 +800,88 @@ do $$ begin
   end if;
 end $$;
 
--- 通報を「1つの発言」「1人」「1つのグループ」ごとにまとめたもの。open = まだ見ていない
+-- 運営が空にした名前 'nm'・夢 'dr'・科目 'sj' のしるし（h は元の言葉がわからない形。空白・記号・大文字小文字のちがいは同じと見る）。
+-- 端末は開くたびに自分の名前を送ってくるので、同じものは表に入る前に空にもどす。どの関数から保存しても効く
+create table if not exists public.label_stops (
+  user_id uuid not null references auth.users(id) on delete cascade,
+  kind text not null check (kind in ('nm', 'dr', 'sj')),
+  h text not null,
+  at timestamptz not null default now(),
+  primary key (user_id, kind, h)
+);
+create index if not exists label_stops_at on public.label_stops (at);
+alter table public.label_stops enable row level security;
+
+create or replace function public._label_print(p text) returns text
+language sql stable set search_path = public as $$
+  select encode(sha256(convert_to(coalesce(nullif(_chat_norm(p), ''), btrim(p)), 'UTF8')), 'hex');
+$$;
+create or replace function public._label_stopped(p_uid uuid, p_kind text, p text) returns boolean
+language sql stable security definer set search_path = public as $$
+  select coalesce(p, '') not in ('', '灯し手') and exists (select 1 from label_stops where user_id = p_uid and kind = p_kind and h = _label_print(p));
+$$;
+create or replace function public._label_stop() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if tg_table_name = 'people' then
+    if _label_stopped(new.user_id, 'dr', new.dream) then new.dream := ''; end if;
+  elsif tg_table_name = 'profiles' then
+    if _label_stopped(new.user_id, 'nm', new.name) then new.name := ''; end if;
+  else
+    if _label_stopped(new.user_id, 'nm', new.name) then new.name := '灯し手'; end if;
+    if _label_stopped(new.user_id, 'sj', new.subject) then new.subject := ''; end if;
+  end if;
+  return new;
+end $$;
+drop trigger if exists label_stop on public.profiles;
+create trigger label_stop before insert or update of name on public.profiles for each row execute function public._label_stop();
+drop trigger if exists label_stop on public.people;
+create trigger label_stop before insert or update of dream on public.people for each row execute function public._label_stop();
+drop trigger if exists label_stop on public.seat_claims;
+create trigger label_stop before insert or update of name, subject on public.seat_claims for each row execute function public._label_stop();
+
+-- いまの名前・夢・科目と、まだ見ていない通報に書かれたものを、空にして、もう使えないようにする
+create or replace function public._label_empty(p_uid uuid) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  insert into label_stops (user_id, kind, h) select distinct p_uid, x.k, _label_print(x.v) from (
+      select 'nm' as k, name as v from profiles where user_id = p_uid union all select 'dr', dream from people where user_id = p_uid
+      union all select l.k, l.v from seat_claims c cross join lateral (values ('nm', c.name), ('sj', c.subject)) l(k, v) where c.user_id = p_uid
+      union all select l.k, l.v from user_reports r cross join lateral (values ('nm', r.name), ('dr', r.dream), ('sj', r.subject)) l(k, v) where r.target = p_uid and r.done is null) x
+    where coalesce(x.v, '') not in ('', '灯し手') on conflict (user_id, kind, h) do update set at = now();
+  update profiles set name = '' where user_id = p_uid;
+  update people set dream = '' where user_id = p_uid;
+  update seat_claims set name = '灯し手', subject = '' where user_id = p_uid;
+end $$;
+
+-- 「問題なし」にした発言が、そのあとでまた通報されたら、もう一度「まだ見ていない」にもどす
+create or replace function public._report_again() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  update room_messages set reviewed = false where id = new.message_id and reviewed and not hidden;
+  return null;
+end $$;
+drop trigger if exists report_again on public.message_reports;
+create trigger report_again after insert on public.message_reports for each row execute function public._report_again();
+
+-- 停止の次の段階に進めるのは、前の停止から1日たってから（同じできごとの通報がいくつも来ても、1日に1段だけ）。
+-- その時刻を返す。null = いますぐできる / infinity = もう「ずっと」になっている
+create or replace function public._ban_wait(p_uid uuid) returns timestamptz
+language sql stable security definer set search_path = public as $$
+  select case when until = 'infinity' then until when until > now() and at > now() - interval '1 day' then at + interval '1 day' end from user_bans where user_id = p_uid;
+$$;
+
+-- 通報を「1つの発言」「1人」「1つのグループ」ごとにまとめたもの。open = まだ見ていない。first_at は、まだ見ていない通報のうちいちばん古いもの
 create or replace function public._inbox(p_open boolean) returns table (kind text, ref bigint, target uuid, last_at timestamptz, first_at timestamptz, n int, reasons text[], gone boolean)
 language sql stable security definer set search_path = public as $$
-  select 'message', m.id, m.user_id, max(r.created_at), min(r.created_at), count(*)::int, array_agg(r.reason), false
-    from message_reports r join room_messages m on m.id = r.message_id where m.reviewed <> p_open group by m.id
+  select 'message', m.id, m.user_id, max(r.created_at), coalesce(min(r.created_at) filter (where a.at is null or r.created_at > a.at), min(r.created_at)), count(*)::int, array_agg(r.reason), false
+    from message_reports r join room_messages m on m.id = r.message_id left join lateral (select max(x.at) as at from admin_acts x where x.kind = 'message' and x.ref = m.id::text and x.act in ('keep', 'hide', 'ban')) a on true
+    where m.reviewed <> p_open group by m.id
   union all
   select 'person', max(r.id), r.target, max(r.created_at), min(r.created_at), count(*)::int, array_agg(r.reason), false
     from user_reports r where (r.done is null) = p_open group by r.target
   union all
-  select 'group', g.id, g.owner, max(r.created_at), min(r.created_at), count(*)::int, array_agg(r.reason), false
+  select 'group', g.id, g.owner, max(r.created_at), coalesce(min(r.created_at) filter (where not r.done), min(r.created_at)), count(*)::int, array_agg(r.reason), false
     from group_reports r join groups g on g.id = r.group_id group by g.id having bool_or(not r.done) = p_open
   union all
   -- もとの発言・グループや、通報された人のデータが消えたもの（写しだけが180日残る）
@@ -808,10 +895,11 @@ create or replace function public._admin_who(p_uid uuid) returns jsonb
 language sql stable security definer set search_path = public as $$
   select case when p_uid is not null then jsonb_strip_nulls(jsonb_build_object('name', coalesce(p.name, ''), 'handle', coalesce(p.handle, ''), 'dream', coalesce(e.dream, ''), 'since', _study_day(p.created_at),
     'banned', coalesce(_banned(p_uid), false), 'until', case when b.until > now() then case when b.until = 'infinity' then 'forever' else to_char(b.until at time zone 'Asia/Tokyo', 'YYYY-MM-DD HH24:MI') end end,
-    'bans', coalesce(b.n, 0), 'next', case coalesce(b.n, 0) when 0 then '7' when 1 then '30' else 'forever' end,
+    'bans', coalesce(b.n, 0), 'next', case when w.at = 'infinity' then null when coalesce(b.n, 0) = 0 then '7' when b.n = 1 then '30' else 'forever' end,
+    'next_at', case when w.at < 'infinity' then to_char(date_trunc('minute', w.at + interval '59 seconds') at time zone 'Asia/Tokyo', 'YYYY-MM-DD HH24:MI') end,
     'reports', (select count(*) from user_reports r where r.target = p_uid) + (select count(distinct r.message_id) from message_reports r join room_messages m on m.id = r.message_id where m.user_id = p_uid),
     'acts', coalesce((select jsonb_agg(jsonb_build_object('at', a.at, 'by', a.by_name, 'act', a.act, 'note', a.note) order by a.id desc) from (select * from admin_acts where target = p_uid and act <> 'look' order by id desc limit 10) a), '[]'))) end
-  from (select 1) o left join profiles p on p.user_id = p_uid left join people e on e.user_id = p_uid left join user_bans b on b.user_id = p_uid;
+  from (select 1) o left join profiles p on p.user_id = p_uid left join people e on e.user_id = p_uid left join user_bans b on b.user_id = p_uid cross join lateral (select _ban_wait(p_uid) as at) w;
 $$;
 
 -- 発言のまわり: その部屋の、前の5件と後の5件（1時間まで）。もとの発言が残っているあいだだけ（30日）
@@ -825,7 +913,7 @@ language sql stable security definer set search_path = public as $$
   left join profiles p on p.user_id = x.user_id where m.id = p_id;
 $$;
 
--- 通報の一覧（新しい順に30件）。p_done=true なら見終わったもの。p_before は前の返事の more（続きを見るとき）
+-- 通報の一覧（新しい順に30件。30件めと同じ時刻のものは、いっしょに返す）。p_done=true なら見終わったもの。p_before は前の返事の more（続きを見るとき）
 -- {items: [{kind 'message'|'person'|'group', ref, at, n 何人から, reasons {理由: 数}, urgent 会おうとする・性的なこと・連絡先, gone もとは消えている, hidden, name そのときの名前, body, msg 発言の種類, room,
 --   who（いまのその人。いなければなし）, around まわりの発言, reports [{at, reason, place, room, name, handle, dream, subject, body}], log チャットで通報された人の最近の10件, public, members, names, acts [{at, by, act, note}]}], more}
 create or replace function public.admin_inbox(p_pass text, p_done boolean default false, p_before timestamptz default null) returns jsonb
@@ -833,7 +921,7 @@ language plpgsql security definer set search_path = public as $$
 declare r text := _admin_check(p_pass); out jsonb;
 begin
   if r not in ('ok', 'tok') then return _admin_no(r); end if;
-  with x as materialized (select * from _inbox(not coalesce(p_done, false)) i where p_before is null or i.last_at < p_before order by i.last_at desc, i.ref desc limit 30)
+  with x as materialized (select * from _inbox(not coalesce(p_done, false)) i where p_before is null or i.last_at < p_before order by i.last_at desc fetch first 30 rows with ties)
   select jsonb_build_object('items', coalesce(jsonb_agg(jsonb_strip_nulls(jsonb_build_object('kind', x.kind, 'ref', x.ref, 'at', x.last_at, 'first', x.first_at, 'n', x.n, 'gone', case when x.gone then true end,
       'reasons', (select jsonb_object_agg(z.k, z.c) from (select coalesce(nullif(u, ''), 'other') as k, count(*) as c from unnest(x.reasons) u group by 1) z), 'urgent', x.reasons && array['meet', 'sexual', 'contact'],
       'who', _admin_who(x.target),
@@ -848,14 +936,14 @@ begin
           from (select * from user_reports u where u.target = x.target and (u.done is null) <> coalesce(p_done, false) order by u.id desc limit 20) u)
         else (select jsonb_build_object('name', g.name, 'public', g.is_public, 'hidden', g.hidden, 'members', (select count(*) from group_members m where m.group_id = g.id), 'names', (select jsonb_agg(distinct y.name) from group_reports y where y.group_id = g.id and y.name not in ('', g.name)))
           from groups g where g.id = x.ref) end) order by x.last_at desc, x.ref desc), '[]'),
-    'more', case when count(*) = 30 then min(x.last_at) end) into out from x;
+    'more', case when count(*) >= 30 then min(x.last_at) end) into out from x;
   return out;
 end $$;
 
 -- 対応する。p_kind と p_ref は一覧のもの（'message' / 'person' / 'group' と番号）か、'user' と @ID（@IDで1人をさがしたとき）
 -- p_act: 'hide' 消す（発言を消す・グループをさがしても出なくする・人なら名前と目標を消す） / 'keep' 問題なし / 'ban' 停止（7日 → 30日 → ずっと。グループなら作った人） / 'unban' 停止をやめる /
 --   'handle' @IDを新しいものにする / 'delete' グループを消す / 'note' メモだけ
--- 'ok' / 'no' できない / 'bad_pass' / 'wait' 合言葉をまだ確かめていない
+-- 'ok' / 'no' できない / 'already' 何も変えていない（停止: 次の段階に進めるのは、前の停止の1日あと。その時刻は who.next_at。停止をやめる: いまは停止していない） / 'bad_pass' / 'wait' 合言葉をまだ確かめていない
 create or replace function public.admin_act(p_pass text, p_kind text, p_ref text, p_act text, p_note text default '', p_by text default '') returns text
 language plpgsql security definer set search_path = public as $$
 declare r text := _admin_check(p_pass); u uuid; k moderation_cases; n bigint; gone boolean := false; v_ref text := btrim(coalesce(p_ref, ''));
@@ -877,17 +965,19 @@ begin
     end if;
   end if;
   if u is null and p_act in ('ban', 'unban', 'handle') or p_act = 'delete' and (p_kind <> 'group' or gone) then return 'no'; end if;
+  if p_act = 'ban' and _ban_wait(u) is not null or p_act = 'unban' and not _banned(u) then return 'already'; end if;
   if p_act = 'ban' then perform _ban(u);
   elsif p_act = 'unban' then perform _unban(u);
   elsif p_act = 'handle' then
     update profiles set handle = 'u' || left(replace(gen_random_uuid()::text, '-', ''), 11) where user_id = u;
   elsif p_act = 'hide' and p_kind in ('person', 'user') and u is not null then
-    update profiles set name = '' where user_id = u;
-    update people set dream = '' where user_id = u;
-    update seat_claims set name = '灯し手', subject = '' where user_id = u;
+    perform _label_empty(u);
   end if;
   if p_act not in ('note', 'handle', 'unban') and p_kind <> 'user' then
-    if p_kind = 'message' and not gone then update room_messages set hidden = (p_act <> 'keep'), reviewed = true where id = n;
+    if p_kind = 'message' and not gone then
+      update room_messages set hidden = (p_act <> 'keep'), reviewed = true where id = n;
+      -- 「問題なし」までの通報は使い終わり: 自動で消えるのは、そのあとに新しく3人が通報したとき
+      if p_act = 'keep' then update message_reports set counted = false where message_id = n; end if;
     elsif p_kind = 'person' and not gone then
       -- 通報といっしょに届いた発言も、消す・停止のときは見えなくする
       if p_act <> 'keep' then update room_messages m set hidden = true where m.user_id = u and m.id in (select message_id from user_reports where target = u and done is null); end if;
@@ -1032,7 +1122,7 @@ end $$;
 
 -- ---------- 17. だれが呼べるか ----------
 -- 表は関数からだけ使う（だれも直接読めない・書けない）
-revoke all on table public.schema_version, public.stat_days, public.stat_weeks, public.stat_hours, public.news, public.cheers, public.invites, public.plan_asks, public.admin_acts from public, anon, authenticated;
+revoke all on table public.schema_version, public.stat_days, public.stat_weeks, public.stat_hours, public.news, public.cheers, public.invites, public.plan_asks, public.admin_acts, public.label_stops from public, anon, authenticated;
 do $$
 declare f record; t text;
 begin
@@ -1051,7 +1141,7 @@ begin
 end $$;
 grant execute on function public.my_inbox(bigint, bigint), public.cheer(text), public.cheers(bigint), public.invite_progress(bigint), public.week_board(bigint), public.my_social(), public.set_social(boolean, boolean, int),
   public.propose_plan(text, timestamptz, int, text), public.answer_plan(bigint, boolean), public.my_plans(), public.list_plans(), public.join_plan(bigint, boolean), public.delete_session(text),
-  public.set_group(bigint, int, boolean), public.group_test_week(bigint, timestamptz, int, int, text), public.news(), public.send_feedback(text, text, text, int, int, text, text), public.seat_card(text), public.my_data() to authenticated;
+  public.set_group(bigint, int, boolean), public.group_test_week(bigint, timestamptz, int, int, text), public.news(), public.send_feedback(text, text, text, int, int, text, text), public.seat_card(text), public.my_data(), public.my_profile(text, text, text) to authenticated;
 
 -- いちばん最後: このファイルまで終わったしるし
 select public._schema_ran('14');

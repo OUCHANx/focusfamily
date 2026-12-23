@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-KPXO7DGogC9l3V85SorAdJlaP9mfEukqWU2dOY2LUxU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co wss://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-SjRbBMae5H+3csMZ//9tKg3I2cgXZQH5h3h8dr2z5qg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co wss://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Focusfamily 運営</title>
@@ -84,7 +84,7 @@ body{
 main{
 	max-width:860px;
 	margin:0 auto;
-	padding:var(--space-4) max(3vw,14px) var(--space-6)
+	padding:var(--space-4) max(3vw,var(--space-3)) var(--space-6)
 }
 h1{
 	font-size:var(--fs-4);
@@ -251,14 +251,14 @@ button:disabled{
 }
 .tabs b{
 	display:inline-block;
-	min-width:18px;
-	line-height:18px;
-	margin-inline-start:3px;
+	min-width:1.5em;
+	line-height:1.5;
+	margin-inline-start:var(--space-1);
 	border-radius:var(--r-pill);
 	background:var(--danger);
 	color:#fff;
 	font-size:var(--fs-1);
-	padding:0 4px
+	padding:0 var(--space-1)
 }
 .chips{
 	display:flex;
@@ -337,10 +337,13 @@ blockquote{
 }
 .talk li{
 	display:grid;
-	grid-template-columns:42px minmax(0,1fr);
+	grid-template-columns:3.4em minmax(0,1fr);
 	gap:var(--space-2);
 	padding:var(--space-1) var(--space-2);
 	border-radius:var(--r-s)
+}
+.talk.days li{
+	grid-template-columns:minmax(0,1fr)
 }
 .talk time{
 	color:var(--soft);
@@ -369,6 +372,16 @@ summary::before{
 details[open]>summary::before{
 	content:"▾"
 }
+.row>details{
+	flex:1 0 100%
+}
+.row>.note{
+	margin:0;
+	flex:1 0 100%
+}
+article:focus{
+	outline-offset:2px
+}
 .ask{
 	border:2px solid var(--danger);
 	border-radius:var(--r-m);
@@ -385,7 +398,7 @@ table{
 	font-variant-numeric:tabular-nums
 }
 th,td{
-	padding:var(--space-2) 6px;
+	padding:var(--space-2) var(--space-1);
 	border-bottom:1px solid var(--line);
 	text-align:right;
 	white-space:nowrap
@@ -398,7 +411,13 @@ th{
 	font-weight:700;
 	font-size:var(--fs-1);
 	white-space:normal;
+	word-break:keep-all;
+	overflow-wrap:normal;
 	vertical-align:bottom
+}
+/* the darker, the more: --v = share in percent */
+.heat{
+	background:color-mix(in srgb,var(--chart) calc(var(--v)*.42),transparent)
 }
 td small{
 	display:block;
@@ -495,6 +514,7 @@ td small{
 	width:fit-content;
 	max-width:100%;
 	margin:0 auto;
+	pointer-events:none;
 	padding:var(--space-2) var(--space-4);
 	border:2px solid var(--edge);
 	border-radius:var(--r-m);
@@ -570,9 +590,23 @@ td small{
 	const md = d => +d.slice(5, 7) + "/" + +d.slice(8, 10);
 	const ago = x => {
 		const m = Math.max(0, Math.round((Date.now() - new Date(x)) / 6e4));
-		return m < 60 ? m + "分前" : m < 48 * 60 ? Math.round(m / 60) + "時間前" : Math.round(m / 1440) + "日前";
+		return m < 1
+			? "たったいま"
+			: m < 60
+				? m + "分前"
+				: m < 48 * 60
+					? Math.round(m / 60) + "時間前"
+					: Math.round(m / 1440) + "日前";
 	};
 	const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
+	/* where the reading goes on after something was done: the card that now stands in that place */
+	const land = (box, i) => {
+		const l = box.querySelectorAll("article"),
+			e = l[Math.min(i, l.length - 1)] || box.querySelector(".card");
+		if (!e) return;
+		e.tabIndex = -1;
+		e.focus();
+	};
 	const hours = m => (m < 60 ? [m, "分"] : [Math.round(m / 6) / 10, "時間"]);
 	let sayT = 0;
 	const say = x => {
@@ -736,6 +770,12 @@ The pass phrase is sent once and gives a pass for 12 hours ("tok:…"), which st
 				today = (await rpc("admin_today")) || today;
 				if (!today)
 					return loginAgain("読み込めませんでした。少し待ってから、もう一度「開く」を押してください。");
+			} else {
+				today = null;
+				await oldReports();
+				const x = level === 13 ? await rpc("admin_people") : null;
+				others = (x?.people?.length || 0) + (x?.groups?.length || 0);
+				if (!tok && !pass) return;
 			}
 			$("login").hidden = true;
 			$("out").hidden = false;
@@ -755,10 +795,12 @@ The pass phrase is sent once and gives a pass for 12 hours ("tok:…"), which st
 		save_fail: "この端末に保存できなかった人",
 		err: "プログラムのまちがいがあった人"
 	};
+	/* reports about people and groups on a database that has schema13.sql only: they can be counted, not shown */
+	let others = 0;
 	function drawToday() {
 		drawDb();
 		const d = today,
-			o = d?.open || {all: old ? old.filter(x => !x.done).length : 0},
+			o = d?.open || {all: (old ? old.filter(x => !x.done).length : 0) + others},
 			f = d ? d.feedback : 0,
 			n = o.all;
 		document.title = (n ? `（${n}）` : "") + "Focusfamily 運営";
@@ -772,11 +814,22 @@ The pass phrase is sent once and gives a pass for 12 hours ("tok:…"), which st
 				? `急ぎの通報が${d.urgent}件あります。先に見てください。`
 				: wait
 					? `${wait}、見てもらうのを待っています。`
-					: "いま見るものはありません。";
+					: d
+						? "いま見るものはありません。"
+						: old
+							? "まだ見ていない通報はありません。"
+							: "通報を読み込めませんでした。少し待ってから「新しくする」を押してください。",
+			also = d
+				? ""
+				: (others
+						? `<p>${n > others ? `そのうち${others}件は、` : ""}人かグループの通報です。中身を見るには、上に書いてあるファイルを実行してください。</p>`
+						: "") +
+					(old ? "" : n ? "<p>チャットの通報は、読み込めませんでした。</p>" : "") +
+					"<p>感想は、上の「感想」で見られます。</p>";
 		const fails = Object.entries(FAIL).filter(([k]) => d?.fails?.[k]),
 			kv = (k, v, u) => `<div><dt>${k}</dt><dd>${v}<small>${u}</small></dd></div>`;
 		$("p-today").innerHTML =
-			`<div class="card${d?.urgent ? " warn" : ""}"><p class="big">${line}</p>${d?.urgent ? `<p>全部で、${wait}です。</p>` : ""}${n && o.message != null ? `<p class="note">発言 ${o.message}件・人 ${o.person}件・グループ ${o.group}件${d.oldest ? `。いちばん古い通報は${ago(d.oldest)}です` : ""}</p>` : ""}
+			`<div class="card${d?.urgent ? " warn" : ""}"><p class="big">${line}</p>${also}${d?.urgent ? `<p>全部で、${wait}です。</p>` : ""}${n && o.message != null ? `<p class="note">発言 ${o.message}件・人 ${o.person}件・グループ ${o.group}件${d.oldest ? `。いちばん古い通報は${ago(d.oldest)}です` : ""}</p>` : ""}
 ${wait ? `<div class="row">${n ? `<button type="button" class="main" data-tab="reps">通報を見る</button>` : ""}${f ? `<button type="button" class="${n ? "" : "main"}" data-tab="voice">感想を見る</button>` : ""}</div>` : ""}</div>` +
 			(d
 				? `<div class="card"><h2>今日の町</h2><p class="note">朝4時からの数です。</p><dl class="kv">${kv("いま席にいる人", d.online, "人")}${kv("新しく来た人", d.new, "人")}${kv("来た人", d.active, "人")}${kv("勉強した人", d.studied, "人")}${kv("みんなの勉強時間", ...hours(d.minutes))}</dl></div>
@@ -900,11 +953,12 @@ ${wait ? `<div class="row">${n ? `<button type="button" class="main" data-tab="r
 	const said = (kind, body) =>
 		kind === "stamp" ? "スタンプ「" + esc(STAMPS[body] || body) + "」" : esc(body);
 	const STEP = {7: "7日間", 30: "30日間", forever: "ずっと"};
+	/* one = the lines of one person from several days and rooms: with the day and the place, without the name */
 	const talk = (l, one) =>
-		`<ol class="talk">${l
+		`<ol class="talk${one ? " days" : ""}">${l
 			.map(
 				x =>
-					`<li class="${x.same ? "same" : ""} ${x.this ? "this" : ""}"><time>${clock(x.at)}</time><span>${one ? "" : esc(x.name || "名前なし") + "："}${said(x.kind, x.body)}${x.hidden ? "（消してある）" : ""}</span></li>`
+					`<li class="${x.same ? "same" : ""} ${x.this ? "this" : ""}"><time>${one ? when(x.at) + (room(x.room) ? "・" + room(x.room) : "") : clock(x.at)}</time><span>${one ? "" : esc(x.name || "名前なし") + "："}${said(x.kind, x.body)}${x.hidden ? "（消してある）" : ""}</span></li>`
 			)
 			.join("")}</ol>`;
 	const did = (a, kind) =>
@@ -928,15 +982,23 @@ ${wait ? `<div class="row">${n ? `<button type="button" class="main" data-tab="r
 				group: "見つからないようにする",
 				user: "名前と夢を空にする"
 			}[k];
+		const stopped = full() ? w?.next_at || w?.until === "forever" : w?.banned,
+			lift = w?.banned ? btn("unban", "停止をやめる") : "",
+			more =
+				(k === "user" ? "" : lift) +
+				(full() && w ? btn("handle", "ユーザー名を変える") : "") +
+				(k === "group" && !x.gone ? btn("delete", "グループを消す") : "") +
+				(full() ? btn("note", "メモだけ残す") : "");
 		return `<div class="row" data-kind="${k}" data-ref="${esc(x.ref)}" data-next="${esc(w?.next || "")}">
-${!x.gone && (k !== "message" || !x.hidden) && !(k === "group" && x.hidden) ? btn("hide", one) : ""}${k !== "user" ? btn("keep", x.gone ? "見終わりにする" : "問題なし") : ""}${w && !(full() ? false : w.banned) ? btn("ban", k === "group" ? "作った人を停止" : "停止する", "stop") : ""}${w && (w.banned || w.bans) ? btn("unban", "停止をやめる") : ""}
-${full() && w ? btn("handle", "ユーザー名を変える", "link") : ""}${k === "group" && !x.gone ? btn("delete", "グループを消す", "link") : ""}${full() ? btn("note", "メモだけ残す", "link") : ""}</div>`;
+${!x.gone && (k !== "message" || !x.hidden) && !(k === "group" && x.hidden) ? btn("hide", one) : ""}${k !== "user" ? btn("keep", x.gone ? "見終わりにする" : "問題なし") : ""}${w && !stopped ? btn("ban", k === "group" ? "作った人を停止" : "停止する", "stop") : ""}${k === "user" ? lift : ""}
+${w?.next_at ? `<p class="note">この人は、停止したばかりです。次の「${STEP[w.next]}」に進めるのは、${md(w.next_at)}${w.next_at.slice(10)}からです。${k === "user" ? "" : "それまで、この通報を「まだ見ていない」に残しておけます。"}</p>` : ""}${more ? `<details><summary>ほかの対応</summary><div class="row">${more}</div></details>` : ""}</div>`;
 	}
 	const ASK = {
 		ban: n =>
 			(n && STEP[n] ? `停止は${STEP[n]}です。` : "7日間の停止です。") +
 			"そのあいだ、チャット・友だち申請・あかり・グループ作りができなくなります。",
-		hideP: () => "この人の名前と夢を空にします。もとにはもどせません。",
+		hideP: () =>
+			"この人の名前と夢と科目名を空にします。同じ名前は、もう一度書いても使えません。もとにはもどせません。",
 		handle: () => "ユーザー名を、意味のない文字に変えます。もとにはもどせません。",
 		delete: () => "グループを消します。入っている人も、約束も消えます。もとにはもどせません。",
 		note: () => "メモを残します。通報は「まだ見ていない」のままです。",
@@ -974,7 +1036,7 @@ ${full() && w ? btn("handle", "ユーザー名を変える", "link") : ""}${k ==
 					: "",
 			line = x.body && x.kind !== "group" ? `<blockquote>${said(x.msg, x.body)}</blockquote>` : "";
 		return `<article class="card${x.urgent && mode === "open" ? " warn" : ""}"><p>${x.urgent ? `<span class="tag hot">急ぎ</span>` : ""}<span class="tag">${KIND[x.kind]}</span>${rs.map(([k, n]) => `<span class="tag">${WHY[k] || WHY.other}${n > 1 ? " " + n : ""}</span>`).join("")}<br><span class="note">${when(x.at)}（${ago(x.at)}）・通報${x.n}件${x.room && room(x.room) ? "・" + room(x.room) : ""}${x.kind === "message" ? (x.hidden ? "・いまは消してあります" : "・いまは見えています") : ""}</span></p>
-${own}${line}${x.name && x.who && x.kind !== "group" && x.name !== x.who.name ? `<p class="note">そのときの名前：${esc(x.name)}</p>` : ""}
+${mode === "open" && x.acts?.some(a => ["keep", "hide", "ban"].includes(a.act)) ? "<p>前に対応したあとで、もう一度通報されました。</p>" : ""}${own}${line}${x.name && x.who && x.kind !== "group" && x.name !== x.who.name ? `<p class="note">そのときの名前：${esc(x.name)}</p>` : ""}
 ${x.reports?.length ? `<ul class="list note">${x.reports.map(r => `<li>${when(r.at)}　${WHY[r.reason] || WHY.other}${PLACE[r.place] ? `（${PLACE[r.place]}で）` : ""}${r.body ? "「" + esc(r.body) + "」" : ""}${r.name && r.name !== x.who?.name ? `<br>そのときの名前：${esc(r.name)}` : ""}${r.dream && r.dream !== x.who?.dream ? `<br>そのときの夢：${esc(r.dream)}` : ""}${r.subject ? `<br>科目名：${esc(r.subject)}` : ""}</li>`).join("")}</ul>` : ""}
 ${x.around?.length > 1 ? `<details${mode === "open" ? " open" : ""}><summary>前とあとの発言</summary>${talk(x.around)}</details>` : ""}${x.log?.length ? `<details open><summary>この人の、この7日間の発言</summary>${talk(x.log, true)}</details>` : ""}
 ${x.kind === "group" ? `<h3>作った人</h3>` : ""}${who(x.who)}
@@ -1055,9 +1117,10 @@ ${tools(x.kind, x)}</article>`;
 		if (!row) return;
 		const {kind, ref, next} = row.dataset;
 		if ("no" in b.dataset) {
-			art.querySelector(".ask").remove();
+			const q = art.querySelector(".ask");
 			row.hidden = false;
-			return row.querySelector("button").focus();
+			row.querySelector(`[data-act=${q.querySelector("[data-yes]").dataset.yes}]`).focus();
+			return q.remove();
 		}
 		const act = b.dataset.act || b.dataset.yes;
 		if (!act) return;
@@ -1067,7 +1130,7 @@ ${tools(x.kind, x)}</article>`;
 				act === "hide" ? (kind === "person" || kind === "user" ? ASK.hideP() : "") : ASK[act]?.(next) || "";
 			const d = document.createElement("div");
 			d.className = "ask";
-			d.innerHTML = `${q ? `<p>${q}</p>` : ""}${full() ? `<label class="f">メモ${act === "note" ? "" : "（なくてもだいじょうぶです）"}<input maxlength="300" autocomplete="off"></label>` : ""}<div class="row" style="margin-top:12px"><button type="button" class="${act === "ban" || act === "delete" ? "stop" : ""}" data-yes="${act}">${esc(act === "note" ? "残す" : b.textContent)}</button><button type="button" data-no>やめる</button></div>`;
+			d.innerHTML = `${q ? `<p>${q}</p>` : ""}${full() ? `<label class="f">メモ${act === "note" ? "" : "（なくてもだいじょうぶです）"}<input maxlength="300" autocomplete="off"></label>` : ""}<div class="row" style="margin-top:var(--space-3)"><button type="button" class="${act === "ban" || act === "delete" ? "stop" : ""}" data-yes="${act}">${esc(act === "note" ? "残す" : b.textContent)}</button><button type="button" data-no>やめる</button></div>`;
 			row.hidden = true;
 			row.after(d);
 			return (d.querySelector("input") || d.querySelector("button")).focus();
@@ -1075,6 +1138,7 @@ ${tools(x.kind, x)}</article>`;
 		const note = art.querySelector(".ask input")?.value.trim() || "";
 		if (act === "note" && !note) return say("メモを書いてください。");
 		b.disabled = true;
+		const i = [...$("reps").querySelectorAll("article")].indexOf(art);
 		const r = full()
 			? await rpc("admin_act", {
 					p_kind: kind,
@@ -1090,12 +1154,16 @@ ${tools(x.kind, x)}</article>`;
 				? act === "note"
 					? "メモを残しました。"
 					: DID[act].replace(/た$/, "ました。")
-				: "変えられませんでした。もう、なくなっているかもしれません。"
+				: r === "already"
+					? act === "ban"
+						? "もう停止しています。何も変えていません。"
+						: "いまは停止していません。何も変えていません。"
+					: "変えられませんでした。もう、なくなっているかもしれません。"
 		);
 		again();
 		/* looked up by @ID: the same person once more (a changed @ID is still found for a week) */
-		if (mode === "find") find(ref);
-		else drawReps(true);
+		await (mode === "find" ? find(ref) : drawReps(true));
+		land($("reps"), i);
 	});
 	try {
 		$("by").value = localStorage.getItem("ff-admin-by") || "";
@@ -1145,11 +1213,13 @@ ${full() && d.list.length === 50 ? `<button type="button" data-vmore>もっと�
 		b.disabled = true;
 		const r = await rpc("admin_feedback_act", {p_id: +art.dataset.id, p_act: a});
 		if (r !== "ok") return say("変えられませんでした。");
+		const i = [...$("p-voice").querySelectorAll("article")].indexOf(art);
 		if (a === "delete" || vNew) {
 			vList = vList.filter(f => f.id !== +art.dataset.id);
 			art.remove();
-			if (!vList.length) drawVoice();
-		} else drawVoice();
+			if (!vList.length) await drawVoice();
+		} else await drawVoice();
+		land($("p-voice"), i);
 		again();
 	});
 
@@ -1187,7 +1257,7 @@ ${full() && d.list.length === 50 ? `<button type="button" data-vmore>もっと�
 		point(b, [...b.children].findIndex(x => x.classList.contains("on")) + d);
 	});
 	const table = (h, rows) =>
-		`<div class="scroll"><table><thead><tr>${h.map(x => `<th scope="col">${x}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => (Array.isArray(c) ? `<td style="background:${c[1]}">${c[0]}</td>` : `<td>${c}</td>`)).join("")}</tr>`).join("")}</tbody></table></div>`;
+		`<div class="scroll"><table><thead><tr>${h.map(x => `<th scope="col">${x}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => (Array.isArray(c) ? `<td class="heat" style="--v:${c[1]}%">${c[0]}</td>` : `<td>${c}</td>`)).join("")}</tr>`).join("")}</tbody></table></div>`;
 	const add = (l, f) => l.reduce((a, x) => a + (f(x) || 0), 0);
 	const STEPS = [
 			"アプリを開いた",
@@ -1245,18 +1315,22 @@ ${full() && d.list.length === 50 ? `<button type="button" data-vmore>もっと�
 			: none;
 		/* weeks: how many came back. The darker, the more */
 		const cell = (v, n) =>
-				v == null
-					? `<span class="note">まだ</span>`
-					: [`${pct(v, n)}%<small>${v}人</small>`, `rgba(201,104,15,${((v / (n || 1)) * 0.42).toFixed(2)})`],
+				v == null ? `<span class="note">まだ</span>` : [`${pct(v, n)}%<small>${v}人</small>`, pct(v, n)],
 			W = [...d.weeks].reverse().filter(w => w.n);
 		const F = STEPS.map((_, i) => add(d.weeks, w => w.funnel?.[i])),
 			lost = F.slice(1).map((v, i) => F[i] - v),
 			worst = Math.max(...lost) > 0 ? lost.indexOf(Math.max(...lost)) : -1;
+		/* by entrance: people, finished, came back after a week, and of how many that is known by now */
 		const src = {};
 		for (const w of d.weeks)
 			for (const [k, v] of Object.entries(w.src || {})) {
-				const a = (src[SRC[k] ? k : "other"] ||= [0, 0, 0]);
-				v.forEach((x, i) => (a[i] += x || 0));
+				const a = (src[SRC[k] ? k : "other"] ||= [0, 0, 0, 0]);
+				a[0] += v[0];
+				a[1] += v[1];
+				if (v[2] != null) {
+					a[2] += v[2];
+					a[3] += v[0];
+				}
 			}
 		const inv = [0, 1, 2].map(i => add(d.weeks, w => w.invited?.[i])),
 			H = d.hours.avg,
@@ -1298,19 +1372,24 @@ ${
 <div class="card"><h2>また来てくれたか</h2>${
 				W.length
 					? `<p class="note">その週にはじめた人のうち、あとの日にも来た人です。</p>${table(
-							["はじめた週", "人数", "次の日", "1週間後", "1か月後"],
+							["はじめた<wbr>週", "人数", "次の日", "1週間<wbr>後", "1か月<wbr>後"],
 							W.map(w => [md(w.week), w.n, cell(w.d1, w.n), cell(w.d7, w.n), cell(w.d30, w.n)])
 						)}`
 					: none
 			}</div>
-<div class="card"><h2>どこでやめているか</h2>${F[0] ? `<p class="note">はじめの1週間に、そこまで進んだ人です。使い方の数字を送っている人だけの数です。${worst >= 0 ? `いちばん多くやめているのは「${STEPS[worst]}」のあとです（${lost[worst]}人）。` : ""}</p><ol class="steps">${F.map((v, i) => `<li><span>${STEPS[i]}</span><b>${v}人・${pct(v, F[0])}%</b><i style="--w:${pct(v, F[0])}%"></i></li>`).join("")}</ol>` : none}</div>
+<div class="card"><h2>どこでやめているか</h2>${F[0] ? `<p class="note">はじめの1週間に、そこまで進んだ人です。使い方の数字を送っている人だけの数です。「最後までできた」は、決めた時間が終わるまでか、25分以上つづけた人です。${worst >= 0 ? `いちばん多くやめているのは「${STEPS[worst]}」のあとです（${lost[worst]}人）。` : ""}</p><ol class="steps">${F.map((v, i) => `<li><span>${STEPS[i]}</span><b>${v}人・${pct(v, F[0])}%</b><i style="--w:${pct(v, F[0])}%"></i></li>`).join("")}</ol>` : none}</div>
 <div class="card"><h2>どこから来たか</h2>${
 				Object.keys(src).length
 					? table(
-							["入口", "来た人", "最後までできた", "1週間後も来た"],
+							["入口", "来た人", "最後まで<wbr>できた", "1週間後も<wbr>来た"],
 							Object.entries(src)
 								.sort((a, b) => b[1][0] - a[1][0])
-								.map(([k, v]) => [SRC[k], ...v])
+								.map(([k, v]) => [
+									SRC[k],
+									v[0],
+									v[1],
+									v[3] ? `${v[2]}人<small>${v[3]}人のうち</small>` : `<span class="note">まだ</span>`
+								])
 						)
 					: none
 			}
@@ -1325,7 +1404,7 @@ ${
 <div class="card"><h2>アプリの調子</h2>${
 				M.length
 					? `<p class="note">開いてから使えるまでの時間です。「おそい人」は、10人のうちいちばんおそい1人くらいです。</p>${table(
-							["日", "ふつう", "おそい人", "はじめの絵"],
+							["日", "ふつう", "おそい人", "はじめの<wbr>絵"],
 							M.map(x => [
 								md(x.day),
 								sec(x.ms.load_ms?.p50),
@@ -1347,7 +1426,7 @@ ${testers()}`;
 		if (!l.length) return "";
 		return `<div class="card"><h2>テストに参加している人</h2><p>14日間毎日来た人は${d.streak14}人です（目標10人）。いまのところ毎日来ている人は${d.on_track}人、今日来た人は${l.filter(p => p.today > 0 || p.last_day === (nums?.today || "")).length}人です。</p>
 ${table(
-	["番号", "はじめの14日", "来た日", "合計", "最後"],
+	["番号", "はじめの<wbr>14日", "来た日", "合計", "最後"],
 	l.map(p => {
 		const has = new Set(p.days || []),
 			t0 = Date.parse(p.first_day + "T00:00:00Z");
@@ -1385,7 +1464,7 @@ ${table(
 		$("p-news").innerHTML =
 			`<div class="card"><h2>${n ? "お知らせを直す" : "新しいお知らせ"}</h2><form id="nf"><label class="f" for="nt">1行の文（100文字まで）</label><input id="nt" maxlength="100" required autocomplete="off" value="${esc(n?.text || "")}">
 <label class="f" for="nd">出す日</label><input id="nd" type="date" required value="${esc(n?.day || jp())}"><label class="c"><input type="checkbox" id="nv"${n?.voice ? " checked" : ""}>感想から生まれた（「みんなの声でできたこと」のしるしがつきます）</label>
-<div class="row"><button class="main">${n ? "直す" : "出す"}</button>${n ? `<button type="button" data-n="cancel">やめる</button>` : ""}</div></form><p class="note" style="margin-top:12px">アプリの「その他」に出て、新しいしるしがつきます。先の日付にすると、その日に出ます。</p></div>
+<div class="row"><button class="main">${n ? "直す" : "出す"}</button>${n ? `<button type="button" data-n="cancel">やめる</button>` : ""}</div></form><p class="note" style="margin-top:var(--space-3)">アプリの「その他」に出て、新しいしるしがつきます。先の日付にすると、その日に出ます。</p></div>
 ${news.map(x => `<article class="card" data-id="${x.id}"><p><span class="note">${md(x.day)}${x.day > jp() ? "に出ます" : ""}</span>${x.voice ? ` <span class="tag">みんなの声でできたこと</span>` : ""}<br>${esc(x.text)}</p><div class="row"><button type="button" data-n="edit">直す</button><button type="button" class="link" data-n="ask">消す</button></div></article>`).join("") || `<div class="card"><p>お知らせは、まだありません。</p></div>`}`;
 	}
 	async function drawNews(a) {
@@ -1413,8 +1492,10 @@ ${news.map(x => `<article class="card" data-id="${x.id}"><p><span class="note">$
 			},
 			was = edit;
 		e.submitter.disabled = true;
-		if (await drawNews(a)) say(was ? "直しました。" : "出しました。");
-		else e.submitter.disabled = false;
+		if (await drawNews(a)) {
+			say(was ? "直しました。" : "出しました。");
+			land($("p-news"), Math.max(0, was ? news.findIndex(x => x.id === was) : 0));
+		} else e.submitter.disabled = false;
 	});
 	$("p-news").addEventListener("click", async e => {
 		const b = e.target.closest("[data-n]"),
@@ -1424,7 +1505,10 @@ ${news.map(x => `<article class="card" data-id="${x.id}"><p><span class="note">$
 		if (a === "ask") {
 			b.parentNode.innerHTML = `<span>もとにはもどせません。</span><button type="button" class="stop" data-n="delete">消す</button><button type="button" data-n="cancel">やめる</button>`;
 		} else if (a === "delete") {
-			if (await drawNews({p_act: "delete", p_id: id})) say("消しました。");
+			if (await drawNews({p_act: "delete", p_id: id})) {
+				say("消しました。");
+				$("nt").focus();
+			}
 		} else {
 			edit = a === "edit" ? id : 0;
 			paintNews();

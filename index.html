@@ -575,6 +575,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 }
 .stage .chip.wallet{
 	display:flex;
+	align-items:center;
 	gap:8px;
 	font-size:var(--fs-2);
 	color:var(--wax)
@@ -3201,10 +3202,13 @@ img.ic{
 }
 .stage .bcard.mid{
 	left:50%;
-	bottom:auto;
+	bottom:auto!important;
 	top:50%;
 	transform:translate(-50%,-50%);
 	animation:none
+}
+.stage .bcard.mid h3{
+	padding-inline-end:var(--hit)
 }
 @media(max-width:600px){
 	.stage .hudL .card.tm{
@@ -4102,6 +4106,14 @@ dialog.cc .acts{
 .reward.next .rt{
 	margin-top:var(--space-1)
 }
+/* the two answers stay in sight when a small screen makes the card scroll */
+.reward .racts{
+	position:sticky;
+	bottom:0;
+	z-index:1;
+	background:var(--panel);
+	padding-block:var(--space-1)
+}
 .reward .rlink{
 	margin-top:var(--space-2);
 	background:none;
@@ -4620,6 +4632,9 @@ input:disabled,select:disabled,textarea:disabled{
 	.stage .sessbar .btn{
 		padding-inline:var(--space-3);
 		font-size:var(--fs-3)
+	}
+	.stage .chip.wallet{
+		top:66px
 	}
 	#placeChip small{
 		white-space:normal;
@@ -7105,7 +7120,6 @@ const I18N = {
 		subExamLast: "{name} · last one",
 		you: "You",
 		breakTag: "BREAK",
-		realOf: "({n} real)",
 		liveTag: "LIVE",
 		sample: "Sample",
 		tab: "Other tab",
@@ -7277,7 +7291,6 @@ const I18N = {
 		mapCity: "Focusfamily",
 		mapCitySub: "Walk around town",
 		townNow: "The town right now",
-		townSub: "people studying in {n} buildings",
 		mapTrain: "Night Train Hoshizora",
 		mapTrainSub: "24 seats · starry windows",
 		mapCafe: "Cafe Yoake",
@@ -7320,7 +7333,6 @@ const I18N = {
 		qTodo: "Not yet",
 		qBonusWhy: "Claim all 4 first",
 		qLockWhy: "The next chapter opens when you claim this chapter’s reward",
-		withSamples: " (incl. sample people)",
 		shopCat_all: "All",
 		shopCat_nature: "Nature",
 		shopCat_furn: "Furniture",
@@ -7380,14 +7392,12 @@ const I18N = {
 		qClaim: "Claim",
 		qGot: "Claimed",
 		qBonus: "Chapter reward",
-		qBonusCloset: "opens the closet",
 		qSayHi: "Hi, I’m Tomoru! Let’s try these one by one.",
 		qSayLeft: "{n} to go! Let’s do it together.",
 		qSayBonus: "All done! Claim the chapter reward below.",
 		qSayDone: "This chapter is finished. Check the next one!",
 		qGotMsg: "Claimed ✨{n}",
 		qBonusMsg: "Chapter reward claimed!",
-		qClosetOpen: "The closet is open! Change clothes from My Home or the store",
 		q1_first: "Finish your first focus session",
 		q1_home: "Sit at your desk in My Home",
 		q1_decor: "Place one thing in My Home",
@@ -7425,7 +7435,6 @@ const I18N = {
 		pfIsFriend: "Friend",
 		pfAdd: "Add friend",
 		pfGift: "Send a light ✨5",
-		pfSampleNote: "Sample people can’t receive requests or gifts",
 		gift_got: "{n} sent you a light ✨+5",
 		gift_sent: "Light sent",
 		gift_limit: "You already sent this person a light today",
@@ -7486,7 +7495,6 @@ const I18N = {
 		allOpen: "Every building is open",
 		quickSeat: "Quick seat",
 		enterBtn: "Go in",
-		nowStudying: "{n} studying",
 		roomHint: "Tap to walk, then tap a free seat",
 		townHint: "Tap a building name · zoom in close to see yourself and walk",
 		st_lofi: "Lo-fi",
@@ -7646,7 +7654,6 @@ const I18N = {
 		pfHours: "Total hours",
 		pfSess: "Sessions",
 		pfMember: "Member",
-		pfSample: "Sample",
 		pfTab: "Other tab",
 		lbFocus: "{m}m",
 		lbBreak: "Break",
@@ -7657,7 +7664,6 @@ const I18N = {
 		cityTrain: "Night Train Hoshizora",
 		cityCafe: "Cafe Yoake",
 		cityTower: "Great Lighthouse",
-		cityPeople: "{n} studying",
 		cityLocked: "Opens in Chapter {c}",
 		citySoon: "Opening soon",
 		cityTowerSub: "Read the story",
@@ -7781,6 +7787,8 @@ const Float = (() => {
 				if (shown(m)) {
 					const b = box(m);
 					if (across(b, r) && b.top - 8 < end) end = b.top - 8;
+					/* pushed down by the buttons above: it moves down as a whole while there is room, and only then gets shorter */
+					if (top > r.top) end = Math.max(end, Math.min(b.top - 8, top + r.height));
 				}
 			}
 			if (top > r.top || end < r.bottom) {
@@ -9140,7 +9148,10 @@ function renderTimer() {
 		if (T) {
 			const o = ownOf("teiki"),
 				all = ownBlocks("teiki").reduce((a, b) => a + b.min, 0);
-			if (ph === "idle") $("clock").textContent = fmt(all * 60e3);
+			if (ph === "idle") {
+				$("clock").textContent = fmt(all * 60e3);
+				$("sub").textContent = t("tkSub");
+			}
 			$("b-watch").setAttribute("aria-pressed", "false");
 			$("gainPv").textContent =
 				o.rows.map(r => t("tkRow", {s: r.s, n: r.min})).join("・") +
@@ -9192,7 +9203,7 @@ $("dur").oninput = e => {
 	renderTimer();
 };
 /* goal 定期テスト: the timetable of the exam page is already chosen in the timer sheet; one tap takes it off or puts it back, and the choice is remembered */
-Object.assign(I18N.ja, {tkRow: "{s}{n}分", tkBrk: "（休けい{n}分）"});
+Object.assign(I18N.ja, {tkSub: "この時間割で練習します", tkRow: "{s}{n}分", tkBrk: "（休けい{n}分）"});
 const testOn = () => P.goal === "teiki" && P.testOn !== false;
 $("b-teiki").onclick = () => {
 	if (S.phase !== "idle") return;
@@ -10697,8 +10708,12 @@ function timerVis() {
 		`<span class="pc-t"><b>${esc(t(P.city ? "mapCity" : P.mine ? "mapMy" : MAP.name))}</b>${w ? `<small>${phrases(whoText(w), /(?<=・)/)}</small>` : ""}</span>`;
 	$("b-back").hidden = !!P.city;
 	$("dock").hidden = $("mini").hidden = !P.city;
-	if (!P.city) $("places").hidden = true;
+	/* the list of places closes when the place changes; it used to close at every tick of a running timer, so 場所 did nothing in a session */
+	const at = P.city ? "city" : P.mine ? "my" : P.map;
+	if (at !== placesAt) $("places").hidden = true;
+	placesAt = at;
 }
+let placesAt = "";
 function renderPanel() {
 	$("seatname").parentElement.hidden = !!(P.city || P.mine);
 	document.querySelector(".legend").hidden = $("list").hidden = !!(P.city || P.mine);
@@ -11387,31 +11402,35 @@ const Friends = {
 				P.invitedSeen = this.invited;
 				saveP();
 			}
-			const inv = store.get("invite", "");
-			if (inv) {
-				store.set("invite", "");
-				const r = (await this.rpc("claim_invite", {p_handle: inv})).data;
-				if (r === "ok") {
-					MC.akari += 30;
-					saveMC();
-					renderAkari();
-					this.offerH = inv;
-				}
-				if (r === "ok" || r === "already") store.set("inviter", {h: inv, at: Date.now()});
-			}
+			await this.claim();
 			await this.refresh();
 			this.invited1();
-			Groups.invite();
 			setInterval(() => this.refresh(), 45e3);
 			/* while the inviting friend has not answered yet, look a little more often (10 minutes at most) */
-			const fast = setInterval(() => {
+			setInterval(() => {
 				const w = store.get("inviter", null);
-				if (!w || Date.now() - w.at > 6e5) clearInterval(fast);
-				else if (!document.hidden) this.refresh();
+				if (w && Date.now() - w.at < 6e5 && !document.hidden) this.refresh();
 			}, 12e3);
 		} catch (e) {
 			console.warn("friends unavailable", e);
 		}
+	},
+	/* the invitation in the link is used once there is a character: a page opened inside another app and left again for Safari keeps it in the link */
+	async claim() {
+		if (!P.avatar) return;
+		const inv = store.get("invite", "");
+		if (inv) {
+			store.set("invite", "");
+			const r = (await this.rpc("claim_invite", {p_handle: inv})).data;
+			if (r === "ok") {
+				MC.akari += 30;
+				saveMC();
+				renderAkari();
+				this.offerH = inv;
+			}
+			if (r === "ok" || r === "already") store.set("inviter", {h: inv, at: Date.now()});
+		}
+		Groups.invite();
 	},
 	async refresh() {
 		if (!this.ready) return;
@@ -11436,12 +11455,13 @@ const Friends = {
 		this.invited1();
 	},
 	/* the name and colour chosen in the character card, for friends who already see this student */
-	hello() {
-		if (this.ready)
-			this.rpc("my_profile", {p_name: P.nick, p_color: P.color, p_country: MY_CC}).then(
-				() => {},
-				() => {}
-			);
+	async hello() {
+		if (!this.ready) return;
+		try {
+			await this.rpc("my_profile", {p_name: P.nick, p_color: P.color, p_country: MY_CC});
+			await this.claim();
+			await this.refresh();
+		} catch (e) {}
 	},
 	offerH: "",
 	/* who came through a friend's link: first the friend request, and as soon as that friend is sitting somewhere the way there, in the same room */
@@ -11476,7 +11496,7 @@ const Friends = {
 		c.className = "bcard mid";
 		c.hidden = false;
 		c.dataset.k = "";
-		c.innerHTML = `<button type="button" class="x" aria-label="閉じる">✕</button><div class="em">👥</div><h3>${esc(t("frHere", {h: "@" + f.handle, p: t(MAPS[f.map_id].name)}))}</h3><button type="button" class="btn main go">${esc(t("frHereGo"))}</button>`;
+		c.innerHTML = `<button type="button" class="x" aria-label="閉じる">✕</button><h3>${esc(t("frHere", {h: "@" + f.handle, p: t(MAPS[f.map_id].name)}))}</h3><button type="button" class="btn main go">${esc(t("frHereGo"))}</button>`;
 		c.querySelector(".x").onclick = closeCard;
 		c.querySelector(".go").onclick = () => {
 			c.hidden = true;
@@ -11498,7 +11518,7 @@ const Friends = {
 		c.className = "bcard mid";
 		c.hidden = false;
 		c.dataset.k = "";
-		c.innerHTML = `<button type="button" class="x" aria-label="閉じる">✕</button><div class="em">👥</div><h3>${esc(t("frInvitedBy", {h: "@" + h}))}</h3><p>${esc(t("frInviteGift"))}</p><button type="button" class="btn main go">${esc(t("frAddQ"))}</button>`;
+		c.innerHTML = `<button type="button" class="x" aria-label="閉じる">✕</button><h3>${esc(t("frInvitedBy", {h: "@" + h}))}</h3><p>${esc(t("frInviteGift"))}</p><button type="button" class="btn main go">${esc(t("frAddQ"))}</button>`;
 		c.querySelector(".x").onclick = closeCard;
 		c.querySelector(".go").onclick = async () => {
 			c.hidden = true;
@@ -13291,7 +13311,7 @@ function showReward(m, gain, sn, note) {
 		saveP();
 	}
 	el.classList.remove("next");
-	el.innerHTML = `<button type="button" class="x" id="rwX" aria-label="${esc(t("done"))}">✕</button><div class="rglow" aria-hidden="true"><img class="rfx-rays" src="assets/ui/fx/rays.webp" alt=""><img class="rfx-conf" src="assets/ui/fx/confetti.webp" alt=""><img class="rfx-sp" src="assets/ui/fx/sparkles.webp" alt=""></div><p class="rt">${esc(t("rwTitle"))}</p><p class="rm"><b>${m}</b> ${esc(t("rwMin"))}</p>${sn ? `<p class="rs">${esc(sn)}</p>` : ""}${note ? `<p class="rwhy">${esc(note)}</p>` : ""}<p class="rg">${ic("spark", "sp-c cur")} +${gain} <span>${esc(t("akari"))}</span></p>${news}${lastBoost ? `<p class="ru">👥 ${esc(t("frBoost", {n: lastBoost}))}</p>` : ""}${unl}${nx}${first ? "" : nextSkinHtml()}<div class="racts"><button type="button" class="btn main" id="rwAgain">${esc(t("rwAgain"))}</button><button type="button" class="btn" id="rwRest">${esc(t(S.phase === "break" ? "rwRest" : "done"))}</button></div>${ask ? `<button type="button" class="rlink" id="rwExam">${esc(t("rwExam"))}</button>` : `<button type="button" class="rlink" id="rwGo">${esc(t("rwGo"))}</button>`}`;
+	el.innerHTML = `<button type="button" class="x" id="rwX" aria-label="${esc(t("done"))}">✕</button><div class="rglow" aria-hidden="true"><img class="rfx-rays" src="assets/ui/fx/rays.webp" alt=""><img class="rfx-conf" src="assets/ui/fx/confetti.webp" alt=""><img class="rfx-sp" src="assets/ui/fx/sparkles.webp" alt=""></div><p class="rt">${esc(t("rwTitle"))}</p><p class="rm"><b>${m}</b> ${esc(t("rwMin"))}</p>${sn ? `<p class="rs">${esc(sn)}</p>` : ""}${note ? `<p class="rwhy">${esc(note)}</p>` : ""}<p class="rg">${ic("spark", "sp-c cur")} +${gain} <span>${esc(t("akari"))}</span></p>${news}${lastBoost ? `<p class="ru">👥 ${esc(t("frBoost", {n: lastBoost}))}</p>` : ""}${unl}${first ? "" : nx + nextSkinHtml()}<div class="racts"><button type="button" class="btn main" id="rwAgain">${esc(t("rwAgain"))}</button><button type="button" class="btn" id="rwRest">${esc(t(S.phase === "break" ? "rwRest" : "done"))}</button></div>${ask ? `<button type="button" class="rlink" id="rwExam">${esc(t("rwExam"))}</button>` : `<button type="button" class="rlink" id="rwGo">${esc(t("rwGo"))}</button>`}`;
 	/* the card stays until the student closes it (✕, the second button, Esc) or starts the next session */
 	el.hidden = false;
 	rewardWire(el);

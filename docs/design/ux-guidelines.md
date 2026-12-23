@@ -14,7 +14,7 @@ Every change must keep this flow at most one tap per step.
 7. **Feedback within 100ms.** Every tap shows a pressed state; async actions show "…中".
 8. **Respect focus.** During a session, nothing pops up except the end of the timer. Toasts are held.
 9. **Safe by design for minors.** No free-text chat with strangers; friend requests need approval; block always reachable from a profile.
-10. **Honest.** Sample people are labelled サンプル; payments say 準備中.
+10. **Honest.** Sample people always carry the word 見本 and are never added to the number of real people; payments say 準備中.
 
 ## Copy
 - Plain, warm, short. Verbs for buttons; the toast repeats the verb in past tense (申請する → 申請しました).

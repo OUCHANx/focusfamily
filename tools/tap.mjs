@@ -43,6 +43,7 @@ export async function visitor(browser, w, h, o = {}) {
 			timezoneId: "Asia/Tokyo",
 			hasTouch: touch,
 			isMobile: touch,
+			...(o.sw ? {serviceWorkers: o.sw} : {}),
 			...(o.ua ? {userAgent: o.ua} : {}),
 			...(o.reduced ? {reducedMotion: "reduce"} : {})
 		});

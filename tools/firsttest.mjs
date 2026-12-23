@@ -1,0 +1,372 @@
+/* What surrounds the first visit (the plain walk is in firstvisit.mjs): links opened inside other apps, the invited friend, leaving the character for later,
+   the coach's own buttons, returning students, hints, honest numbers of people, the use of the goal, closet, counters, the speaker's question, impossible states.
+   node firsttest.mjs   (ONLY=a,b for single parts, OUT=folder for screenshots). Nothing here reaches the live database: part f answers the client library itself. */
+import fs from "fs";
+import path from "path";
+import {ROOT, serve, launch, visitor, meet, wait} from "./tap.mjs";
+const OUT = process.env.OUT || path.join(ROOT, "tools", "shots", "first");
+fs.mkdirSync(OUT, {recursive: true});
+const only = (process.env.ONLY || "").split(",").filter(Boolean),
+	K = "focusfamily.v1.",
+	srv = serve(),
+	b = await launch();
+let bad = 0;
+const ok = (what, good, extra = "") => {
+	if (!good) bad++;
+	console.log(good ? "ok  " : "FAIL", what, good || extra === "" ? "" : "— " + (typeof extra === "string" ? extra : JSON.stringify(extra)));
+};
+const part = async (id, fn) => {
+	if (only.length && !only.includes(id)) return;
+	try {
+		await fn();
+	} catch (e) {
+		ok(`part ${id}`, false, e.message);
+	}
+};
+const save = o => {
+		if (!/^http/.test(location.protocol) || localStorage.getItem("focusfamily.v1.prefs")) return;
+		for (const [k, v] of Object.entries(o)) localStorage.setItem("focusfamily.v1." + k, JSON.stringify(v));
+	},
+	AV = {hair: 1, hc: 3, skin: 0},
+	NOW = Date.now(),
+	DONE = [
+		{id: "s0", start: NOW - 90e6, end: NOW - 86.5e6, min: 30, subj: "", subjName: "英語", cat: "lang", memo: "", mode: 25, pauses: 0, pausedMin: 0, leaves: 0, seat: 3, map: "grand"}
+	],
+	/* a 25 minute timer that has a few seconds left */
+	NEARLY = {phase: "focus", mode: 25, custom: 40, subj: "", subjName: "英語", cat: "lang", memo: "", start: NOW - 15e5, acc: 0, seg: NOW + 25e3 - 15e5, pauses: 0, pausedMs: 0, leaves: 0, hb: NOW},
+	ROOM = {nick: "テスト", onboarded: true, avatar: AV, city: false, map: "grand", seat: 5, hints: {town: 3, room: 3, my: 3}},
+	open = async (data, o = {}, q = "") => {
+		const v = await visitor(b, o.w || 390, o.h || 844, {...o, ...(data ? {init: save, arg: data} : {})});
+		await v.p.goto(srv.url + q);
+		return v;
+	},
+	town = v =>
+		v.until(() => !document.querySelector("#loading") && !document.querySelector("dialog[open]") && [...document.querySelectorAll(".tag")].some(t => !t.hidden && t.style.visibility !== "hidden"), null, 90000, "town"),
+	room = v => v.until(() => !document.querySelector("#loading") && !document.querySelector("#sessBar").hidden, null, 90000, "own seat"),
+	prefs = v => v.p.evaluate(k => JSON.parse(localStorage.getItem(k + "prefs") || "{}"), K),
+	stored = (v, k) => v.p.evaluate(x => JSON.parse(localStorage.getItem(x) || "null"), K + k),
+	has = (v, s) => v.p.evaluate(x => [...document.querySelectorAll(x)].some(e => e.getClientRects().length), s),
+	shot = (v, n) => v.p.screenshot({path: path.join(OUT, "t-" + n + ".png")}),
+	end = async (v, id) => {
+		ok(`${id}: no page errors`, !v.errs.length, v.errs.join(" | "));
+		await v.ctx.close();
+	};
+const IPH = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 ",
+	DROID = "Mozilla/5.0 (Linux; Android 15; Pixel 8 Build/AP4A; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/131.0 Mobile Safari/537.36 ";
+
+/* a: LINE, with an invitation */
+await part("a", async () => {
+	const v = await open(null, {ua: IPH + "Safari Line/14.19.0", sw: "block"}, "?f=shiro_1");
+	await v.until(() => document.querySelector("#inapp")?.open, null, 30000, "in-app card");
+	ok("a: the card comes before the character", !(await has(v, "#cc")));
+	ok("a: it names Safari", /Safariで開くと、記録が消えにくく/.test(await v.text("#inapp")), await v.text("#inapp"));
+	await wait(800);
+	await shot(v, "inapp-line");
+	let to = "";
+	/* LINE keeps the page open and starts the other browser; an empty answer does the same here */
+	await v.p.route(/openExternalBrowser/, r => {
+		to = r.request().url();
+		return r.fulfill({status: 204});
+	});
+	await v.tap("#inappGo");
+	await wait(800);
+	ok("a: LINE is asked to open the real browser and the invitation goes along", /openExternalBrowser=1/.test(to) && /f=shiro_1/.test(to), to);
+	await v.tap("#inappStay");
+	await v.until(() => document.querySelector("#cc")?.open, null, 5000, "character card after このまま使う");
+	ok("a: the character card says who waits", (await v.text("#ccIntro")).startsWith("@shiro_1 さんが待っています"), await v.text("#ccIntro"));
+	await shot(v, "invited");
+	await v.p.unroute(/openExternalBrowser/);
+	await v.p.goto(srv.url);
+	await v.until(() => document.querySelector("#cc")?.open, null, 30000, "character card on the second opening");
+	ok("a: never twice in one browser", !(await has(v, "#inapp")));
+	await end(v, "a");
+});
+/* b: other apps */
+await part("b", async () => {
+	for (const [n, ua, br] of [
+		["Instagram", IPH + "Instagram 350.0.0", "Safari"],
+		["X", IPH + "Twitter for iPhone/10.60", "Safari"],
+		["TikTok", DROID + "BytedanceWebview/d8a21c6", "Chrome"],
+		["Yahoo", IPH + "jp.co.yahoo.ipn.appli/4.120", "Safari"],
+		["a normal Android browser", DROID.replace("; wv", "").replace("Version/4.0 ", ""), ""]
+	]) {
+		const v = await open(null, {ua, h: 664});
+		await v.until(() => document.querySelector("dialog[open]"), null, 30000, "first card");
+		const x = await v.text("#inapp");
+		ok(`b: ${n}`, br ? x.includes(br + "で開く") && !(await has(v, "#inappCopy")) && /リンクをコピー/.test(await v.text("#inappGo")) : !x, x);
+		if (n === "Instagram") {
+			await v.tap("#inappGo");
+			await v.until(() => document.querySelector("#inappMsg").textContent, null, 4000, "an answer to the copy button");
+			ok("b: copying answers", /コピー/.test(await v.text("#inappMsg")), await v.text("#inappMsg"));
+			await shot(v, "inapp-instagram");
+		}
+		await end(v, "b " + n);
+	}
+});
+/* c: Enter sends the name; every step can also be done with the coach card itself; the coach sits above the list of places */
+await part("c", async () => {
+	const v = await open(null, {w: 390, h: 664});
+	await v.until(() => document.querySelector("#cc")?.open, null, 30000, "character card");
+	await v.tap("#ccName");
+	await v.until(() => document.activeElement.id === "ccName", null, 8000, "the name field has the cursor");
+	await v.p.keyboard.type("そら");
+	await v.p.keyboard.press("Enter");
+	await town(v);
+	ok("c: Enter submits the card", !(await has(v, "#cc")) && (await prefs(v)).nick === "そら");
+	ok("c: no counters before the first session", !(await has(v, "#wallet")));
+	const under = await v.p.evaluate(() => {
+		const bs = [...document.querySelectorAll(".hud.tl .chip,.hud.tright .round,#menu,.tools button")].filter(e => e.getClientRects().length).map(e => e.getBoundingClientRect());
+		return [...document.querySelectorAll(".tag")]
+			.filter(t => t.getClientRects().length && getComputedStyle(t).visibility !== "hidden")
+			.filter(t => {
+				const r = t.getBoundingClientRect();
+				return r.left < 11 || r.right > innerWidth - 11 || bs.some(x => r.left < x.right && r.right > x.left && r.top < x.bottom && r.bottom > x.top);
+			})
+			.map(t => t.innerText);
+	});
+	ok("c: no name tag under a chip, the bar or the edge", !under.length, under);
+	await v.tap("#b-places");
+	await v.until(() => /えらぼう/.test(document.querySelector("#coach").innerText), null, 5000, "coach follows into the list");
+	await wait(500);
+	ok("c: the coach leaves the list free", !meet(await v.box("#coach"), await v.box("#places")), [await v.box("#coach"), await v.box("#places")]);
+	await shot(v, "coach-places");
+	await v.tap("#places .lock");
+	await v.until(() => /はじめは/.test(document.querySelector("#coach").innerText), null, 5000, "coach on another building");
+	await v.tap("#coach .say");
+	await v.until(() => document.querySelector("#bcard").dataset.k === "m:grand" && /入る/.test(document.querySelector("#coach").innerText), null, 5000, "library card");
+	await v.tap("#coach .say");
+	await v.until(() => /すぐ座る/.test(document.querySelector("#coach").innerText), null, 90000, "room step");
+	await wait(1500);
+	await v.tap("#coach .say");
+	await room(v);
+	await v.tap("#coach .say");
+	await v.until(() => /時間を決めて/.test(document.querySelector("#coach").innerText), null, 5000, "last step");
+	await v.tap("#b-start");
+	await wait(1000);
+	ok("c: running", (await v.timer()) === "focus" && !(await has(v, "#coach")) && (await prefs(v)).onboarded === true);
+	await end(v, "c");
+});
+/* d: あとで決める, とばす, and a visit on another day */
+await part("d", async () => {
+	const v = await open(null);
+	await v.until(() => document.querySelector("#cc")?.open, null, 30000, "character card");
+	await v.tap("#ccLater");
+	await town(v);
+	const p = await prefs(v);
+	ok("d: a friendly name and a look", /^[ぁ-ん]{4,9}$/.test(p.nick) && !!p.avatar && p.nickAuto === true, p.nick);
+	await v.tap("#coach .skip");
+	await v.p.goto("about:blank");
+	await v.p.goto(srv.url);
+	await town(v);
+	await wait(1500);
+	ok("d: skipped for good", !(await has(v, "#coach")));
+	await end(v, "d");
+	const o = await open({prefs: {nick: "まえ", avatar: AV, firstDay: "2026-01-05", city: true, map: "grand", seat: -1}});
+	await town(o);
+	await o.until(() => !document.querySelector("#hint").hidden, null, 4000, "the town hint");
+	ok("d: one short hint", (await o.text("#hint")) === "建物をタップすると入れます", await o.text("#hint"));
+	ok("d: a returning student has no coach", !(await has(o, "#coach")));
+	await shot(o, "hint");
+	await wait(6500);
+	ok("d: the hint goes after 6 seconds", !(await has(o, "#hint")));
+	for (let n = 0; n < 3; n++) {
+		await o.p.reload();
+		await town(o);
+		await wait(1200);
+		const see = await has(o, "#hint");
+		ok(`d: visit ${n + 2} ${n < 2 ? "shows" : "no longer shows"} the hint`, see === n < 2);
+		if (n === 0) {
+			await o.p.touchscreen.tap(200, 420);
+			await wait(300);
+			ok("d: a tap takes the hint away", !(await has(o, "#hint")));
+		}
+	}
+	await end(o, "d");
+});
+/* e: only real people are counted; samples say so, and make room for three real students */
+await part("e", async () => {
+	const v = await open({prefs: {...ROOM, onboarded: true}, sessions: DONE}, {w: 1280, h: 800}, "#room");
+	await room(v);
+	await wait(1500);
+	const chip = await v.text("#placeChip");
+	ok("e: me and the samples apart", /いま1人・ ?見本\d+人/.test(chip), chip);
+	await v.tap("#b-info");
+	await wait(600);
+	const pl = await v.p.evaluate(() => {
+		const s = [...document.querySelectorAll("#people button")];
+		return {n: s.length, marked: s.filter(x => /見本/.test(x.innerText)).length, flag: /[\u{1F1E6}-\u{1F1FF}]/u.test(document.querySelector("#people").innerText)};
+	});
+	ok("e: everybody but me is marked in the list, no flags", pl.n > 3 && pl.marked === pl.n - 1 && !pl.flag, pl);
+	await v.p.evaluate(() => [...document.querySelectorAll("#people button")].find(x => /見本/.test(x.innerText)).click());
+	await v.p.keyboard.press("Escape");
+	await wait(900);
+	const pf = await v.p.evaluate(() => {
+		const e = document.querySelector("#prof");
+		return {t: e.innerText, b: e.querySelectorAll("button:not(.x)").length};
+	});
+	ok("e: a sample's profile says why it is here and nothing invented", /人が少ない時間でも/.test(pf.t) && !pf.b && !/時間集中|連続|回/.test(pf.t), pf);
+	const tags = await v.p.evaluate(() => [...document.querySelectorAll(".tag")].filter(t => t.getClientRects().length).map(t => t.textContent));
+	ok("e: name tags of samples carry 見本 and no minutes", tags.some(t => /見本/.test(t)) && !tags.some(t => /見本/.test(t) && /\d+分/.test(t)), tags);
+	await shot(v, "sample-profile");
+	await v.p.evaluate(() => {
+		const c = new BroadcastChannel("focusfamily-grand-1");
+		for (let i = 0; i < 3; i++)
+			c.postMessage({id: "real" + i, name: "友" + i, color: "#c0504d", seat: 20 + i, solo: false, phase: "focus", task: "", since: Date.now(), ts: Date.now()});
+	});
+	await wait(1500);
+	const c2 = await v.text("#placeChip");
+	ok("e: with three real students no samples are left", /いま4人/.test(c2) && !/見本/.test(c2), c2);
+	ok("e: nor in the list", !(await v.p.evaluate(() => /見本/.test(document.querySelector("#people").innerText))));
+	await end(v, "e");
+});
+/* f: online with a friend's link: the way to the friend once the friend has said yes. The client library is answered here, no server is asked */
+await part("f", async () => {
+	const S2 = serve('window.FOCUSFAMILY_CONFIG={supabaseUrl:"http://offline.invalid",supabaseKey:"test"};');
+	const v = await visitor(b, 390, 844);
+	await v.ctx.route("https://cdn.jsdelivr.net/npm/@supabase/**", r =>
+		r.fulfill({
+			contentType: "text/javascript",
+			headers: {"access-control-allow-origin": "*"},
+			body: `const log=(window.__rpc=[]);const chain=()=>{const p=Promise.resolve({data:[],error:null});const o={};for(const k of ["select","eq","gt","gte","in","order","limit","insert","upsert","delete"])o[k]=()=>o;o.then=(a,b)=>p.then(a,b);return o};
+const D={my_profile:{handle:"me_1",invited:0},claim_invite:"ok",claim_seat:"ok",take_gifts:[],my_groups:[],list_plans:[],friends_month:[]};
+export const createClient=()=>({auth:{getSession:async()=>({data:{session:{user:{id:"u1"}}}}),signInAnonymously:async()=>({data:{session:{user:{id:"u1"}}}}),onAuthStateChange(){return{data:{subscription:{unsubscribe(){}}}}}},
+from:chain,channel:()=>({on(){return this},subscribe(){return this},send(){}}),removeChannel:async()=>{},
+rpc:(n,a)=>{log.push([n,a]);if(n==="join_room")return Promise.resolve({data:a.p_map+"-1"});if(n==="join_room_n")return Promise.resolve({data:a.p_map+"-"+a.p_n});
+if(n==="list_friends")return Promise.resolve({data:window.__fr||[]});return Promise.resolve({data:n in D?D[n]:null})}});`
+		})
+	);
+	await v.p.goto(S2.url + "?f=Shiro_1");
+	await v.until(() => document.querySelector("#cc")?.open && window.__rpc?.some(x => x[0] === "my_profile"), null, 40000, "online");
+	await wait(1000);
+	ok("f: the invitation is not used up before there is a character", !(await v.p.evaluate(() => window.__rpc.some(x => x[0] === "claim_invite"))));
+	ok("f: who waits", /@shiro_1 さんが待っています/.test(await v.text("#ccIntro")));
+	await v.tap("#ccOk");
+	await town(v);
+	await v.until(() => !document.querySelector("#bcard").hidden, null, 15000, "friend request card");
+	ok("f: then it is used", await v.p.evaluate(() => window.__rpc.some(x => x[0] === "claim_invite" && x[1].p_handle === "shiro_1")));
+	await shot(v, "friend-request");
+	await v.tap("#bcard .x");
+	await v.p.evaluate(() => (window.__fr = [{user_id: "u2", handle: "shiro_1", name: "しろ", color: "#c0504d", state: "friend", map_id: "class", room_id: "class-2", phase: "focus"}]));
+	await v.until(() => /@shiro_1 さんは、いま/.test(document.querySelector("#bcard").innerText), null, 25000, "the way to the friend");
+	await wait(500);
+	await shot(v, "friend-here");
+	await v.tap("#bcard .go");
+	await v.until(() => window.__rpc.some(x => x[0] === "join_room_n" && x[1].p_map === "class" && x[1].p_n === 2), null, 60000, "the friend's own room");
+	await v.until(() => !document.querySelector("#b-quick").hidden && document.querySelector("#travel").hidden, null, 90000, "room");
+	ok("f: in the friend's room", true);
+	await end(v, "f");
+	S2.close();
+});
+/* g: the first finished session: what あかり are for, the closet, the counters, and the exam date for 受験 */
+await part("g", async () => {
+	const v = await open({prefs: {...ROOM, goal: "juken", seat: 5}, timer: NEARLY}, {}, "#room");
+	await v.until(() => !document.querySelector("#reward").hidden, null, 90000, "reward card");
+	const r = await v.text("#reward");
+	await wait(700);
+	await shot(v, "first-reward");
+	ok("g: says what あかり are for", /あかりは、マイホームの家具や服と交換できます/.test(r), r);
+	ok("g: the closet is open now", /クローゼットが開きました/.test(r) && (await prefs(v)).closetOpen === true);
+	await v.tap("#rwExam");
+	await wait(400);
+	await v.tap("#edGo");
+	ok("g: asks which exam", /えらんで/.test(await v.text("#edMsg")));
+	await v.tap('#edKind [data-k="tplHigh"]');
+	await v.p.fill("#edDate", "2027-02-20");
+	await shot(v, "exam-sheet");
+	const n0 = (await prefs(v)).subjects?.length || 0;
+	await v.tap("#edGo");
+	await wait(500);
+	const p = await prefs(v);
+	ok("g: date and subjects are in", p.exams?.length === 1 && p.exams[0].date === "2027-02-20" && p.subjects.length >= n0, p.exams);
+	ok("g: streak and あかり are counted, coins are not there yet", (await has(v, "#wSt")) && (await has(v, "#wAk")) && !(await has(v, "#wCo")), await v.text("#wallet"));
+	await end(v, "g");
+});
+/* h: 定期テスト and 読書 */
+await part("h", async () => {
+	const v = await open({prefs: {...ROOM, goal: "teiki"}}, {h: 664}, "#room");
+	await room(v);
+	await v.tap("#b-sess");
+	await wait(600);
+	ok("h: the test timer is chosen", (await v.p.getAttribute("#b-teiki", "aria-pressed")) === "true" && !(await has(v, "#dur")));
+	await shot(v, "teiki");
+	await v.tap("#b-teiki");
+	await wait(300);
+	ok("h: one tap takes it off", (await v.p.getAttribute("#b-teiki", "aria-pressed")) === "false" && (await has(v, "#dur")));
+	await v.tap("#b-teiki");
+	await v.tap("#b-start");
+	await wait(1200);
+	ok("h: はじめる starts the test", (await v.timer()) === "exam", await v.timer());
+	await end(v, "h");
+	const o = await open(null);
+	await o.until(() => document.querySelector("#cc")?.open, null, 30000, "character card");
+	await o.tap('#ccGoal [data-goal="read"]');
+	await o.tap("#ccOk");
+	await town(o);
+	ok("h: 読書 picks its subject", await o.p.evaluate(() => document.querySelector("#subj").selectedOptions[0]?.textContent === "読書"));
+	await end(o, "h");
+});
+/* i: the speaker asks once; nothing plays before */
+await part("i", async () => {
+	const v = await open({prefs: {...ROOM, vibeAsked: false}}, {}, "#room");
+	await room(v);
+	ok("i: silent by itself", !Object.values((await prefs(v)).amb || {}).some(x => x > 0));
+	await v.tap("#b-spk").catch(async () => v.tap(".hud.tright .round"));
+	await wait(500);
+	ok("i: it asks for the sound", /勉強するときの音/.test(await v.text("#spkP")), await v.text("#spkP"));
+	await shot(v, "speaker");
+	await v.tap('#spkP [data-vibe="fire"]');
+	await wait(400);
+	ok("i: the sound is on and has its own slider", (await prefs(v)).amb.fire === 0.5 && /焚き火|暖炉|たき火/.test(await v.text("#spkP")), await v.text("#spkP"));
+	ok("i: asked once", !(await has(v, "#spkP [data-vibe]")));
+	await end(v, "i");
+});
+/* j: impossible states are refused */
+await part("j", async () => {
+	const v = await open({prefs: ROOM}, {}, "#room");
+	await room(v);
+	await v.tap("#b-sess");
+	await v.tap("#b-start");
+	await wait(800);
+	await v.tap("#b-places");
+	await wait(600);
+	await shot(v, "places-in-session");
+	await v.p.evaluate(() => document.querySelector('#places [data-k="my"]')?.scrollIntoView());
+	await v.tap('#places [data-k="my"]');
+	await v.tap("#bcard .go");
+	await wait(2500);
+	const p = await prefs(v);
+	ok("j: a running session does not move to My Home", !p.mine && p.seat === 5 && (await v.timer()) === "focus", {mine: p.mine, seat: p.seat});
+	await end(v, "j");
+	const o = await open({prefs: {...ROOM, city: true, seat: -1}});
+	await town(o);
+	await o.p.evaluate(() => (location.hash = "#exam"));
+	await wait(800);
+	await o.p.evaluate(() => {
+		document.querySelector('#hbType [data-t="teiki"]').click();
+		document.querySelector("#b-honban").click();
+	});
+	await o.until(() => JSON.parse(localStorage.getItem("focusfamily.v1.timer") || "{}").phase === "exam", null, 90000, "the test starts");
+	const q = await prefs(o);
+	ok("j: a test begun from the town has a real seat in a room", !q.city && q.seat >= 0, {city: q.city, seat: q.seat});
+	await end(o, "j");
+});
+/* k: the closet before the first session */
+await part("k", async () => {
+	const v = await open({prefs: {...ROOM, city: true, seat: -1}});
+	await town(v);
+	await v.tap("#m-store");
+	await v.tap('#storeTabs [data-st="closet"]');
+	await wait(400);
+	ok("k: says when it opens", /はじめての集中が終わると開きます/.test(await v.text("#shop")), (await v.text("#shop")).slice(0, 200));
+	ok("k: あかり are shown after a look into the store", (await prefs(v)).akSeen === true);
+	await shot(v, "closet-locked");
+	await end(v, "k");
+	const o = await open({prefs: {...ROOM, city: true, seat: -1}, sessions: DONE});
+	await town(o);
+	ok("k: open for whoever has studied before", (await prefs(o)).closetOpen === true);
+	await end(o, "k");
+});
+await b.close();
+srv.close();
+console.log(bad ? `FAIL ${bad}` : "PASS");
+process.exit(bad ? 1 : 0);

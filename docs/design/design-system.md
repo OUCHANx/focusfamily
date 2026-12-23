@@ -76,6 +76,9 @@ Native `<dialog>` uses the top layer and needs no z-index.
 
 ## Sizes
 - Tap target: `--hit` 44px on touch (`pointer:coarse` or ≤768px), 32px minimum on desktop (WCAG 2.5.8 needs 24).
+- Dim screen while focusing: text `--sleep-ink` #857999 on black (5.2:1).
+- Large buttons (action row of the timer sheet): `--hit-l` 52px.
+- Phone sheets: widest `--sheet-w` 440px; they stop below the chips at the top: `--top-row` 56px (one row, landscape), `--top-rows` 84px (two rows, portrait), plus `--coach-h` 72px while the first-visit card shows.
 - Bottom bar: `--bar-h` 68px (button 56 + padding) + `env(safe-area-inset-bottom)`; panels end at `--bar-gap` 86px above the bottom.
 - Icons: 16 (inline with text), 20 (chips), 24 (bar and tools). 2px round stroke.
 - Buttons: small 36 (desktop only), default 44, big 52.

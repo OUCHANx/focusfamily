@@ -27,6 +27,7 @@ Focusfamily is a study-together web app for Japanese exam students: a walkable 3
 - One feature per branch and PR; stack branches when they touch the same lines and tell the person the merge order.
 - `main` is protected in practice: open a PR, the person merges. GitHub Pages deploys from `main` in about a minute.
 - Database changes go in a new `supabase/schemaN.sql` (idempotent, RLS on, functions only, `revoke ... from public, anon`). Test them locally first (see the `focusfamily-check` skill), then ask the person to run the file once in the Supabase SQL Editor.
+- Code layout: `index.html` and `admin.html` are kept one statement per line. Run `node tools/fmt.mjs` before every commit that touches them (it proves that only white space changed); never paste long one-line code back in.
 - Before every PR run the `focusfamily-check` skill: syntax check, Japanese-only scan, screenshots on PC and phone, and look at the screenshots.
 
 ## Third-party assets

@@ -341,7 +341,10 @@ await part("h", async () => {
 	await room(v);
 	await v.tap("#b-sess");
 	await wait(600);
-	ok("h: the test timer is chosen", (await v.p.getAttribute("#b-teiki", "aria-pressed")) === "true" && !(await has(v, "#dur")));
+	ok("h: later sessions are normal ones too, never a whole test nobody asked for", (await v.p.getAttribute("#b-teiki", "aria-pressed")) === "false" && (await has(v, "#dur")));
+	await v.tap("#b-teiki");
+	await wait(300);
+	ok("h: one tap chooses the test", (await v.p.getAttribute("#b-teiki", "aria-pressed")) === "true" && !(await has(v, "#dur")) && (await prefs(v)).testOn === true);
 	await shot(v, "teiki");
 	await v.tap("#b-teiki");
 	await wait(300);

@@ -9995,9 +9995,9 @@ $("dur").oninput = e => {
 	saveS();
 	renderTimer();
 };
-/* goal 定期テスト: the timetable of the exam page is already chosen in the timer sheet; one tap takes it off or puts it back, and the choice is remembered. The very first session is a normal 25 minutes: a whole test would be too long to try things out */
+/* goal 定期テスト: the timetable of the exam page stands in the timer sheet; one tap puts it on or takes it off, and the choice is remembered. It is never on by itself: はじめる means a normal session, and a whole test takes nearly three hours */
 Object.assign(I18N.ja, {tkSub: "この時間割で練習します", tkRow: "{s}{n}分", tkBrk: "（休憩{n}分）"});
-const testOn = () => P.goal === "teiki" && (P.testOn ?? sessions.length > 0);
+const testOn = () => P.goal === "teiki" && !!P.testOn;
 $("b-teiki").onclick = () => {
 	if (S.phase !== "idle") return;
 	P.testOn = !testOn();

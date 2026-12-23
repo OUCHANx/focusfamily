@@ -744,7 +744,7 @@ begin
     if auth.uid() is not null and _handle_why(new.user_id, new.handle) is not null then new.handle := old.handle; return new; end if;
     delete from handle_log where user_id = new.user_id and greatest(picked_at, left_at) < now() - interval '7 days';
     insert into handle_log (user_id, handle, left_at) values (old.user_id, old.handle, now()) on conflict (user_id, handle) do update set left_at = now();
-    insert into handle_log (user_id, handle, picked_at) values (new.user_id, new.handle, now()) on conflict (user_id, handle) do update set left_at = null;
+    insert into handle_log (user_id, handle, picked_at) values (new.user_id, new.handle, case when auth.uid() is not null then now() end) on conflict (user_id, handle) do update set left_at = null;
   end if;
   return new;
 end $$;

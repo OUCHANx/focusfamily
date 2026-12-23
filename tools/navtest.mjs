@@ -1,0 +1,241 @@
+/* The one navigation of the app, with real taps on phones and a PC, without a server:
+   a  the bottom bar with its five places stands on every page and in the town, every tap area is at least 44 px, one line of text, nothing sticks out
+   b  その他: three groups, every entry leads where it says, and the bar brings the student back
+   c  the middle button by state: no seat → a seat in the last used room with the timer sheet; seated → starts; running → the time, opens and folds the controls, also from a page; paused → 再開する
+   d  町: closes what is open, from a page back to the 3D view, in a room どこへ行く？, in the town the list of places with the town on top
+   e  pages: one line of at most 60 px with back and title, no second navigation
+   f  never two orange buttons on one screen; what is chosen is never orange
+   g  PC: 72 px buttons with 14 px labels, 44 px chips, digits of 56 to 76 px at the top centre, friends as a column that lies on nothing
+   h  the character creator says キャラクターをかえる / これにする to somebody who has a character; reached from the closet and the settings
+   node navtest.mjs [390x844 …]   (ROOT=/other/checkout, CHROME=/path, OUT=/folder for the pictures) */
+import fs from "fs";
+import path from "path";
+import {ROOT, serve, launch, visitor, meet, wait} from "./tap.mjs";
+const OUT = process.env.OUT || path.join(ROOT, "tools", "shots", "nav");
+fs.mkdirSync(OUT, {recursive: true});
+const sizes = process.argv.slice(2).length ? process.argv.slice(2) : ["390x844", "320x568", "844x390", "1280x800"];
+let bad = 0;
+const ok = (n, c, x) => {
+	if (!c) bad++;
+	console.log(c ? "ok  " : "FAIL", n, c ? "" : JSON.stringify(x ?? ""));
+};
+const save = () => {
+	if (!/^http/.test(location.protocol) || localStorage.getItem("focusfamily.v1.prefs")) return;
+	const now = Date.now(),
+		d = 864e5,
+		L = (k, v) => localStorage.setItem("focusfamily.v1." + k, JSON.stringify(v));
+	L("prefs", {nick: "テスト", onboarded: true, avatar: {hair: 1, hc: 0, skin: 0}, city: true, map: "class", seat: -1, hintN: 9, hints: {town: 3, room: 3, my: 3}, closetOpen: true, lp: true, dim: false, q: "low", exams: [{id: "x", name: "共通テスト", date: new Date(now + 25 * d).toISOString().slice(0, 10)}]});
+	L("sessions", [1, 2].map(k => ({id: "s" + k, start: now - k * d - 36e5, end: now - k * d, min: 60, subj: "", subjName: "英語", cat: "lang", memo: "", mode: 50, pauses: 0, map: "class"})));
+	L("mycity", {items: [], inv: {}, akari: 300, coins: 0, seeded: true, starter: true, kkGift: true, nk: 40});
+};
+const srv = serve(),
+	b = await launch();
+for (const size of sizes) {
+	const [w, h] = size.split("x").map(Number),
+		v = await visitor(b, w, h, {init: save, sw: "block"}),
+		p = v.p,
+		wide = w >= 1024;
+	const shot = n => p.screenshot({path: path.join(OUT, `${size}-${n}.png`)}),
+		T = (n, c, x) => ok(`${size} ${n}`, c, x),
+		seen = s => p.evaluate(s => { const e = document.querySelector(s); return !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== "hidden"; }, s),
+		more = async k => { await v.tap("#b-info"); await v.tap(`#drawer [data-go="${k}"]`); await wait(800); },
+		close = async () => { await p.evaluate(() => document.querySelectorAll("dialog[open]").forEach(d => d.close())); await wait(300); },
+		phase = () => v.timer(),
+		/* the bar on this screen, and the orange buttons that can be seen */
+		look = async (n, on) => {
+			const r = await p.evaluate(() => {
+				const m = document.querySelector("#menu"),
+					q = e => { const r = e.getBoundingClientRect(); return {x: r.x, y: r.y, w: r.width, h: r.height, r: r.right, b: r.bottom}; },
+					bs = [...m.querySelectorAll("button")],
+					root = getComputedStyle(document.documentElement),
+					rgb = c => { const x = document.createElement("i"); x.style.color = c; document.body.append(x); const y = getComputedStyle(x).color; x.remove(); return y; },
+					lamp = rgb(root.getPropertyValue("--lamp").trim()),
+					top = document.querySelector("dialog[open]"),
+					vis = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.bottom > 0 && r.top < innerHeight && getComputedStyle(e).visibility !== "hidden" && (!top || top.contains(e)); };
+				return {
+					bar: q(m), bs: bs.map(e => ({...q(e), t: e.innerText.trim(), one: [...e.querySelectorAll("b")].every(x => { const g = document.createRange(); g.selectNodeContents(x); return x.scrollWidth <= e.clientWidth && new Set([...g.getClientRects()].map(z => z.top | 0)).size <= 1; })})),
+					on: bs.filter(e => e.classList.contains("on")).map(e => e.id),
+					orange: [...document.querySelectorAll("button,a,summary,[role=button]")].filter(e => vis(e) && !e.closest("#tags") && getComputedStyle(e).backgroundColor === lamp).map(e => e.id || e.textContent.trim().slice(0, 20)),
+					chosen: [...document.querySelectorAll("[aria-pressed=true],[aria-selected=true],[aria-checked=true]")].filter(e => vis(e) && e.getAttribute("role") !== "switch" && getComputedStyle(e).backgroundColor === lamp).map(e => e.textContent.trim().slice(0, 20)),
+					side: document.documentElement.scrollWidth > innerWidth
+				};
+			});
+			T(`a: ${n}: the bar is whole and at the bottom`, r.bs.length === 5 && r.bar.x >= 0 && r.bar.r <= w && r.bar.b <= h && r.bar.b > h - 40 && !r.side, r.bar);
+			T(`a: ${n}: five tap areas of 44 px, each name in one line`, r.bs.every(x => x.w >= 44 && x.h >= 44 && x.one), r.bs);
+			if (on) T(`a: ${n}: shows where I am`, r.on.length === 1 && r.on[0] === on, r.on);
+			T(`f: ${n}: at most one orange button`, r.orange.length <= 1, r.orange);
+			T(`f: ${n}: what is chosen is not orange`, !r.chosen.length, r.chosen);
+			await shot(n);
+			return r;
+		};
+	try {
+		await p.goto(srv.url);
+		await v.until(() => !document.querySelector("#loading") && [...document.querySelectorAll(".tag")].some(t => !t.hidden), null, 90000, "the town");
+		await wait(1500);
+		await close();
+		const t0 = await look("town", "m-town");
+		T("a: 町 きろく はじめる 友だち その他", t0.bs.map(x => x.t).join() === "町,きろく,はじめる,友だち,その他", t0.bs.map(x => x.t));
+		T("d: the days until the exam stand on the chip of the town", /あと\d+日/.test(await v.text("#placeChip")), await v.text("#placeChip"));
+		/* d: the list of places */
+		await v.tap("#m-town");
+		await wait(500);
+		T("d: 町 in the town opens the places, the town on top", /いまの町/.test(await v.text("#places")) && /すべての場所/.test(await v.text("#places")), (await v.text("#places")).slice(0, 80));
+		await look("places", "m-town");
+		await v.tap("#m-town");
+		await wait(300);
+		T("d: and closes them", !(await seen("#places")));
+		/* b: その他 */
+		await v.tap("#b-info");
+		await wait(500);
+		await look("more", "b-info");
+		const g = await p.evaluate(() => ({h: [...document.querySelectorAll("#drawer h2")].map(e => e.textContent), n: [...document.querySelectorAll("#drawer [data-go]")].map(e => e.innerText.trim())}));
+		T("b: three groups", g.h.join() === "あなたの町,勉強,アプリ" && g.n.join() === "マイホーム,クローゼット,ストア,クエスト,物語,受験・テスト,カレンダー,音楽,せってい,使い方,感想を送る", g);
+		await v.tap("#b-info");
+		await wait(300);
+		T("b: a second tap closes it", !(await seen("#drawer")));
+		for (const [k, id, t] of [["store", "shop", /家具/], ["closet", "shop", /クローゼット/], ["quest", "quests", /クエスト/], ["cal", "cal", /カレンダー|月/], ["help", "howto", /はじめる/], ["fb", "fb", /感想/]]) {
+			await more(k);
+			const d = await p.evaluate(() => document.querySelector("dialog[open]")?.id),
+				x = d ? await v.text("#" + d) : "";
+			T(`b: ${k}`, (d === id || !!d) && t.test(x), [d, x.slice(0, 60)]);
+			await close();
+		}
+		await more("music");
+		T("b: 音楽 opens the music", await seen("#spkP"));
+		await p.evaluate(() => (document.querySelector("#spkP").hidden = true));
+		/* e: the pages */
+		for (const [k, t] of [["#exam", "受験・テスト"], ["#story", "物語"], ["#prefs", "せってい"], ["#log", "きろく"]]) {
+			if (k === "#log") {
+				await v.tap("#m-log");
+				await wait(700);
+			} else await more(k);
+			await p.evaluate(() => scrollTo(0, 0));
+			await wait(300);
+			await look("page-" + k.slice(1), k === "#log" ? "m-log" : "b-info");
+			const hd = await p.evaluate(() => { const e = document.querySelector("#hd"), r = e.getBoundingClientRect(); return {h: r.height, t: document.querySelector("#hdT").textContent, back: document.querySelector("#hdBack").getAttribute("aria-label"), nav: [...document.querySelectorAll("nav")].filter(x => x.getClientRects().length && x.id !== "menu" && !x.closest(".pagelinks")).length}; });
+			T(`e: ${k}: one line with back and title, no second navigation`, hd.h <= 60 && hd.t === t && !!hd.back && !hd.nav, hd);
+			/* the end of the page can be scrolled clear of the bar */
+			const end = await p.evaluate(async () => { scrollTo(0, 1e6); await new Promise(r => setTimeout(r, 300)); const l = [...document.querySelectorAll("main .view:not([hidden]) :is(button,input,select,a)")]
+				.filter(e => e.checkVisibility() && e.getClientRects().length).pop(); return l ? l.getBoundingClientRect().bottom - document.querySelector("#menu").getBoundingClientRect().top : -1; });
+			T(`e: ${k}: the last button comes free of the bar`, end <= 0, end);
+		}
+		await v.tap("#b-friends");
+		await wait(600);
+		T("b: 友だち opens on a page too", await seen("#friends"));
+		await v.tap("#b-friends");
+		await v.tap("#hdBack");
+		await wait(700);
+		T("e: back returns to the 3D view", (await seen("#stage")) && !(await seen("#hd")));
+		/* friends */
+		await v.tap("#b-friends");
+		await wait(wide ? 1500 : 600);
+		const fr = await look("friends", "b-friends");
+		if (wide) {
+			const [f, m, s] = [await v.box("#friends"), await v.box("#menu"), await v.box("#stage")];
+			T("g: the friends are a column of their own", !meet(f, m) && !meet(f, s) && f.h > h - 60, [f, m, s]);
+			await more("quest");
+			await close();
+			T("g: and stay while other things open", await seen("#friends"));
+			T("g: the buttons of the bar are 72 px, the labels 14 px", fr.bs.every(x => x.w >= 71.5 && x.h >= 71.5) && (await p.evaluate(() => getComputedStyle(document.querySelector("#m-log b")).fontSize)) === "14px", fr.bs);
+			const ch = await p.evaluate(() => [...document.querySelectorAll(".stage .chip,.stage .tools button")].filter(e => e.getClientRects().length).map(e => [e.id, e.getBoundingClientRect().height]));
+			T("g: chips of 44 px", ch.length > 1 && ch.every(x => x[1] >= 43.5), ch);
+		}
+		await v.tap("#b-friends");
+		await wait(700);
+		/* c: from the town to a running session */
+		await v.tap("#m-go");
+		await v.until(() => !document.querySelector("#hudL").hidden && document.querySelector("#b-start").getClientRects().length && !document.querySelector("#travel").offsetParent, null, 120000, "seat and timer sheet");
+		await wait(1500);
+		let pr = await p.evaluate(() => JSON.parse(localStorage.getItem("focusfamily.v1.prefs")));
+		T("c: はじめる takes a seat in the last used room and opens the timer", pr.map === "class" && !pr.city && pr.seat >= 0 && (await phase()) !== "focus", [pr.map, pr.city, pr.seat]);
+		await look("sheet", "m-town");
+		await v.tap("#b-setBack");
+		await wait(700);
+		await look("seated", "m-town");
+		T("c: seated: what will start stands above, with 席を立つ beside it", /25分.*かえる/.test((await v.text("#b-sess")).replace(/\s/g, "")) && (await seen("#b-stand")), await v.text("#sessBar"));
+		await v.tap("#b-info");
+		await wait(400);
+		T("c: an open sheet has the room of that row", !(await seen("#sessBar")) && (await seen("#drawer")));
+		await v.tap("#m-town");
+		await wait(300);
+		T("d: 町 closes an open sheet first", !(await seen("#drawer")) && !(await seen("#bcard")));
+		await v.tap("#m-town");
+		await wait(500);
+		T("d: 町 on a seat asks where to go", /どこへ行く/.test(await v.text("#bcard")), await v.text("#bcard"));
+		await look("where");
+		await v.tap("#bcard .x");
+		await v.tap("#m-go");
+		await wait(1500);
+		T("c: seated: one tap starts", (await phase()) === "focus", await phase());
+		const run = await look("running", "m-town"),
+			go = run.bs[2].t.replace(/\s/g, "");
+		T("c: running: the middle shows the time", /残り時間\d\d:\d\d/.test(go) && !run.orange.length, [go, run.orange]);
+		if (wide) {
+			const c = await p.evaluate(() => { const e = document.querySelector("#clock"), r = e.getBoundingClientRect(); return {f: parseFloat(getComputedStyle(e).fontSize), mid: r.x + r.width / 2, y: r.y}; });
+			T("g: large digits at the top centre", c.f >= 56 && c.f <= 76 && Math.abs(c.mid - w / 2) < 12 && c.y < h / 4, c);
+		}
+		await v.tap("#m-go");
+		await wait(800);
+		T("c: a tap brings the controls", (await seen("#b-pause")) && (await seen("#b-end")));
+		await look("controls", "m-town");
+		await v.tap("#m-go");
+		await wait(800);
+		T("c: the next folds them", !(await seen("#b-end")));
+		await v.tap("#m-log");
+		await wait(700);
+		T("c: the time goes on in the bar of a page", /\d\d:\d\d/.test(await v.text("#m-go")));
+		await v.tap("#m-go");
+		await wait(1000);
+		T("c: from a page the tap leads to the controls", (await seen("#stage")) && (await seen("#b-end")));
+		await v.tap("#b-pause");
+		await wait(700);
+		await look("paused", "m-town");
+		await p.evaluate(() => window.setFold(true));
+		await wait(700);
+		const pa = await look("paused-folded", "m-town");
+		T("c: paused: 再開する, and a way to the controls", pa.bs[2].t === "再開する" && /操作を出す/.test(await v.text("#b-sess")) && !(await seen("#b-stand")), [pa.bs[2].t, await v.text("#sessBar")]);
+		await v.tap("#m-go");
+		await wait(700);
+		T("c: it goes on", (await phase()) === "focus", await phase());
+		await p.evaluate(() => window.setFold(false));
+		await wait(500);
+		await v.tap("#b-end");
+		await wait(900);
+		await p.evaluate(() => (document.querySelector("#reward").hidden = true));
+		/* h: the character */
+		await more("closet");
+		await look("closet");
+		await v.tap("#shop [data-cc]");
+		await v.until(() => document.querySelector("#cc").open, null, 8000, "the creator");
+		await wait(1200);
+		T("h: the creator speaks of changing", (await v.text("#ccT")) === "キャラクターをかえる" && (await v.text("#ccOk")) === "これにする", [await v.text("#ccT"), await v.text("#ccOk")]);
+		await look("creator");
+		await v.tap("#ccOk");
+		await wait(900);
+		await close();
+		await more("#prefs");
+		await v.p.evaluate(() => document.querySelector("#b-cc").scrollIntoView({block: "center"}));
+		await v.tap("#b-cc");
+		await wait(900);
+		T("h: also from the settings", await p.evaluate(() => document.querySelector("#cc").open));
+		await close();
+		/* my home */
+		await more("home");
+		await v.until(() => JSON.parse(localStorage.getItem("focusfamily.v1.prefs")).mine === true && !document.querySelector("#travel").offsetParent, null, 60000, "my home");
+		await wait(1500);
+		await close();
+		await look("home", "m-town");
+		await v.tap("#m-town");
+		await v.until(() => JSON.parse(localStorage.getItem("focusfamily.v1.prefs")).city === true, null, 60000, "the town again");
+		T("d: 町 leads out of my home", true);
+		T("no page errors", !v.errs.length, v.errs);
+	} catch (e) {
+		await shot("FAILED").catch(() => {});
+		T("walk", false, e.message);
+	}
+	await v.ctx.close();
+}
+await b.close();
+srv.close();
+console.log(bad ? `\n${bad} check(s) FAILED` : "\nall checks passed");
+process.exit(bad ? 1 : 0);

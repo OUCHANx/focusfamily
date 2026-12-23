@@ -65,7 +65,7 @@ if (on("frames")) {
 	say(c.n === 0, "dim screen: nothing", JSON.stringify(c));
 	await p.evaluate(() => { document.getElementById("sleep").hidden = true; }); c = await count(p, 1500);
 	say(c.n > 0, "dim screen gone: drawn again", JSON.stringify(c));
-	await p.evaluate(() => document.getElementById("m-store").click()); await wait(800); c = await count(p, 3000);
+	await p.evaluate(() => document.querySelector("#drawer [data-go=store]").click()); await wait(800); c = await count(p, 3000);
 	say(c.n === 0, "store open: nothing", JSON.stringify(c));
 	await closeAll(p); c = await count(p, 1500); say(c.n > 0, "store closed: drawn again", JSON.stringify(c));
 	await p.evaluate(() => { location.hash = "#log"; }); await wait(600); c = await count(p, 2000);

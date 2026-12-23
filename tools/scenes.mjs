@@ -109,7 +109,7 @@ export async function shoot(b, url, scene, out) {
 		if (kind === "home" || n === "far") { for (let i = 0; i < (n ? 14 : 7); i++) $("stage").querySelector("canvas").dispatchEvent(new WheelEvent("wheel", {deltaY: 200, bubbles: true, cancelable: true})); }
 		if (seat) { Map3D.wantEye = true; Map3D.setEye(true); }
 		if (kind === "cc") openCC();
-		if (kind === "cl") { $("m-store").click(); await W(300); document.querySelector('[data-st="closet"]').click(); }
+		if (kind === "cl") { document.querySelector("#drawer [data-go=store]").click(); await W(300); document.querySelector('[data-st="closet"]').click(); }
 	}, {kind, n, seat: scene.endsWith("-seat")});
 	await wait(phone ? 2500 : 900);
 	await p.evaluate(() => { window.__jump(); window.__app.Map3D.shade?.(); window.__app.Map3D.update?.(); });

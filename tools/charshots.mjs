@@ -10,7 +10,7 @@ await ctx.addInitScript(a=>{if(localStorage.getItem('focusfamily.v1.prefs'))retu
 const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));const W=ms=>new Promise(r=>setTimeout(r,ms));
 await p.goto(`http://127.0.0.1:${srv.address().port}/index.html#room`);await W(6500);
 const hideUI=()=>p.evaluate(()=>{for(const id of['hudL','sessBar','toast','hint'])document.getElementById(id)&&(document.getElementById(id).style.visibility='hidden')});
-await p.evaluate(async(r)=>{const W=ms=>new Promise(r=>setTimeout(r,ms)),$=x=>document.getElementById(x);document.querySelectorAll('dialog[open]').forEach(d=>d.close());$('drawer').hidden=true;$('b-places').click();await W(300);document.querySelector(`#places button[data-k="m:${r}"]`).click();await W(300);document.querySelector('#bcard .go').click()},ROOM);
+await p.evaluate(async(r)=>{const W=ms=>new Promise(r=>setTimeout(r,ms)),$=x=>document.getElementById(x);document.querySelectorAll('dialog[open]').forEach(d=>d.close());$('drawer').hidden=true;$('placeChip').click();await W(300);document.querySelector(`#places button[data-k="m:${r}"]`).click();await W(300);document.querySelector('#bcard .go').click()},ROOM);
 await W(9500);await p.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));await p.screenshot({path:path.join(OUT,`${tag}-1-enter.png`)});
 await p.evaluate(async()=>{const W=ms=>new Promise(r=>setTimeout(r,ms)),$=x=>document.getElementById(x);$('b-quick').click();await W(1500);document.querySelectorAll('dialog[open]').forEach(d=>d.close());const c=$('b-cam');let n=0;while(!c.textContent.includes('正面')&&n++<6){c.click();await W(250)}});
 await hideUI();await W(1500);await p.screenshot({path:path.join(OUT,`${tag}-2-seated.png`)});

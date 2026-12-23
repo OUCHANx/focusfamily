@@ -1,4 +1,4 @@
-/* The first visit, walked with real taps on a clean browser at four sizes: open → character → coach steps → room → seat → timer → running.
+/* The first visit, walked with real taps on a clean browser at four sizes: open → character → coach steps → room → seat → はじめる in the bottom bar → running, in six taps at most.
    Every tap is hit-tested (elementFromPoint), so a covered or off-screen target fails. Screenshots go to tools/shots/first/. Prints the number of taps.
    node firstvisit.mjs [390x844 …]   (CHROME=/path for another Chromium, ROOT=/path for another copy of the site) */
 import fs from "fs";
@@ -67,17 +67,15 @@ for (const size of sizes) {
 		await shot("room");
 		await v.tap("#b-quick");
 		await v.until(() => !document.querySelector("#sessBar").hidden, null, 15000, "seated");
-		await coach(/はじめ/, "#sessBar");
+		await coach(/「はじめる」を押すと/, "#sessBar");
 		await shot("seated");
 		if (await p.evaluate(() => !!document.querySelector("#hint").offsetParent)) no("a walking hint shows while seated");
-		await v.tap("#b-sess");
-		await coach(/はじめる/, "#hudL");
-		await shot("timer");
-		await v.tap("#b-start");
+		await v.tap("#m-go");
 		await wait(900);
 		if ((await v.timer()) !== "focus") no("the timer is not running");
 		if (await p.evaluate(() => !!document.querySelector("#coach").offsetParent)) no("the coach is still there");
 		await shot("running");
+		if (v.taps > 6) no("more than six taps");
 		if (v.errs.length) no("page errors: " + v.errs.join(" | "));
 		console.log(`ok   ${size}  running after ${v.taps} taps`);
 	} catch (e) {

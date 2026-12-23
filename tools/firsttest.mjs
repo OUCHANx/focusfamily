@@ -130,11 +130,13 @@ await part("c", async () => {
 			.map(t => t.innerText);
 	});
 	ok("c: no name tag under a chip, the bar or the edge", !under.length, under);
-	await v.tap("#b-places");
+	await v.tap("#placeChip");
 	await v.until(() => /えらぼう/.test(document.querySelector("#coach").innerText), null, 5000, "coach follows into the list");
 	await wait(500);
 	ok("c: the coach leaves the list free", !meet(await v.box("#coach"), await v.box("#places")), [await v.box("#coach"), await v.box("#places")]);
 	await shot(v, "coach-places");
+	await v.p.evaluate(() => document.querySelector("#places .lock").scrollIntoView({block: "center"}));
+	await wait(300);
 	await v.tap("#places .lock");
 	await v.until(() => /はじめは/.test(document.querySelector("#coach").innerText), null, 5000, "coach on another building");
 	await v.tap("#coach .say");
@@ -195,7 +197,7 @@ await part("e", async () => {
 	await wait(1500);
 	const chip = await v.text("#placeChip");
 	ok("e: me and the samples apart", /いま1人・ ?見本\d+人/.test(chip), chip);
-	await v.tap("#b-info");
+	await v.tap("#placeChip");
 	await wait(600);
 	const pl = await v.p.evaluate(() => {
 		const s = [...document.querySelectorAll("#people button")];
@@ -221,8 +223,8 @@ await part("e", async () => {
 	await wait(1500);
 	const c2 = await v.text("#placeChip");
 	ok("e: with three real students no samples are left", /いま4人/.test(c2) && !/見本/.test(c2), c2);
-	/* the list is filled when the drawer opens */
-	await v.tap("#b-info");
+	/* the list is filled when the sheet of the place opens */
+	await v.tap("#placeChip");
 	await wait(600);
 	const pl2 = await v.p.evaluate(() => document.querySelector("#people").innerText);
 	ok("e: nor in the list", /友2/.test(pl2) && !/見本/.test(pl2), pl2);
@@ -368,7 +370,7 @@ await part("j", async () => {
 	await v.tap("#b-sess");
 	await v.tap("#b-start");
 	await wait(800);
-	await v.tap("#b-places");
+	await v.tap("#placeChip");
 	await wait(600);
 	await shot(v, "places-in-session");
 	await v.p.evaluate(() => document.querySelector('#places [data-k="my"]')?.scrollIntoView());
@@ -395,7 +397,8 @@ await part("j", async () => {
 await part("k", async () => {
 	const v = await open({prefs: {...ROOM, city: true, seat: -1}});
 	await town(v);
-	await v.tap("#m-store");
+	await v.tap("#b-info");
+	await v.tap("#drawer [data-go=store]");
 	await v.tap('#storeTabs [data-st="closet"]');
 	await wait(400);
 	ok("k: says when it opens", /はじめての集中が終わると開きます/.test(await v.text("#shop")), (await v.text("#shop")).slice(0, 200));

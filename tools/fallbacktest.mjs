@@ -37,7 +37,7 @@ for (const [name, [fail, must, never]] of Object.entries(CASES)) {
 	const tags = await p.evaluate(() => [...document.querySelectorAll('#tags .tag[data-k^="m:"]')].length);
 	if (tags < 5) problems.push("only " + tags + " buildings in view have a tag");
 	await picture("town");
-	await p.evaluate(() => document.getElementById("b-places").click()); await wait(400);
+	await p.evaluate(() => document.getElementById("placeChip").click()); await wait(400);
 	await p.evaluate(() => document.querySelector('#places button[data-k="m:cafe"]').click()); await wait(400);
 	await p.evaluate(() => document.querySelector("#bcard .go").click()); await wait(2500);
 	await ready(); await wait(1500); await picture("room");

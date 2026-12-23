@@ -5,7 +5,7 @@ const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHR
 await p.addInitScript(()=>{if(!localStorage.getItem('focusfamily.v1.prefs'))localStorage.setItem('focusfamily.v1.prefs',JSON.stringify({nick:'テスト',onboarded:true,hintN:9,closetOpen:true,avatar:{hair:0,hc:1,skin:0},city:true,map:'grand',seat:-1}))});
 await p.goto(`http://127.0.0.1:${srv.address().port}/index.html#room`);await new Promise(r=>setTimeout(r,6000));
 const r=await p.evaluate(async()=>{const W=ms=>new Promise(r=>setTimeout(r,ms)),$=x=>document.getElementById(x),q=s=>document.querySelector(s),pr=()=>JSON.parse(localStorage.getItem('focusfamily.v1.prefs'));
- document.querySelectorAll('dialog[open]').forEach(d=>d.close());$('m-store').click();await W(300);q('[data-st="closet"]').click();await W(300);
+ document.querySelectorAll('dialog[open]').forEach(d=>d.close());q('#drawer [data-go=store]').click();await W(300);q('[data-st="closet"]').click();await W(300);
  q('[data-cat="top"]').click();await W(100);q('[data-item="top:top_hoodie"]').click();await W(100);q('[data-cat="bottom"]').click();await W(100);q('[data-item="bottom:bottom_skirt"]').click();await W(100);
  document.querySelectorAll('[data-color]')[1]?.click();await W(100);q('[data-save]').click();await W(100);const a=pr();
  q('[data-reset]').click();await W(100);const b=pr();q('[data-look="0"]').click();await W(1500);const c=pr();

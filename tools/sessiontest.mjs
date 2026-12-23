@@ -18,7 +18,7 @@
    n  よそ見: counted only when the screen wake lock was held when the page was hidden
    o  reward card on low screens: without any scrolling もう1回集中する, the second button and ✕ are on screen and tappable, also with the pause note, an exam sum, a newly opened building and on the invitation
    p  the sound engine is opened inside the tap that starts or resumes a session (also with the room music off), so the end chime may ring on an iPhone; never when おわりの音 is off
-   q  タイマー closes the reward card; 場所 stays open during a session and a break; windows up to 600 px wide use the sheet; the sheet has a handle and closes by dragging down;
+   q  the middle button of the bar shows the running timer and starts the next session from a break; 場所 stays open during a session and a break; windows up to 600 px wide use the sheet; the sheet has a handle and closes by dragging down;
       a session closed under one minute says one thing, not two opposite ones
    (h-q use stand-ins for sound, vibration, notifications, the screen wake lock and a hidden page: see STUB) */
 import {chromium} from 'playwright-core';import http from 'http';import fs from 'fs';import path from 'path';import {fileURLToPath} from 'url';
@@ -67,6 +67,8 @@ const tap=async(p,sel)=>{try{await p.locator(sel).first().click({timeout:6000});
 /* the element is inside the screen and is the top thing at its own centre */
 const hit=(p,sel)=>p.evaluate(sel=>{const s=document.querySelector(sel);if(!s||s.hidden)return{ok:false,why:'hidden'};const r=s.getBoundingClientRect(),t=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
   const inView=r.width>0&&r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth;return{ok:inView&&!!t&&(t===s||s.contains(t)),y:Math.round(r.top),h:Math.round(r.height),top:t?(t.id||t.className):null}},sel);
+/* その他 in the bottom bar and one of its tiles, both with real taps */
+const more=async(p,k)=>await tap(p,'#b-info')&&(await W(400),await tap(p,`#drawer [data-go=${k}]`));
 const sheet=p=>p.evaluate(()=>{const $=x=>document.getElementById(x),h=$('hudL').getBoundingClientRect(),m=$('menu').getBoundingClientRect(),c=$('coach'),cr=c&&!c.hidden?c.getBoundingClientRect():null,s=$('b-start').getBoundingClientRect(),kids=[...$('hudL').children].filter(k=>!k.hidden&&getComputedStyle(k).display!=='none').map(k=>k.id||k.className);
   const lv=$('b-leave').getBoundingClientRect();
   return{pct:Math.round(h.height/innerHeight*100),aboveBar:h.bottom<=m.top+1,coachClear:!cr||cr.bottom<=h.top+1||cr.right<=h.left+1,timerFirst:kids.indexOf('timer')<kids.indexOf('seatCard'),leaveSmaller:lv.width*lv.height<s.width*s.height&&!!($('dur').compareDocumentPosition($('b-leave'))&Node.DOCUMENT_POSITION_FOLLOWING)}});
@@ -107,7 +109,7 @@ if(on('d')){const {ctx,p,errs}=await open({}, {clock:true});
   await ff(p,2);s=await st(p);ok('d: the invitation is still there 2 minutes later',s.reward,JSON.stringify(s));await p.screenshot({path:path.join(OUT,'invitation.png')});
   ok('d: its main button starts the third session',await tap(p,'#rwAgain')&&(await W(1000),s=await st(p),s.phase==='focus'&&s.mode===25&&!s.reward),JSON.stringify(s));
   ok('d: no script errors, no browser dialogs',!errs.length,errs.join(' | '));await ctx.close()}
-const unfold=async p=>{if(await p.evaluate(()=>document.getElementById('hudL').classList.contains('min')))await tap(p,'#timer');await W(600)};
+const unfold=async p=>{if(await p.evaluate(()=>document.getElementById('hudL').classList.contains('min')))await tap(p,(await st(p)).phase==='focus'||(await st(p)).phase==='exam'?'#m-go':'#b-sess');await W(600)};
 if(on('e')||on('f')){const {ctx,p,errs}=await open({}, {clock:true,viewport:{width:390,height:664}});
  if(on('e')){
   await begin(p);await unfold(p);await p.clock.fastForward(20e3);await W(300);
@@ -121,27 +123,26 @@ if(on('e')||on('f')){const {ctx,p,errs}=await open({}, {clock:true,viewport:{wid
   await p.evaluate(()=>{document.getElementById('reward').hidden=true})}
  if(on('f')){
   await begin(p);await ff(p,5);
-  ok('f: 立つ in the bottom bar can be tapped during a session',await tap(p,'#m-out'));await W(700);let s=await st(p);
+  ok('f: 町 in the bottom bar can be tapped during a session',await tap(p,'#m-town'));await W(700);let s=await st(p);
   ok('f: どこへ行く？ says the session is recorded with 5分 and ended',/どこへ行く/.test(s.bcard)&&/5分で記録しておわります/.test(s.bcard)&&s.phase==='focus',JSON.stringify(s));await p.screenshot({path:path.join(OUT,'whereto.png')});
   const n0=s.n;ok('f: 席を変える works in one tap (no extra step)',await tap(p,'#bcard [data-w="seat"]')&&(await W(1200),s=await st(p),s.phase==='idle'&&s.n===n0+1&&s.lastMin===5&&s.seat===-1),JSON.stringify(s));
   await p.evaluate(()=>{document.getElementById('reward').hidden=true});await tap(p,'#b-quick');await W(2500);
-  ok('f: without a running session the sheet has no such line',await tap(p,'#m-out')&&(await W(600),s=await st(p),/どこへ行く/.test(s.bcard)&&!/おわります/.test(s.bcard)),JSON.stringify(s));
-  /* my home: 立つ has no sheet, so the toast right after says it */
+  ok('f: without a running session the sheet has no such line',await tap(p,'#m-town')&&(await W(600),s=await st(p),/どこへ行く/.test(s.bcard)&&!/おわります/.test(s.bcard)),JSON.stringify(s));
   await tap(p,'#bcard [data-w="home"]');await p.waitForFunction(()=>JSON.parse(localStorage.getItem('focusfamily.v1.prefs')).mine===true,null,{timeout:20e3}).catch(()=>{});await W(6000);await p.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));
-  ok('f: home: タイマー sits at the desk and はじめる is tappable',await tap(p,'#m-timer')&&(await W(1200),(await hit(p,'#b-start')).ok)&&await tap(p,'#b-start'));await W(800);await ff(p,2);
-  ok('f: home: 立つ ends and says 2分を記録して',await tap(p,'#m-out')&&(await W(200),/2分を記録して集中をおわりました/.test(await p.evaluate(()=>document.getElementById('msg').textContent)))&&(s=await st(p),s.phase==='idle'&&s.lastMin===2),JSON.stringify(s))}
+  ok('f: home: the middle button sits at the desk and はじめる is tappable',await tap(p,'#m-go')&&(await W(1200),(await hit(p,'#b-start')).ok)&&await tap(p,'#b-start'));await W(800);await ff(p,2);
+  ok('f: home: 町 says first that the session ends, 町へ出る ends it and says 2分を記録して',await tap(p,'#m-town')&&(await W(500),/2分で記録しておわります/.test((await st(p)).bcard))&&await tap(p,'#bcard [data-w=out]')&&(await W(200),/2分を記録して集中をおわりました/.test(await p.evaluate(()=>document.getElementById('msg').textContent)))&&(s=await st(p),s.phase==='idle'&&s.lastMin===2),JSON.stringify(s))}
  ok('e/f: no script errors, no browser dialogs',!errs.length,errs.join(' | '));await ctx.close()}
 const nav=p=>p.evaluate(()=>{const $=x=>document.getElementById(x);return{app:true,hash:location.hash,dlg:[...document.querySelectorAll('dialog[open]')].map(d=>d.id).join(),sheets:['bcard','friends','places','drawer','reward','chatP','spkP','prof'].filter(i=>!$(i).hidden).join(),setup:!$('hudL').hidden&&!$('setup').hidden,room:document.body.classList.contains('inroom')}}).catch(()=>({app:false,url:p.url()}));
 const goBack=async p=>{await p.goBack({timeout:5000}).catch(()=>null);await W(800);return nav(p)};
 if(on('g')){const {ctx,p,errs}=await open({});const s=()=>nav(p),back=()=>goBack(p);const clean=x=>x.app&&x.hash==='#room'&&x.room&&!x.dlg&&!x.sheets&&!x.setup;let x;
-  ok('g: store dialog opens',await tap(p,'#m-store')&&(await W(800),(await s()).dlg==='shop'));x=await back();ok('g: Back closes the store dialog and stays in the room',clean(x),JSON.stringify(x));
+  ok('g: store dialog opens',await more(p,'store')&&(await W(800),(await s()).dlg==='shop'));x=await back();ok('g: Back closes the store dialog and stays in the room',clean(x),JSON.stringify(x));
   ok('g: その他 opens',await tap(p,'#b-info')&&(await W(600),(await s()).sheets==='drawer'));x=await back();ok('g: Back closes その他',clean(x),JSON.stringify(x));
-  ok('g: どこへ行く？ opens',await tap(p,'#m-out')&&(await W(600),(await s()).sheets==='bcard'));x=await back();ok('g: Back closes どこへ行く？ and the seat is kept',clean(x)&&await p.evaluate(()=>JSON.parse(localStorage.getItem('focusfamily.v1.prefs')).seat)===5,JSON.stringify(x));
+  ok('g: どこへ行く？ opens',await tap(p,'#m-town')&&(await W(600),(await s()).sheets==='bcard'));x=await back();ok('g: Back closes どこへ行く？ and the seat is kept',clean(x)&&await p.evaluate(()=>JSON.parse(localStorage.getItem('focusfamily.v1.prefs')).seat)===5,JSON.stringify(x));
   ok('g: timer setup opens',await tap(p,'#b-sess')&&(await W(600),(await s()).setup));x=await back();ok('g: Back closes the timer setup sheet',clean(x),JSON.stringify(x));
-  await tap(p,'#b-info');await W(600);ok('g: その他 → きろく goes to the records page',await tap(p,'#drawer [data-go="#log"]')&&(await W(800),x=await s(),x.hash==='#log'&&!x.room),JSON.stringify(x));
+  ok('g: きろく goes to the records page',await tap(p,'#m-log')&&(await W(800),x=await s(),x.hash==='#log'&&!x.room),JSON.stringify(x));
   x=await back();ok('g: Back from きろく returns to the room',clean(x),JSON.stringify(x));
   await p.evaluate(()=>{location.hash='#exam'});await W(700);x=await s();ok('g: a page change right after still works',x.hash==='#exam',JSON.stringify(x));x=await back();ok('g: and Back returns to the room again',clean(x),JSON.stringify(x));
-  await tap(p,'#m-quest');await W(700);await p.evaluate(()=>document.querySelector('dialog[open] .close')?.click());await W(500);x=await s();ok('g: a dialog closed with its own button',clean(x),JSON.stringify(x));
+  await more(p,'quest');await W(700);await p.evaluate(()=>document.querySelector('dialog[open] .close')?.click());await W(500);x=await s();ok('g: a dialog closed with its own button',clean(x),JSON.stringify(x));
   x=await back();ok('g: then Back is not a dead press (it leaves, as it would without a sheet)',!x.app,JSON.stringify(x));
   ok('g: no script errors',!errs.length,errs.join(' | '));await ctx.close();
   /* first visit: the character creator must not be skipped with Back, and Back must not be trapped */
@@ -153,7 +154,7 @@ const T=p=>p.evaluate(()=>{const $=x=>document.getElementById(x);return{...JSON.
 const prefsOf=p=>p.evaluate(()=>JSON.parse(localStorage.getItem('focusfamily.v1.prefs')));
 /* start a session from wherever the timer panel is (folded, setup closed, invitation open) */
 const begin2=async p=>{await p.evaluate(()=>{document.getElementById('reward').hidden=true});const v=i=>p.evaluate(i=>{const e=document.getElementById(i);return !!e&&!e.hidden&&e.getBoundingClientRect().width>0},i);
-  if(!await v('b-start')){if(await v('b-sess'))await tap(p,'#b-sess');else await tap(p,'#m-timer');await W(800)}const r=await tap(p,'#b-start');await W(900);return r&&(await st(p)).phase==='focus'};
+  if(!await v('b-start')){if(await v('b-sess'))await tap(p,'#b-sess');else await tap(p,'#m-go');await W(800)}const r=await tap(p,'#b-start');await W(900);return r&&(await st(p)).phase==='focus'};
 const toPage=async(p,h)=>{await p.evaluate(h=>{document.getElementById('reward').hidden=true;location.hash=h},h);await W(700)};
 if(on('h')){const {ctx,p,errs}=await open({...QUIET,dim:true},{clock:true,stub:true});
   let x=await T(p);ok('h: nothing asks for notification permission on load',x.ask===0,JSON.stringify(x));
@@ -331,11 +332,12 @@ if(on('p')){const V={clock:true,stub:true,viewport:{width:390,height:664}},acs=a
   {const {ctx,p}=await open(QUIET,V);await p.evaluate(()=>{location.hash='#exam'});await W(900);ok('p: 本番モード can be started',await tap(p,'#b-honban'));await W(900);const a=await acs(p);ok('p: exam mode opens it too',(await st(p)).phase==='exam'&&a.length===1&&a[0].tap,JSON.stringify(a));await ctx.close()}
   {const {ctx,p}=await open({...QUIET,endSnd:false},V);await begin(p);await ff(p,26);const a=await acs(p);ok('p: おわりの音 off: no sound engine at all',(await st(p)).phase==='break'&&a.length===0,JSON.stringify(a));await ctx.close()}}
 if(on('q')){const V={clock:true,stub:true,viewport:{width:390,height:664}},vis=(p,i)=>p.evaluate(i=>{const e=document.getElementById(i);return !e.hidden&&e.getBoundingClientRect().height>0},i);
-  {const {ctx,p,errs}=await open(QUIET,V);await begin(p);await tap(p,'#b-places');await W(600);const o1=await vis(p,'places');await ff(p,1);ok('q: 場所 opens during a session and stays open',o1&&await vis(p,'places'));
-   await tap(p,'#m-timer');await W(700);ok('q: タイマー then shows the running timer',!await vis(p,'places')&&await vis(p,'timer')&&(await hit(p,'#b-end')).ok);
-   await ff(p,25);ok('q: the session ended with the card',(await st(p)).reward);await tap(p,'#m-timer');await W(700);ok('q: タイマー closes the reward card',!(await st(p)).reward&&await vis(p,'timer'));
-   await tap(p,'#b-places');await W(600);const o2=await vis(p,'places');await ff(p,1);ok('q: 場所 stays open during a break',o2&&await vis(p,'places'));
+  {const {ctx,p,errs}=await open(QUIET,V);await begin(p);await tap(p,'#placeChip');await W(600);const o1=await vis(p,'places');await ff(p,1);ok('q: 場所 opens during a session and stays open',o1&&await vis(p,'places'));
+   await tap(p,'#m-go');await W(700);ok('q: the time in the bar then shows the running timer',!await vis(p,'places')&&await vis(p,'timer')&&(await hit(p,'#b-end')).ok);
+   await ff(p,25);ok('q: the session ended with the card',(await st(p)).reward);await tap(p,'#rwRest');await W(500);
+   await tap(p,'#placeChip');await W(600);const o2=await vis(p,'places');await ff(p,1);ok('q: 場所 stays open during a break',o2&&await vis(p,'places'));
    await tap(p,'#places [data-k="m:class"]');await W(700);ok('q: choosing a building there opens its card',await vis(p,'bcard')&&!await vis(p,'places'));await tap(p,'#bcard .x');
+   ok('q: つづける in the bar ends the break and starts the next session',await tap(p,'#m-go')&&(await W(900),(await st(p)).phase==='focus'));
    ok('q: no script errors',!errs.length,errs.join(' | '));await ctx.close()}
   {const {ctx,p,errs}=await open(QUIET,V);await tap(p,'#b-sess');await W(900);const box=()=>p.evaluate(()=>{const e=document.querySelector('#hudL .grab'),r=e&&e.getBoundingClientRect();return r&&r.width?{x:r.left+r.width/2,y:r.top+r.height/2}:null});const g=await box();ok('q: the timer sheet has a handle',!!g);
    if(g){const c=await ctx.newCDPSession(p),drag=async(dy)=>{await c.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:g.x,y:g.y}]});for(let i=1;i<=6;i++)await c.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:g.x,y:g.y+dy*i/6}]});await c.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await W(800)};

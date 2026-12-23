@@ -186,7 +186,7 @@ await part("b", async () => {
 		await v.p.evaluate(() => { document.querySelector("#b-friends").click(); document.querySelector("#b-info").click(); });
 		await wait(600);
 		await look("drawer");
-		await v.p.evaluate(() => { document.querySelector("#b-info").click(); document.querySelector("#m-store").click(); });
+		await v.p.evaluate(() => { document.querySelector("#b-info").click(); document.querySelector("#drawer [data-go=store]").click(); });
 		await wait(900);
 		await look("store");
 		ok(`b: ${w}x${h} over no button`, !Object.keys(hits).length, hits);
@@ -252,24 +252,20 @@ await part("c", async () => {
 	}
 });
 
-/* d: the timer in the town */
+/* d: はじめる in the town: a free seat in the last used room, with the timer sheet open; the second tap starts */
 await part("d", async () => {
 	const v = await open({...TOWN, map: "class"}, 360, 640);
-	await v.tap("#m-timer");
-	await v.until(() => !document.querySelector("#hudL").hidden && document.querySelector("#b-start").getClientRects().length, null, 8000, "the timer sheet");
-	await wait(500);
-	const room = await v.p.evaluate(() => document.querySelector("#b-start").textContent);
-	ok("d: the main button names the room", /で\u200b?はじめる$/.test(room) && room.length > 6, room);
+	await v.tap("#m-go");
+	await v.until(() => !document.querySelector("#hudL").hidden && document.querySelector("#b-start").getClientRects().length && !document.querySelector("#travel").offsetParent, null, 90000, "the timer sheet");
+	await wait(900);
+	ok("d: one orange button: while the sheet has its own, the one in the bar is cream", await v.p.evaluate(() => document.querySelector("#menu").classList.contains("quiet")));
 	await shot(v, "town-timer-360");
 	await v.p.evaluate(() => document.querySelector("#b-other").scrollIntoView({block: "center"}));
 	await v.tap("#b-other");
 	await v.until(() => !document.querySelector("#places").hidden, null, 8000, "the places");
 	ok("d: the other link opens the places", true);
 	await wait(400);
-	await v.p.evaluate(() => (document.querySelector("#places").hidden = true));
-	await v.tap("#m-timer");
-	await wait(500);
-	await v.tap("#b-start");
+	await v.tap("#m-go");
 	await v.until(() => JSON.parse(localStorage.getItem("focusfamily.v1.timer") || "{}").phase === "focus", null, 90000, "the session runs");
 	const p = await v.p.evaluate(() => JSON.parse(localStorage.getItem("focusfamily.v1.prefs")));
 	ok("d: in that room, on a seat", p.map === "class" && !p.city && p.seat >= 0, [p.map, p.city, p.seat]);
@@ -324,16 +320,16 @@ await part("f", async () => {
 		await v.p.evaluate(() => document.querySelector("#b-info").click());
 		await wait(600);
 		await out("more");
-		const cd = await v.p.evaluate(() => { const e = document.querySelector("#cdcard .btn"), g = document.createRange(); if (!e) return "no button"; g.selectNodeContents(e); return new Set([...g.getClientRects()].map(q => q.top | 0)).size; });
-		ok(`f: ${w} 受験日を入れる stands in one line`, cd === 1, cd);
-		await v.p.evaluate(() => { document.querySelector("#b-info").click(); document.querySelector("#m-quest").click(); });
+		const tl = await v.p.evaluate(() => [...document.querySelectorAll("#drawer .more b")].filter(e => { const r = e.getBoundingClientRect(), q = document.createRange(); q.selectNodeContents(e); return new Set([...q.getClientRects()].map(x => x.top | 0)).size !== 1 || r.left < 0 || r.right > innerWidth; }).map(e => e.textContent));
+		ok(`f: ${w} every name in その他 stands in one line`, !tl.length, tl);
+		await v.p.evaluate(() => { document.querySelector("#b-info").click(); document.querySelector("#drawer [data-go=quest]").click(); });
 		await wait(600);
 		ok(`f: ${w} the title has the focus, not the close button`, await v.p.evaluate(() => document.activeElement?.tagName === "H2"), await v.p.evaluate(() => document.activeElement?.className));
 		await out("quests");
 		await v.p.evaluate(() => { document.querySelector("#quests").close(); document.querySelector("#b-sess").click(); });
 		await wait(600);
 		await out("timer");
-		await v.p.evaluate(() => { document.querySelector("#b-setBack").click(); document.querySelector("#b-places").click(); });
+		await v.p.evaluate(() => { document.querySelector("#b-setBack").click(); document.querySelector("#placeChip").click(); });
 		await wait(700);
 		await out("places");
 		const tn = await v.p.evaluate(() => { const e = document.querySelector('#places [data-k="m:train"] b'), g = document.createRange(), n = [...e.childNodes].filter(x => x.nodeType === 3 && x.textContent.trim()); return n.map(x => { g.selectNodeContents(x); return new Set([...g.getClientRects()].map(q => q.top | 0)).size; }); });
@@ -428,13 +424,13 @@ await part("h", async () => {
 await part("i", async () => {
 	for (const [w, h] of [[390, 664], [320, 568]]) {
 		const v = await open({...ROOM, nick: "てくてくゆず", nickAuto: true}, w, h);
-		await v.tap("#b-info");
+		await v.tap("#placeChip");
 		await wait(600);
 		await v.p.evaluate(() => document.querySelector("#people button").scrollIntoView({block: "center"}));
 		await wait(300);
 		await v.tap("#people button");
 		await wait(700);
-		if (await seen(v, "#drawer")) await v.tap("#b-info");
+		if (await seen(v, "#places")) await v.tap("#placeChip");
 		await wait(700);
 		const y = await v.p.evaluate(async () => {
 			const p = document.querySelector("#prof");

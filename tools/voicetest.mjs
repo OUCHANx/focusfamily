@@ -424,7 +424,7 @@ await part("i", async () => {
 });
 /* j: on the first visit an answer from the server is seen although the coach is there */
 await part("j", async () => {
-	const v = await open({...ROOM, onboarded: false, seat: 5, day1: new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10)}, 390, 664);
+	const v = await open(ROOM, 390, 664, {arg: {prefs: {...ROOM, onboarded: false, day1: new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10)}}});
 	await v.until(() => !document.querySelector("#coach").hidden, null, 8000, "the coach");
 	for (const k of ["m_taken", "m_net"]) {
 		await say(v, k);
@@ -445,7 +445,7 @@ await part("k", async () => {
 	await v.until(() => !!document.querySelector("#friends .qrbox summary"), null, 10000, "the invitation");
 	await v.p.evaluate(() => document.querySelector("#friends .qrbox summary").click());
 	await v.until(() => /コードを出せません/.test(document.querySelector("#friends .qrbox").innerText), null, 8000, "a line that says why");
-	ok("k: no empty box, the link is there", !(await seen(v, "#friends .qrpic")) && (await seen(v, "#friends .qrbox input")));
+	ok("k: no empty box, the link is there", !(await seen(v, "#friends .qrpic")) && (await seen(v, "#friends .qrbox input")) && !/カメラをむける/.test(await v.text("#friends .qrbox")));
 	await shot(v, "code-offline");
 	end(v, "k");
 });

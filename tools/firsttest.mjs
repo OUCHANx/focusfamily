@@ -427,7 +427,7 @@ await part("l", async () => {
 });
 /* m: a returning student sees the names of the buildings, none under a chip */
 await part("m", async () => {
-	for (const [w, h, min] of [[390, 844, 4], [390, 664, 4], [320, 568, 3], [844, 390, 6], [1280, 800, 11]]) {
+	for (const [w, h, min] of [[390, 844, 4], [390, 664, 4], [320, 568, 3], [844, 390, 6], [1280, 800, 12]]) {
 		const v = await open({prefs: {...ROOM, city: true, seat: -1}, sessions: DONE}, {w, h});
 		await town(v);
 		await wait(2500);

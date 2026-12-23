@@ -4100,11 +4100,83 @@ dialog.cc .acts{
 .reward .rglow,.reward .rfoot{
 	flex:none
 }
+.stage .reward .rglow{
+	margin-bottom:var(--space-3)
+}
 .reward .rbody{
 	flex:0 1 auto;
 	min-height:0;
 	overflow-y:auto;
 	overscroll-behavior:contain
+}
+/* a low phone: a smaller picture, the subject beside the minutes, both answers in one row, so that the first reward fits without scrolling */
+@media (max-height:700px){
+	.stage .reward{
+		padding-block:var(--space-4)
+	}
+	.stage .reward .rglow{
+		width:var(--space-7);
+		height:var(--space-7);
+		margin-top:0
+	}
+	.reward .rfx-rays{
+		inset:calc(-1*var(--space-3));
+		width:calc(var(--space-7) + 2*var(--space-3));
+		height:calc(var(--space-7) + 2*var(--space-3))
+	}
+	.reward .rfx-sp{
+		inset:var(--space-2);
+		width:var(--space-6);
+		height:var(--space-6)
+	}
+	.reward .rm,.reward .rs{
+		display:inline-block;
+		margin:0 var(--space-1);
+		vertical-align:middle
+	}
+	.reward .rm b{
+		font-size:var(--fs-7)
+	}
+	.stage .reward .rg{
+		margin:var(--space-1) 0
+	}
+	.reward .racts .btn{
+		padding-inline:var(--space-2)
+	}
+}
+@media (max-height:600px){
+	.stage .reward .rglow{
+		display:none
+	}
+	.stage .reward .rt{
+		margin-inline:var(--hit)
+	}
+}
+/* a phone on its side: wide and flat, everything under the text in one row */
+@media (max-height:500px){
+	.stage .reward{
+		width:min(560px,88%);
+		padding-block:var(--space-3)
+	}
+	.reward .rfoot{
+		display:flex;
+		align-items:center;
+		gap:var(--space-3);
+		margin-top:var(--space-2)
+	}
+	.reward .racts{
+		flex:1;
+		margin-top:0
+	}
+	.reward .rlink{
+		margin-top:0
+	}
+	.reward .rm b{
+		font-size:var(--fs-6)
+	}
+	.reward .rwhy{
+		margin-top:0
+	}
 }
 .reward .rlink{
 	margin-top:var(--space-2);
@@ -7884,8 +7956,14 @@ const Float = (() => {
 		q = 0;
 		if (!st || !shown(st)) return;
 		Coach.sync();
+		/* measuring lets go of the heights for a moment, which would throw every scrolled panel back to its top */
+		const at = [...PANELS, ...SHEETS]
+			.map($)
+			.filter(e => shown(e) && e.scrollTop)
+			.map(e => [e, e.scrollTop]);
 		panels();
 		Coach.place();
+		for (const [e, y] of at) if (e.scrollTop !== y) e.scrollTop = y;
 		Toast.place();
 		if ([...PANELS, ...SHEETS].some(id => shown($(id)))) Hint.hide();
 	};
@@ -11921,20 +11999,19 @@ const Invite = {
 	},
 	/* the code is drawn when it is opened for the first time */
 	box: url =>
-		`<details class="qrbox" data-u="${esc(url)}"><summary>${esc(t("invQr"))}</summary><div class="qrpic" aria-busy="true"></div><p>${esc(t("invQrHelp"))}</p><input readonly value="${esc(url)}" aria-label="${esc(t("invLink"))}"></details>`,
+		`<details class="qrbox" data-u="${esc(url)}"><summary>${esc(t("invQr"))}</summary><div class="qrpic" aria-busy="true"></div><p>${esc(t("invQrHelp"))}</p><p class="qrno" hidden>${esc(t("invQrNo"))}</p><input readonly value="${esc(url)}" aria-label="${esc(t("invLink"))}"></details>`,
 	async draw(d) {
 		const h = d.querySelector(".qrpic");
 		if (h.firstChild) return;
 		try {
 			const {qrSVG} = await import("./js/qr.js");
 			h.innerHTML = qrSVG(d.dataset.u, t("invQrAria"));
-			h.hidden = false;
-			d.querySelector(".qrno")?.remove();
+			h.hidden = h.nextElementSibling.hidden = false;
+			d.querySelector(".qrno").hidden = true;
 		} catch (e) {
 			/* not loaded yet and no connection: the link below still works, and the code is tried again at the next opening */
-			h.hidden = true;
-			if (!d.querySelector(".qrno"))
-				h.insertAdjacentHTML("afterend", `<p class="qrno">${esc(t("invQrNo"))}</p>`);
+			h.hidden = h.nextElementSibling.hidden = true;
+			d.querySelector(".qrno").hidden = false;
 		}
 		h.removeAttribute("aria-busy");
 		d.scrollIntoView({block: "nearest"});
@@ -16943,6 +17020,14 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 	let safe = null,
 		safeAt = -1e9;
 	const EDGE = 12,
+		STAY = [
+			[0, true],
+			[0, false]
+		],
+		ROAM = [0, 0.2, -0.2, 0.4, -0.4].flatMap(d => [
+			[d, true],
+			[d, false]
+		]),
 		safeFrame = (w, h) => {
 			const n = performance.now();
 			if (safe && n - safeAt < 250 && safe.w === w && safe.h === h) return safe;
@@ -17015,16 +17100,19 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 		if (CITY) pos.sort((a, c) => a.z - c.z);
 		for (const q of pos) {
 			const {w, h} = q,
-				x = Math.max(EDGE + w / 2, Math.min(W - EDGE - w / 2, q.px)),
+				x0 = Math.max(EDGE + w / 2, Math.min(W - EDGE - w / 2, q.px)),
 				high = Math.max(F.top + h, q.py - 3 * h),
-				low = Math.min(F.end, Math.max(q.py + h + 14, q.foot)),
+				low = Math.min(F.end, Math.max(q.py + h + 14, q.foot + 1.5 * h)),
 				y0 = Math.min(Math.max(q.py, F.top + h), F.end);
+			let x = x0,
+				y = NaN;
 			const stop = y =>
 				F.solid.find(s => x + w / 2 > s.l && x - w / 2 < s.r && y > s.t && y - h < s.b) ||
 				(CITY && done.find(s => x + w / 2 > s.l && x - w / 2 < s.r && y > s.t && y - h < s.b));
-			let y = NaN;
-			if (Math.abs(x - q.px) <= w / 2 + EDGE)
-				for (const up of [true, false]) {
+			/* straight above or below first, then a little to the side */
+			if (Math.abs(x0 - q.px) <= w / 2 + EDGE)
+				for (const [dx, up] of q.foot < 0 ? STAY : ROAM) {
+					x = Math.max(EDGE + w / 2, Math.min(W - EDGE - w / 2, x0 + dx * w));
 					let at = y0,
 						hit;
 					for (let n = 0; n < 9 && at >= high && at <= low && (hit = stop(at)); n++)

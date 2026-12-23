@@ -6490,6 +6490,7 @@ dialog.shopd[open]{
     <div class="hud tright"><button type="button" class="round" id="b-spk" aria-label="スピーカー（曲と環境音）" aria-expanded="false"><span data-ic="speaker"></span></button><button type="button" class="round" id="b-chat" aria-label="部屋のチャット" aria-expanded="false" hidden><span data-ic="chat"></span><i class="dot" id="chatDot" hidden></i></button><button type="button" class="round" id="b-friends" aria-label="友だちとグループ"><span data-ic="friends"></span><i class="dot" id="frDot" hidden></i></button></div>
     <section class="chatp" id="chatP" hidden tabindex="-1" aria-label="部屋のチャット"></section>
     <section class="chatp spkp" id="spkP" hidden aria-labelledby="spkH"></section>
+    <p class="netchip" id="netChip" role="status" hidden></p>
     <div class="hudL" id="hudL" hidden></div>
     <div class="menu" id="menu"><button type="button" id="m-out"><span data-ic="door"></span><b></b></button><button type="button" id="b-places"><span data-ic="places"></span><b data-i="mnPlaces">場所</b></button><button type="button" id="m-quest"><span data-ic="quest"></span><b data-i="mnQuest">クエスト</b><i class="dot" id="qDot" hidden></i></button><button type="button" id="m-store"><span data-ic="store"></span><b data-i="mnStore">ストア</b></button><button type="button" id="m-timer"><span data-ic="timer"></span><b data-i="mnTimer">タイマー</b></button><button type="button" id="b-info" aria-label="その他"><span data-ic="more"></span><b data-i="mnMore">その他</b></button></div>
     <div class="drawer" id="drawer" hidden></div>
@@ -6877,7 +6878,6 @@ const I18N = {
 		anaHelp:
 			"開いた日、集中した時間、使った機能だけを送ります。名前・メール・位置情報は送りません。アプリを良くするためだけに使います。",
 		testerL: "参加番号（運営から番号をもらった人だけ）",
-		m_net: "通信できませんでした。少し待ってからもう一度どうぞ。",
 		m_recover: "前回の集中は、画面が閉じる前までを記録しました。",
 		m_exam: "本番モードをはじめました。最初は「{name}」です。",
 		m_examEnd: "本番モードがすべておわりました。おつかれさまでした。",
@@ -7700,7 +7700,6 @@ const I18N = {
 		anaHelp:
 			"Only the days you open the app, focus minutes and features used. No name, email or location. Used only to improve the app.",
 		testerL: "Tester code (filled in from your invite link)",
-		m_net: "Couldn't reach the server. Please try again shortly.",
 		m_recover: "Your last session was recorded up to its last save.",
 		m_exam: "Exam mode started. First: {name}.",
 		m_examEnd: "Exam mode finished. Well done.",
@@ -8958,8 +8957,7 @@ const track = (name, props = {}) => {
 	const q = store.get("evq", []);
 	if (q.length > 500) q.splice(0, 100);
 	q.push({name, props, at: new Date().toISOString()});
-	store.set("evq", q);
-	Presence.flush?.();
+	store.set("evq", q); /* Presence sends them once a minute */
 };
 
 /* ================= timer ================= */
@@ -9097,7 +9095,7 @@ const Slot = {
 /* one message at a time: a new one replaces the old. While a session runs, only messages about it and answers to the student's own tap appear; the others wait until it is over */
 const Toast = {
 	ABOUT: new Set(
-		"m_start m_again m_pause m_pauseOver m_pauseOver0 m_break m_done m_short m_breakEnd m_back m_recover m_awayGo m_exam m_examEnd m_examStop m_moveExam m_homeBusy m_strictEnd m_strictEnd0 examNext coachDone hm_stoodRec hm_stood0 m_seatMoved m_seatMovedOn m_seatGone m_seatGoneOn m_soloNo".split(
+		"m_start m_again m_pause m_pauseOver m_pauseOver0 m_break m_done m_short m_breakEnd m_back m_recover m_awayGo m_exam m_examEnd m_examStop m_moveExam m_homeBusy m_strictEnd m_strictEnd0 examNext coachDone hm_stoodRec hm_stood0 m_seatMoved m_seatMovedOn m_seatGone m_seatGoneOn m_soloNo m_roomMoved m_elsewhere2 m_clock".split(
 			" "
 		)
 	),
@@ -9331,6 +9329,7 @@ function finish(complete, o = {}) {
 	const cap = (S.mode ? target() : MAX_WATCH) * 60e3,
 		m = Math.floor(Math.min(S.acc + Math.max(0, at - S.seg), cap) / 60e3);
 	if (m >= 1 && !S.strictFail) {
+		Boost.settle(at);
 		const boost = Math.min(S.fm || 0, m),
 			gain = m + boost + (complete ? 10 : 0),
 			sn = S.subjName;
@@ -9644,7 +9643,7 @@ function stopExam() {
 	track("exam_end", {done: false});
 }
 function check() {
-	if (askHold) return;
+	if (askHold || Clock.hold()) return;
 	if (S.phase === "focus" && P.strict && S.hiddenAt && now() - S.hiddenAt > 15e3) {
 		if (!document.hidden) strictEnd();
 		return;
@@ -10028,14 +10027,7 @@ async function beginAt(id) {
 	quickAfter = false;
 	await switchMap(id);
 	if (P.map !== id || !inRoom()) return;
-	/* somebody else may take the same seat in the same second */
-	for (let n = 0; n < 3 && P.seat < 0; n++) {
-		const i = freeSeat();
-		if (i < 0) break;
-		await sit(i);
-	}
-	if (P.seat < 0) msg("m_full");
-	else await begin();
+	if (P.seat >= 0 || autoSeat()) await begin();
 }
 if (matchMedia("(pointer:fine)").matches) $("b-start").title = t("kbdTip");
 $("b-start").onclick = () => (P.city ? beginAt(lastRoom()) : begin());
@@ -10097,7 +10089,7 @@ document.addEventListener("visibilitychange", () => {
 			saveS();
 		}
 		loop();
-		Presence.push();
+		Presence.hide();
 		return;
 	}
 	if (S.hiddenAt) {
@@ -10110,7 +10102,7 @@ document.addEventListener("visibilitychange", () => {
 			S.hiddenAt = now() - away;
 			strictEnd();
 			loop();
-			Presence.push();
+			Presence.show();
 			return;
 		}
 		/* よそ見 counts only when the screen wake lock was held at the moment the page was hidden: then leaving was the student's own act. A phone that locked by itself (no lock held, or no wake lock in this browser) is not よそ見. */
@@ -10122,7 +10114,7 @@ document.addEventListener("visibilitychange", () => {
 		saveS();
 	}
 	loop();
-	Presence.push();
+	Presence.show();
 	wake();
 	sayBack();
 });
@@ -10130,6 +10122,7 @@ document.addEventListener("visibilitychange", () => {
 let idleT = 0;
 function wake() {
 	$("sleep").hidden = true;
+	Presence.touchAt = performance.now();
 	clearTimeout(idleT);
 	idleT = setTimeout(() => {
 		if (P.dim && myPhase() === "focus" && !document.hidden && !askHold) $("sleep").hidden = false;
@@ -10139,28 +10132,235 @@ for (const ev of ["pointerdown", "keydown", "wheel"]) addEventListener(ev, wake,
 $("sleep").addEventListener("click", wake);
 $("sleep").addEventListener("keydown", wake);
 
-/* ================= presence: BroadcastChannel now, Supabase Realtime in stage 2 ================= */
-/* presence: BroadcastChannel between tabs (preview) or Supabase Realtime (config.js present) */
+/* ================= the live room: seat, people, chat, gifts and head counts =================
+   What the student does happens on this device at once; Presence tells the server in the background and tries again when that fails.
+   With schema12.sql (New) one call, tick, keeps the seat until the planned end and brings what changed in the own room;
+   with an older database (Old) the same answers are put together from the functions it has. Without config.js tabs of one browser see each other. */
 const CFG = window.FOCUSFAMILY_CONFIG || window.TOMOSHIBI_CONFIG || {};
+Object.assign(I18N.ja, {
+	fr_gone: "この人には、いま申請できません。",
+	m_roomMoved: "この部屋には座れる席がなかったので、となりの部屋の席に移りました。",
+	m_noChairSolo: "空いている席は、となりの人のひとり札で空けてあります。ほかの場所をえらんでください。",
+	m_elsewhere: "べつの画面でこのアプリを使っています。この画面で部屋に入るには、席をえらんでください。",
+	m_elsewhere2: "べつの画面でもこのアプリを使っています。ほかの人には、そちらの席が見えています。",
+	m_moveLimit: "部屋をたくさん移ったので、少しのあいだ、ほかの人は見えません。",
+	m_clock: "この端末の時計が変わったので、タイマーを合わせました。",
+	m_boostLate: "友だちといっしょに集中した分、あかりを{n}たしました。",
+	seatTaken: "使用中です。"
+});
+const SUPABASE_JS = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm",
+	NET_LIMIT = 8e3;
+/* every request to the server ends after 8 seconds at the latest, also loading the library for it */
+const netEnd = p =>
+	Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error("no answer in time")), NET_LIMIT))]);
+const netFetch = (url, o = {}) => {
+	const c = new AbortController(),
+		stop = () => c.abort();
+	setTimeout(stop, NET_LIMIT);
+	if (o.signal?.aborted) stop();
+	else o.signal?.addEventListener("abort", stop);
+	return fetch(url, {...o, signal: c.signal});
+};
+/* functions of schema12.sql */
+const New = {
+	enter: x =>
+		Presence.call("enter_room", {
+			p_map: x.map,
+			p_n: x.n,
+			p_seat: x.seat,
+			p_solo: x.solo,
+			p_name: x.name,
+			p_color: x.color
+		}),
+	tick: x =>
+		Presence.call("tick", {
+			p_room: x.room,
+			p_rev: x.rev,
+			p_msg: x.msg,
+			p_gift: x.gift,
+			p_phase: x.phase ?? null,
+			p_subject: x.subject ?? null,
+			p_ago: x.ago ?? null,
+			p_left: x.left ?? null,
+			p_solo: x.solo ?? null,
+			p_name: x.name,
+			p_color: x.color,
+			p_music: x.music,
+			p_scope: x.scope || null
+		}),
+	counts: () => Presence.call("room_counts"),
+	card: tok => Presence.call("seat_card", {p_tok: tok}),
+	gift: tok => Presence.call("gift_to", {p_tok: tok}),
+	ask: tok => Presence.call("friend_by", {p_tok: tok}),
+	block: r => Presence.call("block_by", {p_tok: null, p_msg: r.id})
+};
+/* the same answers from a database without schema12.sql */
+const Old = {
+	music: null,
+	rows: async room =>
+		Presence.ok(
+			await Presence.sb
+				.from("seat_claims")
+				.select("*")
+				.eq("room_id", room)
+				.gt("updated_at", new Date(Date.now() - 90e3).toISOString())
+		) || [],
+	async enter(x) {
+		let room = x.same || null,
+			note;
+		if (!room && x.n) {
+			const r = await Presence.call("join_room_n", {p_map: x.map, p_n: x.n});
+			if (String(r).startsWith(x.map + "-")) room = r;
+			else note = r === "full" ? "full" : "too_far";
+		}
+		if (!room) room = await Presence.call("join_room", {p_map: x.map});
+		if (!String(room).startsWith(x.map + "-")) return {res: room};
+		const out = {res: "ok", room, n: +room.split("-")[1], note};
+		if (x.seat == null) return out;
+		const lay = SEATS,
+			from = lay[x.seat];
+		let i = x.seat;
+		for (let k = 0; k < 4 && i != null; k++) {
+			const r = await Presence.call("claim_seat", {
+				p_room: room,
+				p_seat: i,
+				p_solo: !!x.solo,
+				p_name: x.name,
+				p_color: x.color
+			});
+			if (r === "ok" || r === "ok_solo") return {...out, seat: i, solo: r === "ok_solo", moved: i !== x.seat};
+			if (r !== "taken" && r !== "blocked") break;
+			/* the next free one: same kind of seat first, then the nearest number */
+			const shut = new Set([i]);
+			let n = 0;
+			for (const c of await this.rows(room)) {
+				if (c.user_id === Presence.uid) continue;
+				n++;
+				shut.add(c.seat);
+				if (c.solo) for (const j of lay[c.seat]?.nb || []) shut.add(j);
+			}
+			i = [...lay.keys()]
+				.filter(j => !shut.has(j))
+				.sort(
+					(a, b) =>
+						(lay[a].zone !== from?.zone) - (lay[b].zone !== from?.zone) ||
+						Math.abs(a - x.seat) - Math.abs(b - x.seat)
+				)[0];
+			out.shut = n < lay.length; /* chairs are empty, but beside a solo card */
+		}
+		return out;
+	},
+	async tick(x) {
+		const out = {res: "ok", old: true};
+		if (!x.room) return out;
+		if (x.phase) {
+			const r = await Presence.call("heartbeat", {
+				p_phase: {exam: "focus", paused: "break", wait: "idle"}[x.phase] || x.phase,
+				p_subject: x.subject || "",
+				p_since:
+					x.phase === "focus" || x.phase === "exam" ? new Date(Date.now() - x.ago * 1e3).toISOString() : null,
+				p_solo: !!x.solo,
+				p_name: x.name,
+				p_color: x.color
+			});
+			if (r === "no_seat") out.res = r;
+			if (x.music !== this.music) {
+				this.music = x.music;
+				Presence.call("set_music", {p_station: x.music}).catch(() => {});
+			}
+		}
+		const rows = await this.rows(x.room),
+			me = rows.find(r => r.user_id === Presence.uid);
+		if (me) {
+			out.seat = me.seat;
+			out.solo = !!me.solo;
+		} else out.res = "no_seat";
+		out.all = true;
+		out.people = rows
+			.filter(r => r !== me)
+			.map(r => ({
+				t: r.user_id,
+				seat: r.seat,
+				name: r.name,
+				color: r.color,
+				phase: r.phase,
+				subject: r.subject,
+				cc: r.country,
+				solo: r.solo,
+				friend: Friends.ids.has(r.user_id),
+				since: r.since ? Date.parse(r.since) : 0,
+				more: {
+					music: r.music,
+					dream: r.dream,
+					streak: r.streak,
+					hours: r.hours != null ? +r.hours : null,
+					nsess: r.nsess
+				}
+			}));
+		out.seats = out.people.map(p => p.seat);
+		if (x.msg != null && me)
+			out.chat = ((await Presence.call("room_messages_since", {p_room: x.room, p_after: x.msg})) || [])
+				.slice()
+				.reverse();
+		return out;
+	},
+	async counts() {
+		const maps = {},
+			rooms = {};
+		for (const r of Presence.ok(
+			await Presence.sb
+				.from("seat_claims")
+				.select("room_id")
+				.gt("updated_at", new Date(Date.now() - 90e3).toISOString())
+		) || []) {
+			const m = String(r.room_id).split("-")[0];
+			maps[m] = (maps[m] || 0) + 1;
+			rooms[r.room_id] = (rooms[r.room_id] || 0) + 1;
+		}
+		return {maps, rooms, today: {}};
+	},
+	card: async uid => ({handle: await Presence.call("handle_of", {p_user: uid})}),
+	gift: uid => Presence.call("send_gift", {p_user: uid}),
+	ask: uid => Presence.call("request_friend", {p_handle: Presence.cards.get(uid)?.d.handle || ""}),
+	block: r => Presence.call("block_user", {p_handle: r.handle})
+};
 const Presence = {
-	peers: new Map(),
+	peers: new Map() /* people of the room by seat number (between tabs: by the id of the tab) */,
 	ch: null,
 	cfg: !!(CFG.supabaseUrl && CFG.supabaseKey),
-	online: false,
 	lost: false /* the server cannot be reached, or there is none: the app goes on with this device alone and says so (Net) */,
 	lostAt: 0,
-	fails: 0,
-	miss: 0,
-	trying: false,
-	retryT: 0,
+	busyNet: false /* it asks us to wait (too many new students from one address) */,
+	signed: false /* the server knows us */,
+	/* everything that needs the server right now asks this one */
+	get online() {
+		return this.signed && !this.lost;
+	},
+	get trying() {
+		return this.lost && (this.busy || this.hand);
+	},
+	hand: false /* the student has asked for a try */,
 	sb: null,
 	uid: null,
-	room: null,
-	nick: null,
+	old: false /* the database has no schema12.sql */,
+	oldAt: -1e9 /* when it was asked last */,
+	room: null /* the room the server has let us into, for example "cafe-1" */,
+	seat0: -1 /* the seat the server keeps for us */,
+	rev: 0,
+	offset: null /* server clock minus the clock of this device */,
+	away: false /* the same account is in use on another screen: wait for the student's tap */,
+	limited: 0,
+	cnt: {},
+	rc: {},
+	today: {},
+	nick: null /* the name the others see while a new one is being typed */,
+	name() {
+		return this.nick ?? (P.nick || t("defName"));
+	},
 	me() {
 		return {
 			id: P.id,
-			name: this.nick ?? (P.nick || t("defName")),
+			name: this.name(),
 			color: P.color,
 			seat: P.seat,
 			solo: P.solo,
@@ -10171,73 +10371,37 @@ const Presence = {
 			ts: now()
 		};
 	},
-	async init() {
+	init() {
 		setInterval(() => {
 			if (document.hidden && !pipOpen()) return;
-			if (P.city) this.counts().then(changedFar);
-			this.push();
-			for (const [k, v] of this.peers) if (now() - v.ts > (this.online ? 90e3 : 45e3)) this.peers.delete(k);
+			if (!this.cfg) {
+				if (P.city) this.counts();
+				this.push();
+				for (const [k, v] of this.peers) if (now() - v.ts > 45e3) this.peers.delete(k);
+			}
 			Ambient.step();
 			changedFar();
 		}, 15e3);
-		addEventListener("pagehide", () => {
-			if (this.online) {
-				if (P.seat >= 0) this.push();
-				return;
-			}
-			try {
-				this.ch?.postMessage({id: P.id, bye: 1});
-			} catch (e) {}
-		});
-		if (this.cfg) {
-			setInterval(() => this.flush(), 60e3);
-			addEventListener("online", () => this.back());
-			addEventListener("offline", () => this.down());
-			document.addEventListener("visibilitychange", () => document.hidden || this.back());
-		}
-		if (!this.cfg || !(await this.connect())) this.down();
-	},
-	/* ---------- when the server does not answer ---------- */
-	/* a request that got no answer at all; two in a row, or one while the device says it is offline, mean that the connection is gone */
-	heard(r) {
-		if (!r?.error || r.status) this.miss = 0;
-		else if (++this.miss > 1 || !navigator.onLine) this.down();
-		return r;
-	},
-	/* pauses between tries: 15 s, 30 s, 1, 2, 4, then 5 minutes, a little different on every device */
-	down() {
-		clearTimeout(this.retryT);
-		this.miss = 0;
-		if (!this.lost) {
+		if (!this.cfg) {
 			this.lost = true;
-			this.online = false;
 			this.lostAt = now();
-			this.fails = 0;
 			this.local();
-			changed();
+			addEventListener("pagehide", () => {
+				try {
+					this.ch?.postMessage({id: P.id, bye: 1});
+				} catch (e) {}
+			});
+			Net.render();
+			return;
 		}
-		if (this.cfg)
-			this.retryT = setTimeout(
-				() => document.hidden || this.retry(),
-				Math.min(300e3, 15e3 * 2 ** this.fails++) * (1 + Math.random() * 0.2)
-			);
-		Net.render();
-	},
-	/* the device or the page is back: try at once */
-	back() {
-		if (!this.lost) return;
-		this.fails = 0;
-		this.retry();
-	},
-	async retry() {
-		if (this.online || this.trying) return this.online;
-		clearTimeout(this.retryT);
-		this.trying = true;
-		Net.render();
-		const ok = this.cfg ? await this.connect() : await new Promise(r => setTimeout(r, 600, false));
-		this.trying = false;
-		if (!ok) this.down();
-		return ok;
+		setInterval(() => this.beat(), 1e3);
+		setInterval(() => (document.hidden && !pipOpen()) || this.flush(), 60e3);
+		addEventListener("online", () => this.wakeUp());
+		addEventListener("offline", () => this.bad({offline: 1}));
+		addEventListener("pageshow", e => {
+			if (e.persisted) this.wakeUp();
+		});
+		this.beat();
 	},
 	local() {
 		try {
@@ -10260,263 +10424,600 @@ const Presence = {
 		}
 		this.push();
 	},
-	async connect() {
-		try {
-			if (!this.sb) {
-				/* a browser may remember that this file could not be loaded: another address asks again */
-				const {createClient} = await Promise.race([
-					import(
-						"https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm" +
-							(this.fails ? "?again=" + this.fails : "")
-					),
-					new Promise((_, no) => setTimeout(no, 15e3, new Error("no answer")))
-				]);
-				this.sb = createClient(CFG.supabaseUrl, CFG.supabaseKey, {
-					auth: {persistSession: true, autoRefreshToken: true},
-					global: {
-						fetch: (u, o = {}) => fetch(u, {...o, signal: o.signal || AbortSignal.timeout?.(12e3)})
-					}
-				});
-			}
-			const sb = this.sb;
-			let {
-				data: {session}
-			} = await sb.auth.getSession();
-			if (!session) {
-				const r = await sb.auth.signInAnonymously();
-				if (r.error) throw r.error;
-				session = r.data.session;
-			}
-			this.uid = session.user.id;
-			if (this.sub) await sb.removeChannel(this.sub).catch(() => {});
-			this.sub = null;
-			this.ch?.close();
-			this.ch = null;
-			this.peers.clear();
-			await this.join();
-			this.online = true;
-			if (this.lost) track("reconnect", {min: Math.round((now() - this.lostAt) / 60e3)});
-			this.lost = false;
-			this.fails = this.miss = 0;
-			setTimeout(() => (Friends.ready ? Friends.refresh() : Friends.init()));
-			if (P.seat >= 0) {
-				const r = await this.claim(P.seat, P.solo);
-				if (r !== "ok" && r !== "ok_solo") await this.moveSeat(r);
-			}
-			this.flush();
-			Net.render();
-			changed();
-			return true;
-		} catch (e) {
-			console.warn("online mode unavailable", e);
-			this.online = false;
-			return false;
-		}
+	/* ---------- requests ---------- */
+	ok({data, error}) {
+		if (error) throw error;
+		return data;
 	},
-	sub: null,
-	async join() {
-		const sb = this.sb,
-			pick = (P.roomPick || {})[P.map];
-		let room = null;
-		if (pick) {
-			const r = await sb.rpc("join_room_n", {p_map: P.map, p_n: pick});
-			if (!r.error && r.data && r.data.startsWith(P.map + "-")) room = r.data;
-			else {
-				msg(r.data === "full" ? "rmFull" : "rmAuto");
-				P.roomPick[P.map] = 0;
-				saveP();
-			}
-		}
-		if (!room) {
-			const {data, error} = await sb.rpc("join_room", {p_map: P.map});
-			if (error) throw error;
-			room = data;
-		}
-		this.room = room;
-		const {data: rows} = await sb
-			.from("seat_claims")
-			.select("*")
-			.eq("room_id", room)
-			.gt("updated_at", new Date(Date.now() - 90e3).toISOString());
-		for (const r of rows || []) this.row(r);
-		this.sub = sb
-			.channel("room:" + room)
-			.on(
-				"postgres_changes",
-				{event: "*", schema: "public", table: "seat_claims", filter: "room_id=eq." + room},
-				e => {
-					if (e.eventType === "DELETE") {
-						const old = e.old || {};
-						for (const [k, v] of this.peers)
-							if (k === old.user_id || (v.seat === old.seat && old.room_id === room && !old.user_id))
-								this.peers.delete(k);
-					} else if (e.new?.room_id === this.room) this.row(e.new);
-					changedFar();
-				}
-			)
-			.subscribe();
+	/* requests outside the rounds: one that got no answer at all lets the next round find out whether the connection is gone */
+	heard(r) {
+		if (r?.error && !r.status) this.push(0);
+		return r;
 	},
-	/* moving to another map: drop the old room's people and listen to the new room */
-	async move() {
-		this.peers.clear();
-		Chat.reset?.();
-		if (!this.online) {
-			this.local();
-			return true;
-		}
-		try {
-			if (this.sub) await this.sb.removeChannel(this.sub);
-			this.sub = null;
-			await this.join();
-			return true;
-		} catch (e) {
-			console.warn("room unavailable online", e);
-			this.down();
-			return false;
-		}
+	async call(name, args) {
+		return this.ok(await this.sb.rpc(name, args || {}));
 	},
-	async profile() {
-		if (!this.online || P.seat < 0) return;
-		const st = myStats();
-		try {
-			await this.sb.rpc("set_profile", {
-				p_dream: (P.dream || "").slice(0, 30),
-				p_streak: st.streak,
-				p_hours: st.hours,
-				p_sessions: st.sess
-			});
-		} catch (e) {}
-	},
-	cnt: {},
-	async counts() {
-		const c = Object.fromEntries(ROOMS.map(r => [r, 0]));
-		if (this.online) {
+	/* one step of the talk with the server; a database without the new functions is recognised by its one clear answer. It is asked again every 30 minutes, and
+	   when the older answer does not know the own seat: a page that stays open notices the new functions by itself */
+	async api(k, x) {
+		if (this.old && k === "tick" && performance.now() - this.oldAt > 1800e3) this.old = false;
+		if (!this.old)
 			try {
-				const {data, error} = this.heard(
-					await this.sb
-						.from("seat_claims")
-						.select("room_id")
-						.gt("updated_at", new Date(Date.now() - 90e3).toISOString())
-				);
-				if (error) return this.cnt;
-				this.rc = {};
-				for (const r of data || []) {
-					const m = String(r.room_id).split("-")[0];
-					if (m in c) c[m]++;
-					this.rc[r.room_id] = (this.rc[r.room_id] || 0) + 1;
-				}
-			} catch (e) {}
-		} else c[P.map] = this.peers.size + (P.seat >= 0 ? 1 : 0);
-		this.cnt = c;
-		return c;
-	},
-	row(r) {
-		if (!r || r.user_id === this.uid) return;
-		for (const [k, v] of this.peers) if (v.seat === r.seat && k !== r.user_id) this.peers.delete(k);
-		this.peers.set(r.user_id, {
-			id: r.user_id,
-			name: r.name,
-			color: r.color,
-			seat: r.seat,
-			solo: r.solo,
-			phase: r.phase,
-			cc: r.country || "",
-			music: r.music || "",
-			task: r.subject,
-			since: r.since ? Date.parse(r.since) : 0,
-			ts: Date.parse(r.updated_at) || now(),
-			dream: r.dream || "",
-			streak: r.streak ?? null,
-			hours: r.hours != null ? +r.hours : null,
-			nsess: r.nsess ?? null
-		});
-	},
-	async claim(i, solo) {
-		if (!this.online) return solo ? "ok_solo" : "ok";
-		const {data, error} = this.heard(
-			await this.sb.rpc("claim_seat", {
-				p_room: this.room,
-				p_seat: i,
-				p_solo: !!solo,
-				p_name: this.nick ?? (P.nick || t("defName")),
-				p_color: P.color
-			})
-		);
-		/* no connection any more: the seat is taken on this device and claimed when the server answers again */
-		if (error && !this.online) return solo ? "ok_solo" : "ok";
-		return error ? "error" : data;
-	},
-	/* somebody else has my seat now (I was away for a while): take a free one and say so at once, also in a running session. The timer is never touched.
-	   Any other answer than taken or blocked says nothing about the seat: it stays and is asked for again with the next sign of life */
-	async moveSeat(r) {
-		if (r !== "taken" && r !== "blocked") return;
-		const old = P.seat;
-		P.solo = false;
-		let to = -1;
-		for (let n = 0; n < 4 && to < 0; n++) {
-			const i = freeSeat();
-			if (i < 0) break;
-			const a = await this.claim(i, false);
-			if (a === "ok") to = i;
-			else if (a !== "taken" && a !== "blocked") break;
+				return await New[k](x);
+			} catch (e) {
+				if (e.code !== "PGRST202") throw e;
+				this.old = true;
+				this.oldAt = performance.now();
+			}
+		const a = await Old[k](x);
+		if (k === "tick" && a.res === "no_seat" && this.seat0 >= 0 && performance.now() - this.oldAt > 60e3) {
+			this.oldAt = -1e9;
+			return this.api(k, {...x, rev: 0});
 		}
-		/* the student has left or chosen another seat in the meantime */
-		if (P.seat !== old) return;
-		P.seat = to;
-		if (sel === old) sel = to;
-		saveP();
-		const on = S.phase !== "idle" && S.phase !== "break" ? "On" : "";
-		msg((to < 0 ? "m_seatGone" : "m_seatMoved") + on);
-		if (to >= 0) this.push();
-		changed();
+		return a;
 	},
-	async leave() {
-		if (this.online) await this.sb.rpc("leave_seat");
-		else this.push();
+	async connect() {
+		if (!this.sb) {
+			const {createClient} = await netEnd(import(SUPABASE_JS + (this.fails ? "?again=" + this.fails : "")));
+			this.sb = createClient(CFG.supabaseUrl, CFG.supabaseKey, {
+				auth: {persistSession: true, autoRefreshToken: true},
+				global: {fetch: netFetch}
+			});
+		}
+		let {session} = this.ok(await this.sb.auth.getSession());
+		if (!session) session = this.ok(await this.sb.auth.signInAnonymously()).session;
+		this.uid = session.user.id;
+		this.signed = true;
 	},
+	/* ---------- when to talk ---------- */
+	fails: 0,
+	busy: false,
+	lastAt: -1e9,
+	triedAt: -1e9,
+	tickAt: -1e9,
+	cntAt: -1e9,
+	okAt: 0,
+	dueAt: 0,
+	waitMs: 0,
 	pushT: 0,
-	push() {
-		if (!this.online) {
+	asked: "",
+	touchAt: 0,
+	/* pauses between two calls. Chat open: 6 s, 10 s when no line has come for a minute. Behind the dim screen 80 s (the phone's radio may sleep, and a friend who
+	   studies with a dim screen stays among the readers of written words, which takes a sign of life every 90 s). 60 s while a session or a break runs or nobody has
+	   touched the screen for 3 minutes. Else 20 s, or 30 s when nobody else is in the room. In the town 60 s for the numbers on the buildings */
+	every() {
+		if (!this.want() || this.away) return 60e3;
+		const still = performance.now() - this.touchAt;
+		if (Chat.open && Chat.usable() && still < 120e3)
+			return performance.now() - Chat.liveAt < 60e3 ? 6e3 : 10e3;
+		if (!$("sleep").hidden) return this.old ? 60e3 : 80e3;
+		return S.phase !== "idle" || still > 180e3 ? 60e3 : this.peers.size ? 20e3 : 30e3;
+	},
+	beat() {
+		if ((document.hidden && !pipOpen()) || !this.cfg) return;
+		this.expire();
+		const k = this.key();
+		if (k !== this.asked) {
+			/* a session started here: this screen is the one in use */
+			if (this.away && ["focus", "exam"].includes(S.phase) && this.asked.startsWith('["idle"'))
+				this.away = false;
+			this.asked = k;
+			this.push();
+		}
+		const p = performance.now();
+		if (this.busy) return;
+		Friends.due();
+		if (
+			this.fails
+				? p >= this.triedAt + this.waitMs
+				: this.dueAt
+					? p >= this.dueAt
+					: p >= this.lastAt + this.every()
+		)
+			this.step();
+	},
+	/* tell the server soon (own actions). While it cannot be reached: at most one try in 5 seconds */
+	push(ms = 300) {
+		if (!this.cfg) {
 			try {
 				this.ch?.postMessage(this.me());
 			} catch (e) {}
 			return;
 		}
+		const p = performance.now();
+		if (this.fails) {
+			if (!this.busyNet) this.waitMs = Math.min(this.waitMs, 5e3);
+			return;
+		}
+		this.dueAt = p + ms;
 		clearTimeout(this.pushT);
-		this.pushT = setTimeout(async () => {
-			if (P.seat < 0 || !this.online) return;
-			const m = this.me();
-			const {data} = this.heard(
-				await this.sb.rpc("heartbeat", {
-					p_phase: m.phase === "exam" ? "focus" : m.phase,
-					p_subject: m.task.slice(0, 16),
-					p_since: m.since ? new Date(m.since).toISOString() : null,
-					p_solo: !!P.solo,
-					p_name: m.name,
-					p_color: m.color
-				})
-			);
-			if (!this.online) return;
-			{
-				const ms = Music.station(Music.here());
-				if (ms !== this.lastMusic) {
-					this.lastMusic = ms;
-					this.sb.rpc("set_music", {p_station: ms}).then(
-						() => {},
-						() => {}
-					);
-				}
-			}
-			if (data === "no_seat" && P.seat >= 0) {
-				const r = await this.claim(P.seat, P.solo);
-				if (r !== "ok" && r !== "ok_solo") await this.moveSeat(r);
-			} else if (data === "ok" && P.solo) {
-				P.solo = false;
-				saveP();
-				msg("m_soloNo");
+		this.pushT = setTimeout(() => this.beat(), ms + 5);
+	},
+	/* the connection or the page is back */
+	wakeUp() {
+		if (this.fails) {
+			if (!this.busyNet) this.waitMs = Math.min(this.waitMs, 1e3);
+			this.beat();
+		} else this.push(0);
+	},
+	/* the button 「もう一度つなぐ」: one try now. Where there is nothing to reach, or right after a try that was turned away, it takes a moment before it answers */
+	async retry() {
+		if (this.hand || this.online) return this.online;
+		this.hand = true;
+		Net.render();
+		if (!this.cfg) await new Promise(r => setTimeout(r, 600));
+		else {
+			const rest = this.busy ? 0 : this.triedAt + (this.busyNet ? 5e3 : 600) - performance.now();
+			if (rest > 0) await new Promise(r => setTimeout(r, rest));
+			if (this.lost) await this.step();
+		}
+		this.hand = false;
+		Net.render();
+		return this.online;
+	},
+	/* the page is about to be hidden: only news that is not told yet */
+	hide() {
+		if (!this.cfg) {
+			this.push();
+			return;
+		}
+		if (pipOpen() || this.busy || this.fails) return;
+		if (this.dueAt || this.key() !== this.asked) {
+			this.asked = this.key();
+			this.step();
+		}
+		this.flush();
+	},
+	show() {
+		if (!this.cfg) this.push();
+		else this.wakeUp();
+	},
+	/* one round with the server; whoever asks while one is running waits for that one */
+	round: null,
+	step() {
+		if (!this.busy) this.round = this.go();
+		return this.round;
+	},
+	async go() {
+		this.busy = true;
+		this.dueAt = 0;
+		this.triedAt = performance.now();
+		let again = false;
+		try {
+			const first = !this.signed;
+			if (this.lost) Net.render();
+			if (first) await this.connect();
+			if (!P.chatOff) await Chat.sendAge();
+			await Chat.sendOff();
+			again = await this.sync();
+			const p = performance.now();
+			if (P.city && p - this.cntAt > 55e3) await this.readCounts();
+			this.lastAt = performance.now();
+			this.good();
+			if (first) {
+				this.flush();
+				Chat.render();
 				changed();
 			}
-		}, 300);
+			if (first) Friends.ready ? Friends.refresh() : Friends.init();
+		} catch (e) {
+			this.bad(e);
+		} finally {
+			this.busy = false;
+			if (this.lost) Net.render();
+		}
+		if (this.fails) return;
+		if (again) this.push(50);
+		if (document.hidden && (this.dueAt || this.key() !== this.asked)) {
+			this.asked = this.key();
+			this.step();
+		}
+	},
+	good() {
+		const back = this.lost;
+		this.fails = 0;
+		this.lost = this.busyNet = false;
+		if (!back) return;
+		track("reconnect", {min: Math.round((now() - this.lostAt) / 60e3)});
+		this.cntAt = Friends.at = -1e9;
+		this.flush();
+		this.push(0);
+		Net.render();
+		changed();
+	},
+	/* pauses between tries grow: 5 s, 15 s, 60 s; never all devices of a class at the same moment. One lost answer says nothing yet, except before the first one */
+	bad(e) {
+		const full = e?.status === 429 || /rate_limit/.test(e?.code || "");
+		if (!e?.offline) console.warn("server not reached", e?.message || e);
+		if (!e?.offline || !this.fails) this.fails++;
+		this.busyNet = full;
+		this.waitMs = ([5e3, 15e3][this.fails - 1] || 60e3) * (1 + Math.random() * 0.3);
+		if (full) this.waitMs = 60e3 * (1 + Math.random());
+		if (!this.lost && !full && this.signed && this.fails < 2 && navigator.onLine) return;
+		if (!this.lost) {
+			this.lost = true;
+			this.lostAt = now();
+			/* nobody can be counted from here now */
+			this.cnt = {};
+			this.rc = {};
+			this.today = {};
+			changed();
+		}
+		Net.render();
+	},
+	/* ---------- where we are ---------- */
+	/* the place this screen shows; in the town and at home only while a session keeps the seat */
+	want() {
+		return (!P.city && !P.mine) || (P.seat >= 0 && S.phase !== "idle") ? P.map : null;
+	},
+	/* what is running now, as lengths in seconds: the server counts with its own clock */
+	state() {
+		if (askHold) return {};
+		const s = ms => Math.max(0, Math.round(ms / 1e3)),
+			T = now(),
+			subject = (S.subjName || "").slice(0, 16),
+			b = S.blocks?.[S.i];
+		if (S.phase === "focus")
+			return {
+				phase: "focus",
+				subject,
+				ago: s(focusMs()),
+				left: S.mode ? s(target() * 60e3 - focusMs()) : null
+			};
+		if (S.phase === "paused")
+			return {phase: "paused", subject, ago: s(T - S.pauseAt), left: s(PAUSE_MAX - (T - S.pauseAt))};
+		if (S.phase === "break") return {phase: "break", subject, ago: null, left: s(S.breakEnd - T)};
+		if (S.phase === "exam" && b)
+			return {
+				phase: b.brk ? "break" : "exam",
+				subject,
+				ago: s(T - S.bStart),
+				left: s(S.blocks.slice(S.i).reduce((a, x) => a + x.min * 60e3, S.bStart - T))
+			};
+		return {phase: "idle", subject: "", ago: null, left: null};
+	},
+	/* everything others can see: when it changes, the server is told at once */
+	key() {
+		return JSON.stringify([
+			S.phase,
+			...(S.phase === "idle"
+				? []
+				: [S.i, S.seg, S.pauseAt, S.breakEnd, S.bStart, S.mode, S.custom, S.subjName, askHold]),
+			P.seat,
+			!!P.solo,
+			P.map,
+			!!P.city,
+			!!P.mine,
+			this.name(),
+			P.color,
+			Music.station(Music.here())
+		]);
+	},
+	redo: 0,
+	noSeatAt: -1e9,
+	gone: false,
+	/* brings the server in line with this screen, then reads the news. true: something moved meanwhile, go round once more */
+	async sync() {
+		const map = this.want();
+		for (let i = 0; i < 2; i++) {
+			const inRoom = map && this.room?.startsWith(map + "-");
+			if (map && !this.away && Date.now() > this.limited) {
+				const seatOff = P.seat >= 0 && P.seat !== this.seat0 && performance.now() - this.noSeatAt > 55e3;
+				if (!inRoom || seatOff) {
+					if (!(await this.enter(map, inRoom))) return true;
+					continue;
+				}
+			}
+			if (this.seat0 >= 0 && (P.seat < 0 || !map) && !this.away) {
+				await this.call("leave_seat");
+				this.seat0 = -1;
+			}
+		}
+		return this.tick(map);
+	},
+	async enter(map, same) {
+		const seat = P.seat,
+			solo = !!P.solo,
+			pick = (P.roomPick || {})[map] || null,
+			a = await this.api("enter", {
+				map,
+				same: same ? this.room : null,
+				n: pick,
+				seat: seat >= 0 ? seat : null,
+				solo: seat >= 0 && solo,
+				name: this.name(),
+				color: P.color
+			});
+		if (a.res === "not_signed_in") {
+			this.signed = false;
+			throw new Error(a.res);
+		}
+		if (a.res !== "ok") {
+			this.limited = Date.now() + (a.res === "limit" ? 5 : 60) * 60e3;
+			this.room = null;
+			this.seat0 = -1;
+			this.drop();
+			if (a.res === "limit") msg("m_moveLimit");
+			return true;
+		}
+		const other = same && this.room !== a.room;
+		if (this.room !== a.room) {
+			this.drop();
+			Chat.reset();
+		}
+		this.room = a.room;
+		this.rev = 0;
+		if (this.seat0 < 0) this.profSent = "";
+		this.seat0 = a.seat ?? -1;
+		if (this.want() !== map || P.seat !== seat) return false; /* the student has walked on meanwhile */
+		if (a.note && pick) {
+			P.roomPick[map] = 0;
+			saveP();
+			msg(a.note === "full" ? "rmFull" : "rmAuto");
+		}
+		if (seat < 0) return true;
+		if (this.seat0 < 0) {
+			/* no chair is left: a running session goes on without one, and it is asked for again every minute */
+			this.noSeatAt = performance.now();
+			if (S.phase === "idle") {
+				P.seat = -1;
+				P.solo = false;
+				saveP();
+				msg(a.shut ? "m_noChairSolo" : "m_full");
+				changed();
+			} else if (!this.gone) msg("m_seatGoneOn");
+			this.gone = true;
+			return true;
+		}
+		this.gone = false;
+		if (this.seat0 !== seat) {
+			const eye = Map3D.eyeOn;
+			P.seat = sel = this.seat0;
+			profFor = -1;
+			msg(
+				other ? "m_roomMoved" : S.phase === "idle" || S.phase === "break" ? "m_seatMoved" : "m_seatMovedOn"
+			);
+			if (eye) {
+				Map3D.setEye?.(false);
+				Map3D.setEye?.(true);
+			} else Map3D.focus?.(P.seat);
+		} else if (other) msg("m_roomMoved");
+		if (solo && P.solo && !a.solo) {
+			P.solo = false;
+			if (this.seat0 === seat) msg("m_soloNo");
+		}
+		saveP();
+		changed();
+		await this.sendProfile().catch(() => {});
+		return true;
+	},
+	async tick(map) {
+		const inRoom = map && !this.away && this.room?.startsWith(map + "-"),
+			seat = P.seat,
+			own = inRoom && seat >= 0 && seat === this.seat0,
+			st = own ? this.state() : {},
+			solo = own ? !!P.solo : null,
+			from = performance.now();
+		/* in the town the numbers matter; gifts and requests every second time */
+		if (!inRoom && performance.now() - this.tickAt < 110e3 && this.offset != null) {
+			if (!map) this.drop();
+			return false;
+		}
+		const a = await this.api("tick", {
+			room: inRoom ? this.room : null,
+			rev: this.rev,
+			msg: own && Chat.wanted() ? (Chat.anew ? 0 : Chat.last) : null,
+			scope: own && Chat.open && Chat.usable(),
+			gift: store.get("giftSeen", 0),
+			...st,
+			solo,
+			name: this.name(),
+			color: P.color,
+			music: Music.station(Music.here())
+		});
+		if (a.res === "not_signed_in") {
+			this.signed = false;
+			throw new Error(a.res);
+		}
+		this.tickAt = performance.now();
+		if (a.now) {
+			const off = a.now - Date.now() + (performance.now() - from) / 2;
+			Clock.news(off);
+			this.offset = off;
+		} else this.offset = 0;
+		if (!a.old) Friends.news(a);
+		if (this.want() !== map) return true;
+		if (!inRoom) {
+			this.drop();
+			return false;
+		}
+		if (a.res === "no_room") {
+			this.room = null;
+			this.seat0 = -1;
+			return this.once();
+		}
+		/* the seat was changed on another screen of the same account */
+		const seat1 = a.seat ?? -1;
+		if (a.res === "elsewhere" || (seat1 >= 0 && seat1 !== this.seat0)) {
+			this.away = true;
+			this.room = null;
+			this.seat0 = -1;
+			this.drop();
+			if (S.phase === "idle") {
+				P.seat = sel = -1;
+				P.solo = false;
+				Map3D.setEye?.(false);
+			}
+			msg(P.seat < 0 ? "m_elsewhere" : "m_elsewhere2");
+			changed();
+			return false;
+		}
+		this.apply(a);
+		if (P.seat === seat) Chat.take(a.chat, a.scope, from);
+		if (seat1 < 0 && this.seat0 >= 0) {
+			this.seat0 = -1;
+			if (P.seat >= 0) return this.once();
+		}
+		if (own && solo && !a.solo && P.solo && P.seat === seat) {
+			P.solo = false;
+			saveP();
+			msg("m_soloNo");
+			changed();
+		}
+		changedFar();
+		if (P.seat !== seat) return true;
+		if (a.seats?.some(s => !this.peers.has(s)) && this.rev) {
+			this.rev = 0;
+			return this.once();
+		}
+		this.redo = 0;
+		return false;
+	},
+	/* going round again is meant for a single correction, not for a loop */
+	once() {
+		return ++this.redo < 4;
+	},
+	/* ---------- the people of the room ---------- */
+	UI: {exam: "focus", paused: "break", wait: "idle"},
+	apply(a) {
+		const was = [...this.peers.values()],
+			T = Date.now(),
+			/* the same moment read twice differs by the time the answers were on their way: that is no change */
+			at = (x, k, id) => {
+				const y = x ? Math.round(x - this.offset) : 0,
+					o = was.find(p => p.id === id)?.[k];
+				return o && Math.abs(o - y) < 5e3 ? o : y;
+			};
+		if (a.all) this.peers.clear();
+		for (const p of a.people || [])
+			this.peers.set(
+				p.seat,
+				p.hidden
+					? {
+							id: "h" + p.seat,
+							seat: p.seat,
+							hidden: true,
+							name: "",
+							color: "",
+							phase: "idle",
+							task: "",
+							since: 0,
+							until: 0
+						}
+					: {
+							id: p.t,
+							name: p.name || "",
+							color: p.color,
+							seat: p.seat,
+							solo: !!p.solo,
+							phase: this.UI[p.phase] || p.phase,
+							act: p.phase,
+							task: p.subject || "",
+							cc: p.cc || "",
+							friend: !!p.friend,
+							since: at(p.since, "since", p.t),
+							until: at(p.until, "until", p.t),
+							...(p.more || {})
+						}
+			);
+		const taken = new Set(a.seats || []);
+		for (const s of this.peers.keys()) if (!taken.has(s)) this.peers.delete(s);
+		for (const p of this.peers.values()) p.ts = T;
+		this.rev = a.rev || 0;
+		this.okAt = T;
+		Boost.news(was);
+	},
+	drop() {
+		if (!this.peers.size) return;
+		Boost.settle();
+		this.peers.clear();
+		this.rev = 0;
+	},
+	fresh() {
+		return Date.now() - this.okAt < 150e3;
+	},
+	/* between two calls people stand up by their own planned end (+2 min); without a connection those who sent no plan leave after a while */
+	expire() {
+		if (!this.peers.size || (!this.fresh() && !this.lost)) return;
+		const T = Date.now();
+		let n = 0;
+		for (const [k, p] of this.peers)
+			if (p.until ? T > p.until + 120e3 : T - p.ts > 240e3) {
+				this.peers.delete(k);
+				n++;
+			}
+		if (n) changedFar();
+	},
+	/* the rest of a profile card is read when the card is opened, and again after 2 minutes */
+	cards: new Map(),
+	card(p) {
+		const c = this.cards.get(p.id);
+		if (p.hidden || (c && Date.now() - c.at < 120e3)) return c?.d || {};
+		this.cards.set(p.id, {at: Date.now(), d: c?.d || {}});
+		this.api("card", p.id).then(
+			d => {
+				this.cards.set(p.id, {at: Date.now(), d: d ? {handle: d.handle, ...(this.old ? {} : d)} : {}});
+				renderProf();
+			},
+			() => this.cards.delete(p.id)
+		);
+		return c?.d || {};
+	},
+	/* ---------- called by the rest of the app: this screen first, the server afterwards ---------- */
+	seat() {
+		this.away = false;
+		this.limited = 0;
+		this.noSeatAt = -1e9;
+		this.push(0);
+	},
+	leave() {
+		this.push();
+	},
+	move() {
+		this.drop();
+		Chat.reset?.();
+		this.away = false;
+		this.limited = 0;
+		this.room = null;
+		this.rev = 0;
+		if (this.cfg) this.push(0);
+		else this.local();
+	},
+	profSent: "",
+	profile() {
+		if (this.online) this.sendProfile().catch(() => {});
+	},
+	async sendProfile() {
+		if (this.seat0 < 0) return;
+		const st = myStats(),
+			a = {
+				p_dream: (P.dream || "").slice(0, 30),
+				p_streak: st.streak,
+				p_hours: st.hours,
+				p_sessions: st.sess
+			},
+			k = JSON.stringify([this.room, a]);
+		if (k === this.profSent) return;
+		await this.call("set_profile", a);
+		this.profSent = k;
+	},
+	counts() {
+		if (this.cfg) {
+			this.push(0);
+			return;
+		}
+		const c = Object.fromEntries(ROOMS.map(r => [r, 0]));
+		c[P.map] = this.peers.size + (P.seat >= 0 ? 1 : 0);
+		this.cnt = c;
+	},
+	async readCounts() {
+		const a = (await this.api("counts")) || {};
+		this.cntAt = performance.now();
+		this.cnt = {...Object.fromEntries(ROOMS.map(r => [r, 0])), ...(a.maps || {})};
+		this.rc = a.rooms || {};
+		this.today = a.today || {};
+		this.live = {focus: a.focus || 0, wait: a.wait || 0};
+		changedFar();
 	},
 	/* records: kept locally first, sent when online (offline-safe outbox) */
 	upload(o) {
@@ -10527,10 +11028,10 @@ const Presence = {
 	},
 	flushing: false,
 	async flush() {
-		if (!this.online || !navigator.onLine || this.flushing) return;
+		if (!this.online || this.lost || this.flushing) return;
 		this.flushing = true;
 		try {
-			const ev = store.get("evq", []);
+			const ev = store.get("evq", []).slice(0, 100);
 			if (ev.length) {
 				const rows = ev.map(e => ({tester: P.tester || "", name: e.name, props: e.props, created_at: e.at}));
 				let {error} = await this.sb.from("events").insert(rows);
@@ -10560,7 +11061,7 @@ const Presence = {
 		}
 	},
 	async flushSessions() {
-		const q = store.get("outbox", []);
+		const q = store.get("outbox", []).slice(0, 100);
 		if (!q.length) return;
 		const rows = q.map(o => ({
 			id: o.id,
@@ -10596,7 +11097,10 @@ Object.assign(I18N.ja, {
 	netT: "いまはつながっていません",
 	netWhy: "記録はこの{dev}に保存されています。つながると、友だちやチャットが使えます。",
 	netTry: "もう一度つなぐ",
-	netBusy: "つないでいます…",
+	netDoing: "つないでいます…",
+	netFull: "いま、こみあっています",
+	netFullChip: "こみあっています",
+	netFullWhy: "記録はこの{dev}に保存されています。少し待つと、自動でつながります。",
 	netStill: "まだつながりません。電波のよい所で、もう一度どうぞ。",
 	netOn: "つながりました"
 });
@@ -10605,13 +11109,15 @@ const Net = {
 	was: false,
 	/* the button wherever something needs the connection */
 	btn: main =>
-		`<button type="button" class="btn${main ? " main" : ""} net-go" data-net${Presence.trying ? " disabled" : ""}>${esc(t(Presence.trying ? "netBusy" : "netTry"))}</button>`,
+		`<button type="button" class="btn${main ? " main" : ""} net-go" data-net${Presence.trying ? " disabled" : ""}>${esc(t(Presence.trying ? "netDoing" : "netTry"))}</button>`,
 	still() {
 		return `<p class="note net-still" role="status">${this.asked && !Presence.trying ? esc(t("netStill")) : ""}</p>`;
 	},
 	render() {
 		const lost = Presence.lost;
 		$("netChip").hidden = !lost;
+		$("netChip").dataset.i = Presence.busyNet ? "netFullChip" : "netChip";
+		$("netChip").textContent = t($("netChip").dataset.i);
 		$("demoNote").dataset.i = lost ? "demoNote" : "demoNoteOn";
 		$("demoNote").textContent = t($("demoNote").dataset.i);
 		const c = $("bcard");
@@ -10634,7 +11140,7 @@ const Net = {
 		c.className = "bcard mid";
 		c.dataset.k = "net";
 		c.hidden = false;
-		c.innerHTML = `<button type="button" class="x" aria-label="閉じる">✕</button><h3>${esc(t("netT"))}</h3><p>${esc(t("netWhy"))}</p>${this.still()}${this.btn(true)}`;
+		c.innerHTML = `<button type="button" class="x" aria-label="閉じる">✕</button><h3>${esc(t(Presence.busyNet ? "netFull" : "netT"))}</h3><p>${esc(t(Presence.busyNet ? "netFullWhy" : "netWhy"))}</p>${this.still()}${this.btn(true)}`;
 		c.querySelector(".x").onclick = closeCard;
 	}
 };
@@ -10647,6 +11153,115 @@ document.addEventListener("click", async e => {
 	Net.asked = true;
 	await Presence.retry();
 });
+/* friend bonus: every minute of focus while a friend focuses in the same room counts double. It is counted from the times of both sessions, so it also works while
+   the phone is locked: S.fb is the moment up to which it is counted, S.fx the time so far in ms, S.fm the same in whole minutes */
+const Boost = {
+	late: null,
+	/* how much of a…b at least one of these friends was focusing, in ms */
+	cover(list, a, b) {
+		const L = list
+			.filter(p => p.friend && p.seat >= 0 && p.phase === "focus")
+			.map(p => [Math.max(a, p.since || a), Math.min(b, p.end ?? (p.until || p.ts))])
+			.filter(([x, y]) => y > x)
+			.sort((x, y) => x[0] - y[0]);
+		let n = 0,
+			to = a;
+		for (const [x, y] of L) {
+			if (y <= to) continue;
+			n += y - Math.max(x, to);
+			to = y;
+		}
+		return n;
+	},
+	add(list, b) {
+		const a = Math.max(S.fb || 0, S.seg || 0);
+		if (!["focus", "paused"].includes(S.phase) || b <= a) return;
+		S.fx = (S.fx ?? (S.fm || 0) * 60e3) + this.cover(list, a, b);
+		S.fm = Math.floor(S.fx / 60e3);
+		S.fb = b;
+	},
+	end: () => (S.phase === "paused" ? S.pauseAt : now()),
+	/* before people are forgotten or a session ends: with what is known of them. A friend who sent a plan is taken to have kept to it */
+	settle(at) {
+		const b = at || this.end(),
+			fresh = Presence.fresh(),
+			a = Math.max(S.fb || 0, S.seg || 0);
+		if (at && !fresh && S.phase === "focus" && Presence.online)
+			this.late = {a, b, had: this.cover([...Presence.peers.values()], a, b), at: Date.now()};
+		this.add([...Presence.peers.values()], b);
+	},
+	/* the room has just been read: who was there before, who is there now */
+	news(was) {
+		const here = [...Presence.peers.values()].map(p => ({...p, end: p.ts})),
+			T = Date.now(),
+			gone = was.map(p => ({...p, end: p.until && p.until <= T ? p.until : p.ts})),
+			l = this.late;
+		if (l) {
+			/* the session ended before the room could be read again: add what was missed, for friends who came while this screen was off */
+			this.late = null;
+			const n = Math.floor((this.cover([...here, ...gone], l.a, l.b) - l.had) / 60e3);
+			if (n >= 1 && T - l.at < 300e3) {
+				MC.akari += n;
+				saveMC();
+				renderAkari();
+				msg("m_boostLate", {n});
+			}
+		}
+		if (S.phase !== "focus" && S.phase !== "paused") return;
+		this.add([...here, ...gone], this.end());
+		saveS();
+	}
+};
+/* the clock of the device against performance.now(). When it jumps by more than a minute the server's clock tells whether the device slept (then the time counts)
+   or the clock was changed (then the running timer is moved along, so nothing is won or lost). Until the server has answered (9 seconds at the latest) nothing
+   ends. A clock is mostly changed in the settings, so a jump while the page is hidden is noticed on the return; if a session would end while the page is still
+   hidden, the server is asked this one time */
+const Clock = {
+	d: 0,
+	seen: false,
+	until: 0,
+	hold() {
+		if (NOW != null) {
+			this.seen = false;
+			return false;
+		}
+		const p = performance.now(),
+			d = Date.now() - p,
+			jump = this.seen && Math.abs(d - this.d) > 60e3;
+		if (document.hidden && !(jump && edgeIn() <= 0)) return p < this.until;
+		this.d = d;
+		this.seen = true;
+		if (
+			jump &&
+			S.phase !== "idle" &&
+			Presence.offset != null &&
+			!Presence.old &&
+			Presence.online &&
+			!Presence.lost &&
+			navigator.onLine
+		) {
+			this.until = p + NET_LIMIT + 1e3;
+			Presence.tickAt = -1e9;
+			Presence.push(0);
+			if (document.hidden) Presence.step();
+		}
+		return p < this.until;
+	},
+	news(off) {
+		const was = Presence.offset;
+		this.until = 0;
+		if (was == null || Math.abs(was - off) < 60e3) return;
+		const by = was - off;
+		Presence.okAt += by;
+		for (const k of ["start", "seg", "pauseAt", "breakEnd", "bStart", "hiddenAt", "hb", "fb"])
+			if (S[k]) S[k] += by;
+		Presence.rev = 0;
+		for (const p of Presence.peers.values()) for (const k of ["since", "until", "ts"]) if (p[k]) p[k] += by;
+		if (S.phase === "idle") return;
+		saveS();
+		msg("m_clock");
+	}
+};
 const Ambient = {
 	people: [],
 	/* sample people only keep a room from feeling empty. They are never counted as people who study (who() keeps the two apart), each real person replaces two of them,
@@ -10784,41 +11399,37 @@ function freeSeat() {
 	return use[Math.floor(Math.random() * use.length)];
 }
 function autoSeat() {
+	if (!inRoom()) return false;
 	const i = freeSeat();
 	if (i >= 0) sit(i);
-	return i >= 0;
+	/* the room is full, or the chairs left are kept free by solo cards: the server has a chair in the next room (Presence.enter moves us there) */
+	else if (Presence.online && !Presence.old) sit(Math.max(0, occ.indexOf(null)), true);
+	else msg(occ.includes(null) ? "m_noChairSolo" : "m_full");
+	return P.seat >= 0;
 }
 
 /* ================= room panel ================= */
 let sel = P.seat;
 /* a seat exists only in the study room that is on screen. sit(), autoSeat(), start() and goPlace() refuse anything else by themselves, whoever calls them */
 const inRoom = () => !P.city && !P.mine && !switching;
-async function sit(i) {
+/* any: the seat may be taken or kept free, because the server is asked for the next free one anyway */
+function sit(i, any) {
 	if (!inRoom() || !SEATS[i]) return;
 	seating();
-	if (occ[i] && occ[i].kind !== "me") {
+	if (!any && occ[i] && occ[i].kind !== "me") {
 		msg("m_taken");
 		return;
 	}
-	if (blocked.has(i)) {
+	if (!any && blocked.has(i)) {
 		msg("m_blocked");
 		return;
 	}
-	let solo = P.solo && SEATS[i].nb.every(j => !occ[j] || occ[j].kind === "sample");
-	if (P.seat !== i) {
-		const r = await Presence.claim(i, solo);
-		if (r === "taken" || r === "blocked") {
-			msg(r === "blocked" ? "m_blocked" : "m_taken");
-			changed();
-			return;
-		}
-		if (r === "error") {
-			msg("m_net");
-			return;
-		}
-		solo = r === "ok_solo";
+	const solo = P.solo && SEATS[i].nb.every(j => !occ[j] || occ[j].kind === "sample");
+	/* sit down here at once; Presence claims the seat in the background and moves us to the next free one if somebody was faster */
+	if (P.seat !== i || Presence.away) {
 		P.seat = i;
 		P.solo = solo;
+		Presence.seat();
 	}
 	P.lastRoom = P.map;
 	sel = i;
@@ -10827,7 +11438,6 @@ async function sit(i) {
 	saveP();
 	msg("m_sat", {s: seatName(i)});
 	Presence.push();
-	Presence.profile();
 	changed();
 	Map3D.focus?.(i);
 	if (!P.city && !P.mine) {
@@ -11726,11 +12336,13 @@ function renderPanel() {
 			? blocked.has(sel)
 				? `<span class="solo">${esc(t("blocked"))}</span>`
 				: `<span class="free">${esc(t("free"))}</span>`
-			: o.kind === "me"
-				? esc(t("mine")) + (P.solo ? ` <span class="solo">${esc(t("soloTag"))}</span>` : "")
-				: o.kind === "sample"
-					? `${esc(o.name)} ${smpMark()}`
-					: `${esc(o.name)}（${esc(o.kind === "tab" ? t("member") : t("sample"))}）・${esc(o.task || "")}・${esc(o.phase === "focus" ? (o.since ? t("focusFor", {m: Math.max(1, Math.floor((now() - o.since) / 60e3))}) : t("phFocus")) : o.phase === "break" ? t("onBreak") : t("idle"))}${o.solo ? ` <span class="solo">${esc(t("soloTag"))}</span>` : ""}`;
+			: o.hidden
+				? esc(t("seatTaken"))
+				: o.kind === "me"
+					? esc(t("mine")) + (P.solo ? ` <span class="solo">${esc(t("soloTag"))}</span>` : "")
+					: o.kind === "sample"
+						? `${esc(o.name)} ${smpMark()}`
+						: `${esc(o.name)}（${esc(o.kind === "tab" ? t("member") : t("sample"))}）・${esc(o.task || "")}・${esc(o.phase === "focus" ? (o.since ? t("focusFor", {m: Math.max(1, Math.floor((now() - o.since) / 60e3))}) : t("phFocus")) : o.phase === "break" ? t("onBreak") : t("idle"))}${o.solo ? ` <span class="solo">${esc(t("soloTag"))}</span>` : ""}`;
 	}
 	$("b-sit").hidden = !(sel >= 0 && !o && !blocked.has(sel));
 	$("b-auto").hidden = P.seat >= 0;
@@ -12079,7 +12691,6 @@ const Chat = {
 	open: false,
 	last: 0,
 	list: [],
-	timer: 0,
 	age() {
 		const b = P.birth;
 		if (!b) return null;
@@ -12097,6 +12708,7 @@ const Chat = {
 	show() {
 		sheetYield();
 		this.open = true;
+		this.liveAt = performance.now();
 		$("stage").classList.add("chat-open");
 		$("chatP").hidden = false;
 		$("b-chat").setAttribute("aria-expanded", "true");
@@ -12106,8 +12718,7 @@ const Chat = {
 		this.render();
 		this.newest();
 		$("chatP").focus({preventScroll: true});
-		this.ask(true);
-		this.poll();
+		this.ask();
 	},
 	/* show the newest line; once more after Float has fitted the panel to the free height */
 	newest() {
@@ -12133,13 +12744,14 @@ const Chat = {
 	},
 	reset() {
 		this.last = 0;
+		this.anew = false;
 		this.list = [];
-		this.recheck();
+		this.scopeAt = 0;
 		this.dot();
 		if (this.open) this.render();
 	},
-	/* who can read written words here: {text, names, n, to, wait} from chat_scope, asked when the panel opens and then every 20 seconds while
-	   it is open. An answer that got lost changes nothing: the last one stays and the question is asked again after 4 seconds */
+	/* who can read written words here: {text, names, n, to, wait} from chat_scope. While the panel is open the answer comes with every call of Presence;
+	   a database without schema12.sql is asked when the panel opens and then every 20 seconds. An answer that got lost changes nothing: the last one stays */
 	scope: null,
 	scopeAt: 0,
 	scopeKey: "",
@@ -12149,32 +12761,39 @@ const Chat = {
 	srv: store.get("chatsrv", ""),
 	recheck() {
 		this.scopeAt = 0;
+		if (this.open) this.ask();
 	},
-	async ask(force) {
-		if (!this.open || document.hidden || !this.usable() || !Presence.room || P.seat < 0) return;
+	/* the readers are those of one seat in one room */
+	place() {
 		const key = Presence.room + ":" + P.seat;
-		if (key !== this.scopeKey) {
-			this.scopeKey = key;
-			this.scope = null;
-			this.scopeAt = 0;
-		}
-		if (!force && Date.now() - this.scopeAt < 20e3) return;
+		if (key === this.scopeKey) return key;
+		this.scopeAt = 0;
+		this.scope = null;
+		return (this.scopeKey = key);
+	},
+	setScope(x, srv = "new") {
+		this.place();
+		this.scope = x;
+		if (srv !== this.srv) store.set("chatsrv", (this.srv = srv));
+	},
+	/* news now: the next call brings the lines and the readers */
+	ask() {
+		if (this.open && this.usable() && P.seat >= 0) this.poll();
+	},
+	/* a database without schema12.sql: the readers by their own call */
+	async askOld() {
+		const key = this.place();
+		if (Date.now() - this.scopeAt < 20e3) return;
 		this.scopeAt = Date.now();
-		const n = ++this.scopeN;
 		let r = {error: {}};
+		const n = ++this.scopeN;
 		try {
 			r = await Presence.sb.rpc("chat_scope", {p_room: Presence.room});
 		} catch (e) {}
 		if (key !== this.scopeKey || n !== this.scopeN) return;
-		const old = r.error && (r.status === 404 || r.error.code === "PGRST202");
-		const got = !r.error && r.data;
-		if (got || old) this.scope = got || null;
-		else {
-			this.scopeAt = Date.now() - 16e3;
-			setTimeout(() => this.ask(), 4e3);
-		}
-		const srv = old ? "old" : got ? "new" : this.srv;
-		if (srv !== this.srv) store.set("chatsrv", (this.srv = srv));
+		if (!r.error && r.data) this.setScope(r.data);
+		else if (r.error && (r.status === 404 || r.error.code === "PGRST202")) this.setScope(null, "old");
+		else this.scopeAt = Date.now() - 16e3;
 		this.render();
 	},
 	/* what may be on screen */
@@ -12197,13 +12816,16 @@ const Chat = {
 		$("chatDot").hidden = this.open || !this.shown().some(r => !r.mine && r.id > this.seen);
 	},
 	/* somebody was blocked: their lines go away at once, and the readers are asked for anew before anything can be written */
-	forget(handle) {
+	forget(handle, tok) {
+		this.from = performance.now(); /* an answer that is still on its way knows nothing of the block */
+		this.scopeN++;
 		this.scope = null;
-		this.list = this.list.filter(x => x.mine || x.handle !== handle);
-		this.recheck();
+		this.list = this.list.filter(x => x.mine || !((handle && x.handle === handle) || (tok && x.t === tok)));
+		this.anew = true; /* the server says once more which lines may be seen */
 		this.dot();
 		this.render();
-		this.ask();
+		this.recheck();
+		if (!this.open) Presence.push(0);
 	},
 	/* the server keeps only "13 or over: yes/no" (schema9.sql); the birth month itself stays on this device */
 	ageSent: "",
@@ -12211,10 +12833,12 @@ const Chat = {
 		if (!P.birth || !Presence.online || (!force && this.ageSent === Presence.uid + P.birth)) return;
 		this.ageSent = Presence.uid + P.birth;
 		try {
-			const r = (await Presence.sb.rpc("set_chat_age", {p_ym: P.birth})).data;
+			const r = await Presence.call("set_chat_age", {p_ym: P.birth});
 			this.under = r === "under";
 			if (this.under) this.render();
-		} catch (e) {}
+		} catch (e) {
+			this.ageSent = "";
+		}
 	},
 	/* the setting "use the room chat" as yes/no, so that nobody is named as a reader who has switched it off */
 	offSent: store.get("chatoffsent", ""),
@@ -12224,38 +12848,48 @@ const Chat = {
 		try {
 			const r = await Presence.sb.rpc("set_chat_on", {p_on: !want});
 			if (!r.error) store.set("chatoffsent", (this.offSent = want));
+			else if (r.status === 404) this.offSent = want; /* the older database has no such setting */
 		} catch (e) {}
 	},
+	/* new lines and the readers come with the next call of Presence. Resolves when that call is done */
 	async poll() {
-		clearTimeout(this.timer);
-		if (!P.chatOff) await this.sendAge();
-		await this.sendOff();
-		if (!this.usable() || !Presence.room) {
-			this.render();
-			this.timer = setTimeout(() => this.poll(), 15e3);
-			return;
+		if (!Presence.online) return;
+		if (Presence.busy) await Presence.round;
+		await Presence.step();
+	},
+	/* is there anybody who would see a new line: the open panel or the dot on the button */
+	wanted() {
+		return (
+			this.usable() &&
+			(this.open || (!document.hidden && $("sleep").hidden && !$("b-chat").hidden && P.seat >= 0))
+		);
+	},
+	liveAt: -1e9 /* the last line, or the panel was opened */,
+	from: -1e9,
+	anew: false,
+	/* the answer of a call to the server: lines, and with the panel open the readers of written words. at: when the question was asked */
+	take(rows, scope, at = 0) {
+		if (at < this.from) return;
+		if (scope) this.setScope(scope);
+		else if (Presence.old && this.open && this.usable()) this.askOld();
+		if (rows && this.anew) {
+			this.anew = false;
+			this.list = [];
+			if (!rows.length) this.dot();
 		}
-		this.ask();
-		try {
-			const room = Presence.room,
-				{data} = await Presence.sb.rpc("room_messages_since", {p_room: room, p_after: this.last});
-			if (room === Presence.room && data && data.length) {
-				const rows = data
-					.slice()
-					.reverse()
-					.filter(
-						r =>
-							!(P.chatHide || []).includes(r.id) &&
-							!this.list.some(x => x.id === r.id) &&
-							(r.kind !== "stamp" || STAMPS[r.body])
-					);
-				this.list = [...this.list, ...rows].slice(-60);
-				this.last = Math.max(this.last, ...data.map(r => r.id));
-				this.dot();
-			}
-			this.render();
-		} catch (e) {}
-		this.timer = setTimeout(() => this.poll(), this.open ? 4e3 : 20e3);
+		if (rows?.length) {
+			const news = rows.filter(
+				r =>
+					!(P.chatHide || []).includes(r.id) &&
+					!this.list.some(x => x.id === r.id) &&
+					(r.kind !== "stamp" || STAMPS[r.body])
+			);
+			this.list = [...this.list, ...news].slice(-60);
+			this.last = Math.max(this.last, ...rows.map(r => r.id));
+			this.liveAt = performance.now();
+			this.dot();
+		}
+		this.render();
 	},
 	line(r) {
 		const who = r.mine ? t("you") : this.who(r) || t("chSomeone");
@@ -12333,7 +12967,7 @@ const Chat = {
 				e.hidden = !x;
 			},
 			sat = P.seat >= 0,
-			sc = sat ? this.scope : null,
+			sc = sat && this.place() ? this.scope : null,
 			old = this.srv === "old",
 			can = !old && !!sc?.text;
 		put($("chRule"), t(old ? "chRuleStamp" : sc?.all ? "chRuleAll" : "chRule"));
@@ -12411,8 +13045,14 @@ const Chat = {
 						})
 					: Presence.sb.rpc("send_room_message", {p_room: Presence.room, p_kind: kind, p_body: body}))
 			).data;
+		/* the server takes messages only from somebody it has just heard from */
+		if (!Presence.fresh() || Date.now() - Presence.okAt > 80e3) await Presence.step();
 		this.say("");
 		let r = await go();
+		if (r === "not_seated") {
+			await Presence.step();
+			r = await go();
+		}
 		if (r === "age") {
 			await this.sendAge(true);
 			r = await go();
@@ -12428,7 +13068,7 @@ const Chat = {
 			return true;
 		}
 		this.say(t("ch_" + (r || "error")));
-		if (r === "no_friend") this.ask(true);
+		if (r === "no_friend") this.ask();
 		return false;
 	},
 	/* report: the "…" of a line asks inside the panel; the answer is one of three buttons */
@@ -12451,9 +13091,9 @@ const Chat = {
 		P.chatHide = [...(P.chatHide || []), id].slice(-200);
 		saveP();
 		this.list = this.list.filter(x => x.id !== id);
-		if (block && r.handle) {
-			await Presence.sb.rpc("block_user", {p_handle: r.handle});
-			this.forget(r.handle);
+		if (block && (r.handle || !Presence.old)) {
+			await Presence.api("block", r).catch(() => {});
+			this.forget(r.handle, r.t);
 			Friends.refresh();
 		}
 		msg(res === "ok" || res === "already" ? "chReported" : "chReportNo");
@@ -12659,10 +13299,36 @@ const Friends = {
 			? Presence.heard(await Presence.sb.rpc(n, a || {}))
 			: {data: null, error: {message: "offline"}};
 	},
+	at: -1e9,
+	req: null,
+	starting: false,
+	/* asked about once a second. Requests and gifts come with the calls of Presence; the list itself (who is where) every 5 minutes, every minute while the panel is
+	   open and nobody types in it, and every 20 seconds while the friend who sent the invitation has not answered yet (10 minutes at most) */
+	due() {
+		if (!Presence.online || Presence.busy) return;
+		const p = performance.now() - this.at;
+		if (!this.ready) {
+			if (p > 30e3) this.init();
+			return;
+		}
+		if (p < 20e3) return;
+		const w = P.city && S.phase === "idle" ? store.get("inviter", null) : null,
+			el = $("friends");
+		if (
+			p > 300e3 ||
+			(p > 60e3 &&
+				!el.hidden &&
+				!el.contains(document.activeElement?.closest("input,select,textarea,details"))) ||
+			(w && Date.now() - w.at < 6e5)
+		)
+			this.refresh();
+	},
 	async init() {
-		if (!Presence.online || this.ready) return;
+		if (!Presence.online || this.ready || this.starting) return;
+		this.starting = true;
+		this.at = performance.now();
 		try {
-			const {data} = await this.rpc("my_profile", {
+			const data = await Presence.call("my_profile", {
 				p_name: P.nick || t("defName"),
 				p_color: P.color,
 				p_country: MY_CC
@@ -12679,14 +13345,10 @@ const Friends = {
 			await this.claim();
 			await this.refresh();
 			this.invited1();
-			setInterval(() => this.refresh(), 45e3);
-			/* while the inviting friend has not answered yet, look a little more often (10 minutes at most) */
-			setInterval(() => {
-				const w = store.get("inviter", null);
-				if (w && Date.now() - w.at < 6e5 && !document.hidden) this.refresh();
-			}, 12e3);
 		} catch (e) {
 			console.warn("friends unavailable", e);
+		} finally {
+			this.starting = false;
 		}
 	},
 	/* the invitation in the link is used once there is a character: a page opened inside another app and left again for Safari keeps it in the link */
@@ -12706,23 +13368,40 @@ const Friends = {
 		}
 		Groups.invite();
 	},
+	thanks(n) {
+		MC.akari += 5;
+		saveMC();
+		renderAkari();
+		msg("gift_got", {n});
+	},
+	/* gifts and the number of waiting requests come with every call of Presence; each gift is credited once, by its number */
+	news(a) {
+		for (const g of a.gifts || [])
+			if (g.id > store.get("giftSeen", 0)) {
+				store.set("giftSeen", g.id);
+				this.thanks(g.name || t("defName"));
+			}
+		if (a.req == null || a.req === this.req) return;
+		const more = this.req != null && a.req > this.req;
+		this.req = a.req;
+		$("frDot").hidden = !a.req;
+		if (more) this.refresh();
+	},
 	async refresh() {
 		if (!this.ready || !Presence.online) return;
-		try {
-			const g = (await this.rpc("take_gifts")).data || [];
-			for (const x of g) {
-				MC.akari += 5;
-				saveMC();
-				renderAkari();
-				msg("gift_got", {n: x.name || "@" + x.handle});
-			}
-		} catch (e) {}
+		this.at = performance.now();
+		if (Presence.old)
+			for (const x of (await this.rpc("take_gifts").catch(() => null))?.data || [])
+				this.thanks(x.name || "@" + x.handle);
 		const {data, error} = await this.rpc("list_friends");
-		if (error) return;
+		if (error) return; /* no answer: what is shown stays */
 		this.list = data || [];
 		const had = [...this.ids].sort().join();
 		this.ids = new Set(this.list.filter(f => f.state === "friend").map(f => f.user_id));
-		if ([...this.ids].sort().join() !== had) Chat.recheck();
+		if ([...this.ids].sort().join() !== had) {
+			Chat.recheck();
+			if (Presence.old) Presence.push(0);
+		}
 		$("frDot").hidden = !this.list.some(f => f.state === "received");
 		if (!$("friends").hidden) {
 			if (this.tab === "gr") Groups.refresh();
@@ -12810,6 +13489,14 @@ const Friends = {
 			await this.request(h);
 		};
 	},
+	/* a request to somebody in the room, by the number of the person in this room */
+	async ask(p, name) {
+		const r = await Presence.api("ask", p).catch(() => null),
+			c = Presence.cards.get(p);
+		if (c && (r === "sent" || r === "already")) c.d.asked = true;
+		msg(r === "not_found" ? "fr_gone" : "fr_" + (r || "error"), {h: name});
+		await this.refresh();
+	},
 	async request(h) {
 		const r = (await this.rpc("request_friend", {p_handle: h})).data;
 		msg("fr_" + (r || "error"), {h: "@" + String(h).replace(/^@/, "")});
@@ -12819,28 +13506,13 @@ const Friends = {
 	link() {
 		return location.origin + location.pathname + "?f=" + this.handle;
 	},
-	hc: new Map(),
-	handleOf(uid) {
-		if (!this.ready || !uid) return "";
-		if (this.hc.has(uid)) return this.hc.get(uid);
-		this.hc.set(uid, "");
-		this.rpc("handle_of", {p_user: uid}).then(
-			({data}) => {
-				if (data) {
-					this.hc.set(uid, data);
-					renderProf();
-				}
-			},
-			() => {}
-		);
-		return "";
-	},
-	async gift(uid) {
+	/* p: the number of the person in this room */
+	async gift(p) {
 		if (MC.akari < 5) {
 			msg("gift_poor");
 			return;
 		}
-		const r = (await this.rpc("send_gift", {p_user: uid})).data;
+		const r = await Presence.api("gift", p).catch(() => null);
 		if (r === "ok") {
 			MC.akari -= 5;
 			P.giftsSent = (P.giftsSent || 0) + 1;
@@ -13587,16 +14259,6 @@ if (new URLSearchParams(location.search).has("openExternalBrowser")) {
 	if (okF) store.set("invite", f.replace(/^@/, "").toLowerCase());
 	if (okG || okF) history.replaceState(null, "", location.pathname + location.hash);
 }
-/* friend boost: every minute you focus while a friend focuses in the same room counts double */
-setInterval(() => {
-	if (S.phase !== "focus" || !Friends.ids.size) return;
-	for (const p of Presence.peers.values())
-		if (Friends.ids.has(p.id) && p.phase === "focus" && p.seat >= 0) {
-			S.fm = (S.fm || 0) + 1;
-			saveS();
-			return;
-		}
-}, 60e3);
 /* ---------- My Home desk, the right-side menu and the calendar ---------- */
 function homeSit(v) {
 	if (v && !P.mine) return;
@@ -14711,8 +15373,11 @@ function profDraw(html) {
 }
 function renderProf() {
 	const el = $("prof"),
-		p = sel >= 0 && sel === profFor && !P.city && !P.mine ? occ[sel] : null;
-	if (!p) {
+		seen = sel >= 0 && sel === profFor && !P.city && !P.mine ? occ[sel] : null,
+		card = seen?.kind === "tab" && Presence.online ? Presence.card(seen) : null,
+		/* what the room says of a person is newer than the card */
+		p = card ? {...card, ...Object.fromEntries(Object.entries(seen).filter(([, v]) => v != null))} : seen;
+	if (!p || p.hidden) {
 		el.hidden = true;
 		return;
 	}
@@ -14729,19 +15394,19 @@ function renderProf() {
 	const badge = me ? t("you") : t("pfMember");
 	const v = x => (x == null || x === "" ? "—" : esc(String(x)));
 	const real = p.kind === "tab" && Presence.online,
-		h = me ? Friends.handle : real ? Friends.handleOf(p.id) : "";
+		h = me ? Friends.handle : real ? p.handle || "" : "";
 	const mu = me ? Music.station(Music.here()) : p.music || "";
 	const fst =
 		real && Friends.ready
-			? Friends.ids.has(p.id)
+			? p.friend
 				? "friend"
-				: Friends.list.some(f => f.user_id === p.id)
+				: p.asked || (h && Friends.list.some(f => f.handle === h))
 					? "pending"
 					: "none"
 			: "";
 	const acts =
 		real && Friends.ready
-			? `<div class="pacts">${fst === "friend" ? `<span class="pill2">👥 ${esc(t("pfIsFriend"))}</span>` : fst === "pending" ? `<span class="pill2">${esc(t("frSent"))}</span>` : h ? `<button type="button" class="sb2" data-pa="add" data-h="${esc(h)}">👥 ${esc(t("pfAdd"))}</button>` : ""}<button type="button" class="sb2 gift" data-pa="gift" data-u="${esc(p.id)}">🎁 ${esc(t("pfGift"))}</button></div>`
+			? `<div class="pacts">${fst === "friend" ? `<span class="pill2">👥 ${esc(t("pfIsFriend"))}</span>` : fst === "pending" ? `<span class="pill2">${esc(t("frSent"))}</span>` : h || p.asked === false ? `<button type="button" class="sb2" data-pa="add" data-u="${esc(p.id)}" data-n="${esc(p.name)}">👥 ${esc(t("pfAdd"))}</button>` : ""}<button type="button" class="sb2 gift" data-pa="gift" data-u="${esc(p.id)}">🎁 ${esc(t("pfGift"))}</button></div>`
 			: "";
 	profDraw(`<button class="x" type="button" aria-label="${esc(t("bookEnd"))}">✕</button><div class="who"><span class="av" style="background:${esc(p.color || "#888")}"></span><div><b>${esc(p.name)}${flagOf(me ? MY_CC : p.cc) ? " " + flagOf(me ? MY_CC : p.cc) : ""}</b><small>${h ? "@" + esc(h) + " · " : ""}${esc(badge)} · ${esc(statusOf(p))}${p.solo ? " · " + esc(t("lbSolo")) : ""}</small></div></div>${me && P.nickAuto ? `<p class="pnote">${esc(t("pfAuto"))}</p><div class="pacts"><button type="button" class="sb2" data-pa="name">${esc(t("pfName"))}</button></div>` : ""}
     <div class="box"><p>${esc(t("pfTask"))}</p><div>${v(p.task)}</div></div>
@@ -14759,7 +15424,7 @@ $("prof").addEventListener("click", async e => {
 	const b = e.target.closest("[data-pa]");
 	if (!b) return;
 	b.disabled = true;
-	if (b.dataset.pa === "add") await Friends.request(b.dataset.h);
+	if (b.dataset.pa === "add") await Friends.ask(b.dataset.u, b.dataset.n);
 	else if (b.dataset.pa === "name") {
 		b.disabled = false;
 		openCC();
@@ -14770,7 +15435,7 @@ $("prof").addEventListener("click", async e => {
 });
 function renderPeople() {
 	const list = occ
-		.map((p, i) => p && {p, i})
+		.map((p, i) => p && !p.hidden && {p, i})
 		.filter(Boolean)
 		.sort((a, b) => ({me: 0, tab: 1, sample: 2})[a.p.kind] - {me: 0, tab: 1, sample: 2}[b.p.kind]);
 	$("peopleT").textContent = t("inRoom") + "　" + whoText(who(P.map));
@@ -14809,7 +15474,7 @@ function changed() {
 	farSeen = farLook();
 	farAt = performance.now();
 }
-/* something other people did (their 30-second sign of life included): drawn at most once a second, and not at all when nothing on the screen would be different */
+/* something other people did (every answer of the server included): drawn at most once a second, and not at all when nothing on the screen would be different */
 let farSeen = "",
 	farAt = 0,
 	farT = 0;
@@ -14822,7 +15487,21 @@ const farLook = () =>
 		sel,
 		Math.floor(now() / 60e3) /* "for 12 minutes" */,
 		occ.map(
-			p => p && [p.id, p.kind, p.name, p.color, p.solo, p.phase, p.since, p.task, p.cc, p.music, p.uid]
+			p =>
+				p && [
+					p.id,
+					p.kind,
+					p.name,
+					p.color,
+					p.solo,
+					p.phase,
+					p.since,
+					p.task,
+					p.cc,
+					p.music,
+					p.friend,
+					p.hidden
+				]
 		),
 		P.city ? ROOMS.map(id => (Presence.cnt?.[id] || 0) + Ambient.estimate(id)) : 0,
 		Friends.ids?.size
@@ -15182,7 +15861,7 @@ async function goPlace(k) {
 		P.mine = k === "my";
 		sel = -1;
 		saveP();
-		if (P.city) await Presence.counts();
+		if (P.city) Presence.counts();
 		await rebuild3D();
 	} finally {
 		switching = false;
@@ -18168,7 +18847,7 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 		const cp = camera.position,
 			list = [];
 		occ.forEach((p, i) => {
-			if (!p) return;
+			if (!p || p.hidden) return;
 			const s = SEATS[i];
 			const d = Math.hypot(s.x - cp.x, s.z - cp.z);
 			if (eyeOn && cam !== "eye") return;
@@ -18186,8 +18865,7 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 				x: s.x,
 				y: 1.62,
 				z: s.z + (brk ? 0.2 : 0) * Math.cos(s.ry),
-				cls:
-					p.kind === "me" ? "me" : p.kind === "tab" ? "real" + (Friends.ids.has(p.id) ? " friend" : "") : "",
+				cls: p.kind === "me" ? "me" : p.kind === "tab" ? "real" + (p.friend ? " friend" : "") : "",
 				html:
 					p.kind === "me"
 						? `<b class="you">${esc(t("youTag"))}</b>${flagOf(p.cc) ? `<span class="fl">${flagOf(p.cc)}</span>` : ""}${p.phase === "focus" && p.since ? ` ${esc(tagTime(p))}` : ""}`

@@ -1,23 +1,29 @@
-/* Room chat with three students against local stand-ins (it starts its own, on ports 8792 and 8793; CHAT_PORT=8850 moves both): node chattest.mjs [out-dir]
+/* Room chat with three students against local stand-ins (it starts its own, on ports 8792 and 8793; CHAT_PORT=8850 moves both): node chattest.mjs [11|12|12b] [out-dir]
+   The first word is the last schema file of the database (12b when left out): 11 = before schema12.sql, 12 = after it, 12b = the seats table is closed too.
    Strangers see only stamps; friends and members of the same invitation-code group see written words, with the readers' names shown;
    a third student in the room sees nothing of it; a block ends it at once; a server without schema11.sql means stamps only.
    A stranger's free nickname is not shown beside a stamp; words go to the readers named on the panel and to nobody who sat down since.
    Also: the newest line is in sight on every size, the report question inside the panel, keyboard use, words being typed survive new messages, reports, the operator's ban, students under 13. */
 import {chromium} from 'playwright-core';import http from 'http';import fs from 'fs';import path from 'path';import {spawn} from 'child_process';import {fileURLToPath} from 'url';
-const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),OUT=process.argv[2]||path.join(ROOT,'tools','shots');fs.mkdirSync(OUT,{recursive:true});
+const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),ARG=process.argv.slice(2),MODE=/^\d+b?$/.test(ARG[0]||'')?ARG.shift():'12b',OUT=ARG[0]||path.join(ROOT,'tools','shots');fs.mkdirSync(OUT,{recursive:true});
 const NEW=+process.env.CHAT_PORT||8792,OLD=NEW+1,W=ms=>new Promise(r=>setTimeout(r,ms)),errs=[];let bad=0;
 const ok=(n,got,want=true)=>{const p=JSON.stringify(got)===JSON.stringify(want);if(!p)bad++;console.log(`${p?'ok  ':'FAIL'} ${n}${p?'':` → got ${JSON.stringify(got)}, want ${JSON.stringify(want)}`}`)};
 const mock=(port,env={})=>new Promise((yes,no)=>{const c=spawn('node',[path.join(ROOT,'tools','mock-supabase.mjs')],{env:{...process.env,MOCK_PORT:port,...env},stdio:['ignore','pipe','inherit']});c.stdout.on('data',d=>/mock on/.test(d)&&yes(c));c.on('exit',x=>x&&no(new Error('mock '+port+' ended')))});
-const mocks=await Promise.all([mock(NEW),mock(OLD,{FF_SQL_MAX:10})]);
-/* one site per stand-in: the first has every schema file, the second stops at schema10.sql */
+const mocks=await Promise.all([mock(NEW,{FF_SQL_MAX:MODE}),mock(OLD,{FF_SQL_MAX:10})]);
+/* one site per stand-in: the first has the schema files up to the one asked for, the second stops at schema10.sql */
 const site=api=>http.createServer((q,s)=>{const u=decodeURIComponent(new URL(q.url,'http://x').pathname);if(u==='/config.js'){s.end(`window.FOCUSFAMILY_CONFIG={supabaseUrl:"http://localhost:${api}",supabaseKey:"test"};`);return}const f=path.join(ROOT,u==='/'?'index.html':u);if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){s.writeHead(404);return s.end()}s.writeHead(200,{'content-type':f.endsWith('.js')||f.endsWith('.mjs')?'text/javascript':f.endsWith('.html')?'text/html':f.endsWith('.css')?'text/css':'application/octet-stream'});fs.createReadStream(f).pipe(s)}).listen(0);
 const sN=site(NEW),sO=site(OLD),b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{channel:'chrome'});
 const user=async(srv,nick,seat,vp,birth='2008-04')=>{const phone=vp[0]<500||vp[1]<500,ctx=await b.newContext({viewport:{width:vp[0],height:vp[1]},isMobile:phone,hasTouch:phone,locale:'ja-JP',timezoneId:'Asia/Tokyo'});
-  await ctx.addInitScript(([n,s,bd])=>{if(!localStorage.getItem('focusfamily.v1.prefs'))localStorage.setItem('focusfamily.v1.prefs',JSON.stringify({nick:n,onboarded:true,hintN:9,coach:9,birth:bd,avatar:{hair:0,hc:1,skin:0},city:false,map:'grand',seat:s}))},[nick,seat,birth]);
+  await ctx.addInitScript(([n,s,bd])=>{if(!localStorage.getItem('focusfamily.v1.prefs'))localStorage.setItem('focusfamily.v1.prefs',JSON.stringify({nick:n,onboarded:true,hintN:9,coach:9,birth:bd,avatar:{hair:0,hc:1,skin:0},city:false,map:'grand',seat:s}))    /* somebody who uses the screen: the news come every few seconds (after some minutes without a touch the app asks less often) */
+    setInterval(()=>dispatchEvent(new Event('pointerdown')),10e3)},[nick,seat,birth]);
   const p=await ctx.newPage();p.nick=nick;p.phone=phone;p.api=srv===sN?NEW:OLD;p.on('pageerror',e=>errs.push(nick+': '+e.message));p.on('dialog',d=>{if(d.message().includes('通報'))errs.push(nick+': browser pop-up '+d.message());d.accept()});await p.goto(`http://localhost:${srv.address().port}/index.html#room`);return p};
 const until=async(f,ms=30000)=>{const t=Date.now();for(;;){let v;try{v=await f()}catch(e){}if(v)return v;if(Date.now()-t>ms)return v;await W(300)}};
 /* a call to the stand-in as this student */
 const rpc=(p,fn,args={})=>p.evaluate(async([api,fn,args])=>{const k=Object.keys(localStorage).find(k=>/^sb-.*-auth-token$/.test(k)),tok=JSON.parse(localStorage.getItem(k)).access_token;return(await fetch(`http://localhost:${api}/rest/v1/rpc/${fn}`,{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+tok},body:JSON.stringify(args)})).json()},[p.api,fn,args]);
+/* the answers about who can read written words get lost: they come with tick, before schema12.sql by their own call */
+const mute=p=>MODE==='11'?p.route('**/rpc/chat_scope',r=>r.abort()):p.route('**/rpc/tick',async r=>{const a=await r.fetch(),j=await a.json();if(j)delete j.scope;await r.fulfill({response:a,json:j})}),unmute=p=>p.unroute(MODE==='11'?'**/rpc/chat_scope':'**/rpc/tick');
+/* two calls of an open panel */
+const TURN=13000;
 /* a real press at the middle of the element, after checking that nothing covers it */
 const press=async(p,sel,n=0)=>{try{return await press1(p,sel)}catch(e){if(n<3&&/not attached/.test(e.message)){await W(400);return press(p,sel,n+1)}throw e}};   /* a list may be painted again between finding and pressing */
 const press1=async(p,sel)=>{const e=await p.waitForSelector(sel,{state:'visible',timeout:15000});await e.scrollIntoViewIfNeeded();const r=await e.boundingBox(),x=r.x+r.width/2,y=r.y+r.height/2;
@@ -51,7 +57,7 @@ try{
   ok('the first eight stamps are never replaced, new ones are added behind them',await A.evaluate(()=>[kept.isConnected,document.querySelector('.ch-stamps').children[7]===kept]),[true,true]);
   /* a nickname changed between stamps carries no words: neither the panel nor the server answer has it */
   for(const w of['きみのことが','えきのまえで']){await rpc(A,'my_profile',{p_name:w,p_color:'#112233',p_country:''});await W(3300);await rpc(A,'send_room_message',{p_room:'grand-1',p_kind:'stamp',p_body:'s5'})}
-  await until(async()=>(await state(B)).list.length===3);ok('a stranger is 部屋の人, whatever the nickname says',[await names(B),(await state(B)).list,(await rpc(B,'room_messages_since',{p_room:'grand-1',p_after:0})).map(r=>r.name)],[['部屋の人'],['ファイト！','ファイト！','ファイト！'],['','','']]);
+  await until(async()=>(await state(B)).list.length===3);ok('a stranger is 部屋の人, whatever the nickname says',[await names(B),(await state(B)).list,(MODE==='11'?await rpc(B,'room_messages_since',{p_room:'grand-1',p_after:0}):(await rpc(B,'tick',{p_room:'grand-1',p_msg:0})).chat).map(r=>r.name)],[['部屋の人'],['ファイト！','ファイト！','ファイト！'],['','','']]);
   await shot(B,'1-nickname-1280x800');await rpc(A,'my_profile',{p_name:'あお',p_color:'#112233',p_country:''});
   await W(3300);ok('the server refuses words between strangers',[await rpc(A,'send_room_text',{p_room:'grand-1',p_body:'はじめまして',p_to:[]}),await rpc(A,'send_room_message',{p_room:'grand-1',p_kind:'text',p_body:'はじめまして'})],['no_friend','error']);
   await close(C);
@@ -64,14 +70,14 @@ try{
   ok('a friend in the room: the text field and the name of the reader',[s?.to,s?.input,s?.invite],['とどく人：びーさん',true,false]);
   ok('A sends words',await say(A,'がんばろうね'),'');ok('a web address is refused',(await say(A,'https://example.com 見て')).includes('送れません'));
   ok('the friend reads them',await until(async()=>(await state(B)).list.includes('がんばろうね')));await W(500);await shot(A,'2-friends-390x844');await shot(B,'2-friends-1280x800');
-  await W(21000);ok('the third student gets no dot for them',await dot(C),false);await open(C);await W(4500);
+  await W(21000);ok('the third student gets no dot for them',await dot(C),false);await open(C);await W(TURN);
   ok('…and sees nothing of them',(await state(C)).list,['ファイト！','ファイト！','ファイト！']);
   /* 2b. a friend who sits down after the names were shown; one lost answer; a friend who switched the chat off */
-  await A.route('**/rpc/chat_scope',r=>r.abort());await rpc(A,'request_friend',{p_handle:C.h});await rpc(C,'respond_friend',{p_handle:A.h,p_accept:true});   /* the panel does not hear of C yet */
-  ok('words go to the readers on the panel, not to the friend who was added since',[await say(A,'しーにはないしょ'),(await state(A)).to],['','とどく人：びーさん']);await W(4500);await A.unroute('**/rpc/chat_scope');
+  await mute(A);await rpc(A,'request_friend',{p_handle:C.h});await rpc(C,'respond_friend',{p_handle:A.h,p_accept:true});   /* the panel does not hear of C yet */
+  ok('words go to the readers on the panel, not to the friend who was added since',[await say(A,'しーにはないしょ'),(await state(A)).to],['','とどく人：びーさん']);await W(TURN);await unmute(A);
   ok('…B has them, C has not',[(await state(B)).list.includes('しーにはないしょ'),(await state(C)).list.includes('しーにはないしょ')],[true,false]);
   await rpc(A,'remove_friend',{p_handle:C.h});await open(A);await until(async()=>(await state(A)).to==='とどく人：びーさん');
-  await type(A,'書いているとちゅう');await A.route('**/rpc/chat_scope',r=>r.abort());await W(24000);ok('lost answers while typing: field, focus and names stay',await A.evaluate(()=>[document.getElementById('chText').value,document.activeElement.id,document.getElementById('chTo').textContent]),['書いているとちゅう','chText','とどく人：びーさん']);await A.unroute('**/rpc/chat_scope');await A.fill('#chText','');
+  await type(A,'書いているとちゅう');await mute(A);await W(24000);ok('lost answers while typing: field, focus and names stay',await A.evaluate(()=>[document.getElementById('chText').value,document.activeElement.id,document.getElementById('chTo').textContent]),['書いているとちゅう','chText','とどく人：びーさん']);await unmute(A);await A.fill('#chText','');
   await rpc(B,'set_chat_on',{p_on:false});await open(A);s=await until(async()=>{const s=await state(A);return!s.input&&s.to&&!s.to.includes('たしかめて')&&s});ok('the friend has switched the chat off: not named, and no useless invite button',[s?.to,s?.invite],['いま文字を読める友だちがいません。友だちがチャットを開くと、送れるようになることがあります。',false]);await shot(A,'2b-wait-390x844');
   await rpc(B,'set_chat_on',{p_on:true});await open(A);await until(async()=>(await state(A)).input);
   /* 3. words being typed survive a new message */
@@ -82,7 +88,7 @@ try{
   const g=await rpc(A,'create_group',{p_name:'よるの勉強',p_purpose:'exam',p_public:false});await rpc(C,'join_group',{p_id:null,p_code:g.code});
   await open(A);s=await until(async()=>{const s=await state(A);return s.to.includes('しーさん')&&s});ok('friends first, then the group',s?.to,'とどく人：びーさん、しーさん');
   await open(C);ok('the group member can answer',await until(async()=>(await state(C)).input&&(await state(C)).to),'とどく人：あおさん');
-  ok('C sends words',await say(C,'グループからどうぞ'),'');ok('A reads them',await until(async()=>(await state(A)).list.includes('グループからどうぞ')));await W(4500);ok('B, a stranger to C, does not',(await state(B)).list.includes('グループからどうぞ'),false);
+  ok('C sends words',await say(C,'グループからどうぞ'),'');ok('A reads them',await until(async()=>(await state(A)).list.includes('グループからどうぞ')));await W(TURN);ok('B, a stranger to C, does not',(await state(B)).list.includes('グループからどうぞ'),false);
   await shot(C,'4-group-390x664');
   /* 5. other sizes */
   for(const[w,h]of[[360,640],[320,568],[844,390]]){await A.setViewportSize({width:w,height:h});await W(900);if(!await isOpen(A))await open(A);await shot(A,`5-friends-${w}x${h}`);
@@ -99,11 +105,11 @@ try{
   await close(B);await press(B,'#b-friends');await press(B,`#friends [data-a=block][data-h="${A.h}"]`);await W(1500);await B.evaluate(()=>{const f=document.getElementById('friends');if(!f.hidden)document.getElementById('b-friends').click()});
   await open(B);s=await until(async()=>{const s=await state(B);return!s.input&&s.invite&&s});ok('after the block B sees nothing of A, not even stamps, and cannot write',[s?.list,s?.input,s?.to],[['わたしは英語'],false,'文字は、友だちが同じ部屋にいるときに送れます。']);
   await open(A);s=await until(async()=>{const s=await state(A);return s.to==='とどく人：しーさん'&&s});ok('A sees at once that B is no longer a reader',s?.to,'とどく人：しーさん');
-  ok('A writes on to the group',await say(A,'まだいる？'),'');await W(4500);ok('B does not get it',(await state(B)).list,['わたしは英語']);
-  await open(A);await type(A,'だれかいる？');for(const f of['heartbeat','claim_seat'])await C.route('**/rpc/'+f,r=>r.abort());await rpc(C,'leave_seat');await A.keyboard.press('Enter');   /* the readers were asked for a moment ago, so the field is still there */
+  ok('A writes on to the group',await say(A,'まだいる？'),'');await W(TURN);ok('B does not get it',(await state(B)).list,['わたしは英語']);
+  await open(A);await type(A,'だれかいる？');await C.route(/rpc\/(heartbeat|claim_seat|enter_room|tick)$/,r=>r.abort());await rpc(C,'leave_seat');await A.keyboard.press('Enter');   /* the readers were asked for a moment ago, so the field is still there */
   s=await until(async()=>{const s=await state(A);return s.msg&&!s.input&&s},8000)||await state(A);
   ok('the last reader left while A was typing: nothing is sent, the panel says why',[s.msg,s.input],['文字を読める友だちが、いまこの部屋にいません',false]);await shot(A,'6-no-friend-390x844');
-  await C.unroute('**/rpc/heartbeat');await C.unroute('**/rpc/claim_seat');
+  await C.unroute(/rpc\/(heartbeat|claim_seat|enter_room|tick)$/);
   /* 7. report, operator, ban, under 13 */
   await rpc(C,'claim_seat',{p_room:'grand-1',p_seat:7,p_solo:false,p_name:'しー',p_color:'#112233'});await open(C);await until(async()=>(await state(C)).list.includes('まだいる？'));
   const n0=(await state(C)).list.length;await C.evaluate(()=>[...document.querySelectorAll('.ch-list li')].find(l=>l.textContent.includes('まだいる？')).querySelector('[data-rep]').setAttribute('data-t','1'));await press(C,'[data-t="1"]');
@@ -126,5 +132,5 @@ try{
   await rpc(D,'request_friend',{p_handle:E.h});await rpc(E,'respond_friend',{p_handle:D.h,p_accept:true});await close(D);await press(D,'#b-friends');await W(2000);await D.evaluate(()=>document.getElementById('b-friends').click());await open(D);
   ok('older server: words of a friend are shown',(await until(async()=>{const x=(await state(D)).list;return x.includes('知らない人の文字')&&x})),['知らない人の文字','がんばろう']);
 }catch(e){bad++;console.log('FAIL',e.message.split('\n')[0]);for(const[i,c]of b.contexts().entries())for(const p of c.pages())await p.screenshot({path:path.join(OUT,`chat-fail-${i}.png`)}).catch(()=>{})}
-console.log(bad||errs.length?`FAIL (${bad})`:'PASS',errs.join(' | ')||'no page errors');
+console.log('schema '+MODE,bad||errs.length?`FAIL (${bad})`:'PASS',errs.join(' | ')||'no page errors');
 await b.close();sN.close();sO.close();for(const m of mocks)m.kill();process.exit(bad||errs.length?1:0);

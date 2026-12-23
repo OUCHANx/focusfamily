@@ -3,20 +3,13 @@
    Add a check here whenever a schema file adds a function. schema2.sql runs with stand-ins for crypt/gen_salt; the operator
    password is set before it runs, so the test also proves that running schema2.sql again does not overwrite it.
    The word-filter sentences live in tools/filter-fixture.json. */
-import {PGlite} from '@electric-sql/pglite';import fs from 'fs';
-const D=process.env.FF_SQL_DIR||new URL('../supabase/',import.meta.url).pathname,db=new PGlite();let fail=0;   /* FF_SQL_DIR=/other/dir/ tests another copy of the schema files */
+import {PGlite} from '@electric-sql/pglite';import fs from 'fs';import {SQL_DIR as D,schemaFiles,sqlOf,boot} from './sql-env.mjs';
+const db=new PGlite();let fail=0;
 const ok=(name,got,want)=>{const p=JSON.stringify(got)===JSON.stringify(want);if(!p)fail++;console.log(`${p?'ok  ':'FAIL'} ${name}${p?'':` → got ${JSON.stringify(got)}, want ${JSON.stringify(want)}`}`)};
-await db.exec(`create role anon; create role authenticated; create schema auth; create table auth.users(id uuid primary key);
-create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('test.uid', true),'')::uuid $$; create publication supabase_realtime;
-grant usage on schema public, auth to anon, authenticated;
-alter default privileges in schema public grant all on tables to anon, authenticated;
-alter default privileges in schema public grant all on sequences to anon, authenticated;
-alter default privileges in schema public grant execute on functions to anon, authenticated;`);
-await db.exec(`create schema extensions; grant usage on schema extensions to anon, authenticated; create function extensions.crypt(a text,b text) returns text language sql immutable as $$ select 'h:'||a $$;
-create function extensions.gen_salt(a text) returns text language sql immutable as $$ select 'salt' $$;
-create table public.admin_config(id int primary key,pass_hash text not null); alter table public.admin_config enable row level security; insert into public.admin_config values (1,'h:secret');`);
-const files=fs.readdirSync(D).filter(f=>/^schema\d*\.sql$/.test(f)).sort((a,b)=>(+a.match(/\d+/)?.[0]||0)-(+b.match(/\d+/)?.[0]||0));
-for(const f of[...files,...files]){try{await db.exec(fs.readFileSync(D+f,'utf8'))}catch(e){fail++;console.log('FAIL running',f,e.message)}}
+await boot(db);
+/* the files that end in b close what an older app still needs: they run at the end of this test */
+const files=schemaFiles().filter(f=>!f.endsWith('b.sql'));
+for(const f of[...files,...files]){try{await db.exec(sqlOf(f))}catch(e){fail++;console.log('FAIL running',f,e.message)}}
 console.log('ran',files.join(', '),'(twice)');
 const [A,B,C]=['a','b','c'].map(x=>'00000000-0000-0000-0000-00000000000'+x);await db.query('insert into auth.users values ($1),($2),($3)',[A,B,C]);
 /* as(user, sql): runs like the app does, as the Postgres role "authenticated" (or "anon" when user is '') under row level security,
@@ -523,4 +516,159 @@ ok('the app cannot write reports, visits, words or seats directly',[await tryAs(
 ok('study records: only your own, no changing or deleting afterwards',[await tryAs(A,`insert into sessions(id,user_id,started_at,ended_at,minutes) values ('zz','${B}',now()-interval '5 minutes',now(),5)`),await tryAs(A,`update sessions set minutes=600 returning 1`),await tryAs(A,`delete from sessions returning 1`),await tryAs(A,`select * from sessions where user_id<>'${A}'`),await tryAs('',`insert into sessions(id,user_id,started_at,ended_at,minutes) values ('zz','${B}',now()-interval '5 minutes',now(),5)`)].map(r=>r===0||r==='refused'),[true,true,true,true,true]);
 ok('helper functions cannot be called by the app',[await tryAs(A,`select _chat_why('a')`),await tryAs(A,`select _rate('${A}','x',1,60)`),await tryAs(A,`select _admin_check('secret')`),await tryAs(A,`select _admin_ok('secret')`),await tryAs('',`select _admin_session()`),await tryAs(A,`select _clean_saved_text()`),await tryAs(A,`select _was_in_room('${A}','grand-1')`)],['refused','refused','refused','refused','refused','refused','refused']);
 ok('visitors (anon) are locked out of the app functions',[await tryAs('',`select find_user('aoi')`),await tryAs('',`select room_messages_since('grand-1',0)`),await tryAs('',`select my_groups()`),await tryAs('',`select text_ok('a')`),await tryAs('',`select report_message(${mid},'x')`),await tryAs('',`select set_handle('abc')`),await tryAs('',`select friends_month()`)],['refused','refused','refused','refused','refused','refused','refused']);
+/* ================= schema12 ================= seats that hold, one call for everything, only the own room is visible */
+await db.exec(sqlOf('schema12.sql'));   /* a test above ran schema11.sql alone; the rule is: schema12.sql again afterwards */
+{const U=n=>`00000000-0000-0000-0012-${String(n).padStart(12,'0')}`;let un=0;
+  const mk=async(nick,adult=true)=>{const u=U(++un);await db.query('insert into auth.users values ($1)',[u]);const h='t12_'+un;await one(u,`select my_profile($1,'#112233','JP')`,[nick]);await one(u,`select set_handle($1)`,[h]);if(adult)await one(u,`select set_chat_age('2008-04')`);return{u,h,nick}};
+  const args=a=>Object.keys(a).map((k,i)=>`p_${k}=>$${i+1}`).join(','),call=(who,fn,a={})=>one(who.u,`select ${fn}(${args(a)})`,Object.values(a));
+  const tick=(who,a={})=>call(who,'tick',a),enter=(who,a)=>call(who,'enter_room',{name:who.nick,color:'#112233',...a});
+  /* lets time pass for one person's seat: every time stored in the row moves back */
+  const wait=(who,min)=>db.query(`update seat_claims set updated_at=updated_at-make_interval(secs=>$2),since=since-make_interval(secs=>$2),until_at=until_at-make_interval(secs=>$2) where user_id=$1`,[who.u,min*60]);
+  const seatOf=who=>row(`select room_id,seat,phase,solo,expires_at>now() live from seat_claims where user_id=$1`,[who.u]);
+  const sweepNow=()=>db.exec(`reset role; update server_state set at='epoch'`);
+  await db.exec(`reset role; delete from seat_claims; delete from room_now; delete from room_days`);await sweepNow();
+  const a=await mk('えい'),b=await mk('びい'),c=await mk('しい'),d=await mk('でぃい');
+
+  /* entering */
+  const ea=await enter(a,{map:'cafe',seat:3});ok('enter a room and sit in one call',[ea.res,ea.room,ea.n,ea.seat,ea.solo,ea.moved],['ok','cafe-1',1,3,false,false]);
+  const eb=await enter(b,{map:'cafe',seat:3});ok('a seat that is taken: the next free one of the same kind',[eb.res,eb.seat,eb.moved],['ok',2,true]);
+  ok('enter without a seat',await enter(c,{map:'cafe'}),{n:1,res:'ok',room:'cafe-1',moved:false});
+  ok('unknown place, a number too far (goes to an open room)',[(await enter(d,{map:'moon'})).res,(({res,room,note})=>[res,room,note])(await enter(d,{map:'cafe',n:9}))],['unknown_map',['ok','cafe-1','too_far']]);
+  ok('entering again keeps room and seat',(({room,seat})=>[room,seat])(await enter(a,{map:'cafe'})),['cafe-1',3]);
+  {const r=await enter(d,{map:'cafe',seat:0,solo:true});ok('a solo card where a neighbour is free',[r.seat,r.solo],[0,true]);
+    ok('the seat next to a solo card is refused; entering moves on to the next one',[await one(c.u,`select claim_seat('cafe-1',1,false,'しい','#112233')`),(await enter(c,{map:'cafe',seat:1})).seat],['blocked',4]);
+    await one(c.u,'select leave_seat()');await one(d.u,'select leave_seat()')}
+
+  /* the lease */
+  await wait(b,0);let t=await tick(a,{room:'cafe-1',rev:0,phase:'focus',subject:'数学',ago:0,left:1500});
+  ok('tick: own seat and the people of the room',[t.res,t.room,t.seat,t.solo,t.all,t.seats,t.people.map(p=>[p.seat,p.name,p.phase,p.cc])],['ok','cafe-1',3,false,true,[2],[[2,'びい','idle','JP']]]);
+  ok('no permanent id in the answer',[JSON.stringify(t).includes(b.u),JSON.stringify(t).includes(b.h),/^[0-9a-f]{12}$/.test(t.people[0].t)],[false,false,true]);
+  await wait(a,25);await sweepNow();
+  t=await tick(b,{room:'cafe-1',rev:0});ok('phone locked for 25 minutes: others still see the person focusing',t.people.map(p=>[p.seat,p.phase,p.subject,Math.round((p.until-t.now)/60e3),Math.round((t.now-p.since)/60e3)]),[[3,'focus','数学',0,25]]);
+  ok('…the seat cannot be taken',await one(b.u,`select claim_seat('cafe-1',3,false,'びい','#112233')`),'taken');
+  ok('…and the friends list agrees',await (async()=>{await one(b.u,`select request_friend($1)`,[a.h]);await one(a.u,`select respond_friend($1,true)`,[b.h]);return(await as(b.u,`select map_id,phase from list_friends()`))[0]})(),{map_id:'cafe',phase:'focus'});
+  t=await tick(a,{room:'cafe-1',rev:0,phase:'idle'});ok('coming back and ending normally: same seat',[t.res,t.seat,(await seatOf(a)).phase],['ok',3,'idle']);
+  await tick(a,{room:'cafe-1',phase:'focus',ago:0,left:1500});await wait(a,28);await sweepNow();
+  t=await tick(b,{room:'cafe-1',rev:0});ok('3 minutes after the planned end the seat is free and tidied away',[t.seats,(t.people||[]).length,await seatOf(a)],[[],0,undefined]);
+  ok('…the person learns it with the next call',(({res,room,seat})=>[res,room,seat])(await tick(a,{room:'cafe-1',phase:'idle'})),['no_seat','cafe-1',undefined]);
+  await enter(a,{map:'cafe',seat:3});
+  const lease=async(o,ms='min')=>{await tick(a,{room:'cafe-1',...o});return Math.round((await row(`select extract(epoch from until_at-now())/60 m from seat_claims where user_id=$1`,[a.u])).m)};
+  ok('longest leases in minutes: planned, stopwatch, break, pause, wait',[await lease({phase:'focus',ago:0,left:99999}),await lease({phase:'exam',ago:0,left:3000}),await lease({phase:'idle'}),await lease({phase:'focus',ago:0}),await lease({phase:'break',left:99999}),await lease({phase:'paused',left:99999}),await lease({phase:'wait',left:99999})],[240,50,0,60,60,10,35]);
+  await tick(a,{room:'cafe-1',phase:'focus',ago:0});await wait(a,20);ok('stopwatch: the hour is renewed on contact',await lease({phase:'focus',ago:1200}),60);
+  ok('ending gives the long lease back at once',await (async()=>{await tick(a,{room:'cafe-1',phase:'idle'});await wait(a,2);return(await seatOf(a)).live})(),false);
+  ok('an unknown state is ignored',await (async()=>{await tick(a,{room:'cafe-1',phase:'flying'});return(await seatOf(a)).phase})(),'idle');
+  ok('a late contact brings the seat back while nobody tidied it',(await seatOf(a)).live,true);
+  /* old heartbeat: 90 seconds, as the older app expects */
+  ok('the older app: heartbeat still answers and holds 90 seconds',[await one(a.u,`select heartbeat('focus','英語',now(),false,'えい','#112233')`),await (async()=>{await wait(a,2);return(await seatOf(a)).live})()],['ok',false]);
+  ok('…a pause or break without a start time stays without one',[await one(a.u,`select heartbeat('break','',null,false,'えい','#112233')`),(await row('select since from seat_claims where user_id=$1',[a.u])).since],['ok',null]);
+
+  /* only what changed */
+  await tick(a,{room:'cafe-1',phase:'idle'});t=await tick(b,{room:'cafe-1',rev:0});let rev=t.rev;
+  t=await tick(b,{room:'cafe-1',rev});ok('nothing new: no people in the answer, only the taken seats',[t.people,t.all,t.seats,t.rev===rev,JSON.stringify(t).length<150],[undefined,undefined,[3],true,true]);
+  await tick(a,{room:'cafe-1',phase:'idle'});await db.query(`update seat_claims set updated_at=now()-interval '20 seconds' where user_id=$1`,[a.u]);await tick(a,{room:'cafe-1',phase:'idle'});
+  ok('keeping alive is not a change',(await tick(b,{room:'cafe-1',rev})).people,undefined);
+  await tick(a,{room:'cafe-1',phase:'focus',ago:0,left:1500});t=await tick(b,{room:'cafe-1',rev});ok('a start is',[t.people.length,t.people[0].phase,t.rev>rev],[1,'focus',true]);rev=t.rev;
+  await wait(a,1);await tick(b,{room:'cafe-1',rev}).then(x=>rev=x.rev);await tick(a,{room:'cafe-1',phase:'focus',ago:61,left:1439});ok('a second of delay in the planned end is not',(await tick(b,{room:'cafe-1',rev})).people,undefined);
+  ok('a friend is marked',(await tick(b,{room:'cafe-1',rev:0})).people[0].friend,true);
+  ok('a subject the filter refuses keeps the one before',await (async()=>{await tick(a,{room:'cafe-1',subject:'国語'});await tick(a,{room:'cafe-1',subject:'LINE交換しよ',name:'死ね'});return row('select subject,name from seat_claims where user_id=$1',[a.u])})(),{subject:'国語',name:'えい'});
+
+  /* who may look where */
+  ok('another room is not shown',await tick(d,{room:'obs-1',rev:0}).then(x=>[x.res,x.room,x.people,x.seats]),['elsewhere','cafe-1',undefined,undefined]);
+  const e=await mk('いい');ok('nobody who has not entered sees people',await tick(e,{room:'cafe-1',rev:0}).then(x=>[x.res,x.room,x.people,x.seats]),['no_room',undefined,undefined,undefined]);
+  ok('in the town: only gifts and requests, the seat is not touched',Object.keys(await tick(a)).sort(),['now','req','res']);
+  ok('a second device in another room does not disturb the first seat',[(await tick(a,{room:'obs-1',phase:'idle'})).res,(await seatOf(a)).phase],['elsewhere','focus']);
+  {const f=await mk('えふ');let r;for(let i=0;i<61;i++)r=await enter(f,{map:i%2?'obs':'wa'});ok('60 changes of room an hour',[r.res,await one(f.u,`select claim_seat('cafe-1',9,false,'','#112233')`)],['limit','limit'])}
+
+  /* card, gift, block: by the token of the room */
+  t=await tick(b,{room:'cafe-1',rev:0});const ta=t.people.find(p=>p.seat===3).t;await as(a.u,`select set_profile('医者になる',3,12.5,20)`);
+  ok('card',await call(b,'seat_card',{tok:ta}),{t:ta,cc:'JP',name:'えい',asked:false,color:'#112233',dream:'医者になる',hours:12.5,music:'',nsess:20,friend:true,handle:a.h,streak:3});
+  ok('card: not from outside, not for a made-up token',[await call(e,'seat_card',{tok:ta}),await call(b,'seat_card',{tok:'ffffffffffff'})],[null,null]);
+  ok('gift by token, once a day, not from outside',[await call(b,'gift_to',{tok:ta}),await call(b,'gift_to',{tok:ta}),await call(e,'gift_to',{tok:ta})],['ok','limit','no']);
+  t=await tick(a,{});ok('gift arrives',t.gifts.map(g=>g.name),['びい']);ok('…again until the app says it has it',(await tick(a,{})).gifts.length,1);
+  const g0=t.gifts[0].id;ok('…then no more',[(await tick(a,{gift:g0})).gifts,(await tick(a,{})).gifts],[undefined,undefined]);
+  await one(e.u,`select request_friend($1)`,[a.h]);ok('waiting requests are counted',[(await tick(a,{})).req,(await tick(e,{})).req],[1,0]);
+
+  /* chat */
+  await one(a.u,`select send_room_message('cafe-1','text','がんばろう')`);
+  t=await tick(b,{room:'cafe-1',rev:0,msg:0});ok('chat comes with tick, with the token and without ids',[t.chat.map(m=>[m.body,m.name,m.t===ta,m.mine]),JSON.stringify(t.chat).includes(a.u)||JSON.stringify(t.chat).includes(a.h)],[[['がんばろう','えい',true,undefined]],false]);
+  const m0=t.chat[0].id;ok('chat: nothing new, not asked for, standing, age unanswered',[(await tick(b,{room:'cafe-1',msg:m0})).chat,(await tick(b,{room:'cafe-1'})).chat,(await tick(d,{room:'cafe-1',msg:0})).chat,await (async()=>{const k=await mk('こども',false);await enter(k,{map:'cafe',seat:20});const r=(await tick(k,{room:'cafe-1',msg:0})).chat;await db.query('delete from seat_claims where user_id=$1',[k.u]);return r})()],[[],undefined,undefined,undefined]);
+  await db.query(`update seat_claims set updated_at=now()-interval '2 minutes' where user_id=$1`,[b.u]);await db.query(`update seat_claims set phase='focus',until_at=now()+interval '20 minutes' where user_id=$1`,[b.u]);
+  ok('a held seat without a contact in the last 90 seconds: the chat functions stay closed',[(await seatOf(b)).live,await one(b.u,`select send_room_message('cafe-1','text','やあ')`),(await as(b.u,`select * from room_messages_since('cafe-1',0)`)).length],[true,'not_seated',0]);
+  ok('…the next tick is a contact',[(await tick(b,{room:'cafe-1',msg:0,phase:'idle'})).chat.length,await one(b.u,`select send_room_message('cafe-1','text','やあ')`)],[1,'ok']);
+
+  {const z=await mk('ぜっと');await enter(z,{map:'cafe',seat:18});await one(z.u,`select send_room_message('cafe-1','stamp','s2')`);await db.query(`insert into room_messages(room_id,user_id,kind,body) values ('cafe-1',$1,'text','しらない人の文字')`,[z.u]);
+    t=await tick(b,{room:'cafe-1',msg:m0});ok('chat in tick: from somebody who is not known here only stamps arrive, without the name',t.chat.filter(m=>m.t&&m.t!==ta).map(m=>[m.kind,m.body,m.name]),[['stamp','s2','']]);
+    ok('…the same lines as room_messages_since',t.chat.map(m=>[m.id,m.name,m.body]),(await as(b.u,`select id,name,body from room_messages_since('cafe-1',$1)`,[m0])).reverse().map(m=>[+m.id,m.name,m.body]));
+    ok('…message numbers are safe numbers for the app',t.chat.every(m=>Number.isSafeInteger(m.id)&&m.id>1e15),true);
+    ok('…a text that did not arrive cannot be pointed at',await call(b,'block_by',{msg:(await row(`select id from room_messages where user_id=$1 and kind='text'`,[z.u])).id}),'none');
+    /* the readers of written words: the answer of chat_scope itself, only when asked for */
+    const sc=(await tick(b,{room:'cafe-1',scope:true})).scope;ok('scope in tick is the answer of chat_scope',[sc,sc.names,sc.text],[await one(b.u,`select chat_scope('cafe-1')`),['えい'],true]);
+    ok('…only when asked for, only when seated and 13 or over',[(await tick(b,{room:'cafe-1',msg:0})).scope,(await tick(d,{room:'cafe-1',scope:true})).scope,await (async()=>{const k=await mk('こども二',false);await enter(k,{map:'cafe',seat:20});const r=(await tick(k,{room:'cafe-1',msg:0,scope:true}));await db.query('delete from seat_claims where user_id=$1',[k.u]);return[r.res,r.chat,r.scope]})()],[undefined,undefined,['ok',undefined,undefined]]);
+    /* words written before a friend sat down do not come later with tick */
+    await db.query(`update room_messages set created_at=created_at-interval '4 seconds'`);await one(b.u,`select send_room_text('cafe-1','えいさんへ',$1)`,[sc.to]);await one(z.u,'select request_friend($1)',[b.h]);await one(b.u,'select respond_friend($1,true)',[z.h]);
+    ok('words reach the readers who were named, nobody who became a friend later',[(await tick(a,{room:'cafe-1',msg:0})).chat.some(m=>m.body==='えいさんへ'),(await tick(z,{room:'cafe-1',msg:0})).chat.some(m=>m.body==='えいさんへ')],[true,false]);
+    ok('a friend is named again',(await tick(b,{room:'cafe-1',msg:0})).chat.filter(m=>m.t&&m.t!==ta&&m.kind==='stamp').map(m=>m.name),['ぜっと']);await db.query('delete from auth.users where id=$1',[z.u])}
+
+  /* blocking hides both ways, at once, and leaves the seat taken */
+  rev=(await tick(b,{room:'cafe-1',rev:0})).rev;const reva=(await tick(a,{room:'cafe-1',rev:0})).rev;
+  await one(a.u,'select leave_seat()');ok('a token still works after the person stood up',[(await call(b,'seat_card',{tok:ta})),await one('',`select 1`)],[null,1]);
+  await enter(a,{map:'cafe',seat:5});t=await tick(b,{room:'cafe-1',rev});ok('same room again: same token',t.people.map(p=>[p.seat,p.t===ta]),[[5,true]]);rev=t.rev;
+  ok('block by token',[await call(b,'block_by',{tok:ta}),await call(e,'block_by',{tok:ta}),(await as(b.u,'select * from list_friends()')).length],['ok','none',0]);
+  t=await tick(b,{room:'cafe-1',rev,msg:0});const t2=await tick(a,{room:'cafe-1',rev:reva,msg:0});
+  ok('blocked: a neutral figure in both directions, no chat, no card',[t.people,t2.people.find(p=>p.seat===2),t.chat.filter(m=>!m.mine).length,t2.chat.filter(m=>!m.mine).length,await call(b,'seat_card',{tok:ta}),await call(b,'gift_to',{tok:ta})],[[{seat:5,hidden:true}],{seat:2,hidden:true},0,0,null,'no']);
+  await db.query('delete from blocks where blocker=$1',[b.u]);ok('unblocked: shown again',(await tick(b,{room:'cafe-1',rev:t.rev})).people.map(p=>p.name),['えい']);
+  {const m=(await db.query(`insert into room_messages(room_id,user_id,kind,body) values ('cafe-1',$1,'stamp','s1') returning id`,[b.u])).rows[0].id;ok('block by message',[await call(a,'block_by',{msg:m}),await call(a,'block_by',{msg:m0})],['ok','none']);await db.query('delete from blocks where blocker=$1',[a.u])}
+
+  /* moving seats keeps the session; the room choice */
+  await tick(a,{room:'cafe-1',phase:'focus',subject:'理科',ago:600,left:900});ok('changing the seat keeps the running session',[await one(a.u,`select claim_seat('cafe-1',11,false,'えい','#112233')`),await row('select seat,phase,subject,until_at>now() u,dream from seat_claims where user_id=$1',[a.u])],['ok',{seat:11,phase:'focus',subject:'理科',u:true,dream:''}]);
+  await db.query(`insert into auth.users select ('00000000-0000-0000-0013-'||lpad(g::text,12,'0'))::uuid from generate_series(1,40) g`);
+  await db.exec(`insert into seat_claims(room_id,seat,user_id) select 'light-1',g-1,('00000000-0000-0000-0013-'||lpad(g::text,12,'0'))::uuid from generate_series(1,15) g on conflict do nothing`).catch(async()=>{await db.exec(`insert into rooms values ('light-1','light',1) on conflict do nothing; insert into seat_claims(room_id,seat,user_id) select 'light-1',g-1,('00000000-0000-0000-0013-'||lpad(g::text,12,'0'))::uuid from generate_series(1,15) g`)});
+  ok('a room that is nine tenths full: the next one',[await one(e.u,`select join_room('light')`),(await enter(e,{map:'light',n:1,seat:0})).seat],['light-2',15]);
+  await db.exec(`update seat_claims set updated_at=now()-interval '2 minutes' where room_id='light-1' and seat<15`);ok('empty again: the first one',await one(d.u,`select join_room('light')`),'light-1');
+  /* a chair for everybody who asks for one, also when the empty ones are kept free by solo cards; a request by the number of the room, a cheer only for friends and people of the room */
+  {const G=i=>({u:`00000000-0000-0000-0013-${String(i).padStart(12,'0')}`}),r=[];for(let i=0;i<14;i++)r.push(await enter(G(i+20),{map:'obs',seat:i*3%20,solo:i<8}));
+    ok('14 students into 20 seats, 8 with a solo card: all sit, the later ones in the next room',[r.filter(x=>x.seat==null).length,r.slice(0,7).every(x=>x.room==='obs-1'),r.slice(7).every(x=>x.room==='obs-2'),r[7].solo],[0,true,true,true]);
+    ok('…by the number of the room: full, so automatic',await enter(G(35),{map:'obs',n:1,seat:1}).then(x=>[x.note,x.room,x.seat]),['full','obs-2',3]);
+    ok('…standing in the room and asking for a chair: the next room',[(await enter(G(36),{map:'obs',n:1})).room,(await enter(G(36),{map:'obs',seat:1})).room],['obs-1','obs-2']);
+    ok('…join_room of the older app: a room with a free chair',await one(G(37).u,`select join_room('obs')`),'obs-2');
+    const p=await mk('ぴい'),q=await mk('きゅう'),o=await mk('おお');await enter(p,{map:'wa',seat:3});await enter(q,{map:'wa'});const tp=(await tick(q,{room:'wa-1',rev:0})).people[0].t;
+    const c0=await call(q,'seat_card',{tok:tp});ok('card of a stranger: no @ID',[c0.handle,c0.friend,c0.asked],['',false,false]);
+    ok('friend request by the token, not from outside',[await call(o,'friend_by',{tok:tp}),await call(q,'friend_by',{tok:tp}),await call(q,'friend_by',{tok:tp})],['not_found','sent','already']);
+    ok('…the card and the list say it is waiting, without the permanent number',[(await call(q,'seat_card',{tok:tp})).asked,(await as(q.u,'select user_id,state from list_friends()')).map(x=>[x.user_id,x.state])],[true,[[null,'sent']]]);
+    await one(o.u,'select request_friend($1)',[p.h]);ok('cheer by the permanent number: only friends and people of the same room',[await one(o.u,'select send_gift($1)',[p.u]),await one(q.u,'select send_gift($1)',[p.u])],['no','ok']);
+    await one(p.u,'select respond_friend($1,true)',[o.h]);ok('…an accepted friend',[await one(o.u,'select send_gift($1)',[p.u]),(await as(o.u,'select user_id from list_friends()'))[0].user_id===p.u],['ok',true]);
+    await db.query(`delete from auth.users where id=any($1) or id::text like '00000000-0000-0000-0013-0000000000__' and right(id::text,2)::int>=20`,[[p.u,q.u,o.u]])}
+
+  /* numbers */
+  await sweepNow();let n=await call(e,'room_counts');ok('counts: numbers only',[n.maps,n.rooms,n.focus,n.wait,n.today],[{cafe:2,light:1},{'cafe-1':2,'light-1':1},1,0,{cafe:1}]);
+  await one(e.u,'select leave_seat()');ok('counts are kept for 10 seconds',(await call(b,'room_counts')).maps,{cafe:2,light:1});
+  await tick(a,{room:'cafe-1',phase:'idle'});await tick(b,{room:'cafe-1',phase:'focus',ago:60,left:900});await tick(b,{room:'cafe-1',phase:'idle'});await sweepNow();n=await call(b,'room_counts');
+  ok('studied today: 5 minutes or more, also after standing up',[n.maps,n.today,n.focus],[{cafe:2},{cafe:1},0]);
+  /* tidying at most every 30 seconds */
+  await db.exec(`reset role; update seat_claims set updated_at=now()-interval '9 minutes',until_at=null where user_id='${a.u}'; update server_state set at=now()-interval '20 seconds' where key='sweep'`);await tick(b,{room:'cafe-1'});const kept=!!(await seatOf(a));
+  await db.exec(`reset role; update server_state set at=now()-interval '31 seconds' where key='sweep'`);await tick(b,{room:'cafe-1'});ok('old seats are tidied at most every 30 seconds',[kept,!!(await seatOf(a))],[true,false]);
+
+  /* overlapping study time */
+  const s=await mk('えす');await as(s.u,`insert into sessions(id,started_at,ended_at,minutes) values ('o1',now()-interval '60 minutes',now()-interval '10 minutes',50),('o2',now()-interval '50 minutes',now()-interval '5 minutes',45),('o3',now()-interval '10 minutes 30 seconds',now(),10)`);
+  ok('a session that overlaps another by more than a minute is stored and marked',(await as(s.u,'select id,overlap from sessions order by id')).map(r=>[r.id,r.overlap]),[['o1',false],['o2',true],['o3',false]]);
+  ok('…and not counted in the ranking',await one(s.u,'select minutes from friends_month()'),60);
+
+  /* schema12.sql leaves the rules of the chat, of names and of profiles where they are */
+  ok('schema12.sql defines nothing of the chat, names and profiles',[...sqlOf('schema12.sql').matchAll(/create or replace function public\.(\w+)/g)].map(m=>m[1]).filter(f=>['send_room_message','send_room_text','room_messages_since','chat_scope','report_message','my_profile','_label_guard','_may_read','_chat_rows'].includes(f)),[]);
+  {const db2=new PGlite();await boot(db2);for(const f of schemaFiles('10'))await db2.exec(sqlOf(f));const run=f=>db2.exec(sqlOf(f)).then(()=>'ran',e=>e.message.slice(0,11));ok('schema12.sql stops when schema11.sql has not run, schema12b.sql when schema12.sql has not',[await run('schema12.sql'),await run('schema12b.sql')],['先に schema11','先に schema12']);await db2.close()}
+
+  /* closed to visitors and to the app where it should be */
+  ok('schema12: tables and helpers are closed',[await tryAs(a.u,'select * from room_now'),await tryAs(a.u,'select * from room_days'),await tryAs(a.u,'select * from server_state'),await tryAs(a.u,`select nextval('seat_rev')`),await tryAs(a.u,`select _by_token('${a.u}','x')`),await tryAs(a.u,`select _take_seat('${b.u}','cafe-1',0,false,'','')`),await tryAs(a.u,`select _touch('${b.u}',true,'idle','',0,0,false,'','','')`),await tryAs(a.u,'select _tidy()'),await tryAs(a.u,`select _here('${b.u}','cafe-1')`)],Array(9).fill('refused'));
+  ok('schema12: visitors are locked out',[await tryAs('','select tick()'),await tryAs('',`select enter_room('cafe')`),await tryAs('','select room_counts()'),await tryAs('',`select seat_card('x')`),await tryAs('',`select gift_to('x')`),await tryAs('',`select friend_by('x')`),await tryAs('',`select block_by('x')`)],Array(7).fill('refused'));
+  await db.query('delete from auth.users where id=$1',[b.u]);ok('deleting an account with a seat works',await seatOf(b),undefined);
+
+  /* ================= schema12b ================= the seats table is closed; everything above keeps working */
+  await enter(a,{map:'cafe',seat:3});await enter(c,{map:'cafe',seat:5});
+  ok('before schema12b the older app still reads the seats',await tryAs(c.u,'select * from seat_claims')>0,true);
+  for(const f of['schema12b.sql','schema12b.sql'])await db.exec(sqlOf(f));
+  ok('after schema12b nobody reads the seats table',[await tryAs(a.u,'select * from seat_claims'),await tryAs('','select * from seat_claims')],[0,0]);
+  ok('…it is no longer sent to everybody',(await row(`select count(*)::int n from pg_publication_tables where tablename='seat_claims'`)).n,0);
+  await db.exec(sqlOf('schema12.sql'));ok('…and running schema12.sql again does not open it',[await tryAs(a.u,'select * from seat_claims'),await tryAs(a.u,`select * from room_messages_since('cafe-1',0)`),await tryAs(a.u,`select handle_of('${c.u}')`)],[0,'refused','refused']);
+  t=await tick(c,{room:'cafe-1',rev:0,msg:0,phase:'focus',ago:0,left:1500});ok('tick, card, counts and the older calls work after schema12b',[t.res,t.people.map(p=>p.name),(await call(c,'seat_card',{tok:t.people[0].t})).name,await one(c.u,`select heartbeat('focus','',now(),false,'しい','#112233')`),await one(c.u,`select claim_seat('cafe-1',7,false,'しい','#112233')`),(await call(c,'room_counts')).at>0],['ok',['えい'],'えい','ok','ok',true]);
+}
 console.log(fail?`\n${fail} check(s) failed`:'\nall checks passed');process.exit(fail?1:0);

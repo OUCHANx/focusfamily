@@ -11,10 +11,10 @@ for(const [w,h] of [[1280,800],[390,844]]){let n=0;const shot=async(p,name)=>{aw
   await p.mouse.move(box.x,box.y);for(let i=0;i<10;i++){await p.mouse.wheel(0,-300);await W(120)}await W(1500);await shot(p,'town-zoom');
   await p.mouse.click(box.x,box.y-60);await W(2500);await shot(p,'town-walk');await p.context().close();
   p=await page({...base,city:false,map:'grand',seat:-1});await shot(p,'room-arrive');
-  await p.evaluate(()=>document.getElementById('b-all').click());await W(1800);await shot(p,'room-all');await p.context().close();
-  p=await page({...base,city:false,map:'grand',seat:30});await p.evaluate(()=>document.getElementById('b-mine')?.click());await W(1800);await shot(p,'seat-mine');
-  await p.evaluate(()=>document.getElementById('b-eye')?.click());await W(3200);await shot(p,'view-auto');
-  for(const c of['eye','shoulder','front','wide']){await p.evaluate(()=>document.getElementById('b-cam')?.click());await W(1500);await shot(p,'view-'+c)}
+  await p.evaluate(()=>document.getElementById('b-view').click());await W(1800);await shot(p,'room-all');await p.context().close();
+  p=await page({...base,city:false,map:'grand',seat:30});for(let i=0;i<2;i++)await p.evaluate(()=>document.getElementById('b-view').click());await W(1800);await shot(p,'seat-mine');
+  await p.evaluate(()=>document.getElementById('b-view').click());await W(3200);await shot(p,'view-auto');
+  for(const c of['eye','shoulder','front','wide']){await p.evaluate((k=>{const c=document.getElementById('cam');c.value=k;c.dispatchEvent(new Event('change'))}),c);await W(1500);await shot(p,'view-'+c)}
   await p.context().close();
-  for(const seat of[3,45,70,99]){p=await page({...base,city:false,map:'grand',seat});await p.evaluate(()=>document.getElementById('b-eye')?.click());await W(1500);await p.evaluate(()=>document.getElementById('b-cam')?.click());await W(1500);await shot(p,'eye-seat'+seat);await p.context().close()}}
+  for(const seat of[3,45,70,99]){p=await page({...base,city:false,map:'grand',seat});await p.evaluate((k=>{const c=document.getElementById('cam');c.value=k;c.dispatchEvent(new Event('change'))}),'eye');await W(1500);await shot(p,'eye-seat'+seat);await p.context().close()}}
 await b.close();srv.close();console.log('done',OUT);

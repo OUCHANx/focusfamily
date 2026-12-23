@@ -201,7 +201,7 @@ await part("d", async () => {
 		await v.until(() => document.querySelector("h1")?.textContent === "プライバシー", null, 15000, "the page");
 		ok(`d: ${w} from その他 to the page`, true);
 		await v.tap("header .btn");
-		await v.until(() => document.querySelector("#moreCard"), null, 90000, "the app");
+		await v.until(() => document.querySelector("#m-go"), null, 90000, "the app");
 		ok(`d: ${w} and back`, true);
 		ok(`d: ${w} no page errors`, !v.errs.length, v.errs.join(" | "));
 		await v.ctx.close();
@@ -507,7 +507,7 @@ await part("i", async () => {
 		if (d === "privacy/") await shot(v, "offline-page");
 	}
 	await v.tap(".btn.main");
-	await v.until(() => document.querySelector("#moreCard"), null, 60000, "the app");
+	await v.until(() => document.querySelector("#m-go"), null, 60000, "the app");
 	ok("i: and back into the app", true);
 	await v.ctx.close();
 });

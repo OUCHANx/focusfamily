@@ -37,6 +37,10 @@ All tokens live in `:root` at the top of `index.html`. Use the token, never a ra
 | `--fs-6` | 26 | page titles |
 | `--fs-7` | 34 | key numbers |
 | timer | clamp(52px, 9vw, 76px) | the focus clock only |
+| `--fs-clock` | clamp(56px, 5vw, 76px) | the running time at the top centre from 1024px |
+| `--fs-bar` | 12, from 1024px 14 | labels of the bottom bar |
+
+Bar sizes: `--bar-b` 56 / 72 (button), `--bar-go` 68 / 84 (middle button), `--bar-gap` 90 / 112 (where sheets end above it), `--dock-w` 372 (friends column on a PC).
 
 - Family: Zen Maru Gothic (500 body, 700 emphasis, 900 numbers). Fallback: Hiragino Maru Gothic ProN, sans-serif. The files are our own (`assets/fonts/`, made by `tools/fonts.py`); no other weight exists.
 - Line height: `--lh-tight` 1.25 (headings, numbers), `--lh-body` 1.6 (paragraphs), 1.3 for buttons and tags.
@@ -66,7 +70,7 @@ Glow (`0 0 Npx` coloured) only on things that are lights: lights in the 3D world
 |---|---|---|
 | `--z-stage` | 1 | the 3D stage |
 | `--z-hud` | 5 | place chip, timer card, minimap |
-| `--z-tools` | 6 | view tools, session bar |
+| `--z-tools` | 6 | row above the bar |
 | `--z-bar` | 7 | bottom bar, More drawer |
 | `--z-panel` | 8 | building card, places panel |
 | `--z-toast` | 9 | toast |
@@ -91,7 +95,7 @@ Native `<dialog>` uses the top layer and needs no z-index.
 | Name | Width | Changes |
 |---|---|---|
 | phone-s | ≤ 360 | bar labels may shorten; chips shrink |
-| phone | ≤ 600 | panels become bottom sheets with a handle; wallet moves under the place chip |
+| phone | ≤ 600 | panels become bottom sheets with a handle; in the town the wallet moves under the place chip |
 | tablet | ≤ 900 | room page stacks (stage above panel) |
 | desktop | > 900 | side panels; hover states |
 | wide | ≥ 1000 | settings two columns |

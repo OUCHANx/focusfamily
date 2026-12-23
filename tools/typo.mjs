@@ -13,8 +13,8 @@ const SURVEY=()=>{const out={fam:{},size:{},weight:{},radius:{},btnH:{},where:{}
   for(const e of document.querySelectorAll('button,.card,.chip,.tag,dialog,.bcard,.menu,input,select')){if(!vis(e))continue;const c=getComputedStyle(e);add(out.radius,c.borderTopLeftRadius);if(e.tagName==='BUTTON')add(out.btnH,Math.round(e.getBoundingClientRect().height)+'px')}
   delete out.where;return out};
 const tot={fam:{},size:{},weight:{},radius:{},btnH:{}};const merge=o=>{for(const k in tot)for(const [a,v] of Object.entries(o[k]))tot[k][a]=(tot[k][a]||0)+v};
-const steps=[()=>{},()=>p.evaluate(()=>document.getElementById('b-places').click()),()=>p.evaluate(()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());document.getElementById('places').hidden=true;document.getElementById('m-quest').click()}),
- ()=>p.evaluate(()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());document.getElementById('m-store').click()}),()=>p.evaluate(()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());location.hash='#log'}),()=>p.evaluate(()=>location.hash='#prefs'),()=>p.evaluate(()=>location.hash='#exam')];
+const steps=[()=>{},()=>p.evaluate(()=>document.getElementById('placeChip').click()),()=>p.evaluate(()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());document.getElementById('places').hidden=true;document.querySelector('#drawer [data-go=quest]').click()}),
+ ()=>p.evaluate(()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());document.querySelector('#drawer [data-go=store]').click()}),()=>p.evaluate(()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());location.hash='#log'}),()=>p.evaluate(()=>location.hash='#prefs'),()=>p.evaluate(()=>location.hash='#exam')];
 for(const s of steps){await s();await W(700);merge(await p.evaluate(SURVEY))}
 const fmt=o=>Object.entries(o).sort((a,b)=>b[1]-a[1]).map(([k,v])=>k+'×'+v).join('  ');
 for(const k in tot)console.log(k.padEnd(7),fmt(tot[k]));await b.close();srv.close();

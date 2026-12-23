@@ -1,13 +1,14 @@
 # UX guidelines
 
 ## Core flow
+First day: character → まず25分やってみる → focus. Later: open app → つづきから → focus. The walk is the other way in, never the only one:
 Open app → town (I see people studying) → pick a building (card shows who's inside and what opens next) → 入る (walk in, standing) → tap a free chair → set minutes → はじめる → focus → reward (glow, coins) → stay or leave.
 Every change must keep this flow at most one tap per step.
 
 ## Principles
 1. **The town answers first.** Before any text, the 3D world shows status: people at their desks, each name tag with a dot (orange = focusing, green = on a break, purple = solo card); locked buildings dimmed with a lock and "あと◯分".
 2. **One decision per moment.** The building card asks one thing (入る). The timer asks minutes (with a preset) and subject (optional).
-3. **Never trap.** Every panel closes by ×, Esc, tapping outside (dialogs) or dragging down (phone sheets). The first bar button always takes you up one level (立つ → 外へ → ホーム).
+3. **Never trap.** Every panel closes by ×, Esc, tapping outside (dialogs) or dragging down (phone sheets). 町 in the bar always leads one step back: it closes what is open, leaves a page, asks どこへ行く？ on a seat, and leads out of a room or マイホーム.
 4. **Explain locked things.** A disabled control states the condition and the progress (あと30分集中すると開きます).
 5. **Undo over confirm.** Removing a friend or deleting a record shows a toast with 元に戻す for 5 s; confirm dialogs only for blocking and data reset.
 6. **Remember.** Last place, seat, minutes, subject and view persist (`focusfamily.v1.*`).
@@ -28,9 +29,18 @@ Every change must keep this flow at most one tap per step.
 - `role=status`, `aria-live=polite`.
 
 ## Navigation map
-- Bottom bar (≤ 6): ホーム/外へ/立つ · 場所 · クエスト · ストア · タイマー · その他.
-- More sheet: friends, calendar, records, exam, story, settings, closet, home, feedback.
-- Pages (header nav): へや · きろく · 受験 · 物語 · せってい.
+- Bottom bar, the same five places on every screen: 町 · きろく · はじめる · 友だち · その他 (`Bar` in index.html, `tools/navtest.mjs`).
+  - 町: closes an open sheet; from a page back to the 3D view; on a seat どこへ行く？; in a room or マイホーム out to the town; in the town the list of places.
+  - はじめる: without a seat a free seat in the last used room with the timer sheet open (the first time 中央図書館); on a seat it starts with the subject and minutes shown above the bar (「英語・25分 かえる」 opens the sheet). While a session runs the button shows the time and brings the controls (pause, おわる); in a pause it says 再開する, in a break つづける.
+- その他, one sheet: あなたの町 (マイホーム, クローゼット, ストア, クエスト, 物語) / 勉強 (受験・テスト, カレンダー) / アプリ (音楽, せってい, 使い方, 感想を送る). No numbers, no forms, no news in it.
+- 「つづきから 中央図書館・英語・25分」 above the bar in the town (after the first seat): last room, subject and length, seated and running with that one tap.
+- First visit: character card → one choice (`Start`): まず25分やってみる (seat at a long table of the library, 25 minutes, starts at once: two taps in all, one load) or 町を歩いてみる (the walk with the coach, six taps at most). `tools/firstvisit.mjs` walks both ways.
+- Chapter 1 of the story is the present for the first session. It is offered after the first reward card is closed (`Ch1`), with two plain buttons, until it was answered; then it waits under 物語.
+- A room before a session: view button top right 席 → 全体 → 歩く (which angle 席 shows is a setting: 席からの見え方); 席を立つ in the timer sheet and on the own name tag; 音楽と環境音 in the timer sheet and under その他.
+- おまかせ and はじめる choose a seat at a long table near real people (`freeSeat`); booths and single seats are only taken by those who choose them.
+- Place chip (top left): the list of places; on top the summary of the town or the room (who is here, free seats, days until the exam, 町へ出る).
+- あかり chip (town and マイホーム, not in study rooms): the store.
+- Pages (きろく, 受験・テスト, 物語, せってい): one row with back and title.
 
 ## Review questions (ralabs)
 1. What is the one job of this screen? 2. Which decisions here are Focusfamily-specific? 3. What could be removed? 4. Where does hierarchy come from structure, not containers?

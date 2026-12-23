@@ -37,7 +37,7 @@ say(!a.painted, "chairs keep the room's own colour");
 say(a.free.length > 5 && a.free.length <= a.chairs && a.mine < 0, "choosing: a ring under every free chair", `${a.free.length} of ${a.chairs}`);
 say(!a.rough, "people are matte (roughness 0.7 or more)", a.rough + " parts are not");
 await p.screenshot({path: path.join(OUT, "choosing.png")});
-const seat = a.free[Math.floor(a.free.length / 2)];
+const seat = a.free.at(-1);
 await p.evaluate(i => window.__ff.select(i), seat);
 const c = await look();
 say(c.mine === seat && !c.free.includes(seat) && c.free.length === a.free.length - 1, "a chosen chair has the orange ring instead", `seat ${seat}`);

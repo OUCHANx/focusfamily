@@ -29,7 +29,10 @@ def pokes(top, hv, up, back, allow):
     return True
 table = {}
 for h in HATS:
-    v, f = hat[h]; top = BVHTree.FromPolygons([tuple(p) for p in v], f); row = []
+    v, f = hat[h]; row = []
+    # only the side that is seen counts: hair may push into the underside of a beret or a brim
+    f = [q for q in f if (Vector(v[q[1]]) - Vector(v[q[0]])).cross(Vector(v[q[2]]) - Vector(v[q[0]])).normalized().z > -.05]
+    top = BVHTree.FromPolygons([tuple(p) for p in v], f)
     for s in HAIRS:
         hv = hair[s][0]; hv = hv[hv[:, 2] > .13]
         if s in ("hair3", "hair11"): hv = hv[hv[:, 1] > -.16]

@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-ZSjOp1HzY1/ldi+psSebCK/uTqvCtgMwVdFv/7UO0xY=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-XBN9sEkGsHsprBFV8n71Qt2QXBPthoeeU3M7uyoIjfE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co wss://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-QnQrd89HpknQOhRIZqp8jz6K7Jh8y6I0+ujLKATMXkQ=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-Ny5zrb0D6bqr8985pbEyLHwN1OATD8hFBrl32MvFrpc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co wss://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -167,7 +167,7 @@ addEventListener("unhandledrejection", e => Oops.note(e.reason));
 		"three": "./vendor/three-0.170.0/three.module.min.js",
 		"three/addons/": "./vendor/three-0.170.0/addons/",
 		"./js/avatar.js": "./js/avatar.js?v=b48777",
-		"./js/chibi.js": "./js/chibi.js?v=47ed04",
+		"./js/chibi.js": "./js/chibi.js?v=bb6699",
 		"./js/qr.js": "./js/qr.js?v=699684",
 		"./js/week.js": "./js/week.js?v=72c019"
 	}
@@ -176,7 +176,7 @@ addEventListener("unhandledrejection", e => Oops.note(e.reason));
 <link rel="modulepreload" href="vendor/three-0.170.0/three.module.min.js">
 <link rel="modulepreload" href="vendor/three-0.170.0/addons/loaders/GLTFLoader.js">
 <link rel="modulepreload" href="vendor/three-0.170.0/addons/libs/meshopt_decoder.module.js">
-<link rel="modulepreload" href="js/chibi.js?v=47ed04"><link rel="preload" as="fetch" crossorigin href="assets/chibi.glb?v=5cdf05">
+<link rel="modulepreload" href="js/chibi.js?v=bb6699"><link rel="preload" as="fetch" crossorigin href="assets/chibi.glb?v=5cdf05">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="assets/icon-180.png"><meta name="theme-color" content="#2a1f3a"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Focusfamily">
 <link rel="icon" type="image/png" sizes="48x48" href="assets/icon-48.png">
 <style>
@@ -9153,7 +9153,7 @@ const esc = s =>
 /* the app's own files with a fingerprint of their content, written by tools/fmt.mjs (tools/files.mjs): a changed file gets a new address, an unchanged one is never loaded twice */
 const FILES = {
 	"js/avatar.js": "b48777",
-	"js/chibi.js": "47ed04",
+	"js/chibi.js": "bb6699",
 	"js/qr.js": "699684",
 	"js/week.js": "72c019",
 	"assets/bld/library.glb": "1a0983",
@@ -22059,42 +22059,30 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 				b = new THREE.Box3(),
 				[x0, x1, z0, z1] = ROOM;
 			scene.updateMatrixWorld(true);
-			for (const o of still) {
-				const g = o.geometry;
-				if (
-					!o.parent ||
-					!o.visible ||
-					o.isInstancedMesh ||
-					!g?.attributes.position ||
-					!o.material.visible ||
-					o.material.transparent
-				)
-					continue;
-				await slice();
+			const look = (g, mat, tops) => {
 				/* the outline in the direction the thing stands in: turned back, then measured */
-				o.matrixWorld.decompose(at, q, sc);
+				mat.decompose(at, q, sc);
 				const e = new THREE.Euler().setFromQuaternion(q, "YXZ");
-				m.multiplyMatrices(inv.makeRotationY(-e.y), o.matrixWorld);
-				if (!g.boundingBox) g.computeBoundingBox();
+				m.multiplyMatrices(inv.makeRotationY(-e.y), mat);
 				b.copy(g.boundingBox).applyMatrix4(m);
 				const w = (b.max.x - b.min.x) / 2,
 					d = (b.max.z - b.min.z) / 2,
 					h = b.max.y - b.min.y,
 					y = b.min.y,
-					foot = y < 0.1 && b.max.y > 0.1 && h > 0.09,
+					foot = !tops && y < 0.1 && b.max.y > 0.1 && h > 0.09,
 					/* a table top or a seat above the floor throws a wide, weaker shade */
 					over = y >= 0.25 && y < 1.1 && w > 0.2 && d > 0.2 && h < 0.5;
-				if ((!foot && !over) || Math.min(w, d) > 2.2 || y < -1.2) continue;
+				if ((!foot && !over) || Math.min(w, d) > 2.2 || y < -1.2) return;
 				const c = new THREE.Vector3((b.min.x + b.max.x) / 2, 0, (b.min.z + b.max.z) / 2).applyAxisAngle(
-					o.up,
+					THREE.Object3D.DEFAULT_UP,
 					e.y
 				);
-				if (c.x < x0 - 0.4 || c.x > x1 + 0.4 || c.z < z0 - 0.4 || c.z > z1 + 0.4) continue;
+				if (c.x < x0 - 0.4 || c.x > x1 + 0.4 || c.z < z0 - 0.4 || c.z > z1 + 0.4) return;
 				const round =
 					/Cylinder|Sphere|Cone|Lathe|Capsule/.test(g.type) || g.attributes.uv?.count > 60 ? 1 : 0.15;
 				list.push([
 					c.x,
-					0.008,
+					0.009,
 					c.z,
 					e.y,
 					w,
@@ -22103,6 +22091,28 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 					over ? 0.5 : Math.min(0.5, 0.2 + h * 0.2),
 					over ? 0.5 : Math.min(0.85, 0.55 + h * 0.25)
 				]);
+			};
+			for (const o of still) {
+				const g = o.geometry;
+				if (
+					!o.parent ||
+					!o.visible ||
+					!g?.attributes.position ||
+					!o.material.visible ||
+					o.material.transparent
+				)
+					continue;
+				await slice();
+				if (!g.boundingBox) g.computeBoundingBox();
+				/* the desks of a room are one mesh with many places */
+				if (o.isInstancedMesh) {
+					if (o.count > 80) continue;
+					const one = new THREE.Matrix4();
+					for (let k = 0; k < o.count; k++) {
+						o.getMatrixAt(k, one);
+						look(g, one.premultiply(o.matrixWorld), true);
+					}
+				} else look(g, o.matrixWorld);
 			}
 		}
 		if (!list.length) return;
@@ -22679,7 +22689,9 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			mine: ring.visible ? SEATS.findIndex(s => s.x === ring.position.x && s.z === ring.position.z) : -1,
 			painted: [chairSeat, chairBack, chairLegs].some(m => m.instanceColor),
 			chairs: chairSeat.count,
-			rough: PEOPLE.filter(m => m.count && m.material.roughness < 0.7).length
+			rough: [bodies, heads, ...hairs, ...wear, armsL, armsR, handL, handR].filter(
+				m => m.count && m.material.roughness < 0.7
+			).length
 		});
 	/* test hook (tools/camall.mjs): is the lens blocked? share of a 9×7 grid of rays that hit something closer than 0.55 m, for every seat and shot */
 	if (window.__ffTest)

@@ -33,7 +33,7 @@ const MEASURE=touch=>{const lum=c=>{const v=c.map(x=>{x/=255;return x<=.03928?x/
     /* the part you can actually see: clipped by scrolling or hidden-overflow ancestors */
     const seen2=u=>{let r=u.getBoundingClientRect(),l=r.left,t=r.top,rt=r.right,b=r.bottom;for(let e=u.parentElement;e&&e!==document.body;e=e.parentElement){const o=getComputedStyle(e).overflow;if(o!=='visible'){const q=e.getBoundingClientRect();l=Math.max(l,q.left);t=Math.max(t,q.top);rt=Math.min(rt,q.right);b=Math.min(b,q.bottom)}}return{left:l,top:t,right:rt,bottom:b}};
     /* a box that paints nothing itself (a row of buttons) is only as large as the things in it */
-    const bare=u=>{const c=getComputedStyle(u);return u.children.length&&c.backgroundColor==='rgba(0, 0, 0, 0)'&&c.backgroundImage==='none'&&c.borderTopWidth==='0px'},boxes=u=>bare(u)?[...u.children].filter(vis).map(seen2):[seen2(u)];
+    const bare=u=>{const c=getComputedStyle(u);return u.children.length&&c.backgroundColor==='rgba(0, 0, 0, 0)'&&c.backgroundImage==='none'&&c.borderTopWidth==='0px'},boxes=u=>bare(u)?[...u.children].filter(e=>vis(e)&&!units.has(e)).map(seen2):[seen2(u)];
     const L=[...units],nm2=u=>u.id||(u.className&&String(u.className).split(' ')[0])||u.tagName;
     for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],c=L[j];if(a.contains(c)||c.contains(a))continue;for(const A of boxes(a))for(const B of boxes(c)){const ox=Math.min(A.right,B.right)-Math.max(A.left,B.left),oy=Math.min(A.bottom,B.bottom)-Math.max(A.top,B.top);
       if(ox>4&&oy>4)out.overlap.push(`${nm2(a)} × ${nm2(c)} (${Math.round(ox)}×${Math.round(oy)})`)}}}
@@ -53,7 +53,7 @@ for(const w of WIDTHS){const touch=w<=768;const ctx=await b.newContext({viewport
     ['部屋・チャット',async()=>{await js(()=>{document.getElementById('prof').hidden=true;document.getElementById('b-chat')?.click()});await W(400)}],
     ['着席・タイマー',async()=>{await js(()=>document.getElementById('b-quick').click());await W(2500);await close();await js(()=>document.getElementById('b-sess').click())}],
     ['集中中・人のプロフィール',async()=>{await js(()=>{const sel=window.__ff.select,{occ}=window.__ff.Map3D.seatInfo();const k=occ.findIndex((o,i)=>o&&i!==JSON.parse(localStorage.getItem('focusfamily.v1.prefs')).seat);if(k>=0)sel(k)});await W(400)}],
-    ['ごほうび',async()=>{await js(()=>{document.getElementById('b-start').click();const r=Date.now.bind(Date);Date.now=()=>r()+27*60e3;document.getElementById('b-end').click();Date.now=r})}],
+    ['ごほうび',async()=>{await js(()=>{document.getElementById('b-start').click();const r=Date.now.bind(Date);/* おわる asks once more */Date.now=()=>r()+27*60e3;document.getElementById('b-end').click();Date.now=()=>r()+27*60e3+500;document.getElementById('b-end').click();Date.now=r})}],
     ['きろく',async()=>{await close();await js(()=>location.hash='#log')}],['受験',()=>js(()=>location.hash='#exam')],['せってい',()=>js(()=>location.hash='#prefs')]];
   for(const [nm,fn] of steps){try{await fn();await W(700);const file=`${w}-${nm}.png`;await p.screenshot({path:path.join(OUT,file)});report.push({w,screen:nm,file,...await p.evaluate(MEASURE,touch)})}catch(e){report.push({w,screen:nm,error:e.message})}}
   if(errs.length)report.push({w,screen:'console',error:[...new Set(errs)].join(' / ')});await ctx.close()}

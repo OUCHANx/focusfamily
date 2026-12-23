@@ -3571,7 +3571,7 @@ dialog h2{
 	display:grid;
 	place-items:center;
 	text-align:center;
-	color:#6d6180;
+	color:#8a7fa0;
 	cursor:pointer
 }
 #sleep[hidden]{
@@ -4727,7 +4727,7 @@ input:disabled,select:disabled,textarea:disabled{
 	.stage #netChip{
 		position:absolute;
 		left:var(--net-x,0);
-		top:var(--row2);
+		top:var(--net-y,var(--row2));
 		padding:0 var(--space-3);
 		white-space:nowrap
 	}
@@ -7992,7 +7992,29 @@ const Float = (() => {
 	};
 	const panels = () => {
 		const w = $("wallet");
-		$("netChip").style.setProperty("--net-x", (w.hidden ? 0 : w.offsetWidth + 8) + "px");
+		{
+			/* 「オフライン」 stands after the points; where a long row of points leaves no room before the buttons on the right, it goes below them */
+			const n = $("netChip"),
+				x = w.hidden ? 0 : w.offsetWidth + 8;
+			n.style.setProperty("--net-x", x + "px");
+			n.style.removeProperty("--net-y");
+			if (shown(n) && shown(w)) {
+				const a = n.getBoundingClientRect(),
+					p = w.getBoundingClientRect(),
+					o = n.offsetParent.getBoundingClientRect();
+				if (
+					[...st.querySelectorAll(".tools button")].some(e => {
+						const q = e.getBoundingClientRect();
+						return (
+							q.width && q.left < a.right + 4 && q.right > a.left && q.top < a.bottom && q.bottom > a.top
+						);
+					})
+				) {
+					n.style.setProperty("--net-x", "0px");
+					n.style.setProperty("--net-y", p.bottom - o.top + 8 + "px");
+				}
+			}
+		}
 		const S = st.getBoundingClientRect(),
 			sheet = SHEETS.some(id => shown($(id)));
 		st.classList.toggle("sheet-open", sheet);

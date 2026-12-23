@@ -375,6 +375,26 @@ await part("g", async () => {
 	await shot(v, "story-360");
 	end(v, "g");
 });
+/* l: a long row of points on the narrowest phone: 「オフライン」 goes below it instead of under the buttons on the right */
+await part("l", async () => {
+	for (const [w, h] of [[320, 568], [360, 640], [390, 664]]) {
+		const v = await visitor(b, w, h, {init: save, arg: {prefs: ROOM, sessions: DONE, mycity: {items: [], inv: {}, akari: 4200, coins: 600, seeded: true, starter: true, kkGift: true, nk: 1}}, sw: "block"});
+		await v.p.goto(srv.url + "?ff-test");
+		await v.until(() => !document.querySelector("#loading") && !document.querySelector("#sessBar").hidden && !document.querySelector("#netChip").hidden, null, 120000, "own seat, no connection");
+		await wait(1200);
+		const x = await v.p.evaluate(() => {
+			const q = e => { const r = e.getBoundingClientRect(); return {id: e.id, x: r.x, y: r.y, w: r.width, h: r.height}; };
+			return {n: q(document.querySelector("#netChip")), o: [...document.querySelectorAll(".stage .tools button,#wallet,#placeChip,#b-back,.hud.tright .round")].filter(e => e.getClientRects().length).map(q)};
+		});
+		ok(`l: ${w} the chip lies on nothing`, !x.o.some(o => meet(x.n, o)) && x.n.x >= 0, x);
+		await v.tap("#netChip");
+		await wait(300);
+		ok(`l: ${w} and answers a tap`, /いまはつながっていません/.test(await v.text("#bcard")), await v.text("#bcard"));
+		await shot(v, "net-long-" + w);
+		end(v, "l " + w);
+		await v.ctx.close();
+	}
+});
 /* h: somebody else has my seat after the connection was away: a free one is taken and said at once, also while the timer runs */
 await part("h", async () => {
 	for (const [n, claim, run] of [["only my seat is gone", a => (a.p_seat === 5 ? "taken" : "ok"), true], ["no seat is free", () => "taken", true], ["before the start", a => (a.p_seat === 5 ? "taken" : "ok"), false]]) {

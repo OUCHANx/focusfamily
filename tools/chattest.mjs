@@ -1,7 +1,8 @@
 /* Room chat with three students against local stand-ins (it starts its own, on ports 8792 and 8793): node chattest.mjs [out-dir]
    Strangers see only stamps; friends and members of the same invitation-code group see written words, with the readers' names shown;
    a third student in the room sees nothing of it; a block ends it at once; a server without schema11.sql means stamps only.
-   Also: words being typed survive new messages, reports, the operator's ban, students under 13. */
+   A stranger's free nickname is not shown beside a stamp; words go to the readers named on the panel and to nobody who sat down since.
+   Also: the newest line is in sight on every size, the report question inside the panel, keyboard use, words being typed survive new messages, reports, the operator's ban, students under 13. */
 import {chromium} from 'playwright-core';import http from 'http';import fs from 'fs';import path from 'path';import {spawn} from 'child_process';import {fileURLToPath} from 'url';
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),OUT=process.argv[2]||path.join(ROOT,'tools','shots');fs.mkdirSync(OUT,{recursive:true});
 const NEW=8792,OLD=8793,W=ms=>new Promise(r=>setTimeout(r,ms)),errs=[];let bad=0;
@@ -13,7 +14,7 @@ const site=api=>http.createServer((q,s)=>{const u=decodeURIComponent(new URL(q.u
 const sN=site(NEW),sO=site(OLD),b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{channel:'chrome'});
 const user=async(srv,nick,seat,vp,birth='2008-04')=>{const phone=vp[0]<500||vp[1]<500,ctx=await b.newContext({viewport:{width:vp[0],height:vp[1]},isMobile:phone,hasTouch:phone,locale:'ja-JP',timezoneId:'Asia/Tokyo'});
   await ctx.addInitScript(([n,s,bd])=>{if(!localStorage.getItem('focusfamily.v1.prefs'))localStorage.setItem('focusfamily.v1.prefs',JSON.stringify({nick:n,onboarded:true,hintN:9,coach:9,birth:bd,avatar:{hair:0,hc:1,skin:0},city:false,map:'grand',seat:s}))},[nick,seat,birth]);
-  const p=await ctx.newPage();p.nick=nick;p.phone=phone;p.api=srv===sN?NEW:OLD;p.on('pageerror',e=>errs.push(nick+': '+e.message));p.on('dialog',d=>d.accept());await p.goto(`http://localhost:${srv.address().port}/index.html#room`);return p};
+  const p=await ctx.newPage();p.nick=nick;p.phone=phone;p.api=srv===sN?NEW:OLD;p.on('pageerror',e=>errs.push(nick+': '+e.message));p.on('dialog',d=>{if(d.message().includes('通報'))errs.push(nick+': browser pop-up '+d.message());d.accept()});await p.goto(`http://localhost:${srv.address().port}/index.html#room`);return p};
 const until=async(f,ms=30000)=>{const t=Date.now();for(;;){let v;try{v=await f()}catch(e){}if(v)return v;if(Date.now()-t>ms)return v;await W(300)}};
 /* a call to the stand-in as this student */
 const rpc=(p,fn,args={})=>p.evaluate(async([api,fn,args])=>{const k=Object.keys(localStorage).find(k=>/^sb-.*-auth-token$/.test(k)),tok=JSON.parse(localStorage.getItem(k)).access_token;return(await fetch(`http://localhost:${api}/rest/v1/rpc/${fn}`,{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+tok},body:JSON.stringify(args)})).json()},[p.api,fn,args]);
@@ -31,29 +32,48 @@ const shot=(p,n)=>p.screenshot({path:path.join(OUT,`chat-${n}.png`)});
 const type=async(p,txt)=>{await press(p,'#chText');await p.fill('#chText','');await p.keyboard.type(txt)};
 const say=async(p,txt)=>{await W(3300);await type(p,txt);await p.keyboard.press('Enter');await W(1200);return(await state(p)).msg};
 const ready=p=>until(()=>p.evaluate(()=>{const e=document.getElementById('b-chat'),r=e.getBoundingClientRect();return Object.keys(localStorage).some(k=>/^sb-.*-auth-token$/.test(k))&&r.width>0&&!e.closest('[hidden]')}),60000);
+/* the whole newest line is on screen, with nothing over it */
+const lineSeen=p=>p.evaluate(()=>{const l=[...document.querySelectorAll('.ch-list li')].at(-1);if(!l)return false;const r=l.getBoundingClientRect(),x=l.querySelector('span')?.getBoundingClientRect();return[r.top+3,r.bottom-3].every(y=>{const h=document.elementFromPoint((x?x.left:r.left)+6,y);return!!h&&l.contains(h)})});
+const names=p=>p.evaluate(()=>[...new Set([...document.querySelectorAll('.ch-list li:not(.ch-empty)>b')].map(x=>x.textContent))]);
 const seated=p=>until(async()=>(await rpc(p,'send_room_message',{p_room:'grand-1',p_kind:'stamp',p_body:'bad'}))==='invalid'&&(await rpc(p,'handle_of',{p_user:null}),true));
 try{
+  {const keys=f=>[...fs.readFileSync(path.join(ROOT,f),'utf8').match(/const STAMPS = \{([\s\S]*?)\}/)[1].matchAll(/(s\d+): "([^"]*)"/g)].map(m=>m[1]+m[2].replace('|','')).sort();ok('the operator page knows the same twelve stamps',[keys('index.html').length,keys('admin.html')],[12,keys('index.html')])}
   const A=await user(sN,'あお',3,[390,844]);await ready(A);const B=await user(sN,'びー',5,[1280,800]);await ready(B);const C=await user(sN,'しー',7,[390,664]);await ready(C);
   for(const p of[A,B,C]){await seated(p);p.h=(await rpc(p,'my_profile',{p_name:p.nick,p_color:'#112233',p_country:''})).handle}await W(5000);
   /* 1. three strangers */
   await open(A);let s=await until(async()=>{const s=await state(A);return s.invite&&s});await shot(A,'1-strangers-390x844');
   ok('strangers: the rule, twelve stamps, no text field, a way to invite',[s?.rule.startsWith('スタンプは部屋のみんなに、文字は友だちと同じグループの人だけにとどきます。'),s?.stamps,s?.input,s?.to,s?.invite],[true,12,false,'文字は、友だちが同じ部屋にいるときに送れます。',true]);
-  await press(A,'[data-stamp=s5]');
+  await A.evaluate(()=>window.kept=document.querySelector('[data-stamp=s8]'));await press(A,'[data-stamp=s5]');
   ok('the closed panel of a stranger gets the dot for a stamp',await until(()=>dot(C)));
   await open(B);await open(C);
   ok('the stamp reaches everybody',[(await until(async()=>{const x=(await state(B)).list;return x.length&&x})),(await until(async()=>{const x=(await state(C)).list;return x.length&&x}))],[['ファイト！'],['ファイト！']]);
   await shot(B,'1-strangers-1280x800');await shot(C,'1-strangers-390x664');
-  await W(3300);ok('the server refuses words between strangers',await rpc(A,'send_room_message',{p_room:'grand-1',p_kind:'text',p_body:'はじめまして'}),'no_friend');
+  ok('the first eight stamps are never replaced, new ones are added behind them',await A.evaluate(()=>[kept.isConnected,document.querySelector('.ch-stamps').children[7]===kept]),[true,true]);
+  /* a nickname changed between stamps carries no words: neither the panel nor the server answer has it */
+  for(const w of['きみのことが','えきのまえで']){await rpc(A,'my_profile',{p_name:w,p_color:'#112233',p_country:''});await W(3300);await rpc(A,'send_room_message',{p_room:'grand-1',p_kind:'stamp',p_body:'s5'})}
+  await until(async()=>(await state(B)).list.length===3);ok('a stranger is 部屋の人, whatever the nickname says',[await names(B),(await state(B)).list,(await rpc(B,'room_messages_since',{p_room:'grand-1',p_after:0})).map(r=>r.name)],[['部屋の人'],['ファイト！','ファイト！','ファイト！'],['','','']]);
+  await shot(B,'1-nickname-1280x800');await rpc(A,'my_profile',{p_name:'あお',p_color:'#112233',p_country:''});
+  await W(3300);ok('the server refuses words between strangers',[await rpc(A,'send_room_text',{p_room:'grand-1',p_body:'はじめまして',p_to:[]}),await rpc(A,'send_room_message',{p_room:'grand-1',p_kind:'text',p_body:'はじめまして'})],['no_friend','error']);
   await close(C);
   await press(A,'.ch-inv');await W(600);ok('the button opens the friends panel',await A.evaluate(()=>[document.getElementById('friends').hidden,document.getElementById('chatP').hidden]),[false,true]);await shot(A,'1b-friends-390x844');await A.evaluate(()=>document.getElementById('b-friends').click());
   /* 2. A and B become friends */
-  await rpc(A,'request_friend',{p_handle:B.h});await rpc(B,'respond_friend',{p_handle:A.h,p_accept:true});
+  await rpc(B,'request_friend',{p_handle:A.h});await A.evaluate(()=>document.getElementById('friends').hidden&&document.getElementById('b-friends').click());await A.waitForSelector('#friends [data-a=ok]');await W(600);
+  ok('a request: name and buttons are in sight without scrolling',await A.evaluate(()=>{const F=document.getElementById('friends');return[F.scrollTop,...['[data-a=ok]','[data-a=no]','[data-a=block]'].map(q=>{const e=F.querySelector(q),r=e.getBoundingClientRect(),h=document.elementFromPoint(r.x+r.width/2,r.bottom-3);return e.contains(h)})]}),[0,true,true,true]);await shot(A,'2a-request-390x844');
+  await press(A,'#friends [data-a=ok]');await W(1200);await A.evaluate(()=>document.getElementById('b-friends').click());
   await open(A);await open(B);s=await until(async()=>{const s=await state(A);return s.input&&s});
   ok('a friend in the room: the text field and the name of the reader',[s?.to,s?.input,s?.invite],['とどく人：びーさん',true,false]);
   ok('A sends words',await say(A,'がんばろうね'),'');ok('a web address is refused',(await say(A,'https://example.com 見て')).includes('送れません'));
   ok('the friend reads them',await until(async()=>(await state(B)).list.includes('がんばろうね')));await W(500);await shot(A,'2-friends-390x844');await shot(B,'2-friends-1280x800');
   await W(21000);ok('the third student gets no dot for them',await dot(C),false);await open(C);await W(4500);
-  ok('…and sees nothing of them',(await state(C)).list,['ファイト！']);
+  ok('…and sees nothing of them',(await state(C)).list,['ファイト！','ファイト！','ファイト！']);
+  /* 2b. a friend who sits down after the names were shown; one lost answer; a friend who switched the chat off */
+  await A.route('**/rpc/chat_scope',r=>r.abort());await rpc(A,'request_friend',{p_handle:C.h});await rpc(C,'respond_friend',{p_handle:A.h,p_accept:true});   /* the panel does not hear of C yet */
+  ok('words go to the readers on the panel, not to the friend who was added since',[await say(A,'しーにはないしょ'),(await state(A)).to],['','とどく人：びーさん']);await W(4500);await A.unroute('**/rpc/chat_scope');
+  ok('…B has them, C has not',[(await state(B)).list.includes('しーにはないしょ'),(await state(C)).list.includes('しーにはないしょ')],[true,false]);
+  await rpc(A,'remove_friend',{p_handle:C.h});await open(A);await until(async()=>(await state(A)).to==='とどく人：びーさん');
+  await type(A,'書いているとちゅう');await A.route('**/rpc/chat_scope',r=>r.abort());await W(24000);ok('lost answers while typing: field, focus and names stay',await A.evaluate(()=>[document.getElementById('chText').value,document.activeElement.id,document.getElementById('chTo').textContent]),['書いているとちゅう','chText','とどく人：びーさん']);await A.unroute('**/rpc/chat_scope');await A.fill('#chText','');
+  await rpc(B,'set_chat_on',{p_on:false});await open(A);s=await until(async()=>{const s=await state(A);return!s.input&&s.to&&!s.to.includes('たしかめて')&&s});ok('the friend has switched the chat off: not named, and no useless invite button',[s?.to,s?.invite],['いま文字を読める友だちがいません。友だちがチャットを開くと、送れるようになることがあります。',false]);await shot(A,'2b-wait-390x844');
+  await rpc(B,'set_chat_on',{p_on:true});await open(A);await until(async()=>(await state(A)).input);
   /* 3. words being typed survive a new message */
   await type(A,'いま数学の');await rpc(B,'send_room_message',{p_room:'grand-1',p_kind:'text',p_body:'わたしは英語'});
   ok('a new message arrives while A is typing',await until(async()=>(await state(A)).list.includes('わたしは英語')));
@@ -66,21 +86,29 @@ try{
   await shot(C,'4-group-390x664');
   /* 5. other sizes */
   for(const[w,h]of[[360,640],[320,568],[844,390]]){await A.setViewportSize({width:w,height:h});await W(900);if(!await isOpen(A))await open(A);await shot(A,`5-friends-${w}x${h}`);
+    await W(3300);const nk=(await state(A)).list.length;await press(A,'[data-stamp=s1]');await until(async()=>(await state(A)).list.length>nk);await W(500);ok(`${w}x${h}: the stamp just sent is in sight`,[(await state(A)).list.at(-1),await lineSeen(A)],['がんばろう',true]);await shot(A,`5b-sent-${w}x${h}`);
+    if(w<800){await press(A,'#chText');await W(900);ok(`${w}x${h}: …also while the field is used`,await lineSeen(A));await shot(A,`5c-field-${w}x${h}`);await A.evaluate(()=>document.activeElement.blur());await W(300)}
     ok(`${w}x${h}: stamps are at least 44 px, inside the panel, nothing sticks out sideways`,await A.evaluate(()=>{const P=document.getElementById('chatP'),q=P.getBoundingClientRect(),r=[...P.querySelectorAll('[data-stamp],.ch-more,.ch-in input,.ch-in button')].filter(e=>e.offsetParent).map(e=>e.getBoundingClientRect());return r.every(x=>x.height>=44&&x.width>=44)&&[...P.querySelectorAll('.ch-more,.ch-in input,.ch-in button')].filter(e=>e.offsetParent).map(e=>e.getBoundingClientRect()).every(x=>x.left>=q.left&&x.right<=q.right)&&P.scrollWidth<=P.clientWidth&&[...P.querySelectorAll('[data-stamp]')].every(e=>e.scrollWidth<=e.clientWidth)}))}
   await A.setViewportSize({width:390,height:844});await W(900);if(!await isOpen(A))await open(A);
   /* the newest line is in sight when the panel opens */
-  await A.setViewportSize({width:390,height:664});await W(900);await open(A);ok('390x664: the newest line is in sight when the panel opens',await A.evaluate(()=>{const L=document.querySelector('.ch-list');return L.scrollHeight-L.scrollTop-L.clientHeight<4}));await shot(A,'5-friends-390x664');await A.setViewportSize({width:390,height:844});await W(900);if(!await isOpen(A))await open(A);
+  await A.setViewportSize({width:390,height:664});await W(900);await open(A);ok('390x664: the newest line is in sight when the panel opens',await A.evaluate(()=>{const L=document.querySelector('.ch-list');return L.scrollHeight-L.scrollTop-L.clientHeight<4})&&await lineSeen(A));await shot(A,'5-friends-390x664');await A.setViewportSize({width:390,height:844});await W(900);if(!await isOpen(A))await open(A);
+  /* keyboard on the PC */
+  await close(B);await B.focus('#b-chat');await B.keyboard.press('Enter');await W(700);await B.keyboard.press('Tab');ok('Tab goes into the opened panel',await B.evaluate(()=>document.getElementById('chatP').contains(document.activeElement)));
+  await B.keyboard.press('Escape');await W(200);ok('Escape closes it and gives the focus back',await B.evaluate(()=>[document.getElementById('chatP').hidden,document.activeElement.id]),[true,'b-chat']);
   /* 6. B blocks A in the friends panel */
   await close(B);await press(B,'#b-friends');await press(B,`#friends [data-a=block][data-h="${A.h}"]`);await W(1500);await B.evaluate(()=>{const f=document.getElementById('friends');if(!f.hidden)document.getElementById('b-friends').click()});
   await open(B);await W(1200);s=await state(B);ok('after the block B sees nothing of A, not even stamps, and cannot write',[s.list,s.input,s.to],[['わたしは英語'],false,'文字は、友だちが同じ部屋にいるときに送れます。']);
   await open(A);s=await until(async()=>{const s=await state(A);return s.to==='とどく人：しーさん'&&s});ok('A sees at once that B is no longer a reader',s?.to,'とどく人：しーさん');
   ok('A writes on to the group',await say(A,'まだいる？'),'');await W(4500);ok('B does not get it',(await state(B)).list,['わたしは英語']);
-  await open(A);await type(A,'だれかいる？');await rpc(C,'leave_seat');await A.keyboard.press('Enter');   /* the readers were asked for a moment ago, so the field is still there */
+  await open(A);await type(A,'だれかいる？');for(const f of['heartbeat','claim_seat'])await C.route('**/rpc/'+f,r=>r.abort());await rpc(C,'leave_seat');await A.keyboard.press('Enter');   /* the readers were asked for a moment ago, so the field is still there */
   s=await until(async()=>{const s=await state(A);return s.msg&&!s.input&&s},8000)||await state(A);
   ok('the last reader left while A was typing: nothing is sent, the panel says why',[s.msg,s.input],['文字を読める友だちが、いまこの部屋にいません',false]);await shot(A,'6-no-friend-390x844');
+  await C.unroute('**/rpc/heartbeat');await C.unroute('**/rpc/claim_seat');
   /* 7. report, operator, ban, under 13 */
   await rpc(C,'claim_seat',{p_room:'grand-1',p_seat:7,p_solo:false,p_name:'しー',p_color:'#112233'});await open(C);await until(async()=>(await state(C)).list.includes('まだいる？'));
   const n0=(await state(C)).list.length;await C.evaluate(()=>[...document.querySelectorAll('.ch-list li')].find(l=>l.textContent.includes('まだいる？')).querySelector('[data-rep]').setAttribute('data-t','1'));await press(C,'[data-t="1"]');
+  ok('the report question is asked inside the panel, with the name and the words',await C.evaluate(()=>[document.getElementById('chAskQ').textContent,document.activeElement.dataset.ask]),['あおさんの「まだいる？」を通報しますか？','report']);await shot(C,'7-ask-390x664');
+  await press(C,'[data-ask=no]');ok('…「やめる」 changes nothing',(await state(C)).list.length,n0);await press(C,'[data-t="1"], .ch-list li:last-child [data-rep]');await C.setViewportSize({width:844,height:390});await W(700);await shot(C,'7-ask-844x390');await C.setViewportSize({width:390,height:664});await W(700);await press(C,'[data-ask=block]');
   s=await until(async()=>{const s=await state(C);return s.list.length===1&&s},10000)||await state(C);ok('report and block from the panel: the lines of A are gone',[n0>1,s.list],[true,['グループからどうぞ']]);
   const ad=await(await b.newContext({viewport:{width:1280,height:900}})).newPage();ad.on('pageerror',e=>errs.push('admin: '+e.message));ad.on('dialog',d=>d.accept());await ad.goto(`http://localhost:${sN.address().port}/admin.html`);await ad.fill('#pass','secret');await ad.press('#pass','Enter');
   ok('the operator sees the report',await until(()=>ad.evaluate(()=>document.querySelectorAll('#reps [data-act=ban]').length)),1);await ad.click('#reps [data-act=ban]');await W(4000);

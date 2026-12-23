@@ -31,7 +31,7 @@ http.createServer(async(req,res)=>{if(req.method==='OPTIONS')return send(res,204
     const m=u.pathname.match(/^\/rest\/v1\/rpc\/(\w+)/);
     if(m&&!(await db.query('select 1 from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname=$1 and p.proname=$2',['public',m[1]])).rows.length)return send(res,404,{code:'PGRST202',message:`Could not find the function public.${m[1]} in the schema cache`,details:null,hint:null});
     if(m){const fn=m[1],args=body?JSON.parse(body):{},ks=Object.keys(args);const sql=`select * from public.${fn}(${ks.map((k,i)=>`${k}=>$${i+1}`).join(',')})`;
-      const r=await db.query(sql,ks.map(k=>args[k]===null?null:typeof args[k]==='object'?JSON.stringify(args[k]):args[k]));
+      const r=await db.query(sql,ks.map(k=>args[k]===null||Array.isArray(args[k])?args[k]:typeof args[k]==='object'?JSON.stringify(args[k]):args[k]));
       if(SETOF.has(fn))return send(res,200,r.rows);const row=r.rows[0];return send(res,200,row?Object.values(row)[0]:null)}
     const t=u.pathname.match(/^\/rest\/v1\/(\w+)/);
     if(t){if(req.method!=='GET')return send(res,201,[]);const conds=[],vals=[];for(const [k,v] of u.searchParams){if(k==='select')continue;const [op,...rest]=v.split('.');vals.push(rest.join('.'));conds.push(`${k} ${op==='gt'?'>':'='} $${vals.length}`)}

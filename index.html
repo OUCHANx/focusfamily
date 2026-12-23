@@ -91,6 +91,9 @@
 	--z-sleep:50;
 	--hit:44px;
 	--bar-gap:86px;
+	--chat-w:400px;
+	--chat-h:600px;
+	--stamp-w:78px;
 	--t-fast:120ms;
 	--t-base:200ms;
 	--t-slow:320ms;
@@ -2887,9 +2890,10 @@ img.ic{
 	line-height:var(--lh-body)
 }
 #chatP.chatp{
-	width:min(400px,calc(100% - 24px));
-	max-height:min(600px,calc(100% - var(--bar-gap) - 80px));
-	overflow-y:auto
+	width:min(var(--chat-w),calc(100% - 24px));
+	max-height:min(var(--chat-h),calc(100% - var(--bar-gap) - 80px));
+	overflow-y:auto;
+	outline:none
 }
 .chatp .ch-a,.chatp .ch-b{
 	display:contents
@@ -2900,7 +2904,7 @@ img.ic{
 	padding:0;
 	overflow-y:auto;
 	flex:1 1 auto;
-	min-height:92px;
+	min-height:calc(2*var(--hit));
 	display:grid;
 	align-content:start
 }
@@ -2954,7 +2958,7 @@ img.ic{
 	padding-bottom:var(--space-1)
 }
 .chatp .ch-stamps button{
-	min-height:48px;
+	min-height:var(--space-7);
 	padding:0 var(--space-1);
 	border-radius:var(--r-m);
 	border:1.5px solid var(--edge);
@@ -3025,29 +3029,35 @@ img.ic{
 		margin-top:calc(-1*var(--space-2))
 	}
 }
-/* short phones: two rows of stamps that slide sideways */
+/* short phones: two rows of stamps that slide sideways, one row on the shortest; there is always room for the newest line */
 @media (max-width:559.98px) and (max-height:739.98px){
 	.chatp .ch-stamps{
 		grid-template:repeat(2,auto)/none;
 		grid-auto-flow:column;
-		grid-auto-columns:max(22%,78px);
+		grid-auto-columns:max(22%,var(--stamp-w));
 		overflow-x:auto;
 		scrollbar-width:none;
 		margin-right:calc(-1*var(--space-3))
 	}
 	.chatp .ch-list{
-		min-height:64px
+		min-height:var(--hit)
 	}
-	/* while the field is used, the reminder of what not to write takes the place of the rule; the report hint gives way to the field */
-	#chatP:has(.ch-in:not([hidden])) #chRep,#chatP:has(.ch-in:focus-within) #chRule,.chatp .ch-in:not(:focus-within)~#chSafe{
+	/* once something was sent the rule is known and gives its place to the messages; while the field is used, the reminder of what not to
+	   write is there instead; the report hint gives way to the field */
+	#chatP.knows #chRule,#chatP:has(.ch-in:not([hidden])) #chRep,#chatP:has(.ch-in:focus-within) #chRule,.chatp .ch-in:not(:focus-within)~#chSafe{
 		display:none
 	}
 }
-/* a phone on its side: stamps on the left, what was sent and the field on the right; each side scrolls by itself */
+@media (max-width:559.98px) and (max-height:659.98px){
+	.chatp .ch-stamps{
+		grid-template-rows:auto
+	}
+}
+/* a phone on its side: one sliding row of stamps on the left, what was sent and the field on the right */
 @media (max-height:499.98px) and (min-width:560px){
 	#chatP.chatp:not([hidden]):has(.ch-a){
-		width:min(640px,calc(100% - 24px));
-		height:340px;
+		width:min(calc(1.6*var(--chat-w)),calc(100% - 24px));
+		height:var(--chat-h);
 		display:grid;
 		grid-template:auto minmax(0,1fr)/1fr 1fr;
 		gap:0 var(--space-4)
@@ -3063,8 +3073,15 @@ img.ic{
 	#chatP .ch-b{
 		grid-area:1/2/3/3
 	}
+	.chatp .ch-stamps{
+		grid-template:auto/none;
+		grid-auto-flow:column;
+		grid-auto-columns:max(22%,var(--stamp-w));
+		overflow-x:auto;
+		scrollbar-width:none
+	}
 	#chatP .ch-list{
-		min-height:44px
+		min-height:var(--hit)
 	}
 	#chatP .ch-foot{
 		margin-bottom:0;
@@ -3072,6 +3089,35 @@ img.ic{
 	}
 	#chatP #chRep,#chatP .ch-in:not(:focus-within)~#chSafe{
 		display:none
+	}
+}
+/* "report?": the question stands alone in the panel */
+.chatp .ch-ask{
+	display:flex;
+	flex-direction:column;
+	gap:var(--space-2)
+}
+.chatp .ch-ask p{
+	margin:0;
+	overflow-wrap:anywhere
+}
+.chatp .ch-ask #chAskQ{
+	font-size:var(--fs-3);
+	font-weight:700
+}
+#chatP.asking .ch-a,#chatP.asking .ch-list,#chatP.asking #chRep,#chatP.asking .ch-foot{
+	display:none
+}
+@media (max-height:499.98px) and (min-width:560px){
+	#chatP.asking .ch-b{
+		grid-area:2/1/3/3
+	}
+	#chatP .ch-ask{
+		display:grid;
+		grid-template-columns:repeat(3,1fr)
+	}
+	.chatp .ch-ask p{
+		grid-column:1/-1
 	}
 }
 .chatp .ch-in{
@@ -5905,7 +5951,7 @@ dialog.shopd[open]{
     <div class="joy" id="joy" hidden><i></i></div>
     <div class="hud tl"><button type="button" class="chip" id="b-back" aria-label="もどる" hidden><span data-ic="back"></span></button><button type="button" class="chip" id="placeChip"></button><button type="button" class="chip wallet" id="wallet"></button></div>
     <div class="hud tright"><button type="button" class="round" id="b-spk" aria-label="スピーカー（曲と環境音）" aria-expanded="false"><span data-ic="speaker"></span></button><button type="button" class="round" id="b-chat" aria-label="部屋のチャット" aria-expanded="false" hidden><span data-ic="chat"></span><i class="dot" id="chatDot" hidden></i></button><button type="button" class="round" id="b-friends" aria-label="友だちとグループ"><span data-ic="friends"></span><i class="dot" id="frDot" hidden></i></button></div>
-    <section class="chatp" id="chatP" hidden aria-label="部屋のチャット"></section>
+    <section class="chatp" id="chatP" hidden tabindex="-1" aria-label="部屋のチャット"></section>
     <section class="chatp spkp" id="spkP" hidden aria-labelledby="spkH"></section>
     <div class="hudL" id="hudL" hidden></div>
     <div class="menu" id="menu"><button type="button" id="m-out"><span data-ic="door"></span><b></b></button><button type="button" id="b-places"><span data-ic="places"></span><b data-i="mnPlaces">場所</b></button><button type="button" id="m-quest"><span data-ic="quest"></span><b data-i="mnQuest">クエスト</b><i class="dot" id="qDot" hidden></i></button><button type="button" id="m-store"><span data-ic="store"></span><b data-i="mnStore">ストア</b></button><button type="button" id="m-timer"><span data-ic="timer"></span><b data-i="mnTimer">タイマー</b></button><button type="button" id="b-info" aria-label="その他"><span data-ic="more"></span><b data-i="mnMore">その他</b></button></div>
@@ -6044,7 +6090,7 @@ dialog.shopd[open]{
    <div class="row setrow"><label for="endSnd" data-i="endSndL">おわりの音</label><input type="checkbox" class="sw" id="endSnd"></div>
    <div class="row setrow"><label for="endNtf" data-i="endNtfL">おわりを通知でしらせる</label><input type="checkbox" class="sw" id="endNtf"></div><p class="note" id="ntfNote" role="status" hidden></p>
    <div class="row" style="margin-top:12px"><label for="lp" data-i="lowPower">かるいモード（画質を下げて動きを軽くする）</label><input type="checkbox" class="sw" id="lp"></div>
-   <div class="row" style="margin-top:12px"><label for="chatOn" data-i="chSetting">部屋のチャットを使う（スタンプと、友だちへの文字）</label><input type="checkbox" class="sw" id="chatOn"></div>
+   <div class="row" style="margin-top:12px"><label for="chatOn" data-i="chSetting">部屋のチャットを使う（スタンプと、友だちへのひとこと）</label><input type="checkbox" class="sw" id="chatOn"></div>
    <div class="row" style="margin-top:12px"><span data-i="pwaLabel">ホーム画面に追加（アプリのように開ける）</span><button type="button" class="btn" id="pwaBtn" data-i="pwaBtn">追加する</button></div><p class="note" id="pwaNote" hidden></p>
    <h3 class="mix-h" data-i="mixH">環境音ミキサー</h3><div class="mix" id="mix"></div>
    <p class="f" data-i="themeLabel" style="margin-top:12px">画面の色</p><div class="theme-pick" id="themePick"></div>
@@ -6321,20 +6367,25 @@ const I18N = {
 		chTo: "とどく人：{n}",
 		chToMore: "とどく人：{n} ほか{m}人",
 		chToAll: "とどく人：部屋のみんな",
-		chSafe: "あとから来た友だちも読めます。住所・学校・電話・SNSのIDは書かないでね。",
-		chSafeAll: "住所・学校・電話・SNSのIDは書かないでね。",
+		chSafe: "住所・学校・電話・SNSのIDは書かないでね。",
 		chScopeWait: "文字を送れるか、たしかめています…",
 		chNoFriend: "文字は、友だちが同じ部屋にいるときに送れます。",
+		chWait: "いま文字を読める友だちがいません。友だちがチャットを開くと、送れるようになることがあります。",
 		chInvite: "友だちを招待",
 		chStamps: "スタンプを送る",
 		chEmpty: "まだだれも送っていません。スタンプであいさつしてみよう",
 		chSitFirst: "席に座ると送れます",
-		chPh: "友だちへの文字（60字まで）",
-		chPhAll: "部屋のみんなへの文字（60字まで）",
+		chPh: "友だちにひとこと（60字まで）",
+		chPhAll: "部屋のみんなにひとこと（60字まで）",
 		chSend: "送る",
-		chReportAria: "{n}さんのメッセージを通報",
-		chReportQ: "{n}さんのメッセージを通報しますか？",
-		chBlockQ: "{n}さんをブロックしますか？（おたがいに見えなくなります）",
+		chSan: "{n}さん",
+		chSomeone: "部屋の人",
+		chReportAria: "{n}のメッセージを通報",
+		chReportQ: "{n}の「{x}」を通報しますか？",
+		chReportHelp: "通報すると、運営が見て確かめます。ブロックすると、おたがいに見えなくなります。",
+		chReportDo: "通報する",
+		chReportBlock: "通報してブロック",
+		chReportNot: "やめる",
 		chReported: "通報しました。見えないようにしました",
 		chReportNo: "通報できませんでした",
 		ch_too_fast: "少し待ってから送ってね",
@@ -6346,7 +6397,7 @@ const I18N = {
 		ch_age: "部屋のスタンプと文字は13歳から使えます",
 		ch_banned: "通報があったため、スタンプと文字はしばらく使えません",
 		ch_error: "送れませんでした",
-		chSetting: "部屋のチャットを使う（スタンプと、友だちへの文字）",
+		chSetting: "部屋のチャットを使う（スタンプと、友だちへのひとこと）",
 		pwaLabel: "ホーム画面に追加（アプリのように開ける）",
 		mixH: "環境音ミキサー",
 		plH: "勉強の約束（友だちだけ）",
@@ -9270,10 +9321,11 @@ const Presence = {
 	sb: null,
 	uid: null,
 	room: null,
+	nick: null,
 	me() {
 		return {
 			id: P.id,
-			name: P.nick || t("defName"),
+			name: this.nick ?? (P.nick || t("defName")),
 			color: P.color,
 			seat: P.seat,
 			solo: P.solo,
@@ -9493,7 +9545,7 @@ const Presence = {
 			p_room: this.room,
 			p_seat: i,
 			p_solo: !!solo,
-			p_name: P.nick || t("defName"),
+			p_name: this.nick ?? (P.nick || t("defName")),
 			p_color: P.color
 		});
 		return error ? "error" : data;
@@ -10968,22 +11020,24 @@ const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 /* ---------- friends: @ID, search, invite link, requests, block, where they are, friend boost ---------- */
 /* ---------- room chat (schema8, 9 and 11.sql): only for people seated in the same room, from age 13; can be turned off.
    Fixed-phrase stamps reach everybody in the room. Written words (60 characters) reach only accepted friends and members of the
-   same invitation-code group; the server decides who that is (chat_scope, _chat_visible) and the panel shows their names.
+   same invitation-code group; the server decides who that is (chat_scope), the panel shows their names, and the words go to exactly the
+   people on the panel (send_room_text with the marks from chat_scope). The name of a stranger is not shown beside a stamp.
    Server-side word filter and rate limits, report (3 reports hide a message) and block ---------- */
-/* in the order they are shown; the number is what the server stores (s1 to s8 also work before schema11.sql has run) */
+/* in the order they are shown; the number is what the server stores. s9 to s12 need schema11.sql and stay last, so that they are added
+   behind the others and no button moves. admin.html has the same list for the reports */
 const STAMPS = {
 	s7: "おはよう",
 	s1: "がんばろう",
 	s5: "ファイト！",
 	s3: "いっしょに|がんばろう",
-	s9: "あと少し！",
-	s10: "すごい！",
 	s6: "ありがとう",
 	s2: "おつかれ|さま",
 	s4: "休けい|しよう",
-	s11: "ちょっと|休けい",
+	s8: "おやすみ",
 	s12: "ただいま",
-	s8: "おやすみ"
+	s11: "集中|するね",
+	s9: "あと少し！",
+	s10: "すごい！"
 };
 /* "|" marks where a label may break into two lines on its button */
 const stampHtml = k => esc(STAMPS[k] || "").replace("|", "<wbr>");
@@ -11014,8 +11068,10 @@ const Chat = {
 		$("b-chat").setAttribute("aria-expanded", "true");
 		this.dot();
 		this.say("");
+		this.rep = 0;
 		this.render();
 		this.newest();
+		$("chatP").focus({preventScroll: true});
 		this.ask(true);
 		this.poll();
 	},
@@ -11034,10 +11090,12 @@ const Chat = {
 	},
 	close() {
 		if (!this.open) return;
+		const had = $("chatP").contains(document.activeElement);
 		this.open = false;
 		$("stage").classList.remove("chat-open");
 		$("chatP").hidden = true;
 		$("b-chat").setAttribute("aria-expanded", "false");
+		if (had) $("b-chat").focus({preventScroll: true});
 	},
 	reset() {
 		this.last = 0;
@@ -11046,7 +11104,8 @@ const Chat = {
 		this.dot();
 		if (this.open) this.render();
 	},
-	/* who can read written words here: {text, names, n} from chat_scope, asked when the panel opens and then every 20 seconds while it is open */
+	/* who can read written words here: {text, names, n, to, wait} from chat_scope, asked when the panel opens and then every 20 seconds while
+	   it is open. An answer that got lost changes nothing: the last one stays and the question is asked again after 4 seconds */
 	scope: null,
 	scopeAt: 0,
 	scopeKey: "",
@@ -11068,14 +11127,19 @@ const Chat = {
 		if (!force && Date.now() - this.scopeAt < 20e3) return;
 		this.scopeAt = Date.now();
 		const n = ++this.scopeN;
-		let r = {};
+		let r = {error: {}};
 		try {
 			r = await Presence.sb.rpc("chat_scope", {p_room: Presence.room});
 		} catch (e) {}
 		if (key !== this.scopeKey || n !== this.scopeN) return;
 		const old = r.error && (r.status === 404 || r.error.code === "PGRST202");
-		this.scope = !r.error && r.data ? r.data : null;
-		const srv = old ? "old" : this.scope ? "new" : this.srv;
+		const got = !r.error && r.data;
+		if (got || old) this.scope = got || null;
+		else {
+			this.scopeAt = Date.now() - 16e3;
+			setTimeout(() => this.ask(), 4e3);
+		}
+		const srv = old ? "old" : got ? "new" : this.srv;
 		if (srv !== this.srv) store.set("chatsrv", (this.srv = srv));
 		this.render();
 	},
@@ -11084,6 +11148,14 @@ const Chat = {
 		return this.list.filter(
 			r => r.kind === "stamp" || r.mine || this.srv === "new" || Friends.ids.has(r.user_id)
 		);
+	},
+	/* the name of somebody who is not known here is chosen freely and could carry words, so it is not shown (schema11.sql leaves it out) */
+	who(r) {
+		return r.name && (this.srv === "new" || Friends.ids.has(r.user_id)) ? r.name : "";
+	},
+	san(r) {
+		const n = this.who(r);
+		return n ? t("chSan", {n}) : t("chSomeone");
 	},
 	seen: 0,
 	dot() {
@@ -11109,9 +11181,20 @@ const Chat = {
 			if (this.under) this.render();
 		} catch (e) {}
 	},
+	/* the setting "use the room chat" as yes/no, so that nobody is named as a reader who has switched it off */
+	offSent: store.get("chatoffsent", ""),
+	async sendOff() {
+		const want = P.chatOff ? Presence.uid : "";
+		if (!Presence.online || !Presence.uid || want === this.offSent) return;
+		try {
+			const r = await Presence.sb.rpc("set_chat_on", {p_on: !want});
+			if (!r.error) store.set("chatoffsent", (this.offSent = want));
+		} catch (e) {}
+	},
 	async poll() {
 		clearTimeout(this.timer);
 		if (!P.chatOff) await this.sendAge();
+		await this.sendOff();
 		if (!this.usable() || !Presence.room) {
 			this.render();
 			this.timer = setTimeout(() => this.poll(), 15e3);
@@ -11140,9 +11223,9 @@ const Chat = {
 		this.timer = setTimeout(() => this.poll(), this.open ? 4e3 : 20e3);
 	},
 	line(r) {
-		const who = r.mine ? t("you") : r.name || "?";
+		const who = r.mine ? t("you") : this.who(r) || t("chSomeone");
 		const body = r.kind === "stamp" ? `<span class="ch-stamp">${stampHtml(r.body)}</span>` : esc(r.body);
-		return `<li class="${r.mine ? "me" : ""}"><b>${esc(who)}</b><span>${body}</span>${r.mine ? "" : `<button type="button" class="ch-more" data-rep="${r.id}" aria-label="${esc(t("chReportAria", {n: who}))}">…</button>`}</li>`;
+		return `<li class="${r.mine ? "me" : ""}"><b>${esc(who)}</b><span>${body}</span>${r.mine ? "" : `<button type="button" class="ch-more" data-rep="${r.id}" aria-label="${esc(t("chReportAria", {n: this.san(r)}))}">…</button>`}</li>`;
 	},
 	/* the panel is built once per state; afterwards only what changed is painted, so words being typed are never lost */
 	view: "",
@@ -11188,9 +11271,18 @@ const Chat = {
 				head +
 				`<div class="ch-a"><p class="ch-safe" id="chRule"></p><div class="ch-stamps" role="group" aria-label="${esc(t("chStamps"))}"></div></div>
       <div class="ch-b"><ul class="ch-list" aria-live="polite"></ul><p class="ch-safe" id="chRep"></p>
+      <div class="ch-ask" role="group" aria-labelledby="chAskQ" hidden><p id="chAskQ"></p><p class="ch-safe">${esc(t("chReportHelp"))}</p>
+      <button type="button" class="btn main" data-ask="report">${esc(t("chReportDo"))}</button><button type="button" class="btn" data-ask="block">${esc(t("chReportBlock"))}</button><button type="button" class="btn" data-ask="no">${esc(t("chReportNot"))}</button></div>
       <div class="ch-foot"><div class="ch-who"><p class="ch-to" id="chTo" role="status"></p><button type="button" class="ch-inv" data-ch="invite">${esc(t("chInvite"))}</button></div>
       <form class="ch-in" data-ch="form"><input id="chText" maxlength="60" autocomplete="off"><button type="submit" class="btn main">${esc(t("chSend"))}</button></form><p class="ch-safe" id="chSafe"></p>
       <p class="fm" id="chMsg" role="status"></p></div></div>`;
+			/* whoever reads the newest line keeps it in sight when the field, a hint or the keyboard makes the list shorter */
+			const L = el.querySelector(".ch-list");
+			let end = true;
+			L.onscroll = () => (end = L.scrollHeight - L.scrollTop - L.clientHeight < 40);
+			new ResizeObserver(() => {
+				if (end) L.scrollTop = L.scrollHeight;
+			}).observe(L);
 			this.paint();
 		}
 	},
@@ -11207,11 +11299,27 @@ const Chat = {
 		put($("chRule"), t(old ? "chRuleStamp" : sc?.all ? "chRuleAll" : "chRule"));
 		const ks = Object.keys(STAMPS).filter(k => this.srv === "new" || +k.slice(1) <= 8),
 			st = el.querySelector(".ch-stamps");
-		if (st.children.length !== ks.length)
-			st.innerHTML = ks.map(k => `<button type="button" data-stamp="${k}">${stampHtml(k)}</button>`).join("");
+		while (st.children.length > ks.length) st.lastChild.remove();
+		st.insertAdjacentHTML(
+			"beforeend",
+			ks
+				.slice(st.children.length)
+				.map(k => `<button type="button" data-stamp="${k}">${stampHtml(k)}</button>`)
+				.join("")
+		);
 		const L = el.querySelector(".ch-list"),
 			rows = this.shown(),
-			sig = rows.map(r => r.id).join() || "-";
+			sig = rows.map(r => r.id + this.who(r)).join() || "-",
+			ask = rows.find(r => r.id === this.rep);
+		/* "report?" takes the place of the stamps and the field until it is answered; on short phones the rule steps back once it is known */
+		el.classList.toggle("asking", !!ask);
+		el.classList.toggle("knows", !!P.chatKnown);
+		el.querySelector(".ch-ask").hidden = !ask;
+		if (ask)
+			put(
+				$("chAskQ"),
+				t("chReportQ", {n: this.san(ask), x: (STAMPS[ask.body] || ask.body).replace("|", "")})
+			);
 		if (L.dataset.sig !== sig) {
 			const end = L.scrollHeight - L.scrollTop - L.clientHeight < 40;
 			L.dataset.sig = sig;
@@ -11220,7 +11328,7 @@ const Chat = {
 				: `<li class="ch-empty">${esc(t("chEmpty"))}</li>`;
 			if (end) this.newest();
 		}
-		const ns = (sc?.names || []).map(n => n + "さん").join("、"),
+		const ns = (sc?.names || []).map(n => t("chSan", {n})).join("、"),
 			more = (sc?.n || 0) - (sc?.names || []).length;
 		put(
 			$("chTo"),
@@ -11231,16 +11339,16 @@ const Chat = {
 					: !sc
 						? t("chScopeWait")
 						: !can
-							? t("chNoFriend")
+							? t(sc.wait ? "chWait" : "chNoFriend")
 							: sc.all
 								? t("chToAll")
 								: more > 0
 									? t("chToMore", {n: ns, m: more})
 									: t("chTo", {n: ns})
 		);
-		put($("chSafe"), can ? t(sc.all ? "chSafeAll" : "chSafe") : "");
+		put($("chSafe"), can ? t("chSafe") : "");
 		put($("chRep"), rows.some(r => !r.mine) ? t("chRepHint") : "");
-		el.querySelector(".ch-inv").hidden = !sc || can || old;
+		el.querySelector(".ch-inv").hidden = !sc || can || old || !!sc.wait;
 		el.querySelector(".ch-in").hidden = !can;
 		if (can) {
 			const i = $("chText"),
@@ -11254,7 +11362,15 @@ const Chat = {
 	},
 	async send(kind, body) {
 		const go = async () =>
-			(await Presence.sb.rpc("send_room_message", {p_room: Presence.room, p_kind: kind, p_body: body})).data;
+			(
+				await (kind === "text"
+					? Presence.sb.rpc("send_room_text", {
+							p_room: Presence.room,
+							p_body: body,
+							p_to: this.scope?.to || []
+						})
+					: Presence.sb.rpc("send_room_message", {p_room: Presence.room, p_kind: kind, p_body: body}))
+			).data;
 		this.say("");
 		let r = await go();
 		if (r === "age") {
@@ -11263,22 +11379,39 @@ const Chat = {
 		}
 		if (r === "ok") {
 			this.say("");
-			this.poll();
+			if (!P.chatKnown) {
+				P.chatKnown = true;
+				saveP();
+				this.render();
+			}
+			this.poll().then(() => this.newest());
 			return true;
 		}
 		this.say(t("ch_" + (r || "error")));
 		if (r === "no_friend") this.ask(true);
 		return false;
 	},
-	async report(id) {
-		const r = this.list.find(x => x.id === id);
+	/* report: the "…" of a line asks inside the panel; the answer is one of three buttons */
+	rep: 0,
+	ask1(id) {
+		this.rep = id;
+		this.render();
+		const b = $("chatP").querySelector(id ? ".ch-ask [data-ask]" : ".ch-list");
+		if (id) {
+			$("chatP").scrollTop = 0;
+			b?.focus({preventScroll: true});
+		} else $("chatP").focus({preventScroll: true});
+	},
+	async report(block) {
+		const id = this.rep,
+			r = this.list.find(x => x.id === id);
+		this.ask1(0);
 		if (!r) return;
-		if (!confirm(t("chReportQ", {n: r.name || "?"}))) return;
 		const res = (await Presence.sb.rpc("report_message", {p_id: id, p_reason: "通報"})).data;
 		P.chatHide = [...(P.chatHide || []), id].slice(-200);
 		saveP();
 		this.list = this.list.filter(x => x.id !== id);
-		if (r.handle && confirm(t("chBlockQ", {n: r.name || "?"}))) {
+		if (block && r.handle) {
 			await Presence.sb.rpc("block_user", {p_handle: r.handle});
 			this.forget(r.handle);
 			Friends.refresh();
@@ -11287,6 +11420,18 @@ const Chat = {
 		this.render();
 	}
 };
+addEventListener("keydown", e => {
+	if (
+		e.key !== "Escape" ||
+		e.isComposing ||
+		e.defaultPrevented ||
+		!Chat.open ||
+		document.querySelector("dialog[open]")
+	)
+		return;
+	e.preventDefault();
+	Chat.rep ? Chat.ask1(0) : Chat.close();
+});
 $("b-chat").onclick = () => {
 	Speaker.close();
 	Chat.toggle();
@@ -11379,7 +11524,9 @@ $("chatP").addEventListener("click", async e => {
 		return;
 	}
 	const rp = T.closest("[data-rep]");
-	if (rp) Chat.report(+rp.dataset.rep);
+	if (rp) Chat.ask1(+rp.dataset.rep);
+	const an = T.closest("[data-ask]");
+	if (an) an.dataset.ask === "no" ? Chat.ask1(0) : Chat.report(an.dataset.ask === "block");
 });
 $("chatP").addEventListener("submit", async e => {
 	e.preventDefault();
@@ -11540,14 +11687,9 @@ const Friends = {
 			sent = this.list.filter(f => f.state === "sent");
 		el.innerHTML =
 			this.tabs() +
-			`<h3>${esc(t("frTitle"))}<small>${esc(t("frCount", {n: fr.length}))}</small></h3>
-      <div class="me"><p>${esc(t("frMyId"))}</p><b>@${esc(this.handle)}</b> <button type="button" class="tiny" data-a="edit">${esc(t("frEdit"))}</button>
-      <div class="row" id="frEditRow" hidden><input id="frNew" maxlength="15" value="${esc(this.handle)}" autocomplete="off"><button type="button" class="sb main" data-a="save">${esc(t("frSave"))}</button></div>
-      <div class="row"><button type="button" class="sb main" data-a="copy">🔗 ${esc(t("frCopy"))}</button><span style="font-size:12px;color:var(--soft)">${esc(t("frInvited", {n: this.invited}))}</span></div>
-      <p>${esc(t("frBoostHelp"))}</p></div>
-      <div class="row"><input id="frQ" placeholder="${esc(t("frSearchPh"))}" maxlength="16" autocomplete="off" autocapitalize="off"><button type="button" class="sb main" data-a="add">${esc(t("frAdd"))}</button></div><p class="fm" id="frMsg"></p>` +
+			/* somebody is waiting for an answer: first of all, with the note behind the names */
 			(rec.length
-				? `<h4>${esc(t("frReceived"))}</h4><p class="note">${esc(t("frReceivedNote"))}</p>` +
+				? `<h4>${esc(t("frReceived"))}</h4>` +
 					rec
 						.map(f =>
 							row(
@@ -11555,8 +11697,15 @@ const Friends = {
 								`<button type="button" class="sb main" data-a="ok" data-h="${esc(f.handle)}">${esc(t("frAccept"))}</button><button type="button" class="sb" data-a="no" data-h="${esc(f.handle)}">${esc(t("frDecline"))}</button><button type="button" class="tiny" data-a="block" data-h="${esc(f.handle)}">${esc(t("frBlock"))}</button>`
 							)
 						)
-						.join("")
+						.join("") +
+					`<p class="note">${esc(t("frReceivedNote"))}</p>`
 				: "") +
+			`<h3>${esc(t("frTitle"))}<small>${esc(t("frCount", {n: fr.length}))}</small></h3>
+      <div class="me"><p>${esc(t("frMyId"))}</p><b>@${esc(this.handle)}</b> <button type="button" class="tiny" data-a="edit">${esc(t("frEdit"))}</button>
+      <div class="row" id="frEditRow" hidden><input id="frNew" maxlength="15" value="${esc(this.handle)}" autocomplete="off"><button type="button" class="sb main" data-a="save">${esc(t("frSave"))}</button></div>
+      <div class="row"><button type="button" class="sb main" data-a="copy">🔗 ${esc(t("frCopy"))}</button><span style="font-size:12px;color:var(--soft)">${esc(t("frInvited", {n: this.invited}))}</span></div>
+      <p>${esc(t("frBoostHelp"))}</p></div>
+      <div class="row"><input id="frQ" placeholder="${esc(t("frSearchPh"))}" maxlength="16" autocomplete="off" autocapitalize="off"><button type="button" class="sb main" data-a="add">${esc(t("frAdd"))}</button></div><p class="fm" id="frMsg"></p>` +
 			`<h4>${esc(t("frList"))}</h4>` +
 			(fr.length
 				? fr
@@ -21247,16 +21396,23 @@ $("lang").onchange = e => {
 	renderAsk();
 };
 $("nick").oninput = e => {
+	/* the others keep seeing the old name until typing has stopped: the server takes only a few different names a day */
+	Presence.nick ??= P.nick || t("defName");
 	P.nick = e.target.value.trim().slice(0, 12);
 	saveP();
-	Presence.push();
 	changed();
+	clearTimeout(nickT);
+	nickT = setTimeout(() => {
+		Presence.nick = null;
+		Presence.push();
+	}, 2500);
 };
+let nickT = 0;
 $("dream").oninput = e => {
 	P.dream = e.target.value.trim().slice(0, 30);
 	saveP();
 	clearTimeout(dreamT);
-	dreamT = setTimeout(() => Presence.profile?.(), 800);
+	dreamT = setTimeout(() => Presence.profile?.(), 2500);
 };
 let dreamT = 0;
 /* schema11.sql: the server does not store contact details or harsh words in the nickname and the dream. Ask it as soon
@@ -21349,6 +21505,7 @@ $("chatOn").onchange = e => {
 	P.chatOff = !e.target.checked;
 	saveP();
 	Chat.render();
+	Chat.sendOff();
 };
 $("lp").onchange = e => {
 	P.lp = e.target.checked;

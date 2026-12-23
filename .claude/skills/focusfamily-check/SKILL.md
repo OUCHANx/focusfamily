@@ -47,6 +47,6 @@ cd tools && node sql-test.mjs
 
 ## 4. Rules to re-check by eye
 - Original look; nothing copied from Focustown.
-- Room chat: between strangers only stamps; written words reach only friends and members of the same invitation-code group in the same room, with the readers named (the person's decision of 2026-12-23). After a chat change run `node chattest.mjs` (three students, starts its own stand-in servers). Friend requests need approval; block stays available.
+- Room chat: between strangers only stamps; written words reach only friends and members of the same invitation-code group in the same room, with the readers named, and nobody else gets them; a stranger's nickname is not shown beside a stamp (the person's decision of 2026-12-23). After a chat change run `node chattest.mjs` (three students, starts its own stand-in servers). Friend requests need approval; block stays available.
 - Purchases show 準備中; Premium is free during the test.
 - Saved data keeps working (no renamed localStorage keys without migration).

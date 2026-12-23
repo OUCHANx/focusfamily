@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-DxRAuNT31chcX071e1sgidlxC+C88Sh78WRq4Bam9JU=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-uTPIMh159xDWw4Z6TZ7OlJn5gxx4nNMWaU7MkvQffXQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-DxRAuNT31chcX071e1sgidlxC+C88Sh78WRq4Bam9JU=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-/9Uh/yKXGZ36B9bQNQeukTNqCdVQzkspIRoCvMLPJRg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -13698,6 +13698,7 @@ const Presence = {
 	rc: {},
 	day: "",
 	days: {},
+	cntTown: false /* read while the town was shown: numbers read in a room are read again there */,
 	waits: 0 /* how many wait for the next shared start, in the whole town */,
 	/* how many studied in each place today; yesterday's numbers are gone at four in the morning */
 	get today() {
@@ -13947,7 +13948,9 @@ const Presence = {
 			again = await this.sync();
 			const p = performance.now();
 			/* in a room only for the line about today */
-			if (P.city ? p - this.cntAt > 55e3 : !this.old && this.want() && p - this.cntAt > 900e3)
+			if (
+				P.city ? p - this.cntAt > 55e3 || !this.cntTown : !this.old && this.want() && p - this.cntAt > 900e3
+			)
 				await this.readCounts();
 			this.lastAt = performance.now();
 			this.good();
@@ -14428,6 +14431,7 @@ const Presence = {
 		this.cntAt = performance.now();
 		this.cnt = {...Object.fromEntries(ROOMS.map(r => [r, 0])), ...(a.maps || {})};
 		this.rc = a.rooms || {};
+		this.cntTown = P.city;
 		this.day = dayKey(now());
 		this.days = a.today || {};
 		this.waits = a.wait || 0;

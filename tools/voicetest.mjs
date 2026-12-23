@@ -62,7 +62,7 @@ const chain=n=>{const o={};for(const k of ["select","eq","gt","gte","in","order"
 const D={my_profile:{handle:"me_1",invited:0},claim_invite:"ok",claim_seat:"ok",take_gifts:[],my_groups:[],list_plans:[],friends_month:[],list_friends:[]};
 export const createClient=()=>({auth:{getSession:async()=>({data:{session:{user:{id:"u1"}}}}),signInAnonymously:async()=>({data:{session:{user:{id:"u1"}}}}),onAuthStateChange(){return{data:{subscription:{unsubscribe(){}}}}}},
 from:chain,channel:()=>({on(){return this},subscribe(){return this},send(){}}),removeChannel:async()=>{},
-rpc:async(n,a)=>{log.push([n,a]);return ans(n==="join_room"?a.p_map+"-1":n in D?D[n]:null)}});`;
+rpc:async(n,a)=>{log.push([n,a]);return ans(n==="join_room"?a.p_map+"-1":n==="claim_seat"&&window.__claim?window.__claim(a):n in D?D[n]:null)}});`;
 const open = async (data, w = 390, h = 844, o = {}) => {
 	const v = await visitor(b, w, h, {init: save, arg: {prefs: data, sessions: DONE}, sw: "block", ...o});
 	if (o.net)
@@ -365,6 +365,89 @@ await part("g", async () => {
 	ok("g: one number in the list of chapters", (await v.p.evaluate(() => (document.querySelector("#chapters").innerText.match(/あと/g) || []).length)) === 1, await v.text("#chapters"));
 	await shot(v, "story-360");
 	end(v, "g");
+});
+/* h: somebody else has my seat after the connection was away: a free one is taken and said at once, also while the timer runs */
+await part("h", async () => {
+	for (const [n, claim, run] of [["only my seat is gone", a => (a.p_seat === 5 ? "taken" : "ok"), true], ["no seat is free", () => "taken", true], ["before the start", a => (a.p_seat === 5 ? "taken" : "ok"), false]]) {
+		const v = await open(ROOM, 390, 664, {net: true});
+		await v.until(() => window.__rpc?.some(x => x[0] === "claim_seat"), null, 40000, "my seat is claimed");
+		if (run) {
+			await v.tap("#b-sess");
+			await v.tap("#b-start");
+			await wait(5500);
+		}
+		await v.p.evaluate(() => { window.__down = true; dispatchEvent(new Event("offline")); });
+		await wait(1200);
+		await v.p.evaluate(f => { window.__down = false; window.__claim = eval(f); dispatchEvent(new Event("online")); }, String(claim));
+		await v.until(() => /席がほかの人に/.test(document.querySelector("#toast").innerText) && !document.querySelector("#toast").hidden, null, 6000, "the message: " + n);
+		await wait(500);
+		const x = await v.text("#toast"),
+			seat = await v.p.evaluate(() => JSON.parse(localStorage.getItem("focusfamily.v1.prefs")).seat),
+			gone = n === "no seat is free";
+		ok(`h: ${n}: the seat`, gone ? seat === -1 : seat >= 0 && seat !== 5, seat);
+		ok(`h: ${n}: the message`, /移りました/.test(x) === !gone && /記録は続いています/.test(x) === run, x);
+		if (run) ok(`h: ${n}: the timer runs on`, (await v.timer()) === "focus", await v.timer());
+		await shot(v, "seat-lost-" + (gone ? "none" : run ? "moved" : "idle"));
+		end(v, "h " + n);
+		await v.ctx.close();
+	}
+});
+/* i: the own profile stays where it was scrolled to, and the offer to change the name can be tapped */
+await part("i", async () => {
+	for (const [w, h] of [[390, 664], [320, 568]]) {
+		const v = await open({...ROOM, nick: "てくてくゆず", nickAuto: true}, w, h);
+		await v.tap("#b-info");
+		await wait(600);
+		await v.p.evaluate(() => document.querySelector("#people button").scrollIntoView({block: "center"}));
+		await wait(300);
+		await v.tap("#people button");
+		await wait(700);
+		if (await seen(v, "#drawer")) await v.tap("#b-info");
+		await wait(700);
+		const y = await v.p.evaluate(async () => {
+			const p = document.querySelector("#prof");
+			p.scrollTop = 9999;
+			const a = p.scrollTop;
+			await new Promise(r => setTimeout(r, 2500));
+			const z = p.scrollTop;
+			p.scrollTop = 0;
+			return [a, z];
+		});
+		ok(`i: ${w} the profile stays where it was scrolled to`, y[0] === y[1], y);
+		await shot(v, "profile-" + w);
+		await v.tap('#prof [data-pa="name"]');
+		await v.until(() => document.querySelector("#cc")?.open, null, 5000, "the character card");
+		ok(`i: ${w} the name can be changed from the top of the profile`, true);
+		end(v, "i " + w);
+		await v.ctx.close();
+	}
+});
+/* j: on the first visit an answer from the server is seen although the coach is there */
+await part("j", async () => {
+	const v = await open({...ROOM, onboarded: false, seat: 5, day1: new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10)}, 390, 664);
+	await v.until(() => !document.querySelector("#coach").hidden, null, 8000, "the coach");
+	for (const k of ["m_taken", "m_net"]) {
+		await say(v, k);
+		await wait(700);
+		const t = await v.box("#toast"),
+			c = await v.box("#coach");
+		ok(`j: ${k} is seen and does not lie on the coach`, !!t && !!c && !meet(t, c) && !(await under(v)).length, [t, c, await under(v)]);
+	}
+	await shot(v, "coach-message");
+	end(v, "j");
+});
+/* k: the code for the camera without a connection */
+await part("k", async () => {
+	const v = await open(ROOM, 390, 664, {net: true});
+	await v.until(() => window.__rpc?.some(x => x[0] === "my_profile"), null, 40000, "online");
+	await v.ctx.route("**/js/qr.js", r => r.abort());
+	await v.tap("#b-friends");
+	await v.until(() => !!document.querySelector("#friends .qrbox summary"), null, 10000, "the invitation");
+	await v.p.evaluate(() => document.querySelector("#friends .qrbox summary").click());
+	await v.until(() => /コードを出せません/.test(document.querySelector("#friends .qrbox").innerText), null, 8000, "a line that says why");
+	ok("k: no empty box, the link is there", !(await seen(v, "#friends .qrpic")) && (await seen(v, "#friends .qrbox input")));
+	await shot(v, "code-offline");
+	end(v, "k");
 });
 await b?.close();
 srv.close();

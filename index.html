@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
-<meta name="description" content="アバターで町の勉強部屋にすわって、みんなといっしょに集中する勉強アプリ。カメラ・マイク・登録はいりません。タイマー、勉強の記録、共通テストや定期テストの本番タイマーつき。">
+<meta name="description" content="アバターで町の勉強部屋に座って、みんなといっしょに集中する勉強アプリ。カメラ・マイク・登録はいりません。タイマー、勉強の記録、共通テストや定期テストの本番タイマーつき。">
 <link rel="canonical" href="https://ouchanx.github.io/focusfamily/">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Focusfamily"><meta property="og:locale" content="ja_JP">
-<meta property="og:title" content="Focusfamily｜みんなで集中する、勉強の町"><meta property="og:description" content="アバターで町の勉強部屋にすわって、みんなといっしょに集中する勉強アプリ。カメラ・マイク・登録はいりません。タイマー、勉強の記録、共通テストや定期テストの本番タイマーつき。">
+<meta property="og:title" content="Focusfamily｜みんなで集中する、勉強の町"><meta property="og:description" content="アバターで町の勉強部屋に座って、みんなといっしょに集中する勉強アプリ。カメラ・マイク・登録はいりません。タイマー、勉強の記録、共通テストや定期テストの本番タイマーつき。">
 <meta property="og:url" content="https://ouchanx.github.io/focusfamily/"><meta property="og:image" content="https://ouchanx.github.io/focusfamily/assets/og.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="まるい広場のまわりに勉強部屋がならぶ、Focusfamily の町">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://ouchanx.github.io/focusfamily/assets/og.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -90,6 +90,8 @@
 	--z-travel:20;
 	--z-sleep:50;
 	--hit:44px;
+	--row2:50px;
+	--code-paper:#fff;
 	--bar-gap:86px;
 	--t-fast:120ms;
 	--t-base:200ms;
@@ -573,7 +575,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 	.stage .chip.wallet{
 		position:absolute;
 		left:0;
-		top:50px;
+		top:var(--row2);
 		gap:6px;
 		font-size:var(--fs-2);
 		padding:2px 10px;
@@ -2130,7 +2132,7 @@ img.ic{
 	background:var(--panel);
 	border:1px solid var(--line);
 	border-radius:var(--r-l);
-	padding:14px 16px;
+	padding:var(--space-4);
 	z-index:8;
 	box-shadow:0 14px 40px rgba(0,0,0,.45);
 	animation:pop .25s ease-out
@@ -2555,6 +2557,10 @@ img.ic{
 	font:inherit;
 	cursor:pointer;
 	overflow:hidden
+}
+.stage .places button b{
+	word-break:keep-all;
+	overflow-wrap:anywhere
 }
 .stage .places button:hover{
 	border-color:rgba(255,196,107,.7)
@@ -3042,12 +3048,21 @@ img.ic{
 	color:var(--green);
 	padding:0 8px
 }
-/* 入る never scrolls away; a low screen gets a lower picture */
+/* 入る never scrolls away: it stands on a strip of the card's own paper; a low screen gets a lower picture */
 .stage .bcard .go{
-	margin-top:var(--space-2);
+	margin-top:0
+}
+.stage .bcard .gobar{
 	position:sticky;
-	bottom:0;
-	z-index:1
+	bottom:calc(-1*var(--space-4));
+	z-index:1;
+	margin:0 calc(-1*var(--space-4)) calc(-1*var(--space-4));
+	padding:var(--space-2) var(--space-4) var(--space-4);
+	background:var(--panel);
+	border-radius:0 0 var(--r-l) var(--r-l)
+}
+.stage .bcard>.go{
+	margin-top:var(--space-3)
 }
 @media (max-height:720px){
 	.stage .bcard .ph{
@@ -3205,7 +3220,7 @@ img.ic{
 	transform:translate(-50%,-50%);
 	animation:none
 }
-.stage .bcard.mid h3{
+.stage .bcard.mid h3,.stage .bcard.mid h3+p{
 	padding-inline-end:var(--hit)
 }
 @media(max-width:600px){
@@ -3890,7 +3905,7 @@ dialog.cc .ccw>div{
 }
 @media(max-width:374.98px){
 	nav a{
-		padding:0 7px
+		padding:0 var(--space-2)
 	}
 }
 .reward .racts{
@@ -4076,13 +4091,20 @@ dialog.cc .acts{
 .reward.next .rt{
 	margin-top:var(--space-1)
 }
-/* the two answers stay in sight when a small screen makes the card scroll */
-.reward .racts{
-	position:sticky;
-	bottom:0;
-	z-index:1;
-	background:var(--panel);
-	padding-block:var(--space-1)
+/* the text scrolls between the picture and the answers when a small screen makes the card short; nothing ever lies on it */
+.stage .reward:not([hidden]){
+	display:flex;
+	flex-direction:column;
+	overflow:visible!important
+}
+.reward .rglow,.reward .rfoot{
+	flex:none
+}
+.reward .rbody{
+	flex:0 1 auto;
+	min-height:0;
+	overflow-y:auto;
+	overscroll-behavior:contain
 }
 .reward .rlink{
 	margin-top:var(--space-2);
@@ -4222,7 +4244,7 @@ dialog.cc .acts{
 		display:none!important
 	}
 }
-body:has(#coach:not([hidden])) :is(#toast,#hint){
+body:has(#coach:not([hidden])) #hint{
 	display:none
 }
 /* ===== Cozy paper UI (2026-12-01): FocusTown / Animal Crossing traits as our own components =====
@@ -4540,8 +4562,8 @@ input:disabled,select:disabled,textarea:disabled{
 }
 #placeChip .pc-ic{
 	flex:none;
-	width:22px;
-	height:22px;
+	width:var(--space-5);
+	height:var(--space-5);
 	margin:0
 }
 #placeChip .pc-t{
@@ -4568,8 +4590,11 @@ input:disabled,select:disabled,textarea:disabled{
 		display:none
 	}
 }
-/* very narrow: the two counts go below each other instead of losing one */
+/* very narrow: the two counts go below each other instead of losing one, and the second line of chips starts lower */
 @media (max-width:374.98px){
+	:root{
+		--row2:66px;
+	}
 	.stage #placeChip{
 		padding-inline:var(--space-2);
 		border-radius:var(--r-m)
@@ -4580,9 +4605,6 @@ input:disabled,select:disabled,textarea:disabled{
 	.stage .sessbar .btn{
 		padding-inline:var(--space-3);
 		font-size:var(--fs-3)
-	}
-	.stage .chip.wallet{
-		top:66px
 	}
 	#placeChip small{
 		white-space:normal;
@@ -4600,9 +4622,9 @@ input:disabled,select:disabled,textarea:disabled{
 }
 .stage #netChip::before{
 	content:"";
-	width:8px;
-	height:8px;
-	margin-inline-end:6px;
+	width:var(--space-2);
+	height:var(--space-2);
+	margin-inline-end:var(--space-2);
 	border-radius:50%;
 	background:var(--soft);
 	display:inline-block
@@ -4611,22 +4633,19 @@ input:disabled,select:disabled,textarea:disabled{
 	.stage #netChip{
 		position:absolute;
 		left:var(--net-x,0);
-		top:50px;
-		padding:2px 12px;
+		top:var(--row2);
+		padding:0 var(--space-3);
 		white-space:nowrap
 	}
 }
 @media (max-width:374.98px){
-	.stage #netChip{
-		top:66px
-	}
 	.stage #b-back{
 		width:var(--hit);
 		padding:0;
 		justify-content:center
 	}
 	.stage .hud.tl{
-		gap:6px
+		gap:var(--space-1)
 	}
 	.stage #placeChip b{
 		white-space:normal;
@@ -4689,7 +4708,7 @@ input:disabled,select:disabled,textarea:disabled{
 	width:min(220px,100%);
 	aspect-ratio:1;
 	margin:0 auto;
-	background:#fff
+	background:var(--code-paper)
 }
 .fr .qrpic svg{
 	display:block;
@@ -4759,7 +4778,9 @@ input:disabled,select:disabled,textarea:disabled{
 	font-weight:700
 }
 .drawer .cd .btn{
-	text-align:center
+	flex:none;
+	text-align:center;
+	white-space:nowrap
 }
 @media (max-width:374.98px){
 	.shop-top .close{
@@ -4770,7 +4791,7 @@ input:disabled,select:disabled,textarea:disabled{
 .smp{
 	flex:none;
 	display:inline-block;
-	padding:0 6px;
+	padding:0 var(--space-2);
 	border:1px solid currentColor;
 	border-radius:var(--r-pill);
 	font-size:var(--fs-1);
@@ -6453,6 +6474,10 @@ const I18N = {
 		m_short: "1分未満だったので記録しませんでした。",
 		m_breakEnd: "休憩おわり。もう1回やりますか？",
 		m_taken: "その席はいま使われています。",
+		m_seatMoved: "席がほかの人にわたったので、空いている席に移りました。",
+		m_seatMovedOn: "席がほかの人にわたったので、空いている席に移りました。記録は続いています。",
+		m_seatGone: "席がほかの人にわたりました。空いている席をえらんでください。",
+		m_seatGoneOn: "席がほかの人にわたりました。記録は続いています。",
 		m_blocked: "その席は、となりの人のひとり札で空けてあります。",
 		m_soloNo: "両隣が空いているときだけ、ひとり札を出せます。",
 		m_soloOn: "ひとり札を出しました。両隣には誰も座れません。",
@@ -6629,7 +6654,7 @@ const I18N = {
 		pwaAlready: "もうホーム画面から開いています",
 		pwaDone: "ホーム画面に追加しました",
 		pwaLater: "あとで追加できます",
-		pwaIos: "Safariの下にある共有ボタン（四角と矢印）から「ホーム画面に追加」をえらんでください",
+		pwaIos: "サファリの下にある共有ボタン（四角と矢印）から「ホーム画面に追加」をえらんでください",
 		pwaOther: "ブラウザのメニューから「ホーム画面に追加」または「アプリをインストール」をえらんでください",
 		unlockInvite: "または、友だちを{n}人招待すると全部の場所が開きます（いま{h}人）",
 		unlockPrem: "または、プレミアムで全部の場所が開きます（準備中）",
@@ -8148,7 +8173,8 @@ const P = Object.assign(
 		onboarded: false,
 		asked3: false,
 		asked7: false,
-		firstDay: ""
+		firstDay: "",
+		day1: ""
 	},
 	store.get("prefs", {})
 );
@@ -8685,12 +8711,14 @@ const Slot = {
 /* one message at a time: a new one replaces the old. While a session runs, only messages about it and answers to the student's own tap appear; the others wait until it is over */
 const Toast = {
 	ABOUT: new Set(
-		"m_start m_again m_pause m_pauseOver m_pauseOver0 m_break m_done m_short m_breakEnd m_back m_recover m_awayGo m_exam m_examEnd m_examStop m_moveExam m_homeBusy m_strictEnd m_strictEnd0 examNext coachDone hm_stoodRec hm_stood0".split(
+		"m_start m_again m_pause m_pauseOver m_pauseOver0 m_break m_done m_short m_breakEnd m_back m_recover m_awayGo m_exam m_examEnd m_examStop m_moveExam m_homeBusy m_strictEnd m_strictEnd0 examNext coachDone hm_stoodRec hm_stood0 m_seatMoved m_seatMovedOn m_seatGone m_seatGoneOn m_soloNo".split(
 			" "
 		)
 	),
 	/* these come from other people, whatever the student is doing */
 	NEWS: new Set(["gift_got", "netOn"]),
+	/* on the first visit the coach already says what comes next */
+	TOLD: new Set(["m_sat", "m_moved"]),
 	wait: [],
 	tm: 0,
 	nextT: 0,
@@ -8711,6 +8739,7 @@ const Toast = {
 		return host;
 	},
 	show(k, v) {
+		if (!P.onboarded && this.TOLD.has(k)) return;
 		if (this.busy() && !this.ABOUT.has(k) && (this.NEWS.has(k) || performance.now() - this.touched > 4000)) {
 			this.wait = [...this.wait.filter(x => x.k !== k || x.v !== v), {k, v}].slice(-4);
 			this.later();
@@ -9515,9 +9544,9 @@ $("dur").oninput = e => {
 	saveS();
 	renderTimer();
 };
-/* goal 定期テスト: the timetable of the exam page is already chosen in the timer sheet; one tap takes it off or puts it back, and the choice is remembered */
+/* goal 定期テスト: the timetable of the exam page is already chosen in the timer sheet; one tap takes it off or puts it back, and the choice is remembered. The very first session is a normal 25 minutes: a whole test would be too long to try things out */
 Object.assign(I18N.ja, {tkSub: "この時間割で練習します", tkRow: "{s}{n}分", tkBrk: "（休憩{n}分）"});
-const testOn = () => P.goal === "teiki" && P.testOn !== false;
+const testOn = () => P.goal === "teiki" && (P.testOn ?? sessions.length > 0);
 $("b-teiki").onclick = () => {
 	if (S.phase !== "idle") return;
 	P.testOn = !testOn();
@@ -9859,12 +9888,7 @@ const Presence = {
 			setTimeout(() => (Friends.ready ? Friends.refresh() : Friends.init()));
 			if (P.seat >= 0) {
 				const r = await this.claim(P.seat, P.solo);
-				if (r !== "ok" && r !== "ok_solo") {
-					P.seat = -1;
-					P.solo = false;
-					saveP();
-					msg(r === "blocked" ? "m_blocked" : "m_taken");
-				}
+				if (r !== "ok" && r !== "ok_solo") await this.moveSeat(r);
 			}
 			this.flush();
 			Net.render();
@@ -10009,6 +10033,30 @@ const Presence = {
 		if (error && !this.online) return solo ? "ok_solo" : "ok";
 		return error ? "error" : data;
 	},
+	/* somebody else has my seat now (I was away for a while): take a free one and say so at once, also in a running session. The timer is never touched.
+	   Any other answer than taken or blocked says nothing about the seat: it stays and is asked for again with the next sign of life */
+	async moveSeat(r) {
+		if (r !== "taken" && r !== "blocked") return;
+		const old = P.seat;
+		P.solo = false;
+		let to = -1;
+		for (let n = 0; n < 4 && to < 0; n++) {
+			const i = freeSeat();
+			if (i < 0) break;
+			const a = await this.claim(i, false);
+			if (a === "ok") to = i;
+			else if (a !== "taken" && a !== "blocked") break;
+		}
+		/* the student has left or chosen another seat in the meantime */
+		if (P.seat !== old) return;
+		P.seat = to;
+		if (sel === old) sel = to;
+		saveP();
+		const on = S.phase !== "idle" && S.phase !== "break" ? "On" : "";
+		msg((to < 0 ? "m_seatGone" : "m_seatMoved") + on);
+		if (to >= 0) this.push();
+		changed();
+	},
 	async leave() {
 		if (this.online) await this.sb.rpc("leave_seat");
 		else this.push();
@@ -10048,13 +10096,7 @@ const Presence = {
 			}
 			if (data === "no_seat" && P.seat >= 0) {
 				const r = await this.claim(P.seat, P.solo);
-				if (r !== "ok" && r !== "ok_solo") {
-					P.seat = -1;
-					P.solo = false;
-					saveP();
-					msg("m_taken");
-					changed();
-				}
+				if (r !== "ok" && r !== "ok_solo") await this.moveSeat(r);
 			} else if (data === "ok" && P.solo) {
 				P.solo = false;
 				saveP();
@@ -10594,8 +10636,8 @@ function openCard(k) {
 			(id === "my" ? "" : whoLine(who(id))) +
 			`<p style="margin-top:8px">${esc(t("musicHere"))}</p><button type="button" class="mu" title="${esc(t("musicHere"))}">${ic("music")}${esc(st === "off" ? t("musicOff") : t("st_" + st))}</button>${id !== "my" && Presence.online ? roomPicker(id) : ""}` +
 			(id === "my"
-				? `<button type="button" class="btn main go">${esc(t("enterBtn"))}</button>`
-				: `<button type="button" class="btn main go">${esc(t("enterBtn"))}</button>`);
+				? `<div class="gobar"><button type="button" class="btn main go">${esc(t("enterBtn"))}</button></div>`
+				: `<div class="gobar"><button type="button" class="btn main go">${esc(t("enterBtn"))}</button></div>`);
 		const go = q => {
 			c.hidden = true;
 			quickAfter = !!q;
@@ -10633,7 +10675,7 @@ function renderPlaces() {
 		[...ROOMS, "my"]
 			.map(id => {
 				const op = isOpen(id);
-				return `<button type="button" class="${op ? "" : "lock"}" data-k="${id === "my" ? "my" : "m:" + id}">${photo(id)}<b>${id === "my" ? "" : crownOf(id)}${esc(t(id === "my" ? "mapMy" : MAPS[id].name))}</b><small>${id === "my" ? esc(t("mapMySub")) : op ? esc(whoText(who(id))) : "🔒 " + esc(nu?.id === id ? t("leftShort", {left: leftFor(id)}) : t("farOff"))}</small></button>`;
+				return `<button type="button" class="${op ? "" : "lock"}" data-k="${id === "my" ? "my" : "m:" + id}">${photo(id)}<b>${id === "my" ? "" : crownOf(id)}${esc(t(id === "my" ? "mapMy" : MAPS[id].name)).replace("列車", "列車<wbr>")}</b><small>${id === "my" ? esc(t("mapMySub")) : op ? esc(whoText(who(id))) : "🔒 " + esc(nu?.id === id ? t("leftShort", {left: leftFor(id)}) : t("farOff"))}</small></button>`;
 			})
 			.join("") +
 		"</div>";
@@ -11851,6 +11893,7 @@ Object.assign(I18N.ja, {
 	invQr: "カメラ用のコードを見せる",
 	invQrHelp: "友だちのスマホのカメラをむけると、招待が開きます。",
 	invQrAria: "招待リンクのコード",
+	invQrNo: "つながっていないので、コードを出せません。下のリンクは使えます。",
 	invLink: "招待リンク"
 });
 const Invite = {
@@ -11882,8 +11925,17 @@ const Invite = {
 	async draw(d) {
 		const h = d.querySelector(".qrpic");
 		if (h.firstChild) return;
-		const {qrSVG} = await import("./js/qr.js");
-		h.innerHTML = qrSVG(d.dataset.u, t("invQrAria"));
+		try {
+			const {qrSVG} = await import("./js/qr.js");
+			h.innerHTML = qrSVG(d.dataset.u, t("invQrAria"));
+			h.hidden = false;
+			d.querySelector(".qrno")?.remove();
+		} catch (e) {
+			/* not loaded yet and no connection: the link below still works, and the code is tried again at the next opening */
+			h.hidden = true;
+			if (!d.querySelector(".qrno"))
+				h.insertAdjacentHTML("afterend", `<p class="qrno">${esc(t("invQrNo"))}</p>`);
+		}
 		h.removeAttribute("aria-busy");
 		d.scrollIntoView({block: "nearest"});
 	}
@@ -12755,7 +12807,7 @@ const InApp = {
 		].find(([, re]) => re.test(ua));
 		return k ? k[0] : "";
 	})(navigator.userAgent),
-	browser: /iPhone|iPad|iPod/.test(navigator.userAgent) ? "Safari" : "Chrome",
+	browser: /iPhone|iPad|iPod/.test(navigator.userAgent) ? "サファリ" : "クローム",
 	/* the address for the real browser; an invitation goes along */
 	url(x) {
 		const q = new URLSearchParams(x),
@@ -12811,19 +12863,16 @@ if (new URLSearchParams(location.search).has("openExternalBrowser")) {
 	u.searchParams.delete("openExternalBrowser");
 	history.replaceState(null, "", u.pathname + u.search + u.hash);
 }
+/* a link can carry a friend and a group: both are read before the address is cleaned */
 {
-	const g = new URLSearchParams(location.search).get("g");
-	if (g && /^[A-Za-z2-9]{6}$/.test(g)) {
-		store.set("ginvite", g.toUpperCase());
-		history.replaceState(null, "", location.pathname + location.hash);
-	}
-}
-{
-	const f = new URLSearchParams(location.search).get("f");
-	if (f && /^@?[a-z0-9_]{3,15}$/i.test(f)) {
-		store.set("invite", f.replace(/^@/, "").toLowerCase());
-		history.replaceState(null, "", location.pathname + location.hash);
-	}
+	const q = new URLSearchParams(location.search),
+		g = q.get("g") || "",
+		f = q.get("f") || "",
+		okG = /^[A-Za-z2-9]{6}$/.test(g),
+		okF = /^@?[a-z0-9_]{3,15}$/i.test(f);
+	if (okG) store.set("ginvite", g.toUpperCase());
+	if (okF) store.set("invite", f.replace(/^@/, "").toLowerCase());
+	if (okG || okF) history.replaceState(null, "", location.pathname + location.hash);
 }
 /* friend boost: every minute you focus while a friend focuses in the same room counts double */
 setInterval(() => {
@@ -13445,7 +13494,7 @@ Object.assign(I18N.ja, {
 	bLawPayV: "クレジットカードなど（準備中）",
 	bLawWhenV: "支払いが終わったあと、すぐ",
 	bLawCancelV: "デジタルの商品のため、受け取ったあとの返品はできません。プレミアムはいつでも解約できます",
-	bLawEnvV: "新しいブラウザ（Chrome・Safari・Edge）",
+	bLawEnvV: "新しいブラウザ（クローム・サファリ・エッジ）",
 	bPar1: "18歳未満の人は、1か月に使える金額に上限があります（16歳未満は5,000円、16〜17歳は10,000円）。",
 	bPar2: "はじめて買うときに、生まれた年と月を聞いています。",
 	bPar3:
@@ -13807,6 +13856,7 @@ Object.assign(I18N.ja, {
 	edGo: "受験日を入れる",
 	edNeed: "どちらの受験か、えらんでください。",
 	edNeedDate: "試験の日を入れてください。決まっていなければ、だいたいの日で大丈夫です。",
+	edPast: "その日はもう過ぎています。これからの日を入れてください。",
 	edDone: "受験日と科目を入れました"
 });
 if (sessions.length) {
@@ -13847,7 +13897,7 @@ function showReward(m, gain, sn, note) {
 	const skin = nextSkin(),
 		goal = !nu && !skin ? nx : skin && (!nu || skin.ratio * 100 > nu.pct) ? skin.html : nx;
 	el.classList.remove("next");
-	el.innerHTML = `<button type="button" class="x" id="rwX" aria-label="${esc(t("done"))}">✕</button><div class="rglow" aria-hidden="true"><img class="rfx-rays" src="assets/ui/fx/rays.webp" alt=""><img class="rfx-conf" src="assets/ui/fx/confetti.webp" alt=""><img class="rfx-sp" src="assets/ui/fx/sparkles.webp" alt=""></div><p class="rt">${esc(t("rwTitle"))}</p><p class="rm"><b>${m}</b> ${esc(t("rwMin"))}</p>${sn ? `<p class="rs">${esc(sn)}</p>` : ""}${note ? `<p class="rwhy">${esc(note)}</p>` : ""}<p class="rg">${ic("spark", "sp-c cur")} +${gain} <span>${esc(t("akari"))}</span></p>${news}${lastBoost ? `<p class="ru">👥 ${esc(t("frBoost", {n: lastBoost}))}</p>` : ""}${unl}${first ? "" : goal}<div class="racts"><button type="button" class="btn main" id="rwAgain">${esc(t("rwAgain"))}</button><button type="button" class="btn" id="rwRest">${esc(t(S.phase === "break" ? "rwRest" : "done"))}</button></div>${ask ? `<button type="button" class="rlink" id="rwExam">${esc(t("rwExam"))}</button>` : `<button type="button" class="rlink" id="rwGo">${esc(t("rwGo"))}</button>`}`;
+	el.innerHTML = `<button type="button" class="x" id="rwX" aria-label="${esc(t("done"))}">✕</button><div class="rglow" aria-hidden="true"><img class="rfx-rays" src="assets/ui/fx/rays.webp" alt=""><img class="rfx-conf" src="assets/ui/fx/confetti.webp" alt=""><img class="rfx-sp" src="assets/ui/fx/sparkles.webp" alt=""></div><div class="rbody" tabindex="-1"><p class="rt">${esc(t("rwTitle"))}</p><p class="rm"><b>${m}</b> ${esc(t("rwMin"))}</p>${sn ? `<p class="rs">${esc(sn)}</p>` : ""}${note ? `<p class="rwhy">${esc(note)}</p>` : ""}<p class="rg">${ic("spark", "sp-c cur")} +${gain} <span>${esc(t("akari"))}</span></p>${news}${lastBoost ? `<p class="ru">👥 ${esc(t("frBoost", {n: lastBoost}))}</p>` : ""}${unl}${first ? "" : goal}</div><div class="rfoot"><div class="racts"><button type="button" class="btn main" id="rwAgain">${esc(t("rwAgain"))}</button><button type="button" class="btn" id="rwRest">${esc(t(S.phase === "break" ? "rwRest" : "done"))}</button></div>${ask ? `<button type="button" class="rlink" id="rwExam">${esc(t("rwExam"))}</button>` : `<button type="button" class="rlink" id="rwGo">${esc(t("rwGo"))}</button>`}</div>`;
 	/* the card stays until the student closes it (✕, the second button, Esc) or starts the next session */
 	el.hidden = false;
 	rewardWire(el);
@@ -13903,6 +13953,20 @@ const statusOf = p =>
 			? t("lbBreak")
 			: t("lbIdle");
 const quote = x => (P.lang === "ja" ? "「" + x + "」" : "“" + x + "”");
+/* the profile is asked for several times a minute: it is drawn again only when something in it changed, and stays where it was scrolled to */
+let profHtml = "",
+	profWho = -1;
+function profDraw(html) {
+	const el = $("prof"),
+		y = !el.hidden && profWho === profFor ? el.scrollTop : 0;
+	if (html !== profHtml || el.hidden) {
+		el.innerHTML = profHtml = html;
+		el.hidden = false;
+		el.scrollTop = y;
+	}
+	if (profWho !== profFor) el.scrollTop = 0;
+	profWho = profFor;
+}
 function renderProf() {
 	const el = $("prof"),
 		p = sel >= 0 && sel === profFor && !P.city && !P.mine ? occ[sel] : null;
@@ -13912,8 +13976,9 @@ function renderProf() {
 	}
 	/* a sample person: who it is not, and why it is here. No numbers, no buttons that cannot work */
 	if (p.kind === "sample") {
-		el.innerHTML = `<button class="x" type="button" aria-label="${esc(t("bookEnd"))}">✕</button><div class="who"><span class="av" style="background:${esc(p.color || "#888")}"></span><div><b>${esc(p.name)}</b> ${smpMark()}</div></div><p class="pnote">${esc(t("pfSampleWhy"))}</p>`;
-		el.hidden = false;
+		profDraw(
+			`<button class="x" type="button" aria-label="${esc(t("bookEnd"))}">✕</button><div class="who"><span class="av" style="background:${esc(p.color || "#888")}"></span><div><b>${esc(p.name)}</b> ${smpMark()}</div></div><p class="pnote">${esc(t("pfSampleWhy"))}</p>`
+		);
 		return;
 	}
 	const me = p.kind === "me",
@@ -13936,12 +14001,11 @@ function renderProf() {
 		real && Friends.ready
 			? `<div class="pacts">${fst === "friend" ? `<span class="pill2">👥 ${esc(t("pfIsFriend"))}</span>` : fst === "pending" ? `<span class="pill2">${esc(t("frSent"))}</span>` : h ? `<button type="button" class="sb2" data-pa="add" data-h="${esc(h)}">👥 ${esc(t("pfAdd"))}</button>` : ""}<button type="button" class="sb2 gift" data-pa="gift" data-u="${esc(p.id)}">🎁 ${esc(t("pfGift"))}</button></div>`
 			: "";
-	el.innerHTML = `<button class="x" type="button" aria-label="${esc(t("bookEnd"))}">✕</button><div class="who"><span class="av" style="background:${esc(p.color || "#888")}"></span><div><b>${esc(p.name)}${flagOf(me ? MY_CC : p.cc) ? " " + flagOf(me ? MY_CC : p.cc) : ""}</b><small>${h ? "@" + esc(h) + " · " : ""}${esc(badge)} · ${esc(statusOf(p))}${p.solo ? " · " + esc(t("lbSolo")) : ""}</small></div></div>
+	profDraw(`<button class="x" type="button" aria-label="${esc(t("bookEnd"))}">✕</button><div class="who"><span class="av" style="background:${esc(p.color || "#888")}"></span><div><b>${esc(p.name)}${flagOf(me ? MY_CC : p.cc) ? " " + flagOf(me ? MY_CC : p.cc) : ""}</b><small>${h ? "@" + esc(h) + " · " : ""}${esc(badge)} · ${esc(statusOf(p))}${p.solo ? " · " + esc(t("lbSolo")) : ""}</small></div></div>${me && P.nickAuto ? `<p class="pnote">${esc(t("pfAuto"))}</p><div class="pacts"><button type="button" class="sb2" data-pa="name">${esc(t("pfName"))}</button></div>` : ""}
     <div class="box"><p>${esc(t("pfTask"))}</p><div>${v(p.task)}</div></div>
     <div class="box"><p>${esc(t("pfMusic"))}</p><div>${mu && mu !== "off" ? "♪ " + esc(t("st_" + mu)) : esc(t("musicOff"))}</div></div>
     ${me && P.goal ? `<div class="box"><p>${esc(t("ccGoal"))}</p><div>${esc(t("goal_" + P.goal))}</div></div>` : ""}<div class="box dream"><p>${esc(t("pfDream"))}</p><div>${dream ? esc(quote(dream)) : esc(me ? t("pfMyDream") : t("pfNoDream"))}</div></div>
-    <div class="stats"><div><b>${v(st.streak)}</b><span>${esc(t("pfStreak"))}</span></div><div><b>${v(st.hours)}${st.hours != null ? esc(t("unitH")) : ""}</b><span>${esc(t("pfHours"))}</span></div><div><b>${v(st.sess)}</b><span>${esc(t("pfSess"))}</span></div></div>${me && P.nickAuto ? `<p class="pnote">${esc(t("pfAuto"))}</p><div class="pacts"><button type="button" class="sb2" data-pa="name">${esc(t("pfName"))}</button></div>` : ""}${acts}`;
-	el.hidden = false;
+    <div class="stats"><div><b>${v(st.streak)}</b><span>${esc(t("pfStreak"))}</span></div><div><b>${v(st.hours)}${st.hours != null ? esc(t("unitH")) : ""}</b><span>${esc(t("pfHours"))}</span></div><div><b>${v(st.sess)}</b><span>${esc(t("pfSess"))}</span></div></div>${acts}`);
 }
 $("prof").addEventListener("click", async e => {
 	if (e.target.closest(".x")) {
@@ -13959,6 +14023,7 @@ $("prof").addEventListener("click", async e => {
 		openCC();
 		return;
 	} else await Friends.gift(b.dataset.u);
+	profHtml = "";
 	renderProf();
 });
 function renderPeople() {
@@ -16874,7 +16939,7 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 			};
 		});
 	};
-	/* the safe frame: name tags stay clear of the chips at the top, the bar at the bottom, everything that floats, and 12 px at the sides. Measured again at most 4 times a second */
+	/* the safe frame: name tags stay clear of the bar at the bottom, 12 px at the sides and every chip, button and panel that floats (its own box, not its whole line). Measured again at most 4 times a second */
 	let safe = null,
 		safeAt = -1e9;
 	const EDGE = 12,
@@ -16894,11 +16959,9 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 					};
 				};
 			safe = {w, h, top: 8, end: h - 8, solid: []};
-			for (const e of stage.querySelectorAll(".hud.tl .chip,.hud.tright .round"))
-				if (see(e)) safe.top = Math.max(safe.top, box(e).b);
 			if (see($("menu"))) safe.end = Math.min(safe.end, box($("menu")).t);
 			for (const e of stage.querySelectorAll(
-				".tools button,#mini,#sessBar,#dock,#myBar,#coach,#hudL,#prof,#chatP,#spkP"
+				".hud.tl .chip,.hud.tright .round,.tools button,#mini,#sessBar,#dock,#myBar,#coach,#hudL,#prof,#chatP,#spkP"
 			))
 				if (see(e)) safe.solid.push(box(e));
 			return safe;
@@ -16921,8 +16984,14 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 				b.hidden = true;
 				return;
 			}
+			/* a building whose foot is on the screen has its name, even when the roof is above the edge or under a chip: the name may slide down its front as far as the foot */
+			let foot = -1;
+			if (CITY && it.key !== "me") {
+				pv.set(it.x, 1 - bendY(it.x, it.z), it.z).project(camera);
+				if (pv.z <= 1 && Math.abs(pv.x) <= 1 && Math.abs(pv.y) <= 1) foot = ((1 - pv.y) / 2) * H;
+			}
 			pv.set(it.x, it.y - bendY(it.x, it.z), it.z).project(camera);
-			if (pv.z > 1 || Math.abs(pv.x) > 1.05 || Math.abs(pv.y) > 1.05) {
+			if (pv.z > 1 || (foot < 0 && (Math.abs(pv.x) > 1.05 || Math.abs(pv.y) > 1.05))) {
 				b.hidden = true;
 				return;
 			}
@@ -16933,7 +17002,7 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 				b.dataset.k = it.key + it.cls + it.html;
 				b.dataset.act = it.key;
 			}
-			pos.push({b, px: ((pv.x + 1) / 2) * W, py: ((1 - pv.y) / 2) * H, z: it.aim ? -9 : pv.z});
+			pos.push({b, px: ((pv.x + 1) / 2) * W, py: ((1 - pv.y) / 2) * H, foot, z: it.aim ? -9 : pv.z});
 		});
 		if (!pos.length) return;
 		const F = safeFrame(W, H),
@@ -16942,26 +17011,31 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 			q.w = q.b.offsetWidth;
 			q.h = q.b.offsetHeight;
 		}
-		/* town: nearer building labels keep their place, farther ones move up out of the way */
+		/* town: nearer building labels keep their place, farther ones move out of the way: up while they stay near their roof, otherwise down the front */
 		if (CITY) pos.sort((a, c) => a.z - c.z);
 		for (const q of pos) {
 			const {w, h} = q,
-				x = Math.max(EDGE + w / 2, Math.min(W - EDGE - w / 2, q.px));
-			let y = Math.min(Math.max(q.py, F.top + h), F.end),
-				ok = Math.abs(x - q.px) <= w / 2 && Math.abs(y - q.py) <= h + 14;
-			if (CITY && ok)
-				for (let n = 0; n < 8; n++) {
-					const hit = done.find(
-						d => Math.abs(d.x - x) < (d.w + w) / 2 + 6 && y > d.y - d.h - 4 && y - h < d.y + 4
-					);
-					if (!hit) break;
-					y = hit.y - hit.h - 4.5;
+				x = Math.max(EDGE + w / 2, Math.min(W - EDGE - w / 2, q.px)),
+				high = Math.max(F.top + h, q.py - 3 * h),
+				low = Math.min(F.end, Math.max(q.py + h + 14, q.foot)),
+				y0 = Math.min(Math.max(q.py, F.top + h), F.end);
+			const stop = y =>
+				F.solid.find(s => x + w / 2 > s.l && x - w / 2 < s.r && y > s.t && y - h < s.b) ||
+				(CITY && done.find(s => x + w / 2 > s.l && x - w / 2 < s.r && y > s.t && y - h < s.b));
+			let y = NaN;
+			if (Math.abs(x - q.px) <= w / 2 + EDGE)
+				for (const up of [true, false]) {
+					let at = y0,
+						hit;
+					for (let n = 0; n < 9 && at >= high && at <= low && (hit = stop(at)); n++)
+						at = up ? hit.t - 0.5 : hit.b + h + 0.5;
+					if (at >= high && at <= low && !stop(at)) {
+						y = at;
+						break;
+					}
 				}
-			ok =
-				ok &&
-				y - h >= F.top - 0.5 &&
-				!F.solid.some(s => x + w / 2 > s.l && x - w / 2 < s.r && y > s.t && y - h < s.b);
-			if (ok) done.push({x, y, w, h});
+			const ok = y === y;
+			if (ok) done.push({l: x - w / 2 - 6, r: x + w / 2 + 6, t: y - h - 4, b: y + 4});
 			q.b.style.visibility = ok ? "" : "hidden";
 			if (ok) q.b.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%)`;
 		}
@@ -21899,6 +21973,10 @@ $("b-addEx").onclick = () => {
 		$("exmsg").textContent = t("exBad");
 		return;
 	}
+	if (daysTo(d) < 0) {
+		$("exmsg").textContent = t("edPast");
+		return;
+	}
 	if (P.exams.length >= 5) {
 		$("exmsg").textContent = t("exMax");
 		return;
@@ -22023,6 +22101,10 @@ $("edGo").onclick = () => {
 	const d = $("edDate").value;
 	if (!ExamAsk.kind || !/^\d{4}-\d{2}-\d{2}$/.test(d)) {
 		$("edMsg").textContent = t(ExamAsk.kind ? "edNeedDate" : "edNeed");
+		return;
+	}
+	if (daysTo(d) < 0) {
+		$("edMsg").textContent = t("edPast");
 		return;
 	}
 	P.exams.push({id: uid(), name: $("edName").value.trim().slice(0, 24) || t(ExamAsk.kind), date: d});
@@ -22853,7 +22935,8 @@ Object.assign(I18N.ja, {
 	coachGo: "「入る」を押そう",
 	coachSit: "空いている椅子を{tap}するか、「すぐ座る」を押そう",
 	coachSet: "「集中をはじめる」を押そう",
-	coachStart: "時間を決めて、「はじめる」を押そう"
+	coachStart: "時間を決めて、「はじめる」を押そう",
+	coachTest: "「はじめる」を押すと、定期テストの練習がはじまります"
 });
 const tapWord = () => t(matchMedia("(pointer:fine)").matches ? "tapP" : "tapT");
 const Coach = {
@@ -22866,7 +22949,8 @@ const Coach = {
 		coachGo: 1,
 		coachSit: 2,
 		coachSet: 3,
-		coachStart: 3
+		coachStart: 3,
+		coachTest: 3
 	},
 	DO: {
 		coachTown: () => openCard(Coach.GOAL),
@@ -22898,9 +22982,10 @@ const Coach = {
 					: "coachOther";
 		}
 		if (!$("places").hidden) return "coachPick";
-		if (P.city) return setupOpen ? "coachStart" : "coachTown";
+		const set = testOn() ? "coachTest" : "coachStart";
+		if (P.city) return setupOpen ? set : "coachTown";
 		if (P.mine ? !P.homeSit : P.seat < 0) return P.mine ? null : "coachSit";
-		return setupOpen ? "coachStart" : "coachSet";
+		return setupOpen ? set : "coachSet";
 	},
 	end() {
 		P.onboarded = true;
@@ -23003,8 +23088,13 @@ const Coach = {
 		return y;
 	}
 };
+/* firstDay is a day in London; day1 is the first day where the student lives */
+if (!P.day1) {
+	P.day1 = P.firstDay === new Date().toISOString().slice(0, 10) ? dayKey(new Date()) : P.firstDay;
+	saveP();
+}
 /* the first day only: whoever has studied before, or comes back on another day, knows the way */
-if (!P.onboarded && (sessions.length || P.firstDay !== new Date().toISOString().slice(0, 10))) {
+if (!P.onboarded && (sessions.length || P.day1 !== dayKey(new Date()))) {
 	P.onboarded = true;
 	saveP();
 }
@@ -23641,12 +23731,12 @@ if (S.hiddenAt && !document.hidden) {
 /* the page was gone for more than 10 minutes while a session ran (a phone that locks often drops the page). A paused session is ended by the pause limit as usual.
    A focus session is not cut silently: the student is asked whether they kept studying while the screen was closed. Exam mode, strict mode and a gap of more than 12 hours close the session at its last save, as before. */
 Object.assign(I18N.ja, {
-	awayT: "画面をとじているあいだも、勉強していましたか？",
+	awayT: "画面を閉じているあいだも、勉強していましたか？",
 	awayPEnd:
-		"{n}分のタイマーの途中で画面がとじられ、そのあいだに時間になりました。記録がのこっているのは{d}分までです。",
+		"{n}分のタイマーの途中で画面が閉じられ、そのあいだに時間になりました。記録がのこっているのは{d}分までです。",
 	awayPMax:
-		"測るだけモードの途中で画面がとじられ、上限の4時間をすぎました。記録がのこっているのは{d}分までです。",
-	awayPRun: "集中の途中で画面がとじられました。記録がのこっているのは{d}分までです。",
+		"測るだけモードの途中で画面が閉じられ、上限の4時間をすぎました。記録がのこっているのは{d}分までです。",
+	awayPRun: "集中の途中で画面が閉じられました。記録がのこっているのは{d}分までです。",
 	awayFull: "さいごまで勉強した",
 	awayQuit: "とちゅうでやめた",
 	awayGo: "勉強していた、つづける",

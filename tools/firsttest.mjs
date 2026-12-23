@@ -32,6 +32,7 @@ const save = o => {
 		for (const [k, v] of Object.entries(o)) localStorage.setItem("focusfamily.v1." + k, JSON.stringify(v));
 	},
 	AV = {hair: 1, hc: 3, skin: 0},
+	today = () => new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10), // the day in Japan, where these visitors live
 	NOW = Date.now(),
 	DONE = [
 		{id: "s0", start: NOW - 90e6, end: NOW - 86.5e6, min: 30, subj: "", subjName: "英語", cat: "lang", memo: "", mode: 25, pauses: 0, pausedMin: 0, leaves: 0, seat: 3, map: "grand"}
@@ -63,7 +64,7 @@ await part("a", async () => {
 	const v = await open(null, {ua: IPH + "Safari Line/14.19.0", sw: "block"}, "?f=shiro_1");
 	await v.until(() => document.querySelector("#inapp")?.open, null, 30000, "in-app card");
 	ok("a: the card comes before the character", !(await has(v, "#cc")));
-	ok("a: it names Safari", /Safariで開くと、記録が消えにくく/.test(await v.text("#inapp")), await v.text("#inapp"));
+	ok("a: it names Safari in Japanese letters", /サファリで開くと、記録が消えにくく/.test(await v.text("#inapp")), await v.text("#inapp"));
 	await wait(800);
 	await shot(v, "inapp-line");
 	let to = "";
@@ -88,10 +89,10 @@ await part("a", async () => {
 /* b: other apps */
 await part("b", async () => {
 	for (const [n, ua, br] of [
-		["Instagram", IPH + "Instagram 350.0.0", "Safari"],
-		["X", IPH + "Twitter for iPhone/10.60", "Safari"],
-		["TikTok", DROID + "BytedanceWebview/d8a21c6", "Chrome"],
-		["Yahoo", IPH + "jp.co.yahoo.ipn.appli/4.120", "Safari"],
+		["Instagram", IPH + "Instagram 350.0.0", "サファリ"],
+		["X", IPH + "Twitter for iPhone/10.60", "サファリ"],
+		["TikTok", DROID + "BytedanceWebview/d8a21c6", "クローム"],
+		["Yahoo", IPH + "jp.co.yahoo.ipn.appli/4.120", "サファリ"],
 		["a normal Android browser", DROID.replace("; wv", "").replace("Version/4.0 ", ""), ""]
 	]) {
 		const v = await open(null, {ua, h: 664});
@@ -275,6 +276,9 @@ await part("g", async () => {
 	await v.tap("#edGo");
 	ok("g: asks which exam", /えらんで/.test(await v.text("#edMsg")));
 	await v.tap('#edKind [data-k="tplHigh"]');
+	await v.p.fill("#edDate", "2025-01-18");
+	await v.tap("#edGo");
+	ok("g: a day that is over is refused", /過ぎています/.test(await v.text("#edMsg")) && !(await prefs(v)).exams?.length && (await has(v, "#examD")), await v.text("#edMsg"));
 	await v.p.fill("#edDate", "2027-02-20");
 	await shot(v, "exam-sheet");
 	const n0 = (await prefs(v)).subjects?.length || 0;
@@ -287,7 +291,17 @@ await part("g", async () => {
 });
 /* h: 定期テスト and 読書 */
 await part("h", async () => {
-	const v = await open({prefs: {...ROOM, goal: "teiki"}}, {h: 664}, "#room");
+	const n = await open({prefs: {...ROOM, goal: "teiki", onboarded: false, day1: today()}}, {h: 664}, "#room");
+	await room(n);
+	await n.tap("#b-sess");
+	await wait(600);
+	ok("h: the very first session is a normal one, the test is one tap away", (await n.p.getAttribute("#b-teiki", "aria-pressed")) === "false" && (await has(n, "#dur")) && /時間を決めて/.test(await n.text("#coach")), await n.text("#coach"));
+	await n.tap("#b-teiki");
+	await n.until(() => /定期テスト/.test(document.querySelector("#coach").innerText), null, 4000, "the coach follows the test");
+	ok("h: with the test the coach asks for no time", !/時間を決めて/.test(await n.text("#coach")) && !(await has(n, "#dur")), await n.text("#coach"));
+	await shot(n, "teiki-first");
+	await end(n, "h first");
+	const v = await open({prefs: {...ROOM, goal: "teiki"}, sessions: DONE}, {h: 664}, "#room");
 	await room(v);
 	await v.tap("#b-sess");
 	await wait(600);
@@ -388,6 +402,83 @@ await part("k", async () => {
 	await town(o);
 	ok("k: open for whoever has studied before", (await prefs(o)).closetOpen === true);
 	await end(o, "k");
+});
+/* l: the first reward card at every size: the words end above the buttons, and what does not fit can be scrolled to */
+await part("l", async () => {
+	for (const [w, h] of [[390, 844], [390, 664], [360, 640], [320, 568], [844, 390], [1280, 800]]) {
+		const v = await open({prefs: {...ROOM, goal: "juken"}, timer: {...NEARLY, seg: Date.now() + 25e3 - 15e5, hb: Date.now()}}, {w, h}, "#room");
+		await v.until(() => !document.querySelector("#reward").hidden, null, 90000, "reward card");
+		await wait(1500);
+		await shot(v, `reward-${w}x${h}`);
+		const c = await v.p.evaluate(() => {
+			const e = document.querySelector("#reward"),
+				q = s => e.querySelector(s).getBoundingClientRect(),
+				b = e.querySelector(".rbody"),
+				r = e.getBoundingClientRect(),
+				o = {card: [r.top | 0, r.bottom | 0], body: [q(".rbody").top | 0, q(".rbody").bottom | 0], foot: [q(".rfoot").top | 0, q(".rfoot").bottom | 0], seen: b.clientHeight, all: b.scrollHeight};
+			b.scrollTop = 9999;
+			o.last = [...b.querySelectorAll("p")].at(-1).getBoundingClientRect().bottom | 0;
+			return o;
+		});
+		ok(`l: ${w}x${h} no line under the buttons, the last line can be read`, c.body[1] <= c.foot[0] + 1 && c.last <= c.foot[0] + 1 && c.foot[1] <= c.card[1] && c.card[0] >= 0 && c.card[1] <= h, c);
+		ok(`l: ${w}x${h} ${h < 500 ? "at least three lines are in sight" : "everything is in sight at once"}`, h < 500 ? c.seen >= 60 : c.all <= c.seen + 1, c);
+		await end(v, `l ${w}x${h}`);
+	}
+});
+/* m: a returning student sees the names of the buildings, none under a chip */
+await part("m", async () => {
+	for (const [w, h, min] of [[390, 844, 4], [390, 664, 4], [320, 568, 3], [844, 390, 6], [1280, 800, 11]]) {
+		const v = await open({prefs: {...ROOM, city: true, seat: -1}, sessions: DONE}, {w, h});
+		await town(v);
+		await wait(2500);
+		await shot(v, `town-${w}x${h}`);
+		const r = await v.p.evaluate(() => {
+			const bs = [...document.querySelectorAll(".hud.tl .chip,.hud.tright .round,#menu,.tools button,#mini")].filter(e => e.getClientRects().length).map(e => e.getBoundingClientRect()),
+				ts = [...document.querySelectorAll(".tag.big")].filter(t => t.getClientRects().length && getComputedStyle(t).visibility !== "hidden"),
+				bx = ts.map(t => t.getBoundingClientRect()),
+				hit = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+			return {names: ts.map(t => t.innerText.replace(/\s+/g, " ")), bad: ts.filter((t, i) => bx[i].left < 11 || bx[i].right > innerWidth - 11 || bx[i].top < 0 || bs.some(b => hit(bx[i], b)) || bx.some((b, k) => k !== i && hit(bx[i], b))).map(t => t.innerText)};
+		});
+		ok(`m: ${w}x${h} at least ${min} names`, r.names.length >= min, r.names);
+		ok(`m: ${w}x${h} each name stands free`, !r.bad.length, r.bad);
+		await end(v, `m ${w}x${h}`);
+	}
+});
+/* n: one link with a friend and a group; the coach's first day is the day in Japan */
+await part("n", async () => {
+	const v = await open(null, {sw: "block"}, "?f=shiro_1&g=abc234");
+	await v.until(() => document.querySelector("#cc")?.open, null, 30000, "character card");
+	ok("n: friend and group are both kept", (await stored(v, "invite")) === "shiro_1" && (await stored(v, "ginvite")) === "ABC234", [await stored(v, "invite"), await stored(v, "ginvite")]);
+	ok("n: the address is clean", !(await v.p.evaluate(() => location.search)));
+	await end(v, "n");
+	/* 8:57 in Japan is 23:57 of the day before in London */
+	const at = () => {
+			const D = Date,
+				off = window.__at - D.now();
+			window.Date = class extends D {
+				constructor(...a) {
+					a.length ? super(...a) : super(D.now() + off);
+				}
+				static now() {
+					return D.now() + off;
+				}
+			};
+		},
+		d0 = Date.parse("2027-01-12T23:57:00Z");
+	const o = await visitor(b, 390, 664, {init: x => (window.__at = +(sessionStorage.getItem("__at") || x)), arg: d0});
+	await o.ctx.addInitScript(at);
+	await o.p.goto(srv.url);
+	await o.until(() => document.querySelector("#cc")?.open, null, 30000, "character card");
+	await o.tap("#ccLater");
+	await town(o);
+	for (const [n, t, want] of [["six minutes later", d0 + 36e4, true], ["the next morning", d0 + 22 * 36e5, false]]) {
+		await o.p.evaluate(x => sessionStorage.setItem("__at", x), t);
+		await o.p.reload();
+		await town(o);
+		await wait(1500);
+		ok(`n: ${n} the coach is ${want ? "still there" : "gone"}`, (await has(o, "#coach")) === want);
+	}
+	await end(o, "n day");
 });
 await b.close();
 srv.close();

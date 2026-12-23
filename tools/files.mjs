@@ -1,5 +1,5 @@
 /* The addresses of the app's own files carry a short fingerprint of their content (assets/plaza.glb?v=3fa2c1): a changed file has a new
-   address, so nobody sees an old picture or script beside a new page, and an unchanged one is never loaded twice (sw.js).
+   address, so nobody sees an old picture or script beside a new page, and an unchanged one is never loaded twice (worker.js).
    tools/fmt.mjs calls withFiles() for index.html before every commit; it writes
      - the list FILES in the script (used by asset("assets/…")),
      - the lines for js/*.js in the import map,

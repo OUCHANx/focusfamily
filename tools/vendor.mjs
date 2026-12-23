@@ -2,7 +2,7 @@
      node vendor.mjs          installs the exact versions of tools/vendor/npm/package-lock.json into a temporary folder and writes /vendor again
      node vendor.mjs check    no network: every file must have the hash that vendor/HASHES.txt holds, and every "three/addons/…" the app asks for must be there
    A new version: change tools/vendor/npm/package.json, run `npm install --package-lock-only --ignore-scripts` there, run this script,
-   change the folder names in the import map (index.html, tools/charlab.html), sw.js and CLAUDE.md. */
+   change the folder names in the import map (index.html, tools/charlab.html), worker.js and CLAUDE.md. */
 import fs from "fs";
 import os from "os";
 import path from "path";

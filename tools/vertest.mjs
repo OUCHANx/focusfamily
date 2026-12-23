@@ -5,19 +5,24 @@
    b  version number: chip in the town, never during a session, ✕, 更新する; index.html, version.json and the file addresses agree
    c  faults: a script that does not start, repeated and single faults, what is counted (no words of the student, 5 a day, the switch)
    d  home screen: reward card (first session, once more another day), the browser's prompt, the steps on iPhone, the empty app on the home screen
+   e  students who still have the app's first service worker (sw.js, which must never change; the new one is worker.js): the page opens again at once, also while a big file is still
+      on its way, and without a connection after one visit, all with the new version; the new worker takes over in the next tab; closed early: the copy of the old one stays; an address that moved is followed
    The 3D picture is switched off here (getContext), the rest of the 3D files is loaded; with the picture: nettest.mjs offline. */
-import http from 'http';import fs from 'fs';import path from 'path';import {fileURLToPath} from 'url';import {spawnSync} from 'child_process';import {chromium} from 'playwright-core';
+import http from 'http';import fs from 'fs';import path from 'path';import {fileURLToPath} from 'url';import {spawnSync} from 'child_process';import {createHash} from 'crypto';import {chromium} from 'playwright-core';
 const HERE=path.dirname(fileURLToPath(import.meta.url)),ROOT=path.resolve(HERE,'..'),OUT=process.argv[2]||path.join(HERE,'shots','ver');fs.mkdirSync(OUT,{recursive:true});
-const ONLY=(process.env.ONLY||'').split(',').filter(Boolean),on=k=>!ONLY.length||ONLY.includes(k);setTimeout(()=>{console.log('FAIL timeout');process.exit(1)},280e3);
+const ONLY=(process.env.ONLY||'').split(',').filter(Boolean),on=k=>!ONLY.length||ONLY.includes(k);setTimeout(()=>{console.log('FAIL timeout');process.exit(1)},420e3);
 const TYPE={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.json':'application/json','.webp':'image/webp','.png':'image/png','.woff2':'font/woff2','.webmanifest':'application/manifest+json'};
 /* what the server does differently for a check: edit(html), version, hang (addresses that never answer), page (another page for everything) */
 let M={},log=[];
-const srv=http.createServer((q,s)=>{const u=decodeURIComponent(new URL(q.url,'http://x').pathname);log.push(q.url);if(M.off)return q.socket.destroy();if(M.hang?.test(u))return;
+const srv=http.createServer((q,s)=>{const u=decodeURIComponent(new URL(q.url,'http://x').pathname);log.push(q.url);if(M.off)return q.socket.destroy();if(M.move){s.writeHead(301,{location:M.move+q.url});return s.end()}if(M.hang?.test(u))return;
   const say=(x,t)=>{s.writeHead(200,{'content-type':t,'cache-control':'no-cache'});s.end(x)};
   if(u==='/config.js')return say('window.FOCUSFAMILY_CONFIG={};',TYPE['.js']);if(u==='/version.json')return say(JSON.stringify({v:M.v||VER}),TYPE['.json']);
   const f=path.join(ROOT,u==='/'?'index.html':u);if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){s.writeHead(404);return s.end()}
   if(f.endsWith('index.html')){if(M.page)return say(M.page,TYPE['.html']);let h=fs.readFileSync(f,'utf8'),i=h.lastIndexOf('</script>');h=h.slice(0,i)+'window.__in=c=>eval(c);\n'+h.slice(i);return say(M.edit?M.edit(h):h,TYPE['.html'])}
-  s.writeHead(200,{'content-type':TYPE[path.extname(f)]||'application/octet-stream','cache-control':'no-cache'});fs.createReadStream(f).pipe(s)});
+  s.writeHead(200,{'content-type':TYPE[path.extname(f)]||'application/octet-stream','cache-control':'no-cache'});
+  /* slow: the first half at once, the rest after M.wait ms */
+  if(M.slow?.test(u)){const x=fs.readFileSync(f),n=x.length>>1;s.write(x.subarray(0,n));return setTimeout(()=>s.end(x.subarray(n)),M.wait)}
+  fs.createReadStream(f).pipe(s)});
 await new Promise(r=>srv.listen(0,r));const AT=`http://localhost:${srv.address().port}`,HTML=fs.readFileSync(path.join(ROOT,'index.html'),'utf8'),VER=HTML.match(/APP_VER = "([\d.]+)"/)[1];
 const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{}).catch(()=>chromium.launch({channel:'chrome'})).catch(()=>chromium.launch({executablePath:'/opt/pw-browsers/chromium'}));
 const W=ms=>new Promise(r=>setTimeout(r,ms));let fail=0;const ok=(n,c,x='')=>{if(!c)fail++;console.log(c?'ok  ':'FAIL',n,c?'':typeof x==='string'?x:JSON.stringify(x))};
@@ -41,7 +46,7 @@ async a(){
   let{ctx,p}=await visit({sw:'allow'}),l=[];
   for(let i=0;i<30;i++){await W(700);l=await kept(p);if(l.length>60&&l.some(u=>u.includes('OutputShader')))break}
   ok('a: the core is kept after the first view',['/index.html','/config.js','/manifest.webmanifest','three.module.min.js','supabase.js','zen-maru-900-a.woff2','zen-maru.css','js/avatar.js?v=','js/chibi.js?v=','plaza.glb?v='].every(x=>l.some(u=>u.includes(x))),l);
-  ok('a: one copy of the page, nothing of the operator page or the version number',l.filter(u=>/^\/(index.html)?([?#]|$)/.test(u)).length===1&&!l.some(u=>/admin|version|sw\.js/.test(u)),l.filter(u=>!u.includes('assets')));
+  ok('a: one copy of the page, nothing of the operator page or the version number',l.filter(u=>/^\/(index.html)?([?#]|$)/.test(u)).length===1&&!l.some(u=>/admin|version|sw\.js|worker\.js/.test(u)),l.filter(u=>!u.includes('assets')));
   ok('a: files of the app are asked for by fingerprint',log.filter(u=>/^\/(js|assets|places)\//.test(u)&&!/fonts|icon-|\?v=\w{6}$/.test(u)).length===0,log.filter(u=>!/\?v=|vendor|fonts/.test(u)));
   M={hang:/^\/(index\.html|config\.js)?$/};log=[];let t=Date.now();await p.goto(AT+'/?f=abc#room',{waitUntil:'commit'});await up(p);t=Date.now()-t;ok('a: a connection that hangs: the kept page opens after 3 s',t>2500&&t<9000,String(t));console.log('     hanging connection, ready after',t,'ms');
   ok('a: nothing kept is asked for again',!log.some(u=>/\?v=|vendor/.test(u)),log);
@@ -101,7 +106,30 @@ async d(){
   ok('d: first screen of the empty app: バックアップから戻す',await tap(p,'.insold .btn')&&await p.evaluate(()=>document.getElementById('bkd').open));await p.evaluate(c=>{document.getElementById('bk').value=c},code);await tap(p,'#bkLook');await W(400);await shot(p,'home-look');
   const nav=p.waitForNavigation({waitUntil:'commit'});ok('d: the record is put back',await tap(p,'#bkDo')&&!!await nav);await up(p);ok('d: name and record are there, no first screen',await js(p,"()=>P.nick==='ゆき'&&sessions.length===1&&!$('cc').open"));
   ok('d: counted once as installed',(await evs(p,'install_ok')).length===1,await evs(p,'install_ok'));await done(p);ok('d: never offered inside the installed app',await see(p,'#reward .bkr')===null);await ctx.close();
-  ({ctx,p}=await visit({prefs:null}));ok('d: a new student in the browser does not see it',await see(p,'.insold')===null);await ctx.close()}
+  ({ctx,p}=await visit({prefs:null}));ok('d: a new student in the browser does not see it',await see(p,'.insold')===null);await ctx.close()},
+async e(){
+  /* the page of that time too, when git has it */
+  const g=spawnSync('git',['show','20c37be:index.html'],{cwd:ROOT,encoding:'utf8',maxBuffer:1e8}),OLDPAGE=g.status===0?g.stdout:HTML;if(g.status!==0)console.log('     (no old page in git: the present one is used)');
+  ok('e: sw.js is byte for byte the first one',createHash('sha256').update(fs.readFileSync(path.join(ROOT,'sw.js'))).digest('hex').slice(0,16)==='26db109bf50108ae');
+  const open=async(p,at)=>{const t=Date.now(),e=await p.goto(AT+at,{waitUntil:'commit',timeout:25e3}).then(()=>'',x=>x.message.split('\n')[0]);return{e,ms:Date.now()-t}};
+  const sw=p=>p.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration(),s=w=>w?w.state:'-';return{wait:s(r?.waiting),act:s(r?.active),caches:(await caches.keys()).join()}});
+  /* one visit with the first worker, the tab is closed, then the new version is there */
+  const before=async()=>{M={edit:()=>OLDPAGE.replace(/<\/script>(?![\s\S]*<\/script>)/,'window.__in=c=>eval(c);\n</script>')};const v=await visit({sw:'allow',path:'/#room'});await W(4000);await v.p.close();v.p=await v.ctx.newPage();return v};
+  for(const[n,m,early]of[['',{}],[' (reload at once)',{},true],[' (a big file is still on its way)',{slow:/plaza\.glb|chibi\.glb|sofa|quest\.webp/,wait:9e3}]]){const{ctx,p}=await before();
+    M=m;await open(p,'/#room');ok('e: (the first worker is there)'+n,(await sw(p)).caches.includes('focusfamily-v1'),await sw(p));await up(p);let r;if(early){r=await open(p,'/index.html?b=3#room');ok('e: opened again right after the start'+n,!r.e&&r.ms<5e3,r);await up(p)}
+    let x,t=Date.now();for(let i=0;i<50;i++){await W(1e3);x={...await sw(p),page:await p.evaluate(async()=>(await(await caches.match('./index.html'))?.text())?.match(/APP_VER = "([\d.]+)/)?.[1])};if(x.page===VER)break}ok('e: the new copies are stored and found first'+n,x.page===VER,x);console.log('     after',Date.now()-t,'ms',JSON.stringify(x));
+    M={};r=await open(p,'/index.html?b=4#room');ok('e: opens again at once'+n,!r.e&&r.ms<3e3,r);await up(p);await W(1500);
+    M={off:true};for(const at of['/?b=5#room','/#room','/index.html#room']){r=await open(p,at);ok('e: same tab, no connection: opens with the new version '+at+n,!r.e&&await up(p).then(()=>js(p,'()=>APP_VER===`'+VER+'`'),()=>false),r)}
+    ok('e: and its files'+n,await p.evaluate(()=>Promise.all(['vendor/three-0.170.0/three.module.min.js',...performance.getEntriesByType('resource').map(e=>e.name).filter(u=>u.includes('?v='))].map(u=>fetch(u).then(r=>r.ok))).then(a=>a.length>5&&a.every(Boolean),()=>false)));
+    const q=await ctx.newPage();await p.close();await W(1500);r=await open(q,'/?b=6#room');ok('e: new tab, no connection: opens, the new worker is in charge'+n,!r.e&&await up(q).then(()=>true,()=>false)&&(x=await sw(q)).wait==='-'&&x.act==='activated',[r,x]);
+    M={};r=await open(q,'/?b=7#room');ok('e: and with a connection'+n,!r.e&&r.ms<3e3,r);await ctx.close()}
+  /* closed before anything of the new version was kept: the copy of the old one still opens */
+  {const{ctx,p}=await before();M={hang:/plaza|chibi|vendor|\.webp/};await open(p,'/index.html?c=1#room');await W(2500);const q=await ctx.newPage();await p.close();await W(2500);M={off:true};srv.closeAllConnections();const r=await open(q,'/index.html#room');ok('e: closed early: something still opens without a connection',!r.e&&await q.title()!=='',r);await ctx.close()}
+  /* the site moves to another address: every old address answers with 301 (no permission for other sites in the answer) */
+  {M={};const{ctx,p}=await visit({sw:'allow'});for(let i=0;i<20&&!(await kept(p)).includes('/index.html');i++)await W(700);await open(p,'/index.html#room');await up(p);
+    const to=http.createServer((q,s)=>{s.writeHead(200,{'content-type':TYPE['.html']});s.end('<!DOCTYPE html><title>new home</title>')});await new Promise(r=>to.listen(0,r));const NEWAT='http://127.0.0.1:'+to.address().port;M={move:NEWAT};
+    for(const at of['/?g=abc','/index.html?t=x','/']){const r=await open(p,at);await p.waitForLoadState().catch(()=>{});ok('e: a moved address is followed: '+at,p.url()===NEWAT+at&&await p.title()==='new home',[r,p.url()])}
+    M={};const q=await ctx.newPage(),r=await open(q,'/index.html#room');ok('e: the kept copy is still the app',!r.e&&await up(q).then(()=>true,()=>false),r);await ctx.close();to.close();to.closeAllConnections()}M={}}
 };
 for(const k in part)if(on(k))try{M={};log=[];await part[k]()}catch(e){ok(k+' ran to the end',false,e.message.split('\n').slice(0,2).join(' '))}
 await b.close();srv.close();console.log(fail?fail+' failed':'all passed');process.exit(fail?1:0);

@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-MT99ll8FFcSIOokaGOtyDs0QRJaPnb/m3ufm1l5sixM=' 'sha256-8Vv5z720U+KtREQGE7mqiLu/8C3eM6nvmdmKMVgp7ic=' 'sha256-xe0ivpiMfHCgT6dhGPeNQGBE7eHgxSKPI402FXmTcZ8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co wss://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-MT99ll8FFcSIOokaGOtyDs0QRJaPnb/m3ufm1l5sixM=' 'sha256-8Vv5z720U+KtREQGE7mqiLu/8C3eM6nvmdmKMVgp7ic=' 'sha256-xn9FjOaax1GYL3cyGpN1lHwn0W0GBrOpA0CoG6u0Vus='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co wss://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -22354,25 +22354,54 @@ let filesKept = false;
 function keepFiles() {
 	if (filesKept || !("serviceWorker" in navigator)) return;
 	filesKept = true;
-	const tell = async () =>
-		(await navigator.serviceWorker.ready).active?.postMessage({
-			/* every address of this version: what is not in the list belongs to an older one and is thrown away */
-			files: Object.keys(FILES).map(asset),
+	const sw = navigator.serviceWorker,
+		/* every address of this version: what is not in the list belongs to an older one and is thrown away */
+		files = Object.keys(FILES).map(asset),
+		/* small signs and the pictures of the rooms, which the first visit did not show yet */
+		more = [...GEN_IC]
+			.map(n => `assets/ui/${n}.webp`)
+			.concat(Object.keys(FILES).filter(f => f.startsWith("places/")))
+			.map(asset);
+	const tell = async () => {
+		const r = await sw.ready;
+		/* a newer worker that waits beside the old one stores the files too */
+		(r.waiting || r.active)?.postMessage({
+			files,
 			keep: performance
 				.getEntriesByType("resource")
 				.map(e => e.name)
 				.filter(u => u.startsWith(location.origin))
-				/* small signs that the first visit did not show yet */
-				.concat([...GEN_IC].map(n => asset(`assets/ui/${n}.webp`)))
+				.concat(more),
+			waits: !!r.waiting
 		});
-	/* at once, because a first visit can be short; and again for what came a little later */
+	};
+	/* at once, because a first visit can be short; again for what came a little later, and when a newer worker is ready */
 	tell();
 	setTimeout(tell, 10e3);
+	sw.ready.then(r => {
+		const wait = w => w?.addEventListener("statechange", () => w.state === "installed" && tell());
+		wait(r.installing);
+		r.addEventListener("updatefound", () => wait(r.installing));
+	});
+	/* the first versions had their worker in sw.js: worker.js replaces it once nothing has been loaded for 3 seconds (why: see worker.js) */
+	let n = -1,
+		still = 0;
+	const quiet = setInterval(() => {
+		const k = performance.getEntriesByType("resource").length;
+		still = k === n && [...document.images].every(i => i.complete || i.loading === "lazy") ? still + 1 : 0;
+		n = k;
+		if (still < 3) return;
+		clearInterval(quiet);
+		addWorker();
+	}, 1e3);
 }
+const addWorker = () =>
+	navigator.serviceWorker.register("worker.js", {updateViaCache: "none"}).catch(() => {});
 if ("serviceWorker" in navigator && location.protocol !== "file:")
-	addEventListener("load", () =>
-		navigator.serviceWorker.register("sw.js", {updateViaCache: "none"}).catch(() => {})
-	);
+	addEventListener("load", async () => {
+		const r = await navigator.serviceWorker.getRegistration().catch(() => {});
+		if (!r?.active || r.active.scriptURL.endsWith("/worker.js")) addWorker();
+	});
 $("pwaBtn").onclick = async () => {
 	const n = $("pwaNote"),
 		say = k => {

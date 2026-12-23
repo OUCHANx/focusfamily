@@ -7,18 +7,19 @@
    d  home screen: reward card (first session, once more another day), the browser's prompt, the steps on iPhone, the empty app on the home screen
    e  students who still have the app's first service worker (sw.js, which must never change; the new one is worker.js): the page opens again at once, also while a big file is still
       on its way, and without a connection after one visit, all with the new version; the new worker takes over in the next tab; closed early: the copy of the old one stays; an address that moved is followed
+   f  several tabs open again at the same moment (after a backup was put back they do), and a page that stops half-way: never a page that loads for ever
    The 3D picture is switched off here (getContext), the rest of the 3D files is loaded; with the picture: nettest.mjs offline. */
 import http from 'http';import fs from 'fs';import path from 'path';import {fileURLToPath} from 'url';import {spawnSync} from 'child_process';import {createHash} from 'crypto';import {chromium} from 'playwright-core';
 const HERE=path.dirname(fileURLToPath(import.meta.url)),ROOT=path.resolve(HERE,'..'),OUT=process.argv[2]||path.join(HERE,'shots','ver');fs.mkdirSync(OUT,{recursive:true});
-const ONLY=(process.env.ONLY||'').split(',').filter(Boolean),on=k=>!ONLY.length||ONLY.includes(k);setTimeout(()=>{console.log('FAIL timeout');process.exit(1)},420e3);
+const ONLY=(process.env.ONLY||'').split(',').filter(Boolean),on=k=>!ONLY.length||ONLY.includes(k);setTimeout(()=>{console.log('FAIL timeout');process.exit(1)},540e3);
 const TYPE={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.json':'application/json','.webp':'image/webp','.png':'image/png','.woff2':'font/woff2','.webmanifest':'application/manifest+json'};
-/* what the server does differently for a check: edit(html), version, hang (addresses that never answer), page (another page for everything) */
+/* what the server does differently for a check: edit(html), version, hang (addresses that never answer), page (another page for everything), half (the page begins and never ends) */
 let M={},log=[];
 const srv=http.createServer((q,s)=>{const u=decodeURIComponent(new URL(q.url,'http://x').pathname);log.push(q.url);if(M.off)return q.socket.destroy();if(M.move){s.writeHead(301,{location:M.move+q.url});return s.end()}if(M.hang?.test(u))return;
   const say=(x,t)=>{s.writeHead(200,{'content-type':t,'cache-control':'no-cache'});s.end(x)};
   if(u==='/config.js')return say('window.FOCUSFAMILY_CONFIG={};',TYPE['.js']);if(u==='/version.json')return say(JSON.stringify({v:M.v||VER}),TYPE['.json']);
   const f=path.join(ROOT,u==='/'?'index.html':u);if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){s.writeHead(404);return s.end()}
-  if(f.endsWith('index.html')){if(M.page)return say(M.page,TYPE['.html']);let h=fs.readFileSync(f,'utf8'),i=h.lastIndexOf('</script>');h=h.slice(0,i)+'window.__in=c=>eval(c);\n'+h.slice(i);return say(M.edit?M.edit(h):h,TYPE['.html'])}
+  if(f.endsWith('index.html')){if(M.page)return say(M.page,TYPE['.html']);let h=fs.readFileSync(f,'utf8'),i=h.lastIndexOf('</script>');h=h.slice(0,i)+'window.__in=c=>eval(c);\n'+h.slice(i);if(M.half){s.writeHead(200,{'content-type':TYPE['.html'],'cache-control':'no-cache'});return s.write(h.slice(0,3e5))}return say(M.edit?M.edit(h):h,TYPE['.html'])}
   s.writeHead(200,{'content-type':TYPE[path.extname(f)]||'application/octet-stream','cache-control':'no-cache'});
   /* slow: the first half at once, the rest after M.wait ms */
   if(M.slow?.test(u)){const x=fs.readFileSync(f),n=x.length>>1;s.write(x.subarray(0,n));return setTimeout(()=>s.end(x.subarray(n)),M.wait)}
@@ -139,7 +140,14 @@ async e(){
   {M={};const{ctx,p}=await visit({sw:'allow'});for(let i=0;i<20&&!(await kept(p)).includes('/index.html');i++)await W(700);await open(p,'/index.html#room');await up(p);
     const to=http.createServer((q,s)=>{s.writeHead(200,{'content-type':TYPE['.html']});s.end('<!DOCTYPE html><title>new home</title>')});await new Promise(r=>to.listen(0,r));const NEWAT='http://127.0.0.1:'+to.address().port;M={move:NEWAT};
     for(const at of['/?g=abc','/index.html?t=x','/']){const r=await open(p,at);await p.waitForLoadState().catch(()=>{});ok('e: a moved address is followed: '+at,p.url()===NEWAT+at&&await p.title()==='new home',[r,p.url()])}
-    M={};const q=await ctx.newPage(),r=await open(q,'/index.html#room');ok('e: the kept copy is still the app',!r.e&&await up(q).then(()=>true,()=>false),r);await ctx.close();to.close();to.closeAllConnections()}M={}}
+    M={};const q=await ctx.newPage(),r=await open(q,'/index.html#room');ok('e: the kept copy is still the app',!r.e&&await up(q).then(()=>true,()=>false),r);await ctx.close();to.close();to.closeAllConnections()}M={}},
+async f(){
+  const{ctx,p}=await visit({sw:'allow'});for(let i=0;i<40&&!(await kept(p)).includes('/index.html');i++)await W(700);
+  await p.waitForFunction(()=>navigator.serviceWorker.controller,null,{timeout:20e3});const tabs=[p,await ctx.newPage(),await ctx.newPage()];for(const q of tabs.slice(1)){await q.goto(AT+'/index.html#room',{waitUntil:'commit'});await up(q)}
+  const slow=[];for(let i=0;i<6;i++){await Promise.all(tabs.map(async(q,n)=>{const t=Date.now(),l=q.waitForEvent('load',{timeout:15e3}).then(()=>true,()=>false);q.evaluate(()=>{setTimeout(()=>location.reload(),0)}).catch(()=>{});if(!await l)slow.push(`round ${i} tab ${n}: ${Date.now()-t} ms`)}));await W(300)}
+  ok('f: three tabs open again at once, six times',!slow.length,slow);for(const q of tabs.slice(1))await q.close();
+  M={half:true};let t=Date.now();await p.goto(AT+'/index.html?h=1#room',{waitUntil:'commit',timeout:25e3}).catch(()=>{});ok('f: a page that stops half-way: the kept one opens',await up(p).then(()=>true,()=>false)&&Date.now()-t<12e3,Date.now()-t);
+  M={};t=Date.now();await p.goto(AT+'/index.html?h=2#room',{waitUntil:'commit',timeout:25e3}).catch(()=>{});ok('f: and the next time the new one again',await up(p).then(()=>true,()=>false)&&Date.now()-t<12e3,Date.now()-t);srv.closeAllConnections();await ctx.close()}
 };
 for(const k in part)if(on(k))try{M={};log=[];await part[k]()}catch(e){ok(k+' ran to the end',false,e.message.split('\n').slice(0,2).join(' '))}
 await b.close();srv.close();console.log(fail?fail+' failed':'all passed');process.exit(fail?1:0);

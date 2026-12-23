@@ -1,5 +1,5 @@
 /* Focusfamily service worker: opens the app quickly on a weak connection and without one. Only this site's own files.
-   the page          asked for anew each time, but after 3 s without an answer (or at once without a connection) the kept copy opens
+   the page          asked for anew each time, but when it is not there completely after 3 s (or at once without a connection) the kept copy opens
    addresses ?v=…    and /vendor hold the state of the file in their name: once kept they are never asked for again.
                      tools/fmt.mjs writes these numbers, so a new version of the app only loads the files that really changed
    everything else   (letters, icons, manifest, config.js): the kept copy at once, a fresh one is fetched for the next visit
@@ -50,20 +50,22 @@ async function keep({keep, files, waits}) {
   for (const q of await c.keys()) if (fixed(new URL(q.url)) && !now.has(q.url)) await c.delete(q);
 }
 
-/* the page; invitations and other endings of the address all share one copy. A page that a filter put in its place is not kept. */
-let waiting = null;
+/* the page; invitations and other endings of the address all share one copy. A page that a filter put in its place is not kept.
+   With a kept copy at hand the new page is handed over only when it has arrived completely: one that stops half-way (a tunnel, another tab that opens) would never finish loading. */
+const waiting = new Set();
 async function open(e) {
-  const old = await has(full(PAGE)), stop = new AbortController();
-  /* an older request without an answer would hold up this one (browsers ask for one address once at a time) */
-  waiting?.abort();
-  waiting = old ? stop : null;
-  const net = fetch(PAGE, {cache: "no-cache", redirect: "manual", signal: stop.signal}).then(r => {
+  const old = await has(full(PAGE)), me = {stop: new AbortController(), at: Date.now()};
+  /* an older request that has no answer for more than 3 s would hold up this one (browsers ask for one address once at a time); a younger one belongs to a tab that opens right now */
+  for (const w of waiting) if (me.at - w.at > WAIT) w.stop.abort();
+  if (old) waiting.add(me);
+  const net = fetch(PAGE, {cache: "no-cache", redirect: "manual", signal: me.stop.signal}).then(async r => {
       /* the site has moved: the browser follows by itself, with the whole address */
       if (r.type === "opaqueredirect") return fetch(e.request);
       if (!r.ok && old) throw 0;
+      if (old) r = new Response(await r.arrayBuffer(), {headers: {"content-type": r.headers.get("content-type") || "text/html; charset=utf-8"}});
       e.waitUntil(put(full(PAGE), r.clone()));
       return r;
-    });
+    }).finally(() => waiting.delete(me));
   if (!old) return net;
   e.waitUntil(net.catch(() => {}));
   return Promise.race([net, new Promise(r => setTimeout(r, WAIT, old))]).catch(() => old);

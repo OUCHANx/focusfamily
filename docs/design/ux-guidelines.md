@@ -1,6 +1,7 @@
 # UX guidelines
 
 ## Core flow
+First day: character → まず25分やってみる → focus. Later: open app → つづきから → focus. The walk is the other way in, never the only one:
 Open app → town (I see people studying) → pick a building (card shows who's inside and what opens next) → 入る (walk in, standing) → tap a free chair → set minutes → はじめる → focus → reward (glow, coins) → stay or leave.
 Every change must keep this flow at most one tap per step.
 
@@ -32,8 +33,13 @@ Every change must keep this flow at most one tap per step.
   - 町: closes an open sheet; from a page back to the 3D view; on a seat どこへ行く？; in a room or マイホーム out to the town; in the town the list of places.
   - はじめる: without a seat a free seat in the last used room with the timer sheet open (the first time 中央図書館); on a seat it starts with the subject and minutes shown above the bar (「英語・25分 かえる」 opens the sheet). While a session runs the button shows the time and brings the controls (pause, おわる); in a pause it says 再開する, in a break つづける.
 - その他, one sheet: あなたの町 (マイホーム, クローゼット, ストア, クエスト, 物語) / 勉強 (受験・テスト, カレンダー) / アプリ (音楽, せってい, 使い方, 感想を送る). No numbers, no forms, no news in it.
+- 「つづきから 中央図書館・英語・25分」 above the bar in the town (after the first seat): last room, subject and length, seated and running with that one tap.
+- First visit: character card → one choice (`Start`): まず25分やってみる (seat at a long table of the library, 25 minutes, starts at once: two taps in all, one load) or 町を歩いてみる (the walk with the coach, six taps at most). `tools/firstvisit.mjs` walks both ways.
+- Chapter 1 of the story is the present for the first session. It is offered after the first reward card is closed (`Ch1`), with two plain buttons, until it was answered; then it waits under 物語.
+- A room before a session: view button top right 席 → 全体 → 歩く (which angle 席 shows is a setting: 席からの見え方); 席を立つ in the timer sheet and on the own name tag; 音楽と環境音 in the timer sheet and under その他.
+- おまかせ and はじめる choose a seat at a long table near real people (`freeSeat`); booths and single seats are only taken by those who choose them.
 - Place chip (top left): the list of places; on top the summary of the town or the room (who is here, free seats, days until the exam, 町へ出る).
-- あかり chip: the store.
+- あかり chip (town and マイホーム, not in study rooms): the store.
 - Pages (きろく, 受験・テスト, 物語, せってい): one row with back and title.
 
 ## Review questions (ralabs)

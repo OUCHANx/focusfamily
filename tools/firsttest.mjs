@@ -45,6 +45,11 @@ const save = o => {
 		await v.p.goto(srv.url + q);
 		return v;
 	},
+	/* the choice after the character card: 町を歩いてみる */
+	walk = async v => {
+		await v.until(() => document.querySelector("#startD").open, null, 8000, "the choice after the character");
+		await v.tap("#stWalk");
+	},
 	town = v =>
 		v.until(() => !document.querySelector("#loading") && !document.querySelector("dialog[open]") && [...document.querySelectorAll(".tag")].some(t => !t.hidden && t.style.visibility !== "hidden"), null, 90000, "town"),
 	room = v => v.until(() => !document.querySelector("#loading") && !document.querySelector("#sessBar").hidden, null, 90000, "own seat"),
@@ -116,11 +121,12 @@ await part("c", async () => {
 	await v.until(() => document.activeElement.id === "ccName", null, 8000, "the name field has the cursor");
 	await v.p.keyboard.type("そら");
 	await v.p.keyboard.press("Enter");
+	await walk(v);
 	await town(v);
 	ok("c: Enter submits the card", !(await has(v, "#cc")) && (await prefs(v)).nick === "そら");
 	ok("c: no counters before the first session", !(await has(v, "#wallet")));
 	const under = await v.p.evaluate(() => {
-		const bs = [...document.querySelectorAll(".hud.tl .chip,.hud.tright .round,#menu,.tools button")].filter(e => e.getClientRects().length).map(e => e.getBoundingClientRect());
+		const bs = [...document.querySelectorAll(".hud.tl .chip,.hud.tright .round,#menu")].filter(e => e.getClientRects().length).map(e => e.getBoundingClientRect());
 		return [...document.querySelectorAll(".tag")]
 			.filter(t => t.getClientRects().length && getComputedStyle(t).visibility !== "hidden")
 			.filter(t => {
@@ -142,12 +148,11 @@ await part("c", async () => {
 	await v.tap("#coach .say");
 	await v.until(() => document.querySelector("#bcard").dataset.k === "m:grand" && /入る/.test(document.querySelector("#coach").innerText), null, 5000, "library card");
 	await v.tap("#coach .say");
-	await v.until(() => /すぐ座る/.test(document.querySelector("#coach").innerText), null, 90000, "room step");
+	await v.until(() => /空いている席/.test(document.querySelector("#coach").innerText), null, 90000, "room step");
 	await wait(1500);
 	await v.tap("#coach .say");
-	await room(v);
-	await v.until(() => /はじめる.*25分/.test(document.querySelector("#coach").innerText), null, 5000, "last step");
-	await v.tap("#coach .say");
+	await v.until(() => /時間を決めて/.test(document.querySelector("#coach").innerText) && !document.querySelector("#hudL").hidden, null, 9000, "last step, with the timer sheet");
+	await v.tap("#b-start");
 	await wait(1000);
 	ok("c: running", (await v.timer()) === "focus" && !(await has(v, "#coach")) && (await prefs(v)).onboarded === true);
 	await end(v, "c");
@@ -157,6 +162,7 @@ await part("d", async () => {
 	const v = await open(null);
 	await v.until(() => document.querySelector("#cc")?.open, null, 30000, "character card");
 	await v.tap("#ccLater");
+	await walk(v);
 	await town(v);
 	const p = await prefs(v);
 	ok("d: a friendly name and a look", /^[ぁ-ん]{4,9}$/.test(p.nick) && !!p.avatar && p.nickAuto === true, p.nick);
@@ -251,6 +257,7 @@ if(n==="list_friends")return Promise.resolve({data:window.__fr||[]});return Prom
 	ok("f: the invitation is not used up before there is a character", !(await v.p.evaluate(() => window.__rpc.some(x => x[0] === "claim_invite"))));
 	ok("f: who waits", /@shiro_1 さんが待っています/.test(await v.text("#ccIntro")));
 	await v.tap("#ccOk");
+	await walk(v);
 	await town(v);
 	await v.until(() => !document.querySelector("#bcard").hidden, null, 15000, "friend request card");
 	ok("f: then it is used", await v.p.evaluate(() => window.__rpc.some(x => x[0] === "claim_invite" && x[1].p_handle === "shiro_1")));
@@ -262,7 +269,7 @@ if(n==="list_friends")return Promise.resolve({data:window.__fr||[]});return Prom
 	await shot(v, "friend-here");
 	await v.tap("#bcard .go");
 	await v.until(() => window.__rpc.some(x => x[0] === "join_room_n" && x[1].p_map === "class" && x[1].p_n === 2), null, 60000, "the friend's own room");
-	await v.until(() => !document.querySelector("#b-quick").hidden && document.querySelector("#travel").hidden, null, 90000, "room");
+	await v.until(() => !document.querySelector("#b-view").hidden && !document.querySelector("#loading") && document.querySelector("#travel").hidden, null, 90000, "room");
 	ok("f: in the friend's room", true);
 	await end(v, "f");
 	S2.close();
@@ -291,6 +298,27 @@ await part("g", async () => {
 	await wait(500);
 	const p = await prefs(v);
 	ok("g: date and subjects are in", p.exams?.length === 1 && p.exams[0].date === "2027-02-20" && p.subjects.length >= n0, p.exams);
+	/* the story comes after the card, as its present: never on it, and with no second orange button */
+	ok("g: nothing about the story on the reward card", !/物語|章/.test(r), r);
+	const c1 = await v.text("#bcard");
+	ok("g: no points in the room", !(await has(v, "#wallet")));
+	ok("g: 物語 is not asked for while the exam sheet was open", !/第1章/.test(c1), c1);
+	await v.p.goto("about:blank");
+	await v.p.goto(srv.url);
+	await v.until(() => /第1章/.test(document.querySelector("#bcard")?.innerText || ""), null, 90000, "the first chapter is offered until it was answered");
+	await wait(500);
+	await shot(v, "chapter-1");
+	ok("g: the offer has no orange button", !(await has(v, "#bcard .main")));
+	await v.tap('#bcard [data-w="read"]');
+	await wait(400);
+	ok("g: 読む opens it", (await has(v, "#book")) && /第1章/.test(await v.text("#bookNo")));
+	await v.p.evaluate(() => document.querySelector("#book").close());
+	await v.tap("#m-town");
+	await wait(300);
+	if (await has(v, "#bcard")) await v.tap("#bcard [data-w=town]");
+	await town(v);
+	await wait(1500);
+	ok("g: and is offered once", !/第1章/.test(await v.text("#bcard")));
 	ok("g: streak and あかり are counted, coins are not there yet", (await has(v, "#wSt")) && (await has(v, "#wAk")) && !(await has(v, "#wCo")), await v.text("#wallet"));
 	await end(v, "g");
 });
@@ -343,6 +371,7 @@ await part("h", async () => {
 	ok("h: the card does not move when the 3D picture arrives", !last("flat").length || Math.abs(last("flat").at(-1) - last("3D").at(-1)) < 2, y);
 	await o.tap('#ccGoal [data-goal="read"]');
 	await o.tap("#ccOk");
+	await walk(o);
 	await town(o);
 	ok("h: 読書 picks its subject", await o.p.evaluate(() => document.querySelector("#subj").selectedOptions[0]?.textContent === "読書"));
 	await end(o, "h");
@@ -352,7 +381,9 @@ await part("i", async () => {
 	const v = await open({prefs: {...ROOM, vibeAsked: false}}, {}, "#room");
 	await room(v);
 	ok("i: silent by itself", !Object.values((await prefs(v)).amb || {}).some(x => x > 0));
-	await v.tap("#b-spk").catch(async () => v.tap(".hud.tright .round"));
+	ok("i: no speaker beside the chat in a room", !(await has(v, "#b-spk")));
+	await v.tap("#b-info");
+	await v.tap('#drawer [data-go="music"]');
 	await wait(500);
 	ok("i: it asks for the sound", /勉強するときの音/.test(await v.text("#spkP")), await v.text("#spkP"));
 	await shot(v, "speaker");

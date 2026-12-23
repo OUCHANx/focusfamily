@@ -70,7 +70,7 @@ Glow (`0 0 Npx` coloured) only on things that are lights: lights in the 3D world
 |---|---|---|
 | `--z-stage` | 1 | the 3D stage |
 | `--z-hud` | 5 | place chip, timer card, minimap |
-| `--z-tools` | 6 | view tools, session bar |
+| `--z-tools` | 6 | row above the bar |
 | `--z-bar` | 7 | bottom bar, More drawer |
 | `--z-panel` | 8 | building card, places panel |
 | `--z-toast` | 9 | toast |
@@ -95,7 +95,7 @@ Native `<dialog>` uses the top layer and needs no z-index.
 | Name | Width | Changes |
 |---|---|---|
 | phone-s | ≤ 360 | bar labels may shorten; chips shrink |
-| phone | ≤ 600 | panels become bottom sheets with a handle; wallet moves under the place chip |
+| phone | ≤ 600 | panels become bottom sheets with a handle; in the town the wallet moves under the place chip |
 | tablet | ≤ 900 | room page stacks (stage above panel) |
 | desktop | > 900 | side panels; hover states |
 | wide | ≥ 1000 | settings two columns |

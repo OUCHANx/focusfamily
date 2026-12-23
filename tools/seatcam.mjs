@@ -10,6 +10,6 @@ for(const seat of SEATS){const ctx=await b.newContext({viewport:{width:390,heigh
   await ctx.addInitScript(s=>{localStorage.setItem('focusfamily.v1.cam',JSON.stringify('front'));localStorage.setItem('focusfamily.v1.prefs',JSON.stringify({nick:'テスト',onboarded:true,hintN:9,coach:9,avatar:{hair:0,hc:1,skin:0},city:false,map:'grand',seat:s,view:'eye'}))},seat);
   const p=await ctx.newPage();await p.goto(`http://127.0.0.1:${srv.address().port}/index.html#room`);await W(7000);
   await p.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));
-  await p.evaluate(()=>document.getElementById('b-eye')?.click());await W(2500);
+  await W(2500);
   await p.screenshot({path:`${OUT}/seat-${seat}.png`});await ctx.close()}
 await b.close();srv.close();

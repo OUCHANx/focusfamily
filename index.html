@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-zFu3MChTScpdDxwQmCGjg28X45/mJuAx6L/P5nF6NjM=' 'sha256-GA5k1YKkOZUAl0I8L6fbcrOaF3TtPPsU36TkVIyNifs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co wss://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-zFu3MChTScpdDxwQmCGjg28X45/mJuAx6L/P5nF6NjM=' 'sha256-FHRsz4MVnyuEhJCeVQadOzAPTm/B5M4iPCMLUe0hMo0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co wss://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -346,13 +346,6 @@ main{
 	height:100%;
 	touch-action:none;
 	cursor:grab
-}
-.stage .tools{
-	position:absolute;
-	right:10px;
-	bottom:10px;
-	display:flex;
-	gap:6px
 }
 .stage .tags{
 	position:absolute;
@@ -1096,7 +1089,7 @@ dialog.sheet::backdrop{
 	height:44px
 }
 /* these only move the picture */
-.stage:has(.no3d) .mini,.stage:has(.no3d) #b-all,.stage:has(.no3d) #b-mine{
+.stage:has(.no3d) .mini{
 	display:none
 }
 .stage .no3d h2{
@@ -1128,7 +1121,7 @@ dialog.sheet::backdrop{
 		margin-top:0
 	}
 }
-.btn,.tools button{
+.btn{
 	border:1px solid var(--line);
 	background:rgba(40,30,60,.88);
 	border-radius:var(--r-pill);
@@ -1636,32 +1629,7 @@ details.list summary{
 .stage .dock{
 	display:none!important
 }
-.stage .tools.tools{
-	position:absolute;
-	left:auto!important;
-	right:12px!important;
-	top:64px;
-	bottom:auto!important;
-	transform:none!important;
-	display:grid;
-	gap:6px;
-	justify-items:end;
-	align-content:start;
-	z-index:6
-}
 /* only the buttons are there for the finger, not the empty corner beside them */
-.stage .tools.tools{
-	pointer-events:none
-}
-.stage .tools.tools button{
-	pointer-events:auto
-}
-.stage .tools.tools button{
-	min-height:40px!important;
-	height:auto;
-	padding:0 12px!important;
-	font-size:var(--fs-2)
-}
 .stage .mini{
 	bottom:var(--bar-gap)!important
 }
@@ -1741,12 +1709,6 @@ img.ic{
 	color:var(--gold);
 	margin-right:3px;
 	vertical-align:-2px
-}
-#b-cam .ic{
-	width:18px;
-	height:18px;
-	margin-right:6px;
-	vertical-align:-4px
 }
 .more{
 	display:grid;
@@ -3094,7 +3056,7 @@ img.ic{
 }
 /* phones: while the chat is open the view buttons and the hint step back, so the panel has the room it needs */
 @media (max-width:559.98px),(max-height:499.98px){
-	.stage.chat-open .tools,.stage.chat-open #hint{
+	.stage.chat-open #hint{
 		display:none
 	}
 	.chatp .ch-stamps button{
@@ -3329,7 +3291,7 @@ img.ic{
 	gap:8px;
 	z-index:6
 }
-.stage .dock button,.stage .tools button{
+.stage .dock button{
 	min-height:48px;
 	border-radius:var(--r-m);
 	padding:0 16px;
@@ -3338,16 +3300,6 @@ img.ic{
 	background:var(--panel);
 	color:var(--ink);
 	cursor:pointer
-}
-.stage .tools{
-	left:50%!important;
-	right:auto!important;
-	transform:translateX(-50%);
-	bottom:12px!important
-}
-.stage .tools .main2{
-	background:#3f7ae0;
-	border-color:#5a8ff0
 }
 .stage .mini{
 	position:absolute;
@@ -3458,7 +3410,7 @@ img.ic{
 		width:96px;
 		height:96px
 	}
-	.stage .dock button span,.stage .tools button{
+	.stage .dock button span{
 		font-size:var(--fs-2)
 	}
 	.stage .hudL .clock{
@@ -3815,11 +3767,6 @@ dialog h2{
 	color:var(--on-lamp)
 }
 /* すぐ座る: dark text on a lighter blue (was white on #3f7ae0, 3.6:1) */
-.stage .tools .main2{
-	background:#7aa6ff;
-	border-color:#9dbcff;
-	color:#0c1a3a
-}
 #plHere .zone{
 	grid-template-columns:minmax(7em,9em) minmax(0,1fr) max-content
 }
@@ -3839,9 +3786,6 @@ dialog h2{
 @media (pointer:coarse),(max-width:768px){
 	.stage .chip{
 		min-height:var(--hit)
-	}
-	.stage .tools.tools button{
-		min-height:var(--hit)!important
 	}
 	.stage .hudL .fold{
 		min-height:var(--hit)
@@ -3866,9 +3810,6 @@ dialog h2{
 	}
 	.qtabs button,button[data-claim],button[data-del],button[data-rm]{
 		min-height:var(--hit)
-	}
-	#b-back{
-		min-width:var(--hit)
 	}
 	#dur{
 		min-height:var(--hit)
@@ -4764,7 +4705,7 @@ body:has(#coach:not([hidden])) #hint{
 /* ===== Cozy paper UI (2026-12-01): FocusTown / Animal Crossing traits as our own components =====
    tokens: cream paper (--panel/--card), brown ink and edge, a solid "ledge" under every raised thing.
    components: chunky buttons that press down, paper panels with a brown rim, round icon bar, name pills. */
-.btn,.chips button,.qtabs button,.stage .chip,.stage .tools.tools button,.stage .bcard .mu,.stage .hudL .fold,.skins .sk,.items3 .it{
+.btn,.chips button,.qtabs button,.stage .chip,.stage .bcard .mu,.stage .hudL .fold,.skins .sk,.items3 .it{
 	background:var(--card);
 	color:var(--ink);
 	border:2px solid var(--edge);
@@ -4772,7 +4713,7 @@ body:has(#coach:not([hidden])) #hint{
 	font-weight:700;
 	transition:transform var(--t-fast),box-shadow var(--t-fast)
 }
-.btn:active,.chips button:active,.qtabs button:active,.stage .chip:active,.stage .tools.tools button:active,.skins .sk:active{
+.btn:active,.chips button:active,.qtabs button:active,.stage .chip:active,.skins .sk:active{
 	transform:translateY(3px);
 	box-shadow:0 0 0 var(--ledge)
 }
@@ -4817,7 +4758,7 @@ dialog.sheet::backdrop{
 }
 /* the round icon bar */
 /* top chips: place, wallet, friends, tools */
-.stage .chip,.stage .tools.tools button{
+.stage .chip{
 	border-radius:var(--r-pill)
 }
 .stage .chip.wallet{
@@ -4947,12 +4888,6 @@ input:disabled,select:disabled,textarea:disabled{
 	.stage .hudL.min{
 		right:12px
 	}
-	.stage .tools.tools{
-		right:auto!important;
-		left:12px!important;
-		top:64px;
-		justify-items:start
-	}
 }
 /* ---- cuter: stitched edges, pastel icon buttons, a little alarm-clock timer ---- */
 .stage .hudL .card,dialog.sheet{
@@ -5075,11 +5010,6 @@ input:disabled,select:disabled,textarea:disabled{
 	}
 }
 @media (max-width:374.98px){
-	.stage #b-back{
-		width:var(--hit);
-		padding:0;
-		justify-content:center
-	}
 	.stage .hud.tl{
 		gap:var(--space-1)
 	}
@@ -5108,15 +5038,6 @@ input:disabled,select:disabled,textarea:disabled{
 	margin-top:var(--space-2)
 }
 /* camera button: what it is, and small the view it shows now */
-#b-cam span{
-	text-align:start;
-	line-height:var(--lh-tight)
-}
-#b-cam small{
-	display:block;
-	font-size:var(--fs-1);
-	color:var(--soft)
-}
 /* inviting */
 .fr .frwhy{
 	margin:0 0 var(--space-3);
@@ -5376,14 +5297,14 @@ h1,h2,h3,h4{
 p,li{
 	line-height:var(--lh-body)
 }
-.btn,.chips button,.qtabs button,.q .rw button,.qbonus button,.sheet .close,.stage .chip,.stage .tools.tools button{
+.btn,.chips button,.qtabs button,.q .rw button,.qbonus button,.sheet .close,.stage .chip{
 	min-height:40px
 }
 .sheet .close{
 	min-width:40px
 }
 @media (pointer:coarse),(max-width:768px){
-	.btn,.chips button,.qtabs button,.q .rw button,.qbonus button,.sheet .close,.stage .chip,.stage .tools.tools button{
+	.btn,.chips button,.qtabs button,.q .rw button,.qbonus button,.sheet .close,.stage .chip{
 		min-height:var(--hit)
 	}
 	.sheet .close{
@@ -6272,21 +6193,17 @@ dialog.shopd[open]{
 .prof .stats span{
 	color:var(--ink)
 }
-.stage #b-back,.stage #wallet{
+.stage #wallet{
 	flex:none
 }
-.stage .tools.tools button,#b-solo{
+#b-solo{
 	display:inline-flex;
 	align-items:center;
 	gap:6px
 }
-.stage .tools.tools button .ic,#b-solo .ic{
+#b-solo .ic{
 	width:22px;
 	height:22px
-}
-#b-back .ic{
-	width:24px;
-	height:24px
 }
 .stage #placeChip{
 	min-width:0;
@@ -6295,7 +6212,7 @@ dialog.shopd[open]{
 	text-overflow:ellipsis;
 	white-space:nowrap
 }
-.stage.sheet-open #prof,.stage.sheet-open #chatP,.stage.sheet-open #spkP,.stage.sheet-open #hudL,.stage.sheet-open .tools,.stage.sheet-open #mini{
+.stage.sheet-open #prof,.stage.sheet-open #chatP,.stage.sheet-open #spkP,.stage.sheet-open #hudL,.stage.sheet-open #mini{
 	visibility:hidden
 }
 /* ---- a running, folded timer keeps the right corner: the small map of the town, and on phones もちもの in My Home, step to the left corner ---- */
@@ -6479,7 +6396,7 @@ dialog.shopd[open]{
 		padding:0 var(--space-3);
 		font-size:var(--fs-2)
 	}
-	.stage:has(#hudL:not(.min):not([hidden])) .tools,.stage:has(#hudL:not(.min):not([hidden])) #hint,.stage:has(#hudL:not(.min):not([hidden])) #mini{
+	.stage:has(#hudL:not(.min):not([hidden])) #hint,.stage:has(#hudL:not(.min):not([hidden])) #mini{
 		visibility:hidden
 	}
 }
@@ -6746,9 +6663,6 @@ body:not(.inroom) main{
 	width:max-content;
 	max-width:calc(100% - 2*var(--space-2))
 }
-.stage .sessbar #b-stand{
-	flex:none
-}
 #b-sess b{
 	overflow:hidden;
 	text-overflow:ellipsis
@@ -6774,6 +6688,85 @@ body:has(.over>.sheetp:not([hidden]):not(.docked)) .sessbar,.stage:has(:is(#plac
 	color:var(--wax);
 	text-decoration:underline;
 	text-underline-offset:3px
+}
+/* つづきから in the town: the last room, subject and length, one tap */
+.stage .sessbar #b-cont{
+	min-width:0;
+	display:grid;
+	align-content:center;
+	padding-block:var(--space-1);
+	text-align:center;
+	white-space:normal;
+	line-height:var(--lh-tight)
+}
+#b-cont b{
+	font-weight:900
+}
+#b-cont small{
+	font-size:var(--fs-1);
+	color:var(--soft);
+	word-break:keep-all
+}
+#b-cont small span{
+	display:inline-block
+}
+/* the small map of the town stands above this row where both do not fit side by side */
+@media (max-width:600px){
+	.stage:has(#b-cont:not([hidden])) .mini{
+		bottom:calc(var(--bar-gap) + var(--hit-l) + var(--space-3))!important
+	}
+}
+/* the one button for the views of a room: picture and name of the view of now */
+.stage .round.view{
+	width:auto;
+	display:inline-flex;
+	align-items:center;
+	gap:var(--space-1);
+	padding-inline:var(--space-2) var(--space-3);
+	border-radius:var(--r-pill);
+	font-size:var(--fs-2);
+	color:var(--ink)
+}
+/* first visit: one choice over the library, nothing else to press */
+dialog.startd[open]{
+	display:grid;
+	gap:var(--space-3);
+	justify-items:stretch;
+	text-align:center;
+	width:min(420px,calc(100% - 2*var(--space-3)));
+	margin-block:auto var(--space-5)
+}
+dialog.startd :is(h2,p){
+	margin:0
+}
+dialog.startd .main{
+	min-height:var(--hit-l);
+	font-size:var(--fs-5)
+}
+dialog.startd .link{
+	justify-self:center;
+	min-height:var(--hit);
+	padding-inline:var(--space-3);
+	border:0;
+	background:none;
+	color:var(--ink);
+	font:inherit;
+	font-size:var(--fs-3);
+	text-decoration:underline;
+	text-underline-offset:3px;
+	cursor:pointer
+}
+body:has(#startD[open]) :is(.over,.stage .hud,.stage .sessbar){
+	visibility:hidden
+}
+.ch1art{
+	margin-bottom:var(--space-3)
+}
+.ch1art svg{
+	display:block;
+	width:100%;
+	max-height:180px;
+	border-radius:var(--r-m)
 }
 /* the days until the exam on the chip of the town */
 #placeChip .pc-cd{
@@ -6917,7 +6910,7 @@ body:has(.over>.sheetp:not([hidden]):not(.docked)) .sessbar,.stage:has(:is(#plac
 	.menu .go[data-k=run] b{
 		font-size:var(--fs-6)
 	}
-	.stage .chip,.stage .tools.tools button{
+	.stage .chip{
 		min-height:var(--hit)!important
 	}
 	.stage .hudL.run{
@@ -7021,8 +7014,8 @@ body:has(.over>.sheetp:not([hidden]):not(.docked)) .sessbar,.stage:has(:is(#plac
     <div class="mybar act" id="myAct" hidden></div>
     <div class="reward" id="reward" hidden></div>
     <div class="joy" id="joy" hidden><i></i></div>
-    <div class="hud tl"><button type="button" class="chip" id="b-back" aria-label="もどる" hidden><span data-ic="back"></span></button><button type="button" class="chip" id="placeChip"></button><button type="button" class="chip" id="netChip" data-i="netChip" hidden>オフライン</button><button type="button" class="chip wallet" id="wallet"></button></div>
-    <div class="hud tright"><button type="button" class="round" id="b-spk" aria-label="スピーカー（曲と環境音）" aria-expanded="false"><span data-ic="speaker"></span></button><button type="button" class="round" id="b-chat" aria-label="部屋のチャット" aria-expanded="false" hidden><span data-ic="chat"></span><i class="dot" id="chatDot" hidden></i></button></div>
+    <div class="hud tl"><button type="button" class="chip" id="placeChip"></button><button type="button" class="chip" id="netChip" data-i="netChip" hidden>オフライン</button><button type="button" class="chip wallet" id="wallet"></button></div>
+    <div class="hud tright"><button type="button" class="round" id="b-spk" aria-label="スピーカー（曲と環境音）" aria-expanded="false"><span data-ic="speaker"></span></button><button type="button" class="round" id="b-chat" aria-label="部屋のチャット" aria-expanded="false" hidden><span data-ic="chat"></span><i class="dot" id="chatDot" hidden></i></button><button type="button" class="round view" id="b-view" hidden></button></div>
     <section class="chatp" id="chatP" hidden tabindex="-1" aria-label="部屋のチャット"></section>
     <section class="chatp spkp" id="spkP" hidden aria-labelledby="spkH"></section>
     <div class="hudL" id="hudL" hidden></div>
@@ -7037,9 +7030,8 @@ body:has(.over>.sheetp:not([hidden]):not(.docked)) .sessbar,.stage:has(:is(#plac
      <p class="note" id="demoNote" data-i="demoNote"></p>
     </div>
     <div class="dock" id="dock" hidden><button type="button" id="b-home">🏠 <span data-i="homeBtn">ホーム</span></button></div>
-    <div class="sessbar" id="sessBar" hidden><button type="button" class="btn" id="b-sess"></button><button type="button" class="btn" id="b-stand" data-i="leave">席を立つ</button></div>
+    <div class="sessbar" id="sessBar" hidden><button type="button" class="btn" id="b-sess"></button><button type="button" class="btn" id="b-cont" hidden></button></div>
     <div class="tagtip" id="tagTip" hidden aria-hidden="true"></div><canvas class="mini" id="mini" width="300" height="300" hidden></canvas>
-    <div class="tools"><button type="button" id="b-out" data-i="goOut" hidden>外に出る</button><button type="button" id="b-all"><span data-ic="overview"></span><span data-i="viewAll">全体</span></button><button type="button" class="main2" id="b-quick" hidden><span data-ic="sit"></span><span data-i="quickSeat">すぐ座る</span></button><button type="button" id="b-mine"><span data-ic="myseat"></span><span data-i="viewMine">自分の席</span></button><button type="button" id="b-eye" hidden><span data-ic="view"></span><span data-i="viewEye">席からの眺め</span></button><button type="button" id="b-cam" hidden></button></div>
    </div>
    <div class="legend"><span><i style="background:var(--lamp)"></i><span data-i="lgFocus">集中中</span></span><span><i style="background:var(--green)"></i><span data-i="lgBreak">休憩中</span></span><span><i style="background:var(--purple)"></i><span data-i="lgSolo">ひとり札（両隣は空席のまま）</span></span><span><i style="background:#6fae7a;border-radius:2px"></i><span data-i="lgFree">座れる席</span></span></div>
    <details class="list" id="list"><summary data-i="pickList">一覧から席をえらぶ</summary><div id="grids"></div></details>
@@ -7077,6 +7069,7 @@ body:has(.over>.sheetp:not([hidden]):not(.docked)) .sessbar,.stage:has(:is(#plac
 
     </div>
     <p class="msg" id="msg" hidden></p>
+    <button type="button" class="link" id="b-snd" data-i="sndBtn">音楽と環境音</button>
     <button type="button" class="link" id="b-pip" data-i="pipBtn" hidden>小さなタイマーを出す</button>
    </div>
    <div class="card todoBox" id="todoHud"></div>
@@ -7163,6 +7156,7 @@ body:has(.over>.sheetp:not([hidden]):not(.docked)) .sessbar,.stage:has(:is(#plac
    <h3 class="mix-h" data-i="mixH">環境音ミキサー</h3><div class="mix" id="mix"></div>
    <p class="f" data-i="themeLabel" style="margin-top:12px">画面の色</p><div class="theme-pick" id="themePick"></div>
    <label class="f" for="look" data-i="lookLabel" style="margin-top:12px">画面の雰囲気</label><select id="look"><option value="retro" data-i="lookRetro">レトロ（ドット絵のような画面）</option><option value="clear" data-i="lookClear">くっきり</option></select>
+   <label class="f" for="cam" data-i="camL" style="margin-top:var(--space-3)">席からの見え方</label><select id="cam"><option value="auto" data-i="cam_auto">自動</option><option value="eye" data-i="cam_eye">目線</option><option value="shoulder" data-i="cam_shoulder">肩ごし</option><option value="front" data-i="cam_front">正面</option><option value="wide" data-i="cam_wide">ひき</option></select>
    <label class="f" for="quality" data-i="qualL" style="margin-top:var(--space-3)">画質</label><select id="quality" aria-describedby="qualN"><option value="auto" data-i="qualAuto">自動（おすすめ）</option><option value="high" data-i="qualHigh">きれい</option><option value="low" data-i="qualLow">かるい（動きが少なく、電池が長もち）</option></select>
    <p class="note" id="qualN" data-i="qualN">「くっきり」より「レトロ」のほうが電池をつかいません。</p>
    <div class="row" style="margin-top:12px"><label for="react" data-i="react">集中中にほかのアプリを見たら記録する</label><input type="checkbox" class="sw" id="react"></div>
@@ -7186,6 +7180,8 @@ body:has(.over>.sheetp:not([hidden]):not(.docked)) .sessbar,.stage:has(:is(#plac
  </div>
 </section>
 </main>
+<dialog class="sheet startd" id="startD" aria-labelledby="stT"><h2 id="stT" data-i="stT" tabindex="-1" autofocus></h2><p data-i="stP"></p><p class="live" id="stWho" hidden></p>
+ <button type="button" class="btn main" id="stGo" data-i="stGo"></button><button type="button" class="link" id="stWalk" data-i="stWalk"></button></dialog>
 <dialog id="book" aria-labelledby="bookNo"><p id="bookNo"></p><div id="bookArt"></div><p id="bookTxt" aria-live="polite"></p>
  <div class="acts"><button type="button" class="btn" id="bookPrev" data-i="bookPrev">もどる</button><button type="button" class="btn main" id="bookNext"></button></div></dialog>
 <dialog class="sheet" id="quests"><div class="sh"><h2 data-i="qTitle" tabindex="-1" autofocus>ともるのクエスト帳</h2><button type="button" class="close" aria-label="閉じる">✕</button></div><div id="qBody"></div></dialog>
@@ -7253,16 +7249,12 @@ const I18N = {
 		loading: "町を準備しています…",
 		noGL: "この端末では立体表示ができませんでした。下の一覧から席をえらべます。",
 		hint: "ドラッグで移動・ピンチで拡大・席をタップ",
-		viewAll: "全体",
-		viewWalk: "歩く視点",
 		camA: "🎥 {s}",
-		camBtn: "視点",
 		cam_auto: "自動",
 		cam_eye: "目線",
 		cam_shoulder: "肩ごし",
 		cam_front: "正面",
 		cam_wide: "ひき",
-		viewMine: "自分の席",
 		lgFocus: "集中中",
 		lgBreak: "休憩中",
 		lgSolo: "ひとり札（両隣は空席のまま）",
@@ -7629,7 +7621,6 @@ const I18N = {
 		nick: "町での名前",
 		dreamLabel: "あなたの夢（プロフィールに出ます）",
 		dreamPh: "例：第一志望に合格する",
-		viewEye: "席からの眺め",
 		mapCity: "町",
 		mapCitySub: "町を歩く",
 		townSub: "{r}人が{n}か所で勉強中",
@@ -7830,7 +7821,6 @@ const I18N = {
 		unlockedNow: "{name}が開きました！",
 		nextPlace: "次の建物",
 		allOpen: "すべての建物が開いています",
-		quickSeat: "すぐ座る",
 		enterBtn: "入る",
 		roomHint: "椅子を{tap}して座ろう",
 		townHint: "建物を{tap}すると入れます",
@@ -7844,8 +7834,7 @@ const I18N = {
 		ccHair: "髪型",
 		ccHc: "髪の色",
 		ccSkin: "肌の色",
-		ccOk: "この子で町へ",
-		goOut: "外に出る",
+		ccOk: "この子ではじめる",
 		hairs: "ショート|ボブ|ロング|おだんご",
 		ccTab_name: "名前",
 		ccTab_face: "顔",
@@ -8071,15 +8060,12 @@ const I18N = {
 		loading: "Opening the library…",
 		noGL: "3D isn't available on this device. You can pick a seat from the list below.",
 		hint: "Drag to rotate · pinch to zoom · tap a seat",
-		viewAll: "Overview",
-		viewWalk: "Walk view",
 		camA: "🎥 {s}",
 		cam_auto: "Auto",
 		cam_eye: "My eyes",
 		cam_shoulder: "Over shoulder",
 		cam_front: "Face",
 		cam_wide: "Wide",
-		viewMine: "My seat",
 		lgFocus: "Focusing",
 		lgBreak: "On a break",
 		lgSolo: "Solo card (both neighbours kept free)",
@@ -8328,7 +8314,6 @@ const I18N = {
 		nick: "Name shown in the city",
 		dreamLabel: "Your dream (shown on your profile)",
 		dreamPh: "e.g. Get into my first-choice school",
-		viewEye: "View from my seat",
 		mapCity: "Focusfamily",
 		mapCitySub: "Walk around town",
 		townNow: "The town right now",
@@ -8523,7 +8508,6 @@ const I18N = {
 		unlockedNow: "{name} is now open!",
 		nextPlace: "Next building",
 		allOpen: "Every building is open",
-		quickSeat: "Quick seat",
 		enterBtn: "Go in",
 		roomHint: "Tap to walk, then tap a free seat",
 		townHint: "Tap a building name · zoom in close to see yourself and walk",
@@ -8538,7 +8522,6 @@ const I18N = {
 		ccHc: "Hair colour",
 		ccSkin: "Skin tone",
 		ccOk: "Head into town",
-		goOut: "Go outside",
 		hairs: "Short|Bob|Long|Bun",
 		ccTab_name: "Name",
 		ccTab_face: "Face",
@@ -8836,23 +8819,12 @@ const Float = (() => {
 				const a = n.getBoundingClientRect(),
 					p = w.getBoundingClientRect(),
 					o = n.offsetParent.getBoundingClientRect();
-				if (
-					[...st.querySelectorAll(".tools button")].some(e => {
-						const q = e.getBoundingClientRect();
-						return (
-							q.width && q.left < a.right + 4 && q.right > a.left && q.top < a.bottom && q.bottom > a.top
-						);
-					})
-				) {
-					n.style.setProperty("--net-x", "0px");
-					n.style.setProperty("--net-y", p.bottom - o.top + 8 + "px");
-				}
 			}
 		}
 		const S = st.getBoundingClientRect(),
 			sheet = SHEETS.some(open);
 		st.classList.toggle("sheet-open", sheet);
-		const above = [...st.querySelectorAll(".hud.tl .chip,.hud.tright,.tools button")]
+		const above = [...st.querySelectorAll(".hud.tl .chip,.hud.tright")]
 				.filter(e => shown(e) && e.offsetParent && getComputedStyle(e).visibility !== "hidden")
 				.map(box),
 			below = ["menu", "sessBar", "dock", "myBar"]
@@ -10272,7 +10244,7 @@ const Slot = {
 						..."menu sessBar dock mini myBar myAct joy coach hudL prof chatP spkP drawer bcard places friends reward ask"
 							.split(" ")
 							.map($),
-						...$("stage").querySelectorAll(".hud.tl .chip,.hud.tright,.tools button")
+						...$("stage").querySelectorAll(".hud.tl .chip,.hud.tright")
 					]
 				: document.querySelectorAll(
 						`#menu,.sheetp :is(${press}),#stage :is(#sessBar,#mini,#dock,:is(${press}):not(.tag))`
@@ -10688,6 +10660,7 @@ function showNext() {
 		.join("・");
 	el.innerHTML = `<button type="button" class="x" id="rwX" aria-label="${esc(t("done"))}">✕</button><div class="rbody" tabindex="-1"><p class="rq">${esc(t("nxTitle"))}</p><p class="rt">${esc(t("nxAsk"))}</p><p class="rs">${esc(t("nxSame", {x: same}))}</p></div><div class="rfoot"><div class="racts"><button type="button" class="btn main" id="rwAgain">${esc(t("rwAgain"))}</button><button type="button" class="btn" id="rwRest">${esc(t("nxLater"))}</button></div></div>`;
 	el.classList.add("next");
+	Ch1.yield();
 	el.hidden = false;
 	rewardWire(el);
 }
@@ -10695,7 +10668,10 @@ function rewardWire(el) {
 	const shut = () => {
 		el.hidden = true;
 	};
-	$("rwX").onclick = $("rwRest").onclick = shut;
+	$("rwX").onclick = $("rwRest").onclick = () => {
+		shut();
+		Ch1.offer();
+	};
 	if ($("rwExam"))
 		$("rwExam").onclick = () => {
 			shut();
@@ -11228,6 +11204,8 @@ $("b-watch").onclick = () => {
 	saveS();
 	renderTimer();
 };
+$("b-cont").onclick = () => Bar.cont();
+$("b-snd").onclick = () => Speaker.show();
 $("b-sess").onclick = () => (S.phase === "idle" ? Bar.sheet() : window.setFold?.(false));
 $("b-setBack").onclick = () => {
 	setupOpen = false;
@@ -12020,16 +11998,29 @@ function seating() {
 		}
 	}
 }
-/* a free seat, by the window now and then; -1 when the room is full */
+/* a free seat for whoever does not choose one: at a long table, so that others who study are in view, and near the real people who are here (not elbow to elbow when there is a choice).
+   Booths and single seats stay for those who choose them. -1 when the room is full */
 function freeSeat() {
 	if (!inRoom()) return -1;
 	seating();
-	const free = [...SEATS.keys()].filter(i => fits(i, P.solo));
-	const pool = free.length ? free : [...SEATS.keys()].filter(i => fits(i, false));
-	if (!pool.length) return -1;
-	if (!free.length) P.solo = false;
-	const win = pool.filter(i => SEATS[i].zone !== "hall"),
-		use = win.length && Math.random() < 0.5 ? win : pool;
+	const all = [...SEATS.keys()];
+	let pool = all.filter(i => fits(i, P.solo));
+	if (!pool.length) {
+		pool = all.filter(i => fits(i, false));
+		if (!pool.length) return -1;
+		P.solo = false;
+	}
+	const table = i => SEATS.filter(s => s.grp[0] === SEATS[i].grp[0] && s.grp[1] === SEATS[i].grp[1]).length,
+		big = Math.min(4, Math.max(...pool.map(table))),
+		real = all.filter(i => occ[i]?.kind === "tab"),
+		score = i =>
+			Math.min(
+				3,
+				real.filter(j => Math.hypot(SEATS[j].x - SEATS[i].x, SEATS[j].z - SEATS[i].z) < 4.5).length
+			) - (SEATS[i].nb.some(j => real.includes(j)) ? 0.5 : 0);
+	pool = pool.filter(i => table(i) >= big);
+	const top = Math.max(...pool.map(score)),
+		use = pool.filter(i => score(i) === top);
 	return use[Math.floor(Math.random() * use.length)];
 }
 function autoSeat() {
@@ -12119,8 +12110,7 @@ $("b-sit").onclick = () => sit(sel);
 $("b-auto").onclick = () => {
 	autoSeat();
 };
-$("b-leave").onclick = whereTo;
-$("b-stand").onclick = () => (P.mine ? homeSit(false) : whereTo());
+$("b-leave").onclick = () => (P.mine ? homeSit(false) : whereTo());
 $("b-solo").onclick = toggleSolo;
 function closeCard() {
 	Friends.answered();
@@ -12360,17 +12350,10 @@ function openPlaces(v = $("places").hidden) {
 	if (v) el.scrollTop = 0;
 }
 $("b-home").onclick = () => goPlace("my");
-$("b-back").onclick = () => {
-	closeCard();
-	goPlace("city");
-};
 $("placeChip").onclick = () => openPlaces();
 $("b-town").onclick = () => {
 	$("places").hidden = true;
 	Bar.town();
-};
-$("b-quick").onclick = () => {
-	autoSeat();
 };
 /* the 3D view fills the screen: the seat card and timer float over it, the lists of people and seats stand in the sheet of places */
 {
@@ -12887,8 +12870,18 @@ function timerVis() {
 	}
 	/* above the bar: before a session what will start and the way up; in a pause or a break, where the timer is folded away, the way to its buttons */
 	const rest = (S.phase === "paused" || S.phase === "break") && $("hudL").classList.contains("min");
-	$("sessBar").hidden = !((seated && S.phase === "idle" && !setupOpen) || rest);
-	$("b-stand").hidden = rest;
+	const room = !P.city && !P.mine,
+		last = P.city && S.phase === "idle" ? Bar.last() : "";
+	$("b-sess").hidden = !((seated && S.phase === "idle" && !setupOpen) || rest);
+	$("b-cont").hidden = !last;
+	$("sessBar").hidden = $("b-sess").hidden && !last;
+	if (last && $("b-cont").dataset.x !== last) {
+		$("b-cont").dataset.x = last;
+		$("b-cont").innerHTML = `<b>${esc(t("nvCont"))}</b><small>${phrases(last, /(?<=・)/)}</small>`;
+	}
+	/* in a study room only the place, the chat and the view stay at the top: the points stand in the town, the music is under その他 and in the timer sheet */
+	$("b-spk").hidden = room;
+	$("b-view").hidden = !room || !!No3D.why;
 	const w = P.mine ? null : P.city ? whoTown() : who(P.map),
 		up = P.city ? nextExam() : null;
 	$("placeChip").innerHTML =
@@ -12904,7 +12897,6 @@ function timerVis() {
 		$("b-sess").setAttribute("aria-label", say);
 		$("b-sess").innerHTML = `<b>${esc(what)}</b><span>${esc(t(idle ? "nvChange" : "nvPanel"))}</span>`;
 	}
-	$("b-back").hidden = !!P.city;
 	$("dock").hidden = $("mini").hidden = !P.city;
 	/* the list of places closes when the place changes; it used to close at every tick of a running timer, so 場所 did nothing in a session */
 	const at = P.city ? "city" : P.mine ? "my" : P.map;
@@ -12921,7 +12913,7 @@ function renderPanel() {
 	/* without the 3D picture the list of seats stands on the screen itself */
 	const lists = !$("places").hidden || !!No3D.why;
 	listsOld = !lists;
-	$("seatname").parentElement.hidden = !!(P.city || P.mine);
+	$("seatname").parentElement.hidden = !!P.city || (!!P.mine && !P.homeSit);
 	document.querySelector(".legend").hidden = $("list").hidden = !!(P.city || P.mine);
 	if (P.city && !lists) {
 		timerVis();
@@ -12944,7 +12936,10 @@ function renderPanel() {
 	}
 	if (lists) renderLists();
 	const o = sel >= 0 ? occ[sel] : null;
-	if (sel < 0) {
+	if (P.mine) {
+		$("seatname").textContent = t("hmDesk");
+		$("seatst").textContent = "";
+	} else if (sel < 0) {
 		$("seatname").textContent = t("pickSeat");
 		$("seatst").textContent = t("pickSeatSub");
 	} else {
@@ -12959,9 +12954,9 @@ function renderPanel() {
 					? `${esc(o.name)} ${smpMark()}`
 					: `${esc(o.name)}（${esc(o.kind === "tab" ? t("member") : t("sample"))}）・${esc(o.task || "")}・${esc(o.phase === "focus" ? (o.since ? t("focusFor", {m: Math.max(1, Math.floor((now() - o.since) / 60e3))}) : t("phFocus")) : o.phase === "break" ? t("onBreak") : t("idle"))}${o.solo ? ` <span class="solo">${esc(t("soloTag"))}</span>` : ""}`;
 	}
-	$("b-sit").hidden = !(sel >= 0 && !o && !blocked.has(sel));
-	$("b-auto").hidden = P.seat >= 0;
-	$("b-leave").hidden = P.seat < 0;
+	$("b-sit").hidden = !!P.mine || !(sel >= 0 && !o && !blocked.has(sel));
+	$("b-auto").hidden = !!P.mine || P.seat >= 0;
+	$("b-leave").hidden = P.mine ? !P.homeSit : P.seat < 0;
 	$("b-solo").hidden = P.seat < 0 || !SEATS[P.seat].nb.length;
 	$("b-solo").innerHTML = ic("solo") + esc(P.solo ? t("soloOff") : t("soloOn"));
 	timerVis();
@@ -13088,7 +13083,7 @@ function renderAkari() {
 		saveP();
 	}
 	for (const k in show) $(k).parentElement.hidden = !show[k];
-	w.hidden = !Object.values(show).some(Boolean);
+	w.hidden = (!P.city && !P.mine) || !Object.values(show).some(Boolean);
 	rollTo($("wSt"), st);
 	rollTo($("wAk"), MC.akari);
 	rollTo($("wCo"), MC.coins || 0);
@@ -13957,7 +13952,9 @@ const Friends = {
 			!$("travel").hidden ||
 			$("loading") ||
 			S.phase !== "idle" ||
-			!P.city ||
+			P.mine ||
+			setupOpen ||
+			Start.due() ||
 			document.querySelector("dialog[open]") ||
 			["bcard", "places", "friends", "drawer", "reward"].some(isUp)
 		)
@@ -14568,6 +14565,7 @@ const Groups = {
 	/* ?g=CODE invite links: ask once, after the friends system is ready */
 	/* the town may still be closing cards while it loads, so the question is shown again until it is answered (at most 5 times) */
 	async invite(n = 0) {
+		if (Start.due() || RUN(S.phase)) return void setTimeout(() => this.invite(n), 5000);
 		const c = n ? this.pend : store.get("ginvite", "");
 		if (!c) return;
 		if (!n) {
@@ -14829,6 +14827,13 @@ function updateMenu() {
 /* ---------- the one bottom bar: 町 / きろく / はじめる / 友だち / その他, the same on the 3D town, in every room and on every page ----------
    The middle button is the next step of whoever looks at it: はじめる, the running time, 再開する after a pause, つづける in a break. */
 Object.assign(I18N.ja, {
+	nvCont: "つづきから",
+	hmDesk: "マイホームの机",
+	sndBtn: "音楽と環境音",
+	vwSeat: "席",
+	vwAll: "全体",
+	vwWalk: "歩く",
+	vwSay: "部屋の見え方：{a}。おすと「{b}」にかわります",
 	nvTown: "町",
 	nvOut: "町へ出る",
 	nvYours: "あなたの町",
@@ -14860,8 +14865,10 @@ const HELP = [
 	[
 		"timer",
 		"はじめる",
-		"下のまん中の「はじめる」をおすと、いちばん最近の部屋の席に座ります。もう一度おすと、タイマーがはじまります。"
+		"下のまん中の「はじめる」をおすと、いちばん最近の部屋の席に座ります。もう一度おすと、タイマーがはじまります。町で「つづきから」をおすと、前と同じ部屋・科目・時間ですぐにはじまります。"
 	],
+	["sit", "席を立つ", "「かえる」をおすと出る画面のいちばん下か、自分の名札から立てます。"],
+	["overview", "部屋の見え方", "部屋の右上のボタンをおすたびに、席・全体・歩く、とかわります。"],
 	["view", "一時停止・おわる", "タイマーが動いているときは、下のまん中の時間をおします。"],
 	[
 		"places",
@@ -14889,6 +14896,19 @@ const Bar = {
 			: [$("subj").selectedOptions[0]?.text, S.mode ? t("min", {n: target()}) : t("mWatch")]
 					.filter(Boolean)
 					.join("・"),
+	/* what つづきから in the town will do: 中央図書館・英語・25分. Nothing before the first seat */
+	last() {
+		const id = sessions.length || P.lastRoom ? lastRoom() : "";
+		return id ? t(MAPS[id].name) + "・" + this.plan() : "";
+	},
+	/* つづきから: the last room, subject and length, running with this one tap */
+	async cont() {
+		if (switching) return;
+		this.shut();
+		$("places").hidden = true;
+		if (!$("bcard").hidden) closeCard();
+		if (await takeSeat(lastRoom())) begin();
+	},
 	/* closes what lies over the page; the docked list of friends of a PC stays */
 	shut(but) {
 		for (const id of ["drawer", "friends"])
@@ -15998,6 +16018,7 @@ function showReward(m, gain, sn, note) {
 		(first ? `<p class="rwhy">${esc(t("rwAkari"))}</p>` : "") +
 		(closetNew ? `<p class="rwhy">${esc(t("rwCloset"))}</p>` : "");
 	closetNew = false;
+	if (first && !P.read?.[1]) P.ch1 = 1;
 	if (first || ask) {
 		P.akTold = true;
 		if (ask) P.examAsk = (P.examAsk || 0) + 1;
@@ -16011,6 +16032,7 @@ function showReward(m, gain, sn, note) {
 	/* the card stays until the student closes it (✕, the second button, Esc) or starts the next session */
 	offer?.offer(el);
 	$("places").hidden = true;
+	Ch1.yield();
 	el.hidden = false;
 	rewardWire(el);
 }
@@ -16117,7 +16139,7 @@ function renderProf() {
     <div class="box"><p>${esc(t("pfTask"))}</p><div>${v(p.task)}</div></div>
     <div class="box"><p>${esc(t("pfMusic"))}</p><div>${mu && mu !== "off" ? "♪ " + esc(t("st_" + mu)) : esc(t("musicOff"))}</div></div>
     ${me && P.goal ? `<div class="box"><p>${esc(t("ccGoal"))}</p><div>${esc(t("goal_" + P.goal))}</div></div>` : ""}<div class="box dream"><p>${esc(t("pfDream"))}</p><div>${dream ? esc(quote(dream)) : esc(me ? t("pfMyDream") : t("pfNoDream"))}</div></div>
-    <div class="stats"><div><b>${v(st.streak)}</b><span>${esc(t("pfStreak"))}</span></div><div><b>${v(st.hours)}${st.hours != null ? esc(t("unitH")) : ""}</b><span>${esc(t("pfHours"))}</span></div><div><b>${v(st.sess)}</b><span>${esc(t("pfSess"))}</span></div></div>${acts}`);
+    <div class="stats"><div><b>${v(st.streak)}</b><span>${esc(t("pfStreak"))}</span></div><div><b>${v(st.hours)}${st.hours != null ? esc(t("unitH")) : ""}</b><span>${esc(t("pfHours"))}</span></div><div><b>${v(st.sess)}</b><span>${esc(t("pfSess"))}</span></div></div>${acts}${me ? `<div class="pacts"><button type="button" class="sb2" data-pa="stand">${esc(t("leave"))}</button></div>` : ""}`);
 }
 $("prof").addEventListener("click", async e => {
 	if (e.target.closest(".x")) {
@@ -16128,6 +16150,7 @@ $("prof").addEventListener("click", async e => {
 	}
 	const b = e.target.closest("[data-pa]");
 	if (!b) return;
+	if (b.dataset.pa === "stand") return whereTo();
 	b.disabled = true;
 	if (b.dataset.pa === "add") await Friends.request(b.dataset.h);
 	else if (b.dataset.pa === "name") {
@@ -19509,18 +19532,7 @@ async function buildScene() {
 		else if (eyeOn) eyeCam();
 		$("b-chat").hidden = OUT;
 		if (OUT) Chat.close();
-		$("b-out").hidden = true;
-		$("b-all").hidden = OUT;
-		$("b-quick").hidden = OUT || P.seat >= 0;
-		$("b-eye").hidden = OUT || eyeOn || P.seat < 0;
-		$("b-mine").hidden = OUT || eyeOn || P.seat < 0;
-		{
-			const cb = $("b-cam");
-			cb.hidden = !eyeOn;
-			if (eyeOn)
-				cb.innerHTML =
-					ic("camera") + `<span>${esc(t("camBtn"))}<small>${esc(t("cam_" + cam))}</small></span>`;
-		}
+		viewBtn();
 		request();
 	};
 	/* finishing touches: soft shadows from the sun only for furniture and people, bloom around the lights */
@@ -19653,7 +19665,10 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 			if (eyeOn && cam !== "eye") return;
 			if (p.kind === "me") {
 				if (!eyeOn) list.push({d: -1, i, p});
-			} else if ((p.kind === "tab" && !planOn) || (planOn ? i === sel : eyeOn ? d < 11 : d < 15 || i === sel))
+			} else if (
+				(p.kind === "tab" && !planOn) ||
+				(planOn ? i === sel || Friends.ids.has(p.id) : eyeOn ? d < 11 : d < 15 || i === sel)
+			)
 				list.push({d: i === sel ? -0.5 : p.kind === "tab" ? -0.4 + d / 1000 : d, i, p});
 		});
 		list.sort((a, b) => a.d - b.d);
@@ -19706,7 +19721,7 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 			safe = {w, h, top: 8, end: h - 8, solid: []};
 			if (see($("menu"))) safe.end = Math.min(safe.end, box($("menu")).t);
 			for (const e of stage.querySelectorAll(
-				".hud.tl .chip,.hud.tright .round,.tools button,#mini,#sessBar,#dock,#myBar,#coach,#hudL,#prof,#chatP,#spkP"
+				".hud.tl .chip,.hud.tright .round,#mini,#sessBar,#dock,#myBar,#coach,#hudL,#prof,#chatP,#spkP"
 			))
 				if (see(e)) safe.solid.push(box(e));
 			return safe;
@@ -20497,9 +20512,10 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 	};
 	const autoT = setInterval(autoNext, 22000);
 	bin.push(() => clearInterval(autoT));
-	$("b-cam").onclick = () => {
-		cam = CAMS[(CAMS.indexOf(cam) + 1) % CAMS.length];
-		store.set("cam", cam);
+	/* せってい → 席からの見え方 */
+	Map3D.setCam = k => {
+		if (!CAMS.includes(k)) return;
+		cam = k;
 		glide = null;
 		ai = 0;
 		yaw = 0;
@@ -20595,6 +20611,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 					? 50
 					: 38;
 		camera.updateProjectionMatrix();
+		if (planOn) planFit();
 		aimFirst();
 		request("resize");
 	};
@@ -20763,12 +20780,42 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		rise(i, 8, 2200);
 	};
 	Map3D.glowUp = i => rise(i, 3, 1400);
-	$("b-out").onclick = () =>
-		goPlace(
-			"city"
-		); /* "Overview" = a floor plan seen straight from above; "Walk view" brings the usual angle back */
+	/* 全体: the floor plan, seen straight from above. The room is turned so that it fills the free part of the screen (between the chips and the bar) best: on a phone its long side runs down the screen */
 	let planOn = false,
 		saved = null;
+	/* the part of the screen between the chips and the bar */
+	const planFree = () => {
+		const y0 = stage.getBoundingClientRect().top,
+			at = (sel, k) =>
+				[...document.querySelectorAll(sel)]
+					.filter(e => e.getClientRects().length)
+					.map(e => e.getBoundingClientRect()[k] - y0);
+		return {
+			top: Math.max(0, ...at("#stage .hud.tl .chip,#stage .hud.tright .round", "bottom")) + 8,
+			end: Math.min(stage.clientHeight, ...at("#menu,#sessBar", "top")) - 8
+		};
+	};
+	const planFit = () => {
+		const w = stage.clientWidth,
+			h = stage.clientHeight,
+			{top, end} = planFree(),
+			free = Math.max(120, end - top),
+			hx = lim[0] + 1.4,
+			hz = lim[1] + 1.4,
+			tan = Math.tan((camera.fov * Math.PI) / 360),
+			/* the height at which this much (half the width, half the depth) fits; the walls are cut at 2.3 m and stand nearer to the lens than the floor */
+			up = (a, b) => Math.max((b * h) / (free * tan), (a * h) / ((w - 16) * tan)) + 2.3,
+			turn = up(hz, hx) < up(hx, hz) ? Math.PI / 2 : 0,
+			H = turn ? up(hz, hx) : up(hx, hz),
+			down = ((h - top - end) / h) * H * tan;
+		controls.minAzimuthAngle = controls.maxAzimuthAngle = turn;
+		controls.maxDistance = H * 1.3;
+		controls.target.set(Math.sin(turn) * down, 0, Math.cos(turn) * down);
+		camera.position
+			.copy(controls.target)
+			.add(new THREE.Vector3(Math.sin(turn) * 0.001, H, Math.cos(turn) * 0.001));
+		controls.update();
+	};
 	const plan = on => {
 		if (OUT || on === planOn) return;
 		planOn = on;
@@ -20784,18 +20831,11 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 				],
 				fog: scene.fog
 			};
-			const fov = (camera.fov * Math.PI) / 360,
-				asp = camera.aspect || 1,
-				H = Math.max(lim[1] / Math.tan(fov), lim[0] / (Math.tan(fov) * asp)) * 1.3 + 3;
 			renderer.clippingPlanes = [new THREE.Plane(new THREE.Vector3(0, -1, 0), 2.3)];
 			controls.minPolarAngle = controls.maxPolarAngle = 0;
-			controls.minAzimuthAngle = controls.maxAzimuthAngle = 0;
-			controls.maxDistance = H * 1.3;
 			controls.enableRotate = false;
 			scene.fog = null;
-			camera.position.set(0, H, 0.001);
-			controls.target.set(0, 0, 0);
-			controls.update();
+			planFit();
 		} else {
 			renderer.clippingPlanes = [];
 			const a = saved.a;
@@ -20810,28 +20850,56 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			scene.fog = saved.fog;
 			home();
 		}
-		$("b-all").innerHTML = ic("overview") + esc(t(on ? "viewWalk" : "viewAll"));
-		$("b-all").setAttribute("aria-pressed", String(on));
+		viewBtn();
 		request();
 	};
-	Map3D.plan = plan;
-	$("b-all").innerHTML = ic("overview") + esc(t("viewAll"));
-	$("b-all").setAttribute("aria-pressed", "false");
-	$("b-all").onclick = () => {
-		if (eyeOn) {
-			Map3D.wantEye = false;
-			Map3D.setEye(false);
-		}
-		plan(!planOn);
+	/* one button for the three views of a room. It shows the view of now; without a seat there are two */
+	const VIEW = {seat: ["myseat", "vwSeat"], all: ["overview", "vwAll"], walk: ["view", "vwWalk"]},
+		viewNow = () => (eyeOn ? "seat" : planOn ? "all" : "walk"),
+		viewNext = () => {
+			const L = P.seat >= 0 ? ["seat", "all", "walk"] : ["walk", "all"];
+			return L[(L.indexOf(viewNow()) + 1) % L.length];
+		};
+	function viewBtn() {
+		if (OUT) return;
+		const b = $("b-view"),
+			k = viewNow(),
+			say = t("vwSay", {a: t(VIEW[k][1]), b: t(VIEW[viewNext()][1])});
+		if (b.getAttribute("aria-label") === say) return;
+		b.setAttribute("aria-label", say);
+		b.dataset.v = k;
+		b.innerHTML = ic(VIEW[k][0]) + `<b>${esc(t(VIEW[k][1]))}</b>`;
+	}
+	Map3D.setView = k => {
+		if (OUT) return;
+		Map3D.wantEye = k === "seat";
+		if (k === "seat") return Map3D.setEye(true);
+		if (eyeOn) Map3D.setEye(false);
+		plan(k === "all");
+		if (k === "walk" && P.seat >= 0) Map3D.focus(P.seat);
+		viewBtn();
 	};
-	$("b-eye").onclick = () => {
-		Map3D.wantEye = true;
-		Map3D.setEye(true);
-	};
-	$("b-mine").onclick = () => {
-		if (P.seat >= 0) Map3D.focus(P.seat);
-		else autoSeat();
-	};
+	$("b-view").onclick = () => Map3D.setView(viewNext());
+	/* tools/navtest.mjs: where the corners of the room lie on the screen, and the part of it that is free */
+	if (window.__ff)
+		Map3D.planBox = () => {
+			const at = [-1, 1].flatMap(i =>
+					[-1, 1].map(j => new THREE.Vector3(i * (lim[0] + 1), 0, j * (lim[1] + 1)).project(camera))
+				),
+				w = stage.clientWidth,
+				h = stage.clientHeight,
+				xs = at.map(q => ((q.x + 1) / 2) * w),
+				ys = at.map(q => ((1 - q.y) / 2) * h);
+			return {
+				x0: Math.min(...xs),
+				x1: Math.max(...xs),
+				y0: Math.min(...ys),
+				y1: Math.max(...ys),
+				w,
+				h,
+				...planFree()
+			};
+		};
 	if (CITY) home();
 	Map3D.lowPower = () => draw3D();
 	/* town: soft smoke from the café chimney */
@@ -20926,10 +20994,10 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 	track3D(performance.now() - t00);
 	setTimeout(() => {
 		Friends.invited1();
+		Ch1.offer();
 		Hint.show();
 	}, 60);
-	if (!OUT && P.seat >= 0 && (S.phase === "focus" || S.phase === "exam") && Map3D.wantEye !== false)
-		Map3D.setEye(true);
+	if (!OUT && P.seat >= 0 && Map3D.wantEye !== false) Map3D.setEye(true);
 	/* ---------- My City: a little island you decorate with what you earned ---------- */
 	function myCity() {
 		scene.background = new THREE.Color("#22305a");
@@ -24956,6 +25024,7 @@ function renderPrefs() {
 	$("ana").checked = P.ana;
 	$("tester").value = P.tester;
 	$("quality").value = P.q;
+	$("cam").value = store.get("cam", "auto");
 	$("chatOn").checked = !P.chatOff;
 	$("strict").checked = !!P.strict;
 	$("look").value = P.look || "retro";
@@ -24983,6 +25052,11 @@ function renderPrefs() {
 		.join("");
 	Backup.card();
 }
+Object.assign(I18N.ja, {camL: "席からの見え方"});
+$("cam").onchange = e => {
+	store.set("cam", e.target.value);
+	Map3D.setCam?.(e.target.value);
+};
 const subjChanged = () => {
 	saveP();
 	renderPrefs();
@@ -26149,7 +26223,7 @@ const sceneSVG = k => {
 	return `<svg viewBox="0 0 400 240" role="img" aria-hidden="true">${S[k]}</svg>`;
 };
 const CHAPTERS = [
-	[0, "c1"],
+	[1, "c1"],
 	[180, "c2"],
 	[480, "c3"],
 	[900, "c4"],
@@ -26305,6 +26379,52 @@ const BOOK = {
 		]
 	]
 };
+/* the first chapter is the present for the first session. It never stands on the reward card itself: it is offered once that card is closed, and until it was answered; later it waits under 物語 */
+Object.assign(I18N.ja, {
+	chFirst: "はじめての集中のあとに読めます",
+	s1T: "物語の第1章がひらきました",
+	s1P: "はじめての集中のごほうびです。「{c}」を、いま読みますか？",
+	s1Go: "読む",
+	s1No: "あとで"
+});
+const Ch1 = {
+	/* 1: earned, 2: answered */
+	offer() {
+		if (
+			P.ch1 !== 1 ||
+			switching ||
+			curView !== "room" ||
+			!["idle", "break"].includes(S.phase) ||
+			!$("reward").hidden ||
+			!$("bcard").hidden ||
+			document.querySelector("dialog[open]")
+		)
+			return;
+		if (P.read?.[1]) return this.done();
+		const c = $("bcard");
+		c.className = "bcard mid ch1";
+		c.dataset.k = "";
+		c.innerHTML = `<button type="button" class="x" aria-label="閉じる">✕</button><div class="ch1art">${sceneSVG("tomoru")}</div><h3>${esc(t("s1T"))}</h3><p>${esc(t("s1P", {c: t("c1")}))}</p><div class="acts"><button type="button" class="btn" data-w="read">${esc(t("s1Go"))}</button><button type="button" class="btn" data-w="later">${esc(t("s1No"))}</button></div>`;
+		c.hidden = false;
+		const shut = () => {
+			this.done();
+			closeCard();
+		};
+		c.querySelector(".x").onclick = c.querySelector("[data-w=later]").onclick = shut;
+		c.querySelector("[data-w=read]").onclick = () => {
+			shut();
+			openBook(1);
+		};
+	},
+	done() {
+		P.ch1 = 2;
+		saveP();
+	},
+	/* the card of the next session comes instead */
+	yield() {
+		if ($("bcard").classList.contains("ch1")) $("bcard").hidden = true;
+	}
+};
 let bookCh = 1,
 	bookPg = 0;
 function openBook(ch) {
@@ -26365,9 +26485,9 @@ function renderStory() {
 	const next = CHAPTERS.findIndex(([need]) => m < need);
 	$("chapters").innerHTML = CHAPTERS.map(([need, key], i) => {
 		const n = i + 1,
-			open = m >= need,
+			open = m >= need || !!P.read?.[n],
 			has = !!BOOK[n];
-		return `<li class="${open ? "" : "lock"}"><span class="cn">${esc(t("chNo", {n}))}</span><span class="ct">${esc(open ? t(key) : t("chLocked"))}<small>${esc(open ? (has ? (P.read?.[n] ? t("chRead") : t("chNew")) : t("chSoon")) : i === next ? t("chLeft", {left: hm(need - m)}) : t("farOff"))}</small>${i === next ? `<span class="ubar"><i style="width:${Math.round((100 * (m - (CHAPTERS[i - 1]?.[0] || 0))) / (need - (CHAPTERS[i - 1]?.[0] || 0)))}%"></i></span>` : ""}</span>${open && has ? `<button type="button" class="btn" data-ch="${n}">${esc(t("chOpen"))}</button>` : ""}</li>`;
+		return `<li class="${open ? "" : "lock"}"><span class="cn">${esc(t("chNo", {n}))}</span><span class="ct">${esc(open ? t(key) : t("chLocked"))}<small>${esc(open ? (has ? (P.read?.[n] ? t("chRead") : t("chNew")) : t("chSoon")) : i === next ? (i ? t("chLeft", {left: hm(need - m)}) : t("chFirst")) : t("farOff"))}</small>${i === next ? `<span class="ubar"><i style="width:${Math.round((100 * (m - (CHAPTERS[i - 1]?.[0] || 0))) / (need - (CHAPTERS[i - 1]?.[0] || 0)))}%"></i></span>` : ""}</span>${open && has ? `<button type="button" class="btn" data-ch="${n}">${esc(t("chOpen"))}</button>` : ""}</li>`;
 	}).join("");
 }
 $("chapters").onclick = e => {
@@ -26474,7 +26594,7 @@ Object.assign(I18N.ja, {
 	coachPick: "「中央図書館」をえらぼう",
 	coachOther: "はじめは「中央図書館」に入ってみよう",
 	coachGo: "「入る」を押そう",
-	coachSit: "空いている椅子を{tap}するか、「すぐ座る」を押そう",
+	coachSit: "「はじめる」を押すと、空いている席に座ります",
 	coachSet: "「はじめる」を押すと、25分の集中がはじまります",
 	coachStart: "時間を決めて、「はじめる」を押そう",
 	coachTest: "「はじめる」を押すと、定期テストの練習がはじまります"
@@ -26498,7 +26618,7 @@ const Coach = {
 		coachPick: () => openCard(Coach.GOAL),
 		coachOther: () => openCard(Coach.GOAL),
 		coachGo: () => $("bcard").querySelector(".go")?.click(),
-		coachSit: () => autoSeat(),
+		coachSit: () => Bar.go(),
 		coachSet: () => Bar.go()
 	},
 	/* the step that fits what is on screen right now; null when the coach has nothing to say */
@@ -26580,14 +26700,7 @@ const Coach = {
 		let h = el.offsetHeight;
 		const floor = (l, r) => {
 			let y = S0.bottom - edge;
-			for (const e of [
-				$("menu"),
-				$("sessBar"),
-				$("dock"),
-				$("mini"),
-				$("myBar"),
-				...st.querySelectorAll(".tools button")
-			]) {
+			for (const e of [$("menu"), $("sessBar"), $("dock"), $("mini"), $("myBar")]) {
 				if (!vis(e)) continue;
 				const b = box(e);
 				if (b.top > S0.top + S0.height / 2 && Math.min(b.right, r) - Math.max(b.left, l) > 0)
@@ -27134,10 +27247,48 @@ $("ccOk").onclick = async () => {
 	changed();
 	const f = ccAfter;
 	ccAfter = null;
+	if (!f) Start.show();
 	if (f) f();
 	else if (started3D) await draw3D(); /* also stops a town that is still being built with the old look */
 };
 $("ccOk").addEventListener("click", () => guardText("nick"));
+/* ---------- first visit, after the character: one choice. まず25分やってみる sits down at a long table of the library and starts at once; 町を歩いてみる is the walk with the coach.
+   The library is built behind the character card, so the first session needs one load only. ---------- */
+Object.assign(I18N.ja, {
+	stT: "中央図書館の席が、あいています",
+	stP: "長いテーブルの席に座って、すぐに25分の集中をはじめます。とちゅうでおわっても、1分から記録にのこります。",
+	stWho: "いま{r}人が勉強しています",
+	stGo: "まず25分やってみる",
+	stWalk: "町を歩いてみる",
+	loadRoom: "部屋を準備しています…"
+});
+const Start = {
+	/* on the first day only, before anything was chosen, walked or studied */
+	due: () => !P.startSeen && !P.onboarded && !sessions.length && P.seat < 0 && S.phase === "idle",
+	show() {
+		if (!this.due() || $("startD").open) return;
+		const {r} = who("grand");
+		$("stWho").hidden = !r;
+		$("stWho").textContent = "● " + t("stWho", {r});
+		$("startD").showModal();
+	},
+	done(way) {
+		P.startSeen = true;
+		saveP();
+		$("startD").close();
+		track("first_way", {way});
+	}
+};
+$("startD").addEventListener("cancel", e => e.preventDefault());
+$("stGo").onclick = async () => {
+	Start.done("focus");
+	S.mode = 25;
+	if (await takeSeat("grand")) begin();
+};
+$("stWalk").onclick = () => {
+	Start.done("walk");
+	goPlace("city");
+};
 /* ================= routing & boot ================= */
 let curView = "room";
 const VIEWS = ["room", "log", "exam", "story", "prefs"];
@@ -27272,11 +27423,20 @@ const NavBack = (() => {
 	later();
 	return {top};
 })();
-if (P.seat < 0 && !P.city) {
+if (Start.due()) {
+	P.city = P.mine = false;
+	if (P.map !== "grand") {
+		P.map = "grand";
+		P.seat = -1;
+		setSeats(P.map);
+	}
+	saveP();
+} else if (P.seat < 0 && !P.city) {
 	P.city = true;
 	P.mine = false;
 	saveP();
 }
+if (!P.city) $("loading").dataset.i = "loadRoom";
 applyI18n();
 renderMaps();
 renderSubjSelect();
@@ -27392,6 +27552,7 @@ loop();
 wake();
 renderAsk();
 if (!P.avatar && !InApp.ask(() => openCC())) openCC();
+if (P.avatar) Start.show();
 Install.first();
 track("open", {
 	lang: P.lang,

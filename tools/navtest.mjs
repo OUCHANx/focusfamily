@@ -7,6 +7,8 @@
    f  never two orange buttons on one screen; what is chosen is never orange
    g  PC: 72 px buttons with 14 px labels, 44 px chips, digits of 56 to 76 px at the top centre, friends as a column that lies on nothing
    h  the character creator says キャラクターをかえる / これにする to somebody who has a character; reached from the closet and the settings
+   i  a room before a session: one chip, chat and view at the top; 席 → 全体 → 歩く; the overview fills the free part; one way to stand up
+   j  つづきから in the town: last room, subject and length, running after one tap
    node navtest.mjs [390x844 …]   (ROOT=/other/checkout, CHROME=/path, OUT=/folder for the pictures) */
 import fs from "fs";
 import path from "path";
@@ -69,7 +71,7 @@ for (const size of sizes) {
 			return r;
 		};
 	try {
-		await p.goto(srv.url);
+		await p.goto(srv.url + "?ff-test");
 		await v.until(() => !document.querySelector("#loading") && [...document.querySelectorAll(".tag")].some(t => !t.hidden), null, 90000, "the town");
 		await wait(1500);
 		await close();
@@ -137,7 +139,7 @@ for (const size of sizes) {
 			await close();
 			T("g: and stay while other things open", await seen("#friends"));
 			T("g: the buttons of the bar are 72 px, the labels 14 px", fr.bs.every(x => x.w >= 71.5 && x.h >= 71.5) && (await p.evaluate(() => getComputedStyle(document.querySelector("#m-log b")).fontSize)) === "14px", fr.bs);
-			const ch = await p.evaluate(() => [...document.querySelectorAll(".stage .chip,.stage .tools button")].filter(e => e.getClientRects().length).map(e => [e.id, e.getBoundingClientRect().height]));
+			const ch = await p.evaluate(() => [...document.querySelectorAll(".stage .chip")].filter(e => e.getClientRects().length).map(e => [e.id, e.getBoundingClientRect().height]));
 			T("g: chips of 44 px", ch.length > 1 && ch.every(x => x[1] >= 43.5), ch);
 		}
 		await v.tap("#b-friends");
@@ -152,7 +154,37 @@ for (const size of sizes) {
 		await v.tap("#b-setBack");
 		await wait(700);
 		await look("seated", "m-town");
-		T("c: seated: what will start stands above, with 席を立つ beside it", /25分.*かえる/.test((await v.text("#b-sess")).replace(/\s/g, "")) && (await seen("#b-stand")), await v.text("#sessBar"));
+		T("c: seated: what will start stands above", /25分.*かえる/.test((await v.text("#b-sess")).replace(/\s/g, "")), await v.text("#sessBar"));
+		/* i: the room before a session */
+		{
+			const top = await p.evaluate(() => [...document.querySelectorAll("#stage .hud :is(.chip,.round)")].filter(e => e.getClientRects().length && e.id !== "netChip").map(e => e.id)),
+				chip = await p.evaluate(() => { const c = document.querySelector("#placeChip"); return {t: c.innerText, cut: [...c.querySelectorAll("b,small")].some(e => e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1)}; }),
+				up = await p.evaluate(() => [...document.querySelectorAll("#stage button")].filter(e => /席を立つ|町へ出る|もどる/.test(e.innerText + e.getAttribute("aria-label")) && e.getClientRects().length && getComputedStyle(e).visibility !== "hidden").length);
+			T("i: at the top one chip, the chat and the view, no points", top.join() === "placeChip,b-chat,b-view", top);
+			T("i: the chip shows the room and the people, nothing cut", !chip.cut && /教室\n.*人/.test(chip.t), chip);
+			T("i: no way out twice on the screen", !up, up);
+			const views = [];
+			for (let k = 0; k < 4; k++) {
+				views.push(await p.evaluate(() => [document.querySelector("#b-view").dataset.v, window.__ff.Map3D.eyeOn].join()));
+				if (k === 1) {
+					/* 全体: the corners of the room lie in the free part of the screen, and it is used */
+					await wait(900);
+					const r = await p.evaluate(() => window.__ff.Map3D.planBox());
+					T("i: 全体 fills the free part of the screen", r.x0 >= -4 && r.x1 <= r.w + 4 && r.y0 >= r.top - 8 && r.y1 <= r.end + 8 && ((r.x1 - r.x0) / r.w > 0.78 || (r.y1 - r.y0) / (r.end - r.top) > 0.78), r);
+					await look("overview", "m-town");
+				}
+				if (k < 3) await v.tap("#b-view");
+				await wait(300);
+			}
+			T("i: 視点: 席, 全体, 歩く and again", views.join(" ") === "seat,true all,false walk,false seat,true", views);
+			await v.tap("#b-sess");
+			await wait(500);
+			await p.evaluate(() => document.querySelector("#b-leave").scrollIntoView({block: "center"}));
+			T("i: 席を立つ stands in the timer sheet", (await seen("#b-leave")) && /席を立つ/.test(await v.text("#b-leave")));
+			T("i: so does the music", await seen("#b-snd"));
+			await v.tap("#b-setBack");
+			await wait(400);
+		}
 		await v.tap("#b-info");
 		await wait(400);
 		T("c: an open sheet has the room of that row", !(await seen("#sessBar")) && (await seen("#drawer")));
@@ -193,7 +225,7 @@ for (const size of sizes) {
 		await p.evaluate(() => window.setFold(true));
 		await wait(700);
 		const pa = await look("paused-folded", "m-town");
-		T("c: paused: 再開する, and a way to the controls", pa.bs[2].t === "再開する" && /操作を出す/.test(await v.text("#b-sess")) && !(await seen("#b-stand")), [pa.bs[2].t, await v.text("#sessBar")]);
+		T("c: paused: 再開する, and a way to the controls", pa.bs[2].t === "再開する" && /操作を出す/.test(await v.text("#b-sess")), [pa.bs[2].t, await v.text("#sessBar")]);
 		await v.tap("#m-go");
 		await wait(700);
 		T("c: it goes on", (await phase()) === "focus", await phase());
@@ -230,6 +262,20 @@ for (const size of sizes) {
 		await v.tap("#m-town");
 		await v.until(() => JSON.parse(localStorage.getItem("focusfamily.v1.prefs")).city === true, null, 60000, "the town again");
 		T("d: 町 leads out of my home", true);
+		/* j: つづきから: from opening the app to a running timer in one tap */
+		await v.until(() => !document.querySelector("#loading") && [...document.querySelectorAll(".tag")].some(t => !t.hidden), null, 90000, "the town stands");
+		await wait(800);
+		await close();
+		const last = await v.text("#b-cont"),
+			mini = await v.box("#mini"),
+			n1 = v.taps;
+		T("j: the town offers the last room, subject and length", /つづきから 放課後の教室・\s?英語・\s?25分/.test(last), last);
+		T("j: the row lies on nothing", !meet(await v.box("#sessBar"), mini) && !meet(await v.box("#sessBar"), await v.box("#menu")), [await v.box("#sessBar"), mini]);
+		await look("town-again", "m-town");
+		await v.tap("#b-cont");
+		await v.until(() => JSON.parse(localStorage.getItem("focusfamily.v1.timer") || "{}").phase === "focus" && !document.querySelector("#travel").offsetParent, null, 90000, "running");
+		pr = await p.evaluate(() => JSON.parse(localStorage.getItem("focusfamily.v1.prefs")));
+		T("j: one tap: seated in the last room, running", v.taps - n1 === 1 && pr.map === "class" && pr.seat >= 0, [v.taps - n1, pr.map, pr.seat]);
 		T("no page errors", !v.errs.length, v.errs);
 	} catch (e) {
 		await shot("FAILED").catch(() => {});

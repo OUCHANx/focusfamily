@@ -152,7 +152,7 @@ Each item is a yes/no check. "Auto" = measured by `tools/audit.mjs` or `tools/ch
 131. No horizontal scroll at any width (auto). [W]
 132. No control sticks out of the viewport (auto: offscreen). [FF]
 133. Bottom bar fits at 320 (labels may shrink to ≥ 12px or hide). [FF]
-134. Place chip and wallet don't overlap the friends button. [FF]
+134. In a study room only the place chip, the chat and the view button stand at the top; nothing in the chip is cut. [FF]
 135. Timer panel never overlaps the bottom bar (auto: covered). [FF]
 136. Sheets fit inside the viewport height with internal scroll. [V]
 137. Desktop doesn't just stretch the phone layout: panels keep max widths. [prompt]

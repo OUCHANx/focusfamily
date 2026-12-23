@@ -274,21 +274,20 @@ await part("d", async () => {
 	end(v, "d");
 });
 
-/* e: the camera button */
+/* e: the view button of a room, and the choice of the view from the seat in the settings */
 await part("e", async () => {
 	const v = await open(ROOM);
-	await v.p.evaluate(() => document.querySelector("#b-sess").click());
-	await wait(500);
-	await v.p.evaluate(() => document.querySelector("#b-start").click());
-	await v.until(() => /視点/.test(document.querySelector("#b-cam").innerText), null, 20000, "視点");
-	const all = [];
-	for (let i = 0; i < 5; i++) {
-		all.push((await v.text("#b-cam small")));
-		await v.p.evaluate(() => document.querySelector("#b-cam").click());
-		await wait(300);
-	}
-	ok("e: the five views", ["自動", "目線", "肩ごし", "正面", "ひき"].every(x => all.includes(x)), all);
-	ok("e: おまかせ is only for seats", !/おまかせ/.test(await v.text(".stage .tools")), await v.text(".stage .tools"));
+	await v.until(() => /席/.test(document.querySelector("#b-view").innerText), null, 20000, "the view button");
+	const say = await v.p.getAttribute("#b-view", "aria-label");
+	ok("e: it says the view of now and the next one", say === "部屋の見え方：席。おすと「全体」にかわります", say);
+	await v.p.evaluate(() => (location.hash = "#prefs"));
+	await wait(600);
+	const all = await v.p.evaluate(() => [...document.querySelectorAll("#cam option")].map(o => o.textContent));
+	ok("e: the five views from the seat", all.join() === "自動,目線,肩ごし,正面,ひき", all);
+	await v.p.selectOption("#cam", "wide");
+	ok("e: the choice is kept", (await v.p.evaluate(() => localStorage.getItem("focusfamily.v1.cam"))) === '"wide"');
+	await v.p.evaluate(() => (location.hash = "#room"));
+	await wait(900);
 	await shot(v, "camera-390");
 	end(v, "e");
 });
@@ -380,7 +379,7 @@ await part("l", async () => {
 		await wait(1200);
 		const x = await v.p.evaluate(() => {
 			const q = e => { const r = e.getBoundingClientRect(); return {id: e.id, x: r.x, y: r.y, w: r.width, h: r.height}; };
-			return {n: q(document.querySelector("#netChip")), o: [...document.querySelectorAll(".stage .tools button,#wallet,#placeChip,#b-back,.hud.tright .round")].filter(e => e.getClientRects().length).map(q)};
+			return {n: q(document.querySelector("#netChip")), o: [...document.querySelectorAll("#wallet,#placeChip,.hud.tright .round")].filter(e => e.getClientRects().length).map(q)};
 		});
 		ok(`l: ${w} the chip lies on nothing`, !x.o.some(o => meet(x.n, o)) && x.n.x >= 0, x);
 		await v.tap("#netChip");

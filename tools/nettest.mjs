@@ -65,7 +65,7 @@ async policy(){const v=await visit({prefs:ROOM,vp:{width:1280,height:800},accept
   if(inPip)ok('policy: small timer window with its style',/\d:\d\d\|46px/.test(inPip),inPip);else console.log('     small timer window: not possible in this browser, checked by its parts only');
   await p.evaluate(()=>window.documentPictureInPicture?.window?.close());
   /* music, rain and the bell are made in the page */
-  await p.evaluate(()=>document.getElementById('b-spk').click());await W(500);await p.evaluate(()=>document.querySelectorAll('#spkP button:not([data-sp=close])').forEach((x,i)=>i<6&&x.click()));await W(1500);await shot(p,'policy-speaker');
+  await p.evaluate(()=>document.querySelector('#drawer [data-go=music]').click());await W(500);await p.evaluate(()=>document.querySelectorAll('#spkP button:not([data-sp=close])').forEach((x,i)=>i<6&&x.click()));await W(1500);await shot(p,'policy-speaker');
   /* the closet and the character creator draw with their own canvas */
   await p.evaluate(()=>{document.querySelector('#spkP .x')?.click();document.getElementById('b-cc').click()});await W(2500);await shot(p,'policy-creator');await dialogs(p);
   /* pictures made in the page: shown, kept, shared */

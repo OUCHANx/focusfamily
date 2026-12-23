@@ -46,7 +46,9 @@ All UI is cream paper with brown ink over the night-town 3D, built token → com
 
 ## Layout
 - One bottom bar everywhere (town, rooms, マイホーム, pages): 町 · きろく · はじめる · 友だち · その他. The middle button is larger and is the next step: はじめる, the time that is left, 再開する, つづける. その他 is one sheet with three groups of picture tiles and nothing else.
-- Town and rooms: full-screen 3D; place chip (with the days until the exam) + wallet top left, speaker and chat top right, view tools right. The summary of the town or the room stands on top of the list of places (tap the place chip).
+- Town: full-screen 3D; place chip (with the days until the exam) + wallet top left, speaker top right, 「つづきから」 (last room, subject, minutes: one tap to a running timer) above the bar once somebody has studied.
+- Study rooms: one chip top left (room, people below it, never cut), chat and the one view button (席 → 全体 → 歩く) top right, 「英語・25分 かえる」 above the bar, nothing else. No wallet, no speaker, no second way out. 席を立つ stands in the timer sheet and on the own name tag.
+- The summary of the town or the room stands on top of the list of places (tap the place chip).
 - Pages: one row of 56px with back and title; no second navigation.
 - PC from 1024px: 72px bar buttons with 14px labels, 44px chips, the running time large at the top centre, the friends list as a column on the right.
 - Phones: sheets come from the bottom with a grab handle and close by dragging down; nothing may cover the bottom bar.

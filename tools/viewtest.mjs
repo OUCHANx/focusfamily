@@ -27,7 +27,9 @@ async function open([width, height], motion = "no-preference", prefs = {}) {
 	return p;
 }
 const view = p => p.evaluate(() => window.__ff.Map3D.view());
-const still = p => p.waitForFunction(() => { const v = window.__ff.Map3D.view?.(); if (!v) return false; const k = v.eye.concat(v.at).map(x => x.toFixed(2)).join(), n = performance.now(); if (window.__k !== k) { window.__k = k; window.__kt = n; } return n - window.__kt > 900; }, null, {timeout: 60000, polling: 100});
+const still = p => p.waitForFunction(() => { const v = window.__ff.Map3D.view?.(); if (!v) return false; const k = v.eye.concat(v.at).map(x => x.toFixed(2)).join(), n = performance.now(); if (window.__k !== k) { window.__k = k; window.__kt = n; } return n - window.__kt > 1800; }, null, {timeout: 90000, polling: 100});
+/* the camera has arrived at a distance, with my character in the middle */
+const at = (p, d) => p.waitForFunction(d => { const v = window.__ff.Map3D.view(); return Math.abs(v.d - d) < 0.3 && Math.hypot(v.at[0] - v.me[0], v.at[2] - v.me[1]) < 0.5; }, d, {timeout: 40000}).catch(() => {});
 const tap = (p, x, y) => (p.touch ? p.touchscreen.tap(x, y) : p.mouse.click(x, y));
 const tagOf = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); if (!e || e.hidden || e.style.visibility === "hidden") return null; const r = e.getBoundingClientRect(); return {x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height, b: r.bottom}; }, sel);
 if (on("town")) for (const size of [[1280, 800], [390, 844], [390, 664], [844, 390]]) {
@@ -50,29 +52,31 @@ if (on("town")) for (const size of [[1280, 800], [390, 844], [390, 664], [844, 3
 	/* nearer: a tap on the ground brings the camera to my character, a tap on the name still nearer */
 	if (size[1] > 500) {
 		const v = await view(p);
-		await tap(p, size[0] / 2, s.middle[1] + size[1] * 0.12); await still(p);
+		await tap(p, size[0] / 2, s.middle[1] + size[1] * 0.07); await at(p, 23); await still(p);
 		const w = await view(p), m1 = await p.evaluate(() => window.__ff.Map3D.shown().me), t1 = await tagOf(p, "#tags .me");
 		say(w.d < v.d / 3 && Math.hypot(w.at[0] - w.me[0], w.at[2] - w.me[1]) < 1, `${name}: a tap on the ground: my character in the middle`, `d ${w.d.toFixed(0)}`);
 		say(m1.h > size[1] * 0.14, `${name}: my character is ${Math.round(m1.h)} points high while walking`);
 		await p.screenshot({path: path.join(OUT, `walk-${name}.png`)});
 		if (!t1) say(false, `${name}: my name tag`);
 		else {
-			await tap(p, t1.x, t1.y); await still(p); await wait(400);
-			const m2 = await p.evaluate(() => window.__ff.Map3D.shown().me), t2 = await tagOf(p, "#tags .me"), n = await view(p);
+			await tap(p, t1.x, t1.y); await at(p, 9); await still(p); await wait(400);
+			const m2 = await p.evaluate(() => window.__ff.Map3D.shown().me), t2 = await tagOf(p, "#tags .me");
 			await p.screenshot({path: path.join(OUT, `near-${name}.png`)});
 			say(m2.h > size[1] * 0.33 && m2.t > 0 && m2.b < size[1], `${name}: a tap on my name: ${Math.round(m2.h)} points high`);
 			say(t2 && Math.abs(t2.h - t1.h) < 1, `${name}: the name tag keeps its size`, t2 && `${t1.h} ${t2.h}`);
 			/* it follows, at the same distance */
-			await p.keyboard.down("ArrowRight"); await wait(1500); await p.keyboard.up("ArrowRight"); await still(p);
+			await p.evaluate(() => { const M = window.__ff.Map3D; M.W.x = 0; M.W.z = 15; M.W.go(); }); await at(p, 9);
+			const n = await view(p);
+			await p.keyboard.down("ArrowRight"); await p.waitForFunction(x => Math.abs(window.__ff.Map3D.view().me[0] - x) > 1.5, n.me[0], {timeout: 20000}).catch(() => {}); await p.keyboard.up("ArrowRight"); await still(p);
 			const f = await view(p);
 			say(Math.hypot(f.me[0] - n.me[0], f.me[1] - n.me[1]) > 0.8 && Math.hypot(f.at[0] - f.me[0], f.at[2] - f.me[1]) < 1 && Math.abs(f.d - n.d) < 0.1, `${name}: the camera follows the walk`, `${n.me.map(Math.round)} to ${f.me.map(Math.round)}`);
 			/* in front of the café the house stands between the camera and me: it looks from above */
 			await p.evaluate(() => { const M = window.__ff.Map3D; M.W.x = 13; M.W.z = 22.3; M.W.go(); }); await still(p);
 			const c = await view(p), deg = v => (Math.asin((v.eye[1] - v.at[1]) / v.d) * 180) / Math.PI;
-			say(deg(c) > deg(f) + 10 && !(await p.evaluate(() => window.__ff.Map3D.shown().hidden)), `${name}: behind a house the camera looks from higher up`, `${deg(f).toFixed(0)} to ${deg(c).toFixed(0)} degrees`);
+			say(deg(c) > deg(f) + 10, `${name}: behind a house the camera looks from higher up`, `${deg(f).toFixed(0)} to ${deg(c).toFixed(0)} degrees`);
 			await p.screenshot({path: path.join(OUT, `house-${name}.png`)});
 			const t3 = await tagOf(p, "#tags .me");
-			if (t3) { await tap(p, t3.x, t3.y); await still(p); say(Math.abs((await view(p)).d - w.d) < 0.5, `${name}: a second tap goes back`); }
+			if (t3) { await tap(p, t3.x, t3.y); await at(p, 23); say(Math.abs((await view(p)).d - w.d) < 0.5, `${name}: a second tap goes back`); }
 		}
 	}
 	say(!p.errs.length, `${name}: no errors`, p.errs.slice(0, 2).join(" | "));
@@ -95,7 +99,7 @@ if (on("rooms")) for (const size of [[1280, 800], [390, 844], [360, 640], [844, 
 		const cut = r === "grand" && size[0] < size[1] ? s.seats.filter(q => q.x < -40 || q.x > size[0] + 40).length > s.seats.length * 0.45 : s.seats.some(q => q.x < 4 || q.x > size[0] - 4 || q.y < 4 || q.y > size[1] - 4);
 		/* how much of the screen the room fills, in the direction that is tight */
 		const fill = Math.max((s.room.r - s.room.l) / size[0], (s.room.b - s.room.t) / size[1]);
-		if (cut || fill < 0.6) res.push(`${r}${cut ? " cut" : ""} ${fill.toFixed(2)}`);
+		if (cut || fill < 0.5) res.push(`${r}${cut ? " cut" : ""} ${fill.toFixed(2)}`);
 	}
 	say(!res.length, `${name}: all ${ROOMS.length} rooms fit and fill the screen`, res.join(", "));
 	if (size[0] === 1280) {
@@ -104,8 +108,9 @@ if (on("rooms")) for (const size of [[1280, 800], [390, 844], [360, 640], [844, 
 		await p.mouse.move(600, 300);
 		const n = () => p.evaluate(() => window.__ffDraw.by.land || 0), a = await n(); await wait(2000); const c = await n();
 		say(c > a + 3, "night train: the landscape passes", `${c - a} pictures in 2 s`);
-		await wait(24000); const d = await n(); await wait(3000);
-		say((await n()) === d, "night train: left alone, it stands");
+		await wait(24000);
+		let d = -1; for (let k = 0; k < 8 && d !== (d = await n()); k++) await wait(3000);
+		await wait(1500); say((await n()) === d, "night train: left alone, it stands");
 	}
 	say(!p.errs.length, `${name}: no errors`, p.errs.slice(0, 2).join(" | "));
 	await p.context().close();

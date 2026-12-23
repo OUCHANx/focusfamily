@@ -1,0 +1,7 @@
+User-agent: *
+Disallow: /focusfamily/docs/
+Disallow: /focusfamily/research_notes/
+Disallow: /focusfamily/supabase/
+Disallow: /focusfamily/tools/
+
+Sitemap: https://ouchanx.github.io/focusfamily/sitemap.xml

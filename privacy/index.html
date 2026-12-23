@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<!-- written by tools/pages.mjs from tools/pages/privacy.mjs: change it there -->
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>プライバシー｜Focusfamily</title>
+<meta name="description" content="Focusfamilyが、どんなデータを、どこに、いつまで残すか。だれに見えるか。消したいときはどうするか。">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Focusfamily"><meta property="og:locale" content="ja_JP"><meta property="og:title" content="プライバシー"><meta property="og:description" content="Focusfamilyが、どんなデータを、どこに、いつまで残すか。だれに見えるか。消したいときはどうするか。"><meta property="og:url" content="https://ouchanx.github.io/focusfamily/privacy/"><meta property="og:image" content="https://ouchanx.github.io/focusfamily/assets/og.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://ouchanx.github.io/focusfamily/privacy/">
+<link rel="icon" type="image/png" sizes="48x48" href="../assets/icon-48.png"><link rel="apple-touch-icon" href="../assets/icon-180.png"><meta name="theme-color" content="#f4e9d4">
+<link rel="stylesheet" href="../assets/fonts/zen-maru.css">
+<style>
+:root{--bg:#f4e9d4;--ink:#4a3020;--fs-4:17px;--wax:#9a4f0c;--lamp-deep:#d9730d;--r-s:8px;--space-3:12px;--space-2:8px;--hit:44px;--space-4:16px;--edge:#8a6040;--r-m:16px;--card:#fffaf0;--ledge:#c9a87e;--fs-3:15px;--r-l:22px;--sh-1:0 3px 0 var(--ledge),0 4px 10px rgba(40,20,10,.18);--space-5:24px;--space-6:32px;--fs-6:26px;--line:rgba(110,72,40,.22);--fs-5:20px;--space-1:4px;--lamp:#ff9a4a;--lamp-ledge:#b85d18;--on-lamp:#3a1d08;--fs-2:13px;--soft:#6b513b;--space-7:48px;--fs-7:34px}
+*{box-sizing:border-box}
+html{color-scheme:light;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 var(--fs-4)/1.8 "Zen Maru Gothic","Hiragino Maru Gothic ProN","Yu Gothic UI","Noto Sans JP",sans-serif;overflow-wrap:anywhere}
+a{color:var(--wax);text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--lamp-deep);outline-offset:2px;border-radius:var(--r-s)}
+.top,main,footer{width:min(100% - 2*var(--space-3),44rem);margin-inline:auto}
+.top{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);padding:var(--space-3) 0}
+.name{display:flex;align-items:center;gap:var(--space-2);min-height:var(--hit);font-weight:900;color:var(--ink);text-decoration:none}
+.name img{border-radius:var(--r-s)}
+.btn{display:inline-flex;align-items:center;min-height:var(--hit);padding:0 var(--space-4);border:2px solid var(--edge);border-radius:var(--r-m);background:var(--card);box-shadow:0 3px 0 var(--ledge);color:var(--ink);font-size:var(--fs-3);font-weight:700;text-decoration:none}
+.btn:active{transform:translateY(3px);box-shadow:none}
+main{background:var(--card);border:2px solid var(--edge);border-radius:var(--r-l);box-shadow:var(--sh-1);padding:var(--space-5) var(--space-4) var(--space-6)}
+h1,h2,h3{line-height:1.35;text-wrap:balance;word-break:auto-phrase}
+h1{margin:0;font-size:var(--fs-6);font-weight:900}
+h2{margin:var(--space-6) 0 var(--space-2);padding-top:var(--space-5);border-top:2px solid var(--line);font-size:var(--fs-5);font-weight:900}
+h3{margin:var(--space-5) 0 var(--space-1);font-size:var(--fs-4);font-weight:700}
+p{margin:var(--space-2) 0;text-wrap:pretty}
+ul,ol{margin:var(--space-2) 0;padding-left:1.3em}
+ol{padding-left:1.6em}
+li{margin:var(--space-1) 0}
+li::marker{color:var(--lamp-deep)}
+.lead{margin-bottom:var(--space-4)}
+.open{font-weight:700}
+.calls{display:flex;flex-wrap:wrap;gap:var(--space-3)}
+.main{background:var(--lamp);border-color:var(--lamp-ledge);box-shadow:0 3px 0 var(--lamp-ledge);color:var(--on-lamp)}
+figure{margin:var(--space-5) 0}
+figure img{display:block;width:100%;height:auto;border-radius:var(--r-m)}
+figure .tall{width:min(100%,22rem)}
+figcaption{margin-top:var(--space-2);font-size:var(--fs-2);color:var(--soft)}
+table{width:100%;margin:var(--space-4) 0;border-collapse:collapse;font-size:var(--fs-3);font-variant-numeric:tabular-nums}
+caption{padding-bottom:var(--space-2);text-align:left;font-size:var(--fs-4);font-weight:700}
+th,td{padding:var(--space-2) var(--space-2) var(--space-2) 0;border-bottom:1px solid var(--line);text-align:left;font-weight:500}
+thead th{font-size:var(--fs-2);color:var(--soft)}
+tbody th{word-break:auto-phrase}
+td{white-space:nowrap}
+.rest *{color:var(--soft)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:var(--space-1) var(--space-4);margin:var(--space-2) 0;font-size:var(--fs-3)}
+dt{color:var(--soft)}
+dd{margin:0}
+footer{padding:var(--space-5) 0 var(--space-7);font-size:var(--fs-3);color:var(--soft)}
+footer nav{display:flex;flex-wrap:wrap;gap:0 var(--space-5)}
+footer nav a{display:inline-flex;align-items:center;min-height:var(--hit)}
+footer nav [aria-current]{color:var(--ink);font-weight:700;text-decoration:none}
+@media (min-width:640px){main{padding:var(--space-6) var(--space-7) var(--space-7)}h1{font-size:var(--fs-7)}}
+@media print{body{background:none}.top .btn,footer nav{display:none}main{border:0;box-shadow:none;padding:0;width:100%}h2,h3{break-after:avoid}}
+</style>
+</head>
+<body>
+<header class="top"><a class="name" href="../"><img src="../assets/icon-48.png" width="32" height="32" alt="">Focusfamily</a><a class="btn" href="../">町にもどる</a></header>
+<main>
+<h1>プライバシー</h1>
+<p class="lead">Focusfamilyが、どんなデータを、なんのために、どこに残すかを書いたページです。</p>
+<h2>まず、大事なこと</h2>
+<ul>
+<li>本名・メールアドレス・電話番号は聞きません。登録もいりません。</li>
+<li>カメラ・マイク・位置情報は使いません。</li>
+<li>広告はありません。データを売ることもありません。</li>
+<li>ニックネーム・科目名・夢は、ほかの人に見えます。本名や学校名は書かないでください。</li>
+<li>チャットの文字は、友だちと、招待コードで入ったグループの人にだけとどきます。</li>
+</ul>
+
+<h2>このスマホやパソコンの中だけに残るもの</h2>
+<p>サーバーには送りません。ブラウザのデータを消すと、いっしょに消えます。</p>
+<ul>
+<li>勉強のメモ、本の題名、今日やること</li>
+<li>受験する学校や試験の名前と、その日</li>
+<li>生まれた年と月（チャットの前に答えた人だけ。下の「13歳以上かどうか」も見てください）</li>
+<li>いちばんの目標、キャラクターの顔・髪型・服、マイホーム、あかり、設定</li>
+</ul>
+<p>前のアプリでは、勉強のメモもサーバーに送っていました。いまは送りません。</p>
+
+<h2>サーバーに残るもの</h2>
+<p>友だちといっしょに使うために、次のデータをサーバーに残します。「見える人」のほかに、運営もサーバーの中を見ることができます。</p>
+
+<h3>アカウントの番号と、ユーザー名</h3>
+<p>アプリをひらくと自動でつく、でたらめな番号と、@のついたユーザー名です。ユーザー名は自分で変えられます。</p>
+<dl><dt>見える人</dt><dd>番号はほかの人の画面に出ません。ユーザー名は、友だち・同じグループの人・同じ部屋の人に見えます</dd><dt>残る長さ</dt><dd>期限は決めていません</dd></dl>
+<h3>ニックネームと服の色</h3>
+<p>席や、友だちのリストに出すために使います。</p>
+<dl><dt>見える人</dt><dd>同じ部屋の人、友だち、同じグループの人、あなたのユーザー名を知っていて調べた人</dd><dt>残る長さ</dt><dd>期限は決めていません</dd></dl>
+<h3>席に座っているあいだの様子</h3>
+<p>部屋と席、集中か休けいか、はじめた時刻、科目名、聞いている音楽、あなたの夢、連続日数・合計時間・回数です。</p>
+<dl><dt>見える人</dt><dd>アプリを使っている人（同じ部屋の人の画面に出ます）。友だちと同じグループの人には、どこにいるかも見えます</dd><dt>残る長さ</dt><dd>席を立つまで。立たずに閉じたときは、あとから自動で消えます</dd></dl>
+<h3>勉強の記録</h3>
+<p>はじめと終わりの時刻、分数、科目名と種類、タイマーの種類、止めた回数、離れた回数、座った席です。友だちランキングのために使います。使い方の数字をオフにしても、これは送ります。</p>
+<dl><dt>見える人</dt><dd>友だちには、今月の合計の時間だけ。記録の中の科目や時刻は見えません</dd><dt>残る長さ</dt><dd>期限は決めていません</dd></dl>
+<h3>友だち・グループ・約束</h3>
+<p>友だちの申請、ブロック、だれに招待されたか、贈ったあかり、グループの名前とメンバー、勉強の約束です。</p>
+<dl><dt>見える人</dt><dd>その相手と、同じグループの人。公開グループの名前と人数は、探した人にも見えます。ブロックしたことは相手に知らせません</dd><dt>残る長さ</dt><dd>友だちやグループは、やめるまで。申請を断ったことは、およそ3日だけ覚えています。約束・贈ったあかり・ブロック・だれに招待されたかは、期限を決めていません</dd></dl>
+<h3>チャット</h3>
+<p>送ったスタンプと文字、送った部屋と時刻、そのときのニックネーム、だれにとどいたかです。通報したことと、その相手の発言も残ります。</p>
+<dl><dt>見える人</dt><dd>スタンプは同じ部屋の人。文字は、同じ部屋にいる友だちと、招待コードで入ったグループの人だけ。通報された発言は運営が読んで確かめます</dd><dt>残る長さ</dt><dd>画面に出るのは3時間。30日をすぎたものから、サーバーからも消していきます</dd></dl>
+<h3>13歳以上かどうか</h3>
+<p>チャットと公開グループの前に、生まれた年と月を聞きます。サーバーは確かめるだけで、残すのは「13歳以上」か「まだ」かだけです。きまりを守らなかった人には、チャットを止める期限も残ります。</p>
+<dl><dt>見える人</dt><dd>ほかの人には見えません</dd><dt>残る長さ</dt><dd>期限は決めていません</dd></dl>
+<h3>いたずらを防ぐための記録</h3>
+<p>友だちの申請や発言などの回数と、どの部屋にいつまでいたかです。</p>
+<dl><dt>見える人</dt><dd>ほかの人には見えません</dd><dt>残る長さ</dt><dd>回数はおよそ2日、部屋はおよそ3時間</dd></dl>
+<h3>感想</h3>
+<p>「感想を送る」で送った星の数・点数・文です。ニックネームはつけません。前のアプリで送った感想には、ニックネームがついています。</p>
+<dl><dt>見える人</dt><dd>ほかの人には見えません</dd><dt>残る長さ</dt><dd>期限は決めていません</dd></dl>
+
+<h2 id="numbers">使い方の数字</h2>
+<p>アプリを良くするために、次の数字を送ります。</p>
+<ul>
+<li>ひらいた時刻、画面の幅、準備にかかった時間、LINEなどほかのアプリの中でひらいたかどうか</li>
+<li>集中をはじめた・終えた・止めたことと、その分数、科目の種類（語学・理系など）</li>
+<li>本番タイマーをはじめた・終えたこと</li>
+<li>集中中にほかの画面を見ていた時間</li>
+<li>ひとり札・感想・ストアなど、どの機能を使ったか</li>
+<li>通信が切れたことや、うまく動かなかったところ</li>
+</ul>
+<p>ニックネームはつけません。ただしアカウントの番号がつくので、運営が調べれば、どのアカウントのものか分かります。運営から参加番号をもらって入力した人は、その番号もつきます。ほかの人には見えません。残す期限は決めていません。</p>
+<p><b>止めるとき：</b>「その他」→「せってい」→「開発に協力する」で「使い方の数字を送る」をオフにします。はじめての人は、キャラクターをつくる画面の下の「くわしく」でも変えられます。</p>
+
+<h2>ほかの会社のサービス</h2>
+<p>アプリを動かすために、次のサービスを使っています。通信するときに、IPアドレス（ネットの住所のような番号）とブラウザの種類が、それぞれの会社に伝わります。</p>
+<ul>
+<li><b>Supabase</b>：「サーバーに残るもの」と「使い方の数字」を置いているサービスです。サーバーがある国は確認中です。</li>
+<li><b>GitHub</b>：アプリとこのページを配っているサービスです。</li>
+</ul>
+
+<h2>データを消したいとき</h2>
+<ul>
+<li><b>このスマホやパソコンの記録：</b>ブラウザの設定で、このサイトのデータを消します。もとにはもどせないので、残したいときは先に「せってい」でバックアップを取ってください。</li>
+<li><b>サーバーのデータ：</b>アプリの中で自分で消せるボタンは準備中です。それまでは「感想を送る」に、あなたのユーザー名と「データを消してください」と書いて送ってください。</li>
+<li>どんなデータが残っているか知りたいとき、まちがいを直したいときも、同じ方法で知らせてください。</li>
+</ul>
+<p>先にブラウザのデータを消すと、どのアカウントがあなたのものか、運営にも分からなくなります。サーバーのデータを先に消してください。</p>
+
+<h2>保護者の方へ</h2>
+<p>18歳未満の人は、このページをおうちの人といっしょに読んでください。チャットと公開グループは13歳から使えます。ほかの機能は、名前や連絡先を書かずに使えます。くわしくは<a href="../parents/">保護者の方へ</a>にあります。</p>
+
+<h2>このページが変わるとき</h2>
+<p>残すデータや使い道を変えるときは、先にこのページを直します。大きく変わるときは、アプリの中でも知らせます。</p>
+
+<h2>運営者と連絡先</h2>
+<p class="open">運営者の名前と連絡先は準備中です。</p>
+<p>決まるまで、このページは下書きです。運営に伝えたいことは、アプリの「その他」→「感想を送る」から書けます。名前はつかないので、返事はできません。</p>
+</main>
+<footer>
+<nav aria-label="ほかのページ"><a href="../about/">Focusfamilyとは</a><a href="../parents/">保護者の方へ</a><a href="../teachers/">先生の方へ</a><a aria-current="page">プライバシー</a><a href="../rules/">利用のルール</a><a href="../help/">こまったときは</a></nav>
+<nav aria-label="試験のタイマー"><a href="../kyotsu-test/">共通テストの本番タイマー</a><a href="../teiki-test/">定期テストの勉強タイマー</a><a href="../moshi/">模試のタイマー</a></nav>
+<p>最後に直した日：2026年12月23日</p>
+</footer>
+</body>
+</html>

@@ -68,6 +68,10 @@ try{
   ok('…and sees nothing of them',(await state(C)).list,['ファイト！','ファイト！','ファイト！']);
   /* 2b. a friend who sits down after the names were shown; one lost answer; a friend who switched the chat off */
   await A.route('**/rpc/chat_scope',r=>r.abort());await rpc(A,'request_friend',{p_handle:C.h});await rpc(C,'respond_friend',{p_handle:A.h,p_accept:true});   /* the panel does not hear of C yet */
+  /* somebody who does not want to live any more: not posted, no scolding, the kind card (safety-25) */
+  await W(3300);await type(A,'もう消えたい');await A.keyboard.press('Enter');ok('words of despair open the kind card',!!await until(()=>A.evaluate(()=>document.querySelector('#care')?.open),8000));await shot(A,'care');
+  ok('the card says that nothing was sent, the field is empty',await A.evaluate(()=>[/だれにもとどけていません/.test(document.querySelector('#care').textContent),document.querySelector('#chText').value,document.querySelector('#chMsg').textContent]),[true,'','']);await press(A,'#care .close');await W(4500);
+  ok('nobody got them',[(await state(A)).list,(await state(B)).list].flat().some(x=>x.includes('消えたい')),false);
   ok('words go to the readers on the panel, not to the friend who was added since',[await say(A,'しーにはないしょ'),(await state(A)).to],['','とどく人：びーさん']);await W(4500);await A.unroute('**/rpc/chat_scope');
   ok('…B has them, C has not',[(await state(B)).list.includes('しーにはないしょ'),(await state(C)).list.includes('しーにはないしょ')],[true,false]);
   await rpc(A,'remove_friend',{p_handle:C.h});await open(A);await until(async()=>(await state(A)).to==='とどく人：びーさん');

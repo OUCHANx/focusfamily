@@ -22,7 +22,7 @@ export function serve(config = "window.FOCUSFAMILY_CONFIG={};") {
 				s.writeHead(200, {"content-type": "text/javascript"});
 				return s.end(config);
 			}
-			const f = path.join(ROOT, u === "/" ? "index.html" : u);
+			const f = path.join(ROOT, u.endsWith("/") ? u + "index.html" : u);
 			if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) {
 				s.writeHead(404);
 				return s.end();

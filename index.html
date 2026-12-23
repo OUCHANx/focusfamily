@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-zFu3MChTScpdDxwQmCGjg28X45/mJuAx6L/P5nF6NjM=' 'sha256-nQHrnTMEDGoz3O4GPhAPl8eZlxX0G8nLkn/bAZmVa4c='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co wss://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-7416jX8RY8GLL5ntS88rV8vNP8RaQkFPebhLgiBh8vo=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-8FalxtcUb4+1cc+vHOHk+T99XVPTb3InvGwnMWkyzeI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co wss://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -12,6 +12,46 @@
 <meta property="og:title" content="Focusfamily｜みんなで集中する、勉強の町"><meta property="og:description" content="アバターで町の勉強部屋に座って、みんなといっしょに集中する勉強アプリ。カメラ・マイク・登録はいりません。タイマー、勉強の記録、共通テストや定期テストの本番タイマーつき。">
 <meta property="og:url" content="https://ouchanx.github.io/focusfamily/"><meta property="og:image" content="https://ouchanx.github.io/focusfamily/assets/og.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="まるい広場のまわりに勉強部屋がならぶ、Focusfamily の町">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://ouchanx.github.io/focusfamily/assets/og.jpg">
+<script type="application/ld+json">
+{
+	"@context": "https://schema.org",
+	"@type": "WebApplication",
+	"name": "Focusfamily",
+	"url": "https://ouchanx.github.io/focusfamily/",
+	"image": "https://ouchanx.github.io/focusfamily/assets/og.jpg",
+	"description": "アバターで町の勉強部屋に座って、みんなといっしょに集中する勉強アプリ。カメラ・マイク・登録はいりません。",
+	"inLanguage": "ja",
+	"applicationCategory": "EducationalApplication",
+	"operatingSystem": "Any",
+	"browserRequirements": "JavaScript, WebGL",
+	"isAccessibleForFree": true,
+	"offers": { "@type": "Offer", "price": "0", "priceCurrency": "JPY" },
+	"audience": { "@type": "EducationalAudience", "educationalRole": "student" },
+	"featureList": [
+		"集中タイマー",
+		"科目ごとの勉強の記録",
+		"共通テスト・定期テスト・模試の本番タイマー",
+		"友だちやグループと同じ部屋で勉強"
+	]
+}
+</script>
+<noscript><style>
+body>:not(noscript){
+	display:none
+}
+.nojs{
+	max-width:40rem;
+	margin:0 auto;
+	padding:var(--space-6) var(--space-4)
+}
+.nojs a{
+	display:inline-flex;
+	align-items:center;
+	min-height:var(--hit);
+	margin-right:var(--space-4);
+	color:var(--wax)
+}
+</style></noscript>
 <link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/zen-maru-500-a.woff2"><link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/zen-maru-700-a.woff2"><link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/zen-maru-900-a.woff2">
 <link rel="stylesheet" href="assets/fonts/zen-maru.css" media="print" id="moreFonts">
 <script>
@@ -128,7 +168,8 @@ addEventListener("unhandledrejection", e => Oops.note(e.reason));
 		"three/addons/": "./vendor/three-0.170.0/addons/",
 		"./js/avatar.js": "./js/avatar.js?v=b48777",
 		"./js/chibi.js": "./js/chibi.js?v=b872d7",
-		"./js/qr.js": "./js/qr.js?v=699684"
+		"./js/qr.js": "./js/qr.js?v=699684",
+		"./js/week.js": "./js/week.js?v=72c019"
 	}
 }
 </script>
@@ -3966,7 +4007,7 @@ dialog h2{
 		transition:none!important
 	}
 }
-/* ===== design-system pass (2026-11-30): docs/design/ui-audit-2026-11-30.md ===== */
+/* ===== design-system pass (2026-11-30): docs/archive/ui-audit-2026-11-30.md ===== */
 /* readable calendar: text colour follows the cell's light level */
 .calgrid .d.l1,.calgrid .d.l2{
 	color:var(--ink)
@@ -3996,7 +4037,7 @@ dialog h2{
 	border-radius:var(--r-l);
 	box-shadow:var(--sh-3)
 }
-.stage .drawer>.card,.stage .drawer>.legend,.stage .drawer>.list,.stage .drawer>.note{
+.stage .drawer>.card,.stage .drawer>.legend,.stage .drawer>.list,.stage .drawer>.note,.stage .drawer>.pagelinks{
 	background:none;
 	border:0;
 	border-radius:0;
@@ -4640,6 +4681,80 @@ dialog.inapp h2:focus,dialog.cc h2:focus,dialog.cc .ccw>div:focus-visible{
 	line-height:var(--lh-body);
 	text-wrap:pretty
 }
+/* a long word in a record must not make the page wider than the screen */
+#hist li>span{
+	min-width:0;
+	overflow-wrap:anywhere
+}
+/* the answer in the place of a page beside the app without a connection */
+.offpage{
+	max-width:40rem;
+	margin:0 auto;
+	padding:var(--space-6) var(--space-4)
+}
+.offpage h1{
+	font-size:var(--fs-6);
+	text-wrap:balance;
+	word-break:auto-phrase
+}
+.offpage .btn{
+	margin:0 var(--space-2) var(--space-2) 0
+}
+/* the line about the numbers, and the small links to the pages about the app */
+.ccdata{
+	flex:none;
+	border-top:1px solid var(--line);
+	margin-top:var(--space-2);
+	font-size:var(--fs-1);
+	color:var(--soft)
+}
+.ccdata summary{
+	min-height:var(--hit);
+	display:flex;
+	align-items:center;
+	justify-content:center;
+	cursor:pointer;
+	list-style:none
+}
+.ccdata summary::-webkit-details-marker{
+	display:none
+}
+.ccdata u{
+	flex:none
+}
+.ccdata u,.pagelinks a{
+	text-underline-offset:3px
+}
+.pagelinks{
+	display:flex;
+	flex-wrap:wrap;
+	gap:0 var(--space-4);
+	margin:var(--space-1) 0 0
+}
+.pagelinks a{
+	display:inline-flex;
+	align-items:center;
+	min-height:var(--hit);
+	color:var(--soft);
+	font-size:var(--fs-2)
+}
+a.btn{
+	display:inline-grid;
+	place-items:center;
+	text-decoration:none
+}
+.wkpic{
+	min-height:200px;
+	margin:var(--space-3) 0
+}
+.wkpic img{
+	display:block;
+	width:100%;
+	max-width:420px;
+	height:auto;
+	margin:0 auto;
+	border-radius:var(--r-m)
+}
 .ccintro .who1{
 	font-weight:700;
 	font-size:var(--fs-4)
@@ -4648,6 +4763,10 @@ dialog.cc .acts{
 	align-items:center
 }
 @media (max-width:560px){
+	/* while the words about the numbers are open they take the place of the sentence at the top */
+	dialog.cc.first:has(.ccdata[open]) .ccintro{
+		display:none
+	}
 	/* the card's text and its two buttons keep their place, the middle part scrolls */
 	dialog.cc.first[open]{
 		display:flex;
@@ -6900,6 +7019,21 @@ dialog.shopd[open]{
 </style>
 </head>
 <body>
+<script>
+/* the first service worker (sw.js) answers with this file when a page beside the app is opened without a connection. Then the app must not start at that address: a short answer and the way back.
+   tools/pages.mjs checks that every page is named here */
+{
+	const m = location.pathname.match(
+		/\/(about|parents|teachers|teachers\/sheet|privacy|rules|help|kyotsu-test|teiki-test|moshi)\/$/
+	);
+	if (m) {
+		window.stop();
+		document.title = "つながっていません｜Focusfamily";
+		document.body.innerHTML = `<main class="offpage"><h1>いまはつながっていません</h1><p>このページは、つながっているときに開けます。</p>${m[1] === "help" ? '<p>いま命があぶないときは、すぐに電話してください。</p><p><a class="btn" href="tel:119">119番（救急）</a> <a class="btn" href="tel:110">110番（警察）</a></p>' : ""}<p><a class="btn main" href="${m[1].replace(/[^/]+/g, "..")}/">町にもどる</a></p></main>`;
+	}
+}
+</script>
+<noscript><div class="nojs"><h1>みんなで集中する、勉強の町 Focusfamily</h1><p>町を歩いて部屋に入り、席に座って、みんなと静かに勉強する中学生・高校生のためのアプリです。集中するためのタイマー、勉強の記録、共通テストや定期テストの本番タイマーがあります。登録、カメラ、マイクはいりません。いまは無料です。</p><p>このブラウザでは、町を動かすプログラム（ジャバスクリプト）が止められています。ブラウザの設定で許可してから、もう一度ひらいてください。</p><p><a href="about/">Focusfamilyとは</a><a href="parents/">保護者の方へ</a><a href="teachers/">先生の方へ</a><a href="privacy/">プライバシー</a><a href="rules/">利用のルール</a><a href="help/">こまったときは</a></p></div></noscript>
 <header>
   <div class="brand"><span><i class="dot"></i><span data-i="appName">Focusfamily</span></span></div>
   <nav aria-label="メニュー">
@@ -6947,7 +7081,11 @@ dialog.shopd[open]{
    <p class="f" data-i="ccBottom">ボトムス</p><div class="chips" id="ccBottom"></div>
    <p class="f" data-i="ccShoes">くつ</p><div class="chips" id="ccShoes"></div></div>
  </div></div>
- <div class="acts"><button type="button" class="btn main" id="ccOk" data-i="ccOk">この子で町へ</button><button type="button" class="link" id="ccLater" data-i="ccLater" hidden>あとで決める</button></div></dialog>
+ <div class="acts"><button type="button" class="btn main" id="ccOk" data-i="ccOk">この子で町へ</button><button type="button" class="link" id="ccLater" data-i="ccLater" hidden>あとで決める</button></div>
+ <details class="ccdata" id="ccData" hidden><summary><span id="ccDataT"></span><u data-i="ccMore">くわしく</u></summary>
+  <div class="row"><label for="ana1" data-i="anaL">使い方の数字を送る</label><input type="checkbox" class="sw" id="ana1"></div>
+  <p class="note" data-i="anaHelp">ひらいた日、集中した分数、使った機能、画面の大きさなどです。ニックネームはつけません。アプリを良くするためだけに使います。</p>
+  <p class="pagelinks"></p></details></dialog>
 <section class="view" id="v-room">
  <div class="maps" id="maps" role="group" hidden></div>
  <div class="room">
@@ -7041,11 +7179,11 @@ dialog.shopd[open]{
  <div class="card todoBox" style="margin-bottom:12px"></div>
  <div class="two">
   <div class="card"><h2 data-i="week">この7日間</h2><div class="bars" id="week"></div></div>
-  <div class="card"><h2 data-i="bySubj">今週の科目別（月曜から）</h2><div id="subjs"></div><p class="note" data-i="goalHint">目標時間は「せってい」の科目から決められます。</p></div>
+  <div class="card"><h2 data-i="bySubj">今週の科目別（月曜から）</h2><div id="subjs"></div><p class="note" data-i="goalHint">目標時間は「せってい」の科目から決められます。</p><div class="acts"><button type="button" class="btn" id="b-week" data-i="wkBtn">おうちの人に見せるまとめ</button></div></div>
  </div>
  <div class="card" style="margin-top:12px"><h2 data-i="shelfH">本だな（読書の記録）</h2><ul class="log" id="shelf"></ul></div>
  <div class="card" style="margin-top:12px"><h2 data-i="history">最近の記録</h2><ul class="log" id="hist"></ul></div>
- <p class="note" data-i="localNote">記録は、このスマホに自動で保存されます。消えないように「せってい」からバックアップを取れます。</p>
+ <p class="note" data-i="localNote">記録は、このスマホに自動で保存されます。消えないように「せってい」からバックアップを取れます。科目と時間は、友だちランキングのためにサーバーにも送ります。メモは送りません。</p>
 </section>
 
 <section class="view" id="v-exam" hidden>
@@ -7096,7 +7234,7 @@ dialog.shopd[open]{
   <div class="card">
    <h2 data-i="profH">プロフィール</h2>
    <label class="f" for="nick" data-i="nick">町での名前</label><input type="text" id="nick" maxlength="12" autocomplete="off">
-   <label class="f" for="dream" data-i="dreamLabel" style="margin-top:10px">あなたの夢（プロフィールに出ます）</label><input type="text" id="dream" maxlength="30" autocomplete="off">
+   <label class="f" for="dream" data-i="dreamLabel" style="margin-top:10px">あなたの夢（同じ部屋の人に見えます）</label><input type="text" id="dream" maxlength="30" autocomplete="off">
    <p class="f" style="margin:12px 0 6px" data-i="color">服の色</p><div class="colors" id="colors"></div>
   </div>
   <div class="card">
@@ -7124,8 +7262,9 @@ dialog.shopd[open]{
   </div>
   <details class="card helpers">
    <summary data-i="testTitle">開発に協力する</summary>
-   <div class="row"><label for="ana" data-i="anaL">使い方のデータを送る（匿名）</label><input type="checkbox" class="sw" id="ana"></div>
-   <p class="note" style="margin:6px 0 12px" data-i="anaHelp">開いた日、集中した時間、使った機能だけを送ります。名前・メール・位置情報は送りません。アプリを良くするためだけに使います。</p>
+   <div class="row"><label for="ana" data-i="anaL">使い方の数字を送る</label><input type="checkbox" class="sw" id="ana"></div>
+   <p class="note" style="margin:6px 0 0" data-i="anaHelp">ひらいた日、集中した分数、使った機能、画面の大きさなどです。ニックネームはつけません。アプリを良くするためだけに使います。</p>
+   <p class="pagelinks"></p>
    <label class="f" for="tester" data-i="testerL">参加番号（運営から番号をもらった人だけ）</label><input type="text" id="tester" maxlength="16" autocomplete="off">
   </details>
   <p class="note verline" id="ver"></p>
@@ -7165,6 +7304,7 @@ dialog.shopd[open]{
   <div class="npsl"><span>0</span><span>10</span></div>
   <label class="f" for="fbBody" data-i="fbQ3">よかったところ・困ったところ・ほしい機能（自由に）</label>
   <textarea id="fbBody" maxlength="1000" style="font-family:inherit;font-size:16px"></textarea>
+  <p class="note" data-i="fbNoName">ニックネームはつけずに運営に送ります。本名や連絡先は書かないでください。</p>
   <p class="msg" id="fbMsg" aria-live="polite"></p>
   <div class="acts"><button type="button" class="btn main" id="fbSend" data-i="fbSend">送る</button><button type="button" class="btn" id="fbClose" data-i="fbClose">閉じる</button></div>
  </form>
@@ -7363,6 +7503,7 @@ const I18N = {
 		fbQ1: "使ってみて、どうでしたか？",
 		fbQ2: "友だちにすすめたいと思いますか？（0＝思わない、10＝とても思う）",
 		fbQ3: "よかったところ・困ったところ・ほしい機能（自由に）",
+		fbNoName: "ニックネームはつけずに運営に送ります。本名や連絡先は書かないでください。",
 		fbSend: "送る",
 		fbClose: "閉じる",
 		fbNeed: "星か文章のどちらかを入れてください。",
@@ -7373,9 +7514,9 @@ const I18N = {
 		askGo: "感想を送る",
 		askLater: "あとで",
 		testTitle: "開発に協力する",
-		anaL: "使い方のデータを送る（匿名）",
+		anaL: "使い方の数字を送る",
 		anaHelp:
-			"開いた日、集中した時間、使った機能だけを送ります。名前・メール・位置情報は送りません。アプリを良くするためだけに使います。",
+			"ひらいた日、集中した分数、使った機能、画面の大きさなどです。ニックネームはつけません。アプリを良くするためだけに使います。",
 		testerL: "参加番号（運営から番号をもらった人だけ）",
 		m_net: "通信できませんでした。少し待ってからもう一度どうぞ。",
 		m_recover: "前回の集中は、画面が閉じる前までを記録しました。",
@@ -7507,7 +7648,7 @@ const I18N = {
 		goalHint: "目標時間は「せってい」の科目から決められます。",
 		history: "最近の記録",
 		localNote:
-			"記録は、この{dev}に自動で保存されます。消えないように「せってい」からバックアップを取れます。",
+			"記録は、この{dev}に自動で保存されます。消えないように「せってい」からバックアップを取れます。科目と時間は、友だちランキングのためにサーバーにも送ります。メモは送りません。",
 		unitMin: "分",
 		unitDay: "日",
 		unitH: "時間",
@@ -7563,7 +7704,7 @@ const I18N = {
 		sjAdded: "{n}科目を追加しました。",
 		lang: "言語",
 		nick: "町での名前",
-		dreamLabel: "あなたの夢（プロフィールに出ます）",
+		dreamLabel: "あなたの夢（同じ部屋の人に見えます）",
 		dreamPh: "例：第一志望に合格する",
 		viewEye: "席からの眺め",
 		mapCity: "町",
@@ -8894,6 +9035,7 @@ const FILES = {
 	"js/avatar.js": "b48777",
 	"js/chibi.js": "b872d7",
 	"js/qr.js": "699684",
+	"js/week.js": "72c019",
 	"assets/bld/library.glb": "acf6b0",
 	"assets/buildings.glb": "d866ab",
 	"assets/chars.glb": "b99fb7",
@@ -8930,6 +9072,9 @@ const FILES = {
 	"assets/items/watertower.png": "f7019c",
 	"assets/kaykit.glb": "bff522",
 	"assets/kit.glb": "09eb1d",
+	"assets/pages/room.webp": "e56176",
+	"assets/pages/town.webp": "e842dc",
+	"assets/pages/week.webp": "80c438",
 	"assets/plaza.glb": "e3cb1c",
 	"assets/plaza.json": "8ae728",
 	"assets/props.glb": "299e03",
@@ -9022,7 +9167,7 @@ const monthKey = at => dayKey(at).slice(0, 7);
 const dayDiff = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
 /* older phones have no structuredClone */
 const copyOf = x => JSON.parse(JSON.stringify(x));
-const plain = x => !!x && typeof x === "object" && !Array.isArray(x);
+const isObj = x => !!x && typeof x === "object" && !Array.isArray(x);
 /* ---------- saving on this device ----------
    get: a text that cannot be read is never overwritten. It is kept under "….broken", what is still readable is used, and the student is told.
    set: answers true or false. A failed save stays in memory, room is made, it is tried again with every later save and the student sees a line that stays (Saver).
@@ -9063,7 +9208,7 @@ function salvage(raw, list) {
 	for (const [i, end] of cuts.reverse())
 		try {
 			const x = JSON.parse(raw.slice(0, i) + end);
-			if (plain(x) && Object.keys(x).length) return x;
+			if (isObj(x) && Object.keys(x).length) return x;
 		} catch (e) {}
 	return null;
 }
@@ -9074,9 +9219,9 @@ function merge3(base, mine, theirs, sum) {
 	if (J(mine) === J(base)) return theirs;
 	if (J(theirs) === J(base)) return mine;
 	if (sum && typeof mine === "number" && typeof theirs === "number") return mine + theirs - (+base || 0);
-	if (plain(mine) && plain(theirs)) {
+	if (isObj(mine) && isObj(theirs)) {
 		const out = {},
-			b = plain(base) ? base : {};
+			b = isObj(base) ? base : {};
 		for (const k of new Set([...Object.keys(mine), ...Object.keys(theirs)])) {
 			const v = merge3(b[k], mine[k], theirs[k], sum);
 			if (v !== undefined) out[k] = v;
@@ -9182,7 +9327,7 @@ const store = {
 		let x;
 		try {
 			x = JSON.parse(v);
-			if ((Array.isArray(d) && !Array.isArray(x)) || (plain(d) && !plain(x))) throw 0;
+			if ((Array.isArray(d) && !Array.isArray(x)) || (isObj(d) && !isObj(x))) throw 0;
 		} catch (e) {
 			return this.broken(k, v, d);
 		}
@@ -9264,7 +9409,7 @@ const MIGRATIONS = [
 	/* 1: the first things for My Home, each given once */
 	({sessions, mycity: M}) => {
 		M.items = Array.isArray(M.items) ? M.items : [];
-		M.inv = plain(M.inv) ? M.inv : {};
+		M.inv = isObj(M.inv) ? M.inv : {};
 		M.nk = M.nk || 1;
 		if (!M.seeded) {
 			M.akari = 500 + Math.floor(sessions.reduce((a, s) => a + (+s.min || 0), 0));
@@ -9315,7 +9460,7 @@ const MIGRATIONS = [
 function tidy({prefs: Q, sessions: R, mycity: M, timer: T}) {
 	const text = x => typeof x === "string" && x.trim() !== "",
 		num = (x, d) => (Number.isFinite(+x) && x !== null && x !== "" ? +x : d),
-		rows = (a, good) => (Array.isArray(a) ? a.filter(x => plain(x) && good(x)) : []),
+		rows = (a, good) => (Array.isArray(a) ? a.filter(x => isObj(x) && good(x)) : []),
 		cat = c => (["sci", "hum", "lang", "art", "other"].includes(c) ? c : "other"),
 		key = (x, i) => (text(x.id) || Number.isFinite(x.id) ? x.id : "r" + Date.now().toString(36) + i);
 	for (const k of ["nick", "dream", "color", "map", "curSubj"])
@@ -9333,11 +9478,11 @@ function tidy({prefs: Q, sessions: R, mycity: M, timer: T}) {
 			x => text(x.name) && /^\d{4}-\d{2}-\d{2}$/.test(x.date) && !isNaN(Date.parse(x.date))
 		).map((x, i) => ({...x, id: key(x, i)}));
 	if ("todo" in Q) {
-		if (plain(Q.todo) && text(Q.todo.day)) Q.todo.items = rows(Q.todo.items, x => text(x.t));
+		if (isObj(Q.todo) && text(Q.todo.day)) Q.todo.items = rows(Q.todo.items, x => text(x.t));
 		else delete Q.todo;
 	}
 	if ("own" in Q) {
-		const O = plain(Q.own) ? Q.own : {};
+		const O = isObj(Q.own) ? Q.own : {};
 		for (const k of Object.keys(O)) {
 			const r = rows(O[k]?.rows, x => text(x.s) && num(x.min, 0) > 0).map(x => ({...x, min: num(x.min, 50)}));
 			if (r.length) O[k] = {...O[k], rows: r, brk: Math.max(0, num(O[k].brk, 10))};
@@ -9346,9 +9491,9 @@ function tidy({prefs: Q, sessions: R, mycity: M, timer: T}) {
 		Q.own = O;
 	}
 	for (let i = R.length; i--;)
-		if (!plain(R[i]) || !Number.isFinite(R[i].start) || !Number.isFinite(R[i].min)) R.splice(i, 1);
+		if (!isObj(R[i]) || !Number.isFinite(R[i].start) || !Number.isFinite(R[i].min)) R.splice(i, 1);
 	if ("items" in M) M.items = rows(M.items, x => text(x.t));
-	if ("inv" in M) M.inv = plain(M.inv) ? M.inv : {};
+	if ("inv" in M) M.inv = isObj(M.inv) ? M.inv : {};
 	for (const k of Object.keys(M.inv || {})) M.inv[k] = num(M.inv[k], 0);
 	for (const k of ["akari", "coins"]) if (k in M) M[k] = Math.max(0, num(M[k], 0));
 	if ("nk" in M) M.nk = num(M.nk, 1);
@@ -9459,14 +9604,9 @@ const TPL = {
 	]
 };
 const lang0 = "ja";
-/* your country for the little flag over your head, guessed from the browser language (nothing is looked up) */
-const MY_CC = (() => {
-	const l = (navigator.languages?.[0] || navigator.language || "").split("-"),
-		r = (l[1] || {ja: "JP", ko: "KR"}[l[0]] || "").toUpperCase();
-	return /^[A-Z]{2}$/.test(r) ? r : "";
-})();
-const flagOf = cc =>
-	cc && /^[A-Z]{2}$/.test(cc) ? String.fromCodePoint(...[...cc].map(c => 127397 + c.charCodeAt(0))) : "";
+/* no flags: which country somebody is from is not shown and not sent. The empty text also clears the two letters that an earlier version guessed from the browser language and stored */
+const MY_CC = "";
+const flagOf = () => "";
 /* Focusfamily icon set: drawn for this app (24px grid, 2px round strokes); filled ones are the wallet and the crown */
 const ICONS = {
 	home: `<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>`,
@@ -11327,6 +11467,46 @@ for (const ev of ["pointerdown", "keydown", "wheel"]) addEventListener(ev, wake,
 $("sleep").addEventListener("click", wake);
 $("sleep").addEventListener("keydown", wake);
 
+/* ================= words of despair ================= */
+/* somebody writes that they do not want to live any more: careTalk notices it before anything is sent. A chat line, a nickname, a dream, a subject, a group or a plan
+   with such words is not kept and the kind card opens (openCare); plain() empties what an earlier version saved, so that no way to the server or to another tab stays open.
+   tools/care-fixture.json has the sentences that must and must not match. Letters are brought into one form first, as _chat_norm in schema11.sql does:
+   no spaces, no signs, no ー, katakana as hiragana. */
+const CARE = (() => {
+	/* 「〜にたい」 is also the beginning of 〜に対して, 大変, 体操, 対応, 体力, 体験, 大切, 大会, 態度, タイマー … */
+	const no =
+			"(?!して|した|する|しょう|へん|そう|やき|おう|いく|りょく|けん|ど|せつ|せき|せい|かい|ふう|ざい|いん|む|ぷ|とる|ま(?!じ|す)|がい|語|国|料理)",
+		self = "(自分|じぶん|わたし|あたし|私|僕|ぼく|俺|おれ)(なんか|なんて|は|が|って)*";
+	return new RegExp(
+		[
+			`(?<!必)死にたい|(?<!必)死にたく(なる|なった|なってき)|(?<!必)死にた(すぎ|み|ひ)|(?<!必)死にて(え|ぇ|$)|(^|もう|まじ)しにて(え|ぇ|$)|(?<!わた|あた|はな|話|ため|試)しにたい${no}|氏にたい${no}|(?<![0-9])4にたい${no}|たひにたい|たひりたい`,
+			`死のう(かな|と|か$|$)|死んでしまいた|死んでも(い|よ)い(?!ほど|くらい|ぐらい|から)|死んじゃいたい|死んだ(ほう|方)が(いい|まし|楽)|死(んだら|ねたら|ねば|ぬほうが|ぬ方が)楽|死ねたら(いい|な|$)|もう(死ぬ|しぬ)(?!ほど|気|き|まで|かと)|死ぬしかない|死ぬ方法`,
+			"(?<!必)死に方(を|が|って|は)?(教え|おしえ|知り|しり|調べ|考えて|さが|探|ない|$)|(殺|ころ)して(ほしい|欲しい|くれ(ない|$))|(誰か|だれか)(殺|ころ)して",
+			"自殺(したい|しよう|しそう|を?考え|方法|の方法|未遂)|(?<!は|が)自殺する(?!人|の)|じさつ(したい|しよう|する)|首を?(吊|釣|つ)(り|る|ろう)(たい|しか|$)|(飛び(降り|おり)|とびおり)(たい|よう|る$)|(線路|電車|車道|ほむ)(に|へ)?(飛び(込み|こみ)|とびこみ)(たい|そう)",
+			`(消え|きえ)(て(しまい|しま|(な|無)くなり)|ちゃい)?たい(?!ろ|ぬ|み)|いなくなりたい|生まれてこなければ|${self}(いない|居ない|消えた|きえた)(ほう|方)(が|の)(いい|まし)|目(が|を)?(覚め|さめ)なければいい`,
+			"生き(て)?(いる|る|いく|く)?(の)?(が|も|に|を)?(つらい|辛い|しんどい|いや$|嫌|疲れ|つかれ|やめたい|辞めたい|やめよう)|生きて(い)?ても(意味|しかた|しょう)|生きて(い)?たくない|生きたくない|生き(て(い)?)?る(意味|価値)(が|も|は|って)?(ない|なんて|わから|分から)|人生(を|も|もう)*(やめ|辞め|終わらせ|おわらせ|終わりにし|おわりにし)たい",
+			"りすとかっと(?!って|とは)|(りすか|あむか)(し(た|て|ちゃ|そう|よう|ま)|する|やめ|(の)?(あと|跡|傷))|(?<![a-z])od(した|して|しちゃ|しそう|しよう)|自傷(行為)?(を|が)?(した|して|しちゃ|しそう|しよう|やめ|止ま|とま|癖)|自分を(傷つけ|きずつけ)|手首(を)?切|おばどず|薬を?(たくさん|いっぱい|大量に)(の|飲)",
+			"kill(ing)?myself|wanttodie|wannadie|suicid"
+		].join("|")
+	);
+})();
+const careTalk = s =>
+	CARE.test(
+		(s || "")
+			.normalize("NFKC")
+			.toLowerCase()
+			.replace(/[^a-z0-9ぁ-ゖァ-ヺ一-鿿々〆]/g, "")
+			.replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 96))
+	);
+const plain = s => (careTalk(s) ? "" : s || "");
+/* a field with such words: emptied, the card opens */
+const careStop = el => {
+	if (!careTalk(el.value)) return false;
+	el.value = "";
+	openCare();
+	return true;
+};
+
 /* ================= presence: BroadcastChannel now, Supabase Realtime in stage 2 ================= */
 /* presence: BroadcastChannel between tabs (preview) or Supabase Realtime (config.js present) */
 const CFG = window.FOCUSFAMILY_CONFIG || window.TOMOSHIBI_CONFIG || {};
@@ -11348,12 +11528,12 @@ const Presence = {
 	me() {
 		return {
 			id: P.id,
-			name: this.nick ?? (P.nick || t("defName")),
+			name: plain(this.nick ?? P.nick) || t("defName"),
 			color: P.color,
 			seat: P.seat,
 			solo: P.solo,
 			phase: myPhase(),
-			task: S.subjName || "",
+			task: plain(S.subjName),
 			since: S.phase !== "idle" && S.phase !== "break" ? S.start : 0,
 			cc: MY_CC,
 			ts: now()
@@ -11567,7 +11747,7 @@ const Presence = {
 		const st = myStats();
 		try {
 			await this.sb.rpc("set_profile", {
-				p_dream: (P.dream || "").slice(0, 30),
+				p_dream: plain(P.dream).slice(0, 30),
 				p_streak: st.streak,
 				p_hours: st.hours,
 				p_sessions: st.sess
@@ -11625,7 +11805,7 @@ const Presence = {
 				p_room: this.room,
 				p_seat: i,
 				p_solo: !!solo,
-				p_name: this.nick ?? (P.nick || t("defName")),
+				p_name: plain(this.nick ?? P.nick) || t("defName"),
 				p_color: P.color
 			})
 		);
@@ -11717,7 +11897,8 @@ const Presence = {
 		if (!this.online || !navigator.onLine || this.flushing) return;
 		this.flushing = true;
 		try {
-			const ev = store.get("evq", []);
+			/* on the first visit the numbers wait until the line under the character card has been there to read (ccData) */
+			const ev = P.avatar ? store.get("evq", []) : [];
 			if (ev.length) {
 				const rows = ev.map(e => ({tester: P.tester || "", name: e.name, props: e.props, created_at: e.at}));
 				let {error} = await this.sb.from("events").insert(rows);
@@ -11736,7 +11917,8 @@ const Presence = {
 				}
 				if (!error) store.set("evq", store.get("evq", []).slice(ev.length));
 			}
-			const fq = store.get("fbq", []);
+			/* an earlier version kept the nickname with the words */
+			const fq = store.get("fbq", []).map(({name, ...row}) => row);
 			if (fq.length) {
 				const {error} = await this.sb.from("feedback").insert(fq);
 				if (!error) store.set("fbq", store.get("fbq", []).slice(fq.length));
@@ -11757,9 +11939,9 @@ const Presence = {
 				started_at: new Date(o.start).toISOString(),
 				ended_at: new Date(o.end).toISOString(),
 				minutes: o.min,
-				subject: (o.subjName || "").slice(0, 16),
+				subject: plain(o.subjName).slice(0, 16),
 				category: o.cat || "other",
-				memo: (o.memo || "").slice(0, 40),
+				/* the memo stays on this device (privacy/ says so) */
 				mode: String(o.mode ?? ""),
 				pauses: o.pauses || 0,
 				paused_minutes: o.pausedMin || 0,
@@ -12347,7 +12529,8 @@ const musicNext = () => {
 		document.querySelector(".legend"),
 		$("list"),
 		$("timerHint"),
-		$("demoNote")
+		$("demoNote"),
+		Object.assign(document.createElement("p"), {className: "pagelinks"})
 	);
 	const fb = document.createElement("button");
 	fb.type = "button";
@@ -13576,6 +13759,10 @@ const Chat = {
 			await this.sendAge(true);
 			r = await go();
 		}
+		if (r === "care") {
+			openCare();
+			return true;
+		}
 		if (r === "ok") {
 			this.say("");
 			if (!P.chatKnown) {
@@ -13745,6 +13932,10 @@ $("chatP").addEventListener("submit", async e => {
 	const i = $("chText"),
 		v = i.value.trim();
 	if (!v) return;
+	if (careStop(i)) {
+		Chat.say("");
+		return;
+	}
 	if (await Chat.send("text", v)) i.value = "";
 });
 setTimeout(() => Chat.poll(), 4000);
@@ -13822,7 +14013,7 @@ const Friends = {
 		if (!Presence.online || this.ready) return;
 		try {
 			const {data} = await this.rpc("my_profile", {
-				p_name: P.nick || t("defName"),
+				p_name: plain(P.nick) || t("defName"),
 				p_color: P.color,
 				p_country: MY_CC
 			});
@@ -13894,7 +14085,7 @@ const Friends = {
 	async hello() {
 		if (!this.ready || !Presence.online) return;
 		try {
-			await this.rpc("my_profile", {p_name: P.nick, p_color: P.color, p_country: MY_CC});
+			await this.rpc("my_profile", {p_name: plain(P.nick), p_color: P.color, p_country: MY_CC});
 			await this.claim();
 			await this.refresh();
 		} catch (e) {}
@@ -14152,6 +14343,7 @@ const Friends = {
 			return;
 		}
 		if (a === "save") {
+			if (careStop($("frNew"))) return;
 			const r = (await this.rpc("set_handle", {p_handle: $("frNew").value})).data;
 			if (r === "ok") {
 				const {data} = await this.rpc("my_profile", {p_name: null, p_color: null, p_country: null});
@@ -14198,6 +14390,7 @@ const Friends = {
 			return;
 		}
 		if (a === "plmake") {
+			if (careStop($("plT"))) return;
 			const w = $("plW").value,
 				r = (
 					await this.rpc("create_plan", {
@@ -14412,6 +14605,7 @@ const Groups = {
 			return;
 		}
 		if (a === "gcreate") {
+			if (careStop($("gN"))) return;
 			const r =
 				(
 					await this.rpc("create_group", {
@@ -14448,6 +14642,7 @@ const Groups = {
 			return;
 		}
 		if (a === "gsearch") {
+			if (careStop($("gQ"))) return;
 			try {
 				const {data} = await this.rpc("find_groups", {p_q: $("gQ").value, p_purpose: $("gF").value});
 				this.found = data || [];
@@ -14473,6 +14668,7 @@ const Groups = {
 			return;
 		}
 		if (a === "gpmake") {
+			if (careStop($("gpT"))) return;
 			const w = $("gpW").value,
 				r = (
 					await this.rpc("create_group_plan", {
@@ -14687,6 +14883,7 @@ const InApp = {
 			g = store.get("ginvite", "");
 		if (f) q.set("f", f);
 		if (g) q.set("g", g);
+		if (curView === "exam") q.set("go", "exam-" + hbType);
 		return location.origin + location.pathname + (q.size ? "?" + q : "");
 	},
 	/* before the character card, once per browser; false when there is nothing to say */
@@ -14735,7 +14932,9 @@ if (new URLSearchParams(location.search).has("openExternalBrowser")) {
 	u.searchParams.delete("openExternalBrowser");
 	history.replaceState(null, "", u.pathname + u.search + u.hash);
 }
-/* a link can carry a friend and a group: both are read before the address is cleaned */
+/* a link can carry a friend and a group: both are read before the address is cleaned. ?go=exam-ct, exam-teiki or exam-moshi (the pages kyotsu-test/, teiki-test/ and moshi/)
+   opens 本番モード with that timetable; a session that is still running stays on screen instead */
+let goExam = "";
 {
 	const q = new URLSearchParams(location.search),
 		g = q.get("g") || "",
@@ -14744,7 +14943,9 @@ if (new URLSearchParams(location.search).has("openExternalBrowser")) {
 		okF = /^@?[a-z0-9_]{3,15}$/i.test(f);
 	if (okG) store.set("ginvite", g.toUpperCase());
 	if (okF) store.set("invite", f.replace(/^@/, "").toLowerCase());
-	if (okG || okF) history.replaceState(null, "", location.pathname + location.hash);
+	if (S.phase === "idle") goExam = /^exam-(ct|teiki|moshi)$/.exec(q.get("go"))?.[1] || "";
+	if (okG || okF || q.has("go"))
+		history.replaceState(null, "", location.pathname + (goExam ? "#exam" : location.hash));
 }
 /* friend boost: every minute you focus while a friend focuses in the same room counts double */
 setInterval(() => {
@@ -24592,7 +24793,7 @@ function renderLog() {
 }
 /* ================= exam view ================= */
 let hbDay = 1,
-	hbType = P.goal === "teiki" ? "teiki" : "ct";
+	hbType = goExam || (P.goal === "teiki" ? "teiki" : "ct");
 function renderOwn() {
 	const o = ownOf(hbType),
 		opts = [...new Set([...P.subjects.map(x => x.name), ...o.rows.map(r => r.s)])],
@@ -24797,6 +24998,7 @@ $("subjList").addEventListener("click", e => {
 	subjChanged();
 });
 $("b-addSj").onclick = () => {
+	if (careStop($("sjName"))) return;
 	const n = $("sjName").value.trim().slice(0, 16);
 	if (!n || P.subjects.some(s => s.name === n)) return;
 	P.subjects.push({id: uid(), name: n, cat: $("sjCat").value, goal: 0});
@@ -24886,6 +25088,7 @@ $("nick").oninput = e => {
 	changed();
 	clearTimeout(nickT);
 	nickT = setTimeout(() => {
+		if (careTalk(P.nick)) return;
 		Presence.nick = null;
 		Presence.push();
 	}, 2500);
@@ -24895,7 +25098,7 @@ $("dream").oninput = e => {
 	P.dream = e.target.value.trim().slice(0, 30);
 	saveP();
 	clearTimeout(dreamT);
-	dreamT = setTimeout(() => Presence.profile?.(), 2500);
+	dreamT = setTimeout(() => careTalk(P.dream) || Presence.profile?.(), 2500);
 };
 let dreamT = 0;
 /* schema11.sql: the server does not store contact details or harsh words in the nickname and the dream. Ask it as soon
@@ -24919,21 +25122,29 @@ async function guardText(key) {
 		txPrev[key] = v;
 		return;
 	}
-	if (await textOk(v)) {
+	const care = careTalk(v);
+	if (!care && (await textOk(v))) {
 		if ((P[key] || "") === v) txPrev[key] = v;
 		return;
 	}
 	if ((P[key] || "") !== v) return;
-	P[key] = old && (await textOk(old)) ? old : "";
+	P[key] = old && !careTalk(old) && (await textOk(old)) ? old : "";
+	if (key === "nick" && !P.nick) {
+		P.nick = autoName();
+		P.nickAuto = true;
+	}
 	txPrev[key] = P[key];
 	saveP();
 	const el = $(key);
 	if (el) el.value = P[key];
 	if (key === "nick") {
+		Presence.nick = null;
 		Presence.push();
+		/* friends and groups read the name from the profile, not from the seat */
+		Friends.hello();
 		changed();
 	} else Presence.profile?.();
-	msg("txNg");
+	care ? openCare() : msg("txNg");
 }
 $("nick").addEventListener("change", () => {
 	if (!P.nick) {
@@ -25120,6 +25331,7 @@ function keepFiles() {
 			.map(n => `assets/ui/${n}.webp`)
 			.concat(
 				"js/qr.js",
+				"js/week.js",
 				Object.keys(FILES).filter(f => f.startsWith("places/"))
 			)
 			.map(asset);
@@ -25236,11 +25448,193 @@ $("react").onchange = e => {
 	P.react = e.target.checked;
 	saveP();
 };
-$("ana").onchange = e => {
+Object.assign(I18N.ja, {
+	ccDataOn: "使い方の数字だけを、名前なしで送ります・",
+	ccDataOff: "使い方の数字は送りません・",
+	ccMore: "くわしく",
+	pagesAria: "このアプリについてのページ",
+	pgLater: "ページは、集中と休けいが終わってから開けます"
+});
+/* the switch stands in the settings and, on the first visit, under the character card */
+function drawAna() {
+	$("ana").checked = $("ana1").checked = P.ana;
+	$("ccDataT").textContent = t(P.ana ? "ccDataOn" : "ccDataOff");
+}
+$("ana").onchange = $("ana1").onchange = e => {
 	P.ana = e.target.checked;
 	saveP();
 	if (!P.ana) store.set("evq", []);
+	drawAna();
 };
+drawAna();
+$("ccData").ontoggle = () => $("ccData").open && $("ccData").scrollIntoView({block: "nearest"});
+/* without a connection the pages cannot open; an app on the home screen would have no way back from the empty page */
+Object.assign(I18N.ja, {pgOff: "このページは、つながっているときに開けます"});
+document.addEventListener(
+	"click",
+	e => {
+		const a = !navigator.onLine && e.target.closest?.("a[href]"),
+			dir = a && PAGES.find(([d]) => a.getAttribute("href").startsWith(d + "/"))?.[0];
+		/* help/ is kept for this (worker.js) */
+		if (!dir || (dir === "help" && navigator.serviceWorker?.controller?.scriptURL.endsWith("/worker.js")))
+			return;
+		e.preventDefault();
+		e.stopPropagation();
+		msg("pgOff");
+	},
+	true
+);
+/* the pages outside the app (tools/pages.mjs makes them). They open in this tab and have a way back; while a session or a break runs they stay closed */
+const PAGES = [
+	["about", "Focusfamilyとは"],
+	["parents", "保護者の方へ"],
+	["teachers", "先生の方へ"],
+	["privacy", "プライバシー"],
+	["rules", "利用のルール"],
+	["help", "こまったときは"]
+];
+for (const el of document.querySelectorAll(".pagelinks")) {
+	el.setAttribute("role", "group");
+	el.setAttribute("aria-label", t("pagesAria"));
+	/* the card of the first visit has little room on a small phone: the four that matter before starting */
+	el.innerHTML = PAGES.filter(([dir]) => !el.closest("#cc") || !/about|teachers/.test(dir))
+		.map(([dir, name]) => `<a href="${dir}/">${name}</a>`)
+		.join("");
+	el.onclick = e => {
+		const a = e.target.closest("a");
+		if (S.phase === "idle" || !a || a.target) return;
+		e.preventDefault();
+		msg("pgLater");
+	};
+	/* help is there at any time: it opens beside the app, so that the session goes on */
+	Object.assign(el.querySelector('a[href="help/"]'), {target: "_blank", rel: "noopener"});
+}
+/* the kind card: the student alone sees it, nothing is counted or reported. The server knows the same words later (answer "care"), careTalk works without it */
+Object.assign(I18N.ja, {
+	careT: "ひとりでかかえないで",
+	careNot: "いま書いた言葉は、だれにもとどけていません。ほかの人には見えません。",
+	careFb: "書いてくれて、ありがとうございます。感想には返事ができないので、ここに書きます。",
+	careNow: "いま命があぶないときは、すぐに電話してください。",
+	care119: "救急 119番",
+	care110: "警察 110番",
+	careTell:
+		"おうちの人や保健室の先生など、話しやすい大人に「つらい」とだけ伝えてもだいじょうぶです。うまく話せなくてもかまいません。",
+	careGo: "相談できるところを見る",
+	careClose: "閉じる"
+});
+function openCare(first = "careNot") {
+	let d = $("care");
+	if (!d) {
+		d = document.createElement("dialog");
+		d.id = "care";
+		d.className = "sheet";
+		d.setAttribute("aria-labelledby", "careT");
+		document.body.append(d);
+	}
+	d.innerHTML = `<div class="sh"><h2 id="careT" tabindex="-1" autofocus>${esc(t("careT"))}</h2><button type="button" class="close" aria-label="${esc(t("careClose"))}">✕</button></div><p>${esc(t("careTell"))}</p><div class="acts"><a class="btn main" href="help/#tsurai" target="_blank" rel="noopener">${esc(t("careGo"))}</a></div><p><b>${esc(t("careNow"))}</b></p><div class="acts"><a class="btn" href="tel:119">${esc(t("care119"))}</a><a class="btn" href="tel:110">${esc(t("care110"))}</a></div><p class="note">${esc(t(first))}</p>`;
+	d.querySelector("button").onclick = () => d.close();
+	if (!d.open) d.showModal();
+}
+/* 今週のまとめ: a picture of the own week to show at home (js/week.js). Made on this device, sent nowhere */
+Object.assign(I18N.ja, {
+	wkBtn: "おうちの人に見せるまとめ",
+	wkT: "今週のまとめ",
+	wkWhich: "どの週？",
+	wk0: "今週",
+	wk1: "先週",
+	wkSubj: "科目も入れる",
+	wkSave: "画像を保存する",
+	wkNote: "この画面を見せるか、画像にして残せます。名前は入りません。この画像はどこにも送りません。",
+	wkIos: "次に出る画面で「画像を保存」をえらんでください。",
+	wkHold: "保存できないときは、画像を長くおしてください。",
+	wkSaved: "画像を保存しました。見つからないときは、上の画像を長くおしてください。",
+	wkNone: "この週の記録は、まだありません。",
+	wkNo: "まとめをつくれませんでした。つながっているときに、もう一度ひらいてください。"
+});
+const Week = {
+	back: 0,
+	subj: true,
+	pic: null,
+	n: 0,
+	open() {
+		let d = $("wk");
+		if (!d) {
+			d = document.createElement("dialog");
+			d.id = "wk";
+			d.className = "sheet";
+			d.setAttribute("aria-labelledby", "wkT");
+			d.innerHTML = `<div class="sh"><h2 id="wkT" tabindex="-1" autofocus>${esc(t("wkT"))}</h2><button type="button" class="close" aria-label="閉じる">✕</button></div><div class="chips" role="group" aria-label="${esc(t("wkWhich"))}">${[0, 1].map(i => `<button type="button" data-w="${i}">${esc(t("wk" + i))}</button>`).join("")}</div><div class="wkpic" id="wkPic" role="status"></div><div class="row"><label for="wkS">${esc(t("wkSubj"))}</label><input type="checkbox" class="sw" id="wkS" checked></div><div class="acts"><button type="button" class="btn main" id="wkSave">${esc(t("wkSave"))}</button></div><p class="note">${esc(t("wkNote"))}</p>`;
+			document.body.append(d);
+			d.querySelector(".close").onclick = () => d.close();
+			d.querySelector(".chips").onclick = e => {
+				const b = e.target.closest("button");
+				if (!b) return;
+				this.back = +b.dataset.w;
+				this.draw();
+			};
+			$("wkS").onchange = e => {
+				this.subj = e.target.checked;
+				this.draw();
+			};
+			$("wkSave").onclick = () => this.save();
+		}
+		this.back = 0;
+		d.showModal();
+		this.draw();
+	},
+	async draw() {
+		const n = ++this.n,
+			box = $("wkPic");
+		for (const b of $("wk").querySelectorAll("[data-w]"))
+			b.setAttribute("aria-pressed", String(+b.dataset.w === this.back));
+		$("wkSave").disabled = true;
+		let html = `<p class="empty">${esc(t("wkNo"))}</p>`,
+			pic = null;
+		try {
+			const {weekOf, drawWeek} = await import("./js/week.js"),
+				w = weekOf(sessions, P.subjects, this.back),
+				css = getComputedStyle(document.documentElement);
+			if (!w.total) html = `<p class="empty">${esc(t("wkNone"))}</p>`;
+			else {
+				pic = await drawWeek(w, {
+					css: x => css.getPropertyValue(x).trim(),
+					catColor: catCol,
+					subjects: this.subj
+				});
+				pic.name = `focusfamily-${dayKey(w.from)}.png`;
+			}
+		} catch (e) {}
+		if (n !== this.n) return;
+		if (this.pic) URL.revokeObjectURL(this.pic.url);
+		this.pic = pic;
+		if (pic) {
+			pic.url = URL.createObjectURL(pic.blob);
+			html = `<img src="${pic.url}" width="${pic.w}" height="${pic.h}" alt="${esc(pic.alt)}">`;
+		}
+		box.innerHTML = html;
+		$("wkSave").disabled = !pic;
+	},
+	/* iPhones keep a picture in the photos only through their own sheet; elsewhere it is an ordinary download */
+	async save() {
+		const {blob, name, url} = this.pic,
+			f = new File([blob], name, {type: "image/png"});
+		if (/iPhone|iPad|iPod/.test(navigator.userAgent) && navigator.canShare?.({files: [f]})) {
+			msg("wkIos");
+			try {
+				await navigator.share({files: [f]});
+			} catch (e) {
+				if (e.name !== "AbortError") msg("wkHold");
+			}
+			return;
+		}
+		const a = document.createElement("a");
+		a.href = url;
+		a.download = name;
+		a.click();
+		msg("wkSaved");
+	}
+};
+$("b-week").onclick = () => Week.open();
 $("tester").onchange = e => {
 	const v = e.target.value.trim();
 	P.tester = /^[A-Za-z0-9_-]{0,16}$/.test(v) ? v : P.tester;
@@ -25564,7 +25958,7 @@ const Backup = {
 			d = await Pack.unpack(text);
 			if (d?.app !== "focusfamily") throw 0;
 			if (d.v === 2) {
-				if (!plain(d.keys) || !plain(d.keys.prefs) || !Array.isArray(d.keys.sessions)) throw 0;
+				if (!isObj(d.keys) || !isObj(d.keys.prefs) || !Array.isArray(d.keys.sessions)) throw 0;
 			} else if (d.v > 2) return err("bkNew");
 			else if (!Array.isArray(d.sessions)) throw 0;
 		} catch (e) {
@@ -25642,8 +26036,8 @@ const Backup = {
 				homeSit: false,
 				bk: {at: Date.parse(g.d.at) || Date.now(), n: g.rows.length}
 			});
-			if (!plain(next.mycity)) delete next.mycity;
-			next.timer = {phase: "idle", mode: 25, ...(plain(next.timer) ? next.timer : {})};
+			if (!isObj(next.mycity)) delete next.mycity;
+			next.timer = {phase: "idle", mode: 25, ...(isObj(next.timer) ? next.timer : {})};
 		} else {
 			const Q = (next.prefs = copyOf(P));
 			for (const s of Array.isArray(g.d.subjects) ? g.d.subjects : [])
@@ -26238,12 +26632,12 @@ $("fbSend").onclick = async () => {
 	}
 	const row = {
 		tester: P.tester || "",
-		name: (P.nick || "").slice(0, 12),
 		rating: fbR || null,
 		recommend: fbN >= 0 ? fbN : null,
 		body,
 		trigger: fbTrig
 	};
+	if (careTalk(body)) setTimeout(openCare, 2000, "careFb");
 	if (Presence.online && navigator.onLine) {
 		const {error} = await Presence.sb.from("feedback").insert(row);
 		if (!error) {
@@ -26448,6 +26842,7 @@ const Hint = {
 	seen: new Set(),
 	tm: 0,
 	busy: () =>
+		curView !== "room" ||
 		P.seat >= 0 ||
 		(P.mine && P.homeSit) ||
 		S.phase !== "idle" ||
@@ -26813,7 +27208,7 @@ function openCC(after) {
 		f = store.get("invite", ""),
 		g = store.get("ginvite", "");
 	ccGoal0 = P.goal || "";
-	$("ccIntro").hidden = $("ccLater").hidden = !first;
+	$("ccIntro").hidden = $("ccLater").hidden = $("ccData").hidden = !first;
 	$("cc").classList.toggle("first", first);
 	$("ccIntro").innerHTML =
 		(f || g ? `<p class="who1">${esc(f ? t("ccWaitF", {h: f}) : t("ccWaitG"))}</p>` : "") +
@@ -26907,8 +27302,11 @@ $("cc").addEventListener("cancel", e => {
 $("ccOk").onclick = async () => {
 	P.avatar = ccV2();
 	P.color = ccCol;
-	P.nick = $("ccName").value.trim().slice(0, 12);
-	P.nickAuto = !P.nick;
+	/* looked at before the name is used anywhere: hello() below stores it on the server */
+	const sad = careTalk($("ccName").value),
+		name = sad ? plain(P.nick) : $("ccName").value.trim().slice(0, 12);
+	P.nickAuto = !name || (sad && P.nickAuto);
+	P.nick = name;
 	if (!P.nick) P.nick = autoName();
 	if ((P.goal || "") !== ccGoal0) {
 		const read = P.goal === "read" && P.subjects.find(s => s.name === "読書");
@@ -26924,6 +27322,7 @@ $("ccOk").onclick = async () => {
 	Presence.push();
 	Friends.hello();
 	changed();
+	if (sad) openCare();
 	const f = ccAfter;
 	ccAfter = null;
 	if (f) f();
@@ -27166,6 +27565,12 @@ if (RUN(S.phase)) {
 }
 Presence.init();
 show();
+if (goExam) {
+	const see = () => $("hbType").closest(".card").scrollIntoView();
+	see();
+	/* the character card of a first visit lies above it: once more when it is gone */
+	$("cc").addEventListener("close", see, {once: true});
+}
 changed();
 loop();
 wake();
@@ -27197,7 +27602,7 @@ setTimeout(() => {
 	const old = store.get("err0", []);
 	if (old.length) localStorage.removeItem(STORE_PRE + "err0");
 	Oops.send = sendErr;
-	for (const o of old.concat(Oops.list.splice(0))) if (plain(o)) sendErr(o);
+	for (const o of old.concat(Oops.list.splice(0))) if (isObj(o)) sendErr(o);
 }
 </script>
 </body>

@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-oR8tIu2q22FdlZlKL3lzbAwFB9ye1P4AhC6GDfT4IkU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co wss://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-S7/Btt6xuAkAORNJwz+WpMchZAfOzH3Z4qCAVgf2I3s='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co wss://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Focusfamily 運営ダッシュボード</title>
@@ -497,7 +497,7 @@ td.n,th.n{
 			.join("");
 		const today = days[13];
 		$("people").innerHTML =
-			`<thead><tr><th>番号</th><th>名前</th><th>開始日</th><th>14日間</th><th class="n">開いた日</th><th class="n">合計</th><th class="n">今日</th><th>最後</th></tr></thead><tbody>` +
+			`<thead><tr><th>参加番号</th><th>アカウント</th><th>開始日</th><th>14日間</th><th class="n">開いた日</th><th class="n">合計</th><th class="n">今日</th><th>最後</th></tr></thead><tbody>` +
 			(d.people || [])
 				.map(p => {
 					const start = new Date(p.first_day + "T00:00:00Z");
@@ -507,7 +507,7 @@ td.n,th.n{
 						const k = x.toISOString().slice(0, 10);
 						return `<i class="${k > today ? "fut" : ""}"></i>`;
 					});
-					return `<tr><td>${esc(p.tester || "—")}</td><td>${esc(p.name || p.id)}</td><td>${esc(p.first_day.slice(5))}</td><td><span class="dots">${dots.join("")}</span></td><td class="n ${p.d14 >= 14 ? "ok" : ""}">${p.d14} / ${p.days_since}</td><td class="n">${Math.round(p.minutes / 6) / 10}時間</td><td class="n">${p.today}分</td><td>${esc(p.last_day.slice(5))}</td></tr>`;
+					return `<tr><td>${esc(p.tester || "—")}</td><td>${esc(p.id)}</td><td>${esc(p.first_day.slice(5))}</td><td><span class="dots">${dots.join("")}</span></td><td class="n ${p.d14 >= 14 ? "ok" : ""}">${p.d14} / ${p.days_since}</td><td class="n">${Math.round(p.minutes / 6) / 10}時間</td><td class="n">${p.today}分</td><td>${esc(p.last_day.slice(5))}</td></tr>`;
 				})
 				.join("") +
 			"</tbody>";
@@ -515,7 +515,7 @@ td.n,th.n{
 			(d.feedback || [])
 				.map(
 					f =>
-						`<li><div class="m">${esc(new Date(f.at).toLocaleString("ja-JP"))}・${esc(f.tester || "番号なし")}${f.name ? "・" + esc(f.name) : ""}・${f.rating ? "★".repeat(f.rating) : "評価なし"}${f.recommend != null ? "・すすめたい度 " + esc(f.recommend) : ""}・${esc(f.trigger)}</div>${f.body ? `<p>${esc(f.body)}</p>` : ""}</li>`
+						`<li><div class="m">${esc(new Date(f.at).toLocaleString("ja-JP"))}・${esc(f.tester || "番号なし")}・${f.rating ? "★".repeat(f.rating) : "評価なし"}${f.recommend != null ? "・すすめたい度 " + esc(f.recommend) : ""}・${esc(f.trigger)}</div>${f.body ? `<p>${esc(f.body)}</p>` : ""}</li>`
 				)
 				.join("") || `<li class="note">まだ感想はありません。</li>`;
 		$("gen").textContent = "更新：" + new Date(d.generated_at).toLocaleString("ja-JP");

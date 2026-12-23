@@ -15,14 +15,14 @@ Going over a limit: first make something lighter. If the weight is worth it, cha
 
 ## What travels (kB over the wire)
 
-Text counts gzipped (GitHub Pages) or brotli (jsDelivr), .glb and pictures as they are: GitHub Pages does not compress them. Phone, empty browser, until the town stands on the screen; then until the room files that are fetched ahead have arrived.
+Text counts gzipped, .glb, pictures and letters as they are: GitHub Pages does not compress them. Everything comes from our own address. Phone, empty browser, until the town stands on the screen; then until the room files that are fetched ahead have arrived.
 
 | What | Limit (kB) | Measured 2026-12-23 | Before |
 |---|---|---|---|
-| `first visit: town` | 3600 | 3,290 | 12,535 |
-| `first visit: first room` | 3900 | 3,532 | 12,548 |
+| `first visit: town` | 3300 | 3,024 | 12,535 |
+| `first visit: first room` | 3600 | 3,253 | 12,548 |
 
-Hard ceiling for the first town view: 5 MB. Of today's 3.3 MB: 3D files 2.1 MB, fonts 0.6 MB, three.js 0.3 MB, the page 0.2 MB, icons and scripts 0.1 MB.
+Hard ceiling for the first town view: 5 MB. Of today's 3.0 MB: 3D files 2.1 MB, letters 0.35 MB, the page 0.26 MB, three.js 0.2 MB, icons and scripts 0.1 MB.
 
 ## Files (kB)
 
@@ -122,7 +122,7 @@ The graphics context can go away at any moment, also in the middle of building (
 
 Ways to call it: `sh tools/build-assets.sh` (all), `sh tools/build-assets.sh plaza props` (some), `PICTURES=1` (also preview pictures in `tools/shots/build/`, Cycles, works without a screen), `PACK_ONLY=1` (no Blender, only pack again), `KAYKIT=<folder with clones of the KayKit repos>` (rebuild that master). `chibi` is built by `build_character.py` of the character skill; `kit.glb` and `town.glb` both come from `town.py`.
 
-Tools, development only (`cd tools && npm install`): gltfpack, meshoptimizer and glTF Transform (MIT), sharp (Apache-2.0). In the app the files are read by three.js's own `meshopt_decoder.module.js`, same version and same server as three itself.
+Tools, development only (`cd tools && npm install`): gltfpack, meshoptimizer and glTF Transform (MIT), sharp (Apache-2.0). In the app the files are read by three.js's own `meshopt_decoder.module.js`, same version as three itself (both in `vendor/`).
 
 - Blender cannot open the packed files. Use the plain ones: `tools/build/<name>.glb`, or `tools/models/` for the two files without a script here (kaykit, library).
 - Shapes must look the same after packing: `node scenes.mjs shoot <folder>` before and after, then `node scenes.mjs compare <before> <after>`. On 2026-12-23 all 42 pictures differed in at most 0.1 % of the pixels, single dots along edges.

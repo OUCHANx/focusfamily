@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<!-- written by tools/pages.mjs from tools/pages/kyotsu-test.mjs: change it there -->
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>共通テストの時間割と本番タイマー（2027年1月）｜Focusfamily</title>
+<meta name="description" content="2027年1月16日・17日の大学入学共通テストの時間割と、本番と同じ順番・長さで科目と休憩が進む無料のタイマー。1科目でも2科目でも、登録なしですぐに練習できます。">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Focusfamily"><meta property="og:locale" content="ja_JP"><meta property="og:title" content="共通テストの時間割と本番タイマー（2027年1月）"><meta property="og:description" content="2027年1月16日・17日の大学入学共通テストの時間割と、本番と同じ順番・長さで科目と休憩が進む無料のタイマー。1科目でも2科目でも、登録なしですぐに練習できます。"><meta property="og:url" content="https://ouchanx.github.io/focusfamily/kyotsu-test/"><meta property="og:image" content="https://ouchanx.github.io/focusfamily/assets/og.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://ouchanx.github.io/focusfamily/kyotsu-test/">
+<link rel="icon" type="image/png" sizes="48x48" href="../assets/icon-48.png"><link rel="apple-touch-icon" href="../assets/icon-180.png"><meta name="theme-color" content="#f4e9d4">
+<link rel="stylesheet" href="../assets/fonts/zen-maru.css">
+<style>
+:root{--bg:#f4e9d4;--ink:#4a3020;--fs-4:17px;--wax:#9a4f0c;--lamp-deep:#d9730d;--r-s:8px;--space-3:12px;--space-2:8px;--hit:44px;--space-4:16px;--edge:#8a6040;--r-m:16px;--card:#fffaf0;--ledge:#c9a87e;--fs-3:15px;--r-l:22px;--sh-1:0 3px 0 var(--ledge),0 4px 10px rgba(40,20,10,.18);--space-5:24px;--space-6:32px;--fs-6:26px;--line:rgba(110,72,40,.22);--fs-5:20px;--space-1:4px;--lamp:#ff9a4a;--lamp-ledge:#b85d18;--on-lamp:#3a1d08;--fs-2:13px;--soft:#6b513b;--space-7:48px;--fs-7:34px}
+*{box-sizing:border-box}
+html{color-scheme:light;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 var(--fs-4)/1.8 "Zen Maru Gothic","Hiragino Maru Gothic ProN","Yu Gothic UI","Noto Sans JP",sans-serif;overflow-wrap:anywhere}
+a{color:var(--wax);text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--lamp-deep);outline-offset:2px;border-radius:var(--r-s)}
+.top,main,footer{width:min(100% - 2*var(--space-3),44rem);margin-inline:auto}
+.top{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);padding:var(--space-3) 0}
+.name{display:flex;align-items:center;gap:var(--space-2);min-height:var(--hit);font-weight:900;color:var(--ink);text-decoration:none}
+.name img{border-radius:var(--r-s)}
+.btn{display:inline-flex;align-items:center;min-height:var(--hit);padding:0 var(--space-4);border:2px solid var(--edge);border-radius:var(--r-m);background:var(--card);box-shadow:0 3px 0 var(--ledge);color:var(--ink);font-size:var(--fs-3);font-weight:700;text-decoration:none}
+.btn:active{transform:translateY(3px);box-shadow:none}
+main{background:var(--card);border:2px solid var(--edge);border-radius:var(--r-l);box-shadow:var(--sh-1);padding:var(--space-5) var(--space-4) var(--space-6)}
+h1,h2,h3{line-height:1.35;text-wrap:balance;word-break:auto-phrase}
+h1{margin:0;font-size:var(--fs-6);font-weight:900}
+h2{margin:var(--space-6) 0 var(--space-2);padding-top:var(--space-5);border-top:2px solid var(--line);font-size:var(--fs-5);font-weight:900}
+h3{margin:var(--space-5) 0 var(--space-1);font-size:var(--fs-4);font-weight:700}
+p{margin:var(--space-2) 0;text-wrap:pretty}
+ul,ol{margin:var(--space-2) 0;padding-left:1.3em}
+ol{padding-left:1.6em}
+li{margin:var(--space-1) 0}
+li::marker{color:var(--lamp-deep)}
+.lead{margin-bottom:var(--space-4)}
+.open{font-weight:700}
+.calls{display:flex;flex-wrap:wrap;gap:var(--space-3)}
+.main{background:var(--lamp);border-color:var(--lamp-ledge);box-shadow:0 3px 0 var(--lamp-ledge);color:var(--on-lamp)}
+figure{margin:var(--space-5) 0}
+figure img{display:block;width:100%;height:auto;border-radius:var(--r-m)}
+figure .tall{width:min(100%,22rem)}
+figcaption{margin-top:var(--space-2);font-size:var(--fs-2);color:var(--soft)}
+table{width:100%;margin:var(--space-4) 0;border-collapse:collapse;font-size:var(--fs-3);font-variant-numeric:tabular-nums}
+caption{padding-bottom:var(--space-2);text-align:left;font-size:var(--fs-4);font-weight:700}
+th,td{padding:var(--space-2) var(--space-2) var(--space-2) 0;border-bottom:1px solid var(--line);text-align:left;font-weight:500}
+thead th{font-size:var(--fs-2);color:var(--soft)}
+tbody th{word-break:auto-phrase}
+td{white-space:nowrap}
+.rest *{color:var(--soft)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:var(--space-1) var(--space-4);margin:var(--space-2) 0;font-size:var(--fs-3)}
+dt{color:var(--soft)}
+dd{margin:0}
+footer{padding:var(--space-5) 0 var(--space-7);font-size:var(--fs-3);color:var(--soft)}
+footer nav{display:flex;flex-wrap:wrap;gap:0 var(--space-5)}
+footer nav a{display:inline-flex;align-items:center;min-height:var(--hit)}
+footer nav [aria-current]{color:var(--ink);font-weight:700;text-decoration:none}
+@media (min-width:640px){main{padding:var(--space-6) var(--space-7) var(--space-7)}h1{font-size:var(--fs-7)}}
+@media print{body{background:none}.top .btn,footer nav{display:none}main{border:0;box-shadow:none;padding:0;width:100%}h2,h3{break-after:avoid}}
+</style>
+</head>
+<body>
+<header class="top"><a class="name" href="../"><img src="../assets/icon-48.png" width="32" height="32" alt="">Focusfamily</a><a class="btn" href="../">町にもどる</a></header>
+<main>
+<h1>共通テストの本番タイマー</h1>
+<p class="lead">本番と同じ順番と長さで、科目と休憩が自動で進むタイマーです。過去問や予想問題を、1日通して解く練習に使えます。</p>
+<p><a class="btn main" href="../?go=exam-ct">このタイマーをひらく</a></p>
+<p>無料です。登録もダウンロードもいりません。はじめての人は、先にキャラクターをつくります。</p>
+
+<h2>2027年1月の時間割</h2>
+<p>2027年1月16日（土曜日）と17日（日曜日）に行われる、令和9年度の本試験の時間割です。</p>
+<table><caption>1日目・1月16日（土）</caption><thead><tr><th scope="col">科目</th><th scope="col">時刻</th><th scope="col">長さ</th></tr></thead><tbody>
+<tr><th scope="row">地理歴史・公民（2科目）</th><td>9:30〜11:40</td><td>130分</td></tr>
+<tr><th scope="row">地理歴史・公民（1科目）</th><td>10:40〜11:40</td><td>60分</td></tr>
+<tr><th scope="row">国語</th><td>13:00〜14:30</td><td>90分</td></tr>
+<tr><th scope="row">英語（リーディング）</th><td>15:20〜16:40</td><td>80分</td></tr>
+<tr><th scope="row">英語（リスニング）</th><td>17:20〜18:20</td><td>60分</td></tr>
+</tbody></table>
+<table><caption>2日目・1月17日（日）</caption><thead><tr><th scope="col">科目</th><th scope="col">時刻</th><th scope="col">長さ</th></tr></thead><tbody>
+<tr><th scope="row">理科（2科目）</th><td>9:30〜11:40</td><td>130分</td></tr>
+<tr><th scope="row">理科（1科目）</th><td>10:40〜11:40</td><td>60分</td></tr>
+<tr><th scope="row">数学①（数学Ⅰ・A）</th><td>13:00〜14:10</td><td>70分</td></tr>
+<tr><th scope="row">数学②（数学Ⅱ・B・C）</th><td>15:00〜16:10</td><td>70分</td></tr>
+<tr><th scope="row">情報</th><td>17:00〜18:00</td><td>60分</td></tr>
+</tbody></table>
+<ul>
+<li>「2科目」は、あいだに答案を集める10分が入っています。答えを書く時間は、1科目60分ずつです。</li>
+<li>リスニングは60分のうち、答える時間は30分です。</li>
+<li>受ける科目によって、時間がちがうことがあります。集合の時刻は、受験票などで確かめてください。</li>
+</ul>
+<p>時刻は、2026年12月23日に調べた、大学入試センターの発表にもとづいています。変わることもあるので、試験の前に<a href="https://www.dnc.ac.jp/kyotsu/">大学入試センターのページ</a>で必ず確かめてください。Focusfamilyは、大学入試センターとは関係のないアプリです。</p>
+
+<h2>タイマーでできること</h2>
+<ul>
+<li>1日目と2日目をえらべます。</li>
+<li>地理歴史・公民と理科は、1科目か2科目かをえらべます。</li>
+<li>休憩を10分に縮めて、短い時間で通すこともできます。</li>
+<li>科目が終わると知らせが出て、休憩と次の科目へ自動で進みます。</li>
+<li>解いた時間は、科目ごとに記録に残ります。</li>
+</ul>
+
+<h2>使いかた</h2>
+<ol>
+<li>問題と時計、筆記用具を用意します。</li>
+<li>上のボタンでタイマーをひらき、1日目か2日目をえらびます。</li>
+<li>「この時間割ではじめる」を押すと、空いている席に座って、すぐに最初の科目がはじまります。</li>
+</ol>
+
+<h2>本番とちがうところ</h2>
+<ul>
+<li>最初の科目は、ボタンを押したときにはじまります。朝9時30分でなくてもかまいません。</li>
+<li>試験のあいだは一時停止できません。やめたいときは途中で終われます。それまでの時間は記録に残ります。</li>
+<li>リスニングの音声と、試験の前の説明は流れません。音声は自分で用意してください。</li>
+</ul>
+<p>学校のテストの時間にあわせたいときは<a href="../teiki-test/">定期テストのタイマー</a>、記述の模試は<a href="../moshi/">模試のタイマー</a>が使えます。</p>
+</main>
+<footer>
+<nav aria-label="ほかのページ"><a href="../about/">Focusfamilyとは</a><a href="../parents/">保護者の方へ</a><a href="../teachers/">先生の方へ</a><a href="../privacy/">プライバシー</a><a href="../rules/">利用のルール</a><a href="../help/">こまったときは</a></nav>
+<nav aria-label="試験のタイマー"><a aria-current="page">共通テストの本番タイマー</a><a href="../teiki-test/">定期テストの勉強タイマー</a><a href="../moshi/">模試のタイマー</a></nav>
+<p>最後に直した日：2026年12月23日</p>
+</footer>
+</body>
+</html>

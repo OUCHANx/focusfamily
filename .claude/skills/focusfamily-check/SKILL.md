@@ -44,6 +44,10 @@ cd tools && npm i && node check.mjs
 - `node tools/release.mjs --check`: version number, `?v=` fingerprints and policy line fit together.
 - A test that talks to a stand-in server on another port needs `bypassCSP: true` in its browser context.
 
+## 2d. Pages beside the app, documents, what is sent
+- `node tools/pages.mjs --check`: every page is what the tool would write, and fits what the app does. `node tools/pagestest.mjs`: the pages without a program, what is sent and what is not, words of despair, the week picture, links with and without a connection.
+- `node tools/docstest.mjs`: README and `docs/architecture.md` fit the files. `node tools/publish.mjs`: every folder is either needed by the site or named as not needed.
+
 ## 3. Database (only when supabase/*.sql changed)
 ```bash
 cd tools && node sql-test.mjs

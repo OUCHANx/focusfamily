@@ -111,7 +111,11 @@ async offline(){const v=await visit({prefs:{...ROOM,seat:5},serviceWorkers:'allo
   console.log('     kept files:',await v.p.evaluate(async()=>(await(await caches.open((await caches.keys())[0])).keys()).length));await down();
   await v.p.goto(AT+'/index.html?utm_source=x#room').catch(e=>console.log(e.message));ok('offline: the room stands without a connection',await drawn(v.p));await W(1000);await dialogs(v.p);
   await W(4000);if(!await see(v.p,'#b-start'))ok('offline: the session bar',await tap(v.p,'#b-sess'));await W(700);await tap(v.p,'#b-start');await W(1200);await dialogs(v.p);ok('offline: a session starts',(await phase(v.p))==='focus',await phase(v.p));
-  const f=await v.p.evaluate(async()=>{await document.fonts.ready;return[...document.fonts].filter(f=>f.status==='loaded').length});ok('offline: the letters are there',f>=3,String(f));const gone=await v.p.evaluate(()=>[...document.images].filter(i=>i.checkVisibility()&&i.complete&&!i.naturalWidth).map(i=>i.getAttribute('src')));ok('offline: no broken picture on the screen',!gone.length,gone);await shot(v.p,'offline');await v.ctx.close();await serve()}
+  const f=await v.p.evaluate(async()=>{await document.fonts.ready;return[...document.fonts].filter(f=>f.status==='loaded').length});ok('offline: the letters are there',f>=3,String(f));const gone=await v.p.evaluate(()=>[...document.images].filter(i=>i.checkVisibility()&&i.complete&&!i.naturalWidth).map(i=>i.getAttribute('src')));ok('offline: no broken picture on the screen',!gone.length,gone);await shot(v.p,'offline');
+  /* the pages beside the app: help/ is kept, the others say why they do not open and lead back */
+  const page=async d=>{await v.p.goto(AT+'/'+d+'/',{waitUntil:'commit'}).catch(e=>console.log(e.message));await W(1500);return v.p.evaluate(()=>[document.querySelector('h1')?.innerText,document.querySelectorAll('a[href^="tel:"]').length,document.fonts.check('700 16px "Zen Maru Gothic"')])};
+  const h=await page('help');ok('offline: help opens, with the numbers to call',h[0]?.includes('こまったとき')&&h[1]>=2,h);await shot(v.p,'offline-help');
+  const a=await page('privacy');ok('offline: another page says why it does not open',a[0]==='いまはつながっていません',a);await v.p.click('.offpage a:not([href^="tel:"])');ok('offline: and leads back to the app',await drawn(v.p));await v.ctx.close();await serve()}
 };
 setTimeout(()=>{console.log('FAIL timeout');process.exit(1)},400e3);
 for(const k in part)if(on(k))try{blocked=/^$/;withDb=false;await part[k]()}catch(e){ok(k+' ran to the end',false,e.message.split('\n')[0])}

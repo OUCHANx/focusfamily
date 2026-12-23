@@ -7108,6 +7108,12 @@ body:has(#startD[open]) :is(.over,.stage .hud,.stage .sessbar){
 #v-log .dayrow em{
 	display:none
 }
+/* a phone on its side: the minutes stay in sight, the ring is in the chip beside the sheet */
+@media (max-height:480px){
+	#setup .dayrow{
+		display:none
+	}
+}
 #day h3{
 	margin:var(--space-5) 0 var(--space-2);
 	font-size:var(--fs-4)

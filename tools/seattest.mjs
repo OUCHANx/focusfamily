@@ -12,7 +12,7 @@ const W=ms=>new Promise(r=>setTimeout(r,ms)),until=async(f,ms,what)=>{const t=Da
 await until(()=>mlog.includes('mock on'),90e3);
 const page0=fs.readFileSync(path.join(ROOT,'index.html'),'utf8'),tail='build3D();\n</script>';if(!page0.includes(tail))throw new Error('end of index.html not found');
 /* the test looks into the page: only in the copy served here */
-const html=page0.replace(tail,`window.__t={Presence,Ambient,Friends,Chat,Clock,P,MC,get S(){return S},get occ(){return occ},sit,select,leave,start(){start();loop()},pause,finish,switchMap,goPlace,msgs:[]};\nnew MutationObserver(()=>__t.msgs.push($("toast").textContent)).observe($("toast"),{childList:true,subtree:true,characterData:true});\n${PICS?'build3D();':''}\n</script>`).replace('async function build3D() {',x=>x+(PICS?'':'return;'));
+const html=page0.replace(tail,`window.__t={Presence,Ambient,Friends,Chat,Clock,P,MC,get S(){return S},get occ(){return occ},sit,autoSeat,select,leave,start(){start();loop()},pause,finish,switchMap,goPlace,msgs:[]};\nnew MutationObserver(()=>__t.msgs.push($("toast").textContent)).observe($("toast"),{childList:true,subtree:true,characterData:true});\n${PICS?'build3D();':''}\n</script>`).replace('async function build3D() {',x=>x+(PICS?'':'return;'));
 const TYPE={'.js':'text/javascript','.mjs':'text/javascript','.html':'text/html; charset=utf-8','.json':'application/json'};
 const srv=http.createServer((q,s)=>{const u=decodeURIComponent(new URL(q.url,'http://x').pathname);if(u==='/config.js')return s.end(`window.FOCUSFAMILY_CONFIG={supabaseUrl:"${API}",supabaseKey:"test"};`);if(u==='/'||u==='/index.html'){s.writeHead(200,{'content-type':TYPE['.html']});return s.end(html)}
   const f=path.join(ROOT,u);if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){s.writeHead(404);return s.end()}s.writeHead(200,{'content-type':TYPE[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(s)}).listen(0);
@@ -134,7 +134,12 @@ if(NEW){await C.evaluate(()=>{__t.msgs.length=0;__lock(true)});await W(800);awai
 {for(const i of [0,3,6,9,12,15,18]){const x=await ghost();if(NEW)await x.call('enter_room',{p_map:'obs',p_seat:i,p_solo:true,p_name:'ひとり',p_color:'#335577'});else{await x.call('join_room',{p_map:'obs'});await x.call('claim_seat',{p_room:'obs-1',p_seat:i,p_solo:true,p_name:'ひとり',p_color:'#335577'})}}
   const E=await user('localhost','いー',{map:'obs',seat:1},{quick:1});
   if(NEW)await ok('solo cards beside every free chair: a chair in the next room',!!await until(()=>E.evaluate(()=>__t.Presence.room==='obs-2'&&__t.P.seat>=0&&__t.Presence.seat0===__t.P.seat),30e3));
-  else await ok('solo cards beside every free chair: said as it is',!!await until(()=>said(E,'ひとり札で空けて'),30e3)&&await E.evaluate(()=>__t.P.seat<0));await E.close()}
+  else await ok('solo cards beside every free chair: said as it is',!!await until(()=>said(E,'ひとり札で空けて'),30e3)&&await E.evaluate(()=>__t.P.seat<0));
+  /* the same when the room closes while the student stands in it */
+  if(NEW){await E.evaluate(()=>{__t.leave();__t.msgs.length=0});await W(1500);for(const i of [0,3,6,9,12,15,18]){const x=await ghost();await x.call('enter_room',{p_map:'obs',p_n:2,p_seat:i,p_solo:true,p_name:'ひとり',p_color:'#335577'})}
+    await E.evaluate(()=>__t.Presence.push(0));await until(()=>E.evaluate(()=>__t.Presence.peers.size>6),15e3);const s=await E.evaluate(()=>__t.autoSeat());await ok('… also when the room closes while standing in it, with one line',s&&!!await until(()=>E.evaluate(()=>__t.Presence.room==='obs-3'&&__t.P.seat>=0&&__t.Presence.seat0===__t.P.seat),15e3)&&await said(E,'となりの部屋の席'))}
+  else await ok('… the automatic seat says the same',await E.evaluate(()=>{__t.msgs.length=0;return !__t.autoSeat()})&&!!await until(()=>said(E,'ひとり札で空けて'),3e3));
+  await E.close()}
 
 /* the profile card: no @ID of a stranger, a request by the button, live name and friend mark */
 {const F=await user('127.0.0.1','えふ',{map:'wa',seat:2},{quick:1}),G=await user('localhost','じー',{map:'wa',seat:6},{quick:1});await online(F);await online(G);await until(()=>F.evaluate(()=>__t.Friends.ready&&__t.Friends.handle),20e3);const hg=await until(()=>G.evaluate(()=>__t.Friends.ready&&__t.Friends.handle),20e3);

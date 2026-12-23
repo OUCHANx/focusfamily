@@ -10331,7 +10331,15 @@ function autoSeat() {
 	seating();
 	const free = [...SEATS.keys()].filter(i => fits(i, P.solo));
 	const pool = free.length ? free : [...SEATS.keys()].filter(i => fits(i, false));
-	if (!pool.length) return false;
+	if (!pool.length) {
+		/* the chairs left are kept free by solo cards: the server has one in the next room (Presence.enter moves us there) */
+		if (Presence.online && !Presence.old && !Presence.lost) {
+			sit(Math.max(0, occ.indexOf(null)), true);
+			return true;
+		}
+		msg(occ.includes(null) ? "m_noChairSolo" : "m_noChair");
+		return false;
+	}
 	if (!free.length) P.solo = false;
 	const win = pool.filter(i => SEATS[i].zone !== "hall"),
 		use = win.length && Math.random() < 0.5 ? win : pool;
@@ -10341,13 +10349,13 @@ function autoSeat() {
 
 /* ================= room panel ================= */
 let sel = P.seat;
-function sit(i) {
+function sit(i, any) {
 	seating();
-	if (occ[i] && occ[i].kind !== "me") {
+	if (!any && occ[i] && occ[i].kind !== "me") {
 		msg("m_taken");
 		return;
 	}
-	if (blocked.has(i)) {
+	if (!any && blocked.has(i)) {
 		msg("m_blocked");
 		return;
 	}

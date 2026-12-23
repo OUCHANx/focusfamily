@@ -343,7 +343,7 @@ await part("f", async () => {
 			await wait(700);
 			await out(x);
 			if (x === "prefs") {
-				ok(`f: ${w} the group for helpers is closed and last`, await v.p.evaluate(() => { const d = document.querySelector("#v-prefs .helpers"); return !!d && !d.open && d === d.parentElement.lastElementChild; }));
+				ok(`f: ${w} the group for helpers is closed and last`, await v.p.evaluate(() => { const d = document.querySelector("#v-prefs .helpers"); return !!d && !d.open && d === [...d.parentElement.querySelectorAll(".card")].pop(); }));
 				await v.p.evaluate(() => document.querySelector("#subjList").scrollIntoView({block: "center"}));
 				await wait(200);
 				const nm = await v.p.evaluate(() => [...document.querySelectorAll("#subjList .nm")].map(e => e.scrollWidth <= e.clientWidth + 1 && e.clientWidth > 150));
@@ -456,7 +456,7 @@ await part("i", async () => {
 });
 /* j: on the first visit an answer from the server is seen although the coach is there */
 await part("j", async () => {
-	const v = await open(ROOM, 390, 664, {arg: {prefs: {...ROOM, onboarded: false, day1: new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10)}}});
+	const v = await open(ROOM, 390, 664, {arg: {prefs: {...ROOM, onboarded: false, day1: new Date(Date.now() + 5 * 36e5).toISOString().slice(0, 10) /* the study day in Japan, which begins at 4 */}}});
 	await v.until(() => !document.querySelector("#coach").hidden, null, 8000, "the coach");
 	for (const k of ["m_taken", "m_net"]) {
 		await say(v, k);
@@ -472,7 +472,7 @@ await part("j", async () => {
 await part("k", async () => {
 	const v = await open(ROOM, 390, 664, {net: true});
 	await v.until(() => window.__rpc?.some(x => x[0] === "my_profile"), null, 40000, "online");
-	await v.ctx.route("**/js/qr.js", r => r.abort());
+	await v.ctx.route("**/js/qr.js*", r => r.abort());
 	await v.tap("#b-friends");
 	await v.until(() => !!document.querySelector("#friends .qrbox summary"), null, 10000, "the invitation");
 	await v.p.evaluate(() => document.querySelector("#friends .qrbox summary").click());

@@ -1373,7 +1373,7 @@ function startOwn(kind){if(P.seat<0&&!autoSeat())return;S={phase:"exam",mode:S.m
   saveS();track("exam_start",{kind});msg("m_exam",{name:blkName(S.blocks[0])});location.hash="#room";changed();loop()}
 /* exam and test blocks pay あかり by the rule of a normal session of the same length (1 a minute, +10 for a block done to its end); the sum is shown on one reward card when the timetable ends or is stopped */
 Object.assign(I18N.ja,{examNext:"つぎは「{name}」です。"});
-function examCard(sig){const m=S.xm||0,g=S.xg||0,sn=t("own_"+(S.kind||"ct"));if(m>=1&&NOW==null){lastBoost=0;setTimeout(()=>showReward(m,g,sn),300)}if(sig)endSignal("focus",m)}
+function examCard(sig){const m=S.xm||0,g=S.xg||0,sn=t("own_"+(S.kind||"ct"));if(m>=1){lastBoost=0;setTimeout(()=>showReward(m,g,sn),300)}if(sig)endSignal("focus",m)}
 function recordBlock(b,st,en,partial){const m=Math.floor(Math.min(en-st,b.min*60e3)/60e3);if(b.brk||m<1)return;
   {const gain=m+(en-st>=b.min*60e3?10:0);MC.akari+=gain;saveMC();renderAkari();S.xm=(S.xm||0)+m;S.xg=(S.xg||0)+gain}
   const name=b.name||(P.lang==="ja"?subjNameFor(b.sub):t(b.sub));const sj=P.subjects.find(s=>s.name===name);

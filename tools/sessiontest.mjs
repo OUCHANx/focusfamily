@@ -263,7 +263,7 @@ const refix=async(p,timer,prefs)=>{await p.evaluate(([tm,pr])=>{const now=Date.n
     if(pr)localStorage.setItem('focusfamily.v1.prefs',JSON.stringify(Object.assign(JSON.parse(localStorage.getItem('focusfamily.v1.prefs')),pr)))},[timer,prefs||null]);
   await p.reload();await p.waitForFunction(()=>document.getElementById('loading')?.hidden!==false,null,{timeout:60e3}).catch(()=>{});await W(1800)};
 const away=p=>p.evaluate(()=>{const d=document.getElementById('away'),$=i=>document.getElementById(i),r=i=>{const b=$(i).getBoundingClientRect();return{h:Math.round(b.height),in:b.top>=0&&b.bottom<=innerHeight&&b.left>=0&&b.right<=innerWidth}},tm=JSON.parse(localStorage.getItem('focusfamily.v1.timer')||'{}');
-  return{open:!!d&&d.open,txt:d&&d.open?d.innerText.replace(/\s+/g,' '):'',yes:$('awayYes').textContent,no:$('awayNo').textContent,by:d&&d.open?r('awayYes'):null,bn:d&&d.open?r('awayNo'):null,hbAgo:Math.round((Date.now()-(tm.hb||0))/60e3),clock:$('clock').textContent}});
+  return{open:!!d&&d.open,txt:d&&d.open?d.innerText.replace(/\s+/g,' '):'',yes:($('awayYes')||{}).textContent,no:($('awayNo')||{}).textContent,by:d&&d.open?r('awayYes'):null,bn:d&&d.open?r('awayNo'):null,hbAgo:Math.round((Date.now()-(tm.hb||0))/60e3),clock:$('clock').textContent}});
 const evs=p=>p.evaluate(()=>(JSON.parse(localStorage.getItem('focusfamily.v1.evq')||'[]')).filter(e=>e.name==='away_ask').map(e=>e.props));
 if(on('m')){const {ctx,p,errs}=await open({...QUIET,ana:true},{clock:true,stub:true,fix:{timer:FOCUS(50,60,2)},running:true,viewport:{width:390,height:664}});
   let s=await st(p),d=await away(p);const n0=s.n,a0=await akari(p);
@@ -294,7 +294,7 @@ if(on('m')){const {ctx,p,errs}=await open({...QUIET,ana:true},{clock:true,stub:t
   const n1=s.n;await refix(p,FOCUS(50,13*60+5,5));d=await away(p);s=await st(p);ok('m: gap over 12 hours: no card, recorded up to the last save (5 min)',!d.open&&s.phase==='idle'&&s.n===n1+1&&s.lastMin===5,JSON.stringify({s,d}));
   await refix(p,{phase:'paused',mode:25,custom:40,subj:'',subjName:'英語',cat:'lang',memo:'',start:-30*MIN,acc:4*MIN,seg:-30*MIN,pauseAt:-26*MIN,pauses:1,pausedMs:0,leaves:0,hb:-15*MIN});d=await away(p);await p.clock.fastForward(2000);await W(600);s=await st(p);
   ok('m: paused and gone: no card, ended by the pause limit with the 4 minutes studied',!d.open&&s.phase==='idle'&&s.n===n1+2&&s.lastMin===4,JSON.stringify({s,d}));
-  await refix(p,{...EXAM([30,30]).timer,start:-25*MIN,bStart:-25*MIN,hb:-19*MIN});d=await away(p);s=await st(p);ok('m: exam mode: no card, the block is recorded up to the last save (6 min)',!d.open&&s.phase==='idle'&&s.n===n1+3&&s.lastMin===6,JSON.stringify({s,d}));
+  await refix(p,{...EXAM([30,30]).timer,start:-25*MIN,bStart:-25*MIN,hb:-19*MIN});d=await away(p);s=await st(p);ok('m: exam mode: no question, the block is recorded up to the last save (6 min) and shown on the reward card',!d.open&&s.phase==='idle'&&s.n===n1+3&&s.lastMin===6&&s.reward&&/6\s*分/.test(s.rewardTxt),JSON.stringify({s,d}));
   await refix(p,FOCUS(50,60,2),{strict:true});d=await away(p);s=await st(p);ok('m: strict mode: no card, recorded up to the last save (2 min)',!d.open&&s.phase==='idle'&&s.n===n1+4&&s.lastMin===2,JSON.stringify({s,d}));
   ok('m: no script errors, no browser dialogs',!errs.length,errs.join(' | '));await ctx.close()}
 const leaves=p=>p.evaluate(()=>JSON.parse(localStorage.getItem('focusfamily.v1.timer')).leaves||0);

@@ -131,6 +131,17 @@ if (on("quality")) {
 	say(f[0] === 4 && f[1] === true, "first ten frames slow: everything off now, light from the next scene on", f.join(" ")); await wait(1500);
 	say(!p.errs.length, "no errors", p.errs.join(" | ").slice(0, 300)); await p.context().close();
 }
+if (on("quality")) {
+	/* the smooth look: fewer pixels on a phone while a session runs, 1.5 a point otherwise; the creator's stage is given back when it closes */
+	const n = Date.now(), timer = {phase: "focus", mode: 50, custom: 40, subj: "", subjName: "数学", cat: "other", memo: "", start: n, acc: 0, seg: n, pauses: 0, pausedMs: 0, leaves: 0, hb: n}, width = p => p.evaluate(() => document.querySelector("#stage canvas").width / document.querySelector("#stage canvas").clientWidth);
+	for (const [name, more, want] of [["session running", {timer}, 1.25], ["no session", {}, 1.5]]) { const p = await open({prefs: {look: "clear"}, more}); await drawn(p); await wait(500); const r = await width(p); say(Math.abs(r - want) < 0.01, "smooth look, " + name + ": pixels per point", String(r)); await p.context().close(); }
+	const p = await open({init: () => { const G = WebGL2RenderingContext.prototype, c = G.clear; window.__clears = new Map(); G.clear = function (...a) { if (!this.canvas.closest("#stage")) window.__clears.set(this, (window.__clears.get(this) || 0) + 1); return c.apply(this, a); }; }}); await drawn(p); await closeAll(p);
+	await p.evaluate(() => document.getElementById("b-cc").click()); await p.waitForSelector("canvas.ccp3", {timeout: 30000}); await wait(2000);
+	const sum = () => p.evaluate(() => [...window.__clears.values()].reduce((a, b) => a + b, 0)), a = await sum(); await wait(3000); const z = await sum(), w = await p.evaluate(() => { const c = document.querySelector("canvas.ccp3"); return c.width / 400; });
+	say(z > a && (z - a) / 3 <= 31 && w <= 1.5, "creator: at most 30 pictures a second, 1.5 pixels a point", `${((z - a) / 3).toFixed(1)} a second, ${w}`);
+	await closeAll(p); await wait(800); say(await p.evaluate(() => !document.querySelector("canvas.ccp3") && [...window.__clears.keys()].every(g => g.isContextLost())), "creator closed: its graphics context is given back");
+	say(!p.errs.length, "no errors", p.errs.join(" | ").slice(0, 300)); await p.context().close();
+}
 if (on("pip")) {
 	/* no browser without a window can open the real thing: a frame of the page stands in for it, and the page says it is hidden */
 	const n = Date.now(), p = await open({more: {timer: {phase: "focus", mode: 25, custom: 40, subj: "", subjName: "数学", cat: "other", memo: "", start: n - 24.9 * 60e3, acc: 24.9 * 60e3, seg: n, pauses: 0, pausedMs: 0, leaves: 0, hb: n}}, prefs: {strict: true}, init: () => {

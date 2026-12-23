@@ -17,7 +17,7 @@ const srv=http.createServer((q,s)=>{const u=decodeURIComponent(new URL(q.url,'ht
   /* no 3D here: these checks are about data, and the page is ready at once */
   if(u.endsWith('.glb')){s.writeHead(404);return s.end()}
   const f=path.join(ROOT,u==='/'?'index.html':u);if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){s.writeHead(404);return s.end()}
-  /* the app is one module: this line lets a check look inside it (js below) */
+  /* the app is one module: this line lets a check look inside it (js below); the page's policy would refuse it, so it is switched off here (bypassCSP; the policy itself: nettest.mjs) */
   if(f.endsWith('index.html')){s.writeHead(200,{'content-type':TYPE['.html']});const h=fs.readFileSync(f,'utf8'),i=h.lastIndexOf('</script>');return s.end(h.slice(0,i)+'window.__in=c=>eval(c);\n'+h.slice(i))}
   s.writeHead(200,{'content-type':TYPE[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(s)});
 await new Promise(r=>srv.listen(0,r));
@@ -33,8 +33,8 @@ const fixture=(n,now=NOW0)=>{const f=JSON.parse(fs.readFileSync(path.join(HERE,'
   put=v=>typeof v==='string'?(/^@-\d+d\d+h$/.test(v)?(([,d,h])=>mid-d*D+h*3600e3)(v.match(/@-(\d+)d(\d+)h/)):v==='@day'?day(now):v==='@utcday-3'?new Date(mid-3*D+21*3600e3).toISOString().slice(0,10):v):Array.isArray(v)?v.map(put):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,put(x)])):v;
   return Object.fromEntries([...Object.entries(f.keys||{}).map(([k,v])=>[(f.prefix||PRE)+k,JSON.stringify(put(v))]),...Object.entries(f.raw||{}).map(([k,v])=>[PRE+k,v])])};
 async function ctxOf(ls={},{now=NOW0,init,...o}={}){
-  const ctx=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true,locale:'ja-JP',timezoneId:'Asia/Tokyo',acceptDownloads:true,permissions:['clipboard-read','clipboard-write'],...o});
-  await ctx.route('**/cdn.jsdelivr.net/**',r=>r.abort());
+  const ctx=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true,locale:'ja-JP',timezoneId:'Asia/Tokyo',acceptDownloads:true,bypassCSP:true,permissions:['clipboard-read','clipboard-write'],...o});
+  await ctx.route('**/vendor/three-*/**',r=>r.abort());
   /* the clock runs, shifted; a test can move it on with __off */
   await ctx.addInitScript(([n,at])=>{const d=Date.now.bind(Date),R=Date;let off=n-at+(+localStorage.getItem('test.off')||0);
     window.__fwd=(ms,note=true)=>{off+=ms;if(note)try{localStorage.setItem('test.off',(+localStorage.getItem('test.off')||0)+ms)}catch(e){}};

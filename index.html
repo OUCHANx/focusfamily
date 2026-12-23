@@ -2,6 +2,8 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-N98WcttWgibO/UYO3hevaLFMjxtpeynnV5eG0m9yyR4=' 'sha256-T0qdY2FIi/Y8HN4sBT401/w0KpoAf3YPruMUCkdCRyE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co wss://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
 <meta name="description" content="アバターで町の勉強部屋にすわって、みんなといっしょに集中する勉強アプリ。カメラ・マイク・登録はいりません。タイマー、勉強の記録、共通テストや定期テストの本番タイマーつき。">
@@ -10,20 +12,44 @@
 <meta property="og:title" content="Focusfamily｜みんなで集中する、勉強の町"><meta property="og:description" content="アバターで町の勉強部屋にすわって、みんなといっしょに集中する勉強アプリ。カメラ・マイク・登録はいりません。タイマー、勉強の記録、共通テストや定期テストの本番タイマーつき。">
 <meta property="og:url" content="https://ouchanx.github.io/focusfamily/"><meta property="og:image" content="https://ouchanx.github.io/focusfamily/assets/og.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="まるい広場のまわりに勉強部屋がならぶ、Focusfamily の町">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://ouchanx.github.io/focusfamily/assets/og.jpg">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
-<script src="config.js" onerror="void 0"></script>
+<link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/zen-maru-500-a.woff2"><link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/zen-maru-700-a.woff2"><link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/zen-maru-900-a.woff2">
+<link rel="stylesheet" href="assets/fonts/zen-maru.css" media="print" id="moreFonts">
+<script src="config.js"></script>
 <script type="importmap">
 {
 	"imports": {
-		"three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-		"three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+		"three": "./vendor/three-0.170.0/three.module.min.js",
+		"three/addons/": "./vendor/three-0.170.0/addons/"
 	}
 }
 </script>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="assets/icon-180.png"><meta name="theme-color" content="#2a1f3a"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Focusfamily">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2216%22 fill=%22%231d1530%22/%3E%3Ccircle cx=%2232%22 cy=%2230%22 r=%2214%22 fill=%22%23ff9a4a%22/%3E%3Crect x=%2228%22 y=%2244%22 width=%228%22 height=%2210%22 rx=%223%22 fill=%22%23ffc46b%22/%3E%3C/svg%3E">
 <style>
+/* The page's own letters (tools/fonts.py): these three files hold what the first screens need and are asked for at once; every other sign
+   comes from assets/fonts/zen-maru.css, which is switched on by the script and never holds up the first picture. The range is wide on purpose: a sign
+   that is not in the file is looked for in the other files. */
+@font-face{
+	font-family:"Zen Maru Gothic";
+	font-weight:500;
+	font-display:swap;
+	src:url(assets/fonts/zen-maru-500-a.woff2) format("woff2");
+	unicode-range:U+0-FFFF
+}
+@font-face{
+	font-family:"Zen Maru Gothic";
+	font-weight:700;
+	font-display:swap;
+	src:url(assets/fonts/zen-maru-700-a.woff2) format("woff2");
+	unicode-range:U+0-FFFF
+}
+@font-face{
+	font-family:"Zen Maru Gothic";
+	font-weight:900;
+	font-display:swap;
+	src:url(assets/fonts/zen-maru-900-a.woff2) format("woff2");
+	unicode-range:U+0-FFFF
+}
 /* VOICE warm and quiet, a night town where people sit down and focus together
    IDEA the Focusfamily Central Library as a 3D diorama; the dot on a name tag is orange when focusing, green on break, purple for "solo" cards
    PICTURE the hall cut away at the front: tall shelves, gallery, dusk windows, long tables (no desk lamps: the person dropped them on 2026-12-22)
@@ -978,6 +1004,50 @@ dialog.sheet::backdrop{
 	font-size:var(--fs-3);
 	text-align:center;
 	padding:20px
+}
+/* instead of the 3D picture when it cannot be drawn: what happened, what still works, and in a room the list of seats itself */
+.stage .no3d{
+	position:absolute;
+	z-index:var(--z-stage);
+	left:var(--space-3);
+	right:var(--space-3);
+	top:50%;
+	transform:translateY(-50%);
+	max-width:440px;
+	max-height:min(480px,calc(100% - 320px));
+	margin:0 auto;
+	overflow:auto;
+	overscroll-behavior:contain;
+	background:var(--card);
+	color:var(--ink);
+	border:2px solid var(--edge);
+	border-radius:var(--r-l);
+	box-shadow:var(--sh-2);
+	padding:var(--space-4)
+}
+/* these only move the picture */
+.stage:has(.no3d) .mini,.stage:has(.no3d) #b-all,.stage:has(.no3d) #b-mine{
+	display:none
+}
+.stage .no3d h2{
+	margin:0;
+	font-size:var(--fs-4);
+	font-weight:900
+}
+.stage .no3d p{
+	margin:var(--space-1) 0 0;
+	font-size:var(--fs-3);
+	line-height:1.6
+}
+.stage .no3d .acts{
+	margin-top:var(--space-3)
+}
+@media (max-height:499.98px){
+	.stage .no3d{
+		top:64px;
+		transform:none;
+		max-height:calc(100% - 64px - 88px)
+	}
 }
 .btn,.tools button{
 	border:1px solid var(--line);
@@ -6168,6 +6238,8 @@ dialog.shopd[open]{
 <div id="sleep" hidden role="button" tabindex="0"><div><i></i><b id="sleepClock"></b><span data-i="sleepTap">集中中。タップでもどる</span></div></div>
 <script type="module">
 import * as AVM from "./js/avatar.js";
+/* the rest of the letters: not needed for the first picture */
+document.getElementById("moreFonts").media = "all";
 /* ================= i18n ================= */
 const I18N = {
 	ja: {
@@ -7780,6 +7852,10 @@ const $ = id => document.getElementById(id);
 /* floating panels never sit on top of each other or on the buttons: each open panel starts below the buttons above it, ends above the
    bottom bar, and panels in the same column stack. While a sheet or the reward card is open, the side panels step back. */
 /* phones: the timer panel is a bottom sheet (same condition as the CSS block "phones (up to 600px wide…") */
+const firstPaint = new Promise(r => {
+	requestAnimationFrame(() => setTimeout(r));
+	setTimeout(r, 1500);
+});
 const PHONE = matchMedia("(max-width:600px),(max-height:499.98px)");
 const Float = (() => {
 	let q = 0;
@@ -9883,7 +9959,9 @@ const Presence = {
 	},
 	async connect() {
 		try {
-			const {createClient} = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm");
+			/* the page shows first; the client is only for a configured server */
+			await firstPaint;
+			const {createClient} = await import("./vendor/supabase-js-2.119.0/supabase.js");
 			const sb = createClient(CFG.supabaseUrl, CFG.supabaseKey, {
 				auth: {persistSession: true, autoRefreshToken: true}
 			});
@@ -10521,7 +10599,7 @@ function nextUnlock(tot = doneMin()) {
 	};
 }
 const photo = id =>
-	`<span class="ph">${id === "my" ? "" : `<img src="places/${id}.webp" alt="" loading="lazy" onerror="this.remove()">`}<span class="em">${PLACE_EM[id] || "🏠"}</span>${isOpen(id) ? "" : `<span class="lk">${ic("lock")}</span>`}</span>`;
+	`<span class="ph">${id === "my" ? "" : `<img src="places/${id}.webp" alt="" loading="lazy" data-gone>`}<span class="em">${PLACE_EM[id] || "🏠"}</span>${isOpen(id) ? "" : `<span class="lk">${ic("lock")}</span>`}</span>`;
 let quickAfter = false;
 const placeN = id =>
 	id === P.map && !P.city && !P.mine
@@ -14064,6 +14142,80 @@ async function switchMap(id) {
 
 /* ================= 3D library (render on demand: no frame loop) ================= */
 const Map3D = {};
+Object.assign(I18N.ja, {
+	n3Net: "つながりませんでした。",
+	n3NetRoom: "立体の部屋を読みこめませんでした。席えらびとタイマーは、このまま使えます。",
+	n3NetTown: "立体の町を読みこめませんでした。勉強部屋とタイマーは、このまま使えます。",
+	n3NetMy: "立体の家を読みこめませんでした。勉強部屋とタイマーは、このまま使えます。",
+	n3GlTown: "この端末では立体表示ができませんでした。場所をえらぶと、席の一覧が出ます。",
+	n3Again: "もう一度ためす",
+	n3Busy: "つないでいます…",
+	n3Place: "場所をえらぶ"
+});
+/* the 3D picture cannot be drawn. "net": its files did not arrive (no connection, a filter), so trying again helps; "gl": this device cannot draw it.
+   In a room the list of seats moves out of the drawer into this card, so that a seat can be picked at once. */
+const No3D = {
+	why: "",
+	busy: false,
+	home: null,
+	show(why) {
+		this.why = why;
+		if ($("loading")) $("loading").hidden = true;
+		let c = $("no3d");
+		if (!c) {
+			c = document.createElement("div");
+			c.id = "no3d";
+			c.className = "no3d";
+			c.setAttribute("role", "status");
+			c.innerHTML = `<h2></h2><p></p><div class="acts"><button type="button" class="btn main" id="n3Again"></button><button type="button" class="btn" id="n3Place">${esc(t("n3Place"))}</button></div>`;
+			$("stage").append(c);
+			$("n3Again").onclick = () => this.retry(true);
+			$("n3Place").onclick = () => $("b-places").click();
+		}
+		const net = why === "net",
+			out = P.city || P.mine;
+		c.querySelector("h2").hidden = !net;
+		c.querySelector("h2").textContent = t("n3Net");
+		c.querySelector("p").textContent = t(
+			net ? (P.city ? "n3NetTown" : P.mine ? "n3NetMy" : "n3NetRoom") : out ? "n3GlTown" : "noGL"
+		);
+		$("n3Again").hidden = !net;
+		$("n3Again").textContent = t("n3Again");
+		$("n3Place").hidden = !out;
+		c.querySelector(".acts").hidden = !net && !out;
+		const l = $("list");
+		if (!this.home) l.before((this.home = document.createComment("the list of seats")));
+		c.append(l);
+		l.open = true;
+	},
+	clear() {
+		if (!this.why) return;
+		this.why = "";
+		this.home.after($("list"));
+		$("list").open = false;
+		$("no3d").remove();
+	},
+	/* asked: the student pressed the button (else: the connection came back) */
+	async retry(asked) {
+		if (this.busy || switching || this.why !== "net") return;
+		this.busy = true;
+		$("n3Again").disabled = true;
+		$("n3Again").textContent = t("n3Busy");
+		try {
+			const {three} = JSON.parse(document.querySelector('script[type="importmap"]').textContent).imports;
+			if (!(await fetch(three, {cache: "reload"})).ok) throw 0;
+			await rebuild3D();
+			/* the files can be reached, but some browsers remember that they once failed: only a new start of the page helps (a running session goes on) */
+			if (asked && this.why === "net") location.reload();
+		} catch (e) {}
+		this.busy = false;
+		if (this.why) {
+			$("n3Again").disabled = false;
+			$("n3Again").textContent = t("n3Again");
+		}
+	}
+};
+addEventListener("online", () => No3D.retry(false));
 if (location.search.includes("ff-test")) window.__ff = {Map3D, select: i => select(i)};
 async function build3D() {
 	buildReady = false;
@@ -14101,7 +14253,8 @@ async function build3D() {
 			);
 		}
 	} catch (e) {
-		return fail();
+		/* a browser without import maps can never load it: that is the device, not the connection */
+		return No3D.show(HTMLScriptElement.supports?.("importmap") ? "net" : "gl");
 	}
 	const stage = $("stage");
 	let renderer;
@@ -14109,7 +14262,7 @@ async function build3D() {
 	try {
 		renderer = new THREE.WebGLRenderer({antialias: !P.lp && !RETRO, powerPreference: "low-power"});
 	} catch (e) {
-		return fail();
+		return No3D.show("gl");
 	}
 	/* "レトロ" look (default): the 3D is drawn at about 620 px tall and enlarged without smoothing, like a handheld console screen; tags and panels stay sharp */
 	const retroRatio = () => {
@@ -17524,6 +17677,8 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		Map3D.eyeOn = false;
 	};
 	$("loading")?.remove();
+	No3D.clear();
+	keepFiles();
 	{
 		const hn = P.hintN || 0;
 		$("hint").hidden = hn >= 3;
@@ -17546,10 +17701,6 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 	Map3D.update();
 	if (!OUT && P.seat >= 0 && (S.phase === "focus" || S.phase === "exam") && Map3D.wantEye !== false)
 		Map3D.setEye(true);
-	function fail() {
-		if ($("loading")) $("loading").textContent = t("noGL");
-		$("list").open = true;
-	}
 	/* ---------- My City: a little island you decorate with what you earned ---------- */
 	function myCity() {
 		scene.background = new THREE.Color("#22305a");
@@ -21710,12 +21861,29 @@ $("mix").addEventListener("input", e => {
 	Music.amb();
 });
 if (Object.values(P.amb || {}).some(v => v > 0)) setTimeout(() => Music.amb(), 500);
+/* a room card whose picture did not arrive shows its sign only */
+document.addEventListener("error", e => e.target.dataset?.gone != null && e.target.remove(), true);
 /* add to the home screen: Chrome/Android shows its own prompt; iPhone needs Safari's share menu */
 let pwaEv = null;
 addEventListener("beforeinstallprompt", e => {
 	e.preventDefault();
 	pwaEv = e;
 });
+/* the first visit loads its files before the service worker watches: once the picture stands, it is told which files that were, so that the next visit opens without a connection */
+let filesKept = false;
+function keepFiles() {
+	if (filesKept || !("serviceWorker" in navigator)) return;
+	filesKept = true;
+	setTimeout(async () => {
+		const sw = (await navigator.serviceWorker.ready).active;
+		sw?.postMessage({
+			keep: performance
+				.getEntriesByType("resource")
+				.map(e => e.name)
+				.filter(u => u.startsWith(location.origin))
+		});
+	}, 3000);
+}
 if ("serviceWorker" in navigator && location.protocol !== "file:")
 	addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 $("pwaBtn").onclick = async () => {

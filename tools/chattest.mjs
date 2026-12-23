@@ -3,7 +3,7 @@ import {chromium} from 'playwright-core';import http from 'http';import fs from 
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),OUT=path.join(ROOT,'tools','shots');fs.mkdirSync(OUT,{recursive:true});
 const srv=http.createServer((q,s)=>{const u=decodeURIComponent(new URL(q.url,'http://x').pathname);if(u==='/config.js'){s.end('window.FOCUSFAMILY_CONFIG={supabaseUrl:"http://localhost:8790",supabaseKey:"test"};');return}const f=path.join(ROOT,u==='/'?'index.html':u);if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){s.writeHead(404);return s.end()}s.writeHead(200,{'content-type':f.endsWith('.js')||f.endsWith('.mjs')?'text/javascript':f.endsWith('.html')?'text/html':f.endsWith('.css')?'text/css':'application/octet-stream'});fs.createReadStream(f).pipe(s)}).listen(0);
 const port=srv.address().port,b=await chromium.launch({channel:'chrome'}),W=ms=>new Promise(r=>setTimeout(r,ms)),errs=[];
-const user=async(host,nick,seat,birth='2008-04')=>{const ctx=await b.newContext({viewport:{width:1280,height:800}});
+const user=async(host,nick,seat,birth='2008-04')=>{const ctx=await b.newContext({viewport:{width:1280,height:800},bypassCSP:true /* the stand-in has another address than the one the page's policy allows */});
   await ctx.addInitScript(([n,s,bd])=>{if(!localStorage.getItem('focusfamily.v1.prefs'))localStorage.setItem('focusfamily.v1.prefs',JSON.stringify({nick:n,onboarded:true,hintN:9,coach:9,birth:bd,avatar:{hair:0,hc:1,skin:0},city:false,map:'grand',seat:s}))},[nick,seat,birth]);
   const p=await ctx.newPage();p.on('pageerror',e=>errs.push(nick+': '+e.message));await p.goto(`http://${host}:${port}/index.html#room`);return p};
 const A=await user('localhost','あお',3),B=await user('127.0.0.1','びー',5);await W(9000);
@@ -18,7 +18,7 @@ console.log('B sees:',JSON.stringify(got));
 await A.screenshot({path:path.join(OUT,'chat-A.png')});await B.screenshot({path:path.join(OUT,'chat-B.png')});
 B.on('dialog',d=>d.message().includes('ブロック')?d.dismiss():d.accept());
 await B.evaluate(()=>document.querySelector('.ch-list [data-rep]').click());await W(1500);
-const ad=await (await b.newContext({viewport:{width:1280,height:900}})).newPage();ad.on('pageerror',e=>errs.push('admin: '+e.message));ad.on('dialog',d=>d.accept());await ad.goto(`http://localhost:${port}/admin.html`);await ad.fill('#pass','secret');await ad.press('#pass','Enter');await W(2500);
+const ad=await (await b.newContext({viewport:{width:1280,height:900},bypassCSP:true})).newPage();ad.on('pageerror',e=>errs.push('admin: '+e.message));ad.on('dialog',d=>d.accept());await ad.goto(`http://localhost:${port}/admin.html`);await ad.fill('#pass','secret');await ad.press('#pass','Enter');await W(2500);
 const repN=await ad.evaluate(()=>document.querySelectorAll('#reps [data-act=ban]').length);await ad.screenshot({path:path.join(OUT,'admin-reports.png'),fullPage:true});
 await ad.click('#reps [data-act=ban]');await W(2500);await W(3200);
 const banned=await say(A,'まだ送れる？');console.log('admin saw',repN,'report; after ban A gets:',banned);

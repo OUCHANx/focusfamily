@@ -334,7 +334,8 @@ await part("g", async () => {
 		await v.until(() => !document.querySelector("#cc").open, null, 90000, "card closed");
 		await wait(1500);
 		ok("g: behind the card: 共通テスト, in view", (await pressed(v)) === "ct" && (await inView(v)), await pressed(v));
-		await v.until(() => document.querySelector("#tags")?.childElementCount && !document.querySelector("#loading"), null, 90000, "the town behind it");
+		ok("g: no question where to begin: the timetable was the choice", await v.p.evaluate(() => !document.querySelector("#startD").open));
+		await v.until(() => !document.querySelector("#loading"), null, 90000, "the library behind it");
 		await wait(1500);
 		ok("g: no word about the town while another page is open", await v.p.evaluate(() => document.querySelector("#hint").hidden));
 		await shot(v, "go-first");
@@ -428,6 +429,11 @@ await part("h", async () => {
 		const nick = (await stored(v, "prefs")).nick;
 		ok("h: first card: nothing of it was sent", !(await said(v)).includes("死にたい"), await names(v));
 		ok("h: first card: a friendly name instead, also on the server", !!nick && nick !== "もう死にたい" && (await names(v)).at(-1) === nick, [nick, await names(v)]);
+		const top = () => v.p.evaluate(() => [...document.querySelectorAll("dialog[open]")].map(d => d.id).join());
+		ok("h: first card: nothing lies over the kind card", (await top()) === "care", await top());
+		await v.tap("#care button.close");
+		await wait(700);
+		ok("h: first card: the choice where to begin comes after it", (await top()) === "startD", await top());
 		await v.ctx.close();
 	}
 	{

@@ -415,6 +415,7 @@ $$;
 --   res 'ok' / 'no_seat'（部屋にはいるが座っていない）/ 'no_room'（入り直しが必要）/ 'elsewhere'（同じ人が別の部屋にいる。何も書かない）
 --   room, seat, solo, rev, all（true=全員分。手元の一覧を入れかえる）, seats 自分以外が座っている席の番号の全部, people 変わった人だけ, chat 新しい発言,
 --   scope 文字を送れるか・だれに届くか（schema11.sql の chat_scope の答えをそのまま）
+drop function if exists public.tick(text, bigint, bigint, bigint, text, text, int, int, boolean, text, text, text); -- p_scope のない形が残っていると、どちらを呼ぶか決まらない
 create or replace function public.tick(p_room text default null, p_rev bigint default 0, p_msg bigint default null, p_gift bigint default null,
   p_phase text default null, p_subject text default null, p_ago int default null, p_left int default null,
   p_solo boolean default null, p_name text default null, p_color text default null, p_music text default null, p_scope boolean default null) returns jsonb

@@ -4917,9 +4917,9 @@ input:disabled,select:disabled,textarea:disabled{
 		display:inline-block
 	}
 }
-/* the narrowest phones: two lines of name and two of counts */
+/* the narrowest phones: two lines of name and two of counts. Only in a room; in the town the chips would push the names of the buildings away */
 @media (max-width:339.98px){
-	:root{
+	:root:has(#b-back:not([hidden])){
 		--row2:76px;
 	}
 }

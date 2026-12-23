@@ -378,6 +378,18 @@ returns text language sql security definer set search_path = public as $$
 $$;
 
 -- ---------- 6. tick: 1回の呼び出しで全部 ----------
+-- その人の発言を見てよいか。schema11.sql の _chat_visible があれば、その決まりをそのまま使う。
+-- なければ: スタンプは部屋のみんな、文字は友だちだけ（どちらもブロックの関係なら見えない）
+do $$ begin
+  if to_regprocedure('public._chat_visible(uuid,uuid,text)') is not null then
+    create or replace function public._may_read(viewer uuid, author uuid, kind text) returns boolean
+    language sql stable security definer set search_path = public as 'select _chat_visible($1, $2, $3)';
+  else
+    create or replace function public._may_read(viewer uuid, author uuid, kind text) returns boolean
+    language sql stable security definer set search_path = public as 'select $1 = $2 or (not _blocked($1, $2) and ($3 = ''stamp'' or _friends($1, $2)))';
+  end if;
+end $$;
+
 -- 送るもの（どれも省略できる）:
 --   p_room 自分がいるつもりの部屋（なし=町にいる。席にはさわらない）/ p_rev 前にもらった rev（はじめて・部屋を移ったあとは 0）
 --   p_msg 前にもらった最後のチャットの番号（なし=チャットは読まない）/ p_gift 前にもらった最後の贈り物の番号（そこまでを「受け取った」にする）
@@ -434,7 +446,7 @@ begin
       from room_messages x left join profiles p on p.user_id = x.user_id
         left join seat_claims s on s.user_id = x.user_id and s.room_id = here
         left join seat_visits v on v.user_id = x.user_id and v.room_id = here
-      where x.room_id = here and x.id > p_msg and not x.hidden and x.created_at > now() - interval '3 hours' and not _blocked(x.user_id, uid)
+      where x.room_id = here and x.id > p_msg and not x.hidden and x.created_at > now() - interval '3 hours' and _may_read(uid, x.user_id, x.kind)
       order by x.id desc limit 50) m;
   end if;
   perform _tidy();
@@ -543,7 +555,7 @@ begin
   if not _rate(uid, 'block_by', 60, 3600) then return 'limit'; end if;
   o := _by_token(uid, p_tok);
   if o is null and p_msg is not null then
-    select m.user_id into o from room_messages m where m.id = p_msg and (_in_room(uid, m.room_id) or _was_in_room(uid, m.room_id));
+    select m.user_id into o from room_messages m where m.id = p_msg and _may_read(uid, m.user_id, m.kind) and (_in_room(uid, m.room_id) or _was_in_room(uid, m.room_id));
   end if;
   if o is null or o = uid then return 'none'; end if;
   delete from friendships where a = least(uid, o) and b = greatest(uid, o);
@@ -650,7 +662,7 @@ revoke all on table public.room_now, public.room_days, public.server_state from 
 revoke all on sequence public.seat_rev from public, anon, authenticated;
 revoke all on function public._study_day(timestamptz), public._studied(uuid, text, text, timestamptz, timestamptz), public._seat_stamp(), public._seat_left(), public._tidy(), public._sweep(text),
   public._here(uuid, text), public._in_room(uuid, text), public._pick_room(text, uuid), public._pick_room_n(text, int, uuid), public._take_seat(uuid, text, int, boolean, text, text),
-  public._touch(uuid, boolean, text, text, int, int, boolean, text, text, text), public._pair_changed(), public._by_token(uuid, text), public._session_overlap() from public, anon, authenticated;
+  public._touch(uuid, boolean, text, text, int, int, boolean, text, text, text), public._pair_changed(), public._may_read(uuid, uuid, text), public._by_token(uuid, text), public._session_overlap() from public, anon, authenticated;
 revoke all on function public.enter_room(text, int, int, boolean, text, text), public.tick(text, bigint, bigint, bigint, text, text, int, int, boolean, text, text, text),
   public.room_counts(), public.seat_card(text), public.gift_to(text), public.block_by(text, bigint) from public, anon;
 grant execute on function public.enter_room(text, int, int, boolean, text, text), public.tick(text, bigint, bigint, bigint, text, text, int, int, boolean, text, text, text),

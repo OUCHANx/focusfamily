@@ -480,6 +480,10 @@ await db.exec(sqlOf('schema12.sql'));   /* a test above ran schema11.sql alone; 
   ok('a held seat without a contact in the last 90 seconds: the chat functions stay closed',[(await seatOf(b)).live,await one(b.u,`select send_room_message('cafe-1','text','やあ')`),(await as(b.u,`select * from room_messages_since('cafe-1',0)`)).length],[true,'not_seated',0]);
   ok('…the next tick is a contact',[(await tick(b,{room:'cafe-1',msg:0,phase:'idle'})).chat.length,await one(b.u,`select send_room_message('cafe-1','text','やあ')`)],[1,'ok']);
 
+  {const z=await mk('ぜっと');await enter(z,{map:'cafe',seat:18});await db.query(`insert into room_messages(room_id,user_id,kind,body) values ('cafe-1',$1,'text','しらない人の文字'),('cafe-1',$1,'stamp','s2')`,[z.u]);
+    ok('chat in tick: from somebody who is not a friend only stamps arrive',(await tick(b,{room:'cafe-1',msg:m0})).chat.filter(m=>m.name==='ぜっと').map(m=>m.kind),['stamp']);
+    ok('…a text that did not arrive cannot be pointed at',await call(b,'block_by',{msg:(await row(`select id from room_messages where user_id=$1 and kind='text'`,[z.u])).id}),'none');await db.query('delete from auth.users where id=$1',[z.u])}
+
   /* blocking hides both ways, at once, and leaves the seat taken */
   rev=(await tick(b,{room:'cafe-1',rev:0})).rev;const reva=(await tick(a,{room:'cafe-1',rev:0})).rev;
   await one(a.u,'select leave_seat()');ok('a token still works after the person stood up',[(await call(b,'seat_card',{tok:ta})),await one('',`select 1`)],[null,1]);
@@ -488,7 +492,7 @@ await db.exec(sqlOf('schema12.sql'));   /* a test above ran schema11.sql alone; 
   t=await tick(b,{room:'cafe-1',rev,msg:0});const t2=await tick(a,{room:'cafe-1',rev:reva,msg:0});
   ok('blocked: a neutral figure in both directions, no chat, no card',[t.people,t2.people.find(p=>p.seat===2),t.chat.filter(m=>!m.mine).length,t2.chat.filter(m=>!m.mine).length,await call(b,'seat_card',{tok:ta}),await call(b,'gift_to',{tok:ta})],[[{seat:5,hidden:true}],{seat:2,hidden:true},0,0,null,'no']);
   await db.query('delete from blocks where blocker=$1',[b.u]);ok('unblocked: shown again',(await tick(b,{room:'cafe-1',rev:t.rev})).people.map(p=>p.name),['えい']);
-  {const m=(await row(`select max(id) m from room_messages`)).m;ok('block by message',[await call(a,'block_by',{msg:m}),await call(a,'block_by',{msg:m0})],['ok','none']);await db.query('delete from blocks where blocker=$1',[a.u])}
+  {const m=(await db.query(`insert into room_messages(room_id,user_id,kind,body) values ('cafe-1',$1,'stamp','s1') returning id`,[b.u])).rows[0].id;ok('block by message',[await call(a,'block_by',{msg:m}),await call(a,'block_by',{msg:m0})],['ok','none']);await db.query('delete from blocks where blocker=$1',[a.u])}
 
   /* moving seats keeps the session; the room choice */
   await tick(a,{room:'cafe-1',phase:'focus',subject:'理科',ago:600,left:900});ok('changing the seat keeps the running session',[await one(a.u,`select claim_seat('cafe-1',11,false,'えい','#112233')`),await row('select seat,phase,subject,until_at>now() u,dream from seat_claims where user_id=$1',[a.u])],['ok',{seat:11,phase:'focus',subject:'理科',u:true,dream:''}]);

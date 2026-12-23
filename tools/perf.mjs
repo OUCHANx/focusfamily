@@ -91,7 +91,7 @@ if (on("frames")) {
 	say(!p.errs.length, "no errors", p.errs.join(" | ").slice(0, 300)); await p.context().close();
 	for (const [name, o] of [["reduced motion", {ctx: {reducedMotion: "reduce"}}], ["light quality", {prefs: {q: "low"}}]]) {
 		p = await open(o); await drawn(p); await wait(1500); await closeAll(p); c = await count(p, 11000);
-		say(c.n >= 1 && c.n <= 3 && only(c, "rest", "event") && !(c.by.event > 1), name + ": one every 5 s", JSON.stringify(c)); await p.context().close();
+		say(/* 11 s hold two or three of them, and a new minute may fall in between */ c.n >= 1 && !(c.by.rest > 3) && only(c, "rest", "event") && !(c.by.event > 1), name + ": one every 5 s", JSON.stringify(c)); await p.context().close();
 	}
 }
 if (on("lost")) {

@@ -107,6 +107,10 @@ One renderer lives for the whole visit. A scene puts everything it must clear in
 
 Quality (settings, 画質): 自動 starts light with 4 GB of memory or less, with 4 cores or less on a small screen (not on iPhones and iPads, which hide their cores), or for a week after the first ten frames took more than 40 ms on average. While it runs it only steps down when frames stay slow for 3 s: shadows, glow, pixel ratio, breathing.
 
+The light quality must be as bright as the normal one, because weak phones see it first: its simple materials get no light from the sky picture, so `buildScene` adds an even light (`FILL`, one number per scene). `node tools/perf.mjs bright <room>` compares both; a new room needs a number when it is more than 15 % off.
+
+The graphics context can go away at any moment, also in the middle of building (a room is opened, then another app). A build that stops because of that starts again when the context is back, or on a new canvas after 4 s; compiling ahead is only a head start and may fail. `node tools/perf.mjs lost` takes the context away at nine different moments.
+
 `node tools/perf.mjs` checks all of this and exits 1 when a rule is broken; run it before every pull request that touches the scene, the render loop or the presence messages.
 
 ## How a 3D file gets small

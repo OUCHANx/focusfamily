@@ -653,6 +653,9 @@ if (on("l")) {
 		});
 		ok(`l: page ${w}x${h}: nothing cut, every target 44 px`, !bad.length, bad);
 	}
+	await v.p.setViewportSize({width: 844, height: 390});
+	await v.tap("#spriteEdit summary");
+	ok("l: on a phone on its side the name can be changed", await v.has("#spriteIn"));
 	await v.p.setViewportSize({width: 390, height: 844});
 	ok("l: awake by day", (await mood()) === "awake");
 	await v.to("2026-12-23T23:30");

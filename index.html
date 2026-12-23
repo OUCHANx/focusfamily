@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-zFu3MChTScpdDxwQmCGjg28X45/mJuAx6L/P5nF6NjM=' 'sha256-J8N0u36qqzEe2Oi7w9JmH3W58m7p8vO+w6QKsfjiJ7M='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co wss://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-zFu3MChTScpdDxwQmCGjg28X45/mJuAx6L/P5nF6NjM=' 'sha256-ca4uCGob81OaFYnt/3QLyD4JgUVjSozp8H50qhrzsfk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co wss://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -7136,7 +7136,7 @@ dialog.shopd[open]{
  <div class="acts"><button type="button" class="btn" id="bookPrev" data-i="bookPrev">もどる</button><button type="button" class="btn main" id="bookNext"></button></div></dialog>
 <dialog class="sheet" id="quests"><div class="sh"><h2 data-i="qTitle" tabindex="-1" autofocus>ともるのクエスト帳</h2><button type="button" class="close" aria-label="閉じる">✕</button></div><div id="qBody"></div></dialog>
 <dialog class="sheet" id="cal"><div class="sh"><h2 data-i="calTitle" tabindex="-1" autofocus>カレンダー</h2><button type="button" class="close" aria-label="閉じる">✕</button></div><div class="calhead"><button type="button" class="btn" id="calPrev">‹</button><b id="calMon"></b><button type="button" class="btn" id="calNext">›</button></div><p class="calsum" id="calSum"></p><div class="calgrid" id="calGrid"></div><p class="note" data-i="dayNote"></p></dialog>
-<dialog class="sheet away" id="twin" aria-labelledby="twinT"><div class="sh"><h2 id="twinT" data-i="twT" tabindex="-1" autofocus>べつのタブで集中中です</h2></div><p data-i="twP"></p><div class="awayActs"><button type="button" class="btn main" id="twinGo" data-i="twGo">こちらで続ける</button></div></dialog>
+<dialog class="sheet away" id="twin" aria-labelledby="twinT"><div class="sh"><h2 id="twinT" data-i="twT" tabindex="-1" autofocus>べつの画面で集中中です</h2></div><p data-i="twP"></p><div class="awayActs"><button type="button" class="btn main" id="twinGo" data-i="twGo">こちらで続ける</button></div></dialog>
 <dialog class="sheet" id="bkd" aria-labelledby="bkdT"><div class="sh"><h2 id="bkdT" data-i="bkBack" tabindex="-1" autofocus>バックアップから戻す</h2><button type="button" class="close" aria-label="閉じる">✕</button></div>
  <div id="bkIn"><p data-i="bkInP"></p><button type="button" class="btn" id="bkPick" data-i="bkPick">ファイルをえらぶ</button><input type="file" id="bkFile" accept=".json,.txt,application/json,text/plain" hidden>
   <label class="f" for="bk" data-i="bkPasteL">コピーした文字をはりつける</label><textarea id="bk" rows="3" spellcheck="false" autocomplete="off"></textarea>
@@ -9990,7 +9990,7 @@ let endArm = 0,
    "tab" in the storage names the owner (read before anything is recorded, so a session is never recorded or paid twice); a Web Lock tells whether that tab is still there, without locks the time of its last save does.
    The other tab shows what is running (S is a copy, askHold keeps it still) under a sheet with one button that brings the session over. */
 Object.assign(I18N.ja, {
-	twT: "べつのタブで集中中です",
+	twT: "べつの画面で集中中です",
 	twP: "タイマーは、先に開いたほうの画面で動いています。この画面は閉じてもだいじょうぶです。先の画面を閉じると、ここで続きます。",
 	twGo: "こちらで続ける"
 });
@@ -25027,7 +25027,7 @@ Object.assign(I18N.ja, {
 	ins3: "「ホーム画面に追加」をえらんで、「追加」をおします。",
 	ins4: "ホーム画面のFocusfamilyを開きます。「バックアップから戻す」をえらんで、はりつけます。",
 	insFr: "友だちとグループは、ホーム画面のアプリでもう一度つなぎます。",
-	insOld: "ブラウザで使っていた記録を、ここに戻せます。"
+	insOld: "前に使っていた記録を、ここに戻せます。"
 });
 let pwaEv = null;
 addEventListener("beforeinstallprompt", e => {
@@ -25331,8 +25331,7 @@ Object.assign(I18N.ja, {
 	bkEmpty: "ファイルをえらぶか、文字をはりつけてください。",
 	bkNew:
 		"新しいバージョンのアプリで作られたバックアップです。このページを開き直してから、もう一度ためしてください。",
-	bkOldWeb:
-		"このブラウザでは、コピーした文字からは戻せません。ファイルから戻すか、新しいブラウザで開いてください。",
+	bkOldWeb: "ここでは、コピーした文字からは戻せません。保存したファイルから戻してください。",
 	bkBusy: "集中がおわってから戻してください。",
 	bkNoRoom: "この端末の空きがたりないため、戻せませんでした。いまのデータはそのままです。",
 	bkWhen: "作った日",

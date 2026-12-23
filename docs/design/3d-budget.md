@@ -54,7 +54,7 @@ No single .glb over 1.5 MB. A line with `*` is the sum of the files it matches.
 
 Counted at the WebGL calls, normal quality, 1280x800, with the sample people. `<room>` is the view from above, `<room>-seat` the seated view. The first pair is an ordinary frame. The second pair is the frame that also draws the shadows, and with them everybody outside the picture: only when somebody sits down, stands up or walks (in the town at most 4 times a second), never for breathing or the train. The simple rooms have no shadows; there the second pair is only the frame after a change. "Pictures" is the memory of all pictures on surfaces, drawn in code or from the 3D files (4 bytes a point and a third more for the smaller copies).
 
-Until 2026-12-23 `scenes.mjs` photographed every room with the seats of the library (they are laid out when the page starts). "Before" still has those numbers; the limits and "Measured" are with each room's own seats.
+Until 2026-12-23 `scenes.mjs` photographed every room with the seats of the library (they are laid out when the page starts). "Before" still has those numbers; the limits and "Measured" are with each room's own seats. The views from above show the whole room since then: a few more draw calls (all walls, all seats, the ground, coarser shapes for people further away), fewer triangles.
 
 | Scene | Triangles | Draw calls | Triangles, moved | Draw calls, moved | Pictures (kB) | Measured 2026-12-23 | Before |
 |---|---|---|---|---|---|---|---|
@@ -62,25 +62,25 @@ Until 2026-12-23 `scenes.mjs` photographed every room with the seats of the libr
 | `home` | 30,000 | 147 | 30,000 | 147 | 58,500 | 26,714 / 141, 26,714 / 141, 56,377 kB | 12,765 / 80, 25,495 / 139 |
 | `grand` | 380,000 | 112 | 730,000 | 164 | 48,500 | 363,151 / 104, 702,826 / 155, 46,608 kB | 1,390,163 / 524, 2,755,457 / 828 |
 | `grand-seat` | 280,000 | 81 | 770,000 | 154 | 48,500 | 266,065 / 74, 745,364 / 145, 46,608 kB | 1,333,568 / 153, 2,677,329 / 450 |
-| `class` | 155,000 | 100 | 305,000 | 150 | 50,000 | 148,584 / 93, 289,600 / 140, 48,486 kB | 1,195,023 / 336, 2,380,939 / 536 |
+| `class` | 155,000 | 97 | 300,000 | 149 | 50,000 | 145,454 / 91, 284,374 / 140, 48,748 kB | 1,195,023 / 336, 2,380,939 / 536 |
 | `class-seat` | 140,000 | 91 | 265,000 | 137 | 50,000 | 129,825 / 85, 252,738 / 128, 48,486 kB | 1,165,747 / 84, 2,345,005 / 277 |
-| `train` | 115,000 | 82 | 115,000 | 82 | 52,000 | 93,012 / 77, 93,012 / 77, 50,343 kB | 1,169,675 / 136, 1,169,675 / 136 |
+| `train` | 100,000 | 82 | 100,000 | 82 | 52,000 | 93,012 / 77, 93,012 / 77, 50,343 kB | 1,169,675 / 136, 1,169,675 / 136 |
 | `train-seat` | 80,000 | 69 | 85,000 | 71 | 52,000 | 72,965 / 64, 78,927 / 66, 50,343 kB | 1,157,091 / 72, 1,157,091 / 72 |
-| `cafe` | 120,000 | 93 | 120,000 | 93 | 58,000 | 112,554 / 86, 112,554 / 86, 55,913 kB | 1,175,147 / 153, 1,175,147 / 153 |
+| `cafe` | 95,000 | 102 | 95,000 | 102 | 58,000 | 86,079 / 96, 86,079 / 96, 55,913 kB | 1,175,147 / 153, 1,175,147 / 153 |
 | `cafe-seat` | 95,000 | 81 | 100,000 | 83 | 58,000 | 87,482 / 75, 93,986 / 77, 55,913 kB | 1,158,455 / 69, 1,158,455 / 69 |
 | `light` | 80,000 | 65 | 80,000 | 65 | 49,000 | 75,797 / 60, 75,797 / 60, 47,219 kB | 1,161,780 / 85, 1,161,780 / 85 |
 | `light-seat` | 45,000 | 54 | 50,000 | 56 | 49,000 | 40,034 / 50, 45,996 / 52, 47,219 kB | 1,150,266 / 54, 1,150,266 / 54 |
-| `obs` | 95,000 | 65 | 95,000 | 65 | 49,000 | 88,497 / 60, 88,497 / 60, 47,525 kB | 1,171,916 / 101, 1,171,916 / 101 |
+| `obs` | 80,000 | 75 | 80,000 | 75 | 49,000 | 72,874 / 70, 72,874 / 70, 47,525 kB | 1,171,916 / 101, 1,171,916 / 101 |
 | `obs-seat` | 45,000 | 42 | 50,000 | 44 | 49,000 | 38,612 / 39, 46,200 / 41, 47,525 kB | 1,162,974 / 63, 1,162,974 / 63 |
-| `green` | 125,000 | 80 | 125,000 | 80 | 53,500 | 124,070 / 76, 124,070 / 76, 51,042 kB | 1,182,329 / 294, 1,182,329 / 294 |
+| `green` | 100,000 | 91 | 100,000 | 91 | 53,500 | 94,449 / 85, 94,449 / 85, 51,042 kB | 1,182,329 / 294, 1,182,329 / 294 |
 | `green-seat` | 110,000 | 81 | 115,000 | 83 | 53,500 | 107,172 / 77, 111,508 / 79, 51,042 kB | 1,158,416 / 106, 1,158,416 / 106 |
 | `wa` | 90,000 | 80 | 90,000 | 80 | 53,000 | 83,755 / 74, 83,755 / 74, 51,021 kB | 1,167,174 / 100, 1,167,174 / 100 |
 | `wa-seat` | 55,000 | 61 | 60,000 | 64 | 53,000 | 50,014 / 57, 55,434 / 59, 51,021 kB | 1,157,636 / 57, 1,157,636 / 57 |
-| `roof` | 155,000 | 94 | 155,000 | 94 | 48,000 | 146,324 / 88, 146,324 / 88, 46,126 kB | 1,185,481 / 178, 1,185,481 / 178 |
+| `roof` | 145,000 | 101 | 145,000 | 101 | 48,000 | 136,960 / 95, 136,960 / 95, 46,126 kB | 1,185,481 / 178, 1,185,481 / 178 |
 | `roof-seat` | 95,000 | 73 | 100,000 | 75 | 48,000 | 88,094 / 69, 97,308 / 71, 46,126 kB | 1,161,010 / 89, 1,161,010 / 89 |
-| `bloom` | 120,000 | 86 | 120,000 | 86 | 55,500 | 115,292 / 80, 115,292 / 80, 53,555 kB | 1,175,793 / 249, 1,175,793 / 249 |
+| `bloom` | 110,000 | 96 | 110,000 | 96 | 55,500 | 101,738 / 90, 101,738 / 90, 53,555 kB | 1,175,793 / 249, 1,175,793 / 249 |
 | `bloom-seat` | 90,000 | 72 | 95,000 | 74 | 55,500 | 84,810 / 67, 89,146 / 69, 53,555 kB | 1,159,647 / 77, 1,159,647 / 77 |
-| `night` | 165,000 | 75 | 165,000 | 75 | 47,500 | 157,936 / 70, 157,936 / 70, 46,105 kB | 1,181,893 / 111, 1,181,893 / 111 |
+| `night` | 130,000 | 86 | 130,000 | 86 | 47,500 | 119,070 / 81, 119,070 / 81, 46,105 kB | 1,181,893 / 111, 1,181,893 / 111 |
 | `night-seat` | 115,000 | 68 | 125,000 | 70 | 47,500 | 109,673 / 63, 115,635 / 65, 46,105 kB | 1,170,441 / 57, 1,170,441 / 57 |
 
 The rule behind the lines: averaged over the frames of a scene left alone, any room stays under 500,000 triangles and 150 draw calls, the town under 300,000 and 150 (`node perf.mjs cost`). What keeps it there:

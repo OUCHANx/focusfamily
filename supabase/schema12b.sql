@@ -7,6 +7,13 @@ do $$ begin
   if to_regprocedure('public.tick(text,bigint,bigint,bigint,text,text,int,int,boolean,text,text,text,boolean)') is null then
     raise exception '先に schema12.sql を実行してください（何も変わっていません）';
   end if;
+  -- schema13.sql のあと: もう閉じてあれば何もしないで止まる。まだなら、閉じたことを schema13.sql のために残して続ける
+  if to_regprocedure('public.report_user(text,text,text,bigint)') is not null then
+    if not exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'seat_claims' and policyname = 'read claims') then
+      raise exception 'もう閉じてあります。することはありません（何も変わっていません）';
+    end if;
+    insert into public.schema_done (key) values ('seats_closed') on conflict do nothing;
+  end if;
 end $$;
 
 drop policy if exists "read claims" on public.seat_claims;

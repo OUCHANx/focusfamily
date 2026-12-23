@@ -158,7 +158,7 @@ async e(){
   await js(A,()=>window.__fwd(6*6e4));await B.bringToFront();await Promise.all([B.waitForNavigation(),B.locator('#twinGo').click()]);await W(2500);
   const a=await js(A,()=>[S.phase,Tabs.other]),bb=await js(B,()=>[S.phase,Tabs.other,P.map,P.seat,P.city,Math.round(focusMs()/6e4)]);
   ok(`e (${w}): こちらで続ける brings the running session over`,bb[0]==='focus'&&!bb[1]&&bb[3]===5&&!bb[4]&&bb[5]>=6&&a[1]===true&&await openDlg(A)==='twin',[a,bb]);
-  const before=(await get(B,'mycity')).akari;await js(A,()=>window.__fwd(45*6e4,false));await js(B,()=>window.__fwd(45*6e4));await W(1500);
+  const before=(await get(B,'mycity')).akari;/* both clocks at once: a tab whose clock ran ahead would think that the other one is gone */await Promise.all([js(B,()=>window.__fwd(45*6e4)),js(A,()=>window.__fwd(45*6e4,false))]);await W(1500);
   const S=await get(B,'sessions'),M=await get(B,'mycity');ok(`e (${w}): one record, one reward`,S.length===4&&M.akari===before+60,[S.length,M.akari-before]);ok(`e (${w}): the other tab is free again`,await openDlg(A)===''&&!(await js(A,()=>Tabs.other)));
   /* both tabs change things */
   await js(A,()=>{MC.akari-=100;MC.inv.bench=(MC.inv.bench||0)+1;saveMC();P.nick='A';saveP()});await W(300);await js(B,()=>{MC.akari+=25;MC.inv.lamp=5;saveMC();P.dream='B';saveP();sessions.push({id:'bb',start:Date.now(),end:Date.now(),min:5});saveSessions()});await W(300);

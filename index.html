@@ -15639,7 +15639,7 @@ const GRADE = {
 		win: 0.25,
 		stars: 0,
 		cloud: ["#fff1e4", 0.55],
-		orb: ["#fff0cc", 2.4, 0.7, -24, 13, 0],
+		orb: ["#fff0cc", 2.4, 0.7, 13, 4, 0],
 		hills: ["#8fa6b4", "#5f8462"],
 		pane: 0.92,
 		paper: ["#ffecd0", 1.12],
@@ -15681,7 +15681,7 @@ const GRADE = {
 		win: 0.85,
 		stars: 0.15,
 		cloud: ["#ffb49a", 0.6],
-		orb: ["#ffd79a", 2.8, 1, -24, 12, 0],
+		orb: ["#ffd79a", 2.8, 1, -11, 3, 0],
 		hills: ["#6a4a72", "#3c3450"],
 		pane: 1.05,
 		paper: ["#ffc396", 1.1],
@@ -15702,7 +15702,7 @@ const GRADE = {
 		win: 1,
 		stars: 1,
 		cloud: ["#6f86c4", 0.25],
-		orb: ["#fff1cf", 1.5, 0.6, 6, 16.7, 1],
+		orb: ["#fff1cf", 1.5, 0.6, 2.6, 4.2, 1],
 		hills: ["#1c2542", "#121c1c"],
 		pane: 1.15,
 		paper: ["#93a2ca", 0.8],
@@ -15723,9 +15723,24 @@ const nextPart = () => {
 		n = DAYPARTS.find(([h]) => h > d.getHours());
 	return new Date(d.getFullYear(), d.getMonth(), d.getDate() + (n ? 0 : 1), n ? n[0] : 5, 0, 1) - d;
 };
+Object.assign(I18N.ja, {meTap: "{n}（押すと自分が大きく見えます）"});
+/* the floor around a room, seen from above (landUnder); greenhouse and roof terrace stand under the open sky */
+const GROUND = {
+	grand: "#3d3350",
+	class: "#4f3e4c",
+	bloom: "#4d3d45",
+	train: "#1c2c4c",
+	cafe: "#4d3b31",
+	light: "#25304d",
+	obs: "#292c4a",
+	wa: "#453d30",
+	night: "#2e3a50"
+};
 /* places where it is always night, as their names say: the night train, the observatory, the late-night study hall */
 const NIGHT_ROOMS = ["train", "obs", "night"];
 const Map3D = {};
+/* the slow first look at the town comes once per visit of the page */
+let seenTown = false;
 if (location.search.includes("ff-test"))
 	window.__ff = {Map3D, Quality, select: i => select(i), switchMap, goPlace, pip, msg: (k, v) => msg(k, v)};
 /* how long the first town and the first room of a visit took to build on this phone (no other data): the only way to see real devices */
@@ -15848,7 +15863,8 @@ async function buildScene() {
 	renderer.shadowMap.enabled = HQ && Quality.down < 1;
 	/* the shadows are drawn again only when something that throws one has moved */
 	let shT = 0,
-		shade = true;
+		shade = true,
+		reach = null;
 	stage.prepend(renderer.domElement);
 	renderer.domElement.setAttribute("aria-label", t(P.city ? "mapCity" : P.mine ? "mapMy" : MAP.name));
 	const scene = new THREE.Scene();
@@ -15890,7 +15906,8 @@ async function buildScene() {
 			"shade",
 			"lowPower",
 			"redraw",
-			"look"
+			"look",
+			"view"
 		])
 			Map3D[k] = null;
 		Map3D.offWalk?.();
@@ -15911,6 +15928,100 @@ async function buildScene() {
 	controls.minAzimuthAngle = -1;
 	controls.maxAzimuthAngle = 1;
 	controls.screenSpacePanning = false;
+	/* how big a room is, for the view from above and the ground around it: [left, right, back, front, height of the walls, round] */
+	const ROOM = {
+			grand: [-15.2, 15.2, -10.4, 11.4, 5],
+			class: [-6.5, 6.5, -5.3, 5.9, 3.6],
+			bloom: [-7.1, 7.1, -5.6, 5.6, 3.4],
+			train: [-10.4, 10.4, -2.5, 2.5, 2.7],
+			cafe: [-7.6, 7.6, -5.6, 5.6, 3.4],
+			light: [-6, 6, -6, 6, 2.4, 1],
+			obs: [-7.5, 7.5, -7.5, 7.5, 2.4, 1],
+			green: [-8.1, 8.1, -6.1, 6.1, 3.6],
+			wa: [-6.6, 6.6, -5.1, 5.1, 3],
+			roof: [-7.6, 7.6, -6.1, 6.1, 1.4],
+			night: [-8.6, 8.6, -6.1, 6.1, 3]
+		}[P.map] || [-8, 8, -6, 6, 3],
+		/* the points of the room that must be in the picture. people: only the seats and the people on them (upright screens: a seat must stay big enough to tap) */
+		roomPoints = people => {
+			const [x0, x1, z0, z1, h, round] = ROOM,
+				V = (x, y, z) => new THREE.Vector3(x, y, z);
+			if (people) {
+				/* the library is too wide for that: its middle */
+				const mid = (Math.min(...SEATS.map(s => s.x)) + Math.max(...SEATS.map(s => s.x))) / 2,
+					cx = P.map === "grand" ? -1.75 : mid;
+				return SEATS.filter(s => Math.abs(s.x - cx) < 8.8).flatMap(s => [
+					V(s.x - 0.6, 0, s.z),
+					V(s.x + 0.6, 0, s.z),
+					V(s.x, 1.5, s.z - 0.5),
+					V(s.x, 0, s.z + 0.8)
+				]);
+			}
+			if (round)
+				return [...Array(16)].flatMap((_, k) => {
+					const a = (k / 16) * Math.PI * 2;
+					return [
+						V(Math.sin(a) * x1, 0, Math.cos(a) * x1),
+						V(Math.sin(a) * x1, Math.cos(a) < 0 ? h : 0.8, Math.cos(a) * x1)
+					];
+				});
+			return [V(x0, 0, z0), V(x1, 0, z0), V(x0, 0, z1), V(x1, 0, z1), V(x0, h, z0), V(x1, h, z0)];
+		};
+	/* ---------- the picture from above ----------
+	   lens(): the angle of view. The town has a long lens, so that far houses stay big and near ones do not lean; upright screens a wider one */
+	const upright = () => stage.clientWidth < stage.clientHeight * 0.8,
+		lens = () =>
+			P.city
+				? upright()
+					? 40
+					: 32
+				: P.mine
+					? stage.clientWidth < 560
+						? 55
+						: 42
+					: upright() && P.map === "train"
+						? 34
+						: stage.clientWidth < 560
+							? 50
+							: 38,
+		/* the nearest camera that sees all points between the margins (points of the screen: left, right, top, bottom), looking down in the given direction.
+		   low: 0 to 1, where the points stand when there is room to spare in height, 1 = at the bottom */
+		frameOn = (points, az, pol, [ml, mr, mt, mb], low = 0.5) => {
+			const w = stage.clientWidth || 1,
+				h = stage.clientHeight || 1,
+				ty = Math.tan((lens() * Math.PI) / 360),
+				tx = (ty * w) / h,
+				xl = -(1 - (2 * ml) / w) * tx,
+				xr = (1 - (2 * mr) / w) * tx,
+				yb = -(1 - (2 * mb) / h) * ty,
+				yt = (1 - (2 * mt) / h) * ty,
+				sa = Math.sin(az),
+				ca = Math.cos(az),
+				sp = Math.sin(pol),
+				cp = Math.cos(pol),
+				F = new THREE.Vector3(-sa * sp, -cp, -ca * sp),
+				R = new THREE.Vector3(ca, 0, -sa),
+				U = new THREE.Vector3(-sa * cp, sp, -ca * cp);
+			let r0 = -Infinity,
+				r1 = Infinity,
+				u0 = -Infinity,
+				u1 = Infinity;
+			for (const q of points) {
+				const a = q.dot(R),
+					b = q.dot(U),
+					f = q.dot(F);
+				r0 = Math.max(r0, a - xr * f);
+				r1 = Math.min(r1, a - xl * f);
+				u0 = Math.max(u0, b - yt * f);
+				u1 = Math.min(u1, b - yb * f);
+			}
+			const c = Math.min((r1 - r0) / (xr - xl), (u1 - u0) / (yt - yb)),
+				cr = (r0 + xr * c + r1 + xl * c) / 2,
+				cu = (u0 + yt * c) * (1 - low) + (u1 + yb * c) * low,
+				pos = new THREE.Vector3().addScaledVector(R, cr).addScaledVector(U, cu).addScaledVector(F, c),
+				d = -pos.y / F.y;
+			return {pos, d, tg: pos.clone().addScaledVector(F, d), az, pol};
+		};
 	/* one Focusfamily palette (24 colours): every plain material snaps to its nearest colour so the whole world reads as one set */
 	const PAL = [
 		"#3a2418",
@@ -16407,7 +16518,12 @@ void main(){vec3 d=normalize(vD);float y=d.y;
 			const y = camera.position.y;
 			g.position.set(
 				camera.position.x,
-				y - R * (base + sink * Math.min(1, Math.max(0, (y - 5) / high))),
+				/* in the town it follows the line of the hills, so that sun and moon stand above them from every height */
+				y -
+					R *
+						(P.city
+							? ((y + 28) / (camera.position.z + 159)) * Math.min(1, Math.max(0, (y - 3) / 30))
+							: base + sink * Math.min(1, Math.max(0, (y - 5) / high))),
 				camera.position.z
 			);
 			su.uP.value = Math.max(1, renderer.getPixelRatio());
@@ -17231,6 +17347,34 @@ diffuseColor.rgb*=1.-wp*.85;totalEmissiveRadiance+=vec3(1.,.62,.26)*wp*1.3;`
 			leftWall.visible = camera.position.x > -14;
 		};
 	}
+	if (!OUT) {
+		/* the same direction as the room was built for; how far away follows from its size and the screen */
+		home();
+		const e = camera.position.clone().sub(controls.target).normalize(),
+			az0 = Math.atan2(e.x, e.z),
+			pol0 = Math.acos(e.y);
+		home = () => {
+			const up = upright(),
+				long = P.map === "train";
+			/* the long carriage: from its corner, on upright screens along it */
+			const az = long ? (up ? Math.PI / 2 : 0.62) : up ? az0 * 0.35 : az0,
+				pol = long ? (up ? 0.84 : 0.92) : up ? 0.66 : pol0;
+			camera.fov = lens();
+			const v = frameOn(
+				roomPoints(up && !long),
+				az,
+				pol,
+				up ? [12, 12, 124, 112] : stage.clientHeight < 480 ? [20, 20, 16, 40] : [28, 28, 44, 78]
+			);
+			controls.minAzimuthAngle = Math.min(-1, az);
+			controls.maxAzimuthAngle = Math.max(1, az);
+			controls.maxDistance = Math.max(controls.maxDistance, v.d * 1.25);
+			reach = [Math.max(lim[0], Math.abs(v.tg.x)), Math.max(lim[1], Math.abs(v.tg.z))];
+			camera.position.copy(v.pos);
+			controls.target.copy(v.tg);
+			controls.update();
+		};
+	}
 	home();
 	/* all of it stands still from here on, except what is marked */
 	const still = new Set();
@@ -17702,6 +17846,8 @@ diffuseColor.rgb*=1.-wp*.85;totalEmissiveRadiance+=vec3(1.,.62,.26)*wp*1.3;`
 	const hairCols = ["#3a2a22", "#4a3428", "#2e2a34", "#6a4630", "#7a5434", "#c9a25a", "#9a5a34", "#2e2c40"];
 	/* ---------- walking around the town as your own character ---------- */
 	const W = {x: 0, z: 13, ry: 0, tx: null, tz: null, keys: new Set(), jx: 0, jz: 0, ph: 0, busy: false};
+	/* in the town one is as tall as a door and half a street lamp, so that hair and clothes can be seen on the way */
+	const TALL = CITY ? 1.5 : 1;
 	let me3 = null;
 	if (CITY || !OUT) {
 		if (!CITY) {
@@ -17720,6 +17866,7 @@ diffuseColor.rgb*=1.-wp*.85;totalEmissiveRadiance+=vec3(1.,.62,.26)*wp*1.3;`
 		let AVT = null,
 			lim2 = [],
 			arm2 = [];
+		g.scale.setScalar(TALL);
 		let TMG = null;
 		if (V2) {
 			AVT = CH.makeAvatar(V2, av, {
@@ -17803,7 +17950,7 @@ diffuseColor.rgb*=1.-wp*.85;totalEmissiveRadiance+=vec3(1.,.62,.26)*wp*1.3;`
 			});
 		}
 		const blob = new THREE.Mesh(
-			new THREE.CircleGeometry(0.4, 20),
+			new THREE.CircleGeometry(0.4 * TALL, 20),
 			new THREE.MeshBasicMaterial({color: "#000", transparent: true, opacity: 0.28, depthWrite: false})
 		);
 		blob.rotation.x = -Math.PI / 2;
@@ -17876,7 +18023,7 @@ diffuseColor.rgb*=1.-wp*.85;totalEmissiveRadiance+=vec3(1.,.62,.26)*wp*1.3;`
 			});
 			return roomCols;
 		};
-		const R0 = 0.35,
+		const R0 = CITY ? 0.45 : 0.35,
 			blocked = (x, z) => {
 				if (!CITY) {
 					if (Math.abs(x) > lim[0] || Math.abs(z) > lim[1]) return {};
@@ -18013,11 +18160,15 @@ diffuseColor.rgb*=1.-wp*.85;totalEmissiveRadiance+=vec3(1.,.62,.26)*wp*1.3;`
 					return false;
 				}
 			}
-			camera.position.x += nx - W.x;
-			camera.position.z += nz - W.z;
-			controls.target.x += nx - W.x;
-			controls.target.z += nz - W.z;
-			controls.update();
+			untouched = false;
+			/* in the town the camera follows by itself (townCam) */
+			if (!CITY) {
+				camera.position.x += nx - W.x;
+				camera.position.z += nz - W.z;
+				controls.target.x += nx - W.x;
+				controls.target.z += nz - W.z;
+				controls.update();
+			}
 			W.x = nx;
 			W.z = nz;
 			W.ph += dt * 11;
@@ -18045,6 +18196,7 @@ diffuseColor.rgb*=1.-wp*.85;totalEmissiveRadiance+=vec3(1.,.62,.26)*wp*1.3;`
 			if (!raf && !W.busy) raf = requestAnimationFrame(tick);
 		};
 		W.go = go;
+		W.hello = () => AVT?.wave(1.6);
 		Map3D.W = W;
 		if (AVT) {
 			let lt0 = performance.now();
@@ -18063,6 +18215,7 @@ diffuseColor.rgb*=1.-wp*.85;totalEmissiveRadiance+=vec3(1.,.62,.26)*wp*1.3;`
 			W.tx = x;
 			W.tz = z;
 			ring.position.set(x, 0.05, z);
+			ring.scale.setScalar(TALL);
 			ring.visible = true;
 			go();
 		};
@@ -18087,6 +18240,7 @@ diffuseColor.rgb*=1.-wp*.85;totalEmissiveRadiance+=vec3(1.,.62,.26)*wp*1.3;`
 			if (!k) return;
 			e.preventDefault();
 			W.keys.add(k);
+			if (CITY && !closeUp()) zoomMe();
 			go();
 		};
 		const ku = e => {
@@ -18147,13 +18301,7 @@ diffuseColor.rgb*=1.-wp*.85;totalEmissiveRadiance+=vec3(1.,.62,.26)*wp*1.3;`
 			g.visible = blob.visible = v;
 		};
 		if (CITY) {
-			home = () => {
-				const k = cityKind === "plaza" && camera.aspect < 0.8 ? 1.6 : 1;
-				/* flat enough that a strip of sky with the moon stands above the hills (skyDome) */
-				camera.position.set(W.x, 27 * k, W.z + 48 * k);
-				controls.target.set(W.x, 0, W.z);
-				controls.update();
-			};
+			home = () => town.home();
 			Map3D.enter = enter;
 			controls.minAzimuthAngle = -Infinity;
 			controls.maxAzimuthAngle = Infinity;
@@ -18808,11 +18956,20 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 		if (CITY)
 			return [
 				...(me3 && closeUp()
-					? [{key: "me", x: W.x, y: 2.1, z: W.z, cls: "me", html: `<b>${esc(P.nick || t("defName"))}</b>`}]
+					? [
+							{
+								key: "me",
+								x: W.x,
+								y: 2.1 * TALL,
+								z: W.z,
+								cls: "me",
+								html: `<b>${esc(P.nick || t("defName"))}</b>`
+							}
+						]
 					: []),
 				...spots.map(sp => {
 					const lk = sp.lock || (sp.map && !isOpen(sp.map)),
-						far = camera.position.distanceTo(controls.target) > 48;
+						far = camera.position.distanceTo(controls.target) > 64;
 					return {
 						key: sp.key,
 						x: sp.x,
@@ -18934,6 +19091,8 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 				b.className = "tag " + it.cls;
 				b.dataset.k = it.key + it.cls + it.html;
 				b.dataset.act = it.key;
+				if (it.key === "me") b.setAttribute("aria-label", t("meTap", {n: P.nick || t("defName")}));
+				else b.removeAttribute("aria-label");
 			}
 			pos.push({b, px: ((pv.x + 1) / 2) * W, py: ((1 - pv.y) / 2) * H, foot, z: it.aim ? -9 : pv.z});
 		});
@@ -19024,6 +19183,7 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 		controls.addEventListener("start", () => (tip.hidden = true));
 	}
 	const act = k => {
+		if (k === "me" && CITY) nearMe();
 		if (!k || k === "me") return;
 		if (k === "h:sit") {
 			homeSit(!P.homeSit);
@@ -19056,8 +19216,217 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 		if (k.startsWith("lock:")) msg("m_cityLocked", {c: k.slice(5)});
 		else if (k === "soon") msg("m_citySoon");
 	};
-	const NEAR = 30,
-		closeUp = () => !CITY || camera.position.distanceTo(controls.target) < NEAR;
+	/* for the tests: how the town is seen now */
+	Map3D.view = () => ({
+		d: camera.position.distanceTo(controls.target),
+		at: controls.target.toArray(),
+		eye: camera.position.toArray(),
+		me: [W.x, W.z],
+		fov: camera.fov
+	});
+	const closeUp = () => !CITY || camera.position.distanceTo(controls.target) < town.NEAR;
+	/* ---------- the camera of the town ----------
+	   One number leads it: d, how far it is from the point it looks at. The wheel, two fingers and a tap change d, everything else follows from it.
+	   far:  the opening view, the whole ring of houses (upright screens: the near half with the fountain), a strip of sky above the hills
+	   WALK: my character with the street around it
+	   HOLD: close to my character, nearly at eye height; it follows and looks from higher up when a house stands in the way
+	   Coming nearer turns the view from the middle of the town to my character. Who has moved the map keeps the place they look at (lag), until they walk. */
+	const town = (() => {
+		const NEAR = 46,
+			WALK = 23,
+			HOLD = 9,
+			RAD = Math.PI / 180,
+			lag = new THREE.Vector3(),
+			last = new THREE.Vector3(),
+			base = new THREE.Vector3(),
+			ray = new THREE.Raycaster(),
+			ss = (a, b, x) => {
+				const k = Math.max(0, Math.min(1, (x - a) / (b - a)));
+				return k * k * (3 - 2 * k);
+			};
+		let open = {d: 80, tg: new THREE.Vector3(), up: 29},
+			d0 = 0,
+			lift = 0,
+			homing = false,
+			fly = 0,
+			settle = null;
+		/* how far the camera looks down, in degrees */
+		const slope = d =>
+				18.5 +
+				(30 - 18.5) * ss(Math.log(HOLD), Math.log(WALK), Math.log(d)) +
+				(open.up - 30) * ss(Math.log(WALK), Math.log(open.d), Math.log(d)) +
+				14 * ss(open.d, open.d * 1.6, d),
+			/* the point it looks at when nobody moved the map */
+			look = d =>
+				base
+					.set(W.x, 0, W.z)
+					.lerp(open.tg, ss(Math.log(WALK), Math.log(open.d), Math.log(d)))
+					.setY(0),
+			/* the height of the point: the chest when close, the ground from further away */
+			chest = d => 1.35 * (1 - ss(HOLD, WALK, d)),
+			dir = (deg, d) => new THREE.Vector3(0, Math.sin(deg * RAD) * d, Math.cos(deg * RAD) * d),
+			fit = () => {
+				if (cityKind !== "plaza") {
+					open = {d: 74, tg: new THREE.Vector3(W.x, 0, W.z), up: 29.4};
+					return;
+				}
+				const up = upright(),
+					h = stage.clientHeight,
+					flat = h < 480,
+					pts = [];
+				for (const p of picks) {
+					/* upright: what stands in the middle third; the houses at the sides come with a swipe */
+					if (up && Math.abs(p.position.x) > 18) continue;
+					p.updateMatrixWorld();
+					if (!p.geometry.boundingBox) p.geometry.computeBoundingBox();
+					const {min: a, max: b} = p.geometry.boundingBox,
+						top = Math.min(b.y, 13 - p.position.y);
+					for (const x of [a.x, b.x])
+						for (const y of [a.y, top])
+							for (const z of [a.z, b.z]) pts.push(p.localToWorld(new THREE.Vector3(x, y, z)));
+				}
+				const pitch = up ? 36 : 26.5;
+				let v = {tg: new THREE.Vector3()};
+				/* the ground bends away from the point looked at: three rounds are enough */
+				for (let n = 0; n < 3; n++) {
+					const {x, z} = v.tg;
+					v = frameOn(
+						pts.map(q => q.clone().setY(q.y - BEND.uBend.value * ((q.x - x) ** 2 + (q.z - z) ** 2))),
+						0,
+						(90 - pitch) * RAD,
+						up ? [6, 6, 170, 108] : flat ? [20, 20, 60, 70] : [20, 20, 128, 84],
+						up ? 0.8 : 0.5
+					);
+				}
+				open = {d: v.d, tg: v.tg, up: pitch};
+				controls.maxDistance = Math.max(110, v.d * 1.3);
+			},
+			set = (d, tg) => {
+				controls.target.copy(tg);
+				camera.position.copy(tg).add(dir(slope(d), d));
+				lag.copy(tg).sub(look(d));
+				last.copy(tg);
+				d0 = d;
+			},
+			home = () => {
+				fit();
+				lag.set(0, 0, 0);
+				lift = 0;
+				homing = false;
+				fly++;
+				set(open.d, look(open.d).clone());
+				controls.update();
+				camera.lookAt(controls.target);
+			},
+			/* is a house between the camera and my head? */
+			hidden = (tg, off) => {
+				const from = new THREE.Vector3(W.x, 2.1, W.z),
+					to = tg.clone().add(off).sub(from);
+				ray.far = to.length() + 1.5;
+				ray.set(from, to.normalize());
+				return ray.intersectObjects(picks, false).length > 0;
+			};
+		/* before every picture */
+		const follow = dt => {
+			if (!seenTown && !Draw.covered()) start();
+			if (settle) return step(dt);
+			const T = controls.target,
+				d = camera.position.distanceTo(T),
+				moved = Math.hypot(T.x - last.x, T.z - last.z) > 0.02;
+			look(d);
+			if (moved) lag.set(T.x - base.x, 0, T.z - base.z);
+			else if (homing || W.mv) lag.multiplyScalar(Math.exp(-dt * (homing ? 6 : 3)));
+			else if (Math.abs(d - d0) > 1e-3 && lag.length() > 0.3) lag.set(last.x - base.x, 0, last.z - base.z);
+			const deg = slope(d),
+				tg = base.clone().add(lag);
+			/* close to my character: from higher up when a house is in the way */
+			let want = 0;
+			if (d < WALK * 1.3 && lag.length() < 4) while (want < 48 && hidden(tg, dir(deg + want, d))) want += 6;
+			lift += (want - lift) * Math.min(1, dt * 5);
+			if (Math.abs(want - lift) > 0.2) request("camera");
+			else lift = want;
+			tg.y = chest(d);
+			T.copy(tg);
+			camera.position.copy(tg).add(dir(Math.min(74, deg + lift), d));
+			camera.lookAt(tg);
+			last.copy(tg);
+			d0 = d;
+		};
+		/* glide to another distance; my character comes to the middle */
+		const go = to => {
+			/* close: my character turns to me and says hello */
+			const greet = to === HOLD && !W.mv,
+				ry = W.ry,
+				turn = Math.atan2(Math.sin(Math.PI - ry), Math.cos(Math.PI - ry));
+			if (greet) W.hello?.();
+			stop();
+			untouched = false;
+			aiming = false;
+			homing = true;
+			const me = ++fly,
+				t0 = performance.now(),
+				a = Math.log(camera.position.distanceTo(controls.target)),
+				b = Math.log(to),
+				run = n => {
+					if (me !== fly || dead) return;
+					const k = REDUCED ? 1 : Math.min(1, Math.max(0, n - t0) / 900),
+						e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2,
+						off = camera.position
+							.clone()
+							.sub(controls.target)
+							.setLength(Math.exp(a + (b - a) * e));
+					camera.position.copy(controls.target).add(off);
+					if (greet && !W.mv && W.tx == null) W.ry = ry + turn * Math.min(1, e * 1.6);
+					if (k >= 1) {
+						homing = false;
+						if (!W.mv) lag.set(0, 0, 0);
+					}
+					request("camera");
+					if (k < 1) requestAnimationFrame(run);
+				};
+			run(t0);
+		};
+		/* the first picture of a visit: the camera comes down slowly to its place, for 5.5 s. Any touch, key or turn of the wheel stops it where it is */
+		const step = dt => {
+			/* by the pictures, not by the clock: a slow first picture must not swallow the way */
+			settle.k = Math.min(1, settle.k + dt / 5.5);
+			const k = settle.k,
+				e = 1 - Math.pow(1 - k, 3),
+				to = settle.to,
+				d = Math.exp(Math.log(settle.d) + (Math.log(to.d) - Math.log(settle.d)) * e);
+			set(d, settle.tg.clone().lerp(to.tg, e));
+			camera.lookAt(controls.target);
+			if (k < 1) request("settle");
+			else settle = null;
+		};
+		const stop = () => (settle = null);
+		const start = () => {
+			if (REDUCED || seenTown) return;
+			seenTown = true;
+			const to = {d: camera.position.distanceTo(controls.target), tg: controls.target.clone().setY(0)};
+			settle = aiming
+				? {k: 0, to, d: open.d, tg: open.tg.clone()}
+				: {k: 0, to, d: to.d * 1.32, tg: to.tg.clone()};
+		};
+		if (CITY) controls.minDistance = HOLD;
+		if (CITY)
+			for (const ev of ["pointerdown", "wheel", "keydown", "touchstart"])
+				addEventListener(ev, stop, {...life, capture: true, passive: true});
+		return {
+			NEAR,
+			WALK,
+			HOLD,
+			home,
+			follow,
+			go,
+			slope,
+			dir,
+			/* a new size while it comes down: the same way to the new place */
+			again: () =>
+				settle &&
+				(settle.to = {d: camera.position.distanceTo(controls.target), tg: controls.target.clone().setY(0)})
+		};
+	})();
 	/* every square pointed roof or cap left in the scene becomes the soft Blender spire */
 	if (CG?.spire) {
 		const cache = new Map();
@@ -19180,6 +19549,99 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 			n++;
 		}
 	}
+	/* ---------- the ground around a room, seen from above ----------
+	   a calm floor in the colour of the room: a little light near its walls, a soft shadow at their foot, and no edge anywhere (it ends in the colour of the background).
+	   The night train rides through fields by night: they pass below it for 20 s after the last touch, then the train slows down and stands. One draw call, 2 triangles, no picture */
+	function landUnder() {
+		if (OUT || !scene.background?.isColor || !GROUND[P.map]) return null;
+		const [x0, x1, z0, z1, , round] = ROOM,
+			rides = P.map === "train",
+			near = new THREE.Color(GROUND[P.map]),
+			dark = scene.background.clone(),
+			/* seen from above the space around the room is not black */
+			far = dark.clone().lerp(near, 0.3),
+			u = {
+				uN: {value: near},
+				uF: {value: far},
+				uB: {value: new THREE.Vector4((x0 + x1) / 2, (z0 + z1) / 2, (x1 - x0) / 2, (z1 - z0) / 2)},
+				uX: {value: 0}
+			},
+			m = new THREE.Mesh(
+				new THREE.PlaneGeometry(240, 240),
+				new THREE.ShaderMaterial({
+					uniforms: u,
+					vertexShader:
+						"varying vec2 vP;void main(){vec4 w=modelMatrix*vec4(position,1.);vP=w.xz;gl_Position=projectionMatrix*viewMatrix*w;}",
+					fragmentShader:
+						`uniform vec3 uN,uF;uniform vec4 uB;uniform float uX;varying vec2 vP;
+float h2(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1.,0.)),f.x),mix(h2(i+vec2(0.,1.)),h2(i+vec2(1.,1.)),f.x),f.y);}
+` +
+						(rides
+							? `void main(){
+ vec2 p=vec2(vP.x+uX,vP.y);float az=abs(p.y),r=length(vP),px=fwidth(p.x)+fwidth(p.y);
+ /* fields of different colour, in strips along the line, with hedges between them */
+ float row=floor((p.y+sign(p.y)*3.)/9.),fy=fract((p.y+sign(p.y)*3.)/9.),wx=17.+9.*h2(vec2(row,3.)),cell=floor(p.x/wx+h2(vec2(row,1.))*7.),fx=fract(p.x/wx+h2(vec2(row,1.))*7.),k=h2(vec2(cell,row));
+ vec3 c=mix(vec3(.013,.034,.052),vec3(.026,.058,.062),k);
+ c*=1.+.16*sin((k>.5?p.x:p.y)*5.)*smoothstep(.5,.1,px)*step(.3,k);
+ c*=.82+.36*ns(p*.45);
+ float hedge=min(min(fy,1.-fy)*9.,min(fx,1.-fx)*wx);
+ c=mix(vec3(.006,.018,.024),c,smoothstep(.15,.6,hedge+ns(p*2.)*.35));
+ /* trees and here and there a house with lit windows */
+ for(int i=0;i<4;i++){vec2 g=floor(p/6.5+vec2(float(i-2*(i/2)),float(i/2))-.5),o=(g+.5+(vec2(h2(g),h2(g+9.))-.5)*.75)*6.5,q=p-o;float t=h2(g+4.),R=.9+t*1.1;
+  if(abs(o.y)<6.5||t<.42)continue;
+  if(t>.93){vec2 a=abs(q)-vec2(1.7,1.2);float b=max(a.x,a.y);c=mix(c,vec3(.02,.022,.045)*(q.y<0.?1.7:1.),smoothstep(.06,-.06,b));
+   c+=vec3(1.,.6,.24)*(.5*exp(-dot(q-vec2(0.,1.9),q-vec2(0.,1.9))*.9)+.05*exp(-dot(q,q)*.09));}
+  else{float s=length(q-vec2(.5,.45))-R,e=length(q)-R-.07*sin(atan(q.y,q.x)*5.+t*40.)-.05*sin(atan(q.y,q.x)*9.+t*90.);c*=1.-.55*smoothstep(.5,-.3,s);
+   c=mix(c,mix(vec3(.007,.022,.026),vec3(.035,.085,.08),clamp(.5-.55*dot(q/R,vec2(.6,.6)),0.,1.)),smoothstep(.08,-.08,e));}}
+ /* gravel, sleepers and rails */
+ float bed=smoothstep(3.3,2.8,az+ns(p*3.)*.2);
+ c=mix(c,vec3(.04,.042,.06)*(.75+.5*ns(p*9.)*smoothstep(.4,.05,px)),bed);
+ float sl=smoothstep(.36,.3,abs(fract(p.x/1.3)-.5))*smoothstep(2.05,1.95,az);
+ c=mix(c,vec3(.018,.014,.02),sl*smoothstep(1.,.2,px));
+ c=mix(c,vec3(.2,.23,.32),smoothstep(.1,.05,abs(az-1.15)));
+ /* the light of the windows falls on the ground beside the carriage */
+ float wx3=min(min(abs(vP.x),abs(vP.x-6.)),abs(vP.x+6.)),out1=max(0.,az-2.5);
+ c+=vec3(1.,.66,.36)*(.15*exp(-wx3*wx3*.28)*exp(-out1*.42)*step(abs(vP.x),10.6)+.016*exp(-r*r*.006));
+ float s2=max(abs(vP.x)-uB.z,az-uB.w);c*=mix(.35,1.,smoothstep(-.4,.7,s2));
+ c=mix(c,uF,smoothstep(26.,72.,r));`
+							: `void main(){vec2 q=vP-uB.xy;` +
+								(round
+									? "float d=length(q)-uB.z;"
+									: "vec2 a=abs(q)-uB.zw;float d=length(max(a,0.))+min(max(a.x,a.y),0.);") +
+								`
+ vec3 c=mix(uF,uN,exp(-max(d,0.)/7.5));
+ c*=mix(.42,1.,smoothstep(-.1,1.5,d));`) +
+						`
+ c+=(h2(gl_FragCoord.xy)-.5)*.004;gl_FragColor=vec4(max(c,0.),1.);
+#include <tonemapping_fragment>
+#include <colorspace_fragment>
+}`
+				})
+			);
+		m.rotation.x = -Math.PI / 2;
+		m.position.y = rides ? -1.38 : -0.04;
+		m.userData.noCast = 1;
+		scene.add(m);
+		const L = {
+			v: 0,
+			at: 0,
+			/* does it ask for the next picture itself? */
+			rides: quiet => rides && HQ && !REDUCED && !eyeOn && Quality.down < 4 && (quiet < 20e3 || L.v > 0.05),
+			step: n => {
+				m.visible = !eyeOn;
+				scene.background.copy(eyeOn ? dark : far);
+				if (!rides) return;
+				const dt = Math.min(0.1, Math.max(0, (n - L.at) / 1000)),
+					go = L.rides(performance.now() - Draw.touched) && performance.now() - Draw.touched < 20e3;
+				L.at = n;
+				L.v += ((go ? 6.5 : 0) - L.v) * Math.min(1, dt * (go ? 0.8 : 1.3));
+				if (!go && L.v < 0.05) L.v = 0;
+				u.uX.value += L.v * dt;
+			}
+		};
+		return L;
+	}
 	/* the town bends gently away from the centre of view, so far streets drop toward the horizon */
 	const BEND = (Map3D.bend ||= {uBend: {value: 0}, uBendC: {value: new THREE.Vector2()}});
 	BEND.uBend.value =
@@ -19228,6 +19690,7 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 	}
 	const single = MY ? [] : await mergeStill(THREE, scene, still, slice);
 	toneAll();
+	const land = landUnder();
 	if (BEND.uBend.value) {
 		scene.traverse(o => {
 			if (!o.isMesh && !o.isInstancedMesh) return;
@@ -19266,6 +19729,9 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		tagsOld = true,
 		tagsAt = 0,
 		trainMoves = false,
+		followAt = 0,
+		lifeAt = 0,
+		haze = null,
 		compiled = false;
 	const view0 = new THREE.Matrix4();
 	/* a frame for a reason. "first", "resize" and "restored" are drawn even behind a dialog, because the canvas would be empty */
@@ -19297,6 +19763,8 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		lastDraw = n;
 		skipped = 0;
 		must = owed = false;
+		if (CITY) town.follow(Math.min(0.1, Math.max(0.001, (n - followAt) / 1000)));
+		followAt = n;
 		if (BEND.uBend.value) BEND.uBendC.value.set(controls.target.x, controls.target.z);
 		if (CITY) {
 			W.show?.(closeUp());
@@ -19305,9 +19773,20 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		} else if (!OUT) {
 			camera.updateMatrixWorld();
 			const shadow = shade && renderer.shadowMap.enabled;
-			if (shadow || drawnAll || !seenFrom.equals(camera.matrixWorld)) people(shadow);
+			/* the night train draws more pictures for its landscape than its people need */
+			const due = land?.v && n - lifeAt > 120;
+			if (due) lifeAt = n;
+			if (shadow || drawnAll || due || !seenFrom.equals(camera.matrixWorld)) people(shadow);
 		}
 		walls();
+		/* the haze begins behind the room, also when the camera stands further back to see all of it */
+		if (!OUT && scene.fog) {
+			const back = eyeOn ? 0 : Math.max(0, camera.position.distanceTo(controls.target) - 24);
+			haze ??= [scene.fog.near, scene.fog.far];
+			scene.fog.near = haze[0] + back;
+			scene.fog.far = haze[1] + back * 1.4;
+		}
+		land?.step(n);
 		skyFollow?.();
 		Map3D.meTick?.();
 		for (const g of eyeOnly) g.visible = eyeOn;
@@ -19355,6 +19834,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			if (quiet < 20e3 && HQ && Quality.down < 4 && (trainMoves || closeUp())) return [30, "town"];
 			return trainMoves ? [100, "train"] : [500, ""];
 		}
+		if (land?.rides(quiet)) return [30, "land"];
 		return LIFE ? [quiet < 10e3 ? 125 : 250, "life"] : [5000, "rest"];
 	};
 	let heartT = 0,
@@ -19732,23 +20212,28 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 	};
 	controls.addEventListener("change", () => {
 		if (CITY && scene.fog) {
-			const d = Math.max(0, camera.position.distanceTo(controls.target) - 22);
+			const d = Math.max(0, camera.position.distanceTo(controls.target) - 30);
 			scene.fog.near = TOWN.fog[0] + d * 0.8;
 			scene.fog.far = TOWN.fog[1] + d * 1.5;
 		}
 		const tg = controls.target;
-		tg.x = Math.max(-lim[0], Math.min(lim[0], tg.x));
-		tg.z = Math.max(-lim[1], Math.min(lim[1], tg.z));
-		tg.y = 0;
+		const [rx, rz] = reach || lim;
+		tg.x = Math.max(-rx, Math.min(rx, tg.x));
+		tg.z = Math.max(-rz, Math.min(rz, tg.z));
+		if (!CITY) tg.y = 0;
 		request("camera");
 	});
-	let ratio = 0;
+	let ratio = 0,
+		planOn = false,
+		untouched = !MY;
+	controls.addEventListener("start", () => (untouched = false));
 	/* first visit: the town opens on the library, its name tag in the middle of the screen, until the student moves the map */
 	let aiming = CITY && !P.onboarded;
 	const aimFirst = () => {
 		const s = aiming && spots.find(x => x.key === Coach.GOAL);
 		if (!s) return;
-		const off = new THREE.Vector3(0, 36, 42).setLength(camera.aspect < 0.8 ? 66 : 52),
+		const d = camera.aspect < 0.8 ? 92 : 70,
+			off = town.dir(town.slope(d), d),
 			at = new THREE.Vector3(),
 			ray = new THREE.Raycaster();
 		controls.target.set(s.x, 0, s.z);
@@ -19804,15 +20289,12 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 								: w < 560
 									? 60
 									: 46)(shot())
-			: OUT
-				? w < 560
-					? 55
-					: 42
-				: w < 560
-					? 50
-					: 38;
+			: lens();
 		camera.updateProjectionMatrix();
+		/* a new size of the screen: the view is made to fit again, as long as the student has not moved it */
+		if (untouched && !eyeOn && !planOn) home();
 		aimFirst();
+		if (CITY) town.again();
 		request("resize");
 	};
 	const ro = new ResizeObserver(fit);
@@ -19865,6 +20347,15 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			ray.setFromCamera(v, camera);
 			if (CITY) {
 				const h = ray.intersectObjects(picks, false)[0];
+				/* a tap on my character: close to it, and back */
+				if (closeUp()) {
+					meBall.center.set(W.x, 1.2, W.z);
+					const at = ray.ray.intersectSphere(meBall, new THREE.Vector3());
+					if (at && !(h && h.distance < at.distanceTo(camera.position))) {
+						nearMe();
+						return;
+					}
+				}
 				if (h && h.object.userData.act) {
 					openCard(h.object.userData.act);
 					return;
@@ -19900,6 +20391,27 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 				select(i);
 				return;
 			}
+			/* a finger is wider than a chair seen from above: the nearest free chair within 24 points is meant */
+			if (P.seat < 0 && !eyeOn && e.pointerType === "touch") {
+				const q = new THREE.Vector3(),
+					near = SEATS.map((s, i) => {
+						q.set(s.x, 0.6, s.z).project(camera);
+						return [
+							Math.hypot(
+								((q.x + 1) / 2) * r.width + r.left - e.clientX,
+								((1 - q.y) / 2) * r.height + r.top - e.clientY
+							),
+							i
+						];
+					})
+						.filter(([d, i]) => d < 24 && !blocked.has(i))
+						.sort((a, b) => a[0] - b[0])[0];
+				if (near) {
+					if (!occ[near[1]]) W.sitAt?.(near[1]);
+					select(near[1]);
+					return;
+				}
+			}
 			if (P.seat < 0 && !eyeOn && W.walkTo) {
 				const gp = new THREE.Vector3();
 				if (ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), gp)) W.walkTo(gp.x, gp.z);
@@ -19907,25 +20419,12 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		},
 		life
 	);
-	/* from the overview: glide in until your own character fills a fair part of the screen (the walk itself keeps it centred) */
+	const meBall = new THREE.Sphere(new THREE.Vector3(), 1.25),
+		isNear = () => camera.position.distanceTo(controls.target) < town.HOLD * 1.35,
+		nearMe = () => town.go(isNear() ? town.WALK : town.HOLD);
+	/* from the overview: glide in until your own character fills a fair part of the screen */
 	function zoomMe() {
-		aiming = false;
-		const t0 = performance.now(),
-			d0 = camera.position.distanceTo(controls.target),
-			d1 = 15,
-			run = n => {
-				const k = REDUCED ? 1 : Math.min(1, (n - t0) / 700),
-					e = 1 - Math.pow(1 - k, 3),
-					off = camera.position
-						.clone()
-						.sub(controls.target)
-						.setLength(d0 + (d1 - d0) * e);
-				camera.position.copy(controls.target).add(off);
-				controls.update();
-				request("camera");
-				if (k < 1 && !dead) requestAnimationFrame(run);
-			};
-		run(t0);
+		town.go(town.WALK);
 	}
 	Map3D.focus = i => {
 		const s = SEATS[i];
@@ -19934,6 +20433,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			Map3D.update();
 			return;
 		}
+		untouched = false;
 		const off = camera.position.clone().sub(controls.target).setLength(16);
 		controls.target.set(s.x, 0, s.z);
 		camera.position.copy(controls.target).add(off);
@@ -19984,8 +20484,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		goPlace(
 			"city"
 		); /* "Overview" = a floor plan seen straight from above; "Walk view" brings the usual angle back */
-	let planOn = false,
-		saved = null;
+	let saved = null;
 	const plan = on => {
 		if (OUT || on === planOn) return;
 		planOn = on;
@@ -20001,17 +20500,22 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 				],
 				fog: scene.fog
 			};
-			const fov = (camera.fov * Math.PI) / 360,
-				asp = camera.aspect || 1,
-				H = Math.max(lim[1] / Math.tan(fov), lim[0] / (Math.tan(fov) * asp)) * 1.3 + 3;
+			const up = upright(),
+				az = up && P.map === "train" ? Math.PI / 2 : 0,
+				v = frameOn(
+					roomPoints(false).map(q => q.setY(0)),
+					az,
+					1e-4,
+					up ? [12, 12, 124, 112] : stage.clientHeight < 480 ? [20, 20, 12, 90] : [28, 28, 60, 104]
+				);
 			renderer.clippingPlanes = [new THREE.Plane(new THREE.Vector3(0, -1, 0), 2.3)];
 			controls.minPolarAngle = controls.maxPolarAngle = 0;
-			controls.minAzimuthAngle = controls.maxAzimuthAngle = 0;
-			controls.maxDistance = H * 1.3;
+			controls.minAzimuthAngle = controls.maxAzimuthAngle = az;
+			controls.maxDistance = v.d * 1.3;
 			controls.enableRotate = false;
 			scene.fog = null;
-			camera.position.set(0, H, 0.001);
-			controls.target.set(0, 0, 0);
+			camera.position.copy(v.pos);
+			controls.target.copy(v.tg);
 			controls.update();
 		} else {
 			renderer.clippingPlanes = [];
@@ -20049,7 +20553,10 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		if (P.seat >= 0) Map3D.focus(P.seat);
 		else autoSeat();
 	};
-	if (CITY) home();
+	if (CITY) {
+		home();
+		controls.zoomSpeed = 1.6;
+	}
 	Map3D.lowPower = () => build3D();
 	/* the look changes on the spot: only the size of the picture and the last effect differ */
 	Map3D.look = () => {

@@ -8,10 +8,15 @@ export const EXPR = {open: 0, blink: 1, focus: 2, happy: 3, calm: 4, surprised: 
 export const SKIN = ["#F2BD90", "#f4c9a4", "#eebb94", "#dca27a", "#b4785a", "#f6cfae", "#8f5a43"];
 export const HAIR = ["#3a2a22", "#5a3a28", "#24222c", "#7a4e30", "#a8743e", "#d8b26a", "#9a4a32", "#3a3654", "#e8e0d4", "#c86a8a"];
 let HS = 1.045, LEG = .4, HWR = 1;   // read from the GLB (extras on "head": ff_hs, ff_leg, ff_hw) in readParts()
-export const SCALE_WEAR = [1.08, 1.18, 1.1];
-/* hats from chibi.glb made narrower in the app (the person found them too big, 2026-12-05); height kept so they still sit on the hair */
-export const HAT_FIT = {straw: [.76, .9, .76], beret: [.86, 1, .86], knit: [.93, 1, .93], crown: [.9, 1, .9]};
-export const fitHat = (k, g) => { const f = HAT_FIT[k]; if (f) g.scale(...f); return g; };
+/* the hats in chibi.glb are made for a head with plain hair. How much higher and further back each one sits on every hair style (hair0 … hair12), in metres:
+   measured in Blender (sh tools/blender/run.sh tools/blender/hatfit.py tools/build/chibi.glb js/chibi.js sheet.png), for my own character and for everybody else */
+export const HAT_SIT = {
+  beret: [[0.0, 0], [0.0, 0], [0.0, 0], [0.0, 0], [0.0, 0], [0.06, 0], [0.0, 0], [0.0, 0], [0.0, 0], [0.0, 0], [0.0, 0], [0.0, 0], [0.0, 0]],
+  knit: [[0.105, 0.06], [0.0, 0.015], [0.025, 0.015], [0.0, 0], [0.0, 0.015], [0.145, 0], [0.06, 0.06], [0.065, 0], [0.01, 0.015], [0.0, 0], [0.005, 0.015], [0.0, -0.02], [0.06, 0.03]],
+  straw: [[0.06, 0.06], [0.0, 0], [0.005, 0], [0.0, 0], [0.0, 0], [0.08, -0.04], [0.0, 0.045], [0.02, 0.015], [0.0, 0], [0.0, 0], [0.0, 0], [0.0, 0], [0.005, 0]],
+  crown: [[0.055, 0.015], [0.0, 0], [0.0, 0], [0.0, 0], [0.0, 0], [0.14, -0.02], [0.0, 0], [0.03, 0.015], [0.0, 0], [0.0, 0], [0.0, 0], [0.005, 0], [0.0, 0]]
+};
+export const hatSit = (k, hair) => HAT_SIT[k]?.[hair ?? 0] || [0, 0];
 export const wearScale = () => [1.08*HS*HWR, 1.18*HS, 1.1*HS];            // hats/glasses were sized for the v1 head; v2 is rounder and wider
 let FW = .36*1.045, FH = .38*1.045, FC = -.035*1.045;                    // face projection window (head space, metres)
 const CELL = 512, COLS = EXPR_N, ROWS = EYE_STYLES;
@@ -169,6 +174,16 @@ export function clothMaterial({hq = true, color = "#ffffff", pattern = null, col
   return m;
 }
 
+/* bare skin without a face (hands), and hats and glasses: the same for my own character and for everybody else */
+export function handMaterial(opts = {}) { const m = skinMaterial(opts); warmFill(m, "chibi-skin"); return m; }
+export function wearMaterial(k, color, {hq = true} = {}) {
+  const m = k === "beret" || k === "knit" ? clothMaterial({hq, color})
+    : hq ? new THREE.MeshStandardMaterial({color, roughness: k === "straw" ? .92 : .74, metalness: 0, emissive: k === "crown" ? "#3a2c0a" : "#1a1420", envMapIntensity: .45, vertexColors: true})
+         : new THREE.MeshLambertMaterial({color, emissive: "#1a1420", vertexColors: true});
+  if (hq && !(k === "beret" || k === "knit")) warmFill(m, "chibi-wear", .06, .08);
+  m.side = THREE.DoubleSide; return m;
+}
+
 /* ---------- parts from assets/chibi.glb (three.js space: Y up, face toward -Z) ---------- */
 export function readParts(gltfScene) {
   const out = {};
@@ -208,7 +223,7 @@ export function makeAvatar(parts, av = {}, {hq = true, cloth = "#82945E", pants 
   const head = mesh(parts.head, skin, headG);
   const markSp = makeMark(); markSp.position.set(-.5, .42, 0); headG.add(markSp);   // beside the head, toward the viewer's right
   const hair = mesh(parts["hair" + (av.hair ?? 0)] || parts["hair" + ((av.hair ?? 0) % 4)] || parts.hair0, hairM, headG);
-  for (const k of [av.hat, av.glasses]) if (k && wear[k]) mesh(wear[k].geometry, wear[k].material, headG);   // wear geometry must already be in v2 head space (SCALE_WEAR)
+  for (const k of [av.hat, av.glasses]) if (k && wear[k]) mesh(wear[k].geometry, parts["wear_" + k] ? wearMaterial(k, wear[k].material.color, {hq}) : wear[k].material, headG).position.set(0, ...hatSit(k, av.hair));   // a material of its own: the one of the scene follows the round ground of the town and would sink in a preview
   const arms = [-1, 1].map(s => { const pv = new THREE.Group(); pv.position.set(s*.2*BD, .86, 0); pv.rotation.z = s*.27; pv.userData.rz = s*.27; torso.add(pv);
     mesh(parts.armPivot, armM, pv); const h = mesh(parts.hand, O.hands ? clothMaterial({hq, color: O.hands}) : skin, pv); h.position.y = -.35; if (s < 0) h.scale.x = -1; pv.userData.hand = h; return pv });
   const LT = LEG + .06; S0.y = seated ? 0 : LT - .4;   // hip joint height from the leg length in the GLB

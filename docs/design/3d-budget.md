@@ -20,7 +20,7 @@ Text counts gzipped, .glb, pictures and letters as they are: GitHub Pages does n
 | What | Limit (kB) | Measured 2026-12-23 | Before |
 |---|---|---|---|
 | `first visit: town` | 3400 | 3,293 | 12,535 |
-| `first visit: first room` | 3650 | 3,522 | 12,548 |
+| `first visit: first room` | 3650 | 3,592 | 12,548 |
 
 Hard ceiling for the first town view: 5 MB. Of today's 3.3 MB: 3D files 2.1 MB, letters 0.35 MB, the page 0.27 MB, three.js 0.23 MB, small pictures, icons and scripts 0.3 MB, the server's script 0.06 MB.
 
@@ -154,9 +154,17 @@ The graphics context can go away at any moment, also in the middle of building (
 
 `node tools/perf.mjs` checks all of this and exits 1 when a rule is broken; run it before every pull request that touches the scene, the render loop or the presence messages.
 
+## Soft shade: why things stand and do not float
+
+- **Baked** (`shade()` in `tools/blender/common.py`): Cycles measures on the processor how open every corner of a shape is, and writes it into its vertex colours; the material multiplies its colour with it. It costs no picture, no draw call and about 70 kB in all. The town, the buildings, the furniture, chairs and books have it; people keep their own weaker one, faces have none. `kaykit` and `library` have no script here, so `tools/blender/shade.py` adds it to the masters in `tools/models/`.
+- The darkest corner keeps at least 55 % of its colour (`tools/pack-glb.mjs` stops below that). Shapes that are nearly evenly bright carry no shade.
+- In the files of `shade: 1` (`tools/pack-glb.mjs`) only the red channel holds the shade, which packs three times smaller; `greyShade` in index.html makes it grey again. A new file of this kind needs its name in `SHADE_FILES`. `props.glb` has real colours instead: alpha 1 keeps the own colour (pages, bands), alpha 0 takes the colour of the desk (`bookMat`).
+- **On the ground** (`standOn` in index.html): one draw call paints a soft dark rim around the foot of everything that stands on the floor of a room, 2 triangles each, also in かるい. It reads the places from the shapes themselves, so a new shelf or plant needs nothing. In the town the places come from the layout of the houses, trees and lamps.
+- **A free chair** is a pale ring on the floor (`freeRing`, one draw call), only while the student is choosing. Chairs have the colours of their room (`CHAIR`, a new room needs a line; a fourth colour for the ring where the floor is white). Check: `node tools/chairtest.mjs`.
+
 ## How a 3D file gets small
 
-`tools/build-assets.sh` is the only way a file gets into `assets/`: Blender script → plain file in `tools/build/` → `tools/pack-glb.mjs` → `assets/`. Packing takes out shapes no code uses, stores positions with 14 bits (people, props) or 16 bits (town: thin layers lie on each other) and normals with 10 bits, drops picture coordinates where there is no picture, turns pictures into WebP and compresses with EXT_meshopt_compression. Names, places, materials and extras stay. It stops when a shape is lost, changes its size or loses visible triangles.
+`tools/build-assets.sh` is the only way a file gets into `assets/`: Blender script → plain file in `tools/build/` → `tools/pack-glb.mjs` → `assets/`. Packing takes out shapes no code uses, stores positions with 13 bits (furniture), 14 bits (people, buildings, props) or 16 bits (town: thin layers lie on each other) and normals with 10 bits, drops picture coordinates where there is no picture, turns pictures into WebP and compresses with EXT_meshopt_compression. Names, places, materials and extras stay. It stops when a shape is lost, changes its size or loses visible triangles.
 
 Ways to call it: `sh tools/build-assets.sh` (all), `sh tools/build-assets.sh plaza props` (some), `PICTURES=1` (also preview pictures in `tools/shots/build/`, Cycles, works without a screen), `PACK_ONLY=1` (no Blender, only pack again), `KAYKIT=<folder with clones of the KayKit repos>` (rebuild that master). `chibi` is built by `build_character.py` of the character skill; `kit.glb` and `town.glb` both come from `town.py`.
 

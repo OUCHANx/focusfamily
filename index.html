@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-DxRAuNT31chcX071e1sgidlxC+C88Sh78WRq4Bam9JU=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-XW/yjvG0R+OaPyV0SPVABksh6etKZ2BDr3BTiVESEVI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-jXFazB3BaON1YcJu25t0uC1cNkkhd+W5UdHAqH77HwE=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-yQAUJ1OOlrK7mCPtPKQ6bFwK/Dj80qYKvz8pljaxets='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -167,7 +167,7 @@ addEventListener("unhandledrejection", e => Oops.note(e.reason));
 		"three": "./vendor/three-0.170.0/three.module.min.js",
 		"three/addons/": "./vendor/three-0.170.0/addons/",
 		"./js/avatar.js": "./js/avatar.js?v=a26f3b",
-		"./js/chibi.js": "./js/chibi.js?v=b872d7",
+		"./js/chibi.js": "./js/chibi.js?v=bb6699",
 		"./js/day.js": "./js/day.js?v=9760f6",
 		"./js/qr.js": "./js/qr.js?v=699684",
 		"./js/week.js": "./js/week.js?v=72c019"
@@ -177,7 +177,7 @@ addEventListener("unhandledrejection", e => Oops.note(e.reason));
 <link rel="modulepreload" href="vendor/three-0.170.0/three.module.min.js">
 <link rel="modulepreload" href="vendor/three-0.170.0/addons/loaders/GLTFLoader.js">
 <link rel="modulepreload" href="vendor/three-0.170.0/addons/libs/meshopt_decoder.module.js">
-<link rel="modulepreload" href="js/chibi.js?v=b872d7"><link rel="preload" as="fetch" crossorigin href="assets/chibi.glb?v=de45f3">
+<link rel="modulepreload" href="js/chibi.js?v=bb6699"><link rel="preload" as="fetch" crossorigin href="assets/chibi.glb?v=5cdf05">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="assets/icon-180.png"><meta name="theme-color" content="#2a1f3a"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Focusfamily">
 <link rel="icon" type="image/png" sizes="48x48" href="assets/icon-48.png">
 <style>
@@ -8180,7 +8180,7 @@ body.dim :is(.stage>:not(canvas),.over,#toast,#hint){
     <div class="sessbar" id="sessBar" hidden><button type="button" class="btn" id="b-sess"></button><button type="button" class="btn" id="b-cont" hidden></button></div>
     <div class="tagtip" id="tagTip" hidden aria-hidden="true"></div><canvas class="mini" id="mini" width="300" height="300" hidden></canvas>
    </div>
-   <div class="legend"><span><i style="background:var(--lamp)"></i><span data-i="lgFocus">集中中</span></span><span><i style="background:var(--green)"></i><span data-i="lgBreak">休憩中</span></span><span><i style="background:var(--purple)"></i><span data-i="lgSolo">ひとり札（両隣は空席のまま）</span></span><span><i style="background:#6fae7a;border-radius:2px"></i><span data-i="lgFree">座れる席</span></span></div>
+   <div class="legend"><span><i style="background:var(--lamp)"></i><span data-i="lgFocus">集中中</span></span><span><i style="background:var(--green)"></i><span data-i="lgBreak">休憩中</span></span><span><i style="background:var(--purple)"></i><span data-i="lgSolo">ひとり札（両隣は空席のまま）</span></span><span><i style="background:none;box-shadow:inset 0 0 0 2px currentColor"></i><span data-i="lgFree">座れる席</span></span></div>
    <details class="list" id="list"><summary data-i="pickList">一覧から席をえらぶ</summary><div id="grids"></div></details>
   </div>
   <div>
@@ -10101,14 +10101,14 @@ const esc = s =>
 /* the app's own files with a fingerprint of their content, written by tools/fmt.mjs (tools/files.mjs): a changed file gets a new address, an unchanged one is never loaded twice */
 const FILES = {
 	"js/avatar.js": "a26f3b",
-	"js/chibi.js": "b872d7",
+	"js/chibi.js": "bb6699",
 	"js/day.js": "9760f6",
 	"js/qr.js": "699684",
 	"js/week.js": "72c019",
-	"assets/bld/library.glb": "acf6b0",
-	"assets/buildings.glb": "d16cd7",
+	"assets/bld/library.glb": "1a0983",
+	"assets/buildings.glb": "e37ef9",
 	"assets/chars.glb": "b99fb7",
-	"assets/chibi.glb": "de45f3",
+	"assets/chibi.glb": "5cdf05",
 	"assets/items/armchair.png": "1579d5",
 	"assets/items/bed.png": "aeaa29",
 	"assets/items/bench.png": "465ab3",
@@ -10139,14 +10139,14 @@ const FILES = {
 	"assets/items/tree.png": "c4425c",
 	"assets/items/vending.png": "d40a69",
 	"assets/items/watertower.png": "f7019c",
-	"assets/kaykit.glb": "bff522",
+	"assets/kaykit.glb": "0c6e27",
 	"assets/kit.glb": "09eb1d",
 	"assets/pages/room.webp": "e56176",
 	"assets/pages/town.webp": "e842dc",
 	"assets/pages/week.webp": "80c438",
-	"assets/plaza.glb": "e3cb1c",
+	"assets/plaza.glb": "67d1d7",
 	"assets/plaza.json": "8ae728",
-	"assets/props.glb": "299e03",
+	"assets/props.glb": "4371de",
 	"assets/skins/bookworm.png": "a5feca",
 	"assets/skins/campus.png": "ecb34a",
 	"assets/skins/forest.png": "22835c",
@@ -19307,6 +19307,15 @@ async function plainGeo(geo) {
 	}
 	return geo;
 }
+/* soft shade baked in Blender (tools/blender/common.py): the town and the furniture carry it in the red channel only, which packs three times smaller */
+const SHADE_FILES = /^(plaza|buildings|kaykit|bld\/library)\.glb$/;
+function greyShade(geo) {
+	const a = geo.attributes.color;
+	if (!a) return;
+	const c = new Float32Array(a.count * 3);
+	for (let i = 0; i < a.count; i++) c.fill(a.getX(i), i * 3, i * 3 + 3);
+	geo.setAttribute("color", new a.constructor(c, 3));
+}
 async function loadGLB(file) {
 	const ld = await glbLoader(),
 		get = () => ld.loadAsync(asset("assets/" + file)),
@@ -19317,6 +19326,7 @@ async function loadGLB(file) {
 		if (o.isMesh) all.push(plainGeo(o.geometry));
 	});
 	await Promise.all(all);
+	if (SHADE_FILES.test(file)) g.scene.traverse(o => o.isMesh && greyShade(o.geometry));
 	return g.scene;
 }
 /* every mesh of a file by name, with its place in the file baked into the shape */
@@ -20120,6 +20130,20 @@ const GROUND = {
 	obs: "#292c4a",
 	wa: "#453d30",
 	night: "#2e3a50"
+};
+/* the chairs of each room: seat, back, legs, and another colour for the ring of a free one where the floor is white. They never show who sits where (rings on the floor and name tags do) */
+const CHAIR = {
+	grand: ["#6e3a34", "#4f2f1f", "#2e1c12"],
+	class: ["#b98a56", "#b98a56", "#6a7078"],
+	bloom: ["#c08a78", "#80543e", "#4a2e20", "#8a5a48"],
+	train: ["#7c4a3c", "#643c2c", "#2a1a10"],
+	cafe: ["#7a5236", "#563824", "#2e1e14"],
+	light: ["#3f5a7c", "#6a4428", "#3a2418"],
+	obs: ["#50567c", "#3b3a55", "#6a5230"],
+	green: ["#c9a26c", "#9a7044", "#5a4030"],
+	wa: ["#4a5676", "#7e5636", "#5a3c24"],
+	roof: ["#b98d5c", "#8a5f3a", "#2f3238"],
+	night: ["#5f7cab", "#46536c", "#868f9e"]
 };
 /* places where it is always night, as their names say: the night train, the observatory, the late-night study hall */
 const NIGHT_ROOMS = ["train", "obs", "night"];
@@ -22055,6 +22079,7 @@ diffuseColor.rgb*=1.-wp*.85;totalEmissiveRadiance+=vec3(1.,.62,.26)*wp*1.3;`
 	/* people blink, breathe and write (about 8 updates a second; off with reduced motion or the light mode) */
 	let LIFE = HQ && !REDUCED && !OUT && Quality.down < 4;
 	const inst = (geo, mat) => {
+		if (geo.attributes.color) mat.vertexColors = true; /* soft shade from Blender */
 		const m = new THREE.InstancedMesh(geo, mat, N);
 		m.userData.seat = [];
 		m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -22062,8 +22087,10 @@ diffuseColor.rgb*=1.-wp*.85;totalEmissiveRadiance+=vec3(1.,.62,.26)*wp*1.3;`
 		scene.add(m);
 		return m;
 	};
-	const chairSeat = inst(CG?.chairSeat || rbox(0.5, 0.09, 0.48), M("#ffffff")),
-		chairBack = inst(CG?.chairBack || rbox(0.5, 0.62, 0.08), M("#4a2a1a"));
+	/* chairs belong to the room, whoever sits there: a free one is shown by a ring on the floor while the student is choosing */
+	const [cSeat, cBack, cLegs, cRing = "#ffe9c4"] = CHAIR[P.map] || CHAIR.cafe,
+		chairSeat = inst(CG?.chairSeat || rbox(0.5, 0.09, 0.48), M(new THREE.Color(cSeat), {roughness: 0.9})),
+		chairBack = inst(CG?.chairBack || rbox(0.5, 0.62, 0.08), M(new THREE.Color(cBack)));
 	/* soft contact shadow under every chair, so nothing floats */
 	const shTex = (() => {
 		const c = document.createElement("canvas");
@@ -22080,6 +22107,36 @@ diffuseColor.rgb*=1.-wp*.85;totalEmissiveRadiance+=vec3(1.,.62,.26)*wp*1.3;`
 		new THREE.PlaneGeometry(1.1, 1.1).rotateX(-Math.PI / 2),
 		new THREE.MeshBasicMaterial({map: shTex, transparent: true, depthWrite: false})
 	);
+	/* a free chair, only while the student is choosing one: a soft pale ring on the floor (the chosen one has the orange ring) */
+	const ringTex = (() => {
+		const c = document.createElement("canvas");
+		c.width = c.height = 128;
+		const g = c.getContext("2d"),
+			gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+		for (const [at, a] of [
+			[0, 0.12],
+			[0.68, 0.2],
+			[0.82, 0.9],
+			[0.88, 0.9],
+			[1, 0]
+		])
+			gr.addColorStop(at, `rgba(255,255,255,${a})`);
+		g.fillStyle = gr;
+		g.fillRect(0, 0, 128, 128);
+		return new THREE.CanvasTexture(c);
+	})();
+	const freeRing = inst(
+		new THREE.PlaneGeometry(0.98, 0.98).rotateX(-Math.PI / 2),
+		new THREE.MeshBasicMaterial({
+			map: ringTex,
+			color: cRing,
+			transparent: true,
+			opacity: 0.5,
+			depthWrite: false
+		})
+	);
+	freeRing.renderOrder = 1;
+	freeRing.userData.noCast = 1;
 	/* chibi people: an oversized round head, simple oval eyes, a small nose, stubby arms with round hands, soft cel shading */
 	const TG = (() => {
 		const c = document.createElement("canvas");
@@ -22095,10 +22152,10 @@ diffuseColor.rgb*=1.-wp*.85;totalEmissiveRadiance+=vec3(1.,.62,.26)*wp*1.3;`
 		tx.generateMipmaps = false;
 		return tx;
 	})();
-	/* soft, rounded 3D shading (smooth, slightly satin like vinyl toys) with a warm fill so faces never go dark */
+	/* soft, matte 3D shading with a warm fill so faces never go dark (only for the older people; the new ones use the materials of js/chibi.js) */
 	const TM = (c, o = {}) =>
 		HQ
-			? new THREE.MeshStandardMaterial({color: c, roughness: 0.5, metalness: 0, emissive: "#1e1820", ...o})
+			? new THREE.MeshStandardMaterial({color: c, roughness: 0.78, metalness: 0, emissive: "#1e1820", ...o})
 			: new THREE.MeshLambertMaterial({color: c, emissive: "#1e1820", ...o});
 	const HS = [1.2, 1.08, 1.12],
 		HK = g => g.scale(...HS);
@@ -22134,7 +22191,7 @@ diffuseColor.rgb*=1.-wp*.85;totalEmissiveRadiance+=vec3(1.,.62,.26)*wp*1.3;`
 	for (let k = 4; k < 10; k++) HAIR.push(HAIR[k % 4]);
 	if (CG?.hair0) HAIR.splice(0, 4, CG.hair0, CG.hair1, CG.hair2, CG.hair3);
 	const hairs = HAIR.map(g =>
-		inst(g, TM("#ffffff", {side: THREE.DoubleSide, emissive: "#241a20", roughness: 0.42}))
+		inst(g, TM("#ffffff", {side: THREE.DoubleSide, emissive: "#241a20", roughness: 0.75}))
 	);
 	/* closet: hats and glasses, drawn around the head centre */
 	const WEAR_GEO = {
@@ -22218,7 +22275,26 @@ diffuseColor.rgb*=1.-wp*.85;totalEmissiveRadiance+=vec3(1.,.62,.26)*wp*1.3;`
 		return ["", ""];
 	};
 	/* desk things: open book or a laptop, and a stack of books (no desk lamp) */
-	const books = inst(CG?.books || new THREE.BoxGeometry(0.42, 0.03, 0.3), M("#f3ead8"));
+	/* books: pages, lines and bands bring their own colour (alpha 1), the covers take the colour of the desk's owner (alpha 0) */
+	const bookMat = own => {
+		const m = M("#ffffff", {roughness: 0.88});
+		if (!own) return m;
+		m.customProgramCacheKey = () => "book";
+		m.onBeforeCompile = sh => {
+			sh.vertexShader = sh.vertexShader.replace(
+				"#include <color_vertex>",
+				`#include <color_vertex>
+#if defined(USE_INSTANCING_COLOR)&&defined(USE_COLOR_ALPHA)
+vColor=vec4(color.rgb*mix(instanceColor.xyz,vec3(1.),color.a),1.);
+#endif`
+			);
+		};
+		return m;
+	};
+	const books = inst(
+		CG?.books || new THREE.BoxGeometry(0.42, 0.03, 0.3),
+		bookMat(CG?.books?.attributes.color)
+	);
 	const scr = document.createElement("canvas");
 	scr.width = 128;
 	scr.height = 80;
@@ -22254,7 +22330,7 @@ diffuseColor.rgb*=1.-wp*.85;totalEmissiveRadiance+=vec3(1.,.62,.26)*wp*1.3;`
 				new THREE.BoxGeometry(0.2, 0.045, 0.15).rotateY(0.25).translate(0.01, 0.072, 0),
 				new THREE.BoxGeometry(0.18, 0.04, 0.14).rotateY(-0.15).translate(-0.01, 0.114, 0)
 			]),
-		M("#ffffff", {roughness: 0.8})
+		bookMat(CG?.stack?.attributes.color)
 	);
 	const SKIN = ["#f3c9a6", "#e8b48c", "#d79f74", "#b4785a", "#f6d2b2"],
 		CLOTH = ["#3b4a7a", "#7a2f3a", "#2f5a4a", "#e8e0d0", "#4a4a52", "#8a6a3a", "#5a3f7a", "#c8783a"],
@@ -22315,7 +22391,7 @@ diffuseColor.rgb*=1.-wp*.85;totalEmissiveRadiance+=vec3(1.,.62,.26)*wp*1.3;`
 					[0.21, 0.2]
 				].map(([x, z]) => new THREE.BoxGeometry(0.035, 0.44, 0.035).translate(x, 0.22, z))
 			),
-		M("#2a1a10", {roughness: 0.6})
+		M(new THREE.Color(cLegs), {roughness: 0.75})
 	);
 	const armsL = inst(CG?.arm || new THREE.CapsuleGeometry(0.055, 0.2, 4, 10), TM("#ffffff")),
 		armsR = inst(CG?.arm || new THREE.CapsuleGeometry(0.055, 0.2, 4, 10), TM("#ffffff"));
@@ -22401,7 +22477,8 @@ diffuseColor.rgb*=1.-wp*.85;totalEmissiveRadiance+=vec3(1.,.62,.26)*wp*1.3;`
 		const wearV2 = new Set();
 		for (const k in wearM)
 			if (V2["wear_" + k]) {
-				wearM[k].geometry = CH.fitHat(k, V2["wear_" + k].clone());
+				wearM[k].geometry = V2["wear_" + k];
+				wearM[k].material = CH.wearMaterial(k, WEAR_COL[k], {hq: HQ});
 				wearV2.add(k);
 			}
 		hairs.forEach((m, k) => {
@@ -22413,13 +22490,14 @@ diffuseColor.rgb*=1.-wp*.85;totalEmissiveRadiance+=vec3(1.,.62,.26)*wp*1.3;`
 			m.geometry = V2.arm;
 			m.material = CH.clothMaterial({hq: HQ});
 		}
+		for (const m of [handL, handR]) m.material = CH.handMaterial({hq: HQ});
 		handR.geometry = V2.hand;
 		handL.geometry = V2.hand.clone().rotateY(Math.PI);
 		for (const m of [ears, brows, whites, eyes, shine, mouths, cheeks]) {
 			m.geometry = E;
 			m.userData.off = 1;
 		}
-		/* hats from chibi.glb are already sized for the v2 head; only the drawn fallbacks need scaling (scaling both made hats too big and floating) */
+		/* hats from chibi.glb are made for the v2 head; only the drawn fallbacks need scaling */
 		for (const k in wearM) {
 			if (wearV2.has(k)) continue;
 			wearM[k].geometry.scale(...CH.wearScale());
@@ -22433,6 +22511,7 @@ diffuseColor.rgb*=1.-wp*.85;totalEmissiveRadiance+=vec3(1.,.62,.26)*wp*1.3;`
 			chairBack,
 			chairLegs,
 			blobs,
+			freeRing,
 			bodies,
 			heads,
 			ears,
@@ -23248,6 +23327,7 @@ diffuseColor.rgb*=1.-wp*.85;totalEmissiveRadiance+=vec3(1.,.62,.26)*wp*1.3;`
 				(s, i) => (i === sel ? 4 : 0) + (occ[i] ? (occ[i].phase !== "focus" ? 2 : 1) : blocked.has(i) ? 3 : 0)
 			).join("");
 		let key = me3?.visible ? "w" : "";
+		const choosing = !eyeOn && (P.seat < 0 || (sel >= 0 && sel !== P.seat));
 		focusN = 0;
 		if (meSeat) meSeat.root.visible = false;
 		for (const m of PEOPLE) m.count = 0;
@@ -23265,15 +23345,8 @@ diffuseColor.rgb*=1.-wp*.85;totalEmissiveRadiance+=vec3(1.,.62,.26)*wp*1.3;`
 			/* coarser shapes far away, and for people of whom only the shadow can be seen */
 			farNow = !near || Math.hypot(d, cpos.y - 1) > farD;
 			if (seen) {
-				put(
-					chairSeat,
-					i,
-					i === sel ? "#ffc46b" : p ? "#5a3523" : blocked.has(i) ? "#6a4f9a" : "#4f9a63",
-					s,
-					0,
-					0.46,
-					0.12
-				);
+				put(chairSeat, i, null, s, 0, 0.46, 0.12);
+				if (choosing && !p && i !== sel && !blocked.has(i)) put(freeRing, i, null, s, 0, 0.016, 0.1);
 				put(chairBack, i, null, s, 0, 0.8, 0.38 + back * 0.5, 1, 1, 1, back);
 				put(chairLegs, i, null, s, 0, 0, 0.12);
 				put(blobs, i, null, s, 0, 0.012, 0.05, p ? 1 : 0.8, 1, p ? 1 : 0.8);
@@ -23323,7 +23396,14 @@ diffuseColor.rgb*=1.-wp*.85;totalEmissiveRadiance+=vec3(1.,.62,.26)*wp*1.3;`
 				put(bodies, i, cloth, s, 0, hop, 0.08 + lean * 0.6, 1, breathe, 1);
 				put(heads, i, skin, s, 0, hy, hz, 1, 1, 1, tilt);
 				put(hairs[hs] || hairs[0], i, hairC, s, 0, hy, hz, 1, 1, 1, tilt);
-				for (const k of wearOf(p, h)) if (k && wearM[k]) put(wearM[k], i, null, s, 0, hy, hz, 1, 1, 1, tilt);
+				for (const k of wearOf(p, h))
+					if (k && wearM[k]) {
+						/* each hat sits a little higher or further back on fuller hair, and leans forward with the head */
+						const [up, bk] = V2 ? CH.hatSit(k, hairs[hs] ? hs : 0) : [0, 0],
+							ct = Math.cos(tilt),
+							st = Math.sin(tilt);
+						put(wearM[k], i, null, s, 0, hy + up * ct - bk * st, hz + up * st + bk * ct, 1, 1, 1, tilt);
+					}
 				const look = lit ? -0.015 : 0;
 				put(ears, i, skin, s, 0, hy, hz);
 				if (!V2) put(brows, i, new THREE.Color(hairC).multiplyScalar(0.42), s, 0, hy + (brk ? 0.012 : 0), hz);
@@ -23360,7 +23440,8 @@ diffuseColor.rgb*=1.-wp*.85;totalEmissiveRadiance+=vec3(1.,.62,.26)*wp*1.3;`
 					put(lapBase, i, null, s, 0, 0.79, s.bz + 0.04);
 					put(lapLid, i, null, s, 0, 0.9, s.bz - 0.09, 1, 1, 1, -0.28);
 					put(lapScr, i, null, s, 0, 0.9, s.bz - 0.0825, 1, 1, 1, -0.28);
-				} else if (lit) put(books, i, null, s, 0, 0.825, s.bz + 0.02);
+				} else if (lit)
+					put(books, i, CG?.books?.attributes.color ? BOOK[(h >>> 14) % 5] : null, s, 0, 0.825, s.bz + 0.02);
 				if (p.solo) put(cards, i, null, s, -0.3, 0.95, s.bz - 0.12);
 			}
 			put(stack, i, BOOK[(h >>> 11) % 5], s, -0.3, 0.78, s.bz - 0.1, 1, 1, 1, 0);
@@ -24244,6 +24325,146 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 			n++;
 		}
 	}
+	/* ---------- where things stand on the floor ----------
+	   a soft dark rim around the foot of everything that touches the ground (walls, desks, shelves, pots; in the town houses, trees, lamps, benches), so that nothing
+	   floats. The places come from the shapes themselves. One draw call for all of it, 2 triangles each, no picture; it never moves and costs the same in かるい */
+	async function standOn() {
+		const list =
+			[]; /* x, height, z, turn, half width, half depth, round 0 to 1, how far it reaches, how dark */
+		if (CITY && cityLay) {
+			for (const c of cityLay.cols) {
+				const r = Math.hypot(c.x, c.z);
+				if (r > 41 || (r > 5 && r < 7.2)) continue; /* the flower beds have their own shade */
+				list.push([
+					c.x,
+					r < 11 ? 0.066 : 0.004,
+					c.z,
+					0,
+					c.r * 0.72,
+					c.r * 0.72,
+					1,
+					c.r < 1 ? 0.75 : 0.9,
+					c.r < 0.4 ? 0.6 : 0.75
+				]);
+			}
+			for (const s of cityLay.slots) {
+				const cz = (s.front - s.back) / 2,
+					box = s.name !== "light" && s.name !== "obs";
+				list.push([
+					s.x + Math.sin(s.ry) * cz,
+					0.056,
+					s.z + Math.cos(s.ry) * cz,
+					s.ry,
+					s.half * 0.86,
+					((s.front + s.back) / 2) * 0.86,
+					box ? 0.12 : 1,
+					1.6,
+					0.8
+				]);
+			}
+		} else if (!OUT) {
+			const inv = new THREE.Matrix4(),
+				m = new THREE.Matrix4(),
+				q = new THREE.Quaternion(),
+				at = new THREE.Vector3(),
+				sc = new THREE.Vector3(),
+				b = new THREE.Box3(),
+				[x0, x1, z0, z1] = ROOM;
+			scene.updateMatrixWorld(true);
+			const look = (g, mat, tops) => {
+				/* the outline in the direction the thing stands in: turned back, then measured */
+				mat.decompose(at, q, sc);
+				const e = new THREE.Euler().setFromQuaternion(q, "YXZ");
+				m.multiplyMatrices(inv.makeRotationY(-e.y), mat);
+				b.copy(g.boundingBox).applyMatrix4(m);
+				const w = (b.max.x - b.min.x) / 2,
+					d = (b.max.z - b.min.z) / 2,
+					h = b.max.y - b.min.y,
+					y = b.min.y,
+					foot = !tops && y < 0.1 && b.max.y > 0.1 && h > 0.09,
+					/* a table top or a seat above the floor throws a wide, weaker shade */
+					over = y >= 0.25 && y < 1.1 && w > 0.2 && d > 0.2 && h < 0.5;
+				if ((!foot && !over) || Math.min(w, d) > 2.2 || y < -1.2) return;
+				const c = new THREE.Vector3((b.min.x + b.max.x) / 2, 0, (b.min.z + b.max.z) / 2).applyAxisAngle(
+					THREE.Object3D.DEFAULT_UP,
+					e.y
+				);
+				if (c.x < x0 - 0.4 || c.x > x1 + 0.4 || c.z < z0 - 0.4 || c.z > z1 + 0.4) return;
+				const round =
+					/Cylinder|Sphere|Cone|Lathe|Capsule/.test(g.type) || g.attributes.uv?.count > 60 ? 1 : 0.15;
+				list.push([
+					c.x,
+					0.009,
+					c.z,
+					e.y,
+					w,
+					d,
+					round,
+					over ? 0.5 : Math.min(0.5, 0.2 + h * 0.2),
+					over ? 0.5 : Math.min(0.85, 0.55 + h * 0.25)
+				]);
+			};
+			for (const o of still) {
+				const g = o.geometry;
+				if (
+					!o.parent ||
+					!o.visible ||
+					!g?.attributes.position ||
+					!o.material.visible ||
+					o.material.transparent
+				)
+					continue;
+				await slice();
+				if (!g.boundingBox) g.computeBoundingBox();
+				/* the desks of a room are one mesh with many places */
+				if (o.isInstancedMesh) {
+					if (o.count > 80) continue;
+					const one = new THREE.Matrix4();
+					for (let k = 0; k < o.count; k++) {
+						o.getMatrixAt(k, one);
+						look(g, one.premultiply(o.matrixWorld), true);
+					}
+				} else look(g, o.matrixWorld);
+			}
+		}
+		if (!list.length) return;
+		const n = list.length,
+			A = new Float32Array(n * 3),
+			B = new Float32Array(n * 4),
+			C = new Float32Array(n * 2),
+			g = new THREE.InstancedBufferGeometry();
+		list.forEach(([x, y, z, ry, w, d, round, far, k], i) => {
+			A.set([x, y + (i % 16) * 0.0002, z], i * 3);
+			B.set([w, d, ry, far], i * 4);
+			C.set([round, k], i * 2);
+		});
+		g.setAttribute("position", new THREE.Float32BufferAttribute([-1, 0, -1, -1, 0, 1, 1, 0, 1, 1, 0, -1], 3));
+		g.setIndex([0, 1, 2, 0, 2, 3]);
+		g.setAttribute("aAt", new THREE.InstancedBufferAttribute(A, 3));
+		g.setAttribute("aBox", new THREE.InstancedBufferAttribute(B, 4));
+		g.setAttribute("aHow", new THREE.InstancedBufferAttribute(C, 2));
+		g.instanceCount = n;
+		const m = new THREE.Mesh(
+			g,
+			new THREE.ShaderMaterial({
+				uniforms: {...BEND},
+				transparent: true,
+				depthWrite: false,
+				vertexShader: `attribute vec3 aAt;attribute vec4 aBox;attribute vec2 aHow;uniform float uBend;uniform vec2 uBendC;
+varying vec2 vP;varying vec2 vH;varying vec3 vK;
+void main(){vH=aBox.xy;vK=vec3(aHow,aBox.w);vP=position.xz*(aBox.xy+aBox.w);
+ float c=cos(aBox.z),s=sin(aBox.z);vec3 w=aAt+vec3(vP.x*c+vP.y*s,0.,vP.y*c-vP.x*s);
+ vec2 b=w.xz-uBendC;w.y-=dot(b,b)*uBend;vec4 v=viewMatrix*vec4(w,1.);vK.y*=1.-smoothstep(80.,170.,-v.z);gl_Position=projectionMatrix*v;}`,
+				fragmentShader: `varying vec2 vP;varying vec2 vH;varying vec3 vK;
+void main(){float r=min(vH.x,vH.y)*vK.x;vec2 a=abs(vP)-vH+r;float d=length(max(a,0.))+min(max(a.x,a.y),0.)-r;
+ float k=1.-smoothstep(-.4*vK.z,vK.z,d);gl_FragColor=vec4(.02,.012,.035,k*k*vK.y);}`
+			})
+		);
+		m.frustumCulled = false;
+		m.userData.noCast = 1;
+		m.renderOrder = -1;
+		scene.add(m);
+	}
 	/* ---------- the ground around a room, seen from above ----------
 	   a calm floor in the colour of the room: a little light near its walls, a soft shadow at their foot, and no edge anywhere (it ends in the colour of the background).
 	   The night train rides through fields by night: they pass below it for 20 s after the last touch, then the train slows down and stands. One draw call, 2 triangles, no picture */
@@ -24384,6 +24605,7 @@ float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i)
 			console.warn("tessellate", e);
 		}
 	}
+	await standOn();
 	const single = MY ? [] : await mergeStill(THREE, scene, still, slice);
 	toneAll();
 	const land = landUnder();
@@ -25005,6 +25227,17 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		camera.lookAt(tg);
 		camera.userData.tg = tg;
 	};
+	/* test hook (tools/chairtest.mjs): what tells a free chair from a taken one */
+	if (window.__ffTest)
+		window.__ffChairs = () => ({
+			free: Array.from(freeRing.userData.seat?.slice(0, freeRing.count) || []),
+			mine: ring.visible ? SEATS.findIndex(s => s.x === ring.position.x && s.z === ring.position.z) : -1,
+			painted: [chairSeat, chairBack, chairLegs].some(m => m.instanceColor),
+			chairs: chairSeat.count,
+			rough: [bodies, heads, ...hairs, ...wear, armsL, armsR, handL, handR].filter(
+				m => m.count && m.material.roughness < 0.7
+			).length
+		});
 	/* test hook (tools/camall.mjs): is the lens blocked? share of a 9×7 grid of rays that hit something closer than 0.55 m, for every seat and shot */
 	if (window.__ffTest)
 		window.__ffCam = () => {

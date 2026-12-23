@@ -4,7 +4,7 @@
 #   tools/build-assets.sh props kit           only these: chibi plaza buildings library kaykit props kit town chars
 #   PICTURES=1 tools/build-assets.sh plaza    also a preview picture per script in tools/shots/build/ (Cycles, no graphics card needed)
 #   PACK_ONLY=1 tools/build-assets.sh         no Blender: pack what is in tools/build and tools/models again
-# kaykit and library have no script source in this repository; their plain files are kept in tools/models/ (KAYKIT=<folder with the KayKit packs> rebuilds kaykit).
+# kaykit and library have no script source in this repository; their plain files are kept in tools/models/ and get their soft shade here (KAYKIT=<folder with the KayKit packs> rebuilds kaykit).
 set -e
 cd "$(dirname "$0")/.."
 ALL="chibi plaza buildings library kaykit props kit town chars"
@@ -24,7 +24,9 @@ if [ -z "$PACK_ONLY" ]; then
   has props && run props $D/props.py $B/props.glb
   { has kit || has town; } && run kit $D/town.py $B/kit.glb $B/town.glb
   has chars && run chars $D/chars.py $B/chars.glb
-  has kaykit && [ -n "$KAYKIT" ] && run kaykit $D/kaykit.py "$KAYKIT" tools/models/kaykit.glb
+  if has kaykit && [ -n "$KAYKIT" ]; then run kaykit $D/kaykit.py "$KAYKIT" tools/models/kaykit.glb; fi
+  has kaykit && $R $D/shade.py tools/models/kaykit.glb $B/kaykit.glb .5 > $B/kaykit.log 2>&1 && echo "shaded kaykit"
+  has library && $R $D/shade.py tools/models/library.glb $B/library.glb 1.6 .7 > $B/library.log 2>&1 && echo "shaded library"
 fi
 node tools/pack-glb.mjs $N
 node tools/budget.mjs files

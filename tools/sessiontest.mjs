@@ -15,11 +15,12 @@
    l  exam / test modes: every block pays あかり like a session of its length (+10 when done to its end), block changes ring, the end shows one reward card with the sum and no dim screen; stopping early pays the minutes done
    m  "were you studying?": a focus session whose page was gone for more than 10 minutes is not cut silently: a card asks; さいごまで勉強した records the planned minutes, とちゅうでやめた / やめていた the saved ones,
       勉強していた、つづける goes on with the wall clock; no card after 12 hours, in exam mode, in strict mode or for a paused session; the answer is sent as a usage event
+   n  よそ見: counted only when the screen wake lock was held when the page was hidden
    (h-n use stand-ins for sound, vibration, notifications, the screen wake lock and a hidden page: see STUB) */
 import {chromium} from 'playwright-core';import http from 'http';import fs from 'fs';import path from 'path';import {fileURLToPath} from 'url';
 const ROOT=process.env.ROOT||path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),OUT=process.argv[2]||path.join(ROOT,'tools','shots','session');fs.mkdirSync(OUT,{recursive:true});
 const ONLY=(process.env.ONLY||'').split(',').filter(Boolean),on=k=>!ONLY.length||ONLY.includes(k);
-setTimeout(()=>{console.log('FAIL timeout');process.exit(1)},420e3);
+setTimeout(()=>{console.log('FAIL timeout');process.exit(1)},(+process.env.LIMIT||1200)*1e3);   /* the whole run takes about 8 minutes on a slow machine; ONLY=m,n runs single parts */
 const srv=http.createServer((q,s)=>{const u=decodeURIComponent(new URL(q.url,'http://x').pathname);if(u==='/config.js'){s.end('window.FOCUSFAMILY_CONFIG={};');return}const f=path.join(ROOT,u==='/'?'index.html':u);if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){s.writeHead(404);return s.end()}
   s.writeHead(200,{'content-type':f.endsWith('.html')?'text/html; charset=utf-8':f.endsWith('.js')||f.endsWith('.mjs')?'text/javascript':f.endsWith('.json')?'application/json':f.endsWith('.webp')?'image/webp':f.endsWith('.png')?'image/png':'application/octet-stream'});fs.createReadStream(f).pipe(s)}).listen(0);
 const URL0=`http://127.0.0.1:${srv.address().port}/index.html`;
@@ -296,4 +297,11 @@ if(on('m')){const {ctx,p,errs}=await open({...QUIET,ana:true},{clock:true,stub:t
   await refix(p,{...EXAM([30,30]).timer,start:-25*MIN,bStart:-25*MIN,hb:-19*MIN});d=await away(p);s=await st(p);ok('m: exam mode: no card, the block is recorded up to the last save (6 min)',!d.open&&s.phase==='idle'&&s.n===n1+3&&s.lastMin===6,JSON.stringify({s,d}));
   await refix(p,FOCUS(50,60,2),{strict:true});d=await away(p);s=await st(p);ok('m: strict mode: no card, recorded up to the last save (2 min)',!d.open&&s.phase==='idle'&&s.n===n1+4&&s.lastMin===2,JSON.stringify({s,d}));
   ok('m: no script errors, no browser dialogs',!errs.length,errs.join(' | '));await ctx.close()}
+const leaves=p=>p.evaluate(()=>JSON.parse(localStorage.getItem('focusfamily.v1.timer')).leaves||0);
+if(on('n')){for(const [name,wl,want] of [['wake lock held',undefined,1],['no wake lock in this browser',false,0],['wake lock refused','fail',0]]){const {ctx,p,errs}=await open(QUIET,{clock:true,stub:wl===undefined?true:{wl}});
+    ok(`n: ${name}: session starts`,await begin(p)&&(await st(p)).phase==='focus');await ff(p,1);
+    await p.evaluate(()=>window.__hide(true));await p.clock.fastForward(20e3);await W(200);await p.evaluate(()=>window.__hide(false));await W(700);ok(`n: ${name}: 20 s away is never よそ見`,await leaves(p)===0);
+    await p.evaluate(()=>window.__hide(true));await p.clock.fastForward(50e3);await W(200);await p.evaluate(()=>window.__hide(false));await W(900);const l=await leaves(p),s=await st(p);
+    ok(`n: ${name}: 50 s away counts ${want} よそ見 and the session goes on`,l===want&&s.phase==='focus',JSON.stringify({l,s}));
+    ok(`n: ${name}: no script errors`,!errs.length,errs.join(' | '));await ctx.close()}}
 await b.close();srv.close();console.log(fail?`\n${fail} check(s) FAILED`:'\nall checks passed');process.exit(fail?1:0);

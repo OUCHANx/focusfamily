@@ -1464,11 +1464,12 @@ Object.assign(I18N.ja,{endSure:"もう一度押すとおわります"});
 setInterval(()=>{if(S.phase!=="idle")saveS()},30e3);
 /* leaving the page while focusing */
 document.addEventListener("visibilitychange",()=>{
-  if(document.hidden){if(myPhase()==="focus"){S.hiddenAt=S.hiddenAt||now();saveS()}loop();Presence.push();return}
-  if(S.hiddenAt){const away=now()-S.hiddenAt;S.hiddenAt=0;
+  if(document.hidden){if(myPhase()==="focus"){if(!S.hiddenAt){S.hiddenAt=now();S.hidHeld=Awake.held()?1:0}saveS()}loop();Presence.push();return}
+  if(S.hiddenAt){const away=now()-S.hiddenAt,held=!!S.hidHeld;S.hiddenAt=0;delete S.hidHeld;
     /* strict mode (opt-in): leaving the app for more than 15 s during focus ends the session without the reward */
     if(P.strict&&away>15e3&&S.phase==="focus"){S.hiddenAt=now()-away;strictEnd();loop();Presence.push();return}
-    if(away>30e3&&P.react&&S.phase!=="idle"){S.leaves=(S.leaves||0)+1;msg("m_back");track("away",{sec:Math.round(away/1000)})}saveS()}
+    /* よそ見 counts only when the screen wake lock was held at the moment the page was hidden: then leaving was the student's own act. A phone that locked by itself (no lock held, or no wake lock in this browser) is not よそ見. */
+    if(away>30e3&&P.react&&S.phase!=="idle"){if(held)S.leaves=(S.leaves||0)+1;msg("m_back");track("away",{sec:Math.round(away/1000),counted:held})}saveS()}
   loop();Presence.push();wake();sayBack();
 });
 /* dim screen after 60 s untouched while focusing (OLED black saves power) */
@@ -3816,7 +3817,7 @@ if(P.seat<0&&!P.city){P.city=true;P.mine=false;saveP()}
 applyI18n();renderMaps();renderSubjSelect();Ambient.build();
 $("memo").value=S.memo||"";
 /* the page was closed or dropped while the student was away from it: strict mode ends the session at the moment of leaving; otherwise the mark is stale and goes */
-if(S.hiddenAt&&!document.hidden){if(P.strict&&S.phase==="focus"&&Date.now()-S.hiddenAt>15e3)strictEnd();else{S.hiddenAt=0;store.set("timer",S)}}
+if(S.hiddenAt&&!document.hidden){if(P.strict&&S.phase==="focus"&&Date.now()-S.hiddenAt>15e3)strictEnd();else{S.hiddenAt=0;delete S.hidHeld;store.set("timer",S)}}
 /* the page was gone for more than 10 minutes while a session ran (a phone that locks often drops the page). A paused session is ended by the pause limit as usual.
    A focus session is not cut silently: the student is asked whether they kept studying while the screen was closed. Exam mode, strict mode and a gap of more than 12 hours close the session at its last save, as before. */
 Object.assign(I18N.ja,{awayT:"画面をとじているあいだも、勉強していましたか？",awayPEnd:"{n}分のタイマーの途中で画面がとじられ、そのあいだに時間になりました。記録がのこっているのは{d}分までです。",awayPMax:"測るだけモードの途中で画面がとじられ、上限の4時間をすぎました。記録がのこっているのは{d}分までです。",awayPRun:"集中の途中で画面がとじられました。記録がのこっているのは{d}分までです。",

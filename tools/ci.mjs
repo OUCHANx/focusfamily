@@ -134,11 +134,13 @@ for (const [id, name, cmd, means, o = {}] of list) {
 	if (!r.ok) console.log(`  意味: ${means}\n  command: ${Object.entries(o.env || {}).map(([k, v]) => `${k}=${v} `).join("")}node tools/${cmd.join(" ")}\n${told(r.out).map(l => "    " + l).join("\n")}`);
 }
 const red = rows.filter(r => !r.ok),
+	/* a run on main looks at what the students already have */
+	live = process.env.GITHUB_EVENT_NAME === "push",
 	title = what === "fast" ? "すばやい検査" : "画面の検査";
 console.log(red.length ? `\n${red.length}こ だめでした: ${red.map(r => r.name).join("、")}\nMerge は押さずに、Claude に「検査が赤いです」と伝えてください。` : `\n${rows.length}こ 全部合格`);
 summary(
 	`## ${title}：${red.length ? `🔴 ${red.length}こ だめでした` : "🟢 全部合格"}\n\n` +
-		(red.length ? `**Merge（マージ）は押さないでください。** Claude に「検査が赤いです」と伝えて、このページの住所を貼ってください。いま公開されているアプリは、そのままなので大丈夫です。\n\n` : "この検査では、問題は見つかりませんでした。\n\n") +
+		(red.length ? (live ? "**この変更は、もう公開されています。** すぐに Claude に「main の検査が赤いです」と伝えて、このページの住所を貼ってください。" : "**Merge（マージ）は押さないでください。** Claude に「検査が赤いです」と伝えて、このページの住所を貼ってください。いま公開されているアプリは、そのままなので大丈夫です。") + "\n\n" : "この検査では、問題は見つかりませんでした。\n\n") +
 		`| 結果 | 調べたこと | 生徒にとっての意味 |\n|---|---|---|\n` +
 		rows.map(r => `| ${r.ok ? "🟢 合格" : "🔴 だめ"} | ${r.name} | ${r.ok ? (r.again ? "問題ありません（2回目で合格）" : "問題ありません") : r.means} |`).join("\n") +
 		"\n"

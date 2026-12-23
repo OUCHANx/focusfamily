@@ -47,5 +47,8 @@ if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.ur
   const a=process.argv.slice(2);
   if(a.length===2&&!a[0].startsWith('--')){fs.writeFileSync(a[1],await layout(fs.readFileSync(a[0],'utf8')));console.log(a[1])}
   else{let bad=0;for(const f of['index.html','admin.html']){const p=path.join(ROOT,f),src=fs.readFileSync(p,'utf8'),out=await layout(withFiles(src));
-      if(src===out)console.log(f+': ok');else if(a[0]==='--check'){bad++;console.log(f+': not in the project layout, or the policy line or a file address is old (run: node tools/fmt.mjs)')}else{fs.writeFileSync(p,out);console.log(f+': re-printed')}}
+      if(src===out)console.log(f+': ok');else if(a[0]==='--check'){bad++;
+        /* only spaces and line breaks, or something the browser would refuse? */
+        const marks=withPolicy(withFiles(src),CONFIG())===src;
+        console.log(f+(marks?': not in the project layout, only spaces and line breaks (run: node tools/fmt.mjs)':': the policy line or a file address is old (run: node tools/fmt.mjs)'))}else{fs.writeFileSync(p,out);console.log(f+': re-printed')}}
     process.exit(bad?1:0)}}

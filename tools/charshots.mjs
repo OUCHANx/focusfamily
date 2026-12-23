@@ -6,7 +6,7 @@ const AVM=await import('../js/avatar.js');const PRESET=process.env.PRESET?AVM.ap
 const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{channel:'chrome'});
 for(const [vw,vh,tag] of [[1280,800,'pc'],[390,844,'phone']]){
 const ctx=await b.newContext({viewport:{width:vw,height:vh},hasTouch:tag==='phone',isMobile:tag==='phone'});
-await ctx.addInitScript(a=>{if(localStorage.getItem('focusfamily.v1.prefs'))return;localStorage.setItem('focusfamily.v1.prefs',JSON.stringify({nick:'テスト',onboarded:true,hintN:9,avatar:a.av||{hair:1,hc:3,skin:0,eyes:0},color:a.av?.top?.color||a.av?.fullBody?.color||'#c8553d',city:false,map:a.r,seat:-1}))},{r:ROOM,av:PRESET});
+await ctx.addInitScript(a=>{if(localStorage.getItem('focusfamily.v1.prefs'))return;localStorage.setItem('focusfamily.v1.prefs',JSON.stringify({nick:'テスト',onboarded:true,helloD:'2999-12-31',hintN:9,avatar:a.av||{hair:1,hc:3,skin:0,eyes:0},color:a.av?.top?.color||a.av?.fullBody?.color||'#c8553d',city:false,map:a.r,seat:-1}))},{r:ROOM,av:PRESET});
 const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));const W=ms=>new Promise(r=>setTimeout(r,ms));
 await p.goto(`http://127.0.0.1:${srv.address().port}/index.html#room`);await W(6500);
 const hideUI=()=>p.evaluate(()=>{for(const id of['hudL','sessBar','toast','hint'])document.getElementById(id)&&(document.getElementById(id).style.visibility='hidden')});

@@ -16,7 +16,7 @@ async function open([width, height], motion = "no-preference", prefs = {}) {
 	const ctx = await b.newContext({viewport: {width, height}, locale: "ja-JP", timezoneId: "Asia/Tokyo", serviceWorkers: "block", bypassCSP: true /* serve() writes into the page */, reducedMotion: motion, hasTouch: touch, isMobile: touch});
 	await cacheNet(ctx);
 	await ctx.addInitScript(prefs => {
-		localStorage.setItem("focusfamily.v1.prefs", JSON.stringify({nick: "テスト", onboarded: true, hintN: 9, closetOpen: true, firstDay: "2026-12-01", avatar: {hair: 0, hc: 0, skin: 0}, map: "cafe", city: true, seat: -1, q: "high", ...prefs}));
+		localStorage.setItem("focusfamily.v1.prefs", JSON.stringify({nick: "テスト", onboarded: true, helloD: "2999-12-31", hintN: 9, closetOpen: true, firstDay: "2026-12-01", avatar: {hair: 0, hc: 0, skin: 0}, map: "cafe", city: true, seat: -1, q: "high", ...prefs}));
 		/* enough minutes that every place is open */
 		localStorage.setItem("focusfamily.v1.sessions", JSON.stringify([{id: "o", start: Date.now() - 9e8, end: Date.now() - 9e8 + 6e4, min: 2000, subj: "", subjName: "", cat: "other", memo: "", mode: 0, pauses: 0}]));
 	}, prefs);

@@ -12,7 +12,7 @@
    i  screen wake lock: taken while focusing, let go on pause / break / end, taken again when the page is visible again; off by setting; always in strict mode; no error where it is missing or refused
    j  strict mode: leaving for more than 15 s ends the session with only the minutes before leaving, no あかり, no dim screen and one message; a short look away changes nothing; the timer does not complete while away
    k  pause limit: the paused timer shows the time left and the rule; after 5 minutes the session ends, recorded as it stood when the pause began, with its あかり, and one line says so (also when the student comes back later); a shorter pause still resumes
-   l  exam / test modes: every block pays あかり like a session of its length (+10 when done to its end), block changes ring, the end shows one reward card with the sum and no dim screen; stopping early pays the minutes done
+   l  exam / test modes: every block pays あかり like a session of its length (docs/design/rewards.md), block changes ring, the end shows one reward card with the sum and no dim screen; stopping early pays the minutes done
    m  "were you studying?": a focus session whose page was gone for more than 10 minutes is not cut silently: a card asks; さいごまで勉強した records the planned minutes, とちゅうでやめた / やめていた the saved ones,
       勉強していた、つづける goes on with the wall clock; no card after 12 hours, in exam mode, in strict mode or for a paused session; the answer is sent as a usage event
    n  よそ見: counted only when the screen wake lock was held when the page was hidden
@@ -37,7 +37,7 @@ async function open(prefs={},opt={}){
   /* a moved clock starts at three in the afternoon in Japan, before the saved data is made: late in the evening it would run past midnight into another day */
   if(clock)await ctx.clock.install({time:new Date().toISOString().slice(0,10)+'T06:00:00Z'});
   await ctx.addInitScript(pr=>{if(!/^http/.test(location.protocol)||localStorage.getItem('focusfamily.v1.prefs'))return;const now=Date.now();
-    localStorage.setItem('focusfamily.v1.prefs',JSON.stringify(Object.assign({nick:'テスト',onboarded:true,avatar:{hair:1,hc:3,skin:0},color:'#7a2f3a',city:false,map:'grand',seat:5,hintN:9,closetOpen:true,lp:true,dim:false},pr)));
+    localStorage.setItem('focusfamily.v1.prefs',JSON.stringify(Object.assign({nick:'テスト',onboarded:true,helloD:'2999-12-31',qc:Object.fromEntries('1-first 1-home 1-decor 1-exam 2-hour 2-streak2 2-friend 2-gift 3-five 3-streak5 3-open5 3-rooms3'.split(' ').map(k=>[k,true])),qb:{1:true,2:true,3:true},avatar:{hair:1,hc:3,skin:0},color:'#7a2f3a',city:false,map:'grand',seat:5,hintN:9,closetOpen:true,lp:true,dim:false},pr)));
     localStorage.setItem('focusfamily.v1.sessions',JSON.stringify([{id:'s0',start:now-864e5-36e5,end:now-864e5,min:30,subj:'',subjName:'英語',cat:'lang',memo:'',mode:25,pauses:0,pausedMin:0,leaves:0,seat:3,map:'grand'}]))},prefs);
   if(fix)await ctx.addInitScript(f=>{if(!/^http/.test(location.protocol)||sessionStorage.getItem('fixed'))return;sessionStorage.setItem('fixed','1');const now=Date.now();
     for(const [k,v] of Object.entries(f)){if(k==='timer')for(const x of ['start','seg','hb','pauseAt','hiddenAt','bStart','breakEnd'])if(typeof v[x]==='number')v[x]+=now;localStorage.setItem('focusfamily.v1.'+k,JSON.stringify(v))}},fix);
@@ -208,7 +208,8 @@ if(on('i')){const {ctx,p,errs}=await open(QUIET,{clock:true,stub:true,viewport:{
     ok(`i: wake lock ${name}: the session still starts`,await begin(p)&&(await W(1500),(await st(p)).phase==='focus'));
     if(wl===false){await toPage(p,'#prefs');ok('i: wake lock missing: the setting is not shown',await p.evaluate(()=>document.getElementById('awakeBox').hidden))}
     ok(`i: wake lock ${name}: no script errors, no message about it`,!errs.length&&!/画面|ロック/.test((await st(p)).toast),errs.join(' | '));await ctx.close()}}
-const akari=p=>p.evaluate(()=>(JSON.parse(localStorage.getItem('focusfamily.v1.mycity')||'{}').akari)||0);
+/* the points for the sessions alone: what the small tasks of the day paid (daytest.mjs) is taken off */
+const akari=p=>p.evaluate(()=>((JSON.parse(localStorage.getItem('focusfamily.v1.mycity')||'{}').akari)||0)-Object.values(JSON.parse(localStorage.getItem('focusfamily.v1.days')||'{}')).reduce((n,d)=>n+(d.p?.one?5:0)+(d.p?.goal?10:0)+(d.p?.more?5:0),0));
 if(on('j')){const {ctx,p,errs}=await open({...QUIET,dim:true,strict:true},{clock:true,stub:true,viewport:{width:390,height:664}});
   const a0=await akari(p),n0=(await st(p)).n;ok('j: strict session starts',await begin(p)&&(await st(p)).phase==='focus');
   await ff(p,3);await p.evaluate(()=>window.__hide(true));await p.clock.fastForward(10e3);await W(200);await p.evaluate(()=>window.__hide(false));await W(900);
@@ -251,13 +252,13 @@ if(on('k')){const {ctx,p,errs}=await open(QUIET,{clock:true,stub:true,viewport:{
 const EXAM=(mins)=>({timer:{phase:'exam',mode:25,custom:40,subj:'',memo:'',kind:'teiki',blocks:[{k:'国語',name:'国語',min:mins[0],cat:'lang'},{k:'brk',min:1,brk:1},{k:'数学',name:'数学',min:mins[1],cat:'math'}],i:0,bStart:0,start:0,hb:0,leaves:0}});
 if(on('l')){{const {ctx,p,errs}=await open({...QUIET,dim:true},{clock:true,stub:true,fix:EXAM([3,2]),running:true,viewport:{width:390,height:664}});
   const a0=await akari(p),n0=(await st(p)).n;let x=await T(p);ok('l: the saved test timetable is running',(await st(p)).phase==='exam'&&/定期テスト/.test(x.phaseTxt),JSON.stringify(x.phaseTxt));
-  await ff(p,3);let s=await st(p);x=await T(p);ok('l: first block (3 min, done) is recorded and pays 3 + 10 あかり',s.n===n0+1&&s.lastMin===3&&await akari(p)===a0+13,JSON.stringify({s,a:await akari(p)-a0}));
+  await ff(p,3);let s=await st(p);x=await T(p);ok('l: first block (3 min, done) is recorded and pays 3 あかり: no bonus below 15 minutes',s.n===n0+1&&s.lastMin===3&&await akari(p)===a0+3,JSON.stringify({s,a:await akari(p)-a0}));
   ok('l: the block change rings and says what is next',x.vib.length===1&&x.osc>0&&/つぎは「休憩」です/.test(x.msg),JSON.stringify({vib:x.vib,osc:x.osc,msg:x.msg}));
   await ff(p,1);x=await T(p);ok('l: the end of the break between blocks rings too',x.vib.length===2&&/つぎは「数学」です/.test(x.msg),JSON.stringify({vib:x.vib,msg:x.msg}));
   await ff(p,1);x=await T(p);ok('l: the dim screen comes on during a block (untouched for a minute)',x.sleep,JSON.stringify(x.sleep));
   await ff(p,1);s=await st(p);x=await T(p);const a1=await akari(p);
-  ok('l: last block done: idle, 2 records, 5 + 20 あかり in all',s.phase==='idle'&&s.n===n0+2&&s.lastMin===2&&a1===a0+25,JSON.stringify({s,d:a1-a0}));
-  ok('l: it ends on the reward card with the sum (5 min, +25, 定期テスト)',s.reward&&/5\s*分/.test(s.rewardTxt)&&/\+25/.test(s.rewardTxt)&&/定期テスト/.test(s.rewardTxt),s.rewardTxt);
+  ok('l: last block done: idle, 2 records, 5 あかり in all',s.phase==='idle'&&s.n===n0+2&&s.lastMin===2&&a1===a0+5,JSON.stringify({s,d:a1-a0}));
+  ok('l: it ends on the reward card with the sum (5 min, +5, 定期テスト)',s.reward&&/5\s*分/.test(s.rewardTxt)&&/\+5 /.test(s.rewardTxt)&&/定期テスト/.test(s.rewardTxt),s.rewardTxt);
   ok('l: no dim screen, nothing says 集中中, and the end rang',!x.sleep&&!/集中中|本番モード \d/.test(x.phaseTxt)&&x.vib.length===3,JSON.stringify({sleep:x.sleep,ph:x.phaseTxt,vib:x.vib}));
   await p.screenshot({path:path.join(OUT,'exam-end.png')});ok('l: no script errors, no browser dialogs',!errs.length,errs.join(' | '));await ctx.close()}
   {const {ctx,p,errs}=await open(QUIET,{clock:true,stub:true,fix:EXAM([30,30]),running:true,viewport:{width:390,height:664}});
@@ -282,7 +283,7 @@ if(on('m')){const {ctx,p,errs}=await open({...QUIET,ana:true},{clock:true,stub:t
   await p.keyboard.press('Escape');await W(400);await p.clock.fastForward(45e3);await W(600);d=await away(p);ok('m: Esc does not close it, and waiting does not refresh the heartbeat or end the session',d.open&&d.hbAgo>=58&&(await st(p)).n===n0,JSON.stringify(d));
   await p.reload();await p.waitForFunction(()=>document.getElementById('loading')?.hidden!==false,null,{timeout:60e3}).catch(()=>{});await W(1800);d=await away(p);ok('m: closing the app without an answer: it asks again next time',d.open&&(await st(p)).n===n0,JSON.stringify(d));
   ok('m: さいごまで勉強した can be tapped',await tap(p,'#awayYes'));await W(1200);s=await st(p);let a1=await akari(p);
-  ok('m: the full 50 minutes are recorded with the reward (50 + 10 あかり) and the card is closed',s.n===n0+1&&s.lastMin===50&&a1===a0+60&&s.reward&&/50\s*分/.test(s.rewardTxt)&&!(await away(p)).open,JSON.stringify({s,d:a1-a0}));
+  ok('m: the full 50 minutes are recorded with the reward (50 + 20 あかり) and the card is closed',s.n===n0+1&&s.lastMin===50&&a1===a0+70&&s.reward&&/50\s*分/.test(s.rewardTxt)&&!(await away(p)).open,JSON.stringify({s,d:a1-a0}));
   ok('m: the break that is already over is not started',s.phase==='idle',s.phase);
   let e=await evs(p);ok('m: the answer is sent as a usage event',e.length===1&&e[0].ans==='full'&&e[0].planned===50&&e[0].savedMin===2,JSON.stringify(e));
   /* とちゅうでやめた */

@@ -1,0 +1,85 @@
+# The machine checks every change before it can go to the students.
+#   すばやい検査   node tools/ci.mjs fast      words, files, database, sizes (about 1 minute)
+#   画面の検査     node tools/ci.mjs screens first all full            the real screens in Chrome, phone and PC, and the 3D in full quality
+#   タイマーの検査 node tools/ci.mjs screens timer1 timer2 timer3      the timer, from the start to the reward (10 to 15 minutes each, at the same time)
+# The result stands on the page of the run as a table in simple Japanese (tools/ci.mjs writes it).
+#
+# Rules for this file:
+# - No action of anybody, only shell commands: nothing from outside runs here except the packages of tools/package-lock.json,
+#   each compared with its checksum, without their install scripts.
+# - No secrets, and the token of the run has no rights at all: the repository is public, reading it needs none.
+#   (If it is made private one day, the first step cannot read it any more.)
+# - pull_request, never pull_request_target: code of a stranger must not run with rights.
+# - Nothing that a stranger can choose (title, name of a branch) goes into a command. The commit comes from $GITHUB_SHA.
+name: 検査
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+# a newer push stops the older run of the same pull request or branch
+concurrency:
+  group: check-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  check:
+    name: ${{ matrix.title }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: ${{ matrix.minutes }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {what: fast, title: すばやい検査, minutes: 10}
+          - {what: screens first all full, title: 画面の検査, minutes: 30}
+          - {what: screens timer1 timer2 timer3, title: タイマーの検査, minutes: 30}
+    env:
+      WHAT: ${{ matrix.what }}
+      TITLE: ${{ matrix.title }}
+      GIT_TERMINAL_PROMPT: "0"
+    steps:
+      - name: この変更のファイルを読む
+        run: |
+          git init --quiet .
+          git fetch --quiet --no-tags --depth 1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" "$GITHUB_SHA"
+          git checkout --quiet --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+
+      - name: 道具を用意する
+        run: |
+          # the Node that the machine brings: 22 when it is there, otherwise the one in use; 20.9 is the oldest the tools run with
+          for d in "${RUNNER_TOOL_CACHE:-/none}"/node/22.*/x64/bin; do
+            if [ -x "$d/node" ]; then PATH="$d:$PATH"; echo "$d" >> "$GITHUB_PATH"; fi
+          done
+          node -e 'const [a, b] = process.versions.node.split(".").map(Number); console.log("Node " + process.versions.node); if (a < 20 || (a === 20 && b < 9)) { console.log("too old, 20.9 or newer is needed"); process.exit(1); }'
+          cd tools
+          npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: 検査する
+        id: checks
+        # without quotation marks: the words of WHAT (from the list above) are single arguments
+        run: node tools/ci.mjs $WHAT
+
+      - name: 準備ができなかったとき
+        if: failure() && steps.checks.outcome == 'skipped'
+        run: |
+          {
+            echo "## $TITLE：🔴 はじめられませんでした"
+            echo
+            echo "検査の道具の準備ができませんでした。アプリがこわれているとはかぎりませんが、まだ確かめられていません。"
+            echo
+            if [ "$GITHUB_REF" = refs/heads/main ]; then
+              echo "**この変更は、もう公開されています。** すぐに Claude に「main の検査がはじまりません」と伝えて、このページの住所を貼ってください。"
+            else
+              echo "**Merge（マージ）は押さないでください。** Claude に「検査がはじまりません」と伝えて、このページの住所を貼ってください。いま公開されているアプリは、そのままなので大丈夫です。"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

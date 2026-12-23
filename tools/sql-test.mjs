@@ -27,6 +27,16 @@ await boot(db);
 const files=schemaFiles('12').filter(f=>!f.endsWith('b.sql')),again11=async()=>{await db.exec(sqlOf('schema11.sql'));if(M13)await db.exec(sqlOf('schema13.sql'))},again12=()=>db.exec(sqlOf(M13?'schema13.sql':'schema12.sql'));
 for(const f of[...files,...files,...M13?['schema13.sql','schema13.sql']:[]]){try{await db.exec(sqlOf(f))}catch(e){fail++;console.log('FAIL running',f,e.message)}}
 console.log('ran',files.join(', '),M13?'schema13.sql':'','(twice)');
+/* CLAUDE.md: every table is locked by row level security; without it every visitor with the public key could read it */
+ok('every table has row level security',(await db.query(`select relname from pg_class where relnamespace='public'::regnamespace and relkind in ('r','p') and not relrowsecurity order by 1`)).rows.map(r=>r.relname),[]);
+/* the one question behind every written word in a room: do these two know each other? A block wins over the same group and over friendship, in both directions */
+{const [x,y]=['1','2'].map(k=>'00000000-0000-0000-0000-0000000000a'+k),known=async()=>Object.values((await db.query('select _chat_known($1,$2) a,_chat_known($2,$1) b',[x,y])).rows[0]),got=[];
+  await db.exec(`insert into auth.users values ('${x}'),('${y}');insert into groups(id,name,code,owner) overriding system value values (999999,'g','ZZZZZZ','${x}')`);got.push(await known());
+  await db.exec(`insert into group_members(group_id,user_id) values (999999,'${x}'),(999999,'${y}')`);got.push(await known());
+  await db.exec(`insert into friendships values ('${x}','${y}','accepted','${x}');insert into blocks values ('${x}','${y}')`);got.push(await known());
+  await db.exec(`delete from blocks where blocker='${x}';delete from groups where id=999999`);got.push(await known());
+  ok('who knows whom: strangers, same group, blocked, friends',got,[[false,false],[true,true],[false,false],[true,true]]);
+  await db.exec(`delete from auth.users where id in ('${x}','${y}')`)}
 const [A,B,C]=['a','b','c'].map(x=>'00000000-0000-0000-0000-00000000000'+x);await db.query('insert into auth.users values ($1),($2),($3)',[A,B,C]);
 /* as(user, sql): runs like the app does, as the Postgres role "authenticated" (or "anon" when user is '') under row level security,
    with the privileges a Supabase project gives by default. Anything else in this file (db.query, row, su) runs as the owner. */

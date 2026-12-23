@@ -39,7 +39,7 @@ const save = o => {
 	],
 	/* a 25 minute timer that has a few seconds left */
 	NEARLY = {phase: "focus", mode: 25, custom: 40, subj: "", subjName: "英語", cat: "lang", memo: "", start: NOW - 15e5, acc: 0, seg: NOW + 25e3 - 15e5, pauses: 0, pausedMs: 0, leaves: 0, hb: NOW},
-	ROOM = {nick: "テスト", onboarded: true, avatar: AV, city: false, map: "grand", seat: 5, hints: {town: 3, room: 3, my: 3}},
+	ROOM = {nick: "テスト", onboarded: true, helloD: "2999-12-31", avatar: AV, city: false, map: "grand", seat: 5, hints: {town: 3, room: 3, my: 3}},
 	open = async (data, o = {}, q = "") => {
 		const v = await visitor(b, o.w || 390, o.h || 844, {...o, ...(data ? {init: save, arg: data} : {})});
 		await v.p.goto(srv.url + q);
@@ -197,7 +197,7 @@ await part("d", async () => {
 });
 /* e: only real people are counted; samples say so, and make room for three real students */
 await part("e", async () => {
-	const v = await open({prefs: {...ROOM, onboarded: true}, sessions: DONE}, {w: 1280, h: 800}, "#room");
+	const v = await open({prefs: {...ROOM, onboarded: true, helloD: "2999-12-31"}, sessions: DONE}, {w: 1280, h: 800}, "#room");
 	await room(v);
 	await wait(1500);
 	const chip = await v.text("#placeChip");
@@ -285,7 +285,11 @@ await part("g", async () => {
 	await wait(700);
 	await shot(v, "first-reward");
 	ok("g: says what あかり are for", /あかりは、マイホームの家具や服と交換できます/.test(r), r);
-	ok("g: the closet is open now", /クローゼットが開きました/.test(r) && (await prefs(v)).closetOpen === true);
+	await v.tap("#rwGoOn");
+	await v.tap("#rwGoOn");
+	await wait(400);
+	const r3 = await v.text("#reward");
+	ok("g: the third card says that the closet is open now", /クローゼット、ストア、クエストが開きました/.test(r3) && (await prefs(v)).closetOpen === true, r3);
 	await v.tap("#rwExam");
 	await wait(400);
 	await v.tap("#edGo");
@@ -322,7 +326,7 @@ await part("g", async () => {
 	await town(v);
 	await wait(1500);
 	ok("g: and is offered once", !/第1章/.test(await v.text("#bcard")));
-	ok("g: streak and あかり are counted, coins are not there yet", (await has(v, "#wSt")) && (await has(v, "#wAk")) && !(await has(v, "#wCo")), await v.text("#wallet"));
+	ok("g: あかり are counted, coins are not there yet, and no counter of days", !(await has(v, "#wSt")) && (await has(v, "#wAk")) && !(await has(v, "#wCo")), await v.text("#wallet"));
 	await end(v, "g");
 });
 /* h: 定期テスト and 読書 */
@@ -434,11 +438,10 @@ await part("k", async () => {
 	const v = await open({prefs: {...ROOM, city: true, seat: -1}});
 	await town(v);
 	await v.tap("#b-info");
-	await v.tap("#drawer [data-go=store]");
-	await v.tap('#storeTabs [data-st="closet"]');
+	ok("k: no store in the menu before the first session", (await v.box("#drawer [data-go=closet]")) && !(await v.box("#drawer [data-go=store]")));
+	await v.tap("#drawer [data-go=closet]");
 	await wait(400);
 	ok("k: says when it opens", /はじめての集中が終わると開きます/.test(await v.text("#shop")), (await v.text("#shop")).slice(0, 200));
-	ok("k: あかり are shown after a look into the store", (await prefs(v)).akSeen === true);
 	await shot(v, "closet-locked");
 	await end(v, "k");
 	const o = await open({prefs: {...ROOM, city: true, seat: -1}, sessions: DONE});
@@ -453,18 +456,25 @@ await part("l", async () => {
 		await v.until(() => !document.querySelector("#reward").hidden, null, 90000, "reward card");
 		await wait(1500);
 		await shot(v, `reward-${w}x${h}`);
-		const c = await v.p.evaluate(() => {
-			const e = document.querySelector("#reward"),
-				q = s => e.querySelector(s).getBoundingClientRect(),
-				b = e.querySelector(".rbody"),
-				r = e.getBoundingClientRect(),
-				o = {card: [r.top | 0, r.bottom | 0], body: [q(".rbody").top | 0, q(".rbody").bottom | 0], foot: [q(".rfoot").top | 0, q(".rfoot").bottom | 0], seen: b.clientHeight, all: b.scrollHeight};
-			b.scrollTop = 9999;
-			o.last = [...b.querySelectorAll("p")].at(-1).getBoundingClientRect().bottom | 0;
-			return o;
-		});
-		ok(`l: ${w}x${h} no line under the buttons, the last line can be read`, c.body[1] <= c.foot[0] + 1 && c.last <= c.foot[0] + 1 && c.foot[1] <= c.card[1] && c.card[0] >= 0 && c.card[1] <= h, c);
-		ok(`l: ${w}x${h} everything is in sight at once`, c.all <= c.seen + 1, c);
+		for (const n of [1, 2, 3]) {
+			if (n > 1) {
+				await v.tap("#rwGoOn");
+				await wait(700);
+				await shot(v, `reward-${w}x${h}-${n}`);
+			}
+			const c = await v.p.evaluate(() => {
+				const e = document.querySelector("#reward"),
+					q = s => e.querySelector(s).getBoundingClientRect(),
+					b = e.querySelector(".rbody"),
+					r = e.getBoundingClientRect(),
+					o = {card: [r.top | 0, r.bottom | 0], body: [q(".rbody").top | 0, q(".rbody").bottom | 0], foot: [q(".rfoot").top | 0, q(".rfoot").bottom | 0], seen: b.clientHeight, all: b.scrollHeight};
+				b.scrollTop = 9999;
+				o.last = [...b.querySelectorAll("p,button")].at(-1).getBoundingClientRect().bottom | 0;
+				return o;
+			});
+			ok(`l: ${w}x${h} card ${n}: no line under the buttons, the last line can be read`, c.body[1] <= c.foot[0] + 1 && c.last <= c.foot[0] + 1 && c.foot[1] <= c.card[1] && c.card[0] >= 0 && c.card[1] <= h, c);
+			ok(`l: ${w}x${h} card ${n}: everything is in sight at once`, c.all <= c.seen + 1, c);
+		}
 		await end(v, `l ${w}x${h}`);
 	}
 });

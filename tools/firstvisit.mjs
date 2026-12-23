@@ -78,8 +78,8 @@ for (const size of sizes)
 				await v.until(() => [...document.querySelectorAll(".tag")].some(t => !t.hidden), null, 60000, "name tags in the town");
 				await wait(1500);
 				await shot("town");
-				/* the camera comes down to its place for 5.5 s */
-				await p.waitForFunction(() => { const g = document.querySelector('.tag[data-act="m:grand"]')?.style.transform, n = performance.now(); if (window.__g !== g) { window.__g = g; window.__gt = n; } return n - window.__gt > 1500; }, null, {timeout: 60000, polling: 100});
+				/* the camera comes down to its place for 5.5 s; counted in drawn frames, so a slow machine needs much longer */
+				await p.waitForFunction(() => { const g = document.querySelector('.tag[data-act="m:grand"]')?.style.transform, n = performance.now(); if (window.__g !== g) { window.__g = g; window.__gt = n; } return n - window.__gt > 1500; }, null, {timeout: 180000, polling: 100});
 				const tag = '.tag[data-act="m:grand"]:not([hidden])',
 					a = await v.aim(tag);
 				if (a.why) no(`the library's name tag ${a.why}`);

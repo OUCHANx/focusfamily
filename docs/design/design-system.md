@@ -20,6 +20,7 @@ All tokens live in `:root` at the top of `index.html`. Use the token, never a ra
 | `--wax` | #ffe2a8 | highlighted numbers (wallet, minutes) |
 | `--gold` | #f2c14e | premium only |
 | `--green` | #7fd28f | open, break, success |
+| `--stamp` | #b8402c | the ink of the stamp for a reached goal (reward card, calendar, sheet 今日の目標), nothing else |
 | `--purple` | #b48cff | solo seats |
 | `--pink` | #ff8fb0 | cosmetics only |
 | `--danger` | #ff8a8a | destructive text (remove, block, delete) — 6.6:1 on --card |

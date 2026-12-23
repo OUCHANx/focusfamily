@@ -20,7 +20,7 @@ for (const m of ROOMS) {
 			window.__ffTest = 1;
 			const n = Date.now(),
 				L = (k, v) => localStorage.setItem("focusfamily.v1." + k, JSON.stringify(v));
-			L("prefs", {nick: "テスト", onboarded: true, hintN: 9, avatar: {hair: 0, hc: 1, skin: 0}, city: false, map: m, seat: 0, q: "low", dim: false, calmN: 3});
+			L("prefs", {nick: "テスト", onboarded: true, helloD: "2999-12-31", hintN: 9, avatar: {hair: 0, hc: 1, skin: 0}, city: false, map: m, seat: 0, q: "low", dim: false, calmN: 3});
 			if (run) L("timer", {phase: "focus", mode: 50, custom: 50, subj: "", subjName: "英語", cat: "lang", memo: "", start: n, acc: 0, seg: n, pauses: 0, pausedMs: 0, leaves: 0, hb: n});
 		}
 	});

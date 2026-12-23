@@ -7,7 +7,7 @@ const W=ms=>new Promise(r=>setTimeout(r,ms));
 if(!SEATS.length){const ctx=await b.newContext({viewport:{width:390,height:844}});const p=await ctx.newPage();await p.goto(`http://127.0.0.1:${srv.address().port}/index.html`);await W(3000);
   console.log(await p.evaluate(()=>{try{return JSON.stringify(SEATS.map((s,i)=>s.zone==='booth'||s.z==='booth'?i:-1).filter(i=>i>=0))}catch(e){return 'noSEATS '+e.message}}));await b.close();srv.close();process.exit(0)}
 for(const seat of SEATS){const ctx=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:1});
-  await ctx.addInitScript(s=>{localStorage.setItem('focusfamily.v1.cam',JSON.stringify('front'));localStorage.setItem('focusfamily.v1.prefs',JSON.stringify({nick:'テスト',onboarded:true,hintN:9,coach:9,avatar:{hair:0,hc:1,skin:0},city:false,map:'grand',seat:s,view:'eye'}))},seat);
+  await ctx.addInitScript(s=>{localStorage.setItem('focusfamily.v1.cam',JSON.stringify('front'));localStorage.setItem('focusfamily.v1.prefs',JSON.stringify({nick:'テスト',onboarded:true,helloD:'2999-12-31',hintN:9,coach:9,avatar:{hair:0,hc:1,skin:0},city:false,map:'grand',seat:s,view:'eye'}))},seat);
   const p=await ctx.newPage();await p.goto(`http://127.0.0.1:${srv.address().port}/index.html#room`);await W(7000);
   await p.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));
   await W(2500);

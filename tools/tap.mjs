@@ -34,6 +34,14 @@ export function serve(config = "window.FOCUSFAMILY_CONFIG={};") {
 	return {url: `http://127.0.0.1:${srv.address().port}/`, close: () => srv.close()};
 }
 export const launch = () => chromium.launch(process.env.CHROME ? {executablePath: process.env.CHROME} : {channel: "chrome"});
+/* LIGHT=1 (tools/ci.mjs): the app remembers that this machine was slow with 3D and starts in its light quality, as it does by itself on a weak phone.
+   For machines that draw 3D without a graphics chip; words, buttons and steps are the same. */
+export const light = ctx =>
+	process.env.LIGHT
+		? ctx.addInitScript(() => {
+				if (/^http/.test(location.protocol)) localStorage.setItem("focusfamily.v1.slow3d", String(Date.now()));
+			})
+		: null;
 /* a clean visitor: phones get touch, wide screens a mouse */
 export async function visitor(browser, w, h, o = {}) {
 	const touch = o.touch ?? w < 1000,
@@ -47,9 +55,12 @@ export async function visitor(browser, w, h, o = {}) {
 			...(o.ua ? {userAgent: o.ua} : {}),
 			...(o.reduced ? {reducedMotion: "reduce"} : {})
 		});
+	await light(ctx);
 	if (o.init) await ctx.addInitScript(o.init, o.arg);
 	const p = await ctx.newPage(),
 		errs = [];
+	/* a picture of the 3D may take long on a machine without a graphics chip */
+	p.setDefaultTimeout(90e3);
 	p.on("pageerror", e => errs.push(e.message));
 	return Object.assign(new Tapper(p, touch), {ctx, errs});
 }

@@ -1,8 +1,8 @@
-/* Groups across two users against the local stand-in (node mock-supabase.mjs must be running on 8790): node grouptest.mjs (SLOW=3 waits three times as long, for a slow machine)
+/* Groups across two users against the local stand-in (node mock-supabase.mjs must be running on 8790, or on MOCK_PORT): node grouptest.mjs (SLOW=3 waits three times as long, for a slow machine)
    A makes a group and a plan; B opens A's invite link (?g=CODE), joins, joins the plan. Screenshots on PC and phone. */
 import {chromium} from 'playwright-core';import http from 'http';import fs from 'fs';import path from 'path';import {fileURLToPath} from 'url';
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),OUT=path.join(ROOT,'tools','shots');fs.mkdirSync(OUT,{recursive:true});
-const srv=http.createServer((q,s)=>{const u=decodeURIComponent(new URL(q.url,'http://x').pathname);if(u==='/config.js'){s.end('window.FOCUSFAMILY_CONFIG={supabaseUrl:"http://localhost:8790",supabaseKey:"test"};');return}const f=path.join(ROOT,u==='/'?'index.html':u);if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){s.writeHead(404);return s.end()}s.writeHead(200,{'content-type':f.endsWith('.js')||f.endsWith('.mjs')?'text/javascript':f.endsWith('.html')?'text/html':f.endsWith('.css')?'text/css':'application/octet-stream'});fs.createReadStream(f).pipe(s)}).listen(0);
+const srv=http.createServer((q,s)=>{const u=decodeURIComponent(new URL(q.url,'http://x').pathname);if(u==='/config.js'){s.end('window.FOCUSFAMILY_CONFIG={supabaseUrl:"http://localhost:'+(process.env.MOCK_PORT||8790)+'",supabaseKey:"test"};');return}const f=path.join(ROOT,u==='/'?'index.html':u);if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){s.writeHead(404);return s.end()}s.writeHead(200,{'content-type':f.endsWith('.js')||f.endsWith('.mjs')?'text/javascript':f.endsWith('.html')?'text/html':f.endsWith('.css')?'text/css':'application/octet-stream'});fs.createReadStream(f).pipe(s)}).listen(0);
 const port=srv.address().port,b=await chromium.launch({channel:'chrome'}),W=ms=>new Promise(r=>setTimeout(r,ms*(+process.env.SLOW||1))),errs=[];
 const user=async(host,nick,vp,q='')=>{const ctx=await b.newContext({viewport:vp,isMobile:vp.width<500,hasTouch:vp.width<500});
   await ctx.addInitScript(([n])=>{if(!localStorage.getItem('focusfamily.v1.prefs'))localStorage.setItem('focusfamily.v1.prefs',JSON.stringify({nick:n,onboarded:true,hintN:9,coach:9,birth:'2008-04',avatar:{hair:0,hc:1,skin:0},city:true,map:'city'}))},[nick]);
@@ -20,7 +20,7 @@ const B=await user('127.0.0.1','びー',{width:390,height:844},'?g='+code);await
 const card=await B.evaluate(()=>!document.getElementById('bcard').hidden&&document.getElementById('bcard').textContent);console.log('B card:',card);
 await B.screenshot({path:path.join(OUT,'group-invite-B.png')});
 await tap(B,'#bcard .go');await W(2500);
-await B.evaluate(()=>document.querySelector('#friends [data-a=gpjoin]')?.click());await W(1500);
+await B.evaluate(()=>document.querySelector('#friends [data-a=gpjoin]')?.click());await B.waitForFunction(()=>document.getElementById('friends').innerText.includes('2人が参加'),null,{timeout:30e3}).catch(()=>{});await W(500);
 const bDetail=await B.evaluate(()=>document.getElementById('friends').innerText);
 await B.screenshot({path:path.join(OUT,'group-detail-B.png')});
 await tap(B,'[data-a=gback]');await W(1200);await B.screenshot({path:path.join(OUT,'group-list-B.png')});

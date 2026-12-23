@@ -50,6 +50,10 @@ if(PICS){await B.evaluate(()=>{const a=document.querySelector('#people button[da
 
 await B.evaluate(()=>{__t.S.mode=0;__t.start()});await ok('A sees the friend B focusing',!!await until(()=>A.evaluate(()=>[...__t.Presence.peers.values()].some(p=>p.friend&&p.phase==='focus')),70e3));
 
+/* chat comes with the same call: written words between friends */
+await A.evaluate(()=>__t.Chat.send('text','がんばろうね'));await B.evaluate(()=>__t.Presence.push(0));
+await ok('chat: a friend reads the words, the dot shows',!!await until(()=>B.evaluate(()=>__t.Chat.list.some(m=>m.body==='がんばろうね'&&m.name==='あお')&&!document.getElementById('chatDot').hidden),10e3));
+
 /* the phone is locked for 25 minutes */
 await W(1500);await A.evaluate(()=>__lock(true));await W(700);await mock_('calls?reset=1');
 await world(25,A,B);const uidA=await A.evaluate(()=>__t.Presence.uid);
@@ -70,12 +74,15 @@ await ok('the record is uploaded',!!await until(()=>A.evaluate(()=>JSON.parse(lo
 await B.evaluate(()=>{__t.leave();__t.msgs.length=0});await W(1500);
 const g=await ghost(),room=await A.evaluate(()=>__t.Presence.room),n=+room.split('-')[1];
 let g1;if(NEW)g1=await g.call('enter_room',{p_map:'grand',p_n:n,p_seat:12,p_name:'なつ七',p_color:'#aa5500'});else{await g.call('join_room_n',{p_map:'grand',p_n:n});g1={seat:12,r:await g.call('claim_seat',{p_room:room,p_seat:12,p_solo:false,p_name:'なつ七',p_color:'#aa5500'})}}
-const t0=Date.now();await B.evaluate(()=>{[...__t.Presence.peers.keys()].includes(12)||__t.sit(12)});const quick=await B.evaluate(()=>__t.P.seat);
+const t0=Date.now();/* B has not read the room since */await B.evaluate(()=>{__t.Presence.peers.delete(12);__t.sit(12)});const quick=await B.evaluate(()=>__t.P.seat);
 const mv=await until(()=>B.evaluate(()=>__t.P.seat>=0&&__t.P.seat!==12&&__t.Presence.seat0===__t.P.seat&&__t.P.seat),10e3);await ok('taken seat: moved to the next free one',g1.seat===12&&quick===12&&!!mv,`first ${quick}, then ${mv}, ${Date.now()-t0} ms`);await ok('… with one line',await said(B,'近くの空いている席'));
 
+/* … between strangers only stamps */
+if(NEW){await g.call('set_chat_age',{p_ym:'2008-04'});await g.call('tick',{p_room:room});const s1=await g.call('send_room_message',{p_room:room,p_kind:'text',p_body:'はじめまして'});await W(4e3);const s2=await g.call('send_room_message',{p_room:room,p_kind:'stamp',p_body:'s5'});await B.evaluate(()=>__t.Presence.push(0));
+  await ok('chat: a stamp of a stranger arrives, the words do not',!!await until(()=>B.evaluate(()=>__t.Chat.list.some(m=>m.kind==='stamp')),10e3)&&await B.evaluate(()=>!__t.Chat.list.some(m=>m.body==='はじめまして')),[s1,s2].join())}
 /* somebody who blocks B: a figure without a name or anything else, for as long as the seat is taken */
 if(NEW){const tb=(await g.call('tick',{p_room:room})).people.find(p=>p.name==='びー')?.t;await ok('block by the token of the room',await g.call('block_by',{p_tok:tb})==='ok');
-  const h=await until(()=>B.evaluate(()=>{const p=__t.Presence.peers.get(12);return p?.hidden&&JSON.stringify(p)}),30e3);await ok('blocked: the seat stays taken, by a figure without a name',!!h&&!h.includes('なつ七')&&await B.evaluate(()=>!document.body.innerText.includes('なつ七')&&__t.occ[12]?.hidden===true),h)}
+  await B.evaluate(()=>__t.Presence.push(0));const h=await until(()=>B.evaluate(()=>{const p=__t.Presence.peers.get(12);return p?.hidden&&JSON.stringify(p)}),30e3);await ok('blocked: the seat stays taken, by a figure without a name',!!h&&!h.includes('なつ七')&&await B.evaluate(()=>!document.body.innerText.includes('なつ七')&&__t.occ[12]?.hidden===true),h)}
 /* between two calls people stand up by their own planned end; one who is still there comes back with the next call */
 if(NEW){const e=await B.evaluate(async()=>{const X=__t.Presence,p=[...X.peers.values()].find(p=>p.name==='あお');if(!p)return'no あお';p.until=Date.now()-121e3;await new Promise(r=>setTimeout(r,1500));const r=X.peers.has(p.seat)?'still there':'left';X.push(0);return r});
   await ok('the planned end is over: the person stands up by the clock of this screen',e==='left',e);await ok('… and is read again when the server still has the seat',!!await until(()=>seen(B,'あお'),30e3))}

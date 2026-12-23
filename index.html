@@ -20254,9 +20254,16 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			scene.fog.far = TOWN.fog[1] + d * 1.5;
 		}
 		const tg = controls.target;
-		const [rx, rz] = reach || lim;
-		tg.x = Math.max(-rx, Math.min(rx, tg.x));
-		tg.z = Math.max(-rz, Math.min(rz, tg.z));
+		/* at the edge the map stops; the camera stays with the point it looks at. Not while the first visit is shown the library: that point lies behind the houses */
+		if (!(CITY && aiming)) {
+			const [rx, rz] = reach || lim,
+				x = Math.max(-rx, Math.min(rx, tg.x)),
+				z = Math.max(-rz, Math.min(rz, tg.z));
+			camera.position.x += x - tg.x;
+			camera.position.z += z - tg.z;
+			tg.x = x;
+			tg.z = z;
+		}
 		if (!CITY) tg.y = 0;
 		request("camera");
 	});
@@ -20279,7 +20286,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			camera.position.copy(controls.target).add(off);
 			camera.lookAt(controls.target);
 			camera.updateMatrixWorld();
-			ray.setFromCamera(new THREE.Vector2(0, camera.aspect > 1 ? 0.06 : 0.16), camera);
+			ray.setFromCamera(new THREE.Vector2(0, 0.16), camera);
 			if (!ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), bendY(s.x, s.z) - s.y), at))
 				return;
 			controls.target.x += s.x - at.x;

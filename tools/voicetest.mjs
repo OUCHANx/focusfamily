@@ -164,6 +164,8 @@ await part("b", async () => {
 			for (const k of keys) {
 				await say(v, k, {s: "窓辺の席 6"});
 				await wait(1000);
+				/* a busy machine may still be sliding it in */
+				await v.p.evaluate(() => Promise.all(document.querySelector("#toast").getAnimations().map(a => a.finished.catch(() => {}))));
 				const u = await under(v);
 				if (u.length) hits[n + " " + k] = u;
 				await shot(v, `msg-${w}x${h}-${n}`);
@@ -372,6 +374,29 @@ await part("g", async () => {
 	ok("g: one number in the list of chapters", (await v.p.evaluate(() => (document.querySelector("#chapters").innerText.match(/あと/g) || []).length)) === 1, await v.text("#chapters"));
 	await shot(v, "story-360");
 	end(v, "g");
+});
+/* l: a long row of points on the narrowest phone: 「オフライン」 goes below it instead of under the buttons on the right */
+await part("l", async () => {
+	for (const [w, h] of [[320, 568], [360, 640], [390, 664]]) {
+		const v = await visitor(b, w, h, {init: save, arg: {prefs: ROOM, sessions: DONE, mycity: {items: [], inv: {}, akari: 4200, coins: 600, seeded: true, starter: true, kkGift: true, nk: 1}}, sw: "block"});
+		await v.p.goto(srv.url + "?ff-test");
+		await v.until(() => !document.querySelector("#loading") && !document.querySelector("#sessBar").hidden && !document.querySelector("#netChip").hidden, null, 120000, "own seat, no connection");
+		await wait(1200);
+		const x = await v.p.evaluate(() => {
+			const q = e => { const r = e.getBoundingClientRect(); return {id: e.id, x: r.x, y: r.y, w: r.width, h: r.height}; };
+			return {n: q(document.querySelector("#netChip")), o: [...document.querySelectorAll(".stage .tools button,#wallet,#placeChip,#b-back,.hud.tright .round")].filter(e => e.getClientRects().length).map(q)};
+		});
+		ok(`l: ${w} the chip lies on nothing`, !x.o.some(o => meet(x.n, o)) && x.n.x >= 0, x);
+		await v.tap("#netChip");
+		await wait(300);
+		ok(`l: ${w} and answers a tap`, /いまはつながっていません/.test(await v.text("#bcard")), await v.text("#bcard"));
+		await wait(500);
+		await shot(v, "net-long-" + w);
+		const g = await v.p.evaluate(() => { const c = document.querySelector("#bcard"), q = c.getBoundingClientRect(), k = c.querySelector("[data-net]").getBoundingClientRect(), w = document.querySelector("#wallet").getBoundingClientRect(); return {card: [q.top | 0, q.bottom | 0], button: k.bottom | 0, wallet: w.bottom | 0}; });
+		ok(`l: ${w} the card is whole and lies under the chips`, g.button <= g.card[1] - 4 && g.card[0] >= g.wallet, g);
+		end(v, "l " + w);
+		await v.ctx.close();
+	}
 });
 /* h: somebody else has my seat after the connection was away: a free one is taken and said at once, also while the timer runs */
 await part("h", async () => {

@@ -80,6 +80,8 @@ Native `<dialog>` uses the top layer and needs no z-index.
 - Large buttons (action row of the timer sheet): `--hit-l` 52px.
 - Phone sheets: widest `--sheet-w` 440px; they stop below the chips at the top: `--top-row` 56px (one row, landscape), `--top-rows` 84px (two rows, portrait), plus `--coach-h` 72px while the first-visit card shows.
 - Bottom bar: `--bar-h` 68px (button 56 + padding) + `env(safe-area-inset-bottom)`; panels end at `--bar-gap` 86px above the bottom.
+- Top chips on phones: the second line (points, no connection) starts at `--row2` 50px, 66px under 375 px width.
+- `--code-paper` #fff is only the paper of the camera code; a camera needs the full contrast.
 - Icons: 16 (inline with text), 20 (chips), 24 (bar and tools). 2px round stroke.
 - Buttons: small 36 (desktop only), default 44, big 52.
 - Containers: sheet ≤ 640px; floating panel ≤ 360–400px; text pages ≤ 1100px; reading text ≤ 40 Japanese characters per line.

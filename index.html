@@ -3,7 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Focusfamily</title>
+<title>Focusfamily｜みんなで集中する、勉強の町</title>
+<meta name="description" content="アバターで町の勉強部屋にすわって、みんなといっしょに集中する勉強アプリ。カメラ・マイク・登録はいりません。タイマー、勉強の記録、共通テストや定期テストの本番タイマーつき。">
+<link rel="canonical" href="https://ouchanx.github.io/focusfamily/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Focusfamily"><meta property="og:locale" content="ja_JP">
+<meta property="og:title" content="Focusfamily｜みんなで集中する、勉強の町"><meta property="og:description" content="アバターで町の勉強部屋にすわって、みんなといっしょに集中する勉強アプリ。カメラ・マイク・登録はいりません。タイマー、勉強の記録、共通テストや定期テストの本番タイマーつき。">
+<meta property="og:url" content="https://ouchanx.github.io/focusfamily/"><meta property="og:image" content="https://ouchanx.github.io/focusfamily/assets/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
 <script src="config.js" onerror="void 0"></script>
@@ -1222,6 +1228,8 @@ const dayKey=d=>{d=new Date(d);return d.getFullYear()+"-"+String(d.getMonth()+1)
 const minsOn=k=>sessions.filter(s=>dayKey(s.start)===k).reduce((a,s)=>a+s.min,0);
 const record=(o)=>{sessions.push(o);saveSessions();Presence.upload?.(o)};
 /* anonymous usage events (opt-out in settings); queued locally, sent when online */
+/* event names the first events table accepts (supabase/schema2.sql); newer names need the wider check added later */
+const EV_KNOWN=new Set(["open","start","finish","pause","solo_on","exam_start","exam_end","away","feedback_open"]);
 const track=(name,props={})=>{if(!P.ana)return;const q=store.get("evq",[]);if(q.length>500)q.splice(0,100);q.push({name,props,at:new Date().toISOString()});store.set("evq",q);Presence.flush?.()};
 
 /* ================= timer ================= */
@@ -1408,12 +1416,17 @@ const Presence={
   upload(o){const q=store.get("outbox",[]);q.push(o);store.set("outbox",q);this.flush()},
   flushing:false,
   async flush(){if(!this.online||!navigator.onLine||this.flushing)return;this.flushing=true;
-    try{const ev=store.get("evq",[]);if(ev.length){const {error}=await this.sb.from("events").insert(ev.map(e=>({tester:P.tester||"",name:e.name,props:e.props,created_at:e.at})));if(!error)store.set("evq",store.get("evq",[]).slice(ev.length))}
+    try{const ev=store.get("evq",[]);if(ev.length){const rows=ev.map(e=>({tester:P.tester||"",name:e.name,props:e.props,created_at:e.at}));let {error}=await this.sb.from("events").insert(rows);
+        /* a row the server refuses (an event name or size it does not know) must not block every later event from this device */
+        if(error&&error.code==="23514"){const ok=rows.filter(r=>EV_KNOWN.has(r.name));if(ok.length)await this.sb.from("events").insert(ok).then(()=>{},()=>{});error=null}
+        if(!error)store.set("evq",store.get("evq",[]).slice(ev.length))}
       const fq=store.get("fbq",[]);if(fq.length){const {error}=await this.sb.from("feedback").insert(fq);if(!error)store.set("fbq",[])}
       await this.flushSessions()}finally{this.flushing=false}},
   async flushSessions(){const q=store.get("outbox",[]);if(!q.length)return;
     const rows=q.map(o=>({id:o.id,started_at:new Date(o.start).toISOString(),ended_at:new Date(o.end).toISOString(),minutes:o.min,subject:(o.subjName||"").slice(0,16),category:o.cat||"other",memo:(o.memo||"").slice(0,40),mode:String(o.mode??""),pauses:o.pauses||0,paused_minutes:o.pausedMin||0,leaves:o.leaves||0,seat:o.seat??null,exam:!!o.exam}));
-    const {error}=await this.sb.from("sessions").upsert(rows,{onConflict:"user_id,id",ignoreDuplicates:true});if(!error)store.set("outbox",[])}
+    const {error}=await this.sb.from("sessions").upsert(rows,{onConflict:"user_id,id",ignoreDuplicates:true});
+    /* take out only what was sent: a session finished while this upload was running stays in the outbox */
+    if(!error){const sent=new Set(q.map(o=>o.id));store.set("outbox",store.get("outbox",[]).filter(o=>!sent.has(o.id)))}}
 };
 const SAMPLE_CC=["JP","JP","JP","JP","JP","JP","JP","JP","KR","TW","US","GB","IN","BR","FR","VN"];
 const Ambient={

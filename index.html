@@ -9934,6 +9934,7 @@ $("b-leave").onclick = whereTo;
 $("b-stand").onclick = () => (P.mine ? homeSit(false) : whereTo());
 $("b-solo").onclick = toggleSolo;
 function closeCard() {
+	Friends.answered();
 	const c = $("bcard");
 	c.hidden = true;
 	c.className = "bcard";
@@ -10088,6 +10089,7 @@ function openCard(k) {
 	}
 	const id = k === "my" ? "my" : k.startsWith("m:") ? k.slice(2) : null;
 	if (!id || (id !== "my" && !MAPS[id])) return;
+	Friends.answered();
 	$("places").hidden = true;
 	const c = $("bcard");
 	c.className = "bcard";
@@ -11464,6 +11466,13 @@ const Friends = {
 		} catch (e) {}
 	},
 	offerH: "",
+	/* the card stays due until the student closes or uses it: a town that is still being built puts every card away */
+	asked: "",
+	answered() {
+		if (this.asked === "offer") this.offerH = "";
+		if (this.asked === "here") store.set("inviter", null);
+		this.asked = "";
+	},
 	/* who came through a friend's link: first the friend request, and as soon as that friend is sitting somewhere the way there, in the same room */
 	invited1() {
 		if (
@@ -11478,9 +11487,8 @@ const Friends = {
 		)
 			return;
 		if (this.offerH) {
-			const h = this.offerH;
-			this.offerH = "";
-			this.offer(h);
+			this.asked = "offer";
+			this.offer(this.offerH);
 			return;
 		}
 		const w = store.get("inviter", null);
@@ -11491,7 +11499,7 @@ const Friends = {
 		}
 		const f = this.list.find(x => x.handle === w.h && x.state === "friend" && x.map_id);
 		if (!f || !MAPS[f.map_id] || !isOpen(f.map_id)) return;
-		store.set("inviter", null);
+		this.asked = "here";
 		const c = $("bcard");
 		c.className = "bcard mid";
 		c.hidden = false;
@@ -11499,6 +11507,7 @@ const Friends = {
 		c.innerHTML = `<button type="button" class="x" aria-label="閉じる">✕</button><h3>${esc(t("frHere", {h: "@" + f.handle, p: t(MAPS[f.map_id].name)}))}</h3><button type="button" class="btn main go">${esc(t("frHereGo"))}</button>`;
 		c.querySelector(".x").onclick = closeCard;
 		c.querySelector(".go").onclick = () => {
+			this.answered();
 			c.hidden = true;
 			this.goTo(f.map_id, f.room_id);
 		};
@@ -11521,6 +11530,7 @@ const Friends = {
 		c.innerHTML = `<button type="button" class="x" aria-label="閉じる">✕</button><h3>${esc(t("frInvitedBy", {h: "@" + h}))}</h3><p>${esc(t("frInviteGift"))}</p><button type="button" class="btn main go">${esc(t("frAddQ"))}</button>`;
 		c.querySelector(".x").onclick = closeCard;
 		c.querySelector(".go").onclick = async () => {
+			this.answered();
 			c.hidden = true;
 			await this.request(h);
 		};

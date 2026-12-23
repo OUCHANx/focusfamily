@@ -62,6 +62,8 @@ class Tapper {
 	/* where a finger would go for this element, and what is really there */
 	aim(sel) {
 		return this.p.evaluate(s => {
+			/* letters that arrive late move everything under the finger */
+			if (document.fonts.status !== "loaded") return {why: "waits for the letters"};
 			const e = [...document.querySelectorAll(s)].find(x => x.getClientRects().length),
 				r = e?.getBoundingClientRect();
 			if (!e || !r.width || getComputedStyle(e).visibility === "hidden") return {why: "is not on screen"};

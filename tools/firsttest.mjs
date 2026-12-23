@@ -21,6 +21,10 @@ const part = async (id, fn) => {
 		await fn();
 	} catch (e) {
 		ok(`part ${id}`, false, e.message);
+		for (const c of b.contexts()) {
+			for (const p of c.pages()) await p.screenshot({path: path.join(OUT, `FAILED-${id}.png`)}).catch(() => {});
+			await c.close();
+		}
 	}
 };
 const save = o => {

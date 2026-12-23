@@ -579,6 +579,15 @@ await db.exec(sqlOf('schema12.sql'));   /* a test above ran schema11.sql alone; 
   ok('a second device in another room does not disturb the first seat',[(await tick(a,{room:'obs-1',phase:'idle'})).res,(await seatOf(a)).phase],['elsewhere','focus']);
   {const f=await mk('えふ');let r;for(let i=0;i<61;i++)r=await enter(f,{map:i%2?'obs':'wa'});ok('60 changes of room an hour',[r.res,await one(f.u,`select claim_seat('cafe-1',9,false,'','#112233')`)],['limit','limit'])}
 
+  /* a second screen of the same account walks into a room without asking for a seat: a session keeps its seat, an idle seat is given back as before */
+  {const g=await mk('じい'),keep=async()=>(({room_id,seat,phase,live})=>[room_id,seat,phase,live])(await seatOf(g));await enter(g,{map:'wa',seat:7});await tick(g,{room:'wa-1',phase:'focus',ago:0,left:1500});await wait(g,20);
+    ok('walking in without a seat leaves the seat of a running session alone: same room, other place',[await enter(g,{map:'wa'}),await enter(g,{map:'wa',n:2}),await enter(g,{map:'obs'}),await keep()],[...Array(3).fill({res:'elsewhere',room:'wa-1'}),['wa-1',7,'focus',true]]);
+    await tick(g,{room:'wa-1',phase:'break',left:300});ok('…also during a break',[(await enter(g,{map:'obs'})).res,await keep()],['elsewhere',['wa-1',7,'break',true]]);
+    ok('…a seat that is asked for: the session moves there',[(({res,room,seat})=>[res,room,seat])(await enter(g,{map:'wa',seat:9})),await keep()],[['ok','wa-1',9],['wa-1',9,'break',true]]);
+    ok('tick from another room says where the seat is',(({res,room,seat})=>[res,room,seat])(await tick(g,{room:'obs-1'})),['elsewhere','wa-1',9]);
+    await tick(g,{room:'wa-1',phase:'idle'});ok('…an idle seat is given back',[(await enter(g,{map:'obs'})).res,await seatOf(g)],['ok',undefined]);
+    ok('…somebody who only stands elsewhere has no seat in the answer',(({res,seat})=>[res,seat])(await tick(g,{room:'wa-1'})),['elsewhere',undefined]);await db.query('delete from auth.users where id=$1',[g.u]);await db.query(`delete from room_days where map_id='wa'`)}
+
   /* card, gift, block: by the token of the room */
   t=await tick(b,{room:'cafe-1',rev:0});const ta=t.people.find(p=>p.seat===3).t;await as(a.u,`select set_profile('医者になる',3,12.5,20)`);
   ok('card',await call(b,'seat_card',{tok:ta}),{t:ta,cc:'JP',name:'えい',asked:false,color:'#112233',dream:'医者になる',hours:12.5,music:'',nsess:20,friend:true,handle:a.h,streak:3});

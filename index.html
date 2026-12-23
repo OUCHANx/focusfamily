@@ -2288,6 +2288,16 @@ img.ic{
 	flex-wrap:wrap;
 	justify-content:flex-end
 }
+/* phones: a request has its buttons below the name */
+@media (max-width:559.98px){
+	.fr .f.ask{
+		grid-template-columns:auto 1fr
+	}
+	.fr .f.ask .acts2{
+		grid-column:1/-1;
+		justify-content:flex-start
+	}
+}
 .fr .frtabs{
 	margin:0 0 var(--space-2)
 }
@@ -2918,6 +2928,7 @@ img.ic{
 	flex:1 1 auto;
 	min-height:calc(2*var(--hit));
 	display:grid;
+	grid-auto-rows:max-content;
 	align-content:start
 }
 .chatp .ch-list li{
@@ -2934,6 +2945,19 @@ img.ic{
 }
 .chatp .ch-list li b{
 	white-space:nowrap
+}
+/* a long name with a long line: the name above the words, so that neither is squeezed */
+@media (max-width:559.98px){
+	.chatp .ch-list li.long{
+		grid-template-columns:1fr auto;
+		row-gap:0
+	}
+	.chatp .ch-list li.long>span{
+		grid-area:2/1
+	}
+	.chatp .ch-list li.long .ch-more{
+		grid-area:1/2/3/3
+	}
 }
 .chatp .ch-list li.me b{
 	color:var(--lamp-deep)
@@ -4934,8 +4958,37 @@ input:disabled,select:disabled,textarea:disabled{
 .net-still:empty{
 	display:none
 }
+.net-row{
+	flex:none
+}
+@media (min-height:500px){
+	.chatp .net-row{
+		display:grid
+	}
+}
 .bcard .net-go{
 	margin-top:var(--space-2)
+}
+/* a phone on its side: the result stands beside the button, so the button never leaves the card */
+@media (max-height:499.98px){
+	.net-row{
+		display:flex;
+		align-items:center;
+		gap:var(--space-3);
+		margin-top:var(--space-2)
+	}
+	.net-row .net-go{
+		order:-1;
+		flex:none;
+		margin-top:0
+	}
+	.net-row .net-still{
+		margin:0;
+		line-height:var(--lh-tight)
+	}
+	.stage .bcard.mid:has(.net-row){
+		width:min(480px,calc(100% - 24px))
+	}
 }
 /* camera button: what it is, and small the view it shows now */
 #b-cam span{
@@ -9093,7 +9146,7 @@ const Slot = {
 /* one message at a time: a new one replaces the old. While a session runs, only messages about it and answers to the student's own tap appear; the others wait until it is over */
 const Toast = {
 	ABOUT: new Set(
-		"m_start m_again m_pause m_pauseOver m_pauseOver0 m_break m_done m_short m_breakEnd m_back m_recover m_awayGo m_exam m_examEnd m_examStop m_moveExam m_homeBusy m_strictEnd m_strictEnd0 examNext coachDone hm_stoodRec hm_stood0 m_seatMoved m_seatMovedOn m_seatGone m_seatGoneOn m_soloNo m_roomMoved m_elsewhere2 m_clock".split(
+		"m_start m_again m_pause m_pauseOver m_pauseOver0 m_break m_done m_short m_breakEnd m_back m_recover m_awayGo m_exam m_examEnd m_examStop m_moveExam m_homeBusy m_strictEnd m_strictEnd0 examNext coachDone hm_stoodRec hm_stood0 m_seatMoved m_seatMovedOn m_seatGoneOn m_soloNo m_roomMoved m_elsewhere2 m_clock".split(
 			" "
 		)
 	),
@@ -10144,6 +10197,7 @@ Object.assign(I18N.ja, {
 	m_moveLimit: "部屋をたくさん移ったので、少しのあいだ、ほかの人は見えません。",
 	m_clock: "この端末の時計が変わったので、タイマーを合わせました。",
 	m_boostLate: "友だちといっしょに集中した分、あかりを{n}たしました。",
+	chBlockLater: "通信がとどかなかったので、つながりしだいブロックします。",
 	seatTaken: "使用中です。"
 });
 const SUPABASE_JS = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm",
@@ -10250,7 +10304,10 @@ const Old = {
 	},
 	async tick(x) {
 		const out = {res: "ok", old: true};
-		if (!x.room) return out;
+		if (!x.room) {
+			if (Presence.fails) await this.counts(); /* is the connection back? Only an answer can tell */
+			return out;
+		}
 		if (x.phase) {
 			const r = await Presence.call("heartbeat", {
 				p_phase: {exam: "focus", paused: "break", wait: "idle"}[x.phase] || x.phase,
@@ -10344,13 +10401,13 @@ const Presence = {
 	oldAt: -1e9 /* when it was asked last */,
 	room: null /* the room the server has let us into, for example "cafe-1" */,
 	seat0: -1 /* the seat the server keeps for us */,
+	held: false /* this page has asked for a seat and not given it back: only such a seat is given back from here */,
 	rev: 0,
 	offset: null /* server clock minus the clock of this device */,
 	away: false /* the same account is in use on another screen: wait for the student's tap */,
 	limited: 0,
 	cnt: {},
 	rc: {},
-	today: {},
 	nick: null /* the name the others see while a new one is being typed */,
 	name() {
 		return this.nick ?? (P.nick || t("defName"));
@@ -10587,6 +10644,7 @@ const Presence = {
 			if (first) await this.connect();
 			if (!P.chatOff) await Chat.sendAge();
 			await Chat.sendOff();
+			await Chat.sendBlocks();
 			again = await this.sync();
 			const p = performance.now();
 			if (P.city && p - this.cntAt > 55e3) await this.readCounts();
@@ -10639,7 +10697,6 @@ const Presence = {
 			/* nobody can be counted from here now */
 			this.cnt = {};
 			this.rc = {};
-			this.today = {};
 			changed();
 		}
 		Net.render();
@@ -10699,6 +10756,11 @@ const Presence = {
 	async sync() {
 		const map = this.want();
 		for (let i = 0; i < 2; i++) {
+			if ((this.held || this.seat0 >= 0) && (P.seat < 0 || !map) && !this.away) {
+				await this.call("leave_seat");
+				this.seat0 = -1;
+				this.held = false;
+			}
 			const inRoom = map && this.room?.startsWith(map + "-");
 			if (map && !this.away && Date.now() > this.limited) {
 				const seatOff = P.seat >= 0 && P.seat !== this.seat0 && performance.now() - this.noSeatAt > 55e3;
@@ -10707,29 +10769,32 @@ const Presence = {
 					continue;
 				}
 			}
-			if (this.seat0 >= 0 && (P.seat < 0 || !map) && !this.away) {
-				await this.call("leave_seat");
-				this.seat0 = -1;
-			}
+			break;
 		}
 		return this.tick(map);
 	},
 	async enter(map, same) {
 		const seat = P.seat,
 			solo = !!P.solo,
-			pick = (P.roomPick || {})[map] || null,
-			a = await this.api("enter", {
-				map,
-				same: same ? this.room : null,
-				n: pick,
-				seat: seat >= 0 ? seat : null,
-				solo: seat >= 0 && solo,
-				name: this.name(),
-				color: P.color
-			});
+			pick = (P.roomPick || {})[map] || null;
+		if (seat >= 0) this.held = true; /* also when the answer gets lost */
+		const a = await this.api("enter", {
+			map,
+			same: same ? this.room : null,
+			n: pick,
+			seat: seat >= 0 ? seat : null,
+			solo: seat >= 0 && solo,
+			name: this.name(),
+			color: P.color
+		});
 		if (a.res === "not_signed_in") {
 			this.signed = false;
 			throw new Error(a.res);
+		}
+		/* a session of the same account runs on another screen: walking in here leaves its seat alone */
+		if (a.res === "elsewhere") {
+			this.stepBack();
+			return true;
 		}
 		if (a.res !== "ok") {
 			this.limited = Date.now() + (a.res === "limit" ? 5 : 60) * 60e3;
@@ -10748,6 +10813,7 @@ const Presence = {
 		this.rev = 0;
 		if (this.seat0 < 0) this.profSent = "";
 		this.seat0 = a.seat ?? -1;
+		if (seat >= 0) this.held = this.seat0 >= 0;
 		if (this.want() !== map || P.seat !== seat) return false; /* the student has walked on meanwhile */
 		if (a.note && pick) {
 			P.roomPick[map] = 0;
@@ -10799,8 +10865,14 @@ const Presence = {
 			solo = own ? !!P.solo : null,
 			from = performance.now(),
 			satN = this.satN;
-		/* in the town the numbers matter; gifts and requests every second time */
-		if (!inRoom && performance.now() - this.tickAt < 110e3 && this.offset != null) {
+		/* in the town the numbers matter; gifts and requests every second time. After a call without an answer always: only an answer shows that the connection is back */
+		if (
+			!inRoom &&
+			!this.fails &&
+			!this.lost &&
+			performance.now() - this.tickAt < 110e3 &&
+			this.offset != null
+		) {
 			if (!map) this.drop();
 			return false;
 		}
@@ -10840,18 +10912,14 @@ const Presence = {
 		}
 		/* the seat was changed on another screen of the same account */
 		const seat1 = a.seat ?? -1;
-		if (a.res === "elsewhere" || (seat1 >= 0 && seat1 !== this.seat0)) {
-			this.away = true;
+		if (a.res === "elsewhere" && seat1 < 0 && P.seat >= 0 && S.phase !== "idle") {
+			/* the other screen only stands in a room: the session here takes its seat again */
 			this.room = null;
 			this.seat0 = -1;
-			this.drop();
-			if (S.phase === "idle") {
-				P.seat = sel = -1;
-				P.solo = false;
-				Map3D.setEye?.(false);
-			}
-			msg(P.seat < 0 ? "m_elsewhere" : "m_elsewhere2");
-			changed();
+			return this.once();
+		}
+		if (a.res === "elsewhere" || (seat1 >= 0 && seat1 !== this.seat0)) {
+			this.stepBack();
 			return false;
 		}
 		this.apply(a);
@@ -10875,11 +10943,38 @@ const Presence = {
 		this.redo = 0;
 		return false;
 	},
+	/* the same account is in use on another screen: this one waits for the student's tap */
+	stepBack() {
+		this.away = true;
+		this.held = false;
+		this.room = null;
+		this.seat0 = -1;
+		this.drop();
+		if (S.phase === "idle") {
+			P.seat = sel = -1;
+			P.solo = false;
+			Map3D.setEye?.(false);
+		}
+		msg(P.seat < 0 ? "m_elsewhere" : "m_elsewhere2");
+		changed();
+	},
 	/* going round again is meant for a single correction, not for a loop */
 	once() {
 		return ++this.redo < 4;
 	},
 	/* ---------- the people of the room ---------- */
+	/* somebody who is blocked, by either side: only that the seat is taken */
+	veil: seat => ({
+		id: "h" + seat,
+		seat,
+		hidden: true,
+		name: "",
+		color: "",
+		phase: "idle",
+		task: "",
+		since: 0,
+		until: 0
+	}),
 	UI: {exam: "focus", paused: "break", wait: "idle"},
 	apply(a) {
 		const was = [...this.peers.values()],
@@ -10894,18 +10989,8 @@ const Presence = {
 		for (const p of a.people || [])
 			this.peers.set(
 				p.seat,
-				p.hidden
-					? {
-							id: "h" + p.seat,
-							seat: p.seat,
-							hidden: true,
-							name: "",
-							color: "",
-							phase: "idle",
-							task: "",
-							since: 0,
-							until: 0
-						}
+				p.hidden || Chat.isShut(p.t)
+					? this.veil(p.seat)
 					: {
 							id: p.t,
 							name: p.name || "",
@@ -10937,6 +11022,10 @@ const Presence = {
 	},
 	fresh() {
 		return Date.now() - this.okAt < 150e3;
+	},
+	/* how many people are there is not known: in other places as soon as the connection is gone, in the own room after 4 minutes */
+	blind(room) {
+		return this.cfg && this.lost && (!room || now() - this.lostAt > 240e3);
 	},
 	/* between two calls people stand up by their own planned end (+2 min); without a connection those who sent no plan leave after a while */
 	expire() {
@@ -11021,8 +11110,6 @@ const Presence = {
 		this.cntAt = performance.now();
 		this.cnt = {...Object.fromEntries(ROOMS.map(r => [r, 0])), ...(a.maps || {})};
 		this.rc = a.rooms || {};
-		this.today = a.today || {};
-		this.live = {focus: a.focus || 0, wait: a.wait || 0};
 		changedFar();
 	},
 	/* records: kept locally first, sent when online (offline-safe outbox) */
@@ -11140,13 +11227,17 @@ const Net = {
 		this.was = lost;
 		Float.later();
 	},
+	/* what the last try gave, and the button */
+	again() {
+		return `<div class="net-row">${this.still()}${this.btn(true)}</div>`;
+	},
 	card() {
 		const c = $("bcard");
 		for (const id of ["places", "drawer", "friends"]) $(id).hidden = true;
 		c.className = "bcard mid";
 		c.dataset.k = "net";
 		c.hidden = false;
-		c.innerHTML = `<button type="button" class="x" aria-label="閉じる">✕</button><h3>${esc(t(Presence.busyNet ? "netFull" : "netT"))}</h3><p>${esc(t(Presence.busyNet ? "netFullWhy" : "netWhy"))}</p>${this.still()}${this.btn(true)}`;
+		c.innerHTML = `<button type="button" class="x" aria-label="閉じる">✕</button><h3>${esc(t(Presence.busyNet ? "netFull" : "netT"))}</h3><p>${esc(t(Presence.busyNet ? "netFullWhy" : "netWhy"))}</p>${this.again()}`;
 		c.querySelector(".x").onclick = closeCard;
 	}
 };
@@ -11618,17 +11709,23 @@ const who = id => {
 	if (id === P.map && !P.city && !P.mine) {
 		const all = occ.filter(Boolean),
 			s = all.filter(p => p.kind === "sample").length;
-		return {r: all.length - s, s};
+		return Presence.blind(true) ? {r: 0, s, off: true} : {r: all.length - s, s};
 	}
 	const r = Presence.cnt?.[id] || 0;
-	return {r, s: Ambient.shown(id, r)};
+	return {r, s: Ambient.shown(id, r), off: Presence.blind()};
 };
-const whoTown = () => ROOMS.map(who).reduce((a, x) => ({r: a.r + x.r, s: a.s + x.s}), {r: 0, s: 0});
+const whoTown = () =>
+	ROOMS.map(who).reduce((a, x) => ({r: a.r + x.r, s: a.s + x.s, off: a.off || x.off}), {
+		r: 0,
+		s: 0,
+		off: false
+	});
 Object.assign(I18N.ja, {
 	whoReal: "いま{r}人",
 	whoBoth: "いま{r}人・見本{s}人",
 	whoSample: "見本の人 {s}人",
-	whoNone: "いまはだれもいません"
+	whoNone: "いまはだれもいません",
+	whoOff: "人数は、つながると出ます"
 });
 /* Japanese has no spaces to break at: each part stays whole and the line breaks between the parts */
 const phrases = (s, at = /(?<=、)/) =>
@@ -11638,7 +11735,8 @@ const phrases = (s, at = /(?<=、)/) =>
 		.join("");
 /* the mark every sample person carries, wherever a name is shown */
 const smpMark = () => `<span class="smp">${esc(t("sample"))}</span>`;
-const whoText = x => t(x.r ? (x.s ? "whoBoth" : "whoReal") : x.s ? "whoSample" : "whoNone", x);
+const whoText = x =>
+	t(x.r ? (x.s ? "whoBoth" : "whoReal") : x.s ? "whoSample" : x.off ? "whoOff" : "whoNone", x);
 const whoLine = x => `<p class="live${x.r ? "" : " none"}">${x.r ? "● " : ""}${esc(whoText(x))}</p>`;
 /* tapping a building (or walking into it) asks first, and plays that building's music */
 function openCard(k) {
@@ -12779,7 +12877,9 @@ const Chat = {
 	},
 	setScope(x, srv = "new") {
 		this.place();
-		this.scope = x;
+		this.scope = this.shut.length
+			? null
+			: x; /* nobody can be written to until the server knows of the block */
 		if (srv !== this.srv) store.set("chatsrv", (this.srv = srv));
 	},
 	/* news now: the next call brings the lines and the readers */
@@ -12832,6 +12932,27 @@ const Chat = {
 		this.render();
 		this.recheck();
 		if (!this.open) Presence.push(0);
+	},
+	/* blocks the server has not taken yet: {id, handle, t, n}. They count here at once and are sent again with every round */
+	shut: store.get("blockq", []),
+	isShut(t, handle) {
+		return this.shut.some(q => (t && (q.t === t || q.u === t)) || (handle && q.handle === handle));
+	},
+	async sendBlocks() {
+		for (const q of [...this.shut]) {
+			let r = null;
+			try {
+				r = await Presence.api("block", q);
+			} catch (e) {
+				if (!/^(PGRST\d+|[0-9A-Z]{5})$/.test(e.code || "")) return; /* no answer: with the next round */
+				if (++q.n >= 5) r = "error"; /* the server is there but could not do it, five times */
+			}
+			if (r) this.shut = this.shut.filter(x => x !== q);
+			store.set("blockq", this.shut);
+			if (r) this.scopeAt = 0;
+			if (r === "ok") Friends.refresh();
+			else if (r) msg("fr_error");
+		}
 	},
 	/* the server keeps only "13 or over: yes/no" (schema9.sql); the birth month itself stays on this device */
 	ageSent: "",
@@ -12889,6 +13010,7 @@ const Chat = {
 			const news = rows.filter(
 				r =>
 					!(P.chatHide || []).includes(r.id) &&
+					!(!r.mine && this.isShut(r.t || r.user_id, r.handle)) &&
 					!this.list.some(x => x.id === r.id) &&
 					(r.kind !== "stamp" || STAMPS[r.body])
 			);
@@ -12902,7 +13024,8 @@ const Chat = {
 	line(r) {
 		const who = r.mine ? t("you") : this.who(r) || t("chSomeone");
 		const body = r.kind === "stamp" ? `<span class="ch-stamp">${stampHtml(r.body)}</span>` : esc(r.body);
-		return `<li class="${r.mine ? "me" : ""}"><b>${esc(who)}</b><span>${body}</span>${r.mine ? "" : `<button type="button" class="ch-more" data-rep="${r.id}" aria-label="${esc(t("chReportAria", {n: this.san(r)}))}">…</button>`}</li>`;
+		const long = r.kind === "stamp" ? who.length > 8 : who.length + r.body.length > 16;
+		return `<li class="${r.mine ? "me" : ""}${long ? " long" : ""}"><b>${esc(who)}</b><span>${body}</span>${r.mine ? "" : `<button type="button" class="ch-more" data-rep="${r.id}" aria-label="${esc(t("chReportAria", {n: this.san(r)}))}">…</button>`}</li>`;
 	},
 	/* the panel is built once per state; afterwards only what changed is painted, so words being typed are never lost */
 	view: "",
@@ -12929,7 +13052,7 @@ const Chat = {
 			el.innerHTML =
 				head +
 				(Presence.lost
-					? `<p class="note">${esc(t("chOffline"))}</p>${Net.still()}${Net.btn(true)}`
+					? `<p class="note">${esc(t("chOffline"))}</p>${Net.again()}`
 					: `<p class="note">${esc(t("frLoading"))}</p>`);
 		else if (view === "off")
 			el.innerHTML =
@@ -13043,21 +13166,26 @@ const Chat = {
 		}
 	},
 	async send(kind, body) {
-		const go = async () =>
-			(
-				await (kind === "text"
-					? Presence.sb.rpc("send_room_text", {
-							p_room: Presence.room,
-							p_body: body,
-							p_to: this.scope?.to || []
-						})
-					: Presence.sb.rpc("send_room_message", {p_room: Presence.room, p_kind: kind, p_body: body}))
-			).data;
+		/* the people the panel names, and the room, at the moment of the tap: whatever is read while this waits adds nobody. When none of them is left the
+		   server says so and the words stay in the field */
+		const to = [...(this.scope?.to || [])],
+			room = Presence.room,
+			go = async () =>
+				(
+					await (kind === "text"
+						? Presence.sb.rpc("send_room_text", {
+								p_room: room,
+								p_body: body,
+								p_to: to
+							})
+						: Presence.sb.rpc("send_room_message", {p_room: Presence.room, p_kind: kind, p_body: body}))
+				).data;
 		/* the server takes messages only from somebody it has just heard from */
 		if (!Presence.fresh() || Date.now() - Presence.okAt > 80e3) await Presence.step();
 		this.say("");
 		let r = await go();
-		if (r === "not_seated") {
+		/* one round finds out that the seat is gone, the next one takes it again */
+		for (let i = 0; i < 2 && r === "not_seated"; i++) {
 			await Presence.step();
 			r = await go();
 		}
@@ -13101,10 +13229,17 @@ const Chat = {
 		this.list = this.list.filter(x => x.id !== id);
 		if (block && (r.handle || !Presence.old)) {
 			const b = await Presence.api("block", r).catch(() => null);
+			if (!b) {
+				this.shut.push({id: r.id, handle: r.handle || "", t: r.t || "", u: r.user_id || "", n: 0});
+				store.set("blockq", this.shut);
+				for (const [k, p] of Presence.peers)
+					if (this.isShut(p.id)) Presence.peers.set(k, {...Presence.veil(p.seat), ts: Date.now()});
+				changedFar();
+			}
 			this.forget(r.handle, r.t);
 			Friends.refresh();
 			if (b !== "ok") {
-				msg("fr_error");
+				msg(b ? "fr_error" : "chBlockLater");
 				return;
 			}
 		}
@@ -13554,7 +13689,7 @@ const Friends = {
 				this.handle
 					? `<div class="me"><div class="row"><button type="button" class="sb" data-a="copy">${esc(t("frCopy"))}</button></div>${Invite.box(this.link())}</div>`
 					: ""
-			}<p class="note">${esc(t("frOff"))}</p>${Net.still()}${Net.btn(true)}`;
+			}<p class="note">${esc(t("frOff"))}</p>${Net.again()}`;
 			return;
 		}
 		if (this.ready && this.tab === "gr") {
@@ -13570,7 +13705,7 @@ const Friends = {
 				? `${PLACE_EM[f.map_id] || "📍"} ${t(MAPS[f.map_id]?.name || "mapCity")} · ${f.phase === "focus" ? t("frFocusing", {m: f.since ? Math.max(1, Math.floor((now() - Date.parse(f.since)) / 60e3)) : 0}) : t("frThere")}`
 				: t("frOffline2");
 		const row = (f, acts) =>
-			`<div class="f"><i style="background:${esc(f.color || "#888")}"></i><span><b>${esc(f.name || "?")}${flagOf(f.country) ? " " + flagOf(f.country) : ""}</b> <small>@${esc(f.handle)}</small>${f.state === "friend" ? `<small class="${f.map_id ? "on" : ""}">${esc(where(f))}</small>` : ""}</span><span class="acts2">${acts}</span></div>`;
+			`<div class="f${f.state === "received" ? " ask" : ""}"><i style="background:${esc(f.color || "#888")}"></i><span><b>${esc(f.name || "?")}${flagOf(f.country) ? " " + flagOf(f.country) : ""}</b> <small>@${esc(f.handle)}</small>${f.state === "friend" ? `<small class="${f.map_id ? "on" : ""}">${esc(where(f))}</small>` : ""}</span><span class="acts2">${acts}</span></div>`;
 		const rec = this.list.filter(f => f.state === "received"),
 			fr = this.list.filter(f => f.state === "friend"),
 			sent = this.list.filter(f => f.state === "sent");
@@ -15516,7 +15651,8 @@ const farLook = () =>
 				]
 		),
 		P.city ? ROOMS.map(id => (Presence.cnt?.[id] || 0) + Ambient.estimate(id)) : 0,
-		Friends.ids?.size
+		Friends.ids?.size,
+		Presence.blind(true)
 	]);
 function changedFar() {
 	seating();

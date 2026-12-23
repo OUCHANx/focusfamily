@@ -282,7 +282,7 @@ end $$;
 -- 部屋に入って、席もいっしょに取る。
 --   p_n: 部屋の番号（なし=おまかせ。同じ場所にもういるときはその部屋）/ p_seat: 座りたい席（なし=立ったまま入る）
 -- 席をたのんだ人には、かならず席を用意する: その部屋に座れる席がなければ（ひとり札で空けてある席ばかりのときも）次の部屋、なければ新しい部屋。
--- 返すもの: res 'ok' | 'not_signed_in' | 'unknown_map' | 'limit'、room、n、seat（座れたときだけ）、solo、
+-- 返すもの: res 'ok' | 'not_signed_in' | 'unknown_map' | 'limit' | 'elsewhere'（席をたのまず、同じ人の集中・休けいが別の画面で続いている。何も書かない）、room、n、seat（座れたときだけ）、solo、
 --   moved（たのんだ席に座れなくて、次の空いている席に座った）、note 'full' | 'too_far'（番号の部屋に入れず、おまかせにした）
 create or replace function public.enter_room(p_map text, p_n int default null, p_seat int default null, p_solo boolean default false,
   p_name text default null, p_color text default null) returns jsonb
@@ -291,6 +291,11 @@ declare uid uuid := auth.uid(); rid text; note text; s int; r text; mv boolean :
 begin
   if uid is null then return jsonb_build_object('res', 'not_signed_in'); end if;
   if not exists (select 1 from maps where id = p_map) then return jsonb_build_object('res', 'unknown_map'); end if;
+  -- 立ったまま入るだけなら、同じ人が別の画面で集中・休けいしている席はそのまま残す（席をたのんだときは、その席に移る）
+  if not sit then
+    select room_id into rid from seat_claims where user_id = uid and phase <> 'idle' and expires_at > now();
+    if found then return jsonb_build_object('res', 'elsewhere', 'room', rid); end if;
+  end if;
   for i in 1..8 loop
     -- 待っているあいだに部屋がうまったら、選び直す。2回目からは場所ごとに1人ずつ（同時に来たクラス全員が席に着けるように）。
     -- 部屋の順番待ちは、下のかたまりを取り消すと放される。だから、いつも「場所 → 部屋」の順に待つ
@@ -412,7 +417,7 @@ $$;
 --   p_scope true=文字がだれに届くかも返す（チャットを開いているとき）
 -- 返すもの（空のものは入れない）:
 --   now サーバーの時刻（ミリ秒）/ gifts 新しい贈り物 / req 返事を待っている友だち申請の数
---   res 'ok' / 'no_seat'（部屋にはいるが座っていない）/ 'no_room'（入り直しが必要）/ 'elsewhere'（同じ人が別の部屋にいる。何も書かない）
+--   res 'ok' / 'no_seat'（部屋にはいるが座っていない）/ 'no_room'（入り直しが必要）/ 'elsewhere'（同じ人が別の部屋にいる。何も書かない。そこで座っていれば seat も）
 --   room, seat, solo, rev, all（true=全員分。手元の一覧を入れかえる）, seats 自分以外が座っている席の番号の全部, people 変わった人だけ, chat 新しい発言,
 --   scope 文字を送れるか・だれに届くか（schema11.sql の chat_scope の答えをそのまま）
 drop function if exists public.tick(text, bigint, bigint, bigint, text, text, int, int, boolean, text, text, text); -- p_scope のない形が残っていると、どちらを呼ぶか決まらない
@@ -434,7 +439,8 @@ begin
   select room_id into here from seat_claims where user_id = uid and expires_at > now();
   if here is null then select room_id into here from room_now where user_id = uid and at > now() - interval '3 hours'; end if;
   if here is null then return jsonb_strip_nulls(out || jsonb_build_object('res', 'no_room')); end if;
-  if here <> p_room then return jsonb_strip_nulls(out || jsonb_build_object('res', 'elsewhere', 'room', here)); end if;
+  if here <> p_room then return jsonb_strip_nulls(out || jsonb_build_object('res', 'elsewhere', 'room', here,
+    'seat', (select seat from seat_claims where user_id = uid and expires_at > now()))); end if;
   perform _here(uid, here);
 
   -- 時間切れでも、まだ片付けられていない自分の席はそのまま使える（別の部屋に残った古い席は使わない）

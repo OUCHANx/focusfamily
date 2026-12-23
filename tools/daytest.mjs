@@ -183,7 +183,7 @@ if (on("c")) {
 	/* 23:50 to 00:15, still Sunday: the goal of 30 is reached, the goal comes with this card */
 	r = await v.study("2026-12-13T23:50", 25, "2026-12-14T00:15", "b");
 	await v.shot("goal-reached");
-	ok("c: the stamp and the word that it is enough", /きょうの目標、達成！/.test(r) && /もう十分です/.test(r) && (await v.has("#reward .stamp")), r);
+	ok("c: the stamp and, at a quarter past midnight, the word to rest", /きょうの目標、達成！/.test(r) && /きりのいいところで休みましょう/.test(r) && (await v.has("#reward .stamp")), r);
 	ok("c: the task is paid with the card", !/1回集中する \+5/.test(r) && /今日の目標まで集中する \+10/.test(r), r);
 	const more = (await v.get("days"))["2026-12-13"].m === "subject" ? 5 : 0;
 	ok("c: and stand in the points", (await ak()) === 140 + 35 + 10 + more, await ak());
@@ -501,17 +501,17 @@ if (on("i")) {
 	let r = await v.study("2026-12-23T15:00", 25, "2026-12-23T15:25");
 	ok("i: in the afternoon, goal open: nothing about tomorrow", !/あした/.test(r), r);
 	r = await v.study("2026-12-23T19:30", 25, "2026-12-23T19:55");
-	ok("i: the goal is reached: one line about tomorrow, one link", /あしたも来ると、今週4日目です。/.test(r) && /あしたの同じ時間に予定を入れる/.test(r) && !/マイホームで使う/.test(r), r);
+	ok("i: the goal is reached: the word that it is enough, one line about tomorrow, one link", /もう十分です/.test(r) && /あしたも来ると、今週4日目です。/.test(r) && /あしたの同じ時間に予定を入れる/.test(r) && !/マイホームで使う/.test(r), r);
 	await fits(v, "#reward", "tomorrow");
 	const [dl] = await Promise.all([v.p.waitForEvent("download", {timeout: 8000}), v.tap("#rwPlan")]),
 		text = fs.readFileSync(await dl.path(), "utf8");
-	ok("i: the file: tomorrow at the same time, in local time, 25 minutes", /\.ics$/.test(dl.suggestedFilename()) && /DTSTART:20261224T193000\r\nDTEND:20261224T195500\r\n/.test(text) && /SUMMARY:Focusfamilyで勉強（英語・25分）/.test(text.replace(/\r\n /g, "")), dl.suggestedFilename() + text);
+	ok("i: the file: tomorrow at the same time, in local time, 25 minutes", dl.suggestedFilename() === "Focusfamily-2026-12-24.ics" && /DTSTART:20261224T193000\r\nDTEND:20261224T195500\r\n/.test(text) && /SUMMARY:Focusfamilyで勉強（英語・25分）/.test(text.replace(/\r\n /g, "")), dl.suggestedFilename() + text);
 	await wait(300);
 	ok("i: it says what was saved", /19:30の予定が入ります/.test(await v.text("#reward")), await v.text("#reward"));
 	r = await v.study("2026-12-23T20:30", 25, "2026-12-23T20:55");
 	ok("i: the plan is offered once a day, the line stays", /今週4日目/.test(r) && !/予定を入れる/.test(r), r);
 	r = await v.study("2026-12-24T22:50", 35, "2026-12-24T23:25");
-	ok("i: after a late start no plan for the same hour; four days: the aim is near", /今週の目安の5日にとどきます/.test(r) && !/予定を入れる/.test(r), r);
+	ok("i: after a late start no plan for the same hour; four days: the aim is near", /今週の目安の5日です/.test(r) && !/予定を入れる/.test(r), r);
 	r = await v.study("2026-12-25T21:00", 35, "2026-12-25T21:35");
 	ok("i: five days: a day off is fine", /あしたはお休みでも大丈夫です/.test(r), r);
 	r = await v.study("2026-12-27T21:00", 35, "2026-12-27T21:35");

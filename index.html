@@ -713,7 +713,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 	position:relative;
 	width:72px;
 	height:72px;
-	margin:-6px auto 6px;
+	margin:var(--space-1) auto var(--space-4);
 	border-radius:50%;
 	background:radial-gradient(circle,#fff3d6 0 14%,rgba(255,196,107,.55) 30%,rgba(255,154,74,0) 68%);
 	animation:glowOn 1.4s ease-out both
@@ -724,9 +724,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 	user-select:none
 }
 .reward .rfx-rays{
-	inset:-22px;
-	width:116px;
-	height:116px;
+	inset:-12px;
+	width:96px;
+	height:96px;
 	opacity:.85;
 	animation:rwSpin 14s linear infinite
 }
@@ -4047,16 +4047,10 @@ dialog.cc .ccw>div{
 	height:100%;
 	background:var(--lamp2)
 }
-@media(max-width:360px){
-	nav{
-		-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);
-		mask-image:linear-gradient(90deg,#000 85%,transparent)
-	}
-	nav a{
-		padding:0 10px
-	}
-}
 @media(max-width:380px){
+	nav a{
+		padding:0 var(--space-2)
+	}
 	.stage .toast{
 		top:auto;
 		bottom:calc(var(--bar-gap) - 6px);
@@ -5763,6 +5757,46 @@ dialog.shopd[open]{
 }
 .stage.sheet-open #prof,.stage.sheet-open #chatP,.stage.sheet-open #spkP,.stage.sheet-open #hudL,.stage.sheet-open .tools,.stage.sheet-open #mini,.stage.sheet-open #hint{
 	visibility:hidden
+}
+/* ---- a running, folded timer keeps the right corner: the small map of the town, and on phones もちもの in My Home, step to the left corner ---- */
+.stage:has(#hudL.min:not([hidden])) .mini{
+	left:var(--space-3);
+	right:auto
+}
+@media (max-width:600px){
+	.stage:has(#hudL.min:not([hidden])) #myBar{
+		left:var(--space-3);
+		transform:none
+	}
+	/* the buttons of a chosen thing use the whole width; もちもの and the folded timer step back until it stands */
+	.stage .mybar.act{
+		left:var(--space-3);
+		right:var(--space-3);
+		transform:none;
+		flex-wrap:wrap!important
+	}
+	.stage .mybar.act .btn{
+		white-space:nowrap
+	}
+	.stage .mybar.act:has([data-a=stash]) .lbl{
+		flex:0 0 100%;
+		text-align:center
+	}
+	.stage:has(#myAct:not([hidden])) #myBar,.stage:has(#myAct:not([hidden])) .hudL.min{
+		display:none
+	}
+}
+@media (max-width:350px){
+	.stage .hudL.hudL.min #timer:not([hidden]){
+		gap:var(--space-1);
+		padding:var(--space-1) var(--space-2)
+	}
+	.stage .hudL.hudL.min .clock{
+		font-size:var(--fs-5)!important
+	}
+	.stage .mybar.act .btn{
+		padding:0 var(--space-2)
+	}
 }
 /* ---- phones (up to 600px wide or lower than 500px): the timer panel is a bottom sheet. Timer first, seat second; the action row (はじめる) is pinned at the sheet's bottom edge and never scrolls away. JS (PHONE) moves the action row and the seat card to match. ---- */
 @media (max-width:600px),(max-height:499.98px){
@@ -7860,6 +7894,8 @@ const $ = id => document.getElementById(id);
    bottom bar, and panels in the same column stack. While a sheet or the reward card is open, the side panels step back. */
 /* phones: the timer panel is a bottom sheet (same condition as the CSS block "phones (up to 600px wide…") */
 const PHONE = matchMedia("(max-width:600px),(max-height:499.98px)");
+/* not tall enough for two panels in the right column (timer, speaker, chat): opening one puts the other away */
+const TIGHT = matchMedia("(max-width:600px),(max-height:999.98px)");
 const Float = (() => {
 	let q = 0;
 	const st = $("stage"),
@@ -10311,21 +10347,22 @@ const musicNext = () => {
 	hdr();
 	addEventListener("resize", hdr);
 }
-/* phones: the timer sheet and the small panels (chat, speaker, profile card) never share the screen: opening one puts the other away */
+/* the timer panel and the small panels never share a place: opening one puts the other away. On phones that is the whole screen (also the
+   profile card), on a PC the right column (chat and speaker) */
 function sheetSolo() {
-	if (!PHONE.matches) return;
+	if (!TIGHT.matches) return;
 	try {
 		Chat.close();
 		Speaker.close();
-		if (profFor >= 0) {
+		if (PHONE.matches && profFor >= 0) {
 			profFor = -1;
 			renderProf();
 		}
 	} catch (e) {}
 }
-function sheetYield() {
+function sheetYield(phoneOnly) {
 	const h = $("hudL");
-	if (!PHONE.matches || h.hidden || h.classList.contains("min")) return;
+	if (!(phoneOnly ? PHONE : TIGHT).matches || h.hidden || h.classList.contains("min")) return;
 	try {
 		if (S.phase === "idle") {
 			setupOpen = false;
@@ -10726,7 +10763,7 @@ const Music = (() => {
 
 let profFor = -1;
 function select(i) {
-	if (i >= 0 && occ[i]) sheetYield();
+	if (i >= 0 && occ[i]) sheetYield(true);
 	sel = i;
 	profFor = i;
 	renderPanel();
@@ -10754,9 +10791,9 @@ function timerVis() {
 		h.hidden = !show;
 		if (was && show)
 			setTimeout(() => {
+				if (!h.classList.contains("min")) sheetSolo();
 				if (PHONE.matches) {
 					h.scrollTop = 0;
-					if (!h.classList.contains("min")) sheetSolo();
 					return;
 				}
 				const a = $("b-start").parentElement.getBoundingClientRect(),
@@ -17029,6 +17066,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			return;
 		}
 		const run = () => {
+			if (!renderer.domElement.isConnected) return; /* the room was left while the camera was moving */
 			if (!glide) {
 				Map3D.update();
 				return;

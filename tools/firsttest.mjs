@@ -218,7 +218,7 @@ await part("e", async () => {
 		for (let i = 0; i < 3; i++)
 			c.postMessage({id: "real" + i, name: "友" + i, color: "#c0504d", seat: 20 + i, solo: false, phase: "focus", task: "", since: Date.now(), ts: Date.now()});
 	});
-	await wait(1500);
+	await v.until(() => /いま4人/.test(document.querySelector("#placeChip").textContent), null, 15000, "four people in the chip").catch(() => {});
 	const c2 = await v.text("#placeChip");
 	ok("e: with three real students no samples are left", /いま4人/.test(c2) && !/見本/.test(c2), c2);
 	/* the list is filled when the drawer opens */

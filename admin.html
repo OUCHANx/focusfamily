@@ -401,15 +401,19 @@ td.n,th.n{
 	}
 	/* chat reports (schema9.sql): same pass phrase, nothing comes back without it */
 	const STAMPS = {
-		s1: "がんばろう！",
+		s1: "がんばろう",
 		s2: "おつかれさま",
 		s3: "いっしょにがんばろう",
 		s4: "休けいしよう",
 		s5: "ファイト！",
 		s6: "ありがとう",
 		s7: "おはよう",
-		s8: "おやすみ"
-	};
+		s8: "おやすみ",
+		s9: "あと少し！",
+		s10: "すごい！",
+		s11: "集中するね",
+		s12: "ただいま"
+	}; /* the same stamps as in index.html */
 	/* with the 12-hour pass these are never slowed down. If the pass has run out and the pass phrase is still in this tab, sign in again and repeat once. */
 	const rpc = async (fn, a) => {
 		let d = await json(await post(fn, a, tok || pass));
@@ -437,7 +441,7 @@ td.n,th.n{
 		el.innerHTML =
 			(d.reports || [])
 				.map(
-					r => `<li class="${r.reviewed ? "done" : ""}"><div class="m">${esc(new Date(r.created_at).toLocaleString("ja-JP"))}・${esc(r.room_id)}・${esc(r.name || "名前なし")} @${esc(r.handle)}・通報${r.n}件${r.counted < r.n ? `（うち自動で消す数に入るのは${r.counted}件）` : ""}・${r.hidden ? "非表示" : "表示中"}${r.reviewed ? "・確認ずみ" : ""}${r.banned ? "・チャット停止中" : ""}</div><p>${esc(r.kind === "stamp" ? "［スタンプ］" + (STAMPS[r.body] || r.body) : r.body)}</p>
+					r => `<li class="${r.reviewed ? "done" : ""}"><div class="m">${esc(new Date(r.created_at).toLocaleString("ja-JP"))}・${esc(r.room_id)}・${esc(r.name || "名前なし")}${r.name_now && r.name_now !== r.name ? `（いまの名前：${esc(r.name_now)}）` : ""} @${esc(r.handle)}・通報${r.n}件${r.counted < r.n ? `（うち自動で消す数に入るのは${r.counted}件）` : ""}・${r.hidden ? "非表示" : "表示中"}${r.reviewed ? "・確認ずみ" : ""}${r.banned ? "・チャット停止中" : ""}</div><p>${esc(r.kind === "stamp" ? "［スタンプ］" + (STAMPS[r.body] || r.body) : r.body)}</p>
     <div class="acts"><button type="button" class="ghost" data-act="hide" data-id="${r.id}">消す</button><button type="button" class="ghost" data-act="keep" data-id="${r.id}">問題なし</button>${r.banned ? `<button type="button" class="ghost" data-act="unban" data-id="${r.id}">停止をやめる</button>` : `<button type="button" class="ghost" data-act="ban" data-id="${r.id}">7日停止</button>`}</div></li>`
 				)
 				.join("") || `<li class="note">通報はありません。</li>`;

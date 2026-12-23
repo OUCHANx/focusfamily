@@ -97,6 +97,9 @@
 	--top-rows:84px;
 	--coach-h:72px;
 	--sleep-ink:#857999;
+	--chat-w:400px;
+	--chat-h:600px;
+	--stamp-w:78px;
 	--t-fast:120ms;
 	--t-base:200ms;
 	--t-slow:320ms;
@@ -2892,24 +2895,36 @@ img.ic{
 	color:var(--soft);
 	line-height:var(--lh-body)
 }
+#chatP.chatp{
+	width:min(var(--chat-w),calc(100% - 24px));
+	max-height:min(var(--chat-h),calc(100% - var(--bar-gap) - 80px));
+	overflow-y:auto;
+	outline:none
+}
+.chatp .ch-a,.chatp .ch-b{
+	display:contents
+}
 .chatp .ch-list{
 	list-style:none;
 	margin:0;
 	padding:0;
 	overflow-y:auto;
-	flex:1;
-	min-height:80px;
+	flex:1 1 auto;
+	min-height:calc(2*var(--hit));
 	display:grid;
-	gap:var(--space-2);
 	align-content:start
 }
 .chatp .ch-list li{
 	display:grid;
 	grid-template-columns:auto 1fr auto;
 	gap:var(--space-2);
-	align-items:start;
+	align-items:center;
+	min-height:var(--hit);
 	font-size:var(--fs-2);
 	line-height:var(--lh-body)
+}
+.chatp .ch-list li>span{
+	overflow-wrap:anywhere
 }
 .chatp .ch-list li b{
 	white-space:nowrap
@@ -2918,7 +2933,7 @@ img.ic{
 	color:var(--lamp-deep)
 }
 .chatp .ch-list .ch-empty{
-	display:block;
+	display:flex;
 	color:var(--soft)
 }
 .chatp .ch-stamp{
@@ -2930,35 +2945,189 @@ img.ic{
 	font-weight:700
 }
 .chatp .ch-more{
-	min-width:32px;
-	min-height:32px;
+	min-width:var(--hit);
+	min-height:var(--hit);
 	border:0;
 	background:none;
 	color:var(--soft);
+	font:inherit;
+	font-size:var(--fs-4);
+	font-weight:700;
 	cursor:pointer
 }
-.chatp .ch-more .ic{
-	width:16px;
-	height:16px
-}
+/* the stamps are the main thing here: four in a row, two short lines at most */
 .chatp .ch-stamps{
-	display:flex;
-	gap:var(--space-1);
-	overflow-x:auto;
-	padding-bottom:2px
+	flex:none;
+	display:grid;
+	grid-template-columns:repeat(4,minmax(0,1fr));
+	gap:var(--space-2) var(--space-1);
+	padding-bottom:var(--space-1)
 }
 .chatp .ch-stamps button{
-	flex:none;
-	min-height:36px;
-	padding:0 10px;
-	border-radius:var(--r-pill);
+	min-height:var(--space-7);
+	padding:0 var(--space-1);
+	border-radius:var(--r-m);
 	border:1.5px solid var(--edge);
+	background:var(--card);
+	box-shadow:0 3px 0 var(--ledge);
+	color:var(--ink);
+	font:inherit;
+	font-size:var(--fs-3);
+	font-weight:700;
+	line-height:1.2;
+	word-break:keep-all;
+	cursor:pointer
+}
+.chatp .ch-stamps button:active{
+	transform:translateY(3px);
+	box-shadow:none
+}
+/* who reads it and the field stay in sight when a short panel scrolls */
+.chatp .ch-foot{
+	flex:none;
+	position:sticky;
+	bottom:calc(-1*var(--space-3));
+	display:flex;
+	flex-direction:column;
+	gap:var(--space-2);
+	margin-bottom:calc(-1*var(--space-3));
+	padding-bottom:var(--space-3);
+	background:var(--panel)
+}
+.chatp .ch-who{
+	display:flex;
+	align-items:center;
+	justify-content:space-between;
+	gap:var(--space-2)
+}
+.chatp .ch-to{
+	margin:0;
+	font-size:var(--fs-2);
+	font-weight:700;
+	line-height:var(--lh-body);
+	overflow-wrap:anywhere
+}
+.chatp .ch-inv{
+	flex:none;
+	min-height:var(--hit);
+	padding:0 var(--space-4);
+	border:2px solid var(--line);
+	border-radius:var(--r-m);
 	background:var(--card);
 	color:var(--ink);
 	font:inherit;
 	font-size:var(--fs-2);
 	font-weight:700;
 	cursor:pointer
+}
+#chatP [hidden]{
+	display:none
+}
+#friends .note.rq{
+	margin-bottom:var(--space-4)
+}
+/* phones: while the chat is open the view buttons and the hint step back, so the panel has the room it needs */
+@media (max-width:559.98px),(max-height:499.98px){
+	.stage.chat-open .tools,.stage.chat-open #hint{
+		display:none
+	}
+	.chatp .ch-stamps button{
+		font-size:var(--fs-2)
+	}
+	#chatP .ch-h{
+		margin-top:calc(-1*var(--space-2))
+	}
+}
+/* short phones: two rows of stamps that slide sideways, one row on the shortest; there is always room for the newest line */
+@media (max-width:559.98px) and (max-height:739.98px){
+	.chatp .ch-stamps{
+		grid-template:repeat(2,auto)/none;
+		grid-auto-flow:column;
+		grid-auto-columns:max(22%,var(--stamp-w));
+		overflow-x:auto;
+		scrollbar-width:none;
+		margin-right:calc(-1*var(--space-3))
+	}
+	.chatp .ch-list{
+		min-height:var(--hit)
+	}
+	/* once something was sent the rule is known and gives its place to the messages; while the field is used, the reminder of what not to
+	   write is there instead; the report hint gives way to the field */
+	#chatP.knows #chRule,#chatP:has(.ch-in:not([hidden])) #chRep,#chatP:has(.ch-in:focus-within) #chRule,.chatp .ch-in:not(:focus-within)~#chSafe{
+		display:none
+	}
+}
+@media (max-width:559.98px) and (max-height:659.98px){
+	.chatp .ch-stamps{
+		grid-template-rows:auto
+	}
+}
+/* a phone on its side: one sliding row of stamps on the left, what was sent and the field on the right */
+@media (max-height:499.98px) and (min-width:560px){
+	#chatP.chatp:not([hidden]):has(.ch-a){
+		width:min(calc(1.6*var(--chat-w)),calc(100% - 24px));
+		height:var(--chat-h);
+		display:grid;
+		grid-template:auto minmax(0,1fr)/1fr 1fr;
+		gap:0 var(--space-4)
+	}
+	#chatP .ch-a,#chatP .ch-b{
+		display:flex;
+		flex-direction:column;
+		gap:var(--space-2);
+		min-width:0;
+		min-height:0;
+		overflow-y:auto
+	}
+	#chatP .ch-b{
+		grid-area:1/2/3/3
+	}
+	.chatp .ch-stamps{
+		grid-template:auto/none;
+		grid-auto-flow:column;
+		grid-auto-columns:max(22%,var(--stamp-w));
+		overflow-x:auto;
+		scrollbar-width:none
+	}
+	#chatP .ch-list{
+		min-height:var(--hit)
+	}
+	#chatP .ch-foot{
+		margin-bottom:0;
+		padding-bottom:0
+	}
+	#chatP #chRep,#chatP .ch-in:not(:focus-within)~#chSafe{
+		display:none
+	}
+}
+/* "report?": the question stands alone in the panel */
+.chatp .ch-ask{
+	display:flex;
+	flex-direction:column;
+	gap:var(--space-2)
+}
+.chatp .ch-ask p{
+	margin:0;
+	overflow-wrap:anywhere
+}
+.chatp .ch-ask #chAskQ{
+	font-size:var(--fs-3);
+	font-weight:700
+}
+#chatP.asking .ch-a,#chatP.asking .ch-list,#chatP.asking #chRep,#chatP.asking .ch-foot{
+	display:none
+}
+@media (max-height:499.98px) and (min-width:560px){
+	#chatP.asking .ch-b{
+		grid-area:2/1/3/3
+	}
+	#chatP .ch-ask{
+		display:grid;
+		grid-template-columns:repeat(3,1fr)
+	}
+	.chatp .ch-ask p{
+		grid-column:1/-1
+	}
 }
 .chatp .ch-in{
 	display:flex;
@@ -5874,7 +6043,7 @@ dialog.shopd[open]{
     <div class="joy" id="joy" hidden><i></i></div>
     <div class="hud tl"><button type="button" class="chip" id="b-back" aria-label="もどる" hidden><span data-ic="back"></span></button><button type="button" class="chip" id="placeChip"></button><button type="button" class="chip wallet" id="wallet"></button></div>
     <div class="hud tright"><button type="button" class="round" id="b-spk" aria-label="スピーカー（曲と環境音）" aria-expanded="false"><span data-ic="speaker"></span></button><button type="button" class="round" id="b-chat" aria-label="部屋のチャット" aria-expanded="false" hidden><span data-ic="chat"></span><i class="dot" id="chatDot" hidden></i></button><button type="button" class="round" id="b-friends" aria-label="友だちとグループ"><span data-ic="friends"></span><i class="dot" id="frDot" hidden></i></button></div>
-    <section class="chatp" id="chatP" hidden aria-label="部屋のチャット"></section>
+    <section class="chatp" id="chatP" hidden tabindex="-1" aria-label="部屋のチャット"></section>
     <section class="chatp spkp" id="spkP" hidden aria-labelledby="spkH"></section>
     <div class="hudL" id="hudL" hidden></div>
     <div class="menu" id="menu"><button type="button" id="m-out"><span data-ic="door"></span><b></b></button><button type="button" id="b-places"><span data-ic="places"></span><b data-i="mnPlaces">場所</b></button><button type="button" id="m-quest"><span data-ic="quest"></span><b data-i="mnQuest">クエスト</b><i class="dot" id="qDot" hidden></i></button><button type="button" id="m-store"><span data-ic="store"></span><b data-i="mnStore">ストア</b></button><button type="button" id="m-timer"><span data-ic="timer"></span><b data-i="mnTimer">タイマー</b></button><button type="button" id="b-info" aria-label="その他"><span data-ic="more"></span><b data-i="mnMore">その他</b></button></div>
@@ -6013,7 +6182,7 @@ dialog.shopd[open]{
    <div class="row setrow"><label for="endSnd" data-i="endSndL">おわりの音</label><input type="checkbox" class="sw" id="endSnd"></div>
    <div class="row setrow"><label for="endNtf" data-i="endNtfL">おわりを通知でしらせる</label><input type="checkbox" class="sw" id="endNtf"></div><p class="note" id="ntfNote" role="status" hidden></p>
    <div class="row" style="margin-top:12px"><label for="lp" data-i="lowPower">かるいモード（画質を下げて動きを軽くする）</label><input type="checkbox" class="sw" id="lp"></div>
-   <div class="row" style="margin-top:12px"><label for="chatOn" data-i="chSetting">部屋のチャットを使う</label><input type="checkbox" class="sw" id="chatOn"></div>
+   <div class="row" style="margin-top:12px"><label for="chatOn" data-i="chSetting">部屋のチャットを使う（スタンプと、友だちへのひとこと）</label><input type="checkbox" class="sw" id="chatOn"></div>
    <div class="row" style="margin-top:12px"><span data-i="pwaLabel">ホーム画面に追加（アプリのように開ける）</span><button type="button" class="btn" id="pwaBtn" data-i="pwaBtn">追加する</button></div><p class="note" id="pwaNote" hidden></p>
    <h3 class="mix-h" data-i="mixH">環境音ミキサー</h3><div class="mix" id="mix"></div>
    <p class="f" data-i="themeLabel" style="margin-top:12px">画面の色</p><div class="theme-pick" id="themePick"></div>
@@ -6279,18 +6448,36 @@ const I18N = {
 		sampleIncl: "（見本の人をふくむ）",
 		ctTitle: "部屋のチャット",
 		chOffline: "チャットは、オンラインのときだけ使えます。",
-		chOffNote: "チャットはオフになっています（「せってい」で変えられます）。",
+		chOffNote: "部屋のスタンプと文字は、オフになっています（「せってい」で変えられます）。",
 		chTurnOn: "チャットを使う",
-		chAgeQ: "チャットを使う前に、生まれた年と月を教えてね（13歳から使えます）。",
-		chUnder13: "チャットとスタンプは13歳から使えます。勉強はそのまま使えます。",
-		chSafe: "住所・学校・電話・SNSのIDは書かないでね。いやなことを言われたら「…」から通報できます。",
-		chEmpty: "まだメッセージはありません。スタンプであいさつしてみよう",
+		chAgeQ: "部屋のスタンプと文字を使う前に、生まれた年と月を教えてね（13歳から使えます）。",
+		chUnder13: "部屋のスタンプと文字は13歳から使えます。勉強はそのまま使えます。",
+		chRule: "スタンプは部屋のみんなに、文字は友だちと同じグループの人だけにとどきます。",
+		chRuleStamp: "スタンプは、部屋のみんなにとどきます。",
+		chRuleAll: "スタンプも文字も、部屋のみんなにとどきます。",
+		chRepHint: "いやなことがあったら「…」から通報できます。",
+		chTo: "とどく人：{n}",
+		chToMore: "とどく人：{n} ほか{m}人",
+		chToAll: "とどく人：部屋のみんな",
+		chSafe: "住所・学校・電話・SNSのIDは書かないでね。",
+		chScopeWait: "文字を送れるか、たしかめています…",
+		chNoFriend: "文字は、友だちが同じ部屋にいるときに送れます。",
+		chWait: "いま文字を読める友だちがいません。友だちがチャットを開くと、送れるようになることがあります。",
+		chInvite: "友だちを招待",
+		chStamps: "スタンプを送る",
+		chEmpty: "まだだれも送っていません。スタンプであいさつしてみよう",
 		chSitFirst: "席に座ると送れます",
-		chPh: "メッセージ（60字まで）",
+		chPh: "友だちにひとこと（60字まで）",
+		chPhAll: "部屋のみんなにひとこと（60字まで）",
 		chSend: "送る",
-		chReportAria: "{n}さんのメッセージを通報",
-		chReportQ: "{n}さんのメッセージを通報しますか？",
-		chBlockQ: "{n}さんをブロックしますか？（おたがいに見えなくなります）",
+		chSan: "{n}さん",
+		chSomeone: "部屋の人",
+		chReportAria: "{n}のメッセージを通報",
+		chReportQ: "{n}の「{x}」を通報しますか？",
+		chReportHelp: "通報すると、運営が見て確かめます。ブロックすると、おたがいに見えなくなります。",
+		chReportDo: "通報する",
+		chReportBlock: "通報してブロック",
+		chReportNot: "やめる",
 		chReported: "通報しました。見えないようにしました",
 		chReportNo: "通報できませんでした",
 		ch_too_fast: "少し待ってから送ってね",
@@ -6298,10 +6485,11 @@ const I18N = {
 		ch_ng: "住所・連絡先・URL・きつい言葉は送れません",
 		ch_not_seated: "この部屋の席に座ると送れます",
 		ch_invalid: "送れませんでした",
-		ch_age: "チャットは13歳から使えます",
-		ch_banned: "通報があったため、チャットはしばらく使えません",
+		ch_no_friend: "文字を読める友だちが、いまこの部屋にいません",
+		ch_age: "部屋のスタンプと文字は13歳から使えます",
+		ch_banned: "通報があったため、スタンプと文字はしばらく使えません",
 		ch_error: "送れませんでした",
-		chSetting: "部屋のチャットを使う",
+		chSetting: "部屋のチャットを使う（スタンプと、友だちへのひとこと）",
 		pwaLabel: "ホーム画面に追加（アプリのように開ける）",
 		mixH: "環境音ミキサー",
 		plH: "勉強の約束（友だちだけ）",
@@ -6602,6 +6790,7 @@ const I18N = {
 		frBoostHelp: "友だちと同じ部屋で同時に集中した分だけ、あかりが2倍になります。",
 		frAdd: "申請",
 		frReceived: "届いた申請",
+		frReceivedNote: "友だちになると、同じ部屋で文字も送りあえます。知らない人なら、断ってだいじょうぶ。",
 		frAccept: "承認",
 		frDecline: "断る",
 		frBlock: "ブロック",
@@ -9234,10 +9423,11 @@ const Presence = {
 	sb: null,
 	uid: null,
 	room: null,
+	nick: null,
 	me() {
 		return {
 			id: P.id,
-			name: P.nick || t("defName"),
+			name: this.nick ?? (P.nick || t("defName")),
 			color: P.color,
 			seat: P.seat,
 			solo: P.solo,
@@ -9457,7 +9647,7 @@ const Presence = {
 			p_room: this.room,
 			p_seat: i,
 			p_solo: !!solo,
-			p_name: P.nick || t("defName"),
+			p_name: this.nick ?? (P.nick || t("defName")),
 			p_color: P.color
 		});
 		return error ? "error" : data;
@@ -10955,24 +11145,34 @@ for (const id of ["shop", "inv"])
 let lastBoost = 0;
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 /* ---------- friends: @ID, search, invite link, requests, block, where they are, friend boost ---------- */
-/* ---------- room chat (schema8.sql): seated people in the same room, 60 characters, fixed-phrase stamps,
-   server-side word filter and rate limits, report (3 reports hide a message) and block; from age 13; can be turned off ---------- */
+/* ---------- room chat (schema8, 9 and 11.sql): only for people seated in the same room, from age 13; can be turned off.
+   Fixed-phrase stamps reach everybody in the room. Written words (60 characters) reach only accepted friends and members of the
+   same invitation-code group; the server decides who that is (chat_scope), the panel shows their names, and the words go to exactly the
+   people on the panel (send_room_text with the marks from chat_scope). The name of a stranger is not shown beside a stamp.
+   Server-side word filter and rate limits, report (3 reports hide a message) and block ---------- */
+/* in the order they are shown; the number is what the server stores. s9 to s12 need schema11.sql and stay last, so that they are added
+   behind the others and no button moves. admin.html has the same list for the reports */
 const STAMPS = {
-	s1: "がんばろう！",
-	s2: "おつかれさま",
-	s3: "いっしょにがんばろう",
-	s4: "休けいしよう",
-	s5: "ファイト！",
-	s6: "ありがとう",
 	s7: "おはよう",
-	s8: "おやすみ"
+	s1: "がんばろう",
+	s5: "ファイト！",
+	s3: "いっしょに|がんばろう",
+	s6: "ありがとう",
+	s2: "おつかれ|さま",
+	s4: "休けい|しよう",
+	s8: "おやすみ",
+	s12: "ただいま",
+	s11: "集中|するね",
+	s9: "あと少し！",
+	s10: "すごい！"
 };
+/* "|" marks where a label may break into two lines on its button */
+const stampHtml = k => esc(STAMPS[k] || "").replace("|", "<wbr>");
 const Chat = {
 	open: false,
 	last: 0,
 	list: [],
 	timer: 0,
-	unread: 0,
 	age() {
 		const b = P.birth;
 		if (!b) return null;
@@ -10990,23 +11190,113 @@ const Chat = {
 	show() {
 		sheetYield();
 		this.open = true;
+		$("stage").classList.add("chat-open");
 		$("chatP").hidden = false;
 		$("b-chat").setAttribute("aria-expanded", "true");
-		this.unread = 0;
-		$("chatDot").hidden = true;
+		this.dot();
+		this.say("");
+		this.rep = 0;
 		this.render();
+		this.newest();
+		$("chatP").focus({preventScroll: true});
+		this.ask(true);
 		this.poll();
+	},
+	/* show the newest line; once more after Float has fitted the panel to the free height */
+	newest() {
+		const go = () => {
+			const L = $("chatP").querySelector(".ch-list");
+			if (L) L.scrollTop = L.scrollHeight;
+		};
+		go();
+		requestAnimationFrame(() => requestAnimationFrame(go));
+	},
+	say(x) {
+		const m = $("chMsg");
+		if (m) m.textContent = x;
 	},
 	close() {
 		if (!this.open) return;
+		const had = $("chatP").contains(document.activeElement);
 		this.open = false;
+		$("stage").classList.remove("chat-open");
 		$("chatP").hidden = true;
 		$("b-chat").setAttribute("aria-expanded", "false");
+		if (had) $("b-chat").focus({preventScroll: true});
 	},
 	reset() {
 		this.last = 0;
 		this.list = [];
+		this.recheck();
+		this.dot();
 		if (this.open) this.render();
+	},
+	/* who can read written words here: {text, names, n, to, wait} from chat_scope, asked when the panel opens and then every 20 seconds while
+	   it is open. An answer that got lost changes nothing: the last one stays and the question is asked again after 4 seconds */
+	scope: null,
+	scopeAt: 0,
+	scopeKey: "",
+	scopeN: 0,
+	/* "new": the server sorts out whose words reach whom (schema11.sql). Until that is known, or on an older server: stamps only,
+	   and words from people who are not friends are not shown. Remembered, so that the dot is right before the panel is first opened */
+	srv: store.get("chatsrv", ""),
+	recheck() {
+		this.scopeAt = 0;
+	},
+	async ask(force) {
+		if (!this.open || document.hidden || !this.usable() || !Presence.room || P.seat < 0) return;
+		const key = Presence.room + ":" + P.seat;
+		if (key !== this.scopeKey) {
+			this.scopeKey = key;
+			this.scope = null;
+			this.scopeAt = 0;
+		}
+		if (!force && Date.now() - this.scopeAt < 20e3) return;
+		this.scopeAt = Date.now();
+		const n = ++this.scopeN;
+		let r = {error: {}};
+		try {
+			r = await Presence.sb.rpc("chat_scope", {p_room: Presence.room});
+		} catch (e) {}
+		if (key !== this.scopeKey || n !== this.scopeN) return;
+		const old = r.error && (r.status === 404 || r.error.code === "PGRST202");
+		const got = !r.error && r.data;
+		if (got || old) this.scope = got || null;
+		else {
+			this.scopeAt = Date.now() - 16e3;
+			setTimeout(() => this.ask(), 4e3);
+		}
+		const srv = old ? "old" : got ? "new" : this.srv;
+		if (srv !== this.srv) store.set("chatsrv", (this.srv = srv));
+		this.render();
+	},
+	/* what may be on screen */
+	shown() {
+		return this.list.filter(
+			r => r.kind === "stamp" || r.mine || this.srv === "new" || Friends.ids.has(r.user_id)
+		);
+	},
+	/* the name of somebody who is not known here is chosen freely and could carry words, so it is not shown (schema11.sql leaves it out) */
+	who(r) {
+		return r.name && (this.srv === "new" || Friends.ids.has(r.user_id)) ? r.name : "";
+	},
+	san(r) {
+		const n = this.who(r);
+		return n ? t("chSan", {n}) : t("chSomeone");
+	},
+	seen: 0,
+	dot() {
+		if (this.open) this.seen = Math.max(this.seen, this.last);
+		$("chatDot").hidden = this.open || !this.shown().some(r => !r.mine && r.id > this.seen);
+	},
+	/* somebody was blocked: their lines go away at once, and the readers are asked for anew before anything can be written */
+	forget(handle) {
+		this.scope = null;
+		this.list = this.list.filter(x => x.mine || x.handle !== handle);
+		this.recheck();
+		this.dot();
+		this.render();
+		this.ask();
 	},
 	/* the server keeps only "13 or over: yes/no" (schema9.sql); the birth month itself stays on this device */
 	ageSent: "",
@@ -11019,13 +11309,26 @@ const Chat = {
 			if (this.under) this.render();
 		} catch (e) {}
 	},
+	/* the setting "use the room chat" as yes/no, so that nobody is named as a reader who has switched it off */
+	offSent: store.get("chatoffsent", ""),
+	async sendOff() {
+		const want = P.chatOff ? Presence.uid : "";
+		if (!Presence.online || !Presence.uid || want === this.offSent) return;
+		try {
+			const r = await Presence.sb.rpc("set_chat_on", {p_on: !want});
+			if (!r.error) store.set("chatoffsent", (this.offSent = want));
+		} catch (e) {}
+	},
 	async poll() {
 		clearTimeout(this.timer);
 		if (!P.chatOff) await this.sendAge();
+		await this.sendOff();
 		if (!this.usable() || !Presence.room) {
+			this.render();
 			this.timer = setTimeout(() => this.poll(), 15e3);
 			return;
 		}
+		this.ask();
 		try {
 			const room = Presence.room,
 				{data} = await Presence.sb.rpc("room_messages_since", {p_room: room, p_after: this.last});
@@ -11033,39 +11336,52 @@ const Chat = {
 				const rows = data
 					.slice()
 					.reverse()
-					.filter(r => !(P.chatHide || []).includes(r.id));
+					.filter(
+						r =>
+							!(P.chatHide || []).includes(r.id) &&
+							!this.list.some(x => x.id === r.id) &&
+							(r.kind !== "stamp" || STAMPS[r.body])
+					);
 				this.list = [...this.list, ...rows].slice(-60);
 				this.last = Math.max(this.last, ...data.map(r => r.id));
-				if (!this.open) {
-					this.unread += rows.filter(r => !r.mine).length;
-					$("chatDot").hidden = !this.unread;
-				} else this.render();
+				this.dot();
 			}
+			this.render();
 		} catch (e) {}
 		this.timer = setTimeout(() => this.poll(), this.open ? 4e3 : 20e3);
 	},
 	line(r) {
-		const who = r.mine ? t("you") : r.name || "?";
-		const body =
-			r.kind === "stamp" ? `<span class="ch-stamp">${esc(STAMPS[r.body] || "")}</span>` : esc(r.body);
-		return `<li class="${r.mine ? "me" : ""}"><b>${esc(who)}</b><span>${body}</span>${r.mine ? "" : `<button type="button" class="ch-more" data-rep="${r.id}" aria-label="${esc(t("chReportAria", {n: who}))}">${ic("more")}</button>`}</li>`;
+		const who = r.mine ? t("you") : this.who(r) || t("chSomeone");
+		const body = r.kind === "stamp" ? `<span class="ch-stamp">${stampHtml(r.body)}</span>` : esc(r.body);
+		return `<li class="${r.mine ? "me" : ""}"><b>${esc(who)}</b><span>${body}</span>${r.mine ? "" : `<button type="button" class="ch-more" data-rep="${r.id}" aria-label="${esc(t("chReportAria", {n: this.san(r)}))}">…</button>`}</li>`;
 	},
+	/* the panel is built once per state; afterwards only what changed is painted, so words being typed are never lost */
+	view: "",
 	render() {
 		const el = $("chatP");
 		if (!this.open) return;
-		const head = `<div class="ch-h"><b>${esc(t("ctTitle"))}</b><button type="button" class="x" data-ch="close" aria-label="閉じる">✕</button></div>`;
-		if (!Presence.online) {
-			el.innerHTML = head + `<p class="note">${esc(t("chOffline"))}</p>`;
+		const a = this.age(),
+			view = !Presence.online
+				? "offline"
+				: P.chatOff
+					? "off"
+					: a == null
+						? "age"
+						: a < 13 || this.under
+							? "under"
+							: "chat";
+		if (view === this.view) {
+			if (view === "chat") this.paint();
 			return;
 		}
-		if (P.chatOff) {
+		this.view = view;
+		const head = `<div class="ch-h"><b>${esc(t("ctTitle"))}</b><button type="button" class="x" data-ch="close" aria-label="閉じる">✕</button></div>`;
+		if (view === "offline") el.innerHTML = head + `<p class="note">${esc(t("chOffline"))}</p>`;
+		else if (view === "off")
 			el.innerHTML =
 				head +
 				`<p class="note">${esc(t("chOffNote"))}</p><button type="button" class="btn" data-ch="on">${esc(t("chTurnOn"))}</button>`;
-			return;
-		}
-		const a = this.age();
-		if (a == null) {
+		else if (view === "age") {
 			const y = new Date().getFullYear();
 			el.innerHTML =
 				head +
@@ -11077,54 +11393,173 @@ const Chat = {
 					.join(
 						""
 					)}</select></label><label>${esc(t("bMonthOf"))}<select id="chM">${Array.from({length: 12}, (_, i) => `<option>${i + 1}</option>`).join("")}</select></label><button type="button" class="btn" data-ch="age">${esc(t("bAgeSave"))}</button></div>`;
-			return;
+		} else if (view === "under") el.innerHTML = head + `<p class="note">${esc(t("chUnder13"))}</p>`;
+		else {
+			el.innerHTML =
+				head +
+				`<div class="ch-a"><p class="ch-safe" id="chRule"></p><div class="ch-stamps" role="group" aria-label="${esc(t("chStamps"))}"></div></div>
+      <div class="ch-b"><ul class="ch-list" aria-live="polite"></ul><p class="ch-safe" id="chRep"></p>
+      <div class="ch-ask" role="group" aria-labelledby="chAskQ" hidden><p id="chAskQ"></p><p class="ch-safe">${esc(t("chReportHelp"))}</p>
+      <button type="button" class="btn main" data-ask="report">${esc(t("chReportDo"))}</button><button type="button" class="btn" data-ask="block">${esc(t("chReportBlock"))}</button><button type="button" class="btn" data-ask="no">${esc(t("chReportNot"))}</button></div>
+      <div class="ch-foot"><div class="ch-who"><p class="ch-to" id="chTo" role="status"></p><button type="button" class="ch-inv" data-ch="invite">${esc(t("chInvite"))}</button></div>
+      <form class="ch-in" data-ch="form"><input id="chText" maxlength="60" autocomplete="off"><button type="submit" class="btn main">${esc(t("chSend"))}</button></form><p class="ch-safe" id="chSafe"></p>
+      <p class="fm" id="chMsg" role="status"></p></div></div>`;
+			/* whoever reads the newest line keeps it in sight when the field, a hint or the keyboard makes the list shorter */
+			const L = el.querySelector(".ch-list");
+			let end = true;
+			L.onscroll = () => (end = L.scrollHeight - L.scrollTop - L.clientHeight < 40);
+			new ResizeObserver(() => {
+				if (end) L.scrollTop = L.scrollHeight;
+			}).observe(L);
+			this.paint();
 		}
-		if (a < 13 || this.under) {
-			el.innerHTML = head + `<p class="note">${esc(t("chUnder13"))}</p>`;
-			return;
+	},
+	paint() {
+		const el = $("chatP"),
+			put = (e, x) => {
+				if (e.textContent !== x) e.textContent = x;
+				e.hidden = !x;
+			},
+			sat = P.seat >= 0,
+			sc = sat ? this.scope : null,
+			old = this.srv === "old",
+			can = !old && !!sc?.text;
+		put($("chRule"), t(old ? "chRuleStamp" : sc?.all ? "chRuleAll" : "chRule"));
+		const ks = Object.keys(STAMPS).filter(k => this.srv === "new" || +k.slice(1) <= 8),
+			st = el.querySelector(".ch-stamps");
+		while (st.children.length > ks.length) st.lastChild.remove();
+		st.insertAdjacentHTML(
+			"beforeend",
+			ks
+				.slice(st.children.length)
+				.map(k => `<button type="button" data-stamp="${k}">${stampHtml(k)}</button>`)
+				.join("")
+		);
+		const L = el.querySelector(".ch-list"),
+			rows = this.shown(),
+			sig = rows.map(r => r.id + this.who(r)).join() || "-",
+			ask = rows.find(r => r.id === this.rep);
+		/* "report?" takes the place of the stamps and the field until it is answered; on short phones the rule steps back once it is known */
+		el.classList.toggle("asking", !!ask);
+		el.classList.toggle("knows", !!P.chatKnown);
+		el.querySelector(".ch-ask").hidden = !ask;
+		if (ask)
+			put(
+				$("chAskQ"),
+				t("chReportQ", {n: this.san(ask), x: (STAMPS[ask.body] || ask.body).replace("|", "")})
+			);
+		if (L.dataset.sig !== sig) {
+			const end = L.scrollHeight - L.scrollTop - L.clientHeight < 40;
+			L.dataset.sig = sig;
+			L.innerHTML = rows.length
+				? rows.map(r => this.line(r)).join("")
+				: `<li class="ch-empty">${esc(t("chEmpty"))}</li>`;
+			if (end) this.newest();
 		}
-		el.innerHTML =
-			head +
-			`<p class="ch-safe">${esc(t("chSafe"))}</p><ul class="ch-list" aria-live="polite">${this.list.length ? this.list.map(r => this.line(r)).join("") : `<li class="ch-empty">${esc(t("chEmpty"))}</li>`}</ul>
-      <div class="ch-stamps">${Object.entries(STAMPS)
-				.map(([k, v]) => `<button type="button" data-stamp="${k}">${esc(v)}</button>`)
-				.join("")}</div>
-      ${P.seat < 0 ? `<p class="note">${esc(t("chSitFirst"))}</p>` : `<form class="ch-in" data-ch="form"><input id="chText" maxlength="60" autocomplete="off" placeholder="${esc(t("chPh"))}" aria-label="${esc(t("chPh"))}"><button type="submit" class="btn main">${esc(t("chSend"))}</button></form>`}<p class="fm" id="chMsg" role="status"></p>`;
-		const L = el.querySelector(".ch-list");
-		if (L) L.scrollTop = L.scrollHeight;
+		const ns = (sc?.names || []).map(n => t("chSan", {n})).join("、"),
+			more = (sc?.n || 0) - (sc?.names || []).length;
+		put(
+			$("chTo"),
+			!sat
+				? t("chSitFirst")
+				: old
+					? ""
+					: !sc
+						? t("chScopeWait")
+						: !can
+							? t(sc.wait ? "chWait" : "chNoFriend")
+							: sc.all
+								? t("chToAll")
+								: more > 0
+									? t("chToMore", {n: ns, m: more})
+									: t("chTo", {n: ns})
+		);
+		put($("chSafe"), can ? t("chSafe") : "");
+		put($("chRep"), rows.some(r => !r.mine) ? t("chRepHint") : "");
+		el.querySelector(".ch-inv").hidden = !sc || can || old || !!sc.wait;
+		el.querySelector(".ch-in").hidden = !can;
+		if (can) {
+			const i = $("chText"),
+				ph = t(sc.all ? "chPhAll" : "chPh");
+			if (i.placeholder !== ph) {
+				i.placeholder = ph;
+				i.setAttribute("aria-label", ph);
+				i.setAttribute("aria-describedby", "chTo chSafe");
+			}
+		}
 	},
 	async send(kind, body) {
 		const go = async () =>
-			(await Presence.sb.rpc("send_room_message", {p_room: Presence.room, p_kind: kind, p_body: body})).data;
+			(
+				await (kind === "text"
+					? Presence.sb.rpc("send_room_text", {
+							p_room: Presence.room,
+							p_body: body,
+							p_to: this.scope?.to || []
+						})
+					: Presence.sb.rpc("send_room_message", {p_room: Presence.room, p_kind: kind, p_body: body}))
+			).data;
+		this.say("");
 		let r = await go();
 		if (r === "age") {
 			await this.sendAge(true);
 			r = await go();
 		}
 		if (r === "ok") {
-			this.poll();
+			this.say("");
+			if (!P.chatKnown) {
+				P.chatKnown = true;
+				saveP();
+				this.render();
+			}
+			this.poll().then(() => this.newest());
 			return true;
 		}
-		const m = $("chMsg");
-		if (m) m.textContent = t("ch_" + (r || "error"));
+		this.say(t("ch_" + (r || "error")));
+		if (r === "no_friend") this.ask(true);
 		return false;
 	},
-	async report(id) {
-		const r = this.list.find(x => x.id === id);
+	/* report: the "…" of a line asks inside the panel; the answer is one of three buttons */
+	rep: 0,
+	ask1(id) {
+		this.rep = id;
+		this.render();
+		const b = $("chatP").querySelector(id ? ".ch-ask [data-ask]" : ".ch-list");
+		if (id) {
+			$("chatP").scrollTop = 0;
+			b?.focus({preventScroll: true});
+		} else $("chatP").focus({preventScroll: true});
+	},
+	async report(block) {
+		const id = this.rep,
+			r = this.list.find(x => x.id === id);
+		this.ask1(0);
 		if (!r) return;
-		if (!confirm(t("chReportQ", {n: r.name || "?"}))) return;
 		const res = (await Presence.sb.rpc("report_message", {p_id: id, p_reason: "通報"})).data;
 		P.chatHide = [...(P.chatHide || []), id].slice(-200);
 		saveP();
 		this.list = this.list.filter(x => x.id !== id);
-		if (r.handle && confirm(t("chBlockQ", {n: r.name || "?"}))) {
+		if (block && r.handle) {
 			await Presence.sb.rpc("block_user", {p_handle: r.handle});
-			this.list = this.list.filter(x => x.handle !== r.handle);
+			this.forget(r.handle);
+			Friends.refresh();
 		}
 		msg(res === "ok" || res === "already" ? "chReported" : "chReportNo");
 		this.render();
 	}
 };
+addEventListener("keydown", e => {
+	if (
+		e.key !== "Escape" ||
+		e.isComposing ||
+		e.defaultPrevented ||
+		!Chat.open ||
+		document.querySelector("dialog[open]")
+	)
+		return;
+	e.preventDefault();
+	Chat.rep ? Chat.ask1(0) : Chat.close();
+});
 $("b-chat").onclick = () => {
 	Speaker.close();
 	Chat.toggle();
@@ -11201,18 +11636,25 @@ $("chatP").addEventListener("click", async e => {
 		Chat.poll();
 		return;
 	}
+	if (T.closest("[data-ch=invite]")) {
+		Chat.close();
+		Friends.tab = "fr";
+		if ($("friends").hidden) $("b-friends").click();
+		return;
+	}
 	const st = T.closest("[data-stamp]");
 	if (st) {
 		if (P.seat < 0) {
-			const m = $("chMsg");
-			if (m) m.textContent = t("chSitFirst");
+			Chat.say(t("chSitFirst"));
 			return;
 		}
 		Chat.send("stamp", st.dataset.stamp);
 		return;
 	}
 	const rp = T.closest("[data-rep]");
-	if (rp) Chat.report(+rp.dataset.rep);
+	if (rp) Chat.ask1(+rp.dataset.rep);
+	const an = T.closest("[data-ask]");
+	if (an) an.dataset.ask === "no" ? Chat.ask1(0) : Chat.report(an.dataset.ask === "block");
 });
 $("chatP").addEventListener("submit", async e => {
 	e.preventDefault();
@@ -11278,7 +11720,9 @@ const Friends = {
 		} catch (e) {}
 		const {data} = await this.rpc("list_friends");
 		this.list = data || [];
+		const had = [...this.ids].sort().join();
 		this.ids = new Set(this.list.filter(f => f.state === "friend").map(f => f.user_id));
+		if ([...this.ids].sort().join() !== had) Chat.recheck();
 		$("frDot").hidden = !this.list.some(f => f.state === "received");
 		if (!$("friends").hidden) {
 			if (this.tab === "gr") Groups.refresh();
@@ -11371,12 +11815,7 @@ const Friends = {
 			sent = this.list.filter(f => f.state === "sent");
 		el.innerHTML =
 			this.tabs() +
-			`<h3>${esc(t("frTitle"))}<small>${esc(t("frCount", {n: fr.length}))}</small></h3>
-      <div class="me"><p>${esc(t("frMyId"))}</p><b>@${esc(this.handle)}</b> <button type="button" class="tiny" data-a="edit">${esc(t("frEdit"))}</button>
-      <div class="row" id="frEditRow" hidden><input id="frNew" maxlength="15" value="${esc(this.handle)}" autocomplete="off"><button type="button" class="sb main" data-a="save">${esc(t("frSave"))}</button></div>
-      <div class="row"><button type="button" class="sb main" data-a="copy">🔗 ${esc(t("frCopy"))}</button><span style="font-size:12px;color:var(--soft)">${esc(t("frInvited", {n: this.invited}))}</span></div>
-      <p>${esc(t("frBoostHelp"))}</p></div>
-      <div class="row"><input id="frQ" placeholder="${esc(t("frSearchPh"))}" maxlength="16" autocomplete="off" autocapitalize="off"><button type="button" class="sb main" data-a="add">${esc(t("frAdd"))}</button></div><p class="fm" id="frMsg"></p>` +
+			/* somebody is waiting for an answer: first of all, with the note behind the names */
 			(rec.length
 				? `<h4>${esc(t("frReceived"))}</h4>` +
 					rec
@@ -11386,8 +11825,15 @@ const Friends = {
 								`<button type="button" class="sb main" data-a="ok" data-h="${esc(f.handle)}">${esc(t("frAccept"))}</button><button type="button" class="sb" data-a="no" data-h="${esc(f.handle)}">${esc(t("frDecline"))}</button><button type="button" class="tiny" data-a="block" data-h="${esc(f.handle)}">${esc(t("frBlock"))}</button>`
 							)
 						)
-						.join("")
+						.join("") +
+					`<p class="note rq">${esc(t("frReceivedNote"))}</p>`
 				: "") +
+			`<h3>${esc(t("frTitle"))}<small>${esc(t("frCount", {n: fr.length}))}</small></h3>
+      <div class="me"><p>${esc(t("frMyId"))}</p><b>@${esc(this.handle)}</b> <button type="button" class="tiny" data-a="edit">${esc(t("frEdit"))}</button>
+      <div class="row" id="frEditRow" hidden><input id="frNew" maxlength="15" value="${esc(this.handle)}" autocomplete="off"><button type="button" class="sb main" data-a="save">${esc(t("frSave"))}</button></div>
+      <div class="row"><button type="button" class="sb main" data-a="copy">🔗 ${esc(t("frCopy"))}</button><span style="font-size:12px;color:var(--soft)">${esc(t("frInvited", {n: this.invited}))}</span></div>
+      <p>${esc(t("frBoostHelp"))}</p></div>
+      <div class="row"><input id="frQ" placeholder="${esc(t("frSearchPh"))}" maxlength="16" autocomplete="off" autocapitalize="off"><button type="button" class="sb main" data-a="add">${esc(t("frAdd"))}</button></div><p class="fm" id="frMsg"></p>` +
 			`<h4>${esc(t("frList"))}</h4>` +
 			(fr.length
 				? fr
@@ -11513,6 +11959,7 @@ const Friends = {
 		if (a === "block") {
 			if (!confirm(t("frBlockQ", {h: "@" + h}))) return;
 			await this.rpc("block_user", {p_handle: h});
+			Chat.forget(h);
 			await this.refresh();
 			msg("fr_blocked");
 			return;
@@ -11623,7 +12070,7 @@ const Groups = {
 		if (m === "new")
 			h += `<div class="pl-form gform"><label>${esc(t("grName"))}<input id="gN" maxlength="20" placeholder="${esc(t("grNamePh"))}" autocomplete="off"></label>
       <label>${esc(t("grPurpose"))}<select id="gP">${G_PURP.map(k => `<option value="${k}">${esc(t("grp_" + k))}</option>`).join("")}</select></label>
-      <fieldset class="gpub"><legend>${esc(t("grWho"))}</legend><label><input type="radio" name="gV" value="0" checked> ${esc(t("grPrivate"))}</label><label><input type="radio" name="gV" value="1"> ${esc(t("grPublic"))}</label></fieldset>
+      <fieldset class="gpub"><legend>${esc(t("grWho"))}</legend><label><input type="radio" name="gV" value="0" checked> ${esc(t("grPrivate"))}</label><label><input type="radio" name="gV" value="1"> ${esc(t("grPublic"))}</label><p class="note">${esc(t("grTextNote"))}</p></fieldset>
       <button type="button" class="sb main" data-a="gcreate">${esc(t("grCreate"))}</button><p class="fm" id="gMsg" role="status"></p></div>`;
 		if (m === "code")
 			h += `<div class="pl-form gform"><label>${esc(t("grCode"))}<input id="gC" maxlength="6" placeholder="${esc(t("grCodePh"))}" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
@@ -11679,7 +12126,7 @@ const Groups = {
 		return (
 			back +
 			`<h3>${esc(g.name)}<small>${esc(t("grp_" + g.purpose))}・${esc(t(g.is_public ? "grIsPublic" : "grIsPrivate"))}</small></h3>
-      <div class="me"><p>${esc(t("grInviteH"))}</p><b class="gcode">${esc(g.code)}</b> <button type="button" class="sb" data-a="gcopy">${esc(t("grCopy"))}</button><p>${esc(t("grInviteHelp"))}</p></div>
+      <div class="me"><p>${esc(t("grInviteH"))}</p><b class="gcode">${esc(g.code)}</b> <button type="button" class="sb" data-a="gcopy">${esc(t("grCopy"))}</button><p>${esc(t("grInviteHelp"))}</p><p>${esc(t(g.is_public ? "grTextPub" : "grTextPriv"))}</p></div>
       <h4>${esc(t("grPlans"))}</h4>${g.plans.length ? g.plans.map(plan).join("") : `<p class="note">${esc(t("grPlansNone"))}</p>`}
       <details class="pl-new"${g.plans.length ? "" : " open"}><summary>${esc(t("grPlanNew"))}</summary><div class="pl-form"><label>${esc(t("plTitle"))}<input id="gpT" maxlength="20" placeholder="${esc(t("plTitlePh"))}"></label>
         <label>${esc(t("plWhen"))}<input id="gpW" type="datetime-local" value="${this.soon()}"></label><label>${esc(t("plMin"))}<select id="gpM">${[25, 50, 60, 90, 120].map(m => `<option value="${m}"${m === 50 ? " selected" : ""}>${m}分</option>`).join("")}</select></label>
@@ -11920,6 +12367,10 @@ Object.assign(I18N.ja, {
 	grInviteH: "招待コード",
 	grCopy: "招待リンクをコピー",
 	grInviteHelp: "コードかリンクを友だちに送ると、このグループに入れます（30人まで）。",
+	grTextPriv: "同じ部屋にいるグループの人どうしで、文字も送りあえます。知らない人にはコードを渡さないでね。",
+	grTextPub: "公開グループの人どうしが部屋で送れるのは、スタンプだけです。",
+	grTextNote:
+		"部屋で文字も送りあえるのは、招待コードのグループだけです。公開グループの人どうしはスタンプだけです。",
 	grPlans: "勉強の予定",
 	grPlansNone: "まだ予定はありません。時間と場所を決めて、みんなで勉強しよう",
 	grPlanNew: "予定をつくる",
@@ -11931,7 +12382,8 @@ Object.assign(I18N.ja, {
 	grLeaveQ: "「{n}」からぬけますか？",
 	grDeleteQ: "「{n}」を消しますか？メンバー全員のグループと予定がなくなります。",
 	grInvited: "グループに招待されています",
-	grInvitedP: "招待コード {c} のグループに入りますか？",
+	grInvitedP:
+		"招待コード {c} のグループに入りますか？ 入ると、同じ部屋にいるグループの人と文字も送りあえます。知らない人からの招待なら、入らないでね。",
 	grp_exam: "受験",
 	grp_test: "定期テスト",
 	grp_license: "資格",
@@ -21075,16 +21527,23 @@ $("lang").onchange = e => {
 	renderAsk();
 };
 $("nick").oninput = e => {
+	/* the others keep seeing the old name until typing has stopped: the server takes only a few different names a day */
+	Presence.nick ??= P.nick || t("defName");
 	P.nick = e.target.value.trim().slice(0, 12);
 	saveP();
-	Presence.push();
 	changed();
+	clearTimeout(nickT);
+	nickT = setTimeout(() => {
+		Presence.nick = null;
+		Presence.push();
+	}, 2500);
 };
+let nickT = 0;
 $("dream").oninput = e => {
 	P.dream = e.target.value.trim().slice(0, 30);
 	saveP();
 	clearTimeout(dreamT);
-	dreamT = setTimeout(() => Presence.profile?.(), 800);
+	dreamT = setTimeout(() => Presence.profile?.(), 2500);
 };
 let dreamT = 0;
 /* schema11.sql: the server does not store contact details or harsh words in the nickname and the dream. Ask it as soon
@@ -21177,6 +21636,7 @@ $("chatOn").onchange = e => {
 	P.chatOff = !e.target.checked;
 	saveP();
 	Chat.render();
+	Chat.sendOff();
 };
 $("lp").onchange = e => {
 	P.lp = e.target.checked;

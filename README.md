@@ -22,6 +22,8 @@
 - `supabase/schema5.sql` … 友だち機能（@ID・検索・申請・ブロック・招待・国旗）。schema4 のあとにそのまま実行
 - `supabase/schema6.sql` … プロフィールの「聴いている曲」と「灯りを贈る」。schema5 のあとにそのまま実行
 - `supabase/schema7.sql` … 部屋番号を選んで入る（複数サーバー）。schema6 のあとにそのまま実行
+- `supabase/schema8.sql`〜`schema10.sql` … 部屋のチャット・友だちランキング・勉強の約束・グループ。番号の順に実行
+- `supabase/schema11.sql` … 安全の強化。部屋のチャットは、スタンプは部屋のみんなに、文字は友だちと招待コードで入る同じグループの人のうち、画面に名前が出ている人だけに届く（2026-12-23に決定）。先にアプリを新しくして、1日ほどたってから実行
 - テスターには `https://ouchanx.github.io/focusfamily/?t=T01` のようにテスター番号つきURLを渡す
 - 運営ダッシュボード：`https://ouchanx.github.io/focusfamily/admin.html`（合言葉で開く）
 - 計測は設定画面でオフにできる。名前・メール・位置情報は集めない

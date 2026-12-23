@@ -221,11 +221,11 @@ await part("e", async () => {
 	await wait(1500);
 	const c2 = await v.text("#placeChip");
 	ok("e: with three real students no samples are left", /いま4人/.test(c2) && !/見本/.test(c2), c2);
-	/* the list is filled when the drawer opens */
-	await v.tap("#b-info");
+	/* the profile took the place of the list: open it again */
+	if (!(await has(v, "#people"))) await v.tap("#b-info");
 	await wait(600);
-	const pl2 = await v.p.evaluate(() => document.querySelector("#people").innerText);
-	ok("e: nor in the list", /友2/.test(pl2) && !/見本/.test(pl2), pl2);
+	const l2 = await v.text("#people");
+	ok("e: nor in the list", /友0/.test(l2) && !/見本/.test(l2), l2);
 	await end(v, "e");
 });
 /* f: online with a friend's link: the way to the friend once the friend has said yes. The client library is answered here, no server is asked */
@@ -240,7 +240,7 @@ await part("f", async () => {
 const D={my_profile:{handle:"me_1",invited:0},claim_invite:"ok",claim_seat:"ok",take_gifts:[],my_groups:[],list_plans:[],friends_month:[]};
 export const createClient=()=>({auth:{getSession:async()=>({data:{session:{user:{id:"u1"}}}}),signInAnonymously:async()=>({data:{session:{user:{id:"u1"}}}}),onAuthStateChange(){return{data:{subscription:{unsubscribe(){}}}}}},
 from:chain,channel:()=>({on(){return this},subscribe(){return this},send(){}}),removeChannel:async()=>{},
-rpc:(n,a)=>{log.push([n,a]);if(n==="join_room")return Promise.resolve({data:a.p_map+"-1"});if(n==="join_room_n")return Promise.resolve({data:a.p_map+"-"+a.p_n});
+rpc:(n,a)=>{log.push([n,a]);if(["enter_room","tick","room_counts","seat_card"].includes(n))return Promise.resolve({data:null,status:404,error:{code:"PGRST202",message:"a database without schema12.sql"}});if(n==="join_room")return Promise.resolve({data:a.p_map+"-1"});if(n==="join_room_n")return Promise.resolve({data:a.p_map+"-"+a.p_n});
 if(n==="list_friends")return Promise.resolve({data:window.__fr||[]});return Promise.resolve({data:n in D?D[n]:null})}});`
 		})
 	);

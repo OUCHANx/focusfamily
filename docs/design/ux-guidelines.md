@@ -39,6 +39,7 @@ Every change must keep this flow at most one tap per step.
 - A room before a session: view button top right 席 → 全体 → 歩く (which angle 席 shows is a setting: 席からの見え方); 席を立つ in the timer sheet and on the own name tag; 音楽と環境音 in the timer sheet and under その他.
 - おまかせ and はじめる choose a seat at a long table near real people (`freeSeat`); booths and single seats are only taken by those who choose them.
 - Place chip (top left): the list of places; on top the summary of the town or the room (who is here, free seats, days until the exam, 町へ出る).
+- Today's goal (`docs/design/rewards.md`): a small ring in the place chip and one row on top of the place list, in the timer sheet and in きろく; all rows open the same sheet 今日の目標 (goal, three tasks, week). Only before a session: while one runs none of it is drawn.
 - あかり chip (town and マイホーム, not in study rooms): the store.
 - Pages (きろく, 受験・テスト, 物語, せってい): one row with back and title.
 

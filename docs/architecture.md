@@ -10,6 +10,7 @@ A map for whoever changes the code. `node tools/docstest.mjs` checks that every 
 | `vendor/`, `assets/fonts/` | three.js, the database client and the letters, kept here so that nothing is loaded from another company |
 | `worker.js`, `version.json` | the offline worker and the number of the version. `sw.js` is the worker of the first versions and must stay byte for byte as it is (why: top of `worker.js`) |
 | `js/avatar.js`, `js/chibi.js` | options and skins of a character; the 3D character itself |
+| `js/day.js` | the rules of today's goal, the three small tasks, the rhythm of the week and the reward sums (`docs/design/rewards.md`); no screen, no storage |
 | `js/qr.js`, `js/week.js` | QR codes; the picture of one week. Both are loaded only when they are needed |
 | `config.js` | address and public key of the database; empty = preview between tabs of one browser |
 | `tools/pages.mjs`, `tools/pages/` | print the pages outside the app, `robots.txt` and `sitemap.xml` from `site.config.json` |
@@ -48,6 +49,7 @@ Search for the landmark; line numbers move every day. In this order from top to 
 | `/* ---------- My Home desk` | side menu, calendar, premium, closet |
 | `/* ---------- purchase screens` | coins and premium, all 準備中 |
 | `/* ---------- Tomoru's quest book` | quests, rewards, `showReward()` |
+| `/* ---------- today's goal on the screen` | ring, stamp, the sheet 今日の目標; `Day` (next to the records) feeds `js/day.js` |
 | `function changed() {` | something happened: redraw what shows it |
 | `/* ---------- the 3D files` | loading, unpacking and falling back when a file is missing |
 | `const No3D = {` | the card in place of the picture: no connection, no 3D on this device |

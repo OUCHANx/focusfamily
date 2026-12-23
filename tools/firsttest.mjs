@@ -322,7 +322,7 @@ await part("g", async () => {
 	await town(v);
 	await wait(1500);
 	ok("g: and is offered once", !/第1章/.test(await v.text("#bcard")));
-	ok("g: streak and あかり are counted, coins are not there yet", (await has(v, "#wSt")) && (await has(v, "#wAk")) && !(await has(v, "#wCo")), await v.text("#wallet"));
+	ok("g: あかり are counted, coins are not there yet, and no counter of days", !(await has(v, "#wSt")) && (await has(v, "#wAk")) && !(await has(v, "#wCo")), await v.text("#wallet"));
 	await end(v, "g");
 });
 /* h: 定期テスト and 読書 */

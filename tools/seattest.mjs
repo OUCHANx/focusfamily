@@ -67,7 +67,7 @@ await ok('A is back on the same seat, the session runs on',await A.evaluate(()=>
 await ok('the clock check did not touch the timer',!await said(A,'時計'));
 await world(26,A,B);
 const end=await until(()=>A.evaluate(()=>__t.S.phase==='break'&&JSON.parse(localStorage.getItem('focusfamily.v1.sessions')||'[]').at(-1)?.min),15e3);await ok('the session ends normally with 50 minutes',end===50,end);
-const won=await A.evaluate(()=>__t.MC.akari)-lamps;if(NEW)await ok('friend bonus counted from the times, also for the locked phone',won>=105&&won<=110,`${won} (50 + 10 + up to 50)`);
+const won=await A.evaluate(()=>__t.MC.akari-Object.values(JSON.parse(localStorage.getItem('focusfamily.v1.days')||'{}')).reduce((n,d)=>n+(d.p?.one?5:0)+(d.p?.goal?10:0)+(d.p?.more?5:0),0))-lamps;if(NEW)await ok('friend bonus counted from the times, also for the locked phone',won>=115&&won<=120,`${won} (50 + 20 + up to 50)`);
 await ok('B sees the break',!!await until(async()=>(await seen(B,'あお'))?.phase==='break',70e3));
 await ok('the record is uploaded',!!await until(()=>A.evaluate(()=>JSON.parse(localStorage.getItem('focusfamily.v1.outbox')||'[]').length===0),20e3));
 

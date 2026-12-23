@@ -932,7 +932,7 @@ def slipper_face():   # eyes and nose on the bear slipper toe (shoe space)
     return join([ball(f"sfe{g}", (g*.032, .145, .075), (.012, .008, .012), 8) for g in (-1, 1)] + [ball("sfn", (0, .162, .056), (.016, .01, .012), 8)], "slipper_face")
 
 # closet hats and glasses, worn in the app by every character. They hug a head with plain hair (hair1: half-width .34 at z .2, .27 at .3, top .39; back y -.38);
-# fuller hair lifts a hat a little: HAT_SIT in js/chibi.js, measured by tools/blender/hatfit.py. Glasses: face front y .34, eyes at z 0, x +-.17
+# fuller hair lifts a hat a little: HAT_SIT in js/chibi.js, measured by tools/blender/hatfit.py. Glasses: face front y .34, eyes at z -.045, x +-.112
 def _set(o, y=0.0, tip=0.0, side=0.0, x=0.0):   # tip: back of the hat goes down, side: leans to the left; both in degrees, around its lower edge
     z = min(v.co.z for v in o.data.vertices); c = Vector((0, 0, z)); R = Matrix.Rotation(math.radians(tip), 4, "X") @ Matrix.Rotation(math.radians(side), 4, "Y")
     for v in o.data.vertices: v.co = R @ (v.co - c) + c + Vector((x, y, 0))
@@ -984,12 +984,12 @@ def _wire(name, pts, r, seg=6):   # thin bent rod
     me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free(); o = link(me, name); smooth(o, 0); return o
 
 def wear_glasses(star):
-    L = [_lens(f"wg{star}{g}", g*.17, star) for g in (-1, 1)] + [rbox(f"wgb{star}", (0, 0, .012), (.176, .009, .009), .003)]
+    L = [_lens(f"wg{star}{g}", g*.127, star) for g in (-1, 1)] + [rbox(f"wgb{star}", (0, 0, .012), (.092, .009, .009), .003)]
     o = join(L, "wear_star" if star else "wear_round")
-    for v in o.data.vertices: v.co.y += .35 - 1.15*v.co.x**2; v.co.z += .012   # follows the roundness of the face, a finger's breadth in front of the eyes
+    for v in o.data.vertices: v.co.y += .35 - 1.15*v.co.x**2; v.co.z -= .04   # follows the roundness of the face, a finger's breadth in front of the eyes
     T = []   # temples: along the side of the head to the ear
     for g in (-1, 1):
-        p = [(g*x, y, z) for x, y, z in ((.245, .283, .03), (.288, .25, .032), (.33, .19, .032), (.36, .125, .03), (.38, .06, .026))]
+        p = [(g*x, y, z) for x, y, z in ((.2, .304, -.02), (.25, .282, -.012), (.29, .243, -.002), (.335, .185, .008), (.366, .125, .015), (.384, .06, .02))]
         T.append(_wire(f"wgt{star}{g}", p, .0055))
     return join([o] + T, "wear_star" if star else "wear_round")
 
@@ -1042,7 +1042,7 @@ for k, f in styles.items():
     else: parts[k].scale = (.96, 1, 1.035); bpy.context.view_layer.objects.active = parts[k]; parts[k].select_set(True)
     bpy.ops.object.transform_apply(scale=True); parts[k].select_set(False)   # keep the hair hugging the skull sideways (model sheet: head width/height ≤ 1.15)
 
-HEAD_SCALE = HEAD_SCALE_ENV   # head + hair together (model sheet: ~2.2–2.3 heads tall with legs at .25 H); js/chibi.js FW/FH/FC and SCALE_WEAR follow it
+HEAD_SCALE = HEAD_SCALE_ENV   # head + hair together (model sheet: ~2.2–2.3 heads tall with legs at .25 H); js/chibi.js FW/FH/FC follow it
 for k in ["head", "hood_cat", "helm_space", "helm_visor", "headwear_cap", "headwear_nightcap", "headwear_nightcap_trim", "headwear_bucket", "headwear_witch", "headwear_witch_band", "headwear_rainhood", "faceAccessory_starpin", "badge_leaf", "faceAccessory_earrings"] + list(styles):
     o = parts[k]; o.scale = (HEAD_SCALE,)*3; bpy.context.view_layer.objects.active = o; o.select_set(True); bpy.ops.object.transform_apply(scale=True); o.select_set(False)
 # ---------- generated hair (docs/character/higgsfield-production.md): Meshy shapes fitted to this head by extract_hair.py ----------

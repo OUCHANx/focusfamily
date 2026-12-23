@@ -17,7 +17,7 @@ export const FILES = {
 	plaza: {out: "plaza.glb", shade: 1},
 	buildings: {out: "buildings.glb", bits: 14, shade: 1},
 	library: {out: "bld/library.glb", shade: 1, bits: 14, webp: [76, 1024]},
-	kaykit: {out: "kaykit.glb", bits: 14, shade: 1, webp: [0, 1024], drop: ["box_A", "lamp_table", "pictureframe_large_A", "pillow_A", "pot_A", "rug_rectangle_stripes_A", "shelf_papertowel_decorated", "table_medium", "trash_A"]},
+	kaykit: {out: "kaykit.glb", bits: 13, shade: 1, webp: [0, 1024], drop: ["box_A", "lamp_table", "pictureframe_large_A", "pillow_A", "pot_A", "rug_rectangle_stripes_A", "shelf_papertowel_decorated", "table_medium", "trash_A"]},
 	props: {out: "props.glb", bits: 14},
 	kit: {out: "kit.glb"},
 	chars: {out: "chars.glb", bits: 14},
@@ -71,7 +71,8 @@ async function pack(name) {
 		if (c.shade) for (const m of d.getRoot().listMeshes()) for (const p of m.listPrimitives()) {
 			const a = p.getAttribute("COLOR_0"); if (!a) continue;
 			const n = a.getCount(), k = a.getElementSize(), f = new Uint8Array(n * 4).fill(255), v = [];
-			for (let i = 0; i < n; i++) { f[i * 4] = Math.round(a.getElement(i, v)[0] * 255); if (k > 2 && Math.abs(v[0] - v[2]) > 0.01) throw Error(name + ": coloured corners in a file with soft shade"); }
+			for (let i = 0; i < n; i++) { f[i * 4] = Math.round(a.getElement(i, v)[0] * 255); if (k > 2 && Math.abs(v[0] - v[2]) > 0.01) throw Error(name + ": coloured corners in a file with soft shade");
+				if (v[0] < 0.55) throw Error(name + ": a corner darker than 55 % of its colour"); }
 			p.setAttribute("COLOR_0", d.createAccessor().setType("VEC4").setArray(f).setNormalized(true).setBuffer(a.getBuffer()));
 		}
 		await io.write(tmp, d);

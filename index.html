@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-rlBnYiZuOeO0xEqjTOlBEJmw+FOA/6G0V/bCMdSo49U=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-YM85MC3MT2zWfAvw6V3ClyE9UVYBTcKFvcdGLjSppvA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co wss://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-ZSjOp1HzY1/ldi+psSebCK/uTqvCtgMwVdFv/7UO0xY=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-XBN9sEkGsHsprBFV8n71Qt2QXBPthoeeU3M7uyoIjfE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co wss://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -167,7 +167,7 @@ addEventListener("unhandledrejection", e => Oops.note(e.reason));
 		"three": "./vendor/three-0.170.0/three.module.min.js",
 		"three/addons/": "./vendor/three-0.170.0/addons/",
 		"./js/avatar.js": "./js/avatar.js?v=b48777",
-		"./js/chibi.js": "./js/chibi.js?v=b9f19d",
+		"./js/chibi.js": "./js/chibi.js?v=47ed04",
 		"./js/qr.js": "./js/qr.js?v=699684",
 		"./js/week.js": "./js/week.js?v=72c019"
 	}
@@ -176,7 +176,7 @@ addEventListener("unhandledrejection", e => Oops.note(e.reason));
 <link rel="modulepreload" href="vendor/three-0.170.0/three.module.min.js">
 <link rel="modulepreload" href="vendor/three-0.170.0/addons/loaders/GLTFLoader.js">
 <link rel="modulepreload" href="vendor/three-0.170.0/addons/libs/meshopt_decoder.module.js">
-<link rel="modulepreload" href="js/chibi.js?v=b9f19d"><link rel="preload" as="fetch" crossorigin href="assets/chibi.glb?v=7f29db">
+<link rel="modulepreload" href="js/chibi.js?v=47ed04"><link rel="preload" as="fetch" crossorigin href="assets/chibi.glb?v=5cdf05">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="assets/icon-180.png"><meta name="theme-color" content="#2a1f3a"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Focusfamily">
 <link rel="icon" type="image/png" sizes="48x48" href="assets/icon-48.png">
 <style>
@@ -9153,13 +9153,13 @@ const esc = s =>
 /* the app's own files with a fingerprint of their content, written by tools/fmt.mjs (tools/files.mjs): a changed file gets a new address, an unchanged one is never loaded twice */
 const FILES = {
 	"js/avatar.js": "b48777",
-	"js/chibi.js": "b9f19d",
+	"js/chibi.js": "47ed04",
 	"js/qr.js": "699684",
 	"js/week.js": "72c019",
 	"assets/bld/library.glb": "1a0983",
 	"assets/buildings.glb": "6219fc",
 	"assets/chars.glb": "b99fb7",
-	"assets/chibi.glb": "7f29db",
+	"assets/chibi.glb": "5cdf05",
 	"assets/items/armchair.png": "1579d5",
 	"assets/items/bed.png": "aeaa29",
 	"assets/items/bench.png": "465ab3",
@@ -9190,7 +9190,7 @@ const FILES = {
 	"assets/items/tree.png": "c4425c",
 	"assets/items/vending.png": "d40a69",
 	"assets/items/watertower.png": "f7019c",
-	"assets/kaykit.glb": "5f9310",
+	"assets/kaykit.glb": "0c6e27",
 	"assets/kit.glb": "09eb1d",
 	"assets/pages/room.webp": "e56176",
 	"assets/pages/town.webp": "e842dc",
@@ -18083,15 +18083,15 @@ const GROUND = {
 	wa: "#453d30",
 	night: "#2e3a50"
 };
-/* the chairs of each room: seat, back, legs. They never show who sits where (rings on the floor and name tags do) */
+/* the chairs of each room: seat, back, legs, and another colour for the ring of a free one where the floor is white. They never show who sits where (rings on the floor and name tags do) */
 const CHAIR = {
 	grand: ["#6e3a34", "#4f2f1f", "#2e1c12"],
 	class: ["#b98a56", "#b98a56", "#6a7078"],
-	bloom: ["#c97f6c", "#80503a", "#4a2e20"],
-	train: ["#8a4338", "#6e3a2c", "#2a1a10"],
+	bloom: ["#c08a78", "#80543e", "#4a2e20", "#8a5a48"],
+	train: ["#7c4a3c", "#643c2c", "#2a1a10"],
 	cafe: ["#7a5236", "#563824", "#2e1e14"],
 	light: ["#3f5a7c", "#6a4428", "#3a2418"],
-	obs: ["#565c96", "#3e3c62", "#6a5230"],
+	obs: ["#50567c", "#3b3a55", "#6a5230"],
 	green: ["#c9a26c", "#9a7044", "#5a4030"],
 	wa: ["#4a5676", "#7e5636", "#5a3c24"],
 	roof: ["#b98d5c", "#8a5f3a", "#2f3238"],
@@ -19772,7 +19772,7 @@ diffuseColor.rgb*=1.-wp*.85;totalEmissiveRadiance+=vec3(1.,.62,.26)*wp*1.3;`
 		return m;
 	};
 	/* chairs belong to the room, whoever sits there: a free one is shown by a ring on the floor while the student is choosing */
-	const [cSeat, cBack, cLegs] = CHAIR[P.map] || CHAIR.cafe,
+	const [cSeat, cBack, cLegs, cRing = "#ffe9c4"] = CHAIR[P.map] || CHAIR.cafe,
 		chairSeat = inst(CG?.chairSeat || rbox(0.5, 0.09, 0.48), M(new THREE.Color(cSeat), {roughness: 0.9})),
 		chairBack = inst(CG?.chairBack || rbox(0.5, 0.62, 0.08), M(new THREE.Color(cBack)));
 	/* soft contact shadow under every chair, so nothing floats */
@@ -19813,7 +19813,7 @@ diffuseColor.rgb*=1.-wp*.85;totalEmissiveRadiance+=vec3(1.,.62,.26)*wp*1.3;`
 		new THREE.PlaneGeometry(0.98, 0.98).rotateX(-Math.PI / 2),
 		new THREE.MeshBasicMaterial({
 			map: ringTex,
-			color: "#ffe9c4",
+			color: cRing,
 			transparent: true,
 			opacity: 0.5,
 			depthWrite: false
@@ -22032,7 +22032,7 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 					c.r * 0.72,
 					1,
 					c.r < 1 ? 0.75 : 0.9,
-					c.r < 0.4 ? 0.34 : 0.4
+					c.r < 0.4 ? 0.6 : 0.75
 				]);
 			}
 			for (const s of cityLay.slots) {
@@ -22046,8 +22046,8 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 					s.half * 0.86,
 					((s.front + s.back) / 2) * 0.86,
 					box ? 0.12 : 1,
-					1.5,
-					0.5
+					1.6,
+					0.8
 				]);
 			}
 		} else if (!OUT) {
@@ -22100,8 +22100,8 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 					w,
 					d,
 					round,
-					over ? 0.45 : Math.min(0.42, 0.14 + h * 0.2),
-					over ? 0.24 : Math.min(0.5, 0.24 + h * 0.2)
+					over ? 0.5 : Math.min(0.5, 0.2 + h * 0.2),
+					over ? 0.5 : Math.min(0.85, 0.55 + h * 0.25)
 				]);
 			}
 		}
@@ -22132,7 +22132,7 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 varying vec2 vP;varying vec2 vH;varying vec3 vK;
 void main(){vH=aBox.xy;vK=vec3(aHow,aBox.w);vP=position.xz*(aBox.xy+aBox.w);
  float c=cos(aBox.z),s=sin(aBox.z);vec3 w=aAt+vec3(vP.x*c+vP.y*s,0.,vP.y*c-vP.x*s);
- vec2 b=w.xz-uBendC;w.y-=dot(b,b)*uBend;vec4 v=viewMatrix*vec4(w,1.);vK.y*=1.-smoothstep(55.,120.,-v.z);gl_Position=projectionMatrix*v;}`,
+ vec2 b=w.xz-uBendC;w.y-=dot(b,b)*uBend;vec4 v=viewMatrix*vec4(w,1.);vK.y*=1.-smoothstep(80.,170.,-v.z);gl_Position=projectionMatrix*v;}`,
 				fragmentShader: `varying vec2 vP;varying vec2 vH;varying vec3 vK;
 void main(){float r=min(vH.x,vH.y)*vK.x;vec2 a=abs(vP)-vH+r;float d=length(max(a,0.))+min(max(a.x,a.y),0.)-r;
  float k=1.-smoothstep(-.4*vK.z,vK.z,d);gl_FragColor=vec4(.02,.012,.035,k*k*vK.y);}`
@@ -22672,6 +22672,15 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		camera.lookAt(tg);
 		camera.userData.tg = tg;
 	};
+	/* test hook (tools/chairtest.mjs): what tells a free chair from a taken one */
+	if (window.__ffTest)
+		window.__ffChairs = () => ({
+			free: Array.from(freeRing.userData.seat?.slice(0, freeRing.count) || []),
+			mine: ring.visible ? SEATS.findIndex(s => s.x === ring.position.x && s.z === ring.position.z) : -1,
+			painted: [chairSeat, chairBack, chairLegs].some(m => m.instanceColor),
+			chairs: chairSeat.count,
+			rough: PEOPLE.filter(m => m.count && m.material.roughness < 0.7).length
+		});
 	/* test hook (tools/camall.mjs): is the lens blocked? share of a 9×7 grid of rays that hit something closer than 0.55 m, for every seat and shot */
 	if (window.__ffTest)
 		window.__ffCam = () => {

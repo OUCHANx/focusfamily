@@ -8,7 +8,6 @@ export const EXPR = {open: 0, blink: 1, focus: 2, happy: 3, calm: 4, surprised: 
 export const SKIN = ["#F2BD90", "#f4c9a4", "#eebb94", "#dca27a", "#b4785a", "#f6cfae", "#8f5a43"];
 export const HAIR = ["#3a2a22", "#5a3a28", "#24222c", "#7a4e30", "#a8743e", "#d8b26a", "#9a4a32", "#3a3654", "#e8e0d4", "#c86a8a"];
 let HS = 1.045, LEG = .4, HWR = 1;   // read from the GLB (extras on "head": ff_hs, ff_leg, ff_hw) in readParts()
-export const SCALE_WEAR = [1.08, 1.18, 1.1];
 /* the hats in chibi.glb are made for a head with plain hair. How much higher and further back each one sits on every hair style (hair0 … hair12), in metres:
    measured in Blender (sh tools/blender/run.sh tools/blender/hatfit.py tools/build/chibi.glb js/chibi.js sheet.png), for my own character and for everybody else */
 export const HAT_SIT = {
@@ -224,7 +223,7 @@ export function makeAvatar(parts, av = {}, {hq = true, cloth = "#82945E", pants 
   const head = mesh(parts.head, skin, headG);
   const markSp = makeMark(); markSp.position.set(-.5, .42, 0); headG.add(markSp);   // beside the head, toward the viewer's right
   const hair = mesh(parts["hair" + (av.hair ?? 0)] || parts["hair" + ((av.hair ?? 0) % 4)] || parts.hair0, hairM, headG);
-  for (const k of [av.hat, av.glasses]) if (k && wear[k]) mesh(wear[k].geometry, wear[k].material, headG).position.set(0, ...hatSit(k, av.hair));   // wear geometry must already be in v2 head space (SCALE_WEAR)
+  for (const k of [av.hat, av.glasses]) if (k && wear[k]) mesh(wear[k].geometry, parts["wear_" + k] ? wearMaterial(k, wear[k].material.color, {hq}) : wear[k].material, headG).position.set(0, ...hatSit(k, av.hair));   // a material of its own: the one of the scene follows the round ground of the town and would sink in a preview
   const arms = [-1, 1].map(s => { const pv = new THREE.Group(); pv.position.set(s*.2*BD, .86, 0); pv.rotation.z = s*.27; pv.userData.rz = s*.27; torso.add(pv);
     mesh(parts.armPivot, armM, pv); const h = mesh(parts.hand, O.hands ? clothMaterial({hq, color: O.hands}) : skin, pv); h.position.y = -.35; if (s < 0) h.scale.x = -1; pv.userData.hand = h; return pv });
   const LT = LEG + .06; S0.y = seated ? 0 : LT - .4;   // hip joint height from the leg length in the GLB

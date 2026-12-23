@@ -30,7 +30,7 @@ All UI is cream paper with brown ink over the night-town 3D, built token → com
 ## Shape
 - Corner radii: `--r-s` 8, `--r-m` 14, `--r-l` 22, `--r-pill`. Small controls use s/m, panels and cards l, chips and tags pill.
 - Icons: soft-clay picture icons made with Higgsfield (`assets/ui/*.webp`, one style sheet, cut with `tools/ui/cut_sheet.py`), drawn through `ic()`; the drawn `ICONS` line set stays for plain controls (menu "more") and as the fallback. No emoji as interface icons. Effects (`assets/ui/fx/`) only at reward moments, one per screen, none when motion is reduced.
-- 3D: no sharp boxes (`box()` is rounded), soft contact shadows under things that stand on the floor, chunky proportions. New shapes are modelled in Blender by script (`tools/blender/*.py` → `assets/*.glb`) and must keep a code fallback.
+- 3D: no sharp boxes (`box()` is rounded), soft contact shadows under things that stand on the floor, chunky proportions. Corners are softly darker (baked shade, never below 55 % of the colour). Chairs have the colour of their room, never of a state: a free seat is a pale ring on the floor while the student is choosing, the chosen one an orange ring. Hats sit on the hair of whoever wears them. Everything people wear is matte (roughness 0.7 or more). New shapes are modelled in Blender by script (`tools/blender/*.py` → `assets/*.glb`) and must keep a code fallback.
 
 ## Space, depth, layers
 - Spacing `--space-1…8` (4/8/12/16/24/32/48/64): more space between groups than inside them.

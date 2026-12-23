@@ -88,6 +88,7 @@
 	--z-panel:8;
 	--z-toast:9;
 	--z-travel:20;
+	--z-alert:30;
 	--z-sleep:50;
 	--hit:44px;
 	--hit-l:52px;
@@ -3946,6 +3947,96 @@ dialog.cc .ccw>div{
 .grab{
 	display:none
 }
+/* a line that stays until saving works again (or the student closes it) */
+.keepline{
+	position:fixed;
+	top:calc(env(safe-area-inset-top) + var(--space-2));
+	left:0;
+	right:0;
+	margin:0 auto;
+	width:min(560px,calc(100vw - var(--space-4)));
+	z-index:var(--z-alert);
+	display:grid;
+	grid-template-columns:1fr var(--hit);
+	column-gap:var(--space-2);
+	align-items:start;
+	padding:var(--space-3);
+	border:2px solid var(--edge);
+	border-radius:var(--r-m);
+	background:var(--card);
+	color:var(--ink);
+	box-shadow:var(--sh-2);
+	line-height:1.5
+}
+.keepline[hidden]{
+	display:none
+}
+.keepline b{
+	display:block;
+	font-size:var(--fs-3)
+}
+.keepline span{
+	display:block;
+	margin-top:var(--space-1);
+	font-size:var(--fs-2)
+}
+.keepline .x{
+	width:var(--hit);
+	height:var(--hit);
+	border:0;
+	border-radius:50%;
+	background:none;
+	color:inherit;
+	font:inherit;
+	cursor:pointer
+}
+.keepline .btn{
+	grid-column:1/-1;
+	margin-top:var(--space-2)
+}
+.bkday{
+	margin:var(--space-3) 0 0;
+	font-size:var(--fs-3);
+	font-weight:700
+}
+#bkd p{
+	margin:var(--space-2) 0 var(--space-3);
+	line-height:1.7
+}
+#bkd .f{
+	display:block;
+	margin:var(--space-4) 0 var(--space-1)
+}
+#bkd textarea{
+	min-height:88px
+}
+#bkd .err:empty{
+	display:none
+}
+.bksum{
+	margin:var(--space-2) 0 0;
+	display:grid;
+	grid-template-columns:auto 1fr;
+	gap:var(--space-2) var(--space-4)
+}
+.bksum dt{
+	color:var(--soft);
+	font-size:var(--fs-3)
+}
+.bksum dd{
+	margin:0;
+	font-weight:700
+}
+.reward .bkr{
+	margin-top:var(--space-3);
+	padding-top:var(--space-3);
+	border-top:1px solid var(--line);
+	font-size:var(--fs-2);
+	line-height:1.5
+}
+.reward .bkr p{
+	margin:0 0 var(--space-2)
+}
 dialog.away{
 	width:min(var(--sheet-w),calc(100vw - var(--space-5)))
 }
@@ -6029,9 +6120,10 @@ dialog.shopd[open]{
   </div>
   <div class="card">
    <h2 data-i="backup">バックアップ</h2>
-   <p class="note" style="margin:0 0 10px" data-i="backupHelp">下の文字をコピーしてメモ等に保存してください。復元するときは貼り付けて「復元」を押します。</p>
-   <textarea id="bk" spellcheck="false" aria-label="バックアップ用の文字列"></textarea>
-   <div class="acts"><button class="btn" id="b-copy" data-i="copy">コピー</button><button class="btn" id="b-restore" data-i="restore">復元</button></div>
+   <p class="note" style="margin:0" data-i="backupHelp"></p>
+   <p class="bkday" id="bkDay"></p>
+   <div class="acts"><button type="button" class="btn main" id="b-copy" data-i="bkCopy">コピーする</button><button type="button" class="btn" id="b-file" data-i="bkSave">ファイルに保存</button></div>
+   <div class="acts"><button type="button" class="btn" id="b-restore" data-i="bkBack">バックアップから戻す</button><button type="button" class="btn" id="b-undo" data-i="bkUndo" hidden>もとにもどす</button></div>
    <p class="msg" id="bkmsg" aria-live="polite"></p>
   </div>
  </div>
@@ -6041,6 +6133,14 @@ dialog.shopd[open]{
  <div class="acts"><button type="button" class="btn" id="bookPrev" data-i="bookPrev">もどる</button><button type="button" class="btn main" id="bookNext"></button></div></dialog>
 <dialog class="sheet" id="quests"><div class="sh"><h2 data-i="qTitle">ともるのクエスト帳</h2><button type="button" class="close" aria-label="閉じる">✕</button></div><div id="qBody"></div></dialog>
 <dialog class="sheet" id="cal"><div class="sh"><h2 data-i="calTitle">カレンダー</h2><button type="button" class="close" aria-label="閉じる">✕</button></div><div class="calhead"><button type="button" class="btn" id="calPrev">‹</button><b id="calMon"></b><button type="button" class="btn" id="calNext">›</button></div><p class="calsum" id="calSum"></p><div class="calgrid" id="calGrid"></div></dialog>
+<dialog class="sheet away" id="twin" aria-labelledby="twinT"><div class="sh"><h2 id="twinT" data-i="twT">べつのタブで集中中です</h2></div><p data-i="twP"></p><div class="awayActs"><button type="button" class="btn main" id="twinGo" data-i="twGo">こちらで続ける</button></div></dialog>
+<dialog class="sheet" id="bkd" aria-labelledby="bkdT"><div class="sh"><h2 id="bkdT" data-i="bkBack">バックアップから戻す</h2><button type="button" class="close" aria-label="閉じる">✕</button></div>
+ <div id="bkIn"><p data-i="bkInP"></p><button type="button" class="btn" id="bkPick" data-i="bkPick">ファイルをえらぶ</button><input type="file" id="bkFile" accept=".json,.txt,application/json,text/plain" hidden>
+  <label class="f" for="bk" data-i="bkPasteL">コピーした文字をはりつける</label><textarea id="bk" rows="3" spellcheck="false" autocomplete="off"></textarea>
+  <div class="acts"><button type="button" class="btn main" id="bkLook" data-i="bkLook">中身をたしかめる</button></div></div>
+ <div id="bkOut" hidden></div>
+ <p class="msg err" id="bkErr" role="alert"></p></dialog>
+<div class="keepline" id="keepline" role="status" hidden></div>
 <dialog class="sheet away" id="away" aria-labelledby="awayT"><div class="sh"><h2 id="awayT"></h2></div><p id="awayP"></p><div class="awayActs"><button type="button" class="btn main" id="awayYes"></button><button type="button" class="btn" id="awayNo"></button></div></dialog>
 <dialog id="fb" aria-labelledby="fbT">
  <form method="dialog" id="fbForm">
@@ -6865,7 +6965,8 @@ const I18N = {
 		react: "集中中にほかのアプリを見たら記録する",
 		sleepTap: "集中中。タップでもどる",
 		backup: "バックアップ",
-		backupHelp: "下の文字をコピーしてメモ等に保存してください。復元するときは貼り付けて「復元」を押します。",
+		backupHelp:
+			"記録、キャラクター、あかり、マイホーム、設定をまとめて保存しておけます。スマホをかえたときや、データが消えたときに戻せます。友だちは入りません。",
 		copy: "コピー",
 		restore: "復元",
 		copied: "コピーしました。",
@@ -7776,28 +7877,319 @@ const esc = s =>
 		/[&<>"']/g,
 		c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"})[c]
 	);
-const store = {
-	get(k, d) {
+/* the version of the app; the backup carries it */
+const APP_VER = "2026.12.23";
+/* the study day starts at 4 in the morning: studying until 1:30 belongs to the evening before. Every "today", streak, week and month in the app goes through these helpers; only stored times are converted, nothing stored changes. */
+const DAY_FROM = 4;
+/* calendar date of a Date object as "2026-12-23" */
+const ymd = d =>
+	d.getFullYear() +
+	"-" +
+	String(d.getMonth() + 1).padStart(2, "0") +
+	"-" +
+	String(d.getDate()).padStart(2, "0");
+/* a Date whose calendar fields are those of the study day the moment belongs to */
+const studyDate = (at = now()) => new Date(+new Date(at) - DAY_FROM * 3600e3);
+const dayKey = at => ymd(studyDate(at));
+const monthKey = at => dayKey(at).slice(0, 7);
+const dayDiff = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
+const plain = x => !!x && typeof x === "object" && !Array.isArray(x);
+/* ---------- saving on this device ----------
+   get: a text that cannot be read is never overwritten. It is kept under "….broken", what is still readable is used, and the student is told.
+   set: answers true or false. A failed save stays in memory, room is made, it is tried again with every later save and the student sees a line that stays (Saver).
+   Two tabs: before prefs, sessions and mycity are written, what another tab wrote in the meantime is taken over first (live, pull). */
+const STORE_PRE = "focusfamily.v1.",
+	/* shared by all open tabs: merged before they are written */
+	STORE_BIG = new Set(["prefs", "sessions", "mycity"]),
+	/* can be made again or belongs to this moment on this device: never in a backup */
+	STORE_TEMP = new Set(
+		"evq fbq outbox chatsrv slow3d tab gen undo test invite ginvite inviter inapp".split(" ")
+	);
+/* the readable part of a damaged save: whole rows of a list, or an object up to the last complete entry */
+function salvage(raw, list) {
+	if (list) {
+		const out = [];
+		for (const m of raw.match(/\{[^{}]*\}/g) || [])
+			try {
+				out.push(JSON.parse(m));
+			} catch (e) {}
+		return out.length ? out : null;
+	}
+	const st = [],
+		cuts = [];
+	let str = false;
+	for (let i = 0; i < raw.length; i++) {
+		const c = raw[i];
+		if (str) {
+			if (c === "\\") i++;
+			else if (c === '"') str = false;
+		} else if (c === '"') str = true;
+		else if (c === "{" || c === "[") st.push(c === "{" ? "}" : "]");
+		else if (c === "}" || c === "]") {
+			st.pop();
+			cuts.push([i + 1, st.slice().reverse().join("")]);
+		} else if (c === ",") cuts.push([i, st.slice().reverse().join("")]);
+		if (cuts.length > 60) cuts.shift();
+	}
+	for (const [i, end] of cuts.reverse())
 		try {
-			let v = localStorage.getItem("focusfamily.v1." + k);
-			if (v == null) {
-				v = localStorage.getItem("tomoshibi.v1." + k);
-				if (v != null) localStorage.setItem("focusfamily.v1." + k, v);
-			}
-			return v == null ? d : JSON.parse(v);
-		} catch (e) {
-			return d;
-		}
-	},
-	set(k, v) {
-		try {
-			localStorage.setItem("focusfamily.v1." + k, JSON.stringify(v));
+			const x = JSON.parse(raw.slice(0, i) + end);
+			if (plain(x) && Object.keys(x).length) return x;
 		} catch (e) {}
+	return null;
+}
+/* both tabs changed the same thing since they last agreed (base): what only one of them changed is taken from that one; amounts (sum) add up both changes */
+function merge3(base, mine, theirs, sum) {
+	const J = JSON.stringify;
+	if (J(mine) === J(theirs)) return mine;
+	if (J(mine) === J(base)) return theirs;
+	if (J(theirs) === J(base)) return mine;
+	if (sum && typeof mine === "number" && typeof theirs === "number") return mine + theirs - (+base || 0);
+	if (plain(mine) && plain(theirs)) {
+		const out = {},
+			b = plain(base) ? base : {};
+		for (const k of new Set([...Object.keys(mine), ...Object.keys(theirs)])) {
+			const v = merge3(b[k], mine[k], theirs[k], sum);
+			if (v !== undefined) out[k] = v;
+		}
+		return out;
+	}
+	return mine === undefined ? theirs : mine;
+}
+/* the line that stays while something could not be saved or read; drawn as soon as the page can show it (Saver.draw, further down) */
+const Saver = {
+	bad: false,
+	draw: null,
+	fail() {
+		if (this.bad) return;
+		this.bad = true;
+		this.draw?.();
+	},
+	ok() {
+		if (!this.bad) return;
+		this.bad = false;
+		this.draw?.(true);
 	}
 };
-try {
-	navigator.storage?.persist?.();
-} catch (e) {}
+const store = {
+	mem: {} /* key → text that could not be written yet */,
+	seen: {} /* key → text as this tab last read or wrote it (only the keys in live) */,
+	live: {} /* key → (their version, the last common one) => take it into the running app */,
+	kept: new Set() /* damaged and no room for the copy: this key is not written */,
+	lost: [] /* damaged at this start: [key, was a part readable] */,
+	works: true,
+	gen: null,
+	reloading: false,
+	raw(k) {
+		try {
+			return localStorage.getItem(STORE_PRE + k);
+		} catch (e) {
+			this.works = false;
+			return null;
+		}
+	},
+	open() {
+		try {
+			this.gen = localStorage.getItem(STORE_PRE + "gen");
+			if (this.put("test", "1")) localStorage.removeItem(STORE_PRE + "test");
+			else this.works = false;
+		} catch (e) {
+			this.works = false;
+		}
+	},
+	/* write a text; when there is no room, first the waiting usage events go, then old copies */
+	put(k, raw) {
+		const free = [
+			() => localStorage.removeItem(STORE_PRE + "evq"),
+			() => {
+				for (const o of Object.keys(localStorage))
+					if (o.startsWith("tomoshibi.v1.") && this.raw(o.slice(13)) != null) localStorage.removeItem(o);
+			},
+			() => localStorage.removeItem(STORE_PRE + "undo")
+		];
+		for (;;) {
+			try {
+				localStorage.setItem(STORE_PRE + k, raw);
+				return true;
+			} catch (e) {
+				const f = free.shift();
+				if (!f) return false;
+				try {
+					f();
+				} catch (x) {
+					return false;
+				}
+			}
+		}
+	},
+	broken(k, raw, d) {
+		const x = salvage(raw, Array.isArray(d)),
+			old = this.raw(k + ".broken");
+		/* the longer copy is the more valuable one */
+		if ((old && old.length > raw.length) || this.put(k + ".broken", raw)) {
+			if (x) this.put(k, (this.seen[k] = JSON.stringify(x)));
+			else
+				try {
+					localStorage.removeItem(STORE_PRE + k);
+				} catch (e) {}
+		} else {
+			this.kept.add(k);
+			this.mem[k] = JSON.stringify(x || d);
+		}
+		this.lost.push([k, !!x]);
+		return x || d;
+	},
+	get(k, d) {
+		if (k in this.mem) return JSON.parse(this.mem[k]);
+		let v = this.raw(k);
+		if (v == null) {
+			try {
+				v = localStorage.getItem("tomoshibi.v1." + k);
+			} catch (e) {}
+			if (v != null) this.put(k, v);
+		}
+		if (v == null) return d;
+		let x;
+		try {
+			x = JSON.parse(v);
+			if ((Array.isArray(d) && !Array.isArray(x)) || (plain(d) && !plain(x))) throw 0;
+		} catch (e) {
+			return this.broken(k, v, d);
+		}
+		if (STORE_BIG.has(k)) this.seen[k] = v;
+		return x;
+	},
+	set(k, v) {
+		if (this.moved()) return false;
+		this.pull(k);
+		const raw = JSON.stringify(v);
+		if (!this.kept.has(k) && (this.raw(k) === raw || this.put(k, raw))) {
+			delete this.mem[k];
+			if (this.live[k]) this.seen[k] = raw;
+			if (Object.keys(this.mem).length) this.retry();
+			else Saver.ok();
+			return true;
+		}
+		this.mem[k] = raw;
+		if (!STORE_TEMP.has(k)) Saver.fail();
+		return false;
+	},
+	retry() {
+		for (const k of Object.keys(this.mem))
+			if (!this.kept.has(k) && this.put(k, this.mem[k])) {
+				if (this.live[k]) this.seen[k] = this.mem[k];
+				delete this.mem[k];
+			}
+		if (!Object.keys(this.mem).length) Saver.ok();
+	},
+	/* take over what another tab wrote; true when there was something */
+	pull(k) {
+		const f = this.live[k];
+		if (!f || this.kept.has(k)) return false;
+		const v = this.raw(k),
+			was = this.seen[k];
+		if (v == null || v === was) return false;
+		try {
+			const x = JSON.parse(v);
+			f(x, was ? JSON.parse(was) : undefined);
+		} catch (e) {
+			return false;
+		}
+		this.seen[k] = v;
+		return true;
+	},
+	/* another tab put a backup back: everything here is old, so nothing more is written and the page opens again */
+	moved() {
+		if (this.reloading) return true;
+		const g = this.raw("gen");
+		if (g == null || g === this.gen) return false;
+		this.reloading = true;
+		location.reload();
+		return true;
+	}
+};
+store.open();
+/* ---------- data version: P.v counts the steps that already ran on this device ----------
+   A change of what a saved field means is a new step at the END of this list; steps are never changed or taken out. Each gets {prefs, sessions, mycity, timer} as saved and changes them in place; it must also work on an empty profile. Tested with tools/fixtures/ by tools/savetest.mjs. */
+const MIGRATIONS = [
+	/* 1: the first things for My Home, each given once */
+	({sessions, mycity: M}) => {
+		M.items = Array.isArray(M.items) ? M.items : [];
+		M.inv = plain(M.inv) ? M.inv : {};
+		M.nk = M.nk || 1;
+		if (!M.seeded) {
+			M.akari = 500 + Math.floor(sessions.reduce((a, s) => a + (+s.min || 0), 0));
+			M.inv = {tree: 2, lamp: 2, bench: 1, flower: 3, path: 8};
+			M.seeded = true;
+		}
+		if (!M.kkGift) {
+			for (const [k, n] of [
+				["sofa", 1],
+				["rug", 1],
+				["floorlamp", 1],
+				["cactus", 2],
+				["frame", 1]
+			])
+				M.inv[k] = (M.inv[k] || 0) + n;
+			M.kkGift = true;
+		}
+		if (!M.starter) {
+			if (!M.items.length)
+				for (const [t2, x, z] of [
+					["flower", 5, 2],
+					["flower", 5, 4],
+					["tree", 7, 0],
+					["lamp", 5, 6],
+					["path", 2, 6],
+					["path", 2, 7],
+					["path", 2, 8],
+					["bush", 0, 7]
+				])
+					M.items.push({k: M.nk++, t: t2, x, z, r: 0});
+			M.starter = true;
+		}
+	},
+	/* 2: a length chosen by the student is a number, no longer the letter "c" */
+	({timer: T}) => {
+		if (T.mode === "c") T.mode = Math.max(5, Math.min(180, +T.custom || 25));
+	},
+	/* 3: the day starts at 4:00 in local time; the first day used to be the date in London, the to-do list the date from midnight */
+	({prefs: Q, sessions}) => {
+		const today = dayKey(Date.now()),
+			first = sessions.length ? dayKey(Math.min(...sessions.map(s => +s.start || Date.now()))) : "";
+		if (Q.firstDay && first && Math.abs(dayDiff(Q.firstDay, first)) === 1) Q.firstDay = first;
+		if (Q.firstDay > today) Q.firstDay = today;
+		if (Q.todo?.day > today) Q.todo.day = today;
+	}
+];
+function migrate(D) {
+	let v = D.prefs.v | 0;
+	for (; v < MIGRATIONS.length; v++) {
+		const next = structuredClone(D);
+		try {
+			MIGRATIONS[v](next);
+		} catch (e) {
+			console.warn("migration", v + 1, e);
+			break;
+		}
+		Object.assign(D, next);
+	}
+	D.prefs.v = Math.max(D.prefs.v | 0, v);
+	return D;
+}
+{
+	const D = {
+			prefs: store.get("prefs", {}),
+			sessions: store.get("sessions", []),
+			mycity: store.get("mycity", {}),
+			timer: store.get("timer", {})
+		},
+		was = Object.fromEntries(Object.entries(D).map(([k, x]) => [k, JSON.stringify(x)]));
+	if ((D.prefs.v | 0) < MIGRATIONS.length) {
+		migrate(D);
+		for (const k in was) if (JSON.stringify(D[k]) !== was[k]) store.set(k, D[k]);
+	}
+}
 const AV_SKIN = [
 		"#f3c9a6",
 		"#e8b48c",
@@ -7956,8 +8348,19 @@ const P = Object.assign(
 	const q = new URLSearchParams(location.search).get("t");
 	if (q && /^[A-Za-z0-9_-]{1,16}$/.test(q)) P.tester = q;
 }
-if (!P.firstDay) P.firstDay = new Date().toISOString().slice(0, 10);
+if (!P.firstDay) P.firstDay = dayKey(Date.now());
+if (!Array.isArray(P.subjects) || !P.subjects.length)
+	P.subjects = [{id: uid(), name: "その他", cat: "other", goal: 0}];
+if (!Array.isArray(P.exams)) P.exams = [];
 const saveP = () => store.set("prefs", P);
+/* another tab changed something: taken over here, except where this tab is in the town */
+store.live.prefs = (x, base) => {
+	const here = ["id", "map", "seat", "solo", "city", "mine", "homeSit"],
+		n = merge3(base || {}, P, x);
+	for (const k of here) n[k] = P[k];
+	for (const k of Object.keys(P)) if (!(k in n)) delete P[k];
+	Object.assign(P, n);
+};
 if (P.avatar && P.avatar.v !== AVM.AVATAR_V) P.avatar = AVM.normalize(P.avatar, P.color);
 saveP();
 P.lang = "ja";
@@ -8297,22 +8700,35 @@ const seatName = i => {
 
 /* ================= records (saved on every change and every 30 s) ================= */
 let sessions = store.get("sessions", []);
-const saveSessions = () => store.set("sessions", sessions);
-const dayKey = d => {
-	d = new Date(d);
-	return (
-		d.getFullYear() +
-		"-" +
-		String(d.getMonth() + 1).padStart(2, "0") +
-		"-" +
-		String(d.getDate()).padStart(2, "0")
-	);
+/* rows are only ever added: what another tab recorded stays */
+const joinSessions = (a, b) => {
+	const has = new Set(a.map(s => s.id)),
+		more = b.filter(s => s && s.id && !has.has(s.id));
+	return more.length ? a.concat(more).sort((x, y) => x.start - y.start) : a;
+};
+store.live.sessions = x => {
+	sessions = joinSessions(sessions, x);
+};
+const saveSessions = () => {
+	store.pull("sessions");
+	return store.set("sessions", sessions);
 };
 const minsOn = k => sessions.filter(s => dayKey(s.start) === k).reduce((a, s) => a + s.min, 0);
+/* the upload queue holds only the ids of records not sent yet (older versions stored the whole record) */
+const outId = x => (typeof x === "string" ? x : x.id);
 const record = o => {
 	sessions.push(o);
 	saveSessions();
 	Presence.upload?.(o);
+	keepData();
+};
+/* after a finished session the browser is asked not to clean this app's data away when space runs low (at most 3 times: some browsers say no at first and yes after a few visits) */
+const keepData = async () => {
+	try {
+		if ((P.keepN || 0) >= 3 || !navigator.storage?.persist || (await navigator.storage.persisted())) return;
+		P.keepN = (await navigator.storage.persist()) ? 3 : (P.keepN || 0) + 1;
+		saveP();
+	} catch (e) {}
 };
 /* anonymous usage events (opt-out in settings); queued locally, sent when online */
 /* event names the first events table accepts (supabase/schema2.sql); newer names need the wider check added later */
@@ -8342,15 +8758,162 @@ const PAUSE_MAX = 5 * 60e3,
 	MAX_WATCH = 4 * 60,
 	STALE = 10 * 60e3;
 let S = Object.assign({phase: "idle", mode: 25, custom: 40, subj: "", memo: ""}, store.get("timer", {}));
-if (S.mode === "c") S.mode = Math.max(5, Math.min(180, +S.custom || 25));
 let setupOpen = false;
 let askHold = false; /* the start-up question "were you studying?" is open: the session neither runs nor ends nor refreshes its heartbeat until it is answered */
 let endArm = 0,
 	endAt = 0,
 	endReset = () => {}; /* おわる two-step state (see b-end) */
+/* ---------- two tabs: only one of them owns the running session ----------
+   "tab" in the storage names the owner (read before anything is recorded, so a session is never recorded or paid twice); a Web Lock tells whether that tab is still there, without locks the time of its last save does.
+   The other tab shows what is running (S is a copy, askHold keeps it still) under a sheet with one button that brings the session over. */
+Object.assign(I18N.ja, {
+	twT: "べつのタブで集中中です",
+	twP: "タイマーは、先に開いたほうの画面で動いています。この画面は閉じてもだいじょうぶです。",
+	twGo: "こちらで続ける"
+});
+const RUN = p => p === "focus" || p === "paused" || p === "exam";
+const Tabs = {
+	id: uid(),
+	other: false /* another tab owns the running session */,
+	drop: null,
+	can: !!navigator.locks?.request,
+	name(v) {
+		try {
+			localStorage.setItem(STORE_PRE + "tab", v);
+		} catch (e) {}
+	},
+	own() {
+		if (this.other) return false;
+		const o = store.raw("tab");
+		return !o || o === this.id;
+	},
+	/* false (and the sheet) when the running session belongs to another tab */
+	mine() {
+		if (this.own()) return true;
+		this.mirror();
+		return false;
+	},
+	claim(steal) {
+		if (this.drop) return Promise.resolve(true);
+		const o = store.raw("tab");
+		if (!this.can) {
+			if (!steal && o && o !== this.id && Date.now() - (store.get("timer", {}).hb || 0) < 90e3)
+				return Promise.resolve(false);
+			this.name(this.id);
+			return Promise.resolve(true);
+		}
+		return new Promise(res => {
+			navigator.locks
+				.request("focusfamily-timer", steal ? {steal: true} : {ifAvailable: true}, lk => {
+					if (!lk) return res(false);
+					this.name(this.id);
+					res(true);
+					return new Promise(r => (this.drop = r));
+				})
+				.catch(() => {
+					/* another tab took the session over */
+					this.drop = null;
+					res(false);
+					this.look();
+				});
+		});
+	},
+	/* a session starts here: false when one is running in another tab */
+	take() {
+		if (this.other) return false;
+		const o = store.raw("tab"),
+			T = store.get("timer", {});
+		if (o && o !== this.id && RUN(T.phase) && Date.now() - (T.hb || 0) < 90e3) {
+			this.mirror();
+			return false;
+		}
+		this.name(this.id);
+		this.claim(true);
+		return true;
+	},
+	release() {
+		this.drop?.();
+		this.drop = null;
+		if (store.raw("tab") === this.id) this.name("");
+	},
+	mirror() {
+		S = Object.assign({mode: 25, custom: 40, subj: "", memo: ""}, store.get("timer", {}));
+		if (!this.other) {
+			this.other = true;
+			askHold = true;
+			this.drop?.();
+			this.drop = null;
+			if ($("away").open) $("away").close();
+			$("reward").hidden = true;
+			if (!$("twin").open) $("twin").showModal();
+		}
+		changed();
+		loop();
+	},
+	/* the owner changed something */
+	look() {
+		const o = store.raw("tab"),
+			T = store.get("timer", {});
+		if (RUN(T.phase)) {
+			if (this.other || (o && o !== this.id)) this.mirror();
+			return;
+		}
+		if (!this.other) return;
+		this.other = false;
+		askHold = false;
+		S = {phase: "idle", mode: T.mode, custom: T.custom, subj: T.subj, memo: T.memo};
+		$("twin").close();
+		changed();
+		loop();
+	},
+	/* こちらで続ける: the owner stops at once, then this page opens again at the place where the session was started */
+	async here() {
+		if (!(await this.claim(true))) return;
+		const T = store.get("timer", {});
+		if (!RUN(T.phase)) {
+			this.look();
+			return;
+		}
+		if (T.at) {
+			[P.map, P.seat, P.city, P.mine, P.homeSit, P.solo] = T.at;
+			saveP();
+		}
+		track("tab_take");
+		location.reload();
+	}
+};
+$("twinGo").onclick = () => Tabs.here();
+$("twin").addEventListener("cancel", e => e.preventDefault());
+addEventListener("pagehide", () => {
+	if (RUN(S.phase) && !Tabs.other) Tabs.release();
+});
+addEventListener("pageshow", e => {
+	if (e.persisted && RUN(S.phase) && !Tabs.other)
+		Tabs.claim().then(ok => {
+			if (!ok) Tabs.mirror();
+		});
+});
+addEventListener("storage", e => {
+	const k = e.key?.startsWith(STORE_PRE) ? e.key.slice(STORE_PRE.length) : "";
+	if (k === "gen") store.moved();
+	else if (k === "timer" || k === "tab") Tabs.look();
+	else if (STORE_BIG.has(k) && store.pull(k)) {
+		renderAkari();
+		renderTodo();
+		changed();
+		if (curView === "log") renderLog();
+	}
+});
 const saveS = () => {
+	if (Tabs.other) return;
+	const run = RUN(S.phase);
+	if (run) {
+		if (!Tabs.mine()) return;
+		S.at = [P.map, P.seat, !!P.city, !!P.mine, !!P.homeSit, !!P.solo];
+	}
 	if (S.phase !== "idle" && !askHold) S.hb = now();
 	store.set("timer", S);
+	if (!run) Tabs.release();
 };
 const focusMs = () => S.acc + (S.phase === "focus" ? now() - S.seg : 0);
 const target = () => (S.mode === "c" ? Math.max(5, Math.min(180, +S.custom || 25)) : S.mode);
@@ -8395,6 +8958,7 @@ const msg = (k, v) => {
 const curSubj = () => subjOf($("subj").value) || P.subjects[0] || {id: "", name: "", cat: "other"};
 function start(mk, mv) {
 	if (P.seat < 0 && !(P.mine && P.homeSit) && !autoSeat()) return;
+	if (!Tabs.take()) return;
 	$("reward").hidden = true;
 	const sj = curSubj();
 	P.curSubj = sj.id;
@@ -8421,7 +8985,7 @@ function start(mk, mv) {
 	track("start", {mode: String(S.mode), min: S.mode ? target() : 0, cat: S.cat});
 }
 function pause() {
-	if (S.phase !== "focus" || pausesLeft() < 1 || askHold) return;
+	if (S.phase !== "focus" || pausesLeft() < 1 || askHold || !Tabs.mine()) return;
 	S.acc += now() - S.seg;
 	S.phase = "paused";
 	S.pauseAt = now();
@@ -8432,6 +8996,7 @@ function pause() {
 	track("pause", {n: S.pauses});
 }
 function resume() {
+	if (!Tabs.mine()) return;
 	const a = now();
 	S.pausedMs += a - S.pauseAt;
 	S.phase = "focus";
@@ -8511,6 +9076,7 @@ function endSignal(kind, m, body) {
 }
 /* o.sig: the session ended by itself (not by the student's own press), so it rings. o.at: the moment the studying really stopped (only the time up to it is recorded). o.say: m => [key, values] for the one message shown instead of the usual one (null: the caller says it). o.note: one line on the reward card that says why it ended */
 function finish(complete, o = {}) {
+	if (!Tabs.mine()) return 0;
 	const at = o.at || now();
 	if (S.phase === "paused") {
 		S.pausedMs += Math.max(0, at - S.pauseAt);
@@ -8570,6 +9136,7 @@ Object.assign(I18N.ja, {
 	m_strictEnd0: "きびしいモード：15秒以上はなれたので、おわりました。1分未満なので記録はありません。"
 });
 function strictEnd() {
+	if (!Tabs.mine()) return;
 	const at = S.hiddenAt,
 		sec = Math.round((now() - at) / 1000);
 	S.hiddenAt = 0;
@@ -8691,6 +9258,7 @@ const subjNameFor = k =>
 	})[k];
 function startExam(day, two, short) {
 	if (P.seat < 0 && !autoSeat()) return;
+	if (!Tabs.take()) return;
 	S = {
 		phase: "exam",
 		mode: S.mode,
@@ -8739,6 +9307,7 @@ const ownBlocks = k =>
 const blkName = b => b.name || t(b.k);
 function startOwn(kind) {
 	if (P.seat < 0 && !autoSeat()) return;
+	if (!Tabs.take()) return;
 	S = {
 		phase: "exam",
 		mode: S.mode,
@@ -8803,6 +9372,7 @@ function recordBlock(b, st, en, partial) {
 	Map3D.celebrate?.(P.seat);
 }
 function stopExam() {
+	if (!Tabs.mine()) return;
 	const b = S.blocks[S.i];
 	if (b) recordBlock(b, S.bStart, now());
 	examCard();
@@ -8814,6 +9384,7 @@ function stopExam() {
 }
 function check() {
 	if (askHold) return;
+	if (RUN(S.phase) && !Tabs.mine()) return;
 	if (S.phase === "focus" && P.strict && S.hiddenAt && now() - S.hiddenAt > 15e3) {
 		if (!document.hidden) strictEnd();
 		return;
@@ -9516,7 +10087,7 @@ const Presence = {
 	/* records: kept locally first, sent when online (offline-safe outbox) */
 	upload(o) {
 		const q = store.get("outbox", []);
-		q.push(o);
+		if (!q.some(x => outId(x) === o.id)) q.push(o.id);
 		store.set("outbox", q);
 		this.flush();
 	},
@@ -9547,7 +10118,7 @@ const Presence = {
 			const fq = store.get("fbq", []);
 			if (fq.length) {
 				const {error} = await this.sb.from("feedback").insert(fq);
-				if (!error) store.set("fbq", []);
+				if (!error) store.set("fbq", store.get("fbq", []).slice(fq.length));
 			}
 			await this.flushSessions();
 		} finally {
@@ -9555,32 +10126,35 @@ const Presence = {
 		}
 	},
 	async flushSessions() {
-		const q = store.get("outbox", []);
+		const q = store.get("outbox", []).slice(0, 100);
 		if (!q.length) return;
-		const rows = q.map(o => ({
-			id: o.id,
-			started_at: new Date(o.start).toISOString(),
-			ended_at: new Date(o.end).toISOString(),
-			minutes: o.min,
-			subject: (o.subjName || "").slice(0, 16),
-			category: o.cat || "other",
-			memo: (o.memo || "").slice(0, 40),
-			mode: String(o.mode ?? ""),
-			pauses: o.pauses || 0,
-			paused_minutes: o.pausedMin || 0,
-			leaves: o.leaves || 0,
-			seat: o.seat ?? null,
-			exam: !!o.exam
-		}));
-		const {error} = await this.sb
-			.from("sessions")
-			.upsert(rows, {onConflict: "user_id,id", ignoreDuplicates: true});
+		const by = new Map(sessions.map(s => [s.id, s]));
+		const rows = q
+			.flatMap(x => (typeof x === "string" ? by.get(x) || [] : x))
+			.map(o => ({
+				id: o.id,
+				started_at: new Date(o.start).toISOString(),
+				ended_at: new Date(o.end).toISOString(),
+				minutes: o.min,
+				subject: (o.subjName || "").slice(0, 16),
+				category: o.cat || "other",
+				memo: (o.memo || "").slice(0, 40),
+				mode: String(o.mode ?? ""),
+				pauses: o.pauses || 0,
+				paused_minutes: o.pausedMin || 0,
+				leaves: o.leaves || 0,
+				seat: o.seat ?? null,
+				exam: !!o.exam
+			}));
+		const {error} = !rows.length
+			? {}
+			: await this.sb.from("sessions").upsert(rows, {onConflict: "user_id,id", ignoreDuplicates: true});
 		/* take out only what was sent: a session finished while this upload was running stays in the outbox */
 		if (!error) {
-			const sent = new Set(q.map(o => o.id));
+			const sent = new Set(q.map(outId));
 			store.set(
 				"outbox",
-				store.get("outbox", []).filter(o => !sent.has(o.id))
+				store.get("outbox", []).filter(o => !sent.has(outId(o)))
 			);
 		}
 	}
@@ -10707,43 +11281,11 @@ const CATALOG = {
 };
 const MC = Object.assign({items: [], inv: {}, akari: 0, seeded: false, nk: 1}, store.get("mycity", {}));
 const saveMC = () => store.set("mycity", MC);
-if (!MC.seeded) {
-	MC.akari = 500 + Math.floor(sessions.reduce((a, s) => a + s.min, 0));
-	MC.inv = {tree: 2, lamp: 2, bench: 1, flower: 3, path: 8};
-	MC.seeded = true;
-	saveMC();
-}
-/* a few starter things around the house so My Home never opens as a bare field */
-/* new furniture arrives as a gift once, in the inventory */
-if (!MC.kkGift) {
-	for (const [k, n] of [
-		["sofa", 1],
-		["rug", 1],
-		["floorlamp", 1],
-		["cactus", 2],
-		["frame", 1]
-	])
-		MC.inv[k] = (MC.inv[k] || 0) + n;
-	MC.kkGift = true;
-	saveMC();
-}
-if (!MC.starter) {
-	if (!MC.items.length) {
-		for (const [t2, x, z] of [
-			["flower", 5, 2],
-			["flower", 5, 4],
-			["tree", 7, 0],
-			["lamp", 5, 6],
-			["path", 2, 6],
-			["path", 2, 7],
-			["path", 2, 8],
-			["bush", 0, 7]
-		])
-			MC.items.push({k: MC.nk++, t: t2, x, z, r: 0});
-	}
-	MC.starter = true;
-	saveMC();
-}
+store.live.mycity = (x, base) => {
+	const n = merge3(base || {}, MC, x, !!base);
+	for (const k of Object.keys(MC)) if (!(k in n)) delete MC[k];
+	Object.assign(MC, n);
+};
 const itemName = k => t("it_" + k);
 const REDUCED_UI = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const rollTo = (el, to) => {
@@ -10856,7 +11398,7 @@ function renderShopGrid() {
 		.join("");
 	const feat = (() => {
 		const ks = Object.keys(CATALOG),
-			d = Math.floor((now() + 9 * 3600e3) / 864e5),
+			d = Math.floor(Date.parse(dayKey(now())) / 864e5),
 			out = [];
 		for (let i = 0; out.length < 3 && i < 20; i++) {
 			const k = ks[(d * 7 + i * 11) % ks.length];
@@ -12383,8 +12925,7 @@ const Buy = {
 		return a == null ? null : a < 16 ? 5000 : a < 18 ? 10000 : 0;
 	},
 	spent() {
-		const k = new Date().toISOString().slice(0, 7);
-		return (MC.spend || {})[k] || 0;
+		return (MC.spend || {})[monthKey(now())] || 0;
 	},
 	first(y) {
 		return !(MC.bought || []).includes(y);
@@ -12896,7 +13437,7 @@ function openQuests() {
 }
 let calM = null;
 function openCal() {
-	const d = new Date();
+	const d = studyDate();
 	calM = calM || {y: d.getFullYear(), m: d.getMonth()};
 	renderCal();
 	$("cal").showModal();
@@ -12916,7 +13457,7 @@ function renderCal() {
 	const cells = [];
 	for (let i = 0; i < first.getDay(); i++) cells.push(`<span></span>`);
 	for (let d = 1; d <= days; d++) {
-		const k = dayKey(new Date(y, m, d)),
+		const k = ymd(new Date(y, m, d)),
 			v = per[k] || 0;
 		if (v) {
 			tot += v;
@@ -12973,6 +13514,7 @@ function showReward(m, gain, sn, note) {
 	el.classList.remove("next");
 	el.innerHTML = `<button type="button" class="x" id="rwX" aria-label="${esc(t("done"))}">✕</button><div class="rwin"><div class="rglow" aria-hidden="true"><img class="rfx-rays" src="assets/ui/fx/rays.webp" alt=""><img class="rfx-conf" src="assets/ui/fx/confetti.webp" alt=""><img class="rfx-sp" src="assets/ui/fx/sparkles.webp" alt=""></div><p class="rt">${esc(t("rwTitle"))}</p><p class="rm"><b>${m}</b> ${esc(t("rwMin"))}</p>${sn ? `<p class="rs">${esc(sn)}</p>` : ""}${note ? `<p class="rwhy">${esc(note)}</p>` : ""}<p class="rg">${ic("spark", "sp-c cur")} +${gain} <span>${esc(t("akari"))}</span></p>${lastBoost ? `<p class="ru">👥 ${esc(t("frBoost", {n: lastBoost}))}</p>` : ""}${unl}${nx}${nextSkinHtml()}<button type="button" class="rlink" id="rwGo">${esc(t("rwGo"))}</button></div><div class="racts"><button type="button" class="btn main" id="rwAgain">${esc(t("rwAgain"))}</button><button type="button" class="btn" id="rwRest">${esc(t(S.phase === "break" ? "rwRest" : "done"))}</button></div>`;
 	/* the card stays until the student closes it (✕, the second button, Esc) or starts the next session */
+	Backup.remind(el);
 	$("places").hidden = true;
 	el.hidden = false;
 	rewardWire(el);
@@ -13000,10 +13542,10 @@ function nextSkinHtml() {
 /* ---------- profile card and the people in this room ---------- */
 function myStats() {
 	const days = new Set(sessions.map(s => dayKey(s.start)));
-	const d = new Date();
+	const d = studyDate();
 	let n = 0;
-	if (!days.has(dayKey(d))) d.setDate(d.getDate() - 1);
-	while (days.has(dayKey(d))) {
+	if (!days.has(ymd(d))) d.setDate(d.getDate() - 1);
+	while (days.has(ymd(d))) {
 		n++;
 		d.setDate(d.getDate() - 1);
 	}
@@ -20730,21 +21272,21 @@ function renderLog() {
 	const u = (v, k) => `${v}<small>${esc(t(k))}</small>`;
 	$("s-today").innerHTML = u(tm, "unitMin");
 	let st = 0;
-	const d = new Date();
+	const d = studyDate();
 	if (!tm) d.setDate(d.getDate() - 1);
-	while (minsOn(dayKey(d)) > 0) {
+	while (minsOn(ymd(d)) > 0) {
 		st++;
 		d.setDate(d.getDate() - 1);
 	}
 	$("s-streak").innerHTML = u(st, "unitDay");
 	$("s-total").innerHTML = total >= 60 ? u((total / 60).toFixed(1), "unitH") : u(total, "unitMin");
 	const days = [...Array(7)].map((_, i) => {
-		const x = new Date();
+		const x = studyDate();
 		x.setDate(x.getDate() - 6 + i);
 		return x;
 	});
 	const per = days.map(x => {
-		const k = dayKey(x),
+		const k = ymd(x),
 			by = {};
 		for (const s of sessions)
 			if (dayKey(s.start) === k) by[s.cat || "other"] = (by[s.cat || "other"] || 0) + s.min;
@@ -20763,8 +21305,8 @@ function renderLog() {
 					.join("")}</span></span><span class="n">${vals[i]} ${esc(t("unitMin"))}</span></div>`
 		)
 		.join("");
-	const mon = new Date();
-	mon.setHours(0, 0, 0, 0);
+	const mon = studyDate();
+	mon.setHours(DAY_FROM, 0, 0, 0);
 	mon.setDate(mon.getDate() - ((mon.getDay() + 6) % 7));
 	const by = {};
 	for (const s of sessions)
@@ -21019,7 +21561,7 @@ function renderPrefs() {
 	$("tpls").innerHTML = Object.keys(TPL)
 		.map(k => `<button type="button" data-tpl="${k}">${esc(t(k))}</button>`)
 		.join("");
-	$("bk").value = JSON.stringify({app: "focusfamily", v: 1, sessions, subjects: P.subjects, exams: P.exams});
+	Backup.card();
 }
 const subjChanged = () => {
 	saveP();
@@ -21060,7 +21602,6 @@ $("tpls").onclick = e => {
 		}
 	}
 	subjChanged();
-	$("bkmsg").textContent = "";
 	$("sjName").placeholder = t("sjAdded", {n});
 };
 $("lang").onchange = e => {
@@ -21290,72 +21831,448 @@ $("colors").onclick = e => {
 	Presence.push();
 	changed();
 };
-$("b-copy").onclick = async () => {
-	try {
-		await navigator.clipboard.writeText($("bk").value);
-		$("bkmsg").textContent = t("copied");
-	} catch (e) {
-		$("bk").select();
-		$("bkmsg").textContent = t("copyFail");
+/* ================= backup: everything on this device as one text or one file =================
+   Version 2 holds every saved key except STORE_TEMP: {app, v: 2, ver, at, keys: {prefs, sessions, mycity, …}}. Copied text is the same, packed (gzip, base64) behind one Japanese line; the file is plain JSON. Version 1 (sessions, subjects, exams) is still read.
+   Not inside: the account (the transfer code moves friends), the month of birth and this device's own number. It does not depend on the address of the site. */
+Object.assign(I18N.ja, {
+	bkCopy: "コピーする",
+	bkSave: "ファイルに保存",
+	bkBack: "バックアップから戻す",
+	bkUndo: "戻す前にもどす",
+	bkNever: "まだバックアップしていません。",
+	bkLast: "さいごのバックアップ：{d}（記録{n}回）",
+	bkCopied: "コピーしました。メモのアプリなどにはりつけて保存してください。",
+	bkSaved: "ファイルに保存しました。",
+	bkNoCopy: "コピーできませんでした。「ファイルに保存」を使ってください。",
+	bkHead: "Focusfamilyのバックアップ（{d}・記録{n}回）。戻すときは、この文を全部コピーしてください。",
+	bkFileName: "Focusfamilyバックアップ_{d}.json",
+	bkInP:
+		"保存したファイルをえらぶか、コピーした文字を全部はりつけてください。戻す前に、中身をたしかめられます。",
+	bkPick: "ファイルをえらぶ",
+	bkPasteL: "コピーした文字をはりつける",
+	bkLook: "中身をたしかめる",
+	bkBad: "バックアップが読めませんでした。文字がとちゅうで切れていないか、たしかめてください。",
+	bkEmpty: "ファイルをえらぶか、文字をはりつけてください。",
+	bkNew:
+		"新しいバージョンのアプリで作られたバックアップです。このページを開き直してから、もう一度ためしてください。",
+	bkOldWeb:
+		"このブラウザでは、コピーした文字からは戻せません。ファイルから戻すか、新しいブラウザで開いてください。",
+	bkBusy: "集中がおわってから戻してください。",
+	bkNoRoom: "この端末の空きがたりないため、戻せませんでした。いまのデータはそのままです。",
+	bkWhen: "作った日",
+	bkName: "名前",
+	bkRec: "集中の記録",
+	bkRecV: "{n}回（{t}）",
+	bkNow: "いまの記録",
+	bkNoName: "なし",
+	bkSwap:
+		"キャラクター、あかり、マイホーム、設定は、このバックアップの内容に入れかわります。いまの記録は消えずに、いっしょになります。",
+	bkAdd: "前の形のバックアップです。記録、科目、試験日だけを、いまのデータにたします。",
+	bkOnce: "戻したあと、1回だけ「戻す前にもどす」が使えます。",
+	bkDo: "この内容に戻す",
+	bkNo: "やめる",
+	m_bkDone: "バックアップから戻しました。",
+	m_bkUndone: "戻す前のデータにもどしました。",
+	bkrNone: "記録がたまってきました。消えないように、コピーして保存しておけます。",
+	bkrAgo: "さいごのバックアップから{n}日たちました。",
+	bkrGo: "コピーして保存",
+	svT: "この{x}に保存できませんでした",
+	svP: "このページを閉じると、いまの記録が消えます。コピーして、メモのアプリなどに保存してください。",
+	svP0: "プライベートブラウズでは、記録がのこりません。ふつうの画面で開いてください。",
+	svPhone: "スマホ",
+	svPad: "タブレット",
+	svPc: "パソコン",
+	svOk: "保存できました。",
+	lsT: "保存していたデータの一部が読めませんでした",
+	lsSome: "読めたところは、もどしました。もとのデータも、消さずにとってあります。",
+	lsNone: "もとのデータは、消さずにとってあります。バックアップがあれば戻せます。"
+});
+/* for text that comes from outside the app: no markup, no odd keys */
+const cleanIn = v =>
+	typeof v === "string"
+		? v.slice(0, 2000).replace(/[<>"]/g, c => ({"<": "＜", ">": "＞", '"': "”"})[c])
+		: Array.isArray(v)
+			? v.slice(0, 50000).map(cleanIn)
+			: v && typeof v === "object"
+				? Object.fromEntries(
+						Object.entries(v)
+							.filter(([k]) => k !== "__proto__")
+							.map(([k, x]) => [cleanIn(k), cleanIn(x)])
+					)
+				: v;
+const cleanRows = a =>
+	a
+		.filter(s => s && Number.isFinite(s.start) && s.start > 0 && typeof s.min === "number")
+		.map(s => ({
+			id: String(s.id || s.start.toString(36)).slice(0, 24),
+			start: s.start,
+			end: +s.end || s.start,
+			min: Math.max(0, Math.min(600, Math.floor(s.min) || 0)),
+			subj: String(s.subj || ""),
+			subjName: String(s.subjName || s.task || "").slice(0, 16),
+			cat: CATS[s.cat] ? s.cat : "other",
+			memo: String(s.memo || "").slice(0, 40),
+			mode: s.mode,
+			pauses: +s.pauses || 0,
+			pausedMin: +s.pausedMin || 0,
+			leaves: +s.leaves || 0,
+			seat: Number.isInteger(s.seat) ? s.seat : -1,
+			...(s.map ? {map: String(s.map)} : {}),
+			...(s.exam ? {exam: 1} : {})
+		}));
+const sumMin = a => a.reduce((n, s) => n + (+s.min || 0), 0);
+/* whole texts are packed: three years of records are about 1 MB, packed about a tenth */
+const Pack = {
+	can: "CompressionStream" in window && "DecompressionStream" in window,
+	async run(bytes, S2) {
+		return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(S2)).arrayBuffer());
+	},
+	async pack(o) {
+		const j = JSON.stringify(o);
+		if (!this.can) return j;
+		const b = await this.run(new TextEncoder().encode(j), new CompressionStream("gzip"));
+		let x = "";
+		for (let i = 0; i < b.length; i += 8192) x += String.fromCharCode(...b.subarray(i, i + 8192));
+		return "FF2." + btoa(x) + ".";
+	},
+	async unpack(s) {
+		/* apps for notes may break the line or add spaces */
+		const m = s.match(/FF2\.([\w+/=\s]+)\./);
+		if (!m) {
+			if (/FF2\./.test(s)) throw new Error("cut");
+			return JSON.parse(s.slice(s.indexOf("{"), s.lastIndexOf("}") + 1));
+		}
+		if (!this.can) throw new Error("old");
+		const b = Uint8Array.from(atob(m[1].replace(/\s/g, "")), c => c.charCodeAt(0));
+		return JSON.parse(new TextDecoder().decode(await this.run(b, new DecompressionStream("gzip"))));
 	}
 };
-$("b-restore").onclick = () => {
-	try {
-		const d = JSON.parse($("bk").value);
-		if (!d || !Array.isArray(d.sessions)) throw 0;
-		const ok = d.sessions
-			.filter(s => s && typeof s.start === "number" && typeof s.min === "number")
-			.map(s => ({
-				id: String(s.id || s.start.toString(36)),
-				start: s.start,
-				end: +s.end || s.start,
-				min: Math.max(0, Math.min(600, Math.floor(s.min))),
-				subj: String(s.subj || ""),
-				subjName: String(s.subjName || s.task || "").slice(0, 16),
-				cat: CATS[s.cat] ? s.cat : "other",
-				memo: String(s.memo || "").slice(0, 40),
-				mode: s.mode,
-				pauses: +s.pauses || 0,
-				pausedMin: +s.pausedMin || 0,
-				leaves: +s.leaves || 0,
-				seat: Number.isInteger(s.seat) && s.seat < SEATS.length ? s.seat : -1,
-				exam: s.exam ? 1 : 0
-			}));
-		const seen = new Set(sessions.map(s => s.id));
-		let n = 0;
-		for (const s of ok)
-			if (!seen.has(s.id)) {
-				sessions.push(s);
-				n++;
+const Backup = {
+	/* what is saved now, key by key, together with what is only in memory because saving failed; all: also what stays on this device (for the undo) */
+	keys(all) {
+		const out = {},
+			names = new Set(Object.keys(store.mem));
+		try {
+			for (const k of Object.keys(localStorage))
+				if (k.startsWith(STORE_PRE)) names.add(k.slice(STORE_PRE.length));
+		} catch (e) {}
+		for (const k of names) {
+			if (STORE_TEMP.has(k) || k.endsWith(".broken")) continue;
+			try {
+				out[k] = JSON.parse(store.mem[k] ?? store.raw(k));
+			} catch (e) {}
+		}
+		out.prefs = structuredClone(P);
+		out.sessions = sessions;
+		out.mycity = structuredClone(MC);
+		out.timer = {mode: S.mode, custom: S.custom, subj: S.subj};
+		if (!all) {
+			delete out.prefs.id;
+			delete out.prefs.birth;
+		}
+		return out;
+	},
+	make(all) {
+		return {app: "focusfamily", v: 2, ver: APP_VER, at: new Date().toISOString(), keys: this.keys(all)};
+	},
+	day: at => t("bkDate", {y: at.getFullYear(), m: at.getMonth() + 1, d: at.getDate()}),
+	async text() {
+		const o = this.make();
+		return t("bkHead", {d: this.day(new Date()), n: sessions.length}) + "\n" + (await Pack.pack(o));
+	},
+	done(how) {
+		P.bk = {at: Date.now(), n: sessions.length};
+		saveP();
+		track("backup", {how});
+		this.card();
+	},
+	async copy() {
+		const p = this.text();
+		let ok = false;
+		/* Safari only lets the clipboard be used in the tap itself: it is given the text as a promise */
+		if (window.ClipboardItem && navigator.clipboard?.write)
+			try {
+				await navigator.clipboard.write([
+					new ClipboardItem({"text/plain": p.then(x => new Blob([x], {type: "text/plain"}))})
+				]);
+				ok = true;
+			} catch (e) {}
+		const x = await p;
+		if (!ok)
+			try {
+				await navigator.clipboard.writeText(x);
+				ok = true;
+			} catch (e) {}
+		if (!ok) {
+			const a = document.createElement("textarea");
+			a.value = x;
+			a.className = "vh";
+			(document.querySelector("dialog[open]") || document.body).append(a);
+			a.select();
+			try {
+				ok = document.execCommand("copy");
+			} catch (e) {}
+			a.remove();
+		}
+		if (ok) this.done("copy");
+		return ok;
+	},
+	async file() {
+		const f = new File([JSON.stringify(this.make())], t("bkFileName", {d: ymd(new Date())}), {
+			type: "application/json"
+		});
+		/* iPhone and iPad: the share sheet has 「"ファイル"に保存」; a download would only open the text */
+		const ios =
+			/iP(hone|ad|od)/.test(navigator.userAgent) ||
+			(/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
+		if (ios && navigator.canShare?.({files: [f]})) {
+			try {
+				await navigator.share({files: [f]});
+			} catch (e) {
+				return false;
 			}
-		sessions.sort((a, b) => a.start - b.start);
-		saveSessions();
-		if (Array.isArray(d.subjects))
-			for (const s of d.subjects)
-				if (s && s.name && !P.subjects.some(x => x.name === s.name))
-					P.subjects.push({
+		} else {
+			const a = document.createElement("a");
+			a.href = URL.createObjectURL(f);
+			a.download = f.name;
+			document.body.append(a);
+			a.click();
+			a.remove();
+			setTimeout(() => URL.revokeObjectURL(a.href), 60e3);
+		}
+		this.done("file");
+		return true;
+	},
+	/* the card in せってい */
+	card() {
+		$("bkDay").textContent = P.bk ? t("bkLast", {d: this.day(new Date(P.bk.at)), n: P.bk.n}) : t("bkNever");
+		$("b-undo").hidden = store.raw("undo") == null;
+	},
+	/* on the reward card (never while focusing): after 7 days of use without a backup and when the last one is 7 days old; at most once a day */
+	remind(el) {
+		if (Saver.bad || !sessions.length) return;
+		const day = dayKey(now()),
+			n = dayDiff(dayKey(P.bk?.at || Math.min(...sessions.map(s => s.start))), day);
+		if (n < 7 || P.bkAsk === day) return;
+		P.bkAsk = day;
+		saveP();
+		const d = document.createElement("div");
+		d.className = "bkr";
+		d.innerHTML = `<p role="status">${esc(t(P.bk ? "bkrAgo" : "bkrNone", {n}))}</p><button type="button" class="btn">${esc(t("bkrGo"))}</button>`;
+		d.querySelector("button").onclick = async () => {
+			const ok = await this.copy();
+			d.querySelector("p").textContent = t(ok ? "bkCopied" : "bkNoCopy");
+			if (ok) d.querySelector("button").remove();
+		};
+		el.querySelector(".racts").before(d);
+	},
+	/* ----- putting one back ----- */
+	got: null,
+	open() {
+		this.got = null;
+		$("bk").value = "";
+		$("bkErr").textContent = "";
+		$("bkIn").hidden = false;
+		$("bkOut").hidden = true;
+		if (!$("bkd").open) $("bkd").showModal();
+	},
+	async look(text) {
+		const err = k => {
+			$("bkErr").textContent = k ? t(k) : "";
+		};
+		err("");
+		if (!text.trim()) return err("bkEmpty");
+		let d;
+		try {
+			d = await Pack.unpack(text);
+			if (d?.app !== "focusfamily") throw 0;
+			if (d.v === 2) {
+				if (!plain(d.keys) || !plain(d.keys.prefs) || !Array.isArray(d.keys.sessions)) throw 0;
+			} else if (d.v > 2) return err("bkNew");
+			else if (!Array.isArray(d.sessions)) throw 0;
+		} catch (e) {
+			return err(e.message === "old" ? "bkOldWeb" : "bkBad");
+		}
+		if (d.v === 2 && (d.keys.prefs.v | 0) > MIGRATIONS.length) return err("bkNew");
+		$("bk").value = "";
+		d = cleanIn(d);
+		const v2 = d.v === 2,
+			rows = cleanRows(v2 ? d.keys.sessions : d.sessions),
+			at = new Date(d.at);
+		this.got = {d, rows, v2};
+		const line = (k, v) => `<dt>${esc(t(k))}</dt><dd>${esc(v)}</dd>`,
+			rec = a => t("bkRecV", {n: a.length, t: hmFmt(sumMin(a))});
+		$("bkOut").innerHTML =
+			`<dl class="bksum">${v2 && !isNaN(at) ? line("bkWhen", this.day(at)) : ""}${v2 ? line("bkName", String(d.keys.prefs.nick || "") || t("bkNoName")) : ""}${line("bkRec", rec(rows))}${v2 ? line("akari", (+d.keys.mycity?.akari || 0).toLocaleString()) : ""}${line("bkNow", rec(sessions))}</dl><p>${esc(t(v2 ? "bkSwap" : "bkAdd"))}${esc(t("bkOnce"))}</p><div class="acts"><button type="button" class="btn main" id="bkDo">${esc(t("bkDo"))}</button><button type="button" class="btn" id="bkNo">${esc(t("bkNo"))}</button></div>`;
+		$("bkDo").onclick = () => this.put();
+		$("bkNo").onclick = () => $("bkd").close();
+		$("bkIn").hidden = true;
+		$("bkOut").hidden = false;
+		$("bkDo").focus();
+	},
+	/* a session is running here or in another tab */
+	busy: () => RUN(S.phase) || RUN(store.get("timer", {}).phase),
+	/* all keys at once or none; then every open tab starts again from the new state */
+	swap(next, say) {
+		const old = {},
+			set = (k, v) =>
+				v == null ? localStorage.removeItem(STORE_PRE + k) : localStorage.setItem(STORE_PRE + k, v);
+		try {
+			for (const k in next) {
+				old[k] = store.raw(k);
+				set(k, next[k] == null ? null : JSON.stringify(next[k]));
+			}
+		} catch (e) {
+			/* take back first what grew, so that the old state fits again */
+			for (const k in old) set(k, null);
+			for (const k in old) set(k, old[k]);
+			return false;
+		}
+		store.mem = {};
+		store.reloading = true;
+		localStorage.setItem(STORE_PRE + "gen", uid());
+		sessionStorage.setItem("focusfamily.say", say);
+		location.reload();
+		return true;
+	},
+	async put() {
+		const g = this.got,
+			err = k => {
+				$("bkErr").textContent = t(k);
+			};
+		if (!g) return;
+		if (this.busy()) return err("bkBusy");
+		store.pull("sessions");
+		const undo = {at: Date.now(), code: await Pack.pack(this.make(true))};
+		if (!store.put("undo", JSON.stringify(undo))) return err("bkNoRoom");
+		const next = {sessions: joinSessions(sessions, g.rows)};
+		if (g.v2) {
+			for (const [k, v] of Object.entries(g.d.keys))
+				if (!STORE_TEMP.has(k) && /^\w{1,24}$/.test(k) && k !== "sessions") next[k] = v;
+			next.prefs = Object.assign(next.prefs, {
+				id: P.id,
+				birth: P.birth,
+				lang: "ja",
+				seat: -1,
+				solo: false,
+				city: true,
+				mine: false,
+				homeSit: false,
+				bk: {at: Date.parse(g.d.at) || Date.now(), n: g.rows.length}
+			});
+			if (!plain(next.mycity)) delete next.mycity;
+			next.timer = {phase: "idle", mode: 25, ...(plain(next.timer) ? next.timer : {})};
+		} else {
+			const Q = (next.prefs = structuredClone(P));
+			for (const s of Array.isArray(g.d.subjects) ? g.d.subjects : [])
+				if (s && s.name && !Q.subjects.some(x => x.name === s.name))
+					Q.subjects.push({
 						id: uid(),
 						name: String(s.name).slice(0, 16),
 						cat: CATS[s.cat] ? s.cat : "other",
 						goal: Math.max(0, Math.min(6000, +s.goal || 0))
 					});
-		if (Array.isArray(d.exams))
-			for (const e of d.exams)
+			for (const e of Array.isArray(g.d.exams) ? g.d.exams : [])
 				if (
 					e &&
 					/^\d{4}-\d{2}-\d{2}$/.test(e.date) &&
-					P.exams.length < 5 &&
-					!P.exams.some(x => x.name === e.name && x.date === e.date)
+					Q.exams.length < 5 &&
+					!Q.exams.some(x => x.name === e.name && x.date === e.date)
 				)
-					P.exams.push({id: uid(), name: String(e.name).slice(0, 24), date: e.date});
-		saveP();
-		renderSubjSelect();
-		$("bkmsg").textContent = t("restored", {n});
-		renderPrefs();
-	} catch (e) {
-		$("bkmsg").textContent = t("badBackup");
+					Q.exams.push({id: uid(), name: String(e.name).slice(0, 24), date: e.date});
+		}
+		track("restore", {v: g.v2 ? 2 : 1, n: g.rows.length});
+		if (!this.swap(next, "m_bkDone")) {
+			localStorage.removeItem(STORE_PRE + "undo");
+			err("bkNoRoom");
+		}
+	},
+	/* the state from before the last バックアップから戻す; sessions finished since then stay */
+	async undo() {
+		const say = k => {
+			$("bkmsg").textContent = t(k);
+		};
+		if (this.busy()) return say("bkBusy");
+		try {
+			const u = store.get("undo", null),
+				k = (await Pack.unpack(u.code)).keys;
+			store.pull("sessions");
+			k.sessions = joinSessions(
+				k.sessions,
+				sessions.filter(s => s.start > u.at)
+			);
+			k.undo = null;
+			if (!this.swap(k, "m_bkUndone")) say("bkNoRoom");
+		} catch (e) {
+			say("bkBad");
+		}
 	}
 };
+I18N.ja.bkDate = "{y}年{m}月{d}日";
+$("b-copy").onclick = async () => {
+	$("bkmsg").textContent = t((await Backup.copy()) ? "bkCopied" : "bkNoCopy");
+};
+$("b-file").onclick = async () => {
+	if (await Backup.file()) $("bkmsg").textContent = t("bkSaved");
+};
+$("b-restore").onclick = () => Backup.open();
+$("b-undo").onclick = () => Backup.undo();
+$("bkPick").onclick = () => $("bkFile").click();
+$("bkFile").onchange = async e => {
+	const f = e.target.files[0];
+	e.target.value = "";
+	if (f) Backup.look(await f.text());
+};
+$("bkLook").onclick = () => Backup.look($("bk").value);
+/* the pasted code itself is not shown: the content is */
+$("bk").addEventListener("paste", e => {
+	const x = e.clipboardData?.getData("text/plain");
+	if (!x) return;
+	e.preventDefault();
+	Backup.look(x);
+});
+$("bkd").addEventListener("click", e => {
+	if (e.target.closest(".close") || e.target === $("bkd")) $("bkd").close();
+});
+/* the line that stays */
+Saver.shut = {};
+Saver.draw = back => {
+	const el = $("keepline"),
+		bad = Saver.bad && !Saver.shut.bad,
+		lost = !bad && store.lost.length && !Saver.shut.lost;
+	if (back) {
+		Saver.shut.bad = false;
+		msg("svOk");
+	}
+	el.hidden = !bad && !lost;
+	if (el.hidden) return;
+	const touch = matchMedia("(pointer:coarse)").matches,
+		x = t(!touch ? "svPc" : Math.min(screen.width, screen.height) >= 600 ? "svPad" : "svPhone"),
+		some = store.lost.every(l => l[1]),
+		empty = bad && !sessions.length;
+	el.innerHTML = `<div><b>${esc(t(bad ? "svT" : "lsT", {x}))}</b><span>${esc(t(bad ? (empty ? "svP0" : "svP") : some ? "lsSome" : "lsNone"))}</span></div><button type="button" class="x" aria-label="閉じる">✕</button>${empty ? "" : `<button type="button" class="btn main">${esc(t(bad ? "bkrGo" : "bkBack"))}</button>`}`;
+	el.querySelector(".x").onclick = () => {
+		Saver.shut[bad ? "bad" : "lost"] = true;
+		Saver.draw();
+	};
+	if (!empty)
+		el.querySelector(".btn").onclick = async () => {
+			if (!bad) return Backup.open();
+			el.querySelector("span").textContent = t((await Backup.copy()) ? "bkCopied" : "bkNoCopy");
+		};
+};
+if (Saver.bad || store.lost.length) Saver.draw();
+/* tried again on its own, also when nothing else is saved */
+setInterval(() => {
+	if (Saver.bad) store.retry();
+}, 20e3);
+{
+	const say = sessionStorage.getItem("focusfamily.say");
+	if (say) {
+		sessionStorage.removeItem("focusfamily.say");
+		if (/^m_bk\w+$/.test(say)) setTimeout(() => msg(say), 1500);
+	}
+}
 /* ================= Tomoru, story chapters and the lamp sprite (all drawn in code) ================= */
 const totalMin = () => sessions.reduce((a, s) => a + s.min, 0);
 const STAGES = [
@@ -21900,7 +22817,7 @@ function renderOnb() {
 function renderAsk() {
 	const el = $("ask"),
 		done = sessions.length,
-		days = Math.floor((Date.now() - Date.parse(P.firstDay)) / 864e5);
+		days = dayDiff(P.firstDay, dayKey(now()));
 	const k = !P.asked3 && done >= 3 ? "ask3" : !P.asked7 && days >= 7 && done >= 1 ? "ask7" : "";
 	el.hidden = !k;
 	if (!k) return;
@@ -22433,15 +23350,6 @@ renderMaps();
 renderSubjSelect();
 Ambient.build();
 $("memo").value = S.memo || "";
-/* the page was closed or dropped while the student was away from it: strict mode ends the session at the moment of leaving; otherwise the mark is stale and goes */
-if (S.hiddenAt && !document.hidden) {
-	if (P.strict && S.phase === "focus" && Date.now() - S.hiddenAt > 15e3) strictEnd();
-	else {
-		S.hiddenAt = 0;
-		delete S.hidHeld;
-		store.set("timer", S);
-	}
-}
 /* the page was gone for more than 10 minutes while a session ran (a phone that locks often drops the page). A paused session is ended by the pause limit as usual.
    A focus session is not cut silently: the student is asked whether they kept studying while the screen was closed. Exam mode, strict mode and a gap of more than 12 hours close the session at its last save, as before. */
 Object.assign(I18N.ja, {
@@ -22517,9 +23425,33 @@ function askAway() {
 	); /* it has to be answered: Esc and Back do not close it */
 	dl.showModal();
 }
-if ((S.phase === "focus" || S.phase === "exam") && S.hb && Date.now() - S.hb > STALE) {
-	if (S.phase === "focus" && !P.strict && Date.now() - S.hb <= ASK_MAX) askAway();
-	else recoverAt(S.hb);
+function pickUp() {
+	/* the page was closed or dropped while the student was away from it: strict mode ends the session at the moment of leaving; otherwise the mark is stale and goes */
+	if (S.hiddenAt && !document.hidden) {
+		if (P.strict && S.phase === "focus" && Date.now() - S.hiddenAt > 15e3) strictEnd();
+		else {
+			S.hiddenAt = 0;
+			delete S.hidHeld;
+			store.set("timer", S);
+		}
+	}
+	if ((S.phase === "focus" || S.phase === "exam") && S.hb && Date.now() - S.hb > STALE) {
+		if (S.phase === "focus" && !P.strict && Date.now() - S.hb <= ASK_MAX) askAway();
+		else recoverAt(S.hb);
+	}
+}
+/* a session was running when this page was closed: it goes on here, unless another tab has it. The tab that is just closing may need a moment to let go. */
+if (RUN(S.phase)) {
+	askHold = true;
+	(async () => {
+		const ok = (await Tabs.claim()) || (await new Promise(r => setTimeout(r, 400)), await Tabs.claim());
+		if (!ok) return Tabs.mirror();
+		askHold = false;
+		pickUp();
+		changed();
+		loop();
+		wake();
+	})();
 }
 Presence.init();
 show();

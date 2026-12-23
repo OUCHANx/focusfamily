@@ -93,7 +93,7 @@ await B.evaluate(()=>__t.goPlace('city').catch(()=>{}));const cnt=await until(()
 await ok('town: an idle seat is given back',!!await until(()=>B.evaluate(()=>__t.Presence.seat0<0),10e3));
 
 /* the same account on a second screen */
-if(NEW){const A2=await user('localhost','あお',{},{ctx:A.context(),quick:1});await online(A2);await A2.evaluate(()=>__t.leave());await W(800);await A2.evaluate(()=>{__t.sit(20)});
+if(NEW){const A2=await user('localhost','あお',{},{ctx:A.context(),quick:1});await online(A2);/* right after a round of the first screen: it must not take its seat back in the second between standing up and sitting down */await A.evaluate(async()=>{const X=__t.Presence;while(X.busy||X.dueAt)await new Promise(r=>setTimeout(r,20));await X.step()});await A2.evaluate(()=>__t.leave());await W(800);await A2.evaluate(()=>{__t.sit(20)});
   const aw=await until(()=>A.evaluate(()=>__t.Presence.away),75e3);await ok('second screen: the first one steps back and says so',!!aw&&await said(A,'べつの画面'));
   await W(3000);await ok('… and does not fight for the seat',await A2.evaluate(()=>!__t.Presence.away&&__t.Presence.seat0===20));await A2.close();
   await A.evaluate(()=>{__t.sit(3)});await ok('a tap brings the first screen back',!!await until(()=>A.evaluate(()=>!__t.Presence.away&&__t.Presence.seat0===3),10e3))}

@@ -61,7 +61,9 @@ if (all || what === "visit" || what === "scenes") {
 		const srv = await T.serve(ROOT), at = `http://127.0.0.1:${srv.address().port}`;
 		for (const s of only.length ? only : ["town", "home", ...T.ROOMS.flatMap(r => [r, r + "-seat"])]) {
 			const r = await T.shoot(b, at, s, path.join(HERE, "shots", "budget", s + ".png"));
-			line(s, r.shadowTris, "triangles", 0); line(s, r.shadowCalls, "draw calls", 1);
+			line(s, r.tris, "triangles", 0); line(s, r.calls, "draw calls", 1);
+			/* the frame that also draws the shadows and everybody outside the picture anew: only when somebody moved */
+			line(s, r.shadowTris, "triangles, moved", 2); line(s, r.shadowCalls, "draw calls, moved", 3);
 			if (r.errs.length) { bad++; console.log("ERROR " + s + ": " + r.errs.slice(0, 3).join(" | ").slice(0, 300)); }
 		}
 		srv.close();

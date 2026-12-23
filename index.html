@@ -13891,7 +13891,7 @@ async function buildScene() {
 	renderer.toneMappingExposure =
 		P.map === "class" ? 1.05 : P.map === "bloom" && !P.city && !P.mine ? 0.8 : 0.98;
 	renderer.shadowMap.enabled = HQ && Quality.down < 1;
-	/* the shadows are drawn again only when something that throws one has moved; a moving train at most 4 times a second */
+	/* the shadows are drawn again only when something that throws one has moved */
 	let shT = 0,
 		shade = true;
 	stage.prepend(renderer.domElement);
@@ -16285,9 +16285,8 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 			if (
 				(shade && !MY) ||
 				(MY && !(whys.size === 1 && whys.has("camera"))) ||
-				/* the shadow of a walker or the train: in the town 4 times a second, because every tree and house is drawn again with it */
-				(W.mv && n - shT > (CITY ? 250 : 60)) ||
-				(trainMoves && n - shT > 250)
+				/* the shadow of a walker: in the town 4 times a second, because every tree and house is drawn again with it */
+				(W.mv && n - shT > (CITY ? 250 : 60))
 			) {
 				renderer.shadowMap.needsUpdate = true;
 				shT = n;
@@ -17480,6 +17479,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		renderer.setRenderTarget(into);
 		const mats = [...renderer.compile(scene, camera)];
 		renderer.setRenderTarget(null);
+		await slice();
 		const end = performance.now() + 4000;
 		for (
 			let k = 0;
@@ -17488,7 +17488,21 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			mats.some(m => renderer.properties.get(m).currentProgram?.isReady() === false);
 		)
 			await new Promise(r => setTimeout(r, 20));
-		if (dead) throw OVERTAKEN;
+		/* a browser that cannot compile beside the page stops at the first use of each shader: here one after the other, not all in the first frame */
+		for (const m of mats)
+			for (const g of renderer.properties.get(m).programs?.values() || []) {
+				await slice();
+				g.getUniforms();
+			}
+		/* the same for the glow and the last touches, once per visit: an empty picture behind the loading card */
+		if (composer && !host.post.warm) {
+			await slice();
+			host.post.warm = true;
+			host.post.scenePass.scene = new THREE.Scene();
+			composer.render();
+			host.post.scenePass.scene = scene;
+		}
+		await slice();
 	}
 	compiled = true;
 	$("loading")?.remove();
@@ -18407,11 +18421,8 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 				off += 3.3;
 			}
 			const cars = parts.map(([src, o]) => {
+				/* throws no shadow: it would be a dark strip on dark gravel, and the whole town would be drawn a second time for it four times a second */
 				const m = src.clone(true);
-				if (HQ)
-					m.traverse(c => {
-						if (c.isMesh) c.castShadow = true;
-					});
 				/* a car is often a single shape: the group around it is what moves */
 				const car = new THREE.Group();
 				m.position.set(0, 0, 0);

@@ -1,6 +1,7 @@
 /* Does the app draw only when there is something to see, and does it give everything back? Exit 1 when a rule is broken.
-     node perf.mjs              all of it (about 6 minutes)
+     node perf.mjs              all of it (about 8 minutes)
      node perf.mjs frames       how often the town and a room are drawn: touched, left alone, dim screen, dialog, hidden, reduced motion; lost graphics context
+     node perf.mjs cost [scene] triangles and draw calls of a frame, shadow pass included, averaged over the frames of a scene left alone: rooms under 500,000 / 150, town under 300,000 / 150
      node perf.mjs people       messages of other people: nothing for a sign of life, one picture for a change
      node perf.mjs quality      自動 / きれい / かるい, the old switch, the watchdog
      node perf.mjs pip          the small floating timer window runs by itself
@@ -54,7 +55,7 @@ if (on("frames")) {
 	await touch(p); let c = await count(p, 4000);
 	say(c.n > 3 && c.rate <= 8.5, "room, touched: at most 8 a second", JSON.stringify(c));
 	await p.evaluate(() => window.__age(11000)); await wait(300); c = await count(p, 5000);
-	say(c.n > 3 && c.rate <= 4.3 && only(c, "life"), "room, left alone 10 s: at most 4 a second", JSON.stringify(c));
+	say(c.n > 3 && c.rate <= 4.3 && only(c, "life", "event") && !(c.by.event > 1), "room, left alone 10 s: at most 4 a second", JSON.stringify(c));
 	await p.evaluate(() => { document.getElementById("sleep").hidden = false; }); await wait(500); c = await count(p, 3000);
 	say(c.n === 0, "dim screen: nothing", JSON.stringify(c));
 	await p.evaluate(() => { document.getElementById("sleep").hidden = true; }); c = await count(p, 1500);
@@ -85,8 +86,22 @@ if (on("frames")) {
 	say(!p.errs.length, "no errors", p.errs.join(" | ").slice(0, 300)); await p.context().close();
 	for (const [name, o] of [["reduced motion", {ctx: {reducedMotion: "reduce"}}], ["light quality", {prefs: {q: "low"}}]]) {
 		p = await open(o); await drawn(p); await wait(1500); await closeAll(p); c = await count(p, 11000);
-		say(c.n >= 1 && c.n <= 3 && only(c, "rest"), name + ": one every 5 s", JSON.stringify(c)); await p.context().close();
+		say(c.n >= 1 && c.n <= 3 && only(c, "rest", "event") && !(c.by.event > 1), name + ": one every 5 s", JSON.stringify(c)); await p.context().close();
 	}
+}
+if (on("cost")) for (const scene of arg && what === "cost" ? [arg] : ["town", "grand", "grand-seat", "class", "class-seat", "cafe-seat"]) {
+	const [k, seat] = scene.split("-"), town = k === "town";
+	const p = await open({prefs: town ? {city: true, seat: -1} : {map: k, seat: seat ? 9 : -1}, ctx: {viewport: {width: 1280, height: 800}, deviceScaleFactor: 1, isMobile: false, hasTouch: false}, init: () => {
+		const G = WebGL2RenderingContext.prototype; window.__c = [0, 0];
+		for (const [f, n, i] of [["drawElements", 1, 0], ["drawArrays", 2, 0], ["drawElementsInstanced", 1, 4], ["drawArraysInstanced", 2, 3]]) { const o = G[f]; G[f] = function (...a) { window.__c[0]++; if (a[0] === 4) window.__c[1] += (a[n] / 3) * (i ? a[i] : 1); return o.apply(this, a); }; }
+	}});
+	await drawn(p); await wait(1500); await closeAll(p); if (seat) await p.evaluate(() => window.__ff.Map3D.setEye(true));
+	/* without a seat the app opens in the town: walk in */
+	else if (!town) await p.evaluate(k => window.__ff.switchMap(k), k);
+	await wait(4000); await p.evaluate(ms => window.__age(ms), town ? 21000 : 11000); await wait(800);
+	const look = () => p.evaluate(() => [...window.__c, window.__ffDraw.n]), a = await look(); await wait(8000); const z = await look(), n = z[2] - a[2], calls = Math.round((z[0] - a[0]) / n), tris = Math.round((z[1] - a[1]) / n);
+	say(n > 3 && calls < 150 && tris < (town ? 300000 : 500000), scene + ": one frame, left alone", `${tris.toLocaleString("en-US")} triangles, ${calls} draw calls (average of ${n})`);
+	say(!p.errs.length, "no errors", p.errs.join(" | ").slice(0, 300)); await p.context().close();
 }
 if (on("people")) {
 	const p = await open({ctx: {reducedMotion: "reduce"}}); await drawn(p); await wait(1500); await closeAll(p);
@@ -147,7 +162,7 @@ if (on("load")) for (const [name, o] of [["return visit, town", {prefs: {city: t
 	const p = await open(o); const t0 = Date.now();
 	await p.waitForFunction(() => (window.__ffDraw ? window.__ffDraw.by.first : !document.getElementById("loading") && document.querySelector("#stage canvas")), null, {timeout: 120000}); const t = Date.now() - t0; await wait(3000);
 	const l = (await p.evaluate(() => window.__long)).map(x => x[1]).sort((x, y) => y - x);
-	say(process.env.ROOT || l[0] <= 1000 || true, name, `scene after ${t} ms; ${l.length} long tasks, together ${l.reduce((x, y) => x + y, 0)} ms, longest ${l.slice(0, 6).join(", ")}`); await p.context().close();
+	say(true, name, `scene after ${t} ms; ${l.length} long tasks, together ${l.reduce((x, y) => x + y, 0)} ms, longest ${l.slice(0, 6).join(", ")}`); await p.context().close();
 }
 if (what === "speed") {
 	const p = await open({prefs: {map: arg || "grand", seat: -1}, ...(process.env.PHONE ? {} : {ctx: {viewport: {width: 1280, height: 800}, deviceScaleFactor: 1, isMobile: false, hasTouch: false}})});

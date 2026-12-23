@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-N98WcttWgibO/UYO3hevaLFMjxtpeynnV5eG0m9yyR4=' 'sha256-T0qdY2FIi/Y8HN4sBT401/w0KpoAf3YPruMUCkdCRyE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co wss://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-N98WcttWgibO/UYO3hevaLFMjxtpeynnV5eG0m9yyR4=' 'sha256-4U+hBmM3AtuxBc4eMnFDhW1ZA2/Z0RRTJAftIh/B/NE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co wss://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -14140,8 +14140,6 @@ async function switchMap(id) {
 	}
 }
 
-/* ================= 3D library (render on demand: no frame loop) ================= */
-const Map3D = {};
 Object.assign(I18N.ja, {
 	n3Net: "つながりませんでした。",
 	n3NetRoom: "立体の部屋を読みこめませんでした。席えらびとタイマーは、このまま使えます。",
@@ -14216,6 +14214,9 @@ const No3D = {
 	}
 };
 addEventListener("online", () => No3D.retry(false));
+
+/* ================= 3D library (render on demand: no frame loop) ================= */
+const Map3D = {};
 if (location.search.includes("ff-test")) window.__ff = {Map3D, select: i => select(i)};
 async function build3D() {
 	buildReady = false;
@@ -17677,8 +17678,6 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		Map3D.eyeOn = false;
 	};
 	$("loading")?.remove();
-	No3D.clear();
-	keepFiles();
 	{
 		const hn = P.hintN || 0;
 		$("hint").hidden = hn >= 3;
@@ -17695,6 +17694,8 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			{once: true}
 		);
 	}
+	No3D.clear();
+	keepFiles();
 	$("bcard").hidden = true;
 	Music.sync();
 	fit();

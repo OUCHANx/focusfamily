@@ -38,7 +38,7 @@ All tokens live in `:root` at the top of `index.html`. Use the token, never a ra
 | `--fs-7` | 34 | key numbers |
 | timer | clamp(52px, 9vw, 76px) | the focus clock only |
 
-- Family: Zen Maru Gothic (500 body, 700 emphasis, 900 numbers). Fallback: Hiragino Maru Gothic ProN, sans-serif.
+- Family: Zen Maru Gothic (500 body, 700 emphasis, 900 numbers). Fallback: Hiragino Maru Gothic ProN, sans-serif. The files are our own (`assets/fonts/`, made by `tools/fonts.py`); no other weight exists.
 - Line height: `--lh-tight` 1.25 (headings, numbers), `--lh-body` 1.6 (paragraphs), 1.3 for buttons and tags.
 - Letter spacing: 0 for Japanese body; `.02em` allowed on large numbers only. No tracked labels.
 - Numbers that change: `font-variant-numeric: tabular-nums`.

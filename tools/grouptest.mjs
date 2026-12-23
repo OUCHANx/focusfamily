@@ -20,7 +20,7 @@ const B=await user('127.0.0.1','びー',{width:390,height:844},'?g='+code);await
 const card=await B.evaluate(()=>!document.getElementById('bcard').hidden&&document.getElementById('bcard').textContent);console.log('B card:',card);
 await B.screenshot({path:path.join(OUT,'group-invite-B.png')});
 await tap(B,'#bcard .go');await W(2500);
-await B.evaluate(()=>document.querySelector('#friends [data-a=gpjoin]')?.click());await B.waitForFunction(()=>document.getElementById('friends').innerText.includes('2人が参加'),null,{timeout:30e3}).catch(()=>{});await W(500);
+await B.waitForSelector('#friends [data-a=gpjoin]',{state:'attached',timeout:30e3}).catch(()=>{});await B.evaluate(()=>document.querySelector('#friends [data-a=gpjoin]')?.click());await B.waitForFunction(()=>document.getElementById('friends').innerText.includes('2人が参加'),null,{timeout:30e3}).catch(()=>{});await W(500);
 const bDetail=await B.evaluate(()=>document.getElementById('friends').innerText);
 await B.screenshot({path:path.join(OUT,'group-detail-B.png')});
 await tap(B,'[data-a=gback]');await W(1200);await B.screenshot({path:path.join(OUT,'group-list-B.png')});

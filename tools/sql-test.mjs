@@ -4,19 +4,26 @@
    password is set before it runs, so the test also proves that running schema2.sql again does not overwrite it.
    The word-filter sentences live in tools/filter-fixture.json. */
 import {PGlite} from '@electric-sql/pglite';import fs from 'fs';
-const D=new URL('../supabase/',import.meta.url).pathname,db=new PGlite();let fail=0;
+const D=process.env.FF_SQL_DIR||new URL('../supabase/',import.meta.url).pathname,db=new PGlite();let fail=0;   /* FF_SQL_DIR=/other/dir/ tests another copy of the schema files */
 const ok=(name,got,want)=>{const p=JSON.stringify(got)===JSON.stringify(want);if(!p)fail++;console.log(`${p?'ok  ':'FAIL'} ${name}${p?'':` → got ${JSON.stringify(got)}, want ${JSON.stringify(want)}`}`)};
 await db.exec(`create role anon; create role authenticated; create schema auth; create table auth.users(id uuid primary key);
-create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('test.uid', true),'')::uuid $$; create publication supabase_realtime;`);
-await db.exec(`create schema extensions; create function extensions.crypt(a text,b text) returns text language sql immutable as $$ select 'h:'||a $$;
+create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('test.uid', true),'')::uuid $$; create publication supabase_realtime;
+grant usage on schema public, auth to anon, authenticated;
+alter default privileges in schema public grant all on tables to anon, authenticated;
+alter default privileges in schema public grant all on sequences to anon, authenticated;
+alter default privileges in schema public grant execute on functions to anon, authenticated;`);
+await db.exec(`create schema extensions; grant usage on schema extensions to anon, authenticated; create function extensions.crypt(a text,b text) returns text language sql immutable as $$ select 'h:'||a $$;
 create function extensions.gen_salt(a text) returns text language sql immutable as $$ select 'salt' $$;
 create table public.admin_config(id int primary key,pass_hash text not null); alter table public.admin_config enable row level security; insert into public.admin_config values (1,'h:secret');`);
 const files=fs.readdirSync(D).filter(f=>/^schema\d*\.sql$/.test(f)).sort((a,b)=>(+a.match(/\d+/)?.[0]||0)-(+b.match(/\d+/)?.[0]||0));
 for(const f of[...files,...files]){try{await db.exec(fs.readFileSync(D+f,'utf8'))}catch(e){fail++;console.log('FAIL running',f,e.message)}}
 console.log('ran',files.join(', '),'(twice)');
 const [A,B,C]=['a','b','c'].map(x=>'00000000-0000-0000-0000-00000000000'+x);await db.query('insert into auth.users values ($1),($2),($3)',[A,B,C]);
-const as=async(u,sql,p)=>{await db.exec(`select set_config('test.uid','${u}',false)`);return(await db.query(sql,p)).rows};
+/* as(user, sql): runs like the app does, as the Postgres role "authenticated" (or "anon" when user is '') under row level security,
+   with the privileges a Supabase project gives by default. Anything else in this file (db.query, row, su) runs as the owner. */
+const as=async(u,sql,p)=>{await db.exec(`reset role; select set_config('test.uid','${u}',false); set role ${u?'authenticated':'anon'}`);try{return(await db.query(sql,p)).rows}finally{await db.exec('reset role')}};
 const one=async(u,sql,p)=>{const r=(await as(u,sql,p))[0];return r?Object.values(r)[0]:null};
+const tryAs=async(u,sql,p)=>{try{return(await as(u,sql,p)).length}catch(e){return 'refused'}};   /* rows returned, or 'refused' */
 const fresh=()=>db.exec(`reset role; update seat_claims set updated_at=now()`);   /* seats count as empty after 90 seconds: keep them alive on a slow machine */
 /* @ID and friends */
 await one(A,`select my_profile('あお','#112233','JP')`);await one(B,`select my_profile('びー','#445566','KR')`);await one(C,`select my_profile('しー','#778899','')`);
@@ -24,6 +31,9 @@ ok('set_handle ok',await one(A,`select set_handle('@Aoi')`),'ok');
 ok('set_handle taken',await one(B,`select set_handle('aoi')`),'taken');
 ok('set_handle invalid',await one(B,`select set_handle('x!')`),'invalid');
 await one(B,`select set_handle('bee_1')`);
+/* schema11: an @ID that is itself a contact is answered like a name that is already used (the app knows that answer) */
+ok('@ID that is a contact is refused',[await one(C,`select set_handle('line_taro123')`),await one(C,`select set_handle('insta_taro12')`),await one(C,`select set_handle('090_1234_5678')`),await one(C,`select set_handle('id_taro_0123')`)],['taken','taken','taken','taken']);
+ok('ordinary @ID still fine',[await one(C,`select set_handle('study_cat7')`),await one(C,`select set_handle('taro0123')`),await one(C,`select (my_profile(null,null,null))->>'handle'`)],['ok','ok','taro0123']);
 ok('find_user case-insensitive',(await one(B,`select find_user('@AOI')`))?.handle,'aoi');
 ok('request sent',await one(B,`select request_friend('aoi')`),'sent');
 ok('request again',await one(B,`select request_friend('aoi')`),'already');
@@ -52,6 +62,7 @@ await db.query('insert into auth.users values ($1),($2),($3)',[D4,E5,F6]);
 ok('chat before age check',await one(B,`select send_room_message('grand-1','text','やあ')`),'age');
 ok('read before age check',(await as(A,`select count(*)::int n from room_messages_since('grand-1',0)`))[0].n,0);
 for(const u of[A,B,C,D4,E5])await one(u,`select set_chat_age('2008-04')`);
+await db.exec(`reset role; update chat_members set created_at=now()-interval '2 days'`);   /* schema11: reports count toward auto-hide only from accounts older than 24 hours */
 const Y=new Date().getFullYear();ok('age under 13',await one(F6,`select set_chat_age('${Y-10}-01')`),'under');
 ok('age cannot be changed',await one(F6,`select set_chat_age('2000-01')`),'under');ok('age invalid',await one(F6,`select set_chat_age('abc')`),'invalid');
 const ng=async x=>(await db.query('select _chat_ng($1) v',[x])).rows[0].v;
@@ -154,13 +165,31 @@ ok('three reports from the room hide the message',(await row('select hidden from
 const m3=(await row(`insert into room_messages(room_id,user_id,body) values ('grand-1',$1,'もうひとつ') returning id`,[B])).id;
 await db.exec(`reset role; update seat_visits set left_at=now()-interval '4 hours' where user_id='${D4}'`);
 ok('a visit more than 3 hours ago does not count',[await one(D4,`select report_message($1,'x')`,[m3]),(await row('select counted from message_reports where message_id=$1',[m3])).counted],['ok',false]);
-const R=await mk(104,1),many=(await (async()=>{await db.exec('reset role');return(await db.query(`insert into room_messages(room_id,user_id,body) select 'grand-1',$1,'m'||g from generate_series(1,11) g returning id`,[B])).rows})()).map(r=>r.id),rr=[];
-for(const id of many)rr.push(await one(R,`select report_message($1,'x')`,[id]));
-ok('at most 10 reports per reporter per day',[rr.slice(0,10).every(r=>r==='ok'),rr[10]],[true,'no']);
+/* skeptic round 2: brand-new accounts that sit down for one call must not be able to hide a message */
+const m4=(await row(`insert into room_messages(room_id,user_id,body) values ('grand-1',$1,'ねらわれた発言') returning id`,[B])).id;
+const sit=[await mk(105,1),await mk(106,1),await mk(107,1)],r4=[];
+for(const[i,u]of sit.entries()){await one(u,`select claim_seat('grand-1',${40+i},false,'alt','#112233')`);if(i===2)await one(u,`select leave_seat()`);r4.push(await one(u,`select report_message($1,'x')`,[m4]))}
+ok('three brand-new accounts that sit down (or sit and leave) and report get ok…',r4,['ok','ok','ok']);
+ok('…but do not hide the message; the reports are kept for the operator, not counted',await row('select m.hidden,(select count(*)::int from message_reports r where r.message_id=m.id) n,(select count(*)::int from message_reports r where r.message_id=m.id and r.counted) c from room_messages m where m.id=$1',[m4]),{hidden:false,n:3,c:0});
+const m5=(await row(`insert into room_messages(room_id,user_id,body) values ('grand-1',$1,'一日あと') returning id`,[B])).id;
+await db.exec(`reset role; update chat_members set created_at=now()-interval '25 hours' where user_id in ('${sit[0]}','${sit[1]}','${sit[2]}'); update seat_claims set updated_at=now(); update seat_visits set left_at=now()`);
+for(const u of sit)await one(u,`select report_message($1,'x')`,[m5]);
+ok('the same accounts one day later do count',(await row('select hidden from room_messages where id=$1',[m5])).hidden,true);
+/* 10 reports a day count; up to 100 a day are still stored for the operator (nothing an honest victim reports is thrown away) */
+const R=sit[0],many=(await (async()=>{await db.exec('reset role');return(await db.query(`insert into room_messages(room_id,user_id,body) select 'grand-1',$1,'m'||g from generate_series(1,101) g returning id`,[B])).rows})()).map(r=>r.id),rr=[];
+await db.exec(`reset role; delete from message_reports where reporter='${R}'`);
+for(const id of many){rr.push(await one(R,`select report_message($1,'x')`,[id]))}
+ok('reports 11 to 100 of a day are answered ok and stored, the 101st is refused',[rr.slice(0,100).every(r=>r==='ok'),rr[100]],[true,'no']);
+ok('…but only the first 10 of a day count toward hiding',await row(`select count(*)::int n,(count(*) filter (where counted))::int c from message_reports where reporter=$1`,[R]),{n:100,c:10});
 /* the same idea for public groups: only accounts older than 24 hours count */
 const pg2=await one(D4,`select create_group('理科の会','exam',true)`);
 ok('group reports from brand-new accounts are stored but do not hide it',[await one(alts[0],`select report_group($1)`,[pg2.id]),await one(alts[1],`select report_group($1)`,[pg2.id]),await one(alts[2],`select report_group($1)`,[pg2.id]),(await row('select hidden from groups where id=$1',[pg2.id])).hidden,(await row('select count(*)::int n from group_reports where group_id=$1',[pg2.id])).n],['ok','ok','ok',false,3]);
 await db.exec(`reset role; update profiles set created_at=now()-interval '2 days' where user_id in ('${A}','${B}','${C}')`);
+{await db.exec(`reset role; insert into groups(name,purpose,is_public,code,owner) select 'g'||g,'exam',true,'ZZZZ'||chr(65+g/8)||chr(65+g%8),'${D4}' from generate_series(1,11) g`);
+  const gs=(await db.query(`select id from groups where name ~ '^g[0-9]+$' order by id`)).rows.map(r=>r.id),gr=[];await db.exec(`update profiles set created_at=now()-interval '2 days' where user_id='${E5}'`);await one(E5,`select my_profile('いー','#112233','')`);await db.exec(`reset role; update profiles set created_at=now()-interval '2 days' where user_id='${E5}'; delete from group_reports where reporter='${E5}'`);
+  for(const id of gs)gr.push(await one(E5,`select report_group($1)`,[id]));
+  ok('group reports: the 11th of a day is stored but not counted',[gr.every(r=>r==='ok'),await row(`select count(*)::int n,(count(*) filter (where counted))::int c from group_reports where reporter=$1`,[E5])],[true,{n:11,c:10}]);
+  await db.exec(`reset role; delete from groups where name ~ '^g[0-9]+$'`)}
 ok('three reports from older accounts hide the group',[await one(A,`select report_group($1)`,[pg2.id]),await one(B,`select report_group($1)`,[pg2.id]),await one(C,`select report_group($1)`,[pg2.id]),await one(C,`select report_group($1)`,[pg2.id]),(await row('select hidden from groups where id=$1',[pg2.id])).hidden],['ok','ok','ok','already',true]);
 /* safety-02: nickname, dream and subject pass the word filter; the functions answer as before */
 const X=await mk(110,1),X2=await mk(111,1);await one(X,`select my_profile('えっくす','#112233','JP')`);
@@ -191,7 +220,7 @@ const fx=JSON.parse(fs.readFileSync(new URL('./filter-fixture.json',import.meta.
   const ord=[...fx.ordinary,...fx.ordinary_more],fp=[];for(const x of ord)if(await ng(x))fp.push(x);
   console.log(`     filter: ${fp.length} of ${ord.length} ordinary study sentences blocked: ${JSON.stringify(fp)}`);
   ok('filter blocks at most 1 ordinary study sentence',fp.length<=1,true);
-  for(const[k,want]of[['heldout_hostile',true],['evasion_hostile',true],['fresh_hostile',true],['heldout_ordinary',false],['tricky_ordinary',false],['fresh_ordinary',false]]){let b=0;const odd=[];for(const x of fx[k]){const v=await ng(x);if(v)b++;if(v!==want)odd.push(x)}
+  for(const[k,want]of[['heldout_hostile',true],['evasion_hostile',true],['fresh_hostile',true],['held2_hostile',true],['heldout_ordinary',false],['tricky_ordinary',false],['fresh_ordinary',false],['held2_ordinary',false]]){let b=0;const odd=[];for(const x of fx[k]){const v=await ng(x);if(v)b++;if(v!==want)odd.push(x)}
     console.log(`     filter (reported only) ${k}: ${b} of ${fx[k].length} blocked; ${want?'let through':'wrongly blocked'}: ${JSON.stringify(odd)}`)}}
 {const rh=[],ro=[];for(const x of fx.regression_hostile)if(!(await ng(x)))rh.push(x);for(const x of fx.regression_ordinary)if(await ng(x))ro.push(x);
   ok('filter: cases fixed during review stay fixed',[rh,ro],[[],[]])}
@@ -201,6 +230,20 @@ for(const x of['2026/01/17','20261201に模試','受験番号は0123456','単語
 await db.exec(`reset role; insert into chat_words(word) values ('ヒミツキチ')`);
 ok('a word added by the operator is blocked',[await ng('ひみつきちに集合'),await why('ヒ ミ ツ キ チ')],[true,'extra']);
 await db.exec(`reset role; delete from chat_words`);ok('…and allowed again when removed',await ng('ひみつきちに集合'),false);
+/* skeptic round 2: an operator word made only of symbols or emoji must not block every sentence, and re-running schema11.sql must never wipe names */
+{const refused=[];for(const w of['🍆💦','!!','ーー','・・','。。。','あ']){try{await db.exec('reset role');await db.query('insert into chat_words(word) values ($1)',[w]);refused.push('stored')}catch(e){refused.push('refused')}}
+  ok('a word with fewer than 2 letters after tidying cannot be added',refused,['refused','refused','refused','refused','refused','refused']);
+  await db.exec(`reset role; delete from rate_hits where action='text_ok'; alter table chat_words disable trigger user; insert into chat_words(word) values ('🍆💦'),('!!'); alter table chat_words enable trigger user`);await one(X2,`select my_profile('えっくすに','#112233','')`);
+  ok('…and if one is in the table anyway it blocks nothing',[await why('英語がんばろう'),await one(X,`select text_ok('すうがく')`)],[null,true]);
+  await db.exec(`reset role; insert into chat_words(word) values ('えっくす') on conflict do nothing; update profiles set name='えっくす' where user_id='${X}'; update seat_claims set name='えっくす',dream='医者になる' where user_id='${X}'`);
+  await db.exec(`update profiles set name='LINE:taro123' where user_id='${X2}'`);
+  let e='';try{await db.exec(fs.readFileSync(D+'schema11.sql','utf8'))}catch(x){e=x.message}
+  ok('running schema11.sql again changes no saved name (the tidy-up runs only the first time)',[e,(await row('select name from profiles where user_id=$1',[X])).name,await row('select name,dream from seat_claims where user_id=$1',[X]),(await row('select name from profiles where user_id=$1',[X2])).name,(await row(`select count(*)::int n from chat_words where word in ('🍆💦','!!')`)).n],['','えっくす',{name:'えっくす',dream:'医者になる'},'LINE:taro123',0]);
+  await db.exec(`reset role; update seat_claims set subject='インスタ見て' where user_id='${X}'`);
+  const nclean=(await row('select _clean_saved_text() n')).n;
+  ok('the tidy-up itself removes contact text but keeps a name that only an operator word hits',[nclean,(await row('select name from profiles where user_id=$1',[X])).name,(await row('select name from profiles where user_id=$1',[X2])).name,(await row('select subject from seat_claims where user_id=$1',[X])).subject],[2,'えっくす','','']);
+  await db.exec(`reset role; delete from chat_words`)}
+for(const x of['キモト','バカボン'])ok('ordinary nickname allowed: '+x,await ng(x),false);
 /* safety-10: study time cannot be invented; a strange row never fails the upload (the app sends rows in one batch) */
 const S=await mk(120),S2=await mk(121),S3=await mk(122),S4=await mk(123);
 await as(S,`insert into sessions(id,started_at,ended_at,minutes,subject,category,memo,mode,pauses,paused_minutes,leaves,seat,exam) values ('h1',now()-interval '50 minutes',now(),50,'数学','math','','25',1,2,0,3,false)`);
@@ -215,8 +258,24 @@ await as(S2,`insert into sessions(id,started_at,ended_at,minutes) select 's'||g,
 ok('500 sessions of 10 hours at once: 16 hours a day at most',await row('select count(*)::int n,sum(minutes)::int m from sessions where user_id=$1',[S2]),{n:2,m:960});
 await as(S3,`insert into sessions(id,started_at,ended_at,minutes) select 's'||g,now()-interval '5 minutes',now(),1 from generate_series(1,100) g`);
 ok('60 sessions a day at most',(await row('select count(*)::int n from sessions where user_id=$1',[S3])).n,60);
-await as(S4,`insert into sessions(id,started_at,ended_at,minutes) select 'r'||g,now()-make_interval(hours=>g)-interval '5 minutes',now()-make_interval(hours=>g),1 from generate_series(1,600) g`);
-ok('500 uploaded rows a day at most',(await row('select count(*)::int n from sessions where user_id=$1',[S4])).n,500);
+/* skeptic round 2: a big offline outbox must arrive whole (the app empties its outbox when the insert succeeds) */
+const hourly=(a,b)=>`insert into sessions(id,started_at,ended_at,minutes) select 'r'||g,now()-make_interval(hours=>g)-interval '5 minutes',now()-make_interval(hours=>g),1 from generate_series(${a},${b}) g on conflict (user_id,id) do nothing`;
+await as(S4,hourly(1,276));await as(S4,hourly(277,780));
+ok('276 rows and then a 504-row outbox on the same day are all stored',(await row('select count(*)::int n from sessions where user_id=$1',[S4])).n,780);
+await as(S4,hourly(1,780));
+ok('sending the same rows again stores nothing twice and does not use up the daily allowance',[(await row('select count(*)::int n from sessions where user_id=$1',[S4])).n,(await row(`select coalesce(sum(n),0)::int n from rate_hits where user_id=$1 and action='sessions'`,[S4])).n],[780,780]);
+const S5=await mk(124);await as(S5,hourly(1,2100));
+ok('2000 uploaded rows a day at most',(await row('select count(*)::int n from sessions where user_id=$1',[S5])).n,2000);
+/* skeptic round 2: backdated sessions must not win the friends ranking */
+{const Y1=await mk(125),Y2=await mk(126);await one(Y1,`select my_profile('わい','#112233','')`);await one(Y2,`select my_profile('ぜっと','#112233','')`);await one(Y1,`select set_handle('yy_1')`);await one(Y2,`select set_handle('zz_1')`);
+  await one(Y1,`select request_friend('zz_1')`);await one(Y2,`select respond_friend('yy_1',true)`);
+  await as(Y2,`insert into sessions(id,started_at,ended_at,minutes) values ('h1',now()-interval '100 minutes',now(),100)`);
+  await as(Y1,`insert into sessions(id,started_at,ended_at,minutes) select 'b'||d||'_'||k,date_trunc('month',now())+make_interval(days=>d,hours=>k*9),date_trunc('month',now())+make_interval(days=>d,hours=>k*9+8),480 from generate_series(0,30) d, generate_series(0,1) k where date_trunc('month',now())+make_interval(days=>d,hours=>k*9+8)<now()`);
+  const fm=await as(Y2,`select handle,minutes from friends_month() order by handle`);
+  ok('sessions sent more than 3 days after they ended do not count in the friends ranking',[fm.find(r=>r.handle==='yy_1').minutes<=4*960,fm.find(r=>r.handle==='zz_1').minutes],[true,100]);
+  await db.exec(`reset role; delete from sessions where user_id='${Y1}'; insert into sessions(id,user_id,started_at,ended_at,minutes) values ('late','${Y1}',now()-interval '3 hours',now()-interval '2 hours',60),('intime','${Y1}',now()-interval '90 minutes',now()-interval '1 hour',30); update sessions set created_at=ended_at+interval '4 days' where user_id='${Y1}' and id='late'`);
+  ok('…a session sent in time counts, a late one does not',(await as(Y2,`select minutes from friends_month() where handle='yy_1'`))[0].minutes,30);
+  ok('…and the late one is still in the own record',(await as(Y1,`select count(*)::int n from sessions`))[0].n,2)}
 /* safety-11: limits that honest use never reaches */
 await db.exec(`reset role; insert into auth.users select ('00000000-0000-0000-0000-0000000'||g)::uuid from generate_series(20001,20040) g;
   insert into profiles(user_id,handle) select ('00000000-0000-0000-0000-0000000'||g)::uuid,'alt'||g from generate_series(20001,20040) g`);
@@ -224,6 +283,16 @@ const alt=g=>'00000000-0000-0000-0000-0000000'+g,T=await mk(130),Q=await mk(131)
 await one(T,`select my_profile('たーげっと','#112233','')`);await one(T,`select set_handle('target_1')`);await one(Q,`select my_profile('きゅー','#112233','')`);
 {let sent=0,lim=0;for(let g=20001;g<=20032;g++){const r=await one(alt(g),`select request_friend('target_1')`);if(r==='sent')sent++;if(r==='limit')lim++}
   ok('one person holds at most 30 waiting friend requests',[sent,lim],[30,2])}
+/* skeptic round 2: someone whose request was declined cannot fill the list again at once */
+{const fr=n=>row(`select count(*)::int n from friendships where requested_by=$1 and status='pending' and (a=$2 or b=$2)`,[alt(n),T]);
+  ok('T declines a request',[await one(T,`select respond_friend('alt20001',false)`),(await fr(20001)).n],['ok',0]);
+  ok('the declined sender is answered as before but nothing is stored for 3 days',[await one(alt(20001),`select request_friend('target_1')`),(await fr(20001)).n],['sent',0]);
+  await db.exec(`reset role; update friend_declines set at=now()-interval '73 hours'`);
+  ok('…after 3 days the request goes through again',[await one(alt(20001),`select request_friend('target_1')`),(await fr(20001)).n],['sent',1]);
+  await one(T,`select respond_friend('alt20002',false)`);
+  ok('the person who declined can still send the request herself, and the other side accepts by asking',[await one(T,`select request_friend('alt20002')`),await one(alt(20002),`select request_friend('target_1')`)],['sent','accepted']);
+  await one(alt(20003),`select remove_friend('target_1')`);
+  ok('taking back your own request is not a decline',[await one(alt(20003),`select request_friend('target_1')`),(await fr(20003)).n],['sent',1])}
 {const rq=[];for(let g=20001;g<=20021;g++)rq.push(await one(Q,`select request_friend('alt${g}')`));
   ok('at most 20 new friend requests a day',[rq.filter(r=>r==='sent').length,rq[20]],[20,'limit'])}
 {const fu=[];for(let i=0;i<31;i++)fu.push(await one(Q,`select find_user('alt20001')`));
@@ -243,7 +312,7 @@ ok('usage events: 1000 a day',(await row('select count(*)::int n from events whe
 /* growth-02: the tenth event name is accepted and one refused row no longer blocks the queue */
 const EV=await mk(132);let e2='';
 try{await as(EV,`insert into events(tester,name,props,created_at) values ('','open','{}',now()),('','strict_end','{"sec":20}',now()),('','BAD NAME','{}',now()),('','finish','{}',now())`)}catch(e){e2=e.message}
-ok('events: strict_end is stored, a bad name is dropped quietly',[e2,(await as(EV,`select name from events where user_id=$1 order by id`,[EV])).map(r=>r.name)],['',['open','strict_end','finish']]);
+ok('events: strict_end is stored, a bad name is dropped quietly',[e2,(await db.query(`select name from events where user_id=$1 order by id`,[EV])).rows.map(r=>r.name)],['',['open','strict_end','finish']]);
 ok('events: the name rule is a pattern, not a list',(await db.query(`select pg_get_constraintdef(oid) d from pg_constraint where conrelid='public.events'::regclass and contype='c' and pg_get_constraintdef(oid) like '%name%'`)).rows.map(r=>/feedback_open/.test(r.d)?'list':r.d.includes('^[a-z0-9_]{1,24}$')?'pattern':'other'),['pattern']);
 /* safety-04: the operator password */
 ok('running schema2.sql again keeps the operator password',(await row('select pass_hash from admin_config')).pass_hash,'h:secret');
@@ -252,20 +321,52 @@ await db.exec(`reset role; delete from admin_attempts; update admin_config set p
 ok('the published placeholder password is always refused',[(await one(A,`select admin_stats('ここに合言葉')`)).error,(await one(A,`select admin_reports('ここに合言葉')`)).error,await one(A,`select admin_moderate('ここに合言葉',$1,'keep')`,[mid])],['bad_pass','bad_pass','bad_pass']);
 await db.exec(`reset role; update admin_config set pass_hash='h:secret'; delete from admin_attempts`);
 ok('an empty password is refused without counting',[(await one(A,`select admin_reports('')`)).error,(await row('select count(*)::int n from admin_attempts')).n],['bad_pass',0]);
-for(let i=0;i<5;i++)await one(A,`select admin_reports('wrong${i}')`);
-{const lk=await one(A,`select admin_stats('secret')`);
-  ok('5 wrong passwords stop everybody, even with the right one',[lk.error,lk.locked,(await one(A,`select admin_reports('secret')`)).error,await one(A,`select admin_moderate('secret',$1,'keep')`,[mid])],['bad_pass',true,'bad_pass','bad_pass'])}
-await db.exec(`reset role; update admin_attempts set at=now()-interval '16 minutes'`);
-ok('…for 15 minutes',Array.isArray((await one(A,`select admin_reports('secret')`)).reports),true);
+/* skeptic round 2: anybody can call these functions with the public key, so wrong guesses must never shut the operator out.
+   After 5 wrong guesses in 15 minutes a guess is looked at only when the newest wrong one is more than 3 seconds old; the right password then always gets in. */
+const adm=async(fn,p,extra='')=>one('',`select ${fn}($1${extra})`,[p]),misses=async()=>(await row('select count(*)::int n from admin_attempts')).n;
+for(let i=0;i<5;i++)await adm('admin_reports','junk'+i);
+await db.exec(`reset role; update admin_attempts set at=clock_timestamp()+interval '1 hour'`);   /* "a wrong guess a moment ago", whatever the speed of this machine */
+{const w=await adm('admin_stats','secret');
+  ok('right after wrong guesses the answer is "try again in a moment", not a lock',[w.error,w.retry,(await adm('admin_reports','secret')).error,await adm('admin_moderate','secret',`,${mid},'keep'`)],['bad_pass',true,'bad_pass','bad_pass'])}
+{const before=await misses();for(let i=0;i<50;i++)await adm('admin_stats','flood'+i);
+  ok('guesses made during the pause are not looked at and add nothing',await misses()-before,0)}
+await db.exec(`reset role; update admin_attempts set at=clock_timestamp()-interval '4 seconds'`);
+ok('5 wrong guesses by a stranger do not keep the right password out (3 seconds later it works, on all three functions)',[typeof (await adm('admin_stats','secret')).users,Array.isArray((await adm('admin_reports','secret')).reports),await adm('admin_moderate','secret',`,${mid},'keep'`)],['number',true,'ok']);
+{const before=await misses();await adm('admin_stats','guess1');const mid1=await misses();
+  await db.exec(`reset role; update admin_attempts set at=clock_timestamp()+interval '1 hour' where id=(select max(id) from admin_attempts)`);
+  await adm('admin_stats','guess2');await adm('admin_reports','guess3');
+  ok('at most one wrong guess is looked at every 3 seconds',[mid1-before,await misses()-mid1],[1,0])}
+await db.exec(`reset role; update admin_attempts set at=clock_timestamp()-interval '4 seconds'`);
+{const w3=await adm('admin_stats','guess5');ok('…wrong and looked at: no "try again" flag',[w3.error,w3.retry===undefined],['bad_pass',true])}
+/* a 12-hour pass: once in, the operator screens keep working while a stranger keeps guessing */
+await db.exec(`reset role; update admin_attempts set at=clock_timestamp()-interval '4 seconds'`);
+{const st=await adm('admin_stats','secret'),tk=st.session;
+  ok('the right password also hands out a 12-hour pass',/^tok:[0-9a-f]{64}$/.test(tk||''),true);
+  await db.exec(`reset role; insert into admin_attempts(at) select clock_timestamp()+interval '1 hour' from generate_series(1,5)`);
+  const viaTok=await adm('admin_stats',tk);
+  ok('with the pass all three functions work even while guesses are not being looked at',[typeof viaTok.users,viaTok.session===undefined,Array.isArray((await adm('admin_reports',tk)).reports),await adm('admin_moderate',tk,`,${mid},'keep'`),(await adm('admin_stats','secret')).retry],['number',true,true,'ok',true]);
+  ok('the pass is not kept in readable form, a made-up one is refused, and trying one adds no session',[(await row('select count(*)::int n from admin_sessions where token_hash=$1',[tk])).n,(await adm('admin_reports','tok:'+'0'.repeat(64))).error,(await row('select count(*)::int n from admin_sessions')).n<=20],[0,'bad_pass',true]);
+  await db.exec(`reset role; delete from admin_attempts; update admin_config set pass_hash='h:changed'`);
+  ok('changing the password ends every pass handed out under the old one',[(await adm('admin_reports',tk)).error,typeof (await adm('admin_stats','changed')).users],['bad_pass','number']);
+  await db.exec(`reset role; delete from admin_attempts; update admin_config set pass_hash='h:secret'`);
+  ok('…(the pass works again only because the test puts the old password back)',Array.isArray((await adm('admin_reports',tk)).reports),true);
+  await db.exec(`reset role; update admin_sessions set expires_at=now()-interval '1 minute'`);
+  ok('the pass stops working after 12 hours',(await adm('admin_reports',tk)).error,'bad_pass');
+  await db.exec(`reset role; delete from admin_attempts`);
+  for(let i=0;i<25;i++)await adm('admin_stats','secret');
+  ok('at most 20 passes are alive at once',(await row('select count(*)::int n from admin_sessions')).n,20)}
+await db.exec(`reset role; update admin_attempts set at=clock_timestamp()-interval '16 minutes'`);
+{const before=await misses();for(let i=0;i<4;i++)await adm('admin_stats','slow'+i);ok('fewer than 5 wrong guesses in 15 minutes: every guess is looked at',await misses()-before,4);
+  ok('…and the right password works at once',typeof (await adm('admin_stats','secret')).users,'number')}
+await db.exec(`reset role; delete from admin_attempts`);
 ok('the password check no longer sleeps',(await row(`select count(*)::int n from pg_proc where proname in ('_admin_ok','admin_stats') and prosrc like '%pg_sleep%'`)).n,0);
-/* tables closed, anonymous visitors locked out */
-await db.exec(`reset role; insert into chat_words(word) values ('ためしの言葉')`);
-await db.exec(`reset role; grant usage on schema public to authenticated; grant select on all tables in schema public to authenticated; set role authenticated`);
-ok('profiles closed (RLS)',(await db.query('select count(*)::int n from profiles')).rows[0].n,0);
-ok('schema11 tables closed (RLS)',(await db.query('select (select count(*) from rate_hits)::int a,(select count(*) from chat_words)::int b,(select count(*) from seat_visits)::int c,(select count(*) from admin_attempts)::int d')).rows[0],{a:0,b:0,c:0,d:0});
-await db.exec(`reset role; set role anon`);let anon='open';try{await db.query(`select find_user('aoi')`)}catch(e){anon='locked'}ok('anon locked out',anon,'locked');
-let anon2='open';try{await db.query(`select room_messages_since('grand-1',0)`)}catch(e){anon2='locked'}ok('anon chat locked out',anon2,'locked');
-let a3='open';try{await db.query('select * from chat_members')}catch(e){a3='locked'}ok('anon cannot read chat_members',a3,'locked');
-let a4='open';try{await db.query(`select my_groups()`)}catch(e){a4='locked'}ok('anon groups locked out',a4,'locked');
-let a5='open';try{await db.query(`select text_ok('a')`)}catch(e){a5='locked'}ok('anon text_ok locked out',a5,'locked');
+/* tables closed: every check below runs as the role the app uses (authenticated) or as a visitor (anon), with Supabase's default privileges */
+await db.exec(`reset role; insert into chat_words(word) values ('ためしの言葉'); insert into seat_visits(user_id,room_id) values ('${A}','grand-1') on conflict do nothing; insert into admin_attempts default values`);
+ok('own profile row cannot be read directly (RLS)',await tryAs(A,'select * from profiles'),0);
+ok('chat tables cannot be read directly',[await tryAs(A,'select * from room_messages'),await tryAs(A,'select * from message_reports'),await tryAs(A,'select * from chat_members'),await tryAs('','select * from chat_members')],[0,0,0,0]);
+ok('schema11 tables are closed to the app',[await tryAs(A,'select * from rate_hits'),await tryAs(A,'select * from chat_words'),await tryAs(A,'select * from seat_visits'),await tryAs(A,'select * from admin_attempts'),await tryAs(A,'select * from friend_declines'),await tryAs(A,'select * from schema_done'),await tryAs(A,'select * from admin_config'),await tryAs('','select * from admin_sessions')].map(r=>r===0||r==='refused'),[true,true,true,true,true,true,true,true]);
+ok('the app cannot write reports, visits, words or seats directly',[await tryAs(A,`insert into message_reports(message_id,reporter,reason,counted) values (${mid},'${A}','x',true)`),await tryAs(A,`insert into seat_visits(user_id,room_id) values ('${A}','obs-1')`),await tryAs(A,`insert into chat_words(word) values ('ことば')`),await tryAs(A,`update seat_claims set room_id='obs-1' where user_id='${A}' returning 1`),await tryAs(A,`update chat_members set created_at=now()-interval '9 days' where user_id='${A}' returning 1`),await tryAs(A,`delete from admin_attempts returning 1`)].map(r=>r===0||r==='refused'),[true,true,true,true,true,true]);
+ok('study records: only your own, no changing or deleting afterwards',[await tryAs(A,`insert into sessions(id,user_id,started_at,ended_at,minutes) values ('zz','${B}',now()-interval '5 minutes',now(),5)`),await tryAs(A,`update sessions set minutes=600 returning 1`),await tryAs(A,`delete from sessions returning 1`),await tryAs(A,`select * from sessions where user_id<>'${A}'`),await tryAs('',`insert into sessions(id,user_id,started_at,ended_at,minutes) values ('zz','${B}',now()-interval '5 minutes',now(),5)`)].map(r=>r===0||r==='refused'),[true,true,true,true,true]);
+ok('helper functions cannot be called by the app',[await tryAs(A,`select _chat_why('a')`),await tryAs(A,`select _rate('${A}','x',1,60)`),await tryAs(A,`select _admin_check('secret')`),await tryAs(A,`select _admin_ok('secret')`),await tryAs('',`select _admin_session()`),await tryAs(A,`select _clean_saved_text()`),await tryAs(A,`select _was_in_room('${A}','grand-1')`)],['refused','refused','refused','refused','refused','refused','refused']);
+ok('visitors (anon) are locked out of the app functions',[await tryAs('',`select find_user('aoi')`),await tryAs('',`select room_messages_since('grand-1',0)`),await tryAs('',`select my_groups()`),await tryAs('',`select text_ok('a')`),await tryAs('',`select report_message(${mid},'x')`),await tryAs('',`select set_handle('abc')`),await tryAs('',`select friends_month()`)],['refused','refused','refused','refused','refused','refused','refused']);
 console.log(fail?`\n${fail} check(s) failed`:'\nall checks passed');process.exit(fail?1:0);

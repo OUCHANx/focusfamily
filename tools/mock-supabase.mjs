@@ -1,14 +1,14 @@
 /* Stand-in for Supabase on http://localhost:8790 (auth + rpc + simple selects and inserts) backed by PGlite with every supabase/schema*.sql.
    Point a copy of the site at it with config.js: window.FOCUSFAMILY_CONFIG={supabaseUrl:"http://localhost:8790",supabaseKey:"test"};
    Open two origins (localhost and 127.0.0.1) to act as two users. The operator password here is "secret". For local testing only.
-   node mock-supabase.mjs [last file] [port]: 11 = before schema12.sql, 12 = after it, 12b (or nothing) = after schema12b.sql too.
+   node mock-supabase.mjs [last file] [port]: 11 = before schema12.sql, 12 = after it, 12b (or nothing) = after schema12b.sql too (or FF_SQL_MAX=11, MOCK_PORT=8791).
    Requests run as the database role the app has, under row level security, one after the other. There is no realtime.
    Extra addresses for tests (GET):
      /mock/advance?min=25[&user=<id>]   lets time pass on the server for all stored times of seats, rooms, chat and gifts (one user only: just that seat)
      /mock/calls[?reset=1]              every request since the start or the last reset: [{at, user, call}] (count the requests of an hour)
      /mock/net?mode=ok|down|slow|limit  down: every request answers 503; slow: every request takes 30 s; limit: signing in answers 429 */
 import {PGlite} from '@electric-sql/pglite';import http from 'http';import crypto from 'crypto';import {schemaFiles,sqlOf,boot} from './sql-env.mjs';
-const db=new PGlite(),PORT=+process.argv[3]||8790,upTo=process.argv[2]||'';await boot(db);
+const db=new PGlite(),PORT=+(process.argv[3]||process.env.MOCK_PORT)||8790,upTo=process.argv[2]||process.env.FF_SQL_MAX||'';await boot(db);
 const files=schemaFiles(upTo);for(const f of files)await db.exec(sqlOf(f));
 const b64=o=>Buffer.from(JSON.stringify(o)).toString('base64url');
 const SETOF=new Set(['list_friends','take_gifts','room_messages_since','friends_month','list_plans','my_groups','find_groups']);

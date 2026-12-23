@@ -390,7 +390,10 @@ await part("l", async () => {
 		await v.tap("#netChip");
 		await wait(300);
 		ok(`l: ${w} and answers a tap`, /いまはつながっていません/.test(await v.text("#bcard")), await v.text("#bcard"));
+		await wait(500);
 		await shot(v, "net-long-" + w);
+		const g = await v.p.evaluate(() => { const c = document.querySelector("#bcard"), q = c.getBoundingClientRect(), k = c.querySelector("[data-net]").getBoundingClientRect(), w = document.querySelector("#wallet").getBoundingClientRect(); return {card: [q.top | 0, q.bottom | 0], button: k.bottom | 0, wallet: w.bottom | 0}; });
+		ok(`l: ${w} the card is whole and lies under the chips`, g.button <= g.card[1] - 4 && g.card[0] >= g.wallet, g);
 		end(v, "l " + w);
 		await v.ctx.close();
 	}

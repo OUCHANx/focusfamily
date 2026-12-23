@@ -7998,7 +7998,7 @@ const Float = (() => {
 				x = w.hidden ? 0 : w.offsetWidth + 8;
 			n.style.setProperty("--net-x", x + "px");
 			n.style.removeProperty("--net-y");
-			if (shown(n) && shown(w)) {
+			if (n.offsetParent && w.offsetParent) {
 				const a = n.getBoundingClientRect(),
 					p = w.getBoundingClientRect(),
 					o = n.offsetParent.getBoundingClientRect();
@@ -8046,7 +8046,13 @@ const Float = (() => {
 				lid = S.top + 8;
 			for (const a of above) if (across(a, r)) lid = Math.max(lid, a.bottom + 8);
 			top = Math.max(top, lid);
-			for (const b of below) if (id !== "reward" && across(b, r) && b.top - 8 < end) end = b.top - 8;
+			let floor = S.bottom - 8;
+			for (const b of below) if (id !== "reward" && across(b, r)) floor = Math.min(floor, b.top - 8);
+			if (id !== "reward") {
+				/* pushed down by the chips above: it moves down as a whole while there is room, and only then gets shorter */
+				if (top > r.top) end = top + r.height;
+				end = Math.min(end, floor);
+			}
 			/* pushed up by the bar below it: it moves up as a whole while there is room, and only then gets shorter */
 			if (end < r.bottom) top = Math.max(lid, Math.min(top, end - r.height));
 			if (id === "reward") {
@@ -8063,7 +8069,8 @@ const Float = (() => {
 				e.style.setProperty("bottom", S.bottom - end + "px", "important");
 				e.style.setProperty("max-height", end - top + "px", "important");
 				e.style.overflowY = "auto";
-				if (id === "reward") e.style.setProperty("transform", "translateX(-50%)", "important");
+				if (id === "reward" || e.classList.contains("mid"))
+					e.style.setProperty("transform", "translateX(-50%)", "important");
 			}
 		}
 		/* the top-left row (back, place, wallet) stops before the round buttons on the right (also while a sheet is open) */

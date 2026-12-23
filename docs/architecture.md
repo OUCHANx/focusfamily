@@ -71,4 +71,6 @@ Search for the landmark; line numbers move every day. In this order from top to 
 3. **The server decides about people.** Seats, friends, chat and age go through functions in `supabase/`; the app only shows the answer. It has to work before and after a new schema file is run.
 
 ## Tests that need no real server
+`node tools/ci.mjs fast` runs every check without a browser, `node tools/ci.mjs screens` the real screens (in the light 3D quality; `tools/hqtest.mjs` looks at the full one); GitHub runs both for every pull request (`.github/workflows/check.yml`: no secrets, no rights, no action from outside, versions fixed in `tools/package-lock.json`). `tools/dictcheck.mjs` and `tools/refcheck.mjs` read the program as a tree (`tools/source.mjs`) and follow keys, file names and ids to every text they can be; `tools/onscreen.mjs` finds what a program writes on the screen without the dictionary.
+
 `tools/tap.mjs` holds the helpers (local server, real taps). By subject: `tools/firstvisit.mjs` and `tools/firsttest.mjs` first visit, `tools/sessiontest.mjs` timer, `tools/chattest.mjs` and `tools/grouptest.mjs` several students (stand-in server: `tools/mock-supabase.mjs`), `tools/sql-test.mjs` database, `tools/pagestest.mjs` pages and data, `tools/perf.mjs` and `tools/budget.mjs` weight and drawing, `tools/check.mjs` and `tools/audit.mjs` all screens.

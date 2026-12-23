@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-DxRAuNT31chcX071e1sgidlxC+C88Sh78WRq4Bam9JU=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-qv+Y7x6Iv1MfTQdMZIGjvtF/BBQ1V/Uh+M6JWmyt0OI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co wss://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-DxRAuNT31chcX071e1sgidlxC+C88Sh78WRq4Bam9JU=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-P2lzFSbSsMMpv1tP9LtfldA8tb1KKPqg1CcCeAkDlhw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co wss://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -9016,7 +9016,6 @@ const I18N = {
 		it_books: "本屋",
 		it_clock: "時計塔",
 		inRoom: "この部屋にいる人",
-		you: "あなた",
 		pfAuto: "この名前は、自動でつけたものです。好きな名前に変えられます。",
 		pfName: "名前を変える",
 		pfTask: "いまやっていること",
@@ -9705,7 +9704,6 @@ const I18N = {
 		it_books: "Bookshop",
 		it_clock: "Clock tower",
 		inRoom: "In this room ({n})",
-		you: "You",
 		pfTask: "Working on",
 		pfDream: "Dream",
 		pfNoDream: "Not written yet",
@@ -27677,7 +27675,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 				g.lineWidth = 7;
 				g.font = "italic bold 92px Georgia, serif";
 				g.textAlign = "center";
-				g.strokeText("bloom", w / 2, 112);
+				g.strokeText("ブルーム", w / 2, 112);
 				g.fillStyle = "#ffe4f2";
 				g.fillText("ブルーム", w / 2, 112);
 			});
@@ -29506,8 +29504,8 @@ function renderPrefs() {
 	$("endSnd").checked = P.endSnd !== false;
 	$("endNtf").checked = !!P.endNtf && Ntf.ok();
 	$("colors").innerHTML = COLORS.map(
-		c =>
-			`<button type="button" data-c="${c}" style="background:${c}" aria-label="${c}" aria-pressed="${P.color === c}"></button>`
+		(c, i) =>
+			`<button type="button" data-c="${c}" style="background:${c}" aria-label="${esc(t("ccCol", {n: i + 1}))}" aria-pressed="${P.color === c}"></button>`
 	).join("");
 	$("sjCat").innerHTML = Object.entries(CATS)
 		.map(([k, [n]]) => `<option value="${k}">${esc(t(n))}</option>`)

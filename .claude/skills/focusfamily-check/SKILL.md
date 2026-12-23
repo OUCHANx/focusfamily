@@ -39,7 +39,7 @@ cd tools && npm i && node check.mjs
 
 ## 2c. Saved data, own files, versions (any change of start-up, saving, loading or files)
 - `node tools/navtest.mjs`: the bottom bar, その他, the rooms before a session, one orange button per screen. `node tools/firstvisit.mjs`: taps to the first running timer.
-- `node tools/calmtest.mjs`: the running session: buttons go after 4 s and come back without pressing anything, no messages, the dark picture draws nothing. `node tools/camall.mjs shots`: the picture of every seat shows people or a window, no wall (after any change of a room, seats or the camera).
+- `node tools/calmtest.mjs`: the running session: buttons go after 4 s and come back without pressing anything, no messages, the dark picture draws nothing. `node tools/camall.mjs shots`: the picture of every seat shows people or a window, no wall (after any change of a room, seats or the camera). `node tools/edgetest.mjs`: low and narrow screens, Tab behind the bar, cards and panels in sight, no old messages, the picture that stays.
 - `node tools/savetest.mjs`: saving that fails, damaged data, backup and restore, two tabs, the day change at 04:00.
 - `node tools/nettest.mjs`: nothing from another address, the policy line, no connection, no 3D, offline after one visit. `node tools/vendor.mjs check`: the bundled libraries are the published ones.
 - `node tools/vertest.mjs`: update notice, offline worker, faults, home screen.

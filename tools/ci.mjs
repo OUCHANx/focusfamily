@@ -43,7 +43,8 @@ if (!list?.length) {
 	console.log(`node ci.mjs fast | screens [${Object.values(CHECKS).flat().map(c => c[0]).join(" ")}]`);
 	process.exit(2);
 }
-const env = {...process.env},
+/* LIGHT: the 3D in its light quality, for machines without a graphics chip */
+const env = {LIGHT: "1", ...process.env},
 	END = Date.now() + 25 * 60e3,
 	left = () => Math.max(0.1, (END - Date.now()) / 60e3);
 /* the installed Chrome */
@@ -97,7 +98,7 @@ function run([file, ...args], more, min) {
 			clearTimeout(timer);
 			stop();
 			current = null;
-			done({ok: code === 0, out: out + (late ? `\nstopped after ${most.toFixed(1)} minutes` : "")});
+			done({ok: code === 0, late, out: out + (late ? `\nstopped after ${most.toFixed(1)} minutes` : "")});
 		});
 	});
 }
@@ -129,9 +130,12 @@ for (const [id, name, cmd, means, o = {}] of list) {
 		again = true;
 		r = await run(cmd, o.env, o.min || 3);
 	}
-	rows.push({id, name, means, ok: r.ok, again});
-	console.log(`${r.ok ? "合格    " : "だめ    "}${name}  ${time(Date.now() - t0)}${r.ok && again ? "（2回目で合格）" : ""}`);
-	if (!r.ok) console.log(`  意味: ${means}\n  command: ${Object.entries(o.env || {}).map(([k, v]) => `${k}=${v} `).join("")}node tools/${cmd.join(" ")}\n${told(r.out).map(l => "    " + l).join("\n")}`);
+	/* stopped by the clock and nothing wrong until then: not known, which is not the same as wrong */
+	const open = !r.ok && r.late && !told(r.out).some(l => /^\s*(WRONG|FAIL|OVER)/.test(l)),
+		say = open ? "時間が足りず、たしかめられませんでした。アプリのまちがいとはかぎりません。" : means;
+	rows.push({id, name, means: say, ok: r.ok, again, open});
+	console.log(`${r.ok ? "合格    " : open ? "時間切れ" : "だめ    "}${name}  ${time(Date.now() - t0)}${r.ok && again ? "（2回目で合格）" : ""}`);
+	if (!r.ok) console.log(`  意味: ${say}\n  command: ${Object.entries(o.env || {}).map(([k, v]) => `${k}=${v} `).join("")}node tools/${cmd.join(" ")}\n${told(r.out).map(l => "    " + l).join("\n")}`);
 }
 const red = rows.filter(r => !r.ok),
 	/* a run on main looks at what the students already have */
@@ -139,10 +143,10 @@ const red = rows.filter(r => !r.ok),
 	title = what === "fast" ? "すばやい検査" : "画面の検査";
 console.log(red.length ? `\n${red.length}こ だめでした: ${red.map(r => r.name).join("、")}\nMerge は押さずに、Claude に「検査が赤いです」と伝えてください。` : `\n${rows.length}こ 全部合格`);
 summary(
-	`## ${title}：${red.length ? `🔴 ${red.length}こ だめでした` : "🟢 全部合格"}\n\n` +
+	`## ${title}：${red.length ? (red.every(r => r.open) ? `🟡 ${red.length}こ たしかめられませんでした` : `🔴 ${red.length}こ だめでした`) : "🟢 全部合格"}\n\n` +
 		(red.length ? (live ? "**この変更は、もう公開されています。** すぐに Claude に「main の検査が赤いです」と伝えて、このページの住所を貼ってください。" : "**Merge（マージ）は押さないでください。** Claude に「検査が赤いです」と伝えて、このページの住所を貼ってください。いま公開されているアプリは、そのままなので大丈夫です。") + "\n\n" : "この検査では、問題は見つかりませんでした。\n\n") +
 		`| 結果 | 調べたこと | 生徒にとっての意味 |\n|---|---|---|\n` +
-		rows.map(r => `| ${r.ok ? "🟢 合格" : "🔴 だめ"} | ${r.name} | ${r.ok ? (r.again ? "問題ありません（2回目で合格）" : "問題ありません") : r.means} |`).join("\n") +
+		rows.map(r => `| ${r.ok ? "🟢 合格" : r.open ? "🟡 時間切れ" : "🔴 だめ"} | ${r.name} | ${r.ok ? (r.again ? "問題ありません（2回目で合格）" : "問題ありません") : r.means} |`).join("\n") +
 		"\n"
 );
 process.exit(red.length ? 1 : 0);

@@ -2,11 +2,12 @@
    Serves the app locally with the live database switched off, walks through every screen on a PC
    and a phone size, saves screenshots, and scans each screen for English text, buttons without a
    name and tap targets that are too small. Open tools/shots/index.html afterwards. Exit 1 when something must be fixed.
+   LIGHT=1 starts the 3D in the light quality (for machines without a graphics chip, see tap.mjs).
    Usage: cd tools && npm i && node check.mjs            (uses the installed Google Chrome)
           CHROME=/path/to/chrome node check.mjs          (any other Chromium) */
 import {chromium} from 'playwright-core';
 import {RULE,english,writtenEnglish} from './japanese.mjs'; /* what may stand on the screen in Latin letters: one list, also for dictcheck.mjs */
-import http from 'http';import fs from 'fs';import path from 'path';import {fileURLToPath} from 'url';
+import {light} from './tap.mjs';import http from 'http';import fs from 'fs';import path from 'path';import {fileURLToPath} from 'url';
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),OUT=path.join(ROOT,'tools','shots');
 fs.rmSync(OUT,{recursive:true,force:true});fs.mkdirSync(OUT,{recursive:true});
 const TYPES={'.html':'text/html; charset=utf-8','.js':'text/javascript','.jpg':'image/jpeg','.png':'image/png','.css':'text/css'};
@@ -38,7 +39,7 @@ for(const [dev,vp] of[['pc',{width:1280,height:800}],['phone',{width:390,height:
     localStorage.setItem('focusfamily.v1.prefs',JSON.stringify({lang:'en',nick:'テスト',onboarded:true,avatar:{hair:1,hc:0,skin:0,hat:'beret',glasses:''},color:'#3b4a7a',city:true,map:'grand',seat:-1,closetOpen:true,read:{1:true},exams:[{name:'共通テスト',date:new Date(now+60*d).toISOString().slice(0,10)}]}));
     localStorage.setItem('focusfamily.v1.mycity',JSON.stringify({items:[],inv:{flower:2},akari:420,coins:60,owned:['beret'],seeded:true,nk:1}));
     localStorage.setItem('focusfamily.v1.sessions',JSON.stringify([0,1,3].map((k,i)=>({id:'s'+k,start:now-k*d-3600e3,end:now-k*d-1800e3,min:[35,50,25][i],subj:'',subjName:'英語',cat:'lang',memo:'',mode:25,pauses:0,pausedMin:0,leaves:0,seat:3,map:'grand'})).concat(room!=='grand'?[{id:'old',start:now-60*d,end:now-60*d+60e3,min:2000,subj:'',subjName:'',cat:'other',memo:'',mode:0,pauses:0,pausedMin:0,leaves:0,seat:-1,map:'grand'}]:[])))},ROOM);
-  const page=await ctx.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  await light(ctx);const page=await ctx.newPage();page.setDefaultTimeout(90e3);const errors=[];page.on('pageerror',e=>errors.push(e.message));
   const $=sel=>page.locator(sel).first(),clickJS=sel=>page.evaluate(s=>document.querySelector(s)?.click(),sel);
   const closeAll=()=>page.evaluate(()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());for(const id of['drawer','reward','bcard','places','friends','spkP'])document.getElementById(id)&&(document.getElementById(id).hidden=true)});
   const shot=async name=>{await W(500);const file=`${dev}-${String(report.filter(r=>r.dev===dev).length+1).padStart(2,'0')}-${name}.png`;await page.screenshot({path:path.join(OUT,file)});

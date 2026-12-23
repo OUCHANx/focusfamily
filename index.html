@@ -10632,7 +10632,7 @@ const Presence = {
 		this.busyNet = full;
 		this.waitMs = ([5e3, 15e3][this.fails - 1] || 60e3) * (1 + Math.random() * 0.3);
 		if (full) this.waitMs = 60e3 * (1 + Math.random());
-		if (!this.lost && !full && this.lastAt > 0 && this.fails < 2 && navigator.onLine) return;
+		if (!this.lost && !full && !e?.offline && this.lastAt > 0 && this.fails < 2 && navigator.onLine) return;
 		if (!this.lost) {
 			this.lost = true;
 			this.lostAt = now();

@@ -4001,14 +4001,15 @@ dialog.cc .ccw>div{
 }
 #bkd p{
 	margin:var(--space-2) 0 var(--space-3);
-	line-height:1.7
+	font-size:var(--fs-3);
+	line-height:1.6
 }
 #bkd .f{
 	display:block;
-	margin:var(--space-4) 0 var(--space-1)
+	margin:var(--space-3) 0 var(--space-1)
 }
 #bkd textarea{
-	min-height:88px
+	min-height:var(--space-8)
 }
 #bkd .err:empty{
 	display:none
@@ -4017,7 +4018,7 @@ dialog.cc .ccw>div{
 	margin:var(--space-2) 0 0;
 	display:grid;
 	grid-template-columns:auto 1fr;
-	gap:var(--space-2) var(--space-4)
+	gap:var(--space-1) var(--space-4)
 }
 .bksum dt{
 	color:var(--soft);
@@ -21872,8 +21873,7 @@ Object.assign(I18N.ja, {
 	bkNoCopy: "コピーできませんでした。「ファイルに保存」を使ってください。",
 	bkHead: "Focusfamilyのバックアップ（{d}・記録{n}回）。戻すときは、この文を全部コピーしてください。",
 	bkFileName: "Focusfamilyバックアップ_{d}.json",
-	bkInP:
-		"保存したファイルをえらぶか、コピーした文字を全部はりつけてください。戻す前に、中身をたしかめられます。",
+	bkInP: "保存したファイルをえらぶか、コピーした文字を全部はりつけてください。",
 	bkPick: "ファイルをえらぶ",
 	bkPasteL: "コピーした文字をはりつける",
 	bkLook: "中身をたしかめる",
@@ -21891,10 +21891,9 @@ Object.assign(I18N.ja, {
 	bkRecV: "{n}回（{t}）",
 	bkNow: "いまの記録",
 	bkNoName: "なし",
-	bkSwap:
-		"キャラクター、あかり、マイホーム、設定は、このバックアップの内容に入れかわります。いまの記録は消えずに、いっしょになります。",
+	bkSwap: "記録のほかは、このバックアップの内容に入れかわります。いまの記録は消えません。",
 	bkAdd: "前の形のバックアップです。記録、科目、試験日だけを、いまのデータにたします。",
-	bkOnce: "戻したあと、1回だけ「もとにもどす」が使えます。",
+	bkOnce: "戻したあと、1回だけもとにもどせます。",
 	bkDo: "この内容に戻す",
 	bkNo: "やめる",
 	m_bkDone: "バックアップから戻しました。",
@@ -21903,7 +21902,7 @@ Object.assign(I18N.ja, {
 	bkrAgo: "バックアップから{n}日たちました。",
 	bkrGo: "コピーして保存",
 	svT: "この{x}に保存できませんでした",
-	svP: "このページを閉じると、いまの記録が消えます。コピーして、メモのアプリなどに保存してください。",
+	svP: "このページを閉じると、いまの記録が消えます。コピーして、メモなどに保存してください。",
 	svP0: "プライベートブラウズでは、記録がのこりません。ふつうの画面で開いてください。",
 	svPhone: "スマホ",
 	svPad: "タブレット",
@@ -22134,7 +22133,8 @@ const Backup = {
 		$("bkNo").onclick = () => $("bkd").close();
 		$("bkIn").hidden = true;
 		$("bkOut").hidden = false;
-		$("bkDo").focus();
+		$("bkDo").focus({preventScroll: true});
+		$("bkd").scrollTop = 0;
 	},
 	/* a session is running here or in another tab */
 	busy: () => RUN(S.phase) || RUN(store.get("timer", {}).phase),

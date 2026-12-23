@@ -27,8 +27,8 @@ const list = name => {
 	},
 	SQLDIR = path.join(ROOT, "supabase") + "/",
 	SQL = schemaFiles("", SQLDIR).map(f => sqlOf(f, SQLDIR)),
-	/* the functions are closed to visitors without an account, so the server refuses before they could answer this */
-	NOT = new Set(["ok", "not_signed_in", "sender_blocked"]),
+	/* the functions are closed to visitors without an account, so the server refuses before they could answer this; "moved" closes the account on this device (Presence.moveOn) */
+	NOT = new Set(["ok", "not_signed_in", "sender_blocked", "moved"]),
 	codes = (...names) =>
 		names.flatMap(n => {
 			const bodies = SQL.flatMap(s => [...s.matchAll(new RegExp(`create or replace function (?:public\\.)?${n}\\s*\\([\\s\\S]*?\\$(\\w*)\\$([\\s\\S]*?)\\$\\1\\$`, "gi"))].map(m => m[2])),
@@ -40,8 +40,8 @@ const FAMILIES = {
 	/* the small tasks of js/day.js */
 	"dyT_*": () => ["one", "goal", "subject", "todo", "review"],
 	"ch_*": () => [...codes("send_room_message", "_chat_send"), "error"],
-	"fr_*": () => [...codes("request_friend"), "error"],
-	"fr_h_*": () => [...codes("set_handle"), "invalid"],
+	"fr_*": () => [...codes("request_friend", "_ask").filter(c => c !== "closed" /* friend_by says not_found instead */), "error"],
+	"fr_h_*": () => [...codes("set_handle", "change_handle"), "invalid"],
 	"pl_*": () => [...codes("create_plan"), "invalid"],
 	"gr_*": () => [...codes("join_group", "create_group"), "error"],
 	"grp_err_*": () => [...codes("create_group_plan"), "invalid"],

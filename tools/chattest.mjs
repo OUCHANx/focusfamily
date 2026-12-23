@@ -1,5 +1,5 @@
-/* Room chat with three students against local stand-ins (it starts its own, on ports 8792 and 8793; CHAT_PORT=8850 moves both): node chattest.mjs [11|12|12b] [out-dir]
-   The first word is the last schema file of the database (12b when left out): 11 = before schema12.sql, 12 = after it, 12b = the seats table is closed too.
+/* Room chat with three students against local stand-ins (it starts its own, on ports 8792 and 8793; CHAT_PORT=8850 moves both): node chattest.mjs [11|12|12b|13] [out-dir]
+   The first word is the last schema file of the database (12b when left out): 11 = before schema12.sql, 12 = after it, 12b = the seats table is closed too, 13 = with schema13.sql.
    Strangers see only stamps; friends and members of the same invitation-code group see written words, with the readers' names shown;
    a third student in the room sees nothing of it; a block ends it at once; a server without schema11.sql means stamps only.
    A stranger's free nickname is not shown beside a stamp; words go to the readers named on the panel and to nobody who sat down since.
@@ -14,9 +14,9 @@ const mocks=await Promise.all([mock(NEW,{FF_SQL_MAX:MODE}),mock(OLD,{FF_SQL_MAX:
 const site=api=>http.createServer((q,s)=>{const u=decodeURIComponent(new URL(q.url,'http://x').pathname);if(u==='/config.js'){s.end(`window.FOCUSFAMILY_CONFIG={supabaseUrl:"http://localhost:${api}",supabaseKey:"test"};`);return}const f=path.join(ROOT,u==='/'?'index.html':u);if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){s.writeHead(404);return s.end()}s.writeHead(200,{'content-type':f.endsWith('.js')||f.endsWith('.mjs')?'text/javascript':f.endsWith('.html')?'text/html':f.endsWith('.css')?'text/css':'application/octet-stream'});fs.createReadStream(f).pipe(s)}).listen(0);
 const sN=site(NEW),sO=site(OLD),b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{channel:'chrome'});
 const user=async(srv,nick,seat,vp,birth='2008-04')=>{const phone=vp[0]<500||vp[1]<500,ctx=await b.newContext({viewport:{width:vp[0],height:vp[1]},bypassCSP:true /* the stand-in has another address than the one the page allows */,isMobile:phone,hasTouch:phone,locale:'ja-JP',timezoneId:'Asia/Tokyo'});
-  await ctx.addInitScript(([n,s,bd])=>{if(!localStorage.getItem('focusfamily.v1.prefs'))localStorage.setItem('focusfamily.v1.prefs',JSON.stringify({nick:n,onboarded:true,helloD:'2999-12-31',hintN:9,coach:9,birth:bd,avatar:{hair:0,hc:1,skin:0},city:false,map:'grand',seat:s}))    /* somebody who uses the screen: the news come every few seconds (after some minutes without a touch the app asks less often) */
+  await ctx.addInitScript(([n,s,bd])=>{if(!localStorage.getItem('focusfamily.v1.prefs'))localStorage.setItem('focusfamily.v1.prefs',JSON.stringify({nick:n,onboarded:true,helloD:'2999-12-31',hintN:9,coach:9,birth:bd,chatYes:true,avatar:{hair:0,hc:1,skin:0},city:false,map:'grand',seat:s}))    /* somebody who uses the screen: the news come every few seconds (after some minutes without a touch the app asks less often) */
     setInterval(()=>dispatchEvent(new Event('pointerdown')),10e3)},[nick,seat,birth]);
-  const p=await ctx.newPage();p.nick=nick;p.phone=phone;p.api=srv===sN?NEW:OLD;p.on('pageerror',e=>errs.push(nick+': '+e.message));p.on('dialog',d=>{if(d.message().includes('通報'))errs.push(nick+': browser pop-up '+d.message());d.accept()});await p.goto(`http://localhost:${srv.address().port}/index.html#room`);return p};
+  const p=await ctx.newPage();p.nick=nick;p.phone=phone;p.api=srv===sN?NEW:OLD;p.on('pageerror',e=>errs.push(nick+': '+e.message));p.on('dialog',d=>{errs.push(nick+': browser pop-up '+d.message());d.accept()});await p.goto(`http://localhost:${srv.address().port}/index.html#room`);return p};
 const until=async(f,ms=30000)=>{const t=Date.now();for(;;){let v;try{v=await f()}catch(e){}if(v)return v;if(Date.now()-t>ms)return v;await W(300)}};
 /* a call to the stand-in as this student */
 const rpc=(p,fn,args={})=>p.evaluate(async([api,fn,args])=>{const k=Object.keys(localStorage).find(k=>/^sb-.*-auth-token$/.test(k)),tok=JSON.parse(localStorage.getItem(k)).access_token;return(await fetch(`http://localhost:${api}/rest/v1/rpc/${fn}`,{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+tok},body:JSON.stringify(args)})).json()},[p.api,fn,args]);
@@ -28,6 +28,8 @@ const TURN=13000;
 const press=async(p,sel,n=0)=>{try{return await press1(p,sel)}catch(e){if(n<3&&/not attached/.test(e.message)){await W(400);return press(p,sel,n+1)}throw e}};   /* a list may be painted again between finding and pressing */
 const press1=async(p,sel)=>{const e=await p.waitForSelector(sel,{state:'visible',timeout:15000});await e.scrollIntoViewIfNeeded();const r=await e.boundingBox(),x=r.x+r.width/2,y=r.y+r.height/2;
   const hit=await e.evaluate((e,[x,y])=>{const h=document.elementFromPoint(x,y);return!!h&&(e===h||e.contains(h))},[x,y]);if(!hit)throw new Error(p.nick+': '+sel+' is covered');p.phone?await p.touchscreen.tap(x,y):await p.mouse.click(x,y)};
+/* 「ブロックする」 in the sheet: the second press does it */
+const block=async p=>{await press(p,'#askD [data-p=block]');await W(500);await press(p,'#askD [data-p=block]')};
 const isOpen=p=>p.evaluate(()=>!document.getElementById('chatP').hidden);
 const open=async p=>{if(await isOpen(p))await close(p);await p.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));await press(p,'#b-chat');await W(1500)};
 const close=async p=>{if(await isOpen(p))await press(p,'#chatP [data-ch=close]')};
@@ -111,7 +113,7 @@ try{
   await close(B);await B.focus('#b-chat');await B.keyboard.press('Enter');await W(700);await B.keyboard.press('Tab');ok('Tab goes into the opened panel',await B.evaluate(()=>document.getElementById('chatP').contains(document.activeElement)));
   await B.keyboard.press('Escape');await W(200);ok('Escape closes it and gives the focus back',await B.evaluate(()=>[document.getElementById('chatP').hidden,document.activeElement.id]),[true,'b-chat']);
   /* 6. B blocks A in the friends panel */
-  await close(B);await press(B,'#b-friends');await press(B,`#friends [data-a=block][data-h="${A.h}"]`);await W(1500);await B.evaluate(()=>{const f=document.getElementById('friends');if(!f.hidden)document.getElementById('b-friends').click()});
+  await close(B);await press(B,'#b-friends');await press(B,`#friends [data-a=block][data-h="${A.h}"]`);await block(B);await W(1500);await B.evaluate(()=>{const f=document.getElementById('friends');if(!f.hidden)document.getElementById('b-friends').click()});
   await open(B);s=await until(async()=>{const s=await state(B);return!s.input&&s.invite&&s});ok('after the block B sees nothing of A, not even stamps, and cannot write',[s?.list,s?.input,s?.to],[['わたしは英語'],false,'文字は、友だちが同じ部屋にいるときに送れます。']);
   await open(A);s=await until(async()=>{const s=await state(A);return s.to==='とどく人：しーさん'&&s});ok('A sees at once that B is no longer a reader',s?.to,'とどく人：しーさん');
   ok('A writes on to the group',await say(A,'まだいる？'),'');await W(TURN);ok('B does not get it',(await state(B)).list,['わたしは英語']);
@@ -122,12 +124,14 @@ try{
   /* 7. report, operator, ban, under 13 */
   await rpc(C,'claim_seat',{p_room:'grand-1',p_seat:7,p_solo:false,p_name:'しー',p_color:'#112233'});await open(C);await until(async()=>(await state(C)).list.includes('まだいる？'));
   const n0=(await state(C)).list.length;await C.evaluate(()=>[...document.querySelectorAll('.ch-list li')].find(l=>l.textContent.includes('まだいる？')).querySelector('[data-rep]').setAttribute('data-t','1'));await press(C,'[data-t="1"]');
-  ok('the report question is asked inside the panel, with the name and the words',await C.evaluate(()=>[document.getElementById('chAskQ').textContent,document.activeElement.dataset.ask]),['あおさんの「まだいる？」を通報しますか？','report']);await shot(C,'7-ask-390x664');
-  await press(C,'[data-ask=no]');ok('…「やめる」 changes nothing',(await state(C)).list.length,n0);await press(C,'[data-t="1"], .ch-list li:last-child [data-rep]');await C.setViewportSize({width:844,height:390});await W(700);await shot(C,'7-ask-844x390');await C.setViewportSize({width:390,height:664});await W(700);await press(C,'[data-ask=block]');
+  ok('the sheet names the student and the words, five reasons and the block',await C.evaluate(()=>[document.getElementById('askT').textContent,document.querySelectorAll('#askD [data-why]').length,!!document.querySelector('#askD [data-p=block]')]),['あおさん「まだいる？」',5,true]);await shot(C,'7-ask-390x664');
+  await press(C,'#askD .close');ok('…closing it changes nothing',(await state(C)).list.length,n0);await press(C,'[data-t="1"], .ch-list li:last-child [data-rep]');await C.setViewportSize({width:844,height:390});await W(700);await shot(C,'7-ask-844x390');await C.setViewportSize({width:390,height:664});await W(700);await press(C,'#askD [data-why=words]');
+  ok('the answer says that it was reported and offers the block',await until(()=>C.evaluate(()=>document.getElementById('askT').textContent==='通報しました'&&!!document.querySelector('#askD [data-p=block]'))));await shot(C,'7b-done-390x664');await block(C);
   s=await until(async()=>{const s=await state(C);return s.list.length===1&&s},10000)||await state(C);ok('report and block from the panel: the lines of A are gone',[n0>1,s.list],[true,['グループからどうぞ']]);
   const ad=await(await b.newContext({viewport:{width:1280,height:900},bypassCSP:true})).newPage();ad.on('pageerror',e=>errs.push('admin: '+e.message));ad.on('dialog',d=>d.accept());await ad.goto(`http://localhost:${sN.address().port}/admin.html`);await ad.fill('#pass','secret');await ad.press('#pass','Enter');await ad.click('#t-reps');
   ok('the operator sees the report',await until(()=>ad.evaluate(()=>document.querySelectorAll('#reps [data-act=ban]').length)),1);await ad.click('#reps [data-act=ban]');await ad.click('#reps [data-yes=ban]');await W(4000);
-  await press(A,'[data-stamp=s1]');ok('after the ban A can send nothing',await until(async()=>(await state(A)).msg),'通報があったため、スタンプと文字はしばらく使えません');
+  if(MODE==='13'){await until(()=>A.evaluate(()=>!!document.querySelector('#chatP .calmline')),40e3);ok('after the ban A reads one calm sentence instead of the chat',await A.evaluate(()=>[/まで、チャット・友だち申請・あかり/.test(document.querySelector('#chatP .calmline')?.textContent),!!document.querySelector('[data-stamp]')]),[true,false])}
+  else{await press(A,'[data-stamp=s1]');ok('after the ban A can send nothing',await until(async()=>(await state(A)).msg),'通報があったため、スタンプと文字はしばらく使えません')}
   await A.context().close();await C.context().close();await ad.context().close();
   const K=await user(sN,'ちび',9,[390,844],(new Date().getFullYear()-9)+'-01');await ready(K);await W(5000);await open(K);
   ok('nine years old: no list, no stamps, no field',await K.evaluate(()=>[document.getElementById('chatP').textContent.includes('13歳から'),!!document.querySelector('.ch-list,#chText,[data-stamp]')]),[true,false]);await K.context().close();await B.context().close();

@@ -10155,12 +10155,6 @@ const Clock = {
 	d: 0,
 	seen: false,
 	until: 0,
-	due() {
-		if (S.phase === "focus") return focusMs() >= (S.mode ? target() : MAX_WATCH) * 60e3;
-		if (S.phase === "paused") return now() - S.pauseAt >= PAUSE_MAX;
-		if (S.phase === "break") return now() >= S.breakEnd;
-		return S.phase === "exam" && !!S.blocks[S.i] && now() >= S.bStart + S.blocks[S.i].min * 60e3;
-	},
 	hold() {
 		if (NOW != null) {
 			this.seen = false;
@@ -10169,7 +10163,7 @@ const Clock = {
 		const p = performance.now(),
 			d = Date.now() - p,
 			jump = this.seen && Math.abs(d - this.d) > 60e3;
-		if (document.hidden && !(jump && this.due())) return p < this.until;
+		if (document.hidden && !(jump && edgeIn() <= 0)) return p < this.until;
 		this.d = d;
 		this.seen = true;
 		if (

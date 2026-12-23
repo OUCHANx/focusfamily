@@ -16,7 +16,11 @@
    m  "were you studying?": a focus session whose page was gone for more than 10 minutes is not cut silently: a card asks; さいごまで勉強した records the planned minutes, とちゅうでやめた / やめていた the saved ones,
       勉強していた、つづける goes on with the wall clock; no card after 12 hours, in exam mode, in strict mode or for a paused session; the answer is sent as a usage event
    n  よそ見: counted only when the screen wake lock was held when the page was hidden
-   (h-n use stand-ins for sound, vibration, notifications, the screen wake lock and a hidden page: see STUB) */
+   o  reward card on low screens: without any scrolling もう1回集中する, the second button and ✕ are on screen and tappable, also with the pause note, an exam sum, a newly opened building and on the invitation
+   p  the sound engine is opened inside the tap that starts or resumes a session (also with the room music off), so the end chime may ring on an iPhone; never when おわりの音 is off
+   q  タイマー closes the reward card; 場所 stays open during a session and a break; windows up to 600 px wide use the sheet; the sheet has a handle and closes by dragging down;
+      a session closed under one minute says one thing, not two opposite ones
+   (h-q use stand-ins for sound, vibration, notifications, the screen wake lock and a hidden page: see STUB) */
 import {chromium} from 'playwright-core';import http from 'http';import fs from 'fs';import path from 'path';import {fileURLToPath} from 'url';
 const ROOT=process.env.ROOT||path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),OUT=process.argv[2]||path.join(ROOT,'tools','shots','session');fs.mkdirSync(OUT,{recursive:true});
 const ONLY=(process.env.ONLY||'').split(',').filter(Boolean),on=k=>!ONLY.length||ONLY.includes(k);
@@ -47,8 +51,9 @@ async function open(prefs={},opt={}){
   return{ctx,p,errs}}
 /* stand-ins that count what the app asks the device to do: window.__t = {osc: sound notes made, vib: vibrations, ntf: notifications, ask: permission questions, wl: wake lock requests / releases / held now}.
    window.__hide(true|false) makes the page hidden or visible the way a phone does (the browser lets go of the wake lock when the page hides). o.perm / o.grant: notification permission now / after asking; o.wl=false: no wake lock in this browser. */
-function STUB(o){if(!/^http/.test(location.protocol))return;const T=window.__t={osc:0,vib:[],ntf:[],ask:0,wl:{req:0,rel:0,held:0}};
-  const C=window.AudioContext||window.webkitAudioContext;if(C){const f=C.prototype.createOscillator;C.prototype.createOscillator=function(){T.osc++;return f.call(this)}}
+function STUB(o){if(!/^http/.test(location.protocol))return;const T=window.__t={osc:0,vib:[],ntf:[],ask:0,wl:{req:0,rel:0,held:0},ac:[]};
+  const C=window.AudioContext||window.webkitAudioContext;if(C){for(const n of ['AudioContext','webkitAudioContext'])if(window[n])window[n]=class extends C{constructor(...a){super(...a);T.ac.push({tap:!!(navigator.userActivation&&navigator.userActivation.isActive)})}};   /* sound engines opened, and whether a tap was behind it */
+    const f=C.prototype.createOscillator;C.prototype.createOscillator=function(){T.osc++;return f.call(this)}}
   Object.defineProperty(Navigator.prototype,'vibrate',{configurable:true,value(p){T.vib.push(p);return true}});
   class N{constructor(t,x){T.ntf.push({t,body:x&&x.body})}static requestPermission(){T.ask++;N.permission=o.grant||'granted';return Promise.resolve(N.permission)}}N.permission=o.perm||'default';window.Notification=N;
   const live=new Set();
@@ -304,4 +309,40 @@ if(on('n')){for(const [name,wl,want] of [['wake lock held',undefined,1],['no wak
     await p.evaluate(()=>window.__hide(true));await p.clock.fastForward(50e3);await W(200);await p.evaluate(()=>window.__hide(false));await W(900);const l=await leaves(p),s=await st(p);
     ok(`n: ${name}: 50 s away counts ${want} よそ見 and the session goes on`,l===want&&s.phase==='focus',JSON.stringify({l,s}));
     ok(`n: ${name}: no script errors`,!errs.length,errs.join(' | '));await ctx.close()}}
+/* ---------- after the review: the reward card on low screens, sound opened in the tap, small things ---------- */
+const LOW=[[390,664],[393,660],[360,640],[375,553],[320,568],[844,390],[1280,640]];
+/* never uses a Playwright click before looking: that would scroll the button into view first */
+async function cardFits(p,name,sizes=LOW){for(const [w,h] of sizes){await p.setViewportSize({width:w,height:h});await W(1100);const a=await hit(p,'#rwAgain'),r=await hit(p,'#rwRest'),x=await hit(p,'#rwX');
+  const c=await p.evaluate(()=>{const e=document.getElementById('reward'),r=e.getBoundingClientRect(),m=document.getElementById('menu').getBoundingClientRect(),k=e.querySelector('.rm,.rq').getBoundingClientRect(),chips=Math.max(0,...[...document.querySelectorAll('.hud.tl .chip')].filter(q=>q.offsetParent).map(q=>q.getBoundingClientRect()).filter(q=>Math.min(q.right,r.right)-Math.max(q.left,r.left)>4).map(q=>q.bottom)),sc=e.querySelector('.rwin')||e;return{chips:Math.round(chips),top:Math.round(r.top),bottom:Math.round(r.bottom),bar:Math.round(m.top),first:k.top>=r.top&&k.bottom<=r.bottom,cut:sc.scrollHeight-sc.clientHeight}});
+  ok(`o: ${name} ${w}x${h}: もう1回集中する, the second button and ✕ are tappable without scrolling, the minutes show, the card is between the top chips and the bar`,a.ok&&r.ok&&x.ok&&c.first&&c.bottom<=c.bar&&c.top>=c.chips,JSON.stringify({a,r,x,c}));await p.screenshot({path:path.join(OUT,`card-${name}-${w}x${h}.png`)})}}
+if(on('o')){const V={clock:true,stub:true,running:true,viewport:{width:390,height:664}};
+  {const {ctx,p,errs}=await open(QUIET,{...V,fix:{timer:FOCUS(50,49.5,49.4)}});await ff(p,1);let s=await st(p);ok('o: a 50 min session ends and opens a new building',s.phase==='break'&&s.reward&&/新しい場所|あたらしい場所|ひらきました|開/.test(s.rewardTxt),JSON.stringify(s));await cardFits(p,'opened');
+   await p.setViewportSize({width:390,height:664});await W(800);await tap(p,'#rwRest');await ff(p,11);s=await st(p);ok('o: the invitation shows after the break',s.reward&&/休憩おわり/.test(s.rewardTxt),JSON.stringify(s));await cardFits(p,'invitation',[[390,664],[320,568],[844,390]]);ok('o: opened: no script errors',!errs.length,errs.join(' | '));await ctx.close()}
+  {const {ctx,p,errs}=await open(QUIET,{...V,fix:{timer:{phase:'paused',mode:25,custom:40,subj:'',subjName:'英語',cat:'lang',memo:'',start:-12*MIN,acc:7*MIN,seg:-12*MIN,pauseAt:-4.8*MIN,pauses:1,pausedMs:0,leaves:0,hb:-6e3}}});await ff(p,1);const s=await st(p);
+   ok('o: the pause limit ends the session with the note on the card',s.reward&&/5分をこえたので/.test(s.rewardTxt),JSON.stringify(s));await cardFits(p,'pause');ok('o: pause: no script errors',!errs.length,errs.join(' | '));await ctx.close()}
+  {const {ctx,p,errs}=await open(QUIET,{...V,fix:EXAM([2,2])});await ff(p,6);const s=await st(p);ok('o: a test timetable ends on the card',s.phase==='idle'&&s.reward,JSON.stringify(s));await cardFits(p,'exam');ok('o: exam: no script errors',!errs.length,errs.join(' | '));await ctx.close()}}
+if(on('p')){const V={clock:true,stub:true,viewport:{width:390,height:664}},acs=async p=>(await T(p)).ac;
+  {const {ctx,p,errs}=await open(QUIET,V);ok('p: music off: no sound engine before a session',(await acs(p)).length===0);await begin(p);let a=await acs(p);
+   ok('p: music off: はじめる opens the sound engine inside the tap',(await st(p)).phase==='focus'&&a.length===1&&a[0].tap,JSON.stringify(a));ok('p: and nothing is heard at the start',(await T(p)).osc===0);await ff(p,26);const x=await T(p);ok('p: the end chime plays on that same engine',x.osc>=4&&x.ac.length===1,JSON.stringify({osc:x.osc,ac:x.ac}));
+   ok('p: no script errors',!errs.length,errs.join(' | '));await ctx.close()}
+  {const {ctx,p}=await open(QUIET,{...V,running:true,fix:{timer:{phase:'paused',mode:25,custom:40,subj:'',subjName:'英語',cat:'lang',memo:'',start:-9*MIN,acc:7*MIN,seg:-9*MIN,pauseAt:-1*MIN,pauses:1,pausedMs:0,leaves:0,hb:-6e3}}});await unfold(p);ok('p: 再開する can be tapped',await tap(p,'#b-resume'));await W(500);const a=await acs(p);ok('p: 再開する opens it too',(await st(p)).phase==='focus'&&a.length===1&&a[0].tap,JSON.stringify(a));await ctx.close()}
+  {const {ctx,p}=await open(QUIET,{...V,running:true,fix:{timer:FOCUS(25,3,2.9)}});ok('p: page opened again during a session: silent until a tap',(await acs(p)).length===0);await tap(p,'#b-info');await W(500);const a=await acs(p);ok('p: then any tap opens it',a.length===1&&a[0].tap,JSON.stringify(a));await ctx.close()}
+  {const {ctx,p}=await open(QUIET,V);await p.evaluate(()=>{location.hash='#exam'});await W(900);ok('p: 本番モード can be started',await tap(p,'#b-honban'));await W(900);const a=await acs(p);ok('p: exam mode opens it too',(await st(p)).phase==='exam'&&a.length===1&&a[0].tap,JSON.stringify(a));await ctx.close()}
+  {const {ctx,p}=await open({...QUIET,endSnd:false},V);await begin(p);await ff(p,26);const a=await acs(p);ok('p: おわりの音 off: no sound engine at all',(await st(p)).phase==='break'&&a.length===0,JSON.stringify(a));await ctx.close()}}
+if(on('q')){const V={clock:true,stub:true,viewport:{width:390,height:664}},vis=(p,i)=>p.evaluate(i=>{const e=document.getElementById(i);return !e.hidden&&e.getBoundingClientRect().height>0},i);
+  {const {ctx,p,errs}=await open(QUIET,V);await begin(p);await tap(p,'#b-places');await W(600);const o1=await vis(p,'places');await ff(p,1);ok('q: 場所 opens during a session and stays open',o1&&await vis(p,'places'));
+   await tap(p,'#m-timer');await W(700);ok('q: タイマー then shows the running timer',!await vis(p,'places')&&await vis(p,'timer')&&(await hit(p,'#b-end')).ok);
+   await ff(p,25);ok('q: the session ended with the card',(await st(p)).reward);await tap(p,'#m-timer');await W(700);ok('q: タイマー closes the reward card',!(await st(p)).reward&&await vis(p,'timer'));
+   await tap(p,'#b-places');await W(600);const o2=await vis(p,'places');await ff(p,1);ok('q: 場所 stays open during a break',o2&&await vis(p,'places'));
+   await tap(p,'#places [data-k="m:class"]');await W(700);ok('q: choosing a building there opens its card',await vis(p,'bcard')&&!await vis(p,'places'));await tap(p,'#bcard .x');
+   ok('q: no script errors',!errs.length,errs.join(' | '));await ctx.close()}
+  {const {ctx,p,errs}=await open(QUIET,V);await tap(p,'#b-sess');await W(900);const box=()=>p.evaluate(()=>{const e=document.querySelector('#hudL .grab'),r=e&&e.getBoundingClientRect();return r&&r.width?{x:r.left+r.width/2,y:r.top+r.height/2}:null});const g=await box();ok('q: the timer sheet has a handle',!!g);
+   if(g){const c=await ctx.newCDPSession(p),drag=async(dy)=>{await c.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:g.x,y:g.y}]});for(let i=1;i<=6;i++)await c.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:g.x,y:g.y+dy*i/6}]});await c.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await W(800)};
+    await drag(40);ok('q: a short drag springs back',await vis(p,'setup')&&(await hit(p,'#b-start')).ok);await drag(160);ok('q: a long drag down closes the setup sheet',!await vis(p,'hudL')&&await vis(p,'sessBar'));
+    await begin(p);await unfold(p);await drag(160);ok('q: during a session it folds the timer and the session goes on',(await st(p)).phase==='focus'&&await p.evaluate(()=>document.getElementById('hudL').classList.contains('min')))}
+   ok('q: handle: no script errors',!errs.length,errs.join(' | '));await ctx.close()}
+  {const {ctx,p}=await open(QUIET,{...V,viewport:{width:320,height:568}});const a=await hit(p,'#b-sess'),c=await hit(p,'#b-stand');ok('q: 320x568: セッションを始める and 席を立つ are both inside the screen',a.ok&&c.ok,JSON.stringify({a,c}));await p.screenshot({path:path.join(OUT,'sessbar-320.png')});await ctx.close()}
+  {const {ctx,p}=await open(QUIET,V);await tap(p,'#b-sess');for(const [w,h] of [[580,820],[600,700],[560,640]]){await p.setViewportSize({width:w,height:h});await W(1200);const r=await hit(p,'#b-start');ok(`q: ${w}x${h}: はじめる is on screen and tappable`,r.ok,JSON.stringify(r));await p.screenshot({path:path.join(OUT,`setup-${w}x${h}.png`)})}await ctx.close()}
+  {const {ctx,p,errs}=await open(QUIET,{...V,running:true,fix:{timer:FOCUS(25,90,.5)}});const d=await away(p);ok('q: saved time under a minute: the question does not say 0分',d.open&&!/(^|\D)0分/.test(d.txt)&&/1分未満/.test(d.txt),d.txt);const n0=(await st(p)).n;await tap(p,'#awayNo');await W(700);const s=await st(p),x=await T(p);
+   ok('q: and the answer gives one message: nothing was recorded',s.n===n0&&/記録しませんでした/.test(x.msg+s.toast)&&!/時点までで記録しました/.test(x.msg+s.toast),JSON.stringify({m:x.msg,t:s.toast}));ok('q: under a minute: no script errors',!errs.length,errs.join(' | '));await ctx.close()}}
 await b.close();srv.close();console.log(fail?`\n${fail} check(s) FAILED`:'\nall checks passed');process.exit(fail?1:0);

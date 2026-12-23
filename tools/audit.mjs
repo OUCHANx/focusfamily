@@ -51,7 +51,7 @@ for(const w of WIDTHS){const touch=w<=768;const ctx=await b.newContext({viewport
     ['部屋・チャット',async()=>{await js(()=>{document.getElementById('prof').hidden=true;document.getElementById('b-chat')?.click()});await W(400)}],
     ['着席・タイマー',async()=>{await js(()=>document.getElementById('b-quick').click());await W(2500);await close();await js(()=>document.getElementById('b-sess').click())}],
     ['集中中・人のプロフィール',async()=>{await js(()=>{const sel=window.__ff.select,{occ}=window.__ff.Map3D.seatInfo();const k=occ.findIndex((o,i)=>o&&i!==JSON.parse(localStorage.getItem('focusfamily.v1.prefs')).seat);if(k>=0)sel(k)});await W(400)}],
-    ['ごほうび',async()=>{await js(()=>{document.getElementById('b-start').click();const r=Date.now.bind(Date);Date.now=()=>r()+27*60e3;document.getElementById('b-end').click();Date.now=r})}],
+    ['ごほうび',async()=>{await js(async()=>{const e=document.getElementById('b-end'),press=()=>{if(!e.hidden)e.click()};document.getElementById('b-start').click();const r=Date.now.bind(Date);Date.now=()=>r()+27*60e3;press();await new Promise(x=>setTimeout(x,500));press();Date.now=r});await W(800)}],
     ['きろく',async()=>{await close();await js(()=>location.hash='#log')}],['受験',()=>js(()=>location.hash='#exam')],['せってい',()=>js(()=>location.hash='#prefs')]];
   for(const [nm,fn] of steps){try{await fn();await W(700);const file=`${w}-${nm}.png`;await p.screenshot({path:path.join(OUT,file)});report.push({w,screen:nm,file,...await p.evaluate(MEASURE,touch)})}catch(e){report.push({w,screen:nm,error:e.message})}}
   if(errs.length)report.push({w,screen:'console',error:[...new Set(errs)].join(' / ')});await ctx.close()}

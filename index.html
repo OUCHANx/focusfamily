@@ -90,7 +90,13 @@
 	--z-travel:20;
 	--z-sleep:50;
 	--hit:44px;
+	--hit-l:52px;
 	--bar-gap:86px;
+	--sheet-w:440px;
+	--top-row:56px;
+	--top-rows:84px;
+	--coach-h:72px;
+	--sleep-ink:#857999;
 	--t-fast:120ms;
 	--t-base:200ms;
 	--t-slow:320ms;
@@ -3520,7 +3526,7 @@ dialog h2{
 	display:grid;
 	place-items:center;
 	text-align:center;
-	color:#6d6180;
+	color:var(--sleep-ink);
 	cursor:pointer
 }
 #sleep[hidden]{
@@ -3937,8 +3943,11 @@ dialog.cc .ccw>div{
 	border-color:var(--danger);
 	color:var(--danger)
 }
+.grab{
+	display:none
+}
 dialog.away{
-	width:min(440px,calc(100vw - 24px))
+	width:min(var(--sheet-w),calc(100vw - var(--space-5)))
 }
 dialog.away p{
 	margin:var(--space-2) 0 0;
@@ -5586,22 +5595,22 @@ dialog.shopd[open]{
 .stage.sheet-open #prof,.stage.sheet-open #chatP,.stage.sheet-open #spkP,.stage.sheet-open #hudL,.stage.sheet-open .tools,.stage.sheet-open #mini,.stage.sheet-open #hint{
 	visibility:hidden
 }
-/* ---- phones (narrower than 560px or lower than 500px): the timer panel is a bottom sheet. Timer first, seat second; the action row (はじめる) is pinned at the sheet's bottom edge and never scrolls away. JS (PHONE) moves the action row and the seat card to match. ---- */
-@media (max-width:559.98px),(max-height:499.98px){
+/* ---- phones (up to 600px wide or lower than 500px): the timer panel is a bottom sheet. Timer first, seat second; the action row (はじめる) is pinned at the sheet's bottom edge and never scrolls away. JS (PHONE) moves the action row and the seat card to match. ---- */
+@media (max-width:600px),(max-height:499.98px){
 	.stage .hudL.hudL:not(.min){
 		left:auto!important;
 		right:var(--space-2)!important;
 		top:auto!important;
 		bottom:calc(var(--bar-gap) + var(--space-1) + max(0px,env(safe-area-inset-bottom,0px) - 8px))!important;
-		width:min(440px,calc(100% - 2*var(--space-2)));
-		max-height:min(70%,calc(100% - var(--bar-gap) - 60px))!important;
+		width:min(var(--sheet-w),calc(100% - 2*var(--space-2)));
+		max-height:min(70%,calc(100% - var(--bar-gap) - var(--top-row) - var(--space-1)))!important;
 		display:flex;
 		flex-direction:column;
 		gap:0;
 		overflow-x:hidden;
 		overflow-y:auto!important;
 		overscroll-behavior:contain;
-		padding:var(--space-1) var(--space-3) 0;
+		padding:0 var(--space-3);
 		background:var(--panel);
 		color:var(--ink);
 		border:2.5px solid var(--edge);
@@ -5626,7 +5635,24 @@ dialog.shopd[open]{
 		border-top:1.5px solid var(--line)
 	}
 	.stage .hudL:not(.min)>#timer{
-		padding-top:var(--space-2)
+		padding-top:0;
+		border-top:0
+	}
+	.stage .hudL:not(.min)>.grab{
+		display:grid;
+		place-items:center;
+		height:var(--space-4);
+		touch-action:none
+	}
+	.stage .hudL:not(.min)>.grab::before{
+		content:"";
+		width:var(--space-7);
+		height:var(--space-1);
+		border-radius:var(--r-pill);
+		background:var(--edge)
+	}
+	.stage .hudL:not(.min) #phase,.stage .hudL:not(.min) .clock{
+		touch-action:none
 	}
 	.stage .hudL:not(.min)>.fold{
 		align-self:flex-end;
@@ -5665,7 +5691,7 @@ dialog.shopd[open]{
 		border-top:1.5px solid var(--line)
 	}
 	.stage .hudL:not(.min)>.acts .btn{
-		min-height:52px
+		min-height:var(--hit-l)
 	}
 	.stage .hudL:not(.min)>.acts .btn.main{
 		flex:1 1 auto
@@ -5702,23 +5728,86 @@ dialog.shopd[open]{
 	}
 	.stage:has(#hudL:not(.min) #setup:not([hidden])) .coach{
 		left:var(--space-2);
-		right:calc(440px + var(--space-5));
-		top:calc(56px + var(--space-2));
+		right:calc(var(--sheet-w) + var(--space-5));
+		top:calc(var(--top-row) + var(--space-2));
 		bottom:auto;
 		transform:none;
 		max-width:none
 	}
 }
-@media (max-width:559.98px){
+@media (max-width:600px){
 	.stage .hudL.hudL:not(.min){
-		max-height:min(70%,calc(100% - var(--bar-gap) - 96px))!important
+		max-height:min(70%,calc(100% - var(--bar-gap) - var(--top-rows) - var(--space-3)))!important
 	}
 	.stage:has(#hudL:not(.min) #setup:not([hidden])) .coach{
 		right:var(--space-2);
-		top:calc(84px + var(--space-2))
+		top:calc(var(--top-rows) + var(--space-2))
 	}
 	.stage:has(#coach:not([hidden])) .hudL.hudL:not(.min){
-		max-height:min(70%,calc(100% - var(--bar-gap) - 168px))!important
+		max-height:min(70%,calc(100% - var(--bar-gap) - var(--top-rows) - var(--space-3) - var(--coach-h)))!important
+	}
+}
+/* ---- reward card and break-end invitation: the words scroll inside (.rwin), the buttons and ✕ never leave the card. The words fade at the lower edge when there is more. ---- */
+.stage .reward:not([hidden]){
+	display:flex;
+	flex-direction:column;
+	padding:0;
+	overflow:hidden!important
+}
+.reward .rwin{
+	flex:0 1 auto;
+	min-height:0;
+	overflow:hidden auto;
+	overscroll-behavior:contain;
+	padding:var(--space-5) var(--space-5) var(--space-4);
+	-webkit-mask-image:linear-gradient(#000 calc(100% - var(--space-4)),transparent);
+	mask-image:linear-gradient(#000 calc(100% - var(--space-4)),transparent)
+}
+.reward .rwin>:last-child{
+	margin-bottom:0
+}
+.reward .racts{
+	flex:none;
+	margin:0;
+	padding:0 var(--space-5) var(--space-4)
+}
+.reward.next{
+	padding-top:0
+}
+.reward.next .rwin{
+	padding-top:var(--space-6)
+}
+@media (max-height:700px){
+	.reward .rglow{
+		display:none
+	}
+}
+@media (max-height:499.98px){
+	.reward .rwin,.reward.next .rwin{
+		padding-top:var(--space-3)
+	}
+	.reward .rm{
+		margin:0
+	}
+	.reward .rm b{
+		font-size:var(--fs-7)
+	}
+	.reward .rg{
+		margin:var(--space-1) 0
+	}
+}
+@media (max-width:360px){
+	.stage .reward{
+		width:min(320px,94%)
+	}
+	.reward .racts{
+		padding-inline:var(--space-3)
+	}
+	.reward .racts .btn{
+		padding-inline:var(--space-3)
+	}
+	.stage .sessbar .btn.btn{
+		padding-inline:var(--space-3)
 	}
 }
 </style>
@@ -5840,7 +5929,7 @@ dialog.shopd[open]{
      <button class="btn" id="b-skip" data-i="skipBreak" hidden>休憩をとばす</button>
      <button class="btn" id="b-exitExam" data-i="exitExam" hidden>本番モードをやめる</button>
      <button class="btn" id="b-setBack" data-i="setBack" hidden>もどる</button>
-     <p class="kbd" data-i="kbdHint">スペースキーで開始・一時停止／Escで閉じる</p>
+     <p class="kbd" data-i="kbdHint">スペースキーで開始・一時停止／エスケープキーで閉じる</p>
     </div>
     <p class="msg" id="msg" hidden></p>
     <button type="button" class="link" id="b-pip" data-i="pipBtn" hidden>小さなタイマーを出す</button>
@@ -6603,7 +6692,7 @@ const I18N = {
 		coach3s: "「セッションを始める」を押して、集中する時間を決めよう",
 		coachSkip: "とばす",
 		coachDone: "はじめての集中、スタート！",
-		kbdHint: "スペースキーで開始・一時停止／Escで閉じる",
+		kbdHint: "スペースキーで開始・一時停止／エスケープキーで閉じる",
 		ccBottom: "ボトムス",
 		ccShoes: "くつ",
 		eyesN: "まんまる|やさしい|ちいさめ|まつげ",
@@ -7580,8 +7669,8 @@ const I18N = {
 const $ = id => document.getElementById(id);
 /* floating panels never sit on top of each other or on the buttons: each open panel starts below the buttons above it, ends above the
    bottom bar, and panels in the same column stack. While a sheet or the reward card is open, the side panels step back. */
-/* phones: the timer panel is a bottom sheet (same condition as the CSS block "phones (narrower than 560px…") */
-const PHONE = matchMedia("(max-width:559.98px),(max-height:499.98px)");
+/* phones: the timer panel is a bottom sheet (same condition as the CSS block "phones (up to 600px wide…") */
+const PHONE = matchMedia("(max-width:600px),(max-height:499.98px)");
 const Float = (() => {
 	let q = 0;
 	const st = $("stage"),
@@ -7596,6 +7685,18 @@ const Float = (() => {
 		st.classList.toggle("sheet-open", sheet);
 		const box = e => e.getBoundingClientRect(),
 			across = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 4;
+		/* the top-left row (back, place, wallet) stops before the round buttons on the right (also while a sheet is open); done first, because it moves the chips measured below */
+		{
+			const tl = st.querySelector(".hud.tl"),
+				tr = st.querySelector(".hud.tright");
+			if (tl && tr && shown(tr)) {
+				tl.style.removeProperty("max-width");
+				const a = box(tl),
+					b = box(tr);
+				if (a.right > b.left - 6)
+					tl.style.setProperty("max-width", Math.max(120, b.left - 6 - a.left) + "px", "important");
+			}
+		}
 		const above = [...st.querySelectorAll(".hud.tl .chip,.hud.tright,.tools button")]
 				.filter(e => shown(e) && e.offsetParent)
 				.map(box),
@@ -7610,7 +7711,7 @@ const Float = (() => {
 			if (!shown(e)) continue;
 			for (const k of ["top", "bottom", "max-height", "transform"]) e.style.removeProperty(k);
 			const r = box(e);
-			let top = r.top,
+			let top = Math.max(r.top, S.top + 8),
 				end = r.bottom;
 			for (const a of above) if (across(a, r) && a.bottom + 8 > top) top = a.bottom + 8;
 			for (const b of below) if (id !== "reward" && across(b, r) && b.top - 8 < end) end = b.top - 8;
@@ -7627,18 +7728,6 @@ const Float = (() => {
 				e.style.setProperty("max-height", end - top + "px", "important");
 				e.style.overflowY = "auto";
 				if (id === "reward") e.style.setProperty("transform", "translateX(-50%)", "important");
-			}
-		}
-		/* the top-left row (back, place, wallet) stops before the round buttons on the right (also while a sheet is open) */
-		{
-			const tl = st.querySelector(".hud.tl"),
-				tr = st.querySelector(".hud.tright");
-			if (tl && tr && shown(tr)) {
-				tl.style.removeProperty("max-width");
-				const a = box(tl),
-					b = box(tr);
-				if (a.right > b.left - 6)
-					tl.style.setProperty("max-width", Math.max(120, b.left - 6 - a.left) + "px", "important");
 			}
 		}
 		if (sheet) return;
@@ -8364,6 +8453,15 @@ function sayBack() {
 	if (Date.now() - s.at > 4000) msg(s.k, s.v);
 }
 for (const ev of ["pointerdown", "keydown"]) addEventListener(ev, sayBack, {capture: true, passive: true});
+/* runs after the pressed button did its work: the tap on はじめる, 再開する or 本番モード, or the first tap after the page was opened again (or the phone put the sound to sleep) during a session or a break */
+for (const ev of ["click", "keydown"])
+	addEventListener(
+		ev,
+		() => {
+			if (S.phase !== "idle") Music.unlock();
+		},
+		{passive: true}
+	);
 /* a pause may last 5 minutes. After that the session is over and recorded as it stood when the pause began: the minutes studied keep their あかり, the time away is never recorded as study. */
 Object.assign(I18N.ja, {
 	m_pauseOver0: "一時停止が5分をこえたので、おわりました。1分未満なので記録はありません。",
@@ -8524,7 +8622,7 @@ function showNext() {
 	const same = [S.mode ? t("min", {n: target()}) : t("mWatch"), subjOf(S.subj)?.name]
 		.filter(Boolean)
 		.join("・");
-	el.innerHTML = `<button type="button" class="x" id="rwX" aria-label="${esc(t("done"))}">✕</button><p class="rq">${esc(t("nxTitle"))}</p><p class="rt">${esc(t("nxAsk"))}</p><p class="rs">${esc(t("nxSame", {x: same}))}</p><div class="racts"><button type="button" class="btn main" id="rwAgain">${esc(t("rwAgain"))}</button><button type="button" class="btn" id="rwRest">${esc(t("nxLater"))}</button></div>`;
+	el.innerHTML = `<button type="button" class="x" id="rwX" aria-label="${esc(t("done"))}">✕</button><div class="rwin"><p class="rq">${esc(t("nxTitle"))}</p><p class="rt">${esc(t("nxAsk"))}</p><p class="rs">${esc(t("nxSame", {x: same}))}</p></div><div class="racts"><button type="button" class="btn main" id="rwAgain">${esc(t("rwAgain"))}</button><button type="button" class="btn" id="rwRest">${esc(t("nxLater"))}</button></div>`;
 	el.classList.add("next");
 	el.hidden = false;
 	rewardWire(el);
@@ -8996,6 +9094,7 @@ $("b-watch").onclick = () => {
 	renderTimer();
 };
 $("b-sess").onclick = () => {
+	$("reward").hidden = true;
 	setupOpen = true;
 	window.setFold?.(false);
 	timerVis();
@@ -9741,13 +9840,9 @@ const stopNote = () => {
 				: t("whStop0");
 };
 let whT = 0;
-function whereTo() {
-	const c = $("bcard");
-	c.className = "bcard mid";
-	c.hidden = false;
-	const note = stopNote();
+const noteTick = c => {
 	clearInterval(whT);
-	if (note)
+	if (stopNote())
 		whT = setInterval(() => {
 			const n = c.querySelector(".stopnote"),
 				x = stopNote();
@@ -9758,6 +9853,13 @@ function whereTo() {
 			}
 			n.textContent = x;
 		}, 5000);
+};
+function whereTo() {
+	const c = $("bcard");
+	c.className = "bcard mid";
+	c.hidden = false;
+	const note = stopNote();
+	noteTick(c);
 	c.innerHTML = `<button type="button" class="x" aria-label="閉じる">✕</button><h3>${esc(t("whereTo"))}</h3>${note ? `<p class="stopnote">${esc(note)}</p>` : ""}<div class="three"><button type="button" data-w="seat"><span>🪑</span>${esc(t("chSeat"))}</button><button type="button" data-w="home"><span>🏠</span>${esc(t("chHome"))}</button><button type="button" data-w="town"><span>🗺️</span>${esc(t("chTown"))}</button></div>`;
 	c.querySelector(".x").onclick = closeCard;
 	c.querySelectorAll("[data-w]").forEach(
@@ -9856,7 +9958,7 @@ function openCard(k) {
 		c.innerHTML =
 			`<button type="button" class="x" aria-label="閉じる">✕</button>${photo(id)}<h3>${id === "my" ? "" : crownOf(id)}${esc(t(id === "my" ? "mapMy" : MAPS[id].name))}</h3>${PREMIUM_ROOMS.includes(id) ? `<p class="pmtag">${esc(t("pmCard"))}</p>` : ""}<p>${esc(t(id === "my" ? "myCityCard" : MAPS[id].name + "Sub"))}</p>` +
 			(id === "my" ? "" : `<p class="live">● ${esc(t("nowStudying", {n: placeN(id)}))}</p>`) +
-			`<p style="margin-top:8px">${esc(t("musicHere"))}</p><button type="button" class="mu" title="${esc(t("musicHere"))}">${ic("music")}${esc(st === "off" ? t("musicOff") : t("st_" + st))}</button>${id !== "my" && Presence.online ? roomPicker(id) : ""}<p style="margin-top:10px;color:var(--ink);font-weight:700">${esc(t("enterQ"))}</p>` +
+			`<p style="margin-top:8px">${esc(t("musicHere"))}</p><button type="button" class="mu" title="${esc(t("musicHere"))}">${ic("music")}${esc(st === "off" ? t("musicOff") : t("st_" + st))}</button>${id !== "my" && Presence.online ? roomPicker(id) : ""}${P.homeSit && id !== "my" && stopNote() ? `<p class="stopnote">${esc(stopNote())}</p>` : ""}<p style="margin-top:10px;color:var(--ink);font-weight:700">${esc(t("enterQ"))}</p>` +
 			(id === "my"
 				? `<button type="button" class="btn main go">${esc(t("enterBtn"))}</button>`
 				: `<button type="button" class="btn main go">${esc(t("enterBtn"))}</button>`);
@@ -9886,6 +9988,7 @@ function openCard(k) {
 		if (g2) g2.onclick = () => go(false);
 	};
 	draw();
+	noteTick(c);
 	Music.play(Music.station(id));
 }
 function renderPlaces() {
@@ -9985,6 +10088,10 @@ const musicNext = () => {
 			tmc = hl.querySelector(".card.tm"),
 			tm = $("timer"),
 			acts = $("b-start").parentElement;
+		const gr = document.createElement("div");
+		gr.className = "grab";
+		gr.setAttribute("aria-hidden", "true");
+		hl.prepend(gr);
 		const lay = () => {
 			if (PHONE.matches) {
 				tm.after(sc);
@@ -10392,6 +10499,17 @@ const Music = (() => {
 				.catch(() => {});
 		}
 	};
+	/* phones only let a page make sound if the sound engine was opened inside a tap. So a tap that starts or resumes a session opens it (silently), also when the room music is off: the end chime comes much later, without a tap. */
+	const unlock = () => {
+		if (P.endSnd === false || (ac && ac.state === "running") || !ensure()) return;
+		try {
+			const s = ac.createBufferSource();
+			s.buffer = ac.createBuffer(1, 1, ac.sampleRate);
+			s.connect(ac.destination);
+			s.start();
+			ac.resume().catch(() => {});
+		} catch (e) {}
+	};
 	return {
 		ST,
 		play,
@@ -10400,6 +10518,7 @@ const Music = (() => {
 		station,
 		amb,
 		chime,
+		unlock,
 		set: (id, s) => {
 			P.music = {...(P.music || {}), [id]: s};
 			saveP();
@@ -10430,6 +10549,8 @@ function renderCountdown() {
 		? `<a class="cd" href="#exam"><span>${esc(up.name)}${esc(t("cdLeft"))}</span><b>${daysTo(up.date) ? esc(t("cdDays", {n: daysTo(up.date)})) : esc(t("cdToday"))}</b></a>`
 		: `<a class="cd" href="#exam"><span>${esc(t("cdNone"))}</span><span class="btn" style="display:inline-grid;place-items:center">${esc(t("cdAdd"))}</span></a>`;
 }
+let inTown =
+	!!P.city; /* the places list closes when the student goes from the town into a room, not at every refresh */
 /* the timer only appears once you sit at a study seat (or while a session is running) */
 function timerVis() {
 	updateMenu();
@@ -10471,7 +10592,8 @@ function timerVis() {
 		(P.mine ? "" : `<small class="pc-s">${esc(t("sampleIncl"))}</small>`);
 	$("b-back").hidden = !!P.city;
 	$("dock").hidden = $("mini").hidden = !P.city;
-	if (!P.city) $("places").hidden = true;
+	if (inTown && !P.city) $("places").hidden = true;
+	inTown = !!P.city;
 }
 function renderPanel() {
 	$("seatname").parentElement.hidden = !!(P.city || P.mine);
@@ -10659,13 +10781,15 @@ $("wallet").onclick = () => openStore("shop");
 	const close = el => {
 		if (el.tagName === "DIALOG") {
 			if (el.id !== "cc" || P.avatar) el.close();
-		} else el.hidden = true;
+		} else if (el.id === "hudL") sheetYield();
+		else el.hidden = true;
 	};
 	const dragClose = el => {
 		let y0 = null,
 			id = null;
 		el.addEventListener("pointerdown", e => {
-			if (e.pointerType === "mouse") return;
+			if (e.pointerType === "mouse" || (el.id === "hudL" && (!PHONE.matches || el.classList.contains("min"))))
+				return;
 			const r = el.getBoundingClientRect();
 			if (e.clientY - r.top > 64 || e.target.closest("button,input,select,textarea,a")) return;
 			y0 = e.clientY;
@@ -10688,7 +10812,7 @@ $("wallet").onclick = () => openStore("shop");
 		el.addEventListener("pointerup", up);
 		el.addEventListener("pointercancel", up);
 	};
-	for (const id of ["shop", "inv", "quests", "cal", "fb", "places", "friends", "drawer"])
+	for (const id of ["shop", "inv", "quests", "cal", "fb", "places", "friends", "drawer", "hudL"])
 		$(id) && dragClose($(id));
 	addEventListener("keydown", e => {
 		if (e.key !== "Escape" || document.querySelector("dialog[open]")) return;
@@ -11921,6 +12045,8 @@ $("m-out").onclick = () => {
 };
 $("m-timer").onclick = () => {
 	const seated = (P.seat >= 0 && !P.city && !P.mine) || (P.mine && P.homeSit);
+	$("reward").hidden = true;
+	if (!P.city) $("places").hidden = true; /* the timer must not open behind them */
 	if (S.phase !== "idle") {
 		window.setFold?.(false);
 		return;
@@ -12845,8 +12971,9 @@ function showReward(m, gain, sn, note) {
 		? `<div class="rn"><p>${esc(t("nextPlace"))}：${PLACE_EM[nu.id]} ${esc(t(MAPS[nu.id].name))}<span>${esc(t("leftShort", {left: hmFmt(nu.left)}))}</span></p><div class="ubar"><i style="width:${nu.pct.toFixed(0)}%"></i></div></div>`
 		: `<p class="ru">${esc(t("allOpen"))}</p>`;
 	el.classList.remove("next");
-	el.innerHTML = `<button type="button" class="x" id="rwX" aria-label="${esc(t("done"))}">✕</button><div class="rglow" aria-hidden="true"><img class="rfx-rays" src="assets/ui/fx/rays.webp" alt=""><img class="rfx-conf" src="assets/ui/fx/confetti.webp" alt=""><img class="rfx-sp" src="assets/ui/fx/sparkles.webp" alt=""></div><p class="rt">${esc(t("rwTitle"))}</p><p class="rm"><b>${m}</b> ${esc(t("rwMin"))}</p>${sn ? `<p class="rs">${esc(sn)}</p>` : ""}${note ? `<p class="rwhy">${esc(note)}</p>` : ""}<p class="rg">${ic("spark", "sp-c cur")} +${gain} <span>${esc(t("akari"))}</span></p>${lastBoost ? `<p class="ru">👥 ${esc(t("frBoost", {n: lastBoost}))}</p>` : ""}${unl}${nx}${nextSkinHtml()}<div class="racts"><button type="button" class="btn main" id="rwAgain">${esc(t("rwAgain"))}</button><button type="button" class="btn" id="rwRest">${esc(t(S.phase === "break" ? "rwRest" : "done"))}</button></div><button type="button" class="rlink" id="rwGo">${esc(t("rwGo"))}</button>`;
+	el.innerHTML = `<button type="button" class="x" id="rwX" aria-label="${esc(t("done"))}">✕</button><div class="rwin"><div class="rglow" aria-hidden="true"><img class="rfx-rays" src="assets/ui/fx/rays.webp" alt=""><img class="rfx-conf" src="assets/ui/fx/confetti.webp" alt=""><img class="rfx-sp" src="assets/ui/fx/sparkles.webp" alt=""></div><p class="rt">${esc(t("rwTitle"))}</p><p class="rm"><b>${m}</b> ${esc(t("rwMin"))}</p>${sn ? `<p class="rs">${esc(sn)}</p>` : ""}${note ? `<p class="rwhy">${esc(note)}</p>` : ""}<p class="rg">${ic("spark", "sp-c cur")} +${gain} <span>${esc(t("akari"))}</span></p>${lastBoost ? `<p class="ru">👥 ${esc(t("frBoost", {n: lastBoost}))}</p>` : ""}${unl}${nx}${nextSkinHtml()}<button type="button" class="rlink" id="rwGo">${esc(t("rwGo"))}</button></div><div class="racts"><button type="button" class="btn main" id="rwAgain">${esc(t("rwAgain"))}</button><button type="button" class="btn" id="rwRest">${esc(t(S.phase === "break" ? "rwRest" : "done"))}</button></div>`;
 	/* the card stays until the student closes it (✕, the second button, Esc) or starts the next session */
+	$("places").hidden = true;
 	el.hidden = false;
 	rewardWire(el);
 }
@@ -22320,18 +22447,20 @@ if (S.hiddenAt && !document.hidden) {
 Object.assign(I18N.ja, {
 	awayT: "画面をとじているあいだも、勉強していましたか？",
 	awayPEnd:
-		"{n}分のタイマーの途中で画面がとじられ、そのあいだに時間になりました。記録がのこっているのは{d}分までです。",
-	awayPMax:
-		"測るだけモードの途中で画面がとじられ、上限の4時間をすぎました。記録がのこっているのは{d}分までです。",
-	awayPRun: "集中の途中で画面がとじられました。記録がのこっているのは{d}分までです。",
+		"{n}分のタイマーの途中で画面がとじられ、そのあいだに時間になりました。記録がのこっているのは{d}です。",
+	awayPMax: "測るだけモードの途中で画面がとじられ、上限の4時間をすぎました。記録がのこっているのは{d}です。",
+	awayPRun: "集中の途中で画面がとじられました。記録がのこっているのは{d}です。",
 	awayFull: "さいごまで勉強した",
 	awayQuit: "とちゅうでやめた",
 	awayGo: "勉強していた、つづける",
 	awayStop: "やめていた",
+	awayUpTo: "{d}分まで",
+	awayUp0: "1分未満",
 	m_awayGo: "つづきから数えます。"
 });
 const ASK_MAX = 12 * 3600e3;
 function recoverAt(hb) {
+	const n0 = sessions.length;
 	NOW = hb;
 	check();
 	if (S.phase === "exam") stopExam();
@@ -22339,7 +22468,7 @@ function recoverAt(hb) {
 	NOW = null;
 	S = {phase: "idle", mode: S.mode, custom: S.custom, subj: S.subj, memo: S.memo};
 	saveS();
-	msg("m_recover");
+	if (sessions.length > n0) msg("m_recover");
 }
 function askAway() {
 	askHold = true;
@@ -22350,7 +22479,10 @@ function askAway() {
 		d = Math.floor(Math.min(S.acc + Math.max(0, hb - S.seg), cap) / 60e3),
 		dl = $("away");
 	$("awayT").textContent = t("awayT");
-	$("awayP").textContent = t(passed ? (S.mode ? "awayPEnd" : "awayPMax") : "awayPRun", {n: target(), d});
+	$("awayP").textContent = t(passed ? (S.mode ? "awayPEnd" : "awayPMax") : "awayPRun", {
+		n: target(),
+		d: d >= 1 ? t("awayUpTo", {d}) : t("awayUp0")
+	});
 	$("awayYes").textContent = t(passed ? "awayFull" : "awayGo");
 	$("awayNo").textContent = t(passed ? "awayQuit" : "awayStop");
 	const answer = yes => {

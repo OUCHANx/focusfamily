@@ -1,6 +1,8 @@
 /* Does the app draw only when there is something to see, and does it give everything back? Exit 1 when a rule is broken.
      node perf.mjs              all of it (about 8 minutes)
      node perf.mjs frames       how often the town and a room are drawn: touched, left alone, dim screen, dialog, hidden, reduced motion; lost graphics context
+     node perf.mjs lost         the graphics context goes away while a scene is being built and comes back: the scene must stand afterwards
+     node perf.mjs bright [scene,...] the light quality is as bright as the normal one
      node perf.mjs cost [scene] triangles and draw calls of a frame, shadow pass included, averaged over the frames of a scene left alone: rooms under 500,000 / 150, town under 300,000 / 150
      node perf.mjs people       messages of other people: nothing for a sign of life, one picture for a change
      node perf.mjs quality      自動 / きれい / かるい, the old switch, the watchdog
@@ -12,12 +14,14 @@
    ROOT=<other copy> measures that one (rooms and load only). Rules: docs/design/3d-budget.md */
 import path from "path";
 import {fileURLToPath} from "url";
+import sharp from "sharp";
 import * as T from "./scenes.mjs";
 const ROOT = path.resolve(process.env.ROOT || path.join(path.dirname(fileURLToPath(import.meta.url)), ".."));
 const [what = "all", arg] = process.argv.slice(2), on = k => what === "all" || what === k;
 const wait = ms => new Promise(r => setTimeout(r, ms)), srv = await T.serve(ROOT, {plain: true}), at = `http://127.0.0.1:${srv.address().port}/index.html?ff-test#room`, b = await T.launch();
 let bad = 0;
 const say = (ok, name, more = "") => { if (!ok) bad++; console.log(ok ? "ok   " : "FAIL ", name, more); };
+const SHOTS = path.join(path.dirname(fileURLToPath(import.meta.url)), "shots");
 const PHONE = {viewport: {width: 390, height: 664}, deviceScaleFactor: 2, isMobile: true, hasTouch: true};
 async function open({prefs = {}, more = {}, ctx: c = {}, init, first = false} = {}) {
 	const ctx = await b.newContext({...PHONE, locale: "ja-JP", timezoneId: "Asia/Tokyo", serviceWorkers: "block", ...c});
@@ -34,7 +38,7 @@ async function open({prefs = {}, more = {}, ctx: c = {}, init, first = false} = 
 		for (const k in more) L(k, more[k]);
 	}, {prefs, more, first});
 	if (init) await ctx.addInitScript(init);
-	const p = await ctx.newPage(); p.errs = []; p.on("pageerror", e => p.errs.push(e.message));
+	const p = await ctx.newPage(); p.errs = []; p.on("pageerror", e => p.errs.push(e.message + (process.env.STACK ? "\n" + e.stack : "")));
 	await p.goto(at);
 	return p;
 }
@@ -89,6 +93,55 @@ if (on("frames")) {
 		p = await open(o); await drawn(p); await wait(1500); await closeAll(p); c = await count(p, 11000);
 		say(c.n >= 1 && c.n <= 3 && only(c, "rest", "event") && !(c.by.event > 1), name + ": one every 5 s", JSON.stringify(c)); await p.context().close();
 	}
+}
+if (on("lost")) {
+	/* the graphics chip takes the context away while a scene is being built (somebody opens a room and goes to another app at once) and gives it back 0.4 s later.
+	   fn, n: lost inside the n-th call of that function after the start of the build, so the moment is the same on every machine */
+	const arm = () => {
+		window.__arm = null;
+		const G = WebGL2RenderingContext.prototype;
+		for (const f of ["getActiveUniform", "linkProgram", "drawElements", "texStorage2D"]) {
+			const o = G[f];
+			G[f] = function (...a) {
+				const w = window.__arm;
+				if (w && w[0] === f && this.canvas.closest("#stage") && !--w[1]) { window.__arm = null; window.__lostIn = f; const x = this.getExtension("WEBGL_lose_context"); x.loseContext(); setTimeout(() => x.restoreContext(), 400); }
+				return o.apply(this, a);
+			};
+		}
+	};
+	const live = async (p, name) => {
+		await p.waitForFunction(() => window.__lostIn, null, {timeout: 60000}).catch(() => {}); await wait(9000); await closeAll(p); await touch(p); const c = await count(p, 1500);
+		const r = await p.evaluate(() => ({lostIn: window.__lostIn, canvases: document.querySelectorAll("#stage canvas:not(#mini):not(#globe)").length, loading: !!document.getElementById("loading")}));
+		/* only the 3D, photographed: how different its points are (0 = one empty colour) and how bright they are */
+		await p.addStyleTag({content: "body *{visibility:hidden!important}#stage canvas:not(#mini):not(#globe){visibility:visible!important}"}); await wait(300);
+		const f = path.join(SHOTS, "perf-lost-" + name.replace(/\W+/g, "-") + ".png"); await p.screenshot({path: f});
+		const {channels: k} = await sharp(f).removeAlpha().stats(); r.spread = Math.round(Math.max(...k.map(x => x.stdev))); r.bright = Math.round(k.reduce((a, x) => a + x.mean, 0) / 3);
+		say(!!r.lostIn && c.n > 0 && r.canvases === 1 && !r.loading && r.spread > 25 && r.bright > 25, name + ": drawn again", JSON.stringify([c.n, r]));
+		if (p.errs.length) say(false, "errors", p.errs.join(" | ").slice(0, 600)); await p.context().close();
+	};
+	const cases = [["getActiveUniform", 5], ["getActiveUniform", 90], ["linkProgram", 2], ["texStorage2D", 2], ["drawElements", 1]];
+	for (const [fn, n] of cases) {
+		const p = await open({prefs: {map: "grand", seat: 9}, init: `(${arm})();window.__arm=["${fn}",${n}];`});
+		await live(p, `page start, lost in ${fn} ${n}`);
+	}
+	/* by the clock: town, then a room */
+	for (const ms of [60, 200, 500, 1000]) {
+		const p = await open({prefs: {city: true, seat: -1}, init: arm}); await drawn(p); await closeAll(p); await wait(800);
+		await p.evaluate(ms => { window.__ff.switchMap("cafe"); setTimeout(() => { const x = document.querySelector("#stage canvas").getContext("webgl2").getExtension("WEBGL_lose_context"); window.__lostIn = ms; x.loseContext(); setTimeout(() => x.restoreContext(), 400); }, ms); }, ms);
+		await live(p, `room opened, lost after ${ms} ms`);
+	}
+}
+if (on("bright")) for (const scene of arg && what === "bright" ? arg.split(",") : ["town", "grand", "light", "obs", "roof", "home"]) {
+	/* weak phones see the light quality first: it must be as bright as the normal one, room by room (mean brightness of the picture, within 15 %) */
+	const mean = {}, town = scene === "town", home = scene === "home";
+	for (const q of ["high", "low"]) {
+		const p = await open({prefs: {q, city: town, seat: -1, map: "grand"}, ctx: {reducedMotion: "reduce", deviceScaleFactor: 1}}); await drawn(p); await closeAll(p);
+		if (!town) { await p.evaluate(k => (k === "home" ? window.__ff.goPlace("my") : window.__ff.switchMap(k)), scene); await wait(1500); await closeAll(p); }
+		await p.addStyleTag({content: "body *{visibility:hidden!important}#stage canvas:not(#mini):not(#globe){visibility:visible!important}"}); await wait(500);
+		const f = path.join(SHOTS, `perf-bright-${scene}-${q}.png`); await p.screenshot({path: f});
+		const {channels: k} = await sharp(f).removeAlpha().stats(); mean[q] = +(0.2126 * k[0].mean + 0.7152 * k[1].mean + 0.0722 * k[2].mean).toFixed(1); await p.context().close();
+	}
+	say(Math.abs(mean.low / mean.high - 1) < 0.15, scene + ": light quality as bright as the normal one", JSON.stringify(mean));
 }
 if (on("cost")) for (const scene of arg && what === "cost" ? [arg] : ["town", "grand", "grand-seat", "class", "class-seat", "cafe-seat"]) {
 	const [k, seat] = scene.split("-"), town = k === "town";

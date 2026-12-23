@@ -13587,13 +13587,15 @@ function glHost(THREE) {
 	if (GL3) return GL3;
 	/* no antialias here: the normal quality draws into its own buffers, the light quality never had it */
 	const r = new THREE.WebGLRenderer({antialias: false, powerPreference: "low-power"}),
-		h = {r, env: null, post: null};
+		/* losses: how often the context went away; redo: a build stopped because of that */
+		h = {r, env: null, post: null, losses: 0, redo: false};
 	r.outputColorSpace = THREE.SRGBColorSpace;
 	r.toneMapping = THREE.ACESFilmicToneMapping;
 	r.shadowMap.type = THREE.PCFSoftShadowMap;
 	r.shadowMap.autoUpdate = false;
 	let lostT = 0;
 	r.domElement.addEventListener("webglcontextlost", () => {
+		h.losses++;
 		clearTimeout(lostT);
 		lostT = setTimeout(() => {
 			if (GL3 !== h) return;
@@ -13606,7 +13608,13 @@ function glHost(THREE) {
 		clearTimeout(lostT);
 		/* pictures the graphics chip had drawn itself are gone */
 		h.env = null;
-		Map3D.restored?.();
+		/* and a picture that was cut off half-way leaves these two behind */
+		r.autoClear = true;
+		r.setRenderTarget(null);
+		if (h.redo) {
+			h.redo = false;
+			build3D();
+		} else Map3D.restored?.();
 	});
 	h.drop = () => {
 		Map3D.destroy?.();
@@ -13793,10 +13801,20 @@ const track3D = ms => {
 /* thrown inside a build that a newer one has overtaken */
 const OVERTAKEN = {};
 async function build3D() {
+	const losses = GL3?.losses || 0;
+	if (GL3) GL3.redo = false;
 	try {
 		await buildScene();
 	} catch (e) {
-		if (e !== OVERTAKEN) throw e;
+		if (e === OVERTAKEN) return;
+		/* the graphics chip took its context away in the middle: built again as soon as it is back (or on a new canvas after 4 s) */
+		const h = GL3;
+		if (h?.r.getContext().isContextLost()) {
+			h.redo = true;
+			return;
+		}
+		if (h?.losses > losses) return build3D();
+		throw e;
 	}
 }
 /* lets the browser handle taps and paint in between */
@@ -16244,6 +16262,11 @@ async function buildScene() {
 			}
 			if (!wall && !m.userData.noCast) m.castShadow = true;
 		});
+	} else {
+		/* simple materials get no light from the sky picture (sky3): this even light takes its place, so that the light quality is as bright as the normal one.
+		   Measured per scene with tools/perf.mjs bright */
+		const FILL = {town: 1.6, home: 1.2, class: 0.5, train: 0.6, light: 2, obs: 1.4, green: 1.5, roof: 1.6};
+		scene.add(new THREE.AmbientLight("#ffffff", FILL[CITY ? "town" : MY ? "home" : P.map] || 1));
 	}
 	let composer = null;
 	if (HQ) {
@@ -16294,7 +16317,12 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 				shade = false;
 			}
 		}
-		composer ? composer.render() : renderer.render(scene, camera);
+		try {
+			composer ? composer.render() : renderer.render(scene, camera);
+		} catch (e) {
+			/* the context went away in the middle of the picture: drawn again when it comes back */
+			if (!renderer.getContext().isContextLost()) throw e;
+		}
 	};
 	/* floating labels: building tags in the city, status tags over people in a room */
 	const tagBox = $("tags"),
@@ -17475,7 +17503,9 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 	buildReady = true;
 	fit();
 	Map3D.update();
-	{
+	/* only a head start: when the context goes away meanwhile (another app was opened), the first frame after its return does all of this itself */
+	const gl = renderer.getContext();
+	try {
 		const into = composer ? composer.renderTarget1 : null;
 		renderer.setRenderTarget(into);
 		const mats = [...renderer.compile(scene, camera)];
@@ -17486,6 +17516,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			let k = 0;
 			k++ < 200 &&
 			performance.now() < end &&
+			!gl.isContextLost() &&
 			mats.some(m => renderer.properties.get(m).currentProgram?.isReady() === false);
 		)
 			await new Promise(r => setTimeout(r, 20));
@@ -17493,7 +17524,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		for (const m of mats)
 			for (const g of renderer.properties.get(m).programs?.values() || []) {
 				await slice();
-				g.getUniforms();
+				if (!gl.isContextLost()) g.getUniforms();
 			}
 		/* pictures travel to the graphics chip one by one as well */
 		for (const x of new Set(
@@ -17501,7 +17532,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		))
 			if (x?.image) {
 				await slice();
-				renderer.initTexture(x);
+				if (!gl.isContextLost()) renderer.initTexture(x);
 			}
 		/* the same for the glow and the last touches, once per visit: an empty picture behind the loading card */
 		if (composer && !host.post.warm) {
@@ -17509,10 +17540,19 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			host.post.warm = true;
 			host.post.scenePass.scene = new THREE.Scene();
 			composer.render();
-			host.post.scenePass.scene = scene;
 		}
 		await slice();
+	} catch (e) {
+		if (dead || e === OVERTAKEN) throw OVERTAKEN;
+		console.warn("3D head start stopped:", e.message);
+	} finally {
+		if (!dead) {
+			renderer.setRenderTarget(null);
+			if (composer) host.post.scenePass.scene = scene;
+		}
 	}
+	/* the light from the sky was lost with an earlier context */
+	if (HQ && scene.environment !== host.env?.texture && !gl.isContextLost()) sky3();
 	compiled = true;
 	$("loading")?.remove();
 	if (CITY) fetchRoomsAhead();

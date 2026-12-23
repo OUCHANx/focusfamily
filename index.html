@@ -13364,8 +13364,8 @@ const Friends = {
 		if (!P.avatar) return;
 		const inv = store.get("invite", "");
 		if (inv) {
-			store.set("invite", "");
 			const r = (await this.rpc("claim_invite", {p_handle: inv})).data;
+			if (r) store.set("invite", ""); /* no answer: the invitation stays for the next start */
 			if (r === "ok") {
 				MC.akari += 30;
 				saveMC();

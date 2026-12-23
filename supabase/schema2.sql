@@ -94,5 +94,10 @@ end $$;
 revoke all on function public.admin_stats(text) from public;
 grant execute on function public.admin_stats(text) to anon, authenticated;
 
+-- はじめて実行したときだけ、見本の合言葉を入れる。すでに合言葉があるときは何もしない（実行し直しても上書きしない）。
+-- 見本の「ここに合言葉」のままでは運営画面に入れない（schema11.sql が通さない）。本当の合言葉は、SQL Editor で次の2行を
+-- 1回実行して決める（'…' の中を自分で決めた長い合言葉にする。合言葉を書いたSQLはどこにも保存しない）:
+--   insert into public.admin_config (id, pass_hash) values (1, extensions.crypt('ここを新しい合言葉にする', extensions.gen_salt('bf')))
+--   on conflict (id) do update set pass_hash = excluded.pass_hash;
 insert into public.admin_config (id, pass_hash) values (1, extensions.crypt('ここに合言葉', extensions.gen_salt('bf')))
-on conflict (id) do update set pass_hash = excluded.pass_hash;
+on conflict (id) do nothing;

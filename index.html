@@ -4171,8 +4171,17 @@ dialog.cc .acts{
 	.reward .rlink{
 		margin-top:0
 	}
+	.stage .reward .rt{
+		display:inline-block;
+		margin:0 var(--space-1);
+		vertical-align:middle
+	}
 	.reward .rm b{
 		font-size:var(--fs-6)
+	}
+	.stage .reward .rg{
+		margin:0;
+		font-size:var(--fs-5)
 	}
 	.reward .rwhy{
 		margin-top:0
@@ -9644,6 +9653,8 @@ $("b-watch").onclick = () => {
 };
 $("b-sess").onclick = () => {
 	setupOpen = true;
+	/* 「座りました」 is old news now and would lie on the sheet */
+	Toast.hide();
 	window.setFold?.(false);
 	timerVis();
 	renderTimer();

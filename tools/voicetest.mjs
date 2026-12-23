@@ -322,6 +322,8 @@ await part("f", async () => {
 		await v.p.evaluate(() => document.querySelector("#b-info").click());
 		await wait(600);
 		await out("more");
+		const cd = await v.p.evaluate(() => { const e = document.querySelector("#cdcard .btn"), g = document.createRange(); if (!e) return "no button"; g.selectNodeContents(e); return new Set([...g.getClientRects()].map(q => q.top | 0)).size; });
+		ok(`f: ${w} 受験日を入れる stands in one line`, cd === 1, cd);
 		await v.p.evaluate(() => { document.querySelector("#b-info").click(); document.querySelector("#m-quest").click(); });
 		await wait(600);
 		ok(`f: ${w} the title has the focus, not the close button`, await v.p.evaluate(() => document.activeElement?.tagName === "H2"), await v.p.evaluate(() => document.activeElement?.className));
@@ -329,6 +331,11 @@ await part("f", async () => {
 		await v.p.evaluate(() => { document.querySelector("#quests").close(); document.querySelector("#b-sess").click(); });
 		await wait(600);
 		await out("timer");
+		await v.p.evaluate(() => { document.querySelector("#b-setBack").click(); document.querySelector("#b-places").click(); });
+		await wait(700);
+		await out("places");
+		const tn = await v.p.evaluate(() => { const e = document.querySelector('#places [data-k="m:train"] b'), g = document.createRange(), n = [...e.childNodes].filter(x => x.nodeType === 3 && x.textContent.trim()); return n.map(x => { g.selectNodeContents(x); return new Set([...g.getClientRects()].map(q => q.top | 0)).size; }); });
+		ok(`f: ${w} the name of the train breaks only between its two words`, tn.length === 2 && tn.every(x => x === 1), tn);
 		for (const x of ["log", "exam", "prefs"]) {
 			await v.p.evaluate(k => (location.hash = "#" + k), x);
 			await wait(700);

@@ -405,7 +405,7 @@ await part("k", async () => {
 });
 /* l: the first reward card at every size: the words end above the buttons, and what does not fit can be scrolled to */
 await part("l", async () => {
-	for (const [w, h] of [[390, 844], [390, 664], [360, 640], [320, 568], [844, 390], [1280, 800]]) {
+	for (const [w, h] of [[844, 390], [390, 844], [390, 664], [360, 640], [320, 568], [1280, 800]]) {
 		const v = await open({prefs: {...ROOM, goal: "juken"}, timer: {...NEARLY, seg: Date.now() + 25e3 - 15e5, hb: Date.now()}}, {w, h}, "#room");
 		await v.until(() => !document.querySelector("#reward").hidden, null, 90000, "reward card");
 		await wait(1500);
@@ -421,7 +421,7 @@ await part("l", async () => {
 			return o;
 		});
 		ok(`l: ${w}x${h} no line under the buttons, the last line can be read`, c.body[1] <= c.foot[0] + 1 && c.last <= c.foot[0] + 1 && c.foot[1] <= c.card[1] && c.card[0] >= 0 && c.card[1] <= h, c);
-		ok(`l: ${w}x${h} ${h < 500 ? "at least three lines are in sight" : "everything is in sight at once"}`, h < 500 ? c.seen >= 60 : c.all <= c.seen + 1, c);
+		ok(`l: ${w}x${h} everything is in sight at once`, c.all <= c.seen + 1, c);
 		await end(v, `l ${w}x${h}`);
 	}
 });

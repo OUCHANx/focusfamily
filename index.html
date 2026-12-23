@@ -3017,6 +3017,9 @@ img.ic{
 #chatP [hidden]{
 	display:none
 }
+#friends .note.rq{
+	margin-bottom:var(--space-4)
+}
 /* phones: while the chat is open the view buttons and the hint step back, so the panel has the room it needs */
 @media (max-width:559.98px),(max-height:499.98px){
 	.stage.chat-open .tools,.stage.chat-open #hint{
@@ -11162,8 +11165,9 @@ const Chat = {
 		if (this.open) this.seen = Math.max(this.seen, this.last);
 		$("chatDot").hidden = this.open || !this.shown().some(r => !r.mine && r.id > this.seen);
 	},
-	/* somebody was blocked: their lines go away at once */
+	/* somebody was blocked: their lines go away at once, and the readers are asked for anew before anything can be written */
 	forget(handle) {
+		this.scope = null;
 		this.list = this.list.filter(x => x.mine || x.handle !== handle);
 		this.recheck();
 		this.dot();
@@ -11698,7 +11702,7 @@ const Friends = {
 							)
 						)
 						.join("") +
-					`<p class="note">${esc(t("frReceivedNote"))}</p>`
+					`<p class="note rq">${esc(t("frReceivedNote"))}</p>`
 				: "") +
 			`<h3>${esc(t("frTitle"))}<small>${esc(t("frCount", {n: fr.length}))}</small></h3>
       <div class="me"><p>${esc(t("frMyId"))}</p><b>@${esc(this.handle)}</b> <button type="button" class="tiny" data-a="edit">${esc(t("frEdit"))}</button>

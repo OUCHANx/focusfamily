@@ -1,11 +1,11 @@
-/* Room chat with three students against local stand-ins (it starts its own, on ports 8792 and 8793): node chattest.mjs [out-dir]
+/* Room chat with three students against local stand-ins (it starts its own, on ports 8792 and 8793; CHAT_PORT=8850 moves both): node chattest.mjs [out-dir]
    Strangers see only stamps; friends and members of the same invitation-code group see written words, with the readers' names shown;
    a third student in the room sees nothing of it; a block ends it at once; a server without schema11.sql means stamps only.
    A stranger's free nickname is not shown beside a stamp; words go to the readers named on the panel and to nobody who sat down since.
    Also: the newest line is in sight on every size, the report question inside the panel, keyboard use, words being typed survive new messages, reports, the operator's ban, students under 13. */
 import {chromium} from 'playwright-core';import http from 'http';import fs from 'fs';import path from 'path';import {spawn} from 'child_process';import {fileURLToPath} from 'url';
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),OUT=process.argv[2]||path.join(ROOT,'tools','shots');fs.mkdirSync(OUT,{recursive:true});
-const NEW=8792,OLD=8793,W=ms=>new Promise(r=>setTimeout(r,ms)),errs=[];let bad=0;
+const NEW=+process.env.CHAT_PORT||8792,OLD=NEW+1,W=ms=>new Promise(r=>setTimeout(r,ms)),errs=[];let bad=0;
 const ok=(n,got,want=true)=>{const p=JSON.stringify(got)===JSON.stringify(want);if(!p)bad++;console.log(`${p?'ok  ':'FAIL'} ${n}${p?'':` → got ${JSON.stringify(got)}, want ${JSON.stringify(want)}`}`)};
 const mock=(port,env={})=>new Promise((yes,no)=>{const c=spawn('node',[path.join(ROOT,'tools','mock-supabase.mjs')],{env:{...process.env,MOCK_PORT:port,...env},stdio:['ignore','pipe','inherit']});c.stdout.on('data',d=>/mock on/.test(d)&&yes(c));c.on('exit',x=>x&&no(new Error('mock '+port+' ended')))});
 const mocks=await Promise.all([mock(NEW),mock(OLD,{FF_SQL_MAX:10})]);
@@ -97,7 +97,7 @@ try{
   await B.keyboard.press('Escape');await W(200);ok('Escape closes it and gives the focus back',await B.evaluate(()=>[document.getElementById('chatP').hidden,document.activeElement.id]),[true,'b-chat']);
   /* 6. B blocks A in the friends panel */
   await close(B);await press(B,'#b-friends');await press(B,`#friends [data-a=block][data-h="${A.h}"]`);await W(1500);await B.evaluate(()=>{const f=document.getElementById('friends');if(!f.hidden)document.getElementById('b-friends').click()});
-  await open(B);await W(1200);s=await state(B);ok('after the block B sees nothing of A, not even stamps, and cannot write',[s.list,s.input,s.to],[['わたしは英語'],false,'文字は、友だちが同じ部屋にいるときに送れます。']);
+  await open(B);s=await until(async()=>{const s=await state(B);return!s.input&&s.invite&&s});ok('after the block B sees nothing of A, not even stamps, and cannot write',[s?.list,s?.input,s?.to],[['わたしは英語'],false,'文字は、友だちが同じ部屋にいるときに送れます。']);
   await open(A);s=await until(async()=>{const s=await state(A);return s.to==='とどく人：しーさん'&&s});ok('A sees at once that B is no longer a reader',s?.to,'とどく人：しーさん');
   ok('A writes on to the group',await say(A,'まだいる？'),'');await W(4500);ok('B does not get it',(await state(B)).list,['わたしは英語']);
   await open(A);await type(A,'だれかいる？');for(const f of['heartbeat','claim_seat'])await C.route('**/rpc/'+f,r=>r.abort());await rpc(C,'leave_seat');await A.keyboard.press('Enter');   /* the readers were asked for a moment ago, so the field is still there */

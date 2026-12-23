@@ -42,14 +42,16 @@ const own = new URL(site.base).host,
 	hosts = new Set([...code.matchAll(/https?:\/\/([a-z0-9.-]+\.[a-z]{2,})/g)].map(m => m[1]).filter(h => ![own, db, "www.w3.org", "schema.org"].includes(h)));
 for (const h of hosts) if (!OUTSIDE[h]) bad.push(`index.html or js/ names the outside server ${h}: write a sentence in OUTSIDE (the page "privacy" must name it) or take it out of the app`);
 const EVENTS = [
-	[["open", "load3d"], "ひらいた時刻、画面の幅、準備にかかった時間、LINEなどほかのアプリの中でひらいたかどうか"],
-	[["start", "finish", "pause", "pause_over"], "集中をはじめた・終えた・止めたことと、その分数、科目の種類（語学・理系など）"],
+	[["open", "load3d", "load_ms", "first_frame_ms", "quality"], "ひらいた時刻、画面の幅、準備にかかった時間、絵のきれいさ（「きれい」か「かるい」か）、LINEなどほかのアプリの中でひらいたかどうか"],
+	[["source"], "はじめて来たときの入口（LINE、X、インスタグラム、カメラのコード、記録のカード、ホーム画面、そのほかのどれか）"],
+	[["creator_done", "enter_room", "sit"], "キャラクターを作ったこと、どの場所に入ったか、席に座ったこと"],
+	[["start", "finish", "first_finish", "pause", "pause_over"], "集中をはじめた・終えた・止めたことと、その分数、科目の種類（語学・理系など）"],
 	[["exam_start", "exam_end"], "本番タイマーをはじめた・終えたこと"],
 	[["away", "away_ask", "strict_end"], "集中中にほかの画面を見ていた時間"],
-	[["solo_on", "feedback_open", "tab_take", "backup", "restore", "install_shown", "install_ok"], "ひとり札・感想・ストアなど、どの機能を使ったか"],
-	[["reconnect", "err", "update"], "通信が切れたことや、うまく動かなかったところ"]
+	[["solo_on", "feedback_open", "tab_take", "backup", "restore", "install_shown", "install_ok", "invite_share", "invite_claimed", "group_join", "plan_join", "chat_on", "share_card", "story_read", "first_way"], "ひとり札・感想・招待・グループ・約束・物語など、どの機能を使ったか（相手や中身は送りません）"],
+	[["reconnect", "err", "update", "gl_fail", "asset_fail", "online_fail", "save_fail"], "通信が切れたことや、うまく動かなかったところ"]
 ];
-const names = new Set([...app.matchAll(/\btrack\("([a-z0-9_]+)"/g)].map(m => m[1]));
+const names = new Set([...app.matchAll(/\btrack1?\("([a-z0-9_]+)"/g)].map(m => m[1]));
 for (const n of names) if (!EVENTS.some(e => e[0].includes(n))) warn.push(`the usage event "${n}" is not described: add it to EVENTS`);
 
 /* ---------- the exam timetables of the app ---------- */

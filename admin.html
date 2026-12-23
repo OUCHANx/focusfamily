@@ -2,10 +2,10 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-S7/Btt6xuAkAORNJwz+WpMchZAfOzH3Z4qCAVgf2I3s='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co wss://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-KPXO7DGogC9l3V85SorAdJlaP9mfEukqWU2dOY2LUxU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co wss://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Focusfamily 運営ダッシュボード</title>
+<title>Focusfamily 運営</title>
 <link rel="stylesheet" href="assets/fonts/zen-maru.css">
 <script src="config.js"></script>
 <style>
@@ -30,157 +30,350 @@
 	src:url(assets/fonts/zen-maru-900-a.woff2) format("woff2");
 	unicode-range:U+0-FFFF
 }
-/* VOICE plain operator's sheet: is the 30-person test working?
-   IDEA the test's own success line (10 of 30 open every day for two weeks) as the headline figure
-   PICTURE a 14-day bar chart of daily users, then one row per tester with 14 day-dots
-   COLOUR plum night, lantern orange for "opened that day", green for success
-   TYPE Zen Maru Gothic
-   LAYOUT pass form, KPI row, chart, tester table, feedback list */
+/* The operator's page. One question first: what needs a look today? Then reports, voices, numbers, news.
+   Same paper look and the same tokens as index.html (DESIGN.md); used on a phone, by somebody who is not technical. */
 :root{
-	color-scheme:dark;
-	--bg:#1d1530;
-	--card:#281e3c;
-	--line:rgba(244,236,255,.1);
-	--ink:#f4ecff;
-	--soft:#b8acc9;
-	--lamp:#ff8a3d;
-	--lamp2:#ffc46b;
-	--green:#7fd28f}
+	color-scheme:light;
+	--bg:#f4e9d4;
+	--card:#fffaf0;
+	--card2:#f3e7cf;
+	--line:rgba(110,72,40,.22);
+	--ink:#4a3020;
+	--soft:#6b513b;
+	--lamp:#ff9a4a;
+	--lamp-ledge:#b85d18;
+	--on-lamp:#3a1d08;
+	--chart:#c9680f;
+	--chart-soft:rgba(201,104,15,.34);
+	--green:#2c7340;
+	--danger:#b03427;
+	--edge:#8a6040;
+	--ledge:#c9a87e;
+	--r-s:8px;
+	--r-m:16px;
+	--r-l:22px;
+	--r-pill:999px;
+	--fs-1:12px;
+	--fs-2:13px;
+	--fs-3:15px;
+	--fs-4:17px;
+	--fs-5:20px;
+	--fs-6:26px;
+	--space-1:4px;
+	--space-2:8px;
+	--space-3:12px;
+	--space-4:16px;
+	--space-5:24px;
+	--space-6:32px;
+	--hit:44px}
 *{
 	box-sizing:border-box;
 	min-width:0
+}
+[hidden]{
+	display:none!important
 }
 body{
 	margin:0;
 	background:var(--bg);
 	color:var(--ink);
-	font:16px/1.6 "Zen Maru Gothic",system-ui,sans-serif
+	font:var(--fs-3)/1.6 "Zen Maru Gothic",system-ui,sans-serif;
+	font-weight:500;
+	overflow-wrap:anywhere
 }
 main{
-	max-width:1100px;
+	max-width:860px;
 	margin:0 auto;
-	padding:20px max(3vw,14px) 40px
+	padding:var(--space-4) max(3vw,14px) var(--space-6)
 }
 h1{
-	font-size:clamp(24px,4vw,34px);
-	margin:0 0 4px;
-	line-height:1.2
+	font-size:var(--fs-4);
+	margin:0 0 var(--space-3);
+	line-height:1.25
 }
 h2{
-	font-size:17px;
-	margin:0 0 8px
+	font-size:var(--fs-4);
+	margin:0 0 var(--space-2);
+	line-height:1.4
 }
-.sub{
-	color:var(--soft);
-	font-size:14px;
-	margin:0 0 16px
+h3{
+	font-size:var(--fs-3);
+	margin:var(--space-4) 0 var(--space-1)
+}
+p{
+	margin:0 0 var(--space-2)
 }
 .card{
 	background:var(--card);
-	border:1px solid var(--line);
-	border-radius:18px;
-	padding:16px 18px;
-	margin-bottom:12px
+	border:2px solid var(--edge);
+	box-shadow:0 3px 0 var(--ledge);
+	border-radius:var(--r-l);
+	padding:var(--space-4);
+	margin:0 0 var(--space-4)
 }
-form{
+.card>:last-child{
+	margin-bottom:0
+}
+.note{
+	color:var(--soft);
+	font-size:var(--fs-2)
+}
+.warn{
+	border-color:var(--danger)
+}
+.row{
 	display:flex;
-	gap:8px;
-	flex-wrap:wrap
+	flex-wrap:wrap;
+	gap:var(--space-2);
+	align-items:center
 }
-input{
-	flex:1 1 220px;
-	min-height:44px;
+form.row{
+	align-items:stretch
+}
+label.f{
+	display:block;
+	font-weight:700;
+	font-size:var(--fs-2);
+	margin:var(--space-3) 0 var(--space-1)
+}
+input:not([type=checkbox]){
+	width:100%;
+	min-height:var(--hit);
 	font:inherit;
 	font-size:16px;
 	color:inherit;
-	background:rgba(0,0,0,.25);
-	border:1px solid var(--line);
-	border-radius:12px;
-	padding:8px 12px
+	background:#fff;
+	border:2px solid var(--edge);
+	border-radius:var(--r-m);
+	padding:var(--space-2) var(--space-3)
 }
-button{
-	min-height:44px;
-	border-radius:999px;
-	border:1px solid var(--lamp);
-	background:var(--lamp);
-	color:#2a1206;
-	font:inherit;
-	font-weight:700;
-	padding:0 22px;
+form.row input{
+	flex:1 1 180px;
+	width:auto
+}
+.scroll+p{
+	margin-top:var(--space-3)
+}
+*+.row{
+	margin-top:var(--space-3)
+}
+label.c{
+	margin:var(--space-2) 0;
+	display:flex;
+	align-items:center;
+	gap:var(--space-2);
+	min-height:var(--hit);
 	cursor:pointer
 }
-button.ghost{
-	background:none;
+input[type=checkbox]{
+	width:22px;
+	height:22px;
+	accent-color:var(--lamp-ledge);
+	flex:none
+}
+button{
+	min-height:var(--hit);
+	border-radius:var(--r-pill);
+	border:2px solid var(--edge);
+	background:var(--card);
 	color:var(--ink);
-	border-color:var(--line)
+	font:inherit;
+	font-weight:700;
+	padding:0 var(--space-4);
+	cursor:pointer;
+	box-shadow:0 3px 0 var(--ledge)
 }
-:is(button,input):focus-visible{
-	outline:2px solid var(--lamp2);
-	outline-offset:2px
+button:active{
+	transform:translateY(3px);
+	box-shadow:none
 }
-.kpis{
-	display:grid;
-	grid-template-columns:repeat(4,minmax(0,1fr));
-	gap:12px;
-	margin-bottom:12px
+button.main{
+	background:var(--lamp);
+	border-color:var(--lamp-ledge);
+	color:var(--on-lamp);
+	box-shadow:0 3px 0 var(--lamp-ledge)
 }
-@media(max-width:700px){
-	.kpis{
-		grid-template-columns:repeat(2,minmax(0,1fr))
-	}
+button.stop{
+	color:var(--danger);
+	border-color:var(--danger)
 }
-.kpis .card{
-	margin:0
-}
-.k{
-	color:var(--soft);
-	font-size:13px;
-	margin:0
-}
-.v{
-	font-size:clamp(28px,5vw,40px);
-	font-weight:900;
-	line-height:1.1;
-	margin:4px 0 0;
-	white-space:nowrap
-}
-.v small{
-	font-size:15px;
-	color:var(--soft);
-	font-weight:500;
-	margin-inline-start:4px
-}
-.goal .v{
-	color:var(--green)
-}
-.chart{
-	display:grid;
-	grid-template-columns:repeat(14,minmax(0,1fr));
-	gap:4px;
-	align-items:end;
-	height:160px;
-	margin-top:8px
-}
-.chart div{
-	display:flex;
-	flex-direction:column;
-	justify-content:flex-end;
-	align-items:center;
-	height:100%;
-	font-size:12px;
+button.link{
+	border:0;
+	background:none;
+	box-shadow:none;
+	text-decoration:underline;
+	text-underline-offset:3px;
+	padding:0 var(--space-2);
 	color:var(--soft)
 }
-.chart i{
-	display:block;
-	width:100%;
-	background:var(--lamp);
-	border-radius:4px 4px 0 0;
-	min-height:2px
+button:disabled{
+	opacity:.55;
+	cursor:default
 }
-.chart b{
-	font-size:12px;
+:is(button,input,summary,.bars):focus-visible{
+	outline:3px solid var(--ink);
+	outline-offset:2px
+}
+.tabs{
+	position:sticky;
+	top:0;
+	z-index:5;
+	display:grid;
+	grid-template-columns:repeat(5,minmax(0,1fr));
+	background:var(--card);
+	border:2px solid var(--edge);
+	border-radius:var(--r-l);
+	margin:0 0 var(--space-4);
+	overflow:hidden
+}
+.tabs button{
+	border:0;
+	border-radius:0;
+	box-shadow:none;
+	background:none;
+	padding:0;
+	min-height:52px;
+	font-size:var(--fs-2);
+	color:var(--soft);
+	white-space:nowrap;
+	position:relative
+}
+.tabs button[aria-selected=true]{
+	background:var(--card2);
 	color:var(--ink);
+	box-shadow:inset 0 -4px 0 var(--ink)
+}
+.tabs button:active{
+	transform:none
+}
+.tabs button:focus-visible{
+	outline-offset:-4px
+}
+.tabs b{
+	display:inline-block;
+	min-width:18px;
+	line-height:18px;
+	margin-inline-start:3px;
+	border-radius:var(--r-pill);
+	background:var(--danger);
+	color:#fff;
+	font-size:var(--fs-1);
+	padding:0 4px
+}
+.chips{
+	display:flex;
+	flex-wrap:wrap;
+	gap:var(--space-2);
+	margin:0 0 var(--space-3)
+}
+.chips button{
+	box-shadow:none;
+	font-weight:500;
+	padding:0 var(--space-3)
+}
+.chips button[aria-pressed=true]{
+	border:3px solid var(--ink);
 	font-weight:700
+}
+.big{
+	font-size:var(--fs-5);
+	font-weight:700;
+	line-height:1.45
+}
+dl.kv{
+	display:grid;
+	grid-template-columns:repeat(auto-fit,minmax(118px,1fr));
+	gap:var(--space-3);
+	margin:0
+}
+dl.kv dt{
+	font-size:var(--fs-2);
+	color:var(--soft)
+}
+dl.kv dd{
+	margin:0;
+	font-size:var(--fs-6);
+	font-weight:900;
+	line-height:1.25;
+	font-variant-numeric:tabular-nums
+}
+dl.kv small{
+	font-size:var(--fs-2);
+	font-weight:500;
+	margin-inline-start:2px
+}
+ul.list{
+	list-style:none;
+	margin:0;
+	padding:0
+}
+.tag{
+	display:inline-block;
+	border:1.5px solid var(--edge);
+	border-radius:var(--r-pill);
+	padding:0 var(--space-2);
+	font-size:var(--fs-1);
+	font-weight:700;
+	margin:0 var(--space-1) var(--space-1) 0
+}
+.tag.hot{
+	border-color:var(--danger);
+	background:var(--danger);
+	color:#fff
+}
+blockquote{
+	margin:0 0 var(--space-2);
+	padding:var(--space-2) var(--space-3);
+	border-inline-start:4px solid var(--ledge);
+	background:var(--card2);
+	border-radius:var(--r-s);
+	white-space:pre-wrap
+}
+.talk{
+	list-style:none;
+	margin:var(--space-1) 0 var(--space-3);
+	padding:0;
+	font-size:var(--fs-2)
+}
+.talk li{
+	display:grid;
+	grid-template-columns:42px minmax(0,1fr);
+	gap:var(--space-2);
+	padding:var(--space-1) var(--space-2);
+	border-radius:var(--r-s)
+}
+.talk time{
+	color:var(--soft);
+	font-variant-numeric:tabular-nums
+}
+.talk .same{
+	font-weight:700
+}
+.talk .this{
+	background:var(--card2);
+	box-shadow:inset 0 0 0 2px var(--danger)
+}
+summary{
+	min-height:var(--hit);
+	display:flex;
+	align-items:center;
+	cursor:pointer;
+	font-weight:700;
+	font-size:var(--fs-2);
+	color:var(--soft)
+}
+summary::before{
+	content:"▸";
+	margin-inline-end:var(--space-2)
+}
+details[open]>summary::before{
+	content:"▾"
+}
+.ask{
+	border:2px solid var(--danger);
+	border-radius:var(--r-m);
+	padding:var(--space-3);
+	margin-top:var(--space-3)
 }
 .scroll{
 	overflow-x:auto
@@ -188,112 +381,176 @@ button.ghost{
 table{
 	width:100%;
 	border-collapse:collapse;
-	font-size:14px
+	font-size:var(--fs-2);
+	font-variant-numeric:tabular-nums
 }
 th,td{
-	padding:7px 6px;
+	padding:var(--space-2) 6px;
 	border-bottom:1px solid var(--line);
-	text-align:left;
+	text-align:right;
 	white-space:nowrap
+}
+:is(th,td):first-child{
+	text-align:left
 }
 th{
 	color:var(--soft);
 	font-weight:700;
-	font-size:13px
+	font-size:var(--fs-1);
+	white-space:normal;
+	vertical-align:bottom
 }
-td.n,th.n{
-	text-align:right
+td small{
+	display:block;
+	color:var(--soft);
+	font-size:var(--fs-1);
+	line-height:1.2
+}
+.bars{
+	display:flex;
+	align-items:flex-end;
+	gap:2px;
+	height:132px;
+	border-bottom:2px solid var(--edge);
+	touch-action:pan-y;
+	cursor:pointer;
+	border-radius:var(--r-s) var(--r-s) 0 0
+}
+.bars.many{
+	gap:1px
+}
+.bars i{
+	flex:1 1 0;
+	height:100%;
+	display:flex;
+	align-items:flex-end
+}
+.bars i::before{
+	content:"";
+	width:100%;
+	height:var(--h);
+	min-height:1px;
+	background:var(--chart);
+	border-radius:4px 4px 0 0
+}
+.bars.many i::before{
+	border-radius:1px 1px 0 0
+}
+.bars i.on::before{
+	background:var(--ink)
+}
+.axis{
+	display:flex;
+	justify-content:space-between;
+	font-size:var(--fs-1);
+	color:var(--soft);
+	font-variant-numeric:tabular-nums
+}
+.read{
+	font-weight:700;
+	margin:0 0 var(--space-2)
+}
+.steps{
+	list-style:none;
+	margin:0;
+	padding:0
+}
+.steps li{
+	display:grid;
+	grid-template-columns:minmax(0,1fr) auto;
+	column-gap:var(--space-2);
+	margin:0 0 var(--space-3);
+	font-size:var(--fs-2)
+}
+.steps i{
+	grid-column:1/-1;
+	display:block;
+	height:12px;
+	border-radius:0 4px 4px 0;
+	background:var(--chart);
+	width:var(--w);
+	min-width:2px
+}
+.steps b{
+	font-variant-numeric:tabular-nums
 }
 .dots{
-	display:flex;
+	display:inline-flex;
 	gap:2px
 }
 .dots i{
 	width:9px;
 	height:9px;
 	border-radius:2px;
-	background:rgba(255,255,255,.08)
+	border:1px solid var(--ledge)
 }
 .dots i.on{
-	background:var(--lamp)
+	background:var(--chart);
+	border-color:var(--chart)
 }
-.dots i.fut{
-	background:transparent;
-	border:1px dashed rgba(255,255,255,.12)
+.say{
+	position:sticky;
+	bottom:var(--space-3);
+	z-index:6;
+	width:fit-content;
+	max-width:100%;
+	margin:0 auto;
+	padding:var(--space-2) var(--space-4);
+	border:2px solid var(--edge);
+	border-radius:var(--r-m);
+	background:var(--card);
+	font-weight:700;
+	box-shadow:0 3px 0 var(--ledge)
 }
-.ok{
-	color:var(--green);
-	font-weight:700
-}
-.fb{
-	list-style:none;
-	margin:0;
-	padding:0;
-	display:grid;
-	gap:8px
-}
-.fb li{
-	background:rgba(255,255,255,.04);
-	border-radius:12px;
-	padding:10px 12px
-}
-.fb .m{
-	font-size:13px;
-	color:var(--soft)
-}
-.fb p{
-	margin:4px 0 0;
-	white-space:pre-wrap;
-	overflow-wrap:anywhere
-}
-.fb .acts{
-	display:flex;
-	flex-wrap:wrap;
-	gap:8px;
-	margin-top:8px
-}
-.fb .acts button{
-	padding:0 16px;
-	font-size:14px
-}
-.fb li.done{
-	opacity:.65
+.say:empty{
+	display:none
 }
 .err{
-	color:var(--lamp2);
-	font-size:14px;
-	min-height:1.4em;
-	margin:8px 0 0
+	color:var(--danger);
+	font-weight:700;
+	margin:var(--space-2) 0 0
 }
-.note{
-	color:var(--soft);
-	font-size:13px
+.err:empty{
+	display:none
+}
+@media(min-width:700px){
+	.tabs button{
+		font-size:var(--fs-3)
+	}
+	main{
+		padding-top:var(--space-5)
+	}
 }
 </style>
 </head>
 <body>
 <main>
- <h1>Focusfamily テスト状況</h1>
- <p class="sub">目標：テスターのうち10人以上が、使い始めてから14日間毎日開くこと。</p>
+ <h1>Focusfamily 運営</h1>
+ <div class="card warn" id="db" hidden></div>
  <div class="card" id="login">
-  <form id="f"><input type="password" id="pass" placeholder="運営の合言葉" autocomplete="current-password" aria-label="運営の合言葉"><button>開く</button></form>
+  <form id="f"><label class="f" for="pass">運営の合言葉</label><div class="row"><input type="password" id="pass" autocomplete="current-password" style="flex:1 1 200px;width:auto"><button class="main">開く</button></div></form>
   <p class="err" id="err" aria-live="polite"></p>
  </div>
  <div id="out" hidden>
-  <p class="card" id="short" hidden>合言葉が15文字より短いので、だれかに当てられたり、入るのをじゃまされたりすることがあります。schema11.sql のはじめにある方法で、15文字以上に決め直してください。</p>
-  <div class="kpis">
-   <div class="card goal"><p class="k">14日間毎日（目標10人）</p><p class="v" id="k1"></p></div>
-   <div class="card"><p class="k">いまのところ毎日開いている</p><p class="v" id="k2"></p></div>
-   <div class="card"><p class="k">今日開いた人</p><p class="v" id="k3"></p></div>
-   <div class="card"><p class="k">テスター番号つきの人 / 全体</p><p class="v" id="k4"></p></div>
+  <div class="tabs" role="tablist" aria-label="見るもの">
+   <button type="button" role="tab" id="t-today" aria-controls="p-today">今日</button><button type="button" role="tab" id="t-reps" aria-controls="p-reps">通報<b id="nReps" hidden></b></button><button type="button" role="tab" id="t-voice" aria-controls="p-voice">感想<b id="nVoice" hidden></b></button><button type="button" role="tab" id="t-nums" aria-controls="p-nums">数字</button><button type="button" role="tab" id="t-news" aria-controls="p-news">お知らせ</button>
   </div>
-  <div class="card"><h2>この14日間、毎日開いた人数</h2><div class="chart" id="chart"></div></div>
-  <div class="card"><h2>テスターごと（左から使い始めの日、橙＝開いた日）</h2><div class="scroll"><table id="people"></table></div>
-   <p class="note">名前は図書館での表示名です。番号のない人は、招待URL以外から来た人です。</p></div>
-  <div class="card"><h2>チャットの通報</h2><p class="note">「消す」はその発言だけ、「7日停止」は発言を消してその人のチャットを7日間止めます。「問題なし」にすると、もう一度表示されます。</p><ul class="fb" id="reps" aria-live="polite"></ul></div>
-  <div class="card"><h2>感想（新しい順）</h2><ul class="fb" id="fbs"></ul></div>
-  <button class="ghost" id="reload">更新</button> <span class="note" id="gen"></span>
+  <section id="p-today" role="tabpanel" aria-labelledby="t-today"></section>
+  <section id="p-reps" role="tabpanel" aria-labelledby="t-reps" hidden>
+   <div class="chips" id="repTabs"><button type="button" data-r="open">まだ見ていない</button><button type="button" data-r="done">見終わった</button><button type="button" data-r="log">対応の記録</button><button type="button" data-r="find">人をさがす</button></div>
+   <div id="findBox" class="card" hidden>
+    <form id="ff"><label class="f" for="fh" style="margin-top:0">ユーザー名（@からはじまる名前）</label><div class="row"><input id="fh" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="20" style="flex:1 1 180px;width:auto"><button class="main">さがす</button></div></form>
+    <p class="note">さがしたことは「対応の記録」に残ります。通報や相談があったときだけ使ってください。</p>
+   </div>
+   <div id="reps" aria-live="polite"></div>
+   <details><summary>記録に残すあなたの名前</summary><label class="f" for="by">2人以上で見るときに、だれが対応したか分かります（12文字まで）</label><input id="by" maxlength="12" autocomplete="off"></details>
+  </section>
+  <section id="p-voice" role="tabpanel" aria-labelledby="t-voice" hidden></section>
+  <section id="p-nums" role="tabpanel" aria-labelledby="t-nums" hidden></section>
+  <section id="p-news" role="tabpanel" aria-labelledby="t-news" hidden></section>
+  <p class="row"><button type="button" id="reload">新しくする</button> <span class="note" id="gen"></span></p>
  </div>
+ <p class="say" id="say" role="status"></p>
 </main>
 <script>
 {
@@ -303,14 +560,46 @@ td.n,th.n{
 			/[&<>"']/g,
 			c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"})[c]
 		);
-	const C = window.FOCUSFAMILY_CONFIG || window.TOMOSHIBI_CONFIG || {};
+	const C = window.FOCUSFAMILY_CONFIG || {};
+	const NEEDS = 14; /* the newest file of supabase/ that this page uses */
+	const day = x =>
+		new Date(x).toLocaleDateString("ja-JP", {timeZone: "Asia/Tokyo", month: "numeric", day: "numeric"});
+	const clock = x =>
+		new Date(x).toLocaleTimeString("ja-JP", {timeZone: "Asia/Tokyo", hour: "numeric", minute: "2-digit"});
+	const when = x => day(x) + " " + clock(x);
+	const md = d => +d.slice(5, 7) + "/" + +d.slice(8, 10);
+	const ago = x => {
+		const m = Math.max(0, Math.round((Date.now() - new Date(x)) / 6e4));
+		return m < 60 ? m + "分前" : m < 48 * 60 ? Math.round(m / 60) + "時間前" : Math.round(m / 1440) + "日前";
+	};
+	const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
+	const hours = m => (m < 60 ? [m, "分"] : [Math.round(m / 6) / 10, "時間"]);
+	let sayT = 0;
+	const say = x => {
+		$("say").textContent = x;
+		clearTimeout(sayT);
+		sayT = setTimeout(() => ($("say").textContent = ""), 5000);
+	};
+
+	/* ---------- the connection and the sign-in ----------
+The pass phrase is sent once and gives a pass for 12 hours ("tok:…"), which stays in this tab and is never slowed down.
+{retry:true}: it was not looked at. With "wait" above 3 the page stops asking and says how many minutes; otherwise it tries again by itself. */
 	let pass = "",
-		tok = "";
+		tok = "",
+		level = 0 /* the newest database file that has run; 0 = not known */,
+		stats = null,
+		today = null,
+		busy = false;
 	try {
 		tok = sessionStorage.getItem("ff-admin-tok") || "";
 		pass = sessionStorage.getItem("tmsb-admin") || "";
 	} catch (e) {}
-	const post = (fn, a, key) =>
+	const keep = (k, v) => {
+		try {
+			v ? sessionStorage.setItem(k, v) : sessionStorage.removeItem(k);
+		} catch (e) {}
+	};
+	const call = (fn, a) =>
 		fetch(C.supabaseUrl + "/rest/v1/rpc/" + fn, {
 			method: "POST",
 			headers: {
@@ -318,31 +607,19 @@ td.n,th.n{
 				Authorization: "Bearer " + C.supabaseKey,
 				"Content-Type": "application/json"
 			},
-			body: JSON.stringify({p_pass: key, ...a})
+			body: JSON.stringify(a)
 		}).catch(() => null);
-	const json = async r => (r && r.ok ? r.json() : null);
-	const bad = d => d === "bad_pass" || !!(d && d.error === "bad_pass");
-	const pause = () => new Promise(r => setTimeout(r, 150 + Math.random() * 150));
-	const keep = (k, v) => {
-		try {
-			v ? sessionStorage.setItem(k, v) : sessionStorage.removeItem(k);
-		} catch (e) {}
-	};
-	/* schema11.sql: a pass phrase of 15 letters or more is looked at every time, whatever strangers send.
-   A shorter one is slowed down after wrong guesses (by anyone): one look every 3 seconds, {retry:true} to the rest, so signIn keeps asking for up to
-   about a minute. A flood by strangers can win those looks; the answer then has "short": true once it gets in, and the page asks for a longer phrase.
-   A right pass phrase also returns a 12-hour pass ("session"); every later call uses that pass and is not slowed down by other people's guesses.
-   Before schema11.sql is run there is no "session" and no {retry:true}: the page then works with the pass phrase as it always did. */
-	const TRIES = 240;
-	let busy = false;
-	async function signIn(say) {
-		for (let i = 0; i < TRIES; i++) {
+	const post = (fn, a, key) => call(fn, {p_pass: key, ...a});
+	const bad = d => d === "bad_pass" || d?.error === "bad_pass";
+	const minutes = s => Math.ceil(s / 60) + "分";
+	async function signIn() {
+		for (let i = 0; i < 240; i++) {
 			const r = await post("admin_stats", {}, pass);
-			if (!r || !r.ok) return {http: r ? r.status : "通信エラー"};
+			if (!r?.ok) return {http: r ? r.status : 0};
 			const d = await r.json();
-			if (d.error && d.retry) {
-				if (say) say();
-				await pause();
+			if (d.error && d.retry && !(d.wait > 3)) {
+				$("err").textContent = "確かめています。少し時間がかかります。";
+				await new Promise(r => setTimeout(r, d.wait ? 1000 : 150 + Math.random() * 150));
 				continue;
 			}
 			if (!d.error && d.session) {
@@ -350,77 +627,217 @@ td.n,th.n{
 				keep("ff-admin-tok", tok);
 				keep("tmsb-admin", "");
 			} else if (!d.error) keep("tmsb-admin", pass);
-			if (!d.error) $("short").hidden = !d.short;
-			return {d};
+			return d;
 		}
-		return {d: {error: "bad_pass", retry: true}};
+		return {error: "bad_pass", retry: true};
 	}
-	const askAgain = () => {
+	const loginAgain = x => {
 		$("out").hidden = true;
 		$("login").hidden = false;
-		$("err").textContent = "時間がたったので、もう一度合言葉を入れてください。";
+		$("err").textContent = x;
 	};
+	/* answer of an operator function; null when there is none (no connection, or the function is not in the database) */
+	async function rpc(fn, a) {
+		let r = await post(fn, a, tok || pass),
+			d = r?.ok ? await r.json() : null;
+		if (bad(d) && !d.retry && tok) {
+			tok = "";
+			keep("ff-admin-tok", "");
+			const s = pass ? await signIn() : null;
+			if (s && !s.error && !("http" in s)) {
+				r = await post(fn, a, tok || pass);
+				d = r?.ok ? await r.json() : null;
+			} else loginAgain("時間がたったので、もう一度合言葉を入れてください。");
+		}
+		return d === "wait" || d?.error === "bad_pass" ? null : d;
+	}
+
+	/* ---------- which files of supabase/ have run ---------- */
+	const is = async (r, n) => !!r && !r.ok && (await r.json().catch(() => ({}))).code === n;
+	let rerun = false;
+	async function readLevel() {
+		const m = await call("app_meta", {});
+		rerun = false;
+		if (!m) return;
+		if (m.ok) return (level = (await m.json())?.schema || NEEDS);
+		if (await is(m.clone(), "42501")) {
+			rerun = true;
+			return (level = 13);
+		}
+		if (!(await is(m, "PGRST202"))) return;
+		const c = await call("admin_cases", {p_pass: ""});
+		if (c?.ok) return (level = 13);
+		/* a visitor may not call tick (schema12.sql), but the answer tells whether it is there */
+		const t = await call("tick", {p_room: "", p_rev: 0});
+		level = t && (t.ok || !(await is(t, "PGRST202"))) ? 12 : 11;
+	}
+	const file = n => `schema${n}.sql`;
+	const HOW = "Supabase の「SQL Editor」に中身をはりつけて、1回だけ実行してください。";
+	function drawDb() {
+		const o = [],
+			x = today?.db;
+		/* no pass for 12 hours in the answer: schema11.sql has not run either */
+		if (level === 11 && stats && !stats.session && !tok) level = 10;
+		if (rerun) o.push(`${file(13)} のあとに、もう一度 ${file(14)} を実行してください。`);
+		else if (level && level < NEEDS) {
+			const l = [];
+			for (let n = level + 1; n <= NEEDS; n++) l.push(file(n));
+			o.push(`データベースの更新（${l.join(" → ")}）が必要です。${l.length > 1 ? "この順番で、" : ""}${HOW}`);
+		}
+		if (x?.missing?.length) o.push(`まだ実行していないファイルがあります：${x.missing.join("、")}。${HOW}`);
+		if (x?.changed)
+			o.push(
+				"古いファイルが、あとからもう一度実行されています。schema11.sql → schema13.sql → schema14.sql の順に、もう一度実行してください。"
+			);
+		if (x?.err) o.push("データベースのかたづけが、とちゅうで止まりました。作る人に知らせてください。");
+		if (o.length && level < NEEDS && !$("out").hidden)
+			o.push("それまでは、チャットの通報と感想だけを見られます。");
+		$("db").hidden = !o.length;
+		$("db").innerHTML =
+			o.map(p => `<p>${esc(p)}</p>`).join("") +
+			(x?.err ? `<button type="button" data-copy="${esc(x.err)}">知らせる文をコピー</button>` : "");
+	}
+	const full = () => level >= NEEDS;
+
+	/* ---------- opening ---------- */
 	async function load() {
 		if (busy) return;
 		busy = true;
 		$("err").textContent = "";
 		try {
-			let d = null,
-				ended = false;
-			if (tok) {
-				const r = await post("admin_stats", {}, tok);
-				if (!r || !r.ok) {
-					$("err").textContent =
-						"読み込めませんでした（" +
-						(r ? r.status : "通信エラー") +
-						"）。少し待ってから「更新」を押してください。";
-					return;
-				}
-				d = await r.json();
-				if (d.error) {
-					d = null;
-					tok = "";
-					keep("ff-admin-tok", "");
-					ended = true;
-				}
+			await readLevel();
+			drawDb();
+			if (!tok && !pass) return loginAgain("");
+			if (full() && tok) today = await rpc("admin_today");
+			if (!today || !stats) {
+				const s = tok ? await rpc("admin_stats") : await signIn();
+				if (!tok && !pass) return;
+				if (!s || "http" in s)
+					return loginAgain(
+						!s || !s.http
+							? "つながりませんでした。少し待ってから、もう一度「開く」を押してください。"
+							: level < 11
+								? "開けませんでした。データベースの準備がまだのようです。"
+								: "開けませんでした。少し待ってから、もう一度「開く」を押してください。"
+					);
+				if (s.error)
+					return loginAgain(
+						s.no_pass
+							? "合言葉がまだ決まっていません。schema11.sql のはじめに書いてある方法で決めてください。"
+							: s.wait > 3
+								? `まちがいが続いたので、あと${minutes(s.wait)}待ってください。`
+								: s.retry
+									? "いまは確かめられませんでした。少し待ってから、もう一度「開く」を押してください。"
+									: "合言葉がちがいます。"
+					);
+				stats = s;
 			}
-			if (!d) {
-				if (!pass) {
-					if (ended) askAgain();
-					else {
-						$("out").hidden = true;
-						$("login").hidden = false;
-					}
-					return;
-				}
-				const s = await signIn(() => {
-					$("err").textContent = "確かめています…（まちがいが続いたあとは、少し時間がかかります）";
-				});
-				if (!s.d) {
-					$("err").textContent =
-						"読み込めませんでした（" + s.http + "）。schema2.sql を実行済みか確認してください。";
-					return;
-				}
-				d = s.d;
-				if (d.error) {
-					$("err").textContent = d.retry
-						? "いまは確かめられませんでした。少し待ってから、もう一度「開く」を押してください。何度も続くときは、schema11.sql のはじめにある「入れないとき」の方法で入れます。"
-						: "合言葉が違います。";
-					$("out").hidden = true;
-					$("login").hidden = false;
-					return;
-				}
+			if (full()) {
+				today = (await rpc("admin_today")) || today;
+				if (!today)
+					return loginAgain("読み込めませんでした。少し待ってから、もう一度「開く」を押してください。");
 			}
-			$("err").textContent = "";
 			$("login").hidden = true;
 			$("out").hidden = false;
-			render(d);
-			reports();
+			$("pass").value = "";
+			drawToday();
+			open(tab);
 		} finally {
 			busy = false;
 		}
 	}
-	/* chat reports (schema9.sql): same pass phrase, nothing comes back without it */
+
+	/* ---------- today: one line that says what needs a look, and the number in the title ---------- */
+	const FAIL = {
+		gl_fail: "3Dの絵が出なかった人",
+		asset_fail: "ファイルを読み込めなかった人",
+		online_fail: "サーバーにつながらなかった人",
+		save_fail: "この端末に保存できなかった人",
+		err: "プログラムのまちがいがあった人"
+	};
+	function drawToday() {
+		drawDb();
+		const d = today,
+			o = d?.open || {all: old ? old.filter(x => !x.done).length : 0},
+			f = d ? d.feedback : 0,
+			n = o.all;
+		document.title = (n ? `（${n}）` : "") + "Focusfamily 運営";
+		$("nReps").hidden = !n;
+		$("nReps").textContent = n;
+		$("nVoice").hidden = !f;
+		$("nVoice").textContent = f;
+		$("gen").textContent = "読み込んだ時刻 " + clock(Date.now());
+		const wait = [n && `通報が${n}件`, f && `感想が${f}件`].filter(Boolean).join("、"),
+			line = d?.urgent
+				? `急ぎの通報が${d.urgent}件あります。先に見てください。`
+				: wait
+					? `${wait}、見てもらうのを待っています。`
+					: "いま見るものはありません。";
+		const fails = Object.entries(FAIL).filter(([k]) => d?.fails?.[k]),
+			kv = (k, v, u) => `<div><dt>${k}</dt><dd>${v}<small>${u}</small></dd></div>`;
+		$("p-today").innerHTML =
+			`<div class="card${d?.urgent ? " warn" : ""}"><p class="big">${line}</p>${d?.urgent ? `<p>全部で、${wait}です。</p>` : ""}${n && o.message != null ? `<p class="note">発言 ${o.message}件・人 ${o.person}件・グループ ${o.group}件${d.oldest ? `。いちばん古い通報は${ago(d.oldest)}です` : ""}</p>` : ""}
+${wait ? `<div class="row">${n ? `<button type="button" class="main" data-tab="reps">通報を見る</button>` : ""}${f ? `<button type="button" class="${n ? "" : "main"}" data-tab="voice">感想を見る</button>` : ""}</div>` : ""}</div>` +
+			(d
+				? `<div class="card"><h2>今日の町</h2><p class="note">朝4時からの数です。</p><dl class="kv">${kv("いま席にいる人", d.online, "人")}${kv("新しく来た人", d.new, "人")}${kv("来た人", d.active, "人")}${kv("勉強した人", d.studied, "人")}${kv("みんなの勉強時間", ...hours(d.minutes))}</dl></div>
+<div class="card"><h2>アプリの調子</h2>${fails.length ? `<ul class="list">${fails.map(([k, x]) => `<li>${x} <b>${d.fails[k][1]}人</b></li>`).join("")}</ul><p class="note">今日の数です。人数がいつもよりずっと多いときは、作る人に知らせてください。</p>` : "<p>今日は、うまく動かなかった知らせはありません。</p>"}</div>`
+				: "") +
+			(d?.wrong > 4
+				? `<div class="card"><p>この24時間に、合言葉のまちがいが${d.wrong}回ありました。あなたではないときは、合言葉を新しくしてください（schema11.sql のはじめに方法があります）。</p></div>`
+				: "") +
+			(stats?.short
+				? `<div class="card"><p>合言葉が15文字より短いので、だれかに当てられることがあります。schema11.sql のはじめにある方法で、15文字以上に決め直してください。</p></div>`
+				: "");
+	}
+	const again = async () => {
+		if (!full() || $("out").hidden || busy) return;
+		const d = await rpc("admin_today");
+		if (d) {
+			today = d;
+			drawToday();
+		}
+	};
+	setInterval(again, 60e3);
+
+	/* ---------- the tabs ---------- */
+	let tab = "today";
+	const TABS = ["today", "reps", "voice", "nums", "news"];
+	function open(k) {
+		tab = k;
+		for (const x of TABS) {
+			$("t-" + x).setAttribute("aria-selected", x === k);
+			$("t-" + x).tabIndex = x === k ? 0 : -1;
+			$("p-" + x).hidden = x !== k;
+		}
+		({reps: () => drawReps(true), voice: drawVoice, nums: drawNums, news: drawNews})[k]?.();
+	}
+	document.querySelector(".tabs").addEventListener("keydown", e => {
+		const d = {ArrowRight: 1, ArrowLeft: -1}[e.key];
+		if (!d) return;
+		open(TABS[(TABS.indexOf(tab) + d + TABS.length) % TABS.length]);
+		$("t-" + tab).focus();
+	});
+	document.addEventListener("click", async e => {
+		const b = e.target.closest("button");
+		if (!b) return;
+		if (b.role === "tab") open(b.id.slice(2));
+		if (b.dataset.tab) {
+			open(b.dataset.tab);
+			scrollTo(0, 0);
+		}
+		if (b.dataset.copy)
+			say(
+				await navigator.clipboard.writeText(b.dataset.copy).then(
+					() => "コピーしました。",
+					() => "コピーできませんでした。"
+				)
+			);
+	});
+	const NONE = `<div class="card"><p>この画面は、データベースの更新のあとで使えます。</p></div>`,
+		FAILED = `<div class="card"><p>読み込めませんでした。少し待ってから「新しくする」を押してください。</p></div>`,
+		WAIT = `<p class="note">読み込んでいます。</p>`;
+
+	/* ---------- reports ---------- */
 	const STAMPS = {
 		s1: "がんばろう",
 		s2: "おつかれさま",
@@ -435,111 +852,597 @@ td.n,th.n{
 		s11: "集中するね",
 		s12: "ただいま"
 	}; /* the same stamps as in index.html */
-	/* with the 12-hour pass these are never slowed down. If the pass has run out and the pass phrase is still in this tab, sign in again and repeat once. */
-	const rpc = async (fn, a) => {
-		let d = await json(await post(fn, a, tok || pass));
-		if (tok && bad(d)) {
-			tok = "";
-			keep("ff-admin-tok", "");
-			if (pass) {
-				await signIn();
-				if (tok) d = await json(await post(fn, a, tok));
-			} else askAgain();
-		}
-		return d;
+	const ROOM = {
+		grand: "中央図書館",
+		class: "放課後の教室",
+		bloom: "カフェ・ブルーム",
+		train: "夜行列車ほしぞら号",
+		cafe: "カフェ・よあけ",
+		light: "大灯台の展望室",
+		obs: "天文台",
+		green: "温室",
+		wa: "和の自習室",
+		roof: "屋上テラス",
+		night: "深夜の自習室"
 	};
-	async function reports() {
-		const d = await rpc("admin_reports"),
-			el = $("reps");
-		if (!d) {
-			el.innerHTML = `<li class="note">通報を読み込めませんでした。schema9.sql を実行済みか確認してください。</li>`;
+	const room = x => {
+		const [a, n] = String(x || "").split("-");
+		return ROOM[a] ? ROOM[a] + (n ? ` 部屋${esc(n)}` : "") : "";
+	};
+	const WHY = {
+			contact: "連絡先を聞く・教える",
+			meet: "会おうとする",
+			words: "ひどい言葉",
+			sexual: "性的なこと",
+			other: "そのほか"
+		},
+		KIND = {message: "発言", person: "人", group: "グループ", user: "人"},
+		PLACE = {
+			card: "名札",
+			friend: "友だち",
+			request: "友だち申請",
+			group: "グループ",
+			chat: "チャット",
+			gift: "あかり",
+			plan: "約束"
+		},
+		DID = {
+			hide: "消した",
+			keep: "問題なしにした",
+			ban: "停止した",
+			unban: "停止をやめた",
+			handle: "ユーザー名を変えた",
+			delete: "グループを消した",
+			note: "メモを書いた",
+			look: "さがして見た",
+			clear: "名前と夢を空にした"
+		};
+	const said = (kind, body) =>
+		kind === "stamp" ? "スタンプ「" + esc(STAMPS[body] || body) + "」" : esc(body);
+	const STEP = {7: "7日間", 30: "30日間", forever: "ずっと"};
+	const talk = (l, one) =>
+		`<ol class="talk">${l
+			.map(
+				x =>
+					`<li class="${x.same ? "same" : ""} ${x.this ? "this" : ""}"><time>${clock(x.at)}</time><span>${one ? "" : esc(x.name || "名前なし") + "："}${said(x.kind, x.body)}${x.hidden ? "（消してある）" : ""}</span></li>`
+			)
+			.join("")}</ol>`;
+	const did = (a, kind) =>
+		a.act === "hide" && kind === "group" ? "見つからないようにした" : DID[a.act] || "変えた";
+	const acts = (l, kind) =>
+		l?.length
+			? `<ul class="list note">${l.map(a => `<li>${when(a.at)}　${esc(a.by || "")}${a.by ? "さんが" : ""}${did(a, kind)}${a.note ? "：" + esc(a.note) : ""}</li>`).join("")}</ul>`
+			: "";
+	const who = w =>
+		!w
+			? `<p class="note">この人のデータは、もう消えています。残っているのは通報の控えだけです。</p>`
+			: `<p><b>${esc(w.name || "名前なし")}</b> <span class="note">@${esc(w.handle)}</span>${w.dream ? `<br><span class="note">夢：${esc(w.dream)}</span>` : ""}<br><span class="note">${w.since ? `${md(w.since)}から使っています・` : ""}${w.reports == null ? "" : `これまでの通報${w.reports}件・`}停止${w.bans || 0}回</span></p>${w.banned ? `<p><span class="tag hot">停止中</span>${w.until === "forever" ? "期限はありません" : w.until ? md(w.until) + w.until.slice(10) + "まで" : ""}</p>` : ""}`;
+	/* the buttons of one item; k = kind, x = the item */
+	const btn = (act, text, cls = "") =>
+		`<button type="button" class="${cls}" data-act="${act}">${text}</button>`;
+	function tools(k, x) {
+		const w = x.who,
+			one = {
+				message: "この発言を消す",
+				person: "名前と夢を空にする",
+				group: "見つからないようにする",
+				user: "名前と夢を空にする"
+			}[k];
+		return `<div class="row" data-kind="${k}" data-ref="${esc(x.ref)}" data-next="${esc(w?.next || "")}">
+${!x.gone && (k !== "message" || !x.hidden) && !(k === "group" && x.hidden) ? btn("hide", one) : ""}${k !== "user" ? btn("keep", x.gone ? "見終わりにする" : "問題なし") : ""}${w && !(full() ? false : w.banned) ? btn("ban", k === "group" ? "作った人を停止" : "停止する", "stop") : ""}${w && (w.banned || w.bans) ? btn("unban", "停止をやめる") : ""}
+${full() && w ? btn("handle", "ユーザー名を変える", "link") : ""}${k === "group" && !x.gone ? btn("delete", "グループを消す", "link") : ""}${full() ? btn("note", "メモだけ残す", "link") : ""}</div>`;
+	}
+	const ASK = {
+		ban: n =>
+			(n && STEP[n] ? `停止は${STEP[n]}です。` : "7日間の停止です。") +
+			"そのあいだ、チャット・友だち申請・あかり・グループ作りができなくなります。",
+		hideP: () => "この人の名前と夢を空にします。もとにはもどせません。",
+		handle: () => "ユーザー名を、意味のない文字に変えます。もとにはもどせません。",
+		delete: () => "グループを消します。入っている人も、約束も消えます。もとにはもどせません。",
+		note: () => "メモを残します。通報は「まだ見ていない」のままです。",
+		unban: () => "停止をやめて、1つ前の段階にもどします。"
+	};
+	let mode = "open",
+		items = [],
+		old = null,
+		more = null;
+	/* a database before schema14.sql has only the lines of the chat */
+	async function oldReports() {
+		const d = await rpc("admin_reports");
+		return (old =
+			d?.reports?.map(r => ({
+				kind: "message",
+				ref: r.id,
+				at: r.created_at,
+				said: r.created_at,
+				n: r.n,
+				reasons: {},
+				body: r.body,
+				msg: r.kind,
+				room: r.room_id,
+				name: r.name,
+				hidden: r.hidden,
+				done: r.reviewed,
+				who: {name: r.name_now ?? r.name, handle: r.handle, banned: r.banned, next: "7"}
+			})) || null);
+	}
+	const card = x => {
+		const rs = Object.entries(x.reasons || {}),
+			own =
+				x.kind === "group"
+					? `<p><b class="big">${esc(x.name || "名前なし")}</b><br><span class="note">${x.gone ? "もう消えています" : `${x.public ? "だれでも入れるグループ" : "招待コードのグループ"}・${x.members}人${x.hidden ? "・いまは見つかりません" : ""}`}${x.names?.length ? "・前の名前：" + x.names.map(esc).join("、") : ""}</span></p>`
+					: "",
+			line = x.body && x.kind !== "group" ? `<blockquote>${said(x.msg, x.body)}</blockquote>` : "";
+		return `<article class="card${x.urgent && mode === "open" ? " warn" : ""}"><p>${x.urgent ? `<span class="tag hot">急ぎ</span>` : ""}<span class="tag">${KIND[x.kind]}</span>${rs.map(([k, n]) => `<span class="tag">${WHY[k] || WHY.other}${n > 1 ? " " + n : ""}</span>`).join("")}<br><span class="note">${when(x.at)}（${ago(x.at)}）・通報${x.n}件${x.room && room(x.room) ? "・" + room(x.room) : ""}${x.kind === "message" ? (x.hidden ? "・いまは消してあります" : "・いまは見えています") : ""}</span></p>
+${own}${line}${x.name && x.who && x.kind !== "group" && x.name !== x.who.name ? `<p class="note">そのときの名前：${esc(x.name)}</p>` : ""}
+${x.reports?.length ? `<ul class="list note">${x.reports.map(r => `<li>${when(r.at)}　${WHY[r.reason] || WHY.other}${PLACE[r.place] ? `（${PLACE[r.place]}で）` : ""}${r.body ? "「" + esc(r.body) + "」" : ""}${r.name && r.name !== x.who?.name ? `<br>そのときの名前：${esc(r.name)}` : ""}${r.dream && r.dream !== x.who?.dream ? `<br>そのときの夢：${esc(r.dream)}` : ""}${r.subject ? `<br>科目名：${esc(r.subject)}` : ""}</li>`).join("")}</ul>` : ""}
+${x.around?.length > 1 ? `<details${mode === "open" ? " open" : ""}><summary>前とあとの発言</summary>${talk(x.around)}</details>` : ""}${x.log?.length ? `<details open><summary>この人の、この7日間の発言</summary>${talk(x.log, true)}</details>` : ""}
+${x.kind === "group" ? `<h3>作った人</h3>` : ""}${who(x.who)}
+${x.acts?.length ? `<h3>この通報への対応</h3>${acts(x.acts, x.kind)}` : ""}${x.who?.acts?.length ? `<details><summary>この人への、これまでの対応</summary>${acts(x.who.acts)}</details>` : ""}
+${tools(x.kind, x)}</article>`;
+	};
+	async function drawReps(fresh) {
+		for (const b of $("repTabs").children) {
+			b.setAttribute("aria-pressed", b.dataset.r === mode);
+			b.hidden = !full() && b.dataset.r !== "open" && b.dataset.r !== "done";
+		}
+		$("findBox").hidden = mode !== "find";
+		const el = $("reps"),
+			m = mode;
+		if (m === "find") return fresh ? (el.innerHTML = "") : null;
+		if (fresh) {
+			more = null;
+			if (!el.children.length || el.dataset.m !== m) el.innerHTML = WAIT;
+		}
+		el.dataset.m = m;
+		if (m === "log") {
+			const d = await rpc("admin_history", more ? {p_before: more} : {});
+			if (mode !== m) return;
+			if (!d) return (el.innerHTML = FAILED);
+			items = more ? [...items, ...d.acts] : d.acts;
+			more = d.acts.length === 50 ? d.acts.at(-1).id : null;
+			el.innerHTML = `<div class="card"><p class="note">だれが、いつ、何をしたか。180日で消えます。</p>${items.length ? `<ul class="list">${items.map(a => `<li><span class="note">${when(a.at)}</span><br>${a.by ? esc(a.by) + "さんが、" : ""}${KIND[a.kind] || ""}${a.name || a.handle ? `「${esc(a.name || "名前なし")}${a.handle ? " @" + esc(a.handle) : ""}」` : ""}を、${did(a, a.kind)}${a.note ? `<br>メモ：${esc(a.note)}` : ""}</li>`).join("")}</ul>` : "<p>まだ、何もありません。</p>"}</div>${more ? `<button type="button" data-more>もっと見る</button>` : ""}`;
 			return;
 		}
-		if (d.error) {
-			el.innerHTML = `<li class="note">いまは通報を読み込めませんでした。少し待ってから「更新」を押してください。</li>`;
-			return;
+		let l;
+		if (full()) {
+			const d = await rpc("admin_inbox", {p_done: m === "done", ...(more ? {p_before: more} : {})});
+			if (mode !== m) return;
+			if (!d) return (el.innerHTML = FAILED);
+			l = d.items;
+			items = more ? [...items, ...l] : l;
+			more = d.more || null;
+		} else {
+			if (!(await oldReports())) return (el.innerHTML = FAILED);
+			if (mode !== m) return;
+			items = old.filter(x => !x.done === (m === "open"));
+			drawToday();
 		}
 		el.innerHTML =
-			(d.reports || [])
-				.map(
-					r => `<li class="${r.reviewed ? "done" : ""}"><div class="m">${esc(new Date(r.created_at).toLocaleString("ja-JP"))}・${esc(r.room_id)}・${esc(r.name || "名前なし")}${r.name_now && r.name_now !== r.name ? `（いまの名前：${esc(r.name_now)}）` : ""} @${esc(r.handle)}・通報${r.n}件${r.counted < r.n ? `（うち自動で消す数に入るのは${r.counted}件）` : ""}・${r.hidden ? "非表示" : "表示中"}${r.reviewed ? "・確認ずみ" : ""}${r.banned ? "・チャット停止中" : ""}</div><p>${esc(r.kind === "stamp" ? "［スタンプ］" + (STAMPS[r.body] || r.body) : r.body)}</p>
-    <div class="acts"><button type="button" class="ghost" data-act="hide" data-id="${r.id}">消す</button><button type="button" class="ghost" data-act="keep" data-id="${r.id}">問題なし</button>${r.banned ? `<button type="button" class="ghost" data-act="unban" data-id="${r.id}">停止をやめる</button>` : `<button type="button" class="ghost" data-act="ban" data-id="${r.id}">7日停止</button>`}</div></li>`
-				)
-				.join("") || `<li class="note">通報はありません。</li>`;
+			(items.map(card).join("") ||
+				`<div class="card"><p>${m === "open" ? "まだ見ていない通報はありません。" : "見終わった通報は、まだありません。"}</p></div>`) +
+			(more ? `<button type="button" data-more>もっと見る</button>` : "");
 	}
-	$("reps").onclick = async e => {
-		const b = e.target.closest("[data-act]");
+	$("repTabs").onclick = e => {
+		const b = e.target.closest("button");
 		if (!b) return;
-		if (b.dataset.act === "ban" && !confirm("この人のチャットを7日間止めますか？")) return;
-		b.disabled = true;
-		const r = await rpc("admin_moderate", {p_id: +b.dataset.id, p_act: b.dataset.act});
-		if ($("out").hidden) return;
-		if (r !== "ok") alert("変更できませんでした");
-		reports();
+		mode = b.dataset.r;
+		drawReps(true);
 	};
-	function render(d) {
-		$("k1").innerHTML = `${d.streak14}<small>人</small>`;
-		$("k2").innerHTML = `${d.on_track}<small>人</small>`;
-		$("k3").innerHTML = `${d.active_today}<small>人</small>`;
-		$("k4").innerHTML = `${d.testers}<small>/ ${d.users}人</small>`;
-		const days = [...Array(14)].map((_, i) => {
-			const x = new Date(Date.now() + 9 * 36e5);
-			x.setUTCDate(x.getUTCDate() - 13 + i);
-			return x.toISOString().slice(0, 10);
-		});
-		const by = Object.fromEntries((d.daily || []).map(x => [x.d, x])),
-			mx = Math.max(1, ...days.map(k => by[k]?.users || 0));
-		$("chart").innerHTML = days
-			.map(k => {
-				const u = by[k]?.users || 0;
-				return `<div title="${esc(k)}：${u}人・${by[k]?.minutes || 0}分"><b>${u}</b><i style="height:${((u / mx) * 80).toFixed(0)}%"></i>${esc(+k.slice(8))}</div>`;
-			})
-			.join("");
-		const today = days[13];
-		$("people").innerHTML =
-			`<thead><tr><th>参加番号</th><th>アカウント</th><th>開始日</th><th>14日間</th><th class="n">開いた日</th><th class="n">合計</th><th class="n">今日</th><th>最後</th></tr></thead><tbody>` +
-			(d.people || [])
-				.map(p => {
-					const start = new Date(p.first_day + "T00:00:00Z");
-					const dots = [...Array(14)].map((_, i) => {
-						const x = new Date(start);
-						x.setUTCDate(x.getUTCDate() + i);
-						const k = x.toISOString().slice(0, 10);
-						return `<i class="${k > today ? "fut" : ""}"></i>`;
-					});
-					return `<tr><td>${esc(p.tester || "—")}</td><td>${esc(p.id)}</td><td>${esc(p.first_day.slice(5))}</td><td><span class="dots">${dots.join("")}</span></td><td class="n ${p.d14 >= 14 ? "ok" : ""}">${p.d14} / ${p.days_since}</td><td class="n">${Math.round(p.minutes / 6) / 10}時間</td><td class="n">${p.today}分</td><td>${esc(p.last_day.slice(5))}</td></tr>`;
+	async function find(h) {
+		$("reps").innerHTML = WAIT;
+		const d = await rpc("admin_find", {p_handle: h, p_by: $("by").value.trim()});
+		$("reps").innerHTML = !d
+			? FAILED
+			: d.none
+				? `<div class="card"><p>そのユーザー名の人は、見つかりませんでした。</p></div>`
+				: `<article class="card">${who(d.who)}${room(d.room) ? `<p>いまいる場所：${room(d.room)}</p>` : ""}${d.reports?.length ? `<h3>これまでの通報</h3><ul class="list note">${d.reports.map(r => `<li>${when(r.at)}　${WHY[r.reason] || WHY.other}${PLACE[r.place] ? `（${PLACE[r.place]}で）` : ""}${r.body ? "「" + esc(r.body) + "」" : ""}${r.done ? "・見終わり" : "・まだ見ていない"}</li>`).join("")}</ul>` : ""}${d.who?.acts?.length ? `<h3>これまでの対応</h3>${acts(d.who.acts)}` : ""}${tools("user", {ref: "@" + d.who.handle, who: d.who})}</article>`;
+	}
+	$("ff").onsubmit = e => {
+		e.preventDefault();
+		const h = $("fh").value.trim();
+		if (h) find(h);
+	};
+	$("reps").addEventListener("click", async e => {
+		const b = e.target.closest("button");
+		if (!b) return;
+		if ("more" in b.dataset) {
+			b.disabled = true;
+			return drawReps(false);
+		}
+		const art = b.closest("article"),
+			row = art?.querySelector("[data-kind]");
+		if (!row) return;
+		const {kind, ref, next} = row.dataset;
+		if ("no" in b.dataset) {
+			art.querySelector(".ask").remove();
+			row.hidden = false;
+			return row.querySelector("button").focus();
+		}
+		const act = b.dataset.act || b.dataset.yes;
+		if (!act) return;
+		/* everything but 消す and 問題なし asks first; a note can be written in the same place */
+		if (b.dataset.act) {
+			const q =
+				act === "hide" ? (kind === "person" || kind === "user" ? ASK.hideP() : "") : ASK[act]?.(next) || "";
+			const d = document.createElement("div");
+			d.className = "ask";
+			d.innerHTML = `${q ? `<p>${q}</p>` : ""}${full() ? `<label class="f">メモ${act === "note" ? "" : "（なくてもだいじょうぶです）"}<input maxlength="300" autocomplete="off"></label>` : ""}<div class="row" style="margin-top:12px"><button type="button" class="${act === "ban" || act === "delete" ? "stop" : ""}" data-yes="${act}">${esc(act === "note" ? "残す" : b.textContent)}</button><button type="button" data-no>やめる</button></div>`;
+			row.hidden = true;
+			row.after(d);
+			return (d.querySelector("input") || d.querySelector("button")).focus();
+		}
+		const note = art.querySelector(".ask input")?.value.trim() || "";
+		if (act === "note" && !note) return say("メモを書いてください。");
+		b.disabled = true;
+		const r = full()
+			? await rpc("admin_act", {
+					p_kind: kind,
+					p_ref: ref,
+					p_act: act,
+					p_note: note,
+					p_by: $("by").value.trim()
 				})
-				.join("") +
-			"</tbody>";
-		$("fbs").innerHTML =
-			(d.feedback || [])
-				.map(
-					f =>
-						`<li><div class="m">${esc(new Date(f.at).toLocaleString("ja-JP"))}・${esc(f.tester || "番号なし")}・${f.rating ? "★".repeat(f.rating) : "評価なし"}${f.recommend != null ? "・すすめたい度 " + esc(f.recommend) : ""}・${esc(f.trigger)}</div>${f.body ? `<p>${esc(f.body)}</p>` : ""}</li>`
-				)
-				.join("") || `<li class="note">まだ感想はありません。</li>`;
-		$("gen").textContent = "更新：" + new Date(d.generated_at).toLocaleString("ja-JP");
-		paintDots(d);
+			: await rpc("admin_moderate", {p_id: +ref, p_act: act});
+		if ($("out").hidden) return;
+		say(
+			r === "ok"
+				? act === "note"
+					? "メモを残しました。"
+					: DID[act].replace(/た$/, "ました。")
+				: "変えられませんでした。もう、なくなっているかもしれません。"
+		);
+		again();
+		/* looked up by @ID: the same person once more (a changed @ID is still found for a week) */
+		if (mode === "find") find(ref);
+		else drawReps(true);
+	});
+	try {
+		$("by").value = localStorage.getItem("ff-admin-by") || "";
+	} catch (e) {}
+	$("by").onchange = () => {
+		try {
+			localStorage.setItem("ff-admin-by", $("by").value.trim());
+		} catch (e) {}
+	};
+
+	/* ---------- voices ---------- */
+	const FKIND = {trouble: "こまった", wish: "ほしい", happy: "うれしい"},
+		DEV = {phone: "スマホ", tablet: "タブレット", pc: "パソコン"},
+		TRIG = {manual: "自分から", ask3: "3日目のお願いから", ask7: "7日目のお願いから"};
+	let vNew = true,
+		vList = [];
+	async function drawVoice(next) {
+		const el = $("p-voice");
+		if (next !== true) vList = [];
+		if (!el.children.length) el.innerHTML = WAIT;
+		let d;
+		if (full())
+			d = await rpc("admin_feedback", {p_new: vNew, ...(vList.length ? {p_before: vList.at(-1).id} : {})});
+		else d = {list: (stats.feedback || []).map(f => ({...f, seen: true}))};
+		if (!d) return (el.innerHTML = FAILED);
+		vList = [...vList, ...d.list];
+		el.innerHTML = `${full() ? `<div class="chips"><button type="button" data-v="1" aria-pressed="${vNew}">まだ見ていない</button><button type="button" data-v="" aria-pressed="${!vNew}">全部</button></div>` : ""}
+${vList.map(f => `<article class="card" data-id="${f.id ?? ""}"><p>${FKIND[f.kind] ? `<span class="tag">${FKIND[f.kind]}</span>` : ""}<span class="note">${when(f.at)}${DEV[f.device] ? "・" + DEV[f.device] : ""}${f.tester ? "・参加番号 " + esc(f.tester) : ""}${TRIG[f.trigger] ? "・" + TRIG[f.trigger] : ""}</span></p>${f.body ? `<blockquote>${esc(f.body)}</blockquote>` : ""}${f.rating || f.recommend != null ? `<p>${f.rating ? `星 ${f.rating}/5` : ""}${f.recommend != null ? `${f.rating ? "・" : ""}友だちにすすめたい ${f.recommend}/10` : ""}</p>` : ""}${full() ? `<div class="row">${f.seen ? `<button type="button" data-f="open">まだ見ていないにもどす</button>` : `<button type="button" data-f="seen">見た</button>`}<button type="button" class="link" data-f="ask">消す</button></div>` : ""}</article>`).join("") || `<div class="card"><p>${vNew && full() ? "まだ見ていない感想はありません。" : "まだ感想はありません。"}</p></div>`}
+${full() && d.list.length === 50 ? `<button type="button" data-vmore>もっと見る</button>` : ""}<p class="note">感想は12か月で消えます。名前や学校、連絡先が書いてあったら「消す」を押してください。</p>`;
 	}
-	function paintDots(d) {
-		const rows = $("people").tBodies[0].rows;
-		(d.people || []).forEach((p, i) => {
-			const set = new Set(p.days || []);
-			const start = new Date(p.first_day + "T00:00:00Z");
-			[...rows[i].querySelectorAll(".dots i")].forEach((el, j) => {
-				const x = new Date(start);
-				x.setUTCDate(x.getUTCDate() + j);
-				if (set.has(x.toISOString().slice(0, 10))) el.classList.add("on");
-			});
+	$("p-voice").addEventListener("click", async e => {
+		const b = e.target.closest("button");
+		if (!b) return;
+		if ("v" in b.dataset) {
+			vNew = !!b.dataset.v;
+			return drawVoice();
+		}
+		if ("vmore" in b.dataset) return drawVoice(true);
+		const a = b.dataset.f,
+			art = b.closest("article");
+		if (!a) return;
+		if (a === "ask") {
+			b.parentNode.innerHTML = `<span>もとにはもどせません。</span><button type="button" class="stop" data-f="delete">消す</button><button type="button" data-f="no">やめる</button>`;
+			return art.querySelector("[data-f=no]").focus();
+		}
+		if (a === "no") return drawVoice();
+		b.disabled = true;
+		const r = await rpc("admin_feedback_act", {p_id: +art.dataset.id, p_act: a});
+		if (r !== "ok") return say("変えられませんでした。");
+		if (a === "delete" || vNew) {
+			vList = vList.filter(f => f.id !== +art.dataset.id);
+			art.remove();
+			if (!vList.length) drawVoice();
+		} else drawVoice();
+		again();
+	});
+
+	/* ---------- numbers: totals only, nobody can be recognised ---------- */
+	let span = 30,
+		metric = "new",
+		nums = null;
+	const METRIC = {
+		new: ["新しい人", d => d.new, v => v + "人"],
+		active: ["来た人", d => d.active, v => v + "人"],
+		studied: ["勉強した人", d => d.studied, v => v + "人"],
+		minutes: ["勉強時間", d => d.minutes, v => hours(v).join("")]
+	};
+	/* one row of bars: the touched one (else the last) is read out above; arrow keys move; the same numbers stand in the table below */
+	function bars(id, rows, first, last, name) {
+		const mx = Math.max(1, ...rows.map(r => r.v));
+		return `<p class="read" id="${id}R" aria-live="polite">${esc(rows.at(-1).say)}</p><div class="bars ${rows.length > 40 ? "many" : ""}" id="${id}" tabindex="0" role="img" aria-label="${esc(name)}。左右の矢印キーで1つずつ読めます">${rows.map((r, i) => `<i class="${i === rows.length - 1 ? "on" : ""}" data-say="${esc(r.say)}" style="--h:${((r.v / mx) * 100).toFixed(1)}%"></i>`).join("")}</div><div class="axis"><span>${esc(first)}</span><span>${esc(last)}</span></div>`;
+	}
+	const point = (box, i) => {
+		const l = [...box.children],
+			b = l[Math.max(0, Math.min(l.length - 1, i))];
+		for (const x of l) x.classList.toggle("on", x === b);
+		$(box.id + "R").textContent = b.dataset.say;
+	};
+	for (const ev of ["pointermove", "pointerdown"])
+		document.addEventListener(ev, e => {
+			const b = e.target.closest?.(".bars i");
+			if (b) point(b.parentNode, [...b.parentNode.children].indexOf(b));
 		});
+	document.addEventListener("keydown", e => {
+		const d = {ArrowRight: 1, ArrowLeft: -1}[e.key],
+			b = e.target.closest?.(".bars");
+		if (!d || !b) return;
+		e.preventDefault();
+		point(b, [...b.children].findIndex(x => x.classList.contains("on")) + d);
+	});
+	const table = (h, rows) =>
+		`<div class="scroll"><table><thead><tr>${h.map(x => `<th scope="col">${x}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => (Array.isArray(c) ? `<td style="background:${c[1]}">${c[0]}</td>` : `<td>${c}</td>`)).join("")}</tr>`).join("")}</tbody></table></div>`;
+	const add = (l, f) => l.reduce((a, x) => a + (f(x) || 0), 0);
+	const STEPS = [
+			"アプリを開いた",
+			"キャラクターを作った",
+			"部屋に入った",
+			"席に座った",
+			"「はじめる」を押した",
+			"はじめて最後までできた",
+			"別の日にも来た"
+		],
+		SRC = {
+			line: "ライン",
+			x: "エックス",
+			ig: "インスタグラム",
+			qr: "カメラのコード",
+			card: "記録のカード",
+			home: "ホーム画面",
+			other: "そのほか"
+		},
+		DONE = {
+			invite_share: "招待を送った",
+			invite_claimed: "招待から友だちになった",
+			share_card: "記録のカードを出した",
+			install_shown: "ホーム画面の案内を出した",
+			install_ok: "ホーム画面に置いた",
+			group_join: "グループに入った",
+			plan_join: "約束に参加した",
+			chat_on: "チャットを使いはじめた",
+			story_read: "物語を読んだ",
+			exam_start: "本番モードをはじめた",
+			update: "新しい版になった"
+		};
+	async function drawNums() {
+		const el = $("p-nums");
+		if (!full()) return (el.innerHTML = NONE + testers());
+		if (!nums) el.innerHTML = WAIT;
+		const d = await rpc("admin_numbers", {p_days: span});
+		if (!d) return (el.innerHTML = FAILED);
+		nums = d;
+		paintNums();
 	}
+	function paintNums() {
+		const d = nums,
+			D = d.days,
+			none = `<p class="note">まだ数がありません。</p>`,
+			[name, get, fmt] = METRIC[metric];
+		const chart = D.length
+			? bars(
+					"cDay",
+					D.map(x => ({v: get(x), say: `${md(x.day)}　${fmt(get(x))}`})),
+					md(D[0].day),
+					"今日",
+					name
+				)
+			: none;
+		/* weeks: how many came back. The darker, the more */
+		const cell = (v, n) =>
+				v == null
+					? `<span class="note">まだ</span>`
+					: [`${pct(v, n)}%<small>${v}人</small>`, `rgba(201,104,15,${((v / (n || 1)) * 0.42).toFixed(2)})`],
+			W = [...d.weeks].reverse().filter(w => w.n);
+		const F = STEPS.map((_, i) => add(d.weeks, w => w.funnel?.[i])),
+			lost = F.slice(1).map((v, i) => F[i] - v),
+			worst = Math.max(...lost) > 0 ? lost.indexOf(Math.max(...lost)) : -1;
+		const src = {};
+		for (const w of d.weeks)
+			for (const [k, v] of Object.entries(w.src || {})) {
+				const a = (src[SRC[k] ? k : "other"] ||= [0, 0, 0]);
+				v.forEach((x, i) => (a[i] += x || 0));
+			}
+		const inv = [0, 1, 2].map(i => add(d.weeks, w => w.invited?.[i])),
+			H = d.hours.avg,
+			top = H.indexOf(Math.max(...H)),
+			peak = Math.max(...d.hours.seats);
+		const M = [...D]
+				.reverse()
+				.filter(x => x.ms?.load_ms || x.ms?.first_frame_ms)
+				.slice(0, 7),
+			sec = x => (x ? (x / 1000).toFixed(1) + "秒" : "—"),
+			Q = {};
+		for (const x of D) for (const [k, v] of Object.entries(x.quality || {})) Q[k] = (Q[k] || 0) + v;
+		const q = (Q.high || 0) + (Q.low || 0),
+			bad = Object.entries(FAIL)
+				.map(([k, x]) => [x, add(D, y => y.ev?.[k]?.[1])])
+				.filter(x => x[1]);
+		const E = Object.entries(DONE)
+			.map(([k, x]) => [x, add(D, y => y.ev?.[k]?.[0])])
+			.filter(x => x[1]);
+		const st = [0, 1].map(i => add(D, x => x.fb?.stars?.[i])),
+			rec = [0, 1].map(i => add(D, x => x.fb?.rec?.[i]));
+		$("p-nums").innerHTML =
+			`<div class="chips" role="group" aria-label="期間">${[14, 30, 90].map(n => `<button type="button" data-span="${n}" aria-pressed="${n === span}">${n}日</button>`).join("")}</div>
+<div class="card"><dl class="kv"><div><dt>みんなの人数</dt><dd>${d.users}<small>人</small></dd></div><div><dt>この7日に来た人</dt><dd>${d.week_active}<small>人</small></dd></div></dl></div>
+<div class="card"><h2>毎日の動き</h2><div class="chips">${Object.entries(METRIC)
+				.map(
+					([k, x]) =>
+						`<button type="button" data-metric="${k}" aria-pressed="${k === metric}">${x[0]}</button>`
+				)
+				.join("")}</div>${chart}
+${
+	D.length
+		? `<details><summary>表で見る</summary>${table(
+				["日", "新しい", "来た", "勉強", "時間"],
+				[...D].reverse().map(x => [md(x.day), x.new, x.active, x.studied, hours(x.minutes).join("")])
+			)}</details>`
+		: ""
+}</div>
+<div class="card"><h2>また来てくれたか</h2>${
+				W.length
+					? `<p class="note">その週にはじめた人のうち、あとの日にも来た人です。</p>${table(
+							["はじめた週", "人数", "次の日", "1週間後", "1か月後"],
+							W.map(w => [md(w.week), w.n, cell(w.d1, w.n), cell(w.d7, w.n), cell(w.d30, w.n)])
+						)}`
+					: none
+			}</div>
+<div class="card"><h2>どこでやめているか</h2>${F[0] ? `<p class="note">はじめの1週間に、そこまで進んだ人です。使い方の数字を送っている人だけの数です。${worst >= 0 ? `いちばん多くやめているのは「${STEPS[worst]}」のあとです（${lost[worst]}人）。` : ""}</p><ol class="steps">${F.map((v, i) => `<li><span>${STEPS[i]}</span><b>${v}人・${pct(v, F[0])}%</b><i style="--w:${pct(v, F[0])}%"></i></li>`).join("")}</ol>` : none}</div>
+<div class="card"><h2>どこから来たか</h2>${
+				Object.keys(src).length
+					? table(
+							["入口", "来た人", "最後までできた", "1週間後も来た"],
+							Object.entries(src)
+								.sort((a, b) => b[1][0] - a[1][0])
+								.map(([k, v]) => [SRC[k], ...v])
+						)
+					: none
+			}
+<h3>招待</h3><p>友だちの招待で来た人は${add(D, x => x.came)}人、そのうち25分以上勉強して数に入った人は${add(D, x => x.counted)}人です。${inv[0] ? `招待で来た人の${pct(inv[1], inv[0])}%が、最後まで1回できました。` : ""}</p></div>
+<div class="card"><h2>何時に勉強しているか</h2><p class="note">同じ時間に勉強している人の、平均の人数です（この28日）。${Math.max(...H) ? `いちばん多いのは${top}時台です。` : ""}${peak ? `席にいた人は、多いときで${peak}人でした。` : ""}</p>${bars(
+				"cHour",
+				H.map((v, i) => ({v, say: `${i}時台　${Math.round(v * 10) / 10}人`})),
+				"0時",
+				"23時",
+				"時間ごとの人数"
+			)}</div>
+<div class="card"><h2>アプリの調子</h2>${
+				M.length
+					? `<p class="note">開いてから使えるまでの時間です。「おそい人」は、10人のうちいちばんおそい1人くらいです。</p>${table(
+							["日", "ふつう", "おそい人", "はじめの絵"],
+							M.map(x => [
+								md(x.day),
+								sec(x.ms.load_ms?.p50),
+								sec(x.ms.load_ms?.p90),
+								sec(x.ms.first_frame_ms?.p50)
+							])
+						)}`
+					: none
+			}
+${q ? `<p>絵のきれいさ：「きれい」${pct(Q.high || 0, q)}%、「かるい」${pct(Q.low || 0, q)}%</p>` : ""}${bad.length ? `<h3>うまく動かなかった人（${span}日のあいだ、のべ）</h3><ul class="list">${bad.map(([k, v]) => `<li>${k} <b>${v}人</b></li>`).join("")}</ul>` : ""}
+${d.errs.length ? `<p>プログラムのまちがいが、14日で${d.errs.length}種類、${add(d.errs, x => x.n)}回ありました。</p><button type="button" data-copy="${esc(d.errs.map(x => [x.n + "回", x.users + "人", x.last, x.v, x.f + ":" + x.l, x.m].join(" / ")).join("\n"))}">作る人に知らせる文をコピー</button>` : ""}</div>
+<div class="card"><h2>使われているところ</h2>${E.length ? table(["したこと", "回数"], E) : none}${st[0] || rec[0] ? `<h3>感想の点</h3><p>${st[0] ? `星は平均${(st[1] / st[0]).toFixed(1)}（${st[0]}人）` : ""}${st[0] && rec[0] ? "、" : ""}${rec[0] ? `友だちにすすめたいは平均${(rec[1] / rec[0]).toFixed(1)}（10点まで、${rec[0]}人）` : ""}です。</p>` : ""}</div>
+${testers()}`;
+	}
+	/* only those who typed the number they got from the operator; no name */
+	function testers() {
+		const d = stats,
+			l = (d?.people || []).filter(p => p.tester);
+		if (!l.length) return "";
+		return `<div class="card"><h2>テストに参加している人</h2><p>14日間毎日来た人は${d.streak14}人です（目標10人）。いまのところ毎日来ている人は${d.on_track}人、今日来た人は${l.filter(p => p.today > 0 || p.last_day === (nums?.today || "")).length}人です。</p>
+${table(
+	["番号", "はじめの14日", "来た日", "合計", "最後"],
+	l.map(p => {
+		const has = new Set(p.days || []),
+			t0 = Date.parse(p.first_day + "T00:00:00Z");
+		return [
+			esc(p.tester),
+			`<span class="dots">${[...Array(14)].map((_, i) => `<i class="${has.has(new Date(t0 + i * 864e5).toISOString().slice(0, 10)) ? "on" : ""}"></i>`).join("")}</span>`,
+			`${p.d14}/${p.days_since}`,
+			hours(p.minutes).join(""),
+			md(p.last_day)
+		];
+	})
+)}</div>`;
+	}
+	$("p-nums").addEventListener("click", e => {
+		const b = e.target.closest("button");
+		if (!b) return;
+		if (b.dataset.span) {
+			span = +b.dataset.span;
+			drawNums();
+		}
+		if (b.dataset.metric) {
+			metric = b.dataset.metric;
+			paintNums();
+			$("p-nums").querySelector(`[data-metric=${metric}]`).focus();
+		}
+	});
+
+	/* ---------- news for the students ---------- */
+	let news = [],
+		edit = 0;
+	const jp = () =>
+		new Date(Date.now() + 5 * 36e5).toISOString().slice(0, 10); /* the day begins at 4 in the morning */
+	function paintNews() {
+		const n = news.find(x => x.id === edit);
+		$("p-news").innerHTML =
+			`<div class="card"><h2>${n ? "お知らせを直す" : "新しいお知らせ"}</h2><form id="nf"><label class="f" for="nt">1行の文（100文字まで）</label><input id="nt" maxlength="100" required autocomplete="off" value="${esc(n?.text || "")}">
+<label class="f" for="nd">出す日</label><input id="nd" type="date" required value="${esc(n?.day || jp())}"><label class="c"><input type="checkbox" id="nv"${n?.voice ? " checked" : ""}>感想から生まれた（「みんなの声でできたこと」のしるしがつきます）</label>
+<div class="row"><button class="main">${n ? "直す" : "出す"}</button>${n ? `<button type="button" data-n="cancel">やめる</button>` : ""}</div></form><p class="note" style="margin-top:12px">アプリの「その他」に出て、新しいしるしがつきます。先の日付にすると、その日に出ます。</p></div>
+${news.map(x => `<article class="card" data-id="${x.id}"><p><span class="note">${md(x.day)}${x.day > jp() ? "に出ます" : ""}</span>${x.voice ? ` <span class="tag">みんなの声でできたこと</span>` : ""}<br>${esc(x.text)}</p><div class="row"><button type="button" data-n="edit">直す</button><button type="button" class="link" data-n="ask">消す</button></div></article>`).join("") || `<div class="card"><p>お知らせは、まだありません。</p></div>`}`;
+	}
+	async function drawNews(a) {
+		if (!full()) return ($("p-news").innerHTML = NONE);
+		if (!$("p-news").children.length) $("p-news").innerHTML = WAIT;
+		const d = await rpc("admin_news", a || {});
+		if (!d?.news) {
+			a ? say("できませんでした。文と日付をたしかめてください。") : ($("p-news").innerHTML = FAILED);
+			return false;
+		}
+		news = d.news;
+		if (a) edit = 0;
+		else if ($("nt")?.value) return true;
+		paintNews();
+		return true;
+	}
+	$("p-news").addEventListener("submit", async e => {
+		e.preventDefault();
+		const a = {
+				p_act: edit ? "change" : "add",
+				p_text: $("nt").value.trim(),
+				p_day: $("nd").value,
+				p_voice: $("nv").checked,
+				...(edit ? {p_id: edit} : {})
+			},
+			was = edit;
+		e.submitter.disabled = true;
+		if (await drawNews(a)) say(was ? "直しました。" : "出しました。");
+		else e.submitter.disabled = false;
+	});
+	$("p-news").addEventListener("click", async e => {
+		const b = e.target.closest("[data-n]"),
+			id = +b?.closest("article")?.dataset.id,
+			a = b?.dataset.n;
+		if (!b) return;
+		if (a === "ask") {
+			b.parentNode.innerHTML = `<span>もとにはもどせません。</span><button type="button" class="stop" data-n="delete">消す</button><button type="button" data-n="cancel">やめる</button>`;
+		} else if (a === "delete") {
+			if (await drawNews({p_act: "delete", p_id: id})) say("消しました。");
+		} else {
+			edit = a === "edit" ? id : 0;
+			paintNews();
+			if (edit) {
+				scrollTo(0, 0);
+				$("nt").focus();
+			}
+		}
+	});
+
 	$("f").onsubmit = e => {
 		e.preventDefault();
 		pass = $("pass").value;
-		load();
+		stats = today = null;
+		if (pass) load();
 	};
-	$("reload").onclick = load;
-	if (pass || tok) load();
+	$("reload").onclick = () => load();
+	load();
 }
 </script>
 </body>

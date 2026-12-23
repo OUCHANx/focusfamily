@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-DxRAuNT31chcX071e1sgidlxC+C88Sh78WRq4Bam9JU=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-P2lzFSbSsMMpv1tP9LtfldA8tb1KKPqg1CcCeAkDlhw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co wss://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-DxRAuNT31chcX071e1sgidlxC+C88Sh78WRq4Bam9JU=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-zvYojh/NXI+Vl0X0YgiK4UmWd+bvYmRFf4sJBUKF40E='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co wss://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -6806,6 +6806,63 @@ body:has(#travel:not([hidden])) .over{
 	width:36px;
 	height:36px
 }
+/* news from the operator: one line on top of the sheet, the whole list opens with a tap */
+.newsc{
+	position:relative;
+	display:flex;
+	align-items:center;
+	gap:var(--space-2);
+	width:100%;
+	min-height:var(--hit);
+	margin:0 0 var(--space-3);
+	padding:var(--space-1) var(--space-3);
+	border:2px solid var(--edge);
+	border-radius:var(--r-m);
+	background:var(--card);
+	color:var(--ink);
+	font:inherit;
+	font-size:var(--fs-2);
+	text-align:left;
+	cursor:pointer
+}
+.newsc[hidden]{
+	display:none
+}
+.newsc b{
+	flex:none
+}
+.newsc span{
+	flex:1;
+	overflow:hidden;
+	text-overflow:ellipsis;
+	white-space:nowrap
+}
+.newsc .dot{
+	flex:none;
+	width:12px;
+	height:12px;
+	border-radius:50%;
+	background:var(--danger)
+}
+.newsl{
+	list-style:none;
+	margin:0 0 var(--space-4);
+	padding:0
+}
+.newsl li{
+	padding:var(--space-3) 0;
+	border-bottom:1px solid var(--line)
+}
+.newsl small{
+	display:block;
+	font-size:var(--fs-2);
+	color:var(--soft)
+}
+#fbKind button[aria-pressed=true]{
+	border:2.5px solid var(--ink);
+	background:var(--card);
+	color:var(--ink)
+}
 /* a phone on its side: the group names stand beside their tiles, so that all three groups fit above the bar */
 @media (max-height:499.98px){
 	.drawer{
@@ -6821,6 +6878,10 @@ body:has(#travel:not([hidden])) .over{
 		display:none
 	}
 	.drawer h2{
+		margin:0
+	}
+	.newsc{
+		grid-column:1/-1;
 		margin:0
 	}
 	.more button{
@@ -8255,6 +8316,7 @@ body.dim :is(.stage>:not(canvas),.over,#toast,#hint){
 <dialog id="fb" aria-labelledby="fbT">
  <form method="dialog" id="fbForm">
   <h2 id="fbT" data-i="fbTitle">Focusfamilyの感想</h2>
+  <div class="chips" id="fbKind" role="group" aria-labelledby="fbT"></div>
   <p class="f" data-i="fbQ1">使ってみて、どうでしたか？</p>
   <div class="stars" id="fbStars" role="group"></div>
   <p class="f" data-i="fbQ2">友だちにすすめたいと思いますか？（0＝思わない、10＝とても思う）</p>
@@ -8262,7 +8324,7 @@ body.dim :is(.stage>:not(canvas),.over,#toast,#hint){
   <div class="npsl"><span>0</span><span>10</span></div>
   <label class="f" for="fbBody" data-i="fbQ3">よかったところ・困ったところ・ほしい機能（自由に）</label>
   <textarea id="fbBody" maxlength="1000" style="font-family:inherit;font-size:16px"></textarea>
-  <p class="note" data-i="fbNoName">ニックネームはつけずに運営に送ります。本名や連絡先は書かないでください。</p>
+  <p class="note" data-i="fbNoName">名前・学校・連絡先は書かないでください。ニックネームはつけずに運営に送ります。</p>
   <p class="msg" id="fbMsg" aria-live="polite"></p>
   <div class="acts"><button type="button" class="btn main" id="fbSend" data-i="fbSend">送る</button><button type="button" class="btn" id="fbClose" data-i="fbClose">閉じる</button></div>
  </form>
@@ -8271,6 +8333,7 @@ body.dim :is(.stage>:not(canvas),.over,#toast,#hint){
  <nav class="menu" id="menu" aria-label="メニュー"><button type="button" id="m-town"><span data-ic="places"></span><b data-i="nvTown">町</b></button><button type="button" id="m-log"><span data-ic="chart"></span><b data-i="navLog">きろく</b></button><button type="button" class="go" id="m-go"><i id="goS"></i><b id="goT">はじめる</b></button><button type="button" id="b-friends" aria-expanded="false" aria-controls="friends"><span data-ic="friends"></span><b data-i="frTitle">友だち</b><i class="dot" id="frDot" hidden></i></button><button type="button" id="b-info" aria-expanded="false" aria-controls="drawer"><span data-ic="more"></span><b data-i="mnMore">その他</b><i class="dot" id="qDot" hidden></i></button></nav>
  <section class="places fr sheetp" id="friends" aria-label="友だちとグループ" hidden></section>
  <section class="drawer sheetp" id="drawer" aria-label="その他" hidden>
+  <button type="button" class="newsc" id="newsC" hidden><b data-i="nwT">お知らせ</b><span id="newsL"></span><i class="dot" id="newsDot" hidden></i></button>
   <h2 data-i="nvYours">あなたの町</h2>
   <div class="more"><button type="button" data-go="home"><span data-ic="home"></span><b data-i="mapMy">マイホーム</b></button><button type="button" data-go="closet"><span data-ic="person"></span><b data-i="nvCloset">クローゼット</b></button><button type="button" data-go="store"><span data-ic="store"></span><b data-i="mnStore">ストア</b></button><button type="button" data-go="quest"><span data-ic="quest"></span><b data-i="mnQuest">クエスト</b><i class="dot" id="qDot2" hidden></i></button><button type="button" data-go="#story"><span data-ic="book"></span><b data-i="navStory">物語</b></button></div>
   <h2 data-i="nvStudy">勉強</h2>
@@ -8469,7 +8532,7 @@ const I18N = {
 		fbQ1: "使ってみて、どうでしたか？",
 		fbQ2: "友だちにすすめたいと思いますか？（0＝思わない、10＝とても思う）",
 		fbQ3: "よかったところ・困ったところ・ほしい機能（自由に）",
-		fbNoName: "ニックネームはつけずに運営に送ります。本名や連絡先は書かないでください。",
+		fbNoName: "名前・学校・連絡先は書かないでください。ニックネームはつけずに運営に送ります。",
 		fbSend: "送る",
 		fbClose: "閉じる",
 		fbNeed: "星か文章のどちらかを入れてください。",
@@ -10135,7 +10198,9 @@ const STORE_PRE = "focusfamily.v1.",
 	STORE_BIG = new Set(["prefs", "sessions", "mycity", "days"]),
 	/* can be made again or belongs to this moment on this device: never in a backup */
 	STORE_TEMP = new Set(
-		"evq fbq outbox blockq chatsrv slow3d tab gen undo test invite ginvite inviter inapp errn err0".split(" ")
+		"evq fbq outbox blockq chatsrv slow3d tab gen undo test invite ginvite inviter inapp errn err0 news".split(
+			" "
+		)
 	);
 /* the readable part of a damaged save: whole rows of a list, or an object up to the last complete entry */
 function salvage(raw, list) {
@@ -10306,7 +10371,11 @@ const store = {
 			return true;
 		}
 		this.mem[k] = raw;
-		if (!STORE_TEMP.has(k)) Saver.fail();
+		if (!STORE_TEMP.has(k)) {
+			Saver.fail();
+			/* later: this can happen before the rest of the program is there */
+			setTimeout(() => track1("save_fail"));
+		}
 		return false;
 	},
 	retry() {
@@ -11168,6 +11237,75 @@ const track = (name, props = {}) => {
 	store.set("evq", q); /* Presence sends them once a minute */
 };
 
+/* counted once per visit of the page, whatever happens how often */
+const counted = new Set();
+const track1 = (name, props) => {
+	if (counted.has(name)) return;
+	counted.add(name);
+	track(name, props);
+};
+/* one-line news of the operator (schema14.sql): a line on top of その他 with a dot while something is unread. Without a connection the last known ones, on an older database nothing */
+const News = {
+	at: -1e9,
+	list: () => store.get("news", []),
+	fresh() {
+		const seen = store.get("newsSeen", []);
+		return this.list().some(x => !seen.includes(x.id));
+	},
+	day: x => t("nwDay", {m: +x.day.slice(5, 7), d: +x.day.slice(8, 10)}),
+	async get() {
+		if (!Presence.online || performance.now() - this.at < 18e5) return;
+		this.at = performance.now();
+		try {
+			const {data, error} = await Presence.sb.rpc("news");
+			if (error || !Array.isArray(data)) return;
+			store.set("news", data);
+			/* whoever is new here has missed nothing */
+			if (!store.get("newsSeen", null)) store.set("newsSeen", sessions.length ? [] : data.map(x => x.id));
+			this.draw();
+		} catch (e) {}
+	},
+	line() {
+		const x = this.list()[0];
+		$("newsC").hidden = !x;
+		if (x) $("newsL").textContent = this.day(x) + "　" + x.text;
+		$("newsDot").hidden = !this.fresh();
+	},
+	draw() {
+		this.line();
+		updateMenu();
+	},
+	open() {
+		let d = $("newsD");
+		if (!d) {
+			d = document.createElement("dialog");
+			d.id = "newsD";
+			d.className = "sheet";
+			d.setAttribute("aria-labelledby", "newsT");
+			d.innerHTML = `<div class="sh"><h2 id="newsT" tabindex="-1" autofocus>${esc(t("nwT"))}</h2><button type="button" class="close" aria-label="閉じる">✕</button></div><ul class="newsl"></ul><button type="button" class="btn">${esc(t("fbBtn"))}</button>`;
+			document.body.append(d);
+			d.querySelector(".close").onclick = () => d.close();
+			d.querySelector(".btn").onclick = () => {
+				d.close();
+				openFb("news");
+			};
+		}
+		d.querySelector("ul").innerHTML = this.list()
+			.map(
+				x =>
+					`<li><small>${esc(this.day(x))}${x.voice ? "・" + esc(t("nwVoice")) : ""}</small>${esc(x.text)}</li>`
+			)
+			.join("");
+		d.showModal();
+		store.set(
+			"newsSeen",
+			this.list().map(x => x.id)
+		);
+		this.draw();
+	}
+};
+/* the first session that ran to its end (a stopwatch: 25 minutes); whoever has records already has done it */
+if (P.fin1 == null) P.fin1 = sessions.length > 0;
 /* faults of the program: at most 5 a day, each once; nothing when 「使い方のデータを送る」 is off (track) */
 const sendErr = o => {
 	const d = dayKey(now());
@@ -11802,6 +11940,11 @@ function finish(complete, o = {}) {
 	changed();
 	if (curView === "log") renderLog();
 	track("finish", {min: m, complete: !!complete});
+	if (!P.fin1 && (complete || m >= 25)) {
+		P.fin1 = true;
+		saveP();
+		track("first_finish", {min: m});
+	}
 	renderAsk();
 	if (complete || o.sig) endSignal("focus", m);
 	return m;
@@ -13303,7 +13446,10 @@ const Presence = {
 				Chat.render();
 				changed();
 			}
-			if (first) Friends.ready ? Friends.refresh() : Friends.init();
+			if (first) {
+				Friends.ready ? Friends.refresh() : Friends.init();
+				News.get();
+			}
 		} catch (e) {
 			this.bad(e);
 		} finally {
@@ -13340,6 +13486,7 @@ const Presence = {
 		if (full) this.waitMs = 60e3 * (1 + Math.random());
 		if (!this.lost && !full && !e?.offline && this.lastAt > 0 && this.fails < 2 && navigator.onLine) return;
 		if (!this.lost) {
+			if (navigator.onLine && !e?.offline) track1("online_fail", {code: e?.status || 0});
 			this.lost = true;
 			this.lostAt = now();
 			/* nobody can be counted from here now */
@@ -13798,12 +13945,12 @@ const Presence = {
 				}
 				if (!error) store.set("evq", store.get("evq", []).slice(ev.length));
 			}
-			/* an earlier version kept the nickname with the words */
-			const fq = store.get("fbq", []).map(({name, ...row}) => row);
-			if (fq.length) {
-				const {error} = await this.sb.from("feedback").insert(fq);
-				if (!error) store.set("fbq", store.get("fbq", []).slice(fq.length));
+			let n = 0;
+			for (const row of store.get("fbq", [])) {
+				if (!(await sendFb(row))) break;
+				n++;
 			}
+			if (n) store.set("fbq", store.get("fbq", []).slice(n));
 			await this.flushSessions();
 		} finally {
 			this.flushing = false;
@@ -14196,6 +14343,9 @@ function sit(i, any, auto) {
 	const solo = P.solo && SEATS[i].nb.every(j => !occ[j] || occ[j].kind === "sample");
 	/* sit down here at once; Presence claims the seat in the background and moves us to the next free one if somebody was faster */
 	if (P.seat !== i || Presence.away) {
+		/* the quick start goes straight to a seat, without the door */
+		track1("enter_room", {map: P.map});
+		track1("sit", {map: P.map});
 		P.seat = i;
 		P.solo = solo;
 		Presence.seat(auto);
@@ -15971,6 +16121,7 @@ $("chatP").addEventListener("click", async e => {
 	if (T.closest("[data-ch=on]")) {
 		P.chatOff = false;
 		saveP();
+		track("chat_on");
 		Chat.render();
 		Chat.poll();
 		return;
@@ -15978,6 +16129,7 @@ $("chatP").addEventListener("click", async e => {
 	if (T.closest("[data-ch=age]")) {
 		P.birth = `${$("chY").value}-${String($("chM").value).padStart(2, "0")}`;
 		saveP();
+		track("chat_on");
 		Chat.render();
 		Chat.poll();
 		return;
@@ -16029,12 +16181,14 @@ const Invite = {
 		if (navigator.share)
 			try {
 				await navigator.share({title: "Focusfamily", text, url});
+				track("invite_share", {to: /[?&]g=/.test(url) ? "group" : "friend"});
 				return true;
 			} catch (e) {
 				if (e.name === "AbortError") return false;
 			}
 		try {
 			await navigator.clipboard.writeText(text + "\n" + url);
+			track("invite_share", {to: /[?&]g=/.test(url) ? "group" : "friend"});
 			msg(done);
 			return true;
 		} catch (e) {
@@ -16055,7 +16209,7 @@ const Invite = {
 		if (h.firstChild) return;
 		try {
 			const {qrSVG} = await import("./js/qr.js");
-			h.innerHTML = qrSVG(d.dataset.u, t("invQrAria"));
+			h.innerHTML = qrSVG(d.dataset.u + "&s=qr", t("invQrAria"));
 			h.hidden = h.nextElementSibling.hidden = false;
 			d.querySelector(".qrno").hidden = true;
 		} catch (e) {
@@ -16147,6 +16301,7 @@ const Friends = {
 				MC.akari += 30;
 				saveMC();
 				renderAkari();
+				track("invite_claimed");
 				this.offerH = inv;
 			}
 			if (r === "ok" || r === "already") store.set("inviter", {h: inv, at: Date.now()});
@@ -16521,6 +16676,7 @@ const Friends = {
 		}
 		if (a === "pljoin" || a === "plleave") {
 			await this.rpc("join_plan", {p_id: +b.dataset.p, p_join: a === "pljoin"});
+			if (a === "pljoin") track("plan_join", {of: "friend"});
 			this.extras();
 			return;
 		}
@@ -16683,6 +16839,7 @@ const Groups = {
 	async join(id, code) {
 		const r = (await this.rpc("join_group", {p_id: id, p_code: code})).data;
 		if (r === "ok" || r === "already") {
+			if (r === "ok") track("group_join", {by: code ? "code" : "list"});
 			await this.refresh();
 			const g = code ? this.list.find(x => x.code === code.toUpperCase()) : this.list.find(x => x.id === id);
 			msg(r === "ok" ? "gr_joined" : "gr_already");
@@ -16800,6 +16957,7 @@ const Groups = {
 		}
 		if (a === "gpjoin" || a === "gpleave") {
 			await this.rpc("join_group_plan", {p_id: +b.dataset.p, p_join: a === "gpjoin"});
+			if (a === "gpjoin") track("plan_join", {of: "group"});
 			await this.refresh();
 			return;
 		}
@@ -16997,6 +17155,7 @@ const InApp = {
 			g = store.get("ginvite", "");
 		if (f) q.set("f", f);
 		if (g) q.set("g", g);
+		if (P.src && P.src !== "other") q.set("s", P.src);
 		if (curView === "exam") q.set("go", "exam-" + hbType);
 		return location.origin + location.pathname + (q.size ? "?" + q : "");
 	},
@@ -17049,6 +17208,17 @@ if (new URLSearchParams(location.search).has("openExternalBrowser")) {
 /* a link can carry a friend and a group: both are read before the address is cleaned. ?go=exam-ct, exam-teiki or exam-moshi (the pages kyotsu-test/, teiki-test/ and moshi/)
    opens 本番モード with that timetable; a session that is still running stays on screen instead */
 let goExam = "";
+/* where a new student comes from: the tag ?s= of the link, else the app or the site around it. One word, once per device, and only with 「使い方の数字を送る」 on (track) */
+if (!P.src) {
+	const s = new URLSearchParams(location.search).get("s") || "",
+		from = (/^https:\/\/([^/]+)/.exec(document.referrer) || [])[1] || "";
+	P.src = /^(line|x|ig|qr|card|home)$/.test(s)
+		? s
+		: {line: "line", x: "x", instagram: "ig"}[InApp.kind] ||
+			(from === "t.co" ? "x" : /(^|\.)instagram\.com$/.test(from) ? "ig" : "other");
+	saveP();
+	if (!P.avatar && !sessions.length) track("source", {s: P.src});
+}
 {
 	const q = new URLSearchParams(location.search),
 		g = q.get("g") || "",
@@ -17058,7 +17228,7 @@ let goExam = "";
 	if (okG) store.set("ginvite", g.toUpperCase());
 	if (okF) store.set("invite", f.replace(/^@/, "").toLowerCase());
 	if (S.phase === "idle") goExam = /^exam-(ct|teiki|moshi)$/.exec(q.get("go"))?.[1] || "";
-	if (okG || okF || q.has("go"))
+	if (okG || okF || q.has("go") || q.has("s"))
 		history.replaceState(null, "", location.pathname + (goExam ? "#exam" : location.hash));
 }
 /* ---------- My Home desk, the right-side menu and the calendar ---------- */
@@ -17078,7 +17248,7 @@ function updateMenu() {
 	renderAkari();
 	/* until the first finished session: no store, no counters, no dot. The first reward says that they are open now */
 	$("drawer").querySelector("[data-go=store]").hidden = !sessions.length;
-	$("qDot").hidden = $("qDot2").hidden = !(() => {
+	const quest = (() => {
 		/* never while somebody is focusing */
 		if (Toast.busy()) return false;
 		try {
@@ -17087,6 +17257,8 @@ function updateMenu() {
 			return false;
 		}
 	})();
+	$("qDot2").hidden = !quest;
+	$("qDot").hidden = !quest && (Toast.busy() || !News.fresh());
 	Bar.draw();
 }
 /* ---------- the one bottom bar: 町 / きろく / はじめる / 友だち / その他, the same on the 3D town, in every room and on every page ----------
@@ -17318,6 +17490,7 @@ $("b-info").onclick = () => {
 		if (!$("bcard").hidden) closeCard();
 	}
 	$("drawer").hidden = !v;
+	if (v) News.get();
 };
 $("drawer").addEventListener("click", e => {
 	const b = e.target.closest("[data-go]");
@@ -19100,6 +19273,7 @@ const partGroup = load => {
 			},
 			e => {
 				console.warn("3d", e);
+				if (navigator.onLine) track1("asset_fail", {why: "3d"});
 				p = null;
 				return null;
 			}
@@ -19275,6 +19449,7 @@ async function switchMap(id) {
 		return;
 	}
 	const sitNow = () => {
+		track1("enter_room", {map: id});
 		if (quickAfter) {
 			quickAfter = false;
 			setTimeout(() => {
@@ -19366,6 +19541,7 @@ const No3D = {
 	home: null,
 	show(why) {
 		this.why = why;
+		if (why !== "net" || navigator.onLine) track1(why === "net" ? "asset_fail" : "gl_fail", {why});
 		if ($("loading")) $("loading").hidden = true;
 		let c = $("no3d");
 		if (!c) {
@@ -19899,9 +20075,14 @@ if (location.search.includes("ff-test"))
 	};
 /* how long the first town and the first room of a visit took to build on this phone (no other data): the only way to see real devices */
 const seen3D = new Set();
+let beenHidden = document.hidden;
+document.addEventListener("visibilitychange", () => (beenHidden = true), {once: true});
 const track3D = ms => {
 	const scene = P.city ? "town" : P.mine ? "home" : "room";
 	if (seen3D.has(scene)) return;
+	/* the first picture of the visit, counted from the tap on the link; not when the page stood in the background meanwhile */
+	if (!seen3D.size && !beenHidden) track("first_frame_ms", {ms: Math.round(performance.now() / 100) * 100});
+	track1("quality", {q: Quality.low() ? "low" : "high"});
 	seen3D.add(scene);
 	track("load3d", {scene, ms: Math.round(ms / 100) * 100, light: Quality.low()});
 };
@@ -30178,6 +30359,7 @@ const Week = {
 	},
 	/* iPhones keep a picture in the photos only through their own sheet; elsewhere it is an ordinary download */
 	async save() {
+		track("share_card", {of: "week"});
 		const {blob, name, url} = this.pic,
 			f = new File([blob], name, {type: "image/png"});
 		if (/iPhone|iPad|iPod/.test(navigator.userAgent) && navigator.canShare?.({files: [f]})) {
@@ -31119,6 +31301,7 @@ function openBook(ch) {
 	bookPg = 0;
 	drawBook();
 	P.read = P.read || {};
+	if (!P.read[ch]) track("story_read", {n: ch});
 	P.read[ch] = 1;
 	saveP();
 	try {
@@ -31220,11 +31403,49 @@ function renderTomoru() {
 new MutationObserver(renderTomoru).observe($("msg"), {childList: true, characterData: true, subtree: true});
 
 /* ================= feedback, onboarding, gentle asks ================= */
+Object.assign(I18N.ja, {
+	fbTrouble: "こまった",
+	fbWish: "ほしい",
+	fbHappy: "うれしい",
+	fbLimit: "感想は1日に5回までです。つづきは、あした送ってください。",
+	nwT: "お知らせ",
+	nwVoice: "みんなの声でできたこと",
+	nwNone: "お知らせは、まだありません。",
+	nwDay: "{m}月{d}日"
+});
+$("newsC").onclick = () => {
+	Bar.shut();
+	News.open();
+};
+/* the line only: the bar draws itself when the page is ready */
+News.line();
+/* the answer of the server: ok, limit (five a day), care (nothing was kept), invalid; "" when it was not reached. Before schema14.sql it is a row without kind and device */
+async function sendFb({name, kind = "", device = "", ...row}) {
+	try {
+		const {data, error} = await Presence.sb.rpc("send_feedback", {
+			p_kind: kind,
+			p_device: device,
+			p_body: row.body,
+			p_rating: row.rating,
+			p_recommend: row.recommend,
+			p_trigger: row.trigger,
+			p_tester: row.tester
+		});
+		if (!error) return data === "not_signed_in" ? "" : data;
+		if (error.code !== "PGRST202") return "";
+		return (await Presence.sb.from("feedback").insert(row)).error ? "" : "ok";
+	} catch (e) {
+		return "";
+	}
+}
+const FB_KINDS = {trouble: "fbTrouble", wish: "fbWish", happy: "fbHappy"};
 let fbR = 0,
+	fbK = "",
 	fbN = -1,
 	fbTrig = "manual";
 function openFb(trig) {
 	fbTrig = trig;
+	fbK = "";
 	fbR = 0;
 	fbN = -1;
 	$("fbBody").value = "";
@@ -31238,6 +31459,9 @@ function openFb(trig) {
 	}
 }
 function drawFb() {
+	$("fbKind").innerHTML = Object.entries(FB_KINDS)
+		.map(([k, x]) => `<button type="button" data-k="${k}" aria-pressed="${k === fbK}">${esc(t(x))}</button>`)
+		.join("");
 	$("fbStars").innerHTML = [1, 2, 3, 4, 5]
 		.map(n => `<button type="button" data-r="${n}" aria-pressed="${n <= fbR}" aria-label="${n}">★</button>`)
 		.join("");
@@ -31245,6 +31469,13 @@ function drawFb() {
 		.map(n => `<button type="button" data-n="${n}" aria-pressed="${n === fbN}">${n}</button>`)
 		.join("");
 }
+$("fbKind").onclick = e => {
+	const b = e.target.closest("button");
+	if (!b) return;
+	fbK = fbK === b.dataset.k ? "" : b.dataset.k;
+	drawFb();
+	$("fbKind").querySelector(`[data-k=${b.dataset.k}]`).focus();
+};
 $("fbStars").onclick = e => {
 	const b = e.target.closest("button");
 	if (b) {
@@ -31266,19 +31497,31 @@ $("fbSend").onclick = async () => {
 		$("fbMsg").textContent = t("fbNeed");
 		return;
 	}
+	/* such words never leave the device; the kind card comes instead */
+	if (careTalk(body)) {
+		$("fb").close?.();
+		return openCare("careFb");
+	}
 	const row = {
 		tester: P.tester || "",
+		kind: fbK,
+		device: {パソコン: "pc", タブレット: "tablet"}[DEV] || "phone",
 		rating: fbR || null,
 		recommend: fbN >= 0 ? fbN : null,
 		body,
 		trigger: fbTrig
 	};
-	if (careTalk(body)) setTimeout(openCare, 2000, "careFb");
 	if (Presence.online && navigator.onLine) {
-		const {error} = await Presence.sb.from("feedback").insert(row);
-		if (!error) {
-			$("fbMsg").textContent = t("fbThanks");
-			setTimeout(() => $("fb").close?.(), 1400);
+		$("fbSend").disabled = true;
+		const r = await sendFb(row);
+		$("fbSend").disabled = false;
+		if (r === "care") {
+			$("fb").close?.();
+			return openCare("careFb");
+		}
+		if (r) {
+			$("fbMsg").textContent = t(r === "ok" ? "fbThanks" : r === "limit" ? "fbLimit" : "fbNeed");
+			if (r === "ok") setTimeout(() => $("fb").close?.(), 1400);
 			return;
 		}
 	}
@@ -31930,6 +32173,7 @@ $("cc").addEventListener("cancel", e => {
 	if (!P.avatar) e.preventDefault();
 });
 $("ccOk").onclick = async () => {
+	if (!P.avatar) track("creator_done");
 	P.avatar = ccV2();
 	P.color = ccCol;
 	/* looked at before the name is used anywhere: hello() below stores it on the server */
@@ -32377,6 +32621,7 @@ track("open", {
 	app: Install.on ? 1 : 0,
 	...(InApp.kind ? {inapp: InApp.kind} : {})
 });
+if (!beenHidden) track("load_ms", {ms: Math.round(performance.now() / 100) * 100});
 /* first visit: the character on the card appears before the town is built behind it (4 s at most, for a card without 3D) */
 let started3D = !!P.avatar;
 (P.avatar ? Promise.resolve() : Promise.race([ccPainted, new Promise(r => setTimeout(r, 4000))])).then(() => {

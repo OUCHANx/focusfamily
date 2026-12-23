@@ -81,7 +81,7 @@ export function freezeInit({scene, look, looks, sessions}) {
 	}
 	const L = (k, v) => localStorage.setItem("focusfamily.v1." + k, JSON.stringify(v));
 	const kind = scene.split("-")[0], seat = scene.endsWith("-seat");
-	L("prefs", {nick: "テスト", onboarded: true, hintN: 9, closetOpen: true, firstDay: "2026-12-01", avatar: look, city: true, map: "grand", seat: -1});
+	L("prefs", {nick: "テスト", q: "high", onboarded: true, hintN: 9, closetOpen: true, firstDay: "2026-12-01", avatar: look, city: true, map: "grand", seat: -1});
 	L("cam", "wide");
 	if (sessions) L("sessions", [{id: "o", start: T0 - 9e8, end: T0 - 9e8 + 6e4, min: 2000, subj: "", subjName: "", cat: "other", memo: "", mode: 0, pauses: 0}]);
 	const it = [["sofa", 7, 3], ["rug", 7, 5], ["lowtable", 7, 7], ["armchair", 10, 4], ["floorlamp", 10, 2], ["cactus", 11, 7], ["shelf", 13, 3], ["frame", 12, 7], ["bed", 14, 6], ["ctable", 4, 10], ["crate", 6, 10], ["bench", 8, 10], ["lamp", 11, 10], ["bush", 13, 10], ["hydrant", 15, 10], ["watertower", 16, 3], ["house", 3, 5], ["cafe", 19, 6], ["clock", 19, 10]];
@@ -112,7 +112,7 @@ export async function shoot(b, url, scene, out) {
 		if (kind === "cl") { $("m-store").click(); await W(300); document.querySelector('[data-st="closet"]').click(); }
 	}, {kind, n, seat: scene.endsWith("-seat")});
 	await wait(phone ? 2500 : 900);
-	await p.evaluate(() => { window.__jump(); window.__app.Map3D.update?.(); });
+	await p.evaluate(() => { window.__jump(); window.__app.Map3D.shade?.(); window.__app.Map3D.update?.(); });
 	await wait(1800);
 	await p.addStyleTag({content: "body *{visibility:hidden!important}" + (phone ? "canvas.ccp3{visibility:visible!important}" : "#stage canvas{visibility:visible!important}")});
 	/* the first frames after the jump also draw the shadows anew; the ones after the reset do not */

@@ -10797,7 +10797,8 @@ const Presence = {
 			own = inRoom && seat >= 0 && seat === this.seat0,
 			st = own ? this.state() : {},
 			solo = own ? !!P.solo : null,
-			from = performance.now();
+			from = performance.now(),
+			satN = this.satN;
 		/* in the town the numbers matter; gifts and requests every second time */
 		if (!inRoom && performance.now() - this.tickAt < 110e3 && this.offset != null) {
 			if (!map) this.drop();
@@ -10826,7 +10827,8 @@ const Presence = {
 			this.offset = off;
 		} else this.offset = 0;
 		if (!a.old) Friends.news(a);
-		if (this.want() !== map) return true;
+		if (this.want() !== map || satN !== this.satN)
+			return true; /* the student has sat down meanwhile: this answer is about the time before */
 		if (!inRoom) {
 			this.drop();
 			return false;
@@ -10965,7 +10967,9 @@ const Presence = {
 	},
 	/* ---------- called by the rest of the app: this screen first, the server afterwards ---------- */
 	auto: false,
+	satN: 0,
 	seat(auto) {
+		this.satN++;
 		this.auto = !!auto;
 		this.away = false;
 		this.limited = 0;

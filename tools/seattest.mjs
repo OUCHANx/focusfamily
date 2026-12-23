@@ -43,7 +43,7 @@ if(!NEW)await B.evaluate(()=>__t.Friends.refresh());
 await ok('friend request: the dot shows with the next call',!!await until(()=>B.evaluate(()=>!document.getElementById('frDot').hidden),30e3));
 const ha=await A.evaluate(()=>__t.Friends.handle);await B.evaluate(async h=>{await __t.Presence.call('respond_friend',{p_handle:h,p_accept:true});await __t.Friends.refresh()},ha);await A.evaluate(()=>__t.Friends.refresh());
 const lamps=await A.evaluate(()=>__t.MC.akari);
-await A.evaluate(()=>{__t.sit(3);__t.S.mode=50;__t.start()});
+await A.evaluate(()=>{__t.sit(3,true);__t.S.mode=50;__t.start()});
 await ok('sitting and starting are shown at once',await A.evaluate(()=>__t.P.seat===3&&__t.S.phase==='focus'));
 const f1=await until(async()=>{const x=await seen(B,'あお');return x?.phase==='focus'&&x},70e3);await ok('B sees A focusing',!!f1&&f1.seat===3,JSON.stringify(f1));
 await ok('no permanent id of others in the page',!NEW||await B.evaluate(()=>[...__t.Presence.peers.values()].every(p=>/^[0-9a-f]{12}$/.test(p.id))));
@@ -75,7 +75,7 @@ await ok('the record is uploaded',!!await until(()=>A.evaluate(()=>JSON.parse(lo
 await B.evaluate(()=>{__t.leave();__t.msgs.length=0});await W(1500);
 const g=await ghost(),room=await A.evaluate(()=>__t.Presence.room),n=+room.split('-')[1];
 let g1;if(NEW)g1=await g.call('enter_room',{p_map:'grand',p_n:n,p_seat:12,p_name:'なつ七',p_color:'#aa5500'});else{await g.call('join_room_n',{p_map:'grand',p_n:n});g1={seat:12,r:await g.call('claim_seat',{p_room:room,p_seat:12,p_solo:false,p_name:'なつ七',p_color:'#aa5500'})}}
-const t0=Date.now();/* B has not read the room since */await B.evaluate(()=>{__t.Presence.peers.delete(12);__t.sit(12)});const quick=await B.evaluate(()=>__t.P.seat);
+const t0=Date.now();/* B has not read the room since */await B.evaluate(()=>{__t.Presence.peers.delete(12);__t.sit(12,true)});const quick=await B.evaluate(()=>__t.P.seat);
 const mv=await until(()=>B.evaluate(()=>__t.P.seat>=0&&__t.P.seat!==12&&__t.Presence.seat0===__t.P.seat&&__t.P.seat),10e3);await ok('taken seat: moved to the next free one',g1.seat===12&&quick===12&&!!mv,`first ${quick}, then ${mv}, ${Date.now()-t0} ms`);await ok('… with one line',await said(B,'空いている席に移りました'));
 
 /* … between strangers only stamps */
@@ -92,11 +92,11 @@ if(NEW){const e=await B.evaluate(async()=>{const X=__t.Presence,p=[...X.peers.va
 await B.evaluate(()=>__t.goPlace('city').catch(()=>{}));const cnt=await until(()=>B.evaluate(()=>__t.Presence.cnt.grand),15e3);await ok('town: people counted per place',cnt>=2,cnt);
 await ok('town: an idle seat is given back',!!await until(()=>B.evaluate(()=>__t.Presence.seat0<0),10e3));
 
-/* the same account on a second screen */
-if(NEW){const A2=await user('localhost','あお',{},{ctx:A.context(),quick:1});await online(A2);/* right after a round of the first screen: it must not take its seat back in the second between standing up and sitting down */await A.evaluate(async()=>{const X=__t.Presence;while(X.busy||X.dueAt)await new Promise(r=>setTimeout(r,20));await X.step()});await A2.evaluate(()=>__t.leave());await W(800);await A2.evaluate(()=>{__t.sit(20)});
+/* the same account on a second screen (sit(n, true): a sample person may be shown on that chair) */
+if(NEW){const A2=await user('localhost','あお',{},{ctx:A.context(),quick:1});await online(A2);/* right after a round of the first screen: it must not take its seat back in the second between standing up and sitting down */await A.evaluate(async()=>{const X=__t.Presence;while(X.busy||X.dueAt)await new Promise(r=>setTimeout(r,20));await X.step()});await A2.evaluate(()=>__t.leave());await W(800);await A2.evaluate(()=>{__t.sit(20,true)});
   const aw=await until(()=>A.evaluate(()=>__t.Presence.away),75e3);await ok('second screen: the first one steps back and says so',!!aw&&await said(A,'べつの画面'));
   await W(3000);await ok('… and does not fight for the seat',await A2.evaluate(()=>!__t.Presence.away&&__t.Presence.seat0===20));await A2.close();
-  await A.evaluate(()=>{__t.sit(3)});await ok('a tap brings the first screen back',!!await until(()=>A.evaluate(()=>!__t.Presence.away&&__t.Presence.seat0===3),10e3))}
+  await A.evaluate(()=>{__t.sit(3,true)});await ok('a tap brings the first screen back',!!await until(()=>A.evaluate(()=>!__t.Presence.away&&__t.Presence.seat0===3),10e3))}
 
 /* the server is away */
 await mock_('net?mode=down').catch(()=>{});await A.evaluate(()=>{__t.finish(false);__t.start();__t.msgs.length=0});

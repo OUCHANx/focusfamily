@@ -205,6 +205,7 @@ for (const size of sizes) {
 		/* h: the character */
 		await more("closet");
 		await look("closet");
+		await p.evaluate(() => document.querySelector("#shop [data-cc]").scrollIntoView({block: "center"}));
 		await v.tap("#shop [data-cc]");
 		await v.until(() => document.querySelector("#cc").open, null, 8000, "the creator");
 		await wait(1200);

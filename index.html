@@ -6860,6 +6860,13 @@ body:has(.over>.sheetp:not([hidden]):not(.docked)) .sessbar,.stage:has(:is(#plac
 	box-shadow:0 3px 0 var(--ledge),inset 0 0 0 1px var(--ink);
 	font-weight:900
 }
+/* narrow phones: the longest name (クローゼット) in bold letters keeps clear of its rim */
+@media (max-width:399.98px){
+	.shop-rail button{
+		padding-inline:0;
+		letter-spacing:-.09em
+	}
+}
 /* how it works */
 .howto{
 	display:grid;

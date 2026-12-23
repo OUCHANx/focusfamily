@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-7416jX8RY8GLL5ntS88rV8vNP8RaQkFPebhLgiBh8vo=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-q6kUwHTGYX4aS+oGfi8T4RMJrOMc5ysqi6syQjgtPAs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co wss://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-7416jX8RY8GLL5ntS88rV8vNP8RaQkFPebhLgiBh8vo=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-8pEWc+xGVdH/hbZGfucN7B32wthis4y1/dYAt+Qro60='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co wss://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -5871,6 +5871,73 @@ dialog.sheet .sh::after{
 	outline:3px solid var(--lamp);
 	outline-offset:2px
 }
+/* the look of the 3D: two small pictures of the same scene */
+.look-pick{
+	display:grid;
+	grid-template-columns:repeat(2,minmax(0,200px));
+	gap:var(--space-3);
+	margin:var(--space-3) 0 var(--space-2);
+	padding:0;
+	border:0
+}
+.look-pick legend{
+	padding:0;
+	font-size:var(--fs-2);
+	color:var(--soft);
+	margin-bottom:var(--space-1)
+}
+.look-pick label{
+	position:relative;
+	display:block;
+	cursor:pointer
+}
+.look-pick input{
+	position:absolute;
+	inset:0;
+	width:100%;
+	height:100%;
+	margin:0;
+	opacity:0;
+	cursor:pointer
+}
+.look-pick .pic{
+	display:block;
+	overflow:hidden;
+	height:100%;
+	border-radius:var(--r-m);
+	border:2px solid var(--edge);
+	background:var(--card);
+	color:var(--ink);
+	box-shadow:0 3px 0 var(--ledge)
+}
+.look-pick img{
+	display:block;
+	width:100%;
+	height:auto
+}
+.look-pick :is(b,small){
+	display:block;
+	font-size:var(--fs-3);
+	font-weight:700;
+	text-align:center
+}
+.look-pick b{
+	padding-top:var(--space-2)
+}
+.look-pick small{
+	padding-bottom:var(--space-2);
+	font-size:var(--fs-1);
+	font-weight:500;
+	color:var(--soft)
+}
+.look-pick input:checked + .pic{
+	outline:3px solid var(--lamp);
+	outline-offset:2px
+}
+.look-pick input:focus-visible + .pic{
+	outline:3px solid var(--lamp2);
+	outline-offset:4px
+}
 /* ---- type & shape unification (2026-12-01): one family, weights 500/700/900 only, sizes from --fs-*, radii --r-s/m/l/pill ---- */
 body{
 	font-weight:500
@@ -7299,9 +7366,12 @@ dialog.shopd[open]{
    <div class="row" style="margin-top:12px"><span data-i="pwaLabel">ホーム画面に追加（アプリのように開ける）</span><button type="button" class="btn" id="pwaBtn" data-i="pwaBtn">追加する</button></div><p class="note" id="pwaNote" hidden></p>
    <h3 class="mix-h" data-i="mixH">環境音ミキサー</h3><div class="mix" id="mix"></div>
    <p class="f" data-i="themeLabel" style="margin-top:12px">画面の色</p><div class="theme-pick" id="themePick"></div>
-   <label class="f" for="look" data-i="lookLabel" style="margin-top:12px">画面の雰囲気</label><select id="look"><option value="retro" data-i="lookRetro">レトロ（ドット絵のような画面）</option><option value="clear" data-i="lookClear">くっきり</option></select>
-   <label class="f" for="quality" data-i="qualL" style="margin-top:var(--space-3)">画質</label><select id="quality" aria-describedby="qualN"><option value="auto" data-i="qualAuto">自動（おすすめ）</option><option value="high" data-i="qualHigh">きれい</option><option value="low" data-i="qualLow">かるい（動きが少なく、電池が長もち）</option></select>
-   <p class="note" id="qualN" data-i="qualN">「くっきり」より「レトロ」のほうが電池をつかいません。</p>
+   <fieldset class="look-pick" id="look" aria-describedby="lookN"><legend class="f" data-i="lookLabel">画面の雰囲気</legend>
+    <label><input type="radio" name="look" value="clear"><span class="pic"><img src="assets/ui/look-clear.webp?v=a4e51c" width="320" height="200" alt="" loading="lazy" decoding="async"><b data-i="lookClear">くっきり</b><small data-i="lookClearS">なめらかな線</small></span></label>
+    <label><input type="radio" name="look" value="retro"><span class="pic"><img src="assets/ui/look-retro.webp?v=a2d9d7" width="320" height="200" alt="" loading="lazy" decoding="async"><b data-i="lookRetro">レトロ</b><small data-i="lookRetroS">ドット絵ふう</small></span></label>
+   </fieldset>
+   <p class="note" id="lookN" data-i="lookN">「レトロ」のほうが電池をつかいません。</p>
+   <label class="f" for="quality" data-i="qualL" style="margin-top:var(--space-3)">画質</label><select id="quality"><option value="auto" data-i="qualAuto">自動（おすすめ）</option><option value="high" data-i="qualHigh">きれい</option><option value="low" data-i="qualLow">かるい（動きが少なく、電池が長もち）</option></select>
    <div class="row" style="margin-top:12px"><label for="react" data-i="react">集中中にほかのアプリを見たら記録する</label><input type="checkbox" class="sw" id="react"></div>
    <div class="row" style="margin-top:12px"><label for="strict" data-i="strictL">きびしいモード（集中中に15秒以上ほかのアプリを見ると、その回は終わってあかりがもらえない）</label><input type="checkbox" class="sw" id="strict"></div>
   </div>
@@ -8168,7 +8238,7 @@ const I18N = {
 		theme_lavender: "ラベンダー",
 		theme_mint: "ミント",
 		themeChanged: "画面の色を変えました",
-		lookRetro: "レトロ（ドット絵のような画面）",
+		lookRetro: "レトロ",
 		lookClear: "くっきり",
 		react: "集中中にほかのアプリを見たら記録する",
 		sleepTap: "集中中。タップでもどる",
@@ -9161,6 +9231,8 @@ const FILES = {
 	"assets/ui/gear.webp": "ac4c65",
 	"assets/ui/home.webp": "74c14d",
 	"assets/ui/lock.webp": "0da825",
+	"assets/ui/look-clear.webp": "a4e51c",
+	"assets/ui/look-retro.webp": "a2d9d7",
 	"assets/ui/mail.webp": "18f7b0",
 	"assets/ui/more.webp": "be73da",
 	"assets/ui/music.webp": "5d15b4",
@@ -17667,12 +17739,14 @@ const Draw = (() => {
 /* ---------- one WebGL renderer for the whole visit ----------
    Rooms swap the scene; the canvas, the compiled effects and the environment light stay. Only a lost context that does not come back makes a new one. */
 let GL3 = null;
-function glHost(THREE) {
-	if (GL3) return GL3;
-	/* no antialias here: the normal quality draws into its own buffers, the light quality never had it */
-	const r = new THREE.WebGLRenderer({antialias: false, powerPreference: "low-power"}),
+function glHost(THREE, light) {
+	if (GL3?.light === light) return GL3;
+	GL3?.free();
+	/* smooth edges: the light quality has no effects, so its canvas smooths them itself; the normal quality draws the scene into its own smoothed buffer (samples in fit)
+	   and would only pay twice. A canvas cannot change this later, so changing the quality makes a new one */
+	const r = new THREE.WebGLRenderer({antialias: light, powerPreference: "low-power"}),
 		/* losses: how often the context went away; redo: a build stopped because of that */
-		h = {r, env: null, post: null, losses: 0, redo: false};
+		h = {r, light, env: null, post: null, losses: 0, redo: false};
 	r.outputColorSpace = THREE.SRGBColorSpace;
 	r.toneMapping = THREE.ACESFilmicToneMapping;
 	r.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -17702,6 +17776,9 @@ function glHost(THREE) {
 	});
 	h.drop = () => {
 		Map3D.destroy?.();
+		h.free();
+	};
+	h.free = () => {
 		h.post?.composer.dispose();
 		h.env?.dispose();
 		r.dispose();
@@ -17724,6 +17801,7 @@ const stillKey = m =>
 		m.metalness,
 		m.emissive?.getHex(),
 		m.emissiveIntensity,
+		m.userData.tone,
 		m.envMapIntensity,
 		m.toneMapped,
 		m.depthWrite,
@@ -17871,7 +17949,135 @@ function coarse(THREE, g, cell) {
 	f.setIndex(ix);
 	return f;
 }
+/* ---------- the four times of day ----------
+   One table for the town, My Home and every window. The clock is the student's own. Colours as they are seen from the ground:
+     sky    straight up, half-way, low, at the horizon         fog    the far end of the town
+     hemi   light from the sky, light from the ground, strength sun    colour, strength, where it stands (at night: the moonlight)
+     env    share of the even light that shining materials get  land   what lawns and paths are multiplied with; things: everything that stands on them
+     lamp   street lights and their pools, 0 to 1               win    lit windows, 0 to 1
+     stars  0 to 1          cloud  [colour, amount]
+     orb    sun or moon in the sky: colour, radius in degrees, glow, to the right and above the horizon in degrees; moon: 1 draws its craters
+     hills  far and near hills in a window                      sea    far water, near water, what glitters on it, how much
+     pane   how bright the picture in a window is               room   what the light in a room with windows is tinted with, how strong
+     paper  light behind paper windows, how strong
+     beam   sun or moonlight falling into a room: colour, strength of the lamp behind it, of the shafts, of the patch on the floor */
+const GRADE = {
+	morning: {
+		sky: ["#6f9ad6", "#a4c3ea", "#f6dcc4", "#ffd49e"],
+		fog: "#ecd6bf",
+		hemi: ["#cfdcff", "#80785a", 0.75],
+		sun: ["#ffcb8a", 2, 44, 20, 18],
+		env: 0.26,
+		land: [1.2, 1.12, 1.05],
+		things: [1, 0.98, 0.97],
+		sea: ["#8fb0cc", "#3f6f96", "#ffe6c0", 0.5],
+		water: [1.1, 1.05, 1],
+		lamp: 0,
+		win: 0.25,
+		stars: 0,
+		cloud: ["#fff1e4", 0.55],
+		orb: ["#fff0cc", 2.4, 0.7, 13, 4, 0],
+		hills: ["#8fa6b4", "#5f8462"],
+		pane: 0.92,
+		paper: ["#ffecd0", 1.12],
+		room: ["#ffe6cc", 1.12],
+		beam: ["#ffd9a4", 2, 0.16, 0.13]
+	},
+	day: {
+		sky: ["#3f86d6", "#79b4ec", "#b9dcf5", "#dcedf4"],
+		fog: "#bcd9ea",
+		hemi: ["#cfe4ff", "#7c8c5e", 0.8],
+		sun: ["#fff2da", 1.75, 26, 46, 20],
+		env: 0.26,
+		land: [1.25, 1.2, 0.95],
+		things: [1, 0.98, 0.95],
+		sea: ["#6fa8d0", "#2f6f9f", "#ffffff", 0.35],
+		water: [1.2, 1.15, 1.05],
+		lamp: 0,
+		win: 0,
+		stars: 0,
+		cloud: ["#ffffff", 0.8],
+		orb: ["#fff8e6", 2.2, 0.5, 60, 62, 0],
+		hills: ["#7fa0a8", "#5c8f55"],
+		pane: 0.95,
+		paper: ["#fdf8ec", 1.15],
+		room: ["#ffffff", 1.2],
+		beam: ["#fff0d2", 1.9, 0.1, 0.1]
+	},
+	evening: {
+		sky: ["#3f4f96", "#8a6aa8", "#f0987a", "#ffcb8c"],
+		fog: "#c48f90",
+		hemi: ["#c2a4d8", "#5c4638", 0.66],
+		sun: ["#ffa564", 1.9, -44, 20, 14],
+		env: 0.26,
+		land: [1.15, 1.06, 1],
+		things: [1.02, 0.92, 0.95],
+		sea: ["#a5647c", "#4a3f6e", "#ffc684", 0.9],
+		water: [1.2, 0.85, 0.95],
+		lamp: 0.75,
+		win: 0.85,
+		stars: 0.15,
+		cloud: ["#ffb49a", 0.6],
+		orb: ["#ffd79a", 2.8, 1, -11, 3, 0],
+		hills: ["#6a4a72", "#3c3450"],
+		pane: 1.05,
+		paper: ["#ffc396", 1.1],
+		room: ["#ffc39a", 1],
+		beam: ["#ffa860", 2.2, 0.2, 0.16]
+	},
+	night: {
+		sky: ["#091434", "#142b5c", "#2c5088", "#5f7bae"],
+		fog: "#2c4a7c",
+		hemi: ["#8fb0f0", "#20343c", 0.6],
+		sun: ["#b4ccff", 0.75, 25, 45, 18],
+		env: 0.24,
+		land: [0.45, 0.62, 1.05],
+		things: [0.75, 0.82, 1],
+		sea: ["#16294a", "#081426", "#ffd696", 1],
+		water: [0.62, 0.66, 0.58],
+		lamp: 1,
+		win: 1,
+		stars: 1,
+		cloud: ["#6f86c4", 0.25],
+		orb: ["#fff1cf", 1.5, 0.6, 2.6, 4.2, 1],
+		hills: ["#1c2542", "#121c1c"],
+		pane: 1.15,
+		paper: ["#93a2ca", 0.8],
+		room: ["#ffffff", 1],
+		beam: ["#a8c0ff", 1.1, 0.08, 0.07]
+	}
+};
+/* which time of day it is, and when the next one begins */
+const DAYPARTS = [
+	[5, "morning"],
+	[9, "day"],
+	[16, "evening"],
+	[18, "night"]
+];
+const dayPart = (d = new Date()) => DAYPARTS.findLast(([h]) => d.getHours() >= h)?.[1] || "night";
+const nextPart = () => {
+	const d = new Date(),
+		n = DAYPARTS.find(([h]) => h > d.getHours());
+	return new Date(d.getFullYear(), d.getMonth(), d.getDate() + (n ? 0 : 1), n ? n[0] : 5, 0, 1) - d;
+};
+Object.assign(I18N.ja, {meTap: "{n}（押すと自分が大きく見えます）"});
+/* the floor around a room, seen from above (landUnder); greenhouse and roof terrace stand under the open sky */
+const GROUND = {
+	grand: "#3d3350",
+	class: "#4f3e4c",
+	bloom: "#4d3d45",
+	train: "#1c2c4c",
+	cafe: "#4d3b31",
+	light: "#25304d",
+	obs: "#292c4a",
+	wa: "#453d30",
+	night: "#2e3a50"
+};
+/* places where it is always night, as their names say: the night train, the observatory, the late-night study hall */
+const NIGHT_ROOMS = ["train", "obs", "night"];
 const Map3D = {};
+/* the slow first look at the town comes once per visit of the page */
+let seenTown = false;
 if (location.search.includes("ff-test"))
 	window.__ff = {Map3D, Quality, select: i => select(i), switchMap, goPlace, pip, msg: (k, v) => msg(k, v)};
 /* how long the first town and the first room of a visit took to build on this phone (no other data): the only way to see real devices */
@@ -17977,35 +18183,36 @@ async function buildScene() {
 	if (dead) return;
 	const stage = $("stage");
 	let renderer;
-	const RETRO = (P.look || "retro") === "retro";
+	let retro = P.look === "retro";
 	try {
-		renderer = glHost(THREE).r;
+		renderer = glHost(THREE, !HQ).r;
 	} catch (e) {
 		return No3D.show("gl");
 	}
 	const host = GL3;
-	/* "レトロ" look (default): the 3D is drawn at about 620 px tall and enlarged without smoothing, like a handheld console screen; tags and panels stay sharp */
-	const retroRatio = () => {
-		const h = stage.clientHeight || 600,
-			w = stage.clientWidth || 800;
-		return Math.max(0.5, Math.min(1, Math.max(620 / h, 460 / w)));
-	};
-	renderer.domElement.classList.toggle("retro", RETRO);
-	/* small screens draw fewer pixels while a session runs: nobody looks at the edges of a far shelf for 50 minutes */
+	/* "くっきり" (default) draws up to 1.5 pixels a point with smooth edges. "レトロ" (a choice in the settings) draws every point of the picture as a block of exactly
+	   2x2 or 3x3 pixels of the screen, so that all blocks have the same size; tags and panels stay sharp */
+	const dpr = () => devicePixelRatio || 1,
+		block = () => (dpr() >= 2.5 ? 3 : 2),
+		BIG = 4.2e6;
+	/* small screens draw fewer pixels while a session runs: nobody looks at the edges of a far shelf for 50 minutes; a huge screen never gets more than BIG */
 	const pixels = () =>
-		(RETRO
-			? retroRatio()
+		retro
+			? dpr() / block()
 			: Math.min(
-					devicePixelRatio || 1,
-					!HQ ? 1 : Quality.small() && ["focus", "exam"].includes(S.phase) ? 1.25 : 1.5
-				)) * (HQ && Quality.down > 2 ? 0.8 : 1);
+					Math.min(dpr(), !HQ ? 1 : Quality.small() && ["focus", "exam"].includes(S.phase) ? 1.25 : 1.5) *
+						(HQ && Quality.down > 2 ? 0.8 : 1),
+					Math.sqrt(BIG / Math.max(1, stage.clientWidth * stage.clientHeight))
+				);
 	renderer.setPixelRatio(pixels());
-	renderer.toneMappingExposure =
-		P.map === "class" ? 1.05 : P.map === "bloom" && !P.city && !P.mine ? 0.8 : 0.98;
+	/* how bright each scene is developed; the rooms with white walls and desks get less, so that white keeps its shading */
+	const EXPOSURE = {class: 1.05, bloom: 0.8, night: 0.9};
+	renderer.toneMappingExposure = (!P.city && !P.mine && EXPOSURE[P.map]) || 0.98;
 	renderer.shadowMap.enabled = HQ && Quality.down < 1;
 	/* the shadows are drawn again only when something that throws one has moved */
 	let shT = 0,
-		shade = true;
+		shade = true,
+		reach = null;
 	stage.prepend(renderer.domElement);
 	renderer.domElement.setAttribute("aria-label", t(P.city ? "mapCity" : P.mine ? "mapMy" : MAP.name));
 	const scene = new THREE.Scene();
@@ -18042,10 +18249,14 @@ async function buildScene() {
 			"meTick",
 			"wake",
 			"restored",
+			"hour",
 			"applyLevel",
 			"shade",
 			"lowPower",
-			"redraw"
+			"redraw",
+			"look",
+			"view",
+			"shown"
 		])
 			Map3D[k] = null;
 		Map3D.offWalk?.();
@@ -18066,6 +18277,100 @@ async function buildScene() {
 	controls.minAzimuthAngle = -1;
 	controls.maxAzimuthAngle = 1;
 	controls.screenSpacePanning = false;
+	/* how big a room is, for the view from above and the ground around it: [left, right, back, front, height of the walls, round] */
+	const ROOM = {
+			grand: [-15.2, 15.2, -10.4, 11.4, 5],
+			class: [-6.5, 6.5, -5.3, 5.9, 3.6],
+			bloom: [-7.1, 7.1, -5.6, 5.6, 3.4],
+			train: [-10.4, 10.4, -2.5, 2.5, 2.7],
+			cafe: [-7.6, 7.6, -5.6, 5.6, 3.4],
+			light: [-6, 6, -6, 6, 2.4, 1],
+			obs: [-7.5, 7.5, -7.5, 7.5, 2.4, 1],
+			green: [-8.1, 8.1, -6.1, 6.1, 3.6],
+			wa: [-6.6, 6.6, -5.1, 5.1, 3],
+			roof: [-7.6, 7.6, -6.1, 6.1, 1.4],
+			night: [-8.6, 8.6, -6.1, 6.1, 3]
+		}[P.map] || [-8, 8, -6, 6, 3],
+		/* the points of the room that must be in the picture. people: only the seats and the people on them (upright screens: a seat must stay big enough to tap) */
+		roomPoints = people => {
+			const [x0, x1, z0, z1, h, round] = ROOM,
+				V = (x, y, z) => new THREE.Vector3(x, y, z);
+			if (people) {
+				/* the library is too wide for that: its middle */
+				const mid = (Math.min(...SEATS.map(s => s.x)) + Math.max(...SEATS.map(s => s.x))) / 2,
+					cx = P.map === "grand" ? -1.75 : mid;
+				return SEATS.filter(s => Math.abs(s.x - cx) < 8.8).flatMap(s => [
+					V(s.x - 0.6, 0, s.z),
+					V(s.x + 0.6, 0, s.z),
+					V(s.x, 1.5, s.z - 0.5),
+					V(s.x, 0, s.z + 0.8)
+				]);
+			}
+			if (round)
+				return [...Array(16)].flatMap((_, k) => {
+					const a = (k / 16) * Math.PI * 2;
+					return [
+						V(Math.sin(a) * x1, 0, Math.cos(a) * x1),
+						V(Math.sin(a) * x1, Math.cos(a) < 0 ? h : 0.8, Math.cos(a) * x1)
+					];
+				});
+			return [V(x0, 0, z0), V(x1, 0, z0), V(x0, 0, z1), V(x1, 0, z1), V(x0, h, z0), V(x1, h, z0)];
+		};
+	/* ---------- the picture from above ----------
+	   lens(): the angle of view. The town has a long lens, so that far houses stay big and near ones do not lean; upright screens a wider one */
+	const upright = () => stage.clientWidth < stage.clientHeight * 0.8,
+		lens = () =>
+			P.city
+				? upright()
+					? 40
+					: 32
+				: P.mine
+					? stage.clientWidth < 560
+						? 55
+						: 42
+					: upright() && P.map === "train"
+						? 34
+						: stage.clientWidth < 560
+							? 50
+							: 38,
+		/* the nearest camera that sees all points between the margins (points of the screen: left, right, top, bottom), looking down in the given direction.
+		   low: 0 to 1, where the points stand when there is room to spare in height, 1 = at the bottom */
+		frameOn = (points, az, pol, [ml, mr, mt, mb], low = 0.5) => {
+			const w = stage.clientWidth || 1,
+				h = stage.clientHeight || 1,
+				ty = Math.tan((lens() * Math.PI) / 360),
+				tx = (ty * w) / h,
+				xl = -(1 - (2 * ml) / w) * tx,
+				xr = (1 - (2 * mr) / w) * tx,
+				yb = -(1 - (2 * mb) / h) * ty,
+				yt = (1 - (2 * mt) / h) * ty,
+				sa = Math.sin(az),
+				ca = Math.cos(az),
+				sp = Math.sin(pol),
+				cp = Math.cos(pol),
+				F = new THREE.Vector3(-sa * sp, -cp, -ca * sp),
+				R = new THREE.Vector3(ca, 0, -sa),
+				U = new THREE.Vector3(-sa * cp, sp, -ca * cp);
+			let r0 = -Infinity,
+				r1 = Infinity,
+				u0 = -Infinity,
+				u1 = Infinity;
+			for (const q of points) {
+				const a = q.dot(R),
+					b = q.dot(U),
+					f = q.dot(F);
+				r0 = Math.max(r0, a - xr * f);
+				r1 = Math.min(r1, a - xl * f);
+				u0 = Math.max(u0, b - yt * f);
+				u1 = Math.min(u1, b - yb * f);
+			}
+			const c = Math.min((r1 - r0) / (xr - xl), (u1 - u0) / (yt - yb)),
+				cr = (r0 + xr * c + r1 + xl * c) / 2,
+				cu = (u0 + yt * c) * (1 - low) + (u1 + yb * c) * low,
+				pos = new THREE.Vector3().addScaledVector(R, cr).addScaledVector(U, cu).addScaledVector(F, c),
+				d = -pos.y / F.y;
+			return {pos, d, tg: pos.clone().addScaledVector(F, d), az, pol};
+		};
 	/* one Focusfamily palette (24 colours): every plain material snaps to its nearest colour so the whole world reads as one set */
 	const PAL = [
 		"#3a2418",
@@ -18160,8 +18465,10 @@ async function buildScene() {
 		return tx;
 	};
 	const WM = (base, dark, o = {}) => M("#ffffff", {map: grain(base, dark), ...o});
+	/* things that shine: never more than 1.6 times their colour, or they burn to plain white and lose their shape */
+	const SHINE = 1.6;
 	const glowCol = (m, k) => {
-		m.color.multiplyScalar(HQ ? k : 1);
+		m.color.multiplyScalar(HQ ? Math.min(k, SHINE) : 1);
 		return m;
 	};
 	/* toy look: soft rounded edges on every box, so light catches the corners (geometries are cached by size) */
@@ -18198,28 +18505,51 @@ async function buildScene() {
 		sun.shadow.normalBias = 0.03;
 		sun.shadow.radius = 4;
 	};
+	/* the even light of a room with windows takes a little of the colour outside */
+	const roomLight = (sky, ground, k) => {
+		const l = new THREE.HemisphereLight(sky, ground, k),
+			c = l.color.clone();
+		byHour(q => {
+			const [tint, n] = part === "night" ? ["", 1] : q.room;
+			l.color.copy(c);
+			if (tint) l.color.lerp(new THREE.Color(tint), 0.6);
+			l.intensity = k * n;
+		});
+		scene.add(l);
+		return l;
+	};
+	/* sun or moonlight through tall windows */
+	const sunBeam = k => {
+		const l = new THREE.DirectionalLight();
+		byHour(q => {
+			l.color.set(q.beam[0]);
+			l.intensity = q.beam[1] * k;
+		});
+		scene.add(l);
+		return l;
+	};
 	/* light shafts: a quad from the window to the floor, bright at the glass and fading out */
-	const shaft = (a, b, c, d, col, op) => {
+	const beams = (q, m, op) => {
+		m.color.set(q.beam[0]);
+		m.opacity = op;
+	};
+	const shaft = (a, b, c, d) => {
 		const g = new THREE.BufferGeometry();
 		g.setAttribute("position", new THREE.Float32BufferAttribute([...a, ...b, ...c, ...d], 3));
-		const k = new THREE.Color(col);
-		g.setAttribute(
-			"color",
-			new THREE.Float32BufferAttribute([k.r, k.g, k.b, k.r, k.g, k.b, 0, 0, 0, 0, 0, 0], 3)
-		);
+		g.setAttribute("color", new THREE.Float32BufferAttribute([1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0], 3));
 		g.setIndex([0, 1, 2, 0, 2, 3]);
 		const m = new THREE.Mesh(
 			g,
 			new THREE.MeshBasicMaterial({
 				vertexColors: true,
 				transparent: true,
-				opacity: op,
 				blending: THREE.AdditiveBlending,
 				depthWrite: false,
 				side: THREE.DoubleSide
 			})
 		);
 		scene.add(m);
+		byHour(q => beams(q, m.material, q.beam[2]));
 		return m;
 	};
 	const motes = (n, box3, col) => {
@@ -18269,6 +18599,25 @@ async function buildScene() {
 		return tx;
 	}
 	const GM = (c, k) => glowCol(new THREE.MeshBasicMaterial({color: c}), k);
+	/* a shade with a light inside: brightest a little below the middle, darker and warmer at both ends, so that a globe stays round and a paper lantern stays paper */
+	let shadeTx = null;
+	const shadeM = c =>
+		glowCol(
+			new THREE.MeshBasicMaterial({
+				color: c,
+				map: (shadeTx ||= ctex(4, 64, (g, w, h) => {
+					const gr = g.createLinearGradient(0, 0, 0, h);
+					gr.addColorStop(0, "#a8764c");
+					gr.addColorStop(0.3, "#e6c4a0");
+					gr.addColorStop(0.6, "#ffffff");
+					gr.addColorStop(0.82, "#f0d6b8");
+					gr.addColorStop(1, "#c89a70");
+					g.fillStyle = gr;
+					g.fillRect(0, 0, w, h);
+				}))
+			}),
+			SHINE
+		);
 	const mesh = (geo, mat, x, y, z, parent = scene) => {
 		const m = new THREE.Mesh(geo, mat);
 		m.position.set(x, y, z);
@@ -18310,52 +18659,441 @@ async function buildScene() {
 			}
 		};
 	}
-	const skyTex = sea =>
-		ctex(512, 256, (g, w, h) => {
-			const gr = g.createLinearGradient(0, 0, 0, h);
-			gr.addColorStop(0, "#070a22");
-			gr.addColorStop(0.6, "#1a1f4a");
-			gr.addColorStop(1, sea ? "#0d2038" : "#2a2450");
-			g.fillStyle = gr;
-			g.fillRect(0, 0, w, h);
-			let r = 3;
-			const rr = () => (r = (r * 16807) % 2147483647) / 2147483647;
-			for (let k = 0; k < 260; k++) {
-				g.fillStyle = `rgba(255,255,255,${0.3 + rr() * 0.7})`;
-				g.fillRect(rr() * w, rr() * h * 0.75, 1 + rr() * 1.5, 1 + rr() * 1.5);
-			}
-			g.fillStyle = "rgba(190,200,255,.08)";
-			for (let k = 0; k < 60; k++) {
-				g.beginPath();
-				g.arc(w * 0.2 + k * 6, h * 0.2 + Math.sin(k * 0.2) * 30 + k * 1.2, 14 + rr() * 10, 0, 7);
-				g.fill();
-			}
-			if (sea) {
-				g.fillStyle = "#0b1a30";
-				g.fillRect(0, h * 0.72, w, h * 0.28);
-				for (let k = 0; k < 90; k++) {
-					g.fillStyle = `rgba(255,210,140,${0.2 + rr() * 0.5})`;
-					g.fillRect(rr() * w, h * 0.72 + rr() * h * 0.25, 6 + rr() * 14, 1);
+	/* ---------- the time of day in this scene ----------
+	   byHour(f) runs f with the row of GRADE now, and again when another time of day begins (Map3D.hour) */
+	const partNow = () => (!P.city && !P.mine && NIGHT_ROOMS.includes(P.map) ? "night" : dayPart());
+	let part = partNow(),
+		G4 = GRADE[part];
+	const hourly = [],
+		byHour = f => {
+			hourly.push(f);
+			f(G4);
+			return f;
+		};
+	/* paper windows: the light outside shines through */
+	byHour.paper = m => {
+		byHour(q => m.color.set(q.paper[0]).multiplyScalar(HQ ? q.paper[1] : 1));
+		return m;
+	};
+	/* materials that belong to the ground ("land", "water"), stand on it ("things") or shine ("lamp", "win"). The files' materials live on after the scene, so their own
+	   colours are written down once and put back when the scene is left */
+	const tone = (m, k) => {
+			m.userData.tone = k;
+			return m;
+		},
+		toned = new Map();
+	/* a shining thing that is switched off looks like glass */
+	const OFF = {lamp: new THREE.Color("#e9dfcc"), win: new THREE.Color("#7d98ab")};
+	const setTone = m => {
+		const k = m.userData.tone,
+			[c, e] = toned.get(m);
+		if (k === "lamp" || k === "win") {
+			const on = G4[k];
+			m.color.copy(OFF[k]).lerp(c, on);
+			if (m.emissive) m.emissiveIntensity = Math.min(e, HQ ? SHINE : e) * on;
+		} else m.color.setRGB(c.r * G4[k][0], c.g * G4[k][1], c.b * G4[k][2]);
+	};
+	const toneAll = () => {
+		scene.traverse(o => {
+			for (const m of [].concat(o.material || []))
+				if (m.userData.tone && !toned.has(m)) {
+					toned.set(m, [m.color.clone(), m.emissiveIntensity]);
+					setTone(m);
 				}
-			} else {
-				/* countryside: two layers of hills with a few farmhouse lights */ for (const [c, b, a] of [
-					["#1a2438", 62, 26],
-					["#142018", 36, 14]
-				]) {
-					g.fillStyle = c;
-					g.beginPath();
-					g.moveTo(0, h);
-					for (let x = 0; x <= w; x += 8)
-						g.lineTo(x, h - b - Math.sin(x * 0.021 + a) * a - Math.sin(x * 0.057) * a * 0.4);
-					g.lineTo(w, h);
-					g.fill();
-				}
-				for (let k = 0; k < 26; k++) {
-					g.fillStyle = "#ffcf86";
-					g.fillRect(rr() * w, h - 6 - rr() * 26, 2, 2);
-				}
-			}
 		});
+	};
+	bin.push(() => {
+		for (const [m, [c, e]] of toned) {
+			m.color.copy(c);
+			if (m.emissive) m.emissiveIntensity = e;
+		}
+	});
+	/* light on the ground: brightest and a little warmer in the middle, fading to nothing. spots: [x, z, width, depth, turn, strength, colour]; one draw call for all */
+	let poolTx = null;
+	const poolMat = (o = {}) => {
+		const m = new THREE.MeshBasicMaterial({
+			map: (poolTx ||= ctex(64, 64, (g, w) => {
+				const gr = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2);
+				for (let k = 0; k <= 8; k++) {
+					const r = k / 8,
+						a = Math.pow(1 - r * r, 2) * (0.8 + 0.2 * Math.exp(-r * r * 8));
+					gr.addColorStop(
+						r,
+						`rgb(${Math.round(255 * a)},${Math.round((236 - 26 * r) * a)},${Math.round((205 - 70 * r) * a)})`
+					);
+				}
+				g.fillStyle = gr;
+				g.fillRect(0, 0, w, w);
+			})),
+			transparent: true,
+			blending: THREE.AdditiveBlending,
+			depthWrite: false,
+			fog: false,
+			...o
+		});
+		byHour(q => {
+			m.opacity = q.lamp * (HQ ? 0.62 : 0.42);
+			m.visible = q.lamp > 0;
+		});
+		return m;
+	};
+	const pools = (list, y = 0.1) => {
+		const im = new THREE.InstancedMesh(
+				new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2),
+				poolMat(),
+				list.length
+			),
+			o = new THREE.Object3D(),
+			c = new THREE.Color();
+		list.forEach(([x, z, w, d = w, ry = 0, k = 1, col = "#ffc48a"], i) => {
+			o.position.set(x, y + i * 0.0004, z);
+			o.rotation.set(0, ry, 0);
+			o.scale.set(w, 1, d);
+			o.updateMatrix();
+			im.setMatrixAt(i, o.matrix);
+			im.setColorAt(i, c.set(col).multiplyScalar(k));
+		});
+		im.userData.noCast = 1;
+		im.renderOrder = 1;
+		scene.add(im);
+		return im;
+	};
+	/* the sky over the town, My Home and the roof terrace: one big ball with a gradient, soft clouds and the sun or the moon, and soft stars. It is drawn after
+	   everything else, so only the points where sky is seen cost anything. The world bends down towards its edge; so that the moon stays above the hills when the
+	   camera stands high, the ball sinks with the height of the camera (sink: how far, in parts of its radius; base: always, for a place behind high mountains) */
+	let skyFollow = null;
+	const skyDome = (sink = 0, high = 40, base = 0) => {
+		const R = 300,
+			u = {
+				uS: {value: [0, 1, 2, 3].map(() => new THREE.Color())},
+				uO: {value: new THREE.Color()},
+				uD: {value: new THREE.Vector3()},
+				uQ: {value: new THREE.Vector3()},
+				uC: {value: new THREE.Color()},
+				uG: {value: new THREE.Color()},
+				uA: {value: 0}
+			},
+			sky = new THREE.Mesh(
+				new THREE.SphereGeometry(R, 32, 20),
+				new THREE.ShaderMaterial({
+					uniforms: u,
+					side: THREE.BackSide,
+					depthWrite: false,
+					vertexShader:
+						"varying vec3 vD;void main(){vD=position;vec4 p=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position=p.xyww;}",
+					fragmentShader: `uniform vec3 uS[4],uO,uD,uQ,uC,uG;uniform float uA;varying vec3 vD;
+float h2(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1.,0.)),f.x),mix(h2(i+vec2(0.,1.)),h2(i+vec2(1.,1.)),f.x),f.y);}
+void main(){vec3 d=normalize(vD);float y=d.y;
+ vec3 c=mix(uS[3],uS[2],smoothstep(0.,.17,y));c=mix(c,uS[1],smoothstep(.14,.46,y));c=mix(c,uS[0],smoothstep(.3,.95,y));c=mix(c,uG,smoothstep(0.,-.16,y));
+ vec2 q=vec2(atan(d.x,-d.z)*5.,y*17.);
+ float n=ns(q)*.5+ns(q*2.1+7.)*.3+ns(q*4.3+3.)*.2,cl=smoothstep(.5,.78,n)*smoothstep(0.,.1,y)*(1.-smoothstep(.45,.8,y));
+ c=mix(c,uC,cl*uA);
+ float a=degrees(acos(clamp(dot(d,uD),-1.,1.))),r=uQ.x,e=1.-smoothstep(r-.12,r+.03,a);
+ vec3 o=uO;
+ if(uQ.z>.5){vec3 s=normalize(cross(vec3(0.,1.,0.),uD)),t=cross(uD,s);vec2 p=vec2(dot(d,s),dot(d,t))*57.3/r;
+  o*=1.-.13*smoothstep(.36,.3,length(p-vec2(.32,.25)))-.1*smoothstep(.26,.2,length(p-vec2(-.38,.05)))-.11*smoothstep(.3,.24,length(p-vec2(.05,-.42)))-.07*smoothstep(.16,.11,length(p-vec2(-.15,.52)));
+  o*=1.-.18*smoothstep(.55,1.,length(p));}
+ c+=uO*uQ.y*(exp(-a*a/(r*r*5.))*.34+exp(-a/(r*4.))*.2);
+ c=mix(c,o,e);c+=(h2(gl_FragCoord.xy)-.5)*.006;
+ gl_FragColor=vec4(max(c,0.),1.);
+#include <tonemapping_fragment>
+#include <colorspace_fragment>
+}`
+				})
+			),
+			g = new THREE.Group();
+		sky.userData.noCast = sky.userData.sky = 1;
+		sky.renderOrder = 2;
+		sky.frustumCulled = false;
+		g.add(sky);
+		let r = 21;
+		const rr = () => (r = (r * 16807) % 2147483647) / 2147483647,
+			N = 700,
+			pos = new Float32Array(N * 3),
+			col = new Float32Array(N * 3),
+			siz = new Float32Array(N),
+			c = new THREE.Color();
+		for (let k = 0; k < N; k++) {
+			const a = rr() * Math.PI * 2,
+				y = 0.08 + Math.pow(rr(), 1.8) * 0.9,
+				q = Math.sqrt(1 - y * y),
+				big = rr();
+			pos.set([Math.sin(a) * q * R * 0.99, y * R * 0.99, -Math.cos(a) * q * R * 0.99], k * 3);
+			c.set(["#ffffff", "#dfe8ff", "#bfd2ff", "#ffe9c4"][Math.floor(rr() * 4)]).multiplyScalar(
+				0.35 + rr() * 0.65
+			);
+			c.toArray(col, k * 3);
+			siz[k] = big > 0.94 ? 8.5 : 3.4 + big * 2.6;
+		}
+		const sg = new THREE.BufferGeometry();
+		sg.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+		sg.setAttribute("color", new THREE.BufferAttribute(col, 3));
+		sg.setAttribute("aS", new THREE.BufferAttribute(siz, 1));
+		const su = {uK: {value: 1}, uP: {value: 1}},
+			stars = new THREE.Points(
+				sg,
+				new THREE.ShaderMaterial({
+					uniforms: su,
+					transparent: true,
+					depthWrite: false,
+					blending: THREE.AdditiveBlending,
+					vertexShader:
+						"attribute float aS;attribute vec3 color;uniform float uP;varying vec3 vC;void main(){vC=color;vec4 p=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position=p.xyww;gl_PointSize=aS*uP;}",
+					fragmentShader:
+						"uniform float uK;varying vec3 vC;void main(){float r=length(gl_PointCoord-.5)*2.;float a=exp(-r*r*5.)*(1.-smoothstep(.8,1.,r));gl_FragColor=vec4(vC*a*uK,1.);\n#include <colorspace_fragment>\n}"
+				})
+			);
+		stars.frustumCulled = false;
+		stars.renderOrder = 2;
+		g.add(stars);
+		scene.add(g);
+		byHour(q => {
+			q.sky.forEach((x, i) => u.uS.value[i].set(x));
+			const [oc, or, og, az, el, moon] = q.orb,
+				A = (az * Math.PI) / 180,
+				E = (el * Math.PI) / 180;
+			u.uO.value.set(oc);
+			u.uQ.value.set(or, og, moon);
+			u.uD.value.set(Math.sin(A) * Math.cos(E), Math.sin(E), -Math.cos(A) * Math.cos(E));
+			u.uC.value.set(q.cloud[0]);
+			u.uA.value = q.cloud[1];
+			/* below the horizon: land far down */
+			u.uG.value.set(q.hills[1]).lerp(new THREE.Color(q.fog), 0.18);
+			su.uK.value = q.stars;
+			stars.visible = q.stars > 0;
+		});
+		skyFollow = () => {
+			const y = camera.position.y;
+			g.position.set(
+				camera.position.x,
+				/* in the town it follows the line of the hills, so that sun and moon stand above them from every height */
+				y -
+					R *
+						(P.city
+							? ((y + 28) / (camera.position.z + 159) - (REDUCED ? 0.045 : 0)) *
+								Math.min(1, Math.max(0, (y - 3) / 30))
+							: base + sink * Math.min(1, Math.max(0, (y - 5) / high))),
+				camera.position.z
+			);
+			su.uP.value = Math.max(1, renderer.getPixelRatio());
+		};
+		/* where the sun or the moon stands on the screen, and its radius there (points) */
+		Map3D.orb = () => {
+			const v = u.uD.value.clone().multiplyScalar(R).add(g.position).project(camera),
+				e = renderer.domElement.getBoundingClientRect();
+			return v.z > 1
+				? null
+				: [
+						e.left + ((v.x + 1) / 2) * e.width,
+						e.top + ((1 - v.y) / 2) * e.height,
+						((e.height / 2) * Math.tan((u.uQ.value.x * Math.PI) / 180)) /
+							Math.tan((camera.fov * Math.PI) / 360)
+					];
+		};
+		return g;
+	};
+	/* light, far haze and sky of a place under the open sky */
+	const openAir = (near, far, sinkBy, high, shadowR, shadowFar, k = 1) => {
+		scene.background = new THREE.Color();
+		scene.fog = new THREE.Fog("#000", near, far);
+		const he = new THREE.HemisphereLight(),
+			su = new THREE.DirectionalLight();
+		scene.add(he, su);
+		if (shadowR) sunShadow(su, shadowR, shadowFar);
+		byHour(q => {
+			scene.background.set(q.fog);
+			scene.fog.color.set(q.fog);
+			he.color.set(q.hemi[0]);
+			he.groundColor.set(q.hemi[1]);
+			he.intensity = q.hemi[2] * (HQ ? 1 : 1.35);
+			su.color.set(q.sun[0]);
+			su.intensity = q.sun[1] * (HQ ? 1 : 0.85);
+			su.position.set(q.sun[2] * k, q.sun[3] * k, q.sun[4] * k);
+			if (HQ) scene.environmentIntensity = q.env;
+		});
+		skyDome(sinkBy, high);
+	};
+	/* the sky behind the windows, drawn in code with the colours of the time of day: a gradient; at night stars of different size and colour, stars of different size and colour, and the Milky Way as a soft cloudy band with a dark lane, by day the same band as soft clouds.
+	   The left and right edges fit together. below: "hills", "sea" or "" (only sky). wide: how much wider than high one pixel is shown, so that stars stay round.
+	   512x256 points; 1024 wide only where the window fills the view (cafe, train, lighthouse), see docs/design/3d-budget.md */
+	const skyTex = (below, w = 512, h = 256, wide = 1, rx = 1) => {
+		const paint = g => {
+				const TAU = Math.PI * 2,
+					px = w / 512,
+					gr = g.createLinearGradient(0, 0, 0, h),
+					/* the middle of the band: one slow wave over the whole width */
+					mid = u => 0.34 + 0.2 * Math.sin(u * TAU - 0.9);
+				let r = 3;
+				const rr = () => (r = (r * 16807) % 2147483647) / 2147483647;
+				[0, 0.45, 0.76, 0.96].forEach((y, k) => gr.addColorStop(y, G4.sky[below ? k : Math.min(k, 1)]));
+				g.globalAlpha = 1;
+				g.fillStyle = gr;
+				g.fillRect(0, 0, w, h);
+				/* the band: soft noise under a bell curve, small and enlarged smoothly */
+				const nw = 192,
+					nh = 96,
+					c = document.createElement("canvas"),
+					rnd = Float32Array.from({length: 4096}, rr),
+					noise = (x, y, n) => {
+						const xi = Math.floor(x),
+							yi = Math.floor(y),
+							at = (i, j) => rnd[((((i % n) + n) % n) * 57 + (j & 63) * 131 + n * 7) & 4095],
+							s = t => t * t * (3 - 2 * t),
+							a = s(x - xi),
+							b = s(y - yi);
+						return (
+							(at(xi, yi) * (1 - a) + at(xi + 1, yi) * a) * (1 - b) +
+							(at(xi, yi + 1) * (1 - a) + at(xi + 1, yi + 1) * a) * b
+						);
+					};
+				c.width = nw;
+				c.height = nh;
+				const c2 = c.getContext("2d"),
+					im = c2.createImageData(nw, nh),
+					/* by night the Milky Way, by day clouds */
+					dark = G4.stars > 0.5,
+					cc = new THREE.Color(G4.cloud[0]).getRGB({}, THREE.SRGBColorSpace),
+					cloud = (u, v) =>
+						noise(u * 6, v * 5, 6) * 0.5 + noise(u * 13, v * 11, 13) * 0.3 + noise(u * 29, v * 23, 29) * 0.2,
+					band = (u, v) => {
+						const d = (v - mid(u) + (cloud(u, v) - 0.5) * 0.16) / 0.12;
+						return Math.exp(-d * d * 0.9);
+					};
+				for (let y = 0, k = 0; y < nh; y++)
+					for (let x = 0; x < nw; x++, k += 4) {
+						const u = x / nw,
+							v = y / nh,
+							n = cloud(u, v),
+							d = (v - mid(u) + (n - 0.5) * 0.16) / 0.12,
+							lane = Math.exp(-Math.pow((d - 0.15) * 3.2, 2)) * (n > 0.45 ? 1 : n / 0.45),
+							a = Math.exp(-d * d * 0.9) * (0.25 + n * 0.95) * (1 - lane * 0.6);
+						if (dark) {
+							im.data[k] = 150 + 60 * n;
+							im.data[k + 1] = 155 + 40 * n;
+							im.data[k + 2] = 225;
+							im.data[k + 3] = Math.min(255, a * 118);
+						} else {
+							const q = Math.min(1, Math.max(0, (n - 0.47) / 0.24)),
+								f = Math.min(1, v * 4) * Math.min(1, Math.max(0, (0.85 - v) * 4));
+							im.data[k] = cc.r * 255;
+							im.data[k + 1] = cc.g * 255;
+							im.data[k + 2] = cc.b * 255;
+							im.data[k + 3] = 255 * q * q * (3 - 2 * q) * f * G4.cloud[1];
+						}
+					}
+				c2.putImageData(im, 0, 0);
+				g.imageSmoothingQuality = "high";
+				g.drawImage(c, 0, 0, w, h);
+				/* stars: many faint ones, closer together inside the band; a few bright ones with a small glow */
+				const star = (x, y, q, col, a) => {
+					g.fillStyle = col;
+					for (const dx of x < 6 ? [0, w] : x > w - 6 ? [0, -w] : [0])
+						for (const [k, al] of q > 1.05
+							? [
+									[3.4, 0.06],
+									[2, 0.16],
+									[1, 1]
+								]
+							: [[1, 1]]) {
+							g.globalAlpha = a * al;
+							g.beginPath();
+							g.ellipse(x + dx, y, (q * k * px) / wide, q * k * px, 0, 0, TAU);
+							g.fill();
+						}
+				};
+				for (let k = 0, n = Math.round(460 * wide * G4.stars); k < n; k++) {
+					const u = rr(),
+						v = rr() * (below ? 0.8 : 1),
+						inBand = band(u, v);
+					if (rr() > 0.3 + inBand * 0.7) continue;
+					const big = rr();
+					star(
+						u * w,
+						v * h,
+						big > 0.97 ? 1.35 : 0.42 + big * 0.42,
+						["#ffffff", "#dfe8ff", "#c9d8ff", "#ffeccc"][Math.floor(rr() * 4)],
+						(0.35 + rr() * 0.6) * (1 - v * 0.45)
+					);
+				}
+				g.globalAlpha = 1;
+				if (below === "sea") {
+					const wg = g.createLinearGradient(0, h * 0.72, 0, h);
+					wg.addColorStop(0, G4.sea[0]);
+					wg.addColorStop(1, G4.sea[1]);
+					g.fillStyle = wg;
+					g.fillRect(0, h * 0.72, w, h * 0.28);
+					/* the light of the tower (by day of the sun) on the waves: short near the horizon, longer below */
+					g.fillStyle = G4.sea[2];
+					for (let k = 0; k < 90 * wide; k++) {
+						const v = rr() * rr();
+						g.globalAlpha = (0.12 + rr() * 0.3) * G4.sea[3];
+						g.fillRect(rr() * w, h * (0.73 + v * 0.26), ((3 + v * 16 + rr() * 5) * px) / wide, px);
+					}
+					g.globalAlpha = 1;
+				} else if (below) {
+					/* countryside: two layers of hills with a few farmhouse lights */
+					for (const [c, b, a, n] of [
+						[G4.hills[0], 0.235, 0.075, 2],
+						[G4.hills[1], 0.135, 0.045, 3]
+					]) {
+						g.fillStyle = c;
+						g.beginPath();
+						g.moveTo(0, h);
+						for (let x = 0; x <= w; x += 4) {
+							const u = (x / w) * TAU;
+							g.lineTo(x, h * (1 - b - Math.sin(u * n + a * 40) * a - Math.sin(u * n * 3 + 1) * a * 0.3));
+						}
+						g.lineTo(w, h);
+						g.fill();
+					}
+					for (let k = 0; k < 26 * G4.lamp; k++) {
+						g.fillStyle = `rgba(255,207,134,${0.55 + rr() * 0.45})`;
+						g.beginPath();
+						g.arc(rr() * w, h * (0.905 + rr() * 0.085), 1.1 * px, 0, TAU);
+						g.fill();
+					}
+				}
+			},
+			tx = ctex(w, h, paint, rx);
+		hourly.push(() => {
+			paint(tx.image.getContext("2d"));
+			tx.needsUpdate = true;
+		});
+		return tx;
+	};
+	/* a picture drawn in code that is drawn again when another time of day begins */
+	const hourTex = (w, h, draw) => {
+		const paint = g => {
+				g.setTransform(1, 0, 0, 1, 0, 0);
+				g.globalAlpha = 1;
+				g.clearRect(0, 0, w, h);
+				draw(g);
+			},
+			tx = ctex(w, h, paint);
+		hourly.push(() => {
+			paint(tx.image.getContext("2d"));
+			tx.needsUpdate = true;
+		});
+		return tx;
+	};
+	const skyFill = (g, h) => {
+		const gr = g.createLinearGradient(0, 0, 0, h);
+		[0, 0.4, 0.75, 1].forEach((y, k) => gr.addColorStop(y, G4.sky[k]));
+		return gr;
+	};
+	/* the glass of a window: the sky, a little brighter at night than by day, when the sky itself is bright */
+	const skyPane = (tx, k = 1) => {
+		const m = new THREE.MeshBasicMaterial({map: tx});
+		byHour(q => m.color.set("#ffffff").multiplyScalar(HQ ? q.pane * k : 1));
+		return m;
+	};
+	/* the k-th window shows another part of the same sky */
+	const skyPart = (geo, k, share = 0.8) => {
+		const uv = geo.attributes.uv;
+		for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * share + k * 0.37);
+		return geo;
+	};
 	const lightRow = (pts2, col = "#ffd9a0", k = 2.2, r = 0.05) => {
 		const im = new THREE.InstancedMesh(new THREE.SphereGeometry(r, 8, 6), GM(col, k), pts2.length);
 		const o2 = new THREE.Object3D();
@@ -18473,7 +19211,7 @@ async function buildScene() {
 				rf.userData.noCast = 1;
 				const wl = mesh(
 					new THREE.PlaneGeometry(0.7, 0.6),
-					GM("#ffcf86", 1.6),
+					tone(GM("#ffcf86", 1.6), "win"),
 					x - Math.sin(a) * (w * 0.4 + 0.02),
 					h / 2 - 6 + 0.2,
 					z - Math.cos(a) * (w * 0.4 + 0.02)
@@ -18505,10 +19243,7 @@ async function buildScene() {
 
 	/* ---------- the town: a seaside countryside village. Everything that sets the look lives in TOWN so a "town skin" can swap it later ---------- */
 	const TOWN = {
-		sky: "#26365e",
 		fog: [80, 170],
-		hemi: ["#9fb0e8", "#2a3a22"],
-		moon: "#c8d4ff",
 		ground: "#3d6236",
 		ground2: "#4a7040",
 		road: "#8a7656",
@@ -18518,6 +19253,58 @@ async function buildScene() {
 		tree: ["#2f5a34", "#3a6a3a", "#2a4e30"],
 		roofs: ["#4a5a7a", "#7a3a32", "#3a4a3a", "#5a4a42"],
 		walls: ["#efe4cc", "#e8dcc4", "#d8cbb0"]
+	};
+	/* the lamps and windows of the 3D files, by the names of their materials */
+	const litWindows = m => {
+		if (/^(glow|blueglow|moon|shoji|t_win)$/.test(m.name)) tone(m, "win");
+		else if (/^(lamp|t_lamp)$/.test(m.name)) globe(tone(m, "lamp"));
+		else tone(m, "things");
+	};
+	/* the library is one picture: its painted blue panes below the roof get the light of the other windows */
+	const lib = (Map3D.lib ||= {value: 0}); /* one for the whole visit, like BEND */
+	const litLibrary = o => {
+		const m = o.material;
+		byHour(q => (lib.value = q.win));
+		if (m.userData.lib) return;
+		m.userData.lib = 1;
+		o.geometry.computeBoundingBox();
+		const b = o.geometry.boundingBox,
+			top = (b.min.y + (b.max.y - b.min.y) * 0.5).toFixed(3);
+		m.customProgramCacheKey = () => "library";
+		m.onBeforeCompile = sh => {
+			sh.uniforms.uWin = lib;
+			sh.vertexShader =
+				"varying float vHi;\n" +
+				sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvHi=position.y;");
+			sh.fragmentShader =
+				"varying float vHi;uniform float uWin;\n" +
+				sh.fragmentShader.replace(
+					"#include <emissivemap_fragment>",
+					`vec3 pc=sampledDiffuseColor.rgb;float wp=smoothstep(.12,.35,pc.b-pc.r)*smoothstep(.03,.14,pc.b-pc.g)*step(vHi,${top})*uWin;
+diffuseColor.rgb*=1.-wp*.85;totalEmissiveRadiance+=vec3(1.,.62,.26)*wp*1.3;`
+				);
+		};
+		m.needsUpdate = true;
+	};
+	/* a round lamp: brighter where one looks into it, darker and warmer at its edge, so that it stays a ball */
+	const globe = m => {
+		if (m.userData.globe) return;
+		m.userData.globe = 1;
+		m.customProgramCacheKey = () => "globe";
+		m.onBeforeCompile = sh => {
+			sh.fragmentShader = sh.fragmentShader.replace(
+				"#include <emissivemap_fragment>",
+				"totalEmissiveRadiance*=mix(vec3(.62,.4,.24),vec3(1.12,1.12,1.15),pow(abs(dot(normal,normalize(vViewPosition))),.9));"
+			);
+		};
+		m.needsUpdate = true;
+	};
+	const lampLight = (c, b, d, x, y, z) => {
+		const l = ptl(c, b, 0, d, x, y, z);
+		byHour(q => {
+			l.intensity = b * q.lamp;
+		});
+		return l;
 	};
 	const CITY = !!P.city,
 		MY = !CITY && !!P.mine,
@@ -18579,10 +19366,9 @@ async function buildScene() {
 			leather = M(HQ ? "#1f3a2b" : "#2f4f3c", {roughness: 0.55}),
 			stone = M("#cfc2ad", {roughness: 0.9}),
 			wallM = M("#43304a");
-		scene.add(new THREE.HemisphereLight("#ffe3c8", "#24162e", 1.05));
-		const sun = new THREE.DirectionalLight("#ffc08a", HQ ? 2.1 : 1.2);
+		roomLight("#ffe3c8", "#24162e", 1.05);
+		const sun = sunBeam(HQ ? 1 : 0.6);
 		sun.position.set(-6, 14, -16);
-		scene.add(sun);
 		sunShadow(sun, 19, 50);
 		pts = [-2, 5].map(z => ptl("#ffb46a", 14, 0.5, 22, -1.75, 6.5, z));
 		{
@@ -18760,34 +19546,49 @@ async function buildScene() {
 			backWall.add(c);
 		}
 		{
-			const c = document.createElement("canvas");
-			c.width = 64;
-			c.height = 128;
-			const g = c.getContext("2d");
-			const gr = g.createLinearGradient(0, 0, 0, 128);
-			gr.addColorStop(0, "#2a1f4f");
-			gr.addColorStop(0.6, "#a8587a");
-			gr.addColorStop(1, "#ffb070");
-			g.fillStyle = gr;
-			g.beginPath();
-			g.moveTo(0, 128);
-			g.lineTo(0, 32);
-			g.arc(32, 32, 32, Math.PI, 0);
-			g.lineTo(64, 128);
-			g.fill();
-			g.strokeStyle = "#3b2216";
-			g.lineWidth = 3;
-			g.beginPath();
-			g.moveTo(32, 0);
-			g.lineTo(32, 128);
-			for (const y of [48, 80, 112]) {
-				g.moveTo(0, y);
-				g.lineTo(64, y);
-			}
-			g.stroke();
-			const tx = new THREE.CanvasTexture(c);
-			tx.colorSpace = THREE.SRGBColorSpace;
-			const mat = glowCol(new THREE.MeshBasicMaterial({map: tx, transparent: true, alphaTest: 0.5}), 1.5);
+			/* tall arched windows: the sky of the time of day, stars at night, and a thin line of warm light along the frame */
+			const tx = hourTex(128, 256, g => {
+				g.scale(2, 2);
+				const arch = () => {
+					g.beginPath();
+					g.moveTo(0, 128);
+					g.lineTo(0, 32);
+					g.arc(32, 32, 32, Math.PI, 0);
+					g.lineTo(64, 128);
+					g.closePath();
+				};
+				g.fillStyle = skyFill(g, 128);
+				arch();
+				g.fill();
+				let r = 5;
+				const rr = () => (r = (r * 16807) % 2147483647) / 2147483647;
+				g.fillStyle = "#e8eeff";
+				for (let k = 0; k < 34 * G4.stars; k++) {
+					g.globalAlpha = 0.3 + rr() * 0.6;
+					g.beginPath();
+					g.arc(8 + rr() * 48, 8 + rr() * 84, 0.3 + rr() * 0.45, 0, 7);
+					g.fill();
+				}
+				g.globalAlpha = 0.55 * G4.win;
+				g.strokeStyle = "#ffb46a";
+				g.lineWidth = 3.4;
+				arch();
+				g.stroke();
+				g.globalAlpha = 1;
+				g.strokeStyle = "#3b2216";
+				g.lineWidth = 3;
+				g.beginPath();
+				g.moveTo(32, 0);
+				g.lineTo(32, 128);
+				for (const y of [48, 80, 112]) {
+					g.moveTo(0, y);
+					g.lineTo(64, y);
+				}
+				g.stroke();
+			});
+			const mat = skyPane(tx);
+			mat.transparent = true;
+			mat.alphaTest = 0.5;
 			for (const wx of winX) {
 				const w = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 5.2), mat);
 				w.position.set(wx, 2.95, -10.22);
@@ -18828,7 +19629,7 @@ async function buildScene() {
 			scene.add(r);
 		}
 		/* lanterns instead of chandeliers: paper lanterns that brighten with the number of people focusing */
-		const lanternMat = glowCol(new THREE.MeshBasicMaterial({color: "#ffb36a"}), 1.9);
+		const lanternMat = shadeM("#ffc484");
 		for (const z of [-4, 1.5, 7])
 			for (const dx of [-1, 0, 1]) {
 				const l = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.7, 12), lanternMat);
@@ -18838,14 +19639,7 @@ async function buildScene() {
 			}
 		/* sunset shafts through the tall windows, with dust drifting in them */
 		for (const wx of winX)
-			shaft(
-				[wx - 1.2, 5.4, -10.1],
-				[wx + 1.2, 5.4, -10.1],
-				[wx + 3.4, 0.03, -4.2],
-				[wx + 1.1, 0.03, -4.2],
-				"#ffb070",
-				0.2
-			);
+			shaft([wx - 1.2, 5.4, -10.1], [wx + 1.2, 5.4, -10.1], [wx + 3.4, 0.03, -4.2], [wx + 1.1, 0.03, -4.2]);
 		motes(220, [-13, 0.6, -10, 14, 5.2, -4.5], "#ffd9a0");
 		/* potted palms by the columns, rolling ladders, book carts */
 		{
@@ -18901,6 +19695,34 @@ async function buildScene() {
 		walls = () => {
 			rightWall.visible = camera.position.x < 14;
 			leftWall.visible = camera.position.x > -14;
+		};
+	}
+	if (!OUT) {
+		/* the same direction as the room was built for; how far away follows from its size and the screen */
+		home();
+		const e = camera.position.clone().sub(controls.target).normalize(),
+			az0 = Math.atan2(e.x, e.z),
+			pol0 = Math.acos(e.y);
+		home = () => {
+			const up = upright(),
+				long = P.map === "train";
+			/* the long carriage: from its corner, on upright screens along it */
+			const az = long ? (up ? Math.PI / 2 : 0.62) : up ? az0 * 0.35 : az0,
+				pol = long ? (up ? 0.84 : 0.92) : up ? 0.66 : pol0;
+			camera.fov = lens();
+			const v = frameOn(
+				roomPoints(up && !long),
+				az,
+				pol,
+				up ? [12, 12, 124, 112] : stage.clientHeight < 480 ? [20, 20, 16, 40] : [28, 28, 44, 78]
+			);
+			controls.minAzimuthAngle = Math.min(-1, az);
+			controls.maxAzimuthAngle = Math.max(1, az);
+			controls.maxDistance = Math.max(controls.maxDistance, v.d * 1.25);
+			reach = [Math.max(lim[0], Math.abs(v.tg.x)), Math.max(lim[1], Math.abs(v.tg.z))];
+			camera.position.copy(v.pos);
+			controls.target.copy(v.tg);
+			controls.update();
 		};
 	}
 	home();
@@ -19136,15 +19958,25 @@ async function buildScene() {
 		new THREE.SphereGeometry(1, 16, 12),
 		new THREE.MeshBasicMaterial({color: "#ffe2a0"})
 	);
-	spr.onBeforeRender = () => spr.material.color.multiplyScalar(HQ ? 2.4 : 1);
-	spr.onAfterRender = () => spr.material.color.multiplyScalar(HQ ? 1 / 2.4 : 1);
+	spr.onBeforeRender = () => spr.material.color.multiplyScalar(HQ ? SHINE : 1);
+	spr.onAfterRender = () => spr.material.color.multiplyScalar(HQ ? 1 / SHINE : 1);
 	scene.add(spr);
+	/* its halo fades out to nothing: bright in the middle, black (= nothing, the light is added) at the rim */
+	const halo = new THREE.RingGeometry(0.001, 1, 32, 6);
+	{
+		const p = halo.attributes.position,
+			c = new Float32Array(p.count * 3);
+		for (let i = 0; i < p.count; i++)
+			c.fill(Math.pow(1 - Math.hypot(p.getX(i), p.getY(i)), 2), i * 3, i * 3 + 3);
+		halo.setAttribute("color", new THREE.BufferAttribute(c, 3));
+	}
 	const sprGlow = new THREE.Mesh(
-		new THREE.CircleGeometry(1, 24),
+		halo,
 		new THREE.MeshBasicMaterial({
 			color: "#ffe2a0",
+			vertexColors: true,
 			transparent: true,
-			opacity: 0.35,
+			opacity: 0.6,
 			blending: THREE.AdditiveBlending,
 			depthWrite: false
 		})
@@ -19364,6 +20196,8 @@ async function buildScene() {
 	const hairCols = ["#3a2a22", "#4a3428", "#2e2a34", "#6a4630", "#7a5434", "#c9a25a", "#9a5a34", "#2e2c40"];
 	/* ---------- walking around the town as your own character ---------- */
 	const W = {x: 0, z: 13, ry: 0, tx: null, tz: null, keys: new Set(), jx: 0, jz: 0, ph: 0, busy: false};
+	/* in the town one is as tall as a door and half a street lamp, so that hair and clothes can be seen on the way */
+	const TALL = CITY ? 1.5 : 1;
 	let me3 = null;
 	if (CITY || !OUT) {
 		if (!CITY) {
@@ -19382,6 +20216,7 @@ async function buildScene() {
 		let AVT = null,
 			lim2 = [],
 			arm2 = [];
+		g.scale.setScalar(TALL);
 		let TMG = null;
 		if (V2) {
 			AVT = CH.makeAvatar(V2, av, {
@@ -19465,7 +20300,7 @@ async function buildScene() {
 			});
 		}
 		const blob = new THREE.Mesh(
-			new THREE.CircleGeometry(0.4, 20),
+			new THREE.CircleGeometry(0.4 * TALL, 20),
 			new THREE.MeshBasicMaterial({color: "#000", transparent: true, opacity: 0.28, depthWrite: false})
 		);
 		blob.rotation.x = -Math.PI / 2;
@@ -19538,7 +20373,7 @@ async function buildScene() {
 			});
 			return roomCols;
 		};
-		const R0 = 0.35,
+		const R0 = CITY ? 0.45 : 0.35,
 			blocked = (x, z) => {
 				if (!CITY) {
 					if (Math.abs(x) > lim[0] || Math.abs(z) > lim[1]) return {};
@@ -19675,11 +20510,15 @@ async function buildScene() {
 					return false;
 				}
 			}
-			camera.position.x += nx - W.x;
-			camera.position.z += nz - W.z;
-			controls.target.x += nx - W.x;
-			controls.target.z += nz - W.z;
-			controls.update();
+			untouched = false;
+			/* in the town the camera follows by itself (townCam) */
+			if (!CITY) {
+				camera.position.x += nx - W.x;
+				camera.position.z += nz - W.z;
+				controls.target.x += nx - W.x;
+				controls.target.z += nz - W.z;
+				controls.update();
+			}
 			W.x = nx;
 			W.z = nz;
 			W.ph += dt * 11;
@@ -19707,6 +20546,7 @@ async function buildScene() {
 			if (!raf && !W.busy) raf = requestAnimationFrame(tick);
 		};
 		W.go = go;
+		W.hello = () => AVT?.wave(1.6);
 		Map3D.W = W;
 		if (AVT) {
 			let lt0 = performance.now();
@@ -19725,6 +20565,7 @@ async function buildScene() {
 			W.tx = x;
 			W.tz = z;
 			ring.position.set(x, 0.05, z);
+			ring.scale.setScalar(TALL);
 			ring.visible = true;
 			go();
 		};
@@ -19749,6 +20590,7 @@ async function buildScene() {
 			if (!k) return;
 			e.preventDefault();
 			W.keys.add(k);
+			if (CITY && !closeUp()) zoomMe();
 			go();
 		};
 		const ku = e => {
@@ -19809,12 +20651,7 @@ async function buildScene() {
 			g.visible = blob.visible = v;
 		};
 		if (CITY) {
-			home = () => {
-				const k = cityKind === "plaza" && camera.aspect < 0.8 ? 1.6 : 1;
-				camera.position.set(W.x, 36 * k, W.z + 42 * k);
-				controls.target.set(W.x, 0, W.z);
-				controls.update();
-			};
+			home = () => town.home();
 			Map3D.enter = enter;
 			controls.minAzimuthAngle = -Infinity;
 			controls.maxAzimuthAngle = Infinity;
@@ -20361,15 +21198,20 @@ async function buildScene() {
 	} else {
 		/* simple materials get no light from the sky picture (sky3): this even light takes its place, so that the light quality is as bright as the normal one.
 		   Measured per scene with tools/perf.mjs bright */
-		const FILL = {town: 1.6, home: 1.2, class: 0.5, train: 0.6, light: 2.8, obs: 1.4, green: 1.5, roof: 1.6};
-		scene.add(new THREE.AmbientLight("#ffffff", FILL[CITY ? "town" : MY ? "home" : P.map] || 1));
+		const FILL = {town: 1.6, home: 1.2, class: 0.5, train: 0.6, light: 1.9, obs: 1.4, green: 1.5, roof: 1.6};
+		const fill = new THREE.AmbientLight("#ffffff"),
+			most = FILL[CITY ? "town" : MY ? "home" : P.map] || 1;
+		scene.add(fill);
+		byHour(q => {
+			fill.intensity = OUT ? (most * q.env) / GRADE.night.env : most;
+		});
 	}
 	let composer = null;
 	if (HQ) {
 		if (!host.post) {
 			const c = new FX.EffectComposer(renderer),
 				scenePass = new FX.RenderPass(scene, camera),
-				glow = new FX.UnrealBloomPass(new THREE.Vector2(256, 256), 0.45, 0.55, 0.95);
+				glow = new FX.UnrealBloomPass(new THREE.Vector2(256, 256), 0.3, 0.4, 0.95);
 			c.addPass(scenePass);
 			c.addPass(glow);
 			c.addPass(new FX.OutputPass());
@@ -20387,14 +21229,36 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 			});
 			gp.material.toneMapped = false;
 			c.addPass(gp);
-			host.post = {composer: c, scenePass, glow, gp};
+			/* the scene is always drawn into the second buffer, which smooths the edges; the first one only carries finished pictures */
+			c.renderTarget1.depthBuffer = false;
+			c.setPixelRatio(1);
+			const gl = renderer.getContext(),
+				most = gl.getInternalformatParameter(gl.RENDERBUFFER, gl.RGBA16F, gl.SAMPLES)?.[0] || 0;
+			host.post = {
+				composer: c,
+				scenePass,
+				glow,
+				gp,
+				render: () => {
+					c.writeBuffer = c.renderTarget1;
+					c.readBuffer = c.renderTarget2;
+					c.render();
+				},
+				smooth: n => {
+					const b = c.renderTarget2;
+					n = Math.min(n, most);
+					if (b.samples === n) return;
+					b.samples = n;
+					b.dispose();
+				}
+			};
 		}
 		const p = host.post;
 		composer = p.composer;
 		p.scenePass.scene = scene;
 		p.scenePass.camera = camera;
 		p.glow.enabled = Quality.down < 2;
-		p.gp.enabled = RETRO;
+		p.gp.enabled = retro;
 		bin.push(() => {
 			p.scenePass.scene = p.scenePass.camera = null;
 		});
@@ -20414,7 +21278,7 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 			}
 		}
 		try {
-			composer ? composer.render() : renderer.render(scene, camera);
+			composer ? host.post.render() : renderer.render(scene, camera);
 		} catch (e) {
 			/* the context went away in the middle of the picture: drawn again when it comes back */
 			if (!renderer.getContext().isContextLost()) throw e;
@@ -20442,11 +21306,20 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 		if (CITY)
 			return [
 				...(me3 && closeUp()
-					? [{key: "me", x: W.x, y: 2.1, z: W.z, cls: "me", html: `<b>${esc(P.nick || t("defName"))}</b>`}]
+					? [
+							{
+								key: "me",
+								x: W.x,
+								y: 2.1 * TALL,
+								z: W.z,
+								cls: "me",
+								html: `<b>${esc(P.nick || t("defName"))}</b>`
+							}
+						]
 					: []),
 				...spots.map(sp => {
 					const lk = sp.lock || (sp.map && !isOpen(sp.map)),
-						far = camera.position.distanceTo(controls.target) > 48;
+						far = camera.position.distanceTo(controls.target) > 64;
 					return {
 						key: sp.key,
 						x: sp.x,
@@ -20567,6 +21440,8 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 				b.className = "tag " + it.cls;
 				b.dataset.k = it.key + it.cls + it.html;
 				b.dataset.act = it.key;
+				if (it.key === "me") b.setAttribute("aria-label", t("meTap", {n: P.nick || t("defName")}));
+				else b.removeAttribute("aria-label");
 			}
 			pos.push({b, px: ((pv.x + 1) / 2) * W, py: ((1 - pv.y) / 2) * H, foot, z: it.aim ? -9 : pv.z});
 		});
@@ -20657,6 +21532,7 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 		controls.addEventListener("start", () => (tip.hidden = true));
 	}
 	const act = k => {
+		if (k === "me" && CITY) nearMe();
 		if (!k || k === "me") return;
 		if (k === "h:sit") {
 			homeSit(!P.homeSit);
@@ -20689,8 +21565,251 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 		if (k.startsWith("lock:")) msg("m_cityLocked", {c: k.slice(5)});
 		else if (k === "soon") msg("m_citySoon");
 	};
-	const NEAR = 30,
-		closeUp = () => !CITY || camera.position.distanceTo(controls.target) < NEAR;
+	/* for the tests (tools/viewtest.mjs): where the camera stands, and where things are on the screen */
+	Map3D.view = () => ({
+		d: camera.position.distanceTo(controls.target),
+		at: controls.target.toArray(),
+		eye: camera.position.toArray(),
+		me: [W.x, W.z],
+		fov: camera.fov
+	});
+	Map3D.shown = () => {
+		const e = renderer.domElement.getBoundingClientRect(),
+			v = new THREE.Vector3(),
+			at = (x, y, z) => {
+				v.set(x, y - bendY(x, z), z).project(camera);
+				return [e.left + ((v.x + 1) / 2) * e.width, e.top + ((1 - v.y) / 2) * e.height];
+			},
+			box = q => {
+				const x = q.map(a => a[0]),
+					y = q.map(a => a[1]);
+				return {l: Math.min(...x), r: Math.max(...x), t: Math.min(...y), b: Math.max(...y)};
+			},
+			[x0, x1, z0, z1] = ROOM;
+		return {
+			middle: at(0, 0, 0),
+			me: {
+				t: at(W.x, 1.75 * TALL, W.z)[1],
+				b: at(W.x, 0, W.z)[1],
+				h: at(W.x, 0, W.z)[1] - at(W.x, 1.75 * TALL, W.z)[1]
+			},
+			houses: picks.map(p => {
+				const {min: a, max: b} =
+						p.geometry.boundingBox || (p.geometry.computeBoundingBox(), p.geometry.boundingBox),
+					q = [];
+				for (const x of [a.x, b.x])
+					for (const y of [a.y, Math.min(b.y, 13 - p.position.y)])
+						for (const z of [a.z, b.z]) q.push(at(...p.localToWorld(new THREE.Vector3(x, y, z)).toArray()));
+				return {key: p.userData.act, ...box(q)};
+			}),
+			seats: SEATS.map(s => at(s.x, 0.6, s.z)).map(([x, y]) => ({x, y})),
+			room: box([at(x0, 0, z0), at(x1, 0, z0), at(x0, 0, z1), at(x1, 0, z1)])
+		};
+	};
+	const closeUp = () => !CITY || camera.position.distanceTo(controls.target) < town.NEAR;
+	/* ---------- the camera of the town ----------
+	   One number leads it: d, how far it is from the point it looks at. The wheel, two fingers and a tap change d, everything else follows from it.
+	   far:  the opening view, the whole ring of houses (upright screens: the near half with the fountain), a strip of sky above the hills
+	   WALK: my character with the street around it
+	   HOLD: close to my character, nearly at eye height; it follows and looks from higher up when a house stands in the way
+	   Coming nearer turns the view from the middle of the town to my character. Who has moved the map keeps the place they look at (lag), until they walk. */
+	const town = (() => {
+		const NEAR = 46,
+			WALK = 23,
+			HOLD = 9,
+			RAD = Math.PI / 180,
+			lag = new THREE.Vector3(),
+			last = new THREE.Vector3(),
+			base = new THREE.Vector3(),
+			ray = new THREE.Raycaster(),
+			ss = (a, b, x) => {
+				const k = Math.max(0, Math.min(1, (x - a) / (b - a)));
+				return k * k * (3 - 2 * k);
+			};
+		let open = {d: 80, tg: new THREE.Vector3(), up: 29},
+			d0 = 0,
+			lift = 0,
+			homing = false,
+			fly = 0,
+			settle = null;
+		/* how far the camera looks down, in degrees */
+		const slope = d =>
+				18.5 +
+				(30 - 18.5) * ss(Math.log(HOLD), Math.log(WALK), Math.log(d)) +
+				(open.up - 30) * ss(Math.log(WALK), Math.log(open.d), Math.log(d)) +
+				14 * ss(open.d, open.d * 1.6, d),
+			/* the point it looks at when nobody moved the map */
+			look = d =>
+				base
+					.set(W.x, 0, W.z)
+					.lerp(open.tg, ss(Math.log(WALK), Math.log(open.d), Math.log(d)))
+					.setY(0),
+			/* the height of the point: the chest when close, the ground from further away */
+			chest = d => 1.35 * (1 - ss(HOLD, WALK, d)),
+			dir = (deg, d) => new THREE.Vector3(0, Math.sin(deg * RAD) * d, Math.cos(deg * RAD) * d),
+			fit = () => {
+				if (cityKind !== "plaza") {
+					open = {d: 74, tg: new THREE.Vector3(W.x, 0, W.z), up: 29.4};
+					return;
+				}
+				const up = upright(),
+					h = stage.clientHeight,
+					flat = h < 480,
+					pts = [];
+				for (const p of picks) {
+					/* upright: what stands in the middle third; the houses at the sides come with a swipe */
+					if (up && Math.abs(p.position.x) > 18) continue;
+					p.updateMatrixWorld();
+					if (!p.geometry.boundingBox) p.geometry.computeBoundingBox();
+					const {min: a, max: b} = p.geometry.boundingBox,
+						top = Math.min(b.y, 13 - p.position.y);
+					for (const x of [a.x, b.x])
+						for (const y of [a.y, top])
+							for (const z of [a.z, b.z]) pts.push(p.localToWorld(new THREE.Vector3(x, y, z)));
+				}
+				/* with less motion the town lies flat and its hills stand higher in the picture: a little flatter, too */
+				const pitch = (up ? 36 : 26.5) - (REDUCED ? 2.5 : 0);
+				let v = {tg: new THREE.Vector3()};
+				/* the ground bends away from the point looked at: three rounds are enough */
+				for (let n = 0; n < 3; n++) {
+					const {x, z} = v.tg;
+					v = frameOn(
+						pts.map(q => q.clone().setY(q.y - BEND.uBend.value * ((q.x - x) ** 2 + (q.z - z) ** 2))),
+						0,
+						(90 - pitch) * RAD,
+						up ? [6, 6, 170, 108] : flat ? [20, 20, 60, 70] : [20, 20, 128, 84],
+						up ? 0.8 : 0.5
+					);
+				}
+				open = {d: v.d, tg: v.tg, up: pitch};
+				controls.maxDistance = Math.max(110, v.d * 1.3);
+			},
+			set = (d, tg) => {
+				controls.target.copy(tg);
+				camera.position.copy(tg).add(dir(slope(d), d));
+				lag.copy(tg).sub(look(d));
+				last.copy(tg);
+				d0 = d;
+			},
+			home = () => {
+				fit();
+				lag.set(0, 0, 0);
+				lift = 0;
+				homing = false;
+				fly++;
+				set(open.d, look(open.d).clone());
+				controls.update();
+				camera.lookAt(controls.target);
+			},
+			/* is a house between the camera and my head? */
+			hidden = (tg, off) => {
+				const from = new THREE.Vector3(W.x, 2.1, W.z),
+					to = tg.clone().add(off).sub(from);
+				ray.far = to.length() + 1.5;
+				ray.set(from, to.normalize());
+				return ray.intersectObjects(picks, false).length > 0;
+			};
+		/* before every picture */
+		const follow = dt => {
+			if (!seenTown && !Draw.covered()) start();
+			if (settle) return step(dt);
+			const T = controls.target,
+				d = camera.position.distanceTo(T),
+				moved = Math.hypot(T.x - last.x, T.z - last.z) > 0.02;
+			look(d);
+			if (moved) lag.set(T.x - base.x, 0, T.z - base.z);
+			else if (homing || W.mv) lag.multiplyScalar(Math.exp(-dt * (homing ? 6 : 3)));
+			else if (Math.abs(d - d0) > 1e-3 && lag.length() > 0.3) lag.set(last.x - base.x, 0, last.z - base.z);
+			const deg = slope(d),
+				tg = base.clone().add(lag);
+			/* close to my character: from higher up when a house is in the way */
+			let want = 0;
+			if (d < WALK * 1.3 && lag.length() < 4) while (want < 36 && hidden(tg, dir(deg + want, d))) want += 6;
+			lift += (want - lift) * Math.min(1, dt * 5);
+			if (Math.abs(want - lift) > 0.2) request("camera");
+			else lift = want;
+			tg.y = chest(d);
+			T.copy(tg);
+			camera.position.copy(tg).add(dir(Math.min(74, deg + lift), d));
+			camera.lookAt(tg);
+			last.copy(tg);
+			d0 = d;
+		};
+		/* glide to another distance; my character comes to the middle */
+		const go = to => {
+			/* close: my character turns to me and says hello */
+			const greet = to === HOLD && !W.mv,
+				ry = W.ry,
+				turn = Math.atan2(Math.sin(Math.PI - ry), Math.cos(Math.PI - ry));
+			if (greet) W.hello?.();
+			stop();
+			untouched = false;
+			aiming = false;
+			homing = true;
+			const me = ++fly,
+				t0 = performance.now(),
+				a = Math.log(camera.position.distanceTo(controls.target)),
+				b = Math.log(to),
+				run = n => {
+					if (me !== fly || dead) return;
+					const k = REDUCED ? 1 : Math.min(1, Math.max(0, n - t0) / 900),
+						e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2,
+						off = camera.position
+							.clone()
+							.sub(controls.target)
+							.setLength(Math.exp(a + (b - a) * e));
+					camera.position.copy(controls.target).add(off);
+					if (greet && !W.mv && W.tx == null) W.ry = ry + turn * Math.min(1, e * 1.6);
+					if (k >= 1) {
+						homing = false;
+						if (!W.mv) lag.set(0, 0, 0);
+					}
+					request("camera");
+					if (k < 1) requestAnimationFrame(run);
+				};
+			run(t0);
+		};
+		/* the first picture of a visit: the camera comes down slowly to its place, for 5.5 s. Any touch, key or turn of the wheel stops it where it is */
+		const step = dt => {
+			/* by the pictures, not by the clock: a slow first picture must not swallow the way */
+			settle.k = Math.min(1, settle.k + dt / 5.5);
+			const k = settle.k,
+				e = 1 - Math.pow(1 - k, 3),
+				to = settle.to,
+				d = Math.exp(Math.log(settle.d) + (Math.log(to.d) - Math.log(settle.d)) * e);
+			set(d, settle.tg.clone().lerp(to.tg, e));
+			camera.lookAt(controls.target);
+			if (k < 1) request("settle");
+			else settle = null;
+		};
+		const stop = () => (settle = null);
+		const start = () => {
+			if (REDUCED || seenTown) return;
+			seenTown = true;
+			const to = {d: camera.position.distanceTo(controls.target), tg: controls.target.clone().setY(0)};
+			settle = aiming
+				? {k: 0, to, d: open.d, tg: open.tg.clone()}
+				: {k: 0, to, d: to.d * 1.32, tg: to.tg.clone()};
+		};
+		if (CITY) controls.minDistance = HOLD;
+		if (CITY)
+			for (const ev of ["pointerdown", "wheel", "keydown", "touchstart"])
+				addEventListener(ev, stop, {...life, capture: true, passive: true});
+		return {
+			NEAR,
+			WALK,
+			HOLD,
+			home,
+			follow,
+			go,
+			slope,
+			dir,
+			/* a new size while it comes down: the same way to the new place */
+			again: () =>
+				settle &&
+				(settle.to = {d: camera.position.distanceTo(controls.target), tg: controls.target.clone().setY(0)})
+		};
+	})();
 	/* every square pointed roof or cap left in the scene becomes the soft Blender spire */
 	if (CG?.spire) {
 		const cache = new Map();
@@ -20813,6 +21932,100 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 			n++;
 		}
 	}
+	/* ---------- the ground around a room, seen from above ----------
+	   a calm floor in the colour of the room: a little light near its walls, a soft shadow at their foot, and no edge anywhere (it ends in the colour of the background).
+	   The night train rides through fields by night: they pass below it for 20 s after the last touch, then the train slows down and stands. One draw call, 2 triangles, no picture */
+	function landUnder() {
+		if (OUT || !scene.background?.isColor || !GROUND[P.map]) return null;
+		const [x0, x1, z0, z1, , round] = ROOM,
+			rides = P.map === "train",
+			near = new THREE.Color(GROUND[P.map]),
+			dark = scene.background.clone(),
+			/* seen from above the space around the room is not black */
+			far = dark.clone().lerp(near, 0.3),
+			u = {
+				uN: {value: near},
+				uF: {value: far},
+				uB: {value: new THREE.Vector4((x0 + x1) / 2, (z0 + z1) / 2, (x1 - x0) / 2, (z1 - z0) / 2)},
+				uX: {value: 0}
+			},
+			m = new THREE.Mesh(
+				new THREE.PlaneGeometry(240, 240),
+				new THREE.ShaderMaterial({
+					uniforms: u,
+					vertexShader:
+						"varying vec2 vP;void main(){vec4 w=modelMatrix*vec4(position,1.);vP=w.xz;gl_Position=projectionMatrix*viewMatrix*w;}",
+					fragmentShader:
+						`uniform vec3 uN,uF;uniform vec4 uB;uniform float uX;varying vec2 vP;
+float h2(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1.,0.)),f.x),mix(h2(i+vec2(0.,1.)),h2(i+vec2(1.,1.)),f.x),f.y);}
+` +
+						(rides
+							? `void main(){
+ vec2 p=vec2(vP.x+uX,vP.y);float az=abs(p.y),r=length(vP),px=fwidth(p.x)+fwidth(p.y);
+ /* fields of different colour, in strips along the line, with hedges between them */
+ float row=floor((p.y+sign(p.y)*3.)/9.),fy=fract((p.y+sign(p.y)*3.)/9.),wx=17.+9.*h2(vec2(row,3.)),cell=floor(p.x/wx+h2(vec2(row,1.))*7.),fx=fract(p.x/wx+h2(vec2(row,1.))*7.),k=h2(vec2(cell,row));
+ vec3 c=mix(vec3(.013,.034,.052),vec3(.026,.058,.062),k);
+ c*=1.+.16*sin((k>.5?p.x:p.y)*5.)*smoothstep(.5,.1,px)*step(.3,k);
+ c*=.82+.36*ns(p*.45);
+ float hedge=min(min(fy,1.-fy)*9.,min(fx,1.-fx)*wx);
+ c=mix(vec3(.006,.018,.024),c,smoothstep(.15,.6,hedge+ns(p*2.)*.35));
+ /* trees and here and there a house with lit windows */
+ for(int i=0;i<4;i++){vec2 g=floor(p/6.5+vec2(float(i-2*(i/2)),float(i/2))-.5),o=(g+.5+(vec2(h2(g),h2(g+9.))-.5)*.75)*6.5,q=p-o;float t=h2(g+4.),R=.9+t*1.1;
+  if(abs(o.y)<6.5||t<.42)continue;
+  if(t>.93){vec2 a=abs(q)-vec2(1.7,1.2);float b=max(a.x,a.y);c=mix(c,vec3(.02,.022,.045)*(q.y<0.?1.7:1.),smoothstep(.06,-.06,b));
+   c+=vec3(1.,.6,.24)*(.5*exp(-dot(q-vec2(0.,1.9),q-vec2(0.,1.9))*.9)+.05*exp(-dot(q,q)*.09));}
+  else{float s=length(q-vec2(.5,.45))-R,e=length(q)-R-.07*sin(atan(q.y,q.x)*5.+t*40.)-.05*sin(atan(q.y,q.x)*9.+t*90.);c*=1.-.55*smoothstep(.5,-.3,s);
+   c=mix(c,mix(vec3(.007,.022,.026),vec3(.035,.085,.08),clamp(.5-.55*dot(q/R,vec2(.6,.6)),0.,1.)),smoothstep(.08,-.08,e));}}
+ /* gravel, sleepers and rails */
+ float bed=smoothstep(3.3,2.8,az+ns(p*3.)*.2);
+ c=mix(c,vec3(.04,.042,.06)*(.75+.5*ns(p*9.)*smoothstep(.4,.05,px)),bed);
+ float sl=smoothstep(.36,.3,abs(fract(p.x/1.3)-.5))*smoothstep(2.05,1.95,az);
+ c=mix(c,vec3(.018,.014,.02),sl*smoothstep(1.,.2,px));
+ c=mix(c,vec3(.2,.23,.32),smoothstep(.1,.05,abs(az-1.15)));
+ /* the light of the windows falls on the ground beside the carriage */
+ float wx3=min(min(abs(vP.x),abs(vP.x-6.)),abs(vP.x+6.)),out1=max(0.,az-2.5);
+ c+=vec3(1.,.66,.36)*(.15*exp(-wx3*wx3*.28)*exp(-out1*.42)*step(abs(vP.x),10.6)+.016*exp(-r*r*.006));
+ float s2=max(abs(vP.x)-uB.z,az-uB.w);c*=mix(.35,1.,smoothstep(-.4,.7,s2));
+ c=mix(c,uF,smoothstep(26.,72.,r));`
+							: `void main(){vec2 q=vP-uB.xy;` +
+								(round
+									? "float d=length(q)-uB.z;"
+									: "vec2 a=abs(q)-uB.zw;float d=length(max(a,0.))+min(max(a.x,a.y),0.);") +
+								`
+ vec3 c=mix(uF,uN,exp(-max(d,0.)/7.5));
+ c*=mix(.42,1.,smoothstep(-.1,1.5,d));`) +
+						`
+ c+=(h2(gl_FragCoord.xy)-.5)*.004;gl_FragColor=vec4(max(c,0.),1.);
+#include <tonemapping_fragment>
+#include <colorspace_fragment>
+}`
+				})
+			);
+		m.rotation.x = -Math.PI / 2;
+		m.position.y = rides ? -1.38 : -0.04;
+		m.userData.noCast = 1;
+		scene.add(m);
+		const L = {
+			v: 0,
+			at: 0,
+			/* does it ask for the next picture itself? */
+			rides: quiet => rides && HQ && !REDUCED && !eyeOn && Quality.down < 4 && (quiet < 20e3 || L.v > 0.05),
+			step: n => {
+				m.visible = !eyeOn;
+				scene.background.copy(eyeOn ? dark : far);
+				if (!rides) return;
+				const slow = Math.min(1, Math.max(0, (n - L.at) / 1000)),
+					dt = Math.min(0.1, slow),
+					go = L.rides(performance.now() - Draw.touched) && performance.now() - Draw.touched < 20e3;
+				L.at = n;
+				L.v += ((go ? 6.5 : 0) - L.v) * Math.min(1, slow * (go ? 0.8 : 1.3));
+				if (!go && L.v < 0.05) L.v = 0;
+				u.uX.value += L.v * dt;
+			}
+		};
+		return L;
+	}
 	/* the town bends gently away from the centre of view, so far streets drop toward the horizon */
 	const BEND = (Map3D.bend ||= {uBend: {value: 0}, uBendC: {value: new THREE.Vector2()}});
 	BEND.uBend.value =
@@ -20833,7 +22046,7 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 			const all = [];
 			scene.traverse(o => all.push(o));
 			for (const o of all) {
-				if (!o.isMesh || o.isInstancedMesh || !o.geometry?.attributes?.position) continue;
+				if (!o.isMesh || o.isInstancedMesh || o.userData.sky || !o.geometry?.attributes?.position) continue;
 				const g = o.geometry;
 				if (!g.boundingBox) g.computeBoundingBox();
 				const b = g.boundingBox,
@@ -20860,6 +22073,8 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 		}
 	}
 	const single = MY ? [] : await mergeStill(THREE, scene, still, slice);
+	toneAll();
+	const land = landUnder();
 	if (BEND.uBend.value) {
 		scene.traverse(o => {
 			if (!o.isMesh && !o.isInstancedMesh) return;
@@ -20898,6 +22113,9 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		tagsOld = true,
 		tagsAt = 0,
 		trainMoves = false,
+		followAt = 0,
+		lifeAt = 0,
+		haze = null,
 		compiled = false;
 	const view0 = new THREE.Matrix4();
 	/* a frame for a reason. "first", "resize" and "restored" are drawn even behind a dialog, because the canvas would be empty */
@@ -20929,6 +22147,8 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		lastDraw = n;
 		skipped = 0;
 		must = owed = false;
+		if (CITY) town.follow(Math.min(0.1, Math.max(0.001, (n - followAt) / 1000)));
+		followAt = n;
 		if (BEND.uBend.value) BEND.uBendC.value.set(controls.target.x, controls.target.z);
 		if (CITY) {
 			W.show?.(closeUp());
@@ -20937,9 +22157,21 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		} else if (!OUT) {
 			camera.updateMatrixWorld();
 			const shadow = shade && renderer.shadowMap.enabled;
-			if (shadow || drawnAll || !seenFrom.equals(camera.matrixWorld)) people(shadow);
+			/* the night train draws more pictures for its landscape than its people need */
+			const due = land?.v && n - lifeAt > 120;
+			if (due) lifeAt = n;
+			if (shadow || drawnAll || due || !seenFrom.equals(camera.matrixWorld)) people(shadow);
 		}
 		walls();
+		/* the haze begins behind the room, also when the camera stands further back to see all of it */
+		if (!OUT && scene.fog) {
+			const back = eyeOn ? 0 : Math.max(0, camera.position.distanceTo(controls.target) - 24);
+			haze ??= [scene.fog.near, scene.fog.far];
+			scene.fog.near = haze[0] + back;
+			scene.fog.far = haze[1] + back * 1.4;
+		}
+		land?.step(n);
+		skyFollow?.();
 		Map3D.meTick?.();
 		for (const g of eyeOnly) g.visible = eyeOn;
 		draw();
@@ -20986,12 +22218,31 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			if (quiet < 20e3 && HQ && Quality.down < 4 && (trainMoves || closeUp())) return [30, "town"];
 			return trainMoves ? [100, "train"] : [500, ""];
 		}
+		if (land?.rides(quiet)) return [30, "land"];
 		return LIFE ? [quiet < 10e3 ? 125 : 250, "life"] : [5000, "rest"];
 	};
 	let heartT = 0,
 		heartAt = 0;
+	/* another time of day has begun: new light, windows and sky, in the same scene. Looked at when one begins, when the page comes back and after every picture */
+	let hourT = 0;
+	Map3D.hour = (to = partNow()) => {
+		if (dead) return part;
+		clearTimeout(hourT);
+		hourT = setTimeout(() => Map3D.hour?.(), Math.min(nextPart(), 36e5));
+		if (to === part) return part;
+		part = to;
+		G4 = GRADE[to];
+		for (const f of hourly) f(G4);
+		for (const m of toned.keys()) setTone(m);
+		shade = true;
+		request("hour");
+		return part;
+	};
+	bin.push(() => clearTimeout(hourT));
+	Map3D.hour();
 	const wakeUp = () => {
 		if (dead) return;
+		if (partNow() !== part) Map3D.hour();
 		if (owed && !Draw.covered()) request("back");
 		const b = beat(),
 			n = performance.now();
@@ -21345,23 +22596,35 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 	};
 	controls.addEventListener("change", () => {
 		if (CITY && scene.fog) {
-			const d = Math.max(0, camera.position.distanceTo(controls.target) - 22);
+			const d = Math.max(0, camera.position.distanceTo(controls.target) - 30);
 			scene.fog.near = TOWN.fog[0] + d * 0.8;
 			scene.fog.far = TOWN.fog[1] + d * 1.5;
 		}
 		const tg = controls.target;
-		tg.x = Math.max(-lim[0], Math.min(lim[0], tg.x));
-		tg.z = Math.max(-lim[1], Math.min(lim[1], tg.z));
-		tg.y = 0;
+		/* at the edge the map stops; the camera stays with the point it looks at. Not while the first visit is shown the library: that point lies behind the houses */
+		if (!(CITY && aiming)) {
+			const [rx, rz] = reach || lim,
+				x = Math.max(-rx, Math.min(rx, tg.x)),
+				z = Math.max(-rz, Math.min(rz, tg.z));
+			camera.position.x += x - tg.x;
+			camera.position.z += z - tg.z;
+			tg.x = x;
+			tg.z = z;
+		}
+		if (!CITY) tg.y = 0;
 		request("camera");
 	});
-	let ratio = 0;
+	let ratio = 0,
+		planOn = false,
+		untouched = !MY;
+	controls.addEventListener("start", () => (untouched = false));
 	/* first visit: the town opens on the library, its name tag in the middle of the screen, until the student moves the map */
 	let aiming = CITY && !P.onboarded;
 	const aimFirst = () => {
 		const s = aiming && spots.find(x => x.key === Coach.GOAL);
 		if (!s) return;
-		const off = new THREE.Vector3(0, 36, 42).setLength(camera.aspect < 0.8 ? 66 : 52),
+		const d = camera.aspect < 0.8 ? 92 : 70,
+			off = town.dir(town.slope(d), d),
 			at = new THREE.Vector3(),
 			ray = new THREE.Raycaster();
 		controls.target.set(s.x, 0, s.z);
@@ -21385,12 +22648,21 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			h = stage.clientHeight;
 		if (!w || !h) return;
 		renderer.setPixelRatio((ratio = pixels()));
-		renderer.setSize(w, h, false);
+		/* retro: a hair wider than the stage when its pixels do not divide evenly, so that no block is squeezed */
+		const cv = renderer.domElement,
+			whole = x => (retro ? Math.ceil(x * ratio - 0.01) / ratio : x),
+			cw = whole(w),
+			ch = whole(h);
+		cv.classList.toggle("retro", retro);
+		cv.style.width = retro ? cw + "px" : "";
+		cv.style.height = retro ? ch + "px" : "";
+		renderer.setSize(cw + 1e-3, ch + 1e-3, false);
 		if (composer) {
-			composer.setPixelRatio(ratio);
-			composer.setSize(w, h);
+			composer.setSize(cv.width, cv.height);
+			/* 4 samples a pixel; 2 when the picture is so big (or the phone so slow) that 4 would cost too much memory. Retro wants its steps */
+			host.post.smooth(retro ? 0 : cv.width * cv.height > 2.5e6 || Quality.down > 2 ? 2 : 4);
 		}
-		camera.aspect = w / h;
+		camera.aspect = cw / ch;
 		camera.fov = eyeOn
 			? (c =>
 					c === "eye"
@@ -21408,15 +22680,12 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 								: w < 560
 									? 60
 									: 46)(shot())
-			: OUT
-				? w < 560
-					? 55
-					: 42
-				: w < 560
-					? 50
-					: 38;
+			: lens();
 		camera.updateProjectionMatrix();
+		/* a new size of the screen: the view is made to fit again, as long as the student has not moved it */
+		if (untouched && !eyeOn && !planOn) home();
 		aimFirst();
+		if (CITY) town.again();
 		request("resize");
 	};
 	const ro = new ResizeObserver(fit);
@@ -21469,6 +22738,15 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			ray.setFromCamera(v, camera);
 			if (CITY) {
 				const h = ray.intersectObjects(picks, false)[0];
+				/* a tap on my character: close to it, and back */
+				if (closeUp()) {
+					meBall.center.set(W.x, 1.2, W.z);
+					const at = ray.ray.intersectSphere(meBall, new THREE.Vector3());
+					if (at && !(h && h.distance < at.distanceTo(camera.position))) {
+						nearMe();
+						return;
+					}
+				}
 				if (h && h.object.userData.act) {
 					openCard(h.object.userData.act);
 					return;
@@ -21504,6 +22782,27 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 				select(i);
 				return;
 			}
+			/* a finger is wider than a chair seen from above: the nearest free chair within 24 points is meant */
+			if (P.seat < 0 && !eyeOn && e.pointerType === "touch") {
+				const q = new THREE.Vector3(),
+					near = SEATS.map((s, i) => {
+						q.set(s.x, 0.6, s.z).project(camera);
+						return [
+							Math.hypot(
+								((q.x + 1) / 2) * r.width + r.left - e.clientX,
+								((1 - q.y) / 2) * r.height + r.top - e.clientY
+							),
+							i
+						];
+					})
+						.filter(([d, i]) => d < 24 && !blocked.has(i))
+						.sort((a, b) => a[0] - b[0])[0];
+				if (near) {
+					if (!occ[near[1]]) W.sitAt?.(near[1]);
+					select(near[1]);
+					return;
+				}
+			}
 			if (P.seat < 0 && !eyeOn && W.walkTo) {
 				const gp = new THREE.Vector3();
 				if (ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), gp)) W.walkTo(gp.x, gp.z);
@@ -21511,25 +22810,12 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		},
 		life
 	);
-	/* from the overview: glide in until your own character fills a fair part of the screen (the walk itself keeps it centred) */
+	const meBall = new THREE.Sphere(new THREE.Vector3(), 1.25),
+		isNear = () => camera.position.distanceTo(controls.target) < town.HOLD * 1.35,
+		nearMe = () => town.go(isNear() ? town.WALK : town.HOLD);
+	/* from the overview: glide in until your own character fills a fair part of the screen */
 	function zoomMe() {
-		aiming = false;
-		const t0 = performance.now(),
-			d0 = camera.position.distanceTo(controls.target),
-			d1 = 15,
-			run = n => {
-				const k = REDUCED ? 1 : Math.min(1, (n - t0) / 700),
-					e = 1 - Math.pow(1 - k, 3),
-					off = camera.position
-						.clone()
-						.sub(controls.target)
-						.setLength(d0 + (d1 - d0) * e);
-				camera.position.copy(controls.target).add(off);
-				controls.update();
-				request("camera");
-				if (k < 1 && !dead) requestAnimationFrame(run);
-			};
-		run(t0);
+		town.go(town.WALK);
 	}
 	Map3D.focus = i => {
 		const s = SEATS[i];
@@ -21538,6 +22824,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			Map3D.update();
 			return;
 		}
+		untouched = false;
 		const off = camera.position.clone().sub(controls.target).setLength(16);
 		controls.target.set(s.x, 0, s.z);
 		camera.position.copy(controls.target).add(off);
@@ -21588,8 +22875,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		goPlace(
 			"city"
 		); /* "Overview" = a floor plan seen straight from above; "Walk view" brings the usual angle back */
-	let planOn = false,
-		saved = null;
+	let saved = null;
 	const plan = on => {
 		if (OUT || on === planOn) return;
 		planOn = on;
@@ -21605,17 +22891,22 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 				],
 				fog: scene.fog
 			};
-			const fov = (camera.fov * Math.PI) / 360,
-				asp = camera.aspect || 1,
-				H = Math.max(lim[1] / Math.tan(fov), lim[0] / (Math.tan(fov) * asp)) * 1.3 + 3;
+			const up = upright(),
+				az = up && P.map === "train" ? Math.PI / 2 : 0,
+				v = frameOn(
+					roomPoints(false).map(q => q.setY(0)),
+					az,
+					1e-4,
+					up ? [12, 12, 124, 112] : stage.clientHeight < 480 ? [20, 20, 12, 90] : [28, 28, 60, 104]
+				);
 			renderer.clippingPlanes = [new THREE.Plane(new THREE.Vector3(0, -1, 0), 2.3)];
 			controls.minPolarAngle = controls.maxPolarAngle = 0;
-			controls.minAzimuthAngle = controls.maxAzimuthAngle = 0;
-			controls.maxDistance = H * 1.3;
+			controls.minAzimuthAngle = controls.maxAzimuthAngle = az;
+			controls.maxDistance = v.d * 1.3;
 			controls.enableRotate = false;
 			scene.fog = null;
-			camera.position.set(0, H, 0.001);
-			controls.target.set(0, 0, 0);
+			camera.position.copy(v.pos);
+			controls.target.copy(v.tg);
 			controls.update();
 		} else {
 			renderer.clippingPlanes = [];
@@ -21653,8 +22944,17 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		if (P.seat >= 0) Map3D.focus(P.seat);
 		else autoSeat();
 	};
-	if (CITY) home();
+	if (CITY) {
+		home();
+		controls.zoomSpeed = 1.6;
+	}
 	Map3D.lowPower = () => draw3D();
+	/* the look changes on the spot: only the size of the picture and the last effect differ */
+	Map3D.look = () => {
+		retro = P.look === "retro";
+		if (composer) host.post.gp.enabled = retro;
+		fit();
+	};
 	/* town: soft smoke from the café chimney */
 	const puffs =
 		CITY && HQ && CG?.bld?.cafe
@@ -21755,16 +23055,10 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		Map3D.setEye(true);
 	/* ---------- My City: a little island you decorate with what you earned ---------- */
 	function myCity() {
-		scene.background = new THREE.Color("#22305a");
-		scene.fog = new THREE.Fog("#22305a", 60, 120);
+		openAir(60, 130, 0.45, 12, 16, 70, 0.5);
 		controls.minDistance = 3;
 		controls.maxDistance = 46;
 		controls.maxPolarAngle = 1.25;
-		scene.add(new THREE.HemisphereLight("#cfe0ff", "#3a3048", HQ ? 1.1 : 1.3));
-		const sun = new THREE.DirectionalLight("#ffd7a8", HQ ? 2 : 1.4);
-		sun.position.set(-14, 22, 10);
-		scene.add(sun);
-		sunShadow(sun, 16, 70);
 		const G = 20,
 			glowM = (c, k) => glowCol(new THREE.MeshBasicMaterial({color: c}), k),
 			o = new THREE.Object3D();
@@ -21788,36 +23082,28 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			tx.repeat.set(5, 5);
 			return tx;
 		})();
-		const ground = new THREE.Mesh(new THREE.PlaneGeometry(G, G), M("#ffffff", {map: grassTx, roughness: 1}));
+		const ground = new THREE.Mesh(
+			new THREE.PlaneGeometry(G, G),
+			tone(M("#ffffff", {map: grassTx, roughness: 1}), "land")
+		);
 		ground.rotation.x = -Math.PI / 2;
 		ground.position.y = 0.005;
 		scene.add(ground);
 		{
 			const sand = new THREE.Mesh(
 				new THREE.RingGeometry(G * 0.72, G * 0.95, 48),
-				M("#e6d3a3", {roughness: 1})
+				tone(M("#e6d3a3", {roughness: 1}), "land")
 			);
 			sand.rotation.x = -Math.PI / 2;
 			sand.position.y = -0.2;
 			scene.add(sand);
 			const sea = new THREE.Mesh(
 				new THREE.CircleGeometry(140, 48),
-				M("#2f6a9a", {roughness: 0.15, metalness: HQ ? 0.4 : 0})
+				tone(M("#2f6a9a", {roughness: 0.22, metalness: HQ ? 0.1 : 0}), "water")
 			);
 			sea.rotation.x = -Math.PI / 2;
 			sea.position.y = -0.35;
 			scene.add(sea);
-			const p = [];
-			let r = 5;
-			const rr = () => (r = (r * 16807) % 2147483647) / 2147483647;
-			for (let k = 0; k < 300; k++) {
-				const a = rr() * Math.PI * 2,
-					e = 0.2 + rr() * 1.1;
-				p.push(Math.cos(a) * Math.cos(e) * 100, Math.sin(e) * 70 + 10, Math.sin(a) * Math.cos(e) * 100);
-			}
-			const g = new THREE.BufferGeometry();
-			g.setAttribute("position", new THREE.Float32BufferAttribute(p, 3));
-			scene.add(new THREE.Points(g, new THREE.PointsMaterial({color: "#e8eeff", size: 0.4, fog: false})));
 		}
 		const grid = new THREE.GridHelper(G, G, "#ffffff", "#ffffff");
 		grid.material.transparent = true;
@@ -21825,6 +23111,25 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		grid.position.y = 0.02;
 		grid.visible = false;
 		scene.add(grid);
+		/* what shines follows the time of day; one material for all things of a kind, because things are built again after every change */
+		const lits = {},
+			homeLit = (k, c, n) => {
+				if (lits[k + c]) return lits[k + c];
+				const x = (lits[k + c] = tone(glowM(c, n), k));
+				toned.set(x, [x.color.clone(), 1]);
+				setTone(x);
+				return x;
+			};
+		let homePoolM = null;
+		const homePool = (g, x, z, w, d = w) => {
+			const p = new THREE.Mesh(
+				new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2),
+				(homePoolM ||= poolMat({color: "#ffcf96"}))
+			);
+			p.position.set(x, 0.035, z);
+			p.userData.noCast = 1;
+			g.add(p);
+		};
 		/* builders: every item is drawn in code */
 		const mats = {};
 		const m = (c, o2) =>
@@ -21875,7 +23180,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			return me;
 		};
 		const win = (g, w, h, x, y, z, ry = 0) => {
-			const me = new THREE.Mesh(new THREE.PlaneGeometry(w, h), glowM("#ffd58e", 1.6));
+			const me = new THREE.Mesh(new THREE.PlaneGeometry(w, h), homeLit("win", "#ffd58e", 1.6));
 			me.position.set(x, y, z);
 			me.rotation.y = ry;
 			g.add(me);
@@ -21963,20 +23268,9 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 					0
 				);
 				B(g, 0.24, 0.32, 0.24, "#2a2a33", 0, 2.1, 0);
-				add(g, new THREE.BoxGeometry(0.18, 0.24, 0.18), glowM("#ffd58e", 2.4), 0, 2.1, 0);
+				add(g, new THREE.BoxGeometry(0.18, 0.24, 0.18), homeLit("lamp", "#ffd58e", 2.4), 0, 2.1, 0);
 				add(g, new THREE.ConeGeometry(0.2, 0.16, 4).rotateY(Math.PI / 4), m("#2a2a33"), 0, 2.33, 0);
-				const pool = new THREE.Mesh(
-					new THREE.CircleGeometry(1.4, 20).rotateX(-Math.PI / 2),
-					new THREE.MeshBasicMaterial({
-						color: "#ffc070",
-						transparent: true,
-						opacity: 0.22,
-						blending: THREE.AdditiveBlending,
-						depthWrite: false
-					})
-				);
-				pool.position.y = 0.03;
-				g.add(pool);
+				homePool(g, 0, 0, 3.6);
 			},
 			vending: g => {
 				B(g, 0.7, 1.5, 0.5, "#d84a3a", 0, 0.75, 0);
@@ -22140,7 +23434,10 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		if (CG?.kk)
 			Object.assign(BUILD, {
 				bench: KK("bench", [1.8, 0.8]),
-				lamp: KK("streetlight", [0.6, 0.6, 2.4]),
+				lamp: g => {
+					KK("streetlight", [0.6, 0.6, 2.4])(g);
+					homePool(g, 0, 0, 3.6);
+				},
 				bush: KK("bush", [0.9, 0.9])
 			});
 		const itemsG = new THREE.Group();
@@ -22402,6 +23699,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			B(hg, 0.9, 1.5, 0.08, "#7a4a2a", -8.4, 0.75, -7.28);
 			add(hg, new THREE.SphereGeometry(0.05, 8, 6), m("#e8c060"), -8.1, 0.75, -7.22);
 			win(hg, 0.9, 0.8, -6.6, 1.45, -7.28);
+			homePool(hg, -7.3, -6.3, 4.6, 3.4);
 			B(hg, 1.1, 0.08, 0.1, "#ffffff", -6.6, 1, -7.25);
 			B(hg, 0.5, 0.7, 0.5, "#b5b0a8", -6.4, 3.2, -9.2);
 			/* study desk outside, facing the house */
@@ -22423,7 +23721,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			])
 				B(hg, 0.04, 0.46, 0.04, "#4a3222", -8 + dx, 0.23, -5.05 + dz);
 			B(hg, 0.4, 0.04, 0.28, "#f3ead8", -8, 0.82, -5.85);
-			add(hg, new THREE.BoxGeometry(0.13, 0.2, 0.13), glowM("#ffd58e", 2.2), -7.5, 0.95, -6);
+			add(hg, new THREE.BoxGeometry(0.13, 0.2, 0.13), homeLit("lamp", "#ffd58e", 2.2), -7.5, 0.95, -6);
 			B(hg, 0.16, 0.03, 0.16, "#2b2320", -7.5, 0.82, -6);
 			/* wardrobe by the door */
 			B(hg, 0.9, 1.6, 0.5, "#8a5a3a", -9.5, 0.8, -7.1);
@@ -22457,33 +23755,33 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 	async function plazaCity() {
 		const L = CG.plaza.lay,
 			T = CG.plaza.parts;
-		scene.background = new THREE.Color(TOWN.sky);
-		scene.fog = new THREE.Fog(TOWN.sky, TOWN.fog[0], TOWN.fog[1]);
+		openAir(TOWN.fog[0], TOWN.fog[1], 0.5, 24, 52, 130);
 		controls.minDistance = 7;
 		controls.maxDistance = 110;
 		controls.maxPolarAngle = 1.25;
 		camera.far = 420;
 		camera.updateProjectionMatrix();
-		scene.add(new THREE.HemisphereLight(TOWN.hemi[0], TOWN.hemi[1], HQ ? 0.75 : 1.05));
-		const sky = new THREE.DirectionalLight(TOWN.moon, HQ ? 0.8 : 0.7);
-		sky.position.set(25, 45, 18);
-		scene.add(sky);
-		sunShadow(sky, 52, 130);
 		const picks = [],
 			spots = [],
 			cols = L.cols.map(c => ({...c})),
-			flatM = /grass|hill|sand|ballast|stone|water|soil/;
+			LAND = /grass|hill|sand|ballast|stone|rock/;
 		for (const src of T.scenery) {
 			const m = src.clone();
 			/* the ground is a thin plate and the town bends: seen from both sides, its dark underside pokes through the top in large patches */
 			if (/grass/.test(m.name)) m.material.side = THREE.FrontSide;
+			tone(
+				m.material,
+				/glow/.test(m.name) ? "lamp" : /water/.test(m.name) ? "water" : LAND.test(m.name) ? "land" : "things"
+			);
+			if (/glow/.test(m.name)) globe(m.material);
 			if (HQ) {
 				m.receiveShadow = true;
 				m.castShadow = !/grass|hill|water|sand|ballast/.test(m.name);
 			}
+			/* flatter hills, so that there is sky above them */
+			if (/hill/.test(m.name)) m.scale.y = 0.62;
 			scene.add(m);
 		}
-		const glowM = (c, k) => glowCol(new THREE.MeshBasicMaterial({color: c}), k);
 		/* buildings stand in a ring and face the square; each one is a tap target and a row of solid circles you walk into to enter */
 		const NAME = {
 			cafe: "cityCafe",
@@ -22511,20 +23809,20 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			night: "#a8c8ff",
 			obs: "#bcd0ff"
 		};
-		const bb = new THREE.Box3();
+		const bb = new THREE.Box3(),
+			light = [];
 		for (const s of L.slots) {
 			const src = CG.bld[s.name];
 			if (!src) continue;
 			const g = src.clone(true);
 			g.position.set(s.x, 0, s.z);
 			g.rotation.y = s.ry;
-			if (HQ)
-				g.traverse(m => {
-					if (m.isMesh) {
-						m.castShadow = true;
-						m.receiveShadow = true;
-					}
-				});
+			g.traverse(m => {
+				if (!m.isMesh) return;
+				litWindows(m.material);
+				if (m.material.map) litLibrary(m);
+				if (HQ) m.castShadow = m.receiveShadow = true;
+			});
 			g.userData.unit = 1;
 			scene.add(g);
 			await slice();
@@ -22551,15 +23849,25 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 				const u = n < 2 ? 0 : (i / (n - 1) - 0.5) * (s.half * 2 - r * 1.6);
 				cols.push({x: s.x + fx * cz + Math.cos(s.ry) * u, z: s.z + fz * cz - Math.sin(s.ry) * u, r, act});
 			}
-			ptl(
+			lampLight(
 				GLOW[s.map] || "#ffcf8a",
 				HQ ? 8 : 6,
-				0,
 				12,
 				s.x + fx * (s.front + 2.5),
 				2.5,
 				s.z + fz * (s.front + 2.5)
 			);
+			/* light from the windows all round, and a brighter pool in front of the door */
+			light.push([s.x + fx * cz, s.z + fz * cz, s.half * 2 + 7, dep + 7, s.ry, 0.5, GLOW[s.map]]);
+			light.push([
+				s.x + fx * (s.front + 0.9),
+				s.z + fz * (s.front + 0.9),
+				Math.min(8, s.half + 3),
+				5.4,
+				s.ry,
+				0.9,
+				GLOW[s.map]
+			]);
 			spots.push({
 				key: act,
 				map: s.map,
@@ -22590,43 +23898,18 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			picks.push(pk);
 			cols.push({x0: x - 2.2, x1: x + 2.2, z0: z - 0.3, z1: z + 0.3, act: "my"});
 			const v = new THREE.Mesh(
-				new THREE.CircleGeometry(2, 24),
-				new THREE.MeshBasicMaterial({
-					color: "#ffd9a0",
-					transparent: true,
-					opacity: 0.25,
-					blending: THREE.AdditiveBlending,
-					depthWrite: false,
-					side: THREE.DoubleSide
-				})
+				new THREE.PlaneGeometry(5, 4.4),
+				poolMat({color: "#c99a60", side: THREE.DoubleSide})
 			);
 			v.position.set(x, 1.9, z);
 			scene.add(v);
 			spots.push({key: "my", name: "mapMy", sub: "mapMySub", x, y: 5.6, z});
 		}
-		/* warm light pools under the street lamps, a cool light on the fountain */
-		{
-			const pool = new THREE.InstancedMesh(
-					new THREE.CircleGeometry(2.2, 20),
-					new THREE.MeshBasicMaterial({
-						color: "#ffb870",
-						transparent: true,
-						opacity: 0.16,
-						blending: THREE.AdditiveBlending,
-						depthWrite: false
-					}),
-					L.lamps.length
-				),
-				o = new THREE.Object3D();
-			L.lamps.forEach(([x, z], k) => {
-				o.position.set(x, 0.08, z);
-				o.rotation.set(-Math.PI / 2, 0, 0);
-				o.updateMatrix();
-				pool.setMatrixAt(k, o.matrix);
-			});
-			scene.add(pool);
-			ptl("#bfe0ff", HQ ? 12 : 9, 0, 16, 0, 4, 0);
-		}
+		/* warm pools of light under the street lamps and on both sides of the gate, a cool light on the fountain */
+		for (const [x, z] of L.lamps) light.push([x, z, 10.5, 10.5, 0, 0.75]);
+		for (const d of [-2.4, 2.4]) light.push([L.gate[0] + d, L.gate[1], 6.5, 6.5, 0, 0.6]);
+		pools(light);
+		lampLight("#bfe0ff", HQ ? 12 : 9, 16, 0, 4, 0);
 		/* the train: a locomotive and three cars on the ring track. It runs once round the town and waits at the station */
 		{
 			const R = L.track,
@@ -22641,6 +23924,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			const cars = parts.map(([src, o]) => {
 				/* throws no shadow: it would be a dark strip on dark gravel, and the whole town would be drawn a second time for it four times a second */
 				const m = src.clone(true);
+				m.traverse(x => x.isMesh && litWindows(x.material));
 				/* a car is often a single shape: the group around it is what moves */
 				const car = new THREE.Group();
 				m.position.set(0, 0, 0);
@@ -22650,16 +23934,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 				scene.add(car);
 				return [car, o];
 			});
-			const glow = new THREE.Mesh(
-				new THREE.CircleGeometry(1.6, 16),
-				new THREE.MeshBasicMaterial({
-					color: "#ffe2a0",
-					transparent: true,
-					opacity: 0.22,
-					blending: THREE.AdditiveBlending,
-					depthWrite: false
-				})
-			);
+			const glow = new THREE.Mesh(new THREE.PlaneGeometry(5, 5), poolMat({color: "#ffe2b0"}));
 			glow.rotation.x = -Math.PI / 2;
 			scene.add(glow);
 			const run = (2 * Math.PI * R) / 4.2,
@@ -22680,26 +23955,6 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			at(REDUCED ? 0 : performance.now() / 1000);
 			train = {cars, at};
 		}
-		/* stars */
-		{
-			let r = 21;
-			const rr = () => (r = (r * 16807) % 2147483647) / 2147483647,
-				p = [];
-			for (let k = 0; k < 500; k++) {
-				const a = rr() * Math.PI * 2,
-					e = 0.15 + rr() * 1.2,
-					R = 130;
-				p.push(Math.cos(a) * Math.cos(e) * R, Math.sin(e) * R * 0.8 + 8, Math.sin(a) * Math.cos(e) * R - 30);
-			}
-			const g = new THREE.BufferGeometry();
-			g.setAttribute("position", new THREE.Float32BufferAttribute(p, 3));
-			scene.add(
-				new THREE.Points(
-					g,
-					new THREE.PointsMaterial({color: "#dfe6ff", size: 0.5, sizeAttenuation: true, fog: false})
-				)
-			);
-		}
 		const W0 = L.walk;
 		return {
 			home: () => {
@@ -22719,18 +23974,12 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		};
 	}
 	function city() {
-		scene.background = new THREE.Color(TOWN.sky);
-		scene.fog = new THREE.Fog(TOWN.sky, TOWN.fog[0], TOWN.fog[1]);
+		openAir(TOWN.fog[0], TOWN.fog[1], 0.5, 24, 52, 130);
 		controls.minDistance = 7;
 		controls.maxDistance = 130;
 		controls.maxPolarAngle = 1.25;
 		camera.far = 420;
 		camera.updateProjectionMatrix();
-		scene.add(new THREE.HemisphereLight(TOWN.hemi[0], TOWN.hemi[1], HQ ? 0.75 : 1.05));
-		const sky = new THREE.DirectionalLight(TOWN.moon, HQ ? 0.8 : 0.7);
-		sky.position.set(25, 45, 18);
-		scene.add(sky);
-		sunShadow(sky, 52, 130);
 		const picks = [],
 			spots = [],
 			cols = [],
@@ -22749,9 +23998,9 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		const solid = (w, d, x, z) => cols.push({x0: x - w / 2, x1: x + w / 2, z0: z - d / 2, z1: z + d / 2}),
 			solidC = (x, z, r0, act) => cols.push({x, z, r: r0, act});
 		const glowM = (c, k) => glowCol(new THREE.MeshBasicMaterial({color: c}), k);
-		const winWarm = glowM("#ffcf86", 1.7),
+		const winWarm = tone(glowM("#ffcf86", 1.7), "win"),
 			winDim = M("#1d2438"),
-			winBlue = glowM("#9fc4ff", 1.1);
+			winBlue = tone(glowM("#9fc4ff", 1.1), "win");
 		const bigFrames = [];
 		const plane = (w, h, mat, x, y, z, ry = 0, parent = scene) => {
 			const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
@@ -22950,16 +24199,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			add(new THREE.CylinderGeometry(0.9, 0.9, 1.7, 16), glowM("#ffd27a", 2.2), 17.3);
 			add(new THREE.ConeGeometry(1.2, 1.5, 16), M("#3a2f3a"), 18.9);
 			add(new THREE.SphereGeometry(0.18, 10, 8), brass, 19.75);
-			const halo = new THREE.Mesh(
-				new THREE.CircleGeometry(3.2, 32),
-				new THREE.MeshBasicMaterial({
-					color: "#ffc46b",
-					transparent: true,
-					opacity: 0.22,
-					blending: THREE.AdditiveBlending,
-					depthWrite: false
-				})
-			);
+			const halo = new THREE.Mesh(new THREE.PlaneGeometry(8, 8), poolMat({color: "#ffc46b"}));
 			halo.position.set(x, 17.3, z + 1.2);
 			scene.add(halo);
 			ptl("#ffc27a", HQ ? 40 : 30, 0, 40, x, 17.3, z + 2);
@@ -23664,15 +24904,8 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 				scene.add(l);
 			}
 			const v = new THREE.Mesh(
-				new THREE.CircleGeometry(2, 24),
-				new THREE.MeshBasicMaterial({
-					color: "#ffd9a0",
-					transparent: true,
-					opacity: 0.25,
-					blending: THREE.AdditiveBlending,
-					depthWrite: false,
-					side: THREE.DoubleSide
-				})
+				new THREE.PlaneGeometry(4.2, 4.2),
+				poolMat({color: "#ffd9a0", side: THREE.DoubleSide})
 			);
 			v.position.set(x, 1.8, z);
 			scene.add(v);
@@ -23788,19 +25021,12 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 				),
 				head = new THREE.InstancedMesh(
 					new THREE.SphereGeometry(0.26, 10, 8),
-					glowM("#ffd9a0", 2.4),
+					tone(glowM("#ffd9a0", 2.4), "lamp"),
 					lamps.length
 				);
-			const pool = new THREE.InstancedMesh(
-				new THREE.CircleGeometry(2.2, 20),
-				new THREE.MeshBasicMaterial({
-					color: "#ffb870",
-					transparent: true,
-					opacity: 0.16,
-					blending: THREE.AdditiveBlending,
-					depthWrite: false
-				}),
-				lamps.length
+			pools(
+				lamps.map(([x, z]) => [x, z, 10.5, 10.5, 0, 0.75]),
+				0.07
 			);
 			lamps.forEach(([x, z], k) => {
 				o.rotation.set(0, 0, 0);
@@ -23811,30 +25037,8 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 				o.position.set(x, 3.45, z);
 				o.updateMatrix();
 				head.setMatrixAt(k, o.matrix);
-				o.position.set(x, 0.06, z);
-				o.rotation.set(-Math.PI / 2, 0, 0);
-				o.updateMatrix();
-				pool.setMatrixAt(k, o.matrix);
 			});
-			scene.add(pole, head, pool);
-		}
-		/* stars */
-		{
-			const p = [];
-			for (let k = 0; k < 500; k++) {
-				const a = rr() * Math.PI * 2,
-					e = 0.15 + rr() * 1.2,
-					R = 130;
-				p.push(Math.cos(a) * Math.cos(e) * R, Math.sin(e) * R * 0.8 + 8, Math.sin(a) * Math.cos(e) * R - 30);
-			}
-			const g = new THREE.BufferGeometry();
-			g.setAttribute("position", new THREE.Float32BufferAttribute(p, 3));
-			scene.add(
-				new THREE.Points(
-					g,
-					new THREE.PointsMaterial({color: "#dfe6ff", size: 0.5, sizeAttenuation: true, fog: false})
-				)
-			);
+			scene.add(pole, head);
 		}
 		flushFrames();
 		if (bigFrames.length) {
@@ -23867,7 +25071,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		scene.background = new THREE.Color("#1c1418");
 		controls.minDistance = 5;
 		controls.maxDistance = 28;
-		scene.add(new THREE.HemisphereLight("#fff0e4", "#3a2a2a", HQ ? 0.55 : 0.85));
+		roomLight("#fff0e4", "#3a2a2a", HQ ? 0.55 : 0.85);
 		const pts2 = [
 			ptl("#ffd2a8", HQ ? 6 : 6, 0.1, 12, -2.4, 2.6, 0.2),
 			ptl("#ffd2a8", HQ ? 6 : 6, 0.1, 12, 2.4, 2.6, 0.2),
@@ -23935,7 +25139,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			sa.closePath();
 			const mi = new THREE.Mesh(
 				new THREE.ShapeGeometry(sa, 20),
-				M("#cfd8e0", {roughness: 0.05, metalness: HQ ? 0.9 : 0})
+				M("#98a4ac", {roughness: 0.34, metalness: HQ ? 0.9 : 0})
 			);
 			mi.position.set(-W / 2 + 0.08, 0.6, -0.2);
 			mi.rotation.y = Math.PI / 2;
@@ -23947,8 +25151,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			sh.left.add(fr);
 		}
 		/* big arched windows over the city */
-		const sky = GM("#ffffff", 1.3);
-		sky.map = skyTex(false);
+		const sky = skyPane(skyTex("hills"));
 		for (let k = 0; k < 3; k++) {
 			const x = -4.2 + k * 4.2,
 				sa = new THREE.Shape();
@@ -23961,6 +25164,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			const uv = g2.attributes.uv,
 				pp = g2.attributes.position;
 			for (let i = 0; i < uv.count; i++) uv.setXY(i, (pp.getX(i) + 1.6) / 3.2, pp.getY(i) / 3.2);
+			skyPart(g2, k, 0.5);
 			const w = new THREE.Mesh(g2, sky);
 			w.position.set(x, 0.35, -D / 2 + 0.02);
 			sh.back.add(w);
@@ -24003,10 +25207,11 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			mesh(new THREE.CylinderGeometry(0.35, 0.4, 0.04, 20), brass, x, 0.02, 0);
 		}
 		/* pendant globes over the long table */
+		const globe = shadeM("#ffe0b0");
 		for (let k = 0; k < 5; k++) {
 			const x = -3 + k * 1.5;
 			mesh(new THREE.CylinderGeometry(0.006, 0.006, 1.4, 4), M("#222"), x, H - 0.7, 0);
-			mesh(new THREE.SphereGeometry(0.2, 16, 12), GM("#ffe0b0", 1.5), x, H - 1.45, 0);
+			mesh(new THREE.SphereGeometry(0.2, 24, 16), globe, x, H - 1.45, 0);
 			mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.08, 10), brass, x, H - 1.24, 0);
 		}
 		/* sofa corner: velvet banquette, small round tables */
@@ -24196,14 +25401,13 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			box(0.06, H, D, WM("#6a3a22", "#3a1e10"), g === sh.left ? -W / 2 + 0.04 : W / 2 - 0.04, H / 2, 0, g);
 		box(W, 0.9, 0.06, WM("#7a4a2e", "#3b2216"), 0, 0.45, -D / 2 + 0.04, sh.back);
 		box(W, 0.9, 0.06, WM("#7a4a2e", "#3b2216"), 0, 0.45, D / 2 - 0.04, sh.front);
-		const sky = GM("#ffffff", 1.25);
-		sky.map = skyTex(false);
+		const sky = skyPane(skyTex("hills", 1024, 512));
 		for (const x of [-6, 0, 6])
 			for (const [g, z, ry] of [
 				[sh.back, -D / 2 + 0.08, 0],
 				[sh.front, D / 2 - 0.08, Math.PI]
 			]) {
-				const w = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 1.25), sky);
+				const w = new THREE.Mesh(skyPart(new THREE.PlaneGeometry(3.4, 1.25), x / 6, 0.95), sky);
 				w.position.set(x, 1.55, z);
 				w.rotation.y = ry;
 				g.add(w);
@@ -24264,7 +25468,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		scene.background = new THREE.Color("#1a1210");
 		controls.minDistance = 5;
 		controls.maxDistance = 30;
-		scene.add(new THREE.HemisphereLight("#ffe2c4", "#2a1a14", HQ ? 0.75 : 1.1));
+		roomLight("#ffe2c4", "#2a1a14", HQ ? 0.75 : 1.1);
 		const pts2 = [
 			ptl("#ffc890", HQ ? 8 : 8, 0.25, 12, -3.6, 2.6, 1.3),
 			ptl("#ffc890", HQ ? 8 : 8, 0.25, 12, 3.6, 2.6, 1.3)
@@ -24289,10 +25493,9 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		);
 		const sh = shell(W, D, H, M("#ffffff", {map: brick, roughness: 0.95}), M("#2a1c16"));
 		floorP(W, D, WM("#8a5a34", "#4a2a14", {roughness: 0.6})).material.map.repeat.set(6, 4);
-		const sky = GM("#ffffff", 1.3);
-		sky.map = skyTex(false);
+		const sky = skyPane(skyTex("hills", 1024, 512));
 		for (let k = 0; k < 4; k++) {
-			const w = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 2), sky);
+			const w = new THREE.Mesh(skyPart(new THREE.PlaneGeometry(3.2, 2), k), sky);
 			w.position.set(-5.4 + k * 3.6, 1.9, -D / 2 + 0.02);
 			sh.back.add(w);
 			box(0.12, 2.2, 0.1, M("#2a1c16"), -7.2 + k * 3.6, 1.9, -D / 2 + 0.06, sh.back);
@@ -24394,7 +25597,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		scene.background = new THREE.Color("#060a1e");
 		controls.minDistance = 5;
 		controls.maxDistance = 26;
-		scene.add(new THREE.HemisphereLight("#b8c4ff", "#1a1424", HQ ? 0.6 : 1));
+		roomLight("#b8c4ff", "#1a1424", HQ ? 0.6 : 1);
 		const pts2 = [ptl("#ffd27a", HQ ? 16 : 14, 0.3, 12, 0, 2.3, 0)];
 		const R = 5.7;
 		floorP(1, 1, M("#000")).visible = false;
@@ -24423,9 +25626,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			0.47,
 			0
 		);
-		const sea = GM("#ffffff", 1.2);
-		sea.map = skyTex(true);
-		sea.map.repeat.set(3, 1);
+		const sea = skyPane(skyTex("sea", 1024, 256, 1.86, 2));
 		sea.side = THREE.BackSide;
 		mesh(new THREE.CylinderGeometry(R, R, 2.4, 64, 1, true), sea, 0, 2.15, 0);
 		for (let k = 0; k < 16; k++) {
@@ -24446,7 +25647,31 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		);
 		/* the great lens in the middle */
 		mesh(new THREE.CylinderGeometry(0.9, 1.1, 0.9, 24), M("#3a3442"), 0, 0.45, 0);
-		mesh(new THREE.CylinderGeometry(0.7, 0.7, 1.6, 12), GM("#ffe2a0", 2.6), 0, 1.7, 0);
+		/* twelve panes of ribbed glass: every pane is brightest in its middle, every rib has a darker edge */
+		const lens = GM("#ffe2a0", SHINE);
+		lens.map = ctex(
+			64,
+			128,
+			(g, w, h) => {
+				const side = g.createLinearGradient(0, 0, w, 0);
+				side.addColorStop(0, "#b07a3c");
+				side.addColorStop(0.22, "#f0cc94");
+				side.addColorStop(0.5, "#ffffff");
+				side.addColorStop(0.78, "#f0cc94");
+				side.addColorStop(1, "#b07a3c");
+				g.fillStyle = side;
+				g.fillRect(0, 0, w, h);
+				for (let y = 0; y < h; y += 8) {
+					g.fillStyle = "rgba(140,84,30,.34)";
+					g.fillRect(0, y, w, 2);
+					g.fillStyle = "rgba(140,84,30,.14)";
+					g.fillRect(0, y + 2, w, 2);
+				}
+			},
+			12
+		);
+		mesh(new THREE.CylinderGeometry(0.7, 0.7, 1.6, 24), lens, 0, 1.7, 0);
+		mesh(new THREE.CylinderGeometry(0.5, 0.76, 0.14, 24), brass, 0, 2.56, 0);
 		for (const y of [1, 1.5, 2, 2.5])
 			mesh(new THREE.TorusGeometry(0.72, 0.04, 6, 24), brass, 0, y, 0).rotation.x = Math.PI / 2;
 		mesh(
@@ -24533,9 +25758,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		const dome = new THREE.Group();
 		scene.add(dome);
 		dome.userData.wall = 1;
-		const st = GM("#ffffff", 1.2);
-		st.map = skyTex(false);
-		st.map.repeat.set(4, 2);
+		const st = skyPane(skyTex("", 512, 256, 1, 2));
 		st.side = THREE.BackSide;
 		mesh(new THREE.SphereGeometry(R, 48, 24, 0, Math.PI * 2, 0, Math.PI / 2), st, 0, 2.4, 0, dome);
 		for (let k = 0; k < 8; k++) {
@@ -24592,10 +25815,19 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 	}
 
 	function greenRoom() {
-		scene.background = new THREE.Color("#0c1a1a");
+		/* walls and roof are glass: outside is the open sky over low hills */
+		scene.background = new THREE.Color();
+		scene.fog = new THREE.Fog("#000", 30, 130);
+		byHour(q => {
+			scene.background.set(q.fog);
+			scene.fog.color.set(q.fog);
+		});
+		camera.far = 420;
+		camera.updateProjectionMatrix();
+		skyDome(0.12, 10, 0.05);
 		controls.minDistance = 5;
 		controls.maxDistance = 32;
-		scene.add(new THREE.HemisphereLight("#d8ffe0", "#1a2a1a", HQ ? 0.7 : 1));
+		roomLight("#d8ffe0", "#1a2a1a", HQ ? 0.7 : 1);
 		const pts2 = [-3, 0.7, 4.4].map(z => ptl("#ffe0a8", HQ ? 6 : 6, 0.25, 10, 0, 2.8, z));
 		const W = 16,
 			D = 12,
@@ -24661,11 +25893,26 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			p.rotation.x = -Math.PI / 2 + s * 0.33;
 			p.material.side = THREE.DoubleSide;
 		}
-		const sky = GM("#ffffff", 1);
-		sky.map = skyTex(false);
-		sky.side = THREE.DoubleSide;
-		const bg = mesh(new THREE.PlaneGeometry(60, 20), sky, 0, 6, -20);
-		bg.userData.noCast = 1;
+		const hill = M("#4f8a48", {roughness: 1});
+		tone(hill, "land");
+		/* the lawn the house stands on, and the hills around it */
+		const lawn = mesh(new THREE.CircleGeometry(200, 40), hill, 0, -0.35, 0);
+		lawn.rotation.x = -Math.PI / 2;
+		lawn.userData.noCast = 1;
+		for (let k = 0; k < 14; k++) {
+			const a = (k / 14) * Math.PI * 2,
+				r = 62 + ((k * 5) % 7) * 4,
+				h = mesh(
+					new THREE.SphereGeometry(1, 20, 6, 0, Math.PI * 2, 0, Math.PI / 2),
+					hill,
+					Math.sin(a) * r,
+					-3,
+					Math.cos(a) * r
+				);
+			h.scale.set(24, 7 + ((k * 3) % 5) * 1.6, 20);
+			h.rotation.y = a;
+			h.userData.noCast = 1;
+		}
 		const wood = WM("#9a6a3e", "#4a2a14", {roughness: 0.5}),
 			leg = M("#f0f2f0");
 		for (const tz of [-3, 0.7, 4.4]) table(0, tz, 7.6, 0.95, wood, leg);
@@ -24711,7 +25958,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		scene.background = new THREE.Color("#120e0a");
 		controls.minDistance = 5;
 		controls.maxDistance = 28;
-		scene.add(new THREE.HemisphereLight("#ffe8c8", "#2a1e14", HQ ? 0.75 : 1.1));
+		roomLight("#ffe8c8", "#2a1e14", HQ ? 0.75 : 1.1);
 		const pts2 = [ptl("#ffd8a0", HQ ? 7 : 8, 0.25, 12, 0, 2.6, 0)];
 		const W = 13,
 			D = 10,
@@ -24784,10 +26031,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			W,
 			D,
 			H,
-			new THREE.MeshBasicMaterial({
-				map: shoji,
-				color: new THREE.Color("#fff0d8").multiplyScalar(HQ ? 1.15 : 1)
-			}),
+			byHour.paper(new THREE.MeshBasicMaterial({map: shoji})),
 			WM("#8a6a4a", "#4a3220")
 		);
 		for (const g of [sh.back, sh.left, sh.right])
@@ -24845,6 +26089,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			);
 		}
 		deskEach(WM("#a87a4a", "#5a3a20", {roughness: 0.5}), WM("#5a3a24", "#2a160c"), 0.95, 0.55);
+		const paper = shadeM("#ffdca4");
 		for (const [x, z] of [
 			[-5.9, -4.4],
 			[5.9, -4.4],
@@ -24852,7 +26097,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			[5.9, 4.4]
 		]) {
 			box(0.4, 0.9, 0.4, WM("#5a3a24", "#2a160c"), x, 0.45, z);
-			mesh(new THREE.BoxGeometry(0.32, 0.6, 0.32), GM("#ffe2b0", 1.8), x, 0.62, z);
+			mesh(new THREE.BoxGeometry(0.32, 0.6, 0.32), paper, x, 0.62, z);
 		}
 		plant(-5.8, 0, 1.2);
 		return {
@@ -24869,11 +26114,27 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 	}
 
 	function roofRoom() {
-		scene.background = new THREE.Color("#0b0f26");
-		scene.fog = new THREE.Fog("#0b0f26", 30, 90);
+		scene.background = new THREE.Color();
+		scene.fog = new THREE.Fog("#000", 30, 130);
+		camera.far = 420;
+		camera.updateProjectionMatrix();
+		skyDome(0.15, 10, 0.17);
 		controls.minDistance = 5;
 		controls.maxDistance = 32;
-		scene.add(new THREE.HemisphereLight("#aab8ff", "#2a1a24", HQ ? 0.6 : 1));
+		{
+			const l = new THREE.HemisphereLight("#aab8ff", "#2a1a24", 1),
+				su = new THREE.DirectionalLight();
+			scene.add(l, su);
+			byHour(q => {
+				su.color.set(q.sun[0]);
+				su.intensity = part === "night" ? 0 : q.sun[1] * 0.75;
+				su.position.set(q.sun[2], q.sun[3], q.sun[4]);
+				scene.background.set(q.fog);
+				scene.fog.color.set(q.fog);
+				l.color.set(q.hemi[0]);
+				l.intensity = q.hemi[2] * (HQ ? 1 : 1.6);
+			});
+		}
 		const pts2 = [ptl("#ffc890", HQ ? 8 : 8, 0.25, 14, 0, 3, 1)];
 		const W = 15,
 			D = 12;
@@ -24911,6 +26172,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			[6.6, -1.8]
 		])
 			plant(x, z, 1.5);
+		const n0 = scene.children.length;
 		for (let k = 0; k < 4; k++)
 			garland([-7.4, 3, -5.8 + k * 3.6], [7.4, 3, -5.8 + k * 3.6 + 1.8], 30, 0.4, [
 				"#ffd27a",
@@ -24918,6 +26180,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 				"#fff2c0",
 				"#ff8a8a"
 			]);
+		for (const o of scene.children.slice(n0)) tone(o.material, "lamp");
 		for (const [x, z] of [
 			[-7.4, -5.8],
 			[7.4, -5.8],
@@ -24933,17 +26196,6 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			mesh(new THREE.CylinderGeometry(0.9, 1.4, 16, 20), M("#e6dccb"), 0, 2, 0, lh);
 			mesh(new THREE.CylinderGeometry(0.7, 0.7, 1.4, 12), GM("#ffd27a", 2.6), 0, 10.6, 0, lh);
 		}
-		const st = [];
-		let r = 9;
-		const rr = () => (r = (r * 16807) % 2147483647) / 2147483647;
-		for (let k = 0; k < 400; k++) {
-			const a = rr() * Math.PI * 2,
-				e = 0.25 + rr() * 1.1;
-			st.push(Math.cos(a) * Math.cos(e) * 80, Math.sin(e) * 60 + 10, Math.sin(a) * Math.cos(e) * 80);
-		}
-		const g = new THREE.BufferGeometry();
-		g.setAttribute("position", new THREE.Float32BufferAttribute(st, 3));
-		scene.add(new THREE.Points(g, new THREE.PointsMaterial({color: "#e8eeff", size: 0.35, fog: false})));
 		return {
 			home: () => {
 				camera.position.set(5, 12, 14);
@@ -25021,7 +26273,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			sh.back.add(c);
 		}
 		deskEach(
-			M("#f0ece4", {roughness: 0.4}),
+			M("#e2dfd8", {roughness: 0.8}),
 			M("#7a808a", {metalness: HQ ? 0.4 : 0, roughness: 0.4}),
 			1.2,
 			0.6
@@ -25135,10 +26387,9 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			metal = M("#7d8188", {metalness: HQ ? 0.55 : 0, roughness: 0.45}),
 			white = M("#f4efe4"),
 			alu = M("#cfd3d6", {metalness: HQ ? 0.5 : 0, roughness: 0.35});
-		scene.add(new THREE.HemisphereLight("#ffe2c4", "#2a1c2e", 0.95));
-		const sun = new THREE.DirectionalLight("#ffa45a", HQ ? 2.2 : 1.7);
+		roomLight("#ffe2c4", "#2a1c2e", 0.95);
+		const sun = sunBeam(HQ ? 1 : 0.78);
 		sun.position.set(-14, 5.5, -3);
-		scene.add(sun);
 		sunShadow(sun, 10, 40);
 		const canvasTex = (w, h, draw) => {
 			const c = document.createElement("canvas");
@@ -25270,22 +26521,63 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		}
 		/* windows on the left: sunset sky with a far-off town */
 		{
-			const tx = canvasTex(128, 128, (g, w, h) => {
-				const gr = g.createLinearGradient(0, 0, 0, h);
-				gr.addColorStop(0, "#5a4a8a");
-				gr.addColorStop(0.45, "#e0809a");
-				gr.addColorStop(0.8, "#ffb36a");
-				gr.addColorStop(1, "#ffd690");
-				g.fillStyle = gr;
+			const tx = hourTex(256, 256, g => {
+				const w = 128,
+					h = 128,
+					[oc, , , , , moon] = G4.orb;
+				g.scale(2, 2);
+				g.fillStyle = skyFill(g, h);
 				g.fillRect(0, 0, w, h);
-				g.fillStyle = "#ffe8b0";
-				g.beginPath();
-				g.arc(84, 98, 11, 0, Math.PI * 2);
-				g.fill();
-				g.fillStyle = "#4a2f4a";
+				let r = 11;
+				const rr = () => (r = (r * 16807) % 2147483647) / 2147483647;
+				g.fillStyle = "#e8eeff";
+				for (let k = 0; k < 60 * G4.stars; k++) {
+					g.globalAlpha = 0.3 + rr() * 0.6;
+					g.beginPath();
+					g.arc(rr() * w, rr() * 88, 0.3 + rr() * 0.5, 0, 7);
+					g.fill();
+				}
+				/* the sun low over the houses in the morning and the evening, the moon at night */
+				if (part !== "day") {
+					const y = moon ? 44 : 92,
+						gl = g.createRadialGradient(84, y, 4, 84, y, 34);
+					g.globalAlpha = 0.5;
+					gl.addColorStop(0, oc);
+					gl.addColorStop(1, oc + "00");
+					g.fillStyle = gl;
+					g.fillRect(0, 0, w, h);
+					g.globalAlpha = 1;
+					g.fillStyle = oc;
+					g.beginPath();
+					g.arc(84, y, moon ? 7 : 10, 0, 7);
+					g.fill();
+				} else {
+					g.fillStyle = "#ffffff";
+					for (const [x, y, q] of [
+						[26, 60, 9],
+						[92, 48, 11]
+					])
+						for (const [dx, dy, k] of [
+							[-1.2, 0.2, 0.7],
+							[0, 0, 1],
+							[1.1, 0.25, 0.75]
+						]) {
+							g.globalAlpha = 0.75;
+							g.beginPath();
+							g.arc(x + dx * q, y + dy * q, q * k, 0, 7);
+							g.fill();
+						}
+				}
+				g.globalAlpha = 1;
 				for (let x = 0; x < w; x += 9) {
 					const hh = 8 + ((x * 37) % 23);
+					g.fillStyle = G4.hills[1];
 					g.fillRect(x, h - hh, 8, hh);
+					g.fillStyle = "#ffcf86";
+					g.globalAlpha = 0.9 * G4.win;
+					for (let y = h - hh + 3; y < h - 3; y += 5)
+						if (rr() < 0.5) g.fillRect(x + 2 + 3 * (rr() < 0.5), y, 1.6, 2);
+					g.globalAlpha = 1;
 				}
 				g.strokeStyle = "#d8d0c0";
 				g.lineWidth = 5;
@@ -25297,7 +26589,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 				g.lineTo(w, h * 0.32);
 				g.stroke();
 			});
-			const mat = new THREE.MeshBasicMaterial({map: tx});
+			const mat = skyPane(tx, 0.85);
 			for (const z of [-3.5, -1.1, 1.3, 3.7]) {
 				const w = new THREE.Mesh(new THREE.PlaneGeometry(2, 2.1), mat);
 				w.rotation.y = Math.PI / 2;
@@ -25322,18 +26614,15 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 					[-W + 0.1, 3.05, z - 0.95],
 					[-W + 0.1, 3.05, z + 0.95],
 					[1.2, 0.03, z + 0.95 + 1.6],
-					[1.2, 0.03, z - 0.95 + 1.6],
-					"#ffa860",
-					0.08
+					[1.2, 0.03, z - 0.95 + 1.6]
 				);
 			motes(160, [-6, 0.5, -4.6, 0, 3.1, 5], "#ffd9a0");
 			const beam = new THREE.MeshBasicMaterial({
-				color: "#ffb070",
 				transparent: true,
-				opacity: 0.16,
 				blending: THREE.AdditiveBlending,
 				depthWrite: false
 			});
+			byHour(q => beams(q, beam, q.beam[3]));
 			for (const z of [-3.5, -1.1, 1.3, 3.7]) {
 				const p = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 1.7), beam);
 				p.rotation.set(-Math.PI / 2, 0, -0.18);
@@ -25781,7 +27070,8 @@ function renderPrefs() {
 	$("quality").value = P.q;
 	$("chatOn").checked = !P.chatOff;
 	$("strict").checked = !!P.strict;
-	$("look").value = P.look || "retro";
+	for (const r of $("look").querySelectorAll("input"))
+		r.checked = r.value === (P.look === "retro" ? "retro" : "clear");
 	$("react").checked = P.react;
 	$("dim").checked = P.dim;
 	$("awake").checked = P.awake !== false;
@@ -26242,7 +27532,9 @@ Object.assign(I18N.ja, {
 	qualAuto: "自動（おすすめ）",
 	qualHigh: "きれい",
 	qualLow: "かるい（動きが少なく、電池が長もち）",
-	qualN: "「くっきり」より「レトロ」のほうが電池をつかいません。"
+	lookN: "「レトロ」のほうが電池をつかいません。",
+	lookClearS: "なめらかな線",
+	lookRetroS: "ドット絵ふう"
 });
 $("quality").onchange = e => {
 	P.q = e.target.value;
@@ -26257,7 +27549,7 @@ $("quality").onchange = e => {
 $("look").onchange = e => {
 	P.look = e.target.value;
 	saveP();
-	Map3D.lowPower?.();
+	Map3D.look?.();
 };
 /* colour themes: the same paper UI in cream / sakura / lavender / mint */
 const THEMES = [

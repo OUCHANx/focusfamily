@@ -56,34 +56,36 @@ No single .glb over 1.5 MB. A line with `*` is the sum of the files it matches.
 
 ## One frame (triangles, draw calls)
 
-Counted at the WebGL calls, normal quality, 1280x800, with the sample people. `<room>` is the view from above, `<room>-seat` the seated view. The first pair is an ordinary frame. The second pair is the frame that also draws the shadows, and with them everybody outside the picture: only when somebody sits down, stands up or walks (in the town at most 4 times a second), never for breathing or the train. The simple rooms have no shadows; there the second pair is only the frame after a change.
+Counted at the WebGL calls, normal quality, 1280x800, with the sample people. `<room>` is the view from above, `<room>-seat` the seated view. The first pair is an ordinary frame. The second pair is the frame that also draws the shadows, and with them everybody outside the picture: only when somebody sits down, stands up or walks (in the town at most 4 times a second), never for breathing or the train. The simple rooms have no shadows; there the second pair is only the frame after a change. "Pictures" is the memory of all pictures on surfaces, drawn in code or from the 3D files (4 bytes a point and a third more for the smaller copies).
 
-| Scene | Triangles | Draw calls | Triangles, moved | Draw calls, moved | Measured 2026-12-23 | Before |
-|---|---|---|---|---|---|---|
-| `town` | 265,000 | 114 | 530,000 | 202 | 253,863 / 107, 508,399 / 193 | 253,863 / 152, 508,331 / 282 |
-| `home` | 30,000 | 147 | 30,000 | 147 | 25,495 / 139, 25,495 / 139 | 12,765 / 80, 25,495 / 139 |
-| `grand` | 380,000 | 112 | 730,000 | 164 | 363,152 / 105, 702,827 / 156 | 1,390,163 / 524, 2,755,457 / 828 |
-| `grand-seat` | 280,000 | 81 | 770,000 | 154 | 265,706 / 75, 745,005 / 146 | 1,333,568 / 153, 2,677,329 / 450 |
-| `class` | 170,000 | 109 | 360,000 | 167 | 162,395 / 102, 346,245 / 159 | 1,195,023 / 336, 2,380,939 / 536 |
-| `class-seat` | 135,000 | 87 | 350,000 | 132 | 129,007 / 81, 337,661 / 125 | 1,165,747 / 84, 2,345,005 / 277 |
-| `train` | 135,000 | 85 | 150,000 | 86 | 127,568 / 79, 142,150 / 80 | 1,169,675 / 136, 1,169,675 / 136 |
-| `train-seat` | 100,000 | 67 | 145,000 | 69 | 94,661 / 62, 138,021 / 64 | 1,157,091 / 72, 1,157,091 / 72 |
-| `cafe` | 140,000 | 101 | 155,000 | 102 | 132,534 / 95, 146,574 / 96 | 1,175,147 / 153, 1,175,147 / 153 |
-| `cafe-seat` | 105,000 | 69 | 150,000 | 71 | 99,195 / 64, 142,555 / 66 | 1,158,455 / 69, 1,158,455 / 69 |
-| `light` | 125,000 | 66 | 150,000 | 76 | 116,915 / 61, 142,337 / 70 | 1,161,780 / 85, 1,161,780 / 85 |
-| `light-seat` | 85,000 | 59 | 130,000 | 61 | 76,272 / 54, 119,632 / 56 | 1,150,266 / 54, 1,150,266 / 54 |
-| `obs` | 135,000 | 66 | 150,000 | 76 | 127,953 / 61, 141,993 / 70 | 1,171,916 / 101, 1,171,916 / 101 |
-| `obs-seat` | 95,000 | 57 | 140,000 | 59 | 88,568 / 52, 131,928 / 54 | 1,162,974 / 63, 1,162,974 / 63 |
-| `green` | 130,000 | 82 | 145,000 | 83 | 122,675 / 76, 134,547 / 77 | 1,182,329 / 294, 1,182,329 / 294 |
-| `green-seat` | 80,000 | 68 | 130,000 | 70 | 75,352 / 63, 120,880 / 65 | 1,158,416 / 106, 1,158,416 / 106 |
-| `wa` | 140,000 | 81 | 155,000 | 90 | 131,559 / 75, 146,683 / 84 | 1,167,174 / 100, 1,167,174 / 100 |
-| `wa-seat` | 90,000 | 61 | 135,000 | 63 | 81,042 / 56, 124,402 / 58 | 1,157,636 / 57, 1,157,636 / 57 |
-| `roof` | 175,000 | 100 | 190,000 | 101 | 165,614 / 94, 178,028 / 95 | 1,185,481 / 178, 1,185,481 / 178 |
-| `roof-seat` | 105,000 | 67 | 150,000 | 69 | 97,704 / 62, 143,232 / 64 | 1,161,010 / 89, 1,161,010 / 89 |
-| `bloom` | 140,000 | 95 | 155,000 | 96 | 132,168 / 89, 145,124 / 90 | 1,175,793 / 249, 1,175,793 / 249 |
-| `bloom-seat` | 105,000 | 69 | 150,000 | 71 | 99,217 / 64, 142,577 / 66 | 1,159,647 / 77, 1,159,647 / 77 |
-| `night` | 150,000 | 85 | 160,000 | 86 | 141,166 / 79, 153,038 / 80 | 1,181,893 / 111, 1,181,893 / 111 |
-| `night-seat` | 130,000 | 65 | 175,000 | 67 | 123,417 / 60, 166,777 / 62 | 1,170,441 / 57, 1,170,441 / 57 |
+Until 2026-12-23 `scenes.mjs` photographed every room with the seats of the library (they are laid out when the page starts). "Before" still has those numbers; the limits and "Measured" are with each room's own seats. The views from above show the whole room since then: a few more draw calls (all walls, all seats, the ground, coarser shapes for people further away), fewer triangles.
+
+| Scene | Triangles | Draw calls | Triangles, moved | Draw calls, moved | Pictures (kB) | Measured 2026-12-23 | Before |
+|---|---|---|---|---|---|---|---|
+| `town` | 265,000 | 118 | 530,000 | 208 | 46,500 | 256,628 / 112, 511,164 / 200, 45,100 kB | 253,863 / 152, 508,331 / 282 |
+| `home` | 30,000 | 147 | 30,000 | 147 | 58,500 | 26,714 / 141, 26,714 / 141, 56,377 kB | 12,765 / 80, 25,495 / 139 |
+| `grand` | 380,000 | 112 | 730,000 | 164 | 48,500 | 363,151 / 104, 702,826 / 155, 46,608 kB | 1,390,163 / 524, 2,755,457 / 828 |
+| `grand-seat` | 280,000 | 81 | 770,000 | 154 | 48,500 | 266,065 / 74, 745,364 / 145, 46,608 kB | 1,333,568 / 153, 2,677,329 / 450 |
+| `class` | 155,000 | 97 | 300,000 | 149 | 50,000 | 145,454 / 91, 284,374 / 140, 48,748 kB | 1,195,023 / 336, 2,380,939 / 536 |
+| `class-seat` | 140,000 | 91 | 265,000 | 137 | 50,000 | 129,825 / 85, 252,738 / 128, 48,486 kB | 1,165,747 / 84, 2,345,005 / 277 |
+| `train` | 100,000 | 82 | 100,000 | 82 | 52,000 | 93,012 / 77, 93,012 / 77, 50,343 kB | 1,169,675 / 136, 1,169,675 / 136 |
+| `train-seat` | 80,000 | 69 | 85,000 | 71 | 52,000 | 72,965 / 64, 78,927 / 66, 50,343 kB | 1,157,091 / 72, 1,157,091 / 72 |
+| `cafe` | 95,000 | 102 | 95,000 | 102 | 58,000 | 86,079 / 96, 86,079 / 96, 55,913 kB | 1,175,147 / 153, 1,175,147 / 153 |
+| `cafe-seat` | 95,000 | 81 | 100,000 | 83 | 58,000 | 87,482 / 75, 93,986 / 77, 55,913 kB | 1,158,455 / 69, 1,158,455 / 69 |
+| `light` | 80,000 | 65 | 80,000 | 65 | 49,000 | 75,797 / 60, 75,797 / 60, 47,219 kB | 1,161,780 / 85, 1,161,780 / 85 |
+| `light-seat` | 45,000 | 54 | 50,000 | 56 | 49,000 | 40,034 / 50, 45,996 / 52, 47,219 kB | 1,150,266 / 54, 1,150,266 / 54 |
+| `obs` | 80,000 | 75 | 80,000 | 75 | 49,000 | 72,874 / 70, 72,874 / 70, 47,525 kB | 1,171,916 / 101, 1,171,916 / 101 |
+| `obs-seat` | 45,000 | 42 | 50,000 | 44 | 49,000 | 38,612 / 39, 46,200 / 41, 47,525 kB | 1,162,974 / 63, 1,162,974 / 63 |
+| `green` | 100,000 | 91 | 100,000 | 91 | 53,500 | 94,449 / 85, 94,449 / 85, 51,042 kB | 1,182,329 / 294, 1,182,329 / 294 |
+| `green-seat` | 110,000 | 81 | 115,000 | 83 | 53,500 | 107,172 / 77, 111,508 / 79, 51,042 kB | 1,158,416 / 106, 1,158,416 / 106 |
+| `wa` | 90,000 | 80 | 90,000 | 80 | 53,000 | 83,755 / 74, 83,755 / 74, 51,021 kB | 1,167,174 / 100, 1,167,174 / 100 |
+| `wa-seat` | 55,000 | 61 | 60,000 | 64 | 53,000 | 50,014 / 57, 55,434 / 59, 51,021 kB | 1,157,636 / 57, 1,157,636 / 57 |
+| `roof` | 145,000 | 101 | 145,000 | 101 | 48,000 | 136,960 / 95, 136,960 / 95, 46,126 kB | 1,185,481 / 178, 1,185,481 / 178 |
+| `roof-seat` | 95,000 | 73 | 100,000 | 75 | 48,000 | 88,094 / 69, 97,308 / 71, 46,126 kB | 1,161,010 / 89, 1,161,010 / 89 |
+| `bloom` | 110,000 | 96 | 110,000 | 96 | 55,500 | 101,738 / 90, 101,738 / 90, 53,555 kB | 1,175,793 / 249, 1,175,793 / 249 |
+| `bloom-seat` | 90,000 | 72 | 95,000 | 74 | 55,500 | 84,810 / 67, 89,146 / 69, 53,555 kB | 1,159,647 / 77, 1,159,647 / 77 |
+| `night` | 130,000 | 86 | 130,000 | 86 | 47,500 | 119,070 / 81, 119,070 / 81, 46,105 kB | 1,181,893 / 111, 1,181,893 / 111 |
+| `night-seat` | 115,000 | 68 | 125,000 | 70 | 47,500 | 109,673 / 63, 115,635 / 65, 46,105 kB | 1,170,441 / 57, 1,170,441 / 57 |
 
 The rule behind the lines: averaged over the frames of a scene left alone, any room stays under 500,000 triangles and 150 draw calls, the town under 300,000 and 150 (`node perf.mjs cost`). What keeps it there:
 
@@ -92,6 +94,37 @@ The rule behind the lines: averaged over the frames of a scene left alone, any r
 - Scenery that never moves is drawn together, one shape per material (`mergeStill()`). A building is marked `userData.unit`, so that it is skipped as a whole when out of view; anything that moves by itself must sit below a group with `userData.moves`.
 - The shadow map is drawn again only after `shade = true`: set it when something that throws a shadow has moved. 1024 points wide on screens under 900 px, 2048 above.
 
+## Pixels and smooth edges
+
+| Look, 画質 | Pixels per point | Smooth edges | Drawn into |
+|---|---|---|---|
+| くっきり (default), きれい | device, at most 1.5; 1.25 on small screens while a session runs; never more than 4.2 million in all | 4 samples; 2 above 2.5 million pixels or after step 3 of the watchdog | one buffer with 16-bit colour and depth, then glow and colours |
+| くっきり, かるい | 1 | by the canvas itself | the canvas, no effects |
+| レトロ | exactly 1/2 of the device's (1/3 from 2.5 pixels a point) | none, the steps are the look (かるい: by the canvas) | as above |
+
+What smoothing costs on a graphics chip, counted, not timed (here the processor paints, and its times say nothing about phones):
+
+- Draw calls and triangles: none more (`budget.mjs scenes` before and after).
+- Fill: every pixel's colour is still computed once; only pixels on an edge are stored in several versions. After the scene and after the glow the versions are put together: two extra copies of the picture.
+- Memory: 48 bytes a pixel instead of 12 for this buffer. Phone 390x844: 585x1266 pixels, 36 MB instead of 9; PC 1280x800: 1920x1200, 111 MB with 4 samples; the largest picture (4.2 million, 2 samples) 101 MB. The first buffer has no depth any more and only exists in レトロ.
+- The canvas never smooths a second time in きれい. A canvas cannot change that later, so a change of the quality between きれい and かるい makes a new one; a change of the look does not.
+
+## Bright things and the pictures in the windows
+
+- A shining material is at most 1.6 times its colour (`SHINE`, applied by `glowCol`); glow strength 0.3, radius 0.4. Lanterns and globes use `shadeM` (darker ends), so that they keep their shape. White desks and marble have a base colour below 85 %, rooms with much white less exposure (`EXPOSURE`). Check: no part of a picture may be plain white except paper.
+- The colours of the sky, the light, the ground and the windows come from the table `GRADE`, one row per time of day. `byHour(f)` runs `f` with the row of now and again when the next one begins; `tone(material, kind)` marks what is ground (`land`, `water`), stands on it (`things`) or shines (`lamp`, `win`). A new outdoor place calls `openAir` (light, haze, `skyDome`); a new window uses `skyPane(skyTex(…))`; a new light on the ground is one more line in the list for `pools` (all pools of a scene are one draw call, 2 triangles each).
+- `skyDome` (town, My Home, roof terrace, greenhouse) is one ball drawn after everything else, so only points where sky is seen are computed; no picture memory. In the town its horizon follows the line of the hills (`skyFollow`), so that sun and moon stand above them from every height: whoever changes the opening view runs `node tools/hourtest.mjs`, which looks for the moon on three screen sizes.
+- `skyTex` draws the sky in a window for the time of day (stars and the Milky Way at night, clouds by day): 512x256 points (0.7 MB); only where the window fills the view 1024x512 (cafe, night train: 2.8 MB each) or 1024x256 (lighthouse, all round: 1.4 MB). One picture serves all windows of a room, each shows another part (`skyPart`).
+- The largest picture of every scene is the sheet with the faces, 3584x2048 points (39 MB).
+
+## The camera
+
+- **Town** (`town` in `buildScene`): long lens (32 degrees, upright screens 40), so that far houses stay big. One number leads the camera, `d`, the distance to the point it looks at; slope, height and the point itself follow from it in `follow`, before every picture. Three places: the opening view (computed from the boxes of the houses and the screen: the whole ring, on upright screens the near half with the fountain), `WALK` (23 m) and `HOLD` (9 m, close to my character; a tap on it or on its name). My character is 1.5 times as tall as in the rooms (`TALL`). When a house stands between the camera and my head, the camera looks from higher up.
+- The first town of a visit comes down slowly for 5.5 s; a touch, a key or the wheel ends that; not with less motion. It is counted by pictures, so a slow first picture does not swallow it.
+- **Rooms from above**: the table `ROOM` has the size of each room, `frameOn` finds the nearest camera that sees it between the buttons. Wide screens show the whole room, upright ones all seats (the library: its middle), and the train along its length. A new room needs a line in `ROOM` and a colour in `GROUND`.
+- **The ground around a room** (`landUnder`) is one draw call with 2 triangles and no picture: the colour of the room, a soft shadow at the foot of its walls, no edge. Under the night train it is a landscape that passes. It is only drawn from above, never from a seat.
+- `node tools/viewtest.mjs` checks all of this on four screen sizes.
+
 ## When a frame is drawn
 
 There is no loop. `request(reason)` asks for one frame; `Draw` and `beat()` decide what may move by itself. `window.__ffDraw` counts the frames by reason.
@@ -99,17 +132,19 @@ There is no loop. `request(reason)` asks for one frame; `Draw` and `beat()` deci
 | Where | Frames |
 |---|---|
 | Page hidden, dim screen, a dialog or a panel over the whole stage, another page of the app | none; what was asked for meanwhile is drawn once afterwards |
-| Town, up to 20 s after the last touch, or while walking or moving the camera | up to 30 a second |
+| Town, up to 20 s after the last touch, or while walking, moving the camera or during its slow first look | up to 30 a second |
 | Town, later | 10 a second while the train is in the picture; none after 60 s |
 | Room, while the camera moves | up to 30 a second |
+| Night train seen from above, up to 20 s after the last touch | up to 30 a second (the landscape passes); then the train slows down and stands. Not in かるい, not with less motion |
 | Room, up to 10 s after a touch | 8 a second |
 | Room, later | 4 a second; one every 5 s in かるい or with reduced motion |
+| Another time of day begins (5, 9, 16, 18 o'clock) | one, with new light and shadows; the pictures in the windows are drawn again in the same memory |
 | Somebody sits, stands, starts, ends; another minute; a seat is chosen; new size; graphics context given back | one at once (changes of other people at most once a second) |
 | Previews in the creator and the closet | up to 30 a second, 1.5 pixels per point, given back when the dialog closes |
 
 One renderer lives for the whole visit. A scene puts everything it must clear into `bin` or registers it with `life` (an abort signal); `destroy()` clears both, also when a build is stopped half-way. Building yields to the browser every 12 ms (`await slice()`), so put one into every new long loop.
 
-Quality (settings, 画質): 自動 starts light with 4 GB of memory or less, with 4 cores or less on a small screen (not on iPhones and iPads, which hide their cores), or for a week after the first ten frames took more than 40 ms on average. While it runs it only steps down when frames stay slow for 3 s: shadows, glow, pixel ratio, breathing.
+Quality (settings, 画質): 自動 starts light with 4 GB of memory or less, with 4 cores or less on a small screen (not on iPhones and iPads, which hide their cores), or for a week after the first ten frames took more than 40 ms on average. While it runs it only steps down when frames stay slow for 3 s: shadows, glow, pixels and samples, breathing.
 
 The light quality must be as bright as the normal one, because weak phones see it first: its simple materials get no light from the sky picture, so `buildScene` adds an even light (`FILL`, one number per scene). `node tools/perf.mjs bright <room>` compares both; a new room needs a number when it is more than 15 % off.
 

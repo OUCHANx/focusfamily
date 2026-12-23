@@ -34,7 +34,7 @@ All UI is cream paper with brown ink over the night-town 3D, built token → com
 ## Space, depth, layers
 - Spacing `--space-1…8` (4/8/12/16/24/32/48/64): more space between groups than inside them.
 - Shadows `--sh-1…4`, neutral and two-part; coloured glow only on lights.
-- Layers `--z-stage/hud/tools/bar/panel/toast/travel/sleep` (1/5/6/7/8/9/20/50).
+- Layers `--z-stage/hud/tools/bar/panel/toast/travel/alert/sleep` (1/5/6/7/8/9/20/30/50).
 - Touch targets 44px; bottom bar fits at 320px; panels end above it (`--bar-gap`).
 - Full tables in `docs/design/design-system.md`.
 

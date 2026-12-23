@@ -15,6 +15,20 @@
 - 部屋が9割埋まると `join_room` が同じマップの部屋を自動で増やす（grand-2, grand-3 …）
 - 記録は端末に先に保存し、つながっているときにサーバーへ送る（通信がなくても消えない）
 
+## 外のサーバーを使わない
+- プログラムも文字の形（フォント）も、このサイトの中のファイルだけを読む。外とのやりとりは `config.js` に書いた Supabase だけ
+- `vendor/` … three.js 0.170.0 と supabase-js 2.119.0（どちらも MIT、ライセンスは各フォルダの中）。`node tools/vendor.mjs` で作り直し、`node tools/vendor.mjs check` で中身を確かめる
+- `assets/fonts/` … Zen Maru Gothic（SIL Open Font License 1.1）を小さく分けたもの。`python3 tools/fonts.py` で作り直す
+- 各ページの `Content-Security-Policy` の行が、ほかの住所からの読みこみや送信を止める。**`config.js` の住所や、ページの中のプログラムを直したら `cd tools && node fmt.mjs` を実行する**（しないとアプリが動かない）
+- 確かめる：`node tools/nettest.mjs`（外への通信、つながらないとき、立体表示ができない端末、オフライン）
+
+## 新しいバージョンを出すとき
+- main に入れる前に1回 `node tools/release.mjs` を実行する。`index.html` の `APP_VER` と `version.json` の番号が新しくなり、開いたままのアプリに「新しいバージョンがあります」と出る（集中中は出ない。自動では開き直さない）
+- プログラム・絵・3Dファイルの住所には中身の印（`?v=…`）がつく。`cd tools && node fmt.mjs` が書きかえるので、**ファイルを1つでも直したら実行する**。変わっていないファイルは二度と読みこまれない
+- `worker.js` … 電波が弱いとき（3秒まつ）やつながらないときに、前にしまったページとファイルで開く。`sw.js` は最初の版のもので、前からの利用者のために残してある。**`sw.js` は1文字も変えない**（理由は `worker.js` のはじめ）
+- うまく動かなかったときの記録は、利用計測の `err`（文・行・バージョンだけ、1日5件まで）
+- 確かめる：`node tools/release.mjs --check`、`node tools/vertest.mjs`
+
 ## 第3段階：受験生テスト
 - `supabase/schema2.sql` … 匿名の利用計測・感想・運営ダッシュボード用。書き換えずに実行。運営の合言葉は `schema11.sql` のあとで決める（決め方は `schema11.sql` のはじめに書いてある）
 - `supabase/schema3.sql` … 2つ目の部屋「放課後の教室」（30席）の席の並び。そのまま実行

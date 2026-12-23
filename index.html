@@ -2,6 +2,8 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-zFu3MChTScpdDxwQmCGjg28X45/mJuAx6L/P5nF6NjM=' 'sha256-8cz68IpqVt0JbPWzfpih/98KXn7brrZv0o2Oh7NEieI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co wss://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
 <meta name="description" content="アバターで町の勉強部屋に座って、みんなといっしょに集中する勉強アプリ。カメラ・マイク・登録はいりません。タイマー、勉強の記録、共通テストや定期テストの本番タイマーつき。">
@@ -10,24 +12,157 @@
 <meta property="og:title" content="Focusfamily｜みんなで集中する、勉強の町"><meta property="og:description" content="アバターで町の勉強部屋に座って、みんなといっしょに集中する勉強アプリ。カメラ・マイク・登録はいりません。タイマー、勉強の記録、共通テストや定期テストの本番タイマーつき。">
 <meta property="og:url" content="https://ouchanx.github.io/focusfamily/"><meta property="og:image" content="https://ouchanx.github.io/focusfamily/assets/og.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="まるい広場のまわりに勉強部屋がならぶ、Focusfamily の町">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://ouchanx.github.io/focusfamily/assets/og.jpg">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
-<script src="config.js" onerror="void 0"></script>
+<link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/zen-maru-500-a.woff2"><link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/zen-maru-700-a.woff2"><link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/zen-maru-900-a.woff2">
+<link rel="stylesheet" href="assets/fonts/zen-maru.css" media="print" id="moreFonts">
+<script>
+/* the version of the app: tools/release.mjs writes it here and in version.json */
+const APP_VER = "2026.12.23";
+/* when something in the program breaks: counted for the operator (Err.send, further down), and only when the screen cannot be used any more a line with 「開き直す」 appears.
+   This stands before everything else, so that it also works when the rest of the script does not start. */
+const Oops = {
+	up: false /* the whole script ran to its end */,
+	list: [] /* not reported yet */,
+	send: null,
+	times: [],
+	unsaved: false /* set by Saver: something could not be stored */,
+	/* no words of the student can be inside: quoted parts, addresses, long numbers and everything Japanese are cut out */
+	clean: m =>
+		String(m)
+			.replace(/https?:\S+|\S+@\S+/g, "…")
+			.replace(/(reading |setting )?(["'`「“])[^"'`」”]*(["'`」”]|$)/g, (x, k) => (k ? x : "…"))
+			.replace(/[^ -~…]+/g, "…")
+			.replace(/\d{5,}/g, "…")
+			.slice(0, 120),
+	/* not a fault of the program: no connection, a sound or a copy the browser did not allow, a browser extension */
+	quiet:
+		/ResizeObserver|^Script error|failed to fetch|Load failed|network|connection|dynamically imported|importing a module|abort|not ?allowed/i,
+	note(e, file, line) {
+		const stack = String((e && e.stack) || ""),
+			at = stack.match(/([\w.-]*)(?:\?[^:\s)]*)?(?:#[^:\s)]*)?:(\d+):\d+/) || [],
+			m = this.clean((e && (e.message || e.code)) || e || "");
+		if (/-extension:/.test(file || stack) || !m || this.quiet.test(m + ((e && e.name) || ""))) return;
+		const t = Date.now();
+		this.times = this.times.filter(x => t - x < 10e3).concat(t);
+		/* the script never got to its end, or the same thing fails again and again (the clock, the picture) */
+		if (!this.up) setTimeout(() => this.up || this.line(), 1500);
+		else if (this.times.length > 4) this.line();
+		const o = {
+			m,
+			f: String(file || at[1] || "")
+				.split(/[?#]/)[0]
+				.split("/")
+				.pop()
+				.slice(0, 40),
+			l: line || +at[2] || 0,
+			v: APP_VER
+		};
+		if (this.send) return this.send(o);
+		this.list.push(o);
+		/* the script did not start: kept for the next time it does */
+		try {
+			localStorage.setItem("focusfamily.v1.err0", JSON.stringify(this.list.slice(0, 3)));
+		} catch (x) {}
+	},
+	line() {
+		if (document.getElementById("errline") || !document.body) return;
+		/* said only when it is true: everything is stored and the storage answers */
+		let kept = false,
+			undo = false;
+		try {
+			localStorage.setItem("focusfamily.v1.test", "1");
+			localStorage.removeItem("focusfamily.v1.test");
+			kept = !this.unsaved;
+			/* the first start after 「バックアップから戻す」 went wrong: the state from before is one tap away, also when the settings cannot be opened */
+			undo = !!(sessionStorage.getItem("focusfamily.back") && localStorage.getItem("focusfamily.v1.undo"));
+		} catch (x) {}
+		const d = document.createElement("div");
+		d.id = "errline";
+		d.className = "keepline low";
+		d.setAttribute("role", "alert");
+		d.innerHTML = `<div><b>うまく動かなかったところがあります</b>${undo ? "<span>戻したバックアップが原因かもしれません。戻す前のデータは、とってあります。</span>" : kept ? "<span>記録はそのまま残っています。</span>" : this.unsaved ? "<span>開き直すと、保存できていない記録が消えます。</span>" : ""}</div><button type="button" class="x" aria-label="閉じる">✕</button><button type="button" class="btn main">${undo ? "戻す前のデータにする" : "開き直す"}</button>`;
+		d.querySelector(".x").onclick = () => d.remove();
+		d.querySelector(".btn").onclick = () => (undo ? this.back() : location.reload());
+		document.body.append(d);
+	},
+	/* the short way of Backup.undo, for when the rest of the script does not run */
+	async back() {
+		const pre = "focusfamily.v1.";
+		try {
+			const {code} = JSON.parse(localStorage.getItem(pre + "undo")),
+				m = code.match(/^FF2\.(.+)\.$/),
+				{keys} = JSON.parse(
+					m
+						? await new Response(
+								new Blob([Uint8Array.from(atob(m[1]), c => c.charCodeAt(0))])
+									.stream()
+									.pipeThrough(new DecompressionStream("gzip"))
+							).text()
+						: code
+				);
+			for (const k in keys) localStorage.setItem(pre + k, JSON.stringify(keys[k]));
+			localStorage.removeItem(pre + "undo");
+			localStorage.setItem(pre + "gen", String(Date.now()));
+			sessionStorage.removeItem("focusfamily.back");
+			sessionStorage.setItem("focusfamily.say", "m_bkUndone");
+		} catch (x) {}
+		location.reload();
+	}
+};
+addEventListener(
+	"error",
+	e => {
+		/* a script that did not arrive; a missing picture is no fault */
+		if (e.target !== window)
+			return e.target.tagName === "SCRIPT" && Oops.note("script did not start", e.target.src || "index.html");
+		Oops.note(e.error || e.message, e.filename, e.lineno);
+	},
+	true
+);
+addEventListener("unhandledrejection", e => Oops.note(e.reason));
+</script>
+<script src="config.js"></script>
 <script type="importmap">
 {
 	"imports": {
-		"three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-		"three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+		"three": "./vendor/three-0.170.0/three.module.min.js",
+		"three/addons/": "./vendor/three-0.170.0/addons/",
+		"./js/avatar.js": "./js/avatar.js?v=b48777",
+		"./js/chibi.js": "./js/chibi.js?v=b872d7",
+		"./js/qr.js": "./js/qr.js?v=699684"
 	}
 }
 </script>
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/meshopt_decoder.module.js">
-<link rel="modulepreload" href="js/chibi.js"><link rel="preload" as="fetch" crossorigin href="assets/chibi.glb">
+<link rel="modulepreload" href="vendor/three-0.170.0/three.module.min.js">
+<link rel="modulepreload" href="vendor/three-0.170.0/addons/loaders/GLTFLoader.js">
+<link rel="modulepreload" href="vendor/three-0.170.0/addons/libs/meshopt_decoder.module.js">
+<link rel="modulepreload" href="js/chibi.js?v=b872d7"><link rel="preload" as="fetch" crossorigin href="assets/chibi.glb?v=de45f3">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="assets/icon-180.png"><meta name="theme-color" content="#2a1f3a"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Focusfamily">
 <link rel="icon" type="image/png" sizes="48x48" href="assets/icon-48.png">
 <style>
+/* The page's own letters (tools/fonts.py): these three files hold what the first screens need and are asked for at once; every other sign
+   comes from assets/fonts/zen-maru.css, which is switched on by the script and never holds up the first picture. The range is wide on purpose: a sign
+   that is not in the file is looked for in the other files. */
+@font-face{
+	font-family:"Zen Maru Gothic";
+	font-weight:500;
+	font-display:swap;
+	src:url(assets/fonts/zen-maru-500-a.woff2) format("woff2");
+	unicode-range:U+0-FFFF
+}
+@font-face{
+	font-family:"Zen Maru Gothic";
+	font-weight:700;
+	font-display:swap;
+	src:url(assets/fonts/zen-maru-700-a.woff2) format("woff2");
+	unicode-range:U+0-FFFF
+}
+@font-face{
+	font-family:"Zen Maru Gothic";
+	font-weight:900;
+	font-display:swap;
+	src:url(assets/fonts/zen-maru-900-a.woff2) format("woff2");
+	unicode-range:U+0-FFFF
+}
 /* VOICE warm and quiet, a night town where people sit down and focus together
    IDEA the Focusfamily Central Library as a 3D diorama; the dot on a name tag is orange when focusing, green on break, purple for "solo" cards
    PICTURE the hall cut away at the front: tall shelves, gallery, dusk windows, long tables (no desk lamps: the person dropped them on 2026-12-22)
@@ -92,6 +227,7 @@
 	--z-panel:8;
 	--z-toast:9;
 	--z-travel:20;
+	--z-alert:30;
 	--z-sleep:50;
 	--hit:44px;
 	--hit-l:52px;
@@ -99,6 +235,7 @@
 	--code-paper:#fff;
 	--bar-gap:86px;
 	--sheet-w:440px;
+	--sheet-w2:720px;
 	--top-row:56px;
 	--top-rows:84px;
 	--coach-h:72px;
@@ -986,6 +1123,64 @@ dialog.sheet::backdrop{
 	font-size:var(--fs-3);
 	text-align:center;
 	padding:20px
+}
+/* instead of the 3D picture when it cannot be drawn: what happened, what still works, and in a room the list of seats itself */
+.stage .no3d{
+	/* between the chips at the top and the session bar at the bottom; lower while the chip of a new version (--chip-h) stands above it */
+	--from:calc(var(--top-rows) + var(--space-6));
+	--to:calc(var(--bar-gap) + var(--bar-gap));
+	--chip-h:0px;
+	position:absolute;
+	inset:calc(var(--from) + var(--chip-h)) var(--space-3) var(--to);
+	margin:auto;
+	height:fit-content;
+	max-width:var(--sheet-w);
+	max-height:calc(100% - var(--from) - var(--chip-h) - var(--to));
+	overflow:auto;
+	overscroll-behavior:contain;
+	background:var(--card);
+	color:var(--ink);
+	border:2px solid var(--edge);
+	border-radius:var(--r-l);
+	box-shadow:var(--sh-2);
+	padding:var(--space-4)
+}
+.stage .no3d .grid button{
+	width:44px;
+	height:44px
+}
+/* these only move the picture */
+.stage:has(.no3d) .mini,.stage:has(.no3d) #b-all,.stage:has(.no3d) #b-mine{
+	display:none
+}
+.stage .no3d h2{
+	margin:0;
+	font-size:var(--fs-4);
+	font-weight:900
+}
+.stage .no3d p{
+	margin:var(--space-1) 0 0;
+	font-size:var(--fs-3);
+	line-height:1.6
+}
+.stage .no3d .acts{
+	margin-top:var(--space-3)
+}
+@media (max-height:499.98px){
+	.stage .no3d{
+		--from:var(--space-8);
+		--to:calc(var(--bar-gap) + var(--space-2));
+		max-width:var(--sheet-w2);
+		display:flex;
+		gap:var(--space-5)
+	}
+	.stage .no3d>div{
+		flex:1 1 0
+	}
+	.stage .no3d .list{
+		flex:1.4 1 0;
+		margin-top:0
+	}
 }
 .btn,.tools button{
 	border:1px solid var(--line);
@@ -4169,6 +4364,232 @@ dialog.cc .ccw>div{
 .grab{
 	display:none
 }
+/* a line that stays until saving works again (or the student closes it) */
+.keepline{
+	position:fixed;
+	top:calc(env(safe-area-inset-top) + var(--space-2));
+	left:0;
+	right:0;
+	margin:0 auto;
+	width:min(560px,calc(100vw - var(--space-4)));
+	z-index:var(--z-alert);
+	display:grid;
+	grid-template-columns:1fr var(--hit);
+	column-gap:var(--space-2);
+	align-items:start;
+	padding:var(--space-3);
+	border:2px solid var(--edge);
+	border-radius:var(--r-m);
+	background:var(--card);
+	color:var(--ink);
+	box-shadow:var(--sh-2);
+	line-height:1.5
+}
+.keepline[hidden]{
+	display:none
+}
+.keepline b{
+	display:block;
+	font-size:var(--fs-3)
+}
+.keepline span{
+	display:block;
+	margin-top:var(--space-1);
+	font-size:var(--fs-2)
+}
+.keepline .x{
+	width:var(--hit);
+	height:var(--hit);
+	border:0;
+	border-radius:50%;
+	background:none;
+	color:inherit;
+	font:inherit;
+	cursor:pointer
+}
+.keepline .btn{
+	grid-column:1/-1;
+	margin-top:var(--space-2)
+}
+.keepline.low{
+	top:auto;
+	bottom:calc(env(safe-area-inset-bottom) + var(--space-2))
+}
+/* a new version is there: a quiet chip under the chips and round buttons at the top */
+.newver{
+	position:fixed;
+	top:calc(env(safe-area-inset-top) + var(--space-8)*2 + var(--space-6));
+	left:0;
+	right:0;
+	margin:0 auto;
+	width:max-content;
+	max-width:calc(100vw - var(--space-4));
+	z-index:var(--z-toast);
+	display:flex;
+	align-items:center;
+	gap:var(--space-2);
+	padding:var(--space-1) var(--space-1) var(--space-1) var(--space-4);
+	border:2px solid var(--edge);
+	border-radius:var(--r-l);
+	background:var(--card);
+	color:var(--ink);
+	box-shadow:var(--sh-2);
+	font-size:var(--fs-2);
+	font-weight:700;
+	line-height:1.4
+}
+.newver[hidden],body:not(.inroom) .newver,body:has(:is(#reward,#bcard,#coach,#places,#friends,#drawer,#chatP,#spkP,#keepline):not([hidden])) .newver{
+	display:none
+}
+body:has(#no3d) .newver{
+	top:calc(var(--top-rows) + var(--space-6))
+}
+body:has(#newver:not([hidden])) .stage .no3d{
+	--chip-h:var(--space-8)}
+@media (max-height:499.98px){
+	body:has(#no3d) .newver{
+		top:var(--space-8)
+	}
+}
+.newver .btn{
+	flex:none
+}
+.newver .x{
+	flex:none;
+	width:var(--hit);
+	height:var(--hit);
+	border:0;
+	border-radius:50%;
+	background:none;
+	color:inherit;
+	font:inherit;
+	cursor:pointer
+}
+.verline{
+	grid-column:1/-1;
+	margin:0;
+	text-align:center
+}
+#inst>p{
+	margin:var(--space-2) 0 0;
+	font-size:var(--fs-3);
+	line-height:1.6
+}
+.insteps{
+	margin:var(--space-3) 0 0;
+	padding:0;
+	list-style:none;
+	counter-reset:step
+}
+.insteps li{
+	counter-increment:step;
+	display:grid;
+	grid-template-columns:var(--space-6) 1fr auto;
+	gap:var(--space-3);
+	align-items:center;
+	padding:var(--space-3) 0;
+	border-top:1px solid var(--line)
+}
+.insteps li::before{
+	content:counter(step);
+	width:var(--space-6);
+	height:var(--space-6);
+	display:grid;
+	place-items:center;
+	align-self:start;
+	border-radius:50%;
+	background:var(--lamp2);
+	color:var(--on-lamp);
+	font-weight:900
+}
+.insteps p{
+	margin:0;
+	font-size:var(--fs-3);
+	line-height:1.6
+}
+.insteps .btn{
+	margin-top:var(--space-2)
+}
+.insteps svg,.insteps img{
+	width:var(--space-7);
+	height:var(--space-7);
+	border-radius:var(--r-m)
+}
+.insteps svg{
+	fill:none;
+	stroke:currentColor;
+	stroke-width:3;
+	stroke-linecap:round;
+	stroke-linejoin:round
+}
+.insold{
+	display:flex;
+	flex-wrap:wrap;
+	align-items:center;
+	gap:var(--space-2) var(--space-3);
+	margin:var(--space-3) 0 var(--space-3);
+	padding:0 0 var(--space-3);
+	border-bottom:1px solid var(--line)
+}
+.insold p{
+	flex:1 1 180px;
+	margin:0;
+	font-size:var(--fs-3);
+	line-height:1.5
+}
+.bkday{
+	margin:var(--space-3) 0 0;
+	font-size:var(--fs-3);
+	font-weight:700
+}
+#bkd p{
+	margin:var(--space-2) 0 var(--space-3);
+	font-size:var(--fs-3);
+	line-height:1.6
+}
+#bkd .f{
+	display:block;
+	margin:var(--space-3) 0 var(--space-1)
+}
+#bkd textarea{
+	min-height:var(--space-8)
+}
+#bkd .err:empty{
+	display:none
+}
+.bksum{
+	margin:var(--space-2) 0 0;
+	display:grid;
+	grid-template-columns:auto 1fr;
+	gap:var(--space-1) var(--space-4)
+}
+.bksum dt{
+	color:var(--soft);
+	font-size:var(--fs-3)
+}
+.bksum dd{
+	margin:0;
+	font-weight:700
+}
+.reward .bkr{
+	display:flex;
+	flex-wrap:wrap;
+	align-items:center;
+	gap:var(--space-3);
+	flex:1 0 100%;
+	padding:var(--space-2) 0 var(--space-1);
+	border-top:1px solid var(--line);
+	text-align:left
+}
+.reward .bkr p{
+	flex:100 1 14em;
+	margin:0;
+	font-size:var(--fs-2);
+	line-height:1.5
+}
+.reward .bkr .btn{
+	flex:1 0 auto
+}
 dialog.away{
 	width:min(var(--sheet-w),calc(100vw - var(--space-5)))
 }
@@ -6674,9 +7095,10 @@ dialog.shopd[open]{
   </div>
   <div class="card">
    <h2 data-i="backup">バックアップ</h2>
-   <p class="note" style="margin:0 0 10px" data-i="backupHelp">下の文字をコピーしてメモ等に保存してください。復元するときは貼り付けて「復元」を押します。</p>
-   <textarea id="bk" spellcheck="false" aria-label="バックアップ用の文字列"></textarea>
-   <div class="acts"><button class="btn" id="b-copy" data-i="copy">コピー</button><button class="btn" id="b-restore" data-i="restore">復元</button></div>
+   <p class="note" style="margin:0" data-i="backupHelp"></p>
+   <p class="bkday" id="bkDay"></p>
+   <div class="acts"><button type="button" class="btn main" id="b-copy" data-i="bkCopy">コピーする</button><button type="button" class="btn" id="b-file" data-i="bkSave">ファイルに保存</button></div>
+   <div class="acts"><button type="button" class="btn" id="b-restore" data-i="bkBack">バックアップから戻す</button><button type="button" class="btn" id="b-undo" data-i="bkUndo" hidden>もとにもどす</button></div>
    <p class="msg" id="bkmsg" aria-live="polite"></p>
   </div>
   <details class="card helpers">
@@ -6685,13 +7107,32 @@ dialog.shopd[open]{
    <p class="note" style="margin:6px 0 12px" data-i="anaHelp">開いた日、集中した時間、使った機能だけを送ります。名前・メール・位置情報は送りません。アプリを良くするためだけに使います。</p>
    <label class="f" for="tester" data-i="testerL">参加番号（運営から番号をもらった人だけ）</label><input type="text" id="tester" maxlength="16" autocomplete="off">
   </details>
+  <p class="note verline" id="ver"></p>
  </div>
 </section>
 </main>
 <dialog id="book" aria-labelledby="bookNo"><p id="bookNo"></p><div id="bookArt"></div><p id="bookTxt" aria-live="polite"></p>
  <div class="acts"><button type="button" class="btn" id="bookPrev" data-i="bookPrev">もどる</button><button type="button" class="btn main" id="bookNext"></button></div></dialog>
 <dialog class="sheet" id="quests"><div class="sh"><h2 data-i="qTitle" tabindex="-1" autofocus>ともるのクエスト帳</h2><button type="button" class="close" aria-label="閉じる">✕</button></div><div id="qBody"></div></dialog>
-<dialog class="sheet" id="cal"><div class="sh"><h2 data-i="calTitle" tabindex="-1" autofocus>カレンダー</h2><button type="button" class="close" aria-label="閉じる">✕</button></div><div class="calhead"><button type="button" class="btn" id="calPrev">‹</button><b id="calMon"></b><button type="button" class="btn" id="calNext">›</button></div><p class="calsum" id="calSum"></p><div class="calgrid" id="calGrid"></div></dialog>
+<dialog class="sheet" id="cal"><div class="sh"><h2 data-i="calTitle" tabindex="-1" autofocus>カレンダー</h2><button type="button" class="close" aria-label="閉じる">✕</button></div><div class="calhead"><button type="button" class="btn" id="calPrev">‹</button><b id="calMon"></b><button type="button" class="btn" id="calNext">›</button></div><p class="calsum" id="calSum"></p><div class="calgrid" id="calGrid"></div><p class="note" data-i="dayNote"></p></dialog>
+<dialog class="sheet away" id="twin" aria-labelledby="twinT"><div class="sh"><h2 id="twinT" data-i="twT" tabindex="-1" autofocus>べつのタブで集中中です</h2></div><p data-i="twP"></p><div class="awayActs"><button type="button" class="btn main" id="twinGo" data-i="twGo">こちらで続ける</button></div></dialog>
+<dialog class="sheet" id="bkd" aria-labelledby="bkdT"><div class="sh"><h2 id="bkdT" data-i="bkBack" tabindex="-1" autofocus>バックアップから戻す</h2><button type="button" class="close" aria-label="閉じる">✕</button></div>
+ <div id="bkIn"><p data-i="bkInP"></p><button type="button" class="btn" id="bkPick" data-i="bkPick">ファイルをえらぶ</button><input type="file" id="bkFile" accept=".json,.txt,application/json,text/plain" hidden>
+  <label class="f" for="bk" data-i="bkPasteL">コピーした文字をはりつける</label><textarea id="bk" rows="3" spellcheck="false" autocomplete="off"></textarea>
+  <div class="acts"><button type="button" class="btn main" id="bkLook" data-i="bkLook">中身をたしかめる</button></div></div>
+ <div id="bkOut" hidden></div>
+ <p class="msg err" id="bkErr" role="alert"></p></dialog>
+<div class="keepline" id="keepline" role="status" hidden></div>
+<div class="newver" id="newver" role="status" hidden></div>
+<dialog class="sheet" id="inst" aria-labelledby="instT"><div class="sh"><h2 id="instT" data-i="pwaHome" tabindex="-1" autofocus>ホーム画面に追加</h2><button type="button" class="close" aria-label="閉じる">✕</button></div>
+ <p data-i="insP"></p>
+ <ol class="insteps">
+  <li><div><p id="ins1" role="status"></p><button type="button" class="btn main" id="insCopy" data-i="bkCopy">コピーする</button></div></li>
+  <li><p data-i="ins2"></p><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M17 20h-5v20h24V20h-5M24 30V7M17 14l7-7 7 7"/></svg></li>
+  <li><p data-i="ins3"></p><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="9" y="9" width="30" height="30" rx="8"/><path d="M24 17v14M17 24h14"/></svg></li>
+  <li><p data-i="ins4"></p><img src="assets/icon-192.png" alt="" width="48" height="48" loading="lazy"></li>
+ </ol>
+ <p class="note" id="insFr" data-i="insFr" hidden></p></dialog>
 <dialog class="sheet away" id="away" aria-labelledby="awayT"><div class="sh"><h2 id="awayT"></h2></div><p id="awayP"></p><div class="awayActs"><button type="button" class="btn main" id="awayYes"></button><button type="button" class="btn" id="awayNo"></button></div></dialog>
 <dialog id="fb" aria-labelledby="fbT">
  <form method="dialog" id="fbForm">
@@ -6712,6 +7153,8 @@ dialog.shopd[open]{
 <div id="sleep" hidden role="button" tabindex="0"><div><i></i><b id="sleepClock"></b><span data-i="sleepTap">集中中。タップでもどる</span></div></div>
 <script type="module">
 import * as AVM from "./js/avatar.js";
+/* the rest of the letters: not needed for the first picture */
+document.getElementById("moreFonts").media = "all";
 /* ================= i18n ================= */
 const I18N = {
 	ja: {
@@ -7031,10 +7474,11 @@ const I18N = {
 		mix_waves: "波",
 		mix_birds: "鳥",
 		pwaBtn: "追加する",
+		pwaHome: "ホーム画面に追加",
 		pwaAlready: "もうホーム画面から開いています",
 		pwaDone: "ホーム画面に追加しました",
 		pwaLater: "あとで追加できます",
-		pwaIos: "サファリの下にある共有ボタン（四角と矢印）から「ホーム画面に追加」をえらんでください",
+		pwaIos: "このページをサファリで開いてから、もう一度おしてください",
 		pwaOther: "ブラウザのメニューから「ホーム画面に追加」または「アプリをインストール」をえらんでください",
 		unlockInvite: "または、友だちを{n}人招待すると全部の場所が開きます（いま{h}人）",
 		unlockPrem: "または、プレミアムで全部の場所が開きます（準備中）",
@@ -7516,7 +7960,8 @@ const I18N = {
 		react: "集中中にほかのアプリを見たら記録する",
 		sleepTap: "集中中。タップでもどる",
 		backup: "バックアップ",
-		backupHelp: "下の文字をコピーしてメモ等に保存してください。復元するときは貼り付けて「復元」を押します。",
+		backupHelp:
+			"記録、キャラクター、あかり、マイホーム、設定をまとめて保存しておけます。スマホをかえたときや、データが消えたときに戻せます。友だちは入りません。",
 		copy: "コピー",
 		restore: "復元",
 		copied: "コピーしました。",
@@ -8252,6 +8697,10 @@ const $ = id => document.getElementById(id);
 /* floating panels never sit on top of each other or on the buttons: each open panel starts below the buttons above it, ends above the
    bottom bar, and panels in the same column stack. While a sheet or the reward card is open, the side panels step back. */
 /* phones: the timer panel is a bottom sheet (same condition as the CSS block "phones (up to 600px wide…") */
+const firstPaint = new Promise(r => {
+	requestAnimationFrame(() => setTimeout(r));
+	setTimeout(r, 1500);
+});
 const PHONE = matchMedia("(max-width:600px),(max-height:499.98px)");
 /* not tall enough for two panels in the right column (timer, speaker, chat): opening one puts the other away */
 const TIGHT = matchMedia("(max-width:600px),(max-height:999.98px)");
@@ -8419,28 +8868,492 @@ const esc = s =>
 		/[&<>"']/g,
 		c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"})[c]
 	);
-const store = {
-	get(k, d) {
+/* the app's own files with a fingerprint of their content, written by tools/fmt.mjs (tools/files.mjs): a changed file gets a new address, an unchanged one is never loaded twice */
+const FILES = {
+	"js/avatar.js": "b48777",
+	"js/chibi.js": "b872d7",
+	"js/qr.js": "699684",
+	"assets/bld/library.glb": "acf6b0",
+	"assets/buildings.glb": "d866ab",
+	"assets/chars.glb": "b99fb7",
+	"assets/chibi.glb": "de45f3",
+	"assets/items/armchair.png": "1579d5",
+	"assets/items/bed.png": "aeaa29",
+	"assets/items/bench.png": "465ab3",
+	"assets/items/books.png": "6d49e4",
+	"assets/items/bush.png": "e9c616",
+	"assets/items/cactus.png": "681532",
+	"assets/items/cafe.png": "3492ea",
+	"assets/items/clock.png": "73fd83",
+	"assets/items/crate.png": "b21db0",
+	"assets/items/ctable.png": "a18a86",
+	"assets/items/desk.png": "be89b9",
+	"assets/items/fence.png": "93e98b",
+	"assets/items/floorlamp.png": "bd53db",
+	"assets/items/flower.png": "62b195",
+	"assets/items/fountain.png": "58616b",
+	"assets/items/frame.png": "dd2e78",
+	"assets/items/house.png": "8842dc",
+	"assets/items/hydrant.png": "566101",
+	"assets/items/lamp.png": "6a6bda",
+	"assets/items/lowtable.png": "3708d5",
+	"assets/items/path.png": "637bf2",
+	"assets/items/pond.png": "7fed17",
+	"assets/items/rug.png": "70b198",
+	"assets/items/sakura.png": "002c90",
+	"assets/items/shelf.png": "89738a",
+	"assets/items/sofa.png": "566c6e",
+	"assets/items/statue.png": "70a248",
+	"assets/items/tree.png": "c4425c",
+	"assets/items/vending.png": "d40a69",
+	"assets/items/watertower.png": "f7019c",
+	"assets/kaykit.glb": "bff522",
+	"assets/kit.glb": "09eb1d",
+	"assets/plaza.glb": "e3cb1c",
+	"assets/plaza.json": "8ae728",
+	"assets/props.glb": "299e03",
+	"assets/skins/bookworm.png": "a5feca",
+	"assets/skins/campus.png": "ecb34a",
+	"assets/skins/forest.png": "22835c",
+	"assets/skins/kitty.png": "9217d3",
+	"assets/skins/moonlight.png": "cdebb8",
+	"assets/skins/none.png": "9e6849",
+	"assets/skins/orbit.png": "1368e7",
+	"assets/skins/rainy.png": "1fee20",
+	"assets/skins/sleepy.png": "aff118",
+	"assets/skins/spell.png": "7d705f",
+	"assets/skins/studio.png": "24f3f0",
+	"assets/town.glb": "447d13",
+	"assets/ui/back.webp": "254671",
+	"assets/ui/book.webp": "f144a4",
+	"assets/ui/calendar.webp": "b577a3",
+	"assets/ui/camera.webp": "bb4b4e",
+	"assets/ui/chart.webp": "79e773",
+	"assets/ui/chat.webp": "4c3219",
+	"assets/ui/coin.webp": "56a55b",
+	"assets/ui/crown.webp": "266219",
+	"assets/ui/door.webp": "c75fad",
+	"assets/ui/exam.webp": "df759e",
+	"assets/ui/flame.webp": "4da67d",
+	"assets/ui/friends.webp": "12c870",
+	"assets/ui/fx/confetti.webp": "fb6952",
+	"assets/ui/fx/heart.webp": "7f8ab3",
+	"assets/ui/fx/rays.webp": "507fcb",
+	"assets/ui/fx/sparkles.webp": "d133eb",
+	"assets/ui/fx/star.webp": "8f5f55",
+	"assets/ui/fx/wreath.webp": "f2d90d",
+	"assets/ui/gear.webp": "ac4c65",
+	"assets/ui/home.webp": "74c14d",
+	"assets/ui/lock.webp": "0da825",
+	"assets/ui/mail.webp": "18f7b0",
+	"assets/ui/more.webp": "be73da",
+	"assets/ui/music.webp": "5d15b4",
+	"assets/ui/myseat.webp": "599edf",
+	"assets/ui/overview.webp": "70b5d2",
+	"assets/ui/person.webp": "04030f",
+	"assets/ui/places.webp": "17bd55",
+	"assets/ui/quest.webp": "c31bee",
+	"assets/ui/sit.webp": "ba9614",
+	"assets/ui/solo.webp": "d9f93f",
+	"assets/ui/spark.webp": "4fd2f1",
+	"assets/ui/speaker.webp": "a85201",
+	"assets/ui/stand.webp": "f5059e",
+	"assets/ui/store.webp": "25805d",
+	"assets/ui/timer.webp": "319b1e",
+	"assets/ui/view.webp": "a392ca",
+	"places/bloom.webp": "e2ef1e",
+	"places/cafe.webp": "4fc230",
+	"places/class.webp": "6f6177",
+	"places/grand.webp": "fda831",
+	"places/green.webp": "e764f1",
+	"places/light.webp": "6511a7",
+	"places/night.webp": "b4cc00",
+	"places/obs.webp": "6697a3",
+	"places/roof.webp": "5c11d9",
+	"places/s/bloom.webp": "1e679e",
+	"places/s/cafe.webp": "21cbf3",
+	"places/s/class.webp": "38d180",
+	"places/s/grand.webp": "953ad3",
+	"places/s/green.webp": "599e2b",
+	"places/s/light.webp": "4dfd75",
+	"places/s/night.webp": "497cff",
+	"places/s/obs.webp": "6093c3",
+	"places/s/roof.webp": "d5e6b3",
+	"places/s/train.webp": "7bd14f",
+	"places/s/wa.webp": "7d57d5",
+	"places/train.webp": "1a44d0",
+	"places/wa.webp": "e3645e"
+};
+const asset = f => (FILES[f] ? f + "?v=" + FILES[f] : f);
+/* the study day starts at 4 in the morning: studying until 1:30 belongs to the evening before. Every "today", streak, week and month in the app goes through these helpers; only stored times are converted, nothing stored changes. */
+const DAY_FROM = 4;
+/* calendar date of a Date object as "2026-12-23" */
+const ymd = d =>
+	d.getFullYear() +
+	"-" +
+	String(d.getMonth() + 1).padStart(2, "0") +
+	"-" +
+	String(d.getDate()).padStart(2, "0");
+/* a Date whose calendar fields are those of the study day the moment belongs to */
+const studyDate = (at = now()) => new Date(+new Date(at) - DAY_FROM * 3600e3);
+const dayKey = at => ymd(studyDate(at));
+const monthKey = at => dayKey(at).slice(0, 7);
+const dayDiff = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
+/* older phones have no structuredClone */
+const copyOf = x => JSON.parse(JSON.stringify(x));
+const plain = x => !!x && typeof x === "object" && !Array.isArray(x);
+/* ---------- saving on this device ----------
+   get: a text that cannot be read is never overwritten. It is kept under "….broken", what is still readable is used, and the student is told.
+   set: answers true or false. A failed save stays in memory, room is made, it is tried again with every later save and the student sees a line that stays (Saver).
+   Two tabs: before prefs, sessions and mycity are written, what another tab wrote in the meantime is taken over first (live, pull). */
+const STORE_PRE = "focusfamily.v1.",
+	/* shared by all open tabs: merged before they are written */
+	STORE_BIG = new Set(["prefs", "sessions", "mycity"]),
+	/* can be made again or belongs to this moment on this device: never in a backup */
+	STORE_TEMP = new Set(
+		"evq fbq outbox chatsrv slow3d tab gen undo test invite ginvite inviter inapp errn err0".split(" ")
+	);
+/* the readable part of a damaged save: whole rows of a list, or an object up to the last complete entry */
+function salvage(raw, list) {
+	if (list) {
+		const out = [];
+		for (const m of raw.match(/\{[^{}]*\}/g) || [])
+			try {
+				out.push(JSON.parse(m));
+			} catch (e) {}
+		return out.length ? out : null;
+	}
+	const st = [],
+		cuts = [];
+	let str = false;
+	for (let i = 0; i < raw.length; i++) {
+		const c = raw[i];
+		if (str) {
+			if (c === "\\") i++;
+			else if (c === '"') str = false;
+		} else if (c === '"') str = true;
+		else if (c === "{" || c === "[") st.push(c === "{" ? "}" : "]");
+		else if (c === "}" || c === "]") {
+			st.pop();
+			cuts.push([i + 1, st.slice().reverse().join("")]);
+		} else if (c === ",") cuts.push([i, st.slice().reverse().join("")]);
+		if (cuts.length > 60) cuts.shift();
+	}
+	for (const [i, end] of cuts.reverse())
 		try {
-			let v = localStorage.getItem("focusfamily.v1." + k);
-			if (v == null) {
-				v = localStorage.getItem("tomoshibi.v1." + k);
-				if (v != null) localStorage.setItem("focusfamily.v1." + k, v);
-			}
-			return v == null ? d : JSON.parse(v);
-		} catch (e) {
-			return d;
-		}
-	},
-	set(k, v) {
-		try {
-			localStorage.setItem("focusfamily.v1." + k, JSON.stringify(v));
+			const x = JSON.parse(raw.slice(0, i) + end);
+			if (plain(x) && Object.keys(x).length) return x;
 		} catch (e) {}
+	return null;
+}
+/* both tabs changed the same thing since they last agreed (base): what only one of them changed is taken from that one; amounts (sum) add up both changes */
+function merge3(base, mine, theirs, sum) {
+	const J = JSON.stringify;
+	if (J(mine) === J(theirs)) return mine;
+	if (J(mine) === J(base)) return theirs;
+	if (J(theirs) === J(base)) return mine;
+	if (sum && typeof mine === "number" && typeof theirs === "number") return mine + theirs - (+base || 0);
+	if (plain(mine) && plain(theirs)) {
+		const out = {},
+			b = plain(base) ? base : {};
+		for (const k of new Set([...Object.keys(mine), ...Object.keys(theirs)])) {
+			const v = merge3(b[k], mine[k], theirs[k], sum);
+			if (v !== undefined) out[k] = v;
+		}
+		return out;
+	}
+	return mine === undefined ? theirs : mine;
+}
+/* the line that stays while something could not be saved or read; drawn as soon as the page can show it (Saver.draw, further down) */
+const Saver = {
+	bad: false,
+	draw: null,
+	fail() {
+		if (this.bad) return;
+		this.bad = Oops.unsaved = true;
+		this.draw?.();
+	},
+	ok() {
+		if (!this.bad) return;
+		this.bad = Oops.unsaved = false;
+		this.draw?.(true);
 	}
 };
-try {
-	navigator.storage?.persist?.();
-} catch (e) {}
+const store = {
+	mem: {} /* key → text that could not be written yet */,
+	seen: {} /* key → text as this tab last read or wrote it (only the keys in live) */,
+	live: {} /* key → (their version, the last common one) => take it into the running app */,
+	kept: new Set() /* damaged and no room for the copy: this key is not written */,
+	lost: [] /* damaged at this start: [key, was a part readable] */,
+	works: true,
+	gen: null,
+	reloading: false,
+	raw(k) {
+		try {
+			return localStorage.getItem(STORE_PRE + k);
+		} catch (e) {
+			this.works = false;
+			return null;
+		}
+	},
+	open() {
+		try {
+			this.gen = localStorage.getItem(STORE_PRE + "gen");
+			if (this.put("test", "1")) localStorage.removeItem(STORE_PRE + "test");
+			else this.works = false;
+		} catch (e) {
+			this.works = false;
+		}
+	},
+	/* write a text; when there is no room, first the waiting usage events go, then old copies */
+	put(k, raw) {
+		const free = [
+			() => localStorage.removeItem(STORE_PRE + "evq"),
+			() => {
+				for (const o of Object.keys(localStorage))
+					if (o.startsWith("tomoshibi.v1.") && this.raw(o.slice(13)) != null) localStorage.removeItem(o);
+			},
+			() => localStorage.removeItem(STORE_PRE + "undo")
+		];
+		for (;;) {
+			try {
+				localStorage.setItem(STORE_PRE + k, raw);
+				return true;
+			} catch (e) {
+				const f = free.shift();
+				if (!f) return false;
+				try {
+					f();
+				} catch (x) {
+					return false;
+				}
+			}
+		}
+	},
+	broken(k, raw, d) {
+		const x = salvage(raw, Array.isArray(d)),
+			old = this.raw(k + ".broken");
+		/* the longer copy is the more valuable one */
+		if ((old && old.length > raw.length) || this.put(k + ".broken", raw)) {
+			if (x) this.put(k, (this.seen[k] = JSON.stringify(x)));
+			else
+				try {
+					localStorage.removeItem(STORE_PRE + k);
+				} catch (e) {}
+		} else {
+			this.kept.add(k);
+			this.mem[k] = JSON.stringify(x || d);
+		}
+		this.lost.push([k, !!x]);
+		return x || d;
+	},
+	get(k, d) {
+		if (k in this.mem) return JSON.parse(this.mem[k]);
+		let v = this.raw(k);
+		if (v == null) {
+			try {
+				v = localStorage.getItem("tomoshibi.v1." + k);
+			} catch (e) {}
+			if (v != null) this.put(k, v);
+		}
+		if (v == null) return d;
+		let x;
+		try {
+			x = JSON.parse(v);
+			if ((Array.isArray(d) && !Array.isArray(x)) || (plain(d) && !plain(x))) throw 0;
+		} catch (e) {
+			return this.broken(k, v, d);
+		}
+		if (STORE_BIG.has(k)) this.seen[k] = v;
+		return x;
+	},
+	set(k, v) {
+		if (this.moved()) return false;
+		this.pull(k);
+		const raw = JSON.stringify(v);
+		if (!this.kept.has(k) && (this.raw(k) === raw || this.put(k, raw))) {
+			delete this.mem[k];
+			if (this.live[k]) this.seen[k] = raw;
+			if (Object.keys(this.mem).length) this.retry();
+			else Saver.ok();
+			return true;
+		}
+		this.mem[k] = raw;
+		if (!STORE_TEMP.has(k)) Saver.fail();
+		return false;
+	},
+	retry() {
+		for (const k of Object.keys(this.mem))
+			if (!this.kept.has(k) && this.put(k, this.mem[k])) {
+				if (this.live[k]) this.seen[k] = this.mem[k];
+				delete this.mem[k];
+			}
+		if (!Object.keys(this.mem).length) Saver.ok();
+	},
+	/* take over what another tab wrote; true when there was something */
+	pull(k) {
+		const f = this.live[k];
+		if (!f || this.kept.has(k)) return false;
+		const v = this.raw(k),
+			was = this.seen[k];
+		if (v == null || v === was || !this.same()) return false;
+		try {
+			const x = JSON.parse(v);
+			f(x, was ? JSON.parse(was) : undefined);
+		} catch (e) {
+			return false;
+		}
+		this.seen[k] = v;
+		return true;
+	},
+	/* the browser data was cleared while this tab was open and another tab began anew: the tab that has records keeps them, an empty one opens again */
+	same() {
+		let id = "";
+		try {
+			id = JSON.parse(this.raw("prefs")).id;
+		} catch (e) {}
+		if (!id || !P.id || id === P.id) return id === P.id;
+		if (!sessions.length) {
+			this.reloading = true;
+			location.reload();
+		}
+		return false;
+	},
+	/* another tab put a backup back: everything here is old, so nothing more is written and the page opens again */
+	moved() {
+		if (this.reloading) return true;
+		const g = this.raw("gen");
+		if (g == null || g === this.gen) return false;
+		this.reloading = true;
+		location.reload();
+		return true;
+	}
+};
+store.open();
+/* ---------- data version: P.v counts the steps that already ran on this device ----------
+   A change of what a saved field means is a new step at the END of this list; steps are never changed or taken out. Each gets {prefs, sessions, mycity, timer} as saved and changes them in place; it must also work on an empty profile. Tested with tools/fixtures/ by tools/savetest.mjs. */
+const MIGRATIONS = [
+	/* 1: the first things for My Home, each given once */
+	({sessions, mycity: M}) => {
+		M.items = Array.isArray(M.items) ? M.items : [];
+		M.inv = plain(M.inv) ? M.inv : {};
+		M.nk = M.nk || 1;
+		if (!M.seeded) {
+			M.akari = 500 + Math.floor(sessions.reduce((a, s) => a + (+s.min || 0), 0));
+			M.inv = {tree: 2, lamp: 2, bench: 1, flower: 3, path: 8};
+			M.seeded = true;
+		}
+		if (!M.kkGift) {
+			for (const [k, n] of [
+				["sofa", 1],
+				["rug", 1],
+				["floorlamp", 1],
+				["cactus", 2],
+				["frame", 1]
+			])
+				M.inv[k] = (M.inv[k] || 0) + n;
+			M.kkGift = true;
+		}
+		if (!M.starter) {
+			if (!M.items.length)
+				for (const [t2, x, z] of [
+					["flower", 5, 2],
+					["flower", 5, 4],
+					["tree", 7, 0],
+					["lamp", 5, 6],
+					["path", 2, 6],
+					["path", 2, 7],
+					["path", 2, 8],
+					["bush", 0, 7]
+				])
+					M.items.push({k: M.nk++, t: t2, x, z, r: 0});
+			M.starter = true;
+		}
+	},
+	/* 2: a length chosen by the student is a number, no longer the letter "c" */
+	({timer: T}) => {
+		if (T.mode === "c") T.mode = Math.max(5, Math.min(180, +T.custom || 25));
+	},
+	/* 3: the day starts at 4:00 in local time; the first day used to be the date in London, the to-do list the date from midnight */
+	({prefs: Q, sessions}) => {
+		const today = dayKey(Date.now()),
+			first = sessions.length ? dayKey(Math.min(...sessions.map(s => +s.start || Date.now()))) : "";
+		if (Q.firstDay && first && Math.abs(dayDiff(Q.firstDay, first)) === 1) Q.firstDay = first;
+		if (Q.firstDay > today) Q.firstDay = today;
+		if (Q.todo?.day > today) Q.todo.day = today;
+	}
+];
+/* entries that nobody can use (half of a damaged text, a backup written by hand) are taken out at every start, before anything reads them; good data stays as it is */
+function tidy({prefs: Q, sessions: R, mycity: M, timer: T}) {
+	const text = x => typeof x === "string" && x.trim() !== "",
+		num = (x, d) => (Number.isFinite(+x) && x !== null && x !== "" ? +x : d),
+		rows = (a, good) => (Array.isArray(a) ? a.filter(x => plain(x) && good(x)) : []),
+		cat = c => (["sci", "hum", "lang", "art", "other"].includes(c) ? c : "other"),
+		key = (x, i) => (text(x.id) || Number.isFinite(x.id) ? x.id : "r" + Date.now().toString(36) + i);
+	for (const k of ["nick", "dream", "color", "map", "curSubj"])
+		if (k in Q && typeof Q[k] !== "string") delete Q[k];
+	if ("subjects" in Q)
+		Q.subjects = rows(Q.subjects, x => text(x.name)).map((x, i) => ({
+			...x,
+			id: key(x, i),
+			cat: cat(x.cat),
+			goal: Math.max(0, num(x.goal, 0))
+		}));
+	if ("exams" in Q)
+		Q.exams = rows(
+			Q.exams,
+			x => text(x.name) && /^\d{4}-\d{2}-\d{2}$/.test(x.date) && !isNaN(Date.parse(x.date))
+		).map((x, i) => ({...x, id: key(x, i)}));
+	if ("todo" in Q) {
+		if (plain(Q.todo) && text(Q.todo.day)) Q.todo.items = rows(Q.todo.items, x => text(x.t));
+		else delete Q.todo;
+	}
+	if ("own" in Q) {
+		const O = plain(Q.own) ? Q.own : {};
+		for (const k of Object.keys(O)) {
+			const r = rows(O[k]?.rows, x => text(x.s) && num(x.min, 0) > 0).map(x => ({...x, min: num(x.min, 50)}));
+			if (r.length) O[k] = {...O[k], rows: r, brk: Math.max(0, num(O[k].brk, 10))};
+			else delete O[k];
+		}
+		Q.own = O;
+	}
+	for (let i = R.length; i--;)
+		if (!plain(R[i]) || !Number.isFinite(R[i].start) || !Number.isFinite(R[i].min)) R.splice(i, 1);
+	if ("items" in M) M.items = rows(M.items, x => text(x.t));
+	if ("inv" in M) M.inv = plain(M.inv) ? M.inv : {};
+	for (const k of Object.keys(M.inv || {})) M.inv[k] = num(M.inv[k], 0);
+	for (const k of ["akari", "coins"]) if (k in M) M[k] = Math.max(0, num(M[k], 0));
+	if ("nk" in M) M.nk = num(M.nk, 1);
+	if ("custom" in T) T.custom = num(T.custom, 40);
+	if ("mode" in T && T.mode !== "c") T.mode = num(T.mode, 25);
+}
+function migrate(D) {
+	let v = D.prefs.v | 0;
+	for (; v < MIGRATIONS.length; v++) {
+		const next = copyOf(D);
+		try {
+			MIGRATIONS[v](next);
+		} catch (e) {
+			console.warn("migration", v + 1, e);
+			break;
+		}
+		Object.assign(D, next);
+	}
+	D.prefs.v = Math.max(D.prefs.v | 0, v);
+	return D;
+}
+{
+	const D = {
+			prefs: store.get("prefs", {}),
+			sessions: store.get("sessions", []),
+			mycity: store.get("mycity", {}),
+			timer: store.get("timer", {})
+		},
+		was = Object.fromEntries(Object.entries(D).map(([k, x]) => [k, JSON.stringify(x)]));
+	tidy(D);
+	if ((D.prefs.v | 0) < MIGRATIONS.length) migrate(D);
+	for (const k in was) if (JSON.stringify(D[k]) !== was[k]) store.set(k, D[k]);
+}
 const AV_SKIN = [
 		"#f3c9a6",
 		"#e8b48c",
@@ -8561,7 +9474,7 @@ const GEN_IC = new Set(
 );
 const ic = (n, cls = "") =>
 	GEN_IC.has(n)
-		? `<img class="ic gi ${cls}" src="assets/ui/${n}.webp" alt="" aria-hidden="true" draggable="false" decoding="async">`
+		? `<img class="ic gi ${cls}" src="${asset(`assets/ui/${n}.webp`)}" alt="" aria-hidden="true" draggable="false" decoding="async">`
 		: `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ""}</svg>`;
 const P = Object.assign(
 	{
@@ -8600,8 +9513,19 @@ const P = Object.assign(
 	const q = new URLSearchParams(location.search).get("t");
 	if (q && /^[A-Za-z0-9_-]{1,16}$/.test(q)) P.tester = q;
 }
-if (!P.firstDay) P.firstDay = new Date().toISOString().slice(0, 10);
+if (!P.firstDay) P.firstDay = dayKey(Date.now());
+if (!Array.isArray(P.subjects) || !P.subjects.length)
+	P.subjects = [{id: uid(), name: "その他", cat: "other", goal: 0}];
+if (!Array.isArray(P.exams)) P.exams = [];
 const saveP = () => store.set("prefs", P);
+/* another tab changed something: taken over here, except where this tab is in the town */
+store.live.prefs = (x, base) => {
+	const here = ["id", "map", "seat", "solo", "city", "mine", "homeSit"],
+		n = merge3(base || {}, P, x);
+	for (const k of here) n[k] = P[k];
+	for (const k of Object.keys(P)) if (!(k in n)) delete P[k];
+	Object.assign(P, n);
+};
 if (P.avatar && P.avatar.v !== AVM.AVATAR_V) P.avatar = AVM.normalize(P.avatar, P.color);
 saveP();
 P.lang = "ja";
@@ -8950,18 +9874,21 @@ const seatName = i => {
 
 /* ================= records (saved on every change and every 30 s) ================= */
 let sessions = store.get("sessions", []);
-const saveSessions = () => store.set("sessions", sessions);
-const dayKey = d => {
-	d = new Date(d);
-	return (
-		d.getFullYear() +
-		"-" +
-		String(d.getMonth() + 1).padStart(2, "0") +
-		"-" +
-		String(d.getDate()).padStart(2, "0")
-	);
+/* rows are only ever added: what another tab recorded stays */
+const joinSessions = (a, b) => {
+	const has = new Set(a.map(s => s.id)),
+		more = b.filter(s => s && s.id && !has.has(s.id));
+	return more.length ? a.concat(more).sort((x, y) => x.start - y.start) : a;
 };
-const minsOn = k => sessions.filter(s => dayKey(s.start) === k).reduce((a, s) => a + s.min, 0);
+store.live.sessions = x => {
+	sessions = joinSessions(sessions, x);
+};
+const saveSessions = () => {
+	store.pull("sessions");
+	return store.set("sessions", sessions);
+};
+/* the upload queue holds only the ids of records not sent yet (older versions stored the whole record) */
+const outId = x => (typeof x === "string" ? x : x.id);
 let closetNew = false;
 const record = o => {
 	sessions.push(o);
@@ -8972,6 +9899,15 @@ const record = o => {
 		saveP();
 	}
 	Presence.upload?.(o);
+	keepData();
+};
+/* after a finished session the browser is asked not to clean this app's data away when space runs low (at most 3 times: some browsers say no at first and yes after a few visits) */
+const keepData = async () => {
+	try {
+		if ((P.keepN || 0) >= 3 || !navigator.storage?.persist || (await navigator.storage.persisted())) return;
+		P.keepN = (await navigator.storage.persist()) ? 3 : (P.keepN || 0) + 1;
+		saveP();
+	} catch (e) {}
 };
 /* anonymous usage events (opt-out in settings); queued locally, sent when online */
 /* event names the first events table accepts (supabase/schema2.sql); newer names need the wider check added later */
@@ -8998,21 +9934,199 @@ const track = (name, props = {}) => {
 	Presence.flush?.();
 };
 
+/* faults of the program: at most 5 a day, each once; nothing when 「使い方のデータを送る」 is off (track) */
+const sendErr = o => {
+	const d = dayKey(now());
+	let n = store.get("errn", {});
+	if (n.d !== d) n = {d, m: []};
+	if (n.m.length >= 5 || n.m.includes(o.m)) return;
+	n.m.push(o.m);
+	store.set("errn", n);
+	track("err", o);
+};
+
 /* ================= timer ================= */
 const PAUSE_MAX = 5 * 60e3,
 	PAUSE_EVERY = 25 * 60e3,
 	MAX_WATCH = 4 * 60,
 	STALE = 10 * 60e3;
 let S = Object.assign({phase: "idle", mode: 25, custom: 40, subj: "", memo: ""}, store.get("timer", {}));
-if (S.mode === "c") S.mode = Math.max(5, Math.min(180, +S.custom || 25));
 let setupOpen = false;
 let askHold = false; /* the start-up question "were you studying?" is open: the session neither runs nor ends nor refreshes its heartbeat until it is answered */
 let endArm = 0,
 	endAt = 0,
 	endReset = () => {}; /* おわる two-step state (see b-end) */
+/* ---------- two tabs: only one of them owns the running session ----------
+   "tab" in the storage names the owner (read before anything is recorded, so a session is never recorded or paid twice); a Web Lock tells whether that tab is still there, without locks the time of its last save does.
+   The other tab shows what is running (S is a copy, askHold keeps it still) under a sheet with one button that brings the session over. */
+Object.assign(I18N.ja, {
+	twT: "べつのタブで集中中です",
+	twP: "タイマーは、先に開いたほうの画面で動いています。この画面は閉じてもだいじょうぶです。先の画面を閉じると、ここで続きます。",
+	twGo: "こちらで続ける"
+});
+const RUN = p => p === "focus" || p === "paused" || p === "exam";
+const Tabs = {
+	id: uid(),
+	other: false /* another tab owns the running session */,
+	drop: null,
+	gone: 0 /* since when nobody has had the session */,
+	can: !!navigator.locks?.request,
+	name(v) {
+		try {
+			localStorage.setItem(STORE_PRE + "tab", v);
+		} catch (e) {}
+	},
+	own() {
+		if (this.other) return false;
+		const o = store.raw("tab");
+		return !o || o === this.id;
+	},
+	/* false (and the sheet) when the running session belongs to another tab */
+	mine() {
+		if (this.own()) return true;
+		this.mirror();
+		return false;
+	},
+	claim(steal) {
+		if (this.drop) return Promise.resolve(true);
+		const o = store.raw("tab");
+		if (!this.can) {
+			if (!steal && o && o !== this.id && Date.now() - (store.get("timer", {}).hb || 0) < 90e3)
+				return Promise.resolve(false);
+			this.name(this.id);
+			return Promise.resolve(true);
+		}
+		return new Promise(res => {
+			navigator.locks
+				.request("focusfamily-timer", steal ? {steal: true} : {ifAvailable: true}, lk => {
+					if (!lk) return res(false);
+					this.name(this.id);
+					res(true);
+					return new Promise(r => (this.drop = r));
+				})
+				.catch(() => {
+					/* another tab took the session over */
+					this.drop = null;
+					res(false);
+					this.look();
+				});
+		});
+	},
+	/* a session starts here: false when one is running in another tab */
+	take() {
+		if (this.other) return false;
+		const o = store.raw("tab"),
+			T = store.get("timer", {});
+		if (o && o !== this.id && RUN(T.phase) && Date.now() - (T.hb || 0) < 90e3) {
+			this.mirror();
+			return false;
+		}
+		this.name(this.id);
+		this.claim(true);
+		return true;
+	},
+	release() {
+		this.drop?.();
+		this.drop = null;
+		if (store.raw("tab") === this.id) this.name("");
+	},
+	mirror() {
+		S = Object.assign({mode: 25, custom: 40, subj: "", memo: ""}, store.get("timer", {}));
+		if (!this.other) {
+			this.other = true;
+			askHold = true;
+			this.drop?.();
+			this.drop = null;
+			if ($("away").open) $("away").close();
+			$("reward").hidden = true;
+			if (!$("twin").open) $("twin").showModal();
+		}
+		changed();
+		loop();
+	},
+	/* the owner changed something */
+	look() {
+		const o = store.raw("tab"),
+			T = store.get("timer", {});
+		if (RUN(T.phase)) {
+			if (this.other || (o && o !== this.id)) this.mirror();
+			return;
+		}
+		if (!this.other) return;
+		this.other = false;
+		askHold = false;
+		S = {phase: "idle", mode: T.mode, custom: T.custom, subj: T.subj, memo: T.memo};
+		$("twin").close();
+		changed();
+		loop();
+	},
+	/* the screen with the timer was closed: this one goes on by itself, as soon as it is looked at. A few seconds are left for a screen that only opens again. */
+	async watch() {
+		if (!this.other || document.hidden) {
+			this.gone = 0;
+			return;
+		}
+		const held = this.can
+			? (await navigator.locks.query()).held.some(l => l.name === "focusfamily-timer")
+			: store.raw("tab") && Date.now() - (store.get("timer", {}).hb || 0) < 90e3;
+		if (held || !this.other) this.gone = 0;
+		else if (!this.gone) this.gone = Date.now();
+		else if (Date.now() - this.gone > 3500) {
+			this.gone = 0;
+			this.here();
+		}
+	},
+	/* こちらで続ける: the owner stops at once, then this page opens again at the place where the session was started */
+	async here() {
+		if (!(await this.claim(true))) return;
+		const T = store.get("timer", {});
+		if (!RUN(T.phase)) {
+			this.look();
+			return;
+		}
+		if (T.at) {
+			[P.map, P.seat, P.city, P.mine, P.homeSit, P.solo] = T.at;
+			saveP();
+		}
+		track("tab_take");
+		/* without locks the page that opens now must find the session free, or it would take its own old number for another tab */
+		if (!this.can) this.name("");
+		location.reload();
+	}
+};
+$("twinGo").onclick = () => Tabs.here();
+setInterval(() => Tabs.other && Tabs.watch().catch(() => {}), 1e3);
+$("twin").addEventListener("cancel", e => e.preventDefault());
+addEventListener("pagehide", () => {
+	if (RUN(S.phase) && !Tabs.other) Tabs.release();
+});
+addEventListener("pageshow", e => {
+	if (e.persisted && RUN(S.phase) && !Tabs.other)
+		Tabs.claim().then(ok => {
+			if (!ok) Tabs.mirror();
+		});
+});
+addEventListener("storage", e => {
+	const k = e.key?.startsWith(STORE_PRE) ? e.key.slice(STORE_PRE.length) : "";
+	if (k === "gen") store.moved();
+	else if (k === "timer" || k === "tab") Tabs.look();
+	else if (STORE_BIG.has(k) && store.pull(k)) {
+		renderAkari();
+		renderTodo();
+		changed();
+		if (curView === "log") renderLog();
+	}
+});
 const saveS = () => {
+	if (Tabs.other) return;
+	const run = RUN(S.phase);
+	if (run) {
+		if (!Tabs.mine()) return;
+		S.at = [P.map, P.seat, !!P.city, !!P.mine, !!P.homeSit, !!P.solo];
+	}
 	if (S.phase !== "idle" && !askHold) S.hb = now();
 	store.set("timer", S);
+	if (!run) Tabs.release();
 };
 const focusMs = () => S.acc + (S.phase === "focus" ? now() - S.seg : 0);
 const target = () => (S.mode === "c" ? Math.max(5, Math.min(180, +S.custom || 25)) : S.mode);
@@ -9242,6 +10356,7 @@ const curSubj = () => subjOf($("subj").value) || P.subjects[0] || {id: "", name:
 function start(mk, mv) {
 	if (S.phase !== "idle" || askHold) return;
 	if (!(P.mine && P.homeSit) && (!inRoom() || (P.seat < 0 && !autoSeat()))) return;
+	if (!Tabs.take()) return;
 	$("reward").hidden = true;
 	const sj = curSubj();
 	P.curSubj = sj.id;
@@ -9268,7 +10383,7 @@ function start(mk, mv) {
 	track("start", {mode: String(S.mode), min: S.mode ? target() : 0, cat: S.cat});
 }
 function pause() {
-	if (S.phase !== "focus" || pausesLeft() < 1 || askHold) return;
+	if (S.phase !== "focus" || pausesLeft() < 1 || askHold || !Tabs.mine()) return;
 	S.acc += now() - S.seg;
 	S.phase = "paused";
 	S.pauseAt = now();
@@ -9279,6 +10394,7 @@ function pause() {
 	track("pause", {n: S.pauses});
 }
 function resume() {
+	if (!Tabs.mine()) return;
 	const a = now();
 	S.pausedMs += a - S.pauseAt;
 	S.phase = "focus";
@@ -9358,6 +10474,7 @@ function endSignal(kind, m, body) {
 }
 /* o.sig: the session ended by itself (not by the student's own press), so it rings. o.at: the moment the studying really stopped (only the time up to it is recorded). o.say: m => [key, values] for the one message shown instead of the usual one (null: the caller says it). o.note: one line on the reward card that says why it ended */
 function finish(complete, o = {}) {
+	if (!Tabs.mine()) return 0;
 	const at = o.at || now();
 	if (S.phase === "paused") {
 		S.pausedMs += Math.max(0, at - S.pauseAt);
@@ -9417,6 +10534,7 @@ Object.assign(I18N.ja, {
 	m_strictEnd0: "きびしいモード：15秒以上はなれたので、おわりました。1分未満なので記録はありません。"
 });
 function strictEnd() {
+	if (!Tabs.mine()) return;
 	const at = S.hiddenAt,
 		sec = Math.round((now() - at) / 1000);
 	S.hiddenAt = 0;
@@ -9558,6 +10676,7 @@ async function seatFirst() {
 }
 async function startExam(day, two, short) {
 	if (!(await seatFirst())) return;
+	if (!Tabs.take()) return;
 	S = {
 		phase: "exam",
 		mode: S.mode,
@@ -9606,6 +10725,7 @@ const ownBlocks = k =>
 const blkName = b => b.name || t(b.k);
 async function startOwn(kind) {
 	if (!(await seatFirst())) return;
+	if (!Tabs.take()) return;
 	S = {
 		phase: "exam",
 		mode: S.mode,
@@ -9670,6 +10790,7 @@ function recordBlock(b, st, en, partial) {
 	Map3D.celebrate?.(P.seat);
 }
 function stopExam() {
+	if (!Tabs.mine()) return;
 	const b = S.blocks[S.i];
 	if (b) recordBlock(b, S.bStart, now());
 	examCard();
@@ -9681,6 +10802,7 @@ function stopExam() {
 }
 function check() {
 	if (askHold) return;
+	if (RUN(S.phase) && !Tabs.mine()) return;
 	if (S.phase === "focus" && P.strict && S.hiddenAt && now() - S.hiddenAt > 15e3) {
 		if (!document.hidden) strictEnd();
 		return;
@@ -10299,12 +11421,11 @@ const Presence = {
 	async connect() {
 		try {
 			if (!this.sb) {
+				/* the page shows first; the client is only for a configured server */
+				await firstPaint;
 				/* a browser may remember that this file could not be loaded: another address asks again */
 				const {createClient} = await Promise.race([
-					import(
-						"https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm" +
-							(this.fails ? "?again=" + this.fails : "")
-					),
+					import("./vendor/supabase-js-2.119.0/supabase.js" + (this.fails ? "?again=" + this.fails : "")),
 					new Promise((_, no) => setTimeout(no, 15e3, new Error("no answer")))
 				]);
 				this.sb = createClient(CFG.supabaseUrl, CFG.supabaseKey, {
@@ -10557,7 +11678,7 @@ const Presence = {
 	/* records: kept locally first, sent when online (offline-safe outbox) */
 	upload(o) {
 		const q = store.get("outbox", []);
-		q.push(o);
+		if (!q.some(x => outId(x) === o.id)) q.push(o.id);
 		store.set("outbox", q);
 		this.flush();
 	},
@@ -10588,7 +11709,7 @@ const Presence = {
 			const fq = store.get("fbq", []);
 			if (fq.length) {
 				const {error} = await this.sb.from("feedback").insert(fq);
-				if (!error) store.set("fbq", []);
+				if (!error) store.set("fbq", store.get("fbq", []).slice(fq.length));
 			}
 			await this.flushSessions();
 		} finally {
@@ -10596,32 +11717,35 @@ const Presence = {
 		}
 	},
 	async flushSessions() {
-		const q = store.get("outbox", []);
+		const q = store.get("outbox", []).slice(0, 100);
 		if (!q.length) return;
-		const rows = q.map(o => ({
-			id: o.id,
-			started_at: new Date(o.start).toISOString(),
-			ended_at: new Date(o.end).toISOString(),
-			minutes: o.min,
-			subject: (o.subjName || "").slice(0, 16),
-			category: o.cat || "other",
-			memo: (o.memo || "").slice(0, 40),
-			mode: String(o.mode ?? ""),
-			pauses: o.pauses || 0,
-			paused_minutes: o.pausedMin || 0,
-			leaves: o.leaves || 0,
-			seat: o.seat ?? null,
-			exam: !!o.exam
-		}));
-		const {error} = await this.sb
-			.from("sessions")
-			.upsert(rows, {onConflict: "user_id,id", ignoreDuplicates: true});
+		const by = new Map(sessions.map(s => [s.id, s]));
+		const rows = q
+			.flatMap(x => (typeof x === "string" ? by.get(x) || [] : x))
+			.map(o => ({
+				id: o.id,
+				started_at: new Date(o.start).toISOString(),
+				ended_at: new Date(o.end).toISOString(),
+				minutes: o.min,
+				subject: (o.subjName || "").slice(0, 16),
+				category: o.cat || "other",
+				memo: (o.memo || "").slice(0, 40),
+				mode: String(o.mode ?? ""),
+				pauses: o.pauses || 0,
+				paused_minutes: o.pausedMin || 0,
+				leaves: o.leaves || 0,
+				seat: o.seat ?? null,
+				exam: !!o.exam
+			}));
+		const {error} = !rows.length
+			? {}
+			: await this.sb.from("sessions").upsert(rows, {onConflict: "user_id,id", ignoreDuplicates: true});
 		/* take out only what was sent: a session finished while this upload was running stays in the outbox */
 		if (!error) {
-			const sent = new Set(q.map(o => o.id));
+			const sent = new Set(q.map(outId));
 			store.set(
 				"outbox",
-				store.get("outbox", []).filter(o => !sent.has(o.id))
+				store.get("outbox", []).filter(o => !sent.has(outId(o)))
 			);
 		}
 	}
@@ -11031,7 +12155,7 @@ function nextUnlock(tot = doneMin()) {
 }
 /* room card picture: lists and tags take the small one (places/s, about 14 kB); the big card lets the browser choose */
 const photo = (id, big = false) =>
-	`<span class="ph">${id === "my" ? "" : `<img src="places/s/${id}.webp"${big ? ` srcset="places/s/${id}.webp 480w, places/${id}.webp 960w" sizes="(max-width:640px) 88vw, 320px"` : ""} width="480" height="300" alt="" loading="lazy" decoding="async" onerror="this.remove()">`}<span class="em">${PLACE_EM[id] || "🏠"}</span>${isOpen(id) ? "" : `<span class="lk">${ic("lock")}</span>`}</span>`;
+	`<span class="ph">${id === "my" ? "" : `<img src="${asset(`places/s/${id}.webp`)}"${big ? ` srcset="${asset(`places/s/${id}.webp`)} 480w, ${asset(`places/${id}.webp`)} 960w" sizes="(max-width:640px) 88vw, 320px"` : ""} width="480" height="300" alt="" loading="lazy" decoding="async" data-gone>`}<span class="em">${PLACE_EM[id] || "🏠"}</span>${isOpen(id) ? "" : `<span class="lk">${ic("lock")}</span>`}</span>`;
 let quickAfter = false;
 /* the people in a place, the real ones and the sample ones apart: {r, s}. Only r may ever be called people who are here */
 const who = id => {
@@ -11720,7 +12844,8 @@ new MutationObserver(() => {
 }).observe($("drawer"), {attributes: true, attributeFilter: ["hidden"]});
 let placesAt = "";
 function renderPanel() {
-	const lists = !$("drawer").hidden;
+	/* without the 3D picture the list of seats stands on the screen itself */
+	const lists = !$("drawer").hidden || !!No3D.why;
 	drawerOld = !lists;
 	$("seatname").parentElement.hidden = !!(P.city || P.mine);
 	document.querySelector(".legend").hidden = $("list").hidden = !!(P.city || P.mine);
@@ -11842,43 +12967,11 @@ const CATALOG = {
 };
 const MC = Object.assign({items: [], inv: {}, akari: 0, seeded: false, nk: 1}, store.get("mycity", {}));
 const saveMC = () => store.set("mycity", MC);
-if (!MC.seeded) {
-	MC.akari = 500 + Math.floor(sessions.reduce((a, s) => a + s.min, 0));
-	MC.inv = {tree: 2, lamp: 2, bench: 1, flower: 3, path: 8};
-	MC.seeded = true;
-	saveMC();
-}
-/* a few starter things around the house so My Home never opens as a bare field */
-/* new furniture arrives as a gift once, in the inventory */
-if (!MC.kkGift) {
-	for (const [k, n] of [
-		["sofa", 1],
-		["rug", 1],
-		["floorlamp", 1],
-		["cactus", 2],
-		["frame", 1]
-	])
-		MC.inv[k] = (MC.inv[k] || 0) + n;
-	MC.kkGift = true;
-	saveMC();
-}
-if (!MC.starter) {
-	if (!MC.items.length) {
-		for (const [t2, x, z] of [
-			["flower", 5, 2],
-			["flower", 5, 4],
-			["tree", 7, 0],
-			["lamp", 5, 6],
-			["path", 2, 6],
-			["path", 2, 7],
-			["path", 2, 8],
-			["bush", 0, 7]
-		])
-			MC.items.push({k: MC.nk++, t: t2, x, z, r: 0});
-	}
-	MC.starter = true;
-	saveMC();
-}
+store.live.mycity = (x, base) => {
+	const n = merge3(base || {}, MC, x, !!base);
+	for (const k of Object.keys(MC)) if (!(k in n)) delete MC[k];
+	Object.assign(MC, n);
+};
 const itemName = k => t("it_" + k);
 const REDUCED_UI = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const rollTo = (el, to) => {
@@ -11993,7 +13086,7 @@ const SHOP_CAT = {
 	build: ["path", "fence", "watertower", "house", "cafe", "books"]
 };
 /* real 3D pictures of each item (tools/itemshots.mjs → assets/items/*.png) */
-const thumb = k => `<img class="thumb" src="assets/items/${k}.png" alt="" loading="lazy">`;
+const thumb = k => `<img class="thumb" src="${asset(`assets/items/${k}.png`)}" alt="" loading="lazy">`;
 const catOf = k => Object.keys(SHOP_CAT).find(c => SHOP_CAT[c].includes(k)) || "furn";
 let shopCat = "all";
 const SHOP_NEW = new Set(["sakura", "cafe", "books", "clock"]);
@@ -13967,13 +15060,13 @@ function renderStore() {
 						: t("clNeedStreak", {n: x.need, h: x.have})
 				).replace(/（/, "\n（");
 			h +=
-				`<p class="note">${esc(t("clSkinNote"))}</p><div class="skins"><button type="button" class="sk${cur === "" ? " on" : ""}" data-skin=""><img class="skp" src="assets/skins/none.png" alt=""><b>${esc(t("clSkinNone"))}</b><em>${esc(cur === "" ? t("clOn") : t("clWear"))}</em></button>` +
+				`<p class="note">${esc(t("clSkinNote"))}</p><div class="skins"><button type="button" class="sk${cur === "" ? " on" : ""}" data-skin=""><img class="skp" src="${asset("assets/skins/none.png")}" alt=""><b>${esc(t("clSkinNone"))}</b><em>${esc(cur === "" ? t("clOn") : t("clWear"))}</em></button>` +
 				Object.keys(AVM.PRESETS)
 					.map(k => {
 						const x = AVM.skinStatus(k, stt),
 							on = cur === k;
 						return (
-							`<button type="button" class="sk${on ? " on" : ""}${x.open ? "" : " locked"}" data-skin="${k}"${x.open ? "" : ` data-try="1"`}><img class="skp" src="assets/skins/${k}.png" alt="" loading="lazy"><b>${esc(AVM.PRESETS[k].name)}</b>` +
+							`<button type="button" class="sk${on ? " on" : ""}${x.open ? "" : " locked"}" data-skin="${k}"${x.open ? "" : ` data-try="1"`}><img class="skp" src="${asset(`assets/skins/${k}.png`)}" alt="" loading="lazy"><b>${esc(AVM.PRESETS[k].name)}</b>` +
 							(x.open
 								? `<em>${esc(on ? t("clOn") : t("clWear"))}</em>`
 								: `<span class="bar"><i style="width:${Math.round(x.ratio * 100)}%"></i></span><small class="cond">${esc(cond(x))}</small><em>${esc(t("clTry"))}</em>`) +
@@ -14048,8 +15141,7 @@ const Buy = {
 		return a == null ? null : a < 16 ? 5000 : a < 18 ? 10000 : 0;
 	},
 	spent() {
-		const k = new Date().toISOString().slice(0, 7);
-		return (MC.spend || {})[k] || 0;
+		return (MC.spend || {})[monthKey(now())] || 0;
 	},
 	first(y) {
 		return !(MC.bought || []).includes(y);
@@ -14527,7 +15619,7 @@ function fxBurst(x, y, kind) {
 	if (REDUCED_UI) return;
 	const big = kind === "bonus",
 		im = document.createElement("img");
-	im.src = `assets/ui/fx/${big ? "confetti" : "sparkles"}.webp`;
+	im.src = asset(`assets/ui/fx/${big ? "confetti" : "sparkles"}.webp`);
 	im.alt = "";
 	im.className = "fxb" + (big ? " big" : "");
 	im.setAttribute("aria-hidden", "true");
@@ -14561,7 +15653,7 @@ function openQuests() {
 }
 let calM = null;
 function openCal() {
-	const d = new Date();
+	const d = studyDate();
 	calM = calM || {y: d.getFullYear(), m: d.getMonth()};
 	renderCal();
 	$("cal").showModal();
@@ -14581,7 +15673,7 @@ function renderCal() {
 	const cells = [];
 	for (let i = 0; i < first.getDay(); i++) cells.push(`<span></span>`);
 	for (let d = 1; d <= days; d++) {
-		const k = dayKey(new Date(y, m, d)),
+		const k = ymd(new Date(y, m, d)),
 			v = per[k] || 0;
 		if (v) {
 			tot += v;
@@ -14674,8 +15766,9 @@ function showReward(m, gain, sn, note) {
 	const skin = nextSkin(),
 		goal = !nu && !skin ? nx : skin && (!nu || skin.ratio * 100 > nu.pct) ? skin.html : nx;
 	el.classList.remove("next");
-	el.innerHTML = `<button type="button" class="x" id="rwX" aria-label="${esc(t("done"))}">✕</button><div class="rglow" aria-hidden="true"><img class="rfx-rays" src="assets/ui/fx/rays.webp" alt=""><img class="rfx-conf" src="assets/ui/fx/confetti.webp" alt=""><img class="rfx-sp" src="assets/ui/fx/sparkles.webp" alt=""></div><div class="rbody" tabindex="-1"><p class="rt">${esc(t("rwTitle"))}</p><p class="rm"><b>${m}</b> ${esc(t("rwMin"))}</p>${sn ? `<p class="rs">${esc(sn)}</p>` : ""}${note ? `<p class="rwhy">${esc(note)}</p>` : ""}<p class="rg">${ic("spark", "sp-c cur")} +${gain} <span>${esc(t("akari"))}</span></p>${news}${lastBoost ? `<p class="ru">👥 ${esc(t("frBoost", {n: lastBoost}))}</p>` : ""}${unl}${first ? "" : goal}</div><div class="rfoot"><div class="racts"><button type="button" class="btn main" id="rwAgain">${esc(t("rwAgain"))}</button><button type="button" class="btn" id="rwRest">${esc(t(S.phase === "break" ? "rwRest" : "done"))}</button></div>${ask ? `<button type="button" class="rlink" id="rwExam">${esc(t("rwExam"))}</button>` : `<button type="button" class="rlink" id="rwGo">${esc(t("rwGo"))}</button>`}</div>`;
+	el.innerHTML = `<button type="button" class="x" id="rwX" aria-label="${esc(t("done"))}">✕</button><div class="rglow" aria-hidden="true"><img class="rfx-rays" src="${asset("assets/ui/fx/rays.webp")}" alt=""><img class="rfx-conf" src="${asset("assets/ui/fx/confetti.webp")}" alt=""><img class="rfx-sp" src="${asset("assets/ui/fx/sparkles.webp")}" alt=""></div><div class="rbody" tabindex="-1"><p class="rt">${esc(t("rwTitle"))}</p><p class="rm"><b>${m}</b> ${esc(t("rwMin"))}</p>${sn ? `<p class="rs">${esc(sn)}</p>` : ""}${note ? `<p class="rwhy">${esc(note)}</p>` : ""}<p class="rg">${ic("spark", "sp-c cur")} +${gain} <span>${esc(t("akari"))}</span></p>${news}${lastBoost ? `<p class="ru">👥 ${esc(t("frBoost", {n: lastBoost}))}</p>` : ""}${unl}${first ? "" : goal}</div><div class="rfoot"><div class="racts"><button type="button" class="btn main" id="rwAgain">${esc(t("rwAgain"))}</button><button type="button" class="btn" id="rwRest">${esc(t(S.phase === "break" ? "rwRest" : "done"))}</button></div>${ask ? `<button type="button" class="rlink" id="rwExam">${esc(t("rwExam"))}</button>` : `<button type="button" class="rlink" id="rwGo">${esc(t("rwGo"))}</button>`}</div>`;
 	/* the card stays until the student closes it (✕, the second button, Esc) or starts the next session */
+	Backup.remind(el) || Install.offer(el);
 	$("places").hidden = true;
 	el.hidden = false;
 	rewardWire(el);
@@ -14706,10 +15799,10 @@ function nextSkin() {
 /* ---------- profile card and the people in this room ---------- */
 function myStats() {
 	const days = new Set(sessions.map(s => dayKey(s.start)));
-	const d = new Date();
+	const d = studyDate();
 	let n = 0;
-	if (!days.has(dayKey(d))) d.setDate(d.getDate() - 1);
-	while (days.has(dayKey(d))) {
+	if (!days.has(ymd(d))) d.setDate(d.getDate() - 1);
+	while (days.has(ymd(d))) {
 		n++;
 		d.setDate(d.getDate() - 1);
 	}
@@ -14829,8 +15922,12 @@ $("people").addEventListener("click", e => {
 $("b-shop").onclick = openShop;
 $("b-inv").onclick = openInv;
 $("grids").addEventListener("click", e => {
-	const b = e.target.closest("button[data-s]");
-	if (b) select(+b.dataset.s);
+	const b = e.target.closest("button[data-s]"),
+		i = b && +b.dataset.s;
+	if (!b) return;
+	select(i);
+	/* without the 3D picture there is no "sit here" sign over the seat: a tap on a free one is enough */
+	if (No3D.why && !occ[i] && S.phase === "idle") sit(i);
 });
 function renderSubjSelect() {
 	$("subj").innerHTML = P.subjects.map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("");
@@ -14841,6 +15938,7 @@ function changed() {
 	seating();
 	renderPanel();
 	renderTimer();
+	Ver.draw();
 	Map3D.update?.();
 	farSeen = farLook();
 	farAt = performance.now();
@@ -15031,7 +16129,7 @@ async function plainGeo(geo) {
 }
 async function loadGLB(file) {
 	const ld = await glbLoader(),
-		get = () => ld.loadAsync("assets/" + file),
+		get = () => ld.loadAsync(asset("assets/" + file)),
 		/* one more try after a second: a short gap in the connection must not bring the fallback world */
 		g = await get().catch(() => new Promise(r => setTimeout(r, 1000)).then(get)),
 		all = [];
@@ -15120,7 +16218,7 @@ const buildingParts = partGroup(async () => {
 const plazaParts = partGroup(async () => {
 	const [sc, lay] = await Promise.all([
 			loadGLB("plaza.glb"),
-			fetch("assets/plaza.json").then(r => (r.ok ? r.json() : Promise.reject(r.status)))
+			fetch(asset("assets/plaza.json")).then(r => (r.ok ? r.json() : Promise.reject(r.status)))
 		]),
 		parts = {scenery: []};
 	for (const c of sc.children) {
@@ -15195,7 +16293,7 @@ async function rebuild3D() {
 	Map3D.destroy?.();
 	renderMaps();
 	changed();
-	await build3D();
+	await draw3D();
 }
 Object.assign(I18N.ja, {m_homeBusy: "集中しているあいだは、マイホームに行けません。"});
 async function goPlace(k) {
@@ -15295,7 +16393,7 @@ async function switchMap(id) {
 		Map3D.destroy?.();
 		renderMaps();
 		changed();
-		await build3D();
+		await draw3D();
 		msg("m_moved", {m: t(MAPS[id].name)});
 		sitNow();
 	} finally {
@@ -15304,6 +16402,99 @@ async function switchMap(id) {
 		Travel.end();
 	}
 }
+
+Object.assign(I18N.ja, {
+	n3Net: "つながりませんでした。",
+	n3NetRoom: "立体の部屋を読みこめませんでした。席とタイマーは使えます。",
+	n3NetTown: "立体の町を読みこめませんでした。勉強部屋とタイマーは使えます。",
+	n3NetMy: "立体の家を読みこめませんでした。勉強部屋とタイマーは使えます。",
+	n3GlTown: "この端末では立体表示ができませんでした。場所をえらぶと、席の一覧が出ます。",
+	n3BugTown: "町の絵を出すとちゅうで止まりました。場所をえらぶと、席の一覧が出ます。",
+	n3BugRoom: "部屋の絵を出すとちゅうで止まりました。下の一覧から席をえらべます。",
+	n3Again: "もう一度ためす",
+	n3Busy: "つないでいます…",
+	n3Place: "場所をえらぶ"
+});
+/* the 3D picture cannot be drawn. "net": its files did not arrive (no connection, a filter), so trying again helps; "gl": this device cannot draw it; "bug": our own code broke while it was drawn.
+   In a room the list of seats moves out of the drawer into this card, so that a seat can be picked at once. */
+const No3D = {
+	why: "",
+	busy: false,
+	home: null,
+	show(why) {
+		this.why = why;
+		if ($("loading")) $("loading").hidden = true;
+		let c = $("no3d");
+		if (!c) {
+			c = document.createElement("div");
+			c.id = "no3d";
+			c.className = "no3d";
+			c.setAttribute("role", "status");
+			c.innerHTML = `<div><h2></h2><p></p><div class="acts"><button type="button" class="btn main" id="n3Again"></button><button type="button" class="btn" id="n3Place">${esc(t("n3Place"))}</button></div></div>`;
+			/* first in the stage: it stands where the picture would be, every other card opens above it */
+			$("stage").prepend(c);
+			$("n3Again").onclick = () => this.retry(true);
+			$("n3Place").onclick = () => $("b-places").click();
+		}
+		/* a device without the 3D picture is used all the same: its files are kept for a visit without a connection too */
+		if (why !== "net") keepFiles();
+		const net = why === "net",
+			out = P.city || P.mine;
+		c.querySelector("h2").hidden = !net;
+		c.querySelector("h2").textContent = t("n3Net");
+		c.querySelector("p").textContent = t(
+			net
+				? P.city
+					? "n3NetTown"
+					: P.mine
+						? "n3NetMy"
+						: "n3NetRoom"
+				: why === "bug"
+					? out
+						? "n3BugTown"
+						: "n3BugRoom"
+					: out
+						? "n3GlTown"
+						: "noGL"
+		);
+		$("n3Again").hidden = !net;
+		$("n3Again").textContent = t("n3Again");
+		$("n3Place").hidden = !out;
+		c.querySelector(".acts").hidden = !net && !out;
+		const l = $("list");
+		if (!this.home) l.before((this.home = document.createComment("the list of seats")));
+		c.append(l);
+		l.open = true;
+		renderPanel();
+	},
+	clear() {
+		if (!this.why) return;
+		this.why = "";
+		this.home.after($("list"));
+		$("list").open = false;
+		$("no3d").remove();
+	},
+	/* asked: the student pressed the button (else: the connection came back) */
+	async retry(asked) {
+		if (this.busy || switching || this.why !== "net") return;
+		this.busy = true;
+		$("n3Again").disabled = true;
+		$("n3Again").textContent = t("n3Busy");
+		try {
+			const {three} = JSON.parse(document.querySelector('script[type="importmap"]').textContent).imports;
+			if (!(await fetch(three, {cache: "reload"})).ok) throw 0;
+			await rebuild3D();
+			/* the files can be reached, but some browsers remember that they once failed: only a new start of the page helps (a running session goes on) */
+			if (asked && this.why === "net") location.reload();
+		} catch (e) {}
+		this.busy = false;
+		if (this.why) {
+			$("n3Again").disabled = false;
+			$("n3Again").textContent = t("n3Again");
+		}
+	}
+};
+addEventListener("online", () => No3D.retry(false));
 
 /* ================= 3D library (render on demand: no frame loop) ================= */
 /* ---------- quality: 自動 / きれい / かるい (P.q) ----------
@@ -15431,7 +16622,7 @@ function glHost(THREE) {
 			if (GL3 !== h) return;
 			GL3 = null;
 			h.drop();
-			build3D();
+			draw3D();
 		}, 4000);
 	});
 	r.domElement.addEventListener("webglcontextrestored", () => {
@@ -15443,7 +16634,7 @@ function glHost(THREE) {
 		r.setRenderTarget(null);
 		if (h.redo) {
 			h.redo = false;
-			build3D();
+			draw3D();
 		} else Map3D.restored?.();
 	});
 	h.drop = () => {
@@ -15630,6 +16821,14 @@ const track3D = ms => {
 };
 /* thrown inside a build that a newer one has overtaken */
 const OVERTAKEN = {};
+/* a fault while the scene is built must not leave the cover up for good: the line with 「開き直す」 comes, and the list of seats takes the place of the picture */
+const draw3D = () =>
+	build3D().catch(e => {
+		console.warn("3d", e);
+		Oops.note(e);
+		Oops.line();
+		No3D.show("bug");
+	});
 async function build3D() {
 	const losses = GL3?.losses || 0;
 	if (GL3) GL3.redo = false;
@@ -15703,11 +16902,14 @@ async function buildScene() {
 						].map(add)
 					)
 			]);
+		/* every 3D file and picture three.js loads from here on gets the address with its fingerprint */
+		THREE.DefaultLoadingManager.setURLModifier(asset);
 		CG = {...people, ...place};
 		if (HQ) (Object.assign(FX, ...post.slice(0, 5)), ({RoomEnvironment} = post[5]));
 	} catch (e) {
 		if (dead) return;
-		return fail();
+		/* a browser without import maps can never load it: that is the device, not the connection */
+		return No3D.show(HTMLScriptElement.supports?.("importmap") ? "net" : "gl");
 	}
 	if (dead) return;
 	const stage = $("stage");
@@ -15716,7 +16918,7 @@ async function buildScene() {
 	try {
 		renderer = glHost(THREE).r;
 	} catch (e) {
-		return fail();
+		return No3D.show("gl");
 	}
 	const host = GL3;
 	/* "レトロ" look (default): the 3D is drawn at about 620 px tall and enlarged without smoothing, like a handheld console screen; tags and panels stay sharp */
@@ -19390,7 +20592,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		else autoSeat();
 	};
 	if (CITY) home();
-	Map3D.lowPower = () => build3D();
+	Map3D.lowPower = () => draw3D();
 	/* town: soft smoke from the café chimney */
 	const puffs =
 		CITY && HQ && CG?.bld?.cafe
@@ -19487,10 +20689,6 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 	}, 60);
 	if (!OUT && P.seat >= 0 && (S.phase === "focus" || S.phase === "exam") && Map3D.wantEye !== false)
 		Map3D.setEye(true);
-	function fail() {
-		if ($("loading")) $("loading").textContent = t("noGL");
-		$("list").open = true;
-	}
 	/* ---------- My City: a little island you decorate with what you earned ---------- */
 	function myCity() {
 		scene.background = new THREE.Color("#22305a");
@@ -23239,26 +24437,31 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 const catCol = c => (CATS[c] || CATS.other)[1];
 function renderLog() {
 	const today = dayKey(now()),
-		tm = minsOn(today),
+		perDay = new Map();
+	for (const s of sessions) {
+		const k = dayKey(s.start);
+		perDay.set(k, (perDay.get(k) || 0) + s.min);
+	}
+	const tm = perDay.get(today) || 0,
 		total = sessions.reduce((a, s) => a + s.min, 0);
 	const u = (v, k) => `${v}<small>${esc(t(k))}</small>`;
 	$("s-today").innerHTML = u(tm, "unitMin");
 	let st = 0;
-	const d = new Date();
+	const d = studyDate();
 	if (!tm) d.setDate(d.getDate() - 1);
-	while (minsOn(dayKey(d)) > 0) {
+	while (perDay.get(ymd(d)) > 0) {
 		st++;
 		d.setDate(d.getDate() - 1);
 	}
 	$("s-streak").innerHTML = u(st, "unitDay");
 	$("s-total").innerHTML = total >= 60 ? u((total / 60).toFixed(1), "unitH") : u(total, "unitMin");
 	const days = [...Array(7)].map((_, i) => {
-		const x = new Date();
+		const x = studyDate();
 		x.setDate(x.getDate() - 6 + i);
 		return x;
 	});
 	const per = days.map(x => {
-		const k = dayKey(x),
+		const k = ymd(x),
 			by = {};
 		for (const s of sessions)
 			if (dayKey(s.start) === k) by[s.cat || "other"] = (by[s.cat || "other"] || 0) + s.min;
@@ -23277,8 +24480,8 @@ function renderLog() {
 					.join("")}</span></span><span class="n">${vals[i]} ${esc(t("unitMin"))}</span></div>`
 		)
 		.join("");
-	const mon = new Date();
-	mon.setHours(0, 0, 0, 0);
+	const mon = studyDate();
+	mon.setHours(DAY_FROM, 0, 0, 0);
 	mon.setDate(mon.getDate() - ((mon.getDay() + 6) % 7));
 	const by = {};
 	for (const s of sessions)
@@ -23537,7 +24740,7 @@ function renderPrefs() {
 	$("tpls").innerHTML = Object.keys(TPL)
 		.map(k => `<button type="button" data-tpl="${k}">${esc(t(k))}</button>`)
 		.join("");
-	$("bk").value = JSON.stringify({app: "focusfamily", v: 1, sessions, subjects: P.subjects, exams: P.exams});
+	Backup.card();
 }
 const subjChanged = () => {
 	saveP();
@@ -23725,31 +24928,213 @@ $("mix").addEventListener("input", e => {
 	Music.amb();
 });
 if (Object.values(P.amb || {}).some(v => v > 0)) setTimeout(() => Music.amb(), 500);
-/* add to the home screen: Chrome/Android shows its own prompt; iPhone needs Safari's share menu */
+/* a room card whose picture did not arrive shows its sign only */
+document.addEventListener("error", e => e.target.dataset?.gone != null && e.target.remove(), true);
+/* ================= a new version =================
+   version.json is asked for when the page is looked at again and every 30 minutes. The page never opens again by itself: a chip offers it, and never during a session. */
+Object.assign(I18N.ja, {
+	verNew: "新しいバージョンがあります",
+	verGo: "更新する",
+	verNo: "バージョン {v}"
+});
+const Ver = {
+	next: "" /* the newer version that is waiting */,
+	shut: "" /* closed with ✕: not shown again before the next version */,
+	at: Date.now(),
+	async look() {
+		this.at = Date.now();
+		try {
+			const {v} = await (await fetch("version.json", {cache: "no-store"})).json();
+			/* just updated, but the page itself has not reached every server yet: do not ask again and again */
+			const tried = sessionStorage.getItem("focusfamily.ver");
+			if (/^[\d.]{8,16}$/.test(v) && v.localeCompare(APP_VER, "en", {numeric: true}) > 0 && v !== tried)
+				this.next = v;
+			else this.next = "";
+		} catch (e) {}
+		this.draw();
+	},
+	draw() {
+		const el = $("newver");
+		el.hidden = !this.next || this.next === this.shut || S.phase !== "idle";
+		if (el.hidden || el.firstChild) return;
+		el.innerHTML = `<span>${esc(t("verNew"))}</span><button type="button" class="btn">${esc(t("verGo"))}</button><button type="button" class="x" aria-label="閉じる">✕</button>`;
+		el.querySelector(".x").onclick = () => {
+			this.shut = this.next;
+			this.draw();
+		};
+		el.querySelector(".btn").onclick = () => {
+			if (S.phase !== "idle") return this.draw();
+			try {
+				sessionStorage.setItem("focusfamily.ver", this.next);
+			} catch (e) {}
+			track("update", {v: this.next});
+			location.reload();
+		};
+	}
+};
+$("ver").textContent = t("verNo", {v: APP_VER});
+document.addEventListener("visibilitychange", () => {
+	if (!document.hidden && Date.now() - Ver.at > 60e3) Ver.look();
+});
+setInterval(() => document.hidden || Ver.look(), 30 * 60e3);
+/* the page may have come from the kept copy (weak connection): asked once the start is over */
+setTimeout(() => Ver.look(), 8e3);
+/* ================= home screen =================
+   Offered on the reward card of the first finished session and once more on another day; never inside the installed app. Chrome and Android show their own prompt (pwaEv).
+   On iPhone and iPad the app on the home screen begins empty (its storage is its own), so the steps start with a copy of the backup and end with putting it back; Install.first() offers that on its first screen. */
+Object.assign(I18N.ja, {
+	insOffer: "ホーム画面に追加すると、アプリのようにすぐ開けます。",
+	insOfferPc: "アプリとして追加すると、すぐに開けます。",
+	insHow: "やり方を見る",
+	insDone: "追加しました。つぎからは、そこから開けます。",
+	insLater: "「せってい」から、いつでも追加できます。",
+	insP: "ホーム画面のアプリは、はじめは空です。記録をコピーして持っていきます。",
+	ins1: "いまの記録をコピーします。",
+	ins1ok: "コピーしました。はりつけるまで、ほかの文字はコピーしないでください。",
+	ins2: "共有ボタンをおします。画面の下か右上、または「…」の中にあります。",
+	ins3: "「ホーム画面に追加」をえらんで、「追加」をおします。",
+	ins4: "ホーム画面のFocusfamilyを開きます。「バックアップから戻す」をえらんで、はりつけます。",
+	insFr: "友だちとグループは、ホーム画面のアプリでもう一度つなぎます。",
+	insOld: "ブラウザで使っていた記録を、ここに戻せます。"
+});
 let pwaEv = null;
 addEventListener("beforeinstallprompt", e => {
 	e.preventDefault();
 	pwaEv = e;
 });
-if ("serviceWorker" in navigator && location.protocol !== "file:")
-	addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
-$("pwaBtn").onclick = async () => {
-	const n = $("pwaNote");
-	if (matchMedia("(display-mode: standalone)").matches) {
-		n.hidden = false;
-		n.textContent = t("pwaAlready");
-		return;
-	}
-	if (pwaEv) {
-		pwaEv.prompt();
-		const r = await pwaEv.userChoice;
+const Install = {
+	on: matchMedia("(display-mode: standalone)").matches || navigator.standalone === true,
+	/* a browser on iPhone or iPad that has 「ホーム画面に追加」 (not the small browsers inside other apps) */
+	ios:
+		(/iP(hone|ad|od)/.test(navigator.userAgent) ||
+			(/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1)) &&
+		/Safari\//.test(navigator.userAgent) &&
+		!/Line\/|Instagram|FBA[NV]|Twitter|TikTok|musical_ly|YJApp|GSA\//.test(navigator.userAgent),
+	mates: () => !!(Friends.list?.length || Groups.list?.length),
+	ok(how) {
+		if (P.instOk) return;
+		P.instOk = true;
+		saveP();
+		track("install_ok", {how});
+	},
+	async prompt() {
+		const e = pwaEv;
 		pwaEv = null;
-		n.hidden = false;
-		n.textContent = t(r.outcome === "accepted" ? "pwaDone" : "pwaLater");
-		return;
+		e.prompt();
+		return (await e.userChoice).outcome === "accepted";
+	},
+	offer(el) {
+		const day = dayKey(now()),
+			n = P.inst?.n || 0;
+		/* on iPhone friends stay with the browser, so somebody who has some is not talked into it */
+		if (this.on || n >= 2 || P.inst?.d === day || !(pwaEv || (this.ios && !this.mates()))) return;
+		P.inst = {n: n + 1, d: day};
+		saveP();
+		track("install_shown", {how: pwaEv ? "prompt" : "ios", at: "reward"});
+		const d = document.createElement("div");
+		d.className = "bkr";
+		d.innerHTML = `<p role="status">${esc(t(matchMedia("(pointer:coarse)").matches ? "insOffer" : "insOfferPc"))}</p><button type="button" class="btn">${esc(t(pwaEv ? "pwaBtn" : "insHow"))}</button>`;
+		d.querySelector("button").onclick = async () => {
+			if (!pwaEv) return this.steps();
+			const ok = await this.prompt();
+			d.querySelector("p").textContent = t(ok ? "insDone" : "insLater");
+			d.querySelector("button").remove();
+		};
+		el.querySelector(".racts").prepend(d);
+	},
+	steps() {
+		$("insFr").hidden = !this.mates();
+		$("ins1").textContent = t("ins1");
+		$("insCopy").hidden = false;
+		$("inst").showModal();
+	},
+	/* the first screen of the empty app on the home screen */
+	first() {
+		if (this.on) this.ok("open");
+		if (!this.on || P.avatar || sessions.length || !$("cc").open) return;
+		const d = document.createElement("div");
+		d.className = "insold";
+		d.innerHTML = `<p>${esc(t("insOld"))}</p><button type="button" class="btn">${esc(t("bkBack"))}</button>`;
+		d.querySelector("button").onclick = () => Backup.open();
+		$("cc").querySelector(".sh").after(d);
 	}
-	n.hidden = false;
-	n.textContent = t(/iPhone|iPad|iPod/.test(navigator.userAgent) ? "pwaIos" : "pwaOther");
+};
+addEventListener("appinstalled", () => Install.ok("prompt"));
+$("insCopy").onclick = async () => {
+	const ok = await Backup.copy();
+	$("ins1").textContent = t(ok ? "ins1ok" : "bkNoCopy");
+	if (ok) $("insCopy").hidden = true;
+};
+$("inst").addEventListener("click", e => {
+	if (e.target.closest(".close") || e.target === $("inst")) $("inst").close();
+});
+/* the first visit loads its files before the service worker watches: once the picture stands, it is told which files that were, so that the next visit opens without a connection */
+let filesKept = false;
+function keepFiles() {
+	if (filesKept || !("serviceWorker" in navigator)) return;
+	filesKept = true;
+	const sw = navigator.serviceWorker,
+		/* every address of this version: what is not in the list belongs to an older one and is thrown away */
+		files = Object.keys(FILES).map(asset),
+		/* small signs and the pictures of the rooms, which the first visit did not show yet */
+		more = [...GEN_IC]
+			.map(n => `assets/ui/${n}.webp`)
+			.concat(
+				"js/qr.js",
+				Object.keys(FILES).filter(f => f.startsWith("places/"))
+			)
+			.map(asset);
+	const tell = async () => {
+		const r = await sw.ready;
+		/* a newer worker that waits beside the old one stores the files too */
+		(r.waiting || r.active)?.postMessage({
+			files,
+			keep: performance
+				.getEntriesByType("resource")
+				.map(e => e.name)
+				.filter(u => u.startsWith(location.origin))
+				.concat(more),
+			waits: !!r.waiting
+		});
+	};
+	/* at once, because a first visit can be short; again for what came a little later, and when a newer worker is ready */
+	tell();
+	setTimeout(tell, 10e3);
+	sw.ready.then(r => {
+		const wait = w => w?.addEventListener("statechange", () => w.state === "installed" && tell());
+		wait(r.installing);
+		r.addEventListener("updatefound", () => wait(r.installing));
+	});
+	/* the first versions had their worker in sw.js: worker.js replaces it once nothing has been loaded for 3 seconds (why: see worker.js) */
+	let n = -1,
+		still = 0;
+	const quiet = setInterval(() => {
+		const k = performance.getEntriesByType("resource").length;
+		still = k === n && [...document.images].every(i => i.complete || i.loading === "lazy") ? still + 1 : 0;
+		n = k;
+		if (still < 3) return;
+		clearInterval(quiet);
+		addWorker();
+	}, 1e3);
+}
+const addWorker = () =>
+	navigator.serviceWorker.register("worker.js", {updateViaCache: "none"}).catch(() => {});
+if ("serviceWorker" in navigator && location.protocol !== "file:")
+	addEventListener("load", async () => {
+		const r = await navigator.serviceWorker.getRegistration().catch(() => {});
+		if (!r?.active || r.active.scriptURL.endsWith("/worker.js")) addWorker();
+	});
+$("pwaBtn").onclick = async () => {
+	const n = $("pwaNote"),
+		say = k => {
+			n.hidden = false;
+			n.textContent = t(k);
+		};
+	if (Install.on) return say("pwaAlready");
+	if (pwaEv || Install.ios) track("install_shown", {how: pwaEv ? "prompt" : "ios", at: "prefs"});
+	if (pwaEv) return say((await Install.prompt()) ? "pwaDone" : "pwaLater");
+	if (Install.ios) return Install.steps();
+	say(/iP(hone|ad|od)/.test(navigator.userAgent) ? "pwaIos" : "pwaOther");
 };
 $("strict").onchange = e => {
 	P.strict = e.target.checked;
@@ -23885,72 +25270,456 @@ $("colors").onclick = e => {
 	Presence.push();
 	changed();
 };
-$("b-copy").onclick = async () => {
-	try {
-		await navigator.clipboard.writeText($("bk").value);
-		$("bkmsg").textContent = t("copied");
-	} catch (e) {
-		$("bk").select();
-		$("bkmsg").textContent = t("copyFail");
+/* ================= backup: everything on this device as one text or one file =================
+   Version 2 holds every saved key except STORE_TEMP: {app, v: 2, ver, at, keys: {prefs, sessions, mycity, …}}. Copied text is the same, packed (gzip, base64) behind one Japanese line; the file is plain JSON. Version 1 (sessions, subjects, exams) is still read.
+   Not inside: the account (the transfer code moves friends), the month of birth and this device's own number. It does not depend on the address of the site. */
+Object.assign(I18N.ja, {
+	dayNote: "1日は朝4時に切りかわります。夜おそくの勉強は、前の日に入ります。",
+	bkCopy: "コピーする",
+	bkSave: "ファイルに保存",
+	bkBack: "バックアップから戻す",
+	bkUndo: "元に戻す",
+	bkNever: "まだバックアップしていません。",
+	bkLast: "さいごのバックアップ：{d}（記録{n}回）",
+	bkCopied: "コピーしました。メモのアプリなどにはりつけて保存してください。",
+	bkSaved: "ファイルに保存しました。",
+	bkNoCopy: "コピーできませんでした。「ファイルに保存」を使ってください。",
+	bkHead: "Focusfamilyのバックアップ（{d}・記録{n}回）。戻すときは、この文を全部コピーしてください。",
+	bkFileName: "Focusfamilyバックアップ_{d}.json",
+	bkInP: "保存したファイルをえらぶか、コピーした文字を全部はりつけてください。",
+	bkPick: "ファイルをえらぶ",
+	bkPasteL: "コピーした文字をはりつける",
+	bkLook: "中身をたしかめる",
+	bkBad: "バックアップが読めませんでした。文字がとちゅうで切れていないか、たしかめてください。",
+	bkEmpty: "ファイルをえらぶか、文字をはりつけてください。",
+	bkNew:
+		"新しいバージョンのアプリで作られたバックアップです。このページを開き直してから、もう一度ためしてください。",
+	bkOldWeb:
+		"このブラウザでは、コピーした文字からは戻せません。ファイルから戻すか、新しいブラウザで開いてください。",
+	bkBusy: "集中がおわってから戻してください。",
+	bkNoRoom: "この端末の空きがたりないため、戻せませんでした。いまのデータはそのままです。",
+	bkWhen: "作った日",
+	bkName: "名前",
+	bkRec: "集中の記録",
+	bkRecV: "{n}回（{t}）",
+	bkNow: "いまの記録",
+	bkNoName: "なし",
+	bkSwap: "記録のほかは、このバックアップの内容に入れかわります。いまの記録は消えません。",
+	bkAdd: "前の形のバックアップです。記録、科目、試験日だけを、いまのデータにたします。",
+	bkOnce: "まちがえても、あとから1回だけ元に戻せます。",
+	bkDo: "この内容に戻す",
+	bkNo: "やめる",
+	m_bkDone: "バックアップから戻しました。",
+	m_bkUndone: "戻す前のデータにしました。",
+	bkrNone: "記録が消えないように、とっておけます。",
+	bkrAgo: "バックアップから{n}日たちました。",
+	bkrGo: "コピーして保存",
+	svT: "この{x}に保存できませんでした",
+	svP: "このページを閉じると、いまの記録が消えます。コピーして、メモなどに保存してください。",
+	svP0: "プライベートブラウズでは、記録がのこりません。ふつうの画面で開いてください。",
+	svPhone: "スマホ",
+	svPad: "タブレット",
+	svPc: "パソコン",
+	svOk: "保存できました。",
+	lsT: "保存していたデータの一部が読めませんでした",
+	lsSome: "読めたところは、元に戻しました。前のデータも、消さずにとってあります。",
+	lsNone: "前のデータは、消さずにとってあります。バックアップがあれば戻せます。"
+});
+/* for text that comes from outside the app: no markup, no odd keys */
+const cleanIn = v =>
+	typeof v === "string"
+		? v.slice(0, 2000).replace(/[<>"]/g, c => ({"<": "＜", ">": "＞", '"': "”"})[c])
+		: Array.isArray(v)
+			? v.slice(0, 50000).map(cleanIn)
+			: v && typeof v === "object"
+				? Object.fromEntries(
+						Object.entries(v)
+							.filter(([k]) => k !== "__proto__")
+							.map(([k, x]) => [cleanIn(k), cleanIn(x)])
+					)
+				: v;
+const cleanRows = a =>
+	a
+		.filter(s => s && Number.isFinite(s.start) && s.start > 0 && typeof s.min === "number")
+		.map(s => ({
+			id: String(s.id || s.start.toString(36)).slice(0, 24),
+			start: s.start,
+			end: +s.end || s.start,
+			min: Math.max(0, Math.min(600, Math.floor(s.min) || 0)),
+			subj: String(s.subj || ""),
+			subjName: String(s.subjName || s.task || "").slice(0, 16),
+			cat: CATS[s.cat] ? s.cat : "other",
+			memo: String(s.memo || "").slice(0, 40),
+			mode: s.mode,
+			pauses: +s.pauses || 0,
+			pausedMin: +s.pausedMin || 0,
+			leaves: +s.leaves || 0,
+			seat: Number.isInteger(s.seat) ? s.seat : -1,
+			...(s.map ? {map: String(s.map)} : {}),
+			...(s.exam ? {exam: 1} : {})
+		}));
+const sumMin = a => a.reduce((n, s) => n + (+s.min || 0), 0);
+/* whole texts are packed: three years of records are about 1 MB, packed about a tenth */
+const Pack = {
+	can: "CompressionStream" in window && "DecompressionStream" in window,
+	async run(bytes, S2) {
+		return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(S2)).arrayBuffer());
+	},
+	async pack(o) {
+		const j = JSON.stringify(o);
+		if (!this.can) return j;
+		const b = await this.run(new TextEncoder().encode(j), new CompressionStream("gzip"));
+		let x = "";
+		for (let i = 0; i < b.length; i += 8192) x += String.fromCharCode(...b.subarray(i, i + 8192));
+		return "FF2." + btoa(x) + ".";
+	},
+	async unpack(s) {
+		/* apps for notes may break the line or add spaces */
+		const m = s.match(/FF2\.([\w+/=\s]+)\./);
+		if (!m) {
+			if (/FF2\./.test(s)) throw new Error("cut");
+			return JSON.parse(s.slice(s.indexOf("{"), s.lastIndexOf("}") + 1));
+		}
+		if (!this.can) throw new Error("old");
+		const b = Uint8Array.from(atob(m[1].replace(/\s/g, "")), c => c.charCodeAt(0));
+		return JSON.parse(new TextDecoder().decode(await this.run(b, new DecompressionStream("gzip"))));
 	}
 };
-$("b-restore").onclick = () => {
-	try {
-		const d = JSON.parse($("bk").value);
-		if (!d || !Array.isArray(d.sessions)) throw 0;
-		const ok = d.sessions
-			.filter(s => s && typeof s.start === "number" && typeof s.min === "number")
-			.map(s => ({
-				id: String(s.id || s.start.toString(36)),
-				start: s.start,
-				end: +s.end || s.start,
-				min: Math.max(0, Math.min(600, Math.floor(s.min))),
-				subj: String(s.subj || ""),
-				subjName: String(s.subjName || s.task || "").slice(0, 16),
-				cat: CATS[s.cat] ? s.cat : "other",
-				memo: String(s.memo || "").slice(0, 40),
-				mode: s.mode,
-				pauses: +s.pauses || 0,
-				pausedMin: +s.pausedMin || 0,
-				leaves: +s.leaves || 0,
-				seat: Number.isInteger(s.seat) && s.seat < SEATS.length ? s.seat : -1,
-				exam: s.exam ? 1 : 0
-			}));
-		const seen = new Set(sessions.map(s => s.id));
-		let n = 0;
-		for (const s of ok)
-			if (!seen.has(s.id)) {
-				sessions.push(s);
-				n++;
+const Backup = {
+	/* what is saved now, key by key, together with what is only in memory because saving failed; all: also what stays on this device (for the undo) */
+	keys(all) {
+		const out = {},
+			names = new Set(Object.keys(store.mem));
+		try {
+			for (const k of Object.keys(localStorage))
+				if (k.startsWith(STORE_PRE)) names.add(k.slice(STORE_PRE.length));
+		} catch (e) {}
+		for (const k of names) {
+			if (STORE_TEMP.has(k) || k.endsWith(".broken")) continue;
+			try {
+				out[k] = JSON.parse(store.mem[k] ?? store.raw(k));
+			} catch (e) {}
+		}
+		out.prefs = copyOf(P);
+		out.sessions = sessions;
+		out.mycity = copyOf(MC);
+		out.timer = {mode: S.mode, custom: S.custom, subj: S.subj};
+		if (!all) {
+			delete out.prefs.id;
+			delete out.prefs.birth;
+		}
+		return out;
+	},
+	make(all) {
+		return {app: "focusfamily", v: 2, ver: APP_VER, at: new Date().toISOString(), keys: this.keys(all)};
+	},
+	day: at => t("bkDate", {y: at.getFullYear(), m: at.getMonth() + 1, d: at.getDate()}),
+	async text() {
+		const o = this.make();
+		return t("bkHead", {d: this.day(new Date()), n: sessions.length}) + "\n" + (await Pack.pack(o));
+	},
+	done(how) {
+		P.bk = {at: Date.now(), n: sessions.length};
+		saveP();
+		track("backup", {how});
+		this.card();
+	},
+	async copy() {
+		const p = this.text();
+		let ok = false;
+		/* Safari only lets the clipboard be used in the tap itself: it is given the text as a promise */
+		if (window.ClipboardItem && navigator.clipboard?.write)
+			try {
+				await navigator.clipboard.write([
+					new ClipboardItem({"text/plain": p.then(x => new Blob([x], {type: "text/plain"}))})
+				]);
+				ok = true;
+			} catch (e) {}
+		const x = await p;
+		if (!ok)
+			try {
+				await navigator.clipboard.writeText(x);
+				ok = true;
+			} catch (e) {}
+		if (!ok) {
+			const a = document.createElement("textarea");
+			a.value = x;
+			a.className = "vh";
+			(document.querySelector("dialog[open]") || document.body).append(a);
+			a.select();
+			try {
+				ok = document.execCommand("copy");
+			} catch (e) {}
+			a.remove();
+		}
+		if (ok) this.done("copy");
+		return ok;
+	},
+	async file() {
+		const f = new File([JSON.stringify(this.make())], t("bkFileName", {d: ymd(new Date())}), {
+			type: "application/json"
+		});
+		/* iPhone and iPad: the share sheet has 「"ファイル"に保存」; a download would only open the text */
+		const ios =
+			/iP(hone|ad|od)/.test(navigator.userAgent) ||
+			(/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
+		if (ios && navigator.canShare?.({files: [f]})) {
+			try {
+				await navigator.share({files: [f]});
+			} catch (e) {
+				return false;
 			}
-		sessions.sort((a, b) => a.start - b.start);
-		saveSessions();
-		if (Array.isArray(d.subjects))
-			for (const s of d.subjects)
-				if (s && s.name && !P.subjects.some(x => x.name === s.name))
-					P.subjects.push({
+		} else {
+			const a = document.createElement("a");
+			a.href = URL.createObjectURL(f);
+			a.download = f.name;
+			document.body.append(a);
+			a.click();
+			a.remove();
+			setTimeout(() => URL.revokeObjectURL(a.href), 60e3);
+		}
+		this.done("file");
+		return true;
+	},
+	/* the card in せってい */
+	card() {
+		$("bkDay").textContent = P.bk ? t("bkLast", {d: this.day(new Date(P.bk.at)), n: P.bk.n}) : t("bkNever");
+		$("b-undo").hidden = store.raw("undo") == null;
+	},
+	/* on the reward card (never while focusing): after 7 days of use without a backup and when the last one is 7 days old; at most once a day */
+	remind(el) {
+		if (Saver.bad || !sessions.length) return;
+		const day = dayKey(now()),
+			n = dayDiff(dayKey(P.bk?.at || Math.min(...sessions.map(s => s.start))), day);
+		if (n < 7 || P.bkAsk === day) return;
+		P.bkAsk = day;
+		saveP();
+		const d = document.createElement("div");
+		d.className = "bkr";
+		d.innerHTML = `<p role="status">${esc(t(P.bk ? "bkrAgo" : "bkrNone", {n}))}</p><button type="button" class="btn">${esc(t("bkrGo"))}</button>`;
+		d.querySelector("button").onclick = async () => {
+			const ok = await this.copy();
+			d.querySelector("p").textContent = t(ok ? "bkCopied" : "bkNoCopy");
+			if (ok) d.querySelector("button").remove();
+		};
+		el.querySelector(".racts").prepend(d);
+		return true;
+	},
+	/* ----- putting one back ----- */
+	got: null,
+	open() {
+		this.got = null;
+		$("bk").value = "";
+		$("bkErr").textContent = "";
+		$("bkIn").hidden = false;
+		$("bkOut").hidden = true;
+		if (!$("bkd").open) $("bkd").showModal();
+	},
+	async look(text) {
+		const err = k => {
+			$("bkErr").textContent = k ? t(k) : "";
+		};
+		err("");
+		if (!text.trim()) return err("bkEmpty");
+		let d;
+		try {
+			d = await Pack.unpack(text);
+			if (d?.app !== "focusfamily") throw 0;
+			if (d.v === 2) {
+				if (!plain(d.keys) || !plain(d.keys.prefs) || !Array.isArray(d.keys.sessions)) throw 0;
+			} else if (d.v > 2) return err("bkNew");
+			else if (!Array.isArray(d.sessions)) throw 0;
+		} catch (e) {
+			return err(e.message === "old" ? "bkOldWeb" : "bkBad");
+		}
+		if (d.v === 2 && (d.keys.prefs.v | 0) > MIGRATIONS.length) return err("bkNew");
+		$("bk").value = "";
+		d = cleanIn(d);
+		const v2 = d.v === 2,
+			rows = cleanRows(v2 ? d.keys.sessions : d.sessions),
+			at = new Date(d.at);
+		this.got = {d, rows, v2};
+		const line = (k, v) => `<dt>${esc(t(k))}</dt><dd>${esc(v)}</dd>`,
+			rec = a => t("bkRecV", {n: a.length, t: hmFmt(sumMin(a))});
+		$("bkOut").innerHTML =
+			`<dl class="bksum">${v2 && !isNaN(at) ? line("bkWhen", this.day(at)) : ""}${v2 ? line("bkName", String(d.keys.prefs.nick || "") || t("bkNoName")) : ""}${line("bkRec", rec(rows))}${v2 ? line("akari", (+d.keys.mycity?.akari || 0).toLocaleString()) : ""}${line("bkNow", rec(sessions))}</dl><p>${esc(t(v2 ? "bkSwap" : "bkAdd"))}${esc(t("bkOnce"))}</p><div class="acts"><button type="button" class="btn main" id="bkDo">${esc(t("bkDo"))}</button><button type="button" class="btn" id="bkNo">${esc(t("bkNo"))}</button></div>`;
+		$("bkDo").onclick = () => this.put();
+		$("bkNo").onclick = () => $("bkd").close();
+		$("bkIn").hidden = true;
+		$("bkOut").hidden = false;
+		$("bkDo").focus({preventScroll: true});
+		$("bkd").scrollTop = 0;
+	},
+	/* a session is running here or in another tab */
+	busy: () => RUN(S.phase) || RUN(store.get("timer", {}).phase),
+	/* all keys at once or none; then every open tab starts again from the new state */
+	swap(next, say) {
+		const old = {},
+			done = [],
+			set = (k, v) =>
+				v == null ? localStorage.removeItem(STORE_PRE + k) : localStorage.setItem(STORE_PRE + k, v);
+		try {
+			for (const k in next) {
+				old[k] = store.raw(k);
+				set(k, next[k] == null ? null : JSON.stringify(next[k]));
+				done.push(k);
+			}
+		} catch (e) {
+			/* take back first what grew, so that the old state fits again */
+			for (const k of done) set(k, null);
+			for (const k of done) set(k, old[k]);
+			return false;
+		}
+		store.mem = {};
+		store.reloading = true;
+		localStorage.setItem(STORE_PRE + "gen", uid());
+		sessionStorage.setItem("focusfamily.say", say);
+		if (say === "m_bkDone") sessionStorage.setItem("focusfamily.back", "1");
+		location.reload();
+		return true;
+	},
+	async put() {
+		const g = this.got,
+			err = k => {
+				$("bkErr").textContent = t(k);
+			};
+		if (!g) return;
+		if (this.busy()) return err("bkBusy");
+		store.pull("sessions");
+		const undo = {at: Date.now(), code: await Pack.pack(this.make(true))};
+		if (!store.put("undo", JSON.stringify(undo))) return err("bkNoRoom");
+		const next = {sessions: joinSessions(sessions, g.rows)};
+		if (g.v2) {
+			for (const [k, v] of Object.entries(g.d.keys))
+				if (!STORE_TEMP.has(k) && /^\w{1,24}$/.test(k) && k !== "sessions") next[k] = v;
+			next.prefs = Object.assign(next.prefs, {
+				id: P.id,
+				birth: P.birth,
+				instOk: P.instOk,
+				lang: "ja",
+				seat: -1,
+				solo: false,
+				city: true,
+				mine: false,
+				homeSit: false,
+				bk: {at: Date.parse(g.d.at) || Date.now(), n: g.rows.length}
+			});
+			if (!plain(next.mycity)) delete next.mycity;
+			next.timer = {phase: "idle", mode: 25, ...(plain(next.timer) ? next.timer : {})};
+		} else {
+			const Q = (next.prefs = copyOf(P));
+			for (const s of Array.isArray(g.d.subjects) ? g.d.subjects : [])
+				if (s && s.name && !Q.subjects.some(x => x.name === s.name))
+					Q.subjects.push({
 						id: uid(),
 						name: String(s.name).slice(0, 16),
 						cat: CATS[s.cat] ? s.cat : "other",
 						goal: Math.max(0, Math.min(6000, +s.goal || 0))
 					});
-		if (Array.isArray(d.exams))
-			for (const e of d.exams)
+			for (const e of Array.isArray(g.d.exams) ? g.d.exams : [])
 				if (
 					e &&
 					/^\d{4}-\d{2}-\d{2}$/.test(e.date) &&
-					P.exams.length < 5 &&
-					!P.exams.some(x => x.name === e.name && x.date === e.date)
+					Q.exams.length < 5 &&
+					!Q.exams.some(x => x.name === e.name && x.date === e.date)
 				)
-					P.exams.push({id: uid(), name: String(e.name).slice(0, 24), date: e.date});
-		saveP();
-		renderSubjSelect();
-		$("bkmsg").textContent = t("restored", {n});
-		renderPrefs();
-	} catch (e) {
-		$("bkmsg").textContent = t("badBackup");
+					Q.exams.push({id: uid(), name: String(e.name).slice(0, 24), date: e.date});
+		}
+		track("restore", {v: g.v2 ? 2 : 1, n: g.rows.length});
+		if (!this.swap(next, "m_bkDone")) {
+			localStorage.removeItem(STORE_PRE + "undo");
+			err("bkNoRoom");
+		}
+	},
+	/* the state from before the last バックアップから戻す; sessions finished since then stay */
+	async undo() {
+		const say = k => {
+			$("bkmsg").textContent = t(k);
+		};
+		if (this.busy()) return say("bkBusy");
+		try {
+			const u = store.get("undo", null),
+				k = (await Pack.unpack(u.code)).keys;
+			store.pull("sessions");
+			k.sessions = joinSessions(
+				k.sessions,
+				sessions.filter(s => s.start > u.at)
+			);
+			k.undo = null;
+			if (!this.swap(k, "m_bkUndone")) say("bkNoRoom");
+		} catch (e) {
+			say("bkBad");
+		}
 	}
 };
+I18N.ja.bkDate = "{y}年{m}月{d}日";
+$("b-copy").onclick = async () => {
+	$("bkmsg").textContent = t((await Backup.copy()) ? "bkCopied" : "bkNoCopy");
+};
+$("b-file").onclick = async () => {
+	if (await Backup.file()) $("bkmsg").textContent = t("bkSaved");
+};
+$("b-restore").onclick = () => Backup.open();
+$("b-undo").onclick = () => Backup.undo();
+$("bkPick").onclick = () => $("bkFile").click();
+$("bkFile").onchange = async e => {
+	const f = e.target.files[0];
+	e.target.value = "";
+	if (f) Backup.look(await f.text());
+};
+$("bkLook").onclick = () => Backup.look($("bk").value);
+/* the pasted code itself is not shown: the content is */
+$("bk").addEventListener("paste", e => {
+	const x = e.clipboardData?.getData("text/plain");
+	if (!x) return;
+	e.preventDefault();
+	Backup.look(x);
+});
+$("bkd").addEventListener("click", e => {
+	if (e.target.closest(".close") || e.target === $("bkd")) $("bkd").close();
+});
+/* the line that stays */
+Saver.shut = {};
+Saver.draw = back => {
+	const el = $("keepline"),
+		bad = Saver.bad && !Saver.shut.bad,
+		lost = !bad && store.lost.length && !Saver.shut.lost;
+	if (back) {
+		Saver.shut.bad = false;
+		msg("svOk");
+	}
+	el.hidden = !bad && !lost;
+	if (el.hidden) return;
+	const touch = matchMedia("(pointer:coarse)").matches,
+		x = t(!touch ? "svPc" : Math.min(screen.width, screen.height) >= 600 ? "svPad" : "svPhone"),
+		some = store.lost.every(l => l[1]),
+		empty = bad && !sessions.length;
+	el.innerHTML = `<div><b>${esc(t(bad ? "svT" : "lsT", {x}))}</b><span>${esc(t(bad ? (empty ? "svP0" : "svP") : some ? "lsSome" : "lsNone"))}</span></div><button type="button" class="x" aria-label="閉じる">✕</button>${empty ? "" : `<button type="button" class="btn">${esc(t(bad ? "bkrGo" : "bkBack"))}</button>`}`;
+	el.querySelector(".x").onclick = () => {
+		Saver.shut[bad ? "bad" : "lost"] = true;
+		Saver.draw();
+	};
+	if (!empty)
+		el.querySelector(".btn").onclick = async () => {
+			if (!bad) return Backup.open();
+			el.querySelector("span").textContent = t((await Backup.copy()) ? "bkCopied" : "bkNoCopy");
+		};
+};
+if (Saver.bad || store.lost.length) Saver.draw();
+/* tried again on its own, also when nothing else is saved */
+setInterval(() => {
+	if (Saver.bad) store.retry();
+}, 20e3);
+{
+	let say = "";
+	try {
+		say = sessionStorage.getItem("focusfamily.say");
+	} catch (e) {}
+	if (say) {
+		sessionStorage.removeItem("focusfamily.say");
+		if (/^m_bk\w+$/.test(say)) setTimeout(() => msg(say), 1500);
+	}
+}
 /* ================= Tomoru, story chapters and Tomoru's growing light (all drawn in code) ================= */
 const totalMin = () => sessions.reduce((a, s) => a + s.min, 0);
 const STAGES = [
@@ -24615,7 +26384,7 @@ const Coach = {
 		return y;
 	}
 };
-/* firstDay is a day in London; day1 is the first day where the student lives */
+/* firstDay was a day in London in older versions; day1 is the first day where the student lives */
 if (!P.day1) {
 	P.day1 = P.firstDay === new Date().toISOString().slice(0, 10) ? dayKey(new Date()) : P.firstDay;
 	saveP();
@@ -24671,7 +26440,7 @@ addEventListener("pointerdown", () => Hint.hide(), {capture: true, passive: true
 function renderAsk() {
 	const el = $("ask"),
 		done = sessions.length,
-		days = Math.floor((Date.now() - Date.parse(P.firstDay)) / 864e5);
+		days = dayDiff(P.firstDay, dayKey(now()));
 	const k = !P.asked3 && done >= 3 ? "ask3" : !P.asked7 && days >= 7 && done >= 1 ? "ask7" : "";
 	el.hidden = !k;
 	if (!k) return;
@@ -25120,7 +26889,7 @@ $("ccOk").onclick = async () => {
 	const f = ccAfter;
 	ccAfter = null;
 	if (f) f();
-	else if (started3D) await build3D(); /* also stops a town that is still being built with the old look */
+	else if (started3D) await draw3D(); /* also stops a town that is still being built with the old look */
 };
 $("ccOk").addEventListener("click", () => guardText("nick"));
 $("b-cc").onclick = () => openCC();
@@ -25254,15 +27023,6 @@ renderMaps();
 renderSubjSelect();
 Ambient.build();
 $("memo").value = S.memo || "";
-/* the page was closed or dropped while the student was away from it: strict mode ends the session at the moment of leaving; otherwise the mark is stale and goes */
-if (S.hiddenAt && !document.hidden) {
-	if (P.strict && S.phase === "focus" && Date.now() - S.hiddenAt > 15e3) strictEnd();
-	else {
-		S.hiddenAt = 0;
-		delete S.hidHeld;
-		store.set("timer", S);
-	}
-}
 /* the page was gone for more than 10 minutes while a session ran (a phone that locks often drops the page). A paused session is ended by the pause limit as usual.
    A focus session is not cut silently: the student is asked whether they kept studying while the screen was closed. Exam mode, strict mode and a gap of more than 12 hours close the session at its last save, as before. */
 Object.assign(I18N.ja, {
@@ -25338,9 +27098,33 @@ function askAway() {
 	); /* it has to be answered: Esc and Back do not close it */
 	dl.showModal();
 }
-if ((S.phase === "focus" || S.phase === "exam") && S.hb && Date.now() - S.hb > STALE) {
-	if (S.phase === "focus" && !P.strict && Date.now() - S.hb <= ASK_MAX) askAway();
-	else recoverAt(S.hb);
+function pickUp() {
+	/* the page was closed or dropped while the student was away from it: strict mode ends the session at the moment of leaving; otherwise the mark is stale and goes */
+	if (S.hiddenAt && !document.hidden) {
+		if (P.strict && S.phase === "focus" && Date.now() - S.hiddenAt > 15e3) strictEnd();
+		else {
+			S.hiddenAt = 0;
+			delete S.hidHeld;
+			store.set("timer", S);
+		}
+	}
+	if ((S.phase === "focus" || S.phase === "exam") && S.hb && Date.now() - S.hb > STALE) {
+		if (S.phase === "focus" && !P.strict && Date.now() - S.hb <= ASK_MAX) askAway();
+		else recoverAt(S.hb);
+	}
+}
+/* a session was running when this page was closed: it goes on here, unless another tab has it. The tab that is just closing may need a moment to let go. */
+if (RUN(S.phase)) {
+	askHold = true;
+	(async () => {
+		const ok = (await Tabs.claim()) || (await new Promise(r => setTimeout(r, 400)), await Tabs.claim());
+		if (!ok) return Tabs.mirror();
+		askHold = false;
+		pickUp();
+		changed();
+		loop();
+		wake();
+	})();
 }
 Presence.init();
 show();
@@ -25349,13 +27133,34 @@ loop();
 wake();
 renderAsk();
 if (!P.avatar && !InApp.ask(() => openCC())) openCC();
-track("open", {lang: P.lang, w: innerWidth, ...(InApp.kind ? {inapp: InApp.kind} : {})});
+Install.first();
+track("open", {
+	lang: P.lang,
+	w: innerWidth,
+	v: APP_VER,
+	app: Install.on ? 1 : 0,
+	...(InApp.kind ? {inapp: InApp.kind} : {})
+});
 /* first visit: the character on the card appears before the town is built behind it (4 s at most, for a card without 3D) */
 let started3D = !!P.avatar;
 (P.avatar ? Promise.resolve() : Promise.race([ccPainted, new Promise(r => setTimeout(r, 4000))])).then(() => {
 	started3D = true;
-	return build3D();
+	return draw3D();
 });
+Oops.up = true;
+/* the start went well: the line for a fault no longer offers the state from before a restore */
+setTimeout(() => {
+	try {
+		sessionStorage.removeItem("focusfamily.back");
+	} catch (e) {}
+}, 20e3);
+/* what went wrong before this point, and at a start that did not get this far */
+{
+	const old = store.get("err0", []);
+	if (old.length) localStorage.removeItem(STORE_PRE + "err0");
+	Oops.send = sendErr;
+	for (const o of old.concat(Oops.list.splice(0))) if (plain(o)) sendErr(o);
+}
 </script>
 </body>
 </html>

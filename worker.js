@@ -1,0 +1,84 @@
+/* Focusfamily service worker: opens the app quickly on a weak connection and without one. Only this site's own files.
+   the page          asked for anew each time, but after 3 s without an answer (or at once without a connection) the kept copy opens
+   addresses ?v=…    and /vendor hold the state of the file in their name: once kept they are never asked for again.
+                     tools/fmt.mjs writes these numbers, so a new version of the app only loads the files that really changed
+   everything else   (letters, icons, manifest, config.js): the kept copy at once, a fresh one is fetched for the next visit
+   A missing picture or script is never answered with the page. The page sends {keep, files} once the town stands (keepFiles in index.html):
+   only then the core below and the files of this visit are stored, and files of older versions are thrown away.
+   The first versions of the app had their worker in sw.js. That file MUST stay byte for byte as it is: a changed sw.js would be fetched by itself in the middle of
+   a visit, and Chrome then waits for minutes at the next reload if the old worker was still handing out a file. So the page changes over to this file once
+   everything is loaded (keepFiles). An older worker is never pushed aside (no skipWaiting): this one takes over when the last tab is closed. Until then it already
+   stores the new copies and takes the old ones away; the older worker finds these too, because it looks in every cache. */
+const CACHE = "focusfamily-files", WAIT = 3000, PAGE = "./index.html", THREE = "./vendor/three-0.170.0/";
+const CORE = [PAGE, "./manifest.webmanifest", "./config.js", "./assets/icon-192.png",
+  THREE + "three.module.min.js", ...["controls/OrbitControls", "environments/RoomEnvironment", "geometries/RoundedBoxGeometry", "libs/meshopt_decoder.module", "loaders/GLTFLoader", "modifiers/TessellateModifier", "postprocessing/EffectComposer", "postprocessing/MaskPass", "postprocessing/OutputPass", "postprocessing/Pass", "postprocessing/RenderPass", "postprocessing/ShaderPass", "postprocessing/UnrealBloomPass", "shaders/CopyShader", "shaders/LuminosityHighPassShader", "shaders/OutputShader", "utils/BufferGeometryUtils"].map(f => THREE + "addons/" + f + ".js"),
+  "./vendor/supabase-js-2.119.0/supabase.js", "./assets/fonts/zen-maru.css", ...[500, 700, 900].map(w => `./assets/fonts/zen-maru-${w}-a.woff2`)];
+const HOME = new URL("./", location).href, full = f => new URL(f, HOME).href;
+/* the operator page, the version number and this file always come from the network */
+const skip = u => !u.href.startsWith(HOME) || /\/(admin\.html|version\.json|sw\.js|worker\.js)$/.test(u.pathname);
+const fixed = u => u.search.startsWith("?v=") || u.pathname.includes("/vendor/");
+const has = async q => await (await caches.open(CACHE)).match(q) || caches.match(q);
+/* what a filter or another address put in the place of the page is not kept */
+const put = async (key, r) => {
+  try {
+    if (r.status !== 200 || r.redirected) return;
+    if (key === full(PAGE)) {
+      const x = await r.text();
+      if (!x.includes("focusfamily")) return;
+      r = new Response(x, {headers: {"content-type": "text/html; charset=utf-8"}});
+    }
+    await (await caches.open(CACHE)).put(key, r);
+  } catch (e) {}
+};
+/* copies of older workers go as soon as the page itself is stored here */
+async function sweep() {
+  if (await (await caches.open(CACHE)).match(full(PAGE))) for (const k of await caches.keys()) if (k !== CACHE) await caches.delete(k);
+}
+self.addEventListener("activate", e => e.waitUntil(sweep().then(() => self.clients.claim())));
+
+self.addEventListener("message", e => { if (Array.isArray(e.data?.keep)) e.waitUntil(keep(e.data).then(sweep)) });
+async function keep({keep, files, waits}) {
+  const c = await caches.open(CACHE), core = CORE.map(full);
+  /* while an older worker is in charge nobody renews the page here */
+  if (waits) await put(full(PAGE), await fetch(PAGE, {cache: "no-cache"}).catch(() => new Response("")));
+  /* one file that cannot be fetched must not keep the others out */
+  await Promise.all([...new Set([...core, ...keep.map(full)])].map(async f => {
+    try { if (!skip(new URL(f)) && !await c.match(f)) await put(f, await fetch(f)) } catch (x) {}
+  }));
+  if (!Array.isArray(files) || !files.length) return;
+  const now = new Set([...core, ...files.map(full)]);
+  for (const q of await c.keys()) if (fixed(new URL(q.url)) && !now.has(q.url)) await c.delete(q);
+}
+
+/* the page; invitations and other endings of the address all share one copy. A page that a filter put in its place is not kept. */
+let waiting = null;
+async function open(e) {
+  const old = await has(full(PAGE)), stop = new AbortController();
+  /* an older request without an answer would hold up this one (browsers ask for one address once at a time) */
+  waiting?.abort();
+  waiting = old ? stop : null;
+  const net = fetch(PAGE, {cache: "no-cache", redirect: "manual", signal: stop.signal}).then(r => {
+      /* the site has moved: the browser follows by itself, with the whole address */
+      if (r.type === "opaqueredirect") return fetch(e.request);
+      if (!r.ok && old) throw 0;
+      e.waitUntil(put(full(PAGE), r.clone()));
+      return r;
+    });
+  if (!old) return net;
+  e.waitUntil(net.catch(() => {}));
+  return Promise.race([net, new Promise(r => setTimeout(r, WAIT, old))]).catch(() => old);
+}
+async function file(e, u) {
+  const old = await has(e.request);
+  if (old && fixed(u)) return old;
+  const net = fetch(e.request).then(r => { e.waitUntil(put(e.request, r.clone())); return r });
+  if (!old) return net;
+  e.waitUntil(net.catch(() => {}));
+  return old;
+}
+self.addEventListener("fetch", e => {
+  const u = new URL(e.request.url);
+  if (e.request.method !== "GET" || skip(u)) return;
+  if (e.request.mode !== "navigate") return e.respondWith(file(e, u));
+  if (u.href.split(/[?#]/)[0] === HOME || u.pathname.endsWith("/index.html")) e.respondWith(open(e));
+});

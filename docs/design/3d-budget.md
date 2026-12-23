@@ -47,6 +47,9 @@ No single .glb over 1.5 MB. A line with `*` is the sum of the files it matches.
 | `assets/skins/*.png` | 240 | in the closet, one by one |
 | `places/s/*.webp` | 160 | lists of rooms, only the cards in view |
 | `places/*.webp` | 470 | the big room card, one at a time |
+| `assets/fonts/zen-maru-*.woff2` | 5700 | letters: three files at once (160 kB), then only the pieces a page needs |
+| `assets/fonts/zen-maru.css` | 62 | which piece holds which letters |
+| `assets/fonts/OFL.txt` | 5 | never in the app (licence) |
 | `assets/icon-*.png` | 145 | app icon |
 | `assets/og.jpg` | 165 | link previews, never in the app |
 

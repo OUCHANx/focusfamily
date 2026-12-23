@@ -18,7 +18,7 @@ const b = await T.launch(), {default: sharp} = await import("sharp");
 let bad = 0;
 for (const [name, [fail, must, never]] of Object.entries(CASES)) {
 	const asked = [], srv = await T.serve(path.resolve(HERE, ".."), {block: u => { const f = u.split("/").pop(); if (f.endsWith(".glb")) asked.push(f); return fail.includes(f); }});
-	const ctx = await b.newContext({viewport: {width: 1000, height: 700}, locale: "ja-JP", serviceWorkers: "block"}), problems = [];
+	const ctx = await b.newContext({viewport: {width: 1000, height: 700}, locale: "ja-JP", serviceWorkers: "block", bypassCSP: true /* serve() writes into the page */}), problems = [];
 	await T.cacheNet(ctx);
 	await ctx.addInitScript(T.freezeInit, {scene: "town", look: {hair: 0, hc: 0, skin: 0}, sessions: true});
 	const p = await ctx.newPage(); p.on("pageerror", e => problems.push("error: " + e.message));

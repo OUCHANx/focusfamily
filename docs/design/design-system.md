@@ -38,7 +38,7 @@ All tokens live in `:root` at the top of `index.html`. Use the token, never a ra
 | `--fs-7` | 34 | key numbers |
 | timer | clamp(52px, 9vw, 76px) | the focus clock only |
 
-- Family: Zen Maru Gothic (500 body, 700 emphasis, 900 numbers). Fallback: Hiragino Maru Gothic ProN, sans-serif.
+- Family: Zen Maru Gothic (500 body, 700 emphasis, 900 numbers). Fallback: Hiragino Maru Gothic ProN, sans-serif. The files are our own (`assets/fonts/`, made by `tools/fonts.py`); no other weight exists.
 - Line height: `--lh-tight` 1.25 (headings, numbers), `--lh-body` 1.6 (paragraphs), 1.3 for buttons and tags.
 - Letter spacing: 0 for Japanese body; `.02em` allowed on large numbers only. No tracked labels.
 - Numbers that change: `font-variant-numeric: tabular-nums`.
@@ -71,6 +71,7 @@ Glow (`0 0 Npx` coloured) only on things that are lights: lights in the 3D world
 | `--z-panel` | 8 | building card, places panel |
 | `--z-toast` | 9 | toast |
 | `--z-travel` | 20 | travel / loading screen |
+| `--z-alert` | 30 | the line that stays while something could not be saved (`.keepline`) |
 | `--z-sleep` | 50 | sleep screen |
 Native `<dialog>` uses the top layer and needs no z-index.
 

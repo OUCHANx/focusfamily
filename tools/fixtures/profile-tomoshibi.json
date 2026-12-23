@@ -1,0 +1,68 @@
+{
+	"about": "The oldest profile: saved under the first name of the app, no My Home, a free length stored as the letter c.",
+	"prefix": "tomoshibi.v1.",
+	"keys": {
+		"prefs": {
+			"lang": "ja",
+			"nick": "そら",
+			"color": "#3f7cac",
+			"lp": false,
+			"react": true,
+			"dim": true,
+			"seat": -1,
+			"solo": false,
+			"id": "old1234old5678",
+			"subjects": [
+				{
+					"id": "a",
+					"name": "英語",
+					"cat": "lang",
+					"goal": 60
+				}
+			],
+			"exams": [],
+			"curSubj": "a"
+		},
+		"sessions": [
+			{
+				"id": "o0",
+				"start": "@-3d21h",
+				"end": "@-3d22h",
+				"min": 25,
+				"subj": "a",
+				"subjName": "英語",
+				"cat": "lang",
+				"memo": "",
+				"mode": 25,
+				"pauses": 0,
+				"pausedMin": 0,
+				"leaves": 0,
+				"seat": 4,
+				"map": "grand"
+			},
+			{
+				"id": "o1",
+				"start": "@-2d21h",
+				"end": "@-2d22h",
+				"min": 50,
+				"subj": "a",
+				"subjName": "数学",
+				"cat": "sci",
+				"memo": "",
+				"mode": 25,
+				"pauses": 0,
+				"pausedMin": 0,
+				"leaves": 0,
+				"seat": 4,
+				"map": "grand"
+			}
+		],
+		"timer": {
+			"phase": "idle",
+			"mode": "c",
+			"custom": 70,
+			"subj": "a",
+			"memo": ""
+		}
+	}
+}

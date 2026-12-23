@@ -232,7 +232,7 @@ await part("e", async () => {
 await part("f", async () => {
 	const S2 = serve('window.FOCUSFAMILY_CONFIG={supabaseUrl:"http://offline.invalid",supabaseKey:"test"};');
 	const v = await visitor(b, 390, 844);
-	await v.ctx.route("https://cdn.jsdelivr.net/npm/@supabase/**", r =>
+	await v.ctx.route("**/vendor/supabase-js-*/**", r =>
 		r.fulfill({
 			contentType: "text/javascript",
 			headers: {"access-control-allow-origin": "*"},

@@ -49,7 +49,7 @@ if (all || what === "visit" || what === "scenes") {
 		await p.waitForFunction(() => !document.getElementById("loading") && document.querySelector("#stage canvas"), null, {timeout: 120000});
 		await new Promise(r => setTimeout(r, 1500));
 		if (process.env.LIST) console.log(got.map(x => x.join(" ")).join("\n"));
-		const show = () => { const m = {}; for (const [u, s] of got) { const k = u.endsWith(".glb") ? "3D files" : /^\/(index.html)?$/.test(u) ? "page" : u.startsWith("/") ? "own pictures and scripts" : u.includes("jsdelivr") ? "three.js" : "fonts"; m[k] = (m[k] || 0) + s; } return Object.entries(m).map(([k, v]) => `${k} ${n(v / 1000)}`).join(", ") + ` kB, ${got.length} requests`; };
+		const show = () => { const m = {}; for (const [u, s] of got) { const k = u.endsWith(".glb") ? "3D files" : /^\/(index.html)?$/.test(u) ? "page" : /three/.test(u) ? "three.js" : /fonts/.test(u) ? "letters" : /supabase/.test(u) ? "server client" : "own pictures and scripts"; m[k] = (m[k] || 0) + s; } return Object.entries(m).map(([k, v]) => `${k} ${n(v / 1000)}`).join(", ") + ` kB, ${got.length} requests`; };
 		line("first visit: town", sum(), "kB"); console.log("      " + show());
 		const twice = seen.filter((u, i, a) => /\.(glb|js)$/.test(u) && a.indexOf(u) !== i); if (twice.length) { bad++; console.log("OVER  loaded twice: " + twice.join(", ")); }
 		for (const old of ["chars.glb", "town.glb"]) if (got.some(x => x[0].endsWith("/" + old))) { bad++; console.log("OVER  the fallback " + old + " was loaded although nothing failed"); }

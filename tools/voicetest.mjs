@@ -66,7 +66,7 @@ rpc:async(n,a)=>{log.push([n,a]);return ans(n==="join_room"?a.p_map+"-1":n==="cl
 const open = async (data, w = 390, h = 844, o = {}) => {
 	const v = await visitor(b, w, h, {init: save, arg: {prefs: data, sessions: DONE}, sw: "block", ...o});
 	if (o.net)
-		await v.ctx.route("https://cdn.jsdelivr.net/npm/@supabase/**", r =>
+		await v.ctx.route("**/vendor/supabase-js-*/**", r =>
 			r.fulfill({contentType: "text/javascript", headers: {"access-control-allow-origin": "*"}, body: LIB})
 		);
 	if (o.pre) await v.ctx.addInitScript(o.pre);

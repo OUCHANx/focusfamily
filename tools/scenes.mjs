@@ -94,7 +94,7 @@ export function freezeInit({scene, look, looks, sessions}) {
 }
 export async function shoot(b, url, scene, out) {
 	const [kind, n] = scene.split("-"), phone = kind === "cc" || kind === "cl";
-	const ctx = await b.newContext({viewport: phone ? {width: 390, height: 844} : {width: 1280, height: 800}, locale: "ja-JP", timezoneId: "Asia/Tokyo", serviceWorkers: "block", deviceScaleFactor: phone ? 2 : 1});
+	const ctx = await b.newContext({viewport: phone ? {width: 390, height: 844} : {width: 1280, height: 800}, locale: "ja-JP", timezoneId: "Asia/Tokyo", serviceWorkers: "block", bypassCSP: true /* serve() writes into the page, so its fingerprint is no longer right */, deviceScaleFactor: phone ? 2 : 1});
 	await cacheNet(ctx);
 	const L = phone ? LOOKS[+n] : LOOKS[0];
 	await ctx.addInitScript(freezeInit, {scene, look: L.preset ? AVM.applyPreset(AVM.normalize({hair: 0, hc: 0, skin: 0}), L.preset) : L, sessions: true});

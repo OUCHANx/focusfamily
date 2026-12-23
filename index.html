@@ -15697,12 +15697,12 @@ const GRADE = {
 		land: [0.45, 0.62, 1.05],
 		things: [0.75, 0.82, 1],
 		sea: ["#16294a", "#081426", "#ffd696", 1],
-		water: [0.4, 0.5, 0.65],
+		water: [0.62, 0.66, 0.58],
 		lamp: 1,
 		win: 1,
 		stars: 1,
 		cloud: ["#6f86c4", 0.25],
-		orb: ["#fff1cf", 1.9, 0.6, 5.7, 16, 1],
+		orb: ["#fff1cf", 1.5, 0.6, 6, 16.7, 1],
 		hills: ["#1c2542", "#121c1c"],
 		pane: 1.15,
 		paper: ["#93a2ca", 0.8],
@@ -16411,6 +16411,19 @@ void main(){vec3 d=normalize(vD);float y=d.y;
 				camera.position.z
 			);
 			su.uP.value = Math.max(1, renderer.getPixelRatio());
+		};
+		/* where the sun or the moon stands on the screen, and its radius there (points) */
+		Map3D.orb = () => {
+			const v = u.uD.value.clone().multiplyScalar(R).add(g.position).project(camera),
+				e = renderer.domElement.getBoundingClientRect();
+			return v.z > 1
+				? null
+				: [
+						e.left + ((v.x + 1) / 2) * e.width,
+						e.top + ((1 - v.y) / 2) * e.height,
+						((e.height / 2) * Math.tan((u.uQ.value.x * Math.PI) / 180)) /
+							Math.tan((camera.fov * Math.PI) / 360)
+					];
 		};
 		return g;
 	};
@@ -22922,7 +22935,16 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 	}
 
 	function greenRoom() {
-		scene.background = new THREE.Color("#0c1a1a");
+		/* walls and roof are glass: outside is the open sky over low hills */
+		scene.background = new THREE.Color();
+		scene.fog = new THREE.Fog("#000", 30, 130);
+		byHour(q => {
+			scene.background.set(q.fog);
+			scene.fog.color.set(q.fog);
+		});
+		camera.far = 420;
+		camera.updateProjectionMatrix();
+		skyDome(0.12, 10, 0.05);
 		controls.minDistance = 5;
 		controls.maxDistance = 32;
 		roomLight("#d8ffe0", "#1a2a1a", HQ ? 0.7 : 1);
@@ -22991,10 +23013,26 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			p.rotation.x = -Math.PI / 2 + s * 0.33;
 			p.material.side = THREE.DoubleSide;
 		}
-		const sky = skyPane(skyTex("hills", 512, 256, 1, 1.5), 0.85);
-		sky.side = THREE.DoubleSide;
-		const bg = mesh(new THREE.PlaneGeometry(60, 20), sky, 0, 6, -20);
-		bg.userData.noCast = 1;
+		const hill = M("#4f8a48", {roughness: 1});
+		tone(hill, "land");
+		/* the lawn the house stands on, and the hills around it */
+		const lawn = mesh(new THREE.CircleGeometry(200, 40), hill, 0, -0.35, 0);
+		lawn.rotation.x = -Math.PI / 2;
+		lawn.userData.noCast = 1;
+		for (let k = 0; k < 14; k++) {
+			const a = (k / 14) * Math.PI * 2,
+				r = 62 + ((k * 5) % 7) * 4,
+				h = mesh(
+					new THREE.SphereGeometry(1, 20, 6, 0, Math.PI * 2, 0, Math.PI / 2),
+					hill,
+					Math.sin(a) * r,
+					-3,
+					Math.cos(a) * r
+				);
+			h.scale.set(24, 7 + ((k * 3) % 5) * 1.6, 20);
+			h.rotation.y = a;
+			h.userData.noCast = 1;
+		}
 		const wood = WM("#9a6a3e", "#4a2a14", {roughness: 0.5}),
 			leg = M("#f0f2f0");
 		for (const tz of [-3, 0.7, 4.4]) table(0, tz, 7.6, 0.95, wood, leg);

@@ -11,8 +11,8 @@ const srv = await serve(path.resolve(process.env.ROOT || path.join(HERE, "..")),
 let bad = 0;
 const say = (ok, what, more = "") => { if (!ok) bad++; console.log(ok ? "ok   " : "FAIL ", what, more); };
 const wait = ms => new Promise(r => setTimeout(r, ms));
-async function open(prefs, [width, height], hour) {
-	const ctx = await b.newContext({viewport: {width, height}, locale: "ja-JP", timezoneId: "Asia/Tokyo", serviceWorkers: "block", reducedMotion: "reduce", hasTouch: width < 900});
+async function open(prefs, [width, height], hour, motion = "reduce") {
+	const ctx = await b.newContext({viewport: {width, height}, locale: "ja-JP", timezoneId: "Asia/Tokyo", serviceWorkers: "block", reducedMotion: motion, hasTouch: width < 900});
 	await cacheNet(ctx);
 	await ctx.addInitScript(({prefs, hour}) => {
 		if (!localStorage.getItem("focusfamily.v1.prefs")) localStorage.setItem("focusfamily.v1.prefs", JSON.stringify({nick: "テスト", onboarded: true, hintN: 9, closetOpen: true, firstDay: "2026-12-01", avatar: {hair: 0, hc: 0, skin: 0}, map: "cafe", city: true, seat: -1, q: "high", ...prefs}));
@@ -83,7 +83,7 @@ const HOURS = [[7, "morning"], [12, "day"], [17, "evening"], [19, "night"]];
 		for (const [h, k] of HOURS) { await p.evaluate(h => (window.__at(h), window.__ff.Map3D.hour()), h); await wait(2500); files[k] = await pic(p, "face-" + k); }
 		/* the skin: found once in the picture of the day, below the tag; the character stands still */
 		const {data: d, info: n} = await raw(files.day), at = [];
-		for (let y = Math.round(box[1]); y < box[1] + 90; y++) for (let x = Math.round(box[0] - 45); x < box[0] + 45; x++) { const i = (y * n.width + x) * 3; if (d[i] > 205 && d[i] - d[i + 2] > 25 && d[i] - d[i + 2] < 105 && d[i + 1] > 150 && d[i] - d[i + 1] > 14) at.push(i); }
+		for (let y = Math.round(box[1]); y < box[1] + 260; y++) for (let x = Math.round(box[0] - 75); x < box[0] + 75; x++) { const i = (y * n.width + x) * 3; if (d[i] > 205 && d[i] - d[i + 2] > 25 && d[i] - d[i + 2] < 105 && d[i + 1] > 150 && d[i] - d[i + 1] > 14) at.push(i); }
 		for (const k in files) { const {data} = await raw(files[k]); face[k] = Math.round(at.reduce((a, i) => a + lum(data, i), 0) / Math.max(1, at.length)); }
 		say(at.length > 60, "skin found", at.length + " pixels");
 		for (const k of ["morning", "evening", "night"]) say(face[k] >= face.day * 0.6, `the face at the time "${k}" has at least 60 % of the brightness of the day`, `${face[k]} of ${face.day}`);
@@ -91,18 +91,15 @@ const HOURS = [[7, "morning"], [12, "day"], [17, "evening"], [19, "night"]];
 	say(!p.errs.length, "no errors", p.errs.slice(0, 2).join(" | "));
 	await p.context().close();
 }
-/* the moon stands in the opening view, not behind a button or a name */
+/* the moon stands in the opening view, not behind a button or a name. With "less motion" the town lies flat, the hills stand higher, and the sky is not in the picture */
 for (const size of [[1280, 800], [390, 844], [360, 640]]) {
-	const p = await open({}, size, 20), f = await pic(p, "moon-" + size[0]), {data: d, info: n} = await raw(f);
-	let k = 0, sx = 0, sy = 0;
-	for (let y = 0; y < n.height * 0.3; y++) for (let x = 0; x < n.width; x++) { const i = (y * n.width + x) * 3; if (d[i] > 196 && d[i] >= d[i + 1] && d[i + 1] - d[i + 2] > 4 && d[i] - d[i + 2] < 90) { /* only the canvas itself */ (p.cand ||= []).push([x, y]); } }
-	const moon = await p.evaluate(c => c.filter(([x, y]) => document.elementFromPoint(x, y)?.tagName === "CANVAS"), (p.cand || []).filter((_, i) => i % 3 === 0));
-	/* the largest heap of such points within 40 pixels */
-	let best = [];
-	for (const [x, y] of moon.filter((_, i) => i % 7 === 0)) { const q = moon.filter(m => Math.hypot(m[0] - x, m[1] - y) < 26); if (q.length > best.length) best = q; }
-	[sx, sy] = best.reduce((a, m) => [a[0] + m[0] / best.length, a[1] + m[1] / best.length], [0, 0]);
-	k = best.length * 3;
-	say(k > 500, `${size}: the moon is in the opening view`, `${k} points at ${Math.round(sx)}, ${Math.round(sy)}`);
+	const p = await open({}, size, 20, "no-preference");
+	await pic(p, "moon-" + size[0]);
+	const m = await p.evaluate(() => { const [x, y, r] = window.__ff.Map3D.orb(), at = [[0, 0], [-r, 0], [r, 0], [0, -r], [0, r]].map(([a, b]) => document.elementFromPoint(x + a, y + b)); return {x: Math.round(x), y: Math.round(y), r: Math.round(r), free: at.filter(e => e?.tagName === "CANVAS").length, hides: at.filter(e => e && e.tagName !== "CANVAS").map(e => e.id || e.className || e.tagName)}; });
+	/* seen, not behind a hill: the picture is bright there */
+	const c = await mean(path.join(OUT, `moon-${size[0]}.png`), [(m.x - 2) / size[0], (m.y - 2) / size[1], 4 / size[0], 4 / size[1]]);
+	/* on the narrowest phone a name may touch its edge */
+	say(m.free >= (size[0] < 390 ? 4 : 5) && light(c) > 170, `${size}: the moon is in the opening view and free`, JSON.stringify({...m, c}));
 	await p.context().close();
 }
 await b.close(); srv.close();

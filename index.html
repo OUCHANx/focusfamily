@@ -12872,6 +12872,8 @@ const Chat = {
 	/* the answer of a call to the server: lines, and with the panel open the readers of written words. at: when the question was asked */
 	take(rows, scope, at = 0) {
 		if (at < this.from) return;
+		if (!Presence.old && this.srv !== "new")
+			store.set("chatsrv", (this.srv = "new")); /* schema12.sql needs schema11.sql */
 		if (scope) this.setScope(scope);
 		else if (Presence.old && this.open && this.usable()) this.askOld();
 		if (rows && this.anew) {

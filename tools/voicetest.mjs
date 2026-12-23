@@ -128,7 +128,7 @@ await part("a", async () => {
 	await v.until(() => window.__rpc?.some(x => x[0] === "my_profile"), null, 40000, "online");
 	ok("a: no chip while connected", !(await seen(v, "#netChip")));
 	await v.p.evaluate(() => (window.__down = true));
-	await v.until(() => !document.querySelector("#netChip").hidden, null, 60000, "the chip after two requests without an answer");
+	await v.until(() => !document.querySelector("#netChip").hidden, null, 80000, "the chip after two requests without an answer (the town asks once a minute)");
 	await wait(400);
 	await shot(v, "net-chip-320");
 	const box = await v.p.evaluate(() => ["#netChip", "#wallet", "#placeChip", "#b-spk", "#b-friends"].map(s => document.querySelector(s)).filter(e => e?.getClientRects().length).map(e => { const r = e.getBoundingClientRect(); return {id: e.id, x: r.x, y: r.y, w: r.width, h: r.height}; }));

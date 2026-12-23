@@ -471,6 +471,10 @@ dialog.cc canvas.ccp3{width:100%;height:auto;aspect-ratio:400/480;display:block}
 .stage .reward .x{position:absolute;right:var(--space-2);top:var(--space-2);z-index:3;width:var(--hit);height:var(--hit);border-radius:50%;background:var(--card);color:var(--ink);border:2px solid var(--edge);box-shadow:0 2px 0 var(--ledge);font:inherit;cursor:pointer}
 .vh{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .btn.armed{border-color:var(--danger);color:var(--danger)}
+dialog.away{width:min(440px,calc(100vw - 24px))}
+dialog.away p{margin:var(--space-2) 0 0;line-height:1.7}
+.awayActs{display:grid;gap:var(--space-2);margin-top:var(--space-4)}
+.awayActs .btn{width:100%;min-height:var(--space-7)}
 .reward .rwhy{margin:var(--space-2) 0 0;font-size:var(--fs-2);line-height:1.5;color:var(--ink)}
 .reward.next{padding-top:var(--space-6)}.reward .rq{margin:0;font-size:var(--fs-5);font-weight:900}.reward.next .rt{margin-top:var(--space-1)}
 .reward .rlink{margin-top:var(--space-2);background:none;border:0;color:var(--soft);font:inherit;font-size:var(--fs-2);text-decoration:underline;cursor:pointer;min-height:var(--hit)}
@@ -1038,6 +1042,7 @@ dialog.shopd[open]{height:min(720px,calc(100dvh - var(--bar-gap) - 24px))}
  <div class="acts"><button type="button" class="btn" id="bookPrev" data-i="bookPrev">もどる</button><button type="button" class="btn main" id="bookNext"></button></div></dialog>
 <dialog class="sheet" id="quests"><div class="sh"><h2 data-i="qTitle">ともるのクエスト帳</h2><button type="button" class="close" aria-label="閉じる">✕</button></div><div id="qBody"></div></dialog>
 <dialog class="sheet" id="cal"><div class="sh"><h2 data-i="calTitle">カレンダー</h2><button type="button" class="close" aria-label="閉じる">✕</button></div><div class="calhead"><button type="button" class="btn" id="calPrev">‹</button><b id="calMon"></b><button type="button" class="btn" id="calNext">›</button></div><p class="calsum" id="calSum"></p><div class="calgrid" id="calGrid"></div></dialog>
+<dialog class="sheet away" id="away" aria-labelledby="awayT"><div class="sh"><h2 id="awayT"></h2></div><p id="awayP"></p><div class="awayActs"><button type="button" class="btn main" id="awayYes"></button><button type="button" class="btn" id="awayNo"></button></div></dialog>
 <dialog id="fb" aria-labelledby="fbT">
  <form method="dialog" id="fbForm">
   <h2 id="fbT" data-i="fbTitle">Focusfamilyの感想</h2>
@@ -1279,8 +1284,9 @@ const track=(name,props={})=>{if(!P.ana)return;const q=store.get("evq",[]);if(q.
 const PAUSE_MAX=5*60e3,PAUSE_EVERY=25*60e3,MAX_WATCH=4*60,STALE=10*60e3;
 let S=Object.assign({phase:"idle",mode:25,custom:40,subj:"",memo:""},store.get("timer",{}));if(S.mode==="c")S.mode=Math.max(5,Math.min(180,+S.custom||25));
 let setupOpen=false;
+let askHold=false;   /* the start-up question "were you studying?" is open: the session neither runs nor ends nor refreshes its heartbeat until it is answered */
 let endArm=0,endAt=0,endReset=()=>{};   /* おわる two-step state (see b-end) */
-const saveS=()=>{if(S.phase!=="idle")S.hb=now();store.set("timer",S)};
+const saveS=()=>{if(S.phase!=="idle"&&!askHold)S.hb=now();store.set("timer",S)};
 const focusMs=()=>S.acc+(S.phase==="focus"?now()-S.seg:0);
 const target=()=>S.mode==="c"?Math.max(5,Math.min(180,+S.custom||25)):S.mode;
 const pausesLeft=()=>Math.floor(focusMs()/PAUSE_EVERY)+1-S.pauses;
@@ -1294,7 +1300,7 @@ function start(mk,mv){
   $("reward").hidden=true;const sj=curSubj();P.curSubj=sj.id;saveP();
   S={phase:"focus",mode:S.mode,custom:S.custom,subj:sj.id,subjName:sj.name,cat:sj.cat,memo:$("memo").value.trim().slice(0,40),start:now(),acc:0,seg:now(),pauses:0,pausedMs:0,leaves:0};
   saveS();msg(mk||"m_start",mv);changed();Map3D.glowUp?.(P.seat);track("start",{mode:String(S.mode),min:S.mode?target():0,cat:S.cat})}
-function pause(){if(S.phase!=="focus"||pausesLeft()<1)return;S.acc+=now()-S.seg;S.phase="paused";S.pauseAt=now();S.pauses++;saveS();msg("m_pause");changed();track("pause",{n:S.pauses})}
+function pause(){if(S.phase!=="focus"||pausesLeft()<1||askHold)return;S.acc+=now()-S.seg;S.phase="paused";S.pauseAt=now();S.pauses++;saveS();msg("m_pause");changed();track("pause",{n:S.pauses})}
 function resume(){const a=now();S.pausedMs+=a-S.pauseAt;S.phase="focus";S.seg=a;saveS();$("msg").textContent="";changed()}
 /* a message that must not be missed (the session ended by itself while the student may not have been looking): shown now if the page is visible, and once more at the student's first touch or return */
 let sayAgain=null;
@@ -1320,7 +1326,7 @@ function finish(complete,o={}){
   const cap=(S.mode?target():MAX_WATCH)*60e3,m=Math.floor(Math.min(S.acc+Math.max(0,at-S.seg),cap)/60e3);
   if(m>=1&&!S.strictFail){const boost=Math.min(S.fm||0,m),gain=m+boost+(complete?10:0),sn=S.subjName;lastBoost=boost;MC.akari+=gain;saveMC();renderAkari();setTimeout(()=>showReward(m,gain,sn,o.note),300)}
   if(m>=1)record({id:S.start.toString(36),start:S.start,end:at,min:m,subj:S.subj,subjName:S.subjName,cat:S.cat,memo:S.memo,mode:S.mode,pauses:S.pauses,pausedMin:Math.round(S.pausedMs/60e3),leaves:S.leaves,seat:P.mine?-1:P.seat,map:P.mine?"my":P.map});
-  if(complete){const b=target()>=50?10:5;S={phase:"break",mode:S.mode,custom:S.custom,subj:S.subj,memo:S.memo,breakEnd:now()+b*60e3};msg("m_break",{m,n:b})}
+  if(complete){const b=target()>=50?10:5;S={phase:"break",mode:S.mode,custom:S.custom,subj:S.subj,memo:S.memo,breakEnd:at+b*60e3};msg("m_break",{m,n:b})}
   else{S={phase:"idle",mode:S.mode,custom:S.custom,subj:S.subj,memo:S.memo};const say=o.say?o.say(m):[m>=1?"m_done":"m_short",{m}];if(say)msg(...say)}
   setupOpen=false;saveS();if(m>=1)Map3D.celebrate?.(P.seat);changed();if(curView==="log")renderLog();track("finish",{min:m,complete:!!complete});renderAsk();
   if(complete||o.sig)endSignal("focus",m);return m;
@@ -1374,6 +1380,7 @@ function recordBlock(b,st,en,partial){const m=Math.floor(Math.min(en-st,b.min*60
   record({id:st.toString(36)+"e",start:st,end:en,min:m,subj:sj?.id||"",subjName:name,cat:sj?.cat||b.cat,memo:b.name?t("own_"+S.kind):t(b.k),mode:"exam",pauses:0,pausedMin:0,leaves:S.leaves,seat:P.seat,exam:1});Map3D.celebrate?.(P.seat)}
 function stopExam(){const b=S.blocks[S.i];if(b)recordBlock(b,S.bStart,now());examCard();S={phase:"idle",mode:S.mode,custom:S.custom,subj:S.subj,memo:S.memo};saveS();msg("m_examStop");changed();track("exam_end",{done:false})}
 function check(){
+  if(askHold)return;
   if(S.phase==="focus"&&P.strict&&S.hiddenAt&&now()-S.hiddenAt>15e3){if(!document.hidden)strictEnd();return}   /* strict mode: nothing counts after leaving; said once when the student is back */
   if(S.phase==="paused"&&now()-S.pauseAt>=PAUSE_MAX)pauseOver();
   if(S.phase==="focus"&&S.mode&&focusMs()>=target()*60e3)finish(true);
@@ -1404,7 +1411,7 @@ const myPhase=()=>S.phase==="exam"?(S.blocks[S.i]?.brk?"break":"focus"):S.phase=
 /* keep the screen awake while a focus or exam block runs (setting, on by default; always in strict mode, where a screen that locks would end the session). Let go on pause, break and end; taken again when the page is visible again. Browsers without it: nothing happens. */
 Object.assign(I18N.ja,{awakeL:"集中中は画面をつけたままにする",awakeN:"画面を暗くする設定がオンなら、つけたままでも電池はあまりへりません。"});
 const Awake=(()=>{let lock=null,busy=false,relAt=0,failAt=0;
-  const can="wakeLock" in navigator,want=()=>!document.hidden&&myPhase()==="focus"&&(P.awake!==false||!!P.strict);
+  const can="wakeLock" in navigator,want=()=>!document.hidden&&!askHold&&myPhase()==="focus"&&(P.awake!==false||!!P.strict);
   async function sync(){if(!can)return;
     if(!want()){if(lock){const l=lock;lock=null;l.release().catch(()=>{})}return}
     if(lock||busy||Date.now()-failAt<30e3)return;busy=true;
@@ -1466,7 +1473,7 @@ document.addEventListener("visibilitychange",()=>{
 });
 /* dim screen after 60 s untouched while focusing (OLED black saves power) */
 let idleT=0;
-function wake(){$("sleep").hidden=true;clearTimeout(idleT);idleT=setTimeout(()=>{if(P.dim&&myPhase()==="focus"&&!document.hidden)$("sleep").hidden=false},60e3)}
+function wake(){$("sleep").hidden=true;clearTimeout(idleT);idleT=setTimeout(()=>{if(P.dim&&myPhase()==="focus"&&!document.hidden&&!askHold)$("sleep").hidden=false},60e3)}
 for(const ev of["pointerdown","keydown","wheel"])addEventListener(ev,wake,{passive:true});
 $("sleep").addEventListener("click",wake);$("sleep").addEventListener("keydown",wake);
 
@@ -3810,8 +3817,24 @@ applyI18n();renderMaps();renderSubjSelect();Ambient.build();
 $("memo").value=S.memo||"";
 /* the page was closed or dropped while the student was away from it: strict mode ends the session at the moment of leaving; otherwise the mark is stale and goes */
 if(S.hiddenAt&&!document.hidden){if(P.strict&&S.phase==="focus"&&Date.now()-S.hiddenAt>15e3)strictEnd();else{S.hiddenAt=0;store.set("timer",S)}}
-/* crash recovery: if the last save is older than 10 minutes, close the session at that save */
-if(S.phase!=="idle"&&S.phase!=="break"&&S.hb&&Date.now()-S.hb>STALE){NOW=S.hb;check();if(S.phase==="exam")stopExam();else if(S.phase!=="idle"&&S.phase!=="break")finish(false);NOW=null;S={phase:"idle",mode:S.mode,custom:S.custom,subj:S.subj,memo:S.memo};saveS();msg("m_recover")}
+/* the page was gone for more than 10 minutes while a session ran (a phone that locks often drops the page). A paused session is ended by the pause limit as usual.
+   A focus session is not cut silently: the student is asked whether they kept studying while the screen was closed. Exam mode, strict mode and a gap of more than 12 hours close the session at its last save, as before. */
+Object.assign(I18N.ja,{awayT:"画面をとじているあいだも、勉強していましたか？",awayPEnd:"{n}分のタイマーの途中で画面がとじられ、そのあいだに時間になりました。記録がのこっているのは{d}分までです。",awayPMax:"測るだけモードの途中で画面がとじられ、上限の4時間をすぎました。記録がのこっているのは{d}分までです。",awayPRun:"集中の途中で画面がとじられました。記録がのこっているのは{d}分までです。",
+  awayFull:"さいごまで勉強した",awayQuit:"とちゅうでやめた",awayGo:"勉強していた、つづける",awayStop:"やめていた",m_awayGo:"つづきから数えます。"});
+const ASK_MAX=12*3600e3;
+function recoverAt(hb){NOW=hb;check();if(S.phase==="exam")stopExam();else if(S.phase!=="idle"&&S.phase!=="break")finish(false);NOW=null;S={phase:"idle",mode:S.mode,custom:S.custom,subj:S.subj,memo:S.memo};saveS();msg("m_recover")}
+function askAway(){askHold=true;const hb=S.hb,cap=(S.mode?target():MAX_WATCH)*60e3,planEnd=S.seg+cap-S.acc,passed=Date.now()>=planEnd,d=Math.floor(Math.min(S.acc+Math.max(0,hb-S.seg),cap)/60e3),dl=$("away");
+  $("awayT").textContent=t("awayT");$("awayP").textContent=t(passed?(S.mode?"awayPEnd":"awayPMax"):"awayPRun",{n:target(),d});
+  $("awayYes").textContent=t(passed?"awayFull":"awayGo");$("awayNo").textContent=t(passed?"awayQuit":"awayStop");
+  const answer=yes=>{askHold=false;dl.close();track("away_ask",{ans:yes?(passed?"full":"go"):(passed?"quit":"stop"),gapMin:Math.round((Date.now()-hb)/60e3),planned:S.mode?target():0,savedMin:d});
+    if(!yes)recoverAt(hb);
+    else if(passed){finish(!!S.mode,{at:planEnd});if(S.phase==="break"&&now()>=S.breakEnd){S={phase:"idle",mode:S.mode,custom:S.custom,subj:S.subj,memo:S.memo};saveS()}}   /* the full planned time; a break that is already over is not started */
+    else{saveS();msg("m_awayGo")}
+    changed();loop();wake()};
+  $("awayYes").onclick=()=>answer(true);$("awayNo").onclick=()=>answer(false);
+  dl.addEventListener("cancel",e=>e.preventDefault());   /* it has to be answered: Esc and Back do not close it */
+  dl.showModal()}
+if((S.phase==="focus"||S.phase==="exam")&&S.hb&&Date.now()-S.hb>STALE){if(S.phase==="focus"&&!P.strict&&Date.now()-S.hb<=ASK_MAX)askAway();else recoverAt(S.hb)}
 Presence.init();show();changed();loop();wake();renderOnb();renderAsk();if(!P.avatar)openCC();track("open",{lang:P.lang,w:innerWidth});
 build3D();
 </script>

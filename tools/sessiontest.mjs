@@ -13,6 +13,8 @@
    j  strict mode: leaving for more than 15 s ends the session with only the minutes before leaving, no あかり, no dim screen and one message; a short look away changes nothing; the timer does not complete while away
    k  pause limit: the paused timer shows the time left and the rule; after 5 minutes the session ends, recorded as it stood when the pause began, with its あかり, and one line says so (also when the student comes back later); a shorter pause still resumes
    l  exam / test modes: every block pays あかり like a session of its length (+10 when done to its end), block changes ring, the end shows one reward card with the sum and no dim screen; stopping early pays the minutes done
+   m  "were you studying?": a focus session whose page was gone for more than 10 minutes is not cut silently: a card asks; さいごまで勉強した records the planned minutes, とちゅうでやめた / やめていた the saved ones,
+      勉強していた、つづける goes on with the wall clock; no card after 12 hours, in exam mode, in strict mode or for a paused session; the answer is sent as a usage event
    (h-n use stand-ins for sound, vibration, notifications, the screen wake lock and a hidden page: see STUB) */
 import {chromium} from 'playwright-core';import http from 'http';import fs from 'fs';import path from 'path';import {fileURLToPath} from 'url';
 const ROOT=process.env.ROOT||path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),OUT=process.argv[2]||path.join(ROOT,'tools','shots','session');fs.mkdirSync(OUT,{recursive:true});
@@ -32,6 +34,7 @@ async function open(prefs={},opt={}){
     localStorage.setItem('focusfamily.v1.sessions',JSON.stringify([{id:'s0',start:now-864e5-36e5,end:now-864e5,min:30,subj:'',subjName:'英語',cat:'lang',memo:'',mode:25,pauses:0,pausedMin:0,leaves:0,seat:3,map:'grand'}]))},prefs);
   if(fix)await ctx.addInitScript(f=>{if(!/^http/.test(location.protocol)||sessionStorage.getItem('fixed'))return;sessionStorage.setItem('fixed','1');const now=Date.now();
     for(const [k,v] of Object.entries(f)){if(k==='timer')for(const x of ['start','seg','hb','pauseAt','hiddenAt','bStart','breakEnd'])if(typeof v[x]==='number')v[x]+=now;localStorage.setItem('focusfamily.v1.'+k,JSON.stringify(v))}},fix);
+  await ctx.addInitScript(()=>{if(!/^http/.test(location.protocol))return;const r=sessionStorage.getItem('refix');if(r){sessionStorage.removeItem('refix');localStorage.setItem('focusfamily.v1.timer',r)}});
   if(stub)await ctx.addInitScript(STUB,stub===true?{}:stub);
   const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message+' @ '+String(e.stack).split('\n').slice(1,3).join(' / ').slice(0,200)));p.on('dialog',d=>{errs.push('browser dialog: '+d.message());d.accept()});
   if(opt.clock)await p.clock.install();
@@ -253,4 +256,44 @@ if(on('l')){{const {ctx,p,errs}=await open({...QUIET,dim:true},{clock:true,stub:
   const a0=await akari(p),n0=(await st(p)).n;await ff(p,4);await unfold(p);ok('l: 本番モードをやめる can be tapped',await tap(p,'#b-exitExam'));await W(900);const s=await st(p),a1=await akari(p);
   ok('l: stopped after 4 minutes: 4 minutes recorded, 4 あかり, reward card',s.phase==='idle'&&s.n===n0+1&&s.lastMin===4&&a1===a0+4&&s.reward&&/4\s*分/.test(s.rewardTxt),JSON.stringify({s,d:a1-a0}));
   ok('l: stop: no script errors',!errs.length,errs.join(' | '));await ctx.close()}}
+/* saved-state fixtures: times are minutes relative to now. FOCUS(50,60,2) = a 50 min timer started 60 min ago whose last heartbeat is 2 min after its start */
+const MIN=60e3,FOCUS=(mode,ago,saved,x={})=>({phase:'focus',mode,custom:40,subj:'',subjName:'英語',cat:'lang',memo:'',start:-ago*MIN,acc:0,seg:-ago*MIN,pauses:0,pausedMs:0,leaves:0,hb:(saved-ago)*MIN,...x});
+const refix=async(p,timer,prefs)=>{await p.evaluate(([tm,pr])=>{const now=Date.now();for(const k of ['start','seg','hb','pauseAt','hiddenAt','bStart','breakEnd'])if(typeof tm[k]==='number')tm[k]+=now;sessionStorage.setItem('refix',JSON.stringify(tm));   /* put in place by the init script of open() on the next load, after the leaving page has saved its own state */
+    if(pr)localStorage.setItem('focusfamily.v1.prefs',JSON.stringify(Object.assign(JSON.parse(localStorage.getItem('focusfamily.v1.prefs')),pr)))},[timer,prefs||null]);
+  await p.reload();await p.waitForFunction(()=>document.getElementById('loading')?.hidden!==false,null,{timeout:60e3}).catch(()=>{});await W(1800)};
+const away=p=>p.evaluate(()=>{const d=document.getElementById('away'),$=i=>document.getElementById(i),r=i=>{const b=$(i).getBoundingClientRect();return{h:Math.round(b.height),in:b.top>=0&&b.bottom<=innerHeight&&b.left>=0&&b.right<=innerWidth}},tm=JSON.parse(localStorage.getItem('focusfamily.v1.timer')||'{}');
+  return{open:!!d&&d.open,txt:d&&d.open?d.innerText.replace(/\s+/g,' '):'',yes:$('awayYes').textContent,no:$('awayNo').textContent,by:d&&d.open?r('awayYes'):null,bn:d&&d.open?r('awayNo'):null,hbAgo:Math.round((Date.now()-(tm.hb||0))/60e3),clock:$('clock').textContent}});
+const evs=p=>p.evaluate(()=>(JSON.parse(localStorage.getItem('focusfamily.v1.evq')||'[]')).filter(e=>e.name==='away_ask').map(e=>e.props));
+if(on('m')){const {ctx,p,errs}=await open({...QUIET,ana:true},{clock:true,stub:true,fix:{timer:FOCUS(50,60,2)},running:true,viewport:{width:390,height:664}});
+  let s=await st(p),d=await away(p);const n0=s.n,a0=await akari(p);
+  ok('m: 50 min timer, page gone at minute 2, back after 60: nothing is recorded silently and the card asks',d.open&&s.phase==='focus'&&/勉強していましたか/.test(d.txt)&&/50分/.test(d.txt)&&/2分まで/.test(d.txt),JSON.stringify({s,d}));
+  ok('m: the two answers are さいごまで勉強した / とちゅうでやめた, both at least 44 px high and on screen',d.yes==='さいごまで勉強した'&&d.no==='とちゅうでやめた'&&d.by.h>=44&&d.bn.h>=44&&d.by.in&&d.bn.in,JSON.stringify(d));
+  await p.screenshot({path:path.join(OUT,'away-ask-390x664.png')});
+  for(const [w,h] of [[320,568],[844,390]]){await p.setViewportSize({width:w,height:h});await W(900);const q=await away(p);ok(`m: ${w}x${h}: both answers are on screen`,q.open&&q.by.in&&q.bn.in,JSON.stringify(q));await p.screenshot({path:path.join(OUT,`away-ask-${w}x${h}.png`)})}
+  await p.setViewportSize({width:390,height:664});await W(600);
+  await p.keyboard.press('Escape');await W(400);await p.clock.fastForward(45e3);await W(600);d=await away(p);ok('m: Esc does not close it, and waiting does not refresh the heartbeat or end the session',d.open&&d.hbAgo>=58&&(await st(p)).n===n0,JSON.stringify(d));
+  await p.reload();await p.waitForFunction(()=>document.getElementById('loading')?.hidden!==false,null,{timeout:60e3}).catch(()=>{});await W(1800);d=await away(p);ok('m: closing the app without an answer: it asks again next time',d.open&&(await st(p)).n===n0,JSON.stringify(d));
+  ok('m: さいごまで勉強した can be tapped',await tap(p,'#awayYes'));await W(1200);s=await st(p);let a1=await akari(p);
+  ok('m: the full 50 minutes are recorded with the reward (50 + 10 あかり) and the card is closed',s.n===n0+1&&s.lastMin===50&&a1===a0+60&&s.reward&&/50\s*分/.test(s.rewardTxt)&&!(await away(p)).open,JSON.stringify({s,d:a1-a0}));
+  ok('m: the break that is already over is not started',s.phase==='idle',s.phase);
+  let e=await evs(p);ok('m: the answer is sent as a usage event',e.length===1&&e[0].ans==='full'&&e[0].planned===50&&e[0].savedMin===2,JSON.stringify(e));
+  /* とちゅうでやめた */
+  await refix(p,FOCUS(50,60,2));d=await away(p);ok('m: second case asks again',d.open,JSON.stringify(d));ok('m: とちゅうでやめた can be tapped',await tap(p,'#awayNo'));await W(1200);s=await st(p);
+  ok('m: only the 2 saved minutes are recorded',s.phase==='idle'&&s.n===n0+2&&s.lastMin===2&&await akari(p)===a1+2,JSON.stringify(s));e=await evs(p);ok('m: usage event says quit',e.length===2&&e[1].ans==='quit',JSON.stringify(e));
+  /* planned end not reached */
+  await refix(p,FOCUS(50,20,2));d=await away(p);ok('m: end not reached (20 of 50 min): the answers are 勉強していた、つづける / やめていた',d.open&&d.yes==='勉強していた、つづける'&&d.no==='やめていた'&&/2分まで/.test(d.txt),JSON.stringify(d));
+  ok('m: 勉強していた、つづける can be tapped',await tap(p,'#awayYes'));await W(1200);s=await st(p);d=await away(p);
+  ok('m: the session goes on with the wall clock (about 29 minutes left) and nothing is recorded yet',s.phase==='focus'&&s.n===n0+2&&/^(29|28):/.test(d.clock)&&d.hbAgo===0,JSON.stringify({s,d}));
+  await ff(p,31);s=await st(p);ok('m: it then completes with the full 50 minutes',s.phase==='break'&&s.n===n0+3&&s.lastMin===50,JSON.stringify(s));
+  await refix(p,FOCUS(50,20,2));ok('m: やめていた can be tapped',(await away(p)).open&&await tap(p,'#awayNo'));await W(1200);s=await st(p);ok('m: やめていた records the 2 saved minutes',s.phase==='idle'&&s.n===n0+4&&s.lastMin===2,JSON.stringify(s));
+  /* stopwatch */
+  await refix(p,FOCUS(0,40,3));d=await away(p);ok('m: stopwatch: asks with つづける / やめていた',d.open&&d.yes==='勉強していた、つづける'&&/3分まで/.test(d.txt),JSON.stringify(d));
+  await tap(p,'#awayYes');await W(1200);d=await away(p);s=await st(p);ok('m: stopwatch goes on from 40 minutes',s.phase==='focus'&&/^4[01]:/.test(d.clock),JSON.stringify(d));
+  /* no question: 13 hours, strict mode, paused, exam */
+  const n1=s.n;await refix(p,FOCUS(50,13*60+5,5));d=await away(p);s=await st(p);ok('m: gap over 12 hours: no card, recorded up to the last save (5 min)',!d.open&&s.phase==='idle'&&s.n===n1+1&&s.lastMin===5,JSON.stringify({s,d}));
+  await refix(p,{phase:'paused',mode:25,custom:40,subj:'',subjName:'英語',cat:'lang',memo:'',start:-30*MIN,acc:4*MIN,seg:-30*MIN,pauseAt:-26*MIN,pauses:1,pausedMs:0,leaves:0,hb:-15*MIN});d=await away(p);await p.clock.fastForward(2000);await W(600);s=await st(p);
+  ok('m: paused and gone: no card, ended by the pause limit with the 4 minutes studied',!d.open&&s.phase==='idle'&&s.n===n1+2&&s.lastMin===4,JSON.stringify({s,d}));
+  await refix(p,{...EXAM([30,30]).timer,start:-25*MIN,bStart:-25*MIN,hb:-19*MIN});d=await away(p);s=await st(p);ok('m: exam mode: no card, the block is recorded up to the last save (6 min)',!d.open&&s.phase==='idle'&&s.n===n1+3&&s.lastMin===6,JSON.stringify({s,d}));
+  await refix(p,FOCUS(50,60,2),{strict:true});d=await away(p);s=await st(p);ok('m: strict mode: no card, recorded up to the last save (2 min)',!d.open&&s.phase==='idle'&&s.n===n1+4&&s.lastMin===2,JSON.stringify({s,d}));
+  ok('m: no script errors, no browser dialogs',!errs.length,errs.join(' | '));await ctx.close()}
 await b.close();srv.close();console.log(fail?`\n${fail} check(s) FAILED`:'\nall checks passed');process.exit(fail?1:0);

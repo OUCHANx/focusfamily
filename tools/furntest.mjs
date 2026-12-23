@@ -4,7 +4,7 @@ import {chromium} from 'playwright-core';import http from 'http';import fs from 
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),OUT=path.join(ROOT,'tools','shots');fs.mkdirSync(OUT,{recursive:true});
 const ROOMS=process.argv.slice(2).length?process.argv.slice(2):['grand','class','bloom','train','cafe','light','obs','green','wa','roof','night'];
 const srv=http.createServer((q,s)=>{const u=decodeURIComponent(new URL(q.url,'http://x').pathname);if(u==='/config.js'){s.end('window.FOCUSFAMILY_CONFIG={};');return}const f=path.join(ROOT,u==='/'?'index.html':u);if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){s.writeHead(404);return s.end()}s.writeHead(200,{'content-type':f.endsWith('.js')||f.endsWith('.mjs')?'text/javascript':f.endsWith('.html')?'text/html':'application/octet-stream'});fs.createReadStream(f).pipe(s)}).listen(0);
-const b=await chromium.launch({channel:'chrome'}),W=ms=>new Promise(r=>setTimeout(r,ms));let bad=0;
+const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{channel:'chrome'}),W=ms=>new Promise(r=>setTimeout(r,ms));let bad=0;
 for(const room of ROOMS){const ctx=await b.newContext({viewport:{width:1280,height:800}});
   await ctx.addInitScript(r=>localStorage.setItem('focusfamily.v1.prefs',JSON.stringify({nick:'テスト',onboarded:true,hintN:9,coach:9,avatar:{hair:1,hc:3,skin:0},city:true,map:'grand',seat:-1,invitedSeen:9})),room);
   const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.goto(`http://127.0.0.1:${srv.address().port}/index.html?ff-test#room`);await W(7000);

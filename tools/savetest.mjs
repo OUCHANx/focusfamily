@@ -60,21 +60,21 @@ const start=p=>p.evaluate(()=>{document.querySelectorAll('dialog[open]').forEach
 const part={
 async a(){
   {const c=await ctxOf(),p=await page(c);const P=await get(p,'prefs'),M=await get(p,'mycity');
-   ok('a: empty profile gets its start',P.v===3&&P.firstDay==='2026-12-23'&&M.akari===500&&M.inv.sofa===1&&M.items.length===8,[P.v,P.firstDay,M]);ok('a: a new visitor sees no warning',await text(p,'#keepline')===null);
+   ok('a: empty profile gets its start',P.v>=4&&!M.deskLight&&P.firstDay==='2026-12-23'&&M.akari===500&&M.inv.sofa===1&&M.items.length===8,[P.v,P.firstDay,M]);ok('a: a new visitor sees no warning',await text(p,'#keepline')===null);
    await p.evaluate(()=>{const M=JSON.parse(localStorage.getItem('focusfamily.v1.mycity'));M.akari=77;M.items=[];localStorage.setItem('focusfamily.v1.mycity',JSON.stringify(M))});await p.reload();await W(1500);
    const N=await get(p,'mycity');ok('a: the steps run once',N.akari===77&&!N.items.length&&N.inv.sofa===1,N);await c.close()}
   {const c=await ctxOf(fixture('today')),p=await page(c);const P=await get(p,'prefs'),M=await get(p,'mycity'),S=await get(p,'sessions'),T=await get(p,'timer');
-   ok("a: today's profile is unchanged",P.nick==='ゆき'&&P.subjects.slice(0,3).map(x=>x.id).join('')==='abc'&&P.exams[0].name==='英検'&&P.own.teiki.rows[0].s==='理科'&&P.birth==='2011-05'&&P.theme==='sakura'&&P.todo.items.length===2&&M.akari===742&&M.items.length===1&&!M.inv.sofa&&S.length===3&&T.mode===50,[P,M,S.length,T]);
+   ok("a: today's profile is unchanged",P.nick==='ゆき'&&P.subjects.slice(0,3).map(x=>x.id).join('')==='abc'&&P.exams[0].name==='英検'&&P.own.teiki.rows[0].s==='理科'&&P.birth==='2011-05'&&P.theme==='sakura'&&P.todo.items.length===2&&M.akari===742&&M.items.length===1&&!M.inv.sofa&&M.deskLight&&S.length===3&&T.mode===50,[P,M,S.length,T]);
    ok('a: first day is the study day of the first session',P.firstDay==='2026-12-20',P.firstDay);await c.close()}
   {const c=await ctxOf(fixture('tomoshibi')),p=await page(c);const P=await get(p,'prefs'),M=await get(p,'mycity'),T=await get(p,'timer');
-   ok('a: the oldest profile is taken over',P.nick==='そら'&&P.v===3&&(await get(p,'sessions')).length===2&&T.mode===70&&M.akari===575,[P.nick,P.v,T.mode,M.akari]);await c.close()}
+   ok('a: the oldest profile is taken over',P.nick==='そら'&&P.v>=4&&M.deskLight&&(await get(p,'sessions')).length===2&&T.mode===70&&M.akari===575,[P.nick,P.v,T.mode,M.akari]);await c.close()}
   {const c=await ctxOf(fixture('damaged')),p=await page(c);const P=await get(p,'prefs'),S=await get(p,'sessions'),raw=await p.evaluate(()=>['prefs','sessions','mycity'].map(k=>localStorage.getItem('focusfamily.v1.'+k+'.broken')));
    ok('a: damaged: the readable part is used',P.nick==='はる'&&P.subjects.slice(0,2).map(x=>x.id).join('')==='ab'&&P.avatar.hair!==undefined&&S.map(s=>s.id).join()==='x1,x3',[P.nick,P.subjects,S]);
    const F=fixture('damaged');ok('a: damaged: the originals are kept',['prefs','sessions','mycity'].every((k,i)=>raw[i]===F[PRE+k]),raw.map(x=>x&&x.length));
    const l=await text(p,'#keepline');ok('a: damaged: the student is told, with one button',/一部が読めませんでした/.test(l)&&/バックアップから戻す/.test(l),l);await p.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));await p.screenshot({path:path.join(OUT,'damaged.png')});
    ok('a: damaged: the button opens the way back',await tap(p,'#keepline .btn')&&await openDlg(p)==='bkd',await openDlg(p));await p.screenshot({path:path.join(OUT,'back-1.png')});
    await p.reload();await W(1500);ok('a: damaged: said once',await text(p,'#keepline')===null);await c.close()}
-  {const c=await ctxOf({[PRE+'prefs']:'"oops"',[PRE+'sessions']:'{"a":1}'}),p=await page(c);ok('a: a value of the wrong kind does not stop the app',(await get(p,'prefs')).v===3&&Array.isArray(await get(p,'sessions')??[]));await c.close()}
+  {const c=await ctxOf({[PRE+'prefs']:'"oops"',[PRE+'sessions']:'{"a":1}'}),p=await page(c);ok('a: a value of the wrong kind does not stop the app',(await get(p,'prefs')).v>=4&&Array.isArray(await get(p,'sessions')??[]));await c.close()}
   /* cut anywhere, or with entries nobody can use: the app opens, nothing nameless is shown */
   {const F=fixture('today'),raw=F[PRE+'prefs'],from=raw.indexOf('"subjects"'),cuts=[];for(let i=from;i<raw.length&&cuts.length<14;i+=Math.ceil((raw.length-from)/14))cuts.push(i);const at2=raw.indexOf('"name"',from);cuts.push(at2,at2+3,at2+8);
    const cases=[...cuts.map(i=>['cut at '+i,{...F,[PRE+'prefs']:raw.slice(0,i)}]),['odd entries',withPrefs({...F,[PRE+'sessions']:JSON.stringify([null,5,{id:'q'},...JSON.parse(F[PRE+'sessions'])]),[PRE+'mycity']:'{"items":[null,{"t":"tree","x":1,"z":1,"k":1}],"inv":3,"akari":"x","seeded":true,"starter":true,"kkGift":true,"nk":2}'},{subjects:[null,{id:'z'},{id:'a',name:'英語',cat:'lang',goal:0}],exams:[null,{name:'x'},{id:'e',name:'英検',date:'2027-01-24'}],todo:5,own:{teiki:1,moshi:{rows:[null,{s:'数学',min:60}]}},nick:7})]];

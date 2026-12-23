@@ -1944,9 +1944,9 @@ $("m-out").onclick=()=>{if(P.city){goPlace("my");return}if(P.mine){if(P.homeSit)
 $("m-timer").onclick=()=>{const seated=(P.seat>=0&&!P.city&&!P.mine)||(P.mine&&P.homeSit);
   if(S.phase!=="idle"){window.setFold?.(false);return}
   if(seated){setupOpen=true;window.setFold?.(false);timerVis();renderTimer();return}
-  if(P.mine){homeSit(true);setupOpen=true;timerVis();renderTimer();return}
+  if(P.mine){homeSit(true);setupOpen=true;window.setFold?.(false);timerVis();renderTimer();return}
   if(P.city){msg("hm_timerTown");$("b-places").click();return}
-  quickAfter=false;if(autoSeat()){setupOpen=true;setTimeout(()=>{timerVis();renderTimer()},400)}};
+  quickAfter=false;if(autoSeat()){setupOpen=true;window.setFold?.(false);setTimeout(()=>{timerVis();renderTimer()},400)}};
 $("m-store").onclick=()=>openStore("shop");$("m-quest").onclick=()=>openQuests();$("m-cal").onclick=()=>openCal();
 /* ---------- premium (payments not built yet: everything is free during the test) ---------- */
 const PREMIUM_ROOMS=["obs","roof"];

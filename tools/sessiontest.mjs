@@ -18,17 +18,19 @@ const W=ms=>new Promise(r=>setTimeout(r,ms));let fail=0;const ok=(n,c,x='')=>{if
 const PHONES=[[390,844],[390,664],[360,640],[320,568],[844,390]];
 /* a student who has used the app before and whose seat is restored on load (prefs.onboarded=false gives the first visit with the coach card) */
 async function open(prefs={},opt={}){
-  const ctx=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true,locale:'ja-JP',timezoneId:'Asia/Tokyo',...opt});
-  await ctx.addInitScript(pr=>{if(localStorage.getItem('focusfamily.v1.prefs'))return;const now=Date.now();
+  const {clock,first,...copt}=opt;const ctx=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true,locale:'ja-JP',timezoneId:'Asia/Tokyo',...copt});
+  await ctx.addInitScript(pr=>{if(!/^http/.test(location.protocol)||localStorage.getItem('focusfamily.v1.prefs'))return;const now=Date.now();
     localStorage.setItem('focusfamily.v1.prefs',JSON.stringify(Object.assign({nick:'テスト',onboarded:true,avatar:{hair:1,hc:3,skin:0},color:'#7a2f3a',city:false,map:'grand',seat:5,hintN:9,closetOpen:true,lp:true,dim:false},pr)));
     localStorage.setItem('focusfamily.v1.sessions',JSON.stringify([{id:'s0',start:now-864e5-36e5,end:now-864e5,min:30,subj:'',subjName:'英語',cat:'lang',memo:'',mode:25,pauses:0,pausedMin:0,leaves:0,seat:3,map:'grand'}]))},prefs);
-  const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('dialog',d=>{errs.push('browser dialog: '+d.message());d.accept()});
+  const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message+' @ '+String(e.stack).split('\n').slice(1,3).join(' / ').slice(0,200)));p.on('dialog',d=>{errs.push('browser dialog: '+d.message());d.accept()});
   if(opt.clock)await p.clock.install();
-  await p.goto(URL0+'#room');await p.waitForFunction(()=>document.getElementById('loading')?.hidden!==false&&!document.getElementById('sessBar').hidden,null,{timeout:60e3}).catch(()=>{});await W(1500);
+  await p.goto(URL0+'#room');
+  if(opt.first){await W(9000);return{ctx,p,errs}}   /* brand-new visitor: leave the opening dialog alone */
+  await p.waitForFunction(()=>document.getElementById('loading')?.hidden!==false&&!document.getElementById('sessBar').hidden,null,{timeout:60e3}).catch(()=>{});await W(1500);
   await p.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));
   return{ctx,p,errs}}
 /* a real tap; a tap that something else swallows is a failure */
-const tap=async(p,sel)=>{try{await p.locator(sel).first().click({timeout:6000});return true}catch(e){return false}};
+const tap=async(p,sel)=>{try{await p.locator(sel).first().click({timeout:6000});return true}catch(e){console.log('     tap failed:',sel,String(e.message).split('\n').slice(0,4).join(' / ').slice(0,300));return false}};
 /* the element is inside the screen and is the top thing at its own centre */
 const hit=(p,sel)=>p.evaluate(sel=>{const s=document.querySelector(sel);if(!s||s.hidden)return{ok:false,why:'hidden'};const r=s.getBoundingClientRect(),t=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
   const inView=r.width>0&&r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth;return{ok:inView&&!!t&&(t===s||s.contains(t)),y:Math.round(r.top),h:Math.round(r.height),top:t?(t.id||t.className):null}},sel);
@@ -89,6 +91,10 @@ if(on('e')||on('f')){const {ctx,p,errs}=await open({}, {clock:true,viewport:{wid
   ok('f: どこへ行く？ says the session is recorded with 5分 and ended',/どこへ行く/.test(s.bcard)&&/5分で記録しておわります/.test(s.bcard)&&s.phase==='focus',JSON.stringify(s));await p.screenshot({path:path.join(OUT,'whereto.png')});
   const n0=s.n;ok('f: 席を変える works in one tap (no extra step)',await tap(p,'#bcard [data-w="seat"]')&&(await W(1200),s=await st(p),s.phase==='idle'&&s.n===n0+1&&s.lastMin===5&&s.seat===-1),JSON.stringify(s));
   await p.evaluate(()=>{document.getElementById('reward').hidden=true});await tap(p,'#b-quick');await W(2500);
-  ok('f: without a running session the sheet has no such line',await tap(p,'#m-out')&&(await W(600),s=await st(p),/どこへ行く/.test(s.bcard)&&!/おわります/.test(s.bcard)),JSON.stringify(s))}
+  ok('f: without a running session the sheet has no such line',await tap(p,'#m-out')&&(await W(600),s=await st(p),/どこへ行く/.test(s.bcard)&&!/おわります/.test(s.bcard)),JSON.stringify(s));
+  /* my home: 立つ has no sheet, so the toast right after says it */
+  await tap(p,'#bcard [data-w="home"]');await p.waitForFunction(()=>JSON.parse(localStorage.getItem('focusfamily.v1.prefs')).mine===true,null,{timeout:20e3}).catch(()=>{});await W(6000);await p.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));
+  ok('f: home: タイマー sits at the desk and はじめる is tappable',await tap(p,'#m-timer')&&(await W(1200),(await hit(p,'#b-start')).ok)&&await tap(p,'#b-start'));await W(800);await ff(p,2);
+  ok('f: home: 立つ ends and says 2分を記録して',await tap(p,'#m-out')&&(await W(200),/2分を記録して集中をおわりました/.test(await p.evaluate(()=>document.getElementById('msg').textContent)))&&(s=await st(p),s.phase==='idle'&&s.lastMin===2),JSON.stringify(s))}
  ok('e/f: no script errors, no browser dialogs',!errs.length,errs.join(' | '));await ctx.close()}
 await b.close();srv.close();console.log(fail?`\n${fail} check(s) FAILED`:'\nall checks passed');process.exit(fail?1:0);

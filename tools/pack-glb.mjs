@@ -10,14 +10,15 @@ import {execFileSync} from "child_process";
 import {fileURLToPath, pathToFileURL} from "url";
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.join(HERE, "..");
 /* out: file in assets/; drop: shapes that no code uses; webp: WebP quality of the pictures (0 = lossless) and their largest side;
+   shade: its vertex colours are only soft shade (grey, tools/blender/common.py): kept in the red channel alone, loadGLB in index.html makes them grey again;
    bits: exactness of the positions (16 where thin layers lie on each other: town, buildings) */
 export const FILES = {
 	chibi: {out: "chibi.glb", bits: 14},
-	plaza: {out: "plaza.glb"},
-	buildings: {out: "buildings.glb"},
-	library: {out: "bld/library.glb", bits: 14, webp: [80, 1024]},
-	kaykit: {out: "kaykit.glb", webp: [0, 1024], drop: ["box_A", "lamp_table", "pictureframe_large_A", "pillow_A", "pot_A", "rug_rectangle_stripes_A", "shelf_papertowel_decorated", "table_medium", "trash_A"]},
-	props: {out: "props.glb"},
+	plaza: {out: "plaza.glb", shade: 1},
+	buildings: {out: "buildings.glb", bits: 14, shade: 1},
+	library: {out: "bld/library.glb", shade: 1, bits: 14, webp: [76, 1024]},
+	kaykit: {out: "kaykit.glb", bits: 14, shade: 1, webp: [0, 1024], drop: ["box_A", "lamp_table", "pictureframe_large_A", "pillow_A", "pot_A", "rug_rectangle_stripes_A", "shelf_papertowel_decorated", "table_medium", "trash_A"]},
+	props: {out: "props.glb", bits: 14},
 	kit: {out: "kit.glb"},
 	chars: {out: "chars.glb", bits: 14},
 	town: {out: "town.glb"}
@@ -62,11 +63,17 @@ async function pack(name) {
 	if (!src) throw Error("no plain file for " + name + ": run tools/build-assets.sh " + name);
 	const tmp = path.join(HERE, "build", "." + name + ".glb");
 	fs.mkdirSync(path.dirname(tmp), {recursive: true}); fs.mkdirSync(path.dirname(out), {recursive: true});
-	if (c.drop || c.webp) {
+	if (c.drop || c.webp || c.shade) {
 		const io = new NodeIO().registerExtensions(ALL_EXTENSIONS), d = await io.read(src);
 		for (const n of d.getRoot().listNodes()) if (c.drop?.includes(n.getName())) n.dispose();
 		await d.transform(prune({keepAttributes: true, keepExtras: true}));
 		if (c.webp) await d.transform(textureCompress({encoder: sharp, targetFormat: "webp", resize: [c.webp[1], c.webp[1]], ...(c.webp[0] ? {quality: c.webp[0]} : {lossless: true})}));
+		if (c.shade) for (const m of d.getRoot().listMeshes()) for (const p of m.listPrimitives()) {
+			const a = p.getAttribute("COLOR_0"); if (!a) continue;
+			const n = a.getCount(), k = a.getElementSize(), f = new Uint8Array(n * 4).fill(255), v = [];
+			for (let i = 0; i < n; i++) { f[i * 4] = Math.round(a.getElement(i, v)[0] * 255); if (k > 2 && Math.abs(v[0] - v[2]) > 0.01) throw Error(name + ": coloured corners in a file with soft shade"); }
+			p.setAttribute("COLOR_0", d.createAccessor().setType("VEC4").setArray(f).setNormalized(true).setBuffer(a.getBuffer()));
+		}
 		await io.write(tmp, d);
 	} else fs.copyFileSync(src, tmp);
 	/* -vpf, -vtf: positions and picture coordinates stay floats after loading, so every node keeps its place and materials need no extra transform */

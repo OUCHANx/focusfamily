@@ -35,8 +35,10 @@ http.createServer(async(req,res)=>{if(req.method==='OPTIONS')return send(res,204
     calls.push({at:Date.now(),user:uid,call:u.pathname.replace(/^\/(rest|auth)\/v1\//,'')});
     if(net==='down')return send(res,503,{message:'down'});
     if(net==='slow')await new Promise(r=>setTimeout(r,30e3));
-    if(u.pathname==='/auth/v1/signup'){if(net==='limit')return send(res,429,{code:'over_request_rate_limit',error_code:'over_request_rate_limit',msg:'Request rate limit reached'});
-      const id=crypto.randomUUID();await db.query('insert into auth.users values ($1)',[id]);const exp=Math.floor(Date.now()/1000)+3600;
+    /* a page whose clock was moved by more than an hour asks for a new pass */
+    const again=u.pathname==='/auth/v1/token'&&JSON.parse(body||'{}').refresh_token?.slice(1);
+    if(u.pathname==='/auth/v1/signup'||again){if(net==='limit')return send(res,429,{code:'over_request_rate_limit',error_code:'over_request_rate_limit',msg:'Request rate limit reached'});
+      const id=again||crypto.randomUUID();if(!again)await db.query('insert into auth.users values ($1)',[id]);const exp=Math.floor(Date.now()/1000)+3600;
       const at=b64({alg:'HS256',typ:'JWT'})+'.'+b64({sub:id,role:'authenticated',exp,aud:'authenticated',is_anonymous:true})+'.sig';
       return send(res,200,{access_token:at,token_type:'bearer',expires_in:3600,expires_at:exp,refresh_token:'r'+id,user:{id,aud:'authenticated',role:'authenticated',is_anonymous:true,app_metadata:{},user_metadata:{},created_at:new Date().toISOString()}})}
     if(u.pathname.startsWith('/auth/v1/user'))return send(res,200,{id:uid,aud:'authenticated',role:'authenticated',app_metadata:{},user_metadata:{}});

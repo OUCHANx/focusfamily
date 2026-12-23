@@ -1,6 +1,7 @@
 /* The live room with two browsers against the stand-in server (started here): node seattest.mjs [12b|12|11] [pics]
    A studies and locks the phone for 25 minutes, B still sees A focusing, A comes back and ends normally; then: a seat somebody took a moment earlier, another
-   screen of the same account, the server away and back, a full sign-up limit, a hanging connection, the clock of the device moved, and the requests of an hour.
+   screen of the same account, the server away and back, a full sign-up limit, a hanging connection, the server library that does not load, the clock of the device moved
+   (with the page shown and hidden), a place whose free chairs are kept by solo cards, the profile card, a page that knew the older database, and the requests of an hour.
    11 = a database without schema12.sql: everything works, but the seat of a locked phone cannot be kept there.
    Runs without the 3D scene (much faster); with "pics" the scene is built and screenshots go to tools/shots. */
 import {chromium} from 'playwright-core';import http from 'http';import fs from 'fs';import path from 'path';import {spawn} from 'child_process';import {fileURLToPath} from 'url';
@@ -11,7 +12,7 @@ const W=ms=>new Promise(r=>setTimeout(r,ms)),until=async(f,ms,what)=>{const t=Da
 await until(()=>mlog.includes('mock on'),90e3);
 const page0=fs.readFileSync(path.join(ROOT,'index.html'),'utf8'),tail='build3D();\n</script>';if(!page0.includes(tail))throw new Error('end of index.html not found');
 /* the test looks into the page: only in the copy served here */
-const html=page0.replace(tail,`window.__t={Presence,Ambient,Friends,Chat,Clock,P,MC,get S(){return S},get occ(){return occ},sit,leave,start(){start();loop()},pause,finish,switchMap,goPlace,msgs:[]};\nnew MutationObserver(()=>__t.msgs.push($("toast").textContent)).observe($("toast"),{childList:true,subtree:true,characterData:true});\n${PICS?'build3D();':''}\n</script>`).replace('async function build3D() {',x=>x+(PICS?'':'return;'));
+const html=page0.replace(tail,`window.__t={Presence,Ambient,Friends,Chat,Clock,P,MC,get S(){return S},get occ(){return occ},sit,select,leave,start(){start();loop()},pause,finish,switchMap,goPlace,msgs:[]};\nnew MutationObserver(()=>__t.msgs.push($("toast").textContent)).observe($("toast"),{childList:true,subtree:true,characterData:true});\n${PICS?'build3D();':''}\n</script>`).replace('async function build3D() {',x=>x+(PICS?'':'return;'));
 const TYPE={'.js':'text/javascript','.mjs':'text/javascript','.html':'text/html; charset=utf-8','.json':'application/json'};
 const srv=http.createServer((q,s)=>{const u=decodeURIComponent(new URL(q.url,'http://x').pathname);if(u==='/config.js')return s.end(`window.FOCUSFAMILY_CONFIG={supabaseUrl:"${API}",supabaseKey:"test"};`);if(u==='/'||u==='/index.html'){s.writeHead(200,{'content-type':TYPE['.html']});return s.end(html)}
   const f=path.join(ROOT,u);if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){s.writeHead(404);return s.end()}s.writeHead(200,{'content-type':TYPE[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(s)}).listen(0);
@@ -24,7 +25,7 @@ const user=async(host,nick,pr={seat:-1},opt={})=>{const ctx=opt.ctx||await b.new
     /* the clock and the lock of the phone can be moved by the test */
     const D=Date;let skew=0,hid=false;window.Date=class extends D{constructor(...a){a.length?super(...a):super(D.now()+skew)}static now(){return D.now()+skew}};
     window.__clock=ms=>{skew+=ms};Object.defineProperty(document,'hidden',{get:()=>hid});Object.defineProperty(document,'visibilityState',{get:()=>hid?'hidden':'visible'});window.__lock=v=>{hid=v;document.dispatchEvent(new Event('visibilitychange'))}},[nick,pr]);
-  const p=await ctx.newPage();p.nick=nick;p.warn=[];all.push(p);p.on('console',m=>['warning','error'].includes(m.type())&&p.warn.push(m.text().slice(0,140)));p.on('pageerror',e=>errs.push(nick+': '+e.message));p.on('dialog',d=>d.accept());await p.goto(`http://${host}:${port}/index.html#room`);await p.waitForFunction(()=>window.__t,null,{timeout:60e3});if(PICS&&!opt.quick)await W(SKIN);if(!(pr.seat>=0)&&!opt.ctx)await p.evaluate(()=>{__t.switchMap('grand').catch(()=>{})});return p};
+  const p=await ctx.newPage();p.nick=nick;if(opt.route)await opt.route(p);p.warn=[];all.push(p);p.on('console',m=>['warning','error'].includes(m.type())&&p.warn.push(m.text().slice(0,140)));p.on('pageerror',e=>errs.push(nick+': '+e.message));p.on('dialog',d=>d.accept());await p.goto(`http://${host}:${port}/index.html#room`);await p.waitForFunction(()=>window.__t,null,{timeout:60e3});if(PICS&&!opt.quick)await W(SKIN);if(!(pr.seat>=0)&&!opt.ctx)await p.evaluate(()=>{__t.switchMap('grand').catch(()=>{})});return p};
 const online=p=>until(()=>p.evaluate(()=>__t.Presence.online&&!!__t.Presence.room),90e3),mock_=u=>fetch(API+'/mock/'+u).then(r=>r.json());
 const seen=(p,name)=>p.evaluate(n=>{const x=[...__t.Presence.peers.values()].find(x=>x.name===n);return x&&{seat:x.seat,phase:x.phase,task:x.task,since:x.since,id:x.id,m:x.since?Math.round((Date.now()-x.since)/60e3):0}},name);
 const world=async(min,...ps)=>{await fetch(`${API}/mock/advance?min=${min}&world=1`);for(const p of ps)await p.evaluate(m=>__clock(m*60e3),min)};
@@ -117,6 +118,31 @@ await C.evaluate(()=>{__t.Presence.waitMs=0});await ok('… and gets in later by
 
 /* the clock of the device is moved by 50 minutes during a session: nothing is won */
 if(NEW){await W(1500);await C.evaluate(()=>{__t.msgs.length=0;__clock(50*60e3)});await until(()=>said(C,'時計'),12e3);const c=await C.evaluate(()=>({ph:__t.S.phase,m:(Date.now()-__t.S.start)/60e3,n:JSON.parse(localStorage.getItem('focusfamily.v1.sessions')||'[]').length}));await ok('clock moved forward: the session goes on as before',c.ph==='focus'&&c.m<5&&!c.n&&await said(C,'時計'),JSON.stringify(c))}
+
+/* … the same on a phone: the clock is changed in the settings, so the page is hidden meanwhile */
+if(NEW){await C.evaluate(()=>{__t.msgs.length=0;__lock(true)});await W(800);await C.evaluate(()=>{__clock(51*60e3);__lock(false)});await until(()=>said(C,'時計'),12e3);const c=await C.evaluate(()=>({ph:__t.S.phase,m:(Date.now()-__t.S.start)/60e3,n:JSON.parse(localStorage.getItem('focusfamily.v1.sessions')||'[]').length}));await ok('clock changed while the page was hidden: nothing is won',c.ph==='focus'&&c.m<6&&!c.n,JSON.stringify(c));
+  /* … and while it stays hidden */
+  await C.evaluate(()=>{__t.msgs.length=0;__lock(true)});await W(800);await C.evaluate(()=>__clock(51*60e3));await W(5e3);const h=await C.evaluate(()=>({ph:__t.S.phase,m:(Date.now()-__t.S.start)/60e3}));await ok('… also when the page stays hidden',h.ph==='focus'&&h.m<7,JSON.stringify(h));await C.evaluate(()=>__lock(false))}
+
+/* the library for the server does not load: tried again after 8 seconds, without a reload */
+{let hang=true,n=0;const D=await user('localhost','はん',{seat:14},{quick:1,route:p=>p.route(/supabase-js/,r=>{n++;if(!hang)r.continue()})});const f=await until(()=>D.evaluate(()=>__t.Presence.fails>0),25e3);hang=false;
+  await ok('server library hangs: counted as no answer',!!f,`${n} tries`);await ok('… connected later without a reload',!!await until(()=>D.evaluate(()=>__t.Presence.online&&__t.Presence.seat0>=0),40e3),`${n} tries`);
+  /* a page that found the older database notices the new functions by itself */
+  if(MODE==='12b'){await D.evaluate(()=>{__t.Presence.old=true;__t.Presence.oldAt=performance.now()-61e3;__t.Presence.push(0)});await ok('a page from before the new functions finds them by itself',!!await until(()=>D.evaluate(()=>!__t.Presence.old&&__t.Presence.seat0>=0&&__t.Presence.peers.size>0),20e3))}await D.close()}
+
+/* a place whose free chairs are all kept free by solo cards: a chair in the next room (or, in an older database, a line that says so) */
+{for(const i of [0,3,6,9,12,15,18]){const x=await ghost();if(NEW)await x.call('enter_room',{p_map:'obs',p_seat:i,p_solo:true,p_name:'ひとり',p_color:'#335577'});else{await x.call('join_room',{p_map:'obs'});await x.call('claim_seat',{p_room:'obs-1',p_seat:i,p_solo:true,p_name:'ひとり',p_color:'#335577'})}}
+  const E=await user('localhost','いー',{map:'obs',seat:1},{quick:1});
+  if(NEW)await ok('solo cards beside every free chair: a chair in the next room',!!await until(()=>E.evaluate(()=>__t.Presence.room==='obs-2'&&__t.P.seat>=0&&__t.Presence.seat0===__t.P.seat),30e3));
+  else await ok('solo cards beside every free chair: said as it is',!!await until(()=>said(E,'ひとり札で空けて'),30e3)&&await E.evaluate(()=>__t.P.seat<0));await E.close()}
+
+/* the profile card: no @ID of a stranger, a request by the button, live name and friend mark */
+{const F=await user('127.0.0.1','えふ',{map:'wa',seat:2},{quick:1}),G=await user('localhost','じー',{map:'wa',seat:6},{quick:1});await online(F);await online(G);await until(()=>F.evaluate(()=>__t.Friends.ready&&__t.Friends.handle),20e3);const hg=await until(()=>G.evaluate(()=>__t.Friends.ready&&__t.Friends.handle),20e3);
+  await F.evaluate(()=>__t.Presence.push(0));await until(()=>seen(F,'じー'),30e3);const card=()=>F.evaluate(()=>document.getElementById('prof').innerText);await F.evaluate(()=>__t.select(6));
+  await until(()=>F.evaluate(()=>!!document.querySelector('#prof [data-pa=add]')),10e3);await ok('card: a request can be sent'+(NEW?', the @ID of a stranger is not there':''),(await card()).includes('じー')&&(!NEW||!(await card()).includes('@'))&&await F.evaluate(()=>!!document.querySelector('#prof [data-pa=add]')));
+  await F.evaluate(()=>document.querySelector('#prof [data-pa=add]').click());await ok('… sent, with the name',!!await until(()=>said(F,'に申請しました'),10e3)&&!!await until(async()=>(await card()).includes('申請中'),10e3));
+  const hf=await F.evaluate(()=>__t.Friends.handle);await G.evaluate(async h=>{await __t.Presence.call('respond_friend',{p_handle:h,p_accept:true});__t.P.nick='じーに';__t.Presence.push(0)},hf);await W(1500);await F.evaluate(()=>__t.Friends.refresh().then(()=>__t.Presence.push(0)));
+  await ok('… accepted: the card says friend and shows the new name',!!await until(async()=>{const x=await card();return x.includes('じーに')&&!x.includes('申請中')&&!!await F.evaluate(()=>__t.occ[6]?.friend)},30e3),(await card()).replace(/\s+/g,' ').slice(0,90));await F.close();await G.close()}
 
 /* requests of one hour (intervals counted at 60 times the speed would need fake timers: the plan is read instead, the real rate is measured for 2 minutes) */
 if(process.argv.includes('rate')){await mock_('calls?reset=1');const uid=await C.evaluate(()=>__t.Presence.uid);await W(120e3);const r=(await mock_('calls')).filter(c=>c.user===uid);await ok('requests in a session: under 150 an hour',r.length*30<150,`${r.length} in 2 min: ${[...new Set(r.map(c=>c.call))]}`)}

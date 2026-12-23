@@ -4094,7 +4094,7 @@ dialog.away p{
 .stage .netchip.ok{
 	border-color:var(--green)
 }
-/* phones: under the points, left of the view buttons; over an open timer panel it lies in the free corner of its head */
+/* phones: beside the points (Presence.chipAt), or under them when the view buttons take that space */
 @media (max-width:600px){
 	.stage .netchip{
 		left:12px;
@@ -6204,7 +6204,6 @@ const I18N = {
 		anaHelp:
 			"開いた日、集中した時間、使った機能だけを送ります。名前・メール・位置情報は送りません。アプリを良くするためだけに使います。",
 		testerL: "テスター番号（招待リンクから自動で入ります）",
-		m_net: "通信できませんでした。少し待ってからもう一度どうぞ。",
 		m_recover: "前回のセッションを、最後に保存した時点までで記録しました。",
 		m_exam: "本番モードを始めました。最初は「{name}」です。",
 		m_examEnd: "本番モードがすべて終わりました。おつかれさま。",
@@ -7053,7 +7052,6 @@ const I18N = {
 		anaHelp:
 			"Only the days you open the app, focus minutes and features used. No name, email or location. Used only to improve the app.",
 		testerL: "Tester code (filled in from your invite link)",
-		m_net: "Couldn't reach the server. Please try again shortly.",
 		m_recover: "Your last session was recorded up to its last save.",
 		m_exam: "Exam mode started. First: {name}.",
 		m_examEnd: "Exam mode finished. Well done.",
@@ -9165,6 +9163,10 @@ $("sleep").addEventListener("keydown", wake);
 const CFG = window.FOCUSFAMILY_CONFIG || window.TOMOSHIBI_CONFIG || {};
 Object.assign(I18N.ja, {
 	m_seatMoved: "その席は先に使われていたので、近くの空いている席に移りました。",
+	fr_gone: "この人には、いま申請できません。",
+	m_roomMoved: "この部屋には座れる席がなかったので、となりの部屋の席に移りました。",
+	m_noChair: "いま座れる席がありません。少し待つか、べつの場所をえらんでください。",
+	m_noChairSolo: "空いている席は、となりの人のひとり札で空けてあります。べつの場所をえらんでください。",
 	m_elsewhere: "べつの画面でこのアプリを使っています。この画面で部屋に入るには、席をえらんでください。",
 	m_elsewhere2: "べつの画面でもこのアプリを使っています。ほかの人には、そちらの席が見えています。",
 	m_moveLimit: "部屋をたくさん移ったので、少しのあいだ、ほかの利用者は見えません。",
@@ -9177,7 +9179,9 @@ Object.assign(I18N.ja, {
 });
 const SUPABASE_JS = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm",
 	NET_LIMIT = 8e3;
-/* every request to the server ends after 8 seconds at the latest */
+/* every request to the server ends after 8 seconds at the latest, also loading the library for it */
+const netEnd = p =>
+	Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error("no answer in time")), NET_LIMIT))]);
 const netFetch = (url, o = {}) => {
 	const c = new AbortController(),
 		stop = () => c.abort();
@@ -9215,6 +9219,7 @@ const New = {
 	counts: () => Presence.call("room_counts"),
 	card: tok => Presence.call("seat_card", {p_tok: tok}),
 	gift: tok => Presence.call("gift_to", {p_tok: tok}),
+	ask: tok => Presence.call("friend_by", {p_tok: tok}),
 	block: r => Presence.call("block_by", {p_tok: null, p_msg: r.id})
 };
 /* the same answers from a database without schema12.sql */
@@ -9255,8 +9260,10 @@ const Old = {
 			if (r !== "taken" && r !== "blocked") break;
 			/* the next free one: same kind of seat first, then the nearest number */
 			const shut = new Set([i]);
+			let n = 0;
 			for (const c of await this.rows(room)) {
 				if (c.user_id === Presence.uid) continue;
+				n++;
 				shut.add(c.seat);
 				if (c.solo) for (const j of lay[c.seat]?.nb || []) shut.add(j);
 			}
@@ -9267,6 +9274,7 @@ const Old = {
 						(lay[a].zone !== from?.zone) - (lay[b].zone !== from?.zone) ||
 						Math.abs(a - x.seat) - Math.abs(b - x.seat)
 				)[0];
+			out.shut = n < lay.length; /* chairs are empty, but beside a solo card */
 		}
 		return out;
 	},
@@ -9341,6 +9349,7 @@ const Old = {
 	},
 	card: async uid => ({handle: await Presence.call("handle_of", {p_user: uid})}),
 	gift: uid => Presence.call("send_gift", {p_user: uid}),
+	ask: uid => Presence.call("request_friend", {p_handle: Presence.cards.get(uid)?.d.handle || ""}),
 	block: r => Presence.call("block_user", {p_handle: r.handle})
 };
 const Presence = {
@@ -9353,6 +9362,7 @@ const Presence = {
 	sb: null,
 	uid: null,
 	old: false /* the database has no schema12.sql */,
+	oldAt: -1e9 /* when it was asked last */,
 	room: null /* the room the server has let us into, for example "cafe-1" */,
 	seat0: -1 /* the seat the server keeps for us */,
 	rev: 0,
@@ -9434,20 +9444,28 @@ const Presence = {
 	async call(name, args) {
 		return this.ok(await this.sb.rpc(name, args || {}));
 	},
-	/* one step of the talk with the server; a database without the new functions is recognised by its one clear answer */
+	/* one step of the talk with the server; a database without the new functions is recognised by its one clear answer. It is asked again every 30 minutes, and
+	   when the older answer does not know the own seat: a page that stays open notices the new functions by itself */
 	async api(k, x) {
+		if (this.old && k === "tick" && performance.now() - this.oldAt > 1800e3) this.old = false;
 		if (!this.old)
 			try {
 				return await New[k](x);
 			} catch (e) {
 				if (e.code !== "PGRST202") throw e;
 				this.old = true;
+				this.oldAt = performance.now();
 			}
-		return Old[k](x);
+		const a = await Old[k](x);
+		if (k === "tick" && a.res === "no_seat" && this.seat0 >= 0 && performance.now() - this.oldAt > 60e3) {
+			this.oldAt = -1e9;
+			return this.api(k, {...x, rev: 0});
+		}
+		return a;
 	},
 	async connect() {
 		if (!this.sb) {
-			const {createClient} = await import(SUPABASE_JS + (this.fails ? "?again=" + this.fails : ""));
+			const {createClient} = await netEnd(import(SUPABASE_JS + (this.fails ? "?again=" + this.fails : "")));
 			this.sb = createClient(CFG.supabaseUrl, CFG.supabaseKey, {
 				auth: {persistSession: true, autoRefreshToken: true},
 				global: {fetch: netFetch}
@@ -9485,6 +9503,7 @@ const Presence = {
 	beat() {
 		if (document.hidden || !this.cfg) return;
 		this.expire();
+		if (!$("netChip").hidden) this.chipAt();
 		const k = this.key();
 		if (k !== this.asked) {
 			/* a session started here: this screen is the one in use */
@@ -9612,7 +9631,27 @@ const Presence = {
 		el.classList.toggle("ok", !!back);
 		el.textContent = t(back ? "netOn" : this.busyNet ? "netBusy" : "netOff");
 		el.hidden = false;
+		this.chipAt();
 		if (back) this.chipT = setTimeout(() => (el.hidden = true), 3e3);
+	},
+	/* phones: in the free space beside the points, so that it does not lie on an open panel */
+	chipAt() {
+		const el = $("netChip"),
+			box = e => e.getBoundingClientRect();
+		for (const k of ["left", "top", "max-width"]) el.style.removeProperty(k);
+		if (el.hidden || !matchMedia("(max-width:600px)").matches) return;
+		const st = box($("stage")),
+			w = box($("wallet"));
+		let right = st.right - 12;
+		for (const b of $("stage").querySelectorAll(".tools button")) {
+			const q = box(b);
+			if (q.width && getComputedStyle(b).visibility === "visible" && q.top < w.bottom && q.bottom > w.top)
+				right = Math.min(right, q.left - 8);
+		}
+		if (!w.width || right - w.right < 148) return;
+		el.style.left = w.right + 8 - st.left + "px";
+		el.style.maxWidth = right - w.right - 8 + "px";
+		el.style.top = w.top + (w.height - box(el).height) / 2 - st.top + "px";
 	},
 	/* ---------- where we are ---------- */
 	/* the place this screen shows; in the town and at home only while a session keeps the seat */
@@ -9692,7 +9731,7 @@ const Presence = {
 			a = await this.api("enter", {
 				map,
 				same: same ? this.room : null,
-				n: same ? +this.room.split("-")[1] : pick,
+				n: pick,
 				seat: seat >= 0 ? seat : null,
 				solo: seat >= 0 && solo,
 				name: P.nick || t("defName"),
@@ -9710,6 +9749,7 @@ const Presence = {
 			if (a.res === "limit") msg("m_moveLimit");
 			return true;
 		}
+		const other = same && this.room !== a.room;
 		if (this.room !== a.room) {
 			this.drop();
 			Chat.reset();
@@ -9732,7 +9772,7 @@ const Presence = {
 				P.seat = -1;
 				P.solo = false;
 				saveP();
-				msg("m_taken");
+				msg(a.shut ? "m_noChairSolo" : "m_noChair");
 				changed();
 			}
 			return true;
@@ -9741,12 +9781,12 @@ const Presence = {
 			const eye = Map3D.eyeOn;
 			P.seat = sel = this.seat0;
 			profFor = -1;
-			msg("m_seatMoved");
+			msg(other ? "m_roomMoved" : "m_seatMoved");
 			if (eye) {
 				Map3D.setEye?.(false);
 				Map3D.setEye?.(true);
 			} else Map3D.focus?.(P.seat);
-		}
+		} else if (other) msg("m_roomMoved");
 		if (solo && P.solo && !a.solo) {
 			P.solo = false;
 			if (this.seat0 === seat) msg("m_soloNo");
@@ -9762,7 +9802,7 @@ const Presence = {
 			own = inRoom && seat >= 0 && seat === this.seat0,
 			st = own ? this.state() : {},
 			solo = own ? !!P.solo : null,
-			from = Date.now();
+			from = performance.now();
 		/* in the town the numbers matter; gifts and requests every second time */
 		if (!inRoom && performance.now() - this.tickAt < 110e3 && this.offset != null) {
 			if (!map) this.drop();
@@ -9785,7 +9825,7 @@ const Presence = {
 		}
 		this.tickAt = performance.now();
 		if (a.now) {
-			const off = a.now - (from + Date.now()) / 2;
+			const off = a.now - Date.now() + (performance.now() - from) / 2;
 			Clock.news(off);
 			this.offset = off;
 		} else this.offset = 0;
@@ -9905,11 +9945,11 @@ const Presence = {
 			}
 		if (n) changed();
 	},
-	/* the rest of a profile card is read when the card is opened */
+	/* the rest of a profile card is read when the card is opened, and again after 2 minutes */
 	cards: new Map(),
 	card(p) {
 		const c = this.cards.get(p.id);
-		if (p.hidden || (c && Date.now() - c.at < 600e3)) return c?.d || {};
+		if (p.hidden || (c && Date.now() - c.at < 120e3)) return c?.d || {};
 		this.cards.set(p.id, {at: Date.now(), d: c?.d || {}});
 		this.api("card", p.id).then(
 			d => {
@@ -10107,20 +10147,29 @@ const Boost = {
 		saveS();
 	}
 };
-/* the clock of the device against performance.now() while the page is visible. When it jumps by more than a minute the server's clock tells whether the computer
-   slept (then the time counts) or the clock was changed (then the running timer is moved along, so nothing is won or lost) */
+/* the clock of the device against performance.now(). When it jumps by more than a minute the server's clock tells whether the device slept (then the time counts)
+   or the clock was changed (then the running timer is moved along, so nothing is won or lost). Until the server has answered (9 seconds at the latest) nothing
+   ends. A clock is mostly changed in the settings, so a jump while the page is hidden is noticed on the return; if a session would end while the page is still
+   hidden, the server is asked this one time */
 const Clock = {
 	d: 0,
 	seen: false,
 	until: 0,
+	due() {
+		if (S.phase === "focus") return focusMs() >= (S.mode ? target() : MAX_WATCH) * 60e3;
+		if (S.phase === "paused") return now() - S.pauseAt >= PAUSE_MAX;
+		if (S.phase === "break") return now() >= S.breakEnd;
+		return S.phase === "exam" && !!S.blocks[S.i] && now() >= S.bStart + S.blocks[S.i].min * 60e3;
+	},
 	hold() {
-		if (document.hidden || NOW != null) {
+		if (NOW != null) {
 			this.seen = false;
 			return false;
 		}
 		const p = performance.now(),
 			d = Date.now() - p,
 			jump = this.seen && Math.abs(d - this.d) > 60e3;
+		if (document.hidden && !(jump && this.due())) return p < this.until;
 		this.d = d;
 		this.seen = true;
 		if (
@@ -10135,6 +10184,7 @@ const Clock = {
 			this.until = p + NET_LIMIT + 1e3;
 			Presence.tickAt = -1e9;
 			Presence.push(0);
+			if (document.hidden) Presence.step();
 		}
 		return p < this.until;
 	},
@@ -11850,6 +11900,14 @@ const Friends = {
 			await this.request(h);
 		};
 	},
+	/* a request to somebody in the room, by the number of the person in this room */
+	async ask(p, name) {
+		const r = await Presence.api("ask", p).catch(() => null),
+			c = Presence.cards.get(p);
+		if (c && (r === "sent" || r === "already")) c.d.asked = true;
+		msg(r === "not_found" ? "fr_gone" : "fr_" + (r || "error"), {h: name});
+		await this.refresh();
+	},
 	async request(h) {
 		const r = (await this.rpc("request_friend", {p_handle: h})).data;
 		msg("fr_" + (r || "error"), {h: "@" + String(h).replace(/^@/, "")});
@@ -13561,7 +13619,9 @@ const quote = x => (P.lang === "ja" ? "「" + x + "」" : "“" + x + "”");
 function renderProf() {
 	const el = $("prof"),
 		seen = sel >= 0 && sel === profFor && !P.city && !P.mine ? occ[sel] : null,
-		p = seen?.kind === "tab" && Presence.online ? {...seen, ...Presence.card(seen), id: seen.id} : seen;
+		card = seen?.kind === "tab" && Presence.online ? Presence.card(seen) : null,
+		/* what the room says of a person is newer than the card */
+		p = card ? {...card, ...Object.fromEntries(Object.entries(seen).filter(([, v]) => v != null))} : seen;
 	if (!p || p.hidden) {
 		el.hidden = true;
 		return;
@@ -13592,13 +13652,13 @@ function renderProf() {
 		real && Friends.ready
 			? p.friend
 				? "friend"
-				: h && Friends.list.some(f => f.handle === h)
+				: p.asked || (h && Friends.list.some(f => f.handle === h))
 					? "pending"
 					: "none"
 			: "";
 	const acts =
 		real && Friends.ready
-			? `<div class="pacts">${fst === "friend" ? `<span class="pill2">👥 ${esc(t("pfIsFriend"))}</span>` : fst === "pending" ? `<span class="pill2">${esc(t("frSent"))}</span>` : h ? `<button type="button" class="sb2" data-pa="add" data-h="${esc(h)}">👥 ${esc(t("pfAdd"))}</button>` : ""}<button type="button" class="sb2 gift" data-pa="gift" data-u="${esc(p.id)}">🎁 ${esc(t("pfGift"))}</button></div>`
+			? `<div class="pacts">${fst === "friend" ? `<span class="pill2">👥 ${esc(t("pfIsFriend"))}</span>` : fst === "pending" ? `<span class="pill2">${esc(t("frSent"))}</span>` : h || p.asked === false ? `<button type="button" class="sb2" data-pa="add" data-u="${esc(p.id)}" data-n="${esc(p.name)}">👥 ${esc(t("pfAdd"))}</button>` : ""}<button type="button" class="sb2 gift" data-pa="gift" data-u="${esc(p.id)}">🎁 ${esc(t("pfGift"))}</button></div>`
 			: p.kind === "sample"
 				? `<p class="pnote">${esc(t("pfSampleNote"))}</p>`
 				: "";
@@ -13619,7 +13679,7 @@ $("prof").addEventListener("click", async e => {
 	const b = e.target.closest("[data-pa]");
 	if (!b) return;
 	b.disabled = true;
-	if (b.dataset.pa === "add") await Friends.request(b.dataset.h);
+	if (b.dataset.pa === "add") await Friends.ask(b.dataset.u, b.dataset.n);
 	else await Friends.gift(b.dataset.u);
 	renderProf();
 });

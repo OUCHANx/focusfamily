@@ -16078,8 +16078,8 @@ async function buildScene() {
 				const rr = () => (r = (r * 16807) % 2147483647) / 2147483647;
 				gr.addColorStop(0, "#060a20");
 				gr.addColorStop(0.5, "#131a42");
-				gr.addColorStop(0.8, below === "sea" ? "#1b2c50" : "#2b2a5a");
-				gr.addColorStop(1, below === "sea" ? "#20365a" : "#41335f");
+				gr.addColorStop(0.8, {sea: "#1b2c50", hills: "#2b2a5a"}[below] || "#141b44");
+				gr.addColorStop(1, {sea: "#20365a", hills: "#41335f"}[below] || "#10173a");
 				g.fillStyle = gr;
 				g.fillRect(0, 0, w, h);
 				/* the band: soft noise under a bell curve, small and enlarged smoothly */

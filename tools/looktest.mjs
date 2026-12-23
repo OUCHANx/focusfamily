@@ -65,6 +65,14 @@ for (const [size, name] of [[[1279, 801, 1], "PC, odd size"], [[1281, 733, 2], "
 	say(!s.retro && s.aa && s.w === s.sw, "かるい: the canvas smooths its own edges, 1 pixel a point", JSON.stringify([s.aa, s.w]));
 	await p.screenshot({path: path.join(OUT, "phone-light.png")}); await p.context().close();
 }
+{
+	/* another 画質 needs another canvas; the old one must be gone, and the slow steps must lower the samples */
+	const p = await open({}, [390, 844, 2]), pick = async v => { await p.evaluate(v => { const q = document.getElementById("quality"); q.value = v; q.dispatchEvent(new Event("change")); }, v); await p.waitForFunction(l => { const c = document.querySelectorAll("#stage canvas:not(#mini):not(#globe)"); return c.length === 1 && c[0].getContext("webgl2").getContextAttributes().antialias === l && window.__ff.Map3D.update; }, v === "low", {timeout: 60000}).catch(() => say(false, "canvas for " + v)); await wait(3000); };
+	await pick("low"); const l = await state(p); say(l.aa && l.gl === 2, "きれい to かるい: a new canvas with smooth edges", JSON.stringify([l.aa, l.gl]));
+	await pick("high"); const h = await state(p); say(!h.aa && h.ms === 4 && h.gl === 3, "and back", JSON.stringify([h.aa, h.ms, h.gl]));
+	await p.evaluate(() => { window.__ff.Quality.down = 3; window.__ff.Map3D.applyLevel(); }); await wait(2500); const d = await state(p); say(d.ms === 2 && d.w < h.w, "slow phone, step 3: 2 samples, fewer pixels", JSON.stringify([d.ms, d.w]));
+	say(!p.errs.length, "no errors", p.errs.join(" | ").slice(0, 300)); await p.context().close();
+}
 for (const [w, h] of [[320, 568], [1280, 800]]) {
 	const p = await open({q: "low"}, [w, h, 1], "prefs").catch(() => null); await wait(500); const q = p.locator("#look"); await q.scrollIntoViewIfNeeded(); await wait(800);
 	say(await p.evaluate(() => { const r = document.getElementById("look").getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && document.documentElement.scrollWidth <= innerWidth && document.querySelector("#look img").naturalWidth > 0 && [...document.querySelectorAll("#look :is(b,small)")].every(b => b.scrollWidth <= b.clientWidth); }), "the setting fits " + w);

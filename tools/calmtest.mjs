@@ -104,6 +104,11 @@ for (const size of sizes) {
 		T("b: an open panel stays", !(await calm()));
 		await v.tap("#m-go");
 		await wait(300);
+		await v.tap("#m-log");
+		await wait(5500);
+		T("b: a page keeps its bar", !(await calm()) && /#menu/.test(await seen()), await seen());
+		await v.tap("#m-go");
+		await wait(300);
 		/* c: keys */
 		await goCalm();
 		await p.keyboard.press("Tab");

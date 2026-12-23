@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-zFu3MChTScpdDxwQmCGjg28X45/mJuAx6L/P5nF6NjM=' 'sha256-1Cx2wy8VZL9u37nq08CKtQg+F5YAdbUcHTgxTzGx6vA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co wss://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-zFu3MChTScpdDxwQmCGjg28X45/mJuAx6L/P5nF6NjM=' 'sha256-vUyBo//rA1X4+NN77M3CT5KzaYBwkonIUGCg5hyoy5s='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co wss://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -7026,6 +7026,15 @@ body.dim :is(.stage>:not(canvas),.over,#toast,#hint){
 @media (min-width:600px) and (min-height:500px){
 	.fview{
 		padding-top:calc(env(safe-area-inset-top,0px) + var(--space-5));
+		background:none
+	}
+	/* taller than the block, so that it has no edge */
+	#fview::before{
+		content:"";
+		position:absolute;
+		inset:0 0 auto;
+		height:380px;
+		z-index:-1;
 		background:radial-gradient(540px 370px at 50% 0,var(--fv-shade) 62%,transparent)
 	}
 }
@@ -7120,8 +7129,15 @@ body.dim :is(.stage>:not(canvas),.over,#toast,#hint){
 		bottom:var(--space-3)!important;
 		width:calc(var(--dock-w) - 2*var(--space-3))
 	}
-	body.dock-fr #v-room .stage{
+	/* while a session runs the column goes with the buttons: it lies over the picture, and only the buttons give it room */
+	body.dock-fr:not(.fv) #v-room .stage{
 		right:var(--dock-w)
+	}
+	body.dock-fr.fv .stage .sessbar{
+		left:calc(50% - var(--dock-w) / 2)
+	}
+	body.dock-fr.fv .stage .hud.tright{
+		right:calc(var(--dock-w) + var(--space-3))
 	}
 	body.dock-fr :is(.menu,.drawer){
 		right:var(--dock-w)
@@ -11600,7 +11616,12 @@ const Calm = {
 	calm: () => document.body.classList.contains("calm"),
 	draw(label, clock, sub) {
 		const on =
-			S.phase !== "idle" && !P.city && !No3D.why && !$("loading") && $("hudL").classList.contains("min");
+			S.phase !== "idle" &&
+			!P.city &&
+			!No3D.why &&
+			!$("loading") &&
+			$("hudL").classList.contains("min") &&
+			curView === "room"; /* pages keep their bar */
 		const put = (id, x) => $(id).textContent !== x && ($(id).textContent = x);
 		if (S.phase !== "focus" && S.phase !== "exam") this.tip = null;
 		put("fvPh", label);
@@ -20119,7 +20140,7 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 			safe = {w, h, top: 8, end: h - 8, solid: []};
 			if (see($("menu"))) safe.end = Math.min(safe.end, box($("menu")).t);
 			for (const e of stage.querySelectorAll(
-				".hud.tl .chip,.hud.tright .round,#fview:not([hidden]) .fv-clock,#fview:not([hidden]) .fv-sub,#mini,#sessBar,#dock,#myBar,#coach,#hudL,#prof,#chatP,#spkP"
+				".hud.tl .chip,.hud.tright .round,#fview:not([hidden]) .fv-ph,#fview:not([hidden]) .fv-clock,#fview:not([hidden]) .fv-sub,#mini,#sessBar,#dock,#myBar,#coach,#hudL,#prof,#chatP,#spkP"
 			))
 				if (see(e)) safe.solid.push(box(e));
 			return safe;
@@ -20669,13 +20690,16 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		return new THREE.Vector3(s.x + lx * c + lz * sn, y, s.z - lx * sn + lz * c);
 	};
 	/* the things a lens can bump into or be blocked by: everything solid but the people. Also the single shapes that mergeStill put on the layer that is not drawn */
-	let camSolids = null;
+	let camSolids = null,
+		camSmall =
+			null; /* leaves and other small things: large in the picture when they hang right in front of the lens */
 	const camRay = new THREE.Raycaster(),
 		camPick = {key: null, a: null};
 	camRay.layers.enableAll();
 	const solids = () => {
 		if (camSolids) return camSolids;
 		camSolids = [];
+		camSmall = [];
 		const v = new THREE.Vector3(),
 			all = new Set(single);
 		scene.traverse(o => all.add(o));
@@ -20691,9 +20715,11 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 				return;
 			if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
 			o.getWorldScale(v);
-			if (o.geometry.boundingSphere.radius * Math.max(v.x, v.y, v.z) < 0.35) return;
+			const r = o.geometry.boundingSphere.radius * Math.max(v.x, v.y, v.z);
+			if (r < 0.05) return;
 			for (let p = o; p; p = p.parent) if (p === me3 || p === meSeat?.root) return;
-			camSolids.push(o);
+			if (r >= 0.35) camSolids.push(o);
+			else camSmall.push([o, o.geometry.boundingSphere.center.clone().applyMatrix4(o.matrixWorld)]);
 		});
 		return camSolids;
 	};
@@ -20753,6 +20779,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		camera.updateProjectionMatrix();
 		camera.updateMatrixWorld();
 		const list = solids(),
+			all = list.concat(camSmall.filter(x => x[1].distanceTo(pos) < 2.4).map(x => x[0])),
 			R = freeRect(),
 			w = stage.clientWidth,
 			h = stage.clientHeight,
@@ -20819,7 +20846,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 				);
 				camRay.near = 0;
 				camRay.far = 60;
-				const g = camRay.intersectObjects(list, false)[0],
+				const g = camRay.intersectObjects(all, false)[0],
 					dg = g ? g.distance : 60;
 				if (L.k !== "eye" && camRay.ray.intersectSphere(myHead, hit) && hit.distanceTo(pos) < dg) {
 					if (behind) wall++;
@@ -20828,7 +20855,13 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 				if (g ? g.object.material.isMeshBasicMaterial && dg > 1.5 : SKY.has(P.map)) open++;
 				if (!g || g.object.material.isMeshBasicMaterial) continue;
 				nor.copy(g.face.normal).applyMatrix3(nm.getNormalMatrix(g.object.matrixWorld)).normalize();
-				if (dg < 1.1 || (dg < 2.8 && Math.abs(nor.y) < 0.6)) wall++;
+				/* close by, a wall, or a plant or shelf that stands higher than the tables in front of me */
+				if (
+					dg < 1.1 ||
+					(dg < 2.8 && Math.abs(nor.y) < 0.6) ||
+					(L.k !== "eye" && dg < dMe * 0.85 && g.point.y > 1)
+				)
+					wall++;
 			}
 		wall /= N;
 		open /= N;
@@ -27934,6 +27967,7 @@ function show() {
 	}
 	Bar.shut();
 	Bar.draw();
+	if (S.phase !== "idle") renderTimer();
 	Float.later();
 	if (curView === "log") renderLog();
 	if (curView === "prefs") renderPrefs();

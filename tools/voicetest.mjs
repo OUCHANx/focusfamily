@@ -162,7 +162,7 @@ await part("b", async () => {
 	for (const [w, h] of sizes) {
 		const v = await open(ROOM, w, h),
 			hits = {};
-		const look = async (n, keys = ["m_start", "m_pause"]) => {
+		const look = async (n, keys = ["m_start", "m_homeBusy"]) => {
 			for (const k of keys) {
 				/* while the timer runs the buttons go 4 s after the last touch: a key brings them back */
 				await v.p.keyboard.press("Shift");
@@ -184,22 +184,22 @@ await part("b", async () => {
 		await v.until(() => /集中をはじめました/.test(document.querySelector("#live").textContent), null, 6000, "the message after はじめる, read aloud");
 		await wait(900);
 		ok(`b: ${w}x${h} the start is only read aloud`, !/集中をはじめました/.test(await v.p.evaluate(() => { const e = document.querySelector("#toast"); return e.hidden ? "" : e.innerText; })));
-		await look("running", ["m_pause"]);
+		await look("running", ["m_homeBusy"]);
 		await v.p.evaluate(() => document.querySelector("#b-friends").click());
 		await wait(600);
-		await look("friends", ["m_pause"]);
+		await look("friends", ["m_homeBusy"]);
 		await v.p.evaluate(() => { document.querySelector("#b-friends").click(); document.querySelector("#b-info").click(); });
 		await wait(600);
-		await look("drawer", ["m_pause"]);
+		await look("drawer", ["m_homeBusy"]);
 		await v.p.evaluate(() => { document.querySelector("#b-info").click(); document.querySelector("#drawer [data-go=store]").click(); });
 		await wait(900);
-		await look("store", ["m_pause"]);
+		await look("store", ["m_homeBusy"]);
 		ok(`b: ${w}x${h} over no button`, !Object.keys(hits).length, hits);
 		if (w === 390 && h === 844) {
 			await v.p.evaluate(() => document.querySelector("#shop").close());
 			await say(v, "m_pauseOver0");
-			await say(v, "m_pause");
-			ok("b: one at a time, the new one stays", (await v.p.evaluate(() => document.querySelectorAll("#toast").length)) === 1 && /一時停止中/.test(await v.text("#toast")));
+			await say(v, "m_homeBusy");
+			ok("b: one at a time, the new one stays", (await v.p.evaluate(() => document.querySelectorAll("#toast").length)) === 1 && /マイホームに行けません/.test(await v.text("#toast")));
 			await wait(4500);
 			await say(v, "gift_got", {n: "しろ"});
 			await wait(300);

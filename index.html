@@ -5889,7 +5889,7 @@ dialog.shopd[open]{
    <h3 class="mix-h" data-i="mixH">環境音ミキサー</h3><div class="mix" id="mix"></div>
    <p class="f" data-i="themeLabel" style="margin-top:12px">画面の色</p><div class="theme-pick" id="themePick"></div>
    <label class="f" for="look" data-i="lookLabel" style="margin-top:12px">画面の雰囲気</label><select id="look"><option value="retro" data-i="lookRetro">レトロ（ゲーム機のような粗い画面）</option><option value="clear" data-i="lookClear">くっきり</option></select>
-   <label class="f" for="quality" data-i="qualL" style="margin-top:12px">画質</label><select id="quality" aria-describedby="qualN"><option value="auto" data-i="qualAuto">自動（スマホに合わせる）</option><option value="high" data-i="qualHigh">きれい</option><option value="low" data-i="qualLow">かるい（動きが少なく、電池が長もち）</option></select>
+   <label class="f" for="quality" data-i="qualL" style="margin-top:var(--space-3)">画質</label><select id="quality" aria-describedby="qualN"><option value="auto" data-i="qualAuto">自動（おすすめ）</option><option value="high" data-i="qualHigh">きれい</option><option value="low" data-i="qualLow">かるい（動きが少なく、電池が長もち）</option></select>
    <p class="note" id="qualN" data-i="qualN">「くっきり」より「レトロ」のほうが電池をつかいません。</p>
    <div class="row" style="margin-top:12px"><label for="react" data-i="react">集中中にほかのアプリを見たら記録する</label><input type="checkbox" class="sw" id="react"></div>
    <div class="row" style="margin-top:12px"><label for="strict" data-i="strictL">きびしいモード（集中中に15秒以上ほかのアプリを見ると、その回は終わってあかりがもらえない）</label><input type="checkbox" class="sw" id="strict"></div>
@@ -16265,7 +16265,7 @@ async function buildScene() {
 	} else {
 		/* simple materials get no light from the sky picture (sky3): this even light takes its place, so that the light quality is as bright as the normal one.
 		   Measured per scene with tools/perf.mjs bright */
-		const FILL = {town: 1.6, home: 1.2, class: 0.5, train: 0.6, light: 2, obs: 1.4, green: 1.5, roof: 1.6};
+		const FILL = {town: 1.6, home: 1.2, class: 0.5, train: 0.6, light: 2.8, obs: 1.4, green: 1.5, roof: 1.6};
 		scene.add(new THREE.AmbientLight("#ffffff", FILL[CITY ? "town" : MY ? "home" : P.map] || 1));
 	}
 	let composer = null;
@@ -21787,7 +21787,7 @@ $("chatOn").onchange = e => {
 };
 Object.assign(I18N.ja, {
 	qualL: "画質",
-	qualAuto: "自動（スマホに合わせる）",
+	qualAuto: "自動（おすすめ）",
 	qualHigh: "きれい",
 	qualLow: "かるい（動きが少なく、電池が長もち）",
 	qualN: "「くっきり」より「レトロ」のほうが電池をつかいません。"

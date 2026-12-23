@@ -294,19 +294,19 @@ language sql stable security definer set search_path = public as $$
   from server_state s cross join (select _study_day(coalesce(min(created_at), now())) as d from profiles) f where s.key = 'stats';
 $$;
 
--- 画面に出す前に、まだ決まっていない日と週を計算し直す（5分以内に計算したものはそのまま。1回に40日まで）
+-- 画面に出す前に、まだ決まっていない日と週を計算し直す（5分以内に計算したものはそのまま。1回に100日まで）
 create or replace function public._stat_fresh(p_days int) returns void
 language plpgsql security definer set search_path = public as $$
 declare d date; today date := _study_day(now());
 begin
   if not pg_try_advisory_xact_lock(7413, 1) then return; end if;
   for d in select x::date from generate_series(greatest(today - p_days + 1, _stat_from('day'))::timestamp, today::timestamp, interval '1 day') x
-    where not exists (select 1 from stat_days s where s.day = x::date and (s.final or s.at > now() - interval '5 minutes')) order by 1 desc limit 40
+    where not exists (select 1 from stat_days s where s.day = x::date and (s.final or s.at > now() - interval '5 minutes')) order by 1 desc limit 100
   loop
     insert into stat_days (day, body) values (d, _stat_day(d)) on conflict (day) do update set body = excluded.body, at = now();
   end loop;
   for d in select x::date from generate_series(greatest(_week_of(today - p_days + 1), _stat_from('week'))::timestamp, _week_of(today)::timestamp, interval '7 days') x
-    where not exists (select 1 from stat_weeks s where s.week = x::date and (s.final or s.at > now() - interval '5 minutes')) order by 1 desc limit 15
+    where not exists (select 1 from stat_weeks s where s.week = x::date and (s.final or s.at > now() - interval '5 minutes')) order by 1 desc limit 60
   loop
     insert into stat_weeks (week, body) values (d, _stat_week(d)) on conflict (week) do update set body = excluded.body, at = now();
   end loop;

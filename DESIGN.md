@@ -48,12 +48,15 @@ All UI is cream paper with brown ink over the night-town 3D, built token → com
 - One bottom bar everywhere (town, rooms, マイホーム, pages): 町 · きろく · はじめる · 友だち · その他. The middle button is larger and is the next step: はじめる, the time that is left, 再開する, つづける. その他 is one sheet with three groups of picture tiles and nothing else.
 - Town: full-screen 3D; place chip (with the days until the exam) + wallet top left, speaker top right, 「つづきから」 (last room, subject, minutes: one tap to a running timer) above the bar once somebody has studied.
 - Study rooms: one chip top left (room, people below it, never cut), chat and the one view button (席 → 全体 → 歩く) top right, 「英語・25分 かえる」 above the bar, nothing else. No wallet, no speaker, no second way out. 席を立つ stands in the timer sheet and on the own name tag.
+- While a session runs (`Calm`): one block of light letters on a soft night shade at the top of the picture: 集中中, the time in large digits, subject and to-do, a thin line, 「この部屋で◯人が集中中」 (real people only). No paper, no rim, nothing to press on it. Bar, chips, name tags and the row 一時停止 · おわる · やること above the bar go 4 s after the last touch and come back with a tap, a key or the mouse; the first tap presses nothing. No messages but pause and end, no quest dot, no way to change the seat.
+- After 60 s without a touch (`Dim`, setting 画面を暗くする): the last picture of the room stays at low light with the same block on it; nothing is drawn. True black only for those who choose もっと暗く.
+- The seat view shows people: 自動 takes the shot of a small set with other students or a window in view (`rateShot`), never one where a wall or the back of the own head fills more than 40% of the picture, and it does not move while somebody is focusing.
 - The summary of the town or the room stands on top of the list of places (tap the place chip).
 - Pages: one row of 56px with back and title; no second navigation.
-- PC from 1024px: 72px bar buttons with 14px labels, 44px chips, the running time large at the top centre, the friends list as a column on the right.
+- PC from 1024px: 72px bar buttons with 14px labels, 44px chips, the friends list as a column on the right.
 - Phones: sheets come from the bottom with a grab handle and close by dragging down; nothing may cover the bottom bar.
 - Empty states say the next step with one button.
 
 ## Checking
-Run `node tools/audit.mjs` (14 screens × 8 widths: contrast, tap sizes, overflow, overlap) and walk `docs/design/ui-audit-checklist.md` for UI changes.
+Run `node tools/audit.mjs` (17 screens × 8 widths: contrast, tap sizes, overflow, overlap) and walk `docs/design/ui-audit-checklist.md` for UI changes.
 Run the `focusfamily-check` skill before every PR and look at the screenshots (also `tools/portrait.mjs` for character close-ups, `tools/townshot.mjs` for buildings, `tools/walktest.mjs` for walking in and sitting).

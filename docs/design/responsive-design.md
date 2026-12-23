@@ -7,7 +7,7 @@ Test widths: **320, 375, 390, 768, 1024, 1280, 1440, 1920** (`node tools/audit.m
 2. The bottom bar (`.menu` in `.over`, over every page and the 3D view) fits at 320: up to `--sheet-w` it spans the width, five columns with a wider middle one, labels 12px; from 1024px 72px columns with 14px labels.
 3. Floating panels end above the bar (`bottom: --bar-gap`). On phones they become bottom sheets with a grab handle, max 62% of the height, internal scroll.
 4. その他, 友だち and the timer card never overlap the bar; an open sheet takes the room of the row above it (`#sessBar`).
-   From 1024px 友だち is a column of its own (`--dock-w`, `body.dock-fr`): the 3D view, the bar and the pages give it room, and it stays open. A running timer stands folded at the top centre (`--fs-clock`, 56–76px); below 1024px the folded timer is not shown, the time stands in the bar.
+   From 1024px 友だち is a column of its own (`--dock-w`, `body.dock-fr`): the 3D view, the bar and the pages give it room, and it stays open. The block of a running session (`#fview`) stands at the top centre at every width, digits 56–76px: up to 599px below the chips over the full width, from 600px beside them on a round shade, on a phone held sideways (lower than 500px) as a column on the left with the picture on the right. The camera aims at the part that stays free (`freeRect`, `offCentre`).
    全体 turns the room so that it fills the part of the screen between the chips and the bar (on a phone its long side runs down the screen).
    The timer panel is a bottom sheet when the screen is up to 600px wide **or** lower than 500px (`PHONE` in index.html, same media query in the CSS): at most 70% of the height, a grab handle on top (drag down closes the setup or folds a running timer), timer first and seat second, and the action row (はじめる) pinned at its bottom edge. Chat, speaker and the profile card never share the screen with it. `node tools/sessiontest.mjs` fails when はじめる cannot be tapped at 390x844, 390x664, 360x640, 320x568 or 844x390.
    The reward card and the break-end invitation keep their two buttons and ✕ in view on every screen; only the words between them scroll (`.rbody`; picture and buttons keep their size).
@@ -21,8 +21,8 @@ Test widths: **320, 375, 390, 768, 1024, 1280, 1440, 1920** (`node tools/audit.m
 ## Layout per width
 | Width | Town | Room | Pages |
 |---|---|---|---|
-| 320–600 | full 3D, chips top, bar full width, panels as bottom sheets | 3D, timer as bottom sheet, can fold | one column |
+| 320–600 | full 3D, chips top, bar full width, panels as bottom sheets | 3D, timer as bottom sheet; running: the block below the chips | one column |
 | 601–900 | full 3D, panels float left/right | stage above panel | one column |
-| 901–1023 | full 3D, panels float | 3D with timer card right | one/two columns |
-| 1024–1440 | full 3D, panels float, 72px bar, friends as a column | running time large at the top centre | one/two columns |
+| 901–1023 | full 3D, panels float | 3D with timer card right; running: the block at the top centre | one/two columns |
+| 1024–1440 | full 3D, panels float, 72px bar, friends as a column | the same | one/two columns |
 | 1920 | same, panels don't grow | same | max 1100px centred |

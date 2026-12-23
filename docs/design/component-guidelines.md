@@ -32,6 +32,7 @@ Each component: when to use, anatomy, states, a11y, Focusfamily notes. "States" 
 | **Error state** | network/database failure | what happened + 再試行 button | keeps entered data | `role=alert` |
 | **Chip** | place, wallet, filters | pill 44px at every width, `--chip` | truncate long text with ellipsis; the place chip never cuts the people | named |
 | **View button** | study rooms | pill 44px, picture and name of the view of now (`#b-view`) | 席, 全体, 歩く | the name says the view of now and the next one |
-| **Row above the bar** | town, rooms (`#sessBar`) | one cream button 52px: つづきから, 「英語・25分 かえる」 or 「休憩中 操作を出す」 | gone while a sheet is open | says what it does |
+| **Row above the bar** | town, rooms (`#sessBar`) | one cream button 52px: つづきから or 「英語・25分 かえる」; during a session 一時停止 · おわる · やること | gone while a sheet is open, and 4 s after the last touch of a session | says what it does |
+| **Focus block** | a running session (`#fview`), the dark screen (`#sleep`) | light letters `--fv-ink` / `--fv-soft` on `--fv-shade`: phase `--fs-3` with a dot, digits `--fs-clock` 900, subject, 3px line, people `--fs-2` | takes no taps; the same place on both, so nothing jumps; hidden under a sheet and the reward | digits are text; not a live region |
 | **Progress / meter** | quest progress, unlock, timer | 8px bar `--lamp2` on `--line` + number | — | `role=progressbar` with values or text |
 | **3D tag** | people and buildings in the world | pill / rounded rect, `--fs-2`, 30px+ on touch | hidden when a panel opens | buttons with names |

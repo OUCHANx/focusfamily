@@ -13,7 +13,7 @@ const srv=http.createServer((q,s)=>{const u=decodeURIComponent(new URL(q.url,'ht
   if(u==='/config.js'){s.writeHead(200,{'content-type':'text/javascript'});return s.end('window.FOCUSFAMILY_CONFIG={};')} /* never touch the live database */
   const f=path.join(ROOT,u==='/'?'index.html':u);if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){s.writeHead(404);return s.end()}
   s.writeHead(200,{'content-type':TYPES[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(s)}).listen(0);
-const PORT=srv.address().port,URL0=`http://127.0.0.1:${PORT}/index.html`;
+const PORT=srv.address().port,URL0=`http://127.0.0.1:${PORT}/index.html?ff-test`;
 
 /* --- static checks on the source --- */
 const src=fs.readFileSync(path.join(ROOT,'index.html'),'utf8'),staticIssues=[];
@@ -62,7 +62,9 @@ for(const [dev,vp] of[['pc',{width:1280,height:800}],['phone',{width:390,height:
     ['スピーカー',async()=>{await clickJS('#drawer [data-go=music]')}],
     ['タイマー準備',async()=>{await clickJS('#b-sess')}],
     ['集中中',async()=>{await clickJS('#b-start');await W(1200)}],
-    ['ごほうび',async()=>{await page.evaluate(async()=>{const r=Date.now.bind(Date),e=document.getElementById('b-end'),press=()=>{if(!e.hidden)e.click()};Date.now=()=>r()+27*60e3;press();await new Promise(x=>setTimeout(x,500));press();Date.now=r});await W(800)}],
+    ['集中中・ボタンなし',async()=>{await W(5000)}],
+    ['暗い画面',async()=>{await page.evaluate(()=>window.__ff.dim());await W(1200)}],
+    ['ごほうび',async()=>{await clickJS('#sleep');await page.evaluate(async()=>{const r=Date.now.bind(Date),e=document.getElementById('b-end'),press=()=>{if(!e.hidden)e.click()};Date.now=()=>r()+27*60e3;press();await new Promise(x=>setTimeout(x,500));press();Date.now=r});await W(800)}],
     ['見取り図',async()=>{await closeAll();await clickJS('#b-view');await W(800)}],
     ['プロフィール',async()=>{await clickJS('#b-view');await W(600);await page.evaluate(()=>{document.getElementById('placeChip').click();[...document.querySelectorAll('#people button')].find(b=>!b.textContent.includes('あなた'))?.click();document.getElementById('places').hidden=true})}],
     ['マイホーム',async()=>{await closeAll();await clickJS('#drawer [data-go=home]');await W(5500);await closeAll()}],

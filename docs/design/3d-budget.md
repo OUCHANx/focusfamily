@@ -97,10 +97,10 @@ There is no loop. `request(reason)` asks for one frame; `Draw` and `beat()` deci
 
 | Where | Frames |
 |---|---|
-| Page hidden, dim screen, a dialog or a panel over the whole stage, another page of the app | none; what was asked for meanwhile is drawn once afterwards |
+| Page hidden, dark screen (the last picture stays under it), a dialog or a panel over the whole stage, another page of the app | none; what was asked for meanwhile is drawn once afterwards |
 | Town, up to 20 s after the last touch, or while walking or moving the camera | up to 30 a second |
 | Town, later | 10 a second while the train is in the picture; none after 60 s |
-| Room, while the camera moves | up to 30 a second |
+| Room, while the camera moves (also once when a session starts or ends: 2.6 s to the shot that suits the clock) | up to 30 a second |
 | Room, up to 10 s after a touch | 8 a second |
 | Room, later | 4 a second; one every 5 s in かるい or with reduced motion |
 | Somebody sits, stands, starts, ends; another minute; a seat is chosen; new size; graphics context given back | one at once (changes of other people at most once a second) |

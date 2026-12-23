@@ -435,11 +435,10 @@ await part("k", async () => {
 	const v = await open({prefs: {...ROOM, city: true, seat: -1}});
 	await town(v);
 	await v.tap("#b-info");
-	await v.tap("#drawer [data-go=store]");
-	await v.tap('#storeTabs [data-st="closet"]');
+	ok("k: no store in the menu before the first session", (await v.box("#drawer [data-go=closet]")) && !(await v.box("#drawer [data-go=store]")));
+	await v.tap("#drawer [data-go=closet]");
 	await wait(400);
 	ok("k: says when it opens", /はじめての集中が終わると開きます/.test(await v.text("#shop")), (await v.text("#shop")).slice(0, 200));
-	ok("k: あかり are shown after a look into the store", (await prefs(v)).akSeen === true);
 	await shot(v, "closet-locked");
 	await end(v, "k");
 	const o = await open({prefs: {...ROOM, city: true, seat: -1}, sessions: DONE});
@@ -455,23 +454,23 @@ await part("l", async () => {
 		await wait(1500);
 		await shot(v, `reward-${w}x${h}`);
 		for (const n of [1, 2, 3]) {
-		if (n > 1) {
-			await v.tap("#rwGoOn");
-			await wait(700);
-			await shot(v, `reward-${w}x${h}-${n}`);
-		}
-		const c = await v.p.evaluate(() => {
-			const e = document.querySelector("#reward"),
-				q = s => e.querySelector(s).getBoundingClientRect(),
-				b = e.querySelector(".rbody"),
-				r = e.getBoundingClientRect(),
-				o = {card: [r.top | 0, r.bottom | 0], body: [q(".rbody").top | 0, q(".rbody").bottom | 0], foot: [q(".rfoot").top | 0, q(".rfoot").bottom | 0], seen: b.clientHeight, all: b.scrollHeight};
-			b.scrollTop = 9999;
-			o.last = [...b.querySelectorAll("p,button")].at(-1).getBoundingClientRect().bottom | 0;
-			return o;
-		});
-		ok(`l: ${w}x${h} card ${n}: no line under the buttons, the last line can be read`, c.body[1] <= c.foot[0] + 1 && c.last <= c.foot[0] + 1 && c.foot[1] <= c.card[1] && c.card[0] >= 0 && c.card[1] <= h, c);
-		ok(`l: ${w}x${h} card ${n}: everything is in sight at once`, c.all <= c.seen + 1, c);
+			if (n > 1) {
+				await v.tap("#rwGoOn");
+				await wait(700);
+				await shot(v, `reward-${w}x${h}-${n}`);
+			}
+			const c = await v.p.evaluate(() => {
+				const e = document.querySelector("#reward"),
+					q = s => e.querySelector(s).getBoundingClientRect(),
+					b = e.querySelector(".rbody"),
+					r = e.getBoundingClientRect(),
+					o = {card: [r.top | 0, r.bottom | 0], body: [q(".rbody").top | 0, q(".rbody").bottom | 0], foot: [q(".rfoot").top | 0, q(".rfoot").bottom | 0], seen: b.clientHeight, all: b.scrollHeight};
+				b.scrollTop = 9999;
+				o.last = [...b.querySelectorAll("p,button")].at(-1).getBoundingClientRect().bottom | 0;
+				return o;
+			});
+			ok(`l: ${w}x${h} card ${n}: no line under the buttons, the last line can be read`, c.body[1] <= c.foot[0] + 1 && c.last <= c.foot[0] + 1 && c.foot[1] <= c.card[1] && c.card[0] >= 0 && c.card[1] <= h, c);
+			ok(`l: ${w}x${h} card ${n}: everything is in sight at once`, c.all <= c.seen + 1, c);
 		}
 		await end(v, `l ${w}x${h}`);
 	}

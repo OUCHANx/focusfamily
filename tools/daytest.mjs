@@ -385,8 +385,8 @@ if (on("f")) {
 
 if (on("g")) {
 	const v = await app("2026-12-23T16:00", {prefs: {...BASE, goal: "juken"}, mycity: {...CITY, akari: 0}}),
-		tile = () => v.js('()=>!$("drawer").querySelector("[data-go=store]").hidden');
-	ok("g: before the first session: no counter, no dot, no store", await v.js('()=>{P.city=true;updateMenu();const x=$("wallet").hidden&&$("qDot").hidden&&$("qDot2").hidden;P.city=false;return x}') && !(await tile()));
+		tile = () => v.js('()=>{const d=$("drawer"),h=d.hidden;d.hidden=false;const s=getComputedStyle(d.querySelector("[data-go=store]")).display!=="none";d.hidden=h;return s}');
+	ok("g: before the first session: no counter, no dot, no store", await v.js('()=>{P.city=true;updateMenu();const x=["wallet","qDot","qDot2"].every(i=>getComputedStyle($(i)).display==="none");P.city=false;return x}') && !(await tile()));
 	let r = await v.study("2026-12-23T16:00", 25, "2026-12-23T16:25");
 	const ak = await v.js("()=>MC.akari");
 	ok("g: 1 of 3: the minutes, the sum, what あかり are for", /25 分 集中しました/.test(r) && /\+35/.test(r) && /交換できます/.test(r) && !/生まれました|また来て/.test(r), r);
@@ -511,7 +511,7 @@ if (on("i")) {
 	r = await v.study("2026-12-23T20:30", 25, "2026-12-23T20:55");
 	ok("i: the plan is offered once a day, the line stays", /今週4日目/.test(r) && !/予定を入れる/.test(r), r);
 	r = await v.study("2026-12-24T22:50", 35, "2026-12-24T23:25");
-	ok("i: after a late start no plan for the same hour; four days: the aim is near", /今週の目安の5日です/.test(r) && !/予定を入れる/.test(r), r);
+	ok("i: after a late start no plan for the same hour; four days: the aim is near", /目安の5日にとどきます/.test(r) && !/予定を入れる/.test(r), r);
 	r = await v.study("2026-12-25T21:00", 35, "2026-12-25T21:35");
 	ok("i: five days: a day off is fine", /あしたはお休みでも大丈夫です/.test(r), r);
 	r = await v.study("2026-12-27T21:00", 35, "2026-12-27T21:35");

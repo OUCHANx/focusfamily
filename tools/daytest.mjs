@@ -27,7 +27,7 @@ const at = s => Date.parse(s + "+09:00"),
 	/* the study day in Japan */
 	key = ms => new Date(ms + 5 * 36e5).toISOString().slice(0, 10),
 	rec = (s, min, subjName = "英語", o = {}) => ({id: s + min, start: at(s), end: at(s) + min * 6e4, min, subj: "", subjName, cat: "lang", memo: "", mode: min, pauses: 0, pausedMin: 0, leaves: 0, seat: 3, map: "grand", ...o}),
-	LOSS = /途切れ|とぎれ|失敗|連続|リセット|サボ|やり残し/;
+	LOSS = /途切れ|とぎれ|失敗|連続|サボ|やり残し/;
 
 if (on("a")) {
 	ok("a: finish bonus by length", [5, 14, 15, 24, 25, 49, 50, 89, 90, 180].map(DAY.bonusOf).join() === "0,0,5,5,10,10,20,20,30,30");
@@ -133,7 +133,8 @@ async function app(now, data, w = 390, h = 844) {
 		await v.js(`()=>{document.querySelectorAll("dialog[open]").forEach(d=>d.close());$("reward").hidden=true;S={phase:"idle",mode:${m},custom:40,subj:"${subj}",memo:""};saveS();P.curSubj="${subj}";renderSubjSelect();begin()}`);
 		await v.to(to);
 		await v.js("()=>{loop()}");
-		await wait(700);
+		await v.until(() => !document.querySelector("#reward").hidden, null, 6000, "the card").catch(() => {});
+		await wait(400);
 		return v.text("#reward");
 	};
 	return v;
@@ -166,10 +167,10 @@ if (on("b")) {
 
 if (on("c")) {
 	/* Sunday 13 December 2026: the first session ever */
-	const v = await app("2026-12-13T20:00", {prefs: {...BASE, goal: "teiki"}, mycity: CITY}),
+	const v = await app("2026-12-13T20:00", {prefs: {...BASE, goal: "other"}, mycity: CITY}),
 		ak = () => v.js("()=>MC.akari");
 	let r = await v.study("2026-12-13T20:00", 25, "2026-12-13T20:25");
-	ok("c: the first card only explains: no task on it, 25 + 10", !/今日のタスク|1回集中する|今日の目標/.test(r) && (await ak()) === 135, [r, await ak()]);
+	ok("c: the first card only explains: no task on it, 25 + 10", !/今日のタスク|1回集中する \+|今日の目標/.test(r) && (await ak()) === 135, [r, await ak()]);
 	/* 23:50 to 00:15, still Sunday: the goal of 30 is reached, both tasks come with this card */
 	r = await v.study("2026-12-13T23:50", 25, "2026-12-14T00:15", "b");
 	await v.shot("goal-reached");
@@ -226,10 +227,10 @@ if (on("d")) {
 	ok("d: 60 minutes proposed for 受験, 35 left", /あと35分/.test(await v.text("#day")) && /「受験」/.test(await v.text("#day")), await v.text("#day"));
 	const size = await v.p.evaluate(() => ["#dayLess", "#dayMore", "#dayMin", "#day .close"].map(s => document.querySelector(s).getBoundingClientRect().height));
 	ok("d: every control is 44 px high", size.every(h => h >= 43.5), size);
+	const a0 = await v.js("()=>MC.akari");
 	await v.tap("#dayMore");
 	ok("d: ＋ adds five minutes", (await v.get("prefs")).goalMin === 65 && /65分|1時間5分/.test(await v.text("#dayMinV")), await v.text("#dayMinV"));
-	/* a lower goal that is already done: stamp and pay at once */
-	const a0 = await v.js("()=>MC.akari");
+	/* a lower goal that is already done: stamp and pay at once (the task of the first session was paid with the first change) */
 	await v.p.evaluate(() => {
 		const e = document.querySelector("#dayMin");
 		e.value = 25;

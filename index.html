@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-W2/L/zmIU8PgCe3/xHEmi6vsXVRPDmU3Tpapvbfle5A=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-sLBrzkH3abQVyVl7VuB0ReLY+Nl1u4Vd6mJCB0EGzks='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co wss://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-W2/L/zmIU8PgCe3/xHEmi6vsXVRPDmU3Tpapvbfle5A=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-MpUTHWFIk2JKDOZTgxgxKnc7qGzkuJMcGM9IXhZZdwU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co wss://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -7105,6 +7105,9 @@ body:has(#startD[open]) :is(.over,.stage .hud,.stage .sessbar){
 .dayrow em{
 	flex:none
 }
+#v-log .dayrow em{
+	display:none
+}
 #day h3{
 	margin:var(--space-5) 0 var(--space-2);
 	font-size:var(--fs-4)
@@ -7246,6 +7249,17 @@ body:has(#startD[open]) :is(.over,.stage .hud,.stage .sessbar){
 .dayweek .today i{
 	border-color:var(--ink)
 }
+/* the narrow chip: the ring takes as little as it can, so that the counts keep their line */
+@media (max-width:374.98px){
+	#placeChip{
+		gap:var(--space-1)
+	}
+	#placeChip .ring{
+		width:20px;
+		height:20px;
+		stroke-width:6
+	}
+}
 /* on the reward card */
 .reward .rday{
 	display:flex;
@@ -7294,9 +7308,24 @@ body:has(#startD[open]) :is(.over,.stage .hud,.stage .sessbar){
 	font-weight:900;
 	color:var(--wax)
 }
+.reward .rtasks .sum{
+	display:none
+}
 @media (min-height:600.02px){
 	.reward .rday.got .stamp{
 		display:none
+	}
+}
+/* a low screen: the small stamp in the line stands for the large one, and the tasks are one line */
+@media (max-height:600px){
+	.reward .rglow.st,.reward .rtasks li:not(.sum){
+		display:none
+	}
+	.reward .rtasks .sum{
+		display:flex
+	}
+	.reward .rtasks,.reward .rday+.rwhy{
+		margin-bottom:var(--space-1)
 	}
 }
 @media (max-height:700px){
@@ -14317,7 +14346,7 @@ function timerVis() {
 	const w = P.mine ? null : P.city ? whoTown() : who(P.map),
 		up = P.city ? nextExam() : null;
 	/* today's ring stands here before a session only; while one runs nothing counts but the time that is left */
-	const day = S.phase === "idle" && sessions.length ? Day.now() : null;
+	const day = S.phase === "idle" && !P.mine && sessions.length ? Day.now() : null;
 	$("placeChip").innerHTML =
 		(day
 			? dayRing(day) + `<span class="vh">${esc(dayText(day))}</span>`
@@ -17485,6 +17514,7 @@ Object.assign(I18N.ja, {
 	dyT_subject: "2つめの科目を勉強する",
 	dyT_todo: "「今日やること」を1つ終える",
 	dyT_review: "きのうむずかしかった「{s}」を10分おさらいする",
+	dyTN: "{n}つ",
 	dyTDone: "できました",
 	dyTNext: "つぎのごほうびで",
 	dyWeek: "今週",
@@ -17511,7 +17541,8 @@ Object.assign(I18N.ja, {
 });
 const dayTask = x => t("dyT_" + (x.id === "more" ? x.kind : x.id), {s: x.subj});
 const weekN = r => (r.n > r.need ? r.n : r.n + "/" + r.need);
-const bestText = r => (r.best ? t("dyBestW", {n: r.best}) : r.bestDays ? t("dyBestD", {n: r.bestDays}) : "");
+const bestText = r =>
+	r.best ? t("dyBestW", {n: r.best}) : r.bestDays > 1 ? t("dyBestD", {n: r.bestDays}) : "";
 /* today in words, for the row and for whoever hears the chip */
 const dayText = v =>
 	t("dyT") + " " + (v.done ? t("dyRowDone", {m: v.min}) : t("dyRow", {m: v.min, g: v.goal}));
@@ -17526,6 +17557,7 @@ function drawDayRow() {
 		r = Day.week(),
 		html = `${dayRing(v)}<span><b>${esc(t("dyT"))}</b><small>${esc(v.done ? t("dyRowDone", {m: v.min}) : t("dyRow", {m: v.min, g: v.goal}))}</small></span>${r.n ? `<em>${esc(t("dyWeekN", {n: weekN(r)}))}</em>` : ""}`;
 	for (const el of document.querySelectorAll("[data-day]")) {
+		/* in きろく the week stands right above it */
 		el.hidden = S.phase !== "idle" && !el.closest("#v-log");
 		if (el.dataset.h !== html) {
 			el.innerHTML = html;
@@ -17732,7 +17764,7 @@ function showReward(m, gain, sn, note, day) {
 						? ""
 						: `<p class="rday">${dayRing(v)}<span>${esc(t("dyT"))} <b>${esc(v.done ? t("dyRowDone", {m: v.min}) : t("dyRow", {m: v.min, g: v.goal}))}</b></span></p>`) +
 				(day.paid.length
-					? `<ul class="rtasks">${day.paid
+					? `<ul class="rtasks"><li class="sum"><span>${esc(t("dyTasks"))} ${esc(t("dyTN", {n: day.paid.length}))}</span><em>${ic("spark", "sp-c cur")}+${day.paid.reduce((a, x) => a + x.pay, 0)}</em></li>${day.paid
 							.slice(-3)
 							.map(
 								x => `<li><span>${esc(dayTask(x))}</span><em>${ic("spark", "sp-c cur")}+${x.pay}</em></li>`

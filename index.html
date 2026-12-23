@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-zFu3MChTScpdDxwQmCGjg28X45/mJuAx6L/P5nF6NjM=' 'sha256-8cz68IpqVt0JbPWzfpih/98KXn7brrZv0o2Oh7NEieI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co wss://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-zFu3MChTScpdDxwQmCGjg28X45/mJuAx6L/P5nF6NjM=' 'sha256-zToYWbBKfFY/4es/+0Q5KzCv6BY2UgTmP689kSYRDbY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co wss://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -4582,13 +4582,19 @@ body:has(#newver:not([hidden])) .stage .no3d{
 	text-align:left
 }
 .reward .bkr p{
-	flex:100 1 14em;
+	flex:100 1 11em;
 	margin:0;
 	font-size:var(--fs-2);
 	line-height:1.5
 }
 .reward .bkr .btn{
 	flex:1 0 auto
+}
+/* an offer on a low screen takes the place of the picture, the next goal and the way home: what was reached stays in sight */
+@media (max-height:700px){
+	.stage .reward:has(.bkr) :is(.rglow,.rn,.rlink){
+		display:none
+	}
 }
 dialog.away{
 	width:min(var(--sheet-w),calc(100vw - var(--space-5)))
@@ -4823,11 +4829,20 @@ dialog.cc .acts{
 		font-size:var(--fs-6)
 	}
 	.stage .reward .rg{
-		margin:0;
-		font-size:var(--fs-5)
+		display:inline-block;
+		margin:0 var(--space-1);
+		font-size:var(--fs-5);
+		vertical-align:middle
 	}
-	.reward .rwhy{
+	.reward .rwhy,.reward .ru{
 		margin-top:0
+	}
+	.reward .ru{
+		margin-bottom:0
+	}
+	.reward .ru small{
+		display:inline;
+		margin-inline-end:var(--space-2)
 	}
 }
 .reward .rlink{
@@ -15750,9 +15765,11 @@ function showReward(m, gain, sn, note) {
 	const nx = nu
 		? `<div class="rn"><p>${esc(t("nextPlace"))}：${PLACE_EM[nu.id]} ${esc(t(MAPS[nu.id].name))}<span>${esc(t("leftShort", {left: hmFmt(nu.left)}))}</span></p><div class="ubar"><i style="width:${nu.pct.toFixed(0)}%"></i></div></div>`
 		: `<p class="ru">${esc(t("allOpen"))}</p>`;
-	/* the first reward says what あかり are for and what has opened; the exam date is offered to whoever chose 受験 and has none yet, on three cards at most */
+	/* the first reward says what あかり are for and what has opened; the exam date is offered to whoever chose 受験 and has none yet, on three cards at most.
+	   One offer on a card: the first card explains and offers no more than the exam date; later the backup comes first, then the home screen, then the exam date */
 	const first = !P.akTold,
-		ask = P.goal === "juken" && !P.exams.length && (P.examAsk || 0) < 3;
+		offer = first ? null : Backup.due() ? Backup : Install.due() ? Install : null,
+		ask = !offer && P.goal === "juken" && !P.exams.length && (P.examAsk || 0) < 3;
 	const news =
 		(first ? `<p class="rwhy">${esc(t("rwAkari"))}</p>` : "") +
 		(closetNew ? `<p class="rwhy">${esc(t("rwCloset"))}</p>` : "");
@@ -15768,7 +15785,7 @@ function showReward(m, gain, sn, note) {
 	el.classList.remove("next");
 	el.innerHTML = `<button type="button" class="x" id="rwX" aria-label="${esc(t("done"))}">✕</button><div class="rglow" aria-hidden="true"><img class="rfx-rays" src="${asset("assets/ui/fx/rays.webp")}" alt=""><img class="rfx-conf" src="${asset("assets/ui/fx/confetti.webp")}" alt=""><img class="rfx-sp" src="${asset("assets/ui/fx/sparkles.webp")}" alt=""></div><div class="rbody" tabindex="-1"><p class="rt">${esc(t("rwTitle"))}</p><p class="rm"><b>${m}</b> ${esc(t("rwMin"))}</p>${sn ? `<p class="rs">${esc(sn)}</p>` : ""}${note ? `<p class="rwhy">${esc(note)}</p>` : ""}<p class="rg">${ic("spark", "sp-c cur")} +${gain} <span>${esc(t("akari"))}</span></p>${news}${lastBoost ? `<p class="ru">👥 ${esc(t("frBoost", {n: lastBoost}))}</p>` : ""}${unl}${first ? "" : goal}</div><div class="rfoot"><div class="racts"><button type="button" class="btn main" id="rwAgain">${esc(t("rwAgain"))}</button><button type="button" class="btn" id="rwRest">${esc(t(S.phase === "break" ? "rwRest" : "done"))}</button></div>${ask ? `<button type="button" class="rlink" id="rwExam">${esc(t("rwExam"))}</button>` : `<button type="button" class="rlink" id="rwGo">${esc(t("rwGo"))}</button>`}</div>`;
 	/* the card stays until the student closes it (✕, the second button, Esc) or starts the next session */
-	Backup.remind(el) || Install.offer(el);
+	offer?.offer(el);
 	$("places").hidden = true;
 	el.hidden = false;
 	rewardWire(el);
@@ -24980,7 +24997,7 @@ setInterval(() => document.hidden || Ver.look(), 30 * 60e3);
 /* the page may have come from the kept copy (weak connection): asked once the start is over */
 setTimeout(() => Ver.look(), 8e3);
 /* ================= home screen =================
-   Offered on the reward card of the first finished session and once more on another day; never inside the installed app. Chrome and Android show their own prompt (pwaEv).
+   Offered on the reward card of the second finished session (the first card explains あかり) and once more on another day; never inside the installed app. Chrome and Android show their own prompt (pwaEv).
    On iPhone and iPad the app on the home screen begins empty (its storage is its own), so the steps start with a copy of the backup and end with putting it back; Install.first() offers that on its first screen. */
 Object.assign(I18N.ja, {
 	insOffer: "ホーム画面に追加すると、アプリのようにすぐ開けます。",
@@ -25023,12 +25040,17 @@ const Install = {
 		e.prompt();
 		return (await e.userChoice).outcome === "accepted";
 	},
+	/* on iPhone friends stay with the browser, so somebody who has some is not talked into it */
+	due() {
+		return (
+			!this.on &&
+			(P.inst?.n || 0) < 2 &&
+			P.inst?.d !== dayKey(now()) &&
+			!!(pwaEv || (this.ios && !this.mates()))
+		);
+	},
 	offer(el) {
-		const day = dayKey(now()),
-			n = P.inst?.n || 0;
-		/* on iPhone friends stay with the browser, so somebody who has some is not talked into it */
-		if (this.on || n >= 2 || P.inst?.d === day || !(pwaEv || (this.ios && !this.mates()))) return;
-		P.inst = {n: n + 1, d: day};
+		P.inst = {n: (P.inst?.n || 0) + 1, d: dayKey(now())};
 		saveP();
 		track("install_shown", {how: pwaEv ? "prompt" : "ios", at: "reward"});
 		const d = document.createElement("div");
@@ -25487,12 +25509,13 @@ const Backup = {
 		$("b-undo").hidden = store.raw("undo") == null;
 	},
 	/* on the reward card (never while focusing): after 7 days of use without a backup and when the last one is 7 days old; at most once a day */
-	remind(el) {
-		if (Saver.bad || !sessions.length) return;
-		const day = dayKey(now()),
-			n = dayDiff(dayKey(P.bk?.at || Math.min(...sessions.map(s => s.start))), day);
-		if (n < 7 || P.bkAsk === day) return;
-		P.bkAsk = day;
+	age: () => dayDiff(dayKey(P.bk?.at || Math.min(...sessions.map(s => s.start))), dayKey(now())),
+	due() {
+		return !Saver.bad && !!sessions.length && P.bkAsk !== dayKey(now()) && this.age() >= 7;
+	},
+	offer(el) {
+		const n = this.age();
+		P.bkAsk = dayKey(now());
 		saveP();
 		const d = document.createElement("div");
 		d.className = "bkr";
@@ -25503,7 +25526,6 @@ const Backup = {
 			if (ok) d.querySelector("button").remove();
 		};
 		el.querySelector(".racts").prepend(d);
-		return true;
 	},
 	/* ----- putting one back ----- */
 	got: null,

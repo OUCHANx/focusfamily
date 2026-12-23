@@ -41,6 +41,8 @@ const tap=async(p,sel)=>{const l=p.locator(sel).first();await l.scrollIntoViewIf
 const kept=p=>p.evaluate(async()=>{const o=[];for(const k of await caches.keys())for(const q of await(await caches.open(k)).keys())o.push(q.url.replace(location.origin,''));return o});
 const evs=(p,n)=>p.evaluate(n=>JSON.parse(localStorage.getItem('focusfamily.v1.evq')||'[]').filter(e=>e.name===n).map(e=>e.props),n);
 const done=(p,n=1)=>js(p,`()=>{for(let i=0;i<${n};i++)sessions.push({id:uid(),start:Date.now()-60e3*30,end:Date.now(),min:25,subj:'',subjName:'',cat:'other'});showReward(25,35,'','')}`);
+/* the first card explains あかり and offers nothing: the second one does */
+const second=async p=>{await done(p);await js(p,"()=>{$('reward').hidden=true}");await done(p)};
 const part={
 async a(){
   let{ctx,p}=await visit({sw:'allow'}),l=[];
@@ -94,23 +96,26 @@ async c(){
 async d(){
   const ask=()=>{const e=new Event('beforeinstallprompt',{cancelable:true});e.prompt=()=>{window.__asked=(window.__asked||0)+1};e.userChoice=Promise.resolve({outcome:'accepted'});dispatchEvent(e)};
   let{ctx,p}=await visit({vp:{width:390,height:664}});await done(p);ok('d: no prompt from the browser: nothing is offered',await see(p,'#reward .bkr')===null);await js(p,"()=>{$('reward').hidden=true}");
-  await p.evaluate(ask);await done(p,0);ok('d: first finished session: offered',(await see(p,'#reward .bkr'))?.includes('ホーム画面に追加すると'),await see(p,'#reward .bkr'));await shot(p,'offer-390');
+  await p.evaluate(ask);await done(p,0);ok('d: second finished session: offered',(await see(p,'#reward .bkr'))?.includes('ホーム画面に追加すると'),await see(p,'#reward .bkr'));await shot(p,'offer-390');
   await js(p,"()=>{$('reward').hidden=true}");await done(p);ok('d: not twice on one day',await see(p,'#reward .bkr')===null);
   await js(p,"()=>{P.inst.d='2026-01-01'}");await done(p);ok('d: once more on another day',!!await see(p,'#reward .bkr'));ok('d: the button shows the prompt',await tap(p,'#reward .bkr .btn')&&await p.evaluate(()=>window.__asked)===1&&(await see(p,'#reward .bkr'))?.includes('追加しました'));
   await p.evaluate(ask);await js(p,"()=>{P.inst.d='2026-01-02'}");await done(p);ok('d: never a third time',await see(p,'#reward .bkr')===null);await p.evaluate(()=>dispatchEvent(new Event('appinstalled')));await W(100);
   ok('d: counted',(await evs(p,'install_shown')).length===2&&(await evs(p,'install_ok')).length===1);await ctx.close();
+  /* one offer on a card: the explanation and the exam date, then the home screen alone, then the exam date again */
+  ({ctx,p}=await visit({prefs:{...USER,goal:'juken'}}));await p.evaluate(ask);const card=async()=>{await js(p,"()=>{$('reward').hidden=true}");await done(p);return[await see(p,'#reward .bkr')!==null,await see(p,'#rwExam')!==null,await see(p,'#reward .rwhy')!==null].map(Number).join('')};
+  const cards=[await card(),await card(),await card()];ok('d: never two offers on one card',cards.join()==='011,100,010',cards);await ctx.close();
   /* iPhone */
-  for(const[n,vp]of[['390',{width:390,height:664}],['320',{width:320,height:568}],['land',{width:844,height:390}]]){({ctx,p}=await visit({vp,userAgent:IPHONE}));await done(p);ok(`d: iPhone ${n}: offered with the way to do it`,(await see(p,'#reward .bkr'))?.includes('やり方を見る')&&await tap(p,'#reward .bkr .btn'));await shot(p,'steps-'+n);
+  for(const[n,vp]of[['390',{width:390,height:664}],['320',{width:320,height:568}],['land',{width:844,height:390}]]){({ctx,p}=await visit({vp,userAgent:IPHONE}));await second(p);ok(`d: iPhone ${n}: offered with the way to do it`,(await see(p,'#reward .bkr'))?.includes('やり方を見る')&&await tap(p,'#reward .bkr .btn'));await shot(p,'steps-'+n);
     ok(`d: iPhone ${n}: the steps fit the width`,await p.evaluate(()=>{const d=document.getElementById('inst');return d.open&&d.scrollWidth<=d.clientWidth+1}));if(n!=='land')await ctx.close()}
   ok('d: step 1 copies the backup',await tap(p,'#insCopy')&&(await p.evaluate(()=>navigator.clipboard.readText())).includes('FF2.')&&(await see(p,'#ins1'))?.includes('コピーしました'));await shot(p,'steps-copied');const code=await p.evaluate(()=>navigator.clipboard.readText());await ctx.close();
-  ({ctx,p}=await visit({userAgent:IPHONE}));await js(p,"()=>{Friends.list=[{user_id:'a',handle:'b',name:'c'}]}");await done(p);ok('d: iPhone with friends: not talked into it',await see(p,'#reward .bkr')===null);await p.evaluate(()=>{location.hash='#prefs'});await js(p,"()=>{$('reward').hidden=true}");await W(300);ok('d: in the settings the steps say what happens to friends',await tap(p,'#pwaBtn')&&(await see(p,'#insFr'))?.includes('友だち'));await ctx.close();
-  ({ctx,p}=await visit({userAgent:IPHONE.replace('Safari/604.1','Safari/604.1 Line/14.1')}));await done(p);ok('d: inside another app: nothing is offered',await see(p,'#reward .bkr')===null);await ctx.close();
+  ({ctx,p}=await visit({userAgent:IPHONE}));await js(p,"()=>{Friends.list=[{user_id:'a',handle:'b',name:'c'}]}");await second(p);ok('d: iPhone with friends: not talked into it',await see(p,'#reward .bkr')===null);await p.evaluate(()=>{location.hash='#prefs'});await js(p,"()=>{$('reward').hidden=true}");await W(300);ok('d: in the settings the steps say what happens to friends',await tap(p,'#pwaBtn')&&(await see(p,'#insFr'))?.includes('友だち'));await ctx.close();
+  ({ctx,p}=await visit({userAgent:IPHONE.replace('Safari/604.1','Safari/604.1 Line/14.1')}));await second(p);ok('d: inside another app: nothing is offered',await see(p,'#reward .bkr')===null);await ctx.close();
   /* the empty app on the home screen */
   const home={userAgent:IPHONE,prefs:null,init:()=>Object.defineProperty(navigator,'standalone',{value:true})};
   for(const vp of[{width:320,height:568},{width:390,height:844}]){({ctx,p}=await visit({...home,vp}));await shot(p,'home-first-'+vp.width);if(vp.width<390)await ctx.close()}
   ok('d: first screen of the empty app: バックアップから戻す',await tap(p,'.insold .btn')&&await p.evaluate(()=>document.getElementById('bkd').open));await p.evaluate(c=>{document.getElementById('bk').value=c},code);await tap(p,'#bkLook');await W(400);await shot(p,'home-look');
-  const nav=p.waitForNavigation({waitUntil:'commit'});ok('d: the record is put back',await tap(p,'#bkDo')&&!!await nav);await up(p);ok('d: name and record are there, no first screen',await js(p,"()=>P.nick==='ゆき'&&sessions.length===1&&!$('cc').open"));
-  ok('d: counted once as installed',(await evs(p,'install_ok')).length===1,await evs(p,'install_ok'));await done(p);ok('d: never offered inside the installed app',await see(p,'#reward .bkr')===null);await ctx.close();
+  const nav=p.waitForNavigation({waitUntil:'commit'});ok('d: the record is put back',await tap(p,'#bkDo')&&!!await nav);await up(p);ok('d: name and record are there, no first screen',await js(p,"()=>P.nick==='ゆき'&&sessions.length===2&&!$('cc').open"));
+  ok('d: counted once as installed',(await evs(p,'install_ok')).length===1,await evs(p,'install_ok'));await second(p);ok('d: never offered inside the installed app',await see(p,'#reward .bkr')===null);await ctx.close();
   ({ctx,p}=await visit({prefs:null}));ok('d: a new student in the browser does not see it',await see(p,'.insold')===null);await ctx.close()},
 async e(){
   /* the page of that time too, when git has it */

@@ -465,7 +465,7 @@ await db.exec(sqlOf('schema12.sql'));   /* a test above ran schema11.sql alone; 
 
   /* card, gift, block: by the token of the room */
   t=await tick(b,{room:'cafe-1',rev:0});const ta=t.people.find(p=>p.seat===3).t;await as(a.u,`select set_profile('医者になる',3,12.5,20)`);
-  ok('card',await call(b,'seat_card',{tok:ta}),{t:ta,cc:'JP',name:'えい',color:'#112233',dream:'医者になる',hours:12.5,music:'',nsess:20,friend:true,handle:a.h,streak:3});
+  ok('card',await call(b,'seat_card',{tok:ta}),{t:ta,cc:'JP',name:'えい',asked:false,color:'#112233',dream:'医者になる',hours:12.5,music:'',nsess:20,friend:true,handle:a.h,streak:3});
   ok('card: not from outside, not for a made-up token',[await call(e,'seat_card',{tok:ta}),await call(b,'seat_card',{tok:'ffffffffffff'})],[null,null]);
   ok('gift by token, once a day, not from outside',[await call(b,'gift_to',{tok:ta}),await call(b,'gift_to',{tok:ta}),await call(e,'gift_to',{tok:ta})],['ok','limit','no']);
   t=await tick(a,{});ok('gift arrives',t.gifts.map(g=>g.name),['びい']);ok('…again until the app says it has it',(await tick(a,{})).gifts.length,1);
@@ -500,6 +500,19 @@ await db.exec(sqlOf('schema12.sql'));   /* a test above ran schema11.sql alone; 
   await db.exec(`insert into seat_claims(room_id,seat,user_id) select 'light-1',g-1,('00000000-0000-0000-0013-'||lpad(g::text,12,'0'))::uuid from generate_series(1,15) g on conflict do nothing`).catch(async()=>{await db.exec(`insert into rooms values ('light-1','light',1) on conflict do nothing; insert into seat_claims(room_id,seat,user_id) select 'light-1',g-1,('00000000-0000-0000-0013-'||lpad(g::text,12,'0'))::uuid from generate_series(1,15) g`)});
   ok('a room that is nine tenths full: the next one',[await one(e.u,`select join_room('light')`),(await enter(e,{map:'light',n:1,seat:0})).seat],['light-2',15]);
   await db.exec(`update seat_claims set updated_at=now()-interval '2 minutes' where room_id='light-1' and seat<15`);ok('empty again: the first one',await one(d.u,`select join_room('light')`),'light-1');
+  /* a chair for everybody who asks for one, also when the empty ones are kept free by solo cards; a request by the number of the room, a cheer only for friends and people of the room */
+  {const G=i=>({u:`00000000-0000-0000-0013-${String(i).padStart(12,'0')}`}),r=[];for(let i=0;i<14;i++)r.push(await enter(G(i+20),{map:'obs',seat:i*3%20,solo:i<8}));
+    ok('14 students into 20 seats, 8 with a solo card: all sit, the later ones in the next room',[r.filter(x=>x.seat==null).length,r.slice(0,7).every(x=>x.room==='obs-1'),r.slice(7).every(x=>x.room==='obs-2'),r[7].solo],[0,true,true,true]);
+    ok('…by the number of the room: full, so automatic',await enter(G(35),{map:'obs',n:1,seat:1}).then(x=>[x.note,x.room,x.seat]),['full','obs-2',3]);
+    ok('…standing in the room and asking for a chair: the next room',[(await enter(G(36),{map:'obs',n:1})).room,(await enter(G(36),{map:'obs',seat:1})).room],['obs-1','obs-2']);
+    ok('…join_room of the older app: a room with a free chair',await one(G(37).u,`select join_room('obs')`),'obs-2');
+    const p=await mk('ぴい'),q=await mk('きゅう'),o=await mk('おお');await enter(p,{map:'wa',seat:3});await enter(q,{map:'wa'});const tp=(await tick(q,{room:'wa-1',rev:0})).people[0].t;
+    const c0=await call(q,'seat_card',{tok:tp});ok('card of a stranger: no @ID',[c0.handle,c0.friend,c0.asked],['',false,false]);
+    ok('friend request by the token, not from outside',[await call(o,'friend_by',{tok:tp}),await call(q,'friend_by',{tok:tp}),await call(q,'friend_by',{tok:tp})],['not_found','sent','already']);
+    ok('…the card and the list say it is waiting, without the permanent number',[(await call(q,'seat_card',{tok:tp})).asked,(await as(q.u,'select user_id,state from list_friends()')).map(x=>[x.user_id,x.state])],[true,[[null,'sent']]]);
+    await one(o.u,'select request_friend($1)',[p.h]);ok('cheer by the permanent number: only friends and people of the same room',[await one(o.u,'select send_gift($1)',[p.u]),await one(q.u,'select send_gift($1)',[p.u])],['no','ok']);
+    await one(p.u,'select respond_friend($1,true)',[o.h]);ok('…an accepted friend',[await one(o.u,'select send_gift($1)',[p.u]),(await as(o.u,'select user_id from list_friends()'))[0].user_id===p.u],['ok',true]);
+    await db.query(`delete from auth.users where id=any($1) or id::text like '00000000-0000-0000-0013-0000000000__' and right(id::text,2)::int>=20`,[[p.u,q.u,o.u]])}
 
   /* numbers */
   await sweepNow();let n=await call(e,'room_counts');ok('counts: numbers only',[n.maps,n.rooms,n.focus,n.wait,n.today],[{cafe:2,light:1},{'cafe-1':2,'light-1':1},1,0,{cafe:1}]);
@@ -517,7 +530,7 @@ await db.exec(sqlOf('schema12.sql'));   /* a test above ran schema11.sql alone; 
 
   /* closed to visitors and to the app where it should be */
   ok('schema12: tables and helpers are closed',[await tryAs(a.u,'select * from room_now'),await tryAs(a.u,'select * from room_days'),await tryAs(a.u,'select * from server_state'),await tryAs(a.u,`select nextval('seat_rev')`),await tryAs(a.u,`select _by_token('${a.u}','x')`),await tryAs(a.u,`select _take_seat('${b.u}','cafe-1',0,false,'','')`),await tryAs(a.u,`select _touch('${b.u}',true,'idle','',0,0,false,'','','')`),await tryAs(a.u,'select _tidy()'),await tryAs(a.u,`select _here('${b.u}','cafe-1')`)],Array(9).fill('refused'));
-  ok('schema12: visitors are locked out',[await tryAs('','select tick()'),await tryAs('',`select enter_room('cafe')`),await tryAs('','select room_counts()'),await tryAs('',`select seat_card('x')`),await tryAs('',`select gift_to('x')`),await tryAs('',`select block_by('x')`)],Array(6).fill('refused'));
+  ok('schema12: visitors are locked out',[await tryAs('','select tick()'),await tryAs('',`select enter_room('cafe')`),await tryAs('','select room_counts()'),await tryAs('',`select seat_card('x')`),await tryAs('',`select gift_to('x')`),await tryAs('',`select friend_by('x')`),await tryAs('',`select block_by('x')`)],Array(7).fill('refused'));
   await db.query('delete from auth.users where id=$1',[b.u]);ok('deleting an account with a seat works',await seatOf(b),undefined);
 
   /* ================= schema12b ================= the seats table is closed; everything above keeps working */

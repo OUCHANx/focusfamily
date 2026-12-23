@@ -12,7 +12,7 @@
 --   enter_room   部屋に入る（席もいっしょに取る。取られていたら次の空いている席）
 --   tick         席を保つ・自分の様子を知らせる・部屋で変わったことだけを受け取る（人・チャット・贈り物・申請の数）
 --   room_counts  場所と部屋ごとの人数、今日そこで勉強した人数（数字だけ）
---   seat_card    同じ部屋の人のカード / gift_to 灯りを贈る / block_by ブロックする（どれも部屋の中だけの番号で呼ぶ）
+--   seat_card    同じ部屋の人のカード / gift_to 灯りを贈る / friend_by 友だち申請 / block_by ブロックする（どれも部屋の中だけの番号で呼ぶ）
 
 -- ---------- 1. 席の表に足すもの ----------
 -- until_at: いまの集中・休けいが終わる予定。この時刻+2分までは、連絡がなくても席が残る
@@ -156,16 +156,32 @@ language sql stable security definer set search_path = public as $$
       or exists (select 1 from room_now where user_id = p_uid and room_id = p_room and at > now() - interval '3 hours');
 $$;
 
--- 空きのある部屋を1回の問い合わせで選ぶ（番号の小さい順。9割うまっていたら次へ。なければ作る）
+-- 座れる席を1つ選ぶ（なければ null）。だれも座っていなくて、となりにほかの人のひとり札がない席だけ。
+-- 順番: たのんだ席 → ひとり札なら両どなりが空いている席 → 同じ種類の席 → 番号の近い席
+create or replace function public._free_seat(p_map text, p_room text, p_uid uuid, p_seat int, p_solo boolean) returns int
+language sql stable security definer set search_path = public as $$
+  with o as materialized (
+    select c.seat, c.solo from seat_claims c where c.room_id = p_room and c.user_id <> p_uid and c.expires_at > now()
+  ), shut as (
+    select seat from o union select unnest(nl.neighbors) from o join seat_layout nl on nl.map_id = p_map and nl.seat = o.seat where o.solo
+  )
+  select l.seat from seat_layout l where l.map_id = p_map and l.seat not in (select seat from shut)
+    order by (l.seat = p_seat) is true desc, (coalesce(p_solo, false) and exists (select 1 from o where o.seat = any (l.neighbors))),
+      (l.zone = (select zone from seat_layout where map_id = p_map and seat = p_seat)) is true desc, abs(l.seat - p_seat), l.seat limit 1;
+$$;
+
+-- 空きのある部屋を1回の問い合わせで選ぶ（番号の小さい順。9割うまっているか、座れる席が1つもなければ次へ。なければ作る）
 create or replace function public._pick_room(p_map text, p_uid uuid) returns text
 language plpgsql security definer set search_path = public as $$
 declare cap int; rid text; nxt int;
 begin
   select capacity into cap from maps where id = p_map;
   for i in 1..2 loop
-    select r.id into rid from rooms r
-      where r.map_id = p_map and (select count(*) from seat_claims c where c.room_id = r.id and c.expires_at > now() and c.user_id <> p_uid) < cap * 0.9
-      order by r.n limit 1;
+    -- 番号の小さい部屋から順に見て、見つかったらそこで終わる
+    select r.id into rid from (select id from rooms where map_id = p_map order by n offset 0) r
+      where (select count(*) from seat_claims c where c.room_id = r.id and c.expires_at > now() and c.user_id <> p_uid) < cap * 0.9
+        and _free_seat(p_map, r.id, p_uid, null, false) is not null
+      limit 1;
     if rid is not null then return rid; end if;
     -- 同時に来た人が部屋を2つ作らないように、順番を待ってからもう一度見る
     if i = 1 then perform pg_advisory_xact_lock(hashtext('rooms:' || p_map)); end if;
@@ -259,45 +275,50 @@ end $$;
 
 -- 部屋に入って、席もいっしょに取る。
 --   p_n: 部屋の番号（なし=おまかせ。同じ場所にもういるときはその部屋）/ p_seat: 座りたい席（なし=立ったまま入る）
+-- 席をたのんだ人には、かならず席を用意する: その部屋に座れる席がなければ（ひとり札で空けてある席ばかりのときも）次の部屋、なければ新しい部屋。
 -- 返すもの: res 'ok' | 'not_signed_in' | 'unknown_map' | 'limit'、room、n、seat（座れたときだけ）、solo、
---   moved（たのんだ席が取られていて、次の空いている席に座った）、note 'full' | 'too_far'（番号の部屋に入れず、おまかせにした）
+--   moved（たのんだ席に座れなくて、次の空いている席に座った）、note 'full' | 'too_far'（番号の部屋に入れず、おまかせにした）
 create or replace function public.enter_room(p_map text, p_n int default null, p_seat int default null, p_solo boolean default false,
   p_name text default null, p_color text default null) returns jsonb
 language plpgsql security definer set search_path = public as $$
-declare uid uuid := auth.uid(); rid text; note text; s int; z text; r text; mv boolean := false;
+declare uid uuid := auth.uid(); rid text; note text; s int; r text; mv boolean := false; sit boolean := coalesce(p_seat, -1) >= 0;
 begin
   if uid is null then return jsonb_build_object('res', 'not_signed_in'); end if;
   if not exists (select 1 from maps where id = p_map) then return jsonb_build_object('res', 'unknown_map'); end if;
-  if p_n is not null then
-    rid := _pick_room_n(p_map, p_n, uid);
-    if rid in ('full', 'too_far') then note := rid; rid := null; end if;
-  else
-    -- 読み込み直しても同じ部屋にもどる（いっぱいになっていなければ）
-    select x.id into rid from (
-        select r1.id, r1.n, 1 as o from seat_claims c join rooms r1 on r1.id = c.room_id where c.user_id = uid and c.expires_at > now() and r1.map_id = p_map
-        union all select r2.id, r2.n, 2 from room_now w join rooms r2 on r2.id = w.room_id where w.user_id = uid and w.at > now() - interval '3 hours' and r2.map_id = p_map) x
-      where (select count(*) from seat_claims c where c.room_id = x.id and c.expires_at > now() and c.user_id <> uid) < (select capacity from maps where id = p_map)
-      order by x.o limit 1;
-  end if;
-  if rid is null then rid := _pick_room(p_map, uid); end if;
-  if not _here(uid, rid) then return jsonb_build_object('res', 'limit'); end if;
-  perform pg_advisory_xact_lock(hashtext('room:' || rid));
-  -- ちがう部屋の席は空ける
-  delete from seat_claims where user_id = uid and room_id <> rid;
-  if p_seat is not null and p_seat >= 0 then
-    r := _take_seat(uid, rid, p_seat, p_solo, p_name, p_color);
-    if r not in ('ok', 'ok_solo') then
-      -- 次の空いている席: ひとり札なら両どなりが空いている席 → 同じ種類の席 → 番号の近い席
-      select zone into z from seat_layout where map_id = p_map and seat = p_seat;
-      select l.seat into s from seat_layout l where l.map_id = p_map
-        and not exists (select 1 from seat_claims c where c.room_id = rid and c.seat = l.seat and c.user_id <> uid and c.expires_at > now())
-        and not exists (select 1 from seat_claims c join seat_layout nl on nl.map_id = p_map and nl.seat = c.seat
-          where c.room_id = rid and c.solo and c.user_id <> uid and c.expires_at > now() and l.seat = any (nl.neighbors))
-        order by (coalesce(p_solo, false) and exists (select 1 from seat_claims c where c.room_id = rid and c.user_id <> uid and c.expires_at > now() and c.seat = any (l.neighbors))),
-          (l.zone = z) is true desc, abs(l.seat - p_seat), l.seat limit 1;
-      if s is not null then r := _take_seat(uid, rid, s, p_solo, p_name, p_color); mv := r in ('ok', 'ok_solo'); end if;
-    end if;
-  end if;
+  for i in 1..8 loop
+    -- 待っているあいだに部屋がうまったら、選び直す。2回目からは場所ごとに1人ずつ（同時に来たクラス全員が席に着けるように）。
+    -- 部屋の順番待ちは、下のかたまりを取り消すと放される。だから、いつも「場所 → 部屋」の順に待つ
+    if i > 1 then perform pg_advisory_xact_lock(hashtext('rooms:' || p_map)); end if;
+    begin
+      rid := null;
+      if p_n is not null and note is null then
+        rid := _pick_room_n(p_map, p_n, uid);
+        if rid in ('full', 'too_far') then note := rid; rid := null;
+        elsif sit and _free_seat(p_map, rid, uid, p_seat, p_solo) is null then note := 'full'; rid := null; end if;
+      elsif p_n is null then
+        -- 読み込み直しても同じ部屋にもどる（座れる席があれば）
+        select x.id into rid from (
+            select r1.id, r1.n, 1 as o from seat_claims c join rooms r1 on r1.id = c.room_id where c.user_id = uid and c.expires_at > now() and r1.map_id = p_map
+            union all select r2.id, r2.n, 2 from room_now w join rooms r2 on r2.id = w.room_id where w.user_id = uid and w.at > now() - interval '3 hours' and r2.map_id = p_map) x
+          where (select count(*) from seat_claims c where c.room_id = x.id and c.expires_at > now() and c.user_id <> uid) < (select capacity from maps where id = p_map)
+            and (not sit or _free_seat(p_map, x.id, uid, p_seat, p_solo) is not null)
+          order by x.o limit 1;
+      end if;
+      if rid is null then rid := _pick_room(p_map, uid); end if;
+      if not _here(uid, rid) then return jsonb_build_object('res', 'limit'); end if;
+      perform pg_advisory_xact_lock(hashtext('room:' || rid));
+      -- ちがう部屋の席は空ける
+      delete from seat_claims where user_id = uid and room_id <> rid;
+      if sit then
+        s := _free_seat(p_map, rid, uid, p_seat, p_solo);
+        if s is not null then r := _take_seat(uid, rid, s, p_solo, p_name, p_color); mv := s <> p_seat;
+        elsif i < 8 then raise exception using errcode = 'FF001', message = 'no free seat'; end if;
+      end if;
+      exit;
+    exception when sqlstate 'FF001' then
+      if p_n is not null and note is null then note := 'full'; end if;
+    end;
+  end loop;
   perform _tidy();
   return jsonb_strip_nulls(jsonb_build_object('res', 'ok', 'room', rid, 'n', (select n from rooms where id = rid),
     'seat', (select seat from seat_claims where user_id = uid and room_id = rid and expires_at > now()),
@@ -514,6 +535,7 @@ language sql stable security definer set search_path = public as $$
 $$;
 
 -- カード: いま同じ部屋に座っている人だけ。いない・ブロックの関係・1時間240回をこえた → null
+-- @ID は友だちのときだけ入れる。asked = 友だち申請の返事待ち（どちらからでも）
 create or replace function public.seat_card(p_tok text) returns jsonb
 language plpgsql security definer set search_path = public as $$
 declare uid uuid := auth.uid(); o uuid;
@@ -521,19 +543,29 @@ begin
   if uid is null or not _rate(uid, 'seat_card', 240, 3600) then return null; end if;
   o := _by_token(uid, p_tok);
   if o is null or _blocked(o, uid) then return null; end if;
-  return (select jsonb_build_object('t', c.tok, 'name', c.name, 'color', c.color, 'handle', coalesce(p.handle, ''), 'cc', c.country, 'music', c.music,
-      'dream', c.dream, 'streak', c.streak, 'hours', c.hours, 'nsess', c.nsess, 'friend', _friends(o, uid))
+  return (select jsonb_build_object('t', c.tok, 'name', c.name, 'color', c.color, 'handle', case when _friends(o, uid) then coalesce(p.handle, '') else '' end, 'cc', c.country, 'music', c.music,
+      'dream', c.dream, 'streak', c.streak, 'hours', c.hours, 'nsess', c.nsess, 'friend', _friends(o, uid),
+      'asked', exists (select 1 from friendships f where f.a = least(o, uid) and f.b = greatest(o, uid) and f.status = 'pending'))
     from seat_claims c left join profiles p on p.user_id = c.user_id where c.user_id = o and c.tok = p_tok and c.expires_at > now() and _in_room(uid, c.room_id));
 end $$;
 
--- 灯りを贈る: 'ok' / 'limit' / 'no'（schema6.sql の send_gift と同じ決まり）
+-- 友だち申請を、部屋の人の番号で送る（@ID を知らなくてよい）。決まりも答えも request_friend と同じ
+create or replace function public.friend_by(p_tok text) returns text
+language plpgsql security definer set search_path = public as $$
+declare uid uuid := auth.uid(); o uuid := _by_token(auth.uid(), p_tok);
+begin
+  if uid is null then return 'not_signed_in'; end if;
+  return request_friend((select handle from profiles where user_id = o));
+end $$;
+
+-- 灯りを贈る: 'ok' / 'limit' / 'no'（schema6.sql の send_gift と同じ決まり）。友だちか、いま同じ部屋に座っている人にだけ
 create or replace function public.send_gift(p_user uuid)
 returns text language plpgsql security definer set search_path = public as $$
 declare uid uuid := auth.uid();
 begin
   if uid is null or p_user is null or p_user = uid then return 'no'; end if;
   if _blocked(uid, p_user) then return 'no'; end if;
-  if not exists (select 1 from seat_claims where user_id = p_user and expires_at > now()) then return 'no'; end if;
+  if not exists (select 1 from seat_claims c where c.user_id = p_user and c.expires_at > now() and (_friends(uid, p_user) or _in_room(uid, c.room_id))) then return 'no'; end if;
   -- 同じ人が同時に2回押しても1回だけにする
   perform pg_advisory_xact_lock(hashtext('gift:' || uid));
   if exists (select 1 from gifts where sender = uid and receiver = p_user and created_at > now() - interval '20 hours') then return 'limit'; end if;
@@ -573,10 +605,11 @@ begin
       and exists (select 1 from seat_claims c where c.user_id = p_user and c.expires_at > now()));
 end $$;
 
+-- user_id は、友だちになった人の分だけ（申請中の相手の番号は入れない）
 create or replace function public.list_friends()
 returns table (user_id uuid, handle text, name text, color text, country text, state text, room_id text, map_id text, phase text, since timestamptz)
 language sql stable security definer set search_path = public as $$
-  select o.user_id, o.handle, o.name, o.color, o.country,
+  select case when f.status = 'accepted' then o.user_id end, o.handle, o.name, o.color, o.country,
     case when f.status = 'accepted' then 'friend' when f.requested_by = auth.uid() then 'sent' else 'received' end,
     case when f.status = 'accepted' then c.room_id end,
     case when f.status = 'accepted' then r.map_id end,
@@ -661,9 +694,9 @@ $$;
 revoke all on table public.room_now, public.room_days, public.server_state from public, anon, authenticated;
 revoke all on sequence public.seat_rev from public, anon, authenticated;
 revoke all on function public._study_day(timestamptz), public._studied(uuid, text, text, timestamptz, timestamptz), public._seat_stamp(), public._seat_left(), public._tidy(), public._sweep(text),
-  public._here(uuid, text), public._in_room(uuid, text), public._pick_room(text, uuid), public._pick_room_n(text, int, uuid), public._take_seat(uuid, text, int, boolean, text, text),
+  public._here(uuid, text), public._in_room(uuid, text), public._free_seat(text, text, uuid, int, boolean), public._pick_room(text, uuid), public._pick_room_n(text, int, uuid), public._take_seat(uuid, text, int, boolean, text, text),
   public._touch(uuid, boolean, text, text, int, int, boolean, text, text, text), public._pair_changed(), public._may_read(uuid, uuid, text), public._by_token(uuid, text), public._session_overlap() from public, anon, authenticated;
 revoke all on function public.enter_room(text, int, int, boolean, text, text), public.tick(text, bigint, bigint, bigint, text, text, int, int, boolean, text, text, text),
-  public.room_counts(), public.seat_card(text), public.gift_to(text), public.block_by(text, bigint) from public, anon;
+  public.room_counts(), public.seat_card(text), public.gift_to(text), public.friend_by(text), public.block_by(text, bigint) from public, anon;
 grant execute on function public.enter_room(text, int, int, boolean, text, text), public.tick(text, bigint, bigint, bigint, text, text, int, int, boolean, text, text, text),
-  public.room_counts(), public.seat_card(text), public.gift_to(text), public.block_by(text, bigint) to authenticated;
+  public.room_counts(), public.seat_card(text), public.gift_to(text), public.friend_by(text), public.block_by(text, bigint) to authenticated;

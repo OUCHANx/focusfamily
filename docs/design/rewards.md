@@ -10,7 +10,7 @@ What a student gets, when, and why. The rules stand in `js/day.js` (no screen, n
 ## The day
 - The study day begins at 04:00 (`dayKey`). A session belongs to the day in which it began.
 - **Goal in minutes**, proposed from いちばんの目標: 受験 60, 定期テスト 30, 資格 45, 読書 20, そのほか and no answer 30. The student changes it any time, 15 to 480 in steps of 5.
-- Reached: the reward card shows the stamp 「きょうの目標、達成！」 and that today is enough; the day has the stamp in the calendar. The stamp stays with the goal of that moment: a goal changed afterwards counts from the next day.
+- Reached: the reward card shows the stamp 「今日の目標、達成！」 and that today is enough; the day has the stamp in the calendar. The stamp stays with the goal of that moment: a goal changed afterwards counts from the next day.
 - The ring stands in the place chip (town and rooms) and in the timer sheet, only before a session. It is the way to the sheet 今日の目標.
 
 ## Three small tasks a day

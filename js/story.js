@@ -1,6 +1,6 @@
 /* The story: texts and pictures of the ten chapters and of the short episodes between them. Only loaded when somebody opens the road or a chapter (index.html, `Road` and `Book`).
    When something opens stands in js/journey.js. A page is [picture, text]; a picture is [place, options, things in front]: place = one of PLACES, options = {t: time of day, v: [x, y, zoom] what the picture looks at, …}, things = [name in THINGS, x, y, size, option].
-   No two pages have the same picture (tools/roadtest.mjs checks it). Rules for the words: warm, two or three sentences, no motto, no desk lamps, nothing that promises that study time lights the town.
+   No two pages have the same picture (tools/daytest.mjs, part j, checks it). Rules for the words: warm, two or three sentences, no motto, no desk lamps, nothing that promises that study time lights the town.
    The thread of the ten chapters: why did the great lighthouse go dark? Its own diary tells it page by page: it never took a day off. In the end it is only asleep, and wakes up by itself. */
 
 /* ---------- drawing ---------- */
@@ -329,7 +329,7 @@ export const BOOK = {
 	e65: [[["street", {t: "day", v: [200, 200, 1.25]}, [["flowers", 158, 274, 1.1], ["sign", 278, 280, 0.9]]], "いつもの道が工事中で、遠まわりをしました。角をまがると、知らない花だん。「近道だったら、会えなかったね」と、ともるが言いました。"]],
 	e70: [[["desk", {t: "day", open: false}, [["notebook", 132, 240, 1.2], ["eraser", 262, 236, 0.95]]], "窓をあけると、消しゴムのかすが、ころころところがっていきました。消したあとの白いところに、あなたはもう一度書きます。今度は、すこし大きな字で。"]],
 	e75: [[["pond", {t: "night"}, [["frog", 150, 262, 0.95, 1], ["frog", 252, 274, 0.72], ["frog", 312, 262, 0.56]]], "池のかえるが、毎晩おなじところで音をはずします。けろ、けろ、げ。今夜、はじめて最後まで歌えました。すこしの静けさのあと、池じゅうが大合唱になりました。"]],
-	e80: [[["table", {t: "dusk", cloth: "#b9d4c4"}, [["donut", 160, 236, 1.35], ["tomoru", 306, 272, 0.92]]], "休けいのドーナツを、ともると半分こにしました。「穴も、半分こだね」。まじめな顔で言うので、あなたは、ふきだしてしまいました。"]],
+	e80: [[["table", {t: "dusk", cloth: "#b9d4c4"}, [["donut", 160, 236, 1.35], ["tomoru", 306, 272, 0.92]]], "ひと休みのドーナツを、ともると半分こにしました。「穴も、半分こだね」。まじめな顔で言うので、あなたは、ふきだしてしまいました。"]],
 	e90: [[["hill", {t: "dawn", v: [200, 196, 1.3]}, [["shiori", 208, 262, 0.72], ["bird", 280, 250, 0.8]]], "栞が、めずらしく町を歩いています。「本を閉じて出かけるのも、読書のうちよ」。帰ってくると、本のつづきは、さっきよりおもしろくなっていました。"]],
 	e95: [[["counter", {t: "dusk"}, [["clock", 100, 190, 0.95, 0], ["clock", 184, 190, 1.15, 1], ["clock", 272, 190, 0.85, 2]]], "時計屋さんの時計は、どれもすこしずつ、ちがう時刻をさしています。「まちがいじゃなくて、それぞれの速さなんだよ」。あなたの時計も、ちゃんと動いていました。"]],
 	e100: [[["library", {t: "night", v: [200, 200, 1.2]}, [["desks", 196, 276, 1.5], ["cup", 142, 206, 0.6, 1], ["cup", 256, 206, 0.6, 1], ["me", 200, 146, 0.4, 1]]], "とくべつなことは、何もおきません。いつもの席で、いつものページをひらくだけ。ともるが、そっとお茶を二つ置きました。ひとつは、あなたの分です。"]],
@@ -350,5 +350,5 @@ export const BOOK = {
 	e185: [[["hill", {t: "dusk", way: false, v: [210, 200, 1.35]}, [["stump", 216, 274, 1.1], ["bird", 252, 228, 0.7]]], "切りかぶの年輪は、ひろい年も、せまい年もあります。「せまい年は、根っこがのびていた年なんだよ」と、そばにいた鳥が教えてくれました。"]],
 	e190: [[["street", {t: "day", v: [206, 180, 1.1]}, [["umbrella", 196, 276, 1.5], ["teru", 268, 236, 0.9]]], "急な雨の日、あなたはかさを貸しました。ぬれて帰ったのに、ふしぎと、さむくありません。つぎの朝、かさには小さなてるてるぼうずが、むすんでありました。"]],
 	e195: [[["table", {t: "dawn", cloth: "#a9c4d8"}, [["card", 194, 206, 1.7]]], "遠くの町から、えはがきが届きました。『こちらにも、夜に机に向かう人がいます』。知らない町の、知らない窓が、すこし近くなりました。"]],
-	e200: [[["hill", {t: "dusk"}, [["tomoru", 288, 254, 0.7], ["me", 348, 214, 0.4, 1]]], "二百時間ぶんの道をふりかえると、くねくねと曲がっていました。まっすぐな所は、ほんのすこし。「だから、景色がたくさんあったんだね」と、ともるが笑いました。"]]
+	e200: [[["hill", {t: "dusk"}, [["tomoru", 250, 256, 0.7], ["me", 338, 214, 0.42, 1]]], "二百時間ぶんの道をふりかえると、くねくねと曲がっていました。まっすぐな所は、ほんのすこし。「だから、景色がたくさんあったんだね」と、ともるが笑いました。"]]
 };

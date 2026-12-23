@@ -37,7 +37,7 @@ if (want("w")) {
 	none("old names of things", /セッション|サンプル|デモ|プレビュー|ロビー|ワールド|オーケー|OK|紹介|友達|ショップ|街(?!灯)|村|じゅんび中|休けい|テスター/);
 	none("no words of the workshop", /タブ(?!レット)|同期|ローカル|ブラウザ|localStorage|開発者|オンライン/, k => /^(pwaOther|ntf|bLaw)/.test(k)); // the browser itself is meant in these
 	none("one polite voice outside the mascot and the story", /(だよ|だね|てね|でね|なんだ|(?<!読)んだ|るよ|たよ|みて)([。！!]|$)|[てで]ね（/, story);
-	none("points are あかり; 灯り is for the story", /灯り/, story);
+	none("points are あかり; 灯り is for the story", /灯り(?!精)/, story);
 }
 
 const K = "focusfamily.v1.",
@@ -366,9 +366,9 @@ await part("g", async () => {
 	await shot(v, "reward-360");
 	await v.p.evaluate(() => (location.hash = "#story"));
 	await wait(900);
-	await v.p.evaluate(() => document.querySelector("#chapters").scrollIntoView());
+	await v.p.evaluate(() => document.querySelector("#road").scrollIntoView());
 	await wait(300);
-	ok("g: one number in the list of chapters", (await v.p.evaluate(() => (document.querySelector("#chapters").innerText.match(/あと/g) || []).length)) === 1, await v.text("#chapters"));
+	ok("g: one number on the road", (await v.p.evaluate(() => [...document.querySelectorAll("#road .row")].filter(e => /あと/.test(e.innerText)).length)) === 1, await v.text("#road"));
 	await shot(v, "story-360");
 	end(v, "g");
 });

@@ -218,6 +218,14 @@ for (const size of sizes) {
 			await goCalm();
 			T("g: the fourth session does not explain any more", !/ボタンが出ます/.test(await v.text("#fview")), await v.text("#fview"));
 		}
+		/* the settings */
+		await p.evaluate(() => { document.querySelector("#reward").hidden = true; location.hash = "#prefs"; });
+		await wait(700);
+		const row = () => p.evaluate(() => [document.querySelector("#dim").checked, !!document.querySelector("#darkRow").getClientRects().length]),
+			r1 = await row();
+		await p.evaluate(() => document.querySelector("#dim").click());
+		const r2 = await row();
+		T("e: もっと暗く is offered only while 画面を暗くする is on", r1.join() === "true,true" && r2.join() === "false,false", [r1, r2]);
 	} catch (e) {
 		await shot("FAILED").catch(() => {});
 		T("walk", false, e.message);

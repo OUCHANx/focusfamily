@@ -71,6 +71,7 @@ Glow (`0 0 Npx` coloured) only on things that are lights: lights in the 3D world
 | `--z-panel` | 8 | building card, places panel |
 | `--z-toast` | 9 | toast |
 | `--z-travel` | 20 | travel / loading screen |
+| `--z-alert` | 30 | the line that stays while something could not be saved (`.keepline`) |
 | `--z-sleep` | 50 | sleep screen |
 Native `<dialog>` uses the top layer and needs no z-index.
 

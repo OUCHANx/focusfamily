@@ -4028,14 +4028,22 @@ dialog.cc .ccw>div{
 	font-weight:700
 }
 .reward .bkr{
-	margin-top:var(--space-3);
-	padding-top:var(--space-3);
+	display:flex;
+	align-items:center;
+	gap:var(--space-3);
+	margin-top:var(--space-2);
+	padding:var(--space-2) 0;
 	border-top:1px solid var(--line);
+	text-align:left
+}
+.reward .bkr p{
+	flex:1;
+	margin:0;
 	font-size:var(--fs-2);
 	line-height:1.5
 }
-.reward .bkr p{
-	margin:0 0 var(--space-2)
+.reward .bkr .btn{
+	flex:none
 }
 dialog.away{
 	width:min(var(--sheet-w),calc(100vw - var(--space-5)))
@@ -6132,7 +6140,7 @@ dialog.shopd[open]{
 <dialog id="book" aria-labelledby="bookNo"><p id="bookNo"></p><div id="bookArt"></div><p id="bookTxt" aria-live="polite"></p>
  <div class="acts"><button type="button" class="btn" id="bookPrev" data-i="bookPrev">もどる</button><button type="button" class="btn main" id="bookNext"></button></div></dialog>
 <dialog class="sheet" id="quests"><div class="sh"><h2 data-i="qTitle">ともるのクエスト帳</h2><button type="button" class="close" aria-label="閉じる">✕</button></div><div id="qBody"></div></dialog>
-<dialog class="sheet" id="cal"><div class="sh"><h2 data-i="calTitle">カレンダー</h2><button type="button" class="close" aria-label="閉じる">✕</button></div><div class="calhead"><button type="button" class="btn" id="calPrev">‹</button><b id="calMon"></b><button type="button" class="btn" id="calNext">›</button></div><p class="calsum" id="calSum"></p><div class="calgrid" id="calGrid"></div></dialog>
+<dialog class="sheet" id="cal"><div class="sh"><h2 data-i="calTitle">カレンダー</h2><button type="button" class="close" aria-label="閉じる">✕</button></div><div class="calhead"><button type="button" class="btn" id="calPrev">‹</button><b id="calMon"></b><button type="button" class="btn" id="calNext">›</button></div><p class="calsum" id="calSum"></p><div class="calgrid" id="calGrid"></div><p class="note" data-i="dayNote"></p></dialog>
 <dialog class="sheet away" id="twin" aria-labelledby="twinT"><div class="sh"><h2 id="twinT" data-i="twT">べつのタブで集中中です</h2></div><p data-i="twP"></p><div class="awayActs"><button type="button" class="btn main" id="twinGo" data-i="twGo">こちらで続ける</button></div></dialog>
 <dialog class="sheet" id="bkd" aria-labelledby="bkdT"><div class="sh"><h2 id="bkdT" data-i="bkBack">バックアップから戻す</h2><button type="button" class="close" aria-label="閉じる">✕</button></div>
  <div id="bkIn"><p data-i="bkInP"></p><button type="button" class="btn" id="bkPick" data-i="bkPick">ファイルをえらぶ</button><input type="file" id="bkFile" accept=".json,.txt,application/json,text/plain" hidden>
@@ -8713,7 +8721,6 @@ const saveSessions = () => {
 	store.pull("sessions");
 	return store.set("sessions", sessions);
 };
-const minsOn = k => sessions.filter(s => dayKey(s.start) === k).reduce((a, s) => a + s.min, 0);
 /* the upload queue holds only the ids of records not sent yet (older versions stored the whole record) */
 const outId = x => (typeof x === "string" ? x : x.id);
 const record = o => {
@@ -21267,14 +21274,19 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 const catCol = c => (CATS[c] || CATS.other)[1];
 function renderLog() {
 	const today = dayKey(now()),
-		tm = minsOn(today),
+		perDay = new Map();
+	for (const s of sessions) {
+		const k = dayKey(s.start);
+		perDay.set(k, (perDay.get(k) || 0) + s.min);
+	}
+	const tm = perDay.get(today) || 0,
 		total = sessions.reduce((a, s) => a + s.min, 0);
 	const u = (v, k) => `${v}<small>${esc(t(k))}</small>`;
 	$("s-today").innerHTML = u(tm, "unitMin");
 	let st = 0;
 	const d = studyDate();
 	if (!tm) d.setDate(d.getDate() - 1);
-	while (minsOn(ymd(d)) > 0) {
+	while (perDay.get(ymd(d)) > 0) {
 		st++;
 		d.setDate(d.getDate() - 1);
 	}
@@ -21835,10 +21847,11 @@ $("colors").onclick = e => {
    Version 2 holds every saved key except STORE_TEMP: {app, v: 2, ver, at, keys: {prefs, sessions, mycity, …}}. Copied text is the same, packed (gzip, base64) behind one Japanese line; the file is plain JSON. Version 1 (sessions, subjects, exams) is still read.
    Not inside: the account (the transfer code moves friends), the month of birth and this device's own number. It does not depend on the address of the site. */
 Object.assign(I18N.ja, {
+	dayNote: "1日は朝4時に切りかわります。夜おそくの勉強は、前の日に入ります。",
 	bkCopy: "コピーする",
 	bkSave: "ファイルに保存",
 	bkBack: "バックアップから戻す",
-	bkUndo: "戻す前にもどす",
+	bkUndo: "もとにもどす",
 	bkNever: "まだバックアップしていません。",
 	bkLast: "さいごのバックアップ：{d}（記録{n}回）",
 	bkCopied: "コピーしました。メモのアプリなどにはりつけて保存してください。",
@@ -21868,13 +21881,13 @@ Object.assign(I18N.ja, {
 	bkSwap:
 		"キャラクター、あかり、マイホーム、設定は、このバックアップの内容に入れかわります。いまの記録は消えずに、いっしょになります。",
 	bkAdd: "前の形のバックアップです。記録、科目、試験日だけを、いまのデータにたします。",
-	bkOnce: "戻したあと、1回だけ「戻す前にもどす」が使えます。",
+	bkOnce: "戻したあと、1回だけ「もとにもどす」が使えます。",
 	bkDo: "この内容に戻す",
 	bkNo: "やめる",
 	m_bkDone: "バックアップから戻しました。",
 	m_bkUndone: "戻す前のデータにもどしました。",
-	bkrNone: "記録がたまってきました。消えないように、コピーして保存しておけます。",
-	bkrAgo: "さいごのバックアップから{n}日たちました。",
+	bkrNone: "記録が消えないように、とっておけます。",
+	bkrAgo: "バックアップから{n}日たちました。",
 	bkrGo: "コピーして保存",
 	svT: "この{x}に保存できませんでした",
 	svP: "このページを閉じると、いまの記録が消えます。コピーして、メモのアプリなどに保存してください。",
@@ -22267,7 +22280,10 @@ setInterval(() => {
 	if (Saver.bad) store.retry();
 }, 20e3);
 {
-	const say = sessionStorage.getItem("focusfamily.say");
+	let say = "";
+	try {
+		say = sessionStorage.getItem("focusfamily.say");
+	} catch (e) {}
 	if (say) {
 		sessionStorage.removeItem("focusfamily.say");
 		if (/^m_bk\w+$/.test(say)) setTimeout(() => msg(say), 1500);

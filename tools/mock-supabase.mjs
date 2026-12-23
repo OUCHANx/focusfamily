@@ -7,6 +7,7 @@
      /mock/advance?min=25[&user=<id>]   lets time pass on the server for all stored times of seats, rooms, chat and gifts (one user only: just that seat)
      /mock/advance?min=25&world=1       the same, and the server's clock in the answers moves on too: use it when the clocks of all test pages are moved by the same time
      /mock/calls[?reset=1]              every request since the start or the last reset: [{at, user, call}] (count the requests of an hour)
+     /mock/sql (POST)                   runs the body as the owner of the database (to fill it for a test); answers the rows of the last statement
      /mock/net?mode=ok|down|slow|limit  down: every request answers 503; slow: every request takes 30 s; limit: signing in answers 429 */
 import {PGlite} from '@electric-sql/pglite';import http from 'http';import crypto from 'crypto';import {schemaFiles,sqlOf,boot} from './sql-env.mjs';
 const db=new PGlite(),PORT=+(process.argv[3]||process.env.MOCK_PORT)||8790,upTo=process.argv[2]||process.env.FF_SQL_MAX||'';await boot(db);
@@ -30,6 +31,7 @@ http.createServer(async(req,res)=>{if(req.method==='OPTIONS')return send(res,204
   const tok=(req.headers.authorization||'').split(' ')[1]||'';let uid='';try{uid=JSON.parse(Buffer.from(tok.split('.')[1]||'','base64url')).sub||''}catch(e){}
   try{
     if(u.pathname==='/mock/advance'){await advance(q.get('min')||0,q.get('user')||'');if(q.get('world'))skew+=q.get('min')*60e3;return send(res,200,'ok')}
+    if(u.pathname==='/mock/sql')return send(res,200,(await db.exec(body)).at(-1)?.rows||[]);
     if(u.pathname==='/mock/calls'){const r=calls;if(q.get('reset'))calls=[];return send(res,200,r)}
     if(u.pathname==='/mock/net'){net=q.get('mode')||'ok';return send(res,200,net)}
     calls.push({at:Date.now(),user:uid,call:u.pathname.replace(/^\/(rest|auth)\/v1\//,'')});

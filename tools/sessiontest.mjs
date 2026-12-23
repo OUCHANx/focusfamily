@@ -2,7 +2,8 @@
    node tools/sessiontest.mjs [outdir]      (CHROME=/path/to/chrome to choose the browser; ONLY=a,b,c to run some parts; ROOT=/other/checkout to test another copy)
    a  timer setup sheet on phones: はじめる can be tapped at 390x844, 390x664, 360x640, 320x568 and 844x390 (returning student)
    b  the same on a first visit with the coach card
-   c  PC: はじめる is not clipped by the panel */
+   c  PC: はじめる is not clipped by the panel
+   d  reward card: stays, its main button starts the next session during the break; the invitation after a break stays and works */
 import {chromium} from 'playwright-core';import http from 'http';import fs from 'fs';import path from 'path';import {fileURLToPath} from 'url';
 const ROOT=process.env.ROOT||path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),OUT=process.argv[2]||path.join(ROOT,'tools','shots','session');fs.mkdirSync(OUT,{recursive:true});
 const ONLY=(process.env.ONLY||'').split(',').filter(Boolean),on=k=>!ONLY.length||ONLY.includes(k);
@@ -51,4 +52,21 @@ if(on('c'))for(const [w,h] of [[1280,720],[1280,800]]){const {ctx,p,errs}=await 
   const g=await p.evaluate(()=>{const h=document.getElementById('hudL').getBoundingClientRect(),s=document.getElementById('b-start').getBoundingClientRect();return{clip:Math.max(0,Math.round(s.bottom+4-h.bottom)),inCard:document.getElementById('b-start').closest('#timer')!==null}});
   ok(`pc ${w}x${h}: はじめる is not clipped by the panel and stays inside the timer card`,g.clip===0&&g.inCard&&(await hit(p,'#b-start')).ok,JSON.stringify(g));
   await p.screenshot({path:path.join(OUT,`setup-pc-${w}x${h}.png`)});ok(`pc ${w}x${h}: no script errors`,!errs.length,errs.join(' | '));await ctx.close()}
+const st=p=>p.evaluate(()=>{const g=k=>JSON.parse(localStorage.getItem('focusfamily.v1.'+k)||'null'),$=x=>document.getElementById(x),vis=e=>!!e&&!e.hidden&&e.getBoundingClientRect().width>0&&getComputedStyle(e).visibility!=='hidden',tm=g('timer')||{},ss=g('sessions')||[];
+  return{phase:tm.phase,mode:tm.mode,subj:tm.subjName,n:ss.length,lastMin:ss.length?ss[ss.length-1].min:0,reward:vis($('reward')),rewardTxt:vis($('reward'))?$('reward').innerText.replace(/\s+/g,' '):'',toast:vis($('toast'))?$('toast').innerText.replace(/\s+/g,' '):'',bcard:vis($('bcard'))?$('bcard').innerText.replace(/\s+/g,' '):'',end:vis($('b-end'))?$('b-end').innerText.trim():null,seat:(g('prefs')||{}).seat}});
+/* fake clock: minutes pass one at a time so the app's own 1 s loop sees each of them */
+const ff=async(p,min)=>{for(let i=0;i<min;i++){await p.clock.fastForward(60e3);await W(90)}await W(900)};
+const begin=async p=>{await tap(p,'#b-sess');await W(700);const r=await tap(p,'#b-start');await W(900);return r};
+if(on('d')){const {ctx,p,errs}=await open({}, {clock:true});
+  ok('d: session starts with real taps',await begin(p)&&(await st(p)).phase==='focus');
+  await ff(p,26);let s=await st(p);ok('d: after 25 min the reward card shows and a break runs',s.reward&&s.phase==='break'&&s.n===2&&s.lastMin===25,JSON.stringify(s));
+  await ff(p,2);s=await st(p);ok('d: reward card is still there 2 minutes later',s.reward,JSON.stringify(s));await p.screenshot({path:path.join(OUT,'reward.png')});
+  ok('d: もう1回集中する can be tapped',await tap(p,'#rwAgain'));await W(1200);s=await st(p);
+  ok('d: it starts the next session at once, same length and subject, with the n-th session toast',s.phase==='focus'&&s.mode===25&&s.subj==='英語'&&!s.reward&&/2回目/.test(s.toast),JSON.stringify(s));
+  await ff(p,26);s=await st(p);ok('d: second session completes',s.reward&&s.phase==='break'&&s.n===3,JSON.stringify(s));
+  ok('d: 休憩する closes the card',await tap(p,'#rwRest')&&!(await st(p)).reward);
+  await ff(p,6);s=await st(p);ok('d: when the break ends an invitation with もう1回集中する shows',s.phase==='idle'&&s.reward&&/休憩おわり/.test(s.rewardTxt)&&/もう1回集中する/.test(s.rewardTxt),JSON.stringify(s));
+  await ff(p,2);s=await st(p);ok('d: the invitation is still there 2 minutes later',s.reward,JSON.stringify(s));await p.screenshot({path:path.join(OUT,'invitation.png')});
+  ok('d: its main button starts the third session',await tap(p,'#rwAgain')&&(await W(1000),s=await st(p),s.phase==='focus'&&s.mode===25&&!s.reward),JSON.stringify(s));
+  ok('d: no script errors, no browser dialogs',!errs.length,errs.join(' | '));await ctx.close()}
 await b.close();srv.close();console.log(fail?`\n${fail} check(s) FAILED`:'\nall checks passed');process.exit(fail?1:0);

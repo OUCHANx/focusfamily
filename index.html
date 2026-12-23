@@ -466,7 +466,9 @@ dialog.cc canvas.ccp3{width:100%;height:auto;aspect-ratio:400/480;display:block}
 @media(max-width:360px){nav{-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}nav a{padding:0 10px}}
 @media(max-width:380px){.stage .toast{top:auto;bottom:calc(var(--bar-gap) - 6px);font-size:var(--fs-2);max-width:calc(100% - 16px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:var(--z-toast)}}
 #b-solo.btn.purple{background:transparent;color:var(--purple);border-color:var(--purple)}
-.reward .racts{display:flex;gap:var(--space-2);justify-content:center;margin-top:var(--space-3)}
+.reward .racts{display:flex;flex-wrap:wrap;gap:var(--space-2);justify-content:center;margin-top:var(--space-3)}.reward .racts .btn{flex:1 1 auto;white-space:nowrap}
+.stage .reward .x{position:absolute;right:var(--space-2);top:var(--space-2);z-index:3;width:var(--hit);height:var(--hit);border-radius:50%;background:var(--card);color:var(--ink);border:2px solid var(--edge);box-shadow:0 2px 0 var(--ledge);font:inherit;cursor:pointer}
+.reward.next{padding-top:var(--space-6)}.reward .rq{margin:0;font-size:var(--fs-5);font-weight:900}.reward.next .rt{margin-top:var(--space-1)}
 .reward .rlink{margin-top:var(--space-2);background:none;border:0;color:var(--soft);font:inherit;font-size:var(--fs-2);text-decoration:underline;cursor:pointer;min-height:var(--hit)}
 /* 7. the floating hint never sits under a card, dialog or the reward */
 .stage:has(#reward:not([hidden])) #hint,.stage:has(#bcard:not([hidden])) #hint,.stage:has(#places:not([hidden])) #hint,.stage:has(#friends:not([hidden])) #hint,body:has(dialog[open]) #hint{display:none}
@@ -1161,9 +1163,9 @@ const Float=(()=>{let q=0;const st=$("stage"),PANELS=["prof","chatP","spkP","hud
     for(const id of SHEETS){const e=$(id);if(!shown(e))continue;for(const k of["top","bottom","max-height","transform"])e.style.removeProperty(k);const r=box(e);
       let top=r.top,end=r.bottom;for(const a of above)if(across(a,r)&&a.bottom+8>top)top=a.bottom+8;for(const b of below)if(id!=="reward"&&across(b,r)&&b.top-8<end)end=b.top-8;if(id==="reward"){const m=$("menu");if(shown(m)){const b=box(m);if(across(b,r)&&b.top-8<end)end=b.top-8}}
       if(top>r.top||end<r.bottom){e.style.setProperty("top",(top-S.top)+"px","important");e.style.setProperty("bottom",(S.bottom-end)+"px","important");e.style.setProperty("max-height",(end-top)+"px","important");e.style.overflowY="auto";if(id==="reward")e.style.setProperty("transform","translateX(-50%)","important")}}
-    if(sheet)return;
-    /* the top-left row (back, place, wallet) stops before the round buttons on the right */
+    /* the top-left row (back, place, wallet) stops before the round buttons on the right (also while a sheet is open) */
     {const tl=st.querySelector(".hud.tl"),tr=st.querySelector(".hud.tright");if(tl&&tr&&shown(tr)){tl.style.removeProperty("max-width");const a=box(tl),b=box(tr);if(a.right>b.left-6)tl.style.setProperty("max-width",Math.max(120,b.left-6-a.left)+"px","important")}}
+    if(sheet)return;
     const ph=PHONE.matches;if(ph)for(const k of["top","bottom","max-height","visibility","overflow-y"])$("hudL").style.removeProperty(k);
     for(const id of PANELS){const e=$(id);if(shown(e)&&(e.classList.contains("min")||(ph&&id==="hudL")))below.push(box(e))}
     for(const id of PANELS){const e=$(id);if(!shown(e)||e.classList.contains("min")||(ph&&id==="hudL"))continue;
@@ -1277,11 +1279,11 @@ let toastT=0,toastHold=false;const msg=(k,v)=>{$("hint").hidden=true;const x=t(k
   const prev=el.hidden?"":(el.dataset.cur||"");el.dataset.cur=x;el.innerHTML=(prev&&prev!==x?`<small>${esc(prev)}</small>`:"")+esc(x);el.hidden=false;el.classList.remove("in");void el.offsetWidth;el.classList.add("in");
   clearTimeout(toastT);const life=Math.min(6000,2200+x.length*70),hide=()=>{if(toastHold){toastT=setTimeout(hide,600);return}el.hidden=true;el.dataset.cur=""};toastT=setTimeout(hide,life)};
 const curSubj=()=>subjOf($("subj").value)||P.subjects[0]||{id:"",name:"",cat:"other"};
-function start(){
+function start(mk,mv){
   if(P.seat<0&&!(P.mine&&P.homeSit)&&!autoSeat())return;
-  const sj=curSubj();P.curSubj=sj.id;saveP();
+  $("reward").hidden=true;const sj=curSubj();P.curSubj=sj.id;saveP();
   S={phase:"focus",mode:S.mode,custom:S.custom,subj:sj.id,subjName:sj.name,cat:sj.cat,memo:$("memo").value.trim().slice(0,40),start:now(),acc:0,seg:now(),pauses:0,pausedMs:0,leaves:0};
-  saveS();msg("m_start");changed();Map3D.glowUp?.(P.seat);track("start",{mode:String(S.mode),min:S.mode?target():0,cat:S.cat})}
+  saveS();msg(mk||"m_start",mv);changed();Map3D.glowUp?.(P.seat);track("start",{mode:String(S.mode),min:S.mode?target():0,cat:S.cat})}
 function pause(){if(S.phase!=="focus"||pausesLeft()<1)return;S.acc+=now()-S.seg;S.phase="paused";S.pauseAt=now();S.pauses++;saveS();msg("m_pause");changed();track("pause",{n:S.pauses})}
 function resume(at,auto){const a=at||now();S.pausedMs+=a-S.pauseAt;S.phase="focus";S.seg=a;saveS();if(auto)msg("m_pauseOver");else $("msg").textContent="";changed()}
 function finish(complete){
@@ -1293,7 +1295,24 @@ function finish(complete){
   else{S={phase:"idle",mode:S.mode,custom:S.custom,subj:S.subj,memo:S.memo};m>=1?msg("m_done",{m}):msg("m_short")}
   setupOpen=false;saveS();if(m>=1)Map3D.celebrate?.(P.seat);changed();if(curView==="log")renderLog();track("finish",{min:m,complete:!!complete});renderAsk();
 }
-function skipBreak(){S={phase:"idle",mode:S.mode,custom:S.custom,subj:S.subj,memo:S.memo};saveS();msg("m_breakEnd");changed()}
+function skipBreak(){S={phase:"idle",mode:S.mode,custom:S.custom,subj:S.subj,memo:S.memo};saveS();msg("m_breakEnd");changed();showNext()}
+/* the next session at once with the same length and subject, whatever the phase is (break running, break over, ended early). In the town there is no seat: the timer button explains and opens the places. */
+Object.assign(I18N.ja,{m_again:"今日{n}回目の集中、スタート！",nxTitle:"休憩おわり",nxAsk:"もう1回やりますか？",nxLater:"今日はここまで",nxSame:"さっきと同じ {x}"});
+function startAgain(){
+  if(S.phase==="focus"||S.phase==="paused"||S.phase==="exam")return false;
+  if(P.city){$("reward").hidden=true;$("m-timer").click();return false}
+  if(P.mine&&!P.homeSit)homeSit(true);
+  if(S.phase==="break"){S={phase:"idle",mode:S.mode,custom:S.custom,subj:S.subj,memo:S.memo};saveS()}
+  const sj=$("subj");if(S.subj&&[...sj.options].some(o=>o.value===S.subj))sj.value=S.subj;
+  start("m_again",{n:sessions.filter(s=>dayKey(s.start)===dayKey(now())).length+1});if(S.phase!=="focus")return false;
+  loop();window.setFold?.(true);if(P.seat>=0)Map3D.setEye?.(true);return true}
+/* after a break: an invitation that stays until it is used or closed. If the reward card is still open it already offers the same button. */
+function showNext(){const el=$("reward"),seated=(P.seat>=0&&!P.city&&!P.mine)||(!!P.mine&&!!P.homeSit);if(!el.hidden||!seated||S.phase!=="idle")return;
+  const same=[S.mode?t("min",{n:target()}):t("mWatch"),subjOf(S.subj)?.name].filter(Boolean).join("・");
+  el.innerHTML=`<button type="button" class="x" id="rwX" aria-label="${esc(t("done"))}">✕</button><p class="rq">${esc(t("nxTitle"))}</p><p class="rt">${esc(t("nxAsk"))}</p><p class="rs">${esc(t("nxSame",{x:same}))}</p><div class="racts"><button type="button" class="btn main" id="rwAgain">${esc(t("rwAgain"))}</button><button type="button" class="btn" id="rwRest">${esc(t("nxLater"))}</button></div>`;
+  el.classList.add("next");el.hidden=false;rewardWire(el)}
+function rewardWire(el){const shut=()=>{el.hidden=true};$("rwX").onclick=$("rwRest").onclick=shut;if($("rwGo"))$("rwGo").onclick=()=>{shut();goPlace("my")};
+  $("rwAgain").onclick=()=>{shut();startAgain()};if(!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||""))$("rwAgain").focus({preventScroll:true})}
 /* exam mode: real order and lengths of the Common Test */
 const examBlocks=(day,two,short)=>{const B=[],ex=(k,min,sub)=>B.push({k,min,sub,cat:sub==="eEnR"||sub==="eEnL"?"lang":sub==="eJa"||sub==="eGeo"?"hum":"sci"}),br=(min,k="brk")=>B.push({k,min:short&&min>10?10:min,brk:1});
   const first=day===1?"eGeo":"eSci";
@@ -1321,7 +1340,7 @@ function check(){
   if(S.phase==="paused"&&now()-S.pauseAt>=PAUSE_MAX)resume(S.pauseAt+PAUSE_MAX,true);
   if(S.phase==="focus"&&S.mode&&focusMs()>=target()*60e3)finish(true);
   if(S.phase==="focus"&&!S.mode&&focusMs()>=MAX_WATCH*60e3)finish(false);
-  if(S.phase==="break"&&now()>=S.breakEnd){S={phase:"idle",mode:S.mode,custom:S.custom,subj:S.subj,memo:S.memo};saveS();msg("m_breakEnd");changed()}
+  if(S.phase==="break"&&now()>=S.breakEnd){const late=now()-S.breakEnd>60*60e3;S={phase:"idle",mode:S.mode,custom:S.custom,subj:S.subj,memo:S.memo};saveS();msg("m_breakEnd");changed();if(!late)showNext()}
   if(S.phase==="exam"){let moved=false;while(S.i<S.blocks.length&&now()>=S.bStart+S.blocks[S.i].min*60e3){const b=S.blocks[S.i],en=S.bStart+b.min*60e3;recordBlock(b,S.bStart,en);S.bStart=en;S.i++;moved=true}
     if(S.i>=S.blocks.length){S={phase:"idle",mode:S.mode,custom:S.custom,subj:S.subj,memo:S.memo};msg("m_examEnd");track("exam_end",{done:true})}if(moved){saveS();Presence.push();Map3D.update?.()}}
 }
@@ -2112,10 +2131,9 @@ $("cal").addEventListener("click",e=>{if(e.target.closest(".close")||e.target===
 function showReward(m,gain,sn){const el=$("reward"),tot=doneMin(),was=tot-m,opened=ROOMS.filter(id=>UNLOCK[id]>0&&was<UNLOCK[id]&&tot>=UNLOCK[id]),nu=nextUnlock(tot);
   const unl=opened.map(id=>`<p class="ru"><small>${esc(t("newPlace"))}</small>${ic("door","pc-ic")}${esc(t(MAPS[id].name))}</p>`).join("");
   const nx=nu?`<div class="rn"><p>${esc(t("nextPlace"))}：${PLACE_EM[nu.id]} ${esc(t(MAPS[nu.id].name))}<span>${esc(t("leftShort",{left:hmFmt(nu.left)}))}</span></p><div class="ubar"><i style="width:${nu.pct.toFixed(0)}%"></i></div></div>`:`<p class="ru">${esc(t("allOpen"))}</p>`;
-  el.innerHTML=`<div class="rglow" aria-hidden="true"><img class="rfx-rays" src="assets/ui/fx/rays.webp" alt=""><img class="rfx-conf" src="assets/ui/fx/confetti.webp" alt=""><img class="rfx-sp" src="assets/ui/fx/sparkles.webp" alt=""></div><p class="rt">${esc(t("rwTitle"))}</p><p class="rm"><b>${m}</b> ${esc(t("rwMin"))}</p>${sn?`<p class="rs">${esc(sn)}</p>`:""}<p class="rg">${ic("spark","sp-c cur")} +${gain} <span>${esc(t("akari"))}</span></p>${lastBoost?`<p class="ru">👥 ${esc(t("frBoost",{n:lastBoost}))}</p>`:""}${unl}${nx}${nextSkinHtml()}<div class="racts"><button type="button" class="btn main" id="rwAgain">${esc(t("rwAgain"))}</button><button type="button" class="btn" id="rwRest">${esc(t("rwRest"))}</button></div><button type="button" class="rlink" id="rwGo">${esc(t("rwGo"))}</button>`;
-  el.hidden=false;clearTimeout(showReward.t);showReward.t=setTimeout(()=>el.hidden=true,20000);
-  $("rwGo").onclick=()=>{el.hidden=true;goPlace("my")};$("rwRest").onclick=()=>{el.hidden=true};
-  $("rwAgain").onclick=()=>{el.hidden=true;const b=$("b-start");if(b&&!b.hidden&&b.offsetParent)b.click();else{$("b-sess")?.click();setTimeout(()=>{const b2=$("b-start");if(b2&&!b2.hidden)b2.click()},60)}};$("rwAgain").focus({preventScroll:true})}
+  el.classList.remove("next");el.innerHTML=`<button type="button" class="x" id="rwX" aria-label="${esc(t("done"))}">✕</button><div class="rglow" aria-hidden="true"><img class="rfx-rays" src="assets/ui/fx/rays.webp" alt=""><img class="rfx-conf" src="assets/ui/fx/confetti.webp" alt=""><img class="rfx-sp" src="assets/ui/fx/sparkles.webp" alt=""></div><p class="rt">${esc(t("rwTitle"))}</p><p class="rm"><b>${m}</b> ${esc(t("rwMin"))}</p>${sn?`<p class="rs">${esc(sn)}</p>`:""}<p class="rg">${ic("spark","sp-c cur")} +${gain} <span>${esc(t("akari"))}</span></p>${lastBoost?`<p class="ru">👥 ${esc(t("frBoost",{n:lastBoost}))}</p>`:""}${unl}${nx}${nextSkinHtml()}<div class="racts"><button type="button" class="btn main" id="rwAgain">${esc(t("rwAgain"))}</button><button type="button" class="btn" id="rwRest">${esc(t(S.phase==="break"?"rwRest":"done"))}</button></div><button type="button" class="rlink" id="rwGo">${esc(t("rwGo"))}</button>`;
+  /* the card stays until the student closes it (✕, the second button, Esc) or starts the next session */
+  el.hidden=false;rewardWire(el)}
 /* the skin closest to unlocking, as encouragement on the reward card */
 function nextSkinHtml(){const st=myStats(),stt={min:totalMin(),sess:st.sess,streak:st.streak};let best=null;
   for(const k of Object.keys(AVM.PRESETS)){const x=AVM.skinStatus(k,stt);if(!x.open&&(!best||x.ratio>best.x.ratio))best={k,x}}

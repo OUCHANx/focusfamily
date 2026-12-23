@@ -10,6 +10,7 @@
    i  the day of the exam: no 「まで、あと」, nothing cut
    j  a used pause leaves no dead button above the bar; a break has one way on there; the panel has both
    k  targets of 44 px in the panel, on the cards and on a PC
+   l  the card of another person never stands over the clock of a session
    node edgetest.mjs [parts, for example a,c] [390x664 …]   (ROOT=/other/checkout, CHROME=/path, OUT=/folder for the pictures) */
 import fs from "fs";
 import path from "path";
@@ -200,6 +201,20 @@ await part("g", ["390x664", "1280x800"], {city: true, seat: -1}, {}, async ({v, 
 	await v.tap("#m-go");
 	await wait(700);
 	T("and gone after 再開する", (await phase()) === "focus" && !(await said()) && !/こえると/.test(await v.text("#fview")), await said());
+});
+await part("l", ["390x664", "768x1024"], {}, {}, async ({v, p, T, shot, phase}) => {
+	const open = () => p.evaluate(() => { const {occ} = window.__ff.Map3D.seatInfo(); window.__ff.select(occ.findIndex(o => o && o.kind === "sample")); }),
+		seen = s => p.evaluate(s => { const e = document.querySelector(s); return !!e.getClientRects().length && getComputedStyle(e).visibility !== "hidden"; }, s);
+	await open();
+	await wait(500);
+	T("the card of somebody is open", await seen("#prof"));
+	await v.tap("#m-go");
+	await wait(900);
+	T("it closes when the session starts", (await phase()) === "focus" && !(await seen("#prof")) && (await seen("#fview")));
+	await open();
+	await wait(500);
+	T("opened again it stands alone, the time in the bar", (await seen("#prof")) && !(await seen("#fview")) && /24:/.test(await v.text("#m-go")));
+	await shot("card");
 });
 await part("h", ["390x844", "1280x800"], {mine: true, homeSit: true, qHomeSat: true, map: "grand", seat: -1}, run(5), async ({v, p, T, shot, phase, wakeUp}) => {
 	await wakeUp();

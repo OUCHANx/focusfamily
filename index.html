@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-zFu3MChTScpdDxwQmCGjg28X45/mJuAx6L/P5nF6NjM=' 'sha256-ESf5L2rm7SlLazfg6xmhbKeKHQQqS5Fsqw9SUBNF/Kc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co wss://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-zFu3MChTScpdDxwQmCGjg28X45/mJuAx6L/P5nF6NjM=' 'sha256-aqxv0/7nUN8ncieHj6gQTZD63+tOk24Onl7RGlzxT10='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co wss://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -6990,6 +6990,12 @@ body.calm .fv-tip{
 .stage.sheet-open .fview,body:has(#startD[open]) .stage .fview{
 	visibility:hidden
 }
+/* a card or the chat that is opened while the session runs has the top for itself; the time stands in the bar */
+@media (max-width:1023.98px){
+	.stage:has(:is(#prof,#chatP,#spkP):not([hidden])) .fview{
+		visibility:hidden
+	}
+}
 body.fv .stage .hudL.min{
 	display:none
 }
@@ -10683,8 +10689,10 @@ function start(mk, mv) {
 	if (!(P.mine && P.homeSit) && (!inRoom() || (P.seat < 0 && !autoSeat()))) return;
 	if (!Tabs.take()) return;
 	$("reward").hidden = true;
-	/* 「座りました」 and the like are old news in a running session */
+	/* 「座りました」 and the card of somebody I looked at are old news in a running session */
 	Toast.hide();
+	profFor = -1;
+	renderProf();
 	const sj = curSubj();
 	P.curSubj = sj.id;
 	saveP();

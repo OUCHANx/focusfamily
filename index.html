@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-zFu3MChTScpdDxwQmCGjg28X45/mJuAx6L/P5nF6NjM=' 'sha256-vUyBo//rA1X4+NN77M3CT5KzaYBwkonIUGCg5hyoy5s='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co wss://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-zFu3MChTScpdDxwQmCGjg28X45/mJuAx6L/P5nF6NjM=' 'sha256-PYlrbGter3fORHO8mI+bebzw11nMjiIdO+eSW7bWpgQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co wss://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -1236,7 +1236,8 @@ dialog.sheet::backdrop{
 	display:flex;
 	justify-content:space-between;
 	align-items:baseline;
-	gap:10px;
+	flex-wrap:wrap;
+	gap:var(--space-1) 10px;
 	text-decoration:none;
 	color:inherit
 }
@@ -1247,6 +1248,9 @@ dialog.sheet::backdrop{
 	white-space:nowrap
 }
 .cd span{
+	flex:1 1 9em;
+	min-width:0;
+	overflow-wrap:anywhere;
 	font-size:var(--fs-3);
 	color:var(--soft)
 }
@@ -1631,11 +1635,6 @@ details.list summary{
 	border:0;
 	z-index:1
 }
-/* one bottom bar everywhere: out/stand/home, places, quests, store, timer, more */
-.stage .dock{
-	display:none!important
-}
-/* only the buttons are there for the finger, not the empty corner beside them */
 .stage .mini{
 	bottom:var(--bar-gap)!important
 }
@@ -2057,7 +2056,7 @@ img.ic{
 /* fold: shrink the seat card + timer into one small strip (handy on phones) */
 .stage .hudL .fold{
 	justify-self:start;
-	min-height:36px;
+	min-height:var(--hit);
 	border-radius:var(--r-pill);
 	padding:0 14px;
 	border:1px solid var(--line);
@@ -2175,8 +2174,8 @@ img.ic{
 	position:absolute;
 	right:10px;
 	top:10px;
-	width:34px;
-	height:34px;
+	width:var(--hit);
+	height:var(--hit);
 	border-radius:50%;
 	border:0;
 	background:rgba(255,255,255,.08);
@@ -3289,24 +3288,6 @@ img.ic{
 		max-height:62%
 	}
 }
-.stage .dock{
-	position:absolute;
-	left:12px;
-	bottom:12px;
-	display:flex;
-	gap:8px;
-	z-index:6
-}
-.stage .dock button{
-	min-height:48px;
-	border-radius:var(--r-m);
-	padding:0 16px;
-	font-weight:700;
-	border:1px solid var(--line);
-	background:var(--panel);
-	color:var(--ink);
-	cursor:pointer
-}
 .stage .mini{
 	position:absolute;
 	right:12px;
@@ -3395,8 +3376,9 @@ img.ic{
 	font-weight:700;
 	cursor:pointer
 }
-.stage .bcard .three span{
-	font-size:var(--fs-6)
+.stage .bcard .three .ic{
+	width:40px;
+	height:40px
 }
 .stage .bcard.mid{
 	left:50%;
@@ -3415,9 +3397,6 @@ img.ic{
 	.stage .mini{
 		width:96px;
 		height:96px
-	}
-	.stage .dock button span{
-		font-size:var(--fs-2)
 	}
 	.stage .hudL .clock{
 		font-size:40px
@@ -3739,7 +3718,6 @@ dialog h2{
 .calgrid .d.l3{
 	color:var(--on-lamp)
 }
-/* すぐ座る: dark text on a lighter blue (was white on #3f7ae0, 3.6:1) */
 #plHere .zone{
 	grid-template-columns:minmax(7em,9em) minmax(0,1fr) max-content
 }
@@ -3748,7 +3726,6 @@ dialog h2{
 	overflow:hidden;
 	text-overflow:ellipsis
 }
-/* bottom bar fits at 320: full width, equal buttons, 12px labels */
 /* phones: panels that hold the timer end above the bar */
 @media(max-width:600px){
 	.stage .hudL{
@@ -4336,6 +4313,17 @@ dialog.inapp h2:focus,dialog.cc h2:focus,dialog.cc .ccw>div:focus-visible{
 dialog.cc .acts{
 	align-items:center
 }
+@media (max-width:374.98px){
+	/* both buttons in one line, each with its whole text */
+	dialog.cc .acts .main{
+		flex:none;
+		padding-inline:var(--space-3)
+	}
+	dialog.cc .acts .link{
+		padding-inline:0;
+		font-size:var(--fs-2)
+	}
+}
 @media (max-width:560px){
 	/* the card's text and its two buttons keep their place, the middle part scrolls */
 	dialog.cc.first[open]{
@@ -4729,7 +4717,6 @@ dialog.sheet::backdrop{
 	border:2px solid var(--edge);
 	box-shadow:0 2px 0 var(--ledge)
 }
-/* the round icon bar */
 /* top chips: place, wallet, friends, tools */
 .stage .chip{
 	border-radius:var(--r-pill)
@@ -5010,7 +4997,6 @@ input:disabled,select:disabled,textarea:disabled{
 .bcard .net-go{
 	margin-top:var(--space-2)
 }
-/* camera button: what it is, and small the view it shows now */
 /* inviting */
 .fr .frwhy{
 	margin:0 0 var(--space-3);
@@ -5094,6 +5080,9 @@ input:disabled,select:disabled,textarea:disabled{
 	.stage:has(#hudL:not(.min):not([hidden])) :is(#wallet,#netChip){
 		visibility:hidden
 	}
+}
+.stage .hudL :is(.btn,.chips button,#dur){
+	min-height:var(--hit)
 }
 .stage .hudL .acts .btn{
 	word-break:keep-all;
@@ -6307,6 +6296,21 @@ dialog.shopd[open]{
 	.stage .hudL:not(.min):has(#setup:not([hidden]))>.fold{
 		display:none
 	}
+	@media (max-width:374.98px){
+		.stage .hudL.run:not(.min) #phase{
+			padding:0;
+			border:0;
+			background:none
+		}
+	}
+	/* while a session runs たたむ stands in the line of the time: the list of today gets the room */
+	.stage .hudL.run:not(.min)>.fold{
+		margin:0 0 calc(-1*var(--hit));
+		z-index:1
+	}
+	.stage .hudL.run:not(.min){
+		scroll-padding-bottom:calc(var(--hit-l) + var(--space-6))
+	}
 	.stage .hudL:not(.min) .clock{
 		font-size:var(--fs-7)
 	}
@@ -6627,6 +6631,10 @@ body:not(.inroom) .over::before{
 body.inroom>#hd{
 	display:none
 }
+/* a field or button that gets the focus stops between the header and the bar */
+html:has(body:not(.inroom)){
+	scroll-padding-block:calc(env(safe-area-inset-top,0px) + var(--top-row) + var(--space-3)) calc(var(--bar-gap) + var(--space-3))
+}
 body:not(.inroom) main{
 	padding-top:var(--space-2);
 	padding-bottom:calc(var(--bar-gap) + var(--space-5))
@@ -6741,6 +6749,31 @@ body:has(#startD[open]) :is(.over,.stage .hud,.stage .sessbar){
 	max-height:180px;
 	border-radius:var(--r-m)
 }
+@media (max-height:619.98px){
+	.ch1art svg{
+		max-height:104px
+	}
+}
+/* a phone held sideways: the picture beside the words, so that both buttons are on the screen */
+@media (max-height:499.98px){
+	.stage .bcard.ch1{
+		width:min(560px,calc(100% - 24px))
+	}
+	.stage .bcard.ch1:not([hidden]){
+		display:grid;
+		grid-template-columns:minmax(0,2fr) minmax(0,3fr);
+		column-gap:var(--space-4);
+		align-content:center
+	}
+	.ch1art{
+		grid-row:1/4;
+		align-self:center;
+		margin:0
+	}
+	.ch1art svg{
+		max-height:180px
+	}
+}
 /* the days until the exam on the chip of the town */
 #placeChip .pc-cd{
 	flex:none;
@@ -6788,6 +6821,13 @@ body:has(#startD[open]) :is(.over,.stage .hud,.stage .sessbar){
 	background:var(--card);
 	color:var(--ink);
 	border-color:var(--edge)
+}
+.stage .hudL :is(#phase,.clock){
+	vertical-align:middle
+}
+/* before the start there is no state to tell */
+.stage .hudL #phase[data-ph=idle]{
+	display:none!important
 }
 /* status is never orange paper: cream with a coloured dot */
 .stage .hudL #phase{
@@ -7415,7 +7455,7 @@ body.dim :is(.stage>:not(canvas),.over,#toast,#hint){
  </form>
 </dialog>
 <div class="over" id="over">
- <nav class="menu" id="menu" aria-label="メニュー"><button type="button" id="m-town"><span data-ic="places"></span><b data-i="nvTown">町</b></button><button type="button" id="m-log"><span data-ic="chart"></span><b data-i="navLog">きろく</b></button><button type="button" class="go" id="m-go"><i id="goS"></i><b id="goT">はじめる</b></button><button type="button" id="b-friends" aria-expanded="false" aria-controls="friends"><span data-ic="friends"></span><b data-i="frTitle">友だち</b><i class="dot" id="frDot" hidden></i></button><button type="button" id="b-info" aria-expanded="false" aria-controls="drawer"><span data-ic="more"></span><b data-i="mnMore">その他</b><i class="dot" id="qDot" hidden></i></button></nav>
+ <nav class="menu" id="menu" aria-label="メニュー"><button type="button" id="m-town"><span data-ic="places"></span><b data-i="nvTown">町</b></button><button type="button" id="m-log"><span data-ic="chart"></span><b data-i="navLog">きろく</b></button><button type="button" class="go" id="m-go"><i id="goS"></i><b id="goT">はじめる</b></button><span id="goD" data-i="nvOpen" hidden></span><button type="button" id="b-friends" aria-expanded="false" aria-controls="friends"><span data-ic="friends"></span><b data-i="frTitle">友だち</b><i class="dot" id="frDot" hidden></i></button><button type="button" id="b-info" aria-expanded="false" aria-controls="drawer"><span data-ic="more"></span><b data-i="mnMore">その他</b><i class="dot" id="qDot" hidden></i></button></nav>
  <section class="places fr sheetp" id="friends" aria-label="友だちとグループ" hidden></section>
  <section class="drawer sheetp" id="drawer" aria-label="その他" hidden>
   <h2 data-i="nvYours">あなたの町</h2>
@@ -10549,7 +10589,8 @@ const Toast = {
 	},
 	show(k, v) {
 		if (!P.onboarded && this.TOLD.has(k)) return;
-		if (this.busy() && this.MUTE.has(k)) {
+		/* a pause: the line under the time says it as long as it lasts */
+		if ((this.busy() && this.MUTE.has(k)) || k === "m_pause") {
 			$("msg").textContent = t(k, v);
 			this.say(t(k, v), [...document.querySelectorAll("dialog[open]")].pop() || document.body);
 			/* a seat that is lost is said again when the session is over */
@@ -10642,6 +10683,8 @@ function start(mk, mv) {
 	if (!(P.mine && P.homeSit) && (!inRoom() || (P.seat < 0 && !autoSeat()))) return;
 	if (!Tabs.take()) return;
 	$("reward").hidden = true;
+	/* 「座りました」 and the like are old news in a running session */
+	Toast.hide();
 	const sj = curSubj();
 	P.curSubj = sj.id;
 	saveP();
@@ -10685,6 +10728,7 @@ function resume() {
 	S.seg = a;
 	saveS();
 	$("msg").textContent = "";
+	Toast.hide();
 	changed();
 }
 /* a message that must not be missed (the session ended by itself while the student may not have been looking): shown now if the page is visible, and once more at the student's first touch or return */
@@ -11361,11 +11405,13 @@ function renderTimer() {
 	$("b-pause").textContent = pl > 0 ? t(Calm.on ? "nvPause" : "pause", {n: pl}) : t("pauseNone");
 	$("b-pause").disabled = pl < 1;
 	$("b-start").hidden = ph !== "idle";
-	$("b-pause").hidden = ph !== "focus";
+	/* above the bar only what can be pressed; the panel says why there is no pause */
+	$("b-pause").hidden = ph !== "focus" || (Calm.on && pl < 1);
 	$("b-resume").hidden = ph !== "paused";
 	$("b-end").hidden = !(ph === "focus" || ph === "paused");
 	if (endArm && $("b-end").hidden) endReset();
-	$("b-skip").hidden = ph !== "break";
+	/* つづける in the bar ends the break too: the other way out stands in the panel */
+	$("b-skip").hidden = ph !== "break" || Calm.on;
 	$("b-exitExam").hidden = ph !== "exam";
 }
 let tick = 0;
@@ -11421,7 +11467,13 @@ $("b-watch").onclick = () => {
 };
 $("b-cont").onclick = () => Bar.cont();
 $("b-snd").onclick = () => Speaker.show();
-$("b-sess").onclick = () => (S.phase === "idle" ? Bar.sheet() : window.setFold?.(false));
+$("b-sess").onclick = () => {
+	if (S.phase === "idle") return Bar.sheet();
+	const list = $("b-sess").dataset.k === "list";
+	window.setFold?.(false);
+	/* やること: the list is in sight, however low the screen is */
+	if (list) $("todoHud").scrollIntoView({block: "nearest"});
+};
 $("b-setBack").onclick = () => {
 	setupOpen = false;
 	timerVis();
@@ -12511,7 +12563,7 @@ $("b-sit").onclick = () => sit(sel);
 $("b-auto").onclick = () => {
 	autoSeat();
 };
-$("b-leave").onclick = () => (P.mine ? homeSit(false) : whereTo());
+$("b-leave").onclick = () => (P.mine ? homeUp() : whereTo());
 $("b-solo").onclick = toggleSolo;
 function closeCard() {
 	Friends.answered();
@@ -12568,7 +12620,7 @@ function whereTo() {
 	c.hidden = false;
 	const note = stopNote();
 	noteTick(c);
-	c.innerHTML = `<button type="button" class="x" aria-label="閉じる">✕</button><h3>${esc(t("whereTo"))}</h3>${note ? `<p class="stopnote">${esc(note)}</p>` : ""}<div class="three"><button type="button" data-w="seat"><span>🪑</span>${esc(t("chSeat"))}</button><button type="button" data-w="home"><span>🏠</span>${esc(t("chHome"))}</button><button type="button" data-w="town"><span>🗺️</span>${esc(t("chTown"))}</button></div>`;
+	c.innerHTML = `<button type="button" class="x" aria-label="閉じる">✕</button><h3>${esc(t("whereTo"))}</h3>${note ? `<p class="stopnote">${esc(note)}</p>` : ""}<div class="three"><button type="button" data-w="seat">${ic("sit")}${esc(t("chSeat"))}</button><button type="button" data-w="home">${ic("home")}${esc(t("chHome"))}</button><button type="button" data-w="town">${ic("places")}${esc(t("chTown"))}</button></div>`;
 	c.querySelector(".x").onclick = closeCard;
 	c.querySelectorAll("[data-w]").forEach(
 		b =>
@@ -12787,7 +12839,7 @@ $("b-town").onclick = () => {
 			timerVis();
 		} else setFold(!hl.classList.contains("min"));
 	};
-	/* phone sheet: timer first, then the seat, and the action row is the sheet's own last child so it can stay pinned. #timer and the to-do card never move (they hold text fields). */
+	/* the timer first, then the list of today, then the seat; on phones the action row is the sheet's own last child so it can stay pinned. #timer and the to-do card never move (they hold text fields). */
 	{
 		const sc = $("seatCard"),
 			tmc = hl.querySelector(".card.tm"),
@@ -12799,7 +12851,7 @@ $("b-town").onclick = () => {
 		hl.prepend(gr);
 		/* 一時停止 / おわる stand in the panel; in the calm view above the bottom bar */
 		const lay = (window.layActs = () => {
-			tm.after(sc);
+			$("todoHud").after(sc);
 			if (Calm.on) $("sessBar").append(acts);
 			if (PHONE.matches) hl.append(tmc);
 			else tm.before(tmc);
@@ -13248,7 +13300,7 @@ function renderCountdown() {
 		el = $("cdcard");
 	el.hidden = !up;
 	el.innerHTML = up
-		? `<a class="cd" href="#exam"><span>${esc(up.name)}${esc(t("cdLeft"))}</span><b>${daysTo(up.date) ? esc(t("cdDays", {n: daysTo(up.date)})) : esc(t("cdToday"))}</b></a>`
+		? `<a class="cd" href="#exam"><span>${esc(up.name)}${daysTo(up.date) ? esc(t("cdLeft")) : ""}</span><b>${daysTo(up.date) ? esc(t("cdDays", {n: daysTo(up.date)})) : esc(t("cdToday"))}</b></a>`
 		: "";
 }
 /* the timer only appears once you sit at a study seat (or while a session is running) */
@@ -13298,6 +13350,7 @@ function timerVis() {
 	const idle = S.phase === "idle",
 		what = idle ? Bar.plan() : t(Calm.on ? "fvMore" : S.phase === "break" ? "phBreak" : "nvPaused"),
 		say = t(idle ? "nvPlan" : Calm.on ? "fvMoreA" : "nvOf", {x: what});
+	$("b-sess").dataset.k = !idle && Calm.on ? "list" : "";
 	if ($("b-sess").getAttribute("aria-label") !== say) {
 		$("b-sess").setAttribute("aria-label", say);
 		$("b-sess").innerHTML =
@@ -15207,6 +15260,7 @@ setInterval(() => {
 		}
 }, 60e3);
 /* ---------- My Home desk, the right-side menu and the calendar ---------- */
+const homeUp = () => (stopNote() ? Bar.ask(true) : homeSit(false));
 function homeSit(v) {
 	if (v && !P.mine) return;
 	if (v) P.qHomeSat = true;
@@ -15258,7 +15312,7 @@ Object.assign(I18N.ja, {
 	nvBreak: "休憩 {x}",
 	nvPaused: "一時停止中",
 	nvPanel: "操作を出す",
-	nvOpen: "{x}。やること・席・音楽は、ここをおすと出ます",
+	nvOpen: "やること・席・音楽は、ここをおすと出ます",
 	nvPlan: "科目と時間をかえる（いまは{x}）",
 	nvChange: "かえる",
 	nvOf: "{x}。操作を出す",
@@ -15266,6 +15320,7 @@ Object.assign(I18N.ja, {
 	nvBackRoom: "部屋にもどる",
 	nvBackTown: "町にもどる",
 	nvOutQ: "町へ出ますか？",
+	nvUpQ: "机から立ちますか？",
 	nvStay: "このままつづける",
 	occNum: "{n}人 "
 });
@@ -15346,9 +15401,9 @@ const Bar = {
 					: ""
 		);
 		put($("goT"), run ? this.clock : t({paused: "nvResume", break: "nvNext", idle: "nvGo"}[k]));
-		const say = run ? t("nvOpen", {x: t("phFocus")}) : "";
-		if ((b.getAttribute("aria-label") || "") !== say)
-			say ? b.setAttribute("aria-label", say) : b.removeAttribute("aria-label");
+		/* the name is what stands on it (残り時間 24:54); what a press does is said after it */
+		if (b.hasAttribute("aria-describedby") !== run)
+			run ? b.setAttribute("aria-describedby", "goD") : b.removeAttribute("aria-describedby");
 		const at = !$("friends").hidden
 			? "b-friends"
 			: !$("drawer").hidden
@@ -15405,17 +15460,17 @@ const Bar = {
 		if (P.seat >= 0) whereTo();
 		else goPlace("city");
 	},
-	/* leaving the desk at home ends a running session: that is said first, with the minutes that will be recorded */
-	ask() {
+	/* leaving the desk at home ends a running session, whether to stand up or to go out: that is said first, with the minutes that will be recorded */
+	ask(up) {
 		const c = $("bcard");
 		c.className = "bcard mid";
 		c.hidden = false;
-		c.innerHTML = `<button type="button" class="x" aria-label="閉じる">✕</button><h3>${esc(t("nvOutQ"))}</h3><p class="stopnote">${esc(stopNote())}</p><div class="acts"><button type="button" class="btn" data-w="out">${esc(t("nvOut"))}</button><button type="button" class="btn" data-w="stay">${esc(t("nvStay"))}</button></div>`;
+		c.innerHTML = `<button type="button" class="x" aria-label="閉じる">✕</button><h3>${esc(t(up ? "nvUpQ" : "nvOutQ"))}</h3><p class="stopnote">${esc(stopNote())}</p><div class="acts"><button type="button" class="btn" data-w="out">${esc(t(up ? "leave" : "nvOut"))}</button><button type="button" class="btn" data-w="stay">${esc(t("nvStay"))}</button></div>`;
 		noteTick(c);
 		c.querySelector(".x").onclick = c.querySelector("[data-w=stay]").onclick = closeCard;
 		c.querySelector("[data-w=out]").onclick = () => {
 			closeCard();
-			goPlace("city");
+			up ? homeSit(false) : goPlace("city");
 		};
 	},
 	open(k) {
@@ -20272,7 +20327,7 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 	const act = k => {
 		if (!k || k === "me") return;
 		if (k === "h:sit") {
-			homeSit(!P.homeSit);
+			P.homeSit ? homeUp() : homeSit(true);
 			return;
 		}
 		if (k === "h:closet") {
@@ -20691,6 +20746,8 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 	};
 	/* the things a lens can bump into or be blocked by: everything solid but the people. Also the single shapes that mergeStill put on the layer that is not drawn */
 	let camSolids = null,
+		camParts =
+			[] /* repeated things that can stand in front of my body (userData.lens): the partitions of the night room */,
 		camSmall =
 			null; /* leaves and other small things: large in the picture when they hang right in front of the lens */
 	const camRay = new THREE.Raycaster(),
@@ -20700,10 +20757,12 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		if (camSolids) return camSolids;
 		camSolids = [];
 		camSmall = [];
+		camParts = [];
 		const v = new THREE.Vector3(),
 			all = new Set(single);
 		scene.traverse(o => all.add(o));
 		all.forEach(o => {
+			if (o.userData.lens) camParts.push(o);
 			if (
 				!o.isMesh ||
 				o.userData.merged ||
@@ -20753,9 +20812,13 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		["front", [0.45, 1.5, -1.7], [0, 1.05, 0.02]],
 		["front", [1.15, 1.6, -1.4], [0, 1.05, 0.05]],
 		["front", [1.1, 1.95, -2.1], [0, 1, 0.1]],
+		["front", [0.6, 2.4, -1.5], [0, 1, 0]],
 		["wide", [2.3, 1.9, -2.6], [-0.2, 0.95, 0.2]],
 		["wide", [2.5, 2.6, 3.1], [-0.15, 0.95, -0.45]],
-		["shoulder", [1.6, 2.75, 1.7], [-0.12, 0.85, -0.6]]
+		["shoulder", [1.6, 2.75, 1.7], [-0.12, 0.85, -0.6]],
+		/* a table for two: over my head to the person across, who is not as near as from my own eyes */
+		["shoulder", [0.75, 2.3, 0.6], [-0.1, 0.9, -1.1]],
+		["shoulder", [0.3, 2.25, 0.15], [-0.05, 0.9, -1.1]]
 	].flatMap(([k, c, t]) => [
 		{k, c, t},
 		{k, c: [-c[0], c[1], c[2]], t: [-t[0], t[1], t[2]]}
@@ -20808,6 +20871,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			nm = new THREE.Matrix3();
 		let n = 0,
 			f = 0,
+			big = 0,
 			wall = 0,
 			open = 0,
 			N = 0;
@@ -20833,6 +20897,12 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			)
 				continue;
 			n++;
+			/* one face that fills two thirds of the free part */
+			if (
+				(0.72 / d / Math.tan((camera.fov * Math.PI) / 360) / 2) * h >
+				0.66 * Math.min(R.x1 - R.x0, R.y1 - R.y0)
+			)
+				big = 1;
 			/* a person looks along -z of the seat */
 			if ((pos.x - q.x) * -Math.sin(q.ry) + (pos.z - q.z) * -Math.cos(q.ry) > 0.1 * d) f++;
 		}
@@ -20865,32 +20935,52 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			}
 		wall /= N;
 		open /= N;
+		/* partitions and shelves in front of my own shoulders and chest */
+		let hid = 0;
+		if (L.k !== "eye")
+			for (const q of [
+				[-0.22, 1.05, -0.05],
+				[0.22, 1.05, -0.05],
+				[0, 0.98, -0.2]
+			]) {
+				const v = seatAt(s, ...q).sub(pos);
+				camRay.near = 0;
+				camRay.far = v.length() - 0.05;
+				camRay.set(pos, v.normalize());
+				if (camRay.intersectObjects(list.concat(camParts), false).length) hid++;
+			}
 		return {
 			...L,
+			big,
+			hid,
 			n,
 			f,
 			wall,
 			open,
-			/* people first, then faces, a window, my own face; a wall takes away */
+			/* people first, then faces, a window, my own face; a wall, a giant face or a partition before me takes away */
 			mark:
 				Math.min(4, n) +
 				Math.min(3, f) * 0.7 +
 				Math.min(1, open / 0.12) +
 				(L.k === "front" ? 1 : 0) -
+				hid * 0.8 -
+				big * 2 -
 				wall * 6
 		};
 	};
-	/* the good shots of a seat, best first: other people or a window in view, never more than 40 % wall */
+	/* the good shots of a seat, best first: other people or a window in view, never more than 40 % wall, no face that fills the picture, my own body in sight */
 	const goodShots = () => {
 		const s = SEATS[P.seat],
 			key = P.seat + "|" + (stage.clientWidth < 560) + "|" + (stage.clientWidth > stage.clientHeight);
 		if (!s || cam !== "auto" || good.key === key) return;
+		/* on a page the room has no size: the shots stay as they are */
+		if (!stage.clientWidth && good.list.length) return;
 		const was = [camera.position.clone(), camera.quaternion.clone(), camera.fov];
 		const all = [...LOOKS, {k: "eye", c: [0, 1.42, 0.32], t: [0, 1.42 - eyeDip(), -0.68]}]
 				.map(L => rateShot(s, L))
 				.filter(Boolean)
 				.sort((a, b) => b.mark - a.mark),
-			ok = all.filter(x => x.wall <= 0.4 && (x.n > 1 || x.open >= 0.08));
+			ok = all.filter(x => x.wall <= 0.4 && !x.big && x.hid < 2 && (x.n > 0 || x.open >= 0.08));
 		good = {key, all, list: (ok.length ? ok : all.filter(x => x.wall <= 0.4).slice(0, 1)).slice(0, 3)};
 		ai = 0;
 		camera.position.copy(was[0]);
@@ -21139,10 +21229,16 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		moveOn();
 	};
 	/* a session starts or ends: the best shot for the people who sit here now, in the part of the screen beside the clock */
+	let shotFor = 0;
 	Map3D.compose = () => {
 		if (!eyeOn || P.seat < 0) return;
-		good.key = "";
-		goodShots();
+		/* the block went for a panel or a page and is back: the picture of a running session stays the one it was */
+		const run = S.phase !== "idle" && S.phase !== "break" ? S.start : 0;
+		if (!run || shotFor !== run || !good.list.length) {
+			good.key = "";
+			goodShots();
+		}
+		shotFor = run;
 		moveOn();
 	};
 	const autoT = setInterval(autoNext, 22000);
@@ -21537,8 +21633,26 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 	if (window.__ff)
 		Map3D.rated = () =>
 			good.all?.map(x =>
-				[x.k, x.c.join(), x.n, x.f, +x.wall.toFixed(2), +x.open.toFixed(2), +x.mark.toFixed(1)].join(" ")
+				[
+					x.k,
+					x.c.join(),
+					x.n,
+					x.f,
+					+x.wall.toFixed(2),
+					+x.open.toFixed(2),
+					+x.mark.toFixed(1),
+					"giant " + x.big,
+					"hidden " + x.hid
+				].join(" ")
 			);
+	/* test hooks (tools/edgetest.mjs): where the camera stands; as if other people had come and gone */
+	if (window.__ff) {
+		Map3D.camAt = () =>
+			[...camera.position.toArray(), ...camera.quaternion.toArray()].map(x => +x.toFixed(3));
+		Map3D.stir = () => {
+			for (let i = 0; i < occ.length; i += 2) if (i !== P.seat) occ[i] = null;
+		};
+	}
 	if (window.__ff)
 		Map3D.shots = () => {
 			const was = [P.seat, good];
@@ -21550,7 +21664,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 				const n = Math.min(good.list.length, 3),
 					L = good.list[0];
 				return L
-					? [i, s.zone, L.k, L.n, L.f, +L.wall.toFixed(2), +L.open.toFixed(2), n]
+					? [i, s.zone, L.k, L.n, L.f, +L.wall.toFixed(2), +L.open.toFixed(2), n, L.big, L.hid]
 					: [i, s.zone, "none"];
 			});
 			[P.seat, good] = was;
@@ -24951,6 +25065,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 				o2.updateMatrix();
 				fr.setMatrixAt(i, o2.matrix);
 			});
+			part.userData.lens = fr.userData.lens = true;
 			scene.add(part, fr);
 		}
 		box(0.8, 1.7, 0.6, M("#3a6ad8"), W / 2 - 0.5, 0.85, 3.5, sh.right);
@@ -28096,7 +28211,8 @@ if (Start.due()) {
 		setSeats(P.map);
 	}
 	saveP();
-} else if (P.seat < 0 && !P.city) {
+} else if (P.seat < 0 && !P.city && !(P.mine && P.homeSit && RUN(S.phase))) {
+	/* a session at the desk at home opens there again */
 	P.city = true;
 	P.mine = false;
 	saveP();

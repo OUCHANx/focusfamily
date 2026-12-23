@@ -36,7 +36,7 @@ if (want("w")) {
 	ok("w: the dictionary was read", words.length > 700, words.length);
 	none("old names of things", /セッション|サンプル|デモ|プレビュー|ロビー|ワールド|オーケー|OK|紹介|友達|ショップ|街(?!灯)|村|じゅんび中|休けい|テスター/);
 	none("no words of the workshop", /タブ|同期|ローカル|ブラウザ|localStorage|開発者|オンライン/, k => /^(pwaOther|ntf|bLaw)/.test(k)); // the browser itself is meant in these
-	none("one polite voice outside the mascot and the story", /(だよ|だね|てね|でね|なんだ|(?<!読)んだ|るよ|たよ|みて)[。！!]?$/, story);
+	none("one polite voice outside the mascot and the story", /(だよ|だね|てね|でね|なんだ|(?<!読)んだ|るよ|たよ|みて)([。！!]|$)|[てで]ね（/, story);
 	none("points are あかり; 灯り is for the story", /灯り/, story);
 }
 
@@ -96,7 +96,12 @@ const under = v =>
 		const t = document.querySelector("#toast"),
 			a = t.getBoundingClientRect(),
 			top = [...document.querySelectorAll("dialog[open]")].pop(),
-			out = [];
+			out = [],
+			/* the lower edge of the panel that a thing scrolls in */
+			panel = e => {
+				const p = e.closest(".drawer,.places,dialog,.hudL");
+				return p && p !== e ? p.getBoundingClientRect().bottom : innerHeight;
+			};
 		if (t.hidden) return ["(no message)"];
 		if (a.left < 11 || a.right > innerWidth - 11 || a.top < 0 || a.bottom > innerHeight) out.push(`off the edge ${a.left | 0}..${a.right | 0} ${a.top | 0}..${a.bottom | 0}`);
 		for (const e of (top || document).querySelectorAll("button:not(.tag),input,select,a[href],#menu,#sessBar,#mini")) {
@@ -110,7 +115,7 @@ const under = v =>
 			const h = document.elementFromPoint(x, y);
 			t.style.visibility = "";
 			if (h !== e && !e.contains(h)) continue;
-			if (Math.min(a.right, r.right) - Math.max(a.left, r.left) > 1 && Math.min(a.bottom, r.bottom) - Math.max(a.top, r.top) > 1) out.push(e.id || e.className || e.innerText);
+			if (Math.min(a.right, r.right) - Math.max(a.left, r.left) > 1 && Math.min(a.bottom, r.bottom, panel(e)) - Math.max(a.top, r.top) > 1) out.push(e.id || e.className || e.innerText);
 		}
 		return out;
 	});
@@ -340,6 +345,26 @@ await part("f", async () => {
 		end(v, `f ${w}`);
 		await v.ctx.close();
 	}
+});
+/* g: a friendly name for everybody, one goal after a session, one number in the story list */
+await part("g", async () => {
+	const timer = {phase: "focus", mode: 25, custom: 40, subj: "", subjName: "英語", cat: "lang", memo: "", start: NOW - 15e5, acc: 0, seg: Date.now() + 40e3 - 15e5, pauses: 0, pausedMs: 0, leaves: 0, hb: Date.now()},
+		{nick, ...noName} = ROOM,
+		v = await visitor(b, 360, 640, {init: save, arg: {prefs: noName, sessions: DONE, timer}, sw: "block"});
+	await v.p.goto(srv.url + "?ff-test");
+	await v.until(() => !document.querySelector("#reward").hidden, null, 150000, "the reward card");
+	await wait(1500);
+	const p = await v.p.evaluate(() => JSON.parse(localStorage.getItem("focusfamily.v1.prefs")));
+	ok("g: a name that was missing is there", !!p.nick && p.nickAuto === true, [p.nick, p.nickAuto]);
+	ok("g: one goal only", (await v.p.evaluate(() => document.querySelectorAll("#reward .rn").length)) === 1, await v.text("#reward"));
+	await shot(v, "reward-360");
+	await v.p.evaluate(() => (location.hash = "#story"));
+	await wait(900);
+	await v.p.evaluate(() => document.querySelector("#chapters").scrollIntoView());
+	await wait(300);
+	ok("g: one number in the list of chapters", (await v.p.evaluate(() => (document.querySelector("#chapters").innerText.match(/あと/g) || []).length)) === 1, await v.text("#chapters"));
+	await shot(v, "story-360");
+	end(v, "g");
 });
 await b?.close();
 srv.close();

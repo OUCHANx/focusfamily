@@ -4741,7 +4741,7 @@ input:disabled,select:disabled,textarea:disabled{
 	}
 }
 /* on a low phone the timer sheet needs the line of the chips */
-@media (max-width:374.98px),(max-height:660px){
+@media (max-width:374.98px),(max-width:600px) and (max-height:660px){
 	.stage:has(#hudL:not(.min):not([hidden])) :is(#wallet,#netChip){
 		visibility:hidden
 	}
@@ -6545,9 +6545,9 @@ const I18N = {
 		chOffline: "いまはつながっていません。つながると、チャットが使えます。",
 		chOffNote: "チャットはオフになっています（「せってい」で変えられます）。",
 		chTurnOn: "チャットを使う",
-		chAgeQ: "チャットを使う前に、生まれた年と月を教えてね（13歳から使えます）。",
+		chAgeQ: "チャットを使う前に、生まれた年と月を教えてください（13歳から使えます）。",
 		chUnder13: "チャットとスタンプは13歳から使えます。勉強はそのまま使えます。",
-		chSafe: "住所・学校・電話・SNSのIDは書かないでね。いやなことを言われたら「…」から通報できます。",
+		chSafe: "住所・学校・電話・SNSのIDは書かないでください。いやなことを言われたら「…」から通報できます。",
 		chEmpty: "まだメッセージはありません。スタンプであいさつしてみよう",
 		chSitFirst: "席に座ると送れます",
 		chPh: "メッセージ（60字まで）",
@@ -8622,12 +8622,16 @@ const Slot = {
 		const G = this.GAP,
 			x = Math.max(this.EDGE, (innerWidth - w) / 2),
 			low = innerHeight - this.EDGE - h;
-		const near = all => this.things(all).filter(r => r.left < x + w + 2 && r.right > x - 2);
-		const T = near(true);
-		for (let y = low; y >= this.EDGE;) {
-			const hit = T.find(r => r.top < y + h + G && r.bottom > y - G);
-			if (!hit) return {x, y};
-			y = Math.min(y - 1, hit.top - G - h);
+		const all = this.things(true),
+			mid = r => r.left < x + w + 2 && r.right > x - 2;
+		/* in the middle; on a wide screen also beside a panel */
+		for (const x2 of innerWidth < 600 ? [x] : [x, this.EDGE, innerWidth - this.EDGE - w]) {
+			const T = all.filter(r => r.left < x2 + w + G && r.right > x2 - G);
+			for (let y = low; y >= this.EDGE;) {
+				const hit = T.find(r => r.top < y + h + G && r.bottom > y - G);
+				if (!hit) return {x: x2, y};
+				y = Math.min(y - 1, hit.top - G - h);
+			}
 		}
 		/* a long list fills the screen: it ends a little higher while the message is there (Float), nothing in it moves */
 		if (el === $("toast") && !document.querySelector("dialog[open]"))
@@ -8636,12 +8640,12 @@ const Slot = {
 					Math.min(low + G, ...this.boxes(["menu", "sessBar", "mini", "dock"].map($)).map(r => r.top)) -
 					G -
 					h;
-				if (!el.dataset.low) Float.later();
 				el.dataset.low = 1;
+				Float.later();
 				return {x, y};
 			}
 		/* everything is taken: over a panel then, where it covers the least that can be pressed */
-		const B = near(false);
+		const B = this.things(false).filter(mid);
 		let best = {x, y: low},
 			least = Infinity;
 		for (let y = low; y >= this.EDGE && least > 0; y -= 4) {
@@ -8716,7 +8720,6 @@ const Toast = {
 		const x = t(k, v),
 			el = $("toast");
 		$("msg").textContent = x;
-		delete el.dataset.low;
 		el.innerHTML = phrases(x, /(?<=[、。])/);
 		el.hidden = false;
 		this.say(x, this.home());

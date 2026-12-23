@@ -13,7 +13,7 @@ Every change must keep this flow at most one tap per step.
 6. **Remember.** Last place, seat, minutes, subject and view persist (`focusfamily.v1.*`).
 7. **Feedback within 100ms.** Every tap shows a pressed state; async actions show "…中".
 8. **Respect focus.** During a session, nothing pops up except the end of the timer. Toasts are held.
-9. **Safe by design for minors.** No free-text chat with strangers; friend requests need approval; block always reachable from a profile.
+9. **Safe by design for minors.** Strangers exchange only stamps; written words reach only friends and members of the same invitation-code group, and the panel names who will read them; friend requests need approval; block always reachable from a profile.
 10. **Honest.** Sample people are labelled サンプル; payments say 準備中.
 
 ## Copy

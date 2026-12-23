@@ -5768,22 +5768,34 @@ dialog.shopd[open]{
 		left:var(--space-3);
 		transform:none
 	}
-	/* the buttons of a chosen thing use the whole width; もちもの and the folded timer step back until it stands */
+	/* the buttons of a chosen thing use the whole width */
 	.stage .mybar.act{
 		left:var(--space-3);
 		right:var(--space-3);
 		transform:none;
 		flex-wrap:wrap!important
 	}
-	.stage .mybar.act .btn{
-		white-space:nowrap
-	}
 	.stage .mybar.act:has([data-a=stash]) .lbl{
 		flex:0 0 100%;
 		text-align:center
 	}
+}
+/* …one line each; もちもの and the folded timer step back until the thing stands */
+@media (max-width:600px),(max-height:499.98px){
+	.stage .mybar.act .btn{
+		padding:0 var(--space-3);
+		white-space:nowrap
+	}
+	.stage .mybar.act .lbl{
+		white-space:nowrap
+	}
 	.stage:has(#myAct:not([hidden])) #myBar,.stage:has(#myAct:not([hidden])) .hudL.min{
 		display:none
+	}
+}
+@media (max-width:400px){
+	.stage .mybar.act .btn{
+		padding:0 var(--space-2)
 	}
 }
 @media (max-width:350px){
@@ -5793,9 +5805,6 @@ dialog.shopd[open]{
 	}
 	.stage .hudL.hudL.min .clock{
 		font-size:var(--fs-5)!important
-	}
-	.stage .mybar.act .btn{
-		padding:0 var(--space-2)
 	}
 }
 /* ---- phones (up to 600px wide or lower than 500px): the timer panel is a bottom sheet. Timer first, seat second; the action row (はじめる) is pinned at the sheet's bottom edge and never scrolls away. JS (PHONE) moves the action row and the seat card to match. ---- */

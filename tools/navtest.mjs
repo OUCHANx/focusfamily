@@ -38,7 +38,7 @@ for (const size of sizes) {
 	const shot = n => p.screenshot({path: path.join(OUT, `${size}-${n}.png`)}),
 		T = (n, c, x) => ok(`${size} ${n}`, c, x),
 		seen = s => p.evaluate(s => { const e = document.querySelector(s); return !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== "hidden"; }, s),
-		more = async k => { await v.tap("#b-info"); await v.tap(`#drawer [data-go="${k}"]`); await wait(800); },
+		more = async k => { await v.tap("#b-info"); await wait(400); await p.evaluate(k => document.querySelector(`#drawer [data-go="${k}"]`).scrollIntoView({block: "center"}), k); await v.tap(`#drawer [data-go="${k}"]`); await wait(800); },
 		close = async () => { await p.evaluate(() => document.querySelectorAll("dialog[open]").forEach(d => d.close())); await wait(300); },
 		phase = () => v.timer(),
 		/* the bar on this screen, and the orange buttons that can be seen */
@@ -210,6 +210,7 @@ for (const size of sizes) {
 		await wait(1200);
 		T("h: the creator speaks of changing", (await v.text("#ccT")) === "キャラクターをかえる" && (await v.text("#ccOk")) === "これにする", [await v.text("#ccT"), await v.text("#ccOk")]);
 		await look("creator");
+		await p.evaluate(() => document.querySelector("#ccOk").scrollIntoView({block: "center"}));
 		await v.tap("#ccOk");
 		await wait(900);
 		await close();

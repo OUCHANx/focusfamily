@@ -37,6 +37,10 @@ All tokens live in `:root` at the top of `index.html`. Use the token, never a ra
 | `--fs-6` | 26 | page titles |
 | `--fs-7` | 34 | key numbers |
 | timer | clamp(52px, 9vw, 76px) | the focus clock only |
+| `--fs-clock` | clamp(56px, 5vw, 76px) | the running time at the top centre from 1024px |
+| `--fs-bar` | 12, from 1024px 14 | labels of the bottom bar |
+
+Bar sizes: `--bar-b` 56 / 72 (button), `--bar-go` 68 / 84 (middle button), `--bar-gap` 90 / 112 (where sheets end above it), `--dock-w` 372 (friends column on a PC).
 
 - Family: Zen Maru Gothic (500 body, 700 emphasis, 900 numbers). Fallback: Hiragino Maru Gothic ProN, sans-serif. The files are our own (`assets/fonts/`, made by `tools/fonts.py`); no other weight exists.
 - Line height: `--lh-tight` 1.25 (headings, numbers), `--lh-body` 1.6 (paragraphs), 1.3 for buttons and tags.

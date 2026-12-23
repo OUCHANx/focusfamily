@@ -116,10 +116,10 @@ Each item is a yes/no check. "Auto" = measured by `tools/audit.mjs` or `tools/ch
 
 ## 7. Navigation and wayfinding
 101. Current place is always shown (place chip). [FF]
-102. Bottom bar has ≤ 6 items with icon + label. [P]
+102. The bottom bar has its five places on every screen, pages too (auto: navtest). [P]
 103. Bottom bar is never covered by panels/sheets (auto: covered). [FF]
-104. The first button always reads correctly (ホーム/外へ/立つ). [FF]
-105. Header nav shows the current page (aria-current). [V]
+104. The middle button always says the next step (はじめる / time / 再開する / つづける) and is the only orange one (auto: navtest). [FF]
+105. The bar shows where I am (aria-current). [V]
 106. There's a way back from every screen in one tap. [V]
 107. Hash routes reflect the view (#log, #exam…). [V]
 108. Page title updates with the timer / view. [V]

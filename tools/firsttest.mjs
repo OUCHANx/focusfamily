@@ -32,7 +32,7 @@ const save = o => {
 		for (const [k, v] of Object.entries(o)) localStorage.setItem("focusfamily.v1." + k, JSON.stringify(v));
 	},
 	AV = {hair: 1, hc: 3, skin: 0},
-	today = () => new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10), // the day in Japan, where these visitors live
+	today = () => new Date(Date.now() + 5 * 36e5).toISOString().slice(0, 10), // the day in Japan, where these visitors live; in the app it begins at four in the morning
 	NOW = Date.now(),
 	DONE = [
 		{id: "s0", start: NOW - 90e6, end: NOW - 86.5e6, min: 30, subj: "", subjName: "英語", cat: "lang", memo: "", mode: 25, pauses: 0, pausedMin: 0, leaves: 0, seat: 3, map: "grand"}
@@ -146,9 +146,8 @@ await part("c", async () => {
 	await wait(1500);
 	await v.tap("#coach .say");
 	await room(v);
+	await v.until(() => /はじめる.*25分/.test(document.querySelector("#coach").innerText), null, 5000, "last step");
 	await v.tap("#coach .say");
-	await v.until(() => /時間を決めて/.test(document.querySelector("#coach").innerText), null, 5000, "last step");
-	await v.tap("#b-start");
 	await wait(1000);
 	ok("c: running", (await v.timer()) === "focus" && !(await has(v, "#coach")) && (await prefs(v)).onboarded === true);
 	await end(v, "c");

@@ -222,9 +222,9 @@ await part("c", async () => {
 		await v.until(() => !!document.querySelector("#friends [data-a=copy]"), null, 10000, "the invitation");
 		await wait(500);
 		const f = await v.box("#friends"),
-			s = await v.box("#sessBar"),
+			s = await v.box("#menu"),
 			i = await v.box("#friends [data-a=copy]");
-		ok(`c: ${w} the panel is a real panel above the session bar`, f.h > 200 && s && !meet(f, s) && i.y + i.h < f.y + f.h, {f, s, i});
+		ok(`c: ${w} the panel is a real panel above the bar`, f.h > 200 && s && !meet(f, s) && i.y + i.h < f.y + f.h, {f, s, i});
 		await shot(v, `friends-seat-${w}`);
 		ok(`c: ${w} it says what friends give`, /いっしょに|同時に/.test(await v.text("#friends .frwhy")), await v.text("#friends"));
 		await v.tap("#friends [data-a=copy]");
@@ -339,7 +339,7 @@ await part("f", async () => {
 			await wait(700);
 			await out(x);
 			if (x === "prefs") {
-				ok(`f: ${w} the group for helpers is closed and last`, await v.p.evaluate(() => { const d = document.querySelector("#v-prefs .helpers"); return !!d && !d.open && d === d.parentElement.lastElementChild; }));
+				ok(`f: ${w} the group for helpers is closed and last`, await v.p.evaluate(() => { const d = document.querySelector("#v-prefs .helpers"); return !!d && !d.open && d === [...d.parentElement.querySelectorAll(":scope > .card")].pop(); }));
 				await v.p.evaluate(() => document.querySelector("#subjList").scrollIntoView({block: "center"}));
 				await wait(200);
 				const nm = await v.p.evaluate(() => [...document.querySelectorAll("#subjList .nm")].map(e => e.scrollWidth <= e.clientWidth + 1 && e.clientWidth > 150));
@@ -452,7 +452,7 @@ await part("i", async () => {
 });
 /* j: on the first visit an answer from the server is seen although the coach is there */
 await part("j", async () => {
-	const v = await open(ROOM, 390, 664, {arg: {prefs: {...ROOM, onboarded: false, day1: new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10)}}});
+	const v = await open(ROOM, 390, 664, {arg: {prefs: {...ROOM, onboarded: false, day1: new Date(Date.now() + 5 * 36e5 /* Japan, and a day begins at four */).toISOString().slice(0, 10)}}});
 	await v.until(() => !document.querySelector("#coach").hidden, null, 8000, "the coach");
 	for (const k of ["m_taken", "m_net"]) {
 		await say(v, k);

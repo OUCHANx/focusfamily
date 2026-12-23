@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-zFu3MChTScpdDxwQmCGjg28X45/mJuAx6L/P5nF6NjM=' 'sha256-lnOEJnhzTiPuvF07Wmxv/JBJyhfvqzZZk35kseCe3HU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co wss://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-zFu3MChTScpdDxwQmCGjg28X45/mJuAx6L/P5nF6NjM=' 'sha256-GA5k1YKkOZUAl0I8L6fbcrOaF3TtPPsU36TkVIyNifs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co wss://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -2139,8 +2139,7 @@ img.ic{
 	bottom:var(--bar-gap);
 	display:flex;
 	gap:8px;
-	z-index:6;
-	animation:pop .25s ease-out
+	z-index:6
 }
 .stage .sessbar .btn{
 	min-height:52px;
@@ -6744,7 +6743,15 @@ body:not(.inroom) main{
 }
 /* the seat before a session: what はじめる will start, and the way up */
 .stage .sessbar{
-	width:max-content
+	width:max-content;
+	max-width:calc(100% - 2*var(--space-2))
+}
+.stage .sessbar #b-stand{
+	flex:none
+}
+#b-sess b{
+	overflow:hidden;
+	text-overflow:ellipsis
 }
 /* an open sheet stands on the bar and takes the room of this row */
 body:has(.over>.sheetp:not([hidden]):not(.docked)) .sessbar,.stage:has(:is(#places,#bcard):not([hidden])) .sessbar{
@@ -6754,6 +6761,7 @@ body:has(.over>.sheetp:not([hidden]):not(.docked)) .sessbar,.stage:has(:is(#plac
 	white-space:nowrap
 }
 .stage .sessbar #b-sess{
+	min-width:0;
 	display:inline-flex;
 	align-items:center;
 	gap:var(--space-2)
@@ -7232,7 +7240,6 @@ document.getElementById("moreFonts").media = "all";
 const I18N = {
 	ja: {
 		appName: "Focusfamily",
-		navRoom: "へや",
 		navLog: "きろく",
 		navExam: "受験・テスト",
 		navPrefs: "せってい",
@@ -7296,7 +7303,6 @@ const I18N = {
 		soloOn: "ひとり札を出す",
 		soloOff: "ひとり札をしまう",
 		cdNone: "受験日を入れると、残りの日数がここに出ます。",
-		cdAdd: "受験日を入れる",
 		cdLeft: "まで、あと",
 		cdDays: "{n}日",
 		cdToday: "今日が本番",
@@ -7305,7 +7311,6 @@ const I18N = {
 		memoLabel: "内容（任意）",
 		memoPh: "例：英単語 50個",
 		durLabel: "集中する時間",
-		sessGo: "▶ 集中をはじめる",
 		setBack: "もどる",
 		gainPv: "もらえるあかり ✨ +{n}",
 		gainWatch: "もらえるあかり ✨ 1分ごとに +1",
@@ -7623,7 +7628,6 @@ const I18N = {
 		townSub: "{r}人が{n}か所で勉強中",
 		townNow: "いまの町",
 		occSample: "（ほかに見本の人が{s}人）",
-		zoneSample: "見本 {s}",
 		mapTrain: "夜行列車ほしぞら号",
 		mapTrainSub: "24席・星空の車窓",
 		mapCafe: "カフェ・よあけ",
@@ -7650,16 +7654,13 @@ const I18N = {
 		peopleN: "{n}人",
 		tipClick: "クリックで入り口へ",
 		allPlaces: "すべての場所",
-		emptyGo: "へやで集中をはじめる",
 		calEmpty: "この月はまだ記録がありません。集中すると、その日に色がつきます。",
 		lgPause: "一時停止 {p}回（{pm}分）",
 		lgLeave: "よそ見 {l}回",
 		lgExam: "本番モード",
 		shortBy: "あと {n}",
 		newPlace: "新しい建物が開きました",
-		mnPlaces: "場所",
 		mnMore: "その他",
-		mnMusic: "音楽",
 		coins: "コイン",
 		stshop: "家具",
 		qTodo: "まだ",
@@ -7743,10 +7744,7 @@ const I18N = {
 		q3_rooms: "3つの部屋で勉強する",
 		mnQuest: "クエスト",
 		mnStore: "ストア",
-		mnTimer: "タイマー",
 		mnCal: "カレンダー",
-		mnStand: "立つ",
-		mnOut: "外へ",
 		mnSoon: "準備中です",
 		hmSit: "机に座る",
 		hmStand: "立つ",
@@ -7834,14 +7832,12 @@ const I18N = {
 		st_chip: "8ビット",
 		st_rain: "雨音",
 		musicOff: "音楽オフ",
-		m_music: "♪ {s}",
 		myCityCard: "あなたの家と庭。机で勉強したり、ためたあかりで飾ったりできます",
 		ccName: "名前（町で表示されます）",
 		ccHair: "髪型",
 		ccHc: "髪の色",
 		ccSkin: "肌の色",
 		ccOk: "この子で町へ",
-		ccBtn: "キャラ",
 		goOut: "外に出る",
 		hairs: "ショート|ボブ|ロング|おだんご",
 		ccTab_name: "名前",
@@ -7877,7 +7873,6 @@ const I18N = {
 		seatBlBar: "ブルーム・窓際 {n}",
 		seatBlLong: "ブルーム・大テーブル {n}",
 		seatBlSofa: "ブルーム・ソファ {n}",
-		timerHint: "勉強用の椅子に座ると、ここにタイマーが出ます。",
 		fold: "▴ たたむ",
 		unfold: "▾ ひらく",
 		nsBoard1: "今日もおつかれさま",
@@ -8063,7 +8058,6 @@ const I18N = {
 	},
 	en: {
 		appName: "Focusfamily",
-		navRoom: "Hall",
 		navLog: "Records",
 		navExam: "Exams",
 		navPrefs: "Settings",
@@ -8126,7 +8120,6 @@ const I18N = {
 		soloOn: "Show solo card",
 		soloOff: "Put solo card away",
 		cdNone: "Add an exam date and the countdown appears here.",
-		cdAdd: "Add an exam date",
 		cdLeft: "",
 		cdDays: "{n} days left",
 		cdToday: "Exam day",
@@ -8135,7 +8128,6 @@ const I18N = {
 		memoLabel: "Task name (optional)",
 		memoPh: "e.g. 50 vocab words",
 		durLabel: "Focus time",
-		sessGo: "▶ Start a session",
 		setBack: "Back",
 		gainPv: "You'll earn ✨ +{n} lights",
 		gainWatch: "You'll earn ✨ +1 light per minute",
@@ -8359,16 +8351,13 @@ const I18N = {
 		peopleN: "{n}",
 		tipClick: "Click to go in",
 		allPlaces: "All places",
-		emptyGo: "Start focusing in a room",
 		calEmpty: "No study yet this month. Light your first lamp today.",
 		lgPause: "paused {p}× ({pm} min)",
 		lgLeave: "looked away {l}×",
 		lgExam: "exam mode",
 		shortBy: "{n} more",
 		newPlace: "A new building opened",
-		mnPlaces: "Places",
 		mnMore: "More",
-		mnMusic: "Music",
 		coins: "Coins",
 		stshop: "Furniture",
 		qTodo: "Not yet",
@@ -8451,10 +8440,7 @@ const I18N = {
 		q3_rooms: "Study in 3 different rooms",
 		mnQuest: "Quests",
 		mnStore: "Store",
-		mnTimer: "Timer",
 		mnCal: "Calendar",
-		mnStand: "Stand",
-		mnOut: "Out",
 		mnSoon: "Coming soon",
 		hmSit: "Sit at desk",
 		hmStand: "Stand",
@@ -8539,14 +8525,12 @@ const I18N = {
 		st_chip: "8-bit",
 		st_rain: "Rain",
 		musicOff: "Music off",
-		m_music: "♪ {s}",
 		myCityCard: "Your own district. Decorate it with the lights you earn",
 		ccName: "Name (shown in town)",
 		ccHair: "Hair style",
 		ccHc: "Hair colour",
 		ccSkin: "Skin tone",
 		ccOk: "Head into town",
-		ccBtn: "Character",
 		goOut: "Go outside",
 		hairs: "Short|Bob|Long|Bun",
 		ccTab_name: "Name",
@@ -8582,7 +8566,6 @@ const I18N = {
 		seatBlBar: "Bloom window {n}",
 		seatBlLong: "Bloom long table {n}",
 		seatBlSofa: "Bloom sofa {n}",
-		timerHint: "Sit at a study seat and your timer appears here.",
 		fold: "▴ Fold",
 		unfold: "▾ Open",
 		nsBoard1: "You showed up again tonight",
@@ -10284,7 +10267,9 @@ const Slot = {
 							.map($),
 						...$("stage").querySelectorAll(".hud.tl .chip,.hud.tright,.tools button")
 					]
-				: $("stage").querySelectorAll(`#menu,#sessBar,#mini,#dock,:is(${press}):not(.tag)`)
+				: document.querySelectorAll(
+						`#menu,.sheetp :is(${press}),#stage :is(#sessBar,#mini,#dock,:is(${press}):not(.tag))`
+					)
 		);
 	},
 	find(w, h, el) {

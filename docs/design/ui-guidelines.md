@@ -39,7 +39,7 @@ How a screen should look. Tokens in `design-system.md`; patterns to avoid in `an
 - Headings: `text-wrap: balance`. Avoid a single character on a line.
 
 ## Colour use
-- `--lamp` = act/selected; `--lamp2` = progress; `--green` = open/break/success; `--purple` = solo; `--gold` = premium; `--pink` = cosmetics; `--danger` = destructive.
+- `--lamp` = act (one button per screen; never for selected, status or titles); `--lamp2` = progress; `--green` = open/break/success; `--purple` = solo; `--gold` = premium; `--pink` = cosmetics; `--danger` = destructive.
 - Every colour state also has text or an icon.
 - 3D materials use `PAL`.
 

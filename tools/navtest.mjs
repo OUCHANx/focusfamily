@@ -1,5 +1,5 @@
 /* The one navigation of the app, with real taps on phones and a PC, without a server:
-   a  the bottom bar with its five places stands on every page and in the town, every tap area is at least 44 px, one line of text, nothing sticks out
+   a  the bottom bar with its five places stands on every page and in the town, every tap area is at least 44 px, one line of text, nothing sticks out; 「オフライン」 lies on nothing
    b  その他: three groups, every entry leads where it says, and the bar brings the student back
    c  the middle button by state: no seat → a seat in the last used room with the timer sheet; seated → starts; running → the time, opens and folds the controls, also from a page; paused → 再開する
    d  町: closes what is open, from a page back to the 3D view, in a room どこへ行く？, in the town the list of places with the town on top
@@ -70,6 +70,32 @@ for (const size of sizes) {
 			await shot(n);
 			return r;
 		};
+	/* 「オフライン」 beside a long row of points lies on no other chip and no button */
+	const offline = async n => {
+		const hit = await p.evaluate(async () => {
+			const c = document.querySelector("#netChip"),
+				w = document.querySelector("#wallet"),
+				was = w.innerHTML,
+				q = e => e.getBoundingClientRect(),
+				still = ms => new Promise(r => setTimeout(r, ms));
+			w.innerHTML = was.replace("300", "123,456");
+			c.hidden = false;
+			dispatchEvent(new Event("resize"));
+			await still(400);
+			const a = q(c),
+				on = [...document.querySelectorAll("#stage .hud :is(.chip,.round)")]
+					.filter(e => e !== c && e.getClientRects().length)
+					.filter(e => { const r = q(e); return r.left < a.right && r.right > a.left && r.top < a.bottom && r.bottom > a.top; })
+					.map(e => e.id);
+			if (a.width < 60 || a.left < 0 || a.right > innerWidth) on.push("not whole");
+			c.hidden = true;
+			w.innerHTML = was;
+			dispatchEvent(new Event("resize"));
+			await still(300);
+			return on;
+		});
+		T(`a: ${n}: 「オフライン」 lies on nothing`, !hit.length, hit);
+	};
 	try {
 		await p.goto(srv.url + "?ff-test");
 		await v.until(() => !document.querySelector("#loading") && [...document.querySelectorAll(".tag")].some(t => !t.hidden), null, 90000, "the town");
@@ -77,6 +103,7 @@ for (const size of sizes) {
 		await close();
 		const t0 = await look("town", "m-town");
 		T("a: 町 きろく はじめる 友だち その他", t0.bs.map(x => x.t).join() === "町,きろく,はじめる,友だち,その他", t0.bs.map(x => x.t));
+		await offline("town");
 		T("d: the days until the exam stand on the chip of the town", /あと\d+日/.test(await v.text("#placeChip")), await v.text("#placeChip"));
 		/* d: the list of places */
 		await v.tap("#m-town");
@@ -163,6 +190,7 @@ for (const size of sizes) {
 			T("i: at the top one chip, the chat and the view, no points", top.join() === "placeChip,b-chat,b-view", top);
 			T("i: the chip shows the room and the people, nothing cut", !chip.cut && /教室\n.*人/.test(chip.t), chip);
 			T("i: no way out twice on the screen", !up, up);
+			await offline("room");
 			const views = [];
 			for (let k = 0; k < 4; k++) {
 				views.push(await p.evaluate(() => [document.querySelector("#b-view").dataset.v, window.__ff.Map3D.eyeOn].join()));

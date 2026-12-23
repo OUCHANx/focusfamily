@@ -259,6 +259,7 @@ td.n,th.n{
   <p class="err" id="err" aria-live="polite"></p>
  </div>
  <div id="out" hidden>
+  <p class="card" id="short" hidden>合言葉が15文字より短いので、だれかに当てられたり、入るのをじゃまされたりすることがあります。schema11.sql のはじめにある方法で、15文字以上に決め直してください。</p>
   <div class="kpis">
    <div class="card goal"><p class="k">14日間毎日（目標10人）</p><p class="v" id="k1"></p></div>
    <div class="card"><p class="k">いまのところ毎日開いている</p><p class="v" id="k2"></p></div>
@@ -306,8 +307,9 @@ td.n,th.n{
 			v ? sessionStorage.setItem(k, v) : sessionStorage.removeItem(k);
 		} catch (e) {}
 	};
-	/* schema11.sql: after wrong guesses (by anyone) the server looks at one guess every 3 seconds and answers {retry:true} to the rest.
-   It never locks, so asking again gets in: signIn keeps asking for up to about a minute instead of showing "wrong".
+	/* schema11.sql: a pass phrase of 15 letters or more is looked at every time, whatever strangers send.
+   A shorter one is slowed down after wrong guesses (by anyone): one look every 3 seconds, {retry:true} to the rest, so signIn keeps asking for up to
+   about a minute. A flood by strangers can win those looks; the answer then has "short": true once it gets in, and the page asks for a longer phrase.
    A right pass phrase also returns a 12-hour pass ("session"); every later call uses that pass and is not slowed down by other people's guesses.
    Before schema11.sql is run there is no "session" and no {retry:true}: the page then works with the pass phrase as it always did. */
 	const TRIES = 240;
@@ -327,10 +329,16 @@ td.n,th.n{
 				keep("ff-admin-tok", tok);
 				keep("tmsb-admin", "");
 			} else if (!d.error) keep("tmsb-admin", pass);
+			if (!d.error) $("short").hidden = !d.short;
 			return {d};
 		}
 		return {d: {error: "bad_pass", retry: true}};
 	}
+	const askAgain = () => {
+		$("out").hidden = true;
+		$("login").hidden = false;
+		$("err").textContent = "時間がたったので、もう一度合言葉を入れてください。";
+	};
 	async function load() {
 		if (busy) return;
 		busy = true;
@@ -357,9 +365,11 @@ td.n,th.n{
 			}
 			if (!d) {
 				if (!pass) {
-					$("out").hidden = true;
-					$("login").hidden = false;
-					if (ended) $("err").textContent = "時間がたったので、もう一度合言葉を入れてください。";
+					if (ended) askAgain();
+					else {
+						$("out").hidden = true;
+						$("login").hidden = false;
+					}
 					return;
 				}
 				const s = await signIn(() => {
@@ -373,7 +383,7 @@ td.n,th.n{
 				d = s.d;
 				if (d.error) {
 					$("err").textContent = d.retry
-						? "いまは確かめられませんでした。少し待ってから、もう一度「開く」を押してください。"
+						? "いまは確かめられませんでした。少し待ってから、もう一度「開く」を押してください。何度も続くときは、schema11.sql のはじめにある「入れないとき」の方法で入れます。"
 						: "合言葉が違います。";
 					$("out").hidden = true;
 					$("login").hidden = false;
@@ -409,7 +419,7 @@ td.n,th.n{
 			if (pass) {
 				await signIn();
 				if (tok) d = await json(await post(fn, a, tok));
-			}
+			} else askAgain();
 		}
 		return d;
 	};
@@ -427,7 +437,7 @@ td.n,th.n{
 		el.innerHTML =
 			(d.reports || [])
 				.map(
-					r => `<li class="${r.reviewed ? "done" : ""}"><div class="m">${esc(new Date(r.created_at).toLocaleString("ja-JP"))}・${esc(r.room_id)}・${esc(r.name || "名前なし")} @${esc(r.handle)}・通報${r.n}件・${r.hidden ? "非表示" : "表示中"}${r.reviewed ? "・確認ずみ" : ""}${r.banned ? "・チャット停止中" : ""}</div><p>${esc(r.kind === "stamp" ? "［スタンプ］" + (STAMPS[r.body] || r.body) : r.body)}</p>
+					r => `<li class="${r.reviewed ? "done" : ""}"><div class="m">${esc(new Date(r.created_at).toLocaleString("ja-JP"))}・${esc(r.room_id)}・${esc(r.name || "名前なし")} @${esc(r.handle)}・通報${r.n}件${r.counted < r.n ? `（うち自動で消す数に入るのは${r.counted}件）` : ""}・${r.hidden ? "非表示" : "表示中"}${r.reviewed ? "・確認ずみ" : ""}${r.banned ? "・チャット停止中" : ""}</div><p>${esc(r.kind === "stamp" ? "［スタンプ］" + (STAMPS[r.body] || r.body) : r.body)}</p>
     <div class="acts"><button type="button" class="ghost" data-act="hide" data-id="${r.id}">消す</button><button type="button" class="ghost" data-act="keep" data-id="${r.id}">問題なし</button>${r.banned ? `<button type="button" class="ghost" data-act="unban" data-id="${r.id}">停止をやめる</button>` : `<button type="button" class="ghost" data-act="ban" data-id="${r.id}">7日停止</button>`}</div></li>`
 				)
 				.join("") || `<li class="note">通報はありません。</li>`;
@@ -438,6 +448,7 @@ td.n,th.n{
 		if (b.dataset.act === "ban" && !confirm("この人のチャットを7日間止めますか？")) return;
 		b.disabled = true;
 		const r = await rpc("admin_moderate", {p_id: +b.dataset.id, p_act: b.dataset.act});
+		if ($("out").hidden) return;
 		if (r !== "ok") alert("変更できませんでした");
 		reports();
 	};

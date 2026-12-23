@@ -2,19 +2,21 @@
 --   チャットは座っている人だけが読める・通報の数え方・名前や夢や科目や@IDにもNGワード・NGワードの作り直し・
 --   勉強時間の水増し止め（友だちランキングは、終わって3日以内に送られた記録だけ数える）・
 --   回数の上限（友だち申請、断られた相手への送り直し、グループのコード、@ID検索、感想、利用データ）・
---   利用データの名前の決まり・運営の合言葉（見本の合言葉は使えない。まちがいが続いても締め出さず、確かめるのを3秒に1回にする。
+--   利用データの名前の決まり・運営の合言葉（見本の合言葉は使えない。15文字以上の合言葉なら、だれかがまちがいを送り続けても必ず入れる。
 --   入ったあとは12時間の入場券で動く）
 -- Supabase の SQL Editor でこのファイルを丸ごと1回実行する（schema10.sql のあと）。何度実行しても壊れない。
 -- 注意: あとから古い schema ファイルを実行し直したときは、最後にもう一度このファイルを実行する（古い関数にもどるため）。
 -- 今のアプリはこのファイルを実行する前も後もそのまま動く（関数の名前・引数・返す値は変えていない）。
 --
 -- 運営がすること:
---   ・合言葉を決め直す（SQL Editor で1回。'…' の中を自分で決めた長い合言葉にする。このSQLはどこにも保存しない）:
---       insert into public.admin_config (id, pass_hash) values (1, extensions.crypt('ここを新しい合言葉にする', extensions.gen_salt('bf')))
---       on conflict (id) do update set pass_hash = excluded.pass_hash;
---     （合言葉を変えると、前の合言葉で入っていた画面はすぐ使えなくなる）
+--   ・合言葉を決め直す（このファイルを実行したあと、SQL Editor で次の1行を1回。'…' の中を自分で決めた合言葉に書き換える）:
+--       select public._set_admin_pass('ここに合言葉');
+--     15文字以上。関係のない言葉を3つか4つ並べるとよい。書き換え忘れや短すぎるときは、赤いエラーが出て何も変わらない。
+--     「合言葉を変えました」と出たら終わり。このSQLはどこにも保存しない。前の合言葉で入っていた画面はすぐ使えなくなる
+--   ・合言葉を入れても運営画面に入れないとき: SQL Editor で  select public._admin_session();  を実行し、
+--     出てきた tok: で始まる長い文字を、合言葉の欄にそのまま貼る（12時間使える。人に見せない）
 --   ・止めたい言葉を足す:  insert into public.chat_words (word) values ('止めたい言葉') on conflict do nothing;
---     （文字か数字が2文字以上ある言葉だけ。記号や絵文字だけの言葉はエラーになって入らない）
+--     （ひらがな・カタカナ・漢字・英字・数字が2文字以上ある言葉だけ。記号や絵文字だけの言葉はエラーになって入らない）
 
 -- ---------- 0. 回数の上限（どの関数からも使う小さな道具） ----------
 -- 「だれが・何を・どの時間わくで・何回」だけを残す。2日たったものは消す。表は関数からしか読めない・書けない。
@@ -67,7 +69,7 @@ create or replace function public._chat_word_guard() returns trigger
 language plpgsql set search_path = public as $$
 begin
   if char_length(_chat_norm(new.word)) < 2 then
-    raise exception 'この言葉は足せません: 文字か数字が2文字以上必要です（記号や絵文字だけの言葉は、すべての発言を止めてしまいます）';
+    raise exception 'この言葉は足せません: ひらがな・カタカナ・漢字・英字・数字が2文字以上必要です（記号や絵文字だけの言葉は、すべての発言を止めてしまいます）';
   end if;
   return new;
 end $$;
@@ -93,7 +95,7 @@ declare
   -- 「会」の前がこの字なら「機会」「大会」などなので、会う話とはみなさない
   k constant text := '(?<![機大学議国社教協総開閉部面集司再出都入商委理茶宴照])';
   you constant text := '(おまえ|お前|てめえ|てめ|きさま|貴様|あんた|こいつ|そいつ|あいつ|きみ|君|おめえ)';
-  -- IDらしい文字のかたまり: 英字と、数字か _ の両方が入った5文字以上（taro0123 / hanako_22）。unit3 のような短い言葉もあるので、単独では止めない
+  -- IDらしい文字のかたまり（ほかの言葉といっしょのときだけ使う）
   hd constant text := '(?=[a-z0-9_.]{0,14}[a-z])(?=[a-z0-9_.]{0,14}[0-9_])[a-z0-9_.]{5,}';
 begin
   if p is null or btrim(p) = '' then return null; end if;
@@ -123,8 +125,8 @@ begin
   d2 := replace(replace(replace(replace(replace(replace(replace(d2, 'きゅう', '9'), 'きゅ', '9'), 'ぜろ', '0'), 'れい', '0'), 'まる', '0'), 'しち', '7'), 'はち', '8');
   d2 := replace(replace(replace(replace(replace(replace(replace(d2, 'いち', '1'), 'さん', '3'), 'よん', '4'), 'ろく', '6'), 'なな', '7'), 'に', '2'), 'ご', '5');
   d2 := regexp_replace(d2, '([0-9])の(?=[0-9])', '\1-', 'g');
-  d1 := regexp_replace(d1, '[-\u2010-\u2015\u2212ー・.·。/()_~〜]+', '-', 'g');
-  d2 := regexp_replace(d2, '[-\u2010-\u2015\u2212・.·。/()_]+', '-', 'g');
+  d1 := regexp_replace(d1, '[-\u2010-\u2015\u2212ー・.·。、,/()_~〜]+', '-', 'g');
+  d2 := regexp_replace(d2, '[-\u2010-\u2015\u2212・.·。、,/()_]+', '-', 'g');
   if d1 ~ ph or d2 ~ ph then return 'contact'; end if;
   -- LINE は「オンライン」「ガイドライン」と区別するため、あとに続く言葉も見る
   if tl ~ ('(らいん|(?<![a-z])line)(の?(id|あいでぃ|あか|qr|ぐる|なまえ|名前)|交換|こうかん|教|おしえ|やって|やろ|しよ|しない|して(る|ます|いい|よ|ね|くれ)|持って|もって|追加|ついか|つなが|繋が|ある|で(話|はな|やりとり|連絡|れんらく)|きいて|聞いて|おくって|送って|ふるふる|ちょうだい|くれ|知りたい|しりたい)'
@@ -136,6 +138,7 @@ begin
       || '|(あいでぃ|(?<![a-z])id)(は|を|が|とか)?(教|おしえ|交換|こうかん|ちょうだい|送|おくって|なに|何|きいて|聞いて|検索)'
       || '|あかうんと(は|を|とか)?(ある|教|おしえ|持|もって|こうかん|交換|なに|何|名|探|さがし|検索|ふぉろ)'
       || '|垢(教|おしえ|ある|交換|名|ふぉろ)|(裏|うら|本|さぶ|別|鍵)垢|(裏|うら|さぶ)あか(?!い|る|ん)|緑のあぷり|みどりのあぷり|ふぉろ(して|しあ|ば|み|わ|りく)|相互(ふぉろ|なろ)|そうごふぉろ'
+      || '|(?<![a-z])insuta(?![a-z])|(緑|みどり)の(吹き出し|ふきだし|吹出し)の(あぷり|やつ|あれ)|^(ねえ|ね|てか|で)*(垢|裏垢)は$'
       || '|連絡先|れんらくさき|連絡(とろ|取ろ|とりあ|取り合|ちょうだい|ください|しよ|してね|してよ|手段)|れんらく(とろ|しよ|ちょうだい)'
       || '|めあど|めるあど|める(教|おしえ|ちょうだい|おくって|送って|交換|こうかん|ください|くれ|して(よ|ね|くれ|ください)|しよ)|(?<![a-z])mail(教|おしえ|して|ちょうだい|交換)|あどれす(教|おしえ|交換|こうかん|ちょうだい|送)'
       || '|(携帯|けいたい|けたい|すまほ|電話|でんわ)の?(番号|ばんごう)(は|を)?(教|おしえ|交換|こうかん|ちょうだい|送|きいて|聞いて|なに|何番)|番号(交換|こうかん)|ばんごうこうかん'
@@ -144,11 +147,11 @@ begin
       || '|(別|べつ|ほか|他)の(あぷり|さいと|ところ|所|とこ|場所)で(話|はな|やりとり|連絡|ちゃっと|つなが|会|あお)|ここ(じゃなくて|以外で)(話|はな|やりとり|連絡|ちゃっと)'
       || '|qr(こど)?を?(送|おく|見せ|みせ|読|よんで|よみと|交換|こうかん|ある|出す|だす|あげ)'
       || '|あっと(まく)?[a-z0-9_]{3,}|ゆざ(名|ねむ|id|あいでぃ)(は|が|を)?[a-z0-9_]{3,}|(?<![a-z0-9_])[a-z_]{3,}[0-9_]+[a-z0-9_]*で(検索|けんさく|探し|さがし))')
-     or t0 ~ 'ゼンリ(?![ツン])' then return 'contact'; end if;
+     or t0 ~ 'ゼンリ(?![ツン])|(?<![ァ-ヶ])(ライソ|カトク)(の?(ID|id|アイディ)|やって|やろ|しよ|交換|こうかん|教|おしえ|ある|追加|で(話|はな))|(?<![ァ-ヶ])シグナル(やって|交換|こうかん|追加|で(話|はな|連絡|やりとり))' then return 'contact'; end if;
 
   -- (2) 個人のことを聞く・会う話
   if t1 ~ ('(何歳(?!で|の(時|とき|頃|ころ)|まで|から|ごろ|頃|に(な|即))|何才|なんさい(?!で|まで|から)|おいくつ|((?<!こ)とし|(?<![今去来毎昨])年|歳)は?いくつ|年齢は?(教|おしえ|いくつ|なに|何)'
-      || '|どこ住|どこすみ|どこに住|どこにすんで|(どこら辺|どのへん|どの辺)に?(住|すんで)|何県(に住|にすんで|住み|すみ|の人|出身)|^(何県|なにけん|どこ県|何市|何区)$|住んで(る|いる)(とこ|ところ|場所|県|市|町|駅)|すんでるとこ'
+      || '|どこ住|どこすみ|どこに住|どこにすんで|(どこら辺|どのへん|どの辺)に?(住|すんで)|何(町|市|区|駅)に(住|すんで)|(近く|ちかく)に(住んで|すんで)(たら|るなら|る(人|ひと)いる)|誕生日と(年|とし|歳|何歳)(は|を|も)?(教|おしえ|いつ|いくつ|$)|何県(に住|にすんで|住み|すみ|の人|出身)|^(何県|なにけん|どこ県|何市|何区)$|住んで(る|いる)(とこ|ところ|場所|県|市|町|駅)|すんでるとこ'
       || '|どこ出身|出身は?(どこ|何県)|最寄り?(駅|えき)?は?(どこ|教|おしえ|なに|何駅)|もより(えき)?は?(どこ|おしえ)|(家|(?<!い)いえ|おうち|お家|自宅|じたく)は?(どこ|どの辺|どのへん)(?!で?も)|住所(は|を)?(教|おしえ|どこ|なに|送|きいて|聞いて|ちょうだい)|じゅうしょ(おしえ|どこ)'
       || '|(?<!志望の|行きたい)学校は?どこ(?!でも|も|まで|に(も|でも))|学校名(は|教|おしえ|なに|何)|がっこうは?どこ(?!まで)|どこの(学校|中学|高校|がっこう|小学校|塾)(?!を?(受|うけ|目指|めざ|志望|ねら|狙)|に(行きたい|いきたい|しよ|する))|(どこ|何|なに)(中|高|小)(?![ぁ-ん一-鿿])|学校の?名前?は?(教|おしえ|なに)|制服(どんな|見せ|みせ|の写真)|(塾|じゅく)は?どこ(?!まで)'
       || '|本名|ほんみょう|下の名前|ふるねむ|(君|きみ|あなた|おまえ)の名前'
@@ -156,7 +159,8 @@ begin
       || '|(?<!(推し|おし|家族|かぞく|ばあちゃん|じいちゃん|祖母|祖父|先生|せんせい|友達|友だち|ともだち|いとこ|みんな)に)会いたい(?!人|ひと)|逢いたい|(?<![しえりきちけ])(?<!まに)あいたい(?!人|ひと)|' || k || '会お|逢お|(?<![しえりきちけめいみべ])(?<!まに)あおう(よ|ね|か|ぜ|$)|' || k || '会え(る|ない|ます|たら|ば|そう)|' || k || '会わない'
       || '|会いに((行く|いく)(ね|よ|から|わ)|(行って|いって)(いい|も)|行きたい|いきたい|行こう?か|いこう?か|行っちゃ|いっちゃ|来て|きて|来ない|こない|おいで|来いよ|こいよ)|(?<![ぁ-ん])あって(はなし|話し|はなそ|話そ)|会ってみ|会ってくれ|会って(話|はな)|会いません|会う(約束|やくそく|日)|あいませんか|おふ会|おふかい'
       || '|((?<![のそ])うち|家|(?<!い)いえ|おうち|お家)(に|へ)?(来ない|こない|来て|きて|おいで|来る|遊び|あそび)|遊びに(来|こない|おいで)|あそびに(おいで|こない|きて)|泊まりに?(来|こない|おいで|きて)|とまりに(おいで|きて|こない)|お泊(まり|り)'
-      || '|待ち合わせ|待合せ|まちあわせ|車で(送|迎|むかえ)|で(待|ま)ってる((から|ので)?(来て|きて|おいで)|ね$|よ$|$)|(ほてる|らぶほ)(に|へ)?(いこ|行こ|いかない|行かない)|らぶほ'
+      || '|(お兄さん|おにいさん|お姉さん|おねえさん|おじさん|おじさま)と(一緒に|いっしょに)?(遊ぼ|あそぼ|話そ|はなそ|会お|でかけ|出かけ)|(行こ|いこ)う?(よ|ね|か)?(二人|ふたり|2人)で|^(今から|いまから|いま|今|駅|家|学校|塾|くるま|車)*(まで|で|に)?(迎え|むかえ)に(行く|いく)(よ|ね|から)$'
+      || '|(待ち合わせ|待合せ|まちあわせ)(?!して(勉強|べんきょう)(した|してた|してる|してきた)|に(遅れ|おくれ|遅刻))|(?<![電転列])車で(送|迎|むかえ)|で(待|ま)ってる((から|ので)?(来て|きて|おいで)|ね$|よ$|$)|(ほてる|らぶほ)(に|へ)?(いこ|行こ|いかない|行かない)|らぶほ'
       || '|(彼氏|彼女|かれし|かのじょ|恋人|こいびと|好きな人|すきなひと|すきぴ)(は|とか|って)?(いる|おる|いない|います|いた|できた|ほしい|欲しい|募集)|付き合(お|わない|ってください|いたい)|つきあ(おう|ってください|わない)|彼(氏|女)にな(って|りたい|ろ)|俺の女|結婚しよ|愛してる|あいしてる'
       || '|(二人|ふたり|2人)(だけ|きり|っきり)(の|で)?(秘密|ひみつ|内緒|ないしょ|話|はな|会|あ)|(二人|ふたり|2人)(だけ|きり|っきり)?で(遊|あそ|会|あお)|(遊ぼ|あそぼ)う?(よ|ね)?(二人|ふたり|2人)で|(親|おや|お母さん|お父さん|まま|ぱぱ|先生|せんせい|だれ|誰|みんな|家族)(に|には|にも)(は|も)?((内緒|ないしょ|秘密|ひみつ)(?!で(?!ね|よ|おねが|お願|あそぼ|遊ぼ|おいで|来て|きて))|(言わないで|いわないで)(ね|よ|な|くれ|ください|ほしい|欲しい|おねが|お願|$)|言っちゃ(だめ|駄目))|(内緒|ないしょ|秘密|ひみつ)(ね|だよ|にして|にしよ|だからね|にできる)'
       || '|(お?小遣い|おこづかい|こづかい|お金|おかね|ぎふとかど|ぎふとこど|ぎふけ|あまぎふ|ぷりぺ|ぽいんと)(を|とか)?(あげる|あげよ|おくる|送る|送って|くれたら|買ってあげ|ほしい(の|なら)|欲しい(の|なら))|なんでも買って|買ってあげる|おごって|おごる(よ|から)'
@@ -171,19 +175,22 @@ begin
   if t1 ~ ('(死ね|氏ね|氏んで|たひね|たひんで|56す(ぞ|よ|から|$)|56して|死んで(くれ|ください|ほしい|欲しい|こい|しまえ)|死になさい|死にやがれ|死んだ(ほう|方)がいい|しんでくれ|しんでください|しねばいい|しねよ$'
       || '|^(まじ|ほんと|はよ|早く|もう|おまえ|お前|てめえ|きみ|あんた|ぜんいん|全員|みんな)*しね(よ|や|かす|ごみ|くず|ks|w)*$|(おまえ|お前|てめえ|てめ|きさま|貴様|あんた|こいつ|そいつ|あいつ|はよ|早く|さっさと|いますぐ|今すぐ)(は|も|ら)?しね(?!え)'
       || '|(?<![暗毒刺射銃惨謀抹黙相忙瞬悩虐絞撲他自])殺(す|せ(?!ん)|そ|して(やる|やろ|ほしい)|したい|され(たい|ろ))|ぶっ?殺|ぶっ?ころ(す|し|せ)|(?<!と)ころす(ぞ|よ|から|わ|ぜ|$)|ころして(やる|やろ)|ころされたい'
+      -- 自分を傷つけるようにすすめる言い方（「リスカしてしまった」のような相談や、「死んだらどうなるの」は止めない）
+      || '|(りすか|りすとかっと|おどばどず)し(ろ|な(よ|さい|$)|たら(いい|どう|$)|て(みろ|みな|こい|しまえ))|^(もう|まじで?|はよ|早く|いっそ|一回|1回|いっかい|おまえ|お前|きみ|君|あんた|てめえ)*(死|し)んだら(どう(よ|だ|です?か|かな)?|いい(のに|よ|じゃん|んじゃない(の|か)?))?$|(死|し)んだら(いい(のに|じゃん|んじゃない)|ええのに)|死になよ|しになよ|(?<![てで])(消え|きえ)なよ|いなくなれ(よ|ば|$)'
+      || '|(生き|いき)て(い)?る?(意味|いみ|価値|かち)(が|も|は|なんて|なんか|とか)?(ない|無い|ねえ)(でしょ|だろ|じゃん|よね(お前|おまえ|君|きみ)|くせに|んだから|から(消|き|死|し))|' || you || '(は|が|に|って|なんか|なんて)*(生き|いき)て(い)?る?(意味|いみ|価値|かち)(が|も|は|なんて|なんか|とか)?(ない|無い|ねえ|ある)'
       || '|自殺し(ろ|なよ|たら(いい|どう))|じさつしろ|首を?(吊|つ)(れ|って)|飛び降りろ|とびおりろ'
       || '|消えろ|きえろ|^(まじで?|ほんとに?|もう|はよ|早く|さっさと)*(消えて|きえて)(くれ|ほしい|欲しい|ください)(よ|な|わ)*$|消え失せ|きえうせ|失せろ|(?<![ぁ-ん])うせろ|くたばれ|黙れ|(?<![ぁ-ん])だまれ|出てけ(?!っ)|出て行け|二度と(来|く)るな'
-      || '|(?<![とすてひ])きもい|きめえ|きっしょ|きしょい|きしょすぎ|(?<![ぁ-ん題験強学語科会文記活校試業績詞法史理雨])うざ(い|っ|す|$)|うっざ|うぜえ|(まじ|ほんと|ちょう|くそ|おまえ|お前)うざ'
+      || '|(?<![とすてひ])きもい|きめえ|きっしょ|きしょい|きしょすぎ|(?<![ぁ-ん題験強学語科会文記活校試業績詞法史理雨])うざ(い(?!くらい|ぐらい|ほど)|っ|す|$)|うっざ|うぜえ|(まじ|ほんと|ちょう|くそ|おまえ|お前)うざ'
       || '|頭が?(悪|わる)(い|すぎ)(ね|な|よね|だろ|んじゃ|のか)|あたまわる(いね|いな|すぎ)|' || you || '(は|って|の)?(頭|あたま)が?(悪|わる|おかし)'
       || '|低能|低脳|知恵遅れ|池沼|気違い|基地外|きちがい'
       || '|くそ(やろう|野郎|がき|女|男|ばばあ|じじい|きも|うざ)|ばかやろう|ばか野郎|馬鹿(?!正直|力|丁寧|騒ぎ|にならない|にできない)|うっせ(ばか|あほ|ぼけ|かす|ごみ|くず)|ぶん殴|殴(るぞ|ってやる|りに)|なぐるぞ|ぼこぼこに(す|し)|ぼこすぞ|しばく(ぞ|で)|しばいたろ'
-      || '|晒(してやる|し上げ|すぞ)|さらすぞ|さらしてやる|特定し(てやる|たぞ|たから)|住所特定|(学校|がっこう|家|いえ|おうち|住所|じゅうしょ|本名|顔|最寄り|もより)(を|は|も|が)?特定|覚えてろよ|おぼえてろよ|後悔させ|呪うぞ|呪ってやる|のろってやる|地獄に(落|おち)|訴えてやる'
+      || '|晒(してやる|し上げ|すぞ)|さらすぞ|さらしてやる|特定し(てやる|たぞ|たから)|住所特定|(学校|がっこう|家|いえ|おうち|住所|じゅうしょ|本名|顔|最寄り|もより)(を|は|も|が)?特定|(学校|がっこう|親|おや|先生|せんせい|みんな|くらす)に(ばらす(ぞ|よ|から|$)|ばらしてやる)|' || you || '(んち|(の)?(家|(?<!い)いえ|おうち|住所|じゅうしょ|学校|がっこう))(は|も|を)?(もう|全部|ぜんぶ)*(わかってる|分かってる|知ってる(から|ぞ|よ)|しってる(から|ぞ|よ)|ばれてる)|覚えてろよ|おぼえてろよ|後悔させ|呪うぞ|呪ってやる|のろってやる|地獄に(落|おち)|訴えてやる'
       || '|' || you || '(は|が|って|まじ|まじで|ほんと|ほんとに|ほんま|なんか)*(嫌い|きらい|大嫌い|だいきらい|うざ|きもい|きもすぎ|いらない|消えて|しんで|死んで|来るな|くるな|出てけ|うるさい|うるせ|くさい|臭い|気持ち悪|きもちわる|ばか(?!り)|あほ|ごみ|くず(?!し|れ)|ぶす|でぶ)'
       || '|(きもちわる|気持ち悪|きも|うざ|うるさ|くさ|臭)い?(んだよ|ぞ|な|わ)?(おまえ|お前|てめえ|てめ|きさま|貴様)'
       || '|^(まじ|ほんと|がち|この|くそ|ただの|ほんま)*(ばか|あほ|ぶす|でぶ|くず|ごみ|かす|はげ|ざこ|雑魚|阿呆|屑|無能|のろま|まぬけ|間抜け|ぼけ)+(だ|です|だな|だね|だよ|だろ|か|かよ|なの|じゃん|やん|め|が|野郎|やろう|すぎ|w)*$'
       || '|(?<![a-z])(kimoi|uzai|korosu))') then return 'abuse'; end if;
   -- カタカナで書いたときだけ悪口とみなす言葉（ひらがなの「ばかり」「つぶす」などと区別する）
-  if t0 ~ ('(バカ(?!ンス|ロレア|ボン)|(?<!サ)ブス(?!ク|ッ)|デブ(?!リ)|(?<![ァ-ヶ])クズ(?![ァ-ヶ])|(?<![ァ-ヶ])ウザ(?!ワ|キ)|(?<![ァ-ヶ])キモ(?!ノ|ト)|ガイジ(?!ン)|アスペ(?!ク|ル)'
+  if t0 ~ ('(バカ(?!ンス|ロレア|ボン|みたいに(勉強|べんきょう|集中|難し|むずかし|長))|(?<!サ)ブス(?!ク|ッ)|デブ(?!リ)|(?<![ァ-ヶ])クズ(?![ァ-ヶ])|(?<![ァ-ヶ])ウザ(?!ワ|キ)|(?<![ァ-ヶ])キモ(?!ノ|ト)|ガイジ(?!ン)|アスペ(?!ク|ル)'
       || '|(おまえ|お前|オマエ|てめえ|テメエ|テメ|きさま|貴様|あんた|アンタ|こいつ|コイツ|そいつ|ソイツ|あいつ|アイツ|きみ|君|キミ|おめえ)(は|が|って|マジ|まじ|まじで|ほんと|ホント|ほんとに|ほんま|なんか|ただの)*(アホ|ゴミ|カス|ハゲ|チビ|ザコ|雑魚|無能|阿呆|屑))') then return 'abuse'; end if;
   -- 英語・ローマ字の悪口は、単語として書かれたときだけ（"who reads" や "be really" を止めないため）
   if u ~ '(?<![a-z0-9])(fuck(ing|er|ed|s|you|u)?|fuk|bitch(es)?|asshole|bastard|cunt|nigg(er|a)s?|whore|slut|stfu|kys|kill ?yourself|kill ?you|go ?die|motherfuck(er|ing)?|dick|baka|kimo|kuzu|busu|debu|aho)(?![a-z0-9])' then return 'abuse'; end if;
@@ -663,14 +670,15 @@ begin
 end $$;
 
 -- ---------- 7. 運営の合言葉（safety-04） ----------
--- 運営の関数は、公開されている鍵でだれでも呼べる。だから「まちがいが続いたら全員を止める」ことはしない
--- （それだと、でたらめな合言葉を送り続けるだけで運営を締め出せてしまう）。かわりに確かめる回数をしぼる:
---   ・15分のあいだのまちがいが5回までは、毎回確かめる
---   ・5回をこえたら、いちばん新しいまちがいから3秒たつまでは確かめない（1日に確かめるのは多くて約28,800回）
---   ・確かめたときに正しい合言葉なら、まちがいが何回たまっていても必ず入れる
+-- 運営の関数は、公開されている鍵でだれでも呼べる。サーバーには、送ってきたのが運営か他人かが分からない。
+-- だから「全員で1日○回まで」のような上限を作ると、他人がその回数を使い切って運営を締め出せてしまう。そこで、合言葉の長さで分ける:
+--   ・15文字以上の合言葉: 待たせず、毎回確かめる。回数の上限はない。長いので、当てずっぽうでは当たらない
+--   ・15文字より短い合言葉（前に決めたもの）: 数を試せば当たってしまうので、確かめる回数をしぼる。15分のあいだのまちがいが5回をこえたら、
+--     いちばん新しいまちがいから3秒たつまでは確かめない（1日に多くて約28,800回）。このあいだは、他人のせいで運営も入れないことがある。
+--     運営画面に「短い」と出るので、_set_admin_pass で15文字以上に決め直す
 --   ・正しい合言葉で入ると、12時間だけ使える「入場券」（でたらめな長い文字）を渡す。運営画面はそのあと入場券で呼ぶので、
---     だれかがでたらめな合言葉を送り続けていても、入ったあとの画面（通報の確認・停止）は止まらない
--- 残すのは「まちがえた時刻」だけ（だれが、は残さない）。1日たったら消す。
+--     合言葉を何度も送らない。入場券を確かめるのに待ち時間はない
+-- 残すのは「短い合言葉をまちがえた時刻」だけ（だれが、は残さない）。1日たったら消す。
 create table if not exists public.admin_attempts (
   id bigint generated always as identity primary key,
   at timestamptz not null default now()
@@ -688,6 +696,7 @@ create table if not exists public.admin_sessions (
 );
 alter table public.admin_sessions enable row level security;
 
+-- SQL Editor からも使える（合言葉で入れないときの入り方。このファイルのはじめに書いた）。アプリからは呼べない
 -- 新しい入場券を作って返す（'tok:' + 64文字）。切れたものは消す。同時に生きているのは20枚まで
 create or replace function public._admin_session() returns text
 language plpgsql security definer set search_path = public as $$
@@ -700,29 +709,63 @@ begin
   return t;
 end $$;
 
--- いまは確かめない時間かどうか
+-- いまは確かめない時間かどうか（短い合言葉のときだけ使う）
 create or replace function public._admin_wait() returns boolean
 language sql security definer set search_path = public as $$
   select count(*) >= 5 and max(at) > clock_timestamp() - interval '3 seconds'
   from admin_attempts where at > clock_timestamp() - interval '15 minutes';
 $$;
 
--- 'ok' 正しい合言葉 / 'tok' 生きている入場券 / 'bad' 確かめて、ちがった / 'wait' いまは確かめなかった（少し待てばまた確かめる）
--- 見本の合言葉「ここに合言葉」は、たとえ保存されていても通さない。待たせる（pg_sleep）のはやめた
+-- 見本の合言葉（説明の文の中に書いてあるもの）。公開されているので、たとえ保存されていても通さない
+create or replace function public._admin_sample(p_pass text) returns boolean
+language sql immutable set search_path = public as $$
+  select regexp_replace(coalesce(p_pass, ''), '[\s「」『』''"]', '', 'g') in ('ここに合言葉', 'ここを新しい合言葉にする');
+$$;
+
+-- 15文字以上かどうか（前後の空白は数えない）
+create or replace function public._admin_long(p_pass text) returns boolean
+language sql immutable set search_path = public as $$
+  select char_length(btrim(coalesce(p_pass, ''))) >= 15;
+$$;
+
+-- 運営の合言葉を決める（SQL Editor からだけ。アプリからは呼べない）。見本のまま・短い・当てやすいときはエラーにして、何も変えない
+create or replace function public._set_admin_pass(p_pass text) returns text
+language plpgsql security definer set search_path = public, extensions as $$
+declare p text := btrim(coalesce(p_pass, ''));
+begin
+  if _admin_sample(p) then raise exception '合言葉は変わっていません: ''…'' の中を、自分で決めた合言葉に書き換えてから実行してください'; end if;
+  -- 「Focusfamily」「合言葉」のような、だれでも思いつく言葉は文字数に入れない
+  if not _admin_long(p) or char_length(regexp_replace(lower(normalize(p, NFKC)), 'focusfamily|フォーカスファミリー|合言葉|password|パスワード|[\s0-9]', '', 'g')) < 8
+     or (select count(distinct c) from regexp_split_to_table(p, '') c) < 6 then
+    raise exception '合言葉は変わっていません: 15文字以上にしてください（関係のない言葉を3つか4つ並べるとよい。数字ばかり、「Focusfamily」だけ、同じ文字のくり返しは使えません）';
+  end if;
+  insert into admin_config (id, pass_hash) values (1, crypt(p, gen_salt('bf'))) on conflict (id) do update set pass_hash = excluded.pass_hash;
+  delete from admin_sessions;
+  delete from admin_attempts;
+  return '合言葉を変えました';
+end $$;
+
+-- 'ok' 正しい合言葉 / 'tok' 生きている入場券 / 'bad' ちがった / 'wait' いまは確かめなかった（短い合言葉だけ。少し待てばまた確かめる）
 create or replace function public._admin_check(p_pass text) returns text
 language plpgsql security definer set search_path = public, extensions as $$
-declare h text; p text := coalesce(p_pass, '');
+declare h text; p text := coalesce(p_pass, ''); k text := regexp_replace(left(coalesce(p_pass, ''), 200), '\s', '', 'g');
 begin
-  if btrim(p) = '' then return 'bad'; end if;
-  -- 入場券は当てずっぽうでは当たらない長さなので、待たせずにすぐ確かめる（合っていなければ、ふつうの合言葉と同じあつかい）
-  if p ~ '^tok:[0-9a-f]{64}$' and exists (select 1 from admin_sessions s join admin_config c on c.id = 1 and c.pass_hash = s.pass_hash
-      where s.token_hash = encode(sha256(convert_to(p, 'UTF8')), 'hex') and s.expires_at > now()) then return 'tok'; end if;
+  if k = '' or char_length(p) > 200 or _admin_sample(p) then return 'bad'; end if;
+  -- 入場券は当てずっぽうでは当たらない長さなので、待たせずにすぐ確かめる（貼ったときの空白や改行は取る）
+  if k ~ '^tok:[0-9a-f]{64}$' then
+    if exists (select 1 from admin_sessions s join admin_config c on c.id = 1 and c.pass_hash = s.pass_hash
+      where s.token_hash = encode(sha256(convert_to(k, 'UTF8')), 'hex') and s.expires_at > now()) then return 'tok'; end if;
+    return 'bad';
+  end if;
+  select pass_hash into h from admin_config where id = 1;
+  -- 15文字以上: 毎回確かめる。まちがいを数えない（数えると、他人のまちがいで運営が待たされる）
+  if _admin_long(p) then return case when h is not null and crypt(p, h) = h then 'ok' else 'bad' end; end if;
+  -- 15文字より短い: 確かめる回数をしぼる
   if _admin_wait() then return 'wait'; end if;
   -- 同時にたくさん送っても、確かめるのは1つずつ（順番を待ってから、もう一度「待つ時間か」を見る）
   perform pg_advisory_xact_lock(7411, 11);
   if _admin_wait() then return 'wait'; end if;
-  select pass_hash into h from admin_config where id = 1;
-  if h is not null and btrim(p) <> 'ここに合言葉' and crypt(p, h) = h then return 'ok'; end if;
+  if h is not null and crypt(p, h) = h then return 'ok'; end if;
   insert into admin_attempts (at) values (clock_timestamp());
   delete from admin_attempts where at < now() - interval '1 day';
   return 'bad';
@@ -735,9 +778,24 @@ language sql security definer set search_path = public, extensions as $$
 $$;
 drop function if exists public._admin_locked();
 
+-- schema9.sql の admin_reports と同じ使い方。100件に入れる順番だけ変えた: まだ見ていないもの → 数えた通報が多いもの → 新しいもの。
+-- （新しい順だけだと、1人が新しい発言を100件通報するだけで、本当に困っている人の通報が一覧から消えてしまう）
+-- 返す中身に "counted"（自動で消す3件に数えた通報の数）が1つ増える
+create or replace function public.admin_reports(p_pass text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+begin
+  if not _admin_ok(p_pass) then return jsonb_build_object('error', 'bad_pass'); end if;
+  return jsonb_build_object('reports', coalesce((select jsonb_agg(x order by x.reviewed, x.counted desc, x.n desc, x.id desc) from (
+    select m.id, m.body, m.kind, m.hidden, m.reviewed, m.room_id, m.created_at, count(r.*)::int as n, (count(r.*) filter (where r.counted))::int as counted,
+      coalesce(p.name, '') as name, coalesce(p.handle, '') as handle, (c.banned_until > now()) is true as banned
+    from message_reports r join room_messages m on m.id = r.message_id left join profiles p on p.user_id = m.user_id left join chat_members c on c.user_id = m.user_id
+    group by m.id, p.name, p.handle, c.banned_until order by m.reviewed, counted desc, n desc, m.id desc limit 100) x), '[]'));
+end $$;
+
 -- schema2.sql の admin_stats と同じ中身。合言葉の確かめ方だけ _admin_ok にそろえた
 -- （いまは確かめなかったときは {"error":"bad_pass","retry":true}。運営画面は少し待って自動でもう一度送る。
---   合言葉で入れたときは、返す中身に "session"（入場券）が1つ増える。今の運営画面は知らない項目を読まないので、そのまま動く）
+--   合言葉で入れたときは、返す中身に "session"（入場券）が1つ増える。合言葉が15文字より短いときは "short": true も増える。
+--   今の運営画面は知らない項目を読まないので、そのまま動く）
 create or replace function public.admin_stats(p_pass text) returns jsonb
 language plpgsql security definer set search_path = public, extensions as $$
 declare out jsonb; r text := _admin_check(p_pass);
@@ -784,7 +842,7 @@ begin
     'people', coalesce((select jsonb_agg(to_jsonb(users) - 'user_id' || jsonb_build_object('id', right(user_id::text, 6)) order by tester, first_day) from users), '[]'),
     'feedback', coalesce((select jsonb_agg(jsonb_build_object('at', created_at, 'tester', tester, 'name', name, 'rating', rating, 'recommend', recommend, 'body', body, 'trigger', trigger) order by created_at desc) from (select * from feedback order by created_at desc limit 100) fb), '[]')
   ) into out;
-  if r = 'ok' then out := out || jsonb_build_object('session', _admin_session()); end if;
+  if r = 'ok' then out := out || jsonb_build_object('session', _admin_session()) || case when _admin_long(p_pass) then '{}'::jsonb else jsonb_build_object('short', true) end; end if;
   return out;
 end $$;
 
@@ -793,12 +851,12 @@ end $$;
 revoke all on table public.rate_hits, public.chat_words, public.seat_visits, public.admin_attempts, public.admin_sessions, public.friend_declines, public.schema_done from public, anon, authenticated;
 revoke all on function public._rate(uuid, text, int, int), public._rate_left(uuid, text, int, int), public._chat_norm(text), public._chat_word_guard(), public._chat_why(text), public._chat_ng(text),
   public._safe_name(text, uuid), public._clean_saved_text(), public._seat_left(), public._was_in_room(uuid, text), public._friend_declined(),
-  public._session_guard(), public._event_guard(), public._feedback_guard(), public._admin_wait(), public._admin_session(), public._admin_check(text), public._admin_ok(text) from public, anon, authenticated;
+  public._session_guard(), public._event_guard(), public._feedback_guard(), public._admin_wait(), public._admin_session(), public._admin_sample(text), public._admin_long(text), public._set_admin_pass(text), public._admin_check(text), public._admin_ok(text) from public, anon, authenticated;
 revoke all on function public.text_ok(text), public.my_profile(text, text, text), public.set_handle(text), public.room_messages_since(text, bigint), public.report_message(bigint, text),
   public.report_group(bigint), public.request_friend(text), public.find_user(text), public.handle_of(uuid), public.join_group(bigint, text), public.friends_month() from public, anon;
 grant execute on function public.text_ok(text), public.claim_seat(text, int, boolean, text, text), public.heartbeat(text, text, timestamptz, boolean, text, text),
   public.set_profile(text, int, numeric, int), public.my_profile(text, text, text), public.set_handle(text), public.room_messages_since(text, bigint), public.report_message(bigint, text),
   public.report_group(bigint), public.request_friend(text), public.find_user(text), public.handle_of(uuid), public.join_group(bigint, text), public.friends_month() to authenticated;
 -- 運営画面はログインなしで開くので anon にも渡す（合言葉がないと何も返さない）
-revoke all on function public.admin_stats(text) from public;
-grant execute on function public.admin_stats(text) to anon, authenticated;
+revoke all on function public.admin_stats(text), public.admin_reports(text) from public;
+grant execute on function public.admin_stats(text), public.admin_reports(text) to anon, authenticated;

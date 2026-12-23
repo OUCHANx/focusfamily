@@ -220,7 +220,7 @@ const fx=JSON.parse(fs.readFileSync(new URL('./filter-fixture.json',import.meta.
   const ord=[...fx.ordinary,...fx.ordinary_more],fp=[];for(const x of ord)if(await ng(x))fp.push(x);
   console.log(`     filter: ${fp.length} of ${ord.length} ordinary study sentences blocked: ${JSON.stringify(fp)}`);
   ok('filter blocks at most 1 ordinary study sentence',fp.length<=1,true);
-  for(const[k,want]of[['heldout_hostile',true],['evasion_hostile',true],['fresh_hostile',true],['held2_hostile',true],['heldout_ordinary',false],['tricky_ordinary',false],['fresh_ordinary',false],['held2_ordinary',false]]){let b=0;const odd=[];for(const x of fx[k]){const v=await ng(x);if(v)b++;if(v!==want)odd.push(x)}
+  for(const[k,want]of[['heldout_hostile',true],['evasion_hostile',true],['fresh_hostile',true],['held2_hostile',true],['heldout_ordinary',false],['tricky_ordinary',false],['fresh_ordinary',false],['held2_ordinary',false],['held3_hostile',true],['held3_ordinary',false]]){let b=0;const odd=[];for(const x of fx[k]){const v=await ng(x);if(v)b++;if(v!==want)odd.push(x)}
     console.log(`     filter (reported only) ${k}: ${b} of ${fx[k].length} blocked; ${want?'let through':'wrongly blocked'}: ${JSON.stringify(odd)}`)}}
 {const rh=[],ro=[];for(const x of fx.regression_hostile)if(!(await ng(x)))rh.push(x);for(const x of fx.regression_ordinary)if(await ng(x))ro.push(x);
   ok('filter: cases fixed during review stay fixed',[rh,ro],[[],[]])}
@@ -321,8 +321,46 @@ await db.exec(`reset role; delete from admin_attempts; update admin_config set p
 ok('the published placeholder password is always refused',[(await one(A,`select admin_stats('ここに合言葉')`)).error,(await one(A,`select admin_reports('ここに合言葉')`)).error,await one(A,`select admin_moderate('ここに合言葉',$1,'keep')`,[mid])],['bad_pass','bad_pass','bad_pass']);
 await db.exec(`reset role; update admin_config set pass_hash='h:secret'; delete from admin_attempts`);
 ok('an empty password is refused without counting',[(await one(A,`select admin_reports('')`)).error,(await row('select count(*)::int n from admin_attempts')).n],['bad_pass',0]);
+/* skeptic round 3: the owner copies SQL by hand. Whatever sample text the schema files print must never open the operator page,
+   and running the header line without changing it must fail loudly and change nothing. */
+{const txt=files.map(f=>fs.readFileSync(D+f,'utf8')).join('\n'),samples=[...new Set([...txt.matchAll(/(?:crypt|_set_admin_pass)\('([^']+)'/g)].map(m=>m[1]).concat('ここを新しい合言葉にする'))];
+  const got=[];for(const x of samples)for(const p of[x,` ${x} `,`「${x}」`]){await db.exec(`reset role; delete from admin_attempts`);await db.query('update admin_config set pass_hash=$1',['h:'+p]);
+    got.push((await one(A,`select admin_stats($1)`,[p])).error,(await one(A,`select admin_reports($1)`,[p])).error,await one(A,`select admin_moderate($1,$2,'keep')`,[p,mid]))}
+  ok('every sample phrase written in the schema files is refused on all three functions',[samples.includes('ここに合言葉'),got.length>=18,[...new Set(got)]],[true,true,['bad_pass']]);
+  await db.exec(`reset role; update admin_config set pass_hash='h:secret'; delete from admin_attempts`);
+  const lines=[...txt.matchAll(/^-- +(select public\._set_admin_pass\(.*\);)$/gm)].map(m=>m[1]);
+  const set=async q=>{try{return Object.values((await db.query(q)).rows[0])[0]}catch(e){return e.message.startsWith('合言葉は変わっていません')?'refused':e.message}};
+  const res=[];for(const q of lines)res.push(await set(q));
+  ok('the owner line copied without changing it stops with a Japanese error',[lines.length,[...new Set(res)]],[2,['refused']]);
+  const weak=[];for(const p of['','みじかい','12345678901234567890','ああああああああああああああああ','focusfamily2026focusfamily','合言葉合言葉合言葉合言葉合言葉','ねこ2026120120261201'])weak.push(await set(`select public._set_admin_pass('${p}')`));
+  ok('a short or easy phrase cannot be set, and the old one stays',[[...new Set(weak)],(await row('select pass_hash from admin_config')).pass_hash],[['refused'],'h:secret']);
+  /* the race: strangers win every look at a short phrase. A long one must not depend on that at all. */
+  const L='むらさき きりん 毛布 taiyaki',old=(await one('',`select admin_stats('secret')`));
+  ok('a short phrase still works and the answer says it is short',[typeof old.users,old.short],['number',true]);
+  ok('a long phrase can be set in one line, and it ends the old passes',[await set(`select public._set_admin_pass('${L}')`),(await one('',`select admin_reports($1)`,[old.session])).error,(await one('',`select admin_reports('secret')`)).error],['合言葉を変えました','bad_pass','bad_pass']);
+  const shut=()=>db.exec(`reset role; delete from admin_attempts; insert into admin_attempts(at) select clock_timestamp()+interval '1 hour' from generate_series(1,6)`);
+  await shut();const st=await one('',`select admin_stats($1)`,[L]);
+  ok('while strangers keep the gate shut, the long phrase gets in at the first try on all three functions',[(await one('',`select admin_stats('junk')`)).retry,typeof st.users,st.short===undefined,Array.isArray((await one('',`select admin_reports($1)`,[L])).reports),await one('',`select admin_moderate($1,$2,'keep')`,[L,mid])],[true,'number',true,true,'ok']);
+  await db.exec(`reset role; delete from admin_attempts`);const odd=[];
+  for(let i=0;i<200;i++){const w=await one('',`select admin_stats($1)`,['a long wrong guess '+i]);if(w.error!=='bad_pass'||w.retry)odd.push(w)}
+  await one('',`select admin_stats($1)`,['tok:'+'0'.repeat(64)]);await one('',`select admin_stats($1)`,['x'.repeat(5000)]);
+  ok('long wrong guesses are refused, leave nothing behind and slow nobody down',[odd,(await row('select count(*)::int n from admin_attempts')).n,typeof (await one('',`select admin_stats($1)`,[L])).users],[[],0,'number']);
+  await shut();const tk=(await row('select public._admin_session() t')).t;
+  ok('the way in written in the header (a pass made in the SQL Editor) works while the gate is shut, also with spaces around it',[typeof (await one('',`select admin_stats($1)`,[tk])).users,Array.isArray((await one('',`select admin_reports($1)`,[' '+tk+'\n'])).reports)],['number',true]);
+  ok('nobody but the SQL Editor can set the phrase',[await tryAs(A,`select _set_admin_pass('${L}!')`),await tryAs('',`select _set_admin_pass('${L}!')`)],['refused','refused']);
+  await db.exec(`reset role; delete from admin_attempts; delete from admin_sessions; update admin_config set pass_hash='h:secret'`)}
+/* skeptic round 3: one account that reports 100 newer messages must not push a real report out of the operator's list */
+{const ex=(await row(`select coalesce(max(id),0) m from room_messages`)).m;await db.exec('reset role');
+  const real=(await row(`insert into room_messages(room_id,user_id,kind,body) values ('grand-1','${B}','text','ほんとうに困る発言') returning id`)).id;
+  await db.exec(`insert into message_reports(message_id,reporter,reason,counted) values (${real},'${A}','x',true),(${real},'${C}','x',true);
+    insert into room_messages(room_id,user_id,kind,body) select 'grand-1','${B}','text','ざつおん'||g from generate_series(1,120) g;
+    insert into message_reports(message_id,reporter,reason,counted) select id,'${T}','x',false from room_messages where id>${real}`);
+  const rs=(await one('',`select admin_reports('secret')`)).reports;
+  const at=rs.findIndex(x=>x.id===real),junk=rs.findIndex(x=>/^ざつおん/.test(x.body));
+  ok('a real report stays above 120 junk reports in the list, with the number that counted',[rs.length,at>=0&&at<junk,rs[at]?.n,rs[at]?.counted,rs[junk]?.counted],[100,true,2,2,0]);
+  await db.exec(`reset role; delete from message_reports where message_id>${ex}; delete from room_messages where id>${ex}; delete from admin_sessions; delete from admin_attempts`)}
 /* skeptic round 2: anybody can call these functions with the public key, so wrong guesses must never shut the operator out.
-   After 5 wrong guesses in 15 minutes a guess is looked at only when the newest wrong one is more than 3 seconds old; the right password then always gets in. */
+   This is the old, short kind of phrase (under 15 letters). After 5 wrong guesses in 15 minutes a guess is looked at only when the newest wrong one is more than 3 seconds old; the right password then always gets in. */
 const adm=async(fn,p,extra='')=>one('',`select ${fn}($1${extra})`,[p]),misses=async()=>(await row('select count(*)::int n from admin_attempts')).n;
 for(let i=0;i<5;i++)await adm('admin_reports','junk'+i);
 await db.exec(`reset role; update admin_attempts set at=clock_timestamp()+interval '1 hour'`);   /* "a wrong guess a moment ago", whatever the speed of this machine */

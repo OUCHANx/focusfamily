@@ -2619,6 +2619,18 @@ img.ic{
 	padding:var(--space-2) 0;
 	border-bottom:1px solid var(--line)
 }
+/* the words give way, never the button beside them */
+.pl>span:first-child{
+	flex:1;
+	min-width:0;
+	overflow-wrap:anywhere
+}
+.pl .acts2{
+	flex:none;
+	display:flex;
+	flex-direction:column;
+	gap:var(--space-1)
+}
 .pl small{
 	display:block;
 	color:var(--soft);
@@ -3652,7 +3664,7 @@ dialog h2{
 	border-top:0
 }
 .stage .drawer .zone{
-	grid-template-columns:minmax(7em,9em) minmax(0,1fr) 2em
+	grid-template-columns:minmax(7em,9em) minmax(0,1fr) max-content
 }
 .stage .drawer .zone>:first-child{
 	white-space:nowrap;

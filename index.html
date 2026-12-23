@@ -3034,6 +3034,27 @@ img.ic{
 	color:var(--green);
 	padding:0 8px
 }
+/* 入る never scrolls away; a low screen gets a lower picture */
+.stage .bcard .go{
+	margin-top:var(--space-2);
+	position:sticky;
+	bottom:0;
+	z-index:1
+}
+@media (max-height:720px){
+	.stage .bcard .ph{
+		aspect-ratio:auto;
+		height:clamp(72px,18dvh,120px)
+	}
+	.stage .bcard .enterq{
+		display:none
+	}
+}
+@media (max-height:480px){
+	.stage .bcard .ph{
+		display:none
+	}
+}
 .stage .bcard .ph{
 	border-radius:var(--r-m);
 	margin:-2px 0 8px
@@ -3097,7 +3118,7 @@ img.ic{
 	left:50%!important;
 	transform:translateX(-50%);
 	top:auto!important;
-	bottom:200px;
+	bottom:calc(var(--bar-gap) + 116px);
 	transition:opacity .6s;
 	max-width:calc(100% - 40px);
 	text-align:center
@@ -3944,6 +3965,117 @@ dialog.away p{
 	margin:var(--space-2) 0 0;
 	line-height:1.7
 }
+dialog.inapp{
+	width:min(440px,calc(100vw - 24px))
+}
+dialog.inapp p{
+	margin:var(--space-2) 0 0;
+	line-height:var(--lh-body)
+}
+dialog.inapp input{
+	width:100%;
+	margin-top:var(--space-2)
+}
+dialog.inapp .link,dialog.cc .link{
+	border:0;
+	background:none;
+	color:var(--soft);
+	font:inherit;
+	font-size:var(--fs-3);
+	text-decoration:underline;
+	text-underline-offset:3px;
+	cursor:pointer;
+	min-height:var(--hit);
+	justify-self:center;
+	padding-inline:var(--space-3)
+}
+dialog.inapp h2:focus,dialog.cc h2:focus,dialog.cc .ccw>div:focus-visible{
+	outline:none
+}
+/* first run: what this place is, before any question */
+.ccintro{
+	margin-bottom:var(--space-3)
+}
+.ccintro p{
+	margin:0;
+	font-size:var(--fs-3);
+	line-height:var(--lh-body);
+	text-wrap:pretty
+}
+.ccintro .who1{
+	font-weight:700;
+	font-size:var(--fs-4)
+}
+dialog.cc .acts{
+	align-items:center
+}
+@media (max-width:560px){
+	/* the card's text and its two buttons keep their place, the middle part scrolls */
+	dialog.cc.first[open]{
+		display:flex;
+		flex-direction:column;
+		inset:0;
+		margin:auto;
+		max-height:calc(100dvh - 16px);
+		overflow:hidden
+	}
+	dialog.cc.first .ccw{
+		max-height:none;
+		min-height:0;
+		flex:1
+	}
+	dialog.cc.first canvas.ccp3{
+		height:clamp(84px,16dvh,180px)
+	}
+	dialog.cc.first .acts{
+		flex:none;
+		flex-wrap:nowrap;
+		margin-top:var(--space-2)
+	}
+	dialog.cc.first .acts .main{
+		flex:1;
+		padding-inline:var(--space-3);
+		white-space:nowrap
+	}
+	dialog.cc.first .acts .link{
+		flex:none;
+		padding-inline:var(--space-2)
+	}
+	dialog.cc.first .ccintro{
+		margin-bottom:var(--space-2)
+	}
+}
+/* a phone held sideways: the picture gets smaller, the two buttons stay in sight */
+@media (min-width:560.02px) and (max-height:560px){
+	dialog.cc.first[open]{
+		display:flex;
+		flex-direction:column;
+		inset:0;
+		margin:auto;
+		max-height:calc(100dvh - 16px);
+		overflow:hidden
+	}
+	dialog.cc.first .ccw{
+		flex:1;
+		min-height:0;
+		overflow:auto;
+		padding:2px
+	}
+	dialog.cc.first .ccw>div{
+		min-height:0
+	}
+	dialog.cc.first canvas.ccp3{
+		width:auto;
+		height:180px
+	}
+	dialog.cc.first .acts{
+		flex:none;
+		margin-top:var(--space-2)
+	}
+}
+#setup.test .durrow,#setup.test #dur,#setup.test .pair{
+	display:none
+}
 .awayActs{
 	display:grid;
 	gap:var(--space-2);
@@ -4035,23 +4167,20 @@ dialog.away p{
 		display:none
 	}
 }
+/* the coach stands above whatever card or sheet is open; Coach.place() sets left, top and the width */
 .stage .coach{
 	position:absolute;
-	left:50%;
-	transform:translateX(-50%);
-	bottom:var(--bar-gap);
+	left:var(--space-3);
+	top:var(--space-8);
 	z-index:var(--z-toast);
 	display:flex;
 	align-items:center;
 	gap:var(--space-2);
-	max-width:calc(100% - 24px);
-	padding:var(--space-2) var(--space-2) var(--space-2) var(--space-3);
+	padding:var(--space-1) var(--space-2) var(--space-1) var(--space-3);
 	border-radius:var(--r-m);
-	background:var(--panel);
-	border:1.5px solid var(--lamp2);
-	box-shadow:var(--sh-2);
 	font-weight:700;
-	font-size:var(--fs-3)
+	font-size:var(--fs-3);
+	line-height:1.4
 }
 .stage .coach b{
 	flex:none;
@@ -4061,9 +4190,28 @@ dialog.away p{
 	border-radius:var(--r-pill);
 	padding:2px 8px
 }
+.stage .coach .say{
+	flex:1;
+	min-height:var(--hit);
+	display:flex;
+	align-items:center;
+	padding:0;
+	border:0;
+	background:none;
+	color:inherit;
+	font:inherit;
+	text-align:start
+}
+.stage .coach .say span span{
+	display:inline-block
+}
+.stage .coach button.say{
+	cursor:pointer
+}
 .stage .coach .skip{
 	flex:none;
 	min-height:var(--hit);
+	min-width:var(--hit);
 	background:none;
 	border:0;
 	color:var(--soft);
@@ -4072,16 +4220,39 @@ dialog.away p{
 	cursor:pointer;
 	text-decoration:underline
 }
+/* the name the first step points at: a soft ring that breathes */
+.tag.aim::after{
+	content:"";
+	position:absolute;
+	inset:-7px;
+	border:3px solid var(--lamp);
+	border-radius:calc(var(--r-m) + 7px);
+	animation:aim 1.6s var(--ease-out) infinite;
+	pointer-events:none
+}
+@keyframes aim{
+	from{
+		opacity:.9;
+		transform:scale(.96)
+	}
+	to{
+		opacity:0;
+		transform:scale(1.12)
+	}
+}
+@media (prefers-reduced-motion: reduce){
+	.tag.aim::after{
+		display:none
+	}
+}
+/* on a small screen the first steps have the room to themselves */
+@media (max-width:600px){
+	.stage:has(#coach:not([hidden])) #mini{
+		display:none!important
+	}
+}
 .stage:has(#coach:not([hidden])) .toast,.stage:has(#coach:not([hidden])) #hint{
 	display:none
-}
-.stage:has(#hudL:not(.min) #setup:not([hidden])) .coach{
-	left:auto;
-	right:12px;
-	transform:none
-}
-.stage:has(#sessBar:not([hidden])) .coach{
-	bottom:calc(var(--bar-gap) + 66px)
 }
 /* ===== Cozy paper UI (2026-12-01): FocusTown / Animal Crossing traits as our own components =====
    tokens: cream paper (--panel/--card), brown ink and edge, a solid "ledge" under every raised thing.
@@ -4329,10 +4500,6 @@ input:disabled,select:disabled,textarea:disabled{
 		top:64px;
 		justify-items:start
 	}
-	.stage:has(#hudL:not(.min) #setup:not([hidden])) .coach{
-		right:auto;
-		left:12px
-	}
 }
 /* ---- cuter: stitched edges, pastel icon buttons, a little alarm-clock timer ---- */
 .stage .hudL .card,dialog.sheet{
@@ -4403,19 +4570,84 @@ input:disabled,select:disabled,textarea:disabled{
 .stage .chip:first-child,.stage #placeChip{
 	background:#fff3dc
 }
-#placeChip .pc-s{
-	margin-inline-start:4px;
+/* the place chip: name above, who is here below. Real and sample people are always both named, at every width */
+.stage #placeChip{
+	display:flex;
+	align-items:center;
+	gap:var(--space-2);
+	min-width:6em;
+	line-height:var(--lh-tight)
+}
+#placeChip .pc-ic{
+	flex:none;
+	width:22px;
+	height:22px;
+	margin:0
+}
+#placeChip .pc-t{
+	min-width:0;
+	text-align:start
+}
+#placeChip b,#placeChip small{
+	display:block;
+	margin:0;
+	overflow:hidden;
+	text-overflow:ellipsis;
+	white-space:nowrap
+}
+#placeChip small{
 	font-size:var(--fs-1);
 	font-weight:700;
 	color:var(--soft)
 }
-@media (max-width:560px){
-	#placeChip .pc-s{
+@media (max-width:480px){
+	.stage #placeChip{
+		padding-inline:var(--space-3)
+	}
+	#placeChip .pc-ic{
 		display:none
 	}
-	.stage .coach{
-		bottom:calc(var(--bar-gap) + 108px)
+}
+/* very narrow: the two counts go below each other instead of losing one */
+@media (max-width:374.98px){
+	.stage #placeChip{
+		padding-inline:var(--space-2);
+		border-radius:var(--r-m)
 	}
+	#placeChip b{
+		font-size:var(--fs-1)
+	}
+	.stage .sessbar .btn{
+		padding-inline:var(--space-3);
+		font-size:var(--fs-3)
+	}
+	#placeChip small{
+		white-space:normal;
+		word-break:keep-all
+	}
+	#placeChip small span{
+		display:inline-block
+	}
+}
+/* the mark of a sample person */
+.smp{
+	flex:none;
+	display:inline-block;
+	padding:0 6px;
+	border:1px solid currentColor;
+	border-radius:var(--r-pill);
+	font-size:var(--fs-1);
+	font-weight:700;
+	line-height:1.4;
+	color:var(--soft)
+}
+.stage .bcard .live.none{
+	color:var(--soft)
+}
+.zone .n small{
+	display:block;
+	font-size:var(--fs-1);
+	color:var(--soft)
 }
 .tag:not(.big){
 	border-radius:12px 12px 12px 4px
@@ -5700,25 +5932,10 @@ dialog.shopd[open]{
 	.stage:has(#hudL:not(.min):not([hidden])) .tools,.stage:has(#hudL:not(.min):not([hidden])) #hint,.stage:has(#hudL:not(.min):not([hidden])) #mini{
 		visibility:hidden
 	}
-	.stage:has(#hudL:not(.min) #setup:not([hidden])) .coach{
-		left:var(--space-2);
-		right:calc(440px + var(--space-5));
-		top:calc(56px + var(--space-2));
-		bottom:auto;
-		transform:none;
-		max-width:none
-	}
 }
 @media (max-width:559.98px){
 	.stage .hudL.hudL:not(.min){
 		max-height:min(70%,calc(100% - var(--bar-gap) - 96px))!important
-	}
-	.stage:has(#hudL:not(.min) #setup:not([hidden])) .coach{
-		right:var(--space-2);
-		top:calc(84px + var(--space-2))
-	}
-	.stage:has(#coach:not([hidden])) .hudL.hudL:not(.min){
-		max-height:min(70%,calc(100% - var(--bar-gap) - 168px))!important
 	}
 }
 </style>
@@ -5739,13 +5956,19 @@ dialog.shopd[open]{
 <dialog class="sheet shopd" id="shop"><div class="sh shop-top"><h2 class="shop-ribbon" data-i="mnStore">ストア</h2><span id="shopAk" class="wallets"></span><button type="button" class="close" aria-label="閉じる">✕</button></div>
 <div class="shopwrap"><div class="shop-rail" id="storeTabs" role="tablist"></div><div class="shop-main"><div id="tabShop"><div id="shopFeat"></div><div class="shop-cats" id="shopCats"></div><p class="note" data-i="shopHelp"></p><div class="shopgrid" id="shopGrid"></div></div><div id="tabOther" hidden></div></div></div></dialog>
 <dialog class="sheet" id="inv"><div class="sh"><h2 data-i="inv">もちもの</h2><button type="button" class="close" aria-label="閉じる">✕</button></div><div class="items3" id="invGrid"></div></dialog>
-<dialog class="sheet cc" id="cc"><div class="sh"><h2 data-i="ccTitle">キャラクターをつくろう</h2></div>
+<dialog class="sheet inapp" id="inapp" aria-labelledby="inappT"><div class="sh"><h2 id="inappT" tabindex="-1"></h2></div><p id="inappP"></p><div class="awayActs"><button type="button" class="btn main" id="inappGo"></button><button type="button" class="btn" id="inappCopy" data-i="iaCopy">リンクをコピー</button><button type="button" class="link" id="inappStay" data-i="iaStay">このまま使う</button></div><p class="note" id="inappMsg" role="status"></p><input type="text" id="inappUrl" readonly aria-label="このページのリンク" hidden></dialog>
+<dialog class="sheet inapp" id="examD" aria-labelledby="examDT"><div class="sh"><h2 id="examDT" data-i="edTitle">受験の準備</h2><button type="button" class="close" aria-label="閉じる">✕</button></div>
+ <p class="f" data-i="edWhich">どちらの受験ですか？</p><div class="chips" id="edKind"></div><p class="note" data-i="edSubj">科目を、えらんだ受験にあわせて足します。</p>
+ <label class="f" for="edName" data-i="edName">学校・試験の名前（なくても大丈夫）</label><input type="text" id="edName" maxlength="24" autocomplete="off">
+ <label class="f" for="edDate" data-i="edDate">試験の日</label><input type="date" id="edDate"><p class="msg" id="edMsg" role="status"></p>
+ <div class="acts"><button type="button" class="btn main" id="edGo" data-i="edGo">受験日を入れる</button></div></dialog>
+<dialog class="sheet cc" id="cc" aria-labelledby="ccT"><div class="sh"><h2 id="ccT" tabindex="-1" data-i="ccTitle">キャラクターをつくろう</h2></div>
+ <div class="ccintro" id="ccIntro" hidden></div>
  <div class="ccw"><canvas id="ccPrev" width="400" height="480"></canvas><div>
   <div class="qtabs cctabs" id="ccTabs" role="tablist" aria-label="キャラクターの設定"></div>
   <div class="ccpane" data-pane="name">
-   <label class="f" for="ccName" data-i="ccName">名前</label><input type="text" id="ccName" maxlength="12" autocomplete="off" style="margin-bottom:10px">
-   <p class="f" data-i="ccGoal">いちばんの目標</p><div class="chips" id="ccGoal"></div>
-   <p class="f" data-i="ccVibe">勉強するときの音</p><div class="chips" id="ccVibe"></div></div>
+   <label class="f" for="ccName" data-i="ccName">名前</label><input type="text" id="ccName" maxlength="12" autocomplete="off" enterkeyhint="go" style="margin-bottom:10px">
+   <p class="f" data-i="ccGoal">いちばんの目標</p><div class="chips" id="ccGoal"></div></div>
   <div class="ccpane" data-pane="face" hidden>
    <p class="f" data-i="ccEyes">目の形</p><div class="chips" id="ccEyes"></div>
    <p class="f" data-i="ccEyeC">目の色</p><div class="colors" id="ccEyeC"></div>
@@ -5753,7 +5976,7 @@ dialog.shopd[open]{
    <p class="f" data-i="ccMouth">口</p><div class="chips" id="ccMouth"></div>
    <p class="f" data-i="ccCheek">ほっぺ</p><div class="chips" id="ccCheek"></div></div>
   <div class="ccpane" data-pane="skin" hidden>
-   <p class="f" data-i="ccSkin">はだの色</p><div class="colors" id="ccSkin"></div></div>
+   <p class="f" data-i="ccSkin">肌の色</p><div class="colors" id="ccSkin"></div></div>
   <div class="ccpane" data-pane="hair" hidden>
    <p class="f" data-i="ccHair">髪型</p><div class="chips" id="ccHair"></div>
    <p class="f" data-i="ccHc">髪の色</p><div class="colors" id="ccHc"></div></div>
@@ -5765,7 +5988,7 @@ dialog.shopd[open]{
    <p class="f" data-i="ccBottom">ボトムス</p><div class="chips" id="ccBottom"></div>
    <p class="f" data-i="ccShoes">くつ</p><div class="chips" id="ccShoes"></div></div>
  </div></div>
- <div class="acts"><button type="button" class="btn main" id="ccOk" data-i="ccOk">この子で町へ</button></div></dialog>
+ <div class="acts"><button type="button" class="btn main" id="ccOk" data-i="ccOk">この子で町へ</button><button type="button" class="link" id="ccLater" data-i="ccLater" hidden>あとで決める</button></div></dialog>
 <section class="view" id="v-room">
  <div class="maps" id="maps" role="group" hidden></div>
  <div class="room">
@@ -5774,7 +5997,7 @@ dialog.shopd[open]{
     <div class="loading" id="loading" data-i="loading">街を準備しています…</div>
     <div class="travel" id="travel" hidden><canvas id="globe" width="560" height="560"></canvas><p class="tn" id="travelN"></p><p class="tt" id="travelT"></p></div>
     <div class="coach" id="coach" role="status" hidden></div>
-    <span class="hint" id="hint" data-i="hint" hidden>ドラッグで回転・ピンチで拡大・席をタップ</span>
+    <span class="hint" id="hint" hidden></span>
     <div class="tags" id="tags" aria-hidden="false"></div>
     <div class="prof" id="prof" hidden></div>
     <div class="pill" id="pill" hidden></div>
@@ -5794,7 +6017,7 @@ dialog.shopd[open]{
     <div class="places" id="places" hidden></div>
     <div class="places fr" id="friends" hidden></div>
     <div class="dock" id="dock" hidden><button type="button" id="b-home">🏠 <span data-i="homeBtn">ホーム</span></button></div>
-    <div class="sessbar" id="sessBar" hidden><button type="button" class="btn main" id="b-sess" data-i="sessGo">▶ セッションを始める</button><button type="button" class="btn" id="b-stand" data-i="leave">席を立つ</button></div>
+    <div class="sessbar" id="sessBar" hidden><button type="button" class="btn main" id="b-sess" data-i="sessGo">▶ 集中をはじめる</button><button type="button" class="btn" id="b-stand" data-i="leave">席を立つ</button></div>
     <div class="toast" id="toast" hidden></div><div class="tagtip" id="tagTip" hidden aria-hidden="true"></div><canvas class="mini" id="mini" width="300" height="300" hidden></canvas>
     <div class="tools"><button type="button" id="b-out" data-i="goOut" hidden>外に出る</button><button type="button" id="b-all"><span data-ic="overview"></span><span data-i="viewAll">全体</span></button><button type="button" class="main2" id="b-quick" hidden><span data-ic="sit"></span><span data-i="quickSeat">すぐ座る</span></button><button type="button" id="b-mine"><span data-ic="myseat"></span><span data-i="viewMine">自分の席</span></button><button type="button" id="b-eye" hidden><span data-ic="view"></span><span data-i="viewEye">席からの眺め</span></button><button type="button" id="b-cam" hidden></button></div>
    </div>
@@ -5802,7 +6025,6 @@ dialog.shopd[open]{
    <details class="list" id="list"><summary data-i="pickList">一覧から席を選ぶ</summary><div id="grids"></div></details>
   </div>
   <div>
-   <div class="card hi" id="onb" hidden></div>
    <div class="card hi" id="ask" hidden></div>
    <div class="card" id="cdcard"></div>
    <div class="card">
@@ -5825,7 +6047,7 @@ dialog.shopd[open]{
     <div id="setup">
      <div class="durrow"><label class="f" for="dur" data-i="durLabel">集中する時間</label><b id="durV"></b></div>
      <input type="range" id="dur" min="5" max="180" step="5" aria-describedby="durV">
-     <div class="chips" id="modes" role="group"><button type="button" id="b-watch" aria-pressed="false" data-i="mWatch">測るだけ</button></div>
+     <div class="chips" id="modes" role="group"><button type="button" id="b-watch" aria-pressed="false" data-i="mWatch">測るだけ</button><button type="button" id="b-teiki" aria-pressed="false" data-i="goal_teiki" hidden>定期テスト</button></div>
      <p class="gainpv" id="gainPv"></p>
      <div class="pair">
       <div><label class="f" for="subj" data-i="subjLabel">科目</label><select id="subj"></select></div>
@@ -5846,7 +6068,7 @@ dialog.shopd[open]{
     <button type="button" class="link" id="b-pip" data-i="pipBtn" hidden>小さなタイマーを出す</button>
    </div>
    <div class="card todoBox" id="todoHud"></div>
-   <p class="note" id="demoNote" data-i="demoNote">プレビュー版のため、ほかの利用者は「サンプル」です。同じブラウザで別タブを開くと、タブ同士は実際に同期します。</p>
+   <p class="note" id="demoNote" data-i="demoNote">「見本」と書いてある人は、いっしょに勉強している気分になれるように置いています。</p>
   </div>
  </div>
 </section>
@@ -6046,7 +6268,7 @@ const I18N = {
 		memoLabel: "作業名（任意）",
 		memoPh: "例：英単語 50個",
 		durLabel: "集中する時間",
-		sessGo: "▶ セッションを始める",
+		sessGo: "▶ 集中をはじめる",
 		setBack: "もどる",
 		gainPv: "もらえるあかり ✨ +{n}",
 		gainWatch: "もらえるあかり ✨ 1分ごとに +1",
@@ -6074,9 +6296,8 @@ const I18N = {
 		subExamLast: "{name}　これで最後",
 		you: "あなた",
 		breakTag: "休憩",
-		realOf: "（本物の利用者 {n}人）",
 		liveTag: "利用者",
-		sample: "サンプル",
+		sample: "見本",
 		tab: "別タブ",
 		member: "利用者",
 		focusFor: "集中 {m}分",
@@ -6162,11 +6383,6 @@ const I18N = {
 		ask7: "使いはじめて1週間です。続けてみてどうですか？30秒で感想を送れます。",
 		askGo: "感想を送る",
 		askLater: "あとで",
-		onbTitle: "はじめての方へ",
-		onb1: "町では地面をタップして歩きます。ホイールやピンチで町全体を見わたせます。建物をタップすると「入る？」が出ます",
-		onb2: "中では歩いて、空いている椅子をタップ（「すぐ座る」でも大丈夫）。座ると席からの眺めになり、左にタイマーが出ます",
-		onb3: "右上の♪で建物ごとの音楽を変えられます。≡でくわしい情報を開けます",
-		onbOk: "わかった",
 		testTitle: "テストへの協力",
 		anaL: "使い方のデータを送る（匿名）",
 		anaHelp:
@@ -6178,16 +6394,14 @@ const I18N = {
 		m_examEnd: "本番モードがすべて終わりました。おつかれさま。",
 		m_examStop: "本番モードをやめました。",
 		demoNoteOn:
-			"「サンプル」の人は、人が少ない時間でも部屋がさみしく見えないように置いている見本です。それ以外は本物の利用者です。",
-		demoNote:
-			"プレビュー版のため、ほかの利用者は「サンプル」です。同じブラウザで別タブを開くと、タブ同士は実際に同期します。",
+			"「見本」と書いてある人は、人が少ない時間でも、いっしょに勉強している気分になれるように置いています。ほかの人は、いま本当にいる人です。",
+		demoNote: "「見本」と書いてある人は、いっしょに勉強している気分になれるように置いています。",
 		today: "今日",
 		streak: "連続日数",
 		total: "これまでの合計",
 		week: "この7日間",
 		bySubj: "今週の科目別（月曜から）",
 		profH: "プロフィール",
-		sampleIncl: "（見本の人をふくむ）",
 		ctTitle: "部屋のチャット",
 		chOffline: "チャットは、オンラインのときだけ使えます。",
 		chOffNote: "チャットはオフになっています（「せってい」で変えられます）。",
@@ -6237,7 +6451,6 @@ const I18N = {
 		phOwn: "{k}本番モード {i}/{n}",
 		readPh: "例：星の王子さま",
 		ccGoal: "いちばんの目標",
-		ccVibe: "勉強するときの音",
 		goal_juken: "受験",
 		goal_teiki: "定期テスト",
 		goal_shikaku: "資格",
@@ -6344,10 +6557,12 @@ const I18N = {
 		dreamLabel: "あなたの夢（プロフィールに出ます）",
 		dreamPh: "例：第一志望に合格する",
 		viewEye: "席からの眺め",
-		mapCity: "Focusfamily",
+		mapCity: "町",
 		mapCitySub: "町を歩く",
 		townNow: "いまの町",
-		townSub: "人が{n}つの建物で勉強中",
+		occPeople: "人がいます",
+		occSample: "（ほかに見本の人が{s}人）",
+		zoneSample: "見本 {s}",
 		mapTrain: "夜行列車ほしぞら号",
 		mapTrainSub: "24席・星空の車窓",
 		mapCafe: "カフェ・よあけ",
@@ -6390,7 +6605,6 @@ const I18N = {
 		qTodo: "まだ",
 		qBonusWhy: "4つ受け取ると受け取れます",
 		qLockWhy: "次の章は、いまの章の「章のごほうび」を受け取ると開きます",
-		withSamples: "（サンプルの人をふくむ）",
 		shopCat_all: "すべて",
 		shopCat_nature: "しぜん",
 		shopCat_furn: "かぐ",
@@ -6403,7 +6617,7 @@ const I18N = {
 		stcloset: "クローゼット",
 		stcoins: "コイン",
 		stpremium: "プレミアム",
-		clLocked: "クローゼットは、ともるのクエスト第1章のごほうびで開きます。",
+		clLocked: "クローゼットは、はじめての集中が終わると開きます。",
 		clHat: "ぼうし",
 		clGlasses: "めがね",
 		clOn: "着ている",
@@ -6450,18 +6664,16 @@ const I18N = {
 		qClaim: "受け取る",
 		qGot: "受け取りずみ",
 		qBonus: "章のごほうび",
-		qBonusCloset: "クローゼットが開く",
 		qSayHi: "はじめまして、ともるだよ。ここに書いてあることを1つずつやってみよう！",
 		qSayLeft: "あと{n}つ！いっしょにがんばろう。",
 		qSayBonus: "全部できたね！下の「章のごほうび」を受け取って。",
 		qSayDone: "この章はおしまい。次の章も見てみよう！",
 		qGotMsg: "ごほうび ✨{n} を受け取りました",
 		qBonusMsg: "章のごほうびを受け取りました！",
-		qClosetOpen: "クローゼットが開きました！マイホームやストアから着替えられます",
 		q1_first: "はじめての集中を終える",
 		q1_home: "マイホームの机に座る",
 		q1_decor: "マイホームにものを1つ置く",
-		q1_exam: "受験日を登録する",
+		q1_exam: "いちばんの目標か受験日を決める",
 		q2_hour: "合計1時間集中する",
 		q2_streak: "2日連続で勉強する",
 		q2_friend: "友だちを1人つくる",
@@ -6495,7 +6707,8 @@ const I18N = {
 		pfIsFriend: "友だち",
 		pfAdd: "友だち申請",
 		pfGift: "灯りを贈る ✨5",
-		pfSampleNote: "サンプルの人には申請や贈り物はできません",
+		pfSampleWhy:
+			"「見本」の人です。人が少ない時間でも、いっしょに勉強している気分になれるように置いています。",
 		gift_got: "{n} さんから灯りが届きました ✨+5",
 		gift_sent: "灯りを贈りました",
 		gift_limit: "この人には今日もう贈りました",
@@ -6543,7 +6756,6 @@ const I18N = {
 		fr_blocked: "ブロックしました",
 		fr_h_invalid: "半角の英小文字・数字・_（アンダーバー）で3〜15文字にしてください",
 		fr_h_taken: "そのユーザー名はもう使われています",
-		travelN: "いま {n}人が集中中",
 		travelT: "{name}を準備しています…",
 		openLocked: "開 {o}・鍵 {l}",
 		quickEnter: "すぐ入る",
@@ -6556,9 +6768,8 @@ const I18N = {
 		allOpen: "すべての建物が開いています",
 		quickSeat: "すぐ座る",
 		enterBtn: "入る",
-		nowStudying: "{n}人が勉強中",
-		roomHint: "床をタップして歩き、空いている椅子をタップすると座れます",
-		townHint: "建物の名前をタップ・ぐっとズームすると自分が見えて歩けます",
+		roomHint: "椅子を{tap}して座ろう",
+		townHint: "建物を{tap}すると入れます",
 		st_lofi: "ローファイ",
 		st_piano: "ピアノ",
 		st_chip: "8ビット",
@@ -6569,17 +6780,17 @@ const I18N = {
 		ccName: "名前（町で表示されます）",
 		ccHair: "髪型",
 		ccHc: "髪の色",
-		ccSkin: "はだの色",
+		ccSkin: "肌の色",
 		ccOk: "この子で町へ",
 		ccBtn: "キャラ",
 		goOut: "外に出る",
 		hairs: "ショート|ボブ|ロング|おだんご",
-		ccTab_name: "なまえ",
-		ccTab_face: "かお",
-		ccTab_skin: "はだ",
-		ccTab_hair: "かみ",
-		ccTab_body: "からだ",
-		ccTab_wear: "ふく",
+		ccTab_name: "名前",
+		ccTab_face: "顔",
+		ccTab_skin: "肌",
+		ccTab_hair: "髪",
+		ccTab_body: "体",
+		ccTab_wear: "服",
 		ccEyeC: "目の色",
 		ccBrow: "まゆ",
 		ccMouth: "口",
@@ -6594,15 +6805,8 @@ const I18N = {
 		ccCol: "色 {n}",
 		ccPick: "じぶんで選ぶ",
 		ccEyes: "目の形",
-		coach1p: "「中央図書館」の名前をクリックして、入ってみよう",
-		coach1t: "「中央図書館」の名前をタップして、入ってみよう",
-		coach2p: "空いている緑の椅子をクリックすると座れます（右上の「すぐ座る」でもOK）",
-		coach2t: "空いている緑の椅子をタップすると座れます（右上の「すぐ座る」でもOK）",
-		coach3p: "時間を決めて「はじめる」を押そう（スペースキーでもOK）",
-		coach3t: "時間を決めて「はじめる」を押そう",
-		coach3s: "「セッションを始める」を押して、集中する時間を決めよう",
 		coachSkip: "とばす",
-		coachDone: "はじめての集中、スタート！",
+		coachDone: "はじめての集中です。",
 		kbdHint: "スペースキーで開始・一時停止／Escで閉じる",
 		ccBottom: "ボトムス",
 		ccShoes: "くつ",
@@ -6679,7 +6883,7 @@ const I18N = {
 		stash: "しまう",
 		cancel: "やめる",
 		done: "とじる",
-		myHint: "ドラッグで移動・「机に座る」で勉強・ものをタップで編集",
+		myHint: "「机に座る」で勉強できます",
 		m_placed: "{n}を置いたよ。いい感じ！",
 		m_noRoom: "そこには置けないみたい。ほかの場所を選んでね",
 		it_sofa: "ソファ",
@@ -6712,7 +6916,7 @@ const I18N = {
 		it_cafe: "カフェ",
 		it_books: "本屋",
 		it_clock: "時計塔",
-		inRoom: "この部屋にいる人（{n}人）",
+		inRoom: "この部屋にいる人",
 		you: "あなた",
 		pfTask: "いまやっていること",
 		pfDream: "夢",
@@ -6722,7 +6926,6 @@ const I18N = {
 		pfHours: "合計時間",
 		pfSess: "回数",
 		pfMember: "利用者",
-		pfSample: "サンプル",
 		pfTab: "別タブ",
 		lbFocus: "{m}分",
 		lbBreak: "休憩中",
@@ -6733,13 +6936,10 @@ const I18N = {
 		cityTrain: "夜行列車ほしぞら号",
 		cityCafe: "カフェ・よあけ",
 		cityTower: "大灯台",
-		cityPeople: "{n}人が勉強中",
 		cityLocked: "第{c}章で開きます",
 		citySoon: "近日オープン",
 		cityTowerSub: "物語を読む",
 		cityHint: "矢印キー・地面タップで歩く／建物にふれると中へ",
-		dreams:
-			"第一志望に合格する|医者になる|英検準1級をとる|看護師になる|留学する|先生になる|宅建に一発合格|エンジニアになる|毎日2時間勉強する|薬剤師になる|弁護士になる|デザイナーになる",
 		color: "服の色",
 		dimL: "集中して60秒さわらないと画面を暗くする（電池の節約）",
 		lowPower: "かるいモード（画質を下げて動きを軽くする）",
@@ -6801,24 +7001,6 @@ const I18N = {
 			"りく",
 			"ひなた",
 			"つむぎ"
-		],
-		tasks: [
-			"英語",
-			"数学",
-			"国語",
-			"物理",
-			"化学",
-			"日本史",
-			"世界史",
-			"生物",
-			"英単語",
-			"過去問",
-			"簿記",
-			"情報",
-			"古文",
-			"地理",
-			"TOEIC",
-			"小論文"
 		]
 	},
 	en: {
@@ -7011,11 +7193,6 @@ const I18N = {
 		ask7: "One week in. How is it going? Feedback takes 30 seconds.",
 		askGo: "Send feedback",
 		askLater: "Later",
-		onbTitle: "First time here?",
-		onb1: "In town, tap the ground to walk. Use the wheel or pinch to see the whole town. Tap a building to go in",
-		onb2: "Inside, walk and tap a free chair (or Quick seat). Once seated you see your desk and the timer appears on the left",
-		onb3: "Use ♪ at the top right to change each building's music. ≡ opens more details",
-		onbOk: "Got it",
 		testTitle: "Helping with the test",
 		anaL: "Send usage data (anonymous)",
 		anaHelp:
@@ -7347,13 +7524,6 @@ const I18N = {
 		ccCol: "Colour {n}",
 		ccPick: "Pick your own",
 		ccEyes: "Eyes",
-		coach1p: "Click “Central Library” to go in",
-		coach1t: "Tap “Central Library” to go in",
-		coach2p: "Click a free green chair to sit (or “Sit now” at the top right)",
-		coach2t: "Tap a free green chair to sit (or “Sit now”)",
-		coach3p: "Pick a time and press “Start” (or Space)",
-		coach3t: "Pick a time and press “Start”",
-		coach3s: "Press “Start a session” and pick how long to focus",
 		coachSkip: "Skip",
 		coachDone: "Your first focus has started!",
 		kbdHint: "Space: start / pause · Esc: close",
@@ -7492,8 +7662,6 @@ const I18N = {
 		citySoon: "Opening soon",
 		cityTowerSub: "Read the story",
 		cityHint: "Arrow keys, WASD or tap the ground to walk · touch a building to go in",
-		dreams:
-			"Get into my first-choice school|Become a doctor|Pass Eiken Pre-1|Become a nurse|Study abroad|Become a teacher|Pass the real-estate exam|Become an engineer|Study 2 hours a day|Become a pharmacist|Become a lawyer|Become a designer",
 		color: "Clothes colour",
 		dimL: "Darken the screen after 60s untouched while focusing (saves battery)",
 		lowPower: "Light mode (lower 3D quality)",
@@ -7556,24 +7724,6 @@ const I18N = {
 			"Riku",
 			"Hina",
 			"Tsumugi"
-		],
-		tasks: [
-			"English",
-			"Math",
-			"Japanese",
-			"Physics",
-			"Chemistry",
-			"Japanese history",
-			"World history",
-			"Biology",
-			"Vocabulary",
-			"Past papers",
-			"Accounting",
-			"Informatics",
-			"Classics",
-			"Geography",
-			"TOEIC",
-			"Essay"
 		]
 	}
 };
@@ -7591,6 +7741,12 @@ const Float = (() => {
 	const run = () => {
 		q = 0;
 		if (!st || !shown(st)) return;
+		Coach.sync();
+		panels();
+		Coach.place();
+		if ([...PANELS, ...SHEETS].some(id => shown($(id)))) Hint.hide();
+	};
+	const panels = () => {
 		const S = st.getBoundingClientRect(),
 			sheet = SHEETS.some(id => shown($(id)));
 		st.classList.toggle("sheet-open", sheet);
@@ -7599,11 +7755,17 @@ const Float = (() => {
 		const above = [...st.querySelectorAll(".hud.tl .chip,.hud.tright,.tools button")]
 				.filter(e => shown(e) && e.offsetParent)
 				.map(box),
-			below = ["menu", "sessBar", "dock", "hint", "myBar"]
+			below = ["menu", "sessBar", "dock", "myBar"]
 				.map($)
 				.filter(e => shown(e) && e.offsetParent)
 				.map(box),
 			placed = [];
+		/* on a phone the coach card needs its line above the sheet */
+		if (Coach.k && PHONE.matches) {
+			const c = box($("coach")),
+				y = Coach.top();
+			above.push({left: S.left, right: S.right, top: y, bottom: y + c.height});
+		}
 		/* a sheet that would reach over the top buttons or the bottom bar gets shorter and scrolls */
 		for (const id of SHEETS) {
 			const e = $(id);
@@ -8220,9 +8382,15 @@ const dayKey = d => {
 	);
 };
 const minsOn = k => sessions.filter(s => dayKey(s.start) === k).reduce((a, s) => a + s.min, 0);
+let closetNew = false;
 const record = o => {
 	sessions.push(o);
 	saveSessions();
+	/* the closet opens with the first finished session */
+	if (!P.closetOpen) {
+		P.closetOpen = closetNew = true;
+		saveP();
+	}
 	Presence.upload?.(o);
 };
 /* anonymous usage events (opt-out in settings); queued locally, sent when online */
@@ -8279,7 +8447,7 @@ const fmt = ms => {
 let toastT = 0,
 	toastHold = false;
 const msg = (k, v) => {
-	$("hint").hidden = true;
+	Hint.hide();
 	const x = t(k, v);
 	$("msg").textContent = x;
 	const el = $("toast");
@@ -8305,7 +8473,8 @@ const msg = (k, v) => {
 };
 const curSubj = () => subjOf($("subj").value) || P.subjects[0] || {id: "", name: "", cat: "other"};
 function start(mk, mv) {
-	if (P.seat < 0 && !(P.mine && P.homeSit) && !autoSeat()) return;
+	if (S.phase !== "idle" || askHold) return;
+	if (!(P.mine && P.homeSit) && (!inRoom() || (P.seat < 0 && !autoSeat()))) return;
 	$("reward").hidden = true;
 	const sj = curSubj();
 	P.curSubj = sj.id;
@@ -8534,6 +8703,11 @@ function rewardWire(el) {
 		el.hidden = true;
 	};
 	$("rwX").onclick = $("rwRest").onclick = shut;
+	if ($("rwExam"))
+		$("rwExam").onclick = () => {
+			shut();
+			ExamAsk.open();
+		};
 	if ($("rwGo"))
 		$("rwGo").onclick = () => {
 			shut();
@@ -8591,8 +8765,23 @@ const subjNameFor = k =>
 		eM2: "数学",
 		eInfo: "情報"
 	})[k];
-function startExam(day, two, short) {
-	if (P.seat < 0 && !autoSeat()) return;
+/* the exam page opens from anywhere: first take a seat that is really there (the desk at home, or a chair in the study room, walking in from the town), then begin */
+async function seatFirst() {
+	if (switching) return false;
+	if (P.mine) {
+		if (!P.homeSit) homeSit(true);
+		return true;
+	}
+	if (P.city) {
+		location.hash = "#room";
+		await switchMap(P.map);
+	}
+	if (P.seat < 0 && !autoSeat()) return false;
+	for (let n = 0; n < 40 && P.seat < 0; n++) await new Promise(r => setTimeout(r, 100));
+	return P.seat >= 0;
+}
+async function startExam(day, two, short) {
+	if (!(await seatFirst())) return;
 	S = {
 		phase: "exam",
 		mode: S.mode,
@@ -8639,8 +8828,8 @@ const ownBlocks = k =>
 		{k: r.s, name: r.s, min: r.min, cat: P.subjects.find(x => x.name === r.s)?.cat || "other"}
 	]);
 const blkName = b => b.name || t(b.k);
-function startOwn(kind) {
-	if (P.seat < 0 && !autoSeat()) return;
+async function startOwn(kind) {
+	if (!(await seatFirst())) return;
 	S = {
 		phase: "exam",
 		mode: S.mode,
@@ -8944,6 +9133,19 @@ function renderTimer() {
 		$("durV").textContent = S.mode ? t("min", {n: target()}) : t("mWatch");
 		$("b-watch").setAttribute("aria-pressed", String(!S.mode));
 		$("gainPv").textContent = S.mode ? t("gainPv", {n: target() + 10}) : t("gainWatch");
+		const T = testOn();
+		$("b-teiki").hidden = P.goal !== "teiki";
+		$("b-teiki").setAttribute("aria-pressed", String(T));
+		$("setup").classList.toggle("test", T);
+		if (T) {
+			const o = ownOf("teiki"),
+				all = ownBlocks("teiki").reduce((a, b) => a + b.min, 0);
+			if (ph === "idle") $("clock").textContent = fmt(all * 60e3);
+			$("b-watch").setAttribute("aria-pressed", "false");
+			$("gainPv").textContent =
+				o.rows.map(r => t("tkRow", {s: r.s, n: r.min})).join("・") +
+				(o.rows.length > 1 ? t("tkBrk", {n: o.brk}) : "");
+		}
 	}
 	$("b-setBack").hidden = ph !== "idle";
 	$("b-start").textContent = P.seat < 0 ? t("startNeedSeat") : t("start");
@@ -8989,8 +9191,22 @@ $("dur").oninput = e => {
 	saveS();
 	renderTimer();
 };
+/* goal 定期テスト: the timetable of the exam page is already chosen in the timer sheet; one tap takes it off or puts it back, and the choice is remembered */
+Object.assign(I18N.ja, {tkRow: "{s}{n}分", tkBrk: "（休けい{n}分）"});
+const testOn = () => P.goal === "teiki" && P.testOn !== false;
+$("b-teiki").onclick = () => {
+	if (S.phase !== "idle") return;
+	P.testOn = !testOn();
+	saveP();
+	renderTimer();
+};
 $("b-watch").onclick = () => {
 	if (S.phase !== "idle") return;
+	if (testOn()) {
+		P.testOn = false;
+		saveP();
+		S.mode = +S.custom || 25;
+	}
 	S.mode = S.mode ? 0 : +S.custom || 25;
 	saveS();
 	renderTimer();
@@ -9024,8 +9240,9 @@ $("subj").onchange = e => {
 	memoHint();
 };
 setTimeout(memoHint, 0);
-$("b-start").onclick = () => {
-	start();
+$("b-start").onclick = async () => {
+	if (S.phase === "idle" && testOn()) await startOwn("teiki");
+	else start();
 	loop();
 	if (S.phase !== "idle") window.setFold?.(true);
 	if (P.seat >= 0 && S.phase === "focus") Map3D.setEye?.(true);
@@ -9486,27 +9703,21 @@ const Presence = {
 		}
 	}
 };
-const SAMPLE_CC = [
-	"JP",
-	"JP",
-	"JP",
-	"JP",
-	"JP",
-	"JP",
-	"JP",
-	"JP",
-	"KR",
-	"TW",
-	"US",
-	"GB",
-	"IN",
-	"BR",
-	"FR",
-	"VN"
-];
 const Ambient = {
 	people: [],
-	/* sample people only keep a room from feeling empty: fewer than before, and each real person replaces two of them */
+	/* sample people only keep a room from feeling empty. They are never counted as people who study (who() keeps the two apart), each real person replaces two of them,
+	   and with 3 other students seated in the room there are none; they come back only when fewer than 2 are left, so a single person leaving does not refill the room */
+	FULL: 3,
+	calm: false,
+	yields() {
+		let n = 0;
+		for (const p of Presence.peers.values()) if (p.seat >= 0) n++;
+		return (this.calm = n >= this.FULL || (this.calm && n >= this.FULL - 1));
+	},
+	/* how many sample people a place shows that I am not in */
+	shown(id, real) {
+		return real >= this.FULL ? 0 : Math.max(0, this.estimate(id) - real * 2);
+	},
 	estimate(id) {
 		const h = new Date().getHours(),
 			n = Math.round(
@@ -9519,9 +9730,10 @@ const Ambient = {
 		return Math.max(Math.round(MAPS[id].cap * 0.12), n);
 	},
 	target() {
-		return Math.max(0, this.estimate(P.map) - Presence.peers.size * 2);
+		return this.yields() ? 0 : Math.max(0, this.estimate(P.map) - Presence.peers.size * 2);
 	},
 	build() {
+		this.calm = false;
 		const day = dayKey(now());
 		this.people = [];
 		for (let i = 0; i < this.target(); i++) this.people.push(this.make(day + ":" + i));
@@ -9531,13 +9743,11 @@ const Ambient = {
 		return {
 			id: "s" + key,
 			ni: r % 16,
-			ti: (r >>> 4) % 16,
 			color: COLORS[(r >>> 8) % COLORS.length],
 			phase: (r >>> 11) % 5 ? "focus" : "break",
 			since: now() - (((r >>> 14) % 45) + 1) * 60e3,
 			pref: (r >>> 20) % 100,
-			solo: (r >>> 27) % 9 === 0,
-			cc: SAMPLE_CC[(r >>> 23) % SAMPLE_CC.length]
+			solo: (r >>> 27) % 9 === 0
 		};
 	},
 	step() {
@@ -9590,11 +9800,12 @@ function seating() {
 					.slice(0, 9)
 			: [];
 	let ni = 0;
+	if (Ambient.yields()) return;
 	for (const [k, p] of Ambient.people.entries()) {
 		if (k < 6 && near.length) {
 			while (ni < near.length && !fits(near[ni], false)) ni++;
 			if (ni < near.length) {
-				take(near[ni++], {...p, solo: false, name: L.names[p.ni], task: L.tasks[p.ti], kind: "sample"});
+				take(near[ni++], {...p, solo: false, name: L.names[p.ni], kind: "sample"});
 				continue;
 			}
 		}
@@ -9604,7 +9815,7 @@ function seating() {
 			s = (s + 37) % SEATS.length;
 			n++;
 		}
-		if (n < 100) take(s, {...p, name: L.names[p.ni], task: L.tasks[p.ti], kind: "sample"});
+		if (n < 100) take(s, {...p, name: L.names[p.ni], kind: "sample"});
 		else {
 			s = p.pref % SEATS.length;
 			n = 0;
@@ -9612,11 +9823,12 @@ function seating() {
 				s = (s + 37) % SEATS.length;
 				n++;
 			}
-			if (n < 100) take(s, {...p, solo: false, name: L.names[p.ni], task: L.tasks[p.ti], kind: "sample"});
+			if (n < 100) take(s, {...p, solo: false, name: L.names[p.ni], kind: "sample"});
 		}
 	}
 }
 function autoSeat() {
+	if (!inRoom()) return false;
 	seating();
 	const free = [...SEATS.keys()].filter(i => fits(i, P.solo));
 	const pool = free.length ? free : [...SEATS.keys()].filter(i => fits(i, false));
@@ -9630,7 +9842,10 @@ function autoSeat() {
 
 /* ================= room panel ================= */
 let sel = P.seat;
+/* a seat exists only in the study room that is on screen. sit(), autoSeat(), start() and goPlace() refuse anything else by themselves, whoever calls them */
+const inRoom = () => !P.city && !P.mine && !switching;
 async function sit(i) {
+	if (!inRoom() || !SEATS[i]) return;
 	seating();
 	if (occ[i] && occ[i].kind !== "me") {
 		msg("m_taken");
@@ -9826,10 +10041,33 @@ function nextUnlock(tot = doneMin()) {
 const photo = id =>
 	`<span class="ph">${id === "my" ? "" : `<img src="places/${id}.webp" alt="" loading="lazy" onerror="this.remove()">`}<span class="em">${PLACE_EM[id] || "🏠"}</span>${isOpen(id) ? "" : `<span class="lk">${ic("lock")}</span>`}</span>`;
 let quickAfter = false;
-const placeN = id =>
-	id === P.map && !P.city && !P.mine
-		? occ.filter(Boolean).length
-		: (Presence.cnt?.[id] || 0) + Ambient.estimate(id);
+/* the people in a place, the real ones and the sample ones apart: {r, s}. Only r may ever be called people who are here */
+const who = id => {
+	if (id === P.map && !P.city && !P.mine) {
+		const all = occ.filter(Boolean),
+			s = all.filter(p => p.kind === "sample").length;
+		return {r: all.length - s, s};
+	}
+	const r = Presence.cnt?.[id] || 0;
+	return {r, s: Ambient.shown(id, r)};
+};
+const whoTown = () => ROOMS.map(who).reduce((a, x) => ({r: a.r + x.r, s: a.s + x.s}), {r: 0, s: 0});
+Object.assign(I18N.ja, {
+	whoReal: "いま{r}人",
+	whoBoth: "いま{r}人・見本{s}人",
+	whoSample: "見本の人 {s}人",
+	whoNone: "いまはだれもいません"
+});
+/* Japanese has no spaces to break at: each part stays whole and the line breaks between the parts */
+const phrases = (s, at = /(?<=、)/) =>
+	s
+		.split(at)
+		.map(x => `<span>${esc(x)}</span>`)
+		.join("");
+/* the mark every sample person carries, wherever a name is shown */
+const smpMark = () => `<span class="smp">${esc(t("sample"))}</span>`;
+const whoText = x => t(x.r ? (x.s ? "whoBoth" : "whoReal") : x.s ? "whoSample" : "whoNone", x);
+const whoLine = x => `<p class="live${x.r ? "" : " none"}">${x.r ? "● " : ""}${esc(whoText(x))}</p>`;
 /* tapping a building (or walking into it) asks first, and plays that building's music */
 function openCard(k) {
 	if (!k) return;
@@ -9847,7 +10085,7 @@ function openCard(k) {
 	if (!isOpen(id)) {
 		const nu = nextUnlock(),
 			pct = nu && nu.id === id ? nu.pct : Math.min(100, (doneMin() / UNLOCK[id]) * 100);
-		c.innerHTML = `<button type="button" class="x" aria-label="閉じる">✕</button>${photo(id)}<h3>${ic("lock", "lk")}${crownOf(id)}${esc(t(MAPS[id].name))}</h3>${PREMIUM_ROOMS.includes(id) ? `<p class="pmtag">${esc(t("pmCard"))}</p>` : ""}<p>${esc(t(MAPS[id].name + "Sub"))}</p><p class="live">● ${esc(t("nowStudying", {n: placeN(id)}))}</p><p style="margin-top:10px;color:var(--ink);font-weight:700">${esc(t("unlockLeft", {left: leftFor(id)}))}</p><div class="ubar"><i style="width:${pct.toFixed(0)}%"></i></div><ul class="unlock-or"><li>${esc(t("unlockInvite", {n: INVITE_OPEN, h: invitedN()}))}</li><li>${esc(t("unlockPrem"))}</li></ul><button type="button" class="btn go" disabled>🔒 ${esc(t("lockedBtn"))}</button>`;
+		c.innerHTML = `<button type="button" class="x" aria-label="閉じる">✕</button>${photo(id)}<h3>${ic("lock", "lk")}${crownOf(id)}${esc(t(MAPS[id].name))}</h3>${PREMIUM_ROOMS.includes(id) ? `<p class="pmtag">${esc(t("pmCard"))}</p>` : ""}<p>${esc(t(MAPS[id].name + "Sub"))}</p>${whoLine(who(id))}<p style="margin-top:10px;color:var(--ink);font-weight:700">${esc(t("unlockLeft", {left: leftFor(id)}))}</p><div class="ubar"><i style="width:${pct.toFixed(0)}%"></i></div><ul class="unlock-or"><li>${esc(t("unlockInvite", {n: INVITE_OPEN, h: invitedN()}))}</li><li>${esc(t("unlockPrem"))}</li></ul><button type="button" class="btn go" disabled>🔒 ${esc(t("lockedBtn"))}</button>`;
 		c.querySelector(".x").onclick = closeCard;
 		return;
 	}
@@ -9855,8 +10093,8 @@ function openCard(k) {
 		const st = Music.station(id);
 		c.innerHTML =
 			`<button type="button" class="x" aria-label="閉じる">✕</button>${photo(id)}<h3>${id === "my" ? "" : crownOf(id)}${esc(t(id === "my" ? "mapMy" : MAPS[id].name))}</h3>${PREMIUM_ROOMS.includes(id) ? `<p class="pmtag">${esc(t("pmCard"))}</p>` : ""}<p>${esc(t(id === "my" ? "myCityCard" : MAPS[id].name + "Sub"))}</p>` +
-			(id === "my" ? "" : `<p class="live">● ${esc(t("nowStudying", {n: placeN(id)}))}</p>`) +
-			`<p style="margin-top:8px">${esc(t("musicHere"))}</p><button type="button" class="mu" title="${esc(t("musicHere"))}">${ic("music")}${esc(st === "off" ? t("musicOff") : t("st_" + st))}</button>${id !== "my" && Presence.online ? roomPicker(id) : ""}<p style="margin-top:10px;color:var(--ink);font-weight:700">${esc(t("enterQ"))}</p>` +
+			(id === "my" ? "" : whoLine(who(id))) +
+			`<p style="margin-top:8px">${esc(t("musicHere"))}</p><button type="button" class="mu" title="${esc(t("musicHere"))}">${ic("music")}${esc(st === "off" ? t("musicOff") : t("st_" + st))}</button>${id !== "my" && Presence.online ? roomPicker(id) : ""}<p class="enterq" style="margin-top:10px;color:var(--ink);font-weight:700">${esc(t("enterQ"))}</p>` +
 			(id === "my"
 				? `<button type="button" class="btn main go">${esc(t("enterBtn"))}</button>`
 				: `<button type="button" class="btn main go">${esc(t("enterBtn"))}</button>`);
@@ -9896,7 +10134,7 @@ function renderPlaces() {
 		[...ROOMS, "my"]
 			.map(id => {
 				const op = isOpen(id);
-				return `<button type="button" class="${op ? "" : "lock"}" data-k="${id === "my" ? "my" : "m:" + id}">${photo(id)}<b>${id === "my" ? "" : crownOf(id)}${esc(t(id === "my" ? "mapMy" : MAPS[id].name))}</b><small>${id === "my" ? esc(t("mapMySub")) : op ? "● " + esc(t("peopleN", {n: placeN(id)})) : "🔒 " + esc(t("leftShort", {left: leftFor(id)}))}</small></button>`;
+				return `<button type="button" class="${op ? "" : "lock"}" data-k="${id === "my" ? "my" : "m:" + id}">${photo(id)}<b>${id === "my" ? "" : crownOf(id)}${esc(t(id === "my" ? "mapMy" : MAPS[id].name))}</b><small>${id === "my" ? esc(t("mapMySub")) : op ? esc(whoText(who(id))) : "🔒 " + esc(t("leftShort", {left: leftFor(id)}))}</small></button>`;
 			})
 			.join("") +
 		"</div>";
@@ -9953,7 +10191,6 @@ const musicNext = () => {
 		});
 	}
 	dr.append(
-		$("onb"),
 		$("ask"),
 		$("cdcard"),
 		$("occ").closest(".card"),
@@ -10454,21 +10691,10 @@ function timerVis() {
 			}, 80);
 	}
 	$("sessBar").hidden = !(seated && S.phase === "idle" && !setupOpen);
-	const n = P.city
-		? ROOMS.reduce((a, id) => a + (Presence.cnt?.[id] || 0) + Ambient.estimate(id), 0)
-		: P.mine
-			? 0
-			: occ.filter(Boolean).length;
+	const w = P.mine ? null : P.city ? whoTown() : who(P.map);
 	$("placeChip").innerHTML =
 		ic(P.mine ? "home" : "places", "pc-ic") +
-		esc(
-			P.city
-				? `${t("mapCity")} · ${t("nowStudying", {n})}`
-				: P.mine
-					? t("mapMy")
-					: `${t(MAP.name)} · ${t("peopleN", {n})}`
-		) +
-		(P.mine ? "" : `<small class="pc-s">${esc(t("sampleIncl"))}</small>`);
+		`<span class="pc-t"><b>${esc(t(P.city ? "mapCity" : P.mine ? "mapMy" : MAP.name))}</b>${w ? `<small>${phrases(whoText(w), /(?<=・)/)}</small>` : ""}</span>`;
 	$("b-back").hidden = !!P.city;
 	$("dock").hidden = $("mini").hidden = !P.city;
 	if (!P.city) $("places").hidden = true;
@@ -10477,21 +10703,16 @@ function renderPanel() {
 	$("seatname").parentElement.hidden = !!(P.city || P.mine);
 	document.querySelector(".legend").hidden = $("list").hidden = !!(P.city || P.mine);
 	if (P.city) {
-		const rows = ROOMS.map(id => [
-				id,
-				id === P.map && P.seat >= 0
-					? occ.filter(Boolean).length
-					: (Presence.cnt?.[id] || 0) + Ambient.estimate(id)
-			]),
-			tot = rows.reduce((a, r) => a + r[1], 0),
-			mx = Math.max(...rows.map(r => r[1]), 1);
+		const rows = ROOMS.map(id => [id, who(id)]),
+			tot = whoTown(),
+			mx = Math.max(...rows.map(r => r[1].r), 1);
 		$("occTitle").textContent = t("townNow");
-		$("occ").textContent = tot;
-		$("occsub").textContent = " " + t("townSub", {n: ROOMS.length}) + t("withSamples");
+		$("occ").textContent = tot.r;
+		$("occsub").textContent = t("occPeople") + (tot.s ? t("occSample", {s: tot.s}) : "");
 		$("zones").innerHTML = rows
 			.map(
-				([id, n]) =>
-					`<div class="zone"><span>${esc(t(MAPS[id].name))}</span><span class="tr"><span class="fl" style="width:${((n / mx) * 100).toFixed(0)}%"></span></span><span class="n">${n}</span></div>`
+				([id, x]) =>
+					`<div class="zone"><span>${esc(t(MAPS[id].name))}</span><span class="tr"><span class="fl" style="width:${((x.r / mx) * 100).toFixed(0)}%"></span></span><span class="n">${x.r}${x.s ? `<small>${esc(t("zoneSample", {s: x.s}))}</small>` : ""}</span></div>`
 			)
 			.join("");
 		timerVis();
@@ -10501,15 +10722,17 @@ function renderPanel() {
 		$("peopleCard").hidden = true;
 		return;
 	}
-	const used = occ.filter(Boolean),
-		f = used.filter(p => p.phase === "focus").length;
+	const used = occ.filter(p => p && p.kind !== "sample"),
+		f = used.filter(p => p.phase === "focus").length,
+		ns = who(P.map).s;
 	$("occ").textContent = used.length;
-	$("occsub").textContent = MAP.sub ? t(MAP.sub, {f}) : t("occSubN", {c: MAP.cap, f});
+	$("occsub").textContent =
+		(MAP.sub ? t(MAP.sub, {f}) : t("occSubN", {c: MAP.cap, f})) + (ns ? t("occSample", {s: ns}) : "");
 	$("occTitle").textContent = MAP.occ ? t(MAP.occ) : t("occNow", {m: t(MAP.name)});
 	$("zones").innerHTML = MAP.zones
 		.map(([z, k]) => {
 			const all = SEATS.filter(s => s.zone === z).length,
-				u = SEATS.reduce((a, s, i) => a + (s.zone === z && occ[i] ? 1 : 0), 0);
+				u = SEATS.reduce((a, s, i) => a + (s.zone === z && occ[i] && occ[i].kind !== "sample" ? 1 : 0), 0);
 			return `<div class="zone"><span>${esc(t(k))}</span><span class="tr"><span class="fl" style="width:${((u / all) * 100).toFixed(0)}%"></span></span><span class="n">${u} / ${all}</span></div>`;
 		})
 		.join("");
@@ -10525,7 +10748,9 @@ function renderPanel() {
 				: `<span class="free">${esc(t("free"))}</span>`
 			: o.kind === "me"
 				? esc(t("mine")) + (P.solo ? ` <span class="solo">${esc(t("soloTag"))}</span>` : "")
-				: `${esc(o.name)}（${esc(o.kind === "tab" ? (Presence.online ? t("member") : t("tab")) : t("sample"))}）・${esc(o.task || "")}・${esc(o.phase === "focus" ? (o.since ? t("focusFor", {m: Math.max(1, Math.floor((now() - o.since) / 60e3))}) : t("phFocus")) : o.phase === "break" ? t("onBreak") : t("idle"))}${o.solo ? ` <span class="solo">${esc(t("soloTag"))}</span>` : ""}`;
+				: o.kind === "sample"
+					? `${esc(o.name)} ${smpMark()}`
+					: `${esc(o.name)}（${esc(o.kind === "tab" ? (Presence.online ? t("member") : t("tab")) : t("sample"))}）・${esc(o.task || "")}・${esc(o.phase === "focus" ? (o.since ? t("focusFor", {m: Math.max(1, Math.floor((now() - o.since) / 60e3))}) : t("phFocus")) : o.phase === "break" ? t("onBreak") : t("idle"))}${o.solo ? ` <span class="solo">${esc(t("soloTag"))}</span>` : ""}`;
 	}
 	$("b-sit").hidden = !(sel >= 0 && !o && !blocked.has(sel));
 	$("b-auto").hidden = P.seat >= 0;
@@ -10645,11 +10870,29 @@ function renderAkari() {
 	const el = $("akari");
 	if (el) el.innerHTML = `${ic("spark", "sp-c cur")}<b>${MC.akari.toLocaleString()}</b> ${esc(t("akari"))}`;
 	const w = $("wallet");
-	if (w)
-		w.dataset.ok ||
-			((w.innerHTML = `<span title="${esc(t("streak"))}">${ic("flame", "fl-c")}<b class="n" id="wSt"></b></span><span title="${esc(t("akari"))}">${ic("spark", "sp-c")}<b class="n" id="wAk"></b></span><span title="${esc(t("coins"))}">${ic("coin", "co-c")}<b class="n" id="wCo"></b></span>`),
-			(w.dataset.ok = 1));
-	rollTo($("wSt"), myStats().streak);
+	if (!w.dataset.ok) {
+		w.innerHTML = [
+			["streak", "flame", "fl-c", "wSt"],
+			["akari", "spark", "sp-c", "wAk"],
+			["coins", "coin", "co-c", "wCo"]
+		]
+			.map(
+				([k, i, c, id]) =>
+					`<span title="${esc(t(k))}">${ic(i, c)}<span class="vh">${esc(t(k))}</span><b class="n" id="${id}"></b></span>`
+			)
+			.join("");
+		w.dataset.ok = 1;
+	}
+	/* a counter appears when it means something: the streak with the first session, あかり with the first reward or the first look into the store, coins with the first coin */
+	const st = myStats().streak,
+		show = {wSt: st > 0, wAk: sessions.length > 0 || !!P.akSeen, wCo: (MC.coins || 0) > 0 || !!P.coSeen};
+	if (MC.coins > 0 && !P.coSeen) {
+		P.coSeen = true;
+		saveP();
+	}
+	for (const k in show) $(k).parentElement.hidden = !show[k];
+	w.hidden = !Object.values(show).some(Boolean);
+	rollTo($("wSt"), st);
 	rollTo($("wAk"), MC.akari);
 	rollTo($("wCo"), MC.coins || 0);
 }
@@ -10764,6 +11007,11 @@ function renderShopGrid() {
 }
 function openShop() {
 	const d = $("shop");
+	if (!P.akSeen) {
+		P.akSeen = true;
+		saveP();
+		renderAkari();
+	}
 	renderStore();
 	renderShopGrid();
 	d.showModal();
@@ -11007,6 +11255,13 @@ $("b-chat").onclick = () => {
 };
 /* speaker: pick the music for the place you are in and mix rain / cafe sounds. Its look (P.spk) will come from a gacha later */
 const SPEAKERS = {basic: {icon: "speaker"}};
+/* the first time the speaker is opened it asks which sound to study with; nothing plays until one is chosen */
+Object.assign(I18N.ja, {vibeQ: "勉強するときの音は、どれにしますか？"});
+const VIBES = ["none", "rain", "cafe", "fire", "waves"];
+if (P.vibeAsked === undefined) {
+	P.vibeAsked = !!P.avatar;
+	saveP();
+}
 const Speaker = {
 	open: false,
 	show() {
@@ -11030,11 +11285,13 @@ const Speaker = {
 		const id = Music.here(),
 			cur = Music.station(id),
 			A = P.amb || {},
+			amb = ["rain", "cafe", ...Object.keys(A).filter(k => A[k] > 0 && k !== "rain" && k !== "cafe")],
 			place = id === "town" ? t("mapCity") : id === "my" ? t("mapMy") : t(MAPS[id].name);
 		$("spkP").innerHTML =
 			`<div class="ch-h"><b id="spkH">${ic("speaker", "sp-ic")}${esc(t("spkTitle"))}</b><button type="button" class="x" data-sp="close" aria-label="閉じる">✕</button></div>
+      ${P.vibeAsked ? "" : `<div class="sp-q"><p class="sp-l">${esc(t("vibeQ"))}</p><div class="sp-st">${VIBES.map(v => `<button type="button" data-vibe="${v}">${esc(t(v === "none" ? "vibe_none" : "mix_" + v))}</button>`).join("")}</div></div>`}
       <p class="sp-l">${esc(t("spkSong", {p: place}))}</p><div class="sp-st">${Music.ST.map(k => `<button type="button" data-st="${k}" aria-pressed="${k === cur}">${k === cur ? '<i class="eq" aria-hidden="true"><b></b><b></b><b></b></i>' : ""}${esc(k === "off" ? t("musicOff") : t("st_" + k))}</button>`).join("")}</div>
-      <p class="sp-l">${esc(t("spkAmb"))}</p>${["rain", "cafe"].map(k => `<label class="mix-r"><span>${esc(t("mix_" + k))}</span><input type="range" min="0" max="100" step="5" value="${Math.round((A[k] || 0) * 100)}" data-amb="${k}" aria-label="${esc(t("mix_" + k))}"></label>`).join("")}
+      <p class="sp-l">${esc(t("spkAmb"))}</p>${amb.map(k => `<label class="mix-r"><span>${esc(t("mix_" + k))}</span><input type="range" min="0" max="100" step="5" value="${Math.round((A[k] || 0) * 100)}" data-amb="${k}" aria-label="${esc(t("mix_" + k))}"></label>`).join("")}
       <p class="sp-n">${esc(t("spkSkinSoon"))}</p>`;
 	}
 };
@@ -11043,7 +11300,14 @@ $("spkP").addEventListener("click", e => {
 	const b = e.target.closest("button");
 	if (!b) return;
 	if (b.dataset.sp === "close") Speaker.close();
-	else if (b.dataset.st) {
+	else if (b.dataset.vibe) {
+		P.vibeAsked = true;
+		P.amb = b.dataset.vibe === "none" ? {} : {[b.dataset.vibe]: 0.5};
+		saveP();
+		Music.amb();
+		renderMix?.();
+		Speaker.render();
+	} else if (b.dataset.st) {
 		Music.set(Music.here(), b.dataset.st);
 		Speaker.render();
 	}
@@ -11131,12 +11395,20 @@ const Friends = {
 					MC.akari += 30;
 					saveMC();
 					renderAkari();
-					this.offer(inv);
+					this.offerH = inv;
 				}
+				if (r === "ok" || r === "already") store.set("inviter", {h: inv, at: Date.now()});
 			}
 			await this.refresh();
+			this.invited1();
 			Groups.invite();
 			setInterval(() => this.refresh(), 45e3);
+			/* while the inviting friend has not answered yet, look a little more often (10 minutes at most) */
+			const fast = setInterval(() => {
+				const w = store.get("inviter", null);
+				if (!w || Date.now() - w.at > 6e5) clearInterval(fast);
+				else if (!document.hidden) this.refresh();
+			}, 12e3);
 		} catch (e) {
 			console.warn("friends unavailable", e);
 		}
@@ -11161,6 +11433,65 @@ const Friends = {
 			else this.render();
 		}
 		changed();
+		this.invited1();
+	},
+	/* the name and colour chosen in the character card, for friends who already see this student */
+	hello() {
+		if (this.ready)
+			this.rpc("my_profile", {p_name: P.nick, p_color: P.color, p_country: MY_CC}).then(
+				() => {},
+				() => {}
+			);
+	},
+	offerH: "",
+	/* who came through a friend's link: first the friend request, and as soon as that friend is sitting somewhere the way there, in the same room */
+	invited1() {
+		if (
+			!P.avatar ||
+			switching ||
+			!$("travel").hidden ||
+			$("loading") ||
+			S.phase !== "idle" ||
+			!P.city ||
+			document.querySelector("dialog[open]") ||
+			["bcard", "places", "friends", "drawer", "reward"].some(id => !$(id).hidden)
+		)
+			return;
+		if (this.offerH) {
+			const h = this.offerH;
+			this.offerH = "";
+			this.offer(h);
+			return;
+		}
+		const w = store.get("inviter", null);
+		if (!w) return;
+		if (Date.now() - w.at > 864e5) {
+			store.set("inviter", null);
+			return;
+		}
+		const f = this.list.find(x => x.handle === w.h && x.state === "friend" && x.map_id);
+		if (!f || !MAPS[f.map_id] || !isOpen(f.map_id)) return;
+		store.set("inviter", null);
+		const c = $("bcard");
+		c.className = "bcard mid";
+		c.hidden = false;
+		c.dataset.k = "";
+		c.innerHTML = `<button type="button" class="x" aria-label="閉じる">✕</button><div class="em">👥</div><h3>${esc(t("frHere", {h: "@" + f.handle, p: t(MAPS[f.map_id].name)}))}</h3><button type="button" class="btn main go">${esc(t("frHereGo"))}</button>`;
+		c.querySelector(".x").onclick = closeCard;
+		c.querySelector(".go").onclick = () => {
+			c.hidden = true;
+			this.goTo(f.map_id, f.room_id);
+		};
+	},
+	/* to a friend's place, into the same room number when it is known */
+	goTo(map, room) {
+		const n = +(String(room || "").startsWith(map + "-") ? String(room).split("-")[1] : 0);
+		if (n > 0) {
+			P.roomPick = {...(P.roomPick || {}), [map]: n};
+			saveP();
+		}
+		quickAfter = false;
+		switchMap(map);
 	},
 	offer(h) {
 		const c = $("bcard");
@@ -11271,7 +11602,7 @@ const Friends = {
 							row(
 								f,
 								(f.map_id && MAPS[f.map_id]
-									? `<button type="button" class="sb main" data-a="go" data-m="${esc(f.map_id)}">${esc(t("frGo"))}</button>`
+									? `<button type="button" class="sb main" data-a="go" data-m="${esc(f.map_id)}" data-r="${esc(f.room_id || "")}">${esc(t("frGo"))}</button>`
 									: "") +
 									`<button type="button" class="tiny" data-a="rm" data-h="${esc(f.handle)}">${esc(t("frRemove"))}</button><button type="button" class="tiny" data-a="block" data-h="${esc(f.handle)}">${esc(t("frBlock"))}</button>`
 							)
@@ -11416,11 +11747,14 @@ const Friends = {
 		}
 		if (a === "go") {
 			$("friends").hidden = true;
-			quickAfter = false;
-			switchMap(b.dataset.m);
+			this.goTo(b.dataset.m, b.dataset.r);
 		}
 	}
 };
+Object.assign(I18N.ja, {
+	frHere: "{h} さんは、いま {p}にいます",
+	frHereGo: "いっしょに勉強する"
+});
 /* ---------- groups (schema10.sql): make one, invite with a 6-letter code, plan study times together ---------- */
 const G_PURP = ["exam", "test", "license", "reading", "other"];
 const Groups = {
@@ -11849,6 +12183,85 @@ $("friends").addEventListener("click", e => {
 	const b = e.target.closest("button[data-a]");
 	if (b) Friends.act(b);
 });
+/* links are often opened inside another app (LINE, Instagram, X …). There the page cannot be put on the home screen and its records live apart from Safari or Chrome */
+Object.assign(I18N.ja, {
+	iaTitle: "{b}で開くのがおすすめです",
+	iaText: "{b}で開くと、記録が消えにくく、ホーム画面にも置けます。",
+	iaOpen: "{b}で開く",
+	iaCopy: "リンクをコピー",
+	iaStay: "このまま使う",
+	iaCopied: "コピーしました。{b}を開いて、アドレスのところに貼りつけてください。",
+	iaHand: "下のリンクを長押ししてコピーし、{b}で開いてください。"
+});
+const InApp = {
+	kind: (ua => {
+		const k = [
+			["line", /\bLine\//],
+			["instagram", /Instagram|Barcelona/],
+			["facebook", /FBAN|FBAV|FB_IAB|FB4A/],
+			["x", /Twitter/],
+			["tiktok", /TikTok|musical_ly|BytedanceWebview/i],
+			["yahoo", /YJApp|jp\.co\.yahoo/i],
+			["other", /MicroMessenger|KAKAOTALK|Snapchat|Discord|; wv\)/]
+		].find(([, re]) => re.test(ua));
+		return k ? k[0] : "";
+	})(navigator.userAgent),
+	browser: /iPhone|iPad|iPod/.test(navigator.userAgent) ? "Safari" : "Chrome",
+	/* the address for the real browser; an invitation goes along */
+	url(x) {
+		const q = new URLSearchParams(x),
+			f = store.get("invite", ""),
+			g = store.get("ginvite", "");
+		if (f) q.set("f", f);
+		if (g) q.set("g", g);
+		return location.origin + location.pathname + (q.size ? "?" + q : "");
+	},
+	/* before the character card, once per browser; false when there is nothing to say */
+	ask(then) {
+		if (!this.kind || store.get("inapp", 0)) return false;
+		store.set("inapp", 1);
+		const d = $("inapp"),
+			b = {b: this.browser},
+			line = this.kind === "line";
+		$("inappT").textContent = t("iaTitle", b);
+		$("inappP").textContent = t("iaText", b);
+		$("inappMsg").textContent = "";
+		$("inappUrl").hidden = true;
+		const copy = async () => {
+			const u = this.url();
+			let ok = false;
+			try {
+				await navigator.clipboard.writeText(u);
+				ok = true;
+			} catch (e) {
+				const i = $("inappUrl");
+				i.value = u;
+				i.hidden = false;
+				i.focus();
+				i.select();
+				try {
+					ok = document.execCommand("copy");
+				} catch (x) {}
+				i.hidden = ok;
+			}
+			$("inappMsg").textContent = t(ok ? "iaCopied" : "iaHand", b);
+		};
+		$("inappGo").textContent = t(line ? "iaOpen" : "iaCopy", b);
+		$("inappGo").onclick = line ? () => (location.href = this.url({openExternalBrowser: "1"})) : copy;
+		$("inappCopy").hidden = !line;
+		$("inappCopy").onclick = copy;
+		$("inappStay").onclick = () => d.close();
+		d.addEventListener("close", then, {once: true});
+		d.showModal();
+		$("inappT").focus();
+		return true;
+	}
+};
+if (new URLSearchParams(location.search).has("openExternalBrowser")) {
+	const u = new URL(location.href);
+	u.searchParams.delete("openExternalBrowser");
+	history.replaceState(null, "", u.pathname + u.search + u.hash);
+}
 {
 	const g = new URLSearchParams(location.search).get("g");
 	if (g && /^[A-Za-z2-9]{6}$/.test(g)) {
@@ -11996,7 +12409,7 @@ function openStore(tab) {
 	storeTab = tab || "shop";
 	openShop();
 }
-/* the closet: hats and glasses, bought with lights or coins, opened by quest chapter 1 */
+/* the closet: hats and glasses, bought with lights or coins, opened by the first finished session */
 const WEAR = {
 	hat: [
 		["", "wNone", 0, ""],
@@ -12135,7 +12548,7 @@ function renderStore() {
 		`<span class="wal ak">${ic("spark", "sp-c cur")}<b>${MC.akari.toLocaleString()}</b></span><span class="wal co">${ic("coin", "co-c cur")}<b>${(MC.coins || 0).toLocaleString()}</b><button type="button" class="plus" data-st="coins" aria-label="${esc(t("stcoins"))}">＋</button></span>`;
 	if (storeTab === "closet") {
 		if (!P.closetOpen) {
-			o.innerHTML = `<p class="note">${esc(t("clLocked"))}</p><button type="button" class="btn main" data-go="quests">📜 ${esc(t("mnQuest"))}</button>`;
+			o.innerHTML = `<p class="note">${esc(t("clLocked"))}</p><button type="button" class="btn main" data-go="timer">${esc(t("clStart"))}</button>`;
 			return;
 		}
 		/* Notion §6 closet: 3D preview, categories, owned / not yet, try-on, colours, reset, save my looks */
@@ -12492,7 +12905,7 @@ $("tabOther").addEventListener("click", e => {
 	const g = e.target.closest("[data-go]");
 	if (g) {
 		$("shop").close();
-		openQuests();
+		$("m-timer").click();
 		return;
 	}
 	const sk = e.target.closest("[data-skin]");
@@ -12596,12 +13009,12 @@ const Quests = {
 		{
 			id: 1,
 			name: "qc1",
-			bonus: {akari: 30, closet: 1},
+			bonus: {akari: 40},
 			qs: [
 				{id: "first", text: "q1_first", goal: 1, get: () => sessions.length, akari: 20},
 				{id: "home", text: "q1_home", goal: 1, get: () => (P.qHomeSat ? 1 : 0), akari: 15},
 				{id: "decor", text: "q1_decor", goal: 1, get: () => MC.items.length, akari: 20},
-				{id: "exam", text: "q1_exam", goal: 1, get: () => P.exams.length, akari: 20}
+				{id: "exam", text: "q1_exam", goal: 1, get: () => (P.exams.length || P.goal ? 1 : 0), akari: 20}
 			]
 		},
 		{
@@ -12701,7 +13114,7 @@ const Quests = {
           <span class="qbar"><span class="fill" style="width:${((v / q.goal) * 100).toFixed(0)}%"></span></span></div>`;
 				})
 				.join("") +
-			`<div class="qbonus"><span>${ic("spark", "sp-c cur")} ${esc(t("qBonus"))}：${c.bonus.akari ? ic("spark", "sp-c cur") + c.bonus.akari : ""}${c.bonus.coins ? " " + ic("coin", "co-c cur") + c.bonus.coins : ""}${c.bonus.closet ? " ・" + esc(t("qBonusCloset")) : ""}</span>${st.qb[c.id] ? `<span class="done">✓ ${esc(t("qGot"))}</span>` : all ? `<button type="button" data-bonus="1">${esc(t("qClaim"))}</button>` : `<span class="todo">${esc(t("qBonusWhy"))}</span>`}</div>`;
+			`<div class="qbonus"><span>${ic("spark", "sp-c cur")} ${esc(t("qBonus"))}：${c.bonus.akari ? ic("spark", "sp-c cur") + c.bonus.akari : ""}${c.bonus.coins ? " " + ic("coin", "co-c cur") + c.bonus.coins : ""}</span>${st.qb[c.id] ? `<span class="done">✓ ${esc(t("qGot"))}</span>` : all ? `<button type="button" data-bonus="1">${esc(t("qClaim"))}</button>` : `<span class="todo">${esc(t("qBonusWhy"))}</span>`}</div>`;
 	},
 	claim(id) {
 		const c = this.CH.find(x => x.id === this.view),
@@ -12722,11 +13135,10 @@ const Quests = {
 		P.qb[c.id] = true;
 		MC.akari += c.bonus.akari || 0;
 		MC.coins = (MC.coins || 0) + (c.bonus.coins || 0);
-		if (c.bonus.closet) P.closetOpen = true;
 		saveMC();
 		saveP();
 		renderAkari();
-		msg(c.bonus.closet ? "qClosetOpen" : "qBonusMsg");
+		msg("qBonusMsg");
 		this.render();
 		updateMenu();
 	}
@@ -12829,6 +13241,28 @@ $("cal").addEventListener("click", e => {
 	if (e.target.closest(".close") || e.target === $("cal")) $("cal").close();
 });
 /* reward card after a focus session */
+Object.assign(I18N.ja, {
+	rwAkari: "あかりは、マイホームの家具や服と交換できます。",
+	rwCloset: "クローゼットが開きました。服を着がえられます。",
+	rwExam: "受験日と科目を入れる",
+	clStart: "タイマーを開く",
+	edTitle: "受験の準備",
+	edWhich: "どちらの受験ですか？",
+	edSubj: "科目を、えらんだ受験にあわせて足します。",
+	edName: "学校・試験の名前（なくても大丈夫）",
+	edDate: "試験の日",
+	edGo: "受験日を入れる",
+	edNeed: "どちらの受験か、えらんでください。",
+	edNeedDate: "試験の日を入れてください。決まっていなければ、だいたいの日で大丈夫です。",
+	edDone: "受験日と科目を入れました"
+});
+if (sessions.length) {
+	/* saved data from before: the closet and the explanation of あかり are not news any more */
+	if (!P.closetOpen || !P.akTold) {
+		P.closetOpen = P.akTold = true;
+		saveP();
+	}
+}
 function showReward(m, gain, sn, note) {
 	const el = $("reward"),
 		tot = doneMin(),
@@ -12844,8 +13278,20 @@ function showReward(m, gain, sn, note) {
 	const nx = nu
 		? `<div class="rn"><p>${esc(t("nextPlace"))}：${PLACE_EM[nu.id]} ${esc(t(MAPS[nu.id].name))}<span>${esc(t("leftShort", {left: hmFmt(nu.left)}))}</span></p><div class="ubar"><i style="width:${nu.pct.toFixed(0)}%"></i></div></div>`
 		: `<p class="ru">${esc(t("allOpen"))}</p>`;
+	/* the first reward says what あかり are for and what has opened; the exam date is offered to whoever chose 受験 and has none yet, on three cards at most */
+	const first = !P.akTold,
+		ask = P.goal === "juken" && !P.exams.length && (P.examAsk || 0) < 3;
+	const news =
+		(first ? `<p class="rwhy">${esc(t("rwAkari"))}</p>` : "") +
+		(closetNew ? `<p class="rwhy">${esc(t("rwCloset"))}</p>` : "");
+	closetNew = false;
+	if (first || ask) {
+		P.akTold = true;
+		if (ask) P.examAsk = (P.examAsk || 0) + 1;
+		saveP();
+	}
 	el.classList.remove("next");
-	el.innerHTML = `<button type="button" class="x" id="rwX" aria-label="${esc(t("done"))}">✕</button><div class="rglow" aria-hidden="true"><img class="rfx-rays" src="assets/ui/fx/rays.webp" alt=""><img class="rfx-conf" src="assets/ui/fx/confetti.webp" alt=""><img class="rfx-sp" src="assets/ui/fx/sparkles.webp" alt=""></div><p class="rt">${esc(t("rwTitle"))}</p><p class="rm"><b>${m}</b> ${esc(t("rwMin"))}</p>${sn ? `<p class="rs">${esc(sn)}</p>` : ""}${note ? `<p class="rwhy">${esc(note)}</p>` : ""}<p class="rg">${ic("spark", "sp-c cur")} +${gain} <span>${esc(t("akari"))}</span></p>${lastBoost ? `<p class="ru">👥 ${esc(t("frBoost", {n: lastBoost}))}</p>` : ""}${unl}${nx}${nextSkinHtml()}<div class="racts"><button type="button" class="btn main" id="rwAgain">${esc(t("rwAgain"))}</button><button type="button" class="btn" id="rwRest">${esc(t(S.phase === "break" ? "rwRest" : "done"))}</button></div><button type="button" class="rlink" id="rwGo">${esc(t("rwGo"))}</button>`;
+	el.innerHTML = `<button type="button" class="x" id="rwX" aria-label="${esc(t("done"))}">✕</button><div class="rglow" aria-hidden="true"><img class="rfx-rays" src="assets/ui/fx/rays.webp" alt=""><img class="rfx-conf" src="assets/ui/fx/confetti.webp" alt=""><img class="rfx-sp" src="assets/ui/fx/sparkles.webp" alt=""></div><p class="rt">${esc(t("rwTitle"))}</p><p class="rm"><b>${m}</b> ${esc(t("rwMin"))}</p>${sn ? `<p class="rs">${esc(sn)}</p>` : ""}${note ? `<p class="rwhy">${esc(note)}</p>` : ""}<p class="rg">${ic("spark", "sp-c cur")} +${gain} <span>${esc(t("akari"))}</span></p>${news}${lastBoost ? `<p class="ru">👥 ${esc(t("frBoost", {n: lastBoost}))}</p>` : ""}${unl}${nx}${first ? "" : nextSkinHtml()}<div class="racts"><button type="button" class="btn main" id="rwAgain">${esc(t("rwAgain"))}</button><button type="button" class="btn" id="rwRest">${esc(t(S.phase === "break" ? "rwRest" : "done"))}</button></div>${ask ? `<button type="button" class="rlink" id="rwExam">${esc(t("rwExam"))}</button>` : `<button type="button" class="rlink" id="rwGo">${esc(t("rwGo"))}</button>`}`;
 	/* the card stays until the student closes it (✕, the second button, Esc) or starts the next session */
 	el.hidden = false;
 	rewardWire(el);
@@ -12882,14 +13328,6 @@ function myStats() {
 	}
 	return {streak: n, hours: Math.round(totalMin() / 6) / 10, sess: sessions.length};
 }
-const sampleStats = p => {
-	const r = hash(p.id);
-	return {streak: (r % 60) + 1, hours: ((r >>> 6) % 400) + 5, sess: ((r >>> 15) % 300) + 10};
-};
-const sampleDream = p => {
-	const r = hash(p.id + "d");
-	return r % 5 === 0 ? "" : t("dreams").split("|")[(r >>> 3) % 12];
-};
 const tagTime = p =>
 	p.phase === "focus" && p.since
 		? (m =>
@@ -12913,28 +13351,20 @@ function renderProf() {
 		el.hidden = true;
 		return;
 	}
+	/* a sample person: who it is not, and why it is here. No numbers, no buttons that cannot work */
+	if (p.kind === "sample") {
+		el.innerHTML = `<button class="x" type="button" aria-label="${esc(t("bookEnd"))}">✕</button><div class="who"><span class="av" style="background:${esc(p.color || "#888")}"></span><div><b>${esc(p.name)}</b> ${smpMark()}</div></div><p class="pnote">${esc(t("pfSampleWhy"))}</p>`;
+		el.hidden = false;
+		return;
+	}
 	const me = p.kind === "me",
-		st = me
-			? myStats()
-			: p.kind === "sample"
-				? sampleStats(p)
-				: {streak: p.streak, hours: p.hours, sess: p.nsess};
-	const dream = me ? P.dream || "" : p.kind === "sample" ? sampleDream(p) : p.dream || "";
-	const badge = me
-		? t("you")
-		: p.kind === "sample"
-			? t("pfSample")
-			: Presence.online
-				? t("pfMember")
-				: t("pfTab");
+		st = me ? myStats() : {streak: p.streak, hours: p.hours, sess: p.nsess};
+	const dream = (me ? P.dream : p.dream) || "";
+	const badge = me ? t("you") : Presence.online ? t("pfMember") : t("pfTab");
 	const v = x => (x == null || x === "" ? "—" : esc(String(x)));
 	const real = p.kind === "tab" && Presence.online,
 		h = me ? Friends.handle : real ? Friends.handleOf(p.id) : "";
-	const mu = me
-		? Music.station(Music.here())
-		: p.kind === "sample"
-			? ["lofi", "piano", "chip", "rain"][hash(p.id) % 4]
-			: p.music || "";
+	const mu = me ? Music.station(Music.here()) : p.music || "";
 	const fst =
 		real && Friends.ready
 			? Friends.ids.has(p.id)
@@ -12946,13 +13376,11 @@ function renderProf() {
 	const acts =
 		real && Friends.ready
 			? `<div class="pacts">${fst === "friend" ? `<span class="pill2">👥 ${esc(t("pfIsFriend"))}</span>` : fst === "pending" ? `<span class="pill2">${esc(t("frSent"))}</span>` : h ? `<button type="button" class="sb2" data-pa="add" data-h="${esc(h)}">👥 ${esc(t("pfAdd"))}</button>` : ""}<button type="button" class="sb2 gift" data-pa="gift" data-u="${esc(p.id)}">🎁 ${esc(t("pfGift"))}</button></div>`
-			: p.kind === "sample"
-				? `<p class="pnote">${esc(t("pfSampleNote"))}</p>`
-				: "";
+			: "";
 	el.innerHTML = `<button class="x" type="button" aria-label="${esc(t("bookEnd"))}">✕</button><div class="who"><span class="av" style="background:${esc(p.color || "#888")}"></span><div><b>${esc(p.name)}${flagOf(me ? MY_CC : p.cc) ? " " + flagOf(me ? MY_CC : p.cc) : ""}</b><small>${h ? "@" + esc(h) + " · " : ""}${esc(badge)} · ${esc(statusOf(p))}${p.solo ? " · " + esc(t("lbSolo")) : ""}</small></div></div>
     <div class="box"><p>${esc(t("pfTask"))}</p><div>${v(p.task)}</div></div>
     <div class="box"><p>${esc(t("pfMusic"))}</p><div>${mu && mu !== "off" ? "♪ " + esc(t("st_" + mu)) : esc(t("musicOff"))}</div></div>
-    <div class="box dream"><p>${esc(t("pfDream"))}</p><div>${dream ? esc(quote(dream)) : esc(me ? t("pfMyDream") : t("pfNoDream"))}</div></div>
+    ${me && P.goal ? `<div class="box"><p>${esc(t("ccGoal"))}</p><div>${esc(t("goal_" + P.goal))}</div></div>` : ""}<div class="box dream"><p>${esc(t("pfDream"))}</p><div>${dream ? esc(quote(dream)) : esc(me ? t("pfMyDream") : t("pfNoDream"))}</div></div>
     <div class="stats"><div><b>${v(st.streak)}</b><span>${esc(t("pfStreak"))}</span></div><div><b>${v(st.hours)}${st.hours != null ? esc(t("unitH")) : ""}</b><span>${esc(t("pfHours"))}</span></div><div><b>${v(st.sess)}</b><span>${esc(t("pfSess"))}</span></div></div>${acts}`;
 	el.hidden = false;
 }
@@ -12975,12 +13403,12 @@ function renderPeople() {
 		.map((p, i) => p && {p, i})
 		.filter(Boolean)
 		.sort((a, b) => ({me: 0, tab: 1, sample: 2})[a.p.kind] - {me: 0, tab: 1, sample: 2}[b.p.kind]);
-	const nReal = list.filter(x => x.p.kind !== "sample").length;
-	$("peopleT").textContent = t("inRoom", {n: list.length}) + " " + t("realOf", {n: nReal});
+	$("peopleT").textContent = t("inRoom") + "　" + whoText(who(P.map));
 	$("people").innerHTML = list
-		.map(
-			({p, i}) =>
-				`<button type="button" data-s="${i}" aria-pressed="${sel === i}"><i style="background:${esc(p.color || "#888")}"></i><span><b>${esc(p.kind === "me" ? p.name + "（" + t("you") + "）" : p.name)}${p.kind === "tab" ? ' <span class="live">● ' + esc(t("liveTag")) + "</span>" : ""}</b><small>${esc(p.task || "—")}</small></span><em>${esc(p.solo ? t("lbSolo") : statusOf(p))}</em></button>`
+		.map(({p, i}) =>
+			p.kind === "sample"
+				? `<button type="button" data-s="${i}" aria-pressed="${sel === i}"><i style="background:${esc(p.color || "#888")}"></i><span><b>${esc(p.name)}</b></span><em>${smpMark()}</em></button>`
+				: `<button type="button" data-s="${i}" aria-pressed="${sel === i}"><i style="background:${esc(p.color || "#888")}"></i><span><b>${esc(p.kind === "me" ? p.name + "（" + t("you") + "）" : p.name)}${p.kind === "tab" ? ' <span class="live">● ' + esc(t("liveTag")) + "</span>" : ""}</b><small>${esc(p.task || "—")}</small></span><em>${esc(p.solo ? t("lbSolo") : statusOf(p))}</em></button>`
 		)
 		.join("");
 }
@@ -13108,8 +13536,8 @@ const Travel = (() => {
 	return {
 		start(id) {
 			el = $("travel");
-			const n = ROOMS.reduce((a, r) => a + placeN(r), 0) + Presence.peers.size;
-			$("travelN").textContent = t("travelN", {n: n.toLocaleString()});
+			const n = whoTown().r;
+			$("travelN").textContent = n > 1 ? t("whoReal", {r: n}) : "";
 			$("travelT").textContent = t("travelT", {name: t(MAPS[id].name)});
 			el.classList.remove("out");
 			el.hidden = false;
@@ -13275,8 +13703,19 @@ async function rebuild3D() {
 	changed();
 	await build3D();
 }
+Object.assign(I18N.ja, {m_homeBusy: "集中しているあいだは、マイホームに行けません。"});
 async function goPlace(k) {
-	if ((k === "city" ? P.city : P.mine) || switching) return;
+	if ((k !== "city" && k !== "my") || (k === "city" ? P.city : P.mine) || switching) return;
+	/* a session belongs to its seat: it never goes along to My Home, and nobody holds a seat from there */
+	if (k === "my" && ["focus", "paused", "exam"].includes(S.phase)) {
+		msg("m_homeBusy");
+		return;
+	}
+	if (k === "my" && P.seat >= 0) {
+		P.seat = -1;
+		P.solo = false;
+		Presence.leave();
+	}
 	if (P.homeSit && k !== "my") homeSit(false);
 	switching = true;
 	try {
@@ -15740,8 +16179,6 @@ async function build3D() {
 			cb.hidden = !eyeOn;
 			if (eyeOn) cb.innerHTML = ic("camera") + esc(t("cam_" + cam));
 		}
-		$("hint").textContent = t(CITY ? "townHint" : MY ? "myHint" : "roomHint");
-		$("hint").hidden = eyeOn;
 		request();
 	};
 	/* finishing touches: soft shadows from the sun only for furniture and people, bloom around the lights */
@@ -15817,11 +16254,6 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 					? [{key: "me", x: W.x, y: 2.1, z: W.z, cls: "me", html: `<b>${esc(P.nick || t("defName"))}</b>`}]
 					: []),
 				...spots.map(sp => {
-					const n = sp.map
-						? P.map === sp.map && !P.city
-							? occ.filter(Boolean).length
-							: (Presence.cnt[sp.map] || 0) + Ambient.estimate(sp.map)
-						: 0;
 					const lk = sp.lock || (sp.map && !isOpen(sp.map)),
 						far = camera.position.distanceTo(controls.target) > 48;
 					return {
@@ -15829,12 +16261,17 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 						x: sp.x,
 						y: sp.y,
 						z: sp.z,
-						cls: "big" + (lk ? " lock" : "") + (far ? " far" : ""),
+						aim: Coach.k === "coachTown" && sp.key === Coach.GOAL,
+						cls:
+							"big" +
+							(lk ? " lock" : "") +
+							(far ? " far" : "") +
+							(Coach.k === "coachTown" && sp.key === Coach.GOAL ? " aim" : ""),
 						html:
 							`<b>${lk ? ic("lock", "lk") : sp.map ? '<i class="pin"></i>' : ""}${sp.map ? crownOf(sp.map) : ""}${esc(t(sp.name))}</b>` +
 							(far
 								? ""
-								: `<span>${esc(sp.map ? (lk ? t("leftShort", {left: leftFor(sp.map)}) + " · " : "") + t("cityPeople", {n}) : t(sp.sub, sp.v))}</span>`)
+								: `<span>${esc(sp.map ? (lk ? t("leftShort", {left: leftFor(sp.map)}) + " · " : "") + whoText(who(sp.map)) : t(sp.sub, sp.v))}</span>`)
 					};
 				})
 			];
@@ -15864,10 +16301,41 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 				html:
 					p.kind === "me"
 						? `<b class="you">${esc(t("youTag"))}</b>${flagOf(p.cc) ? `<span class="fl">${flagOf(p.cc)}</span>` : ""}${p.phase === "focus" && p.since ? ` ${esc(tagTime(p))}` : ""}`
-						: `<i style="background:${p.solo ? "#b48cff" : brk ? "#7fd28f" : "#ff9a4a"}"></i>${esc(p.name)}${flagOf(p.cc) ? `<span class="fl">${flagOf(p.cc)}</span>` : ""} · ${p.solo ? esc(t("lbSolo")) : brk ? `<b class="brk">${esc(t("breakTag"))}</b>` : esc(tagTime(p))}`
+						: p.kind === "sample"
+							? `<i style="background:${p.solo ? "#b48cff" : brk ? "#7fd28f" : "#ff9a4a"}"></i>${esc(p.name)}${smpMark()}`
+							: `<i style="background:${p.solo ? "#b48cff" : brk ? "#7fd28f" : "#ff9a4a"}"></i>${esc(p.name)}${flagOf(p.cc) ? `<span class="fl">${flagOf(p.cc)}</span>` : ""} · ${p.solo ? esc(t("lbSolo")) : brk ? `<b class="brk">${esc(t("breakTag"))}</b>` : esc(tagTime(p))}`
 			};
 		});
 	};
+	/* the safe frame: name tags stay clear of the chips at the top, the bar at the bottom, everything that floats, and 12 px at the sides. Measured again at most 4 times a second */
+	let safe = null,
+		safeAt = -1e9;
+	const EDGE = 12,
+		safeFrame = (w, h) => {
+			const n = performance.now();
+			if (safe && n - safeAt < 250 && safe.w === w && safe.h === h) return safe;
+			safeAt = n;
+			const o = stage.getBoundingClientRect(),
+				see = e => !e.hidden && e.getClientRects().length && getComputedStyle(e).visibility !== "hidden",
+				box = e => {
+					const r = e.getBoundingClientRect();
+					return {
+						l: r.left - o.left - 6,
+						r: r.right - o.left + 6,
+						t: r.top - o.top - 6,
+						b: r.bottom - o.top + 6
+					};
+				};
+			safe = {w, h, top: 8, end: h - 8, solid: []};
+			for (const e of stage.querySelectorAll(".hud.tl .chip,.hud.tright .round"))
+				if (see(e)) safe.top = Math.max(safe.top, box(e).b);
+			if (see($("menu"))) safe.end = Math.min(safe.end, box($("menu")).t);
+			for (const e of stage.querySelectorAll(
+				".tools button,#mini,#sessBar,#dock,#myBar,#coach,#hudL,#prof,#chatP,#spkP"
+			))
+				if (see(e)) safe.solid.push(box(e));
+			return safe;
+		};
 	const drawTags = () => {
 		const pos = [],
 			items = tagItems(),
@@ -15898,31 +16366,42 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 				b.dataset.k = it.key + it.cls + it.html;
 				b.dataset.act = it.key;
 			}
-			const px = ((pv.x + 1) / 2) * W,
-				py = ((1 - pv.y) / 2) * H;
-			if (CITY) {
-				pos.push({b, px, py, z: pv.z});
-				return;
-			}
-			b.style.transform = `translate(${px.toFixed(1)}px,${py.toFixed(1)}px) translate(-50%,-100%)`;
+			pos.push({b, px: ((pv.x + 1) / 2) * W, py: ((1 - pv.y) / 2) * H, z: it.aim ? -9 : pv.z});
 		});
-		/* city: nearer building labels keep their place, farther ones move up out of the way */
-		if (CITY) {
-			const done = [];
-			pos.sort((a, c) => a.z - c.z);
-			for (const q of pos) {
-				const w = q.b.offsetWidth + 6,
-					h = q.b.offsetHeight + 4;
-				let y = q.py;
-				for (let n = 0; n < 8; n++) {
-					const hit = done.find(d => Math.abs(d.x - q.px) < (d.w + w) / 2 && y > d.y - d.h && y - h < d.y);
-					if (!hit) break;
-					y = hit.y - hit.h - 0.5;
-				}
-				done.push({x: q.px, y, w, h});
-				q.b.style.transform = `translate(${q.px.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%)`;
-			}
+		if (!pos.length) return;
+		const F = safeFrame(W, H),
+			done = [];
+		for (const q of pos) {
+			q.w = q.b.offsetWidth;
+			q.h = q.b.offsetHeight;
 		}
+		/* town: nearer building labels keep their place, farther ones move up out of the way */
+		if (CITY) pos.sort((a, c) => a.z - c.z);
+		for (const q of pos) {
+			const {w, h} = q,
+				x = Math.max(EDGE + w / 2, Math.min(W - EDGE - w / 2, q.px));
+			let y = Math.min(Math.max(q.py, F.top + h), F.end),
+				ok = Math.abs(x - q.px) <= w / 2 && Math.abs(y - q.py) <= h + 14;
+			if (CITY && ok)
+				for (let n = 0; n < 8; n++) {
+					const hit = done.find(
+						d => Math.abs(d.x - x) < (d.w + w) / 2 + 6 && y > d.y - d.h - 4 && y - h < d.y + 4
+					);
+					if (!hit) break;
+					y = hit.y - hit.h - 4.5;
+				}
+			ok =
+				ok &&
+				y - h >= F.top - 0.5 &&
+				!F.solid.some(s => x + w / 2 > s.l && x - w / 2 < s.r && y > s.t && y - h < s.b);
+			if (ok) done.push({x, y, w, h});
+			q.b.style.visibility = ok ? "" : "hidden";
+			if (ok) q.b.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%)`;
+		}
+	};
+	Map3D.redraw = () => {
+		safeAt = -1e9;
+		drawTags();
 	};
 	tagBox.onclick = e => {
 		const b = e.target.closest(".tag");
@@ -15947,7 +16426,7 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 				(id === "my"
 					? ""
 					: op
-						? `<small class="live">● ${esc(t("nowStudying", {n: placeN(id)}))}</small>`
+						? `<small class="live">${esc(whoText(who(id)))}</small>`
 						: `<small class="live lk">${esc(t("unlockLeft", {left: leftFor(id)}))}</small>`) +
 				`<small class="tg-h">${esc(t("tipClick"))}</small>`;
 			tip.hidden = false;
@@ -16498,6 +16977,30 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		tg.y = 0;
 		request();
 	});
+	/* first visit: the town opens on the library, its name tag in the middle of the screen, until the student moves the map */
+	let aiming = CITY && !P.onboarded;
+	const aimFirst = () => {
+		const s = aiming && spots.find(x => x.key === Coach.GOAL);
+		if (!s) return;
+		const off = new THREE.Vector3(0, 36, 42).setLength(camera.aspect < 0.8 ? 66 : 52),
+			at = new THREE.Vector3(),
+			ray = new THREE.Raycaster();
+		controls.target.set(s.x, 0, s.z);
+		for (let n = 0; n < 4; n++) {
+			BEND.uBendC.value.set(controls.target.x, controls.target.z);
+			camera.position.copy(controls.target).add(off);
+			camera.lookAt(controls.target);
+			camera.updateMatrixWorld();
+			ray.setFromCamera(new THREE.Vector2(0, 0.16), camera);
+			if (!ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), bendY(s.x, s.z) - s.y), at))
+				return;
+			controls.target.x += s.x - at.x;
+			controls.target.z += s.z - at.z;
+		}
+		camera.position.copy(controls.target).add(off);
+		controls.update();
+	};
+	controls.addEventListener("start", () => (aiming = false));
 	const fit = () => {
 		const w = stage.clientWidth,
 			h = stage.clientHeight;
@@ -16531,6 +17034,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 					? 50
 					: 38;
 		camera.updateProjectionMatrix();
+		aimFirst();
 		request();
 	};
 	const ro = new ResizeObserver(fit);
@@ -16605,6 +17109,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 	});
 	/* from the overview: glide in until your own character fills a fair part of the screen (the walk itself keeps it centred) */
 	function zoomMe() {
+		aiming = false;
 		const t0 = performance.now(),
 			d0 = camera.position.distanceTo(controls.target),
 			d1 = 15,
@@ -16828,32 +17333,20 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		renderer.dispose();
 		renderer.domElement.remove();
 		tagBox.innerHTML = "";
-		Map3D.update = Map3D.focus = Map3D.setEye = Map3D.place = Map3D.enter = null;
+		Map3D.redraw = Map3D.update = Map3D.focus = Map3D.setEye = Map3D.place = Map3D.enter = null;
 		mini.onclick = null;
 		$("akari").hidden = $("myBar").hidden = $("myAct").hidden = true;
 		Map3D.eyeOn = false;
 	};
 	$("loading")?.remove();
-	{
-		const hn = P.hintN || 0;
-		$("hint").hidden = hn >= 3;
-		if (!Map3D.hintCounted) {
-			Map3D.hintCounted = 1;
-			P.hintN = hn + 1;
-			saveP();
-		}
-		stage.addEventListener(
-			"pointerdown",
-			() => {
-				$("hint").hidden = true;
-			},
-			{once: true}
-		);
-	}
 	$("bcard").hidden = true;
 	Music.sync();
 	fit();
 	Map3D.update();
+	setTimeout(() => {
+		Friends.invited1();
+		Hint.show();
+	}, 60);
 	if (!OUT && P.seat >= 0 && (S.phase === "focus" || S.phase === "exam") && Map3D.wantEye !== false)
 		Map3D.setEye(true);
 	function fail() {
@@ -20714,7 +21207,7 @@ function renderLog() {
 }
 /* ================= exam view ================= */
 let hbDay = 1,
-	hbType = "ct";
+	hbType = P.goal === "teiki" ? "teiki" : "ct";
 function renderOwn() {
 	const o = ownOf(hbType),
 		opts = [...new Set([...P.subjects.map(x => x.name), ...o.rows.map(r => r.s)])],
@@ -20921,11 +21414,10 @@ $("b-addSj").onclick = () => {
 	$("sjName").value = "";
 	subjChanged();
 };
-$("tpls").onclick = e => {
-	const b = e.target.closest("button[data-tpl]");
-	if (!b) return;
+/* adds the subjects of a template that are not there yet; gives back how many */
+function addTpl(k) {
 	let n = 0;
-	for (const [j, en, c] of TPL[b.dataset.tpl]) {
+	for (const [j, en, c] of TPL[k]) {
 		const nm = P.lang === "ja" ? j : en;
 		if (!P.subjects.some(s => s.name === nm)) {
 			P.subjects.push({id: uid(), name: nm, cat: c, goal: 0});
@@ -20933,6 +21425,50 @@ $("tpls").onclick = e => {
 		}
 	}
 	subjChanged();
+	return n;
+}
+/* goal 受験: the exam date and the subjects of that exam in one small sheet, offered on the reward card */
+const ExamAsk = {
+	kind: "",
+	draw() {
+		$("edKind").innerHTML = ["tplHigh", "tplUni"]
+			.map(k => `<button type="button" data-k="${k}" aria-pressed="${this.kind === k}">${esc(t(k))}</button>`)
+			.join("");
+	},
+	open() {
+		this.kind = "";
+		this.draw();
+		$("edName").value = $("edDate").value = $("edMsg").textContent = "";
+		$("edDate").min = dayKey(now());
+		$("examD").showModal();
+	}
+};
+$("edKind").onclick = e => {
+	const b = e.target.closest("button[data-k]");
+	if (!b) return;
+	ExamAsk.kind = b.dataset.k;
+	ExamAsk.draw();
+	$("edKind").querySelector(`[data-k="${ExamAsk.kind}"]`).focus();
+};
+$("edGo").onclick = () => {
+	const d = $("edDate").value;
+	if (!ExamAsk.kind || !/^\d{4}-\d{2}-\d{2}$/.test(d)) {
+		$("edMsg").textContent = t(ExamAsk.kind ? "edNeedDate" : "edNeed");
+		return;
+	}
+	P.exams.push({id: uid(), name: $("edName").value.trim().slice(0, 24) || t(ExamAsk.kind), date: d});
+	addTpl(ExamAsk.kind);
+	renderCountdown();
+	$("examD").close();
+	msg("edDone");
+};
+$("examD").addEventListener("click", e => {
+	if (e.target.closest(".close") || e.target === $("examD")) $("examD").close();
+});
+$("tpls").onclick = e => {
+	const b = e.target.closest("button[data-tpl]");
+	if (!b) return;
+	const n = addTpl(b.dataset.tpl);
 	$("bkmsg").textContent = "";
 	$("sjName").placeholder = t("sjAdded", {n});
 };
@@ -20944,7 +21480,6 @@ $("lang").onchange = e => {
 	tmLast = "";
 	changed();
 	show();
-	renderOnb();
 	renderAsk();
 };
 $("nick").oninput = e => {
@@ -21728,48 +22263,214 @@ $("fbSend").onclick = async () => {
 	$("fbMsg").textContent = t("fbQueued");
 	setTimeout(() => $("fb").close?.(), 1800);
 };
-/* first visit: one short step at a time (enter a building → sit → start) instead of a block of text */
+/* first visit: one short step at a time (enter the library → sit → start). The text follows what is on screen, a tap on the card does the step,
+   and the card stands above whatever is open. It is there on the first day only, and never again once a session has run or it was skipped. */
+Object.assign(I18N.ja, {
+	tapT: "タップ",
+	tapP: "クリック",
+	coachTown: "「中央図書館」を{tap}して、入ってみよう",
+	coachPick: "「中央図書館」をえらぼう",
+	coachOther: "はじめは「中央図書館」に入ってみよう",
+	coachGo: "「入る」を押そう",
+	coachSit: "空いている椅子を{tap}するか、「すぐ座る」を押そう",
+	coachSet: "「集中をはじめる」を押そう",
+	coachStart: "時間を決めて、「はじめる」を押そう"
+});
+const tapWord = () => t(matchMedia("(pointer:fine)").matches ? "tapP" : "tapT");
 const Coach = {
-	step: () => (!P.city && !P.mine && P.seat >= 0 ? 3 : !P.city && !P.mine ? 2 : 1),
-	render() {
-		const el = $("coach");
-		if (!el) return;
-		if (P.onboarded || document.querySelector("dialog[open]") || curView !== "room" || S.phase !== "idle") {
-			el.hidden = true;
-			if (!P.onboarded && S.phase === "focus") {
-				P.onboarded = true;
-				saveP();
-				msg("coachDone");
-			}
-			return;
+	GOAL: "m:grand",
+	k: null,
+	NO: {
+		coachTown: 1,
+		coachPick: 1,
+		coachOther: 1,
+		coachGo: 1,
+		coachSit: 2,
+		coachSet: 3,
+		coachStart: 3
+	},
+	DO: {
+		coachTown: () => openCard(Coach.GOAL),
+		coachPick: () => openCard(Coach.GOAL),
+		coachOther: () => openCard(Coach.GOAL),
+		coachGo: () => $("bcard").querySelector(".go")?.click(),
+		coachSit: () => autoSeat(),
+		coachSet: () => $("b-sess").click()
+	},
+	/* the step that fits what is on screen right now; null when the coach has nothing to say */
+	step() {
+		if (
+			P.onboarded ||
+			switching ||
+			curView !== "room" ||
+			S.phase !== "idle" ||
+			$("loading") ||
+			!$("travel").hidden ||
+			document.querySelector("dialog[open]") ||
+			["drawer", "friends", "reward", "spkP", "chatP", "prof"].some(id => !$(id).hidden)
+		)
+			return null;
+		if (!$("bcard").hidden) {
+			const k = $("bcard").dataset.k || "";
+			return !P.city || $("bcard").classList.contains("mid") || !k
+				? null
+				: k.startsWith("m:") && isOpen(k.slice(2))
+					? "coachGo"
+					: "coachOther";
 		}
-		const k = this.step(),
-			fine = matchMedia("(pointer:fine)").matches,
-			bar = !$("sessBar").hidden;
-		el.hidden = false;
-		el.innerHTML = `<b>${k}/3</b><span>${esc(t(k === 3 && bar ? "coach3s" : "coach" + k + (fine ? "p" : "t")))}</span><button type="button" class="skip">${esc(t("coachSkip"))}</button>`;
-		el.querySelector(".skip").onclick = () => {
-			P.onboarded = true;
-			saveP();
-			el.hidden = true;
-		};
-	}
-};
-setInterval(() => {
-	if (!P.onboarded) Coach.render();
-}, 700);
-function renderOnb() {
-	const el = $("onb");
-	el.hidden = true;
-	if (P.onboarded) return;
-	el.innerHTML = `<h2>${esc(t("onbTitle"))}</h2><ol><li>${esc(t("onb1"))}</li><li>${esc(t("onb2"))}</li><li>${esc(t("onb3"))}</li></ol><div class="acts"><button type="button" class="btn main" id="onbOk">${esc(t("onbOk"))}</button></div>`;
-	$("onbOk").onclick = () => {
+		if (!$("places").hidden) return "coachPick";
+		if (P.city) return "coachTown";
+		if (P.mine ? !P.homeSit : P.seat < 0) return P.mine ? null : "coachSit";
+		return setupOpen ? "coachStart" : "coachSet";
+	},
+	end() {
 		P.onboarded = true;
 		saveP();
-		renderOnb();
-		if (!P.read?.[1]) openBook(1);
-	};
+		this.sync();
+	},
+	sync() {
+		const el = $("coach");
+		if (!P.onboarded && (S.phase === "focus" || S.phase === "exam")) {
+			P.onboarded = true;
+			saveP();
+			msg("coachDone");
+		}
+		const k = this.step();
+		if (k !== this.k) {
+			this.k = k;
+			el.hidden = !k;
+			if (k) {
+				const say = `<span>${phrases(t(k, {tap: tapWord()}))}</span>`;
+				el.innerHTML = `<b>${this.NO[k]}/3</b>${this.DO[k] ? `<button type="button" class="say">${say}</button>` : `<span class="say">${say}</span>`}<button type="button" class="skip">${esc(t("coachSkip"))}</button>`;
+				el.querySelector("button.say")?.addEventListener("click", () => {
+					this.DO[k]();
+					this.sync();
+				});
+				el.querySelector(".skip").onclick = () => this.end();
+				Hint.hide();
+			}
+			Map3D.redraw?.();
+			Float.later();
+		}
+	},
+	/* called after the panels have found their places: above the open card or sheet, beside it when there is no room above, otherwise just over the bottom bar */
+	place() {
+		const el = $("coach");
+		if (el.hidden) return;
+		const st = $("stage"),
+			S0 = st.getBoundingClientRect(),
+			vis = e => e && !e.hidden && e.getClientRects().length && getComputedStyle(e).visibility !== "hidden",
+			box = e => e.getBoundingClientRect(),
+			gap = 8,
+			edge = 12,
+			top = this.top(),
+			open = ["bcard", "places", "hudL"].map($).find(e => vis(e) && !e.classList.contains("min")),
+			put = (l, y, w) => {
+				el.style.left = l - S0.left + "px";
+				el.style.top = y - S0.top + "px";
+				el.style.width = w ? w + "px" : "";
+			},
+			wide = Math.min(440, S0.width - 2 * edge);
+		el.style.width = wide + "px";
+		let h = el.offsetHeight;
+		const floor = (l, r) => {
+			let y = S0.bottom - edge;
+			for (const e of [
+				$("menu"),
+				$("sessBar"),
+				$("dock"),
+				$("mini"),
+				$("myBar"),
+				...st.querySelectorAll(".tools button")
+			]) {
+				if (!vis(e)) continue;
+				const b = box(e);
+				if (b.top > S0.top + S0.height / 2 && Math.min(b.right, r) - Math.max(b.left, l) > 0)
+					y = Math.min(y, b.top);
+			}
+			return y - gap;
+		};
+		if (open) {
+			const r = box(open),
+				on = Math.min(wide, Math.max(300, r.width));
+			el.style.width = on + "px";
+			h = el.offsetHeight;
+			const x = Math.max(S0.left + edge, Math.min(r.left + r.width / 2 - on / 2, S0.right - edge - on));
+			if (r.top - gap - h >= top) {
+				put(x, r.top - gap - h, on);
+				return;
+			}
+			const right = S0.right - edge - (r.right + edge),
+				left = r.left - edge - (S0.left + edge);
+			if (Math.max(left, right) >= 260) {
+				const w = Math.min(wide, 360, Math.max(left, right)),
+					l = right >= left ? r.right + edge : r.left - edge - w;
+				put(l, Math.max(top, r.top), w);
+				return;
+			}
+			/* a phone sheet that fills the screen gives up the line the coach needs */
+			open.style.setProperty("max-height", r.bottom - top - h - gap + "px", "important");
+			put(x, top, on);
+			return;
+		}
+		const l = S0.left + S0.width / 2 - wide / 2;
+		put(l, floor(l, l + wide) - h, wide);
+	},
+	/* the line under the chips at the top */
+	top() {
+		let y = $("stage").getBoundingClientRect().top + 8;
+		for (const e of $("stage").querySelectorAll(".hud.tl .chip,.hud.tright .round"))
+			if (!e.hidden && e.getClientRects().length) y = Math.max(y, e.getBoundingClientRect().bottom + 8);
+		return y;
+	}
+};
+/* the first day only: whoever has studied before, or comes back on another day, knows the way */
+if (!P.onboarded && (sessions.length || P.firstDay !== new Date().toISOString().slice(0, 10))) {
+	P.onboarded = true;
+	saveP();
 }
+{
+	const tm = setInterval(() => {
+		Coach.sync();
+		if (P.onboarded && !Coach.k) clearInterval(tm);
+	}, 700);
+}
+/* one short line about the place, on the first three visits of each kind of place. It goes after 6 seconds, at the first tap and when anything opens; it never shows while seated */
+if (!P.hints) {
+	const n = Math.min(3, P.hintN || 0);
+	P.hints = {town: n, room: n, my: n};
+}
+const Hint = {
+	MAX: 3,
+	seen: new Set(),
+	tm: 0,
+	busy: () =>
+		P.seat >= 0 ||
+		(P.mine && P.homeSit) ||
+		S.phase !== "idle" ||
+		!!Coach.step() ||
+		!!document.querySelector("dialog[open]") ||
+		["drawer", "friends", "reward", "spkP", "chatP", "prof", "bcard", "places", "hudL"].some(
+			id => !$(id).hidden
+		),
+	show() {
+		const k = P.city ? "town" : P.mine ? "my" : "room",
+			n = P.hints[k] || 0;
+		this.hide();
+		if (n >= this.MAX || this.seen.has(k) || this.busy()) return;
+		this.seen.add(k);
+		P.hints[k] = n + 1;
+		saveP();
+		$("hint").textContent = t(k + "Hint", {tap: tapWord()});
+		$("hint").hidden = false;
+		this.tm = setTimeout(() => this.hide(), 6000);
+	},
+	hide() {
+		clearTimeout(this.tm);
+		$("hint").hidden = true;
+	}
+};
+addEventListener("pointerdown", () => Hint.hide(), {capture: true, passive: true});
 function renderAsk() {
 	const el = $("ask"),
 		done = sessions.length,
@@ -22054,18 +22755,12 @@ async function ccPreview3D(av, cloth) {
 		console.warn("cc3", e);
 	}
 }
-/* first-visit questions in the creator: your goal (shown on your profile and used for tips) and the sound you like (the ambient mixer) */
-const GOALS = ["juken", "teiki", "shikaku", "read", "other"],
-	VIBES = ["none", "rain", "cafe", "fire", "waves"];
+/* the question in the creator: your goal. It picks the subject or the timer to start with, is shown on your own profile, and 受験 is asked for the exam date after the first session */
+const GOALS = ["juken", "teiki", "shikaku", "read", "other"];
 function renderCCQ() {
 	$("ccGoal").innerHTML = GOALS.map(
 		g =>
 			`<button type="button" data-goal="${g}" aria-pressed="${P.goal === g}">${esc(t("goal_" + g))}</button>`
-	).join("");
-	const cur = Object.entries(P.amb || {}).find(([k, v]) => v > 0)?.[0] || "none";
-	$("ccVibe").innerHTML = VIBES.map(
-		v =>
-			`<button type="button" data-vibe="${v}" aria-pressed="${cur === v}">${esc(t(v === "none" ? "vibe_none" : "mix_" + v))}</button>`
 	).join("");
 }
 $("ccGoal").addEventListener("click", e => {
@@ -22075,27 +22770,57 @@ $("ccGoal").addEventListener("click", e => {
 	saveP();
 	renderCCQ();
 });
-$("ccVibe").addEventListener("click", e => {
-	const b = e.target.closest("[data-vibe]");
-	if (!b) return;
-	const v = b.dataset.vibe;
-	P.amb = v === "none" ? {} : {[v]: 0.5};
-	saveP();
-	renderMix?.();
-	Music.amb();
-	renderCCQ();
+Object.assign(I18N.ja, {
+	ccLater: "あとで決める",
+	ccWhat: "みんなが勉強している町です。席にすわって、いっしょに集中しましょう。",
+	ccWaitF: "@{h} さんが待っています",
+	ccWaitG: "グループの友だちが待っています",
+	ccNamePh: "例：しろくま"
 });
+/* a friendly name for whoever leaves it for later (P.nickAuto marks it, so that the student can be invited to change it) */
+const autoName = () => {
+	const one = a => a[Math.floor(Math.random() * a.length)];
+	return (
+		one(["こつこつ", "のんびり", "ふわふわ", "きらきら", "ほかほか", "てくてく"]) +
+		one(["みかん", "しろくま", "ぽてと", "すずめ", "そらまめ", "もち", "ゆず", "ねこ"])
+	);
+};
+let ccGoal0 = "";
 function openCC(after) {
+	const first = !P.avatar,
+		f = store.get("invite", ""),
+		g = store.get("ginvite", "");
+	ccGoal0 = P.goal || "";
+	$("ccIntro").hidden = $("ccLater").hidden = !first;
+	$("cc").classList.toggle("first", first);
+	$("ccIntro").innerHTML =
+		(f || g ? `<p class="who1">${esc(f ? t("ccWaitF", {h: f}) : t("ccWaitG"))}</p>` : "") +
+		`<p>${esc(t("ccWhat"))}</p>`;
 	renderCCQ();
 	ccTab = "name";
 	ccAv = {...AV(), bottom: AVX().bottom?.id, shoes: AVX().shoes?.id};
 	ccCol = P.color;
 	ccAfter = after || null;
 	$("ccName").value = P.nick || "";
-	$("ccName").placeholder = t("defName");
+	$("ccName").placeholder = t("ccNamePh");
 	renderCC();
 	if (!$("cc").open) $("cc").showModal();
+	/* with a keyboard the name can be typed at once; on a phone the card is shown first, not the on-screen keyboard */
+	(matchMedia("(pointer:fine)").matches ? $("ccName") : $("ccT")).focus({preventScroll: true});
 }
+$("ccName").addEventListener("keydown", e => {
+	/* Enter that only confirms a Japanese word is not an answer yet */
+	if (e.key !== "Enter" || e.isComposing || e.keyCode === 229) return;
+	e.preventDefault();
+	$("ccOk").click();
+});
+/* あとで決める: a friendly name and a look, both can be changed any time */
+$("ccLater").onclick = () => {
+	const n = k => Math.floor(Math.random() * k);
+	Object.assign(ccAv, {hair: n(AVM.HAIRS.length), hc: n(5), eyes: n(4), brow: n(3), ht: n(3)});
+	ccCol = COLORS[n(COLORS.length)];
+	$("ccOk").click();
+};
 $("ccTabs").onclick = e => {
 	const b = e.target.closest("[data-tab]");
 	if (!b) return;
@@ -22161,9 +22886,21 @@ $("ccOk").onclick = async () => {
 	P.avatar = ccV2();
 	P.color = ccCol;
 	P.nick = $("ccName").value.trim().slice(0, 12);
+	P.nickAuto = !P.nick;
+	if (!P.nick) P.nick = autoName();
+	if ((P.goal || "") !== ccGoal0) {
+		const read = P.goal === "read" && P.subjects.find(s => s.name === "読書");
+		if (read) {
+			P.curSubj = read.id;
+			renderSubjSelect();
+			memoHint();
+		}
+		delete P.testOn;
+	}
 	saveP();
 	$("cc").close();
 	Presence.push();
+	Friends.hello();
 	changed();
 	const f = ccAfter;
 	ccAfter = null;
@@ -22394,10 +23131,9 @@ show();
 changed();
 loop();
 wake();
-renderOnb();
 renderAsk();
-if (!P.avatar) openCC();
-track("open", {lang: P.lang, w: innerWidth});
+if (!P.avatar && !InApp.ask(() => openCC())) openCC();
+track("open", {lang: P.lang, w: innerWidth, ...(InApp.kind ? {inapp: InApp.kind} : {})});
 build3D();
 </script>
 </body>

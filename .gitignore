@@ -4,3 +4,5 @@ tools/shots/
 tools/package-lock.json
 tools/.venv/
 research_notes/character/refs/
+tools/build/
+__pycache__/

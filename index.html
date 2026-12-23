@@ -15993,8 +15993,10 @@ async function buildScene() {
 				d = Math.hypot(s.x - cpos.x, s.z - cpos.z),
 				back = p && p.phase !== "focus" ? 0.14 : 0;
 			person.center.set(s.x, 1, s.z);
-			const seen = all || inView.intersectsSphere(person);
-			farNow = Math.hypot(d, cpos.y - 1) > farD;
+			const near = inView.intersectsSphere(person),
+				seen = all || near;
+			/* coarser shapes far away, and for people of whom only the shadow can be seen */
+			farNow = !near || Math.hypot(d, cpos.y - 1) > farD;
 			if (seen) {
 				put(
 					chairSeat,
@@ -17493,6 +17495,14 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			for (const g of renderer.properties.get(m).programs?.values() || []) {
 				await slice();
 				g.getUniforms();
+			}
+		/* pictures travel to the graphics chip one by one as well */
+		for (const x of new Set(
+			mats.flatMap(m => [m.map, m.emissiveMap, m.normalMap, m.roughnessMap, m.faceMap])
+		))
+			if (x?.image) {
+				await slice();
+				renderer.initTexture(x);
 			}
 		/* the same for the glow and the last touches, once per visit: an empty picture behind the loading card */
 		if (composer && !host.post.warm) {

@@ -7,7 +7,8 @@ cd tools
 node budget.mjs files     # sizes only, one second
 node budget.mjs visit     # what a first visit loads (browser)
 node budget.mjs scenes    # triangles and draw calls per scene (browser, about 4 minutes)
-node budget.mjs           # all three, before every pull request that touches 3D, pictures or the loaders
+node perf.mjs cost        # average frame of a scene left alone
+node budget.mjs           # all of budget.mjs, before every pull request that touches 3D, pictures or the loaders
 ```
 
 Going over a limit: first make something lighter. If the weight is worth it, change the line here in the same pull request and say why. Limits go down when a scene gets lighter; they are not a target to fill up.
@@ -51,36 +52,62 @@ No single .glb over 1.5 MB. A line with `*` is the sum of the files it matches.
 
 ## One frame (triangles, draw calls)
 
-Counted at the WebGL calls in the heaviest frame, shadow pass included, normal quality, 1280x800, with the sample people. `<room>` is the view from above, `<room>-seat` the seated view. (Where a room has shadows, only every second frame or so draws them; the rest costs about half.)
+Counted at the WebGL calls, normal quality, 1280x800, with the sample people. `<room>` is the view from above, `<room>-seat` the seated view. The first pair is an ordinary frame. The second pair is the frame that also draws the shadows, and with them everybody outside the picture: only when somebody sits down, stands up or walks (in the town at most 4 times a second), never for breathing or the train. The simple rooms have no shadows; there the second pair is only the frame after a change.
 
-| Scene | Triangles | Draw calls | Measured 2026-12-23 |
-|---|---|---|---|
-| `town` | 515,000 | 289 | 508,331 / 282 |
-| `home` | 30,000 | 143 | 25,495 / 139 |
-| `grand` | 2,785,000 | 846 | 2,755,457 / 828 |
-| `grand-seat` | 2,705,000 | 460 | 2,677,329 / 450 |
-| `class` | 2,405,000 | 548 | 2,380,939 / 536 |
-| `class-seat` | 2,370,000 | 284 | 2,345,005 / 277 |
-| `train` | 1,185,000 | 140 | 1,169,675 / 136 |
-| `train-seat` | 1,170,000 | 75 | 1,157,091 / 72 |
-| `cafe` | 1,190,000 | 158 | 1,175,147 / 153 |
-| `cafe-seat` | 1,175,000 | 72 | 1,158,455 / 69 |
-| `light` | 1,175,000 | 88 | 1,161,780 / 85 |
-| `light-seat` | 1,165,000 | 57 | 1,150,266 / 54 |
-| `obs` | 1,185,000 | 105 | 1,171,916 / 101 |
-| `obs-seat` | 1,175,000 | 66 | 1,162,974 / 63 |
-| `green` | 1,195,000 | 301 | 1,182,329 / 294 |
-| `green-seat` | 1,175,000 | 110 | 1,158,416 / 106 |
-| `wa` | 1,180,000 | 103 | 1,167,174 / 100 |
-| `wa-seat` | 1,170,000 | 60 | 1,157,636 / 57 |
-| `roof` | 1,200,000 | 183 | 1,185,481 / 178 |
-| `roof-seat` | 1,175,000 | 92 | 1,161,010 / 89 |
-| `bloom` | 1,190,000 | 255 | 1,175,793 / 249 |
-| `bloom-seat` | 1,175,000 | 80 | 1,159,647 / 77 |
-| `night` | 1,195,000 | 115 | 1,181,893 / 111 |
-| `night-seat` | 1,185,000 | 60 | 1,170,441 / 57 |
+| Scene | Triangles | Draw calls | Triangles, moved | Draw calls, moved | Measured 2026-12-23 | Before |
+|---|---|---|---|---|---|---|
+| `town` | 265,000 | 113 | 530,000 | 201 | 253,863 / 107, 508,399 / 193 | 253,863 / 152, 508,331 / 282 |
+| `home` | 30,000 | 146 | 30,000 | 146 | 25,495 / 139, 25,495 / 139 | 12,765 / 80, 25,495 / 139 |
+| `grand` | 380,000 | 111 | 730,000 | 163 | 363,152 / 105, 702,827 / 156 | 1,390,163 / 524, 2,755,457 / 828 |
+| `grand-seat` | 280,000 | 80 | 1,140,000 | 134 | 265,706 / 75, 1,101,991 / 128 | 1,333,568 / 153, 2,677,329 / 450 |
+| `class` | 170,000 | 108 | 395,000 | 166 | 162,395 / 102, 379,591 / 159 | 1,195,023 / 336, 2,380,939 / 536 |
+| `class-seat` | 135,000 | 86 | 450,000 | 131 | 129,007 / 81, 431,981 / 125 | 1,165,747 / 84, 2,345,005 / 277 |
+| `train` | 135,000 | 84 | 155,000 | 85 | 127,568 / 79, 148,438 / 80 | 1,169,675 / 136, 1,169,675 / 136 |
+| `train-seat` | 100,000 | 66 | 195,000 | 68 | 94,661 / 62, 185,181 / 64 | 1,157,091 / 72, 1,157,091 / 72 |
+| `cafe` | 140,000 | 100 | 165,000 | 101 | 132,534 / 95, 153,910 / 96 | 1,175,147 / 153, 1,175,147 / 153 |
+| `cafe-seat` | 105,000 | 68 | 200,000 | 70 | 99,195 / 64, 189,715 / 66 | 1,158,455 / 69, 1,158,455 / 69 |
+| `light` | 125,000 | 65 | 180,000 | 75 | 116,915 / 61, 171,681 / 70 | 1,161,780 / 85, 1,161,780 / 85 |
+| `light-seat` | 85,000 | 58 | 175,000 | 60 | 76,272 / 54, 166,792 / 56 | 1,150,266 / 54, 1,150,266 / 54 |
+| `obs` | 135,000 | 65 | 155,000 | 75 | 127,953 / 61, 146,185 / 70 | 1,171,916 / 101, 1,171,916 / 101 |
+| `obs-seat` | 95,000 | 56 | 190,000 | 58 | 88,568 / 52, 179,088 / 54 | 1,162,974 / 63, 1,162,974 / 63 |
+| `green` | 130,000 | 81 | 150,000 | 82 | 122,675 / 76, 139,787 / 77 | 1,182,329 / 294, 1,182,329 / 294 |
+| `green-seat` | 80,000 | 67 | 210,000 | 69 | 75,352 / 63, 201,576 / 65 | 1,158,416 / 106, 1,158,416 / 106 |
+| `wa` | 140,000 | 80 | 175,000 | 82 | 131,559 / 75, 163,356 / 77 | 1,167,174 / 100, 1,167,174 / 100 |
+| `wa-seat` | 90,000 | 60 | 180,000 | 62 | 81,042 / 56, 171,562 / 58 | 1,157,636 / 57, 1,157,636 / 57 |
+| `roof` | 175,000 | 99 | 195,000 | 100 | 165,614 / 94, 183,268 / 95 | 1,185,481 / 178, 1,185,481 / 178 |
+| `roof-seat` | 105,000 | 66 | 235,000 | 68 | 97,704 / 62, 223,928 / 64 | 1,161,010 / 89, 1,161,010 / 89 |
+| `bloom` | 140,000 | 94 | 160,000 | 95 | 132,168 / 89, 150,364 / 90 | 1,175,793 / 249, 1,175,793 / 249 |
+| `bloom-seat` | 105,000 | 68 | 200,000 | 70 | 99,217 / 64, 189,737 / 66 | 1,159,647 / 77, 1,159,647 / 77 |
+| `night` | 150,000 | 84 | 170,000 | 85 | 141,166 / 79, 158,278 / 80 | 1,181,893 / 111, 1,181,893 / 111 |
+| `night-seat` | 130,000 | 64 | 225,000 | 66 | 123,417 / 60, 213,937 / 62 | 1,170,441 / 57, 1,170,441 / 57 |
 
-Where we are going (the drawing part of the work lowers the lines above): any room under 500,000 triangles and 150 draw calls, the town under 300,000 and 150. Almost all of a room's million triangles are people who are not there: every seat holds a full set of parts, hidden under the floor.
+The rule behind the lines: averaged over the frames of a scene left alone, any room stays under 500,000 triangles and 150 draw calls, the town under 300,000 and 150 (`node perf.mjs cost`). What keeps it there:
+
+- Only people who are there and in the picture are in the instance buffers (`count`; `userData.seat[k]` says whose seat instance `k` is). An empty seat costs a chair, nothing else.
+- People so far away that 4.5 cm are only two pixels get coarser shapes (`coarse()`, made in the browser from the same file).
+- Scenery that never moves is drawn together, one shape per material (`mergeStill()`). A building is marked `userData.unit`, so that it is skipped as a whole when out of view; anything that moves by itself must sit below a group with `userData.moves`.
+- The shadow map is drawn again only after `shade = true`: set it when something that throws a shadow has moved. 1024 points wide on screens under 900 px, 2048 above.
+
+## When a frame is drawn
+
+There is no loop. `request(reason)` asks for one frame; `Draw` and `beat()` decide what may move by itself. `window.__ffDraw` counts the frames by reason.
+
+| Where | Frames |
+|---|---|
+| Page hidden, dim screen, a dialog or a panel over the whole stage, another page of the app | none; what was asked for meanwhile is drawn once afterwards |
+| Town, up to 20 s after the last touch, or while walking or moving the camera | up to 30 a second |
+| Town, later | 10 a second while the train is in the picture; none after 60 s |
+| Room, while the camera moves | up to 30 a second |
+| Room, up to 10 s after a touch | 8 a second |
+| Room, later | 4 a second; one every 5 s in かるい or with reduced motion |
+| Somebody sits, stands, starts, ends; another minute; a seat is chosen; new size; graphics context given back | one at once (changes of other people at most once a second) |
+| Previews in the creator and the closet | up to 30 a second, 1.5 pixels per point, given back when the dialog closes |
+
+One renderer lives for the whole visit. A scene puts everything it must clear into `bin` or registers it with `life` (an abort signal); `destroy()` clears both, also when a build is stopped half-way. Building yields to the browser every 12 ms (`await slice()`), so put one into every new long loop.
+
+Quality (settings, 画質): 自動 starts light with 4 GB of memory or less, with 4 cores or less on a small screen (not on iPhones and iPads, which hide their cores), or for a week after the first ten frames took more than 40 ms on average. While it runs it only steps down when frames stay slow for 3 s: shadows, glow, pixel ratio, breathing.
+
+`node tools/perf.mjs` checks all of this and exits 1 when a rule is broken; run it before every pull request that touches the scene, the render loop or the presence messages.
 
 ## How a 3D file gets small
 

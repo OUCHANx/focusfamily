@@ -6,7 +6,8 @@
      node perf.mjs quality      自動 / きれい / かるい, the old switch, the watchdog
      node perf.mjs pip          the small floating timer window runs by itself
      node perf.mjs rooms        20 room changes: shapes, pictures, shaders, listeners and memory stay level
-     node perf.mjs load         longest blocking tasks while the town is built (first visit and return)
+     node perf.mjs load         longest blocking tasks while the town is built (first visit and return); JS=1: with the drawing itself switched off, because without a graphics
+                                chip the processor paints every pixel, which no phone does
      node perf.mjs speed [room] time per frame while the picture is pushed about (PHONE=1, CPU=4 as before)
    ROOT=<other copy> measures that one (rooms and load only). Rules: docs/design/3d-budget.md */
 import path from "path";
@@ -159,7 +160,7 @@ if (on("rooms")) {
 	say(!p.errs.length, "no errors", p.errs.join(" | ").slice(0, 300)); await p.context().close();
 }
 if (on("load")) for (const [name, o] of [["return visit, town", {prefs: {city: true, seat: -1}}], ["return visit, library", {prefs: {map: "grand", seat: 9}}], ["first visit", {first: true}]]) {
-	const p = await open(o); const t0 = Date.now();
+	const p = await open({...o, init: process.env.JS && (() => { for (const f of ["drawElements", "drawArrays", "drawElementsInstanced", "drawArraysInstanced"]) WebGL2RenderingContext.prototype[f] = () => {}; })}); const t0 = Date.now();
 	await p.waitForFunction(() => (window.__ffDraw ? window.__ffDraw.by.first : !document.getElementById("loading") && document.querySelector("#stage canvas")), null, {timeout: 120000}); const t = Date.now() - t0; await wait(3000);
 	const l = (await p.evaluate(() => window.__long)).map(x => x[1]).sort((x, y) => y - x);
 	say(true, name, `scene after ${t} ms; ${l.length} long tasks, together ${l.reduce((x, y) => x + y, 0)} ms, longest ${l.slice(0, 6).join(", ")}`); await p.context().close();

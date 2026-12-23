@@ -546,7 +546,7 @@ input:disabled,select:disabled,textarea:disabled{background:var(--card2);color:v
 .lk{color:#4a3020!important;text-shadow:0 1px 0 #fff}
 /* ---- timer & seat panel on the RIGHT (desktop / tablet); view tools move to the left under the chips ---- */
 @media(min-width:601px){
- .stage .hudL{left:auto;right:12px;top:64px}
+ .stage .hudL{left:auto;right:12px;top:64px;max-height:calc(100% - 76px)}
  .stage .hudL.min{right:12px}
  .stage .tools.tools{right:auto!important;left:12px!important;top:64px;justify-items:start}
  .stage:has(#hudL:not(.min) #setup:not([hidden])) .coach{right:auto;left:12px}
@@ -770,6 +770,35 @@ dialog.shopd[open]{height:min(720px,calc(100dvh - var(--bar-gap) - 24px))}
 .stage .tools.tools button,#b-solo{display:inline-flex;align-items:center;gap:6px}.stage .tools.tools button .ic,#b-solo .ic{width:22px;height:22px}#b-back .ic{width:24px;height:24px}
 .stage #placeChip{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .stage.sheet-open #prof,.stage.sheet-open #chatP,.stage.sheet-open #spkP,.stage.sheet-open #hudL,.stage.sheet-open .tools,.stage.sheet-open #mini,.stage.sheet-open #hint{visibility:hidden}
+/* ---- phones (narrower than 560px or lower than 500px): the timer panel is a bottom sheet. Timer first, seat second; the action row (はじめる) is pinned at the sheet's bottom edge and never scrolls away. JS (PHONE) moves the action row and the seat card to match. ---- */
+@media (max-width:559.98px),(max-height:499.98px){
+ .stage .hudL.hudL:not(.min){left:auto!important;right:var(--space-2)!important;top:auto!important;bottom:calc(var(--bar-gap) + var(--space-1) + max(0px,env(safe-area-inset-bottom,0px) - 8px))!important;width:min(440px,calc(100% - 2*var(--space-2)));max-height:min(70%,calc(100% - var(--bar-gap) - 60px))!important;display:flex;flex-direction:column;gap:0;overflow-x:hidden;overflow-y:auto!important;overscroll-behavior:contain;padding:var(--space-1) var(--space-3) 0;background:var(--panel);color:var(--ink);border:2.5px solid var(--edge);border-radius:var(--r-l);box-shadow:var(--sh-3)}
+ .stage .hudL:not(.min)>*{flex:none}
+ .stage .hudL:not(.min)>.card{background:none;border:0;border-radius:0;box-shadow:none;margin:0;padding:var(--space-3) 0}
+ .stage .hudL:not(.min)>.card::after{content:none}
+ .stage .hudL:not(.min)>.card~.card{border-top:1.5px solid var(--line)}
+ .stage .hudL:not(.min)>#timer{padding-top:var(--space-2)}
+ .stage .hudL:not(.min)>.fold{align-self:flex-end;margin-top:var(--space-1)}
+ .stage .hudL:not(.min):has(#setup:not([hidden]))>.fold{display:none}
+ .stage .hudL:not(.min) .clock{font-size:var(--fs-7)}
+ .stage .hudL:not(.min) #timer .sub{margin-bottom:var(--space-2)}
+ .stage .hudL:not(.min) #dur{margin:0 0 var(--space-1);min-height:var(--hit)}
+ .stage .hudL:not(.min) #timer .chips{margin-bottom:var(--space-1)}
+ .stage .hudL:not(.min) #timer .gainpv{margin:var(--space-1) 0 var(--space-2)}
+ .stage .hudL:not(.min) #timer .pair{margin-bottom:0}
+ .stage .hudL:not(.min)>.acts{position:sticky;bottom:0;z-index:1;flex-wrap:nowrap;margin:auto calc(-1*var(--space-3)) 0;padding:var(--space-2) var(--space-3) var(--space-3);background:var(--panel);border-top:1.5px solid var(--line)}
+ .stage .hudL:not(.min)>.acts .btn{min-height:52px}
+ .stage .hudL:not(.min)>.acts .btn.main{flex:1 1 auto}
+ .stage .hudL>.acts .kbd{display:none}
+ .stage .hudL.min>.acts{display:none}
+ .stage .hudL:not(.min)>#seatCard .seatname{font-size:var(--fs-3)}
+ .stage .hudL:not(.min)>#seatCard .seatst{font-size:var(--fs-2);margin:0}
+ .stage .hudL:not(.min)>#seatCard .acts{margin-top:var(--space-2)}
+ .stage .hudL:not(.min)>#seatCard .acts .btn{min-height:var(--hit);padding:0 var(--space-3);font-size:var(--fs-2)}
+ .stage:has(#hudL:not(.min):not([hidden])) .tools,.stage:has(#hudL:not(.min):not([hidden])) #hint,.stage:has(#hudL:not(.min):not([hidden])) #mini{visibility:hidden}
+ .stage:has(#hudL:not(.min) #setup:not([hidden])) .coach{left:var(--space-2);right:calc(440px + var(--space-5));top:calc(56px + var(--space-2));bottom:auto;transform:none;max-width:none}
+}
+@media (max-width:559.98px){.stage .hudL.hudL:not(.min){max-height:min(70%,calc(100% - var(--bar-gap) - 96px))!important}.stage:has(#hudL:not(.min) #setup:not([hidden])) .coach{right:var(--space-2);top:calc(84px + var(--space-2))}.stage:has(#coach:not([hidden])) .hudL.hudL:not(.min){max-height:min(70%,calc(100% - var(--bar-gap) - 168px))!important}}
 </style>
 </head>
 <body>
@@ -860,7 +889,7 @@ dialog.shopd[open]{height:min(720px,calc(100dvh - var(--bar-gap) - 24px))}
     <div class="zones" id="zones"></div>
    </div>
    <div class="card" id="peopleCard"><h2 id="peopleT"></h2><div class="people" id="people"></div></div>
-   <div class="card">
+   <div class="card" id="seatCard">
     <p class="seatname" id="seatname"></p>
     <p class="seatst" id="seatst"></p>
     <div class="acts"><button class="btn green" id="b-sit" data-i="sit" hidden>この席にすわる</button><button class="btn" id="b-auto" data-i="auto" hidden>おまかせで空席へ</button><button class="btn purple" id="b-solo" hidden></button><button class="btn" id="b-leave" data-i="leave" hidden>席を立つ</button></div>
@@ -1120,6 +1149,8 @@ tasks:["English","Math","Japanese","Physics","Chemistry","Japanese history","Wor
 const $=id=>document.getElementById(id);
 /* floating panels never sit on top of each other or on the buttons: each open panel starts below the buttons above it, ends above the
    bottom bar, and panels in the same column stack. While a sheet or the reward card is open, the side panels step back. */
+/* phones: the timer panel is a bottom sheet (same condition as the CSS block "phones (narrower than 560px…") */
+const PHONE=matchMedia("(max-width:559.98px),(max-height:499.98px)");
 const Float=(()=>{let q=0;const st=$("stage"),PANELS=["prof","chatP","spkP","hudL"],SHEETS=["drawer","places","friends","bcard","reward"];
   const shown=e=>e&&!e.hidden&&getComputedStyle(e).display!=="none";
   const run=()=>{q=0;if(!st||!shown(st))return;const S=st.getBoundingClientRect(),sheet=SHEETS.some(id=>shown($(id)));st.classList.toggle("sheet-open",sheet);
@@ -1133,8 +1164,9 @@ const Float=(()=>{let q=0;const st=$("stage"),PANELS=["prof","chatP","spkP","hud
     if(sheet)return;
     /* the top-left row (back, place, wallet) stops before the round buttons on the right */
     {const tl=st.querySelector(".hud.tl"),tr=st.querySelector(".hud.tright");if(tl&&tr&&shown(tr)){tl.style.removeProperty("max-width");const a=box(tl),b=box(tr);if(a.right>b.left-6)tl.style.setProperty("max-width",Math.max(120,b.left-6-a.left)+"px","important")}}
-    for(const id of PANELS){const e=$(id);if(shown(e)&&e.classList.contains("min"))below.push(box(e))}
-    for(const id of PANELS){const e=$(id);if(!shown(e)||e.classList.contains("min"))continue;
+    const ph=PHONE.matches;if(ph)for(const k of["top","bottom","max-height","visibility","overflow-y"])$("hudL").style.removeProperty(k);
+    for(const id of PANELS){const e=$(id);if(shown(e)&&(e.classList.contains("min")||(ph&&id==="hudL")))below.push(box(e))}
+    for(const id of PANELS){const e=$(id);if(!shown(e)||e.classList.contains("min")||(ph&&id==="hudL"))continue;
       for(const k of["top","bottom","max-height","visibility"])e.style.removeProperty(k);const r=box(e);
       let top=r.top;for(const a of[...above,...placed])if(across(a,r)&&a.bottom+8>top)top=a.bottom+8;
       let end=S.bottom-8;for(const b of below)if(across(b,r)&&b.top-8<end)end=b.top-8;
@@ -1512,11 +1544,18 @@ $("b-quick").onclick=()=>{autoSeat()};const musicNext=()=>{const k=Music.here();
   dr.append($("onb"),$("ask"),$("cdcard"),$("occ").closest(".card"),$("peopleCard"),document.querySelector(".legend"),$("list"),$("timerHint"),$("demoNote"));
   const fb=document.createElement("button");fb.type="button";fb.className="fold";fb.id="b-fold";hl.prepend(fb);
   /* phones start folded once a session is running; the choice is remembered */
-  const setFold=v=>{hl.classList.toggle("min",v);fb.textContent=t(v?"unfold":"fold");fb.setAttribute("aria-expanded",String(!v));store.set("hudMin",v)};
+  const setFold=v=>{if(!v)sheetSolo();hl.classList.toggle("min",v);fb.textContent=t(v?"unfold":"fold");fb.setAttribute("aria-expanded",String(!v));store.set("hudMin",v)};
   window.setFold=setFold;setFold(store.get("hudMin",false));
   fb.onclick=()=>setFold(!hl.classList.contains("min"));
+  /* phone sheet: timer first, then the seat, and the action row is the sheet's own last child so it can stay pinned. #timer and the to-do card never move (they hold text fields). */
+  {const sc=$("seatCard"),tmc=hl.querySelector(".card.tm"),tm=$("timer"),acts=$("b-start").parentElement;
+   const lay=()=>{if(PHONE.matches){tm.after(sc);hl.append(tmc,acts)}else{tm.before(sc,tmc);tm.insertBefore(acts,$("msg"))}Float.later()};
+   PHONE.addEventListener("change",lay);lay()}
   $("timer").addEventListener("click",e=>{if(hl.classList.contains("min")&&!e.target.closest("button,input,select")){e.stopPropagation();setFold(false)}});
   const hdr=()=>document.documentElement.style.setProperty("--hdr",(document.body.classList.contains("inroom")?0:document.querySelector("header").getBoundingClientRect().height)+"px");hdr();addEventListener("resize",hdr);}
+/* phones: the timer sheet and the small panels (chat, speaker, profile card) never share the screen: opening one puts the other away */
+function sheetSolo(){if(!PHONE.matches)return;try{Chat.close();Speaker.close();if(profFor>=0){profFor=-1;renderProf()}}catch(e){}}
+function sheetYield(){const h=$("hudL");if(!PHONE.matches||h.hidden||h.classList.contains("min"))return;try{if(S.phase==="idle"){setupOpen=false;timerVis()}else window.setFold?.(true)}catch(e){}}
 /* ---------- music: small tunes made in the browser, one per building (changeable) ---------- */
 const Music=(()=>{let ac=null,master=null,noise=null,cur="off",timer=0,k=0,nextT=0,rain=null,armed=false;
   const DEF={town:"lofi",grand:"piano",class:"chip",bloom:"lofi",train:"rain",cafe:"lofi",light:"piano",obs:"piano",green:"rain",wa:"piano",roof:"lofi",night:"rain",my:"chip"},ST=["lofi","piano","chip","rain","off"];
@@ -1556,13 +1595,13 @@ const Music=(()=>{let ac=null,master=null,noise=null,cur="off",timer=0,k=0,nextT
     if(any&&!ambTimer)ambTimer=setInterval(ambTick,120);if(!any&&ambTimer){clearInterval(ambTimer);ambTimer=0}}
   return{ST,play,next,here,station,amb,set:(id,s)=>{P.music={...(P.music||{}),[id]:s};saveP();if(id===here())play(s)},sync:()=>{play(station(here()));amb()},get cur(){return cur}}})();
 
-let profFor=-1;function select(i){sel=i;profFor=i;renderPanel();Map3D.update?.()}
+let profFor=-1;function select(i){if(i>=0&&occ[i])sheetYield();sel=i;profFor=i;renderPanel();Map3D.update?.()}
 const daysTo=d=>Math.round((new Date(d+"T00:00:00")-new Date(dayKey(now())+"T00:00:00"))/864e5);
 function renderCountdown(){
   const up=P.exams.filter(e=>daysTo(e.date)>=0).sort((a,b)=>a.date<b.date?-1:1)[0];
   $("cdcard").innerHTML=up?`<a class="cd" href="#exam"><span>${esc(up.name)}${esc(t("cdLeft"))}</span><b>${daysTo(up.date)?esc(t("cdDays",{n:daysTo(up.date)})):esc(t("cdToday"))}</b></a>`:`<a class="cd" href="#exam"><span>${esc(t("cdNone"))}</span><span class="btn" style="display:inline-grid;place-items:center">${esc(t("cdAdd"))}</span></a>`}
 /* the timer only appears once you sit at a study seat (or while a session is running) */
-function timerVis(){updateMenu();const seated=(P.seat>=0&&!P.city&&!P.mine)||(!!P.mine&&!!P.homeSit),show=S.phase!=="idle"||(seated&&setupOpen);$("timer").hidden=!show;$("timerHint").hidden=show;$("hudL").hidden=!show;$("sessBar").hidden=!(seated&&S.phase==="idle"&&!setupOpen);
+function timerVis(){updateMenu();const seated=(P.seat>=0&&!P.city&&!P.mine)||(!!P.mine&&!!P.homeSit),show=S.phase!=="idle"||(seated&&setupOpen);$("timer").hidden=!show;$("timerHint").hidden=show;{const h=$("hudL"),was=h.hidden;h.hidden=!show;if(was&&show)setTimeout(()=>{if(PHONE.matches){h.scrollTop=0;if(!h.classList.contains("min"))sheetSolo();return}const a=$("b-start").parentElement.getBoundingClientRect(),r=h.getBoundingClientRect();if(!$("b-start").hidden&&a.bottom>r.bottom-8)h.scrollTop+=a.bottom-r.bottom+8},80)}$("sessBar").hidden=!(seated&&S.phase==="idle"&&!setupOpen);
   const n=P.city?ROOMS.reduce((a,id)=>a+(Presence.cnt?.[id]||0)+Ambient.estimate(id),0):P.mine?0:occ.filter(Boolean).length;
   $("placeChip").innerHTML=ic(P.mine?"home":"places","pc-ic")+esc(P.city?`${t("mapCity")} · ${t("nowStudying",{n})}`:P.mine?t("mapMy"):`${t(MAP.name)} · ${t("peopleN",{n})}`)+(P.mine?"":`<small class="pc-s">${esc(t("sampleIncl"))}</small>`);
   $("b-back").hidden=!!P.city;$("dock").hidden=$("mini").hidden=!P.city;if(!P.city)$("places").hidden=true}
@@ -1647,7 +1686,7 @@ const Chat={open:false,last:0,list:[],timer:0,unread:0,
   under:false,
   usable(){return Presence.online&&!P.chatOff&&!this.under&&this.age()!=null&&this.age()>=13},
   toggle(){this.open?this.close():this.show()},
-  show(){this.open=true;$("chatP").hidden=false;$("b-chat").setAttribute("aria-expanded","true");this.unread=0;$("chatDot").hidden=true;this.render();this.poll()},
+  show(){sheetYield();this.open=true;$("chatP").hidden=false;$("b-chat").setAttribute("aria-expanded","true");this.unread=0;$("chatDot").hidden=true;this.render();this.poll()},
   close(){if(!this.open)return;this.open=false;$("chatP").hidden=true;$("b-chat").setAttribute("aria-expanded","false")},
   reset(){this.last=0;this.list=[];if(this.open)this.render()},
   /* the server keeps only "13 or over: yes/no" (schema9.sql); the birth month itself stays on this device */
@@ -1683,7 +1722,7 @@ $("b-chat").onclick=()=>{Speaker.close();Chat.toggle()};
 /* speaker: pick the music for the place you are in and mix rain / cafe sounds. Its look (P.spk) will come from a gacha later */
 const SPEAKERS={basic:{icon:"speaker"}};
 const Speaker={open:false,
-  show(){Chat.close();this.open=true;this.render();$("spkP").hidden=false;$("b-spk").setAttribute("aria-expanded","true")},
+  show(){sheetYield();Chat.close();this.open=true;this.render();$("spkP").hidden=false;$("b-spk").setAttribute("aria-expanded","true")},
   close(){if(!this.open)return;this.open=false;$("spkP").hidden=true;$("b-spk").setAttribute("aria-expanded","false")},
   toggle(){this.open?this.close():this.show()},
   render(){const id=Music.here(),cur=Music.station(id),A=P.amb||{},place=id==="town"?t("mapCity"):id==="my"?t("mapMy"):t(MAPS[id].name);

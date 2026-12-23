@@ -7,6 +7,7 @@ Test widths: **320, 375, 390, 768, 1024, 1280, 1440, 1920** (`node tools/audit.m
 2. The bottom bar fits at 320: on ≤ 600px it spans the width (`left/right: --space-2`), buttons share space equally (`flex:1`), labels 12px.
 3. Floating panels end above the bar (`bottom: --bar-gap`). On phones they become bottom sheets with a grab handle, max 62% of the height, internal scroll.
 4. The More drawer and the timer card never overlap the bar.
+   The timer panel is a bottom sheet when the screen is narrower than 560px **or** lower than 500px (`PHONE` in index.html, same media query in the CSS): at most 70% of the height, timer first and seat second, and the action row (はじめる) pinned at its bottom edge. Chat, speaker and the profile card never share the screen with it. `node tools/sessiontest.mjs` fails when はじめる cannot be tapped at 390x844, 390x664, 360x640, 320x568 or 844x390.
 5. Toasts sit above the session bar; on phones the toast width is `100% - 24px`.
 6. Desktop is not a stretched phone: panels keep their max widths, the 3D view fills the rest.
 7. Use `svh/dvh` for heights that depend on the viewport; account for `env(safe-area-inset-*)`.

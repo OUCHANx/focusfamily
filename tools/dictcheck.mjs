@@ -39,6 +39,8 @@ const list = name => {
 const FAMILIES = {
 	/* the small tasks of js/day.js */
 	"dyT_*": () => ["one", "goal", "subject", "todo", "review"],
+	/* the one tap after a session: FEEL of js/log.js */
+	"feel_*": () => ["good", "ok", "hard"],
 	"ch_*": () => [...codes("send_room_message", "_chat_send"), "error"],
 	"fr_*": () => [...codes("request_friend"), "error"],
 	"fr_h_*": () => [...codes("set_handle"), "invalid"],

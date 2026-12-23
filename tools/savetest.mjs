@@ -93,9 +93,9 @@ async b(){
   const c=await ctxOf(withPrefs({...F,[PRE+'sessions']:JSON.stringify([s('1',at(21,'22:00'),30),s('2',at(23,'00:10'),40),s('3',at(24,'00:10'),50),s('4',at(24,'23:00'),20),s('5',at(25,'00:20'),25)])},{firstDay:'2026-12-21',todo:{day:'2026-12-25',items:[{t:'今夜の分',done:true}]}}),{now}),p=await page(c,'#log');
   const n=await p.evaluate(()=>['s-today','s-week'].map(i=>parseInt(document.getElementById(i).textContent)));ok('b: at 01:00 today is still the evening before',n[0]===45,n);ok('b: studying past midnight counts for the week',n[1]===4,n);
   ok('b: to-do list does not turn over at midnight',(await text(p,'#v-log .todoBox')||'').includes('今夜の分'));
-  const wk=await p.evaluate(()=>[...document.querySelectorAll('#week .bar .n')].map(e=>parseInt(e.textContent)));ok('b: the week puts each night on its day',wk.join()==='0,0,0,30,40,50,45',wk);
+  const wk=await p.evaluate(()=>[...document.querySelectorAll('#week .bar .n')].map(e=>parseInt(e.textContent)||''));ok('b: the week puts each night on its day',wk.join()==='30,40,50,45,,,',wk);
   await js(p,()=>openCal());
-  const cal=await p.evaluate(()=>[...document.querySelectorAll('#calGrid .d')].filter(e=>e.title>0||e.classList.contains('today')).map(e=>parseInt(e.firstChild.textContent)+':'+e.title+(e.classList.contains('today')?'*':'')).join(' '));ok('b: the calendar too',cal==='21:30 22:40 23:50 24:45*',cal);
+  const cal=await p.evaluate(()=>[...document.querySelectorAll('#calGrid .d')].filter(e=>e.matches('button')||e.classList.contains('today')).map(e=>parseInt(e.firstChild.textContent)+':'+parseInt(e.querySelector('small')?.textContent)+(e.classList.contains('today')?'*':'')).join(' '));ok('b: the calendar too',cal==='21:30 22:40 23:50 24:45*',cal);
   await p.screenshot({path:path.join(OUT,'calendar.png')});await c.close();
   /* the first of the month, 02:00 */
   const c2=await ctxOf(F,{now:Date.parse('2027-01-01T02:00:00+09:00')}),q=await page(c2,'#log');ok('b: 1 January 02:00 is still December',await js(q,()=>monthKey(Date.now())+' '+dayKey(Date.now()))==='2026-12 2026-12-31');

@@ -2,7 +2,7 @@
    Only rules: no page, no storage, no clock. index.html (`Day`) gives in what is saved and asks; tools/daytest.mjs checks them. The sums and the reasons stand in docs/design/rewards.md.
    A day is a text like "2026-12-23": the study day, which begins at 04:00 (dayKey in index.html).
    What is kept: prefs.goalMin (only when the student chose a goal), prefs.rh (what must never be lost: {d: most days in a week, w: most weeks in a row, s: short sessions that counted before December 2026}) and the log of days:
-   {"2026-12-23": {g: goal in minutes when it was reached, m: the changing task, s: its subject, t: 1 = a to-do was finished, p: {one, goal, more: paid}}} */
+   {"2026-12-23": {g: goal in minutes when it was reached, m: the changing task, s: its subject, t: 1 = a to-do was finished, p: {one, goal, more: paid}, f: {id: text of a finished to-do}}} */
 
 /* ---------- あかり for a session ---------- */
 /* for a timer that ran to its end: [from this length in minutes, あかり]. A short timer pays its minutes only, so cutting study into small pieces brings nothing */
@@ -31,7 +31,7 @@ export const shift = (k, n) => new Date(Date.parse(k) + n * 864e5).toISOString()
 const weekday = k => (new Date(Date.parse(k)).getUTCDay() + 6) % 7;
 export const monday = k => shift(k, -weekday(k));
 
-/* the records, day by day: {min, n, subj: name → minutes, hard: the last subject marked むずかしかった (record.feel = "hard")} */
+/* the records, day by day: {min, n, subj: name → minutes, hard: the last subject marked むずかしかった (record.feel = "hard") and not better since} */
 export function tally(sessions, keyOf) {
 	const T = new Map();
 	for (const s of sessions) {
@@ -43,6 +43,7 @@ export function tally(sessions, keyOf) {
 		d.n++;
 		if (s.subjName) d.subj.set(s.subjName, (d.subj.get(s.subjName) || 0) + s.min);
 		if (s.feel === "hard" && s.subjName) d.hard = s.subjName;
+		else if (s.feel && s.subjName === d.hard) d.hard = "";
 	}
 	return T;
 }
@@ -57,16 +58,18 @@ export function moreOf(T, k, subjects = []) {
 	return {m: subjects.length > 1 && (Date.parse(k) / 864e5) % 2 ? "subject" : "todo"};
 }
 
-/* one day as it stands. todo: is a to-do of this day done? */
-export function dayOf({T, log, k, P, todo = false}) {
-	const d = T.get(k) || {min: 0, n: 0, subj: new Map()},
+/* one day as it stands. todo: is a to-do of this day done? T holds all records, E only those the timer measured: records typed in count for the goal, but no task is paid for them */
+export function dayOf({T, E = T, log, k, P, todo = false}) {
+	const none = {min: 0, n: 0, subj: new Map()},
+		d = T.get(k) || none,
+		own = E.get(k) || none,
 		e = log[k] || {},
 		goal = e.g || goalOf(P),
 		x = e.m ? e : moreOf(T, k, P.subjects),
 		done = {
-			one: d.n > 0,
+			one: own.n > 0,
 			goal: !!e.g || d.min >= goal,
-			more: x.m === "review" ? (d.subj.get(x.s) || 0) >= REVIEW : x.m === "subject" ? d.subj.size > 1 : !!e.t || todo
+			more: x.m === "review" ? (own.subj.get(x.s) || 0) >= REVIEW : x.m === "subject" ? own.subj.size > 1 : !!e.t || todo
 		};
 	return {
 		k,
@@ -82,6 +85,8 @@ export function dayOf({T, log, k, P, todo = false}) {
 			subj: id === "more" ? x.s || "" : "",
 			done: done[id],
 			paid: !!e.p?.[id],
+			/* the goal was reached with records typed in: done, but nothing to pay until the timer alone gets there */
+			hand: id === "goal" && done.goal && !e.p?.goal && own.min < goal,
 			pay: PAY[id]
 		}))
 	};
@@ -101,19 +106,26 @@ export function note(o) {
 	return true;
 }
 /* pays each finished task once. A day that was left before its card came (a session past 04:00, a to-do ticked while the timer ran) is still paid within a week */
-export function settle({T, log, today, P}) {
+export function settle({T, E = T, log, today, P}) {
 	const paid = [];
 	for (let i = 6; i >= 0; i--) {
 		const k = shift(today, -i),
 			e = log[k];
 		if (!e) continue;
-		for (const x of dayOf({T, log, k, P}).tasks)
-			if (x.done && !x.paid && (x.id !== "goal" || e.g)) {
+		for (const x of dayOf({T, E, log, k, P}).tasks)
+			if (x.done && !x.paid && !x.hand && (x.id !== "goal" || e.g)) {
 				(e.p ||= {})[x.id] = 1;
 				paid.push({...x, k, paid: true});
 			}
 	}
 	return paid;
+}
+/* a record was deleted or made shorter: a stamp that is not true any more goes, unless it was paid (what was earned stays earned) */
+export function unstamp({T, log, k}) {
+	const e = log[k];
+	if (!e?.g || e.p?.goal || (T.get(k)?.min || 0) >= e.g) return false;
+	delete e.g;
+	return true;
 }
 /* a log that comes from storage or a backup: only what can be used */
 export function clean(log) {
@@ -125,6 +137,11 @@ export function clean(log) {
 		if ("g" in e && !(e.g >= 1)) delete e.g;
 		if ("m" in e && !["review", "subject", "todo"].includes(e.m)) delete e.m;
 		if ("p" in e && (!e.p || typeof e.p !== "object")) delete e.p;
+		/* the to-dos finished on that day: id → text */
+		if ("f" in e) {
+			if (!e.f || typeof e.f !== "object" || Array.isArray(e.f)) delete e.f;
+			else for (const [i, x] of Object.entries(e.f)) if (typeof x !== "string" || !x.trim()) delete e.f[i];
+		}
 	}
 	return log;
 }

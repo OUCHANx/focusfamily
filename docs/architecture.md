@@ -11,6 +11,7 @@ A map for whoever changes the code. `node tools/docstest.mjs` checks that every 
 | `worker.js`, `version.json` | the offline worker and the number of the version. `sw.js` is the worker of the first versions and must stay byte for byte as it is (why: top of `worker.js`) |
 | `js/avatar.js`, `js/chibi.js` | options and skins of a character; the 3D character itself |
 | `js/day.js` | the rules of today's goal, the three small tasks, the rhythm of the week, the reward sums, rest at night and on long days, the calendar file (`docs/design/rewards.md`); no screen, no storage |
+| `js/log.js` | the rules of the records: two tabs, corrections and deletions, sums of weeks and months, shares, hours of the day; no screen, no storage |
 | `js/qr.js`, `js/week.js` | QR codes; the picture of one week. Both are loaded only when they are needed |
 | `config.js` | address and public key of the database; empty = preview between tabs of one browser |
 | `tools/pages.mjs`, `tools/pages/` | print the pages outside the app, `robots.txt` and `sitemap.xml` from `site.config.json` |
@@ -46,7 +47,7 @@ Search for the landmark; line numbers move every day. In this order from top to 
 | `/* ---------- room chat (` | `Chat`: stamps for the room, words for friends and group members; the safety rules are in `CLAUDE.md` |
 | `/* ---------- groups (` | `Groups`: invitation code, plans |
 | `const InApp = {` | opened inside LINE and the like; what a link may carry (`?f=`, `?g=`, `?go=`) |
-| `/* ---------- My Home desk` | side menu, calendar, premium, closet |
+| `/* ---------- My Home desk` | side menu, premium, closet |
 | `/* ---------- purchase screens` | coins and premium, all 準備中 |
 | `/* ---------- Tomoru's quest book` | quests, rewards: `showReward()`, `First` (the first reward in three cards), `OFFERS` (the one offer of a card), `Tomorrow` (the line and the calendar file) |
 | `/* ---------- today's goal on the screen` | ring, stamp, the sheet 今日の目標; `Day` (next to the records) feeds `js/day.js` |
@@ -54,7 +55,7 @@ Search for the landmark; line numbers move every day. In this order from top to 
 | `/* ---------- the 3D files` | loading, unpacking and falling back when a file is missing |
 | `const No3D = {` | the card in place of the picture: no connection, no 3D on this device |
 | `/* ================= 3D library` | `Quality`, when to draw, one WebGL renderer, then `build3D()` with the town, the rooms and My Home: the largest part of the file |
-| `/* ================= records view` | きろく |
+| `/* ================= records view` | きろく: `renderLog`, `renderMonth`, `drawHist`, `RecSheet` (the sheet of one record); `Rec` (next to the records) changes them |
 | `/* ================= exam view` | 受験 |
 | `/* ================= settings` | せってい, backup, usage switch, `PAGES` (links to the pages outside), the kind card (`openCare`) |
 | `const Ver = {` | the line that a new version is there |

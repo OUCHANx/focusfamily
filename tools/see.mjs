@@ -12,7 +12,7 @@ export const SEE = {
 	ストア: "#shop[open]",
 	クローゼット: '#storeTabs [data-st="closet"][aria-selected="true"], #storeTabs [data-st="closet"][aria-pressed="true"]',
 	プレミアム: '#storeTabs [data-st="premium"][aria-selected="true"], #storeTabs [data-st="premium"][aria-pressed="true"]',
-	カレンダー: "#cal[open]",
+	カレンダー: "#lgMonth",
 	部屋: "#sessBar, #hudL, #dock",
 	スピーカー: "#spkP",
 	タイマー準備: "#setup, #startD[open]",

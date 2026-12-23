@@ -214,14 +214,14 @@ if (on("c")) {
 	words.push(r, await v.js('()=>{openDay();return $("day").innerText}'));
 	await v.shot("sheet");
 	await v.js('()=>{$("day").close();openCal();return 1}');
-	await wait(300);
+	await wait(600);
 	await v.shot("calendar");
-	const cal = await v.p.evaluate(() => ({t: document.querySelector("#cal").innerText, n: document.querySelectorAll("#calGrid .stamp").length}));
+	const cal = await v.p.evaluate(() => ({t: document.querySelector("#lgMonth").innerText + document.querySelector("#calGrid").innerText, n: document.querySelectorAll("#calGrid .stamp").length}));
 	ok("c: the calendar has one stamp, on the reached day", cal.n === 1 && /目標達成 1日/.test(cal.t), cal);
-	await v.p.evaluate(() => (document.querySelector("#cal").close(), (location.hash = "#log")));
+	await v.p.evaluate(() => (location.hash = "#log"));
 	await wait(400);
 	words.push(cal.t, await v.p.evaluate(() => document.querySelector("#v-log").innerText));
-	await v.js('()=>{$("cal").open||0;openStore("closet");return 1}');
+	await v.js('()=>{openStore("closet");return 1}');
 	words.push(await v.js('()=>$("shop").innerText'), await v.js('()=>{$("shop").close();openQuests();return $("quests").innerText}'));
 	ok("c: no word of loss anywhere", !words.some(x => LOSS.test(x)), words.map(x => x.match(LOSS)));
 	ok("c: others are not told the days", !/Day\.|week\(\)/.test(await v.js("()=>String(Presence.sendProfile)")) && /p_streak: 0/.test(await v.js("()=>String(Presence.sendProfile)")));

@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-DxRAuNT31chcX071e1sgidlxC+C88Sh78WRq4Bam9JU=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-XW/yjvG0R+OaPyV0SPVABksh6etKZ2BDr3BTiVESEVI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-qmbGBuaKGyOzL+Pu4k1dq16rQyEuBrWIP5k1q6xnxEE=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-7XwRD0vPMSlEgjhNhKr/bcVoDHTZx3AGlk5sZEny/WM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -168,9 +168,10 @@ addEventListener("unhandledrejection", e => Oops.note(e.reason));
 		"three/addons/": "./vendor/three-0.170.0/addons/",
 		"./js/avatar.js": "./js/avatar.js?v=a26f3b",
 		"./js/chibi.js": "./js/chibi.js?v=b872d7",
-		"./js/day.js": "./js/day.js?v=9760f6",
+		"./js/day.js": "./js/day.js?v=8dbaf2",
+		"./js/log.js": "./js/log.js?v=e3334a",
 		"./js/qr.js": "./js/qr.js?v=699684",
-		"./js/week.js": "./js/week.js?v=72c019"
+		"./js/week.js": "./js/week.js?v=acce23"
 	}
 }
 </script>
@@ -2749,7 +2750,7 @@ img.ic{
 #darkRow[hidden],#hbOwn[hidden],#hbDay[hidden],#hbTwoRow[hidden],#hbShortRow[hidden]{
 	display:none
 }
-#shelf li.note{
+#shelf li.note,#fin li.note{
 	display:block
 }
 .todoBox h2{
@@ -2773,24 +2774,60 @@ img.ic{
 	border-bottom:1px solid var(--line)
 }
 .td label{
-	flex:1;
-	display:flex;
-	align-items:center;
-	gap:var(--space-2);
+	flex:none;
+	display:grid;
+	place-items:center;
+	min-width:calc(var(--hit) - var(--space-2));
 	min-height:var(--hit);
+	cursor:pointer
+}
+/* the words of a to-do: a tap takes it for the next session */
+.td-go{
+	flex:1;
+	min-width:0;
+	display:grid;
+	align-content:center;
+	min-height:var(--hit);
+	margin:0;
+	padding:var(--space-1) var(--space-2);
+	border:0;
+	border-radius:var(--r-s);
+	background:none;
+	color:var(--ink);
+	font:inherit;
 	font-size:var(--fs-3);
-	cursor:pointer;
+	line-height:var(--lh-tight);
+	text-align:start;
 	overflow-wrap:anywhere
+}
+button.td-go{
+	cursor:pointer
+}
+.td-go small{
+	font-size:var(--fs-2);
+	color:var(--soft)
+}
+.td-go small b{
+	margin-inline-end:var(--space-2);
+	color:var(--ink)
+}
+.td .on .td-go{
+	background:var(--card);
+	box-shadow:inset 0 0 0 2.5px var(--ink);
+	font-weight:700
+}
+.td .rv{
+	padding-block:var(--space-1)
+}
+.td .ok span{
+	text-decoration:line-through;
+	color:var(--soft)
 }
 .td input{
 	width:22px;
 	height:22px;
 	flex:none;
 	accent-color:var(--lamp)
-}
-.td input:checked+span{
-	text-decoration:line-through;
-	color:var(--soft)
 }
 .td-x{
 	flex:none;
@@ -7642,6 +7679,301 @@ body:has(#startD[open]) :is(.over,.stage .hud,.stage .sessbar){
 	flex:1;
 	min-width:0
 }
+/* on the reward card: how it went, and the to-do */
+.reward .rask{
+	margin:0 0 var(--space-3)
+}
+.reward .rask>p{
+	margin:0 0 var(--space-1);
+	font-size:var(--fs-2);
+	font-weight:700
+}
+.reward .rask #rwHard{
+	margin:var(--space-1) 0 0;
+	font-weight:500
+}
+.reward .rask #rwHard:empty{
+	display:none
+}
+.feel{
+	flex-wrap:nowrap
+}
+.feel button{
+	flex:1 1 auto;
+	padding-inline:var(--space-1);
+	font-size:var(--fs-2);
+	white-space:nowrap
+}
+.reward .feel{
+	margin:0;
+	gap:var(--space-1)
+}
+.reward .feel button{
+	font-size:var(--fs-1)
+}
+.reward .rtodo{
+	display:flex;
+	align-items:center;
+	gap:var(--space-2);
+	min-height:var(--hit);
+	margin-bottom:var(--space-2);
+	font-size:var(--fs-3);
+	font-weight:700;
+	line-height:var(--lh-tight);
+	text-align:start;
+	overflow-wrap:anywhere;
+	cursor:pointer
+}
+.reward .rtodo input{
+	flex:none;
+	width:22px;
+	height:22px;
+	accent-color:var(--lamp2)
+}
+/* ---------- きろく ---------- */
+#v-log>.card,#v-log>.two,#v-log>.stats{
+	margin-bottom:var(--space-3)
+}
+.lgsum{
+	display:flex;
+	flex-wrap:wrap;
+	align-items:baseline;
+	gap:0 var(--space-3);
+	margin:0;
+	font-size:var(--fs-2);
+	color:var(--soft);
+	font-variant-numeric:tabular-nums
+}
+.lgsum b{
+	font-size:var(--fs-6);
+	font-weight:900;
+	color:var(--wax)
+}
+#v-log :is(.bar,.subj) .fl{
+	background:var(--lamp2)
+}
+.mhead{
+	margin:var(--space-6) 0 var(--space-3);
+	scroll-margin-top:calc(var(--top-row) + var(--space-4))
+}
+.mhead .calhead{
+	justify-content:flex-start;
+	gap:var(--space-2);
+	margin:0
+}
+.mhead h2{
+	margin:0;
+	min-width:7em;
+	text-align:center;
+	font-size:var(--fs-5)
+}
+#v-log h2:focus{
+	outline:none
+}
+.mhead .btn{
+	min-width:var(--hit);
+	min-height:var(--hit);
+	margin:0;
+	padding:0;
+	font-size:var(--fs-5)
+}
+button.d{
+	padding:0;
+	border:0;
+	color:inherit;
+	font:inherit;
+	cursor:pointer
+}
+.calgrid button.d[aria-pressed=true]{
+	outline:2.5px solid var(--ink);
+	outline-offset:1px;
+	font-weight:900
+}
+.lghead{
+	display:flex;
+	flex-wrap:wrap;
+	align-items:center;
+	justify-content:space-between;
+	gap:var(--space-2)
+}
+.lghead h2,.lghead .btn{
+	margin:0
+}
+.lgday{
+	display:flex;
+	justify-content:space-between;
+	align-items:baseline;
+	margin:var(--space-4) 0 0;
+	font-size:var(--fs-3);
+	font-variant-numeric:tabular-nums
+}
+.lgday small{
+	font-size:var(--fs-2);
+	color:var(--soft);
+	font-weight:700
+}
+#hist .log{
+	margin:0;
+	gap:0
+}
+#hist .recs li{
+	display:block;
+	padding:0
+}
+#hist .recs [data-rec]{
+	display:grid;
+	grid-template-columns:4em minmax(0,1fr) auto;
+	align-items:baseline;
+	gap:2px var(--space-2);
+	width:100%;
+	min-height:var(--hit-l);
+	padding:var(--space-2) 0;
+	border:0;
+	background:none;
+	color:var(--ink);
+	font:inherit;
+	text-align:start;
+	align-content:center;
+	cursor:pointer
+}
+#hist .d em{
+	display:inline-block;
+	padding:0 var(--space-1);
+	border:1.5px solid var(--line);
+	border-radius:var(--r-s);
+	font-size:var(--fs-1);
+	font-style:normal;
+	white-space:nowrap
+}
+#hist .x{
+	min-width:0;
+	overflow-wrap:anywhere
+}
+#hist .x i{
+	display:inline-block;
+	width:10px;
+	height:10px;
+	margin-inline-end:var(--space-2);
+	border-radius:50%;
+	box-shadow:0 0 0 1.5px var(--edge)
+}
+@media (hover:hover){
+	#hist .recs [data-rec]:hover{
+		background:var(--card2)
+	}
+}
+#hist .recs .undo{
+	display:flex;
+	align-items:center;
+	justify-content:space-between;
+	gap:var(--space-3);
+	min-height:var(--hit-l);
+	color:var(--soft)
+}
+#hist .undo .btn{
+	flex:none;
+	margin:0
+}
+#hist>.btn{
+	margin:var(--space-3) var(--space-2) 0 0
+}
+/* the shares and the hours fill the column under the calendar, beside the long list */
+@media (min-width:820.02px){
+	#lgTwo{
+		grid-template-rows:auto auto 1fr
+	}
+	#lgRecs{
+		grid-column:2;
+		grid-row:1/-1
+	}
+}
+#v-log .subj .nm{
+	padding-inline-start:2px
+}
+#recD :is(select,input){
+	height:calc(var(--hit) + var(--space-1))
+}
+/* the hours of the day: one column each, from 4:00 */
+.lgtop{
+	margin:var(--space-2) 0 var(--space-3);
+	font-size:var(--fs-3)
+}
+.hrs{
+	display:grid;
+	grid-template-columns:repeat(24,minmax(0,1fr));
+	gap:var(--space-1) 2px;
+	font-size:var(--fs-2);
+	color:var(--soft)
+}
+.hrs i{
+	display:flex;
+	align-items:flex-end;
+	height:120px;
+	border-bottom:2px solid var(--line)
+}
+.hrs i b{
+	width:100%;
+	border-radius:var(--space-1) var(--space-1) 0 0;
+	background:var(--lamp2)
+}
+.hrs span{
+	grid-column:span 6;
+	border-inline-start:2px solid var(--line);
+	padding-inline-start:var(--space-1)
+}
+/* the sheet of a record */
+#recD .f{
+	margin-top:var(--space-3)
+}
+#recD .pair{
+	margin:0
+}
+#recDayB[hidden],#recQ[hidden]{
+	display:none
+}
+.recmin{
+	display:grid;
+	grid-template-columns:var(--hit) minmax(0,8em) var(--hit);
+	gap:var(--space-2)
+}
+.recmin .btn{
+	min-width:var(--hit);
+	min-height:var(--hit);
+	margin:0;
+	padding:0;
+	font-size:var(--fs-5)
+}
+.recmin input{
+	text-align:center;
+	font-weight:900;
+	font-variant-numeric:tabular-nums
+}
+#recCap{
+	margin:var(--space-1) 0 0
+}
+#recCap:empty,#recErr:empty{
+	display:none
+}
+#recQ{
+	margin:var(--space-2) 0 0
+}
+#recFeel .chips{
+	margin:0
+}
+#recErr,#recDel{
+	color:var(--danger)
+}
+@media (max-width:359.98px){
+	.feel{
+		gap:var(--space-1)
+	}
+	.feel button{
+		font-size:var(--fs-1)
+	}
+	#hist .recs [data-rec]{
+		grid-template-columns:3.6em minmax(0,1fr) auto
+	}
+}
 /* in the calendar: in the corner of the day */
 .calgrid .d{
 	position:relative
@@ -8227,19 +8559,28 @@ body.dim :is(.stage>:not(canvas),.over,#toast,#hint){
 
 <section class="view" id="v-log" hidden>
  <div class="stats">
-  <div class="card stat"><p class="k" data-i="today">今日</p><p class="v" id="s-today"></p></div>
+  <div class="card stat"><p class="k" data-i="today">今日</p><p class="v" id="s-today"></p><p class="k" id="s-yest"></p></div>
   <div class="card stat"><p class="k" data-i="dyWeek">今週</p><p class="v" id="s-week"></p><p class="k" id="s-best"></p></div>
-  <div class="card stat"><p class="k" data-i="total">これまでの合計</p><p class="v" id="s-total"></p></div>
+  <div class="card stat"><p class="k" data-i="total">これまでの合計</p><p class="v" id="s-total"></p><p class="k" id="s-days"></p></div>
  </div>
  <button type="button" class="dayrow" data-day hidden></button>
- <div class="card todoBox" style="margin-bottom:12px"></div>
+ <div class="card todoBox"></div>
  <div class="two">
-  <div class="card"><h2 data-i="week">この7日間</h2><div class="bars" id="week"></div></div>
-  <div class="card"><h2 data-i="bySubj">今週の科目別（月曜から）</h2><div id="subjs"></div><p class="note" data-i="goalHint">目標時間は「せってい」の科目から決められます。</p><div class="acts"><button type="button" class="btn" id="b-week" data-i="wkBtn">おうちの人に見せるまとめ</button></div></div>
+  <div class="card"><h2 data-i="week">今週の勉強</h2><p class="lgsum" id="weekSum"></p><div class="bars" id="week"></div></div>
+  <div class="card"><h2 data-i="bySubj">今週の科目</h2><div id="subjs"></div><p class="note" data-i="goalHint">目標時間は「せってい」の科目から決められます。</p><div class="acts"><button type="button" class="btn" id="b-week" data-i="wkBtn">おうちの人に見せるまとめ</button></div></div>
  </div>
- <div class="card" style="margin-top:12px"><h2 data-i="shelfH">本だな（読書の記録）</h2><ul class="log" id="shelf"></ul></div>
- <div class="card" style="margin-top:12px"><h2 data-i="history">最近の記録</h2><ul class="log" id="hist"></ul><p class="note" id="awayNote" data-i="lgAwayNote" hidden></p></div>
- <p class="note" data-i="localNote">記録は、このスマホに自動で保存されます。消えないように「せってい」からバックアップを取れます。科目と時間は、友だちランキングのためにサーバーにも送ります。メモは送りません。</p>
+ <div class="mhead" id="lgMonth"><div class="calhead"><button type="button" class="btn" id="calPrev" aria-label="前の月">‹</button><h2 id="calMon" tabindex="-1"></h2><button type="button" class="btn" id="calNext" aria-label="次の月">›</button></div><p class="lgsum" id="calSum"></p></div>
+ <div class="two" id="lgTwo">
+  <div class="card"><h2 data-i="calTitle">カレンダー</h2><div class="calgrid" id="calGrid"></div><p class="note" data-i="dayNote"></p></div>
+  <div class="card" id="lgRecs"><div class="lghead"><h2 id="histT" tabindex="-1"></h2><button type="button" class="btn" id="b-rec" data-i="recAdd">記録を足す</button></div><div id="hist"></div><p class="note" id="awayNote" data-i="lgAwayNote" hidden></p></div>
+  <div class="card"><h2 data-i="lgShare">科目のわりあい</h2><div id="share"></div></div>
+  <div class="card"><h2 data-i="lgHours">勉強した時間帯</h2><div id="hours"></div></div>
+ </div>
+ <div class="two">
+  <div class="card" id="finC"><h2 data-i="lgFin">終わったこと</h2><ul class="log" id="fin"></ul></div>
+  <div class="card"><h2 data-i="shelfH">本だな（読書の記録）</h2><ul class="log" id="shelf"></ul></div>
+ </div>
+ <p class="note" data-i="localNote">記録は、このスマホに自動で保存されます。消えないように「せってい」からバックアップを取れます。タイマーで測った科目と時間は、友だちランキングのためにサーバーにも送ります。メモ、感想、手入力の記録は送りません。</p>
  <div class="card" id="ask" hidden></div>
 </section>
 
@@ -8345,7 +8686,18 @@ body.dim :is(.stage>:not(canvas),.over,#toast,#hint){
  <div class="dayset"><label for="dayMin" data-i="dySet"></label><output id="dayMinV" for="dayMin"></output><button type="button" class="btn" id="dayLess" aria-label="5分へらす">−</button><input type="range" id="dayMin" min="15" max="480" step="5"><button type="button" class="btn" id="dayMore" aria-label="5分ふやす">＋</button></div>
  <h3 data-i="dyTasks"></h3><ul class="daytasks" id="dayTasks"></ul>
  <h3 data-i="dyWeek"></h3><div class="dayweek" id="dayWeek" role="img"></div><p class="note" id="dayRest"></p><p class="note" id="dayBest"></p></dialog>
-<dialog class="sheet" id="cal"><div class="sh"><h2 data-i="calTitle" tabindex="-1" autofocus>カレンダー</h2><button type="button" class="close" aria-label="閉じる">✕</button></div><div class="calhead"><button type="button" class="btn" id="calPrev">‹</button><b id="calMon"></b><button type="button" class="btn" id="calNext">›</button></div><p class="calsum" id="calSum"></p><div class="calgrid" id="calGrid"></div><p class="note" data-i="dayNote"></p></dialog>
+<dialog class="sheet" id="recD" aria-labelledby="recT"><div class="sh"><h2 id="recT" tabindex="-1" autofocus></h2><button type="button" class="close" aria-label="閉じる">✕</button></div>
+ <p class="note" id="recWhen" hidden></p>
+ <form id="recF" novalidate>
+  <div class="pair"><div><label class="f" for="recSj" data-i="subjLabel">科目</label><select id="recSj"></select></div><div id="recDayB"><label class="f" for="recDay" data-i="recDay">勉強した日</label><input type="date" id="recDay"></div></div>
+  <label class="f" for="recMin" data-i="recMin">時間（分）</label><div class="recmin"><button type="button" class="btn" id="recLess" aria-label="5分へらす">−</button><input type="number" id="recMin" inputmode="numeric" min="1" max="600" step="1" aria-describedby="recCap"><button type="button" class="btn" id="recMore" aria-label="5分ふやす">＋</button></div>
+  <p class="note" id="recCap"></p><div class="chips" id="recQ" role="group" aria-label="よくある時間"></div>
+  <label class="f" for="recMemo" data-i="memoLabel">内容（任意）</label><input type="text" id="recMemo" maxlength="40" autocomplete="off">
+  <p class="f" id="recFeelL" data-i="recFeel">どうでしたか？（任意）</p><div id="recFeel"></div>
+  <p class="msg err" id="recErr" role="alert"></p>
+  <div class="acts"><button type="submit" class="btn main" id="recOk"></button><button type="button" class="btn" id="recDel" data-i="recDel">この記録を消す</button></div>
+ </form>
+ <p class="note" id="recNote"></p></dialog>
 <dialog class="sheet away" id="twin" aria-labelledby="twinT"><div class="sh"><h2 id="twinT" data-i="twT" tabindex="-1" autofocus>べつの画面で集中中です</h2></div><p data-i="twP"></p><div class="awayActs"><button type="button" class="btn main" id="twinGo" data-i="twGo">こちらで続ける</button></div></dialog>
 <dialog class="sheet" id="bkd" aria-labelledby="bkdT"><div class="sh"><h2 id="bkdT" data-i="bkBack" tabindex="-1" autofocus>バックアップから戻す</h2><button type="button" class="close" aria-label="閉じる">✕</button></div>
  <div id="bkIn"><p data-i="bkInP"></p><button type="button" class="btn" id="bkPick" data-i="bkPick">ファイルをえらぶ</button><input type="file" id="bkFile" accept=".json,.txt,application/json,text/plain" hidden>
@@ -8401,6 +8753,7 @@ body.dim :is(.stage>:not(canvas),.over,#toast,#hint){
 <script type="module">
 import * as AVM from "./js/avatar.js";
 import * as DAY from "./js/day.js";
+import * as LOG from "./js/log.js";
 /* the rest of the letters: not needed for the first picture */
 document.getElementById("moreFonts").media = "all";
 /* ================= i18n ================= */
@@ -8564,6 +8917,7 @@ const I18N = {
 		farOff: "勉強を続けると開きます",
 		chOpen: "読む",
 		hmH: "{h}時間{m}分",
+		hmH0: "{h}時間",
 		hmM: "{m}分",
 		b1: "ここは、Focusfamily。世界中で机に向かう人の灯りで、光っている町です。",
 		b2: "ある夜、町の真ん中の大灯台の火が、ふっと消えました。ビルの窓もひとつずつ暗くなり、町は静かに眠ってしまいました。",
@@ -8608,8 +8962,8 @@ const I18N = {
 		demoNote: "「見本」と書いてある人は、いっしょに勉強している気分になれるように置いています。",
 		today: "今日",
 		total: "これまでの合計",
-		week: "この7日間",
-		bySubj: "今週の科目別（月曜から）",
+		week: "今週の勉強",
+		bySubj: "今週の科目",
 		profH: "プロフィール",
 		ctTitle: "部屋のチャット",
 		chOffline: "いまはつながっていません。つながると、チャットが使えます。",
@@ -8725,9 +9079,8 @@ const I18N = {
 		unlockPrem: "または、プレミアムで全部の場所が開きます（準備中）",
 		shopCells: "広さ {w}×{d}マス",
 		goalHint: "目標時間は「せってい」の科目から決められます。",
-		history: "最近の記録",
 		localNote:
-			"記録は、この{dev}に自動で保存されます。消えないように「せってい」からバックアップを取れます。科目と時間は、友だちランキングのためにサーバーにも送ります。メモは送りません。",
+			"記録は、この{dev}に自動で保存されます。消えないように「せってい」からバックアップを取れます。タイマーで測った科目と時間は、友だちランキングのためにサーバーにも送ります。メモ、感想、手入力の記録は送りません。",
 		unitMin: "分",
 		unitDay: "日",
 		unitH: "時間",
@@ -8916,7 +9269,6 @@ const I18N = {
 		hm_stood: "机から立ちました",
 		calTitle: "カレンダー",
 		calMon: "{y}年{m}月",
-		calSum: "勉強した日 {d}日・合計 {t}",
 		calWeek: "日|月|火|水|木|金|土",
 		youTag: "あなた",
 		unitHShort: "時間",
@@ -10102,9 +10454,10 @@ const esc = s =>
 const FILES = {
 	"js/avatar.js": "a26f3b",
 	"js/chibi.js": "b872d7",
-	"js/day.js": "9760f6",
+	"js/day.js": "8dbaf2",
+	"js/log.js": "e3334a",
 	"js/qr.js": "699684",
-	"js/week.js": "72c019",
+	"js/week.js": "acce23",
 	"assets/bld/library.glb": "acf6b0",
 	"assets/buildings.glb": "d16cd7",
 	"assets/chars.glb": "b99fb7",
@@ -10245,10 +10598,10 @@ const isObj = x => !!x && typeof x === "object" && !Array.isArray(x);
    Two tabs: before prefs, sessions and mycity are written, what another tab wrote in the meantime is taken over first (live, pull). */
 const STORE_PRE = "focusfamily.v1.",
 	/* shared by all open tabs: merged before they are written */
-	STORE_BIG = new Set(["prefs", "sessions", "mycity", "days"]),
+	STORE_BIG = new Set(["prefs", "gone", "sessions", "mycity", "days"]),
 	/* can be made again or belongs to this moment on this device: never in a backup */
 	STORE_TEMP = new Set(
-		"evq fbq outbox blockq chatsrv slow3d tab gen undo test invite ginvite inviter inapp errn err0 news".split(
+		"evq fbq outbox sessdel gone blockq chatsrv slow3d tab gen undo test invite ginvite inviter inapp errn err0 news".split(
 			" "
 		)
 	);
@@ -10590,6 +10943,11 @@ function tidy({prefs: Q, sessions: R, mycity: M, timer: T}) {
 	}
 	for (let i = R.length; i--;)
 		if (!isObj(R[i]) || !Number.isFinite(R[i].start) || !Number.isFinite(R[i].min)) R.splice(i, 1);
+		else {
+			const s = R[i];
+			if ("feel" in s && !LOG.FEEL.includes(s.feel)) delete s.feel;
+			for (const k of ["ed", "was"]) if (k in s && !(s[k] > 0)) delete s[k];
+		}
 	if ("items" in M) M.items = rows(M.items, x => text(x.t));
 	if ("inv" in M) M.inv = isObj(M.inv) ? M.inv : {};
 	for (const k of Object.keys(M.inv || {})) M.inv[k] = num(M.inv[k], 0);
@@ -11139,16 +11497,25 @@ const seatName = i => {
 };
 
 /* ================= records (saved on every change and every 30 s) ================= */
-let sessions = store.get("sessions", []);
-store.own = sessions.length > 0;
-/* rows are only ever added: what another tab recorded stays */
-const joinSessions = (a, b) => {
-	const has = new Set(a.map(s => s.id)),
-		more = b.filter(s => s && s.id && !has.has(s.id));
-	return more.length ? a.concat(more).sort((x, y) => x.start - y.start) : a;
+/* sessions: all records. timed: those the timer measured. Whatever earns or opens something, or is seen by others, counts timed only; a record typed in (hand: 1) counts in the student's own sums */
+let sessions, timed;
+const setRows = a => {
+	sessions = a;
+	timed = a.some(s => s.hand) ? a.filter(s => !s.hand) : a;
 };
+setRows(store.get("sessions", []));
+store.own = sessions.length > 0;
+/* what was deleted, id → moment: another tab, which still has the row, must not write it back */
+let gone = LOG.joinGone(store.get("gone", {}), {}, Date.now());
+if (Object.keys(gone).length) setRows(LOG.join(sessions, [], gone));
+store.live.gone = x => {
+	gone = LOG.joinGone(gone, x, Date.now());
+	setRows(LOG.join(sessions, [], gone));
+};
+const joinSessions = (a, b) => LOG.join(a, b, gone);
 store.live.sessions = x => {
-	sessions = joinSessions(sessions, x);
+	store.pull("gone");
+	setRows(joinSessions(sessions, x));
 };
 const saveSessions = () => {
 	store.pull("sessions");
@@ -11160,6 +11527,7 @@ let closetNew = false;
 const record = o => {
 	store.own = true;
 	sessions.push(o);
+	setRows(sessions);
 	saveSessions();
 	Day.note(dayKey(o.start));
 	/* the closet opens with the first finished session */
@@ -11170,8 +11538,86 @@ const record = o => {
 	Presence.upload?.(o);
 	keepData();
 };
+/* correcting, adding and deleting records. Nothing that was paid is taken back; the sums, the opened places and looks follow the records.
+   A record that is already on the server is deleted there and, when it still exists here, sent again (Presence.unsend). */
+const Rec = {
+	undo: null /* {row, tm}: deleted a moment ago, for 5 seconds with 「元に戻す」 */,
+	/* the moment of a change; always later than a deletion of the same row */
+	at: id => Math.max(Date.now(), (gone[id] || 0) + 1),
+	put(row) {
+		row = {...row, ed: this.at(row.id)};
+		setRows(LOG.join(sessions, [row], gone));
+		store.own = true;
+		saveSessions();
+		return row;
+	},
+	/* the days whose sums changed */
+	days(...ks) {
+		for (const k of new Set(ks)) {
+			if (DAY.unstamp({T: Day.tally(), log: days, k})) Day.save();
+			Day.note(k);
+		}
+		/* the stamp of a goal reached by typing is shown where it is typed, not on the next reward card */
+		Day.closed = "";
+	},
+	add(o) {
+		const row = this.put({
+			id: "h" + Date.now().toString(36) + uid().slice(0, 3),
+			seat: -1,
+			mode: "hand",
+			...o,
+			hand: 1
+		});
+		this.days(dayKey(row.start));
+		return row;
+	},
+	/* x: {subj, subjName, cat, min, memo, feel, start} */
+	edit(id, x) {
+		store.pull("sessions");
+		const old = sessions.find(s => s.id === id);
+		if (!old) return;
+		const row = {...old, ...x};
+		if (!row.feel) delete row.feel;
+		if (!old.hand && row.min < old.min) row.was = old.was || old.min;
+		if (row.min >= row.was) delete row.was;
+		this.put(row);
+		if (row.min !== old.min || row.start !== old.start) this.days(dayKey(old.start), dayKey(row.start));
+		if (!old.hand && (row.min !== old.min || row.subjName !== old.subjName || row.cat !== old.cat))
+			Presence.unsend?.(id);
+	},
+	drop(id) {
+		this.done();
+		store.pull("sessions");
+		const row = sessions.find(s => s.id === id);
+		if (!row) return;
+		gone[id] = this.at(id);
+		store.set("gone", gone);
+		setRows(LOG.join(sessions, [], gone));
+		saveSessions();
+		this.days(dayKey(row.start));
+		if (!row.hand) Presence.unsend?.(id, true);
+		this.undo = {row, tm: setTimeout(() => this.done(true), 5000)};
+	},
+	back() {
+		const u = this.undo;
+		if (!u) return;
+		clearTimeout(u.tm);
+		this.undo = null;
+		this.put(u.row);
+		this.days(dayKey(u.row.start));
+		if (!u.row.hand) Presence.resend?.(u.row);
+	},
+	/* the 5 seconds are over */
+	done(draw) {
+		if (!this.undo) return;
+		clearTimeout(this.undo.tm);
+		this.undo = null;
+		Presence.flush?.();
+		if (draw && curView === "log") renderLog();
+	}
+};
 /* ---------- the day: today's goal, three small tasks, the rhythm of the week. The rules stand in js/day.js; here they meet what is saved.
-   Read: Day.now() (today as it stands), Day.week() (rhythm, best, yesterday, days away), Day.looks() (what opens looks). The log of days is the key "days" ---------- */
+   Read: Day.now() (today as it stands), Day.week() (rhythm, best, yesterday, days away; own() without the records typed in, for quests and looks), Day.looks() (what opens looks). The log of days is the key "days" ---------- */
 let days = DAY.clean(store.get("days", {}));
 store.live.days = (x, base) => {
 	days = DAY.clean(merge3(base || {}, days, x));
@@ -11181,18 +11627,32 @@ const Day = {
 	sig: "",
 	closed:
 		"" /* the day whose goal was reached by the session that just ended; the reward card shows the stamp once */,
+	E: null /* the same without records typed in */,
 	tally() {
-		const g =
-			sessions.length + ":" + sessions.reduce((a, x) => a + x.min, 0) + ":" + (sessions.at(-1)?.feel || "");
+		let min = 0,
+			ed = 0;
+		for (const x of sessions) {
+			min += x.min;
+			if (x.ed > ed) ed = x.ed;
+		}
+		const g = sessions.length + ":" + min + ":" + ed;
 		if (g !== this.sig) {
 			this.T = DAY.tally(sessions, dayKey);
+			this.E = timed === sessions ? this.T : DAY.tally(timed, dayKey);
 			this.sig = g;
 			this.wk = null;
 		}
 		return this.T;
 	},
 	arg(k) {
-		return {T: this.tally(), log: days, k, P, todo: P.todo?.day === k && P.todo.items.some(x => x.done)};
+		return {
+			T: this.tally(),
+			E: this.E,
+			log: days,
+			k,
+			P,
+			todo: P.todo?.day === k && P.todo.items.some(x => x.done)
+		};
 	},
 	now(k = dayKey(now())) {
 		return DAY.dayOf(this.arg(k));
@@ -11201,11 +11661,18 @@ const Day = {
 	week() {
 		const T = this.tally(),
 			k = dayKey(now());
-		if (this.wk?.k !== k) this.wk = {k, r: DAY.rhythm(T, k, P.rh)};
+		if (this.wk?.k !== k) {
+			const own = DAY.rhythm(this.E, k, P.rh);
+			this.wk = {k, own, r: this.E === T ? own : DAY.rhythm(T, k, P.rh)};
+		}
 		return this.wk.r;
 	},
+	own() {
+		this.week();
+		return this.wk.own;
+	},
 	looks() {
-		return DAY.looks(sessions, this.week(), P.rh);
+		return DAY.looks(timed, this.own(), P.rh);
 	},
 	save() {
 		store.set("days", days);
@@ -11216,17 +11683,25 @@ const Day = {
 		const was = JSON.stringify(days[k] || 0);
 		if (DAY.note(this.arg(k))) this.closed = k;
 		if (JSON.stringify(days[k]) !== was) this.save();
-		const r = this.week(),
+		const r = this.own(),
 			H = P.rh || {};
 		if (r.bestDays > (H.d || 0) || r.best > (H.w || 0)) {
 			P.rh = {...H, d: r.bestDays, w: r.best};
 			saveP();
 		}
 	},
+	/* a to-do was finished today, or it was not after all: きろく keeps its words */
+	fin(x, on) {
+		store.pull("days");
+		const e = (days[dayKey(now())] ||= {});
+		if (on) (e.f ||= {})[x.id] = x.t;
+		else if (e.f) delete e.f[x.id];
+		this.save();
+	},
 	/* pays the finished tasks: {v: that day, closed, paid} */
 	pay(k = dayKey(now())) {
 		const closed = this.closed === k,
-			paid = DAY.settle({T: this.tally(), log: days, today: dayKey(now()), P});
+			paid = DAY.settle({T: this.tally(), E: this.E, log: days, today: dayKey(now()), P});
 		this.closed = "";
 		if (paid.length) {
 			MC.akari += paid.reduce((a, x) => a + x.pay, 0);
@@ -11240,7 +11715,7 @@ const Day = {
 	card(k, m) {
 		const o = this.pay(k),
 			quests = Quests.settle(),
-			care = DAY.careOf({m, day: o.v.min, row: DAY.rowOf(sessions), hour: new Date(now()).getHours()});
+			care = DAY.careOf({m, day: o.v.min, row: DAY.rowOf(timed), hour: new Date(now()).getHours()});
 		return {...o, quests, care};
 	},
 	/* a to-do was ticked or the goal was changed: paid at once, unless a session runs (then its card pays) or あかり were never explained yet (the first card does that) */
@@ -11355,7 +11830,7 @@ const News = {
 	}
 };
 /* the first session that ran to its end (a stopwatch: 25 minutes); whoever has records already has done it */
-if (P.fin1 == null) P.fin1 = sessions.length > 0;
+if (P.fin1 == null) P.fin1 = timed.length > 0;
 /* faults of the program: at most 5 a day, each once; nothing when 「使い方のデータを送る」 is off (track) */
 const sendErr = o => {
 	const d = dayKey(now());
@@ -11807,8 +12282,14 @@ function start(mk, mv) {
 	Toast.hide();
 	profFor = -1;
 	renderProf();
-	const sj = curSubj();
+	const sj = curSubj(),
+		it = picked();
 	P.curSubj = sj.id;
+	/* the to-do keeps the subject and the length it was started with */
+	if (it) {
+		it.subj = sj.id;
+		if (S.mode) it.min = target();
+	}
 	saveP();
 	S = {
 		phase: "focus",
@@ -11818,6 +12299,7 @@ function start(mk, mv) {
 		subjName: sj.name,
 		cat: sj.cat,
 		memo: $("memo").value.trim().slice(0, 40),
+		...(it ? {todo: it.id} : {}),
 		start: now(),
 		acc: 0,
 		seg: now(),
@@ -11969,6 +12451,7 @@ function finish(complete, o = {}) {
 				leaves: S.leaves,
 				seat: P.mine ? -1 : P.seat,
 				map: P.mine ? "my" : P.map,
+				...(S.todo ? {todo: S.todo} : {}),
 				...(away ? {away} : {})
 			})
 		);
@@ -11977,8 +12460,11 @@ function finish(complete, o = {}) {
 	if (card) {
 		const day = Day.card(dayKey(S.start), m);
 		care = day.care;
-		setTimeout(() => showReward(m, gain, sn, o.note, {...day, at: rec.start}), 300);
+		setTimeout(() => showReward(m, gain, sn, o.note, {...day, at: rec.start, rec}), 300);
 	}
+	/* ticked while the timer ran: the next session is for something else */
+	if (S.todo && todoList().find(x => x.id === S.todo)?.done !== false && $("memo").value.trim() === S.memo)
+		$("memo").value = S.memo = "";
 	if (complete) {
 		const b = DAY.breakOf(target(), care);
 		S = {phase: "break", mode: S.mode, custom: S.custom, subj: S.subj, memo: S.memo, breakEnd: at + b * 60e3};
@@ -12047,7 +12533,7 @@ function startAgain() {
 	}
 	const sj = $("subj");
 	if (S.subj && [...sj.options].some(o => o.value === S.subj)) sj.value = S.subj;
-	start("m_again", {n: sessions.filter(s => dayKey(s.start) === dayKey(now())).length + 1});
+	start("m_again", {n: timed.filter(s => dayKey(s.start) === dayKey(now())).length + 1});
 	if (S.phase !== "focus") return false;
 	loop();
 	window.setFold?.(true);
@@ -12343,7 +12829,20 @@ function check() {
 		}
 	}
 }
-/* today's list (kept on this device): unfinished items carry over to the next day, finished ones are cleared */
+/* today's list (kept on this device): unfinished items carry over to the next day, finished ones are cleared (they stay in きろく: days[k].f).
+   An item: {id, t: its words, done, subj, min: subject and length of its last session, or what its words say}. The item for the next session is the one whose words stand in the field 内容: one tap puts them there, with subject and length */
+Object.assign(I18N.ja, {
+	tdGo: "「{x}」をつぎの集中でやる",
+	tdNext: "つぎにやる",
+	tdNow: "いま",
+	tdSpent: "これまで{n}",
+	tdTip: "押すと、つぎの集中でやるものに決まります。",
+	tdPicked: "つぎの集中でやります：{x}",
+	tdFin: "「{x}」が終わった",
+	tdRv: "「{s}」を10分おさらい",
+	tdRvWhy: "きのう、むずかしかった科目です",
+	tdRvMemo: "おさらい"
+});
 function todoList() {
 	const d = dayKey(now()),
 		T = P.todo || {day: d, items: []};
@@ -12351,27 +12850,99 @@ function todoList() {
 		T.items = T.items.filter(x => !x.done);
 		T.day = d;
 	}
+	for (const x of T.items) x.id ||= uid();
 	P.todo = T;
 	return T.items;
 }
+/* the item that the next session is for */
+const picked = () => {
+	const m = $("memo").value.trim();
+	return m ? todoList().find(x => !x.done && x.t === m) : undefined;
+};
+/* ten minutes of what was hard yesterday (the task "review" of js/day.js), until they are done */
+const reviewDue = () => {
+	const x = timed.length && Day.now().tasks[2];
+	return x && x.kind === "review" && !x.done ? P.subjects.find(s => s.name === x.subj) : undefined;
+};
+const reviewOn = sj => $("memo").value.trim() === t("tdRvMemo") && $("subj").value === sj.id;
+/* x: {t, subj, min}, or null: nothing special for the next session */
+function pickTodo(x) {
+	if (RUN(S.phase)) return;
+	$("memo").value = S.memo = x?.t || "";
+	if (x) {
+		if (testOn()) P.testOn = false;
+		if (subjOf(x.subj)) {
+			$("subj").value = S.subj = P.curSubj = x.subj;
+			memoHint();
+		}
+		if (x.min) S.mode = S.custom = x.min;
+		P.tdTip = 1;
+		if (curView !== "room") msg("tdPicked", {x: x.t});
+	}
+	saveP();
+	saveS();
+	renderTodo();
+	changed();
+}
+function tickTodo(x, on) {
+	x.done = on;
+	Day.fin(x, on);
+	/* the next session is for something else */
+	if (on && !RUN(S.phase) && $("memo").value.trim() === x.t) {
+		$("memo").value = S.memo = "";
+		saveS();
+	}
+	saveP();
+	if (on) Day.touch();
+	renderTodo();
+	if (curView === "log") renderLog();
+}
+let todoK = "";
+const todoKey = () => [RUN(S.phase), S.todo, $("memo").value.trim(), $("subj").value].join("|");
 function renderTodo() {
 	const L = todoList(),
-		n = L.filter(x => x.done).length;
+		n = L.filter(x => x.done).length,
+		run = RUN(S.phase),
+		on = run ? L.find(x => x.id === S.todo) : picked(),
+		spent = LOG.perTodo(timed),
+		rv = run ? undefined : reviewDue();
+	todoK = todoKey();
+	const row = (x, i) => {
+			const min = spent.get(x.id),
+				meta = [
+					subjOf(x.subj)?.name,
+					min ? t("tdSpent", {n: hmFmt(min)}) : x.min && !x.done ? t("min", {n: x.min}) : ""
+				]
+					.filter(Boolean)
+					.join("・"),
+				words = `<span>${esc(x.t)}</span>${meta || x === on ? `<small>${x === on ? `<b>${esc(t(run ? "tdNow" : "tdNext"))}</b>` : ""}${esc(meta)}</small>` : ""}`;
+			return `<li class="${x.done ? "ok" : x === on ? "on" : ""}"><label><input type="checkbox" data-td="${i}" ${x.done ? "checked" : ""} aria-label="${esc(t("tdFin", {x: x.t}))}"></label>${run || x.done ? `<p class="td-go">${words}</p>` : `<button type="button" class="td-go" data-tdgo="${i}" aria-pressed="${x === on}" title="${esc(t("tdGo", {x: x.t}))}">${words}</button>`}<button type="button" class="td-x" data-tdx="${i}" aria-label="${esc(t("tdDel", {n: x.t}))}">✕</button></li>`;
+		},
+		review = rv
+			? `<li class="rv${reviewOn(rv) ? " on" : ""}"><button type="button" class="td-go" data-tdrv aria-pressed="${reviewOn(rv)}"><span>${esc(t("tdRv", {s: rv.name}))}</span><small>${reviewOn(rv) ? `<b>${esc(t("tdNext"))}</b>` : ""}${esc(t("tdRvWhy"))}</small></button></li>`
+			: "",
+		rows = L.map(row).join("");
 	for (const el of document.querySelectorAll(".todoBox")) {
-		if (el.contains(document.activeElement) && document.activeElement.value) continue;
-		el.innerHTML = `<h2>${esc(t("tdH"))}${L.length ? `<small>${esc(t("tdProg", {d: n, n: L.length}))}</small>` : ""}</h2><ul class="td">${L.map((x, i) => `<li><label><input type="checkbox" data-td="${i}" ${x.done ? "checked" : ""}><span>${esc(x.t)}</span></label><button type="button" class="td-x" data-tdx="${i}" aria-label="${esc(t("tdDel", {n: x.t}))}">✕</button></li>`).join("") || `<li class="note">${esc(t("tdNone"))}</li>`}</ul>
-   ${L.length < 12 ? `<form class="td-in"><input maxlength="40" autocomplete="off" placeholder="${esc(t("tdPh"))}" aria-label="${esc(t("tdPh"))}"><button type="submit" class="btn">${esc(t("tdAdd"))}</button></form>` : `<p class="note">${esc(t("tdMax"))}</p>`}`;
+		const f = document.activeElement,
+			at = el.contains(f) ? f : null;
+		if (at?.value && at.type !== "checkbox") continue;
+		const back = at && ["data-tdgo", "data-tdrv", "data-td"].find(k => at.hasAttribute(k)),
+			sel = back && `[${back}="${at.getAttribute(back)}"]`;
+		el.innerHTML = `<h2>${esc(t("tdH"))}${L.length ? `<small>${esc(t("tdProg", {d: n, n: L.length}))}</small>` : ""}</h2><ul class="td">${review}${rows || (review ? "" : `<li class="note">${esc(t("tdNone"))}</li>`)}</ul>
+   ${rows && !run && !P.tdTip && n < L.length ? `<p class="note">${esc(t("tdTip"))}</p>` : ""}${L.length < 12 ? `<form class="td-in"><input maxlength="40" autocomplete="off" placeholder="${esc(t("tdPh"))}" aria-label="${esc(t("tdPh"))}"><button type="submit" class="btn">${esc(t("tdAdd"))}</button></form>` : `<p class="note">${esc(t("tdMax"))}</p>`}`;
+		if (sel) el.querySelector(sel)?.focus({preventScroll: true});
 	}
 }
 document.addEventListener("submit", e => {
 	const f = e.target.closest(".td-in");
 	if (!f) return;
 	e.preventDefault();
-	const i = f.querySelector("input"),
-		v = i.value.trim().slice(0, 40);
+	const i = f.querySelector("input");
+	if (careStop(i)) return;
+	const v = i.value.trim().slice(0, 40);
 	if (!v) return;
 	const box = f.closest(".todoBox");
-	todoList().push({t: v, done: false});
+	todoList().push({id: uid(), t: v, done: false, ...LOG.guess(v, P.subjects)});
 	saveP();
 	i.value = "";
 	renderTodo();
@@ -12379,20 +12950,24 @@ document.addEventListener("submit", e => {
 });
 document.addEventListener("change", e => {
 	const c = e.target.closest("[data-td]");
-	if (!c) return;
-	todoList()[+c.dataset.td].done = c.checked;
-	saveP();
-	if (c.checked) Day.touch();
-	c.blur();
-	renderTodo();
+	if (c) tickTodo(todoList()[+c.dataset.td], c.checked);
 });
 document.addEventListener("click", e => {
-	const x = e.target.closest("[data-tdx]");
-	if (!x) return;
-	todoList().splice(+x.dataset.tdx, 1);
-	saveP();
-	renderTodo();
+	const x = e.target.closest("[data-tdx]"),
+		go = e.target.closest("[data-tdgo]"),
+		rv = e.target.closest("[data-tdrv]") && reviewDue();
+	if (go) {
+		const it = todoList()[+go.dataset.tdgo];
+		pickTodo(it === picked() ? null : it);
+	} else if (rv) pickTodo(reviewOn(rv) ? null : {t: t("tdRvMemo"), subj: rv.id, min: DAY.REVIEW});
+	else if (x) {
+		const [it] = todoList().splice(+x.dataset.tdx, 1);
+		if (!it.done && !RUN(S.phase) && $("memo").value.trim() === it.t) $("memo").value = S.memo = "";
+		saveP();
+		renderTodo();
+	}
 });
+$("memo").addEventListener("input", () => renderTodo());
 /* small always-on-top timer (Chrome / Edge on a computer); the button is hidden where the browser can't do it */
 let pipWin = null;
 async function pip() {
@@ -12555,6 +13130,7 @@ function renderTimer() {
 	renderTomoru();
 	$("setup").hidden = ph !== "idle";
 	if (ph === "idle") drawDayRow();
+	if (todoK && todoK !== todoKey()) renderTodo();
 	{
 		const d = $("dur");
 		d.disabled = !S.mode;
@@ -13982,6 +14558,43 @@ const Presence = {
 		store.set("outbox", q);
 		this.flush();
 	},
+	/* a sent record was corrected or deleted here: the server deletes it (delete_session, schema14.sql) and gets the corrected one again under the same id.
+	   The ids wait in "sessdel" until there is a connection and the database has the function */
+	unsend(id, later) {
+		const waits = store.get("outbox", []).some(x => outId(x) === id),
+			q = store.get("sessdel", []);
+		/* not sent yet: what is sent is read from the records at that moment */
+		if ((!waits || this.flushing) && !q.includes(id)) store.set("sessdel", [...q, id]);
+		if (!later) this.flush();
+	},
+	/* a deleted record is back */
+	resend(o) {
+		const q = store.get("sessdel", []);
+		if (q.includes(o.id) && !this.flushing)
+			store.set(
+				"sessdel",
+				q.filter(x => x !== o.id)
+			);
+		else this.upload(o);
+	},
+	noDel: -1e9 /* when the database last did not know the function */,
+	async flushGone() {
+		if (Rec.undo || performance.now() - this.noDel < 1800e3) return;
+		for (const id of store.get("sessdel", []).slice(0, 50)) {
+			const {error} = await this.sb.rpc("delete_session", {p_id: id});
+			if (error) {
+				if (error.code === "PGRST202") this.noDel = performance.now();
+				return;
+			}
+			store.set(
+				"sessdel",
+				store.get("sessdel", []).filter(x => x !== id)
+			);
+			const o = timed.find(s => s.id === id),
+				out = store.get("outbox", []);
+			if (o && !out.some(x => outId(x) === id)) store.set("outbox", [...out, id]);
+		}
+	},
 	flushing: false,
 	async flush() {
 		if (!this.online || this.lost || this.flushing) return;
@@ -14019,9 +14632,15 @@ const Presence = {
 		}
 	},
 	async flushSessions() {
-		const q = store.get("outbox", []).slice(0, 100);
+		await this.flushGone();
+		/* what still has to be deleted there first waits */
+		const wait = new Set(store.get("sessdel", [])),
+			q = store
+				.get("outbox", [])
+				.filter(x => !wait.has(outId(x)))
+				.slice(0, 100);
 		if (!q.length) return;
-		const by = new Map(sessions.map(s => [s.id, s]));
+		const by = new Map(timed.map(s => [s.id, s]));
 		const rows = q
 			.flatMap(x => (typeof x === "string" ? by.get(x) || [] : x))
 			.map(o => ({
@@ -14559,7 +15178,8 @@ const UNLOCK = {
 	roof: 600,
 	night: 900
 };
-const doneMin = () => sessions.reduce((a, s) => a + s.min, 0);
+/* what opens places, chapters and the character's steps: the minutes the timer measured */
+const doneMin = () => timed.reduce((a, s) => a + s.min, 0);
 /* a place opens with study time, or for everyone once you have invited 5 friends (INVITE_OPEN); premium opens all (準備中) */
 const INVITE_OPEN = 5,
 	invitedN = () => Math.max(Friends?.invited || 0, P.invitedSeen || 0);
@@ -14569,7 +15189,7 @@ const isOpen = id =>
 	doneMin() >= UNLOCK[id] ||
 	invitedN() >= INVITE_OPEN ||
 	(id === P.map && !P.city && !P.mine);
-const hmFmt = m => (m >= 60 ? t("hmH", {h: Math.floor(m / 60), m: m % 60}) : t("hmM", {m}));
+const hmFmt = m => (m < 60 ? t("hmM", {m}) : t(m % 60 ? "hmH" : "hmH0", {h: Math.floor(m / 60), m: m % 60}));
 const leftFor = id => hmFmt(Math.max(1, UNLOCK[id] - doneMin()));
 /* the next building to open, with progress from the previous threshold: {id,left,pct} or null when all are open */
 function nextUnlock(tot = doneMin()) {
@@ -15445,7 +16065,7 @@ function renderAkari() {
 		w.dataset.ok = 1;
 	}
 	/* a counter appears when it means something: あかり with the first reward, coins with the first coin. The days of study are not a counter up here: they stand in きろく and in the sheet of today's goal */
-	const show = {wAk: sessions.length > 0, wCo: sessions.length > 0 && ((MC.coins || 0) > 0 || !!P.coSeen)};
+	const show = {wAk: timed.length > 0, wCo: timed.length > 0 && ((MC.coins || 0) > 0 || !!P.coSeen)};
 	if (show.wCo && MC.coins > 0 && !P.coSeen) {
 		P.coSeen = true;
 		saveP();
@@ -17310,12 +17930,12 @@ function homeSit(v) {
 function updateMenu() {
 	renderAkari();
 	/* until the first finished session: no store, no counters, no dot. The first reward says that they are open now */
-	$("drawer").querySelector("[data-go=store]").hidden = !sessions.length;
+	$("drawer").querySelector("[data-go=store]").hidden = !timed.length;
 	const quest = (() => {
 		/* never while somebody is focusing */
 		if (Toast.busy()) return false;
 		try {
-			return sessions.length > 0 && Quests.claimable();
+			return timed.length > 0 && Quests.claimable();
 		} catch (e) {
 			return false;
 		}
@@ -17405,7 +18025,7 @@ const Bar = {
 					.join("・"),
 	/* what つづきから in the town will do: 中央図書館・英語・25分. Nothing before the first seat */
 	last() {
-		const id = sessions.length || P.lastRoom ? lastRoom() : "";
+		const id = timed.length || P.lastRoom ? lastRoom() : "";
 		return id ? t(MAPS[id].name) + "・" + this.plan() : "";
 	},
 	/* つづきから: the last room, subject and length, running with this one tap */
@@ -18258,7 +18878,7 @@ const Quests = {
 			bonus: {akari: 50, coins: 10},
 			qs: [
 				{id: "hour", text: "q2_hour", goal: 60, get: () => doneMin(), akari: 40},
-				{id: "streak2", text: "q2_streak", goal: 2, get: () => Day.week().total, akari: 40},
+				{id: "streak2", text: "q2_streak", goal: 2, get: () => Day.own().total, akari: 40},
 				{
 					id: "friend",
 					text: "q2_friend",
@@ -18279,7 +18899,7 @@ const Quests = {
 					id: "streak5",
 					text: "q3_streak",
 					goal: 5,
-					get: () => (Day.week().bestDays >= 5 ? 5 : Day.week().n),
+					get: () => (Day.own().bestDays >= 5 ? 5 : Day.own().n),
 					akari: 80
 				},
 				{
@@ -18293,7 +18913,7 @@ const Quests = {
 					id: "rooms3",
 					text: "q3_rooms",
 					goal: 3,
-					get: () => new Set(sessions.map(s => s.map).filter(m => m && m !== "my")).size,
+					get: () => new Set(timed.map(s => s.map).filter(m => m && m !== "my")).size,
 					akari: 60
 				}
 			]
@@ -18469,6 +19089,7 @@ Object.assign(I18N.ja, {
 	dyTN: "{n}つ",
 	dyTDone: "できました",
 	dyTNext: "つぎのごほうびで",
+	dyTHand: "手入力をふくむので、あかりはつきません",
 	dyWeek: "今週",
 	dyWeekN: "今週 {n}日",
 	dyFresh: "これから",
@@ -18483,6 +19104,50 @@ Object.assign(I18N.ja, {
 	dyBestD: "最高 週に{n}日",
 	dyGot: "目標達成",
 	calGot: "・目標達成 {n}日",
+	lgYest: "きのう {n}",
+	lgDays: "勉強した日 {n}日",
+	lgWeekWas: "先週の{d}曜まで {n}",
+	lgMonthWas: "{m}月は {n}",
+	lgMonthTo: "{m}月{d}日まで {n}",
+	lgAll: "この月の記録",
+	lgOne: "{d}の記録",
+	lgDayN: "{d}日（{w}）",
+	lgDayM: "{m}月{d}日（{w}）",
+	lgBack: "この月のぜんぶを見る",
+	lgMore: "のこり{n}件も見る",
+	lgNoDay: "この日の記録はありません。",
+	lgHand: "手入力",
+	lgTouch: "記録を押すと、直したり消したりできます。",
+	lgEdit: "{x}。直す・消す",
+	lgShare: "科目のわりあい",
+	lgHours: "勉強した時間帯",
+	lgHour: "{h}時",
+	lgTop: "いちばん多いのは、{h}時台です（{n}）。",
+	lgHourA: "{h}時台 {n}",
+	lgHandNo: "手入力の記録は入っていません。",
+	lgNoHours: "タイマーで測ると、ここに出ます。",
+	lgFin: "終わったこと",
+	lgFinNone: "「今日やること」を終えると、かかった時間がここに残ります。",
+	lgPct: "{n}・{p}%",
+	recAdd: "記録を足す",
+	recEdit: "記録を直す",
+	recDay: "勉強した日",
+	recMin: "時間（分）",
+	recFeel: "どうでしたか？（任意）",
+	recDel: "この記録を消す",
+	recOk: "この内容にする",
+	recWhen: "{d} {h} にタイマーで測った記録です。",
+	recCap: "タイマーの記録は、短くだけできます（{n}分まで）。",
+	recHand: "手入力の記録は、合計と目標に入ります。あかり、クエスト、友だちのランキングには入りません。",
+	recKept: "もらったあかりは、そのままです。",
+	recEmin: "時間は1〜{n}分で入れてください。",
+	recEday: "今日までの日をえらんでください。",
+	recEfull: "その日の合計が24時間をこえます。時間か日を直してください。",
+	recAdded: "記録を足しました",
+	recSaved: "記録を直しました",
+	recGone: "「{x}」の記録を消しました",
+	recBack: "元に戻す",
+	recBacked: "元に戻しました",
 	dyPaid: "「{x}」ができました。あかり +{n}",
 	dyGoalMsg: "今日の目標、達成です。あかり +{n}",
 	rwDay: "きょうの目標、達成！",
@@ -18549,7 +19214,7 @@ function renderDay() {
 	$("dayTasks").innerHTML = v.tasks
 		.map(
 			x =>
-				`<li class="${x.done ? "ok" : ""}"><i aria-hidden="true"></i><span>${esc(dayTask(x))}${x.done ? `<small>${esc(t(x.paid ? "dyTDone" : "dyTNext"))}</small>` : ""}</span><em>${ic("spark", "sp-c cur")}+${x.pay}</em></li>`
+				`<li class="${x.done ? "ok" : ""}"><i aria-hidden="true"></i><span>${esc(dayTask(x))}${x.done ? `<small>${esc(t(x.hand ? "dyTHand" : x.paid ? "dyTDone" : "dyTNext"))}</small>` : ""}</span>${x.hand ? "" : `<em>${ic("spark", "sp-c cur")}+${x.pay}</em>`}</li>`
 		)
 		.join("");
 	$("dayWeek").outerHTML = weekDots(r, "dayWeek");
@@ -18587,71 +19252,16 @@ $("dayMin").oninput = e => setGoal(+e.target.value);
 $("dayMin").onchange = e => setGoal(+e.target.value, true);
 $("dayLess").onclick = () => setGoal(DAY.goalOf(P) - DAY.GOAL_STEP, true);
 $("dayMore").onclick = () => setGoal(DAY.goalOf(P) + DAY.GOAL_STEP, true);
-let calM = null;
+/* カレンダー in その他: the month part of きろく */
 function openCal() {
-	const d = studyDate();
-	calM = calM || {y: d.getFullYear(), m: d.getMonth()};
-	renderCal();
-	$("cal").showModal();
+	logM = logD = "";
+	if (curView === "log") renderLog();
+	location.hash = "#log";
+	setTimeout(() => {
+		$("lgMonth").scrollIntoView({block: "start"});
+		$("calMon").focus({preventScroll: true});
+	}, 60);
 }
-function renderCal() {
-	const {y, m} = calM,
-		first = new Date(y, m, 1),
-		last = new Date(y, m + 1, 0).getDate(),
-		per = {};
-	for (const s of sessions) {
-		const k = dayKey(s.start);
-		per[k] = (per[k] || 0) + s.min;
-	}
-	const today = dayKey(now());
-	let tot = 0,
-		act = 0,
-		got = 0;
-	const cells = [];
-	for (let i = 0; i < first.getDay(); i++) cells.push(`<span></span>`);
-	for (let d = 1; d <= last; d++) {
-		const k = ymd(new Date(y, m, d)),
-			v = per[k] || 0;
-		if (v) {
-			tot += v;
-			act++;
-		}
-		const hit = !!(days[k]?.g || (k === today && Day.now().done));
-		if (hit) got++;
-		const lv = !v ? 0 : v < 30 ? 1 : v < 60 ? 2 : v < 120 ? 3 : 4;
-		cells.push(
-			`<span class="d l${lv}${k === today ? " today" : ""}" title="${v}">${d}${hit ? dayStamp() + `<span class="vh">${esc(t("dyGot"))}</span>` : ""}${v ? `<small>${v >= 60 ? Math.floor(v / 60) + t("unitHShort") : v + t("unitMin")}</small>` : ""}</span>`
-		);
-	}
-	$("calMon").textContent = t("calMon", {y, m: m + 1});
-	$("calSum").textContent = act
-		? t("calSum", {d: act, t: hmFmt(tot)}) + (got ? t("calGot", {n: got}) : "")
-		: t("calEmpty");
-	$("calGrid").innerHTML =
-		t("calWeek")
-			.split("|")
-			.map(w => `<span class="w">${esc(w)}</span>`)
-			.join("") + cells.join("");
-}
-$("calPrev").onclick = () => {
-	calM.m--;
-	if (calM.m < 0) {
-		calM.m = 11;
-		calM.y--;
-	}
-	renderCal();
-};
-$("calNext").onclick = () => {
-	calM.m++;
-	if (calM.m > 11) {
-		calM.m = 0;
-		calM.y++;
-	}
-	renderCal();
-};
-$("cal").addEventListener("click", e => {
-	if (e.target.closest(".close") || e.target === $("cal")) $("cal").close();
-});
 /* reward card after a focus session */
 Object.assign(I18N.ja, {
 	rwAkari: "あかりは、マイホームの家具や服と交換できます。",
@@ -18665,6 +19275,12 @@ Object.assign(I18N.ja, {
 	rwLongRow: "{n}つづけて集中しました。すこし休みましょう。",
 	rwLongDay: "今日は{n}集中しました。長めに休みましょう。",
 	rwPaid: "できたこと {n}つ",
+	rwFeel: "どうでしたか？",
+	feel_good: "よくできた",
+	feel_ok: "まあまあ",
+	feel_hard: "むずかしかった",
+	rwHard: "あした、10分だけおさらいしましょう。",
+	rwTodo: "「{x}」が終わった",
 	rwMore: "ほか{n}つ",
 	rwBorn: "あなたの灯り精が生まれました",
 	rwBornP: "勉強した時間で、すこしずつ育ちます。「物語」でいつでも会えます。",
@@ -18697,7 +19313,7 @@ Object.assign(I18N.ja, {
 	edPast: "その日はもう過ぎています。これからの日を入れてください。",
 	edDone: "受験日と科目を入れました"
 });
-if (sessions.length) {
+if (timed.length) {
 	/* saved data from before: the closet and the explanation of あかり are not news any more */
 	if (!P.closetOpen || !P.akTold) {
 		P.closetOpen = P.akTold = true;
@@ -18809,7 +19425,7 @@ function careLine(day) {
 		return t("rwNight");
 	}
 	return k === "row"
-		? t("rwLongRow", {n: hmFmt(DAY.rowOf(sessions))})
+		? t("rwLongRow", {n: hmFmt(DAY.rowOf(timed))})
 		: k === "day"
 			? t("rwLongDay", {n: hmFmt(day.v.min)})
 			: "";
@@ -18864,8 +19480,14 @@ function showReward(m, gain, sn, note, day) {
 					: `<p class="rday">${dayRing(v)}<span>${esc(t("dyT"))} <b>${esc(v.done ? t("dyRowDone", {m: v.min}) : t("dyRow", {m: v.min, g: v.goal}))}</b></span></p>`,
 		tm = !first && Tomorrow.due(day) ? Tomorrow.say(day) : "";
 	el.classList.remove("next");
+	/* one tap on how it went, and the to-do it was spent on: both can be left alone */
+	const it = !first && day?.rec?.todo && todoList().find(x => x.id === day.rec.todo && !x.done),
+		ask =
+			first || !day?.rec
+				? ""
+				: `<div class="rask">${it ? `<label class="rtodo"><input type="checkbox" id="rwTodo"><span>${esc(t("rwTodo", {x: it.t}))}</span></label>` : ""}<p id="rwFeelL">${esc(t("rwFeel"))}</p>${feelChips("", "rwFeelL")}<p class="rwhy" id="rwHard" role="status"></p></div>`;
 	const glow = `<div class="rglow${day?.closed ? " st" : ""}" aria-hidden="true"><img class="rfx-rays" src="${asset("assets/ui/fx/rays.webp")}" alt=""><img class="rfx-conf" src="${asset("assets/ui/fx/confetti.webp")}" alt="">${day?.closed ? dayStamp(true) : `<img class="rfx-sp" src="${asset("assets/ui/fx/sparkles.webp")}" alt="">`}</div>`,
-		body = `<p class="rt">${esc(t("rwTitle"))}</p><p class="rm"><b>${m}</b> ${esc(t("rwMin"))}</p>${sn ? `<p class="rs">${esc(sn)}</p>` : ""}${note ? `<p class="rwhy">${esc(note)}</p>` : ""}<p class="rg">${ic("spark", "sp-c cur")} +${gain} <span>${esc(t("akari"))}</span></p>${rest ? `<p class="rcare">${esc(rest)}</p>` : ""}${news}${today}${tm ? `<p class="rtm">${esc(tm)}</p>` : ""}${paid}${lastBoost ? `<p class="ru">👥 ${esc(t("frBoost", {n: lastBoost}))}</p>` : ""}${unl}`,
+		body = `<p class="rt">${esc(t("rwTitle"))}</p><p class="rm"><b>${m}</b> ${esc(t("rwMin"))}</p>${sn ? `<p class="rs">${esc(sn)}</p>` : ""}${note ? `<p class="rwhy">${esc(note)}</p>` : ""}<p class="rg">${ic("spark", "sp-c cur")} +${gain} <span>${esc(t("akari"))}</span></p>${rest ? `<p class="rcare">${esc(rest)}</p>` : ""}${news}${ask}${today}${tm ? `<p class="rtm">${esc(tm)}</p>` : ""}${paid}${lastBoost ? `<p class="ru">👥 ${esc(t("frBoost", {n: lastBoost}))}</p>` : ""}${unl}`,
 		o = {m, sn, at: day?.at, day};
 	$("places").hidden = true;
 	Ch1.yield();
@@ -18878,6 +19500,24 @@ function showReward(m, gain, sn, note, day) {
 	);
 	offerOne(el, o);
 	rewardWire(el, {end: day?.care === "night"});
+	if (!ask) return;
+	el.querySelector(".feel").onclick = e => {
+		const v = feelTap(e);
+		if (v == null) return;
+		Rec.edit(day.rec.id, {feel: v});
+		$("rwHard").textContent = v === "hard" && day.rec.subjName ? t("rwHard") : "";
+	};
+	if (it) $("rwTodo").onchange = e => tickTodo(it, e.target.checked);
+}
+/* the three answers, on the reward card and in the sheet of a record; a second tap takes the answer back. feelTap gives the answer that holds now, or null */
+const feelChips = (v, by) =>
+	`<div class="chips feel" role="group" aria-labelledby="${by}">${LOG.FEEL.map(k => `<button type="button" data-feel="${k}" aria-pressed="${k === v}">${esc(t("feel_" + k))}</button>`).join("")}</div>`;
+function feelTap(e) {
+	const b = e.target.closest("[data-feel]");
+	if (!b) return null;
+	const on = b.getAttribute("aria-pressed") !== "true";
+	for (const x of b.parentElement.children) x.setAttribute("aria-pressed", String(on && x === b));
+	return on ? b.dataset.feel : "";
 }
 const rewardBody = html => `<div class="rbody" tabindex="-1">${html}</div>`;
 /* the card stays until the student closes it (✕, the second button, Esc) or starts the next session */
@@ -18967,7 +19607,7 @@ function nextSkin() {
 /* ---------- profile card and the people in this room ---------- */
 /* streak is the old name of the field; it holds the days of this week, for the own card only */
 function myStats() {
-	return {streak: Day.week().n, hours: Math.round(totalMin() / 6) / 10, sess: sessions.length};
+	return {streak: Day.own().n, hours: Math.round(totalMin() / 6) / 10, sess: timed.length};
 }
 const tagTime = p =>
 	p.phase === "focus" && p.since
@@ -29513,129 +30153,373 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 
 /* ================= records view ================= */
 const catCol = c => (CATS[c] || CATS.other)[1];
+/* the month that is shown ("" = this one), the chosen day in it ("" = all), and whether the whole list is open */
+let logM = "",
+	logD = "",
+	logAll = false;
+const LOG_ROWS = 8;
+const wdOf = k => t("calWeek").split("|")[new Date(Date.parse(k)).getUTCDay()];
+const dayName = (k, long) => t(long ? "lgDayM" : "lgDayN", {m: +k.slice(5, 7), d: +k.slice(8), w: wdOf(k)});
 function renderLog() {
 	const today = dayKey(now()),
-		perDay = new Map();
-	for (const s of sessions) {
-		const k = dayKey(s.start);
-		perDay.set(k, (perDay.get(k) || 0) + s.min);
-	}
-	const tm = perDay.get(today) || 0,
-		total = sessions.reduce((a, s) => a + s.min, 0);
-	const u = (v, k) => `${v}<small>${esc(t(k))}</small>`;
-	$("s-today").innerHTML = u(tm, "unitMin");
-	const wk = Day.week();
+		T = Day.tally(),
+		wk = Day.week(),
+		total = sumMin(sessions),
+		u = (v, k) => `${v}<small>${esc(t(k))}</small>`;
+	$("s-today").innerHTML = u(T.get(today)?.min || 0, "unitMin");
+	$("s-yest").textContent = wk.yesterday ? t("lgYest", {n: hmFmt(wk.yesterday)}) : "";
 	/* a new week starts with a word, not with a counter at 0 */
 	$("s-week").innerHTML = wk.n ? u(weekN(wk), "unitDay") : `<small>${esc(t("dyFresh"))}</small>`;
 	$("s-best").textContent = bestText(wk);
 	drawDayRow();
 	$("s-total").innerHTML = total >= 60 ? u((total / 60).toFixed(1), "unitH") : u(total, "unitMin");
-	const days = [...Array(7)].map((_, i) => {
-		const x = studyDate();
-		x.setDate(x.getDate() - 6 + i);
-		return x;
-	});
-	const per = days.map(x => {
-		const k = ymd(x),
-			by = {};
-		for (const s of sessions)
-			if (dayKey(s.start) === k) by[s.cat || "other"] = (by[s.cat || "other"] || 0) + s.min;
-		return by;
-	});
-	const vals = per.map(b => Object.values(b).reduce((a, v) => a + v, 0)),
-		mx = Math.max(30, ...vals),
-		wd = new Intl.DateTimeFormat(P.lang, {weekday: "short"});
-	$("week").innerHTML = days
+	$("s-days").textContent = wk.total ? t("lgDays", {n: wk.total}) : "";
+	/* this week, Monday to Sunday */
+	const W = LOG.week(T, today, DAY.monday(today)),
+		mx = Math.max(30, ...W.days.map(d => d.min));
+	$("weekSum").innerHTML =
+		`<b>${esc(hmFmt(W.min))}</b>${W.before ? `<span>${esc(t("lgWeekWas", {d: wdOf(W.to), n: hmFmt(W.before)}))}</span>` : ""}`;
+	$("week").innerHTML = W.days
 		.map(
-			(x, i) =>
-				`<div class="bar ${i === 6 ? "today" : ""}"><span class="d">${esc(wd.format(x))}</span><span class="tr"><span class="stk" style="width:${((vals[i] / mx) * 100).toFixed(1)}%">${Object.entries(
-					per[i]
-				)
-					.map(([c, v]) => `<span class="fl" style="flex:${v};background:${catCol(c)}"></span>`)
-					.join("")}</span></span><span class="n">${vals[i]} ${esc(t("unitMin"))}</span></div>`
+			d =>
+				`<div class="bar ${d.today ? "today" : ""}"><span class="d">${esc(wdOf(d.k))}</span><span class="tr"><span class="fl" style="width:${((d.min / mx) * 100).toFixed(1)}%"></span></span><span class="n">${d.next ? "" : d.min + " " + esc(t("unitMin"))}</span></div>`
 		)
 		.join("");
-	const mon = studyDate();
-	mon.setHours(DAY_FROM, 0, 0, 0);
-	mon.setDate(mon.getDate() - ((mon.getDay() + 6) % 7));
-	const by = {};
-	for (const s of sessions)
-		if (s.start >= +mon) {
-			const k = s.subjName || "—";
-			by[k] = by[k] || {m: 0, cat: s.cat};
-			by[k].m += s.min;
-		}
-	const rows = P.subjects.map(s => ({name: s.name, cat: s.cat, goal: +s.goal || 0, m: by[s.name]?.m || 0}));
-	for (const [k, v] of Object.entries(by))
-		if (!P.subjects.some(s => s.name === k)) rows.push({name: k, cat: v.cat, goal: 0, m: v.m});
+	const by = {},
+		mon = DAY.monday(today);
+	for (const [k, d] of T) if (k >= mon && k <= today) for (const [n, m] of d.subj) by[n] = (by[n] || 0) + m;
+	const rows = P.subjects.map(s => ({name: s.name, cat: s.cat, goal: +s.goal || 0, m: by[s.name] || 0}));
+	for (const [k, m] of Object.entries(by))
+		if (!P.subjects.some(s => s.name === k))
+			rows.push({name: k, cat: sessions.findLast?.(s => s.subjName === k)?.cat, goal: 0, m});
 	const rmx = Math.max(1, ...rows.map(r => Math.max(r.m, r.goal)));
 	$("subjs").innerHTML =
 		rows
 			.filter(r => r.m || r.goal)
-			.map(
-				r =>
-					`<div class="subj"><span class="nm"><i style="background:${catCol(r.cat)}"></i>${esc(r.name)}</span><span class="v">${r.goal ? esc(t("goalOf", {m: r.m, g: r.goal})) + ` (${Math.min(999, Math.round((r.m / r.goal) * 100))}%)` : r.m + " " + esc(t("unitMin"))}</span><span class="tr"><span class="fl" style="width:${(r.goal ? Math.min(1, r.m / r.goal) : r.m / rmx) * 100}%;background:${catCol(r.cat)}"></span></span></div>`
+			.map(r =>
+				subjRow(
+					r.name,
+					r.cat,
+					r.goal
+						? t("goalOf", {m: r.m, g: r.goal}) + ` (${Math.min(999, Math.round((r.m / r.goal) * 100))}%)`
+						: r.m + " " + t("unitMin"),
+					r.goal ? r.m / r.goal : r.m / rmx
+				)
 			)
 			.join("") || `<p class="empty">${esc(t("empty"))}</p>`;
-	const df = new Intl.DateTimeFormat(P.lang, {
-		month: "numeric",
-		day: "numeric",
-		hour: "2-digit",
-		minute: "2-digit"
-	});
-	{
-		const bk = {};
-		for (const x of sessions)
-			if (x.subjName === "読書") {
-				const k = (x.memo || "").trim() || t("readNoTitle");
-				bk[k] = bk[k] || {min: 0, n: 0, last: 0};
-				bk[k].min += x.min;
-				bk[k].n++;
-				bk[k].last = Math.max(bk[k].last, x.start);
-			}
-		const L = Object.entries(bk)
+	renderMonth(T, today);
+	const bk = {};
+	for (const x of sessions)
+		if (x.subjName === "読書") {
+			const k = (x.memo || "").trim() || t("readNoTitle");
+			bk[k] = bk[k] || {min: 0, n: 0, last: 0};
+			bk[k].min += x.min;
+			bk[k].n++;
+			bk[k].last = Math.max(bk[k].last, x.start);
+		}
+	$("shelf").innerHTML =
+		Object.entries(bk)
 			.sort((a, b) => b[1].last - a[1].last)
-			.slice(0, 20);
-		$("shelf").innerHTML = L.length
-			? L.map(
-					([k, v]) =>
-						`<li><span class="d">${esc(t("readTimes", {n: v.n}))}</span><span><b>${esc(k)}</b></span><span class="m">${esc(hmFmt(v.min))}</span></li>`
-				).join("")
-			: `<li class="note">${esc(t("shelfNone"))}</li>`;
-	}
-	$("awayNote").hidden = ![...sessions]
-		.sort((a, b) => b.start - a.start)
-		.slice(0, 20)
-		.some(s => s.away);
-	$("hist").innerHTML = sessions.length
-		? [...sessions]
-				.sort((a, b) => b.start - a.start)
-				.slice(0, 20)
-				.map(s => {
-					const place =
-						s.map === "my"
-							? t("mapMy")
-							: s.map && MAPS[s.map]
-								? s.map === P.map && s.seat >= 0
-									? seatName(s.seat)
-									: t(MAPS[s.map].name)
-								: s.seat >= 0
-									? seatName(s.seat)
-									: "";
-					const bits = [
-						place,
-						s.pauses ? t("lgPause", {p: s.pauses, pm: s.pausedMin || 0}) : "",
-						s.leaves ? t("lgLeave", {l: s.leaves}) : "",
-						s.away ? t("lgAway", {m: s.away}) : "",
-						s.exam ? t("lgExam") : ""
-					]
-						.filter(Boolean)
-						.join("・");
-					return `<li><span class="d">${esc(df.format(s.start))}</span><span>${esc([s.subjName, s.memo].filter(Boolean).join("・") || "—")}</span><span class="m">${s.min} ${esc(t("unitMin"))}</span>${bits ? `<span class="w">${esc(bits)}</span>` : ""}</li>`;
-				})
-				.join("")
-		: `<li class="empty" style="display:block">${esc(t("empty"))}</li>`;
+			.slice(0, 20)
+			.map(
+				([k, v]) =>
+					`<li><span class="d">${esc(t("readTimes", {n: v.n}))}</span><span><b>${esc(k)}</b></span><span class="m">${esc(hmFmt(v.min))}</span></li>`
+			)
+			.join("") || `<li class="note">${esc(t("shelfNone"))}</li>`;
 }
+const subjRow = (name, cat, say, part) =>
+	`<div class="subj"><span class="nm"><i style="background:${catCol(cat)}"></i>${esc(name || "—")}</span><span class="v">${esc(say)}</span><span class="tr"><span class="fl" style="width:${(Math.min(1, part) * 100).toFixed(1)}%"></span></span></div>`;
+/* one month: its sum beside the month before, calendar, records, share of the subjects, hours of the day, finished to-dos */
+function renderMonth(T, today) {
+	const m = logM || today.slice(0, 7),
+		M = LOG.month(T, m, today),
+		rows = sessions.filter(s => dayKey(s.start).startsWith(m)),
+		first = sessions.length ? dayKey(sessions[0].start).slice(0, 7) : m,
+		last = LOG.daysIn(m),
+		cells = Array(new Date(Date.parse(m + "-01")).getUTCDay()).fill(`<span></span>`);
+	let got = 0;
+	for (let d = 1; d <= last; d++) {
+		const k = m + "-" + String(d).padStart(2, "0"),
+			v = T.get(k)?.min || 0,
+			hit = !!(days[k]?.g || (k === today && Day.now().done));
+		if (hit) got++;
+		const lv = !v ? 0 : v < 30 ? 1 : v < 60 ? 2 : v < 120 ? 3 : 4,
+			tag = v ? "button" : "span",
+			inner = `${d}${hit ? dayStamp() : ""}${v ? `<small>${v >= 60 ? Math.floor(v / 60) + t("unitHShort") : v + t("unitMin")}</small>` : ""}`;
+		cells.push(
+			`<${tag} class="d l${lv}${k === today ? " today" : ""}" data-k="${k}"${v ? ` type="button" aria-pressed="${k === logD}" aria-label="${esc([dayName(k, true), hmFmt(v), hit ? t("dyGot") : ""].filter(Boolean).join(" "))}"` : ""}>${inner}</${tag}>`
+		);
+	}
+	$("calMon").textContent = t("calMon", {y: m.slice(0, 4), m: +m.slice(5)});
+	$("calPrev").disabled = m <= first;
+	$("calNext").disabled = m >= today.slice(0, 7);
+	const was = LOG.addMonths(m, -1);
+	$("calSum").innerHTML = M.on
+		? `<b>${esc(hmFmt(M.min))}</b><span>${esc(t("lgDays", {n: M.on}) + (got ? t("calGot", {n: got}) : ""))}</span>${M.before ? `<span>${esc(t(M.to ? "lgMonthTo" : "lgMonthWas", {m: +was.slice(5), d: +M.to.slice(8), n: hmFmt(M.before)}))}</span>` : ""}`
+		: `<span>${esc(t("calEmpty"))}</span>`;
+	const at = document.activeElement?.closest?.("#calGrid [data-k]")?.dataset.k;
+	$("calGrid").innerHTML =
+		t("calWeek")
+			.split("|")
+			.map(w => `<span class="w">${esc(w)}</span>`)
+			.join("") + cells.join("");
+	if (at) $("calGrid").querySelector(`button[data-k="${at}"]`)?.focus({preventScroll: true});
+	drawHist(rows, m);
+	const none = `<p class="empty">${esc(t("calEmpty"))}</p>`,
+		sh = LOG.shares(rows.filter(s => s.min >= 1));
+	$("share").innerHTML =
+		sh.map(x => subjRow(x.name, x.cat, t("lgPct", {n: hmFmt(x.min), p: x.pct}), x.min / M.min)).join("") ||
+		none;
+	/* the hours of the study day, from 4:00 to 4:00 */
+	const H = LOG.hours(rows),
+		top = LOG.topHour(H),
+		hx = Math.max(...H),
+		order = [...Array(24)].map((_, i) => (i + DAY_FROM) % 24);
+	$("hours").innerHTML =
+		top < 0
+			? `<p class="empty">${esc(t(rows.length ? "lgNoHours" : "calEmpty"))}</p>`
+			: `<p class="lgtop">${esc(t("lgTop", {h: top, n: hmFmt(Math.round(H[top]))}))}</p><div class="hrs" role="img" aria-label="${esc(
+					order
+						.filter(h => H[h] >= 0.5)
+						.map(h => t("lgHourA", {h, n: hmFmt(Math.round(H[h]))}))
+						.join("、")
+				)}">${order.map(h => `<i${h === top ? ' class="top"' : ""}><b style="height:${H[h] >= 0.5 ? Math.max(4, (H[h] / hx) * 100).toFixed(1) : 0}%"></b></i>`).join("")}${[4, 10, 16, 22].map(h => `<span>${esc(t("lgHour", {h}))}</span>`).join("")}</div>${rows.some(s => s.hand) ? `<p class="note">${esc(t("lgHandNo"))}</p>` : ""}`;
+	const spent = LOG.perTodo(timed),
+		fin = Object.entries(days)
+			.filter(([k, e]) => k.startsWith(m) && e.f)
+			.sort((a, b) => (a[0] < b[0] ? 1 : -1))
+			.flatMap(([k, e]) => Object.entries(e.f).map(([id, x]) => ({k, x, min: spent.get(id) || 0})));
+	$("fin").innerHTML =
+		fin
+			.map(
+				f =>
+					`<li><span class="d">${esc(dayName(f.k))}</span><span>${esc(f.x)}</span><span class="m">${f.min ? esc(hmFmt(f.min)) : ""}</span></li>`
+			)
+			.join("") || `<li class="note">${esc(t("lgFinNone"))}</li>`;
+}
+/* the records of the month or of the chosen day, the newest first, under the name of their day */
+function drawHist(rows, m) {
+	const u = Rec.undo?.row,
+		uk = u && dayKey(u.start),
+		tm = new Intl.DateTimeFormat(P.lang, {hour: "2-digit", minute: "2-digit"});
+	if (u && uk.startsWith(m)) rows = [...rows, u];
+	if (logD) rows = rows.filter(s => dayKey(s.start) === logD);
+	rows = [...rows].sort((a, b) => b.start - a.start);
+	const all = rows.length,
+		per = {};
+	for (const s of rows) if (s !== u) per[dayKey(s.start)] = (per[dayKey(s.start)] || 0) + 1;
+	if (!logD && !logAll) rows = rows.slice(0, LOG_ROWS);
+	$("histT").textContent = logD ? t("lgOne", {d: dayName(logD)}) : t("lgAll");
+	$("awayNote").hidden = !rows.some(s => s.away);
+	let day = "",
+		html = "";
+	const T = Day.tally();
+	for (const s of rows) {
+		const k = dayKey(s.start);
+		if (k !== day) {
+			if (!logD)
+				html += `${day ? "</ul>" : ""}<h3 class="lgday">${esc(dayName(k))}${per[k] > 1 ? `<small>${esc(hmFmt(T.get(k)?.min || 0))}</small>` : ""}</h3><ul class="log recs">`;
+			else if (!day) html += `<ul class="log recs">`;
+			day = k;
+		}
+		if (s === u) {
+			html += `<li class="undo"><span role="status">${esc(t("recGone", {x: s.subjName || t("lgHand")}))}</span><button type="button" class="btn" id="recUndo">${esc(t("recBack"))}</button></li>`;
+			continue;
+		}
+		const place = s.hand
+				? ""
+				: s.map === "my"
+					? t("mapMy")
+					: s.map && MAPS[s.map]
+						? s.map === P.map && s.seat >= 0
+							? seatName(s.seat)
+							: t(MAPS[s.map].name)
+						: s.seat >= 0
+							? seatName(s.seat)
+							: "",
+			bits = [
+				s.feel ? t("feel_" + s.feel) : "",
+				place,
+				s.pauses ? t("lgPause", {p: s.pauses, pm: s.pausedMin || 0}) : "",
+				s.leaves ? t("lgLeave", {l: s.leaves}) : "",
+				s.away ? t("lgAway", {m: s.away}) : "",
+				s.exam ? t("lgExam") : ""
+			]
+				.filter(Boolean)
+				.join("・"),
+			what = [s.subjName, s.memo].filter(Boolean).join("・") || "—",
+			when = s.hand ? t("lgHand") : tm.format(s.start);
+		html += `<li><button type="button" data-rec="${esc(s.id)}" aria-label="${esc(t("lgEdit", {x: [when, what, t("min", {n: s.min}), bits].filter(Boolean).join(" ")}))}"><span class="d">${s.hand ? `<em>${esc(when)}</em>` : esc(when)}</span><span class="x"><i style="background:${catCol(s.cat)}"></i>${esc(what)}</span><span class="m">${s.min} ${esc(t("unitMin"))}</span>${bits ? `<span class="w">${esc(bits)}</span>` : ""}</button></li>`;
+	}
+	$("hist").innerHTML =
+		(html
+			? html + "</ul>"
+			: `<p class="empty">${esc(t(logD ? "lgNoDay" : sessions.length ? "calEmpty" : "empty"))}</p>`) +
+		(all > rows.length
+			? `<button type="button" class="btn" id="lgMoreB">${esc(t("lgMore", {n: all - rows.length}))}</button>`
+			: "") +
+		(logD ? `<button type="button" class="btn" id="lgBack">${esc(t("lgBack"))}</button>` : "") +
+		(html ? `<p class="note">${esc(t("lgTouch"))}</p>` : "");
+}
+const logMonth = n => {
+	logM = LOG.addMonths(logM || monthKey(now()), n);
+	logD = "";
+	logAll = false;
+	renderLog();
+};
+$("calPrev").onclick = () => logMonth(-1);
+$("calNext").onclick = () => logMonth(1);
+$("calGrid").onclick = e => {
+	const k = e.target.closest("button")?.dataset.k;
+	if (!k) return;
+	logD = logD === k ? "" : k;
+	renderLog();
+};
+$("hist").onclick = e => {
+	const b = e.target.closest("button");
+	if (!b) return;
+	if (b.dataset.rec) return RecSheet.open(sessions.find(s => s.id === b.dataset.rec));
+	if (b.id === "lgMoreB") logAll = true;
+	if (b.id === "lgBack") logD = "";
+	if (b.id === "recUndo") {
+		Rec.back();
+		msg("recBacked");
+	}
+	renderLog();
+	$("histT").focus({preventScroll: true});
+};
+$("b-rec").onclick = () => RecSheet.open(null);
+/* the sheet of one record: typing in a new one, correcting one, deleting it */
+const RecSheet = {
+	row: null,
+	feel: "",
+	cap: () => (RecSheet.row && !RecSheet.row.hand ? RecSheet.row.was || RecSheet.row.min : LOG.MAX),
+	open(row) {
+		this.row = row || null;
+		const today = dayKey(now()),
+			hand = !row || !!row.hand,
+			known = row ? P.subjects.find(s => s.id === row.subj && s.name === row.subjName) : curSubj(),
+			cap = this.cap();
+		$("recT").textContent = t(row ? "recEdit" : "recAdd");
+		$("recWhen").hidden = hand;
+		if (!hand)
+			$("recWhen").textContent = t("recWhen", {
+				d: dayName(dayKey(row.start), true),
+				h: new Intl.DateTimeFormat(P.lang, {hour: "2-digit", minute: "2-digit"}).format(row.start)
+			});
+		/* a subject that is not in the list any more stays what it was */
+		$("recSj").innerHTML =
+			(row && !known ? `<option value="">${esc(row.subjName || "—")}</option>` : "") +
+			P.subjects.map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("");
+		$("recSj").value = known?.id || "";
+		$("recDayB").hidden = !hand;
+		$("recDay").max = today;
+		$("recDay").value = row ? dayKey(row.start) : logD || today;
+		$("recMin").max = cap;
+		$("recMin").value = row ? row.min : 30;
+		$("recCap").textContent = hand ? "" : t("recCap", {n: cap});
+		$("recQ").hidden = !hand;
+		$("recQ").innerHTML = [30, 45, 60, 90, 120]
+			.map(n => `<button type="button" data-n="${n}">${esc(hmFmt(n))}</button>`)
+			.join("");
+		$("recMemo").value = row?.memo || "";
+		this.feel = row?.feel || "";
+		$("recFeel").innerHTML = feelChips(this.feel, "recFeelL");
+		$("recErr").textContent = "";
+		$("recOk").textContent = t(row ? "recOk" : "recAdd");
+		$("recDel").hidden = !row;
+		$("recNote").textContent = t(hand ? "recHand" : "recKept");
+		this.draw();
+		$("recD").showModal();
+		$("recD").scrollTop = 0;
+	},
+	draw() {
+		const n = +$("recMin").value || 0;
+		$("recLess").disabled = n <= 1;
+		$("recMore").disabled = n >= this.cap();
+		for (const b of $("recQ").children) b.setAttribute("aria-pressed", String(+b.dataset.n === n));
+	},
+	step(d) {
+		const n = +$("recMin").value || 0;
+		$("recMin").value = Math.max(1, Math.min(this.cap(), n + d));
+		this.draw();
+	},
+	/* a day typed in has no hour: today it ends now, any other day it stands at noon */
+	start(k, min) {
+		const [y, m, d] = k.split("-").map(Number);
+		return k === dayKey(now())
+			? Math.max(+new Date(y, m - 1, d, DAY_FROM), now() - min * 6e4)
+			: +new Date(y, m - 1, d, 12);
+	},
+	save() {
+		const row = this.row,
+			hand = !row || !!row.hand,
+			err = (k, v, el) => {
+				$("recErr").textContent = t(k, v);
+				el.focus();
+			},
+			min = +$("recMin").value,
+			k = hand ? $("recDay").value : dayKey(row.start),
+			today = dayKey(now()),
+			cap = this.cap();
+		if (!Number.isInteger(min) || min < 1 || min > cap) return err("recEmin", {n: cap}, $("recMin"));
+		if (!/^\d{4}-\d{2}-\d{2}$/.test(k) || k > today || k < "2015-01-01")
+			return err("recEday", {}, $("recDay"));
+		const was = row && dayKey(row.start) === k ? row.min : 0;
+		if (hand && (Day.tally().get(k)?.min || 0) - was + min > 1440) return err("recEfull", {}, $("recMin"));
+		if (careStop($("recMemo"))) return;
+		const sj = subjOf($("recSj").value),
+			x = {
+				...(sj ? {subj: sj.id, subjName: sj.name, cat: sj.cat} : {}),
+				min,
+				memo: $("recMemo").value.trim().slice(0, 40),
+				feel: this.feel
+			};
+		if (hand && !(row && dayKey(row.start) === k)) x.start = this.start(k, min);
+		if (hand) x.end = (x.start ?? row.start) + min * 6e4;
+		if (row) Rec.edit(row.id, x);
+		else {
+			if (!x.feel) delete x.feel;
+			Rec.add({subj: "", subjName: "", cat: "other", ...x});
+		}
+		$("recD").close();
+		/* the month of the record comes into view */
+		const m = k.slice(0, 7);
+		logM = m === today.slice(0, 7) ? "" : m;
+		if (logD) logD = k;
+		msg(row ? "recSaved" : "recAdded");
+		renderLog();
+		changed();
+	}
+};
+$("recF").onsubmit = e => {
+	e.preventDefault();
+	RecSheet.save();
+};
+$("recMin").oninput = () => RecSheet.draw();
+$("recLess").onclick = () => RecSheet.step(-5);
+$("recMore").onclick = () => RecSheet.step(5);
+$("recQ").onclick = e => {
+	const n = e.target.closest("button")?.dataset.n;
+	if (!n) return;
+	$("recMin").value = n;
+	RecSheet.draw();
+};
+$("recFeel").onclick = e => {
+	const v = feelTap(e);
+	if (v != null) RecSheet.feel = v;
+};
+$("recDel").onclick = () => {
+	Rec.drop(RecSheet.row.id);
+	$("recD").close();
+	renderLog();
+	changed();
+	$("recUndo")?.focus({preventScroll: true});
+	$("recUndo")?.scrollIntoView({block: "nearest"});
+};
+$("recD").addEventListener("click", e => {
+	if (e.target.closest(".close") || e.target === $("recD")) $("recD").close();
+});
 /* ================= exam view ================= */
 let hbDay = 1,
 	hbType = goExam || (P.goal === "teiki" ? "teiki" : "ct");
@@ -30459,7 +31343,13 @@ const Week = {
 			pic = null;
 		try {
 			const {weekOf, drawWeek} = await import("./js/week.js"),
-				w = weekOf(sessions, P.subjects, this.back),
+				/* the study day begins at 4:00 here, too */
+				w = weekOf(
+					sessions.map(s => ({...s, start: s.start - DAY_FROM * 3600e3})),
+					P.subjects,
+					this.back,
+					studyDate()
+				),
 				css = getComputedStyle(document.documentElement);
 			if (!w.total) html = `<p class="empty">${esc(t("wkNone"))}</p>`;
 			else {
@@ -30662,6 +31552,11 @@ const cleanRows = a =>
 			seat: Number.isInteger(s.seat) ? s.seat : -1,
 			...(s.map ? {map: String(s.map)} : {}),
 			...(s.exam ? {exam: 1} : {}),
+			...(s.hand ? {hand: 1} : {}),
+			...(LOG.FEEL.includes(s.feel) ? {feel: s.feel} : {}),
+			...(s.todo ? {todo: String(s.todo).slice(0, 24)} : {}),
+			...(+s.ed > 0 ? {ed: +s.ed} : {}),
+			...(+s.was > 0 ? {was: Math.min(600, Math.round(+s.was))} : {}),
 			...(+s.away > 0 ? {away: Math.min(600, Math.round(+s.away))} : {})
 		}));
 const sumMin = a => a.reduce((n, s) => n + (+s.min || 0), 0);
@@ -30899,7 +31794,19 @@ const Backup = {
 		store.pull("sessions");
 		const undo = {at: Date.now(), code: await Pack.pack(this.make(true))};
 		if (!store.put("undo", JSON.stringify(undo))) return err("bkNoRoom");
-		const next = {sessions: joinSessions(sessions, g.rows)};
+		/* a record that was deleted here after this backup comes back, and is sent again if the server had it */
+		const back = g.rows.filter(x => gone[x.id] > (x.ed || 0)),
+			ids = back.filter(x => !x.hand).map(x => x.id),
+			next = {
+				sessions: LOG.join(
+					sessions,
+					back.length ? g.rows.map(x => (back.includes(x) ? {...x, ed: Rec.at(x.id)} : x)) : g.rows,
+					gone
+				)
+			};
+		if (ids.length) {
+			next.outbox = [...store.get("outbox", []).filter(x => !ids.includes(outId(x))), ...ids];
+		}
 		if (g.v2) {
 			for (const [k, v] of Object.entries(g.d.keys))
 				if (!STORE_TEMP.has(k) && /^\w{1,24}$/.test(k) && k !== "sessions") next[k] = v;
@@ -30954,7 +31861,7 @@ const Backup = {
 			store.pull("sessions");
 			k.sessions = joinSessions(
 				k.sessions,
-				sessions.filter(s => s.start > u.at)
+				sessions.filter(s => (s.ed || s.start) > u.at)
 			);
 			k.undo = null;
 			if (!this.swap(k, "m_bkUndone")) say("bkNoRoom");
@@ -31032,7 +31939,7 @@ setInterval(() => {
 	}
 }
 /* ================= Tomoru, story chapters and Tomoru's growing light (all drawn in code) ================= */
-const totalMin = () => sessions.reduce((a, s) => a + s.min, 0);
+const totalMin = doneMin;
 const STAGES = [
 	[0, "st0"],
 	[600, "st1"],
@@ -31047,7 +31954,7 @@ const stageOf = m => {
 };
 const domCat = () => {
 	const by = {};
-	for (const s of sessions) by[s.cat || "other"] = (by[s.cat || "other"] || 0) + s.min;
+	for (const s of timed) by[s.cat || "other"] = (by[s.cat || "other"] || 0) + s.min;
 	return Object.entries(by).sort((a, b) => b[1] - a[1])[0]?.[0] || "other";
 };
 const SPRITE_COL = {sci: "#7fb6ff", hum: "#ffb36a", lang: "#8fe0a0", art: "#ffa3c4", other: "#fff4dc"};
@@ -31438,8 +32345,7 @@ function drawBook() {
 	const pages = BOOK[bookCh] || [];
 	const [k, txt] = pages[bookPg] || [];
 	$("bookArt").innerHTML = sceneSVG(k);
-	$("bookTxt").textContent =
-		t(txt) + (bookPg === pages.length - 1 && !sessions.length ? "\n" + t("b6b") : "");
+	$("bookTxt").textContent = t(txt) + (bookPg === pages.length - 1 && !timed.length ? "\n" + t("b6b") : "");
 	$("bookNo").textContent = `${t("chNo", {n: bookCh})}　${t("c" + bookCh)}　${bookPg + 1}/${pages.length}`;
 	$("bookPrev").disabled = bookPg === 0;
 	$("bookNext").textContent = bookPg === pages.length - 1 ? t("bookEnd") : t("bookNext");
@@ -31464,7 +32370,7 @@ $("book").addEventListener("keydown", e => {
 	if (e.key === "ArrowRight") $("bookNext").click();
 	if (e.key === "ArrowLeft") $("bookPrev").click();
 });
-const hm = m => (m >= 60 ? t("hmH", {h: Math.floor(m / 60), m: m % 60}) : t("hmM", {m}));
+const hm = hmFmt;
 function renderStory() {
 	const m = totalMin(),
 		st = stageOf(m),
@@ -31866,7 +32772,7 @@ const Hint = {
 addEventListener("pointerdown", () => Hint.hide(), {capture: true, passive: true});
 function renderAsk() {
 	const el = $("ask"),
-		done = sessions.length,
+		done = timed.length,
 		days = dayDiff(P.firstDay, dayKey(now()));
 	const k = !P.asked3 && done >= 3 ? "ask3" : !P.asked7 && days >= 7 && done >= 1 ? "ask7" : "";
 	el.hidden = !k;
@@ -32416,7 +33322,7 @@ const Hello = {
 	},
 	/* the same subject and length as the last time, when the timer still stands there; otherwise just what it is set to */
 	plan() {
-		const s = sessions.at(-1),
+		const s = timed.at(-1),
 			same = !testOn() && s && !s.exam && s.mode === S.mode && s.subj === ($("subj").value || "");
 		return {
 			x: Bar.plan(),

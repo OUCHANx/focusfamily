@@ -32,7 +32,7 @@ Every change must keep this flow at most one tap per step.
 - Bottom bar, the same five places on every screen: 町 · きろく · はじめる · 友だち · その他 (`Bar` in index.html, `tools/navtest.mjs`).
   - 町: closes an open sheet; from a page back to the 3D view; on a seat どこへ行く？; in a room or マイホーム out to the town; in the town the list of places.
   - はじめる: without a seat a free seat in the last used room with the timer sheet open (the first time 中央図書館); on a seat it starts with the subject and minutes shown above the bar (「英語・25分 かえる」 opens the sheet). While a session runs the button shows the time and opens the panel (list of today, seat, music), a second tap folds it; from a page it leads back to the room. In a pause it says 再開する, in a break つづける.
-- その他, one sheet: あなたの町 (マイホーム, クローゼット, ストア, クエスト, 物語) / 勉強 (受験・テスト, カレンダー) / アプリ (音楽, せってい, 使い方, 感想を送る). No numbers, no forms, no news in it.
+- その他, one sheet: あなたの町 (マイホーム, クローゼット, ストア, クエスト, 物語) / 勉強 (受験・テスト, カレンダー: the month in きろく) / アプリ (音楽, せってい, 使い方, 感想を送る). No numbers, no forms, no news in it.
 - 「つづきから 中央図書館・英語・25分」 above the bar in the town (after the first seat): last room, subject and length, seated and running with that one tap.
 - First visit: character card → one choice (`Start`): まず25分やってみる (seat at a long table of the library, 25 minutes, starts at once: two taps in all, one load) or 町を歩いてみる (the walk with the coach, six taps at most). `tools/firstvisit.mjs` walks both ways.
 - Chapter 1 of the story is the present for the first session. It is offered when the next room is entered or the second reward card is closed (`Ch1`), with two plain buttons, until it was answered; then it waits under 物語. The first reward itself is three short cards (`First`): what was earned, the character and its name, tomorrow and what is open now.
@@ -44,6 +44,8 @@ Every change must keep this flow at most one tap per step.
 - Today's goal (`docs/design/rewards.md`): a small ring in the place chip and one row on top of the place list, in the timer sheet and in きろく; all rows open the same sheet 今日の目標 (goal, three tasks, week). Only before a session: while one runs none of it is drawn.
 - あかり chip (town and マイホーム, not in study rooms): the store.
 - A running session: the block with the time, nothing else. A tap anywhere, a key or the mouse brings for 4 s: the bar, the chips and above the bar 一時停止 · おわる · やること (opens the panel with the list of today in sight; 音楽と環境音 above it, the seat below). A used pause leaves that row, a break has only つづける in the bar; the panel holds the rest. A panel or page that was open never changes the picture of the room. Whatever ends a running session asks first and names the minutes, also 席を立つ at home. (`tools/edgetest.mjs`) 一時停止: the buttons stay, 再開する is the middle of the bar. 60 s without a touch: the dark picture; one tap leads back. (`tools/calmtest.mjs`)
+- 今日やること (`renderTodo`): the box ticks, a tap on the words takes the to-do for the next session with its subject and length (they come from its words or its last session). The running one is marked いま, the reward card offers to tick it, きろく keeps the finished ones with their minutes.
+- きろく, one page: today, goal and to-do; this week beside the last one up to the same day; then one month with ‹ ›: calendar (a tap on a day shows its records), records with 記録を足す, share of the subjects, hours of the day, finished to-dos. A tap on a record opens the sheet to correct or delete it. (`tools/logtest.mjs`)
 - Pages (きろく, 受験・テスト, 物語, せってい): one row with back and title.
 
 ## Review questions (ralabs)

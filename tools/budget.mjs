@@ -1,0 +1,72 @@
+/* Is the app still light enough? Reads the limits from docs/design/3d-budget.md and fails (exit 1) when a number is over its limit or a file has no line.
+     node budget.mjs            everything (two browser runs, about 5 minutes)
+     node budget.mjs files      sizes of the 3D files and pictures only (no browser)
+     node budget.mjs visit      what a first visit loads until the town is on screen, and until the first room is
+     (ROOT=<another copy of the app> measures that one)
+     node budget.mjs scenes [scene ...]   triangles and draw calls of one frame in the town, My Home and every room */
+import fs from "fs";
+import path from "path";
+import zlib from "zlib";
+import {fileURLToPath} from "url";
+const HERE = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.resolve(process.env.ROOT || path.join(HERE, "..")), DOC = path.join(HERE, "../docs/design/3d-budget.md");
+const [what = "all", ...only] = process.argv.slice(2), all = what === "all";
+/* every table row that starts with `name` and holds numbers behind it: {name: [numbers]} */
+const LIMIT = Object.fromEntries(fs.readFileSync(DOC, "utf8").split("\n").map(l => l.match(/^\|\s*`([^`]+)`\s*\|(.*)\|\s*$/)).filter(Boolean).map(m => [m[1], m[2].split("|").map(c => c.trim().replace(/,/g, "")).filter(c => /^\d+$/.test(c)).map(Number)]));
+let bad = 0;
+const n = x => Math.round(x).toLocaleString("en-US"), line = (name, now, unit, i = 0) => {
+	const max = LIMIT[name]?.[i], over = max == null || now > max;
+	if (over) bad++;
+	console.log((over ? "OVER  " : "ok    ") + name.padEnd(28), n(now).padStart(10), unit.padEnd(20), max == null ? "no line in docs/design/3d-budget.md" : "limit " + n(max));
+};
+if (all || what === "files") {
+	const walk = d => fs.readdirSync(d, {withFileTypes: true}).flatMap(e => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)])), size = f => fs.statSync(path.join(ROOT, f)).size / 1000;
+	const files = ["assets", "places"].flatMap(d => walk(path.join(ROOT, d))).map(f => path.relative(ROOT, f)).filter(f => !f.endsWith(".DS_Store")), {glbInfo} = await import("./pack-glb.mjs");
+	/* a pattern line such as assets/ui/*.webp holds the sum of its files */
+	const groups = Object.keys(LIMIT).filter(k => k.includes("*")).map(k => [k, new RegExp("^" + k.replace(/[.]/g, "\\.").replace(/\*/g, "[^/]*") + "$")]), sums = {};
+	for (const f of files) { const g = LIMIT[f] ? null : groups.find(([, r]) => r.test(f)); if (g) sums[g[0]] = (sums[g[0]] || 0) + size(f); else line(f, size(f), "kB"); }
+	for (const k in sums) line(k, sums[k], "kB together");
+	for (const f of files.filter(f => f.endsWith(".glb"))) if (size(f) > 1500) { bad++; console.log("OVER  " + f + " is larger than 1.5 MB: split it or make it lighter"); }
+	line("all 3D files", files.filter(f => f.endsWith(".glb")).reduce((s, f) => s + size(f), 0), "kB");
+	const names = fs.readdirSync(path.join(ROOT, "assets")).filter(f => f.endsWith(".glb"));
+	console.log(names.map(f => `${f}: ${n(glbInfo(path.join(ROOT, "assets", f)).tris)} triangles`).join(", "));
+}
+if (all || what === "visit" || what === "scenes") {
+	const T = await import("./scenes.mjs"), b = await T.launch();
+	if (all || what === "visit") {
+		/* what travels, counted where it is sent: GitHub Pages sends text gzipped and everything else as it is, the script server sends brotli */
+		const got = [], seen = [], sent = (u, f) => {
+			/* asked for again: the browser's own cache answers (GitHub Pages allows ten minutes; this test has to switch that cache off) */
+			if (seen.push(u) && seen.indexOf(u) < seen.length - 1) return;
+			const body = fs.readFileSync(f), text = /\.(js|html|json|css|webmanifest)$/.test(u) || u === "/" || u.includes("fonts.googleapis.com");
+			got.push([u.replace("https://", ""), !text ? body.length : u.includes("jsdelivr") ? zlib.brotliCompressSync(body, {params: {[zlib.constants.BROTLI_PARAM_QUALITY]: 6}}).length : zlib.gzipSync(body).length]);
+		};
+		const srv = await T.serve(ROOT, {plain: true, sent}), at = `http://127.0.0.1:${srv.address().port}`;
+		const ctx = await b.newContext({viewport: {width: 390, height: 844}, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: "ja-JP", timezoneId: "Asia/Tokyo"});
+		await T.cacheNet(ctx, sent);
+		const p = await ctx.newPage();
+		const quiet = async () => { for (let k = -1; k !== got.length; ) { k = got.length; await new Promise(r => setTimeout(r, 2500)); } }, sum = f => got.filter(f || (() => true)).reduce((s, x) => s + x[1], 0) / 1000;
+		await p.goto(at + "/");
+		await p.waitForFunction(() => !document.getElementById("loading") && document.querySelector("#stage canvas"), null, {timeout: 120000});
+		await new Promise(r => setTimeout(r, 1500));
+		if (process.env.LIST) console.log(got.map(x => x.join(" ")).join("\n"));
+		const show = () => { const m = {}; for (const [u, s] of got) { const k = u.endsWith(".glb") ? "3D files" : /^\/(index.html)?$/.test(u) ? "page" : u.startsWith("/") ? "own pictures and scripts" : u.includes("jsdelivr") ? "three.js" : "fonts"; m[k] = (m[k] || 0) + s; } return Object.entries(m).map(([k, v]) => `${k} ${n(v / 1000)}`).join(", ") + ` kB, ${got.length} requests`; };
+		line("first visit: town", sum(), "kB"); console.log("      " + show());
+		const twice = seen.filter((u, i, a) => /\.(glb|js)$/.test(u) && a.indexOf(u) !== i); if (twice.length) { bad++; console.log("OVER  loaded twice: " + twice.join(", ")); }
+		for (const old of ["chars.glb", "town.glb"]) if (got.some(x => x[0].endsWith("/" + old))) { bad++; console.log("OVER  the fallback " + old + " was loaded although nothing failed"); }
+		await new Promise(r => setTimeout(r, 5000)); await quiet();
+		line("first visit: first room", sum(), "kB"); console.log("      " + show());
+		await ctx.close(); srv.close();
+	}
+	if (all || what === "scenes") {
+		const srv = await T.serve(ROOT), at = `http://127.0.0.1:${srv.address().port}`;
+		for (const s of only.length ? only : ["town", "home", ...T.ROOMS.flatMap(r => [r, r + "-seat"])]) {
+			const r = await T.shoot(b, at, s, path.join(HERE, "shots", "budget", s + ".png"));
+			line(s, r.shadowTris, "triangles", 0); line(s, r.shadowCalls, "draw calls", 1);
+			if (r.errs.length) { bad++; console.log("ERROR " + s + ": " + r.errs.slice(0, 3).join(" | ").slice(0, 300)); }
+		}
+		srv.close();
+	}
+	await b.close();
+}
+console.log(bad ? `${bad} over the limit: make it lighter, or change docs/design/3d-budget.md and say why in the pull request` : "all within the budget");
+process.exit(bad ? 1 : 0);

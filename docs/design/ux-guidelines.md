@@ -35,7 +35,9 @@ Every change must keep this flow at most one tap per step.
 - その他, one sheet: あなたの町 (マイホーム, クローゼット, ストア, クエスト, 物語) / 勉強 (受験・テスト, カレンダー) / アプリ (音楽, せってい, 使い方, 感想を送る). No numbers, no forms, no news in it.
 - 「つづきから 中央図書館・英語・25分」 above the bar in the town (after the first seat): last room, subject and length, seated and running with that one tap.
 - First visit: character card → one choice (`Start`): まず25分やってみる (seat at a long table of the library, 25 minutes, starts at once: two taps in all, one load) or 町を歩いてみる (the walk with the coach, six taps at most). `tools/firstvisit.mjs` walks both ways.
-- Chapter 1 of the story is the present for the first session. It is offered after the first reward card is closed (`Ch1`), with two plain buttons, until it was answered; then it waits under 物語.
+- Chapter 1 of the story is the present for the first session. It is offered when the next room is entered or the second reward card is closed (`Ch1`), with two plain buttons, until it was answered; then it waits under 物語. The first reward itself is three short cards (`First`): what was earned, the character and its name, tomorrow and what is open now.
+- Until the first finished session there is no wallet, no dot for quests and no ストア in その他.
+- Every later day begins with one welcome card (`Hello`): yesterday, the week, the first open to-do and one button that starts the timer. It is not a dialog: the bottom bar works beside it, and it goes when anything else is opened.
 - A room before a session: view button top right 席 → 全体 → 歩く (which angle 席 shows is a setting: 席からの見え方); 席を立つ in the timer sheet and on the own name tag; 音楽と環境音 in the timer sheet and under その他.
 - おまかせ and はじめる choose a seat at a long table near real people (`freeSeat`); booths and single seats are only taken by those who choose them.
 - Place chip (top left): the list of places; on top the summary of the town or the room (who is here, free seats, days until the exam, 町へ出る).

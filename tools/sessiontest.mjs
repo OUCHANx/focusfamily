@@ -66,6 +66,7 @@ if(on('d')){const {ctx,p,errs}=await open({}, {clock:true});
   ok('d: session starts with real taps',await begin(p)&&(await st(p)).phase==='focus');
   await ff(p,26);let s=await st(p);ok('d: after 25 min the reward card shows and a break runs',s.reward&&s.phase==='break'&&s.n===2&&s.lastMin===25,JSON.stringify(s));
   await ff(p,2);s=await st(p);ok('d: reward card is still there 2 minutes later',s.reward,JSON.stringify(s));await p.screenshot({path:path.join(OUT,'reward.png')});
+  await p.evaluate(()=>{const r=document.getElementById('reward').getBoundingClientRect();document.elementFromPoint(r.left+6,r.top+r.height/2).click()});await W(300);ok('d: a tap on the empty paper of the card does not close it',(await st(p)).reward);
   ok('d: もう1回集中する can be tapped',await tap(p,'#rwAgain'));await W(1200);s=await st(p);
   ok('d: it starts the next session at once, same length and subject, with the n-th session toast',s.phase==='focus'&&s.mode===25&&s.subj==='英語'&&!s.reward&&/2回目/.test(s.toast),JSON.stringify(s));
   await ff(p,26);s=await st(p);ok('d: second session completes',s.reward&&s.phase==='break'&&s.n===3,JSON.stringify(s));

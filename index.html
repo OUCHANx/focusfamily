@@ -2157,7 +2157,7 @@ function nextSkinHtml(){const st=myStats(),stt={min:totalMin(),sess:st.sess,stre
   for(const k of Object.keys(AVM.PRESETS)){const x=AVM.skinStatus(k,stt);if(!x.open&&(!best||x.ratio>best.x.ratio))best={k,x}}
   if(!best)return"";const x=best.x,left=x.kind==="min"?t("leftShort",{left:hmFmt(x.need-x.have)}):x.kind==="sess"?t("rwLeftSess",{n:x.need-x.have}):t("rwLeftDays",{n:x.need-x.have});
   return`<div class="rn"><p>${esc(t("rwNextSkin"))}：${esc(AVM.PRESETS[best.k].name)}<span>${esc(left)}</span></p><div class="ubar"><i style="width:${Math.round(x.ratio*100)}%"></i></div></div>`}
-$("reward").addEventListener("click",e=>{if(e.target===$("reward"))$("reward").hidden=true});
+/* (a tap on the card's empty paper used to close it; now only ✕, the second button, Esc or Back do, so it cannot vanish by accident) */
 /* ---------- profile card and the people in this room ---------- */
 function myStats(){const days=new Set(sessions.map(s=>dayKey(s.start)));const d=new Date();let n=0;if(!days.has(dayKey(d)))d.setDate(d.getDate()-1);while(days.has(dayKey(d))){n++;d.setDate(d.getDate()-1)}return{streak:n,hours:Math.round(totalMin()/6)/10,sess:sessions.length}}
 const sampleStats=p=>{const r=hash(p.id);return{streak:r%60+1,hours:(r>>>6)%400+5,sess:(r>>>15)%300+10}};

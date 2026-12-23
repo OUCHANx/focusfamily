@@ -91,9 +91,11 @@ const HOURS = [[7, "morning"], [12, "day"], [17, "evening"], [19, "night"]];
 	say(!p.errs.length, "no errors", p.errs.slice(0, 2).join(" | "));
 	await p.context().close();
 }
-/* the moon stands in the opening view, not behind a button or a name. With "less motion" the town lies flat, the hills stand higher, and the sky is not in the picture */
+/* the moon stands in the opening view, not behind a button or a name */
 for (const size of [[1280, 800], [390, 844], [360, 640]]) {
 	const p = await open({}, size, 20, "no-preference");
+	/* the camera comes down slowly first */
+	await p.waitForFunction(() => { const d = window.__ff.Map3D.view().d, n = performance.now(); if (window.__d !== d) { window.__d = d; window.__t = n; } return n - window.__t > 900; }, null, {timeout: 60000, polling: 100});
 	await pic(p, "moon-" + size[0]);
 	const m = await p.evaluate(() => { const [x, y, r] = window.__ff.Map3D.orb(), at = [[0, 0], [-r, 0], [r, 0], [0, -r], [0, r]].map(([a, b]) => document.elementFromPoint(x + a, y + b)); return {x: Math.round(x), y: Math.round(y), r: Math.round(r), free: at.filter(e => e?.tagName === "CANVAS").length, hides: at.filter(e => e && e.tagName !== "CANVAS").map(e => e.id || e.className || e.tagName)}; });
 	/* seen, not behind a hill: the picture is bright there */

@@ -109,9 +109,17 @@ What smoothing costs on a graphics chip, counted, not timed (here the processor 
 
 - A shining material is at most 1.6 times its colour (`SHINE`, applied by `glowCol`); glow strength 0.3, radius 0.4. Lanterns and globes use `shadeM` (darker ends), so that they keep their shape. White desks and marble have a base colour below 85 %, rooms with much white less exposure (`EXPOSURE`). Check: no part of a picture may be plain white except paper.
 - The colours of the sky, the light, the ground and the windows come from the table `GRADE`, one row per time of day. `byHour(f)` runs `f` with the row of now and again when the next one begins; `tone(material, kind)` marks what is ground (`land`, `water`), stands on it (`things`) or shines (`lamp`, `win`). A new outdoor place calls `openAir` (light, haze, `skyDome`); a new window uses `skyPane(skyTex(…))`; a new light on the ground is one more line in the list for `pools` (all pools of a scene are one draw call, 2 triangles each).
-- `skyDome` (town, My Home, roof terrace, greenhouse) is one ball drawn after everything else, so only points where sky is seen are computed; no picture memory. It sinks with the height of the camera, so that the moon stands above the hills in the opening view: whoever changes that view runs `node tools/hourtest.mjs`, which looks for the moon on three screen sizes. With "less motion" the town does not bend, and its opening view shows no sky.
+- `skyDome` (town, My Home, roof terrace, greenhouse) is one ball drawn after everything else, so only points where sky is seen are computed; no picture memory. In the town its horizon follows the line of the hills (`skyFollow`), so that sun and moon stand above them from every height: whoever changes the opening view runs `node tools/hourtest.mjs`, which looks for the moon on three screen sizes.
 - `skyTex` draws the sky in a window for the time of day (stars and the Milky Way at night, clouds by day): 512x256 points (0.7 MB); only where the window fills the view 1024x512 (cafe, night train: 2.8 MB each) or 1024x256 (lighthouse, all round: 1.4 MB). One picture serves all windows of a room, each shows another part (`skyPart`).
 - The largest picture of every scene is the sheet with the faces, 3584x2048 points (39 MB).
+
+## The camera
+
+- **Town** (`town` in `buildScene`): long lens (32 degrees, upright screens 40), so that far houses stay big. One number leads the camera, `d`, the distance to the point it looks at; slope, height and the point itself follow from it in `follow`, before every picture. Three places: the opening view (computed from the boxes of the houses and the screen: the whole ring, on upright screens the near half with the fountain), `WALK` (23 m) and `HOLD` (9 m, close to my character; a tap on it or on its name). My character is 1.5 times as tall as in the rooms (`TALL`). When a house stands between the camera and my head, the camera looks from higher up.
+- The first town of a visit comes down slowly for 5.5 s; a touch, a key or the wheel ends that; not with less motion. It is counted by pictures, so a slow first picture does not swallow it.
+- **Rooms from above**: the table `ROOM` has the size of each room, `frameOn` finds the nearest camera that sees it between the buttons. Wide screens show the whole room, upright ones all seats (the library: its middle), and the train along its length. A new room needs a line in `ROOM` and a colour in `GROUND`.
+- **The ground around a room** (`landUnder`) is one draw call with 2 triangles and no picture: the colour of the room, a soft shadow at the foot of its walls, no edge. Under the night train it is a landscape that passes. It is only drawn from above, never from a seat.
+- `node tools/viewtest.mjs` checks all of this on four screen sizes.
 
 ## When a frame is drawn
 
@@ -120,9 +128,10 @@ There is no loop. `request(reason)` asks for one frame; `Draw` and `beat()` deci
 | Where | Frames |
 |---|---|
 | Page hidden, dim screen, a dialog or a panel over the whole stage, another page of the app | none; what was asked for meanwhile is drawn once afterwards |
-| Town, up to 20 s after the last touch, or while walking or moving the camera | up to 30 a second |
+| Town, up to 20 s after the last touch, or while walking, moving the camera or during its slow first look | up to 30 a second |
 | Town, later | 10 a second while the train is in the picture; none after 60 s |
 | Room, while the camera moves | up to 30 a second |
+| Night train seen from above, up to 20 s after the last touch | up to 30 a second (the landscape passes); then the train slows down and stands. Not in かるい, not with less motion |
 | Room, up to 10 s after a touch | 8 a second |
 | Room, later | 4 a second; one every 5 s in かるい or with reduced motion |
 | Another time of day begins (5, 9, 16, 18 o'clock) | one, with new light and shadows; the pictures in the windows are drawn again in the same memory |

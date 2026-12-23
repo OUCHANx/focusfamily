@@ -15907,7 +15907,8 @@ async function buildScene() {
 			"lowPower",
 			"redraw",
 			"look",
-			"view"
+			"view",
+			"shown"
 		])
 			Map3D[k] = null;
 		Map3D.offWalk?.();
@@ -19216,7 +19217,7 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 		if (k.startsWith("lock:")) msg("m_cityLocked", {c: k.slice(5)});
 		else if (k === "soon") msg("m_citySoon");
 	};
-	/* for the tests: how the town is seen now */
+	/* for the tests (tools/viewtest.mjs): where the camera stands, and where things are on the screen */
 	Map3D.view = () => ({
 		d: camera.position.distanceTo(controls.target),
 		at: controls.target.toArray(),
@@ -19224,6 +19225,40 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 		me: [W.x, W.z],
 		fov: camera.fov
 	});
+	Map3D.shown = () => {
+		const e = renderer.domElement.getBoundingClientRect(),
+			v = new THREE.Vector3(),
+			at = (x, y, z) => {
+				v.set(x, y - bendY(x, z), z).project(camera);
+				return [e.left + ((v.x + 1) / 2) * e.width, e.top + ((1 - v.y) / 2) * e.height];
+			},
+			box = q => {
+				const x = q.map(a => a[0]),
+					y = q.map(a => a[1]);
+				return {l: Math.min(...x), r: Math.max(...x), t: Math.min(...y), b: Math.max(...y)};
+			},
+			[x0, x1, z0, z1] = ROOM;
+		return {
+			middle: at(0, 0, 0),
+			me: {
+				t: at(W.x, 1.75 * TALL, W.z)[1],
+				b: at(W.x, 0, W.z)[1],
+				h: at(W.x, 0, W.z)[1] - at(W.x, 1.75 * TALL, W.z)[1]
+			},
+			hidden: CITY && town.blind(),
+			houses: picks.map(p => {
+				const {min: a, max: b} =
+						p.geometry.boundingBox || (p.geometry.computeBoundingBox(), p.geometry.boundingBox),
+					q = [];
+				for (const x of [a.x, b.x])
+					for (const y of [a.y, Math.min(b.y, 13 - p.position.y)])
+						for (const z of [a.z, b.z]) q.push(at(...p.localToWorld(new THREE.Vector3(x, y, z)).toArray()));
+				return {key: p.userData.act, ...box(q)};
+			}),
+			seats: SEATS.map(s => at(s.x, 0.6, s.z)).map(([x, y]) => ({x, y})),
+			room: box([at(x0, 0, z0), at(x1, 0, z0), at(x0, 0, z1), at(x1, 0, z1)])
+		};
+	};
 	const closeUp = () => !CITY || camera.position.distanceTo(controls.target) < town.NEAR;
 	/* ---------- the camera of the town ----------
 	   One number leads it: d, how far it is from the point it looks at. The wheel, two fingers and a tap change d, everything else follows from it.
@@ -19414,6 +19449,8 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 				addEventListener(ev, stop, {...life, capture: true, passive: true});
 		return {
 			NEAR,
+			/* is my head behind a house now? */
+			blind: () => hidden(controls.target, camera.position.clone().sub(controls.target)),
 			WALK,
 			HOLD,
 			home,

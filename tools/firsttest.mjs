@@ -217,6 +217,9 @@ await part("e", async () => {
 		return {t: e.innerText, b: e.querySelectorAll("button:not(.x)").length};
 	});
 	ok("e: a sample's profile says why it is here and nothing invented", /人が少ない時間でも/.test(pf.t) && !pf.b && !/時間集中|連続|回/.test(pf.t), pf);
+	/* 席 → 全体 → 歩く: from the walking view the names of the people around are in sight */
+	await v.p.evaluate(() => [1, 2].forEach(() => document.querySelector("#b-view").click()));
+	await wait(1500);
 	const tags = await v.p.evaluate(() => [...document.querySelectorAll(".tag")].filter(t => t.getClientRects().length).map(t => t.textContent));
 	ok("e: name tags of samples carry 見本 and no minutes", tags.some(t => /見本/.test(t)) && !tags.some(t => /見本/.test(t) && /\d+分/.test(t)), tags);
 	await shot(v, "sample-profile");
@@ -507,6 +510,7 @@ await part("n", async () => {
 	await o.p.goto(srv.url);
 	await o.until(() => document.querySelector("#cc")?.open, null, 30000, "character card");
 	await o.tap("#ccLater");
+	await walk(o);
 	await town(o);
 	for (const [n, t, want] of [["six minutes later", d0 + 36e4, true], ["the next morning", d0 + 22 * 36e5, false]]) {
 		await o.p.evaluate(x => sessionStorage.setItem("__at", x), t);

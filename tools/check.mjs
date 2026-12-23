@@ -73,7 +73,7 @@ for(const [dev,vp] of[['pc',{width:1280,height:800}],['phone',{width:390,height:
     ['暗い画面',async()=>{await page.evaluate(()=>window.__ff.dim());await W(1200)}],
     ['ごほうび',async()=>{await clickJS('#sleep');await page.evaluate(async()=>{const r=Date.now.bind(Date),e=document.getElementById('b-end'),press=()=>{if(!e.hidden)e.click()};Date.now=()=>r()+27*60e3;press();await new Promise(x=>setTimeout(x,500));press();Date.now=r});await W(800)}],
     ['見取り図',async()=>{await closeAll();await clickJS('#b-view');await W(800)}],
-    ['プロフィール',async()=>{await clickJS('#b-view');await W(600);await page.evaluate(()=>{document.getElementById('placeChip').click();[...document.querySelectorAll('#people button')].find(b=>!b.textContent.includes('あなた'))?.click();document.getElementById('places').hidden=true})}],
+    ['プロフィール',async()=>{await clickJS('#b-view');await W(600);await clickJS('#placeChip');await W(300);await page.evaluate(()=>{[...document.querySelectorAll('#people button')].find(b=>!b.textContent.includes('あなた'))?.click();document.getElementById('places').hidden=true})}],
     ['マイホーム',async()=>{await closeAll();await clickJS('#drawer [data-go=home]');await W(5500);await closeAll()}],
     ['机に座る',async()=>{await page.evaluate(()=>[...document.querySelectorAll('#tags .tag')].find(b=>b.textContent.includes('机に座る'))?.click());await W(800)}],
     ['キャラ作成',async()=>{await page.evaluate(()=>document.getElementById('b-cc').click())}],

@@ -12,6 +12,7 @@
    i  screen wake lock: taken while focusing, let go on pause / break / end, taken again when the page is visible again; off by setting; always in strict mode; no error where it is missing or refused
    j  strict mode: leaving for more than 15 s ends the session with only the minutes before leaving, no あかり, no dim screen and one message; a short look away changes nothing; the timer does not complete while away
    k  pause limit: the paused timer shows the time left and the rule; after 5 minutes the session ends, recorded as it stood when the pause began, with its あかり, and one line says so (also when the student comes back later); a shorter pause still resumes
+   l  exam / test modes: every block pays あかり like a session of its length (+10 when done to its end), block changes ring, the end shows one reward card with the sum and no dim screen; stopping early pays the minutes done
    (h-n use stand-ins for sound, vibration, notifications, the screen wake lock and a hidden page: see STUB) */
 import {chromium} from 'playwright-core';import http from 'http';import fs from 'fs';import path from 'path';import {fileURLToPath} from 'url';
 const ROOT=process.env.ROOT||path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),OUT=process.argv[2]||path.join(ROOT,'tools','shots','session');fs.mkdirSync(OUT,{recursive:true});
@@ -25,7 +26,7 @@ const W=ms=>new Promise(r=>setTimeout(r,ms));let fail=0;const ok=(n,c,x='')=>{if
 const PHONES=[[390,844],[390,664],[360,640],[320,568],[844,390]];
 /* a student who has used the app before and whose seat is restored on load (prefs.onboarded=false gives the first visit with the coach card) */
 async function open(prefs={},opt={}){
-  const {clock,first,stub,fix,...copt}=opt;const ctx=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true,locale:'ja-JP',timezoneId:'Asia/Tokyo',...copt});
+  const {clock,first,stub,fix,running,...copt}=opt;const ctx=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true,locale:'ja-JP',timezoneId:'Asia/Tokyo',...copt});
   await ctx.addInitScript(pr=>{if(!/^http/.test(location.protocol)||localStorage.getItem('focusfamily.v1.prefs'))return;const now=Date.now();
     localStorage.setItem('focusfamily.v1.prefs',JSON.stringify(Object.assign({nick:'テスト',onboarded:true,avatar:{hair:1,hc:3,skin:0},color:'#7a2f3a',city:false,map:'grand',seat:5,hintN:9,closetOpen:true,lp:true,dim:false},pr)));
     localStorage.setItem('focusfamily.v1.sessions',JSON.stringify([{id:'s0',start:now-864e5-36e5,end:now-864e5,min:30,subj:'',subjName:'英語',cat:'lang',memo:'',mode:25,pauses:0,pausedMin:0,leaves:0,seat:3,map:'grand'}]))},prefs);
@@ -36,8 +37,9 @@ async function open(prefs={},opt={}){
   if(opt.clock)await p.clock.install();
   await p.goto(URL0+'#room');
   if(opt.first){await W(9000);return{ctx,p,errs}}   /* brand-new visitor: leave the opening dialog alone */
-  await p.waitForFunction(()=>document.getElementById('loading')?.hidden!==false&&!document.getElementById('sessBar').hidden,null,{timeout:60e3}).catch(()=>{});await W(1500);
-  await p.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));
+  /* running: the saved fixture has a session in progress, so the セッションを始める bar is not there and a start-up dialog must stay */
+  await p.waitForFunction(run=>document.getElementById('loading')?.hidden!==false&&(run||!document.getElementById('sessBar').hidden),!!running,{timeout:60e3}).catch(()=>{});await W(1500);
+  if(!running)await p.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));
   return{ctx,p,errs}}
 /* stand-ins that count what the app asks the device to do: window.__t = {osc: sound notes made, vib: vibrations, ntf: notifications, ask: permission questions, wl: wake lock requests / releases / held now}.
    window.__hide(true|false) makes the page hidden or visible the way a phone does (the browser lets go of the wake lock when the page hides). o.perm / o.grant: notification permission now / after asking; o.wl=false: no wake lock in this browser. */
@@ -235,4 +237,20 @@ if(on('k')){const {ctx,p,errs}=await open(QUIET,{clock:true,stub:true,viewport:{
   await ff(p,23);s=await st(p);ok('k: the paused minutes are not counted as study (27 min after the start the 25 min timer still runs)',s.phase==='focus',JSON.stringify(s));
   await ff(p,2);s=await st(p);ok('k: it completes after 25 studied minutes',s.phase==='break'&&s.lastMin===25,JSON.stringify(s));
   ok('k: no script errors, no browser dialogs',!errs.length,errs.join(' | '));await ctx.close()}
+const EXAM=(mins)=>({timer:{phase:'exam',mode:25,custom:40,subj:'',memo:'',kind:'teiki',blocks:[{k:'国語',name:'国語',min:mins[0],cat:'lang'},{k:'brk',min:1,brk:1},{k:'数学',name:'数学',min:mins[1],cat:'math'}],i:0,bStart:0,start:0,hb:0,leaves:0}});
+if(on('l')){{const {ctx,p,errs}=await open({...QUIET,dim:true},{clock:true,stub:true,fix:EXAM([3,2]),running:true,viewport:{width:390,height:664}});
+  const a0=await akari(p),n0=(await st(p)).n;let x=await T(p);ok('l: the saved test timetable is running',(await st(p)).phase==='exam'&&/定期テスト/.test(x.phaseTxt),JSON.stringify(x.phaseTxt));
+  await ff(p,3);let s=await st(p);x=await T(p);ok('l: first block (3 min, done) is recorded and pays 3 + 10 あかり',s.n===n0+1&&s.lastMin===3&&await akari(p)===a0+13,JSON.stringify({s,a:await akari(p)-a0}));
+  ok('l: the block change rings and says what is next',x.vib.length===1&&x.osc>0&&/つぎは「休憩」です/.test(x.msg),JSON.stringify({vib:x.vib,osc:x.osc,msg:x.msg}));
+  await ff(p,1);x=await T(p);ok('l: the end of the break between blocks rings too',x.vib.length===2&&/つぎは「数学」です/.test(x.msg),JSON.stringify({vib:x.vib,msg:x.msg}));
+  await ff(p,1);x=await T(p);ok('l: the dim screen comes on during a block (untouched for a minute)',x.sleep,JSON.stringify(x.sleep));
+  await ff(p,1);s=await st(p);x=await T(p);const a1=await akari(p);
+  ok('l: last block done: idle, 2 records, 5 + 20 あかり in all',s.phase==='idle'&&s.n===n0+2&&s.lastMin===2&&a1===a0+25,JSON.stringify({s,d:a1-a0}));
+  ok('l: it ends on the reward card with the sum (5 min, +25, 定期テスト)',s.reward&&/5\s*分/.test(s.rewardTxt)&&/\+25/.test(s.rewardTxt)&&/定期テスト/.test(s.rewardTxt),s.rewardTxt);
+  ok('l: no dim screen, nothing says 集中中, and the end rang',!x.sleep&&!/集中中|本番モード \d/.test(x.phaseTxt)&&x.vib.length===3,JSON.stringify({sleep:x.sleep,ph:x.phaseTxt,vib:x.vib}));
+  await p.screenshot({path:path.join(OUT,'exam-end.png')});ok('l: no script errors, no browser dialogs',!errs.length,errs.join(' | '));await ctx.close()}
+  {const {ctx,p,errs}=await open(QUIET,{clock:true,stub:true,fix:EXAM([30,30]),running:true,viewport:{width:390,height:664}});
+  const a0=await akari(p),n0=(await st(p)).n;await ff(p,4);await unfold(p);ok('l: 本番モードをやめる can be tapped',await tap(p,'#b-exitExam'));await W(900);const s=await st(p),a1=await akari(p);
+  ok('l: stopped after 4 minutes: 4 minutes recorded, 4 あかり, reward card',s.phase==='idle'&&s.n===n0+1&&s.lastMin===4&&a1===a0+4&&s.reward&&/4\s*分/.test(s.rewardTxt),JSON.stringify({s,d:a1-a0}));
+  ok('l: stop: no script errors',!errs.length,errs.join(' | '));await ctx.close()}}
 await b.close();srv.close();console.log(fail?`\n${fail} check(s) FAILED`:'\nall checks passed');process.exit(fail?1:0);

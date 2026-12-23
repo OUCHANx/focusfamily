@@ -1309,10 +1309,10 @@ Object.assign(I18N.ja,{endSndL:"おわりの音",endNtfL:"おわりを通知で�
 const Ntf={ok:()=>"Notification" in window&&Notification.permission==="granted",
   send(body){if(!P.endNtf||!this.ok())return;const o={body,tag:"ff-end",icon:"assets/icon-192.png",lang:"ja"};
     try{new Notification(t("appName"),o)}catch(e){try{navigator.serviceWorker.getRegistration().then(r=>r&&r.showNotification(t("appName"),o)).catch(()=>{})}catch(x){}}}};
-function endSignal(kind,m){wake();
+function endSignal(kind,m,body){if(NOW!=null)return;wake();
   if(P.endSnd!==false)Music.chime(kind);
   try{navigator.vibrate?.(kind==="break"?[120]:[160,90,160])}catch(e){}
-  if(document.hidden)Ntf.send(kind==="break"?t("ntfBreak"):t("ntfFocus",{m}))}
+  if(document.hidden)Ntf.send(body||(kind==="break"?t("ntfBreak"):t("ntfFocus",{m})))}
 /* o.sig: the session ended by itself (not by the student's own press), so it rings. o.at: the moment the studying really stopped (only the time up to it is recorded). o.say: m => [key, values] for the one message shown instead of the usual one (null: the caller says it). o.note: one line on the reward card that says why it ended */
 function finish(complete,o={}){
   const at=o.at||now();
@@ -1365,18 +1365,24 @@ const ownBlocks=k=>ownOf(k).rows.flatMap((r,i)=>[...(i?[{k:"brk",min:ownOf(k).br
 const blkName=b=>b.name||t(b.k);
 function startOwn(kind){if(P.seat<0&&!autoSeat())return;S={phase:"exam",mode:S.mode,custom:S.custom,subj:S.subj,memo:S.memo,kind,blocks:ownBlocks(kind),i:0,bStart:now(),start:now(),leaves:0};
   saveS();track("exam_start",{kind});msg("m_exam",{name:blkName(S.blocks[0])});location.hash="#room";changed();loop()}
+/* exam and test blocks pay あかり by the rule of a normal session of the same length (1 a minute, +10 for a block done to its end); the sum is shown on one reward card when the timetable ends or is stopped */
+Object.assign(I18N.ja,{examNext:"つぎは「{name}」です。"});
+function examCard(sig){const m=S.xm||0,g=S.xg||0,sn=t("own_"+(S.kind||"ct"));if(m>=1&&NOW==null){lastBoost=0;setTimeout(()=>showReward(m,g,sn),300)}if(sig)endSignal("focus",m)}
 function recordBlock(b,st,en,partial){const m=Math.floor(Math.min(en-st,b.min*60e3)/60e3);if(b.brk||m<1)return;
+  {const gain=m+(en-st>=b.min*60e3?10:0);MC.akari+=gain;saveMC();renderAkari();S.xm=(S.xm||0)+m;S.xg=(S.xg||0)+gain}
   const name=b.name||(P.lang==="ja"?subjNameFor(b.sub):t(b.sub));const sj=P.subjects.find(s=>s.name===name);
   record({id:st.toString(36)+"e",start:st,end:en,min:m,subj:sj?.id||"",subjName:name,cat:sj?.cat||b.cat,memo:b.name?t("own_"+S.kind):t(b.k),mode:"exam",pauses:0,pausedMin:0,leaves:S.leaves,seat:P.seat,exam:1});Map3D.celebrate?.(P.seat)}
-function stopExam(){const b=S.blocks[S.i];if(b)recordBlock(b,S.bStart,now());S={phase:"idle",mode:S.mode,custom:S.custom,subj:S.subj,memo:S.memo};saveS();msg("m_examStop");changed();track("exam_end",{done:false})}
+function stopExam(){const b=S.blocks[S.i];if(b)recordBlock(b,S.bStart,now());examCard();S={phase:"idle",mode:S.mode,custom:S.custom,subj:S.subj,memo:S.memo};saveS();msg("m_examStop");changed();track("exam_end",{done:false})}
 function check(){
   if(S.phase==="focus"&&P.strict&&S.hiddenAt&&now()-S.hiddenAt>15e3){if(!document.hidden)strictEnd();return}   /* strict mode: nothing counts after leaving; said once when the student is back */
   if(S.phase==="paused"&&now()-S.pauseAt>=PAUSE_MAX)pauseOver();
   if(S.phase==="focus"&&S.mode&&focusMs()>=target()*60e3)finish(true);
   if(S.phase==="focus"&&!S.mode&&focusMs()>=MAX_WATCH*60e3)finish(false,{sig:1});
   if(S.phase==="break"&&now()>=S.breakEnd){const late=now()-S.breakEnd>60*60e3;S={phase:"idle",mode:S.mode,custom:S.custom,subj:S.subj,memo:S.memo};saveS();msg("m_breakEnd");changed();if(!late){showNext();endSignal("break")}}
-  if(S.phase==="exam"){let moved=false;while(S.i<S.blocks.length&&now()>=S.bStart+S.blocks[S.i].min*60e3){const b=S.blocks[S.i],en=S.bStart+b.min*60e3;recordBlock(b,S.bStart,en);S.bStart=en;S.i++;moved=true}
-    if(S.i>=S.blocks.length){S={phase:"idle",mode:S.mode,custom:S.custom,subj:S.subj,memo:S.memo};msg("m_examEnd");track("exam_end",{done:true})}if(moved){saveS();Presence.push();Map3D.update?.()}}
+  if(S.phase==="exam"){let moved=false;while(S.i<S.blocks.length&&now()>=S.bStart+S.blocks[S.i].min*60e3){const b=S.blocks[S.i],en=S.bStart+b.min*60e3;recordBlock(b,S.bStart,en);S.bStart=en;S.i++;moved=b}
+    if(S.i>=S.blocks.length){examCard(1);S={phase:"idle",mode:S.mode,custom:S.custom,subj:S.subj,memo:S.memo};setupOpen=false;msg("m_examEnd");track("exam_end",{done:true})}
+    else if(moved){const name=blkName(S.blocks[S.i]);msg("examNext",{name});endSignal(moved.brk?"break":"focus",moved.min,t("examNext",{name}))}   /* a block ended: ring once, also when several passed while the page was frozen */
+    if(moved){saveS();Presence.push();Map3D.update?.()}}
 }
 /* today's list (kept on this device): unfinished items carry over to the next day, finished ones are cleared */
 function todoList(){const d=dayKey(now()),T=P.todo||{day:d,items:[]};if(T.day!==d){T.items=T.items.filter(x=>!x.done);T.day=d}P.todo=T;return T.items}

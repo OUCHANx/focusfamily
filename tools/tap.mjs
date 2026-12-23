@@ -45,7 +45,8 @@ export async function visitor(browser, w, h, o = {}) {
 			isMobile: touch,
 			...(o.sw ? {serviceWorkers: o.sw} : {}),
 			...(o.ua ? {userAgent: o.ua} : {}),
-			...(o.reduced ? {reducedMotion: "reduce"} : {})
+			...(o.reduced ? {reducedMotion: "reduce"} : {}),
+			...(o.ctx || {})
 		});
 	if (o.init) await ctx.addInitScript(o.init, o.arg);
 	const p = await ctx.newPage(),

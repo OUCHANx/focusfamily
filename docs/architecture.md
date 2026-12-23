@@ -6,7 +6,7 @@ A map for whoever changes the code. `node tools/docstest.mjs` checks that every 
 | Piece | What it does |
 |---|---|
 | `index.html` | the whole app: styles, page, program (one `<script type="module">`), about 27,000 lines, one statement per line (`tools/fmt.mjs`) |
-| `admin.html` | operator page: usage, feedback, reports. Every call sends the operator's password to a server function; without it nothing is returned |
+| `admin.html` | operator page: reports, voices, numbers without names, news, and what the database still needs. Every call sends the operator's password to a server function; without it nothing is returned |
 | `vendor/`, `assets/fonts/` | three.js, the database client and the letters, kept here so that nothing is loaded from another company |
 | `worker.js`, `version.json` | the offline worker and the number of the version. `sw.js` is the worker of the first versions and must stay byte for byte as it is (why: top of `worker.js`) |
 | `js/avatar.js`, `js/chibi.js` | options and skins of a character; the 3D character itself |
@@ -69,4 +69,4 @@ Search for the landmark; line numbers move every day. In this order from top to 
 3. **The server decides about people.** Seats, friends, chat and age go through functions in `supabase/`; the app only shows the answer. It has to work before and after a new schema file is run.
 
 ## Tests that need no real server
-`tools/tap.mjs` holds the helpers (local server, real taps). By subject: `tools/firstvisit.mjs` and `tools/firsttest.mjs` first visit, `tools/sessiontest.mjs` timer, `tools/chattest.mjs` and `tools/grouptest.mjs` several students (stand-in server: `tools/mock-supabase.mjs`), `tools/sql-test.mjs` database, `tools/pagestest.mjs` pages and data, `tools/perf.mjs` and `tools/budget.mjs` weight and drawing, `tools/check.mjs` and `tools/audit.mjs` all screens.
+`tools/tap.mjs` holds the helpers (local server, real taps). By subject: `tools/firstvisit.mjs` and `tools/firsttest.mjs` first visit, `tools/sessiontest.mjs` timer, `tools/chattest.mjs` and `tools/grouptest.mjs` several students (stand-in server: `tools/mock-supabase.mjs`), `tools/sql-test.mjs` database (starts `tools/sql-test14.mjs` for schema14.sql; `tools/allsql.mjs` writes `supabase/all.sql`), `tools/admintest.mjs` operator page on five databases, `tools/opstest.mjs` numbers, news and feedback of the app, `tools/pagestest.mjs` pages and data, `tools/perf.mjs` and `tools/budget.mjs` weight and drawing, `tools/check.mjs` and `tools/audit.mjs` all screens.

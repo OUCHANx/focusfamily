@@ -5,7 +5,7 @@
   "description": "みんなで集中する、勉強の町",
   "lang": "ja",
   "categories": ["education", "productivity"],
-  "start_url": "./index.html",
+  "start_url": "./index.html?s=home",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",

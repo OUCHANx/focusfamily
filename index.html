@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-zFu3MChTScpdDxwQmCGjg28X45/mJuAx6L/P5nF6NjM=' 'sha256-PYlrbGter3fORHO8mI+bebzw11nMjiIdO+eSW7bWpgQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co wss://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-zFu3MChTScpdDxwQmCGjg28X45/mJuAx6L/P5nF6NjM=' 'sha256-xAytl2TzN1XUBuUsOrrKyuQe7ikjNgjpjOP7+6ErI8g='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co wss://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -7267,7 +7267,6 @@ body.dim :is(.stage>:not(canvas),.over,#toast,#hint){
      <div id="plList"></div>
      <p class="note" id="demoNote" data-i="demoNote"></p>
     </div>
-    <div class="dock" id="dock" hidden><button type="button" id="b-home">🏠 <span data-i="homeBtn">ホーム</span></button></div>
     <div class="sessbar" id="sessBar" hidden><button type="button" class="btn" id="b-sess"></button><button type="button" class="btn" id="b-cont" hidden></button></div>
     <div class="tagtip" id="tagTip" hidden aria-hidden="true"></div><canvas class="mini" id="mini" width="300" height="300" hidden></canvas>
    </div>
@@ -7882,7 +7881,6 @@ const I18N = {
 		mapNight: "深夜の自習室",
 		mapNightSub: "40席・仕切りつきの机",
 		ccTitle: "キャラクターをつくろう",
-		homeBtn: "ホーム",
 		whereTo: "どこへ行く？",
 		chSeat: "席を変える",
 		chHome: "マイホーム",
@@ -8575,7 +8573,6 @@ const I18N = {
 		mapNight: "Late-night Study Hall",
 		mapNightSub: "40 seats · desks with dividers",
 		ccTitle: "Make your character",
-		homeBtn: "Home",
 		whereTo: "Where to?",
 		chSeat: "Change seat",
 		chHome: "My Home",
@@ -9068,7 +9065,7 @@ const Float = (() => {
 		const above = [...st.querySelectorAll(".hud.tl .chip,.hud.tright")]
 				.filter(e => shown(e) && e.offsetParent && getComputedStyle(e).visibility !== "hidden")
 				.map(box),
-			below = ["menu", "sessBar", "dock", "myBar"]
+			below = ["menu", "sessBar", "myBar"]
 				.map($)
 				.filter(e => shown(e) && e.offsetParent)
 				.map(box),
@@ -10488,7 +10485,7 @@ const Slot = {
 						...$("stage").querySelectorAll(".hud.tl .chip,.hud.tright")
 					]
 				: document.querySelectorAll(
-						`#menu,.sheetp :is(${press}),#stage :is(#sessBar,#mini,#dock,:is(${press}):not(.tag))`
+						`#menu,.sheetp :is(${press}),#stage :is(#sessBar,#mini,:is(${press}):not(.tag))`
 					)
 		);
 	},
@@ -10511,9 +10508,7 @@ const Slot = {
 		if (el === $("toast") && !document.querySelector("dialog[open]"))
 			if (["drawer", "places", "friends"].some(id => $(id).getClientRects().length)) {
 				const y =
-					Math.min(low + G, ...this.boxes(["menu", "sessBar", "mini", "dock"].map($)).map(r => r.top)) -
-					G -
-					h;
+					Math.min(low + G, ...this.boxes(["menu", "sessBar", "mini"].map($)).map(r => r.top)) - G - h;
 				el.dataset.low = 1;
 				Float.later();
 				return {x, y};
@@ -12807,7 +12802,6 @@ function openPlaces(v = $("places").hidden) {
 	el.hidden = !v;
 	if (v) el.scrollTop = 0;
 }
-$("b-home").onclick = () => goPlace("my");
 $("placeChip").onclick = () => openPlaces();
 $("b-town").onclick = () => {
 	$("places").hidden = true;
@@ -13361,7 +13355,7 @@ function timerVis() {
 		$("b-sess").innerHTML =
 			`<b>${esc(what)}</b>` + (Calm.on ? "" : `<span>${esc(t(idle ? "nvChange" : "nvPanel"))}</span>`);
 	}
-	$("dock").hidden = $("mini").hidden = !P.city;
+	$("mini").hidden = !P.city;
 	/* the list of places closes when the place changes; it used to close at every tick of a running timer, so 場所 did nothing in a session */
 	const at = P.city ? "city" : P.mine ? "my" : P.map;
 	if (at !== placesAt) $("places").hidden = true;
@@ -20200,7 +20194,7 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 			safe = {w, h, top: 8, end: h - 8, solid: []};
 			if (see($("menu"))) safe.end = Math.min(safe.end, box($("menu")).t);
 			for (const e of stage.querySelectorAll(
-				".hud.tl .chip,.hud.tright .round,#fview:not([hidden]) .fv-ph,#fview:not([hidden]) .fv-clock,#fview:not([hidden]) .fv-sub,#mini,#sessBar,#dock,#myBar,#coach,#hudL,#prof,#chatP,#spkP"
+				".hud.tl .chip,.hud.tright .round,#fview:not([hidden]) .fv-ph,#fview:not([hidden]) .fv-clock,#fview:not([hidden]) .fv-sub,#mini,#sessBar,#myBar,#coach,#hudL,#prof,#chatP,#spkP"
 			))
 				if (see(e)) safe.solid.push(box(e));
 			return safe;
@@ -27484,7 +27478,7 @@ const Coach = {
 		let h = el.offsetHeight;
 		const floor = (l, r) => {
 			let y = S0.bottom - edge;
-			for (const e of [$("menu"), $("sessBar"), $("dock"), $("mini"), $("myBar")]) {
+			for (const e of [$("menu"), $("sessBar"), $("mini"), $("myBar")]) {
 				if (!vis(e)) continue;
 				const b = box(e);
 				if (b.top > S0.top + S0.height / 2 && Math.min(b.right, r) - Math.max(b.left, l) > 0)

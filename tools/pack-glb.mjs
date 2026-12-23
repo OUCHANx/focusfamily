@@ -1,0 +1,94 @@
+/* Packs the plain .glb files that Blender writes into the small ones the app loads:
+     takes out shapes nothing refers to, turns the pictures into WebP, then gltfpack: 14- or 16-bit positions, 10-bit normals, EXT_meshopt_compression.
+   Node names, places, materials and extras stay as they are, so the app code reads a packed file like a plain one (see loadGLB in index.html).
+     node pack-glb.mjs [name ...]      from tools/build/<name>.glb or tools/models/<name>.glb into assets/   (no name: all)
+     node pack-glb.mjs compare <a.glb> <b.glb>     are these the same shapes? (two plain files)
+   Blender cannot open the packed files: look at tools/build/ or tools/models/ instead. */
+import fs from "fs";
+import path from "path";
+import {execFileSync} from "child_process";
+import {fileURLToPath, pathToFileURL} from "url";
+const HERE = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.join(HERE, "..");
+/* out: file in assets/; drop: shapes that no code uses; webp: WebP quality of the pictures (0 = lossless) and their largest side;
+   bits: exactness of the positions (16 where thin layers lie on each other: town, buildings) */
+export const FILES = {
+	chibi: {out: "chibi.glb", bits: 14},
+	plaza: {out: "plaza.glb"},
+	buildings: {out: "buildings.glb"},
+	library: {out: "bld/library.glb", bits: 14, webp: [80, 1024]},
+	kaykit: {out: "kaykit.glb", webp: [0, 1024], drop: ["box_A", "lamp_table", "pictureframe_large_A", "pillow_A", "pot_A", "rug_rectangle_stripes_A", "shelf_papertowel_decorated", "table_medium", "trash_A"]},
+	props: {out: "props.glb"},
+	kit: {out: "kit.glb"},
+	chars: {out: "chars.glb", bits: 14},
+	town: {out: "town.glb"}
+};
+/* what is inside a .glb: triangles, corners, materials, node names and the size of every named shape in its own space (works for plain and packed files) */
+export function glbInfo(file) {
+	const b = fs.readFileSync(file), j = JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString()), r = {bytes: b.length, tris: 0, verts: 0, mats: (j.materials || []).length, shapes: {}};
+	/* triangles without any area (two corners in one place) draw nothing and are left out when packing */
+	const bin = 20 + b.readUInt32LE(12) + 8, view = (i, T) => { const a = j.accessors[i], v = j.bufferViews[a.bufferView], o = bin + (v.byteOffset || 0) + (a.byteOffset || 0); return new T(b.buffer.slice(b.byteOffset + o, b.byteOffset + o + v.byteLength)); };
+	const flat = p => { if (packed) return 0; const x = view(p.indices, j.accessors[p.indices].componentType === 5125 ? Uint32Array : Uint16Array), v = view(p.attributes.POSITION, Float32Array), N = j.accessors[p.indices].count, same = (a, c) => v[a * 3] === v[c * 3] && v[a * 3 + 1] === v[c * 3 + 1] && v[a * 3 + 2] === v[c * 3 + 2];
+		let k = 0; for (let i = 0; i < N; i += 3) if (same(x[i], x[i + 1]) || same(x[i + 1], x[i + 2]) || same(x[i], x[i + 2])) k++; return k; };
+	const packed = (j.extensionsUsed || []).includes("EXT_meshopt_compression");
+	for (const n of j.nodes || []) {
+		if (n.mesh == null) continue;
+		const s = {tris: 0, flat: 0, verts: 0, min: [1e9, 1e9, 1e9], max: [-1e9, -1e9, -1e9]};
+		for (const p of j.meshes[n.mesh].primitives) {
+			const a = j.accessors[p.attributes.POSITION];
+			s.tris += j.accessors[p.indices].count / 3; s.flat += flat(p); s.verts += a.count;
+			for (let i = 0; i < 3; i++) { s.min[i] = Math.min(s.min[i], a.min[i]); s.max[i] = Math.max(s.max[i], a.max[i]); }
+		}
+		r.shapes[n.name] = s; r.tris += s.tris; r.verts += s.verts;
+	}
+	return r;
+}
+export const plainFile = n => [path.join(HERE, "build", n + ".glb"), path.join(HERE, "models", n + ".glb")].find(f => fs.existsSync(f));
+/* what is different between two files, shape by shape: names, outer size, triangles. An empty list means the same shapes */
+export function differences(a, b, drop = [], room = 0) {
+	const out = [];
+	for (const [n, s] of Object.entries(a.shapes)) {
+		if (drop.includes(n)) continue;
+		const t = b.shapes[n], big = Math.max(...s.max.map((v, i) => v - s.min[i]));
+		if (!t) out.push(n + " is missing");
+		else if (s.min.concat(s.max).some((v, i) => Math.abs(v - t.min.concat(t.max)[i]) > Math.max(0.001, big / 2000))) out.push(n + " changed its size");
+		else if (t.tris < (s.tris - s.flat) * (1 - room) || t.tris > s.tris) out.push(`${n}: ${t.tris} triangles instead of ${s.tris - s.flat}`);
+	}
+	for (const n in b.shapes) if (!a.shapes[n]) out.push(n + " is new");
+	return out;
+}
+async function pack(name) {
+	const [{NodeIO}, {ALL_EXTENSIONS}, {prune, textureCompress}, {default: sharp}] = await Promise.all(["@gltf-transform/core", "@gltf-transform/extensions", "@gltf-transform/functions", "sharp"].map(m => import(m)));
+	const c = FILES[name], src = plainFile(name), out = path.join(ROOT, "assets", c.out);
+	if (!src) throw Error("no plain file for " + name + ": run tools/build-assets.sh " + name);
+	const tmp = path.join(HERE, "build", "." + name + ".glb");
+	fs.mkdirSync(path.dirname(tmp), {recursive: true}); fs.mkdirSync(path.dirname(out), {recursive: true});
+	if (c.drop || c.webp) {
+		const io = new NodeIO().registerExtensions(ALL_EXTENSIONS), d = await io.read(src);
+		for (const n of d.getRoot().listNodes()) if (c.drop?.includes(n.getName())) n.dispose();
+		await d.transform(prune({keepAttributes: true, keepExtras: true}));
+		if (c.webp) await d.transform(textureCompress({encoder: sharp, targetFormat: "webp", resize: [c.webp[1], c.webp[1]], ...(c.webp[0] ? {quality: c.webp[0]} : {lossless: true})}));
+		await io.write(tmp, d);
+	} else fs.copyFileSync(src, tmp);
+	/* -vpf, -vtf: positions and picture coordinates stay floats after loading, so every node keeps its place and materials need no extra transform */
+	execFileSync(process.execPath, [path.join(HERE, "node_modules", "gltfpack", "cli.js"), "-i", tmp, "-o", out, "-cz", "-ce", "ext", "-kn", "-km", "-ke", "-vpf", "-vp", String(c.bits || 16), "-vtf", "-vt", "14", "-vn", "10", "-vc", "8"], {stdio: ["ignore", "ignore", "inherit"]});
+	fs.unlinkSync(tmp);
+	/* nothing may be lost: same names, same outer size to a millimetre (or 1/2000 of the shape), triangles only fewer when packing left them without area */
+	const a = glbInfo(src), b = glbInfo(out), bad = differences(a, b, c.drop, 0.02);
+	if (bad.length) throw Error(name + ": " + bad.join("; "));
+	return {name, out: "assets/" + c.out, plain: a.bytes, packed: b.bytes, tris: b.tris, shapes: Object.keys(b.shapes).length, mats: b.mats};
+}
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+	if (process.argv[2] === "compare") {
+		const [A, B] = process.argv.slice(3).map(glbInfo), d = differences(A, B);
+		console.log(d.length ? d.join("\n") : `same shapes: ${Object.keys(A.shapes).length}, ${A.tris} triangles; corners ${A.verts} and ${B.verts}, materials ${A.mats} and ${B.mats}`);
+		process.exit(d.length ? 1 : 0);
+	}
+	const k = n => String(Math.round(n / 1000)).padStart(6) + " kB", names = process.argv.slice(2);
+	let sum = 0;
+	for (const n of names.length ? names : Object.keys(FILES)) {
+		if (!FILES[n]) throw Error("unknown file: " + n);
+		const r = await pack(n); sum += r.packed;
+		console.log(r.out.padEnd(24), "plain", k(r.plain), " packed", k(r.packed), " triangles", String(r.tris).padStart(7), " shapes", String(r.shapes).padStart(3), " materials", String(r.mats).padStart(3));
+	}
+	console.log("total packed".padEnd(47), k(sum));
+}

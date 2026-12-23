@@ -3,7 +3,7 @@
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
 /* Character lab: ?view=turn|face|lineup|sit|walk &light=night|day &style=0..3. Sets window.ready when drawn. */
-import * as THREE from "three";import {GLTFLoader} from "three/addons/loaders/GLTFLoader.js";import {RoomEnvironment} from "three/addons/environments/RoomEnvironment.js";
+import * as THREE from "three";import {GLTFLoader} from "three/addons/loaders/GLTFLoader.js";import {MeshoptDecoder} from "three/addons/libs/meshopt_decoder.module.js";import {RoomEnvironment} from "three/addons/environments/RoomEnvironment.js";
 import {readParts,makeAvatar,SKIN,HAIR,EXPR,faceIndex,EXPR_MARK,wearScale,fitHat} from "../js/chibi.js";import {mergeGeometries} from "three/addons/utils/BufferGeometryUtils.js";import * as AVM from "../js/avatar.js";
 const q=new URLSearchParams(location.search),view=q.get("view")||"turn",light=q.get("light")||"night",W=innerWidth,H=innerHeight;
 const r=new THREE.WebGLRenderer({antialias:true,alpha:true});r.setSize(W,H);r.setPixelRatio(Math.min(2,devicePixelRatio));r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=light==="day"?1.0:.98;r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;document.body.append(r.domElement);
@@ -12,7 +12,7 @@ const pm=new THREE.PMREMGenerator(r);sc.environment=pm.fromScene(new RoomEnviron
 if(light==="day"){sc.add(new THREE.HemisphereLight("#fff6e0","#7a9a6a",1.6));const d=new THREE.DirectionalLight("#fff2dc",2.2);d.position.set(3,6,-4);d.castShadow=true;sc.add(d)}
 else{sc.add(new THREE.HemisphereLight("#a99ad8","#3a2a3a",1.1));const d=new THREE.DirectionalLight("#ffd2a0",1.3);d.position.set(2.5,4,-3);d.castShadow=true;sc.add(d);const p=new THREE.PointLight("#ffb060",2.2,6,1.5);p.position.set(-1.2,1.6,-1.4);sc.add(p)}
 const fl=new THREE.Mesh(new THREE.CircleGeometry(30,48).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({color:light==="day"?"#9ccf86":"#5a4436",roughness:.95}));fl.receiveShadow=true;sc.add(fl);
-const g=await new GLTFLoader().loadAsync("../assets/chibi.glb"),P=readParts(g.scene);
+const g=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync("../assets/chibi.glb"),P=readParts(g.scene);
 const cam=new THREE.PerspectiveCamera(30,W/H,.05,100);const all=[];
 const mk=(o,x,z,ry)=>{const a=makeAvatar(P,o.av,o);if(q.get("wave"))a.wave(999);a.root.position.set(x,0,z);a.root.rotation.y=ry;sc.add(a.root);all.push([a,o]);return a};
 const st=+(q.get("style")||0),base={av:{hair:st,hc:1,skin:0,eyes:0},cloth:"#82945E"};

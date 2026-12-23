@@ -10,6 +10,7 @@
    h  end signal: chime + vibration at the end of a session and of a break, the dim screen wakes, おわりの音 off is silent, the notification question only after the student's tap,
       a notification only while the page is hidden, and a page that was frozen past the end handles it at once
    i  screen wake lock: taken while focusing, let go on pause / break / end, taken again when the page is visible again; off by setting; always in strict mode; no error where it is missing or refused
+   j  strict mode: leaving for more than 15 s ends the session with only the minutes before leaving, no あかり, no dim screen and one message; a short look away changes nothing; the timer does not complete while away
    (h-n use stand-ins for sound, vibration, notifications, the screen wake lock and a hidden page: see STUB) */
 import {chromium} from 'playwright-core';import http from 'http';import fs from 'fs';import path from 'path';import {fileURLToPath} from 'url';
 const ROOT=process.env.ROOT||path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),OUT=process.argv[2]||path.join(ROOT,'tools','shots','session');fs.mkdirSync(OUT,{recursive:true});
@@ -193,4 +194,22 @@ if(on('i')){const {ctx,p,errs}=await open(QUIET,{clock:true,stub:true,viewport:{
     ok(`i: wake lock ${name}: the session still starts`,await begin(p)&&(await W(1500),(await st(p)).phase==='focus'));
     if(wl===false){await toPage(p,'#prefs');ok('i: wake lock missing: the setting is not shown',await p.evaluate(()=>document.getElementById('awakeBox').hidden))}
     ok(`i: wake lock ${name}: no script errors, no message about it`,!errs.length&&!/画面|ロック/.test((await st(p)).toast),errs.join(' | '));await ctx.close()}}
+const akari=p=>p.evaluate(()=>(JSON.parse(localStorage.getItem('focusfamily.v1.mycity')||'{}').akari)||0);
+if(on('j')){const {ctx,p,errs}=await open({...QUIET,dim:true,strict:true},{clock:true,stub:true,viewport:{width:390,height:664}});
+  const a0=await akari(p),n0=(await st(p)).n;ok('j: strict session starts',await begin(p)&&(await st(p)).phase==='focus');
+  await ff(p,3);await p.evaluate(()=>window.__hide(true));await p.clock.fastForward(10e3);await W(200);await p.evaluate(()=>window.__hide(false));await W(900);
+  let s=await st(p);ok('j: 10 s away changes nothing',s.phase==='focus'&&s.n===n0,JSON.stringify(s));
+  await ff(p,2);let x=await T(p);ok('j: the dim screen is on before leaving (untouched for a minute)',x.sleep,JSON.stringify(x));
+  await p.evaluate(()=>window.__hide(true));await ff(p,26);s=await st(p);ok('j: while away the timer does not complete (no reward for the minutes away)',s.phase==='focus'&&s.n===n0,JSON.stringify(s));
+  await p.evaluate(()=>window.__hide(false));await W(1200);s=await st(p);x=await T(p);const a1=await akari(p);
+  ok('j: back after 26 min away: ended, and only the 5 minutes before leaving are recorded',s.phase==='idle'&&s.n===n0+1&&s.lastMin===5,JSON.stringify(s));
+  ok('j: no あかり and no reward card',a1===a0&&!s.reward,JSON.stringify({a0,a1,reward:s.reward}));
+  ok('j: the dim screen is gone and nothing says 集中中',!x.sleep&&!/集中中/.test(x.phaseTxt),JSON.stringify(x));
+  ok('j: one message, with the recorded minutes, and no opposite one',/はなれたので/.test(s.toast)&&/5分/.test(s.toast)&&!/灯りがともりました/.test(s.toast+x.msg),JSON.stringify({toast:s.toast,msg:x.msg}));
+  await p.screenshot({path:path.join(OUT,'strict-end.png')});
+  /* the page is dropped while away and opened again a few minutes later */
+  await p.clock.fastForward(8e3);await W(300);ok('j: next strict session starts',await begin2(p));await ff(p,2);await p.evaluate(()=>window.__hide(true));await p.clock.fastForward(1000);await W(300);
+  await p.clock.fastForward(4*60e3);await p.reload();await p.waitForFunction(()=>document.getElementById('loading')?.hidden!==false,null,{timeout:60e3}).catch(()=>{});await W(2500);await p.clock.fastForward(2000);await W(600);
+  s=await st(p);ok('j: page dropped while away and reopened: ended with the 2 minutes before leaving',s.phase==='idle'&&s.n===n0+2&&s.lastMin===2&&await akari(p)===a0,JSON.stringify(s));
+  ok('j: no script errors, no browser dialogs',!errs.length,errs.join(' | '));await ctx.close()}
 await b.close();srv.close();console.log(fail?`\n${fail} check(s) FAILED`:'\nall checks passed');process.exit(fail?1:0);

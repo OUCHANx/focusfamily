@@ -301,8 +301,27 @@ await part("h", async () => {
 	await wait(1200);
 	ok("h: はじめる starts the test", (await v.timer()) === "exam", await v.timer());
 	await end(v, "h");
-	const o = await open(null);
-	await o.until(() => document.querySelector("#cc")?.open, null, 30000, "character card");
+	/* the flat picture gives way to the 3D one: the card stays where it is */
+	const o = await open(null, {
+		init: () => {
+			window.__y = [];
+			const f = () => {
+				const e = document.querySelector("#cc[open] #ccOk");
+				if (e && document.fonts.status === "loaded") {
+					const y = Math.round(e.getBoundingClientRect().top),
+						k = document.querySelector("#cc canvas.ccp3") ? "3D" : "flat";
+					if (__y.at(-1) !== k + y) __y.push(k + y);
+				}
+				requestAnimationFrame(f);
+			};
+			f();
+		}
+	});
+	await o.until(() => document.querySelector("#cc")?.open && document.querySelector("#cc canvas.ccp3"), null, 60000, "character card with its 3D picture");
+	await wait(1500);
+	const y = await o.p.evaluate(() => __y),
+		last = k => y.filter(x => x.startsWith(k)).map(x => +x.slice(k.length));
+	ok("h: the card does not move when the 3D picture arrives", !last("flat").length || Math.abs(last("flat").at(-1) - last("3D").at(-1)) < 2, y);
 	await o.tap('#ccGoal [data-goal="read"]');
 	await o.tap("#ccOk");
 	await town(o);

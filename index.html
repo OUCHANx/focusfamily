@@ -3782,11 +3782,15 @@ dialog h2{
 button[data-del],button[data-rm]{
 	color:var(--danger)
 }
-dialog.cc canvas.ccp3{
+/* the flat picture and the 3D one that takes its place have the same box: the card must not move under a finger */
+dialog.cc canvas.ccp3,dialog.cc #ccPrev{
 	width:100%;
 	height:auto;
 	aspect-ratio:400/480;
 	display:block
+}
+dialog.cc #ccPrev[hidden]{
+	display:none
 }
 .cctabs{
 	margin-bottom:var(--space-3)
@@ -3813,7 +3817,7 @@ dialog.cc .ccw>div{
 		background:var(--card);
 		padding-bottom:var(--space-2)
 	}
-	dialog.cc canvas.ccp3{
+	dialog.cc canvas.ccp3,dialog.cc #ccPrev{
 		flex:none;
 		width:auto;
 		height:30vh;
@@ -4028,7 +4032,7 @@ dialog.cc .acts{
 		min-height:0;
 		flex:1
 	}
-	dialog.cc.first canvas.ccp3{
+	dialog.cc.first canvas.ccp3,dialog.cc.first #ccPrev{
 		height:clamp(84px,16dvh,180px)
 	}
 	dialog.cc.first .acts{
@@ -4068,7 +4072,7 @@ dialog.cc .acts{
 	dialog.cc.first .ccw>div{
 		min-height:0
 	}
-	dialog.cc.first canvas.ccp3{
+	dialog.cc.first canvas.ccp3,dialog.cc.first #ccPrev{
 		width:auto;
 		height:180px
 	}
@@ -6404,7 +6408,7 @@ const I18N = {
 			"開いた日、集中した時間、使った機能だけを送ります。名前・メール・位置情報は送りません。アプリを良くするためだけに使います。",
 		testerL: "テスター番号（招待リンクから自動で入ります）",
 		m_net: "通信できませんでした。少し待ってからもう一度どうぞ。",
-		m_recover: "前回のセッションを、最後に保存した時点までで記録しました。",
+		m_recover: "前回の集中を、最後に保存した時点までで記録しました。",
 		m_exam: "本番モードを始めました。最初は「{name}」です。",
 		m_examEnd: "本番モードがすべて終わりました。おつかれさま。",
 		m_examStop: "本番モードをやめました。",
@@ -21477,9 +21481,11 @@ $("edKind").onclick = e => {
 	const b = e.target.closest("button[data-k]");
 	if (!b) return;
 	ExamAsk.kind = b.dataset.k;
+	$("edMsg").textContent = "";
 	ExamAsk.draw();
 	$("edKind").querySelector(`[data-k="${ExamAsk.kind}"]`).focus();
 };
+$("edDate").addEventListener("input", () => ($("edMsg").textContent = ""));
 $("edGo").onclick = () => {
 	const d = $("edDate").value;
 	if (!ExamAsk.kind || !/^\d{4}-\d{2}-\d{2}$/.test(d)) {

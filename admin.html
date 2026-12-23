@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-SjRbBMae5H+3csMZ//9tKg3I2cgXZQH5h3h8dr2z5qg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co wss://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-94m56umjlthwyVBSYDfzleiOnMmVGOrn5C7bMo55iV8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co wss://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Focusfamily 運営</title>
@@ -1372,7 +1372,7 @@ ${
 <div class="card"><h2>また来てくれたか</h2>${
 				W.length
 					? `<p class="note">その週にはじめた人のうち、あとの日にも来た人です。</p>${table(
-							["はじめた<wbr>週", "人数", "次の日", "1週間<wbr>後", "1か月<wbr>後"],
+							["はじめた\u200b週", "人数", "次の日", "1週間\u200b後", "1か月\u200b後"],
 							W.map(w => [md(w.week), w.n, cell(w.d1, w.n), cell(w.d7, w.n), cell(w.d30, w.n)])
 						)}`
 					: none
@@ -1381,7 +1381,7 @@ ${
 <div class="card"><h2>どこから来たか</h2>${
 				Object.keys(src).length
 					? table(
-							["入口", "来た人", "最後まで<wbr>できた", "1週間後も<wbr>来た"],
+							["入口", "来た人", "最後まで\u200bできた", "1週間後も\u200b来た"],
 							Object.entries(src)
 								.sort((a, b) => b[1][0] - a[1][0])
 								.map(([k, v]) => [
@@ -1404,7 +1404,7 @@ ${
 <div class="card"><h2>アプリの調子</h2>${
 				M.length
 					? `<p class="note">開いてから使えるまでの時間です。「おそい人」は、10人のうちいちばんおそい1人くらいです。</p>${table(
-							["日", "ふつう", "おそい人", "はじめの<wbr>絵"],
+							["日", "ふつう", "おそい人", "はじめの\u200b絵"],
 							M.map(x => [
 								md(x.day),
 								sec(x.ms.load_ms?.p50),
@@ -1426,7 +1426,7 @@ ${testers()}`;
 		if (!l.length) return "";
 		return `<div class="card"><h2>テストに参加している人</h2><p>14日間毎日来た人は${d.streak14}人です（目標10人）。いまのところ毎日来ている人は${d.on_track}人、今日来た人は${l.filter(p => p.today > 0 || p.last_day === (nums?.today || "")).length}人です。</p>
 ${table(
-	["番号", "はじめの<wbr>14日", "来た日", "合計", "最後"],
+	["番号", "はじめの\u200b14日", "来た日", "合計", "最後"],
 	l.map(p => {
 		const has = new Set(p.days || []),
 			t0 = Date.parse(p.first_day + "T00:00:00Z");

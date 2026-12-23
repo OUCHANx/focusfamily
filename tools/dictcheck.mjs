@@ -2,13 +2,15 @@
      - a key is written twice (the second one silently changes a text somewhere else),
      - a key is used but has no Japanese text (the student would see the name of the key),
      - a family of keys that is put together at run time has a gap (FAMILIES below),
-     - a Japanese text, a sign, a placeholder or a name for the screen reader has English in it (allowed words: japanese.mjs).
+     - a Japanese text has English in it, or English is written directly into the page or into a program: texts, pieces of HTML,
+       signs of the 3D world, placeholders, names for the screen reader (onscreen.mjs finds them; allowed words: japanese.mjs).
    Keys nobody uses are only listed.
      node dictcheck.mjs            (ROOT=/other/checkout for another copy)
    How a key is found: every t(…), msg(…), Toast.show(…) and data-i is followed to the texts it can be (source.mjs). */
 import fs from "fs";
 import path from "path";
-import {ROOT, readPage, strings, listOf, pushed, ruledOut, text, line} from "./source.mjs";
+import {ROOT, readPage, strings, listOf, pushed, ruledOut, core, text, line} from "./source.mjs";
+import {shown} from "./onscreen.mjs";
 import {schemaFiles, sqlOf} from "./sql-env.mjs";
 import {RULE, english, writtenEnglish} from "./japanese.mjs";
 
@@ -122,7 +124,7 @@ function follow(expr, first) {
 		src = text(expr),
 		any = found.filter(x => x.any).map(x => x.any),
 		mine = any.filter(p => FAMILIES[p]),
-		never = new Set(expr.type === "BinaryExpression" ? ruledOut(page, expr).filter(([x]) => x === text(expr.right)).map(([, v]) => (expr.left.value ?? "") + v) : []);
+		never = new Set(expr.type === "BinaryExpression" ? ruledOut(page, expr).filter(([x]) => x === text(core(expr.right))).map(([, v]) => (expr.left.value ?? "") + v) : []);
 	for (const p of any) {
 		if (FAMILIES[p]) for (const k of family(p)) never.has(k) || use(k, `${at(expr)} (family ${p})`);
 		else if (p.replace(/\*/g, "") === "") {
@@ -171,12 +173,25 @@ for (const n of page.nodes) {
 	if (s === null || done.has(n) || !new RegExp(RULE.japanese).test(s) || s.includes("(?") || EXAMPLE.test(s) || (enPart && n.start > enPart.start && n.end < enPart.end)) continue;
 	if (english(plain(s), RULE)) wrong(`${at(n)}: English in a Japanese text: ${plain(s).slice(0, 80)}`);
 }
-for (const f of ["index.html", "admin.html"]) {
-	const p = f === "index.html" ? page : await readPage(f);
-	for (const s of writtenEnglish(p.html)) wrong(`${f}: ${s}`);
-	/* the operator page names the database files */
+/* the operator page tells the owner which database file goes where: these are the names that stand there */
+const OPERATOR = /\bschema[\w*]*\.sql\b|\bSupabase\b|\bSQL Editor\b|3D/g;
+for (const f of ["index.html", "admin.html", ...fs.readdirSync(path.join(ROOT, "js")).filter(f => f.endsWith(".js")).map(f => "js/" + f)]) {
+	const p = f === "index.html" ? page : await readPage(f),
+		clean = s => (f === "admin.html" ? s.replace(OPERATOR, "") : s),
+		found = new Map();
+	/* written into a program */
+	for (const {n, text: s, what} of shown(p)) {
+		if (!english(clean(s), RULE)) continue;
+		const k = `${f}:${line(n)}: English on the screen (${what}): `;
+		if (!found.has(k)) found.set(k, new Set());
+		found.get(k).add(s.replace(/\s+/g, " ").trim().slice(0, 80));
+	}
+	for (const [k, l] of found) wrong(k + [...l].slice(0, 3).join(" / ") + (l.size > 3 ? ` … (${l.size})` : ""));
+	if (f.endsWith(".js")) continue;
+	/* written into the page itself */
+	for (const s of writtenEnglish(p.body)) wrong(`${f}: ${s}`);
 	for (const m of p.body.matchAll(/>([^<>]+)(?=<)/g)) {
-		const s = m[1].replace(/&\w+;/g, "").replace(f === "admin.html" ? /\bschema\d*b?\.sql\b/g : /$^/, "").trim();
+		const s = clean(m[1].replace(/&\w+;/g, "")).trim();
 		if (english(s, RULE) && !HIDDEN.has(s) && !/^<title/.test(s)) wrong(`${f}:${p.body.slice(0, m.index).split("\n").length}: English on the page: ${s.slice(0, 80)}`);
 	}
 }

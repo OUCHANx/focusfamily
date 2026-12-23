@@ -1,5 +1,6 @@
 /* Reads the program of a page (index.html, admin.html) for the checks that need no browser: dictcheck.mjs and refcheck.mjs.
    readPage(file)        the text, the page without its scripts and styles, and the program as a syntax tree
+   unknown(page)         names the program uses that nobody has made
    strings(page, expr)   which texts an expression can be: "a", x ? "a" : "b", LIST.map(([k]) => …k…), say("a") → k, ROOMS[id].name + "Sub" …
                          It follows constants, lists, objects, parameters and return values. What it cannot follow comes back as {any: "a*b"}
                          (a text put together at run time; * stands for the unknown part). */
@@ -66,11 +67,14 @@ function index(page, script) {
 			n.script = script;
 			page.nodes.push(n);
 			if (n.type === "FunctionDeclaration" && n.id) add(scope, n.id, {expr: n});
+			if (n.type === "ClassDeclaration" || /^Import\w*Specifier$/.test(n.type)) add(scope, n.id || n.local, {lost: 1});
 			if (FN.test(n.type)) {
 				scope = open(scope);
+				if (n.type === "FunctionExpression" && n.id) add(scope, n.id, {expr: n});
 				n.params.forEach((p, i) => add(scope, p, {fn: n, i}));
 			} else if (/^(BlockStatement|ForStatement|ForOfStatement|ForInStatement|CatchClause|SwitchStatement|Program)$/.test(n.type)) scope = open(scope);
 			page.scope.set(n, scope);
+			if (n.type === "CatchClause") add(scope, n.param, {lost: 1});
 			if (n.type === "VariableDeclaration") {
 				const f = parent.type === "ForOfStatement" && parent.left === n ? {each: parent.right} : parent.type === "ForInStatement" && parent.left === n ? {lost: 1} : null;
 				for (const d of n.declarations) add(scope, d.id, f || (d.init ? {expr: d.init} : {none: 1}));
@@ -89,10 +93,14 @@ function index(page, script) {
 			for (const c of kids(n)) go(c, scope, n);
 		};
 	go(script.ast, null, null);
+	script.names = page.scope.get(script.ast).names;
 }
 export const text = n => n.script.text.slice(n.start, n.end).replace(/\s+/g, " ");
 export const line = n => n.loc.start.line;
 
+/* a "<" of a formula or of a shader is not a tag */
+export const TAG =
+	/<\/?(a|abbr|article|aside|audio|b|blockquote|br|button|canvas|caption|circle|clipPath|code|datalist|dd|defs|del|details|dialog|div|dl|dt|ellipse|em|fieldset|figcaption|figure|footer|form|g|h[1-6]|header|hr|i|iframe|img|input|ins|kbd|label|legend|li|line|linearGradient|main|mark|nav|ol|optgroup|option|output|p|path|picture|pre|polygon|polyline|progress|radialGradient|rect|rp|rt|ruby|s|section|select|small|source|span|stop|strong|style|sub|summary|sup|svg|table|tbody|td|text|textarea|tfoot|th|thead|time|title|tr|tspan|u|ul|video)(?=[\s>/])/i;
 const ANY = {any: "*"},
 	LISTY = new Set(["map", "forEach", "flatMap", "filter", "find", "some", "every", "findIndex"]),
 	SET = new Set(["=", "||=", "??=", "&&="]),
@@ -104,10 +112,27 @@ const holder = (page, name, n) => {
 };
 const propOf = p => (p.computed ? null : (p.key?.name ?? p.key?.value));
 
+/* the calls of a page by the name that is called: f(…) under "f", x.f(…) under ".f", list.push(…) also under "list.push" */
+const callsOf = (page, name) => {
+	if (!page.named) {
+		page.named = new Map();
+		const add = (k, c) => (page.named.has(k) ? page.named.get(k).push(c) : page.named.set(k, [c]));
+		for (const c of page.calls) {
+			const f = c.callee;
+			if (f.type === "Identifier") add(f.name, c);
+			else if (/MemberExpression$/.test(f.type) && !f.computed) {
+				add("." + f.property.name, c);
+				if (f.object.type === "Identifier" && PUT.has(f.property.name)) add(f.object.name + ".push", c);
+			}
+		}
+	}
+	return page.named.get(name) || [];
+};
 /* the values an expression can have: {text}, {node} (list, object, function), {list: () => values of its elements}, ANY */
 const busy = new Set(),
 	known = new Map();
-let cut = 0;
+let cut = 0,
+	steps = Infinity;
 /* a value that holds itself (S = {...S, …}, list = [...list, x]) adds nothing new */
 function once(n, f) {
 	if (!n) return [];
@@ -123,26 +148,17 @@ function once(n, f) {
 /* a result is kept for the next question, unless it was cut short on the way */
 const values = (page, n) => {
 	if (known.has(n)) return known.get(n);
+	if (--steps < 0) return (cut++, [ANY]);
 	const was = cut,
 		out = once(n, () => look(page, n));
-	if (cut === was || !busy.size) known.set(n, out);
+	if (cut === was || (!busy.size && steps >= 0)) known.set(n, out);
 	return out;
 };
 function look(page, n) {
 	const V = x => values(page, x),
 		/* the elements of a list */
 		each = vs => vs.flatMap(v => (v.any ? [ANY] : v.list ? v.list() : v.node?.type === "ArrayExpression" ? v.node.elements.flatMap(e => (!e ? [] : e.type === "SpreadElement" ? once(e, () => each(V(e.argument))) : V(e))) : [ANY])),
-		returns = f => {
-			if (f.body.type !== "BlockStatement") return V(f.body);
-			const out = [],
-				go = x => {
-					if (FN.test(x.type)) return;
-					if (x.type === "ReturnStatement") x.argument && out.push(...V(x.argument));
-					else kids(x).forEach(go);
-				};
-			go(f.body);
-			return out;
-		},
+		returns = f => results(f).flatMap(V),
 		step = (vs, key) =>
 			vs.flatMap(v => {
 				if (v.any) return [ANY];
@@ -178,15 +194,14 @@ function look(page, n) {
 			if (name) {
 				const h = holder(page, name, f.type === "FunctionDeclaration" ? p : f);
 				/* also setTimeout(openCare, 2000, "careFb") */
-				const later = page.calls.filter(c => text(c.callee) === "setTimeout" && c.arguments[0]?.type === "Identifier" && c.arguments[0].name === name && holder(page, name, c) === h);
-				return [...from(page.calls.filter(c => c.callee.type === "Identifier" && c.callee.name === name && holder(page, name, c) === h)), ...later.flatMap(c => (c.arguments[i + 2] ? V(c.arguments[i + 2]) : []))];
+				const later = callsOf(page, "setTimeout").filter(c => c.arguments[0]?.type === "Identifier" && c.arguments[0].name === name && holder(page, name, c) === h);
+				return [...from(callsOf(page, name).filter(c => holder(page, name, c) === h)), ...later.flatMap(c => (c.arguments[i + 2] ? V(c.arguments[i + 2]) : []))];
 			}
 			const prop = f.type === "ObjectMethod" ? f : p.type === "ObjectProperty" ? p : null;
 			if (prop && propOf(prop)) {
 				const own = page.up.get(prop);
 				return from(
-					page.calls.filter(c => {
-						if (!/MemberExpression$/.test(c.callee.type) || c.callee.computed || c.callee.property.name !== propOf(prop)) return false;
+					callsOf(page, "." + propOf(prop)).filter(c => {
 						const o = c.callee.object;
 						if (o.type === "ThisExpression") return inside(page, c, own);
 						/* Toast.show() is not Hint.show() */
@@ -226,8 +241,11 @@ function look(page, n) {
 		case "AssignmentExpression":
 			return SET.has(n.operator) ? V(n.right) : [ANY];
 		case "TemplateLiteral":
+			/* a piece of HTML is never a key, a file or an id (its words: onscreen.mjs) */
+			if (n.quasis.some(q => TAG.test(q.value.cooked))) return [ANY];
 			return n.quasis.reduce((a, q, i) => join(join(a, [{text: q.value.cooked}]), i < n.expressions.length ? V(n.expressions[i]) : [{text: ""}]), [{text: ""}]);
 		case "BinaryExpression":
+			if (TAG.test(n.left.value || n.right.value || "")) return [ANY];
 			return n.operator === "+" ? join(V(n.left), V(n.right)) : [ANY];
 		case "Identifier": {
 			if (n.name === "undefined") return [];
@@ -237,8 +255,8 @@ function look(page, n) {
 			return [
 				...h.names.get(n.name).flatMap(source),
 				...(page.assigned.get(n.name) || []).filter(here).flatMap(a => V(a)),
-				...page.calls
-					.filter(c => /MemberExpression$/.test(c.callee.type) && PUT.has(c.callee.property.name) && c.callee.object.type === "Identifier" && c.callee.object.name === n.name && here(c))
+				...callsOf(page, n.name + ".push")
+					.filter(here)
 					.map(c => ({list: () => c.arguments.flatMap(a => (a.type === "SpreadElement" ? each(V(a.argument)) : V(a)))}))
 			];
 		}
@@ -280,6 +298,11 @@ function look(page, n) {
 				if (SAME.has(m)) return [...V(c.object), ...(m === "concat" ? V(a) : [])];
 				if (m === "find" || m === "pop" || m === "at" || m === "shift") return each(V(c.object));
 			}
+			/* esc(x) is x as it stands on the screen; what t(…) says is the matter of the dictionary */
+			if (c.type === "Identifier" && a && c.name === "esc") return V(a);
+			if (c.type === "Identifier" && c.name === "t") return [ANY];
+			/* what is stored under this name, or the value for "nothing stored yet"; not the values of the other places that ask the store */
+			if (text(c) === "store.get") return [ANY, ...(n.arguments[1] ? V(n.arguments[1]) : [])];
 			const f = V(c).filter(v => v.node && FN.test(v.node.type));
 			return f.length ? f.flatMap(v => returns(v.node)) : [ANY];
 		}
@@ -302,14 +325,27 @@ function join(a, b) {
 		}
 	return [...out.values()];
 }
-/* first: the first thing in a list, as in msg(...say) */
-export function strings(page, expr, first) {
+/* first: the first thing in a list, as in msg(...say); most: how many steps the search may take (what is not found until then is "*") */
+export function strings(page, expr, first, most = Infinity) {
 	const seen = new Map();
+	steps = most;
 	for (const v of first ? look(page, {type: "MemberExpression", computed: true, object: expr, property: {type: "NumericLiteral", value: 0}, script: expr.script}) : values(page, expr)) {
 		const x = v.text !== undefined ? {text: v.text} : {any: v.any || "*"};
 		seen.set(JSON.stringify(x), x);
 	}
 	return [...seen.values()];
+}
+/* the values a function gives back, as expressions */
+export function results(f) {
+	if (f.body.type !== "BlockStatement") return [f.body];
+	const out = [],
+		go = x => {
+			if (FN.test(x.type)) return;
+			if (x.type === "ReturnStatement") x.argument && out.push(x.argument);
+			else kids(x).forEach(go);
+		};
+	go(f.body);
+	return out;
 }
 /* the elements of a list by its name in the program: texts, the source of other elements, or the names in an object */
 export function listOf(page, name) {
@@ -317,15 +353,65 @@ export function listOf(page, name) {
 	if (d.length !== 1) throw new Error(`the list ${name} was found ${d.length} times in ${page.file}: adjust the table that asks for it`);
 	return d[0].init.elements ? d[0].init.elements.map(e => (e.type === "StringLiteral" ? e.value : text(e))) : d[0].init.properties.map(p => String(propOf(p)));
 }
-/* what an expression is not at this place, because the program asked before: st === "off" ? … : t("st_" + st), mu && mu !== "off" ? … */
+/* (r || "error") is about r */
+export const core = n => (n.type === "ParenthesizedExpression" ? core(n.expression) : n.type === "LogicalExpression" && n.operator !== "&&" ? core(n.left) : n);
+/* what an expression is not at this place, because the program asked before:
+   st === "off" ? … : t("st_" + st), mu && mu !== "off" ? …, if (r === "care") { …; return } t("ch_" + r) */
 export function ruledOut(page, n) {
 	const out = [],
+		/* the answer counts only while nobody gives the name a new value on the way */
+		same = (x, from) => {
+			let r = x;
+			while (r.object) r = r.object;
+			if (r.type !== "Identifier") return true;
+			const h = holder(page, r.name, r);
+			return !(page.assigned.get(r.name) || []).some(a => a.script === n.script && a.start > from && a.start < n.start && holder(page, r.name, a) === h);
+		},
 		test = (x, yes) => {
 			if (x.type === "ParenthesizedExpression") return test(x.expression, yes);
 			if (x.type === "LogicalExpression" && x.operator === (yes ? "&&" : "||")) return test(x.left, yes), test(x.right, yes);
-			if (x.type === "BinaryExpression" && x.operator === (yes ? "!==" : "===") && x.right.type === "StringLiteral") out.push([text(x.left), x.right.value]);
-		};
-	for (let c = n, p = page.up.get(n); p; c = p, p = page.up.get(p)) if (p.type === "ConditionalExpression" && c !== p.test) test(p.test, c === p.consequent);
+			if (x.type === "BinaryExpression" && x.operator === (yes ? "!==" : "===") && x.right.type === "StringLiteral" && same(x.left, x.start)) out.push([text(x.left), x.right.value]);
+		},
+		/* does the program never come out at the end of this? */
+		leaves = s => !!s && (/^(Return|Throw|Continue|Break)Statement$/.test(s.type) || (s.type === "BlockStatement" && leaves(s.body.at(-1))) || (s.type === "IfStatement" && leaves(s.consequent) && leaves(s.alternate)));
+	for (let c = n, p = page.up.get(n); p; c = p, p = page.up.get(p)) {
+		if ((p.type === "ConditionalExpression" || p.type === "IfStatement") && c !== p.test) test(p.test, c === p.consequent);
+		if (p.type === "LogicalExpression" && c === p.right && p.operator !== "??") test(p.left, p.operator === "&&");
+		if (Array.isArray(p.body))
+			for (const s of p.body.slice(0, p.body.indexOf(c))) if (s.type === "IfStatement" && !s.alternate && leaves(s.consequent)) test(s.test, false);
+		/* a function may run later, when the name holds something else */
+		if (FN.test(p.type)) break;
+	}
+	return out;
+}
+/* Names that are used but that nobody has made: neither this program, nor another script of the page, nor the browser. A call to such a name stops the program at that place. */
+/* (words such as name, event, top, close also exist in every browser; they are left out, because there they are nearly always a forgotten variable) */
+const BROWSER = new Set(
+	`AbortController AbortSignal AudioContext Audio BroadcastChannel CSS CanvasRenderingContext2D ClipboardItem CompressionStream CustomEvent DOMException DOMMatrix DOMParser DOMRect DecompressionStream Document DocumentFragment Element
+	ErrorEvent Event EventTarget File FileReader FocusEvent FontFace FormData HTMLElement Headers IdleDeadline Image ImageBitmap
+	ImageData InputEvent IntersectionObserver KeyboardEvent MediaMetadata MessageChannel MouseEvent MutationObserver Navigator Node NodeFilter Notification OffscreenCanvas Option Path2D PerformanceObserver PointerEvent Range Request ResizeObserver
+	Response ScreenOrientation Selection ServiceWorker SpeechSynthesisUtterance Storage StorageEvent Touch TouchEvent TransformStream UIEvent ViewTransition WebGL2RenderingContext WebGLRenderingContext WebSocket WheelEvent Window Worker XMLHttpRequest XMLSerializer
+	addEventListener alert cancelAnimationFrame cancelIdleCallback caches confirm createImageBitmap customElements devicePixelRatio dispatchEvent document documentPictureInPicture getComputedStyle getSelection history indexedDB innerHeight innerWidth isSecureContext
+	launchQueue localStorage location matchMedia navigator open outerHeight outerWidth postMessage queueMicrotask removeEventListener requestAnimationFrame requestIdleCallback scheduler screen scrollBy scrollTo scrollX scrollY self
+	sessionStorage speechSynthesis visualViewport webkitAudioContext window clients registration skipWaiting importScripts`.split(/\s+/)
+);
+const NODE = new Set(["global", "process", "Buffer", "require", "module", "exports", "__filename", "__dirname", "setImmediate", "clearImmediate"]),
+	LANGUAGE = new Set(Object.getOwnPropertyNames(globalThis).filter(k => !NODE.has(k)));
+export function unknown(page) {
+	const out = [],
+		/* what the classic scripts of the page leave for the others, and window.x = … */
+		shared = new Set(page.code.filter(s => !/type="module"/.test(s.attrs || "")).flatMap(s => [...s.names.keys()]));
+	for (const n of page.nodes) if (n.type === "AssignmentExpression" && /MemberExpression$/.test(n.left.type) && !n.left.computed && /^(window|globalThis|self)$/.test(text(n.left.object))) shared.add(n.left.property.name);
+	for (const n of page.nodes) {
+		if (n.type !== "Identifier" || n.name === "undefined" || n.name === "arguments") continue;
+		const p = page.up.get(n);
+		if (/MemberExpression$/.test(p.type) && p.property === n && !p.computed) continue;
+		if (/^(Object|Class)(Property|Method|PrivateProperty)$/.test(p.type) && p.key === n && p.value !== n && !p.computed) continue;
+		if (/^(LabeledStatement|BreakStatement|ContinueStatement|MetaProperty|Import\w*Specifier|Export\w*Specifier)$/.test(p.type)) continue;
+		if (p.type === "UnaryExpression" && p.operator === "typeof") continue;
+		if (holder(page, n.name, n) || shared.has(n.name) || BROWSER.has(n.name) || LANGUAGE.has(n.name) || /^(HTML|SVG)\w+Element$/.test(n.name)) continue;
+		out.push(n);
+	}
 	return out;
 }
 /* the texts of one field of everything that is put into a list with list.push({…}) */

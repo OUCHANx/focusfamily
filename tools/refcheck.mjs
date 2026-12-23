@@ -2,12 +2,14 @@
      - a page, a style, the program, the offline worker or the manifest names a file of our own that is not there. Large and small letters count:
        GitHub Pages finds "assets/Kit.glb" only under exactly this name, a computer at home often finds it anyway,
      - the program looks for an id (or a page links to one) that neither the page has nor the program makes,
-     - the program asks for an icon that is not drawn.
+     - an id stands twice in a page (the program only ever finds the first one),
+     - the program asks for an icon that is not drawn,
+     - the program uses a name that nobody has made (a call to it stops everything behind it).
      node refcheck.mjs            (ROOT=/other/checkout for another copy) */
 import fs from "fs";
 import path from "path";
 import vm from "vm";
-import {ROOT, readPage, strings, listOf, text, line} from "./source.mjs";
+import {ROOT, readPage, strings, unknown, listOf, text, line} from "./source.mjs";
 
 /* files whose name is put together at run time: what the unknown part can be */
 const FILES = {
@@ -108,6 +110,8 @@ for (const f of PAGES) {
 		app = f === "index.html" || f === "admin.html";
 	/* the program inside index.html and admin.html is looked at below */
 	const only = app ? html.replace(/<script(?![^>]*\bsrc=)[^>]*>[\s\S]*?<\/script>/g, s => s.replace(/[^\n]/g, " ")) : html;
+	const once = new Set();
+	for (const m of only.replace(/<style\b[^>]*>[\s\S]*?<\/style>|<!--[\s\S]*?-->/g, s => s.replace(/[^\n]/g, " ")).matchAll(/<[a-z][^>]*?\sid=["']?([\w-]+)/gi)) once.has(m[1]) ? wrong(`${f}:${lineOf(html, m.index)}: the id "${m[1]}" stands twice in this page`) : once.add(m[1]);
 	markup(only, f, path.posix.dirname(f) === "." ? "" : path.posix.dirname(f), app ? null : (id, w) => have.has(id) || wrong(`${w}: a link to #${id}, which this page does not have`));
 	if (!app) for (const m of html.matchAll(/\b(?:for|aria-labelledby|aria-controls|aria-describedby)="([^"]+)"/g)) for (const id of m[1].split(/\s+/)) if (!have.has(id)) wrong(`${f}:${lineOf(html, m.index)}: names the id "${id}", which this page does not have`);
 }
@@ -124,7 +128,9 @@ for (const name of ["index.html", "admin.html", ...names("js").filter(f => f.end
 		at = n => `${name}:${line(n)}`,
 		wanted = new Map(),
 		want = (id, where) => wanted.has(id) || wanted.set(id, where),
+		parts = new Map(),
 		made = [];
+	for (const n of unknown(page)) wrong(`${at(n)}: the program uses "${n.name}", which nobody has made (if the browser brings it, add it to BROWSER in tools/source.mjs)`);
 	/* what the program itself puts into the page */
 	for (const n of page.nodes) {
 		if (n.type === "StringLiteral") for (const m of n.value.matchAll(/\sid=["']?([\w-]+)/g)) have.add(m[1]);
@@ -132,7 +138,7 @@ for (const name of ["index.html", "admin.html", ...names("js").filter(f => f.end
 			n.quasis.forEach((q, i) => {
 				for (const m of q.value.cooked.matchAll(/\sid=["']?([\w-]+)["' >]/g)) have.add(m[1]);
 				const open = q.value.cooked.match(/\sid=["']?([\w-]*)$/);
-				if (open && n.expressions[i]) made.push(...strings(page, n.expressions[i]).map(x => open[1] + (x.text ?? x.any)));
+				if (open && n.expressions[i]) made.push(...strings(page, n.expressions[i]).map(x => open[1] + (x.text ?? x.any) + n.quasis[i + 1].value.cooked.match(/^[\w-]*/)[0]));
 			});
 		if (n.type === "AssignmentExpression" && n.left.property?.name === "id" && !n.left.computed) made.push(...strings(page, n.right).map(x => x.text ?? x.any));
 		if (n.type === "CallExpression" && /\.setAttribute$/.test(text(n.callee)) && n.arguments[0]?.value === "id") made.push(...strings(page, n.arguments[1]).map(x => x.text ?? x.any));
@@ -146,6 +152,7 @@ for (const name of ["index.html", "admin.html", ...names("js").filter(f => f.end
 		if (LOOKUP.test(f) && !/^id$/.test(text(a)))
 			for (const x of strings(page, a)) {
 				if (x.text !== undefined) x.text && want(x.text, at(c));
+				else if (/[^*]/.test(x.any)) parts.set(x.any, at(c));
 				else if (!OPEN[text(c)]) wrong(`${at(c)}: cannot see which id ${text(c).slice(0, 60)} looks for: add a line to OPEN in tools/refcheck.mjs`);
 			}
 		if (SELECT.test(f)) for (const s of pieces(a) || []) for (const m of s.matchAll(/#([A-Za-z][\w-]*)(?=$|[^\w-])/g)) if (!(a.type === "TemplateLiteral" && s.endsWith(m[0]) && s !== a.quasis.at(-1).value.cooked)) want(m[1], at(c));
@@ -160,6 +167,12 @@ for (const name of ["index.html", "admin.html", ...names("js").filter(f => f.end
 	for (const [id, where] of wanted) {
 		ids++;
 		if (!have.has(id) && !host.has(id)) wrong(`${where}: looks for the id "${id}", which is neither in the page nor made by the program`);
+	}
+	/* $("t-" + tab): at least one id must fit */
+	for (const [p, where] of parts) {
+		const fits = new RegExp("^" + p.split("*").join("[\\w-]*") + "$");
+		ids++;
+		if (![...have, ...host, ...made.map(m => m.replace(/\*/g, "x"))].some(id => fits.test(id))) wrong(`${where}: looks for ids like "${p}", and there is none in the page or made by the program`);
 	}
 	/* files: asset("…"), loadGLB("…"), import("…"), fetch("…"), and every text that is the address of a file of ours */
 	const FILE = {asset: x => x, loadGLB: x => "assets/" + x};
@@ -187,6 +200,8 @@ for (const name of ["index.html", "admin.html", ...names("js").filter(f => f.end
 		for (const m of page.html.matchAll(/\bdata-ic="([\w-]+)"/g)) if (!drawn.has(m[1])) wrong(`${name}:${lineOf(page.html, m.index)}: the icon "${m[1]}" is not drawn (ICONS, GEN_IC)`);
 	}
 }
+
+for (const f of ["worker.js", "sw.js"]) for (const n of unknown(await readPage(f))) wrong(`${f}:${line(n)}: the program uses "${n.name}", which nobody has made`);
 
 /* ---------- the offline worker, the manifest, the style of the letters, the list for search engines ---------- */
 const quiet = () => {};

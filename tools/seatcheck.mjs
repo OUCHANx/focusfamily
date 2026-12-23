@@ -1,6 +1,6 @@
 /* Compares the seats of the app (MAPS in index.html, or js/maps.js) with the seat_layout and maps rows the supabase/schema*.sql files make:
    number of seats, zone and neighbours of every seat. A difference would put two students on one chair or make the solo card protect the wrong seat.
-   Usage: cd tools && node seatcheck.mjs   (exit code 1 on a difference) */
+   Usage: cd tools && node seatcheck.mjs   (exit code 1 on a difference, 3 when a schema file does not run) */
 import {PGlite} from '@electric-sql/pglite';import fs from 'fs';import vm from 'vm';import {schemaFiles,sqlOf,boot} from './sql-env.mjs';
 const ROOT=new URL('../',import.meta.url).pathname;
 /* the app: the block from "const MAPS" to the end of "function setSeats" */
@@ -13,7 +13,9 @@ const app=vm.runInNewContext(`const P={map:"grand"};${code}
 ;const out={};for(const id in MAPS){setSeats(id);out[id]={cap:MAPS[id].cap,seats:SEATS.map(s=>({zone:s.zone,nb:[...s.nb].sort((a,b)=>a-b)}))}}JSON.stringify(out)`);
 const A=JSON.parse(app);
 /* the database */
-const db=new PGlite();await boot(db);for(const f of schemaFiles())await db.exec(sqlOf(f));
+const db=new PGlite();await boot(db);
+/* files that do not run are the matter of sql-test.mjs; exit 3 = this check could not look */
+for(const f of schemaFiles())try{await db.exec(sqlOf(f))}catch(e){console.log(`could not look: ${f} does not run (${e.message}); see node sql-test.mjs`);process.exit(3)}
 const B={};for(const r of(await db.query('select id,capacity from maps')).rows)B[r.id]={cap:r.capacity,seats:[]};
 for(const r of(await db.query('select map_id,seat,zone,neighbors from seat_layout order by map_id,seat')).rows)B[r.map_id].seats[r.seat]={zone:r.zone,nb:[...r.neighbors].sort((a,b)=>a-b)};
 const bad=[];

@@ -6330,6 +6330,10 @@ dialog.shopd[open]{
 		border-radius:var(--r-pill);
 		background:var(--edge)
 	}
+	/* the look under the finger also makes the handle a target of its own: without it Chrome on Android gives the touch to the timer below, which scrolls */
+	.stage .hudL:not(.min)>.grab:active::before{
+		background:var(--soft)
+	}
 	.stage .hudL:not(.min) #phase,.stage .hudL:not(.min) .clock{
 		touch-action:none
 	}

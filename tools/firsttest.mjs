@@ -221,7 +221,11 @@ await part("e", async () => {
 	await wait(1500);
 	const c2 = await v.text("#placeChip");
 	ok("e: with three real students no samples are left", /いま4人/.test(c2) && !/見本/.test(c2), c2);
-	ok("e: nor in the list", !(await v.p.evaluate(() => /見本/.test(document.querySelector("#people").innerText))));
+	/* the list is filled when the drawer opens */
+	await v.tap("#b-info");
+	await wait(600);
+	const pl2 = await v.p.evaluate(() => document.querySelector("#people").innerText);
+	ok("e: nor in the list", /友2/.test(pl2) && !/見本/.test(pl2), pl2);
 	await end(v, "e");
 });
 /* f: online with a friend's link: the way to the friend once the friend has said yes. The client library is answered here, no server is asked */

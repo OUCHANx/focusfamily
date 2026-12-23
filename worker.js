@@ -15,6 +15,8 @@ const CORE = [PAGE, HELP, "./manifest.webmanifest", "./config.js", "./assets/ico
   THREE + "three.module.min.js", ...["controls/OrbitControls", "environments/RoomEnvironment", "geometries/RoundedBoxGeometry", "libs/meshopt_decoder.module", "loaders/GLTFLoader", "modifiers/TessellateModifier", "postprocessing/EffectComposer", "postprocessing/MaskPass", "postprocessing/OutputPass", "postprocessing/Pass", "postprocessing/RenderPass", "postprocessing/ShaderPass", "postprocessing/UnrealBloomPass", "shaders/CopyShader", "shaders/LuminosityHighPassShader", "shaders/OutputShader", "utils/BufferGeometryUtils"].map(f => THREE + "addons/" + f + ".js"),
   "./vendor/supabase-js-2.119.0/supabase.js", "./assets/fonts/zen-maru.css", ...[500, 700, 900].map(w => `./assets/fonts/zen-maru-${w}-a.woff2`)];
 const HOME = new URL("./", location).href, full = f => new URL(f, HOME).href;
+/* the address where the page was opened (/, /index.html or an invitation): the browser still has that copy, so the page does not travel a second time to be kept */
+const opened = u => { const at = String(u).split(/[?#]/)[0]; return at === HOME || at === full(PAGE) ? String(u) : HOME };
 /* the operator page, the version number and this file always come from the network */
 const skip = u => !u.href.startsWith(HOME) || /\/(admin\.html|version\.json|sw\.js|worker\.js)$/.test(u.pathname);
 const fixed = u => u.search.startsWith("?v=") || u.pathname.includes("/vendor/");
@@ -39,15 +41,15 @@ self.addEventListener("activate", e => e.waitUntil(sweep().then(() => self.clien
 
 self.addEventListener("message", e => { if (Array.isArray(e.data?.keep)) e.waitUntil(keep(e.data).then(sweep)) });
 let helped = false;
-async function keep({keep, files, waits}) {
-  const c = await caches.open(CACHE), core = CORE.map(full);
+async function keep({keep, files, waits, page}) {
+  const c = await caches.open(CACHE), core = CORE.map(full), from = opened(page);
   /* while an older worker is in charge nobody renews the page here */
-  if (waits) await put(full(PAGE), await fetch(PAGE, {cache: "no-cache"}).catch(() => new Response("")));
+  if (waits) await put(full(PAGE), await fetch(from, {cache: "no-cache"}).catch(() => new Response("")));
   /* one file that cannot be fetched must not keep the others out */
-  await Promise.all([...new Set([...core, ...keep.map(full)])].map(async f => {
-    try { if (!skip(new URL(f)) && !await c.match(f)) await put(f, await fetch(f)) } catch (x) {}
+  await Promise.all([...new Set([...core, ...keep.map(full)])].filter(f => f !== full(HELP)).map(async f => {
+    try { if (!skip(new URL(f)) && !await c.match(f)) await put(f, await fetch(f === full(PAGE) ? from : f)) } catch (x) {}
   }));
-  /* its telephone numbers must not grow old */
+  /* the help page is asked for anew each time the worker starts: its telephone numbers must not grow old */
   if (!helped) await put(full(HELP), await fetch(HELP, {cache: "no-cache"}).then(r => { helped = r.ok; return r }, () => new Response("")));
   if (!Array.isArray(files) || !files.length) return;
   const now = new Set([...core, ...files.map(full)]);
@@ -62,7 +64,7 @@ async function open(e) {
   /* an older request that has no answer for more than 3 s would hold up this one (browsers ask for one address once at a time); a younger one belongs to a tab that opens right now */
   for (const w of waiting) if (me.at - w.at > WAIT) w.stop.abort();
   if (old) waiting.add(me);
-  const net = fetch(PAGE, {cache: "no-cache", redirect: "manual", signal: me.stop.signal}).then(async r => {
+  const net = fetch(HOME, {cache: "no-cache", redirect: "manual", signal: me.stop.signal}).then(async r => {
       /* the site has moved: the browser follows by itself, with the whole address */
       if (r.type === "opaqueredirect") return fetch(e.request);
       if (!r.ok && old) throw 0;

@@ -35,14 +35,13 @@ if (all || what === "visit" || what === "scenes") {
 	if (all || what === "visit") {
 		/* what travels, counted where it is sent: GitHub Pages sends text gzipped and everything else as it is, the script server sends brotli */
 		const got = [], seen = [], sent = (u, f) => {
-			/* asked for again: the browser's own cache answers (GitHub Pages allows ten minutes; this test has to switch that cache off) */
-			if (seen.push(u) && seen.indexOf(u) < seen.length - 1) return;
+			seen.push(u);
 			const body = fs.readFileSync(f), text = /\.(js|html|json|css|webmanifest)$/.test(u) || u === "/" || u.includes("fonts.googleapis.com");
 			got.push([u.replace("https://", ""), !text ? body.length : u.includes("jsdelivr") ? zlib.brotliCompressSync(body, {params: {[zlib.constants.BROTLI_PARAM_QUALITY]: 6}}).length : zlib.gzipSync(body).length]);
 		};
 		const srv = await T.serve(ROOT, {plain: true, sent}), at = `http://127.0.0.1:${srv.address().port}`;
 		const ctx = await b.newContext({viewport: {width: 390, height: 844}, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: "ja-JP", timezoneId: "Asia/Tokyo"});
-		await T.cacheNet(ctx, sent);
+		/* no routes here: they would switch the browser's own cache off, and the offline worker (worker.js) takes what the page has loaded from there. So what is sent twice here travels twice in real life too */
 		const p = await ctx.newPage();
 		const quiet = async () => { for (let k = -1; k !== got.length; ) { k = got.length; await new Promise(r => setTimeout(r, 2500)); } }, sum = f => got.filter(f || (() => true)).reduce((s, x) => s + x[1], 0) / 1000;
 		await p.goto(at + "/");
@@ -51,7 +50,7 @@ if (all || what === "visit" || what === "scenes") {
 		if (process.env.LIST) console.log(got.map(x => x.join(" ")).join("\n"));
 		const show = () => { const m = {}; for (const [u, s] of got) { const k = u.endsWith(".glb") ? "3D files" : /^\/(index.html)?$/.test(u) ? "page" : /three/.test(u) ? "three.js" : /fonts/.test(u) ? "letters" : /supabase/.test(u) ? "server client" : "own pictures and scripts"; m[k] = (m[k] || 0) + s; } return Object.entries(m).map(([k, v]) => `${k} ${n(v / 1000)}`).join(", ") + ` kB, ${got.length} requests`; };
 		line("first visit: town", sum(), "kB"); console.log("      " + show());
-		const twice = seen.filter((u, i, a) => /\.(glb|js)$/.test(u) && a.indexOf(u) !== i); if (twice.length) { bad++; console.log("OVER  loaded twice: " + twice.join(", ")); }
+		const twice = seen.map(u => u.replace(/^\/index\.html$/, "/")).filter((u, i, a) => a.indexOf(u) !== i); if (twice.length) { bad++; console.log("OVER  loaded twice: " + twice.join(", ")); }
 		for (const old of ["chars.glb", "town.glb"]) if (got.some(x => x[0].endsWith("/" + old))) { bad++; console.log("OVER  the fallback " + old + " was loaded although nothing failed"); }
 		await new Promise(r => setTimeout(r, 5000)); await quiet();
 		line("first visit: first room", sum(), "kB"); console.log("      " + show());

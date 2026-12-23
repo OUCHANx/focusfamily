@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-7416jX8RY8GLL5ntS88rV8vNP8RaQkFPebhLgiBh8vo=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-zEy0LxrArXuZJf4ot5yCqp2eUMrcmL+yCan12EW0YdM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co wss://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-7416jX8RY8GLL5ntS88rV8vNP8RaQkFPebhLgiBh8vo=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-t/0igwy0C47dDXYflPABDr+i2v3Wh2va0gCJmDvQyv4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co wss://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -25174,7 +25174,17 @@ $("mix").addEventListener("input", e => {
 });
 if (Object.values(P.amb || {}).some(v => v > 0)) setTimeout(() => Music.amb(), 500);
 /* a room card whose picture did not arrive shows its sign only */
-document.addEventListener("error", e => e.target.dataset?.gone != null && e.target.remove(), true);
+/* a picture that cannot be loaded: first the small size alone, then the sign behind it */
+document.addEventListener(
+	"error",
+	e => {
+		const i = e.target;
+		if (i.dataset?.gone == null) return;
+		if (i.srcset) i.removeAttribute("srcset");
+		else i.remove();
+	},
+	true
+);
 /* ================= a new version =================
    version.json is asked for when the page is looked at again and every 30 minutes. The page never opens again by itself: a chip offers it, and never during a session. */
 Object.assign(I18N.ja, {
@@ -25326,13 +25336,13 @@ function keepFiles() {
 	const sw = navigator.serviceWorker,
 		/* every address of this version: what is not in the list belongs to an older one and is thrown away */
 		files = Object.keys(FILES).map(asset),
-		/* small signs and the pictures of the rooms, which the first visit did not show yet */
+		/* small signs and the small pictures of the rooms, which the first visit did not show yet. The large pictures (0.5 MB) are kept one by one when they are looked at; without a connection the small one takes the place */
 		more = [...GEN_IC]
 			.map(n => `assets/ui/${n}.webp`)
 			.concat(
 				"js/qr.js",
 				"js/week.js",
-				Object.keys(FILES).filter(f => f.startsWith("places/"))
+				Object.keys(FILES).filter(f => f.startsWith("places/s/"))
 			)
 			.map(asset);
 	const tell = async () => {
@@ -25345,7 +25355,8 @@ function keepFiles() {
 				.map(e => e.name)
 				.filter(u => u.startsWith(location.origin))
 				.concat(more),
-			waits: !!r.waiting
+			waits: !!r.waiting,
+			page: location.href.split("#")[0]
 		});
 	};
 	/* at once, because a first visit can be short; again for what came a little later, and when a newer worker is ready */
@@ -27548,7 +27559,8 @@ function pickUp() {
 	if ((S.phase === "focus" || S.phase === "exam") && S.hb && Date.now() - S.hb > STALE) {
 		if (S.phase === "focus" && !P.strict && Date.now() - S.hb <= ASK_MAX) askAway();
 		else recoverAt(S.hb);
-	}
+	} else if (RUN(S.phase))
+		saveS(); /* a sign of life at once: another tab reads from it that the session is looked after here */
 }
 /* a session was running when this page was closed: it goes on here, unless another tab has it. The tab that is just closing may need a moment to let go. */
 if (RUN(S.phase)) {

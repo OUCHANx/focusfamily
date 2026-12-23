@@ -15,14 +15,14 @@ Going over a limit: first make something lighter. If the weight is worth it, cha
 
 ## What travels (kB over the wire)
 
-Text counts gzipped, .glb, pictures and letters as they are: GitHub Pages does not compress them. Everything comes from our own address. Phone, empty browser, until the town stands on the screen; then until the room files that are fetched ahead have arrived.
+Text counts gzipped, .glb, pictures and letters as they are: GitHub Pages does not compress them. Everything comes from our own address. Phone, empty browser, until the town stands on the screen, with the copy that lets the app open without a connection next time (0.27 MB more: small room pictures, signs, a few scripts; `worker.js`); then until the room files that are fetched ahead have arrived. Nothing is sent twice: the worker takes what the page has loaded from the browser's own cache, and `budget.mjs` fails when the same file leaves the server a second time.
 
 | What | Limit (kB) | Measured 2026-12-23 | Before |
 |---|---|---|---|
-| `first visit: town` | 3300 | 3,024 | 12,535 |
-| `first visit: first room` | 3600 | 3,253 | 12,548 |
+| `first visit: town` | 3400 | 3,293 | 12,535 |
+| `first visit: first room` | 3650 | 3,522 | 12,548 |
 
-Hard ceiling for the first town view: 5 MB. Of today's 3.0 MB: 3D files 2.1 MB, letters 0.35 MB, the page 0.26 MB, three.js 0.2 MB, icons and scripts 0.1 MB.
+Hard ceiling for the first town view: 5 MB. Of today's 3.3 MB: 3D files 2.1 MB, letters 0.35 MB, the page 0.27 MB, three.js 0.23 MB, small pictures, icons and scripts 0.3 MB, the server's script 0.06 MB.
 
 ## Files (kB)
 
@@ -46,12 +46,13 @@ No single .glb over 1.5 MB. A line with `*` is the sum of the files it matches.
 | `assets/items/*.png` | 420 | in the shop, one by one |
 | `assets/skins/*.png` | 240 | in the closet, one by one |
 | `places/s/*.webp` | 160 | lists of rooms, only the cards in view |
-| `places/*.webp` | 470 | the big room card, one at a time |
+| `places/*.webp` | 470 | the big room card, one at a time (without a connection the small one takes its place) |
 | `assets/fonts/zen-maru-*.woff2` | 5700 | letters: three files at once (160 kB), then only the pieces a page needs |
 | `assets/fonts/zen-maru.css` | 62 | which piece holds which letters |
 | `assets/fonts/OFL.txt` | 5 | never in the app (licence) |
 | `assets/icon-*.png` | 145 | app icon |
 | `assets/og.jpg` | 165 | link previews, never in the app |
+| `assets/pages/*.webp` | 190 | pictures of the page about/, never in the app |
 
 ## One frame (triangles, draw calls)
 

@@ -17,7 +17,7 @@ const NOT = {
 	"database files (the word filter and the names of the operator functions)": ["supabase"],
 	"building and testing": ["tools", "site.config.json", ".gitignore", ".github"],
 	"rules and instructions for the work": ["CLAUDE.md", "DESIGN.md", "README.md", ".claude"],
-	"design rules, reports, papers for the owner": ["docs"],
+	"design rules, reports": ["docs"],
 	"notes from the character work": ["research_notes"]
 };
 const files = execFileSync("git", ["ls-files", "-co", "--exclude-standard", "-z"], {cwd: ROOT, encoding: "utf8"})

@@ -6,7 +6,8 @@
    d  storage full or blocked: the line stays, nothing shown is lost, saving goes on by itself when there is room
    e  two tabs: one owns the session, the other brings it over, or goes on by itself when the first is closed; no double record or reward; purchases and records of both tabs stay
    f  size: three years with 4 sessions a day; the upload queue holds ids, each once, and keeps what was added during an upload
-   g  the reminder on the reward card */
+   g  the reminder on the reward card
+   h  the device slept with two pages in sight, in an old browser: they wake one after the other */
 import http from 'http';import fs from 'fs';import path from 'path';import {fileURLToPath} from 'url';
 import {chromium} from 'playwright-core';
 const HERE=path.dirname(fileURLToPath(import.meta.url)),ROOT=process.env.ROOT||path.resolve(HERE,'..'),OUT=process.argv[2]||path.join(HERE,'shots','save');fs.mkdirSync(OUT,{recursive:true});
@@ -158,7 +159,9 @@ async e(){
   await js(A,()=>window.__fwd(6*6e4));await B.bringToFront();await Promise.all([B.waitForNavigation(),B.locator('#twinGo').click()]);await W(2500);
   const a=await js(A,()=>[S.phase,Tabs.other]),bb=await js(B,()=>[S.phase,Tabs.other,P.map,P.seat,P.city,Math.round(focusMs()/6e4)]);
   ok(`e (${w}): こちらで続ける brings the running session over`,bb[0]==='focus'&&!bb[1]&&bb[3]===5&&!bb[4]&&bb[5]>=6&&a[1]===true&&await openDlg(A)==='twin',[a,bb]);
-  const before=(await get(B,'mycity')).akari;/* both clocks at once: a tab whose clock ran ahead would think that the other one is gone */await Promise.all([js(B,()=>window.__fwd(45*6e4)),js(A,()=>window.__fwd(45*6e4,false))]);await W(1500);
+  const before=(await get(B,'mycity')).akari;/* both clocks at the same real moment: a tab whose clock ran ahead would think that the other one is gone */
+  const at=Date.now()+1200,later=([at,note])=>new Promise(r=>{const f=()=>{const d=at-performance.timeOrigin-performance.now();if(d>2)return setTimeout(f,d-1);window.__fwd(45*6e4,note);r()};f()});
+  await Promise.all([B.evaluate(later,[at,true]),A.evaluate(later,[at,false])]);for(let i=0;i<40&&(await get(B,'sessions')).length<4;i++)await W(200);await W(1200);
   const S=await get(B,'sessions'),M=await get(B,'mycity');ok(`e (${w}): one record, one reward`,S.length===4&&M.akari===before+60,[S.length,M.akari-before]);ok(`e (${w}): the other tab is free again`,await openDlg(A)===''&&!(await js(A,()=>Tabs.other)));
   /* both tabs change things */
   await js(A,()=>{MC.akari-=100;MC.inv.bench=(MC.inv.bench||0)+1;saveMC();P.nick='A';saveP()});await W(300);await js(B,()=>{MC.akari+=25;MC.inv.lamp=5;saveMC();P.dream='B';saveP();sessions.push({id:'bb',start:Date.now(),end:Date.now(),min:5});saveSessions()});await W(300);
@@ -173,6 +176,17 @@ async e(){
   {const c=await ctxOf(withPrefs(fixture('today'),seated),{init:locks?undefined:()=>{Object.defineProperty(Navigator.prototype,'locks',{value:undefined})}}),A=await page(c),B=await page(c);await start(A);await W(600);const was=await openDlg(B);await A.close();await B.bringToFront();
    const on=await B.waitForFunction(()=>window.__in&&!document.getElementById('twin').open&&window.__in('S.phase==="focus"&&!Tabs.other&&!askHold'),null,{timeout:15e3}).then(()=>true,()=>false);await W(800);await js(B,()=>window.__fwd(51*6e4));await W(1500);
    ok(`e (${w}): the owner was closed: goes on in the other tab and is recorded`,was==='twin'&&on&&(await get(B,'sessions')).length===4,[was,on,await js(B,()=>S.phase),(await get(B,'sessions')).length]);await c.close()}}
+},
+/* the device slept with two pages in sight and no locks: they wake one after the other, the session is over meanwhile. In every order it is recorded and paid once */
+async h(){
+  for(const [w,first,wait] of [['the other page wakes first',0,1500],['the other page wakes first, the owner much later',0,9000],['the owner wakes first',1,1500],['the owner wakes first, the other much later',1,9000]]){
+   const c=await ctxOf(withPrefs(fixture('today'),seated),{init:()=>{Object.defineProperty(Navigator.prototype,'locks',{value:undefined})}}),A=await page(c),B=await page(c);
+   await start(B);await W(700);const was=await openDlg(A),before=(await get(B,'mycity')).akari,two=[A,B];if(first)two.reverse();
+   await js(two[0],()=>window.__fwd(51*6e4));await W(wait);await js(two[1],()=>window.__fwd(51*6e4,false)).catch(()=>{});
+   /* a page that takes over after a long sleep asks first whether the studying went on: yes */
+   let asked=false;for(let i=0;i<60&&(await get(B,'sessions').catch(()=>[])).length<4;i++){await W(250);for(const p of [A,B])if((await openDlg(p).catch(()=>''))==='away'&&await get(p,'timer')){asked=true;await p.locator('#awayYes').click({timeout:3e3}).catch(()=>{})}}await W(5000);
+   const S=await get(B,'sessions'),M=await get(B,'mycity'),T=await get(B,'timer'),st=[];for(const p of [A,B])st.push([await js(p,()=>[S.phase,Tabs.other,askHold]),await openDlg(p)]);
+   ok(`h: ${w}: one record, one reward${asked?', after the question':''}`,was==='twin'&&S.length===4&&S[3].min===50&&M.akari===before+60,[was,S.length,S[3]&&S[3].min,M.akari-before,T,st]);ok(`h: ${w}: both pages are free`,st.every(x=>x[0][0]!=='focus'&&!x[0][1]&&!x[0][2]&&x[1]===''),st);await c.close()}
 },
 async f(){
   const c=await ctxOf(fixture('today')),p=await page(c);

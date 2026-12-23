@@ -215,7 +215,7 @@ await part("d", async () => {
 	await wait(700);
 	const said = await v.text("#toast");
 	await shot(v, "session");
-	ok("d: closed while a session runs, and said why", /集中と休けいが終わってから/.test(said) && v.p.url().startsWith(srv.url + "#"), [said, v.p.url()]);
+	ok("d: closed while a session runs, and said why", /集中と休憩が終わってから/.test(said) && v.p.url().startsWith(srv.url + "#"), [said, v.p.url()]);
 	const [beside] = await Promise.all([v.ctx.waitForEvent("page", {timeout: 15000}), v.tap('#drawer .pagelinks a[href="help/"]')]);
 	await beside.waitForLoadState();
 	ok("d: help opens beside the app while a session runs", /\/help\/$/.test(beside.url()) && (await v.timer()) === "focus", [beside.url(), await v.timer()]);

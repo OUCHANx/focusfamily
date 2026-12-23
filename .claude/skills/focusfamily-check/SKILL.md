@@ -42,7 +42,7 @@ cd tools && npm i && node check.mjs
 cd tools && node sql-test.mjs
 ```
 - Runs every `supabase/schema*.sql` twice on PGlite (files must be re-runnable) and checks friends, gifts, room numbers, RLS and that anonymous visitors are locked out. Add checks for every new function.
-- For behaviour across two users, run `node mock-supabase.mjs` (port 8790), serve a copy of the site whose `config.js` points at `http://localhost:8790`, and open it on `http://localhost:…` and `http://127.0.0.1:…` (two origins = two users). The mock has no realtime: reload a tab to see the other user's latest seat.
+- For behaviour across two users, run `node mock-supabase.mjs` (port 8790), serve a copy of the site whose `config.js` points at `http://localhost:8790`, and open it on `http://localhost:…` and `http://127.0.0.1:…` (two origins = two users). The app asks for news by itself every 20 to 60 s. `node seattest.mjs 12b` (also `12` and `11`) starts its own stand-in and tests the seat of a locked phone, taken seats, a second screen and a lost connection; run it after every change to `Presence`.
 - After the PR is merged, the person must run the new schema file once in the Supabase SQL Editor. You can confirm it ran without writing anything: call the new function on the live project with only the publishable key; `permission denied` means it exists, `PGRST202` means it is missing (send the function's real parameters).
 
 ## 4. Rules to re-check by eye

@@ -5,6 +5,7 @@
    Requests run as the database role the app has, under row level security, one after the other. There is no realtime.
    Extra addresses for tests (GET):
      /mock/advance?min=25[&user=<id>]   lets time pass on the server for all stored times of seats, rooms, chat and gifts (one user only: just that seat)
+     /mock/advance?min=25&world=1       the same, and the server's clock in the answers moves on too: use it when the clocks of all test pages are moved by the same time
      /mock/calls[?reset=1]              every request since the start or the last reset: [{at, user, call}] (count the requests of an hour)
      /mock/net?mode=ok|down|slow|limit  down: every request answers 503; slow: every request takes 30 s; limit: signing in answers 429 */
 import {PGlite} from '@electric-sql/pglite';import http from 'http';import crypto from 'crypto';import {schemaFiles,sqlOf,boot} from './sql-env.mjs';
@@ -16,7 +17,9 @@ const send=(res,code,body)=>{res.writeHead(code,{'content-type':'application/jso
 /* like PostgREST: a fresh transaction with the caller's id and role */
 const asUser=(uid,sql,vals)=>db.transaction(async tx=>{await tx.query(`select set_config('test.uid',$1,true)`,[uid]);await tx.exec(`set local role ${uid?'authenticated':'anon'}`);return tx.query(sql,vals)});
 const CODES={'42883':[404,'PGRST202'],'42P01':[404,'PGRST205'],'42501':[403,'42501']};
-let calls=[],net='ok';
+let calls=[],net='ok',skew=0;
+/* the times in the answers of the new functions follow the moved clock */
+const moved=x=>!skew||!x||typeof x!=='object'?x:Array.isArray(x)?x.map(moved):Object.fromEntries(Object.entries(x).map(([k,v])=>[k,['now','at','since','until'].includes(k)&&v>1e12?v+skew:moved(v)]));
 const has=async(t,c)=>(await db.query('select 1 from information_schema.columns where table_name=$1 and column_name=$2',[t,c])).rows.length>0;
 const advance=async(min,user)=>{const by=`make_interval(secs=>${+min*60})`,lease=await has('seat_claims','until_at');
   await db.query(`update seat_claims set updated_at=updated_at-${by},since=since-${by}${lease?`,until_at=until_at-${by}`:''} where $1='' or user_id::text=$1`,[user]);
@@ -26,7 +29,7 @@ http.createServer(async(req,res)=>{if(req.method==='OPTIONS')return send(res,204
   let body='';for await(const c of req)body+=c;const u=new URL(req.url,'http://x'),q=u.searchParams;
   const tok=(req.headers.authorization||'').split(' ')[1]||'';let uid='';try{uid=JSON.parse(Buffer.from(tok.split('.')[1]||'','base64url')).sub||''}catch(e){}
   try{
-    if(u.pathname==='/mock/advance'){await advance(q.get('min')||0,q.get('user')||'');return send(res,200,'ok')}
+    if(u.pathname==='/mock/advance'){await advance(q.get('min')||0,q.get('user')||'');if(q.get('world'))skew+=q.get('min')*60e3;return send(res,200,'ok')}
     if(u.pathname==='/mock/calls'){const r=calls;if(q.get('reset'))calls=[];return send(res,200,r)}
     if(u.pathname==='/mock/net'){net=q.get('mode')||'ok';return send(res,200,net)}
     calls.push({at:Date.now(),user:uid,call:u.pathname.replace(/^\/(rest|auth)\/v1\//,'')});
@@ -42,7 +45,7 @@ http.createServer(async(req,res)=>{if(req.method==='OPTIONS')return send(res,204
     const m=u.pathname.match(/^\/rest\/v1\/rpc\/(\w+)/);
     if(m){const fn=m[1],args=body?JSON.parse(body):{},ks=Object.keys(args).filter(k=>/^\w+$/.test(k));const sql=`select * from public.${fn}(${ks.map((k,i)=>`${k}=>$${i+1}`).join(',')})`;
       const r=await asUser(uid,sql,ks.map(k=>args[k]===null?null:typeof args[k]==='object'?JSON.stringify(args[k]):args[k]));
-      if(SETOF.has(fn))return send(res,200,r.rows);const row=r.rows[0];return send(res,200,row?Object.values(row)[0]:null)}
+      if(SETOF.has(fn))return send(res,200,r.rows);const row=r.rows[0];return send(res,200,row?moved(Object.values(row)[0]):null)}
     const t=u.pathname.match(/^\/rest\/v1\/(\w+)/);
     if(t&&req.method==='POST'){const rows=[].concat(JSON.parse(body||'[]'));if(!rows.length)return send(res,201,[]);const cols=[...new Set(rows.flatMap(Object.keys))].filter(k=>/^\w+$/.test(k)).join(',');
       await asUser(uid,`insert into public.${t[1]}(${cols}) select ${cols} from json_populate_recordset(null::public.${t[1]},$1) on conflict do nothing`,[JSON.stringify(rows)]);return send(res,201,[])}

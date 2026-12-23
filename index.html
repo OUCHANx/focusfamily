@@ -621,6 +621,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 	min-height:40px;
 	padding:0 16px
 }
+/* at the desk the two buttons of the session stand in this place; もちもの is back after standing up */
+.stage:has(#sessBar:not([hidden])) #myBar{
+	display:none
+}
 #b-shop{
 	display:none
 }
@@ -3973,11 +3977,15 @@ dialog.cc .ccw>div{
 		flex-direction:column;
 		max-height:calc(100dvh - 250px)
 	}
+	/* the padding leaves room for the ring around the field that has the focus */
 	dialog.cc .ccw>div{
 		min-height:0;
 		flex:1;
 		overflow:auto;
-		padding:2px
+		margin-inline:calc(-1*var(--space-2));
+		padding:var(--space-1) var(--space-2);
+		/* a field that gets the focus stops below the tabs, not behind them */
+		scroll-padding-top:calc(var(--hit) + var(--space-5))
 	}
 	dialog.cc .cctabs{
 		position:sticky;
@@ -3991,6 +3999,23 @@ dialog.cc .ccw>div{
 		width:auto;
 		height:30vh;
 		margin:0 auto
+	}
+}
+@media (max-width:360px){
+	/* the six tabs stay in one line on the smallest phones: a second line would leave no room for the fields */
+	dialog.cc .cctabs{
+		flex-wrap:nowrap;
+		gap:var(--space-1)
+	}
+	dialog.cc .cctabs button{
+		flex:1 1 0;
+		min-width:0;
+		padding-inline:0
+	}
+}
+@media (max-width:560px) and (max-height:620px){
+	dialog.cc canvas.ccp3,dialog.cc #ccPrev{
+		height:22vh
 	}
 }
 .colors .ccpick{
@@ -5481,14 +5506,6 @@ dialog.shopd[open]{
 	line-height:1;
 	filter:drop-shadow(0 3px 0 rgba(0,0,0,.08))
 }
-.sc-art small{
-	position:absolute;
-	left:6px;
-	bottom:4px;
-	font-size:var(--fs-1);
-	font-weight:900;
-	color:var(--soft)
-}
 .sc-art .badge{
 	position:absolute;
 	left:-6px;
@@ -5516,6 +5533,12 @@ dialog.shopd[open]{
 }
 .sc b{
 	font-size:var(--fs-3)
+}
+.sc .cells{
+	margin-bottom:var(--space-1);
+	font-size:var(--fs-2);
+	line-height:var(--lh-tight);
+	color:var(--soft)
 }
 .sc .buy{
 	display:inline-flex;
@@ -5785,7 +5808,7 @@ p,li,small,h2,h3,h4,.note,b,span{
 .ru .pc-ic{
 	margin:0 4px 0 6px
 }
-.sc-art small,.wal b,.q .rw em,.subj .nm small,.skins .sk small,.items li small{
+.wal b,.q .rw em,.subj .nm small,.skins .sk small,.items li small{
 	font-size:var(--fs-2)
 }
 .skins .sk .cond{
@@ -5927,9 +5950,6 @@ button:focus:not(:focus-visible){
 }
 .subj .nm i{
 	box-shadow:0 0 0 2px var(--edge)
-}
-.sc-art small{
-	font-size:var(--fs-2)
 }
 /* sheets: centred in the space above the bottom bar */
 dialog.sheet{
@@ -11980,7 +12000,7 @@ function renderShopGrid() {
 				c = catOf(k),
 				own = MC.inv[k] || 0;
 			return (
-				`<div class="sc${can ? "" : " poor"}"><div class="sc-art">${SHOP_NEW.has(k) ? `<i class="badge">${esc(t("shopNew"))}</i>` : ""}${own ? `<i class="own">${esc(t("shopOwn", {n: own}))}</i>` : ""}${thumb(k)}<small>${esc(t("shopCells", {w, d: dd}))}</small></div><b>${esc(itemName(k))}</b>` +
+				`<div class="sc${can ? "" : " poor"}"><div class="sc-art">${SHOP_NEW.has(k) ? `<i class="badge">${esc(t("shopNew"))}</i>` : ""}${own ? `<i class="own">${esc(t("shopOwn", {n: own}))}</i>` : ""}${thumb(k)}</div><b>${esc(itemName(k))}</b><small class="cells">${esc(t("shopCells", {w, d: dd}))}</small>` +
 				`<button type="button" class="buy" data-buy="${k}" ${can ? "" : "disabled"} aria-label="${esc(itemName(k))} ${pr}">${ic("spark", "sp-c cur")}${pr}</button>${can ? "" : `<small class="short">${esc(t("shortBy", {n: pr - MC.akari}))}</small>`}</div>`
 			);
 		})

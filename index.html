@@ -468,6 +468,8 @@ dialog.cc canvas.ccp3{width:100%;height:auto;aspect-ratio:400/480;display:block}
 #b-solo.btn.purple{background:transparent;color:var(--purple);border-color:var(--purple)}
 .reward .racts{display:flex;flex-wrap:wrap;gap:var(--space-2);justify-content:center;margin-top:var(--space-3)}.reward .racts .btn{flex:1 1 auto;white-space:nowrap}
 .stage .reward .x{position:absolute;right:var(--space-2);top:var(--space-2);z-index:3;width:var(--hit);height:var(--hit);border-radius:50%;background:var(--card);color:var(--ink);border:2px solid var(--edge);box-shadow:0 2px 0 var(--ledge);font:inherit;cursor:pointer}
+.vh{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.btn.armed{border-color:var(--danger);color:var(--danger)}
 .reward.next{padding-top:var(--space-6)}.reward .rq{margin:0;font-size:var(--fs-5);font-weight:900}.reward.next .rt{margin-top:var(--space-1)}
 .reward .rlink{margin-top:var(--space-2);background:none;border:0;color:var(--soft);font:inherit;font-size:var(--fs-2);text-decoration:underline;cursor:pointer;min-height:var(--hit)}
 /* 7. the floating hint never sits under a card, dialog or the reward */
@@ -792,6 +794,8 @@ dialog.shopd[open]{height:min(720px,calc(100dvh - var(--bar-gap) - 24px))}
  .stage .hudL:not(.min)>.acts .btn{min-height:52px}
  .stage .hudL:not(.min)>.acts .btn.main{flex:1 1 auto}
  .stage .hudL>.acts .kbd{display:none}
+ .stage .hudL>.acts:has(#b-end.armed) #b-pause,.stage .hudL>.acts:has(#b-end.armed) #b-resume{display:none}
+ .stage .hudL>.acts #b-end.armed{flex:1 1 auto}
  .stage .hudL.min>.acts{display:none}
  .stage .hudL:not(.min)>#seatCard .seatname{font-size:var(--fs-3)}
  .stage .hudL:not(.min)>#seatCard .seatst{font-size:var(--fs-2);margin:0}
@@ -1270,6 +1274,7 @@ const track=(name,props={})=>{if(!P.ana)return;const q=store.get("evq",[]);if(q.
 const PAUSE_MAX=5*60e3,PAUSE_EVERY=25*60e3,MAX_WATCH=4*60,STALE=10*60e3;
 let S=Object.assign({phase:"idle",mode:25,custom:40,subj:"",memo:""},store.get("timer",{}));if(S.mode==="c")S.mode=Math.max(5,Math.min(180,+S.custom||25));
 let setupOpen=false;
+let endArm=0,endAt=0,endReset=()=>{};   /* おわる two-step state (see b-end) */
 const saveS=()=>{if(S.phase!=="idle")S.hb=now();store.set("timer",S)};
 const focusMs=()=>S.acc+(S.phase==="focus"?now()-S.seg:0);
 const target=()=>S.mode==="c"?Math.max(5,Math.min(180,+S.custom||25)):S.mode;
@@ -1377,7 +1382,7 @@ function renderTimer(){
   $("b-setBack").hidden=ph!=="idle";
   $("b-start").textContent=P.seat<0?t("startNeedSeat"):t("start");
   const pl=ph==="focus"?pausesLeft():0;$("b-pause").textContent=pl>0?t("pause",{n:pl}):t("pauseNone");$("b-pause").disabled=pl<1;
-  $("b-start").hidden=ph!=="idle";$("b-pause").hidden=ph!=="focus";$("b-resume").hidden=ph!=="paused";$("b-end").hidden=!(ph==="focus"||ph==="paused");$("b-skip").hidden=ph!=="break";$("b-exitExam").hidden=ph!=="exam";
+  $("b-start").hidden=ph!=="idle";$("b-pause").hidden=ph!=="focus";$("b-resume").hidden=ph!=="paused";$("b-end").hidden=!(ph==="focus"||ph==="paused");if(endArm&&$("b-end").hidden)endReset();$("b-skip").hidden=ph!=="break";$("b-exitExam").hidden=ph!=="exam";
 }
 let tick=0;
 const loop=()=>{clearTimeout(tick);renderTimer();if(!document.hidden&&S.phase!=="idle")tick=setTimeout(loop,1000-now()%1000+15)};
@@ -1389,7 +1394,14 @@ if(!P.readAdded){P.readAdded=true;if(!P.subjects.some(x=>x.name==="読書"))P.su
 /* reading timer: with the subject 読書 the note field becomes the book's title, and きろく shows a bookshelf */
 const memoHint=()=>{const sj=P.subjects.find(x=>x.id===$("subj").value);const rd=sj?.name==="読書";$("memo").placeholder=rd?t("readPh"):"";$("memo").previousElementSibling.textContent=t(rd?"readLabel":"memoLabel")};
 $("subj").onchange=e=>{P.curSubj=e.target.value;saveP();memoHint()};setTimeout(memoHint,0);
-$("b-start").onclick=()=>{start();loop();if(S.phase!=="idle")window.setFold?.(true);if(P.seat>=0&&S.phase==="focus")Map3D.setEye?.(true)};$("b-pause").onclick=()=>{pause();loop()};$("b-resume").onclick=()=>{resume();loop()};$("b-end").onclick=()=>finish(false);$("b-skip").onclick=skipBreak;$("b-exitExam").onclick=stopExam;
+$("b-start").onclick=()=>{start();loop();if(S.phase!=="idle")window.setFold?.(true);if(P.seat>=0&&S.phase==="focus")Map3D.setEye?.(true)};$("b-pause").onclick=()=>{pause();loop()};$("b-resume").onclick=()=>{resume();loop()};$("b-skip").onclick=skipBreak;$("b-exitExam").onclick=stopExam;
+/* おわる: once a minute has been studied the first press only arms the button (its label changes for 4 s), the second press ends. The same two steps for touch, mouse, keyboard and screen readers (the new label is also announced). */
+Object.assign(I18N.ja,{endSure:"もう一度押すとおわります"});
+{const b=$("b-end"),say=document.createElement("span");say.className="vh";say.id="endSay";say.setAttribute("role","status");b.after(say);
+ const reset=endReset=()=>{clearTimeout(endArm);endArm=0;b.textContent=t("end");b.classList.remove("armed");say.textContent=""};
+ b.onclick=()=>{if(!endArm&&focusMs()>=60e3){b.textContent=say.textContent=t("endSure");b.classList.add("armed");endAt=Date.now();endArm=setTimeout(reset,4000);return}
+  if(endArm&&Date.now()-endAt<350)return;   /* a double tap is one press */
+  reset();finish(false)}}
 setInterval(()=>{if(S.phase!=="idle")saveS()},30e3);
 /* leaving the page while focusing */
 document.addEventListener("visibilitychange",()=>{

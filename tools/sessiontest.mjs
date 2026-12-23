@@ -3,7 +3,8 @@
    a  timer setup sheet on phones: はじめる can be tapped at 390x844, 390x664, 360x640, 320x568 and 844x390 (returning student)
    b  the same on a first visit with the coach card
    c  PC: はじめる is not clipped by the panel
-   d  reward card: stays, its main button starts the next session during the break; the invitation after a break stays and works */
+   d  reward card: stays, its main button starts the next session during the break; the invitation after a break stays and works
+   e  おわる: at once under 60 s; after that the first press arms, the second ends, and the armed state goes away after 4 s (also by keyboard) */
 import {chromium} from 'playwright-core';import http from 'http';import fs from 'fs';import path from 'path';import {fileURLToPath} from 'url';
 const ROOT=process.env.ROOT||path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),OUT=process.argv[2]||path.join(ROOT,'tools','shots','session');fs.mkdirSync(OUT,{recursive:true});
 const ONLY=(process.env.ONLY||'').split(',').filter(Boolean),on=k=>!ONLY.length||ONLY.includes(k);
@@ -69,4 +70,17 @@ if(on('d')){const {ctx,p,errs}=await open({}, {clock:true});
   await ff(p,2);s=await st(p);ok('d: the invitation is still there 2 minutes later',s.reward,JSON.stringify(s));await p.screenshot({path:path.join(OUT,'invitation.png')});
   ok('d: its main button starts the third session',await tap(p,'#rwAgain')&&(await W(1000),s=await st(p),s.phase==='focus'&&s.mode===25&&!s.reward),JSON.stringify(s));
   ok('d: no script errors, no browser dialogs',!errs.length,errs.join(' | '));await ctx.close()}
+const unfold=async p=>{if(await p.evaluate(()=>document.getElementById('hudL').classList.contains('min')))await tap(p,'#timer');await W(600)};
+if(on('e')){const {ctx,p,errs}=await open({}, {clock:true,viewport:{width:390,height:664}});
+ if(on('e')){
+  await begin(p);await unfold(p);await p.clock.fastForward(20e3);await W(300);
+  ok('e: under 60 s one tap on おわる ends',await tap(p,'#b-end')&&(await W(500),(await st(p)).phase==='idle'));
+  await begin(p);await unfold(p);await ff(p,3);
+  ok('e: after 3 min the first tap only arms the button',await tap(p,'#b-end')&&(await W(500),true)&&await p.evaluate(()=>{const b=document.getElementById('b-end');return b.innerText.trim()==='もう一度押すとおわります'&&document.getElementById('endSay').textContent==='もう一度押すとおわります'&&JSON.parse(localStorage.getItem('focusfamily.v1.timer')).phase==='focus'}));
+  ok('e: the armed button is on screen and tappable',(await hit(p,'#b-end')).ok);await p.screenshot({path:path.join(OUT,'end-armed.png')});
+  await p.clock.fastForward(4500);await W(500);let s=await st(p);ok('e: 4 s later it is おわる again and the session still runs',s.end==='おわる'&&s.phase==='focus',JSON.stringify(s));
+  await p.focus('#b-end');await p.keyboard.press('Enter');await W(700);s=await st(p);ok('e: keyboard: first Enter arms',s.end==='もう一度押すとおわります'&&s.phase==='focus',JSON.stringify(s));
+  await p.keyboard.press('Enter');await W(900);s=await st(p);ok('e: keyboard: second Enter ends and records 3 min',s.phase==='idle'&&s.lastMin===3,JSON.stringify(s));
+  await p.evaluate(()=>{document.getElementById('reward').hidden=true})}
+ ok('e: no script errors, no browser dialogs',!errs.length,errs.join(' | '));await ctx.close()}
 await b.close();srv.close();console.log(fail?`\n${fail} check(s) FAILED`:'\nall checks passed');process.exit(fail?1:0);

@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-zFu3MChTScpdDxwQmCGjg28X45/mJuAx6L/P5nF6NjM=' 'sha256-zToYWbBKfFY/4es/+0Q5KzCv6BY2UgTmP689kSYRDbY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co wss://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-zFu3MChTScpdDxwQmCGjg28X45/mJuAx6L/P5nF6NjM=' 'sha256-J8N0u36qqzEe2Oi7w9JmH3W58m7p8vO+w6QKsfjiJ7M='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co wss://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -9109,6 +9109,7 @@ const store = {
 	works: true,
 	gen: null,
 	reloading: false,
+	own: false /* this tab opened with records or made one (not: heard of them from another tab) */,
 	raw(k) {
 		try {
 			return localStorage.getItem(STORE_PRE + k);
@@ -9191,6 +9192,8 @@ const store = {
 	set(k, v) {
 		if (this.moved()) return false;
 		this.pull(k);
+		/* looking showed that this tab opens again: it must not write over what it found */
+		if (this.reloading) return false;
 		const raw = JSON.stringify(v);
 		if (!this.kept.has(k) && (this.raw(k) === raw || this.put(k, raw))) {
 			delete this.mem[k];
@@ -9227,14 +9230,18 @@ const store = {
 		this.seen[k] = v;
 		return true;
 	},
-	/* the browser data was cleared while this tab was open and another tab began anew: the tab that has records keeps them, an empty one opens again */
+	/* the browser data was cleared while this tab was open and another tab began anew: the tab with records of its own puts them back, first of all whose data this is; the empty one opens again */
 	same() {
 		let id = "";
 		try {
 			id = JSON.parse(this.raw("prefs")).id;
 		} catch (e) {}
 		if (!id || !P.id || id === P.id) return id === P.id;
-		if (!sessions.length) {
+		if (this.own) {
+			if ([null, "[]", this.seen.sessions].includes(this.raw("sessions")))
+				for (const k of new Set(["prefs", ...Object.keys(this.live)]))
+					if (this.seen[k]) this.put(k, this.seen[k]);
+		} else {
 			this.reloading = true;
 			location.reload();
 		}
@@ -9895,6 +9902,7 @@ const seatName = i => {
 
 /* ================= records (saved on every change and every 30 s) ================= */
 let sessions = store.get("sessions", []);
+store.own = sessions.length > 0;
 /* rows are only ever added: what another tab recorded stays */
 const joinSessions = (a, b) => {
 	const has = new Set(a.map(s => s.id)),
@@ -9912,6 +9920,7 @@ const saveSessions = () => {
 const outId = x => (typeof x === "string" ? x : x.id);
 let closetNew = false;
 const record = o => {
+	store.own = true;
 	sessions.push(o);
 	saveSessions();
 	/* the closet opens with the first finished session */

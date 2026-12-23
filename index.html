@@ -3569,6 +3569,18 @@ $("tpls").onclick=e=>{const b=e.target.closest("button[data-tpl]");if(!b)return;
 $("lang").onchange=e=>{P.lang=e.target.value;saveP();applyI18n();renderMaps();tmLast="";changed();show();renderOnb();renderAsk()};
 $("nick").oninput=e=>{P.nick=e.target.value.trim().slice(0,12);saveP();Presence.push();changed()};
 $("dream").oninput=e=>{P.dream=e.target.value.trim().slice(0,30);saveP();clearTimeout(dreamT);dreamT=setTimeout(()=>Presence.profile?.(),800)};let dreamT=0;
+/* schema11.sql: the server does not store contact details or harsh words in the nickname and the dream. Ask it as soon
+   as the student has finished typing, say so and put the earlier text back. Without the function (offline, or the SQL
+   not run yet) the answer is "fine" and nothing changes. */
+Object.assign(I18N.ja,{txNg:"連絡先やきつい言葉は使えません"});
+const textOk=async s=>{if(!s||!Presence.online)return true;try{const {data,error}=await Presence.sb.rpc("text_ok",{p_text:s});return !!error||data!==false}catch(e){return true}};
+const txPrev={nick:P.nick||"",dream:P.dream||""};
+async function guardText(key){const v=P[key]||"",old=txPrev[key];if(!v||v===old){txPrev[key]=v;return}
+  if(await textOk(v)){if((P[key]||"")===v)txPrev[key]=v;return}
+  if((P[key]||"")!==v)return;
+  P[key]=old&&await textOk(old)?old:"";txPrev[key]=P[key];saveP();const el=$(key);if(el)el.value=P[key];
+  if(key==="nick"){Presence.push();changed()}else Presence.profile?.();msg("txNg")}
+$("nick").addEventListener("change",()=>guardText("nick"));$("dream").addEventListener("change",()=>guardText("dream"));
 const MIX=["rain","cafe","fire","waves","birds"];
 function renderMix(){const A=P.amb||{};$("mix").innerHTML=MIX.map(k=>`<label class="mix-r"><span>${esc(t("mix_"+k))}</span><input type="range" min="0" max="100" step="5" value="${Math.round((A[k]||0)*100)}" data-mix="${k}" aria-label="${esc(t("mix_"+k))}"></label>`).join("")}
 renderMix();$("mix").addEventListener("input",e=>{const r=e.target.closest("[data-mix]");if(!r)return;P.amb={...(P.amb||{}),[r.dataset.mix]:+r.value/100};saveP();Music.amb()});
@@ -3787,6 +3799,7 @@ $("ccCloth").onclick=e=>{const b=e.target.closest("button[data-k]");if(!b)return
 $("cc").addEventListener("cancel",e=>{if(!P.avatar)e.preventDefault()});
 $("ccOk").onclick=async()=>{P.avatar=ccV2();P.color=ccCol;P.nick=$("ccName").value.trim().slice(0,12);saveP();$("cc").close();Presence.push();changed();
   const f=ccAfter;ccAfter=null;if(f)f();else if(Map3D.destroy){Map3D.destroy();Map3D.destroy=null;await build3D()}};
+$("ccOk").addEventListener("click",()=>guardText("nick"));
 $("b-cc").onclick=()=>openCC();
 /* ================= routing & boot ================= */
 let curView="room";const VIEWS=["room","log","exam","story","prefs"];

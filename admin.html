@@ -80,21 +80,51 @@ td.n,th.n{text-align:right}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const C=window.FOCUSFAMILY_CONFIG||window.TOMOSHIBI_CONFIG||{};
-let pass="";try{pass=sessionStorage.getItem("tmsb-admin")||""}catch(e){}
+let pass="",tok="";try{tok=sessionStorage.getItem("ff-admin-tok")||"";pass=sessionStorage.getItem("tmsb-admin")||""}catch(e){}
+const post=(fn,a,key)=>fetch(C.supabaseUrl+"/rest/v1/rpc/"+fn,{method:"POST",headers:{apikey:C.supabaseKey,Authorization:"Bearer "+C.supabaseKey,"Content-Type":"application/json"},body:JSON.stringify({p_pass:key,...a})}).catch(()=>null);
+const json=async r=>r&&r.ok?r.json():null;
+const bad=d=>d==="bad_pass"||!!(d&&d.error==="bad_pass");
+const pause=()=>new Promise(r=>setTimeout(r,150+Math.random()*150));
+const keep=(k,v)=>{try{v?sessionStorage.setItem(k,v):sessionStorage.removeItem(k)}catch(e){}};
+/* schema11.sql: after wrong guesses (by anyone) the server looks at one guess every 3 seconds and answers {retry:true} to the rest.
+   It never locks, so asking again gets in: signIn keeps asking for up to about a minute instead of showing "wrong".
+   A right pass phrase also returns a 12-hour pass ("session"); every later call uses that pass and is not slowed down by other people's guesses.
+   Before schema11.sql is run there is no "session" and no {retry:true}: the page then works with the pass phrase as it always did. */
+const TRIES=240;let busy=false;
+async function signIn(say){
+  for(let i=0;i<TRIES;i++){
+    const r=await post("admin_stats",{},pass);if(!r||!r.ok)return {http:r?r.status:"通信エラー"};
+    const d=await r.json();
+    if(d.error&&d.retry){if(say)say();await pause();continue}
+    if(!d.error&&d.session){tok=d.session;keep("ff-admin-tok",tok);keep("tmsb-admin","")}
+    else if(!d.error)keep("tmsb-admin",pass);
+    return {d}}
+  return {d:{error:"bad_pass",retry:true}}}
 async function load(){
-  $("err").textContent="";
-  const r=await fetch(C.supabaseUrl+"/rest/v1/rpc/admin_stats",{method:"POST",headers:{apikey:C.supabaseKey,Authorization:"Bearer "+C.supabaseKey,"Content-Type":"application/json"},body:JSON.stringify({p_pass:pass})}).catch(()=>null);
-  if(!r||!r.ok){$("err").textContent="読み込めませんでした（"+(r?r.status:"通信エラー")+"）。schema2.sql を実行済みか確認してください。";return}
-  const d=await r.json();
-  if(d.error){$("err").textContent="合言葉が違います。";$("out").hidden=true;$("login").hidden=false;return}
-  try{sessionStorage.setItem("tmsb-admin",pass)}catch(e){}
-  $("login").hidden=true;$("out").hidden=false;render(d);reports();
+  if(busy)return;busy=true;$("err").textContent="";
+  try{
+    let d=null,ended=false;
+    if(tok){const r=await post("admin_stats",{},tok);
+      if(!r||!r.ok){$("err").textContent="読み込めませんでした（"+(r?r.status:"通信エラー")+"）。少し待ってから「更新」を押してください。";return}
+      d=await r.json();if(d.error){d=null;tok="";keep("ff-admin-tok","");ended=true}}
+    if(!d){
+      if(!pass){$("out").hidden=true;$("login").hidden=false;if(ended)$("err").textContent="時間がたったので、もう一度合言葉を入れてください。";return}
+      const s=await signIn(()=>{$("err").textContent="確かめています…（まちがいが続いたあとは、少し時間がかかります）"});
+      if(!s.d){$("err").textContent="読み込めませんでした（"+s.http+"）。schema2.sql を実行済みか確認してください。";return}
+      d=s.d;
+      if(d.error){$("err").textContent=d.retry?"いまは確かめられませんでした。少し待ってから、もう一度「開く」を押してください。":"合言葉が違います。";$("out").hidden=true;$("login").hidden=false;return}}
+    $("err").textContent="";$("login").hidden=true;$("out").hidden=false;render(d);reports();
+  }finally{busy=false}
 }
 /* chat reports (schema9.sql): same pass phrase, nothing comes back without it */
 const STAMPS={s1:"がんばろう！",s2:"おつかれさま",s3:"いっしょにがんばろう",s4:"休けいしよう",s5:"ファイト！",s6:"ありがとう",s7:"おはよう",s8:"おやすみ"};
-const rpc=(fn,a)=>fetch(C.supabaseUrl+"/rest/v1/rpc/"+fn,{method:"POST",headers:{apikey:C.supabaseKey,Authorization:"Bearer "+C.supabaseKey,"Content-Type":"application/json"},body:JSON.stringify({p_pass:pass,...a})}).then(r=>r.ok?r.json():null).catch(()=>null);
+/* with the 12-hour pass these are never slowed down. If the pass has run out and the pass phrase is still in this tab, sign in again and repeat once. */
+const rpc=async(fn,a)=>{let d=await json(await post(fn,a,tok||pass));
+  if(tok&&bad(d)){tok="";keep("ff-admin-tok","");if(pass){await signIn();if(tok)d=await json(await post(fn,a,tok))}}
+  return d};
 async function reports(){const d=await rpc("admin_reports"),el=$("reps");
   if(!d){el.innerHTML=`<li class="note">通報を読み込めませんでした。schema9.sql を実行済みか確認してください。</li>`;return}
+  if(d.error){el.innerHTML=`<li class="note">いまは通報を読み込めませんでした。少し待ってから「更新」を押してください。</li>`;return}
   el.innerHTML=(d.reports||[]).map(r=>`<li class="${r.reviewed?"done":""}"><div class="m">${esc(new Date(r.created_at).toLocaleString("ja-JP"))}・${esc(r.room_id)}・${esc(r.name||"名前なし")} @${esc(r.handle)}・通報${r.n}件・${r.hidden?"非表示":"表示中"}${r.reviewed?"・確認ずみ":""}${r.banned?"・チャット停止中":""}</div><p>${esc(r.kind==="stamp"?"［スタンプ］"+(STAMPS[r.body]||r.body):r.body)}</p>
     <div class="acts"><button type="button" class="ghost" data-act="hide" data-id="${r.id}">消す</button><button type="button" class="ghost" data-act="keep" data-id="${r.id}">問題なし</button>${r.banned?`<button type="button" class="ghost" data-act="unban" data-id="${r.id}">停止をやめる</button>`:`<button type="button" class="ghost" data-act="ban" data-id="${r.id}">7日停止</button>`}</div></li>`).join("")||`<li class="note">通報はありません。</li>`}
 $("reps").onclick=async e=>{const b=e.target.closest("[data-act]");if(!b)return;if(b.dataset.act==="ban"&&!confirm("この人のチャットを7日間止めますか？"))return;b.disabled=true;
@@ -115,7 +145,7 @@ function render(d){
 function paintDots(d){const rows=$("people").tBodies[0].rows;(d.people||[]).forEach((p,i)=>{const set=new Set(p.days||[]);const start=new Date(p.first_day+"T00:00:00Z");[...rows[i].querySelectorAll(".dots i")].forEach((el,j)=>{const x=new Date(start);x.setUTCDate(x.getUTCDate()+j);if(set.has(x.toISOString().slice(0,10)))el.classList.add("on")})})}
 $("f").onsubmit=e=>{e.preventDefault();pass=$("pass").value;load()};
 $("reload").onclick=load;
-if(pass)load();
+if(pass||tok)load();
 }
 </script>
 </body>

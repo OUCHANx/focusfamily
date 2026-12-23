@@ -3722,6 +3722,25 @@ function show(){const v=(location.hash||"#room").slice(1);curView=VIEWS.includes
   for(const k of VIEWS){$("v-"+k).hidden=k!==curView;if(k===curView)$("n-"+k).setAttribute("aria-current","page");else $("n-"+k).removeAttribute("aria-current")}
   if(curView==="log")renderLog();if(curView==="prefs")renderPrefs();if(curView==="exam")renderExam();if(curView==="story")renderStory();if(curView==="room")renderCountdown()}
 addEventListener("hashchange",show);
+/* ---------- phone Back button / edge swipe: closes the top sheet or dialog instead of leaving it open or leaving the app ----------
+   While something is open there is one extra history entry (same address, state {ffOv:1}); Back on it closes the top thing.
+   Script never removes that entry while the app is in use (history.back() from a click would race with the hash navigation).
+   If the sheet was closed by its own button the entry is left over; a Back that then finds nothing open is passed on once, so Back is never a dead press.
+   A dialog that refuses to close (the first-visit character creator) is not held: the next Back leaves as usual. */
+const NavBack=(()=>{const SH=["bcard","friends","places","drawer","reward","chatP","spkP","prof"],order=[];let cur=!!history.state?.ffOv,href=location.href,q=0,stuck=null;
+  const top=()=>{const o=[...document.querySelectorAll("dialog[open]")];for(let i=order.length-1;i>=0;i--)if(!o.includes(order[i]))order.splice(i,1);for(const d of o)if(!order.includes(d))order.push(d);
+    if(order.length){const d=order[order.length-1];return{k:d,close(){if(d.dispatchEvent(new Event("cancel",{cancelable:true})))d.close()}}}
+    if(curView!=="room")return null;
+    for(const id of SH){const el=$(id);if(el.hidden)continue;return{k:el,close(){if(id==="bcard")closeCard();else if(id==="chatP")Chat.close();else if(id==="spkP")Speaker.close();else if(id==="prof"){profFor=-1;renderProf()}else el.hidden=true}}}
+    const h=$("hudL");return PHONE.matches&&S.phase==="idle"&&setupOpen&&!h.hidden&&!h.classList.contains("min")?{k:h,close(){setupOpen=false;timerVis()}}:null};
+  const sync=()=>{q=0;const t0=top();if(!t0){stuck=null;return}if(cur||t0.k===stuck)return;try{history.pushState({ffOv:1},"");cur=true}catch(e){}};
+  const later=()=>{if(!q)q=requestAnimationFrame(sync)};
+  /* popstate also fires when the app itself changes the #page; only a step from our entry to one with the same address is "Back on a sheet" */
+  addEventListener("popstate",e=>{const was=cur,same=location.href===href;cur=!!e.state?.ffOv;href=location.href;if(!was||cur||!same)return;
+    const t0=top();if(!t0){history.back();return}t0.close();const t1=top();stuck=t1&&t1.k===t0.k?t0.k:null;later()});
+  addEventListener("hashchange",()=>{cur=!!history.state?.ffOv;href=location.href;later()});
+  const mo=new MutationObserver(later);mo.observe(document.body,{subtree:true,attributes:true,attributeFilter:["open"]});mo.observe($("stage"),{subtree:true,attributes:true,attributeFilter:["hidden"]});
+  later();return{top}})();
 if(P.seat<0&&!P.city){P.city=true;P.mine=false;saveP()}
 applyI18n();renderMaps();renderSubjSelect();Ambient.build();
 $("memo").value=S.memo||"";

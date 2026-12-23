@@ -5,7 +5,8 @@
    c  PC: はじめる is not clipped by the panel
    d  reward card: stays, its main button starts the next session during the break; the invitation after a break stays and works
    e  おわる: at once under 60 s; after that the first press arms, the second ends, and the armed state goes away after 4 s (also by keyboard)
-   f  standing up during a session: どこへ行く？ says the session is recorded up to now and ended, with the minutes; no browser dialog */
+   f  standing up during a session: どこへ行く？ says the session is recorded up to now and ended, with the minutes; no browser dialog
+   g  phone Back: closes the top dialog / sheet and stays in the app; the app's own page changes still work; Back is never a dead press */
 import {chromium} from 'playwright-core';import http from 'http';import fs from 'fs';import path from 'path';import {fileURLToPath} from 'url';
 const ROOT=process.env.ROOT||path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),OUT=process.argv[2]||path.join(ROOT,'tools','shots','session');fs.mkdirSync(OUT,{recursive:true});
 const ONLY=(process.env.ONLY||'').split(',').filter(Boolean),on=k=>!ONLY.length||ONLY.includes(k);
@@ -97,4 +98,20 @@ if(on('e')||on('f')){const {ctx,p,errs}=await open({}, {clock:true,viewport:{wid
   ok('f: home: タイマー sits at the desk and はじめる is tappable',await tap(p,'#m-timer')&&(await W(1200),(await hit(p,'#b-start')).ok)&&await tap(p,'#b-start'));await W(800);await ff(p,2);
   ok('f: home: 立つ ends and says 2分を記録して',await tap(p,'#m-out')&&(await W(200),/2分を記録して集中をおわりました/.test(await p.evaluate(()=>document.getElementById('msg').textContent)))&&(s=await st(p),s.phase==='idle'&&s.lastMin===2),JSON.stringify(s))}
  ok('e/f: no script errors, no browser dialogs',!errs.length,errs.join(' | '));await ctx.close()}
+const nav=p=>p.evaluate(()=>{const $=x=>document.getElementById(x);return{app:true,hash:location.hash,dlg:[...document.querySelectorAll('dialog[open]')].map(d=>d.id).join(),sheets:['bcard','friends','places','drawer','reward','chatP','spkP','prof'].filter(i=>!$(i).hidden).join(),setup:!$('hudL').hidden&&!$('setup').hidden,room:document.body.classList.contains('inroom')}}).catch(()=>({app:false,url:p.url()}));
+const goBack=async p=>{await p.goBack({timeout:5000}).catch(()=>null);await W(800);return nav(p)};
+if(on('g')){const {ctx,p,errs}=await open({});const s=()=>nav(p),back=()=>goBack(p);const clean=x=>x.app&&x.hash==='#room'&&x.room&&!x.dlg&&!x.sheets&&!x.setup;let x;
+  ok('g: store dialog opens',await tap(p,'#m-store')&&(await W(800),(await s()).dlg==='shop'));x=await back();ok('g: Back closes the store dialog and stays in the room',clean(x),JSON.stringify(x));
+  ok('g: その他 opens',await tap(p,'#b-info')&&(await W(600),(await s()).sheets==='drawer'));x=await back();ok('g: Back closes その他',clean(x),JSON.stringify(x));
+  ok('g: どこへ行く？ opens',await tap(p,'#m-out')&&(await W(600),(await s()).sheets==='bcard'));x=await back();ok('g: Back closes どこへ行く？ and the seat is kept',clean(x)&&await p.evaluate(()=>JSON.parse(localStorage.getItem('focusfamily.v1.prefs')).seat)===5,JSON.stringify(x));
+  ok('g: timer setup opens',await tap(p,'#b-sess')&&(await W(600),(await s()).setup));x=await back();ok('g: Back closes the timer setup sheet',clean(x),JSON.stringify(x));
+  await tap(p,'#b-info');await W(600);ok('g: その他 → きろく goes to the records page',await tap(p,'#drawer [data-go="#log"]')&&(await W(800),x=await s(),x.hash==='#log'&&!x.room),JSON.stringify(x));
+  x=await back();ok('g: Back from きろく returns to the room',clean(x),JSON.stringify(x));
+  await p.evaluate(()=>{location.hash='#exam'});await W(700);x=await s();ok('g: a page change right after still works',x.hash==='#exam',JSON.stringify(x));x=await back();ok('g: and Back returns to the room again',clean(x),JSON.stringify(x));
+  await tap(p,'#m-quest');await W(700);await p.evaluate(()=>document.querySelector('dialog[open] .close')?.click());await W(500);x=await s();ok('g: a dialog closed with its own button',clean(x),JSON.stringify(x));
+  x=await back();ok('g: then Back is not a dead press (it leaves, as it would without a sheet)',!x.app,JSON.stringify(x));
+  ok('g: no script errors',!errs.length,errs.join(' | '));await ctx.close();
+  /* first visit: the character creator must not be skipped with Back, and Back must not be trapped */
+  {const {ctx,p,errs}=await open({avatar:null,nick:'',city:true,seat:-1},{first:true});x=await nav(p);ok('g: first visit shows the character creator',x.dlg==='cc',JSON.stringify(x));
+   x=await goBack(p);ok('g: Back does not skip the creator',x.app&&x.dlg==='cc',JSON.stringify(x));x=await goBack(p);ok('g: a second Back leaves',!x.app,JSON.stringify(x));await ctx.close()}}
 await b.close();srv.close();console.log(fail?`\n${fail} check(s) FAILED`:'\nall checks passed');process.exit(fail?1:0);

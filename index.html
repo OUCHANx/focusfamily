@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-7416jX8RY8GLL5ntS88rV8vNP8RaQkFPebhLgiBh8vo=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-jC7IhCc6bnf2qDgrMGX8JmJ/etvALB0UkituBUJL6VI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co wss://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-DxRAuNT31chcX071e1sgidlxC+C88Sh78WRq4Bam9JU=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-Fm89wPtXy4hCCYhtMMtA6ZlHlbvSrW/Y5rY85/90eHk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co wss://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -166,8 +166,9 @@ addEventListener("unhandledrejection", e => Oops.note(e.reason));
 	"imports": {
 		"three": "./vendor/three-0.170.0/three.module.min.js",
 		"three/addons/": "./vendor/three-0.170.0/addons/",
-		"./js/avatar.js": "./js/avatar.js?v=b48777",
+		"./js/avatar.js": "./js/avatar.js?v=a26f3b",
 		"./js/chibi.js": "./js/chibi.js?v=b872d7",
+		"./js/day.js": "./js/day.js?v=9760f6",
 		"./js/qr.js": "./js/qr.js?v=699684",
 		"./js/week.js": "./js/week.js?v=72c019"
 	}
@@ -247,6 +248,8 @@ addEventListener("unhandledrejection", e => Oops.note(e.reason));
 	--fs-6:26px;
 	--fs-7:34px;
 	--danger:#c0392b;
+	/* the ink of the stamp for a reached goal */
+	--stamp:#b8402c;
 	--space-1:4px;
 	--space-2:8px;
 	--space-3:12px;
@@ -1761,6 +1764,9 @@ img.ic{
 	display:grid;
 	grid-template-columns:repeat(4,1fr);
 	gap:6px
+}
+.more button[hidden]{
+	display:none
 }
 .more button{
 	display:grid;
@@ -4831,7 +4837,7 @@ body:has(#coach:not([hidden])) #hint{
 	transform:translateY(3px);
 	box-shadow:0 0 0 var(--ledge)
 }
-.btn.main,#b-start,#rwAgain{
+.btn.main,#b-start{
 	background:var(--lamp);
 	color:var(--on-lamp);
 	border-color:var(--lamp-ledge);
@@ -6991,6 +6997,566 @@ body:has(#startD[open]) :is(.over,.stage .hud,.stage .sessbar){
 	font-weight:900;
 	color:var(--wax)
 }
+/* ---------- today's goal ---------- */
+.ring{
+	flex:none;
+	width:28px;
+	height:28px;
+	fill:none;
+	stroke-width:5;
+	stroke-linecap:round;
+	stroke-linejoin:round
+}
+.ring circle{
+	stroke:var(--line)
+}
+.ring .on,.ring path{
+	stroke:var(--lamp2)
+}
+.ring path{
+	stroke-width:4
+}
+.stamp{
+	flex:none;
+	width:24px;
+	height:24px;
+	fill:none;
+	stroke:var(--stamp);
+	stroke-width:6;
+	stroke-linecap:round;
+	stroke-linejoin:round;
+	rotate:-8deg
+}
+.stamp.big{
+	width:72px;
+	height:72px;
+	stroke-width:3.5
+}
+.stamp .in{
+	stroke-width:1.5
+}
+.stamp text{
+	font:900 19px "Zen Maru Gothic",sans-serif;
+	fill:var(--stamp);
+	stroke:none
+}
+.dayrow{
+	display:flex;
+	align-items:center;
+	gap:var(--space-3);
+	width:100%;
+	min-height:var(--hit);
+	margin:0 0 var(--space-3);
+	padding:var(--space-1) var(--space-3);
+	border:2px solid var(--line);
+	border-radius:var(--r-m);
+	background:var(--card);
+	color:var(--ink);
+	font:inherit;
+	text-align:start;
+	cursor:pointer
+}
+.dayrow[hidden]{
+	display:none
+}
+#plHere .dayrow{
+	margin:0
+}
+.dayrow span{
+	flex:1;
+	min-width:0;
+	display:flex;
+	flex-wrap:wrap;
+	align-items:baseline;
+	column-gap:var(--space-2);
+	line-height:var(--lh-tight)
+}
+.dayrow b{
+	font-size:var(--fs-2)
+}
+.dayrow small,.dayrow em{
+	font-size:var(--fs-2);
+	font-style:normal;
+	font-weight:700;
+	color:var(--soft);
+	font-variant-numeric:tabular-nums
+}
+.dayrow em{
+	flex:none
+}
+#v-log .dayrow em{
+	display:none
+}
+/* a phone on its side: the minutes stay in sight, the ring is in the chip beside the sheet */
+@media (max-height:480px){
+	#setup .dayrow{
+		display:none
+	}
+}
+#day h3{
+	margin:var(--space-5) 0 var(--space-2);
+	font-size:var(--fs-4)
+}
+#day .note{
+	margin:var(--space-1) 0 0
+}
+.daytop{
+	display:flex;
+	align-items:center;
+	gap:var(--space-4)
+}
+#dayRing{
+	flex:none;
+	display:grid;
+	place-items:center;
+	width:104px;
+	height:104px
+}
+#dayRing>*{
+	grid-area:1/1
+}
+#dayRing .ring{
+	width:104px;
+	height:104px;
+	stroke-width:3.5
+}
+#dayRing b{
+	font-size:var(--fs-6);
+	font-weight:900;
+	font-variant-numeric:tabular-nums
+}
+#dayRing b small{
+	font-size:var(--fs-2)
+}
+.daytop .big{
+	margin:0;
+	font-size:var(--fs-5);
+	font-weight:900
+}
+.dayset{
+	display:grid;
+	grid-template-columns:var(--hit) minmax(0,1fr) var(--hit);
+	align-items:center;
+	gap:0 var(--space-2);
+	margin-top:var(--space-4)
+}
+.dayset label{
+	grid-column:1/3;
+	font-weight:700
+}
+.dayset output{
+	justify-self:end;
+	white-space:nowrap;
+	font-size:var(--fs-4);
+	font-weight:900;
+	color:var(--wax)
+}
+.dayset .btn{
+	min-width:var(--hit);
+	min-height:var(--hit);
+	margin:0;
+	padding:0;
+	font-size:var(--fs-5)
+}
+.dayset input{
+	width:100%;
+	min-height:var(--hit);
+	margin:0;
+	accent-color:var(--lamp2)
+}
+.daytasks{
+	list-style:none;
+	margin:0;
+	padding:0
+}
+.daytasks li{
+	display:flex;
+	align-items:center;
+	gap:var(--space-3);
+	min-height:var(--hit);
+	padding:var(--space-1) 0
+}
+.daytasks li+li{
+	border-top:1px solid var(--line)
+}
+.daytasks li span{
+	flex:1;
+	min-width:0
+}
+.daytasks small{
+	display:block;
+	font-size:var(--fs-1);
+	color:var(--green);
+	font-weight:700
+}
+.daytasks em{
+	flex:none;
+	font-style:normal;
+	font-weight:900;
+	color:var(--wax);
+	font-variant-numeric:tabular-nums
+}
+.daytasks i,.dayweek i{
+	flex:none;
+	display:block;
+	width:24px;
+	height:24px;
+	border:2px solid var(--line);
+	border-radius:50%;
+	background:var(--card)
+}
+.daytasks .ok i,.dayweek .on i{
+	border-color:var(--lamp2);
+	background:var(--lamp2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fffaf0' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center/contain no-repeat
+}
+.dayweek{
+	display:grid;
+	grid-template-columns:repeat(7,minmax(0,1fr));
+	justify-items:center
+}
+.dayweek span{
+	display:grid;
+	justify-items:center;
+	gap:var(--space-1)
+}
+.dayweek small{
+	font-size:var(--fs-2);
+	color:var(--soft)
+}
+.dayweek i{
+	width:32px;
+	height:32px
+}
+.dayweek .today small{
+	color:var(--ink);
+	font-weight:900
+}
+.dayweek .today i{
+	border-color:var(--ink)
+}
+/* the narrow chip: the ring takes as little as it can, so that the counts keep their line */
+@media (max-width:374.98px){
+	#placeChip{
+		gap:var(--space-1)
+	}
+	/* in the town only the loudspeaker stands on the right */
+	.stage .hud.tl:has(.pc-cd){
+		max-width:calc(100% - 76px)
+	}
+	#placeChip .ring{
+		width:20px;
+		height:20px;
+		stroke-width:6
+	}
+}
+/* on the reward card */
+.reward .rday{
+	display:flex;
+	align-items:center;
+	justify-content:center;
+	gap:var(--space-2);
+	margin:0 0 var(--space-2);
+	font-size:var(--fs-2);
+	font-variant-numeric:tabular-nums
+}
+.reward .rday.got{
+	margin-bottom:0;
+	font-size:var(--fs-4);
+	font-weight:900
+}
+.reward .rday+.rwhy{
+	margin:0 0 var(--space-2)
+}
+.reward .rday .ring{
+	width:24px;
+	height:24px
+}
+.reward .rglow.st{
+	display:grid;
+	place-items:center
+}
+.reward .rglow.st .stamp{
+	position:relative
+}
+.reward .rtasks{
+	list-style:none;
+	margin:0 0 var(--space-3);
+	padding:0;
+	font-size:var(--fs-2);
+	text-align:start
+}
+.reward .rtasks li{
+	display:flex;
+	justify-content:space-between;
+	gap:var(--space-2);
+	line-height:1.5
+}
+.reward .rtasks em{
+	flex:none;
+	font-style:normal;
+	font-weight:900;
+	color:var(--wax)
+}
+.reward .rtasks .sum{
+	display:none
+}
+@media (min-height:600.02px){
+	.reward .rday.got .stamp{
+		display:none
+	}
+}
+/* a low screen: the small stamp in the line stands for the large one, and the tasks are one line */
+@media (max-height:600px){
+	.reward .rglow.st,.reward .rtasks li:not(.sum){
+		display:none
+	}
+	.reward .rtasks .sum{
+		display:flex
+	}
+	.reward .rtasks,.reward .rday+.rwhy{
+		margin-bottom:var(--space-1)
+	}
+}
+@media (max-height:700px){
+	.reward .rglow.st .stamp.big{
+		width:56px;
+		height:56px
+	}
+}
+/* the character as a round picture: a piece of the evening sky, in every colour theme */
+.spirit{
+	flex:none;
+	width:var(--space-8);
+	height:var(--space-8);
+	overflow:hidden;
+	border-radius:50%;
+	background:#2c2350
+}
+.spirit svg{
+	display:block;
+	width:100%;
+	height:100%
+}
+.reward>.spirit{
+	width:96px;
+	height:96px;
+	margin:var(--space-1) auto var(--space-3)
+}
+/* the three first cards */
+.reward .rsteps{
+	display:flex;
+	justify-content:center;
+	gap:var(--space-2);
+	margin:var(--space-3) 0 0
+}
+.reward .rsteps i{
+	width:var(--space-2);
+	height:var(--space-2);
+	border:1px solid var(--edge);
+	border-radius:50%
+}
+.reward .rsteps .on{
+	background:var(--ink);
+	border-color:var(--ink)
+}
+.reward .rname{
+	display:grid;
+	justify-items:start;
+	margin:var(--space-3) 0 0
+}
+.reward .rname label{
+	font-size:var(--fs-2);
+	font-weight:700
+}
+.reward .rname .rlink{
+	justify-self:center;
+	margin:0
+}
+/* rest, and the line about the next day */
+.reward .rcare{
+	margin:var(--space-2) 0;
+	padding:var(--space-2) var(--space-3);
+	border-radius:var(--r-s);
+	background:var(--card2);
+	font-size:var(--fs-3);
+	font-weight:700;
+	line-height:1.5
+}
+.reward .rtm{
+	margin:0 0 var(--space-2);
+	font-size:var(--fs-2);
+	line-height:1.5
+}
+.reward .rwhy+.rtasks{
+	margin-top:var(--space-3)
+}
+/* the title: a line of its own, in front of the falling paper */
+.reward .rbody{
+	position:relative
+}
+.reward:not(.next) .rt{
+	font-size:var(--fs-4);
+	font-weight:900;
+	color:var(--ink)
+}
+.reward .rq+.rtm{
+	margin-top:var(--space-2);
+	font-size:var(--fs-3);
+	font-weight:700
+}
+@media (max-height:700px){
+	.reward>.spirit{
+		width:var(--space-8);
+		height:var(--space-8);
+		margin:0 auto var(--space-2)
+	}
+	.reward .rcare{
+		margin:var(--space-1) 0;
+		font-size:var(--fs-2)
+	}
+	.reward .rsteps{
+		margin-top:var(--space-2)
+	}
+	/* the line about tomorrow takes the place of the next goal */
+	.reward .rtm~.rn,.reward .rcare~.rtm{
+		display:none
+	}
+}
+@media (max-height:600px){
+	.reward>.spirit{
+		width:var(--space-7);
+		height:var(--space-7)
+	}
+	.reward .rq{
+		font-size:var(--fs-4)
+	}
+	.reward .rwhy:has(+.rname){
+		display:none
+	}
+	.reward .rname,.reward .rwhy+.rtasks{
+		margin-top:var(--space-1)
+	}
+	.stage .bcard.hello{
+		gap:var(--space-2)
+	}
+	.hello .spirit{
+		width:var(--space-7);
+		height:var(--space-7)
+	}
+	.stage .bcard.hello h3{
+		font-size:var(--fs-4)
+	}
+}
+/* the welcome card */
+.stage .bcard.hello{
+	display:grid;
+	gap:var(--space-3)
+}
+.stage .bcard.hello[hidden]{
+	display:none
+}
+.hello .hetop{
+	display:flex;
+	align-items:center;
+	gap:var(--space-3);
+	padding-inline-end:var(--space-6)
+}
+.stage .bcard.hello :is(h3,p){
+	margin:0;
+	padding:0;
+	overflow-wrap:anywhere
+}
+.hello h3 span{
+	display:inline-block
+}
+.stage .bcard.hello .hesay{
+	color:var(--ink)
+}
+.hello .heweek{
+	display:grid;
+	gap:var(--space-2)
+}
+.hello .btn{
+	min-height:var(--hit)
+}
+.hello .btn.main{
+	min-height:var(--hit-l);
+	font-size:var(--fs-4)
+}
+.hello .btn span{
+	display:inline-block
+}
+@media (max-width:359.98px){
+	.hello .btn.main{
+		font-size:var(--fs-3);
+		padding-inline:var(--space-2)
+	}
+}
+/* a phone on its side: the week as a number, two things in a row */
+@media (max-height:500px){
+	.reward:not(.next) .rt{
+		font-size:var(--fs-3)
+	}
+	.reward>.spirit,.hello .dayweek{
+		display:none
+	}
+	.reward .rname{
+		grid-template-columns:auto 1fr auto;
+		align-items:center;
+		gap:var(--space-3)
+	}
+	.stage .bcard.hello{
+		width:min(480px,calc(100% - 24px));
+		grid-template-columns:1fr 1fr;
+		align-items:center
+	}
+	.hello .hetop,.hello .hesay,.hello .btn.main:last-child{
+		grid-column:1/-1
+	}
+	.hello .hesay:has(+.heweek){
+		grid-column:1
+	}
+	.hello .btn{
+		font-size:var(--fs-3)
+	}
+}
+/* the name of the character on the page of the story */
+.spedit{
+	text-align:center
+}
+.spedit summary{
+	display:inline-flex;
+	align-items:center;
+	min-height:var(--hit);
+	padding-inline:var(--space-3);
+	font-size:var(--fs-2);
+	text-decoration:underline;
+	cursor:pointer
+}
+.spform{
+	display:flex;
+	gap:var(--space-2)
+}
+.spform input{
+	flex:1;
+	min-width:0
+}
+/* in the calendar: in the corner of the day */
+.calgrid .d{
+	position:relative
+}
+.calgrid .d .stamp{
+	position:absolute;
+	top:2px;
+	right:2px;
+	width:15px;
+	height:15px;
+	stroke-width:8
+}
+.stat .k#s-best{
+	margin-top:var(--space-1);
+	font-size:var(--fs-1)
+}
 /* the sheet of places: where I am on top */
 #plHere{
 	display:grid;
@@ -7426,7 +7992,7 @@ body.dim :is(.stage>:not(canvas),.over,#toast,#hint){
 </header>
 <main>
 <dialog class="sheet shopd" id="shop"><div class="sh shop-top"><h2 class="shop-ribbon" data-i="mnStore" tabindex="-1" autofocus>ストア</h2><span id="shopAk" class="wallets"></span><button type="button" class="close" aria-label="閉じる">✕</button></div>
-<div class="shopwrap"><div class="shop-rail" id="storeTabs" role="tablist"></div><div class="shop-main"><div id="tabShop"><div class="shop-cats" id="shopCats"></div><p class="note" data-i="shopHelp">勉強した1分で1あかり。最後まで集中すると、さらに10あかり。買ったものは、すぐに置けます。</p><div class="shopgrid" id="shopGrid"></div></div><div id="tabOther" hidden></div></div></div></dialog>
+<div class="shopwrap"><div class="shop-rail" id="storeTabs" role="tablist"></div><div class="shop-main"><div id="tabShop"><div class="shop-cats" id="shopCats"></div><p class="note" data-i="shopHelp">勉強した1分で1あかり。15分以上を最後まで集中すると、さらに5〜30あかり。買ったものは、すぐに置けます。</p><div class="shopgrid" id="shopGrid"></div></div><div id="tabOther" hidden></div></div></div></dialog>
 <dialog class="sheet" id="inv"><div class="sh"><h2 data-i="inv" tabindex="-1" autofocus>もちもの</h2><button type="button" class="close" aria-label="閉じる">✕</button></div><div class="items3" id="invGrid"></div></dialog>
 <dialog class="sheet inapp" id="inapp" aria-labelledby="inappT"><div class="sh"><h2 id="inappT" tabindex="-1"></h2></div><p id="inappP"></p><div class="awayActs"><button type="button" class="btn main" id="inappGo"></button><button type="button" class="btn" id="inappCopy" data-i="iaCopy">リンクをコピー</button><button type="button" class="link" id="inappStay" data-i="iaStay">このまま使う</button></div><p class="note" id="inappMsg" role="status"></p><input type="text" id="inappUrl" readonly aria-label="このページのリンク" hidden></dialog>
 <dialog class="sheet inapp" id="examD" aria-labelledby="examDT"><div class="sh"><h2 id="examDT" data-i="edTitle" tabindex="-1" autofocus>受験の準備</h2><button type="button" class="close" aria-label="閉じる">✕</button></div>
@@ -7489,7 +8055,7 @@ body.dim :is(.stage>:not(canvas),.over,#toast,#hint){
     <div class="hudL" id="hudL" hidden></div>
     <div class="bcard" id="bcard" hidden></div>
     <div class="places" id="places" hidden>
-     <div id="plHere"><h3 id="occTitle"></h3><p class="occ" id="occsub"></p><div id="cdcard" hidden></div>
+     <div id="plHere"><h3 id="occTitle"></h3><p class="occ" id="occsub"></p><button type="button" class="dayrow" data-day hidden></button><div id="cdcard" hidden></div>
       <div class="acts" id="plActs"><button type="button" class="btn" id="b-town" data-i="nvOut">町へ出る</button></div>
       <div class="zones" id="zones"></div>
       <div id="peopleCard"><h4 id="peopleT"></h4><div class="people" id="people"></div></div>
@@ -7516,6 +8082,7 @@ body.dim :is(.stage>:not(canvas),.over,#toast,#hint){
     <div class="clock" id="clock">25:00</div>
     <p class="sub" id="sub"></p>
     <div id="setup">
+     <button type="button" class="dayrow" data-day hidden></button>
      <div class="durrow"><label class="f" for="dur" data-i="durLabel">集中する時間</label><b id="durV"></b></div>
      <input type="range" id="dur" min="5" max="180" step="5" aria-describedby="durV">
      <div class="chips" id="modes" role="group"><button type="button" id="b-watch" aria-pressed="false" data-i="mWatch">測るだけ</button><button type="button" id="b-teiki" aria-pressed="false" data-i="goal_teiki" hidden>定期テスト</button></div>
@@ -7548,16 +8115,17 @@ body.dim :is(.stage>:not(canvas),.over,#toast,#hint){
 <section class="view" id="v-log" hidden>
  <div class="stats">
   <div class="card stat"><p class="k" data-i="today">今日</p><p class="v" id="s-today"></p></div>
-  <div class="card stat"><p class="k" data-i="streak">連続日数</p><p class="v" id="s-streak"></p></div>
+  <div class="card stat"><p class="k" data-i="dyWeek">今週</p><p class="v" id="s-week"></p><p class="k" id="s-best"></p></div>
   <div class="card stat"><p class="k" data-i="total">これまでの合計</p><p class="v" id="s-total"></p></div>
  </div>
+ <button type="button" class="dayrow" data-day hidden></button>
  <div class="card todoBox" style="margin-bottom:12px"></div>
  <div class="two">
   <div class="card"><h2 data-i="week">この7日間</h2><div class="bars" id="week"></div></div>
   <div class="card"><h2 data-i="bySubj">今週の科目別（月曜から）</h2><div id="subjs"></div><p class="note" data-i="goalHint">目標時間は「せってい」の科目から決められます。</p><div class="acts"><button type="button" class="btn" id="b-week" data-i="wkBtn">おうちの人に見せるまとめ</button></div></div>
  </div>
  <div class="card" style="margin-top:12px"><h2 data-i="shelfH">本だな（読書の記録）</h2><ul class="log" id="shelf"></ul></div>
- <div class="card" style="margin-top:12px"><h2 data-i="history">最近の記録</h2><ul class="log" id="hist"></ul></div>
+ <div class="card" style="margin-top:12px"><h2 data-i="history">最近の記録</h2><ul class="log" id="hist"></ul><p class="note" id="awayNote" data-i="lgAwayNote" hidden></p></div>
  <p class="note" data-i="localNote">記録は、このスマホに自動で保存されます。消えないように「せってい」からバックアップを取れます。科目と時間は、友だちランキングのためにサーバーにも送ります。メモは送りません。</p>
  <div class="card" id="ask" hidden></div>
 </section>
@@ -7589,7 +8157,7 @@ body.dim :is(.stage>:not(canvas),.over,#toast,#hint){
 
 <section class="view" id="v-story" hidden>
  <div class="story">
-  <div class="card"><h2 data-i="spriteTitle">あなたの灯り精</h2><div id="sprite"></div><p class="sn" id="spriteName"></p><p class="ss" id="spriteSub"></p>
+  <div class="card"><h2 data-i="spriteTitle">あなたの灯り精</h2><div id="sprite"></div><p class="sn" id="spriteName"></p><p class="ss" id="spriteSub"></p><details class="spedit" id="spriteEdit" hidden><summary data-i="spEdit">名前をかえる</summary><form class="spform" id="spriteForm"><input type="text" id="spriteIn" maxlength="10" autocomplete="off" aria-label="灯り精の名前"><button type="submit" class="btn" data-i="spOk">決める</button></form></details>
    <div class="tr"><span class="fl" id="spriteBar" style="background:var(--lamp2)"></span></div><p class="note" id="spriteCat"></p></div>
   <div class="card"><h2 data-i="chTitle">Focusfamilyの物語</h2><p class="note" style="margin:0" data-i="chHelp">章は勉強した時間で開きます。お金では開きません。</p><ul class="chs" id="chapters"></ul></div>
  </div>
@@ -7659,6 +8227,11 @@ body.dim :is(.stage>:not(canvas),.over,#toast,#hint){
  <div class="acts"><button type="button" class="btn" id="bookPrev" data-i="bookPrev">もどる</button><button type="button" class="btn main" id="bookNext"></button></div></dialog>
 <dialog class="sheet" id="quests"><div class="sh"><h2 data-i="qTitle" tabindex="-1" autofocus>ともるのクエスト帳</h2><button type="button" class="close" aria-label="閉じる">✕</button></div><div id="qBody"></div></dialog>
 <dialog class="sheet" id="howto" aria-labelledby="howtoT"><div class="sh"><h2 id="howtoT" data-i="nvHelp" tabindex="-1" autofocus>使い方</h2><button type="button" class="close" aria-label="閉じる">✕</button></div><dl class="howto" id="howtoL"></dl><div class="acts"><a class="btn" href="help/" target="_blank" rel="noopener" data-i="nvTrouble">こまったときは</a></div></dialog>
+<dialog class="sheet" id="day" aria-labelledby="dayT"><div class="sh"><h2 id="dayT" data-i="dyT" tabindex="-1" autofocus>今日の目標</h2><button type="button" class="close" aria-label="閉じる">✕</button></div>
+ <div class="daytop"><span id="dayRing"></span><div><p class="big" id="dayBig"></p><p class="note" id="daySay"></p></div></div>
+ <div class="dayset"><label for="dayMin" data-i="dySet"></label><output id="dayMinV" for="dayMin"></output><button type="button" class="btn" id="dayLess" aria-label="5分へらす">−</button><input type="range" id="dayMin" min="15" max="480" step="5"><button type="button" class="btn" id="dayMore" aria-label="5分ふやす">＋</button></div>
+ <h3 data-i="dyTasks"></h3><ul class="daytasks" id="dayTasks"></ul>
+ <h3 data-i="dyWeek"></h3><div class="dayweek" id="dayWeek" role="img"></div><p class="note" id="dayRest"></p><p class="note" id="dayBest"></p></dialog>
 <dialog class="sheet" id="cal"><div class="sh"><h2 data-i="calTitle" tabindex="-1" autofocus>カレンダー</h2><button type="button" class="close" aria-label="閉じる">✕</button></div><div class="calhead"><button type="button" class="btn" id="calPrev">‹</button><b id="calMon"></b><button type="button" class="btn" id="calNext">›</button></div><p class="calsum" id="calSum"></p><div class="calgrid" id="calGrid"></div><p class="note" data-i="dayNote"></p></dialog>
 <dialog class="sheet away" id="twin" aria-labelledby="twinT"><div class="sh"><h2 id="twinT" data-i="twT" tabindex="-1" autofocus>べつの画面で集中中です</h2></div><p data-i="twP"></p><div class="awayActs"><button type="button" class="btn main" id="twinGo" data-i="twGo">こちらで続ける</button></div></dialog>
 <dialog class="sheet" id="bkd" aria-labelledby="bkdT"><div class="sh"><h2 id="bkdT" data-i="bkBack" tabindex="-1" autofocus>バックアップから戻す</h2><button type="button" class="close" aria-label="閉じる">✕</button></div>
@@ -7712,6 +8285,7 @@ body.dim :is(.stage>:not(canvas),.over,#toast,#hint){
 <div id="sleep" hidden role="button" tabindex="0"><div class="fview"><p class="fv-ph" id="sleepPh"></p><b class="fv-clock" id="sleepClock"></b><p class="fv-who" id="sleepWho"></p></div></div>
 <script type="module">
 import * as AVM from "./js/avatar.js";
+import * as DAY from "./js/day.js";
 /* the rest of the letters: not needed for the first picture */
 document.getElementById("moreFonts").media = "all";
 /* ================= i18n ================= */
@@ -7829,6 +8403,7 @@ const I18N = {
 		m_done: "{m}分集中しました。おつかれさまでした。",
 		m_short: "1分未満だったので記録しませんでした。",
 		m_breakEnd: "休憩おわり。もう1回やりますか？",
+		m_breakLate: "休憩がおわりました。",
 		m_taken: "その席はいま使われています。",
 		m_seatMoved: "席がほかの人にわたったので、空いている席に移りました。",
 		m_seatMovedOn: "席がほかの人にわたったので、空いている席に移りました。記録は続いています。",
@@ -7917,7 +8492,6 @@ const I18N = {
 			"「見本」と書いてある人は、人が少ない時間でも、いっしょに勉強している気分になれるように置いています。ほかの人は、いま本当にいる人です。",
 		demoNote: "「見本」と書いてある人は、いっしょに勉強している気分になれるように置いています。",
 		today: "今日",
-		streak: "連続日数",
 		total: "これまでの合計",
 		week: "この7日間",
 		bySubj: "今週の科目別（月曜から）",
@@ -8197,22 +8771,23 @@ const I18N = {
 		qClaim: "受け取る",
 		qGot: "受け取りずみ",
 		qBonus: "章のごほうび",
+		qBonusOf: "クエスト第{n}章のごほうび",
 		qSayHi: "はじめまして、ともるだよ。ここに書いてあることを1つずつやってみよう！",
 		qSayLeft: "あと{n}つ！いっしょにがんばろう。",
 		qSayBonus: "全部できたね！下の「章のごほうび」を受け取って。",
 		qSayDone: "この章はおしまい。次の章も見てみよう！",
 		qGotMsg: "ごほうび ✨{n} を受け取りました",
 		qBonusMsg: "章のごほうびを受け取りました！",
-		q1_first: "はじめての集中を終える",
+		q1_first: "はじめて15分以上集中する",
 		q1_home: "マイホームの机に座る",
 		q1_decor: "マイホームにものを1つ置く",
 		q1_exam: "いちばんの目標か受験日を決める",
 		q2_hour: "合計1時間集中する",
-		q2_streak: "2日連続で勉強する",
+		q2_streak: "2日、勉強する",
 		q2_friend: "友だちを1人つくる",
 		q2_gift: "だれかにあかりを1回贈る",
 		q3_five: "合計5時間集中する",
-		q3_streak: "5日連続で勉強する",
+		q3_streak: "1週間に5日、勉強する",
 		q3_open: "建物を5つ開ける",
 		q3_rooms: "3つの部屋で勉強する",
 		mnQuest: "クエスト",
@@ -8227,7 +8802,7 @@ const I18N = {
 		hm_stood: "机から立ちました",
 		calTitle: "カレンダー",
 		calMon: "{y}年{m}月",
-		calSum: "勉強した日 {d}日・合計 {t}・連続 🔥{s}日",
+		calSum: "勉強した日 {d}日・合計 {t}",
 		calWeek: "日|月|火|水|木|金|土",
 		youTag: "あなた",
 		unitHShort: "時間",
@@ -8394,7 +8969,8 @@ const I18N = {
 		akari: "あかり",
 		shop: "ストア",
 		inv: "もちもの",
-		shopHelp: "勉強した1分で1あかり。最後まで集中すると、さらに10あかり。買ったものは、すぐに置けます。",
+		shopHelp:
+			"勉強した1分で1あかり。15分以上を最後まで集中すると、さらに5〜30あかり。買ったものは、すぐに置けます。",
 		invEmpty: "もちものは空です。ストアで家具を買えます",
 		rwTitle: "おつかれさま！",
 		rwMin: "分 集中しました",
@@ -8447,7 +9023,7 @@ const I18N = {
 		pfDream: "夢",
 		pfNoDream: "まだ書いていません",
 		pfMyDream: "「せってい」で夢を書くと、ここに出ます",
-		pfStreak: "連続日数",
+		pfStreak: "今週の日数",
 		pfHours: "合計時間",
 		pfSess: "回数",
 		pfMember: "利用者",
@@ -8484,11 +9060,11 @@ const I18N = {
 		rwRest: "休憩する",
 		rwNextSkin: "次の服",
 		rwLeftSess: "あと{n}回",
-		rwLeftDays: "あと{n}日",
+		rwLeftDays: "今週あと{n}日",
 		clTryMsg: "試着中です。条件を満たすとずっと着られます",
 		clNeedMin: "合計{n}時間でもらえます（いま{h}時間）",
-		clNeedSess: "{n}回の集中でもらえます（いま{h}回）",
-		clNeedStreak: "{n}日連続でもらえます（いま{h}日）",
+		clNeedSess: "15分以上の集中{n}回でもらえます（いま{h}回）",
+		clNeedDays: "1週間に{n}日でもらえます（今週{h}日）",
 		lookLabel: "画面の雰囲気",
 		themeLabel: "画面の色",
 		theme_cream: "クリーム",
@@ -9173,7 +9749,7 @@ const I18N = {
 		clTryMsg: "Trying on. Meet the goal to keep it",
 		clNeedMin: "Unlocks at {n} h total (now {h} h)",
 		clNeedSess: "Unlocks after {n} sessions (now {h})",
-		clNeedStreak: "Unlocks at a {n}-day streak (now {h})",
+		clNeedDays: "Unlocks with {n} study days in a week (this week {h})",
 		lookLabel: "Screen look",
 		themeLabel: "Colours",
 		theme_cream: "Cream",
@@ -9413,8 +9989,9 @@ const esc = s =>
 	);
 /* the app's own files with a fingerprint of their content, written by tools/fmt.mjs (tools/files.mjs): a changed file gets a new address, an unchanged one is never loaded twice */
 const FILES = {
-	"js/avatar.js": "b48777",
+	"js/avatar.js": "a26f3b",
 	"js/chibi.js": "b872d7",
+	"js/day.js": "9760f6",
 	"js/qr.js": "699684",
 	"js/week.js": "72c019",
 	"assets/bld/library.glb": "acf6b0",
@@ -9534,7 +10111,7 @@ const FILES = {
 	"places/wa.webp": "e3645e"
 };
 const asset = f => (FILES[f] ? f + "?v=" + FILES[f] : f);
-/* the study day starts at 4 in the morning: studying until 1:30 belongs to the evening before. Every "today", streak, week and month in the app goes through these helpers; only stored times are converted, nothing stored changes. */
+/* the study day starts at 4 in the morning: studying until 1:30 belongs to the evening before. Every "today", week and month in the app goes through these helpers; only stored times are converted, nothing stored changes. */
 const DAY_FROM = 4;
 /* calendar date of a Date object as "2026-12-23" */
 const ymd = d =>
@@ -9557,7 +10134,7 @@ const isObj = x => !!x && typeof x === "object" && !Array.isArray(x);
    Two tabs: before prefs, sessions and mycity are written, what another tab wrote in the meantime is taken over first (live, pull). */
 const STORE_PRE = "focusfamily.v1.",
 	/* shared by all open tabs: merged before they are written */
-	STORE_BIG = new Set(["prefs", "sessions", "mycity"]),
+	STORE_BIG = new Set(["prefs", "sessions", "mycity", "days"]),
 	/* can be made again or belongs to this moment on this device: never in a backup */
 	STORE_TEMP = new Set(
 		"evq fbq outbox blockq chatsrv slow3d tab gen undo test invite ginvite inviter inapp errn err0".split(" ")
@@ -9837,6 +10414,22 @@ const MIGRATIONS = [
 		if (Q.firstDay && first && Math.abs(dayDiff(Q.firstDay, first)) === 1) Q.firstDay = first;
 		if (Q.firstDay > today) Q.firstDay = today;
 		if (Q.todo?.day > today) Q.todo.day = today;
+	},
+	/* 4: the rhythm of the week takes the place of the endless streak, and sessions count for looks and quests from 15 minutes on. Nothing that was reached is lost: the longest streak of the saved records and the number of short sessions are kept in rh */
+	({prefs: Q, sessions}) => {
+		const days = [...new Set(sessions.filter(s => +s.min > 0).map(s => dayKey(+s.start)))].sort();
+		let n = 0,
+			d = 0;
+		days.forEach((k, i) => {
+			n = i && dayDiff(days[i - 1], k) === 1 ? n + 1 : 1;
+			d = Math.max(d, n);
+		});
+		const H = isObj(Q.rh) ? Q.rh : {};
+		Q.rh = {
+			d: Math.max(H.d || 0, d),
+			w: H.w || 0,
+			s: Math.max(H.s || 0, sessions.filter(s => +s.min < 15).length)
+		};
 	}
 ];
 /* entries that nobody can use (half of a damaged text, a backup written by hand) are taken out at every start, before anything reads them; good data stays as it is */
@@ -9846,7 +10439,7 @@ function tidy({prefs: Q, sessions: R, mycity: M, timer: T}) {
 		rows = (a, good) => (Array.isArray(a) ? a.filter(x => isObj(x) && good(x)) : []),
 		cat = c => (["sci", "hum", "lang", "art", "other"].includes(c) ? c : "other"),
 		key = (x, i) => (text(x.id) || Number.isFinite(x.id) ? x.id : "r" + Date.now().toString(36) + i);
-	for (const k of ["nick", "dream", "color", "map", "curSubj"])
+	for (const k of ["nick", "dream", "color", "map", "curSubj", "helloD", "nightD", "planD", "spName"])
 		if (k in Q && typeof Q[k] !== "string") delete Q[k];
 	if ("subjects" in Q)
 		Q.subjects = rows(Q.subjects, x => text(x.name)).map((x, i) => ({
@@ -9863,6 +10456,11 @@ function tidy({prefs: Q, sessions: R, mycity: M, timer: T}) {
 	if ("todo" in Q) {
 		if (isObj(Q.todo) && text(Q.todo.day)) Q.todo.items = rows(Q.todo.items, x => text(x.t));
 		else delete Q.todo;
+	}
+	if ("goalMin" in Q && !(num(Q.goalMin, 0) > 0)) delete Q.goalMin;
+	if ("rh" in Q) {
+		const H = isObj(Q.rh) ? Q.rh : {};
+		Q.rh = {d: Math.max(0, num(H.d, 0)), w: Math.max(0, num(H.w, 0)), s: Math.max(0, num(H.s, 0))};
 	}
 	if ("own" in Q) {
 		const O = isObj(Q.own) ? Q.own : {};
@@ -10446,6 +11044,7 @@ const record = o => {
 	store.own = true;
 	sessions.push(o);
 	saveSessions();
+	Day.note(dayKey(o.start));
 	/* the closet opens with the first finished session */
 	if (!P.closetOpen) {
 		P.closetOpen = closetNew = true;
@@ -10453,6 +11052,91 @@ const record = o => {
 	}
 	Presence.upload?.(o);
 	keepData();
+};
+/* ---------- the day: today's goal, three small tasks, the rhythm of the week. The rules stand in js/day.js; here they meet what is saved.
+   Read: Day.now() (today as it stands), Day.week() (rhythm, best, yesterday, days away), Day.looks() (what opens looks). The log of days is the key "days" ---------- */
+let days = DAY.clean(store.get("days", {}));
+store.live.days = (x, base) => {
+	days = DAY.clean(merge3(base || {}, days, x));
+};
+const Day = {
+	T: null,
+	sig: "",
+	closed:
+		"" /* the day whose goal was reached by the session that just ended; the reward card shows the stamp once */,
+	tally() {
+		const g =
+			sessions.length + ":" + sessions.reduce((a, x) => a + x.min, 0) + ":" + (sessions.at(-1)?.feel || "");
+		if (g !== this.sig) {
+			this.T = DAY.tally(sessions, dayKey);
+			this.sig = g;
+			this.wk = null;
+		}
+		return this.T;
+	},
+	arg(k) {
+		return {T: this.tally(), log: days, k, P, todo: P.todo?.day === k && P.todo.items.some(x => x.done)};
+	},
+	now(k = dayKey(now())) {
+		return DAY.dayOf(this.arg(k));
+	},
+	wk: null,
+	week() {
+		const T = this.tally(),
+			k = dayKey(now());
+		if (this.wk?.k !== k) this.wk = {k, r: DAY.rhythm(T, k, P.rh)};
+		return this.wk.r;
+	},
+	looks() {
+		return DAY.looks(sessions, this.week(), P.rh);
+	},
+	save() {
+		store.set("days", days);
+	},
+	/* after every record, every to-do and every change of the goal */
+	note(k = dayKey(now())) {
+		store.pull("days");
+		const was = JSON.stringify(days[k] || 0);
+		if (DAY.note(this.arg(k))) this.closed = k;
+		if (JSON.stringify(days[k]) !== was) this.save();
+		const r = this.week(),
+			H = P.rh || {};
+		if (r.bestDays > (H.d || 0) || r.best > (H.w || 0)) {
+			P.rh = {...H, d: r.bestDays, w: r.best};
+			saveP();
+		}
+	},
+	/* pays the finished tasks: {v: that day, closed, paid} */
+	pay(k = dayKey(now())) {
+		const closed = this.closed === k,
+			paid = DAY.settle({T: this.tally(), log: days, today: dayKey(now()), P});
+		this.closed = "";
+		if (paid.length) {
+			MC.akari += paid.reduce((a, x) => a + x.pay, 0);
+			this.save();
+			saveMC();
+			renderAkari();
+		}
+		return {v: this.now(k), closed, paid};
+	},
+	/* for the reward card of a session of m minutes that belongs to day k: tasks and quests are paid, and care says whether it is time to rest ("night", "day", "row" or "") */
+	card(k, m) {
+		const o = this.pay(k),
+			quests = Quests.settle(),
+			care = DAY.careOf({m, day: o.v.min, row: DAY.rowOf(sessions), hour: new Date(now()).getHours()});
+		return {...o, quests, care};
+	},
+	/* a to-do was ticked or the goal was changed: paid at once, unless a session runs (then its card pays) or あかり were never explained yet (the first card does that) */
+	touch() {
+		this.note();
+		if (RUN(S.phase) || !P.akTold) return;
+		const {paid, closed} = this.pay();
+		if (paid.length)
+			msg(closed ? "dyGoalMsg" : "dyPaid", {
+				x: dayTask(paid.at(-1)),
+				n: paid.reduce((a, x) => a + x.pay, 0)
+			});
+	}
 };
 /* after a finished session the browser is asked not to clean this app's data away when space runs low (at most 3 times: some browsers say no at first and yes after a few visits) */
 const keepData = async () => {
@@ -11022,6 +11706,8 @@ Object.assign(I18N.ja, {
 	ntfFocus: "{m}分の集中がおわりました。おつかれさまです。",
 	ntfBreak: "休憩がおわりました。もう1回やりますか？"
 });
+/* from 23:00 to 04:00 nothing asks for one more session; whoever wants to go on can */
+const late = () => DAY.nightAt(new Date(now()).getHours());
 const Ntf = {
 	ok: () => "Notification" in window && Notification.permission === "granted",
 	send(body) {
@@ -11046,7 +11732,8 @@ function endSignal(kind, m, body) {
 	try {
 		navigator.vibrate?.(kind === "break" ? [120] : [160, 90, 160]);
 	} catch (e) {}
-	if (document.hidden) Ntf.send(body || (kind === "break" ? t("ntfBreak") : t("ntfFocus", {m})));
+	if (document.hidden)
+		Ntf.send(body || (kind === "break" ? t(late() ? "m_breakLate" : "ntfBreak") : t("ntfFocus", {m})));
 }
 /* o.sig: the session ended by itself (not by the student's own press), so it rings. o.at: the moment the studying really stopped (only the time up to it is recorded). o.say: m => [key, values] for the one message shown instead of the usual one (null: the caller says it). o.note: one line on the reward card that says why it ended */
 function finish(complete, o = {}) {
@@ -11059,36 +11746,51 @@ function finish(complete, o = {}) {
 	}
 	const cap = (S.mode ? target() : MAX_WATCH) * 60e3,
 		m = Math.floor(Math.min(S.acc + Math.max(0, at - S.seg), cap) / 60e3);
-	if (m >= 1 && !S.strictFail) {
+	const card = m >= 1 && !S.strictFail,
+		/* the moment the counted time ended: a timer that ran out behind a dark screen is finished later */
+		end = at - Math.max(0, S.acc + at - S.seg - cap),
+		sn = S.subjName;
+	let gain = 0,
+		rec = null;
+	if (card) {
 		Boost.settle(at);
-		const boost = Math.min(S.fm || 0, m),
-			gain = m + boost + (complete ? 10 : 0),
-			sn = S.subjName;
+		const boost = Math.min(S.fm || 0, m);
+		gain = m + boost + (complete ? DAY.bonusOf(m) : 0);
 		lastBoost = boost;
 		MC.akari += gain;
 		saveMC();
 		renderAkari();
-		setTimeout(() => showReward(m, gain, sn, o.note), 300);
 	}
-	if (m >= 1)
-		record({
-			id: S.start.toString(36),
-			start: S.start,
-			end: at,
-			min: m,
-			subj: S.subj,
-			subjName: S.subjName,
-			cat: S.cat,
-			memo: S.memo,
-			mode: S.mode,
-			pauses: S.pauses,
-			pausedMin: Math.round(S.pausedMs / 60e3),
-			leaves: S.leaves,
-			seat: P.mine ? -1 : P.seat,
-			map: P.mine ? "my" : P.map
-		});
+	if (m >= 1) {
+		const away = Away.min(S.start, end, m);
+		record(
+			(rec = {
+				id: S.start.toString(36),
+				start: S.start,
+				end: at,
+				min: m,
+				subj: S.subj,
+				subjName: S.subjName,
+				cat: S.cat,
+				memo: S.memo,
+				mode: S.mode,
+				pauses: S.pauses,
+				pausedMin: Math.round(S.pausedMs / 60e3),
+				leaves: S.leaves,
+				seat: P.mine ? -1 : P.seat,
+				map: P.mine ? "my" : P.map,
+				...(away ? {away} : {})
+			})
+		);
+	}
+	let care = "";
+	if (card) {
+		const day = Day.card(dayKey(S.start), m);
+		care = day.care;
+		setTimeout(() => showReward(m, gain, sn, o.note, {...day, at: rec.start}), 300);
+	}
 	if (complete) {
-		const b = target() >= 50 ? 10 : 5;
+		const b = DAY.breakOf(target(), care);
 		S = {phase: "break", mode: S.mode, custom: S.custom, subj: S.subj, memo: S.memo, breakEnd: at + b * 60e3};
 		msg("m_break", {m, n: b});
 	} else {
@@ -11123,7 +11825,7 @@ function strictEnd() {
 function skipBreak() {
 	S = {phase: "idle", mode: S.mode, custom: S.custom, subj: S.subj, memo: S.memo};
 	saveS();
-	msg("m_breakEnd");
+	msg(late() ? "m_breakLate" : "m_breakEnd");
 	changed();
 	showNext();
 }
@@ -11133,6 +11835,7 @@ Object.assign(I18N.ja, {
 	nxTitle: "休憩おわり",
 	nxAsk: "もう1回やりますか？",
 	nxLater: "今日はここまで",
+	nxLate: "ここまでにしますか？",
 	nxSame: "さっきと同じ {x}"
 });
 function startAgain() {
@@ -11164,36 +11867,45 @@ function showNext() {
 	const same = [S.mode ? t("min", {n: target()}) : t("mWatch"), subjOf(S.subj)?.name]
 		.filter(Boolean)
 		.join("・");
-	el.innerHTML = `<button type="button" class="x" id="rwX" aria-label="${esc(t("done"))}">✕</button><div class="rbody" tabindex="-1"><p class="rq">${esc(t("nxTitle"))}</p><p class="rt">${esc(t("nxAsk"))}</p><p class="rs">${esc(t("nxSame", {x: same}))}</p></div><div class="rfoot"><div class="racts"><button type="button" class="btn main" id="rwAgain">${esc(t("rwAgain"))}</button><button type="button" class="btn" id="rwRest">${esc(t("nxLater"))}</button></div></div>`;
+	el.innerHTML = `<button type="button" class="x" id="rwX" aria-label="${esc(t("done"))}">✕</button><div class="rbody" tabindex="-1"><p class="rq">${esc(t("nxTitle"))}</p><p class="rt">${esc(t(late() ? "nxLate" : "nxAsk"))}</p><p class="rs">${esc(t("nxSame", {x: same}))}</p></div><div class="rfoot">${rewardActs(late(), "nxLater")}</div>`;
 	el.classList.add("next");
 	Ch1.yield();
 	el.hidden = false;
 	rewardWire(el);
 }
-function rewardWire(el) {
+/* the two answers of a reward card. rest: the quiet one is the main one (at night, after a long time) */
+const rewardActs = (rest, label) => {
+	const again = `<button type="button" class="btn${rest ? "" : " main"}" id="rwAgain">${esc(t("rwAgain"))}</button>`,
+		stop = `<button type="button" class="btn${rest ? " main" : ""}" id="rwRest">${esc(t(label))}</button>`;
+	return `<div class="racts">${rest ? stop + again : again + stop}</div>`;
+};
+/* o.end: 今日はここまで also ends the break that runs; o.quiet: no other card comes behind this one */
+function rewardWire(el, o = {}) {
 	const shut = () => {
-		el.hidden = true;
-	};
-	$("rwX").onclick = $("rwRest").onclick = () => {
+			el.hidden = true;
+		},
+		on = (id, f) => {
+			if ($(id)) $(id).onclick = f;
+		};
+	on("rwX", () => {
 		shut();
-		Ch1.offer();
-	};
-	if ($("rwExam"))
-		$("rwExam").onclick = () => {
-			shut();
-			ExamAsk.open();
-		};
-	if ($("rwGo"))
-		$("rwGo").onclick = () => {
-			shut();
-			goPlace("my");
-		};
-	$("rwAgain").onclick = () => {
+		if (!o.quiet) Ch1.offer();
+	});
+	on("rwRest", () => {
+		shut();
+		if (o.end && S.phase === "break") {
+			S = {phase: "idle", mode: S.mode, custom: S.custom, subj: S.subj, memo: S.memo};
+			saveS();
+			changed();
+		}
+		if (!o.quiet) Ch1.offer();
+	});
+	on("rwAgain", () => {
 		shut();
 		startAgain();
-	};
+	});
 	if (!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || ""))
-		$("rwAgain").focus({preventScroll: true});
+		el.querySelector(".btn.main")?.focus({preventScroll: true});
 }
 /* exam mode: real order and lengths of the Common Test */
 const examBlocks = (day, two, short) => {
@@ -11329,7 +12041,7 @@ async function startOwn(kind) {
 	changed();
 	loop();
 }
-/* exam and test blocks pay あかり by the rule of a normal session of the same length (1 a minute, +10 for a block done to its end); the sum is shown on one reward card when the timetable ends or is stopped */
+/* exam and test blocks pay あかり by the rule of a normal session of the same length (1 a minute, and bonusOf for a block done to its end); the sum is shown on one reward card when the timetable ends or is stopped */
 Object.assign(I18N.ja, {examNext: "つぎは「{name}」です。"});
 function examCard(sig) {
 	const m = S.xm || 0,
@@ -11337,7 +12049,8 @@ function examCard(sig) {
 		sn = t("own_" + (S.kind || "ct"));
 	if (m >= 1) {
 		lastBoost = 0;
-		setTimeout(() => showReward(m, g, sn), 300);
+		const day = Day.card(dayKey(S.xk || now()), m);
+		setTimeout(() => showReward(m, g, sn, "", {...day, at: S.start}), 300);
 	}
 	if (sig) endSignal("focus", m);
 }
@@ -11345,13 +12058,15 @@ function recordBlock(b, st, en, partial) {
 	const m = Math.floor(Math.min(en - st, b.min * 60e3) / 60e3);
 	if (b.brk || m < 1) return;
 	{
-		const gain = m + (en - st >= b.min * 60e3 ? 10 : 0);
+		const gain = m + (en - st >= b.min * 60e3 ? DAY.bonusOf(b.min) : 0);
 		MC.akari += gain;
 		saveMC();
 		renderAkari();
 		S.xm = (S.xm || 0) + m;
 		S.xg = (S.xg || 0) + gain;
+		S.xk = st;
 	}
+	const away = Away.min(st, st + m * 60e3, m);
 	const name = b.name || (P.lang === "ja" ? subjNameFor(b.sub) : t(b.sub));
 	const sj = P.subjects.find(s => s.name === name);
 	record({
@@ -11368,7 +12083,8 @@ function recordBlock(b, st, en, partial) {
 		pausedMin: 0,
 		leaves: S.leaves,
 		seat: P.seat,
-		exam: 1
+		exam: 1,
+		...(away ? {away} : {})
 	});
 	Map3D.celebrate?.(P.seat);
 }
@@ -11394,12 +12110,12 @@ function check() {
 	if (S.phase === "focus" && S.mode && focusMs() >= target() * 60e3) finish(true);
 	if (S.phase === "focus" && !S.mode && focusMs() >= MAX_WATCH * 60e3) finish(false, {sig: 1});
 	if (S.phase === "break" && now() >= S.breakEnd) {
-		const late = now() - S.breakEnd > 60 * 60e3;
+		const old = now() - S.breakEnd > 60 * 60e3;
 		S = {phase: "idle", mode: S.mode, custom: S.custom, subj: S.subj, memo: S.memo};
 		saveS();
-		msg("m_breakEnd");
+		msg(late() ? "m_breakLate" : "m_breakEnd");
 		changed();
-		if (!late) {
+		if (!old) {
 			showNext();
 			endSignal("break");
 		}
@@ -11471,6 +12187,7 @@ document.addEventListener("change", e => {
 	if (!c) return;
 	todoList()[+c.dataset.td].done = c.checked;
 	saveP();
+	if (c.checked) Day.touch();
 	c.blur();
 	renderTodo();
 });
@@ -11514,6 +12231,7 @@ function pipGone() {
 	if (myPhase() === "focus" && !S.hiddenAt) {
 		S.hiddenAt = now();
 		S.hidHeld = 0;
+		Away.hide();
 		saveS();
 	}
 	loop();
@@ -11531,6 +12249,24 @@ setTimeout(() => {
 	b.onclick = pip;
 	renderTodo();
 }, 0);
+/* はなれた時間: how long the screen was off or another app was open while a session ran, from the first to the last minute of what is recorded. It is written into the record as it is and takes nothing away: with paper and pencil the phone lies there dark */
+const Away = {
+	hide() {
+		if ((S.phase === "focus" || S.phase === "exam") && !S.hid && !pipOpen()) S.hid = now();
+	},
+	show() {
+		if (!S.hid) return;
+		if (now() - S.hid > 5e3) (S.aw ||= []).push([S.hid, now()]);
+		delete S.hid;
+	},
+	min(from, to, max) {
+		const ms = [...(S.aw || []), ...(S.hid ? [[S.hid, to]] : [])].reduce(
+			(n, [a, b]) => n + Math.max(0, Math.min(b, to) - Math.max(a, from)),
+			0
+		);
+		return Math.min(max, Math.round(ms / 60e3));
+	}
+};
 const myPhase = () =>
 	S.phase === "exam" ? (S.blocks[S.i]?.brk ? "break" : "focus") : S.phase === "paused" ? "break" : S.phase;
 /* keep the screen awake while a focus or exam block runs (setting, on by default; always in strict mode, where a screen that locks would end the session). Let go on pause, break and end; taken again when the page is visible again. Browsers without it: nothing happens. */
@@ -11623,13 +12359,14 @@ function renderTimer() {
 	timerVis();
 	renderTomoru();
 	$("setup").hidden = ph !== "idle";
+	if (ph === "idle") drawDayRow();
 	{
 		const d = $("dur");
 		d.disabled = !S.mode;
 		if (S.mode && document.activeElement !== d) d.value = target();
 		$("durV").textContent = S.mode ? t("min", {n: target()}) : t("mWatch");
 		$("b-watch").setAttribute("aria-pressed", String(!S.mode));
-		$("gainPv").textContent = S.mode ? t("gainPv", {n: target() + 10}) : t("gainWatch");
+		$("gainPv").textContent = S.mode ? t("gainPv", {n: target() + DAY.bonusOf(target())}) : t("gainWatch");
 		const T = testOn();
 		$("b-teiki").hidden = P.goal !== "teiki";
 		$("b-teiki").setAttribute("aria-pressed", String(T));
@@ -11738,8 +12475,8 @@ $("subj").onchange = e => {
 	memoHint();
 };
 setTimeout(memoHint, 0);
-async function begin() {
-	if (S.phase === "idle" && testOn()) await startOwn("teiki");
+async function begin(plain) {
+	if (S.phase === "idle" && testOn() && plain !== true) await startOwn("teiki");
 	else start();
 	loop();
 	if (S.phase !== "idle") window.setFold?.(true);
@@ -11816,6 +12553,7 @@ setInterval(() => {
 /* leaving the page while focusing */
 document.addEventListener("visibilitychange", () => {
 	if (document.hidden) {
+		Away.hide();
 		if (myPhase() === "focus" && !pipOpen()) {
 			if (!S.hiddenAt) {
 				S.hiddenAt = now();
@@ -11827,6 +12565,7 @@ document.addEventListener("visibilitychange", () => {
 		Presence.hide();
 		return;
 	}
+	Away.show();
 	if (S.hiddenAt) {
 		const away = now() - S.hiddenAt,
 			held = !!S.hidHeld;
@@ -12256,7 +12995,7 @@ const Old = {
 				more: {
 					music: r.music,
 					dream: r.dream,
-					streak: r.streak,
+					streak: null /* not shown for others, also when an older app still sends it */,
 					hours: r.hours != null ? +r.hours : null,
 					nsess: r.nsess
 				}
@@ -13004,7 +13743,7 @@ const Presence = {
 		const st = myStats(),
 			a = {
 				p_dream: plain(P.dream).slice(0, 30),
-				p_streak: st.streak,
+				p_streak: 0 /* the rhythm of the days is nobody else's business; the server still asks for the field */,
 				p_hours: st.hours,
 				p_sessions: st.sess
 			},
@@ -14252,6 +14991,7 @@ const daysTo = d => Math.round((new Date(d + "T00:00:00") - new Date(dayKey(now(
 const nextExam = () => P.exams.filter(e => daysTo(e.date) >= 0).sort((a, b) => (a.date < b.date ? -1 : 1))[0];
 /* the days until the next exam: a line in the sheet of places and a mark on the chip of the town. Without a date there is nothing to say */
 function renderCountdown() {
+	drawDayRow();
 	const up = nextExam(),
 		el = $("cdcard");
 	el.hidden = !up;
@@ -14297,8 +15037,12 @@ function timerVis() {
 	$("b-view").hidden = !room || !!No3D.why;
 	const w = P.mine ? null : P.city ? whoTown() : who(P.map),
 		up = P.city ? nextExam() : null;
+	/* today's ring stands here before a session only; while one runs nothing counts but the time that is left */
+	const day = S.phase === "idle" && !P.mine && sessions.length ? Day.now() : null;
 	$("placeChip").innerHTML =
-		ic(P.mine ? "home" : "places", "pc-ic") +
+		(day
+			? dayRing(day) + `<span class="vh">${esc(dayText(day))}</span>`
+			: ic(P.mine ? "home" : "places", "pc-ic")) +
 		`<span class="pc-t"><b>${esc(t(P.city ? "mapCity" : P.mine ? "mapMy" : MAP.name))}</b>${w ? `<small>${phrases(whoText(w), /(?<=・)/)}</small>` : ""}</span>` +
 		(up
 			? `<span class="pc-cd">${esc(daysTo(up.date) ? t("nvDays", {n: daysTo(up.date)}) : t("cdToday"))}</span>`
@@ -14480,7 +15224,6 @@ function renderAkari() {
 	const w = $("wallet");
 	if (!w.dataset.ok) {
 		w.innerHTML = [
-			["streak", "flame", "fl-c", "wSt"],
 			["akari", "spark", "sp-c", "wAk"],
 			["coins", "coin", "co-c", "wCo"]
 		]
@@ -14491,16 +15234,14 @@ function renderAkari() {
 			.join("");
 		w.dataset.ok = 1;
 	}
-	/* a counter appears when it means something: the streak with the first session, あかり with the first reward or the first look into the store, coins with the first coin */
-	const st = myStats().streak,
-		show = {wSt: st > 0, wAk: sessions.length > 0 || !!P.akSeen, wCo: (MC.coins || 0) > 0 || !!P.coSeen};
-	if (MC.coins > 0 && !P.coSeen) {
+	/* a counter appears when it means something: あかり with the first reward, coins with the first coin. The days of study are not a counter up here: they stand in きろく and in the sheet of today's goal */
+	const show = {wAk: sessions.length > 0, wCo: sessions.length > 0 && ((MC.coins || 0) > 0 || !!P.coSeen)};
+	if (show.wCo && MC.coins > 0 && !P.coSeen) {
 		P.coSeen = true;
 		saveP();
 	}
 	for (const k in show) $(k).parentElement.hidden = !show[k];
 	w.hidden = (!P.city && !P.mine) || !Object.values(show).some(Boolean);
-	rollTo($("wSt"), st);
 	rollTo($("wAk"), MC.akari);
 	rollTo($("wCo"), MC.coins || 0);
 }
@@ -14541,7 +15282,7 @@ $("wallet").onclick = () => openStore("shop");
 		el.addEventListener("pointerup", up);
 		el.addEventListener("pointercancel", up);
 	};
-	for (const id of ["shop", "inv", "quests", "cal", "fb", "places", "friends", "drawer", "hudL"])
+	for (const id of ["shop", "inv", "quests", "cal", "fb", "places", "friends", "drawer", "hudL", "day"])
 		$(id) && dragClose($(id));
 	addEventListener("keydown", e => {
 		if (e.key !== "Escape" || document.querySelector("dialog[open]")) return;
@@ -14596,11 +15337,6 @@ function renderShopGrid() {
 }
 function openShop() {
 	const d = $("shop");
-	if (!P.akSeen) {
-		P.akSeen = true;
-		saveP();
-		renderAkari();
-	}
 	renderStore();
 	renderShopGrid();
 	d.showModal();
@@ -16342,11 +17078,13 @@ function homeSit(v) {
 }
 function updateMenu() {
 	renderAkari();
+	/* until the first finished session: no store, no counters, no dot. The first reward says that they are open now */
+	$("drawer").querySelector("[data-go=store]").hidden = !sessions.length;
 	$("qDot").hidden = $("qDot2").hidden = !(() => {
 		/* never while somebody is focusing */
 		if (Toast.busy()) return false;
 		try {
-			return Quests.claimable();
+			return sessions.length > 0 && Quests.claimable();
 		} catch (e) {
 			return false;
 		}
@@ -16406,9 +17144,14 @@ const HELP = [
 		"町の建物か、左上の場所の名前をおします。勉強した時間がふえると、新しい場所が開きます。"
 	],
 	[
+		"quest",
+		"今日の目標",
+		"左上の場所の名前にある輪が、今日の目標です。達成すると、カレンダーにスタンプがつきます。目標の時間は、いつでもかえられます。1週間に2日はお休みの日です。"
+	],
+	[
 		"spark",
 		"あかり",
-		"1分集中すると、1あかりもらえます。さいごまで集中すると、さらに10あかり。家具や服と交換できます。"
+		"1分集中すると、1あかりもらえます。15分以上をさいごまで集中すると、長さにあわせてさらに5〜30あかり。家具や服と交換できます。"
 	],
 	[
 		"friends",
@@ -16807,8 +17550,7 @@ function renderStore() {
 		}
 		/* Notion §6 closet: 3D preview, categories, owned / not yet, try-on, colours, reset, save my looks */
 		const ax = AVX(),
-			st = myStats(),
-			stt = {min: totalMin(), sess: st.sess, streak: st.streak},
+			stt = Day.looks(),
 			looks = P.looks || [];
 		const cats = [
 			["skin", t("clSkin")],
@@ -16840,7 +17582,7 @@ function renderStore() {
 					? t("clNeedMin", {n: Math.round((x.need / 60) * 10) / 10, h: Math.round((x.have / 60) * 10) / 10})
 					: x.kind === "sess"
 						? t("clNeedSess", {n: x.need, h: x.have})
-						: t("clNeedStreak", {n: x.need, h: x.have})
+						: t("clNeedDays", {n: x.need, h: x.have})
 				).replace(/（/, "\n（");
 			h +=
 				`<p class="note">${esc(t("clSkinNote"))}</p><div class="skins"><button type="button" class="sk${cur === "" ? " on" : ""}" data-skin=""><img class="skp" src="${asset("assets/skins/none.png")}" alt=""><b>${esc(t("clSkinNone"))}</b><em>${esc(cur === "" ? t("clOn") : t("clWear"))}</em></button>` +
@@ -17237,8 +17979,7 @@ $("tabOther").addEventListener("click", e => {
 	const [slot, id] = b.dataset.item.split(":"),
 		it = id && AVM.byId(id);
 	if (it) {
-		const st = myStats(),
-			s2 = itemState(it, {min: totalMin(), sess: st.sess, streak: st.streak});
+		const s2 = itemState(it, Day.looks());
 		if (!s2.own && s2.price) {
 			const have = s2.cur === "coins" ? MC.coins || 0 : MC.akari;
 			if (have < s2.price) {
@@ -17260,7 +18001,7 @@ $("tabOther").addEventListener("click", e => {
 	if (!id) a[slot] = null;
 	a.preset = "";
 	wearAx(a);
-	if (!it || itemState(it, {min: totalMin(), sess: 0, streak: 0}).own) msg("clChanged");
+	if (!it || itemState(it, Day.looks()).own) msg("clChanged");
 });
 /* ---------- Tomoru's quest book: chapters of 4 quests, each with a reward, and a chapter bonus ---------- */
 const Quests = {
@@ -17270,7 +18011,7 @@ const Quests = {
 			name: "qc1",
 			bonus: {akari: 40},
 			qs: [
-				{id: "first", text: "q1_first", goal: 1, get: () => sessions.length, akari: 20},
+				{id: "first", text: "q1_first", goal: 1, get: () => Day.looks().sess, akari: 20},
 				{id: "home", text: "q1_home", goal: 1, get: () => (P.qHomeSat ? 1 : 0), akari: 15},
 				{id: "decor", text: "q1_decor", goal: 1, get: () => MC.items.length, akari: 20},
 				{id: "exam", text: "q1_exam", goal: 1, get: () => (P.exams.length || P.goal ? 1 : 0), akari: 20}
@@ -17282,7 +18023,7 @@ const Quests = {
 			bonus: {akari: 50, coins: 10},
 			qs: [
 				{id: "hour", text: "q2_hour", goal: 60, get: () => doneMin(), akari: 40},
-				{id: "streak2", text: "q2_streak", goal: 2, get: () => myStats().streak, akari: 40},
+				{id: "streak2", text: "q2_streak", goal: 2, get: () => Day.week().total, akari: 40},
 				{
 					id: "friend",
 					text: "q2_friend",
@@ -17299,7 +18040,13 @@ const Quests = {
 			bonus: {akari: 120, coins: 20},
 			qs: [
 				{id: "five", text: "q3_five", goal: 300, get: () => doneMin(), akari: 80},
-				{id: "streak5", text: "q3_streak", goal: 5, get: () => myStats().streak, akari: 80},
+				{
+					id: "streak5",
+					text: "q3_streak",
+					goal: 5,
+					get: () => (Day.week().bestDays >= 5 ? 5 : Day.week().n),
+					akari: 80
+				},
 				{
 					id: "open5",
 					text: "q3_open",
@@ -17376,6 +18123,31 @@ const Quests = {
 				.join("") +
 			`<div class="qbonus"><span>${esc(t(all || st.qb[c.id] ? "qBonus" : undone ? "qBonusWhy" : "qBonusAll", {n: undone}))} ${c.bonus.akari ? ic("spark", "sp-c cur") + c.bonus.akari : ""}${c.bonus.coins ? " " + ic("coin", "co-c cur") + c.bonus.coins : ""}</span>${st.qb[c.id] ? `<span class="done">✓ ${esc(t("qGot"))}</span>` : all ? `<button type="button" data-bonus="1">${esc(t("qClaim"))}</button>` : ""}</div>`;
 	},
+	/* pays every finished quest and chapter at once, for the reward card. What was finished elsewhere can still be taken in the book */
+	settle() {
+		const out = [];
+		this.st();
+		for (const c of this.CH) {
+			if (!this.chOpen(c)) break;
+			for (const q of c.qs)
+				if (!P.qc[c.id + "-" + q.id] && this.done(q)) {
+					P.qc[c.id + "-" + q.id] = true;
+					out.push({text: t(q.text, {n: q.goal}), akari: q.akari});
+				}
+			if (!P.qb[c.id] && c.qs.every(q => P.qc[c.id + "-" + q.id])) {
+				P.qb[c.id] = true;
+				out.push({text: t("qBonusOf", {n: c.id}), akari: c.bonus.akari || 0, coins: c.bonus.coins || 0});
+			}
+		}
+		if (out.length) {
+			MC.akari += out.reduce((a, x) => a + x.akari, 0);
+			MC.coins = (MC.coins || 0) + out.reduce((a, x) => a + (x.coins || 0), 0);
+			saveMC();
+			saveP();
+			updateMenu();
+		}
+		return out;
+	},
 	claim(id) {
 		const c = this.CH.find(x => x.id === this.view),
 			q = c.qs.find(x => x.id === id);
@@ -17440,6 +18212,146 @@ $("quests").addEventListener("click", e => {
 function openQuests() {
 	Quests.open();
 }
+/* ---------- today's goal on the screen: the ring (chip, row, sheet), the stamp (reward card, calendar), the sheet with the tasks and the week ---------- */
+Object.assign(I18N.ja, {
+	dyT: "今日の目標",
+	dyRow: "{m} / {g}分",
+	dyRowDone: "達成しました（{m}分）",
+	dyLeft: "あと{n}",
+	dyDone: "今日の目標、達成！",
+	dySet: "1日の目標",
+	dyWhy: "「{g}」にあわせて決めた時間です。いつでもかえられます。",
+	dyWhy0: "はじめは30分です。いつでもかえられます。",
+	dyOwn: "自分で決めた時間です。いつでもかえられます。",
+	dyEnough: "今日はここまでで、もう十分です。",
+	dyNext: "新しい目標は、明日からです。",
+	dyTasks: "今日のタスク",
+	dyT_one: "1回集中する",
+	dyT_goal: "今日の目標まで集中する",
+	dyT_subject: "2つめの科目を勉強する",
+	dyT_todo: "「今日やること」を1つ終える",
+	dyT_review: "きのうむずかしかった「{s}」を10分おさらいする",
+	dyTN: "{n}つ",
+	dyTDone: "できました",
+	dyTNext: "つぎのごほうびで",
+	dyWeek: "今週",
+	dyWeekN: "今週 {n}日",
+	dyFresh: "これから",
+	dyWeekAria: "今週勉強した日：{d}",
+	dyWeekNone: "今週はこれからです",
+	dyRest: "1週間に{n}日が目安です。2日は、お休みの日です。",
+	dyRestShort: "はじめの週は、{n}日が目安です。お休みの日があっても大丈夫です。",
+	dyMet: "今週の目安に、とどきました。あとはお休みでも大丈夫です。",
+	dyRun: "いま{n}週つづけて達成しています。",
+	dyWeeks: "これまでに{n}週達成しました。",
+	dyBestW: "最高 {n}週つづけて",
+	dyBestD: "最高 週に{n}日",
+	dyGot: "目標達成",
+	calGot: "・目標達成 {n}日",
+	dyPaid: "「{x}」ができました。あかり +{n}",
+	dyGoalMsg: "今日の目標、達成です。あかり +{n}",
+	rwDay: "きょうの目標、達成！",
+	rwStop: "今日はここまでで、もう十分です。",
+	lgAway: "はなれた時間 {m}分",
+	lgAwayNote:
+		"「はなれた時間」は、画面が消えていたり、ほかのアプリを見ていたりした時間です。紙で勉強していた時間も入ります。記録やあかりは、へりません。"
+});
+const dayTask = x => t("dyT_" + (x.id === "more" ? x.kind : x.id), {s: x.subj});
+const weekN = r => (r.n > r.need ? r.n : r.n + "/" + r.need);
+const bestText = r =>
+	r.best ? t("dyBestW", {n: r.best}) : r.bestDays > 1 ? t("dyBestD", {n: r.bestDays}) : "";
+/* today in words, for the row and for whoever hears the chip */
+const dayText = v =>
+	t("dyT") + " " + (v.done ? t("dyRowDone", {m: v.min}) : t("dyRow", {m: v.min, g: v.goal}));
+const dayRing = (v, inner = "") =>
+	`<svg class="ring${v.done ? " full" : ""}" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15"/>${v.ratio > 0 ? `<circle class="on" cx="18" cy="18" r="15" pathLength="100" stroke-dasharray="${Math.max(4, v.ratio * 100).toFixed(1)} 100" transform="rotate(-90 18 18)"/>` : ""}${v.done && !inner ? `<path d="M11.5 18.5l4.5 4.5 8.5-9.5"/>` : ""}</svg>${inner}`;
+/* the stamp of a reached day: two rings like a stamp of ink; large it carries the word */
+const dayStamp = big =>
+	`<svg class="stamp${big ? " big" : ""}" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28"/>${big ? `<circle class="in" cx="32" cy="32" r="23"/><text x="32" y="39" text-anchor="middle">達成</text>` : `<path d="M19 33l10 10 17-21"/>`}</svg>`;
+/* the same row in the timer sheet, on top of the places and in きろく; it opens the sheet of the day */
+function drawDayRow() {
+	const v = Day.now(),
+		r = Day.week(),
+		html = `${dayRing(v)}<span><b>${esc(t("dyT"))}</b><small>${esc(v.done ? t("dyRowDone", {m: v.min}) : t("dyRow", {m: v.min, g: v.goal}))}</small></span>${r.n ? `<em>${esc(t("dyWeekN", {n: weekN(r)}))}</em>` : ""}`;
+	for (const el of document.querySelectorAll("[data-day]")) {
+		/* in きろく the week stands right above it */
+		el.hidden = S.phase !== "idle" && !el.closest("#v-log");
+		if (el.dataset.h !== html) {
+			el.innerHTML = html;
+			el.dataset.h = html;
+		}
+	}
+}
+/* the seven days of this week, Monday to Sunday */
+function weekDots(r, id) {
+	const wd = t("calWeek").split("|"),
+		name = i => wd[(i + 1) % 7],
+		on = r.days.flatMap((x, i) => (x.on ? [name(i)] : []));
+	return `<div class="dayweek"${id ? ` id="${id}"` : ""} role="img" aria-label="${esc(on.length ? t("dyWeekAria", {d: on.join("・")}) : t("dyWeekNone"))}">${r.days
+		.map(
+			(x, i) =>
+				`<span class="${x.on ? "on" : ""}${x.today ? " today" : ""}"><small>${name(i)}</small><i></i></span>`
+		)
+		.join("")}</div>`;
+}
+function renderDay() {
+	const v = Day.now(),
+		r = Day.week(),
+		g = DAY.goalOf(P);
+	$("dayRing").innerHTML = dayRing(
+		v,
+		v.done ? dayStamp(true) : `<b>${v.min}<small>${esc(t("unitMin"))}</small></b>`
+	);
+	$("dayBig").textContent = v.done ? t("dyDone") : t("dyLeft", {n: hmFmt(v.left)});
+	$("daySay").textContent = v.done
+		? t("dyEnough") + (days[v.k]?.g && g !== v.goal ? t("dyNext") : "")
+		: t(P.goalMin ? "dyOwn" : P.goal ? "dyWhy" : "dyWhy0", {g: P.goal && t("goal_" + P.goal)});
+	$("dayMin").value = g;
+	$("dayMin").setAttribute("aria-valuetext", hmFmt(g));
+	$("dayMinV").textContent = hmFmt(g);
+	$("dayLess").disabled = g <= DAY.GOAL_FROM;
+	$("dayMore").disabled = g >= DAY.GOAL_TO;
+	$("dayTasks").innerHTML = v.tasks
+		.map(
+			x =>
+				`<li class="${x.done ? "ok" : ""}"><i aria-hidden="true"></i><span>${esc(dayTask(x))}${x.done ? `<small>${esc(t(x.paid ? "dyTDone" : "dyTNext"))}</small>` : ""}</span><em>${ic("spark", "sp-c cur")}+${x.pay}</em></li>`
+		)
+		.join("");
+	$("dayWeek").outerHTML = weekDots(r, "dayWeek");
+	$("dayRest").textContent = r.met
+		? t("dyMet")
+		: t(r.need < DAY.DAYS ? "dyRestShort" : "dyRest", {n: r.need});
+	$("dayBest").textContent = [
+		r.run > 1 ? t("dyRun", {n: r.run}) : r.weeks ? t("dyWeeks", {n: r.weeks}) : "",
+		bestText(r)
+	]
+		.filter(Boolean)
+		.join(" ");
+}
+function openDay() {
+	renderDay();
+	$("day").showModal();
+}
+document.addEventListener("click", e => {
+	if (e.target.closest("[data-day]")) openDay();
+});
+$("day").addEventListener("click", e => {
+	if (e.target.closest(".close") || e.target === $("day")) $("day").close();
+});
+const setGoal = (n, done) => {
+	P.goalMin = DAY.goalFit(n);
+	if (done) {
+		saveP();
+		Day.touch();
+		timerVis();
+		drawDayRow();
+	}
+	renderDay();
+};
+$("dayMin").oninput = e => setGoal(+e.target.value);
+$("dayMin").onchange = e => setGoal(+e.target.value, true);
+$("dayLess").onclick = () => setGoal(DAY.goalOf(P) - DAY.GOAL_STEP, true);
+$("dayMore").onclick = () => setGoal(DAY.goalOf(P) + DAY.GOAL_STEP, true);
 let calM = null;
 function openCal() {
 	const d = studyDate();
@@ -17450,7 +18362,7 @@ function openCal() {
 function renderCal() {
 	const {y, m} = calM,
 		first = new Date(y, m, 1),
-		days = new Date(y, m + 1, 0).getDate(),
+		last = new Date(y, m + 1, 0).getDate(),
 		per = {};
 	for (const s of sessions) {
 		const k = dayKey(s.start);
@@ -17458,23 +18370,28 @@ function renderCal() {
 	}
 	const today = dayKey(now());
 	let tot = 0,
-		act = 0;
+		act = 0,
+		got = 0;
 	const cells = [];
 	for (let i = 0; i < first.getDay(); i++) cells.push(`<span></span>`);
-	for (let d = 1; d <= days; d++) {
+	for (let d = 1; d <= last; d++) {
 		const k = ymd(new Date(y, m, d)),
 			v = per[k] || 0;
 		if (v) {
 			tot += v;
 			act++;
 		}
+		const hit = !!(days[k]?.g || (k === today && Day.now().done));
+		if (hit) got++;
 		const lv = !v ? 0 : v < 30 ? 1 : v < 60 ? 2 : v < 120 ? 3 : 4;
 		cells.push(
-			`<span class="d l${lv}${k === today ? " today" : ""}" title="${v}">${d}${v ? `<small>${v >= 60 ? Math.floor(v / 60) + t("unitHShort") : v + t("unitMin")}</small>` : ""}</span>`
+			`<span class="d l${lv}${k === today ? " today" : ""}" title="${v}">${d}${hit ? dayStamp() + `<span class="vh">${esc(t("dyGot"))}</span>` : ""}${v ? `<small>${v >= 60 ? Math.floor(v / 60) + t("unitHShort") : v + t("unitMin")}</small>` : ""}</span>`
 		);
 	}
 	$("calMon").textContent = t("calMon", {y, m: m + 1});
-	$("calSum").textContent = act ? t("calSum", {d: act, t: hmFmt(tot), s: myStats().streak}) : t("calEmpty");
+	$("calSum").textContent = act
+		? t("calSum", {d: act, t: hmFmt(tot)}) + (got ? t("calGot", {n: got}) : "")
+		: t("calEmpty");
 	$("calGrid").innerHTML =
 		t("calWeek")
 			.split("|")
@@ -17504,6 +18421,34 @@ $("cal").addEventListener("click", e => {
 Object.assign(I18N.ja, {
 	rwAkari: "あかりは、マイホームの家具や服と交換できます。",
 	rwCloset: "クローゼットが開きました。服を着がえられます。",
+	rwNext: "つぎへ",
+	rwSkip: "とばす",
+	rwStep: "{a}/{n}",
+	rwEnd: "今日はここまで",
+	rwPause: "すこし休む",
+	rwNight: "おそい時間になりました。きりのいいところで休みましょう。",
+	rwLongRow: "{n}つづけて集中しました。すこし休みましょう。",
+	rwLongDay: "今日は{n}集中しました。長めに休みましょう。",
+	rwPaid: "できたこと {n}つ",
+	rwMore: "ほか{n}つ",
+	rwBorn: "あなたの灯り精が生まれました",
+	rwBornP: "勉強した時間で、すこしずつ育ちます。「物語」でいつでも会えます。",
+	rwName: "名前",
+	rwNameOther: "ほかの名前にする",
+	rwNameOk: "この名前にする",
+	rwNames: "ぽか・ころん・まめ・ひより・こはる・ふわ・てん・もも",
+	rwOpenT: "また来てくださいね",
+	rwOpen: "クローゼット、ストア、クエストが開きました。下の「その他」にあります。",
+	tmDay: "あした",
+	tmDayN: "つぎの日",
+	tmCount: "{d}も来ると、今週{n}日目です。",
+	tmReach: "{d}も来ると、目安の{n}日にとどきます。",
+	tmFree: "今週の目安には、もうとどいています。{d}はお休みでも大丈夫です。",
+	tmWeek: "{d}から、新しい1週間です。",
+	tmPlan: "あしたの同じ時間に予定を入れる",
+	tmTitle: "Focusfamilyで勉強（{x}）",
+	tmFile: "Focusfamily-{d}.ics",
+	tmDone: "予定のファイルを保存しました。開くと、カレンダーに{h}の予定が入ります。",
 	rwExam: "受験日と科目を入れる",
 	clStart: "タイマーを開く",
 	edTitle: "受験の準備",
@@ -17524,12 +18469,125 @@ if (sessions.length) {
 		saveP();
 	}
 }
-function showReward(m, gain, sn, note) {
+/* the character of the student, as a small round picture. Drawn in one place: the reward card, the welcome card */
+const spirit = () =>
+	`<div class="spirit" aria-hidden="true">${spriteSVG(stageOf(totalMin()), spriteColor()).replace(/viewBox="[^"]*"/, `viewBox="${["-19 -19 38 38", "-44 -46 88 88"][stageOf(totalMin())] || "-72 -84 144 144"}"`)}</div>`;
+/* one line about the next day, and a plan for it in the student's own calendar */
+const Tomorrow = {
+	word: () => t(new Date(now()).getHours() < DAY.NIGHT[1] ? "tmDayN" : "tmDay"),
+	/* told when the day has come to its end: the goal is reached, or it is evening */
+	due(day) {
+		const h = new Date(now()).getHours();
+		return !!day?.v && (day.v.done || h >= 20 || h < DAY.NIGHT[1]);
+	},
+	say(day) {
+		const r = Day.week(),
+			k = dayKey(now()),
+			next = DAY.shift(k, 1),
+			d = this.word();
+		/* a session over 04:00: the new day has begun, there is nothing to say about the one after it */
+		if (day?.v && day.v.k !== k) return "";
+		if (DAY.monday(next) !== DAY.monday(k)) return t("tmWeek", {d});
+		return r.met ? t("tmFree", {d}) : t(r.n + 1 === r.need ? "tmReach" : "tmCount", {d, n: r.n + 1});
+	},
+	/* once a day, and not for a session that began late at night: nothing here invites to that hour again */
+	can(o) {
+		if (!o.at || P.planD === dayKey(now()) || !(o.first || this.due(o.day))) return false;
+		const d = new Date(o.at),
+			m = d.getHours() * 60 + d.getMinutes();
+		return m >= 5 * 60 && m <= 22 * 60 + 30 && now() - o.at < 12 * 3600e3;
+	},
+	async plan(o) {
+		const d = new Date(o.at);
+		d.setDate(d.getDate() + 1);
+		d.setSeconds(0, 0);
+		const text = DAY.calFile({
+				at: d.getTime(),
+				min: Math.max(10, o.m),
+				title: t("tmTitle", {x: [o.sn, t("min", {n: o.m})].filter(Boolean).join("・")}),
+				url: location.origin + location.pathname,
+				id: uid() + uid() + "@focusfamily",
+				made: Date.now()
+			}),
+			f = new File([text], t("tmFile", {d: ymd(d)}), {type: "text/calendar"});
+		/* the app on the home screen of an iPhone cannot download: there the share sheet takes the file */
+		if (!(await giveFile(f, onIos() && Install.on))) return "";
+		P.planD = dayKey(now());
+		saveP();
+		track("plan", {h: d.getHours()});
+		return t("tmDone", {h: d.getHours() + ":" + String(d.getMinutes()).padStart(2, "0")});
+	}
+};
+/* the quiet link under the two answers; f gives back a sentence that takes its place, or nothing */
+function rewardLink(el, id, label, f) {
+	const b = document.createElement("button");
+	b.type = "button";
+	b.className = "rlink";
+	b.id = id;
+	b.textContent = t(label);
+	b.onclick = async () => {
+		const say = await f();
+		if (!say) return;
+		const p = document.createElement("p");
+		p.className = "rwhy";
+		p.setAttribute("role", "status");
+		p.textContent = say;
+		b.replaceWith(p);
+	};
+	el.querySelector(".rfoot").append(b);
+}
+/* one offer on a card: the first of this list that is due. o: {first: it is the last of the three first cards, m, sn, at, day} */
+const OFFERS = [
+	{due: o => !o.first && Backup.due(), offer: el => Backup.offer(el)},
+	{due: () => Install.due(), offer: el => Install.offer(el)},
+	{
+		/* the exam date, for whoever chose 受験 and has none yet, on three cards at most */
+		due: () => P.goal === "juken" && !P.exams.length && (P.examAsk || 0) < 3,
+		offer(el) {
+			P.examAsk = (P.examAsk || 0) + 1;
+			saveP();
+			rewardLink(el, "rwExam", "rwExam", () => {
+				el.hidden = true;
+				ExamAsk.open();
+			});
+		}
+	},
+	{due: o => Tomorrow.can(o), offer: (el, o) => rewardLink(el, "rwPlan", "tmPlan", () => Tomorrow.plan(o))},
+	{
+		due: o => !o.first,
+		offer: el =>
+			rewardLink(el, "rwGo", "rwGo", () => {
+				el.hidden = true;
+				goPlace("my");
+			})
+	}
+];
+const offerOne = (el, o) => OFFERS.find(x => x.due(o))?.offer(el, o);
+/* rest: one line, one reason. The line for the night comes once a night, the order of the buttons stays kind until the morning */
+function careLine(day) {
+	const k = day?.care;
+	if (k === "night") {
+		const d = dayKey(now());
+		if (P.nightD === d) return "";
+		P.nightD = d;
+		saveP();
+		return t("rwNight");
+	}
+	return k === "row"
+		? t("rwLongRow", {n: hmFmt(DAY.rowOf(sessions))})
+		: k === "day"
+			? t("rwLongDay", {n: hmFmt(day.v.min)})
+			: "";
+}
+const restLabel = day =>
+	day?.care === "night" ? "rwEnd" : S.phase === "break" ? "rwRest" : day?.care ? "rwPause" : "done";
+function showReward(m, gain, sn, note, day) {
 	const el = $("reward"),
 		tot = doneMin(),
 		was = tot - m,
 		opened = ROOMS.filter(id => UNLOCK[id] > 0 && was < UNLOCK[id] && tot >= UNLOCK[id]),
-		nu = nextUnlock(tot);
+		nu = nextUnlock(tot),
+		first = !P.akTold;
 	const unl = opened
 		.map(
 			id =>
@@ -17539,37 +18597,119 @@ function showReward(m, gain, sn, note) {
 	const nx = nu
 		? `<div class="rn"><p>${esc(t("nextPlace"))}：${PLACE_EM[nu.id]} ${esc(t(MAPS[nu.id].name))}<span>${esc(t("leftShort", {left: hmFmt(nu.left)}))}</span></p><div class="ubar"><i style="width:${nu.pct.toFixed(0)}%"></i></div></div>`
 		: `<p class="ru">${esc(t("allOpen"))}</p>`;
-	/* the first reward says what あかり are for and what has opened; the exam date is offered to whoever chose 受験 and has none yet, on three cards at most.
-	   One offer on a card: the first card explains and offers no more than the exam date; later the backup comes first, then the home screen, then the exam date */
-	const first = !P.akTold,
-		offer = first ? null : Backup.due() ? Backup : Install.due() ? Install : null,
-		ask = !offer && P.goal === "juken" && !P.exams.length && (P.examAsk || 0) < 3;
-	const news =
-		(first ? `<p class="rwhy">${esc(t("rwAkari"))}</p>` : "") +
-		(closetNew ? `<p class="rwhy">${esc(t("rwCloset"))}</p>` : "");
+	const news = first
+		? `<p class="rwhy">${esc(t("rwAkari"))}</p>`
+		: closetNew
+			? `<p class="rwhy">${esc(t("rwCloset"))}</p>`
+			: "";
 	closetNew = false;
-	if (first && !P.read?.[1]) P.ch1 = 1;
-	if (first || ask) {
-		P.akTold = true;
-		if (ask) P.examAsk = (P.examAsk || 0) + 1;
-		saveP();
-	}
 	/* one goal, the one that is nearest: the next building or the next clothes */
 	const skin = nextSkin(),
 		goal = !nu && !skin ? nx : skin && (!nu || skin.ratio * 100 > nu.pct) ? skin.html : nx;
+	/* what was finished with this session is paid here, tasks and quests together: three lines at most, one on a low screen */
+	const got = [...(day?.quests || []), ...(day?.paid || []).map(x => ({text: dayTask(x), akari: x.pay}))],
+		sum = a => a.reduce((n, x) => n + x.akari, 0),
+		coin = a => a.reduce((n, x) => n + (x.coins || 0), 0),
+		li = (cls, text, a) =>
+			`<li${cls}><span>${esc(text)}</span><em>${ic("spark", "sp-c cur")}+${sum(a)}${coin(a) ? ` ${ic("coin", "co-c cur")}+${coin(a)}` : ""}</em></li>`,
+		top = got.slice(0, got.length > 3 ? 2 : 3),
+		more = got.slice(top.length),
+		paid = got.length
+			? `<ul class="rtasks">${li(' class="sum"', t("rwPaid", {n: got.length}), got)}${top.map(x => li("", x.text, [x])).join("")}${more.length ? li("", t("rwMore", {n: more.length}), more) : ""}</ul>`
+			: "";
+	/* today: the stamp when the goal was reached just now, otherwise how far it is. The first card has enough to say and only shows the stamp */
+	const v = day?.v,
+		rest = first ? "" : careLine(day),
+		today = !v
+			? ""
+			: day.closed
+				? `<p class="rday got">${dayStamp()}${esc(t("rwDay"))}</p>${first || rest ? "" : `<p class="rwhy">${esc(t("rwStop"))}</p>`}`
+				: first || day.care
+					? ""
+					: `<p class="rday">${dayRing(v)}<span>${esc(t("dyT"))} <b>${esc(v.done ? t("dyRowDone", {m: v.min}) : t("dyRow", {m: v.min, g: v.goal}))}</b></span></p>`,
+		tm = !first && Tomorrow.due(day) ? Tomorrow.say(day) : "";
 	el.classList.remove("next");
-	el.innerHTML = `<button type="button" class="x" id="rwX" aria-label="${esc(t("done"))}">✕</button><div class="rglow" aria-hidden="true"><img class="rfx-rays" src="${asset("assets/ui/fx/rays.webp")}" alt=""><img class="rfx-conf" src="${asset("assets/ui/fx/confetti.webp")}" alt=""><img class="rfx-sp" src="${asset("assets/ui/fx/sparkles.webp")}" alt=""></div><div class="rbody" tabindex="-1"><p class="rt">${esc(t("rwTitle"))}</p><p class="rm"><b>${m}</b> ${esc(t("rwMin"))}</p>${sn ? `<p class="rs">${esc(sn)}</p>` : ""}${note ? `<p class="rwhy">${esc(note)}</p>` : ""}<p class="rg">${ic("spark", "sp-c cur")} +${gain} <span>${esc(t("akari"))}</span></p>${news}${lastBoost ? `<p class="ru">👥 ${esc(t("frBoost", {n: lastBoost}))}</p>` : ""}${unl}${first ? "" : goal}</div><div class="rfoot"><div class="racts"><button type="button" class="btn main" id="rwAgain">${esc(t("rwAgain"))}</button><button type="button" class="btn" id="rwRest">${esc(t(S.phase === "break" ? "rwRest" : "done"))}</button></div>${ask ? `<button type="button" class="rlink" id="rwExam">${esc(t("rwExam"))}</button>` : `<button type="button" class="rlink" id="rwGo">${esc(t("rwGo"))}</button>`}</div>`;
-	/* the card stays until the student closes it (✕, the second button, Esc) or starts the next session */
-	offer?.offer(el);
+	const glow = `<div class="rglow${day?.closed ? " st" : ""}" aria-hidden="true"><img class="rfx-rays" src="${asset("assets/ui/fx/rays.webp")}" alt=""><img class="rfx-conf" src="${asset("assets/ui/fx/confetti.webp")}" alt="">${day?.closed ? dayStamp(true) : `<img class="rfx-sp" src="${asset("assets/ui/fx/sparkles.webp")}" alt="">`}</div>`,
+		body = `<p class="rt">${esc(t("rwTitle"))}</p><p class="rm"><b>${m}</b> ${esc(t("rwMin"))}</p>${sn ? `<p class="rs">${esc(sn)}</p>` : ""}${note ? `<p class="rwhy">${esc(note)}</p>` : ""}<p class="rg">${ic("spark", "sp-c cur")} +${gain} <span>${esc(t("akari"))}</span></p>${rest ? `<p class="rcare">${esc(rest)}</p>` : ""}${news}${today}${tm ? `<p class="rtm">${esc(tm)}</p>` : ""}${paid}${lastBoost ? `<p class="ru">👥 ${esc(t("frBoost", {n: lastBoost}))}</p>` : ""}${unl}`,
+		o = {m, sn, at: day?.at, day};
 	$("places").hidden = true;
 	Ch1.yield();
-	el.hidden = false;
-	rewardWire(el);
+	if (first) return First.open(el, glow, body, o);
+	rewardCard(
+		el,
+		/* when it is time to rest, nothing points to the next goal */
+		glow + rewardBody(body + (day?.care ? "" : goal)),
+		rewardActs(!!day?.care, restLabel(day))
+	);
+	offerOne(el, o);
+	rewardWire(el, {end: day?.care === "night"});
 }
+const rewardBody = html => `<div class="rbody" tabindex="-1">${html}</div>`;
+/* the card stays until the student closes it (✕, the second button, Esc) or starts the next session */
+function rewardCard(el, html, foot) {
+	el.innerHTML = `<button type="button" class="x" id="rwX" aria-label="${esc(t("done"))}">✕</button>${html}<div class="rfoot">${foot}</div>`;
+	el.hidden = false;
+	Float.later();
+}
+/* the very first reward: three short cards. What was earned and what あかり are for; the character is born and gets a name; tomorrow, and what is open now. とばす and ✕ end them at any point */
+const First = {
+	open(el, glow, body, o) {
+		P.akTold = true;
+		if (!P.read?.[1]) P.ch1 = 1;
+		saveP();
+		this.card(el, 1, glow + rewardBody(body), "rwNext", () => this.born(el, o));
+	},
+	card(el, n, html, label, go) {
+		rewardCard(
+			el,
+			html,
+			`<p class="rsteps"><span class="vh">${esc(t("rwStep", {a: n, n: 3}))}</span>${[1, 2, 3].map(i => `<i${i === n ? ' class="on"' : ""}></i>`).join("")}</p><div class="racts"><button type="button" class="btn main" id="rwGoOn">${esc(t(label))}</button><button type="button" class="btn" id="rwRest">${esc(t("rwSkip"))}</button></div>`
+		);
+		rewardWire(el, {quiet: true});
+		$("rwGoOn").onclick = go;
+	},
+	born(el, o) {
+		const names = t("rwNames").split("・");
+		let i = Math.floor(Math.random() * names.length);
+		this.card(
+			el,
+			2,
+			spirit() +
+				rewardBody(
+					`<p class="rq">${esc(t("rwBorn"))}</p><p class="rwhy">${esc(t("rwBornP"))}</p><form class="rname" id="rwNameF"><label for="rwNameIn">${esc(t("rwName"))}</label><input type="text" id="rwNameIn" maxlength="10" autocomplete="off" enterkeyhint="done"><button type="button" class="rlink" id="rwOther">${esc(t("rwNameOther"))}</button></form>`
+				),
+			"rwNameOk",
+			() => nameSprite($("rwNameIn")) && this.tomorrow(el, o)
+		);
+		$("rwNameIn").value = P.spName || names[i];
+		$("rwOther").onclick = () => {
+			i = (i + 1) % names.length;
+			$("rwNameIn").value = names[i];
+		};
+		$("rwNameF").onsubmit = e => {
+			e.preventDefault();
+			$("rwGoOn").click();
+		};
+	},
+	tomorrow(el, o) {
+		const care = careLine(o.day),
+			say = Tomorrow.say(o.day);
+		rewardCard(
+			el,
+			spirit() +
+				rewardBody(
+					`<p class="rq">${esc(t("rwOpenT"))}</p>${care ? `<p class="rcare">${esc(care)}</p>` : ""}${say ? `<p class="rtm">${esc(say)}</p>` : ""}<p class="rwhy">${esc(t("rwOpen"))}</p>`
+				),
+			`<p class="rsteps"><span class="vh">${esc(t("rwStep", {a: 3, n: 3}))}</span><i></i><i></i><i class="on"></i></p>` +
+				rewardActs(!!o.day?.care, restLabel(o.day))
+		);
+		offerOne(el, {...o, first: true});
+		rewardWire(el, {quiet: true, end: o.day?.care === "night"});
+	}
+};
 /* the skin closest to unlocking, as encouragement on the reward card */
 function nextSkin() {
-	const st = myStats(),
-		stt = {min: totalMin(), sess: st.sess, streak: st.streak};
+	const stt = Day.looks();
 	let best = null;
 	for (const k of Object.keys(AVM.PRESETS)) {
 		const x = AVM.skinStatus(k, stt);
@@ -17582,7 +18722,7 @@ function nextSkin() {
 				? t("leftShort", {left: hmFmt(x.need - x.have)})
 				: x.kind === "sess"
 					? t("rwLeftSess", {n: x.need - x.have})
-					: t("rwLeftDays", {n: x.need - x.have});
+					: t("rwLeftDays", {n: Math.max(1, x.need - x.have)});
 	return {
 		ratio: x.ratio,
 		html: `<div class="rn"><p>${esc(t("rwNextSkin"))}：${esc(AVM.PRESETS[best.k].name)}<span>${esc(left)}</span></p><div class="ubar"><i style="width:${Math.round(x.ratio * 100)}%"></i></div></div>`
@@ -17590,16 +18730,9 @@ function nextSkin() {
 }
 /* (a tap on the card's empty paper used to close it; now only ✕, the second button, Esc or Back do, so it cannot vanish by accident) */
 /* ---------- profile card and the people in this room ---------- */
+/* streak is the old name of the field; it holds the days of this week, for the own card only */
 function myStats() {
-	const days = new Set(sessions.map(s => dayKey(s.start)));
-	const d = studyDate();
-	let n = 0;
-	if (!days.has(ymd(d))) d.setDate(d.getDate() - 1);
-	while (days.has(ymd(d))) {
-		n++;
-		d.setDate(d.getDate() - 1);
-	}
-	return {streak: n, hours: Math.round(totalMin() / 6) / 10, sess: sessions.length};
+	return {streak: Day.week().n, hours: Math.round(totalMin() / 6) / 10, sess: sessions.length};
 }
 const tagTime = p =>
 	p.phase === "focus" && p.since
@@ -24283,7 +25416,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 	No3D.clear();
 	if (CITY) fetchRoomsAhead();
 	keepFiles();
-	$("bcard").hidden = true;
+	if (!$("bcard").classList.contains("hello")) $("bcard").hidden = true;
 	Music.sync();
 	Quality.fresh();
 	Map3D.update();
@@ -28088,14 +29221,11 @@ function renderLog() {
 		total = sessions.reduce((a, s) => a + s.min, 0);
 	const u = (v, k) => `${v}<small>${esc(t(k))}</small>`;
 	$("s-today").innerHTML = u(tm, "unitMin");
-	let st = 0;
-	const d = studyDate();
-	if (!tm) d.setDate(d.getDate() - 1);
-	while (perDay.get(ymd(d)) > 0) {
-		st++;
-		d.setDate(d.getDate() - 1);
-	}
-	$("s-streak").innerHTML = u(st, "unitDay");
+	const wk = Day.week();
+	/* a new week starts with a word, not with a counter at 0 */
+	$("s-week").innerHTML = wk.n ? u(weekN(wk), "unitDay") : `<small>${esc(t("dyFresh"))}</small>`;
+	$("s-best").textContent = bestText(wk);
+	drawDayRow();
 	$("s-total").innerHTML = total >= 60 ? u((total / 60).toFixed(1), "unitH") : u(total, "unitMin");
 	const days = [...Array(7)].map((_, i) => {
 		const x = studyDate();
@@ -28170,6 +29300,10 @@ function renderLog() {
 				).join("")
 			: `<li class="note">${esc(t("shelfNone"))}</li>`;
 	}
+	$("awayNote").hidden = ![...sessions]
+		.sort((a, b) => b.start - a.start)
+		.slice(0, 20)
+		.some(s => s.away);
 	$("hist").innerHTML = sessions.length
 		? [...sessions]
 				.sort((a, b) => b.start - a.start)
@@ -28189,6 +29323,7 @@ function renderLog() {
 						place,
 						s.pauses ? t("lgPause", {p: s.pauses, pm: s.pausedMin || 0}) : "",
 						s.leaves ? t("lgLeave", {l: s.leaves}) : "",
+						s.away ? t("lgAway", {m: s.away}) : "",
 						s.exam ? t("lgExam") : ""
 					]
 						.filter(Boolean)
@@ -29222,7 +30357,8 @@ const cleanRows = a =>
 			leaves: +s.leaves || 0,
 			seat: Number.isInteger(s.seat) ? s.seat : -1,
 			...(s.map ? {map: String(s.map)} : {}),
-			...(s.exam ? {exam: 1} : {})
+			...(s.exam ? {exam: 1} : {}),
+			...(+s.away > 0 ? {away: Math.min(600, Math.round(+s.away))} : {})
 		}));
 const sumMin = a => a.reduce((n, s) => n + (+s.min || 0), 0);
 /* whole texts are packed: three years of records are about 1 MB, packed about a tenth */
@@ -29251,6 +30387,28 @@ const Pack = {
 		return JSON.parse(new TextDecoder().decode(await this.run(b, new DecompressionStream("gzip"))));
 	}
 };
+const onIos = () =>
+	/iP(hone|ad|od)/.test(navigator.userAgent) ||
+	(/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
+/* hands a file made here to the student: through the share sheet where share is asked for and possible, otherwise as a download; false when the sheet was closed */
+async function giveFile(f, share) {
+	if (share && navigator.canShare?.({files: [f]})) {
+		try {
+			await navigator.share({files: [f]});
+			return true;
+		} catch (e) {
+			return false;
+		}
+	}
+	const a = document.createElement("a");
+	a.href = URL.createObjectURL(f);
+	a.download = f.name;
+	document.body.append(a);
+	a.click();
+	a.remove();
+	setTimeout(() => URL.revokeObjectURL(a.href), 60e3);
+	return true;
+}
 const Backup = {
 	/* what is saved now, key by key, together with what is only in memory because saving failed; all: also what stays on this device (for the undo) */
 	keys(all) {
@@ -29326,24 +30484,7 @@ const Backup = {
 			type: "application/json"
 		});
 		/* iPhone and iPad: the share sheet has 「"ファイル"に保存」; a download would only open the text */
-		const ios =
-			/iP(hone|ad|od)/.test(navigator.userAgent) ||
-			(/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
-		if (ios && navigator.canShare?.({files: [f]})) {
-			try {
-				await navigator.share({files: [f]});
-			} catch (e) {
-				return false;
-			}
-		} else {
-			const a = document.createElement("a");
-			a.href = URL.createObjectURL(f);
-			a.download = f.name;
-			document.body.append(a);
-			a.click();
-			a.remove();
-			setTimeout(() => URL.revokeObjectURL(a.href), 60e3);
-		}
+		if (!(await giveFile(f, onIos()))) return false;
 		this.done("file");
 		return true;
 	},
@@ -29622,11 +30763,13 @@ ${mood === "happy" ? `<path d="M53 86q7 7 14 0" stroke="#3b2025" stroke-width="3
 const shioriSVG =
 	() => `<g><path d="M-22 -60h44v104l-22 -16l-22 16z" fill="#f2e6cc" stroke="#7a5a3a" stroke-width="2"/><path d="M-22 -60h44v14h-44z" fill="#6b4fa0"/><path d="M0 44q6 18 -4 34" stroke="#b48cff" stroke-width="3" fill="none"/><circle cx="-4" cy="80" r="5" fill="#b48cff"/>
 <ellipse cx="-8" cy="-18" rx="3" ry="4" fill="#3b2025"/><ellipse cx="8" cy="-18" rx="3" ry="4" fill="#3b2025"/><path d="M-4 -6q4 3 8 0" stroke="#3b2025" stroke-width="2" fill="none"/><ellipse cx="-14" cy="-10" rx="4" ry="2.4" fill="#ff8fb0" opacity=".6"/><ellipse cx="14" cy="-10" rx="4" ry="2.4" fill="#ff8fb0" opacity=".6"/></g>`;
+const SLEEP = "#5a4a6a";
 const spriteSVG = (stage, col) => {
 	const r = [10, 16, 22, 28, 36][stage];
+	/* asleep until the first session: no face yet */
 	const face =
-		stage >= 2
-			? `<ellipse cx="-${r * 0.3}" cy="-2" rx="${r * 0.09}" ry="${r * 0.12}" fill="#3b2025"/><ellipse cx="${r * 0.3}" cy="-2" rx="${r * 0.09}" ry="${r * 0.12}" fill="#3b2025"/><path d="M-${r * 0.15} ${r * 0.25}q${r * 0.15} ${r * 0.12} ${r * 0.3} 0" stroke="#3b2025" stroke-width="2" fill="none"/>`
+		col !== SLEEP
+			? `<ellipse cx="-${r * 0.3}" cy="-${r * 0.08}" rx="${r * 0.09}" ry="${r * 0.12}" fill="#3b2025"/><ellipse cx="${r * 0.3}" cy="-${r * 0.08}" rx="${r * 0.09}" ry="${r * 0.12}" fill="#3b2025"/><path d="M-${r * 0.15} ${r * 0.25}q${r * 0.15} ${r * 0.12} ${r * 0.3} 0" stroke="#3b2025" stroke-width="${Math.min(2, r * 0.08)}" stroke-linecap="round" fill="none"/>`
 			: "";
 	const wings =
 		stage === 1
@@ -30021,8 +31164,12 @@ function renderStory() {
 	const m = totalMin(),
 		st = stageOf(m),
 		nx = STAGES[st + 1];
-	$("sprite").innerHTML = m > 0 ? spriteSVG(st, spriteColor()) : spriteSVG(0, "#5a4a6a");
-	$("spriteName").textContent = m > 0 ? t(STAGES[st][1]) : t("stNone");
+	$("sprite").innerHTML = m > 0 ? spriteSVG(st, spriteColor()) : spriteSVG(0, SLEEP);
+	$("spriteName").textContent =
+		m > 0 ? (P.spName ? P.spName + "（" + t(STAGES[st][1]) + "）" : t(STAGES[st][1])) : t("stNone");
+	$("spriteEdit").hidden = m <= 0;
+	$("spriteEdit").open = false;
+	$("spriteIn").value = P.spName || "";
 	$("spriteSub").textContent =
 		m === 0 ? t("stBorn") : nx ? t("stNext", {name: t(nx[1]), left: hm(nx[0] - m)}) : t("stMax");
 	$("spriteBar").style.width =
@@ -30036,6 +31183,18 @@ function renderStory() {
 		return `<li class="${open ? "" : "lock"}"><span class="cn">${esc(t("chNo", {n}))}</span><span class="ct">${esc(open ? t(key) : t("chLocked"))}<small>${esc(open ? (has ? (P.read?.[n] ? t("chRead") : t("chNew")) : t("chSoon")) : i === next ? (i ? t("chLeft", {left: hm(need - m)}) : t("chFirst")) : t("farOff"))}</small>${i === next ? `<span class="ubar"><i style="width:${Math.round((100 * (m - (CHAPTERS[i - 1]?.[0] || 0))) / (need - (CHAPTERS[i - 1]?.[0] || 0)))}%"></i></span>` : ""}</span>${open && has ? `<button type="button" class="btn" data-ch="${n}">${esc(t("chOpen"))}</button>` : ""}</li>`;
 	}).join("");
 }
+Object.assign(I18N.ja, {spEdit: "名前をかえる", spOk: "決める"});
+/* the name of the character stays on this device. Words of despair are not kept as a name: the numbers to call open instead */
+const nameSprite = el => {
+	if (careStop(el)) return false;
+	P.spName = el.value.replace(/\s+/g, " ").trim().slice(0, 10);
+	saveP();
+	return true;
+};
+$("spriteForm").onsubmit = e => {
+	e.preventDefault();
+	if (nameSprite($("spriteIn"))) renderStory();
+};
 $("chapters").onclick = e => {
 	const b = e.target.closest("button[data-ch]");
 	if (b) openBook(+b.dataset.ch);
@@ -30847,6 +32006,95 @@ $("stWalk").onclick = () => {
 	Start.done("walk");
 	goPlace("city");
 };
+/* ================= the welcome card: once on each study day, before anything else was opened =================
+   Never on the first day, never while a session runs, and never over something the student has opened himself. The town goes on loading behind it. */
+Object.assign(I18N.ja, {
+	heT: "おかえりなさい、{n}さん",
+	heYest: "きのうは{x}、勉強しました。",
+	heTodo: "今日やること：{x}",
+	heAway: "また会えてうれしいです。10分だけ、やってみませんか？",
+	heNew: "はじめての集中、10分だけやってみませんか？",
+	heShort: "10分だけはじめる",
+	heYSame: "きのうと同じ",
+	heSame: "前と同じ",
+	heGoS: "ではじめる",
+	heWait: "席に案内しています…"
+});
+const Hello = {
+	SHORT: 10,
+	tm: 0,
+	due() {
+		const k = dayKey(now());
+		return (
+			!!P.avatar &&
+			P.day1 < k &&
+			!(P.helloD >= k) &&
+			curView === "room" &&
+			S.phase === "idle" &&
+			!askHold &&
+			!switching &&
+			!setupOpen &&
+			!document.hidden &&
+			!Day.now().n &&
+			!Friends.offerH &&
+			!store.get("inviter", null) &&
+			!Start.due() &&
+			!document.querySelector("dialog[open]") &&
+			!["bcard", "places", "friends", "drawer", "reward", "spkP", "chatP", "prof"].some(isUp)
+		);
+	},
+	/* a page that stayed open over night, or that was on another page of the app: when the student looks at the town or the room again */
+	later() {
+		clearTimeout(this.tm);
+		this.tm = setTimeout(() => this.show(), 600);
+	},
+	/* the same subject and length as the last time, when the timer still stands there; otherwise just what it is set to */
+	plan() {
+		const s = sessions.at(-1),
+			same = !testOn() && s && !s.exam && s.mode === S.mode && s.subj === ($("subj").value || "");
+		return {
+			x: Bar.plan(),
+			as: same ? t(Day.week().yesterday ? "heYSame" : "heSame") : ""
+		};
+	},
+	show() {
+		if (!this.due()) return;
+		const r = Day.week(),
+			away = !sessions.length || r.away >= 3,
+			todo = away ? null : todoList().find(x => !x.done),
+			{x, as} = this.plan(),
+			/* the last word stays in one piece on a narrow phone */
+			same = `<span>${esc(as ? as + "（" + x + "）" : x)}</span><span>${esc(t("heGoS"))}</span>`,
+			c = $("bcard");
+		P.helloD = dayKey(now());
+		saveP();
+		c.className = "bcard mid hello";
+		c.dataset.k = "";
+		c.innerHTML = `<button type="button" class="x" aria-label="閉じる">✕</button><div class="hetop">${sessions.length ? spirit() : ""}<h3>${phrases(t("heT", {n: P.nick}))}</h3></div>${
+			away
+				? `<p class="hesay">${esc(t(sessions.length ? "heAway" : "heNew"))}</p>`
+				: `${r.yesterday ? `<p class="hesay">${esc(t("heYest", {x: hmFmt(r.yesterday)}))}</p>` : ""}<div class="heweek"><b>${esc(r.n ? t("dyWeekN", {n: weekN(r)}) : t("dyWeek") + "：" + t("dyFresh"))}</b>${weekDots(r)}</div>${todo ? `<p class="hesay">${esc(t("heTodo", {x: todo.t}))}</p>` : ""}`
+		}<button type="button" class="btn main" data-w="go">${away ? esc(t("heShort")) : same}</button>${away && sessions.length ? `<button type="button" class="btn" data-w="same">${same}</button>` : ""}`;
+		c.hidden = false;
+		track("hello", {away: Math.min(99, r.away)});
+		c.querySelector(".x").onclick = closeCard;
+		c.querySelector("[data-w=go]").onclick = e => this.go(e.currentTarget, away);
+		const s = c.querySelector("[data-w=same]");
+		if (s) s.onclick = e => this.go(e.currentTarget, false);
+	},
+	async go(b, short) {
+		if (switching) return;
+		b.textContent = t("heWait");
+		track("hello_go", {short: short ? 1 : 0});
+		if (!short) return Bar.cont();
+		S.mode = "c";
+		S.custom = this.SHORT;
+		saveS();
+		changed();
+		closeCard();
+		if (await takeSeat(lastRoom())) begin(true);
+	}
+};
 /* ================= routing & boot ================= */
 let curView = "room";
 const VIEWS = ["room", "log", "exam", "story", "prefs"];
@@ -30868,6 +32116,7 @@ function show() {
 	if (curView === "exam") renderExam();
 	if (curView === "story") renderStory();
 	if (curView === "room") renderCountdown();
+	if (curView === "room") Hello.later();
 }
 addEventListener("hashchange", () => {
 	const was = curView;
@@ -31078,6 +32327,7 @@ function askAway() {
 }
 function pickUp() {
 	/* the page was closed or dropped while the student was away from it: strict mode ends the session at the moment of leaving; otherwise the mark is stale and goes */
+	if (!document.hidden) Away.show();
 	if (S.hiddenAt && !document.hidden) {
 		if (P.strict && S.phase === "focus" && Date.now() - S.hiddenAt > 15e3) strictEnd();
 		else {
@@ -31120,6 +32370,8 @@ renderAsk();
 if (!P.avatar && !InApp.ask(() => openCC())) openCC();
 if (P.avatar) Start.show();
 Install.first();
+Hello.show();
+document.addEventListener("visibilitychange", () => Hello.later());
 track("open", {
 	lang: P.lang,
 	w: innerWidth,

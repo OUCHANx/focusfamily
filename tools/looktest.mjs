@@ -14,7 +14,7 @@ async function open(prefs, [width, height, dpr], hash = "room") {
 	const ctx = await b.newContext({viewport: {width, height}, deviceScaleFactor: dpr, locale: "ja-JP", timezoneId: "Asia/Tokyo", serviceWorkers: "block", bypassCSP: true /* serve() writes into the page */, reducedMotion: "reduce", hasTouch: width < 900});
 	await cacheNet(ctx);
 	await ctx.addInitScript(prefs => {
-		if (!localStorage.getItem("focusfamily.v1.prefs")) localStorage.setItem("focusfamily.v1.prefs", JSON.stringify({nick: "テスト", onboarded: true, hintN: 9, closetOpen: true, firstDay: "2026-12-01", avatar: {hair: 0, hc: 0, skin: 0}, map: "cafe", city: false, seat: -1, q: "high", ...prefs}));
+		if (!localStorage.getItem("focusfamily.v1.prefs")) localStorage.setItem("focusfamily.v1.prefs", JSON.stringify({nick: "テスト", onboarded: true, helloD: "2999-12-31", hintN: 9, closetOpen: true, firstDay: "2026-12-01", avatar: {hair: 0, hc: 0, skin: 0}, map: "cafe", city: false, seat: -1, q: "high", ...prefs}));
 		/* how the graphics chip is asked to smooth, and how many canvases there were */
 		window.__ms = []; window.__gl = 0;
 		const P = WebGL2RenderingContext.prototype, f = P.renderbufferStorageMultisample, g = HTMLCanvasElement.prototype.getContext, seen = new WeakSet();

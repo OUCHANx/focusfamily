@@ -10,6 +10,7 @@ A map for whoever changes the code. `node tools/docstest.mjs` checks that every 
 | `vendor/`, `assets/fonts/` | three.js, the database client and the letters, kept here so that nothing is loaded from another company |
 | `worker.js`, `version.json` | the offline worker and the number of the version. `sw.js` is the worker of the first versions and must stay byte for byte as it is (why: top of `worker.js`) |
 | `js/avatar.js`, `js/chibi.js` | options and skins of a character; the 3D character itself |
+| `js/day.js` | the rules of today's goal, the three small tasks, the rhythm of the week, the reward sums, rest at night and on long days, the calendar file (`docs/design/rewards.md`); no screen, no storage |
 | `js/qr.js`, `js/week.js` | QR codes; the picture of one week. Both are loaded only when they are needed |
 | `config.js` | address and public key of the database; empty = preview between tabs of one browser |
 | `tools/pages.mjs`, `tools/pages/` | print the pages outside the app, `robots.txt` and `sitemap.xml` from `site.config.json` |
@@ -47,7 +48,8 @@ Search for the landmark; line numbers move every day. In this order from top to 
 | `const InApp = {` | opened inside LINE and the like; what a link may carry (`?f=`, `?g=`, `?go=`) |
 | `/* ---------- My Home desk` | side menu, calendar, premium, closet |
 | `/* ---------- purchase screens` | coins and premium, all 準備中 |
-| `/* ---------- Tomoru's quest book` | quests, rewards, `showReward()` |
+| `/* ---------- Tomoru's quest book` | quests, rewards: `showReward()`, `First` (the first reward in three cards), `OFFERS` (the one offer of a card), `Tomorrow` (the line and the calendar file) |
+| `/* ---------- today's goal on the screen` | ring, stamp, the sheet 今日の目標; `Day` (next to the records) feeds `js/day.js` |
 | `function changed() {` | something happened: redraw what shows it |
 | `/* ---------- the 3D files` | loading, unpacking and falling back when a file is missing |
 | `const No3D = {` | the card in place of the picture: no connection, no 3D on this device |
@@ -60,7 +62,7 @@ Search for the landmark; line numbers move every day. In this order from top to 
 | `const Backup = {` | copy, file, putting back, undo |
 | `/* ================= Tomoru, story` | story pages, drawn in code |
 | `/* ================= feedback, onboarding` | 感想, `Coach` (first visit step by step), `Hint` |
-| `/* ---------- character creator:` | the card of the first visit |
+| `/* ---------- character creator:` | the card of the first visit; `Start` (its one choice) and `Hello`, the welcome card of every later day |
 | `/* ================= routing & boot` | `show()` for `#room` `#log` `#exam` `#story` `#prefs`, `NavBack` (Back closes a sheet), what happens to an unfinished session, start |
 
 ## Three things to know before changing something

@@ -23,7 +23,7 @@ const save = ([map, calmN]) => {
 	if (!/^http/.test(location.protocol) || localStorage.getItem("focusfamily.v1.prefs")) return;
 	const now = Date.now(),
 		L = (k, v) => localStorage.setItem("focusfamily.v1." + k, JSON.stringify(v));
-	L("prefs", {nick: "テスト", onboarded: true, avatar: {hair: 1, hc: 1, skin: 0}, city: false, map, seat: 20, hintN: 9, hints: {town: 3, room: 3, my: 3}, closetOpen: true, lp: true, q: "low", calmN, todo: {day: new Date(now).toISOString().slice(0, 10), items: [{t: "単語を50こ", done: false}]}});
+	L("prefs", {nick: "テスト", onboarded: true, helloD: "2999-12-31", avatar: {hair: 1, hc: 1, skin: 0}, city: false, map, seat: 20, hintN: 9, hints: {town: 3, room: 3, my: 3}, closetOpen: true, lp: true, q: "low", calmN, todo: {day: new Date(now).toISOString().slice(0, 10), items: [{t: "単語を50こ", done: false}]}});
 	L("sessions", [{id: "s1", start: now - 864e5 - 36e5, end: now - 864e5, min: 60, subj: "", subjName: "英語", cat: "lang", memo: "", mode: 50, pauses: 0, map}]);
 };
 const srv = serve(),

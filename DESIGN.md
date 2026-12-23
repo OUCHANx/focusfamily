@@ -19,6 +19,7 @@ All UI is cream paper with brown ink over the night-town 3D, built token → com
 - Night: `--bg` #1d1530, panels `--panel`, chips `--chip`, lines `--line`
 - Text: `--ink` (main), `--soft` (secondary)
 - Accent (the tokens keep the name lamp): `--lamp` #ff9a4a for actions only (one main button per view), `--lamp2` #ffc46b for meters and progress, `--wax` #ffe2a8 for highlighted numbers, `--gold` #f2c14e only for premium/crowns
+- `--stamp` #b8402c: only the stamp of a reached goal
 - States: `--green` break/open, `--purple` solo card, `--pink` cosmetics only, `--danger` destructive (remove, block, delete)
 - 3D world: every plain material snaps to the 24-colour palette `PAL` in index.html (woods, creams, stones, greens, night blues, brick reds, pinks, warm golds, one purple). Add a colour to `PAL` rather than inventing one per object.
 

@@ -21,7 +21,7 @@ const ok=async(what,v,more='')=>{if(!v)bad++;console.log((v?'ok   ':'FAIL ')+wha
 /* the state of a page, printed after a failed check */
 const all=[],state=async()=>{for(const p of all)if(!p.isClosed())console.log('       '+p.nick+' '+await p.evaluate(()=>{const X=__t.Presence;return JSON.stringify({room:X.room,seat0:X.seat0,want:X.want(),fails:X.fails,busy:X.busy,away:X.away,lost:X.lost,online:X.online,old:X.old,rev:X.rev,tick:Math.round((performance.now()-X.tickAt)/1e3),tried:Math.round((performance.now()-X.triedAt)/1e3),seat:__t.P.seat,map:__t.P.map,city:__t.P.city,ph:__t.S.phase,peers:[...X.peers.values()].map(p=>p.seat+p.name+p.phase)})}).catch(e=>e.message)+' '+p.warn.slice(-3).join(' / '))};
 const user=async(host,nick,pr={seat:-1},opt={})=>{const ctx=opt.ctx||await b.newContext({bypassCSP:true /* the stand-in has another address than the one the page allows */,serviceWorkers:'block' /* a request that goes through the offline worker cannot be held up here */,viewport:opt.vp||{width:390,height:844},locale:'ja-JP',timezoneId:'Asia/Tokyo'});
-  if(!opt.ctx)await ctx.addInitScript(([n,x])=>{if(!localStorage.getItem('focusfamily.v1.prefs'))localStorage.setItem('focusfamily.v1.prefs',JSON.stringify({nick:n,onboarded:true,hintN:9,coach:9,birth:'2008-04',dim:false,avatar:{hair:0,hc:1,skin:0},city:false,map:'grand',seat:-1,...x}));
+  if(!opt.ctx)await ctx.addInitScript(([n,x])=>{if(!localStorage.getItem('focusfamily.v1.prefs'))localStorage.setItem('focusfamily.v1.prefs',JSON.stringify({nick:n,onboarded:true,helloD:'2999-12-31',hintN:9,coach:9,birth:'2008-04',dim:false,avatar:{hair:0,hc:1,skin:0},city:false,map:'grand',seat:-1,...x}));
     /* the clock and the lock of the phone can be moved by the test */
     const D=Date;let skew=0,hid=false;window.Date=class extends D{constructor(...a){a.length?super(...a):super(D.now()+skew)}static now(){return D.now()+skew}};
     window.__clock=ms=>{skew+=ms};Object.defineProperty(document,'hidden',{get:()=>hid});Object.defineProperty(document,'visibilityState',{get:()=>hid?'hidden':'visible'});window.__lock=v=>{hid=v;document.dispatchEvent(new Event('visibilitychange'))}},[nick,pr]);
@@ -67,7 +67,7 @@ await ok('A is back on the same seat, the session runs on',await A.evaluate(()=>
 await ok('the clock check did not touch the timer',!await said(A,'時計'));
 await world(26,A,B);
 const end=await until(()=>A.evaluate(()=>__t.S.phase==='break'&&JSON.parse(localStorage.getItem('focusfamily.v1.sessions')||'[]').at(-1)?.min),15e3);await ok('the session ends normally with 50 minutes',end===50,end);
-const won=await A.evaluate(()=>__t.MC.akari)-lamps;if(NEW)await ok('friend bonus counted from the times, also for the locked phone',won>=105&&won<=110,`${won} (50 + 10 + up to 50)`);
+const won=await A.evaluate(()=>__t.MC.akari-Object.values(JSON.parse(localStorage.getItem('focusfamily.v1.days')||'{}')).reduce((n,d)=>n+(d.p?.one?5:0)+(d.p?.goal?10:0)+(d.p?.more?5:0),0))-lamps;if(NEW)await ok('friend bonus counted from the times, also for the locked phone',won>=115&&won<=120,`${won} (50 + 20 + up to 50)`);
 await ok('B sees the break',!!await until(async()=>(await seen(B,'あお'))?.phase==='break',70e3));
 await ok('the record is uploaded',!!await until(()=>A.evaluate(()=>JSON.parse(localStorage.getItem('focusfamily.v1.outbox')||'[]').length===0),20e3));
 

@@ -5,7 +5,7 @@ const srv=http.createServer((q,s)=>{const u=decodeURIComponent(new URL(q.url,'ht
 const b=await chromium.launch({channel:'chrome'}),W=ms=>new Promise(r=>setTimeout(r,ms)),url=`http://127.0.0.1:${srv.address().port}/index.html#room`;
 for(const [w,h] of [[1280,800],[390,844]]){let n=0;const shot=async(p,name)=>{await p.screenshot({path:path.join(OUT,`cam-${w}-${String(++n).padStart(2,'0')}-${name}.png`)})};
   const page=async prefs=>{const ctx=await b.newContext({viewport:{width:w,height:h},hasTouch:w<500,isMobile:w<500});await ctx.addInitScript(p=>{localStorage.setItem('focusfamily.v1.prefs',JSON.stringify(p));localStorage.setItem('focusfamily.v1.cam',JSON.stringify('auto'))},prefs);const p=await ctx.newPage();await p.goto(url);await W(7500);await p.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));return p};
-  const base={nick:'テスト',onboarded:true,hintN:9,coach:9,avatar:{hair:0,hc:1,skin:0}};
+  const base={nick:'テスト',onboarded:true,helloD:'2999-12-31',hintN:9,coach:9,avatar:{hair:0,hc:1,skin:0}};
   let p=await page({...base,city:true});await shot(p,'town');
   const box=await p.evaluate(()=>{const r=document.querySelector('#stage canvas').getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height/2}});
   await p.mouse.move(box.x,box.y);for(let i=0;i<10;i++){await p.mouse.wheel(0,-300);await W(120)}await W(1500);await shot(p,'town-zoom');

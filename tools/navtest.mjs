@@ -26,7 +26,7 @@ const save = () => {
 	const now = Date.now(),
 		d = 864e5,
 		L = (k, v) => localStorage.setItem("focusfamily.v1." + k, JSON.stringify(v));
-	L("prefs", {nick: "テスト", onboarded: true, avatar: {hair: 1, hc: 0, skin: 0}, city: true, map: "class", seat: -1, hintN: 9, hints: {town: 3, room: 3, my: 3}, closetOpen: true, lp: true, dim: false, q: "low", exams: [{id: "x", name: "共通テスト", date: new Date(now + 25 * d).toISOString().slice(0, 10)}]});
+	L("prefs", {nick: "テスト", onboarded: true, helloD: "2999-12-31", avatar: {hair: 1, hc: 0, skin: 0}, city: true, map: "class", seat: -1, hintN: 9, hints: {town: 3, room: 3, my: 3}, closetOpen: true, lp: true, dim: false, q: "low", exams: [{id: "x", name: "共通テスト", date: new Date(now + 25 * d).toISOString().slice(0, 10)}]});
 	L("sessions", [1, 2].map(k => ({id: "s" + k, start: now - k * d - 36e5, end: now - k * d, min: 60, subj: "", subjName: "英語", cat: "lang", memo: "", mode: 50, pauses: 0, map: "class"})));
 	L("mycity", {items: [], inv: {}, akari: 300, coins: 0, seeded: true, starter: true, kkGift: true, nk: 40});
 };

@@ -22,7 +22,8 @@ const srv=http.createServer((q,s)=>{const u=decodeURIComponent(new URL(q.url,'ht
   s.writeHead(200,{'content-type':TYPE[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(s)});
 await new Promise(r=>srv.listen(0,r));
 const URL0=`http://127.0.0.1:${srv.address().port}/index.html`;
-const b=await chromium.launch({env:{...process.env,LANG:'C.UTF-8',LC_ALL:'C.UTF-8'},...(process.env.CHROME?{executablePath:process.env.CHROME}:{})}).catch(()=>chromium.launch({channel:'chrome'})).catch(()=>chromium.launch({executablePath:'/opt/pw-browsers/chromium'}));
+process.env.LC_ALL='C.UTF-8';   /* Japanese names of downloaded files */
+const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{}).catch(()=>chromium.launch({channel:'chrome'})).catch(()=>chromium.launch({executablePath:'/opt/pw-browsers/chromium'}));
 const W=ms=>new Promise(r=>setTimeout(r,ms));let fail=0;const ok=(n,c,x='')=>{if(!c)fail++;console.log(c?'ok  ':'FAIL',n,c?'':typeof x==='string'?x:JSON.stringify(x))};
 const PRE='focusfamily.v1.',D=864e5,JST=9*3600e3;
 /* now in the tests: 2026-12-23 20:00 in Japan, unless a check sets another time */
@@ -36,7 +37,7 @@ async function ctxOf(ls={},{now=NOW0,init,...o}={}){
   await ctx.route('**/cdn.jsdelivr.net/**',r=>r.abort());
   /* the clock runs, shifted; a test can move it on with __off */
   await ctx.addInitScript(([n,at])=>{const d=Date.now.bind(Date),R=Date;let off=n-at+(+localStorage.getItem('test.off')||0);
-    window.__fwd=ms=>{off+=ms;try{localStorage.setItem('test.off',(+localStorage.getItem('test.off')||0)+ms)}catch(e){}};
+    window.__fwd=(ms,note=true)=>{off+=ms;if(note)try{localStorage.setItem('test.off',(+localStorage.getItem('test.off')||0)+ms)}catch(e){}};
     window.Date=class extends R{constructor(...a){a.length?super(...a):super(d()+off)}static now(){return d()+off}}},[now,Date.now()]);
   await ctx.addInitScript(l=>{if(localStorage.getItem('test.set'))return;localStorage.setItem('test.set','1');for(const k in l)localStorage.setItem(k,l[k])},ls);
   if(init)await ctx.addInitScript(init);
@@ -114,10 +115,17 @@ async c(){
   await q.evaluate(()=>document.getElementById('b-restore').click());J.keys.prefs.nick='<img src=x onerror=alert(1)>';J.keys.prefs.color='red" onclick="x';await q.setInputFiles('#bkFile',{name:'b.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(J))});await W(500);
   await Promise.all([q.waitForNavigation(),q.locator('#bkDo').click()]);await W(1500);x=await st();ok('c: a file works; markup in it is harmless',x.S==='o0,o1,o2,new1'&&!/[<>"]/.test(x.P.nick+x.P.color),x.P.nick+x.P.color);
   await q.evaluate(()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());location.hash='#prefs'});await W(300);const v1={app:'focusfamily',v:1,sessions:[{id:'v1a',start:NOW0-9*D,end:NOW0-9*D+15e5,min:25,subjName:'物理'}],subjects:[{name:'物理',cat:'sci',goal:30}],exams:[]};
-  await putIn(JSON.stringify(v1));await Promise.all([q.waitForNavigation(),q.locator('#bkDo').click()]);await W(1500);x=await st();ok('c: version 1 is added, nothing is replaced',x.S==='v1a,o0,o1,o2,new1'&&x.P.subjects.some(s=>s.name==='物理')&&x.M.akari===742,x);
-  await putIn(JSON.stringify({...J,v:3}));ok('c: a backup of a newer app asks to open the page again',/新しいバージョン/.test(await text(q,'#bkErr')));
+  await putIn(JSON.stringify(v1));
   /* no room for the new state: nothing changes */
+  await q.evaluate(()=>{const o=Storage.prototype.setItem;window.__real=()=>{Storage.prototype.setItem=o};Storage.prototype.setItem=function(k,v){if(k==='focusfamily.v1.prefs')throw new DOMException('full','QuotaExceededError');return o.call(this,k,v)}});const b4=await st();await q.locator('#bkDo').click();await W(500);
+  ok('c: no room: said, and nothing has changed',/空きがたりない/.test(await text(q,'#bkErr'))&&JSON.stringify(await st())===JSON.stringify(b4));await q.evaluate(()=>window.__real());
+  const q2=await page(c2);await q2.evaluate(()=>{window.__old=1});await q.bringToFront();await Promise.all([q.waitForNavigation(),q.locator('#bkDo').click()]);await W(1500);x=await st();ok('c: version 1 is added, nothing is replaced',x.S==='v1a,o0,o1,o2,new1'&&x.P.subjects.some(s=>s.name==='物理')&&x.M.akari===742,x);
+  ok('c: another open tab opens again with the restored state',await q2.evaluate(()=>!window.__old)&&await js(q2,()=>sessions.length)===5);await q2.close();
+  await putIn(JSON.stringify({...J,v:3}));ok('c: a backup of a newer app asks to open the page again',/新しいバージョン/.test(await text(q,'#bkErr')));
   await c.close();await c2.close();
+  /* the browser data is cleared while the app is open, and another tab starts anew */
+  const c4=await ctxOf(fixture('today')),x1=await page(c4),x2=await page(c4);await x2.evaluate(()=>{for(const k of Object.keys(localStorage))if(k.startsWith('focusfamily'))localStorage.removeItem(k)});await x2.reload();await W(1500);
+  await js(x1,()=>{MC.akari+=1;saveMC();saveP();saveSessions()});await W(2500);const y=[(await get(x1,'mycity')).akari,(await get(x1,'sessions')).length,(await get(x1,'prefs')).nick,await js(x2,()=>P.nick+sessions.length)];ok('c: data cleared under an open tab with records: they stay',y.join()==='743,3,ゆき,ゆき3',y);await c4.close();
 },
 async d(){
   const F=withPrefs(fixture('today'),{...seated,onboarded:true});
@@ -139,10 +147,10 @@ async e(){
   await A.bringToFront();await start(A);await W(700);ok(`e (${w}): the second tab says so`,(await js(A,()=>S.phase))==='focus'&&await openDlg(B)==='twin',[await openDlg(B)]);
   if(locks){await B.bringToFront();await W(300);await B.screenshot({path:path.join(OUT,'twin.png')})}
   const T=await c.newPage();await T.goto(URL0);await W(2200);ok(`e (${w}): a tab opened during the session too`,(await openDlg(T)).includes('twin'),await openDlg(T));await T.close();
-  await js(A,()=>window.__fwd(6*6e4));await js(B,()=>{const n=+localStorage.getItem('test.off');window.__fwd(0);});await B.bringToFront();await Promise.all([B.waitForNavigation(),B.locator('#twinGo').click()]);await W(2500);
+  await js(A,()=>window.__fwd(6*6e4));await B.bringToFront();await Promise.all([B.waitForNavigation(),B.locator('#twinGo').click()]);await W(2500);
   const a=await js(A,()=>[S.phase,Tabs.other]),bb=await js(B,()=>[S.phase,Tabs.other,P.map,P.seat,P.city,Math.round(focusMs()/6e4)]);
   ok(`e (${w}): こちらで続ける brings the running session over`,bb[0]==='focus'&&!bb[1]&&bb[3]===5&&!bb[4]&&bb[5]>=6&&a[1]===true&&await openDlg(A)==='twin',[a,bb]);
-  const before=(await get(B,'mycity')).akari;for(const x of [A,B])await js(x,()=>window.__fwd(45*6e4));await W(1500);
+  const before=(await get(B,'mycity')).akari;await js(A,()=>window.__fwd(45*6e4,false));await js(B,()=>window.__fwd(45*6e4));await W(1500);
   const S=await get(B,'sessions'),M=await get(B,'mycity');ok(`e (${w}): one record, one reward`,S.length===4&&M.akari===before+60,[S.length,M.akari-before]);ok(`e (${w}): the other tab is free again`,await openDlg(A)===''&&!(await js(A,()=>Tabs.other)));
   /* both tabs change things */
   await js(A,()=>{MC.akari-=100;MC.inv.bench=(MC.inv.bench||0)+1;saveMC();P.nick='A';saveP()});await W(300);await js(B,()=>{MC.akari+=25;MC.inv.lamp=5;saveMC();P.dream='B';saveP();sessions.push({id:'bb',start:Date.now(),end:Date.now(),min:5});saveSessions()});await W(300);

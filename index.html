@@ -4031,8 +4031,8 @@ dialog.cc .ccw>div{
 	display:flex;
 	align-items:center;
 	gap:var(--space-3);
-	margin-top:var(--space-2);
-	padding:var(--space-2) 0;
+	flex:1 0 100%;
+	padding:var(--space-2) 0 var(--space-1);
 	border-top:1px solid var(--line);
 	text-align:left
 }
@@ -8096,7 +8096,7 @@ const store = {
 		if (!f || this.kept.has(k)) return false;
 		const v = this.raw(k),
 			was = this.seen[k];
-		if (v == null || v === was) return false;
+		if (v == null || v === was || !this.same()) return false;
 		try {
 			const x = JSON.parse(v);
 			f(x, was ? JSON.parse(was) : undefined);
@@ -8105,6 +8105,19 @@ const store = {
 		}
 		this.seen[k] = v;
 		return true;
+	},
+	/* the browser data was cleared while this tab was open and another tab began anew: the tab that has records keeps them, an empty one opens again */
+	same() {
+		let id = "";
+		try {
+			id = JSON.parse(this.raw("prefs")).id;
+		} catch (e) {}
+		if (!id || !P.id || id === P.id) return id === P.id;
+		if (!sessions.length) {
+			this.reloading = true;
+			location.reload();
+		}
+		return false;
 	},
 	/* another tab put a backup back: everything here is old, so nothing more is written and the page opens again */
 	moved() {
@@ -22077,7 +22090,7 @@ const Backup = {
 			d.querySelector("p").textContent = t(ok ? "bkCopied" : "bkNoCopy");
 			if (ok) d.querySelector("button").remove();
 		};
-		el.querySelector(".racts").before(d);
+		el.querySelector(".racts").prepend(d);
 	},
 	/* ----- putting one back ----- */
 	got: null,
@@ -22128,17 +22141,19 @@ const Backup = {
 	/* all keys at once or none; then every open tab starts again from the new state */
 	swap(next, say) {
 		const old = {},
+			done = [],
 			set = (k, v) =>
 				v == null ? localStorage.removeItem(STORE_PRE + k) : localStorage.setItem(STORE_PRE + k, v);
 		try {
 			for (const k in next) {
 				old[k] = store.raw(k);
 				set(k, next[k] == null ? null : JSON.stringify(next[k]));
+				done.push(k);
 			}
 		} catch (e) {
 			/* take back first what grew, so that the old state fits again */
-			for (const k in old) set(k, null);
-			for (const k in old) set(k, old[k]);
+			for (const k of done) set(k, null);
+			for (const k of done) set(k, old[k]);
 			return false;
 		}
 		store.mem = {};
@@ -22263,7 +22278,7 @@ Saver.draw = back => {
 		x = t(!touch ? "svPc" : Math.min(screen.width, screen.height) >= 600 ? "svPad" : "svPhone"),
 		some = store.lost.every(l => l[1]),
 		empty = bad && !sessions.length;
-	el.innerHTML = `<div><b>${esc(t(bad ? "svT" : "lsT", {x}))}</b><span>${esc(t(bad ? (empty ? "svP0" : "svP") : some ? "lsSome" : "lsNone"))}</span></div><button type="button" class="x" aria-label="閉じる">✕</button>${empty ? "" : `<button type="button" class="btn main">${esc(t(bad ? "bkrGo" : "bkBack"))}</button>`}`;
+	el.innerHTML = `<div><b>${esc(t(bad ? "svT" : "lsT", {x}))}</b><span>${esc(t(bad ? (empty ? "svP0" : "svP") : some ? "lsSome" : "lsNone"))}</span></div><button type="button" class="x" aria-label="閉じる">✕</button>${empty ? "" : `<button type="button" class="btn">${esc(t(bad ? "bkrGo" : "bkBack"))}</button>`}`;
 	el.querySelector(".x").onclick = () => {
 		Saver.shut[bad ? "bad" : "lost"] = true;
 		Saver.draw();

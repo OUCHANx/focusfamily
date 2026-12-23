@@ -143,7 +143,7 @@ Focusfamily's own exceptions in one line: the night town is the brand, so **warm
 ## Copy
 
 ### 33. Vague buttons ("OK", "送信", "続ける")
-- **Fix:** name the result: "入る", "申請する", "灯りを贈る ✨5", "受け取る". The toast echoes the same verb ("申請しました").
+- **Fix:** name the result: "入る", "申請する", "あかりを贈る ✨5", "受け取る". The toast echoes the same verb ("申請しました").
 
 ### 34. Explaining the UI in the UI
 - **Problem:** permanent hints describing how to use the app. [OpenAI frontend prompt]

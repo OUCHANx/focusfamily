@@ -22,7 +22,7 @@
 }
 </script>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="assets/icon-180.png"><meta name="theme-color" content="#2a1f3a"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Focusfamily">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2216%22 fill=%22%231d1530%22/%3E%3Ccircle cx=%2232%22 cy=%2230%22 r=%2214%22 fill=%22%23ff9a4a%22/%3E%3Crect x=%2228%22 y=%2244%22 width=%228%22 height=%2210%22 rx=%223%22 fill=%22%23ffc46b%22/%3E%3C/svg%3E">
+<link rel="icon" type="image/png" sizes="48x48" href="assets/icon-48.png">
 <style>
 /* VOICE warm and quiet, a night town where people sit down and focus together
    IDEA the Focusfamily Central Library as a 3D diorama; the dot on a name tag is orange when focusing, green on break, purple for "solo" cards
@@ -253,17 +253,6 @@ main{
 	bottom:10px;
 	display:flex;
 	gap:6px
-}
-.stage .hint{
-	position:absolute;
-	left:12px;
-	top:10px;
-	font-size:var(--fs-2);
-	color:var(--soft);
-	background:rgba(20,14,34,.65);
-	padding:2px 10px;
-	border-radius:var(--r-pill);
-	pointer-events:none
 }
 .stage .tags{
 	position:absolute;
@@ -598,7 +587,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 		max-width:calc(100% - 172px)
 	}
 }
-.stage:has(#reward:not([hidden])) .sessbar,.stage:has(#reward:not([hidden])) .toast{
+.stage:has(#reward:not([hidden])) .sessbar,body:has(#reward:not([hidden])) #toast{
 	display:none
 }
 .stage .chip.wallet .n{
@@ -999,6 +988,20 @@ dialog.sheet::backdrop{
 	color:#1d0f3a;
 	border-color:var(--purple)
 }
+/* a quiet action beside the main one; .armed: the second press does it */
+.btn.quiet,.btn.quiet:active{
+	background:none;
+	border-color:transparent;
+	box-shadow:none;
+	color:var(--soft);
+	text-decoration:underline;
+	text-underline-offset:3px
+}
+.btn.quiet.armed{
+	color:var(--danger);
+	border-color:currentColor;
+	text-decoration:none
+}
 .btn[hidden]{
 	display:none
 }
@@ -1042,7 +1045,7 @@ dialog.sheet::backdrop{
 }
 .zone{
 	display:grid;
-	grid-template-columns:7.5em minmax(0,1fr) 4.5em;
+	grid-template-columns:7.5em minmax(0,1fr) max-content;
 	gap:8px;
 	align-items:center;
 	font-size:var(--fs-2)
@@ -1855,6 +1858,10 @@ img.ic{
 	justify-content:space-between;
 	align-items:center;
 	gap:8px
+}
+.qbonus>span:first-child{
+	word-break:auto-phrase;
+	text-wrap:balance
 }
 .qbonus button{
 	min-height:38px;
@@ -3047,9 +3054,6 @@ img.ic{
 		aspect-ratio:auto;
 		height:clamp(72px,18dvh,120px)
 	}
-	.stage .bcard .enterq{
-		display:none
-	}
 }
 @media (max-height:480px){
 	.stage .bcard .ph{
@@ -3115,50 +3119,44 @@ img.ic{
 	cursor:pointer;
 	box-shadow:0 6px 20px rgba(0,0,0,.35)
 }
-.stage .hint{
-	left:50%!important;
-	transform:translateX(-50%);
-	top:auto!important;
-	bottom:calc(var(--bar-gap) + 116px);
-	transition:opacity .6s;
-	max-width:calc(100% - 40px);
-	text-align:center
-}
 .stage .pill{
 	bottom:76px!important
 }
-.stage .toast small{
-	display:block;
-	font-size:var(--fs-1);
-	color:var(--soft);
+/* the speech bubble for messages and hints; Slot finds its place. The coach has the same paper */
+.bubble{
+	position:fixed;
+	inset:auto;
+	z-index:var(--z-toast);
+	width:max-content;
+	max-width:min(440px,calc(100vw - 2*var(--space-3)));
+	margin:0;
+	padding:var(--space-2) var(--space-4);
+	overflow:visible;
+	background:var(--panel);
+	color:var(--ink);
+	border:2px solid var(--edge);
+	border-radius:var(--r-m);
+	box-shadow:0 3px 0 var(--ledge);
+	font-size:var(--fs-3);
 	font-weight:700;
-	opacity:.8
+	line-height:var(--lh-tight);
+	text-align:center;
+	text-wrap:balance
 }
-.stage .toast.in{
+.bubble span{
+	display:inline-block
+}
+.bubble.in{
 	animation:toastIn .22s ease-out
+}
+#hint{
+	pointer-events:none
 }
 @keyframes toastIn{
 	from{
 		opacity:0;
-		transform:translate(-50%,8px)
+		transform:translateY(8px)
 	}
-}
-.stage .toast{
-	position:absolute;
-	left:50%;
-	top:auto;
-	bottom:150px;
-	pointer-events:auto;
-	transform:translateX(-50%);
-	background:var(--panel);
-	border:1px solid var(--line);
-	border-radius:var(--r-pill);
-	padding:6px 16px;
-	font-weight:700;
-	z-index:9;
-	pointer-events:none;
-	max-width:calc(100% - 24px);
-	text-align:center
 }
 .stage .bcard .em{
 	font-size:var(--fs-7);
@@ -3633,17 +3631,6 @@ dialog h2{
 	overflow:hidden;
 	text-overflow:ellipsis
 }
-.stage:has(#drawer:not([hidden])) #hint{
-	display:none
-}
-/* toasts: on phones, show them under the top chips so they never sit on sliders or the session bar */
-@media(max-width:600px){
-	.stage .toast{
-		bottom:auto;
-		top:112px;
-		max-width:calc(100% - 24px)
-	}
-}
 /* bottom bar fits at 320: full width, equal buttons, 12px labels */
 @media(max-width:600px){
 	.stage .menu{
@@ -3901,31 +3888,10 @@ dialog.cc .ccw>div{
 	height:100%;
 	background:var(--lamp2)
 }
-@media(max-width:360px){
-	nav{
-		-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);
-		mask-image:linear-gradient(90deg,#000 85%,transparent)
-	}
+@media(max-width:374.98px){
 	nav a{
-		padding:0 10px
+		padding:0 7px
 	}
-}
-@media(max-width:380px){
-	.stage .toast{
-		top:auto;
-		bottom:calc(var(--bar-gap) - 6px);
-		font-size:var(--fs-2);
-		max-width:calc(100% - 16px);
-		white-space:nowrap;
-		overflow:hidden;
-		text-overflow:ellipsis;
-		z-index:var(--z-toast)
-	}
-}
-#b-solo.btn.purple{
-	background:transparent;
-	color:var(--purple);
-	border-color:var(--purple)
 }
 .reward .racts{
 	display:flex;
@@ -3984,7 +3950,7 @@ dialog.inapp input{
 	width:100%;
 	margin-top:var(--space-2)
 }
-dialog.inapp .link,dialog.cc .link{
+dialog.inapp .link,dialog.cc .link,.hudL .link{
 	border:0;
 	background:none;
 	color:var(--soft);
@@ -4172,17 +4138,6 @@ dialog.cc .acts{
 		gap:var(--space-3)
 	}
 }
-.kbd{
-	flex-basis:100%;
-	margin:var(--space-1) 0 0;
-	font-size:var(--fs-1);
-	color:var(--soft)
-}
-@media (pointer:coarse){
-	.kbd{
-		display:none
-	}
-}
 /* the coach stands above whatever card or sheet is open; Coach.place() sets left, top and the width */
 .stage .coach{
 	position:absolute;
@@ -4267,7 +4222,7 @@ dialog.cc .acts{
 		display:none!important
 	}
 }
-.stage:has(#coach:not([hidden])) .toast,.stage:has(#coach:not([hidden])) #hint{
+body:has(#coach:not([hidden])) :is(#toast,#hint){
 	display:none
 }
 /* ===== Cozy paper UI (2026-12-01): FocusTown / Animal Crossing traits as our own components =====
@@ -4385,23 +4340,12 @@ dialog.sheet::backdrop{
 .tag b.brk{
 	color:var(--green)
 }
-/* toast / coach / hint as speech bubbles */
-.stage .toast{
+/* the coach is the same speech bubble as .bubble */
+.stage .coach{
 	background:var(--panel);
 	color:var(--ink);
 	border:2px solid var(--edge);
 	box-shadow:0 3px 0 var(--ledge)
-}
-.stage .coach{
-	background:var(--panel);
-	color:var(--ink);
-	border:2.5px solid var(--edge);
-	box-shadow:var(--sh-2)
-}
-.stage .hint{
-	background:rgba(255,248,234,.92);
-	color:var(--ink);
-	border:1.5px solid var(--edge)
 }
 /* timer: big friendly digits */
 .stage .hudL .clock{
@@ -4646,6 +4590,180 @@ input:disabled,select:disabled,textarea:disabled{
 	}
 	#placeChip small span{
 		display:inline-block
+	}
+}
+/* no connection: beside the name of the place; on phones in the second line, after the points (Float sets --net-x) */
+.stage #netChip{
+	flex:none;
+	font-size:var(--fs-2);
+	color:var(--soft)
+}
+.stage #netChip::before{
+	content:"";
+	width:8px;
+	height:8px;
+	margin-inline-end:6px;
+	border-radius:50%;
+	background:var(--soft);
+	display:inline-block
+}
+@media (max-width:600px){
+	.stage #netChip{
+		position:absolute;
+		left:var(--net-x,0);
+		top:50px;
+		padding:2px 12px;
+		white-space:nowrap
+	}
+}
+@media (max-width:374.98px){
+	.stage #netChip{
+		top:66px
+	}
+	.stage #b-back{
+		width:var(--hit);
+		padding:0;
+		justify-content:center
+	}
+	.stage .hud.tl{
+		gap:6px
+	}
+	.stage #placeChip b{
+		white-space:normal;
+		display:-webkit-box;
+		-webkit-box-orient:vertical;
+		-webkit-line-clamp:2
+	}
+	.more{
+		grid-template-columns:repeat(3,1fr)
+	}
+}
+.more button{
+	word-break:keep-all
+}
+.net-still{
+	min-height:0;
+	margin:0 0 var(--space-2);
+	color:var(--danger)
+}
+.net-still:empty{
+	display:none
+}
+.bcard .net-go{
+	margin-top:var(--space-2)
+}
+/* camera button: what it is, and small the view it shows now */
+#b-cam span{
+	text-align:start;
+	line-height:var(--lh-tight)
+}
+#b-cam small{
+	display:block;
+	font-size:var(--fs-1);
+	color:var(--soft)
+}
+/* inviting */
+.fr .frwhy{
+	margin:0 0 var(--space-3);
+	font-size:var(--fs-3)
+}
+.fr .me .n{
+	font-size:var(--fs-2);
+	color:var(--soft)
+}
+.fr .me>b{
+	overflow-wrap:anywhere
+}
+.fr .qrbox summary{
+	display:flex;
+	align-items:center;
+	min-height:var(--hit);
+	font-size:var(--fs-2);
+	font-weight:700;
+	color:var(--soft);
+	text-decoration:underline;
+	text-underline-offset:3px;
+	cursor:pointer
+}
+.fr .qrpic{
+	width:min(220px,100%);
+	aspect-ratio:1;
+	margin:0 auto;
+	background:#fff
+}
+.fr .qrpic svg{
+	display:block;
+	width:100%;
+	height:100%
+}
+.fr .qrbox p{
+	text-align:center
+}
+.fr .qrbox input{
+	width:100%;
+	min-height:var(--hit);
+	font-size:var(--fs-2)
+}
+/* settings: the closed group at the end */
+.helpers summary{
+	min-height:var(--hit);
+	display:flex;
+	align-items:center;
+	font-weight:700;
+	color:var(--soft);
+	cursor:pointer
+}
+.helpers summary::before{
+	content:"▸";
+	margin-inline-end:var(--space-2)
+}
+.helpers[open] summary::before{
+	content:"▾"
+}
+.chs .ct .ubar{
+	display:block;
+	margin-top:var(--space-1)
+}
+.sheet h2:focus{
+	outline:none
+}
+/* a narrow phone: the name of the subject has its own line */
+@media (max-width:480px){
+	.items li{
+		flex-wrap:wrap
+	}
+	#subjList .nm{
+		flex:1 0 calc(100% - 24px);
+		white-space:normal
+	}
+	#subjList input{
+		flex:1
+	}
+}
+/* on a low phone the timer sheet needs the line of the chips */
+@media (max-width:374.98px),(max-height:660px){
+	.stage:has(#hudL:not(.min):not([hidden])) :is(#wallet,#netChip){
+		visibility:hidden
+	}
+}
+.stage .hudL .acts .btn{
+	word-break:keep-all;
+	text-wrap:balance
+}
+.stage .places.fr button.net-go,.stage .bcard .net-go{
+	min-height:var(--hit);
+	padding:0 var(--space-5);
+	background:var(--lamp);
+	color:var(--on-lamp);
+	border-color:var(--lamp-ledge);
+	font-weight:700
+}
+.drawer .cd .btn{
+	text-align:center
+}
+@media (max-width:374.98px){
+	.shop-top .close{
+		margin-inline-start:auto
 	}
 }
 /* the mark of a sample person */
@@ -5834,7 +5952,7 @@ dialog.shopd[open]{
 	text-overflow:ellipsis;
 	white-space:nowrap
 }
-.stage.sheet-open #prof,.stage.sheet-open #chatP,.stage.sheet-open #spkP,.stage.sheet-open #hudL,.stage.sheet-open .tools,.stage.sheet-open #mini,.stage.sheet-open #hint{
+.stage.sheet-open #prof,.stage.sheet-open #chatP,.stage.sheet-open #spkP,.stage.sheet-open #hudL,.stage.sheet-open .tools,.stage.sheet-open #mini{
 	visibility:hidden
 }
 /* ---- phones (narrower than 560px or lower than 500px): the timer panel is a bottom sheet. Timer first, seat second; the action row (はじめる) is pinned at the sheet's bottom edge and never scrolls away. JS (PHONE) moves the action row and the seat card to match. ---- */
@@ -5972,11 +6090,11 @@ dialog.shopd[open]{
   <div class="hdr-acts"><button type="button" class="fbbtn" id="b-cc" data-i="ccBtn">キャラ</button><button type="button" class="fbbtn" id="b-fb" data-i="fbBtn">感想を送る</button></div>
 </header>
 <main>
-<dialog class="sheet shopd" id="shop"><div class="sh shop-top"><h2 class="shop-ribbon" data-i="mnStore">ストア</h2><span id="shopAk" class="wallets"></span><button type="button" class="close" aria-label="閉じる">✕</button></div>
-<div class="shopwrap"><div class="shop-rail" id="storeTabs" role="tablist"></div><div class="shop-main"><div id="tabShop"><div id="shopFeat"></div><div class="shop-cats" id="shopCats"></div><p class="note" data-i="shopHelp"></p><div class="shopgrid" id="shopGrid"></div></div><div id="tabOther" hidden></div></div></div></dialog>
-<dialog class="sheet" id="inv"><div class="sh"><h2 data-i="inv">もちもの</h2><button type="button" class="close" aria-label="閉じる">✕</button></div><div class="items3" id="invGrid"></div></dialog>
+<dialog class="sheet shopd" id="shop"><div class="sh shop-top"><h2 class="shop-ribbon" data-i="mnStore" tabindex="-1" autofocus>ストア</h2><span id="shopAk" class="wallets"></span><button type="button" class="close" aria-label="閉じる">✕</button></div>
+<div class="shopwrap"><div class="shop-rail" id="storeTabs" role="tablist"></div><div class="shop-main"><div id="tabShop"><div class="shop-cats" id="shopCats"></div><p class="note" data-i="shopHelp">勉強した1分で1あかり。最後まで集中すると、さらに10あかり。買ったものは、すぐに置けます。</p><div class="shopgrid" id="shopGrid"></div></div><div id="tabOther" hidden></div></div></div></dialog>
+<dialog class="sheet" id="inv"><div class="sh"><h2 data-i="inv" tabindex="-1" autofocus>もちもの</h2><button type="button" class="close" aria-label="閉じる">✕</button></div><div class="items3" id="invGrid"></div></dialog>
 <dialog class="sheet inapp" id="inapp" aria-labelledby="inappT"><div class="sh"><h2 id="inappT" tabindex="-1"></h2></div><p id="inappP"></p><div class="awayActs"><button type="button" class="btn main" id="inappGo"></button><button type="button" class="btn" id="inappCopy" data-i="iaCopy">リンクをコピー</button><button type="button" class="link" id="inappStay" data-i="iaStay">このまま使う</button></div><p class="note" id="inappMsg" role="status"></p><input type="text" id="inappUrl" readonly aria-label="このページのリンク" hidden></dialog>
-<dialog class="sheet inapp" id="examD" aria-labelledby="examDT"><div class="sh"><h2 id="examDT" data-i="edTitle">受験の準備</h2><button type="button" class="close" aria-label="閉じる">✕</button></div>
+<dialog class="sheet inapp" id="examD" aria-labelledby="examDT"><div class="sh"><h2 id="examDT" data-i="edTitle" tabindex="-1" autofocus>受験の準備</h2><button type="button" class="close" aria-label="閉じる">✕</button></div>
  <p class="f" data-i="edWhich">どちらの受験ですか？</p><div class="chips" id="edKind"></div><p class="note" data-i="edSubj">科目を、えらんだ受験にあわせて足します。</p>
  <label class="f" for="edName" data-i="edName">学校・試験の名前（なくても大丈夫）</label><input type="text" id="edName" maxlength="24" autocomplete="off">
  <label class="f" for="edDate" data-i="edDate">試験の日</label><input type="date" id="edDate"><p class="msg" id="edMsg" role="status"></p>
@@ -5986,7 +6104,7 @@ dialog.shopd[open]{
  <div class="ccw"><canvas id="ccPrev" width="400" height="480"></canvas><div>
   <div class="qtabs cctabs" id="ccTabs" role="tablist" aria-label="キャラクターの設定"></div>
   <div class="ccpane" data-pane="name">
-   <label class="f" for="ccName" data-i="ccName">名前</label><input type="text" id="ccName" maxlength="12" autocomplete="off" enterkeyhint="go" style="margin-bottom:10px">
+   <label class="f" for="ccName" data-i="ccName">名前（町で表示されます）</label><input type="text" id="ccName" maxlength="12" autocomplete="off" enterkeyhint="go" style="margin-bottom:10px">
    <p class="f" data-i="ccGoal">いちばんの目標</p><div class="chips" id="ccGoal"></div></div>
   <div class="ccpane" data-pane="face" hidden>
    <p class="f" data-i="ccEyes">目の形</p><div class="chips" id="ccEyes"></div>
@@ -6013,19 +6131,18 @@ dialog.shopd[open]{
  <div class="room">
   <div>
    <div class="stage" id="stage">
-    <div class="loading" id="loading" data-i="loading">街を準備しています…</div>
+    <div class="loading" id="loading" data-i="loading">町を準備しています…</div>
     <div class="travel" id="travel" hidden><canvas id="globe" width="560" height="560"></canvas><p class="tn" id="travelN"></p><p class="tt" id="travelT"></p></div>
     <div class="coach" id="coach" role="status" hidden></div>
-    <span class="hint" id="hint" hidden></span>
     <div class="tags" id="tags" aria-hidden="false"></div>
     <div class="prof" id="prof" hidden></div>
     <div class="pill" id="pill" hidden></div>
     <div class="akari" id="akari" hidden></div>
-    <div class="mybar" id="myBar" hidden><button type="button" class="btn main" id="b-shop" data-i="shop">ショップ</button><button type="button" class="btn" id="b-inv" data-i="inv">もちもの</button></div>
+    <div class="mybar" id="myBar" hidden><button type="button" class="btn main" id="b-shop" data-i="shop">ストア</button><button type="button" class="btn" id="b-inv" data-i="inv">もちもの</button></div>
     <div class="mybar act" id="myAct" hidden></div>
     <div class="reward" id="reward" hidden></div>
     <div class="joy" id="joy" hidden><i></i></div>
-    <div class="hud tl"><button type="button" class="chip" id="b-back" aria-label="もどる" hidden><span data-ic="back"></span></button><button type="button" class="chip" id="placeChip"></button><button type="button" class="chip wallet" id="wallet"></button></div>
+    <div class="hud tl"><button type="button" class="chip" id="b-back" aria-label="もどる" hidden><span data-ic="back"></span></button><button type="button" class="chip" id="placeChip"></button><button type="button" class="chip" id="netChip" data-i="netChip" hidden>オフライン</button><button type="button" class="chip wallet" id="wallet"></button></div>
     <div class="hud tright"><button type="button" class="round" id="b-spk" aria-label="スピーカー（曲と環境音）" aria-expanded="false"><span data-ic="speaker"></span></button><button type="button" class="round" id="b-chat" aria-label="部屋のチャット" aria-expanded="false" hidden><span data-ic="chat"></span><i class="dot" id="chatDot" hidden></i></button><button type="button" class="round" id="b-friends" aria-label="友だちとグループ"><span data-ic="friends"></span><i class="dot" id="frDot" hidden></i></button></div>
     <section class="chatp" id="chatP" hidden aria-label="部屋のチャット"></section>
     <section class="chatp spkp" id="spkP" hidden aria-labelledby="spkH"></section>
@@ -6037,11 +6154,11 @@ dialog.shopd[open]{
     <div class="places fr" id="friends" hidden></div>
     <div class="dock" id="dock" hidden><button type="button" id="b-home">🏠 <span data-i="homeBtn">ホーム</span></button></div>
     <div class="sessbar" id="sessBar" hidden><button type="button" class="btn main" id="b-sess" data-i="sessGo">▶ 集中をはじめる</button><button type="button" class="btn" id="b-stand" data-i="leave">席を立つ</button></div>
-    <div class="toast" id="toast" hidden></div><div class="tagtip" id="tagTip" hidden aria-hidden="true"></div><canvas class="mini" id="mini" width="300" height="300" hidden></canvas>
+    <div class="tagtip" id="tagTip" hidden aria-hidden="true"></div><canvas class="mini" id="mini" width="300" height="300" hidden></canvas>
     <div class="tools"><button type="button" id="b-out" data-i="goOut" hidden>外に出る</button><button type="button" id="b-all"><span data-ic="overview"></span><span data-i="viewAll">全体</span></button><button type="button" class="main2" id="b-quick" hidden><span data-ic="sit"></span><span data-i="quickSeat">すぐ座る</span></button><button type="button" id="b-mine"><span data-ic="myseat"></span><span data-i="viewMine">自分の席</span></button><button type="button" id="b-eye" hidden><span data-ic="view"></span><span data-i="viewEye">席からの眺め</span></button><button type="button" id="b-cam" hidden></button></div>
    </div>
    <div class="legend"><span><i style="background:var(--lamp)"></i><span data-i="lgFocus">集中中</span></span><span><i style="background:var(--green)"></i><span data-i="lgBreak">休憩中</span></span><span><i style="background:var(--purple)"></i><span data-i="lgSolo">ひとり札（両隣は空席のまま）</span></span><span><i style="background:#6fae7a;border-radius:2px"></i><span data-i="lgFree">座れる席</span></span></div>
-   <details class="list" id="list"><summary data-i="pickList">一覧から席を選ぶ</summary><div id="grids"></div></details>
+   <details class="list" id="list"><summary data-i="pickList">一覧から席をえらぶ</summary><div id="grids"></div></details>
   </div>
   <div>
    <div class="card hi" id="ask" hidden></div>
@@ -6055,10 +6172,10 @@ dialog.shopd[open]{
    <div class="card" id="seatCard">
     <p class="seatname" id="seatname"></p>
     <p class="seatst" id="seatst"></p>
-    <div class="acts"><button class="btn green" id="b-sit" data-i="sit" hidden>この席にすわる</button><button class="btn" id="b-auto" data-i="auto" hidden>おまかせで空席へ</button><button class="btn purple" id="b-solo" hidden></button><button class="btn" id="b-leave" data-i="leave" hidden>席を立つ</button></div>
+    <div class="acts"><button class="btn green" id="b-sit" data-i="sit" hidden>この席に座る</button><button class="btn" id="b-auto" data-i="auto" hidden>おまかせで空席へ</button><button class="link" id="b-solo" hidden></button><button class="btn" id="b-leave" data-i="leave" hidden>席を立つ</button></div>
    </div>
-   <div class="card tm"><div id="tmFace"></div><div class="bub"><b data-i="tomoru">ともる</b><span id="tmSay" aria-live="polite"></span></div></div>
-   <p class="card note" id="timerHint" data-i="timerHint">勉強用の椅子にすわると、ここにタイマーが出ます。</p>
+   <div class="card tm"><div id="tmFace"></div><div class="bub"><b data-i="tomoru">ともる</b><span id="tmSay"></span></div></div>
+   <p class="card note" id="timerHint" data-i="timerHint">勉強用の椅子に座ると、ここにタイマーが出ます。</p>
    <div class="card" id="timer">
     <p class="phase" id="phase"></p>
     <div class="clock" id="clock">25:00</div>
@@ -6072,16 +6189,16 @@ dialog.shopd[open]{
       <div><label class="f" for="subj" data-i="subjLabel">科目</label><select id="subj"></select></div>
       <div><label class="f" for="memo" data-i="memoLabel">内容（任意）</label><input type="text" id="memo" maxlength="40" autocomplete="off"></div>
      </div>
+     <button type="button" class="link" id="b-other" data-i="otherPlace" hidden>ほかの場所をえらぶ</button>
     </div>
     <div class="acts">
      <button class="btn main" id="b-start" data-i="start">はじめる</button>
      <button class="btn" id="b-pause" hidden></button>
      <button class="btn main" id="b-resume" data-i="resume" hidden>再開する</button>
-     <button class="btn" id="b-end" data-i="end" hidden>おわる</button>
+     <button class="btn quiet" id="b-end" data-i="end" hidden>おわる</button>
      <button class="btn" id="b-skip" data-i="skipBreak" hidden>休憩をとばす</button>
      <button class="btn" id="b-exitExam" data-i="exitExam" hidden>本番モードをやめる</button>
      <button class="btn" id="b-setBack" data-i="setBack" hidden>もどる</button>
-     <p class="kbd" data-i="kbdHint">スペースキーで開始・一時停止／Escで閉じる</p>
     </div>
     <p class="msg" id="msg" hidden></p>
     <button type="button" class="link" id="b-pip" data-i="pipBtn" hidden>小さなタイマーを出す</button>
@@ -6105,7 +6222,7 @@ dialog.shopd[open]{
  </div>
  <div class="card" style="margin-top:12px"><h2 data-i="shelfH">本だな（読書の記録）</h2><ul class="log" id="shelf"></ul></div>
  <div class="card" style="margin-top:12px"><h2 data-i="history">最近の記録</h2><ul class="log" id="hist"></ul></div>
- <p class="note" data-i="localNote">記録はこの端末のブラウザの中に30秒ごとに保存されます。消えないように「せってい」からバックアップを取れます。</p>
+ <p class="note" data-i="localNote">記録は、このスマホに自動で保存されます。消えないように「せってい」からバックアップを取れます。</p>
 </section>
 
 <section class="view" id="v-exam" hidden>
@@ -6150,12 +6267,12 @@ dialog.shopd[open]{
    <ul class="items" id="subjList"></ul>
    <div class="pair" style="margin-top:12px"><div><label class="f" for="sjName" data-i="sjName">科目名</label><input type="text" id="sjName" maxlength="16" autocomplete="off"></div><div><label class="f" for="sjCat" data-i="sjCat">分類</label><select id="sjCat"></select></div></div>
    <button class="btn main" id="b-addSj" data-i="addSj">科目を追加</button>
-   <p class="f" style="margin:14px 0 6px" data-i="tplTitle">テンプレートから追加</p>
+   <p class="f" style="margin:14px 0 6px" data-i="tplTitle">まとめて追加</p>
    <div class="chips" id="tpls"></div>
   </div>
   <div class="card">
    <h2 data-i="profH">プロフィール</h2>
-   <label class="f" for="nick" data-i="nick">図書館での表示名</label><input type="text" id="nick" maxlength="12" autocomplete="off">
+   <label class="f" for="nick" data-i="nick">町での名前</label><input type="text" id="nick" maxlength="12" autocomplete="off">
    <label class="f" for="dream" data-i="dreamLabel" style="margin-top:10px">あなたの夢（プロフィールに出ます）</label><input type="text" id="dream" maxlength="30" autocomplete="off">
    <p class="f" style="margin:12px 0 6px" data-i="color">服の色</p><div class="colors" id="colors"></div>
   </div>
@@ -6164,20 +6281,14 @@ dialog.shopd[open]{
    <div id="awakeBox"><div class="row setrow"><label for="awake" data-i="awakeL">集中中は画面をつけたままにする</label><input type="checkbox" class="sw" id="awake"></div><p class="note" data-i="awakeN">画面を暗くする設定がオンなら、つけたままでも電池はあまりへりません。</p></div>
    <div class="row setrow"><label for="endSnd" data-i="endSndL">おわりの音</label><input type="checkbox" class="sw" id="endSnd"></div>
    <div class="row setrow"><label for="endNtf" data-i="endNtfL">おわりを通知でしらせる</label><input type="checkbox" class="sw" id="endNtf"></div><p class="note" id="ntfNote" role="status" hidden></p>
-   <div class="row" style="margin-top:12px"><label for="lp" data-i="lowPower">かるいモード（画質を下げて動きを軽くする）</label><input type="checkbox" class="sw" id="lp"></div>
+   <div class="row" style="margin-top:12px"><label for="lp" data-i="lowPower">かるいモード（絵を少しあらくして、動きを軽くする）</label><input type="checkbox" class="sw" id="lp"></div>
    <div class="row" style="margin-top:12px"><label for="chatOn" data-i="chSetting">部屋のチャットを使う</label><input type="checkbox" class="sw" id="chatOn"></div>
    <div class="row" style="margin-top:12px"><span data-i="pwaLabel">ホーム画面に追加（アプリのように開ける）</span><button type="button" class="btn" id="pwaBtn" data-i="pwaBtn">追加する</button></div><p class="note" id="pwaNote" hidden></p>
    <h3 class="mix-h" data-i="mixH">環境音ミキサー</h3><div class="mix" id="mix"></div>
    <p class="f" data-i="themeLabel" style="margin-top:12px">画面の色</p><div class="theme-pick" id="themePick"></div>
-   <label class="f" for="look" data-i="lookLabel" style="margin-top:12px">画面の雰囲気</label><select id="look"><option value="retro" data-i="lookRetro">レトロ（ゲーム機のような粗い画面）</option><option value="clear" data-i="lookClear">くっきり</option></select>
+   <label class="f" for="look" data-i="lookLabel" style="margin-top:12px">画面の雰囲気</label><select id="look"><option value="retro" data-i="lookRetro">レトロ（ドット絵のような画面）</option><option value="clear" data-i="lookClear">くっきり</option></select>
    <div class="row" style="margin-top:12px"><label for="react" data-i="react">集中中にほかのアプリを見たら記録する</label><input type="checkbox" class="sw" id="react"></div>
    <div class="row" style="margin-top:12px"><label for="strict" data-i="strictL">きびしいモード（集中中に15秒以上ほかのアプリを見ると、その回は終わってあかりがもらえない）</label><input type="checkbox" class="sw" id="strict"></div>
-  </div>
-  <div class="card">
-   <h2 data-i="testTitle">テストへの協力</h2>
-   <div class="row"><label for="ana" data-i="anaL">使い方のデータを送る（匿名）</label><input type="checkbox" class="sw" id="ana"></div>
-   <p class="note" style="margin:6px 0 12px" data-i="anaHelp">開いた日、集中した時間、使った機能だけを送ります。名前・メール・位置情報は送りません。アプリを良くするためだけに使います。</p>
-   <label class="f" for="tester" data-i="testerL">テスター番号（招待リンクから自動で入ります）</label><input type="text" id="tester" maxlength="16" autocomplete="off">
   </div>
   <div class="card">
    <h2 data-i="backup">バックアップ</h2>
@@ -6186,20 +6297,26 @@ dialog.shopd[open]{
    <div class="acts"><button class="btn" id="b-copy" data-i="copy">コピー</button><button class="btn" id="b-restore" data-i="restore">復元</button></div>
    <p class="msg" id="bkmsg" aria-live="polite"></p>
   </div>
+  <details class="card helpers">
+   <summary data-i="testTitle">開発に協力する</summary>
+   <div class="row"><label for="ana" data-i="anaL">使い方のデータを送る（匿名）</label><input type="checkbox" class="sw" id="ana"></div>
+   <p class="note" style="margin:6px 0 12px" data-i="anaHelp">開いた日、集中した時間、使った機能だけを送ります。名前・メール・位置情報は送りません。アプリを良くするためだけに使います。</p>
+   <label class="f" for="tester" data-i="testerL">参加番号（運営から番号をもらった人だけ）</label><input type="text" id="tester" maxlength="16" autocomplete="off">
+  </details>
  </div>
 </section>
 </main>
 <dialog id="book" aria-labelledby="bookNo"><p id="bookNo"></p><div id="bookArt"></div><p id="bookTxt" aria-live="polite"></p>
  <div class="acts"><button type="button" class="btn" id="bookPrev" data-i="bookPrev">もどる</button><button type="button" class="btn main" id="bookNext"></button></div></dialog>
-<dialog class="sheet" id="quests"><div class="sh"><h2 data-i="qTitle">ともるのクエスト帳</h2><button type="button" class="close" aria-label="閉じる">✕</button></div><div id="qBody"></div></dialog>
-<dialog class="sheet" id="cal"><div class="sh"><h2 data-i="calTitle">カレンダー</h2><button type="button" class="close" aria-label="閉じる">✕</button></div><div class="calhead"><button type="button" class="btn" id="calPrev">‹</button><b id="calMon"></b><button type="button" class="btn" id="calNext">›</button></div><p class="calsum" id="calSum"></p><div class="calgrid" id="calGrid"></div></dialog>
+<dialog class="sheet" id="quests"><div class="sh"><h2 data-i="qTitle" tabindex="-1" autofocus>ともるのクエスト帳</h2><button type="button" class="close" aria-label="閉じる">✕</button></div><div id="qBody"></div></dialog>
+<dialog class="sheet" id="cal"><div class="sh"><h2 data-i="calTitle" tabindex="-1" autofocus>カレンダー</h2><button type="button" class="close" aria-label="閉じる">✕</button></div><div class="calhead"><button type="button" class="btn" id="calPrev">‹</button><b id="calMon"></b><button type="button" class="btn" id="calNext">›</button></div><p class="calsum" id="calSum"></p><div class="calgrid" id="calGrid"></div></dialog>
 <dialog class="sheet away" id="away" aria-labelledby="awayT"><div class="sh"><h2 id="awayT"></h2></div><p id="awayP"></p><div class="awayActs"><button type="button" class="btn main" id="awayYes"></button><button type="button" class="btn" id="awayNo"></button></div></dialog>
 <dialog id="fb" aria-labelledby="fbT">
  <form method="dialog" id="fbForm">
   <h2 id="fbT" data-i="fbTitle">Focusfamilyの感想</h2>
   <p class="f" data-i="fbQ1">使ってみて、どうでしたか？</p>
   <div class="stars" id="fbStars" role="group"></div>
-  <p class="f" data-i="fbQ2">友達にすすめたいと思いますか？（0＝思わない、10＝とても思う）</p>
+  <p class="f" data-i="fbQ2">友だちにすすめたいと思いますか？（0＝思わない、10＝とても思う）</p>
   <div class="nps" id="fbNps" role="group"></div>
   <div class="npsl"><span>0</span><span>10</span></div>
   <label class="f" for="fbBody" data-i="fbQ3">よかったところ・困ったところ・ほしい機能（自由に）</label>
@@ -6208,6 +6325,8 @@ dialog.shopd[open]{
   <div class="acts"><button type="button" class="btn main" id="fbSend" data-i="fbSend">送る</button><button type="button" class="btn" id="fbClose" data-i="fbClose">閉じる</button></div>
  </form>
 </dialog>
+<div class="bubble" id="hint" hidden></div>
+<div class="bubble" id="toast" aria-hidden="true" hidden></div><p class="vh" id="live" role="status"></p>
 <div id="sleep" hidden role="button" tabindex="0"><div><i></i><b id="sleepClock"></b><span data-i="sleepTap">集中中。タップでもどる</span></div></div>
 <script type="module">
 import * as AVM from "./js/avatar.js";
@@ -6219,13 +6338,14 @@ const I18N = {
 		navLog: "きろく",
 		navExam: "受験",
 		navPrefs: "せってい",
-		loading: "街を準備しています…",
-		noGL: "この端末では立体表示ができませんでした。下の一覧から席を選べます。",
+		loading: "町を準備しています…",
+		noGL: "この端末では立体表示ができませんでした。下の一覧から席をえらべます。",
 		hint: "ドラッグで移動・ピンチで拡大・席をタップ",
 		viewAll: "全体",
 		viewWalk: "歩く視点",
 		camA: "🎥 {s}",
-		cam_auto: "おまかせ",
+		camBtn: "視点",
+		cam_auto: "自動",
 		cam_eye: "目線",
 		cam_shoulder: "肩ごし",
 		cam_front: "正面",
@@ -6235,7 +6355,7 @@ const I18N = {
 		lgBreak: "休憩中",
 		lgSolo: "ひとり札（両隣は空席のまま）",
 		lgFree: "座れる席",
-		pickList: "一覧から席を選ぶ",
+		pickList: "一覧から席をえらぶ",
 		mapGrand: "中央図書館",
 		mapGrandSub: "100席・吹き抜けの本棚",
 		mapClass: "放課後の教室",
@@ -6255,10 +6375,10 @@ const I18N = {
 		boardDuty: "日直　ともる",
 		mottoT: "学級目標",
 		motto: "毎日ひとつ、灯りをともす",
-		m_moved: "{m}に移動しました。好きな席を選んでね。",
+		m_moved: "{m}に着きました。好きな席をえらんでください。",
 		m_moveExam: "本番モードの途中は移動できません。",
-		m_cityLocked: "ここは第{c}章で開くよ。勉強を続けると読めるようになるんだ",
-		m_citySoon: "ここはもうすぐオープンするよ。お楽しみに",
+		m_cityLocked: "ここは物語の第{c}章で開きます。勉強を続けると読めます。",
+		m_citySoon: "ここは準備中です。",
 		occTitle: "いまの中央図書館",
 		occSub: "/ 100席・{f}人が集中中",
 		zWin: "窓辺の席",
@@ -6267,24 +6387,24 @@ const I18N = {
 		seatWin: "窓辺の席 {n}",
 		seatHall: "長テーブル{t}・{n}番",
 		seatBooth: "個室ブース {n}",
-		pickSeat: "席を選んでください",
-		pickSeatSub: "画面の椅子をタップするか、一覧から選べます。",
+		pickSeat: "席をえらんでください",
+		pickSeatSub: "画面の椅子をタップするか、一覧からえらべます。",
 		free: "空いています",
 		mine: "あなたの席です",
 		blocked: "ひとり札で空けてある席です（座れません）",
-		sit: "この席にすわる",
+		sit: "この席に座る",
 		auto: "おまかせで空席へ",
 		leave: "席を立つ",
 		soloOn: "ひとり札を出す",
 		soloOff: "ひとり札をしまう",
-		cdNone: "受験日を登録すると、ここに残り日数が出ます。",
-		cdAdd: "受験日を登録する",
+		cdNone: "受験日を入れると、残りの日数がここに出ます。",
+		cdAdd: "受験日を入れる",
 		cdLeft: "あと",
 		cdDays: "{n}日",
 		cdToday: "今日が本番",
 		customLabel: "集中する分数（5〜180分）",
 		subjLabel: "科目",
-		memoLabel: "作業名（任意）",
+		memoLabel: "内容（任意）",
 		memoPh: "例：英単語 50個",
 		durLabel: "集中する時間",
 		sessGo: "▶ 集中をはじめる",
@@ -6292,7 +6412,7 @@ const I18N = {
 		gainPv: "もらえるあかり ✨ +{n}",
 		gainWatch: "もらえるあかり ✨ 1分ごとに +1",
 		start: "はじめる",
-		startNeedSeat: "空席にすわってはじめる",
+		startNeedSeat: "空席に座ってはじめる",
 		pause: "一時停止（残り{n}回）",
 		pauseNone: "一時停止は25分ごとに1回",
 		resume: "再開する",
@@ -6302,7 +6422,7 @@ const I18N = {
 		mCustom: "カスタム",
 		mWatch: "測るだけ",
 		min: "{n}分",
-		phIdle: "じゅんび中",
+		phIdle: "準備中",
 		phFocus: "集中中",
 		phPaused: "一時停止中",
 		phBreak: "休憩中",
@@ -6317,20 +6437,19 @@ const I18N = {
 		breakTag: "休憩",
 		liveTag: "利用者",
 		sample: "見本",
-		tab: "別タブ",
 		member: "利用者",
 		focusFor: "集中 {m}分",
 		onBreak: "休憩中",
 		idle: "準備中",
 		soloTag: "ひとり札",
-		m_sat: "{s} にすわりました。",
+		m_sat: "{s} に座りました。",
 		m_left: "席を立ちました。",
 		m_start: "集中をはじめました。",
 		m_pause: "一時停止中。5分をこえると、ここまでを記録しておわります。",
 		m_pauseOver: "一時停止が5分をこえたので、{m}分で記録しました。",
 		m_back: "おかえりなさい。席はそのままです。",
-		m_break: "{m}分の灯りがともりました。{n}分休憩しましょう。",
-		m_done: "{m}分の灯りがともりました。おつかれさま。",
+		m_break: "{m}分集中しました。{n}分休みましょう。",
+		m_done: "{m}分集中しました。おつかれさまでした。",
 		m_short: "1分未満だったので記録しませんでした。",
 		m_breakEnd: "休憩おわり。もう1回やりますか？",
 		m_taken: "その席はいま使われています。",
@@ -6370,28 +6489,29 @@ const I18N = {
 		chRead: "読んだ",
 		chNew: "新しい章",
 		chSoon: "お話は準備中",
-		chLeft: "あと{left}の勉強で開く",
+		chLeft: "あと{left}の勉強で開きます",
+		farOff: "勉強を続けると開きます",
 		chOpen: "読む",
 		hmH: "{h}時間{m}分",
 		hmM: "{m}分",
-		b1: "ここは、Focusfamily。世界中で机に向かう人の灯りで、光っている街です。",
-		b2: "ある夜、街の真ん中の大灯台の火が、ふっと消えました。ビルの窓もひとつずつ暗くなり、街は静かに眠ってしまいました。",
+		b1: "ここは、Focusfamily。世界中で机に向かう人の灯りで、光っている町です。",
+		b2: "ある夜、町の真ん中の大灯台の火が、ふっと消えました。ビルの窓もひとつずつ暗くなり、町は静かに眠ってしまいました。",
 		b3: "「あっ、来てくれたんだね！ ぼく、ともる。むかし、だれかの受験の夜をずっと照らしていた提灯なんだ」",
-		b4: "「きみは新しい灯し手。きみが勉強した1分1分が、この街の灯りになるんだよ」",
+		b4: "「きみは新しい灯し手。きみが勉強した1分1分が、この町の灯りになるんだよ」",
 		b5: "大図書館の奥で、栞（しおり）の付喪神が本をめくっていました。「……最初の灯りは、ここから。席に座って、25分。それだけでいいの」",
 		b6: "あなたの机の上に、小さな光がともりました。その光から、米粒ほどの灯り精が生まれたのです。（第1章 おわり）",
 		b6b: "最初の勉強を終えると、あなたの灯り精が生まれます。",
 		bookPrev: "もどる",
 		bookNext: "つぎへ",
-		bookEnd: "とじる",
+		bookEnd: "閉じる",
 		tmFocus: "……（となりで静かに灯っています）",
 		tmBreak: "ふう、ひと休み。お茶でもどうぞ",
-		tmPick: "好きな席を選んでね。窓辺も個室もあいてるよ",
+		tmPick: "好きな席をえらんでね。窓辺も個室もあいてるよ",
 		tmReady: "準備ができたら「はじめる」だよ",
 		fbBtn: "感想を送る",
 		fbTitle: "Focusfamilyの感想",
 		fbQ1: "使ってみて、どうでしたか？",
-		fbQ2: "友達にすすめたいと思いますか？（0＝思わない、10＝とても思う）",
+		fbQ2: "友だちにすすめたいと思いますか？（0＝思わない、10＝とても思う）",
 		fbQ3: "よかったところ・困ったところ・ほしい機能（自由に）",
 		fbSend: "送る",
 		fbClose: "閉じる",
@@ -6402,15 +6522,15 @@ const I18N = {
 		ask7: "使いはじめて1週間です。続けてみてどうですか？30秒で感想を送れます。",
 		askGo: "感想を送る",
 		askLater: "あとで",
-		testTitle: "テストへの協力",
+		testTitle: "開発に協力する",
 		anaL: "使い方のデータを送る（匿名）",
 		anaHelp:
 			"開いた日、集中した時間、使った機能だけを送ります。名前・メール・位置情報は送りません。アプリを良くするためだけに使います。",
-		testerL: "テスター番号（招待リンクから自動で入ります）",
+		testerL: "参加番号（運営から番号をもらった人だけ）",
 		m_net: "通信できませんでした。少し待ってからもう一度どうぞ。",
-		m_recover: "前回の集中を、最後に保存した時点までで記録しました。",
-		m_exam: "本番モードを始めました。最初は「{name}」です。",
-		m_examEnd: "本番モードがすべて終わりました。おつかれさま。",
+		m_recover: "前回の集中は、画面が閉じる前までを記録しました。",
+		m_exam: "本番モードをはじめました。最初は「{name}」です。",
+		m_examEnd: "本番モードがすべておわりました。おつかれさまでした。",
 		m_examStop: "本番モードをやめました。",
 		demoNoteOn:
 			"「見本」と書いてある人は、人が少ない時間でも、いっしょに勉強している気分になれるように置いています。ほかの人は、いま本当にいる人です。",
@@ -6422,7 +6542,7 @@ const I18N = {
 		bySubj: "今週の科目別（月曜から）",
 		profH: "プロフィール",
 		ctTitle: "部屋のチャット",
-		chOffline: "チャットは、オンラインのときだけ使えます。",
+		chOffline: "いまはつながっていません。つながると、チャットが使えます。",
 		chOffNote: "チャットはオフになっています（「せってい」で変えられます）。",
 		chTurnOn: "チャットを使う",
 		chAgeQ: "チャットを使う前に、生まれた年と月を教えてね（13歳から使えます）。",
@@ -6437,8 +6557,8 @@ const I18N = {
 		chBlockQ: "{n}さんをブロックしますか？（おたがいに見えなくなります）",
 		chReported: "通報しました。見えないようにしました",
 		chReportNo: "通報できませんでした",
-		ch_too_fast: "少し待ってから送ってね",
-		ch_limit: "たくさん送ったので、少し休もう",
+		ch_too_fast: "少し待ってから送ってください",
+		ch_limit: "たくさん送ったので、少し休みましょう",
 		ch_ng: "住所・連絡先・URL・きつい言葉は送れません",
 		ch_not_seated: "この部屋の席に座ると送れます",
 		ch_invalid: "送れませんでした",
@@ -6465,7 +6585,7 @@ const I18N = {
 		ownSubj: "{n}番目の科目",
 		ownMin: "{n}番目の時間",
 		ownDel: "{n}番目を消す",
-		ownBrk: "休けい",
+		ownBrk: "休憩",
 		ownAdd: "科目を足す",
 		phOwn: "{k}本番モード {i}/{n}",
 		readPh: "例：星の王子さま",
@@ -6496,7 +6616,7 @@ const I18N = {
 		plDelete: "消す",
 		plNone: "まだ約束はありません。友だちと時間を決めて、いっしょに勉強しよう",
 		pl_ok: "約束をつくりました。友だちに見えます",
-		pl_invalid: "なにをするか・いつ（30日以内）を入れてね",
+		pl_invalid: "なにをするか・いつ（30日以内）を入れてください",
 		pl_limit: "約束は5つまでです",
 		rkH: "今月のランキング（友だち）",
 		rkNone: "友だちができると、ここに出ます",
@@ -6509,15 +6629,15 @@ const I18N = {
 		pwaAlready: "もうホーム画面から開いています",
 		pwaDone: "ホーム画面に追加しました",
 		pwaLater: "あとで追加できます",
-		pwaIos: "Safariの下にある共有ボタン（四角と矢印）から「ホーム画面に追加」を選んでください",
-		pwaOther: "ブラウザのメニューから「ホーム画面に追加」または「アプリをインストール」を選んでください",
+		pwaIos: "Safariの下にある共有ボタン（四角と矢印）から「ホーム画面に追加」をえらんでください",
+		pwaOther: "ブラウザのメニューから「ホーム画面に追加」または「アプリをインストール」をえらんでください",
 		unlockInvite: "または、友だちを{n}人招待すると全部の場所が開きます（いま{h}人）",
 		unlockPrem: "または、プレミアムで全部の場所が開きます（準備中）",
 		shopCells: "広さ {w}×{d}マス",
 		goalHint: "目標時間は「せってい」の科目から決められます。",
 		history: "最近の記録",
 		localNote:
-			"記録はこの端末のブラウザの中に30秒ごとに保存されます。消えないように「せってい」からバックアップを取れます。",
+			"記録は、この{dev}に自動で保存されます。消えないように「せってい」からバックアップを取れます。",
 		unitMin: "分",
 		unitDay: "日",
 		unitH: "時間",
@@ -6561,7 +6681,7 @@ const I18N = {
 		sjName: "科目名",
 		sjCat: "分類",
 		addSj: "科目を追加",
-		tplTitle: "テンプレートから追加",
+		tplTitle: "まとめて追加",
 		catSci: "理系",
 		catHum: "文系",
 		catLang: "語学",
@@ -6572,14 +6692,14 @@ const I18N = {
 		tplQual: "資格",
 		sjAdded: "{n}科目を追加しました。",
 		lang: "言語",
-		nick: "街での表示名",
+		nick: "町での名前",
 		dreamLabel: "あなたの夢（プロフィールに出ます）",
 		dreamPh: "例：第一志望に合格する",
 		viewEye: "席からの眺め",
 		mapCity: "町",
 		mapCitySub: "町を歩く",
+		townSub: "{r}人が{n}か所で勉強中",
 		townNow: "いまの町",
-		occPeople: "人がいます",
 		occSample: "（ほかに見本の人が{s}人）",
 		zoneSample: "見本 {s}",
 		mapTrain: "夜行列車ほしぞら号",
@@ -6587,7 +6707,7 @@ const I18N = {
 		mapCafe: "カフェ・よあけ",
 		mapCafeSub: "24席・コーヒーの香り",
 		mapLight: "大灯台の展望室",
-		mapLightSub: "16席・海と街を一望",
+		mapLightSub: "16席・海と町を一望",
 		mapObs: "天文台",
 		mapObsSub: "20席・星空のドーム",
 		mapGreen: "温室",
@@ -6604,13 +6724,12 @@ const I18N = {
 		chSeat: "席を変える",
 		chHome: "マイホーム",
 		chTown: "町へ",
-		enterQ: "この建物に入りますか？",
 		musicHere: "ここで流れる音楽",
 		peopleN: "{n}人",
 		tipClick: "クリックで入り口へ",
 		allPlaces: "すべての場所",
 		emptyGo: "へやで集中をはじめる",
-		calEmpty: "この月はまだ記録がありません。今日ひとつ灯りをともそう。",
+		calEmpty: "この月はまだ記録がありません。集中すると、その日に色がつきます。",
 		lgPause: "一時停止 {p}回（{pm}分）",
 		lgLeave: "よそ見 {l}回",
 		lgExam: "本番モード",
@@ -6622,17 +6741,16 @@ const I18N = {
 		coins: "コイン",
 		stshop: "家具",
 		qTodo: "まだ",
-		qBonusWhy: "4つ受け取ると受け取れます",
+		qBonusWhy: "あと{n}つで章のごほうび",
+		qBonusAll: "全部受け取ると、章のごほうび",
 		qLockWhy: "次の章は、いまの章の「章のごほうび」を受け取ると開きます",
 		shopCat_all: "すべて",
 		shopCat_nature: "しぜん",
 		shopCat_furn: "かぐ",
-		shopCat_light: "あかり",
+		shopCat_light: "ライト",
 		shopCat_build: "たてもの",
-		shopFeat: "今日のおすすめ",
-		shopFeatSub: "ピックアップ",
 		shopNew: "新作",
-		shopOwn: "{n}こ持ってる",
+		shopOwn: "いま{n}こ",
 		stcloset: "クローゼット",
 		stcoins: "コイン",
 		stpremium: "プレミアム",
@@ -6655,25 +6773,25 @@ const I18N = {
 		clBuyQ: "{n}を {p} で買いますか？",
 		clChanged: "着がえました",
 		pmTitle: "プレミアム",
-		pmFree: "テスト期間中は、下のプレミアムの内容を無料で使えます。",
+		pmFree: "いまは、下のプレミアムの内容を無料で使えます。",
 		pm1: "専用の建物",
 		pm1d: "天文台と屋上テラスに入れます",
-		pm2: "部屋番号を選べる",
-		pm2d: "すいている部屋を選んで入れます",
+		pm2: "部屋番号をえらべる",
+		pm2d: "すいている部屋をえらんで入れます",
 		pm3: "毎月のコイン",
 		pm3d: "毎月はじめにコインがもらえます",
 		pm4: "王冠マーク",
 		pm4d: "名前の横に王冠が付きます",
-		pmOn: "テスト中は全部つかえます",
+		pmOn: "いまは全部使えます",
 		pmUsing: "利用中",
 		coinUnit: "コイン",
 		pmSoon: "有料のお申し込みは準備中です。",
-		pmCard: "プレミアム専用（テスト期間中は無料）",
+		pmCard: "プレミアム専用（いまは無料）",
 		rmTitle: "入る部屋",
 		rmN: "{n}号室",
-		rmAuto2: "おまかせ",
-		rmFull: "その部屋は満席なので、おまかせで入りました",
-		rmAuto: "その部屋に入れなかったので、おまかせで入りました",
+		rmAuto2: "自動",
+		rmFull: "その部屋は満席なので、空いている部屋に入りました",
+		rmAuto: "その部屋に入れなかったので、空いている部屋に入りました",
 		qTitle: "ともるのクエスト帳",
 		qChNo: "第{n}章",
 		qc1: "はじめての灯り",
@@ -6696,7 +6814,7 @@ const I18N = {
 		q2_hour: "合計1時間集中する",
 		q2_streak: "2日連続で勉強する",
 		q2_friend: "友だちを1人つくる",
-		q2_gift: "だれかに灯りを1回贈る",
+		q2_gift: "だれかにあかりを1回贈る",
 		q3_five: "合計5時間集中する",
 		q3_streak: "5日連続で勉強する",
 		q3_open: "建物を5つ開ける",
@@ -6714,7 +6832,6 @@ const I18N = {
 		hmOut: "外へ",
 		hm_sat: "机に座りました。タイマーが使えます",
 		hm_stood: "机から立ちました",
-		hm_timerTown: "建物に入って座るとタイマーが使えます",
 		calTitle: "カレンダー",
 		calMon: "{y}年{m}月",
 		calSum: "勉強した日 {d}日・合計 {t}・連続 🔥{s}日",
@@ -6725,24 +6842,24 @@ const I18N = {
 		pfMusic: "聴いている曲",
 		pfIsFriend: "友だち",
 		pfAdd: "友だち申請",
-		pfGift: "灯りを贈る ✨5",
+		pfGift: "あかりを贈る ✨5",
 		pfSampleWhy:
 			"「見本」の人です。人が少ない時間でも、いっしょに勉強している気分になれるように置いています。",
-		gift_got: "{n} さんから灯りが届きました ✨+5",
-		gift_sent: "灯りを贈りました",
+		gift_got: "{n} さんからあかりが届きました ✨+5",
+		gift_sent: "あかりを贈りました",
 		gift_limit: "この人には今日もう贈りました",
 		gift_no: "いまは贈れません",
 		gift_poor: "あかりが足りません（✨5 必要）",
 		frTitle: "友だち",
 		frCount: "{n}人",
 		frLoading: "読み込み中…",
-		frOffline: "友だち機能はオンラインのときに使えます。",
-		frMyId: "あなたのユーザー名（紹介コード）",
+		frOff: "いまはつながっていません。つながると、友だちの申請や、友だちの席が見られます。",
+		frMyId: "あなたのユーザー名",
 		frEdit: "変える",
 		frSave: "保存",
-		frCopy: "招待リンクをコピー",
+		frCopy: "友だちを招待",
 		frInvited: "招待した人 {n}人",
-		frBoostHelp: "友だちと同じ部屋で同時に集中した分だけ、あかりが2倍になります。",
+		frBoostHelp: "友だちと同じ部屋で同時に集中すると、その分のあかりが2倍になります。",
 		frAdd: "申請",
 		frReceived: "届いた申請",
 		frAccept: "承認",
@@ -6751,34 +6868,34 @@ const I18N = {
 		frList: "友だち",
 		frGo: "会いに行く",
 		frRemove: "やめる",
-		frNone: "まだいません。ユーザー名で探すか、招待リンクを送ろう。",
+		frNone: "まだ友だちはいません。上の「友だちを招待」でリンクを送るか、ユーザー名で探せます。",
 		frSent: "申請中",
 		frCancel: "取り消す",
 		frFocusing: "集中中 {m}分",
-		frThere: "いる",
-		frOffline2: "いまはいない",
+		frThere: "います",
+		frOffline2: "いまはいません",
 		frInvitedBy: "{h} さんから招待されました",
 		frInviteGift: "招待のお礼に ✨30 あかり をもらいました。",
 		frAddQ: "友だち申請する",
 		frRemoveQ: "{h} と友だちをやめますか？",
 		frBlockQ: "{h} をブロックしますか？申請も検索もできなくなります。",
-		frBoost: "友だちブースト +{n}",
+		frBoost: "友だちといっしょに集中 +{n}",
 		fr_sent: "{h} に申請しました",
 		fr_accepted: "{h} と友だちになりました！",
 		fr_already: "{h} とはもう友だちか申請中です",
 		fr_not_found: "そのユーザー名の人は見つかりませんでした",
 		fr_self: "それはあなたのユーザー名です",
 		fr_limit: "友だちの上限に達しました",
-		fr_error: "うまくいきませんでした",
+		fr_error: "うまくいきませんでした。少し待ってからもう一度どうぞ",
 		fr_saved: "ユーザー名を変えました",
-		fr_copied: "招待リンクをコピーしました",
+		fr_copied: "招待の文とリンクをコピーしました",
 		fr_blocked: "ブロックしました",
 		fr_h_invalid: "半角の英小文字・数字・_（アンダーバー）で3〜15文字にしてください",
 		fr_h_taken: "そのユーザー名はもう使われています",
 		travelT: "{name}を準備しています…",
 		openLocked: "開 {o}・鍵 {l}",
 		quickEnter: "すぐ入る",
-		enterPick: "入って席を選ぶ",
+		enterPick: "入って席をえらぶ",
 		unlockLeft: "あと{left}集中すると開きます",
 		leftShort: "あと{left}",
 		lockedBtn: "まだ入れません",
@@ -6795,7 +6912,7 @@ const I18N = {
 		st_rain: "雨音",
 		musicOff: "音楽オフ",
 		m_music: "♪ {s}",
-		myCityCard: "あなたの家と庭。机で勉強したり、ためた灯りで飾ったりできます",
+		myCityCard: "あなたの家と庭。机で勉強したり、ためたあかりで飾ったりできます",
 		ccName: "名前（町で表示されます）",
 		ccHair: "髪型",
 		ccHc: "髪の色",
@@ -6822,11 +6939,10 @@ const I18N = {
 		htN: "小さめ|ふつう|大きめ",
 		bdN: "細め|ふつう|しっかり",
 		ccCol: "色 {n}",
-		ccPick: "じぶんで選ぶ",
+		ccPick: "じぶんでえらぶ",
 		ccEyes: "目の形",
 		coachSkip: "とばす",
 		coachDone: "はじめての集中です。",
-		kbdHint: "スペースキーで開始・一時停止／Escで閉じる",
 		ccBottom: "ボトムス",
 		ccShoes: "くつ",
 		eyesN: "まんまる|やさしい|ちいさめ|まつげ",
@@ -6838,16 +6954,15 @@ const I18N = {
 		seatBlBar: "ブルーム・窓際 {n}",
 		seatBlLong: "ブルーム・大テーブル {n}",
 		seatBlSofa: "ブルーム・ソファ {n}",
-		timerHint: "勉強用の椅子にすわると、ここにタイマーが出ます。",
+		timerHint: "勉強用の椅子に座ると、ここにタイマーが出ます。",
 		fold: "▴ たたむ",
 		unfold: "▾ ひらく",
 		nsBoard1: "今日もおつかれさま",
 		nsBoard2: "静かに・スマホはマナーモード",
 		nsBoard3: "朝までひらいています",
 		spkTitle: "スピーカー",
-		spkSong: "{p}で流す曲",
+		spkSong: "曲",
 		spkAmb: "環境音（音楽と重ねて流れます）",
-		spkSkinSoon: "スピーカーの着せかえは準備中です",
 		occNow: "いまの{m}",
 		occSubN: "/ {c}席・{f}人が集中中",
 		zTrWin: "窓側",
@@ -6859,9 +6974,9 @@ const I18N = {
 		seatCfWin: "カフェ・カウンター {n}",
 		seatCfTable: "カフェ・テーブル {n}",
 		zLtSea: "海側",
-		zLtCity: "街側",
+		zLtCity: "町側",
 		seatLtSea: "展望室・海側 {n}",
-		seatLtCity: "展望室・街側 {n}",
+		seatLtCity: "展望室・町側 {n}",
 		zObIn: "内側の輪",
 		zObOut: "外側の輪",
 		seatObIn: "天文台・内側 {n}",
@@ -6888,10 +7003,10 @@ const I18N = {
 		mapMy: "マイホーム",
 		mapMySub: "家と庭・自分の机",
 		akari: "あかり",
-		shop: "ショップ",
+		shop: "ストア",
 		inv: "もちもの",
 		shopHelp: "勉強した1分で1あかり。最後まで集中すると、さらに10あかり。買ったものは、すぐに置けます。",
-		invEmpty: "もちものは空です。ショップで買ってみよう",
+		invEmpty: "もちものは空です。ストアで家具を買えます",
 		rwTitle: "おつかれさま！",
 		rwMin: "分 集中しました",
 		rwGo: "マイホームで使う",
@@ -6901,10 +7016,10 @@ const I18N = {
 		move: "動かす",
 		stash: "しまう",
 		cancel: "やめる",
-		done: "とじる",
+		done: "閉じる",
 		myHint: "「机に座る」で勉強できます",
-		m_placed: "{n}を置いたよ。いい感じ！",
-		m_noRoom: "そこには置けないみたい。ほかの場所を選んでね",
+		m_placed: "{n}を置きました",
+		m_noRoom: "そこには置けません。ほかの場所をえらんでください。",
 		it_sofa: "ソファ",
 		it_armchair: "ひとりがけソファ",
 		it_bed: "ベッド",
@@ -6937,18 +7052,19 @@ const I18N = {
 		it_clock: "時計塔",
 		inRoom: "この部屋にいる人",
 		you: "あなた",
+		pfAuto: "この名前は、自動でつけたものです。好きな名前に変えられます。",
+		pfName: "名前を変える",
 		pfTask: "いまやっていること",
 		pfDream: "夢",
 		pfNoDream: "まだ書いていません",
-		pfMyDream: "設定で夢を書くと、ここに出ます",
+		pfMyDream: "「せってい」で夢を書くと、ここに出ます",
 		pfStreak: "連続日数",
 		pfHours: "合計時間",
 		pfSess: "回数",
 		pfMember: "利用者",
-		pfTab: "別タブ",
 		lbFocus: "{m}分",
 		lbBreak: "休憩中",
-		lbIdle: "待機中",
+		lbIdle: "準備中",
 		lbSolo: "ひとり札",
 		cityLib: "中央図書館",
 		cityClass: "放課後の教室",
@@ -6956,12 +7072,12 @@ const I18N = {
 		cityCafe: "カフェ・よあけ",
 		cityTower: "大灯台",
 		cityLocked: "第{c}章で開きます",
-		citySoon: "近日オープン",
+		citySoon: "準備中",
 		cityTowerSub: "物語を読む",
 		cityHint: "矢印キー・地面タップで歩く／建物にふれると中へ",
 		color: "服の色",
 		dimL: "集中して60秒さわらないと画面を暗くする（電池の節約）",
-		lowPower: "かるいモード（画質を下げて動きを軽くする）",
+		lowPower: "かるいモード（絵を少しあらくして、動きを軽くする）",
 		clSkin: "コーデ（スキン）",
 		clSkinNote: "勉強するとスキンが手に入ります。まだのスキンも試着できます",
 		clSkinNone: "いつもの服",
@@ -6973,16 +7089,16 @@ const I18N = {
 		clLooksNone: "気に入った組み合わせを保存できます（3つまで）",
 		clLookName: "マイコーデ{n}",
 		clColor: "色",
-		clFromSkin: "「{n}」で解放",
+		clFromSkin: "「{n}」でもらえます",
 		rwAgain: "もう1回集中する",
 		rwRest: "休憩する",
-		rwNextSkin: "次のスキン",
+		rwNextSkin: "次の服",
 		rwLeftSess: "あと{n}回",
 		rwLeftDays: "あと{n}日",
 		clTryMsg: "試着中です。条件を満たすとずっと着られます",
-		clNeedMin: "合計{n}時間で解放（いま{h}時間）",
-		clNeedSess: "{n}回の勉強で解放（いま{h}回）",
-		clNeedStreak: "{n}日連続で解放（いま{h}日）",
+		clNeedMin: "合計{n}時間でもらえます（いま{h}時間）",
+		clNeedSess: "{n}回の集中でもらえます（いま{h}回）",
+		clNeedStreak: "{n}日連続でもらえます（いま{h}日）",
 		lookLabel: "画面の雰囲気",
 		themeLabel: "画面の色",
 		theme_cream: "クリーム",
@@ -6990,7 +7106,7 @@ const I18N = {
 		theme_lavender: "ラベンダー",
 		theme_mint: "ミント",
 		themeChanged: "画面の色を変えました",
-		lookRetro: "レトロ（ゲーム機のような粗い画面）",
+		lookRetro: "レトロ（ドット絵のような画面）",
 		lookClear: "くっきり",
 		react: "集中中にほかのアプリを見たら記録する",
 		sleepTap: "集中中。タップでもどる",
@@ -6999,10 +7115,10 @@ const I18N = {
 		copy: "コピー",
 		restore: "復元",
 		copied: "コピーしました。",
-		copyFail: "コピーできませんでした。文字を選んで手動でコピーしてください。",
+		copyFail: "コピーできませんでした。文字をえらんで手動でコピーしてください。",
 		restored: "{n}件の記録を復元しました。",
 		badBackup: "バックアップの形式が正しくありません。",
-		defName: "灯し手",
+		defName: "新しい人",
 		names: [
 			"みかん",
 			"しろくま",
@@ -7126,7 +7242,6 @@ const I18N = {
 		breakTag: "BREAK",
 		liveTag: "LIVE",
 		sample: "Sample",
-		tab: "Other tab",
 		member: "Member",
 		focusFor: "Focus {m} min",
 		onBreak: "On a break",
@@ -7317,7 +7432,6 @@ const I18N = {
 		chSeat: "Change seat",
 		chHome: "My Home",
 		chTown: "Town",
-		enterQ: "Go into this building?",
 		musicHere: "Music here",
 		peopleN: "{n}",
 		tipClick: "Click to go in",
@@ -7342,8 +7456,6 @@ const I18N = {
 		shopCat_furn: "Furniture",
 		shopCat_light: "Lights",
 		shopCat_build: "Buildings",
-		shopFeat: "This week",
-		shopFeatSub: "Pick up",
 		shopNew: "New",
 		shopOwn: "You have {n}",
 		stcloset: "Closet",
@@ -7427,7 +7539,6 @@ const I18N = {
 		hmOut: "Go out",
 		hm_sat: "You sat at your desk. The timer is ready",
 		hm_stood: "You stood up",
-		hm_timerTown: "Go into a building and sit to use the timer",
 		calTitle: "Calendar",
 		calMon: "{m}/{y}",
 		calSum: "{d} study days · {t} · streak 🔥{s}",
@@ -7447,7 +7558,6 @@ const I18N = {
 		frTitle: "Friends",
 		frCount: "{n}",
 		frLoading: "Loading…",
-		frOffline: "Friends work when you are online.",
 		frMyId: "Your @ID (invite code)",
 		frEdit: "Change",
 		frSave: "Save",
@@ -7538,7 +7648,6 @@ const I18N = {
 		ccEyes: "Eyes",
 		coachSkip: "Skip",
 		coachDone: "Your first focus has started!",
-		kbdHint: "Space: start / pause · Esc: close",
 		ccBottom: "Bottoms",
 		ccShoes: "Shoes",
 		eyesN: "Round|Gentle|Small|Lashes",
@@ -7559,7 +7668,6 @@ const I18N = {
 		spkTitle: "Speaker",
 		spkSong: "Music in {p}",
 		spkAmb: "Ambient sounds (mixed with the music)",
-		spkSkinSoon: "Speaker skins are coming soon",
 		occNow: "The {m} right now",
 		occSubN: "/ {c} seats · {f} focusing",
 		zTrWin: "Window",
@@ -7658,7 +7766,6 @@ const I18N = {
 		pfHours: "Total hours",
 		pfSess: "Sessions",
 		pfMember: "Member",
-		pfTab: "Other tab",
 		lbFocus: "{m}m",
 		lbBreak: "Break",
 		lbIdle: "Idle",
@@ -7754,16 +7861,19 @@ const Float = (() => {
 		Coach.sync();
 		panels();
 		Coach.place();
+		Toast.place();
 		if ([...PANELS, ...SHEETS].some(id => shown($(id)))) Hint.hide();
 	};
 	const panels = () => {
+		const w = $("wallet");
+		$("netChip").style.setProperty("--net-x", (w.hidden ? 0 : w.offsetWidth + 8) + "px");
 		const S = st.getBoundingClientRect(),
 			sheet = SHEETS.some(id => shown($(id)));
 		st.classList.toggle("sheet-open", sheet);
 		const box = e => e.getBoundingClientRect(),
 			across = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 4;
 		const above = [...st.querySelectorAll(".hud.tl .chip,.hud.tright,.tools button")]
-				.filter(e => shown(e) && e.offsetParent)
+				.filter(e => shown(e) && e.offsetParent && getComputedStyle(e).visibility !== "hidden")
 				.map(box),
 			below = ["menu", "sessBar", "dock", "myBar"]
 				.map($)
@@ -7783,9 +7893,13 @@ const Float = (() => {
 			for (const k of ["top", "bottom", "max-height", "transform"]) e.style.removeProperty(k);
 			const r = box(e);
 			let top = r.top,
-				end = r.bottom;
-			for (const a of above) if (across(a, r) && a.bottom + 8 > top) top = a.bottom + 8;
+				end = r.bottom,
+				lid = S.top + 8;
+			for (const a of above) if (across(a, r)) lid = Math.max(lid, a.bottom + 8);
+			top = Math.max(top, lid);
 			for (const b of below) if (id !== "reward" && across(b, r) && b.top - 8 < end) end = b.top - 8;
+			/* pushed up by the bar below it: it moves up as a whole while there is room, and only then gets shorter */
+			if (end < r.bottom) top = Math.max(lid, Math.min(top, end - r.height));
 			if (id === "reward") {
 				const m = $("menu");
 				if (shown(m)) {
@@ -8048,7 +8162,14 @@ saveP();
 P.lang = "ja";
 if (!P.mine) P.homeSit = false;
 let L = I18N[P.lang] || I18N.ja;
-const t = (k, v = {}) => String(L[k] ?? I18N.ja[k] ?? k).replace(/\{(\w+)\}/g, (_, x) => v[x] ?? "");
+/* {dev} in a text is the thing in the student's hands */
+const DEV = !matchMedia("(pointer:coarse)").matches
+	? "パソコン"
+	: Math.min(screen.width, screen.height) >= 600
+		? "タブレット"
+		: "スマホ";
+const t = (k, v = {}) =>
+	String(L[k] ?? I18N.ja[k] ?? k).replace(/\{(\w+)\}/g, (_, x) => v[x] ?? (x === "dev" ? DEV : ""));
 const applyI18n = () => {
 	L = I18N[P.lang] || I18N.ja;
 	document.documentElement.lang = P.lang;
@@ -8059,7 +8180,7 @@ const applyI18n = () => {
 		if (fb) fb.textContent = t(fb.closest(".min") ? "unfold" : "fold");
 	}
 	$("memo").placeholder = t("memoPh");
-	$("nick").placeholder = t("defName");
+	$("nick").placeholder = t("ccNamePh");
 	$("dream").placeholder = t("dreamPh");
 };
 let NOW = null;
@@ -8416,7 +8537,8 @@ const EV_KNOWN = new Set([
 	"exam_start",
 	"exam_end",
 	"away",
-	"feedback_open"
+	"feedback_open",
+	"reconnect"
 ]);
 const track = (name, props = {}) => {
 	if (!P.ana) return;
@@ -8456,33 +8578,197 @@ const fmt = ms => {
 		(h ? h + ":" + String(m).padStart(2, "0") : String(m).padStart(2, "0")) + ":" + String(x).padStart(2, "0")
 	);
 };
-let toastT = 0,
-	toastHold = false;
-const msg = (k, v) => {
-	Hint.hide();
-	const x = t(k, v);
-	$("msg").textContent = x;
-	const el = $("toast");
-	if (!el) return;
-	const prev = el.hidden ? "" : el.dataset.cur || "";
-	el.dataset.cur = x;
-	el.innerHTML = (prev && prev !== x ? `<small>${esc(prev)}</small>` : "") + esc(x);
-	el.hidden = false;
-	el.classList.remove("in");
-	void el.offsetWidth;
-	el.classList.add("in");
-	clearTimeout(toastT);
-	const life = Math.min(6000, 2200 + x.length * 70),
-		hide = () => {
-			if (toastHold) {
-				toastT = setTimeout(hide, 600);
-				return;
+/* the free place for a small bubble (toast, hint): above the bottom bar, above an open sheet, never over a button. Everything that is on the screen now is looked at, from the bottom up */
+const Slot = {
+	EDGE: 12,
+	GAP: 8,
+	/* what can be seen of each: a button that is scrolled away inside its panel is not there */
+	boxes(els) {
+		const out = [];
+		for (const e of els) {
+			if (!e || e.hidden || !e.getClientRects().length || getComputedStyle(e).visibility === "hidden")
+				continue;
+			let {left, right, top, bottom} = e.getBoundingClientRect();
+			for (let p = e.parentElement; p && p !== document.body; p = p.parentElement)
+				if (p.scrollHeight > p.clientHeight + 1 && getComputedStyle(p).overflowY !== "visible") {
+					const c = p.getBoundingClientRect();
+					top = Math.max(top, c.top);
+					bottom = Math.min(bottom, c.bottom);
+				}
+			if (right - left > 1 && bottom - top > 1 && bottom > 0 && top < innerHeight)
+				out.push({left, right, top, bottom});
+		}
+		return out;
+	},
+	/* all: whole panels and bars; otherwise only the things that can be pressed */
+	things(all) {
+		const d = [...document.querySelectorAll("dialog[open]")].pop(),
+			press = "button,input,select,textarea,a[href],summary";
+		if (d) return this.boxes(all ? [d] : d.querySelectorAll(press));
+		if (curView !== "room") return this.boxes(document.querySelectorAll(`header,main :is(${press})`));
+		return this.boxes(
+			all
+				? [
+						..."menu sessBar dock mini myBar myAct joy coach hudL prof chatP spkP drawer bcard places friends reward ask"
+							.split(" ")
+							.map($),
+						...$("stage").querySelectorAll(".hud.tl .chip,.hud.tright,.tools button")
+					]
+				: $("stage").querySelectorAll(`#menu,#sessBar,#mini,#dock,:is(${press}):not(.tag)`)
+		);
+	},
+	find(w, h) {
+		const G = this.GAP,
+			x = Math.max(this.EDGE, (innerWidth - w) / 2),
+			low = innerHeight - this.EDGE - h;
+		const near = all => this.things(all).filter(r => r.left < x + w + 2 && r.right > x - 2);
+		const T = near(true);
+		for (let y = low; y >= this.EDGE;) {
+			const hit = T.find(r => r.top < y + h + G && r.bottom > y - G);
+			if (!hit) return {x, y};
+			y = Math.min(y - 1, hit.top - G - h);
+		}
+		/* everything is taken: over a panel then, where it covers the least that can be pressed */
+		const B = near(false);
+		let best = {x, y: low},
+			least = Infinity;
+		for (let y = low; y >= this.EDGE && least > 0; y -= 4) {
+			const c = B.reduce(
+				(a, r) => a + Math.max(0, Math.min(y + h + 2, r.bottom) - Math.max(y - 2, r.top)),
+				0
+			);
+			if (c < least) {
+				least = c;
+				best = {x, y};
 			}
-			el.hidden = true;
-			el.dataset.cur = "";
-		};
-	toastT = setTimeout(hide, life);
+		}
+		return best;
+	},
+	put(el) {
+		const s = el.style;
+		s.width = "";
+		s.left = s.top = "0px";
+		/* the box closes around its balanced lines */
+		const c = getComputedStyle(el),
+			r = document.createRange();
+		r.selectNodeContents(el);
+		const w = Math.min(
+			el.offsetWidth,
+			Math.ceil(r.getBoundingClientRect().width) +
+				["paddingLeft", "paddingRight", "borderLeftWidth", "borderRightWidth"].reduce(
+					(a, k) => a + parseFloat(c[k]),
+					1
+				)
+		);
+		s.width = w + "px";
+		const p = this.find(w, el.offsetHeight);
+		s.left = Math.round(p.x) + "px";
+		s.top = Math.round(p.y) + "px";
+	}
 };
+/* one message at a time: a new one replaces the old. While a session runs, only messages about it and answers to the student's own tap appear; the others wait until it is over */
+const Toast = {
+	ABOUT: new Set(
+		"m_start m_again m_pause m_pauseOver m_pauseOver0 m_break m_done m_short m_breakEnd m_back m_recover m_awayGo m_exam m_examEnd m_examStop m_moveExam m_homeBusy m_strictEnd m_strictEnd0 examNext coachDone hm_stoodRec hm_stood0".split(
+			" "
+		)
+	),
+	/* these come from other people, whatever the student is doing */
+	NEWS: new Set(["gift_got", "netOn"]),
+	wait: [],
+	tm: 0,
+	nextT: 0,
+	hold: false,
+	touched: -1e9,
+	busy: () => ["focus", "exam"].includes(S.phase),
+	/* the layer of the topmost dialog, so that it neither lies under it nor stays behind it */
+	home() {
+		const el = $("toast"),
+			host = [...document.querySelectorAll("dialog[open]")].pop() || document.body;
+		if (el.parentElement === host && (!el.showPopover || el.matches(":popover-open"))) return host;
+		if (el.popover && el.matches(":popover-open")) el.hidePopover();
+		host.append(el);
+		if (el.showPopover) {
+			el.popover = "manual";
+			el.showPopover();
+		}
+		return host;
+	},
+	show(k, v) {
+		if (this.busy() && !this.ABOUT.has(k) && (this.NEWS.has(k) || performance.now() - this.touched > 4000)) {
+			this.wait = [...this.wait.filter(x => x.k !== k || x.v !== v), {k, v}].slice(-4);
+			this.later();
+			return;
+		}
+		Hint.hide();
+		const x = t(k, v),
+			el = $("toast");
+		$("msg").textContent = x;
+		el.innerHTML = phrases(x, /(?<=[、。])/);
+		el.hidden = false;
+		this.say(x, this.home());
+		el.classList.remove("in");
+		void el.offsetWidth;
+		el.classList.add("in");
+		this.place();
+		clearInterval(this.at);
+		this.at = setInterval(() => this.place(), 400);
+		clearTimeout(this.tm);
+		this.tm = setTimeout(() => this.hide(), Math.min(6000, 2200 + x.length * 70));
+	},
+	/* read aloud once: the line is emptied first, so that the same words twice in a row are two messages */
+	say(x, host) {
+		const l = $("live");
+		if (l.parentElement !== host) host.append(l);
+		l.textContent = "";
+		clearTimeout(this.sayT);
+		this.sayT = setTimeout(() => (l.textContent = x), 120);
+	},
+	hide() {
+		clearTimeout(this.tm);
+		if (this.hold) {
+			this.tm = setTimeout(() => this.hide(), 600);
+			return;
+		}
+		const el = $("toast");
+		if (el.popover && el.matches(":popover-open")) el.hidePopover();
+		el.hidden = true;
+		clearInterval(this.at);
+		this.later();
+	},
+	place() {
+		const el = $("toast");
+		if (el.hidden) return;
+		this.home();
+		Slot.put(el);
+	},
+	later() {
+		clearTimeout(this.nextT);
+		if (this.wait.length) this.nextT = setTimeout(() => this.next(), 1200);
+	},
+	next() {
+		if (this.busy() || document.hidden || !$("toast").hidden || !$("reward").hidden) {
+			this.later();
+			return;
+		}
+		const m = this.wait.shift();
+		if (m) this.show(m.k, m.v);
+	}
+};
+const msg = (k, v) => Toast.show(k, v);
+for (const ev of ["pointerdown", "keydown"])
+	addEventListener(ev, () => (Toast.touched = performance.now()), {capture: true, passive: true});
+/* a message in a dialog stays when that dialog closes */
+document.addEventListener(
+	"close",
+	e => {
+		const el = $("toast");
+		if (!e.target.contains?.(el)) return;
+		document.body.append(el, $("live"));
+		Toast.place();
+	},
+	true
+);
 const curSubj = () => subjOf($("subj").value) || P.subjects[0] || {id: "", name: "", cat: "other"};
 function start(mk, mv) {
 	if (S.phase !== "idle" || askHold) return;
@@ -9163,7 +9449,12 @@ function renderTimer() {
 		}
 	}
 	$("b-setBack").hidden = ph !== "idle";
-	$("b-start").textContent = P.seat < 0 ? t("startNeedSeat") : t("start");
+	$("b-start").textContent = P.city
+		? t("startAt", {p: t(MAPS[lastRoom()].name)}).replace(/で(?=はじめる$)/, "で\u200b")
+		: P.seat < 0 && !P.mine
+			? t("startNeedSeat")
+			: t("start");
+	$("b-other").hidden = !P.city || ph !== "idle";
 	const pl = ph === "focus" ? pausesLeft() : 0;
 	$("b-pause").textContent = pl > 0 ? t("pause", {n: pl}) : t("pauseNone");
 	$("b-pause").disabled = pl < 1;
@@ -9207,7 +9498,7 @@ $("dur").oninput = e => {
 	renderTimer();
 };
 /* goal 定期テスト: the timetable of the exam page is already chosen in the timer sheet; one tap takes it off or puts it back, and the choice is remembered */
-Object.assign(I18N.ja, {tkSub: "この時間割で練習します", tkRow: "{s}{n}分", tkBrk: "（休けい{n}分）"});
+Object.assign(I18N.ja, {tkSub: "この時間割で練習します", tkRow: "{s}{n}分", tkBrk: "（休憩{n}分）"});
 const testOn = () => P.goal === "teiki" && P.testOn !== false;
 $("b-teiki").onclick = () => {
 	if (S.phase !== "idle") return;
@@ -9255,12 +9546,44 @@ $("subj").onchange = e => {
 	memoHint();
 };
 setTimeout(memoHint, 0);
-$("b-start").onclick = async () => {
+async function begin() {
 	if (S.phase === "idle" && testOn()) await startOwn("teiki");
 	else start();
 	loop();
 	if (S.phase !== "idle") window.setFold?.(true);
 	if (P.seat >= 0 && S.phase === "focus") Map3D.setEye?.(true);
+}
+/* タイマー in the town: the sheet is set for the room of the last seat. はじめる goes there, takes a free seat and starts */
+Object.assign(I18N.ja, {
+	kbdTip: "スペースキーでも、はじめる・一時停止ができます",
+	startAt: "{p}ではじめる",
+	otherPlace: "ほかの場所をえらぶ",
+	m_full: "空いている席がありません。ほかの場所をえらんでください。"
+});
+const lastRoom = () =>
+	[P.lastRoom, sessions.findLast?.(s => ROOMS.includes(s.map))?.map, P.map, "grand"].find(
+		id => ROOMS.includes(id) && MAPS[id] && isOpen(id)
+	);
+async function beginAt(id) {
+	if (S.phase !== "idle" || switching) return;
+	quickAfter = false;
+	await switchMap(id);
+	if (P.map !== id || !inRoom()) return;
+	/* somebody else may take the same seat in the same second */
+	for (let n = 0; n < 3 && P.seat < 0; n++) {
+		const i = freeSeat();
+		if (i < 0) break;
+		await sit(i);
+	}
+	if (P.seat < 0) msg("m_full");
+	else await begin();
+}
+if (matchMedia("(pointer:fine)").matches) $("b-start").title = t("kbdTip");
+$("b-start").onclick = () => (P.city ? beginAt(lastRoom()) : begin());
+$("b-other").onclick = () => {
+	setupOpen = false;
+	timerVis();
+	$("b-places").click();
 };
 $("b-pause").onclick = () => {
 	pause();
@@ -9363,7 +9686,14 @@ const CFG = window.FOCUSFAMILY_CONFIG || window.TOMOSHIBI_CONFIG || {};
 const Presence = {
 	peers: new Map(),
 	ch: null,
+	cfg: !!(CFG.supabaseUrl && CFG.supabaseKey),
 	online: false,
+	lost: false /* the server cannot be reached, or there is none: the app goes on with this device alone and says so (Net) */,
+	lostAt: 0,
+	fails: 0,
+	miss: 0,
+	trying: false,
+	retryT: 0,
 	sb: null,
 	uid: null,
 	room: null,
@@ -9382,24 +9712,72 @@ const Presence = {
 		};
 	},
 	async init() {
-		setInterval(
-			() => {
-				if (document.hidden) return;
-				if (P.city) this.counts().then(() => Map3D.update?.());
-				this.push();
-				for (const [k, v] of this.peers) if (now() - v.ts > (this.online ? 90e3 : 45e3)) this.peers.delete(k);
-				Ambient.step();
-				changed();
-			},
-			this.online ? 30e3 : 15e3
-		);
-		if (CFG.supabaseUrl && CFG.supabaseKey && (await this.connect())) return;
-		this.local();
+		setInterval(() => {
+			if (document.hidden) return;
+			if (P.city) this.counts().then(() => Map3D.update?.());
+			this.push();
+			for (const [k, v] of this.peers) if (now() - v.ts > (this.online ? 90e3 : 45e3)) this.peers.delete(k);
+			Ambient.step();
+			changed();
+		}, 15e3);
 		addEventListener("pagehide", () => {
+			if (this.online) {
+				if (P.seat >= 0) this.push();
+				return;
+			}
 			try {
 				this.ch?.postMessage({id: P.id, bye: 1});
 			} catch (e) {}
 		});
+		if (this.cfg) {
+			setInterval(() => this.flush(), 60e3);
+			addEventListener("online", () => this.back());
+			addEventListener("offline", () => this.down());
+			document.addEventListener("visibilitychange", () => document.hidden || this.back());
+		}
+		if (!this.cfg || !(await this.connect())) this.down();
+	},
+	/* ---------- when the server does not answer ---------- */
+	/* a request that got no answer at all; two in a row, or one while the device says it is offline, mean that the connection is gone */
+	heard(r) {
+		if (!r?.error || r.status) this.miss = 0;
+		else if (++this.miss > 1 || !navigator.onLine) this.down();
+		return r;
+	},
+	/* pauses between tries: 15 s, 30 s, 1, 2, 4, then 5 minutes, a little different on every device */
+	down() {
+		clearTimeout(this.retryT);
+		this.miss = 0;
+		if (!this.lost) {
+			this.lost = true;
+			this.online = false;
+			this.lostAt = now();
+			this.fails = 0;
+			this.local();
+			changed();
+		}
+		if (this.cfg)
+			this.retryT = setTimeout(
+				() => document.hidden || this.retry(),
+				Math.min(300e3, 15e3 * 2 ** this.fails++) * (1 + Math.random() * 0.2)
+			);
+		Net.render();
+	},
+	/* the device or the page is back: try at once */
+	back() {
+		if (!this.lost) return;
+		this.fails = 0;
+		this.retry();
+	},
+	async retry() {
+		if (this.online || this.trying) return this.online;
+		clearTimeout(this.retryT);
+		this.trying = true;
+		Net.render();
+		const ok = this.cfg ? await this.connect() : await new Promise(r => setTimeout(r, 600, false));
+		this.trying = false;
+		if (!ok) this.down();
+		return ok;
 	},
 	local() {
 		try {
@@ -9424,10 +9802,23 @@ const Presence = {
 	},
 	async connect() {
 		try {
-			const {createClient} = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm");
-			const sb = createClient(CFG.supabaseUrl, CFG.supabaseKey, {
-				auth: {persistSession: true, autoRefreshToken: true}
-			});
+			if (!this.sb) {
+				/* a browser may remember that this file could not be loaded: another address asks again */
+				const {createClient} = await Promise.race([
+					import(
+						"https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm" +
+							(this.fails ? "?again=" + this.fails : "")
+					),
+					new Promise((_, no) => setTimeout(no, 15e3, new Error("no answer")))
+				]);
+				this.sb = createClient(CFG.supabaseUrl, CFG.supabaseKey, {
+					auth: {persistSession: true, autoRefreshToken: true},
+					global: {
+						fetch: (u, o = {}) => fetch(u, {...o, signal: o.signal || AbortSignal.timeout?.(12e3)})
+					}
+				});
+			}
+			const sb = this.sb;
 			let {
 				data: {session}
 			} = await sb.auth.getSession();
@@ -9436,13 +9827,18 @@ const Presence = {
 				if (r.error) throw r.error;
 				session = r.data.session;
 			}
-			this.sb = sb;
 			this.uid = session.user.id;
+			if (this.sub) await sb.removeChannel(this.sub).catch(() => {});
+			this.sub = null;
+			this.ch?.close();
+			this.ch = null;
+			this.peers.clear();
 			await this.join();
 			this.online = true;
-			setTimeout(() => Friends.init());
-			$("demoNote").dataset.i = "demoNoteOn";
-			$("demoNote").textContent = t("demoNoteOn");
+			if (this.lost) track("reconnect", {min: Math.round((now() - this.lostAt) / 60e3)});
+			this.lost = false;
+			this.fails = this.miss = 0;
+			setTimeout(() => (Friends.ready ? Friends.refresh() : Friends.init()));
 			if (P.seat >= 0) {
 				const r = await this.claim(P.seat, P.solo);
 				if (r !== "ok" && r !== "ok_solo") {
@@ -9452,12 +9848,8 @@ const Presence = {
 					msg(r === "blocked" ? "m_blocked" : "m_taken");
 				}
 			}
-			addEventListener("pagehide", () => {
-				if (P.seat >= 0) this.push();
-			});
 			this.flush();
-			setInterval(() => this.flush(), 60e3);
-			addEventListener("online", () => this.flush());
+			Net.render();
 			changed();
 			return true;
 		} catch (e) {
@@ -9524,10 +9916,7 @@ const Presence = {
 			return true;
 		} catch (e) {
 			console.warn("room unavailable online", e);
-			this.online = false;
-			$("demoNote").dataset.i = "demoNote";
-			$("demoNote").textContent = t("demoNote");
-			this.local();
+			this.down();
 			return false;
 		}
 	},
@@ -9548,10 +9937,13 @@ const Presence = {
 		const c = Object.fromEntries(ROOMS.map(r => [r, 0]));
 		if (this.online) {
 			try {
-				const {data} = await this.sb
-					.from("seat_claims")
-					.select("room_id")
-					.gt("updated_at", new Date(Date.now() - 90e3).toISOString());
+				const {data, error} = this.heard(
+					await this.sb
+						.from("seat_claims")
+						.select("room_id")
+						.gt("updated_at", new Date(Date.now() - 90e3).toISOString())
+				);
+				if (error) return this.cnt;
 				this.rc = {};
 				for (const r of data || []) {
 					const m = String(r.room_id).split("-")[0];
@@ -9586,13 +9978,17 @@ const Presence = {
 	},
 	async claim(i, solo) {
 		if (!this.online) return solo ? "ok_solo" : "ok";
-		const {data, error} = await this.sb.rpc("claim_seat", {
-			p_room: this.room,
-			p_seat: i,
-			p_solo: !!solo,
-			p_name: P.nick || t("defName"),
-			p_color: P.color
-		});
+		const {data, error} = this.heard(
+			await this.sb.rpc("claim_seat", {
+				p_room: this.room,
+				p_seat: i,
+				p_solo: !!solo,
+				p_name: P.nick || t("defName"),
+				p_color: P.color
+			})
+		);
+		/* no connection any more: the seat is taken on this device and claimed when the server answers again */
+		if (error && !this.online) return solo ? "ok_solo" : "ok";
 		return error ? "error" : data;
 	},
 	async leave() {
@@ -9609,16 +10005,19 @@ const Presence = {
 		}
 		clearTimeout(this.pushT);
 		this.pushT = setTimeout(async () => {
-			if (P.seat < 0) return;
+			if (P.seat < 0 || !this.online) return;
 			const m = this.me();
-			const {data} = await this.sb.rpc("heartbeat", {
-				p_phase: m.phase === "exam" ? "focus" : m.phase,
-				p_subject: m.task.slice(0, 16),
-				p_since: m.since ? new Date(m.since).toISOString() : null,
-				p_solo: !!P.solo,
-				p_name: m.name,
-				p_color: m.color
-			});
+			const {data} = this.heard(
+				await this.sb.rpc("heartbeat", {
+					p_phase: m.phase === "exam" ? "focus" : m.phase,
+					p_subject: m.task.slice(0, 16),
+					p_since: m.since ? new Date(m.since).toISOString() : null,
+					p_solo: !!P.solo,
+					p_name: m.name,
+					p_color: m.color
+				})
+			);
+			if (!this.online) return;
 			{
 				const ms = Music.station(Music.here());
 				if (ms !== this.lastMusic) {
@@ -9664,7 +10063,7 @@ const Presence = {
 				let {error} = await this.sb.from("events").insert(rows);
 				/* a row the server refuses (an event name or size it does not know) must not block every later event from this device */
 				if (error && error.code === "23514") {
-					const ok = rows.filter(r => EV_KNOWN.has(r.name));
+					const ok = rows.filter(r => EV_KNOWN.has(r.name) && r.name !== "reconnect");
 					if (ok.length)
 						await this.sb
 							.from("events")
@@ -9718,6 +10117,63 @@ const Presence = {
 		}
 	}
 };
+/* what the student sees while there is no connection: a small chip beside the name of the place, and behind it one card that says what still works */
+Object.assign(I18N.ja, {
+	netChip: "オフライン",
+	netT: "いまはつながっていません",
+	netWhy: "記録はこの{dev}に保存されています。つながると、友だちやチャットが使えます。",
+	netTry: "もう一度つなぐ",
+	netBusy: "つないでいます…",
+	netStill: "まだつながりません。電波のよい所で、もう一度どうぞ。",
+	netOn: "つながりました"
+});
+const Net = {
+	asked: false,
+	was: false,
+	/* the button wherever something needs the connection */
+	btn: main =>
+		`<button type="button" class="btn${main ? " main" : ""} net-go" data-net${Presence.trying ? " disabled" : ""}>${esc(t(Presence.trying ? "netBusy" : "netTry"))}</button>`,
+	still() {
+		return `<p class="note net-still" role="status">${this.asked && !Presence.trying ? esc(t("netStill")) : ""}</p>`;
+	},
+	render() {
+		const lost = Presence.lost;
+		$("netChip").hidden = !lost;
+		$("demoNote").dataset.i = lost ? "demoNote" : "demoNoteOn";
+		$("demoNote").textContent = t($("demoNote").dataset.i);
+		const c = $("bcard");
+		if (!c.hidden && c.dataset.k === "net") {
+			if (lost) this.card();
+			else closeCard();
+		}
+		if (this.was && !lost && this.asked) msg("netOn");
+		if (this.was !== lost || this.asked) {
+			if (!$("friends").hidden) Friends.render();
+			Chat.render();
+		}
+		if (!lost) this.asked = false;
+		this.was = lost;
+		Float.later();
+	},
+	card() {
+		const c = $("bcard");
+		for (const id of ["places", "drawer", "friends"]) $(id).hidden = true;
+		c.className = "bcard mid";
+		c.dataset.k = "net";
+		c.hidden = false;
+		c.innerHTML = `<button type="button" class="x" aria-label="閉じる">✕</button><h3>${esc(t("netT"))}</h3><p>${esc(t("netWhy"))}</p>${this.still()}${this.btn(true)}`;
+		c.querySelector(".x").onclick = closeCard;
+	}
+};
+$("netChip").onclick = () => {
+	Net.asked = false;
+	Net.card();
+};
+document.addEventListener("click", async e => {
+	if (!e.target.closest("[data-net]")) return;
+	Net.asked = true;
+	await Presence.retry();
+});
 const Ambient = {
 	people: [],
 	/* sample people only keep a room from feeling empty. They are never counted as people who study (who() keeps the two apart), each real person replaces two of them,
@@ -9842,17 +10298,22 @@ function seating() {
 		}
 	}
 }
-function autoSeat() {
-	if (!inRoom()) return false;
+/* a free seat, by the window now and then; -1 when the room is full */
+function freeSeat() {
+	if (!inRoom()) return -1;
 	seating();
 	const free = [...SEATS.keys()].filter(i => fits(i, P.solo));
 	const pool = free.length ? free : [...SEATS.keys()].filter(i => fits(i, false));
-	if (!pool.length) return false;
+	if (!pool.length) return -1;
 	if (!free.length) P.solo = false;
 	const win = pool.filter(i => SEATS[i].zone !== "hall"),
 		use = win.length && Math.random() < 0.5 ? win : pool;
-	sit(use[Math.floor(Math.random() * use.length)]);
-	return true;
+	return use[Math.floor(Math.random() * use.length)];
+}
+function autoSeat() {
+	const i = freeSeat();
+	if (i >= 0) sit(i);
+	return i >= 0;
 }
 
 /* ================= room panel ================= */
@@ -9886,6 +10347,7 @@ async function sit(i) {
 		P.seat = i;
 		P.solo = solo;
 	}
+	P.lastRoom = P.map;
 	sel = i;
 	profFor = -1;
 	setupOpen = false;
@@ -9903,6 +10365,7 @@ async function sit(i) {
 function leave() {
 	if (S.phase === "exam") stopExam();
 	else if (S.phase === "focus" || S.phase === "paused") finish(false);
+	setupOpen = false;
 	P.seat = -1;
 	P.solo = false;
 	saveP();
@@ -10111,7 +10574,7 @@ function openCard(k) {
 		c.innerHTML =
 			`<button type="button" class="x" aria-label="閉じる">✕</button>${photo(id)}<h3>${id === "my" ? "" : crownOf(id)}${esc(t(id === "my" ? "mapMy" : MAPS[id].name))}</h3>${PREMIUM_ROOMS.includes(id) ? `<p class="pmtag">${esc(t("pmCard"))}</p>` : ""}<p>${esc(t(id === "my" ? "myCityCard" : MAPS[id].name + "Sub"))}</p>` +
 			(id === "my" ? "" : whoLine(who(id))) +
-			`<p style="margin-top:8px">${esc(t("musicHere"))}</p><button type="button" class="mu" title="${esc(t("musicHere"))}">${ic("music")}${esc(st === "off" ? t("musicOff") : t("st_" + st))}</button>${id !== "my" && Presence.online ? roomPicker(id) : ""}<p class="enterq" style="margin-top:10px;color:var(--ink);font-weight:700">${esc(t("enterQ"))}</p>` +
+			`<p style="margin-top:8px">${esc(t("musicHere"))}</p><button type="button" class="mu" title="${esc(t("musicHere"))}">${ic("music")}${esc(st === "off" ? t("musicOff") : t("st_" + st))}</button>${id !== "my" && Presence.online ? roomPicker(id) : ""}` +
 			(id === "my"
 				? `<button type="button" class="btn main go">${esc(t("enterBtn"))}</button>`
 				: `<button type="button" class="btn main go">${esc(t("enterBtn"))}</button>`);
@@ -10145,13 +10608,14 @@ function openCard(k) {
 }
 function renderPlaces() {
 	const el = $("places"),
+		nu = nextUnlock(),
 		nOpen = ROOMS.filter(isOpen).length;
 	el.innerHTML =
 		`<h3>${esc(t("allPlaces"))} ${ROOMS.length}<small>${esc(t("openLocked", {o: nOpen, l: ROOMS.length - nOpen}))}</small></h3><div class="pg">` +
 		[...ROOMS, "my"]
 			.map(id => {
 				const op = isOpen(id);
-				return `<button type="button" class="${op ? "" : "lock"}" data-k="${id === "my" ? "my" : "m:" + id}">${photo(id)}<b>${id === "my" ? "" : crownOf(id)}${esc(t(id === "my" ? "mapMy" : MAPS[id].name))}</b><small>${id === "my" ? esc(t("mapMySub")) : op ? esc(whoText(who(id))) : "🔒 " + esc(t("leftShort", {left: leftFor(id)}))}</small></button>`;
+				return `<button type="button" class="${op ? "" : "lock"}" data-k="${id === "my" ? "my" : "m:" + id}">${photo(id)}<b>${id === "my" ? "" : crownOf(id)}${esc(t(id === "my" ? "mapMy" : MAPS[id].name))}</b><small>${id === "my" ? esc(t("mapMySub")) : op ? esc(whoText(who(id))) : "🔒 " + esc(nu?.id === id ? t("leftShort", {left: leftFor(id)}) : t("farOff"))}</small></button>`;
 			})
 			.join("") +
 		"</div>";
@@ -10240,11 +10704,10 @@ const musicNext = () => {
 			tm = $("timer"),
 			acts = $("b-start").parentElement;
 		const lay = () => {
-			if (PHONE.matches) {
-				tm.after(sc);
-				hl.append(tmc, acts);
-			} else {
-				tm.before(sc, tmc);
+			tm.after(sc);
+			if (PHONE.matches) hl.append(tmc, acts);
+			else {
+				tm.before(tmc);
 				tm.insertBefore(acts, $("msg"));
 			}
 			Float.later();
@@ -10688,7 +11151,7 @@ function renderCountdown() {
 function timerVis() {
 	updateMenu();
 	const seated = (P.seat >= 0 && !P.city && !P.mine) || (!!P.mine && !!P.homeSit),
-		show = S.phase !== "idle" || (seated && setupOpen);
+		show = S.phase !== "idle" || ((seated || !!P.city) && setupOpen);
 	$("timer").hidden = !show;
 	$("timerHint").hidden = show;
 	{
@@ -10728,8 +11191,10 @@ function renderPanel() {
 			tot = whoTown(),
 			mx = Math.max(...rows.map(r => r[1].r), 1);
 		$("occTitle").textContent = t("townNow");
-		$("occ").textContent = tot.r;
-		$("occsub").textContent = t("occPeople") + (tot.s ? t("occSample", {s: tot.s}) : "");
+		$("occ").textContent = "";
+		$("occsub").textContent =
+			(tot.r ? t("townSub", {r: tot.r, n: rows.filter(r => r[1].r).length}) : t("whoNone")) +
+			(tot.s ? t("occSample", {s: tot.s}) : "");
 		$("zones").innerHTML = rows
 			.map(
 				([id, x]) =>
@@ -10771,7 +11236,7 @@ function renderPanel() {
 				? esc(t("mine")) + (P.solo ? ` <span class="solo">${esc(t("soloTag"))}</span>` : "")
 				: o.kind === "sample"
 					? `${esc(o.name)} ${smpMark()}`
-					: `${esc(o.name)}（${esc(o.kind === "tab" ? (Presence.online ? t("member") : t("tab")) : t("sample"))}）・${esc(o.task || "")}・${esc(o.phase === "focus" ? (o.since ? t("focusFor", {m: Math.max(1, Math.floor((now() - o.since) / 60e3))}) : t("phFocus")) : o.phase === "break" ? t("onBreak") : t("idle"))}${o.solo ? ` <span class="solo">${esc(t("soloTag"))}</span>` : ""}`;
+					: `${esc(o.name)}（${esc(o.kind === "tab" ? t("member") : t("sample"))}）・${esc(o.task || "")}・${esc(o.phase === "focus" ? (o.since ? t("focusFor", {m: Math.max(1, Math.floor((now() - o.since) / 60e3))}) : t("phFocus")) : o.phase === "break" ? t("onBreak") : t("idle"))}${o.solo ? ` <span class="solo">${esc(t("soloTag"))}</span>` : ""}`;
 	}
 	$("b-sit").hidden = !(sel >= 0 && !o && !blocked.has(sel));
 	$("b-auto").hidden = P.seat >= 0;
@@ -10968,12 +11433,11 @@ $("wallet").onclick = () => openStore("shop");
 }
 {
 	const tt = $("toast");
-	tt.addEventListener("pointerenter", () => (toastHold = true));
-	tt.addEventListener("pointerleave", () => (toastHold = false));
-	tt.addEventListener("touchstart", () => (toastHold = true), {passive: true});
-	tt.addEventListener("touchend", () => (toastHold = false));
+	tt.addEventListener("pointerenter", () => (Toast.hold = true));
+	for (const ev of ["pointerleave", "touchend", "touchcancel"])
+		tt.addEventListener(ev, () => (Toast.hold = false));
 }
-/* furniture shop: categories, a featured banner and big item cards with a price button (layout idea from mobile game shops; our own art) */
+/* furniture shop: categories and big item cards with a price button (layout idea from mobile game shops; our own art) */
 const SHOP_CAT = {
 	nature: ["flower", "bush", "tree", "sakura", "cactus", "pond", "fountain"],
 	furn: ["bench", "desk", "sofa", "armchair", "bed", "shelf", "lowtable", "rug", "frame", "crate", "ctable"],
@@ -10994,25 +11458,6 @@ function renderShopGrid() {
 				`<button type="button" data-cat2="${c}" aria-pressed="${shopCat === c}">${esc(t("shopCat_" + c))}</button>`
 		)
 		.join("");
-	const feat = (() => {
-		const ks = Object.keys(CATALOG),
-			d = Math.floor((now() + 9 * 3600e3) / 864e5),
-			out = [];
-		for (let i = 0; out.length < 3 && i < 20; i++) {
-			const k = ks[(d * 7 + i * 11) % ks.length];
-			if (!out.includes(k)) out.push(k);
-		}
-		return out;
-	})(); /* today's picks change every day (no timer, no discount) */
-	$("shopFeat").innerHTML =
-		shopCat === "all"
-			? `<div class="feat"><b>${esc(t("shopFeat"))}</b>${feat
-					.map(k => {
-						const em = CATALOG[k][3];
-						return `<button type="button" class="fi" data-buy="${k}">${thumb(k)}<span>${esc(itemName(k))}<em>${ic("spark", "sp-c cur")}${CATALOG[k][0]}</em></span></button>`;
-					})
-					.join("")}</div>`
-			: "";
 	$("shopGrid").innerHTML = ks
 		.map(k => {
 			const [pr, w, dd, em] = CATALOG[k],
@@ -11043,10 +11488,6 @@ $("shopCats").addEventListener("click", e => {
 		shopCat = b.dataset.cat2;
 		renderShopGrid();
 	}
-});
-$("shopFeat").addEventListener("click", e => {
-	const b = e.target.closest("[data-buy]");
-	if (b) buyItem(b.dataset.buy);
 });
 $("shopAk").addEventListener("click", e => {
 	const b = e.target.closest("[data-st]");
@@ -11106,7 +11547,7 @@ const STAMPS = {
 	s1: "がんばろう！",
 	s2: "おつかれさま",
 	s3: "いっしょにがんばろう",
-	s4: "休けいしよう",
+	s4: "休憩しよう",
 	s5: "ファイト！",
 	s6: "ありがとう",
 	s7: "おはよう",
@@ -11200,7 +11641,11 @@ const Chat = {
 		if (!this.open) return;
 		const head = `<div class="ch-h"><b>${esc(t("ctTitle"))}</b><button type="button" class="x" data-ch="close" aria-label="閉じる">✕</button></div>`;
 		if (!Presence.online) {
-			el.innerHTML = head + `<p class="note">${esc(t("chOffline"))}</p>`;
+			el.innerHTML =
+				head +
+				(Presence.lost
+					? `<p class="note">${esc(t("chOffline"))}</p>${Net.still()}${Net.btn(true)}`
+					: `<p class="note">${esc(t("frLoading"))}</p>`);
 			return;
 		}
 		if (P.chatOff) {
@@ -11306,14 +11751,12 @@ const Speaker = {
 		const id = Music.here(),
 			cur = Music.station(id),
 			A = P.amb || {},
-			amb = ["rain", "cafe", ...Object.keys(A).filter(k => A[k] > 0 && k !== "rain" && k !== "cafe")],
-			place = id === "town" ? t("mapCity") : id === "my" ? t("mapMy") : t(MAPS[id].name);
+			amb = ["rain", "cafe", ...Object.keys(A).filter(k => A[k] > 0 && k !== "rain" && k !== "cafe")];
 		$("spkP").innerHTML =
 			`<div class="ch-h"><b id="spkH">${ic("speaker", "sp-ic")}${esc(t("spkTitle"))}</b><button type="button" class="x" data-sp="close" aria-label="閉じる">✕</button></div>
       ${P.vibeAsked ? "" : `<div class="sp-q"><p class="sp-l">${esc(t("vibeQ"))}</p><div class="sp-st">${VIBES.map(v => `<button type="button" data-vibe="${v}">${esc(t(v === "none" ? "vibe_none" : "mix_" + v))}</button>`).join("")}</div></div>`}
-      <p class="sp-l">${esc(t("spkSong", {p: place}))}</p><div class="sp-st">${Music.ST.map(k => `<button type="button" data-st="${k}" aria-pressed="${k === cur}">${k === cur ? '<i class="eq" aria-hidden="true"><b></b><b></b><b></b></i>' : ""}${esc(k === "off" ? t("musicOff") : t("st_" + k))}</button>`).join("")}</div>
-      <p class="sp-l">${esc(t("spkAmb"))}</p>${amb.map(k => `<label class="mix-r"><span>${esc(t("mix_" + k))}</span><input type="range" min="0" max="100" step="5" value="${Math.round((A[k] || 0) * 100)}" data-amb="${k}" aria-label="${esc(t("mix_" + k))}"></label>`).join("")}
-      <p class="sp-n">${esc(t("spkSkinSoon"))}</p>`;
+      <p class="sp-l">${esc(t("spkSong"))}</p><div class="sp-st">${Music.ST.map(k => `<button type="button" data-st="${k}" aria-pressed="${k === cur}">${k === cur ? '<i class="eq" aria-hidden="true"><b></b><b></b><b></b></i>' : ""}${esc(k === "off" ? t("musicOff") : t("st_" + k))}</button>`).join("")}</div>
+      <p class="sp-l">${esc(t("spkAmb"))}</p>${amb.map(k => `<label class="mix-r"><span>${esc(t("mix_" + k))}</span><input type="range" min="0" max="100" step="5" value="${Math.round((A[k] || 0) * 100)}" data-amb="${k}" aria-label="${esc(t("mix_" + k))}"></label>`).join("")}`;
 	}
 };
 $("b-spk").onclick = () => Speaker.toggle();
@@ -11383,14 +11826,66 @@ $("chatP").addEventListener("submit", async e => {
 	if (await Chat.send("text", v)) i.value = "";
 });
 setTimeout(() => Chat.poll(), 4000);
+/* an invitation: the phone's own share sheet with a sentence and the link; without one both are copied */
+Object.assign(I18N.ja, {
+	invFr: "いっしょに勉強しませんか。Focusfamilyで待っています。",
+	invGr: "グループ「{n}」で、いっしょに勉強しませんか。",
+	invQr: "カメラ用のコードを見せる",
+	invQrHelp: "友だちのスマホのカメラをむけると、招待が開きます。",
+	invQrAria: "招待リンクのコード",
+	invLink: "招待リンク"
+});
+const Invite = {
+	async send(text, url, done) {
+		if (navigator.share)
+			try {
+				await navigator.share({title: "Focusfamily", text, url});
+				return true;
+			} catch (e) {
+				if (e.name === "AbortError") return false;
+			}
+		try {
+			await navigator.clipboard.writeText(text + "\n" + url);
+			msg(done);
+			return true;
+		} catch (e) {
+			/* neither is allowed here: show the link so that it can be copied by hand */
+			const d = $("friends").querySelector(".qrbox");
+			if (d) {
+				d.open = true;
+				d.querySelector("input").select();
+			}
+			return false;
+		}
+	},
+	/* the code is drawn when it is opened for the first time */
+	box: url =>
+		`<details class="qrbox" data-u="${esc(url)}"><summary>${esc(t("invQr"))}</summary><div class="qrpic" aria-busy="true"></div><p>${esc(t("invQrHelp"))}</p><input readonly value="${esc(url)}" aria-label="${esc(t("invLink"))}"></details>`,
+	async draw(d) {
+		const h = d.querySelector(".qrpic");
+		if (h.firstChild) return;
+		const {qrSVG} = await import("./js/qr.js");
+		h.innerHTML = qrSVG(d.dataset.u, t("invQrAria"));
+		h.removeAttribute("aria-busy");
+		d.scrollIntoView({block: "nearest"});
+	}
+};
+document.addEventListener(
+	"toggle",
+	e => e.target.matches?.(".qrbox") && e.target.open && Invite.draw(e.target),
+	true
+);
 const Friends = {
-	handle: "",
+	handle: store.get("handle", ""),
 	invited: 0,
 	list: [],
 	ids: new Set(),
 	ready: false,
-	rpc(n, a) {
-		return Presence.sb.rpc(n, a || {});
+	/* without a connection the answer is "nothing" instead of an error in the middle of a tap */
+	async rpc(n, a) {
+		return Presence.online
+			? Presence.heard(await Presence.sb.rpc(n, a || {}))
+			: {data: null, error: {message: "offline"}};
 	},
 	async init() {
 		if (!Presence.online || this.ready) return;
@@ -11402,6 +11897,7 @@ const Friends = {
 			});
 			if (!data) return;
 			this.handle = data.handle;
+			store.set("handle", this.handle);
 			this.invited = data.invited || 0;
 			this.ready = true;
 			if (this.invited > (P.invitedSeen || 0)) {
@@ -11439,7 +11935,7 @@ const Friends = {
 		Groups.invite();
 	},
 	async refresh() {
-		if (!this.ready) return;
+		if (!this.ready || !Presence.online) return;
 		try {
 			const g = (await this.rpc("take_gifts")).data || [];
 			for (const x of g) {
@@ -11449,7 +11945,8 @@ const Friends = {
 				msg("gift_got", {n: x.name || "@" + x.handle});
 			}
 		} catch (e) {}
-		const {data} = await this.rpc("list_friends");
+		const {data, error} = await this.rpc("list_friends");
+		if (error) return;
 		this.list = data || [];
 		this.ids = new Set(this.list.filter(f => f.state === "friend").map(f => f.user_id));
 		$("frDot").hidden = !this.list.some(f => f.state === "received");
@@ -11462,7 +11959,7 @@ const Friends = {
 	},
 	/* the name and colour chosen in the character card, for friends who already see this student */
 	async hello() {
-		if (!this.ready) return;
+		if (!this.ready || !Presence.online) return;
 		try {
 			await this.rpc("my_profile", {p_name: P.nick, p_color: P.color, p_country: MY_CC});
 			await this.claim();
@@ -11593,12 +12090,21 @@ const Friends = {
 	},
 	render() {
 		const el = $("friends");
+		/* no connection: what friends are for, the own invitation if there is one, and the way back */
+		if (Presence.lost) {
+			el.innerHTML = `<h3>${esc(t("frTitle"))}</h3><p class="frwhy">${esc(t("frBoostHelp"))}</p>${
+				this.handle
+					? `<div class="me"><div class="row"><button type="button" class="sb" data-a="copy">${esc(t("frCopy"))}</button></div>${Invite.box(this.link())}</div>`
+					: ""
+			}<p class="note">${esc(t("frOff"))}</p>${Net.still()}${Net.btn(true)}`;
+			return;
+		}
 		if (this.ready && this.tab === "gr") {
 			el.innerHTML = this.tabs() + Groups.html();
 			return;
 		}
 		if (!this.ready) {
-			el.innerHTML = `<h3>${esc(t("frTitle"))}</h3><p class="note">${esc(t(Presence.online ? "frLoading" : "frOffline"))}</p>`;
+			el.innerHTML = `<h3>${esc(t("frTitle"))}</h3><p class="note">${esc(t("frLoading"))}</p>`;
 			return;
 		}
 		const where = f =>
@@ -11613,11 +12119,12 @@ const Friends = {
 		el.innerHTML =
 			this.tabs() +
 			`<h3>${esc(t("frTitle"))}<small>${esc(t("frCount", {n: fr.length}))}</small></h3>
-      <div class="me"><p>${esc(t("frMyId"))}</p><b>@${esc(this.handle)}</b> <button type="button" class="tiny" data-a="edit">${esc(t("frEdit"))}</button>
-      <div class="row" id="frEditRow" hidden><input id="frNew" maxlength="15" value="${esc(this.handle)}" autocomplete="off"><button type="button" class="sb main" data-a="save">${esc(t("frSave"))}</button></div>
-      <div class="row"><button type="button" class="sb main" data-a="copy">🔗 ${esc(t("frCopy"))}</button><span style="font-size:12px;color:var(--soft)">${esc(t("frInvited", {n: this.invited}))}</span></div>
-      <p>${esc(t("frBoostHelp"))}</p></div>
-      <div class="row"><input id="frQ" placeholder="${esc(t("frSearchPh"))}" maxlength="16" autocomplete="off" autocapitalize="off"><button type="button" class="sb main" data-a="add">${esc(t("frAdd"))}</button></div><p class="fm" id="frMsg"></p>` +
+      <p class="frwhy">${esc(t("frBoostHelp"))}</p>
+      <div class="me"><div class="row"><button type="button" class="sb main" data-a="copy">${esc(t("frCopy"))}</button>${this.invited ? `<span class="n">${esc(t("frInvited", {n: this.invited}))}</span>` : ""}</div>
+      ${Invite.box(this.link())}
+      <p>${esc(t("frMyId"))}</p><b>@${esc(this.handle)}</b> <button type="button" class="tiny" data-a="edit">${esc(t("frEdit"))}</button>
+      <div class="row" id="frEditRow" hidden><input id="frNew" maxlength="15" value="${esc(this.handle)}" autocomplete="off" aria-label="${esc(t("frMyId"))}"><button type="button" class="sb" data-a="save">${esc(t("frSave"))}</button></div></div>
+      <div class="row"><input id="frQ" placeholder="${esc(t("frSearchPh"))}" maxlength="16" autocomplete="off" autocapitalize="off" aria-label="${esc(t("frSearchPh"))}"><button type="button" class="sb" data-a="add">${esc(t("frAdd"))}</button></div><p class="fm" id="frMsg"></p>` +
 			(rec.length
 				? `<h4>${esc(t("frReceived"))}</h4>` +
 					rec
@@ -11714,18 +12221,14 @@ const Friends = {
 			if (r === "ok") {
 				const {data} = await this.rpc("my_profile", {p_name: null, p_color: null, p_country: null});
 				this.handle = data.handle;
+				store.set("handle", this.handle);
 				this.render();
 				msg("fr_saved");
 			} else M.textContent = t("fr_h_" + (r || "invalid"));
 			return;
 		}
 		if (a === "copy") {
-			try {
-				await navigator.clipboard.writeText(this.link());
-				msg("fr_copied");
-			} catch (e) {
-				M.textContent = this.link();
-			}
+			await Invite.send(t("invFr"), this.link(), "fr_copied");
 			return;
 		}
 		if (a === "add") {
@@ -11923,7 +12426,7 @@ const Groups = {
 		return (
 			back +
 			`<h3>${esc(g.name)}<small>${esc(t("grp_" + g.purpose))}・${esc(t(g.is_public ? "grIsPublic" : "grIsPrivate"))}</small></h3>
-      <div class="me"><p>${esc(t("grInviteH"))}</p><b class="gcode">${esc(g.code)}</b> <button type="button" class="sb" data-a="gcopy">${esc(t("grCopy"))}</button><p>${esc(t("grInviteHelp"))}</p></div>
+      <div class="me"><p>${esc(t("grInviteH"))}</p><b class="gcode">${esc(g.code)}</b> <div class="row"><button type="button" class="sb main" data-a="gcopy">${esc(t("grCopy"))}</button></div>${Invite.box(this.link(g.code))}<p>${esc(t("grInviteHelp"))}</p></div>
       <h4>${esc(t("grPlans"))}</h4>${g.plans.length ? g.plans.map(plan).join("") : `<p class="note">${esc(t("grPlansNone"))}</p>`}
       <details class="pl-new"${g.plans.length ? "" : " open"}><summary>${esc(t("grPlanNew"))}</summary><div class="pl-form"><label>${esc(t("plTitle"))}<input id="gpT" maxlength="20" placeholder="${esc(t("plTitlePh"))}"></label>
         <label>${esc(t("plWhen"))}<input id="gpW" type="datetime-local" value="${this.soon()}"></label><label>${esc(t("plMin"))}<select id="gpM">${[25, 50, 60, 90, 120].map(m => `<option value="${m}"${m === 50 ? " selected" : ""}>${m}分</option>`).join("")}</select></label>
@@ -12030,12 +12533,7 @@ const Groups = {
 		}
 		if (!D) return;
 		if (a === "gcopy") {
-			try {
-				await navigator.clipboard.writeText(this.link(D.code));
-				msg("gr_copied");
-			} catch (e) {
-				msg("gr_codeIs", {c: D.code});
-			}
+			await Invite.send(t("invGr", {n: D.name}), this.link(D.code), "gr_copied");
 			return;
 		}
 		if (a === "gpmake") {
@@ -12141,7 +12639,7 @@ Object.assign(I18N.ja, {
 	grCode: "招待コード（6文字）",
 	grCodePh: "例：AB3CD5",
 	grJoin: "グループに入る",
-	grAgeQ: "公開グループは13歳から使えます。生まれた年と月を教えてね。",
+	grAgeQ: "公開グループは13歳から使えます。生まれた年と月を教えてください。",
 	grUnder13: "公開グループは13歳から使えます。招待コードがあれば、友だちのグループには入れます。",
 	grSearch: "グループの名前",
 	grSearchPh: "例：英語",
@@ -12151,7 +12649,7 @@ Object.assign(I18N.ja, {
 	grOpen: "ひらく",
 	grReport: "通報",
 	grReportQ: "このグループを通報しますか？（名前がよくないときなど）",
-	grSafe: "グループには、学校名・住所・SNSのIDを書かないでね。知らない人に会う約束はしないでね。",
+	grSafe: "グループには、学校名・住所・SNSのIDを書かないでください。知らない人に会う約束はしないでください。",
 	grBack: "グループ一覧にもどる",
 	grGoNow: "いまから入る",
 	grLive: "いま勉強中",
@@ -12162,8 +12660,8 @@ Object.assign(I18N.ja, {
 	grIsPublic: "公開",
 	grIsPrivate: "招待のみ",
 	grInviteH: "招待コード",
-	grCopy: "招待リンクをコピー",
-	grInviteHelp: "コードかリンクを友だちに送ると、このグループに入れます（30人まで）。",
+	grCopy: "このグループに招待",
+	grInviteHelp: "6文字のコードかリンクを友だちに送ると、このグループに入れます（30人まで）。",
 	grPlans: "勉強の予定",
 	grPlansNone: "まだ予定はありません。時間と場所を決めて、みんなで勉強しよう",
 	grPlanNew: "予定をつくる",
@@ -12189,16 +12687,15 @@ Object.assign(I18N.ja, {
 	gr_limit: "入れるグループは10こまで（作れるのは3こまで）です",
 	gr_age: "公開グループは13歳から使えます",
 	gr_no: "このグループには入れません",
-	gr_invalid: "名前（20字まで）を入れてね",
+	gr_invalid: "名前（20字まで）を入れてください",
 	gr_ng: "連絡先・URL・きつい言葉は名前に使えません",
 	gr_error: "うまくいきませんでした。少し待ってからもう一度どうぞ",
 	gr_reported: "通報しました。ありがとう",
-	gr_copied: "招待リンクをコピーしました",
-	gr_codeIs: "招待コードは {c} です",
+	gr_copied: "招待の文とリンクをコピーしました",
 	gr_planMade: "予定をつくりました。メンバーに見えます",
 	gr_left: "グループからぬけました",
 	gr_deleted: "グループを消しました",
-	grp_err_invalid: "なにをするか・いつ（30日以内）を入れてね",
+	grp_err_invalid: "なにをするか・いつ（30日以内）を入れてください",
 	grp_err_ng: "連絡先・URL・きつい言葉は使えません",
 	grp_err_limit: "予定は10こまでです",
 	grp_err_no: "このグループのメンバーではありません"
@@ -12388,8 +12885,11 @@ $("m-timer").onclick = () => {
 		return;
 	}
 	if (P.city) {
-		msg("hm_timerTown");
-		$("b-places").click();
+		for (const id of ["places", "drawer", "friends"]) $(id).hidden = true;
+		closeCard();
+		setupOpen = !setupOpen;
+		window.setFold?.(false);
+		renderTimer();
 		return;
 	}
 	quickAfter = false;
@@ -12875,7 +13375,7 @@ Object.assign(I18N.ja, {
 	bMonthNote: "いつでもやめられます",
 	bPremGo: "申し込み内容を見る",
 	bCancelHow: "やめるときは「ストア → プレミアム → 解約する」で、いつでもやめられます。",
-	bAgeQ: "生まれた年と月を教えてね",
+	bAgeQ: "生まれた年と月を教えてください",
 	bAgeWhy: "はじめて買うときだけ聞いています。年齢にあわせて、1か月に使える金額の上限を決めるためです。",
 	bYearOf: "年",
 	bMonthOf: "月",
@@ -12907,7 +13407,7 @@ Object.assign(I18N.ja, {
 	bExp: "ありません",
 	bConfirmH: "申し込み内容の確認",
 	bBack: "もどる",
-	bAskParent: "保護者の人に、買ってもいいか聞いてね。",
+	bAskParent: "保護者の人に、買ってもいいか聞いてください。",
 	bCapLeft: "今月の上限は{c}（あと{l}）です。",
 	bOverCap: "今月はもう上限まで使ったので、この商品は来月まで買えません。",
 	bPayBtn: "申し込む（{y}を払う）・準備中",
@@ -12920,7 +13420,7 @@ Object.assign(I18N.ja, {
 	bLawWhen: "引き渡しの時期",
 	bLawCancel: "返品・解約",
 	bLawEnv: "動作環境",
-	bLawSellerV: "準備中（販売を始める前にのせます）",
+	bLawSellerV: "準備中（販売をはじめる前にのせます）",
 	bLawAddrV: "準備中（請求があれば、すぐにお知らせします）",
 	bLawContactV: "準備中",
 	bLawPriceV: "それぞれの商品のページにのせた金額（税込）",
@@ -13126,7 +13626,8 @@ const Quests = {
 		const st = this.st(),
 			c = this.CH.find(x => x.id === this.view),
 			all = c.qs.every(q => st.qc[c.id + "-" + q.id]),
-			left = c.qs.filter(q => !st.qc[c.id + "-" + q.id]).length;
+			left = c.qs.filter(q => !st.qc[c.id + "-" + q.id]).length,
+			undone = c.qs.filter(q => !this.done(q)).length;
 		const say = st.qb[c.id]
 			? t("qSayDone")
 			: all
@@ -13148,7 +13649,7 @@ const Quests = {
           <span class="qbar"><span class="fill" style="width:${((v / q.goal) * 100).toFixed(0)}%"></span></span></div>`;
 				})
 				.join("") +
-			`<div class="qbonus"><span>${ic("spark", "sp-c cur")} ${esc(t("qBonus"))}：${c.bonus.akari ? ic("spark", "sp-c cur") + c.bonus.akari : ""}${c.bonus.coins ? " " + ic("coin", "co-c cur") + c.bonus.coins : ""}</span>${st.qb[c.id] ? `<span class="done">✓ ${esc(t("qGot"))}</span>` : all ? `<button type="button" data-bonus="1">${esc(t("qClaim"))}</button>` : `<span class="todo">${esc(t("qBonusWhy"))}</span>`}</div>`;
+			`<div class="qbonus"><span>${esc(t(all || st.qb[c.id] ? "qBonus" : undone ? "qBonusWhy" : "qBonusAll", {n: undone}))} ${c.bonus.akari ? ic("spark", "sp-c cur") + c.bonus.akari : ""}${c.bonus.coins ? " " + ic("coin", "co-c cur") + c.bonus.coins : ""}</span>${st.qb[c.id] ? `<span class="done">✓ ${esc(t("qGot"))}</span>` : all ? `<button type="button" data-bonus="1">${esc(t("qClaim"))}</button>` : ""}</div>`;
 	},
 	claim(id) {
 		const c = this.CH.find(x => x.id === this.view),
@@ -13324,14 +13825,17 @@ function showReward(m, gain, sn, note) {
 		if (ask) P.examAsk = (P.examAsk || 0) + 1;
 		saveP();
 	}
+	/* one goal, the one that is nearest: the next building or the next clothes */
+	const skin = nextSkin(),
+		goal = !nu && !skin ? nx : skin && (!nu || skin.ratio * 100 > nu.pct) ? skin.html : nx;
 	el.classList.remove("next");
-	el.innerHTML = `<button type="button" class="x" id="rwX" aria-label="${esc(t("done"))}">✕</button><div class="rglow" aria-hidden="true"><img class="rfx-rays" src="assets/ui/fx/rays.webp" alt=""><img class="rfx-conf" src="assets/ui/fx/confetti.webp" alt=""><img class="rfx-sp" src="assets/ui/fx/sparkles.webp" alt=""></div><p class="rt">${esc(t("rwTitle"))}</p><p class="rm"><b>${m}</b> ${esc(t("rwMin"))}</p>${sn ? `<p class="rs">${esc(sn)}</p>` : ""}${note ? `<p class="rwhy">${esc(note)}</p>` : ""}<p class="rg">${ic("spark", "sp-c cur")} +${gain} <span>${esc(t("akari"))}</span></p>${news}${lastBoost ? `<p class="ru">👥 ${esc(t("frBoost", {n: lastBoost}))}</p>` : ""}${unl}${first ? "" : nx + nextSkinHtml()}<div class="racts"><button type="button" class="btn main" id="rwAgain">${esc(t("rwAgain"))}</button><button type="button" class="btn" id="rwRest">${esc(t(S.phase === "break" ? "rwRest" : "done"))}</button></div>${ask ? `<button type="button" class="rlink" id="rwExam">${esc(t("rwExam"))}</button>` : `<button type="button" class="rlink" id="rwGo">${esc(t("rwGo"))}</button>`}`;
+	el.innerHTML = `<button type="button" class="x" id="rwX" aria-label="${esc(t("done"))}">✕</button><div class="rglow" aria-hidden="true"><img class="rfx-rays" src="assets/ui/fx/rays.webp" alt=""><img class="rfx-conf" src="assets/ui/fx/confetti.webp" alt=""><img class="rfx-sp" src="assets/ui/fx/sparkles.webp" alt=""></div><p class="rt">${esc(t("rwTitle"))}</p><p class="rm"><b>${m}</b> ${esc(t("rwMin"))}</p>${sn ? `<p class="rs">${esc(sn)}</p>` : ""}${note ? `<p class="rwhy">${esc(note)}</p>` : ""}<p class="rg">${ic("spark", "sp-c cur")} +${gain} <span>${esc(t("akari"))}</span></p>${news}${lastBoost ? `<p class="ru">👥 ${esc(t("frBoost", {n: lastBoost}))}</p>` : ""}${unl}${first ? "" : goal}<div class="racts"><button type="button" class="btn main" id="rwAgain">${esc(t("rwAgain"))}</button><button type="button" class="btn" id="rwRest">${esc(t(S.phase === "break" ? "rwRest" : "done"))}</button></div>${ask ? `<button type="button" class="rlink" id="rwExam">${esc(t("rwExam"))}</button>` : `<button type="button" class="rlink" id="rwGo">${esc(t("rwGo"))}</button>`}`;
 	/* the card stays until the student closes it (✕, the second button, Esc) or starts the next session */
 	el.hidden = false;
 	rewardWire(el);
 }
 /* the skin closest to unlocking, as encouragement on the reward card */
-function nextSkinHtml() {
+function nextSkin() {
 	const st = myStats(),
 		stt = {min: totalMin(), sess: st.sess, streak: st.streak};
 	let best = null;
@@ -13339,7 +13843,7 @@ function nextSkinHtml() {
 		const x = AVM.skinStatus(k, stt);
 		if (!x.open && (!best || x.ratio > best.x.ratio)) best = {k, x};
 	}
-	if (!best) return "";
+	if (!best) return null;
 	const x = best.x,
 		left =
 			x.kind === "min"
@@ -13347,7 +13851,10 @@ function nextSkinHtml() {
 				: x.kind === "sess"
 					? t("rwLeftSess", {n: x.need - x.have})
 					: t("rwLeftDays", {n: x.need - x.have});
-	return `<div class="rn"><p>${esc(t("rwNextSkin"))}：${esc(AVM.PRESETS[best.k].name)}<span>${esc(left)}</span></p><div class="ubar"><i style="width:${Math.round(x.ratio * 100)}%"></i></div></div>`;
+	return {
+		ratio: x.ratio,
+		html: `<div class="rn"><p>${esc(t("rwNextSkin"))}：${esc(AVM.PRESETS[best.k].name)}<span>${esc(left)}</span></p><div class="ubar"><i style="width:${Math.round(x.ratio * 100)}%"></i></div></div>`
+	};
 }
 /* (a tap on the card's empty paper used to close it; now only ✕, the second button, Esc or Back do, so it cannot vanish by accident) */
 /* ---------- profile card and the people in this room ---------- */
@@ -13394,7 +13901,7 @@ function renderProf() {
 	const me = p.kind === "me",
 		st = me ? myStats() : {streak: p.streak, hours: p.hours, sess: p.nsess};
 	const dream = (me ? P.dream : p.dream) || "";
-	const badge = me ? t("you") : Presence.online ? t("pfMember") : t("pfTab");
+	const badge = me ? t("you") : t("pfMember");
 	const v = x => (x == null || x === "" ? "—" : esc(String(x)));
 	const real = p.kind === "tab" && Presence.online,
 		h = me ? Friends.handle : real ? Friends.handleOf(p.id) : "";
@@ -13415,7 +13922,7 @@ function renderProf() {
     <div class="box"><p>${esc(t("pfTask"))}</p><div>${v(p.task)}</div></div>
     <div class="box"><p>${esc(t("pfMusic"))}</p><div>${mu && mu !== "off" ? "♪ " + esc(t("st_" + mu)) : esc(t("musicOff"))}</div></div>
     ${me && P.goal ? `<div class="box"><p>${esc(t("ccGoal"))}</p><div>${esc(t("goal_" + P.goal))}</div></div>` : ""}<div class="box dream"><p>${esc(t("pfDream"))}</p><div>${dream ? esc(quote(dream)) : esc(me ? t("pfMyDream") : t("pfNoDream"))}</div></div>
-    <div class="stats"><div><b>${v(st.streak)}</b><span>${esc(t("pfStreak"))}</span></div><div><b>${v(st.hours)}${st.hours != null ? esc(t("unitH")) : ""}</b><span>${esc(t("pfHours"))}</span></div><div><b>${v(st.sess)}</b><span>${esc(t("pfSess"))}</span></div></div>${acts}`;
+    <div class="stats"><div><b>${v(st.streak)}</b><span>${esc(t("pfStreak"))}</span></div><div><b>${v(st.hours)}${st.hours != null ? esc(t("unitH")) : ""}</b><span>${esc(t("pfHours"))}</span></div><div><b>${v(st.sess)}</b><span>${esc(t("pfSess"))}</span></div></div>${me && P.nickAuto ? `<p class="pnote">${esc(t("pfAuto"))}</p><div class="pacts"><button type="button" class="sb2" data-pa="name">${esc(t("pfName"))}</button></div>` : ""}${acts}`;
 	el.hidden = false;
 }
 $("prof").addEventListener("click", async e => {
@@ -13429,7 +13936,11 @@ $("prof").addEventListener("click", async e => {
 	if (!b) return;
 	b.disabled = true;
 	if (b.dataset.pa === "add") await Friends.request(b.dataset.h);
-	else await Friends.gift(b.dataset.u);
+	else if (b.dataset.pa === "name") {
+		b.disabled = false;
+		openCC();
+		return;
+	} else await Friends.gift(b.dataset.u);
 	renderProf();
 });
 function renderPeople() {
@@ -13752,6 +14263,7 @@ async function goPlace(k) {
 	}
 	if (P.homeSit && k !== "my") homeSit(false);
 	switching = true;
+	setupOpen = false;
 	try {
 		P.city = k === "city";
 		P.mine = k === "my";
@@ -13847,7 +14359,8 @@ async function switchMap(id) {
 
 /* ================= 3D library (render on demand: no frame loop) ================= */
 const Map3D = {};
-if (location.search.includes("ff-test")) window.__ff = {Map3D, select: i => select(i)};
+if (location.search.includes("ff-test"))
+	window.__ff = {Map3D, select: i => select(i), msg: (k, v) => msg(k, v)};
 async function build3D() {
 	buildReady = false;
 	let THREE, OrbitControls;
@@ -16211,7 +16724,9 @@ async function build3D() {
 		{
 			const cb = $("b-cam");
 			cb.hidden = !eyeOn;
-			if (eyeOn) cb.innerHTML = ic("camera") + esc(t("cam_" + cam));
+			if (eyeOn)
+				cb.innerHTML =
+					ic("camera") + `<span>${esc(t("camBtn"))}<small>${esc(t("cam_" + cam))}</small></span>`;
 		}
 		request();
 	};
@@ -21506,7 +22021,7 @@ $("tpls").onclick = e => {
 	if (!b) return;
 	const n = addTpl(b.dataset.tpl);
 	$("bkmsg").textContent = "";
-	$("sjName").placeholder = t("sjAdded", {n});
+	msg("sjAdded", {n});
 };
 $("lang").onchange = e => {
 	P.lang = e.target.value;
@@ -21520,6 +22035,7 @@ $("lang").onchange = e => {
 };
 $("nick").oninput = e => {
 	P.nick = e.target.value.trim().slice(0, 12);
+	P.nickAuto = false;
 	saveP();
 	Presence.push();
 	changed();
@@ -21568,7 +22084,15 @@ async function guardText(key) {
 	} else Presence.profile?.();
 	msg("txNg");
 }
-$("nick").addEventListener("change", () => guardText("nick"));
+$("nick").addEventListener("change", () => {
+	if (!P.nick) {
+		P.nick = $("nick").value = autoName();
+		P.nickAuto = true;
+		saveP();
+		changed();
+	}
+	guardText("nick");
+});
 $("dream").addEventListener("change", () => guardText("dream"));
 const MIX = ["rain", "cafe", "fire", "waves", "birds"];
 function renderMix() {
@@ -22196,11 +22720,12 @@ function renderStory() {
 	$("spriteBar").style.width =
 		(nx ? Math.min(100, ((m - STAGES[st][0]) / (nx[0] - STAGES[st][0])) * 100) : 100) + "%";
 	$("spriteCat").textContent = st >= 3 ? t("stCol", {c: t(CATS[domCat()][0])}) : t("stColLater");
+	const next = CHAPTERS.findIndex(([need]) => m < need);
 	$("chapters").innerHTML = CHAPTERS.map(([need, key], i) => {
 		const n = i + 1,
 			open = m >= need,
 			has = !!BOOK[n];
-		return `<li class="${open ? "" : "lock"}"><span class="cn">${esc(t("chNo", {n}))}</span><span class="ct">${esc(open ? t(key) : t("chLocked"))}<small>${esc(open ? (has ? (P.read?.[n] ? t("chRead") : t("chNew")) : t("chSoon")) : t("chLeft", {left: hm(need - m)}))}</small></span>${open && has ? `<button type="button" class="btn${P.read?.[n] ? "" : " main"}" data-ch="${n}">${esc(t("chOpen"))}</button>` : ""}</li>`;
+		return `<li class="${open ? "" : "lock"}"><span class="cn">${esc(t("chNo", {n}))}</span><span class="ct">${esc(open ? t(key) : t("chLocked"))}<small>${esc(open ? (has ? (P.read?.[n] ? t("chRead") : t("chNew")) : t("chSoon")) : i === next ? t("chLeft", {left: hm(need - m)}) : t("farOff"))}</small>${i === next ? `<span class="ubar"><i style="width:${Math.round((100 * (m - (CHAPTERS[i - 1]?.[0] || 0))) / (need - (CHAPTERS[i - 1]?.[0] || 0)))}%"></i></span>` : ""}</span>${open && has ? `<button type="button" class="btn${P.read?.[n] ? "" : " main"}" data-ch="${n}">${esc(t("chOpen"))}</button>` : ""}</li>`;
 	}).join("");
 }
 $("chapters").onclick = e => {
@@ -22355,7 +22880,7 @@ const Coach = {
 					: "coachOther";
 		}
 		if (!$("places").hidden) return "coachPick";
-		if (P.city) return "coachTown";
+		if (P.city) return setupOpen ? "coachStart" : "coachTown";
 		if (P.mine ? !P.homeSit : P.seat < 0) return P.mine ? null : "coachSit";
 		return setupOpen ? "coachStart" : "coachSet";
 	},
@@ -22499,6 +23024,7 @@ const Hint = {
 		saveP();
 		$("hint").textContent = t(k + "Hint", {tap: tapWord()});
 		$("hint").hidden = false;
+		Slot.put($("hint"));
 		this.tm = setTimeout(() => this.hide(), 6000);
 	},
 	hide() {
@@ -22808,7 +23334,7 @@ $("ccGoal").addEventListener("click", e => {
 });
 Object.assign(I18N.ja, {
 	ccLater: "あとで決める",
-	ccWhat: "みんなが勉強している町です。席にすわって、いっしょに集中しましょう。",
+	ccWhat: "みんなが勉強している町です。席に座って、いっしょに集中しましょう。",
 	ccWaitF: "@{h} さんが待っています",
 	ccWaitG: "グループの友だちが待っています",
 	ccNamePh: "例：しろくま"
@@ -22821,6 +23347,12 @@ const autoName = () => {
 		one(["みかん", "しろくま", "ぽてと", "すずめ", "そらまめ", "もち", "ゆず", "ねこ"])
 	);
 };
+/* nobody is without a name: whoever left it empty earlier gets a friendly one, too */
+if (P.avatar && !P.nick) {
+	P.nick = autoName();
+	P.nickAuto = true;
+	saveP();
+}
 let ccGoal0 = "";
 function openCC(after) {
 	const first = !P.avatar,

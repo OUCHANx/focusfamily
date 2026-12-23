@@ -11,7 +11,7 @@ No motto under the name, no desk lamps and no floor lamps in the study rooms: th
 All UI is cream paper with brown ink over the night-town 3D, built token → component → block → screen (see research_notes/ui/focustown-tobimori-ui.md and the BONO video notes):
 - Surfaces `--panel`/`--card` cream, text `--ink` dark brown (never black), rims `--edge` brown 2–2.5px, a solid `--ledge` under every raised thing (buttons press down 3px).
 - One primary per view: orange `--lamp` with a dark-orange ledge; everything else is a cream button with a brown rim.
-- Bottom bar is a rounded paper tray; 3D name tags are small paper labels; toasts and the coach are speech bubbles.
+- Bottom bar is a rounded paper tray; 3D name tags are small paper labels; toasts, hints and the coach are the same speech bubble; one message at a time, and while a session runs only messages about it.
 - The 3D world keeps its night sky (`--sky`); only the UI is paper.
 
 ## Colour (CSS variables in :root)

@@ -1,36 +1,41 @@
 /* All checks with one command. GitHub runs the same two commands for every pull request (.github/workflows/check.yml).
      node ci.mjs fast            everything that needs no browser, about half a minute
-     node ci.mjs screens         the real screens in the installed Chrome (CHROME=/path for another one), about 15 minutes
-     node ci.mjs fast words db   only the named checks
+     node ci.mjs screens         the real screens in the installed Chrome (CHROME=/path for another one), about 20 minutes
+     node ci.mjs fast words db   only the named checks (GitHub runs the screens in two halves at the same time: first all full, and timer1 timer2 timer3)
    One line per check. When one fails: the end of what it said, and what that means, in Japanese for the person who presses Merge.
    On GitHub the table also goes to the summary of the run ($GITHUB_STEP_SUMMARY). Exit 1 when something is red.
    A check that uses a browser gets a second try: a machine that is busy for a moment is not a fault of the app. The table says so.
-   After 25 minutes everything stops, so that the table is written before GitHub's own limit (30 minutes) ends the run. */
+   A check that cannot look because another one is red (or that ends with exit 3) is not called wrong: it says "not looked at yet".
+   The clock (LIMIT) stops everything a little before GitHub's own limit in check.yml, so that the table is always written. */
 import fs from "fs";
 import path from "path";
 import {spawn} from "child_process";
 import {fileURLToPath} from "url";
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 
-/* id, name in the table, what to run, what a red one means for a student; min = minutes it may take */
+/* minutes for the whole run; check.yml gives each job a few more */
+const LIMIT = {fast: 8, screens: 25};
+/* id, name in the table, what to run, what a red one means for a student (or a function of what the check said);
+   min = minutes it may take, needs = the check that must be green before this one can say anything */
 const CHECKS = {
 	fast: [
 		["syntax", "プログラムの書きまちがい", ["syntax.mjs"], "このまま公開すると、アプリがひらかなくなります。"],
-		["layout", "ファイルの整とんと、安全の印", ["fmt.mjs", "--check"], "安全の印（しるし）が古いままです。このまま公開すると、画面は出てもボタンが動かなくなることがあります。"],
-		["words", "画面の言葉", ["dictcheck.mjs"], "画面に、英語や意味のわからない文字が出るところがあります。"],
-		["parts", "絵・ファイル・ボタンのつながり", ["refcheck.mjs"], "絵が出なかったり、押しても動かないボタンがあったりします。"],
+		["layout", "ファイルの整とんと、安全の印", ["fmt.mjs", "--check"], out => (/address is old|Error/.test(out) ? "安全の印（しるし）が古いままです。このまま公開すると、画面は出てもボタンが動かなくなることがあります。" : "生徒には影響ありません。プログラムの行のならべ方だけの問題です。"), {needs: "syntax"}],
+		["words", "画面の言葉", ["dictcheck.mjs"], "画面のどこかに、英語、意味のわからない文字、前とちがう言葉のどれかが出ることがあります。", {needs: "syntax"}],
+		["parts", "絵・ファイル・ボタンのつながり", ["refcheck.mjs"], "絵が出なかったり、押しても動かないボタンがあったりすることがあります。", {needs: "syntax"}],
 		["pages", "説明のページ（使い方・保護者・ルールなど）", ["pages.mjs", "--check"], "説明のページの中身が、アプリと合っていません。"],
 		["docs", "作業のための説明書", ["docstest.mjs"], "生徒には影響ありません。次に直す人のための説明が古くなっています。"],
 		["publish", "公開するファイルの一覧", ["publish.mjs"], "公開してよいか決まっていないファイルがあります。"],
-		["version", "版の番号", ["release.mjs", "--check"], "開いたままのアプリに、新しい版のお知らせが正しく出ません。"],
+		["version", "版の番号", ["release.mjs", "--check", "number"], "開いたままのアプリに、新しい版のお知らせが正しく出ません。"],
 		["vendor", "ほかの人が作った部品", ["vendor.mjs", "check"], "部品が、たしかめた物とちがいます。3Dの町が動かなかったり、安全でなかったりするおそれがあります。"],
-		["seats", "席の数と場所", ["seatcheck.mjs"], "アプリとデータベースで席がずれています。2人が同じ席に座ってしまうことがあります。"],
+		["seats", "席の数と場所", ["seatcheck.mjs"], "アプリとデータベースで席がずれています。2人が同じ席に座ってしまうことがあります。", {needs: "syntax"}],
 		["db", "データベース（友だち・チャット・安全のきまり）", ["sql-test.mjs"], "友だち・チャット・席・安全のきまりのどれかが、正しく働きません。"],
 		["weight", "絵と3Dの重さ", ["budget.mjs", "files"], "読みこみが重くなりすぎます。スマホでひらくのがおそくなります。"]
 	],
 	screens: [
 		["first", "はじめて来た人が、勉強をはじめるまで", ["firstvisit.mjs"], "はじめて来た生徒が、とちゅうで先に進めなくなります。", {min: 10}],
 		["all", "全部の画面（スマホとパソコン）", ["check.mjs"], "ひらかない画面、英語、名前のないボタンのどれかがあります。", {min: 10}],
+		["full", "きれいな画質の3D（町・図書館・カフェ）", ["hqtest.mjs"], "多くの生徒の画面で、3Dの町や部屋が出なくなることがあります。", {min: 6}],
 		["timer1", "タイマー1（はじめる・おわる・席を立つ）", ["sessiontest.mjs"], "タイマーをはじめたり、おわったりするところが正しく動きません。", {min: 8, env: {ONLY: "a,b,c,d,e,f,g"}}],
 		["timer2", "タイマー2（終わりの音・休けい・本番タイマー）", ["sessiontest.mjs"], "終わりの音、一時停止、本番タイマーのどれかが正しく動きません。勉強した時間が正しく残らないことがあります。", {min: 8, env: {ONLY: "h,i,j,k,l"}}],
 		["timer3", "タイマー3（とじたあと・小さい画面）", ["sessiontest.mjs"], "アプリをとじてもどったときや、小さいスマホで、タイマーが正しく動きません。", {min: 8, env: {ONLY: "m,n,o,p,q"}}]
@@ -45,8 +50,13 @@ if (!list?.length) {
 }
 /* LIGHT: the 3D in its light quality, for machines without a graphics chip */
 const env = {LIGHT: "1", ...process.env},
-	END = Date.now() + 25 * 60e3,
-	left = () => Math.max(0.1, (END - Date.now()) / 60e3);
+	END = Date.now() + LIMIT[what] * 60e3,
+	left = () => Math.max(0.1, (END - Date.now()) / 60e3),
+	/* a run on main looks at what the students already have */
+	live = process.env.GITHUB_REF === "refs/heads/main",
+	title = what === "fast" ? "すばやい検査" : list.every(c => c[0].startsWith("timer")) ? "タイマーの検査" : "画面の検査";
+/* what the person who presses Merge does now */
+const todo = say => (live ? `**この変更は、もう公開されています。** すぐに Claude に「main の${say}」と伝えて、このページの住所を貼ってください。` : `**Merge（マージ）は押さないでください。** Claude に「${say}」と伝えて、このページの住所を貼ってください。いま公開されているアプリは、そのままなので大丈夫です。`);
 /* the installed Chrome */
 if (what === "screens" && !env.CHROME) {
 	env.CHROME = ["/usr/bin/google-chrome", "/usr/bin/google-chrome-stable", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/chromium"].find(f => fs.existsSync(f));
@@ -71,7 +81,7 @@ if (what === "screens") {
 		}
 	if (fault) {
 		console.log(`だめ    検査に使う Chrome が動きません（アプリのまちがいではありません）\n${fault}`);
-		summary("## 画面の検査：🔴 はじめられませんでした\n\n検査に使う Chrome が動きませんでした。アプリのまちがいではありませんが、画面はまだ確かめられていません。\n\n**Merge（マージ）は押さないでください。** Claude に「画面の検査がはじまりません」と伝えて、このページの住所を貼ってください。");
+		summary(`## ${title}：🔴 はじめられませんでした\n\n検査に使う Chrome が動きませんでした。アプリのまちがいではありませんが、画面はまだ確かめられていません。\n\n${todo(title + "がはじまりません")}`);
 		process.exit(1);
 	}
 }
@@ -98,7 +108,7 @@ function run([file, ...args], more, min) {
 			clearTimeout(timer);
 			stop();
 			current = null;
-			done({ok: code === 0, late, out: out + (late ? `\nstopped after ${most.toFixed(1)} minutes` : "")});
+			done({ok: code === 0, blind: code === 3, late, out: out + (late ? `\nstopped after ${most.toFixed(1)} minutes` : "")});
 		});
 	});
 }
@@ -111,9 +121,9 @@ for (const s of ["SIGINT", "SIGTERM"])
 
 /* the lines that name the fault; without such lines the end of the output */
 function told(out) {
-	/* without what Chrome itself writes */
-	const lines = out.trimEnd().split("\n").filter(l => !/\[pid=\d+\]\[err\]/.test(l)),
-		hit = lines.filter(l => /^\s*(WRONG|FAIL|OVER|ERROR)\b|\b(ERR|EN|NONAME) |^\s*static: |Error:|not in the project layout|stopped after|run: node/.test(l));
+	/* without what Chrome itself writes, and without the packed lines of a library */
+	const lines = out.trimEnd().split("\n").filter(l => !/\[pid=\d+\]\[err\]/.test(l) && l.length < 2000),
+		hit = lines.filter(l => /^\s*(WRONG|FAIL|OVER|ERROR|could not look)\b|\b(ERR|EN|NONAME) |^\s*static: |Error:|not in the project layout|address is old|stopped after|run: node/.test(l));
 	return (hit.length ? hit : lines).slice(-30).map(l => l.slice(0, 400));
 }
 const rows = [],
@@ -122,7 +132,16 @@ function summary(text) {
 	if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, text + "\n");
 }
 for (const [id, name, cmd, means, o = {}] of list) {
-	const t0 = Date.now();
+	const t0 = Date.now(),
+		first = rows.find(r => r.id === o.needs && !r.ok),
+		later = why => {
+			rows.push({id, name, means: "赤いところを直したあとで調べます", skip: true});
+			console.log(`まだ    ${name}\n  ${why}`);
+		};
+	if (first) {
+		later(`waits for: ${first.id}`);
+		continue;
+	}
 	let r = await run(cmd, o.env, o.min || 3),
 		again = false;
 	if (!r.ok && what === "screens" && left() > 5) {
@@ -130,23 +149,28 @@ for (const [id, name, cmd, means, o = {}] of list) {
 		again = true;
 		r = await run(cmd, o.env, o.min || 3);
 	}
+	if (r.blind) {
+		later(told(r.out).join("\n  "));
+		continue;
+	}
 	/* stopped by the clock and nothing wrong until then: not known, which is not the same as wrong */
 	const open = !r.ok && r.late && !told(r.out).some(l => /^\s*(WRONG|FAIL|OVER)/.test(l)),
-		say = open ? "時間が足りず、たしかめられませんでした。アプリのまちがいとはかぎりません。" : means;
+		say = open ? "時間が足りず、たしかめられませんでした。アプリのまちがいとはかぎりません。" : typeof means === "function" ? means(r.out) : means;
 	rows.push({id, name, means: say, ok: r.ok, again, open});
 	console.log(`${r.ok ? "合格    " : open ? "時間切れ" : "だめ    "}${name}  ${time(Date.now() - t0)}${r.ok && again ? "（2回目で合格）" : ""}`);
 	if (!r.ok) console.log(`  意味: ${say}\n  command: ${Object.entries(o.env || {}).map(([k, v]) => `${k}=${v} `).join("")}node tools/${cmd.join(" ")}\n${told(r.out).map(l => "    " + l).join("\n")}`);
 }
-const red = rows.filter(r => !r.ok),
-	/* a run on main looks at what the students already have */
-	live = process.env.GITHUB_EVENT_NAME === "push",
-	title = what === "fast" ? "すばやい検査" : "画面の検査";
-console.log(red.length ? `\n${red.length}こ だめでした: ${red.map(r => r.name).join("、")}\nMerge は押さずに、Claude に「検査が赤いです」と伝えてください。` : `\n${rows.length}こ 全部合格`);
+const red = rows.filter(r => !r.ok && !r.skip),
+	/* never "all green" when something was not looked at */
+	skip = rows.filter(r => r.skip),
+	ok = !red.length && !skip.length;
+console.log(ok ? `\n${rows.length}こ 全部合格` : `\n${red.length}こ だめでした: ${red.map(r => r.name).join("、")}${skip.length ? `（ほかに ${skip.length}こ、まだ見ていません）` : ""}\n${todo("検査が赤いです").replaceAll("**", "")}`);
 summary(
-	`## ${title}：${red.length ? (red.every(r => r.open) ? `🟡 ${red.length}こ たしかめられませんでした` : `🔴 ${red.length}こ だめでした`) : "🟢 全部合格"}\n\n` +
-		(red.length ? (live ? "**この変更は、もう公開されています。** すぐに Claude に「main の検査が赤いです」と伝えて、このページの住所を貼ってください。" : "**Merge（マージ）は押さないでください。** Claude に「検査が赤いです」と伝えて、このページの住所を貼ってください。いま公開されているアプリは、そのままなので大丈夫です。") + "\n\n" : "この検査では、問題は見つかりませんでした。\n\n") +
+	`## ${title}：${!ok ? (red.every(r => r.open) ? `🟡 ${red.length + skip.length}こ たしかめられませんでした` : `🔴 ${red.length}こ だめでした`) : "🟢 全部合格"}\n\n` +
+		(ok ? "この検査では、問題は見つかりませんでした。" : todo("検査が赤いです")) + "\n\n" +
 		`| 結果 | 調べたこと | 生徒にとっての意味 |\n|---|---|---|\n` +
-		rows.map(r => `| ${r.ok ? "🟢 合格" : r.open ? "🟡 時間切れ" : "🔴 だめ"} | ${r.name} | ${r.ok ? (r.again ? "問題ありません（2回目で合格）" : "問題ありません") : r.means} |`).join("\n") +
-		"\n"
+		rows.map(r => `| ${r.ok ? "🟢 合格" : r.skip ? "⚪ まだ見ていません" : r.open ? "🟡 時間切れ" : "🔴 だめ"} | ${r.name} | ${r.ok ? (r.again ? "問題ありません（2回目で合格）" : "問題ありません") : r.means} |`).join("\n") +
+		"\n" +
+		(rows.some(r => /^(all|full)$/.test(r.id)) ? "\nボタンや言葉は、軽い画質で見ています。きれいな画質で見るのは、町・図書館・カフェの3つです。\n" : "")
 );
-process.exit(red.length ? 1 : 0);
+process.exit(ok ? 0 : 1);

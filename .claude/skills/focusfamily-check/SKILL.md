@@ -12,9 +12,9 @@ Run these in order. Fix what they find, then run them again. Only open a PR when
 cd tools && npm ci && node fmt.mjs && node ci.mjs fast
 ```
 - `fmt.mjs` re-prints `index.html` and `admin.html` (one statement per line) and writes the fingerprints and the policy line; it stops without writing if anything but white space would change.
-- `ci.mjs fast` (under a minute, no browser): syntax, layout, `dictcheck.mjs` (keys written twice, missing keys, families of keys, English), `refcheck.mjs` (every file, id and icon that is named exists), pages, documents, files of the site, version, vendor, seats, database, sizes. `node ci.mjs fast words db` runs single ones.
+- `ci.mjs fast` (under a minute, no browser): syntax, layout, `dictcheck.mjs` (keys written twice, missing keys, families of keys, English in the dictionary, the page and the programs), `refcheck.mjs` (every file, id, icon and name that is used exists), pages, documents, files of the site, version, vendor, seats, database, sizes. `node ci.mjs fast words db` runs single ones.
 - A new way to put a key or a file name together at run time needs one line in the table at the top of `dictcheck.mjs` or `refcheck.mjs`; the message says which. Latin words that a Japanese text may contain stand in `japanese.mjs`, for all checks.
-- `node ci.mjs screens` (about 10 minutes): first visit, all screens (part 2) and the timer in the installed Chrome.
+- `node ci.mjs screens` (about 20 minutes; GitHub runs it in two halves at the same time): first visit, all screens (part 2), the 3D in full quality (`hqtest.mjs`) and the timer in the installed Chrome. Everything but `hqtest.mjs` runs in the light 3D quality.
 - GitHub runs both commands for every pull request (`.github/workflows/check.yml`) and writes the result in Japanese on the page of the run. Red = fix it before the person merges. A new check goes into the table in `ci.mjs`, with a sentence that says what a red one means for a student.
 
 ## 2. Screens, Japanese-only and accessibility
@@ -22,9 +22,9 @@ cd tools && npm ci && node fmt.mjs && node ci.mjs fast
 cd tools && node check.mjs
 ```
 - Serves the repo locally with the live database switched off (config.js is replaced), opens it in the installed Google Chrome (`CHROME=/path` for another Chromium), with an English browser locale on purpose, and walks 23 screens on a PC (1280×800) and a phone (390×844): town, places, building card, friends, quests, store/closet/premium, calendar, entering a room, timer setup, focusing, reward, floor plan, profile, My Home, home desk, character creator, records, exam, story, settings.
-- Exit 1 on: visible English (only "Focusfamily" is allowed), English `aria-label`s, English text drawn on 3D signs (`fillText`), buttons with no name, JavaScript errors. Warns on buttons under 32 px.
+- Exit 1 on: visible English (only "Focusfamily" is allowed), English `aria-label`s, English text drawn on 3D signs (`fillText`), buttons with no name, JavaScript errors, a button of the walk that is gone, a screen that does not open (`see.mjs` says what must be seen after each step). Warns on buttons under 32 px.
 - Then **look at the screenshots**: open `tools/shots/index.html` or read the PNGs. Check especially the phone ones for overlapping panels, text under buttons, and things covered by the right-hand menu. Send the person the screenshots that changed.
-- When you add a new screen or panel, add a step for it in `check.mjs`.
+- When you add a new screen or panel, add a step for it in `check.mjs` and what must be seen in `see.mjs`.
 
 ## 2a. UI audit (any change people see)
 - `node tools/audit.mjs`: 14 screens × 8 widths (320–1920). Every count must stay at 0: overflow, contrast (incl. text < 12px), tap targets (44px on touch), unnamed, unlabeled, offscreen, covered, console errors. Details: the `ui-audit` skill.

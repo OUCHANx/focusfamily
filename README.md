@@ -41,9 +41,10 @@ cd tools && npm ci
 node fmt.mjs          # index.html と admin.html の形をそろえる
 node pages.mjs        # 説明ページ、robots.txt、sitemap.xml を作り直す
 node ci.mjs fast      # すばやい検査（言葉、ファイル、データベース、重さなど。1分くらい）
-node ci.mjs screens   # 画面の検査（Chrome で、スマホとパソコンの画面。10分くらい）
+node ci.mjs screens   # 画面とタイマーの検査（Chrome で、スマホとパソコンの画面。20分くらい）
 ```
-`main` への変更（プルリクエスト）を出すと、GitHub が同じ検査を自動でします（`.github/workflows/check.yml`）。🔴 のときは Merge を押さずに、Claude に伝えてください。
+`main` への変更（プルリクエスト）を出すと、GitHub が同じ検査を自動でします（`.github/workflows/check.yml`）。GitHub では2つに分けて同時にするので、15分くらいで終わります。🔴 のときは Merge を押さずに、Claude に伝えてください。
+**知らない人から来たプルリクエストは、🟢 でも Merge しないでください。** 検査のしかたそのものも、その人が書きかえられるからです。先に Claude に見てもらいます。
 
 画面を確かめる手順は `.claude/skills/focusfamily-check/SKILL.md` にあります。説明ページを直すときは、`about/` などの中ではなく `tools/pages/` の文を直します。
 

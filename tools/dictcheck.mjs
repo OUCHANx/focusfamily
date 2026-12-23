@@ -133,6 +133,9 @@ function follow(expr, first) {
 			else if (typeof o === "function") for (const k of o()) use(k, at(expr));
 		} else if (!mine.some(m => p.startsWith(m.split("*")[0]))) wrong(`${at(expr)}: keys "${p}" are put together at run time: add the family to FAMILIES in tools/dictcheck.mjs`);
 	}
+	/* "ch_" + (r || "error"): what is written out is certain, whatever the table says */
+	const last = expr.type === "BinaryExpression" && expr.left.type === "StringLiteral" && (expr.right.expression || expr.right);
+	if (last && last.type === "LogicalExpression" && last.right.type === "StringLiteral") use(expr.left.value + last.right.value, at(expr));
 	/* beside a family its table decides, not the guesses about its unknown part */
 	for (const x of found) if (x.text !== undefined && !never.has(x.text) && (dict.ja.has(x.text) || !mine.some(m => x.text.startsWith(m.split("*")[0])))) use(x.text, at(expr));
 }

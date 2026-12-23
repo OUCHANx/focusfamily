@@ -1,6 +1,7 @@
 # The machine checks every change before it can go to the students.
 #   すばやい検査   node tools/ci.mjs fast      words, files, database, sizes (about 1 minute)
-#   画面の検査     node tools/ci.mjs screens   the real screens in Chrome, phone and PC (about 15 minutes)
+#   画面の検査     node tools/ci.mjs screens first all full            the real screens in Chrome, phone and PC, and the 3D in full quality
+#   タイマーの検査 node tools/ci.mjs screens timer1 timer2 timer3      the timer, from the start to the reward (10 to 15 minutes each, at the same time)
 # The result stands on the page of the run as a table in simple Japanese (tools/ci.mjs writes it).
 #
 # Rules for this file:
@@ -39,9 +40,11 @@ jobs:
       matrix:
         include:
           - {what: fast, title: すばやい検査, minutes: 10}
-          - {what: screens, title: 画面の検査, minutes: 30}
+          - {what: screens first all full, title: 画面の検査, minutes: 30}
+          - {what: screens timer1 timer2 timer3, title: タイマーの検査, minutes: 30}
     env:
       WHAT: ${{ matrix.what }}
+      TITLE: ${{ matrix.title }}
       GIT_TERMINAL_PROMPT: "0"
     steps:
       - name: この変更のファイルを読む
@@ -63,15 +66,20 @@ jobs:
 
       - name: 検査する
         id: checks
-        run: node tools/ci.mjs "$WHAT"
+        # without quotation marks: the words of WHAT (from the list above) are single arguments
+        run: node tools/ci.mjs $WHAT
 
       - name: 準備ができなかったとき
         if: failure() && steps.checks.outcome == 'skipped'
         run: |
           {
-            echo "## 🔴 検査をはじめられませんでした"
+            echo "## $TITLE：🔴 はじめられませんでした"
             echo
             echo "検査の道具の準備ができませんでした。アプリがこわれているとはかぎりませんが、まだ確かめられていません。"
             echo
-            echo "**Merge（マージ）は押さないでください。** Claude に「検査がはじまりません」と伝えて、このページの住所を貼ってください。"
+            if [ "$GITHUB_REF" = refs/heads/main ]; then
+              echo "**この変更は、もう公開されています。** すぐに Claude に「main の検査がはじまりません」と伝えて、このページの住所を貼ってください。"
+            else
+              echo "**Merge（マージ）は押さないでください。** Claude に「検査がはじまりません」と伝えて、このページの住所を貼ってください。いま公開されているアプリは、そのままなので大丈夫です。"
+            fi
           } >> "$GITHUB_STEP_SUMMARY"

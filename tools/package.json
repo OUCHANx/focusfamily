@@ -6,7 +6,8 @@
   "scripts": {
     "check": "node check.mjs",
     "fmt": "node fmt.mjs",
-    "sql": "node sql-test.mjs",
+    "sql": "node sql-test.mjs && node seatcheck.mjs",
+    "seats": "node seatcheck.mjs",
     "mock": "node mock-supabase.mjs"
   },
   "dependencies": {

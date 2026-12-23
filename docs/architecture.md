@@ -37,7 +37,7 @@ Search for the landmark; line numbers move every day. In this order from top to 
 | `const Tabs = {` | two tabs: only one of them runs the timer |
 | `/* exam mode: real order` | 共通テスト (`examBlocks`) and own timetables (`OWN_DEF`); the exam pages for search engines read their times from here |
 | `/* ================= words of despair` | `CARE`, `careTalk`, `plain`: such words are never sent; `careStop` for a field |
-| `/* ================= presence:` | who sits where: `Presence`, over Supabase or between tabs; the card for no connection |
+| `/* ================= the live room:` | who sits where, chat, gifts, head counts: `Presence` (what the student does happens here at once, one background call `tick` tells the server; `New` = with schema12.sql, `Old` = before, between tabs without config.js), `Net` (chip and card for no connection) |
 | `/* ================= room panel` | seat, places, building card, drawer, which panel gives way to which |
 | `/* ---------- music:` | `Ambient`: tunes and rain made in the browser |
 | `/* ---------- My City:` | points (あかり, `MC`), furniture shop and inventory of My Home |

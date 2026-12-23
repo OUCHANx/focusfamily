@@ -91,7 +91,7 @@ async b(){
 },
 async c(){
   const F=fixture('today'),c=await ctxOf(F),p=await page(c,'#prefs');
-  const card=await text(p,'#v-prefs .card:last-child');ok('c: no code on the settings page',!/[{}\[\]"]|sessions|focusfamily/.test(card),card);ok('c: it says that there is none yet',/まだバックアップしていません/.test(card));
+  const card=await text(p,'#v-prefs .card:has(#bkDay)');ok('c: no code on the settings page',!/[{}\[\]"]|sessions|focusfamily/.test(card),card);ok('c: it says that there is none yet',/まだバックアップしていません/.test(card));
   ok('c: コピーする copies',await tap(p,'#b-copy'));await W(500);const code=await p.evaluate(()=>navigator.clipboard.readText());
   ok('c: the text starts with a Japanese line',/^Focusfamilyのバックアップ（2026年12月23日・記録3回）/.test(code),code.slice(0,80));ok('c: day of the last backup is shown',/2026年12月23日（記録3回）/.test(await text(p,'#bkDay')));await p.locator('#b-copy').scrollIntoViewIfNeeded();await p.screenshot({path:path.join(OUT,'card.png')});
   const [dl]=await Promise.all([p.waitForEvent('download'),tap(p,'#b-file')]);const f=path.join(OUT,'backup.json');await dl.saveAs(f);const J=JSON.parse(fs.readFileSync(f,'utf8'));

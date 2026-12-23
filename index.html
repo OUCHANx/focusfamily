@@ -265,7 +265,7 @@ img.ic{object-fit:contain;user-select:none;-webkit-user-drag:none}.ic.gi{filter:
 .stage .hudL:has(#setup:not([hidden])) .card.tm{display:none}
 #timer .gainpv{margin:8px 0 2px;font-weight:900;color:var(--lamp2);font-size:var(--fs-3)}
 .stage .bcard{position:absolute;left:12px;bottom:76px;width:min(360px,calc(100% - 24px));background:var(--panel);border:1px solid var(--line);border-radius:var(--r-l);padding:14px 16px;z-index:8;box-shadow:0 14px 40px rgba(0,0,0,.45);animation:pop .25s ease-out}
-.stage .bcard h3{margin:0;font-size:var(--fs-5)}.stage .bcard .x{position:absolute;right:10px;top:10px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.08);color:inherit;cursor:pointer}
+.stage .bcard h3{margin:0;font-size:var(--fs-5)}.stage .bcard .stopnote{margin:var(--space-2) 0 0;padding:var(--space-2) var(--space-3);border-radius:var(--r-s);background:var(--card2);color:var(--ink);font-size:var(--fs-3);font-weight:700}.stage .bcard .x{position:absolute;right:10px;top:10px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.08);color:inherit;cursor:pointer}
 .stage .bcard p{margin:2px 0;color:var(--soft);font-size:var(--fs-3)}.stage .bcard .live{color:var(--green);font-weight:700}.stage .bcard .go{width:100%;margin-top:10px;min-height:48px;font-size:var(--fs-4)}
 /* friends panel (same sheet as All places, on the right) */
 .stage .places.fr{left:auto;right:12px;width:min(380px,calc(100% - 24px))}
@@ -1531,8 +1531,14 @@ function leave(){if(S.phase==="exam")stopExam();else if(S.phase==="focus"||S.pha
 function toggleSolo(){if(P.seat<0)return;if(!P.solo){const busy=SEATS[P.seat].nb.some(j=>occ[j]&&occ[j].kind!=="sample");if(busy){msg("m_soloNo");return}P.solo=true;msg("m_soloOn");track("solo_on")}else{P.solo=false;msg("m_soloOff")}saveP();Presence.push();changed()}
 $("b-sit").onclick=()=>sit(sel);$("b-auto").onclick=()=>{autoSeat()};$("b-leave").onclick=whereTo;$("b-stand").onclick=()=>P.mine?homeSit(false):whereTo();$("b-solo").onclick=toggleSolo;
 function closeCard(){const c=$("bcard");c.hidden=true;c.className="bcard";Music.sync()}
-function whereTo(){const c=$("bcard");c.className="bcard mid";c.hidden=false;
-  c.innerHTML=`<button type="button" class="x" aria-label="閉じる">✕</button><h3>${esc(t("whereTo"))}</h3><div class="three"><button type="button" data-w="seat"><span>🪑</span>${esc(t("chSeat"))}</button><button type="button" data-w="home"><span>🏠</span>${esc(t("chHome"))}</button><button type="button" data-w="town"><span>🗺️</span>${esc(t("chTown"))}</button></div>`;
+/* leaving the seat ends a running session: every way out says so in one line, with the minutes that will be recorded (no extra step) */
+Object.assign(I18N.ja,{whStop:"立つと、いまの集中は{m}分で記録しておわります。",whStop0:"立つと、いまの集中は1分未満なので記録せずにおわります。",whStopEx:"立つと、本番モードはここまでを記録しておわります（いまの科目 {m}分）。",whStopEx0:"立つと、本番モードはここでおわります。",hm_stoodRec:"机から立ったので、{m}分を記録して集中をおわりました",hm_stood0:"机から立ったので、集中をおわりました（1分未満は記録しません）"});
+const stopMin=()=>S.phase==="exam"?(b=>!b||b.brk?0:Math.floor(Math.min(now()-S.bStart,b.min*60e3)/60e3))(S.blocks[S.i]):S.phase==="focus"||S.phase==="paused"?Math.floor(Math.min(focusMs(),(S.mode?target():MAX_WATCH)*60e3)/60e3):-1;
+const stopNote=()=>{const m=stopMin();return m<0?"":S.phase==="exam"?(m>=1?t("whStopEx",{m}):t("whStopEx0")):m>=1?t("whStop",{m}):t("whStop0")};
+let whT=0;
+function whereTo(){const c=$("bcard");c.className="bcard mid";c.hidden=false;const note=stopNote();
+  clearInterval(whT);if(note)whT=setInterval(()=>{const n=c.querySelector(".stopnote"),x=stopNote();if(c.hidden||!n||!x){clearInterval(whT);if(n&&!x)n.remove();return}n.textContent=x},5000);
+  c.innerHTML=`<button type="button" class="x" aria-label="閉じる">✕</button><h3>${esc(t("whereTo"))}</h3>${note?`<p class="stopnote">${esc(note)}</p>`:""}<div class="three"><button type="button" data-w="seat"><span>🪑</span>${esc(t("chSeat"))}</button><button type="button" data-w="home"><span>🏠</span>${esc(t("chHome"))}</button><button type="button" data-w="town"><span>🗺️</span>${esc(t("chTown"))}</button></div>`;
   c.querySelector(".x").onclick=closeCard;c.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>{const w=b.dataset.w;closeCard();leave();if(w==="home")goPlace("my");else if(w==="town")goPlace("city")})}
 const PLACE_EM={grand:"📚",class:"🏫",bloom:"🌸",train:"🚂",cafe:"☕",light:"🗼",obs:"🔭",green:"🌿",wa:"🍵",roof:"🌃",night:"🌙",my:"🏠"};
 /* buildings open with total focus minutes: three to start, then one at a time (minutes, cumulative) */
@@ -1930,7 +1936,7 @@ $("friends").addEventListener("click",e=>{const b=e.target.closest("button[data-
 /* friend boost: every minute you focus while a friend focuses in the same room counts double */
 setInterval(()=>{if(S.phase!=="focus"||!Friends.ids.size)return;for(const p of Presence.peers.values())if(Friends.ids.has(p.id)&&p.phase==="focus"&&p.seat>=0){S.fm=(S.fm||0)+1;saveS();return}},60e3);
 /* ---------- My Home desk, the right-side menu and the calendar ---------- */
-function homeSit(v){if(v&&!P.mine)return;if(v)P.qHomeSat=true;if(!v&&(S.phase==="focus"||S.phase==="paused"))finish(false);P.homeSit=!!v;setupOpen=false;saveP();Map3D.homeSit?.(P.homeSit);msg(v?"hm_sat":"hm_stood");changed()}
+function homeSit(v){if(v&&!P.mine)return;if(v)P.qHomeSat=true;const m=!v&&(S.phase==="focus"||S.phase==="paused")?stopMin():-1;if(m>=0)finish(false);P.homeSit=!!v;setupOpen=false;saveP();Map3D.homeSit?.(P.homeSit);msg(v?"hm_sat":m>=1?"hm_stoodRec":m===0?"hm_stood0":"hm_stood",{m});changed()}
 function updateMenu(){renderAkari();const seatedRoom=P.seat>=0&&!P.city&&!P.mine,seated=seatedRoom||(P.mine&&P.homeSit),o=$("m-out");o.querySelector("b").textContent=t(P.city?"homeBtn":seated?"mnStand":"mnOut");o.querySelector("span").innerHTML=ic(P.city?"home":seated?"stand":"door");
   {const mn=$("musicNow");if(mn){const st=Music.station(Music.here());mn.textContent=st==="off"?t("musicOff"):t("st_"+st)}}
   $("qDot").hidden=!(()=>{try{return Quests.claimable()}catch(e){return false}})()}

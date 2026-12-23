@@ -4,7 +4,8 @@
    b  the same on a first visit with the coach card
    c  PC: はじめる is not clipped by the panel
    d  reward card: stays, its main button starts the next session during the break; the invitation after a break stays and works
-   e  おわる: at once under 60 s; after that the first press arms, the second ends, and the armed state goes away after 4 s (also by keyboard) */
+   e  おわる: at once under 60 s; after that the first press arms, the second ends, and the armed state goes away after 4 s (also by keyboard)
+   f  standing up during a session: どこへ行く？ says the session is recorded up to now and ended, with the minutes; no browser dialog */
 import {chromium} from 'playwright-core';import http from 'http';import fs from 'fs';import path from 'path';import {fileURLToPath} from 'url';
 const ROOT=process.env.ROOT||path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),OUT=process.argv[2]||path.join(ROOT,'tools','shots','session');fs.mkdirSync(OUT,{recursive:true});
 const ONLY=(process.env.ONLY||'').split(',').filter(Boolean),on=k=>!ONLY.length||ONLY.includes(k);
@@ -71,7 +72,7 @@ if(on('d')){const {ctx,p,errs}=await open({}, {clock:true});
   ok('d: its main button starts the third session',await tap(p,'#rwAgain')&&(await W(1000),s=await st(p),s.phase==='focus'&&s.mode===25&&!s.reward),JSON.stringify(s));
   ok('d: no script errors, no browser dialogs',!errs.length,errs.join(' | '));await ctx.close()}
 const unfold=async p=>{if(await p.evaluate(()=>document.getElementById('hudL').classList.contains('min')))await tap(p,'#timer');await W(600)};
-if(on('e')){const {ctx,p,errs}=await open({}, {clock:true,viewport:{width:390,height:664}});
+if(on('e')||on('f')){const {ctx,p,errs}=await open({}, {clock:true,viewport:{width:390,height:664}});
  if(on('e')){
   await begin(p);await unfold(p);await p.clock.fastForward(20e3);await W(300);
   ok('e: under 60 s one tap on おわる ends',await tap(p,'#b-end')&&(await W(500),(await st(p)).phase==='idle'));
@@ -82,5 +83,12 @@ if(on('e')){const {ctx,p,errs}=await open({}, {clock:true,viewport:{width:390,he
   await p.focus('#b-end');await p.keyboard.press('Enter');await W(700);s=await st(p);ok('e: keyboard: first Enter arms',s.end==='もう一度押すとおわります'&&s.phase==='focus',JSON.stringify(s));
   await p.keyboard.press('Enter');await W(900);s=await st(p);ok('e: keyboard: second Enter ends and records 3 min',s.phase==='idle'&&s.lastMin===3,JSON.stringify(s));
   await p.evaluate(()=>{document.getElementById('reward').hidden=true})}
- ok('e: no script errors, no browser dialogs',!errs.length,errs.join(' | '));await ctx.close()}
+ if(on('f')){
+  await begin(p);await ff(p,5);
+  ok('f: 立つ in the bottom bar can be tapped during a session',await tap(p,'#m-out'));await W(700);let s=await st(p);
+  ok('f: どこへ行く？ says the session is recorded with 5分 and ended',/どこへ行く/.test(s.bcard)&&/5分で記録しておわります/.test(s.bcard)&&s.phase==='focus',JSON.stringify(s));await p.screenshot({path:path.join(OUT,'whereto.png')});
+  const n0=s.n;ok('f: 席を変える works in one tap (no extra step)',await tap(p,'#bcard [data-w="seat"]')&&(await W(1200),s=await st(p),s.phase==='idle'&&s.n===n0+1&&s.lastMin===5&&s.seat===-1),JSON.stringify(s));
+  await p.evaluate(()=>{document.getElementById('reward').hidden=true});await tap(p,'#b-quick');await W(2500);
+  ok('f: without a running session the sheet has no such line',await tap(p,'#m-out')&&(await W(600),s=await st(p),/どこへ行く/.test(s.bcard)&&!/おわります/.test(s.bcard)),JSON.stringify(s))}
+ ok('e/f: no script errors, no browser dialogs',!errs.length,errs.join(' | '));await ctx.close()}
 await b.close();srv.close();console.log(fail?`\n${fail} check(s) FAILED`:'\nall checks passed');process.exit(fail?1:0);

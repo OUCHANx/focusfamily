@@ -190,7 +190,7 @@ for (const name of ["index.html", "admin.html", ...names("js").filter(f => f.end
 
 /* ---------- the offline worker, the manifest, the style of the letters, the list for search engines ---------- */
 const quiet = () => {};
-for (const f of vm.runInNewContext(read("worker.js") + "\n;[...CORE, PAGE, HELP]", {self: {addEventListener: quiet, clients: {}, registration: {}}, location: "https://a.example/worker.js", URL, caches: {}, Request: quiet, Response: quiet, fetch: quiet, setTimeout: quiet})) file(f, "worker.js");
+for (const f of vm.runInNewContext(read("worker.js") + "\n;[...CORE]", {self: {addEventListener: quiet, clients: {}, registration: {}}, location: "https://a.example/worker.js", URL, caches: {}, Request: quiet, Response: quiet, fetch: quiet, setTimeout: quiet})) file(f, "worker.js");
 for (const m of read("sw.js").matchAll(/"(\.\/[^"]*)"/g)) file(m[1], "sw.js");
 (function walk(o) {
 	for (const [k, v] of Object.entries(o)) typeof v === "object" ? walk(v) : /^(src|start_url|url|scope)$/.test(k) && file(v, "manifest.webmanifest");

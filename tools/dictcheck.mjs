@@ -36,7 +36,7 @@ const list = name => {
 		}).filter(c => !NOT.has(c));
 const FAMILIES = {
 	"ch_*": () => [...codes("send_room_message", "_chat_send"), "error"],
-	"fr_*": () => [...codes("request_friend", "friend_by"), "error"],
+	"fr_*": () => [...codes("request_friend"), "error"],
 	"fr_h_*": () => [...codes("set_handle"), "invalid"],
 	"pl_*": () => [...codes("create_plan"), "invalid"],
 	"gr_*": () => [...codes("join_group", "create_group"), "error"],

@@ -14,7 +14,8 @@ const sha = s => `'sha256-${crypto.createHash("sha256").update(s.replace(/\r\n?/
 export function policy(html, config) {
 	const url = config.match(/supabaseUrl\s*:\s*["']([^"']+)["']/)?.[1],
 		db = url ? new URL(url).origin : "",
-		talk = db ? ` ${db} ${db.replace(/^http/, "ws")}` : "";
+		/* https only: the app asks the server in turns and keeps no standing line (wss) open */
+		talk = db ? " " + db : "";
 	return [
 		"default-src 'self'",
 		/* wasm-unsafe-eval: the unpacker of the 3D files is WebAssembly; it does not allow eval() */

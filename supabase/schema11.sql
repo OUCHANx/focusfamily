@@ -1,5 +1,5 @@
 -- Focusfamily 第11段階: 安全の穴をふさぐ
---   チャットは座っている人だけが読める・通報の数え方・名前や夢や科目や@IDにもNGワード・NGワードの作り直し・
+--   チャットは座っている人だけが読める・知らない人どうしはスタンプだけ（文字は友だちと、招待コードで入る同じグループの人にだけ届く）・通報の数え方・名前や夢や科目や@IDにもNGワード・NGワードの作り直し・
 --   勉強時間の水増し止め（友だちランキングは、終わって3日以内に送られた記録だけ数える）・
 --   回数の上限（友だち申請、断られた相手への送り直し、グループのコード、@ID検索、感想、利用データ）・
 --   利用データの名前の決まり・運営の合言葉（見本の合言葉は使えない。15文字以上の合言葉なら、だれかがまちがいを送り続けても必ず入れる。
@@ -17,6 +17,7 @@
 --     出てきた tok: で始まる長い文字を、合言葉の欄にそのまま貼る（12時間使える。人に見せない）
 --   ・止めたい言葉を足す:  insert into public.chat_words (word) values ('止めたい言葉') on conflict do nothing;
 --     （ひらがな・カタカナ・漢字・英字・数字が2文字以上ある言葉だけ。記号や絵文字だけの言葉はエラーになって入らない）
+--   ・チャットの文字がだれに届くかを変える（はじめは 'friends' = 友だちと同じグループだけ。'all' = 部屋のみんな）:  update public.app_settings set value = 'all' where key = 'room_text';
 
 -- ---------- 0. 回数の上限（どの関数からも使う小さな道具） ----------
 -- 「だれが・何を・どの時間わくで・何回」だけを残す。2日たったものは消す。表は関数からしか読めない・書けない。
@@ -373,7 +374,86 @@ begin
   end if;
 end $$;
 
--- ---------- 3. チャットは「その部屋に座っている人」だけが読める（safety-08） ----------
+-- ---------- 3. チャット: 座っている人だけが読める（safety-08）。知らない人どうしはスタンプだけ（safety-20） ----------
+-- 運営が決める設定。アプリからは読めない・書けない（SQL Editor からだけ）。もう一度実行しても、運営が変えた値はそのまま残る。
+create table if not exists public.app_settings (
+  key text primary key check (char_length(key) <= 40),
+  value text not null check (char_length(value) <= 200),
+  constraint app_settings_room_text check (key <> 'room_text' or value in ('friends', 'all'))
+);
+alter table public.app_settings enable row level security;
+insert into public.app_settings (key, value) values ('room_text', 'friends') on conflict (key) do nothing;
+
+-- 送ったときに、その文字を読める人（席にいた人）。友だちをやめられたあとでも、とどいた文字は通報できるようにするため
+alter table public.room_messages add column if not exists shown_to uuid[];
+
+-- 知っている人どうし: 友だち（承認ずみ）か、招待コードで入る同じグループの人。公開グループの人は「知らない人」。ブロックがあればいつも false
+create or replace function public._chat_known(x uuid, y uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select coalesce(x <> y and not _blocked(x, y) and (_friends(x, y) or exists (
+    select 1 from group_members a join group_members b on b.group_id = a.group_id join groups g on g.id = a.group_id
+    where a.user_id = x and b.user_id = y and not g.is_public)), false);
+$$;
+
+-- viewer が author の発言を見てよいか。スタンプは部屋のみんな、文字は本人と知っている人だけ。
+-- チャットの発言を返す関数は、かならずこれを通す
+create or replace function public._chat_visible(viewer uuid, author uuid, kind text) returns boolean
+language sql stable security definer set search_path = public as $$
+  select coalesce(viewer = author or (not _blocked(viewer, author) and (kind = 'stamp'
+    or exists (select 1 from app_settings where key = 'room_text' and value = 'all') or _chat_known(viewer, author))), false);
+$$;
+
+-- p_uid がいま p_room で文字を送ったら読める人（席にいて、13歳以上の確認がすみ、停止中でない人）
+create or replace function public._chat_readers(p_uid uuid, p_room text) returns uuid[]
+language sql stable security definer set search_path = public as $$
+  select coalesce(array_agg(distinct s.user_id), '{}') from seat_claims s
+  where s.room_id = p_room and s.user_id <> p_uid and s.updated_at > now() - interval '90 seconds'
+    and _chat_ok(s.user_id) and _chat_visible(s.user_id, p_uid, 'text');
+$$;
+
+-- 文字を送れるか・だれに届くか: {"text": 送れるか, "names": 届く人の名前（5人まで）, "n": 届く人の数}。
+-- 設定が 'all' のときは "all": true も付く（部屋のみんなに届く）。その部屋に座っている人だけが聞ける
+create or replace function public.chat_scope(p_room text) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare uid uuid := auth.uid(); r uuid[] := '{}'; a boolean := false; ok boolean;
+begin
+  ok := uid is not null and _chat_ok(uid)
+    and exists (select 1 from seat_claims where user_id = uid and room_id = p_room and updated_at > now() - interval '90 seconds');
+  if ok then
+    r := _chat_readers(uid, p_room);
+    a := exists (select 1 from app_settings where key = 'room_text' and value = 'all');
+  end if;
+  return jsonb_build_object('text', ok and (a or cardinality(r) > 0), 'n', cardinality(r), 'names', coalesce((
+      select jsonb_agg(x.nm order by x.fr desc, x.nm) from (
+        select coalesce(nullif(p.name, ''), '@' || p.handle) as nm, _friends(uid, p.user_id) as fr
+        from profiles p where p.user_id = any(r) order by fr desc, nm limit 5) x), '[]'))
+    || case when a then '{"all": true}'::jsonb else '{}'::jsonb end;
+end $$;
+
+-- 'ok' / 'invalid' / 'age' / 'banned' / 'not_seated' / 'too_fast' / 'limit' / 'ng' / 'no_friend'（文字を読める人が、いまこの部屋にいない）
+create or replace function public.send_room_message(p_room text, p_kind text, p_body text)
+returns text language plpgsql security definer set search_path = public as $$
+declare uid uuid := auth.uid(); b text := btrim(coalesce(p_body, '')); c chat_members; r uuid[];
+begin
+  if uid is null then return 'invalid'; end if;
+  if p_kind is null or p_kind not in ('text', 'stamp') or char_length(b) not between 1 and 60 then return 'invalid'; end if;
+  if p_kind = 'stamp' and b !~ '^s([1-9]|1[0-2])$' then return 'invalid'; end if;
+  select * into c from chat_members where user_id = uid;
+  if c.user_id is null or not c.ok then return 'age'; end if;
+  if c.banned_until > now() then return 'banned'; end if;
+  if not exists (select 1 from seat_claims where user_id = uid and room_id = p_room and updated_at > now() - interval '90 seconds') then return 'not_seated'; end if;
+  if exists (select 1 from room_messages where user_id = uid and created_at > now() - interval '3 seconds') then return 'too_fast'; end if;
+  if (select count(*) from room_messages where user_id = uid and created_at > now() - interval '10 minutes') >= 20 then return 'limit'; end if;
+  if p_kind = 'text' then
+    if _chat_ng(b) then return 'ng'; end if;
+    r := _chat_readers(uid, p_room);
+    if cardinality(r) = 0 and not exists (select 1 from app_settings where key = 'room_text' and value = 'all') then return 'no_friend'; end if;
+  end if;
+  insert into room_messages (room_id, user_id, kind, body, shown_to) values (p_room, uid, p_kind, b, r);
+  if random() < .02 then delete from room_messages where created_at < now() - interval '30 days'; end if;   -- 30日で消す
+  return 'ok';
+end $$;
+
 create or replace function public.room_messages_since(p_room text, p_after bigint)
 returns table (id bigint, user_id uuid, name text, handle text, kind text, body text, mine boolean, created_at timestamptz)
 language sql stable security definer set search_path = public as $$
@@ -381,7 +461,7 @@ language sql stable security definer set search_path = public as $$
   from room_messages m left join profiles p on p.user_id = m.user_id
   where _chat_ok(auth.uid()) and m.room_id = p_room and m.id > coalesce(p_after, 0) and not m.hidden
     and exists (select 1 from seat_claims s where s.user_id = auth.uid() and s.room_id = p_room and s.updated_at > now() - interval '90 seconds')
-    and m.created_at > now() - interval '3 hours' and not _blocked(m.user_id, auth.uid())
+    and m.created_at > now() - interval '3 hours' and _chat_visible(auth.uid(), m.user_id, m.kind)
   order by m.id desc limit 50;
 $$;
 
@@ -417,7 +497,8 @@ $$;
 alter table public.message_reports add column if not exists counted boolean not null default true;
 alter table public.group_reports add column if not exists counted boolean not null default true;
 
--- 通報: 'ok' / 'already' / 'no'（自分の発言・13歳未満・1日100件をこえた）
+-- 通報: 'ok' / 'already' / 'no'（自分の発言・見えない発言・13歳未満・1日100件をこえた）
+-- 見えない発言（知らない人の文字など）は、ない番号と同じ 'no'。一度とどいた文字は、あとで友だちでなくなっても通報できる
 -- 通報はすべて運営に残る。自動で消す3件に数えるのは、次の3つがそろった通報だけ:
 --   ・その部屋にいま座っているか、3時間以内に座っていた
 --   ・年れいの質問に答えてから24時間以上たっている（作ったばかりの捨てアカウントを3つ座らせても消せない）
@@ -427,8 +508,9 @@ returns text language plpgsql security definer set search_path = public as $$
 declare uid uuid := auth.uid(); m record; n int; today int; cnt boolean;
 begin
   if uid is null or not _chat_ok(uid) then return 'no'; end if;
-  select room_id, user_id into m from room_messages where id = p_id;
+  select room_id, user_id, kind, shown_to into m from room_messages where id = p_id;
   if not found or m.user_id = uid then return 'no'; end if;
+  if not (_chat_visible(uid, m.user_id, m.kind) or uid = any(coalesce(m.shown_to, '{}'))) then return 'no'; end if;
   if exists (select 1 from message_reports where message_id = p_id and reporter = uid) then return 'already'; end if;
   select count(*) into today from message_reports where reporter = uid and created_at > now() - interval '1 day';
   if today >= 100 then return 'no'; end if;
@@ -848,14 +930,17 @@ end $$;
 
 -- ---------- 権限 ----------
 -- 新しい表は関数（security definer）からだけ使う。アプリからは直接さわれない
-revoke all on table public.rate_hits, public.chat_words, public.seat_visits, public.admin_attempts, public.admin_sessions, public.friend_declines, public.schema_done from public, anon, authenticated;
+revoke all on table public.rate_hits, public.chat_words, public.seat_visits, public.admin_attempts, public.admin_sessions, public.friend_declines, public.schema_done, public.app_settings from public, anon, authenticated;
 revoke all on function public._rate(uuid, text, int, int), public._rate_left(uuid, text, int, int), public._chat_norm(text), public._chat_word_guard(), public._chat_why(text), public._chat_ng(text),
   public._safe_name(text, uuid), public._clean_saved_text(), public._seat_left(), public._was_in_room(uuid, text), public._friend_declined(),
+  public._chat_known(uuid, uuid), public._chat_visible(uuid, uuid, text), public._chat_readers(uuid, text),
   public._session_guard(), public._event_guard(), public._feedback_guard(), public._admin_wait(), public._admin_session(), public._admin_sample(text), public._admin_long(text), public._set_admin_pass(text), public._admin_check(text), public._admin_ok(text) from public, anon, authenticated;
 revoke all on function public.text_ok(text), public.my_profile(text, text, text), public.set_handle(text), public.room_messages_since(text, bigint), public.report_message(bigint, text),
+  public.send_room_message(text, text, text), public.chat_scope(text),
   public.report_group(bigint), public.request_friend(text), public.find_user(text), public.handle_of(uuid), public.join_group(bigint, text), public.friends_month() from public, anon;
 grant execute on function public.text_ok(text), public.claim_seat(text, int, boolean, text, text), public.heartbeat(text, text, timestamptz, boolean, text, text),
   public.set_profile(text, int, numeric, int), public.my_profile(text, text, text), public.set_handle(text), public.room_messages_since(text, bigint), public.report_message(bigint, text),
+  public.send_room_message(text, text, text), public.chat_scope(text),
   public.report_group(bigint), public.request_friend(text), public.find_user(text), public.handle_of(uuid), public.join_group(bigint, text), public.friends_month() to authenticated;
 -- 運営画面はログインなしで開くので anon にも渡す（合言葉がないと何も返さない）
 revoke all on function public.admin_stats(text), public.admin_reports(text) from public;

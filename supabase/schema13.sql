@@ -8,6 +8,7 @@
 --   ・13歳以上かどうかは「はい・いいえ」だけを残す（前と同じ）。まだ答えていない人は、13歳未満と同じあつかい。
 --   ・友だち申請が届くのは、自分の招待リンクを開いた人・@IDを入力した人・同じグループ（招待コードで入る）の人から。
 --     13歳未満と、まだ答えていない人には、自分の招待リンクを開いた人からだけ。おたがいに相手の@IDを入力したときは、その場で友だちになる。
+--     送った人への返事と「申請中」の表示は、だれに送っても同じ（相手の年れいはわからない）。相手が「13歳以上」と答えたら、その申請は届く。
 --     部屋の知らない人からの申請は、「知らない人からの申請を受けとる」を自分でオンにした人（13歳以上）だけに届く。
 --   ・友だちに見えるのは「勉強中」だけ。どの部屋かは、本人がオンにしたときだけ。
 --   ・夢と、自分で作った科目の名前は、友だちと同じグループ（招待コードで入る）の人にだけ見える。
@@ -40,7 +41,7 @@ create table if not exists public.people (
 );
 alter table public.people enable row level security;
 
--- 友だちになるための道: 'link' その人の招待リンクを開いた / 'typed' その人の@IDを入力した（相手はまだ入力していない）。7日で消す
+-- 友だちになるための道: 'link' その人の招待リンクを開いた（7日） / 'typed' その人の@IDを入力したが、まだ相手には届けていない（30日）
 create table if not exists public.friend_ways (
   sender uuid not null references auth.users(id) on delete cascade,
   target uuid not null references auth.users(id) on delete cascade,
@@ -129,17 +130,11 @@ language sql stable security definer set search_path = public as $$
       or exists (select 1 from chat_members where user_id = p_uid and banned_until > now());
 $$;
 
--- 部屋の中から友だち申請を送ってよい相手か（どちらも13歳以上で、同じグループか、相手が「知らない人からの申請を受けとる」をオンにしている）
+-- 部屋の中から友だち申請を送ってよい相手か（同じグループの人か、どちらも13歳以上で、相手が「知らない人からの申請を受けとる」をオンにしている）
 create or replace function public._card_ok(p_uid uuid, p_to uuid) returns boolean
 language sql stable security definer set search_path = public as $$
-  select coalesce(p_uid <> p_to and not _blocked(p_uid, p_to) and not _banned(p_uid) and _grown(p_uid) and _grown(p_to)
-    and (_chat_known(p_uid, p_to) or exists (select 1 from people where user_id = p_to and strangers)), false);
-$$;
-
--- 灯りを贈ってよい相手か（友だち、または13歳以上の人）
-create or replace function public._gift_ok(p_uid uuid, p_to uuid) returns boolean
-language sql stable security definer set search_path = public as $$
-  select coalesce(p_uid <> p_to and not _blocked(p_uid, p_to) and not _banned(p_uid) and (_friends(p_uid, p_to) or _grown(p_to)), false);
+  select coalesce(p_uid <> p_to and not _blocked(p_uid, p_to) and not _banned(p_uid)
+    and (_chat_known(p_uid, p_to) or (_grown(p_uid) and _grown(p_to) and exists (select 1 from people where user_id = p_to and strangers))), false);
 $$;
 
 -- p_who がどの部屋にいるかを p_viewer に見せてよいか（友だちで、本人がオンにしているとき）
@@ -326,7 +321,8 @@ create trigger friend_gate before insert on public.friendships for each row exec
 
 -- 申請する。p_card = 部屋の中の人へ（@IDを入力していない）
 -- 'sent' / 'accepted' その場で友だちになった / 'already' / 'not_found' / 'self' / 'limit' / 'banned' 利用停止中
--- / 'closed' この相手にはこの方法では送れない（相手の招待リンクを開くか、相手にも自分の@IDを入力してもらう）
+-- / 'closed' 部屋の中からは送れない相手（p_card のときだけ）
+-- 13歳未満と、まだ答えていない人への申請は friend_ways に置き、本人には届けない。返事はほかの人のときと同じ
 create or replace function public._ask(p_uid uuid, p_to uuid, p_card boolean) returns text
 language plpgsql security definer set search_path = public as $$
 declare x uuid := least(p_uid, p_to); y uuid := greatest(p_uid, p_to); f record;
@@ -343,21 +339,19 @@ begin
     update friendships set status = 'accepted' where a = x and b = y;
     return 'accepted';
   end if;
-  if p_card then
-    if not _card_ok(p_uid, p_to) then return 'closed'; end if;
-  else
-    -- 相手が先に、こちらの@IDを入力していた: おたがいに入力したので、その場で友だちになる
-    if exists (select 1 from friend_ways where sender = p_to and target = p_uid and how = 'typed' and at > now() - interval '7 days') and not _banned(p_to) then
-      insert into friendships (a, b, status, requested_by) values (x, y, 'accepted', p_to) on conflict do nothing;
-      delete from friend_ways where (sender = p_uid and target = p_to) or (sender = p_to and target = p_uid);
-      return 'accepted';
-    end if;
-    if not _grown(p_to) and not exists (select 1 from friend_ways where sender = p_uid and target = p_to and how = 'link' and at > now() - interval '7 days') then
-      if not _rate(p_uid, 'friend_req', 20, 86400) then return 'limit'; end if;
-      delete from friend_ways where at < now() - interval '7 days' and (sender = p_uid or target = p_uid);
-      insert into friend_ways (sender, target, how) values (p_uid, p_to, 'typed') on conflict (sender, target, how) do update set at = now();
-      return 'closed';
-    end if;
+  if p_card and not _card_ok(p_uid, p_to) then return 'closed'; end if;
+  -- 相手が先に、こちらの@IDを入力していた: おたがいに入力したので、その場で友だちになる
+  if exists (select 1 from friend_ways where sender = p_to and target = p_uid and how = 'typed' and at > now() - interval '30 days') and not _banned(p_to) then
+    insert into friendships (a, b, status, requested_by) values (x, y, 'accepted', p_to) on conflict do nothing;
+    delete from friend_ways where (sender = p_uid and target = p_to) or (sender = p_to and target = p_uid);
+    return 'accepted';
+  end if;
+  if not _grown(p_to) and not exists (select 1 from friend_ways where sender = p_uid and target = p_to and how = 'link' and at > now() - interval '7 days') then
+    delete from friend_ways where at < now() - interval '30 days' and (sender = p_uid or target = p_uid);
+    if exists (select 1 from friend_ways where sender = p_uid and target = p_to and how = 'typed') then return 'already'; end if;
+    if not _rate(p_uid, 'friend_req', 20, 86400) then return 'limit'; end if;
+    insert into friend_ways (sender, target, how) values (p_uid, p_to, 'typed') on conflict do nothing;
+    return 'sent';
   end if;
   if exists (select 1 from friend_declines where sender = p_uid and target = p_to and at > now() - interval '3 days') then return 'sent'; end if;
   if (select count(*) from friendships where status = 'pending' and requested_by <> p_to and (a = p_to or b = p_to)) >= 30 then return 'limit'; end if;
@@ -366,16 +360,32 @@ begin
   return 'sent';
 end $$;
 
+-- 「13歳以上」と答えた人に、待っていた申請を届ける（30件まで）
+create or replace function public._grown_now() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.ok then
+    insert into friendships (a, b, status, requested_by)
+      select least(w.sender, w.target), greatest(w.sender, w.target), 'pending', w.sender from friend_ways w
+        where w.target = new.user_id and w.how = 'typed' and w.at > now() - interval '30 days' order by w.at limit 30
+      on conflict do nothing;
+    delete from friend_ways where target = new.user_id and how = 'typed';
+  end if;
+  return null;
+end $$;
+drop trigger if exists grown_now on public.chat_members;
+create trigger grown_now after insert or update of ok on public.chat_members for each row execute function public._grown_now();
+
 -- @IDを入力して（または招待リンクから）申請する。返事は _ask のとおり
 create or replace function public.ask_friend(p_handle text) returns text
 language sql security definer set search_path = public as $$
   select _ask(auth.uid(), (select user_id from profiles where handle = regexp_replace(lower(trim(coalesce(p_handle, ''))), '^@', '')), false);
 $$;
 
--- 前のアプリの申請。'closed' と 'banned' を知らないので 'limit'（今は申請できません）を返す
+-- 前のアプリの申請。'banned' を知らないので 'limit'（今は申請できません）を返す
 create or replace function public.request_friend(p_handle text)
 returns text language sql security definer set search_path = public as $$
-  select case r when 'closed' then 'limit' when 'banned' then 'limit' else r end from ask_friend(p_handle) r;
+  select case r when 'banned' then 'limit' else r end from ask_friend(p_handle) r;
 $$;
 
 -- 部屋の中の人に、部屋の中だけの番号で申請する。送れない相手は 'not_found'（この人には、いま申請できません）
@@ -383,6 +393,16 @@ create or replace function public.friend_by(p_tok text) returns text
 language sql security definer set search_path = public as $$
   select case r when 'closed' then 'not_found' when 'banned' then 'limit' else r end from _ask(auth.uid(), _by_token(auth.uid(), p_tok), true) r;
 $$;
+
+-- 友だちをやめる・申請をとりけす（@IDで）
+create or replace function public.remove_friend(p_handle text)
+returns void language plpgsql security definer set search_path = public as $$
+declare uid uuid := auth.uid(); o uuid;
+begin
+  select user_id into o from profiles where handle = regexp_replace(lower(trim(coalesce(p_handle, ''))), '^@', '');
+  delete from friendships where a = least(uid, o) and b = greatest(uid, o);
+  delete from friend_ways where sender = uid and target = o and how = 'typed';
+end $$;
 
 -- 自分の招待リンクの中身: {handle, key}。リンクは ?f=<handle>&k=<key>。p_new = true で鍵を作り直す（前に配ったリンクからは申請できなくなる）
 create or replace function public.my_link(p_new boolean default false) returns jsonb
@@ -441,23 +461,25 @@ begin
 end $$;
 
 -- 友だちの一覧。友だちに見えるのは「勉強中」だけ:
---   phase 'study' と map_id 'town' = 勉強中（どこかは見せない）/ 本人がオンにしていれば、部屋・様子・始まった時刻も返す
+--   （申請中の人の name は、知っている人でなければ @ID と同じ）phase 'study' と map_id 'town' = 勉強中（どこかは見せない）/ 本人がオンにしていれば、部屋・様子・始まった時刻も返す
 create or replace function public.list_friends()
 returns table (user_id uuid, handle text, name text, color text, country text, state text, room_id text, map_id text, phase text, since timestamptz)
 language sql stable security definer set search_path = public as $$
-  select case when f.status = 'accepted' then o.user_id end, o.handle, o.name, o.color, '',
+  select case when f.status = 'accepted' then o.user_id end, o.handle, case when f.status = 'accepted' or f.requested_by <> auth.uid() or _chat_known(auth.uid(), o.user_id) then o.name else o.handle end, o.color, '',
     case when f.status = 'accepted' then 'friend' when f.requested_by = auth.uid() then 'sent' else 'received' end,
     case when v.room then c.room_id end,
     case when v.room then r.map_id when v.study then 'town' end,
     case when v.room then case c.phase when 'exam' then 'focus' when 'paused' then 'break' when 'wait' then 'idle' else c.phase end when v.study then 'study' end,
     case when v.room then c.since end
-  from friendships f
+  from (select a, b, status, requested_by from friendships where a = auth.uid() or b = auth.uid()
+    -- まだ届けていない申請も、ほかの「申請中」と同じに見せる
+    union all select w.sender, w.target, 'pending', w.sender from friend_ways w where w.sender = auth.uid() and w.how = 'typed' and w.at > now() - interval '30 days'
+      and not exists (select 1 from friendships x where x.a = least(w.sender, w.target) and x.b = greatest(w.sender, w.target))) f
   join profiles o on o.user_id = case when f.a = auth.uid() then f.b else f.a end
   left join seat_claims c on c.user_id = o.user_id and c.expires_at > now()
   left join rooms r on r.id = c.room_id
   cross join lateral (select f.status = 'accepted' and c.user_id is not null and _room_ok(o.user_id, auth.uid()) as room,
     f.status = 'accepted' and coalesce(c.phase in ('focus', 'exam'), false) as study) v
-  where (f.a = auth.uid() or f.b = auth.uid())
   order by (f.status = 'pending' and f.requested_by <> auth.uid()) desc, (v.room or v.study) desc, o.name;
 $$;
 
@@ -803,7 +825,7 @@ $$;
 
 -- カード: いま同じ部屋に座っている人だけ。いない・ブロックの関係・1時間240回をこえた → null
 -- @ID は友だちのときだけ、夢は友だちと同じグループの人だけ。国はいつも空。
--- asked = 友だち申請の返事待ち（どちらからでも。申請を送れない相手のときは null）/ ask = 申請を送れる / gift = 灯りを贈れる
+-- asked = 友だち申請の返事待ち（どちらからでも。申請を送れない相手のときは null）/ ask = 申請を送れる
 create or replace function public.seat_card(p_tok text) returns jsonb
 language plpgsql security definer set search_path = public as $$
 declare uid uuid := auth.uid(); o uuid; fr boolean; w boolean; k boolean;
@@ -812,28 +834,29 @@ begin
   o := _by_token(uid, p_tok);
   if o is null or _blocked(o, uid) then return null; end if;
   fr := _friends(o, uid);
-  w := exists (select 1 from friendships f where f.a = least(o, uid) and f.b = greatest(o, uid) and f.status = 'pending');
+  w := exists (select 1 from friendships f where f.a = least(o, uid) and f.b = greatest(o, uid) and f.status = 'pending')
+    or exists (select 1 from friend_ways y where y.sender = uid and y.target = o and y.how = 'typed' and y.at > now() - interval '30 days');
   k := not fr and not w and _card_ok(uid, o);
   return (select jsonb_build_object('t', c.tok, 'name', c.name, 'color', c.color, 'handle', case when fr then coalesce(p.handle, '') else '' end, 'cc', '', 'music', c.music,
       'dream', case when _chat_known(uid, o) then coalesce(x.dream, '') else '' end, 'streak', c.streak, 'hours', c.hours, 'nsess', c.nsess, 'friend', fr,
-      'asked', case when w or fr or k then w end, 'ask', k, 'gift', _gift_ok(uid, o))
+      'asked', case when w or fr or k then w end, 'ask', k)
     from seat_claims c left join profiles p on p.user_id = c.user_id left join people x on x.user_id = c.user_id
     where c.user_id = o and c.tok = p_tok and c.expires_at > now() and _in_room(uid, c.room_id));
 end $$;
 
--- 灯りを贈る: 'ok' / 'limit' / 'no'。13歳未満と、まだ答えていない人には、友だちからだけ
+-- 灯りを贈る: 'ok' / 'limit' / 'no'。13歳未満と、まだ答えていない人に届くのは、友だちからだけ（送った人への返事は同じ）
 create or replace function public.send_gift(p_user uuid)
 returns text language plpgsql security definer set search_path = public as $$
 declare uid uuid := auth.uid();
 begin
   if uid is null or p_user is null or p_user = uid then return 'no'; end if;
-  if not _gift_ok(uid, p_user) then return 'no'; end if;
+  if _blocked(uid, p_user) or _banned(uid) then return 'no'; end if;
   if not exists (select 1 from seat_claims c where c.user_id = p_user and c.expires_at > now() and (_friends(uid, p_user) or _in_room(uid, c.room_id))) then return 'no'; end if;
   -- 同じ人が同時に2回押しても1回だけにする
   perform pg_advisory_xact_lock(hashtext('gift:' || uid));
   if exists (select 1 from gifts where sender = uid and receiver = p_user and created_at > now() - interval '20 hours') then return 'limit'; end if;
   if (select count(*) from gifts where sender = uid and created_at > now() - interval '1 day') >= 30 then return 'limit'; end if;
-  insert into gifts (sender, receiver) values (uid, p_user);
+  insert into gifts (sender, receiver, seen) values (uid, p_user, not (_friends(uid, p_user) or _grown(p_user)));
   return 'ok';
 end $$;
 
@@ -1051,6 +1074,7 @@ do $$ begin
     insert into public.schema_done (key) values ('seats_closed') on conflict do nothing;
   end if;
   drop policy if exists "read claims" on public.seat_claims;
+  revoke all on function public.can_see(uuid) from public, anon, authenticated;
   if exists (select 1 from public.schema_done where key = 'seats_closed') then
     if exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'seat_claims') then
       alter publication supabase_realtime drop table public.seat_claims;
@@ -1058,6 +1082,7 @@ do $$ begin
     alter table public.seat_claims replica identity default;
     revoke all on function public.room_messages_since(text, bigint), public.handle_of(uuid) from public, anon, authenticated;
   else
+    grant execute on function public.can_see(uuid) to authenticated;
     create policy "read claims" on public.seat_claims for select to authenticated using (public.can_see(user_id));
   end if;
 end $$;
@@ -1066,13 +1091,13 @@ end $$;
 -- 新しい表は関数（security definer）からだけ使う。前からある関数は、前からの権限のまま
 revoke all on table public.people, public.friend_ways, public.handle_log, public.group_bans, public.user_bans, public.user_reports from public, anon, authenticated;
 revoke all on sequence public.user_reports_id_seq from public, anon, authenticated;
-revoke all on function public._grown(uuid), public._banned(uuid), public._card_ok(uuid, uuid), public._gift_ok(uuid, uuid), public._room_ok(uuid, uuid), public._subject_plain(text), public._month_start(timestamptz),
+revoke all on function public._grown(uuid), public._banned(uuid), public._card_ok(uuid, uuid), public._grown_now(), public._room_ok(uuid, uuid), public._subject_plain(text), public._month_start(timestamptz),
   public._new_gcode(), public._who(uuid, text), public._ban(uuid), public._unban(uuid), public._ban_follow(), public._seat_dream(), public._friend_gate(), public._ask(uuid, uuid, boolean),
   public._block_note(), public._group_out(bigint, uuid), public._block(uuid, uuid, text), public._group_gate(), public._handle_ng(text), public._handle_why(uuid, text), public._people_guard(),
   public._chat_rows(uuid, text, bigint), public._sweep(text), public._seat_left() from public, anon, authenticated;
-revoke all on function public.can_see(uuid), public.my_safety(), public.set_privacy(boolean, boolean), public.carry_ban(text), public.my_link(boolean), public.open_link(text, text), public.ask_friend(text),
+revoke all on function public.my_safety(), public.set_privacy(boolean, boolean), public.carry_ban(text), public.my_link(boolean), public.open_link(text, text), public.ask_friend(text),
   public.report_user(text, text, text, bigint), public.group_report(bigint, text), public.my_blocks(), public.unblock(text), public.change_handle(text) from public, anon;
-grant execute on function public.can_see(uuid), public.my_safety(), public.set_privacy(boolean, boolean), public.carry_ban(text), public.my_link(boolean), public.open_link(text, text), public.ask_friend(text),
+grant execute on function public.my_safety(), public.set_privacy(boolean, boolean), public.carry_ban(text), public.my_link(boolean), public.open_link(text, text), public.ask_friend(text),
   public.report_user(text, text, text, bigint), public.group_report(bigint, text), public.my_blocks(), public.unblock(text), public.change_handle(text) to authenticated;
 -- 運営画面はログインなしで開くので anon にも渡す（合言葉がないと何も返さない）
 revoke all on function public.admin_people(text), public.admin_person(text, bigint, text), public.admin_group(text, bigint, text) from public;

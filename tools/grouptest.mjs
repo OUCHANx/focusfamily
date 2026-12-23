@@ -1,4 +1,4 @@
-/* Groups across two users against the local stand-in (node mock-supabase.mjs must be running on 8790): node grouptest.mjs (SLOW=2.5 waits longer on a busy machine) */
+/* Groups across two users against the local stand-in (node mock-supabase.mjs must be running on 8790): node grouptest.mjs (SLOW=2.5 waits longer on a busy machine)
    A makes a group and a plan; B opens A's invite link (?g=CODE), joins, joins the plan. Screenshots on PC and phone. */
 import {chromium} from 'playwright-core';import http from 'http';import fs from 'fs';import path from 'path';import {fileURLToPath} from 'url';
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),OUT=path.join(ROOT,'tools','shots');fs.mkdirSync(OUT,{recursive:true});

@@ -4,7 +4,7 @@
    b  study day: 01:00 belongs to the evening before in today, streak, week, month, to-do and calendar; the same in the first hours of a month
    c  backup version 2: copy, no code on the page, look before it replaces, sessions of both kept, id and birth month left out, one undo; file; version 1; cut or foreign text
    d  storage full or blocked: the line stays, nothing shown is lost, saving goes on by itself when there is room
-   e  two tabs: one owns the session, the other brings it over; no double record or reward; purchases and records of both tabs stay
+   e  two tabs: one owns the session, the other brings it over, or goes on by itself when the first is closed; no double record or reward; purchases and records of both tabs stay
    f  size: three years with 4 sessions a day; the upload queue holds ids, each once, and keeps what was added during an upload
    g  the reminder on the reward card */
 import http from 'http';import fs from 'fs';import path from 'path';import {fileURLToPath} from 'url';
@@ -74,6 +74,14 @@ async a(){
    ok('a: damaged: the button opens the way back',await tap(p,'#keepline .btn')&&await openDlg(p)==='bkd',await openDlg(p));await p.screenshot({path:path.join(OUT,'back-1.png')});
    await p.reload();await W(1500);ok('a: damaged: said once',await text(p,'#keepline')===null);await c.close()}
   {const c=await ctxOf({[PRE+'prefs']:'"oops"',[PRE+'sessions']:'{"a":1}'}),p=await page(c);ok('a: a value of the wrong kind does not stop the app',(await get(p,'prefs')).v===3&&Array.isArray(await get(p,'sessions')??[]));await c.close()}
+  /* cut anywhere, or with entries nobody can use: the app opens, nothing nameless is shown */
+  {const F=fixture('today'),raw=F[PRE+'prefs'],from=raw.indexOf('"subjects"'),cuts=[];for(let i=from;i<raw.length&&cuts.length<14;i+=Math.ceil((raw.length-from)/14))cuts.push(i);const at2=raw.indexOf('"name"',from);cuts.push(at2,at2+3,at2+8);
+   const cases=[...cuts.map(i=>['cut at '+i,{...F,[PRE+'prefs']:raw.slice(0,i)}]),['odd entries',withPrefs({...F,[PRE+'sessions']:JSON.stringify([null,5,{id:'q'},...JSON.parse(F[PRE+'sessions'])]),[PRE+'mycity']:'{"items":[null,{"t":"tree","x":1,"z":1,"k":1}],"inv":3,"akari":"x","seeded":true,"starter":true,"kkGift":true,"nk":2}'},{subjects:[null,{id:'z'},{id:'a',name:'英語',cat:'lang',goal:0}],exams:[null,{name:'x'},{id:'e',name:'英検',date:'2027-01-24'}],todo:5,own:{teiki:1,moshi:{rows:[null,{s:'数学',min:60}]}},nick:7})]];
+   const bad=[],c=await ctxOf(),p=await c.newPage(),n0=errs.length;for(const[n,l]of cases){await p.goto(URL0.replace('index.html','version.json'));await p.evaluate(l=>{localStorage.clear();localStorage.setItem('test.set','1');for(const k in l)localStorage.setItem(k,l[k])},l);const e=[];const h=x=>e.push(x.message);p.on('pageerror',h);
+     await p.goto(URL0+'#log',{waitUntil:'commit'});const up=await p.waitForFunction(()=>document.getElementById('wallet')?.dataset.ok&&window.__in,null,{timeout:15e3}).then(()=>true,()=>false);let odd=false;for(const v of['#log','#exam','#prefs','#room']){await p.evaluate(v=>{location.hash=v},v);await W(120);odd=odd||await p.evaluate(()=>/undefined|NaN|\[object/.test(document.body.innerText)||[...document.querySelectorAll('input,option')].some(e=>/undefined|NaN/.test(e.value+e.textContent)))}
+     p.off('pageerror',h);if(!up||odd||e.length)bad.push([n,up,odd,e[0]])}
+   ok(`a: ${cases.length} damaged profiles: the app opens, nothing nameless on the screen`,!bad.length,bad);const P=await get(p,'prefs'),M=await get(p,'mycity'),S=await get(p,'sessions');
+   ok('a: only the odd entries are gone',P.subjects.map(x=>x.name).join()==='英語,読書'&&P.exams.map(x=>x.name).join()==='英検'&&P.own.moshi.rows.length===1&&!P.own.teiki&&M.items.length===1&&M.akari===0&&S.length===3,[P.subjects,P.exams,P.own,M,S.length]);await c.close()}
 },
 async b(){
   const at=(d,h)=>Date.parse(`2026-12-${d}T${h}:00+09:00`),s=(id,t,min)=>({id,start:t,end:t+min*6e4,min,subj:'a',subjName:'英語',cat:'lang',mode:25,seat:1});
@@ -160,7 +168,11 @@ async e(){
   await js(A,()=>{const raw=JSON.parse(localStorage.getItem('focusfamily.v1.mycity'));raw.akari+=40;localStorage.setItem('focusfamily.v1.mycity',JSON.stringify(raw));MC.akari-=10;saveMC()});ok(`e (${w}): amounts add up`,(await get(A,'mycity')).akari===M2.akari+30);
   /* the owner closes the page in the middle: opening again just goes on */
   if(locks){await js(B,()=>{const el=document.getElementById('reward');el.hidden=true;S.phase='idle';saveS()});await start(B);await W(400);await B.reload();await W(2500);ok('e: reloading the owner goes on without a question',await js(B,()=>S.phase==='focus'&&!Tabs.other)&&await openDlg(B)==='',await openDlg(B));}
-  await c.close()}
+  await c.close();
+  /* the tab with the timer is closed: the other one goes on by itself and records */
+  {const c=await ctxOf(withPrefs(fixture('today'),seated),{init:locks?undefined:()=>{Object.defineProperty(Navigator.prototype,'locks',{value:undefined})}}),A=await page(c),B=await page(c);await start(A);await W(600);const was=await openDlg(B);await A.close();await B.bringToFront();
+   const on=await B.waitForFunction(()=>window.__in&&!document.getElementById('twin').open&&window.__in('S.phase==="focus"&&!Tabs.other&&!askHold'),null,{timeout:15e3}).then(()=>true,()=>false);await W(800);await js(B,()=>window.__fwd(51*6e4));await W(1500);
+   ok(`e (${w}): the owner was closed: goes on in the other tab and is recorded`,was==='twin'&&on&&(await get(B,'sessions')).length===4,[was,on,await js(B,()=>S.phase),(await get(B,'sessions')).length]);await c.close()}}
 },
 async f(){
   const c=await ctxOf(fixture('today')),p=await page(c);

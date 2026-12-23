@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-MT99ll8FFcSIOokaGOtyDs0QRJaPnb/m3ufm1l5sixM=' 'sha256-8Vv5z720U+KtREQGE7mqiLu/8C3eM6nvmdmKMVgp7ic=' 'sha256-xn9FjOaax1GYL3cyGpN1lHwn0W0GBrOpA0CoG6u0Vus='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co wss://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-8Vv5z720U+KtREQGE7mqiLu/8C3eM6nvmdmKMVgp7ic=' 'sha256-51aweZ15dGZ5n/ynm1V6hnDzt6SNZ7sxnWufv3GTAWY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co wss://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -24,6 +24,7 @@ const Oops = {
 	list: [] /* not reported yet */,
 	send: null,
 	times: [],
+	unsaved: false /* set by Saver: something could not be stored */,
 	/* no words of the student can be inside: quoted parts, addresses, long numbers and everything Japanese are cut out */
 	clean: m =>
 		String(m)
@@ -39,13 +40,12 @@ const Oops = {
 		const stack = String((e && e.stack) || ""),
 			at = stack.match(/([\w.-]*)(?:\?[^:\s)]*)?(?:#[^:\s)]*)?:(\d+):\d+/) || [],
 			m = this.clean((e && (e.message || e.code)) || e || "");
-		if (/-extension:/.test(file || stack)) return;
+		if (/-extension:/.test(file || stack) || !m || this.quiet.test(m + ((e && e.name) || ""))) return;
 		const t = Date.now();
 		this.times = this.times.filter(x => t - x < 10e3).concat(t);
 		/* the script never got to its end, or the same thing fails again and again (the clock, the picture) */
 		if (!this.up) setTimeout(() => this.up || this.line(), 1500);
 		else if (this.times.length > 4) this.line();
-		if (!m || this.quiet.test(m + ((e && e.name) || ""))) return;
 		const o = {
 			m,
 			f: String(file || at[1] || "")
@@ -65,15 +65,47 @@ const Oops = {
 	},
 	line() {
 		if (document.getElementById("errline") || !document.body) return;
+		/* said only when it is true: everything is stored and the storage answers */
+		let kept = false,
+			undo = false;
+		try {
+			localStorage.setItem("focusfamily.v1.test", "1");
+			localStorage.removeItem("focusfamily.v1.test");
+			kept = !this.unsaved;
+			/* the first start after 「バックアップから戻す」 went wrong: the state from before is one tap away, also when the settings cannot be opened */
+			undo = !!(sessionStorage.getItem("focusfamily.back") && localStorage.getItem("focusfamily.v1.undo"));
+		} catch (x) {}
 		const d = document.createElement("div");
 		d.id = "errline";
 		d.className = "keepline low";
 		d.setAttribute("role", "alert");
-		d.innerHTML =
-			'<div><b>うまく動かなかったところがあります</b><span>記録はそのまま残っています。</span></div><button type="button" class="x" aria-label="閉じる">✕</button><button type="button" class="btn main">開き直す</button>';
+		d.innerHTML = `<div><b>うまく動かなかったところがあります</b>${undo ? "<span>戻したバックアップが原因かもしれません。戻す前のデータは、とってあります。</span>" : kept ? "<span>記録はそのまま残っています。</span>" : this.unsaved ? "<span>開き直すと、保存できていない記録が消えます。</span>" : ""}</div><button type="button" class="x" aria-label="閉じる">✕</button><button type="button" class="btn main">${undo ? "戻す前のデータにする" : "開き直す"}</button>`;
 		d.querySelector(".x").onclick = () => d.remove();
-		d.querySelector(".btn").onclick = () => location.reload();
+		d.querySelector(".btn").onclick = () => (undo ? this.back() : location.reload());
 		document.body.append(d);
+	},
+	/* the short way of Backup.undo, for when the rest of the script does not run */
+	async back() {
+		const pre = "focusfamily.v1.";
+		try {
+			const {code} = JSON.parse(localStorage.getItem(pre + "undo")),
+				m = code.match(/^FF2\.(.+)\.$/),
+				{keys} = JSON.parse(
+					m
+						? await new Response(
+								new Blob([Uint8Array.from(atob(m[1]), c => c.charCodeAt(0))])
+									.stream()
+									.pipeThrough(new DecompressionStream("gzip"))
+							).text()
+						: code
+				);
+			for (const k in keys) localStorage.setItem(pre + k, JSON.stringify(keys[k]));
+			localStorage.removeItem(pre + "undo");
+			localStorage.setItem(pre + "gen", String(Date.now()));
+			sessionStorage.removeItem("focusfamily.back");
+			sessionStorage.setItem("focusfamily.say", "m_bkUndone");
+		} catch (x) {}
+		location.reload();
 	}
 };
 addEventListener(
@@ -196,6 +228,7 @@ addEventListener("unhandledrejection", e => Oops.note(e.reason));
 	--hit-l:52px;
 	--bar-gap:86px;
 	--sheet-w:440px;
+	--sheet-w2:720px;
 	--top-row:56px;
 	--top-rows:84px;
 	--coach-h:72px;
@@ -1083,13 +1116,16 @@ dialog.sheet::backdrop{
 }
 /* instead of the 3D picture when it cannot be drawn: what happened, what still works, and in a room the list of seats itself */
 .stage .no3d{
+	/* between the chips at the top and the session bar at the bottom; lower while the chip of a new version (--chip-h) stands above it */
+	--from:calc(var(--top-rows) + var(--space-6));
+	--to:calc(var(--bar-gap) + var(--bar-gap));
+	--chip-h:0px;
 	position:absolute;
-	/* between the chips at the top and the session bar at the bottom */
-	inset:116px var(--space-3) 172px;
+	inset:calc(var(--from) + var(--chip-h)) var(--space-3) var(--to);
 	margin:auto;
 	height:fit-content;
-	max-width:440px;
-	max-height:calc(100% - 288px);
+	max-width:var(--sheet-w);
+	max-height:calc(100% - var(--from) - var(--chip-h) - var(--to));
 	overflow:auto;
 	overscroll-behavior:contain;
 	background:var(--card);
@@ -1122,9 +1158,9 @@ dialog.sheet::backdrop{
 }
 @media (max-height:499.98px){
 	.stage .no3d{
-		inset:64px var(--space-3) 92px;
-		max-height:calc(100% - 156px);
-		max-width:720px;
+		--from:var(--space-8);
+		--to:calc(var(--bar-gap) + var(--space-2));
+		max-width:var(--sheet-w2);
 		display:flex;
 		gap:var(--space-5)
 	}
@@ -4181,6 +4217,16 @@ dialog.cc .ccw>div{
 .newver[hidden],body:not(.inroom) .newver,body:has(:is(#reward,#bcard,#coach,#places,#friends,#drawer,#chatP,#spkP,#keepline):not([hidden])) .newver{
 	display:none
 }
+body:has(#no3d) .newver{
+	top:calc(var(--top-rows) + var(--space-6))
+}
+body:has(#newver:not([hidden])) .stage .no3d{
+	--chip-h:var(--space-8)}
+@media (max-height:499.98px){
+	body:has(#no3d) .newver{
+		top:var(--space-8)
+	}
+}
 .newver .btn{
 	flex:none
 }
@@ -4303,6 +4349,7 @@ dialog.cc .ccw>div{
 }
 .reward .bkr{
 	display:flex;
+	flex-wrap:wrap;
 	align-items:center;
 	gap:var(--space-3);
 	flex:1 0 100%;
@@ -4311,13 +4358,13 @@ dialog.cc .ccw>div{
 	text-align:left
 }
 .reward .bkr p{
-	flex:1;
+	flex:100 1 14em;
 	margin:0;
 	font-size:var(--fs-2);
 	line-height:1.5
 }
 .reward .bkr .btn{
-	flex:none
+	flex:1 0 auto
 }
 dialog.away{
 	width:min(var(--sheet-w),calc(100vw - var(--space-5)))
@@ -8295,6 +8342,8 @@ const studyDate = (at = now()) => new Date(+new Date(at) - DAY_FROM * 3600e3);
 const dayKey = at => ymd(studyDate(at));
 const monthKey = at => dayKey(at).slice(0, 7);
 const dayDiff = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
+/* older phones have no structuredClone */
+const copyOf = x => JSON.parse(JSON.stringify(x));
 const plain = x => !!x && typeof x === "object" && !Array.isArray(x);
 /* ---------- saving on this device ----------
    get: a text that cannot be read is never overwritten. It is kept under "….broken", what is still readable is used, and the student is told.
@@ -8364,12 +8413,12 @@ const Saver = {
 	draw: null,
 	fail() {
 		if (this.bad) return;
-		this.bad = true;
+		this.bad = Oops.unsaved = true;
 		this.draw?.();
 	},
 	ok() {
 		if (!this.bad) return;
-		this.bad = false;
+		this.bad = Oops.unsaved = false;
 		this.draw?.(true);
 	}
 };
@@ -8577,10 +8626,54 @@ const MIGRATIONS = [
 		if (Q.todo?.day > today) Q.todo.day = today;
 	}
 ];
+/* entries that nobody can use (half of a damaged text, a backup written by hand) are taken out at every start, before anything reads them; good data stays as it is */
+function tidy({prefs: Q, sessions: R, mycity: M, timer: T}) {
+	const text = x => typeof x === "string" && x.trim() !== "",
+		num = (x, d) => (Number.isFinite(+x) && x !== null && x !== "" ? +x : d),
+		rows = (a, good) => (Array.isArray(a) ? a.filter(x => plain(x) && good(x)) : []),
+		cat = c => (["sci", "hum", "lang", "art", "other"].includes(c) ? c : "other"),
+		key = (x, i) => (text(x.id) || Number.isFinite(x.id) ? x.id : "r" + Date.now().toString(36) + i);
+	for (const k of ["nick", "dream", "color", "map", "curSubj"])
+		if (k in Q && typeof Q[k] !== "string") delete Q[k];
+	if ("subjects" in Q)
+		Q.subjects = rows(Q.subjects, x => text(x.name)).map((x, i) => ({
+			...x,
+			id: key(x, i),
+			cat: cat(x.cat),
+			goal: Math.max(0, num(x.goal, 0))
+		}));
+	if ("exams" in Q)
+		Q.exams = rows(
+			Q.exams,
+			x => text(x.name) && /^\d{4}-\d{2}-\d{2}$/.test(x.date) && !isNaN(Date.parse(x.date))
+		).map((x, i) => ({...x, id: key(x, i)}));
+	if ("todo" in Q) {
+		if (plain(Q.todo) && text(Q.todo.day)) Q.todo.items = rows(Q.todo.items, x => text(x.t));
+		else delete Q.todo;
+	}
+	if ("own" in Q) {
+		const O = plain(Q.own) ? Q.own : {};
+		for (const k of Object.keys(O)) {
+			const r = rows(O[k]?.rows, x => text(x.s) && num(x.min, 0) > 0).map(x => ({...x, min: num(x.min, 50)}));
+			if (r.length) O[k] = {...O[k], rows: r, brk: Math.max(0, num(O[k].brk, 10))};
+			else delete O[k];
+		}
+		Q.own = O;
+	}
+	for (let i = R.length; i--;)
+		if (!plain(R[i]) || !Number.isFinite(R[i].start) || !Number.isFinite(R[i].min)) R.splice(i, 1);
+	if ("items" in M) M.items = rows(M.items, x => text(x.t));
+	if ("inv" in M) M.inv = plain(M.inv) ? M.inv : {};
+	for (const k of Object.keys(M.inv || {})) M.inv[k] = num(M.inv[k], 0);
+	for (const k of ["akari", "coins"]) if (k in M) M[k] = Math.max(0, num(M[k], 0));
+	if ("nk" in M) M.nk = num(M.nk, 1);
+	if ("custom" in T) T.custom = num(T.custom, 40);
+	if ("mode" in T && T.mode !== "c") T.mode = num(T.mode, 25);
+}
 function migrate(D) {
 	let v = D.prefs.v | 0;
 	for (; v < MIGRATIONS.length; v++) {
-		const next = structuredClone(D);
+		const next = copyOf(D);
 		try {
 			MIGRATIONS[v](next);
 		} catch (e) {
@@ -8600,10 +8693,9 @@ function migrate(D) {
 			timer: store.get("timer", {})
 		},
 		was = Object.fromEntries(Object.entries(D).map(([k, x]) => [k, JSON.stringify(x)]));
-	if ((D.prefs.v | 0) < MIGRATIONS.length) {
-		migrate(D);
-		for (const k in was) if (JSON.stringify(D[k]) !== was[k]) store.set(k, D[k]);
-	}
+	tidy(D);
+	if ((D.prefs.v | 0) < MIGRATIONS.length) migrate(D);
+	for (const k in was) if (JSON.stringify(D[k]) !== was[k]) store.set(k, D[k]);
 }
 const AV_SKIN = [
 		"#f3c9a6",
@@ -9193,7 +9285,7 @@ let endArm = 0,
    The other tab shows what is running (S is a copy, askHold keeps it still) under a sheet with one button that brings the session over. */
 Object.assign(I18N.ja, {
 	twT: "べつのタブで集中中です",
-	twP: "タイマーは、先に開いたほうの画面で動いています。この画面は閉じてもだいじょうぶです。",
+	twP: "タイマーは、先に開いたほうの画面で動いています。この画面は閉じてもだいじょうぶです。先の画面を閉じると、ここで続きます。",
 	twGo: "こちらで続ける"
 });
 const RUN = p => p === "focus" || p === "paused" || p === "exam";
@@ -9201,6 +9293,7 @@ const Tabs = {
 	id: uid(),
 	other: false /* another tab owns the running session */,
 	drop: null,
+	gone: 0 /* since when nobody has had the session */,
 	can: !!navigator.locks?.request,
 	name(v) {
 		try {
@@ -9291,6 +9384,22 @@ const Tabs = {
 		changed();
 		loop();
 	},
+	/* the screen with the timer was closed: this one goes on by itself, as soon as it is looked at. A few seconds are left for a screen that only opens again. */
+	async watch() {
+		if (!this.other || document.hidden) {
+			this.gone = 0;
+			return;
+		}
+		const held = this.can
+			? (await navigator.locks.query()).held.some(l => l.name === "focusfamily-timer")
+			: store.raw("tab") && Date.now() - (store.get("timer", {}).hb || 0) < 90e3;
+		if (held || !this.other) this.gone = 0;
+		else if (!this.gone) this.gone = Date.now();
+		else if (Date.now() - this.gone > 3500) {
+			this.gone = 0;
+			this.here();
+		}
+	},
 	/* こちらで続ける: the owner stops at once, then this page opens again at the place where the session was started */
 	async here() {
 		if (!(await this.claim(true))) return;
@@ -9304,10 +9413,13 @@ const Tabs = {
 			saveP();
 		}
 		track("tab_take");
+		/* without locks the page that opens now must find the session free, or it would take its own old number for another tab */
+		if (!this.can) this.name("");
 		location.reload();
 	}
 };
 $("twinGo").onclick = () => Tabs.here();
+setInterval(() => Tabs.other && Tabs.watch().catch(() => {}), 1e3);
 $("twin").addEventListener("cancel", e => e.preventDefault());
 addEventListener("pagehide", () => {
 	if (RUN(S.phase) && !Tabs.other) Tabs.release();
@@ -14479,11 +14591,13 @@ Object.assign(I18N.ja, {
 	n3NetTown: "立体の町を読みこめませんでした。勉強部屋とタイマーは使えます。",
 	n3NetMy: "立体の家を読みこめませんでした。勉強部屋とタイマーは使えます。",
 	n3GlTown: "この端末では立体表示ができませんでした。場所をえらぶと、席の一覧が出ます。",
+	n3BugTown: "町の絵を出すとちゅうで止まりました。場所をえらぶと、席の一覧が出ます。",
+	n3BugRoom: "部屋の絵を出すとちゅうで止まりました。下の一覧から席をえらべます。",
 	n3Again: "もう一度ためす",
 	n3Busy: "つないでいます…",
 	n3Place: "場所をえらぶ"
 });
-/* the 3D picture cannot be drawn. "net": its files did not arrive (no connection, a filter), so trying again helps; "gl": this device cannot draw it.
+/* the 3D picture cannot be drawn. "net": its files did not arrive (no connection, a filter), so trying again helps; "gl": this device cannot draw it; "bug": our own code broke while it was drawn.
    In a room the list of seats moves out of the drawer into this card, so that a seat can be picked at once. */
 const No3D = {
 	why: "",
@@ -14505,13 +14619,25 @@ const No3D = {
 			$("n3Place").onclick = () => $("b-places").click();
 		}
 		/* a device without the 3D picture is used all the same: its files are kept for a visit without a connection too */
-		if (why === "gl") keepFiles();
+		if (why !== "net") keepFiles();
 		const net = why === "net",
 			out = P.city || P.mine;
 		c.querySelector("h2").hidden = !net;
 		c.querySelector("h2").textContent = t("n3Net");
 		c.querySelector("p").textContent = t(
-			net ? (P.city ? "n3NetTown" : P.mine ? "n3NetMy" : "n3NetRoom") : out ? "n3GlTown" : "noGL"
+			net
+				? P.city
+					? "n3NetTown"
+					: P.mine
+						? "n3NetMy"
+						: "n3NetRoom"
+				: why === "bug"
+					? out
+						? "n3BugTown"
+						: "n3BugRoom"
+					: out
+						? "n3GlTown"
+						: "noGL"
 		);
 		$("n3Again").hidden = !net;
 		$("n3Again").textContent = t("n3Again");
@@ -14561,7 +14687,7 @@ const draw3D = () =>
 		console.warn("3d", e);
 		Oops.note(e);
 		Oops.line();
-		No3D.show("gl");
+		No3D.show("bug");
 	});
 async function build3D() {
 	buildReady = false;
@@ -22543,7 +22669,7 @@ Object.assign(I18N.ja, {
 	bkCopy: "コピーする",
 	bkSave: "ファイルに保存",
 	bkBack: "バックアップから戻す",
-	bkUndo: "もとにもどす",
+	bkUndo: "元に戻す",
 	bkNever: "まだバックアップしていません。",
 	bkLast: "さいごのバックアップ：{d}（記録{n}回）",
 	bkCopied: "コピーしました。メモのアプリなどにはりつけて保存してください。",
@@ -22571,11 +22697,11 @@ Object.assign(I18N.ja, {
 	bkNoName: "なし",
 	bkSwap: "記録のほかは、このバックアップの内容に入れかわります。いまの記録は消えません。",
 	bkAdd: "前の形のバックアップです。記録、科目、試験日だけを、いまのデータにたします。",
-	bkOnce: "戻したあと、1回だけもとにもどせます。",
+	bkOnce: "まちがえても、あとから1回だけ元に戻せます。",
 	bkDo: "この内容に戻す",
 	bkNo: "やめる",
 	m_bkDone: "バックアップから戻しました。",
-	m_bkUndone: "戻す前のデータにもどしました。",
+	m_bkUndone: "戻す前のデータにしました。",
 	bkrNone: "記録が消えないように、とっておけます。",
 	bkrAgo: "バックアップから{n}日たちました。",
 	bkrGo: "コピーして保存",
@@ -22587,8 +22713,8 @@ Object.assign(I18N.ja, {
 	svPc: "パソコン",
 	svOk: "保存できました。",
 	lsT: "保存していたデータの一部が読めませんでした",
-	lsSome: "読めたところは、もどしました。もとのデータも、消さずにとってあります。",
-	lsNone: "もとのデータは、消さずにとってあります。バックアップがあれば戻せます。"
+	lsSome: "読めたところは、元に戻しました。前のデータも、消さずにとってあります。",
+	lsNone: "前のデータは、消さずにとってあります。バックアップがあれば戻せます。"
 });
 /* for text that comes from outside the app: no markup, no odd keys */
 const cleanIn = v =>
@@ -22665,9 +22791,9 @@ const Backup = {
 				out[k] = JSON.parse(store.mem[k] ?? store.raw(k));
 			} catch (e) {}
 		}
-		out.prefs = structuredClone(P);
+		out.prefs = copyOf(P);
 		out.sessions = sessions;
-		out.mycity = structuredClone(MC);
+		out.mycity = copyOf(MC);
 		out.timer = {mode: S.mode, custom: S.custom, subj: S.subj};
 		if (!all) {
 			delete out.prefs.id;
@@ -22839,6 +22965,7 @@ const Backup = {
 		store.reloading = true;
 		localStorage.setItem(STORE_PRE + "gen", uid());
 		sessionStorage.setItem("focusfamily.say", say);
+		if (say === "m_bkDone") sessionStorage.setItem("focusfamily.back", "1");
 		location.reload();
 		return true;
 	},
@@ -22871,7 +22998,7 @@ const Backup = {
 			if (!plain(next.mycity)) delete next.mycity;
 			next.timer = {phase: "idle", mode: 25, ...(plain(next.timer) ? next.timer : {})};
 		} else {
-			const Q = (next.prefs = structuredClone(P));
+			const Q = (next.prefs = copyOf(P));
 			for (const s of Array.isArray(g.d.subjects) ? g.d.subjects : [])
 				if (s && s.name && !Q.subjects.some(x => x.name === s.name))
 					Q.subjects.push({
@@ -24176,6 +24303,12 @@ Install.first();
 track("open", {lang: P.lang, w: innerWidth, v: APP_VER, app: Install.on ? 1 : 0});
 draw3D();
 Oops.up = true;
+/* the start went well: the line for a fault no longer offers the state from before a restore */
+setTimeout(() => {
+	try {
+		sessionStorage.removeItem("focusfamily.back");
+	} catch (e) {}
+}, 20e3);
 /* what went wrong before this point, and at a start that did not get this far */
 {
 	const old = store.get("err0", []);

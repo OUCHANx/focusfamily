@@ -6830,13 +6830,16 @@ body:has(#travel:not([hidden])) .over{
 /* a phone on its side: the group names stand beside their tiles, so that all three groups fit above the bar */
 @media (max-height:499.98px){
 	.drawer{
-		width:min(560px,calc(100% - 2*var(--space-2)))
+		width:min(600px,calc(100% - 2*var(--space-2)))
 	}
 	.drawer:not([hidden]){
 		display:grid;
 		grid-template-columns:max-content minmax(0,1fr);
 		align-items:center;
 		padding-block:var(--space-1)
+	}
+	.drawer::before{
+		display:none
 	}
 	.drawer h2{
 		margin:0
@@ -7104,6 +7107,14 @@ body:has(#startD[open]) :is(.over,.stage .hud,.stage .sessbar){
 	padding-top:var(--space-2);
 	border-top:1px solid var(--line);
 	justify-content:center
+}
+@media (max-height:499.98px){
+	#drawer .pagelinks{
+		grid-column:1/-1;
+		gap:0 var(--space-3);
+		margin-top:var(--space-1);
+		padding-top:0
+	}
 }
 /* how it works */
 .howto{

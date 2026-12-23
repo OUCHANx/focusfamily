@@ -7260,6 +7260,10 @@ body:has(#startD[open]) :is(.over,.stage .hud,.stage .sessbar){
 	#placeChip{
 		gap:var(--space-1)
 	}
+	/* in the town only the loudspeaker stands on the right */
+	.stage .hud.tl:has(.pc-cd){
+		max-width:calc(100% - 76px)
+	}
 	#placeChip .ring{
 		width:20px;
 		height:20px;

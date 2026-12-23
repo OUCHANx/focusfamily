@@ -1,10 +1,11 @@
 /* Focusfamily screen check.
    Serves the app locally with the live database switched off, walks through every screen on a PC
    and a phone size, saves screenshots, and scans each screen for English text, buttons without a
-   name and tap targets that are too small. Open tools/shots/index.html afterwards.
+   name and tap targets that are too small. Open tools/shots/index.html afterwards. Exit 1 when something must be fixed.
    Usage: cd tools && npm i && node check.mjs            (uses the installed Google Chrome)
           CHROME=/path/to/chrome node check.mjs          (any other Chromium) */
 import {chromium} from 'playwright-core';
+import {RULE,english,writtenEnglish} from './japanese.mjs'; /* what may stand on the screen in Latin letters: one list, also for dictcheck.mjs */
 import http from 'http';import fs from 'fs';import path from 'path';import {fileURLToPath} from 'url';
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),OUT=path.join(ROOT,'tools','shots');
 fs.rmSync(OUT,{recursive:true,force:true});fs.mkdirSync(OUT,{recursive:true});
@@ -16,14 +17,12 @@ const srv=http.createServer((q,s)=>{const u=decodeURIComponent(new URL(q.url,'ht
 const PORT=srv.address().port,URL0=`http://127.0.0.1:${PORT}/index.html`;
 
 /* --- static checks on the source --- */
-const src=fs.readFileSync(path.join(ROOT,'index.html'),'utf8'),staticIssues=[];
-for(const m of src.matchAll(/fillText\(\s*(["'`])([^"'`]*)\1/g))if(/[A-Za-z]/.test(m[2].replace(/Focusfamily/g,'')))staticIssues.push(`3D sign text in English: ${m[2]}`);
-for(const m of src.matchAll(/aria-label="([^"$]*)"/g))if(/[A-Za-z]/.test(m[1]))staticIssues.push(`aria-label in English: ${m[1]}`);
+const staticIssues=writtenEnglish(fs.readFileSync(path.join(ROOT,'index.html'),'utf8'));
 
 /* --- per-screen scan, run inside the page --- */
 const SCAN=()=>{const vis=el=>{if(!el)return false;const d=el.closest('dialog');if(d&&!d.open)return false;const r=el.getBoundingClientRect();if(!r.width||!r.height)return false;const cs=getComputedStyle(el);return cs.visibility!=='hidden'&&cs.display!=='none'&&+cs.opacity!==0};
   const latin=new Set(),w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;
-  while(n=w.nextNode()){const p=n.parentElement;if(!p||['SCRIPT','STYLE'].includes(p.tagName))continue;const tx=n.nodeValue.replace(/Focusfamily/g,'');if(/[A-Za-z]/.test(tx)&&vis(p))latin.add(n.nodeValue.trim().slice(0,50))}
+  while(n=w.nextNode()){const p=n.parentElement;if(!p||['SCRIPT','STYLE'].includes(p.tagName))continue;if(/[A-Za-z]/.test(n.nodeValue)&&vis(p))latin.add(n.nodeValue.trim())}
   for(const el of document.querySelectorAll('[placeholder]'))if(vis(el)&&/[A-Za-z]/.test(el.placeholder))latin.add('placeholder: '+el.placeholder);
   const noName=[],small=[];for(const b of document.querySelectorAll('button,a[href],input,select')){if(!vis(b))continue;
     const name=(b.getAttribute('aria-label')||b.textContent||b.value||b.title||'').trim();if(!name&&!b.labels?.length)noName.push(b.id||b.className||b.tagName);
@@ -43,7 +42,7 @@ for(const [dev,vp] of[['pc',{width:1280,height:800}],['phone',{width:390,height:
   const $=sel=>page.locator(sel).first(),clickJS=sel=>page.evaluate(s=>document.querySelector(s)?.click(),sel);
   const closeAll=()=>page.evaluate(()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());for(const id of['drawer','reward','bcard','places','friends','spkP'])document.getElementById(id)&&(document.getElementById(id).hidden=true)});
   const shot=async name=>{await W(500);const file=`${dev}-${String(report.filter(r=>r.dev===dev).length+1).padStart(2,'0')}-${name}.png`;await page.screenshot({path:path.join(OUT,file)});
-    const s=await page.evaluate(SCAN);report.push({dev,name,file,...s})};
+    const s=await page.evaluate(SCAN);s.latin=s.latin.filter(x=>english(x.replace(/^placeholder: /,''),RULE)).map(x=>x.slice(0,50));report.push({dev,name,file,...s})};
   await page.goto(URL0+'#room');await W(6500);await closeAll();
   const steps=[
     ['町',async()=>{}],
@@ -90,3 +89,4 @@ console.log(`screens: ${report.length}, must-fix: ${total}, small buttons: ${rep
 for(const i of staticIssues)console.log('  static:',i);
 for(const r of report){const p=[...r.latin.map(x=>'EN '+x),...r.noName.map(x=>'NONAME '+x),...(r.error?['ERR '+r.error]:[])];if(p.length)console.log(`  ${r.dev} ${r.name}: ${p.join(' | ')}`)}
 console.log('open: tools/shots/index.html');
+process.exit(total?1:0);

@@ -77,6 +77,8 @@ Native `<dialog>` uses the top layer and needs no z-index.
 ## Sizes
 - Tap target: `--hit` 44px on touch (`pointer:coarse` or ≤768px), 32px minimum on desktop (WCAG 2.5.8 needs 24).
 - Bottom bar: `--bar-h` 68px (button 56 + padding) + `env(safe-area-inset-bottom)`; panels end at `--bar-gap` 86px above the bottom.
+- Top chips on phones: the second line (points, no connection) starts at `--row2` 50px, 66px under 375 px width.
+- `--code-paper` #fff is only the paper of the camera code; a camera needs the full contrast.
 - Icons: 16 (inline with text), 20 (chips), 24 (bar and tools). 2px round stroke.
 - Buttons: small 36 (desktop only), default 44, big 52.
 - Containers: sheet ≤ 640px; floating panel ≤ 360–400px; text pages ≤ 1100px; reading text ≤ 40 Japanese characters per line.

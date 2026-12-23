@@ -164,6 +164,8 @@ await part("b", async () => {
 			for (const k of keys) {
 				await say(v, k, {s: "窓辺の席 6"});
 				await wait(1000);
+				/* a busy machine may still be sliding it in */
+				await v.p.evaluate(() => Promise.all(document.querySelector("#toast").getAnimations().map(a => a.finished.catch(() => {}))));
 				const u = await under(v);
 				if (u.length) hits[n + " " + k] = u;
 				await shot(v, `msg-${w}x${h}-${n}`);

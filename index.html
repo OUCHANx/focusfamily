@@ -665,6 +665,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 	border:1px solid rgba(255,196,107,.45);
 	animation:pop .35s ease-out
 }
+/* panels only fade in: moving them while they open made Float measure a wrong place */
+@keyframes panelIn{
+	from{
+		opacity:0
+	}
+}
 @keyframes pop{
 	from{
 		transform:translate(-50%,-44%) scale(.9);
@@ -1547,6 +1553,13 @@ details.list summary{
 	align-content:start;
 	z-index:6
 }
+/* only the buttons are there for the finger, not the empty corner beside them */
+.stage .tools.tools{
+	pointer-events:none
+}
+.stage .tools.tools button{
+	pointer-events:auto
+}
 .stage .tools.tools button{
 	min-height:40px!important;
 	height:auto;
@@ -2135,7 +2148,7 @@ img.ic{
 	padding:var(--space-4);
 	z-index:8;
 	box-shadow:0 14px 40px rgba(0,0,0,.45);
-	animation:pop .25s ease-out
+	animation:panelIn var(--t-base) ease-out
 }
 .stage .bcard h3{
 	margin:0;
@@ -2526,7 +2539,7 @@ img.ic{
 	border-radius:var(--r-l);
 	border:1px solid var(--line);
 	z-index:8;
-	animation:pop .2s ease-out
+	animation:panelIn var(--t-base) ease-out
 }
 .stage .places h3{
 	margin:0 0 10px;
@@ -4885,6 +4898,7 @@ input:disabled,select:disabled,textarea:disabled{
 }
 .zone .n small{
 	display:block;
+	white-space:nowrap;
 	font-size:var(--fs-1);
 	color:var(--soft)
 }
@@ -8077,6 +8091,8 @@ const Float = (() => {
 	if (st) {
 		const mo = new MutationObserver(later);
 		mo.observe(st, {subtree: true, attributes: true, attributeFilter: ["hidden"]});
+		/* the reward card grows while it opens: measured again when it stands */
+		$("reward").addEventListener("animationend", later);
 		for (const id of PANELS) $(id) && mo.observe($(id), {childList: true});
 		addEventListener("resize", later);
 	}

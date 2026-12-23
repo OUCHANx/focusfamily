@@ -164,6 +164,8 @@ await part("b", async () => {
 			hits = {};
 		const look = async (n, keys = ["m_start", "m_pause"]) => {
 			for (const k of keys) {
+				/* while the timer runs the buttons go 4 s after the last touch: a key brings them back */
+				await v.p.keyboard.press("Shift");
 				await say(v, k, {s: "窓辺の席 6"});
 				await wait(1000);
 				/* a busy machine may still be sliding it in */
@@ -179,22 +181,23 @@ await part("b", async () => {
 		/* the sheet before the start only ever meets this one */
 		await look("timer", ["m_sat"]);
 		await v.p.evaluate(() => document.querySelector("#b-start").click());
-		await v.until(() => /集中をはじめました/.test(document.querySelector("#toast").innerText) && !document.querySelector("#toast").hidden, null, 6000, "the message after はじめる");
+		await v.until(() => /集中をはじめました/.test(document.querySelector("#live").textContent), null, 6000, "the message after はじめる, read aloud");
 		await wait(900);
-		await look("running");
+		ok(`b: ${w}x${h} the start is only read aloud`, !/集中をはじめました/.test(await v.p.evaluate(() => { const e = document.querySelector("#toast"); return e.hidden ? "" : e.innerText; })));
+		await look("running", ["m_pause"]);
 		await v.p.evaluate(() => document.querySelector("#b-friends").click());
 		await wait(600);
-		await look("friends");
+		await look("friends", ["m_pause"]);
 		await v.p.evaluate(() => { document.querySelector("#b-friends").click(); document.querySelector("#b-info").click(); });
 		await wait(600);
-		await look("drawer");
+		await look("drawer", ["m_pause"]);
 		await v.p.evaluate(() => { document.querySelector("#b-info").click(); document.querySelector("#drawer [data-go=store]").click(); });
 		await wait(900);
-		await look("store");
+		await look("store", ["m_pause"]);
 		ok(`b: ${w}x${h} over no button`, !Object.keys(hits).length, hits);
 		if (w === 390 && h === 844) {
 			await v.p.evaluate(() => document.querySelector("#shop").close());
-			await say(v, "m_start");
+			await say(v, "m_pauseOver0");
 			await say(v, "m_pause");
 			ok("b: one at a time, the new one stays", (await v.p.evaluate(() => document.querySelectorAll("#toast").length)) === 1 && /一時停止中/.test(await v.text("#toast")));
 			await wait(4500);
@@ -395,7 +398,7 @@ await part("l", async () => {
 		await v.ctx.close();
 	}
 });
-/* h: somebody else has my seat after the connection was away: a free one is taken and said at once, also while the timer runs */
+/* h: somebody else has my seat after the connection was away: a free one is taken and said at once; while the timer runs it is read aloud and shown when the session is over */
 await part("h", async () => {
 	for (const [n, claim, run] of [["only my seat is gone", a => (a.p_seat === 5 ? "taken" : "ok"), true], ["no seat is free", () => "taken", true], ["before the start", a => (a.p_seat === 5 ? "taken" : "ok"), false]]) {
 		const v = await open(ROOM, 390, 664, {net: true});
@@ -408,14 +411,21 @@ await part("h", async () => {
 		await v.p.evaluate(() => { window.__down = true; dispatchEvent(new Event("offline")); });
 		await wait(1200);
 		await v.p.evaluate(f => { window.__down = false; window.__seat = null; window.__claim = eval(f); dispatchEvent(new Event("online")); }, String(claim));
-		await v.until(() => /席がほかの人に/.test(document.querySelector("#toast").innerText) && !document.querySelector("#toast").hidden, null, 6000, "the message: " + n);
+		const shown = () => /席がほかの人に/.test(document.querySelector("#toast").innerText) && !document.querySelector("#toast").hidden;
+		if (run) await v.until(() => /席がほかの人に/.test(document.querySelector("#live").textContent), null, 6000, "read aloud: " + n);
+		else await v.until(shown, null, 6000, "the message: " + n);
 		await wait(500);
-		const x = await v.text("#toast"),
+		const x = run ? await v.p.evaluate(() => document.querySelector("#live").textContent) : await v.text("#toast"),
 			seat = await v.p.evaluate(() => JSON.parse(localStorage.getItem("focusfamily.v1.prefs")).seat),
 			gone = n === "no seat is free";
 		ok(`h: ${n}: the seat`, gone ? seat === 5 /* the session goes on, the server is asked for a chair again every minute */ : seat >= 0 && seat !== 5, seat);
 		ok(`h: ${n}: the message`, /移りました/.test(x) === !gone && /記録は続いています/.test(x) === run, x);
-		if (run) ok(`h: ${n}: the timer runs on`, (await v.timer()) === "focus", await v.timer());
+		if (run) {
+			ok(`h: ${n}: the timer runs on, nothing over it`, (await v.timer()) === "focus" && !(await v.p.evaluate(shown)), await v.timer());
+			await v.p.evaluate(() => { const e = document.querySelector("#b-end"); e.click(); if ((JSON.parse(localStorage.getItem("focusfamily.v1.timer") || "{}").phase) === "focus") setTimeout(() => e.click(), 500); });
+			await v.until(shown, null, 25000, "shown after the session: " + n);
+			ok(`h: ${n}: shown after the session, without the running record`, !/記録は続いています/.test(await v.text("#toast")), await v.text("#toast"));
+		}
 		await shot(v, "seat-lost-" + (gone ? "none" : run ? "moved" : "idle"));
 		end(v, "h " + n);
 		await v.ctx.close();

@@ -22,13 +22,13 @@ cd tools && npm i && node fmt.mjs --check
 ```bash
 cd tools && npm i && node check.mjs
 ```
-- Serves the repo locally with the live database switched off (config.js is replaced), opens it in the installed Google Chrome (`CHROME=/path` for another Chromium), with an English browser locale on purpose, and walks 23 screens on a PC (1280×800) and a phone (390×844): town, places, building card, friends, quests, store/closet/premium, calendar, entering a room, timer setup, focusing, reward, floor plan, profile, My Home, home desk, character creator, records, exam, story, settings.
+- Serves the repo locally with the live database switched off (config.js is replaced), opens it in the installed Google Chrome (`CHROME=/path` for another Chromium), with an English browser locale on purpose, and walks 28 screens on a PC (1280×800) and a phone (390×844): town, places, building card, friends, quests, store/closet/premium, calendar, entering a room, timer setup, focusing (with buttons, without, dark), reward, floor plan, profile, My Home, home desk, character creator, records, exam, story, settings.
 - Fails on: visible English (only "Focusfamily" is allowed), English `aria-label`s, English text drawn on 3D signs (`fillText`), buttons with no name, JavaScript errors. Warns on buttons under 32 px.
 - Then **look at the screenshots**: open `tools/shots/index.html` or read the PNGs. Check especially the phone ones for overlapping panels, text under buttons, and things covered by the right-hand menu. Send the person the screenshots that changed.
 - When you add a new screen or panel, add a step for it in `check.mjs`.
 
 ## 2a. UI audit (any change people see)
-- `node tools/audit.mjs`: 14 screens × 8 widths (320–1920). Every count must stay at 0: overflow, contrast (incl. text < 12px), tap targets (44px on touch), unnamed, unlabeled, offscreen, covered, console errors. Details: the `ui-audit` skill.
+- `node tools/audit.mjs`: 17 screens × 8 widths (320–1920). Every count must stay at 0: overflow, contrast (incl. text < 12px), tap targets (44px on touch), unnamed, unlabeled, offscreen, covered, console errors. Details: the `ui-audit` skill.
 - Run it after `check.mjs` (check.mjs clears `tools/shots`).
 
 ## 2b. Characters, buildings, walking
@@ -38,6 +38,8 @@ cd tools && npm i && node check.mjs
 - Look at each picture against DESIGN.md: one standout per screen, nothing covering the bottom bar, faces readable, no sharp boxes.
 
 ## 2c. Saved data, own files, versions (any change of start-up, saving, loading or files)
+- `node tools/navtest.mjs`: the bottom bar, その他, the rooms before a session, one orange button per screen. `node tools/firstvisit.mjs`: taps to the first running timer.
+- `node tools/calmtest.mjs`: the running session: buttons go after 4 s and come back without pressing anything, no messages, the dark picture draws nothing. `node tools/camall.mjs shots`: the picture of every seat shows people or a window, no wall (after any change of a room, seats or the camera).
 - `node tools/savetest.mjs`: saving that fails, damaged data, backup and restore, two tabs, the day change at 04:00.
 - `node tools/nettest.mjs`: nothing from another address, the policy line, no connection, no 3D, offline after one visit. `node tools/vendor.mjs check`: the bundled libraries are the published ones.
 - `node tools/vertest.mjs`: update notice, offline worker, faults, home screen.

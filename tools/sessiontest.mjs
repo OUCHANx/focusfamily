@@ -62,8 +62,8 @@ function STUB(o){if(!/^http/.test(location.protocol))return;const T=window.__t={
   else Object.defineProperty(Navigator.prototype,'wakeLock',{configurable:true,get:()=>({request(){T.wl.req++;if(document.hidden||o.wl==='fail')return Promise.reject(new DOMException('no','NotAllowedError'));const s=new EventTarget();s.released=false;s.release=()=>{if(!s.released){s.released=true;live.delete(s);T.wl.rel++;T.wl.held=live.size;s.dispatchEvent(new Event('release'))}return Promise.resolve()};live.add(s);T.wl.held=live.size;return Promise.resolve(s)}})});
   window.__hide=h=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>h});Object.defineProperty(document,'visibilityState',{configurable:true,get:()=>h?'hidden':'visible'});
     const ev=()=>document.dispatchEvent(new Event('visibilitychange'));if(h&&o.evFirst)ev();if(h)for(const s of [...live])s.release();if(!h||!o.evFirst)ev()}}
-/* a real tap; a tap that something else swallows is a failure */
-const tap=async(p,sel)=>{try{await p.locator(sel).first().click({timeout:6000});return true}catch(e){console.log('     tap failed:',sel,String(e.message).split('\n').slice(0,4).join(' / ').slice(0,300));return false}};
+/* a real tap; a tap that something else swallows is a failure. While a session runs the buttons are gone 4 s after the last touch (calmtest.mjs looks at that): a key brings them back first */
+const tap=async(p,sel)=>{try{if(sel!=='#sleep'&&await p.evaluate(()=>document.body.classList.contains('calm')||!document.getElementById('sleep').hidden)){await p.keyboard.press('Shift');await W(400)}await p.locator(sel).first().click({timeout:6000});return true}catch(e){console.log('     tap failed:',sel,String(e.message).split('\n').slice(0,4).join(' / ').slice(0,300));return false}};
 /* the element is inside the screen and is the top thing at its own centre */
 const hit=(p,sel)=>p.evaluate(sel=>{const s=document.querySelector(sel);if(!s||s.hidden)return{ok:false,why:'hidden'};const r=s.getBoundingClientRect(),t=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
   const inView=r.width>0&&r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth;return{ok:inView&&!!t&&(t===s||s.contains(t)),y:Math.round(r.top),h:Math.round(r.height),top:t?(t.id||t.className):null}},sel);
@@ -102,7 +102,7 @@ if(on('d')){const {ctx,p,errs}=await open({}, {clock:true});
   await ff(p,2);s=await st(p);ok('d: reward card is still there 2 minutes later',s.reward,JSON.stringify(s));await p.screenshot({path:path.join(OUT,'reward.png')});
   await p.evaluate(()=>{const r=document.getElementById('reward').getBoundingClientRect();document.elementFromPoint(r.left+6,r.top+r.height/2).click()});await W(300);ok('d: a tap on the empty paper of the card does not close it',(await st(p)).reward);
   ok('d: もう1回集中する can be tapped',await tap(p,'#rwAgain'));await W(1200);s=await st(p);
-  ok('d: it starts the next session at once, same length and subject, with the n-th session toast',s.phase==='focus'&&s.mode===25&&s.subj==='英語'&&!s.reward&&/2回目/.test(s.toast),JSON.stringify(s));
+  ok('d: it starts the next session at once, same length and subject, and the n-th session is read aloud, not shown',s.phase==='focus'&&s.mode===25&&s.subj==='英語'&&!s.reward&&!s.toast&&/2回目/.test(await p.evaluate(()=>document.getElementById('live').textContent)),JSON.stringify(s));
   await ff(p,26);s=await st(p);ok('d: second session completes',s.reward&&s.phase==='break'&&s.n===3,JSON.stringify(s));
   ok('d: 休憩する closes the card',await tap(p,'#rwRest')&&!(await st(p)).reward);
   await ff(p,6);s=await st(p);ok('d: when the break ends an invitation with もう1回集中する shows',s.phase==='idle'&&s.reward&&/休憩おわり/.test(s.rewardTxt)&&/もう1回集中する/.test(s.rewardTxt),JSON.stringify(s));

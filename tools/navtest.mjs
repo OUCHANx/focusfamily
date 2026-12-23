@@ -199,33 +199,37 @@ for (const size of sizes) {
 		await v.tap("#m-go");
 		await wait(1500);
 		T("c: seated: one tap starts", (await phase()) === "focus", await phase());
+		/* while a session runs the buttons go 4 s after the last touch (calmtest.mjs); a key brings them back */
+		const back = () => p.keyboard.press("Shift");
+		await back();
 		const run = await look("running", "m-town"),
 			go = run.bs[2].t.replace(/\s/g, "");
 		T("c: running: the middle shows the time", /残り時間\d\d:\d\d/.test(go) && !run.orange.length, [go, run.orange]);
 		if (wide) {
-			const c = await p.evaluate(() => { const e = document.querySelector("#clock"), r = e.getBoundingClientRect(); return {f: parseFloat(getComputedStyle(e).fontSize), mid: r.x + r.width / 2, y: r.y}; });
+			const c = await p.evaluate(() => { const e = document.querySelector("#fvClock"), r = e.getBoundingClientRect(); return {f: parseFloat(getComputedStyle(e).fontSize), mid: r.x + r.width / 2, y: r.y}; });
 			T("g: large digits at the top centre", c.f >= 56 && c.f <= 76 && Math.abs(c.mid - w / 2) < 12 && c.y < h / 4, c);
 		}
+		await back();
+		T("c: 一時停止, おわる and やること stand above the bar", (await seen("#b-pause")) && (await seen("#b-end")) && (await v.text("#b-sess")) === "やること" && !(await seen("#hudL")), await v.text("#sessBar"));
 		await v.tap("#m-go");
 		await wait(800);
-		T("c: a tap brings the controls", (await seen("#b-pause")) && (await seen("#b-end")));
+		T("c: a tap on the time opens the panel, with the same two buttons", (await seen("#hudL")) && (await seen("#b-pause")) && (await seen("#b-end")));
 		await look("controls", "m-town");
 		await v.tap("#m-go");
 		await wait(800);
-		T("c: the next folds them", !(await seen("#b-end")));
+		T("c: the next folds it", !(await seen("#hudL")) && (await seen("#fview")));
+		await back();
 		await v.tap("#m-log");
 		await wait(700);
 		T("c: the time goes on in the bar of a page", /\d\d:\d\d/.test(await v.text("#m-go")));
 		await v.tap("#m-go");
 		await wait(1000);
-		T("c: from a page the tap leads to the controls", (await seen("#stage")) && (await seen("#b-end")));
+		T("c: from a page the tap leads back to the room and its buttons", (await seen("#stage")) && (await seen("#b-end")) && (await seen("#fview")));
+		await back();
 		await v.tap("#b-pause");
 		await wait(700);
-		await look("paused", "m-town");
-		await p.evaluate(() => window.setFold(true));
-		await wait(700);
-		const pa = await look("paused-folded", "m-town");
-		T("c: paused: 再開する, and a way to the controls", pa.bs[2].t === "再開する" && /操作を出す/.test(await v.text("#b-sess")), [pa.bs[2].t, await v.text("#sessBar")]);
+		const pa = await look("paused", "m-town");
+		T("c: paused: 再開する, and おわる and やること above the bar", pa.bs[2].t === "再開する" && (await seen("#b-end")) && (await v.text("#b-sess")) === "やること", [pa.bs[2].t, await v.text("#sessBar")]);
 		await v.tap("#m-go");
 		await wait(700);
 		T("c: it goes on", (await phase()) === "focus", await phase());

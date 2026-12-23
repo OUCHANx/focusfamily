@@ -61,9 +61,9 @@ if (on("frames")) {
 	say(c.n > 3 && c.rate <= 8.5, "room, touched: at most 8 a second", JSON.stringify(c));
 	await p.evaluate(() => window.__age(11000)); await wait(300); c = await count(p, 5000);
 	say(c.n > 3 && c.rate <= 4.3 && only(c, "life", "event") && !(c.by.event > 1), "room, left alone 10 s: at most 4 a second", JSON.stringify(c));
-	await p.evaluate(() => { document.getElementById("sleep").hidden = false; }); await wait(500); c = await count(p, 3000);
+	await p.evaluate(() => { window.__ff.dim(); }); await wait(1500); c = await count(p, 3000);
 	say(c.n === 0, "dim screen: nothing", JSON.stringify(c));
-	await p.evaluate(() => { document.getElementById("sleep").hidden = true; }); c = await count(p, 1500);
+	await p.evaluate(() => { document.getElementById("sleep").click(); }); c = await count(p, 1500);
 	say(c.n > 0, "dim screen gone: drawn again", JSON.stringify(c));
 	await p.evaluate(() => document.querySelector("#drawer [data-go=store]").click()); await wait(800); c = await count(p, 3000);
 	say(c.n === 0, "store open: nothing", JSON.stringify(c));

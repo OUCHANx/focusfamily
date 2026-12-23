@@ -133,10 +133,10 @@ There is no loop. A new size of the stage empties the canvas, so `fit` draws the
 
 | Where | Frames |
 |---|---|
-| Page hidden, dim screen, a dialog or a panel over the whole stage, another page of the app | none; what was asked for meanwhile is drawn once afterwards |
+| Page hidden, dark screen (the last picture stays under it), a dialog or a panel over the whole stage, another page of the app | none; what was asked for meanwhile is drawn once afterwards |
 | Town, up to 20 s after the last touch, or while walking, moving the camera or during its slow first look | up to 30 a second |
 | Town, later | 10 a second while the train is in the picture; none after 60 s |
-| Room, while the camera moves | up to 30 a second |
+| Room, while the camera moves (also once when a session starts or ends: 2.6 s to the shot that suits the clock) | up to 30 a second |
 | Night train seen from above, up to 20 s after the last touch | up to 30 a second (the landscape passes); then the train slows down and stands. Not in かるい, not with less motion |
 | Room, up to 10 s after a touch | 8 a second |
 | Room, later | 4 a second; one every 5 s in かるい or with reduced motion |

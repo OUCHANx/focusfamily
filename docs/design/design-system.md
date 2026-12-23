@@ -36,8 +36,7 @@ All tokens live in `:root` at the top of `index.html`. Use the token, never a ra
 | `--fs-5` | 20 | panel titles |
 | `--fs-6` | 26 | page titles |
 | `--fs-7` | 34 | key numbers |
-| timer | clamp(52px, 9vw, 76px) | the focus clock only |
-| `--fs-clock` | clamp(56px, 5vw, 76px) | the running time at the top centre from 1024px |
+| `--fs-clock` | clamp(56px, 5vw, 76px) | the time of a running session; `--fs-clock-s` clamp(56px, 16vw, 64px) up to 599px wide or lower than 500px |
 | `--fs-bar` | 12, from 1024px 14 | labels of the bottom bar |
 
 Bar sizes: `--bar-b` 56 / 72 (button), `--bar-go` 68 / 84 (middle button), `--bar-gap` 90 / 112 (where sheets end above it), `--dock-w` 372 (friends column on a PC).
@@ -81,7 +80,8 @@ Native `<dialog>` uses the top layer and needs no z-index.
 
 ## Sizes
 - Tap target: `--hit` 44px on touch (`pointer:coarse` or ≤768px), 32px minimum on desktop (WCAG 2.5.8 needs 24).
-- Dim screen while focusing: text `--sleep-ink` #857999 on black (5.2:1).
+- Focus block: `--fv-ink` #fff8ea and `--fv-soft` #eaddc8 on `--fv-shade` (night 76%), at least 4.5:1 even over a white picture; track of the thin line `--fv-line`.
+- Dark screen while focusing: `--dark` (80%) over the last picture, text `--sleep-ink` #a99db6 on it (4.5:1 even over a white picture); black with もっと暗く.
 - Large buttons (action row of the timer sheet): `--hit-l` 52px.
 - Phone sheets: widest `--sheet-w` 440px; they stop below the chips at the top: `--top-row` 56px (one row, landscape), `--top-rows` 84px (two rows, portrait), plus `--coach-h` 72px while the first-visit card shows.
 - Bottom bar: `--bar-h` 68px (button 56 + padding) + `env(safe-area-inset-bottom)`; panels end at `--bar-gap` 86px above the bottom.

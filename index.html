@@ -6490,7 +6490,6 @@ dialog.shopd[open]{
     <div class="hud tright"><button type="button" class="round" id="b-spk" aria-label="スピーカー（曲と環境音）" aria-expanded="false"><span data-ic="speaker"></span></button><button type="button" class="round" id="b-chat" aria-label="部屋のチャット" aria-expanded="false" hidden><span data-ic="chat"></span><i class="dot" id="chatDot" hidden></i></button><button type="button" class="round" id="b-friends" aria-label="友だちとグループ"><span data-ic="friends"></span><i class="dot" id="frDot" hidden></i></button></div>
     <section class="chatp" id="chatP" hidden tabindex="-1" aria-label="部屋のチャット"></section>
     <section class="chatp spkp" id="spkP" hidden aria-labelledby="spkH"></section>
-    <p class="netchip" id="netChip" role="status" hidden></p>
     <div class="hudL" id="hudL" hidden></div>
     <div class="menu" id="menu"><button type="button" id="m-out"><span data-ic="door"></span><b></b></button><button type="button" id="b-places"><span data-ic="places"></span><b data-i="mnPlaces">場所</b></button><button type="button" id="m-quest"><span data-ic="quest"></span><b data-i="mnQuest">クエスト</b><i class="dot" id="qDot" hidden></i></button><button type="button" id="m-store"><span data-ic="store"></span><b data-i="mnStore">ストア</b></button><button type="button" id="m-timer"><span data-ic="timer"></span><b data-i="mnTimer">タイマー</b></button><button type="button" id="b-info" aria-label="その他"><span data-ic="more"></span><b data-i="mnMore">その他</b></button></div>
     <div class="drawer" id="drawer" hidden></div>
@@ -6802,7 +6801,6 @@ const I18N = {
 		m_taken: "その席はいま使われています。",
 		m_seatMoved: "席がほかの人にわたったので、空いている席に移りました。",
 		m_seatMovedOn: "席がほかの人にわたったので、空いている席に移りました。記録は続いています。",
-		m_seatGone: "席がほかの人にわたりました。空いている席をえらんでください。",
 		m_seatGoneOn: "席がほかの人にわたりました。記録は続いています。",
 		m_blocked: "その席は、となりの人のひとり札で空けてあります。",
 		m_soloNo: "両隣が空いているときだけ、ひとり札を出せます。",
@@ -10629,11 +10627,12 @@ const Presence = {
 	bad(e) {
 		const full = e?.status === 429 || /rate_limit/.test(e?.code || "");
 		if (!e?.offline) console.warn("server not reached", e?.message || e);
-		if (!e?.offline || !this.fails) this.fails++;
+		if (!this.fails || !(e?.offline || this.hand))
+			this.fails++; /* pressing the button does not make the pauses longer */
 		this.busyNet = full;
 		this.waitMs = ([5e3, 15e3][this.fails - 1] || 60e3) * (1 + Math.random() * 0.3);
 		if (full) this.waitMs = 60e3 * (1 + Math.random());
-		if (!this.lost && !full && this.signed && this.fails < 2 && navigator.onLine) return;
+		if (!this.lost && !full && this.lastAt > 0 && this.fails < 2 && navigator.onLine) return;
 		if (!this.lost) {
 			this.lost = true;
 			this.lostAt = now();
@@ -10774,9 +10773,10 @@ const Presence = {
 			const eye = Map3D.eyeOn;
 			P.seat = sel = this.seat0;
 			profFor = -1;
-			msg(
-				other ? "m_roomMoved" : S.phase === "idle" || S.phase === "break" ? "m_seatMoved" : "m_seatMovedOn"
-			);
+			const on = S.phase !== "idle" && S.phase !== "break";
+			if (other) msg("m_roomMoved");
+			else if (!this.auto) msg(on ? "m_seatMovedOn" : "m_seatMoved");
+			else if (!on) msg("m_sat", {s: seatName(P.seat)}); /* the app had chosen the seat, not the student */
 			if (eye) {
 				Map3D.setEye?.(false);
 				Map3D.setEye?.(true);
@@ -10964,7 +10964,9 @@ const Presence = {
 		return c?.d || {};
 	},
 	/* ---------- called by the rest of the app: this screen first, the server afterwards ---------- */
-	seat() {
+	auto: false,
+	seat(auto) {
+		this.auto = !!auto;
 		this.away = false;
 		this.limited = 0;
 		this.noSeatAt = -1e9;
@@ -11401,9 +11403,9 @@ function freeSeat() {
 function autoSeat() {
 	if (!inRoom()) return false;
 	const i = freeSeat();
-	if (i >= 0) sit(i);
+	if (i >= 0) sit(i, false, true);
 	/* the room is full, or the chairs left are kept free by solo cards: the server has a chair in the next room (Presence.enter moves us there) */
-	else if (Presence.online && !Presence.old) sit(Math.max(0, occ.indexOf(null)), true);
+	else if (Presence.online && !Presence.old) sit(Math.max(0, occ.indexOf(null)), true, true);
 	else msg(occ.includes(null) ? "m_noChairSolo" : "m_full");
 	return P.seat >= 0;
 }
@@ -11412,8 +11414,8 @@ function autoSeat() {
 let sel = P.seat;
 /* a seat exists only in the study room that is on screen. sit(), autoSeat(), start() and goPlace() refuse anything else by themselves, whoever calls them */
 const inRoom = () => !P.city && !P.mine && !switching;
-/* any: the seat may be taken or kept free, because the server is asked for the next free one anyway */
-function sit(i, any) {
+/* any: the seat may be taken or kept free, because the server is asked for the next free one anyway. auto: the app has chosen it, not the student */
+function sit(i, any, auto) {
 	if (!inRoom() || !SEATS[i]) return;
 	seating();
 	if (!any && occ[i] && occ[i].kind !== "me") {
@@ -11429,7 +11431,7 @@ function sit(i, any) {
 	if (P.seat !== i || Presence.away) {
 		P.seat = i;
 		P.solo = solo;
-		Presence.seat();
+		Presence.seat(auto);
 	}
 	P.lastRoom = P.map;
 	sel = i;
@@ -12718,7 +12720,7 @@ const Chat = {
 		this.render();
 		this.newest();
 		$("chatP").focus({preventScroll: true});
-		this.ask();
+		this.recheck();
 	},
 	/* show the newest line; once more after Float has fitted the panel to the free height */
 	newest() {
@@ -13068,7 +13070,7 @@ const Chat = {
 			return true;
 		}
 		this.say(t("ch_" + (r || "error")));
-		if (r === "no_friend") this.ask();
+		if (r === "no_friend") this.recheck();
 		return false;
 	},
 	/* report: the "…" of a line asks inside the panel; the answer is one of three buttons */
@@ -13092,9 +13094,13 @@ const Chat = {
 		saveP();
 		this.list = this.list.filter(x => x.id !== id);
 		if (block && (r.handle || !Presence.old)) {
-			await Presence.api("block", r).catch(() => {});
+			const b = await Presence.api("block", r).catch(() => null);
 			this.forget(r.handle, r.t);
 			Friends.refresh();
+			if (b !== "ok") {
+				msg("fr_error");
+				return;
+			}
 		}
 		msg(res === "ok" || res === "already" ? "chReported" : "chReportNo");
 		this.render();

@@ -55,14 +55,16 @@ const K = "focusfamily.v1.",
 	};
 const srv = serve(),
 	net = serve('window.FOCUSFAMILY_CONFIG={supabaseUrl:"http://offline.invalid",supabaseKey:"test"};');
-/* a stand-in for the client library; window.__down: no request gets an answer */
+/* a stand-in for the client library with a database without schema12.sql; window.__down: no request gets an answer. window.__seat: the seat the server holds for me */
 const LIB = `const log=(window.__rpc=[]);window.__ev=window.__ev||[];
 const ans=d=>window.__down?{data:null,error:{message:"TypeError: Failed to fetch"},status:0}:{data:d,error:null,status:200};
-const chain=n=>{const o={};for(const k of ["select","eq","gt","gte","in","order","limit","upsert","delete"])o[k]=()=>o;o.insert=r=>{if(n==="events"&&!window.__down)window.__ev.push(...[].concat(r));return o};o.then=(a,b)=>Promise.resolve(ans([])).then(a,b);return o};
+const chain=n=>{const o={};for(const k of ["select","eq","gt","gte","in","order","limit","upsert","delete"])o[k]=()=>o;o.insert=r=>{if(n==="events"&&!window.__down)window.__ev.push(...[].concat(r));return o};o.then=(a,b)=>Promise.resolve(ans(n==="seat_claims"&&window.__seat?[window.__seat]:[])).then(a,b);return o};
 const D={my_profile:{handle:"me_1",invited:0},claim_invite:"ok",claim_seat:"ok",take_gifts:[],my_groups:[],list_plans:[],friends_month:[],list_friends:[]};
 export const createClient=()=>({auth:{getSession:async()=>({data:{session:{user:{id:"u1"}}}}),signInAnonymously:async()=>({data:{session:{user:{id:"u1"}}}}),onAuthStateChange(){return{data:{subscription:{unsubscribe(){}}}}}},
 from:chain,channel:()=>({on(){return this},subscribe(){return this},send(){}}),removeChannel:async()=>{},
-rpc:async(n,a)=>{log.push([n,a]);return ans(n==="join_room"?a.p_map+"-1":n==="claim_seat"&&window.__claim?window.__claim(a):n in D?D[n]:null)}});`;
+rpc:async(n,a)=>{log.push([n,a]);if(!window.__down&&["enter_room","tick","room_counts","seat_card","gift_to","friend_by","block_by"].includes(n))return{data:null,error:{code:"PGRST202",message:"no such function"},status:404};
+if(n==="heartbeat")return ans(window.__seat?"ok":"no_seat");if(n==="claim_seat"){const r=window.__claim?window.__claim(a):"ok";if(r==="ok"&&!window.__down)window.__seat={user_id:"u1",seat:a.p_seat,name:a.p_name,color:a.p_color,phase:"idle"};return ans(r)}
+return ans(n==="join_room"?a.p_map+"-1":n in D?D[n]:null)}});`;
 const open = async (data, w = 390, h = 844, o = {}) => {
 	const v = await visitor(b, w, h, {init: save, arg: {prefs: data, sessions: DONE}, sw: "block", ...o});
 	if (o.net)
@@ -410,13 +412,13 @@ await part("h", async () => {
 		}
 		await v.p.evaluate(() => { window.__down = true; dispatchEvent(new Event("offline")); });
 		await wait(1200);
-		await v.p.evaluate(f => { window.__down = false; window.__claim = eval(f); dispatchEvent(new Event("online")); }, String(claim));
+		await v.p.evaluate(f => { window.__down = false; window.__seat = null; window.__claim = eval(f); dispatchEvent(new Event("online")); }, String(claim));
 		await v.until(() => /席がほかの人に/.test(document.querySelector("#toast").innerText) && !document.querySelector("#toast").hidden, null, 6000, "the message: " + n);
 		await wait(500);
 		const x = await v.text("#toast"),
 			seat = await v.p.evaluate(() => JSON.parse(localStorage.getItem("focusfamily.v1.prefs")).seat),
 			gone = n === "no seat is free";
-		ok(`h: ${n}: the seat`, gone ? seat === -1 : seat >= 0 && seat !== 5, seat);
+		ok(`h: ${n}: the seat`, gone ? seat === 5 /* the session goes on, the server is asked for a chair again every minute */ : seat >= 0 && seat !== 5, seat);
 		ok(`h: ${n}: the message`, /移りました/.test(x) === !gone && /記録は続いています/.test(x) === run, x);
 		if (run) ok(`h: ${n}: the timer runs on`, (await v.timer()) === "focus", await v.timer());
 		await shot(v, "seat-lost-" + (gone ? "none" : run ? "moved" : "idle"));
@@ -458,7 +460,7 @@ await part("i", async () => {
 await part("j", async () => {
 	const v = await open(ROOM, 390, 664, {arg: {prefs: {...ROOM, onboarded: false, day1: new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10)}}});
 	await v.until(() => !document.querySelector("#coach").hidden, null, 8000, "the coach");
-	for (const k of ["m_taken", "m_net"]) {
+	for (const k of ["m_taken", "m_blocked"]) {
 		await say(v, k);
 		await wait(700);
 		const t = await v.box("#toast"),

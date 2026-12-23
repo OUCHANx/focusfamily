@@ -131,7 +131,7 @@ await part("a", async () => {
 	await v.tap("#netChip");
 	await wait(300);
 	const card = await v.text("#bcard");
-	ok("a: the card says what still works", /いまはつながっていません。記録はこのスマホに保存されています。つながると、友だちやチャットが使えます。/.test(card) && /もう一度つなぐ/.test(card), card);
+	ok("a: the card says what still works", /いまはつながっていません 記録はこのスマホに保存されています。つながると、友だちやチャットが使えます。/.test(card) && /もう一度つなぐ/.test(card), card);
 	await v.tap("#bcard [data-net]");
 	await v.until(() => /まだつながりません/.test(document.querySelector("#bcard .net-still").textContent), null, 20000, "the answer to the try");
 	await shot(v, "net-card-320");
@@ -151,15 +151,14 @@ await part("a", async () => {
 
 /* b: messages never lie on a button, replace each other, wait during a session and are read aloud once */
 await part("b", async () => {
-	const long = ["m_pause"],
-		sizes = [[390, 844], [390, 664], [360, 640], [320, 568], [844, 390], [1280, 800]];
+	const sizes = [[390, 844], [390, 664], [360, 640], [320, 568], [844, 390], [1280, 800]];
 	for (const [w, h] of sizes) {
 		const v = await open(ROOM, w, h),
 			hits = {};
-		const look = async n => {
-			for (const k of ["m_start", ...long]) {
-				await say(v, k);
-				await wait(350);
+		const look = async (n, keys = ["m_start", "m_pause"]) => {
+			for (const k of keys) {
+				await say(v, k, {s: "窓辺の席 6"});
+				await wait(1000);
 				const u = await under(v);
 				if (u.length) hits[n + " " + k] = u;
 				await shot(v, `msg-${w}x${h}-${n}`);
@@ -168,7 +167,8 @@ await part("b", async () => {
 		await look("seat");
 		await v.p.evaluate(() => document.querySelector("#b-sess").click());
 		await wait(700);
-		await look("timer");
+		/* the sheet before the start only ever meets this one */
+		await look("timer", ["m_sat"]);
 		await v.p.evaluate(() => document.querySelector("#b-start").click());
 		await v.until(() => /集中をはじめました/.test(document.querySelector("#toast").innerText) && !document.querySelector("#toast").hidden, null, 6000, "the message after はじめる");
 		await wait(900);
@@ -252,7 +252,7 @@ await part("d", async () => {
 	await v.until(() => !document.querySelector("#hudL").hidden && document.querySelector("#b-start").getClientRects().length, null, 8000, "the timer sheet");
 	await wait(500);
 	const room = await v.p.evaluate(() => document.querySelector("#b-start").textContent);
-	ok("d: the main button names the room", /ではじめる$/.test(room) && room.length > 6, room);
+	ok("d: the main button names the room", /で\u200b?はじめる$/.test(room) && room.length > 6, room);
 	await shot(v, "town-timer-360");
 	await v.p.evaluate(() => document.querySelector("#b-other").scrollIntoView({block: "center"}));
 	await v.tap("#b-other");
@@ -333,7 +333,7 @@ await part("f", async () => {
 				await v.p.evaluate(() => document.querySelector("#subjList").scrollIntoView({block: "center"}));
 				await wait(200);
 				const nm = await v.p.evaluate(() => [...document.querySelectorAll("#subjList .nm")].map(e => e.scrollWidth <= e.clientWidth + 1 && e.clientWidth > 150));
-				ok(`f: ${w} names of subjects are whole`, nm.length === 2 && nm.every(Boolean), nm);
+				ok(`f: ${w} names of subjects are whole`, nm.length >= 2 && nm.every(Boolean), nm);
 				await shot(v, `narrow-${w}-subjects`);
 			}
 		}

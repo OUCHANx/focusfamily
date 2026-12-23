@@ -2218,18 +2218,18 @@ img.ic{
 .fr .row input{
 	flex:1;
 	min-width:0;
-	min-height:40px;
+	min-height:var(--hit);
 	border-radius:var(--r-m);
 	border:1px solid var(--line);
-	background:rgba(0,0,0,.25);
+	background:var(--card);
 	color:inherit;
 	padding:0 10px;
 	font:inherit
 }
 .fr .sb{
-	min-height:36px;
+	min-height:var(--hit);
 	border-radius:var(--r-m);
-	padding:0 12px;
+	padding:0 var(--space-4);
 	border:1px solid var(--line);
 	background:rgba(255,255,255,.08);
 	color:inherit;
@@ -7880,6 +7880,7 @@ const Float = (() => {
 				.filter(e => shown(e) && e.offsetParent)
 				.map(box),
 			placed = [];
+		if ($("toast").dataset.low && shown($("toast"))) below.push(box($("toast")));
 		/* on a phone the coach card needs its line above the sheet */
 		if (Coach.k && PHONE.matches) {
 			const c = box($("coach")),
@@ -8617,7 +8618,7 @@ const Slot = {
 				: $("stage").querySelectorAll(`#menu,#sessBar,#mini,#dock,:is(${press}):not(.tag)`)
 		);
 	},
-	find(w, h) {
+	find(w, h, el) {
 		const G = this.GAP,
 			x = Math.max(this.EDGE, (innerWidth - w) / 2),
 			low = innerHeight - this.EDGE - h;
@@ -8628,6 +8629,17 @@ const Slot = {
 			if (!hit) return {x, y};
 			y = Math.min(y - 1, hit.top - G - h);
 		}
+		/* a long list fills the screen: it ends a little higher while the message is there (Float), nothing in it moves */
+		if (el === $("toast") && !document.querySelector("dialog[open]"))
+			if (["drawer", "places", "friends"].some(id => $(id).getClientRects().length)) {
+				const y =
+					Math.min(low + G, ...this.boxes(["menu", "sessBar", "mini", "dock"].map($)).map(r => r.top)) -
+					G -
+					h;
+				if (!el.dataset.low) Float.later();
+				el.dataset.low = 1;
+				return {x, y};
+			}
 		/* everything is taken: over a panel then, where it covers the least that can be pressed */
 		const B = near(false);
 		let best = {x, y: low},
@@ -8661,7 +8673,7 @@ const Slot = {
 				)
 		);
 		s.width = w + "px";
-		const p = this.find(w, el.offsetHeight);
+		const p = this.find(w, el.offsetHeight, el);
 		s.left = Math.round(p.x) + "px";
 		s.top = Math.round(p.y) + "px";
 	}
@@ -8704,6 +8716,7 @@ const Toast = {
 		const x = t(k, v),
 			el = $("toast");
 		$("msg").textContent = x;
+		delete el.dataset.low;
 		el.innerHTML = phrases(x, /(?<=[、。])/);
 		el.hidden = false;
 		this.say(x, this.home());
@@ -8733,6 +8746,8 @@ const Toast = {
 		const el = $("toast");
 		if (el.popover && el.matches(":popover-open")) el.hidePopover();
 		el.hidden = true;
+		if (el.dataset.low) Float.later();
+		delete el.dataset.low;
 		clearInterval(this.at);
 		this.later();
 	},

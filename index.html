@@ -190,6 +190,7 @@ details.list summary{cursor:pointer;font-weight:700;font-size:var(--fs-3);min-he
 .set{display:grid;gap:12px;max-width:720px}
 @media(min-width:1000px){.set{max-width:1200px;grid-template-columns:1fr 1fr;align-items:start}}
 .row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.setrow{margin-top:var(--space-3)}
 .sw{appearance:none;width:52px;height:30px;border-radius:var(--r-m);background:rgba(255,255,255,.15);position:relative;cursor:pointer;flex:none;margin:0}
 .sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:var(--ink);transition:left .2s}
 .sw:checked{background:var(--lamp)}.sw:checked::after{left:25px}
@@ -265,7 +266,7 @@ img.ic{object-fit:contain;user-select:none;-webkit-user-drag:none}.ic.gi{filter:
 .stage .hudL:has(#setup:not([hidden])) .card.tm{display:none}
 #timer .gainpv{margin:8px 0 2px;font-weight:900;color:var(--lamp2);font-size:var(--fs-3)}
 .stage .bcard{position:absolute;left:12px;bottom:76px;width:min(360px,calc(100% - 24px));background:var(--panel);border:1px solid var(--line);border-radius:var(--r-l);padding:14px 16px;z-index:8;box-shadow:0 14px 40px rgba(0,0,0,.45);animation:pop .25s ease-out}
-.stage .bcard h3{margin:0;font-size:var(--fs-5)}.stage .bcard .x{position:absolute;right:10px;top:10px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.08);color:inherit;cursor:pointer}
+.stage .bcard h3{margin:0;font-size:var(--fs-5)}.stage .bcard .stopnote{margin:var(--space-2) 0 0;padding:var(--space-2) var(--space-3);border-radius:var(--r-s);background:var(--card2);color:var(--ink);font-size:var(--fs-3);font-weight:700}.stage .bcard .x{position:absolute;right:10px;top:10px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.08);color:inherit;cursor:pointer}
 .stage .bcard p{margin:2px 0;color:var(--soft);font-size:var(--fs-3)}.stage .bcard .live{color:var(--green);font-weight:700}.stage .bcard .go{width:100%;margin-top:10px;min-height:48px;font-size:var(--fs-4)}
 /* friends panel (same sheet as All places, on the right) */
 .stage .places.fr{left:auto;right:12px;width:min(380px,calc(100% - 24px))}
@@ -466,7 +467,16 @@ dialog.cc canvas.ccp3{width:100%;height:auto;aspect-ratio:400/480;display:block}
 @media(max-width:360px){nav{-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}nav a{padding:0 10px}}
 @media(max-width:380px){.stage .toast{top:auto;bottom:calc(var(--bar-gap) - 6px);font-size:var(--fs-2);max-width:calc(100% - 16px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:var(--z-toast)}}
 #b-solo.btn.purple{background:transparent;color:var(--purple);border-color:var(--purple)}
-.reward .racts{display:flex;gap:var(--space-2);justify-content:center;margin-top:var(--space-3)}
+.reward .racts{display:flex;flex-wrap:wrap;gap:var(--space-2);justify-content:center;margin-top:var(--space-3)}.reward .racts .btn{flex:1 1 auto;white-space:nowrap}
+.stage .reward .x{position:absolute;right:var(--space-2);top:var(--space-2);z-index:3;width:var(--hit);height:var(--hit);border-radius:50%;background:var(--card);color:var(--ink);border:2px solid var(--edge);box-shadow:0 2px 0 var(--ledge);font:inherit;cursor:pointer}
+.vh{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.btn.armed{border-color:var(--danger);color:var(--danger)}
+dialog.away{width:min(440px,calc(100vw - 24px))}
+dialog.away p{margin:var(--space-2) 0 0;line-height:1.7}
+.awayActs{display:grid;gap:var(--space-2);margin-top:var(--space-4)}
+.awayActs .btn{width:100%;min-height:var(--space-7)}
+.reward .rwhy{margin:var(--space-2) 0 0;font-size:var(--fs-2);line-height:1.5;color:var(--ink)}
+.reward.next{padding-top:var(--space-6)}.reward .rq{margin:0;font-size:var(--fs-5);font-weight:900}.reward.next .rt{margin-top:var(--space-1)}
 .reward .rlink{margin-top:var(--space-2);background:none;border:0;color:var(--soft);font:inherit;font-size:var(--fs-2);text-decoration:underline;cursor:pointer;min-height:var(--hit)}
 /* 7. the floating hint never sits under a card, dialog or the reward */
 .stage:has(#reward:not([hidden])) #hint,.stage:has(#bcard:not([hidden])) #hint,.stage:has(#places:not([hidden])) #hint,.stage:has(#friends:not([hidden])) #hint,body:has(dialog[open]) #hint{display:none}
@@ -546,7 +556,7 @@ input:disabled,select:disabled,textarea:disabled{background:var(--card2);color:v
 .lk{color:#4a3020!important;text-shadow:0 1px 0 #fff}
 /* ---- timer & seat panel on the RIGHT (desktop / tablet); view tools move to the left under the chips ---- */
 @media(min-width:601px){
- .stage .hudL{left:auto;right:12px;top:64px}
+ .stage .hudL{left:auto;right:12px;top:64px;max-height:calc(100% - 76px)}
  .stage .hudL.min{right:12px}
  .stage .tools.tools{right:auto!important;left:12px!important;top:64px;justify-items:start}
  .stage:has(#hudL:not(.min) #setup:not([hidden])) .coach{right:auto;left:12px}
@@ -770,6 +780,37 @@ dialog.shopd[open]{height:min(720px,calc(100dvh - var(--bar-gap) - 24px))}
 .stage .tools.tools button,#b-solo{display:inline-flex;align-items:center;gap:6px}.stage .tools.tools button .ic,#b-solo .ic{width:22px;height:22px}#b-back .ic{width:24px;height:24px}
 .stage #placeChip{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .stage.sheet-open #prof,.stage.sheet-open #chatP,.stage.sheet-open #spkP,.stage.sheet-open #hudL,.stage.sheet-open .tools,.stage.sheet-open #mini,.stage.sheet-open #hint{visibility:hidden}
+/* ---- phones (narrower than 560px or lower than 500px): the timer panel is a bottom sheet. Timer first, seat second; the action row (はじめる) is pinned at the sheet's bottom edge and never scrolls away. JS (PHONE) moves the action row and the seat card to match. ---- */
+@media (max-width:559.98px),(max-height:499.98px){
+ .stage .hudL.hudL:not(.min){left:auto!important;right:var(--space-2)!important;top:auto!important;bottom:calc(var(--bar-gap) + var(--space-1) + max(0px,env(safe-area-inset-bottom,0px) - 8px))!important;width:min(440px,calc(100% - 2*var(--space-2)));max-height:min(70%,calc(100% - var(--bar-gap) - 60px))!important;display:flex;flex-direction:column;gap:0;overflow-x:hidden;overflow-y:auto!important;overscroll-behavior:contain;padding:var(--space-1) var(--space-3) 0;background:var(--panel);color:var(--ink);border:2.5px solid var(--edge);border-radius:var(--r-l);box-shadow:var(--sh-3)}
+ .stage .hudL:not(.min)>*{flex:none}
+ .stage .hudL:not(.min)>.card{background:none;border:0;border-radius:0;box-shadow:none;margin:0;padding:var(--space-3) 0}
+ .stage .hudL:not(.min)>.card::after{content:none}
+ .stage .hudL:not(.min)>.card~.card{border-top:1.5px solid var(--line)}
+ .stage .hudL:not(.min)>#timer{padding-top:var(--space-2)}
+ .stage .hudL:not(.min)>.fold{align-self:flex-end;margin-top:var(--space-1)}
+ .stage .hudL:not(.min):has(#setup:not([hidden]))>.fold{display:none}
+ .stage .hudL:not(.min) .clock{font-size:var(--fs-7)}
+ .stage .hudL:not(.min) #timer .sub{margin-bottom:var(--space-2)}
+ .stage .hudL:not(.min) #dur{margin:0 0 var(--space-1);min-height:var(--hit)}
+ .stage .hudL:not(.min) #timer .chips{margin-bottom:var(--space-1)}
+ .stage .hudL:not(.min) #timer .gainpv{margin:var(--space-1) 0 var(--space-2)}
+ .stage .hudL:not(.min) #timer .pair{margin-bottom:0}
+ .stage .hudL:not(.min)>.acts{position:sticky;bottom:0;z-index:1;flex-wrap:nowrap;margin:auto calc(-1*var(--space-3)) 0;padding:var(--space-2) var(--space-3) var(--space-3);background:var(--panel);border-top:1.5px solid var(--line)}
+ .stage .hudL:not(.min)>.acts .btn{min-height:52px}
+ .stage .hudL:not(.min)>.acts .btn.main{flex:1 1 auto}
+ .stage .hudL>.acts .kbd{display:none}
+ .stage .hudL>.acts:has(#b-end.armed) #b-pause,.stage .hudL>.acts:has(#b-end.armed) #b-resume{display:none}
+ .stage .hudL>.acts #b-end.armed{flex:1 1 auto}
+ .stage .hudL.min>.acts{display:none}
+ .stage .hudL:not(.min)>#seatCard .seatname{font-size:var(--fs-3)}
+ .stage .hudL:not(.min)>#seatCard .seatst{font-size:var(--fs-2);margin:0}
+ .stage .hudL:not(.min)>#seatCard .acts{margin-top:var(--space-2)}
+ .stage .hudL:not(.min)>#seatCard .acts .btn{min-height:var(--hit);padding:0 var(--space-3);font-size:var(--fs-2)}
+ .stage:has(#hudL:not(.min):not([hidden])) .tools,.stage:has(#hudL:not(.min):not([hidden])) #hint,.stage:has(#hudL:not(.min):not([hidden])) #mini{visibility:hidden}
+ .stage:has(#hudL:not(.min) #setup:not([hidden])) .coach{left:var(--space-2);right:calc(440px + var(--space-5));top:calc(56px + var(--space-2));bottom:auto;transform:none;max-width:none}
+}
+@media (max-width:559.98px){.stage .hudL.hudL:not(.min){max-height:min(70%,calc(100% - var(--bar-gap) - 96px))!important}.stage:has(#hudL:not(.min) #setup:not([hidden])) .coach{right:var(--space-2);top:calc(84px + var(--space-2))}.stage:has(#coach:not([hidden])) .hudL.hudL:not(.min){max-height:min(70%,calc(100% - var(--bar-gap) - 168px))!important}}
 </style>
 </head>
 <body>
@@ -860,7 +901,7 @@ dialog.shopd[open]{height:min(720px,calc(100dvh - var(--bar-gap) - 24px))}
     <div class="zones" id="zones"></div>
    </div>
    <div class="card" id="peopleCard"><h2 id="peopleT"></h2><div class="people" id="people"></div></div>
-   <div class="card">
+   <div class="card" id="seatCard">
     <p class="seatname" id="seatname"></p>
     <p class="seatst" id="seatst"></p>
     <div class="acts"><button class="btn green" id="b-sit" data-i="sit" hidden>この席にすわる</button><button class="btn" id="b-auto" data-i="auto" hidden>おまかせで空席へ</button><button class="btn purple" id="b-solo" hidden></button><button class="btn" id="b-leave" data-i="leave" hidden>席を立つ</button></div>
@@ -969,6 +1010,9 @@ dialog.shopd[open]{height:min(720px,calc(100dvh - var(--bar-gap) - 24px))}
   </div>
   <div class="card">
    <div class="row"><label for="dim" data-i="dimL">集中して60秒さわらないと画面を暗くする（電池の節約）</label><input type="checkbox" class="sw" id="dim"></div>
+   <div id="awakeBox"><div class="row setrow"><label for="awake" data-i="awakeL">集中中は画面をつけたままにする</label><input type="checkbox" class="sw" id="awake"></div><p class="note" data-i="awakeN">画面を暗くする設定がオンなら、つけたままでも電池はあまりへりません。</p></div>
+   <div class="row setrow"><label for="endSnd" data-i="endSndL">おわりの音</label><input type="checkbox" class="sw" id="endSnd"></div>
+   <div class="row setrow"><label for="endNtf" data-i="endNtfL">おわりを通知でしらせる</label><input type="checkbox" class="sw" id="endNtf"></div><p class="note" id="ntfNote" role="status" hidden></p>
    <div class="row" style="margin-top:12px"><label for="lp" data-i="lowPower">かるいモード（画質を下げて動きを軽くする）</label><input type="checkbox" class="sw" id="lp"></div>
    <div class="row" style="margin-top:12px"><label for="chatOn" data-i="chSetting">部屋のチャットを使う</label><input type="checkbox" class="sw" id="chatOn"></div>
    <div class="row" style="margin-top:12px"><span data-i="pwaLabel">ホーム画面に追加（アプリのように開ける）</span><button type="button" class="btn" id="pwaBtn" data-i="pwaBtn">追加する</button></div><p class="note" id="pwaNote" hidden></p>
@@ -998,6 +1042,7 @@ dialog.shopd[open]{height:min(720px,calc(100dvh - var(--bar-gap) - 24px))}
  <div class="acts"><button type="button" class="btn" id="bookPrev" data-i="bookPrev">もどる</button><button type="button" class="btn main" id="bookNext"></button></div></dialog>
 <dialog class="sheet" id="quests"><div class="sh"><h2 data-i="qTitle">ともるのクエスト帳</h2><button type="button" class="close" aria-label="閉じる">✕</button></div><div id="qBody"></div></dialog>
 <dialog class="sheet" id="cal"><div class="sh"><h2 data-i="calTitle">カレンダー</h2><button type="button" class="close" aria-label="閉じる">✕</button></div><div class="calhead"><button type="button" class="btn" id="calPrev">‹</button><b id="calMon"></b><button type="button" class="btn" id="calNext">›</button></div><p class="calsum" id="calSum"></p><div class="calgrid" id="calGrid"></div></dialog>
+<dialog class="sheet away" id="away" aria-labelledby="awayT"><div class="sh"><h2 id="awayT"></h2></div><p id="awayP"></p><div class="awayActs"><button type="button" class="btn main" id="awayYes"></button><button type="button" class="btn" id="awayNo"></button></div></dialog>
 <dialog id="fb" aria-labelledby="fbT">
  <form method="dialog" id="fbForm">
   <h2 id="fbT" data-i="fbTitle">Focusfamilyの感想</h2>
@@ -1030,9 +1075,9 @@ customLabel:"集中する分数（5〜180分）",subjLabel:"科目",memoLabel:"�
 start:"はじめる",startNeedSeat:"空席にすわってはじめる",pause:"一時停止（残り{n}回）",pauseNone:"一時停止は25分ごとに1回",resume:"再開する",end:"おわる",skipBreak:"休憩をとばす",exitExam:"本番モードをやめる",
 mCustom:"カスタム",mWatch:"測るだけ",min:"{n}分",
 phIdle:"じゅんび中",phFocus:"集中中",phPaused:"一時停止中",phBreak:"休憩中",phExam:"本番モード {d}日目 {i}/{n}",
-subIdle:"時間を決めて「はじめる」",subWatch:"測るだけ：おわるまでカウント",subPaused:"あと {t} で自動で再開（止めた時間は記録に入りません）",subBreak:"休憩が終わったら、またやろう",subExam:"{name}　次：{next}",subExamLast:"{name}　これで最後",
+subIdle:"時間を決めて「はじめる」",subWatch:"測るだけ：おわるまでカウント",subPaused:"あと {t}。5分をこえると、止めたところまでを記録しておわります。",subBreak:"休憩が終わったら、またやろう",subExam:"{name}　次：{next}",subExamLast:"{name}　これで最後",
 you:"あなた",breakTag:"休憩",realOf:"（本物の利用者 {n}人）",liveTag:"利用者",sample:"サンプル",tab:"別タブ",member:"利用者",focusFor:"集中 {m}分",onBreak:"休憩中",idle:"準備中",soloTag:"ひとり札",
-m_sat:"{s} にすわりました。",m_left:"席を立ちました。",m_start:"集中をはじめました。",m_pause:"一時停止中。5分たつと自動で再開します。",m_pauseOver:"5分たったので再開しました。",
+m_sat:"{s} にすわりました。",m_left:"席を立ちました。",m_start:"集中をはじめました。",m_pause:"一時停止中。5分をこえると、ここまでを記録しておわります。",m_pauseOver:"一時停止が5分をこえたので、{m}分で記録しました。",
 m_back:"おかえりなさい。席はそのままです。",m_break:"{m}分の灯りがともりました。{n}分休憩しましょう。",m_done:"{m}分の灯りがともりました。おつかれさま。",m_short:"1分未満だったので記録しませんでした。",m_breakEnd:"休憩おわり。もう1回やりますか？",
 m_taken:"その席はいま使われています。",m_blocked:"その席は、となりの人のひとり札で空けてあります。",m_soloNo:"両隣が空いているときだけ、ひとり札を出せます。",m_soloOn:"ひとり札を出しました。両隣には誰も座れません。",m_soloOff:"ひとり札をしまいました。",
 navStory:"物語",tomoru:"ともる",spriteTitle:"あなたの灯り精",chTitle:"Focusfamilyの物語",chHelp:"章は勉強した時間で開きます。お金では開きません。",
@@ -1049,7 +1094,7 @@ onbTitle:"はじめての方へ",onb1:"町では地面をタップして歩き�
 testTitle:"テストへの協力",anaL:"使い方のデータを送る（匿名）",anaHelp:"開いた日、集中した時間、使った機能だけを送ります。名前・メール・位置情報は送りません。アプリを良くするためだけに使います。",testerL:"テスター番号（招待リンクから自動で入ります）",
 m_net:"通信できませんでした。少し待ってからもう一度どうぞ。",m_recover:"前回のセッションを、最後に保存した時点までで記録しました。",m_exam:"本番モードを始めました。最初は「{name}」です。",m_examEnd:"本番モードがすべて終わりました。おつかれさま。",m_examStop:"本番モードをやめました。",
 demoNoteOn:"「サンプル」の人は、人が少ない時間でも部屋がさみしく見えないように置いている見本です。それ以外は本物の利用者です。",demoNote:"プレビュー版のため、ほかの利用者は「サンプル」です。同じブラウザで別タブを開くと、タブ同士は実際に同期します。",
-today:"今日",streak:"連続日数",total:"これまでの合計",week:"この7日間",bySubj:"今週の科目別（月曜から）",profH:"プロフィール",sampleIncl:"（見本の人をふくむ）",ctTitle:"部屋のチャット",chOffline:"チャットは、オンラインのときだけ使えます。",chOffNote:"チャットはオフになっています（「せってい」で変えられます）。",chTurnOn:"チャットを使う",chAgeQ:"チャットを使う前に、生まれた年と月を教えてね（13歳から使えます）。",chUnder13:"チャットとスタンプは13歳から使えます。勉強はそのまま使えます。",chSafe:"住所・学校・電話・SNSのIDは書かないでね。いやなことを言われたら「…」から通報できます。",chEmpty:"まだメッセージはありません。スタンプであいさつしてみよう",chSitFirst:"席に座ると送れます",chPh:"メッセージ（60字まで）",chSend:"送る",chReportAria:"{n}さんのメッセージを通報",chReportQ:"{n}さんのメッセージを通報しますか？",chBlockQ:"{n}さんをブロックしますか？（おたがいに見えなくなります）",chReported:"通報しました。見えないようにしました",chReportNo:"通報できませんでした",ch_too_fast:"少し待ってから送ってね",ch_limit:"たくさん送ったので、少し休もう",ch_ng:"住所・連絡先・URL・きつい言葉は送れません",ch_not_seated:"この部屋の席に座ると送れます",ch_invalid:"送れませんでした",ch_age:"チャットは13歳から使えます",ch_banned:"通報があったため、チャットはしばらく使えません",ch_error:"送れませんでした",chSetting:"部屋のチャットを使う",pwaLabel:"ホーム画面に追加（アプリのように開ける）",mixH:"環境音ミキサー",plH:"勉強の約束（友だちだけ）",tdH:"今日やること",tdProg:"{d} / {n}",tdNone:"まだありません。今日やることを1つ書いてみよう",tdPh:"例：英単語 50個",tdAdd:"足す",tdMax:"12個までです。終わったものを消すと足せます",tdDel:"「{n}」を消す",pipBtn:"小さなタイマーを出す",pipNo:"小さなタイマーを出せませんでした",own_ct:"共通テスト",own_teiki:"定期テスト",own_moshi:"模試",ownHelp:"学校の時間割にあわせて、科目と時間を決められます。",ownSubj:"{n}番目の科目",ownMin:"{n}番目の時間",ownDel:"{n}番目を消す",ownBrk:"休けい",ownAdd:"科目を足す",phOwn:"{k}本番モード {i}/{n}",readPh:"例：星の王子さま",ccGoal:"いちばんの目標",ccVibe:"勉強するときの音",goal_juken:"受験",goal_teiki:"定期テスト",goal_shikaku:"資格",goal_read:"読書",goal_other:"そのほか",vibe_none:"なし",strictL:"きびしいモード（集中中に15秒以上ほかのアプリを見ると、その回は終わってあかりがもらえない）",m_strictEnd:"ほかのアプリを見たので、この回は終わりました（きびしいモード）",readLabel:"読んでいる本",shelfH:"本だな（読書の記録）",readNoTitle:"題名なし",readTimes:"{n}回",shelfNone:"科目を「読書」にして集中すると、読んだ本がここにたまります",plNew:"約束をつくる",plTitle:"なにをする？",plTitlePh:"例：数学のテスト勉強",plWhen:"いつ",plMin:"何分",plWhere:"どこで",plMake:"約束をつくる",plBy:"{n}・{m}人が参加",plJoin:"参加する",plLeave:"やめる",plDelete:"消す",plNone:"まだ約束はありません。友だちと時間を決めて、いっしょに勉強しよう",pl_ok:"約束をつくりました。友だちに見えます",pl_invalid:"なにをするか・いつ（30日以内）を入れてね",pl_limit:"約束は5つまでです",rkH:"今月のランキング（友だち）",rkNone:"友だちができると、ここに出ます",mix_rain:"雨",mix_cafe:"カフェ",mix_fire:"たき火",mix_waves:"波",mix_birds:"鳥",pwaBtn:"追加する",pwaAlready:"もうホーム画面から開いています",pwaDone:"ホーム画面に追加しました",pwaLater:"あとで追加できます",pwaIos:"Safariの下にある共有ボタン（四角と矢印）から「ホーム画面に追加」を選んでください",pwaOther:"ブラウザのメニューから「ホーム画面に追加」または「アプリをインストール」を選んでください",unlockInvite:"または、友だちを{n}人招待すると全部の場所が開きます（いま{h}人）",unlockPrem:"または、プレミアムで全部の場所が開きます（準備中）",shopCells:"広さ {w}×{d}マス",goalHint:"目標時間は「せってい」の科目から決められます。",history:"最近の記録",
+today:"今日",streak:"連続日数",total:"これまでの合計",week:"この7日間",bySubj:"今週の科目別（月曜から）",profH:"プロフィール",sampleIncl:"（見本の人をふくむ）",ctTitle:"部屋のチャット",chOffline:"チャットは、オンラインのときだけ使えます。",chOffNote:"チャットはオフになっています（「せってい」で変えられます）。",chTurnOn:"チャットを使う",chAgeQ:"チャットを使う前に、生まれた年と月を教えてね（13歳から使えます）。",chUnder13:"チャットとスタンプは13歳から使えます。勉強はそのまま使えます。",chSafe:"住所・学校・電話・SNSのIDは書かないでね。いやなことを言われたら「…」から通報できます。",chEmpty:"まだメッセージはありません。スタンプであいさつしてみよう",chSitFirst:"席に座ると送れます",chPh:"メッセージ（60字まで）",chSend:"送る",chReportAria:"{n}さんのメッセージを通報",chReportQ:"{n}さんのメッセージを通報しますか？",chBlockQ:"{n}さんをブロックしますか？（おたがいに見えなくなります）",chReported:"通報しました。見えないようにしました",chReportNo:"通報できませんでした",ch_too_fast:"少し待ってから送ってね",ch_limit:"たくさん送ったので、少し休もう",ch_ng:"住所・連絡先・URL・きつい言葉は送れません",ch_not_seated:"この部屋の席に座ると送れます",ch_invalid:"送れませんでした",ch_age:"チャットは13歳から使えます",ch_banned:"通報があったため、チャットはしばらく使えません",ch_error:"送れませんでした",chSetting:"部屋のチャットを使う",pwaLabel:"ホーム画面に追加（アプリのように開ける）",mixH:"環境音ミキサー",plH:"勉強の約束（友だちだけ）",tdH:"今日やること",tdProg:"{d} / {n}",tdNone:"まだありません。今日やることを1つ書いてみよう",tdPh:"例：英単語 50個",tdAdd:"足す",tdMax:"12個までです。終わったものを消すと足せます",tdDel:"「{n}」を消す",pipBtn:"小さなタイマーを出す",pipNo:"小さなタイマーを出せませんでした",own_ct:"共通テスト",own_teiki:"定期テスト",own_moshi:"模試",ownHelp:"学校の時間割にあわせて、科目と時間を決められます。",ownSubj:"{n}番目の科目",ownMin:"{n}番目の時間",ownDel:"{n}番目を消す",ownBrk:"休けい",ownAdd:"科目を足す",phOwn:"{k}本番モード {i}/{n}",readPh:"例：星の王子さま",ccGoal:"いちばんの目標",ccVibe:"勉強するときの音",goal_juken:"受験",goal_teiki:"定期テスト",goal_shikaku:"資格",goal_read:"読書",goal_other:"そのほか",vibe_none:"なし",strictL:"きびしいモード（集中中に15秒以上ほかのアプリを見ると、その回は終わってあかりがもらえない）",m_strictEnd:"きびしいモード：15秒以上はなれたので、{m}分で記録しておわりました。あかりはありません。",readLabel:"読んでいる本",shelfH:"本だな（読書の記録）",readNoTitle:"題名なし",readTimes:"{n}回",shelfNone:"科目を「読書」にして集中すると、読んだ本がここにたまります",plNew:"約束をつくる",plTitle:"なにをする？",plTitlePh:"例：数学のテスト勉強",plWhen:"いつ",plMin:"何分",plWhere:"どこで",plMake:"約束をつくる",plBy:"{n}・{m}人が参加",plJoin:"参加する",plLeave:"やめる",plDelete:"消す",plNone:"まだ約束はありません。友だちと時間を決めて、いっしょに勉強しよう",pl_ok:"約束をつくりました。友だちに見えます",pl_invalid:"なにをするか・いつ（30日以内）を入れてね",pl_limit:"約束は5つまでです",rkH:"今月のランキング（友だち）",rkNone:"友だちができると、ここに出ます",mix_rain:"雨",mix_cafe:"カフェ",mix_fire:"たき火",mix_waves:"波",mix_birds:"鳥",pwaBtn:"追加する",pwaAlready:"もうホーム画面から開いています",pwaDone:"ホーム画面に追加しました",pwaLater:"あとで追加できます",pwaIos:"Safariの下にある共有ボタン（四角と矢印）から「ホーム画面に追加」を選んでください",pwaOther:"ブラウザのメニューから「ホーム画面に追加」または「アプリをインストール」を選んでください",unlockInvite:"または、友だちを{n}人招待すると全部の場所が開きます（いま{h}人）",unlockPrem:"または、プレミアムで全部の場所が開きます（準備中）",shopCells:"広さ {w}×{d}マス",goalHint:"目標時間は「せってい」の科目から決められます。",history:"最近の記録",
 localNote:"記録はこの端末のブラウザの中に30秒ごとに保存されます。消えないように「せってい」からバックアップを取れます。",
 unitMin:"分",unitDay:"日",unitH:"時間",empty:"まだ記録がありません。1分以上やると、ここに残ります。",logLine:"{seat}・一時停止 {p}回（{pm}分）・よそ見 {l}回",goalOf:"{m} / {g}分",
 cdTitle:"受験日カウントダウン",exName:"学校・試験の名前",exDate:"試験日",addEx:"追加する",cdNote:"最大5校まで。いちばん近い試験が「へや」に出ます。",exMax:"登録できるのは5校までです。",exBad:"名前と日付を入れてください。",del:"削除",past:"終了",
@@ -1120,6 +1165,8 @@ tasks:["English","Math","Japanese","Physics","Chemistry","Japanese history","Wor
 const $=id=>document.getElementById(id);
 /* floating panels never sit on top of each other or on the buttons: each open panel starts below the buttons above it, ends above the
    bottom bar, and panels in the same column stack. While a sheet or the reward card is open, the side panels step back. */
+/* phones: the timer panel is a bottom sheet (same condition as the CSS block "phones (narrower than 560px…") */
+const PHONE=matchMedia("(max-width:559.98px),(max-height:499.98px)");
 const Float=(()=>{let q=0;const st=$("stage"),PANELS=["prof","chatP","spkP","hudL"],SHEETS=["drawer","places","friends","bcard","reward"];
   const shown=e=>e&&!e.hidden&&getComputedStyle(e).display!=="none";
   const run=()=>{q=0;if(!st||!shown(st))return;const S=st.getBoundingClientRect(),sheet=SHEETS.some(id=>shown($(id)));st.classList.toggle("sheet-open",sheet);
@@ -1130,11 +1177,12 @@ const Float=(()=>{let q=0;const st=$("stage"),PANELS=["prof","chatP","spkP","hud
     for(const id of SHEETS){const e=$(id);if(!shown(e))continue;for(const k of["top","bottom","max-height","transform"])e.style.removeProperty(k);const r=box(e);
       let top=r.top,end=r.bottom;for(const a of above)if(across(a,r)&&a.bottom+8>top)top=a.bottom+8;for(const b of below)if(id!=="reward"&&across(b,r)&&b.top-8<end)end=b.top-8;if(id==="reward"){const m=$("menu");if(shown(m)){const b=box(m);if(across(b,r)&&b.top-8<end)end=b.top-8}}
       if(top>r.top||end<r.bottom){e.style.setProperty("top",(top-S.top)+"px","important");e.style.setProperty("bottom",(S.bottom-end)+"px","important");e.style.setProperty("max-height",(end-top)+"px","important");e.style.overflowY="auto";if(id==="reward")e.style.setProperty("transform","translateX(-50%)","important")}}
-    if(sheet)return;
-    /* the top-left row (back, place, wallet) stops before the round buttons on the right */
+    /* the top-left row (back, place, wallet) stops before the round buttons on the right (also while a sheet is open) */
     {const tl=st.querySelector(".hud.tl"),tr=st.querySelector(".hud.tright");if(tl&&tr&&shown(tr)){tl.style.removeProperty("max-width");const a=box(tl),b=box(tr);if(a.right>b.left-6)tl.style.setProperty("max-width",Math.max(120,b.left-6-a.left)+"px","important")}}
-    for(const id of PANELS){const e=$(id);if(shown(e)&&e.classList.contains("min"))below.push(box(e))}
-    for(const id of PANELS){const e=$(id);if(!shown(e)||e.classList.contains("min"))continue;
+    if(sheet)return;
+    const ph=PHONE.matches;if(ph)for(const k of["top","bottom","max-height","visibility","overflow-y"])$("hudL").style.removeProperty(k);
+    for(const id of PANELS){const e=$(id);if(shown(e)&&(e.classList.contains("min")||(ph&&id==="hudL")))below.push(box(e))}
+    for(const id of PANELS){const e=$(id);if(!shown(e)||e.classList.contains("min")||(ph&&id==="hudL"))continue;
       for(const k of["top","bottom","max-height","visibility"])e.style.removeProperty(k);const r=box(e);
       let top=r.top;for(const a of[...above,...placed])if(across(a,r)&&a.bottom+8>top)top=a.bottom+8;
       let end=S.bottom-8;for(const b of below)if(across(b,r)&&b.top-8<end)end=b.top-8;
@@ -1236,7 +1284,9 @@ const track=(name,props={})=>{if(!P.ana)return;const q=store.get("evq",[]);if(q.
 const PAUSE_MAX=5*60e3,PAUSE_EVERY=25*60e3,MAX_WATCH=4*60,STALE=10*60e3;
 let S=Object.assign({phase:"idle",mode:25,custom:40,subj:"",memo:""},store.get("timer",{}));if(S.mode==="c")S.mode=Math.max(5,Math.min(180,+S.custom||25));
 let setupOpen=false;
-const saveS=()=>{if(S.phase!=="idle")S.hb=now();store.set("timer",S)};
+let askHold=false;   /* the start-up question "were you studying?" is open: the session neither runs nor ends nor refreshes its heartbeat until it is answered */
+let endArm=0,endAt=0,endReset=()=>{};   /* おわる two-step state (see b-end) */
+const saveS=()=>{if(S.phase!=="idle"&&!askHold)S.hb=now();store.set("timer",S)};
 const focusMs=()=>S.acc+(S.phase==="focus"?now()-S.seg:0);
 const target=()=>S.mode==="c"?Math.max(5,Math.min(180,+S.custom||25)):S.mode;
 const pausesLeft=()=>Math.floor(focusMs()/PAUSE_EVERY)+1-S.pauses;
@@ -1245,23 +1295,63 @@ let toastT=0,toastHold=false;const msg=(k,v)=>{$("hint").hidden=true;const x=t(k
   const prev=el.hidden?"":(el.dataset.cur||"");el.dataset.cur=x;el.innerHTML=(prev&&prev!==x?`<small>${esc(prev)}</small>`:"")+esc(x);el.hidden=false;el.classList.remove("in");void el.offsetWidth;el.classList.add("in");
   clearTimeout(toastT);const life=Math.min(6000,2200+x.length*70),hide=()=>{if(toastHold){toastT=setTimeout(hide,600);return}el.hidden=true;el.dataset.cur=""};toastT=setTimeout(hide,life)};
 const curSubj=()=>subjOf($("subj").value)||P.subjects[0]||{id:"",name:"",cat:"other"};
-function start(){
+function start(mk,mv){
   if(P.seat<0&&!(P.mine&&P.homeSit)&&!autoSeat())return;
-  const sj=curSubj();P.curSubj=sj.id;saveP();
+  $("reward").hidden=true;const sj=curSubj();P.curSubj=sj.id;saveP();
   S={phase:"focus",mode:S.mode,custom:S.custom,subj:sj.id,subjName:sj.name,cat:sj.cat,memo:$("memo").value.trim().slice(0,40),start:now(),acc:0,seg:now(),pauses:0,pausedMs:0,leaves:0};
-  saveS();msg("m_start");changed();Map3D.glowUp?.(P.seat);track("start",{mode:String(S.mode),min:S.mode?target():0,cat:S.cat})}
-function pause(){if(S.phase!=="focus"||pausesLeft()<1)return;S.acc+=now()-S.seg;S.phase="paused";S.pauseAt=now();S.pauses++;saveS();msg("m_pause");changed();track("pause",{n:S.pauses})}
-function resume(at,auto){const a=at||now();S.pausedMs+=a-S.pauseAt;S.phase="focus";S.seg=a;saveS();if(auto)msg("m_pauseOver");else $("msg").textContent="";changed()}
-function finish(complete){
-  if(S.phase==="paused"){S.pausedMs+=now()-S.pauseAt;S.phase="focus";S.seg=now()}
-  const cap=(S.mode?target():MAX_WATCH)*60e3,m=Math.floor(Math.min(focusMs(),cap)/60e3);
-  if(m>=1&&!S.strictFail){const boost=Math.min(S.fm||0,m),gain=m+boost+(complete?10:0),sn=S.subjName;lastBoost=boost;MC.akari+=gain;saveMC();renderAkari();setTimeout(()=>showReward(m,gain,sn),300)}
-  if(m>=1)record({id:S.start.toString(36),start:S.start,end:now(),min:m,subj:S.subj,subjName:S.subjName,cat:S.cat,memo:S.memo,mode:S.mode,pauses:S.pauses,pausedMin:Math.round(S.pausedMs/60e3),leaves:S.leaves,seat:P.mine?-1:P.seat,map:P.mine?"my":P.map});
-  if(complete){const b=target()>=50?10:5;S={phase:"break",mode:S.mode,custom:S.custom,subj:S.subj,memo:S.memo,breakEnd:now()+b*60e3};msg("m_break",{m,n:b})}
-  else{S={phase:"idle",mode:S.mode,custom:S.custom,subj:S.subj,memo:S.memo};m>=1?msg("m_done",{m}):msg("m_short")}
+  saveS();msg(mk||"m_start",mv);changed();Map3D.glowUp?.(P.seat);track("start",{mode:String(S.mode),min:S.mode?target():0,cat:S.cat})}
+function pause(){if(S.phase!=="focus"||pausesLeft()<1||askHold)return;S.acc+=now()-S.seg;S.phase="paused";S.pauseAt=now();S.pauses++;saveS();msg("m_pause");changed();track("pause",{n:S.pauses})}
+function resume(){const a=now();S.pausedMs+=a-S.pauseAt;S.phase="focus";S.seg=a;saveS();$("msg").textContent="";changed()}
+/* a message that must not be missed (the session ended by itself while the student may not have been looking): shown now if the page is visible, and once more at the student's first touch or return */
+let sayAgain=null;
+function sayStay(k,v){sayAgain={k,v,at:Date.now()};if(!document.hidden)msg(k,v)}
+function sayBack(){if(!sayAgain||document.hidden)return;const s=sayAgain;sayAgain=null;if(Date.now()-s.at>4000)msg(s.k,s.v)}
+for(const ev of["pointerdown","keydown"])addEventListener(ev,sayBack,{capture:true,passive:true});
+/* a pause may last 5 minutes. After that the session is over and recorded as it stood when the pause began: the minutes studied keep their あかり, the time away is never recorded as study. */
+Object.assign(I18N.ja,{m_pauseOver0:"一時停止が5分をこえたので、おわりました。1分未満なので記録はありません。",rwPauseOver:"一時停止が5分をこえたので、ここまでで記録しました。"});
+function pauseOver(){const m=finish(false,{at:S.pauseAt,sig:1,note:t("rwPauseOver"),say:()=>null});sayStay(m>=1?"m_pauseOver":"m_pauseOver0",{m});track("pause_over",{min:m})}
+/* the end of a focus session or of a break: a soft chime (setting おわりの音), a short vibration, the dim screen wakes, and a notification for students who asked for one (only while they look at another screen) */
+Object.assign(I18N.ja,{endSndL:"おわりの音",endNtfL:"おわりを通知でしらせる",ntfNo:"このブラウザでは通知が使えません。",ntfDenied:"通知がゆるされていません。ブラウザの設定で通知をゆるすと使えます。",ntfOn:"ほかの画面を見ているときに、おわりを通知します。スマホの画面を消しているあいだは、おくれることがあります。",ntfFocus:"{m}分の集中がおわりました。おつかれさまです。",ntfBreak:"休憩がおわりました。もう1回やりますか？"});
+const Ntf={ok:()=>"Notification" in window&&Notification.permission==="granted",
+  send(body){if(!P.endNtf||!this.ok())return;const o={body,tag:"ff-end",icon:"assets/icon-192.png",lang:"ja"};
+    try{new Notification(t("appName"),o)}catch(e){try{navigator.serviceWorker.getRegistration().then(r=>r&&r.showNotification(t("appName"),o)).catch(()=>{})}catch(x){}}}};
+function endSignal(kind,m,body){if(NOW!=null)return;wake();
+  if(P.endSnd!==false)Music.chime(kind);
+  try{navigator.vibrate?.(kind==="break"?[120]:[160,90,160])}catch(e){}
+  if(document.hidden)Ntf.send(body||(kind==="break"?t("ntfBreak"):t("ntfFocus",{m})))}
+/* o.sig: the session ended by itself (not by the student's own press), so it rings. o.at: the moment the studying really stopped (only the time up to it is recorded). o.say: m => [key, values] for the one message shown instead of the usual one (null: the caller says it). o.note: one line on the reward card that says why it ended */
+function finish(complete,o={}){
+  const at=o.at||now();
+  if(S.phase==="paused"){S.pausedMs+=Math.max(0,at-S.pauseAt);S.phase="focus";S.seg=at}
+  const cap=(S.mode?target():MAX_WATCH)*60e3,m=Math.floor(Math.min(S.acc+Math.max(0,at-S.seg),cap)/60e3);
+  if(m>=1&&!S.strictFail){const boost=Math.min(S.fm||0,m),gain=m+boost+(complete?10:0),sn=S.subjName;lastBoost=boost;MC.akari+=gain;saveMC();renderAkari();setTimeout(()=>showReward(m,gain,sn,o.note),300)}
+  if(m>=1)record({id:S.start.toString(36),start:S.start,end:at,min:m,subj:S.subj,subjName:S.subjName,cat:S.cat,memo:S.memo,mode:S.mode,pauses:S.pauses,pausedMin:Math.round(S.pausedMs/60e3),leaves:S.leaves,seat:P.mine?-1:P.seat,map:P.mine?"my":P.map});
+  if(complete){const b=target()>=50?10:5;S={phase:"break",mode:S.mode,custom:S.custom,subj:S.subj,memo:S.memo,breakEnd:at+b*60e3};msg("m_break",{m,n:b})}
+  else{S={phase:"idle",mode:S.mode,custom:S.custom,subj:S.subj,memo:S.memo};const say=o.say?o.say(m):[m>=1?"m_done":"m_short",{m}];if(say)msg(...say)}
   setupOpen=false;saveS();if(m>=1)Map3D.celebrate?.(P.seat);changed();if(curView==="log")renderLog();track("finish",{min:m,complete:!!complete});renderAsk();
+  if(complete||o.sig)endSignal("focus",m);return m;
 }
-function skipBreak(){S={phase:"idle",mode:S.mode,custom:S.custom,subj:S.subj,memo:S.memo};saveS();msg("m_breakEnd");changed()}
+/* strict mode: the student left this screen for more than 15 s. Only the time up to the moment of leaving is recorded, there is no あかり, the dim screen goes and one message says what happened. */
+Object.assign(I18N.ja,{m_strictEnd0:"きびしいモード：15秒以上はなれたので、おわりました。1分未満なので記録はありません。"});
+function strictEnd(){const at=S.hiddenAt,sec=Math.round((now()-at)/1000);S.hiddenAt=0;S.strictFail=1;finish(false,{at,say:m=>m>=1?["m_strictEnd",{m}]:["m_strictEnd0"]});wake();track("strict_end",{sec})}
+function skipBreak(){S={phase:"idle",mode:S.mode,custom:S.custom,subj:S.subj,memo:S.memo};saveS();msg("m_breakEnd");changed();showNext()}
+/* the next session at once with the same length and subject, whatever the phase is (break running, break over, ended early). In the town there is no seat: the timer button explains and opens the places. */
+Object.assign(I18N.ja,{m_again:"今日{n}回目の集中、スタート！",nxTitle:"休憩おわり",nxAsk:"もう1回やりますか？",nxLater:"今日はここまで",nxSame:"さっきと同じ {x}"});
+function startAgain(){
+  if(S.phase==="focus"||S.phase==="paused"||S.phase==="exam")return false;
+  if(P.city){$("reward").hidden=true;$("m-timer").click();return false}
+  if(P.mine&&!P.homeSit)homeSit(true);
+  if(S.phase==="break"){S={phase:"idle",mode:S.mode,custom:S.custom,subj:S.subj,memo:S.memo};saveS()}
+  const sj=$("subj");if(S.subj&&[...sj.options].some(o=>o.value===S.subj))sj.value=S.subj;
+  start("m_again",{n:sessions.filter(s=>dayKey(s.start)===dayKey(now())).length+1});if(S.phase!=="focus")return false;
+  loop();window.setFold?.(true);if(P.seat>=0)Map3D.setEye?.(true);return true}
+/* after a break: an invitation that stays until it is used or closed. If the reward card is still open it already offers the same button. */
+function showNext(){const el=$("reward"),seated=(P.seat>=0&&!P.city&&!P.mine)||(!!P.mine&&!!P.homeSit);if(!el.hidden||!seated||S.phase!=="idle")return;
+  const same=[S.mode?t("min",{n:target()}):t("mWatch"),subjOf(S.subj)?.name].filter(Boolean).join("・");
+  el.innerHTML=`<button type="button" class="x" id="rwX" aria-label="${esc(t("done"))}">✕</button><p class="rq">${esc(t("nxTitle"))}</p><p class="rt">${esc(t("nxAsk"))}</p><p class="rs">${esc(t("nxSame",{x:same}))}</p><div class="racts"><button type="button" class="btn main" id="rwAgain">${esc(t("rwAgain"))}</button><button type="button" class="btn" id="rwRest">${esc(t("nxLater"))}</button></div>`;
+  el.classList.add("next");el.hidden=false;rewardWire(el)}
+function rewardWire(el){const shut=()=>{el.hidden=true};$("rwX").onclick=$("rwRest").onclick=shut;if($("rwGo"))$("rwGo").onclick=()=>{shut();goPlace("my")};
+  $("rwAgain").onclick=()=>{shut();startAgain()};if(!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||""))$("rwAgain").focus({preventScroll:true})}
 /* exam mode: real order and lengths of the Common Test */
 const examBlocks=(day,two,short)=>{const B=[],ex=(k,min,sub)=>B.push({k,min,sub,cat:sub==="eEnR"||sub==="eEnL"?"lang":sub==="eJa"||sub==="eGeo"?"hum":"sci"}),br=(min,k="brk")=>B.push({k,min:short&&min>10?10:min,brk:1});
   const first=day===1?"eGeo":"eSci";
@@ -1281,17 +1371,25 @@ const ownBlocks=k=>ownOf(k).rows.flatMap((r,i)=>[...(i?[{k:"brk",min:ownOf(k).br
 const blkName=b=>b.name||t(b.k);
 function startOwn(kind){if(P.seat<0&&!autoSeat())return;S={phase:"exam",mode:S.mode,custom:S.custom,subj:S.subj,memo:S.memo,kind,blocks:ownBlocks(kind),i:0,bStart:now(),start:now(),leaves:0};
   saveS();track("exam_start",{kind});msg("m_exam",{name:blkName(S.blocks[0])});location.hash="#room";changed();loop()}
+/* exam and test blocks pay あかり by the rule of a normal session of the same length (1 a minute, +10 for a block done to its end); the sum is shown on one reward card when the timetable ends or is stopped */
+Object.assign(I18N.ja,{examNext:"つぎは「{name}」です。"});
+function examCard(sig){const m=S.xm||0,g=S.xg||0,sn=t("own_"+(S.kind||"ct"));if(m>=1){lastBoost=0;setTimeout(()=>showReward(m,g,sn),300)}if(sig)endSignal("focus",m)}
 function recordBlock(b,st,en,partial){const m=Math.floor(Math.min(en-st,b.min*60e3)/60e3);if(b.brk||m<1)return;
+  {const gain=m+(en-st>=b.min*60e3?10:0);MC.akari+=gain;saveMC();renderAkari();S.xm=(S.xm||0)+m;S.xg=(S.xg||0)+gain}
   const name=b.name||(P.lang==="ja"?subjNameFor(b.sub):t(b.sub));const sj=P.subjects.find(s=>s.name===name);
   record({id:st.toString(36)+"e",start:st,end:en,min:m,subj:sj?.id||"",subjName:name,cat:sj?.cat||b.cat,memo:b.name?t("own_"+S.kind):t(b.k),mode:"exam",pauses:0,pausedMin:0,leaves:S.leaves,seat:P.seat,exam:1});Map3D.celebrate?.(P.seat)}
-function stopExam(){const b=S.blocks[S.i];if(b)recordBlock(b,S.bStart,now());S={phase:"idle",mode:S.mode,custom:S.custom,subj:S.subj,memo:S.memo};saveS();msg("m_examStop");changed();track("exam_end",{done:false})}
+function stopExam(){const b=S.blocks[S.i];if(b)recordBlock(b,S.bStart,now());examCard();S={phase:"idle",mode:S.mode,custom:S.custom,subj:S.subj,memo:S.memo};saveS();msg("m_examStop");changed();track("exam_end",{done:false})}
 function check(){
-  if(S.phase==="paused"&&now()-S.pauseAt>=PAUSE_MAX)resume(S.pauseAt+PAUSE_MAX,true);
+  if(askHold)return;
+  if(S.phase==="focus"&&P.strict&&S.hiddenAt&&now()-S.hiddenAt>15e3){if(!document.hidden)strictEnd();return}   /* strict mode: nothing counts after leaving; said once when the student is back */
+  if(S.phase==="paused"&&now()-S.pauseAt>=PAUSE_MAX)pauseOver();
   if(S.phase==="focus"&&S.mode&&focusMs()>=target()*60e3)finish(true);
-  if(S.phase==="focus"&&!S.mode&&focusMs()>=MAX_WATCH*60e3)finish(false);
-  if(S.phase==="break"&&now()>=S.breakEnd){S={phase:"idle",mode:S.mode,custom:S.custom,subj:S.subj,memo:S.memo};saveS();msg("m_breakEnd");changed()}
-  if(S.phase==="exam"){let moved=false;while(S.i<S.blocks.length&&now()>=S.bStart+S.blocks[S.i].min*60e3){const b=S.blocks[S.i],en=S.bStart+b.min*60e3;recordBlock(b,S.bStart,en);S.bStart=en;S.i++;moved=true}
-    if(S.i>=S.blocks.length){S={phase:"idle",mode:S.mode,custom:S.custom,subj:S.subj,memo:S.memo};msg("m_examEnd");track("exam_end",{done:true})}if(moved){saveS();Presence.push();Map3D.update?.()}}
+  if(S.phase==="focus"&&!S.mode&&focusMs()>=MAX_WATCH*60e3)finish(false,{sig:1});
+  if(S.phase==="break"&&now()>=S.breakEnd){const late=now()-S.breakEnd>60*60e3;S={phase:"idle",mode:S.mode,custom:S.custom,subj:S.subj,memo:S.memo};saveS();msg("m_breakEnd");changed();if(!late){showNext();endSignal("break")}}
+  if(S.phase==="exam"){let moved=false;while(S.i<S.blocks.length&&now()>=S.bStart+S.blocks[S.i].min*60e3){const b=S.blocks[S.i],en=S.bStart+b.min*60e3;recordBlock(b,S.bStart,en);S.bStart=en;S.i++;moved=b}
+    if(S.i>=S.blocks.length){examCard(1);S={phase:"idle",mode:S.mode,custom:S.custom,subj:S.subj,memo:S.memo};setupOpen=false;msg("m_examEnd");track("exam_end",{done:true})}
+    else if(moved){const name=blkName(S.blocks[S.i]);msg("examNext",{name});endSignal(moved.brk?"break":"focus",moved.min,t("examNext",{name}))}   /* a block ended: ring once, also when several passed while the page was frozen */
+    if(moved){saveS();Presence.push();Map3D.update?.()}}
 }
 /* today's list (kept on this device): unfinished items carry over to the next day, finished ones are cleared */
 function todoList(){const d=dayKey(now()),T=P.todo||{day:d,items:[]};if(T.day!==d){T.items=T.items.filter(x=>!x.done);T.day=d}P.todo=T;return T.items}
@@ -1310,6 +1408,17 @@ function pipTick(){if(!pipWin||pipWin.closed)return;pipWin.document.querySelecto
 setInterval(()=>{if(pipWin&&!pipWin.closed){renderTimer();pipTick()}},1000);
 setTimeout(()=>{const b=$("b-pip");b.hidden=!("documentPictureInPicture" in window);b.onclick=pip;renderTodo()},0);
 const myPhase=()=>S.phase==="exam"?(S.blocks[S.i]?.brk?"break":"focus"):S.phase==="paused"?"break":S.phase;
+/* keep the screen awake while a focus or exam block runs (setting, on by default; always in strict mode, where a screen that locks would end the session). Let go on pause, break and end; taken again when the page is visible again. Browsers without it: nothing happens. */
+Object.assign(I18N.ja,{awakeL:"集中中は画面をつけたままにする",awakeN:"画面を暗くする設定がオンなら、つけたままでも電池はあまりへりません。"});
+const Awake=(()=>{let lock=null,busy=false,relAt=0,failAt=0;
+  const can="wakeLock" in navigator,want=()=>!document.hidden&&!askHold&&myPhase()==="focus"&&(P.awake!==false||!!P.strict);
+  async function sync(){if(!can)return;
+    if(!want()){if(lock){const l=lock;lock=null;l.release().catch(()=>{})}return}
+    if(lock||busy||Date.now()-failAt<30e3)return;busy=true;
+    try{const l=await navigator.wakeLock.request("screen");lock=l;l.addEventListener("release",()=>{if(lock===l){lock=null;relAt=Date.now()}})}catch(e){failAt=Date.now()}
+    busy=false;if(lock&&!want())sync()}
+  /* held now, or taken away by the browser within the last second (hiding the page lets go of it, and which of the two events comes first is not fixed) */
+  return{can,sync,held:()=>!!lock||Date.now()-relAt<1000}})();
 function renderTimer(){
   check();const ph=S.phase;let clock,sub="",label;
   if(ph==="exam"){const b=S.blocks[S.i],nx=S.blocks.slice(S.i+1).find(x=>!x.brk);label=S.kind?t("phOwn",{k:t("own_"+S.kind),i:S.i+1,n:S.blocks.length}):t("phExam",{d:S.day,i:S.i+1,n:S.blocks.length});clock=fmt(S.bStart+b.min*60e3-now());
@@ -1318,7 +1427,9 @@ function renderTimer(){
     if(ph==="idle"){clock=S.mode?fmt(target()*60e3):"00:00";sub=S.mode?t("subIdle"):t("subWatch")}
     else if(ph==="break"){clock=fmt(S.breakEnd-now());sub=t("subBreak")}
     else{clock=S.mode?fmt(target()*60e3-focusMs()):fmt(focusMs());sub=ph==="paused"?t("subPaused",{t:fmt(PAUSE_MAX-(now()-S.pauseAt))}):[S.subjName,S.memo].filter(Boolean).join("・")}}
-  $("phase").textContent=label;$("clock").textContent=clock;{const pl=$("pill");pl.hidden=true;if(!pl.hidden)pl.innerHTML=`<b>${esc(clock)}</b><span>${esc(S.subjName||label||"")}</span>`}$("sub").textContent=sub;$("sleepClock").textContent=clock;
+  $("phase").textContent=label;$("clock").textContent=clock;{const pl=$("pill");pl.hidden=true;if(!pl.hidden)pl.innerHTML=`<b>${esc(clock)}</b><span>${esc(S.subjName||label||"")}</span>`}$("sub").textContent=sub;$("sleepClock").textContent=clock;if(myPhase()!=="focus")$("sleep").hidden=true;   /* the dim screen never outlives the focus */
+  Awake.sync();
+
   document.title=(ph==="idle"?"":clock+" · ")+t("appName");timerVis();renderTomoru();
   $("setup").hidden=ph!=="idle";
   {const d=$("dur");d.disabled=!S.mode;if(S.mode&&document.activeElement!==d)d.value=target();$("durV").textContent=S.mode?t("min",{n:target()}):t("mWatch");
@@ -1326,10 +1437,14 @@ function renderTimer(){
   $("b-setBack").hidden=ph!=="idle";
   $("b-start").textContent=P.seat<0?t("startNeedSeat"):t("start");
   const pl=ph==="focus"?pausesLeft():0;$("b-pause").textContent=pl>0?t("pause",{n:pl}):t("pauseNone");$("b-pause").disabled=pl<1;
-  $("b-start").hidden=ph!=="idle";$("b-pause").hidden=ph!=="focus";$("b-resume").hidden=ph!=="paused";$("b-end").hidden=!(ph==="focus"||ph==="paused");$("b-skip").hidden=ph!=="break";$("b-exitExam").hidden=ph!=="exam";
+  $("b-start").hidden=ph!=="idle";$("b-pause").hidden=ph!=="focus";$("b-resume").hidden=ph!=="paused";$("b-end").hidden=!(ph==="focus"||ph==="paused");if(endArm&&$("b-end").hidden)endReset();$("b-skip").hidden=ph!=="break";$("b-exitExam").hidden=ph!=="exam";
 }
 let tick=0;
-const loop=()=>{clearTimeout(tick);renderTimer();if(!document.hidden&&S.phase!=="idle")tick=setTimeout(loop,1000-now()%1000+15)};
+/* ms until the running phase reaches its end by the wall clock */
+const edgeIn=()=>S.phase==="focus"?(S.mode?target():MAX_WATCH)*60e3-focusMs():S.phase==="paused"?PAUSE_MAX-(now()-S.pauseAt):S.phase==="break"?S.breakEnd-now():S.phase==="exam"&&S.blocks[S.i]?S.bStart+S.blocks[S.i].min*60e3-now():60e3;
+/* visible: every second. Hidden: only at the next end (at most once a minute), so the end is handled and rung at its real time where the browser lets timers run; a frozen page handles it the moment it comes back. */
+const loop=()=>{clearTimeout(tick);renderTimer();if(S.phase!=="idle")tick=setTimeout(loop,document.hidden?Math.max(1000,Math.min(edgeIn()+60,60e3)):1000-now()%1000+15)};
+addEventListener("pageshow",e=>{if(e.persisted)loop()});
 $("dur").oninput=e=>{if(S.phase!=="idle")return;S.mode=S.custom=+e.target.value;saveS();renderTimer()};
 $("b-watch").onclick=()=>{if(S.phase!=="idle")return;S.mode=S.mode?0:(+S.custom||25);saveS();renderTimer()};
 $("b-sess").onclick=()=>{setupOpen=true;window.setFold?.(false);timerVis();renderTimer()};
@@ -1338,20 +1453,28 @@ if(!P.readAdded){P.readAdded=true;if(!P.subjects.some(x=>x.name==="読書"))P.su
 /* reading timer: with the subject 読書 the note field becomes the book's title, and きろく shows a bookshelf */
 const memoHint=()=>{const sj=P.subjects.find(x=>x.id===$("subj").value);const rd=sj?.name==="読書";$("memo").placeholder=rd?t("readPh"):"";$("memo").previousElementSibling.textContent=t(rd?"readLabel":"memoLabel")};
 $("subj").onchange=e=>{P.curSubj=e.target.value;saveP();memoHint()};setTimeout(memoHint,0);
-$("b-start").onclick=()=>{start();loop();if(S.phase!=="idle")window.setFold?.(true);if(P.seat>=0&&S.phase==="focus")Map3D.setEye?.(true)};$("b-pause").onclick=()=>{pause();loop()};$("b-resume").onclick=()=>{resume();loop()};$("b-end").onclick=()=>finish(false);$("b-skip").onclick=skipBreak;$("b-exitExam").onclick=stopExam;
+$("b-start").onclick=()=>{start();loop();if(S.phase!=="idle")window.setFold?.(true);if(P.seat>=0&&S.phase==="focus")Map3D.setEye?.(true)};$("b-pause").onclick=()=>{pause();loop()};$("b-resume").onclick=()=>{resume();loop()};$("b-skip").onclick=skipBreak;$("b-exitExam").onclick=stopExam;
+/* おわる: once a minute has been studied the first press only arms the button (its label changes for 4 s), the second press ends. The same two steps for touch, mouse, keyboard and screen readers (the new label is also announced). */
+Object.assign(I18N.ja,{endSure:"もう一度押すとおわります"});
+{const b=$("b-end"),say=document.createElement("span");say.className="vh";say.id="endSay";say.setAttribute("role","status");b.after(say);
+ const reset=endReset=()=>{clearTimeout(endArm);endArm=0;b.textContent=t("end");b.classList.remove("armed");say.textContent=""};
+ b.onclick=()=>{if(!endArm&&focusMs()>=60e3){b.textContent=say.textContent=t("endSure");b.classList.add("armed");endAt=Date.now();endArm=setTimeout(reset,4000);return}
+  if(endArm&&Date.now()-endAt<350)return;   /* a double tap is one press */
+  reset();finish(false)}}
 setInterval(()=>{if(S.phase!=="idle")saveS()},30e3);
 /* leaving the page while focusing */
 document.addEventListener("visibilitychange",()=>{
-  if(document.hidden){if(myPhase()==="focus"){S.hiddenAt=now();saveS()}clearTimeout(tick);Presence.push();return}
-  if(S.hiddenAt){const away=now()-S.hiddenAt;S.hiddenAt=0;
+  if(document.hidden){if(myPhase()==="focus"){if(!S.hiddenAt){S.hiddenAt=now();S.hidHeld=Awake.held()?1:0}saveS()}loop();Presence.push();return}
+  if(S.hiddenAt){const away=now()-S.hiddenAt,held=!!S.hidHeld;S.hiddenAt=0;delete S.hidHeld;
     /* strict mode (opt-in): leaving the app for more than 15 s during focus ends the session without the reward */
-    if(P.strict&&away>15e3&&S.phase==="focus"){S.strictFail=1;saveS();finish(false);msg("m_strictEnd");track("strict_end",{sec:Math.round(away/1000)});loop();Presence.push();return}
-    if(away>30e3&&P.react&&S.phase!=="idle"){S.leaves=(S.leaves||0)+1;msg("m_back");track("away",{sec:Math.round(away/1000)})}saveS()}
-  loop();Presence.push();wake();
+    if(P.strict&&away>15e3&&S.phase==="focus"){S.hiddenAt=now()-away;strictEnd();loop();Presence.push();return}
+    /* よそ見 counts only when the screen wake lock was held at the moment the page was hidden: then leaving was the student's own act. A phone that locked by itself (no lock held, or no wake lock in this browser) is not よそ見. */
+    if(away>30e3&&P.react&&S.phase!=="idle"){if(held)S.leaves=(S.leaves||0)+1;msg("m_back");track("away",{sec:Math.round(away/1000),counted:held})}saveS()}
+  loop();Presence.push();wake();sayBack();
 });
 /* dim screen after 60 s untouched while focusing (OLED black saves power) */
 let idleT=0;
-function wake(){$("sleep").hidden=true;clearTimeout(idleT);idleT=setTimeout(()=>{if(P.dim&&myPhase()==="focus"&&!document.hidden)$("sleep").hidden=false},60e3)}
+function wake(){$("sleep").hidden=true;clearTimeout(idleT);idleT=setTimeout(()=>{if(P.dim&&myPhase()==="focus"&&!document.hidden&&!askHold)$("sleep").hidden=false},60e3)}
 for(const ev of["pointerdown","keydown","wheel"])addEventListener(ev,wake,{passive:true});
 $("sleep").addEventListener("click",wake);$("sleep").addEventListener("keydown",wake);
 
@@ -1468,8 +1591,14 @@ function leave(){if(S.phase==="exam")stopExam();else if(S.phase==="focus"||S.pha
 function toggleSolo(){if(P.seat<0)return;if(!P.solo){const busy=SEATS[P.seat].nb.some(j=>occ[j]&&occ[j].kind!=="sample");if(busy){msg("m_soloNo");return}P.solo=true;msg("m_soloOn");track("solo_on")}else{P.solo=false;msg("m_soloOff")}saveP();Presence.push();changed()}
 $("b-sit").onclick=()=>sit(sel);$("b-auto").onclick=()=>{autoSeat()};$("b-leave").onclick=whereTo;$("b-stand").onclick=()=>P.mine?homeSit(false):whereTo();$("b-solo").onclick=toggleSolo;
 function closeCard(){const c=$("bcard");c.hidden=true;c.className="bcard";Music.sync()}
-function whereTo(){const c=$("bcard");c.className="bcard mid";c.hidden=false;
-  c.innerHTML=`<button type="button" class="x" aria-label="閉じる">✕</button><h3>${esc(t("whereTo"))}</h3><div class="three"><button type="button" data-w="seat"><span>🪑</span>${esc(t("chSeat"))}</button><button type="button" data-w="home"><span>🏠</span>${esc(t("chHome"))}</button><button type="button" data-w="town"><span>🗺️</span>${esc(t("chTown"))}</button></div>`;
+/* leaving the seat ends a running session: every way out says so in one line, with the minutes that will be recorded (no extra step) */
+Object.assign(I18N.ja,{whStop:"立つと、いまの集中は{m}分で記録しておわります。",whStop0:"立つと、いまの集中は1分未満なので記録せずにおわります。",whStopEx:"立つと、本番モードはここまでを記録しておわります（いまの科目 {m}分）。",whStopEx0:"立つと、本番モードはここでおわります。",hm_stoodRec:"机から立ったので、{m}分を記録して集中をおわりました",hm_stood0:"机から立ったので、集中をおわりました（1分未満は記録しません）"});
+const stopMin=()=>S.phase==="exam"?(b=>!b||b.brk?0:Math.floor(Math.min(now()-S.bStart,b.min*60e3)/60e3))(S.blocks[S.i]):S.phase==="focus"||S.phase==="paused"?Math.floor(Math.min(focusMs(),(S.mode?target():MAX_WATCH)*60e3)/60e3):-1;
+const stopNote=()=>{const m=stopMin();return m<0?"":S.phase==="exam"?(m>=1?t("whStopEx",{m}):t("whStopEx0")):m>=1?t("whStop",{m}):t("whStop0")};
+let whT=0;
+function whereTo(){const c=$("bcard");c.className="bcard mid";c.hidden=false;const note=stopNote();
+  clearInterval(whT);if(note)whT=setInterval(()=>{const n=c.querySelector(".stopnote"),x=stopNote();if(c.hidden||!n||!x){clearInterval(whT);if(n&&!x)n.remove();return}n.textContent=x},5000);
+  c.innerHTML=`<button type="button" class="x" aria-label="閉じる">✕</button><h3>${esc(t("whereTo"))}</h3>${note?`<p class="stopnote">${esc(note)}</p>`:""}<div class="three"><button type="button" data-w="seat"><span>🪑</span>${esc(t("chSeat"))}</button><button type="button" data-w="home"><span>🏠</span>${esc(t("chHome"))}</button><button type="button" data-w="town"><span>🗺️</span>${esc(t("chTown"))}</button></div>`;
   c.querySelector(".x").onclick=closeCard;c.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>{const w=b.dataset.w;closeCard();leave();if(w==="home")goPlace("my");else if(w==="town")goPlace("city")})}
 const PLACE_EM={grand:"📚",class:"🏫",bloom:"🌸",train:"🚂",cafe:"☕",light:"🗼",obs:"🔭",green:"🌿",wa:"🍵",roof:"🌃",night:"🌙",my:"🏠"};
 /* buildings open with total focus minutes: three to start, then one at a time (minutes, cumulative) */
@@ -1512,11 +1641,18 @@ $("b-quick").onclick=()=>{autoSeat()};const musicNext=()=>{const k=Music.here();
   dr.append($("onb"),$("ask"),$("cdcard"),$("occ").closest(".card"),$("peopleCard"),document.querySelector(".legend"),$("list"),$("timerHint"),$("demoNote"));
   const fb=document.createElement("button");fb.type="button";fb.className="fold";fb.id="b-fold";hl.prepend(fb);
   /* phones start folded once a session is running; the choice is remembered */
-  const setFold=v=>{hl.classList.toggle("min",v);fb.textContent=t(v?"unfold":"fold");fb.setAttribute("aria-expanded",String(!v));store.set("hudMin",v)};
+  const setFold=v=>{if(!v)sheetSolo();hl.classList.toggle("min",v);fb.textContent=t(v?"unfold":"fold");fb.setAttribute("aria-expanded",String(!v));store.set("hudMin",v)};
   window.setFold=setFold;setFold(store.get("hudMin",false));
   fb.onclick=()=>setFold(!hl.classList.contains("min"));
+  /* phone sheet: timer first, then the seat, and the action row is the sheet's own last child so it can stay pinned. #timer and the to-do card never move (they hold text fields). */
+  {const sc=$("seatCard"),tmc=hl.querySelector(".card.tm"),tm=$("timer"),acts=$("b-start").parentElement;
+   const lay=()=>{if(PHONE.matches){tm.after(sc);hl.append(tmc,acts)}else{tm.before(sc,tmc);tm.insertBefore(acts,$("msg"))}Float.later()};
+   PHONE.addEventListener("change",lay);lay()}
   $("timer").addEventListener("click",e=>{if(hl.classList.contains("min")&&!e.target.closest("button,input,select")){e.stopPropagation();setFold(false)}});
   const hdr=()=>document.documentElement.style.setProperty("--hdr",(document.body.classList.contains("inroom")?0:document.querySelector("header").getBoundingClientRect().height)+"px");hdr();addEventListener("resize",hdr);}
+/* phones: the timer sheet and the small panels (chat, speaker, profile card) never share the screen: opening one puts the other away */
+function sheetSolo(){if(!PHONE.matches)return;try{Chat.close();Speaker.close();if(profFor>=0){profFor=-1;renderProf()}}catch(e){}}
+function sheetYield(){const h=$("hudL");if(!PHONE.matches||h.hidden||h.classList.contains("min"))return;try{if(S.phase==="idle"){setupOpen=false;timerVis()}else window.setFold?.(true)}catch(e){}}
 /* ---------- music: small tunes made in the browser, one per building (changeable) ---------- */
 const Music=(()=>{let ac=null,master=null,noise=null,cur="off",timer=0,k=0,nextT=0,rain=null,armed=false;
   const DEF={town:"lofi",grand:"piano",class:"chip",bloom:"lofi",train:"rain",cafe:"lofi",light:"piano",obs:"piano",green:"rain",wa:"piano",roof:"lofi",night:"rain",my:"chip"},ST=["lofi","piano","chip","rain","off"];
@@ -1554,15 +1690,18 @@ const Music=(()=>{let ac=null,master=null,noise=null,cur="off",timer=0,k=0,nextT
   function amb(){const A=P.amb||{},any=Object.values(A).some(v=>v>0);if(!any&&!ac)return;if(!ensure())return;if(ac.state!=="running"){ac.resume().catch(()=>{});if(ac.state!=="running")arm()}
     const LV={rain:.22,cafe:.18,fire:.2,waves:0,birds:.02};for(const k of["rain","cafe","fire","waves","birds"]){const v=A[k]||0;if(v>0||AMB[k]){const n=ambNode(k);if(k!=="waves")n.g.gain.setTargetAtTime(v*LV[k],ac.currentTime,.3);else if(!v)n.g.gain.setTargetAtTime(0,ac.currentTime,.3)}}
     if(any&&!ambTimer)ambTimer=setInterval(ambTick,120);if(!any&&ambTimer){clearInterval(ambTimer);ambTimer=0}}
-  return{ST,play,next,here,station,amb,set:(id,s)=>{P.music={...(P.music||{}),[id]:s};saveP();if(id===here())play(s)},sync:()=>{play(station(here()));amb()},get cur(){return cur}}})();
+  /* end chime: a few soft bell notes through the same warm chain as the tunes. If the browser has put the sound to sleep it is woken first; a chime that could only start seconds late is dropped. */
+  const chime=kind=>{if(!ensure())return;const go=()=>{const t0=ac.currentTime+.04;(kind==="break"?[79,76]:[72,76,79,84]).forEach((n,i)=>{tone(hz(n),t0+i*.17,1.5,"sine",.2,.008);tone(hz(n)*2,t0+i*.17,.7,"sine",.035,.008)})};
+    if(ac.state==="running")go();else{const w=Date.now();ac.resume().then(()=>{if(Date.now()-w<3000)go()}).catch(()=>{})}};
+  return{ST,play,next,here,station,amb,chime,set:(id,s)=>{P.music={...(P.music||{}),[id]:s};saveP();if(id===here())play(s)},sync:()=>{play(station(here()));amb()},get cur(){return cur}}})();
 
-let profFor=-1;function select(i){sel=i;profFor=i;renderPanel();Map3D.update?.()}
+let profFor=-1;function select(i){if(i>=0&&occ[i])sheetYield();sel=i;profFor=i;renderPanel();Map3D.update?.()}
 const daysTo=d=>Math.round((new Date(d+"T00:00:00")-new Date(dayKey(now())+"T00:00:00"))/864e5);
 function renderCountdown(){
   const up=P.exams.filter(e=>daysTo(e.date)>=0).sort((a,b)=>a.date<b.date?-1:1)[0];
   $("cdcard").innerHTML=up?`<a class="cd" href="#exam"><span>${esc(up.name)}${esc(t("cdLeft"))}</span><b>${daysTo(up.date)?esc(t("cdDays",{n:daysTo(up.date)})):esc(t("cdToday"))}</b></a>`:`<a class="cd" href="#exam"><span>${esc(t("cdNone"))}</span><span class="btn" style="display:inline-grid;place-items:center">${esc(t("cdAdd"))}</span></a>`}
 /* the timer only appears once you sit at a study seat (or while a session is running) */
-function timerVis(){updateMenu();const seated=(P.seat>=0&&!P.city&&!P.mine)||(!!P.mine&&!!P.homeSit),show=S.phase!=="idle"||(seated&&setupOpen);$("timer").hidden=!show;$("timerHint").hidden=show;$("hudL").hidden=!show;$("sessBar").hidden=!(seated&&S.phase==="idle"&&!setupOpen);
+function timerVis(){updateMenu();const seated=(P.seat>=0&&!P.city&&!P.mine)||(!!P.mine&&!!P.homeSit),show=S.phase!=="idle"||(seated&&setupOpen);$("timer").hidden=!show;$("timerHint").hidden=show;{const h=$("hudL"),was=h.hidden;h.hidden=!show;if(was&&show)setTimeout(()=>{if(PHONE.matches){h.scrollTop=0;if(!h.classList.contains("min"))sheetSolo();return}const a=$("b-start").parentElement.getBoundingClientRect(),r=h.getBoundingClientRect();if(!$("b-start").hidden&&a.bottom>r.bottom-8)h.scrollTop+=a.bottom-r.bottom+8},80)}$("sessBar").hidden=!(seated&&S.phase==="idle"&&!setupOpen);
   const n=P.city?ROOMS.reduce((a,id)=>a+(Presence.cnt?.[id]||0)+Ambient.estimate(id),0):P.mine?0:occ.filter(Boolean).length;
   $("placeChip").innerHTML=ic(P.mine?"home":"places","pc-ic")+esc(P.city?`${t("mapCity")} · ${t("nowStudying",{n})}`:P.mine?t("mapMy"):`${t(MAP.name)} · ${t("peopleN",{n})}`)+(P.mine?"":`<small class="pc-s">${esc(t("sampleIncl"))}</small>`);
   $("b-back").hidden=!!P.city;$("dock").hidden=$("mini").hidden=!P.city;if(!P.city)$("places").hidden=true}
@@ -1647,7 +1786,7 @@ const Chat={open:false,last:0,list:[],timer:0,unread:0,
   under:false,
   usable(){return Presence.online&&!P.chatOff&&!this.under&&this.age()!=null&&this.age()>=13},
   toggle(){this.open?this.close():this.show()},
-  show(){this.open=true;$("chatP").hidden=false;$("b-chat").setAttribute("aria-expanded","true");this.unread=0;$("chatDot").hidden=true;this.render();this.poll()},
+  show(){sheetYield();this.open=true;$("chatP").hidden=false;$("b-chat").setAttribute("aria-expanded","true");this.unread=0;$("chatDot").hidden=true;this.render();this.poll()},
   close(){if(!this.open)return;this.open=false;$("chatP").hidden=true;$("b-chat").setAttribute("aria-expanded","false")},
   reset(){this.last=0;this.list=[];if(this.open)this.render()},
   /* the server keeps only "13 or over: yes/no" (schema9.sql); the birth month itself stays on this device */
@@ -1683,7 +1822,7 @@ $("b-chat").onclick=()=>{Speaker.close();Chat.toggle()};
 /* speaker: pick the music for the place you are in and mix rain / cafe sounds. Its look (P.spk) will come from a gacha later */
 const SPEAKERS={basic:{icon:"speaker"}};
 const Speaker={open:false,
-  show(){Chat.close();this.open=true;this.render();$("spkP").hidden=false;$("b-spk").setAttribute("aria-expanded","true")},
+  show(){sheetYield();Chat.close();this.open=true;this.render();$("spkP").hidden=false;$("b-spk").setAttribute("aria-expanded","true")},
   close(){if(!this.open)return;this.open=false;$("spkP").hidden=true;$("b-spk").setAttribute("aria-expanded","false")},
   toggle(){this.open?this.close():this.show()},
   render(){const id=Music.here(),cur=Music.station(id),A=P.amb||{},place=id==="town"?t("mapCity"):id==="my"?t("mapMy"):t(MAPS[id].name);
@@ -1860,7 +1999,7 @@ $("friends").addEventListener("click",e=>{const b=e.target.closest("button[data-
 /* friend boost: every minute you focus while a friend focuses in the same room counts double */
 setInterval(()=>{if(S.phase!=="focus"||!Friends.ids.size)return;for(const p of Presence.peers.values())if(Friends.ids.has(p.id)&&p.phase==="focus"&&p.seat>=0){S.fm=(S.fm||0)+1;saveS();return}},60e3);
 /* ---------- My Home desk, the right-side menu and the calendar ---------- */
-function homeSit(v){if(v&&!P.mine)return;if(v)P.qHomeSat=true;if(!v&&(S.phase==="focus"||S.phase==="paused"))finish(false);P.homeSit=!!v;setupOpen=false;saveP();Map3D.homeSit?.(P.homeSit);msg(v?"hm_sat":"hm_stood");changed()}
+function homeSit(v){if(v&&!P.mine)return;if(v)P.qHomeSat=true;const m=!v&&(S.phase==="focus"||S.phase==="paused")?stopMin():-1;if(m>=0)finish(false);P.homeSit=!!v;setupOpen=false;saveP();Map3D.homeSit?.(P.homeSit);msg(v?"hm_sat":m>=1?"hm_stoodRec":m===0?"hm_stood0":"hm_stood",{m});changed()}
 function updateMenu(){renderAkari();const seatedRoom=P.seat>=0&&!P.city&&!P.mine,seated=seatedRoom||(P.mine&&P.homeSit),o=$("m-out");o.querySelector("b").textContent=t(P.city?"homeBtn":seated?"mnStand":"mnOut");o.querySelector("span").innerHTML=ic(P.city?"home":seated?"stand":"door");
   {const mn=$("musicNow");if(mn){const st=Music.station(Music.here());mn.textContent=st==="off"?t("musicOff"):t("st_"+st)}}
   $("qDot").hidden=!(()=>{try{return Quests.claimable()}catch(e){return false}})()}
@@ -1868,9 +2007,9 @@ $("m-out").onclick=()=>{if(P.city){goPlace("my");return}if(P.mine){if(P.homeSit)
 $("m-timer").onclick=()=>{const seated=(P.seat>=0&&!P.city&&!P.mine)||(P.mine&&P.homeSit);
   if(S.phase!=="idle"){window.setFold?.(false);return}
   if(seated){setupOpen=true;window.setFold?.(false);timerVis();renderTimer();return}
-  if(P.mine){homeSit(true);setupOpen=true;timerVis();renderTimer();return}
+  if(P.mine){homeSit(true);setupOpen=true;window.setFold?.(false);timerVis();renderTimer();return}
   if(P.city){msg("hm_timerTown");$("b-places").click();return}
-  quickAfter=false;if(autoSeat()){setupOpen=true;setTimeout(()=>{timerVis();renderTimer()},400)}};
+  quickAfter=false;if(autoSeat()){setupOpen=true;window.setFold?.(false);setTimeout(()=>{timerVis();renderTimer()},400)}};
 $("m-store").onclick=()=>openStore("shop");$("m-quest").onclick=()=>openQuests();$("m-cal").onclick=()=>openCal();
 /* ---------- premium (payments not built yet: everything is free during the test) ---------- */
 const PREMIUM_ROOMS=["obs","roof"];
@@ -2070,19 +2209,18 @@ function renderCal(){const {y,m}=calM,first=new Date(y,m,1),days=new Date(y,m+1,
 $("calPrev").onclick=()=>{calM.m--;if(calM.m<0){calM.m=11;calM.y--}renderCal()};$("calNext").onclick=()=>{calM.m++;if(calM.m>11){calM.m=0;calM.y++}renderCal()};
 $("cal").addEventListener("click",e=>{if(e.target.closest(".close")||e.target===$("cal"))$("cal").close()});
 /* reward card after a focus session */
-function showReward(m,gain,sn){const el=$("reward"),tot=doneMin(),was=tot-m,opened=ROOMS.filter(id=>UNLOCK[id]>0&&was<UNLOCK[id]&&tot>=UNLOCK[id]),nu=nextUnlock(tot);
+function showReward(m,gain,sn,note){const el=$("reward"),tot=doneMin(),was=tot-m,opened=ROOMS.filter(id=>UNLOCK[id]>0&&was<UNLOCK[id]&&tot>=UNLOCK[id]),nu=nextUnlock(tot);
   const unl=opened.map(id=>`<p class="ru"><small>${esc(t("newPlace"))}</small>${ic("door","pc-ic")}${esc(t(MAPS[id].name))}</p>`).join("");
   const nx=nu?`<div class="rn"><p>${esc(t("nextPlace"))}：${PLACE_EM[nu.id]} ${esc(t(MAPS[nu.id].name))}<span>${esc(t("leftShort",{left:hmFmt(nu.left)}))}</span></p><div class="ubar"><i style="width:${nu.pct.toFixed(0)}%"></i></div></div>`:`<p class="ru">${esc(t("allOpen"))}</p>`;
-  el.innerHTML=`<div class="rglow" aria-hidden="true"><img class="rfx-rays" src="assets/ui/fx/rays.webp" alt=""><img class="rfx-conf" src="assets/ui/fx/confetti.webp" alt=""><img class="rfx-sp" src="assets/ui/fx/sparkles.webp" alt=""></div><p class="rt">${esc(t("rwTitle"))}</p><p class="rm"><b>${m}</b> ${esc(t("rwMin"))}</p>${sn?`<p class="rs">${esc(sn)}</p>`:""}<p class="rg">${ic("spark","sp-c cur")} +${gain} <span>${esc(t("akari"))}</span></p>${lastBoost?`<p class="ru">👥 ${esc(t("frBoost",{n:lastBoost}))}</p>`:""}${unl}${nx}${nextSkinHtml()}<div class="racts"><button type="button" class="btn main" id="rwAgain">${esc(t("rwAgain"))}</button><button type="button" class="btn" id="rwRest">${esc(t("rwRest"))}</button></div><button type="button" class="rlink" id="rwGo">${esc(t("rwGo"))}</button>`;
-  el.hidden=false;clearTimeout(showReward.t);showReward.t=setTimeout(()=>el.hidden=true,20000);
-  $("rwGo").onclick=()=>{el.hidden=true;goPlace("my")};$("rwRest").onclick=()=>{el.hidden=true};
-  $("rwAgain").onclick=()=>{el.hidden=true;const b=$("b-start");if(b&&!b.hidden&&b.offsetParent)b.click();else{$("b-sess")?.click();setTimeout(()=>{const b2=$("b-start");if(b2&&!b2.hidden)b2.click()},60)}};$("rwAgain").focus({preventScroll:true})}
+  el.classList.remove("next");el.innerHTML=`<button type="button" class="x" id="rwX" aria-label="${esc(t("done"))}">✕</button><div class="rglow" aria-hidden="true"><img class="rfx-rays" src="assets/ui/fx/rays.webp" alt=""><img class="rfx-conf" src="assets/ui/fx/confetti.webp" alt=""><img class="rfx-sp" src="assets/ui/fx/sparkles.webp" alt=""></div><p class="rt">${esc(t("rwTitle"))}</p><p class="rm"><b>${m}</b> ${esc(t("rwMin"))}</p>${sn?`<p class="rs">${esc(sn)}</p>`:""}${note?`<p class="rwhy">${esc(note)}</p>`:""}<p class="rg">${ic("spark","sp-c cur")} +${gain} <span>${esc(t("akari"))}</span></p>${lastBoost?`<p class="ru">👥 ${esc(t("frBoost",{n:lastBoost}))}</p>`:""}${unl}${nx}${nextSkinHtml()}<div class="racts"><button type="button" class="btn main" id="rwAgain">${esc(t("rwAgain"))}</button><button type="button" class="btn" id="rwRest">${esc(t(S.phase==="break"?"rwRest":"done"))}</button></div><button type="button" class="rlink" id="rwGo">${esc(t("rwGo"))}</button>`;
+  /* the card stays until the student closes it (✕, the second button, Esc) or starts the next session */
+  el.hidden=false;rewardWire(el)}
 /* the skin closest to unlocking, as encouragement on the reward card */
 function nextSkinHtml(){const st=myStats(),stt={min:totalMin(),sess:st.sess,streak:st.streak};let best=null;
   for(const k of Object.keys(AVM.PRESETS)){const x=AVM.skinStatus(k,stt);if(!x.open&&(!best||x.ratio>best.x.ratio))best={k,x}}
   if(!best)return"";const x=best.x,left=x.kind==="min"?t("leftShort",{left:hmFmt(x.need-x.have)}):x.kind==="sess"?t("rwLeftSess",{n:x.need-x.have}):t("rwLeftDays",{n:x.need-x.have});
   return`<div class="rn"><p>${esc(t("rwNextSkin"))}：${esc(AVM.PRESETS[best.k].name)}<span>${esc(left)}</span></p><div class="ubar"><i style="width:${Math.round(x.ratio*100)}%"></i></div></div>`}
-$("reward").addEventListener("click",e=>{if(e.target===$("reward"))$("reward").hidden=true});
+/* (a tap on the card's empty paper used to close it; now only ✕, the second button, Esc or Back do, so it cannot vanish by accident) */
 /* ---------- profile card and the people in this room ---------- */
 function myStats(){const days=new Set(sessions.map(s=>dayKey(s.start)));const d=new Date();let n=0;if(!days.has(dayKey(d)))d.setDate(d.getDate()-1);while(days.has(dayKey(d))){n++;d.setDate(d.getDate()-1)}return{streak:n,hours:Math.round(totalMin()/6)/10,sess:sessions.length}}
 const sampleStats=p=>{const r=hash(p.id);return{streak:r%60+1,hours:(r>>>6)%400+5,sess:(r>>>15)%300+10}};
@@ -3416,7 +3554,7 @@ $("b-addEx").onclick=()=>{const n=$("exName").value.trim().slice(0,24),d=$("exDa
 $("exams").onclick=e=>{const b=e.target.closest("button[data-del]");if(!b)return;P.exams=P.exams.filter(x=>x.id!==b.dataset.del);saveP();renderExam();renderCountdown()};
 /* ================= settings ================= */
 function renderPrefs(){
-  $("lang").value=P.lang;$("nick").value=P.nick;$("dream").value=P.dream||"";$("ana").checked=P.ana;$("tester").value=P.tester;$("lp").checked=P.lp;$("chatOn").checked=!P.chatOff;$("strict").checked=!!P.strict;$("look").value=P.look||"retro";$("react").checked=P.react;$("dim").checked=P.dim;
+  $("lang").value=P.lang;$("nick").value=P.nick;$("dream").value=P.dream||"";$("ana").checked=P.ana;$("tester").value=P.tester;$("lp").checked=P.lp;$("chatOn").checked=!P.chatOff;$("strict").checked=!!P.strict;$("look").value=P.look||"retro";$("react").checked=P.react;$("dim").checked=P.dim;$("awake").checked=P.awake!==false;$("awakeBox").hidden=!Awake.can;$("endSnd").checked=P.endSnd!==false;$("endNtf").checked=!!P.endNtf&&Ntf.ok();
   $("colors").innerHTML=COLORS.map(c=>`<button type="button" data-c="${c}" style="background:${c}" aria-label="${c}" aria-pressed="${P.color===c}"></button>`).join("");
   $("sjCat").innerHTML=Object.entries(CATS).map(([k,[n]])=>`<option value="${k}">${esc(t(n))}</option>`).join("");
   $("subjList").innerHTML=P.subjects.map(s=>`<li><i style="width:10px;height:10px;border-radius:50%;flex:none;background:${catCol(s.cat)}"></i><span class="nm">${esc(s.name)} <span style="color:var(--soft);font-size:13px">${esc(t(CATS[s.cat]?.[0]||"catOther"))}</span></span><input type="number" min="0" max="6000" step="30" value="${+s.goal||0}" data-goal="${esc(s.id)}" aria-label="${esc(s.name)}"><button type="button" data-rm="${esc(s.id)}">${esc(t("del"))}</button></li>`).join("");
@@ -3453,6 +3591,15 @@ $("react").onchange=e=>{P.react=e.target.checked;saveP()};
 $("ana").onchange=e=>{P.ana=e.target.checked;saveP();if(!P.ana)store.set("evq",[])};
 $("tester").onchange=e=>{const v=e.target.value.trim();P.tester=/^[A-Za-z0-9_-]{0,16}$/.test(v)?v:P.tester;e.target.value=P.tester;saveP()};
 $("dim").onchange=e=>{P.dim=e.target.checked;saveP();wake()};
+$("awake").onchange=e=>{P.awake=e.target.checked;saveP();Awake.sync()};
+$("endSnd").onchange=e=>{P.endSnd=e.target.checked;saveP();if(P.endSnd)Music.chime("focus")};   /* turning it on lets the student hear it once */
+/* the browser's permission question appears only here, after the student's own tap */
+$("endNtf").onchange=async e=>{const el=e.target,n=$("ntfNote"),say=k=>{n.textContent=k?t(k):"";n.hidden=!k};say("");
+  if(!el.checked){P.endNtf=false;saveP();return}
+  if(!("Notification" in window)){el.checked=false;say("ntfNo");return}
+  let p=Notification.permission;if(p==="default"){try{p=await Notification.requestPermission()}catch(x){p="denied"}}
+  if(p!=="granted"){el.checked=false;P.endNtf=false;saveP();say("ntfDenied");return}
+  P.endNtf=true;saveP();say("ntfOn")};
 $("colors").onclick=e=>{const b=e.target.closest("button");if(!b)return;P.color=b.dataset.c;saveP();renderPrefs();Presence.push();changed()};
 $("b-copy").onclick=async()=>{try{await navigator.clipboard.writeText($("bk").value);$("bkmsg").textContent=t("copied")}catch(e){$("bk").select();$("bkmsg").textContent=t("copyFail")}};
 $("b-restore").onclick=()=>{try{const d=JSON.parse($("bk").value);if(!d||!Array.isArray(d.sessions))throw 0;
@@ -3647,11 +3794,48 @@ function show(){const v=(location.hash||"#room").slice(1);curView=VIEWS.includes
   for(const k of VIEWS){$("v-"+k).hidden=k!==curView;if(k===curView)$("n-"+k).setAttribute("aria-current","page");else $("n-"+k).removeAttribute("aria-current")}
   if(curView==="log")renderLog();if(curView==="prefs")renderPrefs();if(curView==="exam")renderExam();if(curView==="story")renderStory();if(curView==="room")renderCountdown()}
 addEventListener("hashchange",show);
+/* ---------- phone Back button / edge swipe: closes the top sheet or dialog instead of leaving it open or leaving the app ----------
+   While something is open there is one extra history entry (same address, state {ffOv:1}); Back on it closes the top thing.
+   Script never removes that entry while the app is in use (history.back() from a click would race with the hash navigation).
+   If the sheet was closed by its own button the entry is left over; a Back that then finds nothing open is passed on once, so Back is never a dead press.
+   A dialog that refuses to close (the first-visit character creator) is not held: the next Back leaves as usual. */
+const NavBack=(()=>{const SH=["bcard","friends","places","drawer","reward","chatP","spkP","prof"],order=[];let cur=!!history.state?.ffOv,href=location.href,q=0,stuck=null;
+  const top=()=>{const o=[...document.querySelectorAll("dialog[open]")];for(let i=order.length-1;i>=0;i--)if(!o.includes(order[i]))order.splice(i,1);for(const d of o)if(!order.includes(d))order.push(d);
+    if(order.length){const d=order[order.length-1];return{k:d,close(){if(d.dispatchEvent(new Event("cancel",{cancelable:true})))d.close()}}}
+    if(curView!=="room")return null;
+    for(const id of SH){const el=$(id);if(el.hidden)continue;return{k:el,close(){if(id==="bcard")closeCard();else if(id==="chatP")Chat.close();else if(id==="spkP")Speaker.close();else if(id==="prof"){profFor=-1;renderProf()}else el.hidden=true}}}
+    const h=$("hudL");return PHONE.matches&&S.phase==="idle"&&setupOpen&&!h.hidden&&!h.classList.contains("min")?{k:h,close(){setupOpen=false;timerVis()}}:null};
+  const sync=()=>{q=0;const t0=top();if(!t0){stuck=null;return}if(cur||t0.k===stuck)return;try{history.pushState({ffOv:1},"");cur=true}catch(e){}};
+  const later=()=>{if(!q)q=requestAnimationFrame(sync)};
+  /* popstate also fires when the app itself changes the #page; only a step from our entry to one with the same address is "Back on a sheet" */
+  addEventListener("popstate",e=>{const was=cur,same=location.href===href;cur=!!e.state?.ffOv;href=location.href;if(!was||cur||!same)return;
+    const t0=top();if(!t0){history.back();return}t0.close();const t1=top();stuck=t1&&t1.k===t0.k?t0.k:null;later()});
+  addEventListener("hashchange",()=>{cur=!!history.state?.ffOv;href=location.href;later()});
+  const mo=new MutationObserver(later);mo.observe(document.body,{subtree:true,attributes:true,attributeFilter:["open"]});mo.observe($("stage"),{subtree:true,attributes:true,attributeFilter:["hidden"]});
+  later();return{top}})();
 if(P.seat<0&&!P.city){P.city=true;P.mine=false;saveP()}
 applyI18n();renderMaps();renderSubjSelect();Ambient.build();
 $("memo").value=S.memo||"";
-/* crash recovery: if the last save is older than 10 minutes, close the session at that save */
-if(S.phase!=="idle"&&S.phase!=="break"&&S.hb&&Date.now()-S.hb>STALE){NOW=S.hb;check();if(S.phase==="exam")stopExam();else if(S.phase!=="idle"&&S.phase!=="break")finish(false);NOW=null;S={phase:"idle",mode:S.mode,custom:S.custom,subj:S.subj,memo:S.memo};saveS();msg("m_recover")}
+/* the page was closed or dropped while the student was away from it: strict mode ends the session at the moment of leaving; otherwise the mark is stale and goes */
+if(S.hiddenAt&&!document.hidden){if(P.strict&&S.phase==="focus"&&Date.now()-S.hiddenAt>15e3)strictEnd();else{S.hiddenAt=0;delete S.hidHeld;store.set("timer",S)}}
+/* the page was gone for more than 10 minutes while a session ran (a phone that locks often drops the page). A paused session is ended by the pause limit as usual.
+   A focus session is not cut silently: the student is asked whether they kept studying while the screen was closed. Exam mode, strict mode and a gap of more than 12 hours close the session at its last save, as before. */
+Object.assign(I18N.ja,{awayT:"画面をとじているあいだも、勉強していましたか？",awayPEnd:"{n}分のタイマーの途中で画面がとじられ、そのあいだに時間になりました。記録がのこっているのは{d}分までです。",awayPMax:"測るだけモードの途中で画面がとじられ、上限の4時間をすぎました。記録がのこっているのは{d}分までです。",awayPRun:"集中の途中で画面がとじられました。記録がのこっているのは{d}分までです。",
+  awayFull:"さいごまで勉強した",awayQuit:"とちゅうでやめた",awayGo:"勉強していた、つづける",awayStop:"やめていた",m_awayGo:"つづきから数えます。"});
+const ASK_MAX=12*3600e3;
+function recoverAt(hb){NOW=hb;check();if(S.phase==="exam")stopExam();else if(S.phase!=="idle"&&S.phase!=="break")finish(false);NOW=null;S={phase:"idle",mode:S.mode,custom:S.custom,subj:S.subj,memo:S.memo};saveS();msg("m_recover")}
+function askAway(){askHold=true;const hb=S.hb,cap=(S.mode?target():MAX_WATCH)*60e3,planEnd=S.seg+cap-S.acc,passed=Date.now()>=planEnd,d=Math.floor(Math.min(S.acc+Math.max(0,hb-S.seg),cap)/60e3),dl=$("away");
+  $("awayT").textContent=t("awayT");$("awayP").textContent=t(passed?(S.mode?"awayPEnd":"awayPMax"):"awayPRun",{n:target(),d});
+  $("awayYes").textContent=t(passed?"awayFull":"awayGo");$("awayNo").textContent=t(passed?"awayQuit":"awayStop");
+  const answer=yes=>{askHold=false;dl.close();track("away_ask",{ans:yes?(passed?"full":"go"):(passed?"quit":"stop"),gapMin:Math.round((Date.now()-hb)/60e3),planned:S.mode?target():0,savedMin:d});
+    if(!yes)recoverAt(hb);
+    else if(passed){finish(!!S.mode,{at:planEnd});if(S.phase==="break"&&now()>=S.breakEnd){S={phase:"idle",mode:S.mode,custom:S.custom,subj:S.subj,memo:S.memo};saveS()}}   /* the full planned time; a break that is already over is not started */
+    else{saveS();msg("m_awayGo")}
+    changed();loop();wake()};
+  $("awayYes").onclick=()=>answer(true);$("awayNo").onclick=()=>answer(false);
+  dl.addEventListener("cancel",e=>e.preventDefault());   /* it has to be answered: Esc and Back do not close it */
+  dl.showModal()}
+if((S.phase==="focus"||S.phase==="exam")&&S.hb&&Date.now()-S.hb>STALE){if(S.phase==="focus"&&!P.strict&&Date.now()-S.hb<=ASK_MAX)askAway();else recoverAt(S.hb)}
 Presence.init();show();changed();loop();wake();renderOnb();renderAsk();if(!P.avatar)openCC();track("open",{lang:P.lang,w:innerWidth});
 build3D();
 </script>

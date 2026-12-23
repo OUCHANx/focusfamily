@@ -1,34 +1,52 @@
-/* Stand-in for Supabase on http://localhost:8790 (auth + rpc + simple selects) backed by PGlite with every supabase/schema*.sql.
+/* Stand-in for Supabase on http://localhost:8790 (auth + rpc + simple selects and inserts) backed by PGlite with every supabase/schema*.sql.
    Point a copy of the site at it with config.js: window.FOCUSFAMILY_CONFIG={supabaseUrl:"http://localhost:8790",supabaseKey:"test"};
-   Open two origins (localhost and 127.0.0.1) to act as two users. schema2.sql runs with stand-ins for crypt/gen_salt; the operator
-   password here is "secret" (set before schema2.sql runs, which no longer overwrites an existing password). */
-/* tiny stand-in for Supabase (auth + PostgREST rpc/select) backed by PGlite, for local testing only */
-import {PGlite} from '@electric-sql/pglite';import http from 'http';import fs from 'fs';import crypto from 'crypto';
-const D=new URL('../supabase/',import.meta.url).pathname,db=new PGlite();
-await db.exec(`create role anon; create role authenticated; create schema auth; create table auth.users(id uuid primary key);
-create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('test.uid', true),'')::uuid $$; create publication supabase_realtime;`);
-await db.exec(`create schema extensions; create function extensions.crypt(a text,b text) returns text language sql immutable as $$ select 'h:'||a $$; create function extensions.gen_salt(a text) returns text language sql immutable as $$ select 'salt' $$;
-create table public.admin_config(id int primary key,pass_hash text not null); insert into public.admin_config values (1,'h:secret');`);
-for(const f of fs.readdirSync(D).filter(f=>/^schema\d*\.sql$/.test(f)).sort((a,b)=>(+a.match(/\d+/)?.[0]||0)-(+b.match(/\d+/)?.[0]||0)))await db.exec(fs.readFileSync(D+'/'+f,'utf8'));
+   Open two origins (localhost and 127.0.0.1) to act as two users. The operator password here is "secret". For local testing only.
+   node mock-supabase.mjs [last file] [port]: 11 = before schema12.sql, 12 = after it, 12b (or nothing) = after schema12b.sql too.
+   Requests run as the database role the app has, under row level security, one after the other. There is no realtime.
+   Extra addresses for tests (GET):
+     /mock/advance?min=25[&user=<id>]   lets time pass on the server for all stored times of seats, rooms, chat and gifts (one user only: just that seat)
+     /mock/calls[?reset=1]              every request since the start or the last reset: [{at, user, call}] (count the requests of an hour)
+     /mock/net?mode=ok|down|slow|limit  down: every request answers 503; slow: every request takes 30 s; limit: signing in answers 429 */
+import {PGlite} from '@electric-sql/pglite';import http from 'http';import crypto from 'crypto';import {schemaFiles,sqlOf,boot} from './sql-env.mjs';
+const db=new PGlite(),PORT=+process.argv[3]||8790,upTo=process.argv[2]||'';await boot(db);
+const files=schemaFiles(upTo);for(const f of files)await db.exec(sqlOf(f));
 const b64=o=>Buffer.from(JSON.stringify(o)).toString('base64url');
 const SETOF=new Set(['list_friends','take_gifts','room_messages_since','friends_month','list_plans','my_groups','find_groups']);
 const send=(res,code,body)=>{res.writeHead(code,{'content-type':'application/json','access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'*','access-control-expose-headers':'*'});res.end(body===undefined?'':JSON.stringify(body))};
+/* like PostgREST: a fresh transaction with the caller's id and role */
+const asUser=(uid,sql,vals)=>db.transaction(async tx=>{await tx.query(`select set_config('test.uid',$1,true)`,[uid]);await tx.exec(`set local role ${uid?'authenticated':'anon'}`);return tx.query(sql,vals)});
+const CODES={'42883':[404,'PGRST202'],'42P01':[404,'PGRST205'],'42501':[403,'42501']};
+let calls=[],net='ok';
+const has=async(t,c)=>(await db.query('select 1 from information_schema.columns where table_name=$1 and column_name=$2',[t,c])).rows.length>0;
+const advance=async(min,user)=>{const by=`make_interval(secs=>${+min*60})`,lease=await has('seat_claims','until_at');
+  await db.query(`update seat_claims set updated_at=updated_at-${by},since=since-${by}${lease?`,until_at=until_at-${by}`:''} where $1='' or user_id::text=$1`,[user]);
+  if(user)return;
+  for(const[t,c]of[['room_messages','created_at'],['gifts','created_at'],['seat_visits','left_at'],['room_now','at'],['server_state','at']])if(await has(t,c))await db.query(`update ${t} set ${c}=${c}-${by} where ${c}>'2000-01-01'`)};
 http.createServer(async(req,res)=>{if(req.method==='OPTIONS')return send(res,204);
-  let body='';for await(const c of req)body+=c;const u=new URL(req.url,'http://x');
+  let body='';for await(const c of req)body+=c;const u=new URL(req.url,'http://x'),q=u.searchParams;
   const tok=(req.headers.authorization||'').split(' ')[1]||'';let uid='';try{uid=JSON.parse(Buffer.from(tok.split('.')[1]||'','base64url')).sub||''}catch(e){}
   try{
-    if(u.pathname==='/auth/v1/signup'){const id=crypto.randomUUID();await db.query('insert into auth.users values ($1)',[id]);const exp=Math.floor(Date.now()/1000)+3600;
+    if(u.pathname==='/mock/advance'){await advance(q.get('min')||0,q.get('user')||'');return send(res,200,'ok')}
+    if(u.pathname==='/mock/calls'){const r=calls;if(q.get('reset'))calls=[];return send(res,200,r)}
+    if(u.pathname==='/mock/net'){net=q.get('mode')||'ok';return send(res,200,net)}
+    calls.push({at:Date.now(),user:uid,call:u.pathname.replace(/^\/(rest|auth)\/v1\//,'')});
+    if(net==='down')return send(res,503,{message:'down'});
+    if(net==='slow')await new Promise(r=>setTimeout(r,30e3));
+    if(u.pathname==='/auth/v1/signup'){if(net==='limit')return send(res,429,{code:'over_request_rate_limit',error_code:'over_request_rate_limit',msg:'Request rate limit reached'});
+      const id=crypto.randomUUID();await db.query('insert into auth.users values ($1)',[id]);const exp=Math.floor(Date.now()/1000)+3600;
       const at=b64({alg:'HS256',typ:'JWT'})+'.'+b64({sub:id,role:'authenticated',exp,aud:'authenticated',is_anonymous:true})+'.sig';
       return send(res,200,{access_token:at,token_type:'bearer',expires_in:3600,expires_at:exp,refresh_token:'r'+id,user:{id,aud:'authenticated',role:'authenticated',is_anonymous:true,app_metadata:{},user_metadata:{},created_at:new Date().toISOString()}})}
     if(u.pathname.startsWith('/auth/v1/user'))return send(res,200,{id:uid,aud:'authenticated',role:'authenticated',app_metadata:{},user_metadata:{}});
-    if(uid)await db.query('insert into auth.users values ($1) on conflict do nothing',[uid]);console.log(req.method,decodeURIComponent(req.url).slice(0,160),uid.slice(0,6));
-    await db.query(`select set_config('test.uid',$1,false)`,[uid]);
+    if(uid)await db.query('insert into auth.users values ($1) on conflict do nothing',[uid]);
+    console.log(req.method,decodeURIComponent(req.url).slice(0,160),uid.slice(0,6));
     const m=u.pathname.match(/^\/rest\/v1\/rpc\/(\w+)/);
-    if(m){const fn=m[1],args=body?JSON.parse(body):{},ks=Object.keys(args);const sql=`select * from public.${fn}(${ks.map((k,i)=>`${k}=>$${i+1}`).join(',')})`;
-      const r=await db.query(sql,ks.map(k=>args[k]===null?null:typeof args[k]==='object'?JSON.stringify(args[k]):args[k]));
+    if(m){const fn=m[1],args=body?JSON.parse(body):{},ks=Object.keys(args).filter(k=>/^\w+$/.test(k));const sql=`select * from public.${fn}(${ks.map((k,i)=>`${k}=>$${i+1}`).join(',')})`;
+      const r=await asUser(uid,sql,ks.map(k=>args[k]===null?null:typeof args[k]==='object'?JSON.stringify(args[k]):args[k]));
       if(SETOF.has(fn))return send(res,200,r.rows);const row=r.rows[0];return send(res,200,row?Object.values(row)[0]:null)}
     const t=u.pathname.match(/^\/rest\/v1\/(\w+)/);
-    if(t){if(req.method!=='GET')return send(res,201,[]);const conds=[],vals=[];for(const [k,v] of u.searchParams){if(k==='select')continue;const [op,...rest]=v.split('.');vals.push(rest.join('.'));conds.push(`${k} ${op==='gt'?'>':'='} $${vals.length}`)}
-      const r=await db.query(`select * from public.${t[1]}${conds.length?' where '+conds.join(' and '):''}`,vals);return send(res,200,r.rows)}
-    send(res,404,{})}catch(e){console.log('ERR',req.url,e.message);send(res,400,{message:e.message,code:'P0001'})}
-}).listen(8790,()=>console.log('mock on 8790'));
+    if(t&&req.method==='POST'){const rows=[].concat(JSON.parse(body||'[]'));if(!rows.length)return send(res,201,[]);const cols=[...new Set(rows.flatMap(Object.keys))].filter(k=>/^\w+$/.test(k)).join(',');
+      await asUser(uid,`insert into public.${t[1]}(${cols}) select ${cols} from json_populate_recordset(null::public.${t[1]},$1) on conflict do nothing`,[JSON.stringify(rows)]);return send(res,201,[])}
+    if(t){if(req.method!=='GET')return send(res,201,[]);const conds=[],vals=[];for(const [k,v] of q){if(k==='select'||!/^\w+$/.test(k))continue;const [op,...rest]=v.split('.');vals.push(rest.join('.'));conds.push(`${k} ${op==='gt'?'>':'='} $${vals.length}`)}
+      const r=await asUser(uid,`select * from public.${t[1]}${conds.length?' where '+conds.join(' and '):''}`,vals);return send(res,200,r.rows)}
+    send(res,404,{})}catch(e){console.log('ERR',req.url,e.message);const[st,code]=CODES[e.code]||[400,e.code||'P0001'];send(res,st,{message:e.message,code})}
+}).listen(PORT,()=>console.log(`mock on ${PORT} (${files.at(-1)})`));

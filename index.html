@@ -8474,6 +8474,8 @@ function setSeats(id) {
 	});
 }
 setSeats(P.map);
+if (!SEATS[P.seat])
+	P.seat = -1; /* a saved seat that this room does not have (an older room, a repaired save) */
 const zoneOf = z => MAP.zones.find(a => a[0] === z) || MAP.zones[0];
 const seatName = i => {
 	const s = SEATS[i];

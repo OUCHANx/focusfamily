@@ -4072,13 +4072,14 @@ dialog.away p{
 	cursor:pointer;
 	text-decoration:underline
 }
-/* the connection: one line under the chips at the top, only while the server cannot be reached and for 3 s after it is back */
+/* the connection: one line under the chips at the top, beside the view buttons, only while the server cannot be reached and for 3 s after it is back */
 .stage .netchip{
 	position:absolute;
-	left:12px;
-	top:68px;
-	z-index:var(--z-hud);
-	max-width:calc(100% - 96px);
+	left:106px;
+	top:72px;
+	z-index:var(--z-tools);
+	max-width:288px;
+	text-wrap:balance;
 	margin:0;
 	padding:var(--space-1) var(--space-3);
 	border-radius:var(--r-pill);
@@ -4092,6 +4093,15 @@ dialog.away p{
 }
 .stage .netchip.ok{
 	border-color:var(--green)
+}
+/* phones: under the points, left of the view buttons; over an open timer panel it lies in the free corner of its head */
+@media (max-width:600px){
+	.stage .netchip{
+		left:12px;
+		top:112px;
+		max-width:calc(100% - 136px);
+		border-radius:var(--r-m)
+	}
 }
 .stage:has(#coach:not([hidden])) .toast,.stage:has(#coach:not([hidden])) #hint{
 	display:none
@@ -9535,8 +9545,13 @@ const Presence = {
 		if (!this.cfg) this.push();
 		else this.retry();
 	},
-	async step() {
-		if (this.busy) return;
+	/* one round with the server; whoever asks while one is running waits for that one */
+	round: null,
+	step() {
+		if (!this.busy) this.round = this.go();
+		return this.round;
+	},
+	async go() {
 		this.busy = true;
 		this.dueAt = 0;
 		this.triedAt = performance.now();

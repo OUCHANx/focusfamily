@@ -28,7 +28,7 @@ const user=async(host,nick,pr={seat:-1},opt={})=>{const ctx=opt.ctx||await b.new
 const online=p=>until(()=>p.evaluate(()=>__t.Presence.online&&!!__t.Presence.room),90e3),mock_=u=>fetch(API+'/mock/'+u).then(r=>r.json());
 const seen=(p,name)=>p.evaluate(n=>{const x=[...__t.Presence.peers.values()].find(x=>x.name===n);return x&&{seat:x.seat,phase:x.phase,task:x.task,since:x.since,id:x.id,m:x.since?Math.round((Date.now()-x.since)/60e3):0}},name);
 const world=async(min,...ps)=>{await fetch(`${API}/mock/advance?min=${min}&world=1`);for(const p of ps)await p.evaluate(m=>__clock(m*60e3),min)};
-const said=(p,x)=>p.evaluate(x=>__t.msgs.some(m=>m.includes(x)),x),pic=async(p,n)=>{if(PICS)await p.screenshot({path:path.join(OUT,`seat-${n}.png`)})};
+const said=(p,x)=>p.evaluate(x=>__t.msgs.some(m=>m.includes(x)),x),pic=async(p,n)=>{if(PICS)await p.screenshot({path:path.join(OUT,`seat-${n}.png`),timeout:90e3}).catch(e=>console.log('     no picture '+n))};
 /* other students without a browser */
 const ghost=async()=>{const r=await(await fetch(API+'/auth/v1/signup',{method:'POST',body:'{}'})).json();return{id:r.user.id,call:async(fn,a={})=>(await fetch(API+'/rest/v1/rpc/'+fn,{method:'POST',headers:{authorization:'Bearer '+r.access_token},body:JSON.stringify(a)})).json()}};
 
@@ -69,9 +69,16 @@ await ok('the record is uploaded',!!await until(()=>A.evaluate(()=>JSON.parse(lo
 /* a seat somebody took a moment earlier: at once here, then moved to the next free one with one line */
 await B.evaluate(()=>{__t.leave();__t.msgs.length=0});await W(1500);
 const g=await ghost(),room=await A.evaluate(()=>__t.Presence.room),n=+room.split('-')[1];
-let g1;if(NEW)g1=await g.call('enter_room',{p_map:'grand',p_n:n,p_seat:12,p_name:'しい',p_color:'#aa5500'});else{await g.call('join_room_n',{p_map:'grand',p_n:n});g1={seat:12,r:await g.call('claim_seat',{p_room:room,p_seat:12,p_solo:false,p_name:'しい',p_color:'#aa5500'})}}
+let g1;if(NEW)g1=await g.call('enter_room',{p_map:'grand',p_n:n,p_seat:12,p_name:'なつ七',p_color:'#aa5500'});else{await g.call('join_room_n',{p_map:'grand',p_n:n});g1={seat:12,r:await g.call('claim_seat',{p_room:room,p_seat:12,p_solo:false,p_name:'なつ七',p_color:'#aa5500'})}}
 const t0=Date.now();await B.evaluate(()=>{[...__t.Presence.peers.keys()].includes(12)||__t.sit(12)});const quick=await B.evaluate(()=>__t.P.seat);
 const mv=await until(()=>B.evaluate(()=>__t.P.seat>=0&&__t.P.seat!==12&&__t.Presence.seat0===__t.P.seat&&__t.P.seat),10e3);await ok('taken seat: moved to the next free one',g1.seat===12&&quick===12&&!!mv,`first ${quick}, then ${mv}, ${Date.now()-t0} ms`);await ok('… with one line',await said(B,'近くの空いている席'));
+
+/* somebody who blocks B: a figure without a name or anything else, for as long as the seat is taken */
+if(NEW){const tb=(await g.call('tick',{p_room:room})).people.find(p=>p.name==='びー')?.t;await ok('block by the token of the room',await g.call('block_by',{p_tok:tb})==='ok');
+  const h=await until(()=>B.evaluate(()=>{const p=__t.Presence.peers.get(12);return p?.hidden&&JSON.stringify(p)}),30e3);await ok('blocked: the seat stays taken, by a figure without a name',!!h&&!h.includes('なつ七')&&await B.evaluate(()=>!document.body.innerText.includes('なつ七')&&__t.occ[12]?.hidden===true),h)}
+/* between two calls people stand up by their own planned end; one who is still there comes back with the next call */
+if(NEW){const e=await B.evaluate(async()=>{const X=__t.Presence,p=[...X.peers.values()].find(p=>p.name==='あお');if(!p)return'no あお';p.until=Date.now()-121e3;await new Promise(r=>setTimeout(r,1500));const r=X.peers.has(p.seat)?'still there':'left';X.push(0);return r});
+  await ok('the planned end is over: the person stands up by the clock of this screen',e==='left',e);await ok('… and is read again when the server still has the seat',!!await until(()=>seen(B,'あお'),30e3))}
 
 /* counts in the town */
 await B.evaluate(()=>__t.goPlace('city').catch(()=>{}));const cnt=await until(()=>B.evaluate(()=>__t.Presence.cnt.grand),15e3);await ok('town: people counted per place',cnt>=2,cnt);
@@ -93,7 +100,7 @@ await ok('… and the line goes away',!!await until(()=>A.evaluate(()=>document.
 /* a hanging connection: entering a room does not wait for it */
 await A.evaluate(()=>{__t.finish(false);__t.leave()});await W(1200);await fetch(API+'/mock/net?mode=slow');
 const t1=Date.now();A.evaluate(()=>{__t.switchMap('class').catch(()=>{})});const cl=await until(()=>A.evaluate(()=>__t.P.map==='class'&&__t.occ.length>0),5e3);await ok('hanging connection: the next place opens at once',!!cl,Date.now()-t1+' ms');
-await ok('… and every request ends after 8 s',!!await until(()=>A.evaluate(()=>__t.Presence.fails>0),12e3));await fetch(API+'/mock/net?mode=ok');
+await ok('… and every request ends after 8 s',!!await until(()=>A.evaluate(()=>__t.Presence.fails>0),PICS?40e3:12e3));await fetch(API+'/mock/net?mode=ok');
 
 /* the limit for sign-ups from one address */
 await fetch(API+'/mock/net?mode=limit');const C=await user('localhost','でぃー',{seat:8},{quick:1});

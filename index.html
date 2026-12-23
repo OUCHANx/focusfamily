@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-DxRAuNT31chcX071e1sgidlxC+C88Sh78WRq4Bam9JU=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-NeGvv1GY29KjeQBHxL/9IaM19mgkOb6Jmfrb0RadCj0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co wss://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-ql8cKpsivbGKE75+3geH3akXyNjwfgcHFUFAuiiBD4k=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-shW2S0rdHEimXj3zUTGi8vD7c4CfcVa/zxnKId9eVzk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co wss://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -50,6 +50,562 @@ body>:not(noscript){
 	min-height:var(--hit);
 	margin-right:var(--space-4);
 	color:var(--wax)
+}
+/* ---------- the page 物語: the character of the student, and the one road with its stations ---------- */
+.story{
+	display:grid;
+	gap:var(--space-5)
+}
+.spcard{
+	display:grid;
+	justify-items:center;
+	text-align:center
+}
+.sphero{
+	position:relative;
+	width:min(224px,56vw);
+	aspect-ratio:1;
+	padding:0;
+	border:0;
+	background:none;
+	cursor:pointer;
+	touch-action:manipulation
+}
+.sphero .rg{
+	position:absolute;
+	inset:0;
+	width:100%;
+	height:100%;
+	fill:none;
+	stroke:var(--line);
+	stroke-width:7;
+	stroke-linecap:round;
+	transform:rotate(-90deg)
+}
+.sphero .rg .on{
+	stroke:var(--lamp2)
+}
+.sphero .sky{
+	position:absolute;
+	inset:7%;
+	overflow:hidden;
+	border-radius:50%;
+	background:#2c2350
+}
+.sphero .sky svg{
+	display:block;
+	width:100%;
+	height:100%
+}
+.sphero:focus-visible{
+	outline:3px solid var(--ink);
+	outline-offset:3px;
+	border-radius:50%
+}
+/* alive, but quiet: breathes, blinks, its wings move a little. A touch makes it hop */
+.spr :is(.bob,.eye,.wings,.twk){
+	transform-box:fill-box;
+	transform-origin:50% 100%
+}
+.alive .bob{
+	animation:spBreath 3.4s ease-in-out infinite
+}
+.alive .eye{
+	transform-origin:50% 50%;
+	animation:spBlink 4.6s linear infinite
+}
+.alive .wings{
+	transform-origin:50% 70%;
+	animation:spWing 1.7s ease-in-out infinite
+}
+.alive .twk{
+	animation:spTwinkle 2.6s ease-in-out infinite
+}
+.sphero.hop .sky svg{
+	animation:spHop .7s ease-out
+}
+@keyframes spBreath{
+	50%{
+		transform:scale(1.02,.965)
+	}
+}
+@keyframes spBlink{
+	0%,93%,100%{
+		transform:none
+	}
+	96%{
+		transform:scaleY(.08)
+	}
+}
+@keyframes spWing{
+	50%{
+		transform:scaleX(.93)
+	}
+}
+@keyframes spTwinkle{
+	50%{
+		opacity:.45
+	}
+}
+@keyframes spHop{
+	30%{
+		transform:translateY(-9%) scale(.98,1.04)
+	}
+	60%{
+		transform:translateY(0) scale(1.05,.94)
+	}
+}
+.sn{
+	margin:var(--space-3) 0 0;
+	font-size:var(--fs-6);
+	font-weight:900
+}
+.ss{
+	margin:0;
+	font-size:var(--fs-3);
+	color:var(--soft)
+}
+.waycard h2{
+	margin:0 0 var(--space-3)
+}
+.waycard>.note{
+	margin:var(--space-4) 0 0
+}
+.waycard>.btn{
+	width:100%;
+	margin-top:var(--space-3)
+}
+/* the road: the stones stand a little to the left and right of each other, the way between them is one line per row */
+.way{
+	--st:22px;
+	margin:0;
+	padding:0;
+	list-style:none
+}
+.way li{
+	position:relative;
+	padding-bottom:var(--space-3)
+}
+.way .row{
+	position:relative;
+	display:grid;
+	grid-template-columns:104px minmax(0,1fr);
+	gap:var(--space-3);
+	align-items:center;
+	width:100%;
+	min-height:60px;
+	margin:0;
+	padding:0;
+	border:0;
+	background:none;
+	color:inherit;
+	font:inherit;
+	text-align:start
+}
+.way button.row{
+	cursor:pointer
+}
+.way .seg{
+	position:absolute;
+	left:30px;
+	top:30px;
+	width:calc(2*var(--st));
+	height:100%;
+	fill:none;
+	stroke:var(--lamp2);
+	stroke-width:9;
+	overflow:visible
+}
+.way .ahead .seg{
+	stroke:var(--edge);
+	stroke-width:4;
+	stroke-dasharray:1 11;
+	stroke-linecap:round;
+	opacity:.6
+}
+.way .stn{
+	position:relative;
+	display:grid;
+	place-items:center;
+	width:60px;
+	height:60px;
+	margin-inline-start:calc(var(--i)*var(--st));
+	overflow:hidden;
+	border:2.5px solid var(--edge);
+	border-radius:50%;
+	background:var(--card2);
+	font-size:var(--fs-5);
+	font-weight:900;
+	font-variant-numeric:tabular-nums
+}
+.way .stn>:is(img,svg){
+	display:block;
+	width:100%;
+	height:100%;
+	object-fit:cover
+}
+.way .stn.sky{
+	background:#2c2350
+}
+.way .stn .ic{
+	width:36px;
+	height:36px
+}
+.way .later .row{
+	min-height:26px
+}
+.way .later{
+	padding-bottom:var(--space-3)
+}
+.way .later .stn{
+	width:34px;
+	height:26px;
+	margin-inline-start:calc(var(--i)*var(--st) + 13px);
+	border-width:2px
+}
+.way .later .seg{
+	top:13px
+}
+.way .later:nth-child(1){
+	opacity:.35
+}
+.way .later:nth-child(2){
+	opacity:.65
+}
+.way .next .stn{
+	border-color:var(--ink);
+	box-shadow:0 0 0 4px var(--card2)
+}
+.way .tx b{
+	display:block;
+	overflow-wrap:anywhere;
+	line-height:1.4
+}
+.way .tx small{
+	display:block;
+	font-size:var(--fs-2);
+	line-height:1.5;
+	color:var(--soft)
+}
+.way .next .left{
+	font-size:var(--fs-4);
+	font-weight:900;
+	color:var(--ink)
+}
+.way .tx .ubar{
+	display:block;
+	margin-top:var(--space-1)
+}
+.way .read{
+	display:inline-flex;
+	align-items:center;
+	gap:var(--space-1);
+	min-height:var(--hit);
+	padding-inline:var(--space-3);
+	border:2px solid var(--edge);
+	border-radius:var(--r-pill);
+	background:var(--card);
+	font-size:var(--fs-3);
+	font-weight:700
+}
+.way .story-row .row{
+	grid-template-columns:104px minmax(0,1fr) auto
+}
+.way .newtag{
+	display:inline-block;
+	margin-inline-start:var(--space-2);
+	padding:0 var(--space-2);
+	border:1.5px solid var(--edge);
+	border-radius:var(--r-pill);
+	background:var(--card);
+	font-size:var(--fs-1);
+	font-weight:700;
+	vertical-align:1px
+}
+.way .newtag::before{
+	content:"";
+	display:inline-block;
+	width:8px;
+	height:8px;
+	margin-inline-end:var(--space-1);
+	border-radius:50%;
+	background:var(--lamp)
+}
+.way .here .stn{
+	background:var(--ink);
+	color:var(--card);
+	border-color:var(--ink);
+	font-size:var(--fs-1);
+	line-height:1.2;
+	text-align:center
+}
+.way .side{
+	display:grid;
+	gap:var(--space-2);
+	margin:var(--space-2) 0 0;
+	padding:0
+}
+.way .side button,.way .side p{
+	display:flex;
+	align-items:center;
+	gap:var(--space-2);
+	min-height:var(--hit);
+	margin:0;
+	padding:0 0 0 calc(104px + var(--space-3));
+	position:relative;
+	border:0;
+	background:none;
+	color:inherit;
+	font:inherit;
+	font-size:var(--fs-2);
+	line-height:1.5;
+	text-align:start
+}
+.way .side button{
+	width:100%;
+	cursor:pointer
+}
+.way .side .ic{
+	flex:none;
+	width:28px;
+	height:28px
+}
+.way .side span{
+	flex:1;
+	min-width:0
+}
+.way .side .go{
+	flex:none;
+	font-weight:700;
+	text-decoration:underline
+}
+/* the reader: the whole screen, the picture on top, a tap goes on */
+#book{
+	width:100%;
+	max-width:none;
+	height:100%;
+	max-height:none;
+	margin:0;
+	padding:0;
+	border:0;
+	border-radius:0;
+	box-shadow:none;
+	overflow:hidden
+}
+#book::after,#book::before{
+	display:none
+}
+.bkin{
+	display:grid;
+	grid-template-rows:auto auto minmax(0,1fr);
+	width:min(720px,100%);
+	height:100%;
+	margin:0 auto;
+	padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)
+}
+.bktop{
+	display:flex;
+	align-items:center;
+	justify-content:space-between;
+	gap:var(--space-3);
+	min-height:var(--space-7);
+	padding-inline:var(--space-4) var(--space-2)
+}
+#bookNo{
+	margin:0;
+	font-size:var(--fs-3);
+	font-weight:700
+}
+#bookNo:focus{
+	outline:none
+}
+.bktop .close{
+	position:static;
+	flex:none;
+	width:var(--hit);
+	height:var(--hit)
+}
+#bookArt{
+	aspect-ratio:4/3;
+	max-height:56dvh;
+	width:100%;
+	overflow:hidden;
+	background:#2c2350
+}
+#bookArt>svg{
+	display:block;
+	width:100%;
+	height:100%;
+	animation:bkIn .3s ease-out
+}
+@keyframes bkIn{
+	from{
+		opacity:0
+	}
+}
+.bktext{
+	display:flex;
+	flex-direction:column;
+	min-height:0;
+	padding:var(--space-4) var(--space-5) var(--space-4)
+}
+#bookTxt{
+	flex:1;
+	min-height:0;
+	overflow-y:auto;
+	margin:0;
+	font-size:var(--fs-4);
+	line-height:1.9;
+	text-wrap:pretty
+}
+.bkfoot{
+	display:grid;
+	grid-template-columns:1fr auto 1fr;
+	align-items:center;
+	gap:var(--space-3);
+	margin-top:var(--space-3)
+}
+#bookPrev{
+	justify-self:start
+}
+#bookNext{
+	justify-self:end
+}
+.bkfoot .btn{
+	min-width:88px;
+	margin:0
+}
+.bkdots{
+	display:flex;
+	gap:6px;
+	margin:0
+}
+.bkdots i{
+	width:var(--space-2);
+	height:var(--space-2);
+	border:1px solid var(--edge);
+	border-radius:50%
+}
+.bkdots .on{
+	background:var(--ink);
+	border-color:var(--ink)
+}
+@media (min-width:720px) and (min-height:600px){
+	.bkin{
+		grid-template-rows:auto auto auto;
+		align-content:center
+	}
+	#bookArt{
+		border-radius:var(--r-l)
+	}
+	#bookTxt{
+		flex:none;
+		min-height:7em;
+		font-size:var(--fs-5)
+	}
+}
+/* a phone on its side: picture beside the text */
+@media (max-height:500px){
+	.bkin{
+		grid-template:auto minmax(0,1fr)/1.1fr 1fr;
+		width:100%
+	}
+	.bktop{
+		grid-column:2
+	}
+	#bookArt{
+		grid-row:1/3;
+		grid-column:1;
+		height:100%;
+		max-height:none;
+		aspect-ratio:auto
+	}
+	.bktext{
+		padding:0 var(--space-4) var(--space-3)
+	}
+	#bookTxt{
+		font-size:var(--fs-3);
+		line-height:1.7
+	}
+	.bkfoot .btn{
+		min-width:0
+	}
+}
+@media (min-width:900px){
+	.story{
+		grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);
+		align-items:start;
+		gap:var(--space-6)
+	}
+	.spcard{
+		position:sticky;
+		top:var(--space-7)
+	}
+}
+@media (max-width:359.98px){
+	.way .row,.way .story-row .row{
+		gap:var(--space-2);
+		grid-template-columns:84px minmax(0,1fr)
+	}
+	.way .story-row .row{
+		grid-template-columns:84px minmax(0,1fr) auto
+	}
+	.way{
+		--st:12px;
+		font-size:var(--fs-3)
+	}
+	.way .side button,.way .side p{
+		padding-inline-start:var(--space-2)
+	}
+}
+/* the character on the reward card, with the stamp of a reached goal on its corner */
+.reward .rglow .spirit{
+	position:absolute;
+	inset:0;
+	width:100%;
+	height:100%
+}
+.reward .rglow.sp{
+	width:96px;
+	height:96px
+}
+.reward .rglow.sp .rfx-rays{
+	inset:-20px;
+	width:136px;
+	height:136px
+}
+.stage .reward .rglow.st .stamp.big{
+	position:absolute;
+	right:-30px;
+	bottom:-8px;
+	width:60px;
+	height:60px
+}
+.reward .ru .also{
+	display:block;
+	margin-top:2px;
+	font-size:var(--fs-2);
+	font-weight:500
+}
+@media (max-height:700px){
+	.stage .reward .rglow.sp{
+		width:var(--space-8);
+		height:var(--space-8)
+	}
+	.reward .rglow.sp .rfx-rays{
+		inset:calc(-1*var(--space-3));
+		width:calc(var(--space-8) + 2*var(--space-3));
+		height:calc(var(--space-8) + 2*var(--space-3))
+	}
+	.stage .reward .rglow.st .stamp.big{
+		width:44px;
+		height:44px
+	}
+}
+@media (prefers-reduced-motion:reduce){
+	.spr :is(.bob,.eye,.wings,.twk),.sphero.hop .sky svg,#bookArt>svg{
+		animation:none
+	}
 }
 </style></noscript>
 <link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/zen-maru-500-a.woff2"><link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/zen-maru-700-a.woff2"><link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/zen-maru-900-a.woff2">
@@ -169,7 +725,9 @@ addEventListener("unhandledrejection", e => Oops.note(e.reason));
 		"./js/avatar.js": "./js/avatar.js?v=a26f3b",
 		"./js/chibi.js": "./js/chibi.js?v=b872d7",
 		"./js/day.js": "./js/day.js?v=9760f6",
+		"./js/journey.js": "./js/journey.js?v=cd3dc6",
 		"./js/qr.js": "./js/qr.js?v=699684",
+		"./js/story.js": "./js/story.js?v=923d8d",
 		"./js/week.js": "./js/week.js?v=72c019"
 	}
 }
@@ -3700,91 +4258,6 @@ dialog h2{
 	font-size:var(--fs-2);
 	color:var(--lamp2)
 }
-.story{
-	display:grid;
-	grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);
-	gap:12px;
-	align-items:start
-}
-@media(max-width:820px){
-	.story{
-		grid-template-columns:minmax(0,1fr)
-	}
-}
-.story .card+.card{
-	margin-top:0
-}
-#sprite svg{
-	display:block;
-	width:min(220px,60vw);
-	margin:0 auto
-}
-.sn{
-	font-size:var(--fs-6);
-	font-weight:900;
-	text-align:center;
-	margin:4px 0 0
-}
-.ss{
-	color:var(--soft);
-	font-size:var(--fs-3);
-	text-align:center;
-	margin:0 0 10px
-}
-.chs{
-	list-style:none;
-	margin:8px 0 0;
-	padding:0;
-	display:grid;
-	gap:6px
-}
-.chs li{
-	display:flex;
-	align-items:center;
-	gap:12px;
-	padding:10px 12px;
-	border-radius:var(--r-m);
-	background:rgba(255,255,255,.04)
-}
-.chs li.lock{
-	opacity:.55
-}
-.chs .cn{
-	font-weight:900;
-	color:var(--lamp2);
-	white-space:nowrap;
-	font-size:var(--fs-3)
-}
-.chs .ct{
-	flex:1;
-	font-weight:700
-}
-.chs .ct small{
-	display:block;
-	font-weight:500;
-	color:var(--soft);
-	font-size:var(--fs-2)
-}
-#book{
-	width:min(640px,calc(100vw - 24px))
-}
-#bookArt svg{
-	display:block;
-	width:100%;
-	border-radius:var(--r-m)
-}
-#bookTxt{
-	font-size:var(--fs-4);
-	line-height:1.8;
-	min-height:5.4em;
-	margin:12px 0 0;
-	white-space:pre-line
-}
-#bookNo{
-	font-size:var(--fs-2);
-	color:var(--soft);
-	margin:0 0 8px
-}
 #sleep{
 	position:fixed;
 	inset:0;
@@ -5271,10 +5744,6 @@ input:disabled,select:disabled,textarea:disabled{
 }
 .helpers[open] summary::before{
 	content:"▾"
-}
-.chs .ct .ubar{
-	display:block;
-	margin-top:var(--space-1)
 }
 .sheet h2:focus{
 	outline:none
@@ -7006,11 +7475,16 @@ body:has(#startD[open]) :is(.over,.stage .hud,.stage .sessbar){
 .ch1art{
 	margin-bottom:var(--space-3)
 }
-.ch1art svg{
+.ch1art{
+	aspect-ratio:2/1;
+	overflow:hidden;
+	border-radius:var(--r-m);
+	background:#2c2350
+}
+.ch1art>svg{
 	display:block;
 	width:100%;
-	max-height:180px;
-	border-radius:var(--r-m)
+	height:100%
 }
 /* the days until the exam on the chip of the town */
 #placeChip .pc-cd{
@@ -7953,9 +8427,10 @@ body:has(#startD[open]) :is(.over,.stage .hud,.stage .sessbar){
 
 <section class="view" id="v-story" hidden>
  <div class="story">
-  <div class="card"><h2 data-i="spriteTitle">あなたの灯り精</h2><div id="sprite"></div><p class="sn" id="spriteName"></p><p class="ss" id="spriteSub"></p><details class="spedit" id="spriteEdit" hidden><summary data-i="spEdit">名前をかえる</summary><form class="spform" id="spriteForm"><input type="text" id="spriteIn" maxlength="10" autocomplete="off" aria-label="灯り精の名前"><button type="submit" class="btn" data-i="spOk">決める</button></form></details>
-   <div class="tr"><span class="fl" id="spriteBar" style="background:var(--lamp2)"></span></div><p class="note" id="spriteCat"></p></div>
-  <div class="card"><h2 data-i="chTitle">Focusfamilyの物語</h2><p class="note" style="margin:0" data-i="chHelp">章は勉強した時間で開きます。お金では開きません。</p><ul class="chs" id="chapters"></ul></div>
+  <div class="spcard"><button type="button" class="sphero" id="sprite" aria-label="灯り精をなでる"></button>
+   <p class="sn" id="spriteName"></p><p class="ss" id="spriteSub"></p><p class="ss" id="spriteDay"></p>
+   <details class="spedit" id="spriteEdit" hidden><summary data-i="spEdit">名前をかえる</summary><form class="spform" id="spriteForm"><input type="text" id="spriteIn" maxlength="10" autocomplete="off" aria-label="灯り精の名前"><button type="submit" class="btn" data-i="spOk">決める</button></form><p class="note" id="spriteCat"></p></details></div>
+  <div class="waycard"><h2 data-i="wyT">道のり</h2><ol class="way" id="road"></ol><button type="button" class="btn" id="roadMore" hidden></button><p class="note" data-i="wyHelp">道は、勉強した時間だけ進みます。お金では進みません。</p></div>
  </div>
 </section>
 
@@ -8018,8 +8493,10 @@ body:has(#startD[open]) :is(.over,.stage .hud,.stage .sessbar){
 </main>
 <dialog class="sheet startd" id="startD" aria-labelledby="stT"><h2 id="stT" data-i="stT" tabindex="-1" autofocus></h2><p data-i="stP"></p><p class="live" id="stWho" hidden></p>
  <button type="button" class="btn main" id="stGo" data-i="stGo"></button><button type="button" class="link" id="stWalk" data-i="stWalk"></button></dialog>
-<dialog id="book" aria-labelledby="bookNo"><p id="bookNo"></p><div id="bookArt"></div><p id="bookTxt" aria-live="polite"></p>
- <div class="acts"><button type="button" class="btn" id="bookPrev" data-i="bookPrev">もどる</button><button type="button" class="btn main" id="bookNext"></button></div></dialog>
+<dialog id="book" aria-labelledby="bookNo"><div class="bkin"><div class="bktop"><p id="bookNo" tabindex="-1" autofocus></p><button type="button" class="close" id="bookX" aria-label="閉じる">✕</button></div>
+ <div id="bookArt"></div>
+ <div class="bktext"><p id="bookTxt" aria-live="polite"></p>
+  <div class="bkfoot"><button type="button" class="btn" id="bookPrev" data-i="bookPrev">もどる</button><p class="bkdots" id="bookDots" aria-hidden="true"></p><button type="button" class="btn main" id="bookNext"></button></div></div></div></dialog>
 <dialog class="sheet" id="quests"><div class="sh"><h2 data-i="qTitle" tabindex="-1" autofocus>ともるのクエスト帳</h2><button type="button" class="close" aria-label="閉じる">✕</button></div><div id="qBody"></div></dialog>
 <dialog class="sheet" id="howto" aria-labelledby="howtoT"><div class="sh"><h2 id="howtoT" data-i="nvHelp" tabindex="-1" autofocus>使い方</h2><button type="button" class="close" aria-label="閉じる">✕</button></div><dl class="howto" id="howtoL"></dl><div class="acts"><a class="btn" href="help/" target="_blank" rel="noopener" data-i="nvTrouble">こまったときは</a></div></dialog>
 <dialog class="sheet" id="day" aria-labelledby="dayT"><div class="sh"><h2 id="dayT" data-i="dyT" tabindex="-1" autofocus>今日の目標</h2><button type="button" class="close" aria-label="閉じる">✕</button></div>
@@ -8067,7 +8544,7 @@ body:has(#startD[open]) :is(.over,.stage .hud,.stage .sessbar){
  <section class="places fr sheetp" id="friends" aria-label="友だちとグループ" hidden></section>
  <section class="drawer sheetp" id="drawer" aria-label="その他" hidden>
   <h2 data-i="nvYours">あなたの町</h2>
-  <div class="more"><button type="button" data-go="home"><span data-ic="home"></span><b data-i="mapMy">マイホーム</b></button><button type="button" data-go="closet"><span data-ic="person"></span><b data-i="nvCloset">クローゼット</b></button><button type="button" data-go="store"><span data-ic="store"></span><b data-i="mnStore">ストア</b></button><button type="button" data-go="quest"><span data-ic="quest"></span><b data-i="mnQuest">クエスト</b><i class="dot" id="qDot2" hidden></i></button><button type="button" data-go="#story"><span data-ic="book"></span><b data-i="navStory">物語</b></button></div>
+  <div class="more"><button type="button" data-go="home"><span data-ic="home"></span><b data-i="mapMy">マイホーム</b></button><button type="button" data-go="closet"><span data-ic="person"></span><b data-i="nvCloset">クローゼット</b></button><button type="button" data-go="store"><span data-ic="store"></span><b data-i="mnStore">ストア</b></button><button type="button" data-go="quest"><span data-ic="quest"></span><b data-i="mnQuest">クエスト</b><i class="dot" id="qDot2" hidden></i></button><button type="button" data-go="#story"><span data-ic="book"></span><b data-i="navStory">物語</b><i class="dot" id="stDot" hidden></i></button></div>
   <h2 data-i="nvStudy">勉強</h2>
   <div class="more"><button type="button" data-go="#exam"><span data-ic="exam"></span><b data-i="navExam">受験・テスト</b></button><button type="button" data-go="cal"><span data-ic="calendar"></span><b data-i="mnCal">カレンダー</b></button></div>
   <h2 data-i="nvApp">アプリ</h2>
@@ -8081,6 +8558,7 @@ body:has(#startD[open]) :is(.over,.stage .hud,.stage .sessbar){
 <script type="module">
 import * as AVM from "./js/avatar.js";
 import * as DAY from "./js/day.js";
+import * as WAY from "./js/journey.js";
 /* the rest of the letters: not needed for the first picture */
 document.getElementById("moreFonts").media = "all";
 /* ================= i18n ================= */
@@ -8209,48 +8687,8 @@ const I18N = {
 		m_soloOff: "ひとり札をしまいました。",
 		navStory: "物語",
 		tomoru: "ともる",
-		spriteTitle: "あなたの灯り精",
-		chTitle: "Focusfamilyの物語",
-		chHelp: "章は勉強した時間で開きます。お金では開きません。",
-		st0: "たね火",
-		st1: "ほたる",
-		st2: "ろうそく",
-		st3: "ランタン",
-		st4: "灯台",
-		stNone: "まだ眠っている",
-		stBorn: "最初の勉強を終えると生まれます",
-		stNext: "「{name}」まで あと{left}",
-		stMax: "いちばん大きく育ちました",
-		stCol: "よく勉強している「{c}」の色に染まっています",
-		stColLater:
-			"「ランタン」まで育つと、よく勉強する分野の色に変わります（理系は青、文系は橙、語学は緑、芸術は桃）",
-		chNo: "第{n}章",
-		c1: "消えた灯台",
-		c2: "放課後の鐘",
-		c3: "星へ向かう列車",
-		c4: "こもれびの珈琲",
-		c5: "屋上の約束",
-		c6: "雪の夜の書斎",
-		c7: "星を測る",
-		c8: "海辺の駅",
-		c9: "春を待つ縁側",
-		c10: "灯台のてっぺん",
-		chLocked: "？？？",
-		chRead: "読んだ",
-		chNew: "新しい章",
-		chSoon: "お話は準備中",
-		chLeft: "あと{left}の勉強で開きます",
-		farOff: "勉強を続けると開きます",
-		chOpen: "読む",
 		hmH: "{h}時間{m}分",
 		hmM: "{m}分",
-		b1: "ここは、Focusfamily。世界中で机に向かう人の灯りで、光っている町です。",
-		b2: "ある夜、町の真ん中の大灯台の火が、ふっと消えました。ビルの窓もひとつずつ暗くなり、町は静かに眠ってしまいました。",
-		b3: "「あっ、来てくれたんだね！ ぼく、ともる。むかし、だれかの受験の夜をずっと照らしていた提灯なんだ」",
-		b4: "「きみは新しい灯し手。きみが勉強した1分1分が、この町の灯りになるんだよ」",
-		b5: "大図書館の奥で、栞（しおり）の付喪神が本をめくっていました。「……最初の灯りは、ここから。席に座って、25分。それだけでいいの」",
-		b6: "あなたの机の上に、小さな光がともりました。その光から、米粒ほどの灯り精が生まれたのです。（第1章 おわり）",
-		b6b: "最初の勉強を終えると、あなたの灯り精が生まれます。",
 		bookPrev: "もどる",
 		bookNext: "つぎへ",
 		bookEnd: "閉じる",
@@ -8500,7 +8938,6 @@ const I18N = {
 		lgLeave: "よそ見 {l}回",
 		lgExam: "本番モード",
 		shortBy: "あと {n}",
-		newPlace: "新しい建物が開きました",
 		mnMore: "その他",
 		coins: "コイン",
 		stshop: "家具",
@@ -8663,8 +9100,6 @@ const I18N = {
 		leftShort: "あと{left}",
 		lockedBtn: "まだ入れません",
 		unlockedNow: "{name}が開きました！",
-		nextPlace: "次の建物",
-		allOpen: "すべての建物が開いています",
 		enterBtn: "入る",
 		roomHint: "椅子を{tap}して座ろう",
 		townHint: "建物を{tap}すると入れます",
@@ -8850,7 +9285,6 @@ const I18N = {
 		clFromSkin: "「{n}」でもらえます",
 		rwAgain: "もう1回集中する",
 		rwRest: "休憩する",
-		rwNextSkin: "次の服",
 		rwLeftSess: "あと{n}回",
 		rwLeftDays: "今週あと{n}日",
 		clTryMsg: "試着中です。条件を満たすとずっと着られます",
@@ -9017,47 +9451,8 @@ const I18N = {
 		m_soloOff: "Solo card put away.",
 		navStory: "Story",
 		tomoru: "Tomoru",
-		spriteTitle: "Your lamp sprite",
-		chTitle: "The story of Focusfamily",
-		chHelp: "Chapters open with study time, never with money.",
-		st0: "Ember",
-		st1: "Firefly",
-		st2: "Candle",
-		st3: "Lantern",
-		st4: "Lighthouse",
-		stNone: "Still asleep",
-		stBorn: "It is born when you finish your first session",
-		stNext: "{left} until {name}",
-		stMax: "Fully grown",
-		stCol: "Tinted by what you study most: {c}",
-		stColLater:
-			"At Lantern it takes the colour of what you study most (science blue, humanities orange, languages green, arts pink)",
-		chNo: "Chapter {n}",
-		c1: "The Lighthouse Went Dark",
-		c2: "The After-school Bell",
-		c3: "The Train to the Stars",
-		c4: "Sunlit Coffee",
-		c5: "A Rooftop Promise",
-		c6: "A Study on a Snowy Night",
-		c7: "Measuring Stars",
-		c8: "The Seaside Station",
-		c9: "A Veranda Waiting for Spring",
-		c10: "Top of the Lighthouse",
-		chLocked: "???",
-		chRead: "Read",
-		chNew: "New chapter",
-		chSoon: "Story coming soon",
-		chLeft: "Opens after {left} more study",
-		chOpen: "Read",
 		hmH: "{h} h {m} min",
 		hmM: "{m} min",
-		b1: "This is Focusfamily. It shines with the lamps of people studying all over the world.",
-		b2: "One night the great lighthouse in the middle of the city went out. One by one the windows went dark, and the whole city fell asleep.",
-		b3: "\"Oh, you came! I'm Tomoru. Long ago I was a paper lantern that lit someone's exam nights.\"",
-		b4: '"You\'re the new lamplighter. Every minute you study becomes light for this city."',
-		b5: 'Deep in the Grand Library, Shiori, the spirit of a bookmark, was turning pages. "The first light starts here. Take a seat. Twenty-five minutes. That\'s all."',
-		b6: "A small light appeared on your desk. From it, a speck of light was born: your light sprite. (End of Chapter 1)",
-		b6b: "Finish your first session and your lamp sprite is born.",
 		bookPrev: "Back",
 		bookNext: "Next",
 		bookEnd: "Close",
@@ -9192,7 +9587,6 @@ const I18N = {
 		lgLeave: "looked away {l}×",
 		lgExam: "exam mode",
 		shortBy: "{n} more",
-		newPlace: "A new building opened",
 		mnMore: "More",
 		coins: "Coins",
 		stshop: "Furniture",
@@ -9350,8 +9744,6 @@ const I18N = {
 		leftShort: "{left} to go",
 		lockedBtn: "Not open yet",
 		unlockedNow: "{name} is now open!",
-		nextPlace: "Next building",
-		allOpen: "Every building is open",
 		enterBtn: "Go in",
 		roomHint: "Tap to walk, then tap a free seat",
 		townHint: "Tap a building name · zoom in close to see yourself and walk",
@@ -9535,7 +9927,6 @@ const I18N = {
 		clFromSkin: "Unlocked by “{n}”",
 		rwAgain: "Focus again",
 		rwRest: "Take a break",
-		rwNextSkin: "Next skin",
 		rwLeftSess: "{n} more",
 		rwLeftDays: "{n} more days",
 		clTryMsg: "Trying on. Meet the goal to keep it",
@@ -9776,7 +10167,9 @@ const FILES = {
 	"js/avatar.js": "a26f3b",
 	"js/chibi.js": "b872d7",
 	"js/day.js": "9760f6",
+	"js/journey.js": "cd3dc6",
 	"js/qr.js": "699684",
+	"js/story.js": "923d8d",
 	"js/week.js": "72c019",
 	"assets/bld/library.glb": "acf6b0",
 	"assets/buildings.glb": "d866ab",
@@ -10225,6 +10618,8 @@ function tidy({prefs: Q, sessions: R, mycity: M, timer: T}) {
 		key = (x, i) => (text(x.id) || Number.isFinite(x.id) ? x.id : "r" + Date.now().toString(36) + i);
 	for (const k of ["nick", "dream", "color", "map", "curSubj", "helloD", "nightD", "planD", "spName"])
 		if (k in Q && typeof Q[k] !== "string") delete Q[k];
+	if ("read" in Q && !isObj(Q.read)) delete Q.read;
+	if ("lookOn" in Q && !Array.isArray(Q.lookOn)) delete Q.lookOn;
 	if ("subjects" in Q)
 		Q.subjects = rows(Q.subjects, x => text(x.name)).map((x, i) => ({
 			...x,
@@ -16644,13 +17039,15 @@ function updateMenu() {
 	renderAkari();
 	/* until the first finished session: no store, no counters, no dot. The first reward says that they are open now */
 	$("drawer").querySelector("[data-go=store]").hidden = !sessions.length;
-	$("qDot").hidden = $("qDot2").hidden = !(() => {
-		try {
-			return sessions.length > 0 && Quests.claimable();
-		} catch (e) {
-			return false;
-		}
-	})();
+	let quest = false,
+		tale = false;
+	try {
+		quest = sessions.length > 0 && Quests.claimable();
+		tale = Road.fresh();
+	} catch (e) {}
+	$("qDot2").hidden = !quest;
+	$("stDot").hidden = !tale;
+	$("qDot").hidden = !quest && !tale;
 	Bar.draw();
 }
 /* ---------- the one bottom bar: 町 / きろく / はじめる / 友だち / その他, the same on the 3D town, in every room and on every page ----------
@@ -18032,8 +18429,7 @@ if (sessions.length) {
 	}
 }
 /* the character of the student, as a small round picture. Drawn in one place: the reward card, the welcome card */
-const spirit = () =>
-	`<div class="spirit" aria-hidden="true">${spriteSVG(stageOf(totalMin()), spriteColor()).replace(/viewBox="[^"]*"/, `viewBox="${["-19 -19 38 38", "-44 -46 88 88"][stageOf(totalMin())] || "-72 -84 144 144"}"`)}</div>`;
+const spirit = mood => `<div class="spirit" aria-hidden="true">${mySpirit({mood, near: true})}</div>`;
 /* one line about the next day, and a plan for it in the student's own calendar */
 const Tomorrow = {
 	word: () => t(new Date(now()).getHours() < DAY.NIGHT[1] ? "tmDayN" : "tmDay"),
@@ -18081,12 +18477,12 @@ const Tomorrow = {
 	}
 };
 /* the quiet link under the two answers; f gives back a sentence that takes its place, or nothing */
-function rewardLink(el, id, label, f) {
+function rewardLink(el, id, label, f, x) {
 	const b = document.createElement("button");
 	b.type = "button";
 	b.className = "rlink";
 	b.id = id;
-	b.textContent = t(label);
+	b.textContent = t(label, x);
 	b.onclick = async () => {
 		const say = await f();
 		if (!say) return;
@@ -18100,6 +18496,11 @@ function rewardLink(el, id, label, f) {
 }
 /* one offer on a card: the first of this list that is due. o: {first: it is the last of the three first cards, m, sn, at, day} */
 const OFFERS = [
+	{
+		/* a chapter or an episode opened with this session. At a time to rest it waits on the road, with a dot */
+		due: o => !!o.read && !o.day?.care,
+		offer: (el, o) => rewardLink(el, "rwRead", "rwRead", () => openBook(o.read), {c: WAY.TITLE[o.read]})
+	},
 	{due: o => !o.first && Backup.due(), offer: el => Backup.offer(el)},
 	{due: () => Install.due(), offer: el => Install.offer(el)},
 	{
@@ -18147,27 +18548,16 @@ function showReward(m, gain, sn, note, day) {
 	const el = $("reward"),
 		tot = doneMin(),
 		was = tot - m,
-		opened = ROOMS.filter(id => UNLOCK[id] > 0 && was < UNLOCK[id] && tot >= UNLOCK[id]),
-		nu = nextUnlock(tot),
+		news = Road.news(was, tot),
 		first = !P.akTold;
-	const unl = opened
-		.map(
-			id =>
-				`<p class="ru"><small>${esc(t("newPlace"))}</small>${ic("door", "pc-ic")}${esc(t(MAPS[id].name))}</p>`
-		)
-		.join("");
-	const nx = nu
-		? `<div class="rn"><p>${esc(t("nextPlace"))}：${PLACE_EM[nu.id]} ${esc(t(MAPS[nu.id].name))}<span>${esc(t("leftShort", {left: hmFmt(nu.left)}))}</span></p><div class="ubar"><i style="width:${nu.pct.toFixed(0)}%"></i></div></div>`
-		: `<p class="ru">${esc(t("allOpen"))}</p>`;
-	const news = first
+	const why = first
 		? `<p class="rwhy">${esc(t("rwAkari"))}</p>`
 		: closetNew
 			? `<p class="rwhy">${esc(t("rwCloset"))}</p>`
 			: "";
 	closetNew = false;
-	/* one goal, the one that is nearest: the next building or the next clothes */
-	const skin = nextSkin(),
-		goal = !nu && !skin ? nx : skin && (!nu || skin.ratio * 100 > nu.pct) ? skin.html : nx;
+	/* one goal: the next station on the road */
+	const goal = Road.line(tot);
 	/* what was finished with this session is paid here, tasks and quests together: three lines at most, one on a low screen */
 	const got = [...(day?.quests || []), ...(day?.paid || []).map(x => ({text: dayTask(x), akari: x.pay}))],
 		sum = a => a.reduce((n, x) => n + x.akari, 0),
@@ -18191,9 +18581,9 @@ function showReward(m, gain, sn, note, day) {
 					: `<p class="rday">${dayRing(v)}<span>${esc(t("dyT"))} <b>${esc(v.done ? t("dyRowDone", {m: v.min}) : t("dyRow", {m: v.min, g: v.goal}))}</b></span></p>`,
 		tm = !first && Tomorrow.due(day) ? Tomorrow.say(day) : "";
 	el.classList.remove("next");
-	const glow = `<div class="rglow${day?.closed ? " st" : ""}" aria-hidden="true"><img class="rfx-rays" src="${asset("assets/ui/fx/rays.webp")}" alt=""><img class="rfx-conf" src="${asset("assets/ui/fx/confetti.webp")}" alt="">${day?.closed ? dayStamp(true) : `<img class="rfx-sp" src="${asset("assets/ui/fx/sparkles.webp")}" alt="">`}</div>`,
-		body = `<p class="rt">${esc(t("rwTitle"))}</p><p class="rm"><b>${m}</b> ${esc(t("rwMin"))}</p>${sn ? `<p class="rs">${esc(sn)}</p>` : ""}${note ? `<p class="rwhy">${esc(note)}</p>` : ""}<p class="rg">${ic("spark", "sp-c cur")} +${gain} <span>${esc(t("akari"))}</span></p>${rest ? `<p class="rcare">${esc(rest)}</p>` : ""}${news}${today}${tm ? `<p class="rtm">${esc(tm)}</p>` : ""}${paid}${lastBoost ? `<p class="ru">👥 ${esc(t("frBoost", {n: lastBoost}))}</p>` : ""}${unl}`,
-		o = {m, sn, at: day?.at, day};
+	const glow = `<div class="rglow sp${day?.closed ? " st" : ""}" aria-hidden="true"><img class="rfx-rays" src="${asset("assets/ui/fx/rays.webp")}" alt="">${spirit(day?.closed || v?.done ? "bright" : "awake")}<img class="rfx-conf" src="${asset("assets/ui/fx/confetti.webp")}" alt="">${day?.closed ? dayStamp(true) : ""}</div>`,
+		body = `<p class="rt">${esc(t("rwTitle"))}</p><p class="rm"><b>${m}</b> ${esc(t("rwMin"))}</p>${sn ? `<p class="rs">${esc(sn)}</p>` : ""}${note ? `<p class="rwhy">${esc(note)}</p>` : ""}<p class="rg">${ic("spark", "sp-c cur")} +${gain} <span>${esc(t("akari"))}</span></p>${rest ? `<p class="rcare">${esc(rest)}</p>` : ""}${why}${today}${tm ? `<p class="rtm">${esc(tm)}</p>` : ""}${paid}${lastBoost ? `<p class="ru">👥 ${esc(t("frBoost", {n: lastBoost}))}</p>` : ""}${Road.told(news, first)}`,
+		o = {m, sn, at: day?.at, day, read: first ? 0 : news.find(x => x.k === "chap" || x.k === "ep")?.id};
 	$("places").hidden = true;
 	Ch1.yield();
 	if (first) return First.open(el, glow, body, o);
@@ -18236,7 +18626,7 @@ const First = {
 		this.card(
 			el,
 			2,
-			spirit() +
+			spirit("awake") +
 				rewardBody(
 					`<p class="rq">${esc(t("rwBorn"))}</p><p class="rwhy">${esc(t("rwBornP"))}</p><form class="rname" id="rwNameF"><label for="rwNameIn">${esc(t("rwName"))}</label><input type="text" id="rwNameIn" maxlength="10" autocomplete="off" enterkeyhint="done"><button type="button" class="rlink" id="rwOther">${esc(t("rwNameOther"))}</button></form>`
 				),
@@ -18258,7 +18648,7 @@ const First = {
 			say = Tomorrow.say(o.day);
 		rewardCard(
 			el,
-			spirit() +
+			spirit("awake") +
 				rewardBody(
 					`<p class="rq">${esc(t("rwOpenT"))}</p>${care ? `<p class="rcare">${esc(care)}</p>` : ""}${say ? `<p class="rtm">${esc(say)}</p>` : ""}<p class="rwhy">${esc(t("rwOpen"))}</p>`
 				),
@@ -18269,26 +18659,22 @@ const First = {
 		rewardWire(el, {quiet: true, end: o.day?.care === "night"});
 	}
 };
-/* the skin closest to unlocking, as encouragement on the reward card */
-function nextSkin() {
+/* the clothes nearest to opening among those that count sessions or days, not minutes: they stand beside the road */
+function sideSkin() {
 	const stt = Day.looks();
 	let best = null;
 	for (const k of Object.keys(AVM.PRESETS)) {
 		const x = AVM.skinStatus(k, stt);
-		if (!x.open && (!best || x.ratio > best.x.ratio)) best = {k, x};
+		if (!x.open && x.kind !== "min" && (!best || x.ratio > best.x.ratio)) best = {k, x};
 	}
-	if (!best) return null;
-	const x = best.x,
-		left =
-			x.kind === "min"
-				? t("leftShort", {left: hmFmt(x.need - x.have)})
-				: x.kind === "sess"
-					? t("rwLeftSess", {n: x.need - x.have})
-					: t("rwLeftDays", {n: Math.max(1, x.need - x.have)});
-	return {
-		ratio: x.ratio,
-		html: `<div class="rn"><p>${esc(t("rwNextSkin"))}：${esc(AVM.PRESETS[best.k].name)}<span>${esc(left)}</span></p><div class="ubar"><i style="width:${Math.round(x.ratio * 100)}%"></i></div></div>`
-	};
+	return (
+		best && {
+			name: AVM.PRESETS[best.k].name,
+			left: t(best.x.kind === "sess" ? "rwLeftSess" : "rwLeftDays", {
+				n: Math.max(1, best.x.need - best.x.have)
+			})
+		}
+	);
 }
 /* (a tap on the card's empty paper used to close it; now only ✕, the second button, Esc or Back do, so it cannot vanish by accident) */
 /* ---------- profile card and the people in this room ---------- */
@@ -22520,7 +22906,7 @@ diffuseColor.rgb*=1.-wp*.85;totalEmissiveRadiance+=vec3(1.,.62,.26)*wp*1.3;`
 			spr.visible = sprGlow.visible = on;
 			if (on) {
 				const s = SEATS[P.seat],
-					r = [0.05, 0.07, 0.09, 0.11, 0.14][stageOf(m)],
+					r = [0, 0.05, 0.055, 0.06, 0.07, 0.08, 0.09, 0.1, 0.12, 0.14][WAY.stepOf(m)],
 					c = Math.cos(s.ry),
 					sn = Math.sin(s.ry),
 					lx = -0.28,
@@ -28882,6 +29268,7 @@ function keepFiles() {
 			.concat(
 				"js/qr.js",
 				"js/week.js",
+				"js/story.js",
 				Object.keys(FILES).filter(f => f.startsWith("places/s/"))
 			)
 			.map(asset);
@@ -29711,27 +30098,71 @@ setInterval(() => {
 		if (/^m_bk\w+$/.test(say)) setTimeout(() => msg(say), 1500);
 	}
 }
-/* ================= Tomoru, story chapters and Tomoru's growing light (all drawn in code) ================= */
+/* ================= the one road: the character of the student, its stations and the reader of the story =================
+   When something opens and how the character looks stands in js/journey.js; the texts and pictures of the story in js/story.js, loaded when they are needed. */
+Object.assign(I18N.ja, {
+	wyT: "道のり",
+	wyHelp: "道は、勉強した時間だけ進みます。お金では進みません。",
+	wyHere: "いま\nここ",
+	wyTotal: "これまでに{x}",
+	wyLeft: "あと{x}",
+	wyFirst: "はじめての集中のあとに",
+	wyHour: "{h}時間",
+	wyAlso: "{x}も",
+	wyMore: "通ってきた道を、もっと見る（{n}）",
+	wyNew: "新しい",
+	wyRead: "読む",
+	wyPlace: "建物「{x}」",
+	wyLook: "服「{x}」",
+	wyChap: "第{n}章「{x}」",
+	wyEp: "お話「{x}」",
+	wyStep: "灯り精「{x}」",
+	wyGrow: "灯り精の新しい姿",
+	wyStone: "記念の石「{x}時間」",
+	wyQuest: "クエスト第{n}章「{x}」　{d}/{g}",
+	wyQuestD: "これまでに{n}章おわりました",
+	wySee: "見る",
+	wySkin: "服「{x}」まで{left}",
+	opPlace: "新しい建物が開きました",
+	opLook: "新しい服が開きました",
+	opChap: "新しいお話が開きました",
+	opStep: "灯り精が育ちました",
+	opStone: "記念の石にとどきました",
+	rwRead: "「{c}」を読む",
+	rwNextSt: "次",
+	spS1: "ひかりのたね",
+	spS2: "ひかりの芽",
+	spS3: "ふたば",
+	spS4: "わかば",
+	spS5: "つぼみ",
+	spS6: "はなさき",
+	spS7: "かぜのこ",
+	spS8: "ほしのこ",
+	spS9: "ひだまり",
+	spNone: "まだ眠っています",
+	spBorn: "はじめての集中のあとに生まれます",
+	spNext: "つぎの姿まで あと{x}",
+	spSlow: "つぎの姿へ、ゆっくり育っています",
+	spMax: "いちばん大きく育ちました",
+	spBright: "今日の目標にとどいて、うれしそうです",
+	spToday: "今日は{x}、いっしょに勉強しました",
+	spFree: "今日はお休み。ゆっくりしています",
+	spNight: "夜なので、うとうとしています",
+	spAwake: "いつでも、となりにいます",
+	spCol: "いまの色は、よく勉強している「{c}」の色です。",
+	spColLater:
+		"「わかば」に育つと、よく勉強する分野の色になります（理系は青、文系は橙、語学は緑、芸術は桃）。",
+	bkOff: "お話を読みこめませんでした。つながってから、もう一度ひらいてください。"
+});
 const totalMin = () => sessions.reduce((a, s) => a + s.min, 0);
-const STAGES = [
-	[0, "st0"],
-	[600, "st1"],
-	[3000, "st2"],
-	[9000, "st3"],
-	[30000, "st4"]
-];
-const stageOf = m => {
-	let i = 0;
-	for (let k = 0; k < STAGES.length; k++) if (m >= STAGES[k][0]) i = k;
-	return i;
-};
 const domCat = () => {
 	const by = {};
 	for (const s of sessions) by[s.cat || "other"] = (by[s.cat || "other"] || 0) + s.min;
 	return Object.entries(by).sort((a, b) => b[1] - a[1])[0]?.[0] || "other";
 };
 const SPRITE_COL = {sci: "#7fb6ff", hum: "#ffb36a", lang: "#8fe0a0", art: "#ffa3c4", other: "#fff4dc"};
-const spriteColor = () => (stageOf(totalMin()) >= 3 ? SPRITE_COL[domCat()] : "#ffe2a0");
+const spriteColor = () =>
+	WAY.stepOf(totalMin()) >= WAY.COLOUR_FROM ? SPRITE_COL[domCat()] || SPRITE_COL.other : WAY.BASE;
 /* Tomoru: a paper-lantern tsukumogami */
 const tomoruSVG = (
 	mood = "happy"
@@ -29743,318 +30174,211 @@ ${[44, 58, 72, 86, 100, 110].map(y => `<path d="M${60 - Math.sqrt(Math.max(0, 1 
 ${mood === "sleep" ? `<path d="M42 74q6 5 12 0M66 74q6 5 12 0" stroke="#3b2025" stroke-width="3.4" fill="none" stroke-linecap="round"/>` : `<ellipse cx="48" cy="72" rx="5" ry="6.5" fill="#3b2025"/><ellipse cx="72" cy="72" rx="5" ry="6.5" fill="#3b2025"/><circle cx="46.5" cy="69.5" r="1.8" fill="#fff"/><circle cx="70.5" cy="69.5" r="1.8" fill="#fff"/>`}
 <ellipse cx="40" cy="84" rx="6" ry="3.5" fill="#ff5f7e" opacity=".55"/><ellipse cx="80" cy="84" rx="6" ry="3.5" fill="#ff5f7e" opacity=".55"/>
 ${mood === "happy" ? `<path d="M53 86q7 7 14 0" stroke="#3b2025" stroke-width="3" fill="none" stroke-linecap="round"/>` : `<path d="M55 88h10" stroke="#3b2025" stroke-width="3" stroke-linecap="round"/>`}</svg>`;
-/* Shiori: a bookmark tsukumogami */
-const shioriSVG =
-	() => `<g><path d="M-22 -60h44v104l-22 -16l-22 16z" fill="#f2e6cc" stroke="#7a5a3a" stroke-width="2"/><path d="M-22 -60h44v14h-44z" fill="#6b4fa0"/><path d="M0 44q6 18 -4 34" stroke="#b48cff" stroke-width="3" fill="none"/><circle cx="-4" cy="80" r="5" fill="#b48cff"/>
-<ellipse cx="-8" cy="-18" rx="3" ry="4" fill="#3b2025"/><ellipse cx="8" cy="-18" rx="3" ry="4" fill="#3b2025"/><path d="M-4 -6q4 3 8 0" stroke="#3b2025" stroke-width="2" fill="none"/><ellipse cx="-14" cy="-10" rx="4" ry="2.4" fill="#ff8fb0" opacity=".6"/><ellipse cx="14" cy="-10" rx="4" ry="2.4" fill="#ff8fb0" opacity=".6"/></g>`;
-const SLEEP = "#5a4a6a";
-const spriteSVG = (stage, col) => {
-	const r = [10, 16, 22, 28, 36][stage];
-	/* asleep until the first session: no face yet */
-	const face =
-		col !== SLEEP
-			? `<ellipse cx="-${r * 0.3}" cy="-${r * 0.08}" rx="${r * 0.09}" ry="${r * 0.12}" fill="#3b2025"/><ellipse cx="${r * 0.3}" cy="-${r * 0.08}" rx="${r * 0.09}" ry="${r * 0.12}" fill="#3b2025"/><path d="M-${r * 0.15} ${r * 0.25}q${r * 0.15} ${r * 0.12} ${r * 0.3} 0" stroke="#3b2025" stroke-width="${Math.min(2, r * 0.08)}" stroke-linecap="round" fill="none"/>`
-			: "";
-	const wings =
-		stage === 1
-			? `<ellipse cx="-${r}" cy="-${r * 0.6}" rx="${r * 0.7}" ry="${r * 0.35}" fill="#fff" opacity=".35" transform="rotate(-25 -${r} -${r * 0.6})"/><ellipse cx="${r}" cy="-${r * 0.6}" rx="${r * 0.7}" ry="${r * 0.35}" fill="#fff" opacity=".35" transform="rotate(25 ${r} -${r * 0.6})"/>`
-			: "";
-	const flame =
-		stage >= 2
-			? `<path d="M0 -${r * 1.9}q${r * 0.45} ${r * 0.6} 0 ${r * 0.95}q-${r * 0.45} -${r * 0.35} 0 -${r * 0.95}z" fill="#ffd08a"/>`
-			: "";
-	const frame =
-		stage === 3
-			? `<rect x="-${r * 1.25}" y="-${r * 1.25}" width="${r * 2.5}" height="${r * 2.5}" rx="${r * 0.4}" fill="none" stroke="#c99a4a" stroke-width="3"/>`
-			: stage === 4
-				? `<path d="M-${r * 1.1} ${r * 1.6}l${r * 0.35} -${r * 2.9}h${r * 1.5}l${r * 0.35} ${r * 2.9}z" fill="none" stroke="#e8e1d4" stroke-width="3"/>`
-				: "";
-	return `<svg viewBox="-80 -90 160 160" aria-hidden="true"><circle r="${r * 2.6}" fill="${col}" opacity=".16"/><circle r="${r * 1.6}" fill="${col}" opacity=".25"/>${frame}${wings}<circle r="${r}" fill="${col}"/>${flame}${face}</svg>`;
+/* how it feels: glad when today's goal is reached, resting on a free day and at night. There is no sad one */
+const spiritMood = () => {
+	const v = Day.now();
+	if (v.done) return "bright";
+	return DAY.nightAt(new Date(now()).getHours()) || (!v.min && Day.week().met) ? "rest" : "awake";
 };
-/* picture-book scenes */
-const sceneSVG = k => {
-	const sky = `<defs><linearGradient id="bks" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#140e2a"/><stop offset="1" stop-color="#3a2650"/></linearGradient><radialGradient id="bkg"><stop offset="0" stop-color="#ffc46b" stop-opacity=".9"/><stop offset="1" stop-color="#ff8a3d" stop-opacity="0"/></radialGradient></defs><rect width="400" height="240" fill="url(#bks)"/>`;
-	let st = "";
-	for (let i = 0; i < 40; i++)
-		st += `<circle cx="${(i * 97) % 400}" cy="${(i * 53) % 120}" r="${i % 4 ? 1 : 1.6}" fill="#fff" opacity="${0.3 + (i % 3) * 0.2}"/>`;
-	const town = lit => {
-		let h = "";
-		for (let i = 0; i < 9; i++) {
-			const x = 10 + i * 44,
-				y = 150 + (i % 3) * 12,
-				w = 34;
-			h += `<rect x="${x}" y="${y}" width="${w}" height="${240 - y}" fill="#2a1f40"/><path d="M${x - 4} ${y}l${w / 2 + 4} -16l${w / 2 + 4} 16z" fill="#33264d"/>`;
-			for (let j = 0; j < 2; j++) {
-				const on = lit > ((i * 2 + j) % 10) / 10;
-				h += `<rect x="${x + 6 + j * 14}" y="${y + 12}" width="8" height="10" rx="1.5" fill="${on ? "#ffc46b" : "#1a1328"}"/>`;
-			}
+const mySpirit = (o = {}) =>
+	WAY.spiritSVG({step: WAY.stepOf(totalMin()), col: spriteColor(), mood: "awake", ...o});
+/* the character as it stands in the pictures of the story: "seed" on the night it was born, otherwise as it is today */
+const storyMe = k => (k === "seed" ? WAY.spiritSVG({step: 1}) : mySpirit({mood: k ? "bright" : "awake"}));
+const Story = {
+	mod: null,
+	async load() {
+		return (this.mod ||= await import("./js/story.js"));
+	},
+	/* the first picture of a chapter, for its stone */
+	art: id => Story.mod.draw(Story.mod.BOOK[id][0][0], storyMe)
+};
+const Road = {
+	way: null,
+	all(min) {
+		const h = Math.floor(min / 600);
+		if (this.way?.h !== h)
+			this.way = {
+				h,
+				R: WAY.road({
+					places: UNLOCK,
+					looks: Object.fromEntries(
+						Object.entries(AVM.SKIN_UNLOCK)
+							.filter(([, u]) => u.min > 0)
+							.map(([k, u]) => [k, u.min])
+					),
+					to: min
+				})
+			};
+		return this.way.R;
+	},
+	next(min) {
+		return WAY.nextOf(this.all(min), min);
+	},
+	/* the name of one thing; before it opens the next form of the character is a surprise */
+	name(x, open = true) {
+		return x.k === "place"
+			? t("wyPlace", {x: t(MAPS[x.id].name)})
+			: x.k === "look"
+				? t("wyLook", {x: AVM.PRESETS[x.id].name})
+				: x.k === "chap"
+					? t("wyChap", {n: x.id, x: WAY.TITLE[x.id]})
+					: x.k === "ep"
+						? t("wyEp", {x: WAY.TITLE[x.id]})
+						: x.k === "step"
+							? open
+								? t("wyStep", {x: t("spS" + x.id)})
+								: t("wyGrow")
+							: t("wyStone", {x: x.id});
+	},
+	/* what a session opened, on the way and by the number of sessions or days. P.lookOn: the clothes that were open the last time */
+	news(was, tot) {
+		const open = openLooks(),
+			had = P.lookOn || open,
+			got = WAY.openedOf(this.all(tot), was, tot).filter(x => x.k !== "look" || !had.includes(x.id));
+		for (const id of open)
+			if (!had.includes(id) && !got.some(x => x.k === "look" && x.id === id)) got.push({k: "look", id});
+		if (open.join() !== had.join() || !P.lookOn) {
+			P.lookOn = open;
+			saveP();
 		}
-		return h;
-	};
-	const light = on =>
-		`<g><path d="M300 200l10 -110h14l10 110z" fill="#e9ddf5"/><path d="M304 160h30M306 130h26" stroke="#c0504d" stroke-width="8"/><rect x="302" y="78" width="30" height="16" rx="3" fill="#4b3a72"/><path d="M296 78l21 -16l21 16z" fill="#5a4786"/>${on ? `<circle cx="317" cy="86" r="40" fill="url(#bkg)"/><path d="M317 86L120 40v90z" fill="#ffc46b" opacity=".12"/>` : `<rect x="310" y="82" width="14" height="10" fill="#1a1328"/>`}</g>`;
-	const tom = (x, y, s, m) =>
-		`<g transform="translate(${x} ${y}) scale(${s})"><circle cx="60" cy="76" r="80" fill="url(#bkg)" opacity=".5"/>${tomoruSVG(m).replace(/^<svg[^>]*>|<\/svg>$/g, "")}</g>`;
-	const shelves = () => {
-		let h = `<rect width="400" height="240" fill="#2b1d16"/>`;
-		const pal = ["#7a2a2a", "#2b4a6b", "#2f5a3c", "#8a6a2a", "#5a2f5a", "#a0522d"];
-		for (let r = 0; r < 4; r++) {
-			h += `<rect x="0" y="${30 + r * 52}" width="400" height="6" fill="#5a3523"/>`;
-			for (let i = 0; i < 40; i++)
-				h += `<rect x="${i * 10 + ((r * 3) % 7)}" y="${30 + r * 52 - 34 + ((i * 7) % 8)}" width="8" height="${34 - ((i * 7) % 8)}" fill="${pal[(i + r) % 6]}" opacity=".8"/>`;
+		return got;
+	},
+	/* on the reward card: the first thing large, the others in one line. The first card has its own words for the character and the story */
+	told(got, first) {
+		const L = first ? got.filter(x => x.k === "place") : got,
+			x = L[0],
+			also = L.slice(1);
+		if (!x) return "";
+		const label = {
+				place: "opPlace",
+				look: "opLook",
+				chap: "opChap",
+				ep: "opChap",
+				step: "opStep",
+				stone: "opStone"
+			}[x.k],
+			what =
+				x.k === "place"
+					? t(MAPS[x.id].name)
+					: x.k === "look"
+						? AVM.PRESETS[x.id].name
+						: x.k === "step"
+							? t("spS" + x.id)
+							: x.k === "stone"
+								? t("wyHour", {h: x.id})
+								: WAY.TITLE[x.id];
+		return `<p class="ru"><small>${esc(t(label))}</small>${x.k === "place" ? ic("door", "pc-ic") : ""}${esc(what)}${also.length ? `<span class="also">${esc(t("wyAlso", {x: also.map(a => this.name(a)).join("、")}))}</span>` : ""}</p>`;
+	},
+	/* on the reward card: the next station, with a bar */
+	line(tot) {
+		const n = this.next(tot);
+		return `<div class="rn"><p>${esc(t("rwNextSt"))}：${esc(this.name(n.items[0], false))}<span>${esc(t("wyLeft", {x: hmFmt(n.left)}))}</span></p><div class="ubar"><i style="width:${n.pct.toFixed(0)}%"></i></div></div>`;
+	},
+	/* a dot: a chapter or an episode opened that was neither read nor seen on this page yet */
+	fresh() {
+		const m = sessions.length ? totalMin() : 0;
+		return (
+			m > 0 &&
+			WAY.openedOf(this.all(m), P.stSeen || 0, m).some(
+				x => (x.k === "chap" || x.k === "ep") && !P.read?.[x.id]
+			)
+		);
+	},
+	/* ---- the page ---- */
+	SHOW: 7,
+	full: false,
+	draw() {
+		const m = totalMin(),
+			R = this.all(m),
+			n = this.next(m),
+			at = R.findIndex(s => s.at > m),
+			done = R.slice(0, at).reverse(),
+			shown = this.full ? done : done.slice(0, this.SHOW),
+			rows = [];
+		/* from the top: two stones that say nothing yet, the next station, the student, and the way back to the first evening */
+		for (const s of [R[at + 2], R[at + 1]])
+			rows.push({
+				cls: "later ahead",
+				s,
+				html: `<div class="row"><span class="stn"></span></div>`,
+				quiet: true
+			});
+		rows.push({
+			cls: "next ahead",
+			html: `<div class="row">${this.stone(n.items[0], true)}<span class="tx"><b>${esc(this.name(n.items[0], false))}</b>${
+				n.items.length > 1
+					? `<small>${esc(
+							t("wyAlso", {
+								x: n.items
+									.slice(1)
+									.map(x => this.name(x, false))
+									.join("、")
+							})
+						)}</small>`
+					: ""
+			}${m > 0 ? `<span class="left">${esc(t("wyLeft", {x: hmFmt(n.left)}))}</span><span class="ubar"><i style="width:${n.pct.toFixed(0)}%"></i></span>` : `<span class="left">${esc(t("wyFirst"))}</span>`}</span></div>`
+		});
+		rows.push({
+			cls: "here",
+			html: `<div class="row"><span class="stn">${esc(t("wyHere")).replace("\n", "<br>")}</span><span class="tx"><b>${esc(t("wyTotal", {x: hmFmt(m)}))}</b></span></div>${this.side()}`
+		});
+		for (const s of shown) {
+			const read = s.items.find(x => x.k === "chap" || x.k === "ep"),
+				x = read || s.items[0],
+				rest = s.items.filter(y => y !== x),
+				text = `<span class="tx"><b>${esc(this.name(x))}${read && !P.read?.[read.id] ? `<span class="newtag">${esc(t("wyNew"))}</span>` : ""}</b><small>${esc([rest.map(y => this.name(y)).join("、"), s.at >= 60 ? t("wyTotal", {x: s.at % 60 ? hmFmt(s.at) : t("wyHour", {h: s.at / 60})}) : s.at > 1 ? t("wyTotal", {x: hmFmt(s.at)}) : ""].filter(Boolean).join("　"))}</small></span>`;
+			rows.push({
+				cls: read ? "story-row" : "",
+				html: read
+					? `<button type="button" class="row" data-ch="${read.id}">${this.stone(x)}${text}<span class="read">${esc(t("wyRead"))}</span></button>`
+					: `<div class="row">${this.stone(x)}${text}</div>`
+			});
 		}
-		return h;
-	};
-	const desk = on =>
-		`<rect x="60" y="190" width="280" height="14" rx="3" fill="#6b4329"/><rect x="70" y="204" width="10" height="36" fill="#3b2216"/><rect x="320" y="204" width="10" height="36" fill="#3b2216"/>${on ? `<circle cx="200" cy="160" r="52" fill="#ffc46b" opacity=".12"/><circle cx="200" cy="160" r="30" fill="#ffc46b" opacity=".16"/>` : ""}<rect x="165" y="182" width="70" height="8" rx="1" fill="#f3ead8"/>`;
-	const S = {
-		town: sky + st + town(0.9) + light(true),
-		dark: sky + st + town(0) + light(false),
-		tomoru: sky + st + town(0) + light(false) + tom(140, 40, 1.1, "happy"),
-		glow:
-			sky +
-			st +
-			town(0.15) +
-			light(false) +
-			tom(50, 60, 0.8, "happy") +
-			`<text x="230" y="120" font-size="44" font-weight="900" fill="#ffc46b" font-family="Zen Maru Gothic,sans-serif">1分</text>`,
-		shiori: shelves() + `<g transform="translate(200 120)">${shioriSVG()}</g>` + tom(290, 120, 0.6, "happy"),
-		first:
-			shelves() +
-			desk(true) +
-			`<circle cx="200" cy="156" r="6" fill="#ffe2a0"/><circle cx="200" cy="156" r="14" fill="#ffe2a0" opacity=".3"/>` +
-			tom(20, 96, 0.6, "happy")
-	};
-	/* chapters 2–10 */
-	const win = (x, y, w, h, c = "#ffc46b") =>
-		`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="${c}"/><path d="M${x + w / 2} ${y}v${h}M${x} ${y + h / 2}h${w}" stroke="#3a2a44" stroke-width="2"/>`;
-	Object.assign(S, {
-		bell:
-			sky +
-			st +
-			`<rect x="90" y="110" width="220" height="130" fill="#3a2d54"/><path d="M165 110v-50h70v50z" fill="#443562"/><path d="M155 62l45-34 45 34z" fill="#5a4786"/><path d="M185 100q0-26 15-26t15 26z" fill="#e0b050"/><circle cx="200" cy="103" r="4" fill="#8a6a2a"/>${[110, 150, 230, 270].map((x, i) => win(x, 135, 24, 28, i % 2 ? "#ffc46b" : "#1f1836") + win(x, 185, 24, 28, i % 3 ? "#1f1836" : "#ffc46b")).join("")}` +
-			tom(318, 130, 0.5, "happy"),
-		train:
-			sky +
-			st +
-			`<rect x="0" y="196" width="400" height="6" fill="#6a5a80"/><rect x="30" y="112" width="340" height="80" rx="16" fill="#2f4a7a"/><rect x="30" y="170" width="340" height="8" fill="#e0b050"/>${[50, 104, 158, 212, 266, 320].map(x => win(x, 126, 36, 32)).join("")}${[80, 150, 250, 320].map(x => `<circle cx="${x}" cy="196" r="11" fill="#1d1530"/><circle cx="${x}" cy="196" r="4" fill="#8a7aa8"/>`).join("")}`,
-		cafe:
-			sky +
-			`<rect x="50" y="70" width="300" height="150" rx="6" fill="#6b4329"/><path d="M40 78h320l-16 30H56z" fill="#f3e6cf"/>${[56, 122, 188, 254].map(x => `<path d="M${x} 78h34l-3 30h-30z" fill="#b8443a"/>`).join("")}${win(76, 126, 70, 60)}${win(254, 126, 70, 60)}<rect x="172" y="122" width="56" height="98" rx="8" fill="#3b2216"/><circle cx="218" cy="172" r="3" fill="#e0b050"/><path d="M190 60q-6-10 0-18t0-18M206 60q-6-10 0-18t0-18" stroke="#fff" stroke-opacity=".5" stroke-width="3" fill="none"/><path d="M182 62h34v8q0 8-9 8h-16q-9 0-9-8z" fill="#f6eedc"/>`,
-		roof:
-			sky +
-			st +
-			town(0.55) +
-			`<rect x="0" y="196" width="400" height="44" fill="#4a3a30"/><path d="M0 176h400M0 196h400" stroke="#8a7a6a" stroke-width="4"/>${[20, 80, 140, 200, 260, 320, 380].map(x => `<path d="M${x} 176v20" stroke="#8a7a6a" stroke-width="3"/>`).join("")}<path d="M0 60q100 34 200 0t200 0" stroke="#6a5a4a" stroke-width="2" fill="none"/>${[20, 60, 100, 140, 180, 220, 260, 300, 340, 380].map((x, i) => `<circle cx="${x}" cy="${68 + Math.sin(i * 1.5) * 9}" r="5" fill="#ffd27a"/>`).join("")}` +
-			tom(40, 120, 0.5, "happy"),
-		snow:
-			sky +
-			`<path d="M0 190q100-26 200 0t200-6v56H0z" fill="#e8e6f4"/><rect x="120" y="104" width="160" height="92" fill="#4a3a5a"/><path d="M104 108l96-58 96 58z" fill="#f2f0fa"/>${win(146, 128, 44, 40)}${win(210, 128, 44, 40)}${Array.from({length: 46}, (_, i) => `<circle cx="${(i * 83) % 400}" cy="${(i * 47) % 200}" r="${1.4 + (i % 3)}" fill="#fff" opacity="${0.5 + (i % 3) * 0.2}"/>`).join("")}`,
-		obs:
-			sky +
-			st +
-			`<path d="M100 220v-50a100 100 0 0 1 200 0v50z" fill="#d8d2e6"/><path d="M186 76l28 0 10 100h-48z" fill="#1d1530"/><path d="M196 176L262 52l18 10-58 124z" fill="#8a7aa8"/><circle cx="272" cy="55" r="11" fill="#bfe8ff"/><path d="M60 40l34 22 30-30 40 14" stroke="#ffe2a0" stroke-width="1.6" fill="none"/>${[
-				[60, 40],
-				[94, 62],
-				[124, 32],
-				[164, 46]
-			]
-				.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4" fill="#ffe2a0"/>`)
-				.join("")}`,
-		sea:
-			sky +
-			st +
-			`<rect x="0" y="150" width="400" height="90" fill="#1f3a5a"/>${[164, 184, 206].map((y, i) => `<path d="M${-20 + i * 14} ${y}q25-9 50 0t50 0 50 0 50 0 50 0 50 0 50 0 50 0" stroke="#4a7aa0" stroke-width="3" fill="none"/>`).join("")}<rect x="30" y="112" width="130" height="8" fill="#6b4329"/><path d="M44 120v60M146 120v60" stroke="#4a3020" stroke-width="7"/><path d="M24 92h142l-14-24H38z" fill="#5a4786"/><path d="M240 178l34-18 34 18zM274 160v-20l18 20z" fill="#f6f1e4"/>` +
-			`<g transform="translate(54 -10) scale(.9)">${light(false)}</g>`,
-		engawa:
-			`<rect width="400" height="240" fill="#2b2230"/><rect x="0" y="0" width="400" height="150" fill="#f0e6cf"/>${[0, 80, 160, 240, 320].map(x => `<rect x="${x}" y="0" width="80" height="150" fill="none" stroke="#6a4a2e" stroke-width="5"/><path d="M${x} 50h80M${x} 100h80M${x + 40} 0v150" stroke="#6a4a2e" stroke-width="2"/>`).join("")}<rect x="0" y="150" width="400" height="50" fill="#9a6a3e"/><path d="M0 166h400M0 184h400" stroke="#7a5030" stroke-width="2"/><path d="M286 178h46l-7 34h-32z" fill="#b65a44"/><path d="M309 178v-22M309 166q-16-2-16-14 16 0 16 14zM309 162q14-2 14-14-14 0-14 14z" stroke="#3f7a45" stroke-width="3" fill="#6fae5a"/>` +
-			tom(60, 104, 0.6, "sleep"),
-		glowdesk: shelves() + desk(true) + tom(24, 100, 0.55, "happy"),
-		notebook:
-			sky +
-			st +
-			town(0.4) +
-			`<rect x="120" y="70" width="160" height="112" rx="6" fill="#f6eedc"/>${[96, 116, 136, 156].map((y, i) => `<path d="M140 ${y}h${i === 3 ? 70 : 120}" stroke="#b8a888" stroke-width="4"/>`).join("")}` +
-			tom(286, 110, 0.5, "happy"),
-		topoff:
-			sky +
-			st +
-			town(0.5) +
-			`<g transform="translate(-250 -120) scale(1.5)">${light(false)}</g>` +
-			tom(290, 110, 0.6, "happy"),
-		topon:
-			sky +
-			st +
-			town(0.95) +
-			`<g transform="translate(-250 -120) scale(1.5)">${light(true)}</g>` +
-			Array.from(
-				{length: 18},
-				(_, i) =>
-					`<circle cx="${(i * 61) % 400}" cy="${40 + ((i * 37) % 150)}" r="${3 + (i % 3)}" fill="#ffe2a0" opacity=".8"/>`
-			).join("")
-	});
-	return `<svg viewBox="0 0 400 240" role="img" aria-hidden="true">${S[k]}</svg>`;
+		const pos = i => [0, 1, 2, 1][(i + 3) % 4];
+		$("road").innerHTML = rows
+			.map((r, i) => {
+				const a = pos(i),
+					b = pos(i + 1),
+					last = i === rows.length - 1;
+				return `<li class="${r.cls}" style="--i:${a}"${r.quiet ? ' aria-hidden="true"' : ""}>${last && shown.length === done.length ? "" : `<svg class="seg" viewBox="0 0 2 100" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M${a} 0C${a} 45 ${b} 55 ${b} 100"/></svg>`}${r.html}</li>`;
+			})
+			.join("");
+		$("roadMore").hidden = shown.length === done.length;
+		$("roadMore").textContent = t("wyMore", {n: done.length - shown.length});
+	},
+	/* the picture on a stone. The pictures of the story come when its pages are there */
+	stone(x, next) {
+		if (x.k === "place")
+			return `<span class="stn"><img src="${asset(`places/s/${x.id}.webp`)}" width="480" height="300" alt="" decoding="async" data-gone></span>`;
+		if (x.k === "step")
+			return `<span class="stn sky">${next ? WAY.spiritSVG({step: 0, near: true}) : WAY.spiritSVG({step: x.id, near: true, col: x.id >= WAY.COLOUR_FROM ? spriteColor() : WAY.BASE})}</span>`;
+		if (x.k === "look") return `<span class="stn">${ic("person")}</span>`;
+		if (x.k === "stone") return `<span class="stn">${x.id}</span>`;
+		return !next && Story.mod
+			? `<span class="stn sky">${Story.art(x.id)}</span>`
+			: `<span class="stn">${x.k === "chap" ? x.id : ic("book")}</span>`;
+	},
+	/* what does not count hours stands beside the road: the quest book, and clothes that open after a number of sessions or days */
+	side() {
+		const c = Quests.CH.find(c => !P.qb?.[c.id]),
+			ended = Quests.CH.filter(c => P.qb?.[c.id]).length,
+			s = sideSkin();
+		if (!sessions.length || (!c && !s)) return "";
+		return `<div class="side">${c ? `<button type="button" data-side="quest">${ic("quest")}<span>${esc(t("wyQuest", {n: c.id, x: t(c.name), d: c.qs.filter(q => Quests.done(q)).length, g: c.qs.length}))}${ended ? `<br>${esc(t("wyQuestD", {n: ended}))}` : ""}</span><span class="go">${esc(t("wySee"))}</span></button>` : ""}${s ? `<p>${ic("person")}<span>${esc(t("wySkin", {x: s.name, left: s.left}))}</span></p>` : ""}</div>`;
+	}
 };
-const CHAPTERS = [
-	[1, "c1"],
-	[180, "c2"],
-	[480, "c3"],
-	[900, "c4"],
-	[1500, "c5"],
-	[2400, "c6"],
-	[3600, "c7"],
-	[5100, "c8"],
-	[7200, "c9"],
-	[9600, "c10"]
-];
-const BOOK = {
-	1: [
-		["town", "b1"],
-		["dark", "b2"],
-		["tomoru", "b3"],
-		["glow", "b4"],
-		["shiori", "b5"],
-		["first", "b6"]
-	],
-	2: [
-		[
-			"bell",
-			"夜の校舎に、鐘の音がしません。放課後の教室は、チョークのにおいだけを残して、しんとしていました。"
-		],
-		["bell", "「この学校の鐘はね、だれかが『わかった！』と思った瞬間に鳴るんだ」と、ともるが言いました。"],
-		[
-			"glowdesk",
-			"あなたは一番うしろの席で、昨日まちがえた問題をもう一度ひらきます。3分、5分。鉛筆の音だけが続きました。"
-		],
-		[
-			"glowdesk",
-			"ふいに、線と線がつながります。むずかしいままなのに、どこから手をつければいいかが見えたのです。"
-		],
-		[
-			"bell",
-			"からん。小さな鐘が、ひとつ鳴りました。黒板のすみに、だれかの字で『おかえり』と書いてありました。（第2章 おわり）"
-		]
-	],
-	3: [
-		[
-			"train",
-			"ほしぞら号は、終点を決めていない列車です。乗る人が、行きたい場所を思いうかべると走りだします。"
-		],
-		[
-			"train",
-			"けれど今夜は動きません。車掌の古い切符ばさみが、しょんぼりと言いました。「みんな、行き先を書かなくなってね」"
-		],
-		[
-			"notebook",
-			"あなたは切符のうらに、小さな字で書きます。第一志望でも、明日の小テストでもいい。書けたのは、たった一行でした。"
-		],
-		["train", "がたん、と床がゆれました。窓の外を、町の灯りがゆっくり流れはじめます。"],
-		[
-			"train",
-			"「遠い駅ほど、今夜のひと駅が大事なんだよ」。ともるの光が、切符の上であたたかくゆれました。（第3章 おわり）"
-		]
-	],
-	4: [
-		[
-			"cafe",
-			"カフェ・よあけの看板は、朝いちばんの客が来るまで灯りません。でも、その朝がずっと来ていませんでした。"
-		],
-		[
-			"cafe",
-			"カウンターには、半分だけ解かれた問題集。「続きはまた今度」と書かれたまま、ほこりをかぶっています。"
-		],
-		["glowdesk", "あなたは自分の『また今度』をひとつ思い出して、ここで片づけることにしました。"],
-		["cafe", "終わったとき、ポットがひとりでに鳴きました。湯気は、しおりの形にのぼっていきます。"],
-		[
-			"cafe",
-			"「『今度』を『今日』にした人には、一杯おごるきまりなの」。栞がそっと笑いました。（第4章 おわり）"
-		]
-	],
-	5: [
-		[
-			"roof",
-			"屋上テラスから見ると、町のまだ暗い窓がよくわかります。ひとつひとつが、だれかの休んでいる席です。"
-		],
-		[
-			"roof",
-			"「休むのと、あきらめるのは、ちがう灯りなんだ」。ともるは、消えた窓の数だけ小さくうなずきました。"
-		],
-		["roof", "あなたはとなりの席の人と、ことばはかわさずに、同じ時間だけ勉強する約束をしました。"],
-		["notebook", "25分。先に顔を上げたほうが、机を2回、そっとたたく。それだけの合図です。"],
-		[
-			"roof",
-			"またたき返す光が、ひとつ、またひとつ。その夜、屋上から見える窓が七つふえました。（第5章 おわり）"
-		]
-	],
-	6: [
-		["snow", "町に雪がふりました。音まで白くなって、いつもより時間がゆっくり進みます。"],
-		["snow", "書斎のあるじは、ふるえる古い万年筆でした。「寒い日は、はじめの一文字が出ないのです」"],
-		["glowdesk", "あなたも今日は気がのりません。だから『1分だけ』と決めて、ノートをひらきました。"],
-		["glowdesk", "1分が過ぎても、手は止まりませんでした。はじめてしまえば、体のほうが覚えているのです。"],
-		[
-			"snow",
-			"万年筆のインクがとけて、一行めが書かれます。『雪の日に来た人の灯りは、春まで消えない』。（第6章 おわり）"
-		]
-	],
-	7: [
-		[
-			"obs",
-			"天文台の望遠鏡は、星ではなく、過ぎた日を見るためのものでした。のぞくと、最初の夜のあなたが見えます。"
-		],
-		["obs", "まだ席の場所もわからず、5分で立ち上がったあなた。でも、その5分はちゃんと光っていました。"],
-		[
-			"obs",
-			"「星の明るさは、見くらべるものじゃない。昨日の自分からの距離で測るの」と、星図の付喪神が言います。"
-		],
-		["glowdesk", "あなたは先月解けなかった問題を、もう一度。今度は、半分まで進めました。"],
-		["obs", "半分。それは星図に、あたらしい点をひとつ打つのに十分でした。（第7章 おわり）"]
-	],
-	8: [
-		["sea", "海辺の駅には、遅れて着いた手紙がたまっています。どれも、未来の自分にあてたものです。"],
-		["sea", "一通だけ、あなたの字がありました。書いたおぼえのない、でも、たしかに自分の字です。"],
-		["notebook", "『うまくいかない日のわたしへ。やめなくてよかったと、こちらでは思っています』"],
-		["sea", "波の音を聞きながら、あなたは返事を書きました。今日やったことを、三つだけ。"],
-		[
-			"sea",
-			"手紙は紙の舟になって、灯台のほうへ流れていきます。暗い塔の下が、ほんの少し明るくなりました。（第8章 おわり）"
-		]
-	],
-	9: [
-		[
-			"engawa",
-			"和の自習室の縁側で、ともるが眠そうにしています。「むかしね、ここで春を待っていた子がいたんだ」"
-		],
-		["engawa", "その子は毎晩、結果のことばかり考えて、となりの鉢が芽を出したことに気づきませんでした。"],
-		[
-			"glowdesk",
-			"あなたは今夜、結果ではなく、今日ひらいたページの数を数えてみます。思ったより、たくさんありました。"
-		],
-		["engawa", "鉢の土が、ことりと動きました。芽は、見ていないあいだにも育っていたのです。"],
-		[
-			"engawa",
-			"「ぼくが照らしていたのは、答えじゃなくて、その子の手もとだったんだ」。ともるの目に、やさしい火がともりました。（第9章 おわり）"
-		]
-	],
-	10: [
-		["dark", "大灯台の階段は、あなたが勉強してきた分だけありました。一段ずつに、日付がきざまれています。"],
-		["notebook", "休んだ日は、踊り場になっていました。休んだ分だけ、広くて、すわりやすい踊り場です。"],
-		[
-			"topoff",
-			"てっぺんの灯りは、火ではありませんでした。町じゅうの机から集まる、小さな光の寄せ集めだったのです。"
-		],
-		[
-			"topon",
-			"あなたが灯台の灯りに手をかざすと、灯り精がとびこみました。ひとつ、またひとつ、遠くの窓がこたえます。"
-		],
-		[
-			"town",
-			"灯台が、ともりました。「おめでとう。でもね」と、ともるが笑います。「明日もだれかが、この光を見て席につくよ。また来てね」（おわり）"
-		]
-	]
+const openLooks = () => {
+	const st = Day.looks();
+	return Object.keys(AVM.PRESETS).filter(k => AVM.skinStatus(k, st).open);
 };
+/* saved data from before the road: what is open already is not news. The chapters that wait there are marked on the road, without a dot in the menu */
+if (!P.lookOn || !Number.isFinite(P.stSeen)) {
+	P.lookOn ||= openLooks();
+	if (!Number.isFinite(P.stSeen)) P.stSeen = totalMin();
+	saveP();
+}
 /* the first chapter is the present for the first session. It never stands on the reward card itself: it is offered once that card is closed, and until it was answered; later it waits under 物語 */
 Object.assign(I18N.ja, {
-	chFirst: "はじめての集中のあとに読めます",
 	s1T: "物語の第1章がひらきました",
 	s1P: "はじめての集中のごほうびです。「{c}」を、いま読みますか？",
 	s1Go: "読む",
@@ -30077,8 +30401,13 @@ const Ch1 = {
 		const c = $("bcard");
 		c.className = "bcard mid ch1";
 		c.dataset.k = "";
-		c.innerHTML = `<button type="button" class="x" aria-label="閉じる">✕</button><div class="ch1art">${sceneSVG("tomoru")}</div><h3>${esc(t("s1T"))}</h3><p>${esc(t("s1P", {c: t("c1")}))}</p><div class="acts"><button type="button" class="btn" data-w="read">${esc(t("s1Go"))}</button><button type="button" class="btn" data-w="later">${esc(t("s1No"))}</button></div>`;
+		c.innerHTML = `<button type="button" class="x" aria-label="閉じる">✕</button><div class="ch1art"></div><h3>${esc(t("s1T"))}</h3><p>${esc(t("s1P", {c: WAY.TITLE[1]}))}</p><div class="acts"><button type="button" class="btn" data-w="read">${esc(t("s1Go"))}</button><button type="button" class="btn" data-w="later">${esc(t("s1No"))}</button></div>`;
 		c.hidden = false;
+		const art = c.querySelector(".ch1art");
+		Story.load().then(
+			T => (art.innerHTML = T.draw(T.BOOK[1][2][0], storyMe)),
+			() => art.remove()
+		);
 		const shut = () => {
 			this.done();
 			closeCard();
@@ -30098,15 +30427,24 @@ const Ch1 = {
 		if ($("bcard").classList.contains("ch1")) $("bcard").hidden = true;
 	}
 };
+/* ---- the reader: the whole screen, a tap goes on, a picture of its own on every page ---- */
 let bookCh = 1,
 	bookPg = 0;
-function openBook(ch) {
+async function openBook(ch) {
+	try {
+		await Story.load();
+	} catch (e) {
+		msg("bkOff");
+		return;
+	}
+	if (!Story.mod.BOOK[ch] || $("book").open) return;
 	bookCh = ch;
 	bookPg = 0;
 	drawBook();
 	P.read = P.read || {};
 	P.read[ch] = 1;
 	saveP();
+	updateMenu();
 	try {
 		$("book").showModal();
 	} catch (e) {
@@ -30114,59 +30452,93 @@ function openBook(ch) {
 	}
 }
 function drawBook() {
-	const pages = BOOK[bookCh] || [];
-	const [k, txt] = pages[bookPg] || [];
-	$("bookArt").innerHTML = sceneSVG(k);
-	$("bookTxt").textContent =
-		t(txt) + (bookPg === pages.length - 1 && !sessions.length ? "\n" + t("b6b") : "");
-	$("bookNo").textContent = `${t("chNo", {n: bookCh})}　${t("c" + bookCh)}　${bookPg + 1}/${pages.length}`;
-	$("bookPrev").disabled = bookPg === 0;
-	$("bookNext").textContent = bookPg === pages.length - 1 ? t("bookEnd") : t("bookNext");
+	const pages = Story.mod.BOOK[bookCh],
+		[art, txt] = pages[bookPg],
+		last = bookPg === pages.length - 1;
+	$("bookArt").innerHTML = Story.mod.draw(art, storyMe);
+	$("bookTxt").textContent = txt;
+	$("bookTxt").scrollTop = 0;
+	$("bookNo").textContent = Road.name({k: +bookCh ? "chap" : "ep", id: bookCh});
+	$("bookDots").innerHTML =
+		pages.length > 1 ? pages.map((_, i) => `<i${i === bookPg ? ' class="on"' : ""}></i>`).join("") : "";
+	$("bookPrev").style.visibility = bookPg ? "" : "hidden";
+	$("bookNext").textContent = t(last ? "bookEnd" : "bookNext");
 }
-$("bookPrev").onclick = () => {
-	if (bookPg > 0) {
-		bookPg--;
-		drawBook();
-	}
-};
-$("bookNext").onclick = () => {
-	const n = (BOOK[bookCh] || []).length;
-	if (bookPg < n - 1) {
-		bookPg++;
-		drawBook();
-	} else {
-		$("book").close?.();
-		renderStory();
-	}
-};
+function turnPage(d) {
+	const n = Story.mod.BOOK[bookCh].length,
+		to = bookPg + d;
+	if (to < 0 || to >= n) return false;
+	bookPg = to;
+	drawBook();
+	return true;
+}
+$("bookPrev").onclick = () => turnPage(-1);
+$("bookNext").onclick = () => turnPage(1) || $("book").close();
+$("bookX").onclick = () => $("book").close();
+/* a tap on the picture or the words goes on; the last page stays until it is closed */
+$("bookArt").onclick = $("bookTxt").onclick = () => turnPage(1);
 $("book").addEventListener("keydown", e => {
-	if (e.key === "ArrowRight") $("bookNext").click();
-	if (e.key === "ArrowLeft") $("bookPrev").click();
+	if (e.key === "ArrowRight") turnPage(1);
+	if (e.key === "ArrowLeft") turnPage(-1);
 });
-const hm = m => (m >= 60 ? t("hmH", {h: Math.floor(m / 60), m: m % 60}) : t("hmM", {m}));
+$("book").addEventListener("close", () => {
+	if (curView === "story") Road.draw();
+});
 function renderStory() {
 	const m = totalMin(),
-		st = stageOf(m),
-		nx = STAGES[st + 1];
-	$("sprite").innerHTML = m > 0 ? spriteSVG(st, spriteColor()) : spriteSVG(0, SLEEP);
+		g = WAY.growOf(m),
+		mood = spiritMood(),
+		v = Day.now();
+	$("sprite").innerHTML =
+		`<svg class="rg" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="96"/>${m > 0 && g.pct > 0 ? `<circle class="on" cx="100" cy="100" r="96" pathLength="100" stroke-dasharray="${g.pct.toFixed(1)} 100"/>` : ""}</svg><span class="sky">${mySpirit({mood, near: true, still: false})}</span>`;
 	$("spriteName").textContent =
-		m > 0 ? (P.spName ? P.spName + "（" + t(STAGES[st][1]) + "）" : t(STAGES[st][1])) : t("stNone");
+		m > 0 ? (P.spName ? P.spName + "（" + t("spS" + g.n) + "）" : t("spS" + g.n)) : t("spNone");
 	$("spriteEdit").hidden = m <= 0;
 	$("spriteEdit").open = false;
 	$("spriteIn").value = P.spName || "";
+	/* the way to the next form as a number only when it is near: far numbers do not help anybody */
 	$("spriteSub").textContent =
-		m === 0 ? t("stBorn") : nx ? t("stNext", {name: t(nx[1]), left: hm(nx[0] - m)}) : t("stMax");
-	$("spriteBar").style.width =
-		(nx ? Math.min(100, ((m - STAGES[st][0]) / (nx[0] - STAGES[st][0])) * 100) : 100) + "%";
-	$("spriteCat").textContent = st >= 3 ? t("stCol", {c: t(CATS[domCat()][0])}) : t("stColLater");
-	const next = CHAPTERS.findIndex(([need]) => m < need);
-	$("chapters").innerHTML = CHAPTERS.map(([need, key], i) => {
-		const n = i + 1,
-			open = m >= need || !!P.read?.[n],
-			has = !!BOOK[n];
-		return `<li class="${open ? "" : "lock"}"><span class="cn">${esc(t("chNo", {n}))}</span><span class="ct">${esc(open ? t(key) : t("chLocked"))}<small>${esc(open ? (has ? (P.read?.[n] ? t("chRead") : t("chNew")) : t("chSoon")) : i === next ? (i ? t("chLeft", {left: hm(need - m)}) : t("chFirst")) : t("farOff"))}</small>${i === next ? `<span class="ubar"><i style="width:${Math.round((100 * (m - (CHAPTERS[i - 1]?.[0] || 0))) / (need - (CHAPTERS[i - 1]?.[0] || 0)))}%"></i></span>` : ""}</span>${open && has ? `<button type="button" class="btn" data-ch="${n}">${esc(t("chOpen"))}</button>` : ""}</li>`;
-	}).join("");
+		m === 0
+			? t("spBorn")
+			: !g.left
+				? t("spMax")
+				: g.left <= 600
+					? t("spNext", {x: hmFmt(g.left)})
+					: t("spSlow");
+	$("spriteDay").hidden = m === 0;
+	$("spriteDay").textContent = t(
+		mood === "bright"
+			? "spBright"
+			: v.min
+				? "spToday"
+				: mood === "awake"
+					? "spAwake"
+					: Day.week().met
+						? "spFree"
+						: "spNight",
+		{x: hmFmt(v.min)}
+	);
+	$("spriteCat").textContent =
+		g.n >= WAY.COLOUR_FROM ? t("spCol", {c: t(CATS[domCat()]?.[0] || CATS.other[0])}) : t("spColLater");
+	Road.full = false;
+	Road.draw();
+	if (m > (P.stSeen || 0)) {
+		P.stSeen = m;
+		saveP();
+		updateMenu();
+	}
+	if (!Story.mod)
+		Story.load().then(
+			() => curView === "story" && Road.draw(),
+			() => {}
+		);
 }
+$("sprite").onclick = () => {
+	const b = $("sprite");
+	b.classList.remove("hop");
+	void b.offsetWidth;
+	b.classList.add("hop");
+};
 Object.assign(I18N.ja, {spEdit: "名前をかえる", spOk: "決める"});
 /* the name of the character stays on this device. Words of despair are not kept as a name: the numbers to call open instead */
 const nameSprite = el => {
@@ -30179,9 +30551,14 @@ $("spriteForm").onsubmit = e => {
 	e.preventDefault();
 	if (nameSprite($("spriteIn"))) renderStory();
 };
-$("chapters").onclick = e => {
-	const b = e.target.closest("button[data-ch]");
-	if (b) openBook(+b.dataset.ch);
+$("road").onclick = e => {
+	const b = e.target.closest("[data-ch]");
+	if (b) return openBook(+b.dataset.ch || b.dataset.ch);
+	if (e.target.closest("[data-side=quest]")) Quests.open();
+};
+$("roadMore").onclick = () => {
+	Road.full = true;
+	Road.draw();
 };
 /* Tomoru speaks: mirror of the message line, with a quiet default */
 const tomoruIdle = () =>
@@ -31047,7 +31424,7 @@ const Hello = {
 		saveP();
 		c.className = "bcard mid hello";
 		c.dataset.k = "";
-		c.innerHTML = `<button type="button" class="x" aria-label="閉じる">✕</button><div class="hetop">${sessions.length ? spirit() : ""}<h3>${phrases(t("heT", {n: P.nick}))}</h3></div>${
+		c.innerHTML = `<button type="button" class="x" aria-label="閉じる">✕</button><div class="hetop">${sessions.length ? spirit("awake") : ""}<h3>${phrases(t("heT", {n: P.nick}))}</h3></div>${
 			away
 				? `<p class="hesay">${esc(t(sessions.length ? "heAway" : "heNew"))}</p>`
 				: `${r.yesterday ? `<p class="hesay">${esc(t("heYest", {x: hmFmt(r.yesterday)}))}</p>` : ""}<div class="heweek"><b>${esc(r.n ? t("dyWeekN", {n: weekN(r)}) : t("dyWeek") + "：" + t("dyFresh"))}</b>${weekDots(r)}</div>${todo ? `<p class="hesay">${esc(t("heTodo", {x: todo.t}))}</p>` : ""}`

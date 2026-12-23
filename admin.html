@@ -15,41 +15,239 @@
    COLOUR plum night, lantern orange for "opened that day", green for success
    TYPE Zen Maru Gothic
    LAYOUT pass form, KPI row, chart, tester table, feedback list */
-:root{color-scheme:dark;--bg:#1d1530;--card:#281e3c;--line:rgba(244,236,255,.1);--ink:#f4ecff;--soft:#b8acc9;--lamp:#ff8a3d;--lamp2:#ffc46b;--green:#7fd28f}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Maru Gothic",system-ui,sans-serif}
-main{max-width:1100px;margin:0 auto;padding:20px max(3vw,14px) 40px}
-h1{font-size:clamp(24px,4vw,34px);margin:0 0 4px;line-height:1.2}
-h2{font-size:17px;margin:0 0 8px}
-.sub{color:var(--soft);font-size:14px;margin:0 0 16px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin-bottom:12px}
-form{display:flex;gap:8px;flex-wrap:wrap}
-input{flex:1 1 220px;min-height:44px;font:inherit;font-size:16px;color:inherit;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
-button{min-height:44px;border-radius:999px;border:1px solid var(--lamp);background:var(--lamp);color:#2a1206;font:inherit;font-weight:700;padding:0 22px;cursor:pointer}
-button.ghost{background:none;color:var(--ink);border-color:var(--line)}
-:is(button,input):focus-visible{outline:2px solid var(--lamp2);outline-offset:2px}
-.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:12px}
-@media(max-width:700px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.kpis .card{margin:0}.k{color:var(--soft);font-size:13px;margin:0}.v{font-size:clamp(28px,5vw,40px);font-weight:900;line-height:1.1;margin:4px 0 0;white-space:nowrap}.v small{font-size:15px;color:var(--soft);font-weight:500;margin-inline-start:4px}
-.goal .v{color:var(--green)}
-.chart{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;align-items:end;height:160px;margin-top:8px}
-.chart div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:12px;color:var(--soft)}
-.chart i{display:block;width:100%;background:var(--lamp);border-radius:4px 4px 0 0;min-height:2px}
-.chart b{font-size:12px;color:var(--ink);font-weight:700}
-.scroll{overflow-x:auto}
-table{width:100%;border-collapse:collapse;font-size:14px}
-th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
-th{color:var(--soft);font-weight:700;font-size:13px}
-td.n,th.n{text-align:right}
-.dots{display:flex;gap:2px}.dots i{width:9px;height:9px;border-radius:2px;background:rgba(255,255,255,.08)}.dots i.on{background:var(--lamp)}.dots i.fut{background:transparent;border:1px dashed rgba(255,255,255,.12)}
-.ok{color:var(--green);font-weight:700}
-.fb{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.fb li{background:rgba(255,255,255,.04);border-radius:12px;padding:10px 12px}
-.fb .m{font-size:13px;color:var(--soft)}
-.fb p{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
-.fb .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.fb .acts button{padding:0 16px;font-size:14px}.fb li.done{opacity:.65}
-.err{color:var(--lamp2);font-size:14px;min-height:1.4em;margin:8px 0 0}
-.note{color:var(--soft);font-size:13px}
+:root{
+	color-scheme:dark;
+	--bg:#1d1530;
+	--card:#281e3c;
+	--line:rgba(244,236,255,.1);
+	--ink:#f4ecff;
+	--soft:#b8acc9;
+	--lamp:#ff8a3d;
+	--lamp2:#ffc46b;
+	--green:#7fd28f}
+*{
+	box-sizing:border-box;
+	min-width:0
+}
+body{
+	margin:0;
+	background:var(--bg);
+	color:var(--ink);
+	font:16px/1.6 "Zen Maru Gothic",system-ui,sans-serif
+}
+main{
+	max-width:1100px;
+	margin:0 auto;
+	padding:20px max(3vw,14px) 40px
+}
+h1{
+	font-size:clamp(24px,4vw,34px);
+	margin:0 0 4px;
+	line-height:1.2
+}
+h2{
+	font-size:17px;
+	margin:0 0 8px
+}
+.sub{
+	color:var(--soft);
+	font-size:14px;
+	margin:0 0 16px
+}
+.card{
+	background:var(--card);
+	border:1px solid var(--line);
+	border-radius:18px;
+	padding:16px 18px;
+	margin-bottom:12px
+}
+form{
+	display:flex;
+	gap:8px;
+	flex-wrap:wrap
+}
+input{
+	flex:1 1 220px;
+	min-height:44px;
+	font:inherit;
+	font-size:16px;
+	color:inherit;
+	background:rgba(0,0,0,.25);
+	border:1px solid var(--line);
+	border-radius:12px;
+	padding:8px 12px
+}
+button{
+	min-height:44px;
+	border-radius:999px;
+	border:1px solid var(--lamp);
+	background:var(--lamp);
+	color:#2a1206;
+	font:inherit;
+	font-weight:700;
+	padding:0 22px;
+	cursor:pointer
+}
+button.ghost{
+	background:none;
+	color:var(--ink);
+	border-color:var(--line)
+}
+:is(button,input):focus-visible{
+	outline:2px solid var(--lamp2);
+	outline-offset:2px
+}
+.kpis{
+	display:grid;
+	grid-template-columns:repeat(4,minmax(0,1fr));
+	gap:12px;
+	margin-bottom:12px
+}
+@media(max-width:700px){
+	.kpis{
+		grid-template-columns:repeat(2,minmax(0,1fr))
+	}
+}
+.kpis .card{
+	margin:0
+}
+.k{
+	color:var(--soft);
+	font-size:13px;
+	margin:0
+}
+.v{
+	font-size:clamp(28px,5vw,40px);
+	font-weight:900;
+	line-height:1.1;
+	margin:4px 0 0;
+	white-space:nowrap
+}
+.v small{
+	font-size:15px;
+	color:var(--soft);
+	font-weight:500;
+	margin-inline-start:4px
+}
+.goal .v{
+	color:var(--green)
+}
+.chart{
+	display:grid;
+	grid-template-columns:repeat(14,minmax(0,1fr));
+	gap:4px;
+	align-items:end;
+	height:160px;
+	margin-top:8px
+}
+.chart div{
+	display:flex;
+	flex-direction:column;
+	justify-content:flex-end;
+	align-items:center;
+	height:100%;
+	font-size:12px;
+	color:var(--soft)
+}
+.chart i{
+	display:block;
+	width:100%;
+	background:var(--lamp);
+	border-radius:4px 4px 0 0;
+	min-height:2px
+}
+.chart b{
+	font-size:12px;
+	color:var(--ink);
+	font-weight:700
+}
+.scroll{
+	overflow-x:auto
+}
+table{
+	width:100%;
+	border-collapse:collapse;
+	font-size:14px
+}
+th,td{
+	padding:7px 6px;
+	border-bottom:1px solid var(--line);
+	text-align:left;
+	white-space:nowrap
+}
+th{
+	color:var(--soft);
+	font-weight:700;
+	font-size:13px
+}
+td.n,th.n{
+	text-align:right
+}
+.dots{
+	display:flex;
+	gap:2px
+}
+.dots i{
+	width:9px;
+	height:9px;
+	border-radius:2px;
+	background:rgba(255,255,255,.08)
+}
+.dots i.on{
+	background:var(--lamp)
+}
+.dots i.fut{
+	background:transparent;
+	border:1px dashed rgba(255,255,255,.12)
+}
+.ok{
+	color:var(--green);
+	font-weight:700
+}
+.fb{
+	list-style:none;
+	margin:0;
+	padding:0;
+	display:grid;
+	gap:8px
+}
+.fb li{
+	background:rgba(255,255,255,.04);
+	border-radius:12px;
+	padding:10px 12px
+}
+.fb .m{
+	font-size:13px;
+	color:var(--soft)
+}
+.fb p{
+	margin:4px 0 0;
+	white-space:pre-wrap;
+	overflow-wrap:anywhere
+}
+.fb .acts{
+	display:flex;
+	flex-wrap:wrap;
+	gap:8px;
+	margin-top:8px
+}
+.fb .acts button{
+	padding:0 16px;
+	font-size:14px
+}
+.fb li.done{
+	opacity:.65
+}
+.err{
+	color:var(--lamp2);
+	font-size:14px;
+	min-height:1.4em;
+	margin:8px 0 0
+}
+.note{
+	color:var(--soft);
+	font-size:13px
+}
 </style>
 </head>
 <body>
@@ -77,75 +275,235 @@ td.n,th.n{text-align:right}
 </main>
 <script>
 {
-const $=id=>document.getElementById(id);
-const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const C=window.FOCUSFAMILY_CONFIG||window.TOMOSHIBI_CONFIG||{};
-let pass="",tok="";try{tok=sessionStorage.getItem("ff-admin-tok")||"";pass=sessionStorage.getItem("tmsb-admin")||""}catch(e){}
-const post=(fn,a,key)=>fetch(C.supabaseUrl+"/rest/v1/rpc/"+fn,{method:"POST",headers:{apikey:C.supabaseKey,Authorization:"Bearer "+C.supabaseKey,"Content-Type":"application/json"},body:JSON.stringify({p_pass:key,...a})}).catch(()=>null);
-const json=async r=>r&&r.ok?r.json():null;
-const bad=d=>d==="bad_pass"||!!(d&&d.error==="bad_pass");
-const pause=()=>new Promise(r=>setTimeout(r,150+Math.random()*150));
-const keep=(k,v)=>{try{v?sessionStorage.setItem(k,v):sessionStorage.removeItem(k)}catch(e){}};
-/* schema11.sql: after wrong guesses (by anyone) the server looks at one guess every 3 seconds and answers {retry:true} to the rest.
+	const $ = id => document.getElementById(id);
+	const esc = s =>
+		String(s ?? "").replace(
+			/[&<>"']/g,
+			c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"})[c]
+		);
+	const C = window.FOCUSFAMILY_CONFIG || window.TOMOSHIBI_CONFIG || {};
+	let pass = "",
+		tok = "";
+	try {
+		tok = sessionStorage.getItem("ff-admin-tok") || "";
+		pass = sessionStorage.getItem("tmsb-admin") || "";
+	} catch (e) {}
+	const post = (fn, a, key) =>
+		fetch(C.supabaseUrl + "/rest/v1/rpc/" + fn, {
+			method: "POST",
+			headers: {
+				apikey: C.supabaseKey,
+				Authorization: "Bearer " + C.supabaseKey,
+				"Content-Type": "application/json"
+			},
+			body: JSON.stringify({p_pass: key, ...a})
+		}).catch(() => null);
+	const json = async r => (r && r.ok ? r.json() : null);
+	const bad = d => d === "bad_pass" || !!(d && d.error === "bad_pass");
+	const pause = () => new Promise(r => setTimeout(r, 150 + Math.random() * 150));
+	const keep = (k, v) => {
+		try {
+			v ? sessionStorage.setItem(k, v) : sessionStorage.removeItem(k);
+		} catch (e) {}
+	};
+	/* schema11.sql: after wrong guesses (by anyone) the server looks at one guess every 3 seconds and answers {retry:true} to the rest.
    It never locks, so asking again gets in: signIn keeps asking for up to about a minute instead of showing "wrong".
    A right pass phrase also returns a 12-hour pass ("session"); every later call uses that pass and is not slowed down by other people's guesses.
    Before schema11.sql is run there is no "session" and no {retry:true}: the page then works with the pass phrase as it always did. */
-const TRIES=240;let busy=false;
-async function signIn(say){
-  for(let i=0;i<TRIES;i++){
-    const r=await post("admin_stats",{},pass);if(!r||!r.ok)return {http:r?r.status:"通信エラー"};
-    const d=await r.json();
-    if(d.error&&d.retry){if(say)say();await pause();continue}
-    if(!d.error&&d.session){tok=d.session;keep("ff-admin-tok",tok);keep("tmsb-admin","")}
-    else if(!d.error)keep("tmsb-admin",pass);
-    return {d}}
-  return {d:{error:"bad_pass",retry:true}}}
-async function load(){
-  if(busy)return;busy=true;$("err").textContent="";
-  try{
-    let d=null,ended=false;
-    if(tok){const r=await post("admin_stats",{},tok);
-      if(!r||!r.ok){$("err").textContent="読み込めませんでした（"+(r?r.status:"通信エラー")+"）。少し待ってから「更新」を押してください。";return}
-      d=await r.json();if(d.error){d=null;tok="";keep("ff-admin-tok","");ended=true}}
-    if(!d){
-      if(!pass){$("out").hidden=true;$("login").hidden=false;if(ended)$("err").textContent="時間がたったので、もう一度合言葉を入れてください。";return}
-      const s=await signIn(()=>{$("err").textContent="確かめています…（まちがいが続いたあとは、少し時間がかかります）"});
-      if(!s.d){$("err").textContent="読み込めませんでした（"+s.http+"）。schema2.sql を実行済みか確認してください。";return}
-      d=s.d;
-      if(d.error){$("err").textContent=d.retry?"いまは確かめられませんでした。少し待ってから、もう一度「開く」を押してください。":"合言葉が違います。";$("out").hidden=true;$("login").hidden=false;return}}
-    $("err").textContent="";$("login").hidden=true;$("out").hidden=false;render(d);reports();
-  }finally{busy=false}
-}
-/* chat reports (schema9.sql): same pass phrase, nothing comes back without it */
-const STAMPS={s1:"がんばろう！",s2:"おつかれさま",s3:"いっしょにがんばろう",s4:"休けいしよう",s5:"ファイト！",s6:"ありがとう",s7:"おはよう",s8:"おやすみ"};
-/* with the 12-hour pass these are never slowed down. If the pass has run out and the pass phrase is still in this tab, sign in again and repeat once. */
-const rpc=async(fn,a)=>{let d=await json(await post(fn,a,tok||pass));
-  if(tok&&bad(d)){tok="";keep("ff-admin-tok","");if(pass){await signIn();if(tok)d=await json(await post(fn,a,tok))}}
-  return d};
-async function reports(){const d=await rpc("admin_reports"),el=$("reps");
-  if(!d){el.innerHTML=`<li class="note">通報を読み込めませんでした。schema9.sql を実行済みか確認してください。</li>`;return}
-  if(d.error){el.innerHTML=`<li class="note">いまは通報を読み込めませんでした。少し待ってから「更新」を押してください。</li>`;return}
-  el.innerHTML=(d.reports||[]).map(r=>`<li class="${r.reviewed?"done":""}"><div class="m">${esc(new Date(r.created_at).toLocaleString("ja-JP"))}・${esc(r.room_id)}・${esc(r.name||"名前なし")} @${esc(r.handle)}・通報${r.n}件・${r.hidden?"非表示":"表示中"}${r.reviewed?"・確認ずみ":""}${r.banned?"・チャット停止中":""}</div><p>${esc(r.kind==="stamp"?"［スタンプ］"+(STAMPS[r.body]||r.body):r.body)}</p>
-    <div class="acts"><button type="button" class="ghost" data-act="hide" data-id="${r.id}">消す</button><button type="button" class="ghost" data-act="keep" data-id="${r.id}">問題なし</button>${r.banned?`<button type="button" class="ghost" data-act="unban" data-id="${r.id}">停止をやめる</button>`:`<button type="button" class="ghost" data-act="ban" data-id="${r.id}">7日停止</button>`}</div></li>`).join("")||`<li class="note">通報はありません。</li>`}
-$("reps").onclick=async e=>{const b=e.target.closest("[data-act]");if(!b)return;if(b.dataset.act==="ban"&&!confirm("この人のチャットを7日間止めますか？"))return;b.disabled=true;
-  const r=await rpc("admin_moderate",{p_id:+b.dataset.id,p_act:b.dataset.act});if(r!=="ok")alert("変更できませんでした");reports()};
-function render(d){
-  $("k1").innerHTML=`${d.streak14}<small>人</small>`;$("k2").innerHTML=`${d.on_track}<small>人</small>`;$("k3").innerHTML=`${d.active_today}<small>人</small>`;$("k4").innerHTML=`${d.testers}<small>/ ${d.users}人</small>`;
-  const days=[...Array(14)].map((_,i)=>{const x=new Date(Date.now()+9*36e5);x.setUTCDate(x.getUTCDate()-13+i);return x.toISOString().slice(0,10)});
-  const by=Object.fromEntries((d.daily||[]).map(x=>[x.d,x])),mx=Math.max(1,...days.map(k=>by[k]?.users||0));
-  $("chart").innerHTML=days.map(k=>{const u=by[k]?.users||0;return `<div title="${esc(k)}：${u}人・${by[k]?.minutes||0}分"><b>${u}</b><i style="height:${(u/mx*80).toFixed(0)}%"></i>${esc(+k.slice(8))}</div>`}).join("");
-  const today=days[13];
-  $("people").innerHTML=`<thead><tr><th>番号</th><th>名前</th><th>開始日</th><th>14日間</th><th class="n">開いた日</th><th class="n">合計</th><th class="n">今日</th><th>最後</th></tr></thead><tbody>`+
-   (d.people||[]).map(p=>{const start=new Date(p.first_day+"T00:00:00Z");const dots=[...Array(14)].map((_,i)=>{const x=new Date(start);x.setUTCDate(x.getUTCDate()+i);const k=x.toISOString().slice(0,10);return `<i class="${k>today?"fut":""}"></i>`});
-     return `<tr><td>${esc(p.tester||"—")}</td><td>${esc(p.name||p.id)}</td><td>${esc(p.first_day.slice(5))}</td><td><span class="dots">${dots.join("")}</span></td><td class="n ${p.d14>=14?"ok":""}">${p.d14} / ${p.days_since}</td><td class="n">${Math.round(p.minutes/6)/10}時間</td><td class="n">${p.today}分</td><td>${esc(p.last_day.slice(5))}</td></tr>`}).join("")+"</tbody>";
-  $("fbs").innerHTML=(d.feedback||[]).map(f=>`<li><div class="m">${esc(new Date(f.at).toLocaleString("ja-JP"))}・${esc(f.tester||"番号なし")}${f.name?"・"+esc(f.name):""}・${f.rating?"★".repeat(f.rating):"評価なし"}${f.recommend!=null?"・すすめたい度 "+esc(f.recommend):""}・${esc(f.trigger)}</div>${f.body?`<p>${esc(f.body)}</p>`:""}</li>`).join("")||`<li class="note">まだ感想はありません。</li>`;
-  $("gen").textContent="更新："+new Date(d.generated_at).toLocaleString("ja-JP");
-  paintDots(d);
-}
-function paintDots(d){const rows=$("people").tBodies[0].rows;(d.people||[]).forEach((p,i)=>{const set=new Set(p.days||[]);const start=new Date(p.first_day+"T00:00:00Z");[...rows[i].querySelectorAll(".dots i")].forEach((el,j)=>{const x=new Date(start);x.setUTCDate(x.getUTCDate()+j);if(set.has(x.toISOString().slice(0,10)))el.classList.add("on")})})}
-$("f").onsubmit=e=>{e.preventDefault();pass=$("pass").value;load()};
-$("reload").onclick=load;
-if(pass||tok)load();
+	const TRIES = 240;
+	let busy = false;
+	async function signIn(say) {
+		for (let i = 0; i < TRIES; i++) {
+			const r = await post("admin_stats", {}, pass);
+			if (!r || !r.ok) return {http: r ? r.status : "通信エラー"};
+			const d = await r.json();
+			if (d.error && d.retry) {
+				if (say) say();
+				await pause();
+				continue;
+			}
+			if (!d.error && d.session) {
+				tok = d.session;
+				keep("ff-admin-tok", tok);
+				keep("tmsb-admin", "");
+			} else if (!d.error) keep("tmsb-admin", pass);
+			return {d};
+		}
+		return {d: {error: "bad_pass", retry: true}};
+	}
+	async function load() {
+		if (busy) return;
+		busy = true;
+		$("err").textContent = "";
+		try {
+			let d = null,
+				ended = false;
+			if (tok) {
+				const r = await post("admin_stats", {}, tok);
+				if (!r || !r.ok) {
+					$("err").textContent =
+						"読み込めませんでした（" +
+						(r ? r.status : "通信エラー") +
+						"）。少し待ってから「更新」を押してください。";
+					return;
+				}
+				d = await r.json();
+				if (d.error) {
+					d = null;
+					tok = "";
+					keep("ff-admin-tok", "");
+					ended = true;
+				}
+			}
+			if (!d) {
+				if (!pass) {
+					$("out").hidden = true;
+					$("login").hidden = false;
+					if (ended) $("err").textContent = "時間がたったので、もう一度合言葉を入れてください。";
+					return;
+				}
+				const s = await signIn(() => {
+					$("err").textContent = "確かめています…（まちがいが続いたあとは、少し時間がかかります）";
+				});
+				if (!s.d) {
+					$("err").textContent =
+						"読み込めませんでした（" + s.http + "）。schema2.sql を実行済みか確認してください。";
+					return;
+				}
+				d = s.d;
+				if (d.error) {
+					$("err").textContent = d.retry
+						? "いまは確かめられませんでした。少し待ってから、もう一度「開く」を押してください。"
+						: "合言葉が違います。";
+					$("out").hidden = true;
+					$("login").hidden = false;
+					return;
+				}
+			}
+			$("err").textContent = "";
+			$("login").hidden = true;
+			$("out").hidden = false;
+			render(d);
+			reports();
+		} finally {
+			busy = false;
+		}
+	}
+	/* chat reports (schema9.sql): same pass phrase, nothing comes back without it */
+	const STAMPS = {
+		s1: "がんばろう！",
+		s2: "おつかれさま",
+		s3: "いっしょにがんばろう",
+		s4: "休けいしよう",
+		s5: "ファイト！",
+		s6: "ありがとう",
+		s7: "おはよう",
+		s8: "おやすみ"
+	};
+	/* with the 12-hour pass these are never slowed down. If the pass has run out and the pass phrase is still in this tab, sign in again and repeat once. */
+	const rpc = async (fn, a) => {
+		let d = await json(await post(fn, a, tok || pass));
+		if (tok && bad(d)) {
+			tok = "";
+			keep("ff-admin-tok", "");
+			if (pass) {
+				await signIn();
+				if (tok) d = await json(await post(fn, a, tok));
+			}
+		}
+		return d;
+	};
+	async function reports() {
+		const d = await rpc("admin_reports"),
+			el = $("reps");
+		if (!d) {
+			el.innerHTML = `<li class="note">通報を読み込めませんでした。schema9.sql を実行済みか確認してください。</li>`;
+			return;
+		}
+		if (d.error) {
+			el.innerHTML = `<li class="note">いまは通報を読み込めませんでした。少し待ってから「更新」を押してください。</li>`;
+			return;
+		}
+		el.innerHTML =
+			(d.reports || [])
+				.map(
+					r => `<li class="${r.reviewed ? "done" : ""}"><div class="m">${esc(new Date(r.created_at).toLocaleString("ja-JP"))}・${esc(r.room_id)}・${esc(r.name || "名前なし")} @${esc(r.handle)}・通報${r.n}件・${r.hidden ? "非表示" : "表示中"}${r.reviewed ? "・確認ずみ" : ""}${r.banned ? "・チャット停止中" : ""}</div><p>${esc(r.kind === "stamp" ? "［スタンプ］" + (STAMPS[r.body] || r.body) : r.body)}</p>
+    <div class="acts"><button type="button" class="ghost" data-act="hide" data-id="${r.id}">消す</button><button type="button" class="ghost" data-act="keep" data-id="${r.id}">問題なし</button>${r.banned ? `<button type="button" class="ghost" data-act="unban" data-id="${r.id}">停止をやめる</button>` : `<button type="button" class="ghost" data-act="ban" data-id="${r.id}">7日停止</button>`}</div></li>`
+				)
+				.join("") || `<li class="note">通報はありません。</li>`;
+	}
+	$("reps").onclick = async e => {
+		const b = e.target.closest("[data-act]");
+		if (!b) return;
+		if (b.dataset.act === "ban" && !confirm("この人のチャットを7日間止めますか？")) return;
+		b.disabled = true;
+		const r = await rpc("admin_moderate", {p_id: +b.dataset.id, p_act: b.dataset.act});
+		if (r !== "ok") alert("変更できませんでした");
+		reports();
+	};
+	function render(d) {
+		$("k1").innerHTML = `${d.streak14}<small>人</small>`;
+		$("k2").innerHTML = `${d.on_track}<small>人</small>`;
+		$("k3").innerHTML = `${d.active_today}<small>人</small>`;
+		$("k4").innerHTML = `${d.testers}<small>/ ${d.users}人</small>`;
+		const days = [...Array(14)].map((_, i) => {
+			const x = new Date(Date.now() + 9 * 36e5);
+			x.setUTCDate(x.getUTCDate() - 13 + i);
+			return x.toISOString().slice(0, 10);
+		});
+		const by = Object.fromEntries((d.daily || []).map(x => [x.d, x])),
+			mx = Math.max(1, ...days.map(k => by[k]?.users || 0));
+		$("chart").innerHTML = days
+			.map(k => {
+				const u = by[k]?.users || 0;
+				return `<div title="${esc(k)}：${u}人・${by[k]?.minutes || 0}分"><b>${u}</b><i style="height:${((u / mx) * 80).toFixed(0)}%"></i>${esc(+k.slice(8))}</div>`;
+			})
+			.join("");
+		const today = days[13];
+		$("people").innerHTML =
+			`<thead><tr><th>番号</th><th>名前</th><th>開始日</th><th>14日間</th><th class="n">開いた日</th><th class="n">合計</th><th class="n">今日</th><th>最後</th></tr></thead><tbody>` +
+			(d.people || [])
+				.map(p => {
+					const start = new Date(p.first_day + "T00:00:00Z");
+					const dots = [...Array(14)].map((_, i) => {
+						const x = new Date(start);
+						x.setUTCDate(x.getUTCDate() + i);
+						const k = x.toISOString().slice(0, 10);
+						return `<i class="${k > today ? "fut" : ""}"></i>`;
+					});
+					return `<tr><td>${esc(p.tester || "—")}</td><td>${esc(p.name || p.id)}</td><td>${esc(p.first_day.slice(5))}</td><td><span class="dots">${dots.join("")}</span></td><td class="n ${p.d14 >= 14 ? "ok" : ""}">${p.d14} / ${p.days_since}</td><td class="n">${Math.round(p.minutes / 6) / 10}時間</td><td class="n">${p.today}分</td><td>${esc(p.last_day.slice(5))}</td></tr>`;
+				})
+				.join("") +
+			"</tbody>";
+		$("fbs").innerHTML =
+			(d.feedback || [])
+				.map(
+					f =>
+						`<li><div class="m">${esc(new Date(f.at).toLocaleString("ja-JP"))}・${esc(f.tester || "番号なし")}${f.name ? "・" + esc(f.name) : ""}・${f.rating ? "★".repeat(f.rating) : "評価なし"}${f.recommend != null ? "・すすめたい度 " + esc(f.recommend) : ""}・${esc(f.trigger)}</div>${f.body ? `<p>${esc(f.body)}</p>` : ""}</li>`
+				)
+				.join("") || `<li class="note">まだ感想はありません。</li>`;
+		$("gen").textContent = "更新：" + new Date(d.generated_at).toLocaleString("ja-JP");
+		paintDots(d);
+	}
+	function paintDots(d) {
+		const rows = $("people").tBodies[0].rows;
+		(d.people || []).forEach((p, i) => {
+			const set = new Set(p.days || []);
+			const start = new Date(p.first_day + "T00:00:00Z");
+			[...rows[i].querySelectorAll(".dots i")].forEach((el, j) => {
+				const x = new Date(start);
+				x.setUTCDate(x.getUTCDate() + j);
+				if (set.has(x.toISOString().slice(0, 10))) el.classList.add("on");
+			});
+		});
+	}
+	$("f").onsubmit = e => {
+		e.preventDefault();
+		pass = $("pass").value;
+		load();
+	};
+	$("reload").onclick = load;
+	if (pass || tok) load();
 }
 </script>
 </body>

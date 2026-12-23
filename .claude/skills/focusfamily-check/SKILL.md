@@ -13,6 +13,11 @@ python3 -c "import re;s=open('index.html').read();open('/tmp/ff-app.mjs','w').wr
 ```
 (Use the session scratchpad instead of /tmp when one exists.)
 
+```bash
+cd tools && npm i && node fmt.mjs --check
+```
+`index.html` and `admin.html` are kept one statement per line. After editing run `node tools/fmt.mjs`: it re-prints both pages and stops without writing if anything but white space would change.
+
 ## 2. Screens, Japanese-only and accessibility
 ```bash
 cd tools && npm i && node check.mjs

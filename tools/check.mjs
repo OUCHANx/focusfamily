@@ -17,7 +17,7 @@ const PORT=srv.address().port,URL0=`http://127.0.0.1:${PORT}/index.html`;
 
 /* --- static checks on the source --- */
 const src=fs.readFileSync(path.join(ROOT,'index.html'),'utf8'),staticIssues=[];
-for(const m of src.matchAll(/fillText\((["'`])([^"'`]*)\1/g))if(/[A-Za-z]/.test(m[2].replace(/Focusfamily/g,'')))staticIssues.push(`3D sign text in English: ${m[2]}`);
+for(const m of src.matchAll(/fillText\(\s*(["'`])([^"'`]*)\1/g))if(/[A-Za-z]/.test(m[2].replace(/Focusfamily/g,'')))staticIssues.push(`3D sign text in English: ${m[2]}`);
 for(const m of src.matchAll(/aria-label="([^"$]*)"/g))if(/[A-Za-z]/.test(m[1]))staticIssues.push(`aria-label in English: ${m[1]}`);
 
 /* --- per-screen scan, run inside the page --- */

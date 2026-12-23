@@ -7,14 +7,16 @@
 -- 決まり:
 --   ・13歳以上かどうかは「はい・いいえ」だけを残す（前と同じ）。まだ答えていない人は、13歳未満と同じあつかい。
 --   ・友だち申請が届くのは、自分の招待リンクを開いた人・@IDを入力した人・同じグループ（招待コードで入る）の人から。
---     13歳未満と、まだ答えていない人には、自分の招待リンクを開いた人からだけ。おたがいに相手の@IDを入力したときは、その場で友だちになる。
+--     13歳未満と、まだ答えていない人には、自分の招待リンク（鍵つき。my_link が作る）を開いた人からだけ。おたがいに相手の@IDを入力したときは、その場で友だちになる。
 --     送った人への返事と「申請中」の表示は、だれに送っても同じ（相手の年れいはわからない）。相手が「13歳以上」と答えたら、その申請は届く。
 --     部屋の知らない人からの申請は、「知らない人からの申請を受けとる」を自分でオンにした人（13歳以上）だけに届く。
 --   ・友だちに見えるのは「勉強中」だけ。どの部屋かは、本人がオンにしたときだけ。
 --   ・夢と、自分で作った科目の名前は、友だちと同じグループ（招待コードで入る）の人にだけ見える。
 --   ・ブロックすると、どの画面でもおたがいに見えなくなる。いつでもやめられる。
---   ・利用停止は 7日 → 30日 → ずっと。チャット・友だち申請・灯りを贈る・グループを作る、の全部が止まる。
+--   ・だれでも入れるグループ（公開）は、13歳以上と答えた人だけ。招待コードで入るときも同じ。
+--   ・利用停止は 7日 → 30日 → ずっと。チャット・友だち申請・灯りを贈る・グループを作る・グループに入る・グループの予定を作る、の全部が止まる。
 --   ・残す長さ: チャットは30日、通報された発言と通報は180日、使い方の数字は13か月、感想は12か月、終わった約束は7日、受け取った灯りは90日。
+--     データを消した人の記録は、文と理由だけを残す（名前・@ID・夢・科目は、消したときに空にする）。
 --     時計のしくみは使わず、だれかがアプリを使うたびに少しずつ片付ける（_clean_step）。
 --   ・勉強のメモ・感想の名前・国は、送られてきても残さない。13歳未満と答えた人の使い方の数字も残さない。
 --   ・「死にたい」のような言葉は、チャットにも名前にも残さない。文字を送ったときの返事は 'care'（アプリが相談先のカードを出す）。
@@ -48,7 +50,7 @@ create table if not exists public.people (
 );
 alter table public.people enable row level security;
 
--- 友だちになるための道: 'link' その人の招待リンクを開いた（7日） / 'typed' その人の@IDを入力したが、まだ相手には届けていない（30日）
+-- 友だちになるための道: 'link' その人の招待リンクを、合っている鍵で開いた（7日） / 'typed' その人の@IDを入力したが、まだ相手には届けていない（30日）
 create table if not exists public.friend_ways (
   sender uuid not null references auth.users(id) on delete cascade,
   target uuid not null references auth.users(id) on delete cascade,
@@ -133,7 +135,7 @@ create table if not exists public.ban_marks (
 alter table public.ban_marks enable row level security;
 
 -- 運営のための記録: 通報された発言・運営が対応した発言・消えたアカウントやグループの通報。元の行が消えるときに写して、180日残す。
--- ref 元の番号（発言・人の通報・グループ） / target だれのことか（その人がデータを消したら空になる） / acts 運営がしたこと [{at, act}]
+-- ref 元の番号（発言・人の通報・グループ） / target だれのことか（その人がデータを消したら、name・handle・夢・科目といっしょに空になる） / acts 運営がしたこと [{at, act}]
 create table if not exists public.moderation_cases (
   id bigint generated always as identity primary key,
   kind text not null check (kind in ('message', 'person', 'group')),
@@ -448,21 +450,45 @@ begin
   return 'sent';
 end $$;
 
--- 「13歳以上」と答えた人に、待っていた申請を届ける（30件まで）
-create or replace function public._grown_now() returns trigger
+-- 年れいの答えが決まった・変わった・引っこしで1つになったときに、届いている申請とグループを答えに合わせる
+--   13歳以上: 待っていた申請を届ける（30件まで）
+--   13歳未満・まだ答えていない: 公開グループから出る。13歳未満なら使い方の数字を消す。p_hold = true のときは、招待リンクから来た人のもの以外の申請を friend_ways にもどす
+create or replace function public._age_fit(p_uid uuid, p_hold boolean) returns void
 language plpgsql security definer set search_path = public as $$
+declare k boolean := (select ok from chat_members where user_id = p_uid); g bigint; nxt uuid;
 begin
-  if new.ok then
+  if k then
     insert into friendships (a, b, status, requested_by)
       select least(w.sender, w.target), greatest(w.sender, w.target), 'pending', w.sender from friend_ways w
-        where w.target = new.user_id and w.how = 'typed' and w.at > now() - interval '30 days' order by w.at limit 30
+        where w.target = p_uid and w.how = 'typed' and w.at > now() - interval '30 days' order by w.at limit 30
       on conflict do nothing;
-    delete from friend_ways where target = new.user_id and how = 'typed';
+    delete from friend_ways where target = p_uid and how = 'typed';
+    return;
   end if;
+  if p_hold then
+    with f as (delete from friendships x where x.status = 'pending' and p_uid in (x.a, x.b) and x.requested_by <> p_uid
+        and not exists (select 1 from friend_ways w where w.sender = x.requested_by and w.target = p_uid and w.how = 'link' and w.at > now() - interval '7 days') returning x.requested_by)
+      insert into friend_ways (sender, target, how) select f.requested_by, p_uid, 'typed' from f on conflict do nothing;
+  end if;
+  for g in select m.group_id from group_members m join groups x on x.id = m.group_id where m.user_id = p_uid and x.is_public loop
+    delete from group_members where group_id = g and user_id = p_uid;
+    delete from group_plan_members pm using group_plans p where pm.plan_id = p.id and p.group_id = g and pm.user_id = p_uid;
+    delete from group_plans where group_id = g and created_by = p_uid;
+    if exists (select 1 from groups where id = g and owner = p_uid) then
+      select user_id into nxt from group_members where group_id = g order by _grown(user_id) desc, joined_at limit 1;
+      if nxt is null then delete from groups where id = g; else update groups set owner = nxt where id = g; end if;
+    end if;
+  end loop;
+  if k is false then delete from events where user_id = p_uid; end if;
+end $$;
+create or replace function public._age_now() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  perform _age_fit(new.user_id, tg_op = 'UPDATE');
   return null;
 end $$;
-drop trigger if exists grown_now on public.chat_members;
-create trigger grown_now after insert or update of ok on public.chat_members for each row execute function public._grown_now();
+drop trigger if exists age_now on public.chat_members;
+create trigger age_now after insert or update of ok on public.chat_members for each row execute function public._age_now();
 
 -- @IDを入力して（または招待リンクから）申請する。返事は _ask のとおり。引っこしたあとの前の端末には 'moved'（下のほかの新しい関数も同じ）
 create or replace function public.ask_friend(p_handle text) returns text
@@ -492,7 +518,7 @@ begin
   delete from friend_ways where sender = uid and target = o and how = 'typed';
 end $$;
 
--- 自分の招待リンクの中身: {handle, key}。リンクは ?f=<handle>&k=<key>。p_new = true で鍵を作り直す（前に配ったリンクからは申請できなくなる）
+-- 自分の招待リンクの中身: {handle, key}。リンクは ?f=<handle>&k=<key>。p_new = true で鍵を作り直す（前に配ったリンクは、もう開いた人の分も使えなくなる）
 create or replace function public.my_link(p_new boolean default false) returns jsonb
 language plpgsql security definer set search_path = public as $$
 declare uid uuid := auth.uid();
@@ -500,11 +526,13 @@ begin
   if uid is null then return null; end if;
   insert into people (user_id) values (uid) on conflict do nothing;
   update people set link_key = left(replace(gen_random_uuid()::text, '-', ''), 12) where user_id = uid and (link_key is null or p_new);
+  if p_new then delete from friend_ways where target = uid and how = 'link'; end if;
   return (select jsonb_strip_nulls(jsonb_build_object('handle', p.handle, 'key', x.link_key, 'moved', nullif(_moved(uid), false))) from profiles p join people x on x.user_id = p.user_id where p.user_id = uid);
 end $$;
 
 -- 招待リンクを開いた人が呼ぶ。返事は claim_invite と同じ: 'ok' 招待として数えた / 'already' / 'not_found' / 'self'
--- 開いてから7日のあいだ、その人に友だち申請を送れる（リンクに鍵がある人には、鍵が合っているときだけ）
+-- 鍵が合っていれば、開いてから7日のあいだ、相手が13歳未満・まだ答えていないときも申請が届く。
+-- 鍵がない（前のアプリのリンク）・ちがうときは、招待として数えるだけ。そのあとの申請は、@IDを入力したときと同じ
 create or replace function public.open_link(p_handle text, p_key text default null) returns text
 language plpgsql security definer set search_path = public as $$
 declare uid uuid := auth.uid(); o uuid; k text;
@@ -515,7 +543,7 @@ begin
   if o is null or _blocked(o, uid) then return 'not_found'; end if;
   if o = uid then return 'self'; end if;
   select link_key into k from people where user_id = o;
-  if k is null or k = p_key then
+  if k = p_key then
     insert into friend_ways (sender, target, how) values (uid, o, 'link') on conflict (sender, target, how) do update set at = now();
   end if;
   update profiles set invited_by = o where user_id = uid and invited_by is null;
@@ -697,7 +725,7 @@ begin
   return 'ok';
 end $$;
 
--- グループの通報: 入っている人はどのグループでも、入っていない人は公開グループ（13歳以上）だけ。
+-- グループの通報: 入っている人・外された人はどのグループでも、ほかの人は公開グループ（13歳以上）だけ。
 -- 公開グループは、数える通報が3人になると検索に出なくなる（数え方は schema11.sql と同じ）。非公開のグループは運営に届く
 -- 'ok' / 'already' / 'no'
 create or replace function public.group_report(p_id bigint, p_reason text) returns text
@@ -706,7 +734,7 @@ declare uid uuid := auth.uid(); today int; g groups;
 begin
   if _moved(uid) then return 'moved'; end if;
   select * into g from groups where id = p_id;
-  if uid is null or g.id is null or g.owner = uid or not (_gmember(p_id, uid) or (g.is_public and _chat_ok(uid))) then return 'no'; end if;
+  if uid is null or g.id is null or g.owner = uid or not (_gmember(p_id, uid) or (g.is_public and _chat_ok(uid)) or exists (select 1 from group_bans where group_id = p_id and user_id = uid)) then return 'no'; end if;
   if exists (select 1 from group_reports where group_id = p_id and reporter = uid) then return 'already'; end if;
   select count(*) into today from group_reports where reporter = uid and created_at > now() - interval '1 day';
   if today >= 100 then return 'no'; end if;
@@ -723,11 +751,12 @@ returns text language sql security definer set search_path = public as $$
 $$;
 
 -- ---------- 8. グループ ----------
--- 外された人は、どの入り方でももう入れない（どの関数から入れても効く）
+-- 外された人は、どの入り方でももう入れない。公開グループは13歳以上と答えた人だけ（どの関数から入れても効く）
 create or replace function public._group_gate() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
   if exists (select 1 from group_bans where group_id = new.group_id and user_id = new.user_id) then return null; end if;
+  if not _grown(new.user_id) and exists (select 1 from groups where id = new.group_id and is_public) then return null; end if;
   return new;
 end $$;
 drop trigger if exists group_gate on public.group_members;
@@ -751,7 +780,7 @@ begin
   return json_build_object('ok', true, 'id', gid, 'code', c);
 end $$;
 
--- 入る: 'ok' / 'already' / 'not_found' / 'full' / 'limit' / 'age' / 'no'（外された・ブロックの関係）
+-- 入る: 'ok' / 'already' / 'not_found' / 'full' / 'limit'（利用停止中も） / 'age' 公開グループは13歳以上だけ（コードで入るときも） / 'no'（外された・ブロックの関係）
 create or replace function public.join_group(p_id bigint, p_code text)
 returns text language plpgsql security definer set search_path = public as $$
 declare uid uuid := auth.uid(); g groups; c text := upper(btrim(coalesce(p_code, '')));
@@ -763,13 +792,44 @@ begin
     if g.id is null then perform _rate(uid, 'group_code', 10, 3600); end if;
   else select * into g from groups where id = p_id and is_public and not hidden; end if;
   if g.id is null then return 'not_found'; end if;
-  if c = '' and not _chat_ok(uid) then return 'age'; end if;
+  if g.is_public and not _grown(uid) then return 'age'; end if;
   if _gmember(g.id, uid) then return 'already'; end if;
+  if _banned(uid) then return 'limit'; end if;
   if exists (select 1 from group_bans b where b.group_id = g.id and b.user_id = uid) then return 'no'; end if;
   if exists (select 1 from group_members m where m.group_id = g.id and _blocked(m.user_id, uid)) then return 'no'; end if;
   if (select count(*) from group_members where group_id = g.id) >= 30 then return 'full'; end if;
   if (select count(*) from group_members where user_id = uid) >= 10 then return 'limit'; end if;
   insert into group_members (group_id, user_id) values (g.id, uid);
+  return 'ok';
+end $$;
+
+-- グループの予定（schema10.sql と同じ使い方）。利用停止中は作れない → 'limit'
+create or replace function public.create_group_plan(p_group bigint, p_title text, p_map text, p_starts timestamptz, p_minutes int)
+returns text language plpgsql security definer set search_path = public as $$
+declare uid uuid := auth.uid(); t text := btrim(coalesce(p_title, '')); pid bigint;
+begin
+  if uid is null or not _gmember(p_group, uid) then return 'no'; end if;
+  if char_length(t) not between 1 and 20 or p_minutes is null or p_minutes not between 10 and 240 or p_starts is null
+     or p_starts < now() - interval '10 minutes' or p_starts > now() + interval '30 days' or coalesce(p_map, '') !~ '^[a-z0-9_]{1,20}$' then return 'invalid'; end if;
+  if _chat_ng(t) then return 'ng'; end if;
+  if _banned(uid) or (select count(*) from group_plans where group_id = p_group and starts_at + make_interval(mins => minutes) > now()) >= 10 then return 'limit'; end if;
+  insert into group_plans (group_id, created_by, title, map_id, starts_at, minutes) values (p_group, uid, t, p_map, p_starts, p_minutes) returning id into pid;
+  insert into group_plan_members values (pid, uid);
+  return 'ok';
+end $$;
+
+-- 予定に入る・やめる・消す（schema10.sql と同じ使い方）。ブロックの関係の人が作った予定には入れない → 'no'
+create or replace function public.join_group_plan(p_id bigint, p_join boolean)
+returns text language plpgsql security definer set search_path = public as $$
+declare uid uuid := auth.uid(); gp group_plans;
+begin
+  select * into gp from group_plans where id = p_id;
+  if uid is null or gp.id is null or not _gmember(gp.group_id, uid) then return 'no'; end if;
+  if p_join then
+    if _blocked(gp.created_by, uid) then return 'no'; end if;
+    insert into group_plan_members values (p_id, uid) on conflict do nothing;
+  elsif gp.created_by = uid or (select owner from groups where id = gp.group_id) = uid then delete from group_plans where id = p_id;
+  else delete from group_plan_members where plan_id = p_id and user_id = uid; end if;
   return 'ok';
 end $$;
 
@@ -825,15 +885,17 @@ begin
 end $$;
 
 -- ---------- 9. @ID ----------
--- 外のサービスの名前・電話番号のような数字・悪口が入った@IDか
+-- 外のサービスの名前・電話番号や生年月日のような数字・悪口が入った@IDか
 create or replace function public._handle_ng(p text) returns boolean
 language sql stable security definer set search_path = public as $$
   select _chat_ng(p) or _chat_ng(replace(p, '_', ' ')) or _chat_ng(replace(p, '_', ''))
-    or replace(p, '_', '') ~ '(insta(?!n|l|b)|instagra|tiktok|t1ktok|twitter|discord|disc0rd|kakao|snapchat|telegram|whatsapp|facebook|youtube|gmail|bereal|wechat|skype|onlyfans|[0-9]{7})'
-    or p ~ '(^|_)(line|l1ne|ig|insta|1nsta|tw|dm|tel|snap|fb|yt|mail|threads|id|x)(id|to)?[0-9]*(_|$)' and p ~ '_'
-    or p ~ '^(line(?!s|d|n|r|a?r|age|up)|snap(?!p|e|s))[a-z0-9_]{2,}$'
-    or replace(p, '_', '') ~ '((?<!h)oppai|chinko|tinko|chinpo|(?<![a-z])manko|hentai|(?<![a-z])ecchi|porn|(?<![a-z])uzai|kimoi|korosu|korose|shineyo|fuck|bitch|nigg[ae]|(?<![a-z])rape(?![a-z]))'
-    or p ~ '(^|_|[0-9])(baka|aho|busu|debu|kuzu|gomi|hage|kuso|zako|ero|eroi|sex|sexy)([0-9]|_|$)';
+    or replace(p, '_', '') ~ '(insta(?!n|l|b)|instagra|tiktok|t1ktok|twitter|discord|disc0rd|kakao|snapchat|telegram|whatsapp|facebook|youtube|gmail|bereal|wechat|skype|onlyfans|0[0-9]{6}|[0-9]{8})'
+    -- '_' で区切った中に、サービスの名前がある（line_art・snap_on のようなふつうの言葉は別）
+    or p ~ '(^|_)(line(?!_(art|dance|up|work))|l1ne|ig|insta|1nsta|tw|twi|dm|tel|snap(?!_(on|shot|back))|fb|threads)(id|to)?[0-9]*(_|$)' and p ~ '_'
+    or p ~ '(^x_|_(yt|mail)$|(?<!on|off|sun|sky|air|out|dead|head|by|tag|base|time|side|fine|car?o|u|e)line[0-9]{3,}$)'
+    or p ~ '^(line(?!s|d|n|r|a?r|age|up|fan|dance|work|_)|snap(?!p|e|s|_))[a-z0-9_]{2,}$'
+    or replace(p, '_', '') ~ '((?<!h)oppai|chinko|tinko|chinpo|(?<![a-z])manko|hentai|(?<![a-z])ecchi|porn|(?<![a-z])uzai|kimoi|korosu|korose|(shi|si)nd(e)?(kure|ne$|yo$)|shineyo|sineyo$|papakatsu|mamakatsu|enjoko|^enkou(?!gi)|fuck|bitch|nigg[ae]|(?<![a-z])rape(?![a-z]))'
+    or p ~ '(^|_|[0-9])(baka|busu|debu|kuzu|gomi|kuso|zako|ero|eroi|sex|sexy)([0-9]|_|$)|(^|_|[0-9])(aho|hage)[0-9]*$|^ero(?!s|l|n|d|i[ck])[a-z]';
 $$;
 
 -- 使えない理由: 'taken' ほかの人が使っている（手放して7日たっていないものも）/ 'ng' 使えない言葉 / 'limit' 1週間に3つまで / なし=使える
@@ -1361,7 +1423,7 @@ begin
   if p_kind = 'text' and _care(b) then return 'care'; end if;
   select * into c from chat_members where user_id = p_uid;
   if c.user_id is null or not c.ok then return 'age'; end if;
-  if c.banned_until > now() then return 'banned'; end if;
+  if _banned(p_uid) then return 'banned'; end if;
   if not exists (select 1 from seat_claims where user_id = p_uid and room_id = p_room and updated_at > now() - interval '90 seconds') then return 'not_seated'; end if;
   if exists (select 1 from room_messages where user_id = p_uid and created_at > now() - interval '3 seconds') then return 'too_fast'; end if;
   if (select count(*) from room_messages where user_id = p_uid and created_at > now() - interval '10 minutes') >= 20 then return 'limit'; end if;
@@ -1412,7 +1474,7 @@ drop trigger if exists feedback_plain on public.feedback;
 create trigger feedback_plain before insert on public.feedback for each row execute function public._feedback_plain();
 update public.feedback set name = '' where name <> '';
 
--- 13歳未満と答えた人の使い方の数字は残さない。答えたときに、それまでの分も消す
+-- 13歳未満と答えた人の使い方の数字は残さない。答えたときに、それまでの分も消す（_age_fit）
 create or replace function public._event_age() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
@@ -1421,14 +1483,6 @@ begin
 end $$;
 drop trigger if exists event_age on public.events;
 create trigger event_age before insert on public.events for each row execute function public._event_age();
-create or replace function public._under_now() returns trigger
-language plpgsql security definer set search_path = public as $$
-begin
-  if not new.ok then delete from events where user_id = new.user_id; end if;
-  return null;
-end $$;
-drop trigger if exists under_now on public.chat_members;
-create trigger under_now after insert or update of ok on public.chat_members for each row execute function public._under_now();
 delete from public.events e using public.chat_members c where c.user_id = e.user_id and not c.ok;
 
 -- 運営のための記録を作る・書き足す。p_act があれば、運営がしたこととして残す。もとの行があれば、いまの中身を写す
@@ -1546,7 +1600,7 @@ end $$;
 
 -- ---------- 15. データを消す・書き出す ----------
 -- サーバーにある自分のデータをすべて消す: 'ok' / 'not_signed_in'。もとにもどせない（アプリが2回たしかめてから呼ぶ）。
--- グループのリーダーだったら、いちばん古いメンバーがリーダーになる。ほかの人がした通報と、通報された発言は、だれのものかを外して180日だけ残す。
+-- グループのリーダーだったら、いちばん古いメンバーがリーダーになる。通報された発言と通報は、文と理由だけを180日まで残す（だれのものか・名前・@ID・夢・科目は消す）。
 -- このあとアプリは、ログインの情報を捨てて、新しく始める
 create or replace function public.delete_my_account() returns text
 language plpgsql security definer set search_path = public as $$
@@ -1564,7 +1618,7 @@ begin
   delete from friendships where a = uid or b = uid;
   delete from room_messages where user_id = uid;
   delete from user_reports where target = uid;
-  update moderation_cases set target = null where target = uid;
+  update moderation_cases set target = null, name = case kind when 'group' then name else '' end, handle = '', detail = detail - 'dream' - 'subject' where target = uid;
   update room_messages set shown_to = array_remove(shown_to, uid) where uid = any (shown_to);
   -- 番号のつながりがない表
   delete from seat_visits where user_id = uid;
@@ -1583,7 +1637,7 @@ begin
   if not _rate(uid, 'my_data', 6, 3600) then return jsonb_build_object('error', 'limit'); end if;
   return jsonb_strip_nulls(jsonb_build_object('app', 'focusfamily', 'kind', 'server', 'at', now(), 'moved', nullif(_moved(uid), false),
     'profile', (select jsonb_build_object('id', uid, 'handle', p.handle, 'name', p.name, 'color', p.color, 'dream', coalesce(x.dream, ''), 'created_at', p.created_at,
-      'strangers', coalesce(x.strangers, false), 'show_room', coalesce(x.show_room, false), 'invited_by', (select handle from profiles where user_id = p.invited_by), 'invited', (select count(*) from profiles where invited_by = uid))
+      'strangers', coalesce(x.strangers, false), 'show_room', coalesce(x.show_room, false), 'invited_by', (select handle from profiles where user_id = p.invited_by and not _blocked(p.invited_by, uid)), 'invited', (select count(*) from profiles where invited_by = uid))
       from profiles p left join people x on x.user_id = p.user_id where p.user_id = uid),
     'old_handles', (select jsonb_agg(handle order by handle) from handle_log where user_id = uid and left_at is not null),
     'age', (select jsonb_build_object('over13', ok, 'answered_at', created_at, 'chat_off', off) from chat_members where user_id = uid),
@@ -1690,7 +1744,7 @@ begin
 end $$;
 
 -- o（前の端末のアカウント）の行を、n（新しい端末のアカウント）に移す。両方に同じものがあれば、前の端末のものを残す。
--- 決まりがきびしいほうを残すもの: 13歳未満の答え・利用停止・回数の上限・ブロック・グループから外されたこと
+-- 決まりがきびしいほうを残すもの: 13歳未満の答え・利用停止・回数の上限・ブロック・グループから外されたこと。申請と公開グループも、残った年れいの答えに合わせる
 create or replace function public._move_rows(o uuid, n uuid) returns void
 language plpgsql security definer set search_path = public as $$
 declare r record; k record;
@@ -1737,6 +1791,9 @@ begin
   update room_messages set shown_to = array_replace(shown_to, o, n) where o = any (shown_to);
   -- 外されたグループには、もう入っていないことにする
   delete from group_members m using group_bans b, groups g where m.user_id = n and b.user_id = n and b.group_id = m.group_id and g.id = m.group_id and g.owner <> n;
+  -- 停止と年れいの答えは、別々のアカウントから来ることがあるので、1つになったあとでそろえる
+  update chat_members c set banned_until = greatest(c.banned_until, b.until) from user_bans b where c.user_id = _move_rows.n and b.user_id = _move_rows.n and b.until > now();
+  perform _age_fit(n, true);
 end $$;
 
 -- 自分の@IDを返す（なければ作る）。schema11.sql と同じ使い方。国は残さない。moved = true 機種変更で、別の端末に引っこした
@@ -1787,12 +1844,13 @@ language sql volatile set search_path = public as $$
 $$;
 
 -- ---------- 17. 一度だけすること ----------
--- 13歳未満・まだ答えていない人に届いている返事待ちの申請のうち、招待リンクから来た人のもの以外を消す
+-- 13歳未満・まだ答えていない人に届いている返事待ちの申請は、@IDを入力した申請と同じ場所で待ってもらう（「13歳以上」と答えたら届く）。公開グループからは出る
 do $$ begin
   if not exists (select 1 from public.schema_done where key = 'schema13_people') then
-    delete from public.friendships f using public.profiles s, public.profiles t
-      where f.status = 'pending' and s.user_id = f.requested_by and t.user_id = case when f.requested_by = f.a then f.b else f.a end
-        and not public._grown(t.user_id) and s.invited_by is distinct from t.user_id;
+    perform public._age_fit(t.id, true) from (
+      select case when f.requested_by = f.a then f.b else f.a end as id from public.friendships f where f.status = 'pending'
+      union select m.user_id from public.group_members m join public.groups g on g.id = m.group_id where g.is_public) t
+      where not public._grown(t.id);
     insert into public.schema_done (key) values ('schema13_people');
   end if;
   -- 前に保存された名前・夢・科目のうち、つらい気持ちの言葉は空にする（ほかの人の画面に出さない・残さない）
@@ -1831,7 +1889,7 @@ end $$;
 -- 新しい表は関数（security definer）からだけ使う。前からある関数は、前からの権限のまま
 revoke all on table public.people, public.friend_ways, public.handle_log, public.group_bans, public.user_bans, public.user_reports from public, anon, authenticated;
 revoke all on sequence public.user_reports_id_seq from public, anon, authenticated;
-revoke all on function public._grown(uuid), public._banned(uuid), public._card_ok(uuid, uuid), public._grown_now(), public._room_ok(uuid, uuid), public._subject_plain(text), public._month_start(timestamptz),
+revoke all on function public._grown(uuid), public._banned(uuid), public._card_ok(uuid, uuid), public._age_fit(uuid, boolean), public._age_now(), public._room_ok(uuid, uuid), public._subject_plain(text), public._month_start(timestamptz),
   public._new_gcode(), public._who(uuid, text), public._ban(uuid), public._unban(uuid), public._ban_follow(), public._seat_dream(), public._friend_gate(), public._ask(uuid, uuid, boolean),
   public._block_note(), public._group_out(bigint, uuid), public._block(uuid, uuid, text), public._group_gate(), public._handle_ng(text), public._handle_why(uuid, text), public._people_guard(),
   public._chat_rows(uuid, text, bigint), public._sweep(text), public._seat_left() from public, anon, authenticated;

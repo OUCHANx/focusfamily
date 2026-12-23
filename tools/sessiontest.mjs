@@ -9,6 +9,7 @@
    g  phone Back: closes the top dialog / sheet and stays in the app; the app's own page changes still work; Back is never a dead press
    h  end signal: chime + vibration at the end of a session and of a break, the dim screen wakes, おわりの音 off is silent, the notification question only after the student's tap,
       a notification only while the page is hidden, and a page that was frozen past the end handles it at once
+   i  screen wake lock: taken while focusing, let go on pause / break / end, taken again when the page is visible again; off by setting; always in strict mode; no error where it is missing or refused
    (h-n use stand-ins for sound, vibration, notifications, the screen wake lock and a hidden page: see STUB) */
 import {chromium} from 'playwright-core';import http from 'http';import fs from 'fs';import path from 'path';import {fileURLToPath} from 'url';
 const ROOT=process.env.ROOT||path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),OUT=process.argv[2]||path.join(ROOT,'tools','shots','session');fs.mkdirSync(OUT,{recursive:true});
@@ -174,4 +175,22 @@ if(on('h')){const {ctx,p,errs}=await open({...QUIET,dim:true},{clock:true,stub:t
    const d=await p.evaluate(()=>{const n=document.getElementById('ntfNote');return{on:document.getElementById('endNtf').checked,note:n.hidden?'':n.textContent,saved:!!JSON.parse(localStorage.getItem('focusfamily.v1.prefs')).endNtf}});
    ok('h: permission refused: the switch goes back and one line says so',!d.on&&!d.saved&&/通知がゆるされていません/.test(d.note),JSON.stringify(d));await p.screenshot({path:path.join(OUT,'prefs-denied.png')});
    ok('h: refused: no script errors',!errs.length,errs.join(' | '));await ctx.close()}}
+if(on('i')){const {ctx,p,errs}=await open(QUIET,{clock:true,stub:true,viewport:{width:390,height:664}});
+  let x=await T(p);ok('i: no wake lock before a session',x.wl.req===0,JSON.stringify(x.wl));
+  await begin(p);x=await T(p);ok('i: starting a session takes the screen wake lock',x.wl.held===1,JSON.stringify(x.wl));
+  await unfold(p);await tap(p,'#b-pause');await W(1300);x=await T(p);ok('i: pause lets go of it',x.wl.held===0&&x.wl.rel===1,JSON.stringify(x.wl));
+  await tap(p,'#b-resume');await W(1300);x=await T(p);ok('i: resume takes it again',x.wl.held===1,JSON.stringify(x.wl));
+  await p.evaluate(()=>window.__hide(true));await W(400);await p.evaluate(()=>window.__hide(false));await W(1300);x=await T(p);ok('i: after the page was hidden it is taken again when visible',x.wl.held===1&&x.wl.req>=3,JSON.stringify(x.wl));
+  await ff(p,26);x=await T(p);let s=await st(p);ok('i: the break lets go of it',s.phase==='break'&&x.wl.held===0,JSON.stringify(x.wl));
+  await toPage(p,'#prefs');const d=await p.evaluate(()=>{const a=document.getElementById('awake'),n=document.querySelector('#awakeBox .note');a.scrollIntoView({block:'center'});return{on:a.checked,note:n.textContent,noteVis:n.getBoundingClientRect().height>0}});
+  ok('i: the setting is on by default with one line about the battery under it',d.on&&d.noteVis&&/電池/.test(d.note),JSON.stringify(d));await W(300);await p.screenshot({path:path.join(OUT,'prefs-awake.png')});
+  ok('i: turning it off is saved',await tap(p,'#awake')&&(await W(300),(await prefsOf(p)).awake===false));
+  await toPage(p,'#room');await unfold(p);await tap(p,'#b-skip');await W(400);const r0=(await T(p)).wl.req;ok('i: with the setting off a session takes no lock',await begin2(p)&&(await W(1300),x=await T(p),x.wl.req===r0&&x.wl.held===0),JSON.stringify(x.wl));
+  await unfold(p);await tap(p,'#b-end');await W(600);await toPage(p,'#prefs');ok('i: きびしいモード can be turned on',await tap(p,'#strict')&&(await W(300),(await prefsOf(p)).strict===true));
+  await toPage(p,'#room');ok('i: in strict mode the lock is taken even with the setting off',await begin2(p)&&(await W(1300),x=await T(p),x.wl.held===1),JSON.stringify(x.wl));
+  ok('i: no script errors, no browser dialogs',!errs.length,errs.join(' | '));await ctx.close();
+  for(const [name,wl] of [['missing',false],['refused','fail']]){const {ctx,p,errs}=await open(QUIET,{stub:{wl}});
+    ok(`i: wake lock ${name}: the session still starts`,await begin(p)&&(await W(1500),(await st(p)).phase==='focus'));
+    if(wl===false){await toPage(p,'#prefs');ok('i: wake lock missing: the setting is not shown',await p.evaluate(()=>document.getElementById('awakeBox').hidden))}
+    ok(`i: wake lock ${name}: no script errors, no message about it`,!errs.length&&!/画面|ロック/.test((await st(p)).toast),errs.join(' | '));await ctx.close()}}
 await b.close();srv.close();console.log(fail?`\n${fail} check(s) FAILED`:'\nall checks passed');process.exit(fail?1:0);

@@ -1005,6 +1005,7 @@ dialog.shopd[open]{height:min(720px,calc(100dvh - var(--bar-gap) - 24px))}
   </div>
   <div class="card">
    <div class="row"><label for="dim" data-i="dimL">集中して60秒さわらないと画面を暗くする（電池の節約）</label><input type="checkbox" class="sw" id="dim"></div>
+   <div id="awakeBox"><div class="row setrow"><label for="awake" data-i="awakeL">集中中は画面をつけたままにする</label><input type="checkbox" class="sw" id="awake"></div><p class="note" data-i="awakeN">画面を暗くする設定がオンなら、つけたままでも電池はあまりへりません。</p></div>
    <div class="row setrow"><label for="endSnd" data-i="endSndL">おわりの音</label><input type="checkbox" class="sw" id="endSnd"></div>
    <div class="row setrow"><label for="endNtf" data-i="endNtfL">おわりを通知でしらせる</label><input type="checkbox" class="sw" id="endNtf"></div><p class="note" id="ntfNote" role="status" hidden></p>
    <div class="row" style="margin-top:12px"><label for="lp" data-i="lowPower">かるいモード（画質を下げて動きを軽くする）</label><input type="checkbox" class="sw" id="lp"></div>
@@ -1380,6 +1381,17 @@ function pipTick(){if(!pipWin||pipWin.closed)return;pipWin.document.querySelecto
 setInterval(()=>{if(pipWin&&!pipWin.closed){renderTimer();pipTick()}},1000);
 setTimeout(()=>{const b=$("b-pip");b.hidden=!("documentPictureInPicture" in window);b.onclick=pip;renderTodo()},0);
 const myPhase=()=>S.phase==="exam"?(S.blocks[S.i]?.brk?"break":"focus"):S.phase==="paused"?"break":S.phase;
+/* keep the screen awake while a focus or exam block runs (setting, on by default; always in strict mode, where a screen that locks would end the session). Let go on pause, break and end; taken again when the page is visible again. Browsers without it: nothing happens. */
+Object.assign(I18N.ja,{awakeL:"集中中は画面をつけたままにする",awakeN:"画面を暗くする設定がオンなら、つけたままでも電池はあまりへりません。"});
+const Awake=(()=>{let lock=null,busy=false,relAt=0,failAt=0;
+  const can="wakeLock" in navigator,want=()=>!document.hidden&&myPhase()==="focus"&&(P.awake!==false||!!P.strict);
+  async function sync(){if(!can)return;
+    if(!want()){if(lock){const l=lock;lock=null;l.release().catch(()=>{})}return}
+    if(lock||busy||Date.now()-failAt<30e3)return;busy=true;
+    try{const l=await navigator.wakeLock.request("screen");lock=l;l.addEventListener("release",()=>{if(lock===l){lock=null;relAt=Date.now()}})}catch(e){failAt=Date.now()}
+    busy=false;if(lock&&!want())sync()}
+  /* held now, or taken away by the browser within the last second (hiding the page lets go of it, and which of the two events comes first is not fixed) */
+  return{can,sync,held:()=>!!lock||Date.now()-relAt<1000}})();
 function renderTimer(){
   check();const ph=S.phase;let clock,sub="",label;
   if(ph==="exam"){const b=S.blocks[S.i],nx=S.blocks.slice(S.i+1).find(x=>!x.brk);label=S.kind?t("phOwn",{k:t("own_"+S.kind),i:S.i+1,n:S.blocks.length}):t("phExam",{d:S.day,i:S.i+1,n:S.blocks.length});clock=fmt(S.bStart+b.min*60e3-now());
@@ -1389,6 +1401,7 @@ function renderTimer(){
     else if(ph==="break"){clock=fmt(S.breakEnd-now());sub=t("subBreak")}
     else{clock=S.mode?fmt(target()*60e3-focusMs()):fmt(focusMs());sub=ph==="paused"?t("subPaused",{t:fmt(PAUSE_MAX-(now()-S.pauseAt))}):[S.subjName,S.memo].filter(Boolean).join("・")}}
   $("phase").textContent=label;$("clock").textContent=clock;{const pl=$("pill");pl.hidden=true;if(!pl.hidden)pl.innerHTML=`<b>${esc(clock)}</b><span>${esc(S.subjName||label||"")}</span>`}$("sub").textContent=sub;$("sleepClock").textContent=clock;if(myPhase()!=="focus")$("sleep").hidden=true;   /* the dim screen never outlives the focus */
+  Awake.sync();
 
   document.title=(ph==="idle"?"":clock+" · ")+t("appName");timerVis();renderTomoru();
   $("setup").hidden=ph!=="idle";
@@ -3513,7 +3526,7 @@ $("b-addEx").onclick=()=>{const n=$("exName").value.trim().slice(0,24),d=$("exDa
 $("exams").onclick=e=>{const b=e.target.closest("button[data-del]");if(!b)return;P.exams=P.exams.filter(x=>x.id!==b.dataset.del);saveP();renderExam();renderCountdown()};
 /* ================= settings ================= */
 function renderPrefs(){
-  $("lang").value=P.lang;$("nick").value=P.nick;$("dream").value=P.dream||"";$("ana").checked=P.ana;$("tester").value=P.tester;$("lp").checked=P.lp;$("chatOn").checked=!P.chatOff;$("strict").checked=!!P.strict;$("look").value=P.look||"retro";$("react").checked=P.react;$("dim").checked=P.dim;$("endSnd").checked=P.endSnd!==false;$("endNtf").checked=!!P.endNtf&&Ntf.ok();
+  $("lang").value=P.lang;$("nick").value=P.nick;$("dream").value=P.dream||"";$("ana").checked=P.ana;$("tester").value=P.tester;$("lp").checked=P.lp;$("chatOn").checked=!P.chatOff;$("strict").checked=!!P.strict;$("look").value=P.look||"retro";$("react").checked=P.react;$("dim").checked=P.dim;$("awake").checked=P.awake!==false;$("awakeBox").hidden=!Awake.can;$("endSnd").checked=P.endSnd!==false;$("endNtf").checked=!!P.endNtf&&Ntf.ok();
   $("colors").innerHTML=COLORS.map(c=>`<button type="button" data-c="${c}" style="background:${c}" aria-label="${c}" aria-pressed="${P.color===c}"></button>`).join("");
   $("sjCat").innerHTML=Object.entries(CATS).map(([k,[n]])=>`<option value="${k}">${esc(t(n))}</option>`).join("");
   $("subjList").innerHTML=P.subjects.map(s=>`<li><i style="width:10px;height:10px;border-radius:50%;flex:none;background:${catCol(s.cat)}"></i><span class="nm">${esc(s.name)} <span style="color:var(--soft);font-size:13px">${esc(t(CATS[s.cat]?.[0]||"catOther"))}</span></span><input type="number" min="0" max="6000" step="30" value="${+s.goal||0}" data-goal="${esc(s.id)}" aria-label="${esc(s.name)}"><button type="button" data-rm="${esc(s.id)}">${esc(t("del"))}</button></li>`).join("");
@@ -3550,6 +3563,7 @@ $("react").onchange=e=>{P.react=e.target.checked;saveP()};
 $("ana").onchange=e=>{P.ana=e.target.checked;saveP();if(!P.ana)store.set("evq",[])};
 $("tester").onchange=e=>{const v=e.target.value.trim();P.tester=/^[A-Za-z0-9_-]{0,16}$/.test(v)?v:P.tester;e.target.value=P.tester;saveP()};
 $("dim").onchange=e=>{P.dim=e.target.checked;saveP();wake()};
+$("awake").onchange=e=>{P.awake=e.target.checked;saveP();Awake.sync()};
 $("endSnd").onchange=e=>{P.endSnd=e.target.checked;saveP();if(P.endSnd)Music.chime("focus")};   /* turning it on lets the student hear it once */
 /* the browser's permission question appears only here, after the student's own tap */
 $("endNtf").onchange=async e=>{const el=e.target,n=$("ntfNote"),say=k=>{n.textContent=k?t(k):"";n.hidden=!k};say("");

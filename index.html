@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-7416jX8RY8GLL5ntS88rV8vNP8RaQkFPebhLgiBh8vo=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-14SV6uGd5iFL8ULyay2zOkEu+7QkWIlu63/skMq7lMk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co wss://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-7416jX8RY8GLL5ntS88rV8vNP8RaQkFPebhLgiBh8vo=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-jC7IhCc6bnf2qDgrMGX8JmJ/etvALB0UkituBUJL6VI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co wss://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -7833,6 +7833,7 @@ const I18N = {
 		m_seatMoved: "席がほかの人にわたったので、空いている席に移りました。",
 		m_seatMovedOn: "席がほかの人にわたったので、空いている席に移りました。記録は続いています。",
 		m_seatGoneOn: "席がほかの人にわたりました。記録は続いています。",
+		m_seatGone: "集中しているあいだに、席がほかの人にわたりました。ほかの席や場所をえらんでください。",
 		m_blocked: "その席は、となりの人のひとり札で空けてあります。",
 		m_soloNo: "両隣が空いているときだけ、ひとり札を出せます。",
 		m_soloOn: "ひとり札を出しました。両隣には誰も座れません。",
@@ -10898,6 +10899,10 @@ const Toast = {
 		clearTimeout(this.nextT);
 		if (this.wait.length) this.nextT = setTimeout(() => this.next(), 1200);
 	},
+	/* what was held back and is no longer true */
+	drop(p) {
+		this.wait = this.wait.filter(x => !x.k.startsWith(p));
+	},
 	next() {
 		if (this.busy() || document.hidden || !$("toast").hidden || !$("reward").hidden) {
 			this.later();
@@ -12668,6 +12673,8 @@ const Presence = {
 				this.held = false;
 			}
 			const inRoom = map && this.room?.startsWith(map + "-");
+			/* the session that went on without a chair is over: asked for at once */
+			if (this.gone && S.phase === "idle") this.noSeatAt = -1e9;
 			if (map && !this.away && Date.now() > this.limited) {
 				const seatOff = P.seat >= 0 && P.seat !== this.seat0 && performance.now() - this.noSeatAt > 55e3;
 				if (!inRoom || seatOff) {
@@ -12734,12 +12741,14 @@ const Presence = {
 				P.seat = -1;
 				P.solo = false;
 				saveP();
-				msg(a.shut ? "m_noChairSolo" : "m_full");
+				/* after a session that went on without a chair: that message waits until the reward card is closed */
+				if (!this.gone) msg(a.shut ? "m_noChairSolo" : "m_full");
 				changed();
 			} else if (!this.gone) msg("m_seatGoneOn");
 			this.gone = true;
 			return true;
 		}
+		if (this.gone) Toast.drop("m_seat");
 		this.gone = false;
 		if (this.seat0 !== seat) {
 			const eye = Map3D.eyeOn;
@@ -12969,6 +12978,7 @@ const Presence = {
 		this.away = false;
 		this.limited = 0;
 		this.noSeatAt = -1e9;
+		this.gone = false;
 		this.push(0);
 	},
 	leave() {
@@ -12979,6 +12989,7 @@ const Presence = {
 		Chat.reset?.();
 		this.away = false;
 		this.limited = 0;
+		this.gone = false;
 		this.room = null;
 		this.rev = 0;
 		if (this.cfg) this.push(0);

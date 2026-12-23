@@ -56,7 +56,7 @@ const HOURS = [[7, "morning"], [12, "day"], [17, "evening"], [19, "night"]];
 		await p.evaluate(h => (window.__at(h), window.__ff.Map3D.hour()), h);
 		await wait(2500);
 		const f = await pic(p, "town-" + k);
-		ground[k] = await mean(f, [0.36, 0.86, 0.1, 0.02]);
+		ground[k] = await mean(f, [0.33, 0.815, 0.1, 0.02]); /* lawn between the observatory and the gate, clear of the bar */
 	}
 	say(await p.evaluate(() => window.__cv === document.querySelector("#stage canvas")), "the light changes in the running scene");
 	const L = Object.fromEntries(Object.entries(ground).map(([k, c]) => [k, Math.round(light(c))]));

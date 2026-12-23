@@ -1,7 +1,8 @@
 /* The same pictures of every 3D scene, with the clock, the random numbers and the animations frozen, so that two versions of the app can be compared
    pixel by pixel. Also counts the triangles and draw calls of each frame.
      node scenes.mjs shoot <out folder> [scene ...]     ROOT=<other copy of the app> to photograph another version
-                                                        PREFS='{"look":"retro"}' other settings, DPR=2 a finer screen, W=390 H=844 another size
+                                                        PREFS='{"look":"retro"}' other settings, DPR=2 a finer screen, W=390 H=844 another size,
+                                                        AT=12 another hour of the day (7 morning, 12 day, 17 evening, 19 night)
      node scenes.mjs compare <folder A> <folder B>      prints how many pixels differ; writes the differences to <folder B>/diff
    Scenes: town, town-far, <room>, <room>-seat, home, cc-<n> (creator), cl-<n> (closet preview). CHROME=<path> when Chrome is not installed. */
 import {chromium} from "playwright-core";
@@ -59,9 +60,12 @@ export async function cacheNet(ctx, sent = null) {
 }
 export const launch = () => chromium.launch(process.env.CHROME ? {executablePath: process.env.CHROME} : {channel: "chrome"});
 const wait = ms => new Promise(r => setTimeout(r, ms));
-export function freezeInit({scene, look, looks, sessions, prefs = {}}) {
-	/* clock: stands still at a winter evening; performance.now() stays at 0 until __jump() */
-	const T0 = Date.UTC(2026, 11, 10, 10, 0, 0), D = Date;
+export function freezeInit({scene, look, looks, sessions, prefs = {}, at = 19}) {
+	/* clock: stands still at 19:00 on a winter day in Japan (or another hour); performance.now() stays at 0 until __jump() */
+	const D = Date, hour = h => D.UTC(2026, 11, 10, h - 9, 0, 0);
+	let T0 = hour(at);
+	/* another hour of the same day, in the running page: the scene changes its light (Map3D.hour) */
+	window.__at = h => { T0 = hour(h); window.__app?.Map3D.hour?.(); };
 	let V = 0;
 	window.Date = class extends D { constructor(...a) { a.length ? super(...a) : super(T0); } static now() { return T0; } };
 	performance.now = () => V;
@@ -103,7 +107,7 @@ export async function shoot(b, url, scene, out) {
 	const ctx = await b.newContext({viewport: phone ? {width: 390, height: 844} : {width: +process.env.W || 1280, height: +process.env.H || 800}, locale: "ja-JP", timezoneId: "Asia/Tokyo", serviceWorkers: "block", deviceScaleFactor: phone ? 2 : +process.env.DPR || 1});
 	await cacheNet(ctx);
 	const L = phone ? LOOKS[+n] : LOOKS[0];
-	await ctx.addInitScript(freezeInit, {scene, look: L.preset ? AVM.applyPreset(AVM.normalize({hair: 0, hc: 0, skin: 0}), L.preset) : L, sessions: true, prefs: JSON.parse(process.env.PREFS || "{}")});
+	await ctx.addInitScript(freezeInit, {scene, look: L.preset ? AVM.applyPreset(AVM.normalize({hair: 0, hc: 0, skin: 0}), L.preset) : L, sessions: true, prefs: JSON.parse(process.env.PREFS || "{}"), at: +(process.env.AT || 19)});
 	const p = await ctx.newPage(), errs = [];
 	p.on("pageerror", e => errs.push(e.message)); p.on("console", m => { if (m.type() === "error") errs.push(m.text()); });
 	await p.goto(url + "/index.html#room");

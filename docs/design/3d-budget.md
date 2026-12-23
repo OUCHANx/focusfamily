@@ -108,7 +108,9 @@ What smoothing costs on a graphics chip, counted, not timed (here the processor 
 ## Bright things and the pictures in the windows
 
 - A shining material is at most 1.6 times its colour (`SHINE`, applied by `glowCol`); glow strength 0.3, radius 0.4. Lanterns and globes use `shadeM` (darker ends), so that they keep their shape. White desks and marble have a base colour below 85 %, rooms with much white less exposure (`EXPOSURE`). Check: no part of a picture may be plain white except paper.
-- `skyTex` draws the night sky: 512x256 points (0.7 MB); only where the window fills the view 1024x512 (cafe, night train: 2.8 MB each) or 1024x256 (lighthouse, all round: 1.4 MB). One picture serves all windows of a room, each shows another part (`skyPart`).
+- The colours of the sky, the light, the ground and the windows come from the table `GRADE`, one row per time of day. `byHour(f)` runs `f` with the row of now and again when the next one begins; `tone(material, kind)` marks what is ground (`land`, `water`), stands on it (`things`) or shines (`lamp`, `win`). A new outdoor place calls `openAir` (light, haze, `skyDome`); a new window uses `skyPane(skyTex(…))`; a new light on the ground is one more line in the list for `pools` (all pools of a scene are one draw call, 2 triangles each).
+- `skyDome` (town, My Home, roof terrace) is one ball drawn after everything else, so only points where sky is seen are computed; no picture memory. It sinks with the height of the camera, so that the moon stands above the hills in the opening view: whoever changes that view runs `node tools/hourtest.mjs`, which looks for the moon on three screen sizes.
+- `skyTex` draws the sky in a window for the time of day (stars and the Milky Way at night, clouds by day): 512x256 points (0.7 MB); only where the window fills the view 1024x512 (cafe, night train: 2.8 MB each) or 1024x256 (lighthouse, all round: 1.4 MB). One picture serves all windows of a room, each shows another part (`skyPart`).
 - The largest picture of every scene is the sheet with the faces, 3584x2048 points (39 MB).
 
 ## When a frame is drawn
@@ -123,6 +125,7 @@ There is no loop. `request(reason)` asks for one frame; `Draw` and `beat()` deci
 | Room, while the camera moves | up to 30 a second |
 | Room, up to 10 s after a touch | 8 a second |
 | Room, later | 4 a second; one every 5 s in かるい or with reduced motion |
+| Another time of day begins (5, 9, 16, 18 o'clock) | one, with new light and shadows; the pictures in the windows are drawn again in the same memory |
 | Somebody sits, stands, starts, ends; another minute; a seat is chosen; new size; graphics context given back | one at once (changes of other people at most once a second) |
 | Previews in the creator and the closet | up to 30 a second, 1.5 pixels per point, given back when the dialog closes |
 

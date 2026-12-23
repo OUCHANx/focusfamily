@@ -72,12 +72,12 @@ Until 2026-12-23 `scenes.mjs` photographed every room with the seats of the libr
 | `light-seat` | 45,000 | 54 | 50,000 | 56 | 49,000 | 40,034 / 50, 45,996 / 52, 47,219 kB | 1,150,266 / 54, 1,150,266 / 54 |
 | `obs` | 80,000 | 75 | 80,000 | 75 | 49,000 | 72,874 / 70, 72,874 / 70, 47,525 kB | 1,171,916 / 101, 1,171,916 / 101 |
 | `obs-seat` | 45,000 | 42 | 50,000 | 44 | 49,000 | 38,612 / 39, 46,200 / 41, 47,525 kB | 1,162,974 / 63, 1,162,974 / 63 |
-| `green` | 100,000 | 91 | 100,000 | 91 | 53,500 | 94,449 / 85, 94,449 / 85, 51,042 kB | 1,182,329 / 294, 1,182,329 / 294 |
-| `green-seat` | 110,000 | 81 | 115,000 | 83 | 53,500 | 107,172 / 77, 111,508 / 79, 51,042 kB | 1,158,416 / 106, 1,158,416 / 106 |
+| `green` | 112,000 | 96 | 112,000 | 96 | 53,500 | 106,453 / 90, 106,453 / 90, 51,066 kB | 1,182,329 / 294, 1,182,329 / 294 |
+| `green-seat` | 125,000 | 88 | 130,000 | 90 | 53,500 | 119,176 / 82, 123,512 / 84, 51,066 kB | 1,158,416 / 106, 1,158,416 / 106 |
 | `wa` | 90,000 | 80 | 90,000 | 80 | 53,000 | 83,755 / 74, 83,755 / 74, 51,021 kB | 1,167,174 / 100, 1,167,174 / 100 |
 | `wa-seat` | 55,000 | 61 | 60,000 | 64 | 53,000 | 50,014 / 57, 55,434 / 59, 51,021 kB | 1,157,636 / 57, 1,157,636 / 57 |
-| `roof` | 145,000 | 101 | 145,000 | 101 | 48,000 | 136,960 / 95, 136,960 / 95, 46,126 kB | 1,185,481 / 178, 1,185,481 / 178 |
-| `roof-seat` | 95,000 | 73 | 100,000 | 75 | 48,000 | 88,094 / 69, 97,308 / 71, 46,126 kB | 1,161,010 / 89, 1,161,010 / 89 |
+| `roof` | 145,000 | 108 | 145,000 | 108 | 48,000 | 131,746 / 102, 131,746 / 102, 46,193 kB | 1,185,481 / 178, 1,185,481 / 178 |
+| `roof-seat` | 95,000 | 82 | 100,000 | 84 | 48,000 | 82,880 / 76, 92,094 / 78, 46,193 kB | 1,161,010 / 89, 1,161,010 / 89 |
 | `bloom` | 110,000 | 96 | 110,000 | 96 | 55,500 | 101,738 / 90, 101,738 / 90, 53,555 kB | 1,175,793 / 249, 1,175,793 / 249 |
 | `bloom-seat` | 90,000 | 72 | 95,000 | 74 | 55,500 | 84,810 / 67, 89,146 / 69, 53,555 kB | 1,159,647 / 77, 1,159,647 / 77 |
 | `night` | 130,000 | 86 | 130,000 | 86 | 47,500 | 119,070 / 81, 119,070 / 81, 46,105 kB | 1,181,893 / 111, 1,181,893 / 111 |
@@ -109,7 +109,8 @@ What smoothing costs on a graphics chip, counted, not timed (here the processor 
 
 - A shining material is at most 1.6 times its colour (`SHINE`, applied by `glowCol`); glow strength 0.3, radius 0.4. Lanterns and globes use `shadeM` (darker ends), so that they keep their shape. White desks and marble have a base colour below 85 %, rooms with much white less exposure (`EXPOSURE`). Check: no part of a picture may be plain white except paper.
 - The colours of the sky, the light, the ground and the windows come from the table `GRADE`, one row per time of day. `byHour(f)` runs `f` with the row of now and again when the next one begins; `tone(material, kind)` marks what is ground (`land`, `water`), stands on it (`things`) or shines (`lamp`, `win`). A new outdoor place calls `openAir` (light, haze, `skyDome`); a new window uses `skyPane(skyTex(…))`; a new light on the ground is one more line in the list for `pools` (all pools of a scene are one draw call, 2 triangles each).
-- `skyDome` (town, My Home, roof terrace, greenhouse) is one ball drawn after everything else, so only points where sky is seen are computed; no picture memory. In the town its horizon follows the line of the hills (`skyFollow`), so that sun and moon stand above them from every height: whoever changes the opening view runs `node tools/hourtest.mjs`, which looks for the moon on three screen sizes.
+- `skyDome` (town, My Home, roof terrace, greenhouse) is one ball drawn after everything else, so only points where sky is seen are computed; no picture memory. In the town its horizon follows the line of the hills (`skyFollow`), so that sun and moon stand above them from every height: whoever changes the opening view runs `node tools/hourtest.mjs`, which looks for the moon and for a sun brighter than its sky on five screens. A sun or moon that would be cut by the upper edge comes down by at most 3 degrees.
+- Light on a floor (`floorLight`, used by `pools`) multiplies the colour of the floor in きれい, so that grass stays green; in かるい it is added.
 - `skyTex` draws the sky in a window for the time of day (stars and the Milky Way at night, clouds by day): 512x256 points (0.7 MB); only where the window fills the view 1024x512 (cafe, night train: 2.8 MB each) or 1024x256 (lighthouse, all round: 1.4 MB). One picture serves all windows of a room, each shows another part (`skyPart`).
 - The largest picture of every scene is the sheet with the faces, 3584x2048 points (39 MB).
 
@@ -119,11 +120,12 @@ What smoothing costs on a graphics chip, counted, not timed (here the processor 
 - The first town of a visit comes down slowly for 5.5 s; a touch, a key or the wheel ends that; not with less motion. It is counted by pictures, so a slow first picture does not swallow it.
 - **Rooms from above**: the table `ROOM` has the size of each room, `frameOn` finds the nearest camera that sees it between the buttons. Wide screens show the whole room, upright ones all seats (the library: its middle), and the train along its length. A new room needs a line in `ROOM` and a colour in `GROUND`.
 - **The ground around a room** (`landUnder`) is one draw call with 2 triangles and no picture: the colour of the room, a soft shadow at the foot of its walls, no edge. Under the night train it is a landscape that passes. It is only drawn from above, never from a seat.
+- **Places under the open sky** (roof terrace, greenhouse) stand on `garden(way, …)`: lawn, sand paths and the shade at the foot of the house, painted by the chip (2 numbers per path, no picture). `many` draws all houses, roofs, windows or trees of a kind in one call; `trees`, `shades`, `scatter` place them. Nothing may float: a new outdoor place gets a ground, and its pictures are looked at by day too (`AT=12 node tools/scenes.mjs shoot <folder> roof roof-seat`).
 - `node tools/viewtest.mjs` checks all of this on four screen sizes.
 
 ## When a frame is drawn
 
-There is no loop. `request(reason)` asks for one frame; `Draw` and `beat()` decide what may move by itself. `window.__ffDraw` counts the frames by reason.
+There is no loop. A new size of the stage empties the canvas, so `fit` draws the next picture in the same step. `request(reason)` asks for one frame; `Draw` and `beat()` decide what may move by itself. `window.__ffDraw` counts the frames by reason.
 
 | Where | Frames |
 |---|---|

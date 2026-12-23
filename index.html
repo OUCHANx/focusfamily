@@ -16409,7 +16409,7 @@ async function buildScene() {
 		m.blending = THREE.CustomBlending;
 		m.blendSrc = THREE.DstColorFactor;
 		m.blendDst = THREE.OneFactor;
-		byHour(q => m.color.setScalar(q.lamp * FLOOR));
+		byHour(q => m.color.setRGB(1.25, 0.92, 0.62).multiplyScalar(q.lamp * FLOOR));
 		return m;
 	};
 	const pools = (list, y = 0.1) => {
@@ -17065,7 +17065,7 @@ float way(vec2 p){return ${way.glsl};}
 			const [dx, dz] = at(h, 0, -side * (D / 2));
 			wall.push([dx, Y + 0.75, dz, 0.8, 1.5, 0.12, ry, "#7a5238"]);
 			const [lx, lz] = at(h, 0, -side * (D / 2 + 1.1));
-			lit.push([lx, lz, W + 1, 4.4, ry, 0.8]);
+			lit.push([lx, lz, W + 2, 5, ry, 0.5]);
 		});
 		/* windows on both floors of the house below the terrace, with a sill */
 		for (const [n, half, turn] of [
@@ -17082,7 +17082,7 @@ float way(vec2 p){return ${way.glsl};}
 							const [px, pz] = on(half + dep / 2);
 							wall.push([px, h, pz, w, ph, dep, turn, c]);
 						},
-						[px, pz] = on(half + 0.07);
+						[px, pz] = on(half + 0.12);
 					/* some rooms are dark */
 					win.push([
 						px,

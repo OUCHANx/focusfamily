@@ -143,7 +143,7 @@ Focusfamily's own exceptions in one line: the night town is the brand, so **warm
 ## Copy
 
 ### 33. Vague buttons ("OK", "送信", "続ける")
-- **Fix:** name the result: "入る", "申請する", "灯りを贈る ✨5", "受け取る". The toast echoes the same verb ("申請しました").
+- **Fix:** name the result: "入る", "申請する", "あかりを贈る ✨5", "受け取る". The toast echoes the same verb ("申請しました").
 
 ### 34. Explaining the UI in the UI
 - **Problem:** permanent hints describing how to use the app. [OpenAI frontend prompt]
@@ -151,7 +151,7 @@ Focusfamily's own exceptions in one line: the night town is the brand, so **warm
 
 ### 35. Invented numbers
 - **Problem:** fake user counts or stats. [avoid-ai-design L4]
-- **Fix:** sample people are labelled サンプル in profiles and the demo note; never present samples as real users in marketing or stats.
+- **Fix:** sample people are labelled 見本 on their name tags, in profiles and wherever people are counted (いま3人・見本52人), and have no invented flag, streak or hours; never present samples as real users in marketing or stats.
 
 ### 36. Errors that don't help
 - **Bad:** "うまくいきませんでした". **Good:** "通信できませんでした。電波のよい所でもう一度「申請」を押してください。"

@@ -50,7 +50,7 @@ All tokens live in `:root` at the top of `index.html`. Use the token, never a ra
 - Floating panels sit `--space-3` (12px) from the screen edge, `--space-2` on phones.
 
 ## Radius
-`--r-s` 8 (inputs, small buttons) · `--r-m` 14 (buttons, rows, bar buttons) · `--r-l` 22 (panels, sheets, cards) · `--r-pill` 999 (chips, tags, toast, segmented filters only). Inner radius = outer radius − padding (nested radii).
+`--r-s` 8 (inputs, small buttons) · `--r-m` 14 (buttons, rows, bar buttons) · `--r-l` 22 (panels, sheets, cards) · `--r-pill` 999 (chips, tags, segmented filters only). Inner radius = outer radius − padding (nested radii).
 
 ## Elevation (shadows are neutral, two-part)
 | Token | Value | Use |

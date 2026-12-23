@@ -16181,6 +16181,7 @@ async function buildScene() {
 	};
 	Map3D.update = () => {
 		if (!buildReady) return;
+		if (ratio && pixels() !== ratio) fit(); /* a session began or ended */
 		if (eyeOn && P.seat >= 0 && !glide) eyeCam();
 		if (me3 && !CITY) W.syncSeat();
 		people();
@@ -16885,8 +16886,10 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		}
 	};
 	let camSolids = null;
+	/* also asks the single shapes that mergeStill put on the layer that is not drawn */
 	const camRay = new THREE.Raycaster(),
 		camPick = {key: null, a: null};
+	camRay.layers.enableAll();
 	const eyeCam = () => {
 		const s = SEATS[P.seat];
 		if (!s) return;
@@ -17029,6 +17032,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 				out = [],
 				v2 = new THREE.Vector2(),
 				solid = [];
+			R.layers.enableAll();
 			eyeOn = true;
 			Map3D.eyeOn = true;
 			const all = new Set(single);

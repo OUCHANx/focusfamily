@@ -1,9 +1,11 @@
 # Focusfamily town kit: soft toy-like roof, framed window, rounded door, chimney. Unit-sized; the app scales them per house.
-# Run: /Applications/Blender.app/Contents/MacOS/Blender -b -P tools/blender/town.py -- assets/town.glb [preview.png]
+# Run: tools/build-assets.sh kit town   (or Blender -b -P tools/blender/town.py -- kit.glb town.glb [preview.png])
+# kit.glb: roof, window and spire, used by My Home and the views from the rooms; town.glb: the rest, only for the older village (fallback of plaza.glb).
 # Blender Z-up; the front of a building faces +Y (three.js -Z... after export Y-up, front faces +Z because glTF maps +Y(blender) to -Z).
-import bpy, sys, math, bmesh
+import bpy, sys, os, math, bmesh
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from common import picture
 argv = sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else []
-OUT = argv[0] if argv else "/tmp/town.glb"; PNG = argv[1] if len(argv) > 1 else None
+OUT = argv[:2] if len(argv) > 1 else ["/tmp/kit.glb", "/tmp/town.glb"]; PNG = argv[2] if len(argv) > 2 else None
 bpy.ops.wm.read_factory_settings(use_empty=True)
 def bev(o, w, seg=3):
     m = o.modifiers.new("b", "BEVEL"); m.width = w; m.segments = seg; m.limit_method = "NONE"
@@ -65,12 +67,13 @@ for f in [(3,2,1,0),(0,1,4),(1,2,4),(2,3,4),(3,0,4)]: bm.faces.new([vs[i] for i 
 me = bpy.data.meshes.new("sp"); bm.normal_update(); bm.to_mesh(me); sp = bpy.data.objects.new("sp", me); bpy.context.collection.objects.link(sp); bev(sp, .06, 3)
 bpy.ops.mesh.primitive_uv_sphere_add(radius=.06, location=(0, 0, 1.0)); ball = bpy.context.object; bpy.ops.object.shade_smooth()
 P["spire"] = join("spire", [sp, ball])
-for o in bpy.data.objects: o.select_set(o.name in P)
-bpy.ops.export_scene.gltf(filepath=OUT, export_format="GLB", use_selection=True, export_materials="NONE", export_apply=True)
-print("EXPORTED", OUT, {k: len(v.data.polygons) for k, v in P.items()})
+KIT = ("roof", "window", "spire")
+for out, names in zip(OUT, (KIT, [k for k in P if k not in KIT])):
+    for o in bpy.data.objects: o.select_set(o.name in names)
+    bpy.ops.export_scene.gltf(filepath=out, export_format="GLB", use_selection=True, export_materials="NONE", export_apply=True)
+    print("EXPORTED", out, {k: len(P[k].data.polygons) for k in names})
 if PNG:
     for i, (k, o) in enumerate(P.items()): o.location.x += (i - 1.5) * 1.8
     cam = bpy.data.cameras.new("c"); co = bpy.data.objects.new("c", cam); bpy.context.collection.objects.link(co)
     co.location = (1.5, 7, 2.5); co.rotation_euler = (math.radians(78), 0, math.radians(168)); cam.lens = 40; bpy.context.scene.camera = co
-    sc = bpy.context.scene; sc.render.engine = "BLENDER_WORKBENCH"; sc.display.shading.light = "STUDIO"
-    sc.render.resolution_x, sc.render.resolution_y = 1400, 520; sc.render.filepath = PNG; bpy.ops.render.render(write_still=True)
+    picture(PNG, 1400, 520)

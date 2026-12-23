@@ -21,6 +21,10 @@
 	}
 }
 </script>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/meshopt_decoder.module.js">
+<link rel="modulepreload" href="js/chibi.js"><link rel="preload" as="fetch" crossorigin href="assets/chibi.glb">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="assets/icon-180.png"><meta name="theme-color" content="#2a1f3a"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Focusfamily">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2216%22 fill=%22%231d1530%22/%3E%3Ccircle cx=%2232%22 cy=%2230%22 r=%2214%22 fill=%22%23ff9a4a%22/%3E%3Crect x=%2228%22 y=%2244%22 width=%228%22 height=%2210%22 rx=%223%22 fill=%22%23ffc46b%22/%3E%3C/svg%3E">
 <style>
@@ -1630,11 +1634,6 @@ img.ic{
 	margin-right:3px;
 	vertical-align:-2px
 }
-.big2 .ic.cr{
-	width:28px;
-	height:28px;
-	vertical-align:-4px
-}
 #b-cam .ic{
 	width:18px;
 	height:18px;
@@ -1665,13 +1664,6 @@ img.ic{
 }
 .prem{
 	text-align:center
-}
-.pmlist{
-	text-align:left;
-	margin:10px auto;
-	max-width:320px;
-	padding-left:20px;
-	line-height:1.9
 }
 .pmtag{
 	color:var(--gold)!important;
@@ -1704,12 +1696,6 @@ img.ic{
 	margin-left:4px;
 	opacity:.8
 }
-.wthumb{
-	width:50px;
-	height:60px;
-	display:block;
-	margin:0 auto
-}
 .it small.short{
 	color:var(--lamp2);
 	font-weight:700
@@ -1721,13 +1707,6 @@ img.ic{
 }
 .it.on{
 	outline:2px solid var(--lamp)
-}
-.big2{
-	font-size:var(--fs-6);
-	font-weight:900;
-	text-align:center;
-	margin:6px 0;
-	color:var(--wax)
 }
 .qtop{
 	display:flex;
@@ -3551,7 +3530,7 @@ dialog h2{
 	}
 }
 /* ===== design-system pass (2026-11-30): docs/design/ui-audit-2026-11-30.md ===== */
-/* readable calendar: text colour follows the cell's lamp level */
+/* readable calendar: text colour follows the cell's light level */
 .calgrid .d.l1,.calgrid .d.l2{
 	color:var(--ink)
 }
@@ -4257,7 +4236,7 @@ nav a[aria-current=page]{
 	background:var(--lamp);
 	color:var(--on-lamp)
 }
-/* calendar: lamp levels on paper (text always dark) */
+/* calendar: light levels on paper (text always dark) */
 .calgrid .d{
 	background:var(--card2);
 	color:var(--ink)
@@ -4771,21 +4750,6 @@ dialog.shopd[open]{
 	background:linear-gradient(120deg,#ffd7a8,#ffe9c9 55%,#fff3dd);
 	box-shadow:0 4px 0 var(--ledge)
 }
-.feat-t small{
-	display:block;
-	font-size:var(--fs-1);
-	font-weight:900;
-	color:var(--wax)
-}
-.feat-t b{
-	font-size:var(--fs-5);
-	font-weight:900
-}
-.feat-items{
-	display:flex;
-	gap:var(--space-2);
-	justify-content:flex-end
-}
 .fi{
 	display:grid;
 	justify-items:center;
@@ -4931,9 +4895,6 @@ dialog.shopd[open]{
 	}
 	.feat{
 		grid-template-columns:1fr
-	}
-	.feat-items{
-		justify-content:flex-start
 	}
 	.shopgrid{
 		grid-template-columns:repeat(2,minmax(0,1fr))
@@ -9823,8 +9784,9 @@ function nextUnlock(tot = doneMin()) {
 		pct: Math.max(0, Math.min(100, ((tot - prev) / (UNLOCK[id] - prev)) * 100))
 	};
 }
-const photo = id =>
-	`<span class="ph">${id === "my" ? "" : `<img src="places/${id}.webp" alt="" loading="lazy" onerror="this.remove()">`}<span class="em">${PLACE_EM[id] || "🏠"}</span>${isOpen(id) ? "" : `<span class="lk">${ic("lock")}</span>`}</span>`;
+/* room card picture: lists and tags take the small one (places/s, about 14 kB); the big card lets the browser choose */
+const photo = (id, big = false) =>
+	`<span class="ph">${id === "my" ? "" : `<img src="places/s/${id}.webp"${big ? ` srcset="places/s/${id}.webp 480w, places/${id}.webp 960w" sizes="(max-width:640px) 88vw, 320px"` : ""} width="480" height="300" alt="" loading="lazy" decoding="async" onerror="this.remove()">`}<span class="em">${PLACE_EM[id] || "🏠"}</span>${isOpen(id) ? "" : `<span class="lk">${ic("lock")}</span>`}</span>`;
 let quickAfter = false;
 const placeN = id =>
 	id === P.map && !P.city && !P.mine
@@ -9847,14 +9809,14 @@ function openCard(k) {
 	if (!isOpen(id)) {
 		const nu = nextUnlock(),
 			pct = nu && nu.id === id ? nu.pct : Math.min(100, (doneMin() / UNLOCK[id]) * 100);
-		c.innerHTML = `<button type="button" class="x" aria-label="閉じる">✕</button>${photo(id)}<h3>${ic("lock", "lk")}${crownOf(id)}${esc(t(MAPS[id].name))}</h3>${PREMIUM_ROOMS.includes(id) ? `<p class="pmtag">${esc(t("pmCard"))}</p>` : ""}<p>${esc(t(MAPS[id].name + "Sub"))}</p><p class="live">● ${esc(t("nowStudying", {n: placeN(id)}))}</p><p style="margin-top:10px;color:var(--ink);font-weight:700">${esc(t("unlockLeft", {left: leftFor(id)}))}</p><div class="ubar"><i style="width:${pct.toFixed(0)}%"></i></div><ul class="unlock-or"><li>${esc(t("unlockInvite", {n: INVITE_OPEN, h: invitedN()}))}</li><li>${esc(t("unlockPrem"))}</li></ul><button type="button" class="btn go" disabled>🔒 ${esc(t("lockedBtn"))}</button>`;
+		c.innerHTML = `<button type="button" class="x" aria-label="閉じる">✕</button>${photo(id, true)}<h3>${ic("lock", "lk")}${crownOf(id)}${esc(t(MAPS[id].name))}</h3>${PREMIUM_ROOMS.includes(id) ? `<p class="pmtag">${esc(t("pmCard"))}</p>` : ""}<p>${esc(t(MAPS[id].name + "Sub"))}</p><p class="live">● ${esc(t("nowStudying", {n: placeN(id)}))}</p><p style="margin-top:10px;color:var(--ink);font-weight:700">${esc(t("unlockLeft", {left: leftFor(id)}))}</p><div class="ubar"><i style="width:${pct.toFixed(0)}%"></i></div><ul class="unlock-or"><li>${esc(t("unlockInvite", {n: INVITE_OPEN, h: invitedN()}))}</li><li>${esc(t("unlockPrem"))}</li></ul><button type="button" class="btn go" disabled>🔒 ${esc(t("lockedBtn"))}</button>`;
 		c.querySelector(".x").onclick = closeCard;
 		return;
 	}
 	const draw = () => {
 		const st = Music.station(id);
 		c.innerHTML =
-			`<button type="button" class="x" aria-label="閉じる">✕</button>${photo(id)}<h3>${id === "my" ? "" : crownOf(id)}${esc(t(id === "my" ? "mapMy" : MAPS[id].name))}</h3>${PREMIUM_ROOMS.includes(id) ? `<p class="pmtag">${esc(t("pmCard"))}</p>` : ""}<p>${esc(t(id === "my" ? "myCityCard" : MAPS[id].name + "Sub"))}</p>` +
+			`<button type="button" class="x" aria-label="閉じる">✕</button>${photo(id, true)}<h3>${id === "my" ? "" : crownOf(id)}${esc(t(id === "my" ? "mapMy" : MAPS[id].name))}</h3>${PREMIUM_ROOMS.includes(id) ? `<p class="pmtag">${esc(t("pmCard"))}</p>` : ""}<p>${esc(t(id === "my" ? "myCityCard" : MAPS[id].name + "Sub"))}</p>` +
 			(id === "my" ? "" : `<p class="live">● ${esc(t("nowStudying", {n: placeN(id)}))}</p>`) +
 			`<p style="margin-top:8px">${esc(t("musicHere"))}</p><button type="button" class="mu" title="${esc(t("musicHere"))}">${ic("music")}${esc(st === "off" ? t("musicOff") : t("st_" + st))}</button>${id !== "my" && Presence.online ? roomPicker(id) : ""}<p style="margin-top:10px;color:var(--ink);font-weight:700">${esc(t("enterQ"))}</p>` +
 			(id === "my"
@@ -10718,7 +10680,6 @@ const SHOP_CAT = {
 };
 /* real 3D pictures of each item (tools/itemshots.mjs → assets/items/*.png) */
 const thumb = k => `<img class="thumb" src="assets/items/${k}.png" alt="" loading="lazy">`;
-const SHOP_BG = {nature: "#dff1d8", furn: "#f7e2c8", light: "#fff0c2", build: "#e3e8f6"};
 const catOf = k => Object.keys(SHOP_CAT).find(c => SHOP_CAT[c].includes(k)) || "furn";
 let shopCat = "all";
 const SHOP_NEW = new Set(["sakura", "cafe", "books", "clock"]);
@@ -11006,7 +10967,6 @@ $("b-chat").onclick = () => {
 	Chat.toggle();
 };
 /* speaker: pick the music for the place you are in and mix rain / cafe sounds. Its look (P.spk) will come from a gacha later */
-const SPEAKERS = {basic: {icon: "speaker"}};
 const Speaker = {
 	open: false,
 	show() {
@@ -11997,21 +11957,6 @@ function openStore(tab) {
 	openShop();
 }
 /* the closet: hats and glasses, bought with lights or coins, opened by quest chapter 1 */
-const WEAR = {
-	hat: [
-		["", "wNone", 0, ""],
-		["beret", "wBeret", 80, "akari"],
-		["knit", "wKnit", 120, "akari"],
-		["straw", "wStraw", 150, "akari"],
-		["crown", "wCrown", 50, "coins"]
-	],
-	glasses: [
-		["", "wNone", 0, ""],
-		["round", "wRound", 60, "akari"],
-		["star", "wStar", 30, "coins"]
-	]
-};
-const WEAR_EM = {beret: "🧑‍🎨", knit: "🧶", straw: "👒", crown: "👑", round: "👓", star: "⭐"};
 let clCat = "skin";
 /* owned / price / which skin opens an item: free items are always yours (basic self-expression is never locked) */
 function itemState(it, stt) {
@@ -12028,7 +11973,7 @@ async function clPreview() {
 	const host = $("clPrevHost");
 	if (!host) return;
 	try {
-		const C = await charParts();
+		const C = await peopleParts();
 		if (!C?.v2 || P.lp) throw 0;
 		const THREE = await import("three");
 		if (!clP3) {
@@ -13037,12 +12982,12 @@ const Travel = (() => {
 			if ((b.charCodeAt(i >> 3) >> (7 - (i & 7))) & 1)
 				dots.push([90 - (Math.floor(i / 120) + 0.5) * 3, -180 + ((i % 120) + 0.5) * 3]);
 	}
-	const lamps = [];
+	const glows = [];
 	for (let k = 0; k < 70; k++) {
 		const r = hash("lamp" + k),
 			jp = k < 14;
 		const d = jp ? [33 + (r % 1100) / 100, 131 + ((r >>> 11) % 1400) / 100] : dots[(r >>> 3) % dots.length];
-		lamps.push({la: d[0], lo: d[1], ph: (r % 628) / 100});
+		glows.push({la: d[0], lo: d[1], ph: (r % 628) / 100});
 	}
 	let raf = 0,
 		t0 = 0,
@@ -13090,7 +13035,7 @@ const Travel = (() => {
 			}
 		}
 		g.globalAlpha = 1;
-		for (const l of lamps) {
+		for (const l of glows) {
 			const [x, y, z] = P3(l.la, l.lo);
 			if (z <= 0.05) continue;
 			const f = 0.6 + 0.4 * Math.sin(t / 400 + l.ph),
@@ -13130,109 +13075,165 @@ const Travel = (() => {
 		}
 	};
 })();
-/* chibi hair and body modelled in Blender (tools/blender/chars.py → assets/chars.glb); falls back to the code-built shapes */
-let charPartsP = null;
-function charParts() {
-	return (
-		charPartsP ||
-		(charPartsP = (async () => {
-			try {
-				const {GLTFLoader} = await import("three/addons/loaders/GLTFLoader.js");
-				const ld = new GLTFLoader(),
-					out = {};
-				try {
-					const g = await ld.loadAsync("assets/buildings.glb");
-					out.bld = {};
-					for (const c of g.scene.children) out.bld[c.name] = c;
-				} catch (e) {
-					console.warn("buildings.glb", e);
-				}
-				/* buildings remade with Higgsfield image-to-3D (tools/blender/hf_building.py → assets/bld/<name>.glb) replace the Blender ones of the same name */
-				if (out.bld)
-					await Promise.all(
-						["library"].map(n =>
-							ld
-								.loadAsync("assets/bld/" + n + ".glb")
-								.then(g => {
-									const c = g.scene.children[0];
-									if (c) {
-										c.name = n;
-										out.bld[n] = c;
-									}
-								})
-								.catch(e => console.warn("bld/" + n, e))
-						)
-					);
-				for (const f of ["assets/chars.glb", "assets/props.glb", "assets/town.glb", "assets/kaykit.glb"]) {
-					try {
-						const g = await ld.loadAsync(f);
-						const kk = f.includes("kaykit");
-						g.scene.traverse(o => {
-							if (kk && o.isMesh) {
-								o.updateWorldMatrix(true, false);
-								const geo = o.geometry.clone();
-								geo.applyMatrix4(o.matrixWorld);
-								geo.computeBoundingBox();
-								const b = geo.boundingBox;
-								geo.translate(-(b.min.x + b.max.x) / 2, -b.min.y, -(b.min.z + b.max.z) / 2);
-								(out.kk || (out.kk = {}))[o.name] = {geo, mat: o.material};
-								return;
-							}
-							if (o.isMesh) {
-								o.updateWorldMatrix(true, false);
-								const geo = o.geometry.clone();
-								geo.applyMatrix4(o.matrixWorld);
-								if (o.name === "window" || o.name === "door" || o.name === "frame") geo.rotateY(Math.PI);
-								out[o.name] = geo;
-							}
-						});
-					} catch (e) {
-						console.warn(f, e);
-					}
-				}
-				/* v2 characters (tools/blender/chibi.py → assets/chibi.glb, js/chibi.js); v1 parts above stay as the fallback */
-				try {
-					const CH = await import("./js/chibi.js"),
-						g = await ld.loadAsync("assets/chibi.glb");
-					out.v2 = CH.readParts(g.scene);
-					if (out.v2) out.CH = CH;
-				} catch (e) {
-					console.warn("chibi.glb", e);
-				}
-				return out;
-			} catch (e) {
-				console.warn("chars.glb", e);
-				return null;
-			}
-		})())
-	);
+/* ---------- the 3D files ----------
+   All assets/*.glb are packed (tools/pack-glb.mjs: positions, normals and indices in EXT_meshopt_compression, pictures in WebP) and are loaded in groups,
+   each group in parallel and only when a scene needs it:
+     people  chibi.glb                              every scene, the creator, the closet
+     town    plaza.glb + plaza.json, buildings.glb, bld/library.glb
+     rooms   props.glb, kaykit.glb, kit.glb         rooms and My Home; fetched quietly once the town stands still
+   Fallbacks, fetched only when the new file fails: chars.glb (people v1), town.glb (the older village city()).
+   A group that failed is asked for again the next time a scene is built. docs/design/3d-budget.md holds the size limits. */
+let glbP = null;
+const glbLoader = () =>
+	(glbP ||= Promise.all([
+		import("three/addons/loaders/GLTFLoader.js"),
+		import("three/addons/libs/meshopt_decoder.module.js")
+	])
+		.then(([{GLTFLoader}, {MeshoptDecoder}]) => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder))
+		.catch(e => {
+			glbP = null;
+			throw e;
+		}));
+/* packed attributes back to plain float arrays, so that a loaded shape can be merged, scaled and instanced like one built in code */
+async function plainGeo(geo) {
+	const {BufferAttribute} = await import("three");
+	for (const k in geo.attributes) {
+		const a = geo.attributes[k];
+		if (a.array instanceof Float32Array && !a.isInterleavedBufferAttribute) continue;
+		const n = a.itemSize,
+			f = new Float32Array(a.count * n);
+		for (let i = 0; i < a.count; i++) for (let j = 0; j < n; j++) f[i * n + j] = a.getComponent(i, j);
+		geo.setAttribute(k, new BufferAttribute(f, n));
+	}
+	return geo;
 }
-/* the plaza town layout (tools/blender/plaza.py → assets/plaza.glb, assets/plaza.json); null keeps the older village */
-let plazaP = null;
-function plazaParts() {
-	return (
-		plazaP ||
-		(plazaP = (async () => {
-			try {
-				const {GLTFLoader} = await import("three/addons/loaders/GLTFLoader.js");
-				const [g, lay] = await Promise.all([
-					new GLTFLoader().loadAsync("assets/plaza.glb"),
-					fetch("assets/plaza.json").then(r => r.json())
-				]);
-				const parts = {scenery: []};
-				for (const c of g.scene.children) {
-					if (c.name === "train_loco") parts.loco = c;
-					else if (c.name === "train_car") parts.car = c;
-					else parts.scenery.push(c);
-				}
-				return parts.loco && parts.car && lay.slots?.length ? {parts, lay} : null;
-			} catch (e) {
-				console.warn("plaza.glb", e);
-				plazaP = null;
+async function loadGLB(file) {
+	const ld = await glbLoader(),
+		get = () => ld.loadAsync("assets/" + file),
+		/* one more try after a second: a short gap in the connection must not bring the fallback world */
+		g = await get().catch(() => new Promise(r => setTimeout(r, 1000)).then(get)),
+		all = [];
+	g.scene.traverse(o => {
+		if (o.isMesh) all.push(plainGeo(o.geometry));
+	});
+	await Promise.all(all);
+	return g.scene;
+}
+/* every mesh of a file by name, with its place in the file baked into the shape */
+const bakedParts = (scene, each) =>
+	scene.traverse(o => {
+		if (!o.isMesh) return;
+		o.updateWorldMatrix(true, false);
+		each(o.name, o.geometry.clone().applyMatrix4(o.matrixWorld), o.material);
+	});
+/* keeps the promise of a group; forgets it when files are missing, so that the next scene asks again */
+const partGroup = load => {
+	let p = null;
+	return () =>
+		(p ||= load().then(
+			r => {
+				if (!r || r.whole === false) p = null;
+				return r;
+			},
+			e => {
+				console.warn("3d", e);
+				p = null;
 				return null;
 			}
-		})())
-	);
+		));
+};
+/* people: {v2, CH} (tools/blender/chibi.py, js/chibi.js); the v1 shapes (tools/blender/chars.py) only when that file fails */
+const newPeople = partGroup(async () => {
+	const [CH, sc] = await Promise.all([import("./js/chibi.js"), loadGLB("chibi.glb")]),
+		v2 = CH.readParts(sc);
+	return v2 ? {v2, CH} : null;
+});
+const oldPeople = partGroup(async () => {
+	const out = {};
+	bakedParts(await loadGLB("chars.glb"), (name, geo) => (out[name] = geo));
+	return out;
+});
+const peopleParts = async () => (await newPeople()) || (await oldPeople()) || {};
+/* things in rooms and in My Home: desk props (tools/blender/props.py), KayKit furniture, roof / window / spire (tools/blender/town.py) */
+const kitParts = partGroup(async () => {
+	const out = {};
+	bakedParts(await loadGLB("kit.glb"), (name, geo) => {
+		if (name === "window") geo.rotateY(Math.PI);
+		out[name] = geo;
+	});
+	return out;
+});
+const propParts = partGroup(async () => {
+	const out = {};
+	bakedParts(await loadGLB("props.glb"), (name, geo) => (out[name] = geo));
+	return out;
+});
+const kaykitParts = partGroup(async () => {
+	const kk = {};
+	bakedParts(await loadGLB("kaykit.glb"), (name, geo, mat) => {
+		geo.computeBoundingBox();
+		const b = geo.boundingBox;
+		geo.translate(-(b.min.x + b.max.x) / 2, -b.min.y, -(b.min.z + b.max.z) / 2);
+		kk[name] = {geo, mat};
+	});
+	return {kk};
+});
+const roomParts = async () =>
+	Object.assign({}, ...(await Promise.all([propParts(), kaykitParts(), kitParts()])));
+/* town: the plaza layout (tools/blender/plaza.py) and one building per slot (tools/blender/buildings.py; bld/<name>.glb: tools/blender/hf_building.py) */
+const buildingParts = partGroup(async () => {
+	const [all, ...own] = await Promise.all([
+			loadGLB("buildings.glb"),
+			...["library"].map(n =>
+				loadGLB("bld/" + n + ".glb").then(
+					sc => ((sc.children[0].name = n), sc.children[0]),
+					e => console.warn("bld/" + n, e)
+				)
+			)
+		]),
+		bld = {};
+	for (const c of [...all.children, ...own]) if (c) bld[c.name] = c;
+	return {bld, whole: own.every(Boolean)};
+});
+const plazaParts = partGroup(async () => {
+	const [sc, lay] = await Promise.all([
+			loadGLB("plaza.glb"),
+			fetch("assets/plaza.json").then(r => (r.ok ? r.json() : Promise.reject(r.status)))
+		]),
+		parts = {scenery: []};
+	for (const c of sc.children) {
+		if (c.name === "train_loco") parts.loco = c;
+		else if (c.name === "train_car") parts.car = c;
+		else parts.scenery.push(c);
+	}
+	return parts.loco && parts.car && lay.slots?.length ? {plaza: {parts, lay}} : null;
+});
+/* the older village: its houses use the same kit as the rooms, plus town.glb */
+const villageParts = partGroup(async () => {
+	const out = {};
+	bakedParts(await loadGLB("town.glb"), (name, geo) => {
+		if (name === "door" || name === "frame") geo.rotateY(Math.PI);
+		out[name] = geo;
+	});
+	return out;
+});
+async function townParts() {
+	const [p, b] = await Promise.all([plazaParts(), buildingParts()]);
+	if (p && b && p.plaza.lay.slots.every(s => b.bld[s.name])) return {...p, ...b};
+	/* something is missing: the older village, with whatever buildings did arrive */
+	return Object.assign({}, ...(await Promise.all([roomParts(), villageParts()])), b);
+}
+/* the rooms' files are fetched while the student looks around the town, so the first room opens at once; never on a data-saving connection */
+let roomsAhead = 0;
+function fetchRoomsAhead() {
+	if (roomsAhead || navigator.connection?.saveData || /2g/.test(navigator.connection?.effectiveType || ""))
+		return;
+	roomsAhead = setTimeout(() => {
+		if (document.hidden) {
+			roomsAhead = 0;
+			addEventListener("visibilitychange", fetchRoomsAhead, {once: true});
+		} else roomParts();
+	}, 4000);
 }
 let buildReady = false;
 /* keyboard (browser): Space starts / pauses / resumes the focus timer while seated, Esc closes the open panel */
@@ -13385,31 +13386,30 @@ async function build3D() {
 		CG = null;
 	const HQ = !P.lp;
 	try {
-		THREE = await import("three");
-		({OrbitControls} = await import("three/addons/controls/OrbitControls.js"));
-		({mergeGeometries} = await import("three/addons/utils/BufferGeometryUtils.js"));
-		({RoundedBoxGeometry} = await import("three/addons/geometries/RoundedBoxGeometry.js"));
-		CG = await charParts();
-		if (P.city && CG) CG.plaza = await plazaParts();
-		if (HQ) {
-			[
-				{EffectComposer: FX.EffectComposer},
-				{RenderPass: FX.RenderPass},
-				{UnrealBloomPass: FX.UnrealBloomPass},
-				{OutputPass: FX.OutputPass},
-				{RoomEnvironment},
-				{ShaderPass: FX.ShaderPass}
-			] = await Promise.all(
-				[
-					"postprocessing/EffectComposer",
-					"postprocessing/RenderPass",
-					"postprocessing/UnrealBloomPass",
-					"postprocessing/OutputPass",
-					"environments/RoomEnvironment",
-					"postprocessing/ShaderPass"
-				].map(p => import("three/addons/" + p + ".js"))
-			);
-		}
+		const add = p => import("three/addons/" + p + ".js");
+		let post, people, place;
+		[THREE, {OrbitControls}, {mergeGeometries}, {RoundedBoxGeometry}, people, place, post] =
+			await Promise.all([
+				import("three"),
+				add("controls/OrbitControls"),
+				add("utils/BufferGeometryUtils"),
+				add("geometries/RoundedBoxGeometry"),
+				peopleParts(),
+				P.city ? (add("modifiers/TessellateModifier").catch(() => {}), townParts()) : roomParts(),
+				HQ &&
+					Promise.all(
+						[
+							"postprocessing/EffectComposer",
+							"postprocessing/RenderPass",
+							"postprocessing/UnrealBloomPass",
+							"postprocessing/OutputPass",
+							"postprocessing/ShaderPass",
+							"environments/RoomEnvironment"
+						].map(add)
+					)
+			]);
+		CG = {...people, ...place};
+		if (HQ) (Object.assign(FX, ...post.slice(0, 5)), ({RoomEnvironment} = post[5]));
 	} catch (e) {
 		return fail();
 	}
@@ -13736,7 +13736,7 @@ async function build3D() {
 				}
 			}
 		});
-	const lampRow = (pts2, col = "#ffd9a0", k = 2.2, r = 0.05) => {
+	const lightRow = (pts2, col = "#ffd9a0", k = 2.2, r = 0.05) => {
 		const im = new THREE.InstancedMesh(new THREE.SphereGeometry(r, 8, 6), GM(col, k), pts2.length);
 		const o2 = new THREE.Object3D();
 		pts2.forEach((p, i) => {
@@ -13762,7 +13762,7 @@ async function build3D() {
 			const c = cols[i % cols.length];
 			(groups[c] = groups[c] || []).push(p);
 		});
-		for (const c in groups) lampRow(groups[c], c, 2.4, 0.045);
+		for (const c in groups) lightRow(groups[c], c, 2.4, 0.045);
 	};
 	const plant = (x, z, s = 1, parent = scene) => {
 		mesh(new THREE.CylinderGeometry(0.22 * s, 0.17 * s, 0.4 * s, 12), M("#9a5a3a"), x, 0.2 * s, z, parent);
@@ -13931,7 +13931,7 @@ async function build3D() {
 	$("akari").hidden = $("myBar").hidden = $("myAct").hidden = true;
 	Map3D.place = null;
 	if (CITY) {
-		const cr = CG?.plaza && CG?.bld ? plazaCity() : city();
+		const cr = CG?.plaza ? plazaCity() : city();
 		({home, lim, walls, pts, picks, spots, cols: cityCols} = cr);
 		cityOut = cr.out || cityOut;
 		cityKind = cr.kind || "village";
@@ -14207,7 +14207,7 @@ async function build3D() {
 			r.rotation.y = 0.6;
 			scene.add(r);
 		}
-		/* lanterns instead of chandeliers: paper lamps that brighten with the number of people focusing */
+		/* lanterns instead of chandeliers: paper lanterns that brighten with the number of people focusing */
 		const lanternMat = glowCol(new THREE.MeshBasicMaterial({color: "#ffb36a"}), 1.9);
 		for (const z of [-4, 1.5, 7])
 			for (const dx of [-1, 0, 1]) {
@@ -16834,6 +16834,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		Map3D.eyeOn = false;
 	};
 	$("loading")?.remove();
+	if (CITY) fetchRoomsAhead();
 	{
 		const hn = P.hintN || 0;
 		$("hint").hidden = hn >= 3;
@@ -17579,6 +17580,8 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			flatM = /grass|hill|sand|ballast|stone|water|soil/;
 		for (const src of T.scenery) {
 			const m = src.clone();
+			/* the ground is a thin plate and the town bends: seen from both sides, its dark underside pokes through the top in large patches */
+			if (/grass/.test(m.name)) m.material.side = THREE.FrontSide;
 			if (HQ) {
 				m.receiveShadow = true;
 				m.castShadow = !/grass|hill|water|sand|ballast/.test(m.name);
@@ -18006,7 +18009,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 					R = 3 + rr() * 4;
 				fl.push([x + Math.cos(a) * R, 2 + rr() * 4, z + Math.sin(a) * R]);
 			}
-			lampRow(fl, "#d8ff8a", 2.6, 0.05);
+			lightRow(fl, "#d8ff8a", 2.6, 0.05);
 		}
 		/* a stone well and a notice board in the square */
 		{
@@ -18066,7 +18069,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			spots.push({key: "m:light", map: "light", name: "mapLight", x, y: 21, z});
 		}
 		/* village houses: plaster walls, soft roofs, framed windows, rounded doors (kit from tools/blender/town.py) */
-		const KIT = CG?.roof ? CG : null,
+		const KIT = CG?.roof && CG.door ? CG : null,
 			frames = [],
 			trimM = M("#efe2cc", {roughness: 0.8}),
 			doorM = M("#7a4a2e", {roughness: 0.7});
@@ -19321,7 +19324,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			}
 		for (const x of [-9.9, 9.9])
 			box(0.08, 2.2, 1, WM("#6a3a22", "#3a1e10"), x, 1.1, 0, x < 0 ? sh.left : sh.right);
-		lampRow(
+		lightRow(
 			[-8, -4, 0, 4, 8].map(x => [x, H - 0.05, 0]),
 			"#ffe2b0",
 			2,
@@ -21229,7 +21232,7 @@ $("b-restore").onclick = () => {
 		$("bkmsg").textContent = t("badBackup");
 	}
 };
-/* ================= Tomoru, story chapters and the lamp sprite (all drawn in code) ================= */
+/* ================= Tomoru, story chapters and Tomoru's growing light (all drawn in code) ================= */
 const totalMin = () => sessions.reduce((a, s) => a + s.min, 0);
 const STAGES = [
 	[0, "st0"],
@@ -21327,7 +21330,7 @@ const sceneSVG = k => {
 		town: sky + st + town(0.9) + light(true),
 		dark: sky + st + town(0) + light(false),
 		tomoru: sky + st + town(0) + light(false) + tom(140, 40, 1.1, "happy"),
-		lamp:
+		glow:
 			sky +
 			st +
 			town(0.15) +
@@ -21385,8 +21388,8 @@ const sceneSVG = k => {
 		engawa:
 			`<rect width="400" height="240" fill="#2b2230"/><rect x="0" y="0" width="400" height="150" fill="#f0e6cf"/>${[0, 80, 160, 240, 320].map(x => `<rect x="${x}" y="0" width="80" height="150" fill="none" stroke="#6a4a2e" stroke-width="5"/><path d="M${x} 50h80M${x} 100h80M${x + 40} 0v150" stroke="#6a4a2e" stroke-width="2"/>`).join("")}<rect x="0" y="150" width="400" height="50" fill="#9a6a3e"/><path d="M0 166h400M0 184h400" stroke="#7a5030" stroke-width="2"/><path d="M286 178h46l-7 34h-32z" fill="#b65a44"/><path d="M309 178v-22M309 166q-16-2-16-14 16 0 16 14zM309 162q14-2 14-14-14 0-14 14z" stroke="#3f7a45" stroke-width="3" fill="#6fae5a"/>` +
 			tom(60, 104, 0.6, "sleep"),
-		lampdesk: shelves() + desk(true) + tom(24, 100, 0.55, "happy"),
-		lamp2:
+		glowdesk: shelves() + desk(true) + tom(24, 100, 0.55, "happy"),
+		notebook:
 			sky +
 			st +
 			town(0.4) +
@@ -21428,7 +21431,7 @@ const BOOK = {
 		["town", "b1"],
 		["dark", "b2"],
 		["tomoru", "b3"],
-		["lamp", "b4"],
+		["glow", "b4"],
 		["shiori", "b5"],
 		["first", "b6"]
 	],
@@ -21439,11 +21442,11 @@ const BOOK = {
 		],
 		["bell", "「この学校の鐘はね、だれかが『わかった！』と思った瞬間に鳴るんだ」と、ともるが言いました。"],
 		[
-			"lampdesk",
+			"glowdesk",
 			"あなたは一番うしろの席で、昨日まちがえた問題をもう一度ひらきます。3分、5分。鉛筆の音だけが続きました。"
 		],
 		[
-			"lampdesk",
+			"glowdesk",
 			"ふいに、線と線がつながります。むずかしいままなのに、どこから手をつければいいかが見えたのです。"
 		],
 		[
@@ -21461,7 +21464,7 @@ const BOOK = {
 			"けれど今夜は動きません。車掌の古い切符ばさみが、しょんぼりと言いました。「みんな、行き先を書かなくなってね」"
 		],
 		[
-			"lamp2",
+			"notebook",
 			"あなたは切符のうらに、小さな字で書きます。第一志望でも、明日の小テストでもいい。書けたのは、たった一行でした。"
 		],
 		["train", "がたん、と床がゆれました。窓の外を、町の灯りがゆっくり流れはじめます。"],
@@ -21479,7 +21482,7 @@ const BOOK = {
 			"cafe",
 			"カウンターには、半分だけ解かれた問題集。「続きはまた今度」と書かれたまま、ほこりをかぶっています。"
 		],
-		["lampdesk", "あなたは自分の『また今度』をひとつ思い出して、ここで片づけることにしました。"],
+		["glowdesk", "あなたは自分の『また今度』をひとつ思い出して、ここで片づけることにしました。"],
 		["cafe", "終わったとき、ポットがひとりでに鳴きました。湯気は、しおりの形にのぼっていきます。"],
 		[
 			"cafe",
@@ -21496,7 +21499,7 @@ const BOOK = {
 			"「休むのと、あきらめるのは、ちがう灯りなんだ」。ともるは、消えた窓の数だけ小さくうなずきました。"
 		],
 		["roof", "あなたはとなりの席の人と、ことばはかわさずに、同じ時間だけ勉強する約束をしました。"],
-		["lamp2", "25分。先に顔を上げたほうが、机を2回、そっとたたく。それだけの合図です。"],
+		["notebook", "25分。先に顔を上げたほうが、机を2回、そっとたたく。それだけの合図です。"],
 		[
 			"roof",
 			"またたき返す光が、ひとつ、またひとつ。その夜、屋上から見える窓が七つふえました。（第5章 おわり）"
@@ -21505,8 +21508,8 @@ const BOOK = {
 	6: [
 		["snow", "町に雪がふりました。音まで白くなって、いつもより時間がゆっくり進みます。"],
 		["snow", "書斎のあるじは、ふるえる古い万年筆でした。「寒い日は、はじめの一文字が出ないのです」"],
-		["lampdesk", "あなたも今日は気がのりません。だから『1分だけ』と決めて、ノートをひらきました。"],
-		["lampdesk", "1分が過ぎても、手は止まりませんでした。はじめてしまえば、体のほうが覚えているのです。"],
+		["glowdesk", "あなたも今日は気がのりません。だから『1分だけ』と決めて、ノートをひらきました。"],
+		["glowdesk", "1分が過ぎても、手は止まりませんでした。はじめてしまえば、体のほうが覚えているのです。"],
 		[
 			"snow",
 			"万年筆のインクがとけて、一行めが書かれます。『雪の日に来た人の灯りは、春まで消えない』。（第6章 おわり）"
@@ -21522,13 +21525,13 @@ const BOOK = {
 			"obs",
 			"「星の明るさは、見くらべるものじゃない。昨日の自分からの距離で測るの」と、星図の付喪神が言います。"
 		],
-		["lampdesk", "あなたは先月解けなかった問題を、もう一度。今度は、半分まで進めました。"],
+		["glowdesk", "あなたは先月解けなかった問題を、もう一度。今度は、半分まで進めました。"],
 		["obs", "半分。それは星図に、あたらしい点をひとつ打つのに十分でした。（第7章 おわり）"]
 	],
 	8: [
 		["sea", "海辺の駅には、遅れて着いた手紙がたまっています。どれも、未来の自分にあてたものです。"],
 		["sea", "一通だけ、あなたの字がありました。書いたおぼえのない、でも、たしかに自分の字です。"],
-		["lamp2", "『うまくいかない日のわたしへ。やめなくてよかったと、こちらでは思っています』"],
+		["notebook", "『うまくいかない日のわたしへ。やめなくてよかったと、こちらでは思っています』"],
 		["sea", "波の音を聞きながら、あなたは返事を書きました。今日やったことを、三つだけ。"],
 		[
 			"sea",
@@ -21542,7 +21545,7 @@ const BOOK = {
 		],
 		["engawa", "その子は毎晩、結果のことばかり考えて、となりの鉢が芽を出したことに気づきませんでした。"],
 		[
-			"lampdesk",
+			"glowdesk",
 			"あなたは今夜、結果ではなく、今日ひらいたページの数を数えてみます。思ったより、たくさんありました。"
 		],
 		["engawa", "鉢の土が、ことりと動きました。芽は、見ていないあいだにも育っていたのです。"],
@@ -21553,7 +21556,7 @@ const BOOK = {
 	],
 	10: [
 		["dark", "大灯台の階段は、あなたが勉強してきた分だけありました。一段ずつに、日付がきざまれています。"],
-		["lamp2", "休んだ日は、踊り場になっていました。休んだ分だけ、広くて、すわりやすい踊り場です。"],
+		["notebook", "休んだ日は、踊り場になっていました。休んだ分だけ、広くて、すわりやすい踊り場です。"],
 		[
 			"topoff",
 			"てっぺんの灯りは、火ではありませんでした。町じゅうの机から集まる、小さな光の寄せ集めだったのです。"
@@ -21989,7 +21992,7 @@ function renderCC() {
 let cc3 = null;
 async function ccPreview3D(av, cloth) {
 	try {
-		const C = await charParts();
+		const C = await peopleParts();
 		if (!C?.v2 || P.lp) return;
 		const THREE = await import("three");
 		if (!cc3) {

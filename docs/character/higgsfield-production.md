@@ -31,7 +31,7 @@
    - 三角形を減らす（下の上限まで）。
    - 影の色を頂点に焼き込む。
 5. **検査**：`sh tools/char-gate.sh`（寸法）、画像だけを見る独立レビュー（点数）、スマホの速さ。
-6. **アプリに入れる**：`assets/chibi.glb` に今の名前（`hair0`〜など）のまま入れる。保存データの番号を変えない。
+6. **アプリに入れる**：`assets/chibi.glb` に今の名前（`hair0`〜など）のまま入れる（`tools/build-assets.sh chibi` が作って小さくする。Blender で開くのは `tools/build/chibi.glb`）。保存データの番号を変えない。
 
 ## 3. 重さの上限（スマホで部屋に30人いる前提）
 
@@ -64,7 +64,7 @@
 
 1. デザイン画（正面・横・後ろ）を `crop_views.py` で3枚に切る：`blender -b -P .claude/skills/focusfamily-character-production/scripts/crop_views.py -- sheet.png out/`
 2. 3枚をアップロードして Meshy（`multi_image_to_3d`、`should_texture:false`、`target_polycount:12000`、`symmetry_mode:auto`）。約20クレジット。
-3. `extract_hair.py` で頭に合わせて髪だけ切り出す：`blender -b -P .../extract_hair.py -- assets/chibi.glb meshy.glb out/`
+3. `extract_hair.py` で頭に合わせて髪だけ切り出す：`blender -b -P .../extract_hair.py -- tools/build/chibi.glb meshy.glb out/`
    - 顔と耳の位置で大きさ・位置を合わせる → 頭にめりこむ髪を外へ押し出す → まゆより下の顔と耳を消す → 首の輪だけ切って体と分ける → 頭につながる部分だけ残す → 切り口をなめらかにする → 3,000三角形に減らす。
 4. できた GLB を `tools/blender/genhair/<名前>.glb` に置き、`build_character.py` の `GEN` 表に部品名（`hairN`）を書く。ビルドで chibi.glb に入る。
 5. AIが体とくっつけてしまう垂れた髪（三つ編み・ふたつ結び）は、頭の部分だけAIのものを使い、垂れた部分はBlenderで作って足す（`_braid`、`_tail`）。

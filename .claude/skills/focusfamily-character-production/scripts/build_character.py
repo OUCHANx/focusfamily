@@ -6,16 +6,16 @@
 # Origins: head, hair* and hat-space parts are around the HEAD CENTRE; body is in seat space (z = height above floor);
 # arm: pivot at the shoulder (top), hand/shoe/leg: pivot at their top/centre as noted.
 # Vertex colours (COLOR_0) carry baked ambient occlusion + a root-to-tip shade for hair; the app multiplies them.
-import bpy, bmesh, sys, math
+import bpy, bmesh, sys, os, math
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "..", "tools", "blender")); from common import material, picture, plain
 from mathutils import Vector, Matrix
 from mathutils.bvhtree import BVHTree
 
 argv = sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else []
-OUT = argv[0] if argv else "/tmp/chibi.glb"
+OUT = plain(argv[0]) if argv else "/tmp/chibi.glb"
 PNG = argv[1] if len(argv) > 1 and argv[1] != "-" else None
 BLEND = argv[2] if len(argv) > 2 else None   # optional: save the standing character (same pose as js/chibi.js) for tools/vendor world_gate.py
 bpy.ops.wm.read_factory_settings(use_empty=True)
-import os
 # proportion knobs (variants): leg length, head scale, head boxiness; recorded in the GLB (glTF extras on "head")
 LEG = float(os.environ.get("FF_LEG", ".26"))          # trouser leg length (hip joint -> ankle)
 HEAD_SCALE_ENV = float(os.environ.get("FF_HS", "1.08"))
@@ -1080,24 +1080,21 @@ bpy.ops.export_scene.gltf(filepath=OUT, export_format="GLB", use_selection=True,
                           export_normals=True, export_apply=True, export_vertex_color="ACTIVE", export_all_vertex_colors=False, export_extras=True)
 print("EXPORTED", OUT, {k: sum(len(p.vertices) - 2 for p in v.data.polygons) for k, v in parts.items()})
 
-if PNG:  # quick shape sheet (workbench): the four styles from front, 3/4 and side
+if PNG:  # quick shape sheet: the four styles from front, 3/4 and side
     def mat(c):
-        m = bpy.data.materials.new("m"); m.diffuse_color = c; return m
+        return material("m", c[:3], .8)
     skin, hair, cloth = mat((.95, .8, .68, 1)), mat((.42, .27, .18, 1)), mat((.3, .45, .7, 1))
     for i, k in enumerate(styles):
         for j, rot in enumerate((0, 35, 90, 180)):
             dx, dz = (j - 1.5)*1.0, (1.5 - i)*1.0
             for name, m2, z in (("head", skin, 0), (k, hair, 0)):
-                c = parts[name].copy(); c.data = parts[name].data.copy(); c.data.materials.append(m2)
+                c = parts[name].copy(); c.data = parts[name].data.copy(); c.data.materials.clear(); c.data.materials.append(m2)
                 c.location = (dx, 0, dz + z); c.rotation_euler = (0, 0, math.radians(rot)); bpy.context.collection.objects.link(c)
     for ob in parts.values(): ob.hide_render = True
     cam = bpy.data.cameras.new("c"); cam.type = "ORTHO"; cam.ortho_scale = 4.4
     co = bpy.data.objects.new("c", cam); bpy.context.collection.objects.link(co)
     co.location = (0, 8, 0); co.rotation_euler = (math.radians(90), 0, math.radians(180)); bpy.context.scene.camera = co
-    sc = bpy.context.scene; sc.render.engine = "BLENDER_WORKBENCH"; sc.display.shading.light = "STUDIO"; sc.display.shading.color_type = "MATERIAL"
-    sc.display.shading.show_cavity = True
-    sc.render.resolution_x, sc.render.resolution_y = 1100, 1100; sc.render.filepath = PNG
-    bpy.ops.render.render(write_still=True)
+    picture(PNG, 1100, 1100)
 
 if BLEND:  # standing pose exactly as makeAvatar() in js/chibi.js (three.js y = Blender z, three z = -Blender y)
     for ob in list(bpy.data.objects):

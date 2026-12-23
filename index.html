@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-DxRAuNT31chcX071e1sgidlxC+C88Sh78WRq4Bam9JU=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-+q5fXr5+bzkTs04nfbZzlirhgDQdIjpArIm1dhTx/JI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-DxRAuNT31chcX071e1sgidlxC+C88Sh78WRq4Bam9JU=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-uTPIMh159xDWw4Z6TZ7OlJn5gxx4nNMWaU7MkvQffXQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -8281,7 +8281,6 @@ body.dim :is(.stage>:not(canvas),.over,#toast,#hint){
     </div>
     <div class="acts">
      <button class="btn main" id="b-start" data-i="start">はじめる</button>
-     <button class="btn" id="b-unwait" data-i="shQuit" hidden>待つのをやめる</button>
      <button class="btn" id="b-pause" hidden></button>
      <button class="btn main" id="b-resume" data-i="resume" hidden>再開する</button>
      <button class="btn quiet" id="b-end" data-i="end" hidden>おわる</button>
@@ -12988,7 +12987,6 @@ function renderTimer() {
 	}
 	$("b-setBack").hidden = ph !== "idle";
 	$("b-start").textContent = t(S.due ? "shNow" : P.seat < 0 && !P.mine ? "startNeedSeat" : "start");
-	$("b-unwait").hidden = !S.due;
 	$("b-other").hidden = !!P.mine || ph !== "idle";
 	const pl = ph === "focus" ? pausesLeft() : 0;
 	$("b-pause").textContent = pl > 0 ? t(Calm.on ? "nvPause" : "pause", {n: pl}) : t("pauseNone");
@@ -13151,7 +13149,6 @@ $("b-resume").onclick = () => {
 	window.setFold?.(true);
 	loop();
 };
-$("b-unwait").onclick = () => Shared.quit();
 $("b-skip").onclick = skipBreak;
 $("b-exitExam").onclick = stopExam;
 /* おわる: once a minute has been studied the first press only arms the button (its label changes for 4 s), the second press ends. The same two steps for touch, mouse, keyboard and screen readers (the new label is also announced). */
@@ -15030,10 +15027,11 @@ Object.assign(I18N.ja, {
 	whoReal: "いま{r}人",
 	whoNone: "いまはだれもいません",
 	whoDay: "今日{d}人が勉強",
-	whoDayTown: "今日{d}人以上が勉強",
+	whoDayTown: "今日は{d}人以上",
 	whoDayFull: "今日ここで{d}人が勉強しました",
 	whoDayTownFull: "今日は、町で{d}人以上が勉強しました",
-	whoOff: "人数は、つながると出ます"
+	whoOff: "人数はわかりません",
+	whoOffFull: "人数は、つながると出ます"
 });
 /* Japanese has no spaces to break at: each part stays whole and the line breaks between the parts */
 const phrases = (s, at = /(?<=、)/) =>
@@ -15054,7 +15052,7 @@ const whoText = x =>
 const whoShort = x => (x.r || whoDay(x) ? whoText(x) : "");
 /* on a card there is room for both */
 const whoLine = x =>
-	`<p class="live${x.r ? "" : " none"}">${x.r ? "● " + esc(t("whoReal", x)) : esc(x.off ? t("whoOff") : whoDay(x, true) || t("whoNone"))}</p>` +
+	`<p class="live${x.r ? "" : " none"}">${x.r ? "● " + esc(t("whoReal", x)) : esc(x.off ? t("whoOffFull") : whoDay(x, true) || t("whoNone"))}</p>` +
 	(x.r && whoDay(x, true) ? `<p class="live none">${esc(whoDay(x, true))}</p>` : "");
 /* tapping a building (or walking into it) asks first, and plays that building's music */
 function openCard(k) {
@@ -15733,7 +15731,7 @@ function renderPanel() {
 			(tot.r
 				? t("townSub", {r: tot.r, n: all.filter(x => x.r).length})
 				: tot.off
-					? t("whoOff")
+					? t("whoOffFull")
 					: whoDay(tot)
 						? ""
 						: t("whoNone")) +
@@ -15764,7 +15762,7 @@ function renderPanel() {
 					? esc(t("mine")) + (P.solo ? ` <span class="solo">${esc(t("soloTag"))}</span>` : "")
 					: o.kind === "sample"
 						? `${esc(o.name)} ${smpMark()}`
-						: `${esc(o.name)}（${esc(o.kind === "tab" ? t("member") : t("sample"))}）・${esc(o.task || "")}・${esc(o.phase === "focus" ? (o.since ? t("focusFor", {m: Math.max(1, Math.floor((now() - o.since) / 60e3))}) : t("phFocus")) : o.phase === "break" ? t("onBreak") : t("idle"))}${o.solo ? ` <span class="solo">${esc(t("soloTag"))}</span>` : ""}`;
+						: `${esc(o.name)}（${esc(o.kind === "tab" ? t("member") : t("sample"))}）・${esc(o.task || "")}・${esc(o.phase === "focus" ? (o.since ? t("focusFor", {m: Math.max(1, Math.floor((now() - o.since) / 60e3))}) : t("phFocus")) : o.phase === "break" ? t("onBreak") : t(waits(o) ? "shTag" : "idle"))}${o.solo ? ` <span class="solo">${esc(t("soloTag"))}</span>` : ""}`;
 	}
 	$("b-sit").hidden = !!P.mine || myPhase() === "focus" || !(sel >= 0 && !o && !blocked.has(sel));
 	$("b-auto").hidden = !!P.mine || P.seat >= 0;
@@ -15786,7 +15784,7 @@ function renderLists() {
 		return;
 	}
 	$("occsub").textContent = here.off
-		? t("whoOff")
+		? t("whoOffFull")
 		: t("occNum", {n: used.length}) +
 			(MAP.sub ? t(MAP.sub, {f}) : t("occSubN", {c: MAP.cap, f})) +
 			(day ? "　" + day : "");
@@ -17176,6 +17174,7 @@ const Friends = {
 				).data;
 			if (r === "ok") {
 				msg("pl_ok");
+				Remind.at = -1e9;
 				this.render();
 			} else $("plMsg").textContent = t("pl_" + (r || "invalid"));
 			return;
@@ -19433,6 +19432,8 @@ const tagTime = p =>
 					? Math.floor(m / 60) + t("unitHShort") + String(m % 60).padStart(2, "0") + t("unitMin")
 					: m + t("unitMin"))(Math.max(1, Math.floor((now() - p.since) / 60e3)))
 		: t("lbIdle");
+/* waits for the shared start: others by their news, I by my own timer */
+const waits = p => p.act === "wait" || (p.kind === "me" && !!S.due);
 const statusOf = p =>
 	p.phase === "focus"
 		? p.since
@@ -19440,7 +19441,7 @@ const statusOf = p =>
 			: t("phFocus")
 		: p.phase === "break"
 			? t("lbBreak")
-			: t("lbIdle");
+			: t(waits(p) ? "shTag" : "lbIdle");
 const quote = x => (P.lang === "ja" ? "「" + x + "」" : "“" + x + "”");
 /* the profile is asked for several times a minute: it is drawn again only when something in it changed, and stays where it was scrolled to */
 let profHtml = "",

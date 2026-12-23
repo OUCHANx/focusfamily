@@ -8,6 +8,8 @@ const HALF = 30 * 60e3,
 	veteran = {route: p => p.addInitScript(d => localStorage.getItem("focusfamily.v1.sessions") || localStorage.setItem("focusfamily.v1.sessions", JSON.stringify(d)), DONE)};
 const line = p => p.evaluate(() => { const e = document.getElementById("shLine"); return e.hidden || document.getElementById("sessBar").hidden ? "" : e.innerText.replace(/\s+/g, " "); });
 const tap = (p, w) => p.evaluate(w => { const b = document.querySelector(`#shLine [data-sh=${w}]`); b?.click(); return !!b; }, w);
+/* the card at the end of a session, closed with its cross */
+const shut = async p => { await until(() => p.evaluate(() => !document.getElementById("reward").hidden), 5e3); await p.evaluate(() => document.querySelector("#reward .x")?.click()); };
 const S = p => p.evaluate(() => ({phase: __t.S.phase, due: __t.S.due || 0, len: __t.S.len || 0, min: Math.round(__t.S.seg ? (Date.now() - __t.S.seg) / 6e3 : 0) / 10, mode: __t.S.mode, brk: __t.S.breakEnd ? Math.round((__t.S.breakEnd - Date.now()) / 6e3) / 10 : 0}));
 const last = p => p.evaluate(() => JSON.parse(localStorage.getItem("focusfamily.v1.sessions") || "[]").at(-1)?.min);
 /* the time of the server, moved so that the next shared start is `sec` seconds away */
@@ -81,11 +83,11 @@ await ok("the session ends after 25 minutes, the break runs to the next start", 
 await ok("the own length of the timer is as before", a.mode === 50);
 await until(() => A.evaluate(() => !document.getElementById("reward").hidden), 9e3);
 await ok("the card says who went through with me", /2人で、さいごまで/.test(await A.evaluate(() => document.getElementById("reward").textContent)), (await A.evaluate(() => document.getElementById("reward").textContent)).slice(0, 160));
-await A.evaluate(() => { const r = document.getElementById("reward"); (r.querySelector("button.main") || r.querySelector("button"))?.click(); });
+await shut(A);
 await ok("then おつかれさま can be sent", !!(await until(async () => /おつかれさまを送る/.test(await line(A)), 6e3)), await line(A));
 await tap(A, "cheer");
 await ok("it is sent", !!(await until(async () => /送りました/.test(await line(A)), 9e3)), await line(A));
-await B.evaluate(() => document.getElementById("reward").querySelector("button.main,button")?.click());
+await shut(B);
 await ok("and arrives", !!(await until(async () => /おつかれさま」が1つ/.test(await line(B)), 30e3)), await line(B));
 
 /* a locked phone at the start */
@@ -107,7 +109,7 @@ await until(async () => (await S(A)).phase === "break", 9e3);
 await ok("only that time is recorded", (await last(A)) >= 17 && (await last(A)) <= 20, await last(A));
 
 /* the whole session missed */
-await A.evaluate(() => { document.getElementById("reward").querySelector("button.main,button")?.click(); });
+await shut(A);
 await W(800);
 await tap(A, "join");
 await until(async () => (await S(A)).due, 8e3);
@@ -161,10 +163,10 @@ await until(() => B.evaluate(() => __t.P.city), 9e3);
 await B.evaluate(() => __t.Presence.readCounts());
 const l3 = await until(async () => { const x = await line(B); return /で待つ/.test(x) && x; }, 9e3);
 await ok("the line in the town names the place where people are", /図書館で待つ/.test(l3), l3);
-await B.evaluate(() => document.getElementById("b-sess").click());
+await B.evaluate(() => __t.Bar.go());
 await until(() => B.evaluate(() => !__t.P.city && __t.P.seat >= 0), 15e3);
-const near = await B.evaluate(() => ({map: __t.P.map, room: __t.Presence.room, seat: __t.P.seat, real: __t.occ.map((x, i) => (x?.kind === "tab" ? i : -1)).filter(i => i >= 0)}));
-await ok("はじめる sits down in the room of the others, not in the last one", near.map === "grand" && near.room === room && near.real.some(i => Math.abs(i - near.seat) < 9), JSON.stringify(near));
+const near = await B.evaluate(() => ({gap: Math.min(...__t.occ.map((x, i) => (x?.kind === "tab" ? Math.hypot(__t.SEATS[i].x - __t.SEATS[__t.P.seat].x, __t.SEATS[i].z - __t.SEATS[__t.P.seat].z) : 99))), map: __t.P.map, room: __t.Presence.room, seat: __t.P.seat, real: __t.occ.map((x, i) => (x?.kind === "tab" ? i : -1)).filter(i => i >= 0)}));
+await ok("はじめる sits down in the room of the others, not in the last one", near.map === "grand" && near.room === room && near.gap < 4.5, JSON.stringify(near));
 
 /* notifications */
 await A.evaluate(() => { window.__n = []; window.Notification = class { constructor(t, o) { __n.push(o.body); } static permission = "granted"; }; navigator.serviceWorker && Object.defineProperty(navigator, "serviceWorker", {value: undefined, configurable: true}); __t.S.phase !== "idle" && __t.finish(false); });

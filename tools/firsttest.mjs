@@ -201,7 +201,7 @@ await part("e", async () => {
 	await room(v);
 	await wait(1500);
 	const chip = await v.text("#placeChip");
-	ok("e: without a connection the chip says that numbers come with it, and counts no samples", /つながると出ます/.test(chip) && !/見本/.test(chip), chip);
+	ok("e: without a connection the chip says that the number is not known, and counts no samples", /人数はわかりません/.test(chip) && !/見本/.test(chip), chip);
 	await v.tap("#placeChip");
 	await wait(600);
 	const pl = await v.p.evaluate(() => {

@@ -87,7 +87,7 @@ const fill = (v, s, x) => v.p.fill(s, String(x));
 
 if (on("b")) {
 	const v = await app("2026-12-23T18:00", {prefs: {...BASE, goal: "juken", subjects: SUBJ.map(s => ({...s, goal: 0}))}, sessions: [rec("2026-12-22T10:00", 30)]}, 390, 844, "#log");
-	ok("b: without a plan 記録 says what it is good for", /今日やる科目が出ます/.test(await v.text("#subjsN")) && /計画をつくる/.test(await v.text("#v-log [data-plan]")));
+	ok("b: without a plan 記録 says what it is good for", /今日やる科目が出ます/.test(await v.text("#subjsN")) && /計画を作る/.test(await v.text("#v-log [data-plan]")));
 	ok("b: and proposes nothing", !(await v.has(".pl")));
 	await v.press("#v-log [data-plan]");
 	await v.press("#plOk");

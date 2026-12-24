@@ -531,6 +531,8 @@ try {
 		const I = await phone("いぬ", G, {sess: 2, ua: IPHONE});
 		await settings(I);
 		await until(() => I.evaluate(() => __t.Install.ios && !!__t.Install.code()));
+		await I.evaluate(() => { location.hash = "#prefs/screen"; });
+		await W(500);
 		await press(I, "#pwaBtn");
 		ok("home screen: the steps with the code, friends go along", [(await txt(I, "#ins1")).includes("引っこしコード"), (await txt(I, "#ins4")).includes("引っこしコードを入れる"), await see(I, "#insFr")], [true, true, false]);
 		await press(I, "#insCopy");
@@ -695,6 +697,8 @@ try {
 		ok("no code on the first screen", await see(A, "[data-mvin]"), false);
 		const I = await phone("いぬ", G, {sess: 2, ua: IPHONE});
 		await settings(I);
+		await I.evaluate(() => { location.hash = "#prefs/screen"; });
+		await W(500);
 		await press(I, "#pwaBtn");
 		ok("home screen: the steps with the copied backup as before", [(await txt(I, "#ins1")).includes("記録をコピー"), await see(I, "#insCopy")], [true, true]);
 	}

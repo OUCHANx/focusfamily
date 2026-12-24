@@ -37,8 +37,8 @@ export const lightUp = (T, sc) => {
 	sc.add(new T.HemisphereLight("#f3edff", "#ffdcd6", 2.5), sun);
 };
 
-/* three: () => three.js, parts: all => {CH, v2} (all: with the wardrobe), off: () => true where 3D does not work */
-export function studio({three, parts, off}) {
+/* three: () => three.js, parts: all => {CH, v2} (all: with the wardrobe), off: () => true where 3D does not work, wait: () => true while more pictures are likely */
+export function studio({three, parts, off, wait = () => false}) {
 	const done = new Map(),
 		jobs = new Map();
 	let stage = null,
@@ -48,6 +48,9 @@ export function studio({three, parts, off}) {
 		img = url => `<img class="fp" src="${url}" alt="">`,
 		drop = () => {
 			if (!stage) return;
+			/* a new stage costs time and leaves traces in the shapes: it stays as long as somebody chooses clothes or looks at friends */
+			if (wait()) return void (bin = setTimeout(drop, 6000));
+			stage.last?.dispose();
 			stage.r.dispose();
 			stage.r.forceContextLoss();
 			stage = null;
@@ -69,8 +72,11 @@ export function studio({three, parts, off}) {
 		const {T, C, r, sc, cam} = stage,
 			o = look(C.CH),
 			[mid, high, turn, x = 0] = VIEW[view];
-		/* something from the wardrobe */
-		if (C.CH.lacks(C.v2, o)) await parts(true);
+		/* something from the wardrobe; without it (no connection) the drawn picture stays, and the next drawing of the page asks again */
+		if (C.CH.lacks(C.v2, o)) {
+			await parts(true);
+			if (C.CH.lacks(C.v2, o)) return null;
+		}
 		const a = C.CH.makeAvatar(C.v2, {}, {look: {...o, tall: view === "full" ? o.tall : 1}}),
 			d = high / 2 / Math.tan((FOV * Math.PI) / 360);
 		sc.add(a.root);
@@ -80,7 +86,10 @@ export function studio({three, parts, off}) {
 		cam.lookAt(new T.Vector3(x, mid, 0));
 		r.render(sc, cam);
 		const url = r.domElement.toDataURL("image/webp", 0.9);
-		a.dispose();
+		/* the figure before this one goes only now: its programs were used again */
+		stage.last?.dispose();
+		stage.last = a;
+		sc.remove(a.root);
 		return url;
 	}
 	async function run() {
@@ -95,7 +104,9 @@ export function studio({three, parts, off}) {
 				jobs.delete(key);
 				if (done.has(key) || !at(key).length) continue;
 				if (!stage) await open();
-				done.set(key, await shoot(job()));
+				const url = await shoot(job());
+				if (!url) continue;
+				done.set(key, url);
 				/* pictures of clothes tried on long ago make room */
 				if (done.size > 260) done.delete(done.keys().next().value);
 				for (const e of at(key)) e.outerHTML = img(done.get(key));

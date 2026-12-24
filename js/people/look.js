@@ -267,6 +267,13 @@ export function atlas(o) {
 		t.anisotropy = 8;
 		a.tex = t;
 		a.keep = (o.rows || []).length > 1;
+		/* the picture for a crowd grows when more hair and hats have come: the one before it is given back */
+		if (a.keep)
+			for (const [old, b] of atlases)
+				if (b.keep && old !== k && JSON.stringify({...JSON.parse(old), fringe: 0}) === JSON.stringify({...o, fringe: 0})) {
+					b.tex.dispose();
+					atlases.delete(old);
+				}
 		atlases.set(k, a);
 	}
 	return atlases.get(k);
@@ -285,7 +292,8 @@ export function faceMat(color, o) {
 		},
 		my = (o.mouthY ?? EYES.mouth).toFixed(3);
 	const mat = person("skin", color, {
-		key: "face" + my,
+		/* the height between lashes and brows stands in the program (FBROW) */
+		key: "face" + my + "s" + o.at.split.map(f4).join(),
 		scale: "ff_kh",
 		uniforms: U,
 		dir: "normalize(ffDir*vec3(1.,.28,1.)+vec3(0.,.12,.30))",

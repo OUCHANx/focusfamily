@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-IF6qdUES1/qw43jw9IAPZofgQjUFysPp2dXvfAQKEX4=' 'sha256-rY8jPzAC/di+P39xn/qDnRsVCwKcSh87O1lmUcwSXx0=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-slQPHU8tpS5u8mHIlOjNcqylNU412StFWoO1TjDnbUo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-lRhijlz40lYZLXH1GhOjSDVJap+DS7MlTKUyZlQgPNw=' 'sha256-xGV+14pbEyEj4jIQy8hIYgPT5/JJZRU73Xx5IEgfWjI=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-B8X+cI94rATpnkVlkU/qIAo40jKddZ69BNcH7JqkpL8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -233,25 +233,24 @@ const Letters = {
 	/* are the letters of now really there? of: "let" the look, otherwise the clock */
 	async here(p, of) {
 		const n = this.now(p),
-			all = async (css, words, ...fonts) =>
-				(await css) &&
-				(await Promise.all(fonts.map(f => document.fonts.load(f, words)))).every(
-					x => x.length && x.every(f => f.status === "loaded")
+			/* letters that could not be fetched stay broken as long as their style sheet stands: it goes, so that the next choice fetches them again */
+			all = async (f, words, ...fonts) => {
+				if (!(await this.link(f))) return false;
+				const ok = (await Promise.all(fonts.map(x => document.fonts.load(x, words).catch(() => [])))).every(
+					x => x.length && x.every(y => y.status === "loaded")
 				);
+				if (!ok) document.getElementById("lt-" + f)?.remove();
+				return ok;
+			};
 		try {
 			if (of === "let")
 				return (
 					n.let === "maru" ||
-					(await all(
-						this.link("look/" + n.let),
-						"今日あア1",
-						`500 16px "FF ${n.let}"`,
-						`800 16px "FF ${n.let}"`
-					))
+					(await all("look/" + n.let, "今日あア1", `500 16px "FF ${n.let}"`, `800 16px "FF ${n.let}"`))
 				);
 			return (
-				(n.fig === "maru" || (await all(this.more(), "0123456789", `40px "FF Clock ${n.fig}"`))) &&
-				(!n.dot || (await all(this.more(), ":", `40px "FF Colon ${n.dot}"`)))
+				(n.fig === "maru" || (await all("letters", "0123456789", `40px "FF Clock ${n.fig}"`))) &&
+				(!n.dot || (await all("letters", ":", `40px "FF Colon ${n.dot}"`)))
 			);
 		} catch (x) {
 			return false;
@@ -317,7 +316,7 @@ try {
 		"./js/chibi.js": "./js/chibi.js?v=9fa3c0",
 		"./js/colours.js": "./js/colours.js?v=e73ad9",
 		"./js/day.js": "./js/day.js?v=e5d63f",
-		"./js/faces.js": "./js/faces.js?v=1f413c",
+		"./js/faces.js": "./js/faces.js?v=661091",
 		"./js/folk.js": "./js/folk.js?v=1bd5c4",
 		"./js/fx.js": "./js/fx.js?v=416501",
 		"./js/ground.js": "./js/ground.js?v=1b009d",
@@ -332,7 +331,7 @@ try {
 		"./js/people/body.js": "./js/people/body.js?v=f42bfe",
 		"./js/people/desk.js": "./js/people/desk.js?v=0fabd7",
 		"./js/people/face.js": "./js/people/face.js?v=ae61fd",
-		"./js/people/look.js": "./js/people/look.js?v=0bc45e",
+		"./js/people/look.js": "./js/people/look.js?v=109663",
 		"./js/people/plain.js": "./js/people/plain.js?v=d87843",
 		"./js/people/poses.js": "./js/people/poses.js?v=16eccd",
 		"./js/plan.js": "./js/plan.js?v=d12f09",
@@ -15319,7 +15318,7 @@ const FILES = {
 	"js/chibi.js": "9fa3c0",
 	"js/colours.js": "e73ad9",
 	"js/day.js": "e5d63f",
-	"js/faces.js": "1f413c",
+	"js/faces.js": "661091",
 	"js/folk.js": "1bd5c4",
 	"js/fx.js": "416501",
 	"js/ground.js": "1b009d",
@@ -15334,7 +15333,7 @@ const FILES = {
 	"js/people/body.js": "f42bfe",
 	"js/people/desk.js": "0fabd7",
 	"js/people/face.js": "ae61fd",
-	"js/people/look.js": "0bc45e",
+	"js/people/look.js": "109663",
 	"js/people/plain.js": "d87843",
 	"js/people/poses.js": "16eccd",
 	"js/plan.js": "d12f09",
@@ -16010,6 +16009,12 @@ store.live.prefs = (x, base) => {
 	Letters.set(P);
 	if (!!P.lock !== locked) queueMicrotask(() => Lock.came());
 };
+/* the page was closed while something was only tried on: the own clothes are back */
+if (P.lent) {
+	P.avatar = P.lent.a;
+	P.color = P.lent.c;
+	P.lent = null;
+}
 if (P.avatar && P.avatar.v !== AVM.AVATAR_V) P.avatar = AVM.normalize(P.avatar, P.color);
 saveP();
 P.lang = "ja";
@@ -22864,7 +22869,8 @@ document.addEventListener(
 const Faces = studio({
 	three: () => three(),
 	parts: all => peopleParts(all),
-	off: () => !!No3D.why || Quality.low() || !(Faces.now || seen3D.size || $("shop").open || $("cc").open)
+	off: () => !!No3D.why || Quality.low() || !(Faces.now || seen3D.size || $("shop").open || $("cc").open),
+	wait: () => $("shop").open || $("cc").open || !$("friends").hidden
 });
 /* what somebody with these choices (js/avatar.js) looks like, for Faces.pic: a = AVX() is the student */
 const lookJob = (a, view = "bust") => {
@@ -25896,10 +25902,11 @@ const rebuildSoon = () => {
 		wearBusy = null;
 	}, 300);
 };
+/* the colour of the clothes as they are seen: things without a chosen colour have their own first one */
+const topCol = a => AVM.colorOfSlot(a, a.fullBody ? "fullBody" : "top") || P.color;
 const wearAx = a => {
 	P.avatar = a;
-	if (a.top?.color) P.color = a.top.color;
-	else if (a.fullBody?.color) P.color = a.fullBody.color;
+	P.color = topCol(a);
 	saveP();
 	renderStore();
 	rebuildSoon();
@@ -25915,12 +25922,16 @@ const wearSet = k => {
 	a.preset = k;
 	return a;
 };
-let tryBack = null; /* try-on: the outfit to return to when the store closes */
+/* try-on: the outfit to return to when the store closes. Also in the prefs (lent): when the page is closed in the middle, the own clothes are back at the next start */
+let tryBack = null;
+const tryOn = x => (P.lent = tryBack = x);
+/* what the student may keep is put on under what is only tried on */
+const keepUnder = f => tryBack && tryOn({...tryBack, a: f(AVM.normalize(tryBack.a, tryBack.c))});
 $("shop").addEventListener("close", () => {
 	if (!tryBack) return;
 	P.avatar = tryBack.a;
-	P.color = tryBack.c;
-	tryBack = null;
+	P.color = topCol(tryBack.a);
+	tryOn(null);
 	saveP();
 	rebuildSoon();
 });
@@ -26349,12 +26360,12 @@ $("tabOther").addEventListener("click", e => {
 	const sk = e.target.closest("[data-skin]");
 	if (sk) {
 		if (sk.dataset.try) {
-			if (!tryBack) tryBack = {a: P.avatar, c: P.color};
+			if (!tryBack) tryOn({a: P.avatar, c: P.color});
 			msg("clTryMsg");
-		} else tryBack = null;
+		} else tryOn(null);
 		const a = wearSet(sk.dataset.skin);
 		P.avatar = a;
-		if (a.top?.color) P.color = a.top.color;
+		P.color = topCol(a);
 		saveP();
 		if (!sk.dataset.try) worn();
 		renderStore();
@@ -26372,12 +26383,13 @@ $("tabOther").addEventListener("click", e => {
 			a = {...AVM.normalize(null), skin: keep.skin, eyes: keep.eyes, hair: keep.hair};
 		for (const f of AVM.FACE_BODY) if (keep[f] != null) a[f] = keep[f];
 		a.preset = "";
-		tryBack = null;
+		tryOn(null);
 		wearAx(a);
 		msg("clChanged");
 		return;
 	}
 	if (e.target.closest("[data-save]")) {
+		if (tryBack) return msg("clTryMsg");
 		const looks = P.looks || [];
 		const name = t("clLookName", {n: looks.length + 1});
 		P.looks = [...looks, {name, a: AVX()}].slice(-3);
@@ -26390,7 +26402,7 @@ $("tabOther").addEventListener("click", e => {
 	if (lk) {
 		const l = (P.looks || [])[+lk.dataset.look];
 		if (l) {
-			tryBack = null;
+			tryOn(null);
 			wearAx(AVM.normalize(l.a));
 			msg("clChanged");
 		}
@@ -26403,6 +26415,7 @@ $("tabOther").addEventListener("click", e => {
 		if (!a[slot]) return;
 		a[slot] = {...a[slot], color: slot === "hair" ? +v : v};
 		a.preset = "";
+		keepUnder(b => (b[slot]?.id === a[slot].id ? {...b, [slot]: {...a[slot]}, preset: ""} : b));
 		wearAx(a);
 		return;
 	}
@@ -26423,8 +26436,6 @@ $("tabOther").addEventListener("click", e => {
 			MC.owned = [...new Set([...(MC.owned || []), it.part])];
 			saveMC();
 			renderAkari();
-			/* what is bought is also part of the outfit that comes back after a try-on */
-			if (tryBack) tryBack = {...tryBack, a: AVM.equip(AVM.normalize(tryBack.a, tryBack.c), slot, id)};
 			bought({
 				key: "buyDone",
 				k: id,
@@ -26435,21 +26446,26 @@ $("tabOther").addEventListener("click", e => {
 					MC[s2.cur] += s2.price;
 					P.avatar = was.a;
 					P.color = was.c;
-					tryBack = $("shop").open ? was.t : null;
+					tryOn($("shop").open ? was.t : null);
 					Quests.did("wear", -1);
 					rebuildSoon();
 				}
 			});
 		} else if (!s2.own) {
-			if (!tryBack) tryBack = {a: P.avatar, c: P.color};
+			if (!tryBack) tryOn({a: P.avatar, c: P.color});
 			msg("clTryMsg");
 		}
 	}
-	let a = AVM.equip(AVX(), slot, id || null);
-	if (!id) a[slot] = null;
-	a.preset = "";
-	wearAx(a);
-	if (!it || itemState(it, Day.looks()).own) worn();
+	const put = a => {
+			const b = AVM.equip(a, slot, id || null);
+			if (!id) b[slot] = null;
+			b.preset = "";
+			return b;
+		},
+		own = !it || itemState(it, Day.looks()).own;
+	if (own) keepUnder(put);
+	wearAx(put(AVX()));
+	if (own) worn();
 });
 /* somebody chose what to wear: said once, and counted for the quests */
 const worn = () => {
@@ -47145,9 +47161,12 @@ let ccAv = null,
 	ccStart = -1;
 const ccV2 = (av = ccAv, col = ccCol) => {
 	let a = AVM.fromLegacy(av, col, ccBase || P.avatar);
-	for (const sl of ["bottom", "shoes"]) if (av[sl]) a = AVM.equip(a, sl, av[sl]);
+	/* only what was changed: trousers put on again would take off a suit from head to foot */
+	for (const sl of ["bottom", "shoes"]) if (av[sl] && av[sl] !== a[sl]?.id) a = AVM.equip(a, sl, av[sl]);
 	return a;
 };
+/* the colour of the top that is seen. ccCol null: nobody has chosen another one, everything keeps its own */
+const ccTop = () => ccCol || topCol(ccBase || AVX());
 const ccTake = i => {
 	const a = AVM.normalize(AVM.STARTS[i]);
 	ccStart = i;
@@ -47189,12 +47208,20 @@ const ccSw = (id, arr, cur, order, names) => {
 			on,
 			k => `data-k="${k}"`
 		);
-	$(id).innerHTML =
-		x.html +
-		(id === "ccCloth"
-			? ""
-			: `<label class="ccpick" data-on="${free}" title="${esc(t("ccPick"))}"><input type="color" data-pick="1" value="${free ? cur : "#c08060"}" aria-label="${esc(t("ccPick"))}"></label>`);
-	$(id + "T").lastElementChild.textContent = free ? t("ccPick") : x.name;
+	/* the free picker stays the same element: it may be open right now */
+	const pick = $(id).querySelector(".ccpick");
+	if (pick) {
+		for (const b of [...$(id).children]) if (b !== pick) b.remove();
+		pick.insertAdjacentHTML("beforebegin", x.html);
+		pick.dataset.on = free;
+		if (free && pick.firstElementChild.value !== cur) pick.firstElementChild.value = cur;
+	} else
+		$(id).innerHTML =
+			x.html +
+			(id === "ccCloth"
+				? ""
+				: `<label class="ccpick" data-on="${free}" title="${esc(t("ccPick"))}"><input type="color" data-pick="1" value="${free ? cur : "#c08060"}" aria-label="${esc(t("ccPick"))}"></label>`);
+	$(id + "T").lastElementChild.textContent = !free ? x.name : id === "ccCloth" ? "" : t("ccPick");
 };
 /* only what a picture shows belongs to its look: new trousers do not draw the hair again */
 const ccLook = (id, k) => {
@@ -47266,10 +47293,10 @@ function renderCC() {
 	ccSw("ccHc", AV_HC, av.hc);
 	ccSw("ccSkin", AV_SKIN, av.skin, SKIN_ORDER, SKIN_NAMES);
 	ccSw("ccEyeC", EYE_COLS, av.eyeC || EYE_COLS[0]);
-	ccSw("ccCloth", COLORS, ccCol);
+	ccSw("ccCloth", COLORS, ccTop());
 	if (back) $("cc").querySelector(`#${back[0]} [data-k="${back[1]}"]`)?.focus({preventScroll: true});
-	drawChibi($("ccPrev"), av, ccCol);
-	ccPreview3D(av, ccCol);
+	drawChibi($("ccPrev"), av, ccTop());
+	ccPreview3D(av, ccTop());
 }
 /* the creator shows the real 3D character (js/chibi.js) turning slowly; the 2D drawing stays as the fallback */
 let cc3 = null,
@@ -47401,7 +47428,7 @@ function openCC(after) {
 	if (first) ccTake(Math.floor(Math.random() * AVM.STARTS.length));
 	else {
 		ccAv = {...AV(), bottom: AVX().bottom?.id, shoes: AVX().shoes?.id};
-		ccCol = P.color;
+		ccCol = null;
 	}
 	ccAfter = after || null;
 	$("ccName").value = P.nick || "";
@@ -47509,7 +47536,7 @@ $("cc").addEventListener("cancel", e => {
 $("ccOk").onclick = async () => {
 	if (!P.avatar) track("creator_done");
 	P.avatar = ccV2();
-	P.color = ccCol;
+	P.color = topCol(P.avatar);
 	/* looked at before the name is used anywhere: hello() below stores it on the server */
 	const sad = careTalk($("ccName").value),
 		name = sad ? plain(P.nick) : $("ccName").value.trim().slice(0, 12);

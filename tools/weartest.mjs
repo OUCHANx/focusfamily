@@ -161,6 +161,9 @@ await part("o", async () => {
 	big.push(...(await over("#storeTabs button")), ...(await over("#shop .wd-cats button")));
 	await v.p.evaluate(() => document.getElementById("shop").close());
 	big.push(...(await over("#menu button>b")));
+	await v.p.evaluate(() => document.getElementById("b-info").click());
+	await wait(400);
+	big.push(...(await over("#drawer .more b")));
 	await v.press("#drawer [data-go=fb]");
 	await wait(400);
 	big.push(...(await over("#fbKind button")));

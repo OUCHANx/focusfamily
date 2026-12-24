@@ -10924,7 +10924,8 @@ details.list summary{
 	height:40px
 }
 .more b{
-	font-size:var(--fs-1);
+	/* four words side by side: very large letters of the browser stop before they reach each other */
+	font-size:min(var(--fs-1),max(12px,3.6vw),17px);
 	font-weight:var(--fw-strong);
 	line-height:var(--lh-tight);
 	letter-spacing:0;
@@ -10933,6 +10934,43 @@ details.list summary{
 .more .dot{
 	left:calc(50% + 22px);
 	top:0
+}
+/* the thirteenth thing is a line of its own instead of a lone tile */
+@media(min-height:500px){
+	.mgrid [data-go=fb]{
+		grid-column:1/-1;
+		display:flex;
+		align-items:center;
+		gap:var(--space-3);
+		margin:var(--space-1) var(--space-2) 0;
+		padding:var(--space-2) var(--space-4) var(--space-2) var(--space-2);
+		background:var(--card2)
+	}
+	.mgrid [data-go=fb] .u-tile{
+		width:40px;
+		height:40px;
+		border-radius:12px;
+		box-shadow:none
+	}
+	.mgrid [data-go=fb] .u-tile .ic{
+		width:28px;
+		height:28px
+	}
+	.mgrid [data-go=fb] b{
+		flex:1;
+		font-size:var(--fs-3);
+		text-align:start
+	}
+	.mgrid [data-go=fb]::after{
+		content:"";
+		width:9px;
+		height:9px;
+		margin-inline:2px;
+		border:solid var(--off);
+		border-width:3px 3px 0 0;
+		border-radius:2px;
+		rotate:45deg
+	}
 }
 .newsc{
 	position:relative;

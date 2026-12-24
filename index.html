@@ -10844,6 +10844,15 @@ details.list summary{
 		left:36px
 	}
 }
+/* five tiles in a line, as アプリ has: nothing hides behind the bar */
+@media(max-height:499.98px) and (min-width:800px){
+	.drawer{
+		width:min(780px,calc(100% - 2*var(--space-2)))
+	}
+	.mgrid{
+		grid-template-columns:max-content repeat(5,auto)
+	}
+}
 /* a phone on its side: 続きから stands beside the bar, the town stays free */
 @media(max-height:499.98px) and (min-width:800px){
 	.stage .sessbar:has(#b-cont:not([hidden])):not(:has(#shLine:not([hidden]))){

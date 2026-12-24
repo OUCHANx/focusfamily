@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-gnXRnk1C4OPCljKyokTP4+Xg/N4Vl+hExD0741bTYwg=' 'sha256-Vfv/OJVtm47EGxnPg6b9dRybPaHDHdjwT48686zkEqQ=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-/RhBdvxLDhmoSdWYLqd/hGWNEiuU6MEmHYD7ms2c1tE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-gnXRnk1C4OPCljKyokTP4+Xg/N4Vl+hExD0741bTYwg=' 'sha256-J5eA86SB2w+j8QfDgmRAS6nWsjKbQ3bdloeYNd3LC+w=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-XnWfNUvb0sUjjMQo/9Nq91hBFBCYgdPs0+f/rcLn7o0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -176,6 +176,7 @@ addEventListener("unhandledrejection", e => Oops.note(e.reason));
 		"./js/qr.js": "./js/qr.js?v=699684",
 		"./js/quests.js": "./js/quests.js?v=9c95e0",
 		"./js/story.js": "./js/story.js?v=216db7",
+		"./js/toon.js": "./js/toon.js?v=8d973f",
 		"./js/week.js": "./js/week.js?v=acce23"
 	}
 }
@@ -12087,6 +12088,7 @@ const FILES = {
 	"js/qr.js": "699684",
 	"js/quests.js": "9c95e0",
 	"js/story.js": "216db7",
+	"js/toon.js": "8d973f",
 	"js/week.js": "acce23",
 	"assets/bld/library.glb": "a4bc31",
 	"assets/buildings.glb": "473375",
@@ -22041,7 +22043,7 @@ async function clPreview() {
 	try {
 		const C = await peopleParts();
 		if (!C?.v2 || P.q === "low" || !$("shop").open) throw 0;
-		const THREE = await import("three");
+		const THREE = await three();
 		if (!clP3) {
 			const cv = document.createElement("canvas");
 			cv.width = 320;
@@ -23904,6 +23906,8 @@ const oldPeople = partGroup(async () => {
 	bakedParts(await loadGLB("chars.glb"), (name, geo) => (out[name] = geo));
 	return out;
 });
+/* three.js with the light of this app (js/toon.js): a short edge between light and shade, colours as they were picked */
+const three = () => import("./js/toon.js").then(m => m.three());
 const peopleParts = async () => (await newPeople()) || (await oldPeople()) || {};
 /* things in rooms and in My Home: desk props (tools/blender/props.py), KayKit furniture, roof / window / spire (tools/blender/town.py) */
 const kitParts = partGroup(async () => {
@@ -24364,9 +24368,7 @@ function glHost(THREE, light) {
 	});
 	r.domElement.addEventListener("webglcontextrestored", () => {
 		clearTimeout(lostT);
-		/* pictures the graphics chip had drawn itself are gone */
-		h.env = null;
-		/* and a picture that was cut off half-way leaves these two behind */
+		/* a picture that was cut off half-way leaves these two behind */
 		r.autoClear = true;
 		r.setRenderTarget(null);
 		if (h.redo) {
@@ -24380,7 +24382,6 @@ function glHost(THREE, light) {
 	};
 	h.free = () => {
 		h.post?.composer.dispose();
-		h.env?.dispose();
 		r.dispose();
 		r.forceContextLoss();
 		r.domElement.remove();
@@ -24559,7 +24560,7 @@ function coarse(THREE, g, cell) {
    One table for the town, My Home and every window. The clock is the student's own. Colours as they are seen from the ground:
      sky    straight up, half-way, low, at the horizon         fog    the far end of the town
      hemi   light from the sky, light from the ground, strength sun    colour, strength, where it stands (at night: the moonlight)
-     env    share of the even light that shining materials get  land   what lawns and paths are multiplied with; things: everything that stands on them
+     land   what lawns and paths are multiplied with; things: everything that stands on them
      lamp   street lights and their pools, 0 to 1               win    lit windows, 0 to 1
      stars  0 to 1          cloud  [colour, amount]
      orb    sun or moon in the sky: colour, radius in degrees, glow, to the right and above the horizon in degrees; moon: 1 draws its craters
@@ -24569,13 +24570,12 @@ function coarse(THREE, g, cell) {
      beam   sun or moonlight falling into a room: colour, strength of the lamp behind it, of the shafts, of the patch on the floor */
 const GRADE = {
 	morning: {
-		sky: ["#5b9be0", "#94c8f0", "#cbe4ee", "#ffe4b0"],
-		fog: "#cfe0e2",
-		hemi: ["#cfe4ff", "#74805c", 0.8],
-		sun: ["#ffdfa6", 1.9, 44, 20, 18],
-		env: 0.26,
-		land: [1.1, 1.2, 1.12],
-		things: [0.98, 0.99, 1],
+		sky: ["#58a6f2", "#9fd4f8", "#d6eefa", "#fff0d2"],
+		fog: "#d8ecf4",
+		hemi: ["#c3d6ff", "#e0c8d4", 3.05],
+		sun: ["#ffd9a4", 1.75, 44, 20, 18],
+		land: [1, 1, 1],
+		things: [1, 1, 1],
 		sea: ["#9cc4da", "#3f7c9f", "#fff2d0", 0.5],
 		water: [1.1, 1.12, 1.05],
 		lamp: 0,
@@ -24590,13 +24590,12 @@ const GRADE = {
 		beam: ["#ffe4b8", 2, 0.15, 0.13]
 	},
 	day: {
-		sky: ["#3f86d6", "#79b4ec", "#b9dcf5", "#dcedf4"],
-		fog: "#bcd9ea",
-		hemi: ["#cfe4ff", "#7c8c5e", 0.8],
-		sun: ["#fff2da", 1.75, 26, 46, 20],
-		env: 0.26,
-		land: [1.25, 1.2, 0.95],
-		things: [1, 0.98, 0.95],
+		sky: ["#3f93ee", "#8fd0fb", "#c4e8fb", "#e4f5fb"],
+		fog: "#cfeaf8",
+		hemi: ["#b6c3ff", "#dcc2d8", 3.14],
+		sun: ["#ffecc8", 1.66, 26, 46, 20],
+		land: [1, 1, 1],
+		things: [1, 1, 1],
 		sea: ["#6fa8d0", "#2f6f9f", "#ffffff", 0.35],
 		water: [1.2, 1.15, 1.05],
 		lamp: 0,
@@ -24611,13 +24610,12 @@ const GRADE = {
 		beam: ["#fff0d2", 1.9, 0.1, 0.1]
 	},
 	evening: {
-		sky: ["#3a4690", "#8a5fa6", "#ee7f6c", "#ffb066"],
-		fog: "#b9788c",
-		hemi: ["#b99ade", "#5c4038", 0.62],
-		sun: ["#ff9450", 2, -44, 20, 14],
-		env: 0.26,
-		land: [1.15, 1.06, 1],
-		things: [1.02, 0.92, 0.95],
+		sky: ["#5a5fc4", "#b77bc4", "#f79a86", "#ffd79a"],
+		fog: "#f6b594",
+		hemi: ["#a99bf0", "#d39ab0", 2.6],
+		sun: ["#ffb682", 2.1, -44, 20, 14],
+		land: [1, 1, 1],
+		things: [1, 1, 1],
 		sea: ["#a5647c", "#4a3f6e", "#ffc684", 0.9],
 		water: [1.2, 0.85, 0.95],
 		lamp: 0.75,
@@ -24632,13 +24630,12 @@ const GRADE = {
 		beam: ["#ffa860", 2.2, 0.2, 0.16]
 	},
 	night: {
-		sky: ["#091434", "#142b5c", "#2c5088", "#5f7bae"],
-		fog: "#2c4a7c",
-		hemi: ["#8fb0f0", "#20343c", 0.6],
-		sun: ["#b4ccff", 0.75, 25, 45, 18],
-		env: 0.24,
-		land: [0.45, 0.62, 1.05],
-		things: [0.75, 0.82, 1],
+		sky: ["#101c4e", "#1d3070", "#3a57a6", "#5d7fc4"],
+		fog: "#3d5aa0",
+		hemi: ["#5f7fe0", "#3b4a8c", 1.96],
+		sun: ["#bcd0ff", 0.94, 25, 45, 18],
+		land: [1, 1, 1],
+		things: [1, 1, 1],
 		sea: ["#16294a", "#081426", "#ffd696", 1],
 		water: [0.62, 0.66, 0.58],
 		lamp: 1,
@@ -24779,7 +24776,6 @@ async function buildScene() {
 	let THREE, OrbitControls;
 	let FX = {},
 		mergeGeometries,
-		RoomEnvironment,
 		RoundedBoxGeometry,
 		CG = null;
 	const HQ = !Quality.low();
@@ -24788,7 +24784,7 @@ async function buildScene() {
 		let post, people, place;
 		[THREE, {OrbitControls}, {mergeGeometries}, {RoundedBoxGeometry}, people, place, post] =
 			await Promise.all([
-				import("three"),
+				three(),
 				add("controls/OrbitControls"),
 				add("utils/BufferGeometryUtils"),
 				add("geometries/RoundedBoxGeometry"),
@@ -24801,15 +24797,14 @@ async function buildScene() {
 							"postprocessing/RenderPass",
 							"postprocessing/UnrealBloomPass",
 							"postprocessing/OutputPass",
-							"postprocessing/ShaderPass",
-							"environments/RoomEnvironment"
+							"postprocessing/ShaderPass"
 						].map(add)
 					)
 			]);
 		/* every 3D file and picture three.js loads from here on gets the address with its fingerprint */
 		THREE.DefaultLoadingManager.setURLModifier(asset);
 		CG = {...people, ...place};
-		if (HQ) (Object.assign(FX, ...post.slice(0, 5)), ({RoomEnvironment} = post[5]));
+		if (HQ) Object.assign(FX, ...post);
 	} catch (e) {
 		if (dead) return;
 		/* a browser without import maps can never load it: that is the device, not the connection */
@@ -24840,9 +24835,7 @@ async function buildScene() {
 					Math.sqrt(BIG / Math.max(1, stage.clientWidth * stage.clientHeight))
 				);
 	renderer.setPixelRatio(pixels());
-	/* how bright each scene is developed; the rooms with white walls and desks get less, so that white keeps its shading */
-	const EXPOSURE = {class: 1.05, bloom: 0.8, night: 0.9};
-	renderer.toneMappingExposure = (!P.city && !P.mine && EXPOSURE[P.map]) || 0.98;
+	renderer.toneMappingExposure = 1;
 	renderer.shadowMap.enabled = HQ && Quality.down < 1;
 	/* the shadows are drawn again only when something that throws one has moved */
 	let shT = 0,
@@ -25056,24 +25049,8 @@ async function buildScene() {
 	const M = (c, {card, ...o} = {}) => {
 		c = o.map || card ? c : snapC(c);
 		const {roughness, metalness, ...l} = o;
-		return HQ
-			? new THREE.MeshStandardMaterial({color: c, roughness: 0.82, metalness: 0, ...o})
-			: new THREE.MeshLambertMaterial({color: c, ...l});
+		return new THREE.MeshLambertMaterial({color: c, ...l});
 	};
-	const sky3 = () => {
-		if (!host.env) {
-			const pm = new THREE.PMREMGenerator(renderer),
-				room = new RoomEnvironment();
-			host.env = pm.fromScene(room, 0.04);
-			room.dispose();
-			pm.dispose();
-		}
-		scene.environment = host.env.texture;
-	};
-	if (HQ) {
-		sky3();
-		scene.environmentIntensity = 0.28;
-	}
 	await slice();
 	/* wood grain drawn in code, tinted per material */
 	const grain = (base, dark, n = 26) => {
@@ -25735,11 +25712,10 @@ void main(){vec3 d=normalize(vD);float y=d.y;
 			scene.fog.color.set(q.fog);
 			he.color.set(q.hemi[0]);
 			he.groundColor.set(q.hemi[1]);
-			he.intensity = q.hemi[2] * (HQ ? 1 : 1.35);
+			he.intensity = q.hemi[2];
 			su.color.set(q.sun[0]);
-			su.intensity = q.sun[1] * (HQ ? 1 : 0.85);
+			su.intensity = q.sun[1];
 			su.position.set(q.sun[2] * k, q.sun[3] * k, q.sun[4] * k);
-			if (HQ) scene.environmentIntensity = q.env;
 		});
 		skyDome(sinkBy, high);
 	};
@@ -28939,16 +28915,6 @@ vColor=vec4(color.rgb*(color.a<.1?instanceColor.xyz:color.a<.7?own:vec3(1.)),1.)
 			}
 			if (!wall && !m.userData.noCast) m.castShadow = true;
 		});
-	} else {
-		/* simple materials get no light from the sky picture (sky3): this even light takes its place, so that the light quality is as bright as the normal one.
-		   Measured per scene with tools/perf.mjs bright */
-		const FILL = {town: 1.6, home: 1.2, class: 0.5, train: 0.6, light: 1.9, obs: 1.4, green: 1.5, roof: 1.6};
-		const fill = new THREE.AmbientLight("#ffffff"),
-			most = FILL[CITY ? "town" : MY ? "home" : P.map] || 1;
-		scene.add(fill);
-		byHour(q => {
-			fill.intensity = OUT ? (most * q.env) / GRADE.night.env : most;
-		});
 	}
 	let composer = null;
 	if (HQ) {
@@ -30290,7 +30256,6 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		shade = true;
 	};
 	Map3D.restored = () => {
-		if (HQ) sky3();
 		shade = true;
 		request("restored");
 	};
@@ -31625,7 +31590,6 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		}
 	}
 	/* the light from the sky was lost with an earlier context */
-	if (HQ && scene.environment !== host.env?.texture && !gl.isContextLost()) sky3();
 	compiled = true;
 	$("loading")?.remove();
 	No3D.clear();
@@ -40204,7 +40168,7 @@ async function ccPreview3D(av, cloth) {
 	try {
 		const C = await peopleParts();
 		if (!C?.v2 || P.q === "low") return ccPaintedNow();
-		const THREE = await import("three");
+		const THREE = await three();
 		if (!$("cc").open) return;
 		if (!cc3) {
 			const cv = document.createElement("canvas");

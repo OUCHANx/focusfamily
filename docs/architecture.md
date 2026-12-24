@@ -10,6 +10,7 @@ A map for whoever changes the code. `node tools/docstest.mjs` checks that every 
 | `vendor/`, `assets/fonts/` | three.js, the database client and the letters, kept here so that nothing is loaded from another company |
 | `worker.js`, `version.json` | the offline worker and the number of the version. `sw.js` is the worker of the first versions and must stay byte for byte as it is (why: top of `worker.js`) |
 | `js/avatar.js`, `js/chibi.js` | options and skins of a character; the 3D character itself |
+| `js/toon.js` | the light of every 3D scene: a short edge between light and shade, colours as they were picked. three.js is always loaded through it (`three()`) |
 | `js/day.js` | the rules of today's goal, the three small tasks, the rhythm of the week, the reward sums, rest at night and on long days, the calendar file (`docs/design/rewards.md`); no screen, no storage |
 | `js/journey.js` | the road: when places, looks, chapters, episodes and forms of the character open; the character drawn as SVG |
 | `js/quests.js` | the quest book: ten chapters of five tasks, what counts, when a chapter opens; no screen, no storage |

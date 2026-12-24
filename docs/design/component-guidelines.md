@@ -23,7 +23,7 @@ Each component: when to use, anatomy, states, a11y, Focusfamily notes. "States" 
 | **List** | friends, quests, places | row 56–64px: icon/avatar, title + meta, trailing action | divider between rows; no boxed rows | `<ul>`; action buttons named |
 | **Card** | a distinct, pickable object (building card, store item, place photo) | `--panel`/`--card`, `--r-l`, padding 14–16 | only clickable cards lift on hover | the whole card is one button or has one |
 | **Badge** | counts, "new", premium | pill `--fs-2`, 20px tall | colour + text | text, not colour only |
-| **Toast** | result of an action | pill, `--panel`, `--sh-2`, above the session bar | 2.2s + 70ms/char ≤ 6s; held on touch; after a purchase one quiet button 元に戻す for 5 s (`Toast.show(key, values, {run})`) | `role=status` |
+| **Toast** | result of an action | pill, `--panel`, `--sh-2`, above the session bar | 2.2s + 70ms/char ≤ 6s; held on touch; after a purchase one quiet button 元に戻す for 5 s, 20 s when bought with the keyboard (`Toast.show(key, values, {run, ms, at})`) | `role=status` |
 | **Alert (inline)** | form error, connection problem | row with icon + text + action | stays until resolved | `role=alert` for errors |
 | **Pagination** | calendar months | ‹ › buttons 44px + month label | disabled at bounds | names "前の月" "次の月" |
 | **Search** | friend @ID | input + button 申請; Enter submits | shows result row or "見つかりませんでした" | label |

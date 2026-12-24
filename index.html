@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-gnXRnk1C4OPCljKyokTP4+Xg/N4Vl+hExD0741bTYwg=' 'sha256-J5eA86SB2w+j8QfDgmRAS6nWsjKbQ3bdloeYNd3LC+w=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-XnWfNUvb0sUjjMQo/9Nq91hBFBCYgdPs0+f/rcLn7o0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-gnXRnk1C4OPCljKyokTP4+Xg/N4Vl+hExD0741bTYwg=' 'sha256-1LFM9gvyeCTL2GHKKjGZ6/0t2G4hR2w3V9emIyMWw98=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-OHlB5IBL9CuA9y07nWpO7l2OoKvevpNfv9S1FbKON1I='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -172,6 +172,7 @@ addEventListener("unhandledrejection", e => Oops.note(e.reason));
 		"./js/folk.js": "./js/folk.js?v=255b28",
 		"./js/journey.js": "./js/journey.js?v=589615",
 		"./js/log.js": "./js/log.js?v=e3334a",
+		"./js/paint.js": "./js/paint.js?v=4310ab",
 		"./js/plan.js": "./js/plan.js?v=d12f09",
 		"./js/qr.js": "./js/qr.js?v=699684",
 		"./js/quests.js": "./js/quests.js?v=9c95e0",
@@ -12084,6 +12085,7 @@ const FILES = {
 	"js/folk.js": "255b28",
 	"js/journey.js": "589615",
 	"js/log.js": "e3334a",
+	"js/paint.js": "4310ab",
 	"js/plan.js": "d12f09",
 	"js/qr.js": "699684",
 	"js/quests.js": "9c95e0",
@@ -24564,10 +24566,13 @@ function coarse(THREE, g, cell) {
      lamp   street lights and their pools, 0 to 1               win    lit windows, 0 to 1
      stars  0 to 1          cloud  [colour, amount]
      orb    sun or moon in the sky: colour, radius in degrees, glow, to the right and above the horizon in degrees; moon: 1 draws its craters
+   What belongs to the rooms:
+     view   the sky in a window: straight up, half-way, low, at the horizon; its clouds: light, middle, shade
      hills  far and near hills in a window                      sea    far water, near water, what glitters on it, how much
-     pane   how bright the picture in a window is               room   what the light in a room with windows is tinted with, how strong
-     paper  light behind paper windows, how strong
-     beam   sun or moonlight falling into a room: colour, strength of the lamp behind it, of the shafts, of the patch on the floor */
+     pane   how bright the picture in a window is               paper  light behind paper windows, how strong
+     room   the shade of a room (from above, from below, strength), its main light (sun through the windows, at night the lamps under the ceiling): colour, strength;
+            how much the single lamps give, 0 to 1
+     beam   sun or moonlight falling into a room: colour, strength of the shafts, of the patch on the floor */
 const GRADE = {
 	morning: {
 		sky: ["#58a6f2", "#9fd4f8", "#d6eefa", "#fff0d2"],
@@ -24576,18 +24581,19 @@ const GRADE = {
 		sun: ["#ffd9a4", 1.75, 44, 20, 18],
 		land: [1, 1, 1],
 		things: [1, 1, 1],
-		sea: ["#9cc4da", "#3f7c9f", "#fff2d0", 0.5],
+		sea: ["#a9dcf0", "#55a9d8", "#fff2d0", 0.6],
 		water: [1.1, 1.12, 1.05],
 		lamp: 0,
 		win: 0.25,
 		stars: 0,
 		cloud: ["#fff4ea", 0.7],
 		orb: ["#fff4cf", 2.4, 0.4, 3, 4, 0],
-		hills: ["#9ab9c4", "#648f6c"],
-		pane: 0.92,
-		paper: ["#fff0d8", 1.12],
-		room: ["#fff2de", 1.15],
-		beam: ["#ffe4b8", 2, 0.15, 0.13]
+		view: ["#58a6f2", "#a3d8fa", "#d9f0fb", "#fff0d2", "#ffffff", "#ffefe2", "#dcd2f0"],
+		hills: ["#aedccb", "#86cc7c"],
+		pane: 1,
+		paper: ["#fffaf0", 1],
+		room: ["#cdd0ff", "#f2d2d0", 2.8, "#ffdfa8", 1.5, 0.3],
+		beam: ["#ffe4b0", 0.1, 0.16]
 	},
 	day: {
 		sky: ["#3f93ee", "#8fd0fb", "#c4e8fb", "#e4f5fb"],
@@ -24596,18 +24602,19 @@ const GRADE = {
 		sun: ["#ffecc8", 1.66, 26, 46, 20],
 		land: [1, 1, 1],
 		things: [1, 1, 1],
-		sea: ["#6fa8d0", "#2f6f9f", "#ffffff", 0.35],
+		sea: ["#7ccbf0", "#3a95d6", "#ffffff", 0.6],
 		water: [1.2, 1.15, 1.05],
 		lamp: 0,
 		win: 0,
 		stars: 0,
 		cloud: ["#ffffff", 0.8],
 		orb: ["#fff8e6", 2.2, 0.5, 60, 62, 0],
-		hills: ["#7fa0a8", "#5c8f55"],
-		pane: 0.95,
-		paper: ["#fdf8ec", 1.15],
-		room: ["#ffffff", 1.2],
-		beam: ["#fff0d2", 1.9, 0.1, 0.1]
+		view: ["#3f93ee", "#8fd0fb", "#c4e8fb", "#eaf8fd", "#ffffff", "#e4eefc", "#b7d3f4"],
+		hills: ["#a2dcc6", "#7ecb70"],
+		pane: 1,
+		paper: ["#fffdf6", 1],
+		room: ["#c6ccff", "#eed4d8", 2.9, "#ffeccb", 1.45, 0.2],
+		beam: ["#fff3cf", 0.08, 0.12]
 	},
 	evening: {
 		sky: ["#5a5fc4", "#b77bc4", "#f79a86", "#ffd79a"],
@@ -24616,18 +24623,19 @@ const GRADE = {
 		sun: ["#ffb682", 2.1, -44, 20, 14],
 		land: [1, 1, 1],
 		things: [1, 1, 1],
-		sea: ["#a5647c", "#4a3f6e", "#ffc684", 0.9],
+		sea: ["#e58f8c", "#7b5cae", "#ffd79a", 1],
 		water: [1.2, 0.85, 0.95],
 		lamp: 0.75,
 		win: 0.85,
 		stars: 0.15,
 		cloud: ["#ffb49a", 0.6],
 		orb: ["#ffc87a", 2.8, 0.8, -9, 3, 0],
-		hills: ["#6a4a72", "#3c3450"],
-		pane: 1.05,
-		paper: ["#ffc396", 1.1],
-		room: ["#ffc39a", 1],
-		beam: ["#ffa860", 2.2, 0.2, 0.16]
+		view: ["#5a5fc4", "#b77bc4", "#f79a86", "#ffd79a", "#ffe2b4", "#ffb99a", "#b06fa6"],
+		hills: ["#c0749c", "#87558e"],
+		pane: 1,
+		paper: ["#ffd9ae", 1],
+		room: ["#c9a8dc", "#e0a09a", 2.3, "#ffcb84", 2.0, 0.75],
+		beam: ["#ffc070", 0.16, 0.24]
 	},
 	night: {
 		sky: ["#101c4e", "#1d3070", "#3a57a6", "#5d7fc4"],
@@ -24636,18 +24644,19 @@ const GRADE = {
 		sun: ["#bcd0ff", 0.94, 25, 45, 18],
 		land: [1, 1, 1],
 		things: [1, 1, 1],
-		sea: ["#16294a", "#081426", "#ffd696", 1],
+		sea: ["#2c4896", "#16265e", "#ffe2a0", 1],
 		water: [0.62, 0.66, 0.58],
 		lamp: 1,
 		win: 1,
 		stars: 1,
 		cloud: ["#6f86c4", 0.25],
 		orb: ["#fff1cf", 1.5, 0.6, 2.6, 4.2, 1],
-		hills: ["#1c2542", "#121c1c"],
-		pane: 1.15,
-		paper: ["#93a2ca", 0.8],
-		room: ["#ffffff", 1],
-		beam: ["#a8c0ff", 1.1, 0.08, 0.07]
+		view: ["#101c4e", "#1d3070", "#35529f", "#5d7fc4", "#93a9e6", "#6480cb", "#364b94"],
+		hills: ["#2f4a92", "#22376f"],
+		pane: 1,
+		paper: ["#ffd9a4", 0.96],
+		room: ["#a9a2e4", "#b88496", 1.95, "#ffd8a4", 1.75, 1],
+		beam: ["#a8c0ff", 0.06, 0.1]
 	}
 };
 /* which time of day it is, and when the next one begins */
@@ -24664,31 +24673,31 @@ const nextPart = () => {
 	return new Date(d.getFullYear(), d.getMonth(), d.getDate() + (n ? 0 : 1), n ? n[0] : 5, 0, 1) - d;
 };
 Object.assign(I18N.ja, {meTap: "{n}（押すと自分が大きく見えます）", meBack: "{n}（押すと町が広く見えます）"});
-/* the floor around a room, seen from above (landUnder); greenhouse and roof terrace stand under the open sky */
+/* the floor around a room, seen from above (landUnder), by day and by night; greenhouse and roof terrace stand under the open sky */
 const GROUND = {
-	grand: "#3d3350",
-	class: "#4f3e4c",
-	bloom: "#4d3d45",
-	train: "#1c2c4c",
-	cafe: "#4d3b31",
-	light: "#25304d",
-	obs: "#292c4a",
-	wa: "#453d30",
-	night: "#2a3047"
+	grand: ["#bfe3e0", "#27406e"],
+	class: ["#c3e8d2", "#2c4672"],
+	bloom: ["#ffd3de", "#503c78"],
+	train: ["#1c2c4c", "#1c2c4c"],
+	cafe: ["#ffd2b8", "#4a3a72"],
+	light: ["#bfe2f7", "#24407c"],
+	obs: ["#3b3f86", "#33387c"],
+	wa: ["#d5e6bd", "#33456c"],
+	night: ["#3d3a80", "#37357a"]
 };
 /* the chairs of each room: seat, back, legs, and another colour for the ring of a free one where the floor is white. They never show who sits where (rings on the floor and name tags do) */
 const CHAIR = {
-	grand: ["#6e3a34", "#4f2f1f", "#2e1c12"],
-	class: ["#b98a56", "#b98a56", "#6a7078"],
-	bloom: ["#c08a78", "#80543e", "#4a2e20", "#7a3520"],
-	train: ["#7c4a3c", "#643c2c", "#2a1a10"],
-	cafe: ["#7a5236", "#563824", "#2e1e14"],
-	light: ["#3f5a7c", "#6a4428", "#3a2418"],
-	obs: ["#50567c", "#3b3a55", "#6a5230"],
-	green: ["#c9a26c", "#9a7044", "#5a4030"],
-	wa: ["#4a5676", "#7e5636", "#5a3c24"],
-	roof: ["#b98d5c", "#8a5f3a", "#2f3238"],
-	night: ["#4f5d86", "#7a4a2e", "#4a2e1e"]
+	grand: ["#ff8d6e", "#d9a06c", "#b97c50"],
+	class: ["#eec08c", "#eec08c", "#7fa3c4"],
+	bloom: ["#ffa9c2", "#fff4ee", "#e9b45c", "#f77f9f"],
+	train: ["#5a78d8", "#e0ac78", "#b97c50"],
+	cafe: ["#ff8d6e", "#e0ac78", "#b97c50"],
+	light: ["#4f8fe0", "#fff4e6", "#e0ac78"],
+	obs: ["#c9b8f2", "#e6d9ff", "#8598ea"],
+	green: ["#8fdcb0", "#fff8ec", "#e0ac78"],
+	wa: ["#5a76c8", "#d59c66", "#b97c50"],
+	roof: ["#ffd35c", "#fffaf0", "#5f7fc0"],
+	night: ["#8a78dc", "#d59c66", "#b97c50"]
 };
 /* places where it is always night, as their names say: the night train, the observatory, the late-night study hall */
 const NIGHT_ROOMS = ["train", "obs", "night"];
@@ -24773,7 +24782,7 @@ async function buildScene() {
 		}
 		if (dead) throw OVERTAKEN;
 	};
-	let THREE, OrbitControls;
+	let THREE, PNT, OrbitControls;
 	let FX = {},
 		mergeGeometries,
 		RoundedBoxGeometry,
@@ -24782,9 +24791,10 @@ async function buildScene() {
 	try {
 		const add = p => import("three/addons/" + p + ".js");
 		let post, people, place;
-		[THREE, {OrbitControls}, {mergeGeometries}, {RoundedBoxGeometry}, people, place, post] =
+		[THREE, PNT, {OrbitControls}, {mergeGeometries}, {RoundedBoxGeometry}, people, place, post] =
 			await Promise.all([
 				three(),
+				import("./js/paint.js"),
 				add("controls/OrbitControls"),
 				add("utils/BufferGeometryUtils"),
 				add("geometries/RoundedBoxGeometry"),
@@ -25001,33 +25011,10 @@ async function buildScene() {
 				d = -pos.y / F.y;
 			return {pos, d, tg: pos.clone().addScaledVector(F, d), az, pol};
 		};
-	/* one Focusfamily palette (24 colours): every plain material snaps to its nearest colour so the whole world reads as one set */
-	const PAL = [
-		"#3a2418",
-		"#5a3523",
-		"#7a4a2e",
-		"#a8784a",
-		"#d0a070",
-		"#f2e6cf",
-		"#e0cfb2",
-		"#b5a898",
-		"#6a6470",
-		"#4a4552",
-		"#2a2530",
-		"#2f5a3c",
-		"#4f8a4f",
-		"#8fbf6a",
-		"#1d3654",
-		"#3d4a6a",
-		"#5a7ab0",
-		"#9fb8e0",
-		"#c8553d",
-		"#e08a7a",
-		"#f4b3c8",
-		"#e0b050",
-		"#ffd58e",
-		"#6a4f9a"
-	].map(h => new THREE.Color(h));
+	/* the colours of the rooms (js/paint.js); a plain material with another colour moves most of the way to its nearest neighbour, so that the whole world reads as one set */
+	const {K, cloud} = PNT,
+		{paint, heap, blades} = PNT.paints(THREE),
+		PAL = [...new Set(Object.values(K))].map(h => new THREE.Color(h));
 	const snapC = c => {
 		if (typeof c !== "string" || !/^#[0-9a-f]{6}$/i.test(c) || /^#f{6}$/i.test(c)) return c;
 		const a = new THREE.Color(c);
@@ -25043,7 +25030,7 @@ async function buildScene() {
 				best = q;
 			}
 		}
-		return best.clone().lerp(a, 0.35);
+		return best.clone().lerp(a, 0.25);
 	};
 	/* card: a base colour from the palette card of a room (DESIGN.md) that PAL has no neighbour for; it stays as written */
 	const M = (c, {card, ...o} = {}) => {
@@ -25052,34 +25039,13 @@ async function buildScene() {
 		return new THREE.MeshLambertMaterial({color: c, ...l});
 	};
 	await slice();
-	/* wood grain drawn in code, tinted per material */
-	const grain = (base, dark, n = 26) => {
-		const c = document.createElement("canvas");
-		c.width = c.height = 256;
-		const g = c.getContext("2d");
-		g.fillStyle = base;
-		g.fillRect(0, 0, 256, 256);
-		let r = 9;
-		const rr = () => (r = (r * 16807) % 2147483647) / 2147483647;
-		g.strokeStyle = dark;
-		for (let k = 0; k < n; k++) {
-			g.globalAlpha = 0.12 + rr() * 0.22;
-			g.lineWidth = 0.6 + rr() * 2.2;
-			const y0 = rr() * 256,
-				a = 2 + rr() * 6,
-				f = 0.01 + rr() * 0.03;
-			g.beginPath();
-			for (let x = 0; x <= 256; x += 8) g.lineTo(x, y0 + Math.sin(x * f + k) * a);
-			g.stroke();
-		}
-		g.globalAlpha = 1;
-		const tx = new THREE.CanvasTexture(c);
-		tx.colorSpace = THREE.SRGBColorSpace;
-		tx.wrapS = tx.wrapT = THREE.RepeatWrapping;
-		tx.anisotropy = 4;
-		return tx;
-	};
-	const WM = (base, dark, o = {}) => M("#ffffff", {map: grain(base, dark), ...o});
+	/* wood: warm and light, with a few clean lines of grain */
+	const WM = (c = K.wood, k = {}) =>
+		paint("wood", {
+			a: c,
+			b: "#" + new THREE.Color(c).multiply(new THREE.Color("#c98f7c")).getHexString(),
+			...k
+		});
 	/* things that shine: never more than 1.6 times their colour, or they burn to plain white and lose their shape */
 	const SHINE = 1.6;
 	const glowCol = (m, k) => {
@@ -25224,7 +25190,7 @@ async function buildScene() {
 		piece("top", w + 0.1, 0.075, d + 0.1, top, 0, h - 0.0375, 0, g);
 		return g;
 	};
-	const brass = M("#c99a4a", {emissive: "#3a2608", metalness: HQ ? 0.7 : 0, roughness: 0.38});
+	const brass = M(K.gold);
 	const sunShadow = (sun, r, far) => {
 		if (!HQ) return;
 		sun.castShadow = true;
@@ -25239,33 +25205,32 @@ async function buildScene() {
 		sun.shadow.normalBias = Math.max(0.03, (3.2 * r) / sun.shadow.mapSize.x);
 		sun.shadow.radius = 4;
 	};
-	/* the even light of a room with windows takes a little of the colour outside */
-	const roomLight = (sky, ground, k) => {
-		const l = new THREE.HemisphereLight(sky, ground, k),
-			c = l.color.clone();
-		byHour(q => {
-			const [tint, n] = part === "night" ? ["", 1] : q.room;
-			l.color.copy(c);
-			if (tint) l.color.lerp(new THREE.Color(tint), 0.6);
-			l.intensity = k * n;
-		});
-		scene.add(l);
-		return l;
-	};
-	/* sun or moonlight through tall windows */
-	const sunBeam = k => {
-		const l = new THREE.DirectionalLight();
-		byHour(q => {
-			l.color.set(q.beam[0]);
-			l.intensity = q.beam[1] * k;
-		});
-		scene.add(l);
-		return l;
+	/* the light of a room: one main light with a direction (by day the sun through its windows, at night the lamps under its ceiling, straight from above) and the coloured
+	   shade. sun: where it comes from; r: how far the shadows reach; tint: this room's own share of colour, how much */
+	const roomAir = ({sun = [-6, 9, 5], r = 9, tint = null, k = 1, key = 1} = {}) => {
+		const he = new THREE.HemisphereLight(),
+			su = new THREE.DirectionalLight(),
+			own = tint && new THREE.Color(tint[0]);
+		sunShadow(su, r, 50);
+		byHour(([up, down, n, col, m]) => {
+			const [x, y, z] =
+					part === "night" ? [2.2, 12, 3.4] : part === "evening" ? [sun[0], sun[1] * 0.72, sun[2]] : sun,
+				q = 24 / Math.hypot(x, y, z);
+			he.color.set(up);
+			he.groundColor.set(down);
+			if (own) he.color.lerp(own, tint[1]);
+			he.intensity = n * k;
+			su.color.set(col);
+			su.intensity = m * key;
+			su.position.set(x * q, y * q, z * q);
+		}, "room");
+		scene.add(he, su);
+		return su;
 	};
 	/* light shafts: a quad from the window to the floor, bright at the glass and fading out */
 	const beams = (q, m, op) => {
 		m.color.set(q.beam[0]);
-		m.opacity = op;
+		m.opacity = op * (HQ ? 1 : 0.7);
 	};
 	const shaft = (a, b, c, d) => {
 		const g = new THREE.BufferGeometry();
@@ -25283,7 +25248,7 @@ async function buildScene() {
 			})
 		);
 		scene.add(m);
-		byHour(q => beams(q, m.material, q.beam[2]));
+		byHour(q => beams(q, m.material, q.beam[1]));
 		return m;
 	};
 	let dot = null;
@@ -25359,6 +25324,8 @@ async function buildScene() {
 	const ptl = (c, b, k, d, x, y, z) => {
 		const l = new THREE.PointLight(c, b, d, 1.6);
 		l.userData = {b, k};
+		/* the single lamps are weak by day */
+		byHour(q => (l.intensity = l.userData.b = b * q.room[5]));
 		l.position.set(x, y, z);
 		scene.add(l);
 		return l;
@@ -25409,8 +25376,21 @@ async function buildScene() {
 		scene.add(f);
 		return f;
 	};
+	/* seen from above a room is a small model: a light edge on top of its walls and around its floor */
+	const edge = (w, d, h, [back, left, right], c = K.white) => {
+		const m = M(c);
+		box(w + 0.5, 0.09, 0.3, m, 0, h + 0.03, -d / 2 - 0.1, back).userData.noCast = 1;
+		box(0.3, 0.09, d + 0.08, m, -w / 2 - 0.1, h + 0.03, 0.04, left).userData.noCast = 1;
+		box(0.3, 0.09, d + 0.08, m, w / 2 + 0.1, h + 0.03, 0.04, right).userData.noCast = 1;
+		for (const [bw, bd, x, z] of [
+			[w + 0.44, 0.22, 0, d / 2 + 0.11],
+			[0.22, d + 0.22, -w / 2 - 0.11, 0],
+			[0.22, d + 0.22, w / 2 + 0.11, 0]
+		])
+			box(bw, 0.3, bd, m, x, -0.148, z).userData.noCast = 1;
+	};
 	/* a box-shaped room: back/left/right walls hide when the camera is behind them; front wall and ceiling only in the seat view */
-	function shell(w, d, h, wallMat, ceilMat) {
+	function shell(w, d, h, wallMat, ceilMat, cap = K.white) {
 		const back = new THREE.Group(),
 			left = new THREE.Group(),
 			right = new THREE.Group(),
@@ -25423,6 +25403,7 @@ async function buildScene() {
 		box(0.2, h, d, wallMat, w / 2 + 0.1, h / 2, 0, right);
 		box(w + 0.4, h, 0.2, wallMat, 0, h / 2, d / 2 + 0.1, front);
 		box(w + 0.4, 0.2, d + 0.4, ceilMat || wallMat, 0, h + 0.1, 0, ceil);
+		edge(w, d, h, [back, left, right], cap);
 		return {
 			back,
 			left,
@@ -25443,9 +25424,10 @@ async function buildScene() {
 	let part = partNow(),
 		G4 = GRADE[part];
 	const hourly = [],
-		byHour = f => {
-			hourly.push(f);
-			f(G4);
+		byHour = (f, k) => {
+			const g = k ? q => f(q[k]) : f;
+			hourly.push(g);
+			g(G4);
 			return f;
 		};
 	/* paper windows: the light outside shines through */
@@ -25719,150 +25701,197 @@ void main(){vec3 d=normalize(vD);float y=d.y;
 		});
 		skyDome(sinkBy, high);
 	};
-	/* the sky behind the windows, drawn in code with the colours of the time of day: a gradient; at night stars of different size and colour, stars of different size and colour, and the Milky Way as a soft cloudy band with a dark lane, by day the same band as soft clouds.
-	   The left and right edges fit together. below: "hills", "sea" or "" (only sky). wide: how much wider than high one pixel is shown, so that stars stay round.
-	   512x256 points; 1024 wide only where the window fills the view (cafe, train, lighthouse), see docs/design/3d-budget.md */
-	const skyTex = (below, w = 512, h = 256, wide = 1, rx = 1) => {
-		const paint = g => {
-				const TAU = Math.PI * 2,
-					px = w / 512,
-					gr = g.createLinearGradient(0, 0, 0, h),
-					/* the middle of the band: one slow wave over the whole width */
-					mid = u => 0.34 + 0.2 * Math.sin(u * TAU - 0.9);
-				let r = 3;
-				const rr = () => (r = (r * 16807) % 2147483647) / 2147483647;
-				[0, 0.45, 0.76, 0.96].forEach((y, k) => gr.addColorStop(y, G4.sky[below ? k : Math.min(k, 1)]));
+	/* the view from a window, drawn in code with the colours of the time of day (GRADE.view): a clean gradient, heaped clouds in three tones, soft hills or the sea; at night
+	   stars and a crescent moon. The left and right edges fit together. below: "hills", "sea" or "" (only sky). wide: how much wider than high one point is shown, so that
+	   clouds and stars stay round. 512x256 points; 1024 wide only where the window fills the view (cafe, train, lighthouse), see docs/design/3d-budget.md */
+	const row = s => {
+		let r = s;
+		return () => (r = (r * 16807) % 2147483647) / 2147483647;
+	};
+	const drawView = (g, w, h, below = "hills", wide = 1, seed = 3) => {
+		const TAU = Math.PI * 2,
+			V = G4.view,
+			px = h / 256,
+			flat = 1 / wide,
+			dark = G4.stars > 0.5,
+			rr = row(seed),
+			gr = g.createLinearGradient(0, 0, 0, h),
+			foot = below === "sea" ? 0.72 : 0.86,
+			around = f => [-w, 0, w].forEach(f),
+			disc = (x, y, r, c, a = 1) => {
+				g.globalAlpha = a;
+				g.fillStyle = c;
+				around(o => {
+					if (x + o + r < 0 || x + o - r > w) return;
+					g.beginPath();
+					g.ellipse(x + o, y, r * flat, r, 0, 0, TAU);
+					g.fill();
+				});
 				g.globalAlpha = 1;
-				g.fillStyle = gr;
-				g.fillRect(0, 0, w, h);
-				/* the band: soft noise under a bell curve, small and enlarged smoothly */
-				const nw = 192,
-					nh = 96,
-					c = document.createElement("canvas"),
-					rnd = Float32Array.from({length: 4096}, rr),
-					noise = (x, y, n) => {
-						const xi = Math.floor(x),
-							yi = Math.floor(y),
-							at = (i, j) => rnd[((((i % n) + n) % n) * 57 + (j & 63) * 131 + n * 7) & 4095],
-							s = t => t * t * (3 - 2 * t),
-							a = s(x - xi),
-							b = s(y - yi);
-						return (
-							(at(xi, yi) * (1 - a) + at(xi + 1, yi) * a) * (1 - b) +
-							(at(xi, yi + 1) * (1 - a) + at(xi + 1, yi + 1) * a) * b
-						);
-					};
-				c.width = nw;
-				c.height = nh;
-				const c2 = c.getContext("2d"),
-					im = c2.createImageData(nw, nh),
-					/* by night the Milky Way, by day clouds */
-					dark = G4.stars > 0.5,
-					cc = new THREE.Color(G4.cloud[0]).getRGB({}, THREE.SRGBColorSpace),
-					cloud = (u, v) =>
-						noise(u * 6, v * 5, 6) * 0.5 + noise(u * 13, v * 11, 13) * 0.3 + noise(u * 29, v * 23, 29) * 0.2,
-					band = (u, v) => {
-						const d = (v - mid(u) + (cloud(u, v) - 0.5) * 0.16) / 0.12;
-						return Math.exp(-d * d * 0.9);
-					};
-				for (let y = 0, k = 0; y < nh; y++)
-					for (let x = 0; x < nw; x++, k += 4) {
-						const u = x / nw,
-							v = y / nh,
-							n = cloud(u, v),
-							d = (v - mid(u) + (n - 0.5) * 0.16) / 0.12,
-							lane = Math.exp(-Math.pow((d - 0.15) * 3.2, 2)) * (n > 0.45 ? 1 : n / 0.45),
-							a = Math.exp(-d * d * 0.9) * (0.25 + n * 0.95) * (1 - lane * 0.6);
-						if (dark) {
-							im.data[k] = 150 + 60 * n;
-							im.data[k + 1] = 155 + 40 * n;
-							im.data[k + 2] = 225;
-							im.data[k + 3] = Math.min(255, a * 118);
-						} else {
-							const q = Math.min(1, Math.max(0, (n - 0.47) / 0.24)),
-								f = Math.min(1, v * 4) * Math.min(1, Math.max(0, (0.85 - v) * 4));
-							im.data[k] = cc.r * 255;
-							im.data[k + 1] = cc.g * 255;
-							im.data[k + 2] = cc.b * 255;
-							im.data[k + 3] = 255 * q * q * (3 - 2 * q) * f * G4.cloud[1];
-						}
-					}
-				c2.putImageData(im, 0, 0);
-				g.imageSmoothingQuality = "high";
-				g.drawImage(c, 0, 0, w, h);
-				/* stars: many faint ones, closer together inside the band; a few bright ones with a small glow */
-				const star = (x, y, q, col, a) => {
-					g.fillStyle = col;
-					for (const dx of x < 6 ? [0, w] : x > w - 6 ? [0, -w] : [0])
-						for (const [k, al] of q > 1.05
-							? [
-									[3.4, 0.06],
-									[2, 0.16],
-									[1, 1]
-								]
-							: [[1, 1]]) {
-							g.globalAlpha = a * al;
-							g.beginPath();
-							g.ellipse(x + dx, y, (q * k * px) / wide, q * k * px, 0, 0, TAU);
-							g.fill();
-						}
-				};
-				for (let k = 0, n = Math.round(460 * wide * G4.stars); k < n; k++) {
-					const u = rr(),
-						v = rr() * (below ? 0.8 : 1),
-						inBand = band(u, v);
-					if (rr() > 0.3 + inBand * 0.7) continue;
-					const big = rr();
-					star(
-						u * w,
-						v * h,
-						big > 0.97 ? 1.35 : 0.42 + big * 0.42,
-						["#ffffff", "#dfe8ff", "#c9d8ff", "#ffeccc"][Math.floor(rr() * 4)],
-						(0.35 + rr() * 0.6) * (1 - v * 0.45)
-					);
-				}
-				g.globalAlpha = 1;
-				if (below === "sea") {
-					const wg = g.createLinearGradient(0, h * 0.72, 0, h);
-					wg.addColorStop(0, G4.sea[0]);
-					wg.addColorStop(1, G4.sea[1]);
-					g.fillStyle = wg;
-					g.fillRect(0, h * 0.72, w, h * 0.28);
-					/* the light of the tower (by day of the sun) on the waves: short near the horizon, longer below */
-					g.fillStyle = G4.sea[2];
-					for (let k = 0; k < 90 * wide; k++) {
-						const v = rr() * rr();
-						g.globalAlpha = (0.12 + rr() * 0.3) * G4.sea[3];
-						g.fillRect(rr() * w, h * (0.73 + v * 0.26), ((3 + v * 16 + rr() * 5) * px) / wide, px);
-					}
-					g.globalAlpha = 1;
-				} else if (below) {
-					/* countryside: two layers of hills with a few farmhouse lights */
-					for (const [c, b, a, n] of [
-						[G4.hills[0], 0.235, 0.075, 2],
-						[G4.hills[1], 0.135, 0.045, 3]
-					]) {
+			};
+		(below ? [0, 0.36, 0.66, 0.9] : [0, 0.4, 0.8, 1]).forEach((y, k) =>
+			gr.addColorStop(y, V[below ? k : Math.min(k, 2)])
+		);
+		g.fillStyle = gr;
+		g.fillRect(0, 0, w, h);
+		if (G4.stars > 0.1) {
+			/* a soft band of light, small stars, and a few that twinkle with four rays */
+			if (dark)
+				for (let k = 0; k < 26; k++) {
+					const u = (k + rr()) / 26,
+						r = h * (0.07 + rr() * 0.08),
+						x = u * w,
+						y = h * (0.3 + 0.16 * Math.sin(u * TAU - 0.9));
+					around(o => {
+						const c = g.createRadialGradient(0, 0, 0, 0, 0, r);
+						c.addColorStop(0, "rgba(150,140,240,.20)");
+						c.addColorStop(1, "rgba(150,140,240,0)");
+						g.save();
+						g.translate(x + o, y);
+						g.scale(1.7 * flat, 1);
 						g.fillStyle = c;
-						g.beginPath();
-						g.moveTo(0, h);
-						for (let x = 0; x <= w; x += 4) {
-							const u = (x / w) * TAU;
-							g.lineTo(x, h * (1 - b - Math.sin(u * n + a * 40) * a - Math.sin(u * n * 3 + 1) * a * 0.3));
-						}
-						g.lineTo(w, h);
-						g.fill();
-					}
-					for (let k = 0; k < 26 * G4.lamp; k++) {
-						g.fillStyle = `rgba(255,207,134,${0.55 + rr() * 0.45})`;
-						g.beginPath();
-						g.arc(rr() * w, h * (0.905 + rr() * 0.085), 1.1 * px, 0, TAU);
-						g.fill();
-					}
+						g.fillRect(-r, -r, r * 2, r * 2);
+						g.restore();
+					});
 				}
-			},
-			tx = ctex(w, h, paint, rx);
+			for (let k = 0, n = Math.round((w / px / 512) * wide * 150 * G4.stars); k < n; k++) {
+				const y = Math.pow(rr(), 1.25) * h * (below ? 0.74 : 1),
+					x = rr() * w,
+					q = rr();
+				if (q > 0.93) {
+					const r = (3.4 + rr() * 2.6) * px;
+					g.fillStyle = k % 2 ? "#fff3c8" : "#ffffff";
+					around(o => {
+						g.beginPath();
+						for (let j = 0; j < 8; j++) {
+							const a = (j / 8) * TAU,
+								e = j % 2 ? r * 0.24 : r;
+							g.lineTo(x + o + Math.cos(a) * e * flat, y + Math.sin(a) * e);
+						}
+						g.fill();
+					});
+				} else
+					disc(x, y, (0.55 + q * 0.75) * px, ["#ffffff", "#dfe8ff", "#fff0cc"][k % 3], 0.55 + rr() * 0.45);
+			}
+		}
+		if (dark && below) {
+			/* a crescent with a soft shine */
+			const x = w * 0.7,
+				y = h * 0.24,
+				r = 15 * px;
+			for (const [k, a] of [
+				[3.4, 0.05],
+				[2.5, 0.07],
+				[1.7, 0.1]
+			])
+				disc(x, y, r * k, "#fff0c4", a);
+			g.save();
+			g.translate(x, y);
+			g.scale(flat, 1);
+			g.rotate(-0.5);
+			g.fillStyle = "#fff4d2";
+			g.beginPath();
+			g.arc(0, 0, r, 0.5 * Math.PI, 1.5 * Math.PI);
+			g.quadraticCurveTo(-r * 0.62, 0, 0, r);
+			g.fill();
+			g.restore();
+		}
+		/* clouds: a low far row, then two or three great heaps */
+		const tones = [V[6], V[5], V[4]],
+			heapAt = (x, y, cw, ch, s) => around(o => cloud(g, x + o, y, cw * flat, ch, tones, row(s), flat));
+		g.globalAlpha = dark ? 0.55 : 1;
+		if (below) {
+			const n = Math.max(3, Math.round((w * wide) / h / 0.42));
+			for (let k = 0; k < n; k++)
+				heapAt(
+					((k + 0.2 + rr() * 0.6) / n) * w,
+					h * (foot - 0.07 - rr() * 0.06),
+					h * (0.3 + rr() * 0.22),
+					h * (0.09 + rr() * 0.05),
+					seed * 31 + k
+				);
+			const m = Math.max(1, Math.round((w * wide) / h / 0.95));
+			for (let k = 0; k < m; k++)
+				heapAt(
+					((k + 0.25 + rr() * 0.4) / m) * w,
+					h * (0.44 + rr() * 0.14),
+					h * (0.42 + rr() * 0.2),
+					h * (0.2 + rr() * 0.09),
+					seed * 77 + k
+				);
+			/* far away everything sinks into the light of the horizon */
+			g.globalAlpha = 1;
+			const hz = g.createLinearGradient(0, h * (foot - 0.24), 0, h * foot);
+			hz.addColorStop(0, V[3] + "00");
+			hz.addColorStop(1, V[3] + (dark ? "88" : "a8"));
+			g.fillStyle = hz;
+			g.fillRect(0, h * (foot - 0.24), w, h * 0.24 + 1);
+		}
+		g.globalAlpha = 1;
+		if (below === "sea") {
+			const y0 = h * foot,
+				wg = g.createLinearGradient(0, y0, 0, h);
+			wg.addColorStop(0, G4.sea[0]);
+			wg.addColorStop(1, G4.sea[1]);
+			g.fillStyle = wg;
+			g.fillRect(0, y0, w, h - y0);
+			/* short bright waves, longer in front */
+			g.fillStyle = G4.sea[2];
+			for (let k = 0; k < (54 * wide * w) / px / 512; k++) {
+				const v = rr() * rr(),
+					l = (5 + v * 34 + rr() * 8) * px * flat,
+					x = rr() * w;
+				g.globalAlpha = (0.25 + rr() * 0.45) * G4.sea[3];
+				around(o => {
+					g.beginPath();
+					g.ellipse(x + o, y0 + h * (0.015 + v * 0.25), l / 2, (0.7 + v * 1.4) * px, 0, 0, TAU);
+					g.fill();
+				});
+			}
+			g.globalAlpha = 1;
+		} else if (below) {
+			/* two rows of round hills with little trees along them, and at night a few lit farmhouses */
+			for (const [c, c2, b, a, n, q] of [
+				[G4.hills[0], G4.hills[0], 0.2, 0.055, 2, 0],
+				[G4.hills[1], G4.hills[0], 0.105, 0.035, 3, 1]
+			]) {
+				const ridge = x => {
+					const u = (x / w) * TAU;
+					return h * (1 - b - Math.sin(u * n + a * 40 + seed) * a - Math.sin(u * n * 2 + 1) * a * 0.35);
+				};
+				g.fillStyle = c;
+				if (q)
+					for (let k = 0; k < (26 * w * wide) / px / 512; k++) {
+						const x = rr() * w,
+							r = (4 + rr() * 6) * px;
+						disc(x, ridge(x) - r * 0.4, r, c);
+						disc(x + r * 0.9 * flat, ridge(x) - r * 0.1, r * 0.7, c);
+					}
+				g.beginPath();
+				g.moveTo(0, h);
+				for (let x = 0; x <= w; x += 4) g.lineTo(x, ridge(x));
+				g.lineTo(w, h);
+				g.fill();
+				/* a lighter back, as if the sun lay on it */
+				g.globalAlpha = q ? 0.32 : 0;
+				g.fillStyle = c2;
+				g.beginPath();
+				g.moveTo(0, ridge(0));
+				for (let x = 0; x <= w; x += 4) g.lineTo(x, ridge(x));
+				for (let x = w; x >= 0; x -= 4)
+					g.lineTo(x, ridge(x) + h * (0.022 + 0.014 * Math.sin((x / w) * TAU * 5)));
+				g.fill();
+				g.globalAlpha = 1;
+			}
+			for (let k = 0; k < ((20 * w) / px / 512) * G4.lamp; k++)
+				disc(rr() * w, h * (0.915 + rr() * 0.075), 1.5 * px, "#ffd98e", 0.7 + rr() * 0.3);
+		}
+	};
+	const skyTex = (below, w = 512, h = 256, wide = 1, rx = 1) => {
+		const paintIt = g => drawView(g, w, h, below, wide),
+			tx = ctex(w, h, paintIt, rx);
 		hourly.push(() => {
-			paint(tx.image.getContext("2d"));
+			paintIt(tx.image.getContext("2d"));
 			tx.needsUpdate = true;
 		});
 		return tx;
@@ -25882,15 +25911,10 @@ void main(){vec3 d=normalize(vD);float y=d.y;
 		});
 		return tx;
 	};
-	const skyFill = (g, h) => {
-		const gr = g.createLinearGradient(0, 0, 0, h);
-		[0, 0.4, 0.75, 1].forEach((y, k) => gr.addColorStop(y, G4.sky[k]));
-		return gr;
-	};
-	/* the glass of a window: the sky, a little brighter at night than by day, when the sky itself is bright */
+	/* the glass of a window */
 	const skyPane = (tx, k = 1) => {
 		const m = new THREE.MeshBasicMaterial({map: tx});
-		byHour(q => m.color.set("#ffffff").multiplyScalar(HQ ? q.pane * k : 1));
+		byHour(q => m.color.set("#ffffff").multiplyScalar(q.pane * k));
 		return m;
 	};
 	/* the k-th window shows another part of the same sky */
@@ -25927,20 +25951,617 @@ void main(){vec3 d=normalize(vD);float y=d.y;
 		});
 		for (const c in groups) lightRow(groups[c], c, 2.4, 0.045);
 	};
-	const plant = (x, z, s = 1, parent = scene) => {
-		mesh(new THREE.CylinderGeometry(0.22 * s, 0.17 * s, 0.4 * s, 12), M("#9a5a3a"), x, 0.2 * s, z, parent);
-		for (let k = 0; k < 7; k++) {
-			const a = (k / 7) * Math.PI * 2;
-			const l = mesh(
-				new THREE.ConeGeometry(0.08 * s, 0.8 * s, 5),
-				M("#3f8a45", {roughness: 0.8}),
-				x + Math.cos(a) * 0.16 * s,
-				0.7 * s,
-				z + Math.sin(a) * 0.16 * s,
-				parent
+	/* ---------- small things that make a room somebody's ---------- */
+	/* many small parts, one shape with their colours in its corners. parts: [shape, colour, x, y, z, turn] */
+	const bake = parts =>
+			mergeGeometries(
+				parts.map(([geo, c, x = 0, y = 0, z = 0, ry = 0]) => {
+					const g = geo.index ? geo.toNonIndexed() : geo,
+						col = new THREE.Color(c),
+						n = g.attributes.position.count;
+					for (const k in g.attributes) if (k !== "position" && k !== "normal") g.deleteAttribute(k);
+					g.setAttribute(
+						"color",
+						new THREE.Float32BufferAttribute(Array.from({length: n}, () => [col.r, col.g, col.b]).flat(), 3)
+					);
+					return g.rotateY(ry).translate(x, y, z);
+				})
+			),
+		bakedM = M("#ffffff", {vertexColors: true, side: THREE.DoubleSide}),
+		thing = (parts, x, y, z, ry = 0, parent = scene, s = 1) => {
+			const m = mesh(bake(parts), bakedM, x, y, z, parent);
+			m.rotation.y = ry;
+			m.scale.setScalar(s);
+			return m;
+		},
+		cyl = (a, b, h, n = 16) => new THREE.CylinderGeometry(a, b, h, n),
+		ball = (r, n = 12) => new THREE.SphereGeometry(r, n, Math.ceil(n * 0.7)),
+		star5 = (r, d = 0.04) => {
+			const s = new THREE.Shape();
+			for (let k = 0; k < 10; k++) {
+				const a = (k / 10) * Math.PI * 2 + Math.PI / 2,
+					q = k % 2 ? r * 0.52 : r;
+				s[k ? "lineTo" : "moveTo"](Math.cos(a) * q, Math.sin(a) * q);
+			}
+			s.closePath();
+			return new THREE.ExtrudeGeometry(s, {
+				depth: d,
+				bevelEnabled: true,
+				bevelSize: r * 0.1,
+				bevelThickness: r * 0.1,
+				bevelSegments: 2
+			}).translate(0, 0, -d / 2);
+		};
+	/* leaves: base, light tips, now and then a flower (more: 0 none to 1) */
+	const LEAF = {
+			fresh: ["#6cc65f", "#b4ec72"],
+			lime: ["#93d457", "#d2f27c"],
+			deep: ["#3fae78", "#8be0a0"],
+			mint: ["#6fcfa0", "#b6f0cc"],
+			pink: ["#ffb0cb", "#fff0f5"],
+			sage: ["#8cc79c", "#c9ecc6"]
+		},
+		leafM = (kind = "fresh", flower = null, more = 0.3, s = 6.5) =>
+			paint("leaf", {a: LEAF[kind][0], b: LEAF[kind][1], c: flower || K.white, k: flower ? 1 - more : 2, s}),
+		bladeM = (kind = "fresh") => paint("blade", {a: LEAF[kind][0], b: LEAF[kind][1], c: "#e6fbb8"}),
+		leafGeo = new Map();
+	/* a pot plant. kind: "heap" a soft bush, "tall" two balls on a stem, "fan" broad leaves that arch out, "reed" upright leaves */
+	const plant = (
+		x,
+		z,
+		s = 1,
+		{kind = "heap", leaf = "fresh", pot = K.coral, flower = null, parent = scene, y = 0} = {}
+	) => {
+		const key = kind + (Math.round(x * 7 + z * 13) % 3),
+			n = Math.abs(Math.round(x * 7 + z * 13)) % 3;
+		if (!leafGeo.has(key))
+			leafGeo.set(
+				key,
+				kind === "heap"
+					? heap(
+							[
+								[0, 0.6, 0, [0.34, 0.3, 0.34]],
+								[0.2, 0.52, 0.12, 0.22],
+								[-0.2, 0.54, 0.08, 0.23],
+								[0.04, 0.55, -0.2, 0.22],
+								[-0.05 + n * 0.05, 0.82, 0, 0.22]
+							],
+							2,
+							n + 2
+						)
+					: kind === "tall"
+						? heap(
+								[
+									[0, 1.02, 0, 0.3],
+									[0, 1.44, 0, 0.22],
+									[0, 0.48, 0, [0.2, 0.12, 0.2]]
+								],
+								2,
+								n + 5
+							)
+						: kind === "fan"
+							? blades(
+									Array.from({length: 11}, (_, k) => [
+										0,
+										0.34,
+										0,
+										k * 2.4 + n,
+										0.78 + (k % 3) * 0.12,
+										0.24,
+										0.5 + (k % 4) * 0.13,
+										0.62
+									])
+								)
+							: blades(
+									Array.from({length: 12}, (_, k) => [
+										0,
+										0.34,
+										0,
+										k * 2.4 + n,
+										0.72 + (k % 3) * 0.16,
+										0.11,
+										0.78 + (k % 3) * 0.07,
+										0.2
+									])
+								)
 			);
-			l.rotation.set(Math.sin(a) * 0.6, 0, -Math.cos(a) * 0.6);
+		const g = leafGeo.get(key),
+			lm = kind === "fan" || kind === "reed" ? bladeM(leaf) : leafM(leaf, flower),
+			l = mesh(g, lm, x, y, z, parent);
+		l.scale.setScalar(s);
+		l.rotation.y = n;
+		const p = mesh(
+			new THREE.LatheGeometry(
+				[
+					[0.001, 0],
+					[0.17, 0],
+					[0.235, 0.32],
+					[0.265, 0.32],
+					[0.27, 0.41],
+					[0.225, 0.41],
+					[0.21, 0.36],
+					[0.001, 0.36]
+				].map(q => new THREE.Vector2(q[0] * s, q[1] * s)),
+				18
+			),
+			M(pot),
+			x,
+			y,
+			z,
+			parent
+		);
+		mesh(
+			new THREE.CircleGeometry(0.21 * s, 14).rotateX(-Math.PI / 2),
+			M(K.soil),
+			x,
+			y + 0.365 * s,
+			z,
+			parent
+		);
+		if (kind === "tall") mesh(cyl(0.03 * s, 0.04 * s, 0.9 * s, 8), M(K.wood), x, y + 0.75 * s, z, parent);
+		return p;
+	};
+	/* little flags on a string */
+	const bunting = (a, b, n, sag, cols, parent = scene) => {
+		const at = t => [
+				a[0] + (b[0] - a[0]) * t,
+				a[1] + (b[1] - a[1]) * t - Math.sin(t * Math.PI) * sag,
+				a[2] + (b[2] - a[2]) * t
+			],
+			P = [],
+			C = [],
+			N = [],
+			L = Math.hypot(b[0] - a[0], b[2] - a[2]),
+			nx = -(b[2] - a[2]) / L,
+			nz = (b[0] - a[0]) / L,
+			tri = (q, c) => {
+				const k = new THREE.Color(c);
+				for (const v of q) {
+					P.push(...v);
+					C.push(k.r, k.g, k.b);
+					N.push(nx * 0.8, 0.6, nz * 0.8);
+				}
+			};
+		for (let k = 0; k < n; k++) {
+			const p = at((k + 0.12) / n),
+				q = at((k + 0.88) / n),
+				m = at((k + 0.5) / n),
+				e = at(k / n),
+				f = at((k + 1) / n),
+				d = (L / n) * 0.95;
+			tri([p, [m[0], m[1] - d, m[2]], q], cols[k % cols.length]);
+			tri([e, [e[0], e[1] + 0.02, e[2]], f], K.milk);
+			tri([f, [e[0], e[1] + 0.02, e[2]], [f[0], f[1] + 0.02, f[2]]], K.milk);
 		}
+		const g = new THREE.BufferGeometry();
+		for (const [k, v] of [
+			["position", P],
+			["normal", N],
+			["color", C]
+		])
+			g.setAttribute(k, new THREE.Float32BufferAttribute(v, 3));
+		const m = mesh(g, bakedM, 0, 0, 0, parent);
+		m.userData.noCast = 1;
+		return m;
+	};
+	/* a cat that sleeps, curled up; its head towards +z */
+	const cat = (x, y, z, ry = 0, s = 1, [fur, belly] = ["#ffc27d", "#fff6e6"], parent = scene) => {
+		const ear = k => new THREE.ConeGeometry(0.05, 0.075, 4).rotateY(Math.PI / 4).rotateZ(-k * 0.28);
+		return thing(
+			[
+				[ball(0.2, 16).scale(1.18, 0.66, 0.95), fur, 0, 0.125, 0],
+				[ball(0.12, 12).scale(1.1, 0.7, 1), fur, -0.13, 0.1, 0.09],
+				[ball(0.118, 14).scale(1.08, 0.86, 0.95), fur, 0.09, 0.105, 0.17],
+				[ball(0.05, 8).scale(1.25, 0.7, 0.8), belly, 0.09, 0.075, 0.262],
+				[ear(-1), fur, 0.025, 0.205, 0.165],
+				[ear(1), fur, 0.155, 0.205, 0.165],
+				[ball(0.012, 6), K.rose, 0.09, 0.098, 0.303],
+				[new THREE.TorusGeometry(0.19, 0.042, 8, 16, 2.6).rotateX(Math.PI / 2), fur, 0.0, 0.05, 0.04, 2.2],
+				[ball(0.046, 8), belly, -0.115, 0.05, 0.195],
+				...[-1, 0, 1].map(k => [ball(0.05, 8).scale(0.45, 0.35, 1.9), "#f09b52", k * 0.075, 0.235, -0.04]),
+				/* closed eyes */
+				...[-1, 1].map(k => [
+					new THREE.TorusGeometry(0.017, 0.0045, 4, 8, Math.PI).rotateX(-0.25),
+					K.ink,
+					0.09 + k * 0.045,
+					0.118,
+					0.277
+				])
+			],
+			x,
+			y,
+			z,
+			ry,
+			parent,
+			s
+		);
+	};
+	/* a pile of books lying down */
+	const bookPile = (x, y, z, cols, ry = 0, s = 1, parent = scene) =>
+		thing(
+			cols.flatMap((c, k) => {
+				const w = 0.34 - (k % 3) * 0.025,
+					d = 0.24 - (k % 2) * 0.015,
+					t = (k * 1.7) % 0.6;
+				return [
+					[rbox(w, 0.055, d).clone(), c, 0, 0.03 + k * 0.06, 0, t],
+					[new THREE.BoxGeometry(w - 0.012, 0.036, d - 0.014), K.milk, 0.012, 0.03 + k * 0.06, 0.006, t]
+				];
+			}),
+			x,
+			y,
+			z,
+			ry,
+			parent,
+			s
+		);
+	/* a round cushion to sit on */
+	const pouf = (x, z, c, c2, s = 1) =>
+		thing(
+			[
+				[ball(0.32, 20).scale(1, 0.55, 1), c, 0, 0.17, 0],
+				[new THREE.TorusGeometry(0.315, 0.022, 6, 24).rotateX(Math.PI / 2), c2, 0, 0.17, 0],
+				[ball(0.035, 8), c2, 0, 0.345, 0]
+			],
+			x,
+			0,
+			z,
+			0,
+			scene,
+			s
+		);
+	/* a woven basket with things in it */
+	const basket = (x, z, cols, s = 1) =>
+		thing(
+			[
+				[cyl(0.27, 0.22, 0.32, 18), "#e2b070", 0, 0.16, 0],
+				[new THREE.TorusGeometry(0.27, 0.03, 6, 20).rotateX(Math.PI / 2), "#c98f55", 0, 0.32, 0],
+				...cols.map((c, k) => [
+					ball(0.105, 10),
+					c,
+					Math.cos(k * 2.4) * 0.13,
+					0.33 + (k % 2) * 0.04,
+					Math.sin(k * 2.4) * 0.13
+				])
+			],
+			x,
+			0,
+			z,
+			0,
+			scene,
+			s
+		);
+	/* a framed picture without words: kind 0 hills and sun, 1 a star, 2 a leaf, 3 the moon, 4 a boat */
+	const framed = (x, y, z, ry, w, h, kind, parent, wood = K.woodL) => {
+		const F = [K.sky, K.navy, K.cream, K.plum, K.mintL][kind],
+			disc = (r, a = 0, b = Math.PI * 2) => new THREE.CircleGeometry(r, 24, a, b),
+			m = Math.min(w, h),
+			P = [
+				[rbox(w + 0.12, h + 0.12, 0.05).clone(), wood],
+				[new THREE.PlaneGeometry(w, h), F, 0, 0, 0.028]
+			];
+		if (kind === 0)
+			P.push(
+				[disc(m * 0.16), K.yellow, w * 0.2, h * 0.16, 0.03],
+				[disc(m * 0.42, 0, Math.PI), K.mint, -w * 0.12, -h / 2, 0.032],
+				[disc(m * 0.3, 0, Math.PI), K.leaf1, w * 0.2, -h / 2, 0.034]
+			);
+		if (kind === 1)
+			P.push(
+				[star5(m * 0.3, 0.004), K.gold, 0, 0, 0.032],
+				[disc(m * 0.03), K.yellow, w * 0.32, h * 0.28, 0.03],
+				[disc(m * 0.03), K.yellow, -w * 0.33, -h * 0.24, 0.03]
+			);
+		if (kind === 2)
+			for (const [a, l] of [
+				[-0.7, 0.36],
+				[0.7, 0.36],
+				[0, 0.42],
+				[-1.3, 0.26],
+				[1.3, 0.26]
+			])
+				P.push([
+					disc(m * l * 0.5)
+						.scale(0.42, 1, 1)
+						.translate(0, m * l * 0.5, 0)
+						.rotateZ(a),
+					a ? K.leaf3 : K.leaf1,
+					0,
+					-h * 0.22,
+					0.03 + (a ? 0 : 0.003)
+				]);
+		if (kind === 3)
+			P.push([disc(m * 0.3), K.yellow, 0, 0, 0.03], [disc(m * 0.27), F, m * 0.12, m * 0.06, 0.032]);
+		if (kind === 4)
+			P.push(
+				[disc(m * 0.24, Math.PI, Math.PI), K.coral, 0, -h * 0.14, 0.032],
+				[new THREE.CircleGeometry(m * 0.3, 3).rotateZ(Math.PI / 2 + 0.5), K.white, m * 0.04, h * 0.1, 0.031],
+				[new THREE.PlaneGeometry(w, h * 0.24), K.teal, 0, -h * 0.38, 0.033]
+			);
+		const q = thing(P, x, y, z, ry, parent);
+		q.userData.noCast = 1;
+		return q;
+	};
+	/* a round rug with a star in its middle */
+	const rug = (x, z, r, a, b, c = K.milk, n = 24, y = 0.012) => {
+		const m = mesh(
+			new THREE.CircleGeometry(r, 48).rotateX(-Math.PI / 2),
+			paint("rug", {a, b, c, k: n}),
+			x,
+			y,
+			z
+		);
+		m.userData.noCast = 1;
+		return m;
+	};
+	/* a painted panel of boards along the foot of a wall with a rail on top. side: 0 back, 1 left, 2 right, 3 front */
+	const dado = (sh, w, d, h, mat, rail) => {
+		for (const [g, len, x, z, ry] of [
+			[sh.back, w, 0, -d / 2, 0],
+			[sh.left, d, -w / 2, 0, 1],
+			[sh.right, d, w / 2, 0, 1],
+			[sh.front, w, 0, d / 2, 0]
+		]) {
+			if (!g) continue;
+			box(ry ? 0.06 : len, h, ry ? len : 0.06, mat, x, h / 2, z, g);
+			box(ry ? 0.13 : len, 0.07, ry ? len : 0.13, rail, x, h + 0.02, z, g);
+			box(ry ? 0.1 : len, 0.12, ry ? len : 0.1, rail, x, 0.06, z, g);
+		}
+	};
+	/* a place on a wall: a group whose front looks into the room. side: 0 back, 1 left, 2 right, 3 front */
+	const onWall = (g, side, x, y, z) => {
+		const q = new THREE.Group();
+		q.position.set(x, y, z);
+		q.rotation.y = [0, 1, -1, 2][side] * (Math.PI / 2);
+		g.add(q);
+		return q;
+	};
+	/* the frame of a window (x, y: its middle) with bars and a sill */
+	const frameAt = (g, w, h, {c = M(K.white), cols = 2, rows = 2, sill = 0.2, t = 0.1, x = 0, y = 0} = {}) => {
+		for (const s of [-1, 1]) {
+			box(t, h + t * 2, 0.1, c, x + s * (w / 2 + t / 2), y, 0.03, g);
+			box(w + t * 2, t, 0.1, c, x, y + s * (h / 2 + t / 2), 0.03, g);
+		}
+		for (let k = 1; k < cols; k++) box(0.05, h, 0.06, c, x - w / 2 + (k * w) / cols, y, 0.03, g);
+		for (let k = 1; k < rows; k++) box(w, 0.05, 0.06, c, x, y - h / 2 + (k * h) / rows, 0.03, g);
+		if (sill) box(w + t * 2 + 0.14, 0.07, sill + 0.06, c, x, y - h / 2 - t - 0.02, sill / 2, g);
+	};
+	/* one half of a curtain with soft folds, held back at its outer side. s: -1 the left half, 1 the right one; x: its outer edge, y: its upper edge */
+	const curtain = (g, x, y, s, w, h, mat, hold = 0.45) => {
+		const n = 22,
+			m = 10,
+			P = [],
+			U = [],
+			I = [];
+		for (let j = 0; j <= m; j++)
+			for (let i = 0; i <= n; i++) {
+				const v = j / m,
+					u = i / n,
+					q = 1 - hold * Math.exp(-(((v - 0.64) / 0.2) ** 2)) - 0.12 * v * hold;
+				P.push(x - s * u * w * q, y - v * h, 0.13 + 0.045 * Math.sin(u * 19 + v) * (0.6 + 0.4 * v));
+				U.push(u, 1 - v);
+				if (i < n && j < m) {
+					const a = j * (n + 1) + i;
+					I.push(
+						...(s < 0
+							? [a, a + n + 1, a + 1, a + 1, a + n + 1, a + n + 2]
+							: [a, a + 1, a + n + 1, a + 1, a + n + 2, a + n + 1])
+					);
+				}
+			}
+		const geo = new THREE.BufferGeometry();
+		geo.setAttribute("position", new THREE.Float32BufferAttribute(P, 3));
+		geo.setAttribute("uv", new THREE.Float32BufferAttribute(U, 2));
+		geo.setIndex(I);
+		geo.computeVertexNormals();
+		const q = mesh(geo, mat, 0, 0, 0, g);
+		q.userData.noCast = 1;
+		if (hold)
+			mesh(
+				new THREE.TorusGeometry(0.075, 0.022, 6, 14).scale(1.7, 0.7, 1),
+				M(K.gold),
+				x - s * w * (1 - hold) * 0.5,
+				y - h * 0.64,
+				0.14,
+				g
+			);
+		return q;
+	};
+	/* a striped blind with round tongues along its lower edge: d how far it stands out, h how far it comes down. Its upper edge lies at y */
+	const blind = (g, x, y, w, d, h, n, cols) => {
+		const P = [],
+			C = [],
+			N = [],
+			l = Math.hypot(d, h),
+			nor = [0, d / l, h / l],
+			put = (list, c, no) => {
+				const k = new THREE.Color(c);
+				for (const v of list) {
+					P.push(...v);
+					C.push(k.r, k.g, k.b);
+					N.push(...no);
+				}
+			};
+		for (let i = 0; i < n; i++) {
+			const a = x - w / 2 + (i * w) / n,
+				b = a + w / n,
+				m = (a + b) / 2,
+				r = (b - a) / 2,
+				c = cols[i % cols.length],
+				z = d + 0.02,
+				yy = y - h;
+			put(
+				[
+					[a, y, 0.02],
+					[a, yy, z],
+					[b, yy, z],
+					[a, y, 0.02],
+					[b, yy, z],
+					[b, y, 0.02]
+				],
+				c,
+				nor
+			);
+			put(
+				[
+					[a, yy, z],
+					[a, yy - 0.06, z],
+					[b, yy - 0.06, z],
+					[a, yy, z],
+					[b, yy - 0.06, z],
+					[b, yy, z]
+				],
+				c,
+				[0, 0.35, 0.94]
+			);
+			for (let k = 0; k < 6; k++) {
+				const p = q => [
+					m - Math.cos((q / 6) * Math.PI) * r,
+					yy - 0.06 - Math.sin((q / 6) * Math.PI) * r * 0.8,
+					z
+				];
+				put([[m, yy - 0.06, z], p(k), p(k + 1)], c, [0, 0.35, 0.94]);
+			}
+		}
+		const geo = new THREE.BufferGeometry();
+		for (const [k, v] of [
+			["position", P],
+			["normal", N],
+			["color", C]
+		])
+			geo.setAttribute(k, new THREE.Float32BufferAttribute(v, 3));
+		const q = mesh(geo, bakedM, 0, 0, 0, g);
+		q.userData.noCast = 1;
+		return q;
+	};
+	/* small parts for thing(): a cup with its handle, a cake with a cherry, a jar with a lid, a flower in a vase */
+	const cupP = (x, y, z, c, s = 1) => [
+			[cyl(0.055 * s, 0.042 * s, 0.1 * s, 14), c, x, y + 0.05 * s, z],
+			[new THREE.TorusGeometry(0.03 * s, 0.01 * s, 6, 12), c, x + 0.062 * s, y + 0.052 * s, z],
+			[cyl(0.066 * s, 0.05 * s, 0.012 * s, 14), K.white, x, y + 0.004, z]
+		],
+		cakeP = (x, y, z, c, top, s = 1) => [
+			[cyl(0.115 * s, 0.115 * s, 0.1 * s, 18), c, x, y + 0.05 * s, z],
+			[new THREE.TorusGeometry(0.085 * s, 0.032 * s, 8, 18).rotateX(Math.PI / 2), K.white, x, y + 0.1 * s, z],
+			[ball(0.036 * s, 8), top, x, y + 0.135 * s, z]
+		],
+		jarP = (x, y, z, c, lid, s = 1) => [
+			[cyl(0.075 * s, 0.075 * s, 0.17 * s, 16), c, x, y + 0.085 * s, z],
+			[cyl(0.08 * s, 0.08 * s, 0.035 * s, 16), lid, x, y + 0.185 * s, z],
+			[ball(0.02 * s, 6), lid, x, y + 0.215 * s, z]
+		],
+		vaseP = (x, y, z, pot, cols, s = 1) => [
+			[
+				new THREE.LatheGeometry(
+					[
+						[0.001, 0],
+						[0.045, 0],
+						[0.06, 0.06],
+						[0.03, 0.13],
+						[0.04, 0.16]
+					].map(q => new THREE.Vector2(q[0] * s, q[1] * s)),
+					14
+				),
+				pot,
+				x,
+				y,
+				z
+			],
+			...cols.flatMap((c, k) => {
+				const a = k * 2.4,
+					r = cols.length > 1 ? 0.055 * s : 0,
+					fx = x + Math.cos(a) * r,
+					fz = z + Math.sin(a) * r,
+					fy = y + (0.26 + (k % 2) * 0.05) * s;
+				return [
+					[
+						cyl(0.006 * s, 0.006 * s, 0.14 * s, 4),
+						K.leafD,
+						fx * 0.6 + x * 0.4,
+						fy - 0.07 * s,
+						fz * 0.6 + z * 0.4
+					],
+					...[0, 1, 2, 3, 4].map(p => [
+						ball(0.026 * s, 6).scale(1, 0.6, 1),
+						c,
+						fx + Math.cos(p * 1.2566) * 0.03 * s,
+						fy,
+						fz + Math.sin(p * 1.2566) * 0.03 * s
+					]),
+					[ball(0.018 * s, 6), K.gold, fx, fy + 0.012 * s, fz]
+				];
+			})
+		];
+	/* a bookcase: books of different height in the given colours, now and then a gap with something small in it. Its back stands on the wall */
+	const bookcase = (
+		g,
+		x,
+		y,
+		w,
+		rows,
+		cols,
+		{c = K.woodL, rowH = 0.42, d = 0.3, seed = 5, boards = true} = {}
+	) => {
+		const rr = row(seed),
+			P = [],
+			b = (bw, bh, bd, col, bx, by, bz) => P.push([new THREE.BoxGeometry(bw, bh, bd), col, bx, by, bz]),
+			H = rows * rowH + 0.06;
+		if (boards) {
+			const wd = WM(c);
+			for (const s of [-1, 1])
+				box(0.07, H + 0.04, d + 0.03, wd, x + s * (w / 2 + 0.035), y + H / 2, d / 2, g);
+			box(w + 0.24, 0.07, d + 0.09, wd, x, y + H + 0.04, d / 2 + 0.01, g);
+			box(w, H, 0.03, M(c), x, y + H / 2, 0.015, g);
+			for (let r = 0; r < rows; r++) box(w, 0.045, d, wd, x, y + 0.04 + r * rowH, d / 2, g);
+		}
+		for (let r = 0; r < rows; r++)
+			for (let q = -w / 2 + 0.03; q < w / 2 - 0.09;) {
+				const y0 = y + 0.063 + r * rowH,
+					u = rr();
+				if (u < 0.07 && q < w / 2 - 0.4) {
+					P.push(
+						...(u < 0.035
+							? vaseP(x + q + 0.12, y0, d * 0.55, K.white, [cols[0]], 0.9)
+							: [
+									[ball(0.07, 10), K.gold, x + q + 0.12, y0 + 0.09, d * 0.55],
+									[cyl(0.03, 0.055, 0.03, 10), K.woodD, x + q + 0.12, y0 + 0.015, d * 0.55]
+								])
+					);
+					q += 0.25;
+					continue;
+				}
+				const bw = 0.045 + rr() * 0.045,
+					bh = rowH * (0.56 + rr() * 0.24),
+					col = cols[Math.floor(rr() * cols.length)];
+				b(bw * 0.94, bh, d * 0.72, col, x + q + bw / 2, y0 + bh / 2, d * 0.46);
+				/* a light band on some backs */
+				if (rr() < 0.45) b(bw * 0.95, 0.03, 0.008, K.milk, x + q + bw / 2, y0 + bh * 0.72, d * 0.825);
+				q += bw;
+			}
+		return thing(P, 0, 0, 0, 0, g);
+	};
+	/* a lamp that hangs from the ceiling: cord, shade, bulb. y: the lower edge of the shade */
+	const pendant = (x, y, z, top, c, r = 0.27, parent = scene) => {
+		mesh(cyl(0.007, 0.007, top - y - r * 0.8, 5), M(K.ink), x, (top + y + r * 0.8) / 2, z, parent);
+		mesh(
+			new THREE.LatheGeometry(
+				[
+					[r, 0],
+					[r * 0.97, r * 0.22],
+					[r * 0.72, r * 0.62],
+					[r * 0.3, r * 0.88],
+					[0.03, r * 0.95]
+				].map(q => new THREE.Vector2(...q)),
+				22
+			),
+			M(c, {side: THREE.DoubleSide, card: 1}),
+			x,
+			y,
+			z,
+			parent
+		);
+		mesh(new THREE.TorusGeometry(r, 0.014, 6, 22).rotateX(Math.PI / 2), M(K.white), x, y, z, parent);
+		mesh(new THREE.SphereGeometry(r * 0.42, 14, 10), GM("#ffe3a6", 1.5), x, y + r * 0.12, z, parent);
 	};
 	const deskEach = (top, leg, w = 0.8, dd = 0.5) => {
 		const N2 = SEATS.length,
@@ -26886,8 +27507,8 @@ diffuseColor.rgb*=1.-wp*.85;totalEmissiveRadiance+=vec3(1.,.62,.26)*wp*1.3;`
 		c.width = c.height = 64;
 		const g = c.getContext("2d"),
 			gr = g.createRadialGradient(32, 32, 2, 32, 32, 31);
-		gr.addColorStop(0, "rgba(20,12,30,.55)");
-		gr.addColorStop(1, "rgba(20,12,30,0)");
+		gr.addColorStop(0, "rgba(70,48,120,.42)");
+		gr.addColorStop(1, "rgba(70,48,120,0)");
 		g.fillStyle = gr;
 		g.fillRect(0, 0, 64, 64);
 		return new THREE.CanvasTexture(c);
@@ -29866,7 +30487,13 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 		const m = new THREE.Mesh(
 			g,
 			new THREE.ShaderMaterial({
-				uniforms: {...BEND, uShown: {value: shown}},
+				uniforms: {
+					...BEND,
+					uShown: {value: shown},
+					uDark: {
+						value: OUT ? new THREE.Vector4(0.02, 0.012, 0.035, 1) : new THREE.Vector4(0.085, 0.045, 0.2, 0.55)
+					}
+				},
 				transparent: true,
 				depthWrite: false,
 				vertexShader: `attribute vec3 aAt;attribute vec4 aBox;attribute vec3 aHow;uniform float uBend;uniform vec2 uBendC;uniform float uShown[7];
@@ -29874,9 +30501,9 @@ varying vec2 vP;varying vec2 vH;varying vec3 vK;
 void main(){vH=aBox.xy;vK=vec3(aHow.xy,aBox.w);vK.y*=uShown[int(aHow.z+.5)];vP=position.xz*(aBox.xy+aBox.w);
  float c=cos(aBox.z),s=sin(aBox.z);vec3 w=aAt+vec3(vP.x*c+vP.y*s,0.,vP.y*c-vP.x*s);
  vec2 b=w.xz-uBendC;w.y-=dot(b,b)*uBend;vec4 v=viewMatrix*vec4(w,1.);vK.y*=1.-smoothstep(80.,170.,-v.z);gl_Position=projectionMatrix*v;}`,
-				fragmentShader: `varying vec2 vP;varying vec2 vH;varying vec3 vK;
+				fragmentShader: `uniform vec4 uDark;varying vec2 vP;varying vec2 vH;varying vec3 vK;
 void main(){float r=min(vH.x,vH.y)*vK.x;vec2 a=abs(vP)-vH+r;float d=length(max(a,0.))+min(max(a.x,a.y),0.)-r;
- float k=1.-smoothstep(-.4*vK.z,vK.z,d);gl_FragColor=vec4(.02,.012,.035,k*k*vK.y);}`
+ float k=1.-smoothstep(-.4*vK.z,vK.z,d);gl_FragColor=vec4(uDark.rgb,k*k*vK.y*uDark.a);}`
 			})
 		);
 		m.frustumCulled = false;
@@ -29899,10 +30526,9 @@ void main(){float r=min(vH.x,vH.y)*vK.x;vec2 a=abs(vP)-vH+r;float d=length(max(a
 		if (OUT || !scene.background?.isColor || !GROUND[P.map]) return null;
 		const [x0, x1, z0, z1, , round] = ROOM,
 			rides = P.map === "train",
-			near = new THREE.Color(GROUND[P.map]),
+			near = new THREE.Color(),
 			dark = scene.background.clone(),
-			/* seen from above the space around the room is not black */
-			far = dark.clone().lerp(near, 0.3),
+			far = new THREE.Color(),
 			u = {
 				uN: {value: near},
 				uF: {value: far},
@@ -29953,8 +30579,8 @@ float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i)
 									? "float d=length(q)-uB.z;"
 									: "vec2 a=abs(q)-uB.zw;float d=length(max(a,0.))+min(max(a.x,a.y),0.);") +
 								`
- vec3 c=mix(uF,uN,exp(-max(d,0.)/7.5));
- c*=mix(.42,1.,smoothstep(-.1,1.5,d));`) +
+ vec3 c=mix(uF,uN,exp(-max(d,0.)/9.));
+ c*=mix(vec3(.62,.58,.80),vec3(1.),smoothstep(-.1,.9,d));`) +
 						`
  c+=(h2(gl_FragCoord.xy)-.5)*.004;gl_FragColor=vec4(max(c,0.),1.);
 #include <tonemapping_fragment>
@@ -29962,6 +30588,13 @@ float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i)
 }`
 				})
 			);
+		byHour(q => {
+			const night = part === "night";
+			near.set(GROUND[P.map][night ? 1 : 0]);
+			if (part === "evening") near.lerp(new THREE.Color("#e79a9c"), 0.55);
+			far.copy(near).lerp(new THREE.Color(q.view[night ? 0 : 1]), rides ? 0.5 : 0.34);
+			if (scene.background?.isColor && !eyeOn) scene.background.copy(far);
+		});
 		m.rotation.x = -Math.PI / 2;
 		m.position.y = rides ? -1.38 : -0.04;
 		m.userData.noCast = 1;
@@ -30170,7 +30803,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 	const trainTime = () => ((trainHeld ?? performance.now()) - trainOff) / 1000,
 		frustum = new THREE.Frustum(),
 		fm = new THREE.Matrix4(),
-		ball = new THREE.Sphere(new THREE.Vector3(), 4.5);
+		nearIt = new THREE.Sphere(new THREE.Vector3(), 4.5);
 	/* the train and the people in the streets go by the same clock */
 	const trainStep = () => {
 		trainMoves = false;
@@ -30181,8 +30814,8 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		train.at(trainTime());
 		if (trainMoves || train.cars[0][0].position.x === x) return;
 		trainMoves = train.cars.some(([m]) => {
-			ball.center.set(m.position.x, 1 - bendY(m.position.x, m.position.z), m.position.z);
-			return frustum.intersectsSphere(ball);
+			nearIt.center.set(m.position.x, 1 - bendY(m.position.x, m.position.z), m.position.z);
+			return frustum.intersectsSphere(nearIt);
 		});
 	};
 	street?.news(true);
@@ -34592,124 +35225,182 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 	}
 
 	function cafeRoom() {
-		scene.background = new THREE.Color("#1a1210");
+		/* カフェ・よあけ: cream walls, coral and teal like the house outside */
+		scene.background = new THREE.Color("#ffe6d2");
 		controls.minDistance = 5;
 		controls.maxDistance = 30;
-		roomLight("#ffe2c4", "#2a1a14", HQ ? 0.75 : 1.1);
-		const pts2 = [
-			ptl("#ffc890", HQ ? 8 : 8, 0.25, 12, -3.6, 2.6, 1.3),
-			ptl("#ffc890", HQ ? 8 : 8, 0.25, 12, 3.6, 2.6, 1.3)
-		];
+		roomAir({sun: [-5, 9, -4.5], r: 9.5});
+		const pts2 = [ptl("#ffc079", 7, 0.25, 11, -3.6, 2.5, 1.3), ptl("#ffc079", 7, 0.25, 11, 3.6, 2.5, 1.3)];
 		const W = 15,
 			D = 11,
-			H = 3.4;
-		const brick = ctex(
-			128,
-			128,
-			g => {
-				g.fillStyle = "#63402f";
-				g.fillRect(0, 0, 128, 128);
-				for (let y = 0; y < 8; y++)
-					for (let x = 0; x < 5; x++) {
-						g.fillStyle = ["#93604a", "#865440", "#a06e56", "#7b4c3a"][(x + y * 2) % 4];
-						g.fillRect(x * 32 + (y % 2) * 16 - 16 + 2, y * 16 + 2, 28, 12);
-					}
-			},
-			5,
-			2
-		);
-		const sh = shell(W, D, H, M("#ffffff", {map: brick, roughness: 0.95}), M("#2a1c16"));
-		floorP(W, D, WM("#8a5a34", "#4a2a14", {roughness: 0.6})).material.map.repeat.set(6, 4);
+			H = 3.4,
+			white = M(K.white),
+			teal = paint("panels", {a: K.teal, b: K.tealD}),
+			top = WM(K.woodP);
+		const sh = shell(W, D, H, paint("brick", {a: "#fff0d8", b: "#f6b999", k: 0.6}), M(K.milk));
+		floorP(W, D, paint("boards", {a: "#eec191", b: "#c98d5f"}));
+		dado(sh, W, D, 0.86, teal, white);
+		/* four windows over the long counter, under a striped blind like the one at the door */
 		const sky = skyPane(skyTex("hills", 1024, 512));
 		for (let k = 0; k < 4; k++) {
-			const w = new THREE.Mesh(skyPart(new THREE.PlaneGeometry(3.2, 2), k), sky);
-			w.position.set(-5.4 + k * 3.6, 1.9, -D / 2 + 0.02);
-			sh.back.add(w);
-			box(0.12, 2.2, 0.1, M("#2a1c16"), -7.2 + k * 3.6, 1.9, -D / 2 + 0.06, sh.back);
+			const x = -5.4 + k * 3.6,
+				g = onWall(sh.back, 0, x, 1.93, -D / 2);
+			mesh(skyPart(new THREE.PlaneGeometry(3.1, 1.9), k), sky, 0, 0, 0.02, g);
+			frameAt(g, 3.1, 1.9, {cols: 3, rows: 2, sill: 0});
+			blind(g, 0, 1.12, 3.5, 0.26, 0.2, 9, [K.teal, K.white]);
 		}
-		{
-			const front = M("#4a3428");
-			piece("top", 14.6, 0.085, 0.67, WM("#a8784a", "#5a3a20", {roughness: 0.4}), 0, 0.7525, -4.95);
-			box(14.5, 0.71, 0.06, front, 0, 0.355, -4.68);
-			for (let k = 0; k < 8; k++) piece("frame", 1.42, 0.52, 0.022, front, (k - 3.5) * 1.5, 0.37, -4.64);
-		}
-		const wood = WM("#b07a4a", "#6a4426", {roughness: 0.45}),
-			leg = M("#2a1c16");
-		for (const [cx, cz] of [
-			[-3.6, -0.6],
-			[3.6, -0.6],
-			[-3.6, 3.2],
-			[3.6, 3.2]
-		]) {
-			table(cx, cz, 1.5, 0.95, wood, leg);
-			const c = mesh(new THREE.CylinderGeometry(0.004, 0.004, 1.1, 4), M("#222"), cx, 2.85, cz);
-			mesh(
-				new THREE.ConeGeometry(0.28, 0.25, 16, 1, true),
-				M("#2a1c16", {side: THREE.DoubleSide}),
-				cx,
-				2.2,
-				cz
-			);
-			mesh(new THREE.SphereGeometry(0.12, 10, 8), GM("#ffd28a", 2.6), cx, 2.1, cz);
-		}
-		/* counter with an espresso machine and a cake case */
-		counterAt(5, 1.1, 0.8, M("#7a4a2e"), M("#e8e0d0", {roughness: 0.3}), 6.9, 1.8, sh.right, -Math.PI / 2);
-		box(0.5, 0.45, 0.6, M("#c8ccd2", {metalness: HQ ? 0.7 : 0, roughness: 0.3}), 6.9, 1.32, 0.4, sh.right);
-		mesh(
-			new THREE.BoxGeometry(0.5, 0.4, 1.2),
-			new THREE.MeshStandardMaterial({color: "#cfe8ff", transparent: true, opacity: 0.35, roughness: 0.05}),
-			6.9,
-			1.3,
-			2.4,
-			sh.right
+		piece("top", 14.6, 0.085, 0.67, top, 0, 0.7525, -4.95);
+		box(14.5, 0.71, 0.06, M(K.coral), 0, 0.355, -4.68);
+		for (let k = 0; k < 8; k++) piece("frame", 1.42, 0.52, 0.022, M("#ffb79c"), (k - 3.5) * 1.5, 0.37, -4.64);
+		thing(
+			[
+				...vaseP(-6.75, 0, 0, K.coral, [K.white, K.yellow, K.pink]),
+				...vaseP(-1.5, 0, 0, K.teal, [K.yellow, K.white]),
+				...vaseP(4.5, 0, 0, K.coral, [K.pink, K.white, K.yellow])
+			],
+			0,
+			0.795,
+			-5.18
 		);
-		for (let k = 0; k < 4; k++)
-			mesh(
-				new THREE.CylinderGeometry(0.11, 0.11, 0.12, 12),
-				M(["#f4d0a0", "#c98a6a", "#7a4a2e", "#fff2d8"][k]),
-				6.9,
-				1.16,
-				2 + k * 0.27,
-				sh.right
-			);
-		{
-			const mb = ctex(256, 192, (g, w, h) => {
-				g.fillStyle = "#1f2a22";
-				g.fillRect(0, 0, w, h);
-				g.strokeStyle = "#a8784a";
-				g.lineWidth = 10;
-				g.strokeRect(0, 0, w, h);
-				g.fillStyle = "#f4f1e6";
-				g.font = "bold 30px sans-serif";
-				g.fillText("メニュー", 62, 40);
-				g.font = "20px sans-serif";
-				["コーヒー 380", "カフェラテ 450", "ココア 420", "ケーキ 500"].forEach((x, i) =>
-					g.fillText(x, 30, 80 + i * 28)
-				);
-			});
-			const m = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.2), M("#ffffff", {map: mb}));
-			m.position.set(W / 2 - 0.02, 2.3, 1.8);
-			m.rotation.y = -Math.PI / 2;
-			sh.right.add(m);
+		rug(0, 1.35, 1.75, K.cream, K.coral, K.teal, 26);
+		const leg = M(K.white);
+		for (const [cx, cz, c] of [
+			[-3.6, -0.6, K.coral],
+			[3.6, -0.6, K.teal],
+			[-3.6, 3.2, K.teal],
+			[3.6, 3.2, K.coral]
+		]) {
+			table(cx, cz, 1.5, 0.95, top, leg);
+			pendant(cx, 2.05, cz, H, c, 0.3);
 		}
-		for (const y of [1.6, 2.3]) box(0.3, 0.04, 3, WM("#7a4a2e", "#3b2216"), -W / 2 + 0.17, y, 0, sh.left);
-		for (let k = 0; k < 10; k++)
-			mesh(
-				new THREE.CylinderGeometry(0.08, 0.08, 0.2, 10),
-				new THREE.MeshStandardMaterial({
-					color: ["#d8a85a", "#7a4a2e", "#e8e0d0"][k % 3],
-					transparent: true,
-					opacity: 0.85
-				}),
-				-W / 2 + 0.17,
-				k % 2 ? 2.43 : 1.73,
-				-1.2 + Math.floor(k / 2) * 0.6,
-				sh.left
+		/* the bar: cakes under glass, the coffee machine, a striped roof above it */
+		{
+			const X = 6.9,
+				g = sh.right;
+			counterAt(5, 1.1, 0.8, M(K.teal), top, X, 1.8, g, -Math.PI / 2, M("#6fd0d6"));
+			box(0.5, 0.42, 0.72, M(K.coral), X, 1.33, 0.1, g);
+			box(0.56, 0.08, 0.78, white, X, 1.56, 0.1, g);
+			thing(
+				[
+					[new THREE.BoxGeometry(0.06, 0.16, 0.5), K.milk, -0.27, 0.25, 0],
+					...[-0.16, 0.16].flatMap(z => [
+						[cyl(0.035, 0.05, 0.1, 10), K.metal, -0.32, 0.24, z],
+						[ball(0.03, 8), K.gold, -0.27, 0.42, z],
+						...cupP(-0.33, 0.02, z, K.white, 0.8)
+					]),
+					...cupP(-0.05, 0.5, -0.2, K.coral),
+					...cupP(-0.05, 0.5, 0.02, K.white),
+					...cupP(-0.05, 0.5, 0.24, K.yellow)
+				],
+				X,
+				1.1,
+				0.1,
+				0,
+				g
 			);
-		plant(-6.6, 4.8, 1.6);
-		plant(6.4, -4.6, 1.4);
-		plant(-6.6, -0.8, 1.2);
-		garland([-7.3, 3.1, -5.3], [7.3, 3.1, -5.3], 34, 0.25, ["#ffd27a", "#ffb07a", "#fff2c0"]);
+			box(0.5, 0.04, 1.5, white, X, 1.12, 2.4, g);
+			thing(
+				[K.pink, K.yellow, K.cream, K.mintL, K.peach].flatMap((c, k) =>
+					cakeP(0, 0, -0.56 + k * 0.28, c, k % 2 ? K.red : K.coralD, 0.95)
+				),
+				X,
+				1.14,
+				2.4,
+				0,
+				g
+			);
+			mesh(
+				new THREE.BoxGeometry(0.52, 0.36, 1.5),
+				new THREE.MeshBasicMaterial({color: "#e4f6ff", transparent: true, opacity: 0.24, depthWrite: false}),
+				X,
+				1.32,
+				2.4,
+				g
+			);
+			box(0.54, 0.035, 1.54, white, X, 1.51, 2.4, g);
+			thing(
+				[
+					...jarP(0, 0, 0, "#f6d9a4", K.coral, 1.2),
+					...jarP(0, 0, 0.24, "#c98b63", K.teal, 1.2),
+					...vaseP(0, 0, 0.55, K.white, [K.coral, K.yellow, K.white], 1.1)
+				],
+				X,
+				1.1,
+				3.4,
+				0,
+				g
+			);
+			const q = onWall(g, 2, W / 2, 0, 1.8);
+			blind(q, 0, 3.1, 5, 0.62, 0.34, 15, [K.coral, K.white]);
+			const mb = ctex(512, 384, (g, w, h) => {
+				g.fillStyle = K.navy;
+				g.fillRect(0, 0, w, h);
+				g.textAlign = "center";
+				g.fillStyle = K.yellow;
+				g.font = "900 58px 'Zen Maru Gothic',sans-serif";
+				g.fillText("メニュー", w / 2, 78);
+				g.textAlign = "left";
+				g.font = "700 42px 'Zen Maru Gothic',sans-serif";
+				["コーヒー", "カフェラテ", "ココア", "ケーキ"].forEach((x, i) => {
+					g.fillStyle = [K.coral, K.mint, K.pink, K.yellow][i];
+					g.beginPath();
+					g.arc(88, 140 + i * 62, 13, 0, 7);
+					g.fill();
+					g.fillStyle = "#ffffff";
+					g.fillText(x, 124, 155 + i * 62);
+				});
+			});
+			mesh(new THREE.PlaneGeometry(1.44, 1.08), M("#ffffff", {map: mb}), 0.95, 1.95, 0.05, q);
+			frameAt(q, 1.44, 1.08, {c: M(K.woodL), cols: 1, rows: 1, sill: 0, t: 0.07, x: 0.95, y: 1.95});
+			box(2.3, 0.05, 0.26, top, -1.1, 1.72, 0.14, q);
+			box(2.3, 0.05, 0.26, top, -1.1, 2.2, 0.14, q);
+			thing(
+				[
+					...[K.coral, K.white, K.teal, K.white, K.yellow, K.white, K.coral].flatMap((c, k) =>
+						cupP(-2.05 + k * 0.32, 1.745, 0.14, c, 1.05)
+					),
+					...["#c98b63", "#f6d9a4", "#8fd3a0", "#f7b7a0", "#ffe08a"].flatMap((c, k) =>
+						jarP(-1.98 + k * 0.42, 2.225, 0.14, c, k % 2 ? K.teal : K.coral, 1.1)
+					)
+				],
+				0,
+				0,
+				0,
+				0,
+				q
+			);
+		}
+		/* the quiet corner on the left: books, pictures, a cushion with the cat of the house */
+		{
+			const q = onWall(sh.left, 1, -W / 2, 0, 0);
+			bookcase(q, -1.9, 0, 2.3, 3, [K.coral, K.teal, K.yellow, K.white, K.mint, K.peri], {
+				c: K.woodL,
+				seed: 7
+			});
+			framed(1.2, 2.05, 0.03, 0, 0.92, 0.7, 0, q);
+			framed(2.35, 1.95, 0.03, 0, 0.56, 0.72, 2, q, K.white);
+			framed(0.1, 1.95, 0.03, 0, 0.56, 0.72, 1, q, K.white);
+			thing(
+				[
+					...cupP(-2.5, 1.38, 0.16, K.coral, 1.2),
+					...vaseP(-1.3, 1.38, 0.16, K.teal, [K.white, K.yellow, K.pink], 1.3)
+				],
+				0,
+				0,
+				0,
+				0,
+				q
+			);
+			pouf(-6.75, 0.25, K.teal, K.white, 1.15);
+			cat(-6.75, 0.36, 0.25, 1.1, 1.15);
+			basket(-6.85, -1.0, [K.coral, K.cream, K.teal], 0.9);
+		}
+		plant(-6.8, 4.85, 1.35, {kind: "tall", pot: K.coral});
+		plant(6.75, -4.75, 1.2, {kind: "tall", pot: K.coral});
+		plant(-6.85, -3.9, 1.35, {kind: "fan", pot: K.white});
+		plant(6.85, 4.95, 1.1, {kind: "heap", leaf: "mint", pot: K.coral, flower: K.white, more: 0.4});
+		garland([-7.3, 3.2, -5.05], [7.3, 3.2, -5.05], 34, 0.16, ["#ffe2a0", "#ffc58a", "#fff2c0"]);
+		bunting([-7.35, 3.16, 4.9], [-7.35, 3.16, -4.6], 17, 0.28, [K.coral, K.white, K.teal, K.yellow], sh.left);
 		return {
 			home: () => {
 				camera.position.set(5, 12, 13);
@@ -36381,7 +37072,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 				blending: THREE.AdditiveBlending,
 				depthWrite: false
 			});
-			byHour(q => beams(q, beam, q.beam[3]));
+			byHour(q => beams(q, beam, q.beam[2]));
 			for (const z of [-3.5, -1.1, 1.3, 3.7]) {
 				const p = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 1.7), beam);
 				p.rotation.set(-Math.PI / 2, 0, -0.18);

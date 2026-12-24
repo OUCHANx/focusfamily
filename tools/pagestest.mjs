@@ -334,7 +334,8 @@ await part("g", async () => {
 		await v.until(() => !document.querySelector("#cc").open, null, 90000, "card closed");
 		await wait(1500);
 		ok("g: behind the card: 共通テスト, in view", (await pressed(v)) === "ct" && (await inView(v)), await pressed(v));
-		await v.until(() => document.querySelector("#tags")?.childElementCount && !document.querySelector("#loading"), null, 90000, "the town behind it");
+		ok("g: no question where to begin: the timetable was the choice", await v.p.evaluate(() => !document.querySelector("#startD").open));
+		await v.until(() => !document.querySelector("#loading"), null, 90000, "the library behind it");
 		await wait(1500);
 		ok("g: no word about the town while another page is open", await v.p.evaluate(() => document.querySelector("#hint").hidden));
 		await shot(v, "go-first");

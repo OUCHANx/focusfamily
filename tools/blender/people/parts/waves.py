@@ -108,4 +108,4 @@ def save_high(name, L, lift=0.004, tail=None, after=None):
     p = T.ray_cast((c + d * 0.9).tolist(), (-d).tolist(), 0.9)[0]
     p = np.array(p) + n * (float(((H - np.array(p)) @ n).max()) + lift)
     more = {"ff_tail": [float(x) for x in tail]} if tail else {}
-    save(name, m, "head", ff_fringe=fringe(m), ff_clip=[round(float(x), 4) for x in (*p * KH, *n)], **more)
+    save(name, m, "head", far=shell(m), ff_fringe=fringe(m), ff_clip=[round(float(x), 4) for x in (*p * KH, *n)], **more)

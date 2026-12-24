@@ -41,6 +41,8 @@ Forms: `E0` bob, `E1` short, `E2` tails, `E3` half long. From below to above: `c
 - Three widths, few and large tips that turn the same way; upper layers at most .02 above the lower ones, else a dark slit opens; no thin lock starts in the open (first point under another lock).
 - Fringe ends above the eyes (th up to about 100); `check.py` counts how much of the eyes is covered.
 - **Tails and plaits**: put them through `loose(...)` and give `save_hair(..., tail=(outward, down, back))`: that is how far the tie moves when a hat is worn, so that it hangs below the edge. Bows for ties: `save(..., ff_tie=1)`.
+- **The back** is one piece: `sculpt(env, whirl, edges, valleys, tips, body, ...)` in `common/strands.py` makes 5 to 7 broad locks side by side that share their borders, `ground(...)` lays the dark sheet below. No single locks on the back: they become a comb.
+- **From far** a hair and a closed hat are one smooth form (`shell()` in `common/base.py`, written as the second node `far_<name>`; `save_hat(..., far=None)` for open things such as a crown). See all of them together: `node charlab.mjs shots/charlab "view=hats&side=back"`.
 - `save_hair` bakes the shade, draws the shadow of the fringe for the face and finds the place for clips.
 
 ## A top (parts/hoodie.py)

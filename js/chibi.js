@@ -7,16 +7,16 @@
 import * as THREE from "three";
 import {readParts, M, CAP, HIDDEN, BACK, LAMP, atlas, faceMat, hairMat, skinMat, clothMat, farMat, irisOf, inkOf, browOf, MOODS, PAL, JOINTS} from "./people/look.js";
 import {EYES} from "./people/face.js";
-import {poseOf, walk, wave, POSES, FOOT} from "./people/poses.js";
+import {poseOf, walk, wave, restOf, POSES, FOOT} from "./people/poses.js";
 import {doing, BOOK, TOP} from "./people/desk.js";
 import {joints, solve, held, onSeat, hangs, reaches, lowered, over, mirrored, isLong, SLOT, LIMBS} from "./people/body.js";
-import {SKINS as SKIN, HAIR_COLS as HAIR} from "./avatar.js";
-export {readParts, BACK, LAMP, M, MOODS, FOOT, POSES, poseOf, walk, wave, onSeat, atlas, doing, BOOK, TOP};
+import {SKINS as SKIN, HAIR_COLS as HAIR, eyeFor} from "./avatar.js";
+export {readParts, BACK, LAMP, M, MOODS, FOOT, POSES, poseOf, walk, wave, restOf, onSeat, atlas, doing, BOOK, TOP};
 
 export const EXPR = Object.fromEntries(MOODS.map((k, i) => [k, i])),
 	EXPR_N = MOODS.length,
 	EYE_STYLES = EYES.shapes.length;
-export {SKIN, HAIR};
+export {SKIN, HAIR, eyeFor};
 export const HEIGHTS = [0.93, 0.97, 1.01],
 	BUILDS = [0.95, 1, 1.07];
 /* parts built from simple forms, when assets/chibi.glb is missing */
@@ -139,6 +139,11 @@ export function piecesOf(P, look, at) {
 	}
 	return out;
 }
+/* what decides how somebody stands (restOf in people/poses.js) */
+export const wears = (o, P) => {
+	const e = (o.extras || []).filter(x => P[x.part]);
+	return {hold: e.some(x => x.hand > 0 && !x.pen), bag: e.some(x => /^back_(rucksack|pack|satchel|bag)/.test(x.part)), skirt: !!P["skirt_" + o.bottom]};
+};
 const HOLD_NO = new THREE.Matrix4().makeScale(0, 0, 0);
 /* the matrix of a piece while somebody stands like J */
 const T = new THREE.Matrix4();
@@ -177,12 +182,6 @@ export const paler = l => {
 	for (const k of ["cloth", "bottomCol"]) l[k] = to(l[k], 0.4);
 	return l;
 };
-/* without a choice of its own the eye takes a colour that goes with the hair: warm brown under brown, blue under dark blue and silver */
-export function eyeFor(hair) {
-	const h = {};
-	new THREE.Color(hair).getHSL(h, THREE.SRGBColorSpace);
-	return h.s < 0.2 || (h.h > 0.5 && h.h < 0.72) ? "#4a72c4" : h.h > 0.8 || h.h < 0.01 ? "#b2527e" : "#a8622f";
-}
 /* far away three kinds of eyes are enough: brown, blue, rose */
 const eyeKind = iris => {
 	const c = new THREE.Color(iris || "#a8622f");
@@ -260,7 +259,7 @@ function markSprite() {
 
 /* ---------- one dressed person ---------- */
 /* -> {root, headG, pose(p), mood(name), tick(dt, …), wave(sec), mark(kind), setColors, dispose}. root stands on the floor and looks to -z */
-export function makeAvatar(P, av = {}, {hq = true, seated = false, outfit = null, look = null, px = hq ? 512 : 384, ...colours} = {}) {
+export function makeAvatar(P, av = {}, {hq = true, seated = false, outfit = null, look = null, id = null, px = hq ? 512 : 384, ...colours} = {}) {
 	const o = look || lookOf(av, {outfit, ...colours}),
 		f = o.face || {},
 		at = atlas({rows: [f.shape || 0], px, brow: f.brow || 0, mouth: f.mouth || 0, fringe: P.fringe?.list || []}),
@@ -289,7 +288,7 @@ export function makeAvatar(P, av = {}, {hq = true, seated = false, outfit = null
 	const face = list.find(x => x.face).mesh.material,
 		who = face.userData.face.uWho.value,
 		tall = o.tall ?? 1,
-		S = {t: 0, walk: 0, ph: 0, waveFrom: 0, waveUntil: 0, blinkAt: 1.5 + Math.random() * 3, blinkEnd: 0, look: 0, lookAt: 6 + Math.random() * 5, lookEnd: 0, lookDir: 0, rest: list.some(x => x.item === "R" && !x.pen) ? "hold" : "stand"};
+		S = {t: 0, walk: 0, ph: 0, waveFrom: 0, waveUntil: 0, blinkAt: 1.5 + Math.random() * 3, blinkEnd: 0, look: 0, lookAt: 6 + Math.random() * 5, lookEnd: 0, lookDir: 0, rest: restOf(id ?? 1, wears(o, P))};
 	const api = {
 		root,
 		headG,
@@ -339,7 +338,12 @@ export function makeAvatar(P, av = {}, {hq = true, seated = false, outfit = null
 			}
 			S.look += ((t < S.lookEnd && !moving && !still ? S.lookDir : 0) - S.look) * Math.min(1, dt * 4);
 			let p = poseOf(S.rest);
-			if (S.walk > 0.02) p = blend(p, poseOf(walk(S.ph, 1.1)), S.walk);
+			if (S.walk > 0.02) {
+				const w = poseOf(walk(S.ph, 1.1));
+				/* what is carried stays in the arm */
+				if (S.rest === "hold") Object.assign(w, {armR: p.armR, handR: p.handR});
+				p = blend(p, w, S.walk);
+			}
 			if (wv > 0) p = blend(p, poseOf(wave(t)), wv);
 			p.puff = breathe * 0.006;
 			p.head = [p.head[0] + breathe * 0.006 + (mood === "focus" ? -0.1 : 0), p.head[1] + S.look, p.head[2]];
@@ -427,8 +431,26 @@ function pressed(g, hat, tail) {
 			far = Math.hypot(d[0] / CAP.r[0], d[1] / CAP.r[1], d[2] / CAP.r[2]) / hat[3];
 		let k = Math.max(0, Math.min(1, ((d[0] * hat[0] + d[1] + d[2] * hat[1]) / n - hat[2] + CAP.band) / CAP.band));
 		k = k * k * (3 - 2 * k);
-		const m = 1 + (Math.min(1, 1 / Math.max(far, 1e-3)) - 1) * k;
+		/* deeper than near by: a simple hat has flat sides */
+		const m = 1 + (Math.min(1, 0.925 / Math.max(far, 1e-3)) - 1) * k;
 		p.setXYZ(i, ...d.map((v, a) => (CAP.c[a] + v * m) * h));
+	}
+	return c;
+}
+/* the head under the simple hair: a little smaller where hair or hat lie on it, so that no skin looks through */
+function shy(g) {
+	const c = g.clone(),
+		p = c.getAttribute("position"),
+		h = M.ff_kh,
+		up = (a, b, x) => {
+			const k = Math.max(0, Math.min(1, (x - a) / (b - a)));
+			return k * k * (3 - 2 * k);
+		};
+	for (let i = 0; i < p.count; i++) {
+		const [x, y, z] = [p.getX(i) / h, p.getY(i) / h, p.getZ(i) / h],
+			brow = 0.09 * up(0.04, -0.1, z) /* in front the skin goes up to the hairline */,
+			m = 1 - 0.1 * Math.max(up(0.13 + brow, 0.24 + brow, y), up(0.05, 0.16, z) * up(-0.2, -0.1, y));
+		p.setXYZ(i, x * m * h, y * m * h, z * m * h);
 	}
 	return c;
 }
@@ -447,6 +469,7 @@ function farShape(P, list, sit) {
 		let g = x.shape(P["far_" + x.name] || P[x.name]),
 			at = x.at,
 			slot = x.slot;
+		if (x.face) g = shy(g);
 		if (x.hair && x.hat) g = pressed(g, x.hat, x.tail);
 		if (x.seat && sit) {
 			g = x.seat(g);
@@ -564,9 +587,10 @@ export class Crowd {
 		J.kinds = this.kinds;
 		this.used++;
 		const cell = L.row + Math.max(0, MOODS.indexOf(mood));
-		if (near && seen)
+		if (seen)
 			for (const x of L.list) {
-				if (!wornNow(x, J)) continue;
+				/* clear glass (the helmet) is drawn as itself, also far away */
+				if ((!near && !x.clear) || !wornNow(x, J)) continue;
 				this.batch(x, J.sit).put(x, J, at, cell, L.id);
 			}
 		if (near && seen && hold) this.batch(hold, false).put(hold, J, at, cell, 0);

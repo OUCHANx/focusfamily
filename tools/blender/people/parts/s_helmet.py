@@ -37,7 +37,7 @@ def glass():
 
 
 if __name__ == "__main__":
-    save_hat("hat_helmet", rim_and_antenna(), EDGE, size=SIZE)
+    save_hat("hat_helmet", rim_and_antenna(), EDGE, size=SIZE, far=None)
     m = cloth(glass())
     m["c"][:, 0] = 1
     save("hat_helmet_glass", m, "head", ff_clear=0.84)

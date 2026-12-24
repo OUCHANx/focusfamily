@@ -35,6 +35,10 @@ export const POSES = {
 	onepocket: {at: [0.012, 0, 0], torso: [0, 0.06, -0.03], head: [0, 0.1, 0.07], armR: POCKET, handR: null, armL: [0.1, 0, 0.2, 0.34, 0.1], legR: [0, -0.1, -0.04, 0, 1], legL: [0.14, -0.24, 0.08, -0.18, 1.005]},
 	/* a hand on the hip */
 	hip: {at: [0.014, 0, 0], torso: [0, 0.04, -0.04], head: [0, -0.04, 0.08], armR: [0.3, 0.5, 0.88, 1.5, 1.25], legR: [0, -0.1, -0.05, 0, 1], legL: [0.12, -0.26, 0.09, -0.12, 1.005]},
+	/* hands together behind the back */
+	behind: {at: [-0.008, 0, 0], torso: [0.03, -0.04, 0.02], head: [0, -0.06, -0.08], toR: [0.03, 0.535, 0.135, 0.95, [0.95, -0.1, 0.5]], toL: [-0.03, 0.55, 0.115, 0.95, [0.95, -0.1, 0.5]], legR: [0.1, -0.2, 0.06, -0.12, 1.005], legL: [0, -0.1, -0.035, 0, 1]},
+	/* one hand round the strap of a bag, the other one hangs */
+	strap: {at: [0.012, 0, 0], torso: [0, 0.05, -0.03], head: [0, 0.05, 0.07], toR: [0.088, 0.738, -0.158, 1.5, [0.9, -0.6, 0.2]], handR: "hand_grip", armL: [0.1, 0, 0.2, 0.32, 0.1], legR: [0, -0.08, -0.045, 0, 1], legL: [0.15, -0.22, 0.07, -0.18, 1.005]},
 	/* both hands round the straps of a rucksack */
 	straps: {
 		torso: [0, 0, 0],
@@ -69,6 +73,14 @@ export const POSES = {
 	floor: {sit: 1, torso: [0.02, 0, 0], head: [0, 0, 0.04], toR: [0.12, 0.6, -0.15, 0.9, [0.9, 0, 0.3]], toL: [-0.12, 0.6, -0.15, 0.9, [0.9, 0, 0.3]], legR: [2.454, -0.265, -1.603, -1.855, 1], legL: [2.495, -0.327, -1.533, -2.322, 1], flat: 0},
 	seat: {sit: 1, torso: [0.02, 0, 0], head: [0, 0, 0.04], toR: [0.09, 0.6, -0.16, 0.9, [0.9, 0, 0.3]], toL: [-0.09, 0.6, -0.16, 0.9, [0.9, 0, 0.3]]}
 };
+/* how somebody stands who waits. The same person always stands the same way: seed = their id (any text or number), wears = {hold, bag, skirt} */
+export function restOf(seed, {hold = false, bag = false, skirt = false} = {}) {
+	if (hold) return "hold";
+	const list = bag ? ["strap", "straps", "easy"] : skirt ? ["easy", "behind", "hip", "behind"] : ["pockets", "easy", "behind", "onepocket", "hip"];
+	let h = 2166136261;
+	for (const c of String(seed ?? "")) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
+	return list[((h ^ (h >>> 13)) >>> 0) % list.length];
+}
 /* legs of whoever sits: thighs level, knees over the edge of the seat, soles level at FOOT metres (on a foot rest, see FRAME.md) */
 export const SITTING = {legR: [1.5, -0.05, 0.06, -1.5, 1.08], legL: [1.5, -0.05, 0.06, -1.5, 1.08]};
 export const FOOT = 0.327;

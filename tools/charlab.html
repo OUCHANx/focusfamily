@@ -13,7 +13,7 @@ canvas { display: block }
 /* The people of the app without the app. charlab.html?view=…&light=day|evening|night
      looks[&plain=1]   the looks of js/avatar.js and the ones of other people, standing     desk   four at a table, each near and far     far   the same people with all details and as the simple shape
      one&look=…        one person for a picture (skinshots.mjs)
-     grid              one person in each cell: who=start,crowd,sets,hats,hair (hair and who take numbers too: hats:2 = all hats on hair2, only=hat_beret,hat_cap), pose=stand|walk|write|…, cam=front|shoulder|wide (the cameras of a seat)
+     grid              one person in each cell: who=start,crowd,sets,hats,hair (hair and who take numbers too: hats:2 = all hats on hair2, only=hat_beret,hat_cap), pose=stand|rest (as they really stand)|walk|write|…, cam=front|shoulder|wide (the cameras of a seat)
                        |45|side|back45|back|head|hback|face|small|bust (the small picture of a friend)|hands, cols, mood, skin, hc (number of a colour); several pose and cam with a comma: every person with each of them
      hair, eyes        every hair, every eye shape with every mood                          many&n=100   a crowd at desks; window.result: draw calls and triangles, with and without the simple shapes */
 import {three} from "../js/toon.js";
@@ -79,6 +79,19 @@ if (view === "far" || view === "desk" || view === "many") {
 	if (view === "many") { const n = +(Q.get("n") || 100); for (let i = 0; i < n; i++) C.add(C.look(everybody[i % everybody.length]), at((i % 10 - 4.5) * 1.2, Math.floor(i / 10) * 1.6 - 4, 0), W, {near: !Q.get("far"), mood: "focus"}); cam.fov = 30; cam.position.set(2, 7, -17); cam.lookAt(0, 0.4, 0); }
 	C.end();
 }
+/* every hair (across) under every hat (down; the first row without), as the simple shape: side=front|side|back|near; from, rows: which hats */
+if (view === "hats") {
+	C = new CH.Crowd(P, {most: 260}); sc.add(C.group); C.begin(); floor.visible = false; sc.background = new THREE.Color("#dfe9d0");
+	const hats = [null, ...AVM.CATALOG.filter(x => x.slot === "headwear").map(x => x.id)].slice(+(Q.get("from") || 0)).slice(0, +(Q.get("rows") || 20)), S = CH.poseOf("stand"), ry = {front: 0.35, side: 1.5, back: 2.7}[Q.get("side") || "back"];
+	const list = AVM.HAIRS;
+	hats.forEach((hat, r) => list.forEach((h, i) => {
+		const n = AVM.CROWD[i % 12], av = AVM.normalize({v: 2, ...n, faceAccessory: null, hair: {id: h, color: n.hair.color}}), o = AVM.lookOf(CH, hat ? AVM.equip(av, "headwear", hat) : av), m = at((i - (list.length - 1) / 2) * -0.95, 0, ry);
+		m.elements[13] = -r * 0.95; C.add(C.look(o), m, S, {near: !!Q.get("near")});
+	}));
+	C.end(); const w = list.length * 0.95, hh = hats.length * 0.95; cam.fov = 8; const d = Math.max(hh, w * innerHeight / innerWidth) / 2 / Math.tan(4 * Math.PI / 180); cam.position.set(0, 1.1 - (hats.length - 1) * 0.475 , -d); cam.lookAt(0, 1.1 - (hats.length - 1) * 0.475, 0);
+	/* only the heads: what lies below belongs to the row under it */
+	cam.near = d - 6; cam.far = d + 6;
+}
 if (view === "grid") {
 	/* lens and aim in the space of the person, opening of the lens; SEAT: as in SHOTS of index.html */
 	const round = (a, y, d, h) => [[Math.sin(a) * d, h, -Math.cos(a) * d], [0, y, 0], 24], CAMS = {front: [[0.45, 1.55, -1.7], [0, 1.05, 0.02], 50], shoulder: [[1.6, 2.75, 1.7], [-0.12, 0.85, -0.6], 50], wide: [[-2.5, 2.6, 3.1], [0.15, 0.95, -0.45], 50], over: [[0.95, 2.6, 1.05], [-0.1, 0.9, -0.95], 50],
@@ -98,7 +111,7 @@ if (view === "grid") {
 	R.setSize(W * cols, H * Math.ceil(cells.length / cols)); R.setScissorTest(true); desk(0, 0, 0); const table = sc.children.at(-1);
 	cells.forEach(([o, pose, c, mood], i) => {
 		const sit = pose === "write" || pose === "sit" || pose === "listen", D = sit && pose !== "listen" ? CH.doing(+(Q.get("do") ? i * 7919 + 11 : 0), +(Q.get("do") || 0), {cup: false, life: !!Q.get("do")}) : null, a = CH.makeAvatar(P, {}, {look: {...o, extras: [...o.extras, ...(D ? [{part: "hold_pencil", col: "#f2b13c", acc: "#f08a8a", hand: 1, pen: 1}] : [])]}}), [p, t, fov] = CAMS[c];
-		table.visible = sit; a.pose(D ? D.p : pose === "walk" ? CH.walk(+(Q.get("ph") || 0.9)) : pose); a.mood(mood || (D ? D.face : "open")); sc.add(a.root);
+		table.visible = sit; a.pose(D ? D.p : pose === "rest" ? CH.restOf(i, CH.wears(o, P)) : pose === "walk" ? CH.walk(+(Q.get("ph") || 0.9)) : pose); a.mood(mood || (D ? D.face : "open")); sc.add(a.root);
 		const x = (i % cols) * W, y = Math.floor(i / cols) * H, e = new THREE.PerspectiveCamera(fov, W / H, 0.1, 100); e.position.set(...p); e.lookAt(...t); R.shadowMap.needsUpdate = true;
 		R.setViewport(x, R.domElement.height / R.getPixelRatio() - y - H, W, H); R.setScissor(x, R.domElement.height / R.getPixelRatio() - y - H, W, H); R.render(sc, e); a.root.removeFromParent();
 	});

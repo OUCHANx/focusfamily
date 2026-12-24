@@ -1,5 +1,7 @@
 /* For parents: what they ask before they allow it. Every sentence about data and chat repeats privacy.mjs and rules.mjs: change them together. */
 export const order = 20,
+	pic = "person",
+	scene = "friends",
 	title = "保護者の方へ",
 	about = "Focusfamilyを使うお子さんの保護者の方へ。何をするアプリか、知らない人とのやりとり、残るデータ、お金、家で決めておきたいこと。",
 	lead = "Focusfamilyは、画面の中の町で席に座り、みんなと静かに勉強するアプリです。お子さんに使わせる前に知っておいていただきたいことを、1ページにまとめました。";

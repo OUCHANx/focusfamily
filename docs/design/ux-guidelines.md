@@ -2,7 +2,7 @@
 
 ## Core flow
 First day: character → まず25分やってみる → focus. Later: open app → 続きから → focus. The walk is the other way in, never the only one:
-Open app → town (I see people studying) → pick a building (card shows who's inside and what opens next) → 入る (walk in, standing) → tap a free chair → set minutes → はじめる → focus → reward (glow, coins) → stay or leave.
+Open app → town (I see people studying) → pick a building (card shows who's inside and what opens next) → 入る (walk in, standing) → tap a free chair → set minutes → はじめる → focus → reward (あかり, streak) → stay or leave.
 Every change must keep this flow at most one tap per step.
 
 ## Principles

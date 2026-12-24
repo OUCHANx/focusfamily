@@ -5,11 +5,13 @@ A map for whoever changes the code. `node tools/docstest.mjs` checks that every 
 ## The pieces
 | Piece | What it does |
 |---|---|
-| `index.html` | the whole app: styles, page, program (one `<script type="module">`), about 27,000 lines, one statement per line (`tools/fmt.mjs`) |
+| `index.html` | the whole app: styles, page, program (one `<script type="module">`), about 47,000 lines, one statement per line (`tools/fmt.mjs`) |
 | `admin.html` | operator page: reports, voices, numbers without names, news, and what the database still needs. Every call sends the operator's password to a server function; without it nothing is returned |
 | `vendor/`, `assets/fonts/` | three.js, the database client and the letters, kept here so that nothing is loaded from another company |
 | `worker.js`, `version.json` | the offline worker and the number of the version. `sw.js` is the worker of the first versions and must stay byte for byte as it is (why: top of `worker.js`) |
-| `js/avatar.js`, `js/chibi.js`, `js/people/` | options and skins of a character; the 3D character itself: `makeAvatar` for one, `Crowd` for everybody else; its body, poses, face, cloth and light (docs/character/people.md). Pictures of the closet: `assets/skins/`, `assets/wear/` |
+| `js/avatar.js`, `js/chibi.js`, `js/people/` | options and skins of a character; the 3D character itself: `makeAvatar` for one, `Crowd` for everybody else; its body, poses, face, cloth and light (docs/character/people.md). Pictures of the closet: `assets/skins/`, `assets/wear/` (`tools/skinshots.mjs`) |
+| `js/faces.js`, `js/colours.js` | small pictures of people and of single things to wear, drawn on the device from the 3D figure; the Japanese names of colours |
+| `js/letters.js` | 文字のきせかえ: the sheet with the letters and the clock figures to choose; the files come from `tools/letters.py` |
 | `js/toon.js` | the light of every 3D scene: a short edge between light and shade, colours as they were picked. three.js is always loaded through it (`three()`) |
 | `js/world.js` | the one material of the town: palette, patterns, windows that light up, lamps that warm the walls; the halos and the beams of the lighthouse at night |
 | `js/ground.js` | the ground of the town in one sheet: lawn, square, roads, paths, computed from `assets/plaza.json` |
@@ -21,6 +23,7 @@ A map for whoever changes the code. `node tools/docstest.mjs` checks that every 
 | `js/journey.js` | the road: when places, looks, chapters, episodes and forms of the character open; the character drawn as SVG |
 | `js/icons.js` | every icon of the app, drawn in code; `icon("home")` points to it, `iconSheet()` puts the drawings into the page once |
 | `js/scene.js` | the drawn world: `sceneSVG("record")` gives a small landscape with the houses of the town, for the heads of pages and tall sheets; colours are the tokens `--sc-…` |
+| `js/stamps.js` | the twelve stamps of the room chat |
 | `js/parts.js` | the shared parts of all screens as text for `innerHTML` (rows, tabs, chips, person, speech …); shown on `tools/parts.html` |
 | `js/fx.js` | the small celebration: stars, hearts and paper strips that fly once |
 | `js/tomoru.js` | ともる, the little star that hands out the quests: one drawing for the page, the story and the icon of the app (`tools/ui/app-icon.mjs`) |
@@ -31,7 +34,10 @@ A map for whoever changes the code. `node tools/docstest.mjs` checks that every 
 | `js/plan.js` | the rules of the plan (templates, today's subjects), of the exams (several days, the hours for one exam, the card of the day) and of the scores; no screen, no storage |
 | `js/qr.js`, `js/week.js` | QR codes; the picture of one week. Both are loaded only when they are needed |
 | `config.js` | address and public key of the database; empty = preview between tabs of one browser |
-| `tools/pages.mjs`, `tools/pages/` | print the pages outside the app, `robots.txt` and `sitemap.xml` from `site.config.json` |
+| `tools/pages.mjs`, `tools/pages/` | print the pages outside the app, `robots.txt` and `sitemap.xml` from `site.config.json`, with the tokens, icons and landscapes of the app; also the tokens and drawings in `admin.html`. The pictures in the pages: `tools/pageshots.mjs`, `assets/pages/` |
+| `assets/*.glb`, `assets/plaza.json` | the 3D files: people (`assets/chibi.glb`, `assets/wardrobe.glb`), the town (`assets/plaza.glb`, `assets/bld/library.glb`; the older village `assets/town.glb` when they fail), rooms (`assets/props.glb`, `assets/kaykit.glb`, `assets/kit.glb`), My Home (`assets/home.glb`, `assets/houses.glb`). Made by `tools/blender/` and `tools/build-assets.sh`, limits in `docs/design/3d-budget.md` |
+| `assets/items/`, `places/`, `assets/ui/`, `assets/og.jpg` | pictures of the furniture (`tools/itemshots.mjs`), of the rooms, of the two looks of the picture in 設定, of the link preview (`tools/og.mjs`) |
+| `tools/cssdead.mjs` | finds rules, `@keyframes` and own properties of the style sheet that nothing uses, and takes the rules out |
 | `supabase/` | tables and functions, in numbered files that are run once each |
 
 There is no build step for the app: what is in `main` is what the browser gets. But after every change `node tools/fmt.mjs` writes the fingerprints of all files (`FILES`, `?v=`) and the Content-Security-Policy into the pages, and before a release `node tools/release.mjs` writes the number of the version.

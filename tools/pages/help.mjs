@@ -1,6 +1,8 @@
 /* Help: for somebody who feels bad, for trouble with other people, for trouble with the app. The names of the buttons are those of the app: change them together.
    Phone lines come from helplines.json; a line without a checked number shows only its name. #tsurai is linked from the kind card in the app (openCare). */
 export const order = 60,
+	pic = "heart",
+	scene = "story",
 	title = "こまったときは",
 	about = "つらいときに相談できるところ、いやなことをされたときの通報とブロックのやりかた、Focusfamilyがうまく動かないときの直しかた。",
 	lead = "つらいとき、いやなことをされたとき、アプリがうまく動かないときに読むページです。";

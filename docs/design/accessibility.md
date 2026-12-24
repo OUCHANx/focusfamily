@@ -7,7 +7,7 @@
 | Targets | 44×44 on touch, ≥ 24×24 everywhere (2.5.8), 8px gap | audit targets |
 | Names | every control has a Japanese accessible name | check.mjs, audit unnamed/unlabeled |
 | Keyboard | everything reachable with Tab; Enter/Space activate; Esc closes; arrow keys move in segmented controls | manual |
-| Focus | `:focus-visible` 2px `--lamp2` outline, offset 2px; never removed | manual + screenshot |
+| Focus | `:focus-visible` 3px `--lamp2` outline (dark blue by day, light blue in the evening), offset 2px; never removed | manual + screenshot |
 | Not obscured | focused element not hidden under the header, the bottom bar or a toast (2.4.11): `scroll-padding-block` of the page | `tools/edgetest.mjs c` |
 | Dialogs | native `<dialog>`; focus moves in and returns; title via `aria-labelledby` | manual |
 | Live | messages are read once from `#live` (`role=status`; the bubble itself is `aria-hidden`); timer phase changes announced once | manual |

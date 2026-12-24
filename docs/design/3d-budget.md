@@ -63,7 +63,7 @@ No single .glb over 1.5 MB. A line with `*` is the sum of the files it matches.
 | `assets/fonts/OFL-letters.txt` | 16 | never in the app (licence) |
 | `assets/icon-*.png` | 145 | app icon |
 | `assets/og.jpg` | 165 | link previews, never in the app |
-| `assets/pages/*.webp` | 190 | pictures of the page about/, never in the app |
+| `assets/pages/*.webp` | 190 | pictures of the page about/, never in the app; a device loads only one of the two towns (day, evening) |
 
 ## One frame (triangles, draw calls)
 

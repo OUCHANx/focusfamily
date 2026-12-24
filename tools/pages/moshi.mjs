@@ -1,5 +1,7 @@
 /* For somebody who searches a timer for mock exams. The timetable is the one the app starts with (OWN_DEF.moshi). */
 export const order = 72,
+	pic = "pencil",
+	scene = "plan",
 	timer = true,
 	title = "模試のタイマー",
 	head = "模試のタイマー｜時間割を自分で決めて練習",

@@ -1,12 +1,14 @@
 /* What the app is, for somebody who has never seen it. The pictures come from the app itself: node tools/pageshots.mjs */
 export const order = 10,
+	pic = "places",
+	scene = "home",
 	title = "Focusfamilyとは",
 	about = "Focusfamilyは、町を歩いて部屋に入り、席に座って、みんなと静かに勉強する中学生・高校生のためのアプリです。登録なし、カメラなし、マイクなし。いまは無料で使えます。",
 	lead = "町を歩いて、部屋の席に座って、みんなと静かに勉強するアプリです。ひとりだと続かない中学生・高校生のために作っています。";
 
 export const body = c => `
-<p><a class="btn main" href="../">町に入ってみる</a></p>
-${c.pic("town", "上から見た夜の町。噴水の広場を、建物と線路がかこんでいる", "町です。建物に入ると、勉強する部屋があります。服のお店もあります。")}
+<p><a class="btn main" href="../">${c.star}町に入ってみる</a></p>
+${c.pic("town", "上から見た町。噴水の広場を、建物と線路がかこんでいる", "町です。建物に入ると、勉強する部屋があります。服のお店もあります。", "", "town-night")}
 
 <h2>できること</h2>
 ${c.list([

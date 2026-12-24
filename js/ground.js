@@ -9,13 +9,15 @@ export const COLOURS = {
 	gC: "#7cc65e",
 	gE: "#5fb258",
 	/* flagstones: light, dark, between them */
-	sA: "#fff1d6",
-	sB: "#f6dfba",
-	sJ: "#dcbf98",
-	/* the square: stones, the two sides of the star */
-	qA: "#fff6e4",
-	qB: "#ffd9b0",
-	qC: "#ffc59a",
+	sA: "#fdeccb",
+	sB: "#f8e4bd",
+	sJ: "#dec195",
+	/* the square: light and darker stones, between them, the two sides of the star */
+	qA: "#fbe4bd",
+	qD: "#f7d9ae",
+	qJ: "#deb98c",
+	qB: "#ffe6b4",
+	qC: "#f79f78",
 	/* small flowers in the lawn */
 	flA: "#ffffff",
 	flB: "#ffd766",
@@ -27,14 +29,15 @@ uniform vec3 ${Object.keys(COLOURS).join()},uGreen;
 float gH(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float gN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(gH(i),gH(i+vec2(1,0)),f.x),mix(gH(i+vec2(0,1)),gH(i+vec2(1,1)),f.x),f.y);}
 float gMin(float a,float b,float k){float h=clamp(.5+.5*(b-a)/k,0.,1.);return mix(b,a,h)-k*h*(1.-h);}
-/* how far a place is from the nearest way (on it: below zero). Ways run into the ring road with a round corner */
+/* how far a place is from the nearest way (on it: below zero). Ways run into the ring road with a round corner and grow wider in front of the door */
 float gWay(vec2 p){
  float r=length(p),a=atan(p.x,p.y),k=floor(a*1.909859+.5),f=a-k*.523599,q=a-floor(a*.6366198+.5)*1.570796;
- float ring=abs(r-15.)-1.9,spoke=max(abs(r*sin(f))-1.25,max(r-uLen[int(mod(k,12.))],14.-r)),four=max(abs(r*sin(q))-1.6,max(r-14.,9.-r));
+ float L=uLen[int(mod(k,12.))],ring=abs(r-15.)-1.75,spoke=max(abs(r*sin(f))-1.15-.95*smoothstep(L-3.4,L-1.3,r),max(r-L,14.-r)),four=max(abs(r*sin(q))-1.6,max(r-14.,9.-r));
  return gMin(gMin(ring,spoke,1.6),min(four,r-10.9),.9);}
 #ifdef LITE
 vec3 gStones(vec2 q){return mix(sA,sB,.45);}
-vec3 gLawn(vec2 p){float n=gN(p*vec2(.20,.13)+3.),w=fwidth(n)+.01;return mix(gA,mix(gB,gC,step(n,.5)),smoothstep(.10-w,.10+w,abs(n-.5))*.8);}
+/* two layers, the second one turned: one alone would show the squares it is made of */
+vec3 gLawn(vec2 p){float n=gN(p*vec2(.20,.13)+3.)*.6+gN(vec2(p.x*.8-p.y*.6,p.x*.6+p.y*.8)*vec2(.31,.22)+9.)*.4,w=fwidth(n)+.01;return mix(gA,mix(gB,gC,step(n,.5)),smoothstep(.10-w,.10+w,abs(n-.5))*.8);}
 #else
 /* flagstones: the cell of the nearest of scattered points; from far away one calm colour */
 vec3 gStones(vec2 q){
@@ -61,11 +64,11 @@ vec3 gLawn(vec2 p){
 vec3 gSquare(vec2 p,float r){
  float a=atan(p.x,p.y),k=floor(a*1.2732395+.5),f=abs(a-k*.7853982),x=r*cos(f),y=r*sin(f);
  float row=floor(r/.72),n=max(6.,floor(6.2832*(row+.5)*.72/1.05)),u=a/6.2832*n+.5*mod(row,2.),far=1.-smoothstep(.3,.8,fwidth(r)/.72);
- vec3 c=mix(qA,sB,mix(.25,gH(vec2(floor(u),row))*.55,far));
+ vec3 c=mix(qA,qD,mix(.45,gH(vec2(floor(u),row))*.95,far));
  float st=y-((mod(k,2.)<.5?9.3:7.2)-x)*.235,ws=fwidth(st)+.01;
  c=mix(c,mix(qB,qC,step(0.,a-k*.7853982)*.75),(1.-smoothstep(-ws,ws,st))*smoothstep(3.6,3.7,r));
  vec2 g=vec2(abs(fract(u)-.5)*1.05,abs(fract(r/.72)-.5)*.72);float d=length(max(g-vec2(.425,.26),0.))-.078,wd=fwidth(r)*.9;
- c=mix(c,sJ,smoothstep(-wd,wd,d)*far*.55);
+ c=mix(c,qJ,smoothstep(-wd,wd,d)*far*.6);
  return mix(c,mix(qC,qB,step(.5,fract(a*7.6394373))),smoothstep(9.75,9.75+fwidth(r)*1.5,r)*.85);}
 float gOn=0.;
 vec3 gColour(vec2 p){
@@ -80,7 +83,7 @@ export function ground(THREE, lay, {radius = 150, lite = false, green = {value: 
 	/* how far each of the twelve ways goes: from the ring road to the door, by its angle (0 = south, one step = 30 degrees toward the east) */
 	const len = Array(12).fill(0);
 	for (const s of lay.slots)
-		len[Math.round(((Math.atan2(s.x, s.z) * 180) / Math.PI + 360) / 30) % 12] = Math.hypot(s.x, s.z) - s.front + 0.5;
+		len[Math.round(((Math.atan2(s.x, s.z) * 180) / Math.PI + 360) / 30) % 12] = Math.hypot(s.x, s.z) - s.front + 1.7;
 	len[0] = lay.gate[1] + 14;
 	const U = {uLen: {value: len}, uGreen: green};
 	for (const k in COLOURS) U[k] = {value: new THREE.Color(COLOURS[k])};

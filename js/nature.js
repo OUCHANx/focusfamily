@@ -1,8 +1,8 @@
-/* What is alive under the open sky: the seasons of a Japanese year, wind in the trees, the shade of clouds, the fountain, petals, leaves and snow in the air, butterflies,
+/* What is alive under the open sky: the seasons of a Japanese year, wind in the trees, the shade of clouds, petals, leaves and snow in the air, butterflies,
    birds, fireflies. Everything that moves is worked out on the graphics chip from one clock: a picture costs the processor one number. No file is loaded, and with less
    motion nothing moves.
      dayOf(date)                          {key, S, snow, air, much, wind, lights, pine}: what kind of day it is
-     nature(THREE, {day, bend, hq, reduced}) {alive(material, …), air(), butterflies(spots), birds(), fireflies(spots), smoke(spots), fairy(spots), fountain(…), step(seconds, place)} */
+     nature(THREE, {day, bend, hq, reduced}) {alive(material, …), air(), butterflies(spots), birds(), fireflies(spots), smoke(spots), fairy(spots), step(seconds, place)} */
 
 /* ---------- the year ----------
    world: colours of PALETTE (world.js), leaves of hedges and trees; ground: colours of COLOURS (ground.js); trees: [part of the round trees, their colour];
@@ -81,6 +81,11 @@ export const SEASONS = {
 		glow: 0
 	}
 };
+const SNOWED = {
+	world: {leaf1: "#5fae86", leaf2: "#84c296", leaf3: "#3b9482", blossom: "#ff7f8f"},
+	trees: [],
+	fly: 0
+};
 const YEAR = [
 	[1, 1, "winter"],
 	[2, 1, "plum"],
@@ -103,15 +108,16 @@ export function dayOf(d = new Date()) {
 		t = d.getDate(),
 		key = YEAR.findLast(([a, b]) => m > a || (m === a && t >= b))[2],
 		S = SEASONS[key],
-		/* snow falls on about one day of four in January and February and lies a day longer */
-		falls = x => x.getMonth() < 2 && dice(x, 1) < 0.24,
+		/* snow is something rare: it falls on about one day of twelve in January and February and lies a day longer */
+		falls = x => x.getMonth() < 2 && dice(x, 1) < 0.075,
 		now = falls(d),
 		yesterday = falls(new Date(d.getTime() - 864e5));
 	return {
 		key,
-		S,
+		/* under snow nothing blossoms: evergreens and round trees with white crowns */
+		S: now || yesterday ? {...S, ...SNOWED} : S,
 		snow: now ? 0.9 : yesterday ? 0.5 : 0,
-		air: now ? "snow" : S.air?.[0] || null,
+		air: now ? "snow" : yesterday ? null : S.air?.[0] || null,
 		much: now ? 1 : S.air ? S.air[1] * (0.6 + 0.4 * dice(d, 2)) : 0,
 		wind: 0.7 + 0.6 * dice(d, 3),
 		/* fairy lights from the 1st to the 25th of December, pine and bamboo at the doors in the first week of the year */
@@ -140,7 +146,7 @@ export function nature(THREE, {day = dayOf(), bend, hq = true, reduced = false} 
 			uT: {value: 0},
 			uWind: {value: reduced ? 0 : 0.055 * day.wind},
 			uSnow: {value: day.snow},
-			uSnowC: {value: new THREE.Color("#f6f9ff")},
+			uSnowC: {value: new THREE.Color("#fbfcff").multiplyScalar(1.07)},
 			uCloud: {value: 0.13},
 			uC: {value: new THREE.Vector3()},
 			uLight: {value: new THREE.Color("#ffffff")},
@@ -149,11 +155,13 @@ export function nature(THREE, {day = dayOf(), bend, hq = true, reduced = false} 
 		},
 		S = day.S;
 
-	/* one patch for a material of the files. o: {wind: [height where it begins, how many metres until all of it, strength], cloud, snow: how much of a flat place it covers, bare: name of a number in the shader, 1 = swept, water, haze: how much of the far hills goes into it} */
+	/* one patch for a material of the files. o: {wind: [height where it begins, how many metres until all of it, strength], cloud,
+	   snow: "cap" = soft heaps on what looks up, thicker high above the ground, "field" = the lawn itself; bare: name of a number in the shader, 1 = swept,
+	   haze: how much of the far hills goes into the sky} */
 	const alive = (m, o = {}) => {
 		if (!m || m.userData.alive) return m;
 		m.userData.alive = 1;
-		const key = `ff-nature${o.wind ? "w" + o.wind.join(",") : ""}${o.cloud ? "c" : ""}${o.snow ? "s" + o.snow + (o.bare || "") : ""}${o.water ? "a" : ""}${o.haze ? "h" + o.haze : ""}`,
+		const key = `ff-nature${o.wind ? "w" + o.wind.join(",") : ""}${o.cloud ? "c" : ""}${o.snow ? "s" + o.snow + (o.bare || "") : ""}${o.haze ? "h" + o.haze : ""}`,
 			prev = m.onBeforeCompile,
 			k0 = m.customProgramCacheKey();
 		m.customProgramCacheKey = () => k0 + "|" + key;
@@ -175,22 +183,27 @@ vFfCl=${o.cloud ? "smoothstep(.52,.78,ffN(ffW.xz*.035+uT*vec2(.02,.011))*.7+ffN(
 ${o.wind ? `transformed+=ffWind(ffW.xyz,smoothstep(${o.wind[0].toFixed(2)},${(o.wind[0] + o.wind[1]).toFixed(2)},ffW.y)*${o.wind[2].toFixed(2)})/vec3(length(modelMatrix[0].xyz),length(modelMatrix[1].xyz),length(modelMatrix[2].xyz));` : ""}`
 				);
 			sh.fragmentShader =
-				`uniform float uT,uSnow,uCloud;uniform vec3 uSnowC,uHaze;varying float vFfUp,vFfCl;varying vec3 vFfW;${o.snow || o.water ? NOISE : ""}\n` +
+				`uniform float uT,uSnow,uCloud;uniform vec3 uSnowC,uHaze;varying float vFfUp,vFfCl;varying vec3 vFfW;${o.snow || o.haze ? NOISE : ""}\n` +
 				/* after the material has found its colour, before the light falls on it */
 				sh.fragmentShader.replace(
 					"#include <normal_fragment_begin>",
 					`#include <normal_fragment_begin>
-${o.water ? `{vec2 q=vFfW.xz;float a=ffN(q*.8+uT*vec2(.16,.07)),b=ffN(q*1.15-uT*vec2(.09,.15)+7.),l=smoothstep(.07,.0,abs(a-b));
-diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.),l*.42);diffuseColor.rgb+=vec3(1.,.98,.9)*smoothstep(.93,1.,ffN(q*3.2+uT*vec2(.5,.3)))*.35;}` : ""}
 ${o.cloud ? "diffuseColor.rgb*=1.-vFfCl*uCloud;" : ""}
-${o.snow ? `{float cv=uSnow*${(+o.snow).toFixed(2)}${o.bare ? `*(1.-.8*${o.bare})` : ""},sn=ffN(vFfW.xz*.55+3.)*.65+ffN(vFfW.xz*1.7+vFfW.y)*.35,sf=smoothstep(.15,.7,length(fwidth(vFfW.xz)));
-diffuseColor.rgb=mix(diffuseColor.rgb,uSnowC,mix(smoothstep(.96-cv,1.02-cv,sn*.9+.05),cv,sf)*smoothstep(.40,.56,vFfUp+(ffN(vFfW.xz*1.3)-.5)*.3)*.96);}` : ""}`
+${o.haze ? `/* the hills behind the town in three soft tones */
+{float r=length(vFfW.xz);if(r>84.){float n=ffN(vFfW.xz*.07+vFfW.y*.05)*.7+ffN(vFfW.xz*.21)*.3,w=fwidth(n)+.01;diffuseColor.rgb*=1.+.13*smoothstep(.55-w,.55+w,n)-.12*smoothstep(.40+w,.40-w,n);}}` : ""}
+${o.snow === "field" ? `if(uSnow>0.){vec2 q=vFfW.xz;float n=ffN(q*.17+3.)*.65+ffN(q*.45+9.)*.35,cv=uSnow${o.bare ? `*(1.-.85*${o.bare})` : ""},w=fwidth(n)+.012,on=smoothstep(.98-cv-w,.98-cv+w,n*.80+.16);
+float b=ffN(q*vec2(.13,.09)+21.)*.7+ffN(q*vec2(.4,.3)+5.)*.3,v=fwidth(b)+.01;vec3 s=mix(uSnowC,uSnowC*vec3(.86,.92,1.),smoothstep(.54-v,.54+v,b)*.6);
+/* a little glitter near by */
+vec2 g=q*7.;float a=fwidth(g.x)+fwidth(g.y);if(a<1.)s+=step(.985,ffH(floor(g)))*(1.-smoothstep(.10,.22+a*.3,length(fract(g)-.5)))*(1.-smoothstep(.4,1.,a))*.5;
+diffuseColor.rgb=mix(diffuseColor.rgb,s,on);}` : ""}
+${o.snow === "cap" ? `if(uSnow>0.){float h=vFfW.y,f=vFfUp+(ffN(vFfW.xz*1.1+h*.4)-.5)*.34+.52*smoothstep(1.8,5.5,h)+1.2*(1.-smoothstep(.9,1.6,h))*smoothstep(46.,50.,length(vFfW.xz))${o.wind ? "" : "+.9*smoothstep(78.,84.,length(vFfW.xz))-.7*(1.-smoothstep(.10,.22,h))*(1.-smoothstep(44.,46.,length(vFfW.xz)))"}-mix(1.25,.80,uSnow),w=fwidth(f)*.7+.012,on=smoothstep(-w,w,f);
+diffuseColor.rgb=mix(diffuseColor.rgb*(1.-.22*smoothstep(-.10,0.,f)),mix(uSnowC*vec3(.80,.87,1.),uSnowC,smoothstep(.03,.05+w,f)),on);ffAo=mix(ffAo,1.,on*.7);}` : ""}`
 				).replace(
 					"#include <fog_fragment>",
-					/* the hills behind the town take the colour of the sky, however near the camera is: softer than what stands in front of them */
+					/* the hills behind the town take the colour of the sky, however near the camera is: softer than what stands in front of them, with mist at their foot */
 					`#include <fog_fragment>
 ${o.haze ? `#ifdef USE_FOG
-gl_FragColor.rgb=mix(gl_FragColor.rgb,uHaze,smoothstep(74.,122.,length(vFfW.xz))*${(+o.haze).toFixed(2)});
+{float r=length(vFfW.xz);gl_FragColor.rgb=mix(gl_FragColor.rgb,uHaze,min(.85,smoothstep(74.,122.,r)*${(+o.haze).toFixed(2)}+(1.-smoothstep(0.,6.5,vFfW.y))*smoothstep(78.,104.,r)*.5));}
 #endif` : ""}`
 				);
 		};
@@ -331,56 +344,6 @@ p+=(vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0])*position.x+vec3(vie
 		return add(g, m, "glow");
 	};
 
-	/* ---------- the fountain: drops that fly in a bow and rings where they land ----------
-	   jets [height where it begins, radius where it begins, radius where it lands, how many bows, how high] around x, z */
-	const fountain = (x, z, jets, level = 0.55) => {
-		const n = jets.reduce((s, j) => s + j[3] * (hq ? 12 : 7), 0),
-			g = quads(n, 3),
-			c = new Float32Array(n * 4),
-			e = new Float32Array(n);
-		const ball = new THREE.IcosahedronGeometry(1, 0);
-		g.index = ball.index;
-		g.attributes.position = ball.attributes.position;
-		g.attributes.uv = ball.attributes.uv;
-		let k = 0;
-		for (const [y, r0, r1, m, h] of jets)
-			for (let i = 0; i < m; i++)
-				for (let q = 0; q < (hq ? 12 : 7); q++, k++) {
-					c.set([y, r0, r1, (i / m) * Math.PI * 2], k * 4);
-					e[k] = h;
-					g.attributes.aS.array[k * 4] = q / (hq ? 12 : 7);
-				}
-		g.setAttribute("aP", new THREE.InstancedBufferAttribute(c, 4));
-		g.setAttribute("aH", new THREE.InstancedBufferAttribute(e, 1));
-		const L = level.toFixed(2),
-			m = own(
-				"ff-drop",
-				{},
-				`float u=fract(aS.x+uT*.62+aS.w*.02),r=mix(aP.y,aP.z,u),a=aP.w+(aS.y-.5)*.09;float y=mix(aP.x,${L},u*u)+aH*4.*u*(1.-u);p=vec3(${x.toFixed(2)}+cos(a)*r,y,${z.toFixed(2)}+sin(a)*r);
-float s=(.055+.05*aS.z)*smoothstep(0.,.06,u)*smoothstep(1.,.93,u);vN=.75+.25*normal.y;p+=position*s*vec3(1.,1.25,1.);`,
-				"c=vec4(mix(vec3(.62,.86,.98),vec3(1.),vN*vN),1.);"
-			);
-		m.vertexShader = m.vertexShader.replace("attribute vec4 aS;", "attribute vec4 aS;attribute vec4 aP;attribute float aH;");
-		g.attributes.normal = ball.attributes.normal;
-		const o = add(g, m, "drops"),
-			/* the rings: one flat quad for each bow */
-			q = jets.reduce((s, j) => s + j[3], 0),
-			rg = quads(q, 17),
-			rp = new Float32Array(q * 4);
-		k = 0;
-		for (const [, , r1, mm] of jets) for (let i = 0; i < mm; i++, k++) rp.set([x + Math.cos((i / mm) * Math.PI * 2) * r1, level + 0.015, z + Math.sin((i / mm) * Math.PI * 2) * r1, i / mm], k * 4);
-		rg.setAttribute("aP", new THREE.InstancedBufferAttribute(rp, 4));
-		const rm = own(
-			"ff-ring",
-			{},
-			"p=vec3(aP.x,aP.y,aP.z)+vec3(position.x,0.,position.y)*1.1;",
-			"float d=length(vU*2.-1.);float a=0.;for(int i=0;i<2;i++){float u=fract(uT*.55+vS.y+float(i)*.5);a+=smoothstep(.09,.0,abs(d-u*.95))*(1.-u);}if(a<.02)discard;c=vec4(vec3(1.),a*.75);",
-			{soft: true, uni: "uniform float uT;"}
-		);
-		rm.vertexShader = rm.vertexShader.replace("attribute vec4 aS;", "attribute vec4 aS;attribute vec4 aP;");
-		return [o, add(rg, rm, "rings")];
-	};
-
 	/* ---------- smoke and steam from chimneys: spots [x, y, z] ---------- */
 	const smoke = spots => {
 		if (!spots.length) return null;
@@ -433,6 +396,8 @@ float a=smoothstep(.34,.24,d);c=vec4(mix(k,vec3(1.),a*.55),max(a,pow(1.-d,2.2)*.
 		return o;
 	};
 
+	let begun = 0,
+		last = 0;
 	return {
 		U,
 		day,
@@ -443,10 +408,12 @@ float a=smoothstep(.34,.24,d);c=vec4(mix(k,vec3(1.),a*.55),max(a,pow(1.-d,2.2)*.
 		butterflies,
 		birds,
 		fireflies,
-		fountain,
 		/* once per picture: seconds, and the middle of what one looks at */
 		step(s, at) {
-			U.uT.value = reduced ? 3 : s % 3600;
+			/* large numbers make the movement jerky: after an hour the clock begins again, but only when the picture has stood still for a moment, so that nobody sees a jump */
+			if (s - begun > 3600 && s - last > 1) begun = s;
+			last = s;
+			U.uT.value = reduced ? 3 : s - begun;
 			if (at) U.uC.value.copy(at);
 		}
 	};

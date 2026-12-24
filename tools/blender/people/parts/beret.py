@@ -8,12 +8,23 @@ EDGE = hat_edge(front=0.215, back=0.085, side=0.060)
 
 
 def beret():
-    """A narrow band and a full round cloth above it that leans to the left, with a little stalk."""
-    n, d = EDGE
-    lean = rot(-9, 0, 9)
-    cloth_ = blend(egg((-0.022, 0.296, 0.050), (0.366, 0.122, 0.370), lean), grow(HATFORM, 0.014), k=0.04)
-    M = [dome(cloth_, EDGE, up=0.022, n=34, rows=11, smooth_n=0.012), dome(grow(HATFORM, 0.022), EDGE, up=-0.006, low=0.032, n=34, rows=1, zone=2, pat=1)]
-    M += [tube([(-0.040, 0.408, 0.056), (-0.044, 0.434, 0.060), (-0.034, 0.456, 0.062)], [0.012, 0.009, 0.011], 7, 2, segs=4)]
+    """A narrow band and one soft round cushion above it that hangs a little to the left and to the back, with a little stalk. The cushion is a turned form (rings, no melted shapes): no dents."""
+    n, d = np.array(EDGE[0]), EDGE[1]
+    band = dome(grow(HATFORM, 0.022), EDGE, up=-0.006, low=0.032, n=36, rows=1, zone=2, pat=1)
+    rim = dome(grow(HATFORM, 0.016), EDGE, up=0.020, low=0.004, n=36, rows=1)["p"][36:72]
+    q = rim.mean(0)
+    # way of the cloth from the band outwards, round the side, over the top: [width, height above the band]
+    way = np.array([(0.98, -0.004), (1.09, 0.012), (1.185, 0.052), (1.205, 0.100), (1.13, 0.150), (0.96, 0.189), (0.70, 0.215), (0.36, 0.229), (0.0, 0.233)])
+    C, _ = path([(w, h, 0) for w, h in way], 13)
+    G = []
+    for w, h, _ in C:
+        side = np.array([-0.050, 0, 0.034]) * smooth(0, 0.17, h)
+        p = q + (rim - q) * max(w, 0.004) + n * h + side
+        p[:, 1] += -0.030 * smooth(0.03, 0.12, h) * (-(rim - q)[:, 0] / 0.33) * min(w, 1)  # the left side sinks
+        G.append(p)
+    M = [outward(grid(G, 0, close=True), np.concatenate(G) - (q + n * 0.09)), band]
+    top_ = G[-1].mean(0)
+    M += [tube([top_ + (0, -0.010, 0), top_ + (-0.004, 0.018, 0.004), top_ + (0.007, 0.038, 0.006)], [0.013, 0.010, 0.012], 7, 2, segs=4)]
     return M
 
 

@@ -571,12 +571,15 @@ def limb(S, axis, rows, n=14, zone=0, pat=0, cap=(1, 36, 66), b=None, smooth_n=0
     P = C + D * r[:, None]
     k = len(cap) + len(rows)
     if end:
-        P = np.vstack([P, C[-n:] + D[-n:] * r[-n:, None] * end])
-        k += 1
+        # the edge turns inwards and the end is closed a little deeper inside: nobody looks through a cuff
+        P = np.vstack([P, C[-n:] + D[-n:] * r[-n:, None] * end, C[-n:] + D[-n:] * 1e-5 + [0, 0.014, 0]])
+        k += 2
     m = grid(P.reshape(k, n, 3), zone, close=True, own=pat / 15)
-    o = np.vstack([D, D[-n:] * 0.1 - [0, 1, 0]]) if end else D
+    o = np.vstack([D, D[-n:] * 0.1 - [0, 1, 0], D[-n:] * 0.1 - [0, 1, 0]]) if end else D
     m = outward(m, o)
     m["n"] = normals(S, P.astype(F), smooth_n).astype(float)
+    if end:
+        m["n"][-n:] = [0, -1, 0]
     if b is not None:
         m["c"][:, 2] = b(P, m["n"])
     return m

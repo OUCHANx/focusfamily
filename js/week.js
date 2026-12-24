@@ -139,7 +139,7 @@ export async function drawWeek(w, {css, catColor, subjects = true, style = "maru
 		const x = PAD + col * i + col / 2,
 			bh = d.min ? Math.max(12, (d.min / mx) * tall) : 0;
 		box(x - 38, top + tall - 6, 76, 6, 3, css("--line"));
-		if (bh) box(x - 38, top + tall - bh, 76, bh, 12, css("--lamp-deep"));
+		if (bh) box(x - 38, top + tall - bh, 76, bh, 12, css("--lamp2"));
 		font(42, 700);
 		text(String(d.min), x, top + tall - bh - 16, d.min ? ink : soft, "center");
 		font(44);

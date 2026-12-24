@@ -1,5 +1,7 @@
 /* The rules of the town in plain words. The numbers (3 reports, 7 days, 60 characters …) are those of supabase/schema8–11.sql: change both together. */
 export const order = 50,
+	pic = "check",
+	scene = "quest",
 	title = "利用のルール",
 	about = "Focusfamilyをみんなが安心して使うためのルール。チャットのきまり、通報とブロック、守らなかったときのこと。",
 	lead = "いっしょに勉強する人みんなが、安心して集中できるためのルールです。Focusfamilyを使う人は、このルールを守ってください。";

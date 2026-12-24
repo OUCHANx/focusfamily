@@ -1,31 +1,33 @@
 # Design system: tokens
 
-All tokens live in `:root` at the top of `index.html`. Use the token, never a raw value. If no token fits, add one here and in `:root` in the same PR.
+All tokens live in `:root` of `index.html`; the evening set in `:root[data-night]`, the colour sets in `:root[data-theme=…]`. Use the token, never a raw value. If no token fits, add one here and in `:root` in the same PR. The pages beside the app and `admin.html` get the same values from `tools/pages.mjs`.
 
 ## Colour
-| Token | Value | Use |
-|---|---|---|
-| `--bg` | #1d1530 | page and 3D sky base (plum night) |
-| `--card` | #281e3c | dialogs (`dialog.sheet`), page cards |
-| `--card2` | #33264d | raised element inside a card (input, row hover) |
-| `--panel` | rgba(30,22,47,.95) | floating panels over 3D (bcard, places, drawer, timer) |
-| `--chip` | rgba(24,18,40,.9) | chips, bottom bar, 3D name tags |
-| `--line` | rgba(244,236,255,.1) | dividers and control borders on dark |
-| `--ink` | #f4ecff | main text (15.6:1 on --bg) |
-| `--soft` | #b8acc9 | secondary text (8.0:1 on --bg); never under 12px |
-| `--lamp` | #ff9a4a | the one primary action, selection |
-| `--on-lamp` | #2a1608 | text on --lamp (8.3:1) |
-| `--lamp-deep` | #d9730d | pressed --lamp |
-| `--lamp2` | #ffc46b | meters, progress, slider |
-| `--wax` | #ffe2a8 | highlighted numbers (wallet, minutes) |
-| `--gold` | #f2c14e | premium only |
-| `--green` | #7fd28f | open, break, success |
-| `--stamp` | #b8402c | the ink of the stamp for a reached goal (reward card, calendar, sheet 今日の目標), nothing else |
-| `--purple` | #b48cff | solo seats |
-| `--pink` | #ff8fb0 | cosmetics only |
-| `--danger` | #ff8a8a | destructive text (remove, block, delete) — 6.6:1 on --card |
+| Token | Day | Evening | Use |
+|---|---|---|---|
+| `--bg` | #e6f0ff | #141b45 | the page |
+| `--card`, `--panel`, `--chip` | #fff | #263069 | cards, sheets, chips |
+| `--card2` | #eef4ff | #313d7e | what lies inside a card: fields, hover, quotes |
+| `--line` | #d8e3f7 | #3a4689 | dividers |
+| `--edge` / `--ledge` | #cfdcf5 / #b9caee | #4c59a6 / #111843 | rim of cards and buttons / the solid ledge under them |
+| `--ink` / `--soft` | #26305f / #545f8d | #fff / #c5cdf3 | text / second text |
+| `--lamp`, `--shine`, `--on-lamp` | #1c6fe0, #fff | the same | the one main button and a switch that is on (the name is old, the colour is blue) |
+| `--lamp-deep` / `--lamp-ledge` | #1559bd / #114fae | #1559bd / #0f3f8c | pressed / its ledge |
+| `--lamp2`, `--wax` | #1a66cf | #93cbff | bars of progress and focus ring / links and numbers that matter |
+| `--pick`, `--pick-edge`, `--pick-ink` | #dbe8ff, #1c6fe0, #134fa8 | #35509f, #8fc6ff, #fff | what is chosen: tab, chip, row |
+| `--sun`, `--sun-ledge`, `--on-sun`, `--deco` | #ffc93c, #dd9a12, #4a3200 | the same, `--deco` #ffd257 | joy: star, あかり, dots; words on it only in `--on-sun` |
+| `--mint`, `--mint-ink`, `--mint-edge`, `--mint-ledge` | #cdf3e4, #0b5540 … | #1f6a62, #d6fff0 … | break, done, friendly second button |
+| `--tile-sky` `-sun` `-mint` `-coral` `-rose` `-lilac` | pale | deep, one family of indigo, violet and teal: no brown, no olive on the navy cards | soft squares behind icons |
+| `--green` `--purple` `--pink` `--gold` | #0f7555 #6547c9 #c42e6d #8a5a00 | light tones | words: open / solo card / cosmetics / closed by `PAY` |
+| `--st-focus`, `--st-on`, `--off` | #ff7f5f, #3cbf8f, #8c98bd | – | dots of a person, always with words |
+| `--danger` / `--red`, `--red-ledge` | #c92a45 / #cf3249 | #ffb7c2 / #cf3249 | red words / the last question before deleting |
+| `--stamp` | #c62828 | #ff938a | only the stamp of a reached goal |
+| `--cal1`…`--cal4`, `--track` | #d3e4ff … #6ea8fb | #38488f … #a9ceff | calendar and the empty part of bars |
+| `--sc-…` | 50 colours | 50 colours | only the drawn world (`js/scene.js`): sky, land, roofs, windows |
+| `--fv-…`, `--ck-…` | – | – | the plate of a running session and the colours of the clock figures |
+| `--shade` | 38,48,95 | 4,6,22 | the colour of every soft shadow, as numbers for `rgba()` |
 
-3D colours come from `PAL` (about 40 colours, `K` in `js/paint.js`) via `snapC()`. UI colours never appear in the 3D world except as state colours (the chair you picked, the solo card).
+Contrast: `--ink` and `--soft` hold 4.5:1 on `--bg`, `--card` and `--card2` in every set. 3D colours come from `PAL` (`K` in `js/paint.js`) and the palette of `js/world.js`; UI colours appear in the 3D world only as state colours.
 
 ## Type
 | Token | px | Use |
@@ -39,10 +41,10 @@ All tokens live in `:root` at the top of `index.html`. Use the token, never a ra
 | `--fs-title` | 22, from 1024px 26 | page titles |
 | `--fs-6` | 26 | second key numbers |
 | `--fs-7` / `--fs-8` | 36 / 44 | key numbers / reward |
-| `--fs-clock` | clamp(72px, 6.4vw, 96px) | the time of a running session; `--fs-clock-s` clamp(62px, 20vw, 80px) up to 599px wide or lower than 500px, `--fs-clock-h` clamp(52px, 16vw, 72px) on phones when it shows hours |
+| `--fs-clock` | clamp(72px, 6.4vw, 96px) | the time of a running session; `--fs-clock-s` clamp(62px, 17vw, 72px) up to 599px wide or lower than 500px, `--fs-clock-h` clamp(52px, 16vw, 72px) on phones when it shows hours |
 | `--fs-bar` | 13, from 1024px 14 | labels of the bottom bar |
 
-Bar sizes: `--bar-b` 56 / 72 (button), `--bar-go` 68 / 84 (middle button), `--bar-gap` 90 / 112 (where sheets end above it), `--dock-w` 372 (friends column on a PC).
+Bar sizes: `--bar-b` 56 / 72 (button), `--bar-go` 68 / 84 (its middle column), `--ball` 60 / 76 (the round button; 48 on a low screen), `--bar-gap` 90 / 112 (where sheets end above it), `--dock-w` 372 (friends column on a PC).
 
 The sizes stand in rem (16px = 1rem) and follow the setting of the browser up to 20px. The table of roles, the reasons and the build of the files: `typography.md`.
 
@@ -58,16 +60,17 @@ The sizes stand in rem (16px = 1rem) and follow the setting of the browser up to
 - Floating panels sit `--space-3` (12px) from the screen edge, `--space-2` on phones.
 
 ## Radius
-`--r-s` 8 (inputs, small buttons) · `--r-m` 14 (buttons, rows, bar buttons) · `--r-l` 22 (panels, sheets, cards) · `--r-pill` 999 (chips, tags, segmented filters only). Inner radius = outer radius − padding (nested radii).
+`--r-s` 8 (small tags, head of a table) · `--r-m` 16 (buttons, rows, fields, bar buttons) · `--r-l` 24 (cards, sheets) · `--r-pill` 999 (tags, dots, counts, the round button). Inner radius = outer radius − padding.
 
-## Elevation (shadows are neutral, two-part)
+## Elevation: a solid ledge and one soft shade
 | Token | Value | Use |
 |---|---|---|
-| `--sh-1` | 0 1px 2px rgba(0,0,0,.3), 0 2px 8px rgba(0,0,0,.25) | chips, small floating controls |
-| `--sh-2` | 0 2px 4px rgba(0,0,0,.3), 0 10px 30px rgba(0,0,0,.35) | bottom bar, timer, toasts |
-| `--sh-3` | 0 4px 8px rgba(0,0,0,.3), 0 14px 40px rgba(0,0,0,.45) | building card, places panel |
-| `--sh-4` | 0 8px 16px rgba(0,0,0,.35), 0 24px 60px rgba(0,0,0,.55) | dialogs, reward card |
-Glow (`0 0 Npx` coloured) only on things that are lights: lights in the 3D world, the reward glow, the "you" tag.
+| `--sh-1` | 0 3px 0 `--ledge`, 0 6px 14px 14 % | cards, chips |
+| `--sh-2` | 0 4px 0 `--ledge`, 0 10px 24px 20 % | bottom bar, messages |
+| `--sh-3` | 0 5px 0 `--ledge`, 0 16px 38px 26 % | sheets, card of a house |
+| `--sh-4` | 0 6px 0 `--ledge`, 0 26px 60px 36 % | dialogs, reward card |
+
+The soft part is `rgba(var(--shade), …)`. A coloured glow only on lights in the 3D world and at a reward (`--rw-glow`).
 
 ## Layers (z-index)
 | Token | Value | What |
@@ -85,15 +88,16 @@ Native `<dialog>` uses the top layer and needs no z-index.
 
 ## Sizes
 - Tap target: `--hit` 44px on touch (`pointer:coarse` or ≤768px), 32px minimum on desktop (WCAG 2.5.8 needs 24).
-- Focus block: `--fv-ink` #fff8ea and `--fv-soft` #eaddc8 on `--fv-shade` (night 76%), at least 4.5:1 even over a white picture; track of the thin line `--fv-line`.
-- Dark screen while focusing: `--dark` (80%) over the last picture, text `--sleep-ink` #a99db6 on it (4.5:1 even over a white picture); black with もっと暗く.
+- Focus plate: `--fv-ink` #fff and `--fv-soft` #dbe5ff on `--fv-plate` (navy 88 %), at least 4.5:1 even over a white picture; track of the ring `--fv-line`; break `--fv-rest`, pause `--fv-halt`.
+- Dark screen while focusing: `--dark` (80%) over the last picture, text `--sleep-ink` #a9b3dd on it (4.5:1 even over a white picture); black with もっと暗く.
 - Large buttons (action row of the timer sheet): `--hit-l` 52px.
-- Phone sheets: widest `--sheet-w` 440px; they stop below the chips at the top: `--top-row` 56px (one row, landscape), `--top-rows` 84px (two rows, portrait), plus `--coach-h` 72px while the first-visit card shows.
-- Bottom bar: `--bar-h` 68px (button 56 + padding) + `env(safe-area-inset-bottom)`; panels end at `--bar-gap` 86px above the bottom.
-- Top chips on phones: the second line (points, no connection) starts at `--row2` 50px, 66px under 375 px width.
+- Phone sheets: widest `--sheet-w` 440px; they stop below the chips at the top: `--top-row` 56px (one row, landscape), `--top-rows` 84px (two rows, portrait).
+- Heads: `--head-h` 104px, from 900px wide 132px (the landscape of a page or a tall sheet).
+- Sheets end at `--bar-gap` above the bottom; the bar itself adds `env(safe-area-inset-bottom)`.
+- Top chips on phones: the second line (points, no connection) starts at `--row2` 54px.
 - `--code-paper` #fff is only the paper of the camera code; a camera needs the full contrast.
-- Icons: 16 (inline with text), 20 (chips), 24 (bar and tools). 2px round stroke.
-- Buttons: small 36 (desktop only), default 44, big 52.
+- Icons: `--pic-s` 20 (in words and buttons), `--pic-m` 30 (rows, heads, bar), `--pic-l` 46 (cards).
+- Buttons: 40 with a mouse, 44 on touch, 52 for the large one.
 - Containers: sheet ≤ 640px; floating panel ≤ 360–400px; text pages ≤ 1100px; reading text ≤ 40 Japanese characters per line.
 
 ## Breakpoints

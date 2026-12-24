@@ -47,4 +47,4 @@ def band_(ring_, r0, N, D, n):
 
 
 if __name__ == "__main__":
-    save_hat("hat_crown", crown(), EDGE, size=SIZE)
+    save_hat("hat_crown", crown(), EDGE, size=SIZE, far=None)

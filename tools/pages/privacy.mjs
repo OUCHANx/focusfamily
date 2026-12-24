@@ -1,6 +1,8 @@
 /* What is kept, where, how long and who sees it. Read from the code and supabase/schema*.sql on 2026-12-23; the list behind every sentence is in the notes of the pages track.
    Whoever changes a table, a retention time or what other people see changes this page in the same commit (and site.config.json "updated"). */
 export const order = 40,
+	pic = "lock",
+	scene = "settings",
 	title = "プライバシー",
 	about = "Focusfamilyが、どんなデータを、どこに、いつまで残すか。だれに見えるか。消したいときはどうするか。",
 	lead = "Focusfamilyが、どんなデータを、なんのために、どこに残すかを書いたページです。";

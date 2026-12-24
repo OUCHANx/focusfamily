@@ -26,7 +26,7 @@ New in December 2026. Everybody is made of parts that can be combined freely; ev
 `Crowd`: `begin()`, `add(look, matrix, pose, {mood, near, seen, hold})` for each person, `end()`. Nobody is kept from one picture to the next.
 
 - **Near** (a metre has more than about 82 pixels): every kind of part is one draw call for all who wear it.
-- **Far**: a whole dressed person is one shape of about 1,500 triangles (`far_<part>` side by side), one draw call for every outfit; the joints of each person travel in a small picture (`uBones`). Shadows always come from these shapes.
+- **Far**: a whole dressed person is one shape of about 1,700 triangles (2,100 at most) (`far_<part>` side by side), one draw call for every outfit; the joints of each person travel in a small picture (`uBones`). Shadows always come from these shapes.
 - 100 people with all details: about 60 draw calls and 1.3 million triangles; as they are drawn in the library, far ones simpler: 458,000 (`node tools/perf.mjs full`).
 
 ## Spaces (metres, y up, the face looks to -z, +x is the RIGHT hand of the person)
@@ -41,7 +41,7 @@ The measures are written by `tools/blender/people/common/base.py` into the extra
 | `limb`, shoe | on the ground under the ankle | `shoe_x` |
 | own | as they are | `desk_book` (lies on a table: middle at its place), `seat_footrest` (origin on the floor under the person, like a chair) |
 
-Extras of other parts: `ff_space` · hair `ff_fringe` (outlines for the shade on the forehead), `ff_clip` [place, direction] for pins, `ff_tail` how far tails go down under a hat · hat `ff_hat` [slope x, slope z, height, size] · `ff_pin` sits at the clip place · `ff_tie` goes down with the tails · `ff_grip` [x, y, z, turns] in the hand · `ff_level` [x, y, z, turns] in the hand, but upright like the person · `ff_pen` a pen · `ff_bare` a leg with skin · `ff_arm` other sleeve of a top · `ff_clear` 0–1 see-through. `gltfpack -ke` keeps them.
+Extras of other parts: `ff_space` · hair `ff_fringe` (outlines for the shade on the forehead), `ff_clip` [place, direction] for pins, `ff_tail` how far tails go down under a hat · hat `ff_hat` [slope x, slope z, height, size] · `ff_pin` sits at the clip place · `ff_tie` goes down with the tails · `ff_grip` [x, y, z, turns] in the hand · `ff_level` [x, y, z, turns] in the hand, but upright like the person · `ff_pen` a pen · `ff_bare` a leg with skin · `ff_arm` other sleeve of a top · `ff_with` the bib that comes with trousers, `ff_over` a top that closes over it · `ff_clear` 0–1 see-through. `gltfpack -ke` keeps them.
 
 Middle of the head when sitting 1.27, the same for every height: `tall` counts only while somebody stands. Standing with `tall` 1: hair 1.50, sprout 1.55, bun 1.57.
 
@@ -73,11 +73,12 @@ Angles in radians, places in metres in the space of the person. Sideways values 
 
 - Standing: `stand` arms [.04, 0, .18, .24, .1], legs [0, -.12, .01, 0] · `easy pockets onepocket hip straps hold peace`
 - Sitting: `seat` (hands on the knees: [±.09, .60, -.16]), `write` (body .075 forward, torso -.18, head -.17; pen hand [.098, .806, -.505], other hand flat [-.128, .797, -.52]), `listen` (hands [±.09, .797, -.44]). `SITTING` legs [1.5, -.05, .06, -1.5, 1.08]. The table's near edge lies at z -.37, its middle at -.62, the book at [-.01, .77, -.565].
-- `walk(ph, speed)`: ph runs 2π for two steps = .72 m, so `ph = way * 2π / .72`; thigh ±.52, knee to -.95, arm ±.55, up and down .012 · `wave(t, "L" | "R")`: seconds; arm [0, .3, 1.9 ± .16, .5 ∓ .22, -1.57]
+- `walk(ph, speed)`: ph runs 2π for two steps = .72 m, so `ph = way * 2π / .72`; thigh ±.52, knee to -.95, arm ±.55 and .27 away from the body (else a hand goes through wide hems), up and down .012 · `wave(t, "L" | "R")`: seconds; arm [0, .3, 1.9 ± .16, .5 ∓ .22, -1.57]
+- Somebody who stands and waits: `restOf(id, wears(look, parts))` gives the name of their pose (weight on one leg, hands in the pockets or behind the back, a hand on the hip or the strap; a book stays in the arm). The same id always stands the same way; `makeAvatar(..., {id})` uses it.
 - `{base: "write", head: [0, .5, 0]}` changes one thing of a pose. From one pose to the other: `blend(a, b, 0…1)` in js/chibi.js (hands change half-way).
-- A skirt gets its second form for sitting from `onSeat` (js/people/body.js, made once per part, when first needed).
-
+- On a chair a skirt or a long coat gets its second form from `onSeat`, hair that reaches the back of the chair from `hangs` (js/people/body.js, made once per part, when first needed).
+- A hood and a helmet hold tails and their ties inside (`HIDDEN` in js/people/look.js); under every other hat they slide down (`ff_tail`).
 
 ## Checks
 
-`sh tools/char-gate.sh` (triangles, holes, scalp, eyes, hair under hats, measures of the body against `docs/character/model-sheet.json`) · `node tools/charlab.mjs` (pictures without the app) · `node tools/chairtest.mjs` (soles and hands at a desk in the app) · `node tools/folktest.mjs` (the town) · `node tools/skinshots.mjs` (new pictures for the closet and the first choice after a change of parts or colours).
+`sh tools/char-gate.sh` (triangles, holes, scalp, eyes, hair under hats, measures of the body against `docs/character/model-sheet.json`) · `node tools/charlab.mjs` (pictures without the app; `view=grid` puts one person into each cell, with the cameras of a seat) · `node tools/chairtest.mjs` (soles and hands at a desk in the app) · `node tools/folktest.mjs` (the town) · `node tools/skinshots.mjs` (new pictures for the closet and the first choice after a change of parts or colours).

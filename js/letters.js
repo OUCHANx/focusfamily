@@ -4,7 +4,7 @@
 import * as UI from "./parts.js";
 import {icon} from "./icons.js";
 
-/* key, name, what it is like; t, s: whose files stand for sentences and for titles ("" = FF Maru) */
+/* key, name, what it is like; t, s: whose files stand for sentences and for titles ("" = FF Maru); 1 = its own kana stand before those */
 export const LOOKS = [
 	["maru", "まるもじ", "いつもの文字", "", ""],
 	["ud", "よみやすい", "まちがえにくい形", "ud", "ud"],
@@ -12,6 +12,8 @@ export const LOOKS = [
 	["mirai", "みらい", "細長くて近未来", "mirai", "mirai"],
 	["yume", "ゆめみるまる", "ふんわり丸い", "yume", "yume"],
 	["maruji", "まるまる文字", "題だけ丸文字", "yume", "maruji"],
+	["moko", "もこもこ", "ぷっくり丸文字", "yume", "pop", 1],
+	["hoso", "ほそペン", "韓国風の細い手書き", "hoso", "hoso"],
 	["pen", "さらさらペン", "友だちのノート", "pen", "pen"],
 	["note", "教科書", "ていねいな手書き", "note", "note"],
 	["waku", "わくわく", "すき間がかわいい", "waku", "waku"],
@@ -20,17 +22,17 @@ export const LOOKS = [
 	["dot", "ゲーム", "ドットの文字", "dot", "dot"]
 ];
 export const FIGS = [
-	["まるい数字", ["maru", "文字とおなじ"], ["sarasara", "さらさら"], ["odango", "おだんご"], ["manmaru", "まんまる"], ["koguma", "こぐま"], ["puku", "ぷくぷく"], ["tsuki", "まる月"], ["neon", "ネオン管"], ["sakura", "さくらんぼ"], ["bagel", "ベーグル"]],
-	["手で書いた数字", ["oekaki", "おえかき"], ["marupen", "まるペン"], ["enpitsu", "えんぴつ"], ["fude", "ふでばこ"], ["memo", "メモ"]],
-	["おとなっぽい数字", ["furuhon", "古書店"], ["bungaku", "文学館"], ["gin", "銀の時計"], ["bara", "白ばら"], ["eiga", "映画館"], ["kissa", "レトロ喫茶"]],
-	["かっこいい数字", ["eki", "駅のホーム"], ["michi", "道しるべ"], ["uchu", "宇宙船"], ["seimitsu", "せいみつ"], ["digi", "デジタル"], ["dot", "ドット"], ["keiji", "電光けいじ板"], ["geki", "ゲーム機"]]
+	["まるい数字", ["maru", "文字とおなじ"], ["sarasara", "さらさら"], ["odango", "おだんご"], ["koguma", "こぐま"], ["neon", "ネオン管"], ["sakura", "さくらんぼ"], ["bagel", "ベーグル"]],
+	["手で書いた数字", ["oekaki", "おえかき"], ["fude", "ふでばこ"], ["memo", "メモ"]],
+	["おとなっぽい数字", ["furuhon", "古書店"], ["gin", "銀の時計"], ["eiga", "映画館"], ["kissa", "レトロ喫茶"]],
+	["かっこいい数字", ["eki", "駅のホーム"], ["uchu", "宇宙船"], ["seimitsu", "せいみつ"], ["digi", "デジタル"], ["dot", "ドット"], ["keiji", "電光けいじ板"], ["geki", "ゲーム機"]]
 ];
-const DOTS = [["", "そのまま"], ["heart", "ハート"], ["star", "星"], ["flower", "花"]],
+const DOTS = [["", "そのまま"], ["heart", "ハート"], ["star", "星"], ["flower", "花"], ["one", "まるひとつ"]],
 	INKS = [["", "そのまま"], ["sakura", "さくら"], ["mint", "ミント"], ["lavender", "ラベンダー"], ["lemon", "レモン"], ["sora", "そら"]],
 	SAMPLE = "星空の下で、英単語を30個。",
 	AT = "assets/fonts/",
 	KEYS = {let: ["let"], fig: ["fig", "figd", "figc"]},
-	files = ([key, , , t, s]) => (key === "maru" ? [] : [`${AT}look/${key}.css`, ...[[t, "t"], [s, "s"]].filter(x => x[0]).flatMap(([k, w]) => ["a", "b"].map(p => `${AT}look/${k}-${w}-${p}.woff2`))]);
+	files = ([key, , , t, s, kana]) => (key === "maru" ? [] : [`${AT}look/${key}.css`, ...(kana ? ["t", "s"].map(w => `${AT}look/${key}-${w}-k.woff2`) : []), ...[[t, "t"], [s, "s"]].filter(x => x[0]).flatMap(([k, w]) => ["a", "b"].map(p => `${AT}look/${k}-${w}-${p}.woff2`))]);
 
 /* the styles come with the sheet: nobody needs them before */
 const CSS = `
@@ -70,10 +72,15 @@ ${["sakura", "mint", "lavender", "lemon", "sora"].map(k => `#letters .lt-ink[dat
 @media(max-width:359.98px),(max-height:719.98px){#letters .lt-txt p{display:none}#letters .lt-clk{min-height:72px}}
 @media(max-height:499.98px){#letters[open]{display:block;overflow-y:auto}#letters .lt-roll{overflow:visible}}
 `;
-let box, app, tab, at = 0;
+let box, app, tab;
+/* for each key: the number of the last tap, and what stood there before the taps whose letters are still on their way */
+const at = {},
+	held = {};
+/* whose sample stands on the tile: a look with kana of its own has its own, the others may borrow */
+const tryOf = ([key, name, say, t, s, kana]) => (kana ? [key, name, say, key, key] : [key, name, say, t, s]);
 /* the samples of the tiles: a few signs of each look (3 kB), only asked for when the sheet is opened */
 function samples() {
-	for (const [, , , t, s] of LOOKS)
+	for (const [, , , t, s] of LOOKS.map(tryOf))
 		for (const [k, w] of [[t, "t"], [s, "s"]]) {
 			const name = `FF ${k} ${w} try`;
 			if (!k || samples[name]) continue;
@@ -102,7 +109,7 @@ function draw() {
 	list.setAttribute("aria-label", tab === "let" ? "文字" : "時計の数字");
 	list.innerHTML =
 		tab === "let"
-			? `<div class="lt-g">${LOOKS.map(x => lookTile(x, n.let)).join("")}</div>`
+			? `<div class="lt-g">${LOOKS.map(x => lookTile(tryOf(x), n.let)).join("")}</div>`
 			: pick(DOTS, n.dot, "まんなかの点", "figd") + pick(INKS, n.ink, "色", "figc") + FIGS.map(([head, ...x]) => `<h3>${head}</h3><div class="lt-g lt-n">${x.map(f => figTile(f, n.fig, n.dot)).join("")}</div>`).join("");
 	box.querySelector(".lt-back").disabled = KEYS[tab].every(k => P[k] == null);
 }
@@ -112,8 +119,8 @@ const up = () => (box.querySelector(".lt-roll").scrollTop = box.scrollTop = 0),
 /* put on at once. Without a connection letters that are not on this device cannot come: then everything stays as it was, and the student is told */
 async function put(k, v) {
 	const {P, saveP, Letters} = app,
-		was = P[k],
-		n = ++at;
+		was = k in held ? held[k] : (held[k] = P[k]),
+		n = (at[k] = (at[k] || 0) + 1);
 	if (v === null || (v === "" && k !== "let" && k !== "fig")) delete P[k];
 	else P[k] = v;
 	Letters.set(P);
@@ -121,10 +128,11 @@ async function put(k, v) {
 	draw();
 	if (keep) box.querySelector(`[data-${k}="${v}"]`)?.focus({preventScroll: true});
 	const now = Letters.now(P),
-		wait = setTimeout(() => n === at && say("文字を読みこんでいます…"), 400),
+		wait = setTimeout(() => n === at[k] && say("文字を読みこんでいます…"), 400),
 		ok = await Letters.here(P, k);
 	clearTimeout(wait);
-	if (n !== at) return;
+	if (n !== at[k]) return;
+	delete held[k];
 	if (!ok) {
 		if (was == null) delete P[k];
 		else P[k] = was;
@@ -161,8 +169,11 @@ export function open(x, first = "let") {
 				return up();
 			}
 			if (b.classList.contains("lt-back")) {
-				at++;
-				for (const k of KEYS[tab]) delete app.P[k];
+				for (const k of KEYS[tab]) {
+					at[k] = (at[k] || 0) + 1;
+					delete held[k];
+					delete app.P[k];
+				}
 				app.Letters.set(app.P);
 				app.saveP();
 				app.after?.();

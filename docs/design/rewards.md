@@ -3,7 +3,7 @@
 What a student gets, when, and why. The rules stand in `js/day.js`, `js/journey.js` and `js/quests.js` (no screen, no storage: it is handed the records and answers), the screen in `index.html` (`const Day`, `today's goal on the screen`). `node tools/daytest.mjs` checks both. Change the numbers here and there in the same commit.
 
 ## The three rules behind it
-1. **It is fine to stop.** Every day has an end that can be reached. When the goal is reached the app says so and does not ask for more: from that card on the quiet answer is the orange one, no next station is named, and the break ends with ここまでにしますか？.
+1. **It is fine to stop.** Every day has an end that can be reached. When the goal is reached the app says so and does not ask for more: from that card on the quiet answer is the blue one, no next station is named, and the break ends with ここまでにしますか？.
 2. **Nothing is taken away.** No counter jumps back to 0, no list of what was missed, no points lost, no word like 途切れた or 失敗. The best record is always shown.
 3. **While a session runs there is nothing but the time.** No ring, no tasks, no points.
 

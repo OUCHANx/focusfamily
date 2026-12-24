@@ -7,7 +7,7 @@ EYE = (0.133, -0.088)
 
 def before(x, y, off):
     """A place in front of the face: the plane of the glasses, a little bent round the head, never nearer than `off` to the skin."""
-    z = -0.352 + 0.42 * x * x
+    z = -0.352 + 1.15 * x * x
     p = np.array([x, y, z])
     s = float(SK.f(p[None].astype(F))[0])
     if s < off:
@@ -59,7 +59,7 @@ def shine(c, a, b, w, off=0.018):
 
 
 def round_():
-    R = 0.106
+    R = 0.102
     M = []
     for q in (1, -1):
         c = np.array([EYE[0] * q, EYE[1]])

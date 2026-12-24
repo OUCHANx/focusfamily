@@ -31,21 +31,35 @@ const range = (a, b) => [...Array(b - a + 1)].map((_, i) => a + i),
 			if (m[1] === weight) for (const r of m[2].split(",")) for (const [a, b] of [r.trim().slice(2).split("-")]) range(parseInt(a, 16), parseInt(b || a, 16)).forEach(c => got.add(c));
 		return KANA.filter(c => !got.has(c)).map(c => String.fromCodePoint(c)).join("");
 	};
-/* known: the titles of みらい have no ゔ and no 〜, these two come from FF Maru */
-const LACK = {mirai: "ゔ〜"};
 for (const [key, name] of LOOKS.slice(1)) {
 	const css = read(`look/${key}.css`),
 		gone = [...css.matchAll(/url\(([^)]*)\)/g)].map(m => m[1]).filter(f => !fs.existsSync(path.join(F, "look", f)));
 	ok(`${name}: its files are there`, gone, []);
 	/* what a pixel or a brush does not have comes from FF Maru; kana, figures and marks may not be mixed */
-	ok(`${name}: every kana, figure and mark, in sentences and in titles`, ["1 600", "601 1000"].map(w => covers(css, w)), ["", LACK[key] || ""]);
+	ok(`${name}: every kana, figure and mark, in sentences and in titles`, ["1 600", "601 1000"].map(w => covers(css, w)), ["", ""]);
 }
 const py = fs.readFileSync(path.join(ROOT, "tools/letters.py"), "utf8"),
-	built = x => [...py.slice(py.indexOf(`\n${x} = {`), py.indexOf("\n}", py.indexOf(`\n${x} = {`))).matchAll(/"([a-z]+)": \("([^"]+)"/g)].map(m => m[1] + " " + m[2]).sort();
+	built = x => [...py.slice(py.indexOf(`\n${x} = {`), py.indexOf("\n}", py.indexOf(`\n${x} = {`))).matchAll(/"(?!kana")([a-z]+)": \("([^"]+)"/g)].map(m => m[1] + " " + m[2]).sort();
 ok("the sheet and tools/letters.py know the same looks", LOOKS.slice(1).map(x => x[0] + " " + x[1]).sort(), built("LOOKS"));
 ok("…and the same clock faces", FACES.slice(1).map(x => x[0] + " " + x[1]).sort(), built("CLOCKS"));
 ok("every clock face has its file", FACES.slice(1).filter(([k]) => !fs.existsSync(path.join(F, "clock", k + ".woff2"))), []);
-ok("the samples of the sheet are there", LOOKS.flatMap(([, , , t, s]) => [t && `${t}-t-try`, s && `${s}-s-try`]).filter(f => f && !fs.existsSync(path.join(F, "look", f + ".woff2"))), []);
+/* clock figures that were taken out: who had chosen them gets a set that is there */
+{
+	const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8"),
+		gone = [...html.slice(html.indexOf("\tgone: {"), html.indexOf("}", html.indexOf("\tgone: {"))).matchAll(/([a-z]+): "([a-z]+)"/g)].map(m => m.slice(1));
+	ok("figures that were taken out lead to others that are there", [gone.length > 0, gone.filter(([a, b]) => FACES.some(f => f[0] === a) || !FACES.some(f => f[0] === b))], [true, []]);
+	/* the law: every file is in the list of makers, every maker has his line in the licence text */
+	const list = read("README.md"),
+		law = read("OFL-letters.txt"),
+		files = ["look", "clock", "sign"].flatMap(d => fs.readdirSync(path.join(F, d)).filter(f => f.endsWith(".woff2") && !f.startsWith("colon-")).map(f => `${d}/${f.split(/[-.]/)[0]}`));
+	ok("every file of letters is in the list of makers", [...new Set(files)].filter(f => !list.includes("`" + f + "`")), []);
+	ok("every maker of the list has his line in the licence text", [...list.matchAll(/^\| ([^|]+) \| [^|]+ \| `@?[^`]+@[\d.]+`/gm)].map(m => m[1]).filter(n => !law.includes(`\n${n}: `)), []);
+	/* a sign that only one weight has would stand too strong between thin ones (a sign that neither weight has, like 﨑 in すっきり, still comes from FF Maru and is a little stronger) */
+	const signs = (css, w) => new Set([...css.matchAll(/font-weight:([\d ]+);[^}]*unicode-range:([^}]*)}/g)].filter(m => m[1] === w).flatMap(m => m[2].split(",").flatMap(r => { const [a, b] = r.slice(2).split("-").map(x => parseInt(x, 16)); return range(a, b || a); })));
+	ok("every look: sentences and titles have the same signs", LOOKS.slice(1).map(([k, n]) => { const css = read(`look/${k}.css`), [a, b] = ["1 600", "601 1000"].map(w => signs(css, w)); return n + " " + [...a].filter(c => !b.has(c)).concat([...b].filter(c => !a.has(c))).map(c => String.fromCodePoint(c)).join(""); }).filter(x => !x.endsWith(" ")), []);
+	ok("names: 邉 齊 凜 瑛 颯 come in the letters of every look", LOOKS.slice(1).filter(([k]) => ![0x9089, 0x9f4a, 0x51dc, 0x745b, 0x98af].every(c => read(`look/${k}.css`).split("\n").some(l => /-n1\.woff2/.test(l) && l.includes("U+" + c.toString(16).toUpperCase())))).map(x => x[1]), []);
+}
+ok("the samples of the sheet are there", LOOKS.flatMap(([k, , , t, s, kana]) => kana ? [`${k}-t-try`, `${k}-s-try`] : [t && `${t}-t-try`, s && `${s}-s-try`]).filter(f => f && !fs.existsSync(path.join(F, "look", f + ".woff2"))), []);
 
 const app = await openLab(OUT),
 	T = "2026-12-23T12:00",
@@ -181,7 +195,32 @@ for (const w of [320, 390]) {
 	await v.press("#letters [role=tab][data-k=let]");
 	await v.press("#letters .lt-back");
 	ok("…and on the letters gives back FF Maru", await v.p.evaluate(() => getComputedStyle(document.body).fontFamily.slice(0, 9)), '"FF Maru"');
+	/* two taps on a bad line, and neither can be loaded: what was chosen before them stays */
+	await v.press("#letters [data-let=pen]");
+	await v.until(() => JSON.parse(localStorage.getItem("focusfamily.v1.prefs")).let === "pen", null, 20000, "kept");
+	const lost = r => setTimeout(() => r.abort().catch(() => {}), 3000);
+	await v.p.route(/assets\/fonts\/look\/(waku|book)/, lost);
+	await v.press("#letters [data-let=waku]");
+	await wait(150);
+	await v.press("#letters [data-let=book]");
+	ok("…the second tap comes while the first letters are still on their way", await v.p.evaluate(() => document.querySelector("#letters .lt-say").textContent), "文字を読みこんでいます…");
+	await v.until(() => /読みこめません/.test(document.querySelector("#letters .lt-say").textContent), null, 40000, "the words that they cannot come");
+	ok("two taps while the line is bad: the letters from before come back", await v.js(() => P.let), "pen");
+	await v.p.unroute(/assets\/fonts\/look\/(waku|book)/, lost);
+	await v.press("#letters .lt-back");
+	/* 画面の雰囲気 in the settings: its letters are named in the row above it */
+	await v.p.evaluate(() => document.querySelector("#letters").close());
+	const named = async x => {
+		await v.p.evaluate(k => document.querySelector(`#look [value=${k}]`).click(), x);
+		await wait(500);
+		return v.p.evaluate(() => document.querySelector("#letVal").textContent);
+	};
+	ok("レトロ and くっきり: the row 文字のかたち names the letters of now", [await named("retro"), await named("clear")], ["ゲーム", "まるもじ"]);
 	/* saved data from somewhere else */
+	await v.p.evaluate(p => localStorage.setItem(p + "prefs", JSON.stringify({...JSON.parse(localStorage.getItem(p + "prefs")), fig: "manmaru"})), PRE);
+	await v.p.reload();
+	await v.until(() => window.__in && document.getElementById("wallet")?.dataset.ok);
+	ok("figures that are no longer there: the nearest ones stand on the clock", await v.p.evaluate(() => getComputedStyle(document.querySelector("#clock")).fontFamily.slice(0, 17)), '"FF Clock odango"');
 	await v.p.evaluate(p => localStorage.setItem(p + "prefs", JSON.stringify({...JSON.parse(localStorage.getItem(p + "prefs")), let: "nobody", fig: '"};x{', figc: 7})), PRE);
 	await v.p.reload();
 	await v.until(() => window.__in && document.getElementById("wallet")?.dataset.ok);

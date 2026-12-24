@@ -116,14 +116,22 @@ const KIND = {
 	/* a train with seven parts: a week */
 	plan: () => l("wood", 2, "M472 107h500") + many(6, i => put(520 + i * 25.5, 107, 0.78, wagon)) + put(674, 107, 0.86, engine) + put(752, 100, 0.72, tree) + put(860, 101, 0.98, HOUSE.station) + put(944, 103, 0.76, pop),
 	home: () => put(560, 103, 0.7, tree) + put(606, 104, 0.8, bed) + put(716, 101, 0.62, HOUSE.cat) + l("wood", 1, "M764 70q26 10 52 0M764 70v32M816 70v32") + many(3, i => put(774 + i * 14, 73 + (i === 1) * 2, 1, p(["red", "trim", "blue"][i], "M-4 0h8v8h-8z"))) + put(872, 101, 1.1, HOUSE.home) + put(944, 103, 0.76, tree),
+	/* while the town is being made: three of its houses, near enough for a phone */
+	town: () => put(588, 103, 0.7, tree) + put(638, 101, 0.68, HOUSE.cafe) + put(678, 104, 0.6, rosy) + put(724, 101, 0.8, HOUSE.library) + put(775, 103, 0.6, tree) + put(812, 101, 0.68, HOUSE.flower) + put(850, 104, 0.7, bed) + put(616, 54, 0.46, balloon),
 	offline: () => put(566, 103, 0.7, sheep) + put(690, 102, 0.9, pole) + put(772, 103, 0.7, tree) + put(856, 101, 0.98, HOUSE.cat) + put(934, 102, 0.8, lantern)
 };
+/* the houses of the places, for the way there: sceneSVG("grand") */
+const PLACE = {grand: ["library", 0.86], class: ["school", 0.86], bloom: ["flower"], train: ["station"], cafe: ["cafe"], light: ["light", 0.94], obs: ["stars"], green: ["green"], wa: ["daruma", 0.87], roof: ["cat"], night: ["wizard"], my: ["home"]},
+	/* a phone sees 603 to 837 of it */
+	road = ([h, s = 0.98]) =>
+		put(590, 103, 0.8, tree) + put(622, 104, 0.7, rosy) + put(640, 105, 0.9, bed) + put(720, 102, s, HOUSE[h]) + put(800, 104, 0.8, lantern) + put(826, 103, 0.75, tree) + put(856, 104, 0.8, pop) + put(640, 58, 0.5, balloon);
 const SIDE = {library: 0.8, daruma: 0.76, station: 0.82, light: 0.8, cafe: 0.82, stars: 0.8, school: 0.74, flower: 0.8, wizard: 0.84, green: 0.8},
-	NEXT = {record: "school station cafe light", exam: "library cafe wizard stars", settings: "station light cafe daruma", story: "flower stars station library", friends: "school light library wizard", store: "library station stars green", quest: "daruma light library cafe", plan: "library flower stars cafe", home: "flower library light green", offline: "library station stars cafe"};
+	NEXT = {town: "station school light wizard", record: "school station cafe light", exam: "library cafe wizard stars", settings: "station light cafe daruma", story: "flower stars station library", friends: "school light library wizard", store: "library station stars green", quest: "daruma light library cafe", plan: "library flower stars cafe", home: "flower library light green", offline: "library station stars cafe"};
 
 export const SCENES = Object.keys(KIND);
 export function sceneSVG(kind = "home") {
-	const k = KIND[kind] ? kind : "home",
+	const way = PLACE[kind],
+		k = KIND[kind] ? kind : "home",
 		[a, d, e, f] = NEXT[k].split(" "),
 		side = (n, x) => put(x, 101, SIDE[n], HOUSE[n]);
 	return `<svg class="scene-art" viewBox="0 0 1440 132" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">${
@@ -135,6 +143,6 @@ export function sceneSVG(kind = "home") {
 		p("mid", "M0 132V97c110-18 220-14 330-4 130-16 250-14 360-2 120-14 240-14 340 0 130-14 270-14 410 0v41z") + p("grass", "M0 132v-29q360-9 720-3t720 2v30z") +
 		side(a, 1056) + side(d, 1186) + side(e, 1308) + put(1120, 103, 0.8, tree) + put(1250, 103, 0.8, rosy) + put(1372, 103, 0.9, tree) + put(1420, 104, 0.8, pop) + put(996, 103, 0.7, lantern) +
 		put(322, 101, 0.6, HOUSE[f]) + put(446, 103, 0.7, tree) + put(396, 104, 0.6, rosy) + put(276, 105, 0.7, bush) + put(210, 104, 0.6, pop) + put(172, 105, 0.6, tree) + put(110, 105, 0.7, sheep) + put(48, 104, 0.7, tree) + put(488, 104, 0.6, pop) +
-		KIND[k]() + p("grass2", "M0 132v-19q300-7 600-3t840 0v22z") + many(18, i => o(["red", "sun", "trim", "pink"][i % 4], 30 + i * 80 + (i % 3) * 13, 116 + (i % 3) * 4, 1.6))
+		(way ? road(way) : KIND[k]()) + p("grass2", "M0 132v-19q300-7 600-3t840 0v22z") + (way ? p("stone", "M714 104h12q0 14 14 28h-40q14-14 14-28z") : "") + many(18, i => o(["red", "sun", "trim", "pink"][i % 4], 30 + i * 80 + (i % 3) * 13, 116 + (i % 3) * 4, 1.6))
 	}</svg>`;
 }

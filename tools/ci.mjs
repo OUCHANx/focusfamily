@@ -1,7 +1,7 @@
 /* All checks with one command. GitHub runs the same two commands for every pull request (.github/workflows/check.yml).
      node ci.mjs fast            everything that needs no browser, about half a minute
      node ci.mjs screens         the real screens in the installed Chrome (CHROME=/path for another one), about 20 minutes
-     node ci.mjs fast words db   only the named checks (GitHub runs the screens in three parts at the same time: first all full, timer1 timer2 timer3, and letters)
+     node ci.mjs fast words db   only the named checks (GitHub runs the screens in three parts at the same time: first all full, timer1 timer2 timer3, and letters wear)
    One line per check. When one fails: the end of what it said, and what that means, in Japanese for the person who presses Merge.
    On GitHub the table also goes to the summary of the run ($GITHUB_STEP_SUMMARY). Exit 1 when something is red.
    A check that uses a browser gets a second try: a machine that is busy for a moment is not a fault of the app. The table says so.
@@ -28,6 +28,7 @@ const CHECKS = {
 		["publish", "公開するファイルの一覧", ["publish.mjs"], "公開してよいか決まっていないファイルがあります。"],
 		["version", "版の番号", ["release.mjs", "--check", "number"], "開いたままのアプリに、新しい版のお知らせが正しく出ません。"],
 		["vendor", "ほかの人が作った部品", ["vendor.mjs", "check"], "部品が、確かめた物とちがいます。3Dの町が動かなかったり、安全でなかったりするおそれがあります。"],
+		["worker", "電波がないときにひらく部品", ["workertest.mjs"], "電波がない所や、新しい版を出したあとに、アプリがひらかなくなることがあります。", {needs: "syntax"}],
 		["seats", "席の数と場所", ["seatcheck.mjs"], "アプリとデータベースで席がずれています。2人が同じ席に座ってしまうことがあります。", {needs: "syntax"}],
 		["db", "データベース（友だち・チャット・安全のきまり）", ["sql-test.mjs"], "友だち・チャット・席・安全のきまりのどれかが、正しく働きません。"],
 		["weight", "絵と3Dの重さ", ["budget.mjs", "files"], "読みこみが重くなりすぎます。スマホで開くのがおそくなります。"]
@@ -36,6 +37,7 @@ const CHECKS = {
 		["first", "はじめて来た人が、勉強をはじめるまで", ["firstvisit.mjs"], "はじめて来た生徒が、とちゅうで先に進めなくなります。", {min: 10}],
 		["all", "全部の画面（スマホとパソコン）", ["check.mjs"], "ひらかない画面、英語、名前のないボタンのどれかがあります。", {min: 10}],
 		["letters", "文字のきせかえと時計の数字", ["letterstest.mjs"], "えらんだ文字が出なかったり、ボタンの言葉が切れたりすることがあります。", {min: 8}],
+		["wear", "服と顔（えらぶ・ためす・元に戻る）", ["weartest.mjs"], "えらんだ服や色が変わったり、ためしただけの服がそのまま残ったりすることがあります。", {min: 8}],
 		["full", "きれいな画質の3D（町・図書館・カフェ）", ["hqtest.mjs"], "多くの生徒の画面で、3Dの町や部屋が出なくなることがあります。", {min: 6}],
 		["timer1", "タイマー1（はじめる・終わる・席を立つ）", ["sessiontest.mjs"], "タイマーをはじめたり、終わったりするところが正しく動きません。", {min: 8, env: {ONLY: "a,b,c,d,e,f,g"}}],
 		["timer2", "タイマー2（終わりの音・休けい・本番タイマー）", ["sessiontest.mjs"], "終わりの音、一時停止、本番タイマーのどれかが正しく動きません。勉強した時間が正しく残らないことがあります。", {min: 8, env: {ONLY: "h,i,j,k,l"}}],

@@ -16,39 +16,14 @@ def strands_():
     e = lambda p, t, o=0.0: s(p, t, o, E15)
     side = lambda phi: 1 if phi < 180 else -1
     L.append(cap(lambda p: 50 + 76 * smooth(35, 105, turned(p)), E15, -0.028, rings=8))
-    # ground layer
-    for k, phi in enumerate(np.linspace(106, 254, 7)):
-        q = side(phi)
-        add([e(phi, 62, -0.022), e(phi, 86, -0.018), cyl(phi, 0.286, -0.130), cyl(phi, 0.244, -0.260), cyl(phi, 0.226, -0.400), cyl(phi + q * 3, 0.240, -0.540 + 0.03 * (k % 2))], blade(0.086, 0.9, 0.44, 1.9, 0.9), PUFF(0.022), n=9, under_from=0.45)
-        under(L[-1])
-    # the long hair: comes out from under the tied part, one soft wave, tips to both sides
-    for k, (phi, w, lo, far, tip) in enumerate(((100, 0.080, -0.520, 0.316, 8), (116, 0.090, -0.630, 0.306, 9), (134, 0.080, -0.570, 0.300, -5), (156, 0.092, -0.668, 0.286, 8), (180, 0.082, -0.610, 0.282, -8), (204, 0.092, -0.672, 0.286, -8), (226, 0.080, -0.580, 0.300, 6), (244, 0.090, -0.634, 0.306, -9), (260, 0.080, -0.516, 0.316, -8))):
-        q, sw = side(phi), 3.0 * math.sin(k * 2.2 + 0.4)
-        add(
-            [
-                e(phi, 50, -0.014),
-                e(phi + sw, 70, 0.000),
-                e(phi + sw, 88, 0.006),
-                cyl(phi, 0.318, -0.120),
-                cyl(phi - sw, 0.270, -0.225),
-                cyl(phi - tip * 1.0, 0.304, -0.345),
-                cyl(phi - tip * 0.2, 0.252, (lo - 0.360) / 2 - 0.02),
-                cyl(phi + tip * 1.9, far + 0.016, lo),
-            ],
-            blade(w, 0.60, 0.38, 1.75, 1.0),
-            PUFF(0.040),
-            n=15,
-            roll=q * 3,
-        )
-        if k % 2 == 0:
-            add(
-                [cyl(phi + q * 10, 0.300, -0.140), cyl(phi + q * 10, 0.284, -0.260), cyl(phi + q * 9 - tip * 0.3, 0.292, -0.380), cyl(phi + q * 9 + tip * 1.7, 0.316, lo + 0.070)],
-                blade(0.028, 0.3, 0.5, 1.7, 0.92),
-                PUFF(0.018),
-                n=9,
-                under_from=0.35,
-                roll=q * 6,
-            )
+    # the long hair: a dark ground, over it seven broad locks that come out from under the tied part and fall in one soft wave
+    G15 = [(0.300, -0.02), (0.286, -0.13), (0.244, -0.26), (0.226, -0.40), (0.236, -0.50)]
+    L += ground(E15, (180, 14), 86, 274, G15, -0.480)
+    L += sculpt(
+        E15, (180, 14), [78, 106, 134, 163, 193, 223, 252, 282], [-0.30, -0.470, -0.515, -0.530, -0.525, -0.505, -0.470, -0.30],
+        [(-0.520, 0.318, 7), (-0.630, 0.306, 8), (-0.600, 0.292, 6), (-0.668, 0.288, 8), (-0.606, 0.296, -6), (-0.632, 0.308, -8), (-0.520, 0.318, -7)],
+        [(0.330, -0.02), (0.322, -0.12), (0.290, -0.24), (0.274, -0.38), (0.274, -0.52), (0.280, -0.66)], h=0.036, rows=17, line=lambda phi: [e(phi, 50, -0.014), e(phi, 70, 0.000), e(phi, 84, 0.006)], start=0.05, wave=(0.012, 0.012, 0.30, -0.33, -0.10), p=1.3, seed=152,
+    )
     # the upper half, combed to the tie
     T = TIE
     line = [e(p, t, -0.008) for p, t in ((0, 16), (26, 32), (48, 48), (68, 60), (90, 68), (114, 74), (140, 80), (164, 84), (180, 85), (196, 84), (220, 80), (246, 74), (270, 68), (292, 60), (312, 48), (334, 32), (360, 16))]
@@ -134,5 +109,5 @@ def halfbow():
 
 
 if __name__ == "__main__":
-    save_hair("hair15", strands_(), tail=(0.0, -0.185, 0.022))
+    save_hair("hair15", strands_(), tail=(0.0, -0.185, 0.022), far=820)
     save("pin_halfbow", cloth(halfbow()), "head", ff_tie=1, ff_for="hair15")

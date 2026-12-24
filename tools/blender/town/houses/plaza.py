@@ -510,12 +510,32 @@ def windmill():
 def sheep(k=0):
     c = "paper" if k % 3 else "pinkL"; M = [leaves([((0, .46, 0), (.46, .35, .34), 1)], "white" if k % 4 else "peach", 3 + k, bump=.10), ball(.17, c, x=.44, y=.58, z=0, n=6, k=3, s=(1.1, 1, .85)), leaves([((.38, .74, 0), (.16, .11, .16), 0)], "white", 8)]
     return M + [pin((x, 0, z), (x, .28, z), .045, "woodD", 3) for x in (-.22, .20) for z in (-.14, .14)]
+def blossoms(L, cols, seed, tall=.42):
+    """Small round blossoms in three sizes on the places L = [(x, z), ...]: heads of about ten triangles, seen from far away."""
+    R = np.random.RandomState(seed); M = []
+    for i, (x, z) in enumerate(L): q = (.40, .30, .22)[R.randint(3)]*R.uniform(.9, 1.12); M.append(place(spin([(q, 0), (q*.74, q*.62), (0, q*.86)], cols[R.randint(len(cols))], "plain", 5, crease=180), x, tall - q*.25 + R.uniform(-.04, .04), z, turn=R.uniform(0, 72)))
+    return M
 def field(a, r, rows, long, cols, turn=0, gap=1.75):
-    """A flower farm: round cushions of blossoms side by side in straight rows along the railway, every row in its own colour, a dark green foot under each."""
-    M = []
+    """A flower farm: long green rows with soft round ends along the railway, on each of them a strip of small blossoms in its own colour."""
+    M = []; R = np.random.RandomState(int(a)); L = long*gap
     for i in range(rows):
-        for k in range(long): h = .66 + .10*sin(i*2.1 + k*1.7); c = cols[i % len(cols)]; m = spin([(.72, 0), (.62, .62*h), (0, h)], c, "fluff", 6, crease=180); M.append(place(paint(m, lambda p: "leafD" if p[1] < .01 else None), (k - (long - 1)/2)*gap + (i % 2)*gap*.5, 0, (i - (rows - 1)/2)*gap*1.05, turn=i*20 + k*31))
+        z = i*1.55; w = L/2 + R.uniform(-.7, .3); x0 = R.uniform(-.4, .4); X = np.linspace(-w, w, 7); Y = [(-.62, 0), (-.40, .34), (0, .46), (.40, .34), (.62, 0)]
+        M.append(sheet([[(x0 + x, y*(.25 if abs(x) == w else 1), z + v*(.45 if abs(x) == w else 1)) for x in X] for v, y in Y], "leafD", "leaf", b=.5, out=[(0, .7, v) for v, y in Y for x in X]))
+        c = cols[i % len(cols)]; M += blossoms([(x0 + x + R.uniform(-.12, .12), z + (.22, -.24, .02)[k % 3] + R.uniform(-.08, .08)) for k, x in enumerate(np.arange(-w + .3, w - .2, .56))], (c, c, c, "white"), i + int(a))
     return at(a, r, M, turn=turn)
+def border(seed=3):
+    """The bank of flowers outside the railway at the south, on both sides of the way: drifts of one colour that run into each other, on low cushions of green."""
+    R = np.random.RandomState(seed); M = []
+    for q in (-1, 1):
+        for k, a in enumerate(np.arange(7.5, 40, 4.1)):
+            a = a*q; r = 51.6 + .9*sin(k*1.9 + q); x, z = pol(a, r); c = (("rose", "pink", "white"), ("gold", "yellow", "white"), ("lilac", "peri", "white"), ("coral", "pink", "yellow"))[(k + (q > 0)) % 4]
+            M += place([spin([(1.55, 0), (1.25, .30), (0, .42)], ("leafD", "leaf3")[k % 2], "leaf", 8, crease=180, sz=.62)] + blossoms([(1.30*math.sqrt(u)*cos(t), .80*math.sqrt(u)*sin(t)) for u, t in ((i + .5) / 11 and ((i + .5)/11, i*2.4) for i in range(11))], c, k*3 + (q > 0), .30), x, 0, z, turn=a, s=R.uniform(.92, 1.12))
+    return M
+def guide_post():
+    """A signpost at the way outside: three boards that point to the town, to the meadow and to the hills. Only shapes, no words."""
+    M = [spin([(.11, 0), (.09, 2.3)], "wood", n=6), ball(.15, "gold", "shine", 0, 2.38, 0, 7, 4)]
+    for y, t, c in ((1.95, 12, "coral"), (1.52, 200, "teal"), (1.10, -38, "gold")): M += place(plate([(-.12, -.16), (.86, -.16), (1.10, 0), (.86, .16), (-.12, .16)], -.04, .04, c, back=True) + decal(rect(.52, .05, .36, -.03), .05, "white") + place(decal(rect(.52, .05, -.36, -.03), .05, "white"), turn=180), 0, y, .10, turn=t)
+    return M + [fluffy([((.28, .10, .20), (.32, .22, .26)), ((-.26, .08, .14), (.26, .18, .22))], "leaf1", 2, 1)]
 def balloon():
     """A balloon with stars, its basket at (0, 0, 0)."""
     n = 10; P = [(.42, 1.55), (1.05, 2.35), (1.66, 3.3), (1.76, 4.2), (1.40, 5.1), (.72, 5.65), (0, 5.8)]; A = np.linspace(0, 2*pi, n*2 + 1); G = [[(sin(t)*r*(1 - (.05 if i % 2 == 0 else 0)), y, cos(t)*r*(1 - (.05 if i % 2 == 0 else 0))) for i, t in enumerate(A)] for r, y in P]
@@ -547,6 +567,7 @@ def far():
         M += at(a, r, G + H, turn=180 + R.uniform(-22, 22), s=s)
     T, W, hub = windmill(); x, z = pol(*MILL); q = MILL[0] + 180 + 18; M += place(T, x, 0, z, turn=q); hub = turn_matrix(q) @ hub + (x, 0, z); W = place(W, turn=q); ax = turn_matrix(q) @ np.array((0, 0, 1.0))
     M += field(152.0, 55.5, 4, 6, ("rose", "yellow", "lilac", "pink"), 0) + field(110, 54.5, 4, 5, ("gold", "coral", "yellow", "rose"), 0) + field(246, 55, 4, 5, ("lilac", "pink", "peri", "rose"), 0)
+    M += border() + place(guide_post(), 3.4, 0, 52.6, turn=-14, s=1.35)
     for i, (a, r, t) in enumerate(((187.5, 51.0, 40), (189.3, 52.4, 200), (190.6, 50.6, 120), (192.2, 52.6, 10), (162.0, 50.4, 300), (160.2, 51.6, 150))): M += at(a, r, sheep(i), turn=t, s=1.25)
     for i, (x, z, w, h, t) in enumerate(HILLS): M.append(place(spin(HILL, ("leaf1", "leaf3")[i % 2], n=14, crease=180), x, 0, z, turn=t, s=(w, h, w*.72)))
     for a, r, roof, wall, dr in ((203, 84, "coral", "cream", "teal"), (171, 86, "gold", "white", "coral"), (228, 82, "teal", "cream", "rose")):       # a few houses on the slopes, seen over the roofs of the town
@@ -650,6 +671,9 @@ def forest():
         a, r, w = groves[R.randint(len(groves))]; x, z = pol(a, r); x += R.normal()*w; z += R.normal()*w*.8; d = math.hypot(x, z)
         if d < 49.5 or d > 96 or any(math.hypot(x - u, z - v) < q for u, v, q in busy) or any(math.hypot(x - t[0], z - t[1]) < 2.0 for t in T): continue
         T.append([round(x, 2), round(z, 2), round(R.uniform(1.05, 1.75), 2), round(R.uniform(0, 6.28), 2), "tree_pine" if R.rand() < .34 else "tree_far"]); n += 1
+    for x, z, s_, k in ((-17.5, 58.5, 2.5, "tree_far"), (-22.0, 56.0, 2.0, "tree_far"), (19.5, 58.0, 2.6, "tree_far"), (24.5, 55.5, 2.1, "tree_far"), (-12.0, 66.5, 2.2, "tree_far"), (13.0, 67.0, 2.0, "tree_far")): T.append([x, z, s_, round(x % 6.28, 2), k])      # large round trees left and right of the way at the south, where a phone looks
+    for t in T:                         # on the side of the camera, at the south, only round trees: a small pine looks like a piece of glass there
+        if t[4] == "tree_pine" and t[1] > 14: t[4] = "tree_far"
     for hx, hz, w, h, t in HILLS:       # groups of trees on the slopes that look at the town: they say how large the hills are
         a = math.degrees(math.atan2(hx, hz)); r = math.hypot(hx, hz)
         for g in range(3 if h > 10 else 2):

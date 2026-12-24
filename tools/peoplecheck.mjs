@@ -32,6 +32,10 @@ say(!strips.length, "the strips of pictures in the closet hold as many things as
 /* looks from every version of the app */
 const old = [undefined, {}, {hair: 2, hc: 5, skin: 3, eyes: 3, hat: "straw", glasses: "round"}, {v: 2, hair: {id: "hair_gone", color: 1}, top: {id: "top_gone", color: "#123456"}}, {v: 2, preset: "kitty", skin: 8, eyes: 2, hair: {id: "hair_long", color: "#aa3366"}, top: {id: "top_sweater", color: "#82945e"}, bottom: {id: "bottom_pants", color: "#112233"}}].map(x => A.normalize(x));
 say(old.every(a => A.byId(a.hair.id) && A.byId(a.top.id) && A.byId(a.bottom.id) && A.byId(a.shoes.id)), "looks saved by older versions can be worn");
+/* colours that the closet of 2026 saved without being asked are renewed, those that a student chose stay */
+const worn = (slot, id, color, preset = "") => A.normalize({v: 2, preset, [slot]: {id, color}})[slot].color, HATS = ["beret", "knit", "straw", "crown"].map(h => "headwear_" + h);
+say(HATS.every(h => ["#F2C230", "#2E3A6B", "#E9E2D0"].every(c => worn("headwear", h, c) === null)) && worn("headwear", "headwear_beret", "#4a5a9a") === "#4a5a9a", "a hat does not take the colour of the hat worn before it; a chosen one stays");
+say(worn("shoes", "shoes_boots", "#E9E2D0") === "#E9E2D0" && worn("shoes", "shoes_sneakers", "#8A5A3A") === "#8A5A3A" && worn("bottom", "bottom_cargo", "#C9B48A") === "#C9B48A" && worn("shoes", "shoes_boots", "#79523D") === null, "second colours chosen in the old closet stay, the colour a thing came with is renewed");
 say(old[2].hair.id === "hair_long" && old[2].eyes === 3 && old[2].headwear.id === "headwear_straw" && old[4].bottom.color === "#112233" && old[4].hair.color === "#aa3366", "and keep what was chosen");
 console.log(bad ? bad + " wrong" : "the people are whole");
 process.exit(bad ? 1 : 0);

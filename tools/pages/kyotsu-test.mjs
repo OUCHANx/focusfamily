@@ -1,6 +1,8 @@
 /* For somebody who searches the timetable of the 共通テスト. The times come from the app (examBlocks); on 2026-12-23 they were compared with what a web search
    quotes from 「受験上の注意」 of 令和9年度 (www.dnc.ac.jp, abm00017931.pdf); the file itself could not be opened from the place of work. New year: check the times, then change the dates here. */
 export const order = 70,
+	pic = "exam",
+	scene = "exam",
 	timer = true,
 	until = "2027-01-17",
 	title = "共通テストの本番タイマー",

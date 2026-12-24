@@ -3,7 +3,8 @@
      places     whole numbers of STEP metres; the node carries the scale (readParts in js/people/look.js makes metres of them)
      normals    8 bits, eight-sided
      clay       shade in steps of 4; colour number, pattern number and number of the strand exactly; the free number only where something reads it
-     far        beside every part that can be worn a second, much simpler shape far_<name> for people far away: it uses corners of the part, so only its list of triangles travels
+     far        beside every part that can be worn a second, much simpler shape far_<name> for people far away: it uses corners of the part, so only its list of triangles travels.
+                Hair is different: it comes with a closed smooth shape of its own
    Everything together, names too, is gzip in the end (openGLB in index.html opens it). */
 import fs from "fs";
 import path from "path";
@@ -16,12 +17,12 @@ const STEP = 1 / 4096,
 	FAR = [[/^head$/, 300], [/^hair/, 460], [/^hat_/, 200], [/^top_/, 220], [/^(skirt_|hips_)/, 110], [/^(arm_|leg_)/, 60], [/^shoe_/, 60], [/^hand$/, 36], [/^(back_|neck_|pin_|glasses)/, 110], [/^hold_(?!pencil)/, 60]];
 
 /* a plain part (save() in common/base.py) */
-export function part(file) {
+export function part(file, no = 0) {
 	const b = fs.readFileSync(file),
 		n = b.readUInt32LE(12),
 		j = JSON.parse(b.subarray(20, 20 + n)),
-		node = j.nodes[0],
-		p = j.meshes[node.mesh].primitives[0],
+		node = j.nodes[no],
+		p = node && j.meshes[node.mesh].primitives[0],
 		read = i => {
 			const a = j.accessors[i],
 				v = j.bufferViews[a.bufferView],
@@ -30,7 +31,8 @@ export function part(file) {
 				k = a.count * {SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4}[a.type];
 			return new T(b.buffer.slice(o, o + k * T.BYTES_PER_ELEMENT));
 		},
-		C = read(p.attributes.COLOR_0);
+		C = p && read(p.attributes.COLOR_0);
+	if (!p) return null;
 	return {name: node.name, extras: node.extras || {}, P: read(p.attributes.POSITION), N: read(p.attributes.NORMAL), C: C instanceof Uint8Array ? C : Uint8Array.from(C, v => Math.round(Math.max(0, Math.min(1, v)) * 255)), I: Uint32Array.from(read(p.indices))};
 }
 /* the same corner once; triangles that lost their area to the rounding are left out */
@@ -38,7 +40,7 @@ function small({name, P, N, C, I}) {
 	const n = P.length / 3,
 		hair = /^hair/.test(name),
 		skin = /^h(ead|and)/.test(name),
-		reads = k => k === 3 || k === 4 || k === 6, /* patterns that read the free number: checks on pleats, two lines in a band, the line round a sole */
+		reads = k => k > 2 && k < 7, /* patterns that read the free number: checks on pleats, two lines in a band, shiny (1 = a raincoat), the line round a sole */
 		first = new Map(),
 		to = new Uint32Array(n),
 		pos = [],
@@ -121,14 +123,9 @@ export async function packPeople(files, out) {
 			j.meshes.push({name, primitives: [primitive]});
 			j.scenes[0].nodes.push(j.nodes.push({name, mesh: j.meshes.length - 1, scale: [STEP, STEP, STEP], ...(extras ? {extras} : {})}) - 1);
 		};
-	for (const f of files) {
-		const s = part(f),
-			m = thin(s.name, small(s)),
-			most = !s.extras.ff_clear && FAR.find(([r]) => r.test(s.name))?.[1],
-			far = most ? coarse(s.name, m, most) : null,
-			ix = m.ix,
-			[order, count] = E.reorderMesh(ix, true, true),
-			pos = new Int16Array(count * 4),
+	/* one set of corners -> the three lists that every shape on it reads, and the new place of every corner */
+	const corners = (m, order, count, name) => {
+		const pos = new Int16Array(count * 4),
 			nor = new Float32Array(count * 4),
 			clay = new Uint8Array(count * 4),
 			min = [32767, 32767, 32767],
@@ -137,7 +134,7 @@ export async function packPeople(files, out) {
 			if (o === 0xffffffff) return;
 			for (let c = 0; c < 3; c++) {
 				const v = m.pos[i * 3 + c];
-				if (Math.abs(v) > 32767) throw Error(s.name + ": too large");
+				if (Math.abs(v) > 32767) throw Error(name + ": too large");
 				pos[o * 4 + c] = v;
 				min[c] = Math.min(min[c], v);
 				max[c] = Math.max(max[c], v);
@@ -145,13 +142,29 @@ export async function packPeople(files, out) {
 			}
 			clay.set(m.clay.slice(i * 4, i * 4 + 4), o * 4);
 		});
-		const attributes = {POSITION: acc(view(pos, 8, "ATTRIBUTES"), 5122, "VEC3", count, {min, max}), NORMAL: acc(view(E.encodeFilterOct(nor, count, 4, 8), 4, "ATTRIBUTES", "OCTAHEDRAL"), 5120, "VEC3", count, {normalized: true}), COLOR_0: acc(view(clay, 4, "ATTRIBUTES"), 5121, "VEC4", count, {normalized: true})};
+		return {POSITION: acc(view(pos, 8, "ATTRIBUTES"), 5122, "VEC3", count, {min, max}), NORMAL: acc(view(E.encodeFilterOct(nor, count, 4, 8), 4, "ATTRIBUTES", "OCTAHEDRAL"), 5120, "VEC3", count, {normalized: true}), COLOR_0: acc(view(clay, 4, "ATTRIBUTES"), 5121, "VEC4", count, {normalized: true})};
+	};
+	for (const f of files) {
+		const s = part(f),
+			m = thin(s.name, small(s)),
+			own = part(f, 1) /* hair brings a closed shape of its own (shell() in common/base.py) */,
+			most = !own && !s.extras.ff_clear && FAR.find(([r]) => r.test(s.name))?.[1],
+			far = most ? coarse(s.name, m, most) : null,
+			ix = m.ix,
+			[order, count] = E.reorderMesh(ix, true, true);
+		const attributes = corners(m, order, count, s.name);
 		node(s.name, {attributes, indices: acc(view(new Uint16Array(ix), 2, "TRIANGLES"), 5123, "SCALAR", ix.length), material: 0}, s.extras);
 		sum[s.name] = ix.length / 3;
 		if (far) {
 			const g = Uint16Array.from(far, v => order[v]);
 			node("far_" + s.name, {attributes, indices: acc(view(g, 2, "INDICES"), 5123, "SCALAR", g.length), material: 0}, {ff_space: s.extras.ff_space});
 			sum["far_" + s.name] = g.length / 3;
+		}
+		if (own) {
+			const q = small(own),
+				[to, n] = E.reorderMesh(q.ix, true, true);
+			node("far_" + s.name, {attributes: corners(q, to, n, own.name), indices: acc(view(new Uint16Array(q.ix), 2, "TRIANGLES"), 5123, "SCALAR", q.ix.length), material: 0}, {ff_space: s.extras.ff_space});
+			sum["far_" + s.name] = q.ix.length / 3;
 		}
 	}
 	j.buffers[0].byteLength = at;

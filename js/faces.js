@@ -2,6 +2,8 @@
    One small stage draws them one after the other, each only while something on the page waits for it; then the picture stays (as an <img>) until the page is closed, and the stage is given back.
    Where there is no 3D, and until a picture is ready, a drawn face stands in its place (faceSVG). index.html gives in what it knows: three.js, the parts of the characters, whether 3D works. */
 
+import {FACE, drawFace} from "./people/face.js";
+
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 /* the drawn face: four forms of hair (short, bob, long, bun), everything else by colour. FORM: which of them stands for the hair of js/avatar.js */
 const FORM = [0, 1, 2, 3, 0, 2, 2, 2, 1, 0, 3, 3, 0, 0, 1, 2];
@@ -15,9 +17,72 @@ export function faceSVG({hair = 0, skin = "#f9d3b4", hairC = "#3d2a28", cloth = 
 	return `<svg viewBox="0 0 48 48" aria-hidden="true">${k === 3 ? `<circle cx="24" cy="7" r="5.500" fill="${c(hairC)}"/>` : ""}${BACK[k] ? `<path d="${BACK[k]}" fill="${c(hairC)}"/><path d="${BACK[k]}" fill="#2b1d3a" opacity=".16"/>` : ""}<path d="M7 48c0-8.500 7-12.500 17-12.500S41 39.500 41 48z" fill="${c(cloth)}"/><path d="M20 32h8v3.500a4 4 0 0 1-8 0z" fill="${c(skin)}"/><ellipse cx="24" cy="23.500" rx="12.700" ry="11.700" fill="${c(skin)}"/>${eye(18.6)}${eye(29.4)}${blush(15.5)}${blush(32.5)}<path d="M22 29.500q2 1.700 4 0" fill="none" stroke="#a24a4a" stroke-width="1.300" stroke-linecap="round"/><path d="${TOP}" fill="${c(hairC)}"/></svg>`;
 }
 
+const rgb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)),
+	mix = (a, b, k) => a.map((v, i) => v * (1 - k) + b[i] * k);
+/* one card of 目の形, まゆ, 口, ほっぺ before the real picture is ready: the real drawing of the face (amounts of light, see people/face.js) in the own colours, on a simple head */
+export function faceCard({shape = 0, brow = 0, mouth = 0, cheek = 0, skin = "#f9d3b4", eye = "#7a4a2a", hair = "#3d2a28"} = {}) {
+	const N = 160,
+		K = 292,
+		c = document.createElement("canvas"),
+		f = document.createElement("canvas"),
+		g = c.getContext("2d"),
+		w = Math.round(FACE.w * K),
+		h = Math.round(FACE.h * K),
+		q = ((f.width = w), (f.height = h), f.getContext("2d", {willReadFrequently: true})),
+		dot = (x, y, rx, ry, col, a = 1) => {
+			g.globalAlpha = a;
+			g.fillStyle = col;
+			g.beginPath();
+			g.ellipse(x, y, rx, ry, 0, 0, 7);
+			g.fill();
+			g.globalAlpha = 1;
+		};
+	c.width = c.height = N;
+	dot(N / 2, 74, 78, 80, hair);
+	dot(N / 2, 86, 69, 65, skin);
+	if (cheek !== 1)
+		for (const x of [-1, 1])
+			if (cheek === 3) for (const [a, b] of [[-8, 0], [0, 4], [8, 0]]) dot(N / 2 + x * 46 + a, 112 + b, 1.8, 1.8, "#b06a4a");
+			else dot(N / 2 + x * 46, 113, 12, 7, cheek === 2 ? "#ff9a4d" : "#ff7f8e", 0.42);
+	q.translate(w / 2, h);
+	q.scale(K, -K);
+	q.translate(0, -FACE.y0);
+	drawFace(q, {shape, brow, mouth});
+	const d = q.getImageData(0, 0, w, h),
+		p = d.data,
+		mid = rgb(eye),
+		light = mix(mid, [255, 255, 255], 0.45),
+		ink = [58, 36, 44];
+	for (let i = 0; i < p.length; i += 4) {
+		if (!p[i + 3]) continue;
+		const r = p[i] / 255,
+			m = p[i + 1] / 255,
+			b = p[i + 2] / 255,
+			rest = Math.max(0, 1 - Math.max(r, m, b)),
+			sum = r + m + b + rest || 1;
+		for (let j = 0; j < 3; j++) p[i + j] = (r * 255 + m * mid[j] + b * light[j] + rest * ink[j]) / sum;
+	}
+	q.putImageData(d, 0, 0);
+	g.drawImage(f, (N - w) / 2, 143 - h);
+	/* the fringe */
+	g.fillStyle = hair;
+	g.beginPath();
+	g.moveTo(8, 84);
+	for (const [a, b, x, y] of [[10, 14, 80, 4], [150, 14, 152, 84], [142, 58, 122, 46], [110, 62, 92, 52], [80, 62, 66, 48], [50, 62, 36, 50], [22, 62, 8, 84]]) g.quadraticCurveTo(a, b, x, y);
+	g.fill();
+	return `<img class="fp" src="${c.toDataURL("image/webp", 0.9)}" alt="">`;
+}
+/* one card of 身長 and 体型 before the real picture is ready: a small figure, as high and as broad as the choice, beside a line at the height of ふつう */
+export const figureSVG = ({ht = 1, bd = 1, skin = "#f9d3b4", hair = "#3d2a28", cloth = "#c3b0f0"} = {}) => {
+	const c = x => (/^#[\da-f]{3,8}$/i.test(x) ? x : "#888888"),
+		k = [0.82, 1, 1.18][ht] ?? 1,
+		b = [0.8, 1, 1.26][bd] ?? 1;
+	return `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 9.500h38M5 45h38" stroke="${c(hair)}" stroke-width="1" stroke-dasharray="2 2.500" opacity=".35"/><g transform="translate(24 45) scale(${k})"><path d="M${-5 * b} 0v-9h${4 * b}v9zM${b} 0v-9h${4 * b}v9z" fill="${c(skin)}"/><path d="M${-5.6 * b}-7h${11.2 * b}l${-1.4 * b}-11h${-8.4 * b}z" fill="${c(cloth)}"/><circle cx="0" cy="-25" r="10.500" fill="${c(hair)}"/><ellipse cx="0" cy="-23" rx="8.600" ry="7.600" fill="${c(skin)}"/><path d="M-8.800-24c1-6 4-8 8.800-8s7.800 2 8.800 8c-2-3-4-4-5.500-4-3 1.500-5 1.500-7 0-2 .5-4 2-5.100 4z" fill="${c(hair)}"/><ellipse cx="-3.600" cy="-21.500" rx="1.200" ry="1.700" fill="#43302f"/><ellipse cx="3.600" cy="-21.500" rx="1.200" ry="1.700" fill="#43302f"/></g></svg>`;
+};
+
 /* where the stage stands: the height that is in the middle, how many metres are to be seen, how far the figure is turned, and what is in the middle from left to right */
 const VIEW = {
-	bust: [1.13, 1.0, 0.28],
+	bust: [1.14, 0.9, 0.22],
 	head: [1.15, 1.06, 0.32],
 	face: [1.1, 0.72, 0],
 	body: [0.68, 0.72, 0.32],
@@ -37,8 +102,8 @@ export const lightUp = (T, sc) => {
 	sc.add(new T.HemisphereLight("#f3edff", "#ffdcd6", 2.5), sun);
 };
 
-/* three: () => three.js, parts: all => {CH, v2} (all: with the wardrobe), off: () => true where 3D does not work */
-export function studio({three, parts, off}) {
+/* three: () => three.js, parts: all => {CH, v2} (all: with the wardrobe), off: () => true where 3D does not work, wait: () => true while more pictures are likely */
+export function studio({three, parts, off, wait = () => false}) {
 	const done = new Map(),
 		jobs = new Map();
 	let stage = null,
@@ -48,6 +113,9 @@ export function studio({three, parts, off}) {
 		img = url => `<img class="fp" src="${url}" alt="">`,
 		drop = () => {
 			if (!stage) return;
+			/* a new stage costs time and leaves traces in the shapes: it stays as long as somebody chooses clothes or looks at friends */
+			if (wait()) return void (bin = setTimeout(drop, 6000));
+			stage.last?.dispose();
 			stage.r.dispose();
 			stage.r.forceContextLoss();
 			stage = null;
@@ -69,8 +137,11 @@ export function studio({three, parts, off}) {
 		const {T, C, r, sc, cam} = stage,
 			o = look(C.CH),
 			[mid, high, turn, x = 0] = VIEW[view];
-		/* something from the wardrobe */
-		if (C.CH.lacks(C.v2, o)) await parts(true);
+		/* something from the wardrobe; without it (no connection) the drawn picture stays, and the next drawing of the page asks again */
+		if (C.CH.lacks(C.v2, o)) {
+			await parts(true);
+			if (C.CH.lacks(C.v2, o)) return null;
+		}
 		const a = C.CH.makeAvatar(C.v2, {}, {look: {...o, tall: view === "full" ? o.tall : 1}}),
 			d = high / 2 / Math.tan((FOV * Math.PI) / 360);
 		sc.add(a.root);
@@ -80,7 +151,18 @@ export function studio({three, parts, off}) {
 		cam.lookAt(new T.Vector3(x, mid, 0));
 		r.render(sc, cam);
 		const url = r.domElement.toDataURL("image/webp", 0.9);
-		a.dispose();
+		/* the telephone took the graphics away: the picture is empty. The drawn one stays, nothing is kept, the next job opens a new stage */
+		if (r.getContext().isContextLost()) {
+			a.dispose();
+			stage.last?.dispose();
+			r.dispose();
+			stage = null;
+			return null;
+		}
+		/* the figure before this one goes only now: its programs were used again */
+		stage.last?.dispose();
+		stage.last = a;
+		sc.remove(a.root);
 		return url;
 	}
 	async function run() {
@@ -95,7 +177,9 @@ export function studio({three, parts, off}) {
 				jobs.delete(key);
 				if (done.has(key) || !at(key).length) continue;
 				if (!stage) await open();
-				done.set(key, await shoot(job()));
+				const url = await shoot(job());
+				if (!url) continue;
+				done.set(key, url);
 				/* pictures of clothes tried on long ago make room */
 				if (done.size > 260) done.delete(done.keys().next().value);
 				for (const e of at(key)) e.outerHTML = img(done.get(key));

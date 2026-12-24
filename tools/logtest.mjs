@@ -380,6 +380,15 @@ if (on("g")) {
 	await v.js(`()=>{Bar.open("cal");return 1}`);
 	await wait(700);
 	ok("g: カレンダー in その他 opens 記録 at this month", /2026年12月/.test(await v.text("#calMon")) && (await v.p.evaluate(() => { const r = document.querySelector("#calMon").getBoundingClientRect(); return location.hash === "#log" && r.top > 40 && r.top < innerHeight / 2; })));
+	/* the same entry on the page itself: the address does not change */
+	await v.press("#calPrev");
+	await v.press("#calPrev");
+	await v.js(`()=>{Bar.open("cal");return 1}`);
+	await wait(300);
+	const again = await v.text("#calMon");
+	await v.go("#room");
+	await v.go("#log");
+	ok("g: カレンダー on the page 記録 goes back to this month, and the next visit begins with 今週", /2026年12月/.test(again) && (await v.js("()=>logT")) === "week", [again, await v.js("()=>logT")]);
 	const bad = () => v.p.evaluate(() => [...document.querySelectorAll("#v-log *")].filter(e => e.getClientRects().length && (e.getBoundingClientRect().right > innerWidth + 1 || (e.matches("button,select,input:not([type=checkbox])") && !e.matches(".d") && e.getBoundingClientRect().height < 43.5))).map(e => e.id || e.className || e.tagName));
 	for (const [w, h] of [[390, 844], [320, 568], [360, 640], [844, 390], [768, 1024], [1280, 800]]) {
 		await v.p.setViewportSize({width: w, height: h});

@@ -97,7 +97,7 @@ Each item is a yes/no check. "Auto" = measured by `tools/audit.mjs` or `tools/ch
 82. Async actions show progress and prevent double submit. [V]
 83. Network failures show a retry path. [V]
 84. Destructive actions (remove friend, block, delete record) confirm or offer undo. [V][P]
-85. Purchases with lights/coins confirm item and price. [FF]
+85. A purchase needs one tap, names the item and can be taken back for 5 s (元に戻す): every あかり returns. [FF]
 86. Form values survive an error. [V]
 87. Validation happens on blur/submit, not every keystroke. [V]
 88. Paste is never blocked. [V]
@@ -179,7 +179,7 @@ Each item is a yes/no check. "Auto" = measured by `tools/audit.mjs` or `tools/ch
 156. Labels are short (≤ 8 characters for buttons on phones). [FF]
 157. Tone is warm and plain, matching Tomoru. [FF]
 158. No "…" overuse; ellipsis only for truncation or "…中". [V]
-159. Premium copy says "準備中" honestly. [FF]
+159. No coins, プレミアム, crowns or prices in yen anywhere while `PAY` is false. [FF]
 160. Consent/data text is plain (計測 setting). [FF]
 
 ## 11. Motion

@@ -18,12 +18,12 @@ Each component: when to use, anatomy, states, a11y, Focusfamily notes. "States" 
 | **Sidebar** | not used (3D is the main surface) | — | — | — |
 | **Navigation (bottom bar)** | five places on every screen | 56px buttons (72px from 1024px), icon 28 + label `--fs-bar` 12px (14px from 1024px); the middle button 68px (84px), the only orange one | here = icon in a disc with ink rim + bold label; badge dot for claimables; `.quiet` = middle button cream while a panel has the orange one; `[data-k=run]` = cream with the time | `<nav aria-label="メニュー">`, labels visible, `aria-current=page`, `aria-expanded` for 友だち and その他 |
 | **Page header** | pages | one row of 56px (`#hd`): back button 44px, title `--fs-5`; a strip of tabs below it where a page needs one | stays at the top while scrolling | `<header>` with the `h1` |
-| **Tabs** | store categories, quest chapters | segmented pills 44px | selected: cream, 2.5px `--ink` rim, bold; the others a light rim; locked shows lock icon | `aria-pressed`/`aria-selected` |
+| **Tabs** | store categories | segmented pills 44px | selected: cream, 2.5px `--ink` rim, bold; the others a light rim; locked shows lock icon | `aria-pressed`/`aria-selected` |
 | **Table** | records list on desktop | rows with dividers, tabular numbers, right-aligned numbers | zebra not needed | `<table>` with headers |
 | **List** | friends, quests, places | row 56–64px: icon/avatar, title + meta, trailing action | divider between rows; no boxed rows | `<ul>`; action buttons named |
 | **Card** | a distinct, pickable object (building card, store item, place photo) | `--panel`/`--card`, `--r-l`, padding 14–16 | only clickable cards lift on hover | the whole card is one button or has one |
 | **Badge** | counts, "new", premium | pill `--fs-2`, 20px tall | colour + text | text, not colour only |
-| **Toast** | result of an action | pill, `--panel`, `--sh-2`, above the session bar | 2.2s + 70ms/char ≤ 6s; held on touch | `role=status` |
+| **Toast** | result of an action | pill, `--panel`, `--sh-2`, above the session bar | 2.2s + 70ms/char ≤ 6s; held on touch; after a purchase one quiet button 元に戻す for 5 s (`Toast.show(key, values, {run})`) | `role=status` |
 | **Alert (inline)** | form error, connection problem | row with icon + text + action | stays until resolved | `role=alert` for errors |
 | **Pagination** | calendar months | ‹ › buttons 44px + month label | disabled at bounds | names "前の月" "次の月" |
 | **Search** | friend @ID | input + button 申請; Enter submits | shows result row or "見つかりませんでした" | label |

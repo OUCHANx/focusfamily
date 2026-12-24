@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-RAcebwocl7sDdiPuIF8Hz5KGNT/aVUz9HeuUXc/h7/U=' 'sha256-nxTZ+GcCcuQMuyIJYJG5Ww8LgYKjva9skx9iDnYvX4Y=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-RVXZEkV9grkwMT2U8vCkTp3bHF/DSAH44PsArfOgNdQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-RAcebwocl7sDdiPuIF8Hz5KGNT/aVUz9HeuUXc/h7/U=' 'sha256-Gz3G9lXiMmykeCaCEGFNeU7/kNolta922AbI5XuIqi0=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-e9KDmrsdEhZTfJj11T1Bdv7yNxREGFUagRZDNKQn+6M='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -187,7 +187,7 @@ try {
 		"./js/day.js": "./js/day.js?v=e5d63f",
 		"./js/folk.js": "./js/folk.js?v=255b28",
 		"./js/fx.js": "./js/fx.js?v=416501",
-		"./js/icons.js": "./js/icons.js?v=fc09fd",
+		"./js/icons.js": "./js/icons.js?v=16d80e",
 		"./js/journey.js": "./js/journey.js?v=589615",
 		"./js/log.js": "./js/log.js?v=e3334a",
 		"./js/parts.js": "./js/parts.js?v=edb545",
@@ -550,12 +550,6 @@ main{
 	touch-action:none;
 	cursor:grab
 }
-.stage .tags{
-	position:absolute;
-	inset:0;
-	pointer-events:none;
-	overflow:hidden
-}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{
 	outline:3px solid var(--lamp2);
 	outline-offset:2px
@@ -568,125 +562,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 		scroll-behavior:auto!important
 	}
 }
-@media (pointer:coarse){
-	.tag{
-		min-height:30px;
-		padding:5px 10px!important
-	}
-}
-.tag{
-	position:absolute;
-	left:0;
-	top:0;
-	pointer-events:auto;
-	transform:translate(-50%,-100%);
-	white-space:nowrap;
-	border:0;
-	cursor:pointer;
-	font:inherit;
-	font-size:var(--fs-2);
-	line-height:var(--lh-tight);
-	padding:3px 9px;
-	border-radius:var(--r-pill);
-	background:var(--chip);
-	color:var(--ink);
-	box-shadow:0 2px 8px rgba(0,0,0,.35);
-	display:flex;
-	gap:6px;
-	align-items:center
-}
-.tag[hidden]{
-	display:none
-}
-.people .live{
-	color:var(--lamp2);
-	font-size:var(--fs-1);
-	font-weight:var(--fw-strong);
-	margin-left:4px
-}
-.tag i{
-	width:8px;
-	height:8px;
-	border-radius:50%;
-	flex:none
-}
-.tag.me{
-	font-weight:var(--fw-strong);
-	border:2px solid var(--lamp)
-}
-.tag.real{
-	background:var(--panel);
-	border:1.5px solid var(--lamp2);
-	font-weight:var(--fw-strong);
-	box-shadow:0 0 10px rgba(255,196,107,.35)
-}
-.tag .fl{
-	margin-left:4px;
-}
-.tag b.you{
-	letter-spacing:var(--ls-label)
-}
-.tag b.brk{
-	color:var(--green);
-	letter-spacing:var(--ls-label)
-}
-.tag.big{
-	font-size:var(--fs-3);
-	padding:6px 12px;
-	border-radius:var(--r-m);
-	flex-direction:column;
-	gap:0;
-	align-items:flex-start;
-	background:var(--chip);
-	border:1px solid rgba(255,196,107,.5)
-}
-.tag.big.far{
-	padding:4px 10px;
-	font-size:var(--fs-2)
-}
-.tag.big.far b{
-	font-size:var(--fs-2)
-}
 /* closed places are smaller and stand behind the open ones */
 /* from far away the number of people stands beside the name */
-.tag.big.far em{
-	margin-left:var(--space-2);
-	font-style:normal;
-	font-weight:var(--fw-text);
-	color:var(--soft)
-}
-.stage .tag.big.lock.far{
-	padding:2px var(--space-2)!important;
-	min-height:24px;
-	opacity:.8
-}
-.tag.big.lock.far b{
-	font-size:var(--fs-1)
-}
-.stage .tag.big.lock.tiny{
-	min-width:24px;
-	padding:2px!important;
-	align-items:center;
-	justify-content:center;
-	border-radius:50%
-}
 /* the finger may land beside the small lock */
-.tag.big.lock.tiny::before{
-	content:"";
-	position:absolute;
-	inset:-10px
-}
-.tag.big b{
-	font-size:var(--fs-3)
-}
-.tag.big span{
-	font-size:var(--fs-2);
-	color:var(--soft)
-}
-.tag.big.lock{
-	border-color:rgba(255,255,255,.18);
-	opacity:.85
-}
 .stage .prof{
 	position:absolute;
 	left:12px;
@@ -858,102 +736,20 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 	font-size:var(--fs-2);
 	color:var(--soft)
 }
-.people{
-	display:grid;
-	gap:4px;
-	max-height:280px;
-	overflow:auto;
-	margin-top:6px
-}
-.people button{
-	display:grid;
-	grid-template-columns:12px minmax(0,1fr) auto;
-	gap:8px;
-	align-items:center;
-	text-align:start;
-	border:0;
-	background:rgba(255,255,255,.04);
-	border-radius:var(--r-s);
-	padding:7px 10px;
-	color:inherit;
-	font:inherit;
-	cursor:pointer
-}
-.people button[aria-pressed=true]{
-	background:var(--pick)
-}
-.people i{
-	width:12px;
-	height:12px;
-	border-radius:50%
-}
-.people b{
-	font-size:var(--fs-3);
-	display:block;
-	overflow:hidden;
-	text-overflow:ellipsis;
-	white-space:nowrap
-}
-.people small{
-	font-size:var(--fs-2);
-	color:var(--soft);
-	display:block;
-	overflow:hidden;
-	text-overflow:ellipsis;
-	white-space:nowrap
-}
-.people em{
-	font-style:normal;
-	font-size:var(--fs-2);
-	color:var(--soft);
-	white-space:nowrap
-}
 .stage [hidden],#friends [hidden]{
 	display:none!important
 }
-.stage .chip.wallet{
-	display:flex;
-	align-items:center;
-	gap:8px;
-	font-size:var(--fs-2);
-	color:var(--wax)
-}
 @media(max-width:600px){
-	.stage .chip.wallet{
-		position:absolute;
-		left:0;
-		top:var(--row2);
-		gap:6px;
-		font-size:var(--fs-2);
-		padding:2px 10px;
-		min-height:32px
-	}
 	.stage .hudL:not(.min){
 		top:100px!important;
 		max-height:calc(100% - 176px)!important
-	}
-	.stage .hud.tl{
-		max-width:calc(100% - 172px)
 	}
 }
 .stage:has(#reward:not([hidden])) .sessbar,body:has(#reward:not([hidden])) #toast{
 	display:none
 }
-.stage .chip.wallet .n{
-	font-weight:var(--fw-strong);
-	font-variant-numeric:tabular-nums
-}
 .stage .akari{
 	display:none!important
-}
-.stage .mybar{
-	bottom:var(--bar-gap)!important;
-	flex-wrap:nowrap!important;
-	padding:6px!important
-}
-.stage .mybar .btn{
-	min-height:40px;
-	padding:0 16px
 }
 /* at the desk the two buttons of the session stand in this place; もちもの is back after standing up */
 .stage:has(#sessBar:not([hidden])) #myBar:not(.up){
@@ -976,30 +772,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 .stage .akari b{
 	font-size:var(--fs-4);
 	color:#fff
-}
-.stage .mybar{
-	position:absolute;
-	left:50%;
-	bottom:12px;
-	transform:translateX(-50%);
-	display:flex;
-	gap:8px;
-	background:var(--chip);
-	padding:8px;
-	border-radius:var(--r-l);
-	border:1px solid var(--line);
-	flex-wrap:wrap;
-	justify-content:center;
-	max-width:calc(100% - 24px)
-}
-.stage .mybar.act{
-	bottom:70px
-}
-.mybar .lbl{
-	align-self:center;
-	font-size:var(--fs-2);
-	color:var(--soft);
-	padding:0 6px
 }
 .stage .reward{
 	position:absolute;
@@ -1195,20 +967,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 	border-radius:var(--r-pill);
 	background:linear-gradient(90deg,var(--lamp2),var(--lamp))
 }
-.bcard .ubar{
-	margin:6px 0 2px;
-	background:rgba(255,255,255,.12)
-}
-.tag .pin{
-	display:inline-block;
-	width:9px;
-	height:9px;
-	border-radius:50%;
-	background:#58d06c;
-	box-shadow:0 0 6px #58d06c;
-	margin-right:5px;
-	vertical-align:1px
-}
 :is(.stage .pg,.over .places) button.lock small{
 	color:var(--soft)
 }
@@ -1243,44 +1001,6 @@ dialog.sheet::backdrop{
 	color:inherit;
 	font-size:var(--fs-4);
 	cursor:pointer
-}
-.items3{
-	display:grid;
-	grid-template-columns:repeat(auto-fill,minmax(130px,1fr));
-	gap:8px;
-	margin-top:10px
-}
-.items3 .it{
-	display:grid;
-	justify-items:center;
-	gap:2px;
-	border:1px solid var(--line);
-	background:var(--card2);
-	border-radius:var(--r-m);
-	padding:10px 8px;
-	color:inherit;
-	font:inherit;
-	cursor:pointer
-}
-.items3 .it:disabled{
-	opacity:.45;
-	cursor:default
-}
-.items3 .em{
-	font-size:var(--fs-6);
-	line-height:var(--lh-num)
-}
-.items3 b{
-	font-size:var(--fs-3)
-}
-.items3 small{
-	font-size:var(--fs-1);
-	color:var(--soft)
-}
-.items3 em{
-	font-style:normal;
-	font-size:var(--fs-2);
-	color:var(--lamp2)
 }
 /* entering a room: a dotted night globe with small lights wherever people are focusing */
 .stage .travel{
@@ -1326,74 +1046,11 @@ dialog.sheet::backdrop{
 	padding:20px
 }
 /* instead of the 3D picture when it cannot be drawn: what happened, what still works, and in a room the list of seats itself */
-.stage .no3d{
-	/* between the chips at the top and the session bar at the bottom; lower while the chip of a new version (--chip-h) stands above it */
-	--from:calc(var(--top-rows) + var(--space-6));
-	--to:calc(var(--bar-gap) + var(--bar-gap));
-	--chip-h:0px;
-	position:absolute;
-	inset:calc(var(--from) + var(--chip-h)) var(--space-3) var(--to);
-	margin:auto;
-	height:fit-content;
-	max-width:var(--sheet-w);
-	max-height:calc(100% - var(--from) - var(--chip-h) - var(--to));
-	overflow:auto;
-	overscroll-behavior:contain;
-	background:var(--card);
-	color:var(--ink);
-	border:2px solid var(--edge);
-	border-radius:var(--r-l);
-	box-shadow:var(--sh-2);
-	padding:var(--space-4)
-}
-.stage .no3d .grid button{
-	width:44px;
-	height:44px
-}
 /* these only move the picture */
 .stage:has(.no3d) .mini{
 	display:none
 }
-.stage .no3d h2{
-	margin:0;
-	font-size:var(--fs-4);
-	font-weight:var(--fw-title)
-}
-.stage .no3d p{
-	margin:var(--space-1) 0 0;
-	font-size:var(--fs-3);
-	line-height:var(--lh-body)
-}
-.stage .no3d .acts{
-	margin-top:var(--space-3)
-}
 /* very narrow: smaller sentences, so that the first seats of the list are seen; it begins below the second line of chips */
-@media (max-width:374.98px){
-	.stage .no3d{
-		--from:calc(var(--row2) + var(--hit) + var(--space-4));
-		padding:var(--space-3)
-	}
-	.stage .no3d p{
-		font-size:var(--fs-2);
-		line-height:var(--lh-small)
-	}
-}
-@media (max-height:499.98px){
-	.stage .no3d{
-		--from:var(--space-8);
-		--to:calc(var(--bar-gap) + var(--space-2));
-		max-width:var(--sheet-w2);
-		display:flex;
-		gap:var(--space-5)
-	}
-	.stage .no3d>div{
-		flex:1 1 0
-	}
-	.stage .no3d .list{
-		flex:1.4 1 0;
-		margin-top:0
-	}
-}
 .btn{
 	border:1px solid var(--line);
 	background:rgba(40,30,60,.88);
@@ -1454,34 +1111,6 @@ dialog.sheet::backdrop{
 	font-size:var(--fs-4);
 	margin:0 0 6px
 }
-.occ{
-	display:flex;
-	align-items:baseline;
-	gap:8px;
-	margin:0;
-	flex-wrap:wrap
-}
-.occ b{
-	font-size:var(--fs-7);
-	line-height:var(--lh-num);
-	font-weight:var(--fw-title)
-}
-.occ span{
-	color:var(--soft);
-	font-size:var(--fs-3)
-}
-.zones{
-	display:grid;
-	gap:6px;
-	margin-top:10px
-}
-.zone{
-	display:grid;
-	grid-template-columns:7.5em minmax(0,1fr) max-content;
-	gap:8px;
-	align-items:center;
-	font-size:var(--fs-2)
-}
 .tr{
 	height:10px;
 	border-radius:var(--r-s);
@@ -1493,33 +1122,6 @@ dialog.sheet::backdrop{
 	height:100%;
 	background:var(--lamp);
 	border-radius:var(--r-s)
-}
-.zone .n{
-	text-align:right;
-	color:var(--soft);
-	white-space:nowrap
-}
-.cd{
-	display:flex;
-	justify-content:space-between;
-	align-items:baseline;
-	flex-wrap:wrap;
-	gap:var(--space-1) 10px;
-	text-decoration:none;
-	color:inherit
-}
-.cd b{
-	font-size:var(--fs-6);
-	font-weight:var(--fw-title);
-	color:var(--lamp2);
-	white-space:nowrap
-}
-.cd span{
-	flex:1 1 9em;
-	min-width:0;
-	overflow-wrap:anywhere;
-	font-size:var(--fs-3);
-	color:var(--soft)
 }
 .seatname{
 	font-size:var(--fs-5);
@@ -1627,65 +1229,11 @@ textarea{
 	font-size:var(--fs-2);
 	margin:10px 0 0
 }
-details.list{
-	margin-top:12px
-}
-details.list summary{
-	cursor:pointer;
-	font-weight:var(--fw-strong);
-	font-size:var(--fs-3);
-	min-height:44px;
-	display:flex;
-	align-items:center
-}
-.grid{
-	display:flex;
-	flex-wrap:wrap;
-	gap:4px;
-	margin:4px 0 12px
-}
-.grid button{
-	width:40px;
-	height:40px;
-	border-radius:var(--r-s);
-	border:1px solid var(--line);
-	background:rgba(127,210,143,.18);
-	font-size:var(--fs-2);
-	cursor:pointer
-}
-.grid button.taken{
-	background:rgba(255,255,255,.04);
-	color:var(--soft)
-}
-.grid button.blk{
-	background:rgba(180,140,255,.15);
-	color:var(--purple)
-}
-.grid button.me{
-	background:var(--lamp);
-	color:#2a1206
-}
 .grid button[aria-pressed=true]{
 	outline:2px solid var(--pick-edge)
 }
 .legend[hidden],.list[hidden]{
 	display:none
-}
-.legend{
-	display:flex;
-	flex-wrap:wrap;
-	gap:4px 14px;
-	font-size:var(--fs-2);
-	color:var(--soft);
-	margin-top:8px
-}
-.legend i{
-	display:inline-block;
-	width:10px;
-	height:10px;
-	border-radius:50%;
-	margin-inline-end:5px;
-	vertical-align:middle
 }
 /* records */
 .stats{
@@ -1909,16 +1457,10 @@ details.list summary{
 	border:0;
 	z-index:1
 }
-.stage .mini{
-	bottom:var(--bar-gap)!important
-}
 .stage .sessbar{
 	bottom:var(--bar-gap)!important
 }
 .stage .hudL.min{
-	bottom:var(--bar-gap)!important
-}
-.stage .bcard{
 	bottom:var(--bar-gap)!important
 }
 :is(.stage,.over) .places{
@@ -1935,20 +1477,10 @@ details.list summary{
 	display:inline-block;
 	overflow:visible
 }
-.more .ic{
-	width:24px;
-	height:24px
-}
 .stage .round .ic{
 	width:28px;
 	height:28px;
 	vertical-align:middle
-}
-.chip.wallet .ic{
-	width:18px;
-	height:18px;
-	margin-right:3px;
-	vertical-align:-4px
 }
 .ic.cur{
 	width:18px;
@@ -1962,54 +1494,8 @@ details.list summary{
 	margin-right:3px;
 	vertical-align:-3px
 }
-.more{
-	display:grid;
-	grid-template-columns:repeat(4,1fr);
-	gap:6px
-}
-.more button[hidden]{
-	display:none
-}
-.more button{
-	display:grid;
-	place-items:center;
-	gap:2px;
-	min-height:64px;
-	border-radius:var(--r-m);
-	border:1px solid var(--line);
-	background:rgba(255,255,255,.05);
-	color:var(--ink);
-	font:inherit;
-	font-size:var(--fs-1);
-	font-weight:var(--fw-strong);
-	cursor:pointer
-}
-.more button span{
-	font-size:var(--pic-s)
-}
 .prem{
 	text-align:center
-}
-.stage .bcard .rooms{
-	display:flex;
-	gap:6px;
-	flex-wrap:wrap;
-	margin-top:4px
-}
-.stage .bcard .rooms button{
-	min-height:34px;
-	border-radius:var(--r-s);
-	padding:0 10px;
-	border:1px solid var(--line);
-	background:rgba(255,255,255,.06);
-	color:inherit;
-	font:inherit;
-	font-size:var(--fs-2);
-	cursor:pointer
-}
-.stage .bcard .rooms small{
-	margin-left:4px;
-	opacity:.8
 }
 .it small.short{
 	color:var(--lamp2);
@@ -2271,21 +1757,6 @@ details.list summary{
 .calgrid .d.today{
 	outline:2px solid var(--wax)
 }
-.stage .hud{
-	position:absolute;
-	top:10px;
-	display:flex;
-	gap:8px;
-	z-index:6;
-	align-items:center
-}
-.stage .hud.tl{
-	left:12px;
-	max-width:calc(100% - 130px)
-}
-.stage .hud.tright{
-	right:12px
-}
 .stage .chip{
 	border:1px solid var(--line);
 	background:var(--chip);
@@ -2299,11 +1770,6 @@ details.list summary{
 	white-space:nowrap;
 	overflow:hidden;
 	text-overflow:ellipsis
-}
-.stage .chip small{
-	color:var(--green);
-	font-weight:var(--fw-strong);
-	margin-left:6px
 }
 .stage .round{
 	width:44px;
@@ -2427,59 +1893,6 @@ details.list summary{
 	font-weight:var(--fw-strong);
 	color:var(--lamp2);
 	font-size:var(--fs-3)
-}
-.stage .bcard{
-	position:absolute;
-	left:12px;
-	bottom:var(--bar-gap);
-	width:min(360px,calc(100% - 24px));
-	background:var(--panel);
-	border:1px solid var(--line);
-	border-radius:var(--r-l);
-	padding:var(--space-4);
-	z-index:8;
-	box-shadow:0 14px 40px rgba(0,0,0,.45);
-	animation:panelIn var(--t-base) ease-out
-}
-.stage .bcard h3{
-	margin:0;
-	font-size:var(--fs-5)
-}
-.stage .bcard .stopnote{
-	margin:var(--space-2) 0 0;
-	padding:var(--space-2) var(--space-3);
-	border-radius:var(--r-s);
-	background:var(--card2);
-	color:var(--ink);
-	font-size:var(--fs-3);
-	font-weight:var(--fw-strong)
-}
-.stage .bcard .x{
-	position:absolute;
-	right:10px;
-	top:10px;
-	width:var(--hit);
-	height:var(--hit);
-	border-radius:50%;
-	border:0;
-	background:rgba(255,255,255,.08);
-	color:inherit;
-	cursor:pointer
-}
-.stage .bcard p{
-	margin:2px 0;
-	color:var(--soft);
-	font-size:var(--fs-3)
-}
-.stage .bcard .live{
-	color:var(--green);
-	font-weight:var(--fw-strong)
-}
-.stage .bcard .go{
-	width:100%;
-	margin-top:10px;
-	min-height:48px;
-	font-size:var(--fs-4)
 }
 /* friends panel (same sheet as All places, on the right) */
 :is(.stage,.over) .places.fr{
@@ -2755,10 +2168,6 @@ details.list summary{
 	text-decoration:underline;
 	cursor:pointer;
 	padding:2px
-}
-.tag.real.friend{
-	border-color:var(--green);
-	box-shadow:0 0 10px rgba(127,210,143,.45)
 }
 /* all places: a photo grid on the left (bottom sheet on phones) */
 /* banner shown when the mouse rests on a building name in town */
@@ -3767,10 +3176,6 @@ dialog.askd{
 .ph img~.em{
 	display:none
 }
-.bcard .mu .ic{
-	width:22px;
-	height:22px
-}
 :is(.stage .pg,.over .places) b{
 	font-size:var(--fs-2);
 	padding:0 8px;
@@ -3782,42 +3187,6 @@ dialog.askd{
 	padding:0 8px
 }
 /* 入る never scrolls away: it stands on a strip of the card's own paper; a low screen gets a lower picture */
-.stage .bcard .go{
-	margin-top:0
-}
-.stage .bcard .gobar{
-	position:sticky;
-	bottom:calc(-1*var(--space-4));
-	z-index:1;
-	margin:0 calc(-1*var(--space-4)) calc(-1*var(--space-4));
-	padding:var(--space-2) var(--space-4) var(--space-4);
-	background:var(--panel);
-	border-radius:0 0 var(--r-l) var(--r-l)
-}
-.stage .bcard>.go{
-	margin-top:var(--space-3)
-}
-@media (max-height:720px){
-	.stage .bcard .ph{
-		aspect-ratio:auto;
-		height:clamp(72px,18dvh,120px)
-	}
-}
-@media (max-height:480px){
-	.stage .bcard .ph{
-		display:none
-	}
-}
-.stage .bcard .ph{
-	border-radius:var(--r-m);
-	margin:-2px 0 8px
-}
-.stage .bcard .go2{
-	width:100%;
-	margin-top:8px;
-	min-height:40px;
-	font-size:var(--fs-3)
-}
 @media(max-width:600px){
 	:is(.stage,.over) .places{
 		top:auto;
@@ -3826,18 +3195,6 @@ dialog.askd{
 		width:auto;
 		max-height:62%
 	}
-}
-.stage .mini{
-	position:absolute;
-	right:12px;
-	bottom:12px;
-	width:150px;
-	height:150px;
-	border-radius:var(--r-l);
-	border:1px solid var(--line);
-	z-index:5;
-	cursor:pointer;
-	box-shadow:0 6px 20px rgba(0,0,0,.35)
 }
 .stage .pill{
 	bottom:var(--bar-gap)!important
@@ -3895,69 +3252,10 @@ dialog.askd{
 		transform:translateY(8px)
 	}
 }
-.stage .bcard .em{
-	font-size:var(--fs-7);
-	line-height:var(--lh-one)
-}
-.stage .bcard .mu{
-	display:inline-flex;
-	gap:6px;
-	align-items:center;
-	margin-top:6px;
-	border:1px solid var(--line);
-	background:rgba(255,255,255,.06);
-	color:inherit;
-	border-radius:var(--r-pill);
-	padding:4px 12px;
-	font:inherit;
-	font-size:var(--fs-3);
-	cursor:pointer
-}
-.stage .bcard .three{
-	display:grid;
-	grid-template-columns:repeat(3,1fr);
-	gap:8px;
-	margin-top:10px
-}
-.stage .bcard .three button{
-	display:grid;
-	gap:4px;
-	justify-items:center;
-	padding:10px 4px;
-	border-radius:var(--r-m);
-	border:1px solid var(--line);
-	background:rgba(255,255,255,.06);
-	color:inherit;
-	font:inherit;
-	font-weight:var(--fw-strong);
-	cursor:pointer
-}
-.stage .bcard .three .ic{
-	width:40px;
-	height:40px
-}
-.stage .bcard.mid{
-	left:50%;
-	bottom:auto!important;
-	top:50%;
-	transform:translate(-50%,-50%);
-	animation:none
-}
-.stage .bcard.mid h3,.stage .bcard.mid h3+p{
-	padding-inline-end:var(--hit)
-}
 /* the paper of the note starts below the round button */
-.stage .bcard.mid .stopnote{
-	margin-top:var(--space-5);
-	padding-inline-end:var(--space-3)
-}
 @media(max-width:600px){
 	.stage .hudL .card.tm{
 		display:none
-	}
-	.stage .mini{
-		width:96px;
-		height:96px
 	}
 	.stage .hudL .clock{
 		font-size:var(--fs-7);
@@ -4183,14 +3481,6 @@ dialog h2{
 		transition:none!important
 	}
 }
-#plHere .zone{
-	grid-template-columns:minmax(7em,9em) minmax(0,1fr) max-content
-}
-#plHere .zone>:first-child{
-	white-space:nowrap;
-	overflow:hidden;
-	text-overflow:ellipsis
-}
 /* phones: panels that hold the timer end above the bar */
 @media(max-width:600px){
 	.stage .hudL{
@@ -4209,9 +3499,6 @@ dialog h2{
 		width:var(--hit);
 		height:var(--hit)
 	}
-	.stage .bcard .mu{
-		min-height:var(--hit)
-	}
 	.btn,.chips button,.calhead button,dialog button{
 		min-height:var(--hit)
 	}
@@ -4219,9 +3506,6 @@ dialog h2{
 		min-width:var(--hit)
 	}
 	@media(max-width:600px){
-		.stage .chip.wallet{
-			min-height:var(--hit)
-		}
 	}
 	.qtabs button,button[data-claim],button[data-del],button[data-rm]{
 		min-height:var(--hit)
@@ -4268,10 +3552,6 @@ dialog h2{
 	}
 	#dur:disabled{
 		opacity:.45
-	}
-	.cd{
-		min-height:var(--hit);
-		align-items:center
 	}
 	.q .rw button,.qbonus button,.items li button,.items li input[type=number],.prof .sb2,.prof .pill2,.stage .mybar .btn,.stage .bcard .rooms button,.fr .row input,.stage .bcard .go2{
 		min-height:var(--hit)
@@ -4615,8 +3895,6 @@ dialog.cc .ccw>div{
 body:has(#no3d) .newver{
 	top:calc(var(--top-rows) + var(--space-6))
 }
-body:has(#newver:not([hidden])) .stage .no3d{
-	--chip-h:var(--space-8)}
 @media (max-height:499.98px){
 	body:has(#no3d) .newver{
 		top:var(--space-8)
@@ -5155,58 +4433,6 @@ dialog.cc .acts{
 	}
 }
 /* the coach stands above whatever card or sheet is open; Coach.place() sets left, top and the width */
-.stage .coach{
-	position:absolute;
-	left:var(--space-3);
-	top:var(--space-8);
-	z-index:var(--z-toast);
-	display:flex;
-	align-items:center;
-	gap:var(--space-2);
-	padding:var(--space-1) var(--space-2) var(--space-1) var(--space-3);
-	border-radius:var(--r-m);
-	font-weight:var(--fw-strong);
-	font-size:var(--fs-3);
-	line-height:var(--lh-tight)
-}
-.stage .coach b{
-	flex:none;
-	font-size:var(--fs-2);
-	color:var(--on-lamp);
-	background:var(--lamp2);
-	border-radius:var(--r-pill);
-	padding:2px 8px
-}
-.stage .coach .say{
-	flex:1;
-	min-height:var(--hit);
-	display:flex;
-	align-items:center;
-	padding:0;
-	border:0;
-	background:none;
-	color:inherit;
-	font:inherit;
-	text-align:start
-}
-.stage .coach .say span span{
-	display:inline-block
-}
-.stage .coach button.say{
-	cursor:pointer
-}
-.stage .coach .skip{
-	flex:none;
-	min-height:var(--hit);
-	min-width:var(--hit);
-	background:none;
-	border:0;
-	color:var(--soft);
-	font:inherit;
-	font-size:var(--fs-2);
-	cursor:pointer;
-	text-decoration:underline
-}
 /* the name the first step points at: a soft ring that breathes */
 .tag.aim::after{
 	content:"";
@@ -5300,39 +4526,8 @@ dialog.sheet::backdrop{
 .stage .chip{
 	border-radius:var(--r-pill)
 }
-.stage .chip.wallet{
-	color:var(--ink)
-}
-.stage .chip small{
-	color:var(--green)
-}
 /* 3D name tags read as little paper labels */
-.tag{
-	background:var(--panel);
-	color:var(--ink);
-	border:2px solid var(--edge);
-	box-shadow:0 2px 0 var(--ledge)
-}
-.tag.big{
-	background:var(--panel);
-	border:2px solid var(--edge)
-}
-.tag.big span{
-	color:var(--soft)
-}
-.tag.me{
-	border:2.5px solid var(--ink)
-}
-.tag b.brk{
-	color:var(--green)
-}
 /* the coach is the same speech bubble as .bubble */
-.stage .coach{
-	background:var(--panel);
-	color:var(--ink);
-	border:2px solid var(--edge);
-	box-shadow:0 3px 0 var(--ledge)
-}
 /* timer: big friendly digits */
 .stage .hudL .clock{
 	color:var(--ink);
@@ -5454,70 +4649,15 @@ dialog.sheet{
 	padding:2px 16px 0;
 	color:#5a3418
 }
-.stage .chip:first-child,.stage #placeChip{
-	background:var(--card)
-}
 /* the place chip: name above, below it the real people who are here */
-.stage #placeChip{
-	display:flex;
-	align-items:center;
-	gap:var(--space-2);
-	min-width:6em;
-	line-height:var(--lh-num)
-}
-#placeChip .pc-ic{
-	flex:none;
-	width:var(--space-5);
-	height:var(--space-5);
-	margin:0
-}
-#placeChip .pc-t{
-	min-width:0;
-	text-align:start
-}
-#placeChip b,#placeChip small{
-	display:block;
-	margin:0;
-	overflow:hidden;
-	text-overflow:ellipsis;
-	white-space:nowrap
-}
-#placeChip small{
-	margin-top:1px;
-	font-size:var(--fs-1);
-	font-weight:var(--fw-strong);
-	color:var(--soft)
-}
-@media (max-width:480px){
-	.stage #placeChip{
-		padding-inline:var(--space-3)
-	}
-	#placeChip .pc-ic{
-		display:none
-	}
-}
 /* very narrow: the two counts go below each other instead of losing one, and the second line of chips starts lower */
 @media (max-width:374.98px){
 	:root{
 		--row2:66px;
 	}
-	.stage #placeChip{
-		padding-inline:var(--space-2);
-		border-radius:var(--r-m)
-	}
-	#placeChip b{
-		font-size:var(--fs-1)
-	}
 	.stage .sessbar .btn{
 		padding-inline:var(--space-3);
 		font-size:var(--fs-3)
-	}
-	#placeChip small{
-		white-space:normal;
-		word-break:keep-all
-	}
-	#placeChip small span{
-		display:inline-block
 	}
 }
 /* the narrowest phones: two lines of name and two of counts. Only in a room; in the town the chips would push the names of the buildings away */
@@ -5527,46 +4667,6 @@ dialog.sheet{
 	}
 }
 /* no connection: beside the name of the place; on phones in the second line, after the points (Float sets --net-x) */
-.stage #netChip{
-	flex:none;
-	font-size:var(--fs-2);
-	color:var(--soft)
-}
-.stage #netChip::before{
-	content:"";
-	width:var(--space-2);
-	height:var(--space-2);
-	margin-inline-end:var(--space-2);
-	border-radius:50%;
-	background:var(--soft);
-	display:inline-block
-}
-@media (max-width:600px){
-	.stage #netChip{
-		position:absolute;
-		left:var(--net-x,0);
-		top:var(--net-y,var(--row2));
-		padding:0 var(--space-3);
-		white-space:nowrap
-	}
-}
-@media (max-width:374.98px){
-	.stage .hud.tl{
-		gap:var(--space-1)
-	}
-	.stage #placeChip b{
-		white-space:normal;
-		display:-webkit-box;
-		-webkit-box-orient:vertical;
-		-webkit-line-clamp:2
-	}
-	.more{
-		grid-template-columns:repeat(3,1fr)
-	}
-}
-.more button{
-	word-break:keep-all
-}
 .net-still{
 	min-height:0;
 	margin:0 0 var(--space-2);
@@ -5739,18 +4839,6 @@ dialog.sheet{
 	font-weight:var(--fw-strong);
 	line-height:var(--lh-tight);
 	color:var(--soft)
-}
-.stage .bcard .live.none{
-	color:var(--soft)
-}
-.zone .n small{
-	display:block;
-	white-space:nowrap;
-	font-size:var(--fs-1);
-	color:var(--soft)
-}
-.tag:not(.big){
-	border-radius:12px 12px 12px 4px
 }
 .btn,.chips button,.qtabs button{
 	border-radius:var(--r-m)
@@ -6032,10 +5120,6 @@ dialog.sheet{
 	font-size:var(--fs-4);
 	line-height:var(--lh-one);
 	pointer-events:none
-}
-.stage .bcard::before{
-	right:16px;
-	bottom:14px
 }
 .reward::before{
 	left:18px;
@@ -6598,11 +5682,6 @@ dialog.sheet{
 	color:var(--wax);
 	font-weight:var(--fw-strong)
 }
-.items3 .it .thumb{
-	width:64px;
-	height:64px;
-	object-fit:contain
-}
 /* closet: リセット is a quiet text action; label above its controls */
 [data-reset].btn{
 	background:none;
@@ -6674,12 +5753,6 @@ p,li,small,h2,h3,h4,.note,b,span{
 .subj .nm i{
 	box-shadow:0 0 0 1.5px var(--edge);
 	margin-inline-start:2px
-}
-.stage .bcard .x{
-	z-index:3
-}
-.stage .bcard::before{
-	display:none
 }
 .shop-cats button{
 	min-height:40px;
@@ -7046,54 +6119,14 @@ dialog.shopd[open]{
 	width:24px;
 	height:24px
 }
-.stage #placeChip{
-	min-width:0;
-	max-width:100%;
-	overflow:hidden;
-	text-overflow:ellipsis;
-	white-space:nowrap
-}
 .stage.sheet-open #prof,.stage.sheet-open #chatP,.stage.sheet-open #spkP,.stage.sheet-open #hudL,.stage.sheet-open #mini{
 	visibility:hidden
 }
 /* ---- a running, folded timer keeps the right corner: the small map of the town, and on phones もちもの in My Home, step to the left corner ---- */
-.stage:has(#hudL.min:not([hidden])) .mini{
-	left:var(--space-3);
-	right:auto
-}
-@media (max-width:600px){
-	.stage:has(#hudL.min:not([hidden])) #myBar{
-		left:var(--space-3);
-		transform:none
-	}
-	/* the buttons of a chosen thing use the whole width */
-	.stage .mybar.act{
-		left:var(--space-3);
-		right:var(--space-3);
-		transform:none;
-		flex-wrap:wrap!important
-	}
-	.stage .mybar.act:has([data-a=stash]) .lbl{
-		flex:0 0 100%;
-		text-align:center
-	}
-}
 /* …one line each; もちもの and the folded timer step back until the thing stands */
 @media (max-width:600px),(max-height:499.98px){
-	.stage .mybar.act .btn{
-		padding:0 var(--space-3);
-		white-space:nowrap
-	}
-	.stage .mybar.act .lbl{
-		white-space:nowrap
-	}
 	.stage:has(#myAct:not([hidden])) #myBar,.stage:has(#myAct:not([hidden])) .hudL.min{
 		display:none
-	}
-}
-@media (max-width:400px){
-	.stage .mybar.act .btn{
-		padding:0 var(--space-2)
 	}
 }
 @media (max-width:350px){
@@ -7431,47 +6464,7 @@ body:has(#travel:not([hidden])) .over{
 	}
 }
 /* その他: three short groups of picture tiles */
-.drawer{
-	position:absolute;
-	left:0;
-	right:0;
-	bottom:var(--bar-gap);
-	width:min(var(--sheet-w),calc(100% - 2*var(--space-2)));
-	margin-inline:auto;
-	max-height:calc(100% - var(--bar-gap) - var(--space-3));
-	overflow-y:auto;
-	overscroll-behavior:contain;
-	padding:var(--space-3) var(--space-2);
-	border-radius:var(--r-l);
-	animation:panelIn var(--t-base) ease-out
-}
-.drawer h2{
-	font-weight:var(--fw-strong);
-	margin:var(--space-3) 0 var(--space-1);
-	padding-inline:var(--space-3);
-	font-size:var(--fs-2);
-	color:var(--soft)
-}
-.drawer h2:first-of-type{
-	margin-top:0
-}
-.more{
-	grid-template-columns:repeat(5,minmax(0,1fr));
-	gap:0
-}
-@media (max-width:599.98px){
-	.more{
-		grid-template-columns:repeat(4,minmax(0,1fr))
-	}
-}
 @media (max-width:374.98px){
-	.more{
-		grid-template-columns:repeat(4,minmax(max-content,1fr));
-		column-gap:var(--space-2)
-	}
-	.drawer .more b{
-		font-size:var(--fs-0)
-	}
 	#v-log .stat .v+.k{
 		font-size:var(--fs-0);
 		white-space:nowrap
@@ -7480,64 +6473,7 @@ body:has(#travel:not([hidden])) .over{
 		padding-inline:var(--space-2)
 	}
 }
-.more button{
-	position:relative;
-	align-content:center;
-	gap:var(--space-1);
-	min-height:72px;
-	padding:var(--space-1) 0;
-	border:0;
-	background:none
-}
-.more b{
-	font-size:var(--fs-1);
-	font-weight:var(--fw-strong);
-	letter-spacing:var(--ls-num);
-	white-space:nowrap
-}
-.more button span .ic{
-	display:block;
-	width:36px;
-	height:36px
-}
 /* news from the operator: one line on top of the sheet, the whole list opens with a tap */
-.newsc{
-	position:relative;
-	display:flex;
-	align-items:center;
-	gap:var(--space-2);
-	width:100%;
-	min-height:var(--hit);
-	margin:0 0 var(--space-3);
-	padding:var(--space-1) var(--space-3);
-	border:2px solid var(--edge);
-	border-radius:var(--r-m);
-	background:var(--card);
-	color:var(--ink);
-	font:inherit;
-	font-size:var(--fs-2);
-	text-align:left;
-	cursor:pointer
-}
-.newsc[hidden]{
-	display:none
-}
-.newsc b{
-	flex:none
-}
-.newsc span{
-	flex:1;
-	overflow:hidden;
-	text-overflow:ellipsis;
-	white-space:nowrap
-}
-.newsc .dot{
-	flex:none;
-	width:12px;
-	height:12px;
-	border-radius:50%;
-	background:var(--danger)
-}
 .newsl{
 	list-style:none;
 	margin:0 0 var(--space-4);
@@ -7558,49 +6494,6 @@ body:has(#travel:not([hidden])) .over{
 	color:var(--pick-ink)
 }
 /* a phone on its side: the group names stand beside their tiles, so that all three groups fit above the bar */
-@media (max-height:499.98px){
-	.drawer{
-		width:min(600px,calc(100% - 2*var(--space-2)))
-	}
-	.drawer:not([hidden]){
-		display:grid;
-		grid-template-columns:max-content minmax(0,1fr);
-		align-items:center;
-		padding-block:var(--space-1)
-	}
-	.drawer::before{
-		display:none
-	}
-	.drawer h2{
-		margin:0
-	}
-	/* 勉強 has only two tiles: the news stand beside them, two lines high */
-	.newsc{
-		grid-area:2/2;
-		justify-self:end;
-		width:calc(60% - var(--space-3));
-		margin:0;
-		z-index:1
-	}
-	.newsc span{
-		display:-webkit-box;
-		-webkit-box-orient:vertical;
-		-webkit-line-clamp:2;
-		white-space:normal
-	}
-	.newsc .dot span{
-		display:block
-	}
-	.drawer h2:nth-of-type(2){
-		grid-row:2
-	}
-	.drawer h2:nth-of-type(2)+.more{
-		grid-area:2/2
-	}
-	.more button{
-		min-height:64px
-	}
-}
 /* pages: one line with the way back and the title */
 #hd{
 	position:sticky;
@@ -7688,26 +6581,6 @@ body:has(.over>.sheetp:not([hidden]):not(.docked)) .sessbar,.stage:has(:is(#plac
 	text-underline-offset:3px
 }
 /* 続きから in the town: the last room, subject and length, one tap */
-.stage .sessbar #b-cont{
-	min-width:0;
-	display:grid;
-	align-content:center;
-	padding-block:var(--space-1);
-	text-align:center;
-	white-space:normal;
-	line-height:var(--lh-tight)
-}
-#b-cont b{
-	font-weight:var(--fw-strong)
-}
-#b-cont small{
-	font-size:var(--fs-1);
-	color:var(--soft);
-	word-break:keep-all
-}
-#b-cont small span{
-	display:inline-block
-}
 /* the shared start: one line above this row, or beside it where there is room */
 .stage .sessbar{
 	flex-wrap:wrap;
@@ -7784,20 +6657,7 @@ body:has(.over>.sheetp:not([hidden]):not(.docked)) .sessbar,.stage:has(:is(#plac
 	}
 }
 /* the small map of the town stands above this row where both do not fit side by side */
-@media (max-width:600px){
-	.stage:has(#sessBar:not([hidden])) .mini{
-		bottom:calc(var(--bar-gap) + var(--hit-l) + var(--space-3))!important
-	}
-	.stage:has(#shLine:not([hidden])~#b-cont:not([hidden])) .mini{
-		bottom:calc(var(--bar-gap) + 2*var(--hit-l) + var(--space-4))!important
-	}
-}
 /* a break at home, walking about: もちもの stands above the row of the break; both step back while a thing is put down or chosen */
-.stage:has(#sessBar:not([hidden])) #myBar.up{
-	left:50%;
-	bottom:calc(var(--bar-gap) + var(--hit-l) + var(--space-2))!important;
-	transform:translateX(-50%)
-}
 .stage:has(#myAct:not([hidden])) :is(#myBar,.sessbar){
 	display:none
 }
@@ -7884,14 +6744,6 @@ body:has(#startD[open]) :is(.over,.stage .hud,.stage .sessbar){
 	}
 }
 /* the days until the exam on the chip of the town */
-#placeChip .pc-cd{
-	flex:none;
-	padding-inline-start:var(--space-2);
-	border-inline-start:1.5px solid var(--line);
-	font-size:var(--fs-2);
-	font-weight:var(--fw-strong);
-	color:var(--wax)
-}
 /* ---------- today's goal ---------- */
 .ring{
 	flex:none;
@@ -7953,9 +6805,6 @@ body:has(#startD[open]) :is(.over,.stage .hud,.stage .sessbar){
 }
 .dayrow[hidden]{
 	display:none
-}
-#plHere .dayrow{
-	margin:0
 }
 .dayrow span{
 	flex:1;
@@ -8133,20 +6982,6 @@ body:has(#startD[open]) :is(.over,.stage .hud,.stage .sessbar){
 	border-color:var(--ink)
 }
 /* the narrow chip: the ring takes as little as it can, so that the counts keep their line */
-@media (max-width:374.98px){
-	#placeChip{
-		gap:var(--space-1)
-	}
-	/* in the town only the loudspeaker stands on the right */
-	.stage .hud.tl:has(.pc-cd){
-		max-width:calc(100% - 76px)
-	}
-	#placeChip .ring{
-		width:20px;
-		height:20px;
-		stroke-width:6
-	}
-}
 /* on the reward card */
 .reward .rday{
 	display:flex;
@@ -8403,73 +7238,8 @@ body:has(#startD[open]) :is(.over,.stage .hud,.stage .sessbar){
 	.reward .rname,.reward .rwhy+.rtasks{
 		margin-top:var(--space-1)
 	}
-	.hello .spirit{
-		width:var(--space-7);
-		height:var(--space-7)
-	}
-	.stage .bcard.hello h3{
-		font-size:var(--fs-4)
-	}
 }
 /* the welcome card */
-.stage .bcard.hello{
-	display:grid;
-	grid-template-columns:minmax(0,1fr);
-	gap:var(--space-3)
-}
-.stage .bcard.hello[hidden]{
-	display:none
-}
-.hello .hetop{
-	display:flex;
-	align-items:center;
-	gap:var(--space-3);
-	padding-inline-end:var(--space-6)
-}
-.stage .bcard.hello :is(h3,p){
-	margin:0;
-	padding:0;
-	overflow-wrap:anywhere
-}
-.hello h3 span{
-	display:inline-block
-}
-.stage .bcard.hello .hesay{
-	color:var(--ink)
-}
-.hello .heweek{
-	display:grid;
-	gap:var(--space-2)
-}
-.hello .btn{
-	min-height:var(--hit)
-}
-.hello .btn.main{
-	min-height:var(--hit-l);
-	font-size:var(--fs-4)
-}
-.hello .btn span{
-	display:inline-block;
-	max-width:100%;
-	overflow-wrap:anywhere
-}
-.stage .bcard.hello .hetodo{
-	min-height:1.6em;
-	overflow:hidden;
-	white-space:nowrap;
-	text-overflow:ellipsis
-}
-.hello .hefoot{
-	display:grid;
-	grid-template-columns:minmax(0,1fr);
-	gap:inherit
-}
-@media (max-width:359.98px){
-	.hello .btn.main{
-		font-size:var(--fs-3);
-		padding-inline:var(--space-2)
-	}
-}
 @media (min-width:900px){
 	.stage .reward{
 		width:min(360px,88%)
@@ -8477,16 +7247,6 @@ body:has(#startD[open]) :is(.over,.stage .hud,.stage .sessbar){
 }
 /* a low screen: everything a little closer together (after the rules above, which it changes) */
 @media (max-height:600px){
-	.stage .bcard.hello{
-		gap:var(--space-2);
-		padding-block:var(--space-3)
-	}
-	.hello .heweek{
-		gap:var(--space-1)
-	}
-	.hello .btn.main{
-		line-height:var(--lh-tight)
-	}
 	.reward .rsum~.ru{
 		margin-bottom:var(--space-1)
 	}
@@ -8509,23 +7269,6 @@ body:has(#startD[open]) :is(.over,.stage .hud,.stage .sessbar){
 		grid-template-columns:auto 1fr auto;
 		align-items:center;
 		gap:var(--space-3)
-	}
-	.stage .bcard.hello{
-		width:min(480px,calc(100% - 24px));
-		grid-template-columns:repeat(2,minmax(0,1fr));
-		align-items:center
-	}
-	.hello .hetop,.hello .hesay,.hello .hefoot{
-		grid-column:1/-1
-	}
-	.hello .hefoot:has(.btn+.btn){
-		grid-template-columns:repeat(2,minmax(0,1fr))
-	}
-	.hello .hesay:has(+.heweek){
-		grid-column:1
-	}
-	.hello .btn{
-		font-size:var(--fs-3)
 	}
 }
 /* the name of the character on the page of the story */
@@ -9433,32 +8176,9 @@ button.d{
 	font-size:var(--fs-1)
 }
 /* the sheet of places: where I am on top */
-#plHere{
-	display:grid;
-	gap:var(--space-2);
-	padding-bottom:var(--space-4);
-	margin-bottom:var(--space-4);
-	border-bottom:1.5px solid var(--line)
-}
-#plHere :is(h3,h4,p,.legend,.list){
-	margin:0
-}
-#plHere h4{
-	font-weight:var(--fw-strong);
-	font-size:var(--fs-3)
-}
-#plHere .acts{
-	margin:0
-}
-#plHere [hidden]{
-	display:none
-}
 #occsub{
 	font-size:var(--fs-3);
 	color:var(--soft)
-}
-#places .note{
-	margin:var(--space-4) 0 0
 }
 /* a running session: the time stands in the bar; on a PC also large at the top of the view, and the buttons open below it */
 @media (max-width:1023.98px){
@@ -9524,20 +8244,6 @@ button.d{
 	}
 }
 /* その他: the links to the pages, quiet, under the tiles */
-#drawer .pagelinks{
-	margin:var(--space-3) 0 0;
-	padding-top:var(--space-2);
-	border-top:1px solid var(--line);
-	justify-content:center
-}
-@media (max-height:499.98px){
-	#drawer .pagelinks{
-		grid-column:1/-1;
-		gap:0 var(--space-3);
-		margin-top:var(--space-1);
-		padding-top:0
-	}
-}
 /* how it works */
 .howto{
 	display:grid;
@@ -11339,6 +10045,1628 @@ input.u-sw:disabled{
 .btn:focus-visible{
 	outline-offset:3px
 }
+/* ===== the town and the way into a room (uia, 2026-12-24) =====
+   The 3D world is the picture; here are the few friendly things at its edge: the row at the top, the names of the houses, the round map, 続きから, the card of a place, the list of places, その他, the welcome card, the first hints, My Home and the town without 3D. */
+/* 1. the row at the top: one line on every screen. Phones: ring with the place, あかり, a sign when there is no connection */
+.stage .hud{
+	position:absolute;
+	top:10px;
+	z-index:var(--z-tools);
+	display:flex;
+	align-items:center;
+	gap:var(--space-2)
+}
+.stage .hud.tl{
+	left:var(--space-3);
+	max-width:calc(100% - 78px)
+}
+body.inroom .stage:has(#b-chat:not([hidden])) .hud.tl{
+	max-width:calc(100% - 172px)
+}
+.stage .hud.tright{
+	right:var(--space-3)
+}
+.stage .hud .chip{
+	flex:none;
+	display:flex;
+	align-items:center;
+	gap:var(--space-2);
+	height:48px;
+	padding:0 var(--space-3) 0 var(--space-2);
+	border-color:var(--card);
+	box-shadow:0 0 0 2px var(--edge),0 5px 0 var(--ledge),0 8px 18px rgba(var(--shade),.18);
+	line-height:var(--lh-num)
+}
+.stage .hud .chip[hidden]{
+	display:none
+}
+.stage .hud .chip:active{
+	box-shadow:0 0 0 2px var(--edge),0 1px 0 var(--ledge)
+}
+.stage .hud #placeChip{
+	flex:0 1 auto;
+	min-width:0
+}
+.stage .hud #placeChip{
+	gap:6px
+}
+#placeChip .pc-r{
+	flex:none;
+	position:relative;
+	display:grid;
+	place-items:center;
+	width:36px;
+	height:36px
+}
+#placeChip .pc-r .ring{
+	position:absolute;
+	inset:0;
+	width:36px;
+	height:36px;
+	stroke-width:4
+}
+#placeChip .pc-r .ring circle:not(.on){
+	stroke:var(--track)
+}
+#placeChip .pc-r .ring :is(.on,path){
+	stroke:var(--sun)
+}
+#placeChip .pc-r .ring path{
+	stroke:var(--st-on)
+}
+#placeChip .pc-r>.ic{
+	width:22px;
+	height:22px
+}
+#placeChip .pc-r>.ic:only-child{
+	width:30px;
+	height:30px
+}
+#placeChip .pc-t{
+	min-width:0;
+	display:grid;
+	text-align:start
+}
+#placeChip :is(b,small){
+	overflow:hidden;
+	margin:0;
+	text-overflow:ellipsis;
+	white-space:nowrap
+}
+#placeChip small span{
+	white-space:inherit
+}
+#placeChip b{
+	font-size:var(--fs-3);
+	font-weight:var(--fw-strong)
+}
+#placeChip small{
+	font-size:var(--fs-1);
+	font-weight:var(--fw-strong);
+	color:var(--soft)
+}
+#placeChip .pc-cd{
+	flex:none;
+	padding:var(--space-1) var(--space-2);
+	border-radius:var(--r-pill);
+	background:var(--tile-coral);
+	font-size:var(--fs-2);
+	font-variant-numeric:tabular-nums;
+	white-space:nowrap
+}
+.stage .hud .wallet{
+	gap:var(--space-1);
+	padding-inline-end:var(--space-3);
+	font-variant-numeric:tabular-nums
+}
+.stage .hud .wallet b{
+	line-height:var(--lh-one)
+}
+.stage .hud .wallet .ic{
+	width:30px;
+	height:30px
+}
+#netChip .ic{
+	display:block;
+	width:28px;
+	height:28px
+}
+#netChip.hot::after{
+	content:"";
+	position:absolute;
+	right:0;
+	top:0;
+	width:12px;
+	height:12px;
+	border:2px solid var(--card);
+	border-radius:50%;
+	background:var(--st-focus)
+}
+.stage .hud .round{
+	width:48px;
+	height:48px;
+	border:2px solid var(--card);
+	background:var(--card);
+	box-shadow:0 0 0 2px var(--edge),0 5px 0 var(--ledge),0 8px 18px rgba(var(--shade),.18)
+}
+.stage .hud .round.view{
+	width:auto
+}
+@media(max-width:599.98px){
+	/* the number of people and the days until the exam do not both fit: the people win */
+	#placeChip:not(.one) .pc-cd,.stage .hud.tl:has(#netChip:not([hidden])) .pc-cd{
+		display:none
+	}
+	.stage .hud #netChip{
+		position:relative;
+		justify-content:center;
+		width:44px;
+		padding:0;
+		overflow:visible
+	}
+	#netChip .nt{
+		position:absolute;
+		width:1px;
+		height:1px;
+		overflow:hidden;
+		clip-path:inset(50%)
+	}
+}
+@media(max-width:374.98px){
+	.stage .hud{
+		gap:6px
+	}
+	.stage .hud.tl{
+		left:var(--space-2)
+	}
+	.stage .hud.tright{
+		right:var(--space-2)
+	}
+	.stage .hud #placeChip{
+		padding-inline-end:var(--space-3)
+	}
+	/* no room for the ring beside the name of a room, none for the number beside the sign without connection */
+	#placeChip .pc-cd,.hud.tl:has(#wallet[hidden]) .pc-r,.hud.tl:has(#wallet:not([hidden])):has(#netChip:not([hidden])) #placeChip small{
+		display:none
+	}
+	.stage .hud.tl:has(#wallet[hidden]) #placeChip{
+		padding-inline-start:var(--space-3)
+	}
+	/* at home the drawn house is name enough; it stays in the spoken name */
+	#placeChip.my .pc-t{
+		position:absolute;
+		width:1px;
+		height:1px;
+		overflow:hidden;
+		clip-path:inset(50%)
+	}
+	#placeChip .pc-r,#placeChip .pc-r .ring{
+		width:32px;
+		height:32px
+	}
+	body.inroom .stage:has(#b-chat:not([hidden])) .hud.tl{
+		max-width:calc(100% - 124px)
+	}
+	.stage .hud .round.view{
+		width:48px;
+		padding:0;
+		justify-content:center;
+		font-size:0
+	}
+	.stage .hud .wallet .ic{
+		width:26px;
+		height:26px
+	}
+}
+/* 2. names over the houses and the people: a white label with a small tip that points at its roof. Six names at most, the other houses are a round button (open: green, closed: a lock) */
+.stage .tags{
+	position:absolute;
+	inset:0;
+	overflow:hidden;
+	pointer-events:none
+}
+.tag{
+	position:absolute;
+	left:0;
+	top:0;
+	display:flex;
+	align-items:center;
+	gap:6px;
+	padding:3px 10px;
+	border:0;
+	border-radius:var(--r-pill);
+	background:var(--card);
+	color:var(--ink);
+	box-shadow:0 2px 0 var(--ledge),0 4px 10px rgba(var(--shade),.22);
+	font:var(--fw-strong) var(--fs-2)/var(--lh-tight) var(--font);
+	white-space:nowrap;
+	transform:translate(-50%,-100%);
+	pointer-events:auto;
+	cursor:pointer
+}
+.tag[hidden]{
+	display:none
+}
+.tag i{
+	flex:none;
+	width:10px;
+	height:10px;
+	border-radius:50%
+}
+.tag.me{
+	background:var(--lamp);
+	color:var(--on-lamp)
+}
+.tag.friend{
+	box-shadow:0 0 0 2px var(--st-on),0 4px 10px rgba(var(--shade),.22)
+}
+.tag.big{
+	flex-direction:column;
+	justify-content:center;
+	gap:0;
+	min-height:34px;
+	padding:5px var(--space-3) 6px var(--space-2)
+}
+.tag.big::before{
+	content:"";
+	position:absolute;
+	left:calc(50% - 6px);
+	bottom:-4px;
+	width:12px;
+	height:12px;
+	border-radius:0 0 var(--space-1) 0;
+	background:inherit;
+	transform:rotate(45deg)
+}
+.tag.big b{
+	position:relative;
+	display:flex;
+	align-items:center;
+	gap:6px;
+	font-size:var(--fs-3)
+}
+.tag.big.far b{
+	font-size:var(--fs-2)
+}
+.tag.big b .ic{
+	width:20px;
+	height:20px;
+	margin:0
+}
+.tag .pin{
+	width:14px;
+	height:14px;
+	border:3px solid var(--card);
+	background:var(--st-on);
+	box-shadow:0 0 0 1.5px var(--st-on)
+}
+.tag.big em{
+	font-style:normal;
+	font-size:var(--fs-1);
+	color:var(--soft)
+}
+.tag.big small{
+	position:relative;
+	font-size:var(--fs-2);
+	color:var(--soft)
+}
+.tag.big.dot{
+	min-width:0;
+	min-height:0;
+	padding:0!important;
+	border-radius:50%
+}
+.tag.big.dot::before{
+	inset:-10px;
+	width:auto;
+	height:auto;
+	border-radius:50%;
+	background:none;
+	transform:none
+}
+.tag.big.dot :is(.nm,em,small){
+	display:none
+}
+.tag.big.dot .pin{
+	width:22px;
+	height:22px;
+	border-width:4px;
+	box-shadow:none
+}
+.tag.big.dot b .ic{
+	margin:3px
+}
+@media(pointer:coarse){
+	.tag{
+		min-height:30px
+	}
+	.tag.big:not(.dot){
+		min-height:36px
+	}
+}
+/* 3. the map: a small round picture. Not on phones, where the town itself is the map */
+.stage .mini{
+	position:absolute;
+	right:var(--space-3);
+	bottom:var(--bar-gap);
+	z-index:var(--z-hud);
+	width:72px;
+	height:72px;
+	border:4px solid var(--card);
+	border-radius:50%;
+	background:var(--sc-grass);
+	box-shadow:0 0 0 2px var(--edge),0 5px 0 var(--ledge),0 8px 18px rgba(var(--shade),.2);
+	cursor:pointer
+}
+@media(max-width:599.98px){
+	.stage .mini{
+		display:none
+	}
+}
+/* 4. 続きから: picture of the place, what and how long, a round start sign. It leads while it stands there; the middle button steps back */
+.stage .sessbar #b-cont{
+	display:flex;
+	align-items:center;
+	gap:var(--space-3);
+	width:min(366px,100%);
+	min-height:68px;
+	margin-bottom:var(--space-2);
+	padding:6px var(--space-3) 6px 6px;
+	border:2px solid var(--edge);
+	border-radius:var(--r-l);
+	background:var(--card);
+	box-shadow:var(--sh-2);
+	text-align:start;
+	white-space:normal
+}
+.stage .sessbar:has(#b-cont:not([hidden])){
+	width:calc(100% - 2*var(--space-3))
+}
+.stage .sessbar #b-cont[hidden]{
+	display:none
+}
+.stage .sessbar #b-cont:active{
+	transform:translateY(3px)
+}
+#b-cont .ph{
+	flex:none;
+	width:76px;
+	height:56px;
+	aspect-ratio:auto;
+	border-radius:18px
+}
+#b-cont .u-txt{
+	min-width:0
+}
+#b-cont b{
+	font-size:var(--fs-4);
+	font-weight:var(--fw-title)
+}
+#b-cont small{
+	display:flex;
+	flex-wrap:wrap;
+	gap:0 var(--space-2);
+	font-weight:var(--fw-strong)
+}
+#b-cont small span{
+	white-space:nowrap
+}
+#b-cont .ctgo{
+	flex:none;
+	display:grid;
+	place-items:center;
+	width:48px;
+	height:48px;
+	border-radius:50%;
+	background:var(--shine);
+	box-shadow:0 4px 0 var(--lamp-ledge)
+}
+#b-cont .ctgo .ic{
+	width:30px;
+	height:30px;
+	color:var(--on-lamp)
+}
+/* 5. the card of a place: picture to the edge, people on it, name, one line of why, one button */
+.stage .bcard{
+	--pad:var(--space-4);
+	position:absolute;
+	left:var(--space-3);
+	bottom:var(--bar-gap);
+	z-index:var(--z-panel);
+	width:min(366px,calc(100% - 2*var(--space-3)));
+	max-height:calc(100% - var(--bar-gap) - var(--space-3));
+	padding:var(--pad);
+	overflow-y:auto;
+	overscroll-behavior:contain;
+	border-radius:var(--r-l);
+	animation:panelIn var(--t-base) var(--ease-out)
+}
+.stage .bcard :is(h3,p){
+	margin:0
+}
+.stage .bcard h3{
+	padding-inline-end:var(--hit);
+	font-size:var(--fs-title);
+	font-weight:var(--fw-title);
+	line-height:var(--lh-tight)
+}
+.stage .bcard p{
+	color:var(--soft);
+	line-height:var(--lh-small)
+}
+.stage .bcard .stopnote{
+	padding:var(--space-2) var(--space-3);
+	border-radius:var(--r-m);
+	background:var(--card2);
+	color:var(--ink);
+	font-weight:var(--fw-strong)
+}
+.stage .bcard .x{
+	position:absolute;
+	right:10px;
+	top:10px;
+	z-index:3;
+	display:grid;
+	place-items:center;
+	width:var(--hit);
+	height:var(--hit);
+	padding:0;
+	border-radius:50%;
+	cursor:pointer
+}
+.stage .bcard:has(>.bcp){
+	padding:0
+}
+.bcp{
+	position:relative
+}
+.bcp .ph{
+	aspect-ratio:16/9;
+	border-radius:22px 22px 0 0
+}
+.bcb{
+	display:grid;
+	gap:var(--space-3);
+	padding:var(--space-3) var(--pad) var(--pad)
+}
+.stage .bcard .bcb>h3{
+	padding:0
+}
+.bcb>h3+p{
+	margin-top:calc(-1*var(--space-2))!important
+}
+.ppl{
+	position:absolute;
+	left:var(--space-2);
+	bottom:var(--space-2);
+	display:flex;
+	align-items:center;
+	gap:6px;
+	max-width:calc(100% - 2*var(--space-2));
+	padding:3px 10px 3px var(--space-2);
+	border-radius:var(--r-pill);
+	background:var(--card);
+	color:var(--ink);
+	font-size:var(--fs-1);
+	font-weight:var(--fw-strong);
+	line-height:var(--lh-tight);
+	overflow-wrap:anywhere
+}
+.ppl i{
+	flex:none;
+	width:12px;
+	height:12px;
+	border-radius:50%;
+	background:var(--st-on)
+}
+.bcp .ppl{
+	left:var(--space-4);
+	bottom:var(--space-3);
+	font-size:var(--fs-2)
+}
+.stage .bcard .bcd{
+	font-size:var(--fs-2)
+}
+.stage .bcard .mu{
+	display:inline-flex;
+	align-items:center;
+	gap:var(--space-2);
+	min-height:var(--hit);
+	padding:0 var(--space-3) 0 var(--space-2);
+	border:0;
+	border-radius:var(--r-pill);
+	background:var(--tile-lilac);
+	box-shadow:none;
+	color:var(--ink);
+	font:var(--fw-strong) var(--fs-3)/var(--lh-num) var(--font);
+	cursor:pointer
+}
+.stage .bcard .mu .ic{
+	width:28px;
+	height:28px
+}
+.stage .bcard .bcr{
+	margin-bottom:calc(-1*var(--space-2));
+	font-size:var(--fs-2);
+	font-weight:var(--fw-strong)
+}
+.stage .bcard .u-chip small{
+	font-size:var(--fs-1);
+	color:var(--soft)
+}
+.stage .bcard .gobar{
+	position:sticky;
+	bottom:0;
+	z-index:1;
+	margin:0 calc(-1*var(--pad)) calc(-1*var(--pad));
+	padding:var(--space-1) var(--pad) calc(var(--pad) + 2px);
+	border-radius:0 0 22px 22px;
+	background:var(--card)
+}
+.stage .bcard .go{
+	width:100%;
+	min-height:var(--hit-l);
+	margin:0;
+	font-size:var(--fs-4)
+}
+/* a place that opens later: the picture stays bright, what is missing is a friendly bar */
+.bcl{
+	display:grid;
+	gap:var(--space-2);
+	padding:var(--space-3);
+	border-radius:var(--r-m);
+	background:var(--tile-sun)
+}
+.bcl b{
+	display:flex;
+	align-items:center;
+	gap:var(--space-2);
+	font-size:var(--fs-4);
+	line-height:var(--lh-tight)
+}
+.bcl b .ic{
+	flex:none;
+	width:28px;
+	height:28px
+}
+.bcl .u-bar{
+	background:var(--card)
+}
+.bcl small{
+	font-size:var(--fs-2);
+	line-height:var(--lh-small)
+}
+/* pictures: the lock is a round sign on the picture, the picture itself stays visible */
+.ph{
+	background:linear-gradient(var(--sc-sky1),var(--sc-sky2))
+}
+.ph>svg.scene-art{
+	height:100%
+}
+.ph .lk{
+	inset:auto var(--space-2) var(--space-2) auto;
+	width:36px;
+	height:36px;
+	border-radius:50%;
+	background:var(--card)
+}
+.ph .lk .ic{
+	width:24px;
+	height:24px
+}
+/* a phone on its side: picture at the left, words at the right */
+@media(max-height:499.98px){
+	.stage .bcard{
+		width:min(420px,calc(100% - 2*var(--space-3)));
+		max-height:calc(100% - var(--bar-gap) - var(--space-2))
+	}
+	.stage .bcard:has(>.bcp):not([hidden]){
+		display:grid;
+		grid-template-columns:minmax(0,2fr) minmax(0,3fr);
+		width:min(600px,calc(100% - 2*var(--space-3)))
+	}
+	.bcp{
+		position:sticky;
+		top:0;
+		align-self:stretch;
+		height:100%;
+		min-height:190px
+	}
+	.bcp .ph{
+		height:100%;
+		max-height:calc(100dvh - var(--bar-gap) - var(--space-3));
+		aspect-ratio:auto;
+		border-radius:22px 0 0 22px
+	}
+	.bcb{
+		align-content:center;
+		gap:var(--space-2)
+	}
+	.stage .bcard .bcb>h3{
+		padding-inline-end:var(--hit)
+	}
+	.stage .bcard .gobar{
+		border-radius:0 0 22px 0
+	}
+}
+/* どこへ行く？ and other questions in the middle of the picture */
+.stage .bcard.mid{
+	left:50%;
+	top:calc(50% - var(--bar-gap)/2);
+	bottom:auto;
+	transform:translate(-50%,-50%);
+	animation:none
+}
+.stage .bcard .three{
+	display:grid;
+	grid-template-columns:repeat(3,minmax(0,1fr));
+	gap:var(--space-2);
+	margin-top:var(--space-4)
+}
+.stage .bcard.mid .stopnote{
+	margin-top:var(--space-4)
+}
+.stage .bcard .three button{
+	display:grid;
+	justify-items:center;
+	align-content:start;
+	gap:var(--space-2);
+	padding:var(--space-2) 0;
+	border:0;
+	border-radius:var(--r-m);
+	background:none;
+	color:inherit;
+	font:var(--fw-strong) var(--fs-3)/var(--lh-tight) var(--font);
+	cursor:pointer
+}
+.stage .bcard .three .u-tile{
+	width:72px;
+	height:72px;
+	border-radius:var(--r-l);
+	box-shadow:inset 0 -4px 0 rgba(var(--shade),.08)
+}
+.stage .bcard .three .ic{
+	width:48px;
+	height:48px
+}
+@media(hover:hover){
+	.stage .bcard .three button:hover,.more button:hover{
+		background:var(--card2)
+	}
+}
+.stage .bcard .three button:active,.more button:active{
+	background:var(--pick)
+}
+/* 6. the list of places: today in two small cards, then pictures one can press */
+#plHere{
+	display:grid;
+	grid-template-columns:repeat(2,minmax(0,1fr));
+	gap:var(--space-3);
+	padding-bottom:var(--space-4)
+}
+#plHere>*{
+	grid-column:1/-1;
+	margin:0
+}
+#plHere [hidden]{
+	display:none
+}
+#plHere:has(>#cdcard:not([hidden]))>:is(.dayrow,#cdcard){
+	grid-column:auto
+}
+#plHere .acts{
+	margin:0
+}
+.occ{
+	display:flex;
+	flex-wrap:wrap;
+	align-items:baseline;
+	gap:0 var(--space-2)
+}
+.occ:empty{
+	display:none
+}
+.occ b{
+	font-size:var(--fs-7);
+	font-weight:var(--fw-title);
+	line-height:var(--lh-num)
+}
+.occ span{
+	color:var(--soft)
+}
+#plHere :is(.dayrow,.cd){
+	min-height:60px;
+	height:100%;
+	padding:var(--space-2) var(--space-3);
+	border:0;
+	border-radius:var(--r-m);
+	background:var(--tile-sun);
+	color:var(--ink)
+}
+#plHere .dayrow .ring{
+	width:34px;
+	height:34px;
+	stroke-width:4
+}
+#plHere .dayrow .ring circle:not(.on){
+	stroke:var(--card)
+}
+#plHere .dayrow .ring .on{
+	stroke:var(--sun-ledge)
+}
+#plHere .dayrow :is(small,em){
+	color:var(--ink)
+}
+#plHere:has(>#cdcard:not([hidden])) .dayrow em{
+	display:none
+}
+#plHere:has(>#cdcard:not([hidden])) .dayrow span{
+	display:grid
+}
+.cd{
+	display:flex;
+	align-items:center;
+	justify-content:space-between;
+	gap:var(--space-2);
+	text-decoration:none
+}
+#plHere .cd{
+	background:var(--tile-coral)
+}
+.cd span{
+	min-width:0;
+	word-break:auto-phrase;
+	font-size:var(--fs-2);
+	font-weight:var(--fw-strong);
+	line-height:var(--lh-tight);
+	overflow-wrap:anywhere
+}
+.cd b{
+	flex:none;
+	font-size:var(--fs-5);
+	font-weight:var(--fw-title);
+	white-space:nowrap
+}
+.zones{
+	display:grid;
+	gap:var(--space-2);
+	padding:var(--space-3) var(--space-4);
+	border-radius:var(--r-m);
+	background:var(--card2)
+}
+.zones:empty{
+	display:none
+}
+.zone{
+	display:grid;
+	grid-template-columns:minmax(7em,9em) minmax(0,1fr) max-content;
+	align-items:center;
+	gap:var(--space-2);
+	font-size:var(--fs-2);
+	font-weight:var(--fw-strong)
+}
+.zone>:first-child{
+	overflow:hidden;
+	text-overflow:ellipsis;
+	white-space:nowrap
+}
+.zone .n{
+	color:var(--soft);
+	text-align:end;
+	white-space:nowrap
+}
+.zone .n small{
+	display:block;
+	font-size:var(--fs-1)
+}
+#plHere h4{
+	margin:0;
+	font-size:var(--fs-4);
+	font-weight:var(--fw-title)
+}
+.people{
+	display:grid;
+	margin-top:var(--space-2)
+}
+.people button{
+	display:grid;
+	grid-template-columns:28px minmax(0,1fr) auto;
+	align-items:center;
+	gap:var(--space-3);
+	min-height:52px;
+	padding:var(--space-1) var(--space-2);
+	border:0;
+	border-radius:var(--r-m);
+	background:none;
+	color:inherit;
+	font:inherit;
+	text-align:start;
+	cursor:pointer
+}
+.people button+button{
+	border-top:1.5px solid var(--line);
+	border-radius:0
+}
+.people button[aria-pressed=true]{
+	border-radius:var(--r-m);
+	background:var(--pick)
+}
+.people i{
+	width:28px;
+	height:28px;
+	border:4px solid var(--card2);
+	border-radius:50%
+}
+.people :is(b,small){
+	display:block;
+	overflow:hidden;
+	text-overflow:ellipsis;
+	white-space:nowrap
+}
+.people b{
+	font-weight:var(--fw-strong)
+}
+.people small{
+	font-size:var(--fs-2);
+	color:var(--soft)
+}
+.people em{
+	font-style:normal;
+	font-size:var(--fs-2);
+	color:var(--soft);
+	white-space:nowrap
+}
+.people .live{
+	margin-inline-start:var(--space-1);
+	font-size:var(--fs-1);
+	color:var(--green)
+}
+/* the seats as numbers: free, taken, yours */
+.legend{
+	display:flex;
+	flex-wrap:wrap;
+	gap:var(--space-1) var(--space-4);
+	font-size:var(--fs-2);
+	color:var(--soft)
+}
+.legend[hidden],.list[hidden]{
+	display:none
+}
+.legend i{
+	display:inline-block;
+	width:12px;
+	height:12px;
+	margin-inline-end:6px;
+	border-radius:50%;
+	vertical-align:-1px
+}
+details.list summary{
+	display:flex;
+	align-items:center;
+	min-height:var(--hit);
+	font-weight:var(--fw-strong);
+	cursor:pointer
+}
+.grid{
+	display:flex;
+	flex-wrap:wrap;
+	gap:6px;
+	margin:var(--space-1) 0 var(--space-3)
+}
+.grid button{
+	width:var(--hit);
+	height:var(--hit);
+	padding:0;
+	border:2px solid var(--mint-edge);
+	border-radius:12px;
+	background:var(--mint);
+	color:var(--mint-ink);
+	font:var(--fw-strong) var(--fs-2)/var(--lh-num) var(--font);
+	cursor:pointer
+}
+.grid button:is(.taken,.blk){
+	border-color:transparent;
+	background:var(--track);
+	color:var(--soft)
+}
+.grid button.blk{
+	background:var(--tile-lilac)
+}
+.grid button[aria-pressed=true]{
+	outline:3px solid var(--pick-edge);
+	outline-offset:1px
+}
+:is(#plList,.n3t) h3{
+	display:flex;
+	align-items:baseline;
+	justify-content:space-between;
+	margin:var(--space-5) 0 var(--space-3);
+	font-size:var(--fs-4);
+	font-weight:var(--fw-title);
+	line-height:var(--lh-tight)
+}
+:is(#plList,.n3t) h3:first-child{
+	margin-top:var(--space-1)
+}
+:is(#plList,.n3t) .pg{
+	display:grid;
+	grid-template-columns:repeat(auto-fill,minmax(min(148px,42%),1fr));
+	gap:var(--space-4) var(--space-3)
+}
+:is(#plList,.n3t) .pg button{
+	display:grid;
+	align-content:start;
+	gap:2px;
+	padding:0 0 var(--space-1);
+	overflow:visible;
+	border:0;
+	border-radius:var(--r-m);
+	background:none;
+	color:inherit;
+	font:inherit;
+	text-align:start;
+	cursor:pointer
+}
+.pp{
+	position:relative;
+	display:block;
+	margin-bottom:6px;
+	border-radius:20px;
+	box-shadow:0 4px 0 var(--ledge);
+	transition:transform var(--t-fast),box-shadow var(--t-fast)
+}
+.pp .ph{
+	aspect-ratio:4/3;
+	border:3px solid var(--card);
+	border-radius:20px;
+	box-shadow:0 0 0 2px var(--edge)
+}
+.pg button:active .pp{
+	transform:translateY(3px);
+	box-shadow:0 1px 0 var(--ledge)
+}
+:is(#plList,.n3t) .pg :is(b,small){
+	padding:0 var(--space-1);
+	line-height:var(--lh-tight)
+}
+:is(#plList,.n3t) .pg b{
+	font-size:var(--fs-3);
+	font-weight:var(--fw-strong)
+}
+:is(#plList,.n3t) .pg small{
+	font-size:var(--fs-2);
+	color:var(--soft);
+	word-break:auto-phrase
+}
+:is(#plList,.n3t) .pg.next{
+	grid-template-columns:1fr
+}
+:is(#plList,.n3t) .pg.next button{
+	grid-template-columns:minmax(0,2fr) minmax(0,3fr);
+	align-items:center;
+	gap:var(--space-3);
+	padding:var(--space-3);
+	border-radius:var(--r-l);
+	background:var(--tile-sun)
+}
+.pg.next .pt{
+	display:grid;
+	gap:var(--space-1)
+}
+.pg.next .pp{
+	margin:0
+}
+:is(#plList,.n3t) .pg.next small{
+	color:var(--ink)
+}
+.pg.next .u-bar{
+	margin:var(--space-1);
+	background:var(--card)
+}
+:is(#plList,.n3t) .pg.small{
+	grid-template-columns:repeat(auto-fill,minmax(96px,1fr))
+}
+:is(#plList,.n3t) .pg.small b{
+	font-size:var(--fs-2)
+}
+.pg.small .lk{
+	width:30px;
+	height:30px
+}
+#places .note{
+	margin:var(--space-5) 0 0
+}
+/* the sheet: from the bottom on phones, a column beside the town on wide screens, two columns on a phone on its side */
+@media(max-width:600px){
+	#places{
+		max-height:calc(100% - var(--bar-gap) - 120px)
+	}
+}
+@media(max-width:374.98px){
+	#plHere:has(>#cdcard:not([hidden]))>:is(.dayrow,#cdcard){
+		grid-column:1/-1
+	}
+	#plHere :is(.dayrow,.cd){
+		min-height:var(--hit)
+	}
+	#plHere:has(>#cdcard:not([hidden])) .dayrow span{
+		display:flex
+	}
+}
+@media(max-height:499.98px){
+	#places#places{
+		top:var(--space-2);
+		width:min(720px,calc(100% - 2*var(--space-3)))
+	}
+	/* in the town the pictures come first, today below them; the row at the top steps back for the sheet */
+	#places:not([hidden]):has(#plActs[hidden]){
+		display:flex;
+		flex-direction:column
+	}
+	#places:has(#plActs[hidden]) :is(#plHere,.note){
+		order:1;
+		flex:none;
+		padding-top:var(--space-4)
+	}
+	.stage:has(#places:not([hidden])) .hud,body:has(#drawer:not([hidden])) .hud{
+		visibility:hidden
+	}
+	:is(#plList,.n3t) .pg{
+		grid-template-columns:repeat(4,minmax(0,1fr))
+	}
+	:is(#plList,.n3t) .pg.small{
+		grid-template-columns:repeat(6,minmax(0,1fr))
+	}
+	:is(#plList,.n3t) .pg.next button{
+		grid-template-columns:minmax(0,1fr) minmax(0,3fr)
+	}
+}
+/* 7. その他: coloured tiles in three groups, four beside each other */
+.drawer{
+	position:absolute;
+	left:0;
+	right:0;
+	bottom:var(--bar-gap);
+	width:min(var(--sheet-w),calc(100% - 2*var(--space-2)));
+	max-height:calc(100% - var(--bar-gap) - var(--space-3));
+	margin-inline:auto;
+	overflow-y:auto;
+	overscroll-behavior:contain;
+	border-radius:var(--r-l);
+	animation:panelIn var(--t-base) var(--ease-out);
+	pointer-events:auto
+}
+.drawer[hidden]{
+	display:none
+}
+.mgrid{
+	display:grid;
+	grid-template-columns:repeat(4,minmax(0,1fr));
+	gap:var(--space-2) var(--space-1);
+	margin-inline:calc(-1*var(--space-2))
+}
+.mgrid .more{
+	display:contents
+}
+.mgrid h2{
+	grid-column:1/-1;
+	margin:var(--space-2) var(--space-2) 0;
+	font-size:var(--fs-2);
+	font-weight:var(--fw-strong);
+	color:var(--soft)
+}
+.mgrid h2:first-child{
+	margin-top:0
+}
+.more button{
+	position:relative;
+	display:grid;
+	justify-items:center;
+	align-content:start;
+	gap:6px;
+	min-width:0;
+	padding:var(--space-1) 0;
+	border:0;
+	border-radius:var(--r-m);
+	background:none;
+	color:var(--ink);
+	font:inherit;
+	cursor:pointer
+}
+.more button[hidden]{
+	display:none
+}
+.more .u-tile{
+	width:60px;
+	height:60px;
+	border-radius:20px;
+	box-shadow:inset 0 -4px 0 rgba(var(--shade),.08)
+}
+.more .u-tile .ic{
+	width:40px;
+	height:40px
+}
+.more b{
+	font-size:var(--fs-1);
+	font-weight:var(--fw-strong);
+	line-height:var(--lh-tight);
+	letter-spacing:0;
+	white-space:nowrap
+}
+.more .dot{
+	left:calc(50% + 22px);
+	top:0
+}
+.newsc{
+	position:relative;
+	display:flex;
+	align-items:center;
+	gap:var(--space-3);
+	width:100%;
+	min-height:56px;
+	margin:0 0 var(--space-3);
+	padding:var(--space-2) var(--space-3);
+	border:0;
+	border-radius:var(--r-m);
+	background:var(--card2);
+	color:var(--ink);
+	font:inherit;
+	text-align:start;
+	cursor:pointer
+}
+.newsc[hidden]{
+	display:none
+}
+.newsc b{
+	flex:none
+}
+#newsL{
+	flex:1;
+	min-width:0;
+	overflow:hidden;
+	font-size:var(--fs-2);
+	color:var(--soft);
+	text-overflow:ellipsis;
+	white-space:nowrap
+}
+.newsc .dot{
+	flex:none;
+	width:12px;
+	height:12px;
+	border-radius:50%;
+	background:var(--danger)
+}
+#drawer .pagelinks{
+	margin-top:var(--space-4);
+	padding-top:var(--space-3);
+	border-top:1.5px solid var(--line)
+}
+@media(max-width:374.98px){
+	.more b{
+		font-size:var(--fs-0)
+	}
+	.more .u-tile{
+		width:56px;
+		height:56px
+	}
+}
+@media(max-height:499.98px){
+	.drawer{
+		width:min(660px,calc(100% - 2*var(--space-2)))
+	}
+	/* one line for a group: its name, then four tiles with the words beside them */
+	.mgrid{
+		grid-template-columns:max-content repeat(4,minmax(0,1fr));
+		align-items:center;
+		gap:var(--space-1) var(--space-2)
+	}
+	.mgrid h2{
+		grid-column:1;
+		margin:0 0 0 var(--space-2)
+	}
+	.more button{
+		display:flex;
+		align-items:center;
+		justify-content:flex-start;
+		gap:var(--space-2);
+		padding:2px
+	}
+	.more .u-tile{
+		width:var(--hit);
+		height:var(--hit);
+		border-radius:14px
+	}
+	.more .u-tile .ic{
+		width:30px;
+		height:30px
+	}
+	.more .dot{
+		left:36px
+	}
+}
+/* a phone on its side: 続きから stands beside the bar, the town stays free */
+@media(max-height:499.98px) and (min-width:800px){
+	.stage .sessbar:has(#b-cont:not([hidden])):not(:has(#shLine:not([hidden]))){
+		left:var(--space-3);
+		bottom:var(--space-3)!important;
+		width:calc(50% - 246px);
+		max-width:220px;
+		transform:none
+	}
+	.stage .sessbar:not(:has(#shLine:not([hidden]))) #b-cont{
+		gap:var(--space-2);
+		margin:0;
+		padding:6px var(--space-2) 6px var(--space-3)
+	}
+	.stage .sessbar:not(:has(#shLine:not([hidden]))) #b-cont .ph{
+		display:none
+	}
+	.stage .mini{
+		bottom:var(--space-3)
+	}
+}
+/* 8. the welcome card of the day: ともる says hello, the week as seven dots, one thing for today, one button */
+.stage .bcard.hello:not([hidden]){
+	display:grid;
+	gap:var(--space-3)
+}
+.hello .hetop{
+	display:flex;
+	align-items:center;
+	gap:var(--space-3)
+}
+.hello .hetop>div:last-child{
+	flex:1;
+	min-width:0
+}
+.hello .spirit{
+	flex:none;
+	width:72px;
+	height:72px;
+	overflow:visible;
+	border-radius:0;
+	background:none
+}
+.stage .bcard.hello .hetop h3{
+	overflow-wrap:anywhere
+}
+.hello h3 span{
+	display:inline-block
+}
+.hello .heweek{
+	display:grid;
+	gap:var(--space-2);
+	padding:var(--space-3);
+	border-radius:var(--r-m);
+	background:var(--card2)
+}
+.stage .bcard.hello .hetodo{
+	display:flex;
+	align-items:center;
+	gap:var(--space-2);
+	color:var(--ink);
+	font-weight:var(--fw-strong)
+}
+.hello .hetodo .ic{
+	flex:none;
+	width:28px;
+	height:28px
+}
+.hello .hetodo span{
+	min-width:0;
+	overflow:hidden;
+	text-overflow:ellipsis;
+	white-space:nowrap
+}
+.hello .heplace{
+	display:flex;
+	align-items:center;
+	gap:var(--space-3)
+}
+.hello .heplace .ph{
+	flex:none;
+	width:92px;
+	height:64px;
+	aspect-ratio:auto;
+	border-radius:var(--r-m)
+}
+.hello .hefoot{
+	display:grid;
+	gap:var(--space-1)
+}
+.hello .hefoot .main{
+	min-height:var(--hit-l);
+	font-size:var(--fs-4)
+}
+@media(max-height:499.98px){
+	.stage .bcard.hello:not([hidden]){
+		grid-template-columns:repeat(2,minmax(0,1fr));
+		align-items:center;
+		width:min(600px,calc(100% - 2*var(--space-3)));
+		gap:var(--space-2) var(--space-4)
+	}
+	.hello .hefoot{
+		grid-column:2
+	}
+}
+/* 9. the first way: ともる says what comes next */
+.stage .coach{
+	position:absolute;
+	left:var(--space-3);
+	top:72px;
+	z-index:var(--z-toast);
+	display:flex;
+	align-items:center;
+	gap:var(--space-2);
+	max-width:calc(100% - 2*var(--space-3));
+	padding:var(--space-1) var(--space-2);
+	border:2px solid var(--edge);
+	border-radius:var(--r-l);
+	background:var(--card);
+	color:var(--ink);
+	box-shadow:var(--sh-2);
+	font-weight:var(--fw-strong);
+	line-height:var(--lh-tight)
+}
+.stage .coach[hidden]{
+	display:none
+}
+.coach .ctm{
+	flex:none;
+	width:48px
+}
+.coach .ctm svg{
+	display:block;
+	width:100%;
+	height:auto
+}
+.stage .coach .say{
+	flex:1;
+	display:flex;
+	align-items:center;
+	gap:var(--space-2);
+	min-height:var(--hit);
+	padding:0;
+	border:0;
+	background:none;
+	color:inherit;
+	font:inherit;
+	text-align:start
+}
+.stage .coach button.say{
+	cursor:pointer
+}
+.stage .coach .say b{
+	flex:none;
+	padding:2px var(--space-2);
+	border-radius:var(--r-pill);
+	background:var(--pick);
+	color:var(--pick-ink);
+	font-size:var(--fs-1)
+}
+.stage .coach .say span span{
+	display:inline-block
+}
+.stage .coach .skip{
+	flex:none;
+	min-width:var(--hit);
+	min-height:var(--hit);
+	padding:0 var(--space-1);
+	border:0;
+	background:none;
+	color:var(--soft);
+	font:var(--fw-strong) var(--fs-2)/var(--lh-num) var(--font);
+	text-decoration:underline;
+	text-underline-offset:3px;
+	cursor:pointer
+}
+/* 10. My Home: two buttons above the bar; 飾る turns them into a tray of things, a chosen thing into its tools */
+.stage .mybar{
+	position:absolute;
+	left:50%;
+	bottom:var(--bar-gap);
+	z-index:var(--z-tools);
+	display:flex;
+	justify-content:center;
+	gap:var(--space-3);
+	width:max-content;
+	max-width:calc(100% - 2*var(--space-3));
+	margin-bottom:var(--space-2);
+	transform:translateX(-50%)
+}
+.stage .mybar[hidden]{
+	display:none
+}
+.stage .mybar .btn{
+	display:inline-flex;
+	align-items:center;
+	justify-content:center;
+	gap:var(--space-2);
+	min-height:var(--hit-l);
+	margin:0;
+	padding:0 var(--space-4) 0 var(--space-3)
+}
+.stage .mybar .btn .ic{
+	display:block;
+	width:30px;
+	height:30px
+}
+.stage:has(#sessBar:not([hidden])) #myBar.up{
+	bottom:calc(var(--bar-gap) + 64px)
+}
+.stage .mybar.act{
+	--pad:var(--space-3);
+	display:grid;
+	justify-content:stretch;
+	gap:var(--space-2);
+	width:min(440px,calc(100% - 2*var(--space-2)));
+	max-width:none;
+	margin:0;
+	padding:var(--space-2) var(--pad) var(--space-3);
+	border:2px solid var(--edge);
+	border-radius:var(--r-l);
+	background:var(--card);
+	box-shadow:var(--sh-3)
+}
+.stage .mybar.act[hidden]{
+	display:none
+}
+.mybar .lbl{
+	display:flex;
+	align-items:center;
+	gap:var(--space-2);
+	min-height:var(--hit);
+	margin:0;
+	line-height:var(--lh-tight)
+}
+.mybar .lbl b{
+	flex:1;
+	font-weight:var(--fw-strong)
+}
+.mybar .thumb{
+	width:44px;
+	height:44px;
+	object-fit:contain
+}
+.mybar .lbl .close{
+	flex:none;
+	width:var(--hit);
+	height:var(--hit);
+	padding:0;
+	border:2px solid var(--edge);
+	border-radius:50%;
+	background:var(--card);
+	color:var(--ink);
+	box-shadow:0 2px 0 var(--ledge);
+	font:var(--fw-strong) var(--fs-4)/var(--lh-one) var(--font);
+	cursor:pointer
+}
+.mya{
+	display:flex;
+	gap:var(--space-2)
+}
+.stage .mybar .mya .btn{
+	flex:1 1 0;
+	display:grid;
+	justify-items:center;
+	gap:2px;
+	min-width:0;
+	min-height:64px;
+	padding:var(--space-1) 0;
+	font-size:var(--fs-1);
+	white-space:nowrap
+}
+.myt{
+	display:flex;
+	gap:var(--space-2);
+	margin-inline:calc(-1*var(--pad));
+	padding:2px var(--pad) var(--space-1);
+	overflow-x:auto;
+	overscroll-behavior-x:contain
+}
+.myt button{
+	flex:none;
+	position:relative;
+	display:grid;
+	justify-items:center;
+	align-content:start;
+	gap:2px;
+	width:92px;
+	padding:var(--space-2) var(--space-1);
+	border:0;
+	border-radius:var(--r-m);
+	background:var(--card2);
+	color:var(--ink);
+	font:inherit;
+	cursor:pointer
+}
+.myt button:active{
+	background:var(--pick)
+}
+.myt .thumb,.myt .ic{
+	width:60px;
+	height:60px
+}
+.myt .ic{
+	padding:var(--space-2)
+}
+.myt b{
+	font-size:var(--fs-1);
+	line-height:var(--lh-tight);
+	word-break:auto-phrase
+}
+.myt em{
+	position:absolute;
+	right:var(--space-1);
+	top:var(--space-1);
+	padding:1px 6px;
+	border-radius:var(--r-pill);
+	background:var(--card);
+	font-style:normal;
+	font-size:var(--fs-1);
+	font-weight:var(--fw-strong)
+}
+/* 11. without the 3D picture: a drawn sky, ともる tells what happened, the town as cards */
+.stage .no3d{
+	position:absolute;
+	inset:0;
+	z-index:var(--z-stage);
+	overflow-y:auto;
+	padding:0 0 calc(var(--bar-gap) + var(--space-3));
+	background:var(--bg);
+	color:var(--ink);
+	text-align:start
+}
+.stage .no3d[hidden]{
+	display:none
+}
+.stage .no3d>.scene{
+	--scene-h:120px;
+	height:200px
+}
+.n3in{
+	position:relative;
+	width:min(960px,100%);
+	margin:calc(-1*var(--space-5)) auto 0;
+	padding:var(--space-4) var(--space-4) 0;
+	border-radius:var(--r-l) var(--r-l) 0 0;
+	background:var(--bg)
+}
+.stage .no3d .u-say{
+	margin-top:0
+}
+.stage .no3d .u-bub{
+	background:var(--card)
+}
+.stage .no3d h2{
+	margin:0;
+	font-size:var(--fs-4);
+	font-weight:var(--fw-title);
+	line-height:var(--lh-tight)
+}
+.stage .no3d .list{
+	padding:var(--space-2) var(--space-4) var(--space-4);
+	border-radius:var(--r-l);
+	background:var(--card)
+}
+.stage .no3d .pg:not(.small){
+	grid-template-columns:repeat(auto-fill,minmax(min(148px,42%),1fr))
+}
+.stage .no3d .pg.next{
+	grid-template-columns:1fr
+}
+.stage:has(.no3d) .mini{
+	display:none
+}
+@media(max-height:499.98px){
+	.stage .no3d>.scene{
+		--scene-h:80px;
+		height:120px
+	}
+	.stage .no3d:has(#n3Town[hidden])>.scene{
+		height:84px
+	}
+}
 </style>
 </head>
 <body>
@@ -11365,7 +11693,6 @@ input.u-sw:disabled{
 <main>
 <dialog class="sheet shopd" id="shop"><div class="scene" data-scene="store"></div><div class="sh shop-top"><span class="sh-ic" data-ic="store"></span><h2 class="shop-ribbon" data-i="mnStore" tabindex="-1" autofocus>ストア</h2><span id="shopAk" class="wallets"></span><button type="button" class="close" aria-label="閉じる">✕</button></div>
 <div class="shopwrap"><div class="shop-rail" id="storeTabs" role="tablist"></div><div class="shop-main"><div id="tabShop"><p class="note" id="coinNote" hidden></p><div class="shop-cats" id="shopCats"></div><p class="note" data-i="shopHelp">1分の勉強で1あかり。15分以上を最後まで集中すると、さらに増えます。家具はマイホームに置けます。</p><div class="shopgrid" id="shopGrid"></div></div><div id="tabOther" hidden></div></div></div></dialog>
-<dialog class="sheet" id="inv"><div class="scene" data-scene="home"></div><div class="sh"><span class="sh-ic" data-ic="gift"></span><h2 data-i="inv" tabindex="-1" autofocus>もちもの</h2><button type="button" class="close" aria-label="閉じる">✕</button></div><div class="items3" id="invGrid"></div></dialog>
 <dialog class="sheet inapp" id="inapp" aria-labelledby="inappT"><div class="sh"><h2 id="inappT" tabindex="-1"></h2></div><p id="inappP"></p><div class="awayActs"><button type="button" class="btn main" id="inappGo"></button><button type="button" class="btn" id="inappCopy" data-i="iaCopy">リンクをコピー</button><button type="button" class="link" id="inappStay" data-i="iaStay">このまま使う</button></div><p class="note" id="inappMsg" role="status"></p><input type="text" id="inappUrl" readonly aria-label="このページのリンク" hidden></dialog>
 <dialog class="sheet" id="planD" aria-labelledby="plT"><div class="scene" data-scene="plan"></div><div class="sh"><span class="sh-ic" data-ic="calendar"></span><h2 id="plT" data-i="wpT" tabindex="-1" autofocus>1週間の計画</h2><button type="button" class="close" aria-label="閉じる">✕</button></div>
  <form id="planF" novalidate>
@@ -11433,11 +11760,11 @@ input.u-sw:disabled{
     <div class="prof" id="prof" hidden></div>
     <div class="pill" id="pill" hidden></div>
     <div class="akari" id="akari" hidden></div>
-    <div class="mybar" id="myBar" hidden><button type="button" class="btn" id="b-shop" data-i="shop">ストア</button><button type="button" class="btn" id="b-inv" data-i="inv">もちもの</button></div>
-    <div class="mybar act" id="myAct" hidden></div>
+    <div class="mybar" id="myBar" hidden><button type="button" class="btn" id="b-shop"><span data-ic="store"></span><span data-i="shop">ストア</span></button><button type="button" class="btn" id="b-inv"><span data-ic="pot"></span><span data-i="hmDeco">飾る</span></button></div>
+    <div class="mybar act" id="myAct" role="group" aria-label="庭の飾り" hidden></div>
     <div class="reward" id="reward" hidden></div>
     <div class="joy" id="joy" hidden><i></i></div>
-    <div class="hud tl"><button type="button" class="chip" id="placeChip"></button><button type="button" class="chip" id="netChip" data-i="netChip" hidden>オフライン</button><button type="button" class="chip wallet" id="wallet"></button></div>
+    <div class="hud tl"><button type="button" class="chip" id="placeChip"></button><button type="button" class="chip wallet" id="wallet"></button><button type="button" class="chip" id="netChip" hidden><span data-ic="offline"></span><span class="nt" data-i="netChip">オフライン</span></button></div>
     <div class="hud tright"><button type="button" class="round" id="b-spk" aria-label="スピーカー（曲と環境音）" aria-expanded="false"><span data-ic="speaker"></span></button><button type="button" class="round" id="b-chat" aria-label="部屋のチャット" aria-expanded="false" hidden><span data-ic="chat"></span><i class="dot" id="chatDot" hidden></i></button><button type="button" class="round view" id="b-view" hidden></button></div>
     <section class="chatp" id="chatP" hidden tabindex="-1" aria-label="部屋のチャット"></section>
     <section class="chatp spkp" id="spkP" hidden aria-labelledby="spkH"></section>
@@ -11731,14 +12058,17 @@ input.u-sw:disabled{
  <nav class="menu" id="menu" aria-label="メニュー"><button type="button" id="m-town"><span data-ic="places"></span><b data-i="nvTown">町</b></button><button type="button" id="m-log"><span data-ic="chart"></span><b data-i="navLog">記録</b></button><button type="button" class="go" id="m-go"><span class="ball" data-ic="play" aria-hidden="true"></span><i id="goS"></i><b id="goT">はじめる</b></button><span id="goD" data-i="nvOpen" hidden></span><button type="button" id="b-friends" aria-expanded="false" aria-controls="friends"><span data-ic="friends"></span><b data-i="frTitle">友だち</b><i class="dot" id="frDot" hidden></i></button><button type="button" id="b-info" aria-expanded="false" aria-controls="drawer"><span data-ic="more"></span><b data-i="mnMore">その他</b><i class="dot" id="qDot" hidden></i></button></nav>
  <section class="places fr sheetp" id="friends" aria-label="友だちとグループ" hidden></section>
  <section class="drawer sheetp" id="drawer" aria-label="その他" hidden>
+  <div class="scene" data-scene="home"></div>
   <div class="sh"><span class="sh-ic" data-ic="more"></span><strong data-i="mnMore">その他</strong><button type="button" class="close" data-shut aria-label="閉じる">✕</button></div>
-  <button type="button" class="newsc" id="newsC" hidden><b data-i="nwT">お知らせ</b><span id="newsL"></span><i class="dot" id="newsDot" hidden><span class="vh">新しい</span></i></button>
+  <button type="button" class="newsc" id="newsC" hidden><span class="u-tile" data-tone="sun" data-ic="bell"></span><b data-i="nwT">お知らせ</b><span id="newsL"></span><i class="dot" id="newsDot" hidden><span class="vh">新しい</span></i></button>
+  <div class="mgrid">
   <h2 data-i="nvYours">あなたの町</h2>
-  <div class="more"><button type="button" data-go="home"><span data-ic="home"></span><b data-i="mapMy">マイホーム</b></button><button type="button" data-go="closet"><span data-ic="person"></span><b data-i="nvCloset">クローゼット</b></button><button type="button" data-go="store"><span data-ic="store"></span><b data-i="mnStore">ストア</b></button><button type="button" data-go="quest"><span data-ic="quest"></span><b data-i="mnQuest">クエスト</b><i class="dot" id="qDot2" hidden></i></button><button type="button" data-go="#story"><span data-ic="book"></span><b data-i="navStory">物語</b><i class="dot" id="stDot" hidden></i></button></div>
+  <div class="more"><button type="button" data-go="home"><span class="u-tile" data-tone="coral" data-ic="home"></span><b data-i="mapMy">マイホーム</b></button><button type="button" data-go="closet"><span class="u-tile" data-tone="sky" data-ic="person"></span><b data-i="nvCloset">クローゼット</b></button><button type="button" data-go="store"><span class="u-tile" data-tone="rose" data-ic="store"></span><b data-i="mnStore">ストア</b></button><button type="button" data-go="quest"><span class="u-tile" data-tone="sun" data-ic="quest"></span><b data-i="mnQuest">クエスト</b><i class="dot" id="qDot2" hidden></i></button></div>
   <h2 data-i="nvStudy">勉強</h2>
-  <div class="more"><button type="button" data-go="#exam"><span data-ic="exam"></span><b data-i="navExam">受験・テスト</b></button><button type="button" data-go="cal"><span data-ic="calendar"></span><b data-i="mnCal">カレンダー</b></button></div>
+  <div class="more"><button type="button" data-go="#exam"><span class="u-tile" data-tone="lilac" data-ic="exam"></span><b data-i="navExam">受験・テスト</b></button><button type="button" data-go="cal"><span class="u-tile" data-tone="coral" data-ic="calendar"></span><b data-i="mnCal">カレンダー</b></button><button type="button" data-plan><span class="u-tile" data-tone="mint" data-ic="flag"></span><b data-i="nvPlanB">計画</b></button><button type="button" data-go="#story"><span class="u-tile" data-tone="sky" data-ic="book"></span><b data-i="navStory">物語</b><i class="dot" id="stDot" hidden></i></button></div>
   <h2 data-i="nvApp">アプリ</h2>
-  <div class="more"><button type="button" data-go="music"><span data-ic="music"></span><b data-i="nvMusic">音楽</b></button><button type="button" data-go="#prefs"><span data-ic="gear"></span><b data-i="navPrefs">設定</b></button><button type="button" data-go="help"><span data-ic="overview"></span><b data-i="nvHelp">使い方</b></button><button type="button" data-go="fb"><span data-ic="mail"></span><b data-i="fbBtn">感想を送る</b></button></div>
+  <div class="more"><button type="button" data-go="music"><span class="u-tile" data-tone="lilac" data-ic="music"></span><b data-i="nvMusic">音楽</b></button><button type="button" data-go="#prefs"><span class="u-tile" data-tone="sky" data-ic="gear"></span><b data-i="navPrefs">設定</b></button><button type="button" data-go="help"><span class="u-tile" data-tone="mint" data-ic="overview"></span><b data-i="nvHelp">使い方</b></button><button type="button" data-go="fb"><span class="u-tile" data-tone="rose" data-ic="mail"></span><b data-i="fbBtn">感想を送る</b></button></div>
+  </div>
   <p class="pagelinks"></p>
  </section>
 </div>
@@ -12366,6 +12696,9 @@ const I18N = {
 		akari: "あかり",
 		shop: "ストア",
 		inv: "もちもの",
+		hmDeco: "飾る",
+		hmPick: "庭に置くものを選ぶ",
+		hmOk: "できた",
 		shopHelp:
 			"1分の勉強で1あかり。15分以上を最後まで集中すると、さらに増えます。家具はマイホームに置けます。",
 		invEmpty: "もちものは空です。ストアで家具を買えます",
@@ -13186,8 +13519,7 @@ const Float = (() => {
 	};
 	const panels = () => {
 		const box = e => e.getBoundingClientRect(),
-			across = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 4,
-			w = $("wallet");
+			across = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 4;
 		/* the top-left row (back, place, wallet) stops before the round buttons on the right (also while a sheet is open); done first, because it moves the chips measured below */
 		{
 			const tl = st.querySelector(".hud.tl"),
@@ -13198,26 +13530,6 @@ const Float = (() => {
 					b = box(tr);
 				if (a.right > b.left - 6)
 					tl.style.setProperty("max-width", Math.max(120, b.left - 6 - a.left) + "px", "important");
-			}
-		}
-		{
-			/* 「オフライン」 stands after the points; where a long row of points leaves no room before the buttons on the right, it goes below them */
-			const n = $("netChip"),
-				x = w.hidden ? 0 : w.offsetWidth + 8;
-			n.style.setProperty("--net-x", x + "px");
-			n.style.removeProperty("--net-y");
-			if (n.offsetParent && w.offsetParent) {
-				const a = box(n),
-					hit = [...st.querySelectorAll(".hud.tright button")].some(e => {
-						const q = box(e);
-						return (
-							q.width && q.left < a.right + 4 && q.right > a.left && q.top < a.bottom && q.bottom > a.top
-						);
-					});
-				if (hit) {
-					n.style.setProperty("--net-x", "0px");
-					n.style.setProperty("--net-y", box(w).bottom - box(n.offsetParent).top + 8 + "px");
-				}
 			}
 		}
 		const S = st.getBoundingClientRect(),
@@ -13340,7 +13652,7 @@ const FILES = {
 	"js/day.js": "e5d63f",
 	"js/folk.js": "255b28",
 	"js/fx.js": "416501",
-	"js/icons.js": "fc09fd",
+	"js/icons.js": "16d80e",
 	"js/journey.js": "589615",
 	"js/log.js": "e3334a",
 	"js/parts.js": "edb545",
@@ -15023,7 +15335,10 @@ const Slot = {
 		const G = this.GAP,
 			x = Math.max(this.EDGE, (innerWidth - w) / 2),
 			low = innerHeight - this.EDGE - h;
-		const all = this.things(true),
+		const all = [
+				...this.things(true),
+				...(el === $("hint") ? this.boxes($("tags").querySelectorAll(".tag:not(.sign)")) : [])
+			],
 			mid = r => r.left < x + w + 2 && r.right > x - 2;
 		/* in the middle; on a wide screen also beside a panel */
 		for (const x2 of innerWidth < 600 ? [x] : [x, this.EDGE, innerWidth - this.EDGE - w]) {
@@ -15106,6 +15421,12 @@ const Toast = {
 	/* a message with a button (元に戻す): {run, ms: how long it stands, at: since when, k: the thing, n: how many of it}. While it stands, answers about the same thing are only read aloud, and what comes from elsewhere waits */
 	act: null,
 	SAME: new Set(["m_placed", "m_noRoom", "clChanged"]),
+	/* these speak of the place on the screen: they go away with it and never lie on a page or a dialog */
+	HERE: new Set(["m_sat", "m_moved", "m_placed", "m_noRoom", "m_cityLocked", "hm_sat"]),
+	key: "",
+	at0: "",
+	where: () =>
+		[curView, P.city ? "city" : P.mine ? "my" : P.map, !!document.querySelector("dialog[open]")].join(),
 	busy: () => ["focus", "exam"].includes(S.phase),
 	/* the layer of the topmost dialog, so that it neither lies under it nor stays behind it */
 	home() {
@@ -15149,6 +15470,8 @@ const Toast = {
 			el = $("toast");
 		$("msg").textContent = x;
 		this.act = act || null;
+		this.key = k;
+		this.at0 = this.where();
 		el.innerHTML = act
 			? `<div>${phrases(x, /(?<=[、。])/)}</div><button type="button" class="btn">${esc(t(act.n > 1 ? "buyUndoAll" : "buyUndo"))}</button>`
 			: phrases(x, /(?<=[、。])/);
@@ -15192,6 +15515,10 @@ const Toast = {
 	place() {
 		const el = $("toast");
 		if (el.hidden) return;
+		if (this.HERE.has(this.key) && this.where() !== this.at0) {
+			el.hidden = true;
+			return clearInterval(this.at);
+		}
 		this.home();
 		Slot.put(el);
 	},
@@ -18266,14 +18593,19 @@ const Net = {
 	render() {
 		const lost = Presence.lost;
 		$("netChip").hidden = !lost;
-		$("netChip").dataset.i = Presence.wiped
+		$("netChip").querySelector(".nt").dataset.i = Presence.wiped
 			? "wpChip"
 			: Presence.left
 				? "mvChip"
 				: Presence.busyNet
 					? "netFullChip"
 					: "netChip";
-		$("netChip").textContent = t($("netChip").dataset.i);
+		{
+			const x = $("netChip").querySelector(".nt");
+			x.textContent = t(x.dataset.i);
+			/* on a phone only the sign is seen: a dot says that more than the connection is the matter */
+			$("netChip").classList.toggle("hot", x.dataset.i !== "netChip");
+		}
 		this.note();
 		const c = $("bcard");
 		if (!c.hidden && c.dataset.k === "net") {
@@ -18700,7 +19032,13 @@ function whereTo() {
 	c.hidden = false;
 	const note = stopNote();
 	noteTick(c);
-	c.innerHTML = `<button type="button" class="x" aria-label="閉じる">✕</button><h3>${esc(t("whereTo"))}</h3>${note ? `<p class="stopnote">${esc(note)}</p>` : ""}<div class="three"><button type="button" data-w="seat">${ic("sit")}${esc(t("chSeat"))}</button><button type="button" data-w="home">${ic("home")}${esc(t("chHome"))}</button><button type="button" data-w="town">${ic("places")}${esc(t("chTown"))}</button></div>`;
+	c.innerHTML = `<button type="button" class="x" aria-label="閉じる">✕</button><h3>${esc(t("whereTo"))}</h3>${note ? `<p class="stopnote">${esc(note)}</p>` : ""}<div class="three">${[
+		["seat", "sit", "coral", "chSeat"],
+		["home", "home", "sun", "chHome"],
+		["town", "places", "mint", "chTown"]
+	]
+		.map(([w, i, c, k]) => `<button type="button" data-w="${w}">${UI.tile(i, c)}<b>${esc(t(k))}</b></button>`)
+		.join("")}</div>`;
 	c.querySelector(".x").onclick = closeCard;
 	c.querySelectorAll("[data-w]").forEach(
 		b =>
@@ -18763,8 +19101,10 @@ function nextUnlock(tot = doneMin()) {
 	};
 }
 /* room card picture: lists and tags take the small one (places/s, about 14 kB); the big card lets the browser choose */
+/* the house of the drawn world, cut out: My Home has no photograph */
+const HOME_PIC = sceneSVG("home").replace("0 0 1440 132", "767 14 210 118");
 const photo = (id, big = false) =>
-	`<span class="ph">${id === "my" ? "" : `<img src="${asset(`places/s/${id}.webp`)}"${big ? ` srcset="${asset(`places/s/${id}.webp`)} 480w, ${asset(`places/${id}.webp`)} 960w" sizes="(max-width:640px) 88vw, 320px"` : ""} width="480" height="300" alt="" loading="lazy" decoding="async" data-gone>`}<span class="em">${ic(id === "my" ? "home" : "places")}</span>${isOpen(id) ? "" : `<span class="lk">${ic("lock")}</span>`}</span>`;
+	`<span class="ph"${id === "my" ? " data-my" : ""}>${id === "my" ? HOME_PIC : `<img src="${asset(`places/s/${id}.webp`)}"${big ? ` srcset="${asset(`places/s/${id}.webp`)} 480w, ${asset(`places/${id}.webp`)} 960w" sizes="(max-width:640px) 88vw, 320px"` : ""} width="480" height="300" alt="" loading="lazy" decoding="async" data-gone>`}${id === "my" ? "" : `<span class="em">${ic("places")}</span>`}${isOpen(id) ? "" : `<span class="lk">${ic("lock")}</span>`}</span>`;
 let quickAfter = false;
 /* the real people in a place: r now, d today (for five minutes or more, since four in the morning), me: I am the only one here. Sample people are in no number.
    off: nobody can know how many there are without the connection */
@@ -18813,10 +19153,6 @@ const whoText = x =>
 	x.r && !x.me ? t("whoReal", x) : x.off ? t("whoOff") : whoDay(x) || t(x.r ? "whoReal" : "whoNone", x);
 /* the same for the name of a building: nothing where there is nothing to tell */
 const whoShort = x => (x.r || whoDay(x) ? whoText(x) : "");
-/* on a card there is room for both */
-const whoLine = x =>
-	`<p class="live${x.r ? "" : " none"}">${x.r ? "● " + esc(t("whoReal", x)) : esc(x.off ? t("whoOffFull") : whoDay(x, true) || t("whoNone"))}</p>` +
-	(x.r && whoDay(x, true) ? `<p class="live none">${esc(whoDay(x, true))}</p>` : "");
 /* tapping a building (or walking into it) asks first, and plays that building's music */
 function openCard(k) {
 	if (!k) return;
@@ -18832,22 +19168,24 @@ function openCard(k) {
 	c.className = "bcard";
 	c.hidden = false;
 	c.dataset.k = k;
+	const name = t(id === "my" ? "mapMy" : MAPS[id].name),
+		x = id === "my" ? null : who(id),
+		/* picture with the people on it, name, one line of why */
+		top = `<button type="button" class="x" aria-label="閉じる">✕</button><div class="bcp">${photo(id, true)}${x ? whoPill(x) : ""}</div><div class="bcb"><h3 id="bcT" data-place="${id}">${esc(name)}</h3><p>${esc(why(id))}</p>`;
 	if (!isOpen(id)) {
 		const nu = nextUnlock(),
 			pct = nu && nu.id === id ? nu.pct : Math.min(100, (doneMin() / UNLOCK[id]) * 100);
-		c.innerHTML = `<button type="button" class="x" aria-label="閉じる">✕</button>${photo(id, true)}<h3>${ic("lock", "lk")}${esc(t(MAPS[id].name))}</h3><p>${esc(t(MAPS[id].name + "Sub"))}</p>${whoLine(who(id))}<p style="margin-top:10px;color:var(--ink);font-weight:var(--fw-strong)">${esc(t("unlockLeft", {left: leftFor(id)}))}</p><div class="ubar"><i style="width:${pct.toFixed(0)}%"></i></div><p class="unlock-or">${esc(t("unlockInvite", {n: INVITE_OPEN, h: invitedN()}))}</p><button type="button" class="btn go" disabled>${ic("lock", "lk")}${esc(t("lockedBtn"))}</button>`;
+		c.classList.add("shut");
+		c.innerHTML = `${top}<div class="bcl"><b>${ic("lock")}${esc(t("unlockLeft", {left: leftFor(id)}))}</b>${UI.bar(pct / 100, t("unlockLeft", {left: leftFor(id)}), {tone: "sun"})}<small>${esc(t("unlockInvite", {n: INVITE_OPEN, h: invitedN()}))}</small></div></div>`;
 		c.querySelector(".x").onclick = closeCard;
 		return;
 	}
 	const draw = () => {
-		const st = Music.station(id);
-		c.innerHTML =
-			`<button type="button" class="x" aria-label="閉じる">✕</button>${photo(id, true)}<h3>${esc(t(id === "my" ? "mapMy" : MAPS[id].name))}</h3><p>${esc(t(id === "my" ? "myCityCard" : MAPS[id].name + "Sub"))}</p>` +
-			(id === "my" ? "" : whoLine(who(id))) +
-			`<p style="margin-top:8px">${esc(t("musicHere"))}</p><button type="button" class="mu" title="${esc(t("musicHere"))}">${ic("music")}${esc(st === "off" ? t("musicOff") : t("st_" + st))}</button>${id !== "my" && Presence.online ? roomPicker(id) : ""}${P.homeSit && id !== "my" && stopNote() ? `<p class="stopnote">${esc(stopNote())}</p>` : ""}` +
-			(id === "my"
-				? `<div class="gobar"><button type="button" class="btn main go">${esc(t("enterBtn"))}</button></div>`
-				: `<div class="gobar"><button type="button" class="btn main go">${esc(t("enterBtn"))}</button></div>`);
+		const st = Music.station(id),
+			full = x && !x.off && x.r && !x.me ? whoDay(x, true) : "",
+			at = c.querySelector(".u-chips")?.scrollLeft;
+		c.innerHTML = `${top}${full ? `<p class="bcd">${esc(full)}</p>` : ""}<div class="bcm"><button type="button" class="mu" aria-label="${esc(t("musicHere") + "：" + (st === "off" ? t("musicOff") : t("st_" + st)))}">${ic("music")}${esc(st === "off" ? t("musicOff") : t("st_" + st))}<i class="u-go"></i></button></div>${id !== "my" && Presence.online ? roomPicker(id) : ""}${P.homeSit && id !== "my" && stopNote() ? `<p class="stopnote">${esc(stopNote())}</p>` : ""}<div class="gobar"><button type="button" class="btn main go">${esc(t("enterBtn"))}</button></div></div>`;
+		if (at) c.querySelector(".u-chips").scrollLeft = at;
 		const go = q => {
 			c.hidden = true;
 			quickAfter = !!q;
@@ -18870,27 +19208,64 @@ function openCard(k) {
 			draw();
 		};
 		c.querySelector(".go").onclick = () => go(false);
-		const g2 = c.querySelector(".go2");
-		if (g2) g2.onclick = () => go(false);
 	};
 	draw();
 	noteTick(c);
 	Music.play(Music.station(id));
 }
+/* one line of why a student would choose this place */
+Object.assign(I18N.ja, {
+	why_grand: "静か・本に囲まれた長い机",
+	why_class: "教室の席・夕焼けの窓",
+	why_bloom: "花がいっぱいの明るいカフェ",
+	why_cafe: "コーヒーの香る小さな店",
+	why_train: "窓の外は、ずっと星空",
+	why_light: "海と町が見える高い部屋",
+	why_obs: "星空のドームの下",
+	why_green: "緑に囲まれたガラスの家",
+	why_wa: "畳と障子の静かな部屋",
+	why_roof: "夜景の見える屋上",
+	why_night: "仕切りつき・ひとりで集中",
+	why_my: "自分だけの机と庭",
+	plOpen: "入れる場所",
+	plNext: "次に開く場所",
+	plLater: "これから開く場所"
+});
+const why = id => t("why_" + id);
+/* the people on the picture of a place; nothing where there is nothing to tell */
+const whoPill = x =>
+	x.off
+		? ""
+		: x.r && !x.me
+			? `<span class="ppl"><i></i>${esc(t("whoReal", x))}</span>`
+			: whoDay(x)
+				? `<span class="ppl day">${esc(whoDay(x))}</span>`
+				: "";
+/* every place as a card: the open ones with large pictures, then the one that opens next, then the others */
+const placeCards = () => {
+	const nu = nextUnlock(),
+		name = id => esc(t(id === "my" ? "mapMy" : MAPS[id].name)).replace("列車", "列車<wbr>"),
+		k = id => (id === "my" ? "my" : "m:" + id),
+		open = [...ROOMS.filter(isOpen), "my"],
+		rest = ROOMS.filter(id => !isOpen(id) && id !== nu?.id),
+		head = (x, n) => `<h3>${esc(t(x))}${n ? `<small>${n}</small>` : ""}</h3>`;
+	return (
+		head("plOpen", "") +
+		`<div class="pg">${open.map(id => `<button type="button" data-k="${k(id)}"><span class="pp">${photo(id)}${id === "my" ? "" : whoPill(who(id))}</span><b data-place="${id}">${name(id)}</b><small>${esc(why(id))}</small></button>`).join("")}</div>` +
+		(nu
+			? head("plNext", "") +
+				`<div class="pg next"><button type="button" class="lock" data-k="${k(nu.id)}"><span class="pp">${photo(nu.id)}</span><span class="pt"><b data-place="${nu.id}">${name(nu.id)}</b><small>${esc(t("unlockLeft", {left: leftFor(nu.id)}))}</small>${UI.bar(nu.pct / 100, t("unlockLeft", {left: leftFor(nu.id)}), {tone: "sun"})}</span></button></div>`
+			: "") +
+		(rest.length
+			? head("plLater", "") +
+				`<div class="pg small">${rest.map(id => `<button type="button" class="lock" data-k="${k(id)}"><span class="pp">${photo(id)}</span><b data-place="${id}">${name(id)}</b><small>${esc(t("leftShort", {left: leftFor(id)}))}</small></button>`).join("")}</div>`
+			: "")
+	);
+};
 function renderPlaces() {
-	const el = $("plList"),
-		nu = nextUnlock(),
-		nOpen = ROOMS.filter(isOpen).length;
+	const el = $("plList");
 	Net.note();
-	el.innerHTML =
-		`<h3>${esc(t("allPlaces"))} ${ROOMS.length}<small>${esc(t("openLocked", {o: nOpen, l: ROOMS.length - nOpen}))}</small></h3><div class="pg">` +
-		[...ROOMS, "my"]
-			.map(id => {
-				const op = isOpen(id);
-				return `<button type="button" class="${op ? "" : "lock"}" data-k="${id === "my" ? "my" : "m:" + id}">${photo(id)}<b>${esc(t(id === "my" ? "mapMy" : MAPS[id].name)).replace("列車", "列車<wbr>")}</b><small>${id === "my" ? esc(t("mapMySub")) : op ? esc(whoShort(who(id)) || t(MAPS[id].name + "Sub")) : ic("lock", "lk") + esc(nu?.id === id ? t("leftShort", {left: leftFor(id)}) : t("farOff"))}</small></button>`;
-			})
-			.join("") +
-		"</div>";
+	el.innerHTML = placeCards();
 	el.querySelectorAll("button").forEach(b => (b.onclick = () => openCard(b.dataset.k)));
 }
 /* the sheet of places: where I am and who is here on top, every place below. The chip at the top left opens it, and 町 when the town is already on screen */
@@ -19412,6 +19787,8 @@ function timerVis() {
 	updateMenu();
 	const seated = (P.seat >= 0 && !P.city && !P.mine) || (!!P.mine && !!P.homeSit),
 		show = S.phase !== "idle" || (seated && setupOpen);
+	/* at the desk nobody decorates */
+	if (P.homeSit || show) Map3D.things?.(false);
 	$("timer").hidden = !show;
 	{
 		const h = $("hudL"),
@@ -19439,7 +19816,8 @@ function timerVis() {
 	$("myBar").classList.toggle("up", !!P.mine && !P.homeSit && !$("sessBar").hidden);
 	if (last && $("b-cont").dataset.x !== last) {
 		$("b-cont").dataset.x = last;
-		$("b-cont").innerHTML = `<b>${esc(t("nvCont"))}</b><small>${phrases(last, /(?<=・)/)}</small>`;
+		$("b-cont").innerHTML = Bar.lastHTML();
+		$("b-cont").setAttribute("aria-label", t("nvCont") + "：" + last);
 	}
 	/* in a study room only the place, the chat and the view stay at the top: the points stand in the town, the music is under その他 and in the timer sheet */
 	$("b-spk").hidden = room;
@@ -19450,10 +19828,13 @@ function timerVis() {
 	const day = S.phase === "idle" && !P.mine && sessions.length ? Day.now() : null;
 	$("placeChip").innerHTML =
 		(day
-			? dayRing(day) + `<span class="vh">${esc(dayText(day))}</span>`
-			: ic(P.mine ? "home" : "places", "pc-ic")) +
-		`<span class="pc-t"><b>${esc(t(P.city ? "mapCity" : P.mine ? "mapMy" : MAP.name))}</b>${w ? `<small>${phrases(whoText(w), /(?<=・)/)}</small>` : ""}</span>` +
+			? `<span class="pc-r">${dayRing(day)}${day.done ? "" : ic("places")}</span><span class="vh">${esc(dayText(day))}</span>`
+			: `<span class="pc-r">${ic(P.mine ? "home" : "places")}</span>`) +
+		`<span class="pc-t"><b data-place="${P.city ? "city" : P.mine ? "my" : P.map}">${esc(t(P.city ? "mapCity" : P.mine ? "mapMy" : MAP.name))}</b>${w && !w.off ? `<small>${phrases(whoText(w), /(?<=・)/)}</small>` : ""}</span>` +
 		(up ? `<span class="pc-cd">${esc(exLeft(up) ? t("nvDays", {n: exLeft(up)}) : t("cdToday"))}</span>` : "");
+	/* the number of people and the days until the exam do not both fit on a phone */
+	$("placeChip").classList.toggle("one", !w || w.off);
+	$("placeChip").classList.toggle("my", !P.city && !!P.mine);
 	const idle = S.phase === "idle",
 		what = idle ? Bar.plan() : t(Calm.on ? "fvMore" : S.phase === "break" ? "phBreak" : "nvPaused"),
 		say = t(idle ? "nvPlan" : Calm.on ? "fvMoreA" : "nvOf", {x: what});
@@ -19478,6 +19859,7 @@ let placesAt = "";
 function renderPanel() {
 	/* without the 3D picture the list of seats stands on the screen itself */
 	const lists = !$("places").hidden || !!No3D.why;
+	if (No3D.why) No3D.town();
 	listsOld = !lists;
 	$("seatname").parentElement.hidden = !!P.city || (!!P.mine && !P.homeSit);
 	document.querySelector(".legend").hidden = $("list").hidden = !!(P.city || P.mine);
@@ -19698,7 +20080,7 @@ $("wallet").onclick = () => openStore("shop");
 		el.addEventListener("pointerup", up);
 		el.addEventListener("pointercancel", up);
 	};
-	for (const id of ["shop", "inv", "quests", "cal", "fb", "places", "friends", "drawer", "hudL", "day"])
+	for (const id of ["shop", "quests", "cal", "fb", "places", "friends", "drawer", "hudL", "day"])
 		$(id) && dragClose($(id));
 	addEventListener("keydown", e => {
 		if (e.key !== "Escape" || document.querySelector("dialog[open]")) return;
@@ -19795,19 +20177,8 @@ $("shopAk").addEventListener("click", e => {
 		renderStore();
 	}
 });
-function openInv() {
-	const d = $("inv"),
-		list = Object.entries(MC.inv).filter(([, n]) => n > 0);
-	$("invGrid").innerHTML = list.length
-		? list
-				.map(
-					([k, n]) =>
-						`<button type="button" class="it" data-put="${k}">${thumb(k)}<b>${esc(itemName(k))}</b><em>×${n}</em></button>`
-				)
-				.join("")
-		: `<p class="note">${esc(t("invEmpty"))}</p>`;
-	d.showModal();
-}
+/* もちもの: a bar of pictures under the garden, so that the garden stays in sight (my.things) */
+const openInv = () => Map3D.things?.();
 Object.assign(I18N.ja, {
 	shopBuyA: "{n}を{p}あかりで買う",
 	buyDone: "{n}を買いました",
@@ -19905,16 +20276,9 @@ $("shopGrid").addEventListener("click", e => {
 $("shop").addEventListener("keydown", e => {
 	if (e.repeat && e.target.closest("[data-buy],[data-item]")) e.preventDefault();
 });
-$("invGrid").addEventListener("click", e => {
-	const b = e.target.closest("[data-put]");
-	if (!b) return;
-	$("inv").close();
-	Map3D.place?.(b.dataset.put);
+$("shop").addEventListener("click", e => {
+	if (e.target.closest(".close") || e.target === $("shop")) $("shop").close();
 });
-for (const id of ["shop", "inv"])
-	$(id).addEventListener("click", e => {
-		if (e.target.closest(".close") || e.target === $(id)) $(id).close();
-	});
 let lastBoost = 0;
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 /* ---------- friends: @ID, search, invite link, requests, block, where they are, friend boost ---------- */
@@ -22995,6 +23359,7 @@ function updateMenu() {
    The middle button is the next step of whoever looks at it: はじめる, the running time, 再開する after a pause, 続ける in a break. */
 Object.assign(I18N.ja, {
 	nvCont: "続きから",
+	nvPlanB: "計画",
 	hmDesk: "マイホームの机",
 	sndBtn: "音楽と環境音",
 	vwSeat: "席",
@@ -23086,6 +23451,11 @@ const Bar = {
 		const id = timed.length || P.lastRoom ? lastRoom() : "";
 		return id ? t(MAPS[id].name) + "・" + this.plan() : "";
 	},
+	/* the card above the bar: picture, words, a round start sign. While it stands there it leads and the middle button steps back (quiet) */
+	lastHTML() {
+		const id = lastRoom();
+		return `${photo(id)}<span class="u-txt"><b>${esc(t("nvCont"))}</b><small><span data-place="${id}">${esc(t(MAPS[id].name))}</span><span>${esc(this.plan())}</span></small></span><span class="ctgo">${ic("play")}</span>`;
+	},
 	/* 続きから: the last room, subject and length, running with this one tap */
 	async cont() {
 		if (switching) return;
@@ -23155,9 +23525,9 @@ const Bar = {
 	},
 	/* one orange button at a time: while a panel offers its own next step, the middle button steps back */
 	quiet() {
-		const v = [...document.querySelectorAll("#stage :is(.btn,.sb).main,#friends:not(.docked) .main")].some(
-			e => e.getClientRects().length && getComputedStyle(e).visibility !== "hidden"
-		);
+		const v = [
+			...document.querySelectorAll("#stage :is(.btn,.sb).main,#b-cont,#friends:not(.docked) .main")
+		].some(e => e.getClientRects().length && getComputedStyle(e).visibility !== "hidden");
 		$("menu").classList.toggle("quiet", v);
 	},
 	/* the timer sheet for the seat I have */
@@ -23251,6 +23621,7 @@ $("b-info").onclick = () => {
 $("drawer").addEventListener("click", e => {
 	const b = e.target.closest("[data-go]");
 	if (b) Bar.open(b.dataset.go);
+	else if (e.target.closest("[data-plan]")) Bar.shut();
 });
 $("hdBack").onclick = () => Bar.world();
 /* 1024px and wider: the list of friends is a column of its own beside the 3D view, not a sheet over it */
@@ -23278,11 +23649,11 @@ function roomPicker(id) {
 		mx = Math.max(1, ...ns) + 1,
 		pick = (P.roomPick || {})[id] || 0;
 	return (
-		`<p style="margin-top:8px">${esc(t("rmTitle"))}</p><div class="rooms">` +
+		`<p class="bcr">${esc(t("rmTitle"))}</p><div class="u-chips" role="group" aria-label="${esc(t("rmTitle"))}">` +
 		[0, ...Array.from({length: Math.min(mx, 6)}, (_, k) => k + 1)]
 			.map(
 				n =>
-					`<button type="button" data-rn="${n}" aria-pressed="${pick === n}">${n ? esc(t("rmN", {n})) + `<small>${rc[id + "-" + n] || 0}</small>` : esc(t("rmAuto2"))}</button>`
+					`<button type="button" class="u-chip" data-rn="${n}" aria-pressed="${pick === n}">${n ? esc(t("rmN", {n})) + `<small>${esc(t("peopleN", {n: rc[id + "-" + n] || 0}))}</small>` : esc(t("rmAuto2"))}</button>`
 			)
 			.join("") +
 		`</div>`
@@ -25407,8 +25778,7 @@ Object.assign(I18N.ja, {
 	n3BugTown: "町の絵を出すとちゅうで止まりました。場所を選ぶと、席の一覧が出ます。",
 	n3BugRoom: "部屋の絵を出すとちゅうで止まりました。下の一覧から席を選べます。",
 	n3Again: "もう一度試す",
-	n3Busy: "つないでいます…",
-	n3Place: "場所を選ぶ"
+	n3Busy: "つないでいます…"
 });
 /* the 3D picture cannot be drawn. "net": its files did not arrive (no connection, a filter), so trying again helps; "gl": this device cannot draw it; "bug": our own code broke while it was drawn.
    In a room the list of seats moves out of the sheet of places into this card, so that a seat can be picked at once. */
@@ -25426,11 +25796,14 @@ const No3D = {
 			c.id = "no3d";
 			c.className = "no3d";
 			c.setAttribute("role", "status");
-			c.innerHTML = `<div><h2></h2><p></p><div class="acts"><button type="button" class="btn main" id="n3Again"></button><button type="button" class="btn" id="n3Place">${esc(t("n3Place"))}</button></div></div>`;
+			c.innerHTML = `<div class="scene">${sceneSVG("offline")}</div><div class="n3in"><div class="u-say"><span class="u-tm">${tomoruSVG("happy")}</span><div class="u-bub"><h2></h2><p></p><button type="button" class="btn" id="n3Again"></button></div></div><div class="n3t" id="n3Town"></div></div>`;
 			/* first in the stage: it stands where the picture would be, every other card opens above it */
 			$("stage").prepend(c);
 			$("n3Again").onclick = () => this.retry(true);
-			$("n3Place").onclick = () => openPlaces(true);
+			$("n3Town").onclick = e => {
+				const b = e.target.closest("[data-k]");
+				if (b) openCard(b.dataset.k);
+			};
 		}
 		/* a device without the 3D picture is used all the same: its files are kept for a visit without a connection too */
 		if (why !== "net") keepFiles();
@@ -25455,13 +25828,20 @@ const No3D = {
 		);
 		$("n3Again").hidden = !net;
 		$("n3Again").textContent = t("n3Again");
-		$("n3Place").hidden = !out;
-		c.querySelector(".acts").hidden = !net && !out;
 		const l = $("list");
 		if (!this.home) l.before((this.home = document.createComment("the list of seats")));
-		c.append(l);
+		c.querySelector(".n3in").append(l);
 		l.open = true;
 		renderPanel();
+	},
+	/* the town as cards: every place can be entered from here */
+	town() {
+		const el = $("n3Town"),
+			x = P.city ? placeCards() : "";
+		el.hidden = !P.city;
+		if (el.dataset.x === x) return;
+		el.dataset.x = x;
+		el.innerHTML = x;
 	},
 	clear() {
 		if (!this.why) return;
@@ -27632,7 +28012,7 @@ diffuseColor.rgb*=1.-wp*.85;totalEmissiveRadiance+=vec3(1.,.62,.26)*wp*1.3;`
 		night: nightRoom
 	};
 	$("akari").hidden = $("myBar").hidden = $("myAct").hidden = true;
-	Map3D.place = Map3D.unplace = null;
+	Map3D.place = Map3D.unplace = Map3D.things = null;
 	if (CITY) {
 		const cr = CG?.plaza ? await plazaCity() : city();
 		({home, lim, walls, pts, picks, spots, cols: cityCols} = cr);
@@ -29697,92 +30077,57 @@ vColor=vec4(color.rgb*(color.a<.1?instanceColor.xyz:color.a<.7?own:vec3(1.)),1.)
 		MX = x => (x + 60) * 2.5,
 		MZ = z => (z + 56) * 2.5 + 40;
 	let miniBase = null;
-	/* minimap at night: sea, grass, the main road and plaza, building footprints (lit when open), your arrow */
-	if (CITY) {
-		const c = document.createElement("canvas");
+	/* a round disc in the colours of the drawn world (js/scene.js), so that the evening comes by itself: meadow, paths, a dot for every house (green: open), your arrow */
+	const miniDraw = () => {
+		const c = document.createElement("canvas"),
+			css = getComputedStyle(document.documentElement),
+			col = n => css.getPropertyValue("--" + n).trim();
 		c.width = c.height = 300;
-		const g = c.getContext("2d");
-		g.fillStyle = "#22402c";
+		const g = c.getContext("2d"),
+			dot = (x, z, r, fill) => {
+				g.fillStyle = fill;
+				g.beginPath();
+				g.arc(MX(x), MZ(z), r, 0, 7);
+				g.fill();
+			},
+			line = (w, ...at) => {
+				g.strokeStyle = col("sc-wall2");
+				g.lineWidth = w;
+				g.lineCap = "round";
+				g.beginPath();
+				g.moveTo(MX(at[0]), MZ(at[1]));
+				g.lineTo(MX(at[2]), MZ(at[3]));
+				g.stroke();
+			};
+		g.fillStyle = col("sc-grass");
 		g.fillRect(0, 0, 300, 300);
 		if (cityLay) {
-			const L = cityLay,
-				ring = (r, w, col) => {
-					g.strokeStyle = col;
-					g.lineWidth = w * 2.5;
-					g.beginPath();
-					g.arc(MX(0), MZ(0), r * 2.5, 0, 7);
-					g.stroke();
-				};
-			ring(L.track, 1.6, "#6a6058");
-			ring((L.road[0] + L.road[1]) / 2, L.road[1] - L.road[0], "#7a6c58");
-			g.fillStyle = "#8a7c66";
+			const L = cityLay;
+			g.strokeStyle = col("sc-wall2");
+			g.lineWidth = 13;
 			g.beginPath();
-			g.arc(MX(0), MZ(0), L.plaza * 2.5, 0, 7);
-			g.fill();
-			g.fillStyle = "#4a86ad";
-			g.beginPath();
-			g.arc(MX(0), MZ(0), 3 * 2.5, 0, 7);
-			g.fill();
-			g.strokeStyle = "#7a6c58";
-			g.lineWidth = 3 * 2.5;
+			g.arc(MX(0), MZ(0), ((L.road[0] + L.road[1]) / 2) * 2.5, 0, 7);
+			g.stroke();
 			for (const s of L.slots) {
 				const a = s.ry - Math.PI;
-				g.beginPath();
-				g.moveTo(MX(Math.sin(a) * L.road[1]), MZ(Math.cos(a) * L.road[1]));
-				g.lineTo(MX(s.x), MZ(s.z));
-				g.stroke();
+				line(9, Math.sin(a) * L.road[1], Math.cos(a) * L.road[1], s.x, s.z);
 			}
-			g.beginPath();
-			g.moveTo(MX(0), MZ(L.road[1]));
-			g.lineTo(MX(0), MZ(L.gate[1]));
-			g.stroke();
+			line(9, 0, L.road[1], 0, L.gate[1]);
+			dot(0, 0, L.plaza * 2.5, col("sc-wall2"));
+			dot(0, 0, 13, col("sc-water"));
 		} else {
-			g.fillStyle = "#1d3654";
-			g.fillRect(0, 0, 300, MZ(-45.2));
-			g.fillStyle = "#22402c";
-			g.beginPath();
-			g.arc(MX(22), MZ(-50), 7.4 * 2.5, 0, 7);
-			g.fill();
-			g.fillStyle = "#7a6c58";
-			g.beginPath();
-			g.arc(MX(0), MZ(4), 14, 0, 7);
-			g.fill();
-			g.fillRect(MX(-1.6), MZ(-40), 8, MZ(28) - MZ(-40));
-		}
-		const rr = (x, y, w, h, r) => {
-			g.beginPath();
-			g.roundRect(x, y, w, h, r);
-			g.fill();
-		};
-		for (const col of cityCols) {
-			const open = col.act ? !col.act.startsWith("m:") || isOpen(col.act.slice(2)) : null;
-			g.fillStyle = col.act ? (open ? "#e8a85a" : "#5a5470") : "rgba(20,36,26,.9)";
-			if (col.r != null) {
-				if (!col.act) continue;
-				g.beginPath();
-				g.arc(MX(col.x), MZ(col.z), Math.max(3, col.r * 2.5), 0, 7);
-				g.fill();
-			} else
-				rr(
-					MX(col.x0),
-					MZ(col.z0),
-					Math.max(3, (col.x1 - col.x0) * 2.5),
-					Math.max(3, (col.z1 - col.z0) * 2.5),
-					3
-				);
+			line(11, 0, -40, 0, 28);
+			dot(0, 4, 16, col("sc-wall2"));
 		}
 		for (const sp of spots) {
-			const open = !sp.map || isOpen(sp.map);
-			if (!open) continue;
-			const gr = g.createRadialGradient(MX(sp.x), MZ(sp.z), 0, MX(sp.x), MZ(sp.z), 14);
-			gr.addColorStop(0, "rgba(255,220,150,.75)");
-			gr.addColorStop(1, "rgba(255,180,90,0)");
-			g.fillStyle = gr;
-			g.beginPath();
-			g.arc(MX(sp.x), MZ(sp.z), 14, 0, 7);
-			g.fill();
+			dot(sp.x, sp.z, 17, col("knob"));
+			dot(sp.x, sp.z, 11, !sp.map ? col("sun") : isOpen(sp.map) ? col("st-on") : col("off"));
 		}
-		miniBase = c;
+		c.night = document.documentElement.hasAttribute("data-night");
+		return c;
+	};
+	if (CITY) {
+		miniBase = miniDraw();
 		mini.onclick = e => {
 			const r = mini.getBoundingClientRect();
 			W.walkTo?.(
@@ -29793,24 +30138,24 @@ vColor=vec4(color.rgb*(color.a<.1?instanceColor.xyz:color.a<.7?own:vec3(1.)),1.)
 	}
 	const drawMini = () => {
 		if (!miniBase) return;
+		if (miniBase.night !== document.documentElement.hasAttribute("data-night")) miniBase = miniDraw();
 		mg.drawImage(miniBase, 0, 0);
 		mg.save();
 		mg.translate(MX(W.x), MZ(W.z));
 		mg.rotate(-W.ry);
-		mg.shadowColor = "rgba(255,154,74,.9)";
-		mg.shadowBlur = 12;
-		mg.fillStyle = "#ff9a4a";
+		mg.scale(2.2, 2.2);
+		mg.fillStyle = "#ff7f5f";
+		mg.strokeStyle = "#fff";
+		mg.lineWidth = 3.5;
+		mg.lineJoin = "round";
 		mg.beginPath();
 		mg.moveTo(0, -13);
-		mg.lineTo(8, 7);
-		mg.lineTo(0, 3);
-		mg.lineTo(-8, 7);
+		mg.lineTo(9, 9);
+		mg.lineTo(0, 4);
+		mg.lineTo(-9, 9);
 		mg.closePath();
-		mg.fill();
-		mg.shadowBlur = 0;
-		mg.strokeStyle = "#fff";
-		mg.lineWidth = 2;
 		mg.stroke();
+		mg.fill();
 		mg.restore();
 	};
 
@@ -30301,21 +30646,13 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 				...spots.map(sp => {
 					const lk = sp.lock || (sp.map && !isOpen(sp.map)),
 						far = camera.position.distanceTo(controls.target) > 64,
-						/* from far away on a phone a closed house shows only its lock when the name would be wider than the house: open names first, and nothing hides a building */
-						tiny =
-							lk &&
-							far &&
-							upright() &&
-							sp.half &&
-							t(sp.name).length * 12 + 40 >
-								(sp.half * 2 * stage.clientHeight) /
-									(2 *
-										camera.position.distanceTo(pv.set(sp.x, 0, sp.z)) *
-										Math.tan((camera.fov * Math.PI) / 360));
+						people = sp.map ? whoShort(who(sp.map)) : "";
 					return {
 						key: sp.key,
 						lock: lk,
-						say: tiny ? t(sp.name) + "、" + t("leftShort", {left: leftFor(sp.map)}) : "",
+						say: [t(sp.name), lk ? t("leftShort", {left: leftFor(sp.map)}) : people]
+							.filter(Boolean)
+							.join("、"),
 						x: sp.x,
 						y: sp.y,
 						z: sp.z,
@@ -30324,16 +30661,11 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 							"big" +
 							(lk ? " lock" : "") +
 							(far ? " far" : "") +
-							(tiny ? " tiny" : "") +
 							(Coach.k === "coachTown" && sp.key === Coach.GOAL ? " aim" : ""),
 						html:
-							`<b>${lk ? ic("lock", "lk") : sp.map ? '<i class="pin"></i>' : ""}${tiny ? "" : esc(t(sp.name))}${far && !lk && sp.map && who(sp.map).r ? `<em>${esc(t("peopleN", {n: who(sp.map).r}))}</em>` : ""}</b>` +
-							(x => (far || !x ? "" : `<span>${esc(x)}</span>`))(
-								sp.map
-									? [lk && t("leftShort", {left: leftFor(sp.map)}), whoShort(who(sp.map))]
-											.filter(Boolean)
-											.join("・")
-									: t(sp.sub, sp.v)
+							`<b>${lk ? ic("lock", "lk") : sp.map ? '<i class="pin"></i>' : ic("home", "lk")}<span class="nm">${esc(t(sp.name))}</span>${far && !lk && sp.map && who(sp.map).r ? `<em>${esc(t("peopleN", {n: who(sp.map).r}))}</em>` : ""}</b>` +
+							(x => (far || !x ? "" : `<small>${esc(x)}</small>`))(
+								sp.map ? (lk ? t("leftShort", {left: leftFor(sp.map)}) : people) : t(sp.sub, sp.v)
 							)
 					};
 				})
@@ -30382,7 +30714,9 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 	/* the safe frame: name tags stay clear of the bar at the bottom, 12 px at the sides and every chip, button and panel that floats (its own box, not its whole line). Measured again at most 4 times a second */
 	let safe = null,
 		safeAt = -1e9;
-	const EDGE = 12,
+	/* more names than this at once cover the town: the nearest have theirs, the others a dot (open: green, closed: a lock) */
+	const NAMES = 6,
+		EDGE = 12,
 		STAY = [
 			[0, true],
 			[0, false]
@@ -30438,7 +30772,9 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 				pv.set(it.x, 1 - bendY(it.x, it.z), it.z).project(camera);
 				if (pv.z <= 1 && Math.abs(pv.x) <= 1 && Math.abs(pv.y) <= 1) foot = ((1 - pv.y) / 2) * H;
 			}
-			pv.set(it.x, it.y - bendY(it.x, it.z), it.z).project(camera);
+			pv.set(it.x, it.y - bendY(it.x, it.z), it.z);
+			const near0 = camera.position.distanceTo(pv);
+			pv.project(camera);
 			/* the sign also for whoever is only half in the picture */
 			if (
 				pv.z > 1 ||
@@ -30464,37 +30800,46 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 			}
 			pos.push({
 				b,
-				smpl: it.cls.startsWith("smpl"),
+				me: it.key === "me",
+				sign: it.cls.endsWith("sign"),
+				/* who has a name keeps it a little longer, or two houses at the same distance would take turns */
+				d: it.aim ? -9 : near0 - (b.dataset.n ? 4 : 0),
 				px: ((pv.x + 1) / 2) * W,
 				py: ((1 - pv.y) / 2) * H,
 				foot,
-				lock: !it.aim && it.lock ? 1 : 0,
-				z: it.aim ? -9 : pv.z
+				lock: !it.aim && it.lock ? 1 : 0
 			});
 		});
 		if (!pos.length) return;
 		const F = safeFrame(W, H),
 			done = [];
-		for (const q of pos) {
+		/* town: the names of open places first; nearer labels keep their place, farther ones move out of the way: up while they stay near their roof, otherwise down the front */
+		if (CITY) {
+			pos.sort((a, c) => a.lock - c.lock || a.d - c.d);
+			let n = 0;
+			for (const q of pos) q.dot = !q.me && !q.sign && ++n > NAMES;
+		}
+		const size = q => {
+			q.b.classList.toggle("dot", !!q.dot);
+			if (CITY) q.b.dataset.n = q.dot ? "" : "1";
 			q.w = q.b.offsetWidth;
 			q.h = q.b.offsetHeight;
-		}
-		/* town: the names of open places first; nearer labels keep their place, farther ones move out of the way: up while they stay near their roof, otherwise down the front */
-		if (CITY) pos.sort((a, c) => a.lock - c.lock || a.z - c.z);
-		for (const q of pos) {
+		};
+		pos.forEach(size);
+		const lay = q => {
 			const {w, h} = q,
 				x0 = Math.max(EDGE + w / 2, Math.min(W - EDGE - w / 2, q.px)),
-				high = Math.max(F.top + h, q.py - 3 * h),
+				high = Math.max(F.top + h, q.py - (q.dot ? 1.5 : 3) * h),
 				low = Math.min(F.end, Math.max(q.py + h + 14, q.foot + 1.5 * h)),
 				y0 = Math.min(Math.max(q.py, F.top + h), F.end);
 			let x = x0,
 				y = NaN;
 			const stop = y =>
 				F.solid.find(s => x + w / 2 > s.l && x - w / 2 < s.r && y > s.t && y - h < s.b) ||
-				((CITY || q.smpl) && done.find(s => x + w / 2 > s.l && x - w / 2 < s.r && y > s.t && y - h < s.b));
+				done.find(s => x + w / 2 > s.l && x - w / 2 < s.r && y > s.t && y - h < s.b);
 			/* straight above or below first, then a little to the side */
-			if (q.smpl || Math.abs(x0 - q.px) <= w / 2 + EDGE)
-				for (const [dx, up] of q.foot < 0 && !q.smpl ? STAY : ROAM) {
+			if (!CITY || Math.abs(x0 - q.px) <= w / 2 + EDGE)
+				for (const [dx, up] of CITY && q.foot < 0 ? STAY : ROAM) {
 					x = Math.max(EDGE + w / 2, Math.min(W - EDGE - w / 2, x0 + dx * w));
 					let at = y0,
 						hit;
@@ -30506,10 +30851,17 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 					}
 				}
 			const ok = y === y;
+			/* no room for the name: a dot is still there and can be pressed */
+			if (!ok && !q.dot && !q.me && !q.sign && !MY) {
+				q.dot = true;
+				size(q);
+				return lay(q);
+			}
 			if (ok) done.push({l: x - w / 2 - 6, r: x + w / 2 + 6, t: y - h - 4, b: y + 4});
 			q.b.style.visibility = ok ? "" : "hidden";
 			if (ok) q.b.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%)`;
-		}
+		};
+		pos.forEach(lay);
 	};
 	Map3D.redraw = () => {
 		safeAt = -1e9;
@@ -33583,9 +33935,16 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			ghost.visible = foot.visible = false;
 		};
 		const bar = $("myAct");
+		/* tray: the bar shows the things that wait to be placed */
+		let tray = false;
+		const btn = (a, i, k, main) =>
+				`<button type="button" class="btn${main ? " main" : ""}" data-a="${a}">${ic(i)}<span>${esc(t(k))}</span></button>`,
+			head = (k, x) => `<p class="lbl">${k ? thumb(k) : ""}<b>${esc(x)}</b></p>`;
 		const showBar = () => {
 			if (mode) {
-				bar.innerHTML = `<span class="lbl">${esc(t(mode.move ? "myMove" : "myPlace"))}</span><button type="button" class="btn" data-a="rot">${esc(t("rot"))}</button><button type="button" class="btn" data-a="cancel">${esc(t("cancel"))}</button>`;
+				bar.innerHTML =
+					head(mode.t, t(mode.move ? "myMove" : "myPlace")) +
+					`<div class="mya">${btn("rot", "turn", "rot")}${btn("cancel", "back", "cancel")}</div>`;
 				bar.hidden = false;
 			} else if (selKey != null) {
 				const it = MC.items.find(i => i.k === selKey);
@@ -33593,7 +33952,21 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 					selKey = null;
 					return showBar();
 				}
-				bar.innerHTML = `<span class="lbl">${esc(itemName(it.t))}</span><button type="button" class="btn" data-a="rot">${esc(t("rot"))}</button><button type="button" class="btn" data-a="move">${esc(t("move"))}</button><button type="button" class="btn" data-a="stash">${esc(t("stash"))}</button><button type="button" class="btn" data-a="done">${esc(t("done"))}</button>`;
+				bar.innerHTML =
+					head(it.t, itemName(it.t)) +
+					`<div class="mya">${btn("rot", "turn", "rot")}${btn("move", "move", "move")}${btn("stash", "box", "stash")}${btn("done", "check", "hmOk")}</div>`;
+				bar.hidden = false;
+			} else if (tray) {
+				const list = Object.entries(MC.inv).filter(([, n]) => n > 0);
+				bar.innerHTML =
+					`<p class="lbl"><b>${esc(t(list.length ? "hmPick" : "invEmpty"))}</b><button type="button" class="close" data-a="shut" aria-label="閉じる">✕</button></p><div class="myt">` +
+					list
+						.map(
+							([k, n]) =>
+								`<button type="button" data-put="${k}">${thumb(k)}<b>${esc(itemName(k))}</b>${n > 1 ? `<em>×${n}</em>` : ""}</button>`
+						)
+						.join("") +
+					`<button type="button" data-a="shop">${ic("store")}<b>${esc(t("shop"))}</b></button></div>`;
 				bar.hidden = false;
 			} else bar.hidden = true;
 			$("myBar").hidden = !!mode;
@@ -33750,12 +34123,21 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 				if (a === "done") {
 					selKey = null;
 					showBar();
+					return;
 				}
+				if (a === "shop") return openShop();
+				if (a === "shut") my.tray(false);
+			},
+			tray(v) {
+				tray = v;
+				showBar();
+				(v ? bar.querySelector(".myt button") : $("b-inv"))?.focus({preventScroll: true});
 			}
 		};
 		bar.onclick = e => {
-			const b = e.target.closest("[data-a]");
-			if (b) my.act(b.dataset.a);
+			const b = e.target.closest("[data-a],[data-put]");
+			if (b?.dataset.put) Map3D.place(b.dataset.put);
+			else if (b) my.act(b.dataset.a);
 		};
 		{
 			const hg = homeG;
@@ -33849,6 +34231,12 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		Map3D.place = t => {
 			my.place(t);
 			if (mode) mode.at = performance.now();
+		};
+		Map3D.things = v => {
+			if (v !== false) return my.tray(true);
+			if (!tray) return;
+			tray = false;
+			showBar();
 		};
 		Map3D.unplace = t => my.unplace(t);
 		/* test hook (tools/chairtest.mjs): the home with only the first n things */
@@ -41087,7 +41475,7 @@ const Coach = {
 			el.hidden = !k;
 			if (k) {
 				const say = `<span>${phrases(t(k, {tap: tapWord()}))}</span>`;
-				el.innerHTML = `<b>${this.NO[k]}/3</b>${this.DO[k] ? `<button type="button" class="say">${say}</button>` : `<span class="say">${say}</span>`}<button type="button" class="skip">${esc(t("coachSkip"))}</button>`;
+				el.innerHTML = `<span class="ctm" aria-hidden="true">${tomoruSVG("happy")}</span>${this.DO[k] ? `<button type="button" class="say">` : `<span class="say">`}<b>${this.NO[k]}/3</b>${say}${this.DO[k] ? "</button>" : "</span>"}<button type="button" class="skip">${esc(t("coachSkip"))}</button>`;
 				el.querySelector("button.say")?.addEventListener("click", () => {
 					this.DO[k]();
 					this.sync();
@@ -41734,7 +42122,8 @@ Object.assign(I18N.ja, {
 	heShort: "10分だけはじめる",
 	heYSame: "きのうと同じ",
 	heSame: "前と同じ",
-	heGoS: "ではじめる",
+	heGo: "はじめる",
+	heGoN: "{x}ではじめる",
 	heWait: "席に案内しています…"
 });
 const Hello = {
@@ -41786,17 +42175,23 @@ const Hello = {
 			todo = away ? "" : todoList().find(x => !x.done)?.t || Plan.say(Plan.today()),
 			{x, as} = this.plan(),
 			/* the last word stays in one piece on a narrow phone */
-			same = `<span>${esc(as ? as + "（" + x + "）" : x)}</span><span>${esc(t("heGoS"))}</span>`,
 			c = $("bcard");
 		P.helloD = dayKey(now());
 		saveP();
 		c.className = "bcard mid hello";
 		c.dataset.k = "";
-		c.innerHTML = `<button type="button" class="x" aria-label="閉じる">✕</button><div class="hetop">${timed.length ? spirit("awake") : ""}<h3 id="bcT">${phrases(t("heT", {n: P.nick}))}</h3></div>${
+		const id = lastRoom();
+		c.innerHTML = `<button type="button" class="x" aria-label="閉じる">✕</button><div class="hetop">${timed.length ? spirit("awake") : `<span class="spirit" aria-hidden="true">${tomoruSVG("wave")}</span>`}<div><h3 id="bcT">${phrases(t("heT", {n: P.nick}))}</h3>${
 			away
 				? `<p class="hesay">${esc(t(sessions.length ? "heAway" : "heNew"))}</p>`
-				: `${r.yesterday ? `<p class="hesay">${esc(t("heYest", {x: hmFmt(r.yesterday)}))}</p>` : ""}<div class="heweek"><b>${esc(r.n ? t("dyWeekN", {n: weekN(r)}) : t("dyWeek") + "：" + t("dyFresh"))}</b>${weekDots(r)}</div>${todo ? `<p class="hesay hetodo">${esc(t("heTodo", {x: todo}))}</p>` : ""}`
-		}<div class="hefoot"><button type="button" class="btn main" data-w="go">${away ? esc(t("heShort")) : same}</button>${away && sessions.length ? `<button type="button" class="btn" data-w="same">${same}</button>` : ""}</div>`;
+				: r.yesterday
+					? `<p class="hesay">${esc(t("heYest", {x: hmFmt(r.yesterday)}))}</p>`
+					: ""
+		}</div></div>${
+			away
+				? ""
+				: `<div class="heweek"><b>${esc(r.n ? t("dyWeekN", {n: weekN(r)}) : t("dyWeek") + "：" + t("dyFresh"))}</b>${weekDots(r)}</div>${todo ? `<p class="hesay hetodo">${ic("quest")}<span>${esc(t("heTodo", {x: todo}))}</span></p>` : ""}`
+		}<div class="heplace">${photo(id)}<span class="u-txt"><b data-place="${id}">${esc(t(MAPS[id].name))}</b><small>${esc(as ? as + "・" + x : x)}</small></span></div><div class="hefoot"><button type="button" class="btn main" data-w="go">${esc(t(away ? "heShort" : "heGo"))}</button>${away && sessions.length ? `<button type="button" class="btn quiet" data-w="same">${esc(t("heGoN", {x}))}</button>` : ""}</div>`;
 		c.hidden = false;
 		Toast.say(
 			c.querySelector("h3").textContent + "。" + (c.querySelector(".hesay")?.textContent || ""),

@@ -44,7 +44,7 @@ const see=(p,s)=>p.evaluate(s=>{const e=document.querySelector(s);return e?.chec
 const dialogs=p=>p.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));
 const phase=p=>p.evaluate(()=>JSON.parse(localStorage.getItem('focusfamily.v1.timer')||'{}').phase||'idle');
 /* without a seat the app always starts in the town: into the library the way a student goes */
-async function enter(p){await tap(p,'#n3Place');await W(500);await tap(p,'#plList button');await W(700);await tap(p,'#bcard .go');await p.waitForFunction(()=>document.querySelector('#no3d .grid button'),null,{timeout:15e3}).catch(()=>{});await W(1800);await dialogs(p)}
+async function enter(p){await tap(p,'#n3Town button');await W(700);await tap(p,'#bcard .go');await p.waitForFunction(()=>document.querySelector('#no3d .grid button'),null,{timeout:15e3}).catch(()=>{});await W(1800);await dialogs(p)}
 /* seat and session without the 3D picture, by hand */
 async function study(p,name){
   ok(name+': a free seat can be picked in the list',await tap(p,'#no3d .grid button:not([class*=taken]):not(.blk)'));
@@ -99,7 +99,7 @@ async admin(){withDb=true;const v=await visit({page:'/admin.html',vp:{width:1280
 async net(){blocked=/three\.module/;let v=await visit({prefs:USER});ok('net: the card comes in the town',await card(v.p));await W(600);await dialogs(v.p);await shot(v.p,'net-town');
   let x=await see(v.p,'#no3d');ok('net: says that the connection failed, not the device',x?.includes('つながりませんでした。')&&!x.includes('端末'),x);
   ok('net: retry without a connection keeps the card',await tap(v.p,'#n3Again')&&(await W(1500),(await see(v.p,'#n3Again'))==='もう一度試す'));
-  ok('net: 場所を選ぶ opens the places',await tap(v.p,'#n3Place')&&!!await see(v.p,'#places'));await shot(v.p,'net-places');await v.p.evaluate(()=>document.getElementById('places').hidden=true);
+  ok('net: the town stands there as cards, one tap opens a place',await tap(v.p,'#n3Town button')&&(await W(500),!!await see(v.p,'#bcard .go')));await shot(v.p,'net-places');await v.p.evaluate(()=>document.getElementById('bcard').hidden=true);
   blocked=/^$/;await tap(v.p,'#n3Again');ok('net: retry brings the town',await drawn(v.p));ok('net: the card is gone, the list is back in the sheet of places',await v.p.evaluate(()=>!document.getElementById('no3d')&&!!document.getElementById('list').closest('#places')));await W(1500);await shot(v.p,'net-back');ok('net: no page error',!v.errs.length,v.errs);await v.ctx.close();
   blocked=/three\.module/;for(const [n,vp] of [['net-room',{width:390,height:664}],['net-room-320',{width:320,height:568}],['net-room-land',{width:844,height:390}],['net-room-pc',{width:1280,height:800}]]){v=await visit({prefs:ROOM,vp});await card(v.p);await W(600);await dialogs(v.p);await enter(v.p);await shot(v.p,n);
     ok(n+': retry button and list in view',await v.p.evaluate(()=>{const r=q=>document.querySelector(q).getBoundingClientRect(),a=r('#n3Again'),g=(document.querySelector('#no3d .grid button')||document.body).getBoundingClientRect(),c=r('#no3d');return g.width<99&& a.top>0&&a.bottom<innerHeight&&g.top<c.bottom-8&&g.bottom<=innerHeight}));

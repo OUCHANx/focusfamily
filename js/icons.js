@@ -75,7 +75,15 @@ export const ICONS = {
 	pencil: t("rotate(45 24 24)", b("coral", 18.5, 0, 11, 9, 4) + b("cream3", 18.5, 6.5, 11, 5) + b("sun", 18.5, 10, 11, 23) + b("sun2", 25.5, 10, 4, 23) + f("cream", "M18.5 33h11L24 46z") + f("ink", "M22 41.3h4L24 46z")),
 	day: [0,45,90,135,180,225,270,315].map(a => t(`rotate(${a} 24 24)`, b("sun2", 22, 2.5, 4, 8.5, 2))).join("") + o("sun2", 24, 25, 11.5) + o("sun", 24, 23.7, 11.5) + l("sun1", 2.8, "M16.5 22a8 8 0 0 1 4.5-5.5"),
 	/* the start button of the bar: takes the colour of the words around it, only the little star is always yellow */
-	play: `<path fill="currentColor" stroke="currentColor" stroke-width="7" stroke-linejoin="round" d="M17.5 13.5L34 24 17.5 34.5z"/>` + star("sun1", 37.5, 11, 6.5) + star("sun", 37.5, 10.5, 6)
+	play: `<path fill="currentColor" stroke="currentColor" stroke-width="7" stroke-linejoin="round" d="M17.5 13.5L34 24 17.5 34.5z"/>` + star("sun1", 37.5, 11, 6.5) + star("sun", 37.5, 10.5, 6),
+	/* town and My Home: no connection, plan, turn, move, put away, done, decorate */
+	offline: o("sky2", 16, 30, 11, 9.5) + o("sky2", 33.5, 31, 10, 8.5) + o("sky", 16, 28, 11, 9.5) + o("sky", 26, 21, 12, 12) + o("sky", 34, 29, 10, 8.5) + b("sky", 14, 26, 22, 11.5, 4) + l("#fff", 9, "M9 8l31 32") + l("coral", 4.8, "M9 8l31 32"),
+	flag: o("mint2", 14, 42, 10, 3.5) + b("wood2", 11.5, 5, 5, 38, 2.5) + b("wood", 11, 4, 4.5, 38, 2.2) + f("coral2", "M15.500 8.5h22a2 2 0 0 1 1.6 3.2L34 18.700l5.100 7a2 2 0 0 1-1.600 3.200h-22z") + f("coral", "M15.500 7h22a2 2 0 0 1 1.600 3.200L34 17l5.100 6.800a2 2 0 0 1-1.600 3.200h-22z") + star("sun", 23.500, 17, 6),
+	turn: l("sky2", 6.5, "M38.5 26a14.5 14.5 0 1 1-4.600-10.600") + l("sky", 6.5, "M38.5 24.500a14.500 14.500 0 1 1-4.600-10.600") + f("coral", "M39.500 4.600a1.800 1.800 0 0 1 3 1.400V18.500a2 2 0 0 1-2 2H28a1.800 1.800 0 0 1-1.300-3z"),
+	move: l("lilac2", 6, "M24 12v24M12 24h24") + ["", "rotate(90 24 24)", "rotate(180 24 24)", "rotate(270 24 24)"].map(a => t(a || "scale(1)", f("lilac", "M22.300 3.800a2.300 2.300 0 0 1 3.400 0l6 6.600a1.900 1.900 0 0 1-1.400 3.200H17.700a1.900 1.900 0 0 1-1.400-3.200z"))).join(""),
+	box: b("wood2", 6.5, 20, 35, 24, 5) + b("wood", 6.5, 18, 35, 23.5, 5) + b("sun2", 3.5, 11.500, 41, 11, 4) + b("sun", 3.5, 9.500, 41, 10.5, 4) + b("cream", 18, 26, 12, 5.500, 2.700) + l("sun1", 2.5, "M8 13.500h9"),
+	check: o("mint2", 24, 25.500, 19) + o("mint", 24, 23.500, 19) + l("#fff", 5.500, "M15 24l6.500 6.500 12-13.500"),
+	pot: l("mint2", 4, "M24 30V18") + f("mint", "M23 27c-7 1-10.500-2-11-7 6-.7 10 1.500 11 7zM25 27c7 1 10.500-2 11-7-6-.7-10 1.500-11 7z") + [0, 72, 144, 216, 288].map(a => t(`rotate(${a} 24 13)`, o("rose", 24, 7.300, 4.600, 5))).join("") + o("sun", 24, 13, 4) + f("coral2", "M12.500 31h23l-2.600 11a4 4 0 0 1-3.900 3H19a4 4 0 0 1-3.900-3z") + f("coral", "M12.500 29.500h23l-2.600 11a4 4 0 0 1-3.900 3H19a4 4 0 0 1-3.900-3z") + b("coral2", 9.5, 26.500, 29, 7, 3) + b("coral", 9.5, 25.300, 29, 6.500, 3)
 };
 
 /* every icon stands once in a hidden sheet, the page only points to it: a hundred small stars cost one drawing */

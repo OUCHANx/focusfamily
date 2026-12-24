@@ -249,7 +249,7 @@ if (on("m")) {
 	await shop(v);
 	ok("m: only once", !(await v.has("#coinNote")));
 	await v.js("()=>openInv()");
-	ok("m: the floor lamp is among the things and can be placed", await v.has("#invGrid [data-put=floorlamp]"));
+	ok("m: the floor lamp is among the things and can be placed", await v.has("#myAct [data-put=floorlamp]"));
 	/* a record goes away: the place stays */
 	ok("m: places opened by study are written down", ["cafe", "train", "light", "obs", "green"].every(x => s.open.includes(x)), s.open);
 	await v.js("()=>{sessions.length=1;saveSessions()}");

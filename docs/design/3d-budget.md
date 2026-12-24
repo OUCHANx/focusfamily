@@ -77,6 +77,8 @@ Changed on 2026-12-24 with the new people: a room has fewer triangles than befor
 
 Raised on 2026-12-24 (triangles of `home`, `class-seat`, `train-seat`, `light`, `obs`, `wa`, `bloom-seat`, `night-seat`): desks, tables and counters have round edges and turned legs (furniture kit), everybody has arms in two parts with an elbow, a pencil and a cup, and the classroom got a back wall and a ceiling. My Home got a hill with trees and hills around it instead of a flat plate. None of them is the heaviest: the classroom from above and the library stay in front.
 
+Raised on 2026-12-24 (`home`): the line of 81,000 was measured before the things of the garden got the shapes of the new town. With them the sample garden (26 things, houses among them) already cost 160,913 triangles and 117 draw calls, every frame counted with its shadows. The flowers along the fence and the path (two shapes drawn many times, no shadow, half of them in the light quality) and the terrace with its cloth roof add 10,700 triangles and three draw calls. It stays far below the town.
+
 Raised on 2026-12-23: `night` and `night-seat`, because the late-night hall got its window wall with the town, pin boards, a kettle corner and round partitions (it now costs as much as the café); `wa-seat`, because its walls are real shoji and shelves instead of flat pictures (the four lanterns are gone); the seats of `obs` and `light` by two draw calls for the 灯り精 on my desk (body, eyes, shine, light on the desk: up to 4 calls, 1,600 to 2,800 triangles).
 
 Changed on 2026-12-24 with the chairs of `js/chairs.js`: every chair of a room is one mesh of 730 to 930 triangles, drawn once for all seats (before: seat, back, legs and foot bar, four draw calls), so the seated views have one or two draw calls less although a pencil case came to the desks. The limits of `roof` and `green` go up because the new town and its trees stand around them (measured without the new chairs: 296,036 and 213,918 triangles, so the chairs are not the reason), those of the seated views because everybody close by wears more parts and the desks carry more things.
@@ -84,7 +86,7 @@ Changed on 2026-12-24 with the chairs of `js/chairs.js`: every chair of a room i
 | Scene | Triangles | Draw calls | Triangles, moved | Draw calls, moved | Pictures (kB) | Measured 2026-12-23 | Before |
 |---|---|---|---|---|---|---|---|
 | `town` | 265,000 | 80 | 460,000 | 100 | 46,500 | 255,412 / 68, 425,990 / 86, 46,428 kB (24 December, the new town; three 見本 people; 24 real ones add 30,000 triangles and no draw call) | 246,983 / 92, 485,909 / 155 |
-| `home` | 81,000 | 112 | 81,000 | 114 | 58,500 | 75,958 / 106, 75,958 / 106, 56,399 kB (24 December, the rooms in the new look) | 12,765 / 80, 25,495 / 139 |
+| `home` | 175,000 | 122 | 175,000 | 122 | 58,500 | 171,582 / 120, 171,582 / 120, 12,321 kB (24 December, the garden of the new town with 26 things in it, bank of flowers, terrace) | 12,765 / 80, 25,495 / 139 |
 | `grand` | 295,000 | 102 | 544,000 | 153 | 48,500 | 271,006 / 86, 503,399 / 126, 42,538 kB (24 December, the new chairs) | 1,390,163 / 524, 2,755,457 / 828 |
 | `grand-seat` | 219,000 | 91 | 535,000 | 145 | 48,500 | 202,176 / 86, 508,308 / 131, 36,946 kB (24 December, the new chairs) | 1,333,568 / 153, 2,677,329 / 450 |
 | `class` | 164,000 | 105 | 305,000 | 161 | 50,000 | 127,102 / 86, 231,656 / 126, 38,344 kB (24 December, the new chairs) | 1,195,023 / 336, 2,380,939 / 536 |

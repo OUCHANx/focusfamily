@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-D879NfwcLVBjK5uMOeMRaqpHIq8zhrkgjIUWMRF0QTM=' 'sha256-arMVlPzZsDFDqzOmCBe3RSEWOT74erEfhyXJxSQ05vc=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-VA8+RF8LI1LndqAxOtdwfgCxn//a+uCGwXz3FaKWODU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-D879NfwcLVBjK5uMOeMRaqpHIq8zhrkgjIUWMRF0QTM=' 'sha256-arMVlPzZsDFDqzOmCBe3RSEWOT74erEfhyXJxSQ05vc=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-f4JR3+aJtyQ9isgUrPMLHjypEhP0QgrbpHsETCG2JKY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -15657,7 +15657,7 @@ const FILES = {
 	"assets/pages/town.webp": "cbb29a",
 	"assets/pages/week.webp": "5b1694",
 	"assets/plaza.glb": "d0dd6e",
-	"assets/plaza.json": "8c3841",
+	"assets/plaza.json": "441e97",
 	"assets/props.glb": "ed5d71",
 	"assets/skins/bookworm.webp": "35804c",
 	"assets/skins/campus.webp": "2bfd08",
@@ -37230,6 +37230,8 @@ void main(){
 					}
 			}
 			posies.length = 0;
+			/* the light quality has half of them */
+			if (!HQ) list.forEach((l, i) => (list[i] = l.filter((_, k) => k % 2)));
 			list.forEach((l, i) => {
 				const im = land3.plant(i ? "posy_b" : "posy_a", l);
 				if (im) posies.push([im, l, l.map((_, k) => (im.getMatrixAt(k, o.matrix), o.matrix.clone()))]);

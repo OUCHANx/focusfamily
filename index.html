@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-D879NfwcLVBjK5uMOeMRaqpHIq8zhrkgjIUWMRF0QTM=' 'sha256-0ukL4VKtN2lqxc1cmwrgPXSkiaISZD37Q/sBGhy0qpg=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-OgCKDcN4p2bMhsSWqCCXz6aLjD6YFO50M4ABYbQ/NF4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-D879NfwcLVBjK5uMOeMRaqpHIq8zhrkgjIUWMRF0QTM=' 'sha256-0ukL4VKtN2lqxc1cmwrgPXSkiaISZD37Q/sBGhy0qpg=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-GgNupVXqk48V7UVGYJrJilF9FaFVuBCAevOy+Xclk24='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -8477,13 +8477,23 @@ dialog.sheet.cc.cc::before{
 	-webkit-mask-image:linear-gradient(#000 calc(100% - 20px),transparent);
 	mask-image:linear-gradient(#000 calc(100% - 20px),transparent)
 }
-/* a low phone: no welcome above the figure, the name and its field in one row, so that everything asked is seen above the button */
-@media (max-width:560px) and (max-height:620px){
-	.cc.first .ccstart{
-		grid-auto-columns:62px;
-		margin-bottom:var(--space-1)
+/* a low phone (also a normal one with the bars of its browser): the name and its field in one row, then the welcome as a small second line of the title, so that everything asked is seen above the button */
+@media (max-width:560px) and (max-height:730px){
+	.cc.first .ccintro{
+		position:relative;
+		z-index:3;
+		margin:calc(-1*var(--space-4)) 0 var(--space-1) 36px
 	}
-	.cc.first .ccintro p:not(.who1),.cc.first label.f>span{
+	.cc.first .ccintro p{
+		font-size:var(--fs-1);
+		line-height:var(--lh-tight)
+	}
+	.cc.first .ccintro :is(p>span,.who1~p){
+		display:none
+	}
+}
+@media (max-width:560px) and (max-height:780px){
+	.cc.first label.f>span{
 		display:none
 	}
 	.cc.first label.f{
@@ -8501,6 +8511,12 @@ dialog.sheet.cc.cc::before{
 	}
 	.cc.first #ccGoalT{
 		clear:both
+	}
+}
+@media (max-width:560px) and (max-height:620px){
+	.cc.first .ccstart{
+		grid-auto-columns:62px;
+		margin-bottom:var(--space-1)
 	}
 	.cc .wd-strip>.wd-i{
 		flex-basis:72px
@@ -11851,6 +11867,10 @@ details.list summary{
 	min-height:var(--hit);
 	margin-block:calc(-1*var(--space-2));
 	cursor:pointer
+}
+/* the last line of the body keeps its whole height inside */
+.rtasks:last-child>summary{
+	margin-bottom:0
 }
 .rtasks summary::-webkit-details-marker{
 	display:none
@@ -35525,35 +35545,65 @@ void main(){
 		camera.position.copy(controls.target).add(off);
 		controls.update();
 	};
-	/* light rising from the desk: a short animation that stops by itself */
-	const orbMat = glowCol(new THREE.MeshBasicMaterial({color: "#ffc46b"}), 2.2);
-	Object.assign(orbMat, {transparent: true, blending: THREE.AdditiveBlending, depthWrite: false});
+	/* little stars rise from the desk and are gone: a short animation that stops by itself. However near the camera is, none is larger than a coin on the screen */
+	const starMat = glowCol(
+			new THREE.MeshBasicMaterial({
+				color: "#ffc93c",
+				transparent: true,
+				depthWrite: false,
+				side: THREE.DoubleSide,
+				fog: false
+			}),
+			1.35
+		),
+		starGeo = new THREE.ShapeGeometry(
+			new THREE.Shape(
+				[...Array(10)].map((_, k) => {
+					const a = Math.PI / 2 + (k * Math.PI) / 5,
+						r = k % 2 ? 0.56 : 1;
+					return new THREE.Vector2(Math.cos(a) * r, Math.sin(a) * r);
+				})
+			)
+		);
+	life.signal.addEventListener("abort", () => (starGeo.dispose(), starMat.dispose()));
 	const rise = (i, n, dur) => {
 		const s = SEATS[i];
 		if (!s || OUT || Draw.covered()) return;
-		const orbs = [...Array(n)].map((_, k) => {
-			const m = new THREE.Mesh(new THREE.SphereGeometry(0.12 + (k % 2) * 0.05, 10, 8), orbMat.clone());
-			m.userData.dx = (Math.random() - 0.5) * 0.6;
-			m.userData.dz = (Math.random() - 0.5) * 0.6;
-			m.userData.d = k * 0.12;
+		const stars = [...Array(n)].map((_, k) => {
+			const m = new THREE.Mesh(starGeo, starMat.clone()),
+				a = k * 2.4;
+			m.userData = {
+				dx: Math.cos(a) * (0.35 + (k % 3) * 0.16),
+				dz: Math.sin(a) * (0.35 + (k % 3) * 0.16),
+				d: k * 0.1,
+				big: k % 2 ? 0.75 : 1,
+				turn: k % 2 ? 1.6 : -1.6
+			};
+			m.renderOrder = 5;
 			scene.add(m);
 			return m;
 		});
 		const t0 = performance.now();
 		const step = () => {
 			const p = (performance.now() - t0) / dur;
-			for (const m of orbs) {
-				const q = Math.max(0, Math.min(1, p - m.userData.d));
-				m.position.set(s.x + m.userData.dx * q, 1.1 + q * 6, s.z + m.userData.dz * q);
-				m.material.opacity = q < 0.15 ? q / 0.15 : 1 - q;
+			for (const m of stars) {
+				const u = m.userData,
+					q = Math.max(0, Math.min(1, p - u.d)),
+					out = 1 - (1 - q) * (1 - q);
+				m.position.set(s.x + u.dx * (0.6 + out), 1 + out * 1.9, s.z + u.dz * (0.6 + out));
+				m.quaternion.copy(camera.quaternion);
+				m.rotateZ(u.turn * q);
+				m.scale.setScalar(
+					Math.min(0.11, camera.position.distanceTo(m.position) * 0.022) * u.big * Math.min(1, q / 0.12)
+				);
+				m.material.opacity = q <= 0 ? 0 : Math.min(1, (1 - q) * 2.2);
 			}
 			request("glow");
 			if (dead) return;
-			if (p < 1.6) requestAnimationFrame(step);
+			if (p < 1.8) requestAnimationFrame(step);
 			else {
-				for (const m of orbs) {
+				for (const m of stars) {
 					scene.remove(m);
-					m.geometry.dispose();
 					m.material.dispose();
 				}
 				request();
@@ -47559,7 +47609,7 @@ function openCC(after) {
 	$("ccOk").textContent = t(first ? "ccOk" : "ccDone");
 	$("ccIntro").innerHTML =
 		(f || g ? `<p class="who1">${esc(f ? t("ccWaitF", {h: f}) : t("ccWaitG"))}</p>` : "") +
-		`<p>${esc(t("ccWhat"))}</p>`;
+		`<p>${esc(t("ccWhat")).replace(/。(?=.)/, "。<span>")}</span></p>`;
 	renderCCQ();
 	ccTab = "name";
 	ccBase = null;

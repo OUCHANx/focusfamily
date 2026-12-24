@@ -5,6 +5,7 @@ export const dir = "teachers/sheet",
 	title = "くばる紙",
 	about = "Focusfamilyを生徒に紹介するときにくばる、QRコードつきの紙。",
 	style = `main{text-align:center}
+main .big{display:block;text-align:center}
 main .steps{max-width:30rem;margin:var(--space-4) auto;text-align:left}
 .qr{width:min(100%,17rem);margin:var(--space-4) auto var(--space-2)}
 .qr svg{display:block;width:100%;height:auto}

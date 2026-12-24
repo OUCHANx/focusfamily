@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-nbDa2NNVqZ8MMQZrRtvMphFv+iWXh1Qhwwt5r7yjPNw=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-s2gnvzF+sCXwlX527YaE4t9sT2ZD2rZonb2RLUMPPVI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-7xCsaowWGiySFpU5Jek/XV6Sc8M1/FuXKXany/uagEI=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-pL1dZO3rNWjE5zGw50e573M6Y8exh79VVGPb3Wk3NYU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -166,13 +166,14 @@ addEventListener("unhandledrejection", e => Oops.note(e.reason));
 	"imports": {
 		"three": "./vendor/three-0.170.0/three.module.min.js",
 		"three/addons/": "./vendor/three-0.170.0/addons/",
-		"./js/avatar.js": "./js/avatar.js?v=a26f3b",
+		"./js/avatar.js": "./js/avatar.js?v=a69979",
 		"./js/chibi.js": "./js/chibi.js?v=616652",
 		"./js/day.js": "./js/day.js?v=8dbaf2",
 		"./js/journey.js": "./js/journey.js?v=589615",
 		"./js/log.js": "./js/log.js?v=e3334a",
 		"./js/plan.js": "./js/plan.js?v=79a500",
 		"./js/qr.js": "./js/qr.js?v=699684",
+		"./js/quests.js": "./js/quests.js?v=9c95e0",
 		"./js/story.js": "./js/story.js?v=216db7",
 		"./js/week.js": "./js/week.js?v=acce23"
 	}
@@ -1757,13 +1758,6 @@ img.ic{
 	margin-right:4px;
 	vertical-align:-2px
 }
-.ic.cr{
-	width:16px;
-	height:16px;
-	color:var(--gold);
-	margin-right:3px;
-	vertical-align:-2px
-}
 .more{
 	display:grid;
 	grid-template-columns:repeat(4,1fr);
@@ -1791,11 +1785,6 @@ img.ic{
 }
 .prem{
 	text-align:center
-}
-.pmtag{
-	color:var(--gold)!important;
-	font-weight:700;
-	font-size:var(--fs-2)
 }
 .stage .bcard .rooms{
 	display:flex;
@@ -1848,17 +1837,69 @@ img.ic{
 	margin:0;
 	font-size:var(--fs-3)
 }
+/* the chapter that is shown, between the way back and the way on */
+.qnav{
+	display:grid;
+	grid-template-columns:var(--hit) 1fr var(--hit);
+	gap:var(--space-2);
+	align-items:center;
+	margin:var(--space-3) 0 var(--space-2);
+	text-align:center
+}
+.qnav h3{
+	margin:0;
+	font-size:var(--fs-4);
+	line-height:var(--lh-tight)
+}
+.qnav small{
+	display:block;
+	font-size:var(--fs-2);
+	font-weight:700;
+	color:var(--soft)
+}
+.qnav .btn{
+	min-width:0;
+	min-height:var(--hit);
+	padding:0;
+	font-size:var(--fs-6);
+	line-height:1
+}
+.qnav .btn:disabled{
+	visibility:hidden
+}
+/* a phone on its side: the first task stands above the edge */
+@media (max-height:500px){
+	.qtop{
+		margin:0;
+		padding-block:0
+	}
+	.qtop .tf{
+		width:40px;
+		height:40px
+	}
+	.qnav{
+		margin:0
+	}
+	.qch{
+		margin-bottom:0
+	}
+}
 .qch{
 	display:flex;
 	justify-content:space-between;
-	align-items:baseline;
-	margin:4px 0
+	align-items:flex-start;
+	gap:var(--space-3);
+	margin:0 0 var(--space-3)
+}
+.qch p{
+	margin:0;
+	font-size:var(--fs-2);
+	color:var(--soft)
 }
 .qch b{
-	font-size:var(--fs-4)
-}
-.qch small{
-	color:var(--soft)
+	flex:none;
+	font-size:var(--fs-4);
+	font-variant-numeric:tabular-nums
 }
 .qtabs{
 	display:flex;
@@ -1899,14 +1940,14 @@ img.ic{
 	grid-column:1;
 	height:8px;
 	border-radius:var(--r-pill);
-	background:rgba(255,255,255,.1);
+	background:var(--card2);
 	overflow:hidden
 }
 .q .qbar .fill{
 	display:block;
 	height:100%;
 	max-width:none;
-	background:linear-gradient(90deg,var(--lamp2),var(--lamp))
+	background:var(--lamp2)
 }
 .q .rw{
 	grid-row:1/3;
@@ -3332,7 +3373,6 @@ button.td-go{
 }
 .unlock-or{
 	margin:var(--space-2) 0 0;
-	padding-left:1.1em;
 	font-size:var(--fs-2);
 	color:var(--soft);
 	line-height:var(--lh-body)
@@ -3438,6 +3478,23 @@ button.td-go{
 }
 .bubble span{
 	display:inline-block
+}
+/* a message that can be taken back: the words, and one quiet button */
+.bubble.act{
+	display:flex;
+	align-items:center;
+	gap:var(--space-3);
+	padding-right:var(--space-2);
+	text-align:left
+}
+.bubble.act[hidden]{
+	display:none
+}
+.bubble.act .btn{
+	flex:none;
+	min-height:var(--hit);
+	padding:0 var(--space-3);
+	white-space:nowrap
 }
 .bubble.in{
 	animation:toastIn .22s ease-out
@@ -5960,13 +6017,6 @@ button[data-del]:hover,button[data-rm]:hover,.items li button:hover{
 .log li .w{
 	grid-column:2/-1
 }
-/* quests: visible track, the gift is a drawn icon */
-.qbar{
-	background:var(--card2)
-}
-.qbar .fill{
-	background:var(--lamp2)
-}
 .qlock{
 	margin:var(--space-1) 0 var(--space-2);
 	font-size:var(--fs-2);
@@ -6083,21 +6133,10 @@ p,li,small,h2,h3,h4,.note,b,span{
 .stage .bcard::before,.reward::before,dialog.sheet .sh::after{
 	display:none
 }
-/* phone store header: ribbon shrinks, wallets keep their padding */
+/* phone store header: the name, the counter and the way out in one row */
 @media(max-width:600px){
-	.shop-top{
-		flex-wrap:wrap;
-		row-gap:var(--space-2)
-	}
 	.shop-ribbon{
-		max-width:calc(100% - 64px);
-		overflow:hidden;
-		text-overflow:ellipsis
-	}
-	.wallets{
-		order:3;
-		flex-basis:100%;
-		margin-left:0
+		padding-right:0
 	}
 	.wal{
 		padding:0 12px
@@ -9755,7 +9794,7 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 </header>
 <main>
 <dialog class="sheet shopd" id="shop"><div class="sh shop-top"><h2 class="shop-ribbon" data-i="mnStore" tabindex="-1" autofocus>ストア</h2><span id="shopAk" class="wallets"></span><button type="button" class="close" aria-label="閉じる">✕</button></div>
-<div class="shopwrap"><div class="shop-rail" id="storeTabs" role="tablist"></div><div class="shop-main"><div id="tabShop"><div class="shop-cats" id="shopCats"></div><p class="note" data-i="shopHelp">勉強した1分で1あかり。15分以上を最後まで集中すると、さらに5〜30あかり。買ったものは、すぐに置けます。</p><div class="shopgrid" id="shopGrid"></div></div><div id="tabOther" hidden></div></div></div></dialog>
+<div class="shopwrap"><div class="shop-rail" id="storeTabs" role="tablist"></div><div class="shop-main"><div id="tabShop"><p class="note" id="coinNote" hidden></p><div class="shop-cats" id="shopCats"></div><p class="note" data-i="shopHelp">1分の勉強で1あかり。15分以上を最後まで集中すると、さらに増えます。家具はマイホームに置けます。</p><div class="shopgrid" id="shopGrid"></div></div><div id="tabOther" hidden></div></div></div></dialog>
 <dialog class="sheet" id="inv"><div class="sh"><h2 data-i="inv" tabindex="-1" autofocus>もちもの</h2><button type="button" class="close" aria-label="閉じる">✕</button></div><div class="items3" id="invGrid"></div></dialog>
 <dialog class="sheet inapp" id="inapp" aria-labelledby="inappT"><div class="sh"><h2 id="inappT" tabindex="-1"></h2></div><p id="inappP"></p><div class="awayActs"><button type="button" class="btn main" id="inappGo"></button><button type="button" class="btn" id="inappCopy" data-i="iaCopy">リンクをコピー</button><button type="button" class="link" id="inappStay" data-i="iaStay">このまま使う</button></div><p class="note" id="inappMsg" role="status"></p><input type="text" id="inappUrl" readonly aria-label="このページのリンク" hidden></dialog>
 <dialog class="sheet" id="planD" aria-labelledby="plT"><div class="sh"><h2 id="plT" data-i="wpT" tabindex="-1" autofocus>1週間の計画</h2><button type="button" class="close" aria-label="閉じる">✕</button></div>
@@ -10116,6 +10155,7 @@ import * as DAY from "./js/day.js";
 import * as WAY from "./js/journey.js";
 import * as LOG from "./js/log.js";
 import * as PLAN from "./js/plan.js";
+import * as QUEST from "./js/quests.js";
 /* the rest of the letters: not needed for the first picture */
 document.getElementById("moreFonts").media = "all";
 /* ================= i18n ================= */
@@ -10400,8 +10440,7 @@ const I18N = {
 		pwaLater: "あとで追加できます",
 		pwaIos: "このページをサファリで開いてから、もう一度おしてください",
 		pwaOther: "ブラウザのメニューから「ホーム画面に追加」または「アプリをインストール」をえらんでください",
-		unlockInvite: "または、友だちを{n}人招待すると全部の場所が開きます（いま{h}人）",
-		unlockPrem: "または、プレミアムで全部の場所が開きます（準備中）",
+		unlockInvite: "友だちを{n}人招待すると全部の場所が開きます（いま{h}人）",
 		shopCells: "広さ {w}×{d}マス",
 		localNote:
 			"記録は、この{dev}に自動で保存されます。消えないように「せってい」からバックアップを取れます。タイマーで測った科目と時間は、友だちランキングのためにサーバーにも送ります。メモ、感想、手入力の記録は送りません。",
@@ -10499,12 +10538,11 @@ const I18N = {
 		stshop: "家具",
 		qTodo: "まだ",
 		qBonusWhy: "あと{n}つで章のごほうび",
-		qBonusAll: "全部受け取ると、章のごほうび",
-		qLockWhy: "次の章は、いまの章の「章のごほうび」を受け取ると開きます",
+		qBonusAll: "できた分を受け取ると、章のごほうび",
 		shopCat_all: "すべて",
 		shopCat_nature: "しぜん",
 		shopCat_furn: "かぐ",
-		shopCat_light: "ライト",
+		shopCat_light: "町のもの",
 		shopCat_build: "たてもの",
 		shopNew: "新作",
 		shopOwn: "いま{n}こ",
@@ -10523,16 +10561,11 @@ const I18N = {
 		wCrown: "王冠",
 		wRound: "丸めがね",
 		wStar: "星のめがね",
-		coinHelp: "コインは特別なアイテムに使えます。いまはクエストのごほうびでもらえます。購入は準備中です。",
 		soon: "準備中",
 		clPoor: "あかりが足りません",
 		clPoorCoin: "コインが足りません",
-		clBuyQ: "{n}を {p} で買いますか？",
 		clChanged: "着がえました",
-		pmTitle: "プレミアム",
 		pmFree: "いまは、下のプレミアムの内容を無料で使えます。",
-		pm1: "専用の建物",
-		pm1d: "天文台と屋上テラスに入れます",
 		pm2: "部屋番号をえらべる",
 		pm2d: "すいている部屋をえらんで入れます",
 		pm3: "毎月のコイン",
@@ -10543,7 +10576,6 @@ const I18N = {
 		pmUsing: "利用中",
 		coinUnit: "コイン",
 		pmSoon: "有料のお申し込みは準備中です。",
-		pmCard: "プレミアム専用（いまは無料）",
 		rmTitle: "入る部屋",
 		rmN: "{n}号室",
 		rmAuto2: "自動",
@@ -10551,32 +10583,18 @@ const I18N = {
 		rmAuto: "その部屋に入れなかったので、空いている部屋に入りました",
 		qTitle: "ともるのクエスト帳",
 		qChNo: "第{n}章",
-		qc1: "はじめての灯り",
-		qc2: "町のなかま",
-		qc3: "灯りの町",
-		qProg: "{d} / {n} 達成",
 		qClaim: "受け取る",
 		qGot: "受け取りずみ",
 		qBonus: "章のごほうび",
 		qBonusOf: "クエスト第{n}章のごほうび",
 		qSayHi: "はじめまして、ともるだよ。ここに書いてあることを1つずつやってみよう！",
 		qSayLeft: "あと{n}つ！いっしょにがんばろう。",
-		qSayBonus: "全部できたね！下の「章のごほうび」を受け取って。",
+		qSayBonus: "よくできたね！下のごほうびを受け取ってね。",
 		qSayDone: "この章はおしまい。次の章も見てみよう！",
+		qSayWait: "この章はおしまい。次の章が開くまで、ゆっくり待とう。",
+		qSayEnd: "十の章が全部おわったよ。いっしょに歩いてくれて、ありがとう！",
 		qGotMsg: "ごほうび ✨{n} を受け取りました",
 		qBonusMsg: "章のごほうびを受け取りました！",
-		q1_first: "はじめて15分以上集中する",
-		q1_home: "マイホームの机に座る",
-		q1_decor: "マイホームにものを1つ置く",
-		q1_exam: "いちばんの目標か受験日を決める",
-		q2_hour: "合計1時間集中する",
-		q2_streak: "2日、勉強する",
-		q2_friend: "友だちを1人つくる",
-		q2_gift: "だれかにあかりを1回贈る",
-		q3_five: "合計5時間集中する",
-		q3_streak: "1週間に5日、勉強する",
-		q3_open: "建物を5つ開ける",
-		q3_rooms: "3つの部屋で勉強する",
 		mnQuest: "クエスト",
 		mnStore: "ストア",
 		mnCal: "カレンダー",
@@ -10754,7 +10772,7 @@ const I18N = {
 		shop: "ストア",
 		inv: "もちもの",
 		shopHelp:
-			"勉強した1分で1あかり。15分以上を最後まで集中すると、さらに5〜30あかり。買ったものは、すぐに置けます。",
+			"1分の勉強で1あかり。15分以上を最後まで集中すると、さらに増えます。家具はマイホームに置けます。",
 		invEmpty: "もちものは空です。ストアで家具を買えます",
 		rwTitle: "おつかれさま！",
 		rwMin: "分 集中しました",
@@ -10799,6 +10817,9 @@ const I18N = {
 		it_cafe: "カフェ",
 		it_books: "本屋",
 		it_clock: "時計塔",
+		it_gazebo: "あずまや",
+		it_treehouse: "木の上の家",
+		it_beacon: "小さな灯台",
 		inRoom: "この部屋にいる人",
 		pfAuto: "この名前は、自動でつけたものです。好きな名前に変えられます。",
 		pfName: "名前を変える",
@@ -11145,7 +11166,6 @@ const I18N = {
 		stshop: "Furniture",
 		qTodo: "Not yet",
 		qBonusWhy: "Claim all 4 first",
-		qLockWhy: "The next chapter opens when you claim this chapter’s reward",
 		shopCat_all: "All",
 		shopCat_nature: "Nature",
 		shopCat_furn: "Furniture",
@@ -11168,16 +11188,11 @@ const I18N = {
 		wCrown: "Crown",
 		wRound: "Round glasses",
 		wStar: "Star glasses",
-		coinHelp: "Coins buy special items. For now you get them from quests. Buying coins is coming soon.",
 		soon: "Soon",
 		clPoor: "Not enough lights",
 		clPoorCoin: "Not enough coins",
-		clBuyQ: "Buy {n} for {p}?",
 		clChanged: "Changed",
-		pmTitle: "Premium",
 		pmFree: "During the test everything in Premium is free.",
-		pm1: "Exclusive buildings",
-		pm1d: "Observatory and Rooftop",
 		pm2: "Pick a room",
 		pm2d: "Choose a quiet room number",
 		pm3: "Monthly coins",
@@ -11188,7 +11203,6 @@ const I18N = {
 		pmUsing: "On",
 		coinUnit: "coins",
 		pmSoon: "Sign-up coming soon",
-		pmCard: "Premium (free during the test)",
 		rmTitle: "Room",
 		rmN: "Room {n}",
 		rmAuto2: "Auto",
@@ -11196,10 +11210,6 @@ const I18N = {
 		rmAuto: "Couldn’t join that room, so you were placed automatically",
 		qTitle: "Tomoru’s quest book",
 		qChNo: "Ch. {n}",
-		qc1: "First light",
-		qc2: "Friends in town",
-		qc3: "Town of lights",
-		qProg: "{d} / {n} done",
 		qClaim: "Claim",
 		qGot: "Claimed",
 		qBonus: "Chapter reward",
@@ -11209,18 +11219,6 @@ const I18N = {
 		qSayDone: "This chapter is finished. Check the next one!",
 		qGotMsg: "Claimed ✨{n}",
 		qBonusMsg: "Chapter reward claimed!",
-		q1_first: "Finish your first focus session",
-		q1_home: "Sit at your desk in My Home",
-		q1_decor: "Place one thing in My Home",
-		q1_exam: "Add your exam date",
-		q2_hour: "Focus 1 hour in total",
-		q2_streak: "Study 2 days in a row",
-		q2_friend: "Make a friend",
-		q2_gift: "Send someone a light",
-		q3_five: "Focus 5 hours in total",
-		q3_streak: "Study 5 days in a row",
-		q3_open: "Open 5 buildings",
-		q3_rooms: "Study in 3 different rooms",
 		mnQuest: "Quests",
 		mnStore: "Store",
 		mnCal: "Calendar",
@@ -11441,6 +11439,9 @@ const I18N = {
 		it_cafe: "Café",
 		it_books: "Bookshop",
 		it_clock: "Clock tower",
+		it_gazebo: "Gazebo",
+		it_treehouse: "Tree house",
+		it_beacon: "Little lighthouse",
 		inRoom: "In this room ({n})",
 		pfTask: "Working on",
 		pfDream: "Dream",
@@ -11724,49 +11725,53 @@ const esc = s =>
 	);
 /* the app's own files with a fingerprint of their content, written by tools/fmt.mjs (tools/files.mjs): a changed file gets a new address, an unchanged one is never loaded twice */
 const FILES = {
-	"js/avatar.js": "a26f3b",
+	"js/avatar.js": "a69979",
 	"js/chibi.js": "616652",
 	"js/day.js": "8dbaf2",
 	"js/journey.js": "589615",
 	"js/log.js": "e3334a",
 	"js/plan.js": "79a500",
 	"js/qr.js": "699684",
+	"js/quests.js": "9c95e0",
 	"js/story.js": "216db7",
 	"js/week.js": "acce23",
 	"assets/bld/library.glb": "1a0983",
 	"assets/buildings.glb": "e37ef9",
 	"assets/chars.glb": "b99fb7",
 	"assets/chibi.glb": "59eee3",
-	"assets/items/armchair.png": "eb074c",
-	"assets/items/bed.png": "dde797",
-	"assets/items/bench.png": "89afaf",
-	"assets/items/books.png": "415fe3",
-	"assets/items/bush.png": "9f57e2",
-	"assets/items/cactus.png": "f11087",
-	"assets/items/cafe.png": "0ab39a",
-	"assets/items/clock.png": "3ca220",
-	"assets/items/crate.png": "7a4d06",
-	"assets/items/ctable.png": "12c648",
-	"assets/items/desk.png": "52ff5f",
-	"assets/items/fence.png": "11ab68",
-	"assets/items/floorlamp.png": "c98e2c",
-	"assets/items/flower.png": "db01dc",
-	"assets/items/fountain.png": "50333a",
-	"assets/items/frame.png": "6771c4",
-	"assets/items/house.png": "c1b9c3",
-	"assets/items/hydrant.png": "b9b11a",
-	"assets/items/lamp.png": "aaca73",
-	"assets/items/lowtable.png": "9533d9",
-	"assets/items/path.png": "d288c0",
-	"assets/items/pond.png": "0462b7",
-	"assets/items/rug.png": "8a928a",
-	"assets/items/sakura.png": "c9e4ba",
-	"assets/items/shelf.png": "826ee4",
-	"assets/items/sofa.png": "92c726",
-	"assets/items/statue.png": "70a248",
-	"assets/items/tree.png": "fc0eb4",
-	"assets/items/vending.png": "94e120",
-	"assets/items/watertower.png": "7a331b",
+	"assets/items/armchair.png": "a71323",
+	"assets/items/beacon.png": "f63e10",
+	"assets/items/bed.png": "fd581b",
+	"assets/items/bench.png": "26952b",
+	"assets/items/books.png": "9dc3d2",
+	"assets/items/bush.png": "90c776",
+	"assets/items/cactus.png": "fdf748",
+	"assets/items/cafe.png": "9a4d2f",
+	"assets/items/clock.png": "d59783",
+	"assets/items/crate.png": "b8f389",
+	"assets/items/ctable.png": "3b8fb0",
+	"assets/items/desk.png": "874ae5",
+	"assets/items/fence.png": "268934",
+	"assets/items/floorlamp.png": "d75b59",
+	"assets/items/flower.png": "8c8ed5",
+	"assets/items/fountain.png": "d419ba",
+	"assets/items/frame.png": "9f5c29",
+	"assets/items/gazebo.png": "2a7cfb",
+	"assets/items/house.png": "fb620d",
+	"assets/items/hydrant.png": "7dee59",
+	"assets/items/lamp.png": "430408",
+	"assets/items/lowtable.png": "022902",
+	"assets/items/path.png": "eecf85",
+	"assets/items/pond.png": "ca960f",
+	"assets/items/rug.png": "ee14de",
+	"assets/items/sakura.png": "b457cc",
+	"assets/items/shelf.png": "6b650d",
+	"assets/items/sofa.png": "9ca4e8",
+	"assets/items/statue.png": "42cca8",
+	"assets/items/tree.png": "c78032",
+	"assets/items/treehouse.png": "313154",
+	"assets/items/vending.png": "421bc3",
+	"assets/items/watertower.png": "0d757b",
 	"assets/kaykit.glb": "1f0148",
 	"assets/kit.glb": "09eb1d",
 	"assets/pages/room.webp": "e56176",
@@ -12122,13 +12127,15 @@ const STARTER = [
 	["bush", 0, 7]
 ];
 const MIGRATIONS = [
-	/* 1: the first things for My Home, each given once */
-	({sessions, mycity: M}) => {
+	/* 1: the first things for My Home, each given once. Since 24 December 2026 whoever has nothing saved yet begins with 100 あかり instead of 500, so that the second or third session buys something chosen, and without the floor lamp */
+	({prefs: Q, sessions, mycity: M}) => {
 		M.items = Array.isArray(M.items) ? M.items : [];
 		M.inv = isObj(M.inv) ? M.inv : {};
 		M.nk = M.nk || 1;
 		if (!M.seeded) {
-			M.akari = 500 + Math.floor(sessions.reduce((a, s) => a + (+s.min || 0), 0));
+			M.akari =
+				(sessions.length || Object.keys(Q).some(k => k !== "v") ? 500 : 100) +
+				Math.floor(sessions.reduce((a, s) => a + (+s.min || 0), 0));
 			M.inv = {tree: 2, lamp: 2, bench: 1, flower: 3, path: 8};
 			M.seeded = true;
 		}
@@ -12136,7 +12143,6 @@ const MIGRATIONS = [
 			for (const [k, n] of [
 				["sofa", 1],
 				["rug", 1],
-				["floorlamp", 1],
 				["cactus", 2],
 				["frame", 1]
 			])
@@ -12175,6 +12181,34 @@ const MIGRATIONS = [
 			w: H.w || 0,
 			s: Math.max(H.s || 0, sessions.filter(s => +s.min < 15).length)
 		};
+	},
+	/* 5: quests have ten chapters, any four of five tasks finish one, and there are no coins without a shop for them. The chapter that was open stays open and counts everything since the first day; what was finished for a task that is gone is paid;
+	   a coin becomes 6 あかり, the rate at which the two things for coins (王冠, 星めがね) now cost あかり */
+	({prefs: Q, sessions, mycity: M}) => {
+		const c = isObj(Q.qc) ? Q.qc : {},
+			b = isObj(Q.qb) ? Q.qb : {},
+			min = sessions.reduce((a, s) => a + (+s.min || 0), 0),
+			start = "flower52 flower54 tree70 lamp56 path26 path27 path28 bush07".split(" ");
+		if (!isObj(Q.qAt)) {
+			Q.qAt = {1: 0};
+			for (const n of [1, 2]) if (b[n]) Q.qAt[n + 1] = 0;
+			if (b[1] && !c["2-gift"] && Q.giftsSent > 0) {
+				M.akari = (+M.akari || 0) + 30;
+				Q.qc = {...c, "2-gift": true};
+			}
+			if (b[2] && !c["3-open5"] && min >= 60) {
+				M.akari = (+M.akari || 0) + 60;
+				Q.qc = {...Q.qc, "3-open5": true};
+			}
+			/* p: when the student put it down; 1 = before this was written down */
+			for (const x of Array.isArray(M.items) ? M.items : [])
+				if (isObj(x) && !x.p && !start.includes(`${x.t}${x.x}${x.z}`)) x.p = 1;
+		}
+		if (M.coins > 0) {
+			M.coinIn = M.coins * 6;
+			M.akari = (+M.akari || 0) + M.coinIn;
+			M.coins = 0;
+		}
 	}
 ];
 /* entries that nobody can use (half of a damaged text, a backup written by hand) are taken out at every start, before anything reads them; good data stays as it is */
@@ -12187,7 +12221,8 @@ function tidy({prefs: Q, sessions: R, mycity: M, timer: T}) {
 	for (const k of ["nick", "dream", "color", "map", "curSubj", "helloD", "nightD", "planD", "spName"])
 		if (k in Q && typeof Q[k] !== "string") delete Q[k];
 	if ("read" in Q && !isObj(Q.read)) delete Q.read;
-	if ("lookOn" in Q && !Array.isArray(Q.lookOn)) delete Q.lookOn;
+	for (const k of ["lookOn", "placeOn"]) if (k in Q && !Array.isArray(Q[k])) delete Q[k];
+	for (const k of ["qc", "qb", "qAt", "qn"]) if (k in Q && !isObj(Q[k])) delete Q[k];
 	if ("subjects" in Q)
 		Q.subjects = rows(Q.subjects, x => text(x.name)).map((x, i) => ({
 			...x,
@@ -12804,10 +12839,14 @@ const outId = x => (typeof x === "string" ? x : x.id);
 let closetNew = false;
 const record = o => {
 	store.own = true;
+	/* first it counts for the chapter that is open, then it is a record, then the next chapter may open: the session that opens a chapter counts for none of its tasks */
+	if (S.side || besideMe()) Quests.did("side", o.min);
 	sessions.push(o);
 	setRows(sessions);
 	saveSessions();
+	keepOpen();
 	Day.note(dayKey(o.start));
+	Quests.st();
 	/* the closet opens with the first finished session */
 	if (!P.closetOpen) {
 		P.closetOpen = closetNew = true;
@@ -12951,6 +12990,13 @@ const Day = {
 	},
 	looks() {
 		return DAY.looks(timed, this.own(), P.rh);
+	},
+	/* the days whose goal the timer alone reached, or that were paid: what the quests count. A record typed in never finishes a quest */
+	real() {
+		this.tally();
+		return Object.fromEntries(
+			Object.entries(days).filter(([k, e]) => e.g && (e.p?.goal || (this.E.get(k)?.min || 0) >= e.g))
+		);
 	},
 	save() {
 		store.set("days", days);
@@ -13332,6 +13378,7 @@ addEventListener("storage", e => {
 	else if (k === "timer" || k === "tab") Tabs.look();
 	else if (STORE_BIG.has(k) && store.pull(k)) {
 		renderAkari();
+		if (k === "mycity" && $("shop").open) drawShop();
 		renderTodo();
 		changed();
 		if (curView === "log") renderLog();
@@ -13495,6 +13542,9 @@ const Toast = {
 	nextT: 0,
 	hold: false,
 	touched: -1e9,
+	/* a message with a button (元に戻す): {run, ms: how long it stands, at: since when, k: the thing, n: how many of it}. While it stands, answers about the same thing are only read aloud, and what comes from elsewhere waits */
+	act: null,
+	SAME: new Set(["m_placed", "m_noRoom", "clChanged"]),
 	busy: () => ["focus", "exam"].includes(S.phase),
 	/* the layer of the topmost dialog, so that it neither lies under it nor stays behind it */
 	home() {
@@ -13509,8 +13559,15 @@ const Toast = {
 		}
 		return host;
 	},
-	show(k, v) {
+	show(k, v, act) {
 		if (!P.onboarded && this.TOLD.has(k)) return;
+		if (this.act && !act && !this.ABOUT.has(k)) {
+			if (this.SAME.has(k)) return k === "clChanged" || this.say(t(k, v), this.home());
+			if (performance.now() - this.touched > 1500) {
+				this.wait = [...this.wait, {k, v}].slice(-4);
+				return;
+			}
+		}
 		/* a pause: the line under the time says it as long as it lasts */
 		if ((this.busy() && this.MUTE.has(k)) || k === "m_pause") {
 			$("msg").textContent = t(k, v);
@@ -13530,9 +13587,15 @@ const Toast = {
 		const x = t(k, v),
 			el = $("toast");
 		$("msg").textContent = x;
-		el.innerHTML = phrases(x, /(?<=[、。])/);
+		this.act = act || null;
+		el.innerHTML = act
+			? `<div>${phrases(x, /(?<=[、。])/)}</div><button type="button" class="btn">${esc(t(act.n > 1 ? "buyUndoAll" : "buyUndo"))}</button>`
+			: phrases(x, /(?<=[、。])/);
+		el.classList.toggle("act", !!act);
+		if (act) el.removeAttribute("aria-hidden");
+		else el.setAttribute("aria-hidden", "true");
 		el.hidden = false;
-		this.say(x, this.home());
+		this.say(act ? x + "。" + t("buyUndoSay", {n: act.ms / 1e3}) : x, this.home());
 		el.classList.remove("in");
 		void el.offsetWidth;
 		el.classList.add("in");
@@ -13540,7 +13603,7 @@ const Toast = {
 		clearInterval(this.at);
 		this.at = setInterval(() => this.place(), 400);
 		clearTimeout(this.tm);
-		this.tm = setTimeout(() => this.hide(), Math.min(6000, 2200 + x.length * 70));
+		this.tm = setTimeout(() => this.hide(), act ? act.ms : Math.min(6000, 2200 + x.length * 70));
 	},
 	/* read aloud once: the line is emptied first, so that the same words twice in a row are two messages */
 	say(x, host) {
@@ -13552,11 +13615,12 @@ const Toast = {
 	},
 	hide() {
 		clearTimeout(this.tm);
-		if (this.hold) {
+		if (this.hold || $("toast").querySelector("button:focus-visible")) {
 			this.tm = setTimeout(() => this.hide(), 600);
 			return;
 		}
 		const el = $("toast");
+		this.act = null;
 		if (el.popover && el.matches(":popover-open")) el.hidePopover();
 		el.hidden = true;
 		if (el.dataset.low) Float.later();
@@ -13639,6 +13703,7 @@ function start(mk, mv, sh) {
 		pauses: 0,
 		pausedMs: 0,
 		leaves: 0,
+		...(besideMe() ? {side: 1} : {}),
 		...(sh ? {len: sh.len, shared: sh.due} : {})
 	};
 	saveS();
@@ -14612,6 +14677,7 @@ function pickTodo(x) {
 function tickTodo(x, on) {
 	x.done = on;
 	Day.fin(x, on);
+	Quests.did("todo", on ? 1 : -1);
 	/* the next session is for something else */
 	if (on && !RUN(S.phase) && $("memo").value.trim() === x.t) {
 		$("memo").value = S.memo = "";
@@ -16763,6 +16829,20 @@ function seating() {
 		if (i != null) take(i, {...p, name: L.names[p.ni], kind: "sample"});
 	}
 }
+/* somebody sits next to me: elbow to elbow, or across the same table. Sample people count, so that nobody needs a friend for a quest */
+const besideMe = () => {
+	const me = !P.mine && !P.city && SEATS[P.seat];
+	return (
+		!!me &&
+		occ.some(
+			(p, i) =>
+				p &&
+				i !== P.seat &&
+				SEATS[i] &&
+				(me.nb.includes(i) || Math.hypot(SEATS[i].x - me.x, SEATS[i].z - me.z) < 2.6)
+		)
+	);
+};
 /* a free seat for whoever does not choose one: at a long table, so that others who study are in view, and near the real people who are here (not elbow to elbow when there is a choice).
    Booths and single seats stay for those who choose them. -1 when the room is full */
 function freeSeat() {
@@ -16977,22 +17057,31 @@ const UNLOCK = {
 };
 /* what opens places, chapters and the character's steps: the minutes the timer measured */
 const doneMin = () => timed.reduce((a, s) => a + s.min, 0);
-/* a place opens with study time, or for everyone once you have invited 5 friends (INVITE_OPEN); premium opens all (準備中) */
+/* a place opens with study time, or for everyone once you have invited 5 friends (INVITE_OPEN). What study opened is written down (P.placeOn) and never closes again, whatever happens to a record or to the hours above; places are never for sale */
 const INVITE_OPEN = 5,
 	invitedN = () => Math.max(Friends?.invited || 0, P.invitedSeen || 0);
 const isOpen = id =>
 	id === "my" ||
 	!(UNLOCK[id] > 0) ||
 	doneMin() >= UNLOCK[id] ||
+	!!P.placeOn?.includes(id) ||
 	invitedN() >= INVITE_OPEN ||
 	(id === P.map && !P.city && !P.mine);
+const keepOpen = () => {
+	const had = P.placeOn || [],
+		more = ROOMS.filter(id => UNLOCK[id] > 0 && doneMin() >= UNLOCK[id] && !had.includes(id));
+	if (!more.length) return;
+	P.placeOn = [...had, ...more];
+	saveP();
+};
+keepOpen();
 /* 1時間, not 1時間0分 */
 const hmFmt = m => (m < 60 ? t("hmM", {m}) : t(m % 60 ? "hmH" : "hmH0", {h: Math.floor(m / 60), m: m % 60}));
 const leftFor = id => hmFmt(Math.max(1, UNLOCK[id] - doneMin()));
 /* the next building to open, with progress from the previous threshold: {id,left,pct} or null when all are open */
 function nextUnlock(tot = doneMin()) {
 	const order = ROOMS.filter(id => UNLOCK[id] > 0).sort((a, b) => UNLOCK[a] - UNLOCK[b]),
-		id = order.find(id => tot < UNLOCK[id]);
+		id = order.find(id => tot < UNLOCK[id] && !P.placeOn?.includes(id));
 	if (!id) return null;
 	const prev = Math.max(0, ...order.filter(x => UNLOCK[x] < UNLOCK[id]).map(x => UNLOCK[x]));
 	return {
@@ -17074,14 +17163,14 @@ function openCard(k) {
 	if (!isOpen(id)) {
 		const nu = nextUnlock(),
 			pct = nu && nu.id === id ? nu.pct : Math.min(100, (doneMin() / UNLOCK[id]) * 100);
-		c.innerHTML = `<button type="button" class="x" aria-label="閉じる">✕</button>${photo(id, true)}<h3>${ic("lock", "lk")}${crownOf(id)}${esc(t(MAPS[id].name))}</h3>${PREMIUM_ROOMS.includes(id) ? `<p class="pmtag">${esc(t("pmCard"))}</p>` : ""}<p>${esc(t(MAPS[id].name + "Sub"))}</p>${whoLine(who(id))}<p style="margin-top:10px;color:var(--ink);font-weight:700">${esc(t("unlockLeft", {left: leftFor(id)}))}</p><div class="ubar"><i style="width:${pct.toFixed(0)}%"></i></div><ul class="unlock-or"><li>${esc(t("unlockInvite", {n: INVITE_OPEN, h: invitedN()}))}</li><li>${esc(t("unlockPrem"))}</li></ul><button type="button" class="btn go" disabled>🔒 ${esc(t("lockedBtn"))}</button>`;
+		c.innerHTML = `<button type="button" class="x" aria-label="閉じる">✕</button>${photo(id, true)}<h3>${ic("lock", "lk")}${esc(t(MAPS[id].name))}</h3><p>${esc(t(MAPS[id].name + "Sub"))}</p>${whoLine(who(id))}<p style="margin-top:10px;color:var(--ink);font-weight:700">${esc(t("unlockLeft", {left: leftFor(id)}))}</p><div class="ubar"><i style="width:${pct.toFixed(0)}%"></i></div><p class="unlock-or">${esc(t("unlockInvite", {n: INVITE_OPEN, h: invitedN()}))}</p><button type="button" class="btn go" disabled>🔒 ${esc(t("lockedBtn"))}</button>`;
 		c.querySelector(".x").onclick = closeCard;
 		return;
 	}
 	const draw = () => {
 		const st = Music.station(id);
 		c.innerHTML =
-			`<button type="button" class="x" aria-label="閉じる">✕</button>${photo(id, true)}<h3>${id === "my" ? "" : crownOf(id)}${esc(t(id === "my" ? "mapMy" : MAPS[id].name))}</h3>${PREMIUM_ROOMS.includes(id) ? `<p class="pmtag">${esc(t("pmCard"))}</p>` : ""}<p>${esc(t(id === "my" ? "myCityCard" : MAPS[id].name + "Sub"))}</p>` +
+			`<button type="button" class="x" aria-label="閉じる">✕</button>${photo(id, true)}<h3>${esc(t(id === "my" ? "mapMy" : MAPS[id].name))}</h3><p>${esc(t(id === "my" ? "myCityCard" : MAPS[id].name + "Sub"))}</p>` +
 			(id === "my" ? "" : whoLine(who(id))) +
 			`<p style="margin-top:8px">${esc(t("musicHere"))}</p><button type="button" class="mu" title="${esc(t("musicHere"))}">${ic("music")}${esc(st === "off" ? t("musicOff") : t("st_" + st))}</button>${id !== "my" && Presence.online ? roomPicker(id) : ""}${P.homeSit && id !== "my" && stopNote() ? `<p class="stopnote">${esc(stopNote())}</p>` : ""}` +
 			(id === "my"
@@ -17126,7 +17215,7 @@ function renderPlaces() {
 		[...ROOMS, "my"]
 			.map(id => {
 				const op = isOpen(id);
-				return `<button type="button" class="${op ? "" : "lock"}" data-k="${id === "my" ? "my" : "m:" + id}">${photo(id)}<b>${id === "my" ? "" : crownOf(id)}${esc(t(id === "my" ? "mapMy" : MAPS[id].name)).replace("列車", "列車<wbr>")}</b><small>${id === "my" ? esc(t("mapMySub")) : op ? esc(whoShort(who(id)) || t(MAPS[id].name + "Sub")) : "🔒 " + esc(nu?.id === id ? t("leftShort", {left: leftFor(id)}) : t("farOff"))}</small></button>`;
+				return `<button type="button" class="${op ? "" : "lock"}" data-k="${id === "my" ? "my" : "m:" + id}">${photo(id)}<b>${esc(t(id === "my" ? "mapMy" : MAPS[id].name)).replace("列車", "列車<wbr>")}</b><small>${id === "my" ? esc(t("mapMySub")) : op ? esc(whoShort(who(id)) || t(MAPS[id].name + "Sub")) : "🔒 " + esc(nu?.id === id ? t("leftShort", {left: leftFor(id)}) : t("farOff"))}</small></button>`;
 			})
 			.join("") +
 		"</div>";
@@ -17845,8 +17934,14 @@ const CATALOG = {
 	house: [300, 3, 3, "🏠"],
 	cafe: [450, 4, 3, "☕"],
 	books: [500, 4, 3, "📚"],
-	clock: [800, 2, 2, "🕰️"]
+	clock: [800, 2, 2, "🕰️"],
+	/* the large goals: weeks of study, not one session */
+	gazebo: [1500, 3, 3, "⛲"],
+	treehouse: [2200, 3, 3, "🌳"],
+	beacon: [3000, 3, 3, "🗼"]
 };
+/* not sold any more; who has one keeps it */
+const SHOP_OUT = new Set(["floorlamp"]);
 const MC = Object.assign({items: [], inv: {}, akari: 0, seeded: false, nk: 1}, store.get("mycity", {}));
 const saveMC = () => store.set("mycity", MC);
 store.live.mycity = (x, base) => {
@@ -17878,10 +17973,7 @@ function renderAkari() {
 	if (el) el.innerHTML = `${ic("spark", "sp-c cur")}<b>${MC.akari.toLocaleString()}</b> ${esc(t("akari"))}`;
 	const w = $("wallet");
 	if (!w.dataset.ok) {
-		w.innerHTML = [
-			["akari", "spark", "sp-c", "wAk"],
-			["coins", "coin", "co-c", "wCo"]
-		]
+		w.innerHTML = [["akari", "spark", "sp-c", "wAk"], ...(PAY ? [["coins", "coin", "co-c", "wCo"]] : [])]
 			.map(
 				([k, i, c, id]) =>
 					`<span title="${esc(t(k))}">${ic(i, c)}<span class="vh">${esc(t(k))}</span><b class="n" id="${id}"></b></span>`
@@ -17889,16 +17981,12 @@ function renderAkari() {
 			.join("");
 		w.dataset.ok = 1;
 	}
-	/* a counter appears when it means something: あかり with the first reward, coins with the first coin. The days of study are not a counter up here: they stand in きろく and in the sheet of today's goal */
-	const show = {wAk: timed.length > 0, wCo: timed.length > 0 && ((MC.coins || 0) > 0 || !!P.coSeen)};
-	if (show.wCo && MC.coins > 0 && !P.coSeen) {
-		P.coSeen = true;
-		saveP();
-	}
+	/* a counter appears when it means something: あかり with the first reward. The days of study are not a counter up here: they stand in きろく and in the sheet of today's goal */
+	const show = {wAk: timed.length > 0, ...(PAY ? {wCo: timed.length > 0} : {})};
 	for (const k in show) $(k).parentElement.hidden = !show[k];
 	w.hidden = (!P.city && !P.mine) || !Object.values(show).some(Boolean);
 	rollTo($("wAk"), MC.akari);
-	rollTo($("wCo"), MC.coins || 0);
+	if (PAY) rollTo($("wCo"), MC.coins || 0);
 }
 $("wallet").onclick = () => openStore("shop");
 /* phones: drag a sheet or side panel down by its top to close it; Esc closes the open panel */
@@ -17951,26 +18039,49 @@ $("wallet").onclick = () => openStore("shop");
 		}
 	});
 }
+/* two taps on the same price or thing within this time (ms) are one */
+const TWICE = 600,
+	tapped = {k: "", at: -1e9},
+	twice = k => {
+		const again = k === tapped.k && performance.now() - tapped.at < TWICE;
+		if (!again) Object.assign(tapped, {k, at: performance.now()});
+		return again;
+	};
 {
 	const tt = $("toast");
 	tt.addEventListener("pointerenter", () => (Toast.hold = true));
 	for (const ev of ["pointerleave", "touchend", "touchcancel"])
 		tt.addEventListener(ev, () => (Toast.hold = false));
+	tt.addEventListener("click", e => {
+		const a = e.target.closest("button") && Toast.act;
+		/* the second half of a double tap on a price that lies under the message is no answer */
+		if (!a || performance.now() - a.at < TWICE) return;
+		Toast.act = null;
+		Toast.hold = false;
+		a.run();
+	});
 }
+/* money: nothing can be bought with it yet (the person decides when). While this is false there is no coin counter, no tab for coins or プレミアム and no price in coins; the screens behind it (`Buy`) wait for the day it is true.
+   Even then what study opened stays open, places are never sold, and quests pay あかり */
+const PAY = false;
 /* furniture shop: categories and big item cards with a price button (layout idea from mobile game shops; our own art) */
 const SHOP_CAT = {
 	nature: ["flower", "bush", "tree", "sakura", "cactus", "pond", "fountain"],
 	furn: ["bench", "desk", "sofa", "armchair", "bed", "shelf", "lowtable", "rug", "frame", "crate", "ctable"],
 	light: ["lamp", "floorlamp", "vending", "hydrant", "clock", "statue"],
-	build: ["path", "fence", "watertower", "house", "cafe", "books"]
+	build: ["path", "fence", "watertower", "house", "cafe", "books", "gazebo", "treehouse", "beacon"]
 };
 /* real 3D pictures of each item (tools/itemshots.mjs → assets/items/*.png) */
 const thumb = k => `<img class="thumb" src="${asset(`assets/items/${k}.png`)}" alt="" loading="lazy">`;
 const catOf = k => Object.keys(SHOP_CAT).find(c => SHOP_CAT[c].includes(k)) || "furn";
 let shopCat = "all";
-const SHOP_NEW = new Set(["sakura", "cafe", "books", "clock"]);
+const SHOP_NEW = new Set(["gazebo", "treehouse", "beacon"]);
 function renderShopGrid() {
-	const ks = Object.keys(CATALOG).filter(k => shopCat === "all" || catOf(k) === shopCat);
+	const ks = Object.keys(CATALOG).filter(
+		k => !SHOP_OUT.has(k) && (shopCat === "all" || catOf(k) === shopCat)
+	);
+	$("coinNote").hidden = !MC.coinIn;
+	$("coinNote").textContent = t("coinIn", {n: (MC.coinIn || 0).toLocaleString()});
 	$("shopCats").innerHTML = ["all", ...Object.keys(SHOP_CAT)]
 		.map(
 			c =>
@@ -17985,7 +18096,7 @@ function renderShopGrid() {
 				own = MC.inv[k] || 0;
 			return (
 				`<div class="sc${can ? "" : " poor"}"><div class="sc-art">${SHOP_NEW.has(k) ? `<i class="badge">${esc(t("shopNew"))}</i>` : ""}${own ? `<i class="own">${esc(t("shopOwn", {n: own}))}</i>` : ""}${thumb(k)}</div><b>${esc(itemName(k))}</b><small class="cells">${esc(t("shopCells", {w, d: dd}))}</small>` +
-				`<button type="button" class="buy" data-buy="${k}" ${can ? "" : "disabled"} aria-label="${esc(itemName(k))} ${pr}">${ic("spark", "sp-c cur")}${pr}</button>${can ? "" : `<small class="short">${esc(t("shortBy", {n: pr - MC.akari}))}</small>`}</div>`
+				`<button type="button" class="buy" data-buy="${k}" ${can ? "" : "disabled"} aria-label="${esc(t("shopBuyA", {n: itemName(k), p: pr.toLocaleString()}))}">${ic("spark", "sp-c cur")}${pr.toLocaleString()}</button>${can ? "" : `<small class="short">${esc(t("shortBy", {n: (pr - MC.akari).toLocaleString()}))}</small>`}</div>`
 			);
 		})
 		.join("");
@@ -18024,8 +18135,63 @@ function openInv() {
 		: `<p class="note">${esc(t("invEmpty"))}</p>`;
 	d.showModal();
 }
-function buyItem(k) {
-	const pr = CATALOG[k][0];
+Object.assign(I18N.ja, {
+	shopBuyA: "{n}を{p}あかりで買う",
+	buyDone: "{n}を買いました",
+	buyDoneHome: "{n}を買いました。マイホームで置けます",
+	buyDoneN: "{n}を{c}こ買いました",
+	buyDoneHomeN: "{n}を{c}こ買いました。マイホームで置けます",
+	buyUndo: "元に戻す",
+	buyUndoAll: "ぜんぶ元に戻す",
+	buyUndoSay: "{n}秒のあいだ、元に戻せます。",
+	buyBack: "買う前に戻しました",
+	coinIn: "コインは、{n}あかりにかわりました。買ったものは、そのままです。"
+});
+/* one tap buys. For five seconds the message carries the way back: the あかり return and the thing is gone, also when it already stands in the garden.
+   x: {key: the message, k: the thing, name, back, slow: bought with the keyboard or a screen reader, which need longer to reach the button}. Buying the same thing again while the message stands counts up, and the way back takes all of them */
+function bought({key, k, name, back, slow}) {
+	const was = Toast.act?.k === k ? Toast.act : null,
+		act = {
+			k,
+			n: (was?.n || 0) + 1,
+			ms: slow || was?.ms > 5e3 ? 2e4 : 5e3,
+			at: performance.now(),
+			back() {
+				back();
+				was?.back();
+			},
+			run() {
+				const key = $("toast").contains(document.activeElement);
+				act.back();
+				saveMC();
+				renderAkari();
+				updateMenu();
+				if ($("shop").open) drawShop();
+				msg("buyBack");
+				/* the button is gone: the place in the store comes back, or the first button of the garden or the bar */
+				if (key)
+					($("shop").open
+						? $("shop").querySelector(`[data-buy="${k}"]:not(:disabled),[data-item$=":${k}"]`) ||
+							$("shop").querySelector("h2")
+						: [...document.querySelectorAll("#b-shop,#menu button")].find(x => x.getClientRects().length)
+					)?.focus({preventScroll: true});
+			}
+		};
+	Toast.show(act.n > 1 ? key + "N" : key, {n: name, c: act.n}, act);
+}
+/* the open store again with the numbers of now; the keyboard stays where it was */
+function drawShop() {
+	const a = document.activeElement,
+		[k, v] = ($("shop").contains(a) && Object.entries(a.dataset)[0]) || [];
+	renderStore();
+	renderShopGrid();
+	if (k && !a.isConnected)
+		[...$("shop").querySelectorAll("button")].find(x => x.dataset[k] === v)?.focus({preventScroll: true});
+}
+function buyItem(k, slow) {
+	const pr = CATALOG[k][0],
+		nk = MC.nk,
+		here = P.mine && Map3D.place;
 	if (MC.akari < pr) {
 		msg("clPoor");
 		return;
@@ -18034,13 +18200,38 @@ function buyItem(k) {
 	MC.inv[k] = (MC.inv[k] || 0) + 1;
 	saveMC();
 	renderAkari();
-	$("shop").close();
 	track("open", {buy: k});
-	Map3D.place?.(k);
+	/* in My Home the thing is placed at once; from anywhere else the store stays open */
+	if (here) {
+		$("shop").close();
+		Map3D.place(k);
+	} else drawShop();
+	bought({
+		key: here ? "buyDone" : "buyDoneHome",
+		k,
+		name: itemName(k),
+		slow,
+		back() {
+			const i = MC.items.findIndex(x => x.t === k && x.k >= nk);
+			if (i >= 0) MC.items.splice(i, 1);
+			else MC.inv[k] = Math.max(0, (MC.inv[k] || 0) - 1);
+			MC.akari += pr;
+			if (P.mine) Map3D.unplace?.(k);
+		}
+	});
 }
+$("shop").addEventListener("close", () => {
+	if (!MC.coinIn) return;
+	delete MC.coinIn;
+	saveMC();
+});
 $("shopGrid").addEventListener("click", e => {
 	const b = e.target.closest("[data-buy]");
-	if (b) buyItem(b.dataset.buy);
+	if (b && !twice(b.dataset.buy)) buyItem(b.dataset.buy, !e.detail);
+});
+/* a key that is held down buys once */
+$("shop").addEventListener("keydown", e => {
+	if (e.repeat && e.target.closest("[data-buy],[data-item]")) e.preventDefault();
 });
 $("invGrid").addEventListener("click", e => {
 	const b = e.target.closest("[data-put]");
@@ -20057,19 +20248,6 @@ $("hdBack").onclick = () => Bar.world();
 	WIDE.addEventListener("change", dock);
 	$("friends").classList.toggle("docked", WIDE.matches);
 }
-/* ---------- premium (payments not built yet: everything is free during the test) ---------- */
-const PREMIUM_ROOMS = ["obs", "roof"];
-const Premium = {
-	html() {
-		const rows = [
-			["crown", "pm1"],
-			["door", "pm2"],
-			["coin", "pm3"],
-			["spark", "pm4"]
-		];
-		return `<div class="prem2"><p class="pm-status"><b>${esc(t("pmOn"))}</b>${esc(t("pmFree"))}</p><ul class="pm-rows">${rows.map(([i, k]) => `<li><span class="pm-ic">${ic(i)}</span><span><b>${esc(t(k))}</b><small>${esc(t(k + "d"))}</small></span><em>${esc(t("pmUsing"))}</em></li>`).join("")}</ul><p class="note">${esc(t("pmSoon"))}</p></div>`;
-	}
-};
 /* choose a room number (several "servers" of the same building), or let the app pick */
 function roomPicker(id) {
 	const rc = Presence.rc || {},
@@ -20089,10 +20267,9 @@ function roomPicker(id) {
 		`</div>`
 	);
 }
-const crownOf = id => (PREMIUM_ROOMS.includes(id) ? ic("crown", "cr") : "");
 let storeTab = "shop";
 function openStore(tab) {
-	storeTab = tab || "shop";
+	storeTab = (PAY || tab === "closet") && tab ? tab : "shop";
 	openShop();
 }
 /* the closet: hats and glasses, bought with lights or coins, opened by the first finished session */
@@ -20247,7 +20424,7 @@ $("shop").addEventListener("close", () => {
 function renderStore() {
 	const RIC = {shop: "store", closet: "person", coins: "coin", premium: "spark"};
 	$("shop").querySelector(".shop-ribbon").textContent = t("st" + storeTab);
-	$("storeTabs").innerHTML = ["shop", "closet", "coins", "premium"]
+	$("storeTabs").innerHTML = ["shop", "closet", ...(PAY ? ["coins", "premium"] : [])]
 		.map(
 			k =>
 				`<button type="button" role="tab" data-st="${k}" aria-pressed="${storeTab === k}" aria-selected="${storeTab === k}"><span>${ic(RIC[k])}</span><b>${esc(t("st" + k))}</b></button>`
@@ -20257,7 +20434,10 @@ function renderStore() {
 	const o = $("tabOther");
 	o.hidden = storeTab === "shop";
 	$("shopAk").innerHTML =
-		`<span class="wal ak">${ic("spark", "sp-c cur")}<b>${MC.akari.toLocaleString()}</b></span><span class="wal co">${ic("coin", "co-c cur")}<b>${(MC.coins || 0).toLocaleString()}</b><button type="button" class="plus" data-st="coins" aria-label="${esc(t("stcoins"))}">＋</button></span>`;
+		`<span class="wal ak">${ic("spark", "sp-c cur")}<b>${MC.akari.toLocaleString()}</b></span>` +
+		(PAY
+			? `<span class="wal co">${ic("coin", "co-c cur")}<b>${(MC.coins || 0).toLocaleString()}</b><button type="button" class="plus" data-st="coins" aria-label="${esc(t("stcoins"))}">＋</button></span>`
+			: "");
 	if (storeTab === "closet") {
 		if (!P.closetOpen) {
 			o.innerHTML = `<p class="note">${esc(t("clLocked"))}</p><button type="button" class="btn main" data-go="timer">${esc(t("clStart"))}</button>`;
@@ -20408,7 +20588,6 @@ const Buy = {
 	},
 	prem() {
 		const rows = [
-				["crown", "pm1"],
 				["door", "pm2"],
 				["coin", "pm3"],
 				["spark", "pm4"]
@@ -20640,7 +20819,7 @@ $("tabOther").addEventListener("click", e => {
 		P.avatar = a;
 		if (a.top?.color) P.color = a.top.color;
 		saveP();
-		msg("clChanged");
+		if (!sk.dataset.try) worn();
 		renderStore();
 		rebuildSoon();
 		return;
@@ -20690,7 +20869,7 @@ $("tabOther").addEventListener("click", e => {
 		return;
 	}
 	const b = e.target.closest("[data-item]");
-	if (!b) return;
+	if (!b || twice(b.dataset.item)) return;
 	const [slot, id] = b.dataset.item.split(":"),
 		it = id && AVM.byId(id);
 	if (it) {
@@ -20701,12 +20880,28 @@ $("tabOther").addEventListener("click", e => {
 				msg(s2.cur === "coins" ? "clPoorCoin" : "clPoor");
 				return;
 			}
-			if (!confirm(t("clBuyQ", {n: it.name, p: (s2.cur === "coins" ? "🪙" : "✨") + s2.price}))) return;
-			if (s2.cur === "coins") MC.coins -= s2.price;
-			else MC.akari -= s2.price;
+			const was = {a: P.avatar, c: P.color, t: tryBack};
+			MC[s2.cur] -= s2.price;
 			MC.owned = [...new Set([...(MC.owned || []), it.part])];
 			saveMC();
 			renderAkari();
+			/* what is bought is also part of the outfit that comes back after a try-on */
+			if (tryBack) tryBack = {...tryBack, a: AVM.equip(AVM.normalize(tryBack.a, tryBack.c), slot, id)};
+			bought({
+				key: "buyDone",
+				k: id,
+				name: it.name,
+				slow: !e.detail,
+				back() {
+					MC.owned = MC.owned.filter(x => x !== it.part);
+					MC[s2.cur] += s2.price;
+					P.avatar = was.a;
+					P.color = was.c;
+					tryBack = $("shop").open ? was.t : null;
+					Quests.did("wear", -1);
+					rebuildSoon();
+				}
+			});
 		} else if (!s2.own) {
 			if (!tryBack) tryBack = {a: P.avatar, c: P.color};
 			msg("clTryMsg");
@@ -20716,181 +20911,233 @@ $("tabOther").addEventListener("click", e => {
 	if (!id) a[slot] = null;
 	a.preset = "";
 	wearAx(a);
-	if (!it || itemState(it, Day.looks()).own) msg("clChanged");
+	if (!it || itemState(it, Day.looks()).own) worn();
 });
-/* ---------- Tomoru's quest book: chapters of 4 quests, each with a reward, and a chapter bonus ---------- */
-/* what the student has placed: the things that stood there from the start do not count */
-const placedN = () =>
-	MC.items.filter(i => !STARTER.some(([k, x, z]) => i.t === k && i.x === x && i.z === z)).length;
+/* somebody chose what to wear: said once, and counted for the quests */
+const worn = () => {
+	msg("clChanged");
+	Quests.did("wear");
+};
+/* ---------- Tomoru's quest book: ten chapters of five tasks, any four finish a chapter. The tasks and what counts stand in js/quests.js; here they meet what is saved.
+   Quests.did(kind, n) counts what leaves no record; Quests.settle() pays with the reward card; Quests.now() is the open chapter ---------- */
+Object.assign(I18N.ja, {
+	qk_first: "はじめて15分以上集中する",
+	qk_home: "マイホームの机に座る",
+	qk_aim: "いちばんの目標か受験日を決める",
+	qk_min: "合計{x}集中する",
+	qk_place: "{p}で合計{x}集中する",
+	qk_long: "{m}分以上の集中を{n}回する",
+	qk_days: "{n}日、勉強する",
+	qk_week: "1週間に{n}日、勉強する",
+	qk_rooms: "{n}つの部屋で勉強する",
+	qk_subj: "{n}つの科目を勉強する",
+	qk_goal: "今日の目標を{n}日達成する",
+	qk_side: "だれかのとなりで合計{x}集中する",
+	qk_friend: "だれかのとなりで合計{x}集中する",
+	qk_put: "マイホームにものを{n}つ置く",
+	qk_wear: "クローゼットで着がえる",
+	qk_todo: "今日やることを{n}こ終わらせる",
+	qk_read: "物語の「{c}」を読む",
+	qn_side: "見本の人のとなりでも大丈夫です",
+	qn_friend: "見本の人のとなりでも、友だちを1人つくっても大丈夫です",
+	qPrev: "前の章へ",
+	qNext: "次の章へ",
+	qHow: "{a}つのうち{n}つできたら、章のごほうび。この章が開いたあとに、したことを数えます。",
+	qHow1: "{a}つのうち{n}つできたら、章のごほうび。",
+	qLockPrev: "第{n}章は、第{p}章のごほうびを受け取ると開きます。",
+	qLockHour: "第{n}章は、あと{x}勉強すると、物語の第{n}章といっしょに開きます。"
+});
 const Quests = {
-	CH: [
-		{
-			id: 1,
-			name: "qc1",
-			bonus: {akari: 40},
-			qs: [
-				{id: "first", text: "q1_first", goal: 1, get: () => Day.looks().sess, akari: 20},
-				{id: "home", text: "q1_home", goal: 1, get: () => (P.qHomeSat ? 1 : 0), akari: 15},
-				{id: "decor", text: "q1_decor", goal: 1, get: placedN, akari: 20},
-				{id: "exam", text: "q1_exam", goal: 1, get: () => (P.exams.length || P.goal ? 1 : 0), akari: 20}
-			]
-		},
-		{
-			id: 2,
-			name: "qc2",
-			bonus: {akari: 50, coins: 10},
-			qs: [
-				{id: "hour", text: "q2_hour", goal: 60, get: () => doneMin(), akari: 40},
-				{id: "streak2", text: "q2_streak", goal: 2, get: () => Day.own().total, akari: 40},
-				{
-					id: "friend",
-					text: "q2_friend",
-					goal: 1,
-					get: () => Math.max(Friends.ids.size, P.qFriend ? 1 : 0),
-					akari: 40
-				},
-				{id: "gift", text: "q2_gift", goal: 1, get: () => P.giftsSent || 0, akari: 30}
-			]
-		},
-		{
-			id: 3,
-			name: "qc3",
-			bonus: {akari: 120, coins: 20},
-			qs: [
-				{id: "five", text: "q3_five", goal: 300, get: () => doneMin(), akari: 80},
-				{
-					id: "streak5",
-					text: "q3_streak",
-					goal: 5,
-					get: () => (Day.own().bestDays >= 5 ? 5 : Day.own().n),
-					akari: 80
-				},
-				{
-					id: "open5",
-					text: "q3_open",
-					goal: 5,
-					get: () => ROOMS.filter(id => !(UNLOCK[id] > 0) || doneMin() >= UNLOCK[id]).length,
-					akari: 60
-				},
-				{
-					id: "rooms3",
-					text: "q3_rooms",
-					goal: 3,
-					get: () => new Set(timed.map(s => s.map).filter(m => m && m !== "my")).size,
-					akari: 60
-				}
-			]
-		}
-	],
+	CH: QUEST.CH,
 	view: null,
+	/* what is saved, with the chapters that are open by now */
 	st() {
-		P.qc = P.qc || {};
-		P.qb = P.qb || {};
+		P.qc ||= {};
+		P.qb ||= {};
+		const open = QUEST.opens({qAt: P.qAt, qb: P.qb, min: doneMin(), marks: WAY.CHAPTERS});
+		if (open.length) {
+			P.qAt ||= {};
+			for (const n of open) {
+				P.qAt[n] = n === 1 || P.qb[n] ? 0 : now();
+				/* a goal that was reached earlier on this day belongs to the time before */
+				if (P.qAt[n] && Day.real()[dayKey(now())]) (P.qn ||= {})[n] = {g0: 1};
+			}
+			saveP();
+		}
 		return P;
 	},
-	done(q) {
-		return Math.min(q.get() || 0, q.goal) >= q.goal;
+	of(c) {
+		return {
+			n: c.id,
+			at: P.qAt?.[c.id] || 0,
+			all: timed,
+			did: P.qn?.[c.id],
+			items: MC.items,
+			day: dayKey,
+			monday: DAY.monday,
+			days: Day.real(),
+			read: P.read,
+			first: Day.looks().sess,
+			home: P.qHomeSat ? 1 : 0,
+			aim: P.exams.length || P.goal ? 1 : 0,
+			friends: Friends.ids.size,
+			best: Day.own().bestDays
+		};
 	},
-	chOpen(c) {
-		return c.id === 1 || !!this.st().qb[c.id - 1];
+	val(c, q) {
+		return QUEST.valueOf(q, this.of(c));
+	},
+	done(c, q) {
+		return this.val(c, q) >= q.goal;
+	},
+	got: (c, q) => !!P.qc[c.id + "-" + q.id],
+	/* taken or finished: what the student sees as done */
+	count(c) {
+		return Math.max(QUEST.taken(c.id, P.qc), c.qs.filter(q => this.got(c, q) || this.done(c, q)).length);
+	},
+	full: c => QUEST.taken(c.id, P.qc) >= QUEST.NEED,
+	chOpen: c => P.qAt?.[c.id] != null,
+	/* counts what leaves no record, for every open chapter that asks for it */
+	did(k, n = 1) {
+		this.st();
+		for (const c of this.CH)
+			if (
+				this.chOpen(c) &&
+				c.qs.some(q => (q.k === k || (k === "side" && q.k === "friend")) && !this.got(c, q))
+			) {
+				const d = ((P.qn ||= {})[c.id] ||= {});
+				d[k] = Math.max(0, (+d[k] || 0) + n);
+			}
+		saveP();
+		if (k !== "side") updateMenu();
 	},
 	claimable() {
 		this.st();
 		return this.CH.some(
 			c =>
 				this.chOpen(c) &&
-				(c.qs.some(q => this.done(q) && !P.qc[c.id + "-" + q.id]) ||
-					(!P.qb[c.id] && c.qs.every(q => P.qc[c.id + "-" + q.id])))
+				((!P.qb[c.id] && this.full(c)) || c.qs.some(q => !this.got(c, q) && this.done(c, q)))
 		);
 	},
-	cur() {
+	/* the open chapter that is not finished: {id, d: how many of the four}, or null while the next one waits for its hours */
+	now() {
 		this.st();
-		return (this.CH.find(c => !P.qb[c.id]) || this.CH[this.CH.length - 1]).id;
+		const c = this.CH.find(c => this.chOpen(c) && !P.qb[c.id]);
+		return c ? {id: c.id, d: Math.min(QUEST.NEED, this.count(c))} : null;
 	},
 	open() {
-		this.view = this.cur();
+		this.view = this.now()?.id || [...this.CH].reverse().find(c => this.chOpen(c)).id;
 		this.render();
 		$("quests").showModal();
 	},
+	text(c, q) {
+		return t(q.map ? "qk_place" : "qk_" + q.k, {
+			n: q.goal,
+			m: q.min,
+			x: hmFmt(q.goal),
+			p: q.map ? t(MAPS[q.map].name) : "",
+			c: WAY.TITLE[c.id]
+		});
+	},
+	/* how far a task is: minutes as a time, the rest as a number; nothing where there is only done or not done */
+	far(q, v) {
+		return q.goal === 1
+			? ""
+			: ["min", "side", "friend"].includes(q.k)
+				? hmFmt(v) + " / " + hmFmt(q.goal)
+				: v + " / " + q.goal;
+	},
+	/* the line about the chapter that is not open yet */
+	lock() {
+		const c = this.CH.find(c => !this.chOpen(c));
+		if (!c) return "";
+		return P.qb[c.id - 1]
+			? t("qLockHour", {n: c.id, x: hmFmt(Math.max(1, WAY.CHAPTERS[c.id - 1] - doneMin()))})
+			: t("qLockPrev", {n: c.id, p: c.id - 1});
+	},
 	render() {
-		const st = this.st(),
-			c = this.CH.find(x => x.id === this.view),
-			all = c.qs.every(q => st.qc[c.id + "-" + q.id]),
-			left = c.qs.filter(q => !st.qc[c.id + "-" + q.id]).length,
-			undone = c.qs.filter(q => !this.done(q)).length;
-		const say = st.qb[c.id]
-			? t("qSayDone")
-			: all
+		this.st();
+		const c = this.CH.find(x => x.id === this.view),
+			got = !!P.qb[c.id],
+			full = this.full(c),
+			d = this.count(c),
+			left = Math.max(0, QUEST.NEED - d),
+			next = this.CH.find(x => x.id === c.id + 1),
+			step = (to, k, x) =>
+				`<button type="button" class="btn" data-ch="${to}" aria-label="${esc(t(k))}"${this.CH.some(x => x.id === to && this.chOpen(x)) ? "" : " disabled"}>${x}</button>`;
+		const say = got
+			? t(!next ? "qSayEnd" : this.chOpen(next) ? "qSayDone" : "qSayWait")
+			: full || !left
 				? t("qSayBonus")
-				: left === 4 && c.id === 1
+				: d === 0 && c.id === 1
 					? t("qSayHi")
 					: t("qSayLeft", {n: left});
 		$("qBody").innerHTML =
 			`<div class="qtop"><div class="tf">${tomoruSVG("happy")}</div><p>${esc(say)}</p></div>
-      <div class="qtabs">${this.CH.map(x => `<button type="button" data-ch="${x.id}" aria-pressed="${x.id === c.id}" ${this.chOpen(x) ? "" : "disabled"}>${this.chOpen(x) ? "" : "🔒 "}${esc(t("qChNo", {n: x.id}))}</button>`).join("")}</div>
-      ${this.CH.some(x => !this.chOpen(x)) ? `<p class="qlock">${esc(t("qLockWhy"))}</p>` : ""}<div class="qch"><b>${esc(t(c.name))}</b><small>${esc(t("qProg", {d: c.qs.filter(q => this.done(q)).length, n: c.qs.length}))}</small></div>` +
+      <div class="qnav">${step(c.id - 1, "qPrev", "‹")}<h3><small>${esc(t("qChNo", {n: c.id}))}</small>${esc(WAY.TITLE[c.id])}</h3>${step(c.id + 1, "qNext", "›")}</div>
+      <div class="qch"><p>${esc(t(P.qAt[c.id] ? "qHow" : "qHow1", {a: c.qs.length, n: QUEST.NEED}))}</p><b>${Math.min(QUEST.NEED, d)} / ${QUEST.NEED}</b></div>` +
 			c.qs
 				.map(q => {
-					const v = Math.min(q.get() || 0, q.goal),
+					const v = this.val(c, q),
 						ok = v >= q.goal,
-						got = st.qc[c.id + "-" + q.id];
-					return `<div class="q"><span><b>${esc(t(q.text, {n: q.goal}))}</b><br><small>${q.goal > 1 ? esc(q.goal >= 60 && q.id !== "streak2" && q.id !== "streak5" ? hmFmt(v) + " / " + hmFmt(q.goal) : v + " / " + q.goal) : ""}</small></span>
-          <span class="rw"><em>${ic("spark", "sp-c cur")}${q.akari}</em>${got ? `<span class="done">✓ ${esc(t("qGot"))}</span>` : ok ? `<button type="button" data-claim="${q.id}">${esc(t("qClaim"))}</button>` : `<span class="todo">${esc(t("qTodo"))}</span>`}</span>
-          <span class="qbar"><span class="fill" style="width:${((v / q.goal) * 100).toFixed(0)}%"></span></span></div>`;
+						has = this.got(c, q),
+						far = has ? "" : this.far(q, v),
+						note = [far, !ok && !has && q.note ? t(q.note) : ""].filter(Boolean);
+					return `<div class="q"><span><b>${esc(this.text(c, q))}</b>${note.map(x => `<br><small>${esc(x)}</small>`).join("")}</span>
+          <span class="rw"><em>${ic("spark", "sp-c cur")}${q.pay}</em>${has ? `<span class="done">✓ ${esc(t("qGot"))}</span>` : ok ? `<button type="button" data-claim="${q.id}">${esc(t("qClaim"))}</button>` : `<span class="todo">${esc(t("qTodo"))}</span>`}</span>
+          <span class="qbar"><span class="fill" style="width:${has ? 100 : ((v / q.goal) * 100).toFixed(0)}%"></span></span></div>`;
 				})
 				.join("") +
-			`<div class="qbonus"><span>${esc(t(all || st.qb[c.id] ? "qBonus" : undone ? "qBonusWhy" : "qBonusAll", {n: undone}))} ${c.bonus.akari ? ic("spark", "sp-c cur") + c.bonus.akari : ""}${c.bonus.coins ? " " + ic("coin", "co-c cur") + c.bonus.coins : ""}</span>${st.qb[c.id] ? `<span class="done">✓ ${esc(t("qGot"))}</span>` : all ? `<button type="button" data-bonus="1">${esc(t("qClaim"))}</button>` : ""}</div>`;
+			`<div class="qbonus"><span>${esc(t(full || got ? "qBonus" : left ? "qBonusWhy" : "qBonusAll", {n: left}))} ${ic("spark", "sp-c cur")}${c.bonus}</span>${got ? `<span class="done">✓ ${esc(t("qGot"))}</span>` : full ? `<button type="button" data-bonus="1">${esc(t("qClaim"))}</button>` : ""}</div>` +
+			(this.lock() ? `<p class="qlock">${esc(this.lock())}</p>` : "");
 	},
 	/* pays every finished quest and chapter at once, for the reward card. What was finished elsewhere can still be taken in the book */
 	settle() {
 		const out = [];
-		this.st();
 		for (const c of this.CH) {
+			this.st();
 			if (!this.chOpen(c)) break;
 			for (const q of c.qs)
-				if (!P.qc[c.id + "-" + q.id] && this.done(q)) {
+				if (!this.got(c, q) && this.done(c, q)) {
 					P.qc[c.id + "-" + q.id] = true;
-					out.push({text: t(q.text, {n: q.goal}), akari: q.akari});
+					out.push({text: this.text(c, q), akari: q.pay});
 				}
-			if (!P.qb[c.id] && c.qs.every(q => P.qc[c.id + "-" + q.id])) {
+			if (!P.qb[c.id] && this.full(c)) {
 				P.qb[c.id] = true;
-				out.push({text: t("qBonusOf", {n: c.id}), akari: c.bonus.akari || 0, coins: c.bonus.coins || 0});
+				out.push({text: t("qBonusOf", {n: c.id}), akari: c.bonus});
 			}
 		}
 		if (out.length) {
 			MC.akari += out.reduce((a, x) => a + x.akari, 0);
-			MC.coins = (MC.coins || 0) + out.reduce((a, x) => a + (x.coins || 0), 0);
 			saveMC();
 			saveP();
 			updateMenu();
 		}
 		return out;
 	},
-	claim(id) {
-		const c = this.CH.find(x => x.id === this.view),
-			q = c.qs.find(x => x.id === id);
-		if (!q || !this.done(q) || P.qc[c.id + "-" + id]) return;
-		P.qc[c.id + "-" + id] = true;
-		MC.akari += q.akari;
+	/* the student's own tap in the book */
+	pay(n, key) {
+		MC.akari += n;
 		saveMC();
+		this.st();
 		saveP();
 		renderAkari();
-		msg("qGotMsg", {n: q.akari});
+		msg(key, {n});
 		this.render();
 		updateMenu();
 	},
+	claim(id) {
+		const c = this.CH.find(x => x.id === this.view),
+			q = c.qs.find(x => x.id === id);
+		if (!q || this.got(c, q) || !this.done(c, q)) return;
+		P.qc[c.id + "-" + id] = true;
+		this.pay(q.pay, "qGotMsg");
+	},
 	bonus() {
 		const c = this.CH.find(x => x.id === this.view);
-		if (P.qb[c.id] || !c.qs.every(q => P.qc[c.id + "-" + q.id])) return;
+		if (P.qb[c.id] || !this.full(c)) return;
 		P.qb[c.id] = true;
-		MC.akari += c.bonus.akari || 0;
-		MC.coins = (MC.coins || 0) + (c.bonus.coins || 0);
-		saveMC();
-		saveP();
-		renderAkari();
-		msg("qBonusMsg");
-		this.render();
-		updateMenu();
+		this.pay(c.bonus, "qBonusMsg");
 	}
 };
 /* a short pop of a generated effect picture where the reward was claimed (skipped when motion is reduced) */
@@ -21334,9 +21581,8 @@ function showReward(m, gain, sn, note, day) {
 	/* what was finished with this session is paid here, tasks and quests together: three lines at most, one on a low screen */
 	const got = [...(day?.quests || []), ...(day?.paid || []).map(x => ({text: dayTask(x), akari: x.pay}))],
 		sum = a => a.reduce((n, x) => n + x.akari, 0),
-		coin = a => a.reduce((n, x) => n + (x.coins || 0), 0),
 		li = (cls, text, a) =>
-			`<li${cls}><span>${esc(text)}</span><em>${ic("spark", "sp-c cur")}+${sum(a)}${coin(a) ? ` ${ic("coin", "co-c cur")}+${coin(a)}` : ""}</em></li>`,
+			`<li${cls}><span>${esc(text)}</span><em>${ic("spark", "sp-c cur")}+${sum(a)}</em></li>`,
 		top = got.slice(0, got.length > 3 ? 2 : 3),
 		more = got.slice(top.length),
 		paid = got.length
@@ -24228,7 +24474,7 @@ diffuseColor.rgb*=1.-wp*.85;totalEmissiveRadiance+=vec3(1.,.62,.26)*wp*1.3;`
 		night: nightRoom
 	};
 	$("akari").hidden = $("myBar").hidden = $("myAct").hidden = true;
-	Map3D.place = null;
+	Map3D.place = Map3D.unplace = null;
 	if (CITY) {
 		const cr = CG?.plaza ? await plazaCity() : city();
 		({home, lim, walls, pts, picks, spots, cols: cityCols} = cr);
@@ -26549,7 +26795,7 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 							(far ? " far" : "") +
 							(Coach.k === "coachTown" && sp.key === Coach.GOAL ? " aim" : ""),
 						html:
-							`<b>${lk ? ic("lock", "lk") : sp.map ? '<i class="pin"></i>' : ""}${sp.map ? crownOf(sp.map) : ""}${esc(t(sp.name))}</b>` +
+							`<b>${lk ? ic("lock", "lk") : sp.map ? '<i class="pin"></i>' : ""}${esc(t(sp.name))}</b>` +
 							(x => (far || !x ? "" : `<span>${esc(x)}</span>`))(
 								sp.map
 									? [lk && t("leftShort", {left: leftFor(sp.map)}), whoShort(who(sp.map))]
@@ -26754,7 +27000,7 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 			if (id !== "my" && !MAPS[id]) return;
 			const op = isOpen(id);
 			tip.innerHTML =
-				`${photo(id)}<b>${id === "my" ? "" : crownOf(id)}${esc(t(id === "my" ? "mapMy" : MAPS[id].name))}</b><small>${esc(t(id === "my" ? "myCityCard" : MAPS[id].name + "Sub"))}</small>` +
+				`${photo(id)}<b>${esc(t(id === "my" ? "mapMy" : MAPS[id].name))}</b><small>${esc(t(id === "my" ? "myCityCard" : MAPS[id].name + "Sub"))}</small>` +
 				(id === "my"
 					? ""
 					: op
@@ -29073,7 +29319,165 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 				me.rotation.y = ry;
 				g.add(me);
 			};
+		/* the large goals: many small parts, but one drawing. parts: [shape, colour, x, y, z, turn] */
+		const oneOf = (g, parts) => {
+			const geo = mergeGeometries(
+				parts.map(([geo, c, x = 0, y = 0, z = 0, ry = 0]) => {
+					const q = geo.index ? geo.toNonIndexed() : geo,
+						col = new THREE.Color(snapC(c)),
+						n = q.attributes.position.count;
+					q.deleteAttribute("uv");
+					q.setAttribute(
+						"color",
+						new THREE.Float32BufferAttribute(Array.from({length: n}, () => [col.r, col.g, col.b]).flat(), 3)
+					);
+					return q.rotateY(ry).translate(x, y, z);
+				})
+			);
+			g.add(new THREE.Mesh(geo, m("#ffffff", {vertexColors: true, roughness: 0.85})));
+		};
+		const cyl = (a, b, h, n = 12) => new THREE.CylinderGeometry(a, b, h, n),
+			ball = (R, n = 10) => new THREE.SphereGeometry(R, n + 2, n),
+			brick = (w, h, d) => new THREE.BoxGeometry(w, h, d),
+			ring = (n, R, f, from = 0) =>
+				Array.from({length: n}, (_, i) => {
+					const a = from + (i / n) * Math.PI * 2;
+					return f(Math.cos(a) * R, Math.sin(a) * R, a, i);
+				});
 		const BUILD = {
+			/* a round garden house to sit in: six posts, a low rail that is open in front, a red roof in two steps, a table and two stools */
+			gazebo: g => {
+				const SIX = Math.PI / 3;
+				oneOf(g, [
+					[cyl(1.46, 1.5, 0.12, 6), "#b5a898", 0, 0.06, 0, SIX / 2],
+					[cyl(1.34, 1.38, 0.1, 6), "#d0a070", 0, 0.17, 0, SIX / 2],
+					...ring(6, 1.16, (x, z) => [cyl(0.06, 0.07, 1.75, 8), "#f2e6cf", x, 1.08, z], SIX),
+					...ring(
+						6,
+						1.0,
+						(x, z, a, i) => [brick(1.1, 0.07, 0.07), "#f2e6cf", x, 0.72, z, Math.PI / 2 - a],
+						SIX / 2
+					).filter((_, i) => i !== 1),
+					...ring(
+						6,
+						1.0,
+						(x, z, a, i) => [brick(1.1, 0.07, 0.07), "#f2e6cf", x, 0.42, z, Math.PI / 2 - a],
+						SIX / 2
+					).filter((_, i) => i !== 1),
+					...ring(
+						6,
+						1.02,
+						(x, z, a) => [brick(1.16, 0.12, 0.08), "#a8784a", x, 1.94, z, Math.PI / 2 - a],
+						SIX / 2
+					),
+					[cyl(0.62, 1.62, 0.62, 6), "#c8553d", 0, 2.3, 0, SIX / 2],
+					[cyl(0.02, 0.7, 0.5, 6), "#c8553d", 0, 2.84, 0, SIX / 2],
+					[ball(0.1), "#e0b050", 0, 3.12, 0],
+					[cyl(0.4, 0.4, 0.06, 20), "#a8784a", 0, 0.7, 0],
+					[cyl(0.06, 0.1, 0.5, 10), "#7a4a2e", 0, 0.45, 0],
+					[cyl(0.19, 0.17, 0.26, 14), "#e08a7a", -0.62, 0.35, 0.1],
+					[cyl(0.19, 0.17, 0.26, 14), "#e08a7a", 0.62, 0.35, 0.1],
+					[brick(0.24, 0.05, 0.18), "#5a7ab0", 0.06, 0.755, -0.05, 0.3],
+					...ring(
+						6,
+						1.36,
+						(x, z, a, i) => [ball(0.15, 7), ["#4f8a4f", "#8fbf6a"][i % 2], x, 0.18, z],
+						SIX
+					).filter((_, i) => i !== 0 && i !== 1),
+					...ring(
+						6,
+						1.36,
+						(x, z, a, i) => [ball(0.06, 6), i % 2 ? "#f4b3c8" : "#ffd58e", x + 0.05, 0.31, z + 0.06],
+						SIX
+					).filter((_, i) => i !== 0 && i !== 1)
+				]);
+			},
+			/* a little house in an old tree: thick trunk, platform with a rail, a ladder, a round crown */
+			treehouse: g => {
+				oneOf(g, [
+					[cyl(0.36, 0.56, 3.1, 10), "#5a3523", 0, 1.55, -0.1],
+					...ring(4, 0.55, (x, z) => [ball(0.2, 6).scale(1.3, 0.6, 1.3), "#5a3523", x, 0.05, z - 0.1], 0.6),
+					[brick(2.5, 0.12, 2.3), "#a8784a", 0, 1.72, 0.1],
+					...[-0.95, -0.32, 0.32, 0.95].map(x => [brick(0.03, 0.02, 2.3), "#7a4a2e", x, 1.785, 0.1]),
+					...[-1, 1].map(k => [brick(0.12, 0.9, 0.12).rotateZ(k * 0.62), "#7a4a2e", k * 0.62, 1.4, 0.35]),
+					[brick(1.5, 1.05, 1.15), "#e0cfb2", -0.32, 2.3, -0.2],
+					[brick(0.42, 0.78, 0.05), "#7a4a2e", -0.66, 2.17, 0.39],
+					[ball(0.035, 6), "#e0b050", -0.53, 2.15, 0.43],
+					[brick(0.5, 0.46, 0.04), "#7a4a2e", 0.04, 2.36, 0.385],
+					...[-1, 1].map(k => [
+						brick(0.92, 0.1, 1.5).rotateZ(k * -0.62),
+						"#c8553d",
+						-0.32 + k * 0.42,
+						3.04,
+						-0.2
+					]),
+					[brick(0.12, 0.12, 1.52), "#a5453a", -0.32, 3.31, -0.2],
+					...[-1.18, -0.4, 0.4, 1.18]
+						.map(x => [brick(0.07, 0.42, 0.07), "#7a4a2e", x, 1.98, 1.18])
+						.filter((_, i) => i !== 3),
+					[brick(1.66, 0.06, 0.07), "#7a4a2e", -0.39, 2.17, 1.18],
+					...[-0.9, -0.1, 0.55].map(z => [brick(0.07, 0.42, 0.07), "#7a4a2e", 1.18, 1.98, z]),
+					[brick(0.07, 0.06, 1.55), "#7a4a2e", 1.18, 2.17, -0.18],
+					...[0.62, 0.98].map(x => [brick(0.06, 2.1, 0.06).rotateX(-0.2), "#a8784a", x, 0.95, 1.42]),
+					...[0.3, 0.6, 0.9, 1.2, 1.5].map(y => [brick(0.36, 0.05, 0.06), "#d0a070", 0.8, y, 1.55 - y * 0.2]),
+					[ball(0.95, 12), "#4f8a4f", 0.15, 3.75, -0.55],
+					[ball(0.72, 11), "#2f5a3c", -0.95, 3.45, -0.75],
+					[ball(0.74, 11), "#2f5a3c", 1.0, 3.35, -0.5],
+					[ball(0.62, 11), "#8fbf6a", 0.62, 4.15, -0.35],
+					[ball(0.55, 11), "#8fbf6a", -0.55, 4.05, -0.6]
+				]);
+				win(g, 0.4, 0.36, 0.04, 2.36, 0.412);
+			},
+			/* the lighthouse of the story, small enough for a garden: rock, white tower with two red bands, a gallery, a light that is on when the windows of the house are */
+			beacon: g => {
+				oneOf(g, [
+					...ring(
+						7,
+						0.95,
+						(x, z, a, i) => [
+							ball(0.4 + (i % 3) * 0.06, 6).scale(1, 0.62, 1),
+							i % 2 ? "#6a6470" : "#b5a898",
+							x,
+							0.1,
+							z
+						],
+						0.2
+					),
+					[cyl(1.02, 1.16, 0.34, 20), "#6a6470", 0, 0.17, 0],
+					[cyl(0.56, 0.86, 3.5, 20), "#f2e6cf", 0, 2.05, 0],
+					[cyl(0.77, 0.818, 0.56, 20), "#c8553d", 0, 1.28, 0],
+					[cyl(0.65, 0.698, 0.56, 20), "#c8553d", 0, 2.68, 0],
+					[cyl(0.86, 0.7, 0.16, 20), "#4a4552", 0, 3.86, 0],
+					...ring(10, 0.8, (x, z) => [cyl(0.02, 0.02, 0.3, 5), "#4a4552", x, 4.08, z]),
+					[new THREE.TorusGeometry(0.8, 0.028, 5, 28).rotateX(Math.PI / 2), "#4a4552", 0, 4.23, 0],
+					[cyl(0.46, 0.46, 0.1, 16), "#f2e6cf", 0, 3.98, 0],
+					...ring(6, 0.41, (x, z) => [cyl(0.025, 0.025, 0.62, 5), "#4a4552", x, 4.32, z]),
+					[cyl(0.03, 0.62, 0.5, 20), "#c8553d", 0, 4.86, 0],
+					[ball(0.09), "#e0b050", 0, 5.14, 0],
+					[brick(0.46, 0.78, 0.14), "#7a4a2e", 0, 0.72, 0.79],
+					[cyl(0.23, 0.23, 0.14, 14).rotateX(Math.PI / 2), "#7a4a2e", 0, 1.1, 0.77],
+					[ball(0.035, 6), "#e0b050", 0.14, 0.72, 0.875],
+					[brick(0.66, 0.14, 0.36), "#b5a898", 0, 0.3, 1.02],
+					[brick(0.8, 0.14, 0.4), "#b5a898", 0, 0.14, 1.18],
+					...[1.95, 3.25].map(y => [
+						cyl(0.17, 0.17, 0.06, 16).rotateX(Math.PI / 2),
+						"#4a4552",
+						0,
+						y,
+						y < 2 ? 0.72 : 0.625
+					])
+				]);
+				for (const y of [1.95, 3.25])
+					add(
+						g,
+						new THREE.CircleGeometry(0.125, 16),
+						homeLit("win", "#ffd58e", 1.6),
+						0,
+						y,
+						y < 2 ? 0.752 : 0.657
+					);
+				add(g, cyl(0.36, 0.36, 0.56, 16), homeLit("win", "#ffd58e", 1.6), 0, 4.32, 0);
+			},
 			path: g => {
 				B(g, 0.98, 0.06, 0.98, "#c9b99c", 0, 0.03, 0, {roughness: 0.95});
 				for (const [x, z] of [
@@ -29190,8 +29594,8 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 				])
 					B(g, 0.05, 0.75, 0.05, "#6a4a32", x, 0.37, z);
 				B(g, 0.42, 0.04, 0.3, "#f3ead8", 0, 0.8, -0.1);
-				B(g, 0.12, 0.2, 0.12, "#2b2320", 0.4, 0.88, -0.25);
-				add(g, new THREE.BoxGeometry(0.09, 0.13, 0.09), glowM("#ffb060", 2.2), 0.4, 0.89, -0.25);
+				B(g, 0.24, 0.05, 0.3, "#5f8a9a", 0.4, 0.805, -0.2);
+				B(g, 0.21, 0.045, 0.27, "#e0a458", 0.39, 0.852, -0.21).rotation.y = 0.22;
 				B(g, 0.45, 0.05, 0.42, "#8a5a3a", 0, 0.46, 0.45);
 				B(g, 0.45, 0.5, 0.05, "#8a5a3a", 0, 0.7, 0.65);
 				for (const [x, z] of [
@@ -29425,6 +29829,10 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 				bar.hidden = false;
 			} else if (selKey != null) {
 				const it = MC.items.find(i => i.k === selKey);
+				if (!it) {
+					selKey = null;
+					return showBar();
+				}
 				bar.innerHTML = `<span class="lbl">${CATALOG[it.t][3]} ${esc(itemName(it.t))}</span><button type="button" class="btn" data-a="rot">${esc(t("rot"))}</button><button type="button" class="btn" data-a="move">${esc(t("move"))}</button><button type="button" class="btn" data-a="stash">${esc(t("stash"))}</button><button type="button" class="btn" data-a="done">${esc(t("done"))}</button>`;
 				bar.hidden = false;
 			} else bar.hidden = true;
@@ -29456,7 +29864,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		const commit = () => {
 			saveMC();
 			draw();
-			renderAkari();
+			updateMenu();
 			request();
 		};
 		const my = {
@@ -29473,6 +29881,16 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 				else setHover(G / 2 - 1, G / 2 - 1);
 				showBar();
 			},
+			/* a purchase was given back: the thing in the hand or in the garden is gone */
+			unplace(t) {
+				if (mode && (mode.move == null ? mode.t === t : !MC.items.some(i => i.k === mode.move))) {
+					mode = null;
+					clearGhost();
+				}
+				selKey = null;
+				draw();
+				showBar();
+			},
 			move(ray) {
 				if (!mode) return;
 				const tl = tileAt(ray);
@@ -29480,6 +29898,11 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			},
 			click(ray) {
 				if (mode) {
+					/* the second half of a double tap on the price or in もちもの */
+					if (performance.now() - mode.at < TWICE) return;
+					const it = MC.items.find(i => i.k === mode.move);
+					/* given back meanwhile, or used up in another tab */
+					if (mode.move != null ? !it : !(MC.inv[mode.t] > 0)) return my.act("cancel");
 					const tl = tileAt(ray) || hover;
 					if (!tl) return;
 					const [x, z] = tl;
@@ -29487,11 +29910,10 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 						msg("m_noRoom");
 						return;
 					}
-					if (mode.move != null) {
-						const it = MC.items.find(i => i.k === mode.move);
-						Object.assign(it, {x, z, r: mode.r});
-					} else {
-						MC.items.push({k: MC.nk++, t: mode.t, x, z, r: mode.r});
+					if (it) Object.assign(it, {x, z, r: mode.r});
+					else {
+						/* p: when it was put down, for the quests (js/quests.js) */
+						MC.items.push({k: MC.nk++, t: mode.t, x, z, r: mode.r, p: now()});
 						MC.inv[mode.t]--;
 						msg("m_placed", {n: itemName(mode.t)});
 					}
@@ -29606,7 +30028,11 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			B(hg, 0.04, 1.4, 0.02, "#5a3a22", -9.5, 0.8, -6.84);
 		}
 		my.desk = {x: -8, z: -5.05};
-		Map3D.place = t => my.place(t);
+		Map3D.place = t => {
+			my.place(t);
+			if (mode) mode.at = performance.now();
+		};
+		Map3D.unplace = t => my.unplace(t);
 		/* test hook (tools/chairtest.mjs): the home with only the first n things */
 		if (window.__ffTest)
 			window.__ffHome = n => {
@@ -35973,11 +36399,11 @@ const Road = {
 	},
 	/* what does not count hours stands beside the road: the quest book, and clothes that open after a number of sessions or days */
 	side() {
-		const c = Quests.CH.find(c => !P.qb?.[c.id]),
+		const c = Quests.now(),
 			ended = Quests.CH.filter(c => P.qb?.[c.id]).length,
 			s = sideSkin();
 		if (!sessions.length || (!c && !s)) return "";
-		return `<div class="side">${c ? `<button type="button" data-side="quest">${ic("quest")}<span>${esc(t("wyQuest", {n: c.id, x: t(c.name), d: c.qs.filter(q => Quests.done(q)).length, g: c.qs.length}))}${ended ? `<br>${esc(t("wyQuestD", {n: ended}))}` : ""}</span><span class="go">${esc(t("wySee"))}</span></button>` : ""}${s ? `<p>${ic("person")}<span>${esc(t("wySkin", {x: s.name, left: s.left}))}</span></p>` : ""}</div>`;
+		return `<div class="side">${c ? `<button type="button" data-side="quest">${ic("quest")}<span>${esc(t("wyQuest", {n: c.id, x: WAY.TITLE[c.id], d: c.d, g: QUEST.NEED}))}${ended ? `<br>${esc(t("wyQuestD", {n: ended}))}` : ""}</span><span class="go">${esc(t("wySee"))}</span></button>` : ""}${s ? `<p>${ic("person")}<span>${esc(t("wySkin", {x: s.name, left: s.left}))}</span></p>` : ""}</div>`;
 	}
 };
 const openLooks = () => {

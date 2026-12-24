@@ -62,7 +62,6 @@ for(const [dev,vp] of[['pc',{width:1280,height:800}],['phone',{width:390,height:
     ['クエスト',async()=>{await closeAll();await clickJS('#drawer [data-go=quest]')}],
     ['ストア',async()=>{await closeAll();await clickJS('#drawer [data-go=store]')}],
     ['クローゼット',async()=>{await clickJS('#storeTabs [data-st="closet"]')}],
-    ['プレミアム',async()=>{await clickJS('#storeTabs [data-st="premium"]')}],
     ['カレンダー',async()=>{await closeAll();await clickJS('#drawer [data-go=cal]')}],
     ['部屋に入る',async()=>{await closeAll();await clickJS('#placeChip');await clickJS(`#places button[data-k="m:${ROOM}"]`);await W(300);await clickJS('#bcard .go');await W(700)}],
     ['部屋',async()=>{await W(7000);await closeAll();await clickJS('#m-go');await W(1800);await clickJS('#b-setBack');await W(600)}],

@@ -10,7 +10,7 @@ Every change must keep this flow at most one tap per step.
 2. **One decision per moment.** The building card asks one thing (入る). The timer asks minutes (with a preset) and subject (optional).
 3. **Never trap.** Every panel closes by ×, Esc, tapping outside (dialogs) or dragging down (phone sheets). 町 in the bar always leads one step back: it closes what is open, leaves a page, asks どこへ行く？ on a seat, and leads out of a room or マイホーム.
 4. **Explain locked things.** A disabled control states the condition and the progress (あと30分集中すると開きます).
-5. **Undo over confirm.** Removing a friend or deleting a record shows a toast with 元に戻す for 5 s; confirm dialogs only for blocking and data reset.
+5. **Undo over confirm.** Buying something, removing a friend or deleting a record shows a toast with 元に戻す for 5 s; confirm dialogs only for blocking and data reset.
 6. **Remember.** Last place, seat, minutes, subject and view persist (`focusfamily.v1.*`).
 7. **Feedback within 100ms.** Every tap shows a pressed state; async actions show "…中".
 8. **Respect focus.** During a session the screen is one block with the time over the room; every button goes after 4 s. Nothing pops up except a pause, the end of the timer and, for whoever has switched it on, one line five minutes before a promise with friends (later it would be untrue): other messages wait or are only read aloud (`Toast.MUTE`), dots stay away. What wakes the screen never presses anything.

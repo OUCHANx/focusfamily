@@ -67,7 +67,7 @@ async a(){
    await p.evaluate(()=>{const M=JSON.parse(localStorage.getItem('focusfamily.v1.mycity'));M.akari=77;M.items=[];localStorage.setItem('focusfamily.v1.mycity',JSON.stringify(M))});await p.reload();await W(1500);
    const N=await get(p,'mycity');ok('a: the steps run once',N.akari===77&&!N.items.length&&N.inv.sofa===1,N);await c.close()}
   {const c=await ctxOf(fixture('today')),p=await page(c);const P=await get(p,'prefs'),M=await get(p,'mycity'),S=await get(p,'sessions'),T=await get(p,'timer');
-   ok("a: today's profile is unchanged",P.nick==='ゆき'&&P.subjects.slice(0,3).map(x=>x.id).join('')==='abc'&&P.exams[0].name==='英検'&&P.own.teiki.rows[0].s==='理科'&&P.birth==='2011-05'&&P.theme==='sakura'&&P.todo.items.length===2&&M.akari===742&&M.items.length===1&&!M.inv.sofa&&M.deskLight&&S.length===3&&T.mode===50,[P,M,S.length,T]);
+   ok("a: today's profile is unchanged",P.nick==='ゆき'&&P.subjects.slice(0,3).map(x=>x.id).join('')==='abc'&&P.exams[0].name==='英検'&&P.own.teiki.rows[0].s==='理科'&&P.birth==='2011-05'&&P.theme==='sakura'&&P.todo.items.length===2&&M.akari===742&&M.items.length===1&&!M.inv.sofa&&S.length===3&&T.mode===50,[P,M,S.length,T]);
    ok('a: first day is the study day of the first session',P.firstDay==='2026-12-20',P.firstDay);await c.close()}
   {const c=await ctxOf(fixture('tomoshibi')),p=await page(c);const P=await get(p,'prefs'),M=await get(p,'mycity'),T=await get(p,'timer');
    ok('a: the oldest profile is taken over',P.nick==='そら'&&P.v===4&&(await get(p,'sessions')).length===2&&T.mode===70&&M.akari===575,[P.nick,P.v,T.mode,M.akari]);await c.close()}

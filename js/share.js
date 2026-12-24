@@ -135,10 +135,19 @@ export async function drawShare(x, {wide = false, css, catColor, photo, figure, 
 		};
 	if (night) for (let i = 0; i < 40; i++) disc((i * 367 + 40) % W, (i * 131) % (H * 0.86), i % 4 ? 2 : 4, css("--sc-star"));
 	if (!wide) {
-		/* the sun, or the moon with a bite */
-		disc(966, 118, 78, css("--sc-ray"));
-		disc(966, 118, 50, night ? css("--sc-moon") : css("--sc-day"));
-		if (night) disc(988, 102, 42, css("--sc-sky1"));
+		/* the sun, or the moon of js/scene.js */
+		if (night) {
+			g.save();
+			g.translate(966, 118);
+			g.scale(3.8, 3.8);
+			g.translate(-803, -24);
+			g.fillStyle = css("--sc-moon");
+			g.fill(new Path2D("M806 12a13 13 0 1 0 12 18 11 11 0 0 1-12-18z"));
+			g.restore();
+		} else {
+			disc(966, 118, 78, css("--sc-ray"));
+			disc(966, 118, 50, css("--sc-day"));
+		}
 		cloud(800, 120, 0.9);
 		cloud(150, 1716, 1);
 		cloud(930, 1690, 0.8);
@@ -224,7 +233,7 @@ export async function drawShare(x, {wide = false, css, catColor, photo, figure, 
 				font(q * 0.36, 700);
 				return n + g.measureText(b).width + q * 0.1;
 			}, 0);
-	let q = (show.length ? 176 : 230) * (wide ? 0.72 : 1);
+	let q = (show.length ? 162 : 230) * (wide ? 0.72 : 1);
 	while (wideOf(q) > R - L) q -= 4;
 	y += q * 0.94;
 	let at = L;
@@ -244,10 +253,11 @@ export async function drawShare(x, {wide = false, css, catColor, photo, figure, 
 	const dots = C.y + C.h - (wide ? 50 : 66),
 		col = (R - L) / 7,
 		r = 27 * (wide ? 0.72 : 1),
-		room = dots - r - 62 * k - y,
+		top = y + 24 * k,
+		room = dots - r - 58 * k - top,
 		step = Math.min(room / Math.max(1, show.length), 78 * k),
 		mx = Math.max(...show.map(s => s.min), 1);
-	let line = y + (room - step * show.length) / 2;
+	let line = top + (room - step * show.length) / 2;
 	for (const s of show) {
 		const name = 0.34 * (R - L),
 			bar = 0.36 * (R - L),

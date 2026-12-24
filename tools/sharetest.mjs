@@ -31,7 +31,7 @@ const NICK = "ひみつのなまえ",
 		{id: "c", name: "国語", cat: "hum", goal: 0}
 	],
 	/* a Wednesday; the week began on 21 December */
-	NOW = "2026-12-23T18:00",
+	NOW = process.env.NOW || "2026-12-23T18:00" /* NOW=2026-12-23T13:00: the pictures by day */,
 	SESS = [
 		rec("2026-12-15T17:00", 40, "数学", {map: "cafe"}),
 		rec("2026-12-21T17:00", 50, "数学", {map: "grand"}),

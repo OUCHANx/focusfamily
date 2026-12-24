@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-TrD9zy1eFI+bf9OcQspnxNxRVI7FsF0xhZQPmn9S9TI=' 'sha256-/Uc36aV6mFzMDxlYZYoXmbdUH2ZIdXe8T08W3yW37Ek=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-rtN+Zf4CpaQBLl8ey4ho4v+z2wuGQHC4B2eCwh6CgFw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-TrD9zy1eFI+bf9OcQspnxNxRVI7FsF0xhZQPmn9S9TI=' 'sha256-KkTTgQeVTBwhV9/tl+ayOxj2US6eT2fE68uvK7M+hD0=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-zC0sFxm8XlQrYm7bZ3j+VlwsdvDB6BEO63ZoikbjtQk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -326,7 +326,7 @@ try {
 		"./js/qr.js": "./js/qr.js?v=699684",
 		"./js/quests.js": "./js/quests.js?v=9c95e0",
 		"./js/scene.js": "./js/scene.js?v=f3ac59",
-		"./js/share.js": "./js/share.js?v=29cc4e",
+		"./js/share.js": "./js/share.js?v=c4b06c",
 		"./js/sky.js": "./js/sky.js?v=8b4186",
 		"./js/stamps.js": "./js/stamps.js?v=a11b1c",
 		"./js/story.js": "./js/story.js?v=655bf4",
@@ -1759,7 +1759,8 @@ body.film-on :is(.stage>:not(canvas),.over,#toast,#hint){
 	font-size:var(--fs-3)
 }
 .film-n b{
-	font-size:calc(var(--fs-8)*1.6);
+	white-space:nowrap;
+	font-size:min(calc(var(--fs-8)*1.6),13vw);
 	font-weight:var(--fw-clock);
 	font-variant-numeric:tabular-nums;
 	line-height:1.1
@@ -7636,6 +7637,15 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 	font-weight:var(--fw-strong);
 	text-align:end
 }
+/* a very narrow phone: the name has the room, so that eight letters stay on one line */
+@media (max-width:374.98px){
+	.fr-rank em{
+		min-width:0
+	}
+	.fr-rank .u-txt b{
+		font-size:var(--fs-2)
+	}
+}
 /* groups */
 .gacts{
 	display:grid;
@@ -12424,6 +12434,13 @@ details.list summary{
 		font-size:var(--fs-1)
 	}
 }
+/* the button 絵にする stands beside it: on a narrow phone the star alone says what it is */
+@media (max-width:374.98px){
+	.f2 .rsum .rg span{
+		position:absolute;
+		clip-path:inset(50%)
+	}
+}
 .f2 .rfx-rays{
 	inset:-14px
 }
@@ -15848,7 +15865,7 @@ const FILES = {
 	"js/qr.js": "699684",
 	"js/quests.js": "9c95e0",
 	"js/scene.js": "f3ac59",
-	"js/share.js": "29cc4e",
+	"js/share.js": "c4b06c",
 	"js/sky.js": "8b4186",
 	"js/stamps.js": "a11b1c",
 	"js/story.js": "655bf4",
@@ -34214,7 +34231,9 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 				meSeat.root.position.copy(o.position);
 				meSeat.root.rotation.y = s.ry;
 				const left = lone === "pic" ? 1 : LIFE ? (meSeat.waveUntil - T) / 1000 : 0,
-					w = CH.wave(lone === "pic" ? 0 : T / 1000, "R");
+					/* in a picture the hand on the side of the lens: the other one would be behind the hair */
+					hi = lone === "pic" && stand.left ? "L" : "R",
+					w = CH.wave(lone === "pic" ? 0 : T / 1000, hi);
 				meSeat
 					.pose(
 						left > 0
@@ -34222,13 +34241,13 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 									A.p,
 									{
 										...A.p,
-										armR: w.armR,
-										toR: null,
-										handR: "hand_open",
-										wristR: w.wristR,
-										palmR: 0,
-										pen: false,
-										head: [0, 0, -0.06]
+										["arm" + hi]: w["arm" + hi],
+										["to" + hi]: null,
+										["hand" + hi]: "hand_open",
+										["wrist" + hi]: w["wrist" + hi],
+										["palm" + hi]: 0,
+										pen: hi === "L" && A.p.pen,
+										head: [0, 0, hi === "L" ? 0.06 : -0.06]
 									},
 									Math.min(1, left * 4)
 								)
@@ -36382,7 +36401,7 @@ void main(){
 					pos,
 					solids().filter(o => !skip.has(o))
 				);
-			if (!best || hid < best.hid) best = {tg, off, hid, a: 0, b: 0};
+			if (!best || hid < best.hid) best = {tg, off, hid, a: 0, b: 0, left: c[0] < 0};
 			if (!hid) break;
 		}
 		/* boxed in: from above the table, as eyeCam does */
@@ -36425,6 +36444,10 @@ void main(){
 		camera.position.copy(pos);
 		camera.lookAt(tg);
 		camera.userData.tg = tg;
+		/* a phone held sideways: the time stands on the left, so I sit a little to the right */
+		const w = stage.clientWidth,
+			h = stage.clientHeight;
+		if (lone === "film" && h < 500 && w > h) camera.setViewOffset(w, h, -0.14 * w, 0, w, h);
 		veil(pos, SEATS[P.seat]);
 	};
 	/* one picture of me at my desk, happy, from the front, as a canvas of w × h (js/share.js); null where nobody sits. The view of the student is the same as before when it is done */

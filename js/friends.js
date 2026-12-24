@@ -120,7 +120,7 @@ export const weekSpan = week => {
 export function groupText(c, name = "") {
 	const [a, b] = weekSpan(c.week),
 		out = [`${name || "わたしたちのグループ"}の1週間。${date(a)}から${date(b)}。みんなで${hm(c.minutes)}勉強しました。`];
-	if (c.goal) out.push(`グループの目標は${c.goal}時間${c.minutes >= c.goal * 60 ? "。目標にとどきました" : ""}。`);
+	if (c.goal) out.push(`グループの目標は${c.goal}時間${c.minutes >= c.goal * 60 ? "。目標に届きました" : ""}。`);
 	out.push(`3人以上が勉強した日は${c.days}日。`);
 	if (c.names?.length) out.push(`${c.names.join("、")}。`);
 	return out.join("");
@@ -148,12 +148,20 @@ export async function drawGroup(c, {css, name = ""}) {
 			g.fillStyle = fill;
 			g.fill();
 		};
-	/* the letters come in pieces: ask for exactly those of this picture, but do not wait for ever */
-	const all = groupText(c, name) + "みんなで勉強した時間目標まであと％3人以上が勉強した日のっている人Focusfamily0123456789…";
-	await Promise.race([
-		Promise.all([500, 700, 800].map(w => document.fonts.load(`${w} 40px "FF Maru"`, all))).catch(() => {}),
-		new Promise(r => setTimeout(r, 2500))
-	]);
+	/* the letters come in pieces: a hidden line makes the browser ask for exactly those of this picture (as in js/week.js), but do not wait for ever */
+	const all = groupText(c, name) + "みんなの1週間みんなで勉強した時間目標まであと％3人以上が勉強した日のっている人Focusfamily0123456789…",
+		ask = document.createElement("div");
+	ask.setAttribute("aria-hidden", "true");
+	ask.style.cssText = `position:fixed;left:0;top:0;visibility:hidden;pointer-events:none;font-family:"FF Maru"`;
+	for (const w of [500, 700, 800]) {
+		const p = ask.appendChild(document.createElement("p"));
+		p.style.fontWeight = w;
+		p.textContent = all;
+	}
+	document.body.append(ask);
+	ask.getBoundingClientRect();
+	await Promise.race([document.fonts.ready.catch(() => {}), new Promise(r => setTimeout(r, 2500))]);
+	ask.remove();
 	/* the names flow over as many lines as they need, three at most */
 	font(46);
 	const rows = [];
@@ -209,7 +217,7 @@ export async function drawGroup(c, {css, name = ""}) {
 		box(PAD, y, w, 40, 20, css("--line"));
 		if (part) box(PAD, y, Math.max(40, w * part), 40, 20, css("--lamp-deep"));
 		font(46, 700);
-		text(part >= 1 ? `目標の${c.goal}時間にとどきました` : `目標は${c.goal}時間`, PAD, y + 110, ink);
+		text(part >= 1 ? `目標の${c.goal}時間に届きました` : `目標は${c.goal}時間`, PAD, y + 110, ink);
 		y += goalH;
 	}
 	rule(y - 10);

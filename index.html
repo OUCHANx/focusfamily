@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-TrD9zy1eFI+bf9OcQspnxNxRVI7FsF0xhZQPmn9S9TI=' 'sha256-xm4m740Ur47ajtzFfo+bg0bh7rhwkQZc5eSIEJZHcLU=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-+b1mD5FeHmwxFo27M+JCVlRc/Nn212LGWOMwA09s+sk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-TrD9zy1eFI+bf9OcQspnxNxRVI7FsF0xhZQPmn9S9TI=' 'sha256-rAuGP7adiY4PDDPJ4vwlKfl95hJgTFIMKDveLHLs4sI=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-6r4PFLlvpmS1ubIWDiyTzeBPiDbQ/JENXtuQb15DyEo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -305,7 +305,7 @@ try {
 		"./js/day.js": "./js/day.js?v=e5d63f",
 		"./js/faces.js": "./js/faces.js?v=14549a",
 		"./js/folk.js": "./js/folk.js?v=1bd5c4",
-		"./js/friends.js": "./js/friends.js?v=2f260b",
+		"./js/friends.js": "./js/friends.js?v=3ed852",
 		"./js/fx.js": "./js/fx.js?v=416501",
 		"./js/ground.js": "./js/ground.js?v=1b009d",
 		"./js/icons.js": "./js/icons.js?v=870a32",
@@ -7045,7 +7045,9 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 	padding:0 var(--space-3)
 }
 .fr .ask .acts2 .btn:not(.quiet){
-	flex:1
+	flex:1 1 auto;
+	padding-inline:var(--space-2);
+	white-space:nowrap
 }
 .fr .acts2 .btn.quiet{
 	padding-inline:var(--space-2)
@@ -7226,6 +7228,26 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 	width:20px;
 	height:20px
 }
+/* beside 行く, and on a very narrow phone, the heart alone: the name of the friend needs the room */
+@media(max-width:479px){
+	.fr-do:has(.fr-go) .fr-chw{
+		display:none
+	}
+}
+@media(max-width:374px){
+	.fr-chw{
+		display:none
+	}
+	.fr .f.pm .u-person,.fr .pl{
+		flex-wrap:wrap
+	}
+	.fr :is(.f.pm,.pl) .u-txt{
+		flex:1 1 calc(100% - 80px)
+	}
+	.fr :is(.f.pm,.pl) .u-txt~.acts2,.fr .f.pm .u-person .acts2{
+		margin-left:auto
+	}
+}
 /* what is over for today is no button any more, only the word */
 :is(.fr .fr-ch,.prof [data-pa=cheer]):disabled{
 	border-color:transparent;
@@ -7266,12 +7288,12 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 	padding:var(--space-1) var(--space-4) var(--space-1) var(--space-1);
 	gap:var(--space-2)
 }
-.pm-b .u-face{
+.fr .pm-b .u-face{
 	flex:none;
 	width:36px;
 	height:36px
 }
-.pm-b .u-face>*{
+.fr .pm-b .u-face>*{
 	width:100%;
 	height:100%
 }
@@ -7385,6 +7407,10 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 	font-weight:var(--fw-text);
 	color:var(--soft)
 }
+#bdBox>.note{
+	margin:0;
+	padding:var(--space-3) var(--space-4)
+}
 .fr-rank.two>li{
 	padding-inline:var(--space-4)
 }
@@ -7420,6 +7446,9 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 	padding:var(--space-2) var(--space-3);
 	border-radius:var(--r-m);
 	background:var(--tile-sun)
+}
+.stage .bcard .pmgo{
+	margin-top:var(--space-3)
 }
 .stage .bcard .hepm p{
 	display:flex;
@@ -11369,6 +11398,14 @@ details.list summary{
 	.hello .hefoot{
 		grid-area:3/2
 	}
+	/* a promise takes the place of the week */
+	.hello:has(#hePm:not(:empty)) .heweek{
+		display:none
+	}
+	.hello #hePm{
+		grid-area:1/2;
+		margin-right:calc(var(--hit) + var(--space-1))
+	}
 }
 @media(min-width:600px) and (min-height:500px){
 	.stage .bcard.hello:not([hidden]){
@@ -11421,6 +11458,9 @@ details.list summary{
 	}
 }
 @media(max-height:619.98px){
+	.hello:has(.hepm) .heweek{
+		display:none
+	}
 	.hello .heplace .ph{
 		width:64px;
 		height:48px
@@ -15654,7 +15694,7 @@ const FILES = {
 	"js/day.js": "e5d63f",
 	"js/faces.js": "14549a",
 	"js/folk.js": "1bd5c4",
-	"js/friends.js": "2f260b",
+	"js/friends.js": "3ed852",
 	"js/fx.js": "416501",
 	"js/ground.js": "1b009d",
 	"js/icons.js": "870a32",
@@ -15734,6 +15774,8 @@ const FILES = {
 	"assets/skins/moonlight.webp": "14abd0",
 	"assets/skins/none.webp": "b9fdcd",
 	"assets/skins/orbit.webp": "a48e3d",
+	"assets/skins/pairdusk.webp": "38ca4c",
+	"assets/skins/pairnight.webp": "b14e1b",
 	"assets/skins/rainy.webp": "4a3beb",
 	"assets/skins/sleepy.webp": "7feb2c",
 	"assets/skins/spell.webp": "d405b4",
@@ -23662,7 +23704,7 @@ const Friends = {
 			f,
 			`<span class="fr-do">${
 				Circle.on && !Safe.ban()
-					? `<button type="button" class="btn fr-ch" data-a="ccheer" data-h="${esc(f.handle)}"${on ? " disabled" : ""} aria-label="${esc(t("crCheerAria", {n: t("chSan", {n})}) + (on ? "（" + t("crCheerOn") + "）" : ""))}">${ic(on ? "check" : "heart")}${esc(t(on ? "crCheerOn" : "crCheerS"))}</button>`
+					? `<button type="button" class="btn fr-ch" data-a="ccheer" data-h="${esc(f.handle)}"${on ? " disabled" : ""} aria-label="${esc(t("crCheerAria", {n: t("chSan", {n})}) + (on ? "（" + t("crCheerOn") + "）" : ""))}">${ic(on ? "check" : "heart")}<span class="fr-chw">${esc(t(on ? "crCheerOn" : "crCheerS"))}</span></button>`
 					: ""
 			}${
 				f.map_id && MAPS[f.map_id]
@@ -24073,7 +24115,7 @@ const Groups = {
 				return `<option value="${FR.inputDate(d)}"${i === 7 ? " selected" : ""}>${esc(FR.date(d))}</option>`;
 			},
 			opt = (v, on, x) => `<option value="${v}"${on ? " selected" : ""}>${x}</option>`;
-		return `<details class="pl-new"><summary class="btn">${ic("exam")}${esc(t("gtNew"))}</summary><div class="pl-form"><p class="note">${esc(t("gtP"))}</p><div class="pl-two gt-two"><label>${esc(t("gtDay"))}<select id="gtD" data-t>${Array.from({length: 40}, (_, i) => day(i + 1)).join("")}</select></label><label>${esc(t("gtTime"))}<select id="gtT" data-t>${[6, 7, 8, 9, 10, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22].map(h => opt(h + ":00", h === 20, h + "時")).join("")}</select></label></div><div class="pl-two"><label>${esc(t("plMin"))}<select id="gtM" data-t>${[25, 50, 60, 90, 120].map(m => opt(m, m === 50, m + "分")).join("")}</select></label><label>${esc(t("plWhere"))}${Friends.placeSel("gtP")}</label></div><p class="note gt-say" id="gtSay" role="status"></p><button type="button" class="btn main" data-a="gtmake">${esc(t("gtMake"))}</button></div></details>`;
+		return `<details class="pl-new"><summary class="btn">${ic("exam")}${esc(t("gtNew"))}</summary><div class="pl-form"><p class="note">${esc(t("gtP"))}</p><div class="pl-when gt-two"><label>${esc(t("gtDay"))}<select id="gtD" data-t>${Array.from({length: 40}, (_, i) => day(i + 1)).join("")}</select></label><label>${esc(t("gtTime"))}<select id="gtT" data-t>${[6, 7, 8, 9, 10, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22].map(h => opt(h + ":00", h === 20, h + "時")).join("")}</select></label></div><div class="pl-two"><label>${esc(t("plMin"))}<select id="gtM" data-t>${[25, 50, 60, 90, 120].map(m => opt(m, m === 50, m + "分")).join("")}</select></label><label>${esc(t("plWhere"))}${Friends.placeSel("gtP")}</label></div><p class="note gt-say" id="gtSay" role="status"></p><button type="button" class="btn main" data-a="gtmake">${esc(t("gtMake"))}</button></div></details>`;
 	},
 	/* what the form would make, in words, before anything is made */
 	testSay() {
@@ -24734,18 +24776,18 @@ Object.assign(I18N.ja, {
 	crInvN: "{n}さんたち{m}人が、はじめての25分を終えました",
 	crInvAny: "{x}",
 	crInvWho: "招待した人",
-	crInvPlace: "。お礼に「{x}」がひらきました",
+	crInvPlace: "。お礼に「{x}」が開きました",
 	crInvLook: "。お礼に、おそろいの服が届きました",
-	crInvAll: "。町の場所が、ぜんぶひらきました",
+	crInvAll: "。町の場所が、全部開きました",
 	crPairGot: "招待してくれた友だちと、おそろいの服が届きました",
 	clNeedInv: "友だちを{n}人招待するともらえます（いま{h}人）",
 	unitP: "人",
 	ivH: "友だちをもっと招待する",
 	ivP: "リンクから来た友だちがはじめての25分を終えると、町からお礼が届きます。",
 	ivN: "いま{n}人が25分を終えました",
-	iv1: "次の場所がひらく",
+	iv1: "次の場所が開く",
 	iv3: "おそろいの服",
-	iv5: "ぜんぶの場所がひらく",
+	iv5: "全部の場所が開く",
 	ivDone: "届きました",
 	ivWait: "リンクから来て、まだ25分に届いていない人：{n}人",
 	pmH: "今日の約束",
@@ -24756,12 +24798,13 @@ Object.assign(I18N.ja, {
 	pmNo: "こんどにする",
 	pmMake: "ほかの約束も作る",
 	pmWait: "返事を待っています",
-	pmBusy: "この時間は、むずかしいようです",
+	pmBusy: "この時間は、難しいようです",
 	pmBack: "取り消す",
 	pmQuit: "やめる",
 	pmOk: "わかりました",
 	pmGo: "席へ行く",
 	pmLine: "{w}に{m}分・{p}",
+	pmLineNow: "いま、約束の時間です（{m}分・{p}）",
 	pmWhen: "いつ？",
 	pmLen: "長さ",
 	pmMin: "{n}分",
@@ -24793,7 +24836,7 @@ Object.assign(I18N.ja, {
 	bdMe: "あなた",
 	bdOff: "ランキングに出ない",
 	bdOffN: "いまは、ボードに名前が出ていません。",
-	bdNone: "今週は、まだだれも勉強していません。",
+	bdNone: "だれかが勉強すると、ここにボードができます。",
 	bdMine: "今週のあなた",
 	bdAlone: "先週の自分とくらべています。友だちがふえると、ここが今週のボードになります。",
 	bdNow: "今週",
@@ -25081,7 +25124,12 @@ const Circle = {
 	/* a place that is open for everybody */
 	place: () => (UNLOCK[lastRoom()] === 0 ? lastRoom() : "grand"),
 	name: p => p.name || "@" + p.handle,
-	line: p => t("pmLine", {w: FR.when(p.at, now()), m: p.min, p: t(MAPS[p.map]?.name || "mapCity")}),
+	line: p =>
+		t(p.ask === "yes" && p.at <= now() ? "pmLineNow" : "pmLine", {
+			w: FR.when(p.at, now()),
+			m: p.min,
+			p: t(MAPS[p.map]?.name || "mapCity")
+		}),
 	slots() {
 		const s = FR.slots(now());
 		if (!s.list.includes(this.at0)) this.at0 = s.pick;
@@ -25093,7 +25141,12 @@ const Circle = {
 	/* a place that is open for everybody */
 	place: () => (UNLOCK[lastRoom()] === 0 ? lastRoom() : "grand"),
 	name: p => p.name || "@" + p.handle,
-	line: p => t("pmLine", {w: FR.when(p.at, now()), m: p.min, p: t(MAPS[p.map]?.name || "mapCity")}),
+	line: p =>
+		t(p.ask === "yes" && p.at <= now() ? "pmLineNow" : "pmLine", {
+			w: FR.when(p.at, now()),
+			m: p.min,
+			p: t(MAPS[p.map]?.name || "mapCity")
+		}),
 	slots() {
 		const s = FR.slots(now());
 		if (!s.list.includes(this.at0)) this.at0 = s.pick;
@@ -25189,7 +25242,7 @@ const Circle = {
 		const c = $("bcard");
 		c.className = "bcard mid";
 		c.dataset.k = "";
-		c.innerHTML = `<button type="button" class="x" aria-label="閉じる">✕</button><h3 id="bcT">${esc(t("pmNear"))}</h3><p>${esc(t("pmSoonP", {n: p.name, w: FR.when(p.at, now()), m: p.min}))}</p><button type="button" class="btn main go">${esc(t("pmGo"))}</button>`;
+		c.innerHTML = `<button type="button" class="x" aria-label="閉じる">✕</button><h3 id="bcT">${esc(t("pmNear"))}</h3><p>${esc(t("pmSoonP", {n: p.name, w: FR.when(p.at, now()), m: p.min}))}</p><button type="button" class="btn main go pmgo">${esc(t("pmGo"))}</button>`;
 		c.hidden = false;
 		Toast.say(t("pmNear") + "。" + c.querySelector("p").textContent, document.body);
 		c.querySelector(".x").onclick = closeCard;
@@ -25262,7 +25315,7 @@ const Circle = {
 	rows(d) {
 		const me = d.me && !d.rows.some(r => r.me) ? {...d.me, me: true} : null;
 		return d.rows.length || me?.minutes
-			? `<ol class="fr-rank bd">${d.rows.map(this.rowHtml).join("")}${me?.place ? this.rowHtml(me) : ""}</ol>${me && !me.place ? `<p class="note">${esc(t("bdMine"))}：${esc(me.days ? t("bdRow", {d: me.days, m: hmFmt(me.minutes)}) : hmFmt(me.minutes))}</p>` : ""}`
+			? `<ol class="fr-rank bd">${d.rows.map(this.rowHtml).join("")}${me?.place ? this.rowHtml(me) : ""}</ol>${me && !me.place && me.minutes ? `<p class="note">${esc(t("bdMine"))}：${esc(me.days ? t("bdRow", {d: me.days, m: hmFmt(me.minutes)}) : hmFmt(me.minutes))}</p>` : ""}`
 			: `<p class="note">${esc(t("bdNone"))}</p>`;
 	},
 	bdHtml() {
@@ -25343,7 +25396,7 @@ Object.assign(I18N.ja, {
 	gwDone: "今週の目標に届きました。",
 	gwDays: "3人以上が勉強した日",
 	gwCard: "1週間のまとめを見る",
-	gwSet: "目標と約束の決まり（リーダー）",
+	gwSet: "目標と決まり（リーダー）",
 	gwSetL: "1週間の目標（みんなの合計）",
 	gwHours: "{n}時間",
 	gwNoGoal: "目標なし",
@@ -25366,10 +25419,10 @@ Object.assign(I18N.ja, {
 	gtMade: "テスト週間の約束を{n}日分、作りました",
 	gtSpan: "{a}〜{b}・毎日{h}・{m}分",
 	gtOne: "{a}{h}・{m}分",
-	gtJoin: "ぜんぶ参加する",
+	gtJoin: "全部参加する",
 	gtJoined: "テスト週間に参加しました。来られない日があっても、だいじょうぶです",
 	gtEnd: "テスト週間をやめる",
-	gtEndQ: "テスト週間の約束を、ぜんぶ消しますか？",
+	gtEndQ: "テスト週間の約束を、全部消しますか？",
 	gtEndN: "まだはじまっていない日の約束が、みんなの予定から消えます。",
 	gcT: "グループの1週間",
 	gcName: "グループ名を入れる",

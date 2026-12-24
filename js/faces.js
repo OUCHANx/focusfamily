@@ -151,6 +151,14 @@ export function studio({three, parts, off, wait = () => false}) {
 		cam.lookAt(new T.Vector3(x, mid, 0));
 		r.render(sc, cam);
 		const url = r.domElement.toDataURL("image/webp", 0.9);
+		/* the telephone took the graphics away: the picture is empty. The drawn one stays, nothing is kept, the next job opens a new stage */
+		if (r.getContext().isContextLost()) {
+			a.dispose();
+			stage.last?.dispose();
+			r.dispose();
+			stage = null;
+			return null;
+		}
 		/* the figure before this one goes only now: its programs were used again */
 		stage.last?.dispose();
 		stage.last = a;

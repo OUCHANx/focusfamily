@@ -324,11 +324,11 @@ const CAME_WITH = {
 	bottom_skirt: "#f1e4cc",
 	bottom_skirt_stripe: "#d98aa0",
 	bottom_pajama: "#2e3a6b",
-	bottom_cargo: "#5a4a3a #c9b48a",
+	bottom_cargo: "#5a4a3a",
 	bottom_overall: "#d9a440",
 	shoes_basic: "#79523d #3a2a22",
-	shoes_boots: "#79523d #e9e2d0",
-	shoes_sneakers: "#8a5a3a #f4efe6",
+	shoes_boots: "#79523d",
+	shoes_sneakers: "#f4efe6",
 	shoes_slippers: "#e8d3b4",
 	top_sweater: "#82945e",
 	top_cardigan: "#6d7d50",
@@ -355,6 +355,10 @@ const CAME_WITH = {
 	faceAccessory_starpin: "#e7b84a",
 	faceAccessory_earrings: "#e7b84a"
 };
+/* these could be chosen in the old closet, and three ready looks brought them: they get their new colour only while such a look is worn */
+const LOOK_BROUGHT = {bottom_cargo: "#c9b48a", shoes_boots: "#e9e2d0", shoes_sneakers: "#8a5a3a"};
+/* until December 2026 these four were always drawn in their own colour: a saved one belongs to the hat worn before */
+const OWN_COLOUR = /^headwear_(beret|knit|straw|crown)$/;
 /* any saved shape (v1, v2, missing) -> a complete v2 avatar */
 export function normalize(raw, legacyColor) {
 	if (raw && raw.v === AVATAR_V) {
@@ -362,8 +366,15 @@ export function normalize(raw, legacyColor) {
 		for (const s of SLOTS) {
 			const x = a[s];
 			if (!x) continue;
-			if (!byId(x.id)) a[s] = clone(DEFAULTS[s]); /* unknown or removed item */
-			else if (typeof x.color === "string" && CAME_WITH[x.id]?.includes(x.color.toLowerCase())) x.color = PRESETS[a.preset]?.[s]?.id === x.id ? PRESETS[a.preset][s].color : null;
+			const it = byId(x.id),
+				c = typeof x.color === "string" ? x.color.toLowerCase() : "",
+				came = c && CAME_WITH[x.id]?.includes(c),
+				look = PRESETS[a.preset]?.[s];
+			if (!it) a[s] = clone(DEFAULTS[s]); /* unknown or removed item */
+			else if (look?.id === x.id) {
+				/* it came with the ready look that is worn */
+				if (came || (c && (LOOK_BROUGHT[x.id] === c || OWN_COLOUR.test(x.id)))) x.color = look.color;
+			} else if (came || (c && OWN_COLOUR.test(x.id) && !it.palette.some(q => q.toLowerCase() === c))) x.color = null;
 		}
 		for (const s of ["hair", "top", "bottom", "shoes"]) a[s] ||= clone(DEFAULTS[s]);
 		return a;

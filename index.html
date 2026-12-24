@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-D879NfwcLVBjK5uMOeMRaqpHIq8zhrkgjIUWMRF0QTM=' 'sha256-arMVlPzZsDFDqzOmCBe3RSEWOT74erEfhyXJxSQ05vc=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-xUYK7P4b3oTJHb0F7jknja461t+78qdrXWUz+IoHbNo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-D879NfwcLVBjK5uMOeMRaqpHIq8zhrkgjIUWMRF0QTM=' 'sha256-NFVaju1SAwjbVJYTJQlXqrhaOUP8czmz/toXdptODlY=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-N+h6/r3lKm3miPFyWoti8leAY97NUnF/gA+TqFTNiT8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -315,18 +315,18 @@ try {
 	"imports": {
 		"three": "./vendor/three-0.170.0/three.module.min.js",
 		"three/addons/": "./vendor/three-0.170.0/addons/",
-		"./js/avatar.js": "./js/avatar.js?v=0080d7",
+		"./js/avatar.js": "./js/avatar.js?v=46c99f",
 		"./js/chairs.js": "./js/chairs.js?v=cf9fd6",
 		"./js/chibi.js": "./js/chibi.js?v=629247",
 		"./js/colours.js": "./js/colours.js?v=e73ad9",
 		"./js/day.js": "./js/day.js?v=e5d63f",
-		"./js/faces.js": "./js/faces.js?v=11c28b",
+		"./js/faces.js": "./js/faces.js?v=2be2f8",
 		"./js/folk.js": "./js/folk.js?v=1bd5c4",
 		"./js/fx.js": "./js/fx.js?v=416501",
 		"./js/ground.js": "./js/ground.js?v=38a6be",
 		"./js/icons.js": "./js/icons.js?v=870a32",
 		"./js/journey.js": "./js/journey.js?v=589615",
-		"./js/letters.js": "./js/letters.js?v=211a6e",
+		"./js/letters.js": "./js/letters.js?v=1e5b9b",
 		"./js/log.js": "./js/log.js?v=e3334a",
 		"./js/meadow.js": "./js/meadow.js?v=119584",
 		"./js/nature.js": "./js/nature.js?v=398d48",
@@ -15579,18 +15579,18 @@ const esc = s =>
 	);
 /* the app's own files with a fingerprint of their content, written by tools/fmt.mjs (tools/files.mjs): a changed file gets a new address, an unchanged one is never loaded twice */
 const FILES = {
-	"js/avatar.js": "0080d7",
+	"js/avatar.js": "46c99f",
 	"js/chairs.js": "cf9fd6",
 	"js/chibi.js": "629247",
 	"js/colours.js": "e73ad9",
 	"js/day.js": "e5d63f",
-	"js/faces.js": "11c28b",
+	"js/faces.js": "2be2f8",
 	"js/folk.js": "1bd5c4",
 	"js/fx.js": "416501",
 	"js/ground.js": "38a6be",
 	"js/icons.js": "870a32",
 	"js/journey.js": "589615",
-	"js/letters.js": "211a6e",
+	"js/letters.js": "1e5b9b",
 	"js/log.js": "e3334a",
 	"js/meadow.js": "119584",
 	"js/nature.js": "398d48",
@@ -20104,7 +20104,7 @@ const Presence = {
 				changed();
 			}
 			if (first) {
-				Friends.ready ? Friends.refresh() : Friends.init();
+				Friends.ready ? Friends.refresh(true) : Friends.init();
 				News.get();
 			}
 		} catch (e) {
@@ -21342,7 +21342,12 @@ function openCard(k) {
 		c.querySelector(".x").onclick = closeCard;
 		c.querySelector("[data-inv]").onclick = () => {
 			closeCard();
-			$("b-friends").click();
+			Friends.tab = "fr";
+			if ($("friends").hidden) return $("b-friends").click();
+			/* the column of a PC stands open already: the invitation is shown in it */
+			Friends.render();
+			$("friends").scrollTop = 0;
+			$("friends").querySelector("[data-a=copy]")?.focus();
 		};
 		return;
 	}
@@ -23230,17 +23235,13 @@ const Friends = {
 			return;
 		}
 		if (p < 20e3) return;
-		const w = P.city && S.phase === "idle" ? store.get("inviter", null) : null,
-			el = $("friends");
-		if (
-			p > 300e3 ||
-			(p > 60e3 &&
-				!el.hidden &&
-				!el.contains(document.activeElement?.closest("input,select,textarea,details"))) ||
-			(w && Date.now() - w.at < 6e5)
-		)
-			this.refresh();
+		const w = P.city && S.phase === "idle" ? store.get("inviter", null) : null;
+		if (p > 300e3 || (p > 60e3 && !$("friends").hidden && !this.typing()) || (w && Date.now() - w.at < 6e5))
+			this.refresh(true);
 	},
+	/* somebody writes or chooses in the panel, or has a form open there */
+	typing: () =>
+		$("friends").contains(document.activeElement?.closest("input,select,textarea,details") || null),
 	async init() {
 		if (!Presence.online || this.ready || this.starting) return;
 		this.starting = true;
@@ -23322,9 +23323,10 @@ const Friends = {
 		const more = this.req != null && a.req > this.req;
 		this.req = a.req;
 		$("frDot").hidden = !a.req;
-		if (more) this.refresh();
+		if (more) this.refresh(true);
 	},
-	async refresh() {
+	/* quiet: nobody asked for it. Then a field in use is not drawn over (the text in it would be gone); the next refresh shows the news */
+	async refresh(quiet) {
 		if (!this.ready || !Presence.online || Lock.on) return;
 		this.at = performance.now();
 		if (Presence.old)
@@ -23342,8 +23344,8 @@ const Friends = {
 		}
 		$("frDot").hidden = !this.list.some(f => f.state === "received");
 		if (!$("friends").hidden) {
-			if (this.tab === "gr") Groups.refresh();
-			else this.render();
+			if (this.tab === "gr") Groups.refresh(quiet);
+			else if (!quiet || !this.typing()) this.render();
 		}
 		changed();
 		this.invited1();
@@ -23702,8 +23704,8 @@ const Friends = {
 		if (a === "tab") {
 			this.tab = b.dataset.t;
 			this.render();
-			if (this.tab === "gr") Groups.refresh();
-			else this.refresh();
+			if (this.tab === "gr") Groups.refresh(true);
+			else this.refresh(true);
 			$("friends").querySelector(`[data-t="${this.tab}"]`)?.focus();
 			return;
 		}
@@ -23831,10 +23833,10 @@ const Groups = {
 	rpc(n, a) {
 		return Friends.rpc(n, a);
 	},
-	paint() {
-		if (Friends.tab === "gr" && !$("friends").hidden) Friends.render();
+	paint(quiet) {
+		if (Friends.tab === "gr" && !$("friends").hidden && !(quiet && Friends.typing())) Friends.render();
 	},
-	async refresh() {
+	async refresh(quiet) {
 		try {
 			const {data} = await this.rpc("my_groups");
 			this.list = data || [];
@@ -23848,7 +23850,7 @@ const Groups = {
 				if (!data) this.view = 0;
 			} catch (e) {}
 		}
-		this.paint();
+		this.paint(quiet);
 	},
 	async open(id) {
 		this.view = id;
@@ -24338,7 +24340,7 @@ $("b-friends").onclick = () => {
 	if (el.hidden) {
 		Friends.render();
 		$("places").hidden = $("bcard").hidden = $("drawer").hidden = true;
-		Friends.refresh();
+		Friends.refresh(true);
 	}
 	el.hidden = !el.hidden;
 };
@@ -26701,6 +26703,14 @@ $("tabOther").addEventListener("click", e => {
 		return;
 	}
 	if (e.target.closest("[data-cc]")) {
+		/* what is only tried on goes back first: the event "close" comes later than openCC reads the figure */
+		if (tryBack) {
+			P.avatar = tryBack.a;
+			P.color = topCol(tryBack.a);
+			tryOn(null);
+			saveP();
+			rebuildSoon();
+		}
 		$("shop").close();
 		openCC(() => openStore("closet"));
 		return;
@@ -26789,9 +26799,12 @@ $("tabOther").addEventListener("click", e => {
 				back() {
 					MC.owned = MC.owned.filter(x => x !== it.part);
 					MC[s2.cur] += s2.price;
-					P.avatar = was.a;
-					P.color = was.c;
-					tryOn($("shop").open ? was.t : null);
+					/* the store is closed: nothing is tried on any more, the own clothes come back */
+					const open = $("shop").open,
+						own = (!open && was.t) || was;
+					P.avatar = own.a;
+					P.color = own.c;
+					tryOn(open ? was.t : null);
 					Quests.did("wear", -1);
 					rebuildSoon();
 				}
@@ -27299,8 +27312,11 @@ $("dayMore").onclick = () => setGoal(DAY.goalOf(P) + DAY.GOAL_STEP, true);
 /* カレンダー in その他: the month part of 記録 */
 function openCal() {
 	logM = logD = "";
-	logGo = "all";
-	if (curView === "log") logTab("all");
+	if (curView === "log") {
+		/* the address stays the same, so nobody else draws it */
+		logT = "all";
+		renderLog();
+	} else logGo = "all";
 	location.hash = "#log";
 	setTimeout(() => {
 		$("lgMonth").scrollIntoView({block: "start"});
@@ -29054,6 +29070,11 @@ const draw3D = () =>
 		Oops.line();
 		No3D.show("bug");
 	});
+/* a setting of the picture was changed: a scene that stands is built anew, one that is still being built is overtaken */
+const redraw3D = (how = "lowPower") => {
+	if (Map3D[how]) Map3D[how]();
+	else if (Map3D.destroy) draw3D();
+};
 async function build3D() {
 	const losses = GL3?.losses || 0;
 	if (GL3) GL3.redo = false;
@@ -32735,6 +32756,9 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		joy.addEventListener("pointerup", ju);
 		joy.addEventListener("pointercancel", ju);
 		Map3D.offWalk = () => {
+			/* nobody sits down in the next room because of a chair tapped in this one */
+			clearTimeout(W.sitT);
+			W.arrive = null;
 			removeEventListener("keydown", kd);
 			removeEventListener("keyup", ku);
 			removeEventListener("blur", bl);
@@ -35684,7 +35708,7 @@ void main(){
 	bin.push(() => clearInterval(autoT));
 	/* 設定 → 席からの見え方 */
 	Map3D.setCam = k => {
-		if (!CAMS.includes(k)) return;
+		if (dead || !CAMS.includes(k)) return;
 		cam = k;
 		glide = null;
 		good.key = "";
@@ -36144,7 +36168,8 @@ void main(){
 		b.innerHTML = ic(VIEW[k][0]) + `<b>${esc(t(VIEW[k][1]))}</b>`;
 	}
 	Map3D.setView = k => {
-		if (OUT) return;
+		/* until the next room stands, the button still belongs to the one before */
+		if (dead || OUT) return;
 		Map3D.wantEye = k === "seat";
 		if (k === "seat") return Map3D.setEye(true);
 		if (eyeOn) Map3D.setEye(false);
@@ -36316,6 +36341,8 @@ void main(){
 		Ch1.offer();
 		Hint.show();
 	}, 60);
+	/* chosen in the settings while this room was being built */
+	if (!OUT && store.get("cam", "auto") !== cam) Map3D.setCam(store.get("cam", "auto"));
 	if (!OUT && P.seat >= 0 && Map3D.wantEye !== false) Map3D.setEye(true);
 	/* ---------- My City: a little island you decorate with what you earned ---------- */
 	function myCity() {
@@ -46217,19 +46244,20 @@ $("quality").onchange = e => {
 	store.set("slow3d", 0);
 	Quality.fresh(true);
 	saveP();
-	Map3D.lowPower?.();
+	redraw3D();
 };
 $("season").onchange = e => {
 	P.season = e.target.checked;
 	saveP();
-	if (P.city) Map3D.lowPower?.();
+	if (P.city) redraw3D();
 };
 $("look").onchange = e => {
 	P.look = e.target.value;
 	saveP();
 	/* レトロ comes with pixel letters, unless the student chose others */
 	Letters.set(P);
-	Map3D.look?.();
+	lettersName().catch(() => {});
+	redraw3D("look");
 };
 /* 文字のきせかえ (js/letters.js). part "fig": the figures of the clock, otherwise the letters */
 Object.assign(I18N.ja, {

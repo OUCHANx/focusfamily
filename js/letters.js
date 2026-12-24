@@ -72,7 +72,10 @@ ${["sakura", "mint", "lavender", "lemon", "sora"].map(k => `#letters .lt-ink[dat
 @media(max-width:359.98px),(max-height:719.98px){#letters .lt-txt p{display:none}#letters .lt-clk{min-height:72px}}
 @media(max-height:499.98px){#letters[open]{display:block;overflow-y:auto}#letters .lt-roll{overflow:visible}}
 `;
-let box, app, tab, at = 0;
+let box, app, tab;
+/* for each key: the number of the last tap, and what stood there before the taps whose letters are still on their way */
+const at = {},
+	held = {};
 /* whose sample stands on the tile: a look with kana of its own has its own, the others may borrow */
 const tryOf = ([key, name, say, t, s, kana]) => (kana ? [key, name, say, key, key] : [key, name, say, t, s]);
 /* the samples of the tiles: a few signs of each look (3 kB), only asked for when the sheet is opened */
@@ -116,8 +119,8 @@ const up = () => (box.querySelector(".lt-roll").scrollTop = box.scrollTop = 0),
 /* put on at once. Without a connection letters that are not on this device cannot come: then everything stays as it was, and the student is told */
 async function put(k, v) {
 	const {P, saveP, Letters} = app,
-		was = P[k],
-		n = ++at;
+		was = k in held ? held[k] : (held[k] = P[k]),
+		n = (at[k] = (at[k] || 0) + 1);
 	if (v === null || (v === "" && k !== "let" && k !== "fig")) delete P[k];
 	else P[k] = v;
 	Letters.set(P);
@@ -125,10 +128,11 @@ async function put(k, v) {
 	draw();
 	if (keep) box.querySelector(`[data-${k}="${v}"]`)?.focus({preventScroll: true});
 	const now = Letters.now(P),
-		wait = setTimeout(() => n === at && say("文字を読みこんでいます…"), 400),
+		wait = setTimeout(() => n === at[k] && say("文字を読みこんでいます…"), 400),
 		ok = await Letters.here(P, k);
 	clearTimeout(wait);
-	if (n !== at) return;
+	if (n !== at[k]) return;
+	delete held[k];
 	if (!ok) {
 		if (was == null) delete P[k];
 		else P[k] = was;
@@ -165,8 +169,11 @@ export function open(x, first = "let") {
 				return up();
 			}
 			if (b.classList.contains("lt-back")) {
-				at++;
-				for (const k of KEYS[tab]) delete app.P[k];
+				for (const k of KEYS[tab]) {
+					at[k] = (at[k] || 0) + 1;
+					delete held[k];
+					delete app.P[k];
+				}
 				app.Letters.set(app.P);
 				app.saveP();
 				app.after?.();

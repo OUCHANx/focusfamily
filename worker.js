@@ -6,6 +6,7 @@
    pages beside it   (privacy/, rules/ …) come from the network. Without a connection only help/ opens (somebody may need it just then), the others get a short answer
    A missing picture or script is never answered with the page. The page sends {keep, files} once the town stands (keepFiles in index.html):
    only then the core below and the files of this visit are stored, and files of older versions are thrown away.
+   The page is kept only together with its scripts: a new page without them could not start without a connection.
    The first versions of the app had their worker in sw.js. That file MUST stay byte for byte as it is: a changed sw.js would be fetched by itself in the middle of
    a visit, and Chrome then waits for minutes at the next reload if the old worker was still handing out a file. So the page changes over to this file once
    everything is loaded (keepFiles). An older worker is never pushed aside (no skipWaiting): this one takes over when the last tab is closed. Until then it already
@@ -28,6 +29,13 @@ const put = async (key, r) => {
     if (key === full(PAGE) || key === full(HELP)) {
       const x = await r.text();
       if (!x.toLowerCase().includes("focusfamily")) return;
+      /* a slow line shows the old page while the new one still comes: its scripts are fetched here. When one of them does not come, the old page stays kept */
+      if (key === full(PAGE)) await Promise.all([...x.matchAll(/"\.\/(js\/[^"]+\?v=\w+)"/g)].map(async ([, f]) => {
+        if (await has(full(f))) return;
+        const q = await fetch(full(f));
+        if (q.status !== 200 || q.redirected) throw 0;
+        await (await caches.open(CACHE)).put(full(f), q);
+      }));
       r = new Response(x, {headers: {"content-type": "text/html; charset=utf-8"}});
     }
     await (await caches.open(CACHE)).put(key, r);
@@ -52,8 +60,9 @@ async function keep({keep, files, waits, page}) {
   /* the help page is asked for anew each time the worker starts: its telephone numbers must not grow old */
   if (!helped) await put(full(HELP), await fetch(HELP, {cache: "no-cache"}).then(r => { helped = r.ok; return r }, () => new Response("")));
   if (!Array.isArray(files) || !files.length) return;
-  const now = new Set([...core, ...files.map(full)]);
-  for (const q of await c.keys()) if (fixed(new URL(q.url)) && !now.has(q.url)) await c.delete(q);
+  /* the page that asks can be an older one than the page that is kept: what the kept one names stays */
+  const now = new Set([...core, ...files.map(full)]), p = await (await c.match(full(PAGE)))?.text() || "";
+  for (const q of await c.keys()) if (fixed(new URL(q.url)) && !now.has(q.url) && !p.includes(q.url.slice(HOME.length))) await c.delete(q);
 }
 
 /* the page; invitations and other endings of the address all share one copy. A page that a filter put in its place is not kept.
@@ -99,4 +108,12 @@ self.addEventListener("fetch", e => {
   const at = u.href.split(/[?#]/)[0];
   if (at === HOME || at === full(PAGE)) return e.respondWith(open(e));
   if (/\/(index\.html)?$/.test(at)) e.respondWith(beside(e, u));
+});
+/* Android tells only this file about a tap on a notification: the open app comes to the front, or it opens */
+self.addEventListener("notificationclick", e => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({type: "window", includeUncontrolled: true}).then(l => {
+    const w = l.find(c => [HOME, full(PAGE)].includes(c.url.split(/[?#]/)[0]));
+    return w ? w.focus() : self.clients.openWindow(full(PAGE));
+  }));
 });

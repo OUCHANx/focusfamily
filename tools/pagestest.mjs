@@ -487,7 +487,14 @@ await part("i", async () => {
 	await v.until(() => navigator.serviceWorker.controller && document.querySelector(".helpers")?.getClientRects().length, null, 90000, "service worker");
 	await v.p.reload();
 	await v.until(() => document.querySelector(".helpers")?.getClientRects().length && document.querySelector('.helpers a[href="help/"]'), null, 60000, "settings");
-	await wait(3000);
+	/* help/ is kept last, after all other files: on a busy machine that takes longer than the app needs to open */
+	const kept = () =>
+		v.p.evaluate(async () => {
+			for (const n of await caches.keys()) if ((await (await caches.open(n)).keys()).some(q => q.url.includes("/help/"))) return true;
+			return false;
+		});
+	for (let i = 0; i < 60 && !(await kept()); i++) await wait(500);
+	await wait(1000);
 	await v.ctx.setOffline(true);
 	await v.p.evaluate(() => {
 		document.querySelector(".helpers").open = true;

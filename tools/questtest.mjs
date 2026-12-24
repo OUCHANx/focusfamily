@@ -126,7 +126,11 @@ async function app(data, w = 390, h = 844) {
 	});
 	v.js = f => v.p.evaluate(c => window.__in(c), `(${f})()`);
 	v.get = k => v.p.evaluate(x => JSON.parse(localStorage.getItem(x) || "null"), PRE + k);
-	v.shot = n => v.p.screenshot({path: path.join(OUT, n + ".png")});
+	/* a picture may take seconds here: the message with a button waits for it, as under a finger */
+	v.shot = async n => {
+		await v.js("()=>{Toast.hold=!!Toast.act}");
+		return v.p.screenshot({path: path.join(OUT, n + ".png")});
+	};
 	v.has = s => v.p.evaluate(x => [...document.querySelectorAll(x)].some(e => e.getClientRects().length), s);
 	v.open = async () => {
 		/* the same address again would only move within the page: a true new start */

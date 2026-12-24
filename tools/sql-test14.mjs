@@ -1,6 +1,6 @@
 /* The checks of supabase/schema14.sql (operator tools, numbers without names, news, cheers, week board, promises), each in a database of its own.
    Runs as `node sql-test.mjs 14` (and with the others when sql-test.mjs runs without a word). Every number is counted by hand in the comment beside it. */
-import {PGlite} from '@electric-sql/pglite';import {schemaFiles,sqlOf,boot} from './sql-env.mjs';import {allSql,updateSql} from './allsql.mjs';
+import {PGlite} from '@electric-sql/pglite';import {schemaFiles,sqlOf,boot} from './sql-env.mjs';import {LIVE,allSql,updateSql} from './allsql.mjs';
 let fail=0;const ok=(name,got,want)=>{const p=JSON.stringify(got)===JSON.stringify(want);if(!p)fail++;console.log(`${p?'ok  ':'FAIL'} ${name}${p?'':` → got ${JSON.stringify(got)} want ${JSON.stringify(want)}`}`)};
 const S14=sqlOf('schema14.sql'),PASS='みどりの机と朝の電車そして雲',IP=x=>JSON.stringify({'cf-connecting-ip':x});
 process.on('uncaughtException',e=>{console.log('FAIL stopped:',e.message,'|',e.where||'',(e.stack||'').match(/sql-test14\.mjs:\d+/g)?.join(' '));process.exit(1)});
@@ -48,15 +48,16 @@ for(const files of['13','13-12b']){const W=await world(files),{d,val,no}=W,T=fil
     union all select 'p'||tablename||policyname,coalesce(qual,'') from pg_policies union all select 'i'||indexname,indexdef from pg_indexes where schemaname='public' union all select 't'||tgrelid::regclass||tgname,pg_get_triggerdef(oid) from pg_trigger where not tgisinternal union all select 'r'||relname,coalesce(relacl::text,'')||relrowsecurity from pg_class where relnamespace='public'::regnamespace and relkind in ('r','S') order by 1`)).rows);
   const x=new PGlite(),y=new PGlite();await boot(x);await boot(y);for(const f of schemaFiles())await x.exec(sqlOf(f));const last=(await y.exec(all)).at(-1).rows[0];ok('all.sql on an empty database gives the same as file after file',[await shape(x)===await shape(y),last['結果'].slice(0,22)],[true,'できました。これで終わりです（all.sql']);
   ok('…and it stops on a database that is in use',await y.exec(all).then(()=>'ran',e=>e.message.slice(0,18)),'このデータベースはもう使っています。');
-  /* one file for the database in use: whatever of it has been run before, the end is the same; it works as one transaction; what is stored stays */
+  /* one file for the database in use (it stands at LIVE): the end is the same as file after file; it works as one transaction; what is stored stays */
   const upd=sqlOf('update.sql');ok('update.sql is up to date (else: node tools/allsql.mjs)',upd===updateSql(),true);const goal=await shape(x),A='00000000-0000-0000-0000-00000000000a',say=(d,sql)=>d.exec(sql).then(r=>r.at(-1).rows[0]?.['結果']??'ran',e=>e.message);
-  for(const[name,files]of[['after schema11.sql',schemaFiles('11')],['after schema12.sql',schemaFiles('12')],['after schema12b.sql',schemaFiles('12b')]]){const d=new PGlite();await boot(d);for(const f of files)await d.exec(sqlOf(f));
+  const due=schemaFiles().length>schemaFiles(LIVE).length;   /* is there a file that the database in use does not have yet? */
+  {const d=new PGlite();await boot(d);for(const f of schemaFiles(LIVE))await d.exec(sqlOf(f));
     await d.exec(`insert into auth.users values ('${A}');select set_config('test.uid','${A}',false);set role authenticated;select my_profile('はる','#112233','JP');reset role`);const pass=async()=>(await d.query('select pass_hash from admin_config')).rows[0].pass_hash,before=await pass();
-    ok(`update.sql ${name}: the same as file after file, also inside one transaction`,[(await say(d,'begin;'+upd+'commit;select 1')),await shape(d)===goal],['ran',true]);
+    ok(`update.sql after schema${LIVE}.sql: the same as file after file, also inside one transaction`,[(await say(d,'begin;'+upd+'commit;select 1')),await shape(d)===goal],['ran',true]);
     ok('…the student and the password of the operator are still there',[(await d.query(`select name from profiles where user_id='${A}'`)).rows[0]?.name,await pass()===before],['はる',true]);
-    ok('…a second time it says that nothing is to do',await say(d,upd),'もう新しくなっています。何もしなくて大丈夫です（何も変わっていません）');await d.close()}
-  for(const[name,list,want]of[['before schema11.sql',schemaFiles('10'),'先に schema11.sql を実行してください（何も変わっていません）'],['after schema13.sql',schemaFiles('13'),'schema13.sql まで終わっています。あとは schema14.sql だけを実行してください（何も変わっていません）']]){const d=new PGlite();await boot(d);for(const f of list)await d.exec(sqlOf(f));const s0=await shape(d);
-    ok(`update.sql ${name} says what to do and changes nothing`,[await say(d,upd),await shape(d)===s0],[want,true]);await d.close()}
+    ok('…a second time it says that nothing is to do',[await say(d,upd),await shape(d)===goal],[due?'もう新しくなっています。何もしなくて大丈夫です（何も変わっていません）':`いまは、することがありません。データベースは新しいままです（schema${LIVE}.sql まで）`,true]);await d.close()}
+  if(due){const d=new PGlite();await boot(d);for(const f of schemaFiles('13'))await d.exec(sqlOf(f));const s0=await shape(d);
+    ok('update.sql on an older database says what to do and changes nothing',[await say(d,upd),await shape(d)===s0],[`先に schema${LIVE}.sql を実行してください（何も変わっていません）`,true]);await d.close()}
   await x.close();await y.close()}
 
 /* ---------- the password of the operator ---------- */

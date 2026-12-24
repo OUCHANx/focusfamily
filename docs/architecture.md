@@ -64,10 +64,10 @@ Search for the landmark; line numbers move every day. In this order from top to 
 | `/* ---------- the 3D files` | loading, unpacking and falling back when a file is missing |
 | `const No3D = {` | the card in place of the picture: no connection, no 3D on this device |
 | `/* ================= 3D library` | `Quality`, when to draw, one WebGL renderer, then `build3D()` with the town, the rooms and My Home: the largest part of the file |
-| `/* ================= records view` | きろく: `renderLog`, `renderMonth`, `drawHist`, `RecSheet` (the sheet of one record); `Rec` (next to the records) changes them |
+| `/* ================= records view` | 記録: `renderLog`, `renderMonth`, `drawHist`, `RecSheet` (the sheet of one record); `Rec` (next to the records) changes them |
 | `/* ================= the plan, the exam day` | `PlanSheet`, `ExamDay` (the card in the morning and on the day after), `ScoreSheet`, `renderScores`; `Plan` and `scores` (next to the records) feed `js/plan.js` |
 | `/* ================= exam view` | 受験・テスト: exams, plan, 本番モード |
-| `/* ================= settings` | せってい, backup, usage switch, `PAGES` (links to the pages outside), the kind card (`openCare`) |
+| `/* ================= settings` | 設定, backup, usage switch, `PAGES` (links to the pages outside), the kind card (`openCare`) |
 | `const Ver = {` | the line that a new version is there |
 | `const Install = {` | putting the app on the home screen; `keepFiles()` tells the offline worker what to keep |
 | `const Backup = {` | copy, file, putting back, undo |

@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-94m56umjlthwyVBSYDfzleiOnMmVGOrn5C7bMo55iV8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-nLtkUiR1JgfdVtXoQJtcrCrTzpeBxR1HPN/h0ksEWRY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Focusfamily 運営</title>
@@ -557,10 +557,10 @@ td small{
   </div>
   <section id="p-today" role="tabpanel" aria-labelledby="t-today"></section>
   <section id="p-reps" role="tabpanel" aria-labelledby="t-reps" hidden>
-   <div class="chips" id="repTabs"><button type="button" data-r="open">まだ見ていない</button><button type="button" data-r="done">見終わった</button><button type="button" data-r="log">対応の記録</button><button type="button" data-r="find">人をさがす</button></div>
+   <div class="chips" id="repTabs"><button type="button" data-r="open">まだ見ていない</button><button type="button" data-r="done">見終わった</button><button type="button" data-r="log">対応の記録</button><button type="button" data-r="find">人を探す</button></div>
    <div id="findBox" class="card" hidden>
-    <form id="ff"><label class="f" for="fh" style="margin-top:0">ユーザー名（@からはじまる名前）</label><div class="row"><input id="fh" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="20" style="flex:1 1 180px;width:auto"><button class="main">さがす</button></div></form>
-    <p class="note">さがしたことは「対応の記録」に残ります。通報や相談があったときだけ使ってください。</p>
+    <form id="ff"><label class="f" for="fh" style="margin-top:0">ユーザー名（@からはじまる名前）</label><div class="row"><input id="fh" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="20" style="flex:1 1 180px;width:auto"><button class="main">探す</button></div></form>
+    <p class="note">探したことは「対応の記録」に残ります。通報や相談があったときだけ使ってください。</p>
    </div>
    <div id="reps" aria-live="polite"></div>
    <details><summary>記録に残すあなたの名前</summary><label class="f" for="by">2人以上で見るときに、だれが対応したか分かります（12文字まで）</label><input id="by" maxlength="12" autocomplete="off"></details>
@@ -723,7 +723,7 @@ The pass phrase is sent once and gives a pass for 12 hours ("tok:…"), which st
 			o.push(
 				"古いファイルが、あとからもう一度実行されています。schema11.sql → schema13.sql → schema14.sql の順に、もう一度実行してください。"
 			);
-		if (x?.err) o.push("データベースのかたづけが、とちゅうで止まりました。作る人に知らせてください。");
+		if (x?.err) o.push("データベースの片づけが、とちゅうで止まりました。作る人に知らせてください。");
 		if (o.length && level < NEEDS && !$("out").hidden)
 			o.push("それまでは、チャットの通報と感想だけを見られます。");
 		$("db").hidden = !o.length;
@@ -759,7 +759,7 @@ The pass phrase is sent once and gives a pass for 12 hours ("tok:…"), which st
 						s.no_pass
 							? "合言葉がまだ決まっていません。schema11.sql のはじめに書いてある方法で決めてください。"
 							: s.wait > 3
-								? `まちがいが続いたので、あと${minutes(s.wait)}待ってください。`
+								? `間違いが続いたので、あと${minutes(s.wait)}待ってください。`
 								: s.retry
 									? "いまは確かめられませんでした。少し待ってから、もう一度「開く」を押してください。"
 									: "合言葉がちがいます。"
@@ -793,7 +793,7 @@ The pass phrase is sent once and gives a pass for 12 hours ("tok:…"), which st
 		asset_fail: "ファイルを読み込めなかった人",
 		online_fail: "サーバーにつながらなかった人",
 		save_fail: "この端末に保存できなかった人",
-		err: "プログラムのまちがいがあった人"
+		err: "プログラムの間違いがあった人"
 	};
 	/* reports about people and groups on a database that has schema13.sql only: they can be counted, not shown */
 	let others = 0;
@@ -836,7 +836,7 @@ ${wait ? `<div class="row">${n ? `<button type="button" class="main" data-tab="r
 <div class="card"><h2>アプリの調子</h2>${fails.length ? `<ul class="list">${fails.map(([k, x]) => `<li>${x} <b>${d.fails[k][1]}人</b></li>`).join("")}</ul><p class="note">今日の数です。人数がいつもよりずっと多いときは、作る人に知らせてください。</p>` : "<p>今日は、うまく動かなかった知らせはありません。</p>"}</div>`
 				: "") +
 			(d?.wrong > 4
-				? `<div class="card"><p>この24時間に、合言葉のまちがいが${d.wrong}回ありました。あなたではないときは、合言葉を新しくしてください（schema11.sql のはじめに方法があります）。</p></div>`
+				? `<div class="card"><p>この24時間に、合言葉の間違いが${d.wrong}回ありました。あなたではないときは、合言葉を新しくしてください（schema11.sql のはじめに方法があります）。</p></div>`
 				: "") +
 			(stats?.short
 				? `<div class="card"><p>合言葉が15文字より短いので、だれかに当てられることがあります。schema11.sql のはじめにある方法で、15文字以上に決め直してください。</p></div>`
@@ -947,7 +947,7 @@ ${wait ? `<div class="row">${n ? `<button type="button" class="main" data-tab="r
 			handle: "ユーザー名を変えた",
 			delete: "グループを消した",
 			note: "メモを書いた",
-			look: "さがして見た",
+			look: "探して見た",
 			clear: "名前と夢を空にした"
 		};
 	const said = (kind, body) =>
@@ -998,11 +998,11 @@ ${w?.next_at ? `<p class="note">この人は、停止したばかりです。次
 			(n && STEP[n] ? `停止は${STEP[n]}です。` : "7日間の停止です。") +
 			"そのあいだ、チャット・友だち申請・あかり・グループ作りができなくなります。",
 		hideP: () =>
-			"この人の名前と夢と科目名を空にします。同じ名前は、もう一度書いても使えません。もとにはもどせません。",
-		handle: () => "ユーザー名を、意味のない文字に変えます。もとにはもどせません。",
-		delete: () => "グループを消します。入っている人も、約束も消えます。もとにはもどせません。",
+			"この人の名前と夢と科目名を空にします。同じ名前は、もう一度書いても使えません。もとには戻せません。",
+		handle: () => "ユーザー名を、意味のない文字に変えます。もとには戻せません。",
+		delete: () => "グループを消します。入っている人も、約束も消えます。もとには戻せません。",
 		note: () => "メモを残します。通報は「まだ見ていない」のままです。",
-		unban: () => "停止をやめて、1つ前の段階にもどします。"
+		unban: () => "停止をやめて、1つ前の段階に戻します。"
 	};
 	let mode = "open",
 		items = [],
@@ -1130,7 +1130,7 @@ ${tools(x.kind, x)}</article>`;
 				act === "hide" ? (kind === "person" || kind === "user" ? ASK.hideP() : "") : ASK[act]?.(next) || "";
 			const d = document.createElement("div");
 			d.className = "ask";
-			d.innerHTML = `${q ? `<p>${q}</p>` : ""}${full() ? `<label class="f">メモ${act === "note" ? "" : "（なくてもだいじょうぶです）"}<input maxlength="300" autocomplete="off"></label>` : ""}<div class="row" style="margin-top:var(--space-3)"><button type="button" class="${act === "ban" || act === "delete" ? "stop" : ""}" data-yes="${act}">${esc(act === "note" ? "残す" : b.textContent)}</button><button type="button" data-no>やめる</button></div>`;
+			d.innerHTML = `${q ? `<p>${q}</p>` : ""}${full() ? `<label class="f">メモ${act === "note" ? "" : "（なくても大丈夫です）"}<input maxlength="300" autocomplete="off"></label>` : ""}<div class="row" style="margin-top:var(--space-3)"><button type="button" class="${act === "ban" || act === "delete" ? "stop" : ""}" data-yes="${act}">${esc(act === "note" ? "残す" : b.textContent)}</button><button type="button" data-no>やめる</button></div>`;
 			row.hidden = true;
 			row.after(d);
 			return (d.querySelector("input") || d.querySelector("button")).focus();
@@ -1191,7 +1191,7 @@ ${tools(x.kind, x)}</article>`;
 		if (!d) return (el.innerHTML = FAILED);
 		vList = [...vList, ...d.list];
 		el.innerHTML = `${full() ? `<div class="chips"><button type="button" data-v="1" aria-pressed="${vNew}">まだ見ていない</button><button type="button" data-v="" aria-pressed="${!vNew}">全部</button></div>` : ""}
-${vList.map(f => `<article class="card" data-id="${f.id ?? ""}"><p>${FKIND[f.kind] ? `<span class="tag">${FKIND[f.kind]}</span>` : ""}<span class="note">${when(f.at)}${DEV[f.device] ? "・" + DEV[f.device] : ""}${f.tester ? "・参加番号 " + esc(f.tester) : ""}${TRIG[f.trigger] ? "・" + TRIG[f.trigger] : ""}</span></p>${f.body ? `<blockquote>${esc(f.body)}</blockquote>` : ""}${f.rating || f.recommend != null ? `<p>${f.rating ? `星 ${f.rating}/5` : ""}${f.recommend != null ? `${f.rating ? "・" : ""}友だちにすすめたい ${f.recommend}/10` : ""}</p>` : ""}${full() ? `<div class="row">${f.seen ? `<button type="button" data-f="open">まだ見ていないにもどす</button>` : `<button type="button" data-f="seen">見た</button>`}<button type="button" class="link" data-f="ask">消す</button></div>` : ""}</article>`).join("") || `<div class="card"><p>${vNew && full() ? "まだ見ていない感想はありません。" : "まだ感想はありません。"}</p></div>`}
+${vList.map(f => `<article class="card" data-id="${f.id ?? ""}"><p>${FKIND[f.kind] ? `<span class="tag">${FKIND[f.kind]}</span>` : ""}<span class="note">${when(f.at)}${DEV[f.device] ? "・" + DEV[f.device] : ""}${f.tester ? "・参加番号 " + esc(f.tester) : ""}${TRIG[f.trigger] ? "・" + TRIG[f.trigger] : ""}</span></p>${f.body ? `<blockquote>${esc(f.body)}</blockquote>` : ""}${f.rating || f.recommend != null ? `<p>${f.rating ? `星 ${f.rating}/5` : ""}${f.recommend != null ? `${f.rating ? "・" : ""}友だちにすすめたい ${f.recommend}/10` : ""}</p>` : ""}${full() ? `<div class="row">${f.seen ? `<button type="button" data-f="open">まだ見ていないに戻す</button>` : `<button type="button" data-f="seen">見た</button>`}<button type="button" class="link" data-f="ask">消す</button></div>` : ""}</article>`).join("") || `<div class="card"><p>${vNew && full() ? "まだ見ていない感想はありません。" : "まだ感想はありません。"}</p></div>`}
 ${full() && d.list.length === 50 ? `<button type="button" data-vmore>もっと見る</button>` : ""}<p class="note">感想は12か月で消えます。名前や学校、連絡先が書いてあったら「消す」を押してください。</p>`;
 	}
 	$("p-voice").addEventListener("click", async e => {
@@ -1206,7 +1206,7 @@ ${full() && d.list.length === 50 ? `<button type="button" data-vmore>もっと�
 			art = b.closest("article");
 		if (!a) return;
 		if (a === "ask") {
-			b.parentNode.innerHTML = `<span>もとにはもどせません。</span><button type="button" class="stop" data-f="delete">消す</button><button type="button" data-f="no">やめる</button>`;
+			b.parentNode.innerHTML = `<span>もとには戻せません。</span><button type="button" class="stop" data-f="delete">消す</button><button type="button" data-f="no">やめる</button>`;
 			return art.querySelector("[data-f=no]").focus();
 		}
 		if (a === "no") return drawVoice();
@@ -1377,7 +1377,7 @@ ${
 						)}`
 					: none
 			}</div>
-<div class="card"><h2>どこでやめているか</h2>${F[0] ? `<p class="note">はじめの1週間に、そこまで進んだ人です。使い方の数字を送っている人だけの数です。「最後までできた」は、決めた時間が終わるまでか、25分以上つづけた人です。${worst >= 0 ? `いちばん多くやめているのは「${STEPS[worst]}」のあとです（${lost[worst]}人）。` : ""}</p><ol class="steps">${F.map((v, i) => `<li><span>${STEPS[i]}</span><b>${v}人・${pct(v, F[0])}%</b><i style="--w:${pct(v, F[0])}%"></i></li>`).join("")}</ol>` : none}</div>
+<div class="card"><h2>どこでやめているか</h2>${F[0] ? `<p class="note">はじめの1週間に、そこまで進んだ人です。使い方の数字を送っている人だけの数です。「最後までできた」は、決めた時間が終わるまでか、25分以上続けた人です。${worst >= 0 ? `いちばん多くやめているのは「${STEPS[worst]}」のあとです（${lost[worst]}人）。` : ""}</p><ol class="steps">${F.map((v, i) => `<li><span>${STEPS[i]}</span><b>${v}人・${pct(v, F[0])}%</b><i style="--w:${pct(v, F[0])}%"></i></li>`).join("")}</ol>` : none}</div>
 <div class="card"><h2>どこから来たか</h2>${
 				Object.keys(src).length
 					? table(
@@ -1415,7 +1415,7 @@ ${
 					: none
 			}
 ${q ? `<p>絵のきれいさ：「きれい」${pct(Q.high || 0, q)}%、「かるい」${pct(Q.low || 0, q)}%</p>` : ""}${bad.length ? `<h3>うまく動かなかった人（${span}日のあいだ、のべ）</h3><ul class="list">${bad.map(([k, v]) => `<li>${k} <b>${v}人</b></li>`).join("")}</ul>` : ""}
-${d.errs.length ? `<p>プログラムのまちがいが、14日で${d.errs.length}種類、${add(d.errs, x => x.n)}回ありました。</p><button type="button" data-copy="${esc(d.errs.map(x => [x.n + "回", x.users + "人", x.last, x.v, x.f + ":" + x.l, x.m].join(" / ")).join("\n"))}">作る人に知らせる文をコピー</button>` : ""}</div>
+${d.errs.length ? `<p>プログラムの間違いが、14日で${d.errs.length}種類、${add(d.errs, x => x.n)}回ありました。</p><button type="button" data-copy="${esc(d.errs.map(x => [x.n + "回", x.users + "人", x.last, x.v, x.f + ":" + x.l, x.m].join(" / ")).join("\n"))}">作る人に知らせる文をコピー</button>` : ""}</div>
 <div class="card"><h2>使われているところ</h2>${E.length ? table(["したこと", "回数"], E) : none}${st[0] || rec[0] ? `<h3>感想の点</h3><p>${st[0] ? `星は平均${(st[1] / st[0]).toFixed(1)}（${st[0]}人）` : ""}${st[0] && rec[0] ? "、" : ""}${rec[0] ? `友だちにすすめたいは平均${(rec[1] / rec[0]).toFixed(1)}（10点まで、${rec[0]}人）` : ""}です。</p>` : ""}</div>
 ${testers()}`;
 	}
@@ -1472,7 +1472,7 @@ ${news.map(x => `<article class="card" data-id="${x.id}"><p><span class="note">$
 		if (!$("p-news").children.length) $("p-news").innerHTML = WAIT;
 		const d = await rpc("admin_news", a || {});
 		if (!d?.news) {
-			a ? say("できませんでした。文と日付をたしかめてください。") : ($("p-news").innerHTML = FAILED);
+			a ? say("できませんでした。文と日付を確かめてください。") : ($("p-news").innerHTML = FAILED);
 			return false;
 		}
 		news = d.news;
@@ -1503,7 +1503,7 @@ ${news.map(x => `<article class="card" data-id="${x.id}"><p><span class="note">$
 			a = b?.dataset.n;
 		if (!b) return;
 		if (a === "ask") {
-			b.parentNode.innerHTML = `<span>もとにはもどせません。</span><button type="button" class="stop" data-n="delete">消す</button><button type="button" data-n="cancel">やめる</button>`;
+			b.parentNode.innerHTML = `<span>もとには戻せません。</span><button type="button" class="stop" data-n="delete">消す</button><button type="button" data-n="cancel">やめる</button>`;
 		} else if (a === "delete") {
 			if (await drawNews({p_act: "delete", p_id: id})) {
 				say("消しました。");

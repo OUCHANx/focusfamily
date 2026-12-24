@@ -1,7 +1,7 @@
-/* The records: to-do and timer, the one tap after a session, records typed in, corrections, and the page きろく. One line per check; exits 1 when one fails.
+/* The records: to-do and timer, the one tap after a session, records typed in, corrections, and the page 記録. One line per check; exits 1 when one fails.
    node tools/logtest.mjs [outdir]      (CHROME=/path/to/chrome; ONLY=a,b to run some parts; ROOT=/other/checkout)
    a  the rules alone (js/log.js, js/day.js, no browser): joining two tabs, sums beside the time before, shares, hours, what is paid with typed records
-   b  a tap on a to-do takes it for the next session with subject and length; the minutes of a finished one stay in きろく
+   b  a tap on a to-do takes it for the next session with subject and length; the minutes of a finished one stay in 記録
    c  the card asks how it went (never on the first card) and offers to tick the to-do; what was hard comes the next day as ten minutes
    d  a record typed in: in the sums and the goal, never in あかり, places, looks, quests, never sent
    e  correcting, deleting, 5 seconds to take it back; the server: deleted there, sent again under the same id, waiting while the function or the connection is missing
@@ -49,7 +49,7 @@ if (on("a")) {
 	const h = LOG.hours([rec("2026-12-23T20:40", 40), rec("2026-12-23T23:30", 60), rec("2026-12-23T08:00", 90, "英語", {hand: 1})]);
 	ok("a: the hours, over the full hour and over midnight; typed records have none", [20, 21, 23, 0, 8].map(i => Math.round(h[i])).join() === "20,20,30,30,0" && LOG.topHour(LOG.hours([rec("2026-12-23T20:40", 40), rec("2026-12-23T21:00", 30)])) === 21 && LOG.topHour(Array(24).fill(0)) === -1, h);
 	const S = [{id: "a", name: "英語"}, {id: "b", name: "数学"}, {id: "c", name: "数学II"}];
-	ok("a: a to-do says its subject and length", JSON.stringify(["数学IIのワーク ３０分", "英語 単語50個", "かたづけ 3分"].map(x => LOG.guess(x, S))) === '[{"subj":"c","min":30},{"subj":"a"},{}]');
+	ok("a: a to-do says its subject and length", JSON.stringify(["数学IIのワーク ３０分", "英語 単語50個", "片づけ 3分"].map(x => LOG.guess(x, S))) === '[{"subj":"c","min":30},{"subj":"a"},{}]');
 	const {weekOf, weekText} = await import(path.join(ROOT, "js/week.js"));
 	const wk = weekOf([rec("2026-12-22T10:00", 60), rec("2026-12-23T12:00", 45, "数学", {hand: 1})], S, 0, new Date(at("2026-12-23T18:00")));
 	ok("a: the picture for the family says how much of the week was typed in", wk.total === 105 && wk.hand === 45 && /うち手入力は45分/.test(weekText(wk)), [wk.hand, weekText(wk)]);
@@ -99,19 +99,19 @@ if (on("b")) {
 	await v.press("#rwTodo");
 	await v.shot("card-ticked");
 	s = await v.js(`()=>({done:todoList()[0].done,memo:$("memo").value,sm:S.memo,f:days["2026-12-23"].f})`);
-	ok("b: ticked on the card: done, kept for きろく, and not chosen any more", s.done && s.memo === "" && s.sm === "" && Object.values(s.f).join() === "英単語 50個", s);
+	ok("b: ticked on the card: done, kept for 記録, and not chosen any more", s.done && s.memo === "" && s.sm === "" && Object.values(s.f).join() === "英単語 50個", s);
 	await v.js(`()=>{$("reward").hidden=true}`);
 	await v.go("#log");
-	ok("b: きろく shows the minutes of the finished one", /英単語 50個 25分/.test(await v.text("#fin")), await v.text("#fin"));
+	ok("b: 記録 shows the minutes of the finished one", /英単語 50個 25分/.test(await v.text("#fin")), await v.text("#fin"));
 	await v.p.fill("#v-log .td-in input", "数学ワーク 30分");
 	await v.p.press("#v-log .td-in input", "Enter");
 	await wait(300);
 	s = await v.js("()=>todoList().at(-1)");
 	ok("b: a new one takes its subject and length from its words", s.subj === "b" && s.min === 30, s);
-	/* the next day the finished ones leave the list, not きろく */
+	/* the next day the finished ones leave the list, not 記録 */
 	await v.to("2026-12-24T18:00");
 	await v.js("()=>{renderTodo();renderLog();return 1}");
-	ok("b: the next day the list is clean and きろく keeps it", (await v.js("()=>todoList().length")) === 2 && /英単語 50個 25分/.test(await v.text("#fin")), await v.text("#fin"));
+	ok("b: the next day the list is clean and 記録 keeps it", (await v.js("()=>todoList().length")) === 2 && /英単語 50個 25分/.test(await v.text("#fin")), await v.text("#fin"));
 	await end(v, "b");
 }
 
@@ -374,7 +374,7 @@ if (on("g")) {
 	await v.go("#room");
 	await v.js(`()=>{Bar.open("cal");return 1}`);
 	await wait(700);
-	ok("g: カレンダー in その他 opens きろく at this month", /2026年12月/.test(await v.text("#calMon")) && (await v.p.evaluate(() => { const r = document.querySelector("#calMon").getBoundingClientRect(); return location.hash === "#log" && r.top > 40 && r.top < innerHeight / 2; })));
+	ok("g: カレンダー in その他 opens 記録 at this month", /2026年12月/.test(await v.text("#calMon")) && (await v.p.evaluate(() => { const r = document.querySelector("#calMon").getBoundingClientRect(); return location.hash === "#log" && r.top > 40 && r.top < innerHeight / 2; })));
 	for (const [w, h] of [[390, 844], [320, 568], [360, 640], [844, 390], [768, 1024], [1280, 800]]) {
 		await v.p.setViewportSize({width: w, height: h});
 		await wait(500);

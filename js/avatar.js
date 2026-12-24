@@ -7,7 +7,7 @@
 
 export const AVATAR_V = 2;
 export const SLOTS = ["hair", "top", "bottom", "fullBody", "shoes", "headwear", "eyewear", "neck", "back", "faceAccessory", "handheld"];
-export const SLOT_NAMES = {hair: "髪型", top: "トップス", bottom: "ボトムス", fullBody: "全身", shoes: "くつ", headwear: "ぼうし", eyewear: "めがね",
+export const SLOT_NAMES = {hair: "髪型", top: "トップス", bottom: "ボトムス", fullBody: "全身", shoes: "靴", headwear: "帽子", eyewear: "めがね",
   neck: "首まわり", back: "背中", faceAccessory: "顔まわり", handheld: "手に持つもの"};
 
 /* item: {id, slot, name, part (GLB part or wear key), hide[] (body parts to hide), conflicts[] (item ids or "slot:x"),

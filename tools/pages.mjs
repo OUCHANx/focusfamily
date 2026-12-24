@@ -42,7 +42,7 @@ const own = new URL(site.base).host,
 	hosts = new Set([...code.matchAll(/https?:\/\/([a-z0-9.-]+\.[a-z]{2,})/g)].map(m => m[1]).filter(h => ![own, db, "www.w3.org", "schema.org"].includes(h)));
 for (const h of hosts) if (!OUTSIDE[h]) bad.push(`index.html or js/ names the outside server ${h}: write a sentence in OUTSIDE (the page "privacy" must name it) or take it out of the app`);
 const EVENTS = [
-	[["open", "load3d", "load_ms", "first_frame_ms", "quality"], "ひらいた時刻、画面の幅、準備にかかった時間、絵のきれいさ（「きれい」か「かるい」か）、LINEなどほかのアプリの中でひらいたかどうか"],
+	[["open", "load3d", "load_ms", "first_frame_ms", "quality"], "開いた時刻、画面の幅、準備にかかった時間、絵のきれいさ（「きれい」か「かるい」か）、LINEなどほかのアプリの中で開いたかどうか"],
 	[["source"], "はじめて来たときの入口（LINE、X、インスタグラム、カメラのコード、記録のカード、ホーム画面、そのほかのどれか）"],
 	[["creator_done", "enter_room", "sit"], "キャラクターを作ったこと、どの場所に入ったか、席に座ったこと"],
 	[["start", "finish", "first_finish", "pause", "pause_over"], "集中をはじめた・終えた・止めたことと、その分数、科目の種類（語学・理系など）"],
@@ -53,7 +53,7 @@ const EVENTS = [
 	[["solo_on", "feedback_open", "tab_take", "backup", "restore", "install_shown", "install_ok", "invite_share", "invite_claimed", "group_join", "plan_join", "chat_on", "share_card", "story_read"], "ひとり札・感想・招待・グループ・約束・物語など、どの機能を使ったか（相手や中身は送りません）"],
 	[["hello", "hello_go"], "「おかえりなさい」のカードが出たこと（何日ぶりか）と、そこから集中をはじめたこと"],
 	[["plan"], "あしたの予定を入れたこと（予定の時間が何時台か）"],
-	[["first_way"], "はじめての日に、集中と散歩のどちらをえらんだか"],
+	[["first_way"], "はじめての日に、集中と散歩のどちらを選んだか"],
 	[["reconnect", "err", "update", "gl_fail", "asset_fail", "online_fail", "save_fail"], "通信が切れたことや、うまく動かなかったところ"]
 ];
 const names = new Set([...app.matchAll(/\btrack1?\("([a-z0-9_]+)"/g)].map(m => m[1]));
@@ -117,8 +117,8 @@ ${ctDay(day).map(r => `<tr><th scope="row">${esc(r[0])}</th><td>${hm(r[1])}〜${
 ${OWN_DEF[kind].rows.map(r => `<tr><th scope="row">${esc(r.s)}</th><td>${r.min}分</td></tr>`).join(`\n<tr class="rest"><th scope="row">休憩</th><td>${OWN_DEF[kind].brk}分</td></tr>\n`)}
 </tbody></table>`,
 	/* the button that opens the app at this timetable */
-	go: kind => `<p><a class="btn main" href="../?go=exam-${kind}">このタイマーをひらく</a></p>
-<p>無料です。登録もダウンロードもいりません。はじめての人は、先にキャラクターをつくります。</p>`,
+	go: kind => `<p><a class="btn main" href="../?go=exam-${kind}">このタイマーを開く</a></p>
+<p>無料です。登録もダウンロードもいりません。はじめての人は、先にキャラクターを作ります。</p>`,
 	pic: (name, alt, says, cls = "") => {
 		const f = `assets/pages/${name}.webp`,
 			b = has(f) && fs.readFileSync(path.join(ROOT, f));
@@ -243,7 +243,7 @@ ${STYLE}${p.style ? "\n" + p.style : ""}
 </style>
 </head>
 <body>
-<header class="top"><a class="name" href="${up}"><img src="${up}assets/icon-48.png" width="32" height="32" alt="">Focusfamily</a>${p.bare ? `<a class="btn" href="../">もどる</a>` : `<a class="btn" href="${up}">町にもどる</a>`}</header>
+<header class="top"><a class="name" href="${up}"><img src="${up}assets/icon-48.png" width="32" height="32" alt="">Focusfamily</a>${p.bare ? `<a class="btn" href="../">戻る</a>` : `<a class="btn" href="${up}">町に戻る</a>`}</header>
 <main>
 ${p.bare ? "" : `<h1>${esc(p.title)}</h1>\n<p class="lead">${p.lead}</p>\n`}${p.body(c).trim().replaceAll("{up}", up)}
 </main>

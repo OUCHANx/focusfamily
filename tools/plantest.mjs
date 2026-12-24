@@ -87,7 +87,7 @@ const fill = (v, s, x) => v.p.fill(s, String(x));
 
 if (on("b")) {
 	const v = await app("2026-12-23T18:00", {prefs: {...BASE, goal: "juken", subjects: SUBJ.map(s => ({...s, goal: 0}))}, sessions: [rec("2026-12-22T10:00", 30)]}, 390, 844, "#log");
-	ok("b: without a plan きろく says what it is good for", /今日やる科目が出ます/.test(await v.text("#subjsN")) && /計画をつくる/.test(await v.text("#v-log [data-plan]")));
+	ok("b: without a plan 記録 says what it is good for", /今日やる科目が出ます/.test(await v.text("#subjsN")) && /計画をつくる/.test(await v.text("#v-log [data-plan]")));
 	ok("b: and proposes nothing", !(await v.has(".pl")));
 	await v.press("#v-log [data-plan]");
 	await v.press("#plOk");
@@ -227,7 +227,7 @@ if (on("d")) {
 	ok("d: with another exam ahead the card names it and asks nothing", /つぎは「英検」まで、あと89日/.test(await w.text("#exDay")) && !/つぎの目標/.test(await w.text("#exDay")), await w.text("#exDay"));
 	await w.press('[data-xd="on"]');
 	P = await w.get("prefs");
-	ok("d: まだつづいています: one day longer, the card will come later", P.exams[0].n === 2 && !P.exams[0].over, P.exams);
+	ok("d: まだ続いています: one day longer, the card will come later", P.exams[0].n === 2 && !P.exams[0].over, P.exams);
 	await end(w, "d");
 }
 
@@ -345,7 +345,7 @@ if (on("g")) {
 		await v.js('()=>{$("scoreD").close();return 1}');
 		await v.go("#log");
 		x = await bad("#v-log");
-		ok(`g: ${w}x${h}: きろく`, !x.length, x.slice(0, 6));
+		ok(`g: ${w}x${h}: 記録`, !x.length, x.slice(0, 6));
 		await v.p.evaluate(() => document.querySelector("#scC").scrollIntoView());
 		await v.shot(`log-${w}-${h}`, w === 1280);
 		await v.go("#room");

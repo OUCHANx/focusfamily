@@ -19,26 +19,26 @@ const LIMIT = {fast: 8, screens: 25};
    min = minutes it may take, needs = the check that must be green before this one can say anything */
 const CHECKS = {
 	fast: [
-		["syntax", "プログラムの書きまちがい", ["syntax.mjs"], "このまま公開すると、アプリがひらかなくなります。"],
-		["layout", "ファイルの整とんと、安全の印", ["fmt.mjs", "--check"], out => (/address is old|Error/.test(out) ? "安全の印（しるし）が古いままです。このまま公開すると、画面は出てもボタンが動かなくなることがあります。" : "生徒には影響ありません。プログラムの行のならべ方だけの問題です。"), {needs: "syntax"}],
+		["syntax", "プログラムの書き間違い", ["syntax.mjs"], "このまま公開すると、アプリがひらかなくなります。"],
+		["layout", "ファイルの整とんと、安全の印", ["fmt.mjs", "--check"], out => (/address is old|Error/.test(out) ? "安全の印（しるし）が古いままです。このまま公開すると、画面は出てもボタンが動かなくなることがあります。" : "生徒には影響ありません。プログラムの行の並べ方だけの問題です。"), {needs: "syntax"}],
 		["words", "画面の言葉", ["dictcheck.mjs"], "画面のどこかに、英語、意味のわからない文字、前とちがう言葉のどれかが出ることがあります。", {needs: "syntax"}],
 		["parts", "絵・ファイル・ボタンのつながり", ["refcheck.mjs"], "絵が出なかったり、押しても動かないボタンがあったりすることがあります。", {needs: "syntax"}],
 		["pages", "説明のページ（使い方・保護者・ルールなど）", ["pages.mjs", "--check"], "説明のページの中身が、アプリと合っていません。"],
 		["docs", "作業のための説明書", ["docstest.mjs"], "生徒には影響ありません。次に直す人のための説明が古くなっています。"],
 		["publish", "公開するファイルの一覧", ["publish.mjs"], "公開してよいか決まっていないファイルがあります。"],
 		["version", "版の番号", ["release.mjs", "--check", "number"], "開いたままのアプリに、新しい版のお知らせが正しく出ません。"],
-		["vendor", "ほかの人が作った部品", ["vendor.mjs", "check"], "部品が、たしかめた物とちがいます。3Dの町が動かなかったり、安全でなかったりするおそれがあります。"],
+		["vendor", "ほかの人が作った部品", ["vendor.mjs", "check"], "部品が、確かめた物とちがいます。3Dの町が動かなかったり、安全でなかったりするおそれがあります。"],
 		["seats", "席の数と場所", ["seatcheck.mjs"], "アプリとデータベースで席がずれています。2人が同じ席に座ってしまうことがあります。", {needs: "syntax"}],
 		["db", "データベース（友だち・チャット・安全のきまり）", ["sql-test.mjs"], "友だち・チャット・席・安全のきまりのどれかが、正しく働きません。"],
-		["weight", "絵と3Dの重さ", ["budget.mjs", "files"], "読みこみが重くなりすぎます。スマホでひらくのがおそくなります。"]
+		["weight", "絵と3Dの重さ", ["budget.mjs", "files"], "読みこみが重くなりすぎます。スマホで開くのがおそくなります。"]
 	],
 	screens: [
 		["first", "はじめて来た人が、勉強をはじめるまで", ["firstvisit.mjs"], "はじめて来た生徒が、とちゅうで先に進めなくなります。", {min: 10}],
 		["all", "全部の画面（スマホとパソコン）", ["check.mjs"], "ひらかない画面、英語、名前のないボタンのどれかがあります。", {min: 10}],
 		["full", "きれいな画質の3D（町・図書館・カフェ）", ["hqtest.mjs"], "多くの生徒の画面で、3Dの町や部屋が出なくなることがあります。", {min: 6}],
-		["timer1", "タイマー1（はじめる・おわる・席を立つ）", ["sessiontest.mjs"], "タイマーをはじめたり、おわったりするところが正しく動きません。", {min: 8, env: {ONLY: "a,b,c,d,e,f,g"}}],
+		["timer1", "タイマー1（はじめる・終わる・席を立つ）", ["sessiontest.mjs"], "タイマーをはじめたり、終わったりするところが正しく動きません。", {min: 8, env: {ONLY: "a,b,c,d,e,f,g"}}],
 		["timer2", "タイマー2（終わりの音・休けい・本番タイマー）", ["sessiontest.mjs"], "終わりの音、一時停止、本番タイマーのどれかが正しく動きません。勉強した時間が正しく残らないことがあります。", {min: 8, env: {ONLY: "h,i,j,k,l"}}],
-		["timer3", "タイマー3（とじたあと・小さい画面）", ["sessiontest.mjs"], "アプリをとじてもどったときや、小さいスマホで、タイマーが正しく動きません。", {min: 8, env: {ONLY: "m,n,o,p,q"}}]
+		["timer3", "タイマー3（とじたあと・小さい画面）", ["sessiontest.mjs"], "アプリを閉じて戻ったときや、小さいスマホで、タイマーが正しく動きません。", {min: 8, env: {ONLY: "m,n,o,p,q"}}]
 	]
 };
 
@@ -80,8 +80,8 @@ if (what === "screens") {
 			fault = e.message.split("\n").filter(l => !/scaling_|<launching>|^\[pid=\d+\]\[err\] #/.test(l)).slice(0, 12).join("\n");
 		}
 	if (fault) {
-		console.log(`だめ    検査に使う Chrome が動きません（アプリのまちがいではありません）\n${fault}`);
-		summary(`## ${title}：🔴 はじめられませんでした\n\n検査に使う Chrome が動きませんでした。アプリのまちがいではありませんが、画面はまだ確かめられていません。\n\n${todo(title + "がはじまりません")}`);
+		console.log(`だめ    検査に使う Chrome が動きません（アプリの間違いではありません）\n${fault}`);
+		summary(`## ${title}：🔴 はじめられませんでした\n\n検査に使う Chrome が動きませんでした。アプリの間違いではありませんが、画面はまだ確かめられていません。\n\n${todo(title + "がはじまりません")}`);
 		process.exit(1);
 	}
 }
@@ -155,7 +155,7 @@ for (const [id, name, cmd, means, o = {}] of list) {
 	}
 	/* stopped by the clock and nothing wrong until then: not known, which is not the same as wrong */
 	const open = !r.ok && r.late && !told(r.out).some(l => /^\s*(WRONG|FAIL|OVER)/.test(l)),
-		say = open ? "時間が足りず、たしかめられませんでした。アプリのまちがいとはかぎりません。" : typeof means === "function" ? means(r.out) : means;
+		say = open ? "時間が足りず、確かめられませんでした。アプリの間違いとはかぎりません。" : typeof means === "function" ? means(r.out) : means;
 	rows.push({id, name, means: say, ok: r.ok, again, open});
 	console.log(`${r.ok ? "合格    " : open ? "時間切れ" : "だめ    "}${name}  ${time(Date.now() - t0)}${r.ok && again ? "（2回目で合格）" : ""}`);
 	if (!r.ok) console.log(`  意味: ${say}\n  command: ${Object.entries(o.env || {}).map(([k, v]) => `${k}=${v} `).join("")}node tools/${cmd.join(" ")}\n${told(r.out).map(l => "    " + l).join("\n")}`);
@@ -166,7 +166,7 @@ const red = rows.filter(r => !r.ok && !r.skip),
 	ok = !red.length && !skip.length;
 console.log(ok ? `\n${rows.length}こ 全部合格` : `\n${red.length}こ だめでした: ${red.map(r => r.name).join("、")}${skip.length ? `（ほかに ${skip.length}こ、まだ見ていません）` : ""}\n${todo("検査が赤いです").replaceAll("**", "")}`);
 summary(
-	`## ${title}：${!ok ? (red.every(r => r.open) ? `🟡 ${red.length + skip.length}こ たしかめられませんでした` : `🔴 ${red.length}こ だめでした`) : "🟢 全部合格"}\n\n` +
+	`## ${title}：${!ok ? (red.every(r => r.open) ? `🟡 ${red.length + skip.length}こ 確かめられませんでした` : `🔴 ${red.length}こ だめでした`) : "🟢 全部合格"}\n\n` +
 		(ok ? "この検査では、問題は見つかりませんでした。" : todo("検査が赤いです")) + "\n\n" +
 		`| 結果 | 調べたこと | 生徒にとっての意味 |\n|---|---|---|\n` +
 		rows.map(r => `| ${r.ok ? "🟢 合格" : r.skip ? "⚪ まだ見ていません" : r.open ? "🟡 時間切れ" : "🔴 だめ"} | ${r.name} | ${r.ok ? (r.again ? "問題ありません（2回目で合格）" : "問題ありません") : r.means} |`).join("\n") +

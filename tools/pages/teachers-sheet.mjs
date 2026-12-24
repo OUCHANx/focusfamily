@@ -15,14 +15,14 @@ main .steps{max-width:30rem;margin:var(--space-4) auto;text-align:left}
 @media print{.tip,footer,.top{display:none}main .big{margin-top:0}}`;
 
 export const body = c => `
-<p class="tip">ブラウザのメニューから「印刷」をえらぶと、下の紙だけが印刷されます。</p>
+<p class="tip">ブラウザのメニューから「印刷」を選ぶと、下の紙だけが印刷されます。</p>
 <h1 class="big">みんなで集中する、勉強の町<br>Focusfamily</h1>
 <p>町の部屋に座って、みんなと静かに勉強するアプリです。</p>
-<div class="qr">${c.qr(c.site.base, "FocusfamilyをひらくQRコード")}</div>
+<div class="qr">${c.qr(c.site.base, "Focusfamilyを開くQRコード")}</div>
 <p>${c.esc(c.site.base.replace(/^https:\/\/|\/$/g, ""))}</p>
 <ol class="steps">
-<li>スマホのカメラでQRコードを読んで、ひらきます。</li>
-<li>キャラクターをつくります。名前は、本名ではないニックネームにします。</li>
+<li>スマホのカメラでQRコードを読んで、開きます。</li>
+<li>キャラクターを作ります。名前は、本名ではないニックネームにします。</li>
 <li>「まず25分やってみる」を押すと、席に座って、タイマーがはじまります。</li>
 </ol>
 <p class="code"><span>グループの招待コード</span> ${"<i></i>".repeat(6)}</p>

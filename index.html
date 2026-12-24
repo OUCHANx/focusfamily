@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-B5bfktpNOk6MVVmLg+1pGgT++MLOfdYVJQqUxgz+ss0=' 'sha256-p0buSjEHJj014oYOqLKdcHufuV47rqi8xs17PTqLAXM=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-KeSfIGq34gfaxQlUfSvOLqrE85h/QIZv4v0Z+i1QZCc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-RAcebwocl7sDdiPuIF8Hz5KGNT/aVUz9HeuUXc/h7/U=' 'sha256-hov6On+/3kgYWdXx954dGRhKFkwVsb19EkqCa8ZPxUw=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-B+mLQUwY2Ts9g9W/Htxwx3gtEQ6x6SBQI1azwPkH50Y='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -159,7 +159,7 @@ addEventListener(
 	true
 );
 addEventListener("unhandledrejection", e => Oops.note(e.reason));
-/* light or dark before anything is drawn (せってい → 夜の画面): by itself dark from 18:00 to 5:00, like the town */
+/* light or dark before anything is drawn (設定 → 夜の画面): by itself dark from 18:00 to 5:00, like the town */
 const Tone = {
 	set(p) {
 		const h = new Date().getHours(),
@@ -182,9 +182,9 @@ try {
 	"imports": {
 		"three": "./vendor/three-0.170.0/three.module.min.js",
 		"three/addons/": "./vendor/three-0.170.0/addons/",
-		"./js/avatar.js": "./js/avatar.js?v=a69979",
+		"./js/avatar.js": "./js/avatar.js?v=de9e09",
 		"./js/chibi.js": "./js/chibi.js?v=616652",
-		"./js/day.js": "./js/day.js?v=8dbaf2",
+		"./js/day.js": "./js/day.js?v=e5d63f",
 		"./js/folk.js": "./js/folk.js?v=255b28",
 		"./js/fx.js": "./js/fx.js?v=416501",
 		"./js/icons.js": "./js/icons.js?v=fc09fd",
@@ -196,7 +196,7 @@ try {
 		"./js/story.js": "./js/story.js?v=4c06f4",
 		"./js/tomoru.js": "./js/tomoru.js?v=357e96",
 		"./js/toon.js": "./js/toon.js?v=8d973f",
-		"./js/week.js": "./js/week.js?v=acce23"
+		"./js/week.js": "./js/week.js?v=0b69fc"
 	}
 }
 </script>
@@ -5620,7 +5620,7 @@ dialog.sheet{
 .btn.main{
 	border-radius:var(--r-m)
 }
-/* ---- the colours of the screen (せってい → 画面の色): そら is the one in :root, these three change only tokens ---- */
+/* ---- the colours of the screen (設定 → 画面の色): そら is the one in :root, these three change only tokens ---- */
 :root[data-theme=sakura]{
 	--bg:#ffeaf2;
 	--card:#fff;
@@ -5696,7 +5696,7 @@ dialog.sheet{
 	--cal2:#a2e6cc;
 	--cal3:#74d5b0;
 	--cal4:#54c49b}
-/* ---- the same four in the dark: from 18:00 to 5:00, when the town is dark too, or always or never (せってい → 夜の画面) ---- */
+/* ---- the same four in the dark: from 18:00 to 5:00, when the town is dark too, or always or never (設定 → 夜の画面) ---- */
 :root[data-night]{
 	--cal-ink:#141b45;
 	color-scheme:dark;
@@ -7460,7 +7460,7 @@ body:has(.over>.sheetp:not([hidden]):not(.docked)) .sessbar,.stage:has(:is(#plac
 	text-decoration:underline;
 	text-underline-offset:3px
 }
-/* つづきから in the town: the last room, subject and length, one tap */
+/* 続きから in the town: the last room, subject and length, one tap */
 .stage .sessbar #b-cont{
 	min-width:0;
 	display:grid;
@@ -8460,7 +8460,7 @@ body:has(#startD[open]) :is(.over,.stage .hud,.stage .sessbar){
 		background:none
 	}
 }
-/* ---------- きろく ---------- */
+/* ---------- 記録 ---------- */
 /* the day and the way to write down what the timer did not see, side by side */
 .lgday1{
 	display:flex;
@@ -10348,13 +10348,13 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 	if (m) {
 		window.stop();
 		document.title = "つながっていません｜Focusfamily";
-		document.body.innerHTML = `<main class="offpage"><h1>いまはつながっていません</h1><p>このページは、つながっているときに開けます。</p>${m[1] === "help" ? '<p>いま命があぶないときは、すぐに電話してください。</p><p><a class="btn" href="tel:119">119番（救急）</a> <a class="btn" href="tel:110">110番（警察）</a></p>' : ""}<p><a class="btn main" href="${m[1].replace(/[^/]+/g, "..")}/">町にもどる</a></p></main>`;
+		document.body.innerHTML = `<main class="offpage"><h1>いまはつながっていません</h1><p>このページは、つながっているときに開けます。</p>${m[1] === "help" ? '<p>いま命があぶないときは、すぐに電話してください。</p><p><a class="btn" href="tel:119">119番（救急）</a> <a class="btn" href="tel:110">110番（警察）</a></p>' : ""}<p><a class="btn main" href="${m[1].replace(/[^/]+/g, "..")}/">町に戻る</a></p></main>`;
 	}
 }
 </script>
-<noscript><div class="nojs"><h1>みんなで集中する、勉強の町 Focusfamily</h1><p>町を歩いて部屋に入り、席に座って、みんなと静かに勉強する中学生・高校生のためのアプリです。集中するためのタイマー、勉強の記録、共通テストや定期テストの本番タイマーがあります。登録、カメラ、マイクはいりません。いまは無料です。</p><p>このブラウザでは、町を動かすプログラム（ジャバスクリプト）が止められています。ブラウザの設定で許可してから、もう一度ひらいてください。</p><p><a href="about/">Focusfamilyとは</a><a href="parents/">保護者の方へ</a><a href="teachers/">先生の方へ</a><a href="privacy/">プライバシー</a><a href="rules/">利用のルール</a><a href="help/">こまったときは</a></p></div></noscript>
+<noscript><div class="nojs"><h1>みんなで集中する、勉強の町 Focusfamily</h1><p>町を歩いて部屋に入り、席に座って、みんなと静かに勉強する中学生・高校生のためのアプリです。集中するためのタイマー、勉強の記録、共通テストや定期テストの本番タイマーがあります。登録、カメラ、マイクはいりません。いまは無料です。</p><p>このブラウザでは、町を動かすプログラム（ジャバスクリプト）が止められています。ブラウザの設定で許可してから、もう一度開いてください。</p><p><a href="about/">Focusfamilyとは</a><a href="parents/">保護者の方へ</a><a href="teachers/">先生の方へ</a><a href="privacy/">プライバシー</a><a href="rules/">利用のルール</a><a href="help/">こまったときは</a></p></div></noscript>
 <header id="hd">
- <button type="button" class="hd-back" id="hdBack" aria-label="もどる"><span data-ic="back"></span></button>
+ <button type="button" class="hd-back" id="hdBack" aria-label="戻る"><span data-ic="back"></span></button>
  <h1 id="hdT" tabindex="-1"></h1>
 </header>
 <main>
@@ -10364,7 +10364,7 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 <dialog class="sheet inapp" id="inapp" aria-labelledby="inappT"><div class="sh"><h2 id="inappT" tabindex="-1"></h2></div><p id="inappP"></p><div class="awayActs"><button type="button" class="btn main" id="inappGo"></button><button type="button" class="btn" id="inappCopy" data-i="iaCopy">リンクをコピー</button><button type="button" class="link" id="inappStay" data-i="iaStay">このまま使う</button></div><p class="note" id="inappMsg" role="status"></p><input type="text" id="inappUrl" readonly aria-label="このページのリンク" hidden></dialog>
 <dialog class="sheet" id="planD" aria-labelledby="plT"><div class="sh"><h2 id="plT" data-i="wpT" tabindex="-1" autofocus>1週間の計画</h2><button type="button" class="close" aria-label="閉じる">✕</button></div>
  <form id="planF" novalidate>
-  <p class="f" id="plKindL" data-i="wpKind">なにのための勉強ですか？</p><div class="chips" id="plKinds" role="group" aria-labelledby="plKindL"></div><p class="note" data-i="wpKindN">えらぶと、科目と時間のめやすが入ります。あとから直せます。</p>
+  <p class="f" id="plKindL" data-i="wpKind">なにのための勉強ですか？</p><div class="chips" id="plKinds" role="group" aria-labelledby="plKindL"></div><p class="note" data-i="wpKindN">選ぶと、科目と時間のめやすが入ります。あとから直せます。</p>
   <label class="f" for="plName" data-i="edName">学校・試験の名前（なくても大丈夫）</label><input type="text" id="plName" maxlength="24" autocomplete="off">
   <div class="pair"><div><label class="f" for="plDate" data-i="edDate">試験の日（1日目）</label><input type="date" id="plDate"></div><div><label class="f" for="plDays" data-i="exDays">試験の日数</label><select id="plDays"></select></div></div>
   <h3 id="plHoursL" data-i="wpHours">1週間に勉強する時間</h3><ul class="plrows" id="plRows" aria-labelledby="plHoursL"></ul>
@@ -10409,12 +10409,12 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
   <div class="ccpane" data-pane="wear" hidden>
    <p class="f" data-i="color">服の色</p><div class="colors" id="ccCloth"></div>
    <p class="f" data-i="ccBottom">ボトムス</p><div class="chips" id="ccBottom"></div>
-   <p class="f" data-i="ccShoes">くつ</p><div class="chips" id="ccShoes"></div></div>
+   <p class="f" data-i="ccShoes">靴</p><div class="chips" id="ccShoes"></div></div>
  </div></div>
  <div class="acts"><button type="button" class="btn main" id="ccOk" data-i="ccOk">この子ではじめる</button><button type="button" class="link" id="ccLater" data-i="ccLater" hidden>あとで決める</button></div>
- <details class="ccdata" id="ccData" hidden><summary><span id="ccDataT"></span><u data-i="ccMore">くわしく</u></summary>
+ <details class="ccdata" id="ccData" hidden><summary><span id="ccDataT"></span><u data-i="ccMore">詳しく</u></summary>
   <div class="row"><label for="ana1" data-i="anaL">使い方の数字を送る</label><input type="checkbox" class="sw" id="ana1"></div>
-  <p class="note" data-i="anaHelp">ひらいた日、集中した分数、使った機能、画面の大きさなどです。ニックネームはつけません。アプリを良くするためだけに使います。</p>
+  <p class="note" data-i="anaHelp">開いた日、集中した分数、使った機能、画面の大きさなどです。ニックネームはつけません。アプリを良くするためだけに使います。</p>
   <p class="pagelinks"></p></details></dialog>
 <section class="view" id="v-room">
  <div class="maps" id="maps" role="group" hidden></div>
@@ -10452,7 +10452,7 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
     <div class="tagtip" id="tagTip" hidden aria-hidden="true"></div><canvas class="mini" id="mini" width="300" height="300" hidden></canvas>
    </div>
    <div class="legend"><span><i style="background:var(--lamp)"></i><span data-i="lgFocus">集中中</span></span><span><i style="background:var(--green)"></i><span data-i="lgBreak">休憩中</span></span><span><i style="background:var(--purple)"></i><span data-i="lgSolo">ひとり札（両隣は空席のまま）</span></span><span><i style="background:none;box-shadow:inset 0 0 0 2px currentColor"></i><span data-i="lgFree">座れる席</span></span></div>
-   <details class="list" id="list"><summary data-i="pickList">一覧から席をえらぶ</summary><div id="grids"></div></details>
+   <details class="list" id="list"><summary data-i="pickList">一覧から席を選ぶ</summary><div id="grids"></div></details>
   </div>
   <div>
    <div class="card" id="seatCard">
@@ -10476,16 +10476,16 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
       <div><label class="f" for="memo" data-i="memoLabel">内容（任意）</label><input type="text" id="memo" maxlength="40" autocomplete="off"></div>
      </div>
      <button type="button" class="plwk" id="plWk" data-plan hidden></button>
-     <button type="button" class="link" id="b-other" data-i="otherPlace" hidden>ほかの場所をえらぶ</button>
+     <button type="button" class="link" id="b-other" data-i="otherPlace" hidden>ほかの場所を選ぶ</button>
     </div>
     <div class="acts">
      <button class="btn main" id="b-start" data-i="start">はじめる</button>
      <button class="btn" id="b-pause" hidden></button>
      <button class="btn main" id="b-resume" data-i="resume" hidden>再開する</button>
-     <button class="btn quiet" id="b-end" data-i="end" hidden>おわる</button>
+     <button class="btn quiet" id="b-end" data-i="end" hidden>終わる</button>
      <button class="btn" id="b-skip" data-i="skipBreak" hidden>休憩をとばす</button>
      <button class="btn" id="b-exitExam" data-i="exitExam" hidden>本番モードをやめる</button>
-     <button class="btn" id="b-setBack" data-i="setBack" hidden>もどる</button>
+     <button class="btn" id="b-setBack" data-i="setBack" hidden>戻る</button>
 
     </div>
     <p class="msg" id="msg" hidden></p>
@@ -10521,7 +10521,7 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
   <div class="card" id="finC"><h2 data-i="lgFin">終わったこと</h2><ul class="log" id="fin"></ul></div>
   <div class="card"><h2 data-i="shelfH">本だな（読書の記録）</h2><ul class="log" id="shelf"></ul></div>
  </div>
- <p class="note" data-i="localNote">記録は、このスマホに自動で保存されます。消えないように「せってい」からバックアップを取れます。タイマーで測った科目と時間は、友だちランキングのためにサーバーにも送ります。メモ、感想、手入力の記録は送りません。</p>
+ <p class="note" data-i="localNote">記録は、このスマホに自動で保存されます。消えないように「設定」からバックアップを取れます。タイマーで測った科目と時間は、友だちランキングのためにサーバーにも送ります。メモ、感想、手入力の記録は送りません。</p>
  <div class="card" id="ask" hidden></div>
 </section>
 
@@ -10536,7 +10536,7 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
     <button class="btn" id="b-addEx" data-i="addEx">追加する</button>
     <p class="msg" id="exmsg" aria-live="polite"></p>
     <p class="note" data-i="cdNote">これからの試験は5つまで。いちばん近い試験までの日数が、町の左上に出ます。</p>
-    <div id="exPast" hidden><h3 data-i="exPast">おわった試験</h3><ul class="items exl" id="examsOver"></ul></div>
+    <div id="exPast" hidden><h3 data-i="exPast">終わった試験</h3><ul class="items exl" id="examsOver"></ul></div>
    </div>
    <div class="card">
     <h2 data-i="wpT">1週間の計画</h2>
@@ -10546,7 +10546,7 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
    <div class="card">
     <h2 data-i="scH">テストの点数</h2>
     <p class="note" id="exScore"></p>
-    <div class="acts"><button type="button" class="btn" data-score data-i="scAdd">点数を書く</button><button type="button" class="btn" id="exScGo" data-i="scGo">点数のうつりかわり</button></div>
+    <div class="acts"><button type="button" class="btn" data-score data-i="scAdd">点数を書く</button><button type="button" class="btn" id="exScGo" data-i="scGo">点数の移りかわり</button></div>
    </div>
   </div>
   <div class="card">
@@ -10569,7 +10569,7 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
  <div class="story">
   <div class="spcard"><button type="button" class="sphero" id="sprite" aria-label="灯り精をなでる"></button>
    <p class="sn" id="spriteName"></p><p class="ss" id="spriteSub"></p><p class="ss" id="spriteDay"></p>
-   <details class="spedit" id="spriteEdit" hidden><summary data-i="spEdit">名前をかえる</summary><form class="spform" id="spriteForm"><input type="text" id="spriteIn" maxlength="10" autocomplete="off" aria-label="灯り精の名前"><button type="submit" class="btn" data-i="spOk">決める</button></form><p class="note" id="spriteCat"></p></details></div>
+   <details class="spedit" id="spriteEdit" hidden><summary data-i="spEdit">名前を変える</summary><form class="spform" id="spriteForm"><input type="text" id="spriteIn" maxlength="10" autocomplete="off" aria-label="灯り精の名前"><button type="submit" class="btn" data-i="spOk">決める</button></form><p class="note" id="spriteCat"></p></details></div>
   <div class="waycard"><h2 data-i="wyT">道のり</h2><ol class="way" id="road"></ol><button type="button" class="btn" id="roadMore" hidden></button><p class="note" data-i="wyHelp">道は、勉強した時間だけ進みます。お金では進みません。</p></div>
  </div>
 </section>
@@ -10591,7 +10591,7 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
    <h2 data-i="profH">プロフィール</h2>
    <label class="f" for="nick" data-i="nick">町での名前</label><input type="text" id="nick" maxlength="12" autocomplete="off">
    <label class="f" for="dream" data-i="dreamLabel" style="margin-top:10px">あなたの夢（友だちと、招待コードで入ったグループの人に見えます）</label><input type="text" id="dream" maxlength="30" autocomplete="off">
-   <div class="acts"><button type="button" class="btn" id="b-cc" data-i="ccOpen">顔や髪型をかえる</button></div>
+   <div class="acts"><button type="button" class="btn" id="b-cc" data-i="ccOpen">顔や髪型を変える</button></div>
    <p class="f" style="margin:12px 0 6px" data-i="color">服の色</p><div class="colors" id="colors"></div>
   </div>
   <div class="card" id="priv">
@@ -10604,7 +10604,7 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
    <div id="pvAsk" hidden><div class="row setrow"><label for="askOn" data-i="pvAsk">知らない人からの友だち申請を受けとる</label><input type="checkbox" class="sw" id="askOn" aria-describedby="pvAskN"></div><p class="note" id="pvAskN" data-i="pvAskN">オフのときに申請できるのは、あなたの招待リンクかユーザー名を知っている人と、招待コードで入ったグループの人だけです。</p></div>
    <div class="row setrow" id="pvAge" hidden><span data-i="pvAge">生まれた年と月（まだ答えていません）</span><button type="button" class="btn" id="b-age" data-i="pvAgeGo">答える</button></div>
    <div class="row setrow" id="pvBlk" hidden><span id="pvBlkN"></span><button type="button" class="btn" id="b-blk" data-i="pvBlkGo">見る</button></div>
-   <div id="pvLink" hidden><div class="row setrow"><span data-i="pvLink">招待リンク</span><button type="button" class="btn" id="b-link" data-i="pvLinkGo">新しくする</button></div><p class="note" data-i="pvLinkN">知らない人に広まってしまったときに使います。前に送ったリンクからは、申請がとどきにくくなります。</p></div>
+   <div id="pvLink" hidden><div class="row setrow"><span data-i="pvLink">招待リンク</span><button type="button" class="btn" id="b-link" data-i="pvLinkGo">新しくする</button></div><p class="note" data-i="pvLinkN">知らない人に広まってしまったときに使います。前に送ったリンクからは、申請が届きにくくなります。</p></div>
   </div>
   <div class="card" id="lockCard" hidden>
    <h2 data-i="lkH">あんしんロック（おうちの人へ）</h2>
@@ -10612,12 +10612,12 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
    <div class="acts"><button type="button" class="btn" id="b-lock"></button></div>
   </div>
   <div class="card">
-   <div class="row"><label for="dim" data-i="dimL">画面を暗くする（集中中に60秒さわらないとき）</label><input type="checkbox" class="sw" id="dim"></div>
+   <div class="row"><label for="dim" data-i="dimL">画面を暗くする（集中中に60秒触らないとき）</label><input type="checkbox" class="sw" id="dim"></div>
    <div class="row setrow" id="darkRow"><label for="dark" data-i="darkL">もっと暗く（電池を節約）</label><input type="checkbox" class="sw" id="dark" aria-describedby="darkN"></div><p class="note" id="darkN" data-i="darkN">部屋の絵を消して、まっ黒な画面に時計だけを出します。</p>
    <div id="awakeBox"><div class="row setrow"><label for="awake" data-i="awakeL">集中中は画面をつけたままにする</label><input type="checkbox" class="sw" id="awake"></div><p class="note" data-i="awakeN">電池がへるのが気になるときは、「もっと暗く」もオンにしてください。</p></div>
-   <div class="row setrow"><label for="endSnd" data-i="endSndL">おわりの音</label><input type="checkbox" class="sw" id="endSnd"></div>
-   <h3 class="mix-h" data-i="ntfH">通知</h3><p class="note" data-i="ntfP">オンにしたものだけ、しらせます。アプリを開いているあいだ（ほかの画面を見ているときも）だけ届きます。</p>
-   <div class="row setrow"><label for="endNtf" data-i="endNtfL">集中と休憩のおわり</label><input type="checkbox" class="sw" id="endNtf" data-ntf></div>
+   <div class="row setrow"><label for="endSnd" data-i="endSndL">終わりの音</label><input type="checkbox" class="sw" id="endSnd"></div>
+   <h3 class="mix-h" data-i="ntfH">通知</h3><p class="note" data-i="ntfP">オンにしたものだけ、知らせます。アプリを開いているあいだ（ほかの画面を見ているときも）だけ届きます。</p>
+   <div class="row setrow"><label for="endNtf" data-i="endNtfL">集中と休憩の終わり</label><input type="checkbox" class="sw" id="endNtf" data-ntf></div>
    <div class="row setrow"><label for="plNtf" data-i="plNtfL">友だち・グループとの約束の5分前</label><input type="checkbox" class="sw" id="plNtf" data-ntf></div>
    <div class="row setrow"><label for="shNtf" data-i="shNtfL">一斉スタートの5分前</label><input type="checkbox" class="sw" id="shNtf" data-ntf></div>
    <div class="row setrow"><label for="ntfQuiet" data-i="ntfQuietL">夜10時から朝7時までは出さない</label><input type="checkbox" class="sw" id="ntfQuiet"></div><p class="note" id="ntfNote" role="status" hidden></p>
@@ -10629,7 +10629,7 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
     <label><input type="radio" name="look" value="clear"><span class="pic"><img src="assets/ui/look-clear.webp?v=a4e51c" width="320" height="200" alt="" loading="lazy" decoding="async"><b data-i="lookClear">くっきり</b><small data-i="lookClearS">なめらかな線</small></span></label>
     <label><input type="radio" name="look" value="retro"><span class="pic"><img src="assets/ui/look-retro.webp?v=a2d9d7" width="320" height="200" alt="" loading="lazy" decoding="async"><b data-i="lookRetro">レトロ</b><small data-i="lookRetroS">ドット絵ふう</small></span></label>
    </fieldset>
-   <p class="note" id="lookN" data-i="lookN">「レトロ」のほうが電池をつかいません。</p>
+   <p class="note" id="lookN" data-i="lookN">「レトロ」のほうが電池を使いません。</p>
    <label class="f" for="cam" data-i="camL" style="margin-top:var(--space-3)">席からの見え方</label><select id="cam"><option value="auto" data-i="cam_auto">自動</option><option value="eye" data-i="cam_eye">目線</option><option value="shoulder" data-i="cam_shoulder">肩ごし</option><option value="front" data-i="cam_front">正面</option><option value="wide" data-i="cam_wide">ひき</option></select>
    <label class="f" for="quality" data-i="qualL" style="margin-top:var(--space-3)">画質</label><select id="quality"><option value="auto" data-i="qualAuto">自動（おすすめ）</option><option value="high" data-i="qualHigh">きれい</option><option value="low" data-i="qualLow">かるい（動きが少なく、電池が長もち）</option></select>
    <div class="row" style="margin-top:12px"><label for="react" data-i="react">集中中にほかのアプリを見たら記録する</label><input type="checkbox" class="sw" id="react"></div>
@@ -10640,7 +10640,7 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
    <p class="note" style="margin:0" data-i="backupHelp"></p>
    <p class="bkday" id="bkDay"></p>
    <div class="acts"><button type="button" class="btn" id="b-copy" data-i="bkCopy">コピーする</button><button type="button" class="btn" id="b-file" data-i="bkSave">ファイルに保存</button></div>
-   <div class="acts"><button type="button" class="btn" id="b-restore" data-i="bkBack">バックアップから戻す</button><button type="button" class="btn" id="b-undo" data-i="bkUndo" hidden>もとにもどす</button></div>
+   <div class="acts"><button type="button" class="btn" id="b-restore" data-i="bkBack">バックアップから戻す</button><button type="button" class="btn" id="b-undo" data-i="bkUndo" hidden>元に戻す</button></div>
    <p class="msg" id="bkmsg" aria-live="polite"></p>
   </div>
   <div class="card" id="dataCard">
@@ -10653,7 +10653,7 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
   <details class="card helpers">
    <summary data-i="testTitle">開発に協力する</summary>
    <div class="row"><label for="ana" data-i="anaL">使い方の数字を送る</label><input type="checkbox" class="sw" id="ana"></div>
-   <p class="note" style="margin:6px 0 0" data-i="anaHelp">ひらいた日、集中した分数、使った機能、画面の大きさなどです。ニックネームはつけません。アプリを良くするためだけに使います。</p>
+   <p class="note" style="margin:6px 0 0" data-i="anaHelp">開いた日、集中した分数、使った機能、画面の大きさなどです。ニックネームはつけません。アプリを良くするためだけに使います。</p>
    <p class="pagelinks"></p>
    <label class="f" for="tester" data-i="testerL">参加番号（運営から番号をもらった人だけ）</label><input type="text" id="tester" maxlength="16" autocomplete="off">
   </details>
@@ -10666,19 +10666,19 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 <dialog id="book" aria-labelledby="bookNo"><div class="bkin"><div class="bktop"><p id="bookNo" tabindex="-1" autofocus></p><button type="button" class="close" id="bookX" aria-label="閉じる">✕</button></div>
  <div id="bookArt"></div>
  <div class="bktext"><p id="bookTxt" aria-live="polite"></p>
-  <div class="bkfoot"><button type="button" class="btn" id="bookPrev" data-i="bookPrev">もどる</button><p class="bkdots" id="bookDots" aria-hidden="true"></p><button type="button" class="btn main" id="bookNext"></button></div></div></div></dialog>
+  <div class="bkfoot"><button type="button" class="btn" id="bookPrev" data-i="bookPrev">戻る</button><p class="bkdots" id="bookDots" aria-hidden="true"></p><button type="button" class="btn main" id="bookNext"></button></div></div></div></dialog>
 <dialog class="sheet" id="quests"><div class="sh"><h2 data-i="qTitle" tabindex="-1" autofocus>ともるのクエスト帳</h2><button type="button" class="close" aria-label="閉じる">✕</button></div><div id="qBody"></div></dialog>
 <dialog class="sheet" id="howto" aria-labelledby="howtoT"><div class="sh"><h2 id="howtoT" data-i="nvHelp" tabindex="-1" autofocus>使い方</h2><button type="button" class="close" aria-label="閉じる">✕</button></div><dl class="howto" id="howtoL"></dl><div class="acts"><a class="btn" href="help/" target="_blank" rel="noopener" data-i="nvTrouble">こまったときは</a></div></dialog>
 <dialog class="sheet" id="day" aria-labelledby="dayT"><div class="sh"><h2 id="dayT" data-i="dyT" tabindex="-1" autofocus>今日の目標</h2><button type="button" class="close" aria-label="閉じる">✕</button></div>
  <div class="daytop"><span id="dayRing"></span><div><p class="big" id="dayBig"></p><p class="note" id="daySay"></p></div></div>
- <div class="dayset"><label for="dayMin" data-i="dySet"></label><output id="dayMinV" for="dayMin"></output><button type="button" class="btn" id="dayLess" aria-label="5分へらす">−</button><input type="range" id="dayMin" min="15" max="480" step="5"><button type="button" class="btn" id="dayMore" aria-label="5分ふやす">＋</button></div>
+ <div class="dayset"><label for="dayMin" data-i="dySet"></label><output id="dayMinV" for="dayMin"></output><button type="button" class="btn" id="dayLess" aria-label="5分減らす">−</button><input type="range" id="dayMin" min="15" max="480" step="5"><button type="button" class="btn" id="dayMore" aria-label="5分増やす">＋</button></div>
  <h3 data-i="dyTasks"></h3><ul class="daytasks" id="dayTasks"></ul>
  <h3 data-i="dyWeek"></h3><div class="dayweek" id="dayWeek" role="img"></div><p class="note" id="dayRest"></p><p class="note" id="dayBest"></p></dialog>
 <dialog class="sheet" id="recD" aria-labelledby="recT"><div class="sh"><h2 id="recT" tabindex="-1" autofocus></h2><button type="button" class="close" aria-label="閉じる">✕</button></div>
  <p class="note" id="recWhen" hidden></p>
  <form id="recF" novalidate>
   <div class="pair"><div><label class="f" for="recSj" data-i="subjLabel">科目</label><select id="recSj"></select></div><div id="recDayB"><label class="f" for="recDay" data-i="recDay">勉強した日</label><input type="date" id="recDay"></div></div>
-  <label class="f" for="recMin" data-i="recMin">時間（分）</label><div class="recmin"><button type="button" class="btn" id="recLess" aria-label="5分へらす">−</button><input type="number" id="recMin" inputmode="numeric" min="1" max="600" step="1" aria-describedby="recCap"><button type="button" class="btn" id="recMore" aria-label="5分ふやす">＋</button></div>
+  <label class="f" for="recMin" data-i="recMin">時間（分）</label><div class="recmin"><button type="button" class="btn" id="recLess" aria-label="5分減らす">−</button><input type="number" id="recMin" inputmode="numeric" min="1" max="600" step="1" aria-describedby="recCap"><button type="button" class="btn" id="recMore" aria-label="5分増やす">＋</button></div>
   <p class="note" id="recCap"></p><div class="chips" id="recQ" role="group" aria-label="よくある時間"></div>
   <label class="f" for="recMemo" data-i="memoLabel">内容（任意）</label><input type="text" id="recMemo" maxlength="40" autocomplete="off">
   <p class="f" id="recFeelL" data-i="recFeel">どうでしたか？（任意）</p><div id="recFeel"></div>
@@ -10688,9 +10688,9 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
  <p class="note" id="recNote"></p></dialog>
 <dialog class="sheet away" id="twin" aria-labelledby="twinT"><div class="sh"><h2 id="twinT" data-i="twT" tabindex="-1" autofocus>べつの画面で集中中です</h2></div><p data-i="twP"></p><div class="awayActs"><button type="button" class="btn main" id="twinGo" data-i="twGo">こちらで続ける</button></div></dialog>
 <dialog class="sheet" id="bkd" aria-labelledby="bkdT"><div class="sh"><h2 id="bkdT" data-i="bkBack" tabindex="-1" autofocus>バックアップから戻す</h2><button type="button" class="close" aria-label="閉じる">✕</button></div>
- <div id="bkIn"><p data-i="bkInP"></p><button type="button" class="btn" id="bkPick" data-i="bkPick">ファイルをえらぶ</button><input type="file" id="bkFile" accept=".json,.txt,application/json,text/plain" hidden>
+ <div id="bkIn"><p data-i="bkInP"></p><button type="button" class="btn" id="bkPick" data-i="bkPick">ファイルを選ぶ</button><input type="file" id="bkFile" accept=".json,.txt,application/json,text/plain" hidden>
   <label class="f" for="bk" data-i="bkPasteL">コピーした文字をはりつける</label><textarea id="bk" rows="3" spellcheck="false" autocomplete="off"></textarea>
-  <div class="acts"><button type="button" class="btn main" id="bkLook" data-i="bkLook">中身をたしかめる</button></div></div>
+  <div class="acts"><button type="button" class="btn main" id="bkLook" data-i="bkLook">中身を確かめる</button></div></div>
  <div id="bkOut" hidden></div>
  <p class="msg err" id="bkErr" role="alert"></p></dialog>
 <div class="keepline" id="keepline" role="status" hidden></div>
@@ -10722,7 +10722,7 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
  </form>
 </dialog>
 <div class="over" id="over">
- <nav class="menu" id="menu" aria-label="メニュー"><button type="button" id="m-town"><span data-ic="places"></span><b data-i="nvTown">町</b></button><button type="button" id="m-log"><span data-ic="chart"></span><b data-i="navLog">きろく</b></button><button type="button" class="go" id="m-go"><span class="ball" data-ic="play" aria-hidden="true"></span><i id="goS"></i><b id="goT">はじめる</b></button><span id="goD" data-i="nvOpen" hidden></span><button type="button" id="b-friends" aria-expanded="false" aria-controls="friends"><span data-ic="friends"></span><b data-i="frTitle">友だち</b><i class="dot" id="frDot" hidden></i></button><button type="button" id="b-info" aria-expanded="false" aria-controls="drawer"><span data-ic="more"></span><b data-i="mnMore">その他</b><i class="dot" id="qDot" hidden></i></button></nav>
+ <nav class="menu" id="menu" aria-label="メニュー"><button type="button" id="m-town"><span data-ic="places"></span><b data-i="nvTown">町</b></button><button type="button" id="m-log"><span data-ic="chart"></span><b data-i="navLog">記録</b></button><button type="button" class="go" id="m-go"><span class="ball" data-ic="play" aria-hidden="true"></span><i id="goS"></i><b id="goT">はじめる</b></button><span id="goD" data-i="nvOpen" hidden></span><button type="button" id="b-friends" aria-expanded="false" aria-controls="friends"><span data-ic="friends"></span><b data-i="frTitle">友だち</b><i class="dot" id="frDot" hidden></i></button><button type="button" id="b-info" aria-expanded="false" aria-controls="drawer"><span data-ic="more"></span><b data-i="mnMore">その他</b><i class="dot" id="qDot" hidden></i></button></nav>
  <section class="places fr sheetp" id="friends" aria-label="友だちとグループ" hidden></section>
  <section class="drawer sheetp" id="drawer" aria-label="その他" hidden>
   <button type="button" class="newsc" id="newsC" hidden><b data-i="nwT">お知らせ</b><span id="newsL"></span><i class="dot" id="newsDot" hidden><span class="vh">新しい</span></i></button>
@@ -10731,7 +10731,7 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
   <h2 data-i="nvStudy">勉強</h2>
   <div class="more"><button type="button" data-go="#exam"><span data-ic="exam"></span><b data-i="navExam">受験・テスト</b></button><button type="button" data-go="cal"><span data-ic="calendar"></span><b data-i="mnCal">カレンダー</b></button></div>
   <h2 data-i="nvApp">アプリ</h2>
-  <div class="more"><button type="button" data-go="music"><span data-ic="music"></span><b data-i="nvMusic">音楽</b></button><button type="button" data-go="#prefs"><span data-ic="gear"></span><b data-i="navPrefs">せってい</b></button><button type="button" data-go="help"><span data-ic="overview"></span><b data-i="nvHelp">使い方</b></button><button type="button" data-go="fb"><span data-ic="mail"></span><b data-i="fbBtn">感想を送る</b></button></div>
+  <div class="more"><button type="button" data-go="music"><span data-ic="music"></span><b data-i="nvMusic">音楽</b></button><button type="button" data-go="#prefs"><span data-ic="gear"></span><b data-i="navPrefs">設定</b></button><button type="button" data-go="help"><span data-ic="overview"></span><b data-i="nvHelp">使い方</b></button><button type="button" data-go="fb"><span data-ic="mail"></span><b data-i="fbBtn">感想を送る</b></button></div>
   <p class="pagelinks"></p>
  </section>
 </div>
@@ -10754,11 +10754,11 @@ document.getElementById("moreFonts").media = "all";
 const I18N = {
 	ja: {
 		appName: "Focusfamily",
-		navLog: "きろく",
+		navLog: "記録",
 		navExam: "受験・テスト",
-		navPrefs: "せってい",
+		navPrefs: "設定",
 		loading: "町を準備しています…",
-		noGL: "この端末では立体表示ができませんでした。下の一覧から席をえらべます。",
+		noGL: "この端末では立体表示ができませんでした。下の一覧から席を選べます。",
 		hint: "ドラッグで移動・ピンチで拡大・席をタップ",
 		camA: "{s}",
 		cam_auto: "自動",
@@ -10770,7 +10770,7 @@ const I18N = {
 		lgBreak: "休憩中",
 		lgSolo: "ひとり札（両隣は空席のまま）",
 		lgFree: "座れる席",
-		pickList: "一覧から席をえらぶ",
+		pickList: "一覧から席を選ぶ",
 		mapGrand: "中央図書館",
 		mapGrandSub: "100席・吹き抜けの本棚",
 		mapClass: "放課後の教室",
@@ -10790,7 +10790,7 @@ const I18N = {
 		boardDuty: "日直　ともる",
 		mottoT: "学級目標",
 		motto: "毎日すこしずつ、前へ",
-		m_moved: "{m}に着きました。好きな席をえらんでください。",
+		m_moved: "{m}に着きました。好きな席を選んでください。",
 		m_moveExam: "本番モードの途中は移動できません。",
 		m_cityLocked: "ここは物語の第{c}章で開きます。勉強を続けると読めます。",
 		m_citySoon: "ここは準備中です。",
@@ -10802,8 +10802,8 @@ const I18N = {
 		seatWin: "窓辺の席 {n}",
 		seatHall: "長テーブル{t}・{n}番",
 		seatBooth: "個室ブース {n}",
-		pickSeat: "席をえらんでください",
-		pickSeatSub: "画面の椅子をタップするか、一覧からえらべます。",
+		pickSeat: "席を選んでください",
+		pickSeatSub: "画面の椅子をタップするか、一覧から選べます。",
 		free: "空いています",
 		mine: "あなたの席です",
 		blocked: "ひとり札で空けてある席です（座れません）",
@@ -10821,7 +10821,7 @@ const I18N = {
 		memoLabel: "内容（任意）",
 		memoPh: "例：英単語 50個",
 		durLabel: "集中する時間",
-		setBack: "もどる",
+		setBack: "戻る",
 		gainPv: "もらえるあかり +{n}",
 		gainWatch: "もらえるあかり 1分ごとに +1",
 		start: "はじめる",
@@ -10829,7 +10829,7 @@ const I18N = {
 		pause: "一時停止（残り{n}回）",
 		pauseNone: "一時停止は25分ごとに1回",
 		resume: "再開する",
-		end: "おわる",
+		end: "終わる",
 		skipBreak: "休憩をとばす",
 		exitExam: "本番モードをやめる",
 		mCustom: "カスタム",
@@ -10841,8 +10841,8 @@ const I18N = {
 		phBreak: "休憩中",
 		phExam: "本番モード {d}日目 {i}/{n}",
 		subIdle: "時間を決めて「はじめる」",
-		subWatch: "測るだけ：おわるまでカウント",
-		subPaused: "あと {t}。5分をこえると、止めたところまでを記録しておわります。",
+		subWatch: "測るだけ：終わるまでカウント",
+		subPaused: "あと {t}。5分をこえると、止めたところまでを記録して終わります。",
 		subBreak: "休憩が終わったら、またやろう",
 		subExam: "{name}　次：{next}",
 		subExamLast: "{name}　これで最後",
@@ -10859,19 +10859,19 @@ const I18N = {
 		m_sat: "{s} に座りました。",
 		m_left: "席を立ちました。",
 		m_start: "集中をはじめました。",
-		m_pause: "一時停止中。5分をこえると、ここまでを記録しておわります。",
+		m_pause: "一時停止中。5分をこえると、ここまでを記録して終わります。",
 		m_pauseOver: "一時停止が5分をこえたので、{m}分で記録しました。",
 		m_back: "おかえりなさい。席はそのままです。",
 		m_break: "{m}分集中しました。{n}分休みましょう。",
 		m_done: "{m}分集中しました。おつかれさまでした。",
 		m_short: "1分未満だったので記録しませんでした。",
-		m_breakEnd: "休憩おわり。もう1回やりますか？",
-		m_breakLate: "休憩がおわりました。",
+		m_breakEnd: "休憩終わり。もう1回やりますか？",
+		m_breakLate: "休憩が終わりました。",
 		m_taken: "その席はいま使われています。",
 		m_seatMoved: "席がほかの人にわたったので、空いている席に移りました。",
 		m_seatMovedOn: "席がほかの人にわたったので、空いている席に移りました。記録は続いています。",
 		m_seatGoneOn: "席がほかの人にわたりました。記録は続いています。",
-		m_seatGone: "集中しているあいだに、席がほかの人にわたりました。ほかの席や場所をえらんでください。",
+		m_seatGone: "集中しているあいだに、席がほかの人にわたりました。ほかの席や場所を選んでください。",
 		m_blocked: "その席は、となりの人のひとり札で空けてあります。",
 		m_soloNo: "両隣が空いているときだけ、ひとり札を出せます。",
 		m_soloOn: "ひとり札を出しました。両隣には誰も座れません。",
@@ -10881,12 +10881,12 @@ const I18N = {
 		hmH: "{h}時間{m}分",
 		hmH0: "{h}時間",
 		hmM: "{m}分",
-		bookPrev: "もどる",
+		bookPrev: "戻る",
 		bookNext: "つぎへ",
 		bookEnd: "閉じる",
 		tmFocus: "……（となりで静かに灯っています）",
 		tmBreak: "ふう、ひと休み。お茶でもどうぞ",
-		tmPick: "好きな席をえらんでね。窓辺も個室もあいてるよ",
+		tmPick: "好きな席を選んでね。窓辺も個室もあいてるよ",
 		tmReady: "準備ができたら「はじめる」だよ",
 		fbBtn: "感想を送る",
 		fbTitle: "Focusfamilyの感想",
@@ -10906,11 +10906,11 @@ const I18N = {
 		testTitle: "開発に協力する",
 		anaL: "使い方の数字を送る",
 		anaHelp:
-			"ひらいた日、集中した分数、使った機能、画面の大きさなどです。ニックネームはつけません。アプリを良くするためだけに使います。",
+			"開いた日、集中した分数、使った機能、画面の大きさなどです。ニックネームはつけません。アプリを良くするためだけに使います。",
 		testerL: "参加番号（運営から番号をもらった人だけ）",
 		m_recover: "前回の集中は、画面が閉じる前までを記録しました。",
 		m_exam: "本番モードをはじめました。最初は「{name}」です。",
-		m_examEnd: "本番モードがすべておわりました。おつかれさまでした。",
+		m_examEnd: "本番モードがすべて終わりました。おつかれさまでした。",
 		m_examStop: "本番モードをやめました。",
 		demoNoteOn:
 			"「見本」と書いてあるうすい色の人は、部屋がさみしく見えないように置いています。1つの部屋に3人までで、人数には入れていません。ほかの人は、いま本当にいる人です。",
@@ -10923,19 +10923,19 @@ const I18N = {
 		profH: "プロフィール",
 		ctTitle: "部屋のチャット",
 		chOffline: "いまはつながっていません。つながると、チャットが使えます。",
-		chOffNote: "部屋のスタンプと文字は、オフになっています（「せってい」で変えられます）。",
+		chOffNote: "部屋のスタンプと文字は、オフになっています（「設定」で変えられます）。",
 		chTurnOn: "チャットを使う",
 		chUnder13:
 			"部屋のスタンプと文字は13歳から使えます。勉強はそのまま使えます。生まれた年と月の答えは、ここでは変えられません。13歳になったら、「感想を送る」にユーザー名を書いて、運営に知らせてください。",
-		chRule: "スタンプは部屋のみんなに、文字は友だちと同じグループの人だけにとどきます。",
-		chRuleStamp: "スタンプは、部屋のみんなにとどきます。",
-		chRuleAll: "スタンプも文字も、部屋のみんなにとどきます。",
+		chRule: "スタンプは部屋のみんなに、文字は友だちと同じグループの人だけに届きます。",
+		chRuleStamp: "スタンプは、部屋のみんなに届きます。",
+		chRuleAll: "スタンプも文字も、部屋のみんなに届きます。",
 		chRepHint: "いやなことがあったら「…」から通報・ブロックできます。",
-		chTo: "とどく人：{n}",
-		chToMore: "とどく人：{n} ほか{m}人",
-		chToAll: "とどく人：部屋のみんな",
+		chTo: "届く人：{n}",
+		chToMore: "届く人：{n} ほか{m}人",
+		chToAll: "届く人：部屋のみんな",
 		chSafe: "住所・学校・電話・SNSのIDは書かないでください。",
-		chScopeWait: "文字を送れるか、たしかめています…",
+		chScopeWait: "文字を送れるか、確かめています…",
 		chNoFriend: "文字は、友だちが同じ部屋にいるときに送れます。",
 		chWait: "いま文字を読める友だちがいません。友だちがチャットを開くと、送れるようになることがあります。",
 		chInvite: "友だちを招待",
@@ -10991,25 +10991,25 @@ const I18N = {
 		goal_other: "そのほか",
 		vibe_none: "なし",
 		strictL: "きびしいモード（集中中に15秒以上ほかのアプリを見ると、その回は終わってあかりがもらえない）",
-		m_strictEnd: "きびしいモード：15秒以上はなれたので、{m}分で記録しておわりました。あかりはありません。",
+		m_strictEnd: "きびしいモード：15秒以上離れたので、{m}分で記録して終わりました。あかりはありません。",
 		readLabel: "読んでいる本",
 		shelfH: "本だな（読書の記録）",
 		readNoTitle: "題名なし",
 		readTimes: "{n}回",
 		shelfNone: "科目を「読書」にして集中すると、読んだ本がここにたまります",
-		plNew: "約束をつくる",
+		plNew: "約束を作る",
 		plTitle: "なにをする？",
 		plTitlePh: "例：数学のテスト勉強",
 		plWhen: "いつ",
 		plMin: "何分",
 		plWhere: "どこで",
-		plMake: "約束をつくる",
+		plMake: "約束を作る",
 		plBy: "{n}・{m}人が参加",
 		plJoin: "参加する",
 		plLeave: "やめる",
 		plDelete: "消す",
 		plNone: "まだ約束はありません。友だちと時間を決めて、いっしょに勉強しよう",
-		pl_ok: "約束をつくりました。友だちに見えます",
+		pl_ok: "約束を作りました。友だちに見えます",
 		pl_invalid: "なにをするか・いつ（30日以内）を入れてください",
 		pl_limit: "約束は5つまでです",
 		rkH: "今月のランキング（友だち）",
@@ -11024,12 +11024,12 @@ const I18N = {
 		pwaAlready: "もうホーム画面から開いています",
 		pwaDone: "ホーム画面に追加しました",
 		pwaLater: "あとで追加できます",
-		pwaIos: "このページをサファリで開いてから、もう一度おしてください",
-		pwaOther: "ブラウザのメニューから「ホーム画面に追加」または「アプリをインストール」をえらんでください",
+		pwaIos: "このページをサファリで開いてから、もう一度押してください",
+		pwaOther: "ブラウザのメニューから「ホーム画面に追加」または「アプリをインストール」を選んでください",
 		unlockInvite: "友だちを{n}人招待すると全部の場所が開きます（いま{h}人）",
 		shopCells: "広さ {w}×{d}マス",
 		localNote:
-			"記録は、この{dev}に自動で保存されます。消えないように「せってい」からバックアップを取れます。タイマーで測った科目と時間は、友だちランキングのためにサーバーにも送ります。メモ、感想、手入力の記録は送りません。",
+			"記録は、この{dev}に自動で保存されます。消えないように「設定」からバックアップを取れます。タイマーで測った科目と時間は、友だちランキングのためにサーバーにも送ります。メモ、感想、手入力の記録は送りません。",
 		unitMin: "分",
 		unitDay: "日",
 		unitH: "時間",
@@ -11126,17 +11126,17 @@ const I18N = {
 		qBonusWhy: "あと{n}つで章のごほうび",
 		qBonusAll: "できた分を受け取ると、章のごほうび",
 		shopCat_all: "すべて",
-		shopCat_nature: "しぜん",
-		shopCat_furn: "かぐ",
+		shopCat_nature: "自然",
+		shopCat_furn: "家具",
 		shopCat_light: "町のもの",
-		shopCat_build: "たてもの",
+		shopCat_build: "建物",
 		shopNew: "新作",
 		shopOwn: "いま{n}こ",
 		stcloset: "クローゼット",
 		stcoins: "コイン",
 		stpremium: "プレミアム",
 		clLocked: "クローゼットは、はじめての集中が終わると開きます。",
-		clHat: "ぼうし",
+		clHat: "帽子",
 		clGlasses: "めがね",
 		clOn: "着ている",
 		clWear: "着る",
@@ -11152,8 +11152,8 @@ const I18N = {
 		clPoorCoin: "コインが足りません",
 		clChanged: "着がえました",
 		pmFree: "いまは、下のプレミアムの内容を無料で使えます。",
-		pm2: "部屋番号をえらべる",
-		pm2d: "すいている部屋をえらんで入れます",
+		pm2: "部屋番号を選べる",
+		pm2d: "すいている部屋を選んで入れます",
 		pm3: "毎月のコイン",
 		pm3d: "毎月はじめにコインがもらえます",
 		pm4: "王冠マーク",
@@ -11178,7 +11178,7 @@ const I18N = {
 		qSayBonus: "よくできたね！下のごほうびを受け取ってね。",
 		qSayDone: "この章はおしまい。次の章も見てみよう！",
 		qSayWait: "この章はおしまい。次の章が開くまで、ゆっくり待とう。",
-		qSayEnd: "十の章が全部おわったよ。いっしょに歩いてくれて、ありがとう！",
+		qSayEnd: "十の章が全部終わったよ。いっしょに歩いてくれて、ありがとう！",
 		qGotMsg: "ごほうびの {n}あかり を受け取りました",
 		qBonusMsg: "章のごほうびを受け取りました！",
 		mnQuest: "クエスト",
@@ -11220,8 +11220,8 @@ const I18N = {
 		frBoostHelp: "友だちと同じ部屋で同時に集中すると、その分のあかりが2倍になります。",
 		frAdd: "申請",
 		frReceived: "届いた申請",
-		frReceivedNote: "友だちになると、同じ部屋で文字も送りあえます。知らない人なら、断ってだいじょうぶ。",
-		frReceivedNote0: "知らない人なら、断ってだいじょうぶ。",
+		frReceivedNote: "友だちになると、同じ部屋で文字も送りあえます。知らない人なら、断って大丈夫。",
+		frReceivedNote0: "知らない人なら、断って大丈夫。",
 		frAccept: "承認",
 		frDecline: "断る",
 		frBlock: "通報・ブロック",
@@ -11254,7 +11254,7 @@ const I18N = {
 		travelT: "{name}を準備しています…",
 		openLocked: "開 {o}・鍵 {l}",
 		quickEnter: "すぐ入る",
-		enterPick: "入って席をえらぶ",
+		enterPick: "入って席を選ぶ",
 		unlockLeft: "あと{left}集中すると開きます",
 		leftShort: "あと{left}",
 		lockedBtn: "まだ入れません",
@@ -11292,12 +11292,12 @@ const I18N = {
 		htN: "小さめ|ふつう|大きめ",
 		bdN: "細め|ふつう|しっかり",
 		ccCol: "色 {n}",
-		ccPick: "じぶんでえらぶ",
+		ccPick: "じぶんで選ぶ",
 		ccEyes: "目の形",
 		coachSkip: "とばす",
 		coachDone: "はじめての集中です。",
 		ccBottom: "ボトムス",
-		ccShoes: "くつ",
+		ccShoes: "靴",
 		eyesN: "まんまる|やさしい|ちいさめ|まつげ",
 		mapBloom: "カフェ・ブルーム",
 		mapBloomSub: "24席・花とネオンのおしゃれカフェ",
@@ -11308,10 +11308,10 @@ const I18N = {
 		seatBlLong: "ブルーム・大テーブル {n}",
 		seatBlSofa: "ブルーム・ソファ {n}",
 		fold: "▴ たたむ",
-		unfold: "▾ ひらく",
+		unfold: "▾ 開く",
 		nsBoard1: "今日もおつかれさま",
 		nsBoard2: "静かに・スマホはマナーモード",
-		nsBoard3: "朝までひらいています",
+		nsBoard3: "朝まで開いています",
 		spkTitle: "スピーカー",
 		spkSong: "曲",
 		spkAmb: "環境音（音楽と重ねて流れます）",
@@ -11372,7 +11372,7 @@ const I18N = {
 		done: "閉じる",
 		myHint: "「机に座る」で勉強できます",
 		m_placed: "{n}を置きました",
-		m_noRoom: "そこには置けません。ほかの場所をえらんでください。",
+		m_noRoom: "そこには置けません。ほかの場所を選んでください。",
 		it_sofa: "ソファ",
 		it_armchair: "ひとりがけソファ",
 		it_bed: "ベッド",
@@ -11409,10 +11409,10 @@ const I18N = {
 		inRoom: "この部屋にいる人",
 		pfAuto: "この名前は、自動でつけたものです。好きな名前に変えられます。",
 		pfName: "名前を変える",
-		nmOff: "前の名前は、運営が使えなくしました。「せってい」で、新しい名前を決めてください。",
+		nmOff: "前の名前は、運営が使えなくしました。「設定」で、新しい名前を決めてください。",
 		pfTask: "いまやっていること",
 		pfDream: "夢",
-		pfMyDream: "「せってい」で夢を書くと、ここに出ます",
+		pfMyDream: "「設定」で夢を書くと、ここに出ます",
 		pfStreak: "今週の日数",
 		pfHours: "合計時間",
 		pfSess: "回数",
@@ -11431,7 +11431,7 @@ const I18N = {
 		cityTowerSub: "物語を読む",
 		cityHint: "矢印キー・地面タップで歩く／建物にふれると中へ",
 		color: "服の色",
-		dimL: "画面を暗くする（集中中に60秒さわらないとき）",
+		dimL: "画面を暗くする（集中中に60秒触らないとき）",
 		darkL: "もっと暗く（電池を節約）",
 		darkN: "部屋の絵を消して、まっ黒な画面に時計だけを出します。",
 		clSkin: "コーデ（スキン）",
@@ -11468,14 +11468,14 @@ const I18N = {
 		lookRetro: "レトロ",
 		lookClear: "くっきり",
 		react: "集中中にほかのアプリを見たら記録する",
-		sleepTap: "集中中。タップでもどる",
+		sleepTap: "集中中。タップで戻る",
 		backup: "バックアップ",
 		backupHelp:
 			"記録、キャラクター、あかり、マイホーム、設定をまとめて保存しておけます。スマホをかえたときや、データが消えたときに戻せます。友だちは入りません。",
 		copy: "コピー",
 		restore: "復元",
 		copied: "コピーしました。",
-		copyFail: "コピーできませんでした。文字をえらんで手動でコピーしてください。",
+		copyFail: "コピーできませんでした。文字を選んで手動でコピーしてください。",
 		restored: "{n}件の記録を復元しました。",
 		badBackup: "バックアップの形式が正しくありません。",
 		defName: "新しい人",
@@ -12326,9 +12326,9 @@ const esc = s =>
 	);
 /* the app's own files with a fingerprint of their content, written by tools/fmt.mjs (tools/files.mjs): a changed file gets a new address, an unchanged one is never loaded twice */
 const FILES = {
-	"js/avatar.js": "a69979",
+	"js/avatar.js": "de9e09",
 	"js/chibi.js": "616652",
-	"js/day.js": "8dbaf2",
+	"js/day.js": "e5d63f",
 	"js/folk.js": "255b28",
 	"js/fx.js": "416501",
 	"js/icons.js": "fc09fd",
@@ -12340,7 +12340,7 @@ const FILES = {
 	"js/story.js": "4c06f4",
 	"js/tomoru.js": "357e96",
 	"js/toon.js": "8d973f",
-	"js/week.js": "acce23",
+	"js/week.js": "0b69fc",
 	"assets/bld/library.glb": "a4bc31",
 	"assets/buildings.glb": "473375",
 	"assets/chars.glb": "b99fb7",
@@ -13560,7 +13560,7 @@ const Day = {
 			saveP();
 		}
 	},
-	/* a to-do was finished today, or it was not after all: きろく keeps its words */
+	/* a to-do was finished today, or it was not after all: 記録 keeps its words */
 	fin(x, on) {
 		store.pull("days");
 		const e = (days[dayKey(now())] ||= {});
@@ -13771,13 +13771,13 @@ let setupOpen = false;
 let askHold = false; /* the start-up question "were you studying?" is open: the session neither runs nor ends nor refreshes its heartbeat until it is answered */
 let endArm = 0,
 	endAt = 0,
-	endReset = () => {}; /* おわる two-step state (see b-end) */
+	endReset = () => {}; /* 終わる two-step state (see b-end) */
 /* ---------- two tabs: only one of them owns the running session ----------
    "tab" in the storage names the owner (read before anything is recorded, so a session is never recorded or paid twice); a Web Lock tells whether that tab is still there, without locks the time of its last save does.
    The other tab shows what is running (S is a copy, askHold keeps it still) under a sheet with one button that brings the session over. */
 Object.assign(I18N.ja, {
 	twT: "べつの画面で集中中です",
-	twP: "タイマーは、先に開いたほうの画面で動いています。この画面は閉じてもだいじょうぶです。先の画面を閉じると、ここで続きます。",
+	twP: "タイマーは、先に開いたほうの画面で動いています。この画面は閉じても大丈夫です。先の画面を閉じると、ここで続きます。",
 	twGo: "こちらで続ける"
 });
 const RUN = p => p === "focus" || p === "paused" || p === "exam";
@@ -14318,7 +14318,7 @@ for (const ev of ["click", "keydown"])
 	);
 /* a pause may last 5 minutes. After that the session is over and recorded as it stood when the pause began: the minutes studied keep their あかり, the time away is never recorded as study. */
 Object.assign(I18N.ja, {
-	m_pauseOver0: "一時停止が5分をこえたので、おわりました。1分未満なので記録はありません。",
+	m_pauseOver0: "一時停止が5分をこえたので、終わりました。1分未満なので記録はありません。",
 	rwPauseOver: "一時停止が5分をこえたので、ここまでで記録しました。"
 });
 function pauseOver() {
@@ -14326,24 +14326,24 @@ function pauseOver() {
 	sayStay(m >= 1 ? "m_pauseOver" : "m_pauseOver0", {m});
 	track("pause_over", {min: m});
 }
-/* the end of a focus session or of a break: a soft chime (setting おわりの音), a short vibration, the dim screen wakes, and a notification for students who asked for one (only while they look at another screen) */
+/* the end of a focus session or of a break: a soft chime (setting 終わりの音), a short vibration, the dim screen wakes, and a notification for students who asked for one (only while they look at another screen) */
 Object.assign(I18N.ja, {
-	endSndL: "おわりの音",
+	endSndL: "終わりの音",
 	ntfH: "通知",
-	ntfP: "オンにしたものだけ、しらせます。アプリを開いているあいだ（ほかの画面を見ているときも）だけ届きます。",
-	endNtfL: "集中と休憩のおわり",
+	ntfP: "オンにしたものだけ、知らせます。アプリを開いているあいだ（ほかの画面を見ているときも）だけ届きます。",
+	endNtfL: "集中と休憩の終わり",
 	plNtfL: "友だち・グループとの約束の5分前",
 	shNtfL: "一斉スタートの5分前",
 	ntfQuietL: "夜10時から朝7時までは出さない",
 	ntfNo: "このブラウザでは通知が使えません。",
 	ntfDenied: "通知がゆるされていません。ブラウザの設定で通知をゆるすと使えます。",
 	ntfOn:
-		"通知をオンにしました。スマホの画面を消しているあいだは、おくれたり、届かなかったりすることがあります。",
+		"通知をオンにしました。スマホの画面を消しているあいだは、遅れたり、届かなかったりすることがあります。",
 	ntfPlan: "あと{n}分で、約束の時間です（{m}・{l}分）。",
 	ntfShare: "あと{n}分で、一斉スタートです。",
 	ntfShareIn: "あと{n}分で、一斉スタートです。席はとってあります。",
-	ntfFocus: "{m}分の集中がおわりました。おつかれさまです。",
-	ntfBreak: "休憩がおわりました。もう1回やりますか？"
+	ntfFocus: "{m}分の集中が終わりました。おつかれさまです。",
+	ntfBreak: "休憩が終わりました。もう1回やりますか？"
 });
 /* from 23:00 to 04:00 nothing asks for one more session; whoever wants to go on can */
 const late = () => DAY.nightAt(new Date(now()).getHours());
@@ -14547,7 +14547,7 @@ function finish(complete, o = {}) {
 }
 /* strict mode: the student left this screen for more than 15 s. Only the time up to the moment of leaving is recorded, there is no あかり, the dim screen goes and one message says what happened. */
 Object.assign(I18N.ja, {
-	m_strictEnd0: "きびしいモード：15秒以上はなれたので、おわりました。1分未満なので記録はありません。"
+	m_strictEnd0: "きびしいモード：15秒以上離れたので、終わりました。1分未満なので記録はありません。"
 });
 function strictEnd() {
 	if (!Tabs.mine()) return;
@@ -14569,7 +14569,7 @@ function skipBreak() {
 /* the next session at once with the same length and subject, whatever the phase is (break running, break over, ended early). In the town there is no seat: はじめる finds one and opens the timer. */
 Object.assign(I18N.ja, {
 	m_again: "今日{n}回目の集中、スタート！",
-	nxTitle: "休憩おわり",
+	nxTitle: "休憩終わり",
 	nxAsk: "もう1回やりますか？",
 	nxLater: "今日はここまで",
 	nxLate: "ここまでにしますか？",
@@ -14930,14 +14930,14 @@ Object.assign(I18N.ja, {
 	phShared: "いっしょに集中中",
 	shGo: "一斉スタートの時間です。25分の集中をはじめました。",
 	shGoN: "{n}人で一斉スタート！25分の集中をはじめました。",
-	shLate: "一斉スタートは、もうはじまっています。のこり{m}分を記録します。",
-	shLateN: "{n}人がもうはじめています。のこり{m}分を記録します。",
-	shMissed: "一斉スタートの集中は、もうおわりました。記録はありません。つぎは{t}です。",
+	shLate: "一斉スタートは、もうはじまっています。残り{m}分を記録します。",
+	shLateN: "{n}人がもうはじめています。残り{m}分を記録します。",
+	shMissed: "一斉スタートの集中は、もう終わりました。記録はありません。つぎは{t}です。",
 	shNote: "この部屋の{n}人で、さいごまでやりました。",
 	shDone: "{n}人でやりきりました",
 	shCheer: "おつかれさまを送る",
 	shSent: "おつかれさまを送りました",
-	shGot: "「おつかれさま」が{n}つとどきました"
+	shGot: "「おつかれさま」が{n}つ届きました"
 });
 const Shared = {
 	EVERY: 30 * 60e3,
@@ -15167,7 +15167,7 @@ function startSignal(n) {
 	} catch (e) {}
 	if (document.hidden) Ntf.send(n ? t("shGoN", {n: n + 1}) : t("shGo"), "shNtf");
 }
-/* today's list (kept on this device): unfinished items carry over to the next day, finished ones are cleared (they stay in きろく: days[k].f).
+/* today's list (kept on this device): unfinished items carry over to the next day, finished ones are cleared (they stay in 記録: days[k].f).
    An item: {id, t: its words, done, subj, min: subject and length of its last session, or what its words say}. The item for the next session is the one whose words stand in the field 内容: one tap puts them there, with subject and length */
 Object.assign(I18N.ja, {
 	tdGo: "「{x}」をつぎの集中でやる",
@@ -15178,7 +15178,7 @@ Object.assign(I18N.ja, {
 	tdPicked: "つぎの集中でやります：{x}",
 	tdFin: "「{x}」が終わった",
 	tdRv: "「{s}」を10分おさらい",
-	tdRvWhy: "きのう、むずかしかった科目です",
+	tdRvWhy: "きのう、難しかった科目です",
 	tdRvMemo: "おさらい"
 });
 function todoList() {
@@ -15389,7 +15389,7 @@ setTimeout(() => {
 	b.onclick = pip;
 	renderTodo();
 }, 0);
-/* はなれた時間: how long the screen was off or another app was open while a session ran, from the first to the last minute of what is recorded. It is written into the record as it is and takes nothing away: with paper and pencil the phone lies there dark */
+/* 離れた時間: how long the screen was off or another app was open while a session ran, from the first to the last minute of what is recorded. It is written into the record as it is and takes nothing away: with paper and pencil the phone lies there dark */
 const Away = {
 	hide() {
 		if ((S.phase === "focus" || S.phase === "exam") && !S.hid && !pipOpen()) S.hid = now();
@@ -15554,7 +15554,7 @@ function renderTimer() {
 	$("b-resume").hidden = ph !== "paused";
 	$("b-end").hidden = !(ph === "focus" || ph === "paused");
 	if (endArm && $("b-end").hidden) endReset();
-	/* つづける in the bar ends the break too: the other way out stands in the panel */
+	/* 続ける in the bar ends the break too: the other way out stands in the panel */
 	$("b-skip").hidden = ph !== "break" || Calm.on;
 	$("b-exitExam").hidden = ph !== "exam";
 }
@@ -15630,7 +15630,7 @@ if (!P.readAdded) {
 		P.subjects.push({id: uid(), name: "読書", cat: "other", goal: 0});
 	saveP();
 }
-/* reading timer: with the subject 読書 the note field becomes the book's title, and きろく shows a bookshelf */
+/* reading timer: with the subject 読書 the note field becomes the book's title, and 記録 shows a bookshelf */
 const memoHint = () => {
 	const sj = P.subjects.find(x => x.id === $("subj").value);
 	const rd = sj?.name === "読書";
@@ -15655,8 +15655,8 @@ async function begin(plain, once) {
 /* はじめる without a seat: the room of the last seat, the first time the library */
 Object.assign(I18N.ja, {
 	kbdTip: "スペースキーでも、はじめる・一時停止ができます",
-	otherPlace: "ほかの場所をえらぶ",
-	m_full: "空いている席がありません。ほかの場所をえらんでください。"
+	otherPlace: "ほかの場所を選ぶ",
+	m_full: "空いている席がありません。ほかの場所を選んでください。"
 });
 const lastRoom = () =>
 	[P.lastRoom, sessions.findLast?.(s => ROOMS.includes(s.map))?.map, P.map, "grand"].find(
@@ -15710,8 +15710,8 @@ $("b-resume").onclick = () => {
 };
 $("b-skip").onclick = skipBreak;
 $("b-exitExam").onclick = stopExam;
-/* おわる: once a minute has been studied the first press only arms the button (its label changes for 4 s), the second press ends. The same two steps for touch, mouse, keyboard and screen readers (the new label is also announced). */
-Object.assign(I18N.ja, {endSure: "もう一度押すとおわります"});
+/* 終わる: once a minute has been studied the first press only arms the button (its label changes for 4 s), the second press ends. The same two steps for touch, mouse, keyboard and screen readers (the new label is also announced). */
+Object.assign(I18N.ja, {endSure: "もう一度押すと終わります"});
 {
 	const b = $("b-end"),
 		say = document.createElement("span");
@@ -15786,18 +15786,18 @@ document.addEventListener("visibilitychange", () => {
 });
 /* ================= the calm focus view =================
    While a session runs in a room (or at the desk at home) one block says what matters: 集中中, the time, the subject, a thin line and how many real people focus in this room (#fview).
-   Everything else (chips, name tags, bottom bar, 一時停止 / おわる) goes 4 s after the last touch and comes back with a tap, a key, the mouse or keyboard focus.
+   Everything else (chips, name tags, bottom bar, 一時停止 / 終わる) goes 4 s after the last touch and comes back with a tap, a key, the mouse or keyboard focus.
    After 60 s without a touch the last picture of the room stays dark under the clock and nothing is drawn any more (Dim). */
 Object.assign(I18N.ja, {
 	fvWho: "この部屋で{n}人が集中中",
-	fvTip: "画面にさわると、ボタンが出ます",
+	fvTip: "画面に触ると、ボタンが出ます",
 	fvTipPc: "マウスを動かすと、ボタンが出ます",
 	fvMore: "やること",
 	fvMoreA: "今日やること・席・音楽を出す",
 	nvPause: "一時停止"
 });
 const Dim = {
-	/* the picture of the room as it is; true black (せってい: もっと暗く) also where there is no picture: on a page, without 3D */
+	/* the picture of the room as it is; true black (設定: もっと暗く) also where there is no picture: on a page, without 3D */
 	on() {
 		/* an open panel is folded: what comes back later is the calm view */
 		if (curView === "room" && !Calm.on) window.setFold?.(true);
@@ -16042,13 +16042,13 @@ const CFG = window.FOCUSFAMILY_CONFIG || window.TOMOSHIBI_CONFIG || {};
 Object.assign(I18N.ja, {
 	fr_gone: "この人には、いま申請できません。",
 	m_roomMoved: "この部屋には座れる席がなかったので、となりの部屋の席に移りました。",
-	m_noChairSolo: "空いている席は、となりの人のひとり札で空けてあります。ほかの場所をえらんでください。",
-	m_elsewhere: "べつの画面でこのアプリを使っています。この画面で部屋に入るには、席をえらんでください。",
+	m_noChairSolo: "空いている席は、となりの人のひとり札で空けてあります。ほかの場所を選んでください。",
+	m_elsewhere: "べつの画面でこのアプリを使っています。この画面で部屋に入るには、席を選んでください。",
 	m_elsewhere2: "べつの画面でもこのアプリを使っています。ほかの人には、そちらの席が見えています。",
 	m_moveLimit: "部屋をたくさん移ったので、少しのあいだ、ほかの人は見えません。",
 	m_clock: "この端末の時計が変わったので、タイマーを合わせました。",
 	m_boostLate: "友だちといっしょに集中した分、あかりを{n}たしました。",
-	chBlockLater: "通信がとどかなかったので、つながりしだいブロックします。",
+	chBlockLater: "通信が届かなかったので、つながりしだいブロックします。",
 	seatTaken: "使用中です。"
 });
 const SUPABASE_JS = "./vendor/supabase-js-2.119.0/supabase.js",
@@ -17232,7 +17232,7 @@ Object.assign(I18N.ja, {
 	wipT: "サーバーにつないでいません",
 	wipWhy: "サーバーのデータを消したので、いまはこの{dev}だけで動いています。タイマーと記録は使えます。",
 	wpGoN:
-		"友だちやチャットをまた使うときにおします。この{dev}にある名前と記録はそのままで、前の友だちとユーザー名はもどりません。"
+		"友だちやチャットをまた使うときにおします。この{dev}にある名前と記録はそのままで、前の友だちとユーザー名は戻りません。"
 });
 const Net = {
 	asked: false,
@@ -17641,12 +17641,12 @@ function closeCard() {
 }
 /* leaving the seat ends a running session: every way out says so in one line, with the minutes that will be recorded (no extra step) */
 Object.assign(I18N.ja, {
-	whStop: "立つと、いまの集中は{m}分で記録しておわります。",
-	whStop0: "立つと、いまの集中は1分未満なので記録せずにおわります。",
-	whStopEx: "立つと、本番モードはここまでを記録しておわります（いまの科目 {m}分）。",
-	whStopEx0: "立つと、本番モードはここでおわります。",
-	hm_stoodRec: "机から立ったので、{m}分を記録して集中をおわりました",
-	hm_stood0: "机から立ったので、集中をおわりました（1分未満は記録しません）"
+	whStop: "立つと、いまの集中は{m}分で記録して終わります。",
+	whStop0: "立つと、いまの集中は1分未満なので記録せずに終わります。",
+	whStopEx: "立つと、本番モードはここまでを記録して終わります（いまの科目 {m}分）。",
+	whStopEx0: "立つと、本番モードはここで終わります。",
+	hm_stoodRec: "机から立ったので、{m}分を記録して集中を終わりました",
+	hm_stood0: "机から立ったので、集中を終わりました（1分未満は記録しません）"
 });
 const stopMin = () =>
 	S.phase === "exam"
@@ -17937,7 +17937,7 @@ $("b-town").onclick = () => {
 		gr.className = "grab";
 		gr.setAttribute("aria-hidden", "true");
 		hl.prepend(gr);
-		/* 一時停止 / おわる stand in the panel; in the calm view above the bottom bar */
+		/* 一時停止 / 終わる stand in the panel; in the calm view above the bottom bar */
 		const lay = (window.layActs = () => {
 			$("todoHud").after(sc);
 			if (Calm.on) $("sessBar").append(acts);
@@ -18641,7 +18641,7 @@ function renderAkari() {
 			.join("");
 		w.dataset.ok = 1;
 	}
-	/* a counter appears when it means something: あかり with the first reward. The days of study are not a counter up here: they stand in きろく and in the sheet of today's goal */
+	/* a counter appears when it means something: あかり with the first reward. The days of study are not a counter up here: they stand in 記録 and in the sheet of today's goal */
 	const show = {wAk: timed.length > 0, ...(PAY ? {wCo: timed.length > 0} : {})};
 	for (const k in show) $(k).parentElement.hidden = !show[k];
 	w.hidden = (!P.city && !P.mine) || !Object.values(show).some(Boolean);
@@ -20525,11 +20525,11 @@ Object.assign(I18N.ja, {
 	grAll: "すべて",
 	grSearchBtn: "この条件で探す",
 	grFoundNone: "見つかりませんでした。条件を変えるか、自分で作ってみよう",
-	grOpen: "ひらく",
+	grOpen: "開く",
 	grReport: "通報",
 	grReportQ: "グループ「{n}」を通報する",
 	grSafe: "グループには、学校名・住所・SNSのIDを書かないでください。知らない人に会う約束はしないでください。",
-	grBack: "グループ一覧にもどる",
+	grBack: "グループ一覧に戻る",
 	grGoNow: "いまから入る",
 	grLive: "いま勉強中",
 	grPlanN: "{n}人が参加",
@@ -20548,8 +20548,8 @@ Object.assign(I18N.ja, {
 		"部屋で文字も送りあえるのは、招待コードのグループだけです。公開グループの人どうしはスタンプだけです。",
 	grPlans: "勉強の予定",
 	grPlansNone: "まだ予定はありません。時間と場所を決めて、みんなで勉強しよう",
-	grPlanNew: "予定をつくる",
-	grPlanMake: "予定をつくる",
+	grPlanNew: "予定を作る",
+	grPlanMake: "予定を作る",
 	grMemH: "メンバー（{n}人）",
 	grLeave: "グループからぬける",
 	grDelete: "グループを消す",
@@ -20557,7 +20557,7 @@ Object.assign(I18N.ja, {
 	grKickQ: "{h}さんをグループから外しますか？",
 	grKickNote: "外した人は、もうこのグループに入れません。招待コードは新しくなります。",
 	grLeaveNote:
-		"いやなことがあってぬけるときは、ぬける前に「通報」をおしてください。ぬけたあとは通報できないことがあります。",
+		"いやなことがあってぬけるときは、ぬける前に「通報」を押してください。ぬけたあとは通報できないことがあります。",
 	grAgeNeed: "このグループに入る前に、生まれた年と月を答えてください。",
 	grJaOnly: "公開グループは、スマホやパソコンの言葉が日本語のときだけ使えます。",
 	grLeaveQ: "「{n}」からぬけますか？",
@@ -20584,7 +20584,7 @@ Object.assign(I18N.ja, {
 	gr_ng: "連絡先・URL・きつい言葉は名前に使えません",
 	gr_error: "うまくいきませんでした。少し待ってからもう一度どうぞ",
 	gr_copied: "招待の文とリンクをコピーしました",
-	gr_planMade: "予定をつくりました。メンバーに見えます",
+	gr_planMade: "予定を作りました。メンバーに見えます",
 	gr_left: "グループからぬけました",
 	gr_deleted: "グループを消しました",
 	grp_err_invalid: "なにをするか・いつ（30日以内）を入れてください",
@@ -20610,16 +20610,16 @@ $("friends").addEventListener("click", e => {
    A database without schema13.sql has no reports on people, no list of blocked people and no switches: what it cannot do is not shown. */
 Object.assign(I18N.ja, {
 	ageT: "生まれた年と月を教えてください",
-	ageN: "聞くのは1回だけです。あとで変えられないので、まちがいがないか見てから決めてください。ほかの人には見えません。",
+	ageN: "聞くのは1回だけです。あとで変えられないので、間違いがないか見てから決めてください。ほかの人には見えません。",
 	ageGo: "この年と月に決める",
 	ageLater: "あとで答える",
-	ageBad: "年と月を、両方えらんでください",
-	agePick: "えらぶ",
+	ageBad: "年と月を、両方選んでください",
+	agePick: "選ぶ",
 	chRulesP: "はじめる前に、4つのやくそくを読んでください。",
-	chR1: "知らない人とは、スタンプだけ。文字がとどくのは、友だちと、招待コードで入ったグループの人だけです。",
-	chR2: "名前・学校・住所・連絡先は書かない。聞かれても、こたえない。",
+	chR1: "知らない人とは、スタンプだけ。文字が届くのは、友だちと、招待コードで入ったグループの人だけです。",
+	chR2: "名前・学校・住所・連絡先は書かない。聞かれても、答えない。",
 	chR3: "会う約束はしない。",
-	chR4: "いやなことがあったら、「…」をおして通報・ブロックする。",
+	chR4: "いやなことがあったら、「…」を押して通報・ブロックする。",
 	chYes: "やくそくを守って使う",
 	chNotNow: "いまは使わない",
 	chRuleJa: "スマホやパソコンの言葉が日本語ではないので、スタンプだけ使えます。",
@@ -20631,26 +20631,26 @@ Object.assign(I18N.ja, {
 	fr_h_limit: "ユーザー名を変えられるのは、1週間に3回までです",
 	ppMore: "{n}さんの操作（通報・ブロックなど）",
 	ppH: "いやなことがあったら",
-	ppP: "近いものをえらぶと、運営に通報がとどきます。だれが通報したかは、相手に伝わりません。",
+	ppP: "近いものを選ぶと、運営に通報が届きます。だれが通報したかは、相手に伝わりません。",
 	rs_contact: "連絡先を聞かれた",
 	rs_meet: "会おうと言われた",
 	rs_words: "いやな言葉",
 	rs_sexual: "えっちな言葉",
 	rs_other: "そのほか",
 	ppBlock: "ブロックする",
-	ppBlockSure: "もう一度おすと、ブロックします",
+	ppBlockSure: "もう一度押すと、ブロックします",
 	ppBlockN:
-		"おたがいに見えなくなります。部屋では名前も姿も出ず、チャット・友だち申請・あかり・グループでも会いません。相手には知らせません。「せってい」でいつでもやめられます。",
+		"おたがいに見えなくなります。部屋では名前も姿も出ず、チャット・友だち申請・あかり・グループでも会いません。相手には知らせません。「設定」でいつでもやめられます。",
 	ppBlockF: "友だちもやめることになります。",
-	ppBlockOld: "チャット・友だち申請・あかりが、おたがいにとどかなくなります。相手には知らせません。",
+	ppBlockOld: "チャット・友だち申請・あかりが、おたがいに届かなくなります。相手には知らせません。",
 	ppBlocked: "ブロックしました。おたがいに見えません",
 	ppDone: "通報しました",
 	ppAlready: "もう通報してあります",
 	ppDoneP: "運営が読んで確かめます。だれが通報したかは、相手に伝わりません。",
 	ppTell: "返事はしないで、おうちの人や先生にも話してください。",
 	ppHelp: "相談できるところを見る",
-	ppNo: "通報がとどきませんでした",
-	ppNoP: "この人はもうここにいないか、通信がとどきませんでした。少し待って、もう一度どうぞ。",
+	ppNo: "通報が届きませんでした",
+	ppNoP: "この人はもうここにいないか、通信が届きませんでした。少し待って、もう一度どうぞ。",
 	ppLimit: "今日できる通報の数をこえました。いやな相手は、ブロックしてください。",
 	ppClose: "閉じる",
 	ppNot: "やめる",
@@ -20660,8 +20660,8 @@ Object.assign(I18N.ja, {
 	blkNoName: "名前のない人",
 	blkAt: "{d}にブロック",
 	blkOff: "ブロックをやめる",
-	blkSure: "もう一度おすと、やめます",
-	blkBack: "ブロックをやめると、また同じ部屋で見えるようになります。友だちにはもどりません。",
+	blkSure: "もう一度押すと、やめます",
+	blkBack: "ブロックをやめると、また同じ部屋で見えるようになります。友だちには戻りません。",
 	pvH: "プライバシー",
 	pvRoom: "どの部屋にいるか、友だちに見せる",
 	pvRoomN: "オフのときは、友だちに「勉強中」とだけ見えます。",
@@ -20674,7 +20674,7 @@ Object.assign(I18N.ja, {
 	pvLink: "招待リンク",
 	pvLinkGo: "新しくする",
 	pvLinkQ: "招待リンクを新しくしますか？",
-	pvLinkN: "知らない人に広まってしまったときに使います。前に送ったリンクからは、申請がとどきにくくなります。",
+	pvLinkN: "知らない人に広まってしまったときに使います。前に送ったリンクからは、申請が届きにくくなります。",
 	pvLinkOk: "招待リンクを新しくしました",
 	pvOff: "つながっているときに変えられます",
 	stopUntil: "{d}まで、チャット、友だち申請、あかりを贈ること、グループに入ることはできません。",
@@ -20925,31 +20925,31 @@ Object.assign(I18N.ja, {
 	lkH: "あんしんロック（おうちの人へ）",
 	lkSayOff: "チャット・友だち・グループを、4けたの番号で閉じられます。タイマー、記録、町はそのまま使えます。",
 	lkSayOn: "かかっています。チャット・友だち・グループは閉じています。通報とブロックは使えます。",
-	lkSayFree: "{d}から、番号なしではずせます。番号を入れてロックをはずすと、この予定はなくなります。",
+	lkSayFree: "{d}から、番号なしで外せます。番号を入れてロックを外すと、この予定はなくなります。",
 	lkOn: "ロックをかける",
-	lkOff: "ロックをはずす",
-	lkPriv: "あんしんロックがかかっています。チャットと友だちの設定は、ロックをはずすと変えられます。",
+	lkOff: "ロックを外す",
+	lkPriv: "あんしんロックがかかっています。チャットと友だちの設定は、ロックを外すと変えられます。",
 	lkChat: "あんしんロックがかかっているので、チャットは閉じています。",
 	lkFriends: "あんしんロックがかかっているので、友だちとグループは閉じています。",
 	lkBuy: "あんしんロックがかかっているので、買えません。",
 	lkSetP: "おうちの人が番号を決めてください。決めた番号は、ほかの人には見えません。運営にも分かりません。",
 	lkNew: "番号（数字4けた）",
 	lkNew2: "もう一度、同じ番号",
-	lkWarn: "番号を忘れると、はずせるまで7日かかります。紙などに書いておいてください。",
+	lkWarn: "番号を忘れると、外せるまで7日かかります。紙などに書いておいてください。",
 	lkBad4: "数字4つを入れてください",
 	lkEasy: "すぐに当てられる番号です。別の番号にしてください",
 	lkDiff: "2つの番号がちがいます",
 	lkPin: "おうちの人の番号",
 	lkWrong: "番号がちがいます",
-	lkWait: "まちがいがつづいたので、あと{m}分待ってください",
+	lkWait: "間違いが続いたので、あと{m}分待ってください",
 	lkNext: "次へ",
 	lkForgot: "番号を忘れた",
-	lkForgotP: "7日たつと、番号なしでロックをはずせます。それまで「せってい」に、その日づけが出ます。",
-	lkForgotGo: "7日後にはずせるようにする",
-	lkForgotOk: "{d}から、番号なしでロックをはずせます",
-	lkFreeP: "番号を入れなくても、はずせます。",
+	lkForgotP: "7日たつと、番号なしでロックを外せます。それまで「設定」に、その日づけが出ます。",
+	lkForgotGo: "7日後に外せるようにする",
+	lkForgotOk: "{d}から、番号なしでロックを外せます",
+	lkFreeP: "番号を入れなくても、外せます。",
 	lkDone: "あんしんロックをかけました",
-	lkGone: "ロックをはずしました。チャットなどは「プライバシー」でオンにできます"
+	lkGone: "ロックを外しました。チャットなどは「プライバシー」でオンにできます"
 });
 /* what a code is turned into before it is kept or sent: nobody can read the code from it */
 const pbkdf = async (code, salt, n, bits) => {
@@ -21123,49 +21123,49 @@ Object.assign(I18N.ja, {
 	mvOut: "引っこしコードを作る",
 	mvIn: "引っこしコードを入れる",
 	mvOutP:
-		"記録、友だち、グループ、あかり、設定を、新しいスマホにうつします。コードは10分間、1回だけ使えます。新しいスマホを用意してから作ってください。",
+		"記録、友だち、グループ、あかり、設定を、新しいスマホに移します。コードは10分間、1回だけ使えます。新しいスマホを用意してから作ってください。",
 	mvNever: "このコードは、だれにも教えないでください。",
 	mvNeverP:
-		"コードを知った人は、あなたの記録と友だちを受けとれてしまいます。人に聞かれたら、こたえないでください。",
+		"コードを知った人は、あなたの記録と友だちを受けとれてしまいます。人に聞かれたら、答えないでください。",
 	mvMake: "コードを作る",
 	mvMaking: "作っています…",
 	mvHow1: "新しいスマホで、Focusfamilyを開きます。",
-	mvHow2: "はじめの画面か「せってい」の「引っこしコードを入れる」をおして、このコードを入れます。",
+	mvHow2: "はじめの画面か「設定」の「引っこしコードを入れる」を押して、このコードを入れます。",
 	mvLeft: "あと{m}分{s}秒",
-	mvTaken: "新しいスマホがデータを受けとりました。おわるまで待ってください。",
+	mvTaken: "新しいスマホがデータを受けとりました。終わるまで待ってください。",
 	mvOver: "10分たったので、このコードはもう使えません。",
 	mvAgain: "新しいコードを作る",
 	mvCopy: "コードをコピー",
 	mvCopied: "コピーしました",
 	mvStop: "このコードを使えなくする",
 	mvStopped: "コードを使えなくしました",
-	mvDoneT: "引っこしがおわりました",
+	mvDoneT: "引っこしが終わりました",
 	mvDoneP:
 		"友だちとチャットの続きは、新しいほうで使えます。この{dev}の記録とタイマーは、このまま残っています。",
-	mvDoneW: "この{dev}を人にわたすときは、先にデータを消してください。",
-	mvInP: "前のスマホの「せってい」で「引っこしコードを作る」をおすと、12文字のコードが出ます。",
+	mvDoneW: "この{dev}を人に渡すときは、先にデータを消してください。",
+	mvInP: "前のスマホの「設定」で「引っこしコードを作る」を押すと、12文字のコードが出ます。",
 	mvCodeT: "引っこしコード",
 	mvInL: "引っこしコード（12文字）",
 	mvInGo: "次へ",
 	mvOpening: "データを受けとっています…",
-	mvLen: "コードは12文字です。もう一度たしかめてください",
+	mvLen: "コードは12文字です。もう一度確かめてください",
 	mvNo: "このコードは使えません。文字がちがうか、10分たっています。前のスマホで新しいコードを作ってください。",
-	mvTry: "まちがいがつづきました。10分待ってから、もう一度入れてください。",
+	mvTry: "間違いが続きました。10分待ってから、もう一度入れてください。",
 	mvSelf: "これは、この{dev}で作ったコードです。新しいスマホで入れてください。",
 	mvBad: "データを開けませんでした。前のスマホで新しいコードを作ってください。",
 	mvOldWeb: "この{dev}では、コードで受けとれません。前のスマホで「ファイルに保存」を使ってください。",
-	mvNet: "通信がとどきませんでした。電波のよい所で、もう一度どうぞ。",
-	mvBusy: "集中がおわってから、引っこしてください。",
+	mvNet: "通信が届きませんでした。電波のよい所で、もう一度どうぞ。",
+	mvBusy: "集中が終わってから、引っこしてください。",
 	mvBig:
 		"記録がとても多いので、コードでは送れません。バックアップの「ファイルに保存」を使うと、新しいスマホに記録をうつせます。友だちは、そのあともう一度つないでください。",
 	mvLimit: "コードを作れるのは、1時間に6回までです。少し待ってからどうぞ。",
 	mvFull: "いま、こみあっています。少し待ってから、もう一度どうぞ。",
-	mvMerge: "いまの記録は消えません。そのほかは、前のスマホの内容になります。友だちも、こちらにうつります。",
-	mvPut: "この{dev}にうつす",
-	mvPutting: "うつしています。このまま待ってください…",
+	mvMerge: "いまの記録は消えません。そのほかは、前のスマホの内容になります。友だちも、こちらに移ります。",
+	mvPut: "この{dev}に移す",
+	mvPutting: "移しています。このまま待ってください…",
 	mvLate: "とちゅうで時間ぎれになりました。前のスマホで新しいコードを作って、もう一度入れてください。",
-	m_mvDone: "引っこしがおわりました。ここで続けられます",
-	mvWait: "引っこしのとちゅうです。つながると、友だちもうつります",
+	m_mvDone: "引っこしが終わりました。ここで続けられます",
+	mvWait: "引っこしのとちゅうです。つながると、友だちも移ります",
 	mvFirst: "前のスマホから引っこす"
 });
 const MV_ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -21474,7 +21474,7 @@ if (Move.cut)
 	}, 4e3);
 /* everything as one file, and everything deleted: first on the server, then on this device */
 Object.assign(I18N.ja, {
-	xpP: "サーバーとこの{dev}にあるあなたのデータを、1つのファイルにします。メモや生まれた年と月も入るので、人にわたさないでください。",
+	xpP: "サーバーとこの{dev}にあるあなたのデータを、1つのファイルにします。メモや生まれた年と月も入るので、人に渡さないでください。",
 	xpP2: "自分が通報されたことは、入りません。このファイルは、バックアップとしても使えます。",
 	xpGo: "ファイルを作る",
 	xpDoing: "作っています…",
@@ -21486,19 +21486,19 @@ Object.assign(I18N.ja, {
 	xpLimit:
 		"サーバーのデータを受けとれるのは、1時間に6回までです。このファイルには、この{dev}のデータだけが入っています。",
 	wp1: "1. サーバーのデータ",
-	wp1P: "名前、ユーザー名、勉強の記録、友だち、グループ、チャット、感想、使い方の数字を、すべて消します。もとにはもどせません。",
+	wp1P: "名前、ユーザー名、勉強の記録、友だち、グループ、チャット、感想、使い方の数字を、すべて消します。もとには戻せません。",
 	wp1N: "あなたが作ったグループは、次に長くいる人がリーダーになります。あなたが作った約束も消えます。通報された発言は、だれのものかを外して、180日まで残します。",
 	wp1Go: "サーバーのデータをすべて消す",
-	wp1Sure: "もう一度おすと、消えます",
+	wp1Sure: "もう一度押すと、消えます",
 	wp1Doing: "消しています…",
 	wp1Ok: "サーバーのデータを消しました。",
 	wp1Moved:
-		"この{dev}のデータは、サーバーでは新しいスマホのものになっています。消すときは、新しいスマホの「せってい」から消してください。",
+		"この{dev}のデータは、サーバーでは新しいスマホのものになっています。消すときは、新しいスマホの「設定」から消してください。",
 	wp1Off: "つながっているときに消せます。",
 	wp2: "2. この{dev}のデータ",
-	wp2P: "記録、キャラクター、マイホーム、あかり、設定を、すべて消します。もとにはもどせません。",
+	wp2P: "記録、キャラクター、マイホーム、あかり、設定を、すべて消します。もとには戻せません。",
 	wp2First:
-		"先に1をおしてください。2だけを消すと、サーバーに残ったデータを、あとから自分で消せなくなります。",
+		"先に1を押してください。2だけを消すと、サーバーに残ったデータを、あとから自分で消せなくなります。",
 	wp2Mark: "利用停止の印だけは残ります。",
 	wp2Go: "この{dev}のデータも消す",
 	wpKeep: "残しておきたい記録があるときは、先に「データを書き出す」を使ってください。",
@@ -21950,16 +21950,16 @@ function updateMenu() {
 	$("qDot").hidden = !quest && !tale && !news;
 	Bar.draw();
 }
-/* ---------- the one bottom bar: 町 / きろく / はじめる / 友だち / その他, the same on the 3D town, in every room and on every page ----------
-   The middle button is the next step of whoever looks at it: はじめる, the running time, 再開する after a pause, つづける in a break. */
+/* ---------- the one bottom bar: 町 / 記録 / はじめる / 友だち / その他, the same on the 3D town, in every room and on every page ----------
+   The middle button is the next step of whoever looks at it: はじめる, the running time, 再開する after a pause, 続ける in a break. */
 Object.assign(I18N.ja, {
-	nvCont: "つづきから",
+	nvCont: "続きから",
 	hmDesk: "マイホームの机",
 	sndBtn: "音楽と環境音",
 	vwSeat: "席",
 	vwAll: "全体",
 	vwWalk: "歩く",
-	vwSay: "部屋の見え方：{a}。おすと「{b}」にかわります",
+	vwSay: "部屋の見え方：{a}。押すと「{b}」にかわります",
 	nvTown: "町",
 	nvOut: "町へ出る",
 	nvYours: "あなたの町",
@@ -21970,23 +21970,23 @@ Object.assign(I18N.ja, {
 	nvHelp: "使い方",
 	nvTrouble: "こまったときは",
 	nvGo: "はじめる",
-	nvNext: "つづける",
+	nvNext: "続ける",
 	nvResume: "再開する",
 	nvTime: "残り時間",
 	nvTimeUp: "たった時間",
 	nvBreak: "休憩 {x}",
 	nvPaused: "一時停止中",
 	nvPanel: "操作を出す",
-	nvOpen: "やること・席・音楽は、ここをおすと出ます",
-	nvPlan: "科目と時間をかえる（いまは{x}）",
-	nvChange: "かえる",
+	nvOpen: "やること・席・音楽は、ここを押すと出ます",
+	nvPlan: "科目と時間を変える（いまは{x}）",
+	nvChange: "変える",
 	nvOf: "{x}。操作を出す",
 	nvDays: "あと{n}日",
-	nvBackRoom: "部屋にもどる",
-	nvBackTown: "町にもどる",
+	nvBackRoom: "部屋に戻る",
+	nvBackTown: "町に戻る",
 	nvOutQ: "町へ出ますか？",
 	nvUpQ: "机から立ちますか？",
-	nvStay: "このままつづける",
+	nvStay: "このまま続ける",
 	occNum: "{n}人 "
 });
 /* picture, title, text, and when it is there at all */
@@ -21994,20 +21994,20 @@ const HELP = [
 	[
 		"timer",
 		"はじめる",
-		"下のまん中の「はじめる」をおすと、人がいる部屋の席に座ります。だれもいないときは、いちばん最近の部屋です。もう一度おすと、タイマーがはじまります。町で「つづきから」をおすと、前と同じ部屋・科目・時間ですぐにはじまります。"
+		"下のまん中の「はじめる」を押すと、人がいる部屋の席に座ります。だれもいないときは、いちばん最近の部屋です。もう一度押すと、タイマーがはじまります。町で「続きから」を押すと、前と同じ部屋・科目・時間ですぐにはじまります。"
 	],
-	["sit", "席を立つ", "「かえる」をおすと出る画面のいちばん下か、自分の名札から立てます。"],
+	["sit", "席を立つ", "「変える」を押すと出る画面のいちばん下か、自分の名札から立てます。"],
 	["overview", "部屋の見え方", "部屋の右上のボタンをおすたびに、席・全体・歩く、とかわります。"],
-	["view", "一時停止・おわる", "集中しているあいだ、ボタンは消えています。画面にさわると、下に出ます。"],
+	["view", "一時停止・終わる", "集中しているあいだ、ボタンは消えています。画面に触ると、下に出ます。"],
 	[
 		"places",
-		"場所をえらぶ",
-		"町の建物か、左上の場所の名前をおします。勉強した時間がふえると、新しい場所が開きます。"
+		"場所を選ぶ",
+		"町の建物か、左上の場所の名前をおします。勉強した時間が増えると、新しい場所が開きます。"
 	],
 	[
 		"quest",
 		"今日の目標",
-		"左上の場所の名前にある輪が、今日の目標です。達成すると、カレンダーにスタンプがつきます。目標の時間は、いつでもかえられます。1週間に2日はお休みの日です。"
+		"左上の場所の名前にある輪が、今日の目標です。達成すると、カレンダーにスタンプがつきます。目標の時間は、いつでも変えられます。1週間に2日はお休みの日です。"
 	],
 	[
 		"spark",
@@ -22017,7 +22017,7 @@ const HELP = [
 	[
 		"timer",
 		"一斉スタート",
-		"朝4時半から夜11時までの毎時0分と30分に、待っている人が同時に25分の集中をはじめます。部屋か町の下に出る「つぎの一斉スタートまで」をおすと、席で待てます。待つのは、いつでもやめられます。1回目の集中がおわると、使えるようになります。",
+		"朝4時半から夜11時までの毎時0分と30分に、待っている人が同時に25分の集中をはじめます。部屋か町の下に出る「つぎの一斉スタートまで」を押すと、席で待てます。待つのは、いつでもやめられます。1回目の集中が終わると、使えるようになります。",
 		() => Shared.can()
 	],
 	[
@@ -22040,12 +22040,12 @@ const Bar = {
 			: [$("subj").selectedOptions[0]?.text, S.mode ? t("min", {n: target()}) : t("mWatch")]
 					.filter(Boolean)
 					.join("・"),
-	/* what つづきから in the town will do: 中央図書館・英語・25分. Nothing before the first seat */
+	/* what 続きから in the town will do: 中央図書館・英語・25分. Nothing before the first seat */
 	last() {
 		const id = timed.length || P.lastRoom ? lastRoom() : "";
 		return id ? t(MAPS[id].name) + "・" + this.plan() : "";
 	},
-	/* つづきから: the last room, subject and length, running with this one tap */
+	/* 続きから: the last room, subject and length, running with this one tap */
 	async cont() {
 		if (switching) return;
 		this.shut();
@@ -22700,7 +22700,7 @@ Object.assign(I18N.ja, {
 	bSupportH: "Focusfamilyを応援する",
 	bSupport:
 		"プレミアムの代金は、新しい部屋や服づくりと、サーバーの費用に使います。勉強の機能は、これからもずっと無料です。",
-	bPlan: "プランをえらぶ",
+	bPlan: "プランを選ぶ",
 	bMonth: "毎月",
 	bYear: "1年ごと",
 	bPerMonth: "／月",
@@ -22713,7 +22713,7 @@ Object.assign(I18N.ja, {
 	bAgeWhy: "はじめて買うときだけ聞いています。年齢にあわせて、1か月に使える金額の上限を決めるためです。",
 	bYearOf: "年",
 	bMonthOf: "月",
-	bAgeSave: "きめる",
+	bAgeSave: "決める",
 	bPremMonth: "プレミアム（毎月）",
 	bPremYear: "プレミアム（1年ごと）",
 	bPackName: "{c}コイン",
@@ -22740,7 +22740,7 @@ Object.assign(I18N.ja, {
 	bRowExp: "コインの有効期限",
 	bExp: "ありません",
 	bConfirmH: "申し込み内容の確認",
-	bBack: "もどる",
+	bBack: "戻る",
 	bAskParent: "保護者の人に、買ってもいいか聞いてください。",
 	bCapLeft: "今月の上限は{c}（あと{l}）です。",
 	bOverCap: "今月はもう上限まで使ったので、この商品は来月まで買えません。",
@@ -22918,7 +22918,7 @@ Object.assign(I18N.ja, {
 	qk_todo: "今日やることを{n}こ終わらせる",
 	qk_read: "物語の「{c}」を読む",
 	qn_side: "見本の人のとなりでも大丈夫です",
-	qn_friend: "見本の人のとなりでも、友だちを1人つくっても大丈夫です",
+	qn_friend: "見本の人のとなりでも、友だちを1人作っても大丈夫です",
 	qPrev: "前の章へ",
 	qNext: "次の章へ",
 	qHow: "{a}つのうち{n}つできたら、章のごほうび。この章が開いたあとに、したことを数えます。",
@@ -23152,10 +23152,10 @@ Object.assign(I18N.ja, {
 	dyLeft: "あと{n}",
 	dyDone: "今日の目標、達成！",
 	dySet: "1日の目標",
-	dyWhy: "「{g}」にあわせて決めた時間です。いつでもかえられます。",
-	dyWhy0: "はじめは30分です。いつでもかえられます。",
-	dyOwn: "自分で決めた時間です。いつでもかえられます。",
-	dyPlan: "1週間の計画から決めた時間です。いつでもかえられます。",
+	dyWhy: "「{g}」にあわせて決めた時間です。いつでも変えられます。",
+	dyWhy0: "はじめは30分です。いつでも変えられます。",
+	dyOwn: "自分で決めた時間です。いつでも変えられます。",
+	dyPlan: "1週間の計画から決めた時間です。いつでも変えられます。",
 	dyEnough: "今日はここまでで、もう十分です。",
 	dyNext: "新しい目標は、明日からです。",
 	dyTasks: "今日のタスク",
@@ -23163,11 +23163,11 @@ Object.assign(I18N.ja, {
 	dyT_goal: "今日の目標まで集中する",
 	dyT_subject: "2つめの科目を勉強する",
 	dyT_todo: "「今日やること」を1つ終える",
-	dyT_review: "きのうむずかしかった「{s}」を10分おさらいする",
+	dyT_review: "きのう難しかった「{s}」を10分おさらいする",
 	dyTN: "{n}つ",
 	dyTDone: "できました",
 	dyTNext: "つぎのごほうびで",
-	dyTHand: "手入力をふくむので、あかりはつきません",
+	dyTHand: "手入力を含むので、あかりはつきません",
 	dyWeek: "今週",
 	dyWeekN: "今週 {n}日",
 	dyFresh: "これから",
@@ -23175,10 +23175,10 @@ Object.assign(I18N.ja, {
 	dyWeekNone: "今週はこれからです",
 	dyRest: "1週間に{n}日が目安です。2日は、お休みの日です。",
 	dyRestShort: "はじめの週は、{n}日が目安です。お休みの日があっても大丈夫です。",
-	dyMet: "今週の目安に、とどきました。あとはお休みでも大丈夫です。",
-	dyRun: "いま{n}週つづけて達成しています。",
+	dyMet: "今週の目安に、届きました。あとはお休みでも大丈夫です。",
+	dyRun: "いま{n}週続けて達成しています。",
 	dyWeeks: "これまでに{n}週達成しました。",
-	dyBestW: "最高 {n}週つづけて",
+	dyBestW: "最高 {n}週続けて",
 	dyBestD: "最高 週に{n}日",
 	dyGot: "目標達成",
 	calGot: "・目標達成 {n}日",
@@ -23192,7 +23192,7 @@ Object.assign(I18N.ja, {
 	lgDayN: "{d}日（{w}）",
 	lgDayM: "{m}月{d}日（{w}）",
 	lgBack: "この月のぜんぶを見る",
-	lgMore: "のこり{n}件も見る",
+	lgMore: "残り{n}件も見る",
 	lgNoDay: "この日の記録はありません。",
 	lgHand: "手入力",
 	lgTouch: "記録を押すと、直したり消したりできます。",
@@ -23219,7 +23219,7 @@ Object.assign(I18N.ja, {
 	recHand: "手入力の記録は、合計と目標に入ります。あかり、クエスト、友だちのランキングには入りません。",
 	recKept: "もらったあかりは、そのままです。",
 	recEmin: "時間は1〜{n}分で入れてください。",
-	recEday: "今日までの日をえらんでください。",
+	recEday: "今日までの日を選んでください。",
 	recEfull: "その日の合計が24時間をこえます。時間か日を直してください。",
 	recAdded: "記録を足しました",
 	recSaved: "記録を直しました",
@@ -23232,9 +23232,9 @@ Object.assign(I18N.ja, {
 	dyGoalMsg: "今日の目標、達成です。あかり +{n}",
 	rwDay: "今日の目標、達成！",
 	rwStop: "今日はここまでで、もう十分です。",
-	lgAway: "はなれた時間 {m}分",
+	lgAway: "離れた時間 {m}分",
 	lgAwayNote:
-		"「はなれた時間」は、画面が消えていたり、ほかのアプリを見ていたりした時間です。紙で勉強していた時間も入ります。記録やあかりは、へりません。"
+		"「離れた時間」は、画面が消えていたり、ほかのアプリを見ていたりした時間です。紙で勉強していた時間も入ります。記録やあかりは、へりません。"
 });
 const dayTask = x => t("dyT_" + (x.id === "more" ? x.kind : x.id), {s: x.subj});
 const weekN = r => (r.n > r.need ? r.n : r.n + "/" + r.need);
@@ -23248,13 +23248,13 @@ const dayRing = (v, inner = "") =>
 /* the stamp of a reached day: two rings like a stamp of ink; large it carries the word */
 const dayStamp = (big, word = "達成") =>
 	`<svg class="stamp${big ? " big" : ""}" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28"/>${big ? `<circle class="in" cx="32" cy="32" r="23"/><text x="32" y="39" text-anchor="middle">${word}</text>` : `<path d="M19 33l10 10 17-21"/>`}</svg>`;
-/* the same row in the timer sheet, on top of the places and in きろく; it opens the sheet of the day */
+/* the same row in the timer sheet, on top of the places and in 記録; it opens the sheet of the day */
 function drawDayRow() {
 	const v = Day.now(),
 		r = Day.week(),
 		html = `${dayRing(v)}<span><b>${esc(t("dyT"))}</b><small>${esc(v.done ? t("dyRowDone", {m: v.min}) : t("dyRow", {m: v.min, g: v.goal}))}</small></span>${r.n ? `<em>${esc(t("dyWeekN", {n: weekN(r)}))}</em>` : ""}`;
 	for (const el of document.querySelectorAll("[data-day]")) {
-		/* in きろく the week stands right above it */
+		/* in 記録 the week stands right above it */
 		el.hidden = S.phase !== "idle" && !el.closest("#v-log");
 		if (el.dataset.h !== html) {
 			el.innerHTML = html;
@@ -23337,7 +23337,7 @@ $("dayMin").oninput = e => setGoal(+e.target.value);
 $("dayMin").onchange = e => setGoal(+e.target.value, true);
 $("dayLess").onclick = () => setGoal(DAY.goalOf(P) - DAY.GOAL_STEP, true);
 $("dayMore").onclick = () => setGoal(DAY.goalOf(P) + DAY.GOAL_STEP, true);
-/* カレンダー in その他: the month part of きろく */
+/* カレンダー in その他: the month part of 記録 */
 function openCal() {
 	logM = logD = "";
 	if (curView === "log") renderLog();
@@ -23357,13 +23357,13 @@ Object.assign(I18N.ja, {
 	rwEnd: "今日はここまで",
 	rwPause: "すこし休む",
 	rwNight: "おそい時間になりました。きりのいいところで休みましょう。",
-	rwLongRow: "{n}つづけて集中しました。すこし休みましょう。",
+	rwLongRow: "{n}続けて集中しました。すこし休みましょう。",
 	rwLongDay: "今日は{n}集中しました。長めに休みましょう。",
 	rwPaid: "できたこと {n}つ",
 	rwFeel: "どうでしたか？",
 	feel_good: "よくできた",
 	feel_ok: "まあまあ",
-	feel_hard: "むずかしかった",
+	feel_hard: "難しかった",
 	rwHard: "あした、10分だけおさらいしましょう。",
 	rwTodo: "「{x}」が終わった",
 	rwMore: "ほか{n}つ",
@@ -23378,8 +23378,8 @@ Object.assign(I18N.ja, {
 	tmDay: "あした",
 	tmDayN: "つぎの日",
 	tmCount: "{d}も来ると、今週{n}日目です。",
-	tmReach: "{d}も来ると、目安の{n}日にとどきます。",
-	tmFree: "今週の目安には、もうとどいています。{d}はお休みでも大丈夫です。",
+	tmReach: "{d}も来ると、目安の{n}日に届きます。",
+	tmFree: "今週の目安には、もう届いています。{d}はお休みでも大丈夫です。",
 	tmWeek: "{d}から、新しい1週間です。",
 	tmPlan: "あしたの同じ時間に予定を入れる",
 	tmTitle: "Focusfamilyで勉強（{x}）",
@@ -24360,12 +24360,12 @@ Object.assign(I18N.ja, {
 	n3NetRoom: "立体の部屋を読みこめませんでした。席とタイマーは使えます。",
 	n3NetTown: "立体の町を読みこめませんでした。勉強部屋とタイマーは使えます。",
 	n3NetMy: "立体の家を読みこめませんでした。勉強部屋とタイマーは使えます。",
-	n3GlTown: "この端末では立体表示ができませんでした。場所をえらぶと、席の一覧が出ます。",
-	n3BugTown: "町の絵を出すとちゅうで止まりました。場所をえらぶと、席の一覧が出ます。",
-	n3BugRoom: "部屋の絵を出すとちゅうで止まりました。下の一覧から席をえらべます。",
-	n3Again: "もう一度ためす",
+	n3GlTown: "この端末では立体表示ができませんでした。場所を選ぶと、席の一覧が出ます。",
+	n3BugTown: "町の絵を出すとちゅうで止まりました。場所を選ぶと、席の一覧が出ます。",
+	n3BugRoom: "部屋の絵を出すとちゅうで止まりました。下の一覧から席を選べます。",
+	n3Again: "もう一度試す",
 	n3Busy: "つないでいます…",
-	n3Place: "場所をえらぶ"
+	n3Place: "場所を選ぶ"
 });
 /* the 3D picture cannot be drawn. "net": its files did not arrive (no connection, a filter), so trying again helps; "gl": this device cannot draw it; "bug": our own code broke while it was drawn.
    In a room the list of seats moves out of the sheet of places into this card, so that a seat can be picked at once. */
@@ -31228,7 +31228,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 	};
 	const autoT = setInterval(autoNext, 22000);
 	bin.push(() => clearInterval(autoT));
-	/* せってい → 席からの見え方 */
+	/* 設定 → 席からの見え方 */
 	Map3D.setCam = k => {
 		if (!CAMS.includes(k)) return;
 		cam = k;
@@ -37152,7 +37152,7 @@ $("recD").addEventListener("click", e => {
 Object.assign(I18N.ja, {
 	wpT: "1週間の計画",
 	wpKind: "なにのための勉強ですか？",
-	wpKindN: "えらぶと、科目と時間のめやすが入ります。あとから直せます。",
+	wpKindN: "選ぶと、科目と時間のめやすが入ります。あとから直せます。",
 	wpK_uni: "大学受験",
 	wpK_high: "高校受験",
 	wpK_teiki: "定期テスト",
@@ -37161,8 +37161,8 @@ Object.assign(I18N.ja, {
 	exDaysN: "{n}日",
 	wpHours: "1週間に勉強する時間",
 	wpNone: "なし",
-	wpLess: "{s}を30分へらす",
-	wpMore: "{s}を30分ふやす",
+	wpLess: "{s}を30分減らす",
+	wpMore: "{s}を30分増やす",
 	wpGoal: "1日ぶんを「今日の目標」にする",
 	wpSum: "1日 {d}（週{n}日）",
 	wpSum0: "科目の時間を決めると、1日ぶんの時間がここに出ます。",
@@ -37171,7 +37171,7 @@ Object.assign(I18N.ja, {
 	wpOk: "この計画にする",
 	wpOff: "計画を出さない",
 	wpOffN: "計画を出さないようにしました。決めた時間は残っています。",
-	wpMake: "計画をつくる",
+	wpMake: "計画を作る",
 	wpEdit: "計画を直す",
 	wpWhy: "科目ごとに1週間の時間を決めると、今日の目標と、今日やる科目が出ます。",
 	wpNeed: "科目の時間か、試験の日を入れてください。",
@@ -37186,7 +37186,7 @@ Object.assign(I18N.ja, {
 	wpTdLeft: "計画から・あと{n}",
 	wpTdOk: "できました",
 	wpTdX: "「{s}」を今日は出さない",
-	exPast: "おわった試験",
+	exPast: "終わった試験",
 	exDelA: "「{x}」を削除",
 	exSee: "「{x}」の記念カードを見る",
 	exNow: "今日が本番",
@@ -37206,8 +37206,8 @@ Object.assign(I18N.ja, {
 	xaN_read: "読書",
 	xaN_rest: "すこし休む",
 	xaMore: "つぎは「{x}」まで、あと{n}日です。",
-	xaClose: "とじる",
-	xaOn: "まだつづいています",
+	xaClose: "閉じる",
+	xaOn: "まだ続いています",
 	xaOnN: "試験の日を1日のばしました。明日もがんばってきてください。",
 	xaKeep: "このカードは「受験・テスト」に残ります。",
 	xaRead: "目標を「読書」にしました。",
@@ -37215,7 +37215,7 @@ Object.assign(I18N.ja, {
 	scH: "テストの点数",
 	scAdd: "点数を書く",
 	scEdit: "点数を直す",
-	scGo: "点数のうつりかわり",
+	scGo: "点数の移りかわり",
 	scKind: "なにの点数ですか？",
 	scName: "テストの名前（任意）",
 	scDate: "受けた日",
@@ -37227,10 +37227,10 @@ Object.assign(I18N.ja, {
 	scOk: "点数を残す",
 	scDel: "この点数を消す",
 	scOnly: "点数は、この{dev}の中だけに残ります。ほかの人には見えません。",
-	scNone: "模試やテストの点数を科目ごとに書くと、うつりかわりが線で見られます。",
+	scNone: "模試やテストの点数を科目ごとに書くと、移りかわりが線で見られます。",
 	scNeed: "点数を1つ以上入れてください。",
 	scBad: "「{s}」の点数を直してください。0から満点までの数です。",
-	scDay: "今日までの日をえらんでください。",
+	scDay: "今日までの日を選んでください。",
 	scSaved: "点数を残しました",
 	scGone: "「{x}」の点数を消しました",
 	scPt: "{p}点",
@@ -37241,7 +37241,7 @@ Object.assign(I18N.ja, {
 	scNow: "つぎの試験：{x} 今日が本番",
 	scLast: "いちばん新しい点数：{x}",
 	scRow: "{x}。直す・消す",
-	scMoreB: "のこり{n}件も見る",
+	scMoreB: "残り{n}件も見る",
 	rwScore: "点数を書いておく"
 });
 const dayFull = k =>
@@ -38301,18 +38301,18 @@ Object.assign(I18N.ja, {
 	insOfferPc: "アプリとして追加すると、すぐに開けます。",
 	insHow: "やり方を見る",
 	insDone: "追加しました。つぎからは、そこから開けます。",
-	insLater: "「せってい」から、いつでも追加できます。",
+	insLater: "「設定」から、いつでも追加できます。",
 	insP: "ホーム画面のアプリは、はじめは空です。記録をコピーして持っていきます。",
 	ins1: "いまの記録をコピーします。",
 	ins1ok: "コピーしました。はりつけるまで、ほかの文字はコピーしないでください。",
 	ins2: "共有ボタンをおします。画面の下か右上、または「…」の中にあります。",
-	ins3: "「ホーム画面に追加」をえらんで、「追加」をおします。",
-	ins4: "ホーム画面のFocusfamilyを開きます。「バックアップから戻す」をえらんで、はりつけます。",
+	ins3: "「ホーム画面に追加」を選んで、「追加」をおします。",
+	ins4: "ホーム画面のFocusfamilyを開きます。「バックアップから戻す」を選んで、はりつけます。",
 	insFr: "友だちとグループは、ホーム画面のアプリでもう一度つなぎます。",
 	insOld: "前に使っていた記録を、ここに戻せます。",
 	insMvP: "ホーム画面のアプリは、はじめは空です。記録も友だちも、引っこしコードで持っていきます。",
 	insMv1: "引っこしコードを作って、コピーします。10分間、1回だけ使えます。だれにも教えないでください。",
-	insMv4: "ホーム画面のFocusfamilyを開きます。「引っこしコードを入れる」をおして、はりつけます。"
+	insMv4: "ホーム画面のFocusfamilyを開きます。「引っこしコードを入れる」を押して、はりつけます。"
 });
 let pwaEv = null;
 addEventListener("beforeinstallprompt", e => {
@@ -38511,7 +38511,7 @@ Object.assign(I18N.ja, {
 	qualAuto: "自動（おすすめ）",
 	qualHigh: "きれい",
 	qualLow: "かるい（動きが少なく、電池が長もち）",
-	lookN: "「レトロ」のほうが電池をつかいません。",
+	lookN: "「レトロ」のほうが電池を使いません。",
 	lookClearS: "なめらかな線",
 	lookRetroS: "ドット絵ふう"
 });
@@ -38573,7 +38573,7 @@ $("react").onchange = e => {
 Object.assign(I18N.ja, {
 	ccDataOn: "使い方の数字だけを、名前なしで送ります・",
 	ccDataOff: "使い方の数字は送りません・",
-	ccMore: "くわしく",
+	ccMore: "詳しく",
 	pagesAria: "このアプリについてのページ",
 	pgLater: "ページは、集中と休憩が終わってから開けます"
 });
@@ -38634,13 +38634,13 @@ for (const el of document.querySelectorAll(".pagelinks")) {
 /* the kind card: the student alone sees it, nothing is counted or reported. The server knows the same words later (answer "care"), careTalk works without it */
 Object.assign(I18N.ja, {
 	careT: "ひとりでかかえないで",
-	careNot: "いま書いた言葉は、だれにもとどけていません。ほかの人には見えません。",
+	careNot: "いま書いた言葉は、だれにも届けていません。ほかの人には見えません。",
 	careFb: "書いてくれて、ありがとうございます。感想には返事ができないので、ここに書きます。",
 	careNow: "いま命があぶないときは、すぐに電話してください。",
 	care119: "救急 119番",
 	care110: "警察 110番",
 	careTell:
-		"おうちの人や保健室の先生など、話しやすい大人に「つらい」とだけ伝えてもだいじょうぶです。うまく話せなくてもかまいません。",
+		"おうちの人や保健室の先生など、話しやすい大人に「つらい」とだけ伝えても大丈夫です。うまく話せなくてもかまいません。",
 	careGo: "相談できるところを見る",
 	careClose: "閉じる"
 });
@@ -38669,11 +38669,11 @@ Object.assign(I18N.ja, {
 	wkSubj: "科目も入れる",
 	wkSave: "画像を保存する",
 	wkNote: "この画面を見せるか、画像にして残せます。名前は入りません。この画像はどこにも送りません。",
-	wkIos: "次に出る画面で「画像を保存」をえらんでください。",
-	wkHold: "保存できないときは、画像を長くおしてください。",
-	wkSaved: "画像を保存しました。見つからないときは、上の画像を長くおしてください。",
+	wkIos: "次に出る画面で「画像を保存」を選んでください。",
+	wkHold: "保存できないときは、画像を長く押してください。",
+	wkSaved: "画像を保存しました。見つからないときは、上の画像を長く押してください。",
 	wkNone: "この週の記録は、まだありません。",
-	wkNo: "まとめをつくれませんでした。つながっているときに、もう一度ひらいてください。"
+	wkNo: "まとめを作れませんでした。つながっているときに、もう一度開いてください。"
 });
 const Week = {
 	back: 0,
@@ -38854,16 +38854,16 @@ Object.assign(I18N.ja, {
 	bkNoCopy: "コピーできませんでした。「ファイルに保存」を使ってください。",
 	bkHead: "Focusfamilyのバックアップ（{d}・記録{n}回）。戻すときは、この文を全部コピーしてください。",
 	bkFileName: "Focusfamilyバックアップ_{d}.json",
-	bkInP: "保存したファイルをえらぶか、コピーした文字を全部はりつけてください。",
-	bkPick: "ファイルをえらぶ",
+	bkInP: "保存したファイルを選ぶか、コピーした文字を全部はりつけてください。",
+	bkPick: "ファイルを選ぶ",
 	bkPasteL: "コピーした文字をはりつける",
-	bkLook: "中身をたしかめる",
-	bkBad: "バックアップが読めませんでした。文字がとちゅうで切れていないか、たしかめてください。",
-	bkEmpty: "ファイルをえらぶか、文字をはりつけてください。",
+	bkLook: "中身を確かめる",
+	bkBad: "バックアップが読めませんでした。文字がとちゅうで切れていないか、確かめてください。",
+	bkEmpty: "ファイルを選ぶか、文字をはりつけてください。",
 	bkNew:
-		"新しいバージョンのアプリで作られたバックアップです。このページを開き直してから、もう一度ためしてください。",
+		"新しいバージョンのアプリで作られたバックアップです。このページを開き直してから、もう一度試してください。",
 	bkOldWeb: "ここでは、コピーした文字からは戻せません。保存したファイルから戻してください。",
-	bkBusy: "集中がおわってから戻してください。",
+	bkBusy: "集中が終わってから戻してください。",
 	bkNoRoom: "この端末の空きがたりないため、戻せませんでした。いまのデータはそのままです。",
 	bkWhen: "作った日",
 	bkName: "名前",
@@ -38873,7 +38873,7 @@ Object.assign(I18N.ja, {
 	bkNoName: "なし",
 	bkSwap: "記録と点数のほかは、このバックアップの内容に入れかわります。いまの記録と点数は消えません。",
 	bkAdd: "前の形のバックアップです。記録、科目、試験日だけを、いまのデータにたします。",
-	bkOnce: "まちがえても、あとから1回だけ元に戻せます。",
+	bkOnce: "間違えても、あとから1回だけ元に戻せます。",
 	bkDo: "この内容に戻す",
 	bkNo: "やめる",
 	m_bkDone: "バックアップから戻しました。",
@@ -38883,7 +38883,7 @@ Object.assign(I18N.ja, {
 	bkrGo: "コピーして保存",
 	svT: "この{x}に保存できませんでした",
 	svP: "このページを閉じると、いまの記録が消えます。コピーして、メモなどに保存してください。",
-	svP0: "プライベートブラウズでは、記録がのこりません。ふつうの画面で開いてください。",
+	svP0: "プライベートブラウズでは、記録が残りません。ふつうの画面で開いてください。",
 	svPhone: "スマホ",
 	svPad: "タブレット",
 	svPc: "パソコン",
@@ -39059,7 +39059,7 @@ const Backup = {
 		this.done("file");
 		return true;
 	},
-	/* the card in せってい */
+	/* the card in 設定 */
 	card() {
 		$("bkDay").textContent = P.bk ? t("bkLast", {d: this.day(new Date(P.bk.at)), n: P.bk.n}) : t("bkNever");
 		$("b-undo").hidden = store.raw("undo") == null;
@@ -39368,14 +39368,14 @@ Object.assign(I18N.ja, {
 	wyGrow: "灯り精の新しい姿",
 	wyStone: "記念の石「{x}時間」",
 	wyQuest: "クエスト第{n}章「{x}」　{d}/{g}",
-	wyQuestD: "これまでに{n}章おわりました",
+	wyQuestD: "これまでに{n}章終わりました",
 	wySee: "見る",
 	wySkin: "服「{x}」まで{left}",
 	opPlace: "新しい建物が開きました",
 	opLook: "新しい服が開きました",
 	opChap: "新しいお話が開きました",
 	opStep: "灯り精が育ちました",
-	opStone: "記念の石にとどきました",
+	opStone: "記念の石に届きました",
 	rwRead: "「{c}」を読む",
 	rwNextSt: "次",
 	spS1: "ひかりのたね",
@@ -39392,7 +39392,7 @@ Object.assign(I18N.ja, {
 	spNext: "つぎの姿まで あと{x}",
 	spSlow: "つぎの姿へ、ゆっくり育っています",
 	spMax: "いちばん大きく育ちました",
-	spBright: "今日の目標にとどいて、うれしそうです",
+	spBright: "今日の目標に届いて、うれしそうです",
 	spToday: "今日は{x}、いっしょに勉強しました",
 	spFree: "今日はお休み。ゆっくりしています",
 	spNight: "夜なので、うとうとしています",
@@ -39400,7 +39400,7 @@ Object.assign(I18N.ja, {
 	spCol: "いまの色は、よく勉強している「{c}」の色です。",
 	spColLater:
 		"「わかば」に育つと、よく勉強する分野の色になります（理系は青、文系は橙、語学は緑、芸術は桃）。",
-	bkOff: "お話を読みこめませんでした。つながってから、もう一度ひらいてください。"
+	bkOff: "お話を読みこめませんでした。つながってから、もう一度開いてください。"
 });
 const totalMin = doneMin;
 const domCat = () => {
@@ -39619,7 +39619,7 @@ if (!P.lookOn || !Number.isFinite(P.stSeen)) {
 }
 /* the first chapter is the present for the first session. It never stands on the reward card itself: it is offered once that card is closed, and until it was answered; later it waits under 物語 */
 Object.assign(I18N.ja, {
-	s1T: "物語の第1章がひらきました",
+	s1T: "物語の第1章が開きました",
 	s1P: "はじめての集中のごほうびです。「{c}」を、いま読みますか？",
 	s1Go: "読む",
 	s1No: "あとで"
@@ -39785,7 +39785,7 @@ $("sprite").onclick = () => {
 	void b.offsetWidth;
 	b.classList.add("hop");
 };
-Object.assign(I18N.ja, {spEdit: "名前をかえる", spOk: "決める"});
+Object.assign(I18N.ja, {spEdit: "名前を変える", spOk: "決める"});
 /* the name of the character stays on this device. Words of despair are not kept as a name: the numbers to call open instead */
 const nameSprite = el => {
 	if (careStop(el)) return false;
@@ -39833,7 +39833,7 @@ Object.assign(I18N.ja, {
 	fbTrouble: "こまった",
 	fbWish: "ほしい",
 	fbHappy: "うれしい",
-	fbLimit: "感想は1日に5回までです。つづきは、あした送ってください。",
+	fbLimit: "感想は1日に5回までです。続きは、あした送ってください。",
 	nwT: "お知らせ",
 	nwVoice: "みんなの声でできたこと",
 	nwNone: "お知らせは、まだありません。",
@@ -40190,7 +40190,7 @@ function renderAsk() {
 }
 
 /* ---------- character creator: shown once before you first walk into town, later opened from the closet and the settings ---------- */
-Object.assign(I18N.ja, {ccEdit: "キャラクターをかえる", ccDone: "これにする", ccOpen: "顔や髪型をかえる"});
+Object.assign(I18N.ja, {ccEdit: "キャラクターを変える", ccDone: "これにする", ccOpen: "顔や髪型を変える"});
 function drawChibi(cv, av, cloth) {
 	av = {...av, hair: [0, 1, 2, 3, 0, 1, 2, 2, 0, 0, 1, 2, 0][av.hair | 0] ?? 0};
 	const g = cv.getContext("2d"),
@@ -40639,7 +40639,7 @@ $("ccOk").addEventListener("click", () => guardText("nick"));
    The library is built behind the character card, so the first session needs one load only. ---------- */
 Object.assign(I18N.ja, {
 	stT: "中央図書館の席が、あいています",
-	stP: "長いテーブルの席に座って、すぐに25分の集中をはじめます。とちゅうでおわっても、1分から記録にのこります。",
+	stP: "長いテーブルの席に座って、すぐに25分の集中をはじめます。とちゅうで終わっても、1分から記録に残ります。",
 	stWho: "いま{r}人が勉強しています",
 	stGo: "まず25分やってみる",
 	stWalk: "町を歩いてみる",
@@ -40932,16 +40932,16 @@ $("memo").value = S.memo || "";
 Object.assign(I18N.ja, {
 	awayT: "画面を閉じているあいだも、勉強していましたか？",
 	awayPEnd:
-		"{n}分のタイマーの途中で画面が閉じられ、そのあいだに時間になりました。記録がのこっているのは{d}です。",
-	awayPMax: "測るだけモードの途中で画面が閉じられ、上限の4時間をすぎました。記録がのこっているのは{d}です。",
-	awayPRun: "集中の途中で画面が閉じられました。記録がのこっているのは{d}です。",
+		"{n}分のタイマーの途中で画面が閉じられ、そのあいだに時間になりました。記録が残っているのは{d}です。",
+	awayPMax: "測るだけモードの途中で画面が閉じられ、上限の4時間をすぎました。記録が残っているのは{d}です。",
+	awayPRun: "集中の途中で画面が閉じられました。記録が残っているのは{d}です。",
 	awayFull: "さいごまで勉強した",
 	awayQuit: "とちゅうでやめた",
-	awayGo: "勉強していた、つづける",
+	awayGo: "勉強していた、続ける",
 	awayStop: "やめていた",
 	awayUpTo: "{d}分まで",
 	awayUp0: "1分未満",
-	m_awayGo: "つづきから数えます。"
+	m_awayGo: "続きから数えます。"
 });
 const ASK_MAX = 12 * 3600e3;
 function recoverAt(hb) {

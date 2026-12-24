@@ -2,9 +2,9 @@
    node tools/daytest.mjs [outdir]      (CHROME=/path/to/chrome; ONLY=a,b to run some parts; ROOT=/other/checkout)
    a  the rules alone (js/day.js, no browser): sums, proposed goals, 04:00, the week, missed days, the changing task, each task paid once
    b  saved data of today's users: looks and quests that were open stay open, nothing is paid or stamped for days before, the points stay
-   c  sessions in the app over 04:00, over missed days and into a new week: stamp, tasks, points, reward card, きろく, calendar; nowhere a word of loss
+   c  sessions in the app over 04:00, over missed days and into a new week: stamp, tasks, points, reward card, 記録, calendar; nowhere a word of loss
    d  the sheet of today's goal: change, limits, a lower goal that is reached at once, a higher one that waits for tomorrow; to-do; no ring while a session runs
-   e  はなれた時間 stands in the record and takes nothing away
+   e  離れた時間 stands in the record and takes nothing away
    f  kind at night and on long days: one line once a night, the quiet answer is the main one, a longer break; never fewer あかり, もう1回 always there
    g  the quiet first day and the first reward in three cards: what あかり are for, the name of the character, tomorrow; quests and tasks paid in the card; one offer at a time
    h  the welcome card: not on the first day, once a day, one tap to the running timer; ten minutes after three days away; never over a session
@@ -308,7 +308,7 @@ if (on("e")) {
 	ok("e: with the full reward (50 + 20, and the tasks 5 + 10)", (await v.js("()=>MC.akari")) === a0 + 85, (await v.js("()=>MC.akari")) - a0);
 	await v.p.evaluate(() => (location.hash = "#log"));
 	await wait(500);
-	ok("e: きろく says it, with a kind explanation", /はなれた時間 32分/.test(await v.text("#hist")) && /紙で勉強していた時間も入ります/.test(await v.text("#awayNote")), await v.text("#hist"));
+	ok("e: 記録 says it, with a kind explanation", /離れた時間 32分/.test(await v.text("#hist")) && /紙で勉強していた時間も入ります/.test(await v.text("#awayNote")), await v.text("#hist"));
 	ok("e: it is kept in a backup and not sent", (await v.js("()=>cleanRows(sessions).at(-1).away")) === 32 && !/away/.test(await v.js("()=>String(Presence.flushSessions)")));
 	await end(v, "e");
 }

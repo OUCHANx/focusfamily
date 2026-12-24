@@ -353,11 +353,11 @@ try {
 		ok("…the same @ID, the friend, the group", [N.h, (await rpc(N, "list_friends")).filter(f => f.state === "friend").map(f => f.handle), (await rpc(N, "my_groups")).map(x => x.name)], [A.h, [F.h], ["よるの勉強"]]);
 		ok("…the lock came along; the month of birth did not, the server knows the answer", await N.evaluate(() => [__t.Lock.on, __t.P.birth || "", __t.Chat.grown()]), [true, "", true]);
 		ok("…nothing of the code is left", await N.evaluate(PRE => localStorage.getItem(PRE + "movekey"), PRE), null);
-		ok("…and it says so", !!(await said(N, "引っこしがおわりました")));
+		ok("…and it says so", !!(await said(N, "引っこしが終わりました")));
 		await shot(N, "arrived");
 		await N.evaluate(() => __t.Presence.step());
 		/* the older phone */
-		ok("the older phone: done, with the way to delete", !!(await until(async () => (await txt(A, "#askT")) === "引っこしがおわりました" && (await see(A, "#askD [data-wipe]")), 15e3)));
+		ok("the older phone: done, with the way to delete", !!(await until(async () => (await txt(A, "#askT")) === "引っこしが終わりました" && (await see(A, "#askD [data-wipe]")), 15e3)));
 		await sizes(A, "gone", "#askD");
 		ok("…no more calls, its records are still there", [await A.evaluate(() => __t.Presence.left), await A.evaluate(() => __t.sessions.length)], [true, 40]);
 		await press(A, "#askD [data-wipe]");
@@ -661,7 +661,7 @@ try {
 				ok("…leads to the field", await see(Y, "#mvC"), true);
 			} else {
 				ok("closed in the middle: the account, the records and the friend are there after the next start", [Y.h, await Y.evaluate(() => __t.sessions.length), (await rpc(Y, "list_friends")).map(f => f.handle)], [O.h, 3, [Q.h]]);
-				ok("…and it says so", !!(await said(Y, "引っこしがおわりました")));
+				ok("…and it says so", !!(await said(Y, "引っこしが終わりました")));
 			}
 			ok("…the key is gone from the device", await Y.evaluate(PRE => localStorage.getItem(PRE + "movekey"), PRE), null);
 			for (const p of [O, Q, Y]) await p.context().close();
@@ -681,7 +681,7 @@ try {
 		});
 		await sql(`update account_moves set moved_at = now(), box = null where user_id = '${Z.id}'`);
 		await press(Z, "#askD [data-stop]");
-		ok("a code that was already used cannot be stopped: the account has moved", [!!(await until(async () => (await txt(Z, "#askT")) === "引っこしがおわりました")), await Z.evaluate(() => [__t.Presence.left, __t.msgs.some(m => m.includes("使えなくしました"))])], [true, [true, false]]);
+		ok("a code that was already used cannot be stopped: the account has moved", [!!(await until(async () => (await txt(Z, "#askT")) === "引っこしが終わりました")), await Z.evaluate(() => [__t.Presence.left, __t.msgs.some(m => m.includes("使えなくしました"))])], [true, [true, false]]);
 		await Z.context().close();
 	} else {
 		/* older database: this device can still be emptied */

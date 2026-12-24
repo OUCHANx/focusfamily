@@ -23,10 +23,10 @@ export const SEE = {
 	プロフィール: "#prof",
 	マイホーム: "#tags .tag:not([hidden])",
 	キャラ作成: "#cc[open]",
-	きろく: "#v-log",
+	記録: "#v-log",
 	受験: "#v-exam",
 	物語: "#v-story",
-	せってい: "#v-prefs"
+	設定: "#v-prefs"
 };
 /* runs inside the page: is one of them really there to be seen? "#hudL:says(集中中)" must also show these words */
 export const seen = sel =>

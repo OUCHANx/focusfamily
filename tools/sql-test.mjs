@@ -452,7 +452,7 @@ ok('the password check no longer sleeps',(await row(`select count(*)::int n from
   ok('a request alone does not make somebody known',[await one(P1,`select request_friend('${hd[P2]}')`),same(await scope(P1),none),await say(P1,'やあ')],['sent',true,'no_friend']);
   await one(P2,`select respond_friend('${hd[P1]}',true)`);
   ok('a friend in the room: words and the name of the reader',[same(await scope(P1),{text:true,n:1,names:['に']}),same(await scope(P2),{text:true,n:1,names:['いち']}),same(await scope(P3),none)],[true,true,true]);
-  ok('the friend reads it, the third student in the room does not',[await say(P1,'数学の宿題おわった'),(await sees(P1)).at(-1),(await sees(P2)).at(-1),await sees(P3)],['ok','数学の宿題おわった','数学の宿題おわった',['s1','s12']]);
+  ok('the friend reads it, the third student in the room does not',[await say(P1,'数学の宿題終わった'),(await sees(P1)).at(-1),(await sees(P2)).at(-1),await sees(P3)],['ok','数学の宿題終わった','数学の宿題終わった',['s1','s12']]);
   const last=async()=>(await row('select max(id) id from room_messages')).id,m1=await last();
   ok('a message that was never shown to somebody is like one that does not exist: no report, no trace',[await one(P3,`select report_message($1,'x')`,[m1]),await one(P3,`select report_message(999999999,'x')`),await one(P3,`select report_message($1,'x')`,[m1]),(await row('select count(*)::int n from message_reports where message_id=$1',[m1])).n],['no','no','no',0]);
   ok('the friend can report it',[await one(P2,`select report_message($1,'x')`,[m1]),await one(P2,`select report_message($1,'x')`,[m1])],['ok','already']);
@@ -460,7 +460,7 @@ ok('the password check no longer sleeps',(await row(`select count(*)::int n from
   const g1=await one(P1,`select create_group('よるの勉強','exam',false)`),g2=await one(P1,`select create_group('みんなの勉強','exam',true)`);
   const g2id=(await row(`select id from groups where code='${g2.code}'`)).id;
   ok('P3 joins the public group',await one(P3,`select join_group(${g2id},null)`)!=null,true);
-  ok('members of a public group stay strangers',[(await row(`select count(*)::int n from group_members where group_id=${g2id} and user_id='${P3}'`)).n,same(await scope(P3),none),(await sees(P3)).includes('数学の宿題おわった')],[1,true,false]);
+  ok('members of a public group stay strangers',[(await row(`select count(*)::int n from group_members where group_id=${g2id} and user_id='${P3}'`)).n,same(await scope(P3),none),(await sees(P3)).includes('数学の宿題終わった')],[1,true,false]);
   await one(P3,`select join_group(null,'${g1.code}')`);
   ok('members of the same invitation-code group are known',[same(await scope(P3),{text:true,n:1,names:['いち']}),same(await scope(P1),{text:true,n:2,names:['に','さん']}),await say(P3,'グループからこんにちは'),(await sees(P1)).at(-1),(await sees(P2)).includes('グループからこんにちは')],[true,true,'ok','グループからこんにちは',false]);
   /* the friend leaves the room; a seat without a sign of life for 90 seconds does not count either */
@@ -541,7 +541,7 @@ ok('the password check no longer sleeps',(await row(`select count(*)::int n from
   ok('the setting and the helpers are closed to the app',[await tryAs(P1,'select * from app_settings'),await tryAs(P1,`update app_settings set value='all' returning 1`),await tryAs('','select * from app_settings'),await tryAs(P1,`select _chat_known('${P1}','${P2}')`),await tryAs(P1,`select _chat_visible('${P1}','${P2}','text')`),await tryAs(P1,`select _chat_readers('${P1}','obs-1')`),await tryAs('',`select chat_scope('obs-1')`),await tryAs('',`select send_room_message('obs-1','stamp','s1')`)],Array(8).fill('refused'));
 }
 /* tables closed: every check below runs as the role the app uses (authenticated) or as a visitor (anon), with Supabase's default privileges */
-await db.exec(`reset role; insert into chat_words(word) values ('ためしの言葉'); insert into seat_visits(user_id,room_id) values ('${A}','grand-1') on conflict do nothing; insert into admin_attempts default values`);
+await db.exec(`reset role; insert into chat_words(word) values ('試しの言葉'); insert into seat_visits(user_id,room_id) values ('${A}','grand-1') on conflict do nothing; insert into admin_attempts default values`);
 ok('own profile row cannot be read directly (RLS)',await tryAs(A,'select * from profiles'),0);
 ok('chat tables cannot be read directly',[await tryAs(A,'select * from room_messages'),await tryAs(A,'select * from message_reports'),await tryAs(A,'select * from chat_members'),await tryAs('','select * from chat_members')],[0,0,0,0]);
 ok('schema11 tables are closed to the app',[await tryAs(A,'select * from rate_hits'),await tryAs(A,'select * from chat_words'),await tryAs(A,'select * from seat_visits'),await tryAs(A,'select * from admin_attempts'),await tryAs(A,'select * from friend_declines'),await tryAs(A,'select * from schema_done'),await tryAs(A,'select * from admin_config'),await tryAs('','select * from admin_sessions')].map(r=>r===0||r==='refused'),[true,true,true,true,true,true,true,true]);

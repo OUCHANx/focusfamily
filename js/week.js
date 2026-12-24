@@ -42,7 +42,7 @@ const hm = m => (m < 60 ? `${m}分` : m % 60 ? `${Math.floor(m / 60)}時間${m %
 export function weekText(w, subjects = true) {
 	const out = [`${md(w.from)}から${md(w.to)}のまとめ。勉強した日は${w.studied}日、合計${hm(w.total)}。`, w.days.map(d => `${WD[d.date.getDay()]}曜日${hm(d.min)}`).join("、") + "。"];
 	if (w.hand) out.push(`そのうち手入力は${hm(w.hand)}。`);
-	if (w.goals) out.push(`週の目標にとどいた科目は、${w.goals}つのうち${w.reached}つ。`);
+	if (w.goals) out.push(`週の目標に届いた科目は、${w.goals}つのうち${w.reached}つ。`);
 	if (subjects && w.subj.length) out.push(w.subj.map(s => `${s.name || "科目なし"}${hm(s.min)}${s.goal ? (s.min >= s.goal ? "、目標達成" : `、目標は${hm(s.goal)}`) : ""}`).join("。") + "。");
 	return out.join("");
 }
@@ -78,7 +78,7 @@ export async function drawWeek(w, {css, catColor, subjects = true}) {
 	cv.width = W;
 	cv.height = H;
 	/* the letters come in pieces: ask for exactly those of this picture, but do not wait for ever */
-	const all = weekText(w, subjects) + "今週のまとめ勉強した日合計1日の集中（分）科目ごと週の目標にとどいた科目つほか達成アプリで記録した集中の時間です。うち手入力0123456789…";
+	const all = weekText(w, subjects) + "今週のまとめ勉強した日合計1日の集中（分）科目ごと週の目標に届いた科目つほか達成アプリで記録した集中の時間です。うち手入力0123456789…";
 	await Promise.race([
 		Promise.all([500, 700, 900].map(b => document.fonts.load(`${b} 40px "Zen Maru Gothic"`, all))).catch(() => {}),
 		new Promise(r => setTimeout(r, 2500))
@@ -161,7 +161,7 @@ export async function drawWeek(w, {css, catColor, subjects = true}) {
 	if (w.goals) {
 		rule(y);
 		font(46, 700);
-		text("週の目標にとどいた科目", PAD, y + 76, ink);
+		text("週の目標に届いた科目", PAD, y + 76, ink);
 		text(`${w.goals}つのうち${w.reached}つ`, W - PAD, y + 76, ink, "right");
 	}
 	font(42);

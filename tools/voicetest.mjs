@@ -284,7 +284,7 @@ await part("e", async () => {
 	const v = await open(ROOM);
 	await v.until(() => /席/.test(document.querySelector("#b-view").innerText), null, 20000, "the view button");
 	const say = await v.p.getAttribute("#b-view", "aria-label");
-	ok("e: it says the view of now and the next one", say === "部屋の見え方：席。おすと「全体」にかわります", say);
+	ok("e: it says the view of now and the next one", say === "部屋の見え方：席。押すと「全体」にかわります", say);
 	await v.p.evaluate(() => (location.hash = "#prefs"));
 	await wait(600);
 	const all = await v.p.evaluate(() => [...document.querySelectorAll("#cam option")].map(o => o.textContent));

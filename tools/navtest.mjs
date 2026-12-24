@@ -6,9 +6,9 @@
    e  pages: one line of at most 60 px with back and title, no second navigation
    f  never two orange buttons on one screen; what is chosen is never orange
    g  PC: 72 px buttons with 14 px labels, 44 px chips, digits of 56 to 76 px at the top centre, friends as a column that lies on nothing
-   h  the character creator says キャラクターをかえる / これにする to somebody who has a character; reached from the closet and the settings
+   h  the character creator says キャラクターを変える / これにする to somebody who has a character; reached from the closet and the settings
    i  a room before a session: one chip, chat and view at the top; 席 → 全体 → 歩く; the overview fills the free part; one way to stand up
-   j  つづきから in the town: last room, subject and length, running after one tap
+   j  続きから in the town: last room, subject and length, running after one tap
    node navtest.mjs [390x844 …]   (ROOT=/other/checkout, CHROME=/path, OUT=/folder for the pictures) */
 import fs from "fs";
 import path from "path";
@@ -102,7 +102,7 @@ for (const size of sizes) {
 		await wait(1500);
 		await close();
 		const t0 = await look("town", "m-town");
-		T("a: 町 きろく はじめる 友だち その他", t0.bs.map(x => x.t).join() === "町,きろく,はじめる,友だち,その他", t0.bs.map(x => x.t));
+		T("a: 町 記録 はじめる 友だち その他", t0.bs.map(x => x.t).join() === "町,記録,はじめる,友だち,その他", t0.bs.map(x => x.t));
 		await offline("town");
 		T("d: the days until the exam stand on the chip of the town", /あと\d+日/.test(await v.text("#placeChip")), await v.text("#placeChip"));
 		/* d: the list of places */
@@ -118,7 +118,7 @@ for (const size of sizes) {
 		await wait(500);
 		await look("more", "b-info");
 		const g = await p.evaluate(() => ({h: [...document.querySelectorAll("#drawer h2")].map(e => e.textContent), n: [...document.querySelectorAll("#drawer [data-go]")].map(e => e.innerText.trim())}));
-		T("b: three groups", g.h.join() === "あなたの町,勉強,アプリ" && g.n.join() === "マイホーム,クローゼット,ストア,クエスト,物語,受験・テスト,カレンダー,音楽,せってい,使い方,感想を送る", g);
+		T("b: three groups", g.h.join() === "あなたの町,勉強,アプリ" && g.n.join() === "マイホーム,クローゼット,ストア,クエスト,物語,受験・テスト,カレンダー,音楽,設定,使い方,感想を送る", g);
 		await v.tap("#b-info");
 		await wait(300);
 		T("b: a second tap closes it", !(await seen("#drawer")));
@@ -130,14 +130,14 @@ for (const size of sizes) {
 			await close();
 		}
 		await more("cal");
-		T("b: カレンダー is the month in きろく", await p.evaluate(() => location.hash === "#log") && /年\d+月/.test(await v.text("#calMon")), await v.text("#calMon"));
+		T("b: カレンダー is the month in 記録", await p.evaluate(() => location.hash === "#log") && /年\d+月/.test(await v.text("#calMon")), await v.text("#calMon"));
 		await p.evaluate(() => (location.hash = "#room"));
 		await wait(400);
 		await more("music");
 		T("b: 音楽 opens the music", await seen("#spkP"));
 		await p.evaluate(() => (document.querySelector("#spkP").hidden = true));
 		/* e: the pages */
-		for (const [k, t] of [["#exam", "受験・テスト"], ["#story", "物語"], ["#prefs", "せってい"], ["#log", "きろく"]]) {
+		for (const [k, t] of [["#exam", "受験・テスト"], ["#story", "物語"], ["#prefs", "設定"], ["#log", "記録"]]) {
 			if (k === "#log") {
 				await v.tap("#m-log");
 				await wait(700);
@@ -242,7 +242,7 @@ for (const size of sizes) {
 			T("g: large digits at the top centre", c.f >= 56 && c.f <= 76 && Math.abs(c.mid - w / 2) < 12 && c.y < h / 4, c);
 		}
 		await back();
-		T("c: 一時停止, おわる and やること stand above the bar", (await seen("#b-pause")) && (await seen("#b-end")) && (await v.text("#b-sess")) === "やること" && !(await seen("#hudL")), await v.text("#sessBar"));
+		T("c: 一時停止, 終わる and やること stand above the bar", (await seen("#b-pause")) && (await seen("#b-end")) && (await v.text("#b-sess")) === "やること" && !(await seen("#hudL")), await v.text("#sessBar"));
 		await v.tap("#m-go");
 		await wait(800);
 		T("c: a tap on the time opens the panel, with the same two buttons", (await seen("#hudL")) && (await seen("#b-pause")) && (await seen("#b-end")));
@@ -261,7 +261,7 @@ for (const size of sizes) {
 		await v.tap("#b-pause");
 		await wait(700);
 		const pa = await look("paused", "m-town");
-		T("c: paused: 再開する, and おわる and やること above the bar", pa.bs[2].t === "再開する" && (await seen("#b-end")) && (await v.text("#b-sess")) === "やること", [pa.bs[2].t, await v.text("#sessBar")]);
+		T("c: paused: 再開する, and 終わる and やること above the bar", pa.bs[2].t === "再開する" && (await seen("#b-end")) && (await v.text("#b-sess")) === "やること", [pa.bs[2].t, await v.text("#sessBar")]);
 		await v.tap("#m-go");
 		await wait(700);
 		T("c: it goes on", (await phase()) === "focus", await phase());
@@ -277,7 +277,7 @@ for (const size of sizes) {
 		await v.tap("#shop [data-cc]");
 		await v.until(() => document.querySelector("#cc").open, null, 8000, "the creator");
 		await wait(1200);
-		T("h: the creator speaks of changing", (await v.text("#ccT")) === "キャラクターをかえる" && (await v.text("#ccOk")) === "これにする", [await v.text("#ccT"), await v.text("#ccOk")]);
+		T("h: the creator speaks of changing", (await v.text("#ccT")) === "キャラクターを変える" && (await v.text("#ccOk")) === "これにする", [await v.text("#ccT"), await v.text("#ccOk")]);
 		await look("creator");
 		await p.evaluate(() => document.querySelector("#ccOk").scrollIntoView({block: "center"}));
 		await v.tap("#ccOk");
@@ -298,7 +298,7 @@ for (const size of sizes) {
 		await v.tap("#m-town");
 		await v.until(() => JSON.parse(localStorage.getItem("focusfamily.v1.prefs")).city === true, null, 60000, "the town again");
 		T("d: 町 leads out of my home", true);
-		/* j: つづきから: from opening the app to a running timer in one tap */
+		/* j: 続きから: from opening the app to a running timer in one tap */
 		await v.until(() => !document.querySelector("#loading") && [...document.querySelectorAll(".tag")].some(t => !t.hidden), null, 90000, "the town stands");
 		await wait(800);
 		await close();

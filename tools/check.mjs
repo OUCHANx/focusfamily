@@ -76,10 +76,10 @@ for(const [dev,vp] of[['pc',{width:1280,height:800}],['phone',{width:390,height:
     ['マイホーム',async()=>{await closeAll();await clickJS('#drawer [data-go=home]');await W(5500);await closeAll()}],
     ['机に座る',async()=>{await page.evaluate(()=>[...document.querySelectorAll('#tags .tag')].find(b=>b.textContent.includes('机に座る'))?.click());await W(800)}],
     ['キャラ作成',async()=>{await page.evaluate(()=>document.getElementById('b-cc').click())}],
-    ['きろく',async()=>{await closeAll();await page.evaluate(()=>location.hash='#log')}],
+    ['記録',async()=>{await closeAll();await page.evaluate(()=>location.hash='#log')}],
     ['受験',async()=>{await page.evaluate(()=>location.hash='#exam')}],
     ['物語',async()=>{await page.evaluate(()=>location.hash='#story')}],
-    ['せってい',async()=>{await page.evaluate(()=>location.hash='#prefs')}]];
+    ['設定',async()=>{await page.evaluate(()=>location.hash='#prefs')}]];
   for(const [name,fn] of steps){try{await fn();await shot(name)}catch(e){report.push({dev,name,file:'',latin:[],noName:[],small:[],error:e.message})}}
   if(errors.length)report.push({dev,name:'JavaScript errors',file:'',latin:[],noName:[],small:[],error:errors.join(' / ')});
   await ctx.close()}

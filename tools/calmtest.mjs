@@ -1,6 +1,6 @@
 /* The calm focus view, with real taps, without a server:
    a  4 s after the start everything but one block is gone: 集中中, large digits, subject and to-do, a thin line; no message, no quest dot, the block lies clear of the chips
-   b  a tap where おわる would stand only brings the buttons back (nothing is pressed), they go again after 4 s; a second tap presses
+   b  a tap where 終わる would stand only brings the buttons back (nothing is pressed), they go again after 4 s; a second tap presses
    c  a key brings them back, a key on a button nobody sees presses nothing; Space still pauses
    d  「この部屋で◯人が集中中」 counts real people only and is not there when I am alone
    e  60 s without a touch: the last picture of the room, dark, with the time and the quiet line; nothing is drawn; the letters move every minute; the first tap only wakes; もっと暗く is black
@@ -93,7 +93,7 @@ for (const size of sizes) {
 		/* b: the tap (or the quick click of a mouse) that wakes presses nothing */
 		await press(end.x + end.w / 2, end.y + end.h / 2);
 		await wait(500);
-		T("b: a tap where おわる stands only brings the buttons back", !(await calm()) && (await phase()) === "focus" && (await v.text("#b-end")) === "おわる" && !(await p.evaluate(() => document.querySelector("#prof").getClientRects().length)), [await seen(), await phase(), await v.text("#b-end")]);
+		T("b: a tap where 終わる stands only brings the buttons back", !(await calm()) && (await phase()) === "focus" && (await v.text("#b-end")) === "終わる" && !(await p.evaluate(() => document.querySelector("#prof").getClientRects().length)), [await seen(), await phase(), await v.text("#b-end")]);
 		await goCalm();
 		T("b: and they go again", true);
 		await press(w / 2, h * 0.6);
@@ -121,7 +121,7 @@ for (const size of sizes) {
 		await goCalm();
 		await p.keyboard.press("Enter");
 		await wait(300);
-		T("c: Enter on a button nobody sees only shows it", !(await calm()) && (await v.text("#b-end")) === "おわる" && (await phase()) === "focus", [await phase(), await v.text("#b-end")]);
+		T("c: Enter on a button nobody sees only shows it", !(await calm()) && (await v.text("#b-end")) === "終わる" && (await phase()) === "focus", [await phase(), await v.text("#b-end")]);
 		await p.evaluate(() => document.activeElement.blur());
 		/* d: two real people and one on a break; the samples never count */
 		const peer = await v.ctx.newPage();
@@ -172,7 +172,7 @@ for (const size of sizes) {
 		T("e: the letters move every minute", mv[0] !== mv[1], mv);
 		await press(end.x + end.w / 2, end.y + end.h / 2);
 		await wait(600);
-		T("e: the first tap only wakes", !/#sleep/.test(await seen()) && /#b-end/.test(await seen()) && (await phase()) === "focus" && (await v.text("#b-end")) === "おわる", [await seen(), await phase()]);
+		T("e: the first tap only wakes", !/#sleep/.test(await seen()) && /#b-end/.test(await seen()) && (await phase()) === "focus" && (await v.text("#b-end")) === "終わる", [await seen(), await phase()]);
 		await p.evaluate(() => { const c = document.querySelector("#dark"); c.checked = true; c.dispatchEvent(new Event("change")); window.__ff.dim(); });
 		await wait(1300);
 		T("e: もっと暗く is black, with the time", await p.evaluate(() => getComputedStyle(document.querySelector("#sleep")).backgroundColor === "rgb(0, 0, 0)" && !!document.querySelector("#sleepClock").getClientRects().length));

@@ -131,7 +131,7 @@ await world(8, A, B);
 await A.evaluate(() => __lock(false));
 await until(async () => (await S(A)).phase === "focus", 8e3);
 a = await S(A);
-await ok("back 6 minutes late: joins with what is left, and says so", a.phase === "focus" && a.len < 20 * 60e3 && a.len > 17 * 60e3 && (await said(A, "のこり1")), JSON.stringify(a));
+await ok("back 6 minutes late: joins with what is left, and says so", a.phase === "focus" && a.len < 20 * 60e3 && a.len > 17 * 60e3 && (await said(A, "残り1")), JSON.stringify(a));
 await ok("alone it does not say いっしょに", (await label(A)) === "集中中", await label(A));
 await world(a.len / 60e3, A, B);
 await until(async () => (await S(A)).phase === "break", 9e3);
@@ -148,7 +148,7 @@ await world(40, A, B);
 await A.evaluate(() => __lock(false));
 await W(1500);
 a = await S(A);
-await ok("all of it missed: nothing starts, nothing is recorded, one line says so", a.phase === "idle" && !a.due && n0 === (await A.evaluate(() => JSON.parse(localStorage.getItem("focusfamily.v1.sessions")).length)) && (await said(A, "もうおわりました")), JSON.stringify(a));
+await ok("all of it missed: nothing starts, nothing is recorded, one line says so", a.phase === "idle" && !a.due && n0 === (await A.evaluate(() => JSON.parse(localStorage.getItem("focusfamily.v1.sessions")).length)) && (await said(A, "もう終わりました")), JSON.stringify(a));
 
 /* the own start ends the waiting */
 await A.evaluate(() => { __t.P.seat < 0 && __t.autoSeat(); });

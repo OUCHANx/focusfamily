@@ -86,7 +86,7 @@ for (const size of sizes)
 				const cy = a.r.y + a.r.h / 2,
 					cx = a.r.x + a.r.w / 2;
 				if (cy < h / 3 || cy > (h * 2) / 3 || cx < w / 3 || cx > (w * 2) / 3) no(`the library's name tag is not in the middle third (${cx | 0},${cy | 0})`);
-				if (await p.evaluate(() => !!document.querySelector("#b-cont").getClientRects().length)) no("つづきから before the first session");
+				if (await p.evaluate(() => !!document.querySelector("#b-cont").getClientRects().length)) no("続きから before the first session");
 				await coach(/中央図書館/, tag);
 				await v.tap(tag);
 				await v.until(() => !document.querySelector("#bcard").hidden, null, 5000, "library card");

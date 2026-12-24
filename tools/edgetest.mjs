@@ -1,11 +1,11 @@
 /* The corners of the bar, the calm view and the sheets, with real taps and keys, without a server:
    a  the card of chapter 1: text and both buttons on the screen, also on a phone held sideways
    b  やること opens the panel with the list and its field in sight
-   c  Tab through せってい, 受験・テスト and きろく: the focused thing never lies under the bar or the header
+   c  Tab through 設定, 受験・テスト and 記録: the focused thing never lies under the bar or the header
    d  the character card: the text of the first button stays inside its rim
    e  a running session keeps its picture when a panel or a page was open
    f  the name of the middle button holds what stands on it: 残り時間 and the time
-   g  no old message in a running session: neither 座りました after つづきから nor 一時停止中 after 再開する, and the pause is said once
+   g  no old message in a running session: neither 座りました after 続きから nor 一時停止中 after 再開する, and the pause is said once
    h  マイホーム: 席を立つ and 立つ ask before a running session ends
    i  the day of the exam: no 「まで、あと」, nothing cut
    j  a used pause leaves no dead button above the bar; a break has one way on there; the panel has both
@@ -192,7 +192,7 @@ await part("g", ["390x664", "1280x800"], {city: true, seat: -1}, {}, async ({v, 
 	await v.until(() => JSON.parse(localStorage.getItem("focusfamily.v1.timer") || "{}").phase === "focus" && !document.querySelector("#travel").offsetParent, null, 90000, "running");
 	await wait(250);
 	const said = () => p.evaluate(() => (document.querySelector("#toast").hidden ? "" : document.querySelector("#toast").textContent));
-	T("つづきから: no 座りました over the running session", !(await said()), await said());
+	T("続きから: no 座りました over the running session", !(await said()), await said());
 	await wakeUp();
 	await v.tap("#b-pause");
 	await wait(700);
@@ -230,7 +230,7 @@ await part("h", ["390x844", "1280x800"], {mine: true, homeSit: true, qHomeSat: t
 	await shot("ask");
 	await v.tap("#bcard [data-w=stay]");
 	await wait(400);
-	T("このままつづける: it runs on", (await phase()) === "focus");
+	T("このまま続ける: it runs on", (await phase()) === "focus");
 	await up();
 	await v.tap("#bcard [data-w=out]");
 	await wait(700);
@@ -252,7 +252,7 @@ await part("j", ["390x664", "320x568", "1280x800"], {}, run(5, {mode: 25, custom
 		row = () => p.evaluate(() => { const l = [...document.querySelectorAll("#sessBar button")].filter(e => e.getClientRects().length); return {n: l.map(e => e.id), rows: new Set(l.map(e => Math.round(e.getBoundingClientRect().top))).size}; });
 	await wakeUp();
 	const r = await row();
-	T("the pause is used: おわる and やること in one row", r.n.sort().join() === "b-end,b-sess" && r.rows === 1, r);
+	T("the pause is used: 終わる and やること in one row", r.n.sort().join() === "b-end,b-sess" && r.rows === 1, r);
 	await shot("row");
 	await v.tap("#b-sess");
 	await wait(500);
@@ -263,7 +263,7 @@ await part("j", ["390x664", "320x568", "1280x800"], {}, run(5, {mode: 25, custom
 	await v.until(() => !document.querySelector("#loading") && document.querySelector("#sessBar button").offsetParent !== undefined, null, 90000, "the room");
 	await wait(2000);
 	if (!(await seen("#hudL"))) {
-		T("a break: つづける only in the bar", (await row()).n.join() === "b-sess", await row());
+		T("a break: 続ける only in the bar", (await row()).n.join() === "b-sess", await row());
 		await v.tap("#b-sess");
 		await wait(500);
 	}

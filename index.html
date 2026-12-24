@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-gnXRnk1C4OPCljKyokTP4+Xg/N4Vl+hExD0741bTYwg=' 'sha256-x1jJQyA5P7KpQHcyDPu9DfirM4kbEc5P8vnF0speoDQ=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-WGrMR3m3Rg65AjVRzNqujunEw8mxgg+GKj+1N11lkHQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-gnXRnk1C4OPCljKyokTP4+Xg/N4Vl+hExD0741bTYwg=' 'sha256-x1jJQyA5P7KpQHcyDPu9DfirM4kbEc5P8vnF0speoDQ=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-5aJ7xpZPYHOf6Yqk1aham5PLEGTKjeho/WKxtFEx8YU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -26289,13 +26289,6 @@ float way(vec2 p){return ${way.glsl};}
 			);
 		};
 		m.needsUpdate = true;
-	};
-	const lampLight = (c, b, d, x, y, z) => {
-		const l = ptl(c, b, 0, d, x, y, z);
-		byHour(q => {
-			l.intensity = b * q.lamp;
-		});
-		return l;
 	};
 	/* how the town bends down towards its edge: set further below, known to every material that stands in it */
 	const BEND = (Map3D.bend ||= {uBend: {value: 0}, uBendC: {value: new THREE.Vector2()}});

@@ -34,7 +34,7 @@ const at = s => Date.parse(s + "+09:00"),
 	/* the study day in Japan */
 	key = ms => new Date(ms + 5 * 36e5).toISOString().slice(0, 10),
 	rec = (s, min, subjName = "英語", o = {}) => ({id: s + min, start: at(s), end: at(s) + min * 6e4, min, subj: "", subjName, cat: "lang", memo: "", mode: min, pauses: 0, pausedMin: 0, leaves: 0, seat: 3, map: "grand", ...o}),
-	QUESTS = {qc: Object.fromEntries("1-first 1-home 1-decor 1-exam 2-hour 2-streak2 2-friend 2-gift 3-five 3-streak5 3-open5 3-rooms3".split(" ").map(k => [k, true])), qb: {1: true, 2: true, 3: true}},
+	QUESTS = {qc: Object.fromEntries("1-first 1-read 1-home 1-decor 1-exam 2-hour 2-streak2 2-friend 2-gift 3-five 3-streak5 3-open5 3-rooms3".split(" ").map(k => [k, true])), qb: {1: true, 2: true, 3: true}},
 	LOSS = /途切れ|とぎれ|失敗|連続|サボ|やり残し/;
 
 if (on("a")) {
@@ -180,7 +180,7 @@ if (on("c")) {
 		ak = () => v.js("()=>MC.akari");
 	let r = await v.study("2026-12-13T20:00", 25, "2026-12-13T20:25");
 	const q1 = await v.js("()=>Object.keys(P.qc).length*20");
-	ok("c: the first card: 25 + 10, the first task and the first quests; no word about the goal", /1回集中する \+5/.test(r) && !/今日の目標/.test(r) && (await ak()) === 140 + q1, [r, await ak()]);
+	ok("c: the first card: 25 + 10, the first task and the first quests; no word about the goal", /はじめて15分以上集中する \+20.*ほか2つ \+25/.test(r) && !/今日の目標/.test(r) && (await ak()) === 140 + q1, [r, await ak()]);
 	/* from here on only sessions and tasks */
 	await v.js(`()=>{P.qc=${JSON.stringify(QUESTS.qc)};P.qb={1:true,2:true,3:true};MC.akari=140;saveP();saveMC()}`);
 	/* 23:50 to 00:15, still Sunday: the goal of 30 is reached, the goal comes with this card */
@@ -393,7 +393,7 @@ if (on("g")) {
 	let r = await v.study("2026-12-23T16:00", 25, "2026-12-23T16:25");
 	const ak = await v.js("()=>MC.akari");
 	ok("g: 1 of 3: the minutes, the sum, what あかり are for", /25 分 集中しました/.test(r) && /\+35/.test(r) && /交換できます/.test(r) && !/生まれました|また来て/.test(r), r);
-	ok("g: the first quests and the first task are paid in the card", /はじめて15分以上集中する \+20/.test(r) && /1回集中する \+5/.test(r) && ak === 35 + 20 + 20 + 5, [r, ak]);
+	ok("g: the first quests and the first task are paid in the card", /はじめて15分以上集中する \+20/.test(r) && /ほか2つ \+25/.test(r) && ak === 35 + 20 + 20 + 20 + 5, [r, ak]);
 	ok("g: nothing else is offered on it", !(await v.has("#reward .bkr")) && !(await v.has("#reward .rlink")));
 	await fits(v, "#reward", "first-1");
 	await v.tap("#rwGoOn");
@@ -579,7 +579,7 @@ if (on("k")) {
 	await v.tap("#rwRead");
 	await wait(900);
 	ok("k: the reader opens over the card", (await v.p.evaluate(() => document.querySelector("#book").open)) && /放課後の鐘/.test(await v.text("#bookNo")));
-	ok("k: read: the dot is gone", (await dots()).join() === "false,false", await dots());
+	ok("k: read: the dot at 物語 is gone; the one at その他 now stands for the quest of reading", (await dots())[0] === false && (await dots())[1] === (await v.js("()=>Quests.claimable()")), await dots());
 	for (const [w, h] of LOW) {
 		await v.p.setViewportSize({width: w, height: h});
 		await wait(350);

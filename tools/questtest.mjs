@@ -245,6 +245,9 @@ if (on("m")) {
 	ok("m: with fewer hours they stay open", (await v.js("()=>doneMin()+':'+['cafe','green','wa'].map(isOpen)")) === "50:true,true,false", await v.js("()=>doneMin()+':'+['cafe','green','wa'].map(isOpen)"));
 	ok("m: the steps run once", (await v.js("()=>MC.akari")) === s.ak);
 	const text = await v.js("()=>{$('places').hidden=true;openCard('m:wa');const x=$('bcard').innerText;openCard('m:obs');return x+$('bcard').innerText}");
+	await v.js("()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());$('places').hidden=true;openCard('m:wa')}");
+	await wait(500);
+	await v.shot("m-card");
 	ok("m: no plan for money on the card of a place", !MONEY.test(text) && /友だちを5人招待/.test(text), text);
 	ok("m: no errors", !v.errs.length, v.errs);
 	await v.ctx.close();

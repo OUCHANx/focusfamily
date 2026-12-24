@@ -55,7 +55,7 @@ const openDlg=p=>p.evaluate(()=>[...document.querySelectorAll('dialog[open]')].m
 const tap=async(p,sel)=>{const l=p.locator(sel).first();await l.scrollIntoViewIfNeeded().catch(()=>{});const r=await l.boundingBox();if(!r)return false;const x=r.x+r.width/2,y=r.y+r.height/2;
   const hit=await p.evaluate(([s,x,y])=>{const e=document.elementFromPoint(x,y);return !!e&&!!e.closest(s)},[sel,x,y]);if(!hit)return false;await p.touchscreen.tap(x,y);await W(250);return r.height>=43.5};
 /* every quest is taken already, so that the sums hold sessions and tasks only; helloD: the welcome card was seen (daytest.mjs h) */
-const seated={city:false,map:'grand',seat:5,helloD:'2999-12-31',qc:Object.fromEntries('1-first 1-home 1-decor 1-exam 2-hour 2-streak2 2-friend 2-gift 3-five 3-streak5 3-open5 3-rooms3'.split(' ').map(k=>[k,true])),qb:{1:true,2:true,3:true}};
+const seated={city:false,map:'grand',seat:5,helloD:'2999-12-31',qc:Object.fromEntries('1-first 1-read 1-home 1-decor 1-exam 2-hour 2-streak2 2-friend 2-gift 3-five 3-streak5 3-open5 3-rooms3'.split(' ').map(k=>[k,true])),qb:{1:true,2:true,3:true}};
 const withPrefs=(ls,o)=>({...ls,[PRE+'prefs']:JSON.stringify({...JSON.parse(ls[PRE+'prefs']),...o})});
 /* what the small tasks of the day paid (daytest.mjs) */
 const paid=p=>p.evaluate(()=>Object.values(JSON.parse(localStorage.getItem('focusfamily.v1.days')||'{}')).reduce((n,d)=>n+(d.p?.one?5:0)+(d.p?.goal?10:0)+(d.p?.more?5:0),0));
@@ -67,7 +67,7 @@ async a(){
    await p.evaluate(()=>{const M=JSON.parse(localStorage.getItem('focusfamily.v1.mycity'));M.akari=77;M.items=[];localStorage.setItem('focusfamily.v1.mycity',JSON.stringify(M))});await p.reload();await W(1500);
    const N=await get(p,'mycity');ok('a: the steps run once',N.akari===77&&!N.items.length&&N.inv.sofa===1,N);await c.close()}
   {const c=await ctxOf(fixture('today')),p=await page(c);const P=await get(p,'prefs'),M=await get(p,'mycity'),S=await get(p,'sessions'),T=await get(p,'timer');
-   ok("a: today's profile is unchanged",P.nick==='ゆき'&&P.subjects.slice(0,3).map(x=>x.id).join('')==='abc'&&P.exams[0].name==='英検'&&P.own.teiki.rows[0].s==='理科'&&P.birth==='2011-05'&&P.theme==='sakura'&&P.todo.items.length===2&&M.akari===742&&M.items.length===1&&!M.inv.sofa&&S.length===3&&T.mode===50,[P,M,S.length,T]);
+   ok("a: today's profile is unchanged, 60 coins became 360 あかり",P.nick==='ゆき'&&P.subjects.slice(0,3).map(x=>x.id).join('')==='abc'&&P.exams[0].name==='英検'&&P.own.teiki.rows[0].s==='理科'&&P.birth==='2011-05'&&P.theme==='sakura'&&P.todo.items.length===2&&M.akari===1102&&!M.coins&&M.items.length===1&&!M.inv.sofa&&S.length===3&&T.mode===50,[P,M,S.length,T]);
    ok('a: first day is the study day of the first session',P.firstDay==='2026-12-20',P.firstDay);await c.close()}
   {const c=await ctxOf(fixture('tomoshibi')),p=await page(c);const P=await get(p,'prefs'),M=await get(p,'mycity'),T=await get(p,'timer');
    ok('a: the oldest profile is taken over',P.nick==='そら'&&P.v===5&&(await get(p,'sessions')).length===2&&T.mode===70&&M.akari===575,[P.nick,P.v,T.mode,M.akari]);await c.close()}
@@ -108,7 +108,7 @@ async c(){
   ok('c: the text starts with a Japanese line',/^Focusfamilyのバックアップ（2026年12月23日・記録3回）/.test(code),code.slice(0,80));ok('c: day of the last backup is shown',/2026年12月23日（記録3回）/.test(await text(p,'#bkDay')));await p.locator('#b-copy').scrollIntoViewIfNeeded();await p.screenshot({path:path.join(OUT,'card.png')});
   const [dl]=await Promise.all([p.waitForEvent('download'),tap(p,'#b-file')]);const f=path.join(OUT,'backup.json');await dl.saveAs(f);const J=JSON.parse(fs.readFileSync(f,'utf8'));
   ok('c: a file with a Japanese name',dl.suggestedFilename()==='Focusfamilyバックアップ_2026-12-23.json',dl.suggestedFilename());
-  ok('c: everything is in it',J.v===2&&J.ver&&J.keys.prefs.own&&J.keys.prefs.todo&&J.keys.prefs.exams&&J.keys.prefs.avatar&&J.keys.mycity.akari===742&&J.keys.sessions.length===3&&J.keys.cam==='front'&&J.keys.timer.mode===50,Object.keys(J.keys));
+  ok('c: everything is in it',J.v===2&&J.ver&&J.keys.prefs.own&&J.keys.prefs.todo&&J.keys.prefs.exams&&J.keys.prefs.avatar&&J.keys.mycity.akari===1102&&J.keys.sessions.length===3&&J.keys.cam==='front'&&J.keys.timer.mode===50,Object.keys(J.keys));
   ok('c: id, birth month, queues are not',!J.keys.prefs.id&&!J.keys.prefs.birth&&!['evq','outbox','tab','gen'].some(k=>k in J.keys));
   /* another phone, already used a little */
   const c2=await ctxOf(withPrefs({...fixture('today'),[PRE+'sessions']:JSON.stringify([{id:'new1',start:NOW0-7200e3,end:NOW0-3600e3,min:60,subj:'',subjName:'理科',cat:'sci',mode:50}]),[PRE+'mycity']:JSON.stringify({items:[],inv:{},akari:12,seeded:true,kkGift:true,starter:true,nk:1})},{nick:'新しい',id:'other',theme:'mint',birth:'2010-01'})),q=await page(c2,'#prefs');
@@ -117,10 +117,10 @@ async c(){
   await putIn('こんにちは');ok('c: foreign text is refused in words',/読めませんでした/.test(await text(q,'#bkErr')),await text(q,'#bkErr'));
   await putIn(code.slice(0,Math.floor(code.length*.7)));ok('c: a cut text is refused',/とちゅうで切れて/.test(await text(q,'#bkErr')));
   await q.evaluate(x=>{const d=new DataTransfer();d.setData('text/plain',x);document.getElementById('bk').dispatchEvent(new ClipboardEvent('paste',{clipboardData:d,bubbles:true,cancelable:true}))},code.replace(/(.{70})/g,'$1\n'));await W(500);
-  const sum=await text(q,'#bkOut')||'';ok('c: says what is inside before anything is replaced',/2026年12月23日/.test(sum)&&/ゆき/.test(sum)&&/3回/.test(sum)&&/742/.test(sum)&&/1回/.test(sum)&&await q.evaluate(()=>!document.getElementById('bk').value)&&(await get(q,'prefs')).nick==='新しい',sum);await q.screenshot({path:path.join(OUT,'back-2.png')});
+  const sum=await text(q,'#bkOut')||'';ok('c: says what is inside before anything is replaced',/2026年12月23日/.test(sum)&&/ゆき/.test(sum)&&/3回/.test(sum)&&/1,?102/.test(sum)&&/1回/.test(sum)&&await q.evaluate(()=>!document.getElementById('bk').value)&&(await get(q,'prefs')).nick==='新しい',sum);await q.screenshot({path:path.join(OUT,'back-2.png')});
   const st=async()=>({P:await get(q,'prefs'),M:await get(q,'mycity'),S:(await get(q,'sessions')).map(s=>s.id).join()});
   await Promise.all([q.waitForNavigation(),tap(q,'#bkDo')]);await W(2500);let x=await st();
-  ok('c: restored, sessions of both kept',x.P.nick==='ゆき'&&x.P.theme==='sakura'&&x.M.akari===742&&x.S==='o0,o1,o2,new1',x);ok("c: this device's id and birth month stay",x.P.id==='other'&&x.P.birth==='2010-01');ok('c: it says so',/バックアップから戻しました/.test(await q.evaluate(()=>document.getElementById('toast').textContent)));
+  ok('c: restored, sessions of both kept',x.P.nick==='ゆき'&&x.P.theme==='sakura'&&x.M.akari===1102&&x.S==='o0,o1,o2,new1',x);ok("c: this device's id and birth month stay",x.P.id==='other'&&x.P.birth==='2010-01');ok('c: it says so',/バックアップから戻しました/.test(await q.evaluate(()=>document.getElementById('toast').textContent)));
   await q.evaluate(()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());location.hash='#prefs'});await W(400);
   await Promise.all([q.waitForNavigation(),tap(q,'#b-undo')]);await W(1500);x=await st();ok('c: one undo brings the state before back',x.P.nick==='新しい'&&x.M.akari===12&&x.S==='new1'&&await q.evaluate(()=>document.getElementById('b-undo').hidden),x);
   /* a file; version 1; a file that wants to write markup into the page */
@@ -131,13 +131,13 @@ async c(){
   /* no room for the new state: nothing changes */
   await q.evaluate(()=>{const o=Storage.prototype.setItem;window.__real=()=>{Storage.prototype.setItem=o};Storage.prototype.setItem=function(k,v){if(k==='focusfamily.v1.prefs')throw new DOMException('full','QuotaExceededError');return o.call(this,k,v)}});const b4=await st();await q.locator('#bkDo').click();await W(500);
   ok('c: no room: said, and nothing has changed',/空きがたりない/.test(await text(q,'#bkErr'))&&JSON.stringify(await st())===JSON.stringify(b4));await q.evaluate(()=>window.__real());
-  const q2=await page(c2);await q2.evaluate(()=>{window.__old=1});await q.bringToFront();await Promise.all([q.waitForNavigation(),q.locator('#bkDo').click()]);await W(1500);x=await st();ok('c: version 1 is added, nothing is replaced',x.S==='v1a,o0,o1,o2,new1'&&x.P.subjects.some(s=>s.name==='物理')&&x.M.akari===742,x);
+  const q2=await page(c2);await q2.evaluate(()=>{window.__old=1});await q.bringToFront();await Promise.all([q.waitForNavigation(),q.locator('#bkDo').click()]);await W(1500);x=await st();ok('c: version 1 is added, nothing is replaced',x.S==='v1a,o0,o1,o2,new1'&&x.P.subjects.some(s=>s.name==='物理')&&x.M.akari===1102,x);
   ok('c: another open tab opens again with the restored state',await q2.evaluate(()=>!window.__old)&&await js(q2,()=>sessions.length)===5);await q2.close();
   await putIn(JSON.stringify({...J,v:3}));ok('c: a backup of a newer app asks to open the page again',/新しいバージョン/.test(await text(q,'#bkErr')));
   await c.close();await c2.close();
   /* the browser data is cleared while the app is open, and another tab starts anew */
   const c4=await ctxOf(fixture('today')),x1=await page(c4),x2=await page(c4);await x2.evaluate(()=>{for(const k of Object.keys(localStorage))if(k.startsWith('focusfamily'))localStorage.removeItem(k)});await x2.reload();await W(1500);
-  await js(x1,()=>{MC.akari+=1;saveMC();saveP();saveSessions()});await W(2500);const y=[(await get(x1,'mycity')).akari,(await get(x1,'sessions')).length,(await get(x1,'prefs')).nick,await js(x2,()=>P.nick+sessions.length)];ok('c: data cleared under an open tab with records: they stay',y.join()==='743,3,ゆき,ゆき3',y);await c4.close();
+  await js(x1,()=>{MC.akari+=1;saveMC();saveP();saveSessions()});await W(2500);const y=[(await get(x1,'mycity')).akari,(await get(x1,'sessions')).length,(await get(x1,'prefs')).nick,await js(x2,()=>P.nick+sessions.length)];ok('c: data cleared under an open tab with records: they stay',y.join()==='1103,3,ゆき,ゆき3',y);await c4.close();
 },
 async d(){
   const F=withPrefs(fixture('today'),{...seated,onboarded:true,helloD:'2999-12-31'});

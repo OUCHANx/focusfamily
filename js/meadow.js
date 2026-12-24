@@ -7,8 +7,8 @@ export const GRASS = {
 	/* middle, light, dark, tufts and edges, flagstone, second flagstone, between them */
 	morning: ["#93d769", "#b6e67c", "#7fcb66", "#58b059", "#fff1d6", "#f3dab2", "#d3b48a"],
 	day: ["#93d769", "#b4e878", "#7ecb62", "#58b05a", "#fff1d6", "#f3dab2", "#d3b48a"],
-	evening: ["#c4d070", "#eed783", "#a5bb6a", "#7f9a66", "#ffeccf", "#f6d0ac", "#c9a08c"],
-	night: ["#7b8ce0", "#93a4f0", "#6876cc", "#5563ba", "#d9d4f6", "#bcb6ea", "#8a86cc"]
+	evening: ["#cfd592", "#f6dca4", "#a9c297", "#86a184", "#ffeedb", "#f8d8be", "#c9a59a"],
+	night: ["#7e95b4", "#94abc6", "#6a7fa2", "#566a92", "#d6d2e2", "#bbb5d0", "#8a86ac"]
 };
 const HASH = `float gH(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float gN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(gH(i),gH(i+vec2(1,0)),f.x),mix(gH(i+vec2(0,1)),gH(i+vec2(1,1)),f.x),f.y);}
@@ -142,20 +142,21 @@ export function hills(THREE, {near = 66, y = -3, seed = 7, high = 1} = {}) {
 		group.add(hill);
 		/* trees on the ridge, in rows and small groups */
 		const list = [];
-		for (let i = 0; i < (k ? 26 : 34); i++) {
+		for (let i = 0; i < (k ? 17 : 22); i++) {
 			const a0 = R() * Math.PI * 2,
-				c = 1 + Math.floor(R() * 4);
+				c = 3 + Math.floor(R() * 4);
 			for (let j = 0; j < c; j++) {
-				const a = a0 + (j * (1.9 + R())) / r,
-					q = R() < 0.6 ? 0.985 : 0.8 + R() * 0.17,
+				const a = a0 + (j * (1.1 + R() * 0.7)) / r,
+					/* only where the hill meets the sky: on a slope a round crown looks like a boulder */
+					q = 0.985,
 					i1 = S.findIndex(s => s[0] >= q),
 					[qa, fa] = S[i1 - 1],
 					[qb, fb] = S[i1],
 					f = fa + ((fb - fa) * (q - qa)) / (qb - qa);
-				list.push([Math.sin(a) * r * q, y + top(a) * f, Math.cos(a) * r * q, (1 + R() * 0.8) * (k ? 1.25 : 1.05)]);
+				list.push([Math.sin(a) * r * q, y + top(a) * f, Math.cos(a) * r * q, (0.55 + R() * 0.75) * (k ? 1.3 : 1.05)]);
 			}
 		}
-		const b = new THREE.IcosahedronGeometry(1, 1),
+		const b = new THREE.IcosahedronGeometry(1, 2),
 			bp = b.attributes.position,
 			bc = [];
 		for (let i = 0; i < bp.count; i++) {
@@ -167,7 +168,7 @@ export function hills(THREE, {near = 66, y = -3, seed = 7, high = 1} = {}) {
 			im = new THREE.InstancedMesh(b, tm, list.length),
 			o = new THREE.Object3D();
 		list.forEach(([x, h, z, s], i) => {
-			o.position.set(x, h + s * 0.55, z);
+			o.position.set(x, h + s * 0.42, z);
 			o.scale.set(s, s * 1.12, s);
 			o.updateMatrix();
 			im.setMatrixAt(i, o.matrix);
@@ -182,7 +183,7 @@ export function hills(THREE, {near = 66, y = -3, seed = 7, high = 1} = {}) {
 		set(q) {
 			for (const [k, [m, t]] of rows.entries()) {
 				m.color.set(q.hills[k ? 0 : 1]);
-				t.color.copy(m.color).multiplyScalar(k ? 0.93 : 0.86);
+				t.color.copy(m.color).multiplyScalar(k ? 0.95 : 0.9);
 			}
 		}
 	};

@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-7xCsaowWGiySFpU5Jek/XV6Sc8M1/FuXKXany/uagEI=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-8P3azJCgQ9sT7Oq6X0IVIoVrMR9vv/PIzV5RjCsTqDk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-7xCsaowWGiySFpU5Jek/XV6Sc8M1/FuXKXany/uagEI=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-eEk+YnYGIDGD65mDwhJwpv7Yv0TIXlYu92bVHFbelqo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -17119,12 +17119,18 @@ function seating() {
 			? [...SEATS.keys()]
 					.filter(i => i !== P.seat)
 					.sort((a, b) => far(a) - far(b))
-					.slice(0, 9)
+					.slice(0, 14)
 			: [];
 	for (const p of Ambient.people.slice(0, Ambient.target())) {
 		const all = [...SEATS.keys()],
 			from = p.pref % SEATS.length,
-			i = [...near, ...all.slice(from), ...all.slice(0, from)].find(i => fits(i, false));
+			/* not one behind the other: the next one sits on another side, where there is a chair */
+			apart = near.filter(i =>
+				occ.every(
+					(q, j) => q?.kind !== "sample" || Math.hypot(SEATS[j].x - SEATS[i].x, SEATS[j].z - SEATS[i].z) > 2.8
+				)
+			),
+			i = [...apart, ...near, ...all.slice(from), ...all.slice(0, from)].find(i => fits(i, false));
 		if (i != null) take(i, {...p, name: L.names[p.ni], kind: "sample"});
 	}
 }

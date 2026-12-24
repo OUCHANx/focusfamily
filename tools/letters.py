@@ -247,6 +247,9 @@ def pack(name, glyphs, wide, licence, fea=""):
     if fea:
         from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
         addOpenTypeFeaturesFromString(fb.font, fea)
+    # no time in the file: the same sources give the same bytes
+    fb.font.recalcTimestamp = False
+    fb.font["head"].created = fb.font["head"].modified = 3849000000
     fb.font.flavor = "woff2"
     b = io.BytesIO()
     fb.font.save(b)

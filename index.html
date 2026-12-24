@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-lRhijlz40lYZLXH1GhOjSDVJap+DS7MlTKUyZlQgPNw=' 'sha256-qTMBlfaZ7VRWw75cqObkO0zISCBAMe1jGJl7LdrGkaE=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-YxCM4rVemtE/YaiSiSpn3NpYuTb4RVp9hbP3WT+NwJI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-lRhijlz40lYZLXH1GhOjSDVJap+DS7MlTKUyZlQgPNw=' 'sha256-A6tp8Qqy+8QmU+0Vf6CTj1tUUp9ZWtp61/8ri7/9ePY=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-ql4AROyy5FJj//rGF0qieHJ0PM4YPpvil3I5Vz/RHpc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -337,7 +337,7 @@ try {
 		"./js/plan.js": "./js/plan.js?v=d12f09",
 		"./js/qr.js": "./js/qr.js?v=699684",
 		"./js/quests.js": "./js/quests.js?v=9c95e0",
-		"./js/scene.js": "./js/scene.js?v=f3ac59",
+		"./js/scene.js": "./js/scene.js?v=9eef4b",
 		"./js/sky.js": "./js/sky.js?v=8b4186",
 		"./js/stamps.js": "./js/stamps.js?v=a11b1c",
 		"./js/story.js": "./js/story.js?v=655bf4",
@@ -919,49 +919,6 @@ dialog.sheet::backdrop{
 	color:inherit;
 	font-size:var(--fs-4);
 	cursor:pointer
-}
-/* entering a room: a dotted night globe with small lights wherever people are focusing */
-.stage .travel{
-	position:absolute;
-	inset:0;
-	z-index:20;
-	display:grid;
-	place-content:center;
-	justify-items:center;
-	gap:6px;
-	background:radial-gradient(circle at 50% 42%,#2a2350,#0d0a1c 70%);
-	transition:opacity .45s;
-	text-align:center;
-	padding:16px
-}
-.stage .travel.out{
-	opacity:0
-}
-.stage .travel canvas{
-	width:min(340px,70vw,50vh);
-	height:auto;
-	aspect-ratio:1
-}
-.stage .travel .tn{
-	margin:8px 0 0;
-	font-size:var(--fs-5);
-	font-weight:var(--fw-title);
-	color:var(--wax)
-}
-.stage .travel .tt{
-	margin:0;
-	color:var(--soft);
-	font-size:var(--fs-3)
-}
-.stage .loading{
-	position:absolute;
-	inset:0;
-	display:grid;
-	place-items:center;
-	color:var(--soft);
-	font-size:var(--fs-3);
-	text-align:center;
-	padding:20px
 }
 /* instead of the 3D picture when it cannot be drawn: what happened, what still works, and in a room the list of seats itself */
 /* these only move the picture */
@@ -5455,6 +5412,10 @@ input.vh:has(+.datebox){
 	#exams>.exlist{
 		margin:0
 	}
+	/* 試験を足す alone beside the big card: the whole card is the button */
+	#exams>.exlist>.u-row:only-child{
+		height:100%
+	}
 	.exnone{
 		display:flex;
 		align-items:center;
@@ -6054,6 +6015,14 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 		justify-self:start
 	}
 	.exlist .u-row>.u-txt:last-child{
+		grid-row:1/3
+	}
+	.exlist .u-row:has(>.u-go)>.u-txt{
+		grid-column:2;
+		grid-row:1/3
+	}
+	.exlist .u-row>.u-go{
+		grid-column:3;
 		grid-row:1/3
 	}
 	#examsOver .u-row>.u-txt{
@@ -8913,6 +8882,61 @@ dialog.shopd.shopd:has(>.sh){
 	display:block;
 	width:100%;
 	height:var(--scene-h,100%)
+}
+/* while a place is being made, and on the way to another one: sky, meadow, and its house (sceneSVG("town"), sceneSVG("grand") …) */
+.stage .loading{
+	--land:30%;
+	position:absolute;
+	inset:0;
+	overflow:hidden;
+	color:var(--ink);
+	text-align:center;
+	background:radial-gradient(60% 24% at 4% 102%,var(--sc-grass) 99%,transparent) no-repeat,radial-gradient(70% 26% at 98% 100%,var(--sc-grass) 99%,transparent) no-repeat,linear-gradient(var(--sc-sky1),var(--sc-sky2) calc(100% - var(--land)),var(--sc-grass2) 0);
+	transition:opacity var(--t-slow)
+}
+.stage .loading .scene{
+	position:absolute;
+	inset:auto 0 calc(var(--land) - 1px);
+	height:clamp(140px,24vh,260px);
+	background:none
+}
+.ld-t{
+	position:absolute;
+	inset:auto var(--space-4) calc(var(--land) + clamp(140px,24vh,260px) + var(--space-3));
+	display:grid;
+	justify-items:center;
+	gap:var(--space-2)
+}
+.ld-t p{
+	margin:0;
+	font-size:var(--fs-4);
+	font-weight:var(--fw-strong)
+}
+.ld-t p:empty{
+	display:none
+}
+.ld-tm{
+	width:72px;
+	height:76px;
+	animation:spHop 1.2s var(--ease) infinite
+}
+.ld-tm svg{
+	width:100%;
+	height:100%
+}
+.stage .travel{
+	z-index:20
+}
+.stage .loading.out{
+	opacity:0;
+	pointer-events:none
+}
+@media (max-height:499.98px){
+	.stage .loading{
+		--land:22%}
+	.ld-tm{
+		display:none
+	}
 }
 /* 2. the head of a page: the world runs under the bar with the way back and the title, the first card lies over its lower edge. .stuck: a card has reached the title */
 @media(min-width:900px){
@@ -13407,8 +13431,8 @@ body.fv .stage .sessbar #b-sess{
  <div class="room">
   <div>
    <div class="stage" id="stage">
-    <div class="loading" id="loading" data-i="loading">町を準備しています…</div>
-    <div class="travel" id="travel" hidden><canvas id="globe" width="560" height="560"></canvas><p class="tn" id="travelN"></p><p class="tt" id="travelT"></p></div>
+    <div class="loading" id="loading"><div class="scene"></div><div class="ld-t"><span class="ld-tm"></span><p id="loadT" data-i="loading">町を準備しています…</p></div></div>
+    <div class="loading travel" id="travel" hidden><div class="scene"></div><div class="ld-t"><span class="ld-tm"></span><p id="travelT"></p><p id="travelN"></p></div></div>
     <div class="coach" id="coach" role="status" hidden></div>
     <div class="tags" id="tags" aria-hidden="false"></div>
     <div class="prof" id="prof" hidden></div>
@@ -14378,7 +14402,7 @@ const I18N = {
 		m_placed: "{n}を置きました",
 		m_noRoom: "そこには置けません。ほかの場所を選んでください。",
 		it_sofa: "ソファ",
-		it_armchair: "ひとりがけソファ",
+		it_armchair: "1人用ソファ",
 		it_bed: "ベッド",
 		it_shelf: "飾り棚",
 		it_floorlamp: "スタンドライト",
@@ -15339,7 +15363,7 @@ const FILES = {
 	"js/plan.js": "d12f09",
 	"js/qr.js": "699684",
 	"js/quests.js": "9c95e0",
-	"js/scene.js": "f3ac59",
+	"js/scene.js": "9eef4b",
 	"js/sky.js": "8b4186",
 	"js/stamps.js": "a11b1c",
 	"js/story.js": "655bf4",
@@ -21768,17 +21792,19 @@ function renderPanel() {
 		return;
 	}
 	if (lists) renderLists();
-	const o = sel >= 0 ? occ[sel] : null;
+	/* somebody else's seat was tapped: their card says who it is, this line stays with the own seat (and its button to stand up) */
+	const at = P.seat >= 0 && occ[sel] && occ[sel].kind !== "me" ? P.seat : sel,
+		o = at >= 0 ? occ[at] : null;
 	if (P.mine) {
 		$("seatname").textContent = t("hmDesk");
 		$("seatst").textContent = "";
-	} else if (sel < 0) {
+	} else if (at < 0) {
 		$("seatname").textContent = t("pickSeat");
 		$("seatst").textContent = t("pickSeatSub");
 	} else {
-		$("seatname").textContent = seatName(sel);
+		$("seatname").textContent = seatName(at);
 		$("seatst").innerHTML = !o
-			? blocked.has(sel)
+			? blocked.has(at)
 				? `<span class="solo">${esc(t("blocked"))}</span>`
 				: `<span class="free">${esc(t("free"))}</span>`
 			: o.hidden
@@ -24006,6 +24032,11 @@ Object.assign(I18N.ja, {
 	grp_err_no: "このグループのメンバーではありません"
 });
 for (const el of document.querySelectorAll("[data-ic]")) el.innerHTML = ic(el.dataset.ic);
+/* the picture while a place is being made: the town, or the house one goes to */
+const wayPic = (el, id) => {
+	el.querySelector(".scene").innerHTML = sceneSVG(id);
+	el.querySelector(".ld-tm").innerHTML = tomoruSVG("happy");
+};
 /* a drawn world is put into its place when that place is first seen: a closed sheet costs nothing */
 {
 	const io = new IntersectionObserver(
@@ -27579,111 +27610,32 @@ $("maps").addEventListener("click", e => {
 	if (b)
 		b.dataset.map === "city" || b.dataset.map === "my" ? goPlace(b.dataset.map) : switchMap(b.dataset.map);
 });
-const Travel = (() => {
-	/* rough continents as lat/lon boxes, filled with dots (drawn in code, no map data) */
-	/* land as a 120×60 bit mask (3° cells) made from Natural Earth's public-domain coastlines */
-	const LANDMASK =
-		"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAf4P+AAAAAAAAAAAAAAAD+P//ADQAAAYAAAAAAAZL8f/+AAAACADgAAAAAAYvsB/+AAAAgH/9BAAA8ADy/g/4AAMADf///+Ah////64/gAB/z/f/////A////7wcBgDv///////+B///+DAMAAPf//////9cAIP/+DoAACLP/////+BAAAD//j8AACCf/////4DAAAB//7+AAF////////CAAAAf//wAAB////////AAAAAf//wAAB/9f////9AAAAAf//gAAF34f////5AAAAAf/+AAAHBz////9gAAAAAf/+AAAHCX////+iAAAAAP/8AAAD4A////8MAAAAAH/4AAAH+Y////+QAAAAAB8IAAAP/+9///+AAAAAAA8AAAAf//+P//8AAAAAAAYEAAAf//fx/fwAAAAAAAcggAAf//Pg8egAAAAAAAHgAAA///vA4fCAAAAAAAAwAAA///8AYHAAAAAAAAAR0AAf//+AYBAAAAAAAAAD8AAP//+AAABAAAAAAAAD/gAEP/8AAIMAAAAAAAAD/gAAH/4AAG4AAAAAAAAH/4AAH/wAACaIAAAAAAAH/+AAD/gAACAHAAAAAAAH//AAD/gAAAwDgAAAAAAD//AAD/gAAAAAAAAAAAAB/+AAD/yAAAAZAAAAAAAA/+AAD/mAAAB9gAAAAAAAf+AAD/EAAAD/gAAAAAAAf8AAB/MAAAP/wAAAAAAA/wAAB+AAAAP/4AAAAAAA/wAAB+AAAAP/4AAAAAAA/gAAA8AAAAH/4AAAAAAA/AAAAgAAAAEDwAAAAAAB+AAAAAAAAAABwCAAAAAB4AAAAAAAAAAAACAAAAAAwAAAAAAAAAAAAEAAAAABwAAAAAAAAAAAAIAAAAABgAAAAAAAAAAAAAAAAAABgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAQAAAAADwH///gAAAAAAA4AAALv/+/////AAAAQL08AAf/////////wAB////gAH//////////gAj///8AcP//////////AAH////8////////////g/9//////////////////////////////////////";
-	const dots = [];
-	{
-		const b = atob(LANDMASK);
-		for (let i = 0; i < 120 * 60; i++)
-			if ((b.charCodeAt(i >> 3) >> (7 - (i & 7))) & 1)
-				dots.push([90 - (Math.floor(i / 120) + 0.5) * 3, -180 + ((i % 120) + 0.5) * 3]);
+/* on the way to another place: its house in the drawn world, and how many people are really there today */
+const Travel = {
+	n: 0,
+	at: 0,
+	start(id) {
+		const n = whoTown().r;
+		this.n++;
+		this.at = now();
+		wayPic($("travel"), id);
+		$("travelT").textContent = t("travelT", {name: t(MAPS[id].name)});
+		$("travelN").textContent = n > 1 ? t("whoReal", {r: n}) : "";
+		$("travel").classList.remove("out");
+		$("travel").hidden = false;
+	},
+	async end() {
+		const n = this.n,
+			el = $("travel"),
+			rest = 900 - (now() - this.at);
+		if (el.hidden) return;
+		/* long enough to see where one goes */
+		if (rest > 0) await new Promise(r => setTimeout(r, rest));
+		if (n !== this.n) return;
+		el.classList.add("out");
+		setTimeout(() => n === this.n && (el.hidden = true), REDUCED ? 0 : 400);
 	}
-	const glows = [];
-	for (let k = 0; k < 70; k++) {
-		const r = hash("lamp" + k),
-			jp = k < 14;
-		const d = jp ? [33 + (r % 1100) / 100, 131 + ((r >>> 11) % 1400) / 100] : dots[(r >>> 3) % dots.length];
-		glows.push({la: d[0], lo: d[1], ph: (r % 628) / 100});
-	}
-	let raf = 0,
-		t0 = 0,
-		el = null,
-		shownAt = 0;
-	const draw = t => {
-		const cv = $("globe"),
-			g = cv.getContext("2d"),
-			W = cv.width,
-			R = W * 0.42,
-			cx = W / 2,
-			cy = W / 2,
-			rot = REDUCED ? 0 : ((t - t0) / 1000) * 12;
-		g.clearRect(0, 0, W, W);
-		const sh = g.createRadialGradient(cx - R * 0.3, cy - R * 0.35, R * 0.1, cx, cy, R);
-		sh.addColorStop(0, "#3a4a8a");
-		sh.addColorStop(1, "#141a3a");
-		g.fillStyle = sh;
-		g.beginPath();
-		g.arc(cx, cy, R, 0, 7);
-		g.fill();
-		g.strokeStyle = "rgba(180,200,255,.25)";
-		g.lineWidth = 2;
-		g.stroke();
-		const P3 = (la, lo) => {
-			const a = (la * Math.PI) / 180,
-				b = ((lo - 138 + rot) * Math.PI) / 180;
-			const x = Math.cos(a) * Math.sin(b),
-				y = Math.sin(a - 0.35),
-				z = Math.cos(a) * Math.cos(b);
-			return [
-				cx + x * R,
-				cy - (Math.sin(a) * Math.cos(0.35) - Math.cos(a) * Math.cos(b) * Math.sin(0.35)) * R,
-				z * Math.cos(0.35) + Math.sin(a) * Math.sin(0.35)
-			];
-		};
-		g.fillStyle = "rgba(190,215,255,.8)";
-		for (const [la, lo] of dots) {
-			const [x, y, z] = P3(la, lo);
-			if (z > 0) {
-				g.globalAlpha = 0.25 + z * 0.75;
-				g.beginPath();
-				g.arc(x, y, 2.4 * (0.55 + z * 0.45), 0, 7);
-				g.fill();
-			}
-		}
-		g.globalAlpha = 1;
-		for (const l of glows) {
-			const [x, y, z] = P3(l.la, l.lo);
-			if (z <= 0.05) continue;
-			const f = 0.6 + 0.4 * Math.sin(t / 400 + l.ph),
-				r = 7 * f * z + 2;
-			const gl = g.createRadialGradient(x, y, 0, x, y, r * 2.2);
-			gl.addColorStop(0, "rgba(255,226,160," + 0.95 * z + ")");
-			gl.addColorStop(1, "rgba(255,160,80,0)");
-			g.fillStyle = gl;
-			g.beginPath();
-			g.arc(x, y, r * 2.2, 0, 7);
-			g.fill();
-		}
-		raf = requestAnimationFrame(draw);
-	};
-	return {
-		start(id) {
-			el = $("travel");
-			const n = whoTown().r;
-			$("travelN").textContent = n > 1 ? t("whoReal", {r: n}) : "";
-			$("travelT").textContent = t("travelT", {name: t(MAPS[id].name)});
-			el.classList.remove("out");
-			el.hidden = false;
-			shownAt = now();
-			t0 = performance.now();
-			cancelAnimationFrame(raf);
-			raf = requestAnimationFrame(draw);
-		},
-		async end() {
-			if (!el || el.hidden) return;
-			const wait = 1500 - (now() - shownAt);
-			if (wait > 0) await new Promise(r => setTimeout(r, wait));
-			el.classList.add("out");
-			setTimeout(() => {
-				el.hidden = true;
-				cancelAnimationFrame(raf);
-			}, 460);
-		}
-	};
-})();
+};
 /* ---------- the 3D files ----------
    All assets/*.glb are packed (tools/pack-glb.mjs: positions, normals and indices in EXT_meshopt_compression, pictures in WebP) and are loaded in groups,
    each group in parallel and only when a scene needs it:
@@ -28689,6 +28641,7 @@ if (location.search.includes("ff-test"))
 		select: i => select(i),
 		switchMap,
 		goPlace,
+		Travel,
 		pip,
 		msg: (k, v) => msg(k, v),
 		dim: () => Dim.on()
@@ -35704,7 +35657,15 @@ void main(){
 		}
 	}
 	compiled = true;
-	$("loading")?.remove();
+	{
+		/* the drawing gives way softly to the real place */
+		const l = $("loading");
+		if (l) {
+			l.removeAttribute("id");
+			l.classList.add("out");
+			setTimeout(() => l.remove(), REDUCED ? 0 : 400);
+		}
+	}
 	No3D.clear();
 	if (CITY) fetchRoomsAhead();
 	Letters.more();
@@ -47887,7 +47848,8 @@ if (Start.due()) {
 	P.mine = false;
 	saveP();
 }
-if (!P.city) $("loading").dataset.i = "loadRoom";
+wayPic($("loading"), P.mine ? "my" : P.city ? "town" : P.map);
+if (!P.city) $("loadT").dataset.i = "loadRoom";
 applyI18n();
 renderMaps();
 renderSubjSelect();

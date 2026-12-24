@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-gnXRnk1C4OPCljKyokTP4+Xg/N4Vl+hExD0741bTYwg=' 'sha256-kgJ1y4cTE0ip/jfp1r+kkUHY5Yuqyo8w9lbXwVGhtAg=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-I1Rsqc0SFTwSLUT1fPG6Ajn+hAJJJputrdLo+FfsEHw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-gnXRnk1C4OPCljKyokTP4+Xg/N4Vl+hExD0741bTYwg=' 'sha256-j6IqwJTfGq/lBS4La2j21EiWAXZbTt04ffI4ldKCXu4=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-uytgS8VxpVo89kvfCqnXY/d55+NA1wX6cI09KibbTfw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -172,7 +172,7 @@ addEventListener("unhandledrejection", e => Oops.note(e.reason));
 		"./js/folk.js": "./js/folk.js?v=255b28",
 		"./js/journey.js": "./js/journey.js?v=589615",
 		"./js/log.js": "./js/log.js?v=e3334a",
-		"./js/paint.js": "./js/paint.js?v=3896dd",
+		"./js/paint.js": "./js/paint.js?v=9cc42e",
 		"./js/plan.js": "./js/plan.js?v=d12f09",
 		"./js/qr.js": "./js/qr.js?v=699684",
 		"./js/quests.js": "./js/quests.js?v=9c95e0",
@@ -12089,7 +12089,7 @@ const FILES = {
 	"js/folk.js": "255b28",
 	"js/journey.js": "589615",
 	"js/log.js": "e3334a",
-	"js/paint.js": "3896dd",
+	"js/paint.js": "9cc42e",
 	"js/plan.js": "d12f09",
 	"js/qr.js": "699684",
 	"js/quests.js": "9c95e0",
@@ -36307,7 +36307,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 					...[-1, 1].flatMap(s => [
 						[ball(0.03, 8).scale(1, 1, 0.4), K.white, -0.35 + s * 0.042, 1.355, 0.357],
 						[ball(0.013, 6).scale(1, 1, 0.4), K.ink, -0.35 + s * 0.042, 1.355, 0.37],
-						[new THREE.BoxGeometry(0.05, 0.014, 0.01).rotateZ(s * 0.35), K.ink, -0.35 + s * 0.045, 1.4, 0.352]
+						[new THREE.BoxGeometry(0.05, 0.014, 0.01).rotateZ(s * -0.3), K.ink, -0.35 + s * 0.045, 1.4, 0.352]
 					]),
 					[star5(0.045, 0.01), K.gold, -0.35, 1.225, 0.352],
 					/* tea things */

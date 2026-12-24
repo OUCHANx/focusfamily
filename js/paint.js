@@ -24,7 +24,6 @@ vec3 wShade(vec3 c){return c*vec3(.76,.70,.84);}
 `;
 /* p: metres on the surface (across, up). c: the colour so far (uA) */
 const KIND = {
-	plain: "",
 	/* floor boards, broad and calm: k 1 = they run from front to back, 2 = upright on a wall */
 	boards: `if(uK>.5)p=p.yx;if(uK>1.5&&vUp<.5)p=p.yx;p/=uS;float ro=floor(p.y/.30),x=p.x/2.1+wH(vec2(ro,3.))*3.;vec2 id=vec2(floor(x),ro);float f=wFar(p.y/.30);
  c*=mix(1.,mix(.93,1.05,wH(id+3.)),f);c=mix(c,uB,max(wL(p.y/.30,.035),wL(x,.006))*.55);
@@ -36,8 +35,6 @@ const KIND = {
 	/* two colours of tiles, each with soft corners */
 	check: `p/=.80*uS;vec2 q=floor(p),f=abs(fract(p)-.5);float far=wFar(p.x);c=mix(c,uB,mix(.5,mod(q.x+q.y,2.),far));c*=mix(1.,mix(.97,1.03,wH(q)),far);
  float d=length(max(f-.40,0.))-.075;c=mix(mix(uA,uB,.5)*vec3(.93,.89,.92),c,mix(1.,wE(d),far));`,
-	tiles: `vec2 q=p/(.17*uS);q.x+=uK*.5*mod(floor(q.y),2.);float far=wFar(q.x);vec2 f=abs(fract(q)-.5);float h=wH(floor(q)+7.);vec3 t=mix(c,uC,step(.80,h));t*=mix(.95,1.06,fract(h*7.));
- float d=length(max(f-.36,0.))-.09;c=mix(mix(uB,uA,.8*(1.-far)),t,mix(1.,wE(d),far));`,
 	/* a painted wall whose bricks look through here and there */
 	brick: `vec2 q=vec2(p.x/.44,p.y/.20)/uS;float ro=floor(q.y);q.x+=.5*mod(ro,2.);vec2 id=floor(q),f=(abs(fract(q)-.5))*vec2(.44,.20);float far=wFar(q.y),d=length(max(f-vec2(.17,.055),0.))-.028;
  float on=step(uK,wN(id*vec2(.33,.27)+vec2(9.,2.)))*step(.16,wH(id+5.));vec3 t=uB*mix(.92,1.07,wH(id+1.));c=mix(c,mix(wShade(c),t,wE(d)*.9+.1),on*wE(d-.0)*mix(.35,1.,far));`,
@@ -45,8 +42,6 @@ const KIND = {
 	/* wallpaper: small stars and dots in rows */
 	stars: `vec2 q=p/(.62*uS);q.x+=.5*mod(floor(q.y),2.);vec2 id=floor(q),f=fract(q)-.5;float far=wFar(q.x*3.),h=wH(id+11.);float d=h>uK?wStar(f,.15+.05*fract(h*9.)):length(f)-.045;c=mix(c,uB,wE(d)*far);`,
 	dots: `vec2 q=p/(.30*uS);q.x+=.5*mod(floor(q.y),2.);vec2 f=fract(q)-.5;c=mix(c,uB,wE(length(f)-.13)*wFar(q.x));`,
-	terrazzo: `p/=.34*uS;vec2 i=floor(p),f=fract(p);float far=wFar(p.x*2.);vec3 t=c;for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){vec2 g=vec2(x,y),n=i+g;float h=wH(n+3.),r=.10+.17*wH(n+8.);vec2 o=g+vec2(wH(n),wH(n+17.))-f;float a=h*6.3;o=mat2(cos(a),sin(a),-sin(a),cos(a))*o;
- float d=max(abs(o.x)*.9+abs(o.y)*.55,abs(o.y)*1.2)-r;vec3 k=h<.36?uB:h<.66?uC:h<.84?vec3(1.,.80,.42):vec3(.62,.66,.86);t=mix(t,k,wE(d));}c=mix(mix(c,(uB+uC)*.5,.10),t,far);`,
 	/* wood of furniture: a few clean lines of grain along the longer way */
 	wood: `if(vUp<.5)p=p.yx;p/=uS;float n=wN(vec2(p.x*.9+floor(p.y*.7)*3.,p.y*13.)),n2=wN(vec2(p.x*1.7+5.,p.y*26.));float far=wFar(p.y*13.);c=mix(c,uB,(smoothstep(.64,.70,n)*.24+smoothstep(.74,.80,n2)*.14)*far);`,
 	/* a carpet with a soft check and small stars woven in */

@@ -6,7 +6,7 @@ WDXL Lubrifont JP N: Copyright 2025 The WDXL Lubrifont Project Authors (https://
 BIZ UDPGothic: Copyright 2022 The BIZ UDGothic Project Authors (https://github.com/googlefonts/morisawa-biz-ud-mincho)
 Kiwi Maru: Copyright 2020 The Kiwi Maru Project Authors (https://github.com/Kiwi-KawagotoKajiru/Kiwi-Maru)
 Hachi Maru Pop: Copyright 2020 The Hachi Maru Pop Project Authors (https://github.com/noriokanisawa/HachiMaruPop)
-Cherry Bomb One: Copyright 2019 The Cherry Bomb Project Authors (https://github.com/satsuyako/CherryBomb)
+Tsukimi Rounded: Copyright 2020 The Tsukimi Rounded Project Authors (https://github.com/mt-funa/Tsukimi-Rounded), all rights reserved.
 Yomogi: Copyright 2020 The Yomogi Project Authors (https://github.com/satsuyako/YomogiFont), all rights reserved.
 Zen Kurenaido: Copyright 2021 The Zen Kurenaido Project Authors (https://github.com/googlefonts/zen-kurenaido)
 RocknRoll One: Copyright 2020 The RocknRoll Project Authors (https://github.com/fontworks-fonts/RocknRoll)
@@ -18,6 +18,7 @@ Quicksand: Copyright 2019 The Quicksand Project Authors (https://github.com/andr
 Jua: Copyright 2018 The BM JUA Project Authors
 Sniglet: Copyright (c) 2008, Haley Fiege (haley@kingdomofawesome.com), Copyright (c) 2012, Brenda Gallo (gbrenda1987@gmail.com) Copyright (c) 2013, Pablo Impallari (www.impallari.com|impallari@gmail.com), with no Reserved Font Name. Sniglet-ExtraBold.ttf: Copyright (c) 2008, Haley Fiege (haley@kingdomofawesome.com), Copyright (c) 2012, Brenda Gallo (gbrenda1987@gmail.com) Copyright (c) 2013, Pablo Impallari (www.impallari.com|impallari@gmail.com), with no Reserved Font Name.
 Mali: Copyright 2018 The Mali Project Authors (https://github.com/cadsondemak/Mali) Mali-ExtraLightItalic.ttf: Copyright 2018 The Mali Project Authors (https://github.com/cadsondemak/Mali) Mali-Light.ttf: Copyright 2018 The Mali Project Authors (https://github.com/cadsondemak/Mali) Mali-LightItalic.ttf: Copyright 2018 The Mali Project Authors (https://github.com/cadsondemak/Mali) Mali-Regular.ttf: Copyright 2018 The Mali Project Authors (https://github.com/cadsondemak/Mali) Mali-Italic.ttf: Copyright 2018 The Mali Project Authors (https://github.com/cadsondemak/Mali) Mali-Medium.ttf: Copyright 2018 The Mali Project Authors (https://github.com/cadsondemak/Mali) Mali-MediumItalic.ttf: Copyright 2018 The Mali Project Authors (https://github.com/cadsondemak/Mali) Mali-SemiBold.ttf: Copyright 2018 The Mali Project Authors (https://github.com/cadsondemak/Mali) Mali-SemiBoldItalic.ttf: Copyright 2018 The Mali Project Authors (https://github.com/cadsondemak/Mali) Mali-Bold.ttf: Copyright 2018 The Mali Project Authors (https://github.com/cadsondemak/Mali) Mali-BoldItalic.ttf: Copyright 2018 The Mali Project Authors (https://github.com/cadsondemak/Mali)
+Cherry Bomb One: Copyright 2019 The Cherry Bomb Project Authors (https://github.com/satsuyako/CherryBomb)
 Bagel Fat One: Copyright 2022 The Bagel Fat Project Authors (https://github.com/JAMO-TYPEFACE/BagelFat)
 Patrick Hand: Copyright (c) 2010-2012 Patrick Wagesreiter (mail@patrickwagesreiter.at)
 Caveat: Copyright 2014 The Caveat Project Authors (https://github.com/googlefonts/caveat)
@@ -39,7 +40,6 @@ Kaisei Tokumin: Copyright 2020 The Kaisei Project Authors (https://github.com/Fo
 Kaisei HarunoUmi: Copyright 2020 The Kaisei Project Authors (https://github.com/Font-Kai/Kaisei)
 MRT Marukoias: [Source Han Sans] Copyright © 2014, 2015 Adobe Systems Incorporated (http://www.adobe.com/), with Reserved Font Name 'Source'. [M+ OUTLINE FONTS] Copyright(c) 2015 M+ FONTS PROJECT[Marukoias]Copyright(c) 2020, RAPTORTYPE
 Yusei Magic: Copyright 2020 The Yusei Magic Project Authors (https://github.com/tanukifont/YuseiMagic)
-Tsukimi Rounded: Copyright 2020 The Tsukimi Rounded Project Authors (https://github.com/mt-funa/Tsukimi-Rounded), all rights reserved.
 Zen Old Mincho: Copyright 2021 The Zen Old Mincho Project Authors (https://github.com/googlefonts/zen-oldmincho)
 Chalk JP: [Klee] Copyright 2020 The Klee Project Authors (https://github.com/fontworks-fonts/Klee)
 

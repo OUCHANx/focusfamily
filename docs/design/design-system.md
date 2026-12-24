@@ -20,6 +20,7 @@ All tokens live in `:root` at the top of `index.html`. Use the token, never a ra
 | `--wax` | #ffe2a8 | highlighted numbers (wallet, minutes) |
 | `--gold` | #f2c14e | premium only |
 | `--green` | #7fd28f | open, break, success |
+| `--stamp` | #b8402c | the ink of the stamp for a reached goal (reward card, calendar, sheet 今日の目標), nothing else |
 | `--purple` | #b48cff | solo seats |
 | `--pink` | #ff8fb0 | cosmetics only |
 | `--danger` | #ff8a8a | destructive text (remove, block, delete) — 6.6:1 on --card |
@@ -36,7 +37,10 @@ All tokens live in `:root` at the top of `index.html`. Use the token, never a ra
 | `--fs-5` | 20 | panel titles |
 | `--fs-6` | 26 | page titles |
 | `--fs-7` | 34 | key numbers |
-| timer | clamp(52px, 9vw, 76px) | the focus clock only |
+| `--fs-clock` | clamp(56px, 5vw, 76px) | the time of a running session; `--fs-clock-s` clamp(56px, 16vw, 64px) up to 599px wide or lower than 500px |
+| `--fs-bar` | 12, from 1024px 14 | labels of the bottom bar |
+
+Bar sizes: `--bar-b` 56 / 72 (button), `--bar-go` 68 / 84 (middle button), `--bar-gap` 90 / 112 (where sheets end above it), `--dock-w` 372 (friends column on a PC).
 
 - Family: Zen Maru Gothic (500 body, 700 emphasis, 900 numbers). Fallback: Hiragino Maru Gothic ProN, sans-serif. The files are our own (`assets/fonts/`, made by `tools/fonts.py`); no other weight exists.
 - Line height: `--lh-tight` 1.25 (headings, numbers), `--lh-body` 1.6 (paragraphs), 1.3 for buttons and tags.
@@ -66,7 +70,7 @@ Glow (`0 0 Npx` coloured) only on things that are lights: lights in the 3D world
 |---|---|---|
 | `--z-stage` | 1 | the 3D stage |
 | `--z-hud` | 5 | place chip, timer card, minimap |
-| `--z-tools` | 6 | view tools, session bar |
+| `--z-tools` | 6 | row above the bar |
 | `--z-bar` | 7 | bottom bar, More drawer |
 | `--z-panel` | 8 | building card, places panel |
 | `--z-toast` | 9 | toast |
@@ -77,7 +81,8 @@ Native `<dialog>` uses the top layer and needs no z-index.
 
 ## Sizes
 - Tap target: `--hit` 44px on touch (`pointer:coarse` or ≤768px), 32px minimum on desktop (WCAG 2.5.8 needs 24).
-- Dim screen while focusing: text `--sleep-ink` #857999 on black (5.2:1).
+- Focus block: `--fv-ink` #fff8ea and `--fv-soft` #eaddc8 on `--fv-shade` (night 76%), at least 4.5:1 even over a white picture; track of the thin line `--fv-line`.
+- Dark screen while focusing: `--dark` (80%) over the last picture, text `--sleep-ink` #a99db6 on it (4.5:1 even over a white picture); black with もっと暗く.
 - Large buttons (action row of the timer sheet): `--hit-l` 52px.
 - Phone sheets: widest `--sheet-w` 440px; they stop below the chips at the top: `--top-row` 56px (one row, landscape), `--top-rows` 84px (two rows, portrait), plus `--coach-h` 72px while the first-visit card shows.
 - Bottom bar: `--bar-h` 68px (button 56 + padding) + `env(safe-area-inset-bottom)`; panels end at `--bar-gap` 86px above the bottom.
@@ -91,7 +96,7 @@ Native `<dialog>` uses the top layer and needs no z-index.
 | Name | Width | Changes |
 |---|---|---|
 | phone-s | ≤ 360 | bar labels may shorten; chips shrink |
-| phone | ≤ 600 | panels become bottom sheets with a handle; wallet moves under the place chip |
+| phone | ≤ 600 | panels become bottom sheets with a handle; in the town the wallet moves under the place chip |
 | tablet | ≤ 900 | room page stacks (stage above panel) |
 | desktop | > 900 | side panels; hover states |
 | wide | ≥ 1000 | settings two columns |

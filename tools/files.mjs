@@ -3,7 +3,7 @@
    tools/fmt.mjs calls withFiles() for index.html before every commit; it writes
      - the list FILES in the script (used by asset("assets/…")),
      - the lines for js/*.js in the import map,
-     - ?v=… behind the addresses in <link rel="preload"> and <link rel="modulepreload">.
+     - ?v=… behind the addresses in <link rel="preload"> and <link rel="modulepreload"> and in <img src> of the page itself.
    Letters (assets/fonts), vendor/ and the icons of the home screen keep their plain names. */
 import crypto from "crypto";
 import fs from "fs";
@@ -34,5 +34,6 @@ export function withFiles(html, F = files()) {
 			for (const f in F) if (f.startsWith("js/")) m.imports["./" + f] = "./" + at(f);
 			return `${a}\n${JSON.stringify(m, null, "\t")}\n${z}`;
 		})
-		.replace(/<link rel="(?:module)?preload"[^>]*>/g, l => l.replace(/href="([^"?]+)(?:\?v=\w+)?"/, (all, f) => (F[f] ? `href="${at(f)}"` : all)));
+		.replace(/<link rel="(?:module)?preload"[^>]*>/g, l => l.replace(/href="([^"?]+)(?:\?v=\w+)?"/, (all, f) => (F[f] ? `href="${at(f)}"` : all)))
+		.replace(/(<img\b[^>]*?\ssrc=")((?:assets|places)\/[^"?$]+)(?:\?v=\w+)?"/g, (all, img, f) => (F[f] ? `${img}${at(f)}"` : all));
 }

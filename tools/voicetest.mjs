@@ -37,7 +37,7 @@ if (want("w")) {
 	none("old names of things", /セッション|サンプル|デモ|プレビュー|ロビー|ワールド|オーケー|OK|紹介|友達|ショップ|街(?!灯)|村|じゅんび中|休けい|テスター/);
 	none("no words of the workshop", /タブ(?!レット)|同期|ローカル|ブラウザ|localStorage|開発者|オンライン/, k => /^(pwaOther|ntf|bLaw)/.test(k)); // the browser itself is meant in these
 	none("one polite voice outside the mascot and the story", /(だよ|だね|てね|でね|なんだ|(?<!読)んだ|るよ|たよ|みて)([。！!]|$)|[てで]ね（/, story);
-	none("points are あかり; 灯り is for the story", /灯り/, story);
+	none("points are あかり; 灯り is for the story", /灯り(?!精)/, story);
 }
 
 const K = "focusfamily.v1.",
@@ -46,7 +46,7 @@ const K = "focusfamily.v1.",
 	DONE = [
 		{id: "s0", start: NOW - 90e6, end: NOW - 86.5e6, min: 30, subj: "", subjName: "英語", cat: "lang", memo: "", mode: 25, pauses: 0, pausedMin: 0, leaves: 0, seat: 3, map: "class"}
 	],
-	BASE = {nick: "テスト", onboarded: true, avatar: AV, hints: {town: 3, room: 3, my: 3}, goal: "juken", asked7: true, map: "grand"},
+	BASE = {nick: "テスト", onboarded: true, helloD: "2999-12-31", avatar: AV, hints: {town: 3, room: 3, my: 3}, goal: "juken", asked7: true, map: "grand"},
 	TOWN = {...BASE, city: true, seat: -1},
 	ROOM = {...BASE, city: false, seat: 5},
 	save = o => {
@@ -55,14 +55,16 @@ const K = "focusfamily.v1.",
 	};
 const srv = serve(),
 	net = serve('window.FOCUSFAMILY_CONFIG={supabaseUrl:"http://offline.invalid",supabaseKey:"test"};');
-/* a stand-in for the client library; window.__down: no request gets an answer */
+/* a stand-in for the client library with a database without schema12.sql; window.__down: no request gets an answer. window.__seat: the seat the server holds for me */
 const LIB = `const log=(window.__rpc=[]);window.__ev=window.__ev||[];
 const ans=d=>window.__down?{data:null,error:{message:"TypeError: Failed to fetch"},status:0}:{data:d,error:null,status:200};
-const chain=n=>{const o={};for(const k of ["select","eq","gt","gte","in","order","limit","upsert","delete"])o[k]=()=>o;o.insert=r=>{if(n==="events"&&!window.__down)window.__ev.push(...[].concat(r));return o};o.then=(a,b)=>Promise.resolve(ans([])).then(a,b);return o};
+const chain=n=>{const o={};for(const k of ["select","eq","gt","gte","in","order","limit","upsert","delete"])o[k]=()=>o;o.insert=r=>{if(n==="events"&&!window.__down)window.__ev.push(...[].concat(r));return o};o.then=(a,b)=>Promise.resolve(ans(n==="seat_claims"&&window.__seat?[window.__seat]:[])).then(a,b);return o};
 const D={my_profile:{handle:"me_1",invited:0},claim_invite:"ok",claim_seat:"ok",take_gifts:[],my_groups:[],list_plans:[],friends_month:[],list_friends:[]};
 export const createClient=()=>({auth:{getSession:async()=>({data:{session:{user:{id:"u1"}}}}),signInAnonymously:async()=>({data:{session:{user:{id:"u1"}}}}),onAuthStateChange(){return{data:{subscription:{unsubscribe(){}}}}}},
 from:chain,channel:()=>({on(){return this},subscribe(){return this},send(){}}),removeChannel:async()=>{},
-rpc:async(n,a)=>{log.push([n,a]);return ans(n==="join_room"?a.p_map+"-1":n==="claim_seat"&&window.__claim?window.__claim(a):n in D?D[n]:null)}});`;
+rpc:async(n,a)=>{log.push([n,a]);if(!window.__down&&["enter_room","tick","room_counts","seat_card","gift_to","friend_by","block_by"].includes(n))return{data:null,error:{code:"PGRST202",message:"no such function"},status:404};
+if(n==="heartbeat")return ans(window.__seat?"ok":"no_seat");if(n==="claim_seat"){const r=window.__claim?window.__claim(a):"ok";if(r==="ok"&&!window.__down)window.__seat={user_id:"u1",seat:a.p_seat,name:a.p_name,color:a.p_color,phase:"idle"};return ans(r)}
+return ans(n==="join_room"?a.p_map+"-1":n in D?D[n]:null)}});`;
 const open = async (data, w = 390, h = 844, o = {}) => {
 	const v = await visitor(b, w, h, {init: save, arg: {prefs: data, sessions: DONE}, sw: "block", ...o});
 	if (o.net)
@@ -126,7 +128,7 @@ await part("a", async () => {
 	await v.until(() => window.__rpc?.some(x => x[0] === "my_profile"), null, 40000, "online");
 	ok("a: no chip while connected", !(await seen(v, "#netChip")));
 	await v.p.evaluate(() => (window.__down = true));
-	await v.until(() => !document.querySelector("#netChip").hidden, null, 60000, "the chip after two requests without an answer");
+	await v.until(() => !document.querySelector("#netChip").hidden, null, 80000, "the chip after two requests without an answer (the town asks once a minute)");
 	await wait(400);
 	await shot(v, "net-chip-320");
 	const box = await v.p.evaluate(() => ["#netChip", "#wallet", "#placeChip", "#b-spk", "#b-friends"].map(s => document.querySelector(s)).filter(e => e?.getClientRects().length).map(e => { const r = e.getBoundingClientRect(); return {id: e.id, x: r.x, y: r.y, w: r.width, h: r.height}; }));
@@ -160,8 +162,10 @@ await part("b", async () => {
 	for (const [w, h] of sizes) {
 		const v = await open(ROOM, w, h),
 			hits = {};
-		const look = async (n, keys = ["m_start", "m_pause"]) => {
+		const look = async (n, keys = ["m_start", "m_homeBusy"]) => {
 			for (const k of keys) {
+				/* while the timer runs the buttons go 4 s after the last touch: a key brings them back */
+				await v.p.keyboard.press("Shift");
 				await say(v, k, {s: "窓辺の席 6"});
 				await wait(1000);
 				/* a busy machine may still be sliding it in */
@@ -177,24 +181,25 @@ await part("b", async () => {
 		/* the sheet before the start only ever meets this one */
 		await look("timer", ["m_sat"]);
 		await v.p.evaluate(() => document.querySelector("#b-start").click());
-		await v.until(() => /集中をはじめました/.test(document.querySelector("#toast").innerText) && !document.querySelector("#toast").hidden, null, 6000, "the message after はじめる");
+		await v.until(() => /集中をはじめました/.test(document.querySelector("#live").textContent), null, 6000, "the message after はじめる, read aloud");
 		await wait(900);
-		await look("running");
+		ok(`b: ${w}x${h} the start is only read aloud`, !/集中をはじめました/.test(await v.p.evaluate(() => { const e = document.querySelector("#toast"); return e.hidden ? "" : e.innerText; })));
+		await look("running", ["m_homeBusy"]);
 		await v.p.evaluate(() => document.querySelector("#b-friends").click());
 		await wait(600);
-		await look("friends");
+		await look("friends", ["m_homeBusy"]);
 		await v.p.evaluate(() => { document.querySelector("#b-friends").click(); document.querySelector("#b-info").click(); });
 		await wait(600);
-		await look("drawer");
-		await v.p.evaluate(() => { document.querySelector("#b-info").click(); document.querySelector("#m-store").click(); });
+		await look("drawer", ["m_homeBusy"]);
+		await v.p.evaluate(() => { document.querySelector("#b-info").click(); document.querySelector("#drawer [data-go=store]").click(); });
 		await wait(900);
-		await look("store");
+		await look("store", ["m_homeBusy"]);
 		ok(`b: ${w}x${h} over no button`, !Object.keys(hits).length, hits);
 		if (w === 390 && h === 844) {
 			await v.p.evaluate(() => document.querySelector("#shop").close());
-			await say(v, "m_start");
-			await say(v, "m_pause");
-			ok("b: one at a time, the new one stays", (await v.p.evaluate(() => document.querySelectorAll("#toast").length)) === 1 && /一時停止中/.test(await v.text("#toast")));
+			await say(v, "m_pauseOver0");
+			await say(v, "m_homeBusy");
+			ok("b: one at a time, the new one stays", (await v.p.evaluate(() => document.querySelectorAll("#toast").length)) === 1 && /マイホームに行けません/.test(await v.text("#toast")));
 			await wait(4500);
 			await say(v, "gift_got", {n: "しろ"});
 			await wait(300);
@@ -222,9 +227,9 @@ await part("c", async () => {
 		await v.until(() => !!document.querySelector("#friends [data-a=copy]"), null, 10000, "the invitation");
 		await wait(500);
 		const f = await v.box("#friends"),
-			s = await v.box("#sessBar"),
+			s = await v.box("#menu"),
 			i = await v.box("#friends [data-a=copy]");
-		ok(`c: ${w} the panel is a real panel above the session bar`, f.h > 200 && s && !meet(f, s) && i.y + i.h < f.y + f.h, {f, s, i});
+		ok(`c: ${w} the panel is a real panel above the bar`, f.h > 200 && s && !meet(f, s) && i.y + i.h < f.y + f.h, {f, s, i});
 		await shot(v, `friends-seat-${w}`);
 		ok(`c: ${w} it says what friends give`, /いっしょに|同時に/.test(await v.text("#friends .frwhy")), await v.text("#friends"));
 		await v.tap("#friends [data-a=copy]");
@@ -252,24 +257,20 @@ await part("c", async () => {
 	}
 });
 
-/* d: the timer in the town */
+/* d: はじめる in the town: a free seat in the last used room, with the timer sheet open; the second tap starts */
 await part("d", async () => {
 	const v = await open({...TOWN, map: "class"}, 360, 640);
-	await v.tap("#m-timer");
-	await v.until(() => !document.querySelector("#hudL").hidden && document.querySelector("#b-start").getClientRects().length, null, 8000, "the timer sheet");
-	await wait(500);
-	const room = await v.p.evaluate(() => document.querySelector("#b-start").textContent);
-	ok("d: the main button names the room", /で\u200b?はじめる$/.test(room) && room.length > 6, room);
+	await v.tap("#m-go");
+	await v.until(() => !document.querySelector("#hudL").hidden && document.querySelector("#b-start").getClientRects().length && !document.querySelector("#travel").offsetParent, null, 90000, "the timer sheet");
+	await wait(900);
+	ok("d: one orange button: while the sheet has its own, the one in the bar is cream", await v.p.evaluate(() => document.querySelector("#menu").classList.contains("quiet")));
 	await shot(v, "town-timer-360");
 	await v.p.evaluate(() => document.querySelector("#b-other").scrollIntoView({block: "center"}));
 	await v.tap("#b-other");
 	await v.until(() => !document.querySelector("#places").hidden, null, 8000, "the places");
 	ok("d: the other link opens the places", true);
 	await wait(400);
-	await v.p.evaluate(() => (document.querySelector("#places").hidden = true));
-	await v.tap("#m-timer");
-	await wait(500);
-	await v.tap("#b-start");
+	await v.tap("#m-go");
 	await v.until(() => JSON.parse(localStorage.getItem("focusfamily.v1.timer") || "{}").phase === "focus", null, 90000, "the session runs");
 	const p = await v.p.evaluate(() => JSON.parse(localStorage.getItem("focusfamily.v1.prefs")));
 	ok("d: in that room, on a seat", p.map === "class" && !p.city && p.seat >= 0, [p.map, p.city, p.seat]);
@@ -278,21 +279,20 @@ await part("d", async () => {
 	end(v, "d");
 });
 
-/* e: the camera button */
+/* e: the view button of a room, and the choice of the view from the seat in the settings */
 await part("e", async () => {
 	const v = await open(ROOM);
-	await v.p.evaluate(() => document.querySelector("#b-sess").click());
-	await wait(500);
-	await v.p.evaluate(() => document.querySelector("#b-start").click());
-	await v.until(() => /視点/.test(document.querySelector("#b-cam").innerText), null, 20000, "視点");
-	const all = [];
-	for (let i = 0; i < 5; i++) {
-		all.push((await v.text("#b-cam small")));
-		await v.p.evaluate(() => document.querySelector("#b-cam").click());
-		await wait(300);
-	}
-	ok("e: the five views", ["自動", "目線", "肩ごし", "正面", "ひき"].every(x => all.includes(x)), all);
-	ok("e: おまかせ is only for seats", !/おまかせ/.test(await v.text(".stage .tools")), await v.text(".stage .tools"));
+	await v.until(() => /席/.test(document.querySelector("#b-view").innerText), null, 20000, "the view button");
+	const say = await v.p.getAttribute("#b-view", "aria-label");
+	ok("e: it says the view of now and the next one", say === "部屋の見え方：席。おすと「全体」にかわります", say);
+	await v.p.evaluate(() => (location.hash = "#prefs"));
+	await wait(600);
+	const all = await v.p.evaluate(() => [...document.querySelectorAll("#cam option")].map(o => o.textContent));
+	ok("e: the five views from the seat", all.join() === "自動,目線,肩ごし,正面,ひき", all);
+	await v.p.selectOption("#cam", "wide");
+	ok("e: the choice is kept", (await v.p.evaluate(() => localStorage.getItem("focusfamily.v1.cam"))) === '"wide"');
+	await v.p.evaluate(() => (location.hash = "#room"));
+	await wait(900);
 	await shot(v, "camera-390");
 	end(v, "e");
 });
@@ -324,16 +324,16 @@ await part("f", async () => {
 		await v.p.evaluate(() => document.querySelector("#b-info").click());
 		await wait(600);
 		await out("more");
-		const cd = await v.p.evaluate(() => { const e = document.querySelector("#cdcard .btn"), g = document.createRange(); if (!e) return "no button"; g.selectNodeContents(e); return new Set([...g.getClientRects()].map(q => q.top | 0)).size; });
-		ok(`f: ${w} 受験日を入れる stands in one line`, cd === 1, cd);
-		await v.p.evaluate(() => { document.querySelector("#b-info").click(); document.querySelector("#m-quest").click(); });
+		const tl = await v.p.evaluate(() => [...document.querySelectorAll("#drawer .more b")].filter(e => { const r = e.getBoundingClientRect(), q = document.createRange(); q.selectNodeContents(e); return new Set([...q.getClientRects()].map(x => x.top | 0)).size !== 1 || r.left < 0 || r.right > innerWidth; }).map(e => e.textContent));
+		ok(`f: ${w} every name in その他 stands in one line`, !tl.length, tl);
+		await v.p.evaluate(() => { document.querySelector("#b-info").click(); document.querySelector("#drawer [data-go=quest]").click(); });
 		await wait(600);
 		ok(`f: ${w} the title has the focus, not the close button`, await v.p.evaluate(() => document.activeElement?.tagName === "H2"), await v.p.evaluate(() => document.activeElement?.className));
 		await out("quests");
 		await v.p.evaluate(() => { document.querySelector("#quests").close(); document.querySelector("#b-sess").click(); });
 		await wait(600);
 		await out("timer");
-		await v.p.evaluate(() => { document.querySelector("#b-setBack").click(); document.querySelector("#b-places").click(); });
+		await v.p.evaluate(() => { document.querySelector("#b-setBack").click(); document.querySelector("#placeChip").click(); });
 		await wait(700);
 		await out("places");
 		const tn = await v.p.evaluate(() => { const e = document.querySelector('#places [data-k="m:train"] b'), g = document.createRange(), n = [...e.childNodes].filter(x => x.nodeType === 3 && x.textContent.trim()); return n.map(x => { g.selectNodeContents(x); return new Set([...g.getClientRects()].map(q => q.top | 0)).size; }); });
@@ -343,7 +343,7 @@ await part("f", async () => {
 			await wait(700);
 			await out(x);
 			if (x === "prefs") {
-				ok(`f: ${w} the group for helpers is closed and last`, await v.p.evaluate(() => { const d = document.querySelector("#v-prefs .helpers"); return !!d && !d.open && d === [...d.parentElement.querySelectorAll(".card")].pop(); }));
+				ok(`f: ${w} the group for helpers is closed and last`, await v.p.evaluate(() => { const d = document.querySelector("#v-prefs .helpers"); return !!d && !d.open && d === [...d.parentElement.querySelectorAll(":scope > .card")].pop(); }));
 				await v.p.evaluate(() => document.querySelector("#subjList").scrollIntoView({block: "center"}));
 				await wait(200);
 				const nm = await v.p.evaluate(() => [...document.querySelectorAll("#subjList .nm")].map(e => e.scrollWidth <= e.clientWidth + 1 && e.clientWidth > 150));
@@ -369,9 +369,9 @@ await part("g", async () => {
 	await shot(v, "reward-360");
 	await v.p.evaluate(() => (location.hash = "#story"));
 	await wait(900);
-	await v.p.evaluate(() => document.querySelector("#chapters").scrollIntoView());
+	await v.p.evaluate(() => document.querySelector("#road").scrollIntoView());
 	await wait(300);
-	ok("g: one number in the list of chapters", (await v.p.evaluate(() => (document.querySelector("#chapters").innerText.match(/あと/g) || []).length)) === 1, await v.text("#chapters"));
+	ok("g: one number on the road", (await v.p.evaluate(() => [...document.querySelectorAll("#road .row")].filter(e => /あと/.test(e.innerText)).length)) === 1, await v.text("#road"));
 	await shot(v, "story-360");
 	end(v, "g");
 });
@@ -384,7 +384,7 @@ await part("l", async () => {
 		await wait(1200);
 		const x = await v.p.evaluate(() => {
 			const q = e => { const r = e.getBoundingClientRect(); return {id: e.id, x: r.x, y: r.y, w: r.width, h: r.height}; };
-			return {n: q(document.querySelector("#netChip")), o: [...document.querySelectorAll(".stage .tools button,#wallet,#placeChip,#b-back,.hud.tright .round")].filter(e => e.getClientRects().length).map(q)};
+			return {n: q(document.querySelector("#netChip")), o: [...document.querySelectorAll("#wallet,#placeChip,.hud.tright .round")].filter(e => e.getClientRects().length).map(q)};
 		});
 		ok(`l: ${w} the chip lies on nothing`, !x.o.some(o => meet(x.n, o)) && x.n.x >= 0, x);
 		await v.tap("#netChip");
@@ -398,7 +398,7 @@ await part("l", async () => {
 		await v.ctx.close();
 	}
 });
-/* h: somebody else has my seat after the connection was away: a free one is taken and said at once, also while the timer runs */
+/* h: somebody else has my seat after the connection was away: a free one is taken and said at once; while the timer runs it is read aloud and shown when the session is over */
 await part("h", async () => {
 	for (const [n, claim, run] of [["only my seat is gone", a => (a.p_seat === 5 ? "taken" : "ok"), true], ["no seat is free", () => "taken", true], ["before the start", a => (a.p_seat === 5 ? "taken" : "ok"), false]]) {
 		const v = await open(ROOM, 390, 664, {net: true});
@@ -410,15 +410,22 @@ await part("h", async () => {
 		}
 		await v.p.evaluate(() => { window.__down = true; dispatchEvent(new Event("offline")); });
 		await wait(1200);
-		await v.p.evaluate(f => { window.__down = false; window.__claim = eval(f); dispatchEvent(new Event("online")); }, String(claim));
-		await v.until(() => /席がほかの人に/.test(document.querySelector("#toast").innerText) && !document.querySelector("#toast").hidden, null, 6000, "the message: " + n);
+		await v.p.evaluate(f => { window.__down = false; window.__seat = null; window.__claim = eval(f); dispatchEvent(new Event("online")); }, String(claim));
+		const shown = () => /席がほかの人に/.test(document.querySelector("#toast").innerText) && !document.querySelector("#toast").hidden;
+		if (run) await v.until(() => /席がほかの人に/.test(document.querySelector("#live").textContent), null, 6000, "read aloud: " + n);
+		else await v.until(shown, null, 6000, "the message: " + n);
 		await wait(500);
-		const x = await v.text("#toast"),
+		const x = run ? await v.p.evaluate(() => document.querySelector("#live").textContent) : await v.text("#toast"),
 			seat = await v.p.evaluate(() => JSON.parse(localStorage.getItem("focusfamily.v1.prefs")).seat),
 			gone = n === "no seat is free";
-		ok(`h: ${n}: the seat`, gone ? seat === -1 : seat >= 0 && seat !== 5, seat);
+		ok(`h: ${n}: the seat`, gone ? seat === 5 /* the session goes on, the server is asked for a chair again every minute */ : seat >= 0 && seat !== 5, seat);
 		ok(`h: ${n}: the message`, /移りました/.test(x) === !gone && /記録は続いています/.test(x) === run, x);
-		if (run) ok(`h: ${n}: the timer runs on`, (await v.timer()) === "focus", await v.timer());
+		if (run) {
+			ok(`h: ${n}: the timer runs on, nothing over it`, (await v.timer()) === "focus" && !(await v.p.evaluate(shown)), await v.timer());
+			await v.p.evaluate(() => { const e = document.querySelector("#b-end"); e.click(); if ((JSON.parse(localStorage.getItem("focusfamily.v1.timer") || "{}").phase) === "focus") setTimeout(() => e.click(), 500); });
+			await v.until(shown, null, 25000, "shown after the session: " + n);
+			ok(`h: ${n}: shown after the session, without the running record`, !/記録は続いています/.test(await v.text("#toast")), await v.text("#toast"));
+		}
 		await shot(v, "seat-lost-" + (gone ? "none" : run ? "moved" : "idle"));
 		end(v, "h " + n);
 		await v.ctx.close();
@@ -428,13 +435,13 @@ await part("h", async () => {
 await part("i", async () => {
 	for (const [w, h] of [[390, 664], [320, 568]]) {
 		const v = await open({...ROOM, nick: "てくてくゆず", nickAuto: true}, w, h);
-		await v.tap("#b-info");
+		await v.tap("#placeChip");
 		await wait(600);
 		await v.p.evaluate(() => document.querySelector("#people button").scrollIntoView({block: "center"}));
 		await wait(300);
 		await v.tap("#people button");
 		await wait(700);
-		if (await seen(v, "#drawer")) await v.tap("#b-info");
+		if (await seen(v, "#places")) await v.tap("#placeChip");
 		await wait(700);
 		const y = await v.p.evaluate(async () => {
 			const p = document.querySelector("#prof");
@@ -456,9 +463,9 @@ await part("i", async () => {
 });
 /* j: on the first visit an answer from the server is seen although the coach is there */
 await part("j", async () => {
-	const v = await open(ROOM, 390, 664, {arg: {prefs: {...ROOM, onboarded: false, day1: new Date(Date.now() + 5 * 36e5).toISOString().slice(0, 10) /* the study day in Japan, which begins at 4 */}}});
+	const v = await open(ROOM, 390, 664, {arg: {prefs: {...ROOM, onboarded: false, day1: new Date(Date.now() + 5 * 36e5 /* Japan, and a day begins at four */).toISOString().slice(0, 10)}}});
 	await v.until(() => !document.querySelector("#coach").hidden, null, 8000, "the coach");
-	for (const k of ["m_taken", "m_net"]) {
+	for (const k of ["m_taken", "m_blocked"]) {
 		await say(v, k);
 		await wait(700);
 		const t = await v.box("#toast"),

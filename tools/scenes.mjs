@@ -1,6 +1,8 @@
 /* The same pictures of every 3D scene, with the clock, the random numbers and the animations frozen, so that two versions of the app can be compared
    pixel by pixel. Also counts the triangles and draw calls of each frame.
      node scenes.mjs shoot <out folder> [scene ...]     ROOT=<other copy of the app> to photograph another version
+                                                        PREFS='{"look":"retro"}' other settings, DPR=2 a finer screen, W=390 H=844 another size,
+                                                        AT=12 another hour of the day (7 morning, 12 day, 17 evening, 19 night)
      node scenes.mjs compare <folder A> <folder B>      prints how many pixels differ; writes the differences to <folder B>/diff
    Scenes: town, town-far, <room>, <room>-seat, home, cc-<n> (creator), cl-<n> (closet preview). CHROME=<path> when Chrome is not installed. */
 import {chromium} from "playwright-core";
@@ -32,7 +34,7 @@ export function serve(ROOT, {plain = false, block = null, sent = null} = {}) {
 			s.writeHead(200, {"content-type": type[path.extname(f)] || "application/octet-stream", "cache-control": "max-age=600"});
 			sent?.(u, f);
 			if (f.endsWith("index.html") && !plain) {
-				const h = fs.readFileSync(f, "utf8"), a = 'const stage = $("stage");\n\tlet renderer;', b = "if (P.seat < 0 && !P.city) {";
+				const h = fs.readFileSync(f, "utf8"), a = 'const stage = $("stage");\n\tlet renderer;', b = "if (P.seat < 0 && !P.city && !(P.mine && P.homeSit && RUN(S.phase))) {";
 				for (const x of [a, b]) if (!h.includes(x)) throw Error("scenes.mjs: the app changed, not found: " + x);
 				return s.end(h.replace(a, "window.__seed();" + a).replace(b, "window.__app={P,S,AVM,openCC,Map3D,ready:()=>buildReady,ccTab:k=>{ccTab=k}};window.__scene();\nif(false){"));
 			}
@@ -58,9 +60,12 @@ export async function cacheNet(ctx, sent = null) {
 }
 export const launch = () => chromium.launch(process.env.CHROME ? {executablePath: process.env.CHROME} : {channel: "chrome"});
 const wait = ms => new Promise(r => setTimeout(r, ms));
-export function freezeInit({scene, look, looks, sessions}) {
-	/* clock: stands still at a winter evening; performance.now() stays at 0 until __jump() */
-	const T0 = Date.UTC(2026, 11, 10, 10, 0, 0), D = Date;
+export function freezeInit({scene, look, looks, sessions, prefs = {}, at = 19}) {
+	/* clock: stands still at 19:00 on a winter day in Japan (or another hour); performance.now() stays at 0 until __jump() */
+	const D = Date, hour = h => D.UTC(2026, 11, 10, h - 9, 0, 0);
+	let T0 = hour(at);
+	/* another hour of the same day, in the running page: the scene changes its light (Map3D.hour) */
+	window.__at = h => { T0 = hour(h); window.__app?.Map3D.hour?.(); };
 	let V = 0;
 	window.Date = class extends D { constructor(...a) { a.length ? super(...a) : super(T0); } static now() { return T0; } };
 	performance.now = () => V;
@@ -79,25 +84,39 @@ export function freezeInit({scene, look, looks, sessions}) {
 		const o = P[fn];
 		P[fn] = function (...a) { C.calls++; C.tris += (a[0] === 4 ? a[n] / 3 : a[0] === 5 ? a[n] - 2 : 0) * (k ? a[k] : 1); return o.apply(this, a); };
 	}
+	/* memory of the pictures on the surfaces (drawn in code or from the 3D files), with their smaller copies: 4 bytes a point and a third more */
+	window.__tex = 0;
+	const sub = P.texSubImage2D, had = new WeakMap();
+	P.texSubImage2D = function (...a) {
+		const i = a.at(-1);
+		if (i && i.width && !a[1]) {
+			/* a picture that is drawn again (when the letters have come) stays in the same memory */
+			const n = (i.width * i.height * 16) / 3, tex = a[0] === this.TEXTURE_2D && this.getParameter(this.TEXTURE_BINDING_2D);
+			window.__tex += n - ((tex && had.get(tex)) || 0);
+			if (tex) had.set(tex, n);
+		}
+		return sub.apply(this, a);
+	};
 	const L = (k, v) => localStorage.setItem("focusfamily.v1." + k, JSON.stringify(v));
-	const kind = scene.split("-")[0], seat = scene.endsWith("-seat");
-	L("prefs", {nick: "テスト", q: "high", onboarded: true, hintN: 9, closetOpen: true, firstDay: "2026-12-01", avatar: look, city: true, map: "grand", seat: -1});
+	const kind = scene.split("-")[0], seat = scene.endsWith("-seat"), home = ["town", "home", "cc", "cl"].includes(kind);
+	/* the room must be known before the page starts: the seats are laid out once, on load */
+	L("prefs", {nick: "テスト", q: "high", onboarded: true, helloD: "2999-12-31", hintN: 9, closetOpen: true, firstDay: "2026-12-01", avatar: look, city: true, map: home ? "grand" : kind, seat: -1, ...prefs});
 	L("cam", "wide");
 	if (sessions) L("sessions", [{id: "o", start: T0 - 9e8, end: T0 - 9e8 + 6e4, min: 2000, subj: "", subjName: "", cat: "other", memo: "", mode: 0, pauses: 0}]);
 	const it = [["sofa", 7, 3], ["rug", 7, 5], ["lowtable", 7, 7], ["armchair", 10, 4], ["floorlamp", 10, 2], ["cactus", 11, 7], ["shelf", 13, 3], ["frame", 12, 7], ["bed", 14, 6], ["ctable", 4, 10], ["crate", 6, 10], ["bench", 8, 10], ["lamp", 11, 10], ["bush", 13, 10], ["hydrant", 15, 10], ["watertower", 16, 3], ["house", 3, 5], ["cafe", 19, 6], ["clock", 19, 10]];
 	L("mycity", {items: it.map(([t, x, z], k) => ({k: k + 1, t, x, z, r: 0})), inv: {}, akari: 300, seeded: true, starter: true, kkGift: true, nk: 40});
 	window.__scene = () => {
-		const {P} = window.__app, room = !["town", "home", "cc", "cl"].includes(kind);
+		const {P} = window.__app, room = !home;
 		P.city = !room && kind !== "home"; P.mine = kind === "home"; P.seat = seat ? 9 : -1;
 		if (room) P.map = kind;
 	};
 }
 export async function shoot(b, url, scene, out) {
 	const [kind, n] = scene.split("-"), phone = kind === "cc" || kind === "cl";
-	const ctx = await b.newContext({viewport: phone ? {width: 390, height: 844} : {width: 1280, height: 800}, locale: "ja-JP", timezoneId: "Asia/Tokyo", serviceWorkers: "block", bypassCSP: true /* serve() writes into the page, so its fingerprint is no longer right */, deviceScaleFactor: phone ? 2 : 1});
+	const ctx = await b.newContext({viewport: phone ? {width: 390, height: 844} : {width: +process.env.W || 1280, height: +process.env.H || 800}, locale: "ja-JP", timezoneId: "Asia/Tokyo", serviceWorkers: "block", bypassCSP: true /* serve() writes into the page, so its fingerprint is no longer right */, deviceScaleFactor: phone ? 2 : +process.env.DPR || 1});
 	await cacheNet(ctx);
 	const L = phone ? LOOKS[+n] : LOOKS[0];
-	await ctx.addInitScript(freezeInit, {scene, look: L.preset ? AVM.applyPreset(AVM.normalize({hair: 0, hc: 0, skin: 0}), L.preset) : L, sessions: true});
+	await ctx.addInitScript(freezeInit, {scene, look: L.preset ? AVM.applyPreset(AVM.normalize({hair: 0, hc: 0, skin: 0}), L.preset) : L, sessions: true, prefs: JSON.parse(process.env.PREFS || "{}"), at: +(process.env.AT || 19)});
 	const p = await ctx.newPage(), errs = [];
 	p.on("pageerror", e => errs.push(e.message)); p.on("console", m => { if (m.type() === "error") errs.push(m.text()); });
 	await p.goto(url + "/index.html#room");
@@ -109,7 +128,7 @@ export async function shoot(b, url, scene, out) {
 		if (kind === "home" || n === "far") { for (let i = 0; i < (n ? 14 : 7); i++) $("stage").querySelector("canvas").dispatchEvent(new WheelEvent("wheel", {deltaY: 200, bubbles: true, cancelable: true})); }
 		if (seat) { Map3D.wantEye = true; Map3D.setEye(true); }
 		if (kind === "cc") openCC();
-		if (kind === "cl") { $("m-store").click(); await W(300); document.querySelector('[data-st="closet"]').click(); }
+		if (kind === "cl") { document.querySelector("#drawer [data-go=store]").click(); await W(300); document.querySelector('[data-st="closet"]').click(); }
 	}, {kind, n, seat: scene.endsWith("-seat")});
 	await wait(phone ? 2500 : 900);
 	await p.evaluate(() => { window.__jump(); window.__app.Map3D.shade?.(); window.__app.Map3D.update?.(); });
@@ -118,13 +137,13 @@ export async function shoot(b, url, scene, out) {
 	/* the first frames after the jump also draw the shadows anew; the ones after the reset do not */
 	const full = await p.evaluate(() => { const f = window.__frames.slice(); window.__frames.length = 0; window.__app.Map3D.update?.(); return f; });
 	await wait(700);
-	const fr = await p.evaluate(() => window.__frames);
+	const fr = await p.evaluate(() => window.__frames), tex = p.evaluate(() => window.__tex);
 	fs.mkdirSync(path.dirname(out), {recursive: true});
 	/* previews: only the drawn person, at double size */
 	await (phone ? p.locator("canvas.ccp3:visible").first().screenshot({path: out}) : p.screenshot({path: out}));
-	await ctx.close();
+	await tex; await ctx.close();
 	const most = (a, i) => Math.max(0, ...a.map(f => f[i]));
-	return {scene, errs, calls: most(fr, 0), tris: most(fr, 1), shadowCalls: most(full, 0), shadowTris: most(full, 1), frames: fr.length};
+	return {scene, errs, calls: most(fr, 0), tris: most(fr, 1), shadowCalls: most(full, 0), shadowTris: most(full, 1), tex: Math.round((await tex) / 1000), frames: fr.length};
 }
 async function compare(A, B) {
 	const {default: sharp} = await import("sharp");

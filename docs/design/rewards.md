@@ -1,0 +1,95 @@
+# Rewards: today's goal, small tasks, the week, the sums
+
+What a student gets, when, and why. The rules stand in `js/day.js` and `js/journey.js` (no screen, no storage: it is handed the records and answers), the screen in `index.html` (`const Day`, `today's goal on the screen`). `node tools/daytest.mjs` checks both. Change the numbers here and there in the same commit.
+
+## The three rules behind it
+1. **It is fine to stop.** Every day has an end that can be reached. When the goal is reached the app says so and does not ask for more: from that card on the quiet answer is the orange one, no next station is named, and the break ends with ここまでにしますか？.
+2. **Nothing is taken away.** No counter jumps back to 0, no list of what was missed, no points lost, no word like 途切れた or 失敗. The best record is always shown.
+3. **While a session runs there is nothing but the time.** No ring, no tasks, no points.
+
+## The day
+- The study day begins at 04:00 (`dayKey`). A session belongs to the day in which it began.
+- **Goal in minutes**, proposed from いちばんの目標: 受験 60, 定期テスト 30, 資格 45, 読書 20, そのほか and no answer 30. The student changes it any time, 15 to 480 in steps of 5.
+- Reached: the reward card shows the stamp 「今日の目標、達成！」 and that today is enough; the day has the stamp in the calendar. The stamp stays with the goal of that moment: a goal changed afterwards counts from the next day.
+- The ring stands in the place chip (town and rooms) and in the timer sheet, only before a session. It is the way to the sheet 今日の目標.
+
+## Three small tasks a day
+| Task | Done when | あかり |
+|---|---|---|
+| 1回集中する | one session is recorded | 5 |
+| 今日の目標まで集中する | the goal is reached | 10 |
+| one that changes | see below | 5 |
+
+The one that changes: ten minutes of the subject that was marked むずかしかった yesterday, if there is one; otherwise by turns a second subject and one to-do of 今日やること. With only one subject it is always the to-do.
+
+They are paid by themselves with the reward card. What was done but not paid yet (a to-do ticked after the last session, a session in strict mode) comes with the next card within 7 days. A task that was not done is never mentioned again.
+
+## The week
+- 「今週 4/5日」, Monday to Sunday. Five days are the aim, two are free. In the first week only as many as were still possible (whoever begins on a Wednesday: 3).
+- A day counts from the first recorded minute.
+- Longer: weeks in a row, all reached weeks, and the best row. A week below the aim ends the row, but the screen then shows the sum and the best, not a 0.
+- Looks: 星を数える人 opens after 3 days in one week, 雨の日の散歩人 after 5. Once open they stay open; whoever had them from a row of days before keeps them.
+- Other people never see any of this.
+
+## あかり for a session
+One per minute, and a bonus for finishing:
+
+| Length | Bonus | Together, at the shortest |
+|---|---|---|
+| under 15 min | 0 | 5 min: 5 |
+| 15 min | 5 | 20 |
+| 25 min | 10 | 35 |
+| 50 min | 20 | 70 |
+| 90 min | 30 | 120 |
+
+- Stopped before the end: the minutes, no bonus. The blocks of an exam timetable count like sessions of their length.
+- Sessions count towards looks and quests from 15 minutes. Shorter ones are recorded and paid by the minute. Those recorded before this rule still count.
+- Why: with the same bonus for every length, five sessions of 5 minutes paid more than twice as much as one of 25.
+
+## The reward card
+- **Order**: minutes and あかり, what opened, rest, today's goal, tomorrow, what was paid, the next station. What opened must be in sight without scrolling at 390x664, 360x640 and 320x568: on such a card the line about tomorrow is left out, and on low screens also the subject and the next station; several tasks become one line.
+- A thing is only paid when the student did it: the furniture of a new home (`STARTER`) does not count as placed.
+- Quests that are finished are paid in the same card, together with the tasks (`Day.card`, `Quests.settle`): three lines at most, one on a low screen. What was finished without a session can still be taken in the quest book.
+- **One offer on a card**, the first of the list `OFFERS` in `index.html` that is due: a new part of the story, backup, home screen, exam date (受験, three cards at most), a plan for tomorrow, the way to My Home. A new offer goes into this list and nowhere else.
+- **The first reward** is three short cards (`First`): what was earned and what あかり are for; the character is born and gets a name (it stays on the device, `prefs.spName`); tomorrow, and what is open now. とばす and ✕ end them.
+- **Until the first finished session** there is no wallet, no dot for quests and no store in その他.
+
+## The road (物語)
+One line of stations in study hours; the page 物語 shows it. When something stands on it and how the character looks is in `js/journey.js`; the words and pictures of the story are in `js/story.js`, loaded when they are needed. `daytest.mjs` parts j, k and l check it.
+
+| On the road | Opens at |
+|---|---|
+| Places, looks | the minutes in `UNLOCK` and `SKIN_UNLOCK`: change them there, the road follows |
+| The character | first session, 1, 3, 10, 25, 50, 100, 200, 400 h |
+| Chapters 1 to 10 | first session, 3, 8, 15, 25, 40, 60, 85, 120, 160 h |
+| Episodes, one page each | every 5 h from 20 to 200 h where no chapter stands |
+| Memorial stones | every 10 h from 210 h |
+
+- **One number.** The reward card and the page name the next station only, with one bar. It is never more than 5 hours away up to 200 h, 10 after that. What comes later is drawn as an empty stone without words. The ring around the character shows the way to its next form; how long that takes is said only from 10 hours before.
+- **What opened** is told once, on the reward card: a place, a chapter or a new form large, the rest in one line. 「…」を読む is then the offer of the card, except when the card asks for rest. A dot at その他 and 物語 waits until the page was opened. Things that were open before are never news.
+- **Places** are no stations any more once five invited friends have opened them all.
+- **Not in hours**: looks for sessions or weeks, and the quest chapter, stand beside いまここ, not on the bar.
+- **The character** is born with the first session, has the colour of the most studied subject from 10 h, shines when today's goal is reached and rests under its leaf at night, on a free day once the week is reached, and when a break is due. It is never sad, never shrinks and never asks for anything.
+- **The story**: ともる looks for the diary of the lighthouse and finds that it was only asleep. Two or three sentences a page, one picture of its own for each page. No motto, no lamps, and no promise that studying lights the town: 灯り belongs to the story and is not a mechanic. A new page goes into `BOOK`; the check refuses a picture that is there already.
+- Read marks are kept by chapter number (`prefs.read`): never renumber.
+
+## Night and long days
+Words and the order of the two answers; the welcome card does not come from 23:00 to 04:00. Study is never blocked and never pays less (`careOf`, `breakOf` in `js/day.js`).
+
+| When | The card says | Main answer | Break |
+|---|---|---|---|
+| 23:00 to 04:00 | once a night: おそい時間になりました。… | 今日はここまで (ends the break too) | 5 / 10 min |
+| three hours in a day, and each three after that | 今日は…集中しました。長めに休みましょう。 | 休憩する | 20 min |
+| 90 minutes with no break of 4 minutes | …つづけて集中しました。すこし休みましょう。 | 休憩する | 10 min |
+
+もう1回集中する is always there as the second button. After a break at night, or once the goal is reached, the card asks ここまでにしますか？
+
+## Tomorrow
+- One line when the goal is reached or from 20:00: which day of the week tomorrow would be, or that a day off is fine. After midnight it says つぎの日.
+- あしたの同じ時間に予定を入れる saves a calendar file made on the device (`calFile`), once a day, not for sessions that began after 22:30 or before 5:00.
+
+## The welcome card
+On the first opening of a study day (`Hello`, `prefs.helloD`): name, yesterday's minutes, the days of this week, the first open to-do and one button that starts the timer with the last room, subject and length. After three days away, or with no record yet: ten minutes, for this one session only (`startOnce`: もう1回 knows them, the usual length comes back). The timetable of 定期テスト starts from here, and from つづきから, only when the student has chosen it himself (`testSet`). Never at night, on the first day, over a running session, or when today already has a record.
+
+## はなれた時間
+Minutes in which the screen was off or another app was in front are written into the record as はなれた時間. They are shown as they are, with the note that studying on paper is among them. They change neither the minutes nor the reward, and stay on the device.

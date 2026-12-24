@@ -10,7 +10,7 @@ const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHR
 const ctx=await b.newContext({viewport:{width:1200,height:630},deviceScaleFactor:1,timezoneId:'Asia/Tokyo',locale:'ja-JP'});
 /* 1. the town with every piece of the interface hidden */
 const p=await ctx.newPage();
-await p.addInitScript(()=>{if(!localStorage.getItem('focusfamily.v1.prefs'))localStorage.setItem('focusfamily.v1.prefs',JSON.stringify({nick:'テスト',onboarded:true,avatar:{hair:0,hc:0,skin:0},city:true,map:'grand',seat:-1,hintN:9}))});
+await p.addInitScript(()=>{if(!localStorage.getItem('focusfamily.v1.prefs'))localStorage.setItem('focusfamily.v1.prefs',JSON.stringify({nick:'テスト',onboarded:true,helloD:'2999-12-31',avatar:{hair:0,hc:0,skin:0},city:true,map:'grand',seat:-1,hintN:9}))});
 await p.goto(`http://127.0.0.1:${srv.address().port}/index.html#room`);await new Promise(r=>setTimeout(r,11000));
 await p.evaluate(()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());
   const c=[...document.querySelectorAll('canvas')].sort((x,y)=>y.clientWidth*y.clientHeight-x.clientWidth*x.clientHeight)[0];

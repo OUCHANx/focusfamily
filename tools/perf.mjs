@@ -33,7 +33,7 @@ async function open({prefs = {}, more = {}, ctx: c = {}, init, first = false} = 
 		window.__long = []; try { new PerformanceObserver(l => l.getEntries().forEach(e => window.__long.push([Math.round(e.startTime), Math.round(e.duration)]))).observe({type: "longtask", buffered: true}); } catch (e) {}
 		if (localStorage.getItem("focusfamily.v1.prefs")) return;
 		const L = (k, v) => localStorage.setItem("focusfamily.v1." + k, JSON.stringify(v));
-		if (!first) L("prefs", {nick: "テスト", onboarded: true, hintN: 9, firstDay: "2026-12-01", avatar: {hair: 1, hc: 3, skin: 0}, city: false, map: "cafe", seat: 3, q: "high", ...prefs});
+		if (!first) L("prefs", {nick: "テスト", onboarded: true, helloD: "2999-12-31", hintN: 9, firstDay: "2026-12-01", avatar: {hair: 1, hc: 3, skin: 0}, city: false, map: "cafe", seat: 3, q: "high", ...prefs});
 		L("sessions", [{id: "o", start: Date.now() - 9e8, end: Date.now() - 9e8 + 6e4, min: 2000, subj: "", subjName: "", cat: "other", memo: "", mode: 0, pauses: 0}]);
 		for (const k in more) L(k, more[k]);
 	}, {prefs, more, first});
@@ -61,11 +61,11 @@ if (on("frames")) {
 	say(c.n > 3 && c.rate <= 8.5, "room, touched: at most 8 a second", JSON.stringify(c));
 	await p.evaluate(() => window.__age(11000)); await wait(300); c = await count(p, 5000);
 	say(c.n > 3 && c.rate <= 4.3 && only(c, "life", "event") && !(c.by.event > 1), "room, left alone 10 s: at most 4 a second", JSON.stringify(c));
-	await p.evaluate(() => { document.getElementById("sleep").hidden = false; }); await wait(500); c = await count(p, 3000);
+	await p.evaluate(() => { window.__ff.dim(); }); await wait(1500); c = await count(p, 3000);
 	say(c.n === 0, "dim screen: nothing", JSON.stringify(c));
-	await p.evaluate(() => { document.getElementById("sleep").hidden = true; }); c = await count(p, 1500);
+	await p.evaluate(() => { document.getElementById("sleep").click(); }); c = await count(p, 1500);
 	say(c.n > 0, "dim screen gone: drawn again", JSON.stringify(c));
-	await p.evaluate(() => document.getElementById("m-store").click()); await wait(800); c = await count(p, 3000);
+	await p.evaluate(() => document.querySelector("#drawer [data-go=store]").click()); await wait(800); c = await count(p, 3000);
 	say(c.n === 0, "store open: nothing", JSON.stringify(c));
 	await closeAll(p); c = await count(p, 1500); say(c.n > 0, "store closed: drawn again", JSON.stringify(c));
 	await p.evaluate(() => { location.hash = "#log"; }); await wait(600); c = await count(p, 2000);

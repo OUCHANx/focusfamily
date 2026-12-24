@@ -7,28 +7,27 @@ description: Check Focusfamily before a pull request or after any change to inde
 
 Run these in order. Fix what they find, then run them again. Only open a PR when all of them pass and you have looked at the screenshots yourself.
 
-## 1. Syntax
+## 1. Everything quick, with one command
 ```bash
-python3 -c "import re;s=open('index.html').read();open('/tmp/ff-app.mjs','w').write(re.findall(r'<script(?![^>]*src)[^>]*>(.*?)</script>',s,re.S)[-1])" && node --check /tmp/ff-app.mjs
+cd tools && npm ci && node fmt.mjs && node ci.mjs fast
 ```
-(Use the session scratchpad instead of /tmp when one exists.)
-
-```bash
-cd tools && npm i && node fmt.mjs --check
-```
-`index.html` and `admin.html` are kept one statement per line. After editing run `node tools/fmt.mjs`: it re-prints both pages and stops without writing if anything but white space would change.
+- `fmt.mjs` re-prints `index.html` and `admin.html` (one statement per line) and writes the fingerprints and the policy line; it stops without writing if anything but white space would change.
+- `ci.mjs fast` (under a minute, no browser): syntax, layout, `dictcheck.mjs` (keys written twice, missing keys, families of keys, English in the dictionary, the page and the programs), `refcheck.mjs` (every file, id, icon and name that is used exists), pages, documents, files of the site, version, vendor, seats, database, sizes. `node ci.mjs fast words db` runs single ones.
+- A new way to put a key or a file name together at run time needs one line in the table at the top of `dictcheck.mjs` or `refcheck.mjs`; the message says which. Latin words that a Japanese text may contain stand in `japanese.mjs`, for all checks.
+- `node ci.mjs screens` (about 20 minutes; GitHub runs it in two halves at the same time): first visit, all screens (part 2), the 3D in full quality (`hqtest.mjs`) and the timer in the installed Chrome. Everything but `hqtest.mjs` runs in the light 3D quality.
+- GitHub runs both commands for every pull request (`.github/workflows/check.yml`) and writes the result in Japanese on the page of the run. Red = fix it before the person merges. A new check goes into the table in `ci.mjs`, with a sentence that says what a red one means for a student.
 
 ## 2. Screens, Japanese-only and accessibility
 ```bash
-cd tools && npm i && node check.mjs
+cd tools && node check.mjs
 ```
-- Serves the repo locally with the live database switched off (config.js is replaced), opens it in the installed Google Chrome (`CHROME=/path` for another Chromium), with an English browser locale on purpose, and walks 23 screens on a PC (1280×800) and a phone (390×844): town, places, building card, friends, quests, store/closet/premium, calendar, entering a room, timer setup, focusing, reward, floor plan, profile, My Home, home desk, character creator, records, exam, story, settings.
-- Fails on: visible English (only "Focusfamily" is allowed), English `aria-label`s, English text drawn on 3D signs (`fillText`), buttons with no name, JavaScript errors. Warns on buttons under 32 px.
+- Serves the repo locally with the live database switched off (config.js is replaced), opens it in the installed Google Chrome (`CHROME=/path` for another Chromium), with an English browser locale on purpose, and walks 28 screens on a PC (1280×800) and a phone (390×844): town, places, building card, friends, quests, store/closet/premium, calendar, entering a room, timer setup, focusing (with buttons, without, dark), reward, floor plan, profile, My Home, home desk, character creator, records, exam, story, settings.
+- Exit 1 on: visible English (only "Focusfamily" is allowed), English `aria-label`s, English text drawn on 3D signs (`fillText`), buttons with no name, JavaScript errors, a button of the walk that is gone, a screen that does not open (`see.mjs` says what must be seen after each step). Warns on buttons under 32 px.
 - Then **look at the screenshots**: open `tools/shots/index.html` or read the PNGs. Check especially the phone ones for overlapping panels, text under buttons, and things covered by the right-hand menu. Send the person the screenshots that changed.
-- When you add a new screen or panel, add a step for it in `check.mjs`.
+- When you add a new screen or panel, add a step for it in `check.mjs` and what must be seen in `see.mjs`.
 
 ## 2a. UI audit (any change people see)
-- `node tools/audit.mjs`: 14 screens × 8 widths (320–1920). Every count must stay at 0: overflow, contrast (incl. text < 12px), tap targets (44px on touch), unnamed, unlabeled, offscreen, covered, console errors. Details: the `ui-audit` skill.
+- `node tools/audit.mjs`: 17 screens × 8 widths (320–1920). Every count must stay at 0: overflow, contrast (incl. text < 12px), tap targets (44px on touch), unnamed, unlabeled, offscreen, covered, console errors. Details: the `ui-audit` skill.
 - Run it after `check.mjs` (check.mjs clears `tools/shots`).
 
 ## 2b. Characters, buildings, walking
@@ -38,6 +37,8 @@ cd tools && npm i && node check.mjs
 - Look at each picture against DESIGN.md: one standout per screen, nothing covering the bottom bar, faces readable, no sharp boxes.
 
 ## 2c. Saved data, own files, versions (any change of start-up, saving, loading or files)
+- `node tools/navtest.mjs`: the bottom bar, その他, the rooms before a session, one orange button per screen. `node tools/firstvisit.mjs`: taps to the first running timer.
+- `node tools/calmtest.mjs`: the running session: buttons go after 4 s and come back without pressing anything, no messages, the dark picture draws nothing. `node tools/camall.mjs shots`: the picture of every seat shows people or a window, no wall (after any change of a room, seats or the camera). `node tools/edgetest.mjs`: low and narrow screens, Tab behind the bar, cards and panels in sight, no old messages, the picture that stays.
 - `node tools/savetest.mjs`: saving that fails, damaged data, backup and restore, two tabs, the day change at 04:00.
 - `node tools/nettest.mjs`: nothing from another address, the policy line, no connection, no 3D, offline after one visit. `node tools/vendor.mjs check`: the bundled libraries are the published ones.
 - `node tools/vertest.mjs`: update notice, offline worker, faults, home screen.
@@ -53,7 +54,7 @@ cd tools && npm i && node check.mjs
 cd tools && node sql-test.mjs
 ```
 - Runs every `supabase/schema*.sql` twice on PGlite (files must be re-runnable) and checks friends, gifts, room numbers, RLS and that anonymous visitors are locked out. Add checks for every new function.
-- For behaviour across two users, run `node mock-supabase.mjs` (port 8790; `FF_SQL_MAX=10` stops after schema10.sql to act as a server without the newer files), serve a copy of the site whose `config.js` points at `http://localhost:8790`, and open it on `http://localhost:…` and `http://127.0.0.1:…` (two origins = two users). The mock has no realtime: reload a tab to see the other user's latest seat.
+- For behaviour across two users, run `node mock-supabase.mjs` (port 8790; `node mock-supabase.mjs 11 8791` or `FF_SQL_MAX=11 MOCK_PORT=8791` stops after schema11.sql to act as a server without the newer files), serve a copy of the site whose `config.js` points at `http://localhost:8790`, and open it on `http://localhost:…` and `http://127.0.0.1:…` (two origins = two users). The app asks for news by itself every 6 to 80 s. `node seattest.mjs 12b` (also `12` and `11`) starts its own stand-in and tests the seat of a locked phone, taken seats, a second screen and a lost connection; run it after every change to `Presence`.
 - After the PR is merged, the person must run the new schema file once in the Supabase SQL Editor. You can confirm it ran without writing anything: call the new function on the live project with only the publishable key; `permission denied` means it exists, `PGRST202` means it is missing (send the function's real parameters).
 
 ## 4. Rules to re-check by eye

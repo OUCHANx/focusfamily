@@ -9,7 +9,7 @@ A map for whoever changes the code. `node tools/docstest.mjs` checks that every 
 | `admin.html` | operator page: reports, voices, numbers without names, news, and what the database still needs. Every call sends the operator's password to a server function; without it nothing is returned |
 | `vendor/`, `assets/fonts/` | three.js, the database client and the letters, kept here so that nothing is loaded from another company |
 | `worker.js`, `version.json` | the offline worker and the number of the version. `sw.js` is the worker of the first versions and must stay byte for byte as it is (why: top of `worker.js`) |
-| `js/avatar.js`, `js/chibi.js` | options and skins of a character; the 3D character itself |
+| `js/avatar.js`, `js/chibi.js`, `js/people/` | options and skins of a character; the 3D character itself: `makeAvatar` for one, `Crowd` for everybody else; its body, poses, face, cloth and light (docs/character/people.md). Pictures of the closet: `assets/skins/`, `assets/wear/` |
 | `js/toon.js` | the light of every 3D scene: a short edge between light and shade, colours as they were picked. three.js is always loaded through it (`three()`) |
 | `js/world.js` | the one material of the town: palette, patterns, windows that light up, lamps that warm the walls; the halos and the beams of the lighthouse at night |
 | `js/ground.js` | the ground of the town in one sheet: lawn, square, roads, paths, computed from `assets/plaza.json` |

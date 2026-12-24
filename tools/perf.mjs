@@ -4,6 +4,7 @@
      node perf.mjs lost         the graphics context goes away while a scene is being built and comes back: the scene must stand afterwards
      node perf.mjs bright [scene,...] the light quality is as bright as the normal one
      node perf.mjs cost [scene] triangles and draw calls of a frame, shadow pass included, averaged over the frames of a scene left alone: rooms under 500,000 / 150, town under 300,000 / 150
+     node perf.mjs full         the library with 100 students
      node perf.mjs people       messages of other people: nothing for a sign of life, one picture for a change
      node perf.mjs quality      自動 / きれい / かるい, the old switch, the watchdog
      node perf.mjs pip          the small floating timer window runs by itself
@@ -157,6 +158,23 @@ if (on("cost")) for (const scene of arg && what === "cost" ? [arg] : ["town", "g
 	say(n > 3 && calls < 150 && tris < (town ? 300000 : 500000), scene + ": one frame, left alone", `${tris.toLocaleString("en-US")} triangles, ${calls} draw calls (average of ${n})`);
 	say(!p.errs.length, "no errors", p.errs.join(" | ").slice(0, 300)); await p.context().close();
 }
+if (on("full")) for (const seat of [false, true]) {
+	/* the big library with 100 students, from above and from my chair */
+	const p = await open({prefs: {map: "grand", seat: seat ? 9 : -1}, ctx: {viewport: {width: 1280, height: 800}, deviceScaleFactor: 1, isMobile: false, hasTouch: false}, init: () => {
+		const G = WebGL2RenderingContext.prototype; window.__c = [0, 0]; window.__ffTest = 1;
+		for (const [f, n, i] of [["drawElements", 1, 0], ["drawArrays", 2, 0], ["drawElementsInstanced", 1, 4], ["drawArraysInstanced", 2, 3]]) { const o = G[f]; G[f] = function (...a) { window.__c[0]++; if (a[0] === 4) window.__c[1] += (a[n] / 3) * (i ? a[i] : 1); return o.apply(this, a); }; }
+	}});
+	await drawn(p); await wait(1500); await closeAll(p); if (seat) await p.evaluate(() => window.__ff.Map3D.setEye(true)); else await p.evaluate(() => window.__ff.switchMap("grand"));
+	await wait(3000);
+	const send = () => p.evaluate(() => { const c = (window.__ch ||= new BroadcastChannel("focusfamily-grand-1")), T = ["数学", "英語", "国語", "理科"]; for (let i = 0; i < 100; i++) if (i !== 9) c.postMessage({id: "full" + i * 7919, name: "生徒" + i, color: ["#3b4a7a", "#4e97e0", "#e4584f", "#f0b255"][i % 4], seat: i, solo: false, phase: i % 9 ? "focus" : "break", task: T[i % 4], since: Date.now() - i * 6e4, cc: "JP", ts: Date.now()}); });
+	await send(); await wait(5000); await send(); await wait(2000);
+	const n = await p.evaluate(() => window.__ff.Map3D.seatInfo().occ.filter(Boolean).length), one = await p.evaluate(async () => { await new Promise(r => setTimeout(r, 400)); const a = [...window.__c, window.__ffDraw.n]; await new Promise(r => setTimeout(r, 9000)); return [window.__c, a, window.__ffDraw.n].flat(); }), f = one[5] - one[4], calls = Math.round((one[0] - one[2]) / f), tris = Math.round((one[1] - one[3]) / f);
+	await p.screenshot({path: path.join(SHOTS, "full" + (seat ? "-seat" : "") + ".png")});
+	const w = await p.evaluate(() => window.__ffChairs().people);
+	say(w && w.places > (seat ? 20 : 90) && w.places >= w.drawn - 1, "everybody sits in a place of their own", JSON.stringify(w));
+	say(n > 90 && calls < 200 && tris < 900000, `the library with ${n} students${seat ? ", from my chair" : ""}: one frame`, `${tris.toLocaleString("en-US")} triangles, ${calls} draw calls (average of ${f})`);
+	say(!p.errs.length, "no errors", p.errs.join(" | ").slice(0, 300)); await p.context().close();
+}
 if (on("people")) {
 	const p = await open({ctx: {reducedMotion: "reduce"}}); await drawn(p); await wait(1500); await closeAll(p);
 	const send = (n, o = {}) => p.evaluate(([n, o]) => { const c = (window.__ch ||= new BroadcastChannel("focusfamily-cafe-1")); for (let i = 0; i < n; i++) c.postMessage({id: "u" + (o.id || 1), name: "あおい", color: "#3b4a7a", seat: 7, solo: false, phase: "focus", task: "数学", since: 1, cc: "JP", ts: Date.now(), ...o}); }, [n, o]);
@@ -165,7 +183,7 @@ if (on("people")) {
 	c = await work(() => send(20)); say(!c.by.event && !c.muts, "20 signs of life: nothing drawn, nothing written", JSON.stringify(c));
 	c = await work(async () => { for (let k = 0; k < 10; k++) { await send(1, {phase: k % 2 ? "focus" : "break"}); await wait(100); } await send(1, {phase: "break"}); }); say(c.by.event >= 1 && c.by.event <= 3, "10 changes in a second: at most once a second", JSON.stringify(c));
 	say(await p.evaluate(() => window.__ff.Map3D.seatInfo().occ.some(o => o?.id === "u1" && o.phase === "break")), "the last state is shown");
-	c = await work(() => p.evaluate(() => { document.getElementById("drawer").hidden = false; })); say(await p.evaluate(() => document.querySelectorAll("#people button").length > 0 && document.querySelectorAll("#grids button").length > 0), "the lists in the drawer are filled when it opens");
+	c = await work(() => p.evaluate(() => { document.getElementById("drawer").hidden = document.getElementById("places").hidden = false; })); say(await p.evaluate(() => document.querySelectorAll("#people button").length > 0 && document.querySelectorAll("#grids button").length > 0), "the lists in the drawer are filled when it opens");
 	say(!p.errs.length, "no errors", p.errs.join(" | ").slice(0, 300)); await p.context().close();
 }
 if (on("quality")) {

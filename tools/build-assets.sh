@@ -1,13 +1,13 @@
 #!/bin/sh
 # Rebuilds the 3D files of the app: Blender script -> tools/build/<name>.glb (plain, for Blender) -> tools/pack-glb.mjs -> assets/ (small, for the app).
 #   tools/build-assets.sh                     everything (about 8 minutes)
-#   tools/build-assets.sh props kit           only these: houses chibi plaza library kaykit props kit town chars
+#   tools/build-assets.sh props kit           only these: houses chibi plaza home library kaykit props kit town
 #   PICTURES=1 tools/build-assets.sh plaza    also a preview picture per script in tools/shots/build/ (Cycles, no graphics card needed)
 #   PACK_ONLY=1 tools/build-assets.sh         no Blender: pack what is in tools/build and tools/models again
 # kaykit has no script source in this repository; its plain file is kept in tools/models/ and gets its soft shade here (KAYKIT=<folder with the KayKit packs> rebuilds it).
 set -e
 cd "$(dirname "$0")/.."
-ALL="houses chibi plaza home library kaykit props kit town chars"
+ALL="houses chibi plaza home library kaykit props kit town"
 N=${*:-$ALL}; B=tools/build; R="sh tools/blender/run.sh"; D=tools/blender
 mkdir -p $B
 has() { case " $N " in *" $1 "*) return 0;; esac; return 1; }
@@ -25,15 +25,19 @@ if [ -z "$PACK_ONLY" ]; then
       if [ -f $D/town/houses/$h.py ]; then run $h $D/town/houses/$h.py; else echo "no script yet: $h"; fi
     done
   fi
-  has chibi && run chibi $D/chibi.py $B/chibi.glb
+  if has chibi; then
+    # the people: one script for each part in tools/blender/people/parts/
+    t=$(date +%s); if sh $D/people/build.sh all > $B/people.log 2>&1; then echo "built the people in $(($(date +%s) - t)) s"; else echo "FAILED people:"; tail -20 $B/people.log; exit 1; fi
+  fi
   has plaza && run plaza $D/town/houses/plaza.py && cp $D/town/out/plaza.json assets/plaza.json
   has home && run home $D/town/houses/home.py
   has library && run library $D/library.py $B/library.glb
   has props && run props $D/props.py $B/props.glb
   { has kit || has town; } && run kit $D/town.py $B/kit.glb $B/town.glb
-  has chars && run chars $D/chars.py $B/chars.glb
   if has kaykit && [ -n "$KAYKIT" ]; then run kaykit $D/kaykit.py "$KAYKIT" tools/models/kaykit.glb; fi
   has kaykit && $R $D/shade.py tools/models/kaykit.glb $B/kaykit.glb .5 > $B/kaykit.log 2>&1 && echo "shaded kaykit"
 fi
-node tools/pack-glb.mjs $N
+# the people are two files: what everybody in the rooms wears, and the rest
+P=$N; has chibi && P="$N wardrobe"
+node tools/pack-glb.mjs $P
 node tools/budget.mjs files

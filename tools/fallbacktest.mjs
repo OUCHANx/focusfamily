@@ -8,19 +8,21 @@ const HERE = path.dirname(fileURLToPath(import.meta.url)), OUT = path.join(HERE,
 fs.mkdirSync(OUT, {recursive: true});
 /* name: [files that fail, files that must be asked for, files that must not be asked for before a room opens] */
 const CASES = {
-	"nothing-fails": [[], ["chibi.glb", "plaza.glb", "houses.glb", "library.glb"], ["chars.glb", "town.glb"]],
-	"new-town-and-people-fail": [["plaza.glb", "chibi.glb"], ["town.glb", "chars.glb"], []],
-	"library-fails": [["library.glb"], ["town.glb"], ["chars.glb"]],
-	"rooms-fail": [["props.glb", "kaykit.glb", "kit.glb"], [], ["chars.glb", "town.glb"]],
-	"everything-fails": [["plaza.glb", "chibi.glb", "library.glb", "houses.glb", "props.glb", "kaykit.glb", "kit.glb", "town.glb", "chars.glb"], [], []]
+	"nothing-fails": [[], ["chibi.glb", "plaza.glb", "houses.glb", "library.glb"], ["wardrobe.glb", "town.glb"]],
+	"new-town-and-people-fail": [["plaza.glb", "chibi.glb"], ["town.glb"], ["wardrobe.glb"]],
+	"library-fails": [["library.glb"], ["town.glb"], ["wardrobe.glb"]],
+	"rooms-fail": [["props.glb", "kaykit.glb", "kit.glb"], [], ["wardrobe.glb", "town.glb"]],
+	"everything-fails": [["plaza.glb", "chibi.glb", "library.glb", "houses.glb", "props.glb", "kaykit.glb", "kit.glb", "town.glb"], [], []],
+	/* I wear something from the wardrobe and it does not come: then something else stands in */
+	"wardrobe-fails": [["wardrobe.glb"], ["wardrobe.glb"], ["town.glb"], {hair: 6, hc: 0, skin: 0, hat: "beret", glasses: "round"}]
 };
 const b = await T.launch(), {default: sharp} = await import("sharp");
 let bad = 0;
-for (const [name, [fail, must, never]] of Object.entries(CASES)) {
+for (const [name, [fail, must, never, look]] of Object.entries(CASES)) {
 	const asked = [], srv = await T.serve(path.resolve(HERE, ".."), {block: u => { const f = u.split("/").pop(); if (f.endsWith(".glb")) asked.push(f); return fail.includes(f); }});
 	const ctx = await b.newContext({viewport: {width: 1000, height: 700}, locale: "ja-JP", timezoneId: "Asia/Tokyo", serviceWorkers: "block", bypassCSP: true /* serve() writes into the page */}), problems = [];
 	await T.cacheNet(ctx);
-	await ctx.addInitScript(T.freezeInit, {scene: "town", look: {hair: 0, hc: 0, skin: 0}, sessions: true, at: 12});
+	await ctx.addInitScript(T.freezeInit, {scene: "town", look: look || {hair: 0, hc: 0, skin: 0}, sessions: true, at: 12});
 	const p = await ctx.newPage(); p.on("pageerror", e => problems.push("error: " + e.message));
 	await p.goto(`http://127.0.0.1:${srv.address().port}/index.html#room`);
 	const ready = () => p.waitForFunction(() => window.__app?.ready() && document.querySelector("#stage canvas"), null, {timeout: 90000}).catch(() => problems.push("the scene never came"));

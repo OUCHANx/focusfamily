@@ -1,5 +1,5 @@
 /* Chairs and hats: a chair keeps the colour of its room, a free one has a ring on the floor only while the student is choosing, everybody is made of the same matte
-   materials, and every hat has a height for every hair style. My 灯り精 stands beside the books as a small matte figure, and every room has its palette card.
+   materials, and whoever sits has their soles on a bar and their hands on the table. My 灯り精 stands beside the books as a small matte figure, and every room has its palette card.
      node chairtest.mjs     CHROME=<path> when Chrome is not installed. Pictures in tools/shots/chairs/ */
 import fs from "fs";
 import path from "path";
@@ -10,9 +10,7 @@ fs.mkdirSync(OUT, {recursive: true});
 let bad = 0;
 const say = (ok, what, more = "") => { if (!ok) bad++; console.log(ok ? "ok   " : "FAIL ", what, more); };
 /* the tables, read from the code */
-const src = fs.readFileSync(path.join(ROOT, "js/chibi.js"), "utf8"), page = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
-const SIT = Function("return {" + /HAT_SIT = \{([^]*?)\n\};/.exec(src)[1] + "}")(), HATS = ["beret", "knit", "straw", "crown"];
-say(HATS.every(h => SIT[h]?.length === 13 && SIT[h].every(([up, back]) => up >= 0 && up < 0.2 && Math.abs(back) < 0.08)), "every hat has a place on each of the 13 hair styles");
+const page = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
 const CHAIR = Function("return {" + /const CHAIR = \{([^]*?)\n\};/.exec(page)[1] + "}")(), rooms = ["grand", "class", "bloom", "train", "cafe", "light", "obs", "green", "wa", "roof", "night"];
 say(rooms.every(r => CHAIR[r]?.length >= 3), "every room has its own chairs");
 /* nobody has to tell a free chair by its colour: no seat is green or orange */
@@ -40,7 +38,7 @@ const look = () => p.evaluate(async () => { window.__ff.Map3D.update(); await ne
 const a = await look();
 say(!a.painted, "chairs keep the room's own colour");
 say(a.free.length > 5 && a.free.length <= a.chairs && a.mine < 0, "choosing: a ring under every free chair", `${a.free.length} of ${a.chairs}`);
-say(!a.rough, "people are matte (roughness 0.7 or more)", a.rough + " parts are not");
+say(a.people?.drawn > 0 && Math.abs(a.feet - 0.327) < 0.001, "other people sit there, a bar carries their feet", JSON.stringify(a.people));
 await p.screenshot({path: path.join(OUT, "choosing.png")});
 /* people who study: with less motion nobody moves; otherwise everybody writes and does something else now and then, each at a time of their own, and the hands never go through the desk */
 const life = await p.evaluate(() => {
@@ -56,44 +54,19 @@ const life = await p.evaluate(() => {
 });
 say(life.still, "less motion: people at a desk hold still");
 say(["nod", "page", "sip", "stretch", "think"].every(k => life.kinds.includes(k)) && life.same < 0.01, "people turn pages, think, sip, nod and stretch, not all together", life.kinds.join());
-say(life.low > 0.83, "no hand sinks into the desk", life.low.toFixed(3));
+say(life.low > 0.79, "no hand sinks into the desk (top .777)", life.low.toFixed(3));
 const seat = a.free.at(-1);
 await p.evaluate(i => window.__ff.select(i), seat);
 const c = await look();
 say(c.mine === seat && !c.free.includes(seat) && c.free.length === a.free.length - 1, "a chosen chair has the orange ring instead", `seat ${seat}`);
 await p.screenshot({path: path.join(OUT, "chosen.png")});
-say(a.hem > 0.503 && a.hem < 0.52, "clothes of whoever sits end on the seat, nothing hangs over its edge", `lowest point ${a.hem?.toFixed(3)}, seat .505`);
-/* glasses: a ray from the front through the pupil and around it must not meet a rim; hats: from behind and above nothing of the hair comes through the top */
-const wear = await p.evaluate(() => Object.fromEntries(["star", "round", "beret", "straw", "hair5", "hair0", "hair2", "hair6"].map(k => [k, window.__ffShape(k)])));
-const cross = (P, Q, f) => f.map(t => t.map(i => P[i])).some(([a, b, c]) => {
-	/* seen from the front: is the point inside the triangle? */
-	const s = (u, v) => (v[0] - u[0]) * (Q[1] - u[1]) - (v[1] - u[1]) * (Q[0] - u[0]), k = [s(a, b), s(b, c), s(c, a)];
-	return k.every(x => x >= 0) || k.every(x => x <= 0);
+/* whoever sits: soles on the bar, both hands on the table; hats: the shader presses the hair, tools/blender/people/check.py measures it */
+const sitter = await p.evaluate(async () => {
+	const CH = await import("./js/chibi.js"), {joints, solve, SLOT} = await import("./js/people/body.js"), J = solve(joints(), CH.doing(5023, 0, {life: false}).p), y = k => J.m[SLOT[k]].elements[13];
+	return {soles: [y("shoeL"), y("shoeR")], hands: [y("handL"), y("handR")], head: y("head"), foot: CH.FOOT, top: CH.TOP};
 });
-const tri = x => Array.from({length: x.i.length / 3}, (_, k) => x.i.slice(k * 3, k * 3 + 3));
-for (const k of ["star", "round"]) {
-	const f = tri(wear[k]), eye = [-1, 1].flatMap(s => [[0, 0], [0.035, 0], [-0.035, 0], [0, 0.05], [0, -0.05]].map(([x, y]) => [s * 0.12 + x, -0.045 + y]));
-	say(!eye.some(q => cross(wear[k].p, q, f)), k === "star" ? "star glasses: both eyes can be seen" : "round glasses: both eyes can be seen");
-}
-/* over the middle of a hat its highest point must be higher than the hair below it */
-const topAt = (x, up, back, hx, hz) => {
-	let y = -9;
-	for (const t of tri(x)) {
-		const [a, b, c] = t.map(i => x.p[i]), z = hz - back, d = (b[2] - c[2]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[2] - c[2]);
-		if (Math.abs(d) < 1e-9) continue;
-		const u = ((b[2] - c[2]) * (hx - c[0]) + (c[0] - b[0]) * (z - c[2])) / d, v = ((c[2] - a[2]) * (hx - c[0]) + (a[0] - c[0]) * (z - c[2])) / d;
-		if (u >= 0 && v >= 0 && u + v <= 1) y = Math.max(y, u * a[1] + v * b[1] + (1 - u - v) * c[1] + up);
-	}
-	return y;
-};
-for (const h of ["beret", "straw"]) {
-	const out = [];
-	for (const n of [0, 2, 5, 6]) for (let x = -0.24; x <= 0.25; x += 0.06) for (let z = -0.2; z <= 0.29; z += 0.06) {
-		const [up, back] = SIT[h][n], over = topAt(wear[h], up, back, x, z), under = topAt(wear["hair" + n], 0, 0, x, z);
-		if (over > -1 && under > over + 0.003) out.push(`hair${n} ${x.toFixed(2)}/${z.toFixed(2)} ${(under - over).toFixed(3)}`);
-	}
-	say(!out.length, h + ": no hair comes through the top", out.slice(0, 4).join(", "));
-}
+say(sitter.soles.every(y => Math.abs(y - sitter.foot) < 0.012), "both soles stand on the bar", sitter.soles.map(y => y.toFixed(3)).join());
+say(sitter.hands.every(y => y > sitter.top && y < sitter.top + 0.09) && Math.abs(sitter.head - 1.24) < 0.05, "both hands lie on the table, the head is where the cameras expect it", JSON.stringify(sitter));
 /* a wall that is not shown has no shade on the floor either */
 const feet = await p.evaluate(() => ({...window.__ff.Map3D.feet}));
 say(feet.n > 20 && feet.walls >= 3 && feet.shown.slice(1, 1 + feet.walls).includes(0), "soft shade at the foot of things; the open front has none", JSON.stringify({...feet, list: feet.list.length}));

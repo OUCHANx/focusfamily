@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-TrD9zy1eFI+bf9OcQspnxNxRVI7FsF0xhZQPmn9S9TI=' 'sha256-Q0knVx2P62vUSzeYsPSMDUekPbuOBteo+P19phf3Lrg=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-vX4OA8YtXSsGPLF1EV1wmCC7Om9/zGPznAfvAuHUiww='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-TrD9zy1eFI+bf9OcQspnxNxRVI7FsF0xhZQPmn9S9TI=' 'sha256-a29sVg/dDhATtHmkDqVO3Y5AQ/tzq1QUO2Y2Fw+x1NM=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-Ct4QEqWEURhOR6ehLj/tIaOjUKdszpZ2VBHyqPyynxY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -299,12 +299,12 @@ try {
 	"imports": {
 		"three": "./vendor/three-0.170.0/three.module.min.js",
 		"three/addons/": "./vendor/three-0.170.0/addons/",
-		"./js/avatar.js": "./js/avatar.js?v=de9e09",
-		"./js/chibi.js": "./js/chibi.js?v=c7e497",
+		"./js/avatar.js": "./js/avatar.js?v=b6695b",
+		"./js/chibi.js": "./js/chibi.js?v=b0067c",
 		"./js/colours.js": "./js/colours.js?v=e73ad9",
 		"./js/day.js": "./js/day.js?v=e5d63f",
-		"./js/faces.js": "./js/faces.js?v=9baf73",
-		"./js/folk.js": "./js/folk.js?v=0b7226",
+		"./js/faces.js": "./js/faces.js?v=14549a",
+		"./js/folk.js": "./js/folk.js?v=1bd5c4",
 		"./js/fx.js": "./js/fx.js?v=416501",
 		"./js/ground.js": "./js/ground.js?v=1b009d",
 		"./js/icons.js": "./js/icons.js?v=870a32",
@@ -315,6 +315,12 @@ try {
 		"./js/nature.js": "./js/nature.js?v=b66d8a",
 		"./js/paint.js": "./js/paint.js?v=6ed8c3",
 		"./js/parts.js": "./js/parts.js?v=edb545",
+		"./js/people/body.js": "./js/people/body.js?v=2555da",
+		"./js/people/desk.js": "./js/people/desk.js?v=f38a8a",
+		"./js/people/face.js": "./js/people/face.js?v=9a10e2",
+		"./js/people/look.js": "./js/people/look.js?v=8b02bb",
+		"./js/people/plain.js": "./js/people/plain.js?v=d87843",
+		"./js/people/poses.js": "./js/people/poses.js?v=134857",
 		"./js/plan.js": "./js/plan.js?v=d12f09",
 		"./js/qr.js": "./js/qr.js?v=699684",
 		"./js/quests.js": "./js/quests.js?v=9c95e0",
@@ -332,7 +338,7 @@ try {
 <link rel="modulepreload" href="vendor/three-0.170.0/three.module.min.js">
 <link rel="modulepreload" href="vendor/three-0.170.0/addons/loaders/GLTFLoader.js">
 <link rel="modulepreload" href="vendor/three-0.170.0/addons/libs/meshopt_decoder.module.js">
-<link rel="modulepreload" href="js/chibi.js?v=c7e497"><link rel="preload" as="fetch" crossorigin href="assets/chibi.glb?v=59eee3">
+<link rel="modulepreload" href="js/chibi.js?v=b0067c"><link rel="preload" as="fetch" crossorigin href="assets/chibi.glb?v=1eb332">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="assets/icon-180.png"><meta name="theme-color" content="#e6f0ff"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Focusfamily">
 <link rel="icon" type="image/png" sizes="48x48" href="assets/icon-48.png">
 <style>
@@ -2289,6 +2295,46 @@ dialog.cc canvas.ccp3,dialog.cc #ccPrev{
 	border-radius:var(--r-l);
 	background:var(--figure)
 }
+.ccstart{
+	display:grid;
+	grid-template-columns:repeat(4,1fr);
+	gap:var(--space-2);
+	margin-bottom:var(--space-3)
+}
+.ccstart:empty{
+	display:none
+}
+.ccstart button{
+	padding:0;
+	aspect-ratio:4/5;
+	border:2px solid var(--line);
+	border-radius:var(--r-m);
+	background:var(--card2);
+	overflow:hidden
+}
+.ccstart button[aria-pressed="true"]{
+	border-color:var(--lamp);
+	box-shadow:0 0 0 2px var(--lamp)
+}
+.ccstart img{
+	width:100%;
+	height:100%;
+	object-fit:contain;
+	display:block
+}
+/* phones: one row that moves sideways, so the question below stays in sight */
+@media (max-width:560px){
+	.ccstart{
+		grid-template-columns:none;
+		grid-auto-flow:column;
+		grid-auto-columns:76px;
+		overflow-x:auto;
+		overscroll-behavior-x:contain;
+		padding:2px;
+		margin-inline:-2px;
+		scrollbar-width:none
+	}
+}
 .stage canvas.retro{
 	image-rendering:pixelated;
 	image-rendering:crisp-edges
@@ -3787,6 +3833,7 @@ p,li,small,h2,h3,h4,.note,b,span{
 	box-shadow:0 0 0 1.5px var(--edge);
 	margin-inline-start:2px
 }
+/* things to wear: one picture strip for each slot, every thing shows its own part (tools/skinshots.mjs) */
 @keyframes rwpop{
 	from{
 		transform:translate(-50%,-50%) scale(.9)
@@ -8069,6 +8116,18 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 }
 .wd-p[data-tone=lilac]{
 	background:var(--tile-lilac)
+}
+/* the same thing on somebody else, until the own picture is ready: one cell (7 to 9) of a strip */
+.wd-p i.wd-s{
+	height:100%;
+	aspect-ratio:7/9;
+	background-size:auto 100%;
+	background-repeat:no-repeat
+}
+.wd-p img.wd-s{
+	height:100%;
+	aspect-ratio:4/5;
+	object-fit:contain
 }
 .wd-p .fp{
 	display:grid;
@@ -13350,6 +13409,7 @@ body.fv .stage .sessbar #b-sess{
  <div class="stg" id="ccStage"><div class="stg-t" id="ccTurn" tabindex="0" role="img" aria-label="あなたのキャラクター。左右のキーでまわせます"><canvas id="ccPrev" width="400" height="480"></canvas></div><button type="button" class="stg-b bl" id="ccUndo" disabled><span data-ic="undo"></span><span data-i="ccUndo">もどす</span></button><button type="button" class="stg-b br" id="ccLuck"><span data-ic="dice"></span><span data-i="ccLuck">おまかせ</span></button></div>
  <div class="wd"><div class="wd-cats" id="ccTabs" role="tablist" aria-label="キャラクターの設定"></div><div class="wd-body">
   <div class="ccpane" data-pane="name">
+   <div class="ccstart" id="ccStart" role="group" aria-label="はじめのすがた"></div>
    <label class="f" for="ccName"><b data-i="ccName">名前</b></label><input type="text" id="ccName" maxlength="12" autocomplete="off" enterkeyhint="go">
    <p class="f" id="ccGoalT"><b data-i="ccGoal">いちばんの目標</b></p><div class="wd-wrap" id="ccGoal" role="group" aria-labelledby="ccGoalT"></div></div>
   <div class="ccpane" data-pane="face" hidden>
@@ -13719,7 +13779,7 @@ import {burst, pieces} from "./js/fx.js";
 import {tomoruSVG} from "./js/tomoru.js";
 import {sceneSVG} from "./js/scene.js";
 import * as UI from "./js/parts.js";
-import {studio, faceSVG, lookOf, lightUp} from "./js/faces.js";
+import {studio, faceSVG, lightUp} from "./js/faces.js";
 import {GROUPS as STAMP_GROUPS, stampPic} from "./js/stamps.js";
 import {colourName, SKIN_NAMES} from "./js/colours.js";
 import * as LOG from "./js/log.js";
@@ -14273,7 +14333,7 @@ const I18N = {
 		coachDone: "はじめての集中です。",
 		ccBottom: "ボトムス",
 		ccShoes: "靴",
-		eyesN: "まんまる|やさしい|ちいさめ|まつげ",
+		eyesN: "まるい|たれ目|すっきり|ぱっちり|ねこ目|ねむたげ",
 		mapBloom: "カフェ・ブルーム",
 		mapBloomSub: "24席・花とネオンのおしゃれカフェ",
 		zBlBar: "窓際バー",
@@ -14897,7 +14957,7 @@ const I18N = {
 		coachDone: "Your first focus has started!",
 		ccBottom: "Bottoms",
 		ccShoes: "Shoes",
-		eyesN: "Round|Gentle|Small|Lashes",
+		eyesN: "Round|Droopy|Clear|Wide|Cat|Sleepy",
 		mapBloom: "Cafe Bloom",
 		mapBloomSub: "24 seats · flowers and neon",
 		zBlBar: "Window bar",
@@ -15289,12 +15349,12 @@ const esc = s =>
 	);
 /* the app's own files with a fingerprint of their content, written by tools/fmt.mjs (tools/files.mjs): a changed file gets a new address, an unchanged one is never loaded twice */
 const FILES = {
-	"js/avatar.js": "de9e09",
-	"js/chibi.js": "c7e497",
+	"js/avatar.js": "b6695b",
+	"js/chibi.js": "b0067c",
 	"js/colours.js": "e73ad9",
 	"js/day.js": "e5d63f",
-	"js/faces.js": "9baf73",
-	"js/folk.js": "0b7226",
+	"js/faces.js": "14549a",
+	"js/folk.js": "1bd5c4",
 	"js/fx.js": "416501",
 	"js/ground.js": "1b009d",
 	"js/icons.js": "870a32",
@@ -15305,6 +15365,12 @@ const FILES = {
 	"js/nature.js": "b66d8a",
 	"js/paint.js": "6ed8c3",
 	"js/parts.js": "edb545",
+	"js/people/body.js": "2555da",
+	"js/people/desk.js": "f38a8a",
+	"js/people/face.js": "9a10e2",
+	"js/people/look.js": "8b02bb",
+	"js/people/plain.js": "d87843",
+	"js/people/poses.js": "134857",
 	"js/plan.js": "d12f09",
 	"js/qr.js": "699684",
 	"js/quests.js": "9c95e0",
@@ -15317,8 +15383,7 @@ const FILES = {
 	"js/week.js": "e1b863",
 	"js/world.js": "aba7b2",
 	"assets/bld/library.glb": "624070",
-	"assets/chars.glb": "b99fb7",
-	"assets/chibi.glb": "59eee3",
+	"assets/chibi.glb": "1eb332",
 	"assets/home.glb": "4c821c",
 	"assets/houses.glb": "950de9",
 	"assets/items/armchair.png": "8ddd6e",
@@ -15362,20 +15427,44 @@ const FILES = {
 	"assets/plaza.glb": "129452",
 	"assets/plaza.json": "a20655",
 	"assets/props.glb": "ed5d71",
-	"assets/skins/bookworm.png": "a5feca",
-	"assets/skins/campus.png": "ecb34a",
-	"assets/skins/forest.png": "22835c",
-	"assets/skins/kitty.png": "9217d3",
-	"assets/skins/moonlight.png": "cdebb8",
-	"assets/skins/none.png": "9e6849",
-	"assets/skins/orbit.png": "1368e7",
-	"assets/skins/rainy.png": "1fee20",
-	"assets/skins/sleepy.png": "aff118",
-	"assets/skins/spell.png": "7d705f",
-	"assets/skins/studio.png": "24f3f0",
+	"assets/skins/bookworm.webp": "e3efe4",
+	"assets/skins/campus.webp": "ae43b6",
+	"assets/skins/forest.webp": "36eb73",
+	"assets/skins/kitty.webp": "70638b",
+	"assets/skins/moonlight.webp": "14abd0",
+	"assets/skins/none.webp": "b9fdcd",
+	"assets/skins/orbit.webp": "a48e3d",
+	"assets/skins/rainy.webp": "4a3beb",
+	"assets/skins/sleepy.webp": "7feb2c",
+	"assets/skins/spell.webp": "d405b4",
+	"assets/skins/start_1.webp": "a8cf37",
+	"assets/skins/start_2.webp": "358f3e",
+	"assets/skins/start_3.webp": "cc75af",
+	"assets/skins/start_4.webp": "8a5fbd",
+	"assets/skins/start_5.webp": "630a9d",
+	"assets/skins/start_6.webp": "0ff3f0",
+	"assets/skins/start_7.webp": "c6d043",
+	"assets/skins/start_8.webp": "cdb798",
+	"assets/skins/studio.webp": "63eae6",
+	"assets/skins/uni_blazer.webp": "7112a3",
+	"assets/skins/uni_gakuran.webp": "aee9f1",
+	"assets/skins/uni_sailor.webp": "94db65",
+	"assets/skins/uni_tie.webp": "d7c4d9",
 	"assets/town.glb": "dc8f96",
 	"assets/ui/look-clear.webp": "afec06",
 	"assets/ui/look-retro.webp": "095c1c",
+	"assets/wardrobe.glb": "766d3e",
+	"assets/wear/back.webp": "8e5ca9",
+	"assets/wear/bottom.webp": "a8f1d5",
+	"assets/wear/eyewear.webp": "aedb58",
+	"assets/wear/faceAccessory.webp": "50ffe9",
+	"assets/wear/fullBody.webp": "89457e",
+	"assets/wear/hair.webp": "9a2c79",
+	"assets/wear/handheld.webp": "13e163",
+	"assets/wear/headwear.webp": "e3f6fc",
+	"assets/wear/neck.webp": "81940f",
+	"assets/wear/shoes.webp": "4f9132",
+	"assets/wear/top.webp": "1dfedc",
 	"places/bloom.webp": "e2ef1e",
 	"places/cafe.webp": "4fc230",
 	"places/class.webp": "6f6177",
@@ -15841,32 +15930,8 @@ function migrate(D) {
 	if ((D.prefs.v | 0) < MIGRATIONS.length) migrate(D);
 	for (const k in was) if (JSON.stringify(D[k]) !== was[k]) store.set(k, D[k]);
 }
-const AV_SKIN = [
-		"#f3c9a6",
-		"#e8b48c",
-		"#d79f74",
-		"#b4785a",
-		"#f6d2b2",
-		"#fbe4d2",
-		"#c68a62",
-		"#9a6446",
-		"#7a4c36",
-		"#5c3a2a"
-	],
-	AV_HC = [
-		"#2a1d17",
-		"#3b2a20",
-		"#1d1d22",
-		"#5a3a28",
-		"#6b4a2e",
-		"#c9a25a",
-		"#8a4a2a",
-		"#1a1a2a",
-		"#e8e0d4",
-		"#e39ab4",
-		"#5b86c9",
-		"#6f9a5e"
-	];
+const AV_SKIN = AVM.SKINS,
+	AV_HC = AVM.HAIR_COLS;
 /* palette index or a freely picked "#rrggbb"; the creator lists skin light to dark (indices stay stable for saved avatars) */
 const SKC = v => (typeof v === "string" ? v : AV_SKIN[v | 0] || AV_SKIN[0]),
 	HCC = v => (typeof v === "string" ? v : AV_HC[v | 0] || AV_HC[0]),
@@ -15878,8 +15943,10 @@ const AV = () =>
 		P.avatar ? AVM.legacy(AVM.normalize(P.avatar, P.color)) : {}
 	);
 const AVX = () => AVM.normalize(P.avatar, P.color);
-const CLOTH_DEF = "#3b4a7a";
-const COLORS = ["#c0504d", "#3f7cac", "#5f9e6e", "#d9b46a", "#8a6bb8", "#d98a4e", "#e8e1d4", "#3a9e98"];
+/* the whole person as js/chibi.js (CH) wants it: face, hair, clothes, things */
+const myLook = CH => AVM.lookOf(CH, AVX());
+const CLOTH_DEF = "#3b4678";
+const COLORS = ["#e4584f", "#4f96e0", "#5fae7c", "#f0b45c", "#a08be0", "#ff9f6a", "#f3e3c4", "#3fb0a4"];
 /* what the colours are called for somebody who does not see them */
 const COLOR_NAMES = ["赤", "青", "緑", "からし色", "紫", "だいだい", "生成り", "青緑"];
 const CATS = {
@@ -22820,32 +22887,24 @@ document.addEventListener(
 /* the small pictures of people (js/faces.js). On a visit that has shown no 3D picture yet, and on a phone that saves its strength, the drawn face stays: nothing is loaded for a list of friends */
 const Faces = studio({
 	three: () => three(),
-	parts: () => peopleParts(),
+	parts: all => peopleParts(all),
 	off: () => !!No3D.why || Quality.low() || !(Faces.now || seen3D.size || $("shop").open || $("cc").open)
 });
-/* somebody else: the server tells the colour of the clothes, everything more comes from the user name, the same every time */
-const faceOf = (who, color) => {
-	const l = lookOf(hash(String(who || "?")), /^#[\da-f]{6}$/i.test(color || "") ? color : "");
-	return Faces.pic(
-		[l.hair, l.skin, l.hairC, l.cloth].join(),
-		() => ({av: {hair: l.hair, eyes: 0}, opts: {cloth: l.cloth, hairCol: l.hairC, skinCol: l.skin}}),
-		faceSVG(l)
-	);
-};
-/* what somebody with these saved choices (js/avatar.js) looks like: a = AVX() is the student; w: 3D parts that are worn on top */
-const lookJob = (a, w, view) => {
-	const v = {hair: 0, hc: 0, skin: 0, eyes: 0, ...AVM.legacy(a)};
+/* what somebody with these choices (js/avatar.js) looks like, for Faces.pic: a = AVX() is the student */
+const lookJob = (a, view = "bust") => {
+	const v = AVM.legacy(a);
 	return [
-		(view || "bust") + JSON.stringify([a, Object.keys(w || {})]),
-		() => ({
-			av: v,
-			view,
-			opts: {wear: w || {}, hairCol: HCC(v.hc), skinCol: SKC(v.skin), outfit: AVM.outfitOf(a)}
-		}),
+		view + JSON.stringify(a),
+		() => ({view, look: CH => AVM.lookOf(CH, a)}),
 		faceSVG({hair: v.hair, skin: SKC(v.skin), hairC: HCC(v.hc), cloth: AVM.outfitOf(a).cloth})
 	];
 };
-const myFace = () => Faces.pic(...lookJob(AVX(), Map3D.wear));
+/* somebody else: the server tells the colour of the clothes, everything more comes from the user name, by the same rule as for the people in the rooms */
+const faceOf = (who, color) =>
+	Faces.pic(
+		...lookJob(AVM.crowdOne(hash(String(who || "?")), /^#[\da-f]{6}$/i.test(color || "") ? color : ""))
+	);
+const myFace = () => Faces.pic(...lookJob(AVX()));
 const frHead = (k = "frTitle") => UI.sheetHead(t(k), "friends", {tag: "h3", scene: "friends"});
 const Friends = {
 	handle: store.get("handle", ""),
@@ -25725,9 +25784,17 @@ const wdDots = (list, cur, at) => {
 			.join("")
 	};
 };
-/* a look as a small picture; until it is ready the picture that stood there, or the icon */
-const wdPic = (a, view, icon, old) =>
-	Faces.pic(...lookJob(a, view === "full" ? Map3D.wear : {}, view).slice(0, 2), old || ic(icon));
+/* a look as a small picture; until it is ready, and where there is no 3D, what is given as old: the picture that stood there, the thing on somebody else, or the icon */
+const wdPic = (a, view, icon, old) => Faces.pic(...lookJob(a, view).slice(0, 2), old || ic(icon));
+/* a thing on somebody else (assets/wear: one strip for each kind, in the order of the catalogue; tools/skinshots.mjs) */
+const wearPic = (slot, id) => {
+	const all = AVM.CATALOG.filter(x => x.slot === slot),
+		i = all.findIndex(x => x.id === id);
+	return `<i class="wd-s" style="background-image:url(${asset(`assets/wear/${slot}.webp`)});background-position:${all.length > 1 ? (100 * i) / (all.length - 1) : 0}% 0"></i>`;
+};
+/* a whole set of clothes on somebody else */
+const setPic = k =>
+	`<img class="wd-s" src="${asset(`assets/skins/${k || "none"}.webp`)}" alt="" loading="lazy">`;
 /* the figure on a stage is turned by the finger, or with ← and → */
 const turnable = (el, get) => {
 	let x0 = null,
@@ -25754,8 +25821,8 @@ async function clPreview() {
 	const host = $("clPrevHost");
 	if (!host) return;
 	try {
-		const C = await peopleParts();
-		if (!C?.v2 || P.q === "low" || !$("shop").open) throw 0;
+		const C = await peopleParts(true);
+		if (!C?.v2 || !$("shop").open) throw 0;
 		const THREE = await three();
 		if (!clP3) {
 			const cv = document.createElement("canvas");
@@ -25775,17 +25842,10 @@ async function clPreview() {
 			clP3 = {r, sc, cam, cv, a: null, old: null, raf: 0, at: 0, skipped: 0};
 		}
 		host.replaceChildren(clP3.cv);
-		const av = AV();
 		freeAvatar(clP3.old);
 		clP3.old = clP3.a;
 		clP3.old?.root.removeFromParent();
-		clP3.a = C.CH.makeAvatar(C.v2, av, {
-			hq: true,
-			wear: Map3D.wear || {},
-			hairCol: HCC(av.hc),
-			skinCol: SKC(av.skin),
-			outfit: AVM.outfitOf(AVX())
-		});
+		clP3.a = C.CH.makeAvatar(C.v2, {}, {hq: true, look: myLook(C.CH)});
 		clP3.sc.add(clP3.a.root);
 		if (!clP3.raf) {
 			let lt = performance.now();
@@ -25819,12 +25879,7 @@ async function clPreview() {
 /* the small 3D stages of the creator and the closet: at most 30 pictures a second and 1.5 pixels per point; given back completely when their dialog closes */
 const previewRatio = () => Math.min(Quality.low() ? 1 : 1.5, devicePixelRatio || 1);
 const freeAvatar = a => {
-	if (!a) return;
-	a.root.removeFromParent();
-	a.root.traverse(o => {
-		if (o.isSprite) o.material.map?.dispose();
-		o.material?.dispose();
-	});
+	a?.dispose();
 };
 const freePreview = p => {
 	cancelAnimationFrame(p.raf);
@@ -25954,7 +26009,7 @@ function drawStore() {
 						: t(x.kind === "sess" ? "clNeedSess" : "clNeedDays", {n: x.need, h: x.have});
 			h =
 				wdItem(
-					wdPic(wearSet(""), view, icon, cell('data-skin=""')),
+					wdPic(wearSet(""), view, icon, cell('data-skin=""') || setPic("")),
 					t("clSkinNone"),
 					cur === "",
 					'data-skin=""'
@@ -25964,7 +26019,7 @@ function drawStore() {
 						const x = AVM.skinStatus(k, stt),
 							n = AVM.PRESETS[k].name;
 						return wdItem(
-							wdPic(wearSet(k), view, icon, cell(`data-skin="${k}"`)),
+							wdPic(wearSet(k), view, icon, cell(`data-skin="${k}"`) || setPic(k)),
 							n,
 							cur === k,
 							`data-skin="${k}"${x.open ? "" : ` data-try="1" aria-label="${esc(n + "。" + cond(x))}"`}`,
@@ -25986,7 +26041,12 @@ function drawStore() {
 						const s2 = itemState(it, stt),
 							on = curId === it.id;
 						return wdItem(
-							wdPic(on ? ax : AVM.equip(ax, clCat, it.id), view, icon, cell(`data-item="${clCat}:${it.id}"`)),
+							wdPic(
+								on ? ax : AVM.equip(ax, clCat, it.id),
+								view,
+								icon,
+								cell(`data-item="${clCat}:${it.id}"`) || wearPic(clCat, it.id)
+							),
 							it.name,
 							on,
 							`data-item="${clCat}:${it.id}"`,
@@ -26013,7 +26073,7 @@ function drawStore() {
 		o.innerHTML = `<div class="stg"><div class="stg-t" id="clPrevHost" tabindex="0" role="img" aria-label="${esc(t("stgA"))}"></div>${small("face", "clFace", 'data-cc="1"', "bl")}${small("undo", "clReset", 'data-reset="1"', "tl")}<div class="stg-r">${looks
 			.map(
 				(l, i) =>
-					`<button type="button" class="u-face" data-look="${i}" title="${esc(l.name)}" aria-label="${esc(t("clLookA", {n: l.name}))}">${Faces.pic(...lookJob(AVM.normalize(l.a), Map3D.wear))}</button>`
+					`<button type="button" class="u-face" data-look="${i}" title="${esc(l.name)}" aria-label="${esc(t("clLookA", {n: l.name}))}">${Faces.pic(...lookJob(AVM.normalize(l.a)))}</button>`
 			)
 			.join("")}${small("heart", "clSave", 'data-save="1"')}</div></div>
 			<div class="wd"><div class="wd-cats" role="tablist" aria-label="${esc(t("clKinds"))}">${cats.map(([k, n]) => `<button type="button" role="tab" data-cat="${k}" aria-selected="${clCat === k}">${ic(WD[k][1])}<span>${esc(n)}</span></button>`).join("")}</div><div class="wd-body" data-of="${clCat}">${dots}<div class="wd-grid">${h}</div></div></div>`;
@@ -27612,10 +27672,10 @@ const Travel = (() => {
 /* ---------- the 3D files ----------
    All assets/*.glb are packed (tools/pack-glb.mjs: positions, normals and indices in EXT_meshopt_compression, pictures in WebP) and are loaded in groups,
    each group in parallel and only when a scene needs it:
-     people  chibi.glb                              every scene, the creator, the closet
+     people  chibi.glb                              every scene; wardrobe.glb: the closet, and whoever wears or tries on something from it
      town    plaza.glb + plaza.json, houses.glb, bld/library.glb
      rooms   props.glb, kaykit.glb, kit.glb         rooms and My Home; fetched quietly once the town stands still
-   Fallbacks, fetched only when the new file fails: chars.glb (people v1), town.glb (the older village city()).
+   Fallbacks when a file fails: people of simple shapes built in code (js/people/plain.js), town.glb (the older village city()).
    A group that failed is asked for again the next time a scene is built. docs/design/3d-budget.md holds the size limits. */
 let glbP = null;
 const glbLoader = () =>
@@ -27670,11 +27730,13 @@ async function openGLB(url) {
 	if (!r.ok) throw Error(url + ": " + r.status);
 	const b = await r.arrayBuffer(),
 		v = new DataView(b),
-		n = 20 + v.getUint32(12, true);
+		open = part =>
+			new Response(new Blob([part]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+	/* people: names and all are in one piece */
+	if (v.getUint16(0) === 0x1f8b) return open(b);
+	const n = 20 + v.getUint32(12, true);
 	if (n + 8 > b.byteLength || v.getUint32(n + 4, true) !== 0x50495a47) return b;
-	const all = await new Response(
-			new Blob([new Uint8Array(b, n + 8)]).stream().pipeThrough(new DecompressionStream("gzip"))
-		).arrayBuffer(),
+	const all = await open(new Uint8Array(b, n + 8)),
 		o = new Uint8Array(n + 8 + all.byteLength),
 		w = new DataView(o.buffer);
 	o.set(new Uint8Array(b, 0, n));
@@ -27695,6 +27757,8 @@ async function loadGLB(file) {
 		g.scene.traverse(o => o.isMesh && clayGeo(o, BufferAttribute));
 		return g.scene;
 	}
+	/* people keep their small numbers: the materials of js/people/look.js read them as they are */
+	if (/^(chibi|wardrobe)\.glb$/.test(file)) return g.scene;
 	g.scene.traverse(o => {
 		if (o.isMesh) all.push(plainGeo(o.geometry));
 	});
@@ -27728,20 +27792,32 @@ const partGroup = load => {
 			}
 		));
 };
-/* people: {v2, CH} (tools/blender/chibi.py, js/chibi.js); the v1 shapes (tools/blender/chars.py) only when that file fails */
+/* people: {v2: the parts, CH: js/chibi.js}. Without the file simple shapes stand in, and the next scene asks for it again */
 const newPeople = partGroup(async () => {
-	const [CH, sc] = await Promise.all([import("./js/chibi.js"), loadGLB("chibi.glb")]),
-		v2 = CH.readParts(sc);
-	return v2 ? {v2, CH} : null;
-});
-const oldPeople = partGroup(async () => {
-	const out = {};
-	bakedParts(await loadGLB("chars.glb"), (name, geo) => (out[name] = geo));
-	return out;
+	const CH = await import("./js/chibi.js");
+	try {
+		const v2 = CH.readParts(await loadGLB("chibi.glb"));
+		if (v2) return {v2, CH};
+	} catch (e) {
+		console.warn("3d", e);
+		if (navigator.onLine) track1("asset_fail", {why: "3d"});
+	}
+	return {v2: await CH.plainParts(), CH, whole: false};
 });
 /* three.js with the light of this app (js/toon.js): a short edge between light and shade, colours as they were picked */
 const three = () => import("./js/toon.js").then(m => m.three());
-const peopleParts = async () => (await newPeople()) || (await oldPeople()) || {};
+/* everything else that can be worn: what nobody in the rooms has on by themselves */
+const wardrobe = partGroup(async () => {
+	const C = await newPeople();
+	if (!C || C.whole === false) return {whole: false};
+	return C.CH.readParts(await loadGLB("wardrobe.glb"), C.v2);
+});
+/* all: also what I do not wear (closet); look: what somebody tries on (creator) */
+const peopleParts = async (all, look) => {
+	const C = (await newPeople()) || {};
+	if (C.v2 && C.whole !== false && (all || C.CH.lacks(C.v2, (look || myLook)(C.CH)))) await wardrobe();
+	return C;
+};
 /* things in rooms and in My Home: desk props (tools/blender/props.py), KayKit furniture, roof / window / spire (tools/blender/town.py) */
 const kitParts = partGroup(async () => {
 	const out = {};
@@ -27873,8 +27949,6 @@ addEventListener("keydown", e => {
 		}
 	}
 });
-/* face number for a single avatar: your own face (with face options) has a one-row atlas, so only the expression counts */
-const faceVal = (A, st, ex) => (A.skin.userData.rows === 1 ? ex : st * 7 + ex);
 async function rebuild3D() {
 	Speaker.close();
 	buildReady = false;
@@ -29409,7 +29483,10 @@ async function buildScene() {
 			};
 			return m;
 		};
-	byHour(q => uLamp.value.set(0.5, 0.36, 0.26).multiplyScalar(q.lamp * q.stars));
+	byHour(q => {
+		uLamp.value.set(0.5, 0.36, 0.26).multiplyScalar(q.lamp * q.stars);
+		CG?.CH?.LAMP.value.copy(uLamp.value);
+	});
 	/* light on the ground: brightest and a little warmer in the middle, fading to nothing. spots: [x, z, width, depth, turn, strength, colour]; one draw call for all */
 	let poolTx = null;
 	const poolMat = (o = {}) => {
@@ -31322,115 +31399,6 @@ float way(vec2 p){return ${way.glsl};}
 	);
 	freeRing.renderOrder = 1;
 	freeRing.userData.noCast = 1;
-	/* chibi people: an oversized round head, simple oval eyes, a small nose, stubby arms with round hands, soft shading */
-	/* soft, matte 3D shading with a warm fill so faces never go dark (only for the older people; the new ones use the materials of js/chibi.js) */
-	const TM = (c, o = {}) => new THREE.MeshLambertMaterial({color: c, emissive: "#1e1820", ...o});
-	const HS = [1.2, 1.08, 1.12],
-		HK = g => g.scale(...HS);
-	const bodies = inst(
-		CG?.body ||
-			mergeGeometries([
-				new THREE.CapsuleGeometry(0.16, 0.18, 4, 14).scale(1, 1, 0.9).translate(0, 0.72, 0),
-				new THREE.CylinderGeometry(0.1, 0.15, 0.06, 14).translate(0, 0.9, 0)
-			]),
-		TM("#ffffff")
-	);
-	const heads = inst(HK(new THREE.SphereGeometry(0.27, 28, 20)), TM("#ffffff", {emissive: "#4a362c"}));
-	const HR = 0.285,
-		cap = () => new THREE.SphereGeometry(HR, 24, 14, 0, Math.PI * 2, 0, Math.PI * 0.56).rotateX(0.22);
-	const fringe = () =>
-		mergeGeometries(
-			[
-				[-0.13, 0.075, -0.19, 0.11],
-				[0, 0.1, -0.205, 0.12],
-				[0.13, 0.075, -0.19, 0.11],
-				[-0.21, -0.02, -0.12, 0.085],
-				[0.21, -0.02, -0.12, 0.085]
-			].map(([x, y, z, r]) => new THREE.SphereGeometry(r, 16, 10).scale(1.05, 0.8, 0.7).translate(x, y, z))
-		);
-	const halfCyl = (r0, r1, h, y, th) =>
-		new THREE.CylinderGeometry(r0, r1, h, 22, 1, true, -th / 2, th).translate(0, y, 0);
-	const HAIR = [
-		mergeGeometries([cap(), fringe()]),
-		mergeGeometries([cap(), fringe(), halfCyl(HR, HR + 0.01, 0.3, -0.08, Math.PI * 1.3)]),
-		mergeGeometries([cap(), fringe(), halfCyl(HR, HR - 0.03, 0.62, -0.24, Math.PI * 1.05)]),
-		mergeGeometries([cap(), fringe(), new THREE.SphereGeometry(0.11, 12, 10).translate(0, 0.3, 0.1)])
-	].map(HK);
-	for (let k = 4; k < 10; k++) HAIR.push(HAIR[k % 4]);
-	if (CG?.hair0) HAIR.splice(0, 4, CG.hair0, CG.hair1, CG.hair2, CG.hair3);
-	const hairs = HAIR.map(g => inst(g, TM("#ffffff", {side: THREE.DoubleSide, emissive: "#241a20"})));
-	/* closet: hats and glasses, drawn around the head centre */
-	const WEAR_GEO = {
-		beret: () =>
-			mergeGeometries([
-				new THREE.SphereGeometry(0.27, 22, 12)
-					.scale(1.18, 0.34, 1.14)
-					.rotateZ(0.14)
-					.translate(0.03, 0.34, 0.02),
-				new THREE.CylinderGeometry(0.018, 0.022, 0.05, 8).translate(0.04, 0.445, 0.02)
-			]),
-		knit: () =>
-			mergeGeometries([
-				new THREE.SphereGeometry(0.33, 22, 12, 0, Math.PI * 2, 0, Math.PI * 0.5)
-					.scale(1.16, 1.06, 1.14)
-					.translate(0, 0.08, 0.0),
-				new THREE.TorusGeometry(0.33, 0.04, 8, 24)
-					.rotateX(Math.PI / 2)
-					.scale(1.16, 1, 1.14)
-					.translate(0, 0.09, 0.0),
-				new THREE.SphereGeometry(0.075, 10, 8).translate(0, 0.47, 0.0)
-			]),
-		straw: () =>
-			mergeGeometries([
-				new THREE.CylinderGeometry(0.46, 0.47, 0.03, 28).translate(0, 0.3, 0),
-				new THREE.CylinderGeometry(0.25, 0.28, 0.16, 22).translate(0, 0.39, 0)
-			]),
-		crown: () =>
-			mergeGeometries([
-				new THREE.CylinderGeometry(0.19, 0.2, 0.1, 16, 1, true).translate(0, 0.42, 0),
-				...[0, 1, 2, 3, 4].map(k =>
-					new THREE.ConeGeometry(0.045, 0.1, 6).translate(
-						Math.sin((k / 5) * Math.PI * 2) * 0.19,
-						0.52,
-						Math.cos((k / 5) * Math.PI * 2) * 0.19
-					)
-				)
-			]),
-		round: () =>
-			mergeGeometries(
-				[-0.126, 0.126]
-					.map(x => new THREE.TorusGeometry(0.068, 0.011, 6, 18).translate(x, -0.027, -0.3))
-					.concat([new THREE.BoxGeometry(0.11, 0.012, 0.012).translate(0, -0.02, -0.305)])
-			),
-		star: () =>
-			mergeGeometries(
-				[-0.126, 0.126]
-					.map(x =>
-						new THREE.CylinderGeometry(0.08, 0.08, 0.012, 5).rotateX(Math.PI / 2).translate(x, -0.027, -0.3)
-					)
-					.concat([new THREE.BoxGeometry(0.11, 0.012, 0.012).translate(0, -0.02, -0.305)])
-			)
-	};
-	const WEAR_COL = {
-		beret: "#c8553d",
-		knit: "#4a7ac8",
-		straw: "#e8cf8a",
-		crown: "#f2c14e",
-		round: "#2a2a33",
-		star: "#ff8ad0"
-	};
-	const wearM = {};
-	for (const k in WEAR_GEO)
-		wearM[k] = inst(
-			WEAR_GEO[k](),
-			TM(
-				WEAR_COL[k],
-				k === "crown" ? {side: THREE.DoubleSide, emissive: "#5a4410"} : {side: THREE.DoubleSide}
-			)
-		);
-	const wear = Object.values(wearM);
-	Map3D.wear = wearM;
-	const wearOf = p => (p.kind === "me" ? [AV().hat || "", AV().glasses || ""] : ["", ""]);
 	/* 見本 people: the soft colours of a pastel drawing. Still skin, hair and clothes, only lighter than on somebody who is really here; the sign over them says the rest */
 	const PALE = new Map(),
 		pale = (c, k, to = "#f7e6d2") => {
@@ -31459,10 +31427,16 @@ vColor=vec4(color.rgb*(color.a<.1?instanceColor.xyz:color.a<.7?own:vec3(1.)),1.)
 		};
 		return m;
 	};
-	const books = inst(
-		CG?.books || new THREE.BoxGeometry(0.42, 0.03, 0.3),
-		bookMat(CG?.books?.attributes.color)
-	);
+	/* the open book: as large as two hands beside each other, its underside at 0 */
+	const openBook = (CG?.books || new THREE.BoxGeometry(0.42, 0.03, 0.3)).clone();
+	openBook.computeBoundingBox();
+	{
+		const {min, max} = openBook.boundingBox;
+		openBook
+			.translate(0, -min.y, 0)
+			.scale(0.31 / (max.x - min.x), 0.022 / (max.y - min.y), 0.2 / (max.z - min.z));
+	}
+	const books = inst(openBook, bookMat(CG?.books?.attributes.color));
 	const scr = document.createElement("canvas");
 	scr.width = 128;
 	scr.height = 80;
@@ -31500,10 +31474,8 @@ vColor=vec4(color.rgb*(color.a<.1?instanceColor.xyz:color.a<.7?own:vec3(1.)),1.)
 			]),
 		bookMat(CG?.stack?.attributes.color)
 	);
-	const SKIN = ["#f3c9a6", "#e8b48c", "#d79f74", "#b4785a", "#f6d2b2"],
-		CLOTH = ["#3b4a7a", "#7a2f3a", "#2f5a4a", "#e8e0d0", "#4a4a52", "#8a6a3a", "#5a3f7a", "#c8783a"],
-		CUPS = ["#f2e6cf", "#5a7ab0", "#c8553d", "#8fbf6a", "#ffd58e"],
-		BOOK = ["#7a2a2a", "#2b4a6b", "#2f5a3c", "#8a6a2a", "#5a2f5a"];
+	const CUPS = ["#f2e6cf", "#5a7ab0", "#c8553d", "#8fbf6a", "#ffd58e"],
+		BOOK = ["#e4584f", "#4f86d8", "#4fa57c", "#f0b03c", "#9a7fd6"];
 	const cards = inst(
 		new THREE.BoxGeometry(0.22, 0.16, 0.02),
 		new THREE.MeshBasicMaterial({color: "#b48cff"})
@@ -31605,7 +31577,7 @@ vColor=vec4(color.rgb*(color.a<.1?instanceColor.xyz:color.a<.7?own:vec3(1.)),1.)
 		if (n >= WAY.COLOUR_FROM) body.lerp(new THREE.Color(col), 0.62);
 		const shade = body.clone().lerp(new THREE.Color("#4a2b22"), 0.14),
 			air = body.clone().lerp(new THREE.Color("#d8f0ff"), 0.6);
-		a.push(part(CG?.v2?.tomoru || ball(0.2, 20), body));
+		a.push(part(ball(0.2, 20), body));
 		for (const x of [-1, 1])
 			a.push(part(ball(0.026, 8), "#f0907c", x * 0.118, -0.022, -0.162, 0, 0, 1, 0.7, 0.4));
 		a.push(
@@ -31731,7 +31703,9 @@ vColor=vec4(color.rgb*(color.a<.1?instanceColor.xyz:color.a<.7?own:vec3(1.)),1.)
 			M("#ffffff", {vertexColors: true, roughness: 0.85, emissive: "#ff9a3c", emissiveIntensity: 0.12})
 		),
 		sprEyes = new THREE.Mesh(
-			CG?.v2?.tomoru_eyes || new THREE.SphereGeometry(0.024, 8, 6).translate(0, 0.03, -0.2),
+			mergeGeometries(
+				[-0.07, 0.07].map(x => new THREE.SphereGeometry(0.024, 8, 6).translate(x, 0.03, -0.188))
+			),
 			M("#3a2418", {roughness: 0.35})
 		);
 	spr.add(sprBody, sprEyes);
@@ -31783,9 +31757,7 @@ vColor=vec4(color.rgb*(color.a<.1?instanceColor.xyz:color.a<.7?own:vec3(1.)),1.)
 			),
 		M(new THREE.Color(cLegs), {roughness: 0.75})
 	);
-	/* both arms, each in two halves with an elbow */
-	const arms = inst(CG?.arm || new THREE.CapsuleGeometry(0.055, 0.2, 4, 10), TM("#ffffff"), N * 4);
-	/* what the people have in their hands: a pencil (its point at 0), the page that is being turned (its fold at 0) and a cup */
+	/* what moves on the desks: the page that is being turned (its fold at 0) and a cup. The pencil belongs to the people (hold_pencil in assets/chibi.glb) */
 	const painted = (g, ...bands) => {
 			/* bands: [up to this height, colour] from the bottom */
 			const p = g.attributes.position,
@@ -31795,23 +31767,6 @@ vColor=vec4(color.rgb*(color.a<.1?instanceColor.xyz:color.a<.7?own:vec3(1.)),1.)
 			g.setAttribute("color", new THREE.BufferAttribute(c, 3));
 			return g;
 		},
-		pencils = inst(
-			painted(
-				mergeGeometries(
-					[
-						[0.001, 0.006, 0.012, 0],
-						[0.006, 0.013, 0.02, 0.012],
-						[0.013, 0.013, 0.125, 0.0321],
-						[0.0135, 0.0135, 0.02, 0.1572]
-					].map(([a, b, h, y]) => new THREE.CylinderGeometry(b, a, h, 6, 1).translate(0, y + h / 2, 0))
-				),
-				[0.0121, "#3a2a22"],
-				[0.03205, "#e8c79a"],
-				[0.1571, "#e0a03c"],
-				[1, "#e08a7a"]
-			),
-			M("#ffffff", {vertexColors: true, roughness: 0.7})
-		),
 		leaves = inst(
 			new THREE.PlaneGeometry(0.19, 0.27, 3, 1).rotateX(-Math.PI / 2).translate(0.095, 0, 0),
 			M("#f4e8cc", {side: THREE.DoubleSide, roughness: 0.95, card: 1})
@@ -31846,112 +31801,87 @@ vColor=vec4(color.rgb*(color.a<.1?instanceColor.xyz:color.a<.7?own:vec3(1.)),1.)
 			if (Math.abs(q.getY(i) - 0.068) < 0.0005 && Math.hypot(q.getX(i), q.getZ(i)) < 0.0365)
 				c.setXYZ(i, 0.16, 0.07, 0.03);
 	}
-	/* ears (Blender) and eyebrows (code), both around the head centre */
-	const ears = inst(
-		CG?.ears ? HK(CG.ears.clone()) : new THREE.BufferGeometry(),
-		TM("#ffffff", {emissive: "#4a362c"})
-	);
-	const brows = inst(
-		HK(
-			mergeGeometries(
-				[-1, 1].map(sx =>
-					new THREE.TorusGeometry(0.038, 0.0085, 6, 12, Math.PI * 0.62)
-						.rotateZ(Math.PI * 0.19)
-						.scale(1, 0.75, 1)
-						.translate(sx * 0.105, 0.048, -0.338)
-				)
-			)
-		),
-		new THREE.MeshBasicMaterial({color: "#ffffff"})
-	);
-	const handL = inst(
-			CG?.hand ? CG.hand.clone().rotateY(Math.PI) : new THREE.SphereGeometry(0.062, 12, 10),
-			TM("#ffffff", {emissive: "#4a362c"})
-		),
-		handR = inst(CG?.hand || new THREE.SphereGeometry(0.062, 12, 10), TM("#ffffff", {emissive: "#4a362c"}));
-	/* faces: two eyes (half closed while focusing) and rosy cheeks */
-	const whites = inst(
-		HK(new THREE.SphereGeometry(0.03, 12, 8).scale(1.25, 0.9, 0.8).translate(0, -0.075, -0.262)),
-		new THREE.MeshBasicMaterial({color: "#e9a48c"})
-	);
-	const eyes = inst(
-		HK(
-			mergeGeometries(
-				[-0.105, 0.105].map(x =>
-					new THREE.SphereGeometry(0.056, 16, 12).scale(0.78, 1.18, 0.4).translate(x, -0.025, -0.243)
-				)
-			)
-		),
-		new THREE.MeshBasicMaterial({color: "#2a1d17"})
-	);
-	const shine = inst(
-		HK(
-			mergeGeometries(
-				[-0.105, 0.105].flatMap(x => [
-					new THREE.SphereGeometry(0.017, 8, 6).translate(x + 0.016, 0.005, -0.262),
-					new THREE.SphereGeometry(0.008, 6, 4).translate(x - 0.012, -0.05, -0.258)
-				])
-			)
-		),
-		new THREE.MeshBasicMaterial({color: "#ffffff"})
-	);
-	const mouths = inst(
-		HK(new THREE.TorusGeometry(0.028, 0.008, 6, 14, Math.PI).rotateZ(Math.PI).translate(0, -0.13, -0.236)),
-		new THREE.MeshBasicMaterial({color: "#6a2a24"})
-	);
-	const cheeks = inst(
-		HK(
-			mergeGeometries(
-				[-0.17, 0.17].map(x =>
-					new THREE.SphereGeometry(0.042, 10, 8).scale(1, 0.6, 0.4).translate(x, -0.095, -0.198)
-				)
-			)
-		),
-		new THREE.MeshBasicMaterial({color: "#f4a4a0", transparent: true, opacity: 0.8})
-	);
-	/* v2 characters: Blender head with a texture face (no floating eye/mouth spheres), clump hair, shirt body */
+	/* the round ground of the town: a material that lets everything sink a little the further away it is; also for what is made later (the crowd) */
+	function bend(m) {
+		if (!BEND.uBend.value || !m || m.userData.bent || m.isShaderMaterial) return m;
+		m.userData.bent = 1;
+		const before = m.onBeforeCompile,
+			k0 = m.customProgramCacheKey();
+		m.customProgramCacheKey = () => k0 + "|bend";
+		m.onBeforeCompile = (sh, rr) => {
+			before.call(m, sh, rr);
+			Object.assign(sh.uniforms, BEND);
+			sh.vertexShader =
+				"uniform float uBend;uniform vec2 uBendC;\n" +
+				sh.vertexShader.replace(
+					"#include <project_vertex>",
+					`vec4 mvPosition=vec4(transformed,1.0);
+#ifdef USE_INSTANCING
+mvPosition=instanceMatrix*mvPosition;
+#endif
+vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPosition=viewMatrix*bw;gl_Position=projectionMatrix*mvPosition;`
+				);
+		};
+		m.needsUpdate = true;
+		return m;
+	}
+	/* the people (js/chibi.js): everybody but me in one crowd, me as a figure of my own */
 	const V2 = CG?.v2,
 		CH = CG?.CH;
 	Map3D.meTick = null;
 	let meSeat = null;
-	if (V2) {
-		const E = new THREE.BufferGeometry();
-		bodies.geometry = CH.onSeat(V2.body);
-		bodies.material = CH.clothMaterial({hq: HQ});
-		V2.head.setAttribute(
-			"aFace",
-			new THREE.InstancedBufferAttribute(new Float32Array(N), 1).setUsage(THREE.DynamicDrawUsage)
-		);
-		heads.geometry = V2.head;
-		heads.material = CH.faceMaterial({hq: HQ});
-		for (let k = 0; k < 10; k++) if (V2["hair" + k]) HAIR[k] = V2["hair" + k];
-		const wearV2 = new Set();
-		for (const k in wearM)
-			if (V2["wear_" + k]) {
-				wearM[k].geometry = V2["wear_" + k];
-				wearM[k].material = CH.wearMaterial(k, WEAR_COL[k], {hq: HQ});
-				wearV2.add(k);
+	const crowd = V2 && N && !MY ? new CH.Crowd(V2, {hq: HQ, most: N, fit: bend}) : null,
+		/* the feet stand on a bar between the front legs of the chair, as high as the soles (poses.js, FOOT) */
+		footBar = inst(
+			mergeGeometries([
+				new THREE.BoxGeometry(0.44, 0.028, 0.075).translate(0, (CH?.FOOT ?? 0.327) - 0.014, -0.285),
+				...[-0.2, 0.2].map(x =>
+					new THREE.BoxGeometry(0.03, 0.024, 0.1).translate(x, (CH?.FOOT ?? 0.327) - 0.016, -0.215)
+				)
+			]),
+			M(new THREE.Color(cLegs), {roughness: 0.75})
+		),
+		/* where the hips are, seen from the seat: so that book, hands and table meet in every room (the tables stand at different distances) */
+		hips = s => s.bz + 0.02 - (CH?.BOOK[1] ?? -0.565),
+		/* the chair stands under whoever sits on it */
+		chairZ = s => hips(s) + 0.03,
+		/* where somebody sits, for the crowd and for my own figure: o.position, o.matrix */
+		spot = (s, z, up) => {
+			o.position.set(s.x + z * Math.sin(s.ry), up, s.z + z * Math.cos(s.ry));
+			o.rotation.set(0, s.ry, 0);
+			o.scale.set(1, 1, 1);
+			o.updateMatrix();
+		},
+		/* the soft colours of the 見本 people */
+		paler = l => {
+			l.skin = "#" + pale(l.skin, 0.2, "#ffeedd").getHexString();
+			/* the hair keeps its hue and becomes a chalk colour: mixed with cream it was a dusty brown on everybody */
+			const h = {},
+				c = new THREE.Color(l.hair);
+			c.getHSL(h, THREE.SRGBColorSpace);
+			l.hair =
+				"#" +
+				c.setHSL(h.h, Math.min(0.5, h.s * 0.5 + 0.06), 0.5 + h.l * 0.42, THREE.SRGBColorSpace).getHexString();
+			for (const k of ["cloth", "bottomCol"]) l[k] = "#" + pale(l[k], 0.4).getHexString();
+		},
+		/* how everybody else looks: one of the looks of js/avatar.js by who they are, with the colour they chose; people of the 見本 kind are paler */
+		seatLooks = new Map(),
+		lookOfSeat = (p, h) => {
+			const key = p.id + p.kind + (p.color || "");
+			let L = seatLooks.get(key);
+			if (!L) {
+				const l = AVM.crowdLook(CH, h, {color: p.color});
+				if (p.kind === "sample") {
+					paler(l);
+				}
+				seatLooks.set(key, (L = crowd.look(l)));
 			}
-		hairs.forEach((m, k) => {
-			m.geometry = HAIR[k];
-			m.material = CH.hairMaterial({hq: HQ});
-			m.material.side = THREE.DoubleSide;
-		});
-		arms.geometry = V2.arm;
-		arms.material = CH.clothMaterial({hq: HQ});
-		for (const m of [handL, handR]) m.material = CH.handMaterial({hq: HQ});
-		handR.geometry = V2.hand;
-		handL.geometry = V2.hand.clone().rotateY(Math.PI);
-		for (const m of [ears, brows, whites, eyes, shine, mouths, cheeks]) {
-			m.geometry = E;
-			m.userData.off = 1;
-		}
-		/* hats from chibi.glb are made for the v2 head; only the drawn fallbacks need scaling */
-		for (const k in wearM) {
-			if (wearV2.has(k)) continue;
-			wearM[k].geometry.scale(...CH.wearScale());
-			if (k !== "round" && k !== "star") wearM[k].geometry.translate(0, 0.035, 0);
-		}
+			return L;
+		};
+	let pencil = null;
+	if (crowd) {
+		scene.add(crowd.group);
+		pencil = crowd.thing("hold_pencil", {col: "#f2b13c", acc: "#f08a8a"});
 	}
 	await slice();
 	/* everything that belongs to a person. Only people who are there are in the buffers: count = how many, userData.seat[k] = whose seat instance k is */
@@ -31959,50 +31889,23 @@ vColor=vec4(color.rgb*(color.a<.1?instanceColor.xyz:color.a<.7?own:vec3(1.)),1.)
 			chairSeat,
 			chairBack,
 			chairLegs,
+			footBar,
 			blobs,
 			freeRing,
-			bodies,
-			heads,
-			ears,
-			brows,
-			...hairs,
-			...wear,
 			books,
 			cards,
-			arms,
-			pencils,
 			leaves,
 			cups,
-			handL,
-			handR,
-			whites,
-			eyes,
-			shine,
-			mouths,
-			cheeks,
 			lapBase,
 			lapLid,
 			lapScr,
 			stack
 		],
-		FAR = 0.045; /* people so far away that this many metres are only two pixels are drawn with coarser shapes */
+		FAR = 0.045 /* furniture so far away that this many metres are only two pixels is drawn with coarser shapes */,
+		TINY = 82; /* people of whom a metre has fewer pixels than this are drawn as one simple shape: from about 115 pixels of height on nobody sees a difference */
 	if (N)
-		for (const m of [
-			chairBack,
-			chairLegs,
-			stack,
-			...(V2 ? [bodies, heads, ...hairs, arms, handL, handR] : [])
-		]) {
-			const f = inst(
-				coarse(THREE, m.geometry, m === chairLegs || m === chairBack || m === stack ? FAR * 0.4 : FAR),
-				m.material,
-				m.instanceMatrix.count
-			);
-			if (m === heads)
-				f.geometry.setAttribute(
-					"aFace",
-					new THREE.InstancedBufferAttribute(new Float32Array(N), 1).setUsage(THREE.DynamicDrawUsage)
-				);
+		for (const m of [chairBack, chairLegs, stack]) {
+			const f = inst(coarse(THREE, m.geometry, FAR * 0.4), m.material, m.instanceMatrix.count);
 			m.userData.far = f;
 			PEOPLE.push(f);
 			await slice();
@@ -32030,8 +31933,7 @@ vColor=vec4(color.rgb*(color.a<.1?instanceColor.xyz:color.a<.7?own:vec3(1.)),1.)
 		m.setMatrixAt(i, o.matrix);
 	};
 	/* the next free instance of a part, for the person on seat i */
-	let farNow = false,
-		faceNow = 0;
+	let farNow = false;
 	/* seats whose people are left out of the picture of now (people()): no sign hangs over an empty chair */
 	const gone = new Set();
 	const put = (m, i, color, s, ...at) => {
@@ -32041,188 +31943,11 @@ vColor=vec4(color.rgb*(color.a<.1?instanceColor.xyz:color.a<.7?own:vec3(1.)),1.)
 		q.userData.seat[k] = i;
 		place(q, k, s, ...at);
 		if (color) q.setColorAt(k, col.set(color));
-		if (m === heads && V2) q.geometry.attributes.aFace.setX(k, faceNow);
 	};
-	/* ---------- how people study ----------
-	   Everybody writes, reads on and now and then does something else for a moment: turns the page, looks up and thinks, sips, nods, stretches a little; at the laptop they
-	   type; on a break they look around. Which and when comes from the person (h) and the clock, so that no two move together. All values in seat space (x right, z back).
-	   Without LIFE (かるい, less motion) everybody holds the pencil still over the page */
-	const MOVES = {
-			focus: ["page", "think", "page", "sip", "nod", "page", "stretch", "think"],
-			lap: ["think", "sip", "nod", "", "stretch"],
-			rest: ["look", "sip", "stretch", "look", "nod"]
-		},
-		LAST = {page: 1.7, think: 4.4, sip: 3.8, nod: 1.8, stretch: 3, look: 4},
-		S3 = k => ((k = Math.max(0, Math.min(1, k))), k * k * (3 - 2 * k)),
-		mix3 = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k),
-		hasCup = p => p.kind !== "me" && hash(p.id) % 5 < 3,
-		/* a point of the upper body when it leans forward by `a` around the hips */
-		leanOn = (y, z, a) => {
-			const c = Math.cos(a),
-				n = Math.sin(a);
-			return [0.5 + (y - 0.5) * c + (z - 0.08) * n, 0.08 - (y - 0.5) * n + (z - 0.08) * c];
-		};
-	const doing = (h, T, brk, lap, cup, bz) => {
-		const t = LIFE ? T / 1000 + (h % 9973) / 7 : 0,
-			len = 11 + (h % 7),
-			n = Math.floor(t / len),
-			u = t - n * len - 2,
-			list = MOVES[brk ? "rest" : lap ? "lap" : "focus"],
-			ev0 = LIFE ? list[(Math.imul(h ^ (n * 7919), 2654435761) >>> 8) % list.length] : "",
-			ev = ev0 === "sip" && !cup ? (brk ? "look" : "think") : ev0,
-			v = ev ? u / LAST[ev] : -1,
-			on = v > 0 && v < 1,
-			k = on ? S3(Math.min(v, 1 - v) / 0.24) : 0,
-			/* the edge of the desk is where the book begins */
-			page = bz + 0.02,
-			reach = Math.max(page + 0.1, -0.52),
-			a = {
-				ev: on ? ev : "",
-				face: brk ? 4 : 2,
-				lean: 0,
-				rx: 0,
-				ry: 0,
-				L: null,
-				R: null,
-				pen: null,
-				cup: null,
-				leaf: null
-			};
-		if (brk) {
-			a.lean = 0.06;
-			a.L = [-0.13, 0.76, -0.17];
-			a.R = [0.13, 0.76, -0.17];
-		} else if (lap) {
-			a.lean = 0.12;
-			a.rx = -0.03;
-			const y = i => (LIFE ? Math.max(0, Math.sin(t * 6.2 + i * 2.1) * Math.sin(t * 1.3 + i)) * 0.022 : 0);
-			a.L = [-0.075, 0.838 + y(0), Math.max(bz + 0.12, -0.5)];
-			a.R = [0.075, 0.838 + y(1), Math.max(bz + 0.12, -0.5)];
-		} else {
-			/* writes most of the time, line by line; then reads on */
-			const w = (t / 9) % 1 < 0.7,
-				line = Math.floor(t / 3) % 5,
-				along = (t / 3) % 1;
-			a.lean = 0.2;
-			a.rx = -0.08;
-			a.L = [-0.13, 0.836, reach + 0.02];
-			a.R = w
-				? [
-						0.05 + along * 0.1 + Math.sin(t * 13) * 0.008 * +LIFE,
-						0.842,
-						reach - 0.045 + line * 0.014 + Math.cos(t * 17) * 0.007 * +LIFE
-					]
-				: [0.16, 0.842, reach];
-			a.ry = LIFE ? (w ? -0.03 - along * 0.05 : 0.09 - 0.18 * ((t / 2.3) % 1)) : -0.04;
-			a.pen = 1;
-		}
-		if (cup && !brk) a.cup = [-0.29, 0.777, bz + 0.13];
-		if (cup && brk) a.cup = [-0.24, 0.777, bz + 0.13];
-		if (!on) return a;
-		const go = o => {
-			for (const q in o)
-				if (Array.isArray(o[q])) a[q] = mix3(a[q], o[q], k);
-				else a[q] += (o[q] - a[q]) * k;
-		};
-		if (ev === "page") {
-			/* the hand takes the right page over to the left */
-			const q = S3((v - 0.15) / 0.7);
-			a.R = mix3(a.R, [0.17 - q * 0.3, 0.86 + Math.sin(q * Math.PI) * 0.12, reach - 0.02], k);
-			if (q > 0 && q < 1) a.leaf = q * Math.PI;
-			a.ry += (0.05 - q * 0.12) * k;
-		} else if (ev === "think") {
-			/* looks up, the hand with the pencil at the chin */
-			go({lean: 0.03, rx: 0.13, ry: (h & 8 ? 1 : -1) * 0.3, R: [0.14, 0.985, -0.3]});
-			if (k > 0.5) a.face = 0;
-		} else if (ev === "sip") {
-			/* the left hand goes to the cup, lifts it to the mouth and puts it back */
-			const c = a.cup,
-				up = S3(Math.min(v - 0.22, 0.86 - v) / 0.18),
-				at = mix3(c, [-0.035, 0.93, -0.4], up);
-			a.L = mix3(a.L, [at[0] - 0.05, at[1] + 0.055, at[2] + 0.03], k);
-			a.cup = at;
-			a.tip = up * 0.5;
-			go({lean: 0.05});
-			a.rx += (0.08 - a.rx) * up;
-			if (up > 0.6) a.face = 1;
-		} else if (ev === "nod") a.rx -= Math.max(0, Math.sin(v * Math.PI * 4)) * 0.13;
-		else if (ev === "stretch") {
-			go({lean: -0.04, rx: 0.1, L: [-0.31, 1.36 + 0.02 * Math.sin(t * 3), 0.02], R: [0.31, 1.36, 0.02]});
-			if (k > 0.5) a.face = 1;
-		} else if (ev === "look") go({ry: Math.sin(v * Math.PI * 2) * 0.5});
-		return a;
-	};
+	/* how people study: js/people/desk.js. Without LIFE (かるい, less motion) everybody holds the pencil still over the page */
+	const hasCup = p => p.kind !== "me" && hash(p.id) % 5 < 3;
 	/* test hook (tools/chairtest.mjs): what person h does at the time T; life: as if motion were allowed */
-	if (window.__ffTest)
-		window.__ffDoing = (h, T, brk = false, life = LIFE) => {
-			const was = LIFE;
-			LIFE = life;
-			const a = doing(h, T, brk, false, true, -0.62);
-			LIFE = was;
-			return a;
-		};
-	/* the arms of my own figure point from the shoulder to where the hand is (it leans with the body); wave: how far the right one is up to greet */
-	const aim = (fig, A, lz, wave = 0, T = 0) =>
-		[A.L, A.R].forEach(([x, y, z], j) => {
-			const pv = fig.arms[j],
-				cl = Math.cos(A.lean),
-				sl = Math.sin(A.lean),
-				d = limb.d.set(x, 0.5 + (y - 0.5) * cl - (z - lz) * sl, (y - 0.5) * sl + (z - lz) * cl);
-			if (j && wave) d.lerp(limb.e.set(0.5 + Math.sin(T / 90) * 0.08, 1.12, -0.12), wave);
-			d.sub(pv.position);
-			const len = d.length();
-			pv.quaternion.setFromUnitVectors(limb.up, d.divideScalar(len || 1));
-			pv.scale.y = Math.max(0.8, Math.min(1.5, len / 0.35));
-			pv.userData.hand.scale.y = 1 / pv.scale.y;
-		});
-	/* one arm from the shoulder over the elbow to the hand; the elbow points outwards */
-	const limb = {
-		a: new THREE.Vector3(),
-		b: new THREE.Vector3(),
-		d: new THREE.Vector3(),
-		e: new THREE.Vector3(),
-		q: new THREE.Quaternion(),
-		turn: new THREE.Quaternion(),
-		up: new THREE.Vector3(0, -1, 0)
-	};
-	const putArm = (i, cloth, s, sx, from, to) => {
-		const q = (farNow && arms.userData.far) || arms,
-			A = limb.a.set(...from),
-			B = limb.b.set(...to),
-			D = limb.d.copy(B).sub(A),
-			dist = D.length() || 1e-4,
-			L = Math.max(0.19, dist / 2 + 0.003);
-		D.divideScalar(dist);
-		const E = limb.e.set(sx, 0.12, 0.35);
-		E.addScaledVector(D, -E.dot(D))
-			.normalize()
-			.multiplyScalar(Math.sqrt(L * L - (dist * dist) / 4))
-			.add(A)
-			.addScaledVector(D, dist / 2);
-		const c = Math.cos(s.ry),
-			sn = Math.sin(s.ry);
-		limb.turn.setFromAxisAngle(THREE.Object3D.DEFAULT_UP, s.ry);
-		for (const [P0, P1, fat] of [
-			[A, E, 1],
-			[E, B, 0.92]
-		]) {
-			const x = (P0.x + P1.x) / 2,
-				y = (P0.y + P1.y) / 2,
-				z = (P0.z + P1.z) / 2;
-			limb.q.setFromUnitVectors(limb.up, D.copy(P1).sub(P0).normalize()).premultiply(limb.turn);
-			o.position.set(s.x + x * c + z * sn, y, s.z - x * sn + z * c);
-			o.quaternion.copy(limb.q);
-			o.scale.set(fat, (L + 0.07) / ARM, fat);
-			o.updateMatrix();
-			const n = q.count++;
-			q.userData.seat[n] = i;
-			q.setMatrixAt(n, o.matrix);
-			q.setColorAt(n, col.set(cloth));
-		}
-	};
-	arms.geometry.computeBoundingBox();
-	const ARM = arms.geometry.boundingBox.max.y - arms.geometry.boundingBox.min.y;
-	const hairCols = ["#3a2a22", "#4a3428", "#2e2a34", "#6a4630", "#7a5434", "#c9a25a", "#9a5a34", "#2e2c40"];
+	if (window.__ffTest) window.__ffDoing = (h, T, brk = false, life = LIFE) => CH.doing(h, T, {brk, life});
 	/* ---------- walking around the town as your own character ---------- */
 	const W = {x: 0, z: 13, ry: 0, tx: null, tz: null, keys: new Set(), jx: 0, jz: 0, ph: 0, busy: false};
 	/* in the town one is as tall as a door and half a street lamp, so that hair and clothes can be seen on the way */
@@ -32238,93 +31963,27 @@ vColor=vec4(color.rgb*(color.a<.1?instanceColor.xyz:color.a<.7?own:vec3(1.)),1.)
 			W.z = P.walk.z;
 			W.ry = P.walk.ry || 0;
 		}
-		const av = AV(),
-			g = new THREE.Group();
+		const g = new THREE.Group();
 		scene.add(g);
 		me3 = g;
-		let AVT = null,
-			lim2 = [],
-			arm2 = [];
+		let AVT = null;
 		g.scale.setScalar(TALL);
 		let TMG = null;
 		if (V2) {
-			AVT = CH.makeAvatar(V2, av, {
-				hq: HQ,
-				outfit: P.avatar ? AVM.outfitOf(AVX()) : null,
-				cloth: P.color || CLOTH[0],
-				wear: wearM,
-				hairCol: HCC(av.hc),
-				skinCol: SKC(av.skin)
-			});
+			AVT = CH.makeAvatar(V2, {}, {hq: HQ, look: myLook(CH)});
 			g.add(AVT.root);
-			if (CITY) AVT.root.traverse(o => [].concat(o.material || []).forEach(m => byLamp(m)));
-			/* Tomoru, the lantern guide, floats beside you in town */
-			if (CITY && V2.tomoru) {
+			/* the 灯り精 that grows with the studies floats beside me in the town */
+			if (CITY) {
 				TMG = new THREE.Group();
-				for (const [k, c, o] of [
-					["tomoru", "#FFE6B8", {emissive: "#ffb04a", emissiveIntensity: 0.55}],
-					["tomoru_trim", "#6a4630", {}],
-					["tomoru_eyes", "#3a2a22", {}]
-				]) {
-					const m = new THREE.Mesh(V2[k], new THREE.MeshLambertMaterial({color: c, ...o}));
-					m.castShadow = HQ;
-					TMG.add(m);
-				}
-				TMG.position.set(0.78, 1.55, 0.15);
-				TMG.scale.setScalar(0.95);
+				const k = WAY.stepOf(totalMin()) || 1,
+					b = new THREE.Mesh(sprShape(k, spriteColor()), sprBody.material);
+				b.castShadow = HQ;
+				TMG.add(b, new THREE.Mesh(sprEyes.geometry, sprEyes.material));
+				TMG.position.set(0.62, 1.36, 0.15);
+				TMG.scale.setScalar(0.62);
 				g.add(TMG);
+				AVT.wave(1.8);
 			}
-			if (CITY) AVT.wave(1.8);
-		} else {
-			const cloth = TM(P.color || CLOTH[0]),
-				skinM = TM(SKC(av.skin), {emissive: "#4a362c"}),
-				pantsM = TM("#4f5d86"),
-				shoeM = TM("#6a4a3a");
-			const add = (geo, mat, x, y, z) => {
-				const m = new THREE.Mesh(geo, mat);
-				m.position.set(x, y, z);
-				g.add(m);
-				return m;
-			};
-			add(bodies.geometry, cloth, 0, 0, 0);
-			add(new THREE.CylinderGeometry(0.155, 0.17, 0.14, 14), pantsM, 0, 0.56, 0);
-			add(heads.geometry, skinM, 0, 1.23, 0);
-			add(HAIR[av.hair], TM(HCC(av.hc), {side: THREE.DoubleSide}), 0, 1.23, 0);
-			for (const k of [av.hat, av.glasses])
-				if (k && wearM[k]) add(wearM[k].geometry, wearM[k].material, 0, 1.23, 0);
-			for (const m of [whites, eyes, shine, mouths, cheeks]) add(m.geometry, m.material, 0, 1.23, 0);
-			add(ears.geometry, skinM, 0, 1.23, 0);
-			add(
-				brows.geometry,
-				new THREE.MeshBasicMaterial({color: new THREE.Color(HCC(av.hc)).multiplyScalar(0.42)}),
-				0,
-				1.23,
-				0
-			);
-			lim2 = [-1, 1].map(sx => {
-				const pv = new THREE.Group();
-				pv.position.set(sx * 0.08, 0.5, 0);
-				g.add(pv);
-				const l = new THREE.Mesh(new THREE.CapsuleGeometry(0.055, 0.2, 4, 8), skinM);
-				l.position.y = -0.24;
-				pv.add(l);
-				const sh = new THREE.Mesh(new THREE.SphereGeometry(0.075, 12, 10).scale(1, 0.65, 1.35), shoeM);
-				sh.position.set(0, -0.42, -0.025);
-				pv.add(sh);
-				return pv;
-			});
-			arm2 = [-1, 1].map(sx => {
-				const pv = new THREE.Group();
-				pv.position.set(sx * 0.2, 0.88, 0);
-				g.add(pv);
-				const a = new THREE.Mesh(arms.geometry, cloth);
-				a.position.y = -0.13;
-				pv.add(a);
-				const hd = new THREE.Mesh(handL.geometry, skinM);
-				hd.position.y = -0.28;
-				pv.add(hd);
-				return pv;
-			});
 		}
 		const blob = new THREE.Mesh(
 			new THREE.CircleGeometry(0.4 * TALL, 20),
@@ -32343,16 +32002,9 @@ vColor=vec4(color.rgb*(color.a<.1?instanceColor.xyz:color.a<.7?own:vec3(1.)),1.)
 				g.position.set(W.x, 0, W.z);
 				if (TMG && !REDUCED) {
 					const t2 = performance.now() / 1000;
-					TMG.position.y = 1.55 + Math.sin(t2 * 2.1) * 0.06;
+					TMG.position.y = 1.36 + Math.sin(t2 * 2.1) * 0.05;
 					TMG.rotation.y = Math.sin(t2 * 0.9) * 0.35;
 				}
-			} else {
-				const sw = Math.sin(W.ph) * 0.7;
-				lim2[0].rotation.x = sw;
-				lim2[1].rotation.x = -sw;
-				arm2[0].rotation.x = -sw * 0.8;
-				arm2[1].rotation.x = sw * 0.8;
-				g.position.set(W.x, Math.abs(Math.sin(W.ph)) * 0.05, W.z);
 			}
 			g.rotation.y = W.ry;
 			blob.position.x = W.x;
@@ -32730,70 +32382,15 @@ vColor=vec4(color.rgb*(color.a<.1?instanceColor.xyz:color.a<.7?own:vec3(1.)),1.)
 	}
 	/* My Home: your character sits at the outdoor desk while you study there */
 	if (MY && my && V2) {
-		const av = AV(),
-			g = new THREE.Group();
+		const g = new THREE.Group(),
+			look = myLook(CH);
 		scene.add(g);
-		const A = CH.makeAvatar(V2, av, {
-			hq: HQ,
-			outfit: P.avatar ? AVM.outfitOf(AVX()) : null,
-			cloth: P.color || CLOTH[0],
-			wear: wearM,
-			hairCol: HCC(av.hc),
-			skinCol: SKC(av.skin),
-			seated: true
-		});
+		look.extras = [...look.extras, {part: "hold_pencil", col: "#f2b13c", acc: "#f08a8a", hand: 1, pen: 1}];
+		const A = CH.makeAvatar(V2, {}, {hq: HQ, look});
 		g.add(A.root);
-		A.headG.position.z = -0.03;
-		A.headG.rotation.x = -0.08;
 		/* writes in the book on the desk. A still picture: My Home draws nothing by itself */
-		const at = {lean: 0, L: [-0.14, 0.836, -0.56], R: [0.09, 0.842, -0.6]};
-		aim(A, at, 0);
-		if (pencils) {
-			const pen = new THREE.Mesh(pencils.geometry, pencils.material);
-			pen.position.set(at.R[0] - 0.028, at.R[1] - 0.034, at.R[2] - 0.05);
-			pen.rotation.set(0.5, 0, -0.42);
-			g.add(pen);
-		}
-		A.skin.userData.face.value = faceVal(A, av.eyes || 0, CH.EXPR.focus);
-		g.position.set(my.desk.x, 0, my.desk.z + 0.08);
-		g.visible = !!P.homeSit;
-		Map3D.homeSit = v => {
-			g.visible = v;
-			home();
-			request();
-		};
-	} else if (MY && my) {
-		const av = AV(),
-			g = new THREE.Group(),
-			cloth = M(P.color || CLOTH[0]),
-			skinM = M(SKC(av.skin), {emissive: "#4a362c"});
-		scene.add(g);
-		const add = (geo, mat, x, y, z, rx = 0) => {
-			const me = new THREE.Mesh(geo, mat);
-			me.position.set(x, y, z);
-			me.rotation.x = rx;
-			g.add(me);
-			return me;
-		};
-		add(bodies.geometry, cloth, 0, 0, 0);
-		add(heads.geometry, skinM, 0, 1.23, -0.03);
-		add(HAIR[av.hair], M(HCC(av.hc), {side: THREE.DoubleSide}), 0, 1.23, -0.03);
-		for (const k of [av.hat, av.glasses])
-			if (k && wearM[k]) add(wearM[k].geometry, wearM[k].material, 0, 1.23, -0.03);
-		for (const m of [whites, eyes, shine, mouths, cheeks]) add(m.geometry, m.material, 0, 1.23, -0.03);
-		add(ears.geometry, skinM, 0, 1.23, -0.03);
-		add(
-			brows.geometry,
-			new THREE.MeshBasicMaterial({color: new THREE.Color(HCC(av.hc)).multiplyScalar(0.42)}),
-			0,
-			1.23,
-			-0.03
-		);
-		for (const sx of [-1, 1]) {
-			add(arms.geometry, cloth, sx * 0.16, 0.82, -0.13, 1.4);
-			add(handL.geometry, skinM, sx * 0.15, 0.8, -0.29);
-		}
-		g.position.set(my.desk.x, 0, my.desk.z + 0.08);
+		A.pose(CH.doing(0, 0, {life: false}).p).mood("focus");
+		g.position.set(my.desk.x, 0, my.desk.z - 0.015);
 		g.visible = !!P.homeSit;
 		Map3D.homeSit = v => {
 			g.visible = v;
@@ -32936,6 +32533,7 @@ vColor=vec4(color.rgb*(color.a<.1?instanceColor.xyz:color.a<.7?own:vec3(1.)),1.)
 			thirdP = eyeOn && shot() !== "eye",
 			myS = SEATS[P.seat],
 			dMe = myS ? Math.hypot(myS.x - cpos.x, myS.z - cpos.z) : 0,
+			perM = renderer.domElement.height / (2 * Math.tan((camera.fov * Math.PI) / 360)),
 			farD = (FAR * renderer.domElement.height) / (2 * Math.tan((camera.fov * Math.PI) / 360) * 2.2) || 1e9,
 			chairs = SEATS.map(
 				(s, i) => (i === sel ? 4 : 0) + (occ[i] ? (occ[i].phase !== "focus" ? 2 : 1) : blocked.has(i) ? 3 : 0)
@@ -32944,6 +32542,7 @@ vColor=vec4(color.rgb*(color.a<.1?instanceColor.xyz:color.a<.7?own:vec3(1.)),1.)
 		const choosing = !eyeOn && (P.seat < 0 || (sel >= 0 && sel !== P.seat));
 		focusN = 0;
 		if (meSeat) meSeat.root.visible = false;
+		crowd?.begin();
 		gone.clear();
 		for (const m of PEOPLE) m.count = 0;
 		if (chairs !== chairKey) {
@@ -32960,19 +32559,20 @@ vColor=vec4(color.rgb*(color.a<.1?instanceColor.xyz:color.a<.7?own:vec3(1.)),1.)
 			/* coarser shapes far away, and for people of whom only the shadow can be seen */
 			farNow = !near || Math.hypot(d, cpos.y - 1) > farD;
 			if (seen) {
-				put(chairSeat, i, null, s, 0, 0.46, 0.12);
+				const cz = chairZ(s);
+				put(chairSeat, i, null, s, 0, 0.46, cz);
 				if (choosing && !p && i !== sel && !blocked.has(i))
 					closed
-						? put(freeRing, i, null, s, 0, 0.98, hoopZ, 0.86, 1, hoopD)
-						: put(freeRing, i, null, s, 0, 0.016, 0.1);
-				put(chairBack, i, null, s, 0, 0.8, 0.38 + back * 0.5, 1, 1, 1, back);
-				put(chairLegs, i, null, s, 0, 0, 0.12);
-				put(blobs, i, null, s, 0, 0.012, 0.05, p ? 1 : 0.8, 1, p ? 1 : 0.8);
+						? put(freeRing, i, null, s, 0, 0.98, cz + hoopZ - 0.12, 0.86, 1, hoopD)
+						: put(freeRing, i, null, s, 0, 0.016, cz - 0.02);
+				put(chairBack, i, null, s, 0, 0.8, cz + 0.26 + back * 0.3, 1, 1, 1, back);
+				put(chairLegs, i, null, s, 0, 0, cz);
+				put(footBar, i, null, s, 0, 0, cz);
+				put(blobs, i, null, s, 0, 0.012, cz - 0.07, p ? 1 : 0.8, 1, p ? 1 : 0.8);
 			}
 			if (!p) return;
 			const brk = p.phase !== "focus",
 				lit = !brk,
-				lean = brk ? 0.14 : 0,
 				h = hash(p.id),
 				T = performance.now(),
 				ph = (h % 628) / 100,
@@ -32980,26 +32580,16 @@ vColor=vec4(color.rgb*(color.a<.1?instanceColor.xyz:color.a<.7?own:vec3(1.)),1.)
 					LIFE && p.kind === "me" && Map3D.hopUntil > T
 						? Math.sin((1 - (Map3D.hopUntil - T) / 900) * Math.PI) * 0.22
 						: 0,
-				hz = (brk ? 0.1 : -0.03) + lean * 0.3,
-				hy = 1.23 + hop,
 				lap = h % 3 === 0,
-				breathe = LIFE ? 1 + Math.sin(T / 950 + ph) * 0.014 : 1,
 				blink = LIFE && (T / 1000 + (h % 97) / 9) % 4.3 < 0.14,
 				cup = hasCup(p),
-				A = doing(h, T, brk, lap, cup, s.bz),
-				/* body, head and shoulders lean over the book together */
-				[bodyY, bodyZ] = leanOn(0, 0.08, A.lean),
-				[headY, headZ] = leanOn(1.23, hz, A.lean),
-				tilt = A.rx,
-				av = p.kind === "me" && P.avatar ? AV() : null,
-				hs = av ? av.hair : (h >>> 3) % 4,
 				tint = p.kind === "sample" ? pale : x => x,
-				skin = tint(av ? SKC(av.skin) : SKIN[(h >>> 5) % 5], 0.2, "#ffe9d6"),
-				hairC = tint(av ? HCC(av.hc) : hairCols[(h >>> 8) % hairCols.length], 0.5, "#d8ad88"),
-				cloth = tint(p.color || CLOTH[h % 8], 0.42),
+				A = V2 ? CH.doing(h, T, {brk, lap, cup, life: LIFE}) : null,
+				pz = hips(s),
+				face = hop ? "happy" : blink ? "blink" : A?.face,
 				eyeMe = eyeOn && shot() === "eye" && i === P.seat,
-				/* my own character wears its outfit (js/avatar.js): drawn as one dressed figure instead of the instanced parts */
-				meDressed = !!(V2 && p.kind === "me" && P.avatar && !eyeMe),
+				/* my own character is a figure of its own with its own face */
+				meDressed = !!(V2 && p.kind === "me" && !eyeMe),
 				/* nobody blocks the shot: people right next to a third-person camera step out of frame, with what is on their desk */
 				away =
 					i !== P.seat &&
@@ -33010,64 +32600,15 @@ vColor=vec4(color.rgb*(color.a<.1?instanceColor.xyz:color.a<.7?own:vec3(1.)),1.)
 			if (lit) focusN++;
 			key += i + p.id + p.phase + +away + +eyeMe + +meDressed + +!!p.solo + +!!hop + ";";
 			if (!seen && !meDressed) return;
-			{
-				const st = av ? av.eyes || 0 : (h >>> 13) % 4,
-					ex = hop ? 3 : blink ? 1 : A.face;
-				faceNow = V2 ? st * CH.EXPR_N + ex : 0;
-			}
-			if (!meDressed && !eyeMe && !away) {
-				const HY = headY + hop,
-					yaw1 = A.ry;
-				put(bodies, i, cloth, s, 0, bodyY + hop, bodyZ + lean * 0.6, 1, breathe, 1, -A.lean);
-				put(heads, i, skin, s, 0, HY, headZ, 1, 1, 1, tilt, yaw1);
-				put(hairs[hs] || hairs[0], i, hairC, s, 0, HY, headZ, 1, 1, 1, tilt, yaw1);
-				for (const k of wearOf(p))
-					if (k && wearM[k]) {
-						/* each hat sits a little higher or further back on fuller hair, and moves with the head */
-						const [up, bk] = V2 ? CH.hatSit(k, hairs[hs] ? hs : 0) : [0, 0],
-							out = up * Math.sin(tilt) + bk * Math.cos(tilt);
-						put(
-							wearM[k],
-							i,
-							null,
-							s,
-							out * Math.sin(yaw1),
-							HY + up * Math.cos(tilt) - bk * Math.sin(tilt),
-							headZ + out * Math.cos(yaw1),
-							1,
-							1,
-							1,
-							tilt,
-							yaw1
-						);
-					}
-				const look = lit ? -0.015 : 0,
-					at = [1, 1, 1, tilt, yaw1];
-				put(ears, i, skin, s, 0, HY, headZ, ...at);
-				if (!V2)
-					put(
-						brows,
-						i,
-						new THREE.Color(hairC).multiplyScalar(0.42),
-						s,
-						0,
-						HY + (brk ? 0.012 : 0),
-						headZ,
-						...at
-					);
-				put(whites, i, null, s, 0, HY, headZ, ...at);
-				put(eyes, i, null, s, 0, HY + look, headZ, 1, blink ? 0.12 : lit ? 0.9 : 1, 1, tilt, yaw1);
-				if (!blink) put(shine, i, null, s, 0, HY + look, headZ, ...at);
-				put(mouths, i, null, s, 0, HY, headZ, ...at);
-				put(cheeks, i, null, s, 0, HY, headZ, ...at);
-				const [shY, shZ] = leanOn(0.875, 0.06 + lean * 0.6, A.lean);
-				for (const [hd, sx, to] of [
-					[handL, -1, A.L],
-					[handR, 1, A.R]
-				]) {
-					putArm(i, cloth, s, sx, [sx * 0.165, shY + hop, shZ], [to[0], to[1] + hop, to[2]]);
-					put(hd, i, skin, s, to[0], to[1] + hop, to[2]);
-				}
+			if (A) A.p.puff = LIFE ? Math.sin(T / 573 + ph) * 0.006 : 0;
+			if (crowd && p.kind !== "me" && !away) {
+				spot(s, pz, hop);
+				crowd.add(lookOfSeat(p, h), o.matrix, A.p, {
+					mood: face,
+					near: near && perM / Math.hypot(d, cpos.y - 1) > TINY,
+					seen: near,
+					hold: A.p.pen ? pencil : null
+				});
 			}
 			if (!away) {
 				if (lit && lap) {
@@ -33075,77 +32616,57 @@ vColor=vec4(color.rgb*(color.a<.1?instanceColor.xyz:color.a<.7?own:vec3(1.)),1.)
 					put(lapLid, i, null, s, 0, 0.9, s.bz - 0.09, 1, 1, 1, -0.28);
 					put(lapScr, i, null, s, 0, 0.9, s.bz - 0.0825, 1, 1, 1, -0.28);
 				} else if (lit)
-					put(books, i, CG?.books?.attributes.color ? BOOK[(h >>> 14) % 5] : null, s, 0, 0.825, s.bz + 0.02);
+					put(books, i, tint(BOOK[(h >>> 14) % 5], 0.3), s, CH?.BOOK[0] || 0, 0.777, s.bz + 0.02);
 				if (p.solo) put(cards, i, null, s, -0.3, 0.95, s.bz - 0.12);
 			}
-			/* what is in the hands */
-			if (!away && !eyeMe) {
-				if (A.pen)
-					put(
-						pencils,
-						i,
-						null,
-						s,
-						A.R[0] - 0.028,
-						A.R[1] - 0.034 + hop,
-						A.R[2] - 0.05,
-						1,
-						1,
-						1,
-						0.5,
-						0,
-						-0.42
-					);
-				if (A.leaf != null) put(leaves, i, null, s, 0, 0.826, s.bz + 0.02, 1, 1, 1, 0, 0, A.leaf);
+			if (!away && !eyeMe && A?.leaf != null)
+				put(leaves, i, null, s, -0.01, 0.806, s.bz + 0.02, 0.76, 1, 0.68, 0, 0, A.leaf);
+			if (!away && A?.cup) {
+				const [x, y, z] = A.cup;
+				put(cups, i, CUPS[(h >>> 9) % CUPS.length], s, x, y, z + pz, 1, 1, 1, A.tip, (h % 7) * 0.2 - 0.6);
 			}
-			if (!away && A.cup)
-				put(cups, i, CUPS[(h >>> 9) % CUPS.length], s, ...A.cup, 1, 1, 1, A.tip || 0, (h % 7) * 0.2 - 0.6);
 			put(stack, i, BOOK[(h >>> 11) % 5], s, -0.3, 0.78, s.bz - 0.1, 1, 1, 1, 0);
 			if (meDressed) {
 				if (!meSeat) {
-					const A = CH.makeAvatar(V2, AV(), {
-						hq: HQ,
-						wear: wearM,
-						hairCol: HCC(AV().hc),
-						skinCol: SKC(AV().skin),
-						seated: true,
-						outfit: AVM.outfitOf(AVX())
-					});
-					scene.add(A.root);
-					meSeat = A;
-					for (const a of A.arms) {
-						a.rotation.x = 1.25;
-						a.rotation.z *= 0.35;
-					}
-					if (HQ)
-						A.root.traverse(m => {
-							if (m.isMesh) m.castShadow = true;
-						});
-					A.waveUntil = performance.now() + 1800;
+					const look = myLook(CH);
+					look.extras = [
+						...look.extras,
+						{part: "hold_pencil", col: "#f2b13c", acc: "#f08a8a", hand: 1, pen: 1}
+					];
+					meSeat = CH.makeAvatar(V2, {}, {hq: HQ, look});
+					scene.add(meSeat.root);
+					meSeat.waveUntil = T + 1800;
 				}
-				const c = Math.cos(s.ry),
-					sn = Math.sin(s.ry),
-					lz = 0.08 + lean * 0.6;
-				meSeat.root.position.set(s.x + lz * sn, hop, s.z + lz * c);
+				spot(s, pz, hop);
+				meSeat.root.position.copy(o.position);
 				meSeat.root.rotation.y = s.ry;
-				/* the whole upper body leans around the hips; the head turns on its own */
-				meSeat.torso.rotation.x = -A.lean;
-				meSeat.torso.position.set(0, 0.5 - 0.5 * Math.cos(A.lean), 0.5 * Math.sin(A.lean));
-				meSeat.headG.position.set(0, 1.23, hz - lz);
-				meSeat.headG.rotation.set(tilt + A.lean, A.ry, 0, "YXZ");
-				const st = AV().eyes || 0,
-					ex = hop ? 3 : blink ? 1 : A.face;
-				meSeat.skin.userData.face.value = faceVal(meSeat, st, ex);
-				meSeat.mark?.(hop ? "sparkle" : null);
-				{
-					const T2 = T / 1000,
-						br = LIFE ? Math.sin((T2 * 2 * Math.PI) / 3.6 + ph) : 0;
-					meSeat.torso.scale.set(1 - br * 0.004, 1 + br * 0.008, 1 - br * 0.004);
-					aim(meSeat, A, lz, LIFE && meSeat.waveUntil > T ? S3((meSeat.waveUntil - T) / 250) : 0, T);
-				}
+				const left = LIFE ? (meSeat.waveUntil - T) / 1000 : 0,
+					w = CH.wave(T / 1000, "R");
+				meSeat
+					.pose(
+						left > 0
+							? CH.blend(
+									A.p,
+									{
+										...A.p,
+										armR: w.armR,
+										toR: null,
+										handR: "hand_open",
+										wristR: w.wristR,
+										palmR: 0,
+										pen: false,
+										head: [0, 0, -0.06]
+									},
+									Math.min(1, left * 4)
+								)
+							: A.p
+					)
+					.mood(left > 0.2 ? "happy" : face)
+					.mark(hop ? "sparkle" : null);
 				meSeat.root.visible = true;
 			}
 		});
+		crowd?.end();
 		const moved = key !== seatKey;
 		if (moved) {
 			seatKey = key;
@@ -33158,8 +32679,7 @@ vColor=vec4(color.rgb*(color.a<.1?instanceColor.xyz:color.a<.7?own:vec3(1.)),1.)
 			m.boundingSphere = null;
 			for (const [a, n] of [
 				[m.instanceMatrix, 16],
-				[m.instanceColor, 3],
-				[m.geometry.attributes.aFace, 1]
+				[m.instanceColor, 3]
 			])
 				if (a && m.count) {
 					a.clearUpdateRanges();
@@ -34606,33 +34126,10 @@ void main(){
 	}
 	toneAll();
 	const land = landUnder();
-	if (BEND.uBend.value) {
+	if (BEND.uBend.value)
 		scene.traverse(o => {
-			if (!o.isMesh && !o.isInstancedMesh) return;
-			for (const m of [].concat(o.material)) {
-				if (!m || m.userData.bent || m.isShaderMaterial) continue;
-				m.userData.bent = 1;
-				const prevC = m.onBeforeCompile,
-					k0 = m.customProgramCacheKey();
-				m.customProgramCacheKey = () => k0 + "|bend";
-				m.onBeforeCompile = (sh, rr) => {
-					prevC.call(m, sh, rr);
-					Object.assign(sh.uniforms, BEND);
-					sh.vertexShader =
-						"uniform float uBend;uniform vec2 uBendC;\n" +
-						sh.vertexShader.replace(
-							"#include <project_vertex>",
-							`vec4 mvPosition=vec4(transformed,1.0);
-#ifdef USE_INSTANCING
-mvPosition=instanceMatrix*mvPosition;
-#endif
-vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPosition=viewMatrix*bw;gl_Position=projectionMatrix*mvPosition;`
-						);
-				};
-				m.needsUpdate = true;
-			}
+			if (o.isMesh) [].concat(o.material).forEach(bend);
 		});
-	}
 	await slice();
 	/* the last thing drawn and what is still to come */
 	let raf0 = 0,
@@ -35390,16 +34887,6 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		camera.lookAt(tg);
 		camera.userData.tg = tg;
 	};
-	/* test hook: the corners of a hat, a pair of glasses or a hair style, around the centre of the head */
-	if (window.__ffTest)
-		window.__ffShape = k => {
-			const g = (wearM[k] || {geometry: HAIR[+k.slice(4)]}).geometry,
-				p = g.attributes.position;
-			return {
-				p: Array.from({length: p.count}, (_, i) => [p.getX(i), p.getY(i), p.getZ(i)]),
-				i: Array.from(g.index.array)
-			};
-		};
 	/* test hook (tools/chairtest.mjs): what tells a free chair from a taken one */
 	if (window.__ffTest)
 		window.__ffChairs = () => ({
@@ -35417,11 +34904,9 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 				: -1,
 			painted: [chairSeat, chairBack, chairLegs].some(m => m.instanceColor),
 			chairs: chairSeat.count,
-			/* the lowest point of the clothes of whoever sits (the seat is at .505) */
-			hem: bodies.geometry.boundingBox?.min.y,
-			rough: [bodies, heads, ...hairs, ...wear, arms, handL, handR].filter(
-				m => m.count && m.material.roughness < 0.7
-			).length,
+			/* the height of the bar under the feet */
+			feet: CH?.FOOT,
+			people: crowd ? {drawn: crowd.used, outfits: crowd.shapes.size, places: crowd.places()} : null,
 			/* the 灯り精 on my desk: its stage, how far it stands from the pile of books, how strongly it shines by itself, and the triangles of all nine steps */
 			buddy: spr.visible && {
 				stage: +SPR.key[0],
@@ -35783,14 +35268,33 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 				my.click(ray);
 				return;
 			}
+			/* chairs by their shape, people by a ball around the head and one around the body */
 			const hit = ray.intersectObjects(
-				[chairSeat, chairBack, bodies, heads]
-					.flatMap(m => m.userData.far || [])
-					.concat(chairSeat, chairBack, bodies, heads),
+				[chairSeat, chairBack].flatMap(m => m.userData.far || []).concat(chairSeat, chairBack),
 				false
 			)[0];
-			if (hit && hit.instanceId != null) {
-				const i = hit.object.userData.seat[hit.instanceId] ?? hit.instanceId;
+			let at = hit?.instanceId != null ? (hit.object.userData.seat[hit.instanceId] ?? hit.instanceId) : -1,
+				way = hit?.distance ?? 1e9;
+			const ball = new THREE.Sphere(),
+				spotOn = new THREE.Vector3();
+			SEATS.forEach((s, i) => {
+				if (!occ[i] || gone.has(i)) return;
+				const z = hips(s) - 0.12;
+				for (const [y, r] of [
+					[1.22, 0.34],
+					[0.72, 0.24]
+				]) {
+					ball.center.set(s.x + z * Math.sin(s.ry), y, s.z + z * Math.cos(s.ry));
+					ball.radius = r;
+					const d = ray.ray.intersectSphere(ball, spotOn) ? spotOn.distanceTo(ray.ray.origin) : 1e9;
+					if (d < way) {
+						way = d;
+						at = i;
+					}
+				}
+			});
+			if (at >= 0) {
+				const i = at;
 				if (eyeOn && i === P.seat) return;
 				if (P.seat < 0 && !occ[i] && !blocked.has(i) && W.sitAt) {
 					W.sitAt(i);
@@ -37612,7 +37116,15 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		const fill = () => {
 			if (!F) return;
 			crowd = F.crowd(L, {seed: hash(dayKey(now()) + "folk") % 1e6, weigh: id => who(id).r});
-			const meshes = F.folkMeshes(THREE, byLamp(tone(TM("#ffffff"), "things"), 1.4)),
+			const folks =
+					CG.v2 &&
+					new CG.CH.Crowd(CG.v2, {hq: HQ, most: F.MOST + 6, px: HQ ? 320 : 192, fit: bend, shades: false}),
+				/* whoever sits on a bench reads */
+				book = folks?.thing(
+					"desk_book",
+					{},
+					new THREE.Matrix4().makeRotationX(0.62).setPosition(0, 0.7, -0.345)
+				),
 				shades = new THREE.InstancedMesh(
 					new THREE.PlaneGeometry(1.7, 1.7).rotateX(-Math.PI / 2),
 					new THREE.MeshBasicMaterial({map: shTex, transparent: true, depthWrite: false}),
@@ -37661,46 +37173,61 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			const signs = F.signMesh(THREE, mt, [43, 24], 6);
 			shades.frustumCulled = false;
 			shades.userData.noCast = true;
-			scene.add(...meshes, shades, signs);
-			const colours = f => {
-				const [a, b, d, e] = f.look,
-					pick = (l, u) => l[Math.floor(u * l.length)],
-					set = [
-						pick(["#ff8d6e", "#58c398", "#f7c64e", "#6f9be6", "#ff9dbc", "#8fcf7a", "#a98be0", "#fff1d6"], a),
-						pick(hairCols, b),
-						pick(SKIN, d),
-						pick(["#4f5d86", "#6a5a4a", "#3f4a5a", "#8a7a66"], e)
-					];
-				/* 見本 people in the same soft colours as in the rooms */
-				return set.map((x, i) => (f.sample ? pale(x, ...SOFT[i]) : new THREE.Color(x)));
-			};
-			const SOFT = [[0.42], [0.5, "#d8ad88"], [0.2, "#ffe9d6"], [0.42]],
+			scene.add(shades, signs);
+			if (folks) scene.add(folks.group);
+			const looks = f => {
+					const l = AVM.crowdLook(CG.CH, Math.floor(f.look[0] * 1e6));
+					if (f.sample) paler(l);
+					return folks.look(l);
+				},
+				/* legs that swing a little from the bench, both hands at the book */
+				bench = CG.v2 && {
+					...CG.CH.poseOf({
+						sit: 1,
+						torso: [-0.04, 0, 0],
+						head: [-0.16, 0.03, 0.04],
+						toR: [0.105, 0.7, -0.3, 0.9, [0.9, -0.3, 0.2]],
+						toL: [-0.105, 0.7, -0.3, 0.9, [0.9, -0.3, 0.2]],
+						handR: "hand_grip",
+						handL: "hand_grip"
+					})
+				},
+				perM = () => renderer.domElement.height / (2 * Math.tan((camera.fov * Math.PI) / 360)),
 				see = new THREE.Sphere(new THREE.Vector3(), 1.8);
 			/* everybody at the time s; says whether somebody who walks is in the picture */
 			step = (s, view) => {
 				crowd.at(s);
 				if (markNight !== document.documentElement.hasAttribute("data-night")) mark();
-				const n = meshes.map(() => 0);
+				if (!folks) return false;
+				folks.begin();
 				let k = 0,
 					l = 0,
 					moves = false;
+				const big = perM();
 				signs.userData.size(renderer.domElement.clientWidth || 1, renderer.domElement.clientHeight || 1);
 				for (const f of crowd.all) {
 					if (!f.k) continue;
-					const i = Math.floor(f.look[4] * meshes.length) % meshes.length,
-						m = meshes[i],
-						A = m.userData.at,
-						at = n[i]++;
-					f.cols ||= colours(f);
+					f.dress ||= looks(f);
 					q4.setFromAxisAngle(up, f.ry);
-					s3.setScalar(TALL * f.k * (0.92 + f.look[3] * 0.12));
-					p3.set(f.x, -0.03 * f.sit, f.z);
-					m.setMatrixAt(at, m4.compose(p3, q4, s3));
-					f.cols.forEach((c, j) => c.toArray(A[["iCloth", "iHair", "iSkin", "iPants"][j]].array, at * 3));
-					A.iGait.array.set([f.ph, f.walk, f.sit], at * 3);
+					s3.setScalar(TALL * f.k * (0.94 + f.look[3] * 0.1));
+					/* the seat of a bench is .45 high */
+					p3.set(f.x, (0.45 - 0.505 * TALL) * f.sit, f.z);
+					const sits = f.sit > 0.5,
+						way = Math.hypot(f.x - camera.position.x, 1.3 - camera.position.y, f.z - camera.position.z),
+						p = sits ? bench : f.walk ? CG.CH.poseOf(CG.CH.walk(f.ph * 1.45, 0.85)) : CG.CH.poseOf("easy");
+					if (sits && !REDUCED) {
+						const w = Math.sin(s * 1.7 + f.n * 2) * 0.16;
+						p.legR = [1.5, -0.05, 0.06, -1.35 + w, 1.05];
+						p.legL = [1.5, -0.05, 0.06, -1.35 - w, 1.05];
+					}
+					folks.add(f.dress, m4.compose(p3, q4, s3), p, {
+						mood: (s + f.n * 1.3) % 4.7 < 0.15 && !REDUCED ? "blink" : sits ? "focus" : "open",
+						near: (big * TALL) / way > TINY * 1.4,
+						hold: sits ? book : null
+					});
 					shades.setMatrixAt(k++, m4.makeScale(f.k, 1, f.k).setPosition(f.x, 0.09, f.z));
 					if (f.sample) {
-						const y = 1.78 * TALL - 0.35 * f.sit;
+						const y = 1.68 * TALL - 0.32 * f.sit;
 						let seen = signAt(f, y);
 						if (seen) m4.makeTranslation(f.x, y, f.z);
 						else {
@@ -37719,12 +37246,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 						moves = view.intersectsSphere(see);
 					}
 				}
-				meshes.forEach((m, i) => {
-					m.count = n[i];
-					m.visible = n[i] > 0;
-					m.instanceMatrix.needsUpdate = true;
-					for (const a of Object.values(m.userData.at)) a.needsUpdate = true;
-				});
+				folks.end();
 				shades.count = k;
 				shades.visible = k > 0;
 				shades.instanceMatrix.needsUpdate = true;
@@ -47040,15 +46562,25 @@ function drawChibi(cv, av, cloth) {
 }
 let ccAv = null,
 	ccCol = null,
-	ccAfter = null;
+	ccAfter = null,
+	/* the look the changes are made on: mine, or the one chosen from the first row */
+	ccBase = null,
+	ccStart = -1;
 const ccV2 = (av = ccAv, col = ccCol) => {
-	let a = AVM.fromLegacy(av, col, P.avatar);
+	let a = AVM.fromLegacy(av, col, ccBase || P.avatar);
 	for (const sl of ["bottom", "shoes"]) if (av[sl]) a = AVM.equip(a, sl, av[sl]);
 	return a;
 };
+const ccTake = i => {
+	const a = AVM.normalize(AVM.STARTS[i]);
+	ccStart = i;
+	ccBase = a;
+	ccAv = {...AVM.legacy(a), bottom: a.bottom.id, shoes: a.shoes.id};
+	ccCol = AVM.colorOfSlot(a, "top");
+};
 const CC_FREE = sl => AVM.CATALOG.filter(x => x.slot === sl && (x.unlock?.type || "free") === "free");
 const CC_TABS = ["name", "face", "skin", "hair", "body", "wear"],
-	EYE_COLS = ["#503628", "#2a2a33", "#7a5230", "#3f6fb0", "#4f8a5a", "#7a5aa8", "#8a8f99", "#b0602e"];
+	EYE_COLS = ["#a8622f", "#2f2b45", "#7a4a2a", "#3f74d8", "#3f9a68", "#8a5fd0", "#7f8a9c", "#d0557f"];
 let ccTab = "name";
 const CC_IC = {name: "pencil", face: "face", skin: "palette", hair: "hair", body: "height", wear: "shirt"},
 	/* id of the list: [name in ccAv, words, picture, icon] */
@@ -47066,7 +46598,7 @@ const CC_IC = {name: "pencil", face: "face", skin: "palette", hair: "hair", body
 /* what was chosen before, for もどす: as text, newest last */
 let ccPast = [];
 const ccDo = f => {
-	ccPast.push(JSON.stringify([ccAv, ccCol]));
+	ccPast.push(JSON.stringify([ccAv, ccCol, ccStart]));
 	if (ccPast.length > 60) ccPast.shift();
 	f();
 	renderCC();
@@ -47113,13 +46645,18 @@ const ccPics = id => {
 				: words
 					? t(words)
 							.split("|")
-							.map((n, k) => [k, n])
+							.map((n, k, all) => (key === "eyes" ? [AVM.EYES[k], all[AVM.EYES[k]]] : [k, n]))
 					: CC_FREE(key).map(x => [x.id, x.name]);
 	for (const b of $(id).children) old[b.dataset.k] = b.querySelector("img.fp")?.outerHTML;
 	$(id).innerHTML = list
 		.map(([k, n], i) =>
 			wdItem(
-				wdPic(ccLook(id, k), view, icon, old[k]),
+				wdPic(
+					ccLook(id, k),
+					view,
+					icon,
+					old[k] || (words ? "" : wearPic(key, key === "hair" ? AVM.HAIRS[k] : k))
+				),
 				n,
 				cur === k || (!words && key !== "hair" && !cur && !i),
 				`data-k="${k}"`
@@ -47141,6 +46678,14 @@ function renderCC() {
 		p.hidden = p.dataset.pane !== ccTab;
 		if (!p.hidden) for (const e of p.querySelectorAll("[id]")) if (CC_PICS[e.id]) ccPics(e.id);
 	}
+	/* the first choice of somebody new: eight complete looks */
+	$("ccStart").innerHTML = P.avatar
+		? ""
+		: AVM.STARTS.map(
+				(a, i) =>
+					`<button type="button" data-k="${i}" aria-pressed="${ccStart === i}" aria-label="${esc(AVM.byId(a.hair.id).name + "・" + AVM.byId(a.top.id).name)}"><img src="${asset(`assets/skins/start_${i + 1}.webp`)}" width="200" height="250" alt=""></button>`
+			).join("");
+	ccStartShow();
 	ccSw("ccHc", AV_HC, av.hc);
 	ccSw("ccSkin", AV_SKIN, av.skin, SKIN_ORDER, SKIN_NAMES);
 	ccSw("ccEyeC", EYE_COLS, av.eyeC || EYE_COLS[0]);
@@ -47155,8 +46700,8 @@ let cc3 = null,
 const ccPainted = new Promise(r => (ccPaintedNow = r));
 async function ccPreview3D(av, cloth) {
 	try {
-		const C = await peopleParts();
-		if (!C?.v2 || P.q === "low") return ccPaintedNow();
+		const C = await peopleParts(false, CH => AVM.lookOf(CH, ccV2()));
+		if (!C?.v2) return ccPaintedNow();
 		const THREE = await three();
 		if (!$("cc").open) return;
 		if (!cc3) {
@@ -47181,13 +46726,7 @@ async function ccPreview3D(av, cloth) {
 		freeAvatar(cc3.old);
 		cc3.old = cc3.a;
 		cc3.old?.root.removeFromParent();
-		cc3.a = C.CH.makeAvatar(C.v2, av, {
-			hq: true,
-			cloth: cloth || CLOTH_DEF,
-			hairCol: HCC(av.hc),
-			skinCol: SKC(av.skin),
-			outfit: {...AVM.outfitOf(ccV2()), cloth: cloth || CLOTH_DEF}
-		});
+		cc3.a = C.CH.makeAvatar(C.v2, {}, {hq: true, look: AVM.lookOf(C.CH, ccV2())});
 		cc3.sc.add(cc3.a.root);
 		if (!cc3.raf) {
 			let lt = performance.now();
@@ -47280,13 +46819,19 @@ function openCC(after) {
 		`<p>${esc(t("ccWhat"))}</p>`;
 	renderCCQ();
 	ccTab = "name";
-	ccAv = {...AV(), bottom: AVX().bottom?.id, shoes: AVX().shoes?.id};
-	ccCol = P.color;
+	ccBase = null;
+	ccStart = -1;
+	if (first) ccTake(Math.floor(Math.random() * AVM.STARTS.length));
+	else {
+		ccAv = {...AV(), bottom: AVX().bottom?.id, shoes: AVX().shoes?.id};
+		ccCol = P.color;
+	}
 	ccAfter = after || null;
 	$("ccName").value = P.nick || "";
 	$("ccName").placeholder = t("ccNamePh");
 	renderCC();
 	if (!$("cc").open) $("cc").showModal();
+	ccStartShow();
 	/* with a keyboard the name can be typed at once; on a phone the card is shown first, not the on-screen keyboard */
 	(matchMedia("(pointer:fine)").matches ? $("ccName") : $("ccT")).focus({preventScroll: true});
 }
@@ -47298,10 +46843,20 @@ $("ccName").addEventListener("keydown", e => {
 });
 /* あとで決める: a friendly name and a look, both can be changed any time */
 $("ccLater").onclick = () => {
-	const n = k => Math.floor(Math.random() * k);
-	Object.assign(ccAv, {hair: n(AVM.HAIRS.length), hc: n(5), eyes: n(4), brow: n(3), ht: n(3)});
-	ccCol = COLORS[n(COLORS.length)];
+	ccTake(Math.floor(Math.random() * AVM.STARTS.length));
 	$("ccOk").click();
+};
+/* the chosen one in the middle of the row */
+function ccStartShow() {
+	const s = $("ccStart"),
+		b = s.querySelector('[aria-pressed="true"]');
+	if (b) s.scrollLeft = b.offsetLeft - s.offsetLeft - (s.clientWidth - b.offsetWidth) / 2;
+}
+$("ccStart").onclick = e => {
+	const b = e.target.closest("button[data-k]");
+	if (!b) return;
+	ccDo(() => ccTake(+b.dataset.k));
+	$("ccStart").querySelector(`[data-k="${ccStart}"]`)?.focus();
 };
 $("ccTabs").onclick = e => {
 	const b = e.target.closest("[data-tab]");
@@ -47330,7 +46885,7 @@ for (const [id, key, arr] of [
 	$(id).oninput = e => {
 		if (!e.target.matches("[data-pick]")) return;
 		/* one way of the finger through the colours is one step back */
-		if (!ccPickT) ccPast.push(JSON.stringify([ccAv, ccCol]));
+		if (!ccPickT) ccPast.push(JSON.stringify([ccAv, ccCol, ccStart]));
 		ccAv[key] = e.target.value.toLowerCase();
 		clearTimeout(ccPickT);
 		ccPickT = setTimeout(() => {
@@ -47346,7 +46901,8 @@ $("ccCloth").onclick = e => {
 $("ccUndo").onclick = () => {
 	const x = ccPast.pop();
 	if (!x) return;
-	[ccAv, ccCol] = JSON.parse(x);
+	[ccAv, ccCol, ccStart] = JSON.parse(x);
+	ccBase = ccStart < 0 ? null : AVM.normalize(AVM.STARTS[ccStart]);
 	renderCC();
 	if ($("ccUndo").disabled) $("ccLuck").focus({preventScroll: true});
 };
@@ -47358,7 +46914,7 @@ $("ccLuck").onclick = () =>
 		Object.assign(ccAv, {
 			hair: n(AVM.HAIRS.length),
 			hc: n(AV_HC.length),
-			eyes: n(4),
+			eyes: one(AVM.EYES),
 			eyeC: one([null, ...EYE_COLS.slice(1)]),
 			brow: n(3),
 			mouth: n(3),

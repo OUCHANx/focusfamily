@@ -3,7 +3,7 @@
 Read this before changing anything people see. CLAUDE.md has the product rules; this file has the look.
 
 ## The idea
-A small night town where people sit down and focus together. The 3D town is the star of every screen; panels, bars and cards stay calm around it. Cute and toy-like (chunky, rounded, soft), never realistic, never copied from Animal Crossing or Focustown.
+A small town like a picture from a bright anime storybook, where people sit down and focus together. The 3D town is the star of every screen; panels, bars and cards stay calm around it. Cute and toy-like (chunky, rounded, soft), never realistic, never copied from Animal Crossing or Focustown.
 
 No motto under the name, no desk lamps and no floor lamps in the study rooms: the person dropped them on 2026-12-22, do not bring them back. A person's state shows as the dot on their name tag (orange focusing, green on a break, purple solo card).
 
@@ -12,7 +12,7 @@ All UI is cream paper with brown ink over the night-town 3D, built token → com
 - Surfaces `--panel`/`--card` cream, text `--ink` dark brown (never black), rims `--edge` brown 2–2.5px, a solid `--ledge` under every raised thing (buttons press down 3px).
 - One primary per view: orange `--lamp` with a dark-orange ledge; everything else is a cream button with a brown rim. On every screen that is はじめる in the middle of the bottom bar; while an open panel has an orange button of its own, the middle one turns cream (`Bar.quiet`). What is chosen (tabs, chips) is cream with a 2.5px `--ink` rim and bold ink letters; a status is a cream pill with a coloured dot; titles are ink. Only switches stay orange when on.
 - Bottom bar is a rounded paper tray; 3D name tags are small paper labels; toasts, hints and the coach are the same speech bubble; one message at a time, and while a session runs only messages about it.
-- The UI is paper at every hour; the 3D world follows the student's own clock: 朝 5–9, 昼 9–16, 夕方 16–18, 夜 18–5. All its colours and lights come from the one table `GRADE` in index.html (town, My Home, every window, the roof terrace, the greenhouse). Night is the main mood: a blue hour, ground blue-green and at least a third darker than by day, cool moonlight, and only windows and street lights are warm. Faces stay readable (at least 60 % of the brightness of the day). The night train, the observatory and the late-night study hall are always at night, as their names say.
+- The UI is paper at every hour; the 3D world follows the student's own clock: 朝 5–9, 昼 9–16, 夕方 16–18, 夜 18–5. All its colours and lights come from the one table `GRADE` in index.html (town, My Home, every window, the roof terrace, the greenhouse). By day clear true colours, a sky of deep blue with heaped white clouds, a short clean edge between light and a blue-violet shade; in the evening gold and pink, and the lawn stays green; at night deep blue, with warm yellow windows, halos and pools of light. Faces stay readable (at least 60 % of the brightness of the day). The night train, the observatory and the late-night study hall are always at night, as their names say.
 - Light on the ground is a soft pool (`pools`, `poolMat`): brightest and a little warmer in the middle, no edge, under street lights, doors and lit windows, gone by day. No hard discs, and no new lamp objects.
 
 ## Colour (CSS variables in :root)
@@ -21,7 +21,8 @@ All UI is cream paper with brown ink over the night-town 3D, built token → com
 - Accent (the tokens keep the name lamp): `--lamp` #ff9a4a for actions only (one main button per view), `--lamp2` #ffc46b for meters and progress, `--wax` #ffe2a8 for highlighted numbers, `--gold` #f2c14e only for premium/crowns
 - `--stamp` #b8402c: only the stamp of a reached goal
 - States: `--green` break/open, `--purple` solo card, `--pink` cosmetics only, `--danger` destructive (remove, block, delete)
-- 3D world: every plain material snaps to the 24-colour palette `PAL` in index.html (woods, creams, stones, greens, night blues, brick reds, pinks, warm golds, one purple). Add a colour to `PAL` rather than inventing one per object.
+- The town: colours by name from the palette in `js/world.js` (clear, never greyed), patterns computed, no pictures. Shapes are toys: large, round, one big sign per house, one idea each. Seasons come with the date and stay quiet (`docs/design/3d-budget.md`). A new thing for the town is a script in `tools/blender/town/` and wears that palette.
+- Rooms and My Home: every plain material snaps to the 24-colour palette `PAL` in index.html (woods, creams, stones, greens, night blues, brick reds, pinks, warm golds, one purple). Add a colour to `PAL` rather than inventing one per object.
 
 ### A palette card for every room
 Three base colours for the large surfaces, one accent for small things (at most a tenth of the picture), one colour of the light. Something new in a room takes a colour of its card or a wood or plant colour from `PAL`; a second loud colour does not belong there. The people, their clothes and their books may have any colour: they are what one should look at.

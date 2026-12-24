@@ -52,8 +52,8 @@ const save = ({shift, ...o}) => {
 		fs.writeFileSync(f, Buffer.from(d.split(",")[1], "base64"));
 		console.log(f, fs.statSync(f).size);
 	},
-	open = async (arg, hash) => {
-		const v = await visitor(b, 1040, 650, {init: save, arg});
+	open = async (arg, hash, h = 650) => {
+		const v = await visitor(b, 1040, h, {init: save, arg});
 		await v.p.goto(srv.url + hash);
 		await v.until(() => !document.querySelector("#loading") && !document.querySelector("dialog[open]"), null, 90000, "the app");
 		await wait(7000);
@@ -75,7 +75,7 @@ for (const [name, hour] of [["town", 10.5], ["town-night", 19.5]]) if (go(name))
 if (go("room")) {
 	const shift = till(10.5),
 		NOW = Date.now() + shift,
-		v = await open({shift, prefs: {...me, city: false, map: "cafe", seat: 9}, timer: {phase: "focus", mode: 25, custom: 40, subj: "", subjName: "英語", cat: "lang", memo: "", start: NOW - 4e5, acc: 0, seg: NOW - 4e5, pauses: 0, pausedMs: 0, leaves: 0, hb: NOW}}, "#room");
+		v = await open({shift, prefs: {...me, city: false, map: "class", seat: 4}, timer: {phase: "focus", mode: 25, custom: 40, subj: "", subjName: "英語", cat: "lang", memo: "", start: NOW - 4e5, acc: 0, seg: NOW - 4e5, pauses: 0, pausedMs: 0, leaves: 0, hb: NOW}}, "#room", 820);
 	/* there is no server here, so the sign that says so is left out */
 	await v.p.evaluate(() => [...document.querySelectorAll("#stage *")].filter(e => !e.children.length && /^オフライン$/.test(e.textContent.trim())).forEach(e => (e.closest("button,.chip") || e).style.setProperty("visibility", "hidden", "important")));
 	await wait(500);
@@ -83,7 +83,7 @@ if (go("room")) {
 	await v.ctx.close();
 }
 if (go("week")) {
-	const v = await visitor(b, 1040, 650, {init: save, arg: {prefs: {...me, city: false, seat: 5}}});
+	const v = await visitor(b, 1040, 650, {init: save, arg: {shift: till(10.5), prefs: {...me, city: false, seat: 5}}});
 	await v.p.goto(srv.url + "#log");
 	await v.until(() => document.fonts.status === "loaded" && document.querySelector("#b-week"), null, 60000, "records");
 	const url = await v.p.evaluate(async () => {

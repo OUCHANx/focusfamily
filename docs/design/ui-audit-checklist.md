@@ -5,7 +5,7 @@ Each item is a yes/no check. "Auto" = measured by `tools/audit.mjs` or `tools/ch
 ## 1. Purpose and hierarchy (each screen)
 1. The screen's one main job can be said in one sentence. [RL]
 2. The most important thing is the largest or highest-contrast element. [D]
-3. There is exactly one primary (solid lamp) button visible. [R]
+3. There is exactly one main button (blue, white words) visible. [R]
 4. Secondary actions are outlined/low-contrast; tertiary are text links. [R]
 5. Squint test: hierarchy still readable when blurred. [D]
 6. No element exists only for decoration (can be removed without loss). [RL]
@@ -53,8 +53,8 @@ Each item is a yes/no check. "Auto" = measured by `tools/audit.mjs` or `tools/ch
 42. Large text (≥ 24px or ≥ 18.66px bold) ≥ 3:1 (auto). [W]
 43. Icons, borders that identify controls and focus rings ≥ 3:1. [W 1.4.11]
 44. Text on photos/3D has a solid or near-opaque backing. [R]
-45. `--lamp` used only for actions/selection. [D][FF]
-46. `--gold` only for premium. [FF]
+45. The blue `--lamp` used only for actions/selection. [D][FF]
+46. Yellow only for rewards, the ball of the timer and small marks, never for a main button. [FF]
 47. State colours always paired with icon or text. [W 1.4.1]
 48. No purple-blue gradients; gradients only within 30° hue. [A][R]
 49. No coloured glow on non-light UI. [A][FF]
@@ -63,7 +63,7 @@ Each item is a yes/no check. "Auto" = measured by `tools/audit.mjs` or `tools/ch
 52. Shadows are neutral, layered, consistent with `--shadow-*`. [V]
 53. Dark theme sets `color-scheme: dark` and `theme-color`. [V]
 54. Hover/active/focus states have more contrast than rest. [V]
-55. The palette has one dominant hue family (night) and one accent (lamp). [A]
+55. The palette has one dominant hue family (sky blue and navy) and one accent (yellow). [A]
 
 ## 5. Components
 56. Same function, same component, across screens (e.g. all close buttons). [RL]

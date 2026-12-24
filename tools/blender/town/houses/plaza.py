@@ -314,6 +314,8 @@ def meadow(T):
         for q in (-1, 1):
             for lx, lz, k, z_ in ((2.20, .55, k1, 1.25), (2.62, .25, "tuft_bush", .8), (1.95, 1.25, k2, .95), (1.62, 2.1, "tuft_grass", 1.1)):
                 x, z = q*(lx + R.uniform(-.06, .06)), s["front"] + lz; put(s["x"] + x*c + z*d, s["z"] - x*d + z*c, z_, k)
+    s = next(s for s in OLD["slots"] if s["name"] == "library"); c, d = cos(s["ry"]), sin(s["ry"])
+    for u, v, z_, k in ((-6.9, 4.7, 1.9, "tuft_bush"), (6.9, 4.6, 1.8, "tuft_bush"), (-7.6, 5.5, 1.3, "tuft_bush"), (7.6, 5.4, 1.4, "tuft_bush"), (-6.7, 5.7, 1.2, "tuft_pink"), (6.9, 5.7, 1.2, "tuft_tulip"), (4.2, 5.2, 1.5, "tuft_bush"), (-4.2, 5.2, 1.5, "tuft_bush")): put(s["x"] + u*c + v*d, s["z"] - u*d + v*c, z_, k)
     for k in range(12):       # the round corners of the lawns
         for q in (-1, 1): put(*pol(30*k + 15 + q*(4.6 + R.uniform(-.8, .8)), 17.75 + R.uniform(0, .3)), R.uniform(.95, 1.2), ("tuft_grass", main[k % 4])[(k + (q > 0)) % 2]); put(*pol(30*k + 15 + q*8.0, R.uniform(19.6, 21.5)), 1.1, "tuft_grass")
     for a, r, s_, kind in NEAR:
@@ -521,6 +523,21 @@ def balloon():
     M += [pin((sin(t)*.38, .55, cos(t)*.38), (sin(t)*.40, 1.55, cos(t)*.40), .015, "woodD", 3) for t in (.8, 2.4, 3.9, 5.5)]
     for t in range(0, 360, 60): M += place(place(spark(.34, .16), 0, 0, 1.73), 0, 4.0, 0, turn=t)
     return M
+# soft hills in two rows: low ones in front, higher ones behind, never one that stands alone over the houses. (x, z, width, height, turn)
+HILL = [(1, -.14), (.90, .22), (.68, .58), (.36, .88), (0, 1)]
+def hills():
+    R = np.random.RandomState(8); L = []
+    for i in range(16):
+        k = i % 2; a = i*22.5 + R.uniform(-5, 5); r = (99, 120)[k] + R.uniform(-3, 5); L.append((*pol(a, r), R.uniform(24, 31), (R.uniform(6, 9), R.uniform(11, 15))[k], R.uniform(0, 90)))
+    return L
+HILLS = hills()
+def hill_at(x, z):
+    """How high the hills are at a place (0: no hill)."""
+    b = 0
+    for hx, hz, w, h, t in HILLS:
+        u = turn_matrix(-t) @ np.array((x - hx, 0, z - hz)); q = math.hypot(u[0]/w, u[2]/(w*.72))
+        if q < 1: b = max(b, h*float(np.interp(q, [r for r, y in HILL[::-1]], [y for r, y in HILL[::-1]])))
+    return b
 BALLOON = (pol(194, 66)[0], 14.0, pol(194, 66)[1])
 def far():
     M = []; R = np.random.RandomState(8)
@@ -531,8 +548,9 @@ def far():
     T, W, hub = windmill(); x, z = pol(*MILL); q = MILL[0] + 180 + 18; M += place(T, x, 0, z, turn=q); hub = turn_matrix(q) @ hub + (x, 0, z); W = place(W, turn=q); ax = turn_matrix(q) @ np.array((0, 0, 1.0))
     M += field(152.0, 55.5, 4, 6, ("rose", "yellow", "lilac", "pink"), 0) + field(110, 54.5, 4, 5, ("gold", "coral", "yellow", "rose"), 0) + field(246, 55, 4, 5, ("lilac", "pink", "peri", "rose"), 0)
     for i, (a, r, t) in enumerate(((187.5, 51.0, 40), (189.3, 52.4, 200), (190.6, 50.6, 120), (192.2, 52.6, 10), (162.0, 50.4, 300), (160.2, 51.6, 150))): M += at(a, r, sheep(i), turn=t, s=1.25)
-    for i in range(15):       # soft hills in two rows
-        a = i*24 + R.uniform(-5, 5); r = (100, 119)[i % 2] + R.uniform(-4, 6); w = R.uniform(21, 30); h = (R.uniform(8, 11), R.uniform(13, 18))[i % 2]; x, z = pol(a, r); M.append(place(spin([(1, -.14), (.86, .32), (.60, .68), (.28, .93), (0, 1)], ("leaf1", "leaf3")[i % 2], n=14, crease=180), x, 0, z, turn=R.uniform(0, 90), s=(w, h, w*.72)))
+    for i, (x, z, w, h, t) in enumerate(HILLS): M.append(place(spin(HILL, ("leaf1", "leaf3")[i % 2], n=14, crease=180), x, 0, z, turn=t, s=(w, h, w*.72)))
+    for a, r, roof, wall, dr in ((203, 84, "coral", "cream", "teal"), (171, 86, "gold", "white", "coral"), (228, 82, "teal", "cream", "rose")):       # a few houses on the slopes, seen over the roofs of the town
+        x, z = pol(a, r); y = hill_at(x, z) - .5; M += place(mini_house(1.7, 1.5, 1.35, 1.25, roof, wall, dr, windows=False), x, y, z, turn=a + 180, s=2.3)
     return coarse(M), coarse(W), hub, ax
 
 # ================================================================ the little night train; along +x, origin on the ground, wheels on the rail (y = .30)
@@ -612,11 +630,16 @@ def square():
     for (dx, dz, c, ch, cc, ck) in ((-1.55, -.75, "pink", (20, 200), "coral", True), (1.45, -1.0, "yellow", (110, 290), "teal", False), (.10, 1.65, "mint", (60, 250), "rose", True)): M += place(cafe_table(c, ch, cc, ck), x0 + dx, .09, z0 + dz); col(x0 + dx, z0 + dz, .95)
     # the bookshop on wheels, at the north-west of the square; a letter box, the sign post, bicycles, a cloth on the lawn, birds
     def put(a, r, m, rr, turn=180): M.extend(at(a, r, m, turn=turn)); x, z = pol(a, r); (col(x, z, rr) if rr else None)
-    put(224, 8.9, book_cart(), 1.15, 150); put(7.4, 19.6, letter_box(), .4, 0); put(352.2, 18.5, sign_post(), .35, 0); put(39.5, 19.8, bicycle(), .6, 60); put(196.5, 19.6, bicycle("coral", ("yellow", "white", "sky")), .6, 105); put(224, 21.0, picnic(), 0, 170)
+    put(224, 8.9, book_cart(), 1.15, 150); put(7.4, 19.6, letter_box(), .4, 0); put(352.2, 18.5, sign_post(), .35, 0); put(39.5, 19.8, bicycle(), .6, 60); put(224, 21.0, picnic(), 0, 170)
+    # the library: a bicycle and a bench with books beside its steps, flowers in pots (round bushes stand there too, see meadow)
+    s = next(s for s in OLD["slots"] if s["name"] == "library"); a = math.degrees(s["ry"]); c, d = cos(s["ry"]), sin(s["ry"])
+    def door(u, v, m, rr, turn=0): x, z = s["x"] + u*c + v*d, s["z"] - u*d + v*c; M.extend(place(flatten(m), x, 0, z, turn=a + turn)); col(x, z, rr)
+    door(5.5, 5.9, bicycle("coral", ("yellow", "white", "sky")), .6, 12); door(-5.7, 6.2, bench("peri") + place(books(("coral", "gold", "teal")), .42, .45, .02) + place(books(("pink", "sky"), seed=3), -.35, .45, .0), .8, 14)
+    for q in (-1, 1): door(q*3.75, 5.75, small_pot("terra", "mint", (("white", "pink"), ("yellow", "white"))[q > 0], 1.5, seed=2 + q), .4)
     for a, r, t, c in ((322, 7.2, 30, ("sky", "white")), (325, 6.8, 190, ("yellow", "white")), (331, 7.1, 120, ("white", "pinkL")), (28, 5.4, 200, ("sky", "white")), (33, 5.8, 60, ("yellow", "white"))): put(a, r, bird(*c, s=1.25), 0, t)
     return M, coarse(W), top, H
 NEAR = ((15, 23.2, 1.05, "tree_c"), (15, 29.0, .95, "tree_a"), (45, 29.2, 1.05, "tree_a"), (75, 21.6, 1.05, "tree_b"), (76, 25.6, .95, "tree_c"), (105, 22.4, 1.08, "tree_c"), (134, 21.4, 1.0, "tree_b"), (138, 26.6, 1.10, "tree_a"), (165, 22.4, 1.10, "tree_a"), (165.5, 28.6, 1.0, "tree_b"), (195, 23.4, 1.05, "tree_c"), (192, 29.4, .95, "tree_b"), (226, 25.4, 1.12, "tree_a"), (219, 22.4, .92, "tree_b"), (255, 21.6, 1.05, "tree_a"), (255.6, 26.6, .98, "tree_c"), (285, 22.4, 1.05, "tree_c"), (283, 28.0, 1.0, "tree_b"), (314, 21.6, 1.0, "tree_b"), (316, 26.4, 1.10, "tree_a"), (345, 28.2, 1.0, "tree_c"), (107.5, 38.0, .95, "tree_b"), (165, 37.4, 1.1, "tree_a"), (284, 36.5, 1.1, "tree_a"), (314, 36.5, 1.15, "tree_a"), (47, 36.5, 1.15, "tree_b"), (137, 36.2, 1.05, "tree_c"))
-FAR = 160
+FAR = 130
 def forest():
     """Where the trees stand: between the houses, and as groves in the country, never on a way, a field or a house."""
     T = []; R = np.random.RandomState(21); busy = [(*pol(a, r), 5.4) for a, r, *_ in HOMES] + [(*pol(*MILL), 7.6)] + [(*pol(a, r), 6.6) for a, r in ((152, 55.5), (246, 55), (110, 54.5), (190, 51.5), (161, 51))]
@@ -627,11 +650,18 @@ def forest():
         a, r, w = groves[R.randint(len(groves))]; x, z = pol(a, r); x += R.normal()*w; z += R.normal()*w*.8; d = math.hypot(x, z)
         if d < 49.5 or d > 96 or any(math.hypot(x - u, z - v) < q for u, v, q in busy) or any(math.hypot(x - t[0], z - t[1]) < 2.0 for t in T): continue
         T.append([round(x, 2), round(z, 2), round(R.uniform(1.05, 1.75), 2), round(R.uniform(0, 6.28), 2), "tree_pine" if R.rand() < .34 else "tree_far"]); n += 1
+    for hx, hz, w, h, t in HILLS:       # groups of trees on the slopes that look at the town: they say how large the hills are
+        a = math.degrees(math.atan2(hx, hz)); r = math.hypot(hx, hz)
+        for g in range(2):
+            u, v = pol(a + R.uniform(-11, 11), r - w*R.uniform(.25, .60))
+            for k in range(R.randint(2, 5)):
+                x, z = u + R.normal()*2.2, v + R.normal()*1.8; y = hill_at(x, z)
+                if y > 1.2 and math.hypot(x, z) > 80: T.append([round(x, 2), round(z, 2), round(R.uniform(1.5, 2.1), 2), round(R.uniform(0, 6.28), 2), "tree_pine" if R.rand() < .6 else "tree_far", round(y - .25, 2)])
     return T
 if __name__ == "__main__":
     sys.path.insert(0, HERE); OUT = os.environ.get("OUT") or os.path.join(HERE, "..", "out"); S, W, gate_top, H = square(); T = meadow(forest()); F, FW, hub, ax = far(); F2 = rail()
     P = {"square": shaded(S), "square__lamps": shaded(H), "square__star": shaded(fountain_star(), ground=False), "water": dense(join(W)), "rail": shaded(F2), "far": shaded(F), "far__mill": shaded(FW, ground=False), "far__balloon": shaded(coarse(balloon()), ground=False), **{k: shaded(f()) for k, f in (("tree_a", tree_a), ("tree_b", tree_b), ("tree_c", tree_c), ("tree_far", tree_far), ("tree_pine", tree_pine), *TUFTS.items())}, "train_loco": shaded(night_loco()), "train_car": shaded(night_car())}
     halo = [[0, STAR[1], 0, 1.3], [0, 1.5, 0, .9], [-2.4, 1.55, 26, .5], [2.4, 1.55, 26, .5], [0, round(gate_top + 1.0, 2), 26, .6], [round(POND[0], 2), .9, round(POND[1], 2), .7]]
     X = {"square": {"lamps": halo, "top": 5.2}, "square__star": {"at": list(STAR), "spin": [0, .5, 0]}, "far__mill": {"at": [float(v) for v in hub], "spin": [float(v)*.35 for v in ax]}, "far__balloon": {"at": [float(v) for v in BALLOON], "sway": [1, 1.2, 9]}, "train_loco": {"lamps": [[2.4, 1.1, .66, .4], [2.4, 1.1, -.66, .4], [2.35, 1.62, 0, .5]]}}
-    n = write(os.path.join(OUT, "plaza.glb"), P, X); print("square and water", n["square"] + n["square__lamps"] + n["square__star"] + n["water"], "of 26000; rail", n["rail"], "of 12000; far", n["far"] + n["far__mill"] + n["far__balloon"], "of 9000; train", n["train_loco"] + n["train_car"], "of 3000; far trees", sum(1 for t in T if t[4] in ("tree_far", "tree_pine")), "near", len(NEAR), "plants", {k: (sum(1 for t in T if t[4] == k), n[k]) for k in TUFTS}, "all plants", sum(n[t[4]] for t in T if t[4] in TUFTS))
+    n = write(os.path.join(OUT, "plaza.glb"), P, X); print("square and water", n["square"] + n["square__lamps"] + n["square__star"] + n["water"], "of 27000; rail", n["rail"], "of 12000; far", n["far"] + n["far__mill"] + n["far__balloon"], "of 9600; train", n["train_loco"] + n["train_car"], "of 3000; far trees", sum(1 for t in T if t[4] in ("tree_far", "tree_pine")), "near", len(NEAR), "plants", {k: (sum(1 for t in T if t[4] == k), n[k]) for k in TUFTS}, "all plants", sum(n[t[4]] for t in T if t[4] in TUFTS))
     J = {k: OLD[k] for k in ("track", "walk", "plaza", "road", "gate", "slots")}; J.update({"cols": COLS, "lamps": [[round(x, 2), round(z, 2), h] for x, z, h in LAMPS], "lampRings": [[4, 47, 10.9], [12, 15, 18.2]], "pond": OLD["pond"], "trees": T, "benchTop": .45}); json.dump(J, open(os.path.join(OUT, "plaza.json"), "w"), separators=(",", ":")); print(len(COLS), "circles")

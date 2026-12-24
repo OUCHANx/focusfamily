@@ -672,8 +672,8 @@ def forest():
         if d < 49.5 or d > 96 or any(math.hypot(x - u, z - v) < q for u, v, q in busy) or any(math.hypot(x - t[0], z - t[1]) < 2.0 for t in T): continue
         T.append([round(x, 2), round(z, 2), round(R.uniform(1.05, 1.75), 2), round(R.uniform(0, 6.28), 2), "tree_pine" if R.rand() < .34 else "tree_far"]); n += 1
     for x, z, s_, k in ((-17.5, 58.5, 2.5, "tree_far"), (-22.0, 56.0, 2.0, "tree_far"), (19.5, 58.0, 2.6, "tree_far"), (24.5, 55.5, 2.1, "tree_far"), (-12.0, 66.5, 2.2, "tree_far"), (13.0, 67.0, 2.0, "tree_far")): T.append([x, z, s_, round(x % 6.28, 2), k])      # large round trees left and right of the way at the south, where a phone looks
-    for t in T:                         # near the camera, at the south, only round trees: a small pine looks like a piece of glass there
-        if t[4] == "tree_pine" and t[1] > 40 and abs(t[0]) < 45: t[4] = "tree_far"
+    for t in T:                         # on the side of the camera, at the south, only round trees: a small pine looks like a piece of glass there
+        if t[4] == "tree_pine" and t[1] > 14: t[4] = "tree_far"
     for hx, hz, w, h, t in HILLS:       # groups of trees on the slopes that look at the town: they say how large the hills are
         a = math.degrees(math.atan2(hx, hz)); r = math.hypot(hx, hz)
         for g in range(3 if h > 10 else 2):

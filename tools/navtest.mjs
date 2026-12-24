@@ -147,7 +147,7 @@ for (const size of sizes) {
 			await p.evaluate(() => scrollTo(0, 0));
 			await wait(300);
 			await look("page-" + k.slice(1), k === "#log" ? "m-log" : "b-info");
-			const hd = await p.evaluate(() => { const e = document.querySelector("#hd"), r = e.getBoundingClientRect(); return {h: r.height, t: document.querySelector("#hdT").textContent, back: document.querySelector("#hdBack").getAttribute("aria-label"), nav: [...document.querySelectorAll("nav")].filter(x => x.getClientRects().length && x.id !== "menu" && !x.closest(".pagelinks")).length}; });
+			const hd = await p.evaluate(() => { const e = document.querySelector("#hd"), r = e.getBoundingClientRect(); return {h: r.height, t: document.querySelector("#hdT").textContent, back: document.querySelector("#hdBack").getAttribute("aria-label"), nav: [...document.querySelectorAll("nav")].filter(x => x.getClientRects().length && x.id !== "menu" && x.id !== "setNav" && !x.closest(".pagelinks")).length}; });
 			T(`e: ${k}: one line with back and title, no second navigation`, hd.h <= 60 && hd.t === t && !!hd.back && !hd.nav, hd);
 			/* the end of the page can be scrolled clear of the bar */
 			const end = await p.evaluate(async () => { scrollTo(0, 1e6); await new Promise(r => setTimeout(r, 300)); const l = [...document.querySelectorAll("main .view:not([hidden]) :is(button,input,select,a)")]

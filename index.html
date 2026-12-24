@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-TrD9zy1eFI+bf9OcQspnxNxRVI7FsF0xhZQPmn9S9TI=' 'sha256-a29sVg/dDhATtHmkDqVO3Y5AQ/tzq1QUO2Y2Fw+x1NM=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-Ct4QEqWEURhOR6ehLj/tIaOjUKdszpZ2VBHyqPyynxY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-TrD9zy1eFI+bf9OcQspnxNxRVI7FsF0xhZQPmn9S9TI=' 'sha256-a29sVg/dDhATtHmkDqVO3Y5AQ/tzq1QUO2Y2Fw+x1NM=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-R3xOznqAjofoB7Yy/3jjIfbJJ+OG/oHakT41zaL8Nr0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -426,7 +426,7 @@ try {
 	--fw-clock:800;
 	--danger:#c92a45;
 	/* the ink of the stamp for a reached goal */
-	--stamp:#cf3434;
+	--stamp:#c62828;
 	/* behind the figure in the creator and the closet: pale sky into peach and pink */
 	--figure:linear-gradient(#cfeafb,#f3f4fb 48%,#ffe9dc 74%,#ffdde4);
 	--space-1:4px;
@@ -3423,12 +3423,12 @@ dialog.sheet{
 	--sc-star:#fff3c4;
 	--sc-moon:#ffe9a8;
 	--sc-glow:rgba(255,217,112,.28);
-	--tile-sky:#3a55a6;
-	--tile-sun:#6a5a34;
-	--tile-mint:#23695f;
-	--tile-coral:#7c4a55;
-	--tile-rose:#7b3f66;
-	--tile-lilac:#57479f;
+	--tile-sky:#4263c4;
+	--tile-sun:#6d5a8e;
+	--tile-mint:#2f7488;
+	--tile-coral:#8a4f7d;
+	--tile-rose:#8f4690;
+	--tile-lilac:#6250bd;
 	--on-lamp:#fff}
 :root[data-night][data-theme=sakura]{
 	--sc-sky1:#341238;
@@ -8533,9 +8533,9 @@ dialog.shopd[open]{
 dialog.cc[open]{
 	display:flex;
 	flex-direction:column;
-	width:min(920px,96vw);
+	width:min(1000px,96vw);
 	max-width:none;
-	height:min(720px,calc(100dvh - 32px));
+	height:min(780px,calc(100dvh - 32px));
 	max-height:none;
 	overflow:hidden
 }
@@ -8545,8 +8545,26 @@ dialog.cc>:is(.sh,.acts,.ccintro,.ccdata,.insold,.mvfirst){
 .cc .stg{
 	height:42%
 }
+/* nothing slides under its head: the paper behind it would only take a place of the grid */
+dialog.sheet.cc.cc::before{
+	display:none
+}
 .cc .ccpane:not([hidden]){
 	display:block
+}
+/* what goes on below the edge fades out above the button */
+.cc .wd-body{
+	-webkit-mask-image:linear-gradient(#000 calc(100% - 20px),transparent);
+	mask-image:linear-gradient(#000 calc(100% - 20px),transparent)
+}
+@media (max-width:560px) and (max-height:600px){
+	.cc.first .ccstart{
+		grid-auto-columns:62px;
+		margin-bottom:var(--space-1)
+	}
+	.cc.first .ccstart~.f{
+		margin-top:var(--space-1)
+	}
 }
 #ccName{
 	width:100%;
@@ -8580,9 +8598,6 @@ dialog.cc .acts .quiet{
 		border:0;
 		border-radius:0
 	}
-	dialog.cc::before{
-		display:none
-	}
 	.cc.first .stg{
 		height:30%
 	}
@@ -8614,6 +8629,18 @@ dialog.cc .acts .quiet{
 	}
 	dialog.cc>*{
 		grid-column:1/-1
+	}
+	.cc>.sh{
+		grid-row:1
+	}
+	.cc>.ccintro{
+		grid-row:2
+	}
+	.cc>.acts{
+		grid-row:5
+	}
+	.cc>.ccdata{
+		grid-row:6
 	}
 	.cc .stg{
 		grid-area:3/1;
@@ -9093,7 +9120,7 @@ body:not(.inroom) main{
 	transform:translateY(2px);
 	box-shadow:none
 }
-.docked>.sh.sh>.close.close{
+.docked>.sh.sh>.close.close,.sh.sh>.close.close[hidden]{
 	display:none
 }
 @media(pointer:coarse),(max-width:600px){
@@ -9128,6 +9155,11 @@ body:not(.inroom) main{
 :is(.sheet,.places,.drawer)>.scene>.scene-art{
 	left:-56px;
 	width:calc(100% + 56px)
+}
+@media (max-width:430px){
+	#hd h1.long{
+		font-size:var(--fs-4)
+	}
 }
 #hd:not(.stuck) h1,.scene+.sh :is(h2,h3){
 	text-shadow:0 0 3px var(--sc-sky1),0 0 8px var(--sc-sky1),0 0 8px var(--sc-sky1)
@@ -9549,6 +9581,23 @@ input.u-sw:disabled{
 }
 .u-bub .btn{
 	margin:var(--space-2) 0 var(--space-1)
+}
+/* on a phone the words get the room: one phrase more in each line */
+@media (max-width:430px){
+	.u-say{
+		gap:var(--space-3)
+	}
+	.u-tm{
+		width:64px
+	}
+	.u-bub{
+		padding-inline:var(--space-3)
+	}
+}
+@media (max-width:374.98px){
+	.u-say{
+		font-size:var(--fs-2)
+	}
 }
 /* 8. the big card of a page */
 .u-hero{
@@ -10501,6 +10550,13 @@ body.inroom .stage:has(#b-chat:not([hidden])) .hud.tl{
 }
 #plHere .dayrow :is(small,em){
 	color:var(--ink)
+}
+.dayrow i{
+	font-style:normal
+}
+/* two cards side by side: the word is enough, the minutes stand in 記録 */
+#plHere .dayrow i{
+	display:none
 }
 #plHere:has(>#cdcard:not([hidden])) .dayrow em{
 	display:none
@@ -19108,12 +19164,20 @@ const Calm = {
 		document.body.classList.remove("calm");
 		clearTimeout(this.tm);
 		this.tm = 0;
-		if (this.on && myPhase() === "focus") this.tm = setTimeout(() => this.hide(), this.STAY);
+		const k = (this.k = {});
+		if (!this.on || myPhase() !== "focus") return;
+		/* counted from the first picture that shows them: a slow phone is still busy with sitting down */
+		requestAnimationFrame(() =>
+			requestAnimationFrame(() => {
+				if (this.k === k) this.tm = setTimeout(() => this.hide(), this.STAY);
+			})
+		);
 	},
 	stay() {
 		document.body.classList.remove("calm");
 		clearTimeout(this.tm);
 		this.tm = 0;
+		this.k = null;
 	},
 	held: () =>
 		askHold ||
@@ -26756,6 +26820,8 @@ Object.assign(I18N.ja, {
 	dyT: "今日の目標",
 	dyRow: "{m} / {g}分",
 	dyRowDone: "達成しました（{m}分）",
+	dyRowOk: "達成！",
+	dyRowMin: "（{m}分）",
 	dyLeft: "あと{n}",
 	dyDone: "今日の目標、達成！",
 	dySet: "1日の目標",
@@ -26860,7 +26926,7 @@ const dayStamp = (big, word = "達成") =>
 function drawDayRow() {
 	const v = Day.now(),
 		r = Day.week(),
-		html = `${dayRing(v)}<span><b>${esc(t("dyT"))}</b><small>${esc(v.done ? t("dyRowDone", {m: v.min}) : t("dyRow", {m: v.min, g: v.goal}))}</small></span>${r.n ? `<em>${esc(t("dyWeekN", {n: weekN(r)}))}</em>` : ""}`;
+		html = `${dayRing(v)}<span><b>${esc(t("dyT"))}</b><small>${v.done ? `${esc(t("dyRowOk"))}<i>${esc(t("dyRowMin", {m: v.min}))}</i>` : esc(t("dyRow", {m: v.min, g: v.goal}))}</small></span>${r.n ? `<em>${esc(t("dyWeekN", {n: weekN(r)}))}</em>` : ""}`;
 	if (curView === "log") drawLogTop();
 	for (const el of document.querySelectorAll(".dayrow[data-day]")) {
 		el.hidden = S.phase !== "idle";
@@ -27962,6 +28028,7 @@ async function goPlace(k) {
 	if (P.homeSit && k !== "my") homeSit(false);
 	switching = true;
 	setupOpen = false;
+	foldOnWay();
 	try {
 		P.city = k === "city";
 		P.mine = k === "my";
@@ -27973,6 +28040,8 @@ async function goPlace(k) {
 		switching = false;
 	}
 }
+/* on a phone the sheet of a break would lie over the place one goes to: the time stands in the bar, too */
+const foldOnWay = () => S.phase !== "idle" && TIGHT.matches && window.setFold?.(true);
 /* moving rooms keeps the timer running; only the seat is given up */
 let switching = false;
 async function switchMap(id) {
@@ -27982,6 +28051,7 @@ async function switchMap(id) {
 		openCard("m:" + id);
 		return;
 	}
+	foldOnWay();
 	const sitNow = () => {
 		track1("enter_room", {map: id});
 		if (quickAfter) {
@@ -44269,6 +44339,8 @@ function drawPref() {
 		else a.removeAttribute("aria-current");
 	if (curView === "prefs")
 		$("hdT").textContent = t(prefP && !PREF_WIDE.matches ? PREF_NAME[prefP] : "navPrefs");
+	/* a long name keeps clear of the tower in the picture behind it */
+	$("hdT").classList.toggle("long", $("hdT").textContent.length > 8);
 }
 PREF_WIDE.addEventListener("change", () => curView === "prefs" && drawPref());
 /* adds the subjects of a template that are not there yet; gives back how many */
@@ -47111,6 +47183,7 @@ function show() {
 			$("hdScene").innerHTML = sceneSVG(sc);
 		}
 		$("hdT").textContent = t({log: "navLog", exam: "navExam", story: "navStory", prefs: "navPrefs"}[curView]);
+		$("hdT").classList.remove("long");
 		$("hdBack").setAttribute("aria-label", t(P.city ? "nvBackTown" : "nvBackRoom"));
 	}
 	Bar.shut();

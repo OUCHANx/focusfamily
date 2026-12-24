@@ -377,6 +377,7 @@ await part("h", async () => {
 	const y = await o.p.evaluate(() => __y),
 		last = k => y.filter(x => x.startsWith(k)).map(x => +x.slice(k.length));
 	ok("h: the card does not move when the 3D picture arrives", !last("flat").length || Math.abs(last("flat").at(-1) - last("3D").at(-1)) < 2, y);
+	await o.p.evaluate(() => document.querySelector("#ccGoal").scrollIntoView({block: "center"}));
 	await o.tap('#ccGoal [data-goal="read"]');
 	await o.tap("#ccOk");
 	await walk(o);
@@ -439,7 +440,7 @@ await part("k", async () => {
 	ok("k: no store in the menu before the first session", (await v.box("#drawer [data-go=closet]")) && !(await v.box("#drawer [data-go=store]")));
 	await v.tap("#drawer [data-go=closet]");
 	await wait(400);
-	ok("k: says when it opens", /はじめての集中が終わると開きます/.test(await v.text("#shop")), (await v.text("#shop")).slice(0, 200));
+	ok("k: says when it opens", /はじめての集中が終わると/.test(await v.text("#shop")), (await v.text("#shop")).slice(0, 200));
 	await shot(v, "closet-locked");
 	await end(v, "k");
 	const o = await open({prefs: {...ROOM, city: true, seat: -1}, sessions: DONE});

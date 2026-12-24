@@ -58,9 +58,16 @@ for (const size of sizes) {
 			window.__said = [];
 			setInterval(() => { const e = document.querySelector("#toast"); if (!e.hidden) window.__said.push(e.textContent); }, 100);
 		});
+		/* the page itself notes when the block comes and when the buttons go: seen from outside a busy machine is late */
+		await p.evaluate(() => {
+			const w = (window.__when = {});
+			new MutationObserver(() => {
+				if (!document.querySelector("#fview").hidden) w.block ??= performance.now();
+				if (document.body.classList.contains("calm")) w.calm ??= performance.now();
+			}).observe(document.body, {attributes: true, subtree: true, attributeFilter: ["hidden", "class"]});
+		});
 		await v.tap("#m-go");
 		await v.until(() => !document.querySelector("#fview").hidden, null, 9000, "the block");
-		const t0 = Date.now();
 		await wait(700);
 		const s0 = await seen();
 		T("a: at the start the buttons are there", /#menu/.test(s0) && /#b-pause/.test(s0) && /#b-end/.test(s0) && /#fview/.test(s0) && !/#hudL/.test(s0), s0);
@@ -68,7 +75,7 @@ for (const size of sizes) {
 		T("a: buttons of 44 px, clear of the bar", end.h >= 44 && end.w >= 44 && !meet(end, await v.box("#menu")) && !meet(await v.box("#b-pause"), end), end);
 		await shot("start");
 		await goCalm();
-		const dt = Date.now() - t0;
+		const dt = await p.evaluate(() => Math.round(window.__when.calm - window.__when.block));
 		await wait(700);
 		const s1 = await seen();
 		T("a: after about 4 s only the block is left", s1 === "#fview" && dt > 3000 && dt < 7500, [s1, dt]);

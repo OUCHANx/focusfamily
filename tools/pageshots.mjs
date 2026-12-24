@@ -44,7 +44,7 @@ const save = ({shift, ...o}) => {
 				const g = c.getContext("2d");
 				g.imageSmoothingQuality = "high";
 				g.drawImage(i, 0, 0, c.width, c.height);
-				return c.toDataURL("image/webp", 0.8);
+				return c.toDataURL("image/webp", 0.76);
 			},
 			["data:image/png;base64," + png.toString("base64"), w]
 		);
@@ -69,7 +69,7 @@ for (const [name, hour] of [["town", 10.5], ["town-night", 19.5]]) if (go(name))
 		for (const e of document.querySelectorAll("body *")) if (!keep.has(e)) e.style.setProperty("visibility", "hidden", "important");
 	});
 	await wait(1000);
-	await webp(v.p, await v.p.screenshot(), name, 1040);
+	await webp(v.p, await v.p.screenshot(), name, 900);
 	await v.ctx.close();
 }
 if (go("room")) {
@@ -79,7 +79,7 @@ if (go("room")) {
 	/* there is no server here, so the sign that says so is left out */
 	await v.p.evaluate(() => [...document.querySelectorAll("#stage *")].filter(e => !e.children.length && /^オフライン$/.test(e.textContent.trim())).forEach(e => (e.closest("button,.chip") || e).style.setProperty("visibility", "hidden", "important")));
 	await wait(500);
-	await webp(v.p, await v.p.screenshot(), "room", 1040);
+	await webp(v.p, await v.p.screenshot(), "room", 900);
 	await v.ctx.close();
 }
 if (go("week")) {

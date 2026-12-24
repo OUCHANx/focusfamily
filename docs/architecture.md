@@ -12,6 +12,7 @@ A map for whoever changes the code. `node tools/docstest.mjs` checks that every 
 | `js/avatar.js`, `js/chibi.js` | options and skins of a character; the 3D character itself |
 | `js/day.js` | the rules of today's goal, the three small tasks, the rhythm of the week, the reward sums, rest at night and on long days, the calendar file (`docs/design/rewards.md`); no screen, no storage |
 | `js/journey.js` | the road: when places, looks, chapters, episodes and forms of the character open; the character drawn as SVG |
+| `js/quests.js` | the quest book: ten chapters of five tasks, what counts, when a chapter opens; no screen, no storage |
 | `js/story.js` | words and pictures of the story, loaded when a part is shown |
 | `js/qr.js`, `js/week.js` | QR codes; the picture of one week. Both are loaded only when they are needed |
 | `config.js` | address and public key of the database; empty = preview between tabs of one browser |
@@ -43,14 +44,14 @@ Search for the landmark; line numbers move every day. In this order from top to 
 | `/* ================= the live room:` | who sits where, chat, gifts, head counts: `Presence` (what the student does happens here at once, one background call `tick` tells the server; `New` = with schema12.sql, `Old` = before, between tabs without config.js), `Net` (chip and card for no connection) |
 | `/* ================= room panel` | seat, places, building card, drawer, which panel gives way to which |
 | `/* ---------- music:` | `Ambient`: tunes and rain made in the browser |
-| `/* ---------- My City:` | points (あかり, `MC`), furniture shop and inventory of My Home |
+| `/* ---------- My City:` | points (あかり, `MC`), furniture shop and inventory of My Home, `bought()` (every purchase can be taken back for five seconds), the switch `PAY` |
 | `/* ---------- friends:` | `Friends`: @ID, requests, invite link, block |
 | `/* ---------- room chat (` | `Chat`: stamps for the room, words for friends and group members; the safety rules are in `CLAUDE.md` |
 | `/* ---------- groups (` | `Groups`: invitation code, plans |
 | `const InApp = {` | opened inside LINE and the like; what a link may carry (`?f=`, `?g=`, `?go=`) |
-| `/* ---------- My Home desk` | side menu, calendar, premium, closet |
-| `/* ---------- purchase screens` | coins and premium, all 準備中 |
-| `/* ---------- Tomoru's quest book` | quests, rewards: `showReward()`, `First` (the first reward in three cards), `OFFERS` (the one offer of a card), `Tomorrow` (the line and the calendar file) |
+| `/* ---------- My Home desk` | side menu, calendar, closet |
+| `/* ---------- purchase screens` | coins and premium, not shown while `PAY` is false |
+| `/* ---------- Tomoru's quest book` | `Quests` (feeds `js/quests.js`), rewards: `showReward()`, `First` (the first reward in three cards), `OFFERS` (the one offer of a card), `Tomorrow` (the line and the calendar file) |
 | `/* ---------- today's goal on the screen` | ring, stamp, the sheet 今日の目標; `Day` (next to the records) feeds `js/day.js` |
 | `function changed() {` | something happened: redraw what shows it |
 | `/* ---------- the 3D files` | loading, unpacking and falling back when a file is missing |

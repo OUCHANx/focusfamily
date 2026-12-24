@@ -13,6 +13,7 @@ import {ROOT, readPage, strings, listOf, pushed, ruledOut, core, text, line} fro
 import {shown} from "./onscreen.mjs";
 import {schemaFiles, sqlOf} from "./sql-env.mjs";
 import {RULE, english, writtenEnglish} from "./japanese.mjs";
+import * as QUEST from "../js/quests.js";
 
 /* Keys that are put together at run time: "ch_" + the answer of the server. One line per family, with everything the unknown part can be:
      list(name)         the elements of that list in index.html
@@ -52,9 +53,10 @@ const FAMILIES = {
 	"cam_*": () => list("CAMS"),
 	"it_*": () => list("CATALOG"),
 	"own_*": () => ["ct", "teiki", "moshi"],
+	/* coins and premium wait behind PAY */
 	"st*": () => ["shop", "closet", "coins", "premium"],
-	/* the chapters of the story */
-	"c*": () => list("CHAPTERS").map((_, i) => i + 1)
+	/* what the tasks of the quest book count (js/quests.js) */
+	"qk_*": () => [...new Set(QUEST.CH.flatMap(c => c.qs.map(q => (q.map ? "place" : q.k))))]
 };
 /* t(something) where the program alone does not show what it can be: written as in index.html, with the keys, or with the reason why there is nothing to check */
 const OPEN = {
@@ -66,6 +68,7 @@ const OPEN = {
 	"b.sub": "the same blocks",
 	"sp.name": () => pushed(page, "spots", "name"),
 	"sp.sub": () => pushed(page, "spots", "sub"),
+	"q.note": () => QUEST.CH.flatMap(c => c.qs.map(q => q.note)).filter(Boolean),
 	"ExamAsk.kind": () => ["tplHigh", "tplUni"],
 	"say": () => ["m_bkDone", "m_bkUndone"]
 };

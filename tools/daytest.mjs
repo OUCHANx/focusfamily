@@ -157,8 +157,8 @@ if (on("b")) {
 	/* before: 星を数える人 (sleepy) opened with a streak of 3 days, 雨の日の散歩人 with 7, 学園 with 10 sessions of any length */
 	const old = [...["08", "09", "10", "11", "12", "13", "14"].map(d => rec(`2026-12-${d}T20:00`, 5)), rec("2026-12-23T10:00", 40), rec("2026-12-23T11:00", 5), rec("2026-12-23T12:00", 5)],
 		v = await app("2026-12-23T18:00", {prefs: {...BASE, v: 3, goal: "other", qc: {"1-first": true}}, sessions: old, mycity: CITY});
-	const s = await v.js(`()=>{const l=Day.looks();return {v:P.v,rh:P.rh,l,open:["sleepy","rainy","campus","studio"].map(k=>AVM.skinStatus(k,l).open),ak:MC.akari,days,streak5:Quests.CH[2].qs[1].get(),first:Quests.CH[0].qs[0].get(),now:Day.now()}}`);
-	ok("b: the step ran once and wrote down the best row and the short sessions", s.v === 4 && s.rh.d === 7 && s.rh.s === 9, s);
+	const s = await v.js(`()=>{const l=Day.looks();return {v:P.v,rh:P.rh,l,open:["sleepy","rainy","campus","studio"].map(k=>AVM.skinStatus(k,l).open),ak:MC.akari,days,streak5:Quests.val(Quests.CH[2],Quests.CH[2].qs[1]),first:Quests.val(Quests.CH[0],Quests.CH[0].qs[0]),now:Day.now()}}`);
+	ok("b: the step ran once and wrote down the best row and the short sessions", s.v === 5 && s.rh.d === 7 && s.rh.s === 9, s);
 	ok("b: looks from a row or from 10 sessions stay open, the others not", s.open.join() === "true,true,true,false", s.open);
 	ok("b: the quests that counted before still count", s.streak5 === 5 && s.first >= 1, s);
 	ok("b: nothing is paid or stamped for days before", s.ak === 100 && !Object.keys(s.days).length, s);
@@ -166,10 +166,10 @@ if (on("b")) {
 	await v.p.reload();
 	await v.until(() => window.__in, null, 40000, "again");
 	await wait(600);
-	ok("b: nothing changes at the next start", JSON.stringify(await v.js("()=>[P.v,P.rh,MC.akari]")) === JSON.stringify([4, s.rh, 100]));
+	ok("b: nothing changes at the next start", JSON.stringify(await v.js("()=>[P.v,P.rh,MC.akari]")) === JSON.stringify([5, s.rh, 100]));
 	await end(v, "b");
 	const n = await app("2026-12-23T18:00", {});
-	ok("b: a new visitor", await n.js("()=>P.v===4&&P.rh.d===0&&Day.now().goal===30&&!Day.week().n"));
+	ok("b: a new visitor", await n.js("()=>P.v===5&&P.rh.d===0&&Day.now().goal===30&&!Day.week().n"));
 	ok("b: no ring before the first session", !(await n.has("#placeChip .ring")));
 	await end(n, "b new");
 }

@@ -25,9 +25,9 @@ export const CATALOG = [
   I("headwear_beret", "headwear", "ベレー帽", "beret", {unlock: {type: "akari", price: 80}}),
   I("headwear_knit", "headwear", "ニット帽", "knit", {unlock: {type: "akari", price: 120}}),
   I("headwear_straw", "headwear", "むぎわら帽子", "straw", {unlock: {type: "akari", price: 150}}),
-  I("headwear_crown", "headwear", "王冠", "crown", {unlock: {type: "coins", price: 50}}),
+  I("headwear_crown", "headwear", "王冠", "crown", {unlock: {type: "akari", price: 300}}),
   I("eyewear_round", "eyewear", "まるめがね", "round", {unlock: {type: "akari", price: 60}}),
-  I("eyewear_star", "eyewear", "星めがね", "star", {unlock: {type: "coins", price: 30}}),
+  I("eyewear_star", "eyewear", "星めがね", "star", {unlock: {type: "akari", price: 180}}),
   // First Skin Collection parts (GLB parts in assets/chibi.glb; space: body = seat space, head = head centre)
   I("top_cardigan", "top", "カーディガン", "top_cardigan", {palette: ["#6D7D50", "#82945E", "#a8743e"], extras: [{part: "top_collar", space: "body", color: "#F4EFE6"}], unlock: {type: "quest"}}),
   I("top_hoodie", "top", "ねこみみパーカー", "top_hoodie", {palette: ["#F08C78", "#e8d8b8", "#7a5aa8"], extras: [{part: "top_hoodie_cat", space: "body", color: "#F4EFE6"}], unlock: {type: "quest"}}),

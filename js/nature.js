@@ -144,21 +144,22 @@ export function nature(THREE, {day = dayOf(), bend, hq = true, reduced = false} 
 			uCloud: {value: 0.13},
 			uC: {value: new THREE.Vector3()},
 			uLight: {value: new THREE.Color("#ffffff")},
+			uHaze: {value: new THREE.Color("#8fd0fb")},
 			...bend
 		},
 		S = day.S;
 
-	/* one patch for a material of the files. o: {wind: [height where it begins, how many metres until all of it, strength], cloud, snow: how much of a flat place it covers, bare: name of a number in the shader, 1 = swept, water} */
+	/* one patch for a material of the files. o: {wind: [height where it begins, how many metres until all of it, strength], cloud, snow: how much of a flat place it covers, bare: name of a number in the shader, 1 = swept, water, haze: how much of the far hills goes into it} */
 	const alive = (m, o = {}) => {
 		if (!m || m.userData.alive) return m;
 		m.userData.alive = 1;
-		const key = `ff-nature${o.wind ? "w" + o.wind.join(",") : ""}${o.cloud ? "c" : ""}${o.snow ? "s" + o.snow + (o.bare || "") : ""}${o.water ? "a" : ""}`,
+		const key = `ff-nature${o.wind ? "w" + o.wind.join(",") : ""}${o.cloud ? "c" : ""}${o.snow ? "s" + o.snow + (o.bare || "") : ""}${o.water ? "a" : ""}${o.haze ? "h" + o.haze : ""}`,
 			prev = m.onBeforeCompile,
 			k0 = m.customProgramCacheKey();
 		m.customProgramCacheKey = () => k0 + "|" + key;
 		m.onBeforeCompile = (sh, r) => {
 			prev.call(m, sh, r);
-			Object.assign(sh.uniforms, {uT: U.uT, uWind: U.uWind, uSnow: U.uSnow, uSnowC: U.uSnowC, uCloud: U.uCloud});
+			Object.assign(sh.uniforms, {uT: U.uT, uWind: U.uWind, uSnow: U.uSnow, uSnowC: U.uSnowC, uCloud: U.uCloud, uHaze: U.uHaze});
 			sh.vertexShader =
 				`uniform float uT,uWind;varying float vFfUp,vFfCl;varying vec3 vFfW;${o.cloud ? NOISE : ""}${o.wind ? WIND : ""}\n` +
 				sh.vertexShader.replace(
@@ -174,7 +175,7 @@ vFfCl=${o.cloud ? "smoothstep(.52,.78,ffN(ffW.xz*.035+uT*vec2(.02,.011))*.7+ffN(
 ${o.wind ? `transformed+=ffWind(ffW.xyz,smoothstep(${o.wind[0].toFixed(2)},${(o.wind[0] + o.wind[1]).toFixed(2)},ffW.y)*${o.wind[2].toFixed(2)})/vec3(length(modelMatrix[0].xyz),length(modelMatrix[1].xyz),length(modelMatrix[2].xyz));` : ""}`
 				);
 			sh.fragmentShader =
-				`uniform float uT,uSnow,uCloud;uniform vec3 uSnowC;varying float vFfUp,vFfCl;varying vec3 vFfW;${o.snow || o.water ? NOISE : ""}\n` +
+				`uniform float uT,uSnow,uCloud;uniform vec3 uSnowC,uHaze;varying float vFfUp,vFfCl;varying vec3 vFfW;${o.snow || o.water ? NOISE : ""}\n` +
 				/* after the material has found its colour, before the light falls on it */
 				sh.fragmentShader.replace(
 					"#include <normal_fragment_begin>",
@@ -184,6 +185,13 @@ diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.),l*.42);diffuseColor.rgb+=vec3(1.,
 ${o.cloud ? "diffuseColor.rgb*=1.-vFfCl*uCloud;" : ""}
 ${o.snow ? `{float cv=uSnow*${(+o.snow).toFixed(2)}${o.bare ? `*(1.-.8*${o.bare})` : ""},sn=ffN(vFfW.xz*.55+3.)*.65+ffN(vFfW.xz*1.7+vFfW.y)*.35,sf=smoothstep(.15,.7,length(fwidth(vFfW.xz)));
 diffuseColor.rgb=mix(diffuseColor.rgb,uSnowC,mix(smoothstep(.96-cv,1.02-cv,sn*.9+.05),cv,sf)*smoothstep(.40,.56,vFfUp+(ffN(vFfW.xz*1.3)-.5)*.3)*.96);}` : ""}`
+				).replace(
+					"#include <fog_fragment>",
+					/* the hills behind the town take the colour of the sky, however near the camera is: softer than what stands in front of them */
+					`#include <fog_fragment>
+${o.haze ? `#ifdef USE_FOG
+gl_FragColor.rgb=mix(gl_FragColor.rgb,uHaze,smoothstep(74.,122.,length(vFfW.xz))*${(+o.haze).toFixed(2)});
+#endif` : ""}`
 				);
 		};
 		m.needsUpdate = true;

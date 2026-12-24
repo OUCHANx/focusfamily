@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-gnXRnk1C4OPCljKyokTP4+Xg/N4Vl+hExD0741bTYwg=' 'sha256-PIiwQUmwunUu5lQ6c7dq5ep1Lf1auP8zDvDQ0hzNSCo=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-7OdO3dGnvkK/MC+O4ARdJFTWHJaHRygSIqGVCajGITc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-gnXRnk1C4OPCljKyokTP4+Xg/N4Vl+hExD0741bTYwg=' 'sha256-Zi1s03Hm92vVh8nDH/cGUx4eRA79SVWONkDfHNIfovs=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-89IKYWQGEtm52ZKkdgDm5NvRg4whCJXqYOacy4TPhAI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -173,11 +173,11 @@ addEventListener("unhandledrejection", e => Oops.note(e.reason));
 		"./js/ground.js": "./js/ground.js?v=f6fdc0",
 		"./js/journey.js": "./js/journey.js?v=589615",
 		"./js/log.js": "./js/log.js?v=e3334a",
-		"./js/nature.js": "./js/nature.js?v=be38ad",
+		"./js/nature.js": "./js/nature.js?v=d88831",
 		"./js/plan.js": "./js/plan.js?v=d12f09",
 		"./js/qr.js": "./js/qr.js?v=699684",
 		"./js/quests.js": "./js/quests.js?v=9c95e0",
-		"./js/sky.js": "./js/sky.js?v=d7898b",
+		"./js/sky.js": "./js/sky.js?v=f73af7",
 		"./js/story.js": "./js/story.js?v=216db7",
 		"./js/toon.js": "./js/toon.js?v=8d973f",
 		"./js/week.js": "./js/week.js?v=acce23",
@@ -12090,11 +12090,11 @@ const FILES = {
 	"js/ground.js": "f6fdc0",
 	"js/journey.js": "589615",
 	"js/log.js": "e3334a",
-	"js/nature.js": "be38ad",
+	"js/nature.js": "d88831",
 	"js/plan.js": "d12f09",
 	"js/qr.js": "699684",
 	"js/quests.js": "9c95e0",
-	"js/sky.js": "d7898b",
+	"js/sky.js": "f73af7",
 	"js/story.js": "216db7",
 	"js/toon.js": "8d973f",
 	"js/week.js": "acce23",
@@ -25548,6 +25548,29 @@ async function buildScene() {
 			if (m.emissive) m.emissiveIntensity = e;
 		}
 	});
+	/* people in the town at night: the street lamps warm them a little, so that faces and clothes keep their colours */
+	const uLamp = {value: new THREE.Vector3()},
+		byLamp = m => {
+			if (m.userData.byLamp || !m.emissive) return m;
+			m.userData.byLamp = true;
+			const before = m.onBeforeCompile,
+				key = m.customProgramCacheKey;
+			m.onBeforeCompile = function (sh, ...more) {
+				before.call(this, sh, ...more);
+				sh.uniforms.uLamp = uLamp;
+				sh.fragmentShader = sh.fragmentShader
+					.replace("#include <common>", "#include <common>\nuniform vec3 uLamp;")
+					.replace(
+						"#include <emissivemap_fragment>",
+						"#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*uLamp;"
+					);
+			};
+			m.customProgramCacheKey = function () {
+				return key.call(this) + "|lamp";
+			};
+			return m;
+		};
+	byHour(q => uLamp.value.set(0.5, 0.36, 0.26).multiplyScalar(q.lamp));
 	/* light on the ground: brightest and a little warmer in the middle, fading to nothing. spots: [x, z, width, depth, turn, strength, colour]; one draw call for all */
 	let poolTx = null;
 	const poolMat = (o = {}) => {
@@ -27820,6 +27843,7 @@ vColor=vec4(color.rgb*(color.a<.1?instanceColor.xyz:color.a<.7?own:vec3(1.)),1.)
 				skinCol: SKC(av.skin)
 			});
 			g.add(AVT.root);
+			if (CITY) AVT.root.traverse(o => [].concat(o.material || []).forEach(byLamp));
 			/* Tomoru, the lantern guide, floats beside you in town */
 			if (CITY && V2.tomoru) {
 				TMG = new THREE.Group();
@@ -28520,6 +28544,13 @@ vColor=vec4(color.rgb*(color.a<.1?instanceColor.xyz:color.a<.7?own:vec3(1.)),1.)
 	const drawMini = () => {
 		if (!miniBase) return;
 		mg.drawImage(miniBase, 0, 0);
+		/* in the evening and at night the map is in the same light as the town, so that it does not shine in the corner */
+		if (cityLay && G4.lamp) {
+			mg.globalCompositeOperation = "multiply";
+			mg.fillStyle = G4.stars > 0.9 ? "#8b98dc" : "#d2dade";
+			mg.fillRect(0, 0, 300, 300);
+			mg.globalCompositeOperation = "source-over";
+		}
 		mg.save();
 		mg.translate(MX(W.x), MZ(W.z));
 		mg.rotate(-W.ry);
@@ -32683,7 +32714,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		const fill = () => {
 			if (!F) return;
 			crowd = F.crowd(L, {seed: hash(dayKey(now()) + "folk") % 1e6, weigh: id => who(id).r});
-			const meshes = F.folkMeshes(THREE, tone(TM("#ffffff", {roughness: 0.92}), "things")),
+			const meshes = F.folkMeshes(THREE, byLamp(tone(TM("#ffffff", {roughness: 0.92}), "things"))),
 				shades = new THREE.InstancedMesh(
 					new THREE.PlaneGeometry(1.7, 1.7).rotateX(-Math.PI / 2),
 					new THREE.MeshBasicMaterial({map: shTex, transparent: true, depthWrite: false}),
@@ -32726,7 +32757,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 				const [a, b, d, e] = f.look,
 					pick = (l, u) => l[Math.floor(u * l.length)],
 					set = [
-						pick(["#c8704f", "#5d8076", "#d9a24a", "#55688f", "#b8705e", "#7d9276", "#806080", "#e8dcc4"], a),
+						pick(["#ff8d6e", "#58c398", "#f7c64e", "#6f9be6", "#ff9dbc", "#8fcf7a", "#a98be0", "#fff1d6"], a),
 						pick(hairCols, b),
 						pick(SKIN, d),
 						pick(["#4f5d86", "#6a5a4a", "#3f4a5a", "#8a7a66"], e)
@@ -32823,7 +32854,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			alive = nature.nature(THREE, {day, bend: BEND, hq: HQ, reduced: REDUCED || calm}),
 			lamp = {value: 0},
 			halo = {value: 0},
-			wearSnow = {snow: 0.72},
+			wearSnow = {snow: 0.72, haze: 0.45},
 			made = (glow, o = wearSnow) => alive.alive(clay.material({glow}), o),
 			stone = made(lamp),
 			moving = [],
@@ -32843,6 +32874,9 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			lamp.value = q.lamp;
 			halo.value = q.lamp * (HQ ? 1 : 0.5);
 			alive.U.uLight.value.set(q.air);
+			/* the haze comes after the colours are ready for the screen (three.js does the same with its fog) */
+			alive.U.uHaze.value.set(q.sky[1]);
+			if (!HQ) alive.U.uHaze.value.convertLinearToSRGB();
 			clay.green.value.set(...q.land);
 		});
 		/* shapes of the town files bring enough corners for the bent world; big, flat or small ones throw no shadow */
@@ -32873,7 +32907,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		/* trees: every kind is one shape drawn many times. The seasons colour the near ones one by one */
 		{
 			const kinds = L.trees.reduce((a, t) => ((a[t[4]] ||= []).push(t), a), {}),
-				wind = made(lamp, {wind: [0.9, 2.4, 1], snow: 0.8}),
+				wind = made(lamp, {wind: [0.9, 2.4, 1], snow: 0.8, haze: 0.3}),
 				o = new THREE.Object3D(),
 				c = new THREE.Color(),
 				/* a tree keeps its number between 0 and 1 all year */

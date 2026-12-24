@@ -24,19 +24,20 @@ async function clouds(W, wait) {
 			ww = w * D,
 			hh = h * D,
 			puffs = [],
-			n = Math.round((small ? 9 : 24) + w * 0.9),
+			n = Math.round((small ? 9 : 16) + w * 0.6),
 			tops = [0, 1, 2].map(() => [(R() - 0.5) * 1.1, 0.45 + R() * 0.55, 0.2 + R() * 0.25]);
 		for (let i = 0; i < n; i++) {
 			const u = (((i + R() * 0.8) / n) * 2 - 1) * 0.96,
 				edge = Math.sqrt(Math.max(0, 1 - u * u)),
 				hill = Math.max(...tops.map(([m, t, q]) => t * Math.exp(-(((u - m) / q) ** 2) * 0.5)), 0.22) * edge,
 				f = Math.pow(R(), 0.75),
-				r = hh * (0.13 + 0.17 * edge) * (0.7 + R() * 0.6) * (1.1 - f * 0.35);
-			puffs.push([X + u * ww * 0.5, Y - f * hill * hh - r * 0.35, r, f * hill]);
+				r = hh * (0.13 + 0.19 * edge) * (0.62 + Math.pow(R(), 1.6) * 0.72) * (1.12 - f * 0.35);
+			/* only some of them show their dark side: a row of equal crescents would look like the scales of a fish */
+			puffs.push([X + u * ww * 0.5, Y - f * hill * hh - r * 0.35, r, f * hill, R() < 0.55 ? 0.3 : 1, R() * r * 0.9]);
 		}
-		puffs.sort((p, q) => p[1] + p[2] * 0.5 - q[1] - q[2] * 0.5);
+		puffs.sort((p, q) => p[1] + p[2] * 0.5 + p[5] - q[1] - q[2] * 0.5 - q[5]);
 		/* what leaves the picture on one side comes in on the other */
-		for (const [x0, y, r, hi] of puffs)
+		for (const [x0, y, r, hi, dark] of puffs)
 			for (const x of [x0 - W, x0, x0 + W]) {
 				if (x + r < 0 || x - r > W) continue;
 				const a = g.createRadialGradient(x - r * 0.55, y - r * 0.62, 0, x - r * 0.55, y - r * 0.62, r * 1.85),
@@ -44,7 +45,7 @@ async function clouds(W, wait) {
 				for (const [s, v] of [
 					[0, 0.42],
 					[0.5, 0.22],
-					[1, -0.22]
+					[1, 0.22 - 0.44 * dark]
 				])
 					a.addColorStop(s, `rgb(${L(k + v)},255,0)`);
 				g.fillStyle = a;
@@ -139,7 +140,9 @@ export function sky(THREE, {lite = false, wait = null} = {}) {
 			t.format = THREE.RGFormat;
 			t.colorSpace = THREE.NoColorSpace;
 			t.wrapS = THREE.RepeatWrapping;
-			t.anisotropy = 4;
+			/* the sky is always seen larger than it is painted: no smaller copies */
+			t.generateMipmaps = false;
+			t.minFilter = THREE.LinearFilter;
 			U.uT.value = t;
 			U.uCover.value = cover;
 			return t;

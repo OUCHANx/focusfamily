@@ -84,14 +84,14 @@ export function freezeInit({scene, look, looks, sessions, prefs = {}, at = 19}) 
 		const o = P[fn];
 		P[fn] = function (...a) { C.calls++; C.tris += (a[0] === 4 ? a[n] / 3 : a[0] === 5 ? a[n] - 2 : 0) * (k ? a[k] : 1); return o.apply(this, a); };
 	}
-	/* memory of the pictures on the surfaces (drawn in code or from the 3D files), with their smaller copies: 4 bytes a point and a third more */
+	/* memory of the pictures on the surfaces (drawn in code or from the 3D files), with their smaller copies: 4 bytes a point (2 for a picture with two numbers a point: the clouds) and a third more */
 	window.__tex = 0;
 	const sub = P.texSubImage2D, had = new WeakMap();
 	P.texSubImage2D = function (...a) {
 		const i = a.at(-1);
 		if (i && i.width && !a[1]) {
 			/* a picture that is drawn again (when the letters have come) stays in the same memory */
-			const n = (i.width * i.height * 16) / 3, tex = a[0] === this.TEXTURE_2D && this.getParameter(this.TEXTURE_BINDING_2D);
+			const n = (i.width * i.height * (a.at(-3) === this.RG ? 8 : 16)) / 3, tex = a[0] === this.TEXTURE_2D && this.getParameter(this.TEXTURE_BINDING_2D);
 			window.__tex += n - ((tex && had.get(tex)) || 0);
 			if (tex) had.set(tex, n);
 		}

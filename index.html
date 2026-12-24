@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-DxRAuNT31chcX071e1sgidlxC+C88Sh78WRq4Bam9JU=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-XeAKJh6XAJUpfGb/Vib7yhQ3NSSJlckTZhSdJ+5VODc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-DxRAuNT31chcX071e1sgidlxC+C88Sh78WRq4Bam9JU=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-3ilXDisp1Qzfl7oEUzxLT/rzm/opCPag4NIEV0erSps='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -558,8 +558,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 .prof .safe{
 	display:block;
 	min-height:var(--hit);
-	margin-top:var(--space-1);
-	padding:0;
+	padding:0 var(--space-1);
 	border:0;
 	background:none;
 	color:var(--soft);
@@ -8417,9 +8416,9 @@ body.dim :is(.stage>:not(canvas),.over,#toast,#hint){
    <h2 data-i="pvH">プライバシー</h2>
    <p class="calmline" id="pvStop" hidden></p>
    <div class="row setrow" id="pvChat"><label for="chatOn" data-i="chSetting">部屋のチャットを使う（スタンプと、友だちへのひとこと）</label><input type="checkbox" class="sw" id="chatOn"></div>
+   <p class="note" id="pvKid" data-i="chUnder13" hidden></p>
    <div id="pvRoom" hidden><div class="row setrow"><label for="roomOn" data-i="pvRoom">どの部屋にいるか、友だちに見せる</label><input type="checkbox" class="sw" id="roomOn" aria-describedby="pvRoomN"></div><p class="note" id="pvRoomN" data-i="pvRoomN">オフのときは、友だちに「勉強中」とだけ見えます。</p></div>
    <div id="pvAsk" hidden><div class="row setrow"><label for="askOn" data-i="pvAsk">知らない人からの友だち申請を受けとる</label><input type="checkbox" class="sw" id="askOn" aria-describedby="pvAskN"></div><p class="note" id="pvAskN" data-i="pvAskN">オフのときに申請できるのは、あなたの招待リンクかユーザー名を知っている人と、招待コードで入ったグループの人だけです。</p></div>
-   <p class="note" id="pvKid" data-i="chUnder13" hidden></p>
    <div class="row setrow" id="pvAge" hidden><span data-i="pvAge">生まれた年と月（まだ答えていません）</span><button type="button" class="btn" id="b-age" data-i="pvAgeGo">答える</button></div>
    <div class="row setrow" id="pvBlk" hidden><span id="pvBlkN"></span><button type="button" class="btn" id="b-blk" data-i="pvBlkGo">見る</button></div>
    <div id="pvLink" hidden><div class="row setrow"><span data-i="pvLink">招待リンク</span><button type="button" class="btn" id="b-link" data-i="pvLinkGo">新しくする</button></div><p class="note" data-i="pvLinkN">知らない人に広まってしまったときに使います。前に送ったリンクからは、申請がとどきにくくなります。</p></div>
@@ -14287,7 +14286,7 @@ const Net = {
 	/* what the last try gave, and the button */
 	again() {
 		if (Presence.left)
-			return `<div class="net-row"><p class="note net-still">${esc(t("mvGoN"))}</p><button type="button" class="btn net-go" data-anew${Presence.hand ? " disabled" : ""}>${esc(t(Presence.hand ? "netDoing" : "mvGo"))}</button></div>`;
+			return `<div class="net-row"><p class="note">${esc(t("mvGoN"))}</p><button type="button" class="btn net-go" data-anew${Presence.hand ? " disabled" : ""}>${esc(t(Presence.hand ? "netDoing" : "mvGo"))}</button></div>`;
 		return `<div class="net-row">${this.still()}${this.btn(true)}</div>`;
 	},
 	card() {
@@ -17534,8 +17533,8 @@ Object.assign(I18N.ja, {
 	pvLinkN: "知らない人に広まってしまったときに使います。前に送ったリンクからは、申請がとどきにくくなります。",
 	pvLinkOk: "招待リンクを新しくしました",
 	pvOff: "つながっているときに変えられます",
-	stopUntil: "{d}まで、チャット・友だち申請・あかりをおくること・グループに入ることができません。",
-	stopEver: "チャット・友だち申請・あかりをおくること・グループに入ることができません。",
+	stopUntil: "{d}まで、チャット、友だち申請、あかりを贈ること、グループに入ることはできません。",
+	stopEver: "チャット、友だち申請、あかりを贈ること、グループに入ることは、もうできません。",
 	stopWhy: "利用のルールが守られなかったためです。タイマーと記録は、いつもどおり使えます。",
 	stopRules: "利用のルールを読む"
 });
@@ -17654,7 +17653,7 @@ const Safe = {
 	/* a stop that is still running: {n, forever, until} */
 	ban() {
 		const b = this.st?.ban;
-		return b && (b.forever || b.until > Date.now() + (Presence.offset || 0)) ? b : null;
+		return b && (b.forever || b.until > now()) ? b : null;
 	},
 	/* the calm sentence for a stopped person, the same everywhere; "" for all others */
 	stop() {
@@ -19804,17 +19803,18 @@ function renderProf() {
 					? "pending"
 					: "none"
 			: "";
-	const stop = real ? Safe.stop() : "";
+	const stop = real ? Safe.stop() : "",
+		safe = real ? `<button type="button" class="safe" data-pa="safe">${esc(t("frBlock"))}</button>` : "";
 	const acts = stop
-		? stop
+		? stop + safe
 		: real && Friends.ready
-			? `<div class="pacts">${fst === "friend" ? `<span class="pill2">👥 ${esc(t("pfIsFriend"))}</span>` : fst === "pending" ? `<span class="pill2">${esc(t("frSent"))}</span>` : Safe.on && p.ask ? `<button type="button" class="sb2" data-pa="add" data-u="${esc(p.id)}" data-n="${esc(p.name)}">👥 ${esc(t("pfAdd"))}</button>` : ""}<button type="button" class="sb2 gift" data-pa="gift" data-u="${esc(p.id)}">🎁 ${esc(t("pfGift"))}</button></div>`
-			: "";
+			? `<div class="pacts">${fst === "friend" ? `<span class="pill2">👥 ${esc(t("pfIsFriend"))}</span>` : fst === "pending" ? `<span class="pill2">${esc(t("frSent"))}</span>` : Safe.on && p.ask ? `<button type="button" class="sb2" data-pa="add" data-u="${esc(p.id)}" data-n="${esc(p.name)}">👥 ${esc(t("pfAdd"))}</button>` : ""}<button type="button" class="sb2 gift" data-pa="gift" data-u="${esc(p.id)}">🎁 ${esc(t("pfGift"))}</button>${safe}</div>`
+			: safe;
 	profDraw(`<button class="x" type="button" aria-label="${esc(t("bookEnd"))}">✕</button><div class="who"><span class="av" style="background:${esc(p.color || "#888")}"></span><div><b>${esc(p.name)}</b><small>${h ? "@" + esc(h) + " · " : ""}${esc(badge)} · ${esc(statusOf(p))}${p.solo ? " · " + esc(t("lbSolo")) : ""}</small></div></div>${me && P.nickAuto ? `<p class="pnote">${esc(t("pfAuto"))}</p><div class="pacts"><button type="button" class="sb2" data-pa="name">${esc(t("pfName"))}</button></div>` : ""}
     <div class="box"><p>${esc(t("pfTask"))}</p><div>${v(p.task)}</div></div>
     <div class="box"><p>${esc(t("pfMusic"))}</p><div>${mu && mu !== "off" ? "♪ " + esc(t("st_" + mu)) : esc(t("musicOff"))}</div></div>
     ${me && P.goal ? `<div class="box"><p>${esc(t("ccGoal"))}</p><div>${esc(t("goal_" + P.goal))}</div></div>` : ""}${me || dream ? `<div class="box dream"><p>${esc(t("pfDream"))}</p><div>${dream ? esc(quote(dream)) : esc(t("pfMyDream"))}</div></div>` : ""}
-    <div class="stats">${me ? `<div><b>${v(st.streak)}</b><span>${esc(t("pfStreak"))}</span></div>` : ""}<div><b>${v(st.hours)}${st.hours != null ? esc(t("unitH")) : ""}</b><span>${esc(t("pfHours"))}</span></div><div><b>${v(st.sess)}</b><span>${esc(t("pfSess"))}</span></div></div>${acts}${real ? `<button type="button" class="safe" data-pa="safe">${esc(t("frBlock"))}</button>` : ""}${me ? `<div class="pacts"><button type="button" class="sb2" data-pa="stand">${esc(t("leave"))}</button></div>` : ""}`);
+    <div class="stats">${me ? `<div><b>${v(st.streak)}</b><span>${esc(t("pfStreak"))}</span></div>` : ""}<div><b>${v(st.hours)}${st.hours != null ? esc(t("unitH")) : ""}</b><span>${esc(t("pfHours"))}</span></div><div><b>${v(st.sess)}</b><span>${esc(t("pfSess"))}</span></div></div>${acts}${me ? `<div class="pacts"><button type="button" class="sb2" data-pa="stand">${esc(t("leave"))}</button></div>` : ""}`);
 }
 $("prof").addEventListener("click", async e => {
 	if (e.target.closest(".x")) {

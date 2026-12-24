@@ -94,8 +94,8 @@ const HOURS = [[7, "morning"], [12, "day"], [17, "evening"], [19, "night"]];
 /* the moon stands in the opening view, not behind a button or a name */
 for (const size of [[1280, 800], [390, 844], [360, 640], [768, 1024], [1280, 800, "reduce"]]) {
 	const p = await open({}, size, 20, size[2] || "no-preference");
-	/* the camera comes down slowly first */
-	await p.waitForFunction(() => { const d = window.__ff.Map3D.view().d, n = performance.now(); if (window.__d !== d) { window.__d = d; window.__t = n; } return n - window.__t > 900; }, null, {timeout: 60000, polling: 100});
+	/* the camera comes down slowly first, by pictures and not by the clock: 55 pictures, on a busy computer without a graphics card more than a minute */
+	await p.waitForFunction(() => { const d = window.__ff.Map3D.view().d, n = performance.now(); if (window.__d !== d) { window.__d = d; window.__t = n; } return n - window.__t > 900; }, null, {timeout: 300000, polling: 100});
 	await pic(p, "moon-" + size.join("-"));
 	const m = await p.evaluate(() => { const [x, y, r] = window.__ff.Map3D.orb(), at = [[0, 0], [-r, 0], [r, 0], [0, -r], [0, r]].map(([a, b]) => document.elementFromPoint(x + a, y + b)); return {x: Math.round(x), y: Math.round(y), r: Math.round(r), free: at.filter(e => e?.tagName === "CANVAS").length, hides: at.filter(e => e && e.tagName !== "CANVAS").map(e => e.id || e.className || e.tagName)}; });
 	/* seen, not behind a hill: the picture is bright there */

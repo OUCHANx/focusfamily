@@ -151,6 +151,8 @@ export function nature(THREE, {day = dayOf(), bend, hq = true, reduced = false} 
 			uC: {value: new THREE.Vector3()},
 			uLight: {value: new THREE.Color("#ffffff")},
 			uHaze: {value: new THREE.Color("#8fd0fb")},
+			/* 1: the land ends in the light of the sky without a line */
+			uEdge: {value: 0},
 			...bend
 		},
 		S = day.S;
@@ -167,7 +169,7 @@ export function nature(THREE, {day = dayOf(), bend, hq = true, reduced = false} 
 		m.customProgramCacheKey = () => k0 + "|" + key;
 		m.onBeforeCompile = (sh, r) => {
 			prev.call(m, sh, r);
-			Object.assign(sh.uniforms, {uT: U.uT, uWind: U.uWind, uSnow: U.uSnow, uSnowC: U.uSnowC, uCloud: U.uCloud, uHaze: U.uHaze});
+			Object.assign(sh.uniforms, {uT: U.uT, uWind: U.uWind, uSnow: U.uSnow, uSnowC: U.uSnowC, uCloud: U.uCloud, uHaze: U.uHaze, uEdge: U.uEdge});
 			sh.vertexShader =
 				`uniform float uT,uWind;varying float vFfUp,vFfCl;varying vec3 vFfW;${o.cloud ? NOISE : ""}${o.wind ? WIND : ""}\n` +
 				sh.vertexShader.replace(
@@ -183,7 +185,7 @@ vFfCl=${o.cloud ? "smoothstep(.52,.78,ffN(ffW.xz*.035+uT*vec2(.02,.011))*.7+ffN(
 ${o.wind ? `transformed+=ffWind(ffW.xyz,smoothstep(${o.wind[0].toFixed(2)},${(o.wind[0] + o.wind[1]).toFixed(2)},ffW.y)*${o.wind[2].toFixed(2)})/vec3(length(modelMatrix[0].xyz),length(modelMatrix[1].xyz),length(modelMatrix[2].xyz));` : ""}`
 				);
 			sh.fragmentShader =
-				`uniform float uT,uSnow,uCloud;uniform vec3 uSnowC,uHaze;varying float vFfUp,vFfCl;varying vec3 vFfW;${o.snow || o.haze ? NOISE : ""}\n` +
+				`uniform float uT,uSnow,uCloud,uEdge;uniform vec3 uSnowC,uHaze;varying float vFfUp,vFfCl;varying vec3 vFfW;${o.snow || o.haze ? NOISE : ""}\n` +
 				/* after the material has found its colour, before the light falls on it */
 				sh.fragmentShader.replace(
 					"#include <normal_fragment_begin>",
@@ -203,7 +205,8 @@ diffuseColor.rgb=mix(diffuseColor.rgb*(1.-.22*smoothstep(-.10,0.,f)),mix(uSnowC*
 					/* the hills behind the town take the colour of the sky, however near the camera is: softer than what stands in front of them, with mist at their foot */
 					`#include <fog_fragment>
 ${o.haze ? `#ifdef USE_FOG
-{float r=length(vFfW.xz);gl_FragColor.rgb=mix(gl_FragColor.rgb,uHaze,min(.85,smoothstep(74.,122.,r)*${(+o.haze).toFixed(2)}+(1.-smoothstep(0.,6.5,vFfW.y))*smoothstep(78.,104.,r)*.5));}
+{float r=length(vFfW.xz);gl_FragColor.rgb=mix(gl_FragColor.rgb,uHaze,min(.85,smoothstep(74.,122.,r)*${(+o.haze).toFixed(2)}+(1.-smoothstep(0.,6.5,vFfW.y))*smoothstep(78.,104.,r)*.5));
+gl_FragColor.rgb=mix(gl_FragColor.rgb,uHaze,uEdge*smoothstep(96.,140.,r)*(1.-smoothstep(4.,16.,vFfW.y)));}
 #endif` : ""}`
 				);
 		};

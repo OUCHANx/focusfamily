@@ -1,7 +1,7 @@
 /* The ground of the town as one sheet: a lawn with brush strokes, flagstone ways with a soft uneven edge, the round square with its star. Everything is worked out from the
    place on the map, so there are no shapes for the ways, no two layers that flicker on each other, and the lines are clean from the air and from the ground.
      ground(THREE, layout, {lite, radius, green})   {mesh, material, colours({gA: "#rrggbb"})}      layout: assets/plaza.json
-   The measures are those the walkers, the map and the tests know: square 11, ring road 13 to 17, twelve ways to the doors, the way south to the gate. */
+   The measures are those the walkers, the map and the tests know: square 11, ring road 13 to 17, twelve ways to the doors, the way south to the gate, and the path that goes on over the railway into the country. */
 export const COLOURS = {
 	/* lawn: middle, light, dark, edge and blades */
 	gA: "#92d565",
@@ -33,11 +33,12 @@ float gMin(float a,float b,float k){float h=clamp(.5+.5*(b-a)/k,0.,1.);return mi
 float gWay(vec2 p){
  float r=length(p),a=atan(p.x,p.y),k=floor(a*1.909859+.5),f=a-k*.523599,q=a-floor(a*.6366198+.5)*1.570796;
  float L=uLen[int(mod(k,12.))],ring=abs(r-15.)-1.75,spoke=max(abs(r*sin(f))-1.15-.95*smoothstep(L-3.4,L-1.3,r),max(r-L,14.-r)),four=max(abs(r*sin(q))-1.6,max(r-14.,9.-r));
- return gMin(gMin(ring,spoke,1.6),min(four,r-10.9),.9);}
+ float lane=max(abs(p.x-3.2*sin((p.y-41.)*.085))-1.15-.95*(1.-smoothstep(41.,47.,p.y)),39.-p.y);
+ return min(gMin(gMin(ring,spoke,1.6),min(four,r-10.9),.9),lane);}
 #ifdef LITE
 vec3 gStones(vec2 q){return mix(sA,sB,.45);}
 /* two layers, the second one turned: one alone would show the squares it is made of */
-vec3 gLawn(vec2 p){float n=gN(p*vec2(.20,.13)+3.)*.6+gN(vec2(p.x*.8-p.y*.6,p.x*.6+p.y*.8)*vec2(.31,.22)+9.)*.4,w=fwidth(n)+.01;return mix(gA,mix(gB,gC,step(n,.5)),smoothstep(.10-w,.10+w,abs(n-.5))*.8);}
+vec3 gLawn(vec2 p){float n=gN(p*vec2(.20,.13)+3.)*.6+gN(vec2(p.x*.8-p.y*.6,p.x*.6+p.y*.8)*vec2(.31,.22)+9.)*.4,w=fwidth(n)+.01;return mix(gA,mix(gB,gC,step(n,.5)),smoothstep(.10-w,.10+w,abs(n-.5))*.4);}
 #else
 /* flagstones: the cell of the nearest of scattered points; from far away one calm colour */
 vec3 gStones(vec2 q){
@@ -50,7 +51,7 @@ vec3 gStones(vec2 q){
 vec3 gLawn(vec2 p){
  float a=fwidth(p.x)+fwidth(p.y),bl=(abs(fract(p.x*3.1+gN(p*2.)*1.3)-.5)-.25)*(1.-smoothstep(.1,.5,a));
  float n1=gN(p*vec2(.20,.13)+3.)*.7+gN(p*vec2(.62,.40)+8.)*.3+bl*.10,n2=gN(p*vec2(.34,.21)+31.)*.65+gN(p*vec2(.9,.6)+11.)*.35+bl*.13,w1=fwidth(n1)+.008,w2=fwidth(n2)+.008;
- vec3 c=mix(gA,gB,smoothstep(.52-w1,.52+w1,n1));c=mix(c,gC,smoothstep(.63-w2,.63+w2,n2)*.8);
+ vec3 c=mix(gA,gB,smoothstep(.52-w1,.52+w1,n1)*.55);c=mix(c,gC,smoothstep(.63-w2,.63+w2,n2)*.4);
  if(a<.16){
   vec2 q=p/.85,i=floor(q),f=(fract(q)-.5-(vec2(gH(i+3.),gH(i+9.))-.5)*.6)*.85;float g=0.;
   for(int j=-1;j<2;j++){float y=(-f.y+.10)/.21,x=f.x-float(j)*(.03+.05*y);g=max(g,(1.-smoothstep(.017*(1.-y),.017*(1.-y)+a*.6,abs(x)))*step(0.,y)*step(y,1.));}

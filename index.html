@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-D879NfwcLVBjK5uMOeMRaqpHIq8zhrkgjIUWMRF0QTM=' 'sha256-0ukL4VKtN2lqxc1cmwrgPXSkiaISZD37Q/sBGhy0qpg=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-GgNupVXqk48V7UVGYJrJilF9FaFVuBCAevOy+Xclk24='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-D879NfwcLVBjK5uMOeMRaqpHIq8zhrkgjIUWMRF0QTM=' 'sha256-xbhxFXfXZHARlvpt3CO9ShXuFfr+HcGA9G0F/lDAKjM=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-YrVkAo0R6VmkryLFBKAjz//lxm2p4I33TknDMMn03to='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -323,13 +323,13 @@ try {
 		"./js/faces.js": "./js/faces.js?v=11c28b",
 		"./js/folk.js": "./js/folk.js?v=1bd5c4",
 		"./js/fx.js": "./js/fx.js?v=416501",
-		"./js/ground.js": "./js/ground.js?v=1b009d",
+		"./js/ground.js": "./js/ground.js?v=38a6be",
 		"./js/icons.js": "./js/icons.js?v=870a32",
 		"./js/journey.js": "./js/journey.js?v=589615",
 		"./js/letters.js": "./js/letters.js?v=211a6e",
 		"./js/log.js": "./js/log.js?v=e3334a",
-		"./js/meadow.js": "./js/meadow.js?v=877f13",
-		"./js/nature.js": "./js/nature.js?v=b66d8a",
+		"./js/meadow.js": "./js/meadow.js?v=119584",
+		"./js/nature.js": "./js/nature.js?v=398d48",
 		"./js/paint.js": "./js/paint.js?v=cdaeb0",
 		"./js/parts.js": "./js/parts.js?v=edb545",
 		"./js/people/body.js": "./js/people/body.js?v=f42bfe",
@@ -10107,14 +10107,38 @@ body.inroom .stage:has(#b-chat:not([hidden])) .hud.tl{
 .tag.big.dot :is(.nm,em,small){
 	display:none
 }
-.tag.big.dot .pin{
+/* no room for the name: the picture of the place, and small beside it whether it is open or still closed */
+.tag .mark{
+	display:none;
+	flex:none;
 	width:22px;
 	height:22px;
-	border-width:4px;
+	margin:6px
+}
+.tag.big.dot .mark{
+	display:block
+}
+.tag.big.dot.lock .mark{
+	opacity:.62
+}
+.tag.big.dot .pin{
+	position:absolute;
+	right:-2px;
+	bottom:-2px;
+	width:12px;
+	height:12px;
+	border-width:2px;
 	box-shadow:none
 }
-.tag.big.dot b .ic{
-	margin:3px
+.tag.big.dot.lock b .ic{
+	position:absolute;
+	right:-5px;
+	bottom:-4px;
+	width:18px;
+	height:18px
+}
+.tag.big.dot:not(.lock) b .ic{
+	margin:7px
 }
 @media(pointer:coarse){
 	.tag{
@@ -15504,13 +15528,13 @@ const FILES = {
 	"js/faces.js": "11c28b",
 	"js/folk.js": "1bd5c4",
 	"js/fx.js": "416501",
-	"js/ground.js": "1b009d",
+	"js/ground.js": "38a6be",
 	"js/icons.js": "870a32",
 	"js/journey.js": "589615",
 	"js/letters.js": "211a6e",
 	"js/log.js": "e3334a",
-	"js/meadow.js": "877f13",
-	"js/nature.js": "b66d8a",
+	"js/meadow.js": "119584",
+	"js/nature.js": "398d48",
 	"js/paint.js": "cdaeb0",
 	"js/parts.js": "edb545",
 	"js/people/body.js": "f42bfe",
@@ -15532,49 +15556,49 @@ const FILES = {
 	"js/world.js": "aba7b2",
 	"assets/bld/library.glb": "624070",
 	"assets/chibi.glb": "9f783a",
-	"assets/home.glb": "4c821c",
+	"assets/home.glb": "50216f",
 	"assets/houses.glb": "950de9",
-	"assets/items/armchair.png": "8ddd6e",
-	"assets/items/beacon.png": "365dc3",
-	"assets/items/bed.png": "0fc93e",
-	"assets/items/bench.png": "7cd5cd",
-	"assets/items/books.png": "6e111e",
-	"assets/items/bush.png": "3ec8c0",
-	"assets/items/cactus.png": "5311e0",
-	"assets/items/cafe.png": "8f042c",
-	"assets/items/clock.png": "9d738b",
-	"assets/items/crate.png": "63aaa4",
-	"assets/items/ctable.png": "556379",
-	"assets/items/desk.png": "3a39f2",
-	"assets/items/fence.png": "d5eb86",
-	"assets/items/floorlamp.png": "133812",
-	"assets/items/flower.png": "adbcd1",
-	"assets/items/fountain.png": "7348f7",
-	"assets/items/frame.png": "6f7491",
-	"assets/items/gazebo.png": "efffbe",
-	"assets/items/house.png": "52ef67",
-	"assets/items/hydrant.png": "175d6e",
-	"assets/items/lamp.png": "a739f6",
-	"assets/items/lowtable.png": "d27570",
-	"assets/items/path.png": "4e7fc3",
-	"assets/items/pond.png": "131556",
-	"assets/items/rug.png": "1ee0ed",
-	"assets/items/sakura.png": "0df0ac",
-	"assets/items/shelf.png": "43d1b1",
-	"assets/items/sofa.png": "2cc65d",
-	"assets/items/statue.png": "4c05df",
-	"assets/items/tree.png": "de6210",
-	"assets/items/treehouse.png": "d075ee",
-	"assets/items/vending.png": "762a09",
-	"assets/items/watertower.png": "bd79c0",
+	"assets/items/armchair.png": "d0d1c8",
+	"assets/items/beacon.png": "4053ad",
+	"assets/items/bed.png": "e059d5",
+	"assets/items/bench.png": "92b777",
+	"assets/items/books.png": "689a5d",
+	"assets/items/bush.png": "d39d9e",
+	"assets/items/cactus.png": "fb254b",
+	"assets/items/cafe.png": "a21600",
+	"assets/items/clock.png": "16b550",
+	"assets/items/crate.png": "7762b2",
+	"assets/items/ctable.png": "60fcea",
+	"assets/items/desk.png": "a255ba",
+	"assets/items/fence.png": "c954a2",
+	"assets/items/floorlamp.png": "729e3e",
+	"assets/items/flower.png": "1c22c5",
+	"assets/items/fountain.png": "1981c6",
+	"assets/items/frame.png": "29a2e4",
+	"assets/items/gazebo.png": "544d2c",
+	"assets/items/house.png": "d811ca",
+	"assets/items/hydrant.png": "9665fc",
+	"assets/items/lamp.png": "6b714d",
+	"assets/items/lowtable.png": "d44b57",
+	"assets/items/path.png": "193216",
+	"assets/items/pond.png": "551ad4",
+	"assets/items/rug.png": "056f9a",
+	"assets/items/sakura.png": "db69a3",
+	"assets/items/shelf.png": "911c46",
+	"assets/items/sofa.png": "fb0019",
+	"assets/items/statue.png": "435de7",
+	"assets/items/tree.png": "7db89d",
+	"assets/items/treehouse.png": "18fbbe",
+	"assets/items/vending.png": "221966",
+	"assets/items/watertower.png": "9a7ac0",
 	"assets/kaykit.glb": "6cb78c",
 	"assets/kit.glb": "4c832c",
 	"assets/pages/room.webp": "a16371",
 	"assets/pages/town-night.webp": "d472a8",
 	"assets/pages/town.webp": "cbb29a",
 	"assets/pages/week.webp": "5b1694",
-	"assets/plaza.glb": "129452",
-	"assets/plaza.json": "a20655",
+	"assets/plaza.glb": "d0dd6e",
+	"assets/plaza.json": "8c3841",
 	"assets/props.glb": "ed5d71",
 	"assets/skins/bookworm.webp": "35804c",
 	"assets/skins/campus.webp": "2bfd08",
@@ -16233,6 +16257,34 @@ const hash = s => {
 const subjOf = id => P.subjects.find(s => s.id === id);
 
 /* ================= seats: one layout per map, with neighbours for solo cards ================= */
+/* every place has its own little picture, on the board at its door and on the map where its name has no room: [colour, form in a square of 48] */
+const SIGN = {
+	cafe: [
+		"#ff8d6e",
+		"M9 17h24v12a10 10 0 0 1-10 10h-4A10 10 0 0 1 9 29zM35 19h3a6 6 0 0 1 0 12h-3v-4h3a2 2 0 0 0 0-4h-3zM15 6h4v7h-4zM23 6h4v7h-4z"
+	],
+	bloom: [
+		"#ff7fa8",
+		"M24 6a7 7 0 0 1 7 8 7 7 0 0 1 9 8 7 7 0 0 1-5 9 7 7 0 0 1-11 6 7 7 0 0 1-11-6 7 7 0 0 1-5-9 7 7 0 0 1 9-8 7 7 0 0 1 7-8z"
+	],
+	class: ["#58c398", "M32 7l9 9-23 23-12 3 3-12z"],
+	green: ["#4fb978", "M40 8c2 20-6 31-20 30l-6 5-4-4 5-5C10 18 22 8 40 8z"],
+	light: ["#ea5463", "M19 16h10l4 26H15zM17 10h14v5H17zM24 3l7 6H17z"],
+	train: [
+		"#5f7fc0",
+		"M13 6h22a4 4 0 0 1 4 4v22a5 5 0 0 1-5 5l4 6h-6l-3-6H19l-3 6h-6l4-6a5 5 0 0 1-5-5V10a4 4 0 0 1 4-4z"
+	],
+	grand: ["#2f9f92", "M23 13C18 8 11 8 5 10v28c6-2 13-2 18 2zM25 13c5-5 12-5 18-3v28c-6-2-13-2-18 2z"],
+	wa: ["#7a8fc8", "M4 40L17 14l5 9 6-13 16 30z"],
+	roof: [
+		"#f2b52e",
+		"M24 13a11 11 0 1 1 0 22 11 11 0 0 1 0-22zM22 3h4v7h-4zM22 38h4v7h-4zM3 22h7v4H3zM38 22h7v4h-7z"
+	],
+	night: ["#8f78d8", "M30 5a20 20 0 1 0 13 28A17 17 0 0 1 30 5z"],
+	obs: ["#4f8fe0", "M24 4l6 13 14 2-10 10 2 14-12-7-12 7 2-14L4 19l14-2z"]
+};
+const signOf = id =>
+	`<svg class="mark" viewBox="0 0 48 48" aria-hidden="true"><path fill="${(SIGN[id] || SIGN.cafe)[0]}" d="${(SIGN[id] || SIGN.cafe)[1]}"/></svg>`;
 const MAPS = {
 	grand: {
 		cap: 100,
@@ -28672,6 +28724,8 @@ function coarse(THREE, g, cell) {
 /* ---------- the four times of day ----------
    One table for the town, My Home and every window. The clock is the student's own. Colours as they are seen from the ground:
      sky    straight up, half-way, low, at the horizon         fog    the far end of the town
+     haze   what the hills behind the town melt into, and how much the very edge of the land does so too, 0 to 1
+     rim    My Home: how much of the light behind them the ridges of the hills catch, how much mist lies at their feet
      hemi   light from the sky, light from the ground, strength sun    colour, strength, where it stands (at night: the moonlight)
      fill   how much light the bright square throws back at house fronts that turn away from the sun        shadow  how dark shadows are, 0 to 1
      land   what lawns and paths are multiplied with; things: everything that stands on them
@@ -28688,10 +28742,12 @@ function coarse(THREE, g, cell) {
      beam   sun or moonlight falling into a room: colour, strength of the shafts, of the patch on the floor */
 const GRADE = {
 	morning: {
-		sky: ["#58a6f2", "#9fd4f8", "#cfeafa", "#ffe9bf"],
-		fog: "#d8ecf4",
-		hemi: ["#c3cbec", "#e2cbd2", 3.14],
-		sun: ["#ffd98a", 1.72, 44, 20, 18],
+		sky: ["#64a9f0", "#a9d5f6", "#ffe3cf", "#ffd2a6"],
+		fog: "#fbe4d2",
+		haze: ["#ffe0cb", 0.8],
+		rim: [0.45, 0.6],
+		hemi: ["#bcc6ee", "#e2cbd2", 3.1],
+		sun: ["#ffdf9c", 1.86, 46, 16, 17],
 		fill: 0.34,
 		shadow: 1,
 		land: [1, 1, 1],
@@ -28714,6 +28770,8 @@ const GRADE = {
 	day: {
 		sky: ["#3f93ee", "#8fd0fb", "#c4e8fb", "#e4f5fb"],
 		fog: "#cfeaf8",
+		haze: ["#8fd0fb", 0],
+		rim: [0.2, 0.3],
 		hemi: ["#bcc1e7", "#dcc6d2", 3.14],
 		sun: ["#ffed97", 1.68, 26, 46, 20],
 		fill: 0.42,
@@ -28737,12 +28795,14 @@ const GRADE = {
 	},
 	evening: {
 		sky: ["#5a5fc4", "#b77bc4", "#f79a86", "#ffd79a"],
-		fog: "#f6b594",
-		hemi: ["#ada9cc", "#c9a5ac", 3.14],
-		sun: ["#ffe75a", 1.96, -44, 22, 14],
+		fog: "#fcc49c",
+		haze: ["#fdbd94", 1],
+		rim: [0.85, 0.6],
+		hemi: ["#aea6e2", "#cfa8b0", 3.1],
+		sun: ["#ffdc80", 2.36, -44, 22, 14],
 		fill: 0.24,
 		shadow: 0.9,
-		land: [0.84, 1.05, 1.0],
+		land: [1.07, 1.05, 0.72],
 		things: [1, 1, 1],
 		sea: ["#e58f8c", "#7b5cae", "#ffd79a", 1],
 		water: [1.2, 0.85, 0.95],
@@ -28754,7 +28814,7 @@ const GRADE = {
 		orb: ["#ffe6a0", 3.1, 1.2, -0.9, 3.2, 0],
 		view: ["#5a5fc4", "#b77bc4", "#f79a86", "#ffd79a", "#ffe2b4", "#ffb99a", "#b06fa6"],
 		hills: ["#dc8fae", "#ab74b0"],
-		meadow: ["#a98bb8", "#86bd6c"],
+		meadow: ["#e3a68e", "#bcc566"],
 		pane: 1,
 		paper: ["#ffd9ae", 1],
 		room: ["#bcbcfb", "#e2c6da", 2.75, "#ffdca8", 1.62, 0.85],
@@ -28763,6 +28823,8 @@ const GRADE = {
 	night: {
 		sky: ["#101c4e", "#1d3070", "#3a57a6", "#5d7fc4"],
 		fog: "#3d5aa0",
+		haze: ["#1d3070", 0],
+		rim: [0.1, 0.25],
 		hemi: ["#5f7fe0", "#3b4a8c", 1.96],
 		sun: ["#bcd0ff", 0.94, 25, 45, 18],
 		fill: 0.05,
@@ -28779,6 +28841,7 @@ const GRADE = {
 		orb: ["#fff1cf", 1.5, 0.6, -0.9, 4.2, 1],
 		view: ["#101c4e", "#1d3070", "#35529f", "#5d7fc4", "#6f88d2", "#4c66b4", "#2f4590"],
 		hills: ["#2f4a92", "#22376f"],
+		meadow: ["#2b4488", "#27566f"],
 		pane: 1,
 		paper: ["#ffd9a4", 0.96],
 		room: ["#aaa4ec", "#a283cc", 2.05, "#ffd9a8", 1.6, 1],
@@ -28793,6 +28856,66 @@ const DAYPARTS = [
 	[18, "night"]
 ];
 const dayPart = (d = new Date()) => DAYPARTS.findLast(([h]) => d.getHours() >= h)?.[1] || "night";
+/* Under the open sky (town, My Home) one time of day flows into the next, half an hour before and after its hour, in steps of three minutes. A step is
+   [from, to, how far from 0 to 1]. BETWEEN is what lies in the middle: gold before the evening, the last glow over the hills under a blue sky before the night */
+const BETWEEN = {
+	evening: {
+		sky: ["#5b93ea", "#b4c4f0", "#ffdcc0", "#ffe9b4"],
+		fog: "#fbe0c4",
+		haze: ["#fbdcc0", 0.7],
+		hills: ["#e2c6a8", "#a9c47a"],
+		meadow: ["#dcc49a", "#a4cf74"],
+		heap: ["#fff3df", "#d9c0dc", 1]
+	},
+	night: {
+		sky: ["#2f3f96", "#7565b8", "#d98aa6", "#ffc08e"],
+		fog: "#b08cb4",
+		haze: ["#e9a498", 1],
+		hills: ["#cf90a6", "#a07cae"],
+		meadow: ["#cf9c86", "#86a662"],
+		heap: ["#e9b3c0", "#8a74b8", 0.9]
+	}
+};
+const flowOf = (d = new Date()) => {
+	const m = d.getHours() * 60 + d.getMinutes();
+	for (const [i, [h, to]] of DAYPARTS.entries()) {
+		const u = Math.round((m - h * 60 + 30) / 3) / 20;
+		if (u > 0 && u < 1) return [DAYPARTS.at(i - 1)[1], to, u];
+	}
+	return null;
+};
+const flowMix = (a, b, u) =>
+	typeof a === "number"
+		? a + (b - a) * u
+		: Array.isArray(a)
+			? a.map((x, i) => flowMix(x, b[i], u))
+			: "#" +
+				[1, 3, 5]
+					.map(i =>
+						Math.round(flowMix(parseInt(a.slice(i, i + 2), 16), parseInt(b.slice(i, i + 2), 16), u))
+							.toString(16)
+							.padStart(2, "0")
+					)
+					.join("");
+/* one row of GRADE between two others */
+const flowRow = ([from, to, u]) => {
+	const a = GRADE[from],
+		b = GRADE[to],
+		out = {};
+	for (const k in a) if (b[k]) out[k] = flowMix(a[k], b[k], u);
+	for (const k of ["stars", "lamp", "win", "fill", "shadow", "pane"]) out[k] = flowMix(a[k], b[k], u);
+	out.meadow = flowMix(a.meadow || a.hills, b.meadow || b.hills, u);
+	const mid = BETWEEN[to];
+	for (const k in mid)
+		out[k] = u < 0.5 ? flowMix(a[k] || a.hills, mid[k], u * 2) : flowMix(mid[k], b[k] || b.hills, u * 2 - 1);
+	/* the sun goes down behind the hills before the moon comes up: never one that turns into the other */
+	const o = [...(u < 0.5 ? a : b).orb];
+	o[4] += (1 - Math.abs(u * 2 - 1)) * (to === "evening" || to === "day" ? 9 : -9);
+	out.orb = o;
+	/* and the light on the ground is softest while it changes its side */
+	if (to !== "evening") out.sun[1] *= 1 - 0.35 * (1 - Math.abs(u * 2 - 1));
+	return out;
+};
 const nextPart = () => {
 	const d = new Date(),
 		n = DAYPARTS.find(([h]) => h > d.getHours());
@@ -29596,7 +29719,8 @@ async function buildScene() {
 		always = !P.city && !P.mine && NIGHT_ROOMS.includes(HERE) && "night",
 		partNow = () => always || dayPart();
 	let part = partNow(),
-		G4 = GRADE[part];
+		flow = P.city || P.mine ? flowOf() : null,
+		G4 = flow ? flowRow(flow) : GRADE[part];
 	const hourly = [],
 		byHour = (f, k) => {
 			const g = k ? q => f(q[k]) : f;
@@ -29699,7 +29823,7 @@ async function buildScene() {
 			...o
 		});
 		byHour(q => {
-			m.opacity = q.lamp * (HQ ? 0.62 : 0.42);
+			m.opacity = q.lamp * (HQ ? 0.62 : 0.42) * (MY && q.lamp < 1 ? q.lamp ** 2 : 1);
 			m.visible = q.lamp > 0;
 		});
 		return m;
@@ -29714,9 +29838,7 @@ async function buildScene() {
 		m.blendDst = THREE.OneFactor;
 		/* on the lawn that still lies in the sun of the evening a lamp is only a breath of warmth, or the grass turns yellow */
 		byHour(q =>
-			m.color
-				.setRGB(1.25, 0.92, 0.62)
-				.multiplyScalar(q.lamp * (P.city && q.lamp < 1 ? q.lamp * 0.7 : 1) * FLOOR)
+			m.color.setRGB(1.25, 0.92, 0.62).multiplyScalar(q.lamp * (OUT && q.lamp < 1 ? q.lamp * 0.7 : 1) * FLOOR)
 		);
 		return m;
 	};
@@ -29750,7 +29872,8 @@ async function buildScene() {
 			R = sky.RADIUS,
 			g = sky.mesh;
 		scene.add(g);
-		byHour(sky.set);
+		/* at home the sun and the moon stand between the hills behind the house */
+		byHour(q => sky.set(MY && q.orb[4] < 20 ? {...q, orb: q.orb.with(3, -21).with(4, q.orb[4] + 0.6)} : q));
 		sky.picture.then(tx => {
 			if (dead) return tx.dispose();
 			bin.push(() => tx.dispose());
@@ -29763,7 +29886,10 @@ async function buildScene() {
 			let k = P.city
 				? ((y + 28) / (camera.position.z + 159) - (REDUCED ? 0.045 : 0)) *
 					Math.min(1, Math.max(0, (y - 3) / 30))
-				: base + sink * Math.min(1, Math.max(0, (y - 5) / high));
+				: MY
+					? /* at home the horizon of the sky lies on the line of the hills, from every height */
+						0.045 - (8.5 - y) / (74 + Math.hypot(camera.position.x, camera.position.z))
+					: base + sink * Math.min(1, Math.max(0, (y - 5) / high));
 			/* a sun or moon cut by the upper edge comes down a little, at most 3 degrees */
 			if (P.city) {
 				const deg = Math.PI / 180,
@@ -30896,7 +31022,17 @@ float way(vec2 p){return ${way.glsl};}
 	};
 	/* the country outside the town (js/meadow.js): meadow, hills, trees and small houses in the material of the town, lamps with a soft glow.
 	   indoor: the lamps of a room must not light the ground outside, so everything there is brought back to the light of the open air */
-	const country = ({way, geometry = null, house = null, y = 0, near = 66, high = 1, indoor = false}) => {
+	const country = ({
+		way,
+		bank,
+		geometry = null,
+		house = null,
+		y = 0,
+		near = 66,
+		high = 1,
+		back = 1,
+		indoor = false
+	}) => {
 		const {parts, world, nature, meadow} = CG.land,
 			clay = world.town(THREE, {lite: !HQ}),
 			alive = nature.nature(THREE, {day: nature.plainDay(), bend: BEND, hq: HQ, reduced: REDUCED}),
@@ -30928,8 +31064,8 @@ float way(vec2 p){return ${way.glsl};}
 			},
 			stone = made(),
 			wind = made({wind: [y + 0.9, 2.4, 1]}),
-			ground = meadow.lawn(THREE, {way, geometry, house, lite: !HQ}),
-			far = meadow.hills(THREE, {near, y: y - 3, high}),
+			ground = meadow.lawn(THREE, {way, bank, geometry, house, lite: !HQ}),
+			far = meadow.hills(THREE, {near, y: y - 3, high, back}),
 			sum = (h, i, s, j) => c1.set(h).multiplyScalar(i).add(c2.set(s).multiplyScalar(j)).toArray();
 		if (!geometry) ground.mesh.position.y = y;
 		scene.add(ground.mesh, far.group);
@@ -30944,7 +31080,7 @@ float way(vec2 p){return ${way.glsl};}
 					b = sum(q.room[0], q.room[2], q.room[3], q.room[4]);
 				air.value.setRGB(...a.map((v, i) => Math.min(1.15, v / b[i])));
 			}
-			ground.set(part, air.value.toArray());
+			ground.set(flow || [part, part, 0], air.value.toArray());
 			far.set(q);
 		});
 		live = (t2, at) => {
@@ -31722,6 +31858,8 @@ vColor=vec4(color.rgb*(color.a<.1?instanceColor.xyz:color.a<.7?own:vec3(1.)),1.)
 	);
 	ring.rotation.x = -Math.PI / 2;
 	ring.position.y = 0.02;
+	/* it marks a chosen seat: there is none in the town and at home */
+	ring.visible = !OUT;
 	scene.add(ring);
 	/* my own 灯り精 on the desk: the being of js/journey.js in 3D, with the same thing about it at each of its nine steps (a seed with a tip, one leaf, two leaves and
 	   feet, arms and the colour of the studies, a bud, a flower, wings, a second pair and a star, a wreath). Matte, with a face that looks at me: company, not a
@@ -33134,7 +33272,7 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 							(far ? " far" : "") +
 							(Coach.k === "coachTown" && sp.key === Coach.GOAL ? " aim" : ""),
 						html:
-							`<b>${lk ? ic("lock", "lk") : sp.map ? '<i class="pin"></i>' : ic("home", "lk")}<span class="nm">${esc(t(sp.name))}</span>${far && !lk && sp.map && who(sp.map).r ? `<em>${esc(t("peopleN", {n: who(sp.map).r}))}</em>` : ""}</b>` +
+							`<b>${lk ? ic("lock", "lk") : sp.map ? '<i class="pin"></i>' : ic("home", "lk")}${sp.map ? signOf(sp.map) : ""}<span class="nm">${esc(t(sp.name))}</span>${far && !lk && sp.map && who(sp.map).r ? `<em>${esc(t("peopleN", {n: who(sp.map).r}))}</em>` : ""}</b>` +
 							(x => (far || !x ? "" : `<small>${esc(x)}</small>`))(
 								sp.map ? (lk ? t("leftShort", {left: leftFor(sp.map)}) : people) : t(sp.sub, sp.v)
 							)
@@ -34495,18 +34633,22 @@ void main(){
 	/* another time of day has begun: new light, windows and sky, in the same scene. Looked at when one begins, when the page comes back and after every picture */
 	let hourT = 0,
 		built = townDay().toDateString();
-	Map3D.hour = (to = partNow()) => {
+	Map3D.hour = to => {
 		if (dead) return part;
+		/* a time of day that was asked for by name (tests) is shown as it is */
+		const f = to || !OUT ? null : flowOf();
+		to ||= partNow();
 		/* the town wears the season of the day it was built on: after midnight it is built again, unless somebody is studying */
 		if (CITY && townDay().toDateString() !== built && S.phase === "idle" && !Draw.covered()) {
 			built = townDay().toDateString();
 			setTimeout(() => dead || Map3D.lowPower?.());
 		}
 		clearTimeout(hourT);
-		hourT = setTimeout(() => Map3D.hour?.(), Math.min(nextPart(), 36e5));
-		if (to === part) return part;
+		hourT = setTimeout(() => Map3D.hour?.(), OUT ? Math.min(nextPart(), 18e4) : Math.min(nextPart(), 36e5));
+		if (to === part && String(f) === String(flow)) return part;
 		part = to;
-		G4 = GRADE[to];
+		flow = f;
+		G4 = f ? flowRow(f) : GRADE[to];
 		for (const f of hourly) f(G4);
 		for (const m of toned.keys()) setTone(m);
 		shade = true;
@@ -34517,7 +34659,7 @@ void main(){
 	Map3D.hour();
 	const wakeUp = () => {
 		if (dead) return;
-		if (partNow() !== part) Map3D.hour();
+		if (partNow() !== part || (OUT && String(flowOf()) !== String(flow))) Map3D.hour();
 		if (owed && !Draw.covered()) request("back");
 		const b = beat(),
 			n = performance.now();
@@ -35984,6 +36126,9 @@ void main(){
 					.reduce((a, b) => `min(${a},${b})`);
 				land3 = country({
 					way: `min(${way.glsl},min(length((p-vec2(-8.,-5.45))*vec2(1.,1.3))-1.55,${seg}))`,
+					/* small flowers grow thickest beside the path and along the fence */
+					bank: `max(1.-smoothstep(.25,1.5,abs(${seg}-.35)),max(1.-smoothstep(.2,1.9,abs(max(abs(p.x),abs(p.y))-9.7)),1.-smoothstep(.3,1.3,abs(${way.glsl}-.5))))`,
+					back: 0.42,
 					geometry: hill,
 					near: 60
 				});
@@ -36073,7 +36218,7 @@ void main(){
 						q = [x + d * long, 0, z + d * (1 - long), k % 2 ? 1.15 : 1.4, k * 2 + x];
 					(k === 1 && n === 3 ? beds : bushes).push(q);
 				}
-			plant("bush", bushes);
+			plant("shrub", bushes);
 			plant("flower", beds);
 			land3.glow([-1.3, 1.3].map(x => [x, 1.19, E, 2.6]));
 			land3.fly(
@@ -36151,7 +36296,7 @@ void main(){
 		const homePool = (g, x, z, w, d = w) => {
 			const p = new THREE.Mesh(
 				new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2),
-				(homePoolM ||= poolMat({color: "#ffcf96"}))
+				(homePoolM ||= poolMat({color: land3 ? "#e0a052" : "#ffcf96"}))
 			);
 			p.position.set(x, 0.035, z);
 			p.userData.noCast = 1;
@@ -36608,18 +36753,19 @@ void main(){
 				bush: KK("bush", [0.9, 0.9])
 			});
 		/* the shapes of the new town, one per thing (tools/blender/town/houses/home.py) */
+		/* light on the lawn: how wide around it, and of a house how far in front of its door */
 		const POOL = {
-			lamp: 3.6,
-			floorlamp: 3,
-			vending: 2.4,
-			statue: 4,
-			beacon: 6,
-			gazebo: 4.4,
-			house: 4.6,
-			cafe: 5.4,
-			books: 5.4,
-			clock: 4,
-			treehouse: 4
+			lamp: [6.4],
+			floorlamp: [4.6],
+			vending: [4, 0.6],
+			statue: [6],
+			beacon: [8],
+			gazebo: [7],
+			house: [7.4, 1.9],
+			cafe: [8.4, 1.9],
+			books: [8.4, 1.9],
+			clock: [6, 1.2],
+			treehouse: [6]
 		};
 		if (land3)
 			for (const t of Object.keys(CATALOG)) {
@@ -36629,7 +36775,7 @@ void main(){
 					const me = new THREE.Mesh(src.geometry, land3.stone);
 					me.userData.fine = me.userData.shared = true;
 					g.add(me);
-					if (POOL[t]) homePool(g, 0, 0, POOL[t]);
+					if (POOL[t]) homePool(g, 0, POOL[t][1] || 0, POOL[t][0]);
 				};
 			}
 		const itemsG = new THREE.Group(),
@@ -36667,7 +36813,7 @@ void main(){
 			}
 			return own;
 		};
-		const buildDeck = () => {
+		const buildDeck = shine => {
 			for (const o of deckG.children.splice(0)) o.geometry.dispose();
 			const cells = land3 ? deckOf() : new Set();
 			if (!cells.size) return cells;
@@ -36705,8 +36851,87 @@ void main(){
 							1
 						);
 			}
+			/* over the largest square of boards a light frame of wood, a cloth roof along its back and a chain of lamps in front: a room without walls, not a house that has lost
+			   them. The cloth covers only the back edge: from the camera it lies behind the furniture */
+			let best = null;
+			for (const c of cells) {
+				const [x, z] = c.split(",").map(Number);
+				let wide = 99;
+				for (let d = 1; cells.has(x + "," + (z + d - 1)); d++) {
+					let w = 0;
+					while (w < wide && cells.has(x + w + "," + (z + d - 1))) w++;
+					wide = w;
+					if (w >= 3 && d >= 2 && w * d > (best?.a || 0)) best = {a: w * d, x, z, w, d};
+				}
+			}
+			if (best) {
+				const x0 = best.x - G / 2,
+					x1 = x0 + best.w,
+					z0 = best.z - G / 2,
+					z1 = z0 + best.d,
+					back = 2.42,
+					front = 2.12,
+					n = Math.max(3, Math.round(best.w / 0.62)),
+					w = (x1 - x0 + 0.3) / n,
+					strip = (q, y0, y1, u0, u1, c) => {
+						const g = new THREE.PlaneGeometry(1, 1, 1, q.length - 1).toNonIndexed(),
+							p = g.attributes.position;
+						for (let i = 0; i < p.count; i++) {
+							const [z, y] = q[Math.round((0.5 - p.getY(i)) * (q.length - 1))];
+							p.setXYZ(i, p.getX(i) < 0 ? u0 : u1, y, z);
+						}
+						g.computeVertexNormals();
+						list.push(land3.clay.paint(g, c, "plain", 1));
+					};
+				for (const [x, z, h] of [
+					[x0, z0, back],
+					[x1, z0, back],
+					[x0, z1, front],
+					[x1, z1, front]
+				]) {
+					bit(0.12, h, 0.12, x, h / 2, z, "woodL", "plain", 1);
+					bit(0.2, 0.1, 0.2, x, DECK + 0.05, z, "white", "plain", 1);
+				}
+				bit(x1 - x0 + 0.5, 0.1, 0.1, (x0 + x1) / 2, back, z0, "woodL", "plain", 1);
+				bit(x1 - x0 + 0.5, 0.1, 0.1, (x0 + x1) / 2, front, z1, "woodL", "plain", 1);
+				for (const x of [x0, x1]) {
+					const L = Math.hypot(z1 - z0, back - front) + 0.36,
+						g = new THREE.BoxGeometry(0.1, 0.1, L).toNonIndexed();
+					g.rotateX(Math.atan2(back - front, z1 - z0)).translate(x, (back + front) / 2 + 0.08, (z0 + z1) / 2);
+					list.push(land3.clay.paint(g, "woodL", "plain", 1));
+				}
+				/* the cloth: stripes that hang down a little, with a short edge in front */
+				const y = z => back + 0.16 - ((back - front) * (z - z0)) / (z1 - z0),
+					deep = Math.min(1.25, (z1 - z0) * 0.42),
+					q = [
+						[z0 - 0.16, y(z0 - 0.16)],
+						[z0 + deep * 0.5, y(z0 + deep * 0.5) - 0.07],
+						[z0 + deep, y(z0 + deep)],
+						[z0 + deep + 0.03, y(z0 + deep) - 0.2]
+					];
+				for (let i = 0; i < n; i++)
+					strip(q, 0, 0, x0 - 0.15 + i * w, x0 - 0.15 + (i + 1) * w, i % 2 ? "white" : "coral");
+				/* the lamps */
+				const m = Math.max(5, Math.round((x1 - x0) * 1.5));
+				for (let i = 0; i < m; i++) {
+					const u = (i + 0.5) / m,
+						yy = front - 0.1 - 0.34 * 4 * u * (1 - u),
+						x = x0 + (x1 - x0) * u,
+						b = new THREE.IcosahedronGeometry(0.062, 1);
+					if (b.attributes.uv.count) b.translate(x, yy, z1);
+					list.push(land3.clay.paint(b, ["lamp", "gold", "lamp", "yellow"][i % 4], "lamp", 1));
+					const u2 = (i + 1.5) / m,
+						a = i + 1 < m ? [x0 + (x1 - x0) * u2, front - 0.1 - 0.34 * 4 * u2 * (1 - u2)] : [x1, front],
+						L = Math.hypot(a[0] - x, a[1] - yy),
+						cord = new THREE.BoxGeometry(L, 0.014, 0.014).toNonIndexed();
+					cord.rotateZ(Math.atan2(a[1] - yy, a[0] - x)).translate((x + a[0]) / 2, (yy + a[1]) / 2 + 0.05, z1);
+					list.push(land3.clay.paint(cord, "navy", "plain", 1));
+					if (i % 2) shine.push([x, yy, z1 + 0.05, 0.9]);
+				}
+			}
 			const me = new THREE.Mesh(mergeGeometries(list), land3.stone);
 			me.receiveShadow = HQ;
+			me.castShadow = HQ && !!best;
 			me.userData.fine = true;
 			deckG.add(me);
 			return cells;
@@ -36722,7 +36947,11 @@ void main(){
 			const [w, d] = fp(it.t, it.r);
 			return [it.x - G / 2 + w / 2, it.z - G / 2 + d / 2];
 		};
-		window.__ffBuild = {BUILD, THREE}; /* used by tools/itemshots.mjs to render store thumbnails */
+		window.__ffBuild = {
+			BUILD,
+			THREE,
+			land: !!land3
+		}; /* used by tools/itemshots.mjs to render store thumbnails */
 		const makeItem = it => {
 			const g = new THREE.Group();
 			BUILD[it.t](g);
@@ -36746,20 +36975,80 @@ void main(){
 			halos3 = null;
 		const homeG = new THREE.Group();
 		scene.add(homeG);
+		/* a bank of flowers along the fence and the path, so that an empty garden is pretty too. It takes no room: where a thing stands, or is put down, the flowers give way */
+		const posies = [];
+		if (land3) {
+			let r4 = 41;
+			const rr = () => (r4 = (r4 * 16807) % 2147483647) / 2147483647,
+				list = [[], []],
+				put = (x, z, k = 1) =>
+					list[posies.length++ % 5 < 3 ? 0 : 1].push([x, 0, z, k * (0.85 + rr() * 0.4), rr() * 6]);
+			posies.length = 0;
+			/* [first, last] along each side: north, west, east, south */
+			for (const [side, a, b] of [
+				["n", -3.6, 0.6],
+				["n", 3.2, 9.4],
+				["w", -1.4, 2.4],
+				["w", 4.6, 9.4],
+				["e", -8.6, -4.6],
+				["e", -1.8, 3.2],
+				["e", 6.2, 9.2],
+				["s", -8.8, -5],
+				["s", -3.4, -1.9],
+				["s", 1.9, 5.4],
+				["s", 7.2, 9.4]
+			])
+				for (let u = a; u <= b; u += 0.62 + rr() * 0.2) {
+					const e = 9.98 - rr() * 0.16;
+					put(...(side === "n" ? [u, -e] : side === "s" ? [u, e] : side === "w" ? [-e, u] : [e, u]));
+				}
+			for (let i = 0; i + 1 < inside.length - 1; i++) {
+				const [ax, az] = inside[i],
+					[bx, bz] = inside[i + 1],
+					L = Math.hypot(bx - ax, bz - az);
+				for (let u = 0.5; u < L; u += 0.72)
+					for (const q of [-1, 1]) {
+						if (rr() < 0.42) continue;
+						const w = q * (1.02 + rr() * 0.16),
+							t = u / L;
+						put(ax + (bx - ax) * t + ((bz - az) / L) * w, az + (bz - az) * t - ((bx - ax) / L) * w, 0.9);
+					}
+			}
+			posies.length = 0;
+			list.forEach((l, i) => {
+				const im = land3.plant(i ? "posy_b" : "posy_a", l);
+				if (im) posies.push([im, l, l.map((_, k) => (im.getMatrixAt(k, o.matrix), o.matrix.clone()))]);
+			});
+		}
+		const bloomAround = full => {
+			for (const [im, l, ms] of posies) {
+				let n = 0;
+				l.forEach(([x, , z], k) => {
+					const a = Math.min(G - 1, Math.max(0, Math.floor(x + G / 2))),
+						b = Math.min(G - 1, Math.max(0, Math.floor(z + G / 2)));
+					if (!full.has(a + "," + b)) im.setMatrixAt(n++, ms[k]);
+				});
+				im.count = n;
+				im.instanceMatrix.needsUpdate = true;
+			}
+		};
 		const draw = () => {
 			for (const g of byKey.values()) {
 				itemsG.remove(g);
 				g.traverse(me => !me.userData.shared && me.geometry?.dispose());
 			}
 			byKey.clear();
-			const deck = buildDeck(),
-				shine = [];
+			const shine = [],
+				deck = buildDeck(shine),
+				full = new Set(deck);
 			for (const it of MC.items) {
 				const g = makeItem(it);
 				if (deck.has(it.x + "," + it.z)) g.position.y = DECK;
 				itemsG.add(g);
 				byKey.set(it.k, g);
 				g.updateMatrixWorld(true);
+				const [w, d] = fp(it.t, it.r);
+				for (let a = 0; a < w; a++) for (let b = 0; b < d; b++) full.add(it.x + a + "," + (it.z + b));
 				for (const [x, y, z, k, c] of land3?.parts[it.t]?.userData.lamps || [])
 					shine.push([...g.localToWorld(new THREE.Vector3(x, y, z)).toArray(), k * 6.5, c]);
 			}
@@ -36769,6 +37058,7 @@ void main(){
 				halos3.material.dispose();
 			}
 			halos3 = land3 ? land3.glow(shine) : null;
+			bloomAround(full);
 			stood?.([itemsG, homeG]);
 		};
 		draw();
@@ -37066,7 +37356,10 @@ void main(){
 				}
 				for (const [i, n] of [7, 11, 7].entries())
 					garland(L3[i], L3[i + 1], n, 0.32, ["#ffd05c", "#ff9f7e", "#ffe9a0", "#8fd6f2"]);
-				homePool(hg, HX + 0.9, -5.9, 5.4, 4.4);
+				homePool(hg, HX + 0.9, -5.4, 9.4, 7.4);
+				/* what falls out of the windows */
+				homePool(hg, HX + 1.2, HZ + 3.4, 4.4, 3.6);
+				homePool(hg, HX + 3.6, HZ, 3.6, 4);
 			} else homeOld(hg, HX, HZ);
 			/* my study desk outside, facing the house: the desk of the study rooms (no lamp) */
 			deskSet(hg, -8, -5.75, 1.4, 0.75, "#ff8d6e");
@@ -37224,32 +37517,6 @@ void main(){
 					ry: s.ry
 				};
 			}),
-			/* every place has its own little picture on the board (drawn in a square of 48) */
-			SIGN = {
-				cafe: [
-					"#ff8d6e",
-					"M9 17h24v12a10 10 0 0 1-10 10h-4A10 10 0 0 1 9 29zM35 19h3a6 6 0 0 1 0 12h-3v-4h3a2 2 0 0 0 0-4h-3zM15 6h4v7h-4zM23 6h4v7h-4z"
-				],
-				bloom: [
-					"#ff7fa8",
-					"M24 6a7 7 0 0 1 7 8 7 7 0 0 1 9 8 7 7 0 0 1-5 9 7 7 0 0 1-11 6 7 7 0 0 1-11-6 7 7 0 0 1-5-9 7 7 0 0 1 9-8 7 7 0 0 1 7-8z"
-				],
-				class: ["#58c398", "M32 7l9 9-23 23-12 3 3-12z"],
-				green: ["#4fb978", "M40 8c2 20-6 31-20 30l-6 5-4-4 5-5C10 18 22 8 40 8z"],
-				light: ["#ea5463", "M19 16h10l4 26H15zM17 10h14v5H17zM24 3l7 6H17z"],
-				train: [
-					"#5f7fc0",
-					"M13 6h22a4 4 0 0 1 4 4v22a5 5 0 0 1-5 5l4 6h-6l-3-6H19l-3 6h-6l4-6a5 5 0 0 1-5-5V10a4 4 0 0 1 4-4z"
-				],
-				grand: ["#2f9f92", "M23 13C18 8 11 8 5 10v28c6-2 13-2 18 2zM25 13c5-5 12-5 18-3v28c-6-2-13-2-18 2z"],
-				wa: ["#7a8fc8", "M4 40L17 14l5 9 6-13 16 30z"],
-				roof: [
-					"#f2b52e",
-					"M24 13a11 11 0 1 1 0 22 11 11 0 0 1 0-22zM22 3h4v7h-4zM22 38h4v7h-4zM3 22h7v4H3zM38 22h7v4h-7z"
-				],
-				night: ["#8f78d8", "M30 5a20 20 0 1 0 13 28A17 17 0 0 1 30 5z"],
-				obs: ["#4f8fe0", "M24 4l6 13 14 2-10 10 2 14-12-7-12 7 2-14L4 19l14-2z"]
-			},
 			/* one picture for all boards: twelve fields */
 			c = document.createElement("canvas"),
 			boardWarm = new THREE.Color("#e2cdb0"),
@@ -37619,8 +37886,9 @@ void main(){
 			halo.value = q.lamp * (HQ ? 1 : 0.5);
 			alive.U.uLight.value.set(q.air);
 			/* the haze comes after the colours are ready for the screen (three.js does the same with its fog) */
-			alive.U.uHaze.value.set(q.sky[1]);
+			alive.U.uHaze.value.set(q.haze[0]);
 			if (!HQ) alive.U.uHaze.value.convertLinearToSRGB();
+			alive.U.uEdge.value = q.haze[1];
 			clay.green.value.set(...q.land);
 			clay.warm.value = q.lamp;
 		});
@@ -40851,7 +41119,7 @@ void main(){
 					for (let j = 0; j < 3; j++)
 						bush.push([x + (rand() - 0.5) * 2.4, Y, z + (rand() - 0.5) * 2.4, 1 + rand() * 0.7, rand() * 6]);
 			}
-			plant("bush", bush);
+			plant("shrub", bush);
 			plant("flower", bed);
 			/* at night the light of the house falls out on the grass on all sides */
 			pools(

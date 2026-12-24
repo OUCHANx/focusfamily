@@ -18,6 +18,7 @@ const FILES = {
 	"places/s/*.webp": p => listOf(p, "MAPS"),
 	"assets/items/*.png": p => listOf(p, "CATALOG"),
 	"assets/skins/*.webp": () => null,
+	"assets/wear/*.webp": () => null,
 	/* the first choice of the creator, start_1 to start_8; tools/peoplecheck.mjs counts them */
 	"assets/skins/start_*1.webp": () => null
 };

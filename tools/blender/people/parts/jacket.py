@@ -105,5 +105,5 @@ def arm_jacket():
 
 
 if __name__ == "__main__":
-    save("top_jacket", top(top_jacket()), "body")
+    save("top_jacket", top(top_jacket()), "body", ff_over=1)
     save("arm_jacket", cloth(arm_jacket()), "limb")

@@ -108,7 +108,7 @@ def tie():
 
 
 if __name__ == "__main__":
-    save("top_blazer", top(top_blazer()), "body")
+    save("top_blazer", top(top_blazer()), "body", ff_over=1)
     save("arm_blazer", cloth(arm_blazer()), "limb")
     save("neck_ribbon", top(ribbon()), "body")
     save("neck_tie", top(tie()), "body")

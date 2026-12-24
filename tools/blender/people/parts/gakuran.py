@@ -32,5 +32,5 @@ def arm_gakuran():
 
 
 if __name__ == "__main__":
-    save("top_gakuran", top(top_gakuran()), "body")
+    save("top_gakuran", top(top_gakuran()), "body", ff_over=1)
     save("arm_gakuran", cloth(arm_gakuran()), "limb")

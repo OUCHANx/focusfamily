@@ -35,5 +35,5 @@ def arm_raincoat():
 
 
 if __name__ == "__main__":
-    save("top_raincoat", top(top_raincoat()), "body", ff_long=1)
+    save("top_raincoat", top(top_raincoat()), "body", ff_long=1, ff_over=1)
     save("arm_raincoat", cloth(arm_raincoat()), "limb")

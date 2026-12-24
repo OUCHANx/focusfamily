@@ -44,7 +44,8 @@ No single .glb over 1.5 MB. A line with `*` is the sum of the files it matches.
 | `assets/ui/*.webp` | 130 | with the panels |
 | `assets/ui/fx/*.webp` | 75 | with a reward |
 | `assets/items/*.png` | 500 | in the shop, one by one as they scroll into view (32 things since the three large ones of December 2026) |
-| `assets/skins/*.webp` | 300 | in the closet, one by one |
+| `assets/skins/*.webp` | 300 | in the closet, one by one; eight of them (90) in the creator |
+| `assets/wear/*.webp` | 330 | in the closet, one strip of pictures when its category is opened |
 | `places/s/*.webp` | 160 | lists of rooms, only the cards in view |
 | `places/*.webp` | 470 | the big room card, one at a time (without a connection the small one takes its place) |
 | `assets/fonts/ff-maru-*.woff2` | 5800 | letters: three files at once (173 kB), the first screens and the town need no other, then only the pieces a page needs |

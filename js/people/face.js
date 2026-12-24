@@ -59,9 +59,10 @@ export function drawFace(g, {shape = 0, mood = "open", brow = 0, mouth = 0, eyes
 			g.stroke();
 		};
 	/* what a mood does with the lids: low = upper lid down, lift = lower lid up, fall = outer corner down */
-	const low = S.down + ({focus: 0.3, sleepy: 0.58, calm: 0.1, surprised: -0.05}[mood] || 0),
+	const low = S.down + ({focus: 0.22, sleepy: 0.58, calm: 0.1, surprised: -0.05}[mood] || 0),
 		lift = {calm: 0.26, sleepy: 0.04}[mood] || 0,
-		fall = S.droop + ({sleepy: 0.14, focus: 0.04}[mood] || 0);
+		/* who writes is mostly seen from above, and there the curve of the face lifts the outer corners: a level lid would look cross */
+		fall = S.droop + (mood === "focus" ? 0.42 * (1 - Math.max(0, S.droop)) : mood === "sleepy" ? 0.14 : 0);
 	for (const s of [-1, 1]) {
 		g.save();
 		g.translate(s * ex, ey);
@@ -267,7 +268,7 @@ export function drawFace(g, {shape = 0, mood = "open", brow = 0, mouth = 0, eyes
 	/* brows: a stroke that begins thick and runs out thin; they say most of the mood */
 	const up = {happy: 0.012, calm: 0.007, focus: 0.004, blink: 0.002, surprised: 0.02, sleepy: 0.006}[mood] || 0,
 		/* who writes looks calm: the inner ends of the brows never go down */
-		tilt = Math.max(mood === "focus" ? 0.004 : -1, ({focus: 0.003, happy: 0.004, calm: 0.004, surprised: 0.003, sleepy: 0.012}[mood] || 0) + S.brow[1]),
+		tilt = Math.max(mood === "focus" ? 0.012 : -1, ({focus: 0.003, happy: 0.004, calm: 0.004, surprised: 0.003, sleepy: 0.012}[mood] || 0) + S.brow[1]),
 		by = S.brow[0] + (ey + 0.082) + up,
 		t = S.brow[2] * [1, 1.45, 0.66][brow],
 		end = cool ? 0.198 : 0.188;

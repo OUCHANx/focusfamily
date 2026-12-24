@@ -64,7 +64,7 @@ def hips_space():
 
 
 if __name__ == "__main__":
-    save("top_space", top(top_space()), "body")
+    save("top_space", top(top_space()), "body", ff_over=1)
     save("arm_space", cloth(arm_space()), "limb")
     save("leg_space", cloth(leg_space()), "limb")
     save("hips_space", cloth(hips_space()), "body")

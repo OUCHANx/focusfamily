@@ -1,7 +1,7 @@
 # A big soft cloud of small curls.
 from waves import *
 
-E8 = blend(egg((0, 0.086, 0.036), (0.378, 0.330, 0.372)), egg((0, -0.050, 0.110), (0.330, 0.190, 0.250)), k=0.10)  # the cloud without its curls
+E8 = blend(egg((0, 0.086, 0.036), (0.366, 0.330, 0.372)), egg((0, -0.050, 0.110), (0.330, 0.190, 0.250)), k=0.10)  # the cloud without its curls
 
 
 def puff(c, n, r, h, phase, no, env=E8, seg=9, rings=((0.40, 0.92), (0.74, 0.68), (1.0, 0.05))):

@@ -40,5 +40,5 @@ def arm_street():
 
 
 if __name__ == "__main__":
-    save("top_street", top(top_street()), "body")
+    save("top_street", top(top_street()), "body", ff_over=1)
     save("arm_street", cloth(arm_street()), "limb")

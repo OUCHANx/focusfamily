@@ -39,5 +39,5 @@ def arm_duffle():
 
 
 if __name__ == "__main__":
-    save("top_duffle", top(top_duffle()), "body")
+    save("top_duffle", top(top_duffle()), "body", ff_over=1)
     save("arm_duffle", cloth(arm_duffle()), "limb")

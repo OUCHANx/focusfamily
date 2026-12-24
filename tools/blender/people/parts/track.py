@@ -44,5 +44,5 @@ def arm_track():
 
 
 if __name__ == "__main__":
-    save("top_track", top(top_track()), "body")
+    save("top_track", top(top_track()), "body", ff_over=1)
     save("arm_track", cloth(arm_track()), "limb")

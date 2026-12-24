@@ -58,5 +58,10 @@ def strands_():
     return L
 
 
+def out_of_skin(m, L):
+    """Inner sides of the curls that lie too deep in the head come up to just under the skin."""
+    m["p"] += (grad(SK, m["p"]) * np.clip(-0.004 - SK.f(m["p"].astype(F)), 0, None)[:, None]).astype(F)
+
+
 if __name__ == "__main__":
-    save_hair("hair4", strands_())
+    save_high("hair4", strands_(), after=out_of_skin)

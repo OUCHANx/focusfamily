@@ -9,7 +9,7 @@ import {readParts, M, CAP, BACK, LAMP, atlas, faceMat, hairMat, skinMat, clothMa
 import {EYES} from "./people/face.js";
 import {poseOf, walk, wave, POSES, FOOT} from "./people/poses.js";
 import {doing, BOOK, TOP} from "./people/desk.js";
-import {joints, solve, held, onSeat, lowered, mirrored, isLong, SLOT, LIMBS} from "./people/body.js";
+import {joints, solve, held, onSeat, lowered, over, mirrored, isLong, SLOT, LIMBS} from "./people/body.js";
 import {SKINS as SKIN, HAIR_COLS as HAIR} from "./avatar.js";
 export {readParts, BACK, LAMP, M, MOODS, FOOT, POSES, poseOf, walk, wave, onSeat, atlas, doing, BOOK, TOP};
 
@@ -61,6 +61,8 @@ const pick = (P, kind, name, ...then) => {
 };
 const same = g => g,
 	HANDS = ["hand", "hand_open", "hand_grip", "hand_peace"];
+/* tops that close over a bib */
+const COATS = /blazer|gakuran|jacket|track|cardigan|duffle|raincoat|space/;
 /* -> a list of pieces: {geo, seat (the shape on a chair), slot, limb, at (its place in the slot), mat: () => material, hand, item …} */
 export function piecesOf(P, look, at) {
 	const o = {...PLAIN, ...look},
@@ -75,8 +77,8 @@ export function piecesOf(P, look, at) {
 		bare = leg === "leg_sock" || !!P[leg]?.userData.ff_bare,
 		shoe = has("shoe_" + o.shoe) || pick(P, "shoe_", "sneaker"),
 		hairPart = has(o.hairPart) || pick(P, "hair", "0"),
-		/* a bib comes with its trousers (ff_with) but moves with the chest */
-		extras = [...o.extras, ...(P[hips]?.userData.ff_with ? [{part: P[hips].userData.ff_with, col: o.bottomCol, acc: o.bottomAcc}] : [])].filter(e => P[e.part]),
+		/* a bib comes with its trousers (ff_with) but moves with the chest; under a jacket nobody sees it */
+		extras = [...o.extras, ...(P[hips]?.userData.ff_with && !COATS.test(top) ? [{part: P[hips].userData.ff_with, col: o.bottomCol, acc: o.bottomAcc, bib: 1}] : [])].filter(e => P[e.part]),
 		hat = extras.map(e => P[e.part].userData.ff_hat).find(Boolean) || null,
 		H = P[hairPart]?.userData || {},
 		/* shape: what is done to the part before it is worn; the shape for far away gets the same */
@@ -100,6 +102,7 @@ export function piecesOf(P, look, at) {
 		}
 		const head = u.ff_space === "head",
 			more = {...c, clear: u.ff_clear || 0};
+		if (e.bib) more.shape = g => over(g, P[top], top);
 		if (hat && u.ff_tie && H.ff_tail) more.shape = g => lowered(g, H.ff_tail);
 		if (u.ff_pin && H.ff_clip) {
 			/* under a hat the clip slides down until it is free */

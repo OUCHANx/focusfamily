@@ -110,7 +110,7 @@ def strands_():
             n=14,
             roll=side(phi) * 3,
         )
-    for phi, turn, a, lo, off in ((132, 16, -0.05, -0.250, 0.026), (184, -14, -0.08, -0.300, 0.004), (232, -18, -0.04, -0.232, 0.026)):  # single loose hairs
+    for phi, turn, a, lo, off in ((132, 16, -0.05, -0.250, 0.004), (184, -14, -0.08, -0.300, 0.004), (232, -18, -0.04, -0.232, 0.004)):  # single loose hairs
         add(
             [e(phi, 66, 0.002), e(phi, 82, off), cyl(phi + turn * 0.2, 0.345, a), cyl(phi + turn * 0.5, 0.330, (a + lo) / 2), cyl(phi + turn, 0.372, lo)],
             blade(0.013, 0.4, 0.5, 1.5, 0.95),

@@ -97,7 +97,7 @@ WAIST = blend(grow(HOODIE, 0.009), egg((0, 0.455, 0.002), (0.158, 0.075, 0.144))
 
 
 def leg_overall():
-    s = blend(stick((0, 0.02, 0), (0, KNEE, -0.002), 0.0670, 0.0660), stick((0, KNEE, -0.002), (0, -0.40, 0.012), 0.0660, 0.0680), k=0.02)
+    s = blend(stick((0, 0.02, 0), (0, KNEE, -0.002), 0.0740, 0.0665), stick((0, KNEE, -0.002), (0, -0.40, 0.012), 0.0665, 0.0680), k=0.02)
     s = blend(s, ring((0, KNEE - 0.004, 0.006), 0.050, 0.0175, axis=(0, 1, -0.24)), k=0.014)
     cuff = grow(s, 0.0058)
     base = limb(cut(s, above(-0.310), k=0.004), AX, (0.0, -0.050, -0.096, -0.128, -0.154, -0.176, -0.198, -0.224, -0.254, -0.284, -0.304), n=12, cap=(1, 45), smooth_n=0.006, end=0)
@@ -108,19 +108,20 @@ def leg_overall():
 
 
 def hips_overall():
-    return hips_with(wide=0.012)
+    return hips_with()
 
 
 def bib():
     """The upper part of the overall: it goes with the chest. Wide enough for the thickest pullover."""
     W = WAIST
-    M = [trunk(W, 0.352, side=7, n=26, upto=0.548, tuck=0.97, smooth_n=0.007, spread=(0.352, 0.375, 0.400, 0.430, 0.462, 0.500, 0.548))]
+    M = [trunk(W, 0.376, side=7, n=26, upto=0.548, tuck=0.97, smooth_n=0.007, spread=(0.376, 0.386, 0.402, 0.430, 0.462, 0.500, 0.548))]
     # it runs down into the wide legs in one long line, without a step
     y = M[0]["p"][:, 1]
-    w = smooth(0.325, 0.500, y)[:, None]
+    w = smooth(0.366, 0.440, y)[:, None]
     a = np.arctan2(M[0]["p"][:, 0], M[0]["p"][:, 2])
-    low_ = np.stack([np.sin(a) * 0.130, y, np.cos(a) * 0.084], 1)
+    low_ = np.stack([np.sin(a) * 0.154, y, np.cos(a) * 0.082], 1)
     M[0]["p"] = low_ * (1 - w) + M[0]["p"] * w
+    M[0] = lit(M[0])
     base = M[0]
     top_, low = 0.712, 0.520
     P = soft([(-0.074, top_), (0.074, top_), (0.080, 0.640), (0.104, low), (-0.104, low), (-0.080, 0.640)], 0.010, 2)
@@ -168,4 +169,8 @@ if __name__ == "__main__":
     save("leg_shorts", cloth(leg_shorts()), "limb", ff_bare=1, ff_short=1)
     save("leg_stripe", cloth(leg_stripe()), "limb", ff_bare=1)
     save("leg_overall", cloth(leg_overall()), "limb")
-    save("neck_bib", top(bib()), "body")
+    # a pullover goes INTO an overall: figure.js pulls the lower part of the top in (tucked), the bib by the same measure
+    B = bib()
+    for m in B:
+        m["p"] = m["p"] * [1, 1, 1] * np.stack([(s := 1 - 0.24 * (1 - smooth(0.54, 0.70, m["p"][:, 1]))), s * 0 + 1, s], 1)
+    save("neck_bib", top(B), "body")

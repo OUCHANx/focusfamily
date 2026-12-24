@@ -137,6 +137,46 @@ export const lowered = (g, d) =>
 		for (let i = 0; i < p.count; i++) p.setXYZ(i, p.getX(i) + Math.sign(p.getX(i)) * d[0] * h, p.getY(i) + d[1] * h, p.getZ(i) + d[2] * h);
 		return c;
 	});
+/* a bib lies on whatever top is worn: its front moves out until nothing of the top (key: its name) looks through */
+export const over = (g, top, key) =>
+	once(g, "over" + key, c => {
+		const p = c.getAttribute("position"),
+			q = top.getAttribute("position"),
+			ix = top.index,
+			n = ix ? ix.count : q.count,
+			at = i => (ix ? ix.getX(i) : i);
+		let d = 0;
+		for (let i = 0; i < p.count; i++) {
+			const x = p.getX(i),
+				y = p.getY(i),
+				z = p.getZ(i);
+			if (z > -0.08 || y < 0.56 || y > 0.7 || Math.abs(x) > 0.066) continue;
+			for (let k = 0; k < n; k += 3) {
+				const [a, b, e] = [at(k), at(k + 1), at(k + 2)];
+				if (q.getZ(a) > -0.08) continue;
+				const ux = q.getX(b) - q.getX(a),
+					uy = q.getY(b) - q.getY(a),
+					vx = q.getX(e) - q.getX(a),
+					vy = q.getY(e) - q.getY(a),
+					D = ux * vy - uy * vx;
+				if (Math.abs(D) < 1e-9) continue;
+				const wx = x - q.getX(a),
+					wy = y - q.getY(a),
+					s = (wx * vy - wy * vx) / D,
+					t = (ux * wy - uy * wx) / D;
+				if (s < 0 || t < 0 || s + t > 1) continue;
+				d = Math.max(d, z - (q.getZ(a) + s * (q.getZ(b) - q.getZ(a)) + t * (q.getZ(e) - q.getZ(a))) + 0.004);
+			}
+		}
+		d = Math.min(d, 0.04);
+		for (let i = 0; i < p.count; i++) {
+			const y = p.getY(i),
+				up = Math.min(1, Math.max(0, (y - 0.515) / 0.04)) * Math.min(1, Math.max(0, (0.86 - y) / 0.12)) * Math.min(1, Math.max(0, (-0.04 - p.getZ(i)) / 0.05));
+			p.setZ(i, p.getZ(i) - d * up);
+		}
+		c.userData = {...c.userData, over: d};
+		return c;
+	});
 /* the other hand: turned round like in a mirror, with the outside still outside */
 export const mirrored = g =>
 	once(g, "mirror", c => {

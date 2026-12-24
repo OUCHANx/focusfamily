@@ -36,5 +36,5 @@ def arm_smock():
 
 
 if __name__ == "__main__":
-    save("top_smock", top(top_smock()), "body")
+    save("top_smock", top(top_smock()), "body", ff_over=1)
     save("arm_smock", cloth(arm_smock()), "limb")

@@ -122,6 +122,27 @@ if (on("c")) {
 	await n.card();
 	ok("c: the very first card asks nothing", !(await n.has("#reward .rask")), await n.text("#reward"));
 	await end(n, "c first");
+	/* the fullest card: a to-do, something opened, a line to rest and a payment. What opened, the to-do and the three answers are in sight without scrolling */
+	const f = await app("2026-12-23T17:05", {prefs: {...BASE, goalMin: 300, todo: todo({id: "t1", t: "英語長文ハイパートレーニング 第3章を音読", done: false, subj: "b", min: 90})}, sessions: [rec("2026-12-22T10:00", 100)]});
+	await f.js(`()=>{$("memo").value=todoList()[0].t;S.todo="t1";S.mode=90;$("subj").value="b";begin();S.todo="t1";return 1}`);
+	await f.to("2026-12-23T18:35");
+	await f.js("()=>{loop()}");
+	await f.card();
+	for (const [w, h] of [[390, 844], [390, 664], [360, 640], [320, 568], [844, 390], [1280, 800]]) {
+		await f.p.setViewportSize({width: w, height: h});
+		await wait(600);
+		const x = await f.p.evaluate(() => {
+			const b = document.querySelector("#reward .rbody"),
+				r = b.getBoundingClientRect();
+			b.scrollTop = 0;
+			return [".ru", ".rcare", ".rtodo", ".feel"].map(s => {
+				const e = document.querySelector("#reward " + s)?.getBoundingClientRect();
+				return e?.height ? Math.round(Math.max(r.top - e.top, e.bottom - r.bottom)) : 999;
+			});
+		});
+		ok(`c: ${w}x${h}: the fullest card shows what opened, the rest, the to-do and the question`, x.every(n => n <= 6), x);
+	}
+	await end(f, "c full");
 	const v = await app("2026-12-23T18:00", {sessions: [rec("2026-12-22T10:00", 25)]});
 	await v.js(`()=>{S.mode=25;$("subj").value="b";begin()}`);
 	await v.to("2026-12-23T18:25");

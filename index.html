@@ -7876,6 +7876,75 @@ body:has(#startD[open]) :is(.over,.stage .hud,.stage .sessbar){
 	height:22px;
 	accent-color:var(--lamp2)
 }
+/* a to-do on the card: its question must be in sight too. The sum takes one line (the to-do says what it was), and on a low screen the character makes room */
+@media (max-height:860px){
+	.reward .rsum:has(~.rask .rtodo){
+		display:flex;
+		align-items:baseline;
+		justify-content:center;
+		flex-wrap:wrap;
+		gap:0 var(--space-3)
+	}
+	.reward .rsum:has(~.rask .rtodo) .rs{
+		display:none
+	}
+	.reward .rsum:has(~.rask .rtodo) :is(.rm,.rg){
+		margin:0 0 var(--space-1);
+		font-size:var(--fs-2);
+		white-space:nowrap
+	}
+	.reward .rsum:has(~.rask .rtodo) .rm b{
+		font-size:var(--fs-6)
+	}
+	.reward .rsum:has(~.rask .rtodo) .rg{
+		font-size:var(--fs-5)
+	}
+}
+@media (max-height:700px){
+	.reward .rask{
+		margin-bottom:var(--space-2)
+	}
+	.reward .rtodo{
+		margin-bottom:0
+	}
+	.reward .rglow:has(+.rbody .ru~.rask .rtodo){
+		display:none
+	}
+}
+/* a phone on its side: the to-do and the three answers in one row, the words of the answers say what is asked */
+@media (max-height:500px){
+	.reward .rask{
+		display:flex;
+		flex-wrap:wrap;
+		align-items:center;
+		justify-content:center;
+		gap:0 var(--space-3)
+	}
+	.reward .rask>p{
+		margin:0
+	}
+	.reward .rask #rwHard{
+		flex:1 0 100%
+	}
+	.reward .rask .rtodo{
+		flex:1 1 0;
+		min-width:0
+	}
+	.reward .rask .rtodo span{
+		overflow:hidden;
+		white-space:nowrap;
+		text-overflow:ellipsis
+	}
+	.reward .rask .rtodo~#rwFeelL{
+		position:absolute;
+		clip-path:inset(50%)
+	}
+	.reward .rcare:has(~.rask .rtodo){
+		margin:0;
+		padding:0;
+		background:none
+	}
+}
 /* ---------- きろく ---------- */
 #v-log>.card,#v-log>.two,#v-log>.stats{
 	margin-bottom:var(--space-3)

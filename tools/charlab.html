@@ -1,6 +1,7 @@
 <!doctype html>
 <meta charset="utf-8">
 <title>charlab</title>
+<link rel="icon" href="data:,">
 <style>
 body { margin: 0; background: #cfe6f2 }
 canvas { display: block }
@@ -18,13 +19,16 @@ const Q = new URLSearchParams(location.search), view = Q.get("view") || "looks",
 const THREE = await three(), CH = await import("../js/chibi.js"), AVM = await import("../js/avatar.js");
 const [{GLTFLoader}, {MeshoptDecoder}] = await Promise.all([import("three/addons/loaders/GLTFLoader.js"), import("three/addons/libs/meshopt_decoder.module.js")]);
 async function open(url) {
-	const b = await (await fetch(url)).arrayBuffer(), v = new DataView(b), n = 20 + v.getUint32(12, true);
+	const b = await (await fetch(url)).arrayBuffer(), v = new DataView(b);
+	if (v.getUint16(0) === 0x1f8b) return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+	const n = 20 + v.getUint32(12, true);
 	if (v.getUint32(n + 4, true) !== 0x50495a47) return b;
 	const all = await new Response(new Blob([new Uint8Array(b, n + 8)]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer(), o = new Uint8Array(n + 8 + all.byteLength), w = new DataView(o.buffer);
 	o.set(new Uint8Array(b, 0, n)); o.set(new Uint8Array(all), n + 8); w.setUint32(8, o.length, true); w.setUint32(n, all.byteLength, true); w.setUint32(n + 4, 0x004e4942, true);
 	return o.buffer;
 }
-const P = Q.get("plain") ? await CH.plainParts() : CH.readParts((await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(await open("../assets/chibi.glb"), "")).scene);
+const read = async (f, P) => CH.readParts((await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(await open("../assets/" + f), "")).scene, P);
+const P = Q.get("plain") ? await CH.plainParts() : await read("wardrobe.glb", await read("chibi.glb"));
 const R = new THREE.WebGLRenderer({antialias: true, alpha: true, preserveDrawingBuffer: true}), sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(24, innerWidth / innerHeight, 0.1, 100);
 R.setPixelRatio(devicePixelRatio); R.setSize(innerWidth, innerHeight); R.toneMapping = THREE.ACESFilmicToneMapping; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; document.body.append(R.domElement);
 /* sky, ground, strength | sun: colour, strength (as in GRADE of index.html) */

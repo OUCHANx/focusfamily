@@ -74,6 +74,8 @@ export const CATALOG = [
 	I("top_jersey", "top", "ジャージ", "top_jersey", {palette: ["#3d6fc4", RED, INK, "#3f9a7c"], wear: {top: "track", acc: "#ffffff", acc2: SUN}}),
 	I("top_duffle", "top", "ダッフルコート", "top_duffle", {palette: ["#c99a62", NAVY, "#b65c55", "#ece2cf"], wear: {top: "duffle", acc: "#fff3dc", acc2: RED}}),
 	I("top_sweater", "top", "ざっくりセーター", "body", {palette: ["#f3e3c4", "#7fa3e0", "#e86f5c", "#7fb38a", LILAC, NAVY], wear: {top: "sweater", acc: "#e0605a", acc2: NAVY}}),
+	I("top_cable", "top", "ケーブルニット", "top_cable", {palette: ["#8fb8e8", "#f3b8c4", "#f3e3c4", "#6aa58c"], wear: {top: "knit", acc: "#fffdf8", acc2: NAVY}}),
+	I("top_starhoodie", "top", "星のパーカー", "top_starhoodie", {palette: ["#ffd35c", "#7fc9c0", "#f0909c", INK], wear: {top: "hoodie", acc: "#ffffff", acc2: "#fffdf8"}}),
 	I("top_varsity", "top", "スタジャン", "top_varsity", {palette: ["#2f7fd6", "#2f9a8c", RED, INK], wear: {top: "jacket", arms: "#fbf8f1", acc: SUN, acc2: "#ffffff"}}),
 	I("top_smock", "top", "えのぐスモック", "top_smock", {palette: ["#f7ecd8", "#a9cdea", "#f3b8a8"], wear: {top: "smock", acc: "#ff7f6a", acc2: "#4f96e0"}}),
 	I("top_cardigan", "top", "カーディガン", "top_cardigan", {palette: ["#f0b45c", "#8cb98c", "#e9a2a8", NAVY], wear: {top: "cardigan", acc: "#fffdf8", acc2: WOOD}, unlock: QUEST}),
@@ -97,8 +99,9 @@ export const CATALOG = [
 	/* shoes */
 	I("shoes_basic", "shoes", "ローファー", "shoe", {palette: ["#7a4632", "#33304a", "#b0603e"], wear: {shoe: "loafer", shoeAcc: "#f0d9a8"}}),
 	I("shoes_sneakers", "shoes", "スニーカー", "shoes_sneakers", {palette: [MILK, "#f4584e", "#4f96e0", INK, PINK], wear: {shoe: "sneaker", shoeAcc: SKY}}),
-	I("shoes_boots", "shoes", "ブーツ", "shoes_boots", {palette: ["#a8683f", "#f4efe6", "#4a4660"], wear: {shoe: "boot", shoeAcc: "#ffdf9a"}}),
-	I("shoes_slippers", "shoes", "くまスリッパ", "shoes_slippers", {palette: ["#d9a878", "#f7ece2", "#a98ad8"], wear: {shoe: "bear", shoeAcc: "#fff3dc"}}),
+	I("shoes_boots", "shoes", "ブーツ", "shoes_boots", {palette: ["#a8683f", "#f4efe6", "#4a4660"], wear: {shoe: "boots", shoeAcc: "#ffdf9a"}}),
+	I("shoes_rain", "shoes", "レインブーツ", "shoes_rain", {palette: ["#5f9be8", "#ffd04a", "#e4584f"], wear: {shoe: "rainboots", shoeAcc: "#fffdf8"}}),
+	I("shoes_slippers", "shoes", "くまスリッパ", "shoes_slippers", {palette: ["#d9a878", "#f7ece2", "#a98ad8"], wear: {shoe: "slippers", shoeAcc: "#fff3dc"}}),
 	/* hats */
 	I("headwear_beret", "headwear", "ベレー帽", "beret", {palette: ["#e4584f", "#4a5a9a", "#f3e3c4", INK], wear: {part: "hat_beret", acc: SUN}, unlock: akari(80)}),
 	I("headwear_knit", "headwear", "ニット帽", "knit", {palette: ["#5f9be8", "#f3e3c4", "#e86f5c", INK], wear: {part: "hat_knit", acc: "#fffdf8", acc2: SUN}, unlock: akari(120)}),
@@ -106,6 +109,7 @@ export const CATALOG = [
 	I("headwear_crown", "headwear", "王冠", "crown", {palette: ["#ffc83d"], wear: {part: "hat_crown", acc: "#ff6f8f", acc2: "#6fc3f0"}, unlock: akari(300)}),
 	I("headwear_cap", "headwear", "キャップ", "headwear_cap", {palette: [SUN, "#3b6fc4", INK, "#e4584f"], wear: {part: "hat_cap", acc: "#fffdf8", acc2: SKY}}),
 	I("headwear_bucket", "headwear", "バケットハット", "headwear_bucket", {palette: ["#7fae74", "#f3e3c4", "#8a7fd0"], wear: {part: "hat_bucket", acc: "#c8e59a", acc2: "#fffdf8"}}),
+	I("headwear_headphones", "headwear", "耳につけるヘッドホン", "headwear_headphones", {palette: ["#33374f", MILK, PINK, SKY], wear: {part: "hat_headphones", acc: "#8fd8ff", acc2: "#6a7090"}, conflicts: ["neck_headphones"]}),
 	I("headwear_nightcap", "headwear", "ナイトキャップ", "headwear_nightcap", {palette: ["#6f8fe0", "#f0a8c0", "#8a7fd0"], wear: {part: "hat_nightcap", acc: "#ffe08a", acc2: "#fffdf8"}}),
 	I("headwear_witch", "headwear", "まほうの帽子", "headwear_witch", {palette: ["#5a4aa0", "#3a3a6e", "#a0446e"], wear: {part: "hat_witch", acc: SUN, acc2: "#ff8fb0"}}),
 	I("headwear_hood_cat", "headwear", "ねこみみフード", "hood_cat", {followTop: true, wear: {part: "hat_cathood", acc: "#ff8fb0", acc2: "#fffdf8"}, conflicts: ["slot:eyewear"]}),
@@ -209,7 +213,8 @@ export const PRESETS = {
 		hair: {id: "hair_center", color: 0},
 		fullBody: {id: "full_raincoat", color: "#ffd04a"},
 		bottom: {id: "bottom_denim", color: "#3f5788"},
-		shoes: {id: "shoes_boots", color: "#4a4660"},
+		shoes: {id: "shoes_rain", color: "#5f9be8"},
+		headwear: {id: "headwear_rainhood", color: null},
 		back: {id: "back_frogbag", color: "#7cc86a"}
 	},
 	orbit: {

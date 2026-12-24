@@ -5,13 +5,13 @@
      Crowd        many people: near ones one draw call for every kind of part, far ones one for every kind of outfit; one picture of all faces
    Rules for everything that can be worn: docs/character/people.md */
 import * as THREE from "three";
-import {readParts as fromFile, M, CAP, BACK, LAMP, atlas, faceMat, hairMat, skinMat, clothMat, farMat, irisOf, inkOf, browOf, MOODS, PAL, JOINTS} from "./people/look.js";
+import {readParts, M, CAP, BACK, LAMP, atlas, faceMat, hairMat, skinMat, clothMat, farMat, irisOf, inkOf, browOf, MOODS, PAL, JOINTS} from "./people/look.js";
 import {EYES} from "./people/face.js";
 import {poseOf, walk, wave, POSES, FOOT} from "./people/poses.js";
 import {doing, BOOK, TOP} from "./people/desk.js";
 import {joints, solve, held, onSeat, lowered, mirrored, isLong, SLOT, LIMBS} from "./people/body.js";
 import {SKINS as SKIN, HAIR_COLS as HAIR} from "./avatar.js";
-export {BACK, LAMP, M, MOODS, FOOT, POSES, poseOf, walk, wave, onSeat, atlas, doing, BOOK, TOP};
+export {readParts, BACK, LAMP, M, MOODS, FOOT, POSES, poseOf, walk, wave, onSeat, atlas, doing, BOOK, TOP};
 
 export const EXPR = Object.fromEntries(MOODS.map((k, i) => [k, i])),
 	EXPR_N = MOODS.length,
@@ -19,12 +19,6 @@ export const EXPR = Object.fromEntries(MOODS.map((k, i) => [k, i])),
 export {SKIN, HAIR};
 export const HEIGHTS = [0.93, 0.97, 1.01],
 	BUILDS = [0.95, 1, 1.07];
-/* the names of old files, for whoever still knows a part under one */
-export const readParts = scene => {
-	const P = fromFile(scene);
-	if (P) for (const k in P) if (P[k]?.isBufferGeometry) P[k].userData.name = k;
-	return P;
-};
 /* parts built from simple forms, when assets/chibi.glb is missing */
 export const plainParts = async () => (await import("./people/plain.js")).plainParts();
 
@@ -55,6 +49,11 @@ export const PLAIN = {
 	tall: 1,
 	build: 1
 };
+/* does somebody wear something that is not loaded (yet)? Then index.html fetches wardrobe.glb */
+export const lacks = (P, look) => {
+	const o = {...PLAIN, ...look};
+	return [o.hairPart, "top_" + o.top, "shoe_" + o.shoe, P["skirt_" + o.bottom] ? "head" : "hips_" + o.bottom, o.legs ? "leg_" + o.legs : "head", ...o.extras.map(e => e.part)].some(n => n && !P[n]);
+};
 /* a part that is not there (yet) is replaced by one that is */
 const pick = (P, kind, name, ...then) => {
 	for (const n of [name, ...then]) if (n && P[kind + n]) return kind + n;
@@ -76,7 +75,8 @@ export function piecesOf(P, look, at) {
 		bare = leg === "leg_sock" || !!P[leg]?.userData.ff_bare,
 		shoe = has("shoe_" + o.shoe) || pick(P, "shoe_", "sneaker"),
 		hairPart = has(o.hairPart) || pick(P, "hair", "0"),
-		extras = o.extras.filter(e => P[e.part]),
+		/* a bib comes with its trousers (ff_with) but moves with the chest */
+		extras = [...o.extras, ...(P[hips]?.userData.ff_with ? [{part: P[hips].userData.ff_with, col: o.bottomCol, acc: o.bottomAcc}] : [])].filter(e => P[e.part]),
 		hat = extras.map(e => P[e.part].userData.ff_hat).find(Boolean) || null,
 		H = P[hairPart]?.userData || {},
 		/* shape: what is done to the part before it is worn; the shape for far away gets the same */
@@ -118,7 +118,9 @@ export function piecesOf(P, look, at) {
 		if (P[arm]?.userData.ff_bare) add(arm, "arm" + L, cloth(o.skin, o.arms || o.cloth, o.acc), {limb: "arm" + L, own: "skin", first: o.arms ? null : "cloth", acc: o.arms || o.cloth, acc2: o.acc});
 		else add(arm, "arm" + L, cloth(o.arms || o.cloth, o.acc, o.acc2), {limb: "arm" + L, own: o.arms ? null : "cloth", colour: o.arms || o.cloth, acc: o.acc, acc2: o.acc2});
 		for (const k of HANDS) if (P[k]) add(k, "hand" + L, o.gloves ? cloth(o.gloves, o.acc, o.acc2) : () => skinMat(o.skin), {shape, hand: L, kind: k, own: o.gloves ? null : "skin", colour: o.gloves});
-		add(leg, "leg" + L, bare ? cloth(o.skin, o.sock, o.sockAcc || o.sock) : low, {limb: "leg" + L, ...(bare ? {own: "skin", acc: o.sock, acc2: o.sockAcc || o.sock} : lowC)});
+		/* the leg with a sock is skin; shorts end at the knee, their cloth is its second accent */
+		const second = P[leg]?.userData.ff_short ? o.bottomCol : o.sockAcc || o.sock;
+		add(leg, "leg" + L, bare ? cloth(o.skin, o.sock, second) : low, {limb: "leg" + L, ...(bare ? {own: "skin", acc: o.sock, acc2: second} : lowC)});
 		add(shoe, "shoe" + L, cloth(o.shoeCol, o.shoeAcc, o.acc2), {colour: o.shoeCol, acc: o.shoeAcc, acc2: o.acc2});
 	}
 	return out;
@@ -154,8 +156,13 @@ export function lookOf(av = {}, {outfit = null, hairCol = null, skinCol = null, 
 export function eyeFor(hair) {
 	const h = {};
 	new THREE.Color(hair).getHSL(h, THREE.SRGBColorSpace);
-	return h.s < 0.12 || (h.h > 0.5 && h.h < 0.72) ? "#4a72c4" : h.h > 0.8 || h.h < 0.02 ? "#b2527e" : "#a8622f";
+	return h.s < 0.2 || (h.h > 0.5 && h.h < 0.72) ? "#4a72c4" : h.h > 0.8 || h.h < 0.01 ? "#b2527e" : "#a8622f";
 }
+/* far away three kinds of eyes are enough: brown, blue, rose */
+const eyeKind = iris => {
+	const c = new THREE.Color(iris || "#a8622f");
+	return c.b > c.r ? 1 : c.b > c.g * 1.4 ? 2 : 0;
+};
 
 /* ---------- marks beside the head ---------- */
 const MARKS = {sparkle: 0, zz: 1, bang: 2};
@@ -504,7 +511,7 @@ export class Crowd {
 		}
 		/* colours of single persons do not make another shape */
 		const {skin, hair, cloth, bottomCol, face, tall, build, ...form} = o;
-		L = {o, key, list, form: JSON.stringify(form), sits: list.some(x => x.seat || x.item), row: list.find(x => x.face)?.row || 0, id: this.looks.size, colours: [skin, hair, cloth, bottomCol].map(c => new THREE.Color(c).toArray())};
+		L = {o, key, list, form: JSON.stringify(form), sits: list.some(x => x.seat || x.item), row: list.find(x => x.face)?.row || 0, eye: 100 * eyeKind(o.face.iris), id: this.looks.size, colours: [skin, hair, cloth, bottomCol].map(c => new THREE.Color(c).toArray())};
 		/* a student who tries many colours must not fill the memory */
 		if (this.looks.size > 400) this.looks.clear();
 		this.looks.set(key, L);
@@ -610,7 +617,7 @@ export class Crowd {
 					if (!J.hand[h]) this.data.fill(0, (r * FARW + q * 3) * 4, (r * FARW + q * 3) * 4 + 12);
 				mesh.setMatrixAt(i, at);
 				s.row.setX(i, r);
-				s.cell.setX(i, cell);
+				s.cell.setX(i, cell + L.eye);
 				s.c.forEach((a, q) => a.set(L.colours[q], i * 3));
 			});
 			mesh.visible = list.length > 0;

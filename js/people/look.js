@@ -11,11 +11,10 @@ const PI = Math.PI,
 	set = c => new THREE.Color(c),
 	lin = c => v3(set(c).toArray());
 
-/* a loaded file -> {name: geometry, m: measures, fringe: {list, no}} */
-export function readParts(scene) {
-	const P = {m: M},
-		list = [],
-		no = {};
+/* a loaded file -> {name: geometry, m: measures, fringe: {list, no}}. The second file (wardrobe.glb) is read into the P of the first; the outlines of its hairs come after the ones that are there */
+export function readParts(scene, P = {m: M, fringe: {list: [], no: {}}}) {
+	const {list, no} = P.fringe,
+		metres = new Map();
 	scene.traverse(o => {
 		if (!o.isMesh) return;
 		const g = o.geometry,
@@ -24,21 +23,41 @@ export function readParts(scene) {
 			g.setAttribute("clay", c);
 			g.deleteAttribute("color");
 		}
-		o.updateWorldMatrix(true, false);
-		P[o.name] = g;
-		Object.assign(g.userData, o.userData);
-		if (!g.userData.placed) {
-			g.userData.placed = 1;
-			if (!o.matrixWorld.equals(new THREE.Matrix4())) g.applyMatrix4(o.matrixWorld);
-		}
+		/* places travel as whole numbers; the shape for far away uses some corners of the near one and keeps only those */
+		const p = g.getAttribute("position");
+		if (!metres.has(p)) metres.set(p, new THREE.BufferAttribute(Float32Array.from({length: p.count * 3}, (_, i) => p.getComponent((i / 3) | 0, i % 3) * o.scale.x), 3));
+		g.setAttribute("position", metres.get(p));
+		g.boundingBox = g.boundingSphere = null;
+		P[o.name] = o.name.startsWith("far_") ? fewer(g) : g;
+		Object.assign(P[o.name].userData, o.userData, {name: o.name});
 		if (o.name === "head") Object.assign(M, o.userData);
 		if (o.userData.ff_fringe) {
 			no[o.name] = list.length;
 			list.push(o.userData.ff_fringe);
 		}
 	});
-	P.fringe = {list, no};
 	return P.head ? P : null;
+}
+/* only the corners that a list of triangles needs */
+function fewer(g) {
+	const ix = g.index,
+		to = new Map(),
+		out = new THREE.BufferGeometry(),
+		list = new Uint16Array(ix.count);
+	for (let i = 0; i < ix.count; i++) {
+		const v = ix.getX(i);
+		if (!to.has(v)) to.set(v, to.size);
+		list[i] = to.get(v);
+	}
+	for (const n of ["position", "normal", "clay"]) {
+		const a = g.getAttribute(n),
+			k = a.itemSize,
+			T = a.isInterleavedBufferAttribute ? a.data.array.constructor : a.array.constructor,
+			b = new THREE.BufferAttribute(new T(to.size * k), k, a.normalized);
+		for (const [v, i] of to) for (let c = 0; c < k; c++) b.setComponent(i, c, a.getComponent(v, c));
+		out.setAttribute(n, b);
+	}
+	return out.setIndex(new THREE.BufferAttribute(list, 1));
 }
 export const M = {ff_k: 0.89, ff_kh: 0.9345, ff_drop: 0.1623, ff_seat: 0.505, ff_head: [0, 1.2659, -0.0133], ff_shoulder: [0.1086, 0.9082, 0], ff_elbow: -0.1469, ff_hand: [0, -0.2982, -0.0356], ff_hip: 0.0587, ff_leg: 0.356, ff_knee: -0.1566};
 
@@ -361,7 +380,7 @@ if(pi==12)c=mix(c,uAcc,ffBand(fract(vObj.y/.052),.48,.98,fwidth(vObj.y)*14.));
 if(pi>12){float R=length(vObj.xz),n=R>.085?14.:6.,s=pi==14?.072:.062;vec2 g=vec2((atan(vObj.x,-vObj.z)/6.28319+.5)*n,vObj.y/s),k=vec2(0.);   /* cells round the body or the limb */
 if(pi==15){vec2 h=abs(fract(g*1.5)-.5),w=fwidth(g*1.5)*.7;w=min(w,.2);c=mix(c,c*.72,max(smoothstep(.30-w.x,.30+w.x,h.x),smoothstep(.30-w.y,.30+w.y,h.y))*.6);c=mix(c,uAcc,max(1.-smoothstep(.05,.05+w.x,h.x),1.-smoothstep(.05,.05+w.y,h.y))*.85);}
 else{g.x+=.5*mod(floor(g.y),2.);k=floor(g);k.x=mod(k.x,n);vec2 q=fract(g)-.5,z=fract(sin(vec2(dot(k,vec2(12.98,78.23)),dot(k,vec2(39.34,11.13))))*43758.5);q+=(z-.5)*.34;float a=atan(q.x,q.y),e=length(q),w=length(fwidth(g))*.6;
-if(pi==14)c=mix(c,z.x>.45?uAcc:uAcc2,1.-smoothstep(-w,w,e-.17*(1.+.34*cos(5.*a))));
+if(pi==14)c=mix(c,z.x>.45?uAcc:uAcc2,1.-smoothstep(-w,w,e*dot(vec2(.418,.909),vec2(cos(abs(fract(a*.795775+.5)-.5)*1.256637),sin(abs(fract(a*.795775+.5)-.5)*1.256637)))-.1003));
 else{vec3 p=z.x<.25?uAcc:z.x<.5?uAcc2:z.x<.75?vec3(.95,.55,.10):vec3(.15,.55,.75);c=mix(c,p,(1.-smoothstep(-w,w,e-(.15+.15*z.y)*(1.+.18*sin(3.*a+z.x*9.))))*step(.25,z.y));}}}
 if(pi==6)c=mix(c,uAcc,ffBand(pb,.40,.62,pw));
 if((pi==6||pi==11)&&vObjN.y<-.7){float z=(vObj.z+.17)*46.,w=fwidth(z);c*=1.-.24*ffBand(fract(z),.30,.70,w)*step(vObj.z,.075);if(pi==11)c*=1.-.25*step(.0,vObj.z);}   /* tread */
@@ -376,7 +395,7 @@ if(pi==5){float sp=dot(ffN,normalize(ffLd+ffV*1.3)),w=fwidth(sp)+.004;c=mix(c,ve
 }
 
 /* ---------- a whole person far away ---------- */
-/* at: the shared picture of the faces; bones: {value: the picture with the joints}. Per person: aRow, aFar [cell of the face, 0, 0, 0], aC1 … aC4 colours of skin, hair, top, bottom */
+/* at: the shared picture of the faces; bones: {value: the picture with the joints}. Per person: aRow, aCell [cell of the face + 100 x kind of eye: 0 brown, 1 blue, 2 rose], aC1 … aC4 colours of skin, hair, top, bottom */
 export function farMat(at, bones) {
 	const n = MOODS.length,
 		m = person("far", "#ffffff", {
@@ -391,11 +410,11 @@ float kd=floor(vKind+.5);bool hr=kd==1.,sk=kd==0.||kd==3.;c=uTint.rgb;
 ffK=hr?mix(vec3(.52,.50,.74),vec3(.72,.43,.46),smoothstep(-.10,.25,(c.r-c.b)/max(max(c.r,max(c.g,c.b)),.01))):sk?vec3(.86,.57,.56):ffK;
 if(hr){vec3 hv=ffHsv(c);float hd=mix(.022,-.030,step(.45,hv.x));vec3 tipC=ffRgb(vec3(fract(hv.x+hd),hv.y*mix(.92,.68,smoothstep(.10,.75,hv.z)),min(1.,hv.z*1.62+.07)));c*=mix(.84,1.,smoothstep(0.,.22,vClay.b));c=mix(c,tipC,smoothstep(.26,.95,vClay.b)*.86);}
 if(kd==3.&&vObj.z>.045&&vObj.y>-.17)c=uHairC*.8;   /* no skin between the few locks at the back */
-else if(kd==3.){ffH=dot(ffN,normalize(ffDir*vec3(1.,.28,1.)+vec3(0.,.12,.30)))*.5+.5;float dk=1.-smoothstep(.10,.55,dot(c,ffW)),fw=smoothstep(.10,.30,-vObjN.z),fce=floor(uCell+.5),fcol=mod(fce,${n}.),frow=floor(fce/${n}.);const float fCell=${at.cell.toFixed(6)};vec3 sc=c;
+else if(kd==3.){ffH=dot(ffN,normalize(ffDir*vec3(1.,.28,1.)+vec3(0.,.12,.30)))*.5+.5;float dk=1.-smoothstep(.10,.55,dot(c,ffW)),fw=smoothstep(.10,.30,-vObjN.z),fci=floor(uCell+.5),fey=floor(fci/100.),fce=fci-fey*100.,fcol=mod(fce,${n}.),frow=floor(fce/${n}.);const float fCell=${at.cell.toFixed(6)};vec3 sc=c,eM=fey<.5?vec3(.36,.12,.035):fey<1.5?vec3(.07,.16,.55):vec3(.42,.07,.18),eL=fey<.5?vec3(.85,.45,.18):fey<1.5?vec3(.36,.55,.95):vec3(.9,.42,.6);
 vec2 fu=vec2(.5-vObj.x/${f4(FACE.w)},(vObj.y-(${f4(FACE.y0)}))/${f4(FACE.h)});float fin=step(abs(fu.x-.5),.495)*step(abs(fu.y-.5),.495)*fw;vec2 fq=clamp(fu,.004,.996);
 vec4 fc=texture2D(uFace,vec2((fcol+fq.x)/${n}.,1.-(frow+1.-fq.y)*fCell))*fin;
 {vec2 q=vec2(abs(vObj.x)-.192,vObj.y+.171)/vec2(.066,.042);c=mix(c,mix(vec3(1.,.14,.18),sc*vec3(1.75,.66,.62),dk*.75),(1.-smoothstep(.2,1.,length(q)))*fw*.34);}
-float fi=max(0.,fc.a-fc.r-fc.g-fc.b);bool blue=uHairC.b>uHairC.r*1.04;c=c*(1.-fc.a)+(blue?vec3(.07,.16,.55):vec3(.36,.12,.035))*fc.g+(blue?vec3(.36,.55,.95):vec3(.85,.45,.18))*fc.b+(uHairC*.12+vec3(.03,.012,.016))*fi+vec3(1.,.985,.985)*fc.r;ffInk=smoothstep(.2,.9,fc.a);}`,
+float fi=max(0.,fc.a-fc.r-fc.g-fc.b);c=c*(1.-fc.a)+eM*fc.g+eL*fc.b+(uHairC*.12+vec3(.03,.012,.016))*fi+vec3(1.,.985,.985)*fc.r;ffInk=smoothstep(.2,.9,fc.a);}`,
 			over: `
 if(hr){vec3 rp=vObj-vec3(0.,.02,.02);float rl=length(rp),th=degrees(acos(clamp(dot(rp/rl,normalize(vec3(0.,1.,-.10))),-1.,1.)));c=mix(c,c*1.5+.05,smoothstep(44.,48.,th)*(1.-smoothstep(51.,55.,th))*step(rl,.45)*smoothstep(.22,.50,ffA)*mix(.25,.7,ffL));}`
 		});

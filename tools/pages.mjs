@@ -46,6 +46,8 @@ const EVENTS = [
 	[["source"], "はじめて来たときの入口（LINE、X、インスタグラム、カメラのコード、記録のカード、ホーム画面、そのほかのどれか）"],
 	[["creator_done", "enter_room", "sit"], "キャラクターを作ったこと、どの場所に入ったか、席に座ったこと"],
 	[["start", "finish", "first_finish", "pause", "pause_over"], "集中をはじめた・終えた・止めたことと、その分数、科目の種類（語学・理系など）"],
+	[["shared_wait", "shared_go", "shared_quit"], "一斉スタートを待った・はじめた・やめたことと、待った時間、いっしょに待っていた人数"],
+	[["ntf_on"], "どの種類の通知をオンにしたか"],
 	[["exam_start", "exam_end"], "本番タイマーをはじめた・終えたこと"],
 	[["away", "away_ask", "strict_end"], "集中中にほかの画面を見ていた時間"],
 	[["solo_on", "feedback_open", "tab_take", "backup", "restore", "install_shown", "install_ok", "invite_share", "invite_claimed", "group_join", "plan_join", "chat_on", "share_card", "story_read", "first_way"], "ひとり札・感想・招待・グループ・約束・物語など、どの機能を使ったか（相手や中身は送りません）"],

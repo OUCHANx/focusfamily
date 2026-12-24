@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>画面の部品</title>
+<base href="../">
+<!-- Every shared part in all its states, with the real style sheet of index.html (nothing is copied). Open it through a local server: /tools/parts.html shows
+     320 and 390 points wide by day and in the evening; /tools/parts.html?one=1&night=1&theme=sakura shows one of them on its own. Not published (tools/publish.mjs). -->
+</head>
+<body>
+<script type="module">
+import * as UI from "./js/parts.js";
+import {SCENES, sceneSVG} from "./js/scene.js";
+import {icon, iconSheet, ICONS} from "./js/icons.js";
+const q = new URLSearchParams(location.search);
+if (!q.has("one")) {
+	document.body.style.cssText = "margin:0;display:flex;gap:16px;background:#999;align-items:flex-start";
+	document.body.innerHTML = [[320, 0], [320, 1], [390, 0], [390, 1]].map(([w, n]) => `<iframe title="${w}${n ? " 夜" : ""}" src="tools/parts.html?one=1${n ? "&night=1" : ""}${q.has("theme") ? "&theme=" + encodeURIComponent(q.get("theme")) : ""}" style="flex:none;border:0;width:${w}px;height:7600px"></iframe>`).join("");
+} else {
+	const page = new DOMParser().parseFromString(await (await fetch("index.html")).text(), "text/html"),
+		st = document.createElement("style");
+	st.textContent = [...page.head.querySelectorAll(":scope>style")].map(s => s.textContent).join("\n");
+	document.head.append(st);
+	const root = document.documentElement;
+	if (q.has("night")) root.dataset.night = "";
+	if (q.has("theme")) root.dataset.theme = q.get("theme");
+	const h = x => `<h2 class="pt">${x}</h2>`,
+		{row, group, tile} = UI,
+		btn = (cls, x, at = "") => `<button type="button" class="btn ${cls}" ${at}>${x}</button>`;
+	document.body.innerHTML = `<style>body{overflow-x:clip}main.p{padding:0 14px 40px;position:relative!important}.pt{margin:32px 0 8px;font-size:var(--fs-2);color:var(--soft)}.ptf{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.box{position:relative;overflow:auto;border:2px solid var(--edge);border-radius:var(--r-l);background:var(--card)}#hd{position:relative}.ics{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;font-size:12px;text-align:center}.ics .ic{width:40px;height:40px}</style>
+<div class="scene" id="hdScene">${sceneSVG("record")}</div>
+<header id="hd"><button type="button" class="hd-back" id="hdBack" aria-label="戻る"><span>${icon("back")}</span></button><h1>記録</h1></header>
+<main class="p">
+${UI.hero({v: 0.7, mid: icon("day"), k: "今日", big: 42, unit: "分", text: "あと18分で、今日の目標です。"})}
+${h("絵の世界（ページの上・背の高いシート）")}
+${SCENES.map(k => `<p class="pt" style="margin:12px 0 4px">${k}</p><div class="scene" style="border-radius:var(--r-m)">${sceneSVG(k)}</div>`).join("")}
+<p class="pt">高いところに置く（--scene-h）</p><div class="scene" style="height:240px;--scene-h:150px;border-radius:var(--r-l)">${sceneSVG("offline")}</div>
+${h("シートの頭")}
+<section class="box places" style="position:relative!important;inset:auto!important;width:auto;height:150px">${UI.sheetHead("今日の目標", "day", {id: "a1"})}<p>中身がここから始まります。動かしても、題と ✕ はここに残ります。</p><p>中身</p><p>中身</p><p>中身</p></section><br>
+<section class="box places" style="position:relative!important;inset:auto!important;width:auto;height:230px">${UI.sheetHead("友だち", "friends", {id: "a2", scene: "friends"})}<p>背の高いシートには、絵の世界があります。</p><p>中身</p><p>中身</p><p>中身</p><p>中身</p></section>
+${h("行")}
+${group("プロフィール", [row({ic: "person", title: "名前と顔", val: "はる"}), row({ic: "exam", tone: "lilac", title: "学年・目標", sub: "友だちに見せるか、選べます"}), row({ic: "bell", tone: "coral", title: "終わりの音", sub: "休憩の終わりにも鳴ります", sw: true}), row({ic: "timer", tone: "mint", title: "小さなタイマー", sw: false}), row({ic: "lock", tone: "sun", title: "動かない行", sub: "つながっているときに変えられます", at: "disabled"}), row({ic: "heart", tone: "rose", title: "矢印のない行", go: false})], "gear")}
+${h("タブと、1列のチップ")}
+${UI.tabs([["w", "今週"], ["a", "これまで"]], "w", "期間")}
+${UI.tabs([["f", "友だち", "friends"], ["g", "グループ", "home"], ["r", "約束", "calendar"]], "g", "見るもの")}
+${UI.chips([["", "すべて"], ["n", "自然"], ["k", "家具"], ["t", "町のもの"], ["b", "建物"], ["x", "あかり", "spark"]], "", "種類")}
+${h("− 数 ＋")}
+<div class="ptf">${UI.stepper({v: 25, min: 5, max: 120, name: "集中する時間", id: "stp"})}${UI.stepper({v: 5, min: 5, max: 120, name: "いちばん短い"})}</div>
+${h("人の行")}
+<div class="u-rows">${[UI.person({name: "ゆい", state: "focus", say: "中央図書館で25分", color: "#ffd3e0", at: ""}), UI.person({name: "そら", state: "break", say: "休憩中", color: "#cfe6ff", at: 'data-x="1"', right: '<i class="u-go"></i>'}), UI.person({name: "あおい", state: "on", say: "町にいます", color: "#d5f3df"}), UI.person({name: "とても長い名前の友だちです", state: "off", say: "きのう来ました"})].join("")}</div>
+${h("ともるが話す")}
+${UI.say("友だちと同じ部屋で集中すると、あかりが2倍になります。", {title: "いっしょに勉強しよう", btn: "リンクを送る", main: true})}
+${h("棒")}
+<div style="display:grid;gap:12px">${UI.bar(0.8, "英語 80%")}${UI.bar(0.45, "あかり", {tone: "sun"})}${UI.bar(0.6, "数学", {color: "#5cb8e6"})}${UI.bar(0.03, "すこし", {tone: "mint"})}${UI.bar(0, "まだ")}</div>
+${h("スタンプ・値段")}
+<div class="ptf">${UI.stamp()}${UI.stamp("済み")}${UI.price(120)}${UI.price(1280)}</div>
+${h("ボタン")}
+<div class="ptf">${btn("main", "はじめる")}${btn("", "あとで")}${btn("quiet", icon("music") + "音楽")}${btn("danger", "消す")}${btn("danger last", "本当に消す")}<button type="button" class="u-round" aria-label="さがす">${icon("search")}</button></div>
+<p class="pt">押せないとき</p><div class="ptf">${btn("main", "はじめる", "disabled")}${btn("", "あとで", "disabled")}${btn("quiet", "音楽", "disabled")}<button type="button" class="u-round" aria-label="増やす" disabled>＋</button></div>
+${h("質問")}
+<section class="box" style="padding:0 16px 20px"><div class="sh" style="display:flex;align-items:center;height:56px"><h2 style="flex:1;margin:0;font-size:var(--fs-5)">この記録を消しますか？</h2><button type="button" class="close" aria-label="閉じる">✕</button></div><p style="margin:0">25分の英語の記録が消えます。</p><div class="u-ask">${btn("", "やめる")}${btn("danger last", "消す")}</div></section>
+${h("お知らせ")}
+<div class="bubble" style="position:static">机に座りました。</div><br><div class="bubble act" style="position:static"><span>ベンチを買いました。</span>${btn("", "元に戻す")}</div>
+${h("絵（アイコン）")}
+<div class="ics">${Object.keys(ICONS).map(k => `<span>${icon(k)}<br>${k}</span>`).join("")}</div>
+</main>`;
+	iconSheet();
+	UI.onStep(document.getElementById("stp"), () => {});
+	window.ready = 1;
+}
+</script>
+</body>
+</html>

@@ -1,5 +1,69 @@
 # Component guidelines
 
+## The shared parts (24 December 2026): use these, make none of your own
+
+All of them on one page, in every state, by day and in the evening: `tools/parts.html` (through a local server; `?theme=sakura` for another colour set). The drawings: `js/scene.js`, `js/icons.js`, `js/tomoru.js`. The texts for `innerHTML`: `js/parts.js`, in `index.html` as `UI`. The look: the end of the style sheet, classes `u-…`. Where the table below says something else, this section wins.
+
+`js/parts.js` makes words safe (`title`, `sub`, `val`, `name`, `say`, `text`). Not made safe: `pic`, `right`, `html`, `mid`, `more` and `at` (attributes as text: `at: 'data-a="open" id="x"'`).
+
+**Drawn world.** Kinds: record, exam, settings, story, friends, store, quest, plan, home, offline. The upper left stays empty for the title.
+```html
+<div class="scene" data-scene="quest"></div>          <!-- in the page: drawn when it is first seen -->
+el.innerHTML = `<div class="scene">${sceneSVG("offline")}</div>`   // in a text made by the script
+<div class="scene" style="height:240px;--scene-h:150px">…</div>   <!-- more sky over the same drawing -->
+```
+
+**Page head.** Stands once in the page (`#hdScene`, `#hd`); `show()` changes title and scene. The first card of a page lies 24 px over the picture by itself: no `margin-top` on it. One action at most: a `.btn` as the last child of `#hd`.
+
+**Sheet head.** The first child of `dialog.sheet`, `.places` or `.drawer`. Title 20 px, icon before it, ✕ at the right edge, handle on touch: all from the style sheet. It stays in sight while the sheet moves. A `.scene` directly before it makes a tall sheet (hidden below 600 px of height). ✕ of a dialog closes as before (`.close`); in 友だち, その他 and 場所 `data-shut` does it.
+```html
+<dialog class="sheet" id="x" aria-labelledby="xT"><div class="scene" data-scene="plan"></div><div class="sh"><span class="sh-ic" data-ic="calendar"></span><h2 id="xT" tabindex="-1" autofocus>1週間の計画</h2><button type="button" class="close" aria-label="閉じる">✕</button></div>…
+UI.sheetHead("友だち", "friends", {tag: "h3", scene: "friends"})   // when the inside is written anew
+```
+
+**Rows in a group.** The whole row is the target. Tones of the square: sky, sun, mint, coral, rose, lilac.
+```js
+UI.group("音とお知らせ", [
+	UI.row({ic: "bell", tone: "coral", title: "終わりの音", sub: "休憩の終わりにも鳴ります", sw: P.snd, at: 'id="p-snd"'}),   // switch
+	UI.row({ic: "person", title: "名前と顔", val: P.nick, at: 'data-go="me"'}),   // button with value and arrow
+	UI.row({ic: "book", tone: "lilac", title: "利用のルール", href: "rules/"})
+], "speaker")
+```
+A switch that exists keeps its id and gets `class="u-sw" role="switch"` inside `<label class="u-row">`.
+
+**Tabs, chips, stepper.** The chosen key comes back in `data-k`; the chosen one has `aria-selected` / `aria-pressed`.
+```js
+UI.tabs([["week", "今週"], ["all", "これまで"]], tab, "期間")          // two or three, never more
+UI.chips([["en", "英語"], ["ma", "数学"]], sj, "科目")                 // one row that scrolls; a dot: <i style="--c:#5cb8e6"></i>
+UI.stepper({v: 25, min: 5, max: 120, step: 5, name: "集中する時間", id: "len"});  UI.onStep($("len"), n => …)
+```
+
+**Person row.** `state`: focus (coral), break (yellow), on (green), off (grey). The state is also said in words (`say`), never by the dot alone. With `at` the row is a button.
+```js
+UI.person({name: f.name, state: "focus", say: "中央図書館で25分", color: f.color, pic: '<img src="…" alt="">', at: 'data-h="…"'})
+```
+
+**ともる speaks.** Empty lists, hints, praise. One on a screen, one button at most. Moods: happy, wave, wow, sleep.
+```js
+UI.say("友だちと同じ部屋で集中すると、あかりが2倍になります。", {title: "いっしょに勉強しよう", btn: "リンクを送る", at: 'data-a="copy"', main: true})
+```
+
+**Hero card, ring, bar.**
+```js
+UI.hero({v: 0.7, mid: icon("day"), k: "今日", big: 42, unit: "分", text: "あと18分で、今日の目標です。"})
+UI.ring(0.4, icon("quest"));  UI.bar(0.8, "英語 80%", {color: "#5cb8e6"})   // or tone: sun, mint, coral
+```
+
+**Stamp and price.** `UI.stamp("達成")` red ink for what is done (large one: `dayStamp(true)`); `UI.price(120)` star and figure.
+
+**Buttons.** One `.btn.main` in a view. `.btn` second, `.btn.quiet` text with an icon and no line under it, `.btn.danger` red words on white, `.btn.danger.last` red all over: only in the last question. `.u-round` 44 px round with an icon and an `aria-label`.
+
+**Question.** `await Ask.yes(title, sentence, "消す")` gives true or false and is the only way to ask; no pop-up of the browser. In an own sheet: `<div class="u-ask"><button class="btn">やめる</button><button class="btn danger last">消す</button></div>`.
+
+**Message.** `Toast.show("key", {n: 3})` or `msg("key")`; with a way back `{run, ms}`. Never a second box of your own.
+
+## All components
+
 Each component: when to use, anatomy, states, a11y, Focusfamily notes. "States" always means default, hover (pointer:fine only), active/pressed, focus-visible, disabled, loading where async.
 
 | Component | Use | Anatomy / size | States & rules | A11y |

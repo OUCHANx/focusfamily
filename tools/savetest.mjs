@@ -102,8 +102,8 @@ async b(){
   await q.evaluate(()=>window.__fwd(2*3600e3));ok('b: 04:00 begins January',await js(q,()=>monthKey(Date.now()))==='2027-01');await c2.close();
 },
 async c(){
-  const F=fixture('today'),c=await ctxOf(F),p=await page(c,'#prefs');
-  const card=await text(p,'#v-prefs .card:has(#bkDay)');ok('c: no code on the settings page',!/[{}\[\]"]|sessions|focusfamily/.test(card),card);ok('c: it says that there is none yet',/まだバックアップしていません/.test(card));
+  const F=fixture('today'),c=await ctxOf(F),p=await page(c,'#prefs/data');
+  const card=await text(p,'#bkCard');ok('c: no code on the settings page',!/[{}\[\]"]|sessions|focusfamily/.test(card),card);ok('c: it says that there is none yet',/まだバックアップしていません/.test(card));
   ok('c: コピーする copies',await tap(p,'#b-copy'));await W(500);const code=await p.evaluate(()=>navigator.clipboard.readText());
   ok('c: the text starts with a Japanese line',/^Focusfamilyのバックアップ（2026年12月23日・記録3回）/.test(code),code.slice(0,80));ok('c: day of the last backup is shown',/2026年12月23日（記録3回）/.test(await text(p,'#bkDay')));await p.locator('#b-copy').scrollIntoViewIfNeeded();await p.screenshot({path:path.join(OUT,'card.png')});
   const [dl]=await Promise.all([p.waitForEvent('download'),tap(p,'#b-file')]);const f=path.join(OUT,'backup.json');await dl.saveAs(f);const J=JSON.parse(fs.readFileSync(f,'utf8'));
@@ -111,7 +111,7 @@ async c(){
   ok('c: everything is in it',J.v===2&&J.ver&&J.keys.prefs.own&&J.keys.prefs.todo&&J.keys.prefs.exams&&J.keys.prefs.avatar&&J.keys.mycity.akari===1102&&J.keys.sessions.length===3&&J.keys.cam==='front'&&J.keys.timer.mode===50,Object.keys(J.keys));
   ok('c: id, birth month, queues are not',!J.keys.prefs.id&&!J.keys.prefs.birth&&!['evq','outbox','tab','gen'].some(k=>k in J.keys));
   /* another phone, already used a little */
-  const c2=await ctxOf(withPrefs({...fixture('today'),[PRE+'sessions']:JSON.stringify([{id:'new1',start:NOW0-7200e3,end:NOW0-3600e3,min:60,subj:'',subjName:'理科',cat:'sci',mode:50}]),[PRE+'mycity']:JSON.stringify({items:[],inv:{},akari:12,seeded:true,kkGift:true,starter:true,nk:1})},{nick:'新しい',id:'other',theme:'mint',birth:'2010-01'})),q=await page(c2,'#prefs');
+  const c2=await ctxOf(withPrefs({...fixture('today'),[PRE+'sessions']:JSON.stringify([{id:'new1',start:NOW0-7200e3,end:NOW0-3600e3,min:60,subj:'',subjName:'理科',cat:'sci',mode:50}]),[PRE+'mycity']:JSON.stringify({items:[],inv:{},akari:12,seeded:true,kkGift:true,starter:true,nk:1})},{nick:'新しい',id:'other',theme:'mint',birth:'2010-01'})),q=await page(c2,'#prefs/data');
   const putIn=async x=>{await q.evaluate(()=>{if(!document.getElementById('bkd').open)document.getElementById('b-restore').click()});await q.fill('#bk',x);await q.locator('#bkLook').click();await W(400)};
   ok('c: バックアップから戻す opens the sheet',await tap(q,'#b-restore')&&await openDlg(q)==='bkd');
   await putIn('こんにちは');ok('c: foreign text is refused in words',/読めませんでした/.test(await text(q,'#bkErr')),await text(q,'#bkErr'));
@@ -121,12 +121,12 @@ async c(){
   const st=async()=>({P:await get(q,'prefs'),M:await get(q,'mycity'),S:(await get(q,'sessions')).map(s=>s.id).join()});
   await Promise.all([q.waitForNavigation(),tap(q,'#bkDo')]);await W(2500);let x=await st();
   ok('c: restored, sessions of both kept',x.P.nick==='ゆき'&&x.P.theme==='sakura'&&x.M.akari===1102&&x.S==='o0,o1,o2,new1',x);ok("c: this device's id and birth month stay",x.P.id==='other'&&x.P.birth==='2010-01');ok('c: it says so',/バックアップから戻しました/.test(await q.evaluate(()=>document.getElementById('toast').textContent)));
-  await q.evaluate(()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());location.hash='#prefs'});await W(400);
+  await q.evaluate(()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());location.hash='#prefs/data'});await W(400);
   await Promise.all([q.waitForNavigation(),tap(q,'#b-undo')]);await W(1500);x=await st();ok('c: one undo brings the state before back',x.P.nick==='新しい'&&x.M.akari===12&&x.S==='new1'&&await q.evaluate(()=>document.getElementById('b-undo').hidden),x);
   /* a file; version 1; a file that wants to write markup into the page */
   await q.evaluate(()=>document.getElementById('b-restore').click());J.keys.prefs.nick='<img src=x onerror=alert(1)>';J.keys.prefs.color='red" onclick="x';await q.setInputFiles('#bkFile',{name:'b.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(J))});await W(500);
   await Promise.all([q.waitForNavigation(),q.locator('#bkDo').click()]);await W(1500);x=await st();ok('c: a file works; markup in it is harmless',x.S==='o0,o1,o2,new1'&&!/[<>"]/.test(x.P.nick+x.P.color),x.P.nick+x.P.color);
-  await q.evaluate(()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());location.hash='#prefs'});await W(300);const v1={app:'focusfamily',v:1,sessions:[{id:'v1a',start:NOW0-9*D,end:NOW0-9*D+15e5,min:25,subjName:'物理'}],subjects:[{name:'物理',cat:'sci',goal:30}],exams:[]};
+  await q.evaluate(()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());location.hash='#prefs/data'});await W(300);const v1={app:'focusfamily',v:1,sessions:[{id:'v1a',start:NOW0-9*D,end:NOW0-9*D+15e5,min:25,subjName:'物理'}],subjects:[{name:'物理',cat:'sci',goal:30}],exams:[]};
   await putIn(JSON.stringify(v1));
   /* no room for the new state: nothing changes */
   await q.evaluate(()=>{const o=Storage.prototype.setItem;window.__real=()=>{Storage.prototype.setItem=o};Storage.prototype.setItem=function(k,v){if(k==='focusfamily.v1.prefs')throw new DOMException('full','QuotaExceededError');return o.call(this,k,v)}});const b4=await st();await q.locator('#bkDo').click();await W(500);

@@ -52,7 +52,8 @@ const FAMILIES = {
 	"goal_*": () => list("GOALS"),
 	"st_*": () => list("ST"),
 	"mix_*": () => list("MIX"),
-	"cam_*": () => list("CAMS"),
+	/* one line of why for every place, and for My Home */
+	"why_*": () => [...list("ROOMS"), "my"],
 	"it_*": () => list("CATALOG"),
 	"own_*": () => list("EXAM_KINDS"),
 	/* the templates of the plan: KINDS of js/plan.js */
@@ -65,6 +66,7 @@ const FAMILIES = {
 /* t(something) where the program alone does not show what it can be: written as in index.html, with the keys, or with the reason why there is nothing to check */
 const OPEN = {
 	"el.dataset.i": "the data-i of the page: checked where it is written",
+	"x.dataset.i": "the words of the sign beside the place (netChip), checked where they are written",
 	'$("netChip").dataset.i': "checked where it is written",
 	'$("demoNote").dataset.i': "checked where it is written",
 	"k": "Toast.show: messages that waited in the queue, checked where msg(…) is called",

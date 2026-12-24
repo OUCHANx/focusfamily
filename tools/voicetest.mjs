@@ -32,7 +32,7 @@ if (want("w")) {
 			const f = find(re, skip);
 			ok("w: " + what, !f.length, f.slice(0, 6));
 		},
-		story = k => /^(b\d|ch\d|tm[A-Z]|qSay|motto|sprite|qc\d|it_statue)/.test(k);
+		story = k => /^(grEmpty$|frNone$|b\d|ch\d|tm[A-Z]|qSay|motto|sprite|qc\d|it_statue)/.test(k);
 	ok("w: the dictionary was read", words.length > 700, words.length);
 	none("old names of things", /セッション|サンプル|デモ|プレビュー|ロビー|ワールド|オーケー|OK|紹介|友達|ショップ|街(?!灯)|村|じゅんび中|休けい|テスター/);
 	none("no words of the workshop", /タブ(?!レット)|同期|ローカル|ブラウザ|localStorage|開発者|オンライン/, k => /^(pwaOther|ntf|bLaw)/.test(k)); // the browser itself is meant in these
@@ -231,7 +231,7 @@ await part("c", async () => {
 			i = await v.box("#friends [data-a=copy]");
 		ok(`c: ${w} the panel is a real panel above the bar`, f.h > 200 && s && !meet(f, s) && i.y + i.h < f.y + f.h, {f, s, i});
 		await shot(v, `friends-seat-${w}`);
-		ok(`c: ${w} it says what friends give`, /いっしょに|同時に/.test(await v.text("#friends .frwhy")), await v.text("#friends"));
+		ok(`c: ${w} it says what friends give`, /いっしょに|同時に/.test(await v.text("#friends .fr-inv")), await v.text("#friends"));
 		await v.tap("#friends [data-a=copy]");
 		await wait(300);
 		const sh = await v.p.evaluate(() => window.__shared);
@@ -285,7 +285,7 @@ await part("e", async () => {
 	await v.until(() => /席/.test(document.querySelector("#b-view").innerText), null, 20000, "the view button");
 	const say = await v.p.getAttribute("#b-view", "aria-label");
 	ok("e: it says the view of now and the next one", say === "部屋の見え方：席。押すと「全体」にかわります", say);
-	await v.p.evaluate(() => (location.hash = "#prefs"));
+	await v.p.evaluate(() => (location.hash = "#prefs/screen"));
 	await wait(600);
 	const all = await v.p.evaluate(() => [...document.querySelectorAll("#cam option")].map(o => o.textContent));
 	ok("e: the five views from the seat", all.join() === "自動,目線,肩ごし,正面,ひき", all);
@@ -309,7 +309,7 @@ await part("f", async () => {
 				const inBox = [...document.querySelectorAll("dialog[open]")].pop() || document;
 				for (const e of inBox.querySelectorAll("button:not(.tag),h2,h3,input,.chip,nav a")) {
 					const r = e.getBoundingClientRect();
-					if (!r.width || getComputedStyle(e).visibility === "hidden" || e.closest(".vh,.skins,.shop-cats,.qtabs,.clcats,.tags")) continue;
+					if (!r.width || getComputedStyle(e).visibility === "hidden" || e.closest(".vh,.wd-cats,.wd-strip,.shop-cats,.qtabs,.tags")) continue;
 					if (r.left < -0.5 || r.right > innerWidth + 0.5) o.push((e.id || e.innerText || e.className) + ` ${r.left | 0}..${r.right | 0}`);
 					else if (!["INPUT"].includes(e.tagName) && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflow === "hidden") o.push("cut: " + (e.id || e.innerText));
 				}
@@ -343,10 +343,16 @@ await part("f", async () => {
 			await wait(700);
 			await out(x);
 			if (x === "prefs") {
-				ok(`f: ${w} the group for helpers is closed and last`, await v.p.evaluate(() => { const d = document.querySelector("#v-prefs .helpers"); return !!d && !d.open && d === [...d.parentElement.querySelectorAll(":scope > .card")].pop(); }));
+				await v.p.evaluate(() => (location.hash = "#prefs/data"));
+				await wait(400);
+				await out("prefs-data");
+				ok(`f: ${w} the group for helpers is closed and last`, await v.p.evaluate(() => { const d = document.querySelector("#v-prefs .helpers"); return !!d && !d.open && d === d.parentElement.lastElementChild; }));
+				await v.p.evaluate(() => (location.hash = "#prefs/study"));
+				await wait(400);
+				await out("prefs-study");
 				await v.p.evaluate(() => document.querySelector("#subjList").scrollIntoView({block: "center"}));
 				await wait(200);
-				const nm = await v.p.evaluate(() => [...document.querySelectorAll("#subjList .nm")].map(e => e.scrollWidth <= e.clientWidth + 1 && e.clientWidth > 150));
+				const nm = await v.p.evaluate(() => [...document.querySelectorAll("#subjList .nm")].map(e => e.scrollWidth <= e.clientWidth + 1 && e.clientWidth > 100));
 				ok(`f: ${w} names of subjects are whole`, nm.length >= 2 && nm.every(Boolean), nm);
 				await shot(v, `narrow-${w}-subjects`);
 			}

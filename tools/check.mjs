@@ -79,7 +79,7 @@ for(const [dev,vp] of[['pc',{width:1280,height:800}],['phone',{width:390,height:
     ['記録',async()=>{await closeAll();await page.evaluate(()=>location.hash='#log')}],
     ['受験',async()=>{await page.evaluate(()=>location.hash='#exam')}],
     ['物語',async()=>{await page.evaluate(()=>location.hash='#story')}],
-    ['設定',async()=>{await page.evaluate(()=>location.hash='#prefs')}]];
+    ['設定',async()=>{await page.evaluate(()=>location.hash='#prefs')}],...['me','study','sound','screen','data'].map(k=>['設定 '+k,async()=>{await page.evaluate(k=>location.hash='#prefs/'+k,k)}]),['これまで',async()=>{await page.evaluate(()=>location.hash='#log');await page.waitForTimeout(400);await page.evaluate(()=>document.querySelector('#lgTabs [data-k=all]')?.click())}]];
   for(const [name,fn] of steps){try{await fn();await shot(name)}catch(e){report.push({dev,name,file:'',latin:[],noName:[],small:[],error:e.message})}}
   if(errors.length)report.push({dev,name:'JavaScript errors',file:'',latin:[],noName:[],small:[],error:errors.join(' / ')});
   await ctx.close()}

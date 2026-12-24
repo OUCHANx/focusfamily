@@ -137,7 +137,7 @@ await part("c", async () => {
 	});
 	ok("c: no name tag under a chip, the bar or the edge", !under.length, under);
 	await v.tap("#placeChip");
-	await v.until(() => /えらぼう/.test(document.querySelector("#coach").innerText), null, 5000, "coach follows into the list");
+	await v.until(() => /選ぼう/.test(document.querySelector("#coach").innerText), null, 5000, "coach follows into the list");
 	await wait(500);
 	ok("c: the coach leaves the list free", !meet(await v.box("#coach"), await v.box("#places")), [await v.box("#coach"), await v.box("#places")]);
 	await shot(v, "coach-places");
@@ -201,7 +201,7 @@ await part("e", async () => {
 	await room(v);
 	await wait(1500);
 	const chip = await v.text("#placeChip");
-	ok("e: without a connection the chip says that the number is not known, and counts no samples", /人数は不明/.test(chip) && !/見本/.test(chip), chip);
+	ok("e: without a connection the chip names no number and counts no samples; the sign beside it says why", !/\d+人|見本/.test(chip) && /オフライン/.test(await v.text("#netChip")), chip);
 	await v.tap("#placeChip");
 	await wait(600);
 	const pl = await v.p.evaluate(() => {

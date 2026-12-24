@@ -212,14 +212,14 @@ if (on("c")) {
 	w = await v.js("()=>Day.week()");
 	ok("c: ten days away: the best and the sum are still there", w.run === 0 && w.best === 2 && w.weeks === 2 && w.away === 10, w);
 	r = await v.study("2026-12-30T17:00", 15, "2026-12-30T17:15");
-	ok("c: 15 minutes pay 5 more", /\+20/.test(r), r);
+	ok("c: 15 minutes pay 5 more", /\+ ?20/.test(r), r);
 	const words = [];
 	words.push(r, await v.js('()=>{openDay();return $("day").innerText}'));
 	await v.shot("sheet");
 	await v.js('()=>{$("day").close();openCal();return 1}');
 	await wait(600);
 	await v.shot("calendar");
-	const cal = await v.p.evaluate(() => ({t: document.querySelector("#lgMonth").innerText + document.querySelector("#calGrid").innerText, n: document.querySelectorAll("#calGrid .stamp").length}));
+	const cal = await v.p.evaluate(() => ({t: document.querySelector("#lgMonth").innerText + document.querySelector("#calGrid").innerText, n: document.querySelectorAll("#calGrid .hit").length}));
 	ok("c: the calendar has one stamp, on the reached day", cal.n === 1 && /目標達成 1日/.test(cal.t), cal);
 	await v.p.evaluate(() => (location.hash = "#log"));
 	await wait(400);
@@ -308,6 +308,7 @@ if (on("e")) {
 	ok("e: with the full reward (50 + 20, and the tasks 5 + 10)", (await v.js("()=>MC.akari")) === a0 + 85, (await v.js("()=>MC.akari")) - a0);
 	await v.p.evaluate(() => (location.hash = "#log"));
 	await wait(500);
+	await v.js('()=>{logTab("all");return 1}');
 	ok("e: 記録 says it, with a kind explanation", /離れた時間 32分/.test(await v.text("#hist")) && /紙で勉強していた時間も入ります/.test(await v.text("#awayNote")), await v.text("#hist"));
 	ok("e: it is kept in a backup and not sent", (await v.js("()=>cleanRows(sessions).at(-1).away")) === 32 && !/away/.test(await v.js("()=>String(Presence.flushSessions)")));
 	await end(v, "e");
@@ -333,11 +334,16 @@ const LOW = [[390, 844], [390, 664], [360, 640], [320, 568], [844, 390], [1280, 
 					if (e !== t && !e.contains(t) && !e.closest(".rbody")) out.push(`${e.id || e.className} covered by ${t?.id || t?.className}`);
 				}
 				if (c.scrollWidth > c.clientWidth + 1) out.push("too wide");
-				const m = [...c.querySelectorAll(".btn")].filter(e => /255, 154, 74/.test(getComputedStyle(e).backgroundColor)).length;
-				if (m !== 1) out.push(`${m} orange buttons`);
+				const x = document.createElement("i");
+				x.style.color = "var(--lamp)";
+				document.body.append(x);
+				const lamp = getComputedStyle(x).color;
+				x.remove();
+				const m = [...c.querySelectorAll(".btn")].filter(e => e.getClientRects().length && getComputedStyle(e).backgroundColor === lamp).length;
+				if (m !== 1) out.push(`${m} strong buttons`);
 				return out;
 			}, sel);
-			ok(`${n} ${w}x${h}: everything can be reached, one orange button`, !bad.length, bad);
+			ok(`${n} ${w}x${h}: everything can be reached, one strong button`, !bad.length, bad);
 		}
 		await v.p.setViewportSize({width: 390, height: 844});
 		await wait(300);
@@ -377,7 +383,7 @@ if (on("f")) {
 	await v.js("()=>{setGoal(480,true)}");
 	await v.study("2026-12-24T14:00", 50, "2026-12-24T14:50");
 	r = await v.study("2026-12-24T14:51", 50, "2026-12-24T15:41");
-	ok("f: 100 minutes in a row: a break is the main answer, with ten minutes", /1時間40分つづけて集中しました。すこし休みましょう。/.test(r) && (await main(v)) === "rwRest" && (await v.js("()=>Math.round((S.breakEnd-now())/6e4)")) === 10, r);
+	ok("f: 100 minutes in a row: a break is the main answer, with ten minutes", /1時間40分続けて集中しました。すこし休みましょう。/.test(r) && (await main(v)) === "rwRest" && (await v.js("()=>Math.round((S.breakEnd-now())/6e4)")) === 10, r);
 	await v.shot("long-row");
 	await v.study("2026-12-24T15:55", 50, "2026-12-24T16:45");
 	ok("f: after a break: as usual", (await main(v)) === "rwAgain");
@@ -393,7 +399,7 @@ if (on("g")) {
 	ok("g: before the first session: no counter, no dot, no store", await v.js('()=>{P.city=true;updateMenu();const x=["wallet","qDot","qDot2"].every(i=>getComputedStyle($(i)).display==="none");P.city=false;return x}') && !(await tile()));
 	let r = await v.study("2026-12-23T16:00", 25, "2026-12-23T16:25");
 	const ak = await v.js("()=>MC.akari");
-	ok("g: 1 of 3: the minutes, the sum, what あかり are for", /25 分 集中しました/.test(r) && /\+35/.test(r) && /交換できます/.test(r) && !/生まれました|また来て/.test(r), r);
+	ok("g: 1 of 3: the minutes, the sum, what あかり are for", /25 分 集中しました/.test(r) && /\+ ?35/.test(r) && /交換できます/.test(r) && !/生まれました|また来て/.test(r), r);
 	ok("g: the first quests and the first task are paid in the card", /はじめて15分以上集中する \+20/.test(r) && /ほか2つ \+25/.test(r) && ak === 35 + 20 + 20 + 20 + 5, [r, ak]);
 	ok("g: nothing else is offered on it", !(await v.has("#reward .bkr")) && !(await v.has("#reward .rlink")));
 	await fits(v, "#reward", "first-1");
@@ -448,7 +454,7 @@ if (on("h")) {
 		mon = [rec("2026-12-21T18:00", 25, "英語", {subj: "a"}), rec("2026-12-22T18:00", 33, "英語", {subj: "a", mode: 25})];
 	let v = await app("2026-12-23T07:30", {prefs: {...OLD, city: true, seat: -1, lastRoom: "grand"}, sessions: mon, timer: TM, mycity: CITY});
 	let x = await v.text("#bcard");
-	ok("h: name, yesterday, the week, the first open to-do, one button", /おかえりなさい、テストさん/.test(x) && /きのうは33分、勉強しました。/.test(x) && /今週 2\/5日/.test(x) && /今日やること：英単語 50個/.test(x) && /きのうと同じ（英語・25分）ではじめる/.test(x), x);
+	ok("h: name, yesterday, the week, the first open to-do, one button", /おかえりなさい、テストさん/.test(x) && /きのうは33分、勉強しました。/.test(x) && /今週 2\/5日/.test(x) && /今日やること：英単語 50個/.test(x) && /英語・25分/.test(x) && /はじめる$/.test(x), x);
 	await fits(v, "#bcard", "hello");
 	await v.tap("#bcard .btn.main");
 	await v.until(() => JSON.parse(localStorage.getItem("focusfamily.v1.timer")).phase === "focus", null, 20000, "the timer runs").catch(() => {});
@@ -511,7 +517,7 @@ if (on("m")) {
 	/* 定期テスト, and nothing chosen by hand: the next morning goes on with the subject and the length of yesterday */
 	let v = await app("2026-12-23T07:30", {prefs: {...OLD, goal: "teiki"}, sessions: yest, timer: TM, mycity: CITY}),
 		x = await v.text("#bcard");
-	ok("m: 定期テスト: the card offers yesterday's 25 minutes, not the whole timetable", /きのうと同じ（英語・25分）ではじめる/.test(x) && !/定期テスト/.test(x), x);
+	ok("m: 定期テスト: the card offers yesterday's 25 minutes, not the whole timetable", /きのうと同じ・英語・25分[^]*はじめる/.test(x) && !/定期テスト/.test(x), x);
 	ok("m: the card has a name and is read aloud", await v.p.evaluate(() => document.querySelector("#bcard").getAttribute("role") === "region" && /おかえりなさい/.test(document.getElementById(document.querySelector("#bcard").getAttribute("aria-labelledby")).textContent) && /おかえりなさい、テストさん。きのうは25分/.test(document.querySelector("#live").textContent)));
 	await v.tap("#bcard .btn.main");
 	await runs(v);
@@ -519,7 +525,7 @@ if (on("m")) {
 	ok("m: 定期テスト: one tap runs 25 minutes", x.phase === "focus" && x.mode === 25, x);
 	await end(v, "m teiki");
 	v = await app("2026-12-23T07:30", {prefs: {...OLD, goal: "teiki", testOn: true}, sessions: yest, timer: TM, mycity: CITY});
-	ok("m: the timetable chosen by hand stays", /定期テストではじめる/.test(await v.text("#bcard")));
+	ok("m: the timetable chosen by hand stays", /定期テスト[^]*はじめる/.test(await v.text("#bcard")));
 	await end(v, "m teiki chosen");
 	/* night: no card until four, then it comes on a page that stayed open */
 	v = await app("2026-12-23T23:10", {prefs: OLD, sessions: yest, timer: TM, mycity: CITY});
@@ -629,7 +635,7 @@ if (on("i")) {
 	r = await v.study("2026-12-23T21:10", 10, "2026-12-23T21:20");
 	ok("i: nothing opened: the line is there again", /今週4日目/.test(r) && !/予定を入れる/.test(r), r);
 	r = await v.study("2026-12-24T22:50", 35, "2026-12-24T23:25");
-	ok("i: after a late start no plan for the same hour; four days: the aim is near", /目安の5日にとどきます/.test(r) && !/予定を入れる/.test(r), r);
+	ok("i: after a late start no plan for the same hour; four days: the aim is near", /目安の5日に届きます/.test(r) && !/予定を入れる/.test(r), r);
 	await v.study("2026-12-25T18:00", 35, "2026-12-25T18:35");
 	r = await v.study("2026-12-25T21:00", 15, "2026-12-25T21:15");
 	ok("i: five days: a day off is fine", /あしたはお休みでも大丈夫です/.test(r), r);

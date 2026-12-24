@@ -249,7 +249,7 @@ if (on("m")) {
 	await shop(v);
 	ok("m: only once", !(await v.has("#coinNote")));
 	await v.js("()=>openInv()");
-	ok("m: the floor lamp is among the things and can be placed", await v.has("#invGrid [data-put=floorlamp]"));
+	ok("m: the floor lamp is among the things and can be placed", await v.has("#myAct [data-put=floorlamp]"));
 	/* a record goes away: the place stays */
 	ok("m: places opened by study are written down", ["cafe", "train", "light", "obs", "green"].every(x => s.open.includes(x)), s.open);
 	await v.js("()=>{sessions.length=1;saveSessions()}");
@@ -274,7 +274,7 @@ if (on("m")) {
 if (on("q")) {
 	const v = await app({prefs: {...BASE, akTold: false, closetOpen: false, city: false, seat: -1}});
 	await v.js("()=>openQuests()");
-	ok("q: starter furniture does not count", (await v.js("()=>MC.items.length")) === 8 && /マイホームにものを1つ置く まだ/.test((await v.text("#quests")).replace(/20 /g, "")), await v.text("#quests"));
+	ok("q: starter furniture does not count", (await v.js("()=>MC.items.length")) === 8 && (await v.p.evaluate(() => { const q = [...document.querySelectorAll("#quests .q")].find(e => /マイホームにものを1つ置く/.test(e.textContent)); return !!q && !q.matches(".ok,.has"); })), await v.text("#quests"));
 	ok("q: says that four of five are enough, and what opens the next chapter", /5つのうち4つできたら/.test(await v.text("#quests")) && /第2章は、第1章のごほうびを受け取ると/.test(await v.text("#quests")));
 	await v.shot("q-first");
 	/* 手入力: a record typed in reaches the goal of its day, but finishes no quest and opens nothing */
@@ -305,7 +305,7 @@ if (on("q")) {
 		await v.tap(`[data-claim=${id}]`);
 		await wait(250);
 	}
-	ok("q: four taken: the chapter pays 40, the fifth task may wait", /4 \/ 4/.test(await v.text("#quests")) && (await v.has("[data-bonus]")) && /第1章「?.*まだ/.test(await v.text("#quests")), await v.text("#quests"));
+	ok("q: four taken: the chapter pays 40, the fifth task may wait", /4 \/ 4/.test(await v.text("#quests")) && (await v.has("[data-bonus]")) && (await v.has("#quests .q:not(.ok):not(.has)")), await v.text("#quests"));
 	const a0 = await v.js("()=>MC.akari");
 	await see(v, "[data-bonus]");
 	await v.shot("q-bonus");

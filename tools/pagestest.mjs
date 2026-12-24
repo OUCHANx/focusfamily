@@ -172,7 +172,7 @@ await part("c", async () => {
 	const REC = {id: "s9", start: NOW - 9e6, end: NOW - 75e5, min: 25, subj: "", subjName: "英語", cat: "lang", memo: "ひみつのメモ", mode: 25, pauses: 0, pausedMin: 0, leaves: 0, seat: 3, map: "grand"};
 	const v = await visitor(b, 390, 844, {init: save, arg: {prefs: ROOM, sessions: [REC], outbox: [REC], fbq: [{tester: "", name: "ひみつの名前", rating: 4, recommend: null, body: "よかった", trigger: "manual"}]}});
 	await server(v);
-	await v.p.goto(S2.url + "#prefs");
+	await v.p.goto(S2.url + "#prefs/data");
 	await v.until(() => window.__rows?.some(r => r[0] === "sessions") && window.__rows.some(r => r[0] === "feedback"), null, 90000, "the kept rows");
 	const rows = await v.p.evaluate(() => window.__rows);
 	ok("c: the study record goes without the memo", !JSON.stringify(rows).includes("ひみつのメモ"), rows);
@@ -291,7 +291,7 @@ await part("f", async () => {
 	for (const [w, h] of SIZES) {
 		const v = await visitor(b, w, h, {init: save, arg: {prefs: {...ROOM, birth: "2009-01"}}});
 		await server(v);
-		await v.p.goto(S2.url + "#prefs");
+		await v.p.goto(S2.url + "#prefs/me");
 		await v.until(() => document.querySelector("#dream")?.getClientRects().length && window.__rpc?.some(x => x[0] === "my_profile"), null, 90000, "settings");
 		await v.p.evaluate(() => document.querySelector("#dream").scrollIntoView({block: "center"}));
 		await v.tap("#dream");
@@ -450,9 +450,9 @@ await part("h", async () => {
 	}
 	const v = await visitor(b, 390, 844, {init: save, arg: {prefs: {...ROOM, birth: "2009-01"}}});
 	await server(v);
-	await v.p.goto(S2.url + "#prefs");
+	await v.p.goto(S2.url + "#prefs/study");
 	await ready(v);
-	await v.until(() => document.querySelector("#sjName")?.getClientRects().length, null, 60000, "settings");
+	await v.until(() => document.querySelector('#subjList [data-sj=""]')?.getClientRects().length, null, 60000, "settings");
 	const type = async (field, button, word) => {
 		await v.p.evaluate(s => document.querySelector(s).scrollIntoView({block: "center"}), field);
 		await v.tap(field);
@@ -463,8 +463,11 @@ await part("h", async () => {
 		await wait(300);
 		await v.tap("#care button");
 	};
+	await v.tap('#subjList [data-sj=""]');
 	await type("#sjName", "#b-addSj", "死んでもいい");
 	ok("h: a new subject is not kept", !JSON.stringify((await stored(v, "prefs")).subjects || []).includes("死んで"));
+	await v.p.evaluate(() => { document.querySelector("#subjD").close(); location.hash = "#prefs/me"; });
+	await wait(400);
 	await v.p.evaluate(() => document.querySelector("#b-cc").scrollIntoView({block: "center"}));
 	await v.tap("#b-cc");
 	await v.until(() => document.querySelector("#cc").open, null, 60000, "the later card");
@@ -484,7 +487,7 @@ await part("h", async () => {
 });
 await part("i", async () => {
 	const v = await visitor(b, 390, 844, {init: save, arg: {prefs: {...ROOM, seat: -1}}});
-	await v.p.goto(srv.url + "#prefs");
+	await v.p.goto(srv.url + "#prefs/data");
 	await v.until(() => navigator.serviceWorker.controller && document.querySelector(".helpers")?.getClientRects().length, null, 90000, "service worker");
 	await v.p.reload();
 	await v.until(() => document.querySelector(".helpers")?.getClientRects().length && document.querySelector('.helpers a[href="help/"]'), null, 60000, "settings");
@@ -499,13 +502,13 @@ await part("i", async () => {
 	});
 	await v.tap('.helpers a[href="privacy/"]');
 	await wait(600);
-	ok("i: privacy/ without a connection: said so, the app stays", /つながっているときに/.test(await v.text("#toast")) && v.p.url() === srv.url + "#prefs" && v.ctx.pages().length === 1, [await v.text("#toast"), v.p.url()]);
+	ok("i: privacy/ without a connection: said so, the app stays", /つながっているときに/.test(await v.text("#toast")) && v.p.url() === srv.url + "#prefs/data" && v.ctx.pages().length === 1, [await v.text("#toast"), v.p.url()]);
 	await shot(v, "offline-link");
 	/* help/ is kept by worker.js: it opens beside the app, with its numbers to call */
 	const [beside] = await Promise.all([v.ctx.waitForEvent("page", {timeout: 8000}).catch(() => null), v.tap('.helpers a[href="help/"]')]);
 	await beside?.waitForSelector("h1", {timeout: 8000}).catch(() => {});
 	const helps = await beside?.evaluate(() => [document.querySelector("h1")?.textContent, document.querySelectorAll('a[href^="tel"]').length]).catch(e => e.message);
-	ok("i: help/ opens without a connection, the app stays", helps?.[0] === "こまったときは" && helps[1] >= 2 && v.p.url() === srv.url + "#prefs", [helps, v.p.url()]);
+	ok("i: help/ opens without a connection, the app stays", helps?.[0] === "こまったときは" && helps[1] >= 2 && v.p.url() === srv.url + "#prefs/data", [helps, v.p.url()]);
 	await beside?.close();
 	/* the way of the first service worker (sw.js), which hands out index.html at these addresses; worker.js does the same for the pages it does not keep */
 	for (const d of ["privacy/", "teachers/sheet/"]) {

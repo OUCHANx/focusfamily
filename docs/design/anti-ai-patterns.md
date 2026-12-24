@@ -85,10 +85,10 @@ Focusfamily's own exceptions in one line: the night town is the brand, so **warm
 - **Problem:** one word coloured or italic for flair. [Impeccable; avoid-ai-design SD5] **Fix:** whole headline one style.
 
 ### 17. Headline too big / hierarchy too flat
-- **Fix:** use the 7-step scale only; at most two sizes per card (title + body); numbers that matter use `--fs-7`.
+- **Fix:** use the scale of `typography.md` only; at most two sizes per card (title + body); numbers that matter use `--fs-7`.
 
 ### 18. Too many weights / fonts
-- **Fix:** Zen Maru Gothic only; weights 500 (body), 700 (emphasis), 900 (big numbers only).
+- **Fix:** "FF Maru" only; weights 500 (body), 700 (emphasis), 800 (titles and numbers from 18px).
 
 ### 19. Unbalanced line breaks
 - **Fix:** `text-wrap: balance` on headings, `pretty` on paragraphs; avoid single-character orphans in Japanese (e.g. "ム" alone on a line).

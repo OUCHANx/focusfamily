@@ -51,7 +51,7 @@ node ci.mjs screens   # 画面とタイマーの検査（Chrome で、スマホ�
 ## 外のサーバーを使わない
 - プログラムも文字の形（フォント）も、このサイトの中のファイルだけを読む。外とのやりとりは `config.js` に書いた Supabase だけ
 - `vendor/` … three.js 0.170.0 と supabase-js 2.119.0（どちらも MIT、ライセンスは各フォルダの中）。`node tools/vendor.mjs` で作り直し、`node tools/vendor.mjs check` で中身を確かめる
-- `assets/fonts/` … Zen Maru Gothic（SIL Open Font License 1.1）を小さく分けたもの。`python3 tools/fonts.py` で作り直す
+- `assets/fonts/` … M PLUS Rounded 1c・Nunito・Zen Maru Gothic（SIL Open Font License 1.1）から作った文字を小さく分けたもの（決まりは `docs/design/typography.md`）。`python3 tools/fonts.py` で作り直す
 - 各ページの `Content-Security-Policy` の行が、ほかの住所からの読みこみや送信を止める。**`config.js` の住所や、ページの中のプログラムを直したら `cd tools && node fmt.mjs` を実行する**（しないとアプリが動かない）
 - 確かめる：`node tools/nettest.mjs`（外への通信、つながらないとき、立体表示ができない端末、オフライン）
 
@@ -104,7 +104,7 @@ node ci.mjs screens   # 画面とタイマーの検査（Chrome で、スマホ�
 - 住所のうしろに `?go=exam-ct`（共通テスト）、`?go=exam-high`（高校入試）、`?go=exam-teiki`（定期テスト）、`?go=exam-moshi`（模試）、`?go=exam-shikaku`（資格・検定）をつけると、その本番タイマーが開きます
 
 ## 使っているもの
-- three.js（MIT）、supabase-js（MIT）、文字の形 Zen Maru Gothic（SIL Open Font License 1.1）。どれも `vendor/` と `assets/fonts/` の中にあり、ライセンスの文も入っている
+- three.js（MIT）、supabase-js（MIT）、文字の形 M PLUS Rounded 1c・Nunito・Zen Maru Gothic（SIL Open Font License 1.1）。どれも `vendor/` と `assets/fonts/` の中にあり、ライセンスの文も入っている
 - KayKit の3D部品（Kay Lousberg、CC0）
 - ほかの絵と3Dは自分たちで作ったものです。作り方と使える条件は `CLAUDE.md` の「Third-party assets」に書いてあります
 

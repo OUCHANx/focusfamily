@@ -32,9 +32,9 @@ Each item is a yes/no check. "Auto" = measured by `tools/audit.mjs` or `tools/ch
 25. Grids are used only for visual, equivalent items (places, store). [A]
 
 ## 3. Typography
-26. Font sizes come only from `--fs-1…7` plus timer digits. [FF]
+26. Sizes, weights, lines and distances come only from tokens (`typography.md`). [FF]
 27. No text under 12px (auto: TINY). [P]
-28. Phone body text ≥ 15px; form inputs ≥ 16px (no iOS zoom). [V][P]
+28. Phone body text 16px; form inputs ≥ 16px (no iOS zoom). [V][P]
 29. Body line-height 1.5–1.8 for paragraphs. [D][P]
 30. Headings use `text-wrap: balance`; paragraphs `pretty`. [I]
 31. No single-character orphan lines in headings/buttons. [I]

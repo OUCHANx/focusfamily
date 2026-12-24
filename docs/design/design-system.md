@@ -30,21 +30,25 @@ All tokens live in `:root` at the top of `index.html`. Use the token, never a ra
 ## Type
 | Token | px | Use |
 |---|---|---|
-| `--fs-1` | 12 | smallest: units, tiny captions (was 11 — raised for legibility) |
-| `--fs-2` | 13 | labels, meta, tags |
-| `--fs-3` | 15 | body, buttons |
-| `--fs-4` | 17 | emphasised body, big buttons |
-| `--fs-5` | 20 | panel titles |
-| `--fs-6` | 26 | page titles |
-| `--fs-7` | 34 | key numbers |
-| `--fs-clock` | clamp(56px, 5vw, 76px) | the time of a running session; `--fs-clock-s` clamp(56px, 16vw, 64px) up to 599px wide or lower than 500px |
-| `--fs-bar` | 12, from 1024px 14 | labels of the bottom bar |
+| `--fs-0` | 12 | only labels of その他 below 375px |
+| `--fs-1` | 13 | labels under icons, second line of a chip |
+| `--fs-2` | 14 | small text, meta, tags |
+| `--fs-3` | 16 | body, buttons, fields |
+| `--fs-4` | 18 | card headings, big buttons |
+| `--fs-5` | 20 | sheet titles |
+| `--fs-title` | 22, from 1024px 26 | page titles |
+| `--fs-6` | 26 | second key numbers |
+| `--fs-7` / `--fs-8` | 36 / 44 | key numbers / reward |
+| `--fs-clock` | clamp(72px, 6.4vw, 96px) | the time of a running session; `--fs-clock-s` clamp(62px, 20vw, 80px) up to 599px wide or lower than 500px, `--fs-clock-h` clamp(52px, 16vw, 72px) on phones when it shows hours |
+| `--fs-bar` | 13, from 1024px 14 | labels of the bottom bar |
 
 Bar sizes: `--bar-b` 56 / 72 (button), `--bar-go` 68 / 84 (middle button), `--bar-gap` 90 / 112 (where sheets end above it), `--dock-w` 372 (friends column on a PC).
 
-- Family: Zen Maru Gothic (500 body, 700 emphasis, 900 numbers). Fallback: Hiragino Maru Gothic ProN, sans-serif. The files are our own (`assets/fonts/`, made by `tools/fonts.py`); no other weight exists.
-- Line height: `--lh-tight` 1.25 (headings, numbers), `--lh-body` 1.6 (paragraphs), 1.3 for buttons and tags.
-- Letter spacing: 0 for Japanese body; `.02em` allowed on large numbers only. No tracked labels.
+The sizes stand in rem (16px = 1rem) and follow the setting of the browser up to 20px. The table of roles, the reasons and the build of the files: `typography.md`.
+
+- Family: "FF Maru", our own files (`assets/fonts/`, made by `tools/fonts.py`). Weights: `--fw-text` 500, `--fw-strong` 700, `--fw-title` 800 (evening 700; only from 18px), `--fw-clock` 800. No other weight exists.
+- Line height: `--lh-one` 1 (clock), `--lh-num` 1.2 (numbers, chips), `--lh-tight` 1.35 (headings, buttons), `--lh-small` 1.5 (notes), `--lh-body` 1.7 (sentences), `--lh-story` 1.9 (the book).
+- Distance: `--ls-text` .02em (evening .03em) on everything, `--ls-num` 0 for numbers, `--ls-label` .04em in the bar, `--ls-code` .12em for codes. Never negative.
 - Numbers that change: `font-variant-numeric: tabular-nums`.
 - Form inputs on phones: 16px minimum (iOS zoom).
 

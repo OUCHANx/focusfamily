@@ -12,7 +12,7 @@ How a screen should look. Tokens in `design-system.md`; patterns to avoid in `an
 - One containment level per surface. A sheet holds rows and groups, not cards. Groups are separated by `--space-5` and a `--line` divider. [Impeccable, ralabs]
 - Floating panels over 3D use `--panel` (near-opaque). No backdrop blur. [developersdigest]
 - Page cards (records, exam, settings) use `--card` on `--bg`; inside them use rows, not cards.
-- Stat figures sit in a strip: label `--fs-2 --soft`, number `--fs-6/7` 900 `--wax`. Not one card per number. [Refactoring UI]
+- Stat figures sit in a strip: label `--fs-2 --soft`, number `--fs-6/7` 800 `--wax`. Not one card per number. [Refactoring UI]
 
 ## Buttons
 | Kind | Look | Where |
@@ -35,7 +35,7 @@ How a screen should look. Tokens in `design-system.md`; patterns to avoid in `an
 ## Text
 - Start-align. Centre only titles of dialogs, single numbers and the empty-state line.
 - Max 2 text colours per block (`--ink`, `--soft`) plus one accent for a number.
-- Never below 12px. Bar labels are 12px.
+- Never below 12px. Bar labels are 13px.
 - Headings: `text-wrap: balance`. Avoid a single character on a line.
 
 ## Colour use

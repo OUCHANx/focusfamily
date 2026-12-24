@@ -48,7 +48,7 @@ Three base colours for the large surfaces, one accent for small things (at most 
 - The 灯り精 on my desk (`sprShape`) is a small figure with a face, one more thing about it in every stage (たね火: a tuft of fire, ほたる: wings, ろうそく: a flame, ランタン: cap and handle, 灯台: a roof). It is matte, stands beside the book and looks at the student; its shine is soft and weak, strongest at night. It must never look like a lamp.
 
 ## Type
-- Zen Maru Gothic for everything. Sizes only from `--fs-1`…`--fs-7` (12/13/15/17/20/26/34; nothing under 12px) plus the big timer digits.
+- One family, "FF Maru" (M PLUS Rounded 1c with the round figures of Nunito; rare signs from Zen Maru Gothic). Sizes, weights, lines and distances only from tokens; which role takes which, and why: `docs/design/typography.md`. Nothing under 12px.
 - Numbers that change (timer, wallet, counts) use tabular numerals; counts roll to their new value instead of jumping.
 - Japanese only on screen; the one English word allowed is Focusfamily.
 

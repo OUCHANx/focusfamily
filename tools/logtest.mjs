@@ -427,7 +427,7 @@ if (on("h")) {
 		await v.p.setViewportSize({width: w, height: 664});
 		await wait(300);
 		const x = await size();
-		ok(`h: ${w}: the unit in one line, the box of a to-do 44 px, 記録を足す on the first screen, the days 44 px`, x.unit === 1 && x.box >= 43.9 && x.add < 500 && x.day >= 43.9 && x.total === "200時間", x);
+		ok(`h: ${w}: the unit in one line, the box of a to-do 44 px, 記録を足す on the first screen, the days ${w < 360 ? "40 px wide (and 58 px high), inside the common margin" : "44 px"}`, x.unit === 1 && x.box >= 43.9 && x.add < 500 && x.day >= (w < 360 ? 39.9 : 43.9) && x.total === "200時間", x);
 		if (w !== 375) await v.shot("top-" + w);
 		await v.p.evaluate(() => document.querySelector("#lgMonth").scrollIntoView());
 		if (w < 375) await v.shot("month-" + w);

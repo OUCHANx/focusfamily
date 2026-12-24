@@ -440,6 +440,8 @@ try {
 	--tile-rose:#ffe0ea;
 	--tile-lilac:#e9e2ff;
 	--knob:#fff;
+	--st-focus:#ff7f5f;
+	--st-on:#3cbf8f;
 	--red:#cf3249;
 	--red-ledge:#9c2136;
 	--shade:38,48,95}
@@ -6014,9 +6016,6 @@ dialog.sheet{
 	top:16px;
 	font-size:var(--fs-title)
 }
-dialog.sheet .sh{
-	position:relative
-}
 dialog.sheet .sh::after{
 	right:58px;
 	top:-2px;
@@ -10636,7 +10635,7 @@ body:not(.inroom) main{
 	display:flex;
 	align-items:center;
 	gap:var(--space-2);
-	height:var(--top-row);
+	min-height:var(--top-row);
 	margin:0 0 var(--space-2);
 	padding:0;
 	background:none;
@@ -10663,7 +10662,7 @@ body:not(.inroom) main{
 	width:var(--pic-m);
 	height:var(--pic-m)
 }
-.sh>.close{
+.sh.sh>.close.close{
 	flex:none;
 	width:var(--hit);
 	height:var(--hit);
@@ -10682,11 +10681,11 @@ body:not(.inroom) main{
 	line-height:var(--lh-one);
 	cursor:pointer
 }
-.sh>.close:active{
+.sh.sh>.close.close:active{
 	transform:translateY(2px);
 	box-shadow:none
 }
-.docked>.sh>.close{
+.docked>.sh.sh>.close.close{
 	display:none
 }
 @media(pointer:coarse),(max-width:600px){
@@ -10717,8 +10716,16 @@ body:not(.inroom) main{
 	border-radius:var(--r-l) var(--r-l) 0 0;
 	background:var(--card)
 }
+/* the house at the right makes room for the ✕; words keep a little sky around them */
+:is(.sheet,.places,.drawer)>.scene>.scene-art{
+	left:-56px;
+	width:calc(100% + 56px)
+}
+#hd:not(.stuck) h1,.scene+.sh :is(h2,h3){
+	text-shadow:0 0 3px var(--sc-sky1),0 0 8px var(--sc-sky1),0 0 8px var(--sc-sky1)
+}
 :is(.sheet,.places,.drawer)>.scene+.sh{
-	margin-bottom:calc(var(--head-h) - var(--top-row) - var(--space-4))
+	margin-bottom:calc(var(--head-h) - var(--top-row))
 }
 :is(.sheet,.places,.drawer)>.scene{
 	--head-h:104px}
@@ -10830,9 +10837,9 @@ dialog.shopd::before{
 [data-tone=sun]{
 	--tone:var(--sun)}
 [data-tone=mint]{
-	--tone:var(--sc-green)}
+	--tone:var(--st-on)}
 [data-tone=coral]{
-	--tone:var(--sc-red)}
+	--tone:var(--st-focus)}
 .u-tile[data-tone=sun]{
 	background:var(--tile-sun)
 }
@@ -10949,6 +10956,11 @@ input.u-sw:disabled{
 	background:var(--card);
 	color:var(--pick-ink);
 	box-shadow:0 2px 0 var(--ledge)
+}
+@media(max-width:374.98px){
+	.u-tabs:has(>:nth-child(3)) .ic{
+		display:none
+	}
 }
 .u-chips{
 	display:flex;
@@ -11072,13 +11084,13 @@ input.u-sw:disabled{
 	background:var(--off)
 }
 .u-face[data-state=focus]::after{
-	background:var(--sc-red)
+	background:var(--st-focus)
 }
 .u-face[data-state=break]::after{
 	background:var(--sun)
 }
 .u-face[data-state=on]::after{
-	background:var(--sc-green)
+	background:var(--st-on)
 }
 .u-face:not([data-state])::after{
 	display:none
@@ -11254,7 +11266,7 @@ input.u-sw:disabled{
 	margin-top:var(--space-4)
 }
 .u-ask>.btn{
-	flex:1 1 9em
+	flex:1 1 7em
 }
 /* 10. buttons: main and second stand in the block "picture-book UI"; quiet, danger and round here */
 .btn{

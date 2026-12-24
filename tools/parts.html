@@ -28,7 +28,7 @@ if (!q.has("one")) {
 	const h = x => `<h2 class="pt">${x}</h2>`,
 		{row, group, tile} = UI,
 		btn = (cls, x, at = "") => `<button type="button" class="btn ${cls}" ${at}>${x}</button>`;
-	document.body.innerHTML = `<style>body{overflow-x:clip}main.p{padding:0 14px 40px;position:static!important}.pt{margin:32px 0 8px;font-size:var(--fs-2);color:var(--soft)}.fl{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.box{position:relative;overflow:auto;border:2px solid var(--edge);border-radius:var(--r-l);background:var(--card)}#hdScene{position:absolute}#hd{position:relative}.ics{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;font-size:12px;text-align:center}.ics .ic{width:40px;height:40px}</style>
+	document.body.innerHTML = `<style>body{overflow-x:clip}main.p{padding:0 14px 40px;position:relative!important}.pt{margin:32px 0 8px;font-size:var(--fs-2);color:var(--soft)}.ptf{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.box{position:relative;overflow:auto;border:2px solid var(--edge);border-radius:var(--r-l);background:var(--card)}#hd{position:relative}.ics{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;font-size:12px;text-align:center}.ics .ic{width:40px;height:40px}</style>
 <div class="scene" id="hdScene">${sceneSVG("record")}</div>
 <header id="hd"><button type="button" class="hd-back" id="hdBack" aria-label="戻る"><span>${icon("back")}</span></button><h1>記録</h1></header>
 <main class="p">
@@ -46,7 +46,7 @@ ${UI.tabs([["w", "今週"], ["a", "これまで"]], "w", "期間")}
 ${UI.tabs([["f", "友だち", "friends"], ["g", "グループ", "home"], ["r", "約束", "calendar"]], "g", "見るもの")}
 ${UI.chips([["", "すべて"], ["n", "自然"], ["k", "家具"], ["t", "町のもの"], ["b", "建物"], ["x", "あかり", "spark"]], "", "種類")}
 ${h("− 数 ＋")}
-<div class="fl">${UI.stepper({v: 25, min: 5, max: 120, name: "集中する時間", id: "stp"})}${UI.stepper({v: 5, min: 5, max: 120, name: "いちばん短い"})}</div>
+<div class="ptf">${UI.stepper({v: 25, min: 5, max: 120, name: "集中する時間", id: "stp"})}${UI.stepper({v: 5, min: 5, max: 120, name: "いちばん短い"})}</div>
 ${h("人の行")}
 <div class="u-rows">${[UI.person({name: "ゆい", state: "focus", say: "中央図書館で25分", color: "#ffd3e0", at: ""}), UI.person({name: "そら", state: "break", say: "休憩中", color: "#cfe6ff", at: 'data-x="1"', right: '<i class="u-go"></i>'}), UI.person({name: "あおい", state: "on", say: "町にいます", color: "#d5f3df"}), UI.person({name: "とても長い名前の友だちです", state: "off", say: "きのう来ました"})].join("")}</div>
 ${h("ともるが話す")}
@@ -54,10 +54,10 @@ ${UI.say("友だちと同じ部屋で集中すると、あかりが2倍になり
 ${h("棒")}
 <div style="display:grid;gap:12px">${UI.bar(0.8, "英語 80%")}${UI.bar(0.45, "あかり", {tone: "sun"})}${UI.bar(0.6, "数学", {color: "#5cb8e6"})}${UI.bar(0.03, "すこし", {tone: "mint"})}${UI.bar(0, "まだ")}</div>
 ${h("スタンプ・値段")}
-<div class="fl">${UI.stamp()}${UI.stamp("済み")}${UI.price(120)}${UI.price(1280)}</div>
+<div class="ptf">${UI.stamp()}${UI.stamp("済み")}${UI.price(120)}${UI.price(1280)}</div>
 ${h("ボタン")}
-<div class="fl">${btn("main", "はじめる")}${btn("", "あとで")}${btn("quiet", icon("music") + "音楽")}${btn("danger", "消す")}${btn("danger last", "本当に消す")}<button type="button" class="u-round" aria-label="さがす">${icon("search")}</button></div>
-<p class="pt">押せないとき</p><div class="fl">${btn("main", "はじめる", "disabled")}${btn("", "あとで", "disabled")}${btn("quiet", "音楽", "disabled")}<button type="button" class="u-round" aria-label="増やす" disabled>＋</button></div>
+<div class="ptf">${btn("main", "はじめる")}${btn("", "あとで")}${btn("quiet", icon("music") + "音楽")}${btn("danger", "消す")}${btn("danger last", "本当に消す")}<button type="button" class="u-round" aria-label="さがす">${icon("search")}</button></div>
+<p class="pt">押せないとき</p><div class="ptf">${btn("main", "はじめる", "disabled")}${btn("", "あとで", "disabled")}${btn("quiet", "音楽", "disabled")}<button type="button" class="u-round" aria-label="増やす" disabled>＋</button></div>
 ${h("質問")}
 <section class="box" style="padding:0 16px 20px"><div class="sh" style="display:flex;align-items:center;height:56px"><h2 style="flex:1;margin:0;font-size:var(--fs-5)">この記録を消しますか？</h2><button type="button" class="close" aria-label="閉じる">✕</button></div><p style="margin:0">25分の英語の記録が消えます。</p><div class="u-ask">${btn("", "やめる")}${btn("danger last", "消す")}</div></section>
 ${h("お知らせ")}

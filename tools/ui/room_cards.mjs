@@ -50,8 +50,9 @@ const HOOK = "Map3D.look = () => {",
 			for (let k = 0; four.length < 4 && k < 200; k++) {
 				const p = Ambient.make("card:" + P.map + k),
 					l = AVM.crowdOne(hash(p.id), p.color);
-				if (p.phase !== "focus" || had.has("hair" + l.hair) || had.has("colour" + l.hc)) continue;
-				had.add("hair" + l.hair).add("colour" + l.hc);
+				if (p.phase !== "focus" || had.has(l.hair.id) || had.has("colour" + l.hair.color)) continue;
+				had.add(l.hair.id).add("colour" + l.hair.color);
+				p.pref = Math.floor(((four.length + 0.4) / 4) * SEATS.length);
 				four.push(p);
 			}
 			Ambient.people = four;
@@ -91,8 +92,15 @@ for (const room of process.argv.slice(2).length ? process.argv.slice(2) : ROOMS)
 		window.__app.Map3D.shade?.();
 		window.__app.Map3D.update?.();
 	}, c);
-	await wait(1500);
-	await p.evaluate(c => window.__app.Map3D.card(c), c);
+	/* the four students come in one after the other and sit down, and some of their clothes come from the second file: the clock runs three seconds a step */
+	for (let k = 1; k < 13; k++) {
+		await wait(500);
+		await p.evaluate(([c, k]) => {
+			performance.now = () => 1e6 + k * 3000;
+			window.__app.Map3D.update?.();
+			window.__app.Map3D.card(c);
+		}, [c, k]);
+	}
 	await p.addStyleTag({content: "body *{visibility:hidden!important}#stage canvas{visibility:visible!important}"});
 	await wait(900);
 	const png = await p.screenshot();

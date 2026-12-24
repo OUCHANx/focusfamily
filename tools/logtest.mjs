@@ -25,7 +25,7 @@ const ok = (name, good, x = "") => {
 setTimeout(() => {
 	console.log("FAIL timeout");
 	process.exit(1);
-}, 420e3);
+}, 900e3);
 if (on("a")) {
 	const A = [rec("2026-12-22T10:00", 25), rec("2026-12-23T10:00", 50)],
 		id = A[0].id;

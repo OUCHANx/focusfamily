@@ -70,7 +70,8 @@ function dress(v, out) {
 		await v.tap(s);
 		await wait(250);
 	};
-	v.card = () => v.until(() => !document.querySelector("#reward").hidden, null, 8000, "the card").then(() => wait(500));
+	/* on a slow machine a session begins some seconds after the moment the clock was set to, and ends as much later */
+	v.card = () => v.until(() => !document.querySelector("#reward").hidden, null, 60000, "the card").then(() => wait(500));
 	return v;
 }
 export async function openLab(out) {

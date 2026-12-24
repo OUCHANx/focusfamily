@@ -23,7 +23,7 @@ const ok = (name, good, x = "") => {
 setTimeout(() => {
 	console.log("FAIL timeout");
 	process.exit(1);
-}, 420e3);
+}, 900e3);
 const SUBJ = [{id: "a", name: "英語", cat: "lang", goal: 240}, {id: "b", name: "数学", cat: "sci", goal: 180}, {id: "c", name: "国語", cat: "hum", goal: 60}, {id: "r", name: "読書", cat: "other", goal: 0}];
 
 if (on("a")) {

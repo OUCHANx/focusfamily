@@ -25,7 +25,7 @@ All tokens live in `:root` at the top of `index.html`. Use the token, never a ra
 | `--pink` | #ff8fb0 | cosmetics only |
 | `--danger` | #ff8a8a | destructive text (remove, block, delete) — 6.6:1 on --card |
 
-3D colours come from `PAL` (24 colours) via `snapC()`. UI colours never appear in the 3D world except as state colours (the chair you picked, the solo card).
+3D colours come from `PAL` (about 40 colours, `K` in `js/paint.js`) via `snapC()`. UI colours never appear in the 3D world except as state colours (the chair you picked, the solo card).
 
 ## Type
 | Token | px | Use |

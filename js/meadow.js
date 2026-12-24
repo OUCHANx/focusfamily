@@ -1,8 +1,8 @@
 /* The country outside the town: the ground and the hills around My Home, the greenhouse and the house of the roof terrace. Everything is worked out from the place, no picture
    is loaded. The colours belong to this place and to the hour, not to the light alone: grass turns gold in the evening and blue at night instead of brown and black.
      lawn(THREE, {way, geometry, house, lite})   {mesh, set(part, air)}     way: how far a point p is from the edge of the nearest path (GLSL, below 0: on it)
-     hills(THREE, {near, y, seed})               {group, set(row of GRADE)}  two rows of round hills with trees on them
-     clouds(THREE, {seed})                       the picture of the sky for these places: clouds of a friendly size, in the numbers js/sky.js reads */
+     hills(THREE, {near, y, seed})               {group, set(row of GRADE)}  two rows of round hills with trees on them */
+
 export const GRASS = {
 	/* middle, light, dark, tufts and edges, flagstone, second flagstone, between them */
 	morning: ["#93d769", "#b6e67c", "#7fcb66", "#58b059", "#fff1d6", "#f3dab2", "#d3b48a"],
@@ -186,54 +186,4 @@ export function hills(THREE, {near = 66, y = -3, seed = 7, high = 1} = {}) {
 			}
 		}
 	};
-}
-/* soft heaps with a flat foot, 9 to 24 degrees wide, higher ones smaller; red: how light a point is, green: how much cloud (js/sky.js) */
-export async function clouds(W, wait) {
-	const H = W / 8,
-		D = W / 360,
-		R = dice(11),
-		c = document.createElement("canvas");
-	c.width = W;
-	c.height = H;
-	const g = c.getContext("2d");
-	g.fillStyle = "#000";
-	g.fillRect(0, 0, W, H);
-	const cloud = (deg, up, w, h) => {
-		const n = 4 + Math.round(w / 6),
-			puffs = [];
-		for (let i = 0; i < n; i++) {
-			const u = ((i + 0.5) / n) * 2 - 1,
-				r = h * D * (0.3 + 0.34 * (1 - u * u)) * (0.85 + R() * 0.3);
-			puffs.push([deg * D + u * w * D * 0.42, H - up * D - r * 0.78, r]);
-		}
-		const e = Math.max(...puffs.map(p => p[2]));
-		for (const x0 of [-W, 0, W]) {
-			g.save();
-			g.beginPath();
-			g.rect(x0 + (deg - w) * D, 0, w * 2 * D, H - up * D);
-			g.clip();
-			/* three tones: the shade below, the body, the light on the upper left */
-			for (const [v, dx, dy, k] of [
-				[70, 0, 0, 1],
-				[140, -0.05, -0.16, 0.9],
-				[235, -0.14, -0.3, 0.72]
-			]) {
-				g.fillStyle = `rgb(${v},255,0)`;
-				g.beginPath();
-				for (const [x, y, r] of puffs) {
-					g.moveTo(x0 + x + dx * r + r * k, y + dy * r);
-					g.arc(x0 + x + dx * r, y + dy * r, r * k, 0, 7);
-				}
-				if (!dx) g.rect(x0 + (deg - w * 0.46) * D, H - up * D - e * 0.5, w * 0.92 * D, e * 0.5);
-				g.fill();
-			}
-			g.restore();
-		}
-	};
-	for (let i = 0; i < 9; i++) cloud(((i + R() * 0.7) / 9) * 360, 22 + R() * 14, 8 + R() * 6, 2.6 + R() * 1.6);
-	await wait?.();
-	for (let i = 0; i < 11; i++) cloud(((i + R() * 0.7) / 11) * 360, 8 + R() * 9, 13 + R() * 11, 4.6 + R() * 3);
-	await wait?.();
-	for (let i = 0; i < 15; i++) cloud(((i + R() * 0.7) / 15) * 360, 1 + R() * 3, 10 + R() * 9, 2.4 + R() * 1.6);
-	return c;
 }

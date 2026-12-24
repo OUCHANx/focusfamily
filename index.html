@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-IF6qdUES1/qw43jw9IAPZofgQjUFysPp2dXvfAQKEX4=' 'sha256-rY8jPzAC/di+P39xn/qDnRsVCwKcSh87O1lmUcwSXx0=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-OqLh4HJbG2sFojUq77R/fsgZcQuToA7EtdirdWlMIZk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-IF6qdUES1/qw43jw9IAPZofgQjUFysPp2dXvfAQKEX4=' 'sha256-rY8jPzAC/di+P39xn/qDnRsVCwKcSh87O1lmUcwSXx0=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-slQPHU8tpS5u8mHIlOjNcqylNU412StFWoO1TjDnbUo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -31896,6 +31896,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			}
 			return L;
 		};
+	if (crowd) bin.push(() => crowd.dispose());
 	let pencil = null;
 	if (crowd) {
 		scene.add(crowd.group);
@@ -32865,7 +32866,7 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 			const n = performance.now();
 			if (
 				(shade && !MY) ||
-				(MY && !(whys.size === 1 && whys.has("camera"))) ||
+				(MY && [...whys].some(w => w !== "camera" && w !== "air")) ||
 				/* the shadow of a walker: in the town 4 times a second, because every tree and house is drawn again with it */
 				(W.mv && n - shT > (CITY ? 250 : 60))
 			) {
@@ -34187,12 +34188,14 @@ void main(){
 		compiled = false;
 	const view0 = new THREE.Matrix4();
 	/* a frame for a reason. "first", "resize" and "restored" are drawn even behind a dialog, because the canvas would be empty */
-	const MUST = new Set(["first", "resize", "restored"]);
+	const MUST = new Set(["first", "resize", "restored"]),
+		/* only something in the picture moves: the labels stay as they are */
+		STILL = new Set(["life", "town", "train", "land", "air"]);
 	const request = (why = "event") => {
 		if (dead || !compiled) return;
 		whys.add(why);
 		if (MUST.has(why)) must = true;
-		if (why !== "life" && why !== "town" && why !== "train") tagsOld = true;
+		if (!STILL.has(why)) tagsOld = true;
 		if (!raf0) raf0 = requestAnimationFrame(frame);
 	};
 	redraw = request;
@@ -34222,9 +34225,9 @@ void main(){
 		if (CITY) {
 			W.show?.(closeUp());
 			trainStep();
-			live?.(REDUCED ? 3 : trainTime(), controls.target);
+			live?.(breathe(n), controls.target);
 		} else if (!OUT) {
-			live?.(REDUCED ? 3 : trainTime(), controls.target);
+			live?.(breathe(n), controls.target);
 			camera.updateMatrixWorld();
 			const shadow = shade && renderer.shadowMap.enabled;
 			/* the night train draws more pictures for its landscape than its people need */
@@ -34232,7 +34235,7 @@ void main(){
 			if (due) lifeAt = n;
 			if (shadow || drawnAll || due || !seenFrom.equals(camera.matrixWorld)) people(shadow);
 		}
-		if (MY) live?.(REDUCED ? 3 : trainTime(), controls.target);
+		if (MY) live?.(breathe(n), controls.target);
 		walls();
 		/* the haze begins behind the room, also when the camera stands further back to see all of it */
 		if (!OUT && scene.fog) {
@@ -34267,6 +34270,14 @@ void main(){
 		frustum = new THREE.Frustum(),
 		fm = new THREE.Matrix4(),
 		nearIt = new THREE.Sphere(new THREE.Vector3(), 4.5);
+	/* leaves, birds, petals and smoke go on only while pictures are drawn: after a rest they move on from where they stood */
+	let airT = 3,
+		airAt = 0;
+	const breathe = n => {
+		airT += Math.min(0.3, Math.max(0, (n - airAt) / 1000));
+		airAt = n;
+		return REDUCED ? 3 : airT;
+	};
 	/* the train and the people in the streets go by the same clock */
 	const trainStep = () => {
 		trainMoves = false;
@@ -34287,7 +34298,7 @@ void main(){
 		if (Draw.covered()) return null;
 		const quiet = performance.now() - Draw.touched;
 		/* at home smoke, leaves and fireflies move for a while after the last touch, then everything rests */
-		if (MY) return live && LIFE && !REDUCED && quiet < 15e3 ? [100, "air"] : null;
+		if (MY) return live && HQ && Quality.down < 4 && !REDUCED && quiet < 15e3 ? [100, "air"] : null;
 		if (CITY) {
 			if (REDUCED || quiet > 60e3) return null;
 			trainStep();
@@ -37216,7 +37227,10 @@ void main(){
 			shades.frustumCulled = false;
 			shades.userData.noCast = true;
 			scene.add(shades, signs);
-			if (folks) scene.add(folks.group);
+			if (folks) {
+				scene.add(folks.group);
+				bin.push(() => folks.dispose());
+			}
 			const looks = f => {
 					/* one outfit after the other, so that nobody meets their double; the few 見本 people wear the colourful ones */
 					const n = AVM.CROWD.length,

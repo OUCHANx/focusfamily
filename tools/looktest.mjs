@@ -74,7 +74,7 @@ for (const [size, name] of [[[1279, 801, 1], "PC, odd size"], [[1281, 733, 2], "
 	say(!p.errs.length, "no errors", p.errs.join(" | ").slice(0, 300)); await p.context().close();
 }
 for (const [w, h] of [[320, 568], [1280, 800]]) {
-	const p = await open({q: "low"}, [w, h, 1], "prefs").catch(() => null); await wait(500); const q = p.locator("#look"); await q.scrollIntoViewIfNeeded(); await wait(800);
+	const p = await open({q: "low"}, [w, h, 1], "prefs/screen").catch(() => null); await wait(500); const q = p.locator("#look"); await q.scrollIntoViewIfNeeded(); await wait(800);
 	say(await p.evaluate(() => { const r = document.getElementById("look").getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && document.documentElement.scrollWidth <= innerWidth && document.querySelector("#look img").naturalWidth > 0 && [...document.querySelectorAll("#look :is(b,small)")].every(b => b.scrollWidth <= b.clientWidth); }), "the setting fits " + w);
 	await p.screenshot({path: path.join(OUT, `setting-${w}.png`)}); await p.context().close();
 }

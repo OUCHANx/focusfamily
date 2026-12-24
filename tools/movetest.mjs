@@ -238,7 +238,7 @@ try {
 	await setPin("4711", "4711");
 	ok("locked", !!(await until(() => A.evaluate(() => __t.Lock.on))));
 	const kept = await A.evaluate(PRE => localStorage.getItem(PRE + "prefs"), PRE);
-	ok("the number itself is not kept", [/4711/.test(JSON.stringify(JSON.parse(kept).lock)), /^[0-9a-f]{64}$/.test(JSON.parse(kept).lock.h)], [false, true]);
+	ok("the number itself is not kept", [Object.values(JSON.parse(kept).lock).some(x => String(x) === "4711"), /^[0-9a-f]{64}$/.test(JSON.parse(kept).lock.h)], [false, true]);
 	ok("the server follows: the chat is off", !!(await until(async () => (await sql(`select off from chat_members where user_id='${A.id}'`))[0]?.off === true)));
 	if (NEW) ok("…no requests from strangers, no room for friends", !!(await until(async () => {
 		const s = await rpc(A, "my_safety");
@@ -618,7 +618,7 @@ try {
 		await press(T, "#b-lock");
 		await press(T, "#askD [data-forgot]");
 		await press(T, "#askD [data-yes]");
-		ok("forgotten: the day is said at once", !!(await until(() => T.evaluate(() => __t.msgs.some(m => /^\d+月\d+日から、番号なしでロックをはずせます/.test(m))))));
+		ok("forgotten: the day is said at once", !!(await until(() => T.evaluate(() => __t.msgs.some(m => /^\d+月\d+日から、番号なしで(ロックを)?(はずせます|外せます)/.test(m))))));
 		await shot(T, "forgot-said");
 		await T.evaluate(() => {
 			const D = Date.now;

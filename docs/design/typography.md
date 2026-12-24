@@ -58,10 +58,10 @@ Sizes in rem (16 px = 1 rem). "Evening" is `:root[data-night]`.
 |---|---|---|---|
 | よみやすい (`ud`) | BIZ UDPGothic | the same, bold | people who mix up signs that look alike; it also holds on signs and in the story |
 | すっきり (`seed`) | LINE Seed JP | the same, extra bold | plain and clear |
-| みらい (`mirai`) | Zen Kaku Gothic New | WDXL Lubrifont JP N | narrow and angular |
+| みらい (`mirai`) | Zen Kaku Gothic New | WDXL Lubrifont JP N, a fifth wider | angular, slim |
 | ゆめみるまる (`yume`) | Kiwi Maru | the same, stronger | dreamy, soft |
 | まるまる文字 (`maruji`) | Kiwi Maru | Hachi Maru Pop | round handwriting of the eighties |
-| もこもこ (`moko`) | kana of Hachi Maru Pop, the rest Kiwi Maru | kana of Cherry Bomb One, the rest Mochiy Pop One | the cute one: plump titles, round kana, calm kanji. Costs two files of kana (42 kB), everything else belongs to ゆめみるまる and ぽっぷ |
+| もこもこ (`moko`) | kana of Hachi Maru Pop, the rest Kiwi Maru | kana of Tsukimi Rounded, the rest Mochiy Pop One | the cute one: plump titles, round kana, calm kanji. Costs two files of kana (49 kB). The kana of Cherry Bomb One were tried first: at 13 px they filled up, everything else belongs to ゆめみるまる and ぽっぷ |
 | ほそペン (`hoso`) | Yomogi, kana closer together | the same, stronger | thin upright handwriting as on Korean memo sheets |
 | さらさらペン (`pen`) | Zen Kurenaido | the same, stronger | the notebook of a friend |
 | 教科書 (`note`) | Klee One | the same, stronger | school book, pencil |
@@ -72,7 +72,7 @@ Sizes in rem (16 px = 1 rem). "Evening" is `:root[data-night]`.
 
 Rule for a look: sentences must be readable for an hour. Letters with much character stand only in the titles (まるまる文字, ぽっぷ, みらい); as text they split the students who judged them.
 
-**What is made equal in every file** (`tools/letters.py`), so that no screen breaks: kanji and kana as large as in FF Maru, a full-width sign exactly 1 em wide, the middle of the line 880/120, all figures equally wide, the colon in the middle of the figures, thin pens a little stronger. A sign a look does not have comes from FF Maru.
+**What is made equal in every file** (`tools/letters.py`), so that no screen breaks: kanji and kana as large as in FF Maru, a full-width sign exactly 1 em wide, the middle of the line 880/120, all figures equally wide and at most .7 em, colon and space at most .34 em, the colon in the middle of the figures, thin pens a little stronger. A sign a look does not have comes from FF Maru, in sentences and in titles alike (a sign that only one of the two had stood too strong in a sentence).
 
 **Clock faces.** 19 of them and まるもじ, `0-9 :` only, 1 to 4 kB each, plus hearts, stars, flowers or one round dot in the place of the colon and five colours: pale ones on the dark plate (`--fv-sakura` …), the dark text colours of the app on a card. The figures of `#clock`, `#fvClock` and `#sleepClock` come from `--fig`; the small timer window gets them from `Letters.css()`.
 
@@ -88,7 +88,7 @@ Rule for a look: sentences must be readable for an hour. Letters with much chara
 
 These files hold only the signs they need. After new words in the story, the quests, a place name or on a board: `python3 tools/letters.py small`, then `check` (words that stand nowhere else: `tools/fonts/joy.txt`, `note.txt`, `board.txt`). On a canvas use `wordTex` (inside the 3D part) or `Letters.paint`: it draws at once with FF Maru and again when the letters have come.
 
-**Names.** 151 kanji of family and first names (髙 﨑 𠮷 颯 凜 瑛 …, `NAMES` in `tools/letters.py`) are in every look too, in two small files that are fetched only when such a name is on the screen: a name never stands in two kinds of letters.
+**Names.** 151 kanji of family and first names (颯 凜 瑛 邉 髙 …, `NAMES` in `tools/letters.py`) are in the looks too, in two small files that are fetched only when such a name is on the screen. What a source does not have still comes from FF Maru: 𠮷 in nine looks, 﨑 in すっきり and わくわく, 髙 in ゲーム.
 
 **Taken out** on 24 December because another set looked nearly the same: まんまる, ぷくぷく, まる月, まるペン, えんぴつ, 文学館, 白ばら, 道しるべ. `Letters.gone` in `index.html` shows the nearest one to those who had chosen them.
 

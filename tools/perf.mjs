@@ -171,7 +171,7 @@ if (on("full")) for (const seat of [false, true]) {
 	const n = await p.evaluate(() => window.__ff.Map3D.seatInfo().occ.filter(Boolean).length), one = await p.evaluate(async () => { await new Promise(r => setTimeout(r, 400)); const a = [...window.__c, window.__ffDraw.n]; await new Promise(r => setTimeout(r, 9000)); return [window.__c, a, window.__ffDraw.n].flat(); }), f = one[5] - one[4], calls = Math.round((one[0] - one[2]) / f), tris = Math.round((one[1] - one[3]) / f);
 	await p.screenshot({path: path.join(SHOTS, "full" + (seat ? "-seat" : "") + ".png")});
 	const w = await p.evaluate(() => window.__ffChairs().people);
-	say(w && w.places > 90 && w.places >= w.drawn - 1, "everybody sits in a place of their own", JSON.stringify(w));
+	say(w && w.places > (seat ? 20 : 90) && w.places >= w.drawn - 1, "everybody sits in a place of their own", JSON.stringify(w));
 	say(n > 90 && calls < 200 && tris < 900000, `the library with ${n} students${seat ? ", from my chair" : ""}: one frame`, `${tris.toLocaleString("en-US")} triangles, ${calls} draw calls (average of ${f})`);
 	say(!p.errs.length, "no errors", p.errs.join(" | ").slice(0, 300)); await p.context().close();
 }

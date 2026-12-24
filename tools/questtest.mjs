@@ -385,21 +385,31 @@ if (on("t")) {
 	await v.js("()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());MC.akari=400;saveMC();Toast.hide();goPlace('my')}");
 	await v.until(() => window.__in("!!Map3D.place"), null, 60000, "My Home");
 	await wait(1500);
-	const tile = await v.js("()=>{const t=$('stage').getBoundingClientRect();return [t.right-60,t.top+t.height*.69]}"),
+	/* the middle of the garden that stays free over the bar; it comes into sight there first (showHand in index.html) */
+	const tile = await v.js("()=>{const t=$('stage').getBoundingClientRect();return [t.left+t.width*.5,t.top+t.height*.4]}"),
 		put = async () => {
-			await wait(700);
+			await wait(1700);
 			await v.p.touchscreen.tap(...tile);
 			await wait(400);
 		},
 		act = a => v.js(`()=>{const b=document.querySelector("#myAct [data-a=${a}]");b&&b.click();return !!b}`);
-	await v.js("()=>buyItem('sofa')");
+	/* drawing My Home may take longer here than the five seconds of the message: it is held, as under a finger */
+	await v.js("()=>{buyItem('sofa');Toast.hold=true}");
+	await wait(1700);
+	const seen = await v.js("()=>{const [x,y]=Map3D.hand(),e=document.elementFromPoint(x,y),b=$('myAct').getBoundingClientRect();return [x|0,y|0,e?.tagName,x>30&&x<innerWidth-30&&y>70&&y<b.top]}");
+	ok("t: the thing in the hand is in sight, not behind the bar", seen[2] === "CANVAS" && seen[3], seen);
 	await put();
-	const s0 = await v.js("()=>MC.items.length+':'+MC.akari");
-	await v.p.touchscreen.tap(...tile);
-	await wait(300);
+	const s0 = await v.js("()=>MC.items.length+':'+MC.akari"),
+		/* a finger on the thing that was put down last */
+		pick = async () => {
+			await v.p.touchscreen.tap(...(await v.js("()=>Map3D.hand(MC.items.at(-1).k)")));
+			await wait(300);
+		};
+	await pick();
 	const moving = await act("move");
 	await wait(200);
 	await v.back();
+	await v.js("()=>{Toast.hold=false}");
 	ok("t: taken back while it is moved: nothing stays in the hand", moving && s0 === "1:280" && (await v.js("()=>MC.items.length+':'+MC.akari")) === "0:400" && !(await v.has("#myAct")) && (await v.has("#b-inv")), [s0, moving, await v.js("()=>MC.items.length+':'+MC.akari"), await v.has("#myAct")]);
 	await v.p.touchscreen.tap(...tile);
 	await wait(300);
@@ -409,15 +419,13 @@ if (on("t")) {
 		await v.js("()=>{P.qAt[6]=1;Map3D.place('bench')}");
 		await put();
 		if (i < 2) {
-			await v.p.touchscreen.tap(...tile);
-			await wait(300);
+			await pick();
 			await act("stash");
 			await wait(200);
 		}
 	}
 	ok("t: one bench placed three times is one thing", (await val()) === 1 && (await v.js("()=>MC.items.length")) === 1, [await val(), await v.js("()=>MC.items.length")]);
-	await v.p.touchscreen.tap(...tile);
-	await wait(300);
+	await pick();
 	await act("stash");
 	ok("t: put away again: none", (await val()) === 0, await val());
 	ok("t: no errors", !v.errs.length, v.errs);

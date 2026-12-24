@@ -74,7 +74,7 @@ async policy(){const v=await visit({prefs:ROOM,vp:{width:1280,height:800},accept
       await new Promise(r=>{const w=new Worker(URL.createObjectURL(new Blob(['postMessage(1)'],{type:'text/javascript'})));w.onmessage=()=>r(true);w.onerror=()=>r(false);setTimeout(r,3000,false)}),await WebAssembly.compile(new Uint8Array([0,97,115,109,1,0,0,0])).then(()=>true,()=>false)]});ok('policy: made pictures, blobs, workers, WebAssembly',pic.every(Boolean),pic);
   const mesh=await p.evaluate(()=>import('three/addons/libs/meshopt_decoder.module.js').then(async m=>{await m.MeshoptDecoder.ready;return m.MeshoptDecoder.supported}).catch(e=>e.message));ok('policy: the unpacker of the 3D files runs',mesh===true,String(mesh));
   /* a file to keep: the backup, and a calendar file in the same way */
-  await p.evaluate(()=>location.hash='#prefs');await W(600);
+  await p.evaluate(()=>location.hash='#prefs/data');await W(600);
   const dl=async f=>{const [d]=await Promise.all([p.waitForEvent('download',{timeout:8000}).catch(()=>null),f()]);return d&&await d.path().then(x=>fs.statSync(x).size)};
   const bk=await dl(()=>p.evaluate(()=>[...document.querySelectorAll('#v-prefs button')].find(x=>x.textContent.includes('ファイルに保存')).click()));ok('policy: the backup file is saved',bk>50,String(bk));
   const ics=await dl(()=>p.evaluate(()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['BEGIN:VCALENDAR'],{type:'text/calendar'}));a.download='a.ics';a.click()}));ok('policy: a calendar file is saved',ics>5,String(ics));

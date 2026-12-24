@@ -198,7 +198,7 @@ const settings = async p => {
 	await p.evaluate(() => {
 		document.querySelectorAll("dialog[open]").forEach(d => d.close());
 		document.getElementById("friends").hidden = true;
-		location.hash = "#prefs";
+		location.hash = "#prefs/data";
 	});
 	await W(700);
 };

@@ -174,11 +174,12 @@ if (on("c")) {
 	await v.js("()=>{setGoal(30,true);return 1}");
 	ok("c: and the student's own choice wins again", !(await v.get("prefs")).goalPlan && (await v.get("prefs")).goalMin === 30);
 	/* the list of exams */
+	await v.press('#exams [data-ex=""]');
 	await fill(v, "#exName", "期末テスト");
 	await fill(v, "#exDate", "2027-03-01");
 	await v.p.selectOption("#exN", "4");
 	await v.press("#b-addEx");
-	ok("c: a test of four days", /期末テスト 2027\/3\/1.*〜4日/.test(await v.text("#exams")), await v.text("#exams"));
+	ok("c: a test of four days", /期末テスト 2027年3月1日.*〜4日/.test(await v.text("#exams")), await v.text("#exams"));
 	await end(v, "c");
 }
 
@@ -255,6 +256,7 @@ if (on("e")) {
 	let S = Object.values(await v.get("scores"));
 	ok("e: saved: only the subjects with points", S.length === 1 && S[0].k === "moshi" && S[0].d === "2026-12-23" && JSON.stringify(S[0].r) === '{"数学":[120,200],"英語":[71,100]}', S);
 	await v.go("#log");
+	await v.js('()=>{logTab("all");return 1}');
 	await v.press("#scC [data-score]");
 	await fill(v, "#scDate", "2026-10-04");
 	ok("e: the next time the full marks of the last time are there", (await v.p.evaluate(() => document.querySelector('[data-sf="0"]').value)) === "200");

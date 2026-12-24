@@ -219,7 +219,7 @@ if (on("c")) {
 	await v.js('()=>{$("day").close();openCal();return 1}');
 	await wait(600);
 	await v.shot("calendar");
-	const cal = await v.p.evaluate(() => ({t: document.querySelector("#lgMonth").innerText + document.querySelector("#calGrid").innerText, n: document.querySelectorAll("#calGrid .stamp").length}));
+	const cal = await v.p.evaluate(() => ({t: document.querySelector("#lgMonth").innerText + document.querySelector("#calGrid").innerText, n: document.querySelectorAll("#calGrid .hit").length}));
 	ok("c: the calendar has one stamp, on the reached day", cal.n === 1 && /目標達成 1日/.test(cal.t), cal);
 	await v.p.evaluate(() => (location.hash = "#log"));
 	await wait(400);
@@ -308,6 +308,7 @@ if (on("e")) {
 	ok("e: with the full reward (50 + 20, and the tasks 5 + 10)", (await v.js("()=>MC.akari")) === a0 + 85, (await v.js("()=>MC.akari")) - a0);
 	await v.p.evaluate(() => (location.hash = "#log"));
 	await wait(500);
+	await v.js('()=>{logTab("all");return 1}');
 	ok("e: 記録 says it, with a kind explanation", /離れた時間 32分/.test(await v.text("#hist")) && /紙で勉強していた時間も入ります/.test(await v.text("#awayNote")), await v.text("#hist"));
 	ok("e: it is kept in a backup and not sent", (await v.js("()=>cleanRows(sessions).at(-1).away")) === 32 && !/away/.test(await v.js("()=>String(Presence.flushSessions)")));
 	await end(v, "e");

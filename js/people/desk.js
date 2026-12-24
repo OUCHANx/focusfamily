@@ -48,7 +48,7 @@ export function doing(h, T, {brk = false, lap = false, cup = true, life = true} 
 			along = (t / 3) % 1;
 		a.at[2] = -0.075;
 		a.torso[0] = -0.18;
-		a.head = [-0.17, life ? (w ? 0.05 - along * 0.05 : 0.1 - 0.2 * ((t / 2.3) % 1)) : 0.05, 0.06];
+		a.head = [-0.12, life ? (w ? 0.05 - along * 0.05 : 0.1 - 0.2 * ((t / 2.3) % 1)) : 0.05, 0.06];
 		a.L = [-0.128, TOP + 0.024, -0.52];
 		a.R = w ? [0.062 + along * 0.075 + Math.sin(t * 13) * 0.006 * +life, TOP + 0.034, -0.53 + line * 0.012 + Math.cos(t * 17) * 0.005 * +life] : [0.13, TOP + 0.034, -0.5];
 		if (!life) a.R = [0.098, TOP + 0.034, -0.505];

@@ -274,7 +274,7 @@ export function makeAvatar(P, av = {}, {hq = true, seated = false, outfit = null
 	const face = list.find(x => x.face).mesh.material,
 		who = face.userData.face.uWho.value,
 		tall = o.tall ?? 1,
-		S = {t: 0, walk: 0, ph: 0, waveFrom: 0, waveUntil: 0, blinkAt: 1.5 + Math.random() * 3, blinkEnd: 0, look: 0, lookAt: 6 + Math.random() * 5, lookEnd: 0, lookDir: 0, rest: "stand"};
+		S = {t: 0, walk: 0, ph: 0, waveFrom: 0, waveUntil: 0, blinkAt: 1.5 + Math.random() * 3, blinkEnd: 0, look: 0, lookAt: 6 + Math.random() * 5, lookEnd: 0, lookDir: 0, rest: list.some(x => x.item === "R" && !x.pen) ? "hold" : "stand"};
 	const api = {
 		root,
 		headG,

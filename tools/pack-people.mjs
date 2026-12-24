@@ -73,7 +73,7 @@ function small({name, P, N, C, I}) {
 	return {pos, nor, clay, ix: new Uint32Array(ix)};
 }
 /* triangles that change the shape by less than a millimetre: less to send and to draw, nothing to see. Corners keep their numbers */
-const THIN = [[/^hair/, 0.0016, 0.78], [/^head$/, 0.0003, 0.9], [/^(hand|leg|arm|shoe)/, 0.001, 0.78], [/./, 0.001, 0.86]];
+const THIN = [[/^hair/, 0.0019, 0.765], [/^head$/, 0.0003, 0.9], [/^(hand|leg|arm|shoe)/, 0.001, 0.78], [/./, 0.001, 0.86]];
 function thin(name, m) {
 	const [, far, most] = THIN.find(([r]) => r.test(name)),
 		hair = /^hair/.test(name),

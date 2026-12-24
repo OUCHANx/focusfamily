@@ -75,21 +75,39 @@ def round_():
     return M
 
 
+def star_rim(o, i, zone=0, pat=5, off=0.018, thick=0.0075):
+    """A flat frame of plastic between an outer and an inner outline, with soft edges."""
+    m_ = (np.array(o) + np.array(i)) / 2
+    fr = lambda A, k: np.array(A) + (m_ - np.array(A)) * k
+    lay = lambda A, h: np.array([before(x, y, off) - [0, 0, h] for x, y in A])
+    G = np.array([lay(o, -0.002), lay(o, thick * 0.55), lay(fr(o, 0.35), thick), lay(fr(i, 0.35), thick), lay(i, thick * 0.55), lay(i, -0.002)])
+    m = grid(np.concatenate([G, G[:, :1]], 1), zone, own=pat / 15)
+    d = nrm(np.pad(np.array(o) - np.array(i), ((0, 0), (0, 1))))
+    N = np.array([nrm(d * a + [0, 0, -c]) for a, c in ((1, 0.1), (1, 0.7), (0.25, 1), (-0.25, 1), (-1, 0.7), (-1, 0.1))])
+    N = np.concatenate([N, N[:, :1]], 1).reshape(-1, 3)
+    m = outward(m, N)
+    m["n"] = N
+    return m
+
+
 def star_():
     M = []
+    R = 0.139
     for q in (1, -1):
-        c = np.array([EYE[0] * q, EYE[1] - 0.004])
-        s = np.array(star(1.0, 0.60, 5, (0, 0), 90))
-        o = soft(s * 0.148, 0.034, 4) @ rot(0, 0, q * 4)[:2, :2].T + c
-        M += [closed_wire(o, 0.0088, 5, 0, 5, off=0.018)]
-        M += [shine(c, (-0.058, 0.066), (-0.084, 0.044), 0.0055)]
-        # little stones at the tips
-        for k in range(5):
-            a = math.radians(90 + 72 * k + q * 4)
-            p = before(c[0] + math.cos(a) * 0.1360, c[1] + math.sin(a) * 0.1360, 0.018)
-            M += [put(piece(egg((0, 0, 0), (0.0070, 0.0070, 0.0045)), 0.004, 14, 13, 5), d=p + [0, 0, -0.0085])]
-    M += [tube([before(-0.030, EYE[1] + 0.030, 0.018), before(0, EYE[1] + 0.040, 0.018), before(0.030, EYE[1] + 0.030, 0.018)], 0.0075, 6, 0, 5, segs=4)]
-    M += arms_(EYE[0] + 0.119, EYE[1] + 0.038, 0.0066, 0, 5)
+        c = np.array([EYE[0] * q, EYE[1] - 0.002])
+        t = rot(0, 0, q * 5)[:2, :2].T
+        s = np.array(star(1.0, 0.66, 5, (0, 0), 90))
+        o = np.array(soft(s * R, 0.016, 3)) @ t + c
+        i = np.array(soft(s * (R - 0.0235), 0.0135, 3)) @ t + c
+        M += [star_rim(o, i)]
+        # a small light point on every second tip
+        for k in (0, 1, 4):
+            a = math.radians(90 + 72 * k + q * 5)
+            p = before(c[0] + math.cos(a) * (R - 0.018), c[1] + math.sin(a) * (R - 0.018), 0.018)
+            M += [put(piece(egg((0, 0, 0), (0.0062, 0.0062, 0.0040)), 0.004, 14, 13, 5), d=p + [0, 0, -0.0085])]
+        M += [shine(c, (-0.040, 0.058), (-0.062, 0.036), 0.0050)]
+    M += [tube([before(-0.040, EYE[1] + 0.024, 0.018), before(0, EYE[1] + 0.034, 0.020), before(0.040, EYE[1] + 0.024, 0.018)], 0.0080, 6, 0, 5, segs=4)]
+    M += arms_(EYE[0] + 0.112, EYE[1] + 0.036, 0.0066, 0, 5)
     return M
 
 

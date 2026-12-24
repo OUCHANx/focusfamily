@@ -46,20 +46,20 @@ if (view === "one") {
 	const k = Q.get("look") || "none", a = /^start_/.test(k) ? AVM.STARTS[k.slice(6) - 1] : k === "none" ? {} : AVM.applyPreset({}, k);
 	document.body.style.background = "none"; sc.clear(); sc.background = null; R.shadowMap.enabled = false;
 	sc.add(new THREE.HemisphereLight("#f3edff", "#ffdcd6", 2.5)); const d = new THREE.DirectionalLight("#ffeed8", 1.25); d.position.set(-1.3, 2.1, -4.4); sc.add(d);
-	const p = CH.makeAvatar(P, {}, {look: {...AVM.lookOf(CH, a), tall: 1}, px: 512}); p.pose(p.look.extras.some(e => e.hand) ? "stand" : "easy"); put(p.root, 0, 0, 0.32); look(0.8, 1.35, 1.7);
+	const p = CH.makeAvatar(P, {}, {look: {...AVM.lookOf(CH, a), tall: 1}, px: 512}); p.pose(p.look.extras.some(e => e.hand) ? "hold" : "easy"); put(p.root, 0, 0, 0.32); look(0.8, 1.35, 1.7);
 }
 /* everything that can be worn in one slot, side by side in the order of the catalogue: window.strip, cells of 224 x 288 (skinshots.mjs -> assets/wear/<slot>.webp).
    FRAME: middle of the picture, its height, turn of the person */
 if (view === "wear") {
-	const FRAME = {hair: [1.14, 0.98, 0.32], top: [0.66, 0.6, 0.32], bottom: [0.35, 0.62, 0.32], shoes: [0.1, 0.36, 0.62], fullBody: [0.8, 1.72, 0.32], headwear: [1.22, 0.98, 0.32], eyewear: [1.1, 0.66, 0.2], neck: [0.93, 0.66, 0.32], back: [0.72, 0.86, 2.6], faceAccessory: [1.14, 0.84, 0.5], handheld: [0.6, 0.62, 0.32]};
+	const FRAME = {hair: [1.14, 0.98, 0.32], top: [0.66, 0.6, 0.32], bottom: [0.35, 0.62, 0.32], shoes: [0.1, 0.36, 0.62], fullBody: [0.8, 1.72, 0.32], headwear: [1.22, 0.98, 0.32], eyewear: [1.1, 0.66, 0.2], neck: [0.93, 0.66, 0.32], back: [0.72, 0.86, 2.6], faceAccessory: [1.16, 0.8, -0.5], handheld: [0.74, 0.6, 0.32]};
 	const slot = Q.get("slot"), list = AVM.CATALOG.filter(x => x.slot === slot), [mid, high, ry] = FRAME[slot], cv = document.createElement("canvas"), g = cv.getContext("2d");
 	cv.width = 224 * list.length; cv.height = 288;
 	document.body.style.background = "none"; sc.clear(); sc.background = null; R.shadowMap.enabled = false; R.setPixelRatio(1); R.setSize(448, 576); cam.aspect = 448 / 576; cam.updateProjectionMatrix();
 	sc.add(new THREE.HemisphereLight("#f3edff", "#ffdcd6", 2.5)); const d = new THREE.DirectionalLight("#ffeed8", 1.25); d.position.set(-1.3, 2.1, -4.4); sc.add(d);
 	const base = AVM.equip(AVM.equip(AVM.normalize({v: 2}), "top", "top_plain"), "bottom", "bottom_slacks");
 	list.forEach((x, i) => {
-		const p = CH.makeAvatar(P, {}, {look: {...AVM.lookOf(CH, AVM.equip(base, slot, x.id)), tall: 1}, px: 512}); p.pose(slot === "handheld" ? "stand" : "easy"); p.root.rotation.y = ry; sc.add(p.root);
-		const w = high * 448 / 576, dist = high / 2 / Math.tan(cam.fov * Math.PI / 360), ax = slot === "handheld" ? -0.1 : 0; cam.position.set(ax, mid + dist * 0.12, -dist); cam.lookAt(ax, mid, 0); R.render(sc, cam);
+		const p = CH.makeAvatar(P, {}, {look: {...AVM.lookOf(CH, AVM.equip(slot === "faceAccessory" ? AVM.equip(base, "hair", x.id.endsWith("bows") ? "hair_twintails" : "hair_bob") : base, slot, x.id)), tall: 1}, px: 512}); p.pose(slot === "handheld" ? "hold" : "easy"); p.root.rotation.y = ry; sc.add(p.root);
+		const w = high * 448 / 576, dist = high / 2 / Math.tan(cam.fov * Math.PI / 360), ax = slot === "handheld" ? 0.14 : 0; cam.position.set(ax, mid + dist * 0.12, -dist); cam.lookAt(ax, mid, 0); R.render(sc, cam);
 		g.drawImage(R.domElement, i * 224, 0, 224, 288); p.root.removeFromParent();
 	});
 	window.strip = cv.toDataURL("image/png");

@@ -62,13 +62,14 @@ export function drawFace(g, {shape = 0, mood = "open", brow = 0, mouth = 0, eyes
 	const low = S.down + ({focus: 0.22, sleepy: 0.58, calm: 0.1, surprised: -0.05}[mood] || 0),
 		lift = {calm: 0.26, sleepy: 0.04}[mood] || 0,
 		/* who writes is mostly seen from above, and there the curve of the face lifts the outer corners: a level lid would look cross */
-		fall = S.droop + (mood === "focus" ? 0.42 * (1 - Math.max(0, S.droop)) : mood === "sleepy" ? 0.14 : 0);
+		fall = S.droop + (mood === "focus" ? 0.66 * (1 - Math.max(0, S.droop)) : mood === "sleepy" ? 0.14 : 0),
+		rise = mood === "focus" ? 0.16 : 0;
 	for (const s of [-1, 1]) {
 		g.save();
 		g.translate(s * ex, ey);
 		g.scale(s, -1); /* +x is outward for both eyes, y runs down; light stays on one side of both (use s) */
 		if (mood === "surprised") g.scale(1.03, 1.05);
-		const W = (x, y) => [x * rx, (y + low * step(0.12, -0.55, y) - lift * step(0.15, 0.95, y) + fall * Math.max(0, x) ** 1.4 * (0.9 - 0.3 * step(0.2, 1, y))) * ry],
+		const W = (x, y) => [x * rx, (y + low * step(0.12, -0.55, y) - lift * step(0.15, 0.95, y) + fall * Math.max(0, x) ** 1.4 * (0.9 - 0.3 * step(0.2, 1, y)) - rise * Math.max(0, -x) ** 1.4 * step(0.4, -0.4, y)) * ry],
 			R = (x, y) => [x * rx, y * ry];
 		let T = W;
 		const M = (x, y) => g.moveTo(...T(x, y)),

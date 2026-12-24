@@ -10387,8 +10387,8 @@ body.inroom .stage:has(#b-chat:not([hidden])) .hud.tl{
 	.stage .hud.tl:has(#wallet[hidden]) #placeChip{
 		padding-inline-start:var(--space-3)
 	}
-	/* at home the drawn house is name enough; it stays in the spoken name */
-	#placeChip.my .pc-t{
+	/* at home, beside the number of points, the drawn house is name enough; the word stays in the spoken name */
+	.hud.tl:has(#wallet:not([hidden])) #placeChip.my .pc-t{
 		position:absolute;
 		width:1px;
 		height:1px;

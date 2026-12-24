@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-RAcebwocl7sDdiPuIF8Hz5KGNT/aVUz9HeuUXc/h7/U=' 'sha256-0523naW9KLit7aM3UJvA+rCbFO9r+s+0v/Qq+ny/S2c=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-MmUuljv0qX3jpwXavEpNd3/8IkUM+OAjwB2XCYfhnV0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-RAcebwocl7sDdiPuIF8Hz5KGNT/aVUz9HeuUXc/h7/U=' 'sha256-znb3YOQClj9UhtznrFBaDU8UPMY6U/xe15MD9ngaW3w=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-SK375v1//SvMhw8mC+fMaIg1ZcJzvzH2FY5Ta2O1ZYc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -187,7 +187,7 @@ try {
 		"./js/day.js": "./js/day.js?v=e5d63f",
 		"./js/folk.js": "./js/folk.js?v=255b28",
 		"./js/fx.js": "./js/fx.js?v=416501",
-		"./js/icons.js": "./js/icons.js?v=83900f",
+		"./js/icons.js": "./js/icons.js?v=7137a7",
 		"./js/journey.js": "./js/journey.js?v=589615",
 		"./js/log.js": "./js/log.js?v=e3334a",
 		"./js/parts.js": "./js/parts.js?v=edb545",
@@ -14260,7 +14260,7 @@ const FILES = {
 	"js/day.js": "e5d63f",
 	"js/folk.js": "255b28",
 	"js/fx.js": "416501",
-	"js/icons.js": "83900f",
+	"js/icons.js": "7137a7",
 	"js/journey.js": "589615",
 	"js/log.js": "e3334a",
 	"js/parts.js": "edb545",
@@ -40576,7 +40576,7 @@ $("nick").addEventListener("change", () => {
 });
 $("dream").addEventListener("change", () => guardText("dream"));
 const MIX = ["rain", "cafe", "fire", "waves", "birds"],
-	MIX_IC = {rain: "rain", cafe: "tea", fire: "flame", waves: "waves", birds: "day"};
+	MIX_IC = {rain: "rain", cafe: "tea", fire: "flame", waves: "waves", birds: "bird"};
 function renderMix() {
 	const A = P.amb || {};
 	$("mix").innerHTML = MIX.map(

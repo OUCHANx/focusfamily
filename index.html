@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-RAcebwocl7sDdiPuIF8Hz5KGNT/aVUz9HeuUXc/h7/U=' 'sha256-zQkXwA/AEJr+8CIhR3EPGTwjR7vj5GunNUkB+EYN9ck=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-50kfWM4XILuSHLJTKfMkl7jQMdxYTpqFVvnO14BJVgA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-RAcebwocl7sDdiPuIF8Hz5KGNT/aVUz9HeuUXc/h7/U=' 'sha256-zQkXwA/AEJr+8CIhR3EPGTwjR7vj5GunNUkB+EYN9ck=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-7W6OD6G/kTm8LRldyXezmu43Mg/OvhBbOzyzsmjJeE4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -16736,10 +16736,6 @@ $("b-sess").onclick = () => {
 	/* やること: the list is in sight, however low the screen is */
 	if (list) $("todoHud").scrollIntoView({block: "nearest"});
 };
-$("b-setBack").onclick = () => {
-	setupOpen = false;
-	timerVis();
-};
 if (!P.readAdded) {
 	P.readAdded = true;
 	if (!P.subjects.some(x => x.name === "読書"))
@@ -19039,13 +19035,17 @@ $("b-town").onclick = () => {
 /* the 3D view fills the screen: the seat card and timer float over it, the lists of people and seats stand in the sheet of places */
 {
 	const hl = $("hudL");
-	hl.append($("seatname").parentElement, document.querySelector(".card.tm"), $("timer"), $("todoHud"));
+	hl.append($("seatCard"), document.querySelector(".card.tm"), $("timer"), $("todoHud"));
 	$("plHere").append(document.querySelector(".legend"), $("list"));
 	/* the head of the sheet: before a session 「集中する」, while one runs what is going on; the same ✕ closes both */
 	const top = document.createElement("div");
 	top.className = "sh";
 	top.innerHTML = `<span class="sh-ic">${ic("timer")}</span><h3 id="hudT">${esc(t("hudT"))}</h3><p class="phase" id="phase"></p><button type="button" class="close" id="b-setBack" aria-label="閉じる">✕</button><button type="button" class="close" id="b-fold">✕</button>`;
 	hl.prepend(top);
+	$("b-setBack").onclick = () => {
+		setupOpen = false;
+		timerVis();
+	};
 	const fb = $("b-fold");
 	/* phones start folded once a session is running; the choice is remembered */
 	const setFold = v => {

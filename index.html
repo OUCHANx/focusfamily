@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-lRhijlz40lYZLXH1GhOjSDVJap+DS7MlTKUyZlQgPNw=' 'sha256-A6tp8Qqy+8QmU+0Vf6CTj1tUUp9ZWtp61/8ri7/9ePY=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-ql4AROyy5FJj//rGF0qieHJ0PM4YPpvil3I5Vz/RHpc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-lRhijlz40lYZLXH1GhOjSDVJap+DS7MlTKUyZlQgPNw=' 'sha256-A6tp8Qqy+8QmU+0Vf6CTj1tUUp9ZWtp61/8ri7/9ePY=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-9c7jYqDWDQaSkPTotZdaok90AeJQNaBij5+u/uypG0g='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -15455,28 +15455,28 @@ const FILES = {
 	"assets/wear/neck.webp": "314740",
 	"assets/wear/shoes.webp": "5dda37",
 	"assets/wear/top.webp": "ef7c45",
-	"places/bloom.webp": "e2ef1e",
-	"places/cafe.webp": "4fc230",
-	"places/class.webp": "6f6177",
-	"places/grand.webp": "fda831",
-	"places/green.webp": "e764f1",
-	"places/light.webp": "6511a7",
-	"places/night.webp": "b4cc00",
-	"places/obs.webp": "6697a3",
-	"places/roof.webp": "5c11d9",
-	"places/s/bloom.webp": "1e679e",
-	"places/s/cafe.webp": "21cbf3",
-	"places/s/class.webp": "38d180",
-	"places/s/grand.webp": "953ad3",
-	"places/s/green.webp": "599e2b",
-	"places/s/light.webp": "4dfd75",
-	"places/s/night.webp": "497cff",
-	"places/s/obs.webp": "6093c3",
-	"places/s/roof.webp": "d5e6b3",
-	"places/s/train.webp": "7bd14f",
-	"places/s/wa.webp": "7d57d5",
-	"places/train.webp": "1a44d0",
-	"places/wa.webp": "e3645e"
+	"places/bloom.webp": "4eeebd",
+	"places/cafe.webp": "4511d2",
+	"places/class.webp": "0b3615",
+	"places/grand.webp": "bf5dc9",
+	"places/green.webp": "f44bd2",
+	"places/light.webp": "0c45c7",
+	"places/night.webp": "508621",
+	"places/obs.webp": "99d7c9",
+	"places/roof.webp": "9db228",
+	"places/s/bloom.webp": "8e42f3",
+	"places/s/cafe.webp": "e9e2db",
+	"places/s/class.webp": "d46388",
+	"places/s/grand.webp": "009916",
+	"places/s/green.webp": "1fcbbe",
+	"places/s/light.webp": "875403",
+	"places/s/night.webp": "73543f",
+	"places/s/obs.webp": "be9ab8",
+	"places/s/roof.webp": "910fd0",
+	"places/s/train.webp": "a7d798",
+	"places/s/wa.webp": "ca9665",
+	"places/train.webp": "549a95",
+	"places/wa.webp": "5d9e56"
 };
 const asset = f => (FILES[f] ? f + "?v=" + FILES[f] : f);
 /* the study day starts at 4 in the morning: studying until 1:30 belongs to the evening before. Every "today", week and month in the app goes through these helpers; only stored times are converted, nothing stored changes. */
@@ -30091,7 +30091,11 @@ async function buildScene() {
 				[ball(0.012, 6), K.rose, 0.09, 0.098, 0.303],
 				[new THREE.TorusGeometry(0.19, 0.042, 8, 16, 2.6).rotateX(Math.PI / 2), fur, 0.0, 0.05, 0.04, 2.2],
 				[ball(0.046, 8), belly, -0.115, 0.05, 0.195],
-				...[-1, 0, 1].map(k => [ball(0.05, 8).scale(0.45, 0.35, 1.9), "#f09b52", k * 0.075, 0.235, -0.04]),
+				/* three soft stripes around its back */
+				...[-1, 0, 1].map(k => {
+					const f = 1.025 * Math.sqrt(1 - (k * 0.3) ** 2);
+					return [ball(0.2, 14).scale(0.075, 0.66 * f, 0.95 * f), "#f7b26c", k * 0.071, 0.125, 0];
+				}),
 				/* closed eyes */
 				...[-1, 1].map(k => [
 					new THREE.TorusGeometry(0.017, 0.0045, 4, 8, Math.PI).rotateX(-0.25),
@@ -34929,7 +34933,7 @@ void main(){
 					})
 				: -1,
 			painted: !!chairs.instanceColor,
-			chairs: chairs.count,
+			chairs: chairs.count + (chairs.userData.far?.count || 0),
 			/* the height of the bar under the feet */
 			feet: CH?.FOOT,
 			people: crowd ? {drawn: crowd.used, outfits: crowd.shapes.size, places: crowd.places()} : null,
@@ -42505,7 +42509,7 @@ void main(){
 				P.push([new THREE.BoxGeometry(0.15, 0.25, 0.32), cols[(k + 2) % 6], -0.45 + k * 0.18, 0.52, 0]);
 			thing(P, x, 0, z);
 		}
-		cat(4.9, 0.79, -7.36, 0.7, 1.25, ["#ffffff", "#ffe9d2"]);
+		cat(3.75, 0.79, -7.4, 0.3, 1.05, ["#ffffff", "#ffe9d2"]);
 		/* the steps and the balustrade in front */
 		box(3, 0.12, 1, stone, -1.75, 0.06, 10.6);
 		box(3.4, 0.06, 0.6, stone, -1.75, 0.03, 11.3);

@@ -49,8 +49,8 @@ No single .glb over 1.5 MB. A line with `*` is the sum of the files it matches.
 | `assets/items/*.png` | 500 | in the shop, one by one as they scroll into view (32 things since the three large ones of December 2026) |
 | `assets/skins/*.webp` | 300 | in the closet, one by one; eight of them (90) in the creator |
 | `assets/wear/*.webp` | 330 | in the closet, one strip of pictures when its category is opened |
-| `places/s/*.webp` | 160 | lists of rooms, only the cards in view |
-| `places/*.webp` | 470 | the big room card, one at a time (without a connection the small one takes its place) |
+| `places/s/*.webp` | 205 | lists of rooms, only the cards in view (about 17 kB each) |
+| `places/*.webp` | 560 | the big room card, one at a time, about 48 kB (without a connection the small one takes its place). Photographs of the real rooms since 24 December 2026 (`node tools/ui/room_cards.mjs`): they have more small things in them than the drawn cards, so the limits went up by 90 and 45 kB |
 | `assets/fonts/ff-maru-*.woff2` | 5800 | letters: three files at once (173 kB), the first screens and the town need no other, then only the pieces a page needs |
 | `assets/fonts/ff-maru.css` | 67 | which piece holds which letters |
 | `assets/fonts/OFL.txt` | 5 | never in the app (licence) |
@@ -78,6 +78,8 @@ Changed on 2026-12-24 with the new people: a room has fewer triangles than befor
 Raised on 2026-12-24 (triangles of `home`, `class-seat`, `train-seat`, `light`, `obs`, `wa`, `bloom-seat`, `night-seat`): desks, tables and counters have round edges and turned legs (furniture kit), everybody has arms in two parts with an elbow, a pencil and a cup, and the classroom got a back wall and a ceiling. My Home got a hill with trees and hills around it instead of a flat plate. None of them is the heaviest: the classroom from above and the library stay in front.
 
 Raised on 2026-12-23: `night` and `night-seat`, because the late-night hall got its window wall with the town, pin boards, a kettle corner and round partitions (it now costs as much as the café); `wa-seat`, because its walls are real shoji and shelves instead of flat pictures (the four lanterns are gone); the seats of `obs` and `light` by two draw calls for the 灯り精 on my desk (body, eyes, shine, light on the desk: up to 4 calls, 1,600 to 2,800 triangles).
+
+Changed on 2026-12-24 with the chairs of `js/chairs.js`: every chair of a room is one mesh of 730 to 930 triangles, drawn once for all seats (before: seat, back, legs and foot bar, four draw calls), so the seated views have one or two draw calls less although a pencil case came to the desks. The limits of `roof` and `green` go up because the new town and its trees stand around them, those of the seated views because everybody close by wears more parts; both were already over before the chairs came.
 
 | Scene | Triangles | Draw calls | Triangles, moved | Draw calls, moved | Pictures (kB) | Measured 2026-12-23 | Before |
 |---|---|---|---|---|---|---|---|

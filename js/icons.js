@@ -75,7 +75,11 @@ export const ICONS = {
 	pencil: t("rotate(45 24 24)", b("coral", 18.5, 0, 11, 9, 4) + b("cream3", 18.5, 6.5, 11, 5) + b("sun", 18.5, 10, 11, 23) + b("sun2", 25.5, 10, 4, 23) + f("cream", "M18.5 33h11L24 46z") + f("ink", "M22 41.3h4L24 46z")),
 	day: [0,45,90,135,180,225,270,315].map(a => t(`rotate(${a} 24 24)`, b("sun2", 22, 2.5, 4, 8.5, 2))).join("") + o("sun2", 24, 25, 11.5) + o("sun", 24, 23.7, 11.5) + l("sun1", 2.8, "M16.5 22a8 8 0 0 1 4.5-5.5"),
 	/* the start button of the bar: takes the colour of the words around it, only the little star is always yellow */
-	play: `<path fill="currentColor" stroke="currentColor" stroke-width="7" stroke-linejoin="round" d="M17.5 13.5L34 24 17.5 34.5z"/>` + star("sun1", 37.5, 11, 6.5) + star("sun", 37.5, 10.5, 6)
+	play: `<path fill="currentColor" stroke="currentColor" stroke-width="7" stroke-linejoin="round" d="M17.5 13.5L34 24 17.5 34.5z"/>` + star("sun1", 37.5, 11, 6.5) + star("sun", 37.5, 10.5, 6),
+	/* the sounds of a room (the same three drawings as in the timer sheet) */
+	tea: l("cream3", 2.8, "M18 4.500c-2.500 3 2.500 4.500 0 8M26.500 4.500c-2.500 3 2.500 4.500 0 8") + l("mint2", 4.6, "M34 22.500h3.300a5.300 5.300 0 0 1 0 10.600H33") + f("mint2", "M8 18.500h28.500V31a10.500 10.500 0 0 1-10.500 10.500h-7.500A10.500 10.500 0 0 1 8 31z") + f("mint", "M8 17h28.500v12.500A10.500 10.500 0 0 1 26 40h-7.500A10.500 10.500 0 0 1 8 29.500z") + o("mint1", 22.2, 17.5, 14.2, 3.6) + o("sun2", 22.2, 18, 11.400, 2.300) + b("cream2", 6, 41, 33, 3.600, 1.800) + l("mint1", 2.8, "M12.800 25v4.500"),
+	rain: f("sky1", "M13.500 29.500a9 9 0 0 1-.8-18 12 12 0 0 1 22.300 1.700 8.300 8.300 0 0 1-.5 16.300z") + f("cream", "M13.500 27.500a8 8 0 0 1-.5-16 11.500 11.500 0 0 1 21.700 1.800 7.300 7.300 0 0 1-.5 14.200z") + l("sky2", 4, "M14.500 35l-2 6M24.500 35l-2 6M34.500 35l-2 6"),
+	waves: f("sky1", "M3.500 17c5-6.500 9-6.500 13.700 0 4.700-6.500 9-6.500 13.700 0 4.600-6.500 9-6.500 13.600 0v21a5 5 0 0 1-5 5h-31a5 5 0 0 1-5-5z") + f("sky", "M3.500 26c5-6 9-6 13.700 0 4.700-6 9-6 13.700 0 4.600-6 9-6 13.600 0v12a5 5 0 0 1-5 5h-31a5 5 0 0 1-5-5z") + f("sky2", "M3.500 35c5-5 9-5 13.700 0 4.700-5 9-5 13.700 0 4.600-5 9-5 13.600 0v3a5 5 0 0 1-5 5h-31a5 5 0 0 1-5-5z") + o("sun", 35, 8.500, 4.500)
 };
 
 /* every icon stands once in a hidden sheet, the page only points to it: a hundred small stars cost one drawing */

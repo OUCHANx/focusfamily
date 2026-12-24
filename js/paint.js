@@ -32,7 +32,7 @@ const KIND = {
 	panels: `if(vUp>.5)return c;float x=p.x/(.34*uS);c*=mix(1.,mix(.96,1.03,wH(vec2(floor(x),3.))),wFar(x));c=mix(c,uB,wL(x,.045)*.7);`,
 	/* blocks of short boards that turn from square to square */
 	parquet: `p/=.92*uS;vec2 q=floor(p),f=fract(p);if(mod(q.x+q.y,2.)>.5)f=f.yx;float t=f.y*4.,i=floor(t),far=wFar(p.x*4.);
- c*=mix(1.,mix(.92,1.06,wH(q*3.+i)),far);vec2 e=min(f,1.-f);float l=max(wL(t,.035),wE(min(e.x,e.y)-.012));c=mix(c,uB,l*.5*far);`,
+ c*=mix(1.,mix(.92,1.06,wH(q*3.+i)),far);vec2 e=min(f,1.-f);float l=max(wL(t,.035),wE(min(e.x,e.y)-.012));c=mix(c,uB,l*.36*far);`,
 	/* two colours of tiles, each with soft corners */
 	check: `p/=.80*uS;vec2 q=floor(p),f=abs(fract(p)-.5);float far=wFar(p.x);c=mix(c,uB,mix(.5,mod(q.x+q.y,2.),far));c*=mix(1.,mix(.97,1.03,wH(q)),far);
  float d=length(max(f-.40,0.))-.075;c=mix(mix(uA,uB,.5)*vec3(.93,.89,.92),c,mix(1.,wE(d),far));`,

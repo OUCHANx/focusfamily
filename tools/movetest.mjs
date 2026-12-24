@@ -500,6 +500,7 @@ try {
 		ok("this device is empty; the mark stays, without the old account", [await M.evaluate(() => [__t.sessions.length, __t.P.nick, !!__t.P.avatar]), left.filter(k => /sessions|handle|undo|days|tomoshibi/.test(k)), await M.evaluate(PRE => JSON.parse(localStorage.getItem(PRE + "mark"))?.k, PRE)], [[0, "", false], [], "abc123"]);
 		ok("…said once", !!(await said(M, "データを消しました")));
 		await shot(M, "empty");
+		ok("…shown to the server once, by the next new account", [!!(await until(() => M.evaluate(PRE => JSON.parse(localStorage.getItem(PRE + "mark"))?.u === __t.Presence.uid && !!__t.Presence.uid, PRE), 30e3)), (await calls()).filter(c => c.call === "rpc/carry_ban").length], [true, 1]);
 		await M.context().close();
 		/* 6. begin again after deleting; a second open tab writes nothing back */
 		const D = await phone("でぃー", G, {sess: 4}),

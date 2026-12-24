@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-RAcebwocl7sDdiPuIF8Hz5KGNT/aVUz9HeuUXc/h7/U=' 'sha256-ULGHGoUKHwoMBULvX5o1XMjrEXTxFxRMUXjl06ebGaA=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-9XmA/V8gbPpwJi5MoniA5nb0Cfh2boHrAJpZ/nexc9c='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-RAcebwocl7sDdiPuIF8Hz5KGNT/aVUz9HeuUXc/h7/U=' 'sha256-ULGHGoUKHwoMBULvX5o1XMjrEXTxFxRMUXjl06ebGaA=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-80wFHla1P9cnD9B6CdAaqCUYK7iV98rEnjL3DjSiqg4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -11447,6 +11447,11 @@ body.fv .stage .sessbar #b-sess{
 		margin:var(--space-2) 0 var(--space-1)
 	}
 }
+@media(max-width:600px){
+	.stage:has(#sessBar:not([hidden])) .mini{
+		bottom:calc(var(--bar-gap) + var(--hit-l) + var(--space-4))!important
+	}
+}
 @media(prefers-reduced-motion:reduce){
 	.spkp .eq b{
 		animation:none
@@ -13297,7 +13302,7 @@ const Float = (() => {
 	const fitReward = () => {
 		const el = $("reward"),
 			b = el.querySelector(".rbody"),
-			over = () => b && b.scrollHeight > b.clientHeight + 2;
+			over = () => b && b.scrollHeight > b.clientHeight + 1;
 		for (let n = 1; n < 6; n++) el.classList.remove("f" + n);
 		if (!b) return;
 		panels();

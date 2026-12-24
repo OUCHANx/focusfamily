@@ -237,7 +237,8 @@ await part("h", ["390x844", "1280x800"], {mine: true, homeSit: true, qHomeSat: t
 	T("席を立つ on the card ends and records", (await phase()) === "idle" && (await p.evaluate(() => JSON.parse(localStorage.getItem("focusfamily.v1.sessions")).length)) === 3, await phase());
 });
 {
-	const d = new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10);
+	/* the app's day begins at four in the morning in Japan */
+	const d = new Date(Date.now() + 5 * 36e5).toISOString().slice(0, 10);
 	await part("i", ["320x568", "390x664", "1280x800"], {city: true, exams: [{id: "a", name: "とてもながい名前の県立第一高等学校の推薦入試", date: d}]}, {}, async ({v, p, T, shot}) => {
 		await v.tap("#placeChip");
 		await wait(700);

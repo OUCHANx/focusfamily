@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-TrD9zy1eFI+bf9OcQspnxNxRVI7FsF0xhZQPmn9S9TI=' 'sha256-KkTTgQeVTBwhV9/tl+ayOxj2US6eT2fE68uvK7M+hD0=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-kwldK28/31POfSUfMfnhWfw0lCLX3KNZ5omFwHodZUY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-TrD9zy1eFI+bf9OcQspnxNxRVI7FsF0xhZQPmn9S9TI=' 'sha256-KkTTgQeVTBwhV9/tl+ayOxj2US6eT2fE68uvK7M+hD0=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-l/utxwdBmRAFd0cQLHHHmpVNeC4oWDf9poT/Zap0awM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -17963,11 +17963,15 @@ const Remind = {
 	/* a plan was made, joined or left */
 	again() {
 		this.at = -1e9;
+		/* the chat of a group that rests during a promise follows with the next second */
+		Circle.at = -1e9;
 		return this.read();
 	},
 	/* the page goes into the background: once more what is planned, unless that was just read */
 	leave() {
-		if (performance.now() - this.at > 300e3) this.again();
+		if (performance.now() - this.at <= 300e3) return;
+		this.at = -1e9;
+		this.read();
 	},
 	/* a moment is said once, also after the page was loaded again or in a second tab */
 	once(k) {
@@ -23579,7 +23583,11 @@ const Friends = {
 		this.list = data || [];
 		const had = [...this.ids].sort().join();
 		this.ids = new Set(this.list.filter(f => f.state === "friend").map(f => f.user_id));
-		if (Circle.on) Circle.pals();
+		if (Circle.on) {
+			const l = new Set(this.list.filter(f => f.state === "friend").map(f => f.handle));
+			Circle.drop(h => l.has(h));
+			Circle.pals();
+		}
 		if ([...this.ids].sort().join() !== had) {
 			Chat.recheck();
 			Presence.cards.clear(); /* a friend sees more on the card than a stranger */
@@ -24563,6 +24571,7 @@ const Groups = {
 				"set_group",
 				a === "ggoal" ? {p_id: D.id, p_goal: +$("gwG").value} : {p_id: D.id, p_quiet: b.checked}
 			);
+			Circle.at = -1e9;
 			msg(r !== "ok" ? "gr_error" : a === "ggoal" ? "gwSaved" : b.checked ? "gwQuietYes" : "gwQuietNo");
 			await this.refresh();
 			return;
@@ -24930,6 +24939,8 @@ Object.assign(I18N.ja, {
 	crCheerAria: "{n}を応援する",
 	cr_ok: "応援を送りました。次の「おつかれさま」のカードに出ます",
 	cr_limit: "この人には、今日もう送りました",
+	cr_full: "応援を送れるのは、1日30人までです",
+	cr_age: "13歳になるまでは、友だちだけを応援できます",
 	cr_no: "いまは送れません",
 	cr_error: "送れませんでした。もう一度どうぞ",
 	crInv: "{n}が、はじめての25分を終えました",
@@ -25053,6 +25064,21 @@ const Circle = {
 			board: null
 		});
 	},
+	/* the parents' lock: no name of a friend stays here. After it everything is asked again */
+	shut() {
+		this.keep({plans: [], pals: []});
+		Object.assign(this, {at: -1e9, boardAt: -1e9, cheers: [], fresh: [], asks: null, quiet: 0, board: null});
+	},
+	/* who is no friend any more is gone from the promises (so no reminder names them), the cheers, the board and the welcome card. A block counts without an answer of the server, too */
+	drop(ok) {
+		const l = this.plans.filter(p => !p.ask || ok(p.handle));
+		if (l.length < this.plans.length) this.keep({plans: l});
+		this.cheers = this.cheers.filter(c => !c.handle || ok(c.handle));
+		this.fresh = this.fresh.filter(f => !f.handle || ok(f.handle));
+		if (this.board) this.board = {...this.board, rows: this.board.rows.filter(r => r.me || ok(r.handle))};
+		if (this.mem.pals?.some(p => !ok(p[0]))) this.keep({pals: this.mem.pals.filter(p => ok(p[0]))});
+		this.asks = Math.min(this.asks || 0, FR.promises(this.plans, now()).asked.length);
+	},
 	/* no answer changes nothing: what is known stays */
 	async rpc(n, a) {
 		if (!Presence.online || Lock.on) return null;
@@ -25100,9 +25126,12 @@ const Circle = {
 			Chat.render();
 		}
 		this.tell();
-		if (p - this.at > 600e3) this.read();
+		/* a promise may begin while the chat is open: then it has to close soon */
+		const chat = Chat.open && Chat.usable();
+		if (p - this.at > (chat ? 60e3 : 600e3)) this.read(chat && this.asks != null);
 	},
-	async read() {
+	/* few: only the news, not the list of promises, unless one more waits for an answer */
+	async read(few) {
 		if (!this.on || !Presence.online || Lock.on) return;
 		this.at = performance.now();
 		const d = await this.rpc("my_inbox", {
@@ -25117,8 +25146,10 @@ const Circle = {
 			this.quiet = q;
 			Chat.render();
 		}
+		const asks = this.asks;
 		this.asks = d.asks || 0;
-		if (this.asks || this.plans.length || Friends.ids.size) await this.readPlans();
+		if (few === true ? this.asks !== asks : this.asks || this.plans.length || Friends.ids.size)
+			await this.readPlans();
 		$("frDot").hidden = !(Friends.req || this.asks);
 		/* somebody asks since the last visit: the welcome card that stands there says so, too */
 		if (this.asks && $("hePm") && !$("bcard").hidden && !$("hePm").querySelector(".hepm"))
@@ -25164,12 +25195,23 @@ const Circle = {
 		msg("cr_" + (r || "error"));
 		return r;
 	},
+	/* somebody who is no friend can be cheered from 13 on, like the stamps of the chat. The month of birth is asked when it is not known; true when the way is free */
+	async may() {
+		if (Chat.grown() == null && !(await Safe.askAge())) return false;
+		await Chat.sendAge();
+		if (Chat.grown()) return true;
+		msg("cr_age");
+		return false;
+	},
 	/* the place on the reward card for what came from friends: filled now, or when the answer arrives while the card is open */
 	slot: () => `<div class="rcirc" id="rwCirc" role="status" hidden></div>`,
 	lines: [],
 	card() {
 		const el = $("rwCirc");
-		if (!el || $("reward").hidden) return;
+		if (!el || $("reward").hidden || Lock.on) return;
+		/* another tab may have told it already */
+		this.cheers = this.cheers.filter(c => c.id > store.get("cheerSeen", 0));
+		this.fresh = this.fresh.filter(f => f.id > store.get("invSeen", 0));
 		if (this.cheers.length) {
 			this.lines.push([FR.cheerText(this.cheers), 0, "heart", "rose"]);
 			store.set("cheerSeen", Math.max(...this.cheers.map(c => c.id)));
@@ -25265,7 +25307,8 @@ const Circle = {
 	},
 	/* never into a running session; while the reward card is open it stands there (card) */
 	tell() {
-		if (!this.fresh.length || S.phase !== "idle" || document.hidden || !$("reward").hidden) return;
+		this.fresh = this.fresh.filter(f => f.id > store.get("invSeen", 0));
+		if (!this.fresh.length || Lock.on || S.phase !== "idle" || document.hidden || !$("reward").hidden) return;
 		msg("crInvAny", {x: this.news()});
 	},
 	/* the invitation with its three steps. few: friends are here already, so it is a smaller card */
@@ -25281,23 +25324,6 @@ const Circle = {
 	len: 25,
 	/* the form for one more promise is open */
 	open: false,
-	/* a place that is open for everybody */
-	place: () => (UNLOCK[lastRoom()] === 0 ? lastRoom() : "grand"),
-	name: p => p.name || "@" + p.handle,
-	line: p =>
-		t(p.ask === "yes" && p.at <= now() ? "pmLineNow" : "pmLine", {
-			w: FR.when(p.at, now()),
-			m: p.min,
-			p: t(MAPS[p.map]?.name || "mapCity")
-		}),
-	slots() {
-		const s = FR.slots(now());
-		if (!s.list.includes(this.at0)) this.at0 = s.pick;
-		return s.list;
-	},
-	/* ---- promises: two people, one time. The words are fixed, nothing can be written ---- */
-	at0: 0,
-	len: 25,
 	/* a place that is open for everybody */
 	place: () => (UNLOCK[lastRoom()] === 0 ? lastRoom() : "grand"),
 	name: p => p.name || "@" + p.handle,
@@ -25388,6 +25414,7 @@ const Circle = {
 	},
 	/* what the reminder reads: agreed promises of the next hours, without asking the server again */
 	soon() {
+		if (Lock.on) return [];
 		return FR.promises(this.plans, now()).next.map(p => ({
 			at: p.at,
 			map: p.map,
@@ -26010,6 +26037,7 @@ const Lock = {
 		Friends.offerH = "";
 		$("frDot").hidden = true;
 		Object.assign(Groups, {list: null, view: 0, detail: null, mode: "", found: null, pend: ""});
+		Circle.shut();
 	},
 	/* another tab has locked or unlocked */
 	came() {
@@ -26768,6 +26796,7 @@ const People = {
 					Presence.peers.set(k, {...Presence.veil(p.seat), ts: Date.now()});
 			Presence.rev = 0;
 			Chat.forget(q.handle, q.t);
+			if (q.handle) Circle.drop(h => h !== q.handle);
 			changed();
 			if (b && Safe.st) {
 				Safe.st = {...Safe.st, blocked: (Safe.st.blocked || 0) + 1};
@@ -28981,7 +29010,10 @@ function renderProf() {
 	const sent = Circle.on && (Circle.cheered(p.id) || (h && Circle.cheered(h))),
 		main = fst === "none" && Safe.on && p.ask ? "" : " main",
 		gift = Circle.on
-			? `<button type="button" class="btn${sent ? "" : main}" data-pa="cheer" data-u="${esc(p.id)}" data-h="${esc(h)}"${sent ? " disabled" : ""}>${ic(sent ? "check" : "heart")}${esc(t(sent ? "crCheerOn" : "crCheer"))}</button>`
+			? /* under 13 only friends are cheered */
+				fst !== "friend" && Chat.grown() === false
+				? ""
+				: `<button type="button" class="btn${sent ? "" : main}" data-pa="cheer" data-u="${esc(p.id)}" data-h="${esc(h)}"${sent ? " disabled" : ""}>${ic(sent ? "check" : "heart")}${esc(t(sent ? "crCheerOn" : "crCheer"))}</button>`
 			: `<button type="button" class="btn${main}" data-pa="gift" data-u="${esc(p.id)}">${ic("gift")}${esc(t("pfGift"))}</button>`,
 		acts = stop
 			? stop + safe
@@ -29034,8 +29066,9 @@ $("prof").addEventListener("click", async e => {
 		b.disabled = false;
 		openCC();
 		return;
-	} else if (b.dataset.pa === "cheer") await Circle.cheer(b.dataset.u, b.dataset.h);
-	else await Friends.gift(b.dataset.u);
+	} else if (b.dataset.pa === "cheer") {
+		if (occ[profFor]?.friend || (await Circle.may())) await Circle.cheer(b.dataset.u, b.dataset.h);
+	} else await Friends.gift(b.dataset.u);
 	profHtml = "";
 	renderProf();
 });

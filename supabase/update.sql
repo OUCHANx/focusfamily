@@ -16,7 +16,7 @@ do $$ begin
 end $$;
 
 -- ==================== schema15.sql ====================
--- Focusfamily 第15段階: グループの1週間のまとめ（名前は、出してよいと決めた人だけ）、テスト週間にまとめて参加する・まとめて消す、招待のおそろいの服
+-- Focusfamily 第15段階: グループの1週間のまとめ（名前は、出してよいと決めた人だけ）、テスト週間にまとめて参加する・まとめて消す、招待のおそろいの服、応援は13歳からの決まり
 -- Supabase の SQL Editor でこのファイルを丸ごと1回実行する（schema14.sql のあと）。何度実行しても壊れない。
 -- いちばん下に「できました」と出たら終わり。書き換えるところはない。
 -- 注意: あとから古い schema ファイルを実行し直したときは、最後にもう一度 schema11.sql → schema13.sql → schema14.sql → schema15.sql の順で実行する。
@@ -111,9 +111,40 @@ begin
   end if;
 end $$;
 
--- ---------- 5. だれが呼べるか ----------
-revoke all on function public.group_card(bigint, int), public.group_named(bigint, boolean), public.join_group_test(bigint, boolean), public.end_group_test(bigint), public.my_pair() from public, anon;
-grant execute on function public.group_card(bigint, int), public.group_named(bigint, boolean), public.join_group_test(bigint, boolean), public.end_group_test(bigint), public.my_pair() to authenticated;
+-- ---------- 5. 応援と約束の決まりを足す ----------
+-- schema14.sql の cheer と同じ使い方。友だちではない人（同じ部屋の人）を応援できるのは、スタンプと同じで13歳以上と答えた人だけ。
+-- 'ok' / 'limit' その人には今日もう送った / 'full' 1日30人まで / 'age' 13歳未満か、まだ答えていない / 'no' 送れない相手 / 'moved'
+create or replace function public.cheer(p_who text) returns text
+language plpgsql security definer set search_path = public as $$
+declare uid uuid := auth.uid(); o uuid; fr boolean; w text := lower(btrim(coalesce(p_who, '')));
+begin
+  if uid is null or _banned(uid) then return 'no'; end if;
+  if _moved(uid) then return 'moved'; end if;
+  if not _rate(uid, 'cheer_call', 120, 3600) then return 'full'; end if;
+  o := _who(uid, w);
+  if o is null or _blocked(uid, o) then return 'no'; end if;
+  fr := _friends(uid, o);
+  if not fr and _by_token(uid, ltrim(w, ':')) is distinct from o then return 'no'; end if;
+  if not fr and not _grown(uid) then return 'age'; end if;
+  if exists (select 1 from cheers where sender = uid and receiver = o and day = _study_day(now())) then return 'limit'; end if;
+  if (select count(*) from cheers where sender = uid and day = _study_day(now())) >= 30 then return 'full'; end if;
+  insert into cheers (sender, receiver, seen) values (uid, o, not (fr or _grown(o))) on conflict (sender, receiver, day) do nothing;
+  return case when found then 'ok' else 'limit' end;
+end $$;
+
+-- 友だちをやめたら、2人の約束はどちらの一覧にも出ない（my_plans は schema14.sql のもの）
+do $$
+declare f text := pg_get_functiondef('public.my_plans()'::regprocedure);
+begin
+  if position('_friends(a.user_id, sp.owner)' in f) = 0 then
+    if position('a.user_id is null or not _blocked(a.user_id, sp.owner)' in f) = 0 then raise exception 'schema14.sql をもう一度実行してから、このファイルを実行してください'; end if;
+    execute replace(f, 'a.user_id is null or not _blocked(a.user_id, sp.owner)', 'a.user_id is null or _friends(a.user_id, sp.owner) and not _blocked(a.user_id, sp.owner)');
+  end if;
+end $$;
+
+-- ---------- 6. だれが呼べるか ----------
+revoke all on function public.group_card(bigint, int), public.group_named(bigint, boolean), public.join_group_test(bigint, boolean), public.end_group_test(bigint), public.my_pair(), public.cheer(text) from public, anon;
+grant execute on function public.group_card(bigint, int), public.group_named(bigint, boolean), public.join_group_test(bigint, boolean), public.end_group_test(bigint), public.my_pair(), public.cheer(text) to authenticated;
 
 -- いちばん最後: このファイルまで終わったしるし
 select public._schema_ran('15');

@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-wa2LQSi6lMYJRUjDETsCX04Cayj2gW45swyQGR21mT0=' 'sha256-K7EVQvHIHyoli6+++YodmAtbxajt+Q5upXZoIekQYYA=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-xPdq46GKl+K9rXzlX2qPodjrdojapzqv2KCjR3EjHM4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-wa2LQSi6lMYJRUjDETsCX04Cayj2gW45swyQGR21mT0=' 'sha256-K7EVQvHIHyoli6+++YodmAtbxajt+Q5upXZoIekQYYA=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-WVi/Iki+vF53Fwlp9rzpLy2dOd7d9GboMuwBtMB8p/8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -17842,6 +17842,7 @@ const Slot = {
 			}
 		/* everything is taken: over a panel then, where it covers the least that can be pressed: in the middle or, beside the ✕ of a head, at an edge */
 		const B = this.things(false);
+		if (el === $("toast")) delete el.dataset.low;
 		let best = {x, y: low},
 			least = Infinity;
 		for (const x2 of [x, this.EDGE, innerWidth - this.EDGE - w]) {
@@ -17860,7 +17861,8 @@ const Slot = {
 		return best;
 	},
 	put(el) {
-		const s = el.style;
+		const s = el.style,
+			y0 = s.top;
 		s.width = "";
 		s.left = s.top = "0px";
 		/* the box closes around its balanced lines */
@@ -17879,6 +17881,8 @@ const Slot = {
 		const p = this.find(w, el.offsetHeight, el);
 		s.left = Math.round(p.x) + "px";
 		s.top = Math.round(p.y) + "px";
+		/* the list that ends above the message gets its height back when the message has moved away */
+		if (el.dataset.low && s.top !== y0) Float.later();
 	}
 };
 /* one message at a time: a new one replaces the old. While a session runs, only messages about it and answers to the student's own tap appear; the others wait until it is over */

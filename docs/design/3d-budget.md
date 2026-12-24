@@ -60,6 +60,8 @@ Counted at the WebGL calls, normal quality, 1280x800, with the sample people. `<
 
 Until 2026-12-23 `scenes.mjs` photographed every room with the seats of the library (they are laid out when the page starts). "Before" still has those numbers; the limits and "Measured" are with each room's own seats. The views from above show the whole room since then: a few more draw calls (all walls, all seats, the ground, coarser shapes for people further away), fewer triangles.
 
+Raised on 2026-12-24 (`train-seat`, `light`, `light-seat`, `obs`, `obs-seat`, `wa`, `wa-seat`, `bloom-seat`), measured again after the shared start, the records and the store had been joined with the 3D work: at most three sample people sit in a room now, apart from one another, across the table or beside my seat, so other people are in these pictures than on 23 December. All of them stay under 100,000 triangles (the town: 265,000).
+
 Raised on 2026-12-23: `night` and `night-seat`, because the late-night hall got its window wall with the town, pin boards, a kettle corner and round partitions (it now costs as much as the café); `wa-seat`, because its walls are real shoji and shelves instead of flat pictures (the four lanterns are gone); the seats of `obs` and `light` by two draw calls for the 灯り精 on my desk (body, eyes, shine, light on the desk: up to 4 calls, 1,600 to 2,800 triangles).
 
 | Scene | Triangles | Draw calls | Triangles, moved | Draw calls, moved | Pictures (kB) | Measured 2026-12-23 | Before |
@@ -71,21 +73,21 @@ Raised on 2026-12-23: `night` and `night-seat`, because the late-night hall got 
 | `class` | 155,000 | 97 | 300,000 | 149 | 50,000 | 139,496 / 93, 272,300 / 142, 48,857 kB | 1,195,023 / 336, 2,380,939 / 536 |
 | `class-seat` | 140,000 | 91 | 265,000 | 137 | 50,000 | 125,178 / 88, 244,182 / 133, 48,857 kB | 1,165,747 / 84, 2,345,005 / 277 |
 | `train` | 100,000 | 82 | 100,000 | 82 | 52,000 | 89,753 / 79, 89,753 / 79, 50,452 kB | 1,169,675 / 136, 1,169,675 / 136 |
-| `train-seat` | 80,000 | 69 | 85,000 | 71 | 52,000 | 71,180 / 67, 77,758 / 69, 50,452 kB | 1,157,091 / 72, 1,157,091 / 72 |
+| `train-seat` | 92,000 | 70 | 97,000 | 72 | 52,000 | 86,417 / 68, 91,233 / 70, 50,452 kB (24 December) | 1,157,091 / 72, 1,157,091 / 72 |
 | `cafe` | 95,000 | 102 | 95,000 | 102 | 58,000 | 84,245 / 98, 84,245 / 98, 56,022 kB | 1,175,147 / 153, 1,175,147 / 153 |
 | `cafe-seat` | 95,000 | 81 | 100,000 | 83 | 58,000 | 85,591 / 78, 92,767 / 80, 56,022 kB | 1,158,455 / 69, 1,158,455 / 69 |
-| `light` | 80,000 | 65 | 80,000 | 65 | 49,000 | 72,531 / 63, 72,531 / 63, 47,328 kB | 1,161,780 / 85, 1,161,780 / 85 |
-| `light-seat` | 45,000 | 56 | 50,000 | 58 | 49,000 | 39,941 / 53, 46,519 / 55, 47,328 kB | 1,150,266 / 54, 1,150,266 / 54 |
-| `obs` | 80,000 | 75 | 80,000 | 75 | 49,000 | 71,169 / 72, 71,169 / 72, 47,634 kB | 1,171,916 / 101, 1,171,916 / 101 |
-| `obs-seat` | 45,000 | 44 | 50,000 | 46 | 49,000 | 38,539 / 42, 46,911 / 44, 47,634 kB | 1,162,974 / 63, 1,162,974 / 63 |
+| `light` | 88,000 | 66 | 88,000 | 66 | 49,000 | 82,528 / 64, 82,528 / 64, 47,328 kB (24 December) | 1,161,780 / 85, 1,161,780 / 85 |
+| `light-seat` | 57,000 | 56 | 63,000 | 58 | 49,000 | 53,173 / 52, 59,193 / 54, 47,328 kB (24 December) | 1,150,266 / 54, 1,150,266 / 54 |
+| `obs` | 87,000 | 75 | 87,000 | 75 | 49,000 | 81,590 / 73, 81,590 / 73, 47,635 kB (24 December) | 1,171,916 / 101, 1,171,916 / 101 |
+| `obs-seat` | 66,000 | 54 | 75,000 | 56 | 49,000 | 62,005 / 52, 70,433 / 54, 47,635 kB (24 December) | 1,162,974 / 63, 1,162,974 / 63 |
 | `green` | 112,000 | 96 | 112,000 | 96 | 53,500 | 93,293 / 87, 93,293 / 87, 51,151 kB | 1,182,329 / 294, 1,182,329 / 294 |
 | `green-seat` | 125,000 | 88 | 130,000 | 90 | 53,500 | 104,783 / 80, 109,567 / 82, 51,151 kB | 1,158,416 / 106, 1,158,416 / 106 |
-| `wa` | 90,000 | 80 | 90,000 | 80 | 53,000 | 84,458 / 74, 84,458 / 74, 49,425 kB | 1,167,174 / 100, 1,167,174 / 100 |
-| `wa-seat` | 59,000 | 69 | 65,000 | 71 | 53,000 | 56,107 / 66, 62,087 / 68, 49,425 kB | 1,157,636 / 57, 1,157,636 / 57 |
+| `wa` | 100,000 | 80 | 100,000 | 80 | 53,000 | 94,007 / 75, 94,007 / 75, 49,425 kB (24 December) | 1,167,174 / 100, 1,167,174 / 100 |
+| `wa-seat` | 59,000 | 69 | 70,000 | 77 | 53,000 | 55,402 / 62, 65,430 / 75, 49,425 kB (24 December) | 1,157,636 / 57, 1,157,636 / 57 |
 | `roof` | 145,000 | 108 | 145,000 | 108 | 48,000 | 133,273 / 93, 133,273 / 93, 46,236 kB | 1,185,481 / 178, 1,185,481 / 178 |
 | `roof-seat` | 95,000 | 82 | 100,000 | 84 | 48,000 | 87,429 / 69, 97,595 / 71, 46,236 kB | 1,161,010 / 89, 1,161,010 / 89 |
 | `bloom` | 110,000 | 96 | 110,000 | 96 | 55,500 | 98,447 / 92, 98,447 / 92, 53,664 kB | 1,175,793 / 249, 1,175,793 / 249 |
-| `bloom-seat` | 90,000 | 72 | 95,000 | 74 | 55,500 | 82,397 / 70, 87,181 / 72, 53,664 kB | 1,159,647 / 77, 1,159,647 / 77 |
+| `bloom-seat` | 97,000 | 72 | 102,000 | 74 | 55,500 | 91,041 / 67, 95,857 / 69, 53,664 kB (24 December) | 1,159,647 / 77, 1,159,647 / 77 |
 | `night` | 142,000 | 101 | 142,000 | 101 | 50,000 | 135,244 / 96, 135,244 / 96, 48,180 kB | 1,181,893 / 111, 1,181,893 / 111 |
 | `night-seat` | 132,000 | 88 | 139,000 | 90 | 50,000 | 125,924 / 84, 132,502 / 86, 48,180 kB | 1,170,441 / 57, 1,170,441 / 57 |
 

@@ -15,7 +15,7 @@ Every change must keep this flow at most one tap per step.
 7. **Feedback within 100ms.** Every tap shows a pressed state; async actions show "…中".
 8. **Respect focus.** During a session the screen is one block with the time over the room; every button goes after 4 s. Nothing pops up except a pause and the end of the timer: other messages wait or are only read aloud (`Toast.MUTE`), dots stay away. What wakes the screen never presses anything.
 9. **Safe by design for minors.** Strangers exchange only stamps; written words reach only friends and members of the same invitation-code group, and the panel names who will read them (nobody else gets them); a stranger's nickname is not shown beside a stamp; friend requests need approval; block always reachable from a profile.
-10. **Honest.** Sample people always carry the word 見本 and are never added to the number of real people; payments say 準備中.
+10. **Honest.** Sample people always carry the word 見本, are pale, three at most, gone where three real students sit, and never part of a number. Where few people are, one true line stands instead (今日ここで◯人が勉強しました, from three up); payments say 準備中.
 
 ## Copy
 - Plain, warm, short. Verbs for buttons; the toast repeats the verb in past tense (申請する → 申請しました).

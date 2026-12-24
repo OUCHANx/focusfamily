@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-OngEJEKSnrSpfL5Bz4xvwsD1mNkWnCVqXE4kSDFUG9s=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-EjIIWRV2UyOPc+T6Pu+7+E4bNjkPTOoovO/7cQKPNNQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-OngEJEKSnrSpfL5Bz4xvwsD1mNkWnCVqXE4kSDFUG9s=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-u+manM0EFdq3imtKBvgOPFUSgR1e28LWdk2foMolMG8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -4948,7 +4948,7 @@ input:disabled,select:disabled,textarea:disabled{
 .stage .chip:first-child,.stage #placeChip{
 	background:#fff3dc
 }
-/* the place chip: name above, who is here below. Real and sample people are always both named, at every width */
+/* the place chip: name above, below it the real people who are here */
 .stage #placeChip{
 	display:flex;
 	align-items:center;
@@ -5196,6 +5196,13 @@ input:disabled,select:disabled,textarea:disabled{
 	.shop-top .close{
 		margin-inline-start:auto
 	}
+}
+/* the name of a sample person is as pale as the person */
+.stage .tag.smpl{
+	background:var(--chip);
+	border-color:var(--line);
+	box-shadow:none;
+	color:var(--soft)
 }
 /* the mark of a sample person */
 .smp{
@@ -6938,10 +6945,76 @@ body:has(.over>.sheetp:not([hidden]):not(.docked)) .sessbar,.stage:has(:is(#plac
 #b-cont small span{
 	display:inline-block
 }
+/* the shared start: one line above this row, or beside it where there is room */
+.stage .sessbar{
+	flex-wrap:wrap;
+	justify-content:center;
+	align-items:stretch
+}
+.shline{
+	order:-1;
+	display:flex;
+	align-items:center;
+	justify-content:center;
+	gap:var(--space-2);
+	max-width:100%
+}
+.shline small{
+	display:block;
+	font-size:var(--fs-1);
+	font-weight:700;
+	color:var(--soft)
+}
+.shline b{
+	font-weight:900
+}
+.shline time{
+	display:inline-block;
+	min-width:2.9em;
+	font-variant-numeric:tabular-nums;
+	text-align:start
+}
+.shline .sho.btn{
+	min-height:var(--hit);
+	padding-block:var(--space-1);
+	font-size:var(--fs-3);
+	line-height:var(--lh-tight);
+	white-space:normal;
+	word-break:keep-all
+}
+.shline u{
+	color:var(--wax);
+	text-underline-offset:3px
+}
+/* waiting: a state, not a button, so it is a pill of paper with a dot; the way out stands in it */
+.shline:has(.shw){
+	padding:var(--space-1) var(--space-1) var(--space-1) var(--space-4);
+	border:2px solid var(--edge);
+	border-radius:var(--r-l);
+	background:var(--panel);
+	box-shadow:var(--sh-1);
+	color:var(--ink)
+}
+.shline .shw{
+	margin:0;
+	font-size:var(--fs-3);
+	line-height:var(--lh-tight)
+}
+.shline .shw:last-child{
+	padding:var(--space-2) var(--space-4) var(--space-2) 0
+}
+.stage .sessbar .shline .shw+.btn{
+	min-height:var(--hit);
+	padding-inline:var(--space-3);
+	font-size:var(--fs-2)
+}
 /* the small map of the town stands above this row where both do not fit side by side */
 @media (max-width:600px){
-	.stage:has(#b-cont:not([hidden])) .mini{
+	.stage:has(:is(#b-cont,#shLine):not([hidden])) .mini{
 		bottom:calc(var(--bar-gap) + var(--hit-l) + var(--space-3))!important
+	}
+	.stage:has(#shLine:not([hidden])~#b-cont:not([hidden])) .mini{
+		bottom:calc(var(--bar-gap) + 2*var(--hit-l) + var(--space-4))!important
 	}
 }
 /* the one button for the views of a room: picture and name of the view of now */
@@ -8781,7 +8854,7 @@ body.dim :is(.stage>:not(canvas),.over,#toast,#hint){
      <div id="plList"></div>
      <p class="note" id="demoNote" data-i="demoNote"></p>
     </div>
-    <div class="sessbar" id="sessBar" hidden><button type="button" class="btn" id="b-sess"></button><button type="button" class="btn" id="b-cont" hidden></button></div>
+    <div class="sessbar" id="sessBar" hidden><div class="shline" id="shLine" hidden></div><button type="button" class="btn" id="b-sess"></button><button type="button" class="btn" id="b-cont" hidden></button></div>
     <div class="tagtip" id="tagTip" hidden aria-hidden="true"></div><canvas class="mini" id="mini" width="300" height="300" hidden></canvas>
    </div>
    <div class="legend"><span><i style="background:var(--lamp)"></i><span data-i="lgFocus">集中中</span></span><span><i style="background:var(--green)"></i><span data-i="lgBreak">休憩中</span></span><span><i style="background:var(--purple)"></i><span data-i="lgSolo">ひとり札（両隣は空席のまま）</span></span><span><i style="background:#6fae7a;border-radius:2px"></i><span data-i="lgFree">座れる席</span></span></div>
@@ -8905,7 +8978,11 @@ body.dim :is(.stage>:not(canvas),.over,#toast,#hint){
    <div class="row setrow" id="darkRow"><label for="dark" data-i="darkL">もっと暗く（電池を節約）</label><input type="checkbox" class="sw" id="dark" aria-describedby="darkN"></div><p class="note" id="darkN" data-i="darkN">部屋の絵を消して、まっ黒な画面に時計だけを出します。</p>
    <div id="awakeBox"><div class="row setrow"><label for="awake" data-i="awakeL">集中中は画面をつけたままにする</label><input type="checkbox" class="sw" id="awake"></div><p class="note" data-i="awakeN">電池がへるのが気になるときは、「もっと暗く」もオンにしてください。</p></div>
    <div class="row setrow"><label for="endSnd" data-i="endSndL">おわりの音</label><input type="checkbox" class="sw" id="endSnd"></div>
-   <div class="row setrow"><label for="endNtf" data-i="endNtfL">おわりを通知でしらせる</label><input type="checkbox" class="sw" id="endNtf"></div><p class="note" id="ntfNote" role="status" hidden></p>
+   <h3 class="mix-h" data-i="ntfH">通知</h3><p class="note" data-i="ntfP">オンにしたものだけ、しらせます。アプリを開いているあいだ（ほかの画面を見ているときも）だけ届きます。</p>
+   <div class="row setrow"><label for="endNtf" data-i="endNtfL">集中と休憩のおわり</label><input type="checkbox" class="sw" id="endNtf" data-ntf></div>
+   <div class="row setrow"><label for="plNtf" data-i="plNtfL">友だち・グループとの約束の5分前</label><input type="checkbox" class="sw" id="plNtf" data-ntf></div>
+   <div class="row setrow"><label for="shNtf" data-i="shNtfL">一斉スタートの5分前</label><input type="checkbox" class="sw" id="shNtf" data-ntf></div>
+   <div class="row setrow"><label for="ntfQuiet" data-i="ntfQuietL">夜10時から朝7時までは出さない</label><input type="checkbox" class="sw" id="ntfQuiet"></div><p class="note" id="ntfNote" role="status" hidden></p>
    <div class="row" style="margin-top:12px"><label for="chatOn" data-i="chSetting">部屋のチャットを使う（スタンプと、友だちへのひとこと）</label><input type="checkbox" class="sw" id="chatOn"></div>
    <div class="row" style="margin-top:12px"><span data-i="pwaLabel">ホーム画面に追加（アプリのように開ける）</span><button type="button" class="btn" id="pwaBtn" data-i="pwaBtn">追加する</button></div><p class="note" id="pwaNote" hidden></p>
    <h3 class="mix-h" data-i="mixH">環境音ミキサー</h3><div class="mix" id="mix"></div>
@@ -9172,8 +9249,9 @@ const I18N = {
 		m_examEnd: "本番モードがすべておわりました。おつかれさまでした。",
 		m_examStop: "本番モードをやめました。",
 		demoNoteOn:
-			"「見本」と書いてある人は、人が少ない時間でも、いっしょに勉強している気分になれるように置いています。ほかの人は、いま本当にいる人です。",
-		demoNote: "「見本」と書いてある人は、いっしょに勉強している気分になれるように置いています。",
+			"「見本」と書いてあるうすい色の人は、部屋がさみしく見えないように置いています。1つの部屋に3人までで、人数には入れていません。ほかの人は、いま本当にいる人です。",
+		demoNote:
+			"ほかの人と人数は、つながると出ます。「見本」と書いてあるうすい色の人は、部屋がさみしく見えないように置いています。",
 		today: "今日",
 		total: "これまでの合計",
 		week: "この7日間",
@@ -9357,7 +9435,6 @@ const I18N = {
 		mapCitySub: "町を歩く",
 		townSub: "{r}人が{n}か所で勉強中",
 		townNow: "いまの町",
-		occSample: "（ほかに見本の人が{s}人）",
 		mapTrain: "夜行列車ほしぞら号",
 		mapTrainSub: "24席・星空の車窓",
 		mapCafe: "カフェ・よあけ",
@@ -9493,7 +9570,7 @@ const I18N = {
 		pfAdd: "友だち申請",
 		pfGift: "あかりを贈る ✨5",
 		pfSampleWhy:
-			"「見本」の人です。人が少ない時間でも、いっしょに勉強している気分になれるように置いています。",
+			"「見本」の人です。ほんとうの人ではありません。部屋がさみしく見えないように、3人まで置いています。人数には入れていません。",
 		gift_got: "{n} さんからあかりが届きました ✨+5",
 		gift_sent: "あかりを贈りました",
 		gift_limit: "この人には今日もう贈りました",
@@ -10772,7 +10849,7 @@ const STORE_PRE = "focusfamily.v1.",
 	STORE_BIG = new Set(["prefs", "sessions", "mycity", "days"]),
 	/* can be made again or belongs to this moment on this device: never in a backup */
 	STORE_TEMP = new Set(
-		"evq fbq outbox blockq chatsrv slow3d tab gen undo test invite ginvite inviter inapp errn err0 news".split(
+		"evq fbq outbox blockq chatsrv slow3d tab gen undo test invite ginvite inviter inapp errn err0 news ntfd".split(
 			" "
 		)
 	);
@@ -12076,10 +12153,15 @@ const saveS = () => {
 	}
 	if (S.phase !== "idle" && !askHold) S.hb = now();
 	store.set("timer", S);
-	if (!run) Tabs.release();
+	if (!run && !S.due) Tabs.release();
 };
 const focusMs = () => S.acc + (S.phase === "focus" ? now() - S.seg : 0);
-const target = () => (S.mode === "c" ? Math.max(5, Math.min(180, +S.custom || 25)) : S.mode);
+/* S.len: the length of a shared session in ms (いっせいスタート), whatever the student's own timer is set to */
+const target = () =>
+		S.len ? Math.ceil(S.len / 60e3) : S.mode === "c" ? Math.max(5, Math.min(180, +S.custom || 25)) : S.mode,
+	goalMs = () => S.len || target() * 60e3,
+	/* does the session have an end of its own, or is it 測るだけ? */
+	timed = () => !!(S.len || S.mode);
 const pausesLeft = () => Math.floor(focusMs() / PAUSE_EVERY) + 1 - S.pauses;
 const fmt = ms => {
 	ms = Math.max(0, ms);
@@ -12198,7 +12280,7 @@ const Slot = {
 /* one message at a time: a new one replaces the old. While a session runs, only messages about it and answers to the student's own tap appear; the others wait until it is over */
 const Toast = {
 	ABOUT: new Set(
-		"m_start m_again m_pause m_pauseOver m_pauseOver0 m_break m_done m_short m_breakEnd m_back m_recover m_awayGo m_exam m_examEnd m_examStop m_moveExam m_homeBusy m_strictEnd m_strictEnd0 examNext coachDone hm_stoodRec hm_stood0 m_seatMoved m_seatMovedOn m_seatGoneOn m_soloNo m_roomMoved m_elsewhere2 m_clock".split(
+		"m_start m_again m_pause m_pauseOver m_pauseOver0 m_break m_done m_short m_breakEnd m_back m_recover m_awayGo m_exam m_examEnd m_examStop m_moveExam m_homeBusy m_strictEnd m_strictEnd0 examNext coachDone hm_stoodRec hm_stood0 m_seatMoved m_seatMovedOn m_seatGoneOn m_soloNo m_roomMoved m_elsewhere2 m_clock shGo shGoN shLate shLateN".split(
 			" "
 		)
 	),
@@ -12326,7 +12408,8 @@ document.addEventListener(
 	true
 );
 const curSubj = () => subjOf($("subj").value) || P.subjects[0] || {id: "", name: "", cat: "other"};
-function start(mk, mv) {
+/* sh: a shared session, {len, seg: when it began on this device, due: when it began on the server's clock} */
+function start(mk, mv, sh) {
 	if (S.phase !== "idle" || askHold) return;
 	if (!(P.mine && P.homeSit) && (!inRoom() || (P.seat < 0 && !autoSeat()))) return;
 	if (!Tabs.take()) return;
@@ -12346,18 +12429,19 @@ function start(mk, mv) {
 		subjName: sj.name,
 		cat: sj.cat,
 		memo: $("memo").value.trim().slice(0, 40),
-		start: now(),
+		start: sh?.seg ?? now(),
 		acc: 0,
-		seg: now(),
+		seg: sh?.seg ?? now(),
 		pauses: 0,
 		pausedMs: 0,
-		leaves: 0
+		leaves: 0,
+		...(sh ? {len: sh.len, shared: sh.due} : {})
 	};
 	saveS();
 	msg(mk || "m_start", mv);
 	changed();
 	Map3D.glowUp?.(P.seat);
-	track("start", {mode: String(S.mode), min: S.mode ? target() : 0, cat: S.cat});
+	track("start", {mode: sh ? "shared" : String(S.mode), min: timed() ? target() : 0, cat: S.cat});
 }
 function pause() {
 	if (S.phase !== "focus" || pausesLeft() < 1 || askHold || !Tabs.mine()) return;
@@ -12399,7 +12483,7 @@ for (const ev of ["click", "keydown"])
 	addEventListener(
 		ev,
 		() => {
-			if (S.phase !== "idle") Music.unlock();
+			if (S.phase !== "idle" || S.due) Music.unlock();
 		},
 		{passive: true}
 	);
@@ -12416,11 +12500,19 @@ function pauseOver() {
 /* the end of a focus session or of a break: a soft chime (setting おわりの音), a short vibration, the dim screen wakes, and a notification for students who asked for one (only while they look at another screen) */
 Object.assign(I18N.ja, {
 	endSndL: "おわりの音",
-	endNtfL: "おわりを通知でしらせる",
+	ntfH: "通知",
+	ntfP: "オンにしたものだけ、しらせます。アプリを開いているあいだ（ほかの画面を見ているときも）だけ届きます。",
+	endNtfL: "集中と休憩のおわり",
+	plNtfL: "友だち・グループとの約束の5分前",
+	shNtfL: "一斉スタートの5分前",
+	ntfQuietL: "夜10時から朝7時までは出さない",
 	ntfNo: "このブラウザでは通知が使えません。",
 	ntfDenied: "通知がゆるされていません。ブラウザの設定で通知をゆるすと使えます。",
 	ntfOn:
-		"ほかの画面を見ているときに、おわりを通知します。スマホの画面を消しているあいだは、おくれることがあります。",
+		"通知をオンにしました。スマホの画面を消しているあいだは、おくれたり、届かなかったりすることがあります。",
+	ntfPlan: "あと{n}分で、約束の時間です（{m}・{l}分）。",
+	ntfShare: "あと{n}分で、一斉スタートです。",
+	ntfShareIn: "あと{n}分で、一斉スタートです。席はとってあります。",
 	ntfFocus: "{m}分の集中がおわりました。おつかれさまです。",
 	ntfBreak: "休憩がおわりました。もう1回やりますか？"
 });
@@ -12428,9 +12520,12 @@ Object.assign(I18N.ja, {
 const late = () => DAY.nightAt(new Date(now()).getHours());
 const Ntf = {
 	ok: () => "Notification" in window && Notification.permission === "granted",
-	send(body) {
-		if (!P.endNtf || !this.ok()) return;
-		const o = {body, tag: "ff-end", icon: "assets/icon-192.png", lang: "ja"};
+	/* from 22:00 to 07:00 there is none, unless the student wants it otherwise */
+	hush: () => P.ntfQuiet !== false && (h => h >= 22 || h < 7)(new Date(now()).getHours()),
+	/* k: the switch in the settings this kind belongs to. A new one of a kind takes the place of the old one */
+	send(body, k = "endNtf") {
+		if (!P[k] || !this.ok() || this.hush()) return;
+		const o = {body, tag: "ff-" + k, icon: "assets/icon-192.png", lang: "ja"};
 		try {
 			new Notification(t("appName"), o);
 		} catch (e) {
@@ -12443,6 +12538,59 @@ const Ntf = {
 		}
 	}
 };
+/* 5 minutes before: the plans the student has made or joined, and the shared start. Both only when switched on, only on this device, and never about days, streaks or coming back */
+const Remind = {
+	AHEAD: 5 * 60e3,
+	plans: [],
+	at: -1e9,
+	/* when this page was last looked at: a tab that lies forgotten does not call for every half hour of the day */
+	seen: 0,
+	/* the words of a plan stay out of it: a notification can be read by whoever sees the screen */
+	async read() {
+		if (!P.plNtf || !Presence.online || document.hidden || performance.now() - this.at < 600e3) return;
+		this.at = performance.now();
+		try {
+			const soon = Date.now() + 40 * 60e3,
+				l = (await Presence.call("list_plans")) || [];
+			for (const g of (await Presence.call("my_groups")) || [])
+				if (g.next_at && Date.parse(g.next_at) < soon)
+					l.push(...((await Presence.call("group_detail", {p_id: g.id}))?.plans || []));
+			this.plans = l
+				.filter(x => x.mine || x.joined)
+				.map(x => ({at: Date.parse(x.starts_at), map: x.map_id, min: x.minutes}));
+		} catch (e) {}
+	},
+	/* a moment is said once, also after the page was loaded again or in a second tab */
+	once(k) {
+		const o = store.get("ntfd", {});
+		if (o[k]) return false;
+		for (const x in o) if (Date.now() - o[x] > 864e5) delete o[x];
+		o[k] = Date.now();
+		store.set("ntfd", o);
+		return true;
+	},
+	step() {
+		const T = now();
+		if (!document.hidden) this.seen = T;
+		if (P.plNtf) {
+			this.read();
+			for (const x of this.plans) {
+				const rest = x.at - (T + (Presence.offset || 0));
+				if (rest <= 0 || rest > this.AHEAD || !this.once("p" + x.at)) continue;
+				const v = {n: Math.ceil(rest / 60e3), m: t(MAPS[x.map]?.name || "mapCity"), l: x.min};
+				document.hidden ? Ntf.send(t("ntfPlan", v), "plNtf") : msg("ntfPlan", v);
+			}
+		}
+		if (!P.shNtf || !document.hidden || S.phase !== "idle" || !Presence.timed || late()) return;
+		if (!S.due && T - this.seen > 2 * 3600e3) return;
+		const due = S.due || Shared.next(),
+			rest = due - Shared.time();
+		if (rest > 60e3 && rest <= this.AHEAD && this.once("s" + due))
+			Ntf.send(t(S.due ? "ntfShareIn" : "ntfShare", {n: Math.ceil(rest / 60e3)}), "shNtf");
+	}
+};
+setInterval(() => (P.plNtf || P.shNtf) && Remind.step(), 20e3);
+document.addEventListener("visibilitychange", () => (Remind.seen = now()));
 function endSignal(kind, m, body) {
 	if (NOW != null) return;
 	wake();
@@ -12462,7 +12610,7 @@ function finish(complete, o = {}) {
 		S.phase = "focus";
 		S.seg = at;
 	}
-	const cap = (S.mode ? target() : MAX_WATCH) * 60e3,
+	const cap = timed() ? goalMs() : MAX_WATCH * 60e3,
 		m = Math.floor(Math.min(S.acc + Math.max(0, at - S.seg), cap) / 60e3);
 	const card = m >= 1 && !S.strictFail,
 		/* the moment the counted time ended: a timer that ran out behind a dark screen is finished later */
@@ -12491,7 +12639,7 @@ function finish(complete, o = {}) {
 				subjName: S.subjName,
 				cat: S.cat,
 				memo: S.memo,
-				mode: S.mode,
+				mode: S.len ? 25 : S.mode,
 				pauses: S.pauses,
 				pausedMin: Math.round(S.pausedMs / 60e3),
 				leaves: S.leaves,
@@ -12501,16 +12649,27 @@ function finish(complete, o = {}) {
 			})
 		);
 	}
+	const sh = complete && S.shared ? Shared.end(at) : null;
 	let care = "";
 	if (card) {
 		const day = Day.card(dayKey(S.start), m);
 		care = day.care;
-		setTimeout(() => showReward(m, gain, sn, o.note, {...day, at: rec.start}), 300);
+		setTimeout(() => showReward(m, gain, sn, o.note || sh?.note, {...day, at: rec.start}), 300);
 	}
 	if (complete) {
-		const b = DAY.breakOf(target(), care);
-		S = {phase: "break", mode: S.mode, custom: S.custom, subj: S.subj, memo: S.memo, breakEnd: at + b * 60e3};
-		msg("m_break", {m, n: b});
+		const b = DAY.breakOf(target(), care),
+			/* after a shared session the break lasts until the next shared start, unless a longer one is due */
+			ms = sh && !care && sh.rest ? sh.rest : b * 60e3;
+		S = {
+			phase: "break",
+			mode: S.mode,
+			custom: S.custom,
+			subj: S.subj,
+			memo: S.memo,
+			breakEnd: at + ms,
+			...(sh ? {tog: {at, n: sh.n, id: Chat.last}} : {})
+		};
+		msg("m_break", {m, n: Math.max(1, Math.round(ms / 60e3))});
 	} else {
 		S = {phase: "idle", mode: S.mode, custom: S.custom, subj: S.subj, memo: S.memo};
 		const say = o.say ? o.say(m) : [m >= 1 ? "m_done" : "m_short", {m}];
@@ -12519,6 +12678,7 @@ function finish(complete, o = {}) {
 	setupOpen = false;
 	saveS();
 	if (m >= 1) Map3D.celebrate?.(P.seat);
+	if (sh?.seats.length) Map3D.cheer?.(sh.seats);
 	changed();
 	if (curView === "log") renderLog();
 	track("finish", {min: m, complete: !!complete});
@@ -12825,13 +12985,14 @@ function stopExam() {
 function check() {
 	if (askHold || Clock.hold()) return;
 	if (RUN(S.phase) && !Tabs.mine()) return;
+	if (S.due) Shared.check();
 	if (S.phase === "focus" && P.strict && S.hiddenAt && now() - S.hiddenAt > 15e3) {
 		if (!document.hidden) strictEnd();
 		return;
 	} /* strict mode: nothing counts after leaving; said once when the student is back */
 	if (S.phase === "paused" && now() - S.pauseAt >= PAUSE_MAX) pauseOver();
-	if (S.phase === "focus" && S.mode && focusMs() >= target() * 60e3) finish(true);
-	if (S.phase === "focus" && !S.mode && focusMs() >= MAX_WATCH * 60e3) finish(false, {sig: 1});
+	if (S.phase === "focus" && timed() && focusMs() >= goalMs()) finish(true);
+	if (S.phase === "focus" && !timed() && focusMs() >= MAX_WATCH * 60e3) finish(false, {sig: 1});
 	if (S.phase === "break" && now() >= S.breakEnd) {
 		const old = now() - S.breakEnd > 60 * 60e3;
 		S = {phase: "idle", mode: S.mode, custom: S.custom, subj: S.subj, memo: S.memo};
@@ -12870,6 +13031,240 @@ function check() {
 			Map3D.update?.();
 		}
 	}
+}
+/* ================= いっせいスタート =================
+   At :00 and :30 of the server's clock everybody who waits starts 25 minutes together; the break after them ends with the next start. A few people who begin at the same
+   moment feel like company. Waiting is a mark on an idle timer: S.due, the moment of the start on the server's clock (S.off: its difference to this device, for a page that opens
+   again before the server has answered). check() works out what follows from the clock, so a locked phone misses nothing: whoever comes back late joins with the time that is left.
+   はじめる stays the first button all the time and ends the waiting. Only with schema12.sql: its answers carry the time and its seats know "wait".
+   The line above the bar asks the server nothing: who waits here comes with the news of the room, in the town with the head counts */
+Object.assign(I18N.ja, {
+	shNext: "つぎの一斉スタートまで",
+	shTo: "一斉スタートまで",
+	shWaits: "{n}人が待っています",
+	sh25: "みんなで25分",
+	shHere: "ここで待つ",
+	shAt: "{m}で待つ",
+	shIn: "{t}の一斉スタートを、{x}",
+	shSub: "時間になると、25分の集中がはじまります",
+	shSubS: "時間になると、はじまります",
+	shQuit: "待つのをやめる",
+	shNow: "いますぐはじめる",
+	shNowS: "いますぐ",
+	shTag: "スタート待ち",
+	phShared: "いっしょに集中中",
+	shGo: "一斉スタートの時間です。25分の集中をはじめました。",
+	shGoN: "{n}人で一斉スタート！25分の集中をはじめました。",
+	shLate: "一斉スタートは、もうはじまっています。のこり{m}分を記録します。",
+	shLateN: "{n}人がもうはじめています。のこり{m}分を記録します。",
+	shMissed: "一斉スタートの集中は、もうおわりました。記録はありません。つぎは{t}です。",
+	shNote: "この部屋の{n}人で、さいごまでやりました。",
+	shDone: "{n}人でやりきりました",
+	shCheer: "おつかれさまを送る",
+	shSent: "おつかれさまを送りました",
+	shGot: "「おつかれさま」が{n}つとどきました"
+});
+const Shared = {
+	EVERY: 30 * 60e3,
+	LEN: 25 * 60e3,
+	/* a start up to 90 s ago is still the start: browsers look after a page in the background only once a minute */
+	GRACE: 90e3,
+	/* the time of the server */
+	time: () => now() + (Presence.timed ? Presence.offset : S.off || 0),
+	left() {
+		return S.due ? S.due - this.time() : 0;
+	},
+	next() {
+		return (Math.floor(this.time() / this.EVERY) + 1) * this.EVERY;
+	},
+	/* 8:30 */
+	at: due => {
+		const d = new Date(due);
+		return d.getHours() + ":" + String(d.getMinutes()).padStart(2, "0");
+	},
+	can: () => Presence.online && Presence.timed && !Presence.old,
+	/* offered before a session and in a break. Not on the first day before anything was finished, and not at night, when nothing asks for one more session */
+	offered() {
+		return (
+			this.can() &&
+			!S.due &&
+			(S.phase === "idle" || S.phase === "break") &&
+			!P.mine &&
+			!switching &&
+			!setupOpen &&
+			!askHold &&
+			!!sessions.length &&
+			!late() &&
+			!Coach.k &&
+			curView === "room"
+		);
+	},
+	/* the others of this room who wait for the same start */
+	waiting(due) {
+		const at = due - (Presence.offset || 0);
+		return [...Presence.peers.values()].filter(p => p.act === "wait" && Math.abs(p.until - at) < 90e3);
+	},
+	/* how many wait, me included. In the town a count of the whole town; one that may still hold people of the start before is not used */
+	n() {
+		const due = S.due || this.next();
+		if (!P.city) return this.waiting(due).length + (S.due ? 1 : 0);
+		const age = performance.now() - Presence.cntAt;
+		return age < 120e3 && this.time() - age > due - this.EVERY + 150e3 ? Presence.waits : 0;
+	},
+	/* those who began with me: they focus, and end when I do */
+	mates(end) {
+		return [...Presence.peers.values()].filter(
+			p => p.act === "focus" && !p.hidden && Math.abs(p.until - end) < 90e3
+		);
+	},
+	/* the place to wait in from the town: where people are, else the library, where everybody who comes alone meets */
+	ALONE: "grand",
+	async join() {
+		if (!this.offered()) return;
+		Music.unlock();
+		const due = this.next(),
+			from = P.city ? "town" : "room";
+		if (S.phase === "break") {
+			S = {phase: "idle", mode: S.mode, custom: S.custom, subj: S.subj, memo: S.memo};
+			saveS();
+		}
+		$("places").hidden = true;
+		if (!$("bcard").hidden) closeCard();
+		if (!(await takeSeat(P.city ? toPeople() || this.ALONE : P.map)) || S.phase !== "idle") return;
+		S.off = Presence.offset || 0;
+		S.due = due;
+		Tabs.name(Tabs.id);
+		saveS();
+		track("shared_wait", {from, sec: Math.round(this.left() / 1e3), n: this.n()});
+		/* the way to the seat took longer than was left */
+		if (this.left() <= 0) this.go(true);
+		changed();
+		loop();
+	},
+	drop() {
+		S = {phase: "idle", mode: S.mode, custom: S.custom, subj: S.subj, memo: S.memo};
+		saveS();
+		if (!switching) setTimeout(changed);
+	},
+	quit() {
+		if (!S.due) return;
+		track("shared_quit", {sec: Math.round(this.left() / 1e3)});
+		this.drop();
+		loop();
+	},
+	check() {
+		if (switching) return;
+		if (S.phase !== "idle") return void (S.due = 0);
+		const o = store.raw("tab");
+		/* standing up, another place, another screen or tab: the waiting is over */
+		if (P.seat < 0 || P.city || P.mine || Presence.away || (o && o !== Tabs.id)) return this.drop();
+		if (this.left() <= 0) this.go();
+	},
+	go(walked) {
+		const due = S.due,
+			past = -this.left(),
+			rest = due + this.LEN - this.time(),
+			n = this.waiting(due).length,
+			on = !walked && past < this.GRACE;
+		if (rest < 60e3) {
+			this.drop();
+			if (past < 3600e3) sayStay("shMissed", {t: this.at(this.next())});
+			return;
+		}
+		S.due = 0;
+		const m = Math.floor(rest / 60e3),
+			others = this.mates(due + this.LEN - (Presence.offset || 0)).length,
+			o = {len: on ? this.LEN : rest, seg: on ? now() - past : now(), due};
+		if (on) start(n ? "shGoN" : "shGo", {n: n + 1}, o);
+		else start(others ? "shLateN" : "shLate", {n: others, m}, o);
+		if (S.phase !== "focus") return;
+		/* it began behind a dark screen: the time away counts from here */
+		if (document.hidden) Away.hide();
+		track("shared_go", {late: Math.max(0, Math.round(past / 1e3)), n: n + 1});
+		startSignal(n);
+		window.setFold?.(true);
+		Map3D.setEye?.(true);
+	},
+	/* what the end of a shared session brings: {n: how many ended together, seats: theirs, note: the line on the card, rest: ms until the next start} */
+	end(at) {
+		const off = at - now(),
+			mates = this.mates(S.shared + this.LEN - (Presence.offset || 0)),
+			n = mates.length + 1,
+			next = Math.ceil((this.time() + off) / this.EVERY) * this.EVERY - (this.time() + off);
+		return {
+			n,
+			seats: mates.map(p => p.seat),
+			note: n > 1 ? t("shNote", {n}) : "",
+			rest: next >= 120e3 && next <= 600e3 ? next : 0
+		};
+	},
+	/* everybody has news in the same few seconds */
+	crowd: () => (S.shared && now() - S.seg < 3e3) || (S.tog && now() - S.tog.at < 3e3),
+	/* the first minutes of the break after a shared session: time for おつかれさま */
+	cheering: () => S.phase === "break" && S.tog?.n > 1 && now() - S.tog.at < 150e3 && !document.hidden,
+	cheer: async b => {
+		b.disabled = true;
+		if ((await Chat.send("stamp", "s2")) && S.tog) S.tog.sent = 1;
+		else msg("ch_error");
+		saveS();
+		Shared.draw();
+	},
+	/* the line above the bar: the offer, the waiting or the cheers. Drawn again only when something in it changes; the time has its own second hand (sec). true: it is there */
+	html: "",
+	draw() {
+		const el = $("shLine"),
+			seen = !setupOpen && curView === "room",
+			n = this.n();
+		let h = "";
+		if (S.due)
+			h = seen
+				? `<p class="shw"><b>${esc(t("shTo"))} <time></time></b><small>${esc(n > 1 ? t("shWaits", {n}) : t("shSubS"))}</small></p><button type="button" class="btn" data-sh="quit">${esc(t("shQuit"))}</button>`
+				: "";
+		else if (this.cheering() && seen && $("reward").hidden) {
+			const got = Chat.list.filter(r => !r.mine && r.id > S.tog.id && ["s2", "s10"].includes(r.body)).length;
+			h =
+				`<p class="shw" role="status"><b>${esc(t("shDone", {n: S.tog.n}))}</b>${got || S.tog.sent ? `<small>${esc(got ? t("shGot", {n: got}) : t("shSent"))}</small>` : ""}</p>` +
+				(S.tog.sent || !Chat.usable()
+					? ""
+					: `<button type="button" class="btn" data-sh="cheer">${esc(t("shCheer"))}</button>`);
+		} else if (this.offered()) {
+			const x = P.city ? t("shAt", {m: t(MAPS[liveRoom()?.map || this.ALONE].name)}) : t("shHere");
+			h = `<button type="button" class="btn sho" data-sh="join" aria-label="${esc(t("shIn", {t: this.at(this.next()), x}))}"><b>${esc(t("shNext"))} <time></time></b><small><span>${esc(n > 1 ? t("shWaits", {n}) : t("sh25"))}・</span><u>${esc(x)}</u></small></button>`;
+		}
+		if (h !== this.html) {
+			this.html = h;
+			el.innerHTML = h;
+		}
+		if (el.hidden !== !h) el.hidden = !h;
+		this.sec();
+		return !!h;
+	},
+	sec() {
+		const e = $("shLine").querySelector("time");
+		if (!e) return;
+		const x = fmt(S.due ? this.left() : this.next() - this.time()).replace(/^0/, "");
+		if (e.textContent !== x) e.textContent = x;
+	}
+};
+$("shLine").addEventListener("click", e => {
+	const b = e.target.closest("[data-sh]");
+	if (b) b.dataset.sh === "join" ? Shared.join() : b.dataset.sh === "quit" ? Shared.quit() : Shared.cheer(b);
+});
+/* only letters change here: nothing is drawn in 3D and nothing is asked */
+setInterval(() => {
+	/* while something runs or waits, loop() does this */
+	if (document.hidden || curView !== "room" || S.due || S.phase !== "idle") return;
+	const was = $("shLine").hidden;
+	if (Shared.draw() === was) timerVis();
+}, 1e3);
+/* a soft sign that the shared session has begun */
+function startSignal(n) {
+	if (NOW != null) return;
+	if (P.endSnd !== false) Music.chime("break");
+	try {
+		navigator.vibrate?.([120]);
+	} catch (e) {}
+	if (document.hidden) Ntf.send(n ? t("shGoN", {n: n + 1}) : t("shGo"), "shNtf");
 }
 /* today's list (kept on this device): unfinished items carry over to the next day, finished ones are cleared */
 function todoList() {
@@ -13003,7 +13398,12 @@ const Awake = (() => {
 		relAt = 0,
 		failAt = 0;
 	const can = "wakeLock" in navigator,
-		want = () => !document.hidden && !askHold && myPhase() === "focus" && (P.awake !== false || !!P.strict);
+		/* also for the last ten minutes before a shared start */
+		want = () =>
+			!document.hidden &&
+			!askHold &&
+			(myPhase() === "focus" || (!!S.due && Shared.left() < 600e3)) &&
+			(P.awake !== false || !!P.strict);
 	async function sync() {
 		if (!can) return;
 		if (!want()) {
@@ -13049,15 +13449,21 @@ function renderTimer() {
 		clock = fmt(S.bStart + b.min * 60e3 - now());
 		sub = nx ? t("subExam", {name: blkName(b), next: blkName(nx)}) : t("subExamLast", {name: blkName(b)});
 	} else {
-		label = t({idle: "phIdle", focus: "phFocus", paused: "phPaused", break: "phBreak"}[ph]);
-		if (ph === "idle") {
+		label = t(
+			{idle: "phIdle", focus: S.len ? "phShared" : "phFocus", paused: "phPaused", break: "phBreak"}[ph]
+		);
+		if (S.due) {
+			label = t("shTo");
+			clock = fmt(Shared.left());
+			sub = t("shSub");
+		} else if (ph === "idle") {
 			clock = S.mode ? fmt(target() * 60e3) : "00:00";
 			sub = S.mode ? t("subIdle") : t("subWatch");
 		} else if (ph === "break") {
 			clock = fmt(S.breakEnd - now());
 			sub = t("subBreak");
 		} else {
-			clock = S.mode ? fmt(target() * 60e3 - focusMs()) : fmt(focusMs());
+			clock = timed() ? fmt(goalMs() - focusMs()) : fmt(focusMs());
 			sub =
 				ph === "paused"
 					? t("subPaused", {t: fmt(PAUSE_MAX - (now() - S.pauseAt))})
@@ -13077,7 +13483,7 @@ function renderTimer() {
 	if (myPhase() !== "focus") Dim.off(); /* the dim screen never outlives the focus */
 	Awake.sync();
 
-	document.title = (ph === "idle" ? "" : clock + " · ") + t("appName");
+	document.title = (ph === "idle" && !S.due ? "" : clock + " · ") + t("appName");
 	Calm.draw(label, clock, sub);
 	timerVis();
 	renderTomoru();
@@ -13097,7 +13503,7 @@ function renderTimer() {
 		if (T) {
 			const o = ownOf("teiki"),
 				all = ownBlocks("teiki").reduce((a, b) => a + b.min, 0);
-			if (ph === "idle") {
+			if (ph === "idle" && !S.due) {
 				$("clock").textContent = fmt(all * 60e3);
 				$("sub").textContent = t("tkSub");
 			}
@@ -13108,7 +13514,7 @@ function renderTimer() {
 		}
 	}
 	$("b-setBack").hidden = ph !== "idle";
-	$("b-start").textContent = t(P.seat < 0 && !P.mine ? "startNeedSeat" : "start");
+	$("b-start").textContent = t(S.due ? "shNow" : P.seat < 0 && !P.mine ? "startNeedSeat" : "start");
 	$("b-other").hidden = !!P.mine || ph !== "idle";
 	const pl = ph === "focus" ? pausesLeft() : 0;
 	$("b-pause").textContent = pl > 0 ? t(Calm.on ? "nvPause" : "pause", {n: pl}) : t("pauseNone");
@@ -13127,19 +13533,21 @@ let tick = 0;
 /* ms until the running phase reaches its end by the wall clock */
 const edgeIn = () =>
 	S.phase === "focus"
-		? (S.mode ? target() : MAX_WATCH) * 60e3 - focusMs()
+		? (timed() ? goalMs() : MAX_WATCH * 60e3) - focusMs()
 		: S.phase === "paused"
 			? PAUSE_MAX - (now() - S.pauseAt)
 			: S.phase === "break"
 				? S.breakEnd - now()
 				: S.phase === "exam" && S.blocks[S.i]
 					? S.bStart + S.blocks[S.i].min * 60e3 - now()
-					: 60e3;
+					: S.due
+						? Shared.left()
+						: 60e3;
 /* visible: every second. Hidden: only at the next end (at most once a minute), so the end is handled and rung at its real time where the browser lets timers run; a frozen page handles it the moment it comes back. */
 const loop = () => {
 	clearTimeout(tick);
 	renderTimer();
-	if (S.phase !== "idle")
+	if (S.phase !== "idle" || S.due)
 		tick = setTimeout(
 			loop,
 			document.hidden ? Math.max(1000, Math.min(edgeIn() + 60, 60e3)) : 1000 - (now() % 1000) + 15
@@ -13223,11 +13631,33 @@ const lastRoom = () =>
 	[P.lastRoom, sessions.findLast?.(s => ROOMS.includes(s.map))?.map, P.map, "grand"].find(
 		id => ROOMS.includes(id) && MAPS[id] && isOpen(id)
 	);
+/* where company is: the open place, and the copy of its room, with the most real people and chairs left. null where nobody is, or nobody can know */
+function liveRoom() {
+	if (!Presence.online) return null;
+	const last = lastRoom(),
+		room = id =>
+			Object.entries(Presence.rc)
+				.filter(([k, n]) => k.startsWith(id + "-") && n < MAPS[id].cap * 0.9)
+				.sort((a, b) => b[1] - a[1])[0],
+		best = ROOMS.filter(isOpen)
+			.map(id => [id, ...(room(id) || ["", 0])])
+			.sort((a, b) => b[2] - a[2] || (b[0] === last) - (a[0] === last))[0];
+	return best?.[2] ? {map: best[0], n: +best[1].split("-")[1]} : null;
+}
+/* the student is on the way there; Presence asks for this copy of the room */
+const toPeople = () => (Presence.toward = liveRoom())?.map;
 /* a free seat in this place; false (with a message) when there is none */
 async function takeSeat(id) {
 	if (S.phase !== "idle" || switching) return false;
 	quickAfter = false;
-	if (P.map !== id || !inRoom()) await switchMap(id);
+	const t0 = Date.now();
+	if (P.map !== id || !inRoom()) {
+		await switchMap(id);
+		/* a chair beside the others can only be found once it is known where they sit */
+		if (Presence.cnt[id])
+			for (let i = 0; i < 30 && Presence.online && P.map === id && Presence.okAt < t0; i++)
+				await new Promise(r => setTimeout(r, 100));
+	}
 	if (P.map !== id || !inRoom()) return false;
 	return P.seat >= 0 || autoSeat();
 }
@@ -13387,8 +13817,8 @@ const Calm = {
 		const b = S.phase === "exam" ? S.blocks[S.i] : null,
 			done = b
 				? (now() - S.bStart) / (b.min * 60e3)
-				: S.mode && (S.phase === "focus" || S.phase === "paused")
-					? focusMs() / (target() * 60e3)
+				: timed() && (S.phase === "focus" || S.phase === "paused")
+					? focusMs() / goalMs()
 					: null;
 		$("fvBar").hidden = done == null;
 		if (done != null)
@@ -13397,9 +13827,14 @@ const Calm = {
 			myPhase() === "focus" && !P.city && !P.mine
 				? occ.filter(p => p && p.kind === "tab" && p.phase === "focus").length
 				: 0;
+		const here = n
+			? t("fvWho", {n: n + 1})
+			: myPhase() === "focus" && !P.mine
+				? whoDay(who(P.map), true)
+				: "";
 		for (const id of ["fvWho", "sleepWho"]) {
-			$(id).hidden = !n;
-			put(id, n ? t("fvWho", {n: n + 1}) : "");
+			$(id).hidden = !here;
+			put(id, here);
 		}
 		put("sleepPh", label);
 		put("sleepClock", clock);
@@ -13783,10 +14218,20 @@ const Presence = {
 	held: false /* this page has asked for a seat and not given it back: only such a seat is given back from here */,
 	rev: 0,
 	offset: null /* server clock minus the clock of this device */,
+	timed: false /* the server told its time (schema12.sql): what everybody starts together goes by it */,
 	away: false /* the same account is in use on another screen: wait for the student's tap */,
 	limited: 0,
+	toward: null /* {map, n}: the copy of a room the app has chosen because people are there */,
 	cnt: {},
 	rc: {},
+	day: "",
+	days: {},
+	cntTown: false /* read while the town was shown: numbers read in a room are read again there */,
+	waits: 0 /* how many wait for the next shared start, in the whole town */,
+	/* how many studied in each place today; yesterday's numbers are gone at four in the morning */
+	get today() {
+		return this.day === dayKey(now()) ? this.days : {};
+	},
 	nick: null /* the name the others see while a new one is being typed */,
 	name() {
 		return plain(this.nick ?? P.nick) || t("defName");
@@ -13924,6 +14369,7 @@ const Presence = {
 	every() {
 		if (!this.want() || this.away) return 60e3;
 		const still = performance.now() - this.touchAt;
+		if (Shared.cheering()) return 10e3;
 		if (Chat.open && Chat.usable() && still < 120e3)
 			return performance.now() - Chat.liveAt < 60e3 ? 6e3 : 10e3;
 		if (!$("sleep").hidden) return this.old ? 60e3 : 80e3;
@@ -13938,7 +14384,8 @@ const Presence = {
 			if (this.away && ["focus", "exam"].includes(S.phase) && this.asked.startsWith('["idle"'))
 				this.away = false;
 			this.asked = k;
-			this.push();
+			/* a shared session starts and ends for everybody in the same second: the news of it are spread over some seconds */
+			this.push(Shared.crowd() ? 300 + Math.random() * 6e3 : 300);
 		}
 		const p = performance.now();
 		if (this.busy) return;
@@ -14028,7 +14475,11 @@ const Presence = {
 			await Chat.sendBlocks();
 			again = await this.sync();
 			const p = performance.now();
-			if (P.city && p - this.cntAt > 55e3) await this.readCounts();
+			/* in a room only for the line about today */
+			if (
+				P.city ? p - this.cntAt > 55e3 || !this.cntTown : !this.old && this.want() && p - this.cntAt > 900e3
+			)
+				await this.readCounts();
 			this.lastAt = performance.now();
 			this.good();
 			if (first) {
@@ -14103,7 +14554,7 @@ const Presence = {
 				phase: "focus",
 				subject,
 				ago: s(focusMs()),
-				left: S.mode ? s(target() * 60e3 - focusMs()) : null
+				left: timed() ? s(goalMs() - focusMs()) : null
 			};
 		if (S.phase === "paused")
 			return {phase: "paused", subject, ago: s(T - S.pauseAt), left: s(PAUSE_MAX - (T - S.pauseAt))};
@@ -14115,6 +14566,7 @@ const Presence = {
 				ago: s(T - S.bStart),
 				left: s(S.blocks.slice(S.i).reduce((a, x) => a + x.min * 60e3, S.bStart - T))
 			};
+		if (S.due) return {phase: "wait", subject: "", ago: null, left: s(Shared.left())};
 		return {phase: "idle", subject: "", ago: null, left: null};
 	},
 	/* everything others can see: when it changes, the server is told at once */
@@ -14122,7 +14574,7 @@ const Presence = {
 		return JSON.stringify([
 			S.phase,
 			...(S.phase === "idle"
-				? []
+				? [S.due || 0]
 				: [S.i, S.seg, S.pauseAt, S.breakEnd, S.bStart, S.mode, S.custom, S.subjName, askHold]),
 			P.seat,
 			!!P.solo,
@@ -14163,7 +14615,8 @@ const Presence = {
 	async enter(map, same) {
 		const seat = P.seat,
 			solo = !!P.solo,
-			pick = (P.roomPick || {})[map] || null;
+			to = this.toward?.map === map ? this.toward.n : 0,
+			pick = to || (P.roomPick || {})[map] || null;
 		if (seat >= 0) this.held = true; /* also when the answer gets lost */
 		const a = await this.api("enter", {
 			map,
@@ -14174,6 +14627,7 @@ const Presence = {
 			name: this.name(),
 			color: P.color
 		});
+		this.toward = null;
 		if (a.res === "not_signed_in") {
 			this.signed = false;
 			throw new Error(a.res);
@@ -14202,7 +14656,7 @@ const Presence = {
 		this.seat0 = a.seat ?? -1;
 		if (seat >= 0) this.held = this.seat0 >= 0;
 		if (this.want() !== map || P.seat !== seat) return false; /* the student has walked on meanwhile */
-		if (a.note && pick) {
+		if (a.note && pick && !to) {
 			P.roomPick[map] = 0;
 			saveP();
 			msg(a.note === "full" ? "rmFull" : "rmAuto");
@@ -14286,7 +14740,11 @@ const Presence = {
 			const off = a.now - Date.now() + (performance.now() - from) / 2;
 			Clock.news(off);
 			this.offset = off;
-		} else this.offset = 0;
+			this.timed = true;
+		} else {
+			this.offset = 0;
+			this.timed = false;
+		}
 		if (!a.old) Friends.news(a);
 		if (this.want() !== map || satN !== this.satN)
 			return true; /* the student has sat down meanwhile: this answer is about the time before */
@@ -14414,7 +14872,7 @@ const Presence = {
 	},
 	/* how many people are there is not known: in other places as soon as the connection is gone, in the own room after 4 minutes */
 	blind(room) {
-		return this.cfg && this.lost && (!room || now() - this.lostAt > 240e3);
+		return this.lost && (!room || (this.cfg ? now() - this.lostAt > 240e3 : !this.peers.size));
 	},
 	/* between two calls people stand up by their own planned end (+2 min); without a connection those who sent no plan leave after a while */
 	expire() {
@@ -14501,6 +14959,10 @@ const Presence = {
 		this.cntAt = performance.now();
 		this.cnt = {...Object.fromEntries(ROOMS.map(r => [r, 0])), ...(a.maps || {})};
 		this.rc = a.rooms || {};
+		this.cntTown = P.city;
+		this.day = dayKey(now());
+		this.days = a.today || {};
+		this.waits = a.wait || 0;
 		changedFar();
 	},
 	/* records: kept locally first, sent when online (offline-safe outbox) */
@@ -14726,7 +15188,7 @@ const Clock = {
 		this.seen = true;
 		if (
 			jump &&
-			S.phase !== "idle" &&
+			(S.phase !== "idle" || S.due) &&
 			Presence.offset != null &&
 			!Presence.old &&
 			Presence.online &&
@@ -14757,38 +15219,22 @@ const Clock = {
 };
 const Ambient = {
 	people: [],
-	/* sample people only keep a room from feeling empty. They are never counted as people who study (who() keeps the two apart), each real person replaces two of them,
-	   and with 3 other students seated in the room there are none; they come back only when fewer than 2 are left, so a single person leaving does not refill the room */
+	/* 見本 people only keep a room from looking bare: three at most, one where one other student sits, none where three real students are, me included.
+	   They come back when fewer than two are left, so a single person leaving does not refill the room. They are pale, carry their sign and are in no number (who) */
+	MAX: 3,
 	FULL: 3,
 	calm: false,
-	yields() {
+	target() {
 		let n = 0;
 		for (const p of Presence.peers.values()) if (p.seat >= 0) n++;
-		return (this.calm = n >= this.FULL || (this.calm && n >= this.FULL - 1));
-	},
-	/* how many sample people a place shows that I am not in */
-	shown(id, real) {
-		return real >= this.FULL ? 0 : Math.max(0, this.estimate(id) - real * 2);
-	},
-	estimate(id) {
-		const h = new Date().getHours(),
-			n = Math.round(
-				(0.45 *
-					(id === "class" ? (h >= 15 && h < 19 ? 0.55 : 0.4) : id === "grand" ? 1 : 0.5) *
-					(h >= 19 ? 52 : h < 2 ? 38 : h < 7 ? 16 : h < 12 ? 30 : 42) *
-					MAPS[id].cap) /
-					100
-			);
-		return Math.max(Math.round(MAPS[id].cap * 0.12), n);
-	},
-	target() {
-		return this.yields() ? 0 : Math.max(0, this.estimate(P.map) - Presence.peers.size * 2);
+		const real = n + (P.seat >= 0 ? 1 : 0);
+		this.calm = real >= this.FULL || (this.calm && real >= this.FULL - 1);
+		return this.calm ? 0 : Math.max(0, this.MAX - 2 * n);
 	},
 	build() {
 		this.calm = false;
 		const day = dayKey(now());
-		this.people = [];
-		for (let i = 0; i < this.target(); i++) this.people.push(this.make(day + ":" + i));
+		this.people = Array.from({length: this.MAX}, (_, i) => this.make(day + ":" + i));
 	},
 	make(key) {
 		const r = hash(key);
@@ -14799,7 +15245,7 @@ const Ambient = {
 			phase: (r >>> 11) % 5 ? "focus" : "break",
 			since: now() - (((r >>> 14) % 45) + 1) * 60e3,
 			pref: (r >>> 20) % 100,
-			solo: (r >>> 27) % 9 === 0
+			solo: false
 		};
 	},
 	step() {
@@ -14813,15 +15259,6 @@ const Ambient = {
 				p.since = now();
 			}
 		}
-		if (Math.random() < 0.25 && this.people.length) {
-			this.people.splice(Math.floor(Math.random() * this.people.length), 1);
-			const p = this.make(now() + ":" + Math.random());
-			p.phase = "focus";
-			p.since = now();
-			this.people.push(p);
-		}
-		while (this.people.length > this.target() + 4) this.people.pop();
-		while (this.people.length < this.target() - 4) this.people.push(this.make(now() + ":" + Math.random()));
 	}
 };
 /* who sits where. A seat is never shared; a solo card keeps both neighbours empty */
@@ -14851,32 +15288,11 @@ function seating() {
 					)
 					.slice(0, 9)
 			: [];
-	let ni = 0;
-	if (Ambient.yields()) return;
-	for (const [k, p] of Ambient.people.entries()) {
-		if (k < 6 && near.length) {
-			while (ni < near.length && !fits(near[ni], false)) ni++;
-			if (ni < near.length) {
-				take(near[ni++], {...p, solo: false, name: L.names[p.ni], kind: "sample"});
-				continue;
-			}
-		}
-		let s = p.pref % SEATS.length,
-			n = 0;
-		while (n < 100 && !fits(s, p.solo)) {
-			s = (s + 37) % SEATS.length;
-			n++;
-		}
-		if (n < 100) take(s, {...p, name: L.names[p.ni], kind: "sample"});
-		else {
-			s = p.pref % SEATS.length;
-			n = 0;
-			while (n < 100 && !fits(s, false)) {
-				s = (s + 37) % SEATS.length;
-				n++;
-			}
-			if (n < 100) take(s, {...p, solo: false, name: L.names[p.ni], kind: "sample"});
-		}
+	for (const p of Ambient.people.slice(0, Ambient.target())) {
+		const all = [...SEATS.keys()],
+			from = p.pref % SEATS.length,
+			i = [...near, ...all.slice(from), ...all.slice(0, from)].find(i => fits(i, false));
+		if (i != null) take(i, {...p, name: L.names[p.ni], kind: "sample"});
 	}
 }
 /* a free seat for whoever does not choose one: at a long table, so that others who study are in view, and near the real people who are here (not elbow to elbow when there is a choice).
@@ -14900,8 +15316,12 @@ function freeSeat() {
 				real.filter(j => Math.hypot(SEATS[j].x - SEATS[i].x, SEATS[j].z - SEATS[i].z) < 4.5).length
 			) - (SEATS[i].nb.some(j => real.includes(j)) ? 0.5 : 0);
 	pool = pool.filter(i => table(i) >= big);
+	/* nobody within reach of any table: then the nearest one to somebody */
 	const top = Math.max(...pool.map(score)),
-		use = pool.filter(i => score(i) === top);
+		gap = i => Math.min(...real.map(j => Math.hypot(SEATS[j].x - SEATS[i].x, SEATS[j].z - SEATS[i].z))),
+		rate = pool.filter(i => score(i) === top),
+		min = real.length ? Math.min(...rate.map(gap)) : 0,
+		use = rate.filter(i => !real.length || gap(i) < min + 0.6);
 	return use[Math.floor(Math.random() * use.length)];
 }
 function autoSeat() {
@@ -15011,7 +15431,7 @@ const stopMin = () =>
 	S.phase === "exam"
 		? (b => (!b || b.brk ? 0 : Math.floor(Math.min(now() - S.bStart, b.min * 60e3) / 60e3)))(S.blocks[S.i])
 		: S.phase === "focus" || S.phase === "paused"
-			? Math.floor(Math.min(focusMs(), (S.mode ? target() : MAX_WATCH) * 60e3) / 60e3)
+			? Math.floor(Math.min(focusMs(), timed() ? goalMs() : MAX_WATCH * 60e3) / 60e3)
 			: -1;
 const stopNote = () => {
 	const m = stopMin();
@@ -15115,28 +15535,35 @@ function nextUnlock(tot = doneMin()) {
 const photo = (id, big = false) =>
 	`<span class="ph">${id === "my" ? "" : `<img src="${asset(`places/s/${id}.webp`)}"${big ? ` srcset="${asset(`places/s/${id}.webp`)} 480w, ${asset(`places/${id}.webp`)} 960w" sizes="(max-width:640px) 88vw, 320px"` : ""} width="480" height="300" alt="" loading="lazy" decoding="async" data-gone>`}<span class="em">${PLACE_EM[id] || "🏠"}</span>${isOpen(id) ? "" : `<span class="lk">${ic("lock")}</span>`}</span>`;
 let quickAfter = false;
-/* the people in a place, the real ones and the sample ones apart: {r, s}. Only r may ever be called people who are here */
+/* the real people in a place: r now, d today (for five minutes or more, since four in the morning), me: I am the only one here. Sample people are in no number.
+   off: nobody can know how many there are without the connection */
 const who = id => {
+	const d = Presence.today?.[id] || 0;
 	if (id === P.map && !P.city && !P.mine) {
-		const all = occ.filter(Boolean),
-			s = all.filter(p => p.kind === "sample").length;
-		return Presence.blind(true) ? {r: 0, s, off: true} : {r: all.length - s, s};
+		if (Presence.blind(true)) return {r: 0, d: 0, off: true};
+		const r = occ.filter(p => p && p.kind !== "sample").length;
+		return {r, d, me: r === 1 && P.seat >= 0};
 	}
-	const r = Presence.cnt?.[id] || 0;
-	return {r, s: Ambient.shown(id, r), off: Presence.blind()};
+	const off = Presence.blind();
+	return {r: off ? 0 : Presence.cnt?.[id] || 0, d: off ? 0 : d, off};
 };
+/* who studied in two places today would count twice in a sum: the fullest place is the number that is surely true */
 const whoTown = () =>
-	ROOMS.map(who).reduce((a, x) => ({r: a.r + x.r, s: a.s + x.s, off: a.off || x.off}), {
+	ROOMS.map(who).reduce((a, x) => ({r: a.r + x.r, d: Math.max(a.d, x.d), off: a.off || x.off, town: true}), {
 		r: 0,
-		s: 0,
-		off: false
+		d: 0,
+		off: false,
+		town: true
 	});
 Object.assign(I18N.ja, {
 	whoReal: "いま{r}人",
-	whoBoth: "いま{r}人・見本{s}人",
-	whoSample: "見本の人 {s}人",
 	whoNone: "いまはだれもいません",
-	whoOff: "人数は、つながると出ます"
+	whoDay: "今日{d}人が勉強",
+	whoDayTown: "今日は{d}人以上",
+	whoDayFull: "今日ここで{d}人が勉強しました",
+	whoDayTownFull: "今日は、町で{d}人以上が勉強しました",
+	whoOff: "人数はわかりません",
+	whoOffFull: "人数は、つながると出ます"
 });
 /* Japanese has no spaces to break at: each part stays whole and the line breaks between the parts */
 const phrases = (s, at = /(?<=、)/) =>
@@ -15146,9 +15573,19 @@ const phrases = (s, at = /(?<=、)/) =>
 		.join("");
 /* the mark every sample person carries, wherever a name is shown */
 const smpMark = () => `<span class="smp">${esc(t("sample"))}</span>`;
+/* 「今日ここで◯人が勉強しました」 is said from three people on, everywhere in the same words */
+const WHO_FROM = 3,
+	whoDay = (x, full) =>
+		x.d >= WHO_FROM ? t("whoDay" + (x.town ? "Town" : "") + (full ? "Full" : ""), {d: x.d}) : "";
+/* one short line. Where nobody else is, what is true of today says more than 「いま1人」 */
 const whoText = x =>
-	t(x.r ? (x.s ? "whoBoth" : "whoReal") : x.s ? "whoSample" : x.off ? "whoOff" : "whoNone", x);
-const whoLine = x => `<p class="live${x.r ? "" : " none"}">${x.r ? "● " : ""}${esc(whoText(x))}</p>`;
+	x.r && !x.me ? t("whoReal", x) : x.off ? t("whoOff") : whoDay(x) || t(x.r ? "whoReal" : "whoNone", x);
+/* the same for the name of a building: nothing where there is nothing to tell */
+const whoShort = x => (x.r || whoDay(x) ? whoText(x) : "");
+/* on a card there is room for both */
+const whoLine = x =>
+	`<p class="live${x.r ? "" : " none"}">${x.r ? "● " + esc(t("whoReal", x)) : esc(x.off ? t("whoOffFull") : whoDay(x, true) || t("whoNone"))}</p>` +
+	(x.r && whoDay(x, true) ? `<p class="live none">${esc(whoDay(x, true))}</p>` : "");
 /* tapping a building (or walking into it) asks first, and plays that building's music */
 function openCard(k) {
 	if (!k) return;
@@ -15218,7 +15655,7 @@ function renderPlaces() {
 		[...ROOMS, "my"]
 			.map(id => {
 				const op = isOpen(id);
-				return `<button type="button" class="${op ? "" : "lock"}" data-k="${id === "my" ? "my" : "m:" + id}">${photo(id)}<b>${id === "my" ? "" : crownOf(id)}${esc(t(id === "my" ? "mapMy" : MAPS[id].name)).replace("列車", "列車<wbr>")}</b><small>${id === "my" ? esc(t("mapMySub")) : op ? esc(whoText(who(id))) : "🔒 " + esc(nu?.id === id ? t("leftShort", {left: leftFor(id)}) : t("farOff"))}</small></button>`;
+				return `<button type="button" class="${op ? "" : "lock"}" data-k="${id === "my" ? "my" : "m:" + id}">${photo(id)}<b>${id === "my" ? "" : crownOf(id)}${esc(t(id === "my" ? "mapMy" : MAPS[id].name)).replace("列車", "列車<wbr>")}</b><small>${id === "my" ? esc(t("mapMySub")) : op ? esc(whoShort(who(id)) || t(MAPS[id].name + "Sub")) : "🔒 " + esc(nu?.id === id ? t("leftShort", {left: leftFor(id)}) : t("farOff"))}</small></button>`;
 			})
 			.join("") +
 		"</div>";
@@ -15764,7 +16201,7 @@ function timerVis() {
 		last = P.city && S.phase === "idle" ? Bar.last() : "";
 	$("b-sess").hidden = !((seated && S.phase === "idle" && !setupOpen) || rest || Calm.on);
 	$("b-cont").hidden = !last;
-	$("sessBar").hidden = $("b-sess").hidden && !last;
+	$("sessBar").hidden = !Shared.draw() && $("b-sess").hidden && !last;
 	if (last && $("b-cont").dataset.x !== last) {
 		$("b-cont").dataset.x = last;
 		$("b-cont").innerHTML = `<b>${esc(t("nvCont"))}</b><small>${phrases(last, /(?<=・)/)}</small>`;
@@ -15823,8 +16260,15 @@ function renderPanel() {
 			tot = whoTown();
 		$("occTitle").textContent = t("townNow");
 		$("occsub").textContent =
-			(tot.r ? t("townSub", {r: tot.r, n: all.filter(x => x.r).length}) : t("whoNone")) +
-			(tot.s ? t("occSample", {s: tot.s}) : "");
+			(tot.r
+				? t("townSub", {r: tot.r, n: all.filter(x => x.r).length})
+				: tot.off
+					? t("whoOffFull")
+					: whoDay(tot)
+						? ""
+						: t("whoNone")) +
+			(tot.r && whoDay(tot) ? "　" : "") +
+			whoDay(tot, true);
 		timerVis();
 		renderCountdown();
 		renderProf();
@@ -15850,7 +16294,7 @@ function renderPanel() {
 					? esc(t("mine")) + (P.solo ? ` <span class="solo">${esc(t("soloTag"))}</span>` : "")
 					: o.kind === "sample"
 						? `${esc(o.name)} ${smpMark()}`
-						: `${esc(o.name)}（${esc(o.kind === "tab" ? t("member") : t("sample"))}）・${esc(o.task || "")}・${esc(o.phase === "focus" ? (o.since ? t("focusFor", {m: Math.max(1, Math.floor((now() - o.since) / 60e3))}) : t("phFocus")) : o.phase === "break" ? t("onBreak") : t("idle"))}${o.solo ? ` <span class="solo">${esc(t("soloTag"))}</span>` : ""}`;
+						: `${esc(o.name)}（${esc(o.kind === "tab" ? t("member") : t("sample"))}）・${esc(o.task || "")}・${esc(o.phase === "focus" ? (o.since ? t("focusFor", {m: Math.max(1, Math.floor((now() - o.since) / 60e3))}) : t("phFocus")) : o.phase === "break" ? t("onBreak") : t(waits(o) ? "shTag" : "idle"))}${o.solo ? ` <span class="solo">${esc(t("soloTag"))}</span>` : ""}`;
 	}
 	$("b-sit").hidden = !!P.mine || myPhase() === "focus" || !(sel >= 0 && !o && !blocked.has(sel));
 	$("b-auto").hidden = !!P.mine || P.seat >= 0;
@@ -15863,17 +16307,19 @@ function renderPanel() {
 function renderLists() {
 	const used = occ.filter(p => p && p.kind !== "sample"),
 		f = used.filter(p => p.phase === "focus").length,
-		ns = who(P.map).s;
+		here = who(P.map),
+		day = whoDay(here, true);
 	if (P.mine) {
 		$("occTitle").textContent = t("mapMy");
 		$("occsub").textContent = "";
 		renderCountdown();
 		return;
 	}
-	$("occsub").textContent =
-		t("occNum", {n: used.length}) +
-		(MAP.sub ? t(MAP.sub, {f}) : t("occSubN", {c: MAP.cap, f})) +
-		(ns ? t("occSample", {s: ns}) : "");
+	$("occsub").textContent = here.off
+		? t("whoOffFull")
+		: t("occNum", {n: used.length}) +
+			(MAP.sub ? t(MAP.sub, {f}) : t("occSubN", {c: MAP.cap, f})) +
+			(day ? "　" + day : "");
 	$("occTitle").textContent = MAP.occ ? t(MAP.occ) : t("occNow", {m: t(MAP.name)});
 	$("zones").innerHTML = MAP.zones
 		.map(([z, k]) => {
@@ -17276,12 +17722,14 @@ const Friends = {
 				).data;
 			if (r === "ok") {
 				msg("pl_ok");
+				Remind.at = -1e9;
 				this.render();
 			} else $("plMsg").textContent = t("pl_" + (r || "invalid"));
 			return;
 		}
 		if (a === "pljoin" || a === "plleave") {
 			await this.rpc("join_plan", {p_id: +b.dataset.p, p_join: a === "pljoin"});
+			Remind.at = -1e9;
 			if (a === "pljoin") track("plan_join", {of: "friend"});
 			this.extras();
 			return;
@@ -17563,6 +18011,7 @@ const Groups = {
 		}
 		if (a === "gpjoin" || a === "gpleave") {
 			await this.rpc("join_group_plan", {p_id: +b.dataset.p, p_join: a === "gpjoin"});
+			Remind.at = -1e9;
 			if (a === "gpjoin") track("plan_join", {of: "group"});
 			await this.refresh();
 			return;
@@ -17913,7 +18362,7 @@ const HELP = [
 	[
 		"timer",
 		"はじめる",
-		"下のまん中の「はじめる」をおすと、いちばん最近の部屋の席に座ります。もう一度おすと、タイマーがはじまります。町で「つづきから」をおすと、前と同じ部屋・科目・時間ですぐにはじまります。"
+		"下のまん中の「はじめる」をおすと、人がいる部屋の席に座ります。だれもいないときは、いちばん最近の部屋です。もう一度おすと、タイマーがはじまります。町で「つづきから」をおすと、前と同じ部屋・科目・時間ですぐにはじまります。"
 	],
 	["sit", "席を立つ", "「かえる」をおすと出る画面のいちばん下か、自分の名札から立てます。"],
 	["overview", "部屋の見え方", "部屋の右上のボタンをおすたびに、席・全体・歩く、とかわります。"],
@@ -17934,11 +18383,20 @@ const HELP = [
 		"1分集中すると、1あかりもらえます。15分以上をさいごまで集中すると、長さにあわせてさらに5〜30あかり。家具や服と交換できます。"
 	],
 	[
+		"timer",
+		"一斉スタート",
+		"毎時0分と30分に、待っている人が同時に25分の集中をはじめます。部屋か町の下に出る「つぎの一斉スタートまで」をおすと、席で待てます。待つのは、いつでもやめられます。"
+	],
+	[
 		"friends",
 		"友だち",
 		"下の「友だち」から招待できます。いっしょに集中すると、その分のあかりが2倍になります。"
 	],
-	["person", "見本の人", "「見本」と書いてある人は、ほんとうの人ではありません。人数も分けて数えています。"]
+	[
+		"person",
+		"見本の人",
+		"「見本」と書いてあるうすい色の人は、ほんとうの人ではありません。1つの部屋に3人までで、人数には入れていません。ほんとうの人が3人いる部屋には出ません。"
+	]
 ];
 const Bar = {
 	seated: () => (P.seat >= 0 && !P.city && !P.mine) || (!!P.mine && !!P.homeSit),
@@ -17985,10 +18443,12 @@ const Bar = {
 		put(
 			$("goS"),
 			run
-				? t(S.phase === "exam" || S.mode ? "nvTime" : "nvTimeUp")
+				? t(S.phase === "exam" || timed() ? "nvTime" : "nvTimeUp")
 				: k === "break"
 					? t("nvBreak", {x: this.clock})
-					: ""
+					: S.due
+						? t("shNowS")
+						: ""
 		);
 		put($("goT"), run ? this.clock : t({paused: "nvResume", break: "nvNext", idle: "nvGo"}[k]));
 		/* the name is what stands on it (残り時間 24:54); what a press does is said after it */
@@ -18037,7 +18497,7 @@ const Bar = {
 		if (S.phase === "break") return startAgain();
 		if (this.seated()) return $("b-start").click();
 		if (P.mine) homeSit(true);
-		else if (!(await takeSeat(P.city ? lastRoom() : P.map))) return;
+		else if (!(await takeSeat(P.city ? toPeople() || lastRoom() : P.map))) return;
 		this.sheet();
 	},
 	town() {
@@ -19511,6 +19971,8 @@ const tagTime = p =>
 					? Math.floor(m / 60) + t("unitHShort") + String(m % 60).padStart(2, "0") + t("unitMin")
 					: m + t("unitMin"))(Math.max(1, Math.floor((now() - p.since) / 60e3)))
 		: t("lbIdle");
+/* waits for the shared start: others by their news, I by my own timer */
+const waits = p => p.act === "wait" || (p.kind === "me" && !!S.due);
 const statusOf = p =>
 	p.phase === "focus"
 		? p.since
@@ -19518,7 +19980,7 @@ const statusOf = p =>
 			: t("phFocus")
 		: p.phase === "break"
 			? t("lbBreak")
-			: t("lbIdle");
+			: t(waits(p) ? "shTag" : "lbIdle");
 const quote = x => (P.lang === "ja" ? "「" + x + "」" : "“" + x + "”");
 /* the profile is asked for several times a minute: it is drawn again only when something in it changed, and stays where it was scrolled to */
 let profHtml = "",
@@ -19602,7 +20064,7 @@ function renderPeople() {
 		.map((p, i) => p && !p.hidden && {p, i})
 		.filter(Boolean)
 		.sort((a, b) => ({me: 0, tab: 1, sample: 2})[a.p.kind] - {me: 0, tab: 1, sample: 2}[b.p.kind]);
-	$("peopleT").textContent = t("inRoom") + "　" + whoText(who(P.map));
+	$("peopleT").textContent = t("inRoom");
 	$("people").innerHTML = list
 		.map(({p, i}) =>
 			p.kind === "sample"
@@ -19664,6 +20126,7 @@ const farLook = () =>
 					p.color,
 					p.solo,
 					p.phase,
+					p.act,
 					p.since,
 					p.task,
 					p.cc,
@@ -19672,7 +20135,9 @@ const farLook = () =>
 					p.hidden
 				]
 		),
-		P.city ? ROOMS.map(id => (Presence.cnt?.[id] || 0) + Ambient.estimate(id)) : 0,
+		P.city
+			? [Presence.waits, ROOMS.map(id => [Presence.cnt?.[id], Presence.today?.[id]])]
+			: Presence.today?.[P.map],
 		Friends.ids?.size,
 		Presence.blind(true)
 	]);
@@ -20841,6 +21306,7 @@ async function buildScene() {
 			"homeSit",
 			"celebrate",
 			"glowUp",
+			"cheer",
 			"plan",
 			"seatInfo",
 			"W",
@@ -22744,14 +23210,13 @@ diffuseColor.rgb*=1.-wp*.85;totalEmissiveRadiance+=vec3(1.,.62,.26)*wp*1.3;`
 		);
 	const wear = Object.values(wearM);
 	Map3D.wear = wearM;
-	const wearOf = (p, h) => {
-		if (p.kind === "me") return [AV().hat || "", AV().glasses || ""];
-		if (p.kind === "sample") {
-			const r = (h >>> 17) % 20;
-			return [r < 2 ? "beret" : r < 4 ? "knit" : r < 5 ? "straw" : "", (h >>> 22) % 9 === 0 ? "round" : ""];
-		}
-		return ["", ""];
-	};
+	const wearOf = p => (p.kind === "me" ? [AV().hat || "", AV().glasses || ""] : ["", ""]);
+	/* 見本 people are as pale as an unpainted figure: nobody takes them for somebody who is really here */
+	const PALE = new Map(),
+		pale = c => {
+			if (!PALE.has(c)) PALE.set(c, new THREE.Color(c).lerp(new THREE.Color("#f4ecdf"), 0.72));
+			return PALE.get(c);
+		};
 	/* desk things: open book or a laptop, and a stack of books (no desk lamp) */
 	const books = inst(CG?.books || new THREE.BoxGeometry(0.42, 0.03, 0.3), M("#f3ead8"));
 	const scr = document.createElement("canvas");
@@ -23834,9 +24299,10 @@ diffuseColor.rgb*=1.-wp*.85;totalEmissiveRadiance+=vec3(1.,.62,.26)*wp*1.3;`
 				str = V2 && LIFE && brk && (T / 1000 + (h % 211) / 7) % 38 < 2.6,
 				av = p.kind === "me" && P.avatar ? AV() : null,
 				hs = av ? av.hair : (h >>> 3) % 4,
-				skin = av ? SKC(av.skin) : SKIN[(h >>> 5) % 5],
-				hairC = av ? HCC(av.hc) : hairCols[(h >>> 8) % hairCols.length],
-				cloth = p.color || CLOTH[h % 8],
+				tint = p.kind === "sample" ? pale : x => x,
+				skin = tint(av ? SKC(av.skin) : SKIN[(h >>> 5) % 5]),
+				hairC = tint(av ? HCC(av.hc) : hairCols[(h >>> 8) % hairCols.length]),
+				cloth = tint(p.color || CLOTH[h % 8]),
 				eyeMe = eyeOn && shot() === "eye" && i === P.seat,
 				/* my own character wears its outfit (js/avatar.js): drawn as one dressed figure instead of the instanced parts */
 				meDressed = !!(V2 && p.kind === "me" && P.avatar && !eyeMe),
@@ -23858,7 +24324,7 @@ diffuseColor.rgb*=1.-wp*.85;totalEmissiveRadiance+=vec3(1.,.62,.26)*wp*1.3;`
 				put(bodies, i, cloth, s, 0, hop, 0.08 + lean * 0.6, 1, breathe, 1);
 				put(heads, i, skin, s, 0, hy, hz, 1, 1, 1, tilt);
 				put(hairs[hs] || hairs[0], i, hairC, s, 0, hy, hz, 1, 1, 1, tilt);
-				for (const k of wearOf(p, h)) if (k && wearM[k]) put(wearM[k], i, null, s, 0, hy, hz, 1, 1, 1, tilt);
+				for (const k of wearOf(p)) if (k && wearM[k]) put(wearM[k], i, null, s, 0, hy, hz, 1, 1, 1, tilt);
 				const look = lit ? -0.015 : 0;
 				put(ears, i, skin, s, 0, hy, hz);
 				if (!V2) put(brows, i, new THREE.Color(hairC).multiplyScalar(0.42), s, 0, hy + (brk ? 0.012 : 0), hz);
@@ -24174,9 +24640,13 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 							(Coach.k === "coachTown" && sp.key === Coach.GOAL ? " aim" : ""),
 						html:
 							`<b>${lk ? ic("lock", "lk") : sp.map ? '<i class="pin"></i>' : ""}${sp.map ? crownOf(sp.map) : ""}${esc(t(sp.name))}</b>` +
-							(far
-								? ""
-								: `<span>${esc(sp.map ? (lk ? t("leftShort", {left: leftFor(sp.map)}) + " · " : "") + whoText(who(sp.map)) : t(sp.sub, sp.v))}</span>`)
+							(x => (far || !x ? "" : `<span>${esc(x)}</span>`))(
+								sp.map
+									? [lk && t("leftShort", {left: leftFor(sp.map)}), whoShort(who(sp.map))]
+											.filter(Boolean)
+											.join("・")
+									: t(sp.sub, sp.v)
+							)
 					};
 				})
 			];
@@ -24204,13 +24674,13 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 				x: s.x,
 				y: 1.62,
 				z: s.z + (brk ? 0.2 : 0) * Math.cos(s.ry),
-				cls: p.kind === "me" ? "me" : p.kind === "tab" ? "real" + (p.friend ? " friend" : "") : "",
+				cls: p.kind === "me" ? "me" : p.kind === "tab" ? "real" + (p.friend ? " friend" : "") : "smpl",
 				html:
 					p.kind === "me"
 						? `${p.phase === "focus" || p.phase === "break" ? `<i style="background:${brk ? "#7fd28f" : "#ff9a4a"}"></i>` : ""}<b class="you">${esc(t("youTag"))}</b>${flagOf(p.cc) ? `<span class="fl">${flagOf(p.cc)}</span>` : ""}${p.phase === "focus" && p.since ? ` ${esc(tagTime(p))}` : ""}`
 						: p.kind === "sample"
 							? `<i style="background:${p.solo ? "#b48cff" : brk ? "#7fd28f" : "#ff9a4a"}"></i>${esc(p.name)}${smpMark()}`
-							: `<i style="background:${p.solo ? "#b48cff" : brk ? "#7fd28f" : "#ff9a4a"}"></i>${esc(p.name)}${flagOf(p.cc) ? `<span class="fl">${flagOf(p.cc)}</span>` : ""} · ${p.solo ? esc(t("lbSolo")) : brk ? `<b class="brk">${esc(t("breakTag"))}</b>` : esc(tagTime(p))}`
+							: `<i style="background:${p.solo ? "#b48cff" : brk ? "#7fd28f" : "#ff9a4a"}"></i>${esc(p.name)}${flagOf(p.cc) ? `<span class="fl">${flagOf(p.cc)}</span>` : ""} · ${p.solo ? esc(t("lbSolo")) : brk ? `<b class="brk">${esc(t(p.act === "wait" ? "shTag" : "breakTag"))}</b>` : esc(tagTime(p))}`
 			};
 		});
 	};
@@ -24358,7 +24828,7 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 				(id === "my"
 					? ""
 					: op
-						? `<small class="live">${esc(whoText(who(id)))}</small>`
+						? (x => (x ? `<small class="live">${esc(x)}</small>` : ""))(whoShort(who(id)))
 						: `<small class="live lk">${esc(t("unlockLeft", {left: leftFor(id)}))}</small>`) +
 				`<small class="tg-h">${esc(t("tipClick"))}</small>`;
 			tip.hidden = false;
@@ -25995,6 +26465,8 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		rise(i, 8, 2200);
 	};
 	Map3D.glowUp = i => rise(i, 3, 1400);
+	/* the end of a shared session: a light rises from everybody who began with me */
+	Map3D.cheer = l => l.slice(0, 6).forEach(i => rise(i, 4, 2200));
 	/* 全体: the floor plan, seen straight from above. The room is turned so that it fills the free part of the screen (between the chips and the bar) best: on a phone its long side runs down the screen */
 	let saved = null;
 	/* the part of the screen between the chips and the bar */
@@ -30342,7 +30814,10 @@ function renderPrefs() {
 	$("awake").checked = P.awake !== false;
 	$("awakeBox").hidden = !Awake.can;
 	$("endSnd").checked = P.endSnd !== false;
-	$("endNtf").checked = !!P.endNtf && Ntf.ok();
+	for (const el of document.querySelectorAll("[data-ntf]")) el.checked = !!P[el.id] && Ntf.ok();
+	$("ntfQuiet").checked = P.ntfQuiet !== false;
+	/* a database without the shared start has nothing to say about it */
+	$("shNtf").parentElement.hidden = !Presence.timed && !P.shNtf;
 	$("colors").innerHTML = COLORS.map(
 		(c, i) =>
 			`<button type="button" data-c="${c}" style="background:${c}" aria-label="${esc(t("ccCol", {n: i + 1}))}" aria-pressed="${P.color === c}"></button>`
@@ -31066,24 +31541,21 @@ $("endSnd").onchange = e => {
 	if (P.endSnd) Music.chime("focus");
 }; /* turning it on lets the student hear it once */
 /* the browser's permission question appears only here, after the student's own tap */
-$("endNtf").onchange = async e => {
-	const el = e.target,
+async function ntfSet(el) {
+	const k = el.id,
 		n = $("ntfNote"),
-		say = k => {
-			n.textContent = k ? t(k) : "";
-			n.hidden = !k;
+		say = x => {
+			n.textContent = x ? t(x) : "";
+			n.hidden = !x;
+		},
+		no = why => {
+			el.checked = P[k] = false;
+			saveP();
+			say(why);
 		};
 	say("");
-	if (!el.checked) {
-		P.endNtf = false;
-		saveP();
-		return;
-	}
-	if (!("Notification" in window)) {
-		el.checked = false;
-		say("ntfNo");
-		return;
-	}
+	if (!el.checked) return no();
+	if (!("Notification" in window)) return no("ntfNo");
 	let p = Notification.permission;
 	if (p === "default") {
 		try {
@@ -31092,16 +31564,18 @@ $("endNtf").onchange = async e => {
 			p = "denied";
 		}
 	}
-	if (p !== "granted") {
-		el.checked = false;
-		P.endNtf = false;
-		saveP();
-		say("ntfDenied");
-		return;
-	}
-	P.endNtf = true;
+	if (p !== "granted") return no("ntfDenied");
+	P[k] = true;
 	saveP();
 	say("ntfOn");
+	track("ntf_on", {k});
+	Remind.at = -1e9;
+	Remind.step();
+}
+for (const el of document.querySelectorAll("[data-ntf]")) el.onchange = () => ntfSet(el);
+$("ntfQuiet").onchange = e => {
+	P.ntfQuiet = e.target.checked;
+	saveP();
 };
 $("colors").onclick = e => {
 	const b = e.target.closest("button");
@@ -33182,13 +33656,13 @@ function recoverAt(hb) {
 function askAway() {
 	askHold = true;
 	const hb = S.hb,
-		cap = (S.mode ? target() : MAX_WATCH) * 60e3,
+		cap = timed() ? goalMs() : MAX_WATCH * 60e3,
 		planEnd = S.seg + cap - S.acc,
 		passed = Date.now() >= planEnd,
 		d = Math.floor(Math.min(S.acc + Math.max(0, hb - S.seg), cap) / 60e3),
 		dl = $("away");
 	$("awayT").textContent = t("awayT");
-	$("awayP").textContent = t(passed ? (S.mode ? "awayPEnd" : "awayPMax") : "awayPRun", {
+	$("awayP").textContent = t(passed ? (timed() ? "awayPEnd" : "awayPMax") : "awayPRun", {
 		n: target(),
 		d: d >= 1 ? t("awayUpTo", {d}) : t("awayUp0")
 	});
@@ -33200,12 +33674,12 @@ function askAway() {
 		track("away_ask", {
 			ans: yes ? (passed ? "full" : "go") : passed ? "quit" : "stop",
 			gapMin: Math.round((Date.now() - hb) / 60e3),
-			planned: S.mode ? target() : 0,
+			planned: timed() ? target() : 0,
 			savedMin: d
 		});
 		if (!yes) recoverAt(hb);
 		else if (passed) {
-			finish(!!S.mode, {at: planEnd});
+			finish(timed(), {at: planEnd});
 			if (S.phase === "break" && now() >= S.breakEnd) {
 				S = {phase: "idle", mode: S.mode, custom: S.custom, subj: S.subj, memo: S.memo};
 				saveS();
@@ -33256,6 +33730,8 @@ if (RUN(S.phase)) {
 		wake();
 	})();
 }
+/* this tab goes on waiting for the shared start */
+if (S.due) Tabs.name(Tabs.id);
 Presence.init();
 show();
 if (goExam) {

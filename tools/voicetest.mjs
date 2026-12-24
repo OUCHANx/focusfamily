@@ -134,7 +134,7 @@ await part("a", async () => {
 	const box = await v.p.evaluate(() => ["#netChip", "#wallet", "#placeChip", "#b-spk", "#b-friends"].map(s => document.querySelector(s)).filter(e => e?.getClientRects().length).map(e => { const r = e.getBoundingClientRect(); return {id: e.id, x: r.x, y: r.y, w: r.width, h: r.height}; }));
 	ok("a: the chip lies on nothing", !box.slice(1).some(x => meet(box[0], x)), box);
 	ok("a: the chip can be tapped", box[0].h >= 43.5 && box[0].w >= 44, box[0]);
-	ok("a: sample people stay", /見本/.test(await v.text("#placeChip")), await v.text("#placeChip"));
+	ok("a: without a connection the chip names no number", !/\d人/.test(await v.text("#placeChip")), await v.text("#placeChip"));
 	await v.tap("#netChip");
 	await wait(300);
 	const card = await v.text("#bcard");

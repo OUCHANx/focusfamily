@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-gnXRnk1C4OPCljKyokTP4+Xg/N4Vl+hExD0741bTYwg=' 'sha256-8ks7bpbTlo8BB6aFxespvw+xabzU5Ke6IDN8VNuSUCc=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-v85R8ol3pBQiHqppdLrdKUoy+Xt2gurG6mCAnE7Mqt4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-gnXRnk1C4OPCljKyokTP4+Xg/N4Vl+hExD0741bTYwg=' 'sha256-PIiwQUmwunUu5lQ6c7dq5ep1Lf1auP8zDvDQ0hzNSCo=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-zYVDSJbhNB3ng1HJ4uAuACnsoLh/8DiES5rhhSXa/sg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -170,10 +170,10 @@ addEventListener("unhandledrejection", e => Oops.note(e.reason));
 		"./js/chibi.js": "./js/chibi.js?v=616652",
 		"./js/day.js": "./js/day.js?v=8dbaf2",
 		"./js/folk.js": "./js/folk.js?v=255b28",
-		"./js/ground.js": "./js/ground.js?v=193f7c",
+		"./js/ground.js": "./js/ground.js?v=f6fdc0",
 		"./js/journey.js": "./js/journey.js?v=589615",
 		"./js/log.js": "./js/log.js?v=e3334a",
-		"./js/nature.js": "./js/nature.js?v=4c434d",
+		"./js/nature.js": "./js/nature.js?v=be38ad",
 		"./js/plan.js": "./js/plan.js?v=d12f09",
 		"./js/qr.js": "./js/qr.js?v=699684",
 		"./js/quests.js": "./js/quests.js?v=9c95e0",
@@ -10401,6 +10401,7 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
    <p class="note" id="lookN" data-i="lookN">「レトロ」のほうが電池をつかいません。</p>
    <label class="f" for="cam" data-i="camL" style="margin-top:var(--space-3)">席からの見え方</label><select id="cam"><option value="auto" data-i="cam_auto">自動</option><option value="eye" data-i="cam_eye">目線</option><option value="shoulder" data-i="cam_shoulder">肩ごし</option><option value="front" data-i="cam_front">正面</option><option value="wide" data-i="cam_wide">ひき</option></select>
    <label class="f" for="quality" data-i="qualL" style="margin-top:var(--space-3)">画質</label><select id="quality"><option value="auto" data-i="qualAuto">自動（おすすめ）</option><option value="high" data-i="qualHigh">きれい</option><option value="low" data-i="qualLow">かるい（動きが少なく、電池が長もち）</option></select>
+   <div class="row setrow"><label for="season" data-i="seasonL">町に季節を出す（桜・落ち葉・雪など）</label><input type="checkbox" class="sw" id="season"></div>
    <div class="row" style="margin-top:12px"><label for="react" data-i="react">集中中にほかのアプリを見たら記録する</label><input type="checkbox" class="sw" id="react"></div>
    <div class="row" style="margin-top:12px"><label for="strict" data-i="strictL">きびしいモード（集中中に15秒以上ほかのアプリを見ると、その回は終わってあかりがもらえない）</label><input type="checkbox" class="sw" id="strict"></div>
   </div>
@@ -12086,10 +12087,10 @@ const FILES = {
 	"js/chibi.js": "616652",
 	"js/day.js": "8dbaf2",
 	"js/folk.js": "255b28",
-	"js/ground.js": "193f7c",
+	"js/ground.js": "f6fdc0",
 	"js/journey.js": "589615",
 	"js/log.js": "e3334a",
-	"js/nature.js": "4c434d",
+	"js/nature.js": "be38ad",
 	"js/plan.js": "d12f09",
 	"js/qr.js": "699684",
 	"js/quests.js": "9c95e0",
@@ -12099,7 +12100,6 @@ const FILES = {
 	"js/week.js": "acce23",
 	"js/world.js": "ec4d88",
 	"assets/bld/library.glb": "624070",
-	"assets/buildings.glb": "ecb563",
 	"assets/chars.glb": "b99fb7",
 	"assets/chibi.glb": "59eee3",
 	"assets/houses.glb": "7e9d2e",
@@ -23822,7 +23822,7 @@ const Travel = (() => {
    All assets/*.glb are packed (tools/pack-glb.mjs: positions, normals and indices in EXT_meshopt_compression, pictures in WebP) and are loaded in groups,
    each group in parallel and only when a scene needs it:
      people  chibi.glb                              every scene, the creator, the closet
-     town    plaza.glb + plaza.json, buildings.glb, bld/library.glb
+     town    plaza.glb + plaza.json, houses.glb, bld/library.glb
      rooms   props.glb, kaykit.glb, kit.glb         rooms and My Home; fetched quietly once the town stands still
    Fallbacks, fetched only when the new file fails: chars.glb (people v1), town.glb (the older village city()).
    A group that failed is asked for again the next time a scene is built. docs/design/3d-budget.md holds the size limits. */
@@ -23850,8 +23850,8 @@ async function plainGeo(geo) {
 	}
 	return geo;
 }
-/* soft shade baked in Blender (tools/blender/common.py): the town and the furniture carry it in the red channel only, which packs three times smaller */
-const SHADE_FILES = /^(buildings|kaykit)\.glb$/;
+/* soft shade baked in Blender (tools/blender/common.py): the furniture carries it in the red channel only, which packs three times smaller */
+const SHADE_FILES = /^kaykit\.glb$/;
 /* the shapes of the new town (tools/pack-clay.mjs): four whole numbers at every corner instead of a colour, read by the material in js/world.js */
 const CLAY_FILES = /^(plaza|houses)\.glb$/;
 function clayGeo(o, Attribute) {
@@ -23865,16 +23865,11 @@ function clayGeo(o, Attribute) {
 	g.boundingBox = g.boundingSphere = null;
 	o.scale.setScalar(1);
 }
-function greyShade(geo, {pal} = {}, Color) {
+function greyShade(geo) {
 	const a = geo.attributes.color;
 	if (!a) return;
 	const c = new Float32Array(a.count * 3);
-	if (pal) {
-		/* a house is one shape in many colours: green is the number of the colour in its list (tools/blender/buildings.py) */
-		const list = pal.split(" ").map(h => new Color(h).toArray());
-		for (let i = 0; i < a.count; i++)
-			for (let j = 0; j < 3; j++) c[i * 3 + j] = list[Math.round(a.getY(i) * 255)][j] * a.getX(i);
-	} else for (let i = 0; i < a.count; i++) c.fill(a.getX(i), i * 3, i * 3 + 3);
+	for (let i = 0; i < a.count; i++) c.fill(a.getX(i), i * 3, i * 3 + 3);
 	geo.setAttribute("color", new a.constructor(c, 3));
 }
 /* most files have their numbers packed a second time (squeeze in tools/pack-glb.mjs): the second part is called GZIP and is opened here. GitHub Pages does not
@@ -23914,8 +23909,7 @@ async function loadGLB(file) {
 	});
 	await Promise.all(all);
 	if (SHADE_FILES.test(file)) {
-		const {Color} = await import("three");
-		g.scene.traverse(o => o.isMesh && greyShade(o.geometry, o.userData, Color));
+		g.scene.traverse(o => o.isMesh && greyShade(o.geometry));
 	}
 	return g.scene;
 }
@@ -23983,8 +23977,7 @@ const kaykitParts = partGroup(async () => {
 });
 const roomParts = async () =>
 	Object.assign({}, ...(await Promise.all([propParts(), kaykitParts(), kitParts()])));
-/* town: one house per slot (assets/houses.glb), the library in its first look (tools/blender/library.py). A house that has no new shape yet keeps its old one
-   (tools/blender/buildings.py) */
+/* town: one house per slot (assets/houses.glb, tools/blender/town/houses/), the library in its first look (tools/blender/library.py) */
 const buildingParts = partGroup(async () => {
 	const [all, lib] = await Promise.all([loadGLB("houses.glb"), loadGLB("bld/library.glb")]),
 		bld = {library: lib.children[0]},
@@ -23992,9 +23985,6 @@ const buildingParts = partGroup(async () => {
 	for (const c of all.children) c.name.includes("__") ? moving.push(c) : (bld[c.name] = c);
 	return {bld, moving};
 });
-const oldBuildings = partGroup(async () =>
-	Object.fromEntries((await loadGLB("buildings.glb")).children.map(c => [c.name, c]))
-);
 /* everything else of the town (tools/blender/town/houses/plaza.py), its layout, and the scripts that draw it */
 const plazaParts = partGroup(async () => {
 	const [sc, lay, world, ground, nature] = await Promise.all([
@@ -24022,10 +24012,7 @@ const villageParts = partGroup(async () => {
 });
 async function townParts() {
 	const [p, b] = await Promise.all([plazaParts(), buildingParts()]);
-	if (p && b) {
-		const old = p.plaza.lay.slots.every(s => b.bld[s.name]) ? {} : await oldBuildings();
-		if (old) return {...p, ...b, bld: {...old, ...b.bld}};
-	}
+	if (p && b && p.plaza.lay.slots.every(s => b.bld[s.name])) return {...p, ...b};
 	/* something is missing: the older village */
 	return Object.assign({}, ...(await Promise.all([roomParts(), villageParts()])));
 }
@@ -28378,45 +28365,96 @@ vColor=vec4(color.rgb*(color.a<.1?instanceColor.xyz:color.a<.7?own:vec3(1.)),1.)
 		MX = x => (x + 60) * 2.5,
 		MZ = z => (z + 56) * 2.5 + 40;
 	let miniBase = null;
-	/* minimap at night: sea, grass, the main road and plaza, building footprints (lit when open), your arrow */
+	const ROOFS = {
+		cafe: "#ff8d6e",
+		bloom: "#ff9dbc",
+		school: "#58c398",
+		green: "#35b3c2",
+		light: "#ea5463",
+		station: "#34407a",
+		library: "#2f8f86",
+		wa: "#5a6b96",
+		roof: "#f7c64e",
+		night: "#8a63b8",
+		obs: "#4f8fe0"
+	};
+	/* the map in the corner: lawn, ways, houses, your arrow */
 	if (CITY) {
 		const c = document.createElement("canvas");
 		c.width = c.height = 300;
 		const g = c.getContext("2d");
-		g.fillStyle = "#22402c";
-		g.fillRect(0, 0, 300, 300);
 		if (cityLay) {
+			/* the same bright picture as the town itself: lawn, cream ways, a little house in the colour of its roof (grey: not open yet) */
 			const L = cityLay,
-				ring = (r, w, col) => {
-					g.strokeStyle = col;
+				way = (x0, z0, x1, z1, w) => {
+					g.lineWidth = w * 2.5;
+					g.beginPath();
+					g.moveTo(MX(x0), MZ(z0));
+					g.lineTo(MX(x1), MZ(z1));
+					g.stroke();
+				},
+				disc = (x, z, r, col) => {
+					g.fillStyle = col;
+					g.beginPath();
+					g.arc(MX(x), MZ(z), r * 2.5, 0, 7);
+					g.fill();
+				},
+				ring = (r, w) => {
 					g.lineWidth = w * 2.5;
 					g.beginPath();
 					g.arc(MX(0), MZ(0), r * 2.5, 0, 7);
 					g.stroke();
 				};
-			ring(L.track, 1.6, "#6a6058");
-			ring((L.road[0] + L.road[1]) / 2, L.road[1] - L.road[0], "#7a6c58");
-			g.fillStyle = "#8a7c66";
-			g.beginPath();
-			g.arc(MX(0), MZ(0), L.plaza * 2.5, 0, 7);
-			g.fill();
-			g.fillStyle = "#4a86ad";
-			g.beginPath();
-			g.arc(MX(0), MZ(0), 3 * 2.5, 0, 7);
-			g.fill();
-			g.strokeStyle = "#7a6c58";
-			g.lineWidth = 3 * 2.5;
+			g.fillStyle = "#93d47a";
+			g.fillRect(0, 0, 300, 300);
+			disc(0, 0, L.track, "#a8df8b");
+			g.strokeStyle = "#fff1d6";
+			ring(L.track, 2.2);
+			ring((L.road[0] + L.road[1]) / 2, L.road[1] - L.road[0]);
 			for (const s of L.slots) {
 				const a = s.ry - Math.PI;
-				g.beginPath();
-				g.moveTo(MX(Math.sin(a) * L.road[1]), MZ(Math.cos(a) * L.road[1]));
-				g.lineTo(MX(s.x), MZ(s.z));
-				g.stroke();
+				way(Math.sin(a) * L.road[0], Math.cos(a) * L.road[0], s.x, s.z, 3.2);
 			}
-			g.beginPath();
-			g.moveTo(MX(0), MZ(L.road[1]));
-			g.lineTo(MX(0), MZ(L.gate[1]));
-			g.stroke();
+			way(0, 0, L.gate[0], L.gate[1] + 14, 3.2);
+			g.strokeStyle = "#a9785a";
+			g.setLineDash([2, 4]);
+			ring(L.track, 1.6);
+			g.setLineDash([]);
+			disc(0, 0, L.plaza, "#ffd9b0");
+			disc(0, 0, 3.4, "#59b9ee");
+			disc(L.pond[0], L.pond[1], 2.6, "#59b9ee");
+			g.lineJoin = "round";
+			for (const s of L.slots) {
+				const x = MX(s.x),
+					y = MZ(s.z),
+					open = isOpen(s.map),
+					house = (w, h, k) => {
+						g.beginPath();
+						g.moveTo(x, y - h);
+						g.lineTo(x + w, y - h * k);
+						g.lineTo(x + w * 0.76, y - h * k);
+						g.lineTo(x + w * 0.76, y + h * 0.8);
+						g.lineTo(x - w * 0.76, y + h * 0.8);
+						g.lineTo(x - w * 0.76, y - h * k);
+						g.lineTo(x - w, y - h * k);
+						g.closePath();
+					};
+				house(16, 16, 0);
+				g.lineWidth = 5;
+				g.strokeStyle = "#ffffff";
+				g.stroke();
+				g.fillStyle = open ? "#fff6e4" : "#dfe2ee";
+				g.fill();
+				g.fillStyle = open ? ROOFS[s.name] || "#ff8d6e" : "#a3a8c0";
+				g.beginPath();
+				g.moveTo(x, y - 17);
+				g.lineTo(x + 17, y);
+				g.lineTo(x - 17, y);
+				g.closePath();
+				g.fill();
+				g.fillStyle = open ? "#a56c46" : "#a3a8c0";
+				g.fillRect(x - 3.5, y + 4, 7, 9);
+			}
 		} else {
 			g.fillStyle = "#1d3654";
 			g.fillRect(0, 0, 300, MZ(-45.2));
@@ -28435,7 +28473,7 @@ vColor=vec4(color.rgb*(color.a<.1?instanceColor.xyz:color.a<.7?own:vec3(1.)),1.)
 			g.roundRect(x, y, w, h, r);
 			g.fill();
 		};
-		for (const col of cityCols) {
+		for (const col of cityLay ? [] : cityCols) {
 			const open = col.act ? !col.act.startsWith("m:") || isOpen(col.act.slice(2)) : null;
 			g.fillStyle = col.act ? (open ? "#e8a85a" : "#5a5470") : "rgba(20,36,26,.9)";
 			if (col.r != null) {
@@ -28452,7 +28490,7 @@ vColor=vec4(color.rgb*(color.a<.1?instanceColor.xyz:color.a<.7?own:vec3(1.)),1.)
 					3
 				);
 		}
-		for (const sp of spots) {
+		for (const sp of cityLay ? [] : spots) {
 			const open = !sp.map || isOpen(sp.map);
 			if (!open) continue;
 			const gr = g.createRadialGradient(MX(sp.x), MZ(sp.z), 0, MX(sp.x), MZ(sp.z), 14);
@@ -28478,9 +28516,9 @@ vColor=vec4(color.rgb*(color.a<.1?instanceColor.xyz:color.a<.7?own:vec3(1.)),1.)
 		mg.save();
 		mg.translate(MX(W.x), MZ(W.z));
 		mg.rotate(-W.ry);
-		mg.shadowColor = "rgba(255,154,74,.9)";
-		mg.shadowBlur = 12;
-		mg.fillStyle = "#ff9a4a";
+		mg.shadowColor = "rgba(58,51,80,.45)";
+		mg.shadowBlur = 8;
+		mg.fillStyle = "#ff6a3d";
 		mg.beginPath();
 		mg.moveTo(0, -13);
 		mg.lineTo(8, 7);
@@ -32525,7 +32563,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		};
 	}
 	/* ---------- Focusfamily at night: every lit window is someone studying ---------- */
-	/* the plaza town (tools/blender/plaza.py → assets/plaza.glb + plaza.json): a round square with a fountain, the study buildings in a ring
+	/* the plaza town (tools/blender/town/houses/ → assets/plaza.glb, plaza.json, houses.glb): a round square with a fountain, the study buildings in a ring
      around it facing the square, and a little train that circles the whole town and stops at the station. Falls back to city() if it did not load */
 	/* what shows that others study: figures who walk from house to house (as many as really study now), a board with the number at every door, windows that are brighter where more
 	   people are. Nothing in it is made up: 見本 people are pale, carry their sign and are in no number */
@@ -32770,14 +32808,15 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 	}
 	async function plazaCity() {
 		const {lay: L, parts: T, folk, world, ground, nature} = CG.plaza,
-			day = nature.dayOf(townDay()),
-			calm = P.season === "off",
+			/* somebody who switched the seasons off (settings) sees a day in May, all year */
+			calm = P.season === false,
+			day = calm ? nature.plainDay() : nature.dayOf(townDay()),
 			/* one material for all houses and things, one for the ground, one clock for everything that moves (js/world.js, js/ground.js, js/nature.js) */
 			clay = world.town(THREE, {lite: !HQ}),
 			alive = nature.nature(THREE, {day, bend: BEND, hq: HQ, reduced: REDUCED || calm}),
 			lamp = {value: 0},
 			halo = {value: 0},
-			wearSnow = {snow: 1},
+			wearSnow = {snow: 0.72},
 			made = (glow, o = wearSnow) => alive.alive(clay.material({glow}), o),
 			stone = made(lamp),
 			moving = [],
@@ -32815,7 +32854,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		{
 			const g = ground.ground(THREE, L, {lite: !HQ, green: clay.green});
 			g.colours(day.S.ground);
-			alive.alive(g.material, {cloud: HQ && !calm, snow: 0.7});
+			alive.alive(g.material, {cloud: HQ && !calm, snow: 1, bare: "gOn"});
 			Object.assign(g.mesh.userData, {fine: true, noCast: true});
 			scene.add(g.mesh);
 		}
@@ -32827,7 +32866,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		/* trees: every kind is one shape drawn many times. The seasons colour the near ones one by one */
 		{
 			const kinds = L.trees.reduce((a, t) => ((a[t[4]] ||= []).push(t), a), {}),
-				wind = made(lamp, {wind: [0.9, 2.4, 1], snow: 1}),
+				wind = made(lamp, {wind: [0.9, 2.4, 1], snow: 0.8}),
 				o = new THREE.Object3D(),
 				c = new THREE.Color(),
 				/* a tree keeps its number between 0 and 1 all year */
@@ -32919,6 +32958,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 						emissiveIntensity: from.emissiveIntensity
 					});
 					if (win) m.userData.place = map;
+					else alive.alive(m, wearSnow);
 					bin.push(() => m.dispose());
 					mattes.set(key, m);
 				}
@@ -32927,7 +32967,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		for (const s of L.slots) {
 			const src = CG.bld[s.name],
 				g = new THREE.Group(),
-				/* the library, and a house that still has its old shape, bring materials of their own */
+				/* the library brings materials of its own */
 				old = !src.geometry?.attributes.clay,
 				put = ([x, y, z, ...more]) => [...g.localToWorld(new THREE.Vector3(x, y, z)).toArray(), ...more];
 			g.position.set(s.x, 0, s.z);
@@ -33061,6 +33101,85 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			add(alive.butterflies(beds), q => q.lamp < 0.5);
 			add(alive.birds(), q => q.lamp < 1);
 			add(alive.fireflies([[px, pz, 4.5]]), q => q.lamp > 0.5);
+			/* December: lights wound around the trees at the ring road */
+			if (day.lights) {
+				const f = alive.fairy(
+					L.trees
+						.filter(t => /_[abc]$/.test(t[4]) && Math.hypot(t[0], t[1]) < 26)
+						.map(([x, z, k, , kind]) => {
+							const b =
+									T[kind].geometry.boundingBox ||
+									(T[kind].geometry.computeBoundingBox(), T[kind].geometry.boundingBox),
+								top = b.max.y * k,
+								w = ((b.max.x - b.min.x + b.max.z - b.min.z) / 4) * k;
+							return [x, top * 0.42, z, w * 1.02, top * 0.55];
+						})
+				);
+				add(f);
+				byHour(q => f.userData.on(0.25 + 0.75 * q.lamp));
+			}
+			/* the first week of the year: pine and bamboo on both sides of every door */
+			if (day.pine) {
+				const bits = [],
+					bit = (g, x, y, z, c, pat, open = 1) => bits.push(clay.paint(g.translate(x, y, z), c, pat, open)),
+					rod = (h, x, z, c) => {
+						const g = new THREE.CylinderGeometry(0.1, 0.1, h, 10),
+							p = g.attributes.position;
+						/* cut at a slant */
+						for (let i = 0; i < p.count; i++) if (p.getY(i) > 0) p.setY(i, p.getY(i) - p.getZ(i) * 1.5);
+						bit(g, x, 0.3 + h / 2, z, c, "plain");
+					};
+				rod(1.35, 0, -0.03, "mint");
+				rod(1.0, -0.17, 0.1, "sage");
+				rod(0.75, 0.17, 0.12, "mint");
+				bit(new THREE.CylinderGeometry(0.33, 0.36, 0.5, 18), 0, 0.25, 0.04, "sand", "thatch");
+				bit(new THREE.TorusGeometry(0.35, 0.035, 6, 20).rotateX(Math.PI / 2), 0, 0.36, 0.04, "red", "shine");
+				bit(
+					new THREE.TorusGeometry(0.355, 0.03, 6, 20).rotateX(Math.PI / 2),
+					0,
+					0.28,
+					0.04,
+					"white",
+					"plain"
+				);
+				for (const [x, y, z, q] of [
+					[-0.24, 0.62, 0.1, 0.2],
+					[0.25, 0.6, 0.06, 0.19],
+					[0, 0.6, 0.27, 0.21],
+					[0.02, 0.62, -0.2, 0.2]
+				])
+					bit(new THREE.IcosahedronGeometry(q, 2), x, y, z, "leafD", "fluff");
+				for (const [x, z] of [
+					[-0.12, 0.42],
+					[0.14, 0.4],
+					[0.02, 0.47]
+				])
+					bit(new THREE.SphereGeometry(0.055, 8, 6), x, 0.66, z, "red", "shine");
+				const im = new THREE.InstancedMesh(
+						mergeGeometries(bits.map(g => g.toNonIndexed())),
+						stone,
+						L.slots.length * 2
+					),
+					o = new THREE.Object3D();
+				L.slots.forEach((s, i) => {
+					for (const k of [0, 1]) {
+						const /* the library has wide steps: there they stand at their foot */
+							steps = s.name === "library",
+							u = (k ? 1 : -1) * (steps ? 3.4 : 1.75),
+							d = s.front + (steps ? 1.1 : 0.15);
+						o.position.set(
+							s.x + Math.sin(s.ry) * d + Math.cos(s.ry) * u,
+							0,
+							s.z + Math.cos(s.ry) * d - Math.sin(s.ry) * u
+						);
+						o.rotation.y = s.ry;
+						o.updateMatrix();
+						im.setMatrixAt(i * 2 + k, o.matrix);
+					}
+				});
+				im.userData.fine = true;
+				scene.add(im);
+			}
 		}
 		/* the train: a locomotive and three cars on the ring track. It runs once round the town and waits at the station */
 		{
@@ -33184,33 +33303,6 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			m.position.set(x, y, z);
 			scene.add(m);
 			return m;
-		};
-		/* landmark swap: the code-built shapes are replaced by the Blender building (tools/blender/buildings.py) when it loaded */
-		const bMark = () => [scene.children.length, bigFrames.length];
-		const bSwap = ([n0, f0], name, x, z, keep = () => false) => {
-			const src = CG?.bld?.[name];
-			if (!src) return;
-			for (const o of scene.children.slice(n0))
-				if (
-					o.isMesh &&
-					!o.isInstancedMesh &&
-					!keep(o) &&
-					!o.material?.map &&
-					!o.material?.transparent &&
-					o.position.y > 0.06
-				)
-					scene.remove(o);
-			bigFrames.length = f0;
-			const g = src.clone(true);
-			g.position.set(x, 0, z);
-			if (HQ)
-				g.traverse(m => {
-					if (m.isMesh) {
-						m.castShadow = true;
-						m.receiveShadow = true;
-					}
-				});
-			scene.add(g);
 		};
 		/* ground, the sea to the north, dirt roads and the village square */
 		const grass = M("#ffffff", {
@@ -33338,8 +33430,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		}
 		/* the lighthouse out on the cape */
 		{
-			const bm = bMark(),
-				x = 22,
+			const x = 22,
 				z = -51,
 				stone = M("#e6dccb", {roughness: 0.8}),
 				band = M("#a5453a");
@@ -33363,7 +33454,6 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			halo.position.set(x, 17.3, z + 1.2);
 			scene.add(halo);
 			ptl("#ffc27a", HQ ? 40 : 30, 0, 40, x, 17.3, z + 2);
-			bSwap(bm, "light", x, z);
 			hit(4, 20, 4, x, 10, z, "m:light");
 			solidC(x, z, 3, "m:light");
 			spots.push({key: "m:light", map: "light", name: "mapLight", x, y: 21, z});
@@ -33588,8 +33678,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		}
 		/* Central Library: columns, pediment and a copper dome */
 		{
-			const bm = bMark(),
-				x = -18,
+			const x = -18,
 				z = -10,
 				cream = M("#d9cdb5", {roughness: 0.85}),
 				fz = z + 4.2;
@@ -33645,15 +33734,13 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			const lan = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.9, 12), glowM("#ffd27a", 1.8));
 			lan.position.set(x, 12.1, z - 0.8);
 			scene.add(lan);
-			bSwap(bm, "library", x, z);
 			ptl("#ffbe7a", HQ ? 14 : 10, 0, 16, x, 3, fz + 3);
 			hit(15, 12, 10, x, 5, z, "m:grand");
 			spots.push({key: "m:grand", map: "grand", name: "cityLib", x, y: 13.6, z: z - 0.8});
 		}
 		/* school with a clock tower and a schoolyard */
 		{
-			const bm = bMark(),
-				x = 18,
+			const x = 18,
 				z = -11,
 				wall = M("#e7e2d6", {roughness: 0.85}),
 				fz = z + 3.05;
@@ -33721,15 +33808,13 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			}
 			box(3, 0.2, 1.6, M("#b8b0a2"), x, 2.9, fz + 0.8);
 			plane(1.6, 2.4, winWarm, x, 1.2, fz + 0.03);
-			bSwap(bm, "school", x, z, o => o.position.z > z + 4.5);
 			ptl("#ffcf9a", HQ ? 10 : 8, 0, 14, x, 3, fz + 4);
 			hit(19, 13, 7, x, 6, z, "m:class");
 			spots.push({key: "m:class", map: "class", name: "cityClass", x, y: 15, z: z + 0.4});
 		}
 		/* the little station and the night train */
 		{
-			const bm = bMark(),
-				x = 0,
+			const x = 0,
 				z = -31,
 				brick = M("#7a3f34", {roughness: 0.9});
 			box(13, 5.5, 6, brick, x, 2.75, z);
@@ -33785,14 +33870,12 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 				hl.rotation.y = -Math.PI / 2;
 				scene.add(hl);
 			}
-			bSwap(bm, "station", x, z, o => o.position.z < z - 3.4 || Math.abs(o.position.x - x) > 7);
 			hit(30, 7, 12, x, 3, z - 3, "m:train");
 			spots.push({key: "m:train", map: "train", name: "cityTrain", x: x - 10, y: 5.5, z: z - 3});
 		}
 		/* café on the corner (coming soon) */
 		{
-			const bm = bMark(),
-				x = -16,
+			const x = -16,
 				z = 14;
 			box(8, 4, 6, M("#c98a5a", {roughness: 0.85}), x, 2, z);
 			box(8.4, 0.4, 6.4, M("#4a3028"), x, 4.2, z);
@@ -33827,14 +33910,12 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 				box(0.04, 1.8, 0.04, M("#ddd"), x + dx, 1.1, z + 5.6);
 			}
 			ptl("#ffc07a", HQ ? 8 : 6, 0, 10, x, 2.5, z + 5);
-			bSwap(bm, "cafe", x, z);
 			hit(8, 5, 8, x, 2.5, z + 1, "m:cafe");
 			spots.push({key: "m:cafe", map: "cafe", name: "cityCafe", x, y: 6, z});
 		}
 		/* Cafe Bloom: the stylish one */
 		{
-			const bm = bMark(),
-				x = 12.5,
+			const x = 12.5,
 				z = 12.8,
 				wall = M("#f4ece2", {roughness: 0.85}),
 				fz = z + 2.5;
@@ -33887,15 +33968,13 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 				b.position.set(x + dx, 1.05, fz + 0.5);
 				scene.add(b);
 			}
-			bSwap(bm, "bloom", x, z + 0.4, o => o.position.z > fz + 1);
 			ptl("#ff9ad0", HQ ? 8 : 6, 0, 10, x, 3, fz + 2.5);
 			hit(8, 5, 6, x, 2.5, z + 0.5, "m:bloom");
 			spots.push({key: "m:bloom", map: "bloom", name: "mapBloom", x, y: 6, z});
 		}
 		/* five more study buildings */
 		{
-			const bm = bMark(),
-				x = -27,
+			const x = -27,
 				z = -26;
 			box(8, 3, 8, M("#d9d2c4", {roughness: 0.85}), x, 1.5, z);
 			const dome = new THREE.Mesh(
@@ -33911,13 +33990,11 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			scene.add(sc);
 			for (let k = 0; k < 4; k++) plane(1, 1.4, winWarm, x - 2.4 + k * 1.6, 1.4, z + 4.02);
 			ptl("#bcd0ff", HQ ? 8 : 6, 0, 12, x, 2, z + 5);
-			bSwap(bm, "obs", x, z);
 			hit(8, 7, 8, x, 3.5, z, "m:obs");
 			spots.push({key: "m:obs", map: "obs", name: "mapObs", x: x - 2, y: 6.5, z});
 		}
 		{
-			const bm = bMark(),
-				x = 27,
+			const x = 27,
 				z = -26,
 				frame = M("#e8eef0", {roughness: 0.4}),
 				glass = new THREE.MeshBasicMaterial({
@@ -33949,13 +34026,11 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 				scene.add(c);
 			}
 			ptl("#c8ffd0", HQ ? 8 : 6, 0, 12, x, 2.5, z);
-			bSwap(bm, "green", x, z);
 			hit(9, 6, 6, x, 2.8, z, "m:green");
 			spots.push({key: "m:green", map: "green", name: "mapGreen", x, y: 6.6, z});
 		}
 		{
-			const bm = bMark(),
-				x = -28,
+			const x = -28,
 				z = 13,
 				wall = M("#efe4cc", {roughness: 0.9}),
 				woodW = M("#5a3a26");
@@ -33990,13 +34065,11 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 				scene.add(lt);
 			}
 			ptl("#ffc890", HQ ? 8 : 6, 0, 12, x, 2.5, z + 5);
-			bSwap(bm, "wa", x, z);
 			hit(9, 6, 7, x, 3, z, "m:wa");
 			spots.push({key: "m:wa", map: "wa", name: "mapWa", x, y: 6.6, z});
 		}
 		{
-			const bm = bMark(),
-				x = 10,
+			const x = 10,
 				z = -21,
 				h = 7.5;
 			const b = tower(x, z, 6, 6, h, "#e8dcc4");
@@ -34018,13 +34091,11 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 				scene.add(um);
 			}
 			ptl("#ffcf8a", HQ ? 8 : 6, 0, 10, x, h + 1.5, z);
-			bSwap(bm, "roof", x, z);
 			hit(6, h + 5, 6, x, (h + 5) / 2, z, "m:roof");
 			spots.push({key: "m:roof", map: "roof", name: "mapRoof", x, y: h + 5.4, z});
 		}
 		{
-			const bm = bMark(),
-				x = -10,
+			const x = -10,
 				z = -21;
 			tower(x, z, 6, 5, 4.6, "#d8cbb0");
 			box(6.4, 0.3, 1.6, M("#2a2a33"), x, 2.6, z + 3.2);
@@ -34045,7 +34116,6 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			}
 			plane(2, 2.2, winBlue, x, 1.2, z + 2.53);
 			ptl("#a8c8ff", HQ ? 8 : 6, 0, 10, x, 2, z + 4);
-			bSwap(bm, "night", x, z);
 			hit(6, 8, 5, x, 4, z, "m:night");
 			spots.push({key: "m:night", map: "night", name: "mapNight", x, y: 8.4, z});
 		}
@@ -37864,6 +37934,7 @@ function renderPrefs() {
 	$("ana").checked = P.ana;
 	$("tester").value = P.tester;
 	$("quality").value = P.q;
+	$("season").checked = P.season !== false;
 	$("cam").value = store.get("cam", "auto");
 	Safe.card();
 	$("strict").checked = !!P.strict;
@@ -38333,6 +38404,7 @@ Object.assign(I18N.ja, {
 	qualAuto: "自動（おすすめ）",
 	qualHigh: "きれい",
 	qualLow: "かるい（動きが少なく、電池が長もち）",
+	seasonL: "町に季節を出す（桜・落ち葉・雪など）",
 	lookN: "「レトロ」のほうが電池をつかいません。",
 	lookClearS: "なめらかな線",
 	lookRetroS: "ドット絵ふう"
@@ -38346,6 +38418,11 @@ $("quality").onchange = e => {
 	Quality.fresh(true);
 	saveP();
 	Map3D.lowPower?.();
+};
+$("season").onchange = e => {
+	P.season = e.target.checked;
+	saveP();
+	if (P.city) Map3D.lowPower?.();
 };
 $("look").onchange = e => {
 	P.look = e.target.value;

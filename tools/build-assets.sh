@@ -1,13 +1,13 @@
 #!/bin/sh
 # Rebuilds the 3D files of the app: Blender script -> tools/build/<name>.glb (plain, for Blender) -> tools/pack-glb.mjs -> assets/ (small, for the app).
 #   tools/build-assets.sh                     everything (about 8 minutes)
-#   tools/build-assets.sh props kit           only these: houses chibi plaza buildings library kaykit props kit town chars
+#   tools/build-assets.sh props kit           only these: houses chibi plaza library kaykit props kit town chars
 #   PICTURES=1 tools/build-assets.sh plaza    also a preview picture per script in tools/shots/build/ (Cycles, no graphics card needed)
 #   PACK_ONLY=1 tools/build-assets.sh         no Blender: pack what is in tools/build and tools/models again
 # kaykit has no script source in this repository; its plain file is kept in tools/models/ and gets its soft shade here (KAYKIT=<folder with the KayKit packs> rebuilds it).
 set -e
 cd "$(dirname "$0")/.."
-ALL="houses chibi plaza buildings library kaykit props kit town chars"
+ALL="houses chibi plaza library kaykit props kit town chars"
 N=${*:-$ALL}; B=tools/build; R="sh tools/blender/run.sh"; D=tools/blender
 mkdir -p $B
 has() { case " $N " in *" $1 "*) return 0;; esac; return 1; }
@@ -27,7 +27,6 @@ if [ -z "$PACK_ONLY" ]; then
   fi
   has chibi && run chibi $D/chibi.py $B/chibi.glb
   has plaza && run plaza $D/town/houses/plaza.py && cp $D/town/out/plaza.json assets/plaza.json
-  has buildings && run buildings $D/buildings.py $B/buildings.glb
   has library && run library $D/library.py $B/library.glb
   has props && run props $D/props.py $B/props.glb
   { has kit || has town; } && run kit $D/town.py $B/kit.glb $B/town.glb

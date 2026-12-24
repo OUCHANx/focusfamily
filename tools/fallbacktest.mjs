@@ -8,11 +8,11 @@ const HERE = path.dirname(fileURLToPath(import.meta.url)), OUT = path.join(HERE,
 fs.mkdirSync(OUT, {recursive: true});
 /* name: [files that fail, files that must be asked for, files that must not be asked for before a room opens] */
 const CASES = {
-	"nothing-fails": [[], ["chibi.glb", "plaza.glb", "buildings.glb", "library.glb"], ["chars.glb", "town.glb"]],
+	"nothing-fails": [[], ["chibi.glb", "plaza.glb", "houses.glb", "library.glb"], ["chars.glb", "town.glb"]],
 	"new-town-and-people-fail": [["plaza.glb", "chibi.glb"], ["town.glb", "chars.glb"], []],
 	"library-fails": [["library.glb"], ["town.glb"], ["chars.glb"]],
 	"rooms-fail": [["props.glb", "kaykit.glb", "kit.glb"], [], ["chars.glb", "town.glb"]],
-	"everything-fails": [["plaza.glb", "chibi.glb", "library.glb", "buildings.glb", "props.glb", "kaykit.glb", "kit.glb", "town.glb", "chars.glb"], [], []]
+	"everything-fails": [["plaza.glb", "chibi.glb", "library.glb", "houses.glb", "props.glb", "kaykit.glb", "kit.glb", "town.glb", "chars.glb"], [], []]
 };
 const b = await T.launch(), {default: sharp} = await import("sharp");
 let bad = 0;

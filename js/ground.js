@@ -67,8 +67,9 @@ vec3 gSquare(vec2 p,float r){
  vec2 g=vec2(abs(fract(u)-.5)*1.05,abs(fract(r/.72)-.5)*.72);float d=length(max(g-vec2(.425,.26),0.))-.078,wd=fwidth(r)*.9;
  c=mix(c,sJ,smoothstep(-wd,wd,d)*far*.55);
  return mix(c,mix(qC,qB,step(.5,fract(a*7.6394373))),smoothstep(9.75,9.75+fwidth(r)*1.5,r)*.85);}
+float gOn=0.;
 vec3 gColour(vec2 p){
- float r=length(p),e=gWay(p)+(gN(p*1.35)-.5)*.30*smoothstep(9.,11.5,r),w=fwidth(e)*.8+.004,on=1.-smoothstep(-w,w,e);
+ float r=length(p),e=gWay(p)+(gN(p*1.35)-.5)*.30*smoothstep(9.,11.5,r),w=fwidth(e)*.8+.004,on=1.-smoothstep(-w,w,e);gOn=on;
  vec3 c=on<1.?gLawn(p):gE,edge=gE*uGreen;c*=uGreen;
  if(e<.3){
   c=mix(c,edge,(1.-smoothstep(.10-w,.10+w,e))*.85);

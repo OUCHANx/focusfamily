@@ -14,8 +14,7 @@ import {packClay} from "./pack-clay.mjs";
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.join(HERE, "..");
 /* out: file in assets/; drop: shapes that no code uses; webp: WebP quality of the pictures (0 = lossless) and their largest side;
    shade: its vertex colours are only soft shade (grey, tools/blender/common.py): kept in the red channel alone, loadGLB in index.html makes them grey again;
-   pal: green is the number of the colour in the list "pal" of the shape (tools/blender/buildings.py);
-   normals: exactness of the normals (10); bits: exactness of the positions (16 where thin layers lie on each other: town, buildings) */
+   normals: exactness of the normals (10); bits: exactness of the positions (16 where thin layers lie on each other: town) */
 /* clay: shapes of the new town (tools/blender/town/): packed by pack-clay.mjs, all named files together in one */
 const TOWN = path.join(HERE, "blender", "town", "out"), HOUSES = ["cafe", "bloom", "school", "green", "light", "station", "wa", "roof", "night", "obs"];
 export const FILES = {
@@ -23,7 +22,6 @@ export const FILES = {
 	chibi: {out: "chibi.glb", bits: 14},
 	/* square, water, trees, rails, train and the country outside: tools/blender/town/houses/plaza.py */
 	plaza: {out: "plaza.glb", clay: ["plaza"]},
-	buildings: {out: "buildings.glb", bits: 12, normals: 8, shade: 1, pal: 1},
 	library: {out: "bld/library.glb", bits: 14},
 	kaykit: {out: "kaykit.glb", bits: 13, shade: 1, webp: [0, 1024], drop: ["box_A", "lamp_table", "pictureframe_large_A", "pillow_A", "pot_A", "rug_rectangle_stripes_A", "shelf_papertowel_decorated", "table_medium", "trash_A"]},
 	props: {out: "props.glb", bits: 14},
@@ -100,7 +98,7 @@ async function pack(name) {
 		if (c.shade) for (const m of d.getRoot().listMeshes()) for (const p of m.listPrimitives()) {
 			const a = p.getAttribute("COLOR_0"); if (!a) continue;
 			const n = a.getCount(), k = a.getElementSize(), f = new Uint8Array(n * 4).fill(255), v = [];
-			for (let i = 0; i < n; i++) { f[i * 4] = Math.round(a.getElement(i, v)[0] * 255); if (c.pal) f[i * 4 + 1] = Math.round(v[1] * 255); else if (k > 2 && Math.abs(v[0] - v[2]) > 0.01) throw Error(name + ": coloured corners in a file with soft shade");
+			for (let i = 0; i < n; i++) { f[i * 4] = Math.round(a.getElement(i, v)[0] * 255); if (k > 2 && Math.abs(v[0] - v[2]) > 0.01) throw Error(name + ": coloured corners in a file with soft shade");
 				if (v[0] < 0.55) throw Error(name + ": a corner darker than 55 % of its colour"); }
 			p.setAttribute("COLOR_0", d.createAccessor().setType("VEC4").setArray(f).setNormalized(true).setBuffer(a.getBuffer()));
 		}

@@ -2,7 +2,7 @@
    birds, fireflies. Everything that moves is worked out on the graphics chip from one clock: a picture costs the processor one number. No file is loaded, and with less
    motion nothing moves.
      dayOf(date)                          {key, S, snow, air, much, wind, lights, pine}: what kind of day it is
-     nature(THREE, {day, bend, hq, reduced}) {alive(material, …), air(), butterflies(spots), birds(), fireflies(spots), smoke(spots), fountain(…), step(seconds, place)} */
+     nature(THREE, {day, bend, hq, reduced}) {alive(material, …), air(), butterflies(spots), birds(), fireflies(spots), smoke(spots), fairy(spots), fountain(…), step(seconds, place)} */
 
 /* ---------- the year ----------
    world: colours of PALETTE (world.js), leaves of hedges and trees; ground: colours of COLOURS (ground.js); trees: [part of the round trees, their colour];
@@ -120,6 +120,9 @@ export function dayOf(d = new Date()) {
 	};
 }
 
+/* somebody who switched the seasons off: always the same fresh day in May */
+export const plainDay = () => ({key: "fresh", S: SEASONS.fresh, snow: 0, air: null, much: 0, wind: 0.8, lights: false, pine: false});
+
 /* ---------- shared pieces of shader ---------- */
 const NOISE = `
 float ffH(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
@@ -145,11 +148,11 @@ export function nature(THREE, {day = dayOf(), bend, hq = true, reduced = false} 
 		},
 		S = day.S;
 
-	/* one patch for a material of the files. o: {wind: [height where it begins, how many metres until all of it, strength], cloud, snow, water} */
+	/* one patch for a material of the files. o: {wind: [height where it begins, how many metres until all of it, strength], cloud, snow: how much of a flat place it covers, bare: name of a number in the shader, 1 = swept, water} */
 	const alive = (m, o = {}) => {
 		if (!m || m.userData.alive) return m;
 		m.userData.alive = 1;
-		const key = `ff-nature${o.wind ? "w" + o.wind.join(",") : ""}${o.cloud ? "c" : ""}${o.snow ? "s" + o.snow : ""}${o.water ? "a" : ""}`,
+		const key = `ff-nature${o.wind ? "w" + o.wind.join(",") : ""}${o.cloud ? "c" : ""}${o.snow ? "s" + o.snow + (o.bare || "") : ""}${o.water ? "a" : ""}`,
 			prev = m.onBeforeCompile,
 			k0 = m.customProgramCacheKey();
 		m.customProgramCacheKey = () => k0 + "|" + key;
@@ -179,7 +182,8 @@ ${o.wind ? `transformed+=ffWind(ffW.xyz,smoothstep(${o.wind[0].toFixed(2)},${(o.
 ${o.water ? `{vec2 q=vFfW.xz;float a=ffN(q*.8+uT*vec2(.16,.07)),b=ffN(q*1.15-uT*vec2(.09,.15)+7.),l=smoothstep(.07,.0,abs(a-b));
 diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.),l*.42);diffuseColor.rgb+=vec3(1.,.98,.9)*smoothstep(.93,1.,ffN(q*3.2+uT*vec2(.5,.3)))*.35;}` : ""}
 ${o.cloud ? "diffuseColor.rgb*=1.-vFfCl*uCloud;" : ""}
-${o.snow ? `diffuseColor.rgb=mix(diffuseColor.rgb,uSnowC,min(1.,uSnow*${(+o.snow).toFixed(2)})*smoothstep(.38,.62,vFfUp+(ffN(vFfW.xz*1.3)-.5)*.3)*smoothstep(1.-uSnow*1.25,1.25-uSnow*1.05,ffN(vFfW.xz*.55+3.)*.6+.4));` : ""}`
+${o.snow ? `{float cv=uSnow*${(+o.snow).toFixed(2)}${o.bare ? `*(1.-.8*${o.bare})` : ""},sn=ffN(vFfW.xz*.55+3.)*.65+ffN(vFfW.xz*1.7+vFfW.y)*.35,sf=smoothstep(.15,.7,length(fwidth(vFfW.xz)));
+diffuseColor.rgb=mix(diffuseColor.rgb,uSnowC,mix(smoothstep(.96-cv,1.02-cv,sn*.9+.05),cv,sf)*smoothstep(.40,.56,vFfUp+(ffN(vFfW.xz*1.3)-.5)*.3)*.96);}` : ""}`
 				);
 		};
 		m.needsUpdate = true;
@@ -389,11 +393,44 @@ p+=(vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0])*position.x+vec3(vie
 		return add(g, m, "smoke");
 	};
 
+	/* ---------- fairy lights in December: spots [x, y, z, radius, height] of the crowns they are wound around ---------- */
+	const fairy = spots => {
+		const each = hq ? 34 : 14,
+			g = quads(spots.length * each, 53),
+			c = new Float32Array(spots.length * each * 4);
+		spots.forEach(([x, y, z, r, h], i) => {
+			for (let k = 0; k < each; k++) {
+				const u = (k + 0.5) / each,
+					a = u * Math.PI * 2 * 4.2 + i * 2.1,
+					w = r * Math.sqrt(Math.max(0.05, 1 - Math.pow(u * 1.75 - 0.75, 2)));
+				c.set([x + Math.sin(a) * w, y + u * h, z + Math.cos(a) * w, k % 4], (i * each + k) * 4);
+			}
+		});
+		g.setAttribute("aP", new THREE.InstancedBufferAttribute(c, 4));
+		const m = own(
+			"ff-fairy",
+			{uOn: {value: 1}},
+			`p=aP.xyz;float on=.72+.28*sin(uT*1.6+aS.x*40.);vN=on;vS.x=aP.w;
+vec3 e=normalize(cameraPosition-p);p+=e*.15;float far=length(cameraPosition-p);
+p+=(vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0])*position.x+vec3(viewMatrix[0][1],viewMatrix[1][1],viewMatrix[2][1])*position.y)*(.34+far*.0045);`,
+			`float d=length(vU*2.-1.);if(d>1.)discard;vec3 k=vS.x<.5?vec3(1.,.80,.36):vS.x<1.5?vec3(1.,.50,.56):vS.x<2.5?vec3(1.,.92,.70):vec3(.46,.82,1.);
+float a=smoothstep(.34,.24,d);c=vec4(mix(k,vec3(1.),a*.55),max(a,pow(1.-d,2.2)*.75*uOn)*vN);`,
+			{soft: true, uni: "uniform float uOn;"}
+		);
+		m.vertexShader = m.vertexShader.replace("attribute vec4 aS;", "attribute vec4 aS;attribute vec4 aP;");
+		/* a light shines in its own colour, whatever the hour is */
+		m.uniforms.uLight = {value: new THREE.Color("#ffffff")};
+		const o = add(g, m, "fairy");
+		o.userData.on = v => (m.uniforms.uOn.value = v);
+		return o;
+	};
+
 	return {
 		U,
 		day,
 		alive,
 		smoke,
+		fairy,
 		air,
 		butterflies,
 		birds,

@@ -260,4 +260,5 @@ def main():
         h.write(f'The files {FILE}-*.woff2 (family "{NAME}") are changed and cut copies of M PLUS Rounded 1c, Nunito and Zen Maru Gothic; tools/fonts.py says how.\n\n' + "\n".join(COPYRIGHT) + "\n" + licence[licence.index("\n\nThis Font Software"):])
 
 
-check() if sys.argv[1:] == ["check"] else main()
+if __name__ == "__main__":
+    check() if sys.argv[1:] == ["check"] else main()

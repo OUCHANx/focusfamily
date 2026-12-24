@@ -190,7 +190,7 @@ if (on("c")) {
 if (on("d")) {
 	/* 55 minutes: five more would open the next place */
 	const v = await app("2026-12-23T18:00", {sessions: [rec("2026-12-22T10:00", 55)]}, 390, 844, "#log"),
-		look = () => v.js("()=>({ak:MC.akari,done:doneMin(),st:totalMin(),looks:Day.looks(),own:Day.own().n,q:Quests.CH[1].qs[0].get(),out:store.get('outbox',[]).length,del:store.get('sessdel',[]).length,open:ROOMS.filter(isOpen).join(),me:myStats()})"),
+		look = () => v.js("()=>({ak:MC.akari,done:doneMin(),st:totalMin(),looks:Day.looks(),own:Day.own().n,q:(Quests.st(),Quests.val(Quests.CH[1],Quests.CH[1].qs[0])),out:store.get('outbox',[]).length,del:store.get('sessdel',[]).length,open:ROOMS.filter(isOpen).join(),me:myStats()})"),
 		a = await look();
 	await v.press("#b-rec");
 	await v.shot("add");

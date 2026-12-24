@@ -10695,10 +10695,12 @@ body:not(.inroom) main{
 	height:var(--hit);
 	min-width:var(--hit);
 	min-height:var(--hit);
-	margin-inline:auto calc(var(--space-1) - var(--space-2));
+	margin:0 calc(var(--space-1) - var(--space-2)) 0 auto;
+	align-self:center;
 	padding:0;
 	display:grid;
 	place-items:center;
+	place-content:center;
 	border:2px solid var(--edge);
 	border-radius:50%;
 	background:var(--card);

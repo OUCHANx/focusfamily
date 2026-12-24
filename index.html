@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-gnXRnk1C4OPCljKyokTP4+Xg/N4Vl+hExD0741bTYwg=' 'sha256-OngEJEKSnrSpfL5Bz4xvwsD1mNkWnCVqXE4kSDFUG9s=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-E/6WxZN6UBwgizF2u7S4JOPCy+/m6w47OklpbrjCfHo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-gnXRnk1C4OPCljKyokTP4+Xg/N4Vl+hExD0741bTYwg=' 'sha256-OngEJEKSnrSpfL5Bz4xvwsD1mNkWnCVqXE4kSDFUG9s=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-8S92qEN8mMlsODBWilKwatOkiy74mKpSaUgusV8rTLY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -10677,7 +10677,7 @@ const FILES = {
 	"js/qr.js": "699684",
 	"js/story.js": "216db7",
 	"js/week.js": "72c019",
-	"assets/bld/library.glb": "acf6b0",
+	"assets/bld/library.glb": "d65d6f",
 	"assets/buildings.glb": "d16cd7",
 	"assets/chars.glb": "b99fb7",
 	"assets/chibi.glb": "de45f3",
@@ -19879,7 +19879,7 @@ const kaykitParts = partGroup(async () => {
 });
 const roomParts = async () =>
 	Object.assign({}, ...(await Promise.all([propParts(), kaykitParts(), kitParts()])));
-/* town: the plaza layout (tools/blender/plaza.py) and one building per slot (tools/blender/buildings.py; bld/<name>.glb: tools/blender/hf_building.py) */
+/* town: the plaza layout (tools/blender/plaza.py) and one building per slot (tools/blender/buildings.py; bld/library.glb: tools/blender/library.py) */
 const buildingParts = partGroup(async () => {
 	const [all, ...own] = await Promise.all([
 			loadGLB("buildings.glb"),

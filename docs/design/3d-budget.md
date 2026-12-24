@@ -34,7 +34,7 @@ No single .glb over 1.5 MB. A line with `*` is the sum of the files it matches.
 | `assets/plaza.glb` | 620 | town |
 | `assets/plaza.json` | 5 | town |
 | `assets/buildings.glb` | 430 | town |
-| `assets/bld/library.glb` | 450 | town |
+| `assets/bld/library.glb` | 150 | town |
 | `assets/props.glb` | 20 | rooms, My Home (fetched ahead 4 s after the town stands) |
 | `assets/kaykit.glb` | 190 | rooms, My Home (same) |
 | `assets/kit.glb` | 30 | rooms, My Home (same) |
@@ -162,7 +162,7 @@ Ways to call it: `sh tools/build-assets.sh` (all), `sh tools/build-assets.sh pla
 
 Tools, development only (`cd tools && npm install`): gltfpack, meshoptimizer and glTF Transform (MIT), sharp (Apache-2.0). In the app the files are read by three.js's own `meshopt_decoder.module.js`, same version as three itself (both in `vendor/`).
 
-- Blender cannot open the packed files. Use the plain ones: `tools/build/<name>.glb`, or `tools/models/` for the two files without a script here (kaykit, library).
+- Blender cannot open the packed files. Use the plain ones: `tools/build/<name>.glb`, or `tools/models/` for the file without a script here (kaykit).
 - Shapes must look the same after packing: `node scenes.mjs shoot <folder>` before and after, then `node scenes.mjs compare <before> <after>`. On 2026-12-23 all 42 pictures differed in at most 0.1 % of the pixels, single dots along edges.
 - A rebuild from unchanged scripts gives the same names, triangles and outer sizes. Two known differences, both from Blender versions and platforms: which of two equal corners is kept (a few bytes) and, in `chibi.glb`, the closed top of the sleeve inside the shoulder (1.4 mm). The shipped `chibi.glb` is packed from the plain file reviewed in December.
 - When a file fails to load, the fallback must still appear: `node fallbacktest.mjs`.

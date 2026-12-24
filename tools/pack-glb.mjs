@@ -15,7 +15,7 @@ export const FILES = {
 	chibi: {out: "chibi.glb", bits: 14},
 	plaza: {out: "plaza.glb"},
 	buildings: {out: "buildings.glb"},
-	library: {out: "bld/library.glb", bits: 14, webp: [80, 1024]},
+	library: {out: "bld/library.glb"},
 	kaykit: {out: "kaykit.glb", webp: [0, 1024], drop: ["box_A", "lamp_table", "pictureframe_large_A", "pillow_A", "pot_A", "rug_rectangle_stripes_A", "shelf_papertowel_decorated", "table_medium", "trash_A"]},
 	props: {out: "props.glb"},
 	kit: {out: "kit.glb"},

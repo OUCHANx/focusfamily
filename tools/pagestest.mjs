@@ -282,7 +282,8 @@ await part("e", async () => {
 
 await part("f", async () => {
 	const page = fs.readFileSync(path.join(ROOT, "index.html"), "utf8"),
-		cut = page.slice(page.indexOf("const CARE = "), page.indexOf("const plain = ")),
+		from = page.indexOf("const CARE = "),
+		cut = page.slice(from, page.indexOf("const plain = ", from)),
 		care = new Function(cut + ";return careTalk")(),
 		F = JSON.parse(fs.readFileSync(path.join(ROOT, "tools", "care-fixture.json"), "utf8")),
 		G = JSON.parse(fs.readFileSync(path.join(ROOT, "tools", "filter-fixture.json"), "utf8")).ordinary.map(x => (typeof x === "string" ? x : x[0]));

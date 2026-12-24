@@ -40,7 +40,7 @@ const walk = d => fs.readdirSync(d, {withFileTypes: true}).flatMap(e => (e.isDir
 if (process.argv[2] === "check") {
 	const bad = [], want = fs.readFileSync(path.join(OUT, "HASHES.txt"), "utf8");
 	if (want !== table()) bad.push("a file in /vendor is not the one this script wrote (run node vendor.mjs)");
-	for (const f of ["index.html", "tools/charlab.html", ...fs.readdirSync(path.join(ROOT, "js")).map(f => "js/" + f)]) {
+	for (const f of ["index.html", "tools/charlab.html", ...walk(path.join(ROOT, "js")).map(f => path.relative(ROOT, f))]) {
 		const text = fs.readFileSync(path.join(ROOT, f), "utf8");
 		/* also the names in lists such as "postprocessing/RenderPass", which are put together with .js at run time */
 		for (const m of text.matchAll(/["'](?:three\/addons\/)?((?:controls|csm|curves|effects|environments|exporters|geometries|interactive|libs|lights|lines|loaders|materials|math|misc|modifiers|objects|postprocessing|shaders|textures|utils)\/[A-Za-z_.0-9]+?)(?:\.js)?["']/g))

@@ -2287,14 +2287,6 @@ dialog h2{
 button[data-del],button[data-rm]{
 	color:var(--danger)
 }
-dialog.cc canvas.ccp3,dialog.cc #ccPrev{
-	width:100%;
-	height:auto;
-	aspect-ratio:400/480;
-	display:block;
-	border-radius:var(--r-l);
-	background:var(--figure)
-}
 .ccstart{
 	display:grid;
 	grid-template-columns:repeat(4,1fr);
@@ -2712,14 +2704,6 @@ a.btn{
 /* 7. the floating hint never sits under a card, dialog or the reward */
 .stage:has(#reward:not([hidden])) #hint,.stage:has(#bcard:not([hidden])) #hint,.stage:has(#places:not([hidden])) #hint,body:has(.over>.sheetp:not([hidden]):not(.docked)) #hint,body:has(dialog[open]) #hint{
 	display:none
-}
-.clprev canvas{
-	width:100%;
-	height:auto;
-	aspect-ratio:320/400;
-	display:block;
-	border-radius:var(--r-l);
-	background:var(--figure)
 }
 /* the coach stands above whatever card or sheet is open; Coach.place() sets left, top and the width */
 /* the name the first step points at: a soft ring that breathes */
@@ -8119,15 +8103,20 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 }
 /* the same thing on somebody else, until the own picture is ready: one cell (7 to 9) of a strip */
 .wd-p i.wd-s{
+	position:absolute;
+	inset:0;
+	margin:auto;
 	height:100%;
 	aspect-ratio:7/9;
 	background-size:auto 100%;
 	background-repeat:no-repeat
 }
 .wd-p img.wd-s{
+	position:absolute;
+	inset:0;
+	margin:auto;
 	height:100%;
-	aspect-ratio:4/5;
-	object-fit:contain
+	width:auto
 }
 .wd-p .fp{
 	display:grid;

@@ -38,7 +38,7 @@ FIGURES, FIG_SCALE, FIG_MID = "0123456789:.,+-−/%", 1.05, 375  # 1.05: as high
 UP, DOWN = 880, -120
 CLOSE, OPEN, TRIM = "、。，．」』）］｝】〉》〕", "「『（［｛【〈《〔", 460  # 500 would be the whole empty half
 SLICE, RARE = 150, 220  # signs in one c file (about 30 kB) and in one d file (about 50 kB)
-BASE = {chr(c) for r in ((0x20, 0x7F), (0xA0, 0x100), (0x2010, 0x2027), (0x3000, 0x3100), (0xFF01, 0xFF5F)) for c in range(*r)} | set("←↑→↓−×○●◎△▲▼□■☆★♪※々〆")
+BASE = {chr(c) for r in ((0x20, 0x7F), (0xA0, 0x100), (0x2010, 0x2027), (0x3000, 0x3100), (0xFF01, 0xFF5F)) for c in range(*r)} | set("←↑→↓−×✕○●◎△▲▼□■☆★♪※々〆")
 KANJI = ("\u4e00", "\u9fff")
 
 

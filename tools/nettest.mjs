@@ -56,13 +56,15 @@ const part={
 async own(){const v=await visit();ok('own: the town stands behind the first dialog',await drawn(v.p));await W(2500);await shot(v.p,'own-first');
   ok('own: no request to another address',!v.out.length,v.out);ok('own: nothing refused by the policy',!v.bad.length,v.bad);ok('own: no page error',!v.errs.length,v.errs);
   ok('own: no server set, so its client is not loaded',!v.own.some(u=>u.includes('supabase')));
-  const f=await v.p.evaluate(async()=>{await document.fonts.ready;return[...document.fonts].filter(f=>f.status==='error').length});const font=v.own.filter(u=>u.endsWith('.woff2')).map(u=>u.replace(/.*ff-maru-|.woff2/g,''));ok('own: letters of all three weights, only the files that are needed',['500-a','700-a','800-a'].every(x=>font.includes(x))&&font.length<=6&&font.every(x=>/-[ab]$/.test(x)),[f,font]);
+  const f=await v.p.evaluate(async()=>{await document.fonts.ready;return[...document.fonts].filter(f=>f.status==='error').length});const font=v.own.filter(u=>u.endsWith('.woff2')).map(u=>u.replace(/.*ff-maru-|.woff2/g,''));ok('own: letters of all three weights, only the files that are needed',['500-a','700-a','800-a'].every(x=>font.includes(x))&&font.length<=7&&font.every(x=>/^\d00-(a|b|[cd]\d+)$|\/sign\/grand$/.test(x)),[f,font]);
+  /* the letters of the first view: all files together at most 220 kB (docs/design/3d-budget.md) */
+  const kB=v.own.filter(u=>u.endsWith('.woff2')).reduce((a,u)=>a+fs.statSync(path.join(ROOT,new URL(u,'http://x').pathname)).size,0)/1e3;ok('own: at most 220 kB of letters',kB>0&&kB<=220,Math.round(kB));
   console.log('     letters:',font.join(' '));await v.ctx.close()},
 async policy(){const v=await visit({prefs:ROOM,vp:{width:1280,height:800},acceptDownloads:true,permissions:['clipboard-read','clipboard-write']}),{p}=v;ok('policy: the room stands',await drawn(p));await W(1500);await dialogs(p);
   const pip=await p.evaluate(()=>'documentPictureInPicture'in window);
   const [,w]=pip?await Promise.all([p.evaluate(()=>document.getElementById('b-pip').click()),v.ctx.waitForEvent('page',{timeout:6000}).catch(()=>null)]):[];
-  await W(1200);const inPip=pip&&await p.evaluate(()=>{const w=documentPictureInPicture.window;return w&&w.document.querySelector('b').textContent+'|'+w.getComputedStyle(w.document.querySelector('b')).fontSize});
-  if(inPip)ok('policy: small timer window with its style',/\d:\d\d\|46px/.test(inPip),inPip);else console.log('     small timer window: not possible in this browser, checked by its parts only');
+  await W(1200);const inPip=pip&&await p.evaluate(()=>{const w=documentPictureInPicture.window;return w&&w.document.querySelector('b').textContent+'|'+(Math.abs(parseFloat(w.getComputedStyle(w.document.querySelector('b')).fontSize)-Math.min(w.innerWidth*.23,w.innerHeight*.46))<1?'big':'plain')});
+  if(inPip)ok('policy: small timer window with its style',/\d:\d\d\|big/.test(inPip),inPip);else console.log('     small timer window: not possible in this browser, checked by its parts only');
   await p.evaluate(()=>window.documentPictureInPicture?.window?.close());
   /* music, rain and the bell are made in the page */
   await p.evaluate(()=>document.querySelector('#drawer [data-go=music]').click());await W(500);await p.evaluate(()=>document.querySelectorAll('#spkP button:not([data-sp=close])').forEach((x,i)=>i<6&&x.click()));await W(1500);await shot(p,'policy-speaker');

@@ -22,7 +22,7 @@ export function faceSVG({hair = 0, skin = SKIN[0], hairC = HAIR[0], cloth = CLOT
 
 /* where the stage stands: what must be in the picture, how much air around it, how far the figure is turned, and the lowest part of it that may be cut off (0 to 1) */
 const VIEW = {
-	bust: {of: "head", air: 1.12, turn: 0.28, down: 0.16},
+	bust: {of: "face", air: 1.5, turn: 0.28, down: 0.06},
 	head: {of: "head", air: 1.06, turn: 0.32},
 	face: {of: "face", air: 0.94, turn: 0},
 	body: {of: "body", air: 1.12, turn: 0.32},
@@ -34,6 +34,13 @@ const VIEW = {
 };
 const SIZE = 176,
 	FOV = 24;
+
+/* the light on a figure in a picture or on a stage: bright from the front, and the chin stays as light as the cheeks */
+export const lightUp = (T, sc) => {
+	const sun = new T.DirectionalLight("#fff0dc", 1.15);
+	sun.position.set(1.2, 2.2, -3.4);
+	sc.add(new T.HemisphereLight("#fffaf2", "#e2bfae", 2.6), sun);
+};
 
 /* three: () => three.js, parts: () => {CH, v2}, off: () => true where 3D does not work */
 export function studio({three, parts, off}) {
@@ -65,10 +72,8 @@ export function studio({three, parts, off}) {
 		r.setPixelRatio(1);
 		r.setSize(SIZE, SIZE, false);
 		r.toneMapping = T.ACESFilmicToneMapping;
-		const sc = new T.Scene(),
-			sun = new T.DirectionalLight("#ffe8cc", 1.6);
-		sun.position.set(1.5, 3, -3);
-		sc.add(new T.HemisphereLight("#fff4e6", "#6a5a7a", 2.1), sun);
+		const sc = new T.Scene();
+		lightUp(T, sc);
 		return (stage = {T, C, r, sc, cam: new T.PerspectiveCamera(FOV, 1, 0.1, 20)});
 	}
 	/* the box around what the view shows; the numbers behind it stand in when a figure is built in another way */

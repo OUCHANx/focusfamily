@@ -1,4 +1,4 @@
--- Focusfamily: 新しい、空のデータベースを1回で用意するファイル（schema.sql から schema14.sql までを順番につなげたもの）
+-- Focusfamily: 新しい、空のデータベースを1回で用意するファイル（schema.sql から schema15.sql までを順番につなげたもの）
 -- このファイルは node tools/allsql.mjs が作る。手で直さない（直すのは、もとの schema ファイル）。
 -- 使い方: 新しいプロジェクトの SQL Editor で、このファイルを丸ごと1回実行する。もう使っているデータベースでは何もしないで止まる（足りない schema ファイルだけを実行する）。
 
@@ -6390,5 +6390,110 @@ grant execute on function public.my_inbox(bigint, bigint), public.cheer(text), p
 select public._schema_ran('14');
 
 select 'できました。これで終わりです（schema14.sql）' as "結果";
+
+-- ==================== schema15.sql ====================
+-- Focusfamily 第15段階: グループの1週間のまとめ（名前は、出してよいと決めた人だけ）、テスト週間にまとめて参加する・まとめて消す、招待のおそろいの服
+-- Supabase の SQL Editor でこのファイルを丸ごと1回実行する（schema14.sql のあと）。何度実行しても壊れない。
+-- いちばん下に「できました」と出たら終わり。書き換えるところはない。
+-- 注意: あとから古い schema ファイルを実行し直したときは、最後にもう一度 schema11.sql → schema13.sql → schema14.sql → schema15.sql の順で実行する。
+-- 前のアプリも、このファイルを実行したあとそのまま動く（前からある関数の名前・引数・返す列は変えていない）。
+--
+-- 決まり:
+--   ・まとめに出るのは、グループ全体の合計・目標・3人以上が勉強した日の数・人数だけ。だれが勉強したか、だれがしていないかは返さない。
+--   ・まとめの絵に名前が出るのは、自分で「出してよい」を選んだ人だけ（はじめは出ない。13歳以上だけ）。勉強したかどうかに関係なく、選んだ人みんなが出る。
+--   ・公開グループは知らない人どうしなので、名前は1つも返さない。
+--
+-- 新しい関数（ログインした人だけ）:
+--   group_card        グループの今週（または先週）のまとめ / group_named まとめの絵に自分の名前を出してよいか
+--   join_group_test   テスト週間の約束に、まとめて参加する・やめる / end_group_test リーダー: これからのテスト週間の約束を消す
+--   my_pair           わたしを招待した友だちが、おそろいの服をもらっているか
+
+do $$ begin
+  if to_regprocedure('public.week_board(bigint)') is null or to_regprocedure('public._schema_ran(text)') is null then
+    raise exception '先に schema14.sql を実行してください（何も変わっていません）';
+  end if;
+end $$;
+
+-- ---------- 1. グループの1週間のまとめ ----------
+-- named: まとめの絵に名前を出してよい（本人が決める。グループごと）
+alter table public.group_members add column if not exists named boolean not null default false;
+
+-- p_back 0=今週 / 1=先週（それより前は見られない）。メンバーだけ。
+-- {week 月曜の日付, until その週の終わり（ミリ秒）, minutes 全員の合計（1人1日600分まで）, goal 目標（時間。0=なし）, days 3人以上が勉強した日の数, members 人数,
+--  public: true 公開グループ, named 自分は名前を出す（公開グループにはない）, names: [出してよいと決めた人の名前]}。見られないとき null
+create or replace function public.group_card(p_id bigint, p_back int default 0) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare uid uuid := auth.uid(); w date := _week_of(_study_day(now())) - 7 * least(greatest(coalesce(p_back, 0), 0), 1); g groups; who uuid[]; out jsonb;
+begin
+  select * into g from groups where id = p_id;
+  if uid is null or g.id is null or not _gmember(p_id, uid) then return null; end if;
+  select array_agg(m.user_id) into who from group_members m where m.group_id = p_id and not _blocked(m.user_id, uid);
+  with d as materialized (select * from _week_days(who, w))
+  select jsonb_strip_nulls(jsonb_build_object('week', w, 'until', floor(extract(epoch from _day_at(w + 7)) * 1000)::bigint, 'minutes', (select coalesce(sum(minutes), 0) from d), 'goal', g.week_goal,
+    'days', (select count(*) from (select day from d group by day having count(*) >= 3) x), 'members', cardinality(who), 'public', case when g.is_public then true end,
+    'named', case when not g.is_public then (select m.named and _grown(uid) from group_members m where m.group_id = p_id and m.user_id = uid) end,
+    'names', case when g.is_public then '[]'::jsonb else coalesce((select jsonb_agg(p.name order by m.joined_at, m.user_id) from group_members m join profiles p on p.user_id = m.user_id
+      where m.group_id = p_id and m.named and m.user_id = any (who) and _grown(m.user_id) and not _banned(m.user_id) and coalesce(p.name, '') <> ''), '[]') end)) into out;
+  return out;
+end $$;
+
+-- まとめの絵に自分の名前を出してよいか。'ok' / 'no'（メンバーではない・公開グループ・13歳未満か、まだ答えていない）
+create or replace function public.group_named(p_id bigint, p_on boolean) returns text
+language plpgsql security definer set search_path = public as $$
+declare uid uuid := auth.uid();
+begin
+  if uid is null or coalesce(p_on, false) and (not _grown(uid) or exists (select 1 from groups where id = p_id and is_public)) then return 'no'; end if;
+  update group_members set named = coalesce(p_on, false) where group_id = p_id and user_id = uid;
+  return case when found then 'ok' else 'no' end;
+end $$;
+
+-- ---------- 2. テスト週間にまとめて参加する ----------
+-- group_test_week（schema14.sql）が作った、これからの約束ぜんぶに参加する・やめる。やめても約束は消えない。'ok' / 'no' メンバーではない・約束がない
+create or replace function public.join_group_test(p_id bigint, p_join boolean) returns text
+language plpgsql security definer set search_path = public as $$
+declare uid uuid := auth.uid(); l bigint[];
+begin
+  if uid is null or not _gmember(p_id, uid) then return 'no'; end if;
+  select array_agg(id) into l from group_plans where group_id = p_id and title = 'テスト週間' and starts_at + make_interval(mins => minutes) > now() and not _blocked(created_by, uid);
+  if l is null then return 'no'; end if;
+  if coalesce(p_join, false) then insert into group_plan_members (plan_id, user_id) select x, uid from unnest(l) x on conflict do nothing;
+  else delete from group_plan_members where plan_id = any (l) and user_id = uid; end if;
+  return 'ok';
+end $$;
+
+-- リーダーだけ: まだ始まっていないテスト週間の約束を、ぜんぶ消す。'ok' / 'no'
+create or replace function public.end_group_test(p_id bigint) returns text
+language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null or not exists (select 1 from groups where id = p_id and owner = auth.uid()) then return 'no'; end if;
+  delete from group_plans where group_id = p_id and title = 'テスト週間' and starts_at > now();
+  return case when found then 'ok' else 'no' end;
+end $$;
+
+-- ---------- 3. おそろいの服 ----------
+-- 3人が「はじめての25分」を終えると、招待した人におそろいの服がとどく。その3人（とそのあとの人）にもとどく: 自分が25分を終えていて、招待した人が3人以上になっているとき true
+create or replace function public.my_pair() returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from invites i where i.friend = auth.uid() and i.done_at is not null and i.inviter is not null and (select count(*) from invites x where x.inviter = i.inviter and x.done_at is not null) >= 3);
+$$;
+
+-- ---------- 4. 自分のデータの書き出しに足す ----------
+-- my_data は schema14.sql のもの。「まとめの絵に名前を出す」にしているグループの名前だけを足す
+do $$
+declare f text := pg_get_functiondef('public.my_data()'::regprocedure);
+begin
+  if position('named_groups' in f) = 0 then
+    execute replace(f, '''emptied'',', '''named_groups'', coalesce((select jsonb_agg(g.name order by g.name) from group_members m join groups g on g.id = m.group_id where m.user_id = uid and m.named), ''[]''), ''emptied'',');
+  end if;
+end $$;
+
+-- ---------- 5. だれが呼べるか ----------
+revoke all on function public.group_card(bigint, int), public.group_named(bigint, boolean), public.join_group_test(bigint, boolean), public.end_group_test(bigint), public.my_pair() from public, anon;
+grant execute on function public.group_card(bigint, int), public.group_named(bigint, boolean), public.join_group_test(bigint, boolean), public.end_group_test(bigint), public.my_pair() to authenticated;
+
+-- いちばん最後: このファイルまで終わったしるし
+select public._schema_ran('15');
+
+select 'できました。これで終わりです（schema15.sql）' as "結果";
 
 select 'できました。これで終わりです（all.sql）。運営の合言葉はまだありません。schema11.sql のはじめに書いてあるやり方で決めてください' as "結果";

@@ -20,17 +20,20 @@ const asUser=(uid,sql,vals)=>db.transaction(async tx=>{await tx.query(`select se
 const CODES={'42883':[404,'PGRST202'],'42P01':[404,'PGRST205'],'42501':[403,'42501']};
 let calls=[],net='ok',skew=0;
 /* the times in the answers of the new functions follow the moved clock */
-const moved=x=>!skew||!x||typeof x!=='object'?x:Array.isArray(x)?x.map(moved):Object.fromEntries(Object.entries(x).map(([k,v])=>[k,['now','at','since','until'].includes(k)&&v>1e12?v+skew:moved(v)]));
+const moved=x=>!skew||!x||typeof x!=='object'?x:Array.isArray(x)?x.map(moved):Object.fromEntries(Object.entries(x).map(([k,v])=>[k,['now','at','since','until','quiet'].includes(k)&&v>1e12?v+skew:k==='starts_at'&&v?new Date(Date.parse(v)+skew).toISOString():moved(v)]));
+/* and the times the pages send (sessions, promises) are brought back to the clock of the database */
+const back=x=>!skew||!x||typeof x!=='object'?x:Array.isArray(x)?x.map(back):Object.fromEntries(Object.entries(x).map(([k,v])=>[k,['started_at','ended_at','p_starts','p_first'].includes(k)&&v?new Date(Date.parse(v)-skew).toISOString():v]));
 const has=async(t,c)=>(await db.query('select 1 from information_schema.columns where table_name=$1 and column_name=$2',[t,c])).rows.length>0;
-const advance=async(min,user)=>{const by=`make_interval(secs=>${+min*60})`,lease=await has('seat_claims','until_at');
+const advance=async(min,user,world)=>{const by=`make_interval(secs=>${+min*60})`,lease=await has('seat_claims','until_at');
   await db.query(`update seat_claims set updated_at=updated_at-${by},since=since-${by}${lease?`,until_at=until_at-${by}`:''} where $1='' or user_id::text=$1`,[user]);
   if(user)return;
-  for(const[t,c]of[['room_messages','created_at'],['gifts','created_at'],['seat_visits','left_at'],['room_now','at'],['server_state','at']])if(await has(t,c))await db.query(`update ${t} set ${c}=${c}-${by} where ${c}>'2000-01-01'`)};
+  for(const[t,c]of[['room_messages','created_at'],['gifts','created_at'],['seat_visits','left_at'],['room_now','at'],['server_state','at']])if(await has(t,c))await db.query(`update ${t} set ${c}=${c}-${by} where ${c}>'2000-01-01'`);
+  if(world)for(const[t,c]of[['sessions','started_at'],['sessions','ended_at'],['study_plans','starts_at'],['group_plans','starts_at']])if(await has(t,c))await db.query(`update ${t} set ${c}=${c}-${by}`)};
 http.createServer(async(req,res)=>{if(req.method==='OPTIONS')return send(res,204);
   let body='';for await(const c of req)body+=c;const u=new URL(req.url,'http://x'),q=u.searchParams;
   const tok=(req.headers.authorization||'').split(' ')[1]||'';let uid='';try{uid=JSON.parse(Buffer.from(tok.split('.')[1]||'','base64url')).sub||''}catch(e){}
   try{
-    if(u.pathname==='/mock/advance'){await advance(q.get('min')||0,q.get('user')||'');if(q.get('world'))skew+=q.get('min')*60e3;return send(res,200,'ok')}
+    if(u.pathname==='/mock/advance'){await advance(q.get('min')||0,q.get('user')||'',q.get('world'));if(q.get('world'))skew+=q.get('min')*60e3;return send(res,200,'ok')}
     if(u.pathname==='/mock/sql')return send(res,200,(await db.exec(body)).at(-1)?.rows||[]);
     if(u.pathname==='/mock/calls'){const r=calls;if(q.get('reset'))calls=[];return send(res,200,r)}
     if(u.pathname==='/mock/net'){net=q.get('mode')||'ok';return send(res,200,net)}
@@ -47,11 +50,11 @@ http.createServer(async(req,res)=>{if(req.method==='OPTIONS')return send(res,204
     if(uid)await db.query('insert into auth.users values ($1) on conflict do nothing',[uid]);
     console.log(req.method,decodeURIComponent(req.url).slice(0,160),uid.slice(0,6));
     const m=u.pathname.match(/^\/rest\/v1\/rpc\/(\w+)/);
-    if(m){const fn=m[1],args=body?JSON.parse(body):{},ks=Object.keys(args).filter(k=>/^\w+$/.test(k));const sql=`select * from public.${fn}(${ks.map((k,i)=>`${k}=>$${i+1}`).join(',')})`;
+    if(m){const fn=m[1],args=back(body?JSON.parse(body):{}),ks=Object.keys(args).filter(k=>/^\w+$/.test(k));const sql=`select * from public.${fn}(${ks.map((k,i)=>`${k}=>$${i+1}`).join(',')})`;
       const r=await asUser(uid,sql,ks.map(k=>args[k]===null||Array.isArray(args[k])?args[k]:typeof args[k]==='object'?JSON.stringify(args[k]):args[k]));
-      if(SETOF.has(fn))return send(res,200,r.rows);const row=r.rows[0];return send(res,200,row?moved(Object.values(row)[0]):null)}
+      if(SETOF.has(fn))return send(res,200,skew?r.rows.map(x=>x.starts_at?{...x,...moved({starts_at:x.starts_at})}:x):r.rows);const row=r.rows[0];return send(res,200,row?moved(Object.values(row)[0]):null)}
     const t=u.pathname.match(/^\/rest\/v1\/(\w+)/);
-    if(t&&req.method==='POST'){const rows=[].concat(JSON.parse(body||'[]'));if(!rows.length)return send(res,201,[]);const cols=[...new Set(rows.flatMap(Object.keys))].filter(k=>/^\w+$/.test(k)).join(',');
+    if(t&&req.method==='POST'){const rows=back([].concat(JSON.parse(body||'[]')));if(!rows.length)return send(res,201,[]);const cols=[...new Set(rows.flatMap(Object.keys))].filter(k=>/^\w+$/.test(k)).join(',');
       await asUser(uid,`insert into public.${t[1]}(${cols}) select ${cols} from json_populate_recordset(null::public.${t[1]},$1) on conflict do nothing`,[JSON.stringify(rows)]);return send(res,201,[])}
     if(t){if(req.method!=='GET')return send(res,201,[]);const conds=[],vals=[];for(const [k,v] of q){if(k==='select'||!/^\w+$/.test(k))continue;const [op,...rest]=v.split('.');vals.push(skew&&k==='updated_at'?new Date(Date.parse(rest.join('.'))-skew).toISOString():rest.join('.'));conds.push(`${k} ${op==='gt'?'>':'='} $${vals.length}`)}
       const r=await asUser(uid,`select * from public.${t[1]}${conds.length?' where '+conds.join(' and '):''}`,vals);return send(res,200,r.rows)}

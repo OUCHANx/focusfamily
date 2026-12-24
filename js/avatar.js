@@ -253,6 +253,23 @@ export const PRESETS = {
 		top: {id: "top_sailor", color: "#fdfbf6"},
 		bottom: {id: "bottom_skirt_plain", color: "#46507e"},
 		shoes: {id: "shoes_basic", color: "#7a4632"}
+	},
+	/* a pair for two friends, the same clothes in the colours of two skies. The hair stays the student's own */
+	pairdusk: {
+		name: "おそろいの夕やけ",
+		top: {id: "top_starhoodie", color: "#f0909c"},
+		bottom: {id: "bottom_denim", color: "#a9c3e4"},
+		shoes: {id: "shoes_sneakers", color: "#f4584e"},
+		headwear: {id: "headwear_cap", color: SUN},
+		back: {id: "back_rucksack", color: "#ff8a5c"}
+	},
+	pairnight: {
+		name: "おそろいの夜空",
+		top: {id: "top_starhoodie", color: INK},
+		bottom: {id: "bottom_denim", color: "#3f5788"},
+		shoes: {id: "shoes_sneakers", color: "#4f96e0"},
+		headwear: {id: "headwear_cap", color: "#3b6fc4"},
+		back: {id: "back_rucksack", color: "#5f9be8"}
 	}
 };
 /* rewards: looks open with study milestones; nothing is paid and basic self-expression is never locked */
@@ -270,12 +287,14 @@ export const SKIN_UNLOCK = {
 	studio: {sess: 25},
 	rainy: {days: 5},
 	spell: {min: 1500},
-	orbit: {min: 3000}
+	orbit: {min: 3000},
+	pairdusk: {inv: 3},
+	pairnight: {inv: 3}
 };
-/* st (looks() in js/day.js): {min, sess: sessions from 15 minutes on, days: days of this week, best: most days in any week}. A look that needs days in a week stays open once a week had them; `have` is what this week has */
+/* st (looks() in js/day.js): {min, sess: sessions from 15 minutes on, days: days of this week, best: most days in any week, inv: invited friends who finished their first 25 minutes}. A look that needs days in a week stays open once a week had them; `have` is what this week has */
 export function skinStatus(key, st) {
 	const u = SKIN_UNLOCK[key] || {},
-		kind = u.sess != null ? "sess" : u.days != null ? "days" : "min",
+		kind = ["sess", "days", "inv"].find(k => u[k] != null) || "min",
 		need = u[kind] || 0,
 		have = st[kind] || 0;
 	return {open: Math.max(have, kind === "days" ? st.best || 0 : 0) >= need, kind, need, have, ratio: Math.min(1, need ? have / need : 1)};

@@ -2,7 +2,7 @@
    auth.uid(), then checks the friends, gifts and room-number functions. Usage: cd tools && node sql-test.mjs [12|13|14]
    12 = the files up to schema12.sql, and schema12b.sql at the end (what a database looks like before schema13.sql).
    13 = the same checks with schema13.sql from the start (what it changes on purpose stands in SAME13), then the checks of schema13.sql.
-   14 = the checks of schema14.sql and of supabase/all.sql (sql-test14.mjs).
+   14 = the checks of schema14.sql, schema15.sql and of supabase/all.sql (sql-test14.mjs).
    Without a word all run, side by side.
    Add a check here whenever a schema file adds a function. schema2.sql runs with stand-ins for crypt/gen_salt; the operator
    password is set before it runs, so the test also proves that running schema2.sql again does not overwrite it.

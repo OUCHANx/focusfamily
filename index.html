@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-XS6YDYzDeCQ6FjUtCD7/ImbC2euI/QIYIvxYWCiqhm0=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-WC0O9BWvGBG8D99xTgMLkusEQA2we3BER1CZK2806wU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-XS6YDYzDeCQ6FjUtCD7/ImbC2euI/QIYIvxYWCiqhm0=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-Tm3eL4vJ2u+drPrAiueFySWpRcDNqpCHxvDahvlJIeM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -5574,6 +5574,13 @@ input:disabled,select:disabled,textarea:disabled{
 	font-size:var(--fs-2);
 	text-decoration:underline;
 	cursor:pointer
+}
+/* sent already: no button that calls for a tap */
+.prof .sb2.gift:disabled{
+	background:var(--card);
+	border:1px solid var(--line);
+	color:var(--soft);
+	cursor:default
 }
 /* inviting */
 .fr .frwhy{
@@ -20850,7 +20857,7 @@ Object.assign(I18N.ja, {
 	pm_limit: "さそえるのは、1日10回、これからの約束は5つまでです",
 	pm_invalid: "その時間は、もう選べません",
 	pm_error: "送れませんでした。もう一度どうぞ",
-	pmYesOk: "約束しました。{w}に会いましょう",
+	pmYesOk: "約束しました。{w}に、いっしょにやりましょう",
 	pmNear: "もうすぐ約束の時間です",
 	pmSoonP: "{n}さんと、{w}から{m}分",
 	pmSoonMsg: "あと{k}分で、{n}さんとの約束の時間です",

@@ -81,7 +81,7 @@ for (const h of ["beret", "straw"]) {
 }
 /* a wall that is not shown has no shade on the floor either */
 const feet = await p.evaluate(() => ({...window.__ff.Map3D.feet}));
-say(feet.n > 20 && feet.walls >= 3 && feet.shown.slice(1, 1 + feet.walls).includes(0), "soft shade at the foot of things; the open front has none", JSON.stringify(feet));
+say(feet.n > 20 && feet.walls >= 3 && feet.shown.slice(1, 1 + feet.walls).includes(0), "soft shade at the foot of things; the open front has none", JSON.stringify({...feet, list: feet.list.length}));
 /* sit down the way a student does */
 const sat = await p.evaluate(() => { const x = [...document.querySelectorAll("button")].find(x => /座る|すわる/.test(x.textContent) && x.offsetParent && !x.disabled); x?.click(); return x?.textContent.trim(); });
 await p.waitForTimeout(2500);
@@ -97,6 +97,14 @@ await p.waitForFunction(() => window.__ffHome && window.__ff.Map3D.feet.walls ==
 const home = await p.evaluate(() => { const M = window.__ff.Map3D, n0 = M.feet.n; window.__ffHome(0); return [n0, M.feet.n]; });
 say(home[0] > 10 && home[1] < home[0], "My Home: a soft shade under every thing, renewed when one is taken away", home.join(" to "));
 await p.screenshot({path: path.join(OUT, "home.png")});
+/* the library: chairs stand back to back, so the hoop around the chosen one must belong to that chair and to no other */
+await p.evaluate(() => window.__ff.switchMap("grand"));
+await p.waitForFunction(() => window.__ffChairs().chairs > 60, null, {timeout: 90000}).catch(() => say(false, "library open"));
+await p.waitForTimeout(1500);
+const lib = (await look()).free, pick = lib.filter((_, i) => i % 9 === 4), got = [];
+for (const i of pick) { await p.evaluate(i => window.__ff.select(i), i); got.push((await look()).mine); }
+say(pick.length > 5 && pick.every((i, k) => got[k] === i), "library: the ring is on the chosen chair, not on the one behind it", `${got.join()} for ${pick.join()}`);
+await p.screenshot({path: path.join(OUT, "library.png")});
 say(!errs.length, "no errors on the page", errs.slice(0, 3).join(" | "));
 await b.close(); srv.close();
 console.log(bad ? `${bad} problem(s)` : "all good");

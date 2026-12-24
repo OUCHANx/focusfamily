@@ -144,7 +144,7 @@ function warmFill(m, key, fill = .16, rim = .1) {
   /* warm self-fill (fake subsurface) + a soft warm rim so silhouettes read against night rooms */
   const prev = m.onBeforeCompile;
   m.onBeforeCompile = (sh, r) => { prev.call(m, sh, r); sh.fragmentShader = sh.fragmentShader.replace("#include <emissivemap_fragment>",
-    `#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb*${fill.toFixed(3)};\n{float rr=1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.);totalEmissiveRadiance += vec3(1.,.9,.82)*pow(rr,3.)*${rim.toFixed(3)};}`) };
+    `#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb*${fill.toFixed(3)};\n{float rr=1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.);totalEmissiveRadiance += vec3(1.,.93,.93)*pow(rr,3.)*${rim.toFixed(3)};}`) };
   m.customProgramCacheKey = () => key + "-warm";
 }
 /* printed patterns on cloth (object space): "stripe" (socks), "stars" (small stars and moons on knit / pyjamas) */
@@ -155,17 +155,14 @@ const PATTERN = (p, c2) => { if (!p) return ""; const c = new THREE.Color(c2); c
     + `float moon=h<.18?(1.-smoothstep(.17,.2,d))*smoothstep(.14,.17,length(f-o-vec2(.08,.05))):0.;diffuseColor.rgb=mix(diffuseColor.rgb,${v},max(star,moon)*.9);}`;
 };
 /* ---------- materials: soft, matte, warm; no metal, low specular, a warm fill so faces never go dark ---------- */
-export function skinMaterial({hq = true} = {}) {
-  return hq ? new THREE.MeshStandardMaterial({color: "#ffffff", roughness: .78, metalness: 0, emissive: "#3a2620", envMapIntensity: .5})
-            : new THREE.MeshLambertMaterial({color: "#ffffff", emissive: "#3a2620"});
-}
+export function skinMaterial() { return new THREE.MeshLambertMaterial({color: "#ffffff", emissive: "#2c1a20"}); }
 export function hairMaterial({hq = true} = {}) {
   if (!hq) return new THREE.MeshLambertMaterial({color: "#ffffff", emissive: "#1c1418", vertexColors: true});
-  const m = new THREE.MeshStandardMaterial({color: "#ffffff", roughness: .72, metalness: 0, emissive: "#1c1418", envMapIntensity: .55, vertexColors: true}); warmFill(m, "chibi-hair", .03, .05); return m;
+  const m = new THREE.MeshLambertMaterial({color: "#ffffff", emissive: "#1c1418", vertexColors: true}); warmFill(m, "chibi-hair", .03, .05); return m;
 }
 export function clothMaterial({hq = true, color = "#ffffff", pattern = null, color2 = "#F4EFE6"} = {}) {
   if (!hq) return new THREE.MeshLambertMaterial({color, emissive: "#1a1420", vertexColors: true});
-  const m = new THREE.MeshStandardMaterial({color, roughness: .92, metalness: 0, emissive: "#1a1420", envMapIntensity: .45, vertexColors: true}); warmFill(m, "chibi-cloth", .06, .08);
+  const m = new THREE.MeshLambertMaterial({color, emissive: "#1a1420", vertexColors: true}); warmFill(m, "chibi-cloth", .06, .08);
   const prev = m.onBeforeCompile;   // soft knit ribs so the sweater doesn't read as vinyl
   m.onBeforeCompile = (sh, r) => { prev.call(m, sh, r);
     sh.vertexShader = "varying vec3 vKnit;\n" + sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvKnit=position;");
@@ -178,8 +175,7 @@ export function clothMaterial({hq = true, color = "#ffffff", pattern = null, col
 export function handMaterial(opts = {}) { const m = skinMaterial(opts); warmFill(m, "chibi-skin"); return m; }
 export function wearMaterial(k, color, {hq = true} = {}) {
   const m = k === "beret" || k === "knit" ? clothMaterial({hq, color})
-    : hq ? new THREE.MeshStandardMaterial({color, roughness: k === "straw" ? .92 : .74, metalness: 0, emissive: k === "crown" ? "#3a2c0a" : "#1a1420", envMapIntensity: .45, vertexColors: true})
-         : new THREE.MeshLambertMaterial({color, emissive: "#1a1420", vertexColors: true});
+    : new THREE.MeshLambertMaterial({color, emissive: k === "crown" ? "#3a2c0a" : "#1a1420", vertexColors: true});
   if (hq && !(k === "beret" || k === "knit")) warmFill(m, "chibi-wear", .06, .08);
   m.side = THREE.DoubleSide; return m;
 }
@@ -230,7 +226,7 @@ export function makeAvatar(parts, av = {}, {hq = true, cloth = "#82945E", pants 
   const cut = k => seated && /^(body|top_|full_|bottom_)/.test(k) ? onSeat(parts[k]) : parts[k];
   mesh(cut(O.top && parts[O.top] ? O.top : "body"), clothM, bodyG);
   for (const x of O.extras || []) { if (!parts[x.part]) continue;   // outfit parts (collar, hood, helmet, bag, book…)
-    const m = x.alpha ? new THREE.MeshStandardMaterial({color: x.color, roughness: .3, metalness: 0, transparent: true, opacity: x.alpha, depthWrite: false, envMapIntensity: .15})   // clear glass (visor)
+    const m = x.alpha ? new THREE.MeshLambertMaterial({color: x.color, transparent: true, opacity: x.alpha, depthWrite: false})   // clear glass (visor)
                       : clothMaterial({hq, color: x.color});
     const e = mesh(cut(x.part), m, x.space === "head" ? headG : bodyG); if (x.alpha) e.renderOrder = 2 }
   const head = mesh(parts.head, skin, headG);

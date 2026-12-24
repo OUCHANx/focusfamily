@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-TrD9zy1eFI+bf9OcQspnxNxRVI7FsF0xhZQPmn9S9TI=' 'sha256-a29sVg/dDhATtHmkDqVO3Y5AQ/tzq1QUO2Y2Fw+x1NM=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-USg6rIagJDnrHsri5j2J/FJ/h9OCk70VK6B/BUocMWQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-TrD9zy1eFI+bf9OcQspnxNxRVI7FsF0xhZQPmn9S9TI=' 'sha256-a29sVg/dDhATtHmkDqVO3Y5AQ/tzq1QUO2Y2Fw+x1NM=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-KccODpUGKIZDyPNi7dv+XDhwFsu0NhD3ZyGyHdIHGTw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -28566,7 +28566,7 @@ const GRADE = {
 		stars: 0.15,
 		heap: ["#ffe2bd", "#d592b4", 1],
 		air: "#ffdccb",
-		orb: ["#ffeeb0", 3.1, 1.25, -0.9, 3.2, 0],
+		orb: ["#ffe6a0", 3.1, 1.2, -0.9, 3.2, 0],
 		view: ["#5a5fc4", "#b77bc4", "#f79a86", "#ffd79a", "#ffe2b4", "#ffb99a", "#b06fa6"],
 		hills: ["#dc8fae", "#ab74b0"],
 		pane: 1,
@@ -29513,7 +29513,12 @@ async function buildScene() {
 		m.blending = THREE.CustomBlending;
 		m.blendSrc = THREE.DstColorFactor;
 		m.blendDst = THREE.OneFactor;
-		byHour(q => m.color.setRGB(1.25, 0.92, 0.62).multiplyScalar(q.lamp * FLOOR));
+		/* on the lawn that still lies in the sun of the evening a lamp is only a breath of warmth, or the grass turns yellow */
+		byHour(q =>
+			m.color
+				.setRGB(1.25, 0.92, 0.62)
+				.multiplyScalar(q.lamp * (P.city && q.lamp < 1 ? q.lamp * 0.7 : 1) * FLOOR)
+		);
 		return m;
 	};
 	const pools = (list, y = 0.1) => {
@@ -32098,7 +32103,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		}
 		if (CITY && blocked(W.x, W.z)) {
 			W.x = 0;
-			W.z = cityKind === "plaza" ? 15 : 13;
+			W.z = cityKind === "plaza" ? 14 : 13;
 			W.ry = 0;
 		}
 		W.blocked = blocked;
@@ -33078,7 +33083,8 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 				me: it.key === "me",
 				sign: it.cls.endsWith("sign"),
 				/* who has a name keeps it a little longer, or two houses at the same distance would take turns */
-				d: it.aim ? -9 : near0 - (b.dataset.n ? 4 : 0),
+				/* a house half outside at the side comes after those one sees whole: its name would lie on another roof */
+				d: it.aim ? -9 : near0 - (b.dataset.n ? 4 : 0) + (CITY && Math.abs(pv.x) > 0.8 ? 40 : 0),
 				px: ((pv.x + 1) / 2) * W,
 				py: ((1 - pv.y) / 2) * H,
 				foot,
@@ -33371,8 +33377,8 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 				ray.set(from, to.normalize());
 				screens ||= picks.map(p => {
 					if (p.userData.act !== "my") return p;
-					const q = new THREE.Mesh(new THREE.BoxGeometry(5.2, 8.4, 1), p.material);
-					q.position.set(p.position.x, 4.2, p.position.z);
+					const q = new THREE.Mesh(new THREE.BoxGeometry(5.2, 7.4, 1), p.material);
+					q.position.set(p.position.x, 3.7, p.position.z);
 					q.updateMatrixWorld();
 					return q;
 				});
@@ -37145,7 +37151,7 @@ void main(){
 				book = folks?.thing(
 					"desk_book",
 					{},
-					new THREE.Matrix4().makeRotationX(0.62).setPosition(0, 0.7, -0.345)
+					new THREE.Matrix4().makeRotationX(1.02).setPosition(0, 0.735, -0.35)
 				),
 				shades = new THREE.InstancedMesh(
 					new THREE.PlaneGeometry(1.7, 1.7).rotateX(-Math.PI / 2),
@@ -37154,19 +37160,23 @@ void main(){
 				),
 				mk = document.createElement("canvas"),
 				sg3 = new THREE.Vector3(),
+				laid = [] /* where the signs of this picture lie: never one over the other */,
 				/* the word stands over the head; where the name of a house lies there, at the feet. Never half under a name */
 				signAt = (f, y) => {
 					sg3.set(f.x, y - bendY(f.x, f.z), f.z).project(camera);
 					const px = ((sg3.x + 1) / 2) * renderer.domElement.clientWidth,
 						py = ((1 - sg3.y) / 2) * renderer.domElement.clientHeight;
-					return !named.some(b => px + 18 > b.l && px - 18 < b.r && py > b.t && py - 24 < b.b);
+					if ([...named, ...laid].some(b => px + 18 > b.l && px - 18 < b.r && py > b.t && py - 24 < b.b))
+						return false;
+					sgAt = {l: px - 22, r: px + 22, t: py - 25, b: py + 1};
+					return true;
 				},
 				m4 = new THREE.Matrix4(),
 				q4 = new THREE.Quaternion(),
 				up = new THREE.Vector3(0, 1, 0),
 				p3 = new THREE.Vector3(),
 				s3 = new THREE.Vector3();
-			let markNight;
+			let markNight, sgAt;
 			mk.width = 144;
 			mk.height = 80;
 			const mg = mk.getContext("2d");
@@ -37198,7 +37208,13 @@ void main(){
 			scene.add(shades, signs);
 			if (folks) scene.add(folks.group);
 			const looks = f => {
-					const l = AVM.crowdLook(CG.CH, Math.floor(f.look[0] * 1e6));
+					/* one outfit after the other, so that nobody meets their double; the few 見本 people wear the colourful ones */
+					const n = AVM.CROWD.length,
+						own = f.n * 5 + hash(dayKey(now()) + "wear"),
+						l = AVM.crowdLook(
+							CG.CH,
+							Math.floor(f.look[0] * 1e4) * n + (f.sample ? [3, 8, 10, 1, 7, 9][own % 6] : own % n)
+						);
 					if (f.sample) paler(l);
 					return folks.look(l);
 				},
@@ -37222,6 +37238,7 @@ void main(){
 				if (markNight !== document.documentElement.hasAttribute("data-night")) mark();
 				if (!folks) return false;
 				folks.begin();
+				laid.length = 0;
 				let k = 0,
 					l = 0,
 					moves = false;
@@ -37268,7 +37285,10 @@ void main(){
 							seen = signAt(g, 0.1);
 							m4.makeTranslation(g.x, 0.1, g.z);
 						}
-						if (seen) signs.setMatrixAt(l++, m4);
+						if (seen) {
+							signs.setMatrixAt(l++, m4);
+							laid.push(sgAt);
+						}
 					}
 					if (f.walk && view && !moves) {
 						see.center.set(f.x, 1.2 - bendY(f.x, f.z), f.z);
@@ -37407,7 +37427,12 @@ void main(){
 				green = ["leaf1", "leaf2", "leaf1"],
 				ball = new THREE.Sphere();
 			for (const [kind, list] of Object.entries(kinds)) {
-				const src = T[kind];
+				/* the light quality takes the simple tree for the big ones at the roads too, as high as they are: a quarter of the corners */
+				const plain = !HQ && /^tree_[abc]$/.test(kind) && T.tree_far && T[kind],
+					src = plain ? T.tree_far : T[kind],
+					high = o =>
+						(o.geometry.boundingBox || (o.geometry.computeBoundingBox(), o.geometry.boundingBox)).max.y,
+					up = plain ? high(plain) / high(src) : 1;
 				/* what blossoms stays away in the snow; the light quality has no small plants */
 				if (
 					!src ||
@@ -37425,7 +37450,7 @@ void main(){
 					/* some stand on the hills */
 					o.position.set(t[0], t[5] || 0, t[1]);
 					o.rotation.y = t[3];
-					o.scale.setScalar(t[2]);
+					o.scale.setScalar(t[2] * up);
 					o.updateMatrix();
 					im.setMatrixAt(i, o.matrix);
 					if (kind === "tree_pine" || plant) return;
@@ -37876,14 +37901,16 @@ void main(){
 	}
 	/* the plain village: only when a file of the town did not come. Its colours are named for dark wood and stone; clear() brings them into the light of the new town, so that it is bright at noon and
 	   blue at night like everything else */
-	const clear = c => {
+	function clear(c) {
 		if (typeof c !== "string" || c[0] !== "#") return c;
 		const h = {},
 			q = new THREE.Color(c);
 		q.getHSL(h);
 		return "#" + q.setHSL(h.h, Math.min(1, h.s * 1.15), Math.max(h.l, 0.42 + h.l * 0.5)).getHexString();
-	};
-	const plainM = (c, o) => M(o?.map ? c : clear(c), o);
+	}
+	function plainM(c, o) {
+		return M(o?.map ? c : clear(c), o);
+	}
 	function city() {
 		const M = plainM;
 		openAir(TOWN.fog[0], TOWN.fog[1], 0.5, 24, 52, 130);

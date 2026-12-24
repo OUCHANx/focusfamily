@@ -10,6 +10,7 @@ import fs from "fs";
 import path from "path";
 import vm from "vm";
 import {pathToFileURL} from "url";
+import {STARTS} from "../js/avatar.js";
 import {ROOT, readPage, strings, unknown, listOf, text, line} from "./source.mjs";
 
 /* files whose name is put together at run time: what the unknown part can be */
@@ -17,7 +18,9 @@ const FILES = {
 	"places/*.webp": p => listOf(p, "MAPS"),
 	"places/s/*.webp": p => listOf(p, "MAPS"),
 	"assets/items/*.png": p => listOf(p, "CATALOG"),
-	"assets/skins/*.webp": () => null
+	"assets/skins/*.webp": () => null,
+	/* the first choice of the creator: STARTS in js/avatar.js */
+	"assets/skins/start_*1.webp": () => STARTS.map((_, i) => i + 1)
 };
 /* ids that the program takes from somewhere else, written as in the code, and where they are checked */
 const OPEN = {

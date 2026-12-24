@@ -487,7 +487,10 @@ await part("i", async () => {
 	await v.until(() => navigator.serviceWorker.controller && document.querySelector(".helpers")?.getClientRects().length, null, 90000, "service worker");
 	await v.p.reload();
 	await v.until(() => document.querySelector(".helpers")?.getClientRects().length && document.querySelector('.helpers a[href="help/"]'), null, 60000, "settings");
-	await wait(3000);
+	/* the page hands its list of files to worker.js once the town stands, and the help page is kept last: on a busy computer that takes longer than any fixed wait.
+	   (until() is no use here: it does not wait for the answer of an asynchronous question) */
+	const kept = () => v.p.evaluate(async () => !!(await (await caches.open("focusfamily-files")).match(new URL("help/index.html", location.href).href)));
+	for (let i = 0; i < 240 && !(await kept()); i++) await wait(500);
 	await v.ctx.setOffline(true);
 	await v.p.evaluate(() => {
 		document.querySelector(".helpers").open = true;

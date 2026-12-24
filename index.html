@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-1R3Hu3sborr2xfssmXlhaQjVDCC+5hkyqxoi8b3K7Ps=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-X76MNpV0d7ykZTZ0QlMnw25CIWnynmB6uGRLKAiRgtI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-1R3Hu3sborr2xfssmXlhaQjVDCC+5hkyqxoi8b3K7Ps=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-U1p5Es/KaHonoNlDmltj22Kn/AR58MzXNiTRN82+Ngg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -23164,6 +23164,11 @@ diffuseColor.rgb*=1.-wp*.85;totalEmissiveRadiance+=vec3(1.,.62,.26)*wp*1.3;`
 		g.fillRect(0, 0, 128, 128);
 		return new THREE.CanvasTexture(c);
 	})();
+	/* rows behind screens hide the floor: there it lies like a hoop around the back of the chair, which can be seen from everywhere */
+	const closed = P.map === "night" || P.map === "grand",
+		/* in the library the chairs stand back to back: a flatter hoop keeps clear of the person behind */
+		hoopZ = P.map === "grand" ? 0.3 : 0.38,
+		hoopD = P.map === "grand" ? 0.34 : 0.62;
 	const freeRing = inst(
 		new THREE.PlaneGeometry(0.98, 0.98).rotateX(-Math.PI / 2),
 		new THREE.MeshBasicMaterial({
@@ -23175,8 +23180,6 @@ diffuseColor.rgb*=1.-wp*.85;totalEmissiveRadiance+=vec3(1.,.62,.26)*wp*1.3;`
 			depthWrite: false
 		})
 	);
-	/* rows behind screens hide the floor: there a small ring floats above the back of the chair */
-	const closed = P.map === "night" || P.map === "grand";
 	freeRing.renderOrder = 1;
 	freeRing.userData.noCast = 1;
 	/* chibi people: an oversized round head, simple oval eyes, a small nose, stubby arms with round hands, soft cel shading */
@@ -24617,7 +24620,7 @@ vColor=vec4(color.rgb*(color.a<.1?instanceColor.xyz:color.a<.7?own:vec3(1.)),1.)
 				put(chairSeat, i, null, s, 0, 0.46, 0.12);
 				if (choosing && !p && i !== sel && !blocked.has(i))
 					closed
-						? put(freeRing, i, null, s, 0, 1.24, 0.3, 0.5, 1, 0.5)
+						? put(freeRing, i, null, s, 0, 0.98, hoopZ, 0.86, 1, hoopD)
 						: put(freeRing, i, null, s, 0, 0.016, 0.1);
 				put(chairBack, i, null, s, 0, 0.8, 0.38 + back * 0.5, 1, 1, 1, back);
 				put(chairLegs, i, null, s, 0, 0, 0.12);
@@ -24812,7 +24815,13 @@ vColor=vec4(color.rgb*(color.a<.1?instanceColor.xyz:color.a<.7?own:vec3(1.)),1.)
 		for (const l of pts) l.intensity = l.userData.b + focusN * l.userData.k;
 		if (!OUT) {
 			ring.visible = sel >= 0 && !eyeOn;
-			if (ring.visible) ring.position.set(SEATS[sel].x, 0.02, SEATS[sel].z);
+			if (ring.visible) {
+				const s = SEATS[sel],
+					back = closed ? hoopZ : 0;
+				ring.position.set(s.x + Math.sin(s.ry) * back, closed ? 0.98 : 0.02, s.z + Math.cos(s.ry) * back);
+				ring.rotation.z = s.ry;
+				ring.scale.set(closed ? 0.84 : 1, closed ? hoopD : 1, 1);
+			}
 		}
 		{
 			const m = totalMin(),
@@ -24835,7 +24844,7 @@ vColor=vec4(color.rgb*(color.a<.1?instanceColor.xyz:color.a<.7?own:vec3(1.)),1.)
 					lz0 = s.bz + (mid ? -0.14 : 0.12),
 					/* seen from the front the screen would hide it: there it sits on the rail and looks over */
 					rail = stall && eyeOn && shot() === "front",
-					lx = rail ? 0.4 : lx0,
+					lx = rail ? 0.47 : lx0,
 					lz = rail ? s.bz - 0.31 : lz0;
 				if (SPR.key !== st + col) {
 					SPR.key = st + col;
@@ -25636,6 +25645,25 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 	   floats. The places come from the shapes themselves. One draw call for all of it, 2 triangles each, no picture; it costs the same in かるい. In a room the shade of a
 	   wall goes with its wall (the front one is open in the view from above); in My Home it is made again when a thing is put down, turned or taken away */
 	/* the shade of one shape (null: it does not stand on the ground): x, height, z, turn, half width, half depth, round 0 to 1, how far it reaches, how dark, which wall */
+	const feet = new WeakMap(),
+		/* round like a pot, or with corners like a sofa: does its lowest part reach into a corner of its outline? */
+		roundFoot = g => {
+			if (/Box|Plane|Extrude/.test(g.type)) return false;
+			if (/Cylinder|Sphere|Cone|Lathe|Capsule/.test(g.type)) return true;
+			if (feet.has(g)) return feet.get(g);
+			const b = g.boundingBox,
+				p = g.attributes.position,
+				low = b.min.y + (b.max.y - b.min.y) * 0.15,
+				x = (b.max.x + b.min.x) / 2,
+				z = (b.max.z + b.min.z) / 2,
+				w = ((b.max.x - b.min.x) / 2) * 0.8,
+				d = ((b.max.z - b.min.z) / 2) * 0.8;
+			let round = true;
+			for (let i = 0; round && i < p.count; i++)
+				round = !(p.getY(i) <= low && Math.abs(p.getX(i) - x) > w && Math.abs(p.getZ(i) - z) > d);
+			feet.set(g, round);
+			return round;
+		};
 	const footOf = (g, mat, tops, [x0, x1, z0, z1], y0 = 0.009) => {
 		/* the outline in the direction the thing stands in: turned back, then measured */
 		const at = new THREE.Vector3(),
@@ -25665,7 +25693,7 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 			e.y,
 			w,
 			d,
-			/Cylinder|Sphere|Cone|Lathe|Capsule/.test(g.type) || g.attributes.uv?.count > 60 ? 1 : 0.15,
+			roundFoot(g) ? 1 : 0.15,
 			over ? 0.5 : Math.min(0.5, 0.2 + h * 0.2),
 			over ? 0.5 : Math.min(0.85, 0.55 + h * 0.25)
 		];
@@ -25687,7 +25715,13 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 					group.traverse(x => {
 						if (!x.isMesh || !x.geometry.attributes.position || x.material.transparent) return;
 						const row = footOf(x.geometry, x.matrixWorld, false, [-10, 10, -10, 10], 0.014);
-						if (row) rows.push(row);
+						if (!row) return;
+						/* on the bright grass wide things need a wider and darker rim than on a wooden floor */
+						if (Math.min(row[4], row[5]) > 0.3) {
+							row[7] *= 1.5;
+							row[8] = Math.min(0.95, row[8] * 1.3);
+						}
+						rows.push(row);
 					});
 				}
 				old = rims(rows, walls);
@@ -25806,7 +25840,7 @@ void main(){float r=min(vH.x,vH.y)*vK.x;vec2 a=abs(vP)-vH+r;float d=length(max(a
 			};
 		scene.add(m);
 		/* for tools/chairtest.mjs */
-		Map3D.feet = {n, walls: walls.length, shown};
+		Map3D.feet = {n, walls: walls.length, shown, list};
 		return m;
 	}
 	/* ---------- the ground around a room, seen from above ----------
@@ -26585,7 +26619,17 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 	if (window.__ffTest)
 		window.__ffChairs = () => ({
 			free: Array.from(freeRing.userData.seat?.slice(0, freeRing.count) || []),
-			mine: ring.visible ? SEATS.findIndex(s => s.x === ring.position.x && s.z === ring.position.z) : -1,
+			mine: ring.visible
+				? SEATS.findIndex(s => {
+						const back = closed ? hoopZ : 0;
+						return (
+							Math.hypot(
+								s.x + Math.sin(s.ry) * back - ring.position.x,
+								s.z + Math.cos(s.ry) * back - ring.position.z
+							) < 0.01
+						);
+					})
+				: -1,
 			painted: [chairSeat, chairBack, chairLegs].some(m => m.instanceColor),
 			chairs: chairSeat.count,
 			/* the lowest point of the clothes of whoever sits (the seat is at .505) */

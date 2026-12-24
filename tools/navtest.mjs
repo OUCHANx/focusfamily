@@ -286,6 +286,8 @@ for (const size of sizes) {
 		await wait(900);
 		await close();
 		await more("#prefs");
+		await v.tap("#setMe");
+		await wait(400);
 		await v.p.evaluate(() => document.querySelector("#b-cc").scrollIntoView({block: "center"}));
 		await v.tap("#b-cc");
 		await wait(900);

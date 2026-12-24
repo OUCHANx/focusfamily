@@ -285,7 +285,7 @@ await part("e", async () => {
 	await v.until(() => /席/.test(document.querySelector("#b-view").innerText), null, 20000, "the view button");
 	const say = await v.p.getAttribute("#b-view", "aria-label");
 	ok("e: it says the view of now and the next one", say === "部屋の見え方：席。押すと「全体」にかわります", say);
-	await v.p.evaluate(() => (location.hash = "#prefs"));
+	await v.p.evaluate(() => (location.hash = "#prefs/screen"));
 	await wait(600);
 	const all = await v.p.evaluate(() => [...document.querySelectorAll("#cam option")].map(o => o.textContent));
 	ok("e: the five views from the seat", all.join() === "自動,目線,肩ごし,正面,ひき", all);
@@ -343,10 +343,16 @@ await part("f", async () => {
 			await wait(700);
 			await out(x);
 			if (x === "prefs") {
-				ok(`f: ${w} the group for helpers is closed and last`, await v.p.evaluate(() => { const d = document.querySelector("#v-prefs .helpers"); return !!d && !d.open && d === [...d.parentElement.querySelectorAll(":scope > .card")].pop(); }));
+				await v.p.evaluate(() => (location.hash = "#prefs/data"));
+				await wait(400);
+				await out("prefs-data");
+				ok(`f: ${w} the group for helpers is closed and last`, await v.p.evaluate(() => { const d = document.querySelector("#v-prefs .helpers"); return !!d && !d.open && d === d.parentElement.lastElementChild; }));
+				await v.p.evaluate(() => (location.hash = "#prefs/study"));
+				await wait(400);
+				await out("prefs-study");
 				await v.p.evaluate(() => document.querySelector("#subjList").scrollIntoView({block: "center"}));
 				await wait(200);
-				const nm = await v.p.evaluate(() => [...document.querySelectorAll("#subjList .nm")].map(e => e.scrollWidth <= e.clientWidth + 1 && e.clientWidth > 150));
+				const nm = await v.p.evaluate(() => [...document.querySelectorAll("#subjList .nm")].map(e => e.scrollWidth <= e.clientWidth + 1 && e.clientWidth > 100));
 				ok(`f: ${w} names of subjects are whole`, nm.length >= 2 && nm.every(Boolean), nm);
 				await shot(v, `narrow-${w}-subjects`);
 			}

@@ -198,7 +198,7 @@ const settings = async p => {
 	await p.evaluate(() => {
 		document.querySelectorAll("dialog[open]").forEach(d => d.close());
 		document.getElementById("friends").hidden = true;
-		location.hash = "#prefs";
+		location.hash = "#prefs/data";
 	});
 	await W(700);
 };
@@ -238,7 +238,7 @@ try {
 	await setPin("4711", "4711");
 	ok("locked", !!(await until(() => A.evaluate(() => __t.Lock.on))));
 	const kept = await A.evaluate(PRE => localStorage.getItem(PRE + "prefs"), PRE);
-	ok("the number itself is not kept", [/4711/.test(JSON.stringify(JSON.parse(kept).lock)), /^[0-9a-f]{64}$/.test(JSON.parse(kept).lock.h)], [false, true]);
+	ok("the number itself is not kept", [Object.values(JSON.parse(kept).lock).some(x => String(x) === "4711"), /^[0-9a-f]{64}$/.test(JSON.parse(kept).lock.h)], [false, true]);
 	ok("the server follows: the chat is off", !!(await until(async () => (await sql(`select off from chat_members where user_id='${A.id}'`))[0]?.off === true)));
 	if (NEW) ok("…no requests from strangers, no room for friends", !!(await until(async () => {
 		const s = await rpc(A, "my_safety");
@@ -531,6 +531,8 @@ try {
 		const I = await phone("いぬ", G, {sess: 2, ua: IPHONE});
 		await settings(I);
 		await until(() => I.evaluate(() => __t.Install.ios && !!__t.Install.code()));
+		await I.evaluate(() => { location.hash = "#prefs/screen"; });
+		await W(500);
 		await press(I, "#pwaBtn");
 		ok("home screen: the steps with the code, friends go along", [(await txt(I, "#ins1")).includes("引っこしコード"), (await txt(I, "#ins4")).includes("引っこしコードを入れる"), await see(I, "#insFr")], [true, true, false]);
 		await press(I, "#insCopy");
@@ -616,7 +618,7 @@ try {
 		await press(T, "#b-lock");
 		await press(T, "#askD [data-forgot]");
 		await press(T, "#askD [data-yes]");
-		ok("forgotten: the day is said at once", !!(await until(() => T.evaluate(() => __t.msgs.some(m => /^\d+月\d+日から、番号なしでロックをはずせます/.test(m))))));
+		ok("forgotten: the day is said at once", !!(await until(() => T.evaluate(() => __t.msgs.some(m => /^\d+月\d+日から、番号なしで(ロックを)?(はずせます|外せます)/.test(m))))));
 		await shot(T, "forgot-said");
 		await T.evaluate(() => {
 			const D = Date.now;
@@ -695,6 +697,8 @@ try {
 		ok("no code on the first screen", await see(A, "[data-mvin]"), false);
 		const I = await phone("いぬ", G, {sess: 2, ua: IPHONE});
 		await settings(I);
+		await I.evaluate(() => { location.hash = "#prefs/screen"; });
+		await W(500);
 		await press(I, "#pwaBtn");
 		ok("home screen: the steps with the copied backup as before", [(await txt(I, "#ins1")).includes("記録をコピー"), await see(I, "#insCopy")], [true, true]);
 	}

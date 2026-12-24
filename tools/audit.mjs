@@ -58,7 +58,7 @@ for(const w of WIDTHS){const touch=w<=768;const ctx=await b.newContext({viewport
     ['集中中・ボタンなし',async()=>{await js(()=>{document.getElementById('prof').hidden=true});await W(5500)}],
     ['暗い画面',async()=>{await js(()=>window.__ff.dim());await W(1200)}],
     ['ごほうび',async()=>{await js(()=>document.getElementById('sleep').click());await js(async()=>{const e=document.getElementById('b-end'),press=()=>{if(!e.hidden)e.click()};document.getElementById('b-start').click();const r=Date.now.bind(Date);Date.now=()=>r()+27*60e3;press();await new Promise(x=>setTimeout(x,500));press();Date.now=r});await W(800)}],
-    ['記録',async()=>{await close();await js(()=>location.hash='#log')}],['受験',()=>js(()=>location.hash='#exam')],['設定',()=>js(()=>location.hash='#prefs')]];
+    ['記録',async()=>{await close();await js(()=>location.hash='#log')}],['受験',()=>js(()=>location.hash='#exam')],['設定',()=>js(()=>location.hash='#prefs')],...['me','study','sound','screen','data'].map(k=>['設定 '+k,()=>js(`location.hash='#prefs/${k}'`)])];
   for(const [nm,fn] of steps){try{await fn();await W(700);await p.evaluate(()=>Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,4000))]));const file=`${w}-${nm}.png`;await p.screenshot({path:path.join(OUT,file)});report.push({w,screen:nm,file,...await p.evaluate(MEASURE,touch)})}catch(e){report.push({w,screen:nm,error:e.message})}}
   if(errs.length)report.push({w,screen:'console',error:[...new Set(errs)].join(' / ')});await ctx.close()}
 await b.close();srv.close();fs.writeFileSync(path.join(OUT,'report.json'),JSON.stringify(report,null,1));

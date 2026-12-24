@@ -24,7 +24,7 @@ async function open(prefs, [width, height, dpr], hash = "room") {
 	const p = await ctx.newPage(); p.errs = [];
 	p.on("pageerror", e => p.errs.push(e.message)); p.on("console", m => m.type() === "error" && p.errs.push(m.text()));
 	await p.goto(url + "/index.html?ff-test#" + hash);
-	await p.waitForFunction(() => window.__ff?.Map3D.update && (location.hash === "#prefs" || window.__ffDraw.n > 1), null, {timeout: 90000}).catch(() => say(false, "scene drawn"));
+	await p.waitForFunction(() => window.__ff?.Map3D.update && (location.hash.startsWith("#prefs") || window.__ffDraw.n > 1), null, {timeout: 90000}).catch(() => say(false, "scene drawn"));
 	return p;
 }
 const state = p => p.evaluate(() => {
@@ -38,7 +38,7 @@ const even = (s, dpr) => { const x = (s.cw * dpr) / s.w, y = (s.ch * dpr) / s.h;
 	say(a.ms === 4 && !a.aa, "the scene is smoothed with 4 samples, the canvas itself not a second time", JSON.stringify([a.ms, a.aa]));
 	await p.screenshot({path: path.join(OUT, "phone-clear.png")});
 	/* the setting, with real taps */
-	await p.evaluate(() => { location.hash = "#prefs"; }); await wait(700);
+	await p.evaluate(() => { location.hash = "#prefs/screen"; }); await wait(700);
 	const tap = async v => { const q = p.locator(`#look input[value=${v}]`); await q.scrollIntoViewIfNeeded(); const r = await q.boundingBox(); say(r.width >= 44 && r.height >= 44, v + ": big enough to tap", `${Math.round(r.width)}x${Math.round(r.height)}`); await p.touchscreen.tap(r.x + r.width / 2, r.y + r.height / 2); await wait(300); };
 	say(await p.evaluate(() => document.querySelector("#look input[value=clear]").checked), "the setting shows くっきり");
 	await p.evaluate(() => { window.__same = document.querySelector("#stage canvas:not(#mini):not(#globe)"); });
@@ -50,7 +50,7 @@ const even = (s, dpr) => { const x = (s.cw * dpr) / s.w, y = (s.ch * dpr) / s.h;
 	say(z.retro && z.drawing !== "auto" && even(z, 3) && z.n > a.n, "レトロ on the spot, one block = 3x3 pixels", `${z.w}x${z.h} for ${z.sw}x${z.sh}`);
 	say(z.gl === a.gl && (await p.evaluate(() => window.__same === document.querySelector("#stage canvas:not(#mini):not(#globe)"))), "no reload, no new canvas");
 	await p.screenshot({path: path.join(OUT, "phone-retro.png")});
-	await p.evaluate(() => { location.hash = "#prefs"; }); await wait(500); await tap("clear"); await p.evaluate(() => { location.hash = "#room"; }); await wait(2500);
+	await p.evaluate(() => { location.hash = "#prefs/screen"; }); await wait(500); await tap("clear"); await p.evaluate(() => { location.hash = "#room"; }); await wait(2500);
 	const e = await state(p); say(!e.retro && e.w === a.w && e.ms === 4 && Math.abs(e.cw - e.sw) < 1, "and back again", `${e.w}x${e.h}`);
 	say(!p.errs.length, "no errors", p.errs.join(" | ").slice(0, 300)); await p.context().close();
 }
@@ -74,7 +74,7 @@ for (const [size, name] of [[[1279, 801, 1], "PC, odd size"], [[1281, 733, 2], "
 	say(!p.errs.length, "no errors", p.errs.join(" | ").slice(0, 300)); await p.context().close();
 }
 for (const [w, h] of [[320, 568], [1280, 800]]) {
-	const p = await open({q: "low"}, [w, h, 1], "prefs").catch(() => null); await wait(500); const q = p.locator("#look"); await q.scrollIntoViewIfNeeded(); await wait(800);
+	const p = await open({q: "low"}, [w, h, 1], "prefs/screen").catch(() => null); await wait(500); const q = p.locator("#look"); await q.scrollIntoViewIfNeeded(); await wait(800);
 	say(await p.evaluate(() => { const r = document.getElementById("look").getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && document.documentElement.scrollWidth <= innerWidth && document.querySelector("#look img").naturalWidth > 0 && [...document.querySelectorAll("#look :is(b,small)")].every(b => b.scrollWidth <= b.clientWidth); }), "the setting fits " + w);
 	await p.screenshot({path: path.join(OUT, `setting-${w}.png`)}); await p.context().close();
 }

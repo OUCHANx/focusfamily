@@ -46,7 +46,7 @@ export function weekText(w, subjects = true) {
 	if (subjects && w.subj.length) out.push(w.subj.map(s => `${s.name || "科目なし"}${hm(s.min)}${s.goal ? (s.min >= s.goal ? "、目標達成" : `、目標は${hm(s.goal)}`) : ""}`).join("。") + "。");
 	return out.join("");
 }
-/* css(name) gives a colour of the app, catColor(cat) the colour of a kind of subject */
+/* css(name) gives a colour of the app, catColor(cat, name) the colour of a subject */
 export async function drawWeek(w, {css, catColor, subjects = true}) {
 	const rows = subjects ? w.subj.slice(0, w.subj.length > SHOWN ? SHOWN - 1 : SHOWN) : [],
 		more = subjects ? w.subj.slice(rows.length) : [],
@@ -149,7 +149,7 @@ export async function drawWeek(w, {css, catColor, subjects = true}) {
 		y += 80;
 		for (const s of rows) {
 			y += 84;
-			box(PAD, y - 32, 30, 30, 15, catColor(s.cat));
+			box(PAD, y - 32, 30, 30, 15, catColor(s.cat, s.name));
 			const right = s.goal ? `${hm(s.min)}・${s.min >= s.goal ? "目標達成" : `目標 ${hm(s.goal)}`}` : hm(s.min);
 			font(46, 700);
 			const rw = g.measureText(right).width;

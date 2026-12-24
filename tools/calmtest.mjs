@@ -222,7 +222,7 @@ for (const size of sizes) {
 			T("g: the fourth session does not explain any more", !/ボタンが出ます/.test(await v.text("#fview")), await v.text("#fview"));
 		}
 		/* the settings */
-		await p.evaluate(() => { document.querySelector("#reward").hidden = true; location.hash = "#prefs"; });
+		await p.evaluate(() => { document.querySelector("#reward").hidden = true; location.hash = "#prefs/screen"; });
 		await wait(700);
 		const row = () => p.evaluate(() => [document.querySelector("#dim").checked, !!document.querySelector("#darkRow").getClientRects().length]),
 			r1 = await row();

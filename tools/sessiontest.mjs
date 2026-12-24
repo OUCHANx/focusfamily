@@ -167,18 +167,18 @@ if(on('h')){const {ctx,p,errs}=await open({...QUIET,dim:true},{clock:true,stub:t
   const o1=x.osc;await tap(p,'#rwRest');await ff(p,6);x=await T(p);s=await st(p);
   ok('h: the end of the break rings (softer) and vibrates too',s.phase==='idle'&&x.osc>=o1+2&&x.vib.length===2,JSON.stringify({x,s}));
   /* settings: 終わりの音 off, notification on (the question comes only now) */
-  await toPage(p,'#prefs');ok('h: 終わりの音 is on by default and can be tapped',await p.evaluate(()=>document.getElementById('endSnd').checked)&&await tap(p,'#endSnd'));await W(300);
+  await toPage(p,'#prefs/sound');ok('h: 終わりの音 is on by default and can be tapped',await p.evaluate(()=>document.getElementById('endSnd').checked)&&await tap(p,'#endSnd'));await W(300);
   ok('h: 終わりを通知で知らせる can be tapped',await tap(p,'#endNtf'));await W(500);x=await T(p);let pr=await prefsOf(p);
   ok('h: the permission question came once, after the tap, and both settings are saved',x.ask===1&&pr.endNtf===true&&pr.endSnd===false,JSON.stringify({ask:x.ask,endNtf:pr.endNtf,endSnd:pr.endSnd}));
   await p.screenshot({path:path.join(OUT,'prefs-end.png')});
-  const sw=await p.evaluate(()=>['endSnd','endNtf'].map(i=>{const r=document.getElementById(i).closest('.row').getBoundingClientRect();return Math.round(r.height)}));ok('h: both rows are at least 44 px high',sw.every(v=>v>=44),JSON.stringify(sw));
+  const sw=await p.evaluate(()=>['endSnd','endNtf'].map(i=>{const r=document.getElementById(i).closest('.u-row').getBoundingClientRect();return Math.round(r.height)}));ok('h: both rows are at least 44 px high',sw.every(v=>v>=44),JSON.stringify(sw));
   await toPage(p,'#room');const o2=x.osc;ok('h: next session starts',await begin2(p));
   await p.evaluate(()=>window.__hide(true));await ff(p,26);x=await T(p);s=await st(p);
   ok('h: hidden page: the end is still handled at its time, with one notification that names the minutes',s.phase==='break'&&x.ntf.length===1&&/25分/.test(x.ntf[0].body)&&x.ntf[0].t==='Focusfamily',JSON.stringify({x,s}));
   ok('h: with 終わりの音 off there is no chime, the vibration stays',x.osc===o2&&x.vib.length===3,JSON.stringify(x));
   await p.evaluate(()=>window.__hide(false));await W(600);
   /* frozen page: the clock jumps past the end without any timer running, then the page comes back */
-  await toPage(p,'#prefs');await tap(p,'#endSnd');await W(300);await toPage(p,'#room');x=await T(p);const o3=x.osc,v3=x.vib.length;
+  await toPage(p,'#prefs/sound');await tap(p,'#endSnd');await W(300);await toPage(p,'#room');x=await T(p);const o3=x.osc,v3=x.vib.length;
   await unfold(p);ok('h: third session starts',await tap(p,'#b-skip')&&(await W(500),await begin2(p)));
   await ff(p,2);await p.evaluate(()=>window.__hide(true));await W(300);const n3=(await st(p)).n;
   await p.clock.setSystemTime(await p.evaluate(()=>Date.now()+40*60e3));await W(400);s=await st(p);ok('h: frozen: nothing happens while frozen',s.phase==='focus'&&s.n===n3,JSON.stringify(s));
@@ -186,7 +186,7 @@ if(on('h')){const {ctx,p,errs}=await open({...QUIET,dim:true},{clock:true,stub:t
   ok('h: frozen page comes back after the end: recorded 25 min at once, chime, vibration, reward card, no dim screen',s.phase==='break'&&s.n===n3+1&&s.lastMin===25&&s.reward&&!x.sleep&&x.osc>=o3+4&&x.vib.length===v3+1,JSON.stringify({x,s}));
   ok('h: no script errors, no browser dialogs',!errs.length,errs.join(' | '));await ctx.close();
   /* permission refused: one line says so and the switch goes back */
-  {const {ctx,p,errs}=await open(QUIET,{stub:{grant:'denied'}});await toPage(p,'#prefs');await tap(p,'#endNtf');await W(600);
+  {const {ctx,p,errs}=await open(QUIET,{stub:{grant:'denied'}});await toPage(p,'#prefs/sound');await tap(p,'#endNtf');await W(600);
    const d=await p.evaluate(()=>{const n=document.getElementById('ntfNote');return{on:document.getElementById('endNtf').checked,note:n.hidden?'':n.textContent,saved:!!JSON.parse(localStorage.getItem('focusfamily.v1.prefs')).endNtf}});
    ok('h: permission refused: the switch goes back and one line says so',!d.on&&!d.saved&&/通知がゆるされていません/.test(d.note),JSON.stringify(d));await p.screenshot({path:path.join(OUT,'prefs-denied.png')});
    ok('h: refused: no script errors',!errs.length,errs.join(' | '));await ctx.close()}}
@@ -197,16 +197,16 @@ if(on('i')){const {ctx,p,errs}=await open(QUIET,{clock:true,stub:true,viewport:{
   await tap(p,'#b-resume');await W(1300);x=await T(p);ok('i: resume takes it again',x.wl.held===1,JSON.stringify(x.wl));
   await p.evaluate(()=>window.__hide(true));await W(400);await p.evaluate(()=>window.__hide(false));await W(1300);x=await T(p);ok('i: after the page was hidden it is taken again when visible',x.wl.held===1&&x.wl.req>=3,JSON.stringify(x.wl));
   await ff(p,26);x=await T(p);let s=await st(p);ok('i: the break lets go of it',s.phase==='break'&&x.wl.held===0,JSON.stringify(x.wl));
-  await toPage(p,'#prefs');const d=await p.evaluate(()=>{const a=document.getElementById('awake'),n=document.querySelector('#awakeBox .note');a.scrollIntoView({block:'center'});return{on:a.checked,note:n.textContent,noteVis:n.getBoundingClientRect().height>0}});
+  await toPage(p,'#prefs/screen');const d=await p.evaluate(()=>{const a=document.getElementById('awake'),n=document.querySelector('#awakeBox small');a.scrollIntoView({block:'center'});return{on:a.checked,note:n.textContent,noteVis:n.getBoundingClientRect().height>0}});
   ok('i: the setting is on by default with one line about the battery under it',d.on&&d.noteVis&&/電池/.test(d.note),JSON.stringify(d));await W(300);await p.screenshot({path:path.join(OUT,'prefs-awake.png')});
   ok('i: turning it off is saved',await tap(p,'#awake')&&(await W(300),(await prefsOf(p)).awake===false));
   await toPage(p,'#room');await unfold(p);await tap(p,'#b-skip');await W(400);const r0=(await T(p)).wl.req;ok('i: with the setting off a session takes no lock',await begin2(p)&&(await W(1300),x=await T(p),x.wl.req===r0&&x.wl.held===0),JSON.stringify(x.wl));
-  await unfold(p);await tap(p,'#b-end');await W(600);await toPage(p,'#prefs');ok('i: きびしいモード can be turned on',await tap(p,'#strict')&&(await W(300),(await prefsOf(p)).strict===true));
+  await unfold(p);await tap(p,'#b-end');await W(600);await toPage(p,'#prefs/study');ok('i: きびしいモード can be turned on',await tap(p,'#strict')&&(await W(300),(await prefsOf(p)).strict===true));
   await toPage(p,'#room');ok('i: in strict mode the lock is taken even with the setting off',await begin2(p)&&(await W(1300),x=await T(p),x.wl.held===1),JSON.stringify(x.wl));
   ok('i: no script errors, no browser dialogs',!errs.length,errs.join(' | '));await ctx.close();
   for(const [name,wl] of [['missing',false],['refused','fail']]){const {ctx,p,errs}=await open(QUIET,{stub:{wl}});
     ok(`i: wake lock ${name}: the session still starts`,await begin(p)&&(await W(1500),(await st(p)).phase==='focus'));
-    if(wl===false){await toPage(p,'#prefs');ok('i: wake lock missing: the setting is not shown',await p.evaluate(()=>document.getElementById('awakeBox').hidden))}
+    if(wl===false){await toPage(p,'#prefs/screen');ok('i: wake lock missing: the setting is not shown',await p.evaluate(()=>document.getElementById('awakeBox').hidden))}
     ok(`i: wake lock ${name}: no script errors, no message about it`,!errs.length&&!/画面|ロック/.test((await st(p)).toast),errs.join(' | '));await ctx.close()}}
 /* the points for the sessions alone: what the small tasks of the day paid (daytest.mjs) is taken off */
 const akari=p=>p.evaluate(()=>((JSON.parse(localStorage.getItem('focusfamily.v1.mycity')||'{}').akari)||0)-Object.values(JSON.parse(localStorage.getItem('focusfamily.v1.days')||'{}')).reduce((n,d)=>n+(d.p?.one?5:0)+(d.p?.goal?10:0)+(d.p?.more?5:0),0));

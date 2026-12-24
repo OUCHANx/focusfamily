@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-RAcebwocl7sDdiPuIF8Hz5KGNT/aVUz9HeuUXc/h7/U=' 'sha256-mS+CvBzglC+RzKpbTggVf5dY5q81WWkfA/3jjEAepek=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-ehdhICxuxBdYCe7DlNx5dl2w4P2Rd4AVACu71Sa/KfI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-RAcebwocl7sDdiPuIF8Hz5KGNT/aVUz9HeuUXc/h7/U=' 'sha256-mS+CvBzglC+RzKpbTggVf5dY5q81WWkfA/3jjEAepek=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-tmm9glUNweInkBC6yMyFipLMRYChfK4XQoKCuK8cQZk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -3010,6 +3010,19 @@ details.list summary{
 }
 #v-log .td li:last-child{
 	border-bottom:0
+}
+#v-log .td li.none{
+	margin-inline:0
+}
+#lgAllP.none .card:has(#share,#hours,#fin,#shelf){
+	display:none
+}
+/* a week without a record: the sheet has nothing to save */
+#wk:has(.wkpic .empty) :is(.row,.plfoot,.note){
+	display:none
+}
+.wkpic:has(.empty){
+	min-height:0
 }
 .td label{
 	flex:none;
@@ -10652,8 +10665,11 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 	#exDay>.sh .sh-ic,.way .side button .ic{
 		display:none
 	}
-	.spcard .ss{
+	.spcard .ss,.exnone .u-say{
 		font-size:var(--fs-2)
+	}
+	.exnone .u-tm{
+		width:60px
 	}
 	#hbTable tbody,#hbTable tr{
 		display:grid
@@ -38955,6 +38971,8 @@ $("lgTabs").onclick = e => {
 	if (k) logTab(k);
 };
 function renderLog() {
+	/* before the first record, これまで is the calendar and one sentence, not a row of empty cards */
+	$("lgAllP").classList.toggle("none", !sessions.length);
 	const today = dayKey(now()),
 		T = Day.tally(),
 		wk = Day.week(),

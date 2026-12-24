@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-lRhijlz40lYZLXH1GhOjSDVJap+DS7MlTKUyZlQgPNw=' 'sha256-5SlDVcdIRNZ2qhHzto0gjRbTQXW7Mm3JQ+U8LKaHvnU=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-eFKgslI6CSB5BqcdYeAiPG6Yts8LBtkQzfAeo7k+Nk8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-lRhijlz40lYZLXH1GhOjSDVJap+DS7MlTKUyZlQgPNw=' 'sha256-5SlDVcdIRNZ2qhHzto0gjRbTQXW7Mm3JQ+U8LKaHvnU=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-xCOmqeUuVpBW8xj2Qho7ON9PK0fEUo2zRwzeux4VSRs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -30261,7 +30261,7 @@ async function buildScene() {
 		return g;
 	};
 	/* the upper edge and the posts of a round room stand only on its far side, in steps of one post, wherever the camera is; in the view from a seat all round */
-	const farHalf = (R, y, n, put, rim = [K.white, 0.1]) => {
+	const farHalf = (R, y, n, put, rim = null) => {
 		const half = new THREE.Group(),
 			rest = new THREE.Group(),
 			step = (Math.PI * 2) / n;
@@ -30269,24 +30269,14 @@ async function buildScene() {
 			g.userData.wall = 1;
 			scene.add(g);
 		}
-		const white = M(rim[0]);
+		const white = rim || M(K.white),
+			edge = new THREE.TorusGeometry(R + 0.05, rim ? 0.05 : 0.1, 8, 48, Math.PI).rotateX(Math.PI / 2);
+		/* rim: the painted sky itself; the edge takes the colour of its lowest line */
+		if (rim)
+			for (let i = 0, uv = edge.attributes.uv; i < uv.count; i++) uv.setXY(i, (uv.getX(i) * 0.5) % 1, 0.004);
 		for (let k = 0; k < n; k++) put(k * step, Math.abs(k - n / 2) <= n / 4 ? half : rest);
-		mesh(
-			new THREE.TorusGeometry(R + 0.05, rim[1], 8, 48, Math.PI).rotateX(Math.PI / 2).rotateY(Math.PI),
-			white,
-			0,
-			y,
-			0,
-			half
-		);
-		mesh(
-			new THREE.TorusGeometry(R + 0.05, rim[1], 8, 48, Math.PI).rotateX(Math.PI / 2),
-			white,
-			0,
-			y,
-			0,
-			rest
-		);
+		mesh(edge.clone().rotateY(Math.PI), white, 0, y, 0, half);
+		mesh(edge, white, 0, y, 0, rest);
 		return {
 			rest,
 			turn: () =>
@@ -30570,6 +30560,10 @@ async function buildScene() {
 			box(w, H, 0.03, M(c), x, y + H / 2, 0.015, g);
 			for (let r = 0; r < rows; r++) box(w, 0.045, d, wd, x, y + 0.04 + r * rowH, d / 2, g);
 		}
+		/* two to four neighbours are volumes of one series: the same colour and nearly the same height */
+		let left = 0,
+			col = cols[0],
+			tall = 0;
 		for (let r = 0; r < rows; r++)
 			for (let q = -w / 2 + 0.03; q < w / 2 - 0.09;) {
 				const y0 = y + 0.063 + r * rowH,
@@ -30586,9 +30580,13 @@ async function buildScene() {
 					q += 0.25;
 					continue;
 				}
-				const bw = 0.045 + rr() * 0.045,
-					bh = rowH * (0.56 + rr() * 0.24),
-					col = cols[Math.floor(rr() * cols.length)];
+				if (left-- < 1) {
+					left = 1 + Math.floor(rr() * 3);
+					col = cols[(cols.indexOf(col) + 1 + Math.floor(rr() * (cols.length - 1))) % cols.length];
+					tall = 0.56 + rr() * 0.2;
+				}
+				const bw = 0.055 + rr() * 0.045,
+					bh = rowH * (tall + rr() * 0.04);
 				b(bw * 0.94, bh, d * 0.72, col, x + q + bw / 2, y0 + bh / 2, d * 0.46);
 				/* a light band on some backs */
 				if (rr() < 0.45) b(bw * 0.95, 0.03, 0.008, K.milk, x + q + bw / 2, y0 + bh * 0.72, d * 0.825);
@@ -34639,8 +34637,8 @@ void main(){
 				h.r > me.r * 1.15 ||
 				(h.d < 7.5 &&
 					((h.d > me.d && Math.hypot(h.x - me.x, h.y - me.y) < me.r + h.r * 0.45) ||
-						(h.x > -h.r && h.x < h.r * 0.9) ||
-						(h.x > w - h.r * 0.9 && h.x < w + h.r)))
+						(h.x > -h.r * 1.2 && h.x < h.r * 1.2) ||
+						(h.x > w - h.r * 1.2 && h.x < w + h.r * 1.2)))
 			)
 				out.add(i);
 		});
@@ -34708,7 +34706,7 @@ void main(){
 				near = SEATS.filter((q, i) => q !== s && occ[i])
 					.map(headOf)
 					.filter(q => q.d < 7.5 && q.d > m.d - 0.15),
-				cut = q => q.x > -q.r && (q.x < q.r || (q.x > w - q.r && q.x < w + q.r)),
+				cut = ({x, r}) => (x > -r * 1.2 && x < r * 1.2) || (x > w - r * 1.2 && x < w + r * 1.2),
 				worth = x =>
 					near.reduce((a, q) => {
 						const t = {...q, x: q.x + x};
@@ -34717,7 +34715,8 @@ void main(){
 					(Math.abs(x) / w) * 3;
 			let dx = 0;
 			for (const q of near) {
-				const x = q.x < q.r ? q.r + 6 - q.x : q.x > w - q.r ? w - q.r - 6 - q.x : 0;
+				const e = q.r * 1.2 + 4,
+					x = q.x < e ? e - q.x : q.x > w - e ? w - e - q.x : 0;
 				if (Math.abs(x) < w * 0.2 && m.x + x > m.r * 1.5 && m.x + x < w - m.r * 1.5 && worth(x) > worth(dx))
 					dx = x;
 			}
@@ -34896,8 +34895,7 @@ void main(){
 		camera.position.copy(was[0]);
 		camera.quaternion.copy(was[1]);
 		camera.fov = was[2];
-		lean = [0, 0];
-		camera.clearViewOffset();
+		offCentre(0);
 	};
 	/* where the camera of my seat stands, in seat space */
 	const shotAt = () => {
@@ -40217,8 +40215,10 @@ void main(){
 		const st = skyPane(skyTex("", 512, 256, 1, 2)),
 			up = roundWall(R, 1.47),
 			upM = st.clone(),
+			stRim = st.clone(),
 			frame = M("#6f79d6");
 		st.side = upM.side = THREE.BackSide;
+		stRim.color = st.color;
 		upM.color = st.color;
 		upM.vertexColors = true;
 		{
@@ -40328,7 +40328,7 @@ void main(){
 				}
 				mesh(bake(P), shine, 0, 0, 0, mid).userData.noCast = 1;
 			},
-			["#6f79d6", 0.05]
+			stRim
 		);
 		/* the dome, only from a seat: a painted night, sharp stars, white ribs, planets on threads */
 		mesh(new THREE.SphereGeometry(R, 48, 24, 0, Math.PI * 2, 0, Math.PI / 2), st, 0, 2.4, 0, dome);
@@ -42544,8 +42544,9 @@ void main(){
 						(box(w, h, d, m, mx + nx * off, y, mz + nz * off, parent).rotation.y = ang);
 				put(len, y1 - y0, 0.34, M("#dba673", {card: 1}), (y0 + y1) / 2, -0.09);
 				put(len + 0.1, 0.12, 0.56, wood, y1, 0.02);
-				/* books of one series stand together: three to seven of nearly the same height in one quiet colour, now and then a hand's breadth of air. In every third bay of a long shelf
-				   the two middle boards make room for a picture or a clock */
+				/* every bay (2.4 m between two uprights) has one quiet colour, two boards high: a wall of large calm fields instead of a thousand dots. In it three to seven books stand
+				   together with nearly the same height and tone, now and then a hand's breadth of air. In every third bay of a long shelf the two middle boards make room for a
+				   picture or a clock */
 				const kinds = QUIET[shelves % QUIET.length],
 					bay = d => Math.floor((d / len) * Math.max(1, Math.round(len / 2.4))),
 					bayW = len / Math.max(1, Math.round(len / 2.4)),
@@ -42553,9 +42554,9 @@ void main(){
 				shelves++;
 				for (let y = y0 + 0.08, r = 0; y < y1 - 0.4; y += 0.5, r++) {
 					const open = nook && y > nook[0] - 0.02 && y < nook[1] - 0.4;
-					if (!(open && y > nook[0] + 0.3)) put(len, 0.05, 0.42, wood, y, 0);
-					for (let d = 0.12, k = Math.floor(rnd() * 3); d < len - 0.2; k++) {
-						const c = kinds[k % 3],
+					if (!(open && y > nook[0] + 0.3)) put(len, 0.07, 0.47, wood, y, 0);
+					for (let d = 0.12; d < len - 0.2;) {
+						const tone = 0.93 + rnd() * 0.1,
 							tall = 0.27 + rnd() * 0.12;
 						for (let n = 3 + Math.floor(rnd() * 5); n-- && d < len - 0.2;) {
 							const w = 0.085 + rnd() * 0.07,
@@ -42570,7 +42571,8 @@ void main(){
 									h,
 									ang,
 									lean: 0,
-									c
+									c: kinds[(q + 2 * (r >> 1)) % 3],
+									tone: tone + rnd() * 0.05
 								});
 							d += w + 0.004;
 						}
@@ -42686,14 +42688,15 @@ void main(){
 					bookSpots.length
 				),
 				o = new THREE.Object3D(),
-				col = new THREE.Color();
+				col = new THREE.Color(),
+				shade = new THREE.Color("#e3b684");
 			bookSpots.forEach((b, i) => {
 				o.position.set(b.x, b.y, b.z);
 				o.rotation.set(0, b.ang, b.lean);
 				o.scale.set(b.w, b.h, 1);
 				o.updateMatrix();
 				im.setMatrixAt(i, o.matrix);
-				im.setColorAt(i, col.set(b.c).multiplyScalar(0.84 + rnd() * 0.2));
+				im.setColorAt(i, col.set(b.c).lerp(shade, 0.12).multiplyScalar(b.tone));
 			});
 			scene.add(im);
 		}
@@ -42808,9 +42811,7 @@ void main(){
 			[8.6, -1],
 			[-12.6, 7.6]
 		]) {
-			for (const y of [0.75, 0.35]) box(1.3, 0.08, 0.55, wood, x, y, z);
-			for (const dx of [-0.6, 0.6])
-				for (const dz of [-0.24, 0.24]) box(0.06, 0.92, 0.06, M(K.teal), x + dx, 0.5, z + dz);
+			/* one piece: when it stands right before the lens it steps out of the picture as a whole, and no single leg is left standing there */
 			const P = [],
 				cols = [...QUIET[0], ...QUIET[1]].flatMap(c => [c, c]);
 			for (let k = 0; k < 9; k++)
@@ -42823,6 +42824,10 @@ void main(){
 				]);
 			for (let k = 0; k < 6; k++)
 				P.push([new THREE.BoxGeometry(0.15, 0.25, 0.32), cols[k + 6], -0.45 + k * 0.18, 0.52, 0]);
+			for (const y of [0.75, 0.35]) P.push([rbox(1.3, 0.08, 0.55).clone(), K.woodP, 0, y, 0]);
+			for (const dx of [-0.6, 0.6])
+				for (const dz of [-0.24, 0.24])
+					P.push([new THREE.BoxGeometry(0.06, 0.92, 0.06), K.teal, dx, 0.5, dz]);
 			thing(P, x, 0, z);
 		}
 		cat(3.75, 0.79, -7.4, 0.3, 1.05, ["#ffffff", "#ffe9d2"]);

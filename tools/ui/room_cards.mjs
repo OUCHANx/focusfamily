@@ -42,6 +42,22 @@ const HOOK = "Map3D.look = () => {",
 		camera.lookAt(controls.target);
 		camera.updateProjectionMatrix();
 		freeRing.userData.off = 1;
+		/* four different students, others in every room */
+		if (!Map3D.cast) {
+			Map3D.cast = 1;
+			const had = new Set(),
+				four = [];
+			for (let k = 0; four.length < 4 && k < 200; k++) {
+				const p = Ambient.make("card:" + P.map + k),
+					l = AVM.crowdOne(hash(p.id), p.color);
+				if (p.phase !== "focus" || had.has("hair" + l.hair) || had.has("colour" + l.hc)) continue;
+				had.add("hair" + l.hair).add("colour" + l.hc);
+				four.push(p);
+			}
+			Ambient.people = four;
+			Ambient.target = () => 4;
+			seating();
+		}
 		/* nobody walks about in the picture, and no shadow of me lies on the floor */
 		if (me3) {
 			me3.scale.setScalar(1e-4);

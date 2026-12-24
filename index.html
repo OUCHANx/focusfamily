@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-D879NfwcLVBjK5uMOeMRaqpHIq8zhrkgjIUWMRF0QTM=' 'sha256-xbhxFXfXZHARlvpt3CO9ShXuFfr+HcGA9G0F/lDAKjM=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-YrVkAo0R6VmkryLFBKAjz//lxm2p4I33TknDMMn03to='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-D879NfwcLVBjK5uMOeMRaqpHIq8zhrkgjIUWMRF0QTM=' 'sha256-0l59qGCwnF4NJB5ajJjdPvKEVT/zmk32R4UnZSIaaEg=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-l8/qHdgZGqMgLTx3sOIBCWur6HH5IgTuarX5L8627ns='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -316,7 +316,7 @@ try {
 		"three": "./vendor/three-0.170.0/three.module.min.js",
 		"three/addons/": "./vendor/three-0.170.0/addons/",
 		"./js/avatar.js": "./js/avatar.js?v=822156",
-		"./js/chairs.js": "./js/chairs.js?v=859d79",
+		"./js/chairs.js": "./js/chairs.js?v=cf9fd6",
 		"./js/chibi.js": "./js/chibi.js?v=c37e59",
 		"./js/colours.js": "./js/colours.js?v=e73ad9",
 		"./js/day.js": "./js/day.js?v=e5d63f",
@@ -15521,7 +15521,7 @@ const esc = s =>
 /* the app's own files with a fingerprint of their content, written by tools/fmt.mjs (tools/files.mjs): a changed file gets a new address, an unchanged one is never loaded twice */
 const FILES = {
 	"js/avatar.js": "822156",
-	"js/chairs.js": "859d79",
+	"js/chairs.js": "cf9fd6",
 	"js/chibi.js": "c37e59",
 	"js/colours.js": "e73ad9",
 	"js/day.js": "e5d63f",
@@ -16391,10 +16391,10 @@ const MAPS = {
 			for (let k = 0; k < 8; k++) add(-5.25 + k * 1.5, -4.4, 0, "cfWin", {n: k + 1}, -0.55, ["cw", 0, 0, k]);
 			let n = 0;
 			[
-				[-3.6, -0.6],
-				[3.6, -0.6],
-				[-3.6, 3.2],
-				[3.6, 3.2]
+				[-3.05, -0.75],
+				[3.05, -0.75],
+				[-3.05, 2.75],
+				[3.05, 2.75]
 			].forEach(([cx, cz], t) => {
 				for (const sd of [-1, 1])
 					for (let i = 0; i < 2; i++)
@@ -30590,7 +30590,7 @@ async function buildScene() {
 		return g;
 	};
 	/* the upper edge and the posts of a round room stand only on its far side, in steps of one post, wherever the camera is; in the view from a seat all round */
-	const farHalf = (R, y, n, put) => {
+	const farHalf = (R, y, n, put, rim = null) => {
 		const half = new THREE.Group(),
 			rest = new THREE.Group(),
 			step = (Math.PI * 2) / n;
@@ -30598,17 +30598,14 @@ async function buildScene() {
 			g.userData.wall = 1;
 			scene.add(g);
 		}
-		const white = M(K.white);
+		const white = rim || M(K.white),
+			edge = new THREE.TorusGeometry(R + 0.05, rim ? 0.05 : 0.1, 8, 48, Math.PI).rotateX(Math.PI / 2);
+		/* rim: the painted sky itself; the edge takes the colour of its lowest line */
+		if (rim)
+			for (let i = 0, uv = edge.attributes.uv; i < uv.count; i++) uv.setXY(i, (uv.getX(i) * 0.5) % 1, 0.004);
 		for (let k = 0; k < n; k++) put(k * step, Math.abs(k - n / 2) <= n / 4 ? half : rest);
-		mesh(
-			new THREE.TorusGeometry(R + 0.05, 0.1, 8, 48, Math.PI).rotateX(Math.PI / 2).rotateY(Math.PI),
-			white,
-			0,
-			y,
-			0,
-			half
-		);
-		mesh(new THREE.TorusGeometry(R + 0.05, 0.1, 8, 48, Math.PI).rotateX(Math.PI / 2), white, 0, y, 0, rest);
+		mesh(edge.clone().rotateY(Math.PI), white, 0, y, 0, half);
+		mesh(edge, white, 0, y, 0, rest);
 		return {
 			rest,
 			turn: () =>
@@ -30892,6 +30889,10 @@ async function buildScene() {
 			box(w, H, 0.03, M(c), x, y + H / 2, 0.015, g);
 			for (let r = 0; r < rows; r++) box(w, 0.045, d, wd, x, y + 0.04 + r * rowH, d / 2, g);
 		}
+		/* two to four neighbours are volumes of one series: the same colour and nearly the same height */
+		let left = 0,
+			col = cols[0],
+			tall = 0;
 		for (let r = 0; r < rows; r++)
 			for (let q = -w / 2 + 0.03; q < w / 2 - 0.09;) {
 				const y0 = y + 0.063 + r * rowH,
@@ -30908,9 +30909,13 @@ async function buildScene() {
 					q += 0.25;
 					continue;
 				}
-				const bw = 0.045 + rr() * 0.045,
-					bh = rowH * (0.56 + rr() * 0.24),
-					col = cols[Math.floor(rr() * cols.length)];
+				if (left-- < 1) {
+					left = 1 + Math.floor(rr() * 3);
+					col = cols[(cols.indexOf(col) + 1 + Math.floor(rr() * (cols.length - 1))) % cols.length];
+					tall = 0.56 + rr() * 0.2;
+				}
+				const bw = 0.055 + rr() * 0.045,
+					bh = rowH * (tall + rr() * 0.04);
 				b(bw * 0.94, bh, d * 0.72, col, x + q + bw / 2, y0 + bh / 2, d * 0.46);
 				/* a light band on some backs */
 				if (rr() < 0.45) b(bw * 0.95, 0.03, 0.008, K.milk, x + q + bw / 2, y0 + bh * 0.72, d * 0.825);
@@ -32859,16 +32864,6 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 				myS && Math.cos(s.ry - myS.ry) > 0.5
 					? 2.6
 					: 1.5 /* someone facing the same way right in front of me (class rows) shows only the back of the head: hide from further away */,
-			/* face view: whoever sits straight behind my head (their hat seems to sit on mine) steps out of frame */
-			behind = s => {
-				if (!thirdP || shot() !== "front" || !myS || dMe < 0.2) return false;
-				const ux = (myS.x - cpos.x) / dMe,
-					uz = (myS.z - cpos.z) / dMe,
-					dx = s.x - myS.x,
-					dz = s.z - myS.z,
-					f = dx * ux + dz * uz;
-				return f > 0.2 && f < 3.4 && Math.abs(dx * uz - dz * ux) < 0.55;
-			},
 			cpos = camera.position,
 			thirdP = eyeOn && shot() !== "eye",
 			myS = SEATS[P.seat],
@@ -32897,8 +32892,17 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 				seen = all || near;
 			/* coarser shapes far away, and for people of whom only the shadow can be seen */
 			farNow = !near || Math.hypot(d, cpos.y - 1) > farD;
-			if (seen) {
-				const cz = chairZ(s);
+			/* steps out of a picture that shows me from outside */
+			const asideNow = thirdP && i !== P.seat && (aside.has(i) || d < Math.max(1.6, dMe - 0.15)),
+				/* an empty chair between the lens and me would only fill the foreground with its back */
+				bare =
+					thirdP &&
+					i !== P.seat &&
+					(!p || asideNow) &&
+					((s.x - cpos.x) * (myS.x - cpos.x) + (s.z - cpos.z) * (myS.z - cpos.z)) / dMe < dMe - 0.5;
+			if (seen && !bare) {
+				/* the late study hall: a chair nobody sits on is drawn back, otherwise only its edge looks out from behind the desk */
+				const cz = chairZ(s) + (P.map === "night" && !p ? 0.17 : 0);
 				put(chairs, i, null, s, 0, 0, cz);
 				if (choosing && !p && i !== sel && !blocked.has(i))
 					closed
@@ -32927,11 +32931,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 				/* my own character is a figure of its own with its own face */
 				meDressed = !!(V2 && p.kind === "me" && !eyeMe),
 				/* nobody blocks the shot: people right next to a third-person camera step out of frame, with what is on their desk */
-				away =
-					i !== P.seat &&
-					((thirdP && d < Math.max(1.6, dMe - 0.15)) ||
-						(eyeOn && shot() === "eye" && d < eyeClear(s)) ||
-						behind(s));
+				away = i !== P.seat && (asideNow || (eyeOn && shot() === "eye" && d < eyeClear(s)));
 			if (away) gone.add(i);
 			if (lit) focusN++;
 			key += i + p.id + p.phase + +away + +eyeMe + +meDressed + +!!p.solo + +!!hop + ";";
@@ -32961,7 +32961,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 				const [x, y, z] = A.cup;
 				put(cups, i, CUPS[(h >>> 9) % CUPS.length], s, x, y, z + pz, 1, 1, 1, A.tip, (h % 7) * 0.2 - 0.6);
 			}
-			put(stack, i, BOOK[(h >>> 11) % 5], s, -0.3, 0.78, s.bz - 0.1, 1, 1, 1, 0);
+			if (!away) put(stack, i, BOOK[(h >>> 11) % 5], s, -0.3, 0.78, s.bz - 0.1, 1, 1, 1, 0);
 			/* a laptop stands where the pencil case would lie */
 			if (!away && !(lit && lap))
 				put(cases, i, tint(CASES[(h >>> 7) % 6], 0.3), s, 0.09, 0.777, s.bz - 0.17, 1, 1, 1, 0, 0.22);
@@ -33843,14 +33843,15 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 			grand: ["cactus_medium_A", "book_set", "cactus_small_A"],
 			class: ["cactus_small_A", "cactus_medium_A"],
 			bloom: ["cactus_medium_A", "jar_A_medium", "cactus_small_A"],
-			cafe: ["cactus_medium_A", "cactus_small_A"],
+			/* these two have their plants at the walls and along the edge (cafeRoom, roofRoom), not on the open floor */
+			cafe: [],
 			train: ["cactus_small_A"],
 			light: ["cactus_medium_A", "cactus_small_A"],
 			obs: ["cactus_small_A", "cactus_medium_A"],
 			green: ["cactus_medium_A", "cactus_small_A", "crate_carrots"],
 			/* straw mats stay free */
 			wa: [],
-			roof: ["cactus_medium_A", "cactus_small_A"],
+			roof: [],
 			night: ["cactus_small_A", "cactus_medium_A"]
 		}[P.map];
 		const FIT = {
@@ -34244,7 +34245,7 @@ void main(){float r=min(vH.x,vH.y)*vK.x;vec2 a=abs(vP)-vH+r;float d=length(max(a
 				uT: {value: tint},
 				uH: {value: 800},
 				uK: {value: 0},
-				uD: {value: rides || kind === "sea" ? null : backdrop()},
+				uD: {value: kind === "sea" ? null : backdrop()},
 				uO: {value: new THREE.Vector2()}
 			},
 			m = new THREE.Mesh(
@@ -34260,32 +34261,20 @@ float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i)
 ` +
 						(rides
 							? `void main(){
- vec2 p=vec2(vP.x+uX,vP.y);float az=abs(p.y),r=length(vP),px=fwidth(p.x)+fwidth(p.y);
- /* fields of different colour, in strips along the line, with hedges between them */
- float row=floor((p.y+sign(p.y)*3.)/9.),fy=fract((p.y+sign(p.y)*3.)/9.),wx=17.+9.*h2(vec2(row,3.)),cell=floor(p.x/wx+h2(vec2(row,1.))*7.),fx=fract(p.x/wx+h2(vec2(row,1.))*7.),k=h2(vec2(cell,row));
- vec3 c=mix(vec3(.050,.105,.27),vec3(.055,.18,.25),k);
- c*=1.+.09*sin((k>.5?p.x:p.y)*5.)*smoothstep(.5,.1,px)*step(.3,k);
- c*=.82+.36*ns(p*.45);
- float hedge=min(min(fy,1.-fy)*9.,min(fx,1.-fx)*wx);
- c=mix(vec3(.035,.115,.20),c,smoothstep(.15,.6,hedge+ns(p*2.)*.35));
- /* trees and here and there a house with lit windows */
- for(int i=0;i<4;i++){vec2 g=floor(p/6.5+vec2(float(i-2*(i/2)),float(i/2))-.5),o=(g+.5+(vec2(h2(g),h2(g+9.))-.5)*.75)*6.5,q=p-o;float t=h2(g+4.),R=.9+t*1.1;
-  if(abs(o.y)<6.5||t<.42)continue;
-  if(t>.93){vec2 a=abs(q)-vec2(1.7,1.2);float b=max(a.x,a.y);c=mix(c,vec3(.16,.06,.16)*(q.y<0.?1.5:1.),smoothstep(.06,-.06,b));
-   c+=vec3(1.,.6,.24)*(.5*exp(-dot(q-vec2(0.,1.9),q-vec2(0.,1.9))*.9)+.05*exp(-dot(q,q)*.09));}
-  else{float s=length(q-vec2(.5,.45))-R,e=length(q)-R-.07*sin(atan(q.y,q.x)*5.+t*40.)-.05*sin(atan(q.y,q.x)*9.+t*90.);c*=1.-.55*smoothstep(.5,-.3,s);
-   c=mix(c,mix(vec3(.040,.145,.25),vec3(.12,.36,.37),clamp(.5-.55*dot(q/R,vec2(.6,.6)),0.,1.)),smoothstep(.08,-.08,e));}}
- /* gravel, sleepers and rails */
- float bed=smoothstep(3.3,2.8,az+ns(p*3.)*.2);
- c=mix(c,vec3(.095,.095,.20)*(.75+.5*ns(p*9.)*smoothstep(.4,.05,px)),bed);
- float sl=smoothstep(.36,.3,abs(fract(p.x/1.3)-.5))*smoothstep(2.05,1.95,az);
- c=mix(c,vec3(.075,.045,.075),sl*smoothstep(1.,.2,px));
- c=mix(c,vec3(.36,.42,.66),smoothstep(.1,.05,abs(az-1.15)));
- /* the light of the windows falls on the ground beside the carriage */
- float wx3=min(min(abs(vP.x),abs(vP.x-6.)),abs(vP.x+6.)),out1=max(0.,az-2.5);
- c+=vec3(1.,.66,.36)*(.15*exp(-wx3*wx3*.28)*exp(-out1*.42)*step(abs(vP.x),10.6)+.016*exp(-r*r*.006));
- float s2=max(abs(vP.x)-uB.z,az-uB.w);c*=mix(.35,1.,smoothstep(-.4,.7,s2));
- c=mix(c,uF,smoothstep(26.,72.,r));`
+ vec2 p=vec2(vP.x+uX,vP.y);float az=abs(p.y),px=fwidth(p.x)+fwidth(p.y),y=gl_FragCoord.y/uH;
+ /* the night train goes through the open sky, with the clouds and stars that lie around the other places */
+ vec3 c=mix(uS[1],uS[0],smoothstep(.05,1.,y)),t3=texture2D(uD,gl_FragCoord.xy/uH*.86+uO).rgb;
+ c=mix(c,mix(mix(uS[2],uS[1],.55),uS[2],t3.r),t3.g*.5);
+ c+=vec3(1.,.95,.80)*t3.b*(1.-t3.g*.8);
+ /* its line: gold rails on round lilac sleepers, that end in the distance; a soft shine along it */
+ float on=smoothstep(40.,17.,abs(vP.x)),sl=length(max(vec2(abs(fract(p.x/1.3)-.5)*1.3-.12,az-1.62),0.))-.13;
+ c+=vec3(.16,.15,.42)*exp(-max(az-1.7,0.)*1.3)*on;
+ c=mix(c,vec3(.36,.33,.74),smoothstep(px,-px,sl)*on);
+ c=mix(c,vec3(.98,.70,.26),smoothstep(px,-px,abs(az-1.15)-.075)*on);
+ /* the light of the windows and the shade of the carriage */
+ float s2=max(abs(vP.x)-uB.z,az-uB.w);
+ c+=vec3(1.,.66,.36)*.13*exp(-max(s2,0.)*.9);
+ c*=mix(vec3(.42,.40,.62),vec3(1.),smoothstep(-.5,.5,s2));`
 							: `/* how far from the walls of the room, and from the edge of the island (below 0: on it) */
 float rm(vec2 p){vec2 q=p-uB.xy;` +
 								(round
@@ -34359,8 +34348,11 @@ void main(){
 				})
 			);
 		byHour(q => {
-			if (rides) far.set(GROUND.train[0]).lerp(new THREE.Color(q.view[0]), 0.5);
-			else {
+			if (rides) {
+				["#18245e", "#3a4fa6", "#8794e0"].forEach((c, i) => sky3[i].set(c));
+				u.uK.value = 1;
+				far.copy(sky3[0]);
+			} else {
 				grass.forEach((c, i) => c.set(GROUND[HERE][i]));
 				/* red light on pure green would be olive: in the evening the meadow stays fresh green, only its light places turn gold */
 				if (part === "evening" && kind === "grass") {
@@ -34411,7 +34403,10 @@ void main(){
 				scene.background.copy(eyeOn ? dark : far);
 				u.uH.value = renderer.domElement.height;
 				if (u.uD.value && !eyeOn)
-					u.uO.value.set(controls.getAzimuthalAngle() * -0.45, controls.getPolarAngle() * 0.35);
+					u.uO.value.set(
+						controls.getAzimuthalAngle() * -0.45 + u.uX.value * 0.004,
+						controls.getPolarAngle() * 0.35
+					);
 				if (!rides) return;
 				const slow = Math.min(1, Math.max(0, (n - L.at) / 1000)),
 					dt = Math.min(0.1, slow),
@@ -34925,71 +34920,173 @@ void main(){
 	/* upright phones: less, the clock stands where the face across the table would be */
 	const eyeDip = () => (stage.clientWidth < stage.clientHeight && !$("fview").hidden ? 0.1 : 0.22);
 	const farBy = k => (k === "front" ? (stage.clientWidth < 560 ? 1.5 : 1.2) : 1);
-	/* the small set 自動 chooses from: [kind, lens, aim] in seat space, each also mirrored */
+	/* the small set 自動 chooses from: [kind, how much I like it, lens, aim] in seat space, each also mirrored. The picture of the app is my face from the front, a little from
+	   the side, bent over the book with pencil, cup and 灯り精: it wins wherever the sight across the table is free. Then from the side, so that hands and book are seen;
+	   from behind only where nothing else is left */
 	const LOOKS = [
-		/* the best one where there is a metre and a half of room: my face, turned by about 30 degrees */
-		["front", [0.95, 1.55, -1.62], [0, 1.03, 0.04]],
-		["front", [0.45, 1.5, -1.7], [0, 1.05, 0.02]],
-		["front", [1.15, 1.6, -1.4], [0, 1.05, 0.05]],
-		["front", [1.1, 1.95, -2.1], [0, 1, 0.1]],
-		["front", [0.6, 2.4, -1.5], [0, 1, 0]],
-		["wide", [2.3, 1.9, -2.6], [-0.2, 0.95, 0.2]],
-		["wide", [2.5, 2.6, 3.1], [-0.15, 0.95, -0.45]],
-		["shoulder", [1.6, 2.75, 1.7], [-0.12, 0.85, -0.6]],
+		["front", 14, [0.95, 1.55, -1.62], [0, 1.03, 0.04]],
+		["front", 13.6, [1.15, 1.6, -1.4], [0, 1.05, 0.05]],
+		["front", 13.2, [0.45, 1.5, -1.7], [0, 1.05, 0.02]],
+		["front", 13.2, [1.1, 1.95, -2.1], [0, 1, 0.1]],
+		["front", 12.6, [1.45, 1.6, -1.1], [0, 1.03, 0]],
+		["front", 11.5, [1, 2.05, -1.45], [0, 1.03, 0]],
+		["front", 11.2, [1.7, 1.65, -0.65], [0, 1.02, -0.08]],
+		["front", 9.5, [0.6, 2.4, -1.5], [0, 1, 0]],
+		["front", 9, [1.35, 2.25, -0.75], [0, 1, -0.1]],
+		["front", 8, [1.8, 1.75, -0.1], [0, 1, -0.15]],
+		["front", 6, [1.3, 2.3, 0.1], [0, 0.98, -0.2]],
+		["shoulder", 5, [1.6, 1.95, 0.75], [-0.05, 0.98, -0.25]],
+		["shoulder", 4, [1.15, 2.45, 0.7], [-0.05, 0.95, -0.3]],
+		["wide", 2, [2.3, 1.9, -2.6], [-0.2, 0.95, 0.2]],
+		["wide", 0, [2.5, 2.6, 3.1], [-0.15, 0.95, -0.45]],
+		["shoulder", 0, [1.6, 2.75, 1.7], [-0.12, 0.85, -0.6]],
 		/* a table for two: over my head to the person across, who is not as near as from my own eyes */
-		["shoulder", [0.95, 2.6, 1.05], [-0.1, 0.9, -0.95]],
-		["shoulder", [0.5, 2.7, 0.9], [-0.05, 0.9, -1]],
-		["shoulder", [0.4, 3.1, 1.05], [-0.05, 0.9, -0.9]],
-		["shoulder", [0.3, 3.55, 1.25], [-0.05, 0.95, -0.7]],
-		["shoulder", [0.9, 3.5, 0.5], [-0.05, 0.95, -0.7]]
-	].flatMap(([k, c, t]) => [
-		{k, c, t},
-		{k, c: [-c[0], c[1], c[2]], t: [-t[0], t[1], t[2]]}
+		["shoulder", 0, [0.95, 2.6, 1.05], [-0.1, 0.9, -0.95]],
+		["shoulder", 0, [0.9, 3.5, 0.5], [-0.05, 0.95, -0.7]],
+		["shoulder", 0, [0.4, 3.1, 1.05], [-0.05, 0.9, -0.9]]
+	].flatMap(([k, like, c, t]) => [
+		{k, like, c, t},
+		{k, like, c: [-c[0], c[1], c[2]], t: [-t[0], t[1], t[2]]}
 	]);
+	/* a head with its hair: middle (seat space) and radius in metres; the highest hair or hat is a little more */
+	const HEAD = [1.33, 0.36, 0.44];
+	const onScreen = v => {
+		const p = v.clone().project(camera);
+		return [((p.x + 1) / 2) * stage.clientWidth, ((1 - p.y) / 2) * stage.clientHeight, p.z];
+	};
+	const headOf = q => {
+		const c = seatAt(q, 0, HEAD[0], -0.02),
+			d = c.distanceTo(camera.position),
+			[x, y, z] = onScreen(c);
+		return {
+			x: z > 1 ? -1e6 : x,
+			y,
+			d,
+			r: ((HEAD[1] / d / Math.tan((camera.fov * Math.PI) / 360)) * stage.clientHeight) / 2
+		};
+	};
+	/* the seats whose people step out of a picture that shows me from outside: who sits between the lens and me, whose face would look out half from behind my head, and whom the
+	   edge of the screen would cut through the face. For the camera as it stands now */
+	const stepAside = s => {
+		const out = new Set(),
+			pos = camera.position,
+			w = stage.clientWidth,
+			dMe = Math.hypot(s.x - pos.x, s.z - pos.z),
+			me = headOf(s);
+		SEATS.forEach((q, i) => {
+			if (q === s) return;
+			const d = Math.hypot(q.x - pos.x, q.z - pos.z),
+				h = headOf(q);
+			if (
+				d < Math.max(1.6, dMe - 0.15) ||
+				h.r > me.r * 1.15 ||
+				(h.d < 7.5 &&
+					((h.d > me.d && Math.hypot(h.x - me.x, h.y - me.y) < me.r + h.r * 0.45) ||
+						(h.x > -h.r * 1.2 && h.x < h.r * 1.2) ||
+						(h.x > w - h.r * 1.2 && h.x < w + h.r * 1.2)))
+			)
+				out.add(i);
+		});
+		return out;
+	};
+	let aside = new Set(),
+		asideFor = "";
 	/* rooms without a roof: nothing behind the things is the sky, not a dark corner */
 	const SKY = new Set(["roof", "green", "obs"]);
 	/* what a shot shows of the part of the picture that stays free beside the clock: other people (n; f of them with their face), the share of rays that end at a wall or
 	   a chair close by or at the back of my own head (wall), and at a window or the sky (open) */
 	const rateShot = (s, L) => {
-		const far = farBy(L.k),
-			tg = seatAt(s, ...L.t),
-			pos = seatAt(s, ...L.c)
-				.sub(tg)
-				.multiplyScalar(far)
-				.add(tg),
-			/* what veil() will leave out */
-			skip = L.k === "eye" ? new Set() : nearLens(pos, s);
-		if (L.k !== "eye" && !lensFree(pos, tg, skip)) return null;
-		camera.fov = fovOf(L.k);
-		camera.position.copy(pos);
-		camera.lookAt(tg);
-		offCentre();
-		camera.updateProjectionMatrix();
-		camera.updateMatrixWorld();
-		const list = solids().filter(o => !skip.has(o)),
-			all = list.concat(camSmall.filter(x => x[1].distanceTo(pos) < 2.4 && !skip.has(x[0])).map(x => x[0])),
+		const tg = seatAt(s, ...L.t),
 			R = freeRect(),
 			w = stage.clientWidth,
-			h = stage.clientHeight,
+			h = stage.clientHeight;
+		let pos = seatAt(s, ...L.c),
+			skip = new Set(),
+			zoom = 1,
+			tight = 0;
+		lean = [0, 0];
+		camera.fov = fovOf(L.k);
+		const aim = p => {
+			camera.position.copy(p);
+			camera.lookAt(tg);
+			offCentre();
+			camera.updateProjectionMatrix();
+			camera.updateMatrixWorld();
+		};
+		if (L.k === "eye") aim(pos);
+		else {
+			/* as near as the free part of the picture allows: all of my head below the clock, my book above the buttons. Further away or nearer where something is in the way */
+			let best = null;
+			for (const z of [1, 1.12, 1.25, 1.4, 1.55, 0.86, 0.74]) {
+				if (best && z < 1) break;
+				const p = seatAt(s, ...L.c)
+						.sub(tg)
+						.multiplyScalar(farBy(L.k) * z)
+						.add(tg),
+					/* what veil() will leave out */
+					no = nearLens(p, s);
+				if (!lensFree(p, tg, no)) {
+					if (best) break;
+					continue;
+				}
+				aim(p);
+				const m = headOf(s),
+					top = m.y - (m.r * HEAD[2]) / HEAD[1],
+					low = onScreen(seatAt(s, 0, 0.78, s.bz))[1],
+					over = (Math.max(low, m.y + m.r) - top) / (R.y1 - R.y0);
+				if (!best || over < best.over) best = {p, no, z, top, low: Math.max(low, m.y + m.r), over};
+				if (over <= 1) break;
+			}
+			if (!best) return null;
+			pos = best.p;
+			skip = best.no;
+			zoom = best.z;
+			tight = Math.max(0, best.over - 1);
+			/* in the middle of the free part; when it is too small my hair still keeps clear of the clock */
+			const mid = (R.y0 + R.y1 - best.top - best.low) / 2;
+			lean = [0, Math.max(mid, R.y0 - best.top) / h];
+			aim(pos);
+			/* a step to the side, when that brings a neighbour wholly into the picture whom the edge would cut */
+			const m = headOf(s),
+				near = SEATS.filter((q, i) => q !== s && occ[i])
+					.map(headOf)
+					.filter(q => q.d < 7.5 && q.d > m.d - 0.15),
+				cut = ({x, r}) => (x > -r * 1.2 && x < r * 1.2) || (x > w - r * 1.2 && x < w + r * 1.2),
+				worth = x =>
+					near.reduce((a, q) => {
+						const t = {...q, x: q.x + x};
+						return a + (cut(t) ? -0.6 : t.x > 0 && t.x < w && Math.abs(t.x - m.x - x) > m.r ? 1 : 0);
+					}, 0) -
+					(Math.abs(x) / w) * 3;
+			let dx = 0;
+			for (const q of near) {
+				const e = q.r * 1.2 + 4,
+					x = q.x < e ? e - q.x : q.x > w - e ? w - e - q.x : 0;
+				if (Math.abs(x) < w * 0.2 && m.x + x > m.r * 1.5 && m.x + x < w - m.r * 1.5 && worth(x) > worth(dx))
+					dx = x;
+			}
+			if (dx) {
+				lean[0] = dx / w;
+				aim(pos);
+			}
+		}
+		const off = L.k === "eye" ? new Set() : stepAside(s);
+		const list = solids().filter(o => !skip.has(o)),
+			all = list.concat(camSmall.filter(x => x[1].distanceTo(pos) < 2.4 && !skip.has(x[0])).map(x => x[0])),
 			ndc = (x, y) => new THREE.Vector2((x / w) * 2 - 1, 1 - (y / h) * 2),
 			head = q => seatAt(q, 0, 1.33, -0.02),
 			dMe = Math.hypot(s.x - pos.x, s.z - pos.z),
 			ux = (s.x - pos.x) / (dMe || 1),
 			uz = (s.z - pos.z) / (dMe || 1),
 			/* the same people people() leaves out of such a picture */
-			gone = q => {
-				const d = Math.hypot(q.x - pos.x, q.z - pos.z),
-					dx = q.x - s.x,
-					dz = q.z - s.z,
-					f = dx * ux + dz * uz;
-				return L.k === "eye"
-					? d < (Math.cos(q.ry - s.ry) > 0.5 ? 2.6 : 1.5)
-					: d < Math.max(1.6, dMe - 0.15) ||
-							(L.k === "front" && f > 0.2 && f < 3.4 && Math.abs(dx * uz - dz * ux) < 0.55);
-			},
+			gone = i =>
+				L.k === "eye"
+					? Math.hypot(SEATS[i].x - pos.x, SEATS[i].z - pos.z) <
+						(Math.cos(SEATS[i].ry - s.ry) > 0.5 ? 2.6 : 1.5)
+					: off.has(i),
 			myHead = new THREE.Sphere(head(s), 0.33),
 			others = SEATS.map((q, i) => i)
-				.filter(i => i !== SEATS.indexOf(s) && occ[i] && !gone(SEATS[i]))
+				.filter(i => i !== SEATS.indexOf(s) && occ[i] && !gone(i))
 				.map(i => SEATS[i]),
 			hit = new THREE.Vector3(),
 			nor = new THREE.Vector3(),
@@ -35071,13 +35168,15 @@ void main(){
 						Math.pow((0.41 / head(s).distanceTo(pos) / Math.tan((camera.fov * Math.PI) / 360) / 2) * h, 2)) /
 					(w * h)
 				: 0;
-		/* partitions and shelves in front of my own shoulders and chest */
+		/* partitions and shelves in front of my own shoulders, chest, face and hands */
 		let hid = 0;
 		if (L.k !== "eye")
 			for (const q of [
-				[-0.22, 1.05, -0.05],
-				[0.22, 1.05, -0.05],
-				[0, 0.98, -0.2]
+				[-0.2, 0.93, -0.05],
+				[0.2, 0.93, -0.05],
+				[0, 0.86, -0.15],
+				[0, 1.08, -0.28],
+				[0, 0.84, s.bz + 0.05]
 			]) {
 				const v = seatAt(s, ...q).sub(pos);
 				camRay.near = 0;
@@ -35087,6 +35186,8 @@ void main(){
 			}
 		return {
 			...L,
+			zoom,
+			lean,
 			big,
 			hid,
 			n,
@@ -35095,23 +35196,29 @@ void main(){
 			open,
 			none,
 			share,
-			/* people first, then faces, a window, my own face (best turned by about 30 degrees); a wall, a giant face, a partition before me or the end of the built
+			/* my own face first (LOOKS), then people, faces, a window; a wall, a giant face, a partition before me or the end of the built
 			   world takes away */
 			mark:
 				Math.min(4, n) +
 				Math.min(3, f) * 0.7 +
 				Math.min(1, open / 0.12) +
-				(L.k === "front" ? (Math.abs(Math.abs(L.c[0] / L.c[2]) - 0.58) < 0.16 ? 2.2 : 1) : 0) -
+				(L.like || 0) -
+				tight * 6 -
 				none * 4 -
-				hid * 0.8 -
+				hid * 1.7 -
 				big * 2 -
 				wall * 6
 		};
 	};
-	/* the good shots of a seat, best first: other people or a window in view, never more than 40 % wall, no face that fills the picture, my own body in sight */
+	/* the good shots of a seat, best first: my face, or other people or a window in view, never more than 40 % wall, no face that fills the picture, my own body in sight */
 	const goodShots = () => {
 		const s = SEATS[P.seat],
-			key = P.seat + "|" + (stage.clientWidth < 560) + "|" + (stage.clientWidth > stage.clientHeight);
+			key = [
+				P.seat,
+				Math.round(stage.clientWidth / 40),
+				Math.round(stage.clientHeight / 60),
+				$("fview").hidden
+			].join("|");
 		if (!s || cam !== "auto" || good.key === key) return;
 		/* on a page the room has no size: the shots stay as they are */
 		if (!stage.clientWidth && good.list.length) return;
@@ -35121,7 +35228,12 @@ void main(){
 				.filter(Boolean)
 				.sort((a, b) => b.mark - a.mark),
 			ok = all.filter(
-				x => x.wall <= 0.4 && !x.big && x.hid < 2 && x.share <= 0.15 && (x.n > 0 || x.open >= 0.08)
+				x =>
+					x.wall <= 0.4 &&
+					!x.big &&
+					x.hid < 2 &&
+					x.share <= 0.15 &&
+					(x.k === "front" || x.n > 0 || x.open >= 0.08)
 			);
 		good = {key, all, list: (ok.length ? ok : all.filter(x => x.wall <= 0.4).slice(0, 1)).slice(0, 3)};
 		ai = 0;
@@ -35144,18 +35256,36 @@ void main(){
 			h = stage.clientHeight,
 			e = $("fview").hidden ? null : $("fview").getBoundingClientRect(),
 			st = stage.getBoundingClientRect(),
-			low = h - 90;
-		if (!e || !e.width) return {x0: 0, x1: w, y0: h * 0.1, y1: low, w, h};
+			/* above the bar and the buttons of the session. A number and not the buttons themselves: they come and go, the picture stands still */
+			low = h - (w < 600 ? 150 : 118);
+		if (!e || !e.width) return {x0: 0, x1: w, y0: h * 0.12, y1: low, w, h};
 		const side = e.height > h * 0.8;
 		return side
 			? {x0: Math.min(w * 0.45, e.right - st.left - 60), x1: w, y0: 0, y1: h, w, h}
-			: {x0: 0, x1: w, y0: Math.min(h * 0.5, e.bottom - st.top - 50), y1: low, w, h};
+			: {
+					x0: 0,
+					x1: w,
+					y0: Math.min(
+						h * 0.56,
+						$("fview").querySelector(".fv-plate").getBoundingClientRect().bottom -
+							st.top +
+							/* room for the line under the clock (画面に触ると…), where the screen is high enough for it */
+							(h < 620 ? 8 : 40)
+					),
+					y1: low,
+					w,
+					h
+				};
 	};
-	/* moves the picture so that its middle lies in the middle of the free part; k: how much of the way (0 to 1) from the place it had (from) */
-	let shifted = [0, 0];
+	/* lean: how far the shot is moved besides, as a part of the width and the height (rateShot).
+	   moves the picture so that its middle lies in the middle of the free part; k: how much of the way (0 to 1) from the place it had (from) */
+	let shifted = [0, 0],
+		lean = [0, 0];
 	const offCentre = (k = 1, from = shifted) => {
 		const R = freeRect(),
-			to = $("fview").hidden ? [0, 0] : [(R.w - R.x0 - R.x1) / 2, (R.h - R.y0 - R.y1) / 2],
+			to = ($("fview").hidden ? [0, 0] : [(R.w - R.x0 - R.x1) / 2, (R.h - R.y0 - R.y1) / 2]).map(
+				(x, i) => x - lean[i] * (i ? R.h : R.w)
+			),
 			at = to.map((x, i) => from[i] + (x - from[i]) * k);
 		if (at[0] || at[1]) camera.setViewOffset(R.w, R.h, at[0], at[1], R.w, R.h);
 		else camera.clearViewOffset();
@@ -35174,7 +35304,7 @@ void main(){
 			tg = at(...L.t);
 			pos = at(...L.c)
 				.sub(tg)
-				.multiplyScalar(farBy(L.k))
+				.multiplyScalar(farBy(L.k) * L.zoom)
 				.applyAxisAngle(UP, yaw * 0.6);
 			pos.y += (pitch + 0.16) * -1.2;
 			pos.add(tg);
@@ -35247,8 +35377,34 @@ void main(){
 				pos.z - Math.cos(a) * Math.cos(pt)
 			);
 		}
+		lean = L?.lean || [0, 0];
 		if (sh === "eye") unveil();
-		else veil(pos, s);
+		else {
+			veil(pos, s);
+			/* who steps out of this picture, looked at once from where the camera will rest; turning the view with a finger changes nobody */
+			const k = [
+				P.seat,
+				sh,
+				...pos.toArray().map(v => v.toFixed(1)),
+				...lean.map(v => v.toFixed(2)),
+				stage.clientWidth,
+				stage.clientHeight,
+				$("fview").hidden
+			].join();
+			if (asideFor !== k && !yaw && pitch === -0.16) {
+				const was = [camera.position.clone(), camera.quaternion.clone()];
+				asideFor = k;
+				camera.position.copy(pos);
+				camera.lookAt(tg);
+				camera.fov = fovOf(sh);
+				offCentre();
+				camera.updateProjectionMatrix();
+				camera.updateMatrixWorld();
+				aside = stepAside(s);
+				camera.position.copy(was[0]);
+				camera.quaternion.copy(was[1]);
+			}
+		}
 		/* auto: ease from the previous shot to this one */
 		if (glide) {
 			const k = Math.min(1, (performance.now() - glide.t) / 2600),
@@ -40042,14 +40198,16 @@ void main(){
 			0.795,
 			-5.18
 		);
-		rug(0, 1.35, 1.75, K.cream, K.coral, K.teal, 26);
+		rug(0, 1, 1.25, K.cream, K.coral, K.teal, 26);
 		const leg = M(K.white);
 		for (const [cx, cz, c] of [
-			[-3.6, -0.6, K.coral],
-			[3.6, -0.6, K.teal],
-			[-3.6, 3.2, K.teal],
-			[3.6, 3.2, K.coral]
+			[-3.05, -0.75, K.coral],
+			[3.05, -0.75, K.teal],
+			[-3.05, 2.75, K.teal],
+			[3.05, 2.75, K.coral]
 		]) {
+			/* every table has its own rug: four small rooms in the hall */
+			rug(cx, cz, 1.62, c === K.coral ? "#ffd9c4" : "#c9ebe6", c, K.cream, 30);
 			table(cx, cz, 1.5, 0.95, top, leg);
 			pendant(cx, 2.05, cz, H, c, 0.3);
 		}
@@ -40178,11 +40336,30 @@ void main(){
 			);
 			pouf(-6.75, 0.25, K.teal, K.white, 1.15);
 			cat(-6.75, 0.36, 0.25, 1.1, 1.15);
-			basket(-6.85, -1.0, [K.coral, K.cream, K.teal], 0.9);
+			basket(-6.85, -0.72, [K.coral, K.cream, K.teal], 0.85);
+			/* a soft sofa under the pictures, with a low round table */
+			const P = [
+				[rbox(1.96, 0.28, 0.8).clone(), K.teal, 0, 0.26, 0.5],
+				[rbox(1.96, 0.66, 0.26).clone(), K.teal, 0, 0.55, 0.19],
+				...[-1, 1].flatMap(e => [
+					[rbox(0.26, 0.52, 0.84).clone(), K.tealD, e * 0.98, 0.37, 0.5],
+					[rbox(0.8, 0.17, 0.62).clone(), "#bfe9e4", e * 0.42, 0.46, 0.57],
+					[cyl(0.035, 0.028, 0.14, 8), K.woodD, e * 0.9, 0.06, 0.82]
+				]),
+				[rbox(0.4, 0.36, 0.14).clone(), K.coral, -0.62, 0.7, 0.42, 0.25],
+				[rbox(0.36, 0.32, 0.14).clone(), K.yellow, 0.6, 0.68, 0.42, -0.2],
+				[cyl(0.44, 0.44, 0.055, 28), K.woodP, 0.1, 0.42, 1.42],
+				[cyl(0.05, 0.05, 0.4, 10), K.white, 0.1, 0.21, 1.42],
+				[cyl(0.24, 0.27, 0.035, 20), K.white, 0.1, 0.02, 1.42],
+				...cupP(-0.08, 0.45, 1.5, K.coral, 1),
+				...cupP(0.24, 0.45, 1.32, K.yellow, 1)
+			];
+			thing(P, 2.3, 0, 0, 0, q);
 		}
 		plant(-6.8, 4.85, 1.35, {kind: "tall", pot: K.coral});
 		plant(6.75, -4.75, 1.2, {kind: "tall", pot: K.coral});
 		plant(-6.85, -3.9, 1.35, {kind: "fan", pot: K.white});
+		plant(-6.95, 3.75, 0.8, {kind: "heap", leaf: "fresh", pot: K.teal, flower: K.white});
 		plant(6.85, 4.95, 1.1, {kind: "heap", leaf: "mint", pot: K.coral, flower: K.white, more: 0.4});
 		garland([-7.3, 3.28, -5.05], [7.3, 3.28, -5.05], 18, 0.12, ["#ffd05c", "#ff9b7a", "#ffe9a0"]);
 		bunting([-7.35, 3.16, 4.9], [-7.35, 3.16, -4.6], 17, 0.28, [K.coral, K.white, K.teal, K.yellow], sh.left);
@@ -40535,7 +40712,27 @@ void main(){
 			0.475,
 			0
 		);
-		mesh(roundWall(R, 1.47), M("#8f98f2", {side: THREE.BackSide}), 0, 1.685, 0);
+		/* above the rail begins the sky: the wall has the colour of the lowest line of the painted dome and grows lighter only downwards, so that no edge is seen where they meet */
+		const st = skyPane(skyTex("", 512, 256, 1, 2)),
+			up = roundWall(R, 1.47),
+			upM = st.clone(),
+			stRim = st.clone(),
+			frame = M("#6f79d6");
+		st.side = upM.side = THREE.BackSide;
+		stRim.color = st.color;
+		upM.color = st.color;
+		upM.vertexColors = true;
+		{
+			const uv = up.attributes.uv,
+				c = [];
+			for (let i = 0; i < uv.count; i++) {
+				const low = uv.getY(i) < 0.7 ? 1 : 0;
+				c.push(1 + 0.75 * low, 1 + 0.55 * low, 1 + 0.4 * low);
+				uv.setXY(i, uv.getX(i) / (Math.PI * 2 * R), 0.004);
+			}
+			up.setAttribute("color", new THREE.Float32BufferAttribute(c, 3));
+		}
+		mesh(up, upM, 0, 1.685, 0).userData.noCast = 1;
 		mesh(new THREE.TorusGeometry(R - 0.03, 0.05, 8, 72).rotateX(Math.PI / 2), gold, 0, 0.96, 0);
 		mesh(cyl(R + 0.16, R + 0.2, 0.62, 64), white, 0, -0.33, 0);
 		mesh(cyl(R + 0.19, R + 0.19, 0.16, 64), gold, 0, -0.3, 0);
@@ -40546,125 +40743,141 @@ void main(){
 			0.005,
 			0
 		).userData.noCast = 1;
-		const shine = new THREE.MeshBasicMaterial({vertexColors: true}),
+		const shine = new THREE.MeshBasicMaterial({vertexColors: true, side: THREE.DoubleSide}),
+			moons = [],
 			dome = new THREE.Group();
 		scene.add(dome);
 		dome.userData.wall = 1;
 		/* on the far wall: moon phases and little constellations in gold */
-		const far = farHalf(R, 2.45, 16, (a, g) => {
-			const k = Math.round((a / Math.PI) * 8),
-				q = new THREE.Group();
-			q.position.set(Math.sin(a) * (R - 0.06), 0, Math.cos(a) * (R - 0.06));
-			q.rotation.y = a + Math.PI;
-			g.add(q);
-			box(0.1, 1.42, 0.06, white, 0, 1.68, 0, q).userData.noCast = 1;
-			mesh(ball(0.075, 10), gold, 0, 1.0, 0.04, q);
-			/* the ornaments of a field lie in its middle, flat before the round wall */
-			const mid = new THREE.Group(),
-				h = a + Math.PI / 16,
-				P = [],
-				r = 0.26,
-				x0 = 0,
-				rr = row(31 + k * 7);
-			mid.position.set(Math.sin(h) * (R - 0.22), 0, Math.cos(h) * (R - 0.22));
-			mid.rotation.y = h + Math.PI;
-			g.add(mid);
-			for (let i = 0; i < 7; i++) {
-				const sx = (i < 4 ? -1 : 1) * (0.72 + rr() * 0.42);
-				P.push(
-					i % 3
-						? [new THREE.CircleGeometry(0.018 + rr() * 0.02, 8), "#fff8dc", sx, 1.1 + rr() * 1.15, 0]
-						: [star5(0.05 + rr() * 0.05, 0.004), "#ffe08a", sx, 1.15 + rr() * 1.05, 0, 0]
-				);
-			}
-			if (k % 2) {
-				/* a moon: more and more of it is bright */
-				const e = [0.34, 0.12, -0.12, 0.6][(k >> 1) % 4] * r;
-				P.push([new THREE.CircleGeometry(r, 26), "#fff0bd", x0, 1.75, 0.08]);
-				if (e > 0) P.push([new THREE.CircleGeometry(r * 0.96, 26), "#8f98f2", x0 + e, 1.79, 0.088]);
-				P.push([new THREE.TorusGeometry(r + 0.05, 0.02, 6, 28), K.gold, x0, 1.75, 0.07]);
-			} else {
-				const pts3 = [
-					[
-						[-0.5, 0.2],
-						[-0.25, 0.34],
-						[0.02, 0.2],
-						[0.22, 0.02],
-						[0.52, 0.06],
-						[0.44, -0.24],
-						[0.16, -0.22]
-					],
-					[
-						[-0.45, 0.22],
-						[-0.2, -0.05],
-						[0.05, 0.16],
-						[0.28, -0.14],
-						[0.5, 0.12]
-					],
-					[
-						[-0.4, -0.2],
-						[-0.1, 0.08],
-						[0.32, 0.2],
-						[0.42, -0.12],
-						[-0.1, 0.08],
-						[0.02, -0.3]
-					]
-				][(k >> 1) % 3];
-				pts3.forEach(([x, y], i) => {
-					P.push([star5(i % 3 ? 0.055 : 0.085, 0.01), K.yellow, x0 + x, 1.75 + y, 0.08]);
-					if (i) {
-						const [u, v] = pts3[i - 1],
-							l = Math.hypot(x - u, y - v);
-						P.push([
-							new THREE.PlaneGeometry(l, 0.012).rotateZ(Math.atan2(y - v, x - u)),
-							"#d7d2ff",
-							x0 + (x + u) / 2,
-							1.75 + (y + v) / 2,
-							0.075
-						]);
-					}
-				});
-			}
-			mesh(bake(P), shine, 0, 0, 0, mid).userData.noCast = 1;
-		});
+		const far = farHalf(
+			R,
+			2.45,
+			16,
+			(a, g) => {
+				const k = Math.round((a / Math.PI) * 8),
+					q = new THREE.Group();
+				q.position.set(Math.sin(a) * (R - 0.06), 0, Math.cos(a) * (R - 0.06));
+				q.rotation.y = a + Math.PI;
+				g.add(q);
+				box(0.05, 1.42, 0.05, frame, 0, 1.68, 0, q).userData.noCast = 1;
+				mesh(ball(0.075, 10), gold, 0, 1.0, 0.04, q);
+				/* the ornaments of a field lie in its middle, flat before the round wall */
+				const mid = new THREE.Group(),
+					h = a + Math.PI / 16,
+					P = [],
+					r = 0.26,
+					x0 = 0;
+				mid.position.set(Math.sin(h) * (R - 0.22), 0, Math.cos(h) * (R - 0.22));
+				mid.rotation.y = h + Math.PI;
+				g.add(mid);
+				if (k % 2) {
+					/* a moon that shines by itself: more and more of it is bright */
+					const t = [-0.45, 0.1, 0.55, 1][(k >> 1) % 4],
+						m = new THREE.Shape(
+							[...Array(33)].map((_, i) => {
+								const a = (i / 16) * Math.PI,
+									w = i <= 16 ? -1 : t;
+								return new THREE.Vector2(
+									Math.sin(i <= 16 ? a : a - Math.PI) * r * w,
+									Math.cos(i <= 16 ? a : Math.PI * 2 - a) * r
+								);
+							})
+						);
+					P.push([new THREE.ShapeGeometry(m).rotateZ(-0.35), "#fff0bd", x0, 1.75, 0.08]);
+					moons.push([Math.sin(h) * (R - 0.16), 1.75, Math.cos(h) * (R - 0.16)]);
+				} else {
+					const pts3 = [
+						[
+							[-0.5, 0.2],
+							[-0.25, 0.34],
+							[0.02, 0.2],
+							[0.22, 0.02],
+							[0.52, 0.06],
+							[0.44, -0.24],
+							[0.16, -0.22]
+						],
+						[
+							[-0.45, 0.22],
+							[-0.2, -0.05],
+							[0.05, 0.16],
+							[0.28, -0.14],
+							[0.5, 0.12]
+						],
+						[
+							[-0.4, -0.2],
+							[-0.1, 0.08],
+							[0.32, 0.2],
+							[0.42, -0.12],
+							[-0.1, 0.08],
+							[0.02, -0.3]
+						]
+					][(k >> 1) % 3];
+					pts3.forEach(([x, y], i) => {
+						P.push([star5(i % 3 ? 0.055 : 0.085, 0.01), K.yellow, x0 + x, 1.75 + y, 0.08]);
+						if (i) {
+							const [u, v] = pts3[i - 1],
+								l = Math.hypot(x - u, y - v);
+							P.push([
+								new THREE.PlaneGeometry(l, 0.012).rotateZ(Math.atan2(y - v, x - u)),
+								"#d7d2ff",
+								x0 + (x + u) / 2,
+								1.75 + (y + v) / 2,
+								0.075
+							]);
+						}
+					});
+				}
+				mesh(bake(P), shine, 0, 0, 0, mid).userData.noCast = 1;
+			},
+			stRim
+		);
 		/* the dome, only from a seat: a painted night, sharp stars, white ribs, planets on threads */
-		const st = skyPane(skyTex("", 512, 256, 1, 2));
-		st.side = THREE.BackSide;
 		mesh(new THREE.SphereGeometry(R, 48, 24, 0, Math.PI * 2, 0, Math.PI / 2), st, 0, 2.4, 0, dome);
 		{
-			const p = [],
-				c = [],
-				rr = row(5);
-			for (let k = 0; k < 420; k++) {
-				const a = rr() * Math.PI * 2,
-					y = 0.015 + Math.pow(rr(), 1.6) * 0.95,
-					q = Math.sqrt(1 - y * y) * (R - 0.15),
-					b = 0.35 + rr() * rr() * 0.65;
-				p.push(Math.sin(a) * q, 2.4 + y * (R - 0.15), Math.cos(a) * q);
-				c.push(b, b * 0.97, b * (0.85 + rr() * 0.15));
-			}
-			const g = new THREE.BufferGeometry();
-			g.setAttribute("position", new THREE.Float32BufferAttribute(p, 3));
-			g.setAttribute("color", new THREE.Float32BufferAttribute(c, 3));
-			dome.add(
-				new THREE.Points(
-					g,
-					new THREE.PointsMaterial({
-						map: dotTx(),
-						size: 4 * Math.max(1, renderer.getPixelRatio()),
-						sizeAttenuation: false,
-						vertexColors: true,
-						transparent: true,
-						blending: THREE.AdditiveBlending,
-						depthWrite: false
-					})
-				)
-			);
+			/* soft shining points of light: many small stars, some larger, a few large ones, from the rail up to the top, and a glow around the moons */
+			const rr = row(5),
+				spots = (n, size, bright, on, far = false) => {
+					const p = [],
+						c = [];
+					for (let k = 0; k < n; k++) {
+						const a = rr() * Math.PI * 2,
+							u = rr(),
+							y = u < 0.3 ? 0 : 0.015 + Math.pow((u - 0.3) / 0.7, 1.5) * 0.95,
+							q = Math.sqrt(1 - y * y) * (R - 0.15),
+							b = bright * (0.45 + rr() * rr() * 0.55),
+							warm = rr() < 0.35 ? 0.72 : 1;
+						if (far) p.push(...moons[k]);
+						else
+							p.push(Math.sin(a) * q, u < 0.3 ? 1.08 + rr() * 1.32 : 2.4 + y * (R - 0.15), Math.cos(a) * q);
+						c.push(b, b * 0.95, b * warm);
+					}
+					const g = new THREE.BufferGeometry();
+					g.setAttribute("position", new THREE.Float32BufferAttribute(p, 3));
+					g.setAttribute("color", new THREE.Float32BufferAttribute(c, 3));
+					on.add(
+						new THREE.Points(
+							g,
+							new THREE.PointsMaterial({
+								map: dotTx(),
+								size: far ? size : size * Math.max(1, renderer.getPixelRatio()),
+								sizeAttenuation: far,
+								vertexColors: true,
+								transparent: true,
+								blending: THREE.AdditiveBlending,
+								depthWrite: false
+							})
+						)
+					);
+				};
+			spots(520, 4, 1, dome);
+			spots(90, 9, 1, dome);
+			spots(26, 17, 0.9, dome);
+			spots(moons.length, 1.5, 0.5, dome, true);
 		}
 		for (let k = 0; k < 8; k++)
 			mesh(
-				new THREE.TorusGeometry(R, 0.07, 6, 48, Math.PI).rotateY((k / 8) * Math.PI),
-				white,
+				new THREE.TorusGeometry(R, 0.035, 6, 48, Math.PI).rotateY((k / 8) * Math.PI),
+				frame,
 				0,
 				2.4,
 				0,
@@ -41012,24 +41225,45 @@ void main(){
 			}
 		}
 		box(W, 0.14, 0.14, white, 0, H + 1.92, 0, roof).userData.noCast = 1;
+		const woven = WM("#d9a468"),
+			bowl = new THREE.LatheGeometry(
+				[
+					[0.001, -0.25],
+					[0.12, -0.24],
+					[0.23, -0.17],
+					[0.29, -0.08],
+					[0.31, 0]
+				].map(q => new THREE.Vector2(...q)),
+				20
+			);
 		for (const [k, x] of [-6, -2, 2, 6].entries())
 			for (const z of [-1.2, 2.6]) {
-				mesh(cyl(0.008, 0.008, 1.7, 4), white, x, H + 0.55, z, roof);
-				mesh(cyl(0.26, 0.17, 0.2, 18), k % 2 ? terra : white, x, H - 0.36, z, roof);
+				/* a wide woven bowl on three cords that meet in a ring under the beam; the leaves lie in it and hang over its edge a little */
+				const y = H - 0.12;
+				mesh(cyl(0.012, 0.012, 1.02, 5), gold, x, y + 1.2, z, roof).userData.noCast = 1;
+				mesh(new THREE.TorusGeometry(0.04, 0.012, 5, 12), gold, x, y + 0.68, z, roof).userData.noCast = 1;
+				for (let i = 0; i < 3; i++) {
+					const a = (i / 3) * Math.PI * 2 + k,
+						c = mesh(cyl(0.011, 0.011, 0.72, 5).translate(0, -0.36, 0), gold, x, y + 0.66, z, roof);
+					c.rotation.set(0, -a, 0.43);
+					c.userData.noCast = 1;
+				}
+				mesh(bowl, k % 2 ? terra : woven, x, y, z, roof);
+				mesh(new THREE.TorusGeometry(0.31, 0.026, 6, 22).rotateX(Math.PI / 2), white, x, y, z, roof);
 				mesh(
 					heap(
 						[
-							[0, 0.04, 0, [0.33, 0.2, 0.33]],
-							[0.25, -0.16, 0.1, [0.15, 0.24, 0.15]],
-							[-0.2, -0.2, 0.15, [0.14, 0.28, 0.14]],
-							[0.03, -0.14, -0.25, [0.15, 0.22, 0.15]]
+							[0, 0.05, 0, [0.27, 0.13, 0.27]],
+							[0.3, -0.1, 0.1, [0.1, 0.16, 0.12]],
+							[-0.24, -0.13, 0.2, [0.12, 0.2, 0.1]],
+							[0.02, -0.08, -0.31, [0.13, 0.15, 0.1]]
 						],
 						2,
 						k + 3
 					),
 					leafM(k % 2 ? "fresh" : "lime", k % 2 ? K.pink : K.yellow, 0.4),
 					x,
-					H - 0.24,
+					y,
 					z,
 					roof
 				).userData.noCast = 1;
@@ -42162,6 +42396,32 @@ void main(){
 				);
 				flowersOn(two, cols, 11 + j + s, scene);
 			}
+		/* the front edge: a low hedge with flowers at both corners and a pair of pots beside it, the middle stays open */
+		for (const s of [-1, 1]) {
+			const rr = row(31 + s),
+				len = 3.3,
+				x0 = s * 5.55;
+			box(len, 0.34, 0.5, white, x0, 0.17, 5.66);
+			box(len + 0.06, 0.06, 0.56, gold, x0, 0.34, 5.66);
+			const at = Array.from({length: 10}, (_, k) => [
+					x0 - len / 2 + ((k + 0.5) / 10) * len,
+					0.42 + rr() * 0.08,
+					5.66 + (rr() - 0.5) * 0.12,
+					0.21 + rr() * 0.07
+				]),
+				two = [at.filter((_, k) => k % 4 < 2), at.filter((_, k) => k % 4 > 1)],
+				cols = s > 0 ? ["#ffd257", K.white] : [K.white, "#ff8d6e"];
+			two.forEach((q, i) =>
+				mesh(heap(q, 2, 41 + i * 3 + s), leafM(i ? "lime" : "fresh", cols[i], 0.4), 0, 0, 0)
+			);
+			flowersOn(two, cols, 51 + s, scene);
+			plant(s * 3.5, 5.5, 0.72, {
+				kind: "heap",
+				leaf: "mint",
+				pot: s > 0 ? K.coral : "#5b78c8",
+				flower: K.white
+			});
+		}
 		plant(-6.7, 0.9, 1.3, {kind: "tall", leaf: "fresh", pot: "#5b78c8"});
 		plant(6.7, 0.9, 1.3, {kind: "tall", leaf: "fresh", pot: K.coral});
 		/* strings of lamps, and little flags along the counter */
@@ -42764,10 +43024,17 @@ void main(){
 		box(0.4, 11, 21, wallM, -15.2, 5.5, 0, leftWall);
 		box(0.4, 11, 21, wallM, 15.2, 5.5, 0, rightWall);
 		edge(30.4, 21, 11, [backWall, leftWall, rightWall]);
-		/* shelves full of books */
-		const bookSpots = [],
-			rnd = row(5),
-			shelf = (x0, z0, x1, z1, y0, y1, nx, nz, parent) => {
+		/* shelves full of books: three quiet colours for each shelf, close to the wood they stand on, so that a wall of them is a calm pattern behind who studies */
+		const QUIET = [
+				["#e79a82", "#f3d9ab", "#8fb9b4"],
+				["#8fb2cf", "#f3e3c6", "#e3b06c"],
+				["#a9c79a", "#f0cfa6", "#d98f8c"],
+				["#a9a3cf", "#f3e3c6", "#7fb5b3"]
+			],
+			bookSpots = [],
+			rnd = row(5);
+		let shelves = 0;
+		const shelf = (x0, z0, x1, z1, y0, y1, nx, nz, parent) => {
 				const len = Math.hypot(x1 - x0, z1 - z0),
 					ux = (x1 - x0) / len,
 					uz = (z1 - z0) / len,
@@ -42778,24 +43045,77 @@ void main(){
 						(box(w, h, d, m, mx + nx * off, y, mz + nz * off, parent).rotation.y = ang);
 				put(len, y1 - y0, 0.34, M("#dba673", {card: 1}), (y0 + y1) / 2, -0.09);
 				put(len + 0.1, 0.12, 0.56, wood, y1, 0.02);
-				for (let y = y0 + 0.08; y < y1 - 0.4; y += 0.5) {
-					put(len, 0.05, 0.42, wood, y, 0);
-					for (let d = 0.1; d < len - 0.15;) {
-						const w = 0.06 + rnd() * 0.08,
-							h = 0.29 + rnd() * 0.12;
-						if (rnd() > 0.07)
-							bookSpots.push({
-								x: x0 + ux * d + nx * 0.17,
-								z: z0 + uz * d + nz * 0.17,
-								y: y + 0.025 + h / 2,
-								w,
-								h,
-								ang,
-								lean: rnd() < 0.05 ? 0.2 : 0
-							});
-						d += w + 0.004;
+				/* every bay (2.4 m between two uprights) has one quiet colour, two boards high: a wall of large calm fields instead of a thousand dots. In it three to seven books stand
+				   together with nearly the same height and tone, now and then a hand's breadth of air. In every third bay of a long shelf the two middle boards make room for a
+				   picture or a clock */
+				const kinds = QUIET[shelves % QUIET.length],
+					bay = d => Math.floor((d / len) * Math.max(1, Math.round(len / 2.4))),
+					bayW = len / Math.max(1, Math.round(len / 2.4)),
+					nook = len > 5 && y1 - y0 > 3 ? [y0 + 1.58, y0 + 2.58] : null;
+				shelves++;
+				for (let y = y0 + 0.08, r = 0; y < y1 - 0.4; y += 0.5, r++) {
+					const open = nook && y > nook[0] - 0.02 && y < nook[1] - 0.4;
+					if (!(open && y > nook[0] + 0.3)) put(len, 0.07, 0.47, wood, y, 0);
+					for (let d = 0.12; d < len - 0.2;) {
+						const tone = 0.93 + rnd() * 0.1,
+							tall = 0.27 + rnd() * 0.12;
+						for (let n = 3 + Math.floor(rnd() * 5); n-- && d < len - 0.2;) {
+							const w = 0.085 + rnd() * 0.07,
+								h = tall + rnd() * 0.025,
+								q = bay(d);
+							if (!(open && q % 3 === 1 && Math.abs(d - (q + 0.5) * bayW) < 0.62))
+								bookSpots.push({
+									x: x0 + ux * (d + w / 2) + nx * 0.17,
+									z: z0 + uz * (d + w / 2) + nz * 0.17,
+									y: y + 0.025 + h / 2,
+									w,
+									h,
+									ang,
+									lean: 0,
+									c: kinds[(q + 2 * (r >> 1)) % 3],
+									tone: tone + rnd() * 0.05
+								});
+							d += w + 0.004;
+						}
+						if (rnd() < 0.3) d += 0.12 + rnd() * 0.16;
 					}
 				}
+				if (nook)
+					for (let q = 1; q * bayW < len - bayW * 0.5; q += 3) {
+						const d = (q + 0.5) * bayW,
+							at = [x0 + ux * d + nx * 0.2, (nook[0] + nook[1]) / 2 - 0.03, z0 + uz * d + nz * 0.2];
+						if (q % 2)
+							framed(...at, Math.atan2(nx, nz), 0.86, 0.66, [0, 2, 4, 1][(q >> 1) % 4], parent, K.gold);
+						else {
+							const g = onWall(parent, nz > 0 ? 0 : nx > 0 ? 1 : 2, ...at);
+							thing(
+								[
+									[cyl(0.36, 0.36, 0.06, 28).rotateX(Math.PI / 2), K.gold, 0, 0, 0.02],
+									[cyl(0.3, 0.3, 0.02, 28).rotateX(Math.PI / 2), K.milk, 0, 0, 0.056],
+									[
+										new THREE.BoxGeometry(0.03, 0.17, 0.015).translate(0, 0.075, 0).rotateZ(0.9),
+										K.navy,
+										0,
+										0,
+										0.075
+									],
+									[
+										new THREE.BoxGeometry(0.024, 0.23, 0.015).translate(0, 0.105, 0).rotateZ(-0.7),
+										K.navy,
+										0,
+										0,
+										0.078
+									],
+									[ball(0.03, 8), K.coral, 0, 0, 0.08]
+								],
+								0,
+								0,
+								0,
+								0,
+								g
+							);
+						}
+					}
 				/* uprights */
 				const n = Math.max(1, Math.round(len / 2.4));
 				for (let k = 0; k <= n; k++) {
@@ -42870,15 +43190,14 @@ void main(){
 				),
 				o = new THREE.Object3D(),
 				col = new THREE.Color(),
-				pal = [K.coral, K.teal, "#ffd873", K.mint, K.peri, K.white, "#f79ab2", K.sky, "#ffb68a", "#5f86d8"];
+				shade = new THREE.Color("#e3b684");
 			bookSpots.forEach((b, i) => {
 				o.position.set(b.x, b.y, b.z);
 				o.rotation.set(0, b.ang, b.lean);
 				o.scale.set(b.w, b.h, 1);
 				o.updateMatrix();
 				im.setMatrixAt(i, o.matrix);
-				/* a few neighbours of the same colour: rows of one series */
-				im.setColorAt(i, col.set(pal[Math.floor(rnd() * 3.2 + Math.floor(i / 6) * 3) % pal.length]));
+				im.setColorAt(i, col.set(b.c).lerp(shade, 0.12).multiplyScalar(b.tone));
 			});
 			scene.add(im);
 		}
@@ -42993,21 +43312,23 @@ void main(){
 			[8.6, -1],
 			[-12.6, 7.6]
 		]) {
-			for (const y of [0.75, 0.35]) box(1.3, 0.08, 0.55, wood, x, y, z);
-			for (const dx of [-0.6, 0.6])
-				for (const dz of [-0.24, 0.24]) box(0.06, 0.92, 0.06, M(K.teal), x + dx, 0.5, z + dz);
+			/* one piece: when it stands right before the lens it steps out of the picture as a whole, and no single leg is left standing there */
 			const P = [],
-				cols = [K.coral, K.yellow, K.mint, K.peri, K.white, K.pink];
+				cols = [...QUIET[0], ...QUIET[1]].flatMap(c => [c, c]);
 			for (let k = 0; k < 9; k++)
 				P.push([
 					new THREE.BoxGeometry(0.1, 0.27 + ((k * 5) % 3) * 0.03, 0.26),
-					cols[k % 6],
+					cols[k],
 					-0.48 + k * 0.118,
 					0.94,
 					0
 				]);
 			for (let k = 0; k < 6; k++)
-				P.push([new THREE.BoxGeometry(0.15, 0.25, 0.32), cols[(k + 2) % 6], -0.45 + k * 0.18, 0.52, 0]);
+				P.push([new THREE.BoxGeometry(0.15, 0.25, 0.32), cols[k + 6], -0.45 + k * 0.18, 0.52, 0]);
+			for (const y of [0.75, 0.35]) P.push([rbox(1.3, 0.08, 0.55).clone(), K.woodP, 0, y, 0]);
+			for (const dx of [-0.6, 0.6])
+				for (const dz of [-0.24, 0.24])
+					P.push([new THREE.BoxGeometry(0.06, 0.92, 0.06), K.teal, dx, 0.5, dz]);
 			thing(P, x, 0, z);
 		}
 		cat(3.75, 0.79, -7.4, 0.3, 1.05, ["#ffffff", "#ffe9d2"]);
@@ -43055,12 +43376,11 @@ void main(){
 					g.fillRect(0, 118, W, 138);
 					for (let y = 124; y < 232; y += 14)
 						for (let x = 0; x < W;) {
-							const w = 3 + Math.floor(rr() * 4);
-							g.fillStyle = [K.coral, K.teal, "#ffd873", K.mint, K.peri, K.white, "#f79ab2"][
-								Math.floor(rr() * 7)
-							];
+							/* rows of one series, like on the shelves near by */
+							const w = 14 + Math.floor(rr() * 22);
+							g.fillStyle = QUIET[(x >> 7) % 4][Math.floor(rr() * 3)];
 							g.fillRect(x, y + rr() * 3, w, 11);
-							x += w + 0.5;
+							x += w + 3 + rr() * 4;
 						}
 					g.fillStyle = "#f0cd9c";
 					for (let y = 121; y < 236; y += 14) g.fillRect(0, y + 13, W, 2.5);

@@ -3,7 +3,7 @@
      node scenes.mjs shoot <out folder> [scene ...]     ROOT=<other copy of the app> to photograph another version
                                                         PREFS='{"look":"retro"}' other settings, DPR=2 a finer screen, W=390 H=844 another size,
                                                         AT=12 another hour of the day (7 morning, 12 day, 17 evening, 19 night)
-                                                        CAM=auto another camera of the seat (auto, eye, shoulder, front, wide), SEAT=3 another seat
+                                                        CAM=wide another camera of the seat (eye, shoulder, front, wide; auto = what a student gets), SEAT=3 another seat
      node scenes.mjs compare <folder A> <folder B>      prints how many pixels differ; writes the differences to <folder B>/diff
    Scenes: town, town-far, <room>, <room>-seat, home, cc-<n> (creator), cl-<n> (closet preview). CHROME=<path> when Chrome is not installed. */
 import {chromium} from "playwright-core";
@@ -61,7 +61,7 @@ export async function cacheNet(ctx, sent = null) {
 }
 export const launch = () => chromium.launch(process.env.CHROME ? {executablePath: process.env.CHROME} : {channel: "chrome"});
 const wait = ms => new Promise(r => setTimeout(r, ms));
-export function freezeInit({scene, look, looks, sessions, prefs = {}, at = 19, cam = "wide", sit = 9}) {
+export function freezeInit({scene, look, looks, sessions, prefs = {}, at = 19, cam = "auto", sit = 9}) {
 	/* clock: stands still at 19:00 on a winter day in Japan (or another hour); performance.now() stays at 0 until __jump() */
 	const D = Date, hour = h => D.UTC(2026, 11, 10, h - 9, 0, 0);
 	let T0 = hour(at);
@@ -118,7 +118,7 @@ export async function shoot(b, url, scene, out) {
 	const ctx = await b.newContext({viewport: phone ? {width: 390, height: 844} : {width: +process.env.W || 1280, height: +process.env.H || 800}, locale: "ja-JP", timezoneId: "Asia/Tokyo", serviceWorkers: "block", bypassCSP: true /* serve() writes into the page, so its fingerprint is no longer right */, deviceScaleFactor: phone ? 2 : +process.env.DPR || 1});
 	await cacheNet(ctx);
 	const L = phone ? LOOKS[+n] : LOOKS[0];
-	await ctx.addInitScript(freezeInit, {scene, look: L.preset ? AVM.applyPreset(AVM.normalize({hair: 0, hc: 0, skin: 0}), L.preset) : L, sessions: true, prefs: JSON.parse(process.env.PREFS || "{}"), at: +(process.env.AT || 19), cam: process.env.CAM || "wide", sit: +(process.env.SEAT || 9)});
+	await ctx.addInitScript(freezeInit, {scene, look: L.preset ? AVM.applyPreset(AVM.normalize({hair: 0, hc: 0, skin: 0}), L.preset) : L, sessions: true, prefs: JSON.parse(process.env.PREFS || "{}"), at: +(process.env.AT || 19), cam: process.env.CAM || "auto", sit: +(process.env.SEAT || 9)});
 	const p = await ctx.newPage(), errs = [];
 	p.on("pageerror", e => errs.push(e.message)); p.on("console", m => { if (m.type() === "error") errs.push(m.text()); });
 	await p.goto(url + "/index.html#room");

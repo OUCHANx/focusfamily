@@ -36,6 +36,11 @@ const disc = (r, n = 14, x = 0, y = 0) => around(n, () => r, x, y),
 				q = sin(a);
 			return [x + s * 1.02 * q * q * q, y + (s * (13 * cos(a) - 5 * cos(2 * a) - 2 * cos(3 * a) - cos(4 * a))) / 16.5];
 		}),
+	/* the same outline with soft corners: every point moves towards the middle of its neighbours */
+	soft = (P, times = 2) => {
+		for (; times--; ) P = P.map((p, i) => p.map((v, e) => (P[(i || P.length) - 1][e] + 2 * v + P[(i + 1) % P.length][e]) / 4));
+		return P;
+	},
 	moon = (r, x = 0, y = 0) => {
 		const P = [];
 		for (let i = 0; i <= 9; i++) {
@@ -47,20 +52,6 @@ const disc = (r, n = 14, x = 0, y = 0) => around(n, () => r, x, y),
 			P.push([x + r * 0.36 + cos(a) * r * 0.79, y + sin(a) * r * 0.79]);
 		}
 		return P;
-	},
-	/* an open book seen from the front: one half (s = 1 the right one) */
-	page = (s, w, h, x = 0, y = 0) => {
-		const P = [
-			[0.09, -0.42],
-			[0.4, -0.3],
-			[0.75, -0.3],
-			[1, -0.4],
-			[1, 0.42],
-			[0.75, 0.52],
-			[0.4, 0.52],
-			[0.09, 0.4]
-		].map(([a, b]) => [x + s * a * w, y + b * h]);
-		return s > 0 ? P : P.reverse();
 	};
 
 export function chair(THREE, room, {seat, back, legs}, {foot = 0.327} = {}) {
@@ -244,8 +235,8 @@ export function chair(THREE, room, {seat, back, legs}, {foot = 0.327} = {}) {
 			cushion(square(), 0.505, 0.1, seat, cord);
 		};
 	const KIND = {
-		/* library: an open book */
-		grand: () => wood([page(1, 0.135, 0.17, 0, 0.815), page(-1, 0.135, 0.17, 0, 0.815)], {cord: "#ffd98a"}),
+		/* library: one wide round grip */
+		grand: () => wood([block(0.25, 0.125, [0.0624, 0.0624], 5, 0.85)], {cord: "#ffd98a"}),
 		/* My Home and the things for its garden: a star */
 		home: () => wood([star(0.07, 0, 0.82)]),
 		/* the school chair: bent boards on a frame of steel */
@@ -289,7 +280,7 @@ export function chair(THREE, room, {seat, back, legs}, {foot = 0.327} = {}) {
 			four(0.15, 0.15, 0.02, legs, {out: 0.05});
 			rest(0.18, 0.18, legs);
 			posts(0.085, 0.52, 0.62, 0.017, legs, f);
-			board(heart(0.235, 0, 0.8, 30), [heart(0.095, 0, 0.815, 18)], 0.052, f, back);
+			board(soft(heart(0.245, 0, 0.8, 38)), [soft(heart(0.105, 0, 0.812, 26))], 0.056, f, back);
 			cushion(disc(0.25, 22), 0.505, 0.105, seat, "#ffffff");
 		},
 		/* the night train: a deep seat with a white cloth over its head end and a gold star */

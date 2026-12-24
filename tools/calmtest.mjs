@@ -45,7 +45,7 @@ for (const size of sizes) {
 					for (let x = e; x; x = x.parentElement) if (+getComputedStyle(x).opacity < 0.05) return false;
 					return true;
 				};
-				return ["#fview", "#menu", "#placeChip", "#b-chat", "#b-view", "#b-pause", "#b-end", "#b-sess", "#tags .tag:not([hidden])", "#toast", "#hint", "#qDot", "#hudL", "#sleep"].filter(s => vis(document.querySelector(s))).join(" ");
+				return ["#fview", "#menu", "#placeChip", "#b-chat", "#b-view", "#b-pause", "#b-end", "#b-sess", "#tags .tag:not([hidden]):not(.sign)", "#toast", "#hint", "#qDot", "#hudL", "#sleep"].filter(s => vis(document.querySelector(s))).join(" ");
 			}),
 		press = async (x, y) => (v.touch ? p.touchscreen.tap(x, y) : p.mouse.click(x, y)),
 		goCalm = () => v.until(() => document.body.classList.contains("calm"), null, 9000, "the buttons go");
@@ -72,6 +72,9 @@ for (const size of sizes) {
 		await wait(700);
 		const s1 = await seen();
 		T("a: after about 4 s only the block is left", s1 === "#fview" && dt > 3000 && dt < 7500, [s1, dt]);
+		/* whoever sits here without a connection is a sample person, and says so in this view too */
+		const signs = await p.evaluate(() => [[...document.querySelectorAll("#tags .tag:not([hidden])")].filter(e => e.style.visibility !== "hidden").map(e => e.className + e.textContent), getComputedStyle(document.getElementById("tags")).opacity, getComputedStyle(document.getElementById("tags")).visibility]);
+		T("a: sample people keep the sign 見本", signs[0].length > 0 && signs[0].every(x => x === "tag smpl sign見本") && signs[1] === "1" && signs[2] === "visible", JSON.stringify(signs));
 		await wait(2200);
 		await shot("calm");
 		const bl = await p.evaluate(() => {

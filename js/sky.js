@@ -1,6 +1,6 @@
 /* The sky over every place under the open sky: a clear gradient, big heaped clouds, the sun or a moon with a soft glow, stars. The clouds are painted once on a canvas (two
    numbers a point: how light, how much cloud) and get their colours in the shader, so one picture serves the morning, the day, the evening and the night.
-     sky(THREE, {lite, wait})   lite: the clouds painted half as large (light quality, and everywhere but in the town)
+     sky(THREE, {lite, wait, paint})   lite: the clouds painted half as large (light quality, and everywhere but in the town); paint: another painter (js/meadow.js)
    It is drawn after everything else, so only the points where sky is seen cost anything. */
 const RADIUS = 300;
 /* always the same clouds */
@@ -105,7 +105,7 @@ void main(){
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
 }`;
-export function sky(THREE, {lite = false, wait = null} = {}) {
+export function sky(THREE, {lite = false, wait = null, paint = clouds} = {}) {
 	const col = () => ({value: new THREE.Color()}),
 		U = {
 			uT: {value: null},
@@ -135,7 +135,7 @@ export function sky(THREE, {lite = false, wait = null} = {}) {
 		at: U.uD.value,
 		size: () => U.uQ.value.x,
 		/* the clouds come when they are painted; until then the sky is clear. Two numbers a point are enough: half the memory */
-		picture: clouds(lite ? 2048 : 4096, wait).then(c => {
+		picture: paint(lite ? 2048 : 4096, wait).then(c => {
 			const t = new THREE.CanvasTexture(c);
 			t.format = THREE.RGFormat;
 			t.colorSpace = THREE.NoColorSpace;

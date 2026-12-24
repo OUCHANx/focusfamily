@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-A2m9i0wI9KPWpfNdMSDDU45z9K55ymPKg/TsGCcHBYM=' 'sha256-nGsom/Q8Y0o1xxttZpc3Os8Df4loFRRPDOJeOkqqAnw=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-BcdneecaQTsb3mjjKupnBUOTkES4AKoCqFJyeb9mRWQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-A2m9i0wI9KPWpfNdMSDDU45z9K55ymPKg/TsGCcHBYM=' 'sha256-s7HcehQLTBtIbAF+okaeUnz1ZEDu9DPKqCxBt3MVVag=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-FiYUFNW470dY9WWXmfLyxHdLdNSx2Ye/nwL7Q0DzP5w='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -191,12 +191,13 @@ try {
 		"./js/icons.js": "./js/icons.js?v=fc09fd",
 		"./js/journey.js": "./js/journey.js?v=589615",
 		"./js/log.js": "./js/log.js?v=e3334a",
+		"./js/meadow.js": "./js/meadow.js?v=d81ede",
 		"./js/nature.js": "./js/nature.js?v=d88831",
 		"./js/paint.js": "./js/paint.js?v=9cc42e",
 		"./js/plan.js": "./js/plan.js?v=d12f09",
 		"./js/qr.js": "./js/qr.js?v=699684",
 		"./js/quests.js": "./js/quests.js?v=9c95e0",
-		"./js/sky.js": "./js/sky.js?v=4ccaa5",
+		"./js/sky.js": "./js/sky.js?v=2b3ab4",
 		"./js/story.js": "./js/story.js?v=888c0c",
 		"./js/tomoru.js": "./js/tomoru.js?v=357e96",
 		"./js/toon.js": "./js/toon.js?v=8d973f",
@@ -12458,12 +12459,13 @@ const FILES = {
 	"js/icons.js": "fc09fd",
 	"js/journey.js": "589615",
 	"js/log.js": "e3334a",
+	"js/meadow.js": "d81ede",
 	"js/nature.js": "d88831",
 	"js/paint.js": "9cc42e",
 	"js/plan.js": "d12f09",
 	"js/qr.js": "699684",
 	"js/quests.js": "9c95e0",
-	"js/sky.js": "4ccaa5",
+	"js/sky.js": "2b3ab4",
 	"js/story.js": "888c0c",
 	"js/tomoru.js": "357e96",
 	"js/toon.js": "8d973f",
@@ -24731,7 +24733,7 @@ const Draw = (() => {
 	return D;
 })();
 /* ---------- one WebGL renderer for the whole visit ----------
-   Rooms swap the scene; the canvas, the compiled effects and the environment light stay. Only a lost context that does not come back makes a new one. */
+   Rooms swap the scene; the canvas and the compiled effects stay. Only a lost context that does not come back makes a new one. */
 let GL3 = null;
 function glHost(THREE, light) {
 	if (GL3?.light === light) return GL3;
@@ -24953,7 +24955,7 @@ function coarse(THREE, g, cell) {
      hemi   light from the sky, light from the ground, strength sun    colour, strength, where it stands (at night: the moonlight)
      land   what lawns and paths are multiplied with; things: everything that stands on them
      lamp   street lights and their pools, 0 to 1               win    lit windows, 0 to 1
-     stars  0 to 1          cloud  [colour, amount]
+     stars  0 to 1
      heap   the clouds under the open sky: light side, side in shade, amount        air  what petals, leaves, snow and birds are multiplied with
      orb    sun or moon in the sky: colour, radius in degrees, glow, to the right (between two hills in the opening view) and above the horizon in degrees; moon: 1 draws it as a sickle
    What belongs to the rooms:
@@ -24976,7 +24978,6 @@ const GRADE = {
 		lamp: 0,
 		win: 0.25,
 		stars: 0,
-		cloud: ["#fff4ea", 0.7],
 		heap: ["#fffaf2", "#c3d2f2", 0.9],
 		air: "#fff6ec",
 		orb: ["#fff4cf", 2.4, 0.4, -0.9, 4, 0],
@@ -24999,7 +25000,6 @@ const GRADE = {
 		lamp: 0,
 		win: 0,
 		stars: 0,
-		cloud: ["#ffffff", 0.8],
 		heap: ["#ffffff", "#b7d3f4", 1],
 		air: "#ffffff",
 		orb: ["#fff8e6", 2.2, 0.5, 60, 62, 0],
@@ -25022,7 +25022,6 @@ const GRADE = {
 		lamp: 0.55,
 		win: 0.85,
 		stars: 0.15,
-		cloud: ["#ffb49a", 0.6],
 		heap: ["#ffd7b0", "#c07fb0", 1],
 		air: "#ffdccb",
 		orb: ["#ffc87a", 2.8, 0.8, -0.9, 3, 0],
@@ -25030,8 +25029,8 @@ const GRADE = {
 		hills: ["#c0749c", "#87558e"],
 		pane: 1,
 		paper: ["#ffd9ae", 1],
-		room: ["#d2b6ee", "#ecb4ae", 2.6, "#ffd08c", 1.9, 0.75],
-		beam: ["#ffc070", 0.16, 0.24]
+		room: ["#bcbcfb", "#e2c6da", 2.75, "#ffdca8", 1.62, 0.85],
+		beam: ["#ffb658", 0.2, 0.36]
 	},
 	night: {
 		sky: ["#101c4e", "#1d3070", "#3a57a6", "#5d7fc4"],
@@ -25045,7 +25044,6 @@ const GRADE = {
 		lamp: 1,
 		win: 1,
 		stars: 1,
-		cloud: ["#6f86c4", 0.25],
 		heap: ["#546fbb", "#293b80", 0.66],
 		air: "#8fa6dc",
 		orb: ["#fff1cf", 1.5, 0.6, -0.9, 4.2, 1],
@@ -25824,7 +25822,10 @@ async function buildScene() {
 	}
 	/* ---------- the time of day in this scene ----------
 	   byHour(f) runs f with the row of GRADE now, and again when another time of day begins (Map3D.hour) */
-	const partNow = () => (!P.city && !P.mine && NIGHT_ROOMS.includes(P.map) ? "night" : dayPart());
+	/* the place of this scene: the page may already name the next one while this one is still on the screen */
+	const HERE = P.map,
+		always = !P.city && !P.mine && NIGHT_ROOMS.includes(HERE) && "night",
+		partNow = () => always || dayPart();
 	let part = partNow(),
 		G4 = GRADE[part];
 	const hourly = [],
@@ -25976,7 +25977,7 @@ async function buildScene() {
 		sky.picture.then(tx => {
 			if (dead) return tx.dispose();
 			bin.push(() => tx.dispose());
-			Map3D.redraw?.("sky");
+			if (buildReady) request("sky"); /* before that the first frame shows it */
 		});
 		const eye = new THREE.Vector3();
 		skyFollow = () => {
@@ -26262,22 +26263,52 @@ async function buildScene() {
 		scene.add(im);
 		return im;
 	};
-	const garland = (a, b, n, sag, cols) => {
-		const pts2 = [];
-		for (let i = 0; i <= n; i++) {
-			const t2 = i / n;
-			pts2.push([
-				a[0] + (b[0] - a[0]) * t2,
-				a[1] + (b[1] - a[1]) * t2 - Math.sin(t2 * Math.PI) * sag,
-				a[2] + (b[2] - a[2]) * t2
-			]);
-		}
-		const groups = {};
-		pts2.forEach((p, i) => {
-			const c = cols[i % cols.length];
-			(groups[c] = groups[c] || []).push(p);
-		});
-		for (const c in groups) lightRow(groups[c], c, 2.4, 0.045);
+	/* what hangs from a ceiling: seen from the seat. From above there is no ceiling, and it would hang in the air; its light stays */
+	const overhead = new THREE.Group();
+	overhead.userData.wall = 1;
+	scene.add(overhead);
+	/* a string of lamps: a dark cord, under it round lamps in small caps; coloured glass by day, light in the evening */
+	const garland = (a, b, n, sag, cols, parent = scene, size = 1) => {
+		const at = t2 =>
+				new THREE.Vector3(
+					a[0] + (b[0] - a[0]) * t2,
+					a[1] + (b[1] - a[1]) * t2 - Math.sin(t2 * Math.PI) * sag,
+					a[2] + (b[2] - a[2]) * t2
+				),
+			cord = mesh(
+				new THREE.TubeGeometry(
+					new THREE.CatmullRomCurve3([...Array(9)].map((_, i) => at(i / 8))),
+					24,
+					0.014 * size,
+					4
+				),
+				M("#5b4a78"),
+				0,
+				0,
+				0,
+				parent
+			),
+			o2 = new THREE.Object3D(),
+			glass = new THREE.MeshBasicMaterial(),
+			hang = (g, m, dy) => {
+				const im = new THREE.InstancedMesh(g, m, n);
+				im.userData.noCast = 1;
+				for (let i = 0; i < n; i++) {
+					o2.position.copy(at((i + 0.5) / n));
+					o2.position.y -= dy * size;
+					o2.scale.setScalar(size);
+					o2.updateMatrix();
+					im.setMatrixAt(i, o2.matrix);
+				}
+				parent.add(im);
+				return im;
+			},
+			bulbs = hang(new THREE.SphereGeometry(0.075, 10, 7).scale(1, 1.15, 1), glass, 0.13);
+		cord.userData.noCast = 1;
+		hang(new THREE.CylinderGeometry(0.03, 0.045, 0.07, 6), M("#5b4a78"), 0.04);
+		cols.length = Math.min(cols.length, 3);
+		for (let i = 0; i < n; i++) bulbs.setColorAt(i, new THREE.Color(cols[i % cols.length]));
+		byHour(k => glass.color.setScalar(1 + 1.3 * k), "lamp");
 	};
 	/* ---------- small things that make a room somebody's ---------- */
 	/* many small parts, one shape with their colours in its corners. parts: [shape, colour, x, y, z, turn] */
@@ -26981,7 +27012,7 @@ async function buildScene() {
 		return thing(P, 0, 0, 0, 0, g);
 	};
 	/* a lamp that hangs from the ceiling: cord, shade, bulb. y: the lower edge of the shade */
-	const pendant = (x, y, z, top, c, r = 0.27, parent = scene) => {
+	const pendant = (x, y, z, top, c, r = 0.27, parent = overhead) => {
 		mesh(cyl(0.007, 0.007, top - y - r * 0.8, 5), M(K.ink), x, (top + y + r * 0.8) / 2, z, parent);
 		mesh(
 			new THREE.LatheGeometry(
@@ -27417,7 +27448,7 @@ float way(vec2 p){return ${way.glsl};}
 	} else {
 		let eo;
 		({home, lim, walls, pts, eyeOnly: eo} = ROOM3D[P.map]());
-		eyeOnly = eo || [];
+		eyeOnly = [...(eo || []), overhead];
 	}
 	if (!OUT) {
 		/* the same direction as the room was built for; how far away follows from its size and the screen */
@@ -29885,6 +29916,7 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 		}
 	};
 	Map3D.redraw = () => {
+		if (dead || !buildReady) return; /* the first frame draws them anyway */
 		safeAt = -1e9;
 		drawTags();
 	};
@@ -30557,9 +30589,9 @@ void main(){float r=min(vH.x,vH.y)*vK.x;vec2 a=abs(vP)-vH+r;float d=length(max(a
 	   a calm floor in the colour of the room: a little light near its walls, a soft shadow at their foot, and no edge anywhere (it ends in the colour of the background).
 	   The night train rides through fields by night: they pass below it for 20 s after the last touch, then the train slows down and stands. One draw call, 2 triangles, no picture */
 	function landUnder() {
-		if (OUT || !scene.background?.isColor || !GROUND[P.map]) return null;
+		if (OUT || !scene.background?.isColor || !GROUND[HERE]) return null;
 		const [x0, x1, z0, z1, , round] = ROOM,
-			rides = P.map === "train",
+			rides = HERE === "train",
 			near = new THREE.Color(),
 			dark = scene.background.clone(),
 			far = new THREE.Color(),
@@ -30624,7 +30656,7 @@ float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i)
 			);
 		byHour(q => {
 			const night = part === "night";
-			near.set(GROUND[P.map][night ? 1 : 0]);
+			near.set(GROUND[HERE][night ? 1 : 0]);
 			if (part === "evening") near.lerp(new THREE.Color("#f9a897"), 0.72);
 			far.copy(near).lerp(new THREE.Color(q.view[night ? 0 : 1]), rides ? 0.5 : 0.34);
 			if (scene.background?.isColor && !eyeOn) scene.background.copy(far);
@@ -32228,7 +32260,6 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			if (composer) host.post.scenePass.scene = scene;
 		}
 	}
-	/* the light from the sky was lost with an earlier context */
 	compiled = true;
 	$("loading")?.remove();
 	No3D.clear();
@@ -35255,10 +35286,10 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		for (const [k, [x, z]] of [
 			[-5.2, -3],
 			[5.2, -3],
-			[-5.2, 2],
-			[5.2, 2]
+			[-3.4, 3],
+			[3.4, 3]
 		].entries()) {
-			mesh(cyl(0.006, 0.006, 0.7, 4), white, x, H - 0.35, z);
+			mesh(cyl(0.012, 0.012, 0.7, 5), white, x, H - 0.35, z, overhead);
 			mesh(
 				new THREE.LatheGeometry(
 					[
@@ -35272,7 +35303,8 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 				k % 2 ? M(K.mint) : white,
 				x,
 				H - 0.92,
-				z
+				z,
+				overhead
 			);
 			mesh(
 				heap(
@@ -35288,10 +35320,11 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 				leafM(k % 2 ? "fresh" : "mint", k % 2 ? K.pink : K.white, 0.45),
 				x,
 				H - 0.7,
-				z
+				z,
+				overhead
 			);
 		}
-		garland([-6.8, 3.35, 4.6], [6.8, 3.35, 4.6], 30, 0.2, ["#ffe2b0", "#ffd2b4"]);
+		garland([-6.8, 3.35, 4.6], [6.8, 3.35, 4.6], 16, 0.2, ["#ffd76a", "#ff9fb8"], overhead);
 		return {
 			home: () => {
 				camera.position.set(4.5, 12.5, 13.5);
@@ -35694,7 +35727,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		plant(6.75, -4.75, 1.2, {kind: "tall", pot: K.coral});
 		plant(-6.85, -3.9, 1.35, {kind: "fan", pot: K.white});
 		plant(6.85, 4.95, 1.1, {kind: "heap", leaf: "mint", pot: K.coral, flower: K.white, more: 0.4});
-		garland([-7.3, 3.2, -5.05], [7.3, 3.2, -5.05], 34, 0.16, ["#ffe2a0", "#ffc58a", "#fff2c0"]);
+		garland([-7.3, 3.28, -5.05], [7.3, 3.28, -5.05], 18, 0.12, ["#ffd05c", "#ff9b7a", "#ffe9a0"]);
 		bunting([-7.35, 3.16, 4.9], [-7.35, 3.16, -4.6], 17, 0.28, [K.coral, K.white, K.teal, K.yellow], sh.left);
 		return {
 			home: () => {
@@ -36569,7 +36602,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		basket(6.3, 1.7, ["#ffab3d", "#ffc05c", "#ffab3d", "#ff9a4a", "#ffc05c"], 1.05);
 		cat(5.9, 0.02, -2.2, -0.8, 1.15);
 		for (const z of [-3, 0.7, 4.4])
-			garland([-7.8, 3.4, z - 1.8], [7.8, 3.4, z - 1.8], 30, 0.35, ["#ffe9b4", "#ffcf7a"]);
+			garland([-7.8, 3.4, z - 1.8], [7.8, 3.4, z - 1.8], 15, 0.45, ["#ffd05c", "#ffb27a", "#ffe9a0"]);
 		motes(120, [-7, 0.5, -5, 7, 3.2, 5], "#fff3c4");
 		return {
 			home: () => {
@@ -37168,14 +37201,12 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		plant(-6.7, 0.9, 1.3, {kind: "tall", leaf: "fresh", pot: "#5b78c8"});
 		plant(6.7, 0.9, 1.3, {kind: "tall", leaf: "fresh", pot: K.coral});
 		/* strings of lamps, and little flags along the counter */
-		const n0 = scene.children.length;
 		for (let k = 0; k < 4; k++)
-			garland([-7.4, 3, -5.8 + k * 3.6], [7.4, 3, -5.8 + k * 3.6 + (k < 3 ? 1.8 : 0.8)], 30, 0.4, [
-				"#ffd98c",
-				"#ffc27a",
-				"#fff0c0"
+			garland([-7.4, 3, -5.8 + k * 3.6], [7.4, 3, -5.8 + k * 3.6 + (k < 3 ? 1.8 : 0.8)], 15, 0.4, [
+				"#ffd05c",
+				"#ffb27a",
+				"#ffe9a0"
 			]);
-		for (const o of scene.children.slice(n0)) tone(o.material, "lamp");
 		for (const [x, z] of [
 			[-7.4, -5.8],
 			[7.4, -5.8],
@@ -37955,9 +37986,9 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		const bulb = GM("#ffe0a0", 1.45);
 		for (const z of [-4, 1.5, 7]) {
 			const y = 6.1;
-			mesh(cyl(0.025, 0.025, 4, 6), gold, -1.75, y + 2.5, z);
-			mesh(new THREE.TorusGeometry(1.15, 0.055, 8, 40).rotateX(Math.PI / 2), gold, -1.75, y, z);
-			mesh(ball(0.2, 14), gold, -1.75, y + 0.5, z);
+			mesh(cyl(0.025, 0.025, 4, 6), gold, -1.75, y + 2.5, z, overhead);
+			mesh(new THREE.TorusGeometry(1.15, 0.055, 8, 40).rotateX(Math.PI / 2), gold, -1.75, y, z, overhead);
+			mesh(ball(0.2, 14), gold, -1.75, y + 0.5, z, overhead);
 			for (let k = 0; k < 6; k++) {
 				const a = (k / 6) * Math.PI * 2,
 					c = Math.cos(a),
@@ -37969,11 +38000,12 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 					gold,
 					-1.75,
 					y + 0.26,
-					z
+					z,
+					overhead
 				);
 				arm.rotation.y = -a;
-				mesh(ball(0.17, 14), bulb, -1.75 + c * 1.15, y + 0.2, z + s * 1.15);
-				mesh(cyl(0.1, 0.06, 0.08, 10), gold, -1.75 + c * 1.15, y + 0.05, z + s * 1.15);
+				mesh(ball(0.17, 14), bulb, -1.75 + c * 1.15, y + 0.2, z + s * 1.15, overhead);
+				mesh(cyl(0.1, 0.06, 0.08, 10), gold, -1.75 + c * 1.15, y + 0.05, z + s * 1.15, overhead);
 			}
 		}
 		/* palms by the windows, ladders on rails, carts with books */

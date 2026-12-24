@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-RAcebwocl7sDdiPuIF8Hz5KGNT/aVUz9HeuUXc/h7/U=' 'sha256-dQlvDXk7/yiDS3txaxItEdtvId4I391BmQB7vnqBeqg=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-yfvMV04byobaW3+E4IJE2iq55IKRuQFef1y6BvktK1I='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-RAcebwocl7sDdiPuIF8Hz5KGNT/aVUz9HeuUXc/h7/U=' 'sha256-SfM1mnHx7K0wlCLZMpFi23SW5wE3BCnHpYdhSKlZtXw=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-6b+MlxgNyMHtmFJpXXGh1qb88yDvs+N3C+ohAHO9r18='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -190,9 +190,11 @@ try {
 		"./js/icons.js": "./js/icons.js?v=fc09fd",
 		"./js/journey.js": "./js/journey.js?v=589615",
 		"./js/log.js": "./js/log.js?v=e3334a",
+		"./js/parts.js": "./js/parts.js?v=edb545",
 		"./js/plan.js": "./js/plan.js?v=d12f09",
 		"./js/qr.js": "./js/qr.js?v=699684",
 		"./js/quests.js": "./js/quests.js?v=9c95e0",
+		"./js/scene.js": "./js/scene.js?v=71952b",
 		"./js/story.js": "./js/story.js?v=888c0c",
 		"./js/tomoru.js": "./js/tomoru.js?v=357e96",
 		"./js/toon.js": "./js/toon.js?v=8d973f",
@@ -378,6 +380,68 @@ try {
 	--pick-edge:#1c6fe0;
 	--pick-ink:#134fa8;
 	--shine:linear-gradient(180deg,#3d8ff3 0,#1c6fe0 38%);
+	/* the drawn world of js/scene.js: sky, land, houses; the evening has its own set below */
+	--sc-sky1:#a3d8ff;
+	--sc-sky2:#e6f5ff;
+	--sc-cloud:#ffffff;
+	--sc-cloud2:#dbe6fb;
+	--sc-far:#a5d9c6;
+	--sc-mid:#8fd1a0;
+	--sc-grass:#92d876;
+	--sc-grass2:#7cc863;
+	--sc-leaf:#6cc36b;
+	--sc-leaf1:#9ade7d;
+	--sc-leaf2:#47a363;
+	--sc-wall:#fff1da;
+	--sc-wall2:#ecd8c6;
+	--sc-trim:#ffffff;
+	--sc-stone:#d9d6ea;
+	--sc-red:#ff7f5f;
+	--sc-red1:#ffa387;
+	--sc-red2:#e2603f;
+	--sc-pink:#ff9cbf;
+	--sc-pink1:#ffc5da;
+	--sc-pink2:#ec7ba6;
+	--sc-sun:#ffc93c;
+	--sc-sun1:#ffe48a;
+	--sc-sun2:#eda631;
+	--sc-navy:#34418a;
+	--sc-navy1:#5464b4;
+	--sc-blue:#5398ec;
+	--sc-blue1:#8ac0fb;
+	--sc-teal:#2fb2ab;
+	--sc-dome:#3a9c80;
+	--sc-dome1:#63bb9d;
+	--sc-dome2:#2b8069;
+	--sc-green:#54bf95;
+	--sc-green1:#80d8b3;
+	--sc-lilac:#8a73dd;
+	--sc-lilac1:#cdc0fb;
+	--sc-lilac2:#6e57c4;
+	--sc-brick:#dd8360;
+	--sc-brick2:#c46d4d;
+	--sc-wood:#9a6447;
+	--sc-wood2:#6f452f;
+	--sc-win:#b9e2ff;
+	--sc-glass:#cfeeff;
+	--sc-water:#74bff5;
+	--sc-lamp:#fff3c4;
+	--sc-day:#ffd968;
+	--sc-ray:rgba(255,229,140,.45);
+	--sc-star:transparent;
+	--sc-moon:transparent;
+	--sc-glow:transparent;
+	--head-h:104px;
+	/* the soft squares behind the icons of rows, and their colours in bars */
+	--tile-sky:#dbe8ff;
+	--tile-sun:#fff0c4;
+	--tile-mint:#d2f4e6;
+	--tile-coral:#ffe2d8;
+	--tile-rose:#ffe0ea;
+	--tile-lilac:#e9e2ff;
+	--knob:#fff;
+	--red:#cf3249;
+	--red-ledge:#9c2136;
 	--shade:38,48,95}
 *{
 	box-sizing:border-box;
@@ -5668,6 +5732,8 @@ dialog.sheet{
 }
 /* ---- the colours of the screen (設定 → 画面の色): そら is the one in :root, these three change only tokens ---- */
 :root[data-theme=sakura]{
+	--sc-sky1:#ffc2da;
+	--sc-sky2:#fff0f3;
 	--bg:#ffeaf2;
 	--card:#fff;
 	--card2:#fff3f8;
@@ -5693,6 +5759,8 @@ dialog.sheet{
 	--cal3:#ff9fc2;
 	--cal4:#f882ae}
 :root[data-theme=lavender]{
+	--sc-sky1:#c5b8ff;
+	--sc-sky2:#f3eeff;
 	--bg:#f0ecff;
 	--card:#fff;
 	--card2:#f6f3ff;
@@ -5718,6 +5786,8 @@ dialog.sheet{
 	--cal3:#b9a4fb;
 	--cal4:#a58bf6}
 :root[data-theme=mint]{
+	--sc-sky1:#a6e6e4;
+	--sc-sky2:#eefbf3;
 	--bg:#e3f8f0;
 	--card:#fff;
 	--card2:#eefbf6;
@@ -5785,8 +5855,66 @@ dialog.sheet{
 	--mint-edge:#3d9184;
 	--mint-ledge:#123f3d;
 	--dusk:#1b2356;
+	--sc-sky1:#151c50;
+	--sc-sky2:#3c4b9a;
+	--sc-cloud:#5b69b8;
+	--sc-cloud2:#46539f;
+	--sc-far:#3f5796;
+	--sc-mid:#3c6590;
+	--sc-grass:#3c7a7c;
+	--sc-grass2:#33696c;
+	--sc-leaf:#4c886e;
+	--sc-leaf1:#6b9a7d;
+	--sc-leaf2:#347367;
+	--sc-wall:#ada7cd;
+	--sc-wall2:#a196bc;
+	--sc-trim:#adb0ed;
+	--sc-stone:#9495db;
+	--sc-red:#ad5b64;
+	--sc-red1:#ad7386;
+	--sc-red2:#9a4748;
+	--sc-pink:#ad6fb6;
+	--sc-pink1:#ad8acd;
+	--sc-pink2:#a159a1;
+	--sc-sun:#f7c14d;
+	--sc-sun1:#ffdf8c;
+	--sc-sun2:#c98f3c;
+	--sc-navy:#1d2662;
+	--sc-navy1:#33407f;
+	--sc-blue:#3c6cdd;
+	--sc-blue1:#6086ea;
+	--sc-teal:#247da5;
+	--sc-dome:#2b6f80;
+	--sc-dome1:#468399;
+	--sc-dome2:#215c6c;
+	--sc-green:#3d8692;
+	--sc-green1:#5a96ac;
+	--sc-lilac:#6054d0;
+	--sc-lilac1:#8c86ea;
+	--sc-lilac2:#4e41ba;
+	--sc-brick:#975e64;
+	--sc-brick2:#865054;
+	--sc-wood:#6b4a4f;
+	--sc-wood2:#4e353a;
+	--sc-win:#ffd970;
+	--sc-glass:#6f86cf;
+	--sc-water:#4b7fd0;
+	--sc-lamp:#ffe9a3;
+	--sc-day:transparent;
+	--sc-ray:transparent;
+	--sc-star:#fff3c4;
+	--sc-moon:#ffe9a8;
+	--sc-glow:rgba(255,217,112,.28);
+	--tile-sky:#3a55a6;
+	--tile-sun:#6a5a34;
+	--tile-mint:#23695f;
+	--tile-coral:#7c4a55;
+	--tile-rose:#7b3f66;
+	--tile-lilac:#57479f;
 	--on-lamp:#fff}
 :root[data-night][data-theme=sakura]{
+	--sc-sky1:#341238;
+	--sc-sky2:#8a3f74;
 	--cal-ink:#331431;
 	--bg:#331431;
 	--card:#54264e;
@@ -5813,6 +5941,8 @@ dialog.sheet{
 	--cal3:#ff9fc2;
 	--cal4:#ffc0d8}
 :root[data-night][data-theme=lavender]{
+	--sc-sky1:#1f1550;
+	--sc-sky2:#5a47a3;
 	--cal-ink:#221a4c;
 	--bg:#221a4c;
 	--card:#372b6f;
@@ -5839,6 +5969,8 @@ dialog.sheet{
 	--cal3:#b9a4fb;
 	--cal4:#d2c4ff}
 :root[data-night][data-theme=mint]{
+	--sc-sky1:#082c38;
+	--sc-sky2:#2c6f73;
 	--cal-ink:#0c2f30;
 	--bg:#0c2f30;
 	--card:#17494a;
@@ -10421,6 +10553,748 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 		animation:none
 	}
 }
+/* ===== the shared parts of all screens (2026-12-24) =====
+   They stand last, so that they win. Texts for innerHTML: js/parts.js; every part in all states: tools/parts.html; a snippet of each: docs/design/component-guidelines.md.
+   Colours, sizes and distances are tokens: the four colour sets and the evening come by themselves. */
+/* 1. the drawn world (js/scene.js): the sky is the paper, the drawing stands on the lower edge. --scene-h: how high the drawing is; a taller element shows more sky */
+.scene{
+	position:relative;
+	overflow:hidden;
+	height:var(--head-h);
+	background:linear-gradient(var(--sc-sky1),var(--sc-sky2));
+	pointer-events:none
+}
+.scene-art{
+	position:absolute;
+	left:0;
+	bottom:0;
+	display:block;
+	width:100%;
+	height:var(--scene-h,100%)
+}
+/* 2. the head of a page: the world runs under the bar with the way back and the title, the first card lies over its lower edge. .stuck: a card has reached the title */
+@media(min-width:900px){
+	:root{
+		--head-h:132px}
+}
+#hdScene{
+	position:absolute;
+	inset:0 0 auto;
+	height:calc(var(--head-h) + env(safe-area-inset-top,0px))
+}
+#hdScene .scene-art{
+	height:var(--head-h)
+}
+body.inroom>#hdScene{
+	display:none
+}
+#hd{
+	z-index:var(--z-hud);
+	background:none;
+	max-width:none;
+	padding-inline:max(3vw,14px,(100% - 1360px)/2 + 3vw)
+}
+#hd.stuck{
+	background:var(--bg);
+	box-shadow:0 var(--space-1) var(--space-3) var(--bg)
+}
+#hd h1{
+	flex:1;
+	line-height:var(--lh-tight)
+}
+/* at most one action at the right end of the bar */
+#hd>.btn{
+	flex:none
+}
+body:not(.inroom) main{
+	position:relative;
+	padding-top:calc(var(--head-h) - var(--top-row) - var(--space-5))
+}
+/* 3. the head of a sheet: handle on touch, icon, title, ✕ at the right edge. It stays while the sheet moves: the paper behind it is ::before of the sheet, and a drawn world lies between the two */
+:is(dialog.sheet,.places,.drawer):has(>.sh){
+	--pad:var(--space-4);
+	padding:0 var(--pad) var(--space-5)
+}
+:is(dialog.sheet,.places,.drawer):has(>.sh)::before{
+	content:"";
+	display:block;
+	flex:none;
+	position:sticky;
+	top:0;
+	z-index:1;
+	width:auto;
+	height:var(--top-row);
+	margin:0 calc(-1*var(--pad)) calc(-1*var(--top-row));
+	border-radius:0;
+	background:var(--card);
+	box-shadow:0 var(--space-1) var(--space-2) var(--card)
+}
+:is(.sheet,.places,.drawer)>.sh{
+	position:sticky;
+	top:0;
+	z-index:3;
+	display:flex;
+	align-items:center;
+	gap:var(--space-2);
+	height:var(--top-row);
+	margin:0 0 var(--space-2);
+	padding:0;
+	background:none;
+	border:0
+}
+:is(.sheet,.places,.drawer)>.sh :is(h2,h3,strong){
+	flex:1;
+	display:block;
+	margin:0;
+	padding:0;
+	font-size:var(--fs-5);
+	font-weight:var(--fw-title);
+	line-height:var(--lh-tight);
+	color:var(--ink)
+}
+.sh :is(h2,h3):focus{
+	outline:0
+}
+.sh-ic{
+	flex:none;
+	display:grid
+}
+.sh-ic .ic{
+	width:var(--pic-m);
+	height:var(--pic-m)
+}
+.sh>.close{
+	flex:none;
+	width:var(--hit);
+	height:var(--hit);
+	min-width:var(--hit);
+	min-height:var(--hit);
+	margin-inline:auto calc(var(--space-1) - var(--space-2));
+	padding:0;
+	display:grid;
+	place-items:center;
+	border:2px solid var(--edge);
+	border-radius:50%;
+	background:var(--card);
+	color:var(--ink);
+	box-shadow:0 2px 0 var(--ledge);
+	font-size:var(--fs-4);
+	line-height:var(--lh-one);
+	cursor:pointer
+}
+.sh>.close:active{
+	transform:translateY(2px);
+	box-shadow:none
+}
+.docked>.sh>.close{
+	display:none
+}
+@media(pointer:coarse),(max-width:600px){
+	:is(.sheet,.places,.drawer)>.sh::before{
+		content:"";
+		position:absolute;
+		left:50%;
+		top:var(--space-1);
+		width:40px;
+		height:4px;
+		margin-left:-20px;
+		border-radius:var(--r-pill);
+		background:var(--off)
+	}
+}
+/* a tall sheet with a drawn world over its title; the paper begins with two round corners */
+:is(.sheet,.places,.drawer)>.scene{
+	position:absolute;
+	inset:0 0 auto;
+	z-index:2;
+	height:var(--head-h)
+}
+:is(.sheet,.places,.drawer)>.scene::after{
+	content:"";
+	position:absolute;
+	inset:auto 0 0;
+	height:var(--space-5);
+	border-radius:var(--r-l) var(--r-l) 0 0;
+	background:var(--card)
+}
+:is(.sheet,.places,.drawer)>.scene+.sh{
+	margin-bottom:calc(var(--head-h) - var(--top-row) - var(--space-4))
+}
+:is(.sheet,.places,.drawer)>.scene{
+	--head-h:104px}
+:is(.sheet,.places,.drawer)>.scene+.sh{
+	--head-h:104px}
+@media(max-height:600px){
+	:is(.sheet,.places,.drawer)>.scene{
+		display:none
+	}
+	:is(.sheet,.places,.drawer)>.scene+.sh{
+		margin-bottom:var(--space-2)
+	}
+}
+/* the store has its own columns that scroll: its head stands still */
+dialog.shopd:has(>.sh){
+	padding:0
+}
+dialog.shopd>.sh{
+	flex:none;
+	padding:0 var(--space-4)
+}
+dialog.shopd::before{
+	display:none
+}
+/* 4. rows in a group: a coloured square with an icon, title, one grey line, at the right a value, a switch or an arrow. The whole row is the target */
+.u-group{
+	margin:var(--space-5) 0 0
+}
+.u-group>h3{
+	display:flex;
+	align-items:center;
+	gap:var(--space-2);
+	margin:0 0 var(--space-2);
+	padding-inline:var(--space-1);
+	font-size:var(--fs-4);
+	font-weight:var(--fw-title);
+	line-height:var(--lh-tight)
+}
+.u-rows{
+	margin:0;
+	padding:0;
+	list-style:none;
+	overflow:hidden;
+	background:var(--card);
+	border:2px solid var(--line);
+	border-radius:var(--r-l)
+}
+.u-row{
+	position:relative;
+	display:flex;
+	align-items:center;
+	gap:var(--space-3);
+	width:100%;
+	min-height:var(--bar-go);
+	margin:0;
+	padding:var(--space-2) var(--space-4) var(--space-2) var(--space-3);
+	border:0;
+	border-radius:0;
+	background:none;
+	color:var(--ink);
+	font:inherit;
+	letter-spacing:inherit;
+	text-align:start;
+	text-decoration:none;
+	box-shadow:none
+}
+:is(button,a,label).u-row{
+	cursor:pointer
+}
+.u-row+.u-row::before,.u-rows>li+li .u-row::before{
+	content:"";
+	position:absolute;
+	left:calc(var(--space-3)*2 + 40px);
+	right:var(--space-4);
+	top:0;
+	border-top:1.5px solid var(--line)
+}
+@media(hover:hover){
+	:is(button,a,label).u-row:hover{
+		background:var(--card2)
+	}
+}
+:is(button,a,label).u-row:active{
+	background:var(--pick)
+}
+.u-row:focus-visible,.u-row:has(.u-sw:focus-visible){
+	outline-offset:-4px;
+	border-radius:var(--r-l)
+}
+.u-row:disabled{
+	cursor:default
+}
+.u-row:disabled>*{
+	opacity:.5
+}
+.u-tile{
+	flex:none;
+	display:grid;
+	place-items:center;
+	width:40px;
+	height:40px;
+	border-radius:12px;
+	background:var(--tile-sky)
+}
+.u-tile .ic{
+	width:28px;
+	height:28px
+}
+[data-tone=sun]{
+	--tone:var(--sun)}
+[data-tone=mint]{
+	--tone:var(--sc-green)}
+[data-tone=coral]{
+	--tone:var(--sc-red)}
+.u-tile[data-tone=sun]{
+	background:var(--tile-sun)
+}
+.u-tile[data-tone=mint]{
+	background:var(--tile-mint)
+}
+.u-tile[data-tone=coral]{
+	background:var(--tile-coral)
+}
+.u-tile[data-tone=rose]{
+	background:var(--tile-rose)
+}
+.u-tile[data-tone=lilac]{
+	background:var(--tile-lilac)
+}
+.u-txt{
+	flex:1;
+	display:grid;
+	gap:2px;
+	line-height:var(--lh-tight)
+}
+.u-txt b{
+	font-size:var(--fs-3);
+	font-weight:var(--fw-strong)
+}
+.u-txt small{
+	font-size:var(--fs-2);
+	font-weight:var(--fw-text);
+	color:var(--soft)
+}
+.u-val{
+	flex:none;
+	max-width:45%;
+	font-size:var(--fs-2);
+	font-weight:var(--fw-strong);
+	line-height:var(--lh-tight);
+	color:var(--soft);
+	text-align:end
+}
+.u-go{
+	flex:none;
+	width:9px;
+	height:9px;
+	margin-inline:2px;
+	border:solid var(--off);
+	border-width:3px 3px 0 0;
+	border-radius:2px;
+	transform:rotate(45deg)
+}
+input.u-sw{
+	appearance:none;
+	flex:none;
+	position:relative;
+	width:52px;
+	height:32px;
+	min-height:0;
+	margin:0;
+	padding:0;
+	border:0;
+	border-radius:var(--r-pill);
+	background:var(--off);
+	cursor:pointer;
+	transition:background var(--t-fast)
+}
+input.u-sw::before{
+	content:"";
+	position:absolute;
+	left:4px;
+	top:4px;
+	width:24px;
+	height:24px;
+	border-radius:50%;
+	background:var(--knob);
+	box-shadow:0 1px 3px rgba(var(--shade),.4);
+	transition:transform var(--t-base) var(--ease-out)
+}
+input.u-sw:checked{
+	background:var(--lamp)
+}
+input.u-sw:checked::before{
+	transform:translateX(20px)
+}
+input.u-sw:disabled{
+	opacity:.5;
+	background:var(--off)
+}
+/* 5. two or three tabs, chips in one row, − value ＋ */
+.u-tabs{
+	display:flex;
+	gap:var(--space-1);
+	margin:0 0 var(--space-4);
+	padding:var(--space-1);
+	border-radius:var(--r-m);
+	background:var(--track)
+}
+.u-tabs>button{
+	flex:1 1 0;
+	display:flex;
+	align-items:center;
+	justify-content:center;
+	gap:var(--space-2);
+	min-height:var(--hit);
+	padding:0 var(--space-2);
+	border:0;
+	border-radius:12px;
+	background:none;
+	color:var(--ink);
+	font:var(--fw-strong) var(--fs-3)/var(--lh-num) var(--font);
+	letter-spacing:inherit;
+	white-space:nowrap;
+	cursor:pointer
+}
+.u-tabs>[aria-selected=true]{
+	background:var(--card);
+	color:var(--pick-ink);
+	box-shadow:0 2px 0 var(--ledge)
+}
+.u-chips{
+	display:flex;
+	gap:var(--space-2);
+	margin-inline:calc(-1*var(--pad,var(--space-4)));
+	padding:2px var(--space-5) var(--space-2) var(--pad,var(--space-4));
+	overflow-x:auto;
+	overscroll-behavior-x:contain;
+	scrollbar-width:none;
+	mask-image:linear-gradient(90deg,transparent,#000 var(--space-3),#000 calc(100% - var(--space-5)),transparent)
+}
+.u-chips::-webkit-scrollbar{
+	display:none
+}
+.u-chip{
+	flex:none;
+	display:inline-flex;
+	align-items:center;
+	gap:var(--space-1);
+	min-height:var(--hit);
+	padding:0 var(--space-4);
+	border:2px solid var(--edge);
+	border-radius:var(--r-pill);
+	background:var(--card);
+	color:var(--ink);
+	box-shadow:0 3px 0 var(--ledge);
+	font:var(--fw-strong) var(--fs-3)/var(--lh-num) var(--font);
+	letter-spacing:inherit;
+	white-space:nowrap;
+	cursor:pointer;
+	transition:transform var(--t-fast),box-shadow var(--t-fast)
+}
+.u-chip:active{
+	transform:translateY(3px);
+	box-shadow:none
+}
+.u-chip[aria-pressed=true],.u-chip[aria-selected=true]{
+	background:var(--pick);
+	border-color:var(--pick-edge);
+	color:var(--pick-ink)
+}
+.u-chip:disabled{
+	opacity:.5;
+	box-shadow:none
+}
+.u-chip i{
+	width:12px;
+	height:12px;
+	border-radius:50%;
+	background:var(--c,var(--off))
+}
+.u-step{
+	display:inline-flex;
+	align-items:center;
+	gap:var(--space-3)
+}
+.u-step output{
+	min-width:4.5em;
+	text-align:center;
+	font-weight:var(--fw-strong);
+	line-height:var(--lh-num)
+}
+.u-step b{
+	font-size:var(--fs-6);
+	font-weight:var(--fw-title);
+	letter-spacing:var(--ls-num)
+}
+.u-round{
+	flex:none;
+	display:grid;
+	place-items:center;
+	width:var(--hit);
+	height:var(--hit);
+	padding:0;
+	border:2px solid var(--edge);
+	border-radius:50%;
+	background:var(--card);
+	color:var(--ink);
+	box-shadow:0 3px 0 var(--ledge);
+	font:var(--fw-title) var(--fs-5)/var(--lh-one) var(--font);
+	cursor:pointer;
+	transition:transform var(--t-fast),box-shadow var(--t-fast)
+}
+.u-round:active{
+	transform:translateY(3px);
+	box-shadow:none
+}
+.u-round:disabled{
+	opacity:.45;
+	box-shadow:none;
+	cursor:default
+}
+/* 6. a person: round picture of the character, dot of the state, name, what they do */
+.u-face{
+	flex:none;
+	position:relative;
+	width:48px;
+	height:48px;
+	border-radius:50%;
+	background:var(--c,var(--tile-sky))
+}
+.u-face>:is(img,svg,canvas){
+	display:block;
+	width:48px;
+	height:48px;
+	border-radius:50%;
+	object-fit:cover
+}
+.u-face>.ic{
+	padding:6px
+}
+.u-face::after{
+	content:"";
+	position:absolute;
+	right:-2px;
+	bottom:-2px;
+	width:16px;
+	height:16px;
+	border:3px solid var(--card);
+	border-radius:50%;
+	background:var(--off)
+}
+.u-face[data-state=focus]::after{
+	background:var(--sc-red)
+}
+.u-face[data-state=break]::after{
+	background:var(--sun)
+}
+.u-face[data-state=on]::after{
+	background:var(--sc-green)
+}
+.u-face:not([data-state])::after{
+	display:none
+}
+.u-person+.u-person::before{
+	left:calc(var(--space-3)*2 + 48px)
+}
+/* 7. ともる speaks: praise, a hint, an empty list */
+.u-say{
+	display:flex;
+	align-items:center;
+	gap:var(--space-4);
+	margin:var(--space-3) 0
+}
+.u-tm{
+	flex:none;
+	width:76px
+}
+.u-tm svg{
+	display:block;
+	width:100%;
+	height:auto
+}
+.u-bub{
+	position:relative;
+	flex:1;
+	display:grid;
+	justify-items:start;
+	gap:var(--space-1);
+	padding:var(--space-3) var(--space-4);
+	border-radius:var(--r-l);
+	background:var(--pick);
+	color:var(--ink);
+	line-height:var(--lh-small)
+}
+.u-bub::before{
+	content:"";
+	position:absolute;
+	left:-7px;
+	top:calc(50% - 8px);
+	width:16px;
+	height:16px;
+	border-radius:0 0 0 var(--space-1);
+	background:inherit;
+	transform:rotate(45deg)
+}
+.u-bub b{
+	font-size:var(--fs-4);
+	font-weight:var(--fw-title);
+	line-height:var(--lh-tight)
+}
+.u-bub p{
+	margin:0;
+	line-height:var(--lh-small);
+	text-wrap:pretty
+}
+.u-bub .btn{
+	margin:var(--space-2) 0 var(--space-1)
+}
+/* 8. the big card of a page */
+.u-hero{
+	display:flex;
+	flex-wrap:wrap;
+	align-items:center;
+	gap:var(--space-4);
+	padding:var(--space-4);
+	background:var(--card);
+	border:2px solid var(--edge);
+	border-radius:var(--r-l);
+	box-shadow:var(--sh-1)
+}
+.u-hero p{
+	margin:0;
+	line-height:var(--lh-small)
+}
+.u-hero .u-big{
+	font-size:var(--fs-8);
+	font-weight:var(--fw-title);
+	line-height:var(--lh-num);
+	letter-spacing:var(--ls-num);
+	white-space:nowrap
+}
+.u-big span{
+	margin-inline-start:var(--space-1);
+	font-size:var(--fs-3);
+	font-weight:var(--fw-strong);
+	letter-spacing:var(--ls-text)
+}
+.u-ring{
+	flex:none;
+	position:relative;
+	display:grid;
+	place-items:center;
+	width:96px;
+	height:96px
+}
+.u-ring>svg{
+	position:absolute;
+	inset:0;
+	width:100%;
+	height:100%
+}
+.u-ring circle{
+	fill:none;
+	stroke:var(--track);
+	stroke-width:12
+}
+.u-ring .on{
+	stroke:var(--sun);
+	stroke-linecap:round
+}
+.u-ring>span{
+	position:relative;
+	display:grid;
+	place-items:center;
+	font-weight:var(--fw-title);
+	font-size:var(--fs-5)
+}
+.u-ring .ic{
+	width:var(--pic-l);
+	height:var(--pic-l)
+}
+.u-bar{
+	display:block;
+	overflow:hidden;
+	height:12px;
+	border-radius:var(--r-pill);
+	background:var(--track)
+}
+.u-bar i{
+	display:block;
+	height:100%;
+	border-radius:inherit;
+	background:var(--tone,var(--lamp2));
+	transition:width var(--t-slow) var(--ease-out)
+}
+/* 9. the red stamp, a price, the line of a question */
+.u-stamp{
+	display:inline-grid;
+	place-items:center;
+	width:52px;
+	height:52px;
+	border:3px solid var(--stamp);
+	border-radius:50%;
+	outline:1.5px solid var(--stamp);
+	outline-offset:-7px;
+	color:var(--stamp);
+	font-size:var(--fs-1);
+	font-weight:var(--fw-strong);
+	line-height:var(--lh-one);
+	letter-spacing:0;
+	white-space:nowrap;
+	transform:rotate(-10deg)
+}
+.u-price{
+	display:inline-flex;
+	align-items:center;
+	gap:var(--space-1);
+	font-size:var(--fs-4);
+	font-weight:var(--fw-title);
+	line-height:var(--lh-num);
+	color:var(--ink)
+}
+.u-price .ic{
+	width:22px;
+	height:22px
+}
+/* a question: title, one sentence, two buttons beside each other (below each other when the words are long). The kind one stands first in the reading order of the thumb: at the right */
+.u-ask{
+	display:flex;
+	flex-wrap:wrap-reverse;
+	gap:var(--space-3);
+	margin-top:var(--space-4)
+}
+.u-ask>.btn{
+	flex:1 1 9em
+}
+/* 10. buttons: main and second stand in the block "picture-book UI"; quiet, danger and round here */
+.btn{
+	letter-spacing:inherit;
+	line-height:var(--lh-num)
+}
+.btn:has(>.ic:first-child){
+	display:inline-flex;
+	align-items:center;
+	justify-content:center;
+	gap:var(--space-2)
+}
+.btn.main:hover{
+	filter:brightness(1.05)
+}
+.btn.quiet:not(.armed),.btn.quiet:not(.armed):active{
+	color:var(--wax);
+	text-decoration:none
+}
+.btn.quiet:not(.armed):active{
+	background:var(--pick)
+}
+.btn.danger{
+	background:var(--card);
+	color:var(--danger);
+	border-color:var(--edge)
+}
+/* red all over only in the last question, on the button that really does it */
+.btn.danger.last{
+	background:var(--red);
+	color:var(--on-lamp);
+	border-color:transparent;
+	box-shadow:0 4px 0 var(--red-ledge)
+}
+.btn:focus-visible,.u-row:focus-visible{
+	outline:3px solid var(--lamp2)
+}
+.btn:focus-visible{
+	outline-offset:3px
+}
 </style>
 </head>
 <body>
@@ -10439,16 +11313,17 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 }
 </script>
 <noscript><div class="nojs"><h1>みんなで集中する、勉強の町 Focusfamily</h1><p>町を歩いて部屋に入り、席に座って、みんなと静かに勉強する中学生・高校生のためのアプリです。集中するためのタイマー、勉強の記録、共通テストや定期テストの本番タイマーがあります。登録、カメラ、マイクはいりません。いまは無料です。</p><p>このブラウザでは、町を動かすプログラム（ジャバスクリプト）が止められています。ブラウザの設定で許可してから、もう一度開いてください。</p><p><a href="about/">Focusfamilyとは</a><a href="parents/">保護者の方へ</a><a href="teachers/">先生の方へ</a><a href="privacy/">プライバシー</a><a href="rules/">利用のルール</a><a href="help/">こまったときは</a></p></div></noscript>
+<div class="scene" id="hdScene" data-scene="record"></div>
 <header id="hd">
  <button type="button" class="hd-back" id="hdBack" aria-label="戻る"><span data-ic="back"></span></button>
  <h1 id="hdT" tabindex="-1"></h1>
 </header>
 <main>
-<dialog class="sheet shopd" id="shop"><div class="sh shop-top"><h2 class="shop-ribbon" data-i="mnStore" tabindex="-1" autofocus>ストア</h2><span id="shopAk" class="wallets"></span><button type="button" class="close" aria-label="閉じる">✕</button></div>
+<dialog class="sheet shopd" id="shop"><div class="scene" data-scene="store"></div><div class="sh shop-top"><span class="sh-ic" data-ic="store"></span><h2 class="shop-ribbon" data-i="mnStore" tabindex="-1" autofocus>ストア</h2><span id="shopAk" class="wallets"></span><button type="button" class="close" aria-label="閉じる">✕</button></div>
 <div class="shopwrap"><div class="shop-rail" id="storeTabs" role="tablist"></div><div class="shop-main"><div id="tabShop"><p class="note" id="coinNote" hidden></p><div class="shop-cats" id="shopCats"></div><p class="note" data-i="shopHelp">1分の勉強で1あかり。15分以上を最後まで集中すると、さらに増えます。家具はマイホームに置けます。</p><div class="shopgrid" id="shopGrid"></div></div><div id="tabOther" hidden></div></div></div></dialog>
-<dialog class="sheet" id="inv"><div class="sh"><h2 data-i="inv" tabindex="-1" autofocus>もちもの</h2><button type="button" class="close" aria-label="閉じる">✕</button></div><div class="items3" id="invGrid"></div></dialog>
+<dialog class="sheet" id="inv"><div class="scene" data-scene="home"></div><div class="sh"><span class="sh-ic" data-ic="gift"></span><h2 data-i="inv" tabindex="-1" autofocus>もちもの</h2><button type="button" class="close" aria-label="閉じる">✕</button></div><div class="items3" id="invGrid"></div></dialog>
 <dialog class="sheet inapp" id="inapp" aria-labelledby="inappT"><div class="sh"><h2 id="inappT" tabindex="-1"></h2></div><p id="inappP"></p><div class="awayActs"><button type="button" class="btn main" id="inappGo"></button><button type="button" class="btn" id="inappCopy" data-i="iaCopy">リンクをコピー</button><button type="button" class="link" id="inappStay" data-i="iaStay">このまま使う</button></div><p class="note" id="inappMsg" role="status"></p><input type="text" id="inappUrl" readonly aria-label="このページのリンク" hidden></dialog>
-<dialog class="sheet" id="planD" aria-labelledby="plT"><div class="sh"><h2 id="plT" data-i="wpT" tabindex="-1" autofocus>1週間の計画</h2><button type="button" class="close" aria-label="閉じる">✕</button></div>
+<dialog class="sheet" id="planD" aria-labelledby="plT"><div class="scene" data-scene="plan"></div><div class="sh"><span class="sh-ic" data-ic="calendar"></span><h2 id="plT" data-i="wpT" tabindex="-1" autofocus>1週間の計画</h2><button type="button" class="close" aria-label="閉じる">✕</button></div>
  <form id="planF" novalidate>
   <p class="f" id="plKindL" data-i="wpKind">なにのための勉強ですか？</p><div class="chips" id="plKinds" role="group" aria-labelledby="plKindL"></div><p class="note" data-i="wpKindN">選ぶと、科目と時間のめやすが入ります。あとから直せます。</p>
   <label class="f" for="plName" data-i="edName">学校・試験の名前（なくても大丈夫）</label><input type="text" id="plName" maxlength="24" autocomplete="off">
@@ -10460,7 +11335,7 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
   <div class="plfoot"><p class="plsum" id="plSum" role="status"></p><p class="msg err" id="plMsg" role="alert"></p>
    <div class="acts"><button type="submit" class="btn main" id="plOk" data-i="wpOk">この計画にする</button></div></div>
  </form></dialog>
-<dialog class="sheet" id="scoreD" aria-labelledby="scT"><div class="sh"><h2 id="scT" tabindex="-1" autofocus></h2><button type="button" class="close" aria-label="閉じる">✕</button></div>
+<dialog class="sheet" id="scoreD" aria-labelledby="scT"><div class="sh"><span class="sh-ic" data-ic="medal"></span><h2 id="scT" tabindex="-1" autofocus></h2><button type="button" class="close" aria-label="閉じる">✕</button></div>
  <form id="scoreF" novalidate>
   <p class="f" id="scKindL" data-i="scKind">なにの点数ですか？</p><div class="chips" id="scKinds" role="group" aria-labelledby="scKindL"></div>
   <div class="pair"><div><label class="f" for="scName" data-i="scName">テストの名前（任意）</label><input type="text" id="scName" maxlength="24" autocomplete="off"></div><div><label class="f" for="scDate" data-i="scDate">受けた日</label><input type="date" id="scDate"></div></div>
@@ -10470,8 +11345,8 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
   <div class="acts"><button type="submit" class="btn main" id="scOk" data-i="scOk">点数を残す</button><button type="button" class="btn" id="scDel" data-i="scDel">この点数を消す</button></div>
  </form>
  <p class="note" data-i="scOnly">点数は、この端末の中だけに残ります。ほかの人には見えません。</p></dialog>
-<dialog class="sheet exday" id="exDay" aria-labelledby="exDayT"><div class="sh"><h2 id="exDayT" tabindex="-1" autofocus></h2><button type="button" class="close" aria-label="閉じる">✕</button></div><div id="exDayB"></div></dialog>
-<dialog class="sheet cc" id="cc" aria-labelledby="ccT"><div class="sh"><h2 id="ccT" tabindex="-1" data-i="ccTitle">キャラクターをつくろう</h2></div>
+<dialog class="sheet exday" id="exDay" aria-labelledby="exDayT"><div class="sh"><span class="sh-ic" data-ic="exam"></span><h2 id="exDayT" tabindex="-1" autofocus></h2><button type="button" class="close" aria-label="閉じる">✕</button></div><div id="exDayB"></div></dialog>
+<dialog class="sheet cc" id="cc" aria-labelledby="ccT"><div class="sh"><span class="sh-ic" data-ic="person"></span><h2 id="ccT" tabindex="-1" data-i="ccTitle">キャラクターをつくろう</h2></div>
  <div class="ccintro" id="ccIntro" hidden></div>
  <div class="ccw"><canvas id="ccPrev" width="400" height="480"></canvas><div>
   <div class="qtabs cctabs" id="ccTabs" role="tablist" aria-label="キャラクターの設定"></div>
@@ -10526,7 +11401,8 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
     <div class="hudL" id="hudL" hidden></div>
     <div class="bcard" id="bcard" role="region" aria-labelledby="bcT" hidden></div>
     <div class="places" id="places" hidden>
-     <div id="plHere"><h3 id="occTitle"></h3><p class="occ" id="occsub"></p><button type="button" class="dayrow" data-day hidden></button><div id="cdcard" hidden></div>
+     <div class="sh"><span class="sh-ic" data-ic="places"></span><h3 id="occTitle"></h3><button type="button" class="close" data-shut aria-label="閉じる">✕</button></div>
+     <div id="plHere"><p class="occ" id="occsub"></p><button type="button" class="dayrow" data-day hidden></button><div id="cdcard" hidden></div>
       <div class="acts" id="plActs"><button type="button" class="btn" id="b-town" data-i="nvOut">町へ出る</button></div>
       <div class="zones" id="zones"></div>
       <div id="peopleCard"><h4 id="peopleT"></h4><div class="people" id="people"></div></div>
@@ -10753,14 +11629,14 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
  <div id="bookArt"></div>
  <div class="bktext"><p id="bookTxt" aria-live="polite"></p>
   <div class="bkfoot"><button type="button" class="btn" id="bookPrev" data-i="bookPrev">戻る</button><p class="bkdots" id="bookDots" aria-hidden="true"></p><button type="button" class="btn main" id="bookNext"></button></div></div></div></dialog>
-<dialog class="sheet" id="quests"><div class="sh"><h2 data-i="qTitle" tabindex="-1" autofocus>ともるのクエスト帳</h2><button type="button" class="close" aria-label="閉じる">✕</button></div><div id="qBody"></div></dialog>
-<dialog class="sheet" id="howto" aria-labelledby="howtoT"><div class="sh"><h2 id="howtoT" data-i="nvHelp" tabindex="-1" autofocus>使い方</h2><button type="button" class="close" aria-label="閉じる">✕</button></div><dl class="howto" id="howtoL"></dl><div class="acts"><a class="btn" href="help/" target="_blank" rel="noopener" data-i="nvTrouble">こまったときは</a></div></dialog>
-<dialog class="sheet" id="day" aria-labelledby="dayT"><div class="sh"><h2 id="dayT" data-i="dyT" tabindex="-1" autofocus>今日の目標</h2><button type="button" class="close" aria-label="閉じる">✕</button></div>
+<dialog class="sheet" id="quests"><div class="scene" data-scene="quest"></div><div class="sh"><span class="sh-ic" data-ic="quest"></span><h2 data-i="qTitle" tabindex="-1" autofocus>ともるのクエスト帳</h2><button type="button" class="close" aria-label="閉じる">✕</button></div><div id="qBody"></div></dialog>
+<dialog class="sheet" id="howto" aria-labelledby="howtoT"><div class="scene" data-scene="home"></div><div class="sh"><span class="sh-ic" data-ic="overview"></span><h2 id="howtoT" data-i="nvHelp" tabindex="-1" autofocus>使い方</h2><button type="button" class="close" aria-label="閉じる">✕</button></div><dl class="howto" id="howtoL"></dl><div class="acts"><a class="btn" href="help/" target="_blank" rel="noopener" data-i="nvTrouble">こまったときは</a></div></dialog>
+<dialog class="sheet" id="day" aria-labelledby="dayT"><div class="sh"><span class="sh-ic" data-ic="day"></span><h2 id="dayT" data-i="dyT" tabindex="-1" autofocus>今日の目標</h2><button type="button" class="close" aria-label="閉じる">✕</button></div>
  <div class="daytop"><span id="dayRing"></span><div><p class="big" id="dayBig"></p><p class="note" id="daySay"></p></div></div>
  <div class="dayset"><label for="dayMin" data-i="dySet"></label><output id="dayMinV" for="dayMin"></output><button type="button" class="btn" id="dayLess" aria-label="5分減らす">−</button><input type="range" id="dayMin" min="15" max="480" step="5"><button type="button" class="btn" id="dayMore" aria-label="5分増やす">＋</button></div>
  <h3 data-i="dyTasks"></h3><ul class="daytasks" id="dayTasks"></ul>
  <h3 data-i="dyWeek"></h3><div class="dayweek" id="dayWeek" role="img"></div><p class="note" id="dayRest"></p><p class="note" id="dayBest"></p></dialog>
-<dialog class="sheet" id="recD" aria-labelledby="recT"><div class="sh"><h2 id="recT" tabindex="-1" autofocus></h2><button type="button" class="close" aria-label="閉じる">✕</button></div>
+<dialog class="sheet" id="recD" aria-labelledby="recT"><div class="sh"><span class="sh-ic" data-ic="pencil"></span><h2 id="recT" tabindex="-1" autofocus></h2><button type="button" class="close" aria-label="閉じる">✕</button></div>
  <p class="note" id="recWhen" hidden></p>
  <form id="recF" novalidate>
   <div class="pair"><div><label class="f" for="recSj" data-i="subjLabel">科目</label><select id="recSj"></select></div><div id="recDayB"><label class="f" for="recDay" data-i="recDay">勉強した日</label><input type="date" id="recDay"></div></div>
@@ -10773,7 +11649,7 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
  </form>
  <p class="note" id="recNote"></p></dialog>
 <dialog class="sheet away" id="twin" aria-labelledby="twinT"><div class="sh"><h2 id="twinT" data-i="twT" tabindex="-1" autofocus>べつの画面で集中中です</h2></div><p data-i="twP"></p><div class="awayActs"><button type="button" class="btn main" id="twinGo" data-i="twGo">こちらで続ける</button></div></dialog>
-<dialog class="sheet" id="bkd" aria-labelledby="bkdT"><div class="sh"><h2 id="bkdT" data-i="bkBack" tabindex="-1" autofocus>バックアップから戻す</h2><button type="button" class="close" aria-label="閉じる">✕</button></div>
+<dialog class="sheet" id="bkd" aria-labelledby="bkdT"><div class="sh"><span class="sh-ic" data-ic="shield"></span><h2 id="bkdT" data-i="bkBack" tabindex="-1" autofocus>バックアップから戻す</h2><button type="button" class="close" aria-label="閉じる">✕</button></div>
  <div id="bkIn"><p data-i="bkInP"></p><button type="button" class="btn" id="bkPick" data-i="bkPick">ファイルを選ぶ</button><input type="file" id="bkFile" accept=".json,.txt,application/json,text/plain" hidden>
   <label class="f" for="bk" data-i="bkPasteL">コピーした文字をはりつける</label><textarea id="bk" rows="3" spellcheck="false" autocomplete="off"></textarea>
   <div class="acts"><button type="button" class="btn main" id="bkLook" data-i="bkLook">中身を確かめる</button></div></div>
@@ -10781,7 +11657,7 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
  <p class="msg err" id="bkErr" role="alert"></p></dialog>
 <div class="keepline" id="keepline" role="status" hidden></div>
 <div class="newver" id="newver" role="status" hidden></div>
-<dialog class="sheet" id="inst" aria-labelledby="instT"><div class="sh"><h2 id="instT" data-i="pwaHome" tabindex="-1" autofocus>ホーム画面に追加</h2><button type="button" class="close" aria-label="閉じる">✕</button></div>
+<dialog class="sheet" id="inst" aria-labelledby="instT"><div class="sh"><span class="sh-ic" data-ic="home"></span><h2 id="instT" data-i="pwaHome" tabindex="-1" autofocus>ホーム画面に追加</h2><button type="button" class="close" aria-label="閉じる">✕</button></div>
  <p id="insP"></p>
  <ol class="insteps">
   <li><div><p id="ins1" role="status"></p><div id="insCode"></div><button type="button" class="btn main" id="insCopy" data-i="bkCopy">コピーする</button></div></li>
@@ -10811,6 +11687,7 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
  <nav class="menu" id="menu" aria-label="メニュー"><button type="button" id="m-town"><span data-ic="places"></span><b data-i="nvTown">町</b></button><button type="button" id="m-log"><span data-ic="chart"></span><b data-i="navLog">記録</b></button><button type="button" class="go" id="m-go"><span class="ball" data-ic="play" aria-hidden="true"></span><i id="goS"></i><b id="goT">はじめる</b></button><span id="goD" data-i="nvOpen" hidden></span><button type="button" id="b-friends" aria-expanded="false" aria-controls="friends"><span data-ic="friends"></span><b data-i="frTitle">友だち</b><i class="dot" id="frDot" hidden></i></button><button type="button" id="b-info" aria-expanded="false" aria-controls="drawer"><span data-ic="more"></span><b data-i="mnMore">その他</b><i class="dot" id="qDot" hidden></i></button></nav>
  <section class="places fr sheetp" id="friends" aria-label="友だちとグループ" hidden></section>
  <section class="drawer sheetp" id="drawer" aria-label="その他" hidden>
+  <div class="sh"><span class="sh-ic" data-ic="more"></span><strong data-i="mnMore">その他</strong><button type="button" class="close" data-shut aria-label="閉じる">✕</button></div>
   <button type="button" class="newsc" id="newsC" hidden><b data-i="nwT">お知らせ</b><span id="newsL"></span><i class="dot" id="newsDot" hidden><span class="vh">新しい</span></i></button>
   <h2 data-i="nvYours">あなたの町</h2>
   <div class="more"><button type="button" data-go="home"><span data-ic="home"></span><b data-i="mapMy">マイホーム</b></button><button type="button" data-go="closet"><span data-ic="person"></span><b data-i="nvCloset">クローゼット</b></button><button type="button" data-go="store"><span data-ic="store"></span><b data-i="mnStore">ストア</b></button><button type="button" data-go="quest"><span data-ic="quest"></span><b data-i="mnQuest">クエスト</b><i class="dot" id="qDot2" hidden></i></button><button type="button" data-go="#story"><span data-ic="book"></span><b data-i="navStory">物語</b><i class="dot" id="stDot" hidden></i></button></div>
@@ -10831,6 +11708,8 @@ import * as WAY from "./js/journey.js";
 import {icon as ic, iconSheet} from "./js/icons.js";
 import {burst, pieces} from "./js/fx.js";
 import {tomoruSVG} from "./js/tomoru.js";
+import {sceneSVG} from "./js/scene.js";
+import * as UI from "./js/parts.js";
 import * as LOG from "./js/log.js";
 import * as PLAN from "./js/plan.js";
 import * as QUEST from "./js/quests.js";
@@ -12420,9 +13299,11 @@ const FILES = {
 	"js/icons.js": "fc09fd",
 	"js/journey.js": "589615",
 	"js/log.js": "e3334a",
+	"js/parts.js": "edb545",
 	"js/plan.js": "d12f09",
 	"js/qr.js": "699684",
 	"js/quests.js": "9c95e0",
+	"js/scene.js": "71952b",
 	"js/story.js": "888c0c",
 	"js/tomoru.js": "357e96",
 	"js/toon.js": "8d973f",
@@ -13810,7 +14691,7 @@ const News = {
 			d.id = "newsD";
 			d.className = "sheet";
 			d.setAttribute("aria-labelledby", "newsT");
-			d.innerHTML = `<div class="sh"><h2 id="newsT" tabindex="-1" autofocus>${esc(t("nwT"))}</h2><button type="button" class="close" aria-label="閉じる">✕</button></div><ul class="newsl"></ul><button type="button" class="btn">${esc(t("fbBtn"))}</button>`;
+			d.innerHTML = `<div class="sh"><span class="sh-ic">${ic("bell")}</span><h2 id="newsT" tabindex="-1" autofocus>${esc(t("nwT"))}</h2><button type="button" class="close" aria-label="閉じる">✕</button></div><ul class="newsl"></ul><button type="button" class="btn">${esc(t("fbBtn"))}</button>`;
 			document.body.append(d);
 			d.querySelector(".close").onclick = () => d.close();
 			/* その他 has closed itself: the reading goes on at its button (not while the feedback form is open) */
@@ -19669,6 +20550,7 @@ document.addEventListener(
 	e => e.target.matches?.(".qrbox") && e.target.open && Invite.draw(e.target),
 	true
 );
+const frHead = (k = "frTitle") => UI.sheetHead(t(k), "friends", {tag: "h3", scene: "friends"});
 const Friends = {
 	handle: store.get("handle", ""),
 	invited: 0,
@@ -19981,12 +20863,12 @@ const Friends = {
 	render() {
 		const el = $("friends");
 		if (Lock.on) {
-			el.innerHTML = `<h3>${esc(t("frTitle"))}</h3>${Lock.box("lkFriends")}`;
+			el.innerHTML = `${frHead()}${Lock.box("lkFriends")}`;
 			return;
 		}
 		/* no connection: what friends are for, the own invitation if there is one, and the way back */
 		if (Presence.lost) {
-			el.innerHTML = `<h3>${esc(t("frTitle"))}</h3><p class="frwhy">${esc(t("frBoostHelp"))}</p>${
+			el.innerHTML = `${frHead()}<p class="frwhy">${esc(t("frBoostHelp"))}</p>${
 				this.handle && !Presence.left
 					? `<div class="me"><div class="row"><button type="button" class="sb" data-a="copy">${esc(t("frCopy"))}</button></div>${Invite.box(this.link())}</div>`
 					: ""
@@ -19996,19 +20878,19 @@ const Friends = {
 		/* the first time: the month of birth, asked without saying what the answer changes. It can wait */
 		if (this.ready && Age.due()) {
 			el.innerHTML =
-				`<h3>${esc(t(this.tab === "gr" ? "grTitle" : "frTitle"))}</h3>` +
+				frHead(this.tab === "gr" ? "grTitle" : "frTitle") +
 				Age.form(
 					`<button type="button" class="sb main" data-a="age">${esc(t("ageGo"))}</button><button type="button" class="sb" data-a="agelater">${esc(t("ageLater"))}</button>`
 				);
 			return;
 		}
 		if (this.ready && this.tab === "gr") {
-			el.innerHTML = this.tabs() + Safe.stop() + Groups.html();
+			el.innerHTML = frHead() + this.tabs() + Safe.stop() + Groups.html();
 			oneMain(el);
 			return;
 		}
 		if (!this.ready) {
-			el.innerHTML = `<h3>${esc(t("frTitle"))}</h3><p class="note">${esc(t("frLoading"))}</p>`;
+			el.innerHTML = `${frHead()}<p class="note">${esc(t("frLoading"))}</p>`;
 			return;
 		}
 		const where = f =>
@@ -20024,6 +20906,7 @@ const Friends = {
 			sent = this.list.filter(f => f.state === "sent");
 		const stop = Safe.stop();
 		el.innerHTML =
+			frHead() +
 			this.tabs() +
 			stop +
 			/* somebody is waiting for an answer: first of all, with the note behind the names */
@@ -20681,6 +21564,32 @@ Object.assign(I18N.ja, {
 	grp_err_no: "このグループのメンバーではありません"
 });
 for (const el of document.querySelectorAll("[data-ic]")) el.innerHTML = ic(el.dataset.ic);
+/* a drawn world is put into its place when that place is first seen: a closed sheet costs nothing */
+{
+	const io = new IntersectionObserver(
+		es => {
+			for (const {target: el, isIntersecting: on} of es)
+				if (on) {
+					io.unobserve(el);
+					el.innerHTML = sceneSVG(el.dataset.scene);
+				}
+		},
+		{rootMargin: "200px"}
+	);
+	for (const el of document.querySelectorAll("[data-scene]:not(#hdScene)")) io.observe(el);
+	/* the title of a page gets paper behind it as soon as the first card reaches it */
+	new IntersectionObserver(([e]) => $("hd").classList.toggle("stuck", !e.isIntersecting), {
+		rootMargin: "-80px 0px 0px 0px"
+	}).observe($("hdScene"));
+	/* ✕ of the sheets over the picture; the way back to the button that opened it */
+	const FROM = {friends: "b-friends", drawer: "b-info", places: "placeChip"};
+	document.addEventListener("click", e => {
+		const s = e.target.closest("[data-shut]")?.closest("#friends,#drawer,#places");
+		if (!s) return;
+		s.hidden = true;
+		$(FROM[s.id])?.focus({preventScroll: true});
+	});
+}
 $("b-friends").onclick = () => {
 	const el = $("friends");
 	if (el.hidden) {
@@ -38748,7 +39657,7 @@ function openCare(first = "careNot") {
 	}
 	/* a message may still stand in the dialog from the time before */
 	for (const k of ["toast", "live"]) if (d.contains($(k))) document.body.append($(k));
-	d.innerHTML = `<div class="sh"><h2 id="careT" tabindex="-1" autofocus>${esc(t("careT"))}</h2><button type="button" class="close" aria-label="${esc(t("careClose"))}">✕</button></div><p>${esc(t("careTell"))}</p><div class="acts"><a class="btn main" href="help/#tsurai" target="_blank" rel="noopener">${esc(t("careGo"))}</a></div><p><b>${esc(t("careNow"))}</b></p><div class="acts"><a class="btn" href="tel:119">${esc(t("care119"))}</a><a class="btn" href="tel:110">${esc(t("care110"))}</a></div><p class="note">${esc(t(first))}</p>`;
+	d.innerHTML = `<div class="sh"><span class="sh-ic">${ic("heart")}</span><h2 id="careT" tabindex="-1" autofocus>${esc(t("careT"))}</h2><button type="button" class="close" aria-label="${esc(t("careClose"))}">✕</button></div><p>${esc(t("careTell"))}</p><div class="acts"><a class="btn main" href="help/#tsurai" target="_blank" rel="noopener">${esc(t("careGo"))}</a></div><p><b>${esc(t("careNow"))}</b></p><div class="acts"><a class="btn" href="tel:119">${esc(t("care119"))}</a><a class="btn" href="tel:110">${esc(t("care110"))}</a></div><p class="note">${esc(t(first))}</p>`;
 	d.querySelector("button").onclick = () => d.close();
 	if (!d.open) d.showModal();
 }
@@ -38780,7 +39689,7 @@ const Week = {
 			d.id = "wk";
 			d.className = "sheet";
 			d.setAttribute("aria-labelledby", "wkT");
-			d.innerHTML = `<div class="sh"><h2 id="wkT" tabindex="-1" autofocus>${esc(t("wkT"))}</h2><button type="button" class="close" aria-label="閉じる">✕</button></div><div class="chips" role="group" aria-label="${esc(t("wkWhich"))}">${[0, 1].map(i => `<button type="button" data-w="${i}">${esc(t("wk" + i))}</button>`).join("")}</div><div class="wkpic" id="wkPic" role="status"></div><div class="row"><label for="wkS">${esc(t("wkSubj"))}</label><input type="checkbox" class="sw" id="wkS" checked></div><div class="acts"><button type="button" class="btn main" id="wkSave">${esc(t("wkSave"))}</button></div><p class="note">${esc(t("wkNote"))}</p>`;
+			d.innerHTML = `<div class="sh"><span class="sh-ic">${ic("chart")}</span><h2 id="wkT" tabindex="-1" autofocus>${esc(t("wkT"))}</h2><button type="button" class="close" aria-label="閉じる">✕</button></div><div class="chips" role="group" aria-label="${esc(t("wkWhich"))}">${[0, 1].map(i => `<button type="button" data-w="${i}">${esc(t("wk" + i))}</button>`).join("")}</div><div class="wkpic" id="wkPic" role="status"></div><div class="row"><label for="wkS">${esc(t("wkSubj"))}</label><input type="checkbox" class="sw" id="wkS" checked></div><div class="acts"><button type="button" class="btn main" id="wkSave">${esc(t("wkSave"))}</button></div><p class="note">${esc(t("wkNote"))}</p>`;
 			document.body.append(d);
 			d.querySelector(".close").onclick = () => d.close();
 			d.querySelector(".chips").onclick = e => {
@@ -40873,6 +41782,11 @@ function show() {
 	document.body.classList.toggle("inroom", curView === "room");
 	for (const k of VIEWS) $("v-" + k).hidden = k !== curView;
 	if (curView !== "room") {
+		const sc = {log: "record", exam: "exam", story: "story", prefs: "settings"}[curView];
+		if ($("hdScene").dataset.on !== sc) {
+			$("hdScene").dataset.on = sc;
+			$("hdScene").innerHTML = sceneSVG(sc);
+		}
 		$("hdT").textContent = t({log: "navLog", exam: "navExam", story: "navStory", prefs: "navPrefs"}[curView]);
 		$("hdBack").setAttribute("aria-label", t(P.city ? "nvBackTown" : "nvBackRoom"));
 	}

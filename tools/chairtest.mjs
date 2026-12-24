@@ -42,6 +42,21 @@ say(!a.painted, "chairs keep the room's own colour");
 say(a.free.length > 5 && a.free.length <= a.chairs && a.mine < 0, "choosing: a ring under every free chair", `${a.free.length} of ${a.chairs}`);
 say(!a.rough, "people are matte (roughness 0.7 or more)", a.rough + " parts are not");
 await p.screenshot({path: path.join(OUT, "choosing.png")});
+/* people who study: with less motion nobody moves; otherwise everybody writes and does something else now and then, each at a time of their own, and the hands never go through the desk */
+const life = await p.evaluate(() => {
+	const D = window.__ffDoing, ids = [11, 5023, 77777, 123456, 9999991], kinds = {}, still = ids.every(h => new Set([0, 3e3, 41e3, 7e5].map(T => JSON.stringify(D(h, T)))).size === 1);
+	let low = 9, same = 0, n = 0;
+	for (let T = 0; T < 6e5; T += 250) {
+		const all = ids.map(h => D(h, T, false, true));
+		for (const x of all) { if (x.ev) kinds[x.ev] = 1; low = Math.min(low, x.L[1], x.R[1]); }
+		n++;
+		if (all.every(x => x.ev && x.ev === all[0].ev)) same++;
+	}
+	return {still, kinds: Object.keys(kinds).sort(), low, same: same / n};
+});
+say(life.still, "less motion: people at a desk hold still");
+say(["nod", "page", "sip", "stretch", "think"].every(k => life.kinds.includes(k)) && life.same < 0.01, "people turn pages, think, sip, nod and stretch, not all together", life.kinds.join());
+say(life.low > 0.83, "no hand sinks into the desk", life.low.toFixed(3));
 const seat = a.free.at(-1);
 await p.evaluate(i => window.__ff.select(i), seat);
 const c = await look();

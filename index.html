@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-BTaFVSnQqsr4loRNW1SBRVXONDa//eEw35kTODvf1vE=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-KnInneVc9O9f5ukWJa6WZ71d7gGDqIKq2sAJyskX9cU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-BTaFVSnQqsr4loRNW1SBRVXONDa//eEw35kTODvf1vE=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-aSrtPc4F2cLo8RmCgMMJO3gTfbfugrwu8UsfhpzEQVk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -24429,6 +24429,15 @@ vColor=vec4(color.rgb*(color.a<.1?instanceColor.xyz:color.a<.7?own:vec3(1.)),1.)
 		} else if (ev === "look") go({ry: Math.sin(v * Math.PI * 2) * 0.5});
 		return a;
 	};
+	/* test hook (tools/chairtest.mjs): what person h does at the time T; life: as if motion were allowed */
+	if (window.__ffTest)
+		window.__ffDoing = (h, T, brk = false, life = LIFE) => {
+			const was = LIFE;
+			LIFE = life;
+			const a = doing(h, T, brk, false, true, -0.62);
+			LIFE = was;
+			return a;
+		};
 	/* the arms of my own figure point from the shoulder to where the hand is (it leans with the body); wave: how far the right one is up to greet */
 	const aim = (fig, A, lz, wave = 0, T = 0) =>
 		[A.L, A.R].forEach(([x, y, z], j) => {

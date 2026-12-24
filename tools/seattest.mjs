@@ -15,7 +15,9 @@ await until(()=>A.evaluate(()=>__t.Friends.ready),15e3);const hb=await until(()=
 if(!NEW)await B.evaluate(()=>__t.Friends.refresh());
 await ok('friend request: the dot shows with the next call',!!await until(()=>B.evaluate(()=>!document.getElementById('frDot').hidden),30e3));
 const ha=await A.evaluate(()=>__t.Friends.handle);await B.evaluate(async h=>{await __t.Presence.call('respond_friend',{p_handle:h,p_accept:true});await __t.Friends.refresh()},ha);await A.evaluate(()=>__t.Friends.refresh());
-const lamps=await A.evaluate(()=>__t.MC.akari);
+/* what the finished tasks of the story have paid: it comes with the same card, but is no friend bonus */
+const tasks=()=>A.evaluate(()=>__t.Quests.CH.reduce((n,c)=>n+c.qs.reduce((m,q)=>m+(__t.P.qc?.[c.id+'-'+q.id]?q.akari:0),0)+(__t.P.qb?.[c.id]?c.bonus.akari||0:0),0));
+const lamps=await A.evaluate(()=>__t.MC.akari),tasks0=await tasks();
 await A.evaluate(()=>{__t.sit(3,true);__t.S.mode=50;__t.start()});
 await ok('sitting and starting are shown at once',await A.evaluate(()=>__t.P.seat===3&&__t.S.phase==='focus'));
 const f1=await until(async()=>{const x=await seen(B,'あお');return x?.phase==='focus'&&x},70e3);await ok('B sees A focusing',!!f1&&f1.seat===3,JSON.stringify(f1));
@@ -40,7 +42,7 @@ await ok('A is back on the same seat, the session runs on',await A.evaluate(()=>
 await ok('the clock check did not touch the timer',!await said(A,'時計'));
 await world(26,A,B);
 const end=await until(()=>A.evaluate(()=>__t.S.phase==='break'&&JSON.parse(localStorage.getItem('focusfamily.v1.sessions')||'[]').at(-1)?.min),15e3);await ok('the session ends normally with 50 minutes',end===50,end);
-const won=await A.evaluate(()=>__t.MC.akari-Object.values(JSON.parse(localStorage.getItem('focusfamily.v1.days')||'{}')).reduce((n,d)=>n+(d.p?.one?5:0)+(d.p?.goal?10:0)+(d.p?.more?5:0),0))-lamps;if(NEW)await ok('friend bonus counted from the times, also for the locked phone',won>=115&&won<=120,`${won} (50 + 20 + up to 50)`);
+const won=await A.evaluate(()=>__t.MC.akari-Object.values(JSON.parse(localStorage.getItem('focusfamily.v1.days')||'{}')).reduce((n,d)=>n+(d.p?.one?5:0)+(d.p?.goal?10:0)+(d.p?.more?5:0),0))-lamps,paid=await tasks()-tasks0;if(NEW)await ok('friend bonus counted from the times, also for the locked phone',won-paid>=115&&won-paid<=120,`${won-paid} (50 + 20 + up to 50), and ${paid} for finished tasks`);
 await ok('B sees the break',!!await until(async()=>(await seen(B,'あお'))?.phase==='break',70e3));
 await ok('the record is uploaded',!!await until(()=>A.evaluate(()=>JSON.parse(localStorage.getItem('focusfamily.v1.outbox')||'[]').length===0),20e3));
 

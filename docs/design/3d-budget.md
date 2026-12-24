@@ -35,7 +35,7 @@ No single .glb over 1.5 MB. A line with `*` is the sum of the files it matches.
 | `assets/plaza.json` | 5 | town |
 | `assets/buildings.glb` | 410 | town |
 | `assets/bld/library.glb` | 450 | town |
-| `assets/props.glb` | 20 | rooms, My Home (fetched ahead 4 s after the town stands) |
+| `assets/props.glb` | 30 | rooms, My Home (fetched ahead 4 s after the town stands). It was 20 until the furniture kit came in: round table edges, legs, a pedestal, a counter, frames and cushions of all rooms are in this one file |
 | `assets/kaykit.glb` | 190 | rooms, My Home (same) |
 | `assets/kit.glb` | 30 | rooms, My Home (same) |
 | `assets/town.glb` | 40 | only when a town file fails (the older village) |
@@ -140,7 +140,7 @@ There is no loop. A new size of the stage empties the canvas, so `fit` draws the
 | Town, later | 10 a second while the train is in the picture; none after 60 s |
 | Room, while the camera moves (also once when a session starts or ends: 2.6 s to the shot that suits the clock) | up to 30 a second |
 | Night train seen from above, up to 20 s after the last touch | up to 30 a second (the landscape passes); then the train slows down and stands. Not in かるい, not with less motion |
-| Room, up to 10 s after a touch | 8 a second |
+| Room, up to 10 s after a touch | 10 a second (the hands of the people who write) |
 | Room, later | 4 a second; one every 5 s in かるい or with reduced motion |
 | Another time of day begins (5, 9, 16, 18 o'clock) | one, with new light and shadows; the pictures in the windows are drawn again in the same memory |
 | Somebody sits, stands, starts, ends; another minute; a seat is chosen; new size; graphics context given back | one at once (changes of other people at most once a second) |

@@ -40,6 +40,8 @@ Three base colours for the large surfaces, one accent for small things (at most 
 | 屋上テラス `roof` | deck wood #8a6a4e, slate #3a3a48, leaf #3f8a45 | warm bulbs #ffd27a | #ffc890 |
 | 深夜の自習室 `night` | cream #e0cfb2, walnut #7a4a2e, night blue #36415f | gold #e0b050 (kettle, notes) | #ffdcb0, low along the walls |
 
+- Furniture of the rooms comes from one kit (`tools/blender/props.py` → `props.glb`): `top`, `legs`, `trestle`, `foot`, `counter`, `frame`, `cushion` and `board`. In the app `piece(name, w, h, d, …)`, `table()`, `deskEach()` and `counterAt()` pull a part to its size without stretching the round corners. Do not build a new desk, bench or counter from sharp boxes.
+- People at a desk do things (`doing()`): write line by line, turn a page, look up, sip, nod, stretch; every person has a time of their own. The camera of a seat shows my face turned by about 30 degrees where there is room, otherwise it looks from high over my shoulder (the back of the head at most 15 % of the picture); what is nearer than 1 m to the lens is not drawn (`veil()`).
 - The furniture and plants from KayKit are pulled towards `PAL` when their file is built (`tint()` in tools/blender/kaykit.py); do not put a second tint on them in the app.
 - 和の自習室 has no lanterns: by day the light comes through the paper of the shoji with the shade of the bamboo on it, at night from the walkway behind them.
 - 深夜の自習室 is the calm room of the serious ones, not an office: no white desks, no plain colours on the partitions, a window with the lit town, light along the foot of the walls instead of lamps.

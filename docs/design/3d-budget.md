@@ -22,7 +22,7 @@ Text counts gzipped, .glb, pictures and letters as they are: GitHub Pages does n
 | `first visit: town` | 3400 | 3,293 | 12,535 |
 | `first visit: first room` | 3650 | 3,592 | 12,548 |
 
-Hard ceiling for the first town view: 5 MB. Of today's 3.3 MB: 3D files 2.1 MB, letters 0.35 MB, the page 0.27 MB, three.js 0.23 MB, small pictures, icons and scripts 0.3 MB, the server's script 0.06 MB.
+Hard ceiling for the first town view: 5 MB. Of today's 3.2 MB: 3D files 2.1 MB, letters 0.17 MB, the page 0.27 MB, three.js 0.23 MB, small pictures, icons and scripts 0.3 MB, the server's script 0.06 MB.
 
 ## Files (kB)
 
@@ -47,8 +47,8 @@ No single .glb over 1.5 MB. A line with `*` is the sum of the files it matches.
 | `assets/skins/*.png` | 240 | in the closet, one by one |
 | `places/s/*.webp` | 160 | lists of rooms, only the cards in view |
 | `places/*.webp` | 470 | the big room card, one at a time (without a connection the small one takes its place) |
-| `assets/fonts/zen-maru-*.woff2` | 5700 | letters: three files at once (160 kB), then only the pieces a page needs |
-| `assets/fonts/zen-maru.css` | 62 | which piece holds which letters |
+| `assets/fonts/ff-maru-*.woff2` | 5800 | letters: three files at once (173 kB), the first screens and the town need no other, then only the pieces a page needs |
+| `assets/fonts/ff-maru.css` | 67 | which piece holds which letters |
 | `assets/fonts/OFL.txt` | 5 | never in the app (licence) |
 | `assets/icon-*.png` | 145 | app icon |
 | `assets/og.jpg` | 165 | link previews, never in the app |

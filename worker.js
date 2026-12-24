@@ -13,7 +13,7 @@
 const CACHE = "focusfamily-files", WAIT = 3000, PAGE = "./index.html", HELP = "./help/index.html", THREE = "./vendor/three-0.170.0/";
 const CORE = [PAGE, HELP, "./manifest.webmanifest", "./config.js", "./assets/icon-192.png",
   THREE + "three.module.min.js", ...["controls/OrbitControls", "environments/RoomEnvironment", "geometries/RoundedBoxGeometry", "libs/meshopt_decoder.module", "loaders/GLTFLoader", "modifiers/TessellateModifier", "postprocessing/EffectComposer", "postprocessing/MaskPass", "postprocessing/OutputPass", "postprocessing/Pass", "postprocessing/RenderPass", "postprocessing/ShaderPass", "postprocessing/UnrealBloomPass", "shaders/CopyShader", "shaders/LuminosityHighPassShader", "shaders/OutputShader", "utils/BufferGeometryUtils"].map(f => THREE + "addons/" + f + ".js"),
-  "./vendor/supabase-js-2.119.0/supabase.js", "./assets/fonts/zen-maru.css", ...[500, 700, 900].map(w => `./assets/fonts/zen-maru-${w}-a.woff2`)];
+  "./vendor/supabase-js-2.119.0/supabase.js", "./assets/fonts/ff-maru.css", ...[500, 700, 800].map(w => `./assets/fonts/ff-maru-${w}-a.woff2`)];
 const HOME = new URL("./", location).href, full = f => new URL(f, HOME).href;
 /* the address where the page was opened (/, /index.html or an invitation): the browser still has that copy, so the page does not travel a second time to be kept */
 const opened = u => { const at = String(u).split(/[?#]/)[0]; return at === HOME || at === full(PAGE) ? String(u) : HOME };

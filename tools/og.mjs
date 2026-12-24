@@ -21,13 +21,13 @@ const town='data:image/png;base64,'+(await p.screenshot()).toString('base64');aw
 /* 2. the card on top (colours and shapes from DESIGN.md) */
 const html=`<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8">
 <style>
-${[700,900].flatMap(w=>['a','b'].map(k=>`@font-face{font-family:"Zen Maru Gothic";font-weight:${w};src:url(data:font/woff2;base64,${fs.readFileSync(path.join(ROOT,`assets/fonts/zen-maru-${w}-${k}.woff2`)).toString('base64')}) format("woff2");unicode-range:U+0-FFFF}`)).join('\n')}
+${[700,800].flatMap(w=>['a','b'].map(k=>`@font-face{font-family:"FF Maru";font-weight:${w};src:url(data:font/woff2;base64,${fs.readFileSync(path.join(ROOT,`assets/fonts/ff-maru-${w}-${k}.woff2`)).toString('base64')}) format("woff2");unicode-range:U+0-FFFF}`)).join('\n')}
 *{box-sizing:border-box;margin:0}
-body{width:1200px;height:630px;overflow:hidden;font-family:"Zen Maru Gothic",sans-serif;color:#4a3020;background:#f4e9d4}
+body{width:1200px;height:630px;overflow:hidden;font-family:"FF Maru",sans-serif;color:#4a3020;background:#f4e9d4}
 .bg{position:absolute;inset:0;background:url(${town}) center/cover}
 .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(29,21,48,0) 45%,rgba(29,21,48,.28) 100%)}
 .card{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);width:640px;padding:26px 32px 28px;background:#fffaf0;border:3px solid #8a6040;border-radius:22px;box-shadow:0 7px 0 #c9a87e;text-align:center}
-h1{font-size:62px;font-weight:900;line-height:1.1;letter-spacing:.01em}
+h1{font-size:62px;font-weight:800;line-height:1.1;letter-spacing:.01em}
 p{margin-top:10px;font-size:33px;font-weight:700;line-height:1.3}
 ul{display:flex;gap:12px;justify-content:center;list-style:none;margin-top:18px;padding:0}
 li{font-size:21px;font-weight:700;line-height:1;color:#6b513b;background:#f3e7cf;border-radius:999px;padding:10px 18px}

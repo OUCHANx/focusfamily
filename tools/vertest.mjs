@@ -48,7 +48,7 @@ const part={
 async a(){
   let{ctx,p}=await visit({sw:'allow'}),l=[];
   for(let i=0;i<30;i++){await W(700);l=await kept(p);if(l.length>60&&l.some(u=>u.includes('OutputShader')))break}
-  ok('a: the core is kept after the first view',['/index.html','/config.js','/manifest.webmanifest','three.module.min.js','supabase.js','zen-maru-900-a.woff2','zen-maru.css','js/avatar.js?v=','js/chibi.js?v=','plaza.glb?v='].every(x=>l.some(u=>u.includes(x))),l);
+  ok('a: the core is kept after the first view',['/index.html','/config.js','/manifest.webmanifest','three.module.min.js','supabase.js','ff-maru-800-a.woff2','ff-maru.css','js/avatar.js?v=','js/chibi.js?v=','plaza.glb?v='].every(x=>l.some(u=>u.includes(x))),l);
   ok('a: one copy of the page, nothing of the operator page or the version number',l.filter(u=>/^\/(index.html)?([?#]|$)/.test(u)).length===1&&!l.some(u=>/admin|version|sw\.js|worker\.js/.test(u)),l.filter(u=>!u.includes('assets')));
   ok('a: files of the app are asked for by fingerprint',log.filter(u=>/^\/(js|assets|places)\//.test(u)&&!/fonts|icon-|\?v=\w{6}$/.test(u)).length===0,log.filter(u=>!/\?v=|vendor|fonts/.test(u)));
   M={hang:/^\/(index\.html|config\.js)?$/};log=[];let t=Date.now();await p.goto(AT+'/?f=abc#room',{waitUntil:'commit'});await up(p);t=Date.now()-t;ok('a: a connection that hangs: the kept page opens after 3 s',t>2500&&t<9000,String(t));console.log('     hanging connection, ready after',t,'ms');

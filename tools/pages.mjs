@@ -154,27 +154,27 @@ const token = n => {
 };
 const RULES = `*{box-sizing:border-box}
 html{color-scheme:light;-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:500 var(--fs-4)/1.8 "Zen Maru Gothic","Hiragino Maru Gothic ProN","Yu Gothic UI","Noto Sans JP",sans-serif;overflow-wrap:anywhere}
+body{margin:0;background:var(--bg);color:var(--ink);font:var(--fw-text) var(--fs-3)/1.8 "FF Maru","Hiragino Maru Gothic ProN","Yu Gothic UI","Noto Sans JP",sans-serif;overflow-wrap:anywhere;letter-spacing:var(--ls-text);line-break:strict}
 a{color:var(--wax);text-underline-offset:3px}
 :focus-visible{outline:3px solid var(--lamp-deep);outline-offset:2px;border-radius:var(--r-s)}
 .top,main,footer{width:min(100% - 2*var(--space-3),44rem);margin-inline:auto}
 .top{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);padding:var(--space-3) 0}
-.name{display:flex;align-items:center;gap:var(--space-2);min-height:var(--hit);font-weight:900;color:var(--ink);text-decoration:none}
+.name{display:flex;align-items:center;gap:var(--space-2);min-height:var(--hit);font-weight:var(--fw-title);color:var(--ink);text-decoration:none}
 .name img{border-radius:var(--r-s)}
-.btn{display:inline-flex;align-items:center;min-height:var(--hit);padding:0 var(--space-4);border:2px solid var(--edge);border-radius:var(--r-m);background:var(--card);box-shadow:0 3px 0 var(--ledge);color:var(--ink);font-size:var(--fs-3);font-weight:700;text-decoration:none}
+.btn{display:inline-flex;align-items:center;min-height:var(--hit);padding:0 var(--space-4);border:2px solid var(--edge);border-radius:var(--r-m);background:var(--card);box-shadow:0 3px 0 var(--ledge);color:var(--ink);font-size:var(--fs-3);font-weight:var(--fw-strong);text-decoration:none}
 .btn:active{transform:translateY(3px);box-shadow:none}
 main{background:var(--card);border:2px solid var(--edge);border-radius:var(--r-l);box-shadow:var(--sh-1);padding:var(--space-5) var(--space-4) var(--space-6)}
 h1,h2,h3{line-height:1.35;text-wrap:balance;word-break:auto-phrase}
-h1{margin:0;font-size:var(--fs-6);font-weight:900}
-h2{margin:var(--space-6) 0 var(--space-2);padding-top:var(--space-5);border-top:2px solid var(--line);font-size:var(--fs-5);font-weight:900}
-h3{margin:var(--space-5) 0 var(--space-1);font-size:var(--fs-4);font-weight:700}
+h1{margin:0;font-size:var(--fs-6);font-weight:var(--fw-title)}
+h2{margin:var(--space-6) 0 var(--space-2);padding-top:var(--space-5);border-top:2px solid var(--line);font-size:var(--fs-5);font-weight:var(--fw-title)}
+h3{margin:var(--space-5) 0 var(--space-1);font-size:var(--fs-4);font-weight:var(--fw-strong)}
 p{margin:var(--space-2) 0;text-wrap:pretty}
 ul,ol{margin:var(--space-2) 0;padding-left:1.3em}
 ol{padding-left:1.6em}
 li{margin:var(--space-1) 0}
 li::marker{color:var(--lamp-deep)}
 .lead{margin-bottom:var(--space-4)}
-.open{font-weight:700}
+.open{font-weight:var(--fw-strong)}
 .calls{display:flex;flex-wrap:wrap;gap:var(--space-3)}
 .main{background:var(--lamp);border-color:var(--lamp-ledge);box-shadow:0 3px 0 var(--lamp-ledge);color:var(--on-lamp)}
 figure{margin:var(--space-5) 0}
@@ -182,8 +182,8 @@ figure img{display:block;width:100%;height:auto;border-radius:var(--r-m)}
 figure .tall{width:min(100%,22rem)}
 figcaption{margin-top:var(--space-2);font-size:var(--fs-2);color:var(--soft)}
 table{width:100%;margin:var(--space-4) 0;border-collapse:collapse;font-size:var(--fs-3);font-variant-numeric:tabular-nums}
-caption{padding-bottom:var(--space-2);text-align:left;font-size:var(--fs-4);font-weight:700}
-th,td{padding:var(--space-2) var(--space-2) var(--space-2) 0;border-bottom:1px solid var(--line);text-align:left;font-weight:500}
+caption{padding-bottom:var(--space-2);text-align:left;font-size:var(--fs-4);font-weight:var(--fw-strong)}
+th,td{padding:var(--space-2) var(--space-2) var(--space-2) 0;border-bottom:1px solid var(--line);text-align:left;font-weight:var(--fw-text)}
 thead th{font-size:var(--fs-2);color:var(--soft)}
 tbody th{word-break:auto-phrase}
 td{white-space:nowrap}
@@ -194,7 +194,7 @@ dd{margin:0}
 footer{padding:var(--space-5) 0 var(--space-7);font-size:var(--fs-3);color:var(--soft)}
 footer nav{display:flex;flex-wrap:wrap;gap:0 var(--space-5)}
 footer nav a{display:inline-flex;align-items:center;min-height:var(--hit)}
-footer nav [aria-current]{color:var(--ink);font-weight:700;text-decoration:none}
+footer nav [aria-current]{color:var(--ink);font-weight:var(--fw-strong);text-decoration:none}
 @media (min-width:640px){main{padding:var(--space-6) var(--space-7) var(--space-7)}h1{font-size:var(--fs-7)}}
 @media print{body{background:none}.top .btn,footer nav{display:none}main{border:0;box-shadow:none;padding:0;width:100%}h2,h3{break-after:avoid}}`;
 const STYLE = `:root{${[...new Set(RULES.match(/--[a-z0-9-]+/g))]
@@ -215,8 +215,8 @@ const foot = (p, up, timer) =>
 		.filter(q => !q.bare && !!q.timer === timer)
 		.map(q => (q === p ? `<a aria-current="page">${esc(q.title)}</a>` : `<a href="${up}${q.dir}/">${esc(q.title)}</a>`))
 		.join("");
-/* the three files with the most used letters stand in the app's own page, zen-maru.css holds the rest: without them a page mixes two kinds of letters */
-const letters = (read("index.html").match(/@font-face\{[^}]+zen-maru-\d+-a\.woff2[^}]+\}/g) || []).map(r => r.replace(/\s*\n\s*/g, ""));
+/* the three files with the most used letters stand in the app's own page, ff-maru.css holds the rest: without them a page mixes two kinds of letters */
+const letters = (read("index.html").match(/@font-face\{[^}]+ff-maru-\d+-a\.woff2[^}]+\}/g) || []).map(r => r.replace(/\s*\n\s*/g, ""));
 if (letters.length !== 3) bad.push("index.html does not name its three main letter files any more");
 const print = p => {
 	const up = "../".repeat(p.dir.split("/").length);
@@ -236,7 +236,7 @@ ${
 }
 <link rel="canonical" href="${esc(address(p.dir + "/"))}">
 <link rel="icon" type="image/png" sizes="48x48" href="${up}assets/icon-48.png"><link rel="apple-touch-icon" href="${up}assets/icon-180.png"><meta name="theme-color" content="${token("--bg")}">
-<link rel="stylesheet" href="${up}assets/fonts/zen-maru.css">
+<link rel="stylesheet" href="${up}assets/fonts/ff-maru.css">
 <style>
 ${letters.map(r => r.replace("url(", "url(" + up)).join("\n")}
 ${STYLE}${p.style ? "\n" + p.style : ""}

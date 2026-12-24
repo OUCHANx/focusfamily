@@ -56,7 +56,7 @@ const part={
 async own(){const v=await visit();ok('own: the town stands behind the first dialog',await drawn(v.p));await W(2500);await shot(v.p,'own-first');
   ok('own: no request to another address',!v.out.length,v.out);ok('own: nothing refused by the policy',!v.bad.length,v.bad);ok('own: no page error',!v.errs.length,v.errs);
   ok('own: no server set, so its client is not loaded',!v.own.some(u=>u.includes('supabase')));
-  const f=await v.p.evaluate(async()=>{await document.fonts.ready;return[...document.fonts].filter(f=>f.status==='error').length});const font=v.own.filter(u=>u.endsWith('.woff2')).map(u=>u.replace(/.*zen-maru-|.woff2/g,''));ok('own: letters of all three weights, only the files that are needed',['500-a','700-a','900-a'].every(x=>font.includes(x))&&font.length<=6&&font.every(x=>/-[ab]$/.test(x)),[f,font]);
+  const f=await v.p.evaluate(async()=>{await document.fonts.ready;return[...document.fonts].filter(f=>f.status==='error').length});const font=v.own.filter(u=>u.endsWith('.woff2')).map(u=>u.replace(/.*ff-maru-|.woff2/g,''));ok('own: letters of all three weights, only the files that are needed',['500-a','700-a','800-a'].every(x=>font.includes(x))&&font.length<=6&&font.every(x=>/-[ab]$/.test(x)),[f,font]);
   console.log('     letters:',font.join(' '));await v.ctx.close()},
 async policy(){const v=await visit({prefs:ROOM,vp:{width:1280,height:800},acceptDownloads:true,permissions:['clipboard-read','clipboard-write']}),{p}=v;ok('policy: the room stands',await drawn(p));await W(1500);await dialogs(p);
   const pip=await p.evaluate(()=>'documentPictureInPicture'in window);
@@ -115,7 +115,7 @@ async offline(){const v=await visit({prefs:{...ROOM,seat:5},serviceWorkers:'allo
   await W(4000);if(!await see(v.p,'#b-start'))ok('offline: the session bar',await tap(v.p,'#b-sess'));await W(700);await tap(v.p,'#b-start');await W(1200);await dialogs(v.p);ok('offline: a session starts',(await phase(v.p))==='focus',await phase(v.p));
   const f=await v.p.evaluate(async()=>{await document.fonts.ready;return[...document.fonts].filter(f=>f.status==='loaded').length});ok('offline: the letters are there',f>=3,String(f));const gone=await v.p.evaluate(()=>[...document.images].filter(i=>i.checkVisibility()&&i.complete&&!i.naturalWidth).map(i=>i.getAttribute('src')));ok('offline: no broken picture on the screen',!gone.length,gone);await shot(v.p,'offline');
   /* the pages beside the app: help/ is kept, the others say why they do not open and lead back */
-  const page=async d=>{await v.p.goto(AT+'/'+d+'/',{waitUntil:'commit'}).catch(e=>console.log(e.message));await W(1500);return v.p.evaluate(()=>[document.querySelector('h1')?.innerText,document.querySelectorAll('a[href^="tel:"]').length,document.fonts.check('700 16px "Zen Maru Gothic"')])};
+  const page=async d=>{await v.p.goto(AT+'/'+d+'/',{waitUntil:'commit'}).catch(e=>console.log(e.message));await W(1500);return v.p.evaluate(()=>[document.querySelector('h1')?.innerText,document.querySelectorAll('a[href^="tel:"]').length,document.fonts.check('700 16px "FF Maru"')])};
   const h=await page('help');ok('offline: help opens, with the numbers to call',h[0]?.includes('こまったとき')&&h[1]>=2,h);await shot(v.p,'offline-help');
   const a=await page('privacy');ok('offline: another page says why it does not open',a[0]==='いまはつながっていません',a);await v.p.click('.offpage a:not([href^="tel:"])');ok('offline: and leads back to the app',await drawn(v.p));await v.ctx.close();await serve()}
 };

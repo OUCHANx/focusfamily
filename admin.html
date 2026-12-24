@@ -6,28 +6,28 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Focusfamily 運営</title>
-<link rel="stylesheet" href="assets/fonts/zen-maru.css">
+<link rel="stylesheet" href="assets/fonts/ff-maru.css">
 <script src="config.js"></script>
 <style>
 @font-face{
-	font-family:"Zen Maru Gothic";
+	font-family:"FF Maru";
 	font-weight:500;
 	font-display:swap;
-	src:url(assets/fonts/zen-maru-500-a.woff2) format("woff2");
+	src:url(assets/fonts/ff-maru-500-a.woff2) format("woff2");
 	unicode-range:U+0-FFFF
 }
 @font-face{
-	font-family:"Zen Maru Gothic";
+	font-family:"FF Maru";
 	font-weight:700;
 	font-display:swap;
-	src:url(assets/fonts/zen-maru-700-a.woff2) format("woff2");
+	src:url(assets/fonts/ff-maru-700-a.woff2) format("woff2");
 	unicode-range:U+0-FFFF
 }
 @font-face{
-	font-family:"Zen Maru Gothic";
-	font-weight:900;
+	font-family:"FF Maru";
+	font-weight:800;
 	font-display:swap;
-	src:url(assets/fonts/zen-maru-900-a.woff2) format("woff2");
+	src:url(assets/fonts/ff-maru-800-a.woff2) format("woff2");
 	unicode-range:U+0-FFFF
 }
 /* The operator's page. One question first: what needs a look today? Then reports, voices, numbers, news.
@@ -54,9 +54,9 @@
 	--r-l:22px;
 	--r-pill:999px;
 	--fs-1:12px;
-	--fs-2:13px;
-	--fs-3:15px;
-	--fs-4:17px;
+	--fs-2:14px;
+	--fs-3:16px;
+	--fs-4:18px;
 	--fs-5:20px;
 	--fs-6:26px;
 	--space-1:4px;
@@ -77,8 +77,9 @@ body{
 	margin:0;
 	background:var(--bg);
 	color:var(--ink);
-	font:var(--fs-3)/1.6 "Zen Maru Gothic",system-ui,sans-serif;
-	font-weight:500;
+	font:500 var(--fs-3)/1.7 "FF Maru",system-ui,sans-serif;
+	letter-spacing:.02em;
+	line-break:strict;
 	overflow-wrap:anywhere
 }
 main{
@@ -89,7 +90,7 @@ main{
 h1{
 	font-size:var(--fs-4);
 	margin:0 0 var(--space-3);
-	line-height:1.25
+	line-height:1.35
 }
 h2{
 	font-size:var(--fs-4);
@@ -293,8 +294,8 @@ dl.kv dt{
 dl.kv dd{
 	margin:0;
 	font-size:var(--fs-6);
-	font-weight:900;
-	line-height:1.25;
+	font-weight:800;
+	line-height:1.35;
 	font-variant-numeric:tabular-nums
 }
 dl.kv small{

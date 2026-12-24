@@ -57,7 +57,7 @@ export async function drawWeek(w, {css, catColor, subjects = true}) {
 		g = cv.getContext("2d"),
 		ink = css("--ink"),
 		soft = css("--soft"),
-		font = (px, b = 500) => (g.font = `${b} ${px}px "Zen Maru Gothic","Hiragino Maru Gothic ProN","Yu Gothic UI","Noto Sans JP",sans-serif`),
+		font = (px, b = 500) => (g.font = `${b} ${px}px "FF Maru","Hiragino Maru Gothic ProN","Yu Gothic UI","Noto Sans JP",sans-serif`),
 		text = (s, x, y, color, align = "left") => {
 			g.fillStyle = color;
 			g.textAlign = align;
@@ -77,18 +77,26 @@ export async function drawWeek(w, {css, catColor, subjects = true}) {
 		};
 	cv.width = W;
 	cv.height = H;
-	/* the letters come in pieces: ask for exactly those of this picture, but do not wait for ever */
+	/* the letters come in pieces: a hidden line makes the browser ask for exactly those of this picture (fonts.load() would take every file whose range touches them), but do not wait for ever */
 	const all = weekText(w, subjects) + "今週のまとめ勉強した日合計1日の集中（分）科目ごと週の目標に届いた科目つほか達成アプリで記録した集中の時間です。うち手入力0123456789…";
-	await Promise.race([
-		Promise.all([500, 700, 900].map(b => document.fonts.load(`${b} 40px "Zen Maru Gothic"`, all))).catch(() => {}),
-		new Promise(r => setTimeout(r, 2500))
-	]);
+	const ask = document.createElement("div");
+	ask.setAttribute("aria-hidden", "true");
+	ask.style.cssText = "position:fixed;left:0;top:0;visibility:hidden;pointer-events:none";
+	for (const b of [500, 700, 800]) {
+		const p = ask.appendChild(document.createElement("p"));
+		p.style.fontWeight = b;
+		p.textContent = all;
+	}
+	document.body.append(ask);
+	ask.getBoundingClientRect();
+	await Promise.race([document.fonts.ready.catch(() => {}), new Promise(r => setTimeout(r, 2500))]);
+	ask.remove();
 	g.fillStyle = css("--ledge");
 	g.fillRect(0, 0, W, H);
 	box(24, 24, W - 48, H - 60, 44, css("--edge"));
 	box(30, 30, W - 60, H - 72, 38, css("--card"));
 	g.textBaseline = "alphabetic";
-	font(68, 900);
+	font(68, 800);
 	text("1週間のまとめ", PAD, 142, ink);
 	font(44, 700);
 	text("Focusfamily", W - PAD, 142, soft, "right");
@@ -99,7 +107,7 @@ export async function drawWeek(w, {css, catColor, subjects = true}) {
 		font(44);
 		text(label, x, 318, soft);
 		for (const [n, u] of parts) {
-			font(110, 900);
+			font(110, 800);
 			text(n, x, 432, ink);
 			x += g.measureText(n).width + 8;
 			font(46, 700);

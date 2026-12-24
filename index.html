@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-RAcebwocl7sDdiPuIF8Hz5KGNT/aVUz9HeuUXc/h7/U=' 'sha256-hov6On+/3kgYWdXx954dGRhKFkwVsb19EkqCa8ZPxUw=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-B+mLQUwY2Ts9g9W/Htxwx3gtEQ6x6SBQI1azwPkH50Y='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-RAcebwocl7sDdiPuIF8Hz5KGNT/aVUz9HeuUXc/h7/U=' 'sha256-dQlvDXk7/yiDS3txaxItEdtvId4I391BmQB7vnqBeqg=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-yfvMV04byobaW3+E4IJE2iq55IKRuQFef1y6BvktK1I='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -52,8 +52,8 @@ body>:not(noscript){
 	color:var(--wax)
 }
 </style></noscript>
-<link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/zen-maru-500-a.woff2"><link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/zen-maru-700-a.woff2"><link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/zen-maru-900-a.woff2">
-<link rel="stylesheet" href="assets/fonts/zen-maru.css" media="print" id="moreFonts">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/ff-maru-500-a.woff2"><link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/ff-maru-700-a.woff2"><link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/ff-maru-800-a.woff2">
+<link rel="stylesheet" href="assets/fonts/ff-maru.css" media="print" id="moreFonts">
 <script>
 /* the version of the app: tools/release.mjs writes it here and in version.json */
 const APP_VER = "2026.12.24.2";
@@ -193,10 +193,10 @@ try {
 		"./js/plan.js": "./js/plan.js?v=d12f09",
 		"./js/qr.js": "./js/qr.js?v=699684",
 		"./js/quests.js": "./js/quests.js?v=9c95e0",
-		"./js/story.js": "./js/story.js?v=4c06f4",
+		"./js/story.js": "./js/story.js?v=888c0c",
 		"./js/tomoru.js": "./js/tomoru.js?v=357e96",
 		"./js/toon.js": "./js/toon.js?v=8d973f",
-		"./js/week.js": "./js/week.js?v=0b69fc"
+		"./js/week.js": "./js/week.js?v=56c109"
 	}
 }
 </script>
@@ -208,34 +208,42 @@ try {
 <link rel="icon" type="image/png" sizes="48x48" href="assets/icon-48.png">
 <style>
 /* The page's own letters (tools/fonts.py): these three files hold what the first screens need and are asked for at once; every other sign
-   comes from assets/fonts/zen-maru.css, which is switched on by the script and never holds up the first picture. The range is wide on purpose: a sign
+   comes from assets/fonts/ff-maru.css, which is switched on by the script and never holds up the first picture. The range is wide on purpose: a sign
    that is not in the file is looked for in the other files. */
 @font-face{
-	font-family:"Zen Maru Gothic";
+	font-family:"FF Maru";
 	font-weight:500;
 	font-display:swap;
-	src:url(assets/fonts/zen-maru-500-a.woff2) format("woff2");
+	src:url(assets/fonts/ff-maru-500-a.woff2) format("woff2");
 	unicode-range:U+0-FFFF
 }
 @font-face{
-	font-family:"Zen Maru Gothic";
+	font-family:"FF Maru";
 	font-weight:700;
 	font-display:swap;
-	src:url(assets/fonts/zen-maru-700-a.woff2) format("woff2");
+	src:url(assets/fonts/ff-maru-700-a.woff2) format("woff2");
 	unicode-range:U+0-FFFF
 }
 @font-face{
-	font-family:"Zen Maru Gothic";
-	font-weight:900;
+	font-family:"FF Maru";
+	font-weight:800;
 	font-display:swap;
-	src:url(assets/fonts/zen-maru-900-a.woff2) format("woff2");
+	src:url(assets/fonts/ff-maru-800-a.woff2) format("woff2");
 	unicode-range:U+0-FFFF
+}
+/* until the letters are there: a font of the device in the same box, so that nothing jumps when they come */
+@font-face{
+	font-family:"FF Maru Near";
+	src:local("Hiragino Maru Gothic ProN"),local("HiraMaruProN-W4"),local("Hiragino Sans W5"),local("HiraginoSans-W5"),local("Hiragino Sans"),local("Noto Sans CJK JP Medium"),local("NotoSansCJKjp-Medium"),local("Noto Sans CJK JP"),local("NotoSansCJKjp-Regular"),local("BIZ UDPGothic"),local("Yu Gothic UI Semibold"),local("Meiryo");
+	ascent-override:88%;
+	descent-override:12%;
+	line-gap-override:0%
 }
 /* VOICE warm and quiet, a night town where people sit down and focus together
    IDEA the Focusfamily Central Library as a 3D diorama; the dot on a name tag is orange when focusing, green on break, purple for "solo" cards
    PICTURE the hall cut away at the front: tall shelves, gallery, dusk windows, long tables (no desk lamps: the person dropped them on 2026-12-22)
    COLOUR plum night ground, orange accent, green and solo purple as status
-   TYPE Zen Maru Gothic 900/700/500
+   TYPE "FF Maru" 800/700/500 = M PLUS Rounded 1c with round figures of one width (tools/fonts.py, docs/design/typography.md)
    LAYOUT tabs; room = 3D hall + seat/timer panel (stacked on phones); records, exams and settings share the frame */
 :root{
 	color-scheme:light;
@@ -266,13 +274,22 @@ try {
 	--r-m:16px;
 	--r-l:24px;
 	--r-pill:999px;
-	--fs-1:12px;
-	--fs-2:13px;
-	--fs-3:15px;
-	--fs-4:17px;
-	--fs-5:20px;
-	--fs-6:26px;
-	--fs-7:34px;
+	--font:"FF Maru","FF Maru Near","Hiragino Maru Gothic ProN",system-ui,sans-serif;
+	--fs-0:.75rem;
+	--fs-1:.8125rem;
+	--fs-2:.875rem;
+	--fs-3:1rem;
+	--fs-4:1.125rem;
+	--fs-5:1.25rem;
+	--fs-title:1.375rem;
+	--fs-6:1.625rem;
+	--fs-7:2.25rem;
+	--fs-8:2.75rem;
+	--fw-text:500;
+	--fw-strong:700;
+	--fw-title:800;
+	/* the clock keeps its weight in the evening: it is large enough */
+	--fw-clock:800;
 	--danger:#c92a45;
 	/* the ink of the stamp for a reached goal */
 	--stamp:#cf3434;
@@ -284,8 +301,16 @@ try {
 	--space-6:32px;
 	--space-7:48px;
 	--space-8:64px;
-	--lh-tight:1.25;
-	--lh-body:1.6;
+	--lh-one:1;
+	--lh-num:1.2;
+	--lh-tight:1.35;
+	--lh-small:1.5;
+	--lh-body:1.7;
+	--lh-story:1.9;
+	--ls-num:0;
+	--ls-text:.02em;
+	--ls-label:.04em;
+	--ls-code:.12em;
 	--sh-1:0 3px 0 var(--ledge),0 6px 14px rgba(var(--shade),.14);
 	--sh-2:0 4px 0 var(--ledge),0 10px 24px rgba(var(--shade),.2);
 	--sh-3:0 5px 0 var(--ledge),0 16px 38px rgba(var(--shade),.26);
@@ -304,13 +329,18 @@ try {
 	--row2:50px;
 	--code-paper:#fff;
 	--bar-gap:calc(90px + max(0px,env(safe-area-inset-bottom,0px) - 8px));
-	--fs-bar:12px;
-	--fs-clock:clamp(56px,5vw,76px);
-	--fs-clock-s:clamp(56px,16vw,64px);
+	--fs-bar:var(--fs-1);
+	--fs-clock:clamp(72px,6.4vw,96px);
+	--fs-clock-s:clamp(62px,20vw,80px);
+	--fs-clock-h:clamp(52px,16vw,72px);
+	--fs-clock-card:3rem;
+	--pic-s:20px;
+	--pic-m:30px;
+	--pic-l:46px;
 	--bar-b:56px;
 	--bar-go:68px;
 	/* the round button in the middle of the bar */
-	--ball:62px;
+	--ball:60px;
 	--dock-w:372px;
 	--sheet-w:440px;
 	--sheet-w2:720px;
@@ -356,10 +386,20 @@ try {
 html,body{
 	margin:0
 }
+/* the letters follow the size chosen in the browser, up to a quarter larger: the sheets over the 3D picture have no more room */
+html{
+	font-size:min(100%,20px);
+	-webkit-text-size-adjust:100%;
+	text-size-adjust:100%
+}
 body{
 	background:var(--bg);
 	color:var(--ink);
-	font:16px/1.6 "Zen Maru Gothic","Hiragino Maru Gothic ProN",system-ui,sans-serif;
+	font:var(--fw-text) var(--fs-3)/var(--lh-body) var(--font);
+	letter-spacing:var(--ls-text);
+	line-break:strict;
+	font-kerning:normal;
+	text-autospace:no-autospace;
 	overflow-x:clip;
 	min-height:100svh
 }
@@ -479,7 +519,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 	cursor:pointer;
 	font:inherit;
 	font-size:var(--fs-2);
-	line-height:1.3;
+	line-height:var(--lh-tight);
 	padding:3px 9px;
 	border-radius:var(--r-pill);
 	background:var(--chip);
@@ -495,7 +535,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 .people .live{
 	color:var(--lamp2);
 	font-size:var(--fs-1);
-	font-weight:900;
+	font-weight:var(--fw-strong);
 	margin-left:4px
 }
 .tag i{
@@ -505,25 +545,24 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 	flex:none
 }
 .tag.me{
-	font-weight:900;
+	font-weight:var(--fw-strong);
 	border:2px solid var(--lamp)
 }
 .tag.real{
 	background:var(--panel);
 	border:1.5px solid var(--lamp2);
-	font-weight:700;
+	font-weight:var(--fw-strong);
 	box-shadow:0 0 10px rgba(255,196,107,.35)
 }
 .tag .fl{
 	margin-left:4px;
-	font-size:1.05em
 }
 .tag b.you{
-	letter-spacing:.06em
+	letter-spacing:var(--ls-label)
 }
 .tag b.brk{
 	color:var(--green);
-	letter-spacing:.04em
+	letter-spacing:var(--ls-label)
 }
 .tag.big{
 	font-size:var(--fs-3);
@@ -547,7 +586,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 .tag.big.far em{
 	margin-left:var(--space-2);
 	font-style:normal;
-	font-weight:500;
+	font-weight:var(--fw-text);
 	color:var(--soft)
 }
 .stage .tag.big.lock.far{
@@ -609,7 +648,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 	color:inherit;
 	font:inherit;
 	font-size:var(--fs-2);
-	font-weight:700;
+	font-weight:var(--fw-strong);
 	cursor:pointer
 }
 .prof .sb2.gift{
@@ -626,7 +665,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 	background:rgba(127,210,143,.18);
 	color:var(--green);
 	font-size:var(--fs-2);
-	font-weight:700
+	font-weight:var(--fw-strong)
 }
 /* the quiet way to report and block on the card of another person */
 .prof .safe{
@@ -747,7 +786,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 	font-size:var(--fs-5);
 	font-variant-numeric:tabular-nums;
 	display:block;
-	line-height:1.2
+	line-height:var(--lh-num)
 }
 .pill span{
 	font-size:var(--fs-2);
@@ -835,7 +874,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 	display:none
 }
 .stage .chip.wallet .n{
-	font-weight:700;
+	font-weight:var(--fw-strong);
 	font-variant-numeric:tabular-nums
 }
 .stage .akari{
@@ -933,7 +972,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 	font-size:var(--fs-4)
 }
 .reward .rm b{
-	font-size:44px;
+	font-size:var(--fs-8);
 	color:var(--wax)
 }
 .reward .rs{
@@ -1043,7 +1082,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 }
 .reward .rg{
 	font-size:var(--fs-6);
-	font-weight:900;
+	font-weight:var(--fw-title);
 	margin:10px 0 12px;
 	color:var(--lamp2)
 }
@@ -1052,15 +1091,15 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 }
 .reward .ru{
 	margin:0 0 10px;
-	font-weight:900;
+	font-weight:var(--fw-title);
 	color:var(--green);
-	line-height:1.35
+	line-height:var(--lh-tight)
 }
 .reward .ru small{
 	display:block;
 	font-size:var(--fs-1);
 	color:var(--soft);
-	font-weight:700
+	font-weight:var(--fw-strong)
 }
 .reward .rn{
 	margin:0 0 12px;
@@ -1075,7 +1114,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 }
 .reward .rn span{
 	color:var(--lamp2);
-	font-weight:700
+	font-weight:var(--fw-strong)
 }
 .ubar{
 	height:10px;
@@ -1162,7 +1201,7 @@ dialog.sheet::backdrop{
 }
 .items3 .em{
 	font-size:var(--fs-6);
-	line-height:1.2
+	line-height:var(--lh-num)
 }
 .items3 b{
 	font-size:var(--fs-3)
@@ -1201,7 +1240,7 @@ dialog.sheet::backdrop{
 .stage .travel .tn{
 	margin:8px 0 0;
 	font-size:var(--fs-5);
-	font-weight:900;
+	font-weight:var(--fw-title);
 	color:var(--wax)
 }
 .stage .travel .tt{
@@ -1251,12 +1290,12 @@ dialog.sheet::backdrop{
 .stage .no3d h2{
 	margin:0;
 	font-size:var(--fs-4);
-	font-weight:900
+	font-weight:var(--fw-title)
 }
 .stage .no3d p{
 	margin:var(--space-1) 0 0;
 	font-size:var(--fs-3);
-	line-height:1.6
+	line-height:var(--lh-body)
 }
 .stage .no3d .acts{
 	margin-top:var(--space-3)
@@ -1283,7 +1322,7 @@ dialog.sheet::backdrop{
 	border-radius:var(--r-pill);
 	min-height:44px;
 	padding:0 16px;
-	font-weight:700;
+	font-weight:var(--fw-strong);
 	font-size:var(--fs-3);
 	cursor:pointer
 }
@@ -1346,8 +1385,8 @@ dialog.sheet::backdrop{
 }
 .occ b{
 	font-size:var(--fs-7);
-	line-height:1.1;
-	font-weight:900
+	line-height:var(--lh-num);
+	font-weight:var(--fw-title)
 }
 .occ span{
 	color:var(--soft);
@@ -1393,7 +1432,7 @@ dialog.sheet::backdrop{
 }
 .cd b{
 	font-size:var(--fs-6);
-	font-weight:900;
+	font-weight:var(--fw-title);
 	color:var(--lamp2);
 	white-space:nowrap
 }
@@ -1406,7 +1445,7 @@ dialog.sheet::backdrop{
 }
 .seatname{
 	font-size:var(--fs-5);
-	font-weight:900;
+	font-weight:var(--fw-title);
 	margin:0
 }
 .seatst{
@@ -1416,22 +1455,23 @@ dialog.sheet::backdrop{
 }
 .seatst .free{
 	color:var(--green);
-	font-weight:700
+	font-weight:var(--fw-strong)
 }
 .seatst .solo{
 	color:var(--purple);
-	font-weight:700
+	font-weight:var(--fw-strong)
 }
 .phase{
 	color:var(--soft);
-	font-weight:700;
+	font-weight:var(--fw-strong);
 	font-size:var(--fs-3);
 	margin:0
 }
 .clock{
-	font-weight:900;
-	font-size:clamp(52px,9vw,76px);
-	line-height:1.05;
+	font-weight:var(--fw-clock);
+	letter-spacing:var(--ls-num);
+	font-size:var(--fs-clock-card);
+	line-height:var(--lh-one);
 	font-variant-numeric:tabular-nums;
 	margin:2px 0
 }
@@ -1453,7 +1493,7 @@ dialog.sheet::backdrop{
 	border-radius:var(--r-pill);
 	min-height:44px;
 	padding:0 14px;
-	font-weight:700;
+	font-weight:var(--fw-strong);
 	font-size:var(--fs-3);
 	cursor:pointer
 }
@@ -1483,10 +1523,14 @@ textarea{
 	font-family:ui-monospace,monospace
 }
 .pair{
+	align-items:end;
 	display:grid;
 	grid-template-columns:minmax(0,1fr) minmax(0,1fr);
 	gap:8px;
 	margin-bottom:8px
+}
+.pair :is(input,select){
+	height:48px
 }
 .acts{
 	display:flex;
@@ -1510,7 +1554,7 @@ details.list{
 }
 details.list summary{
 	cursor:pointer;
-	font-weight:700;
+	font-weight:var(--fw-strong);
 	font-size:var(--fs-3);
 	min-height:44px;
 	display:flex;
@@ -1589,9 +1633,9 @@ details.list summary{
 	margin:0
 }
 .stat .v{
-	font-weight:900;
-	font-size:clamp(30px,6vw,44px);
-	line-height:1.1;
+	font-weight:var(--fw-title);
+	font-size:var(--fs-7);
+	line-height:var(--lh-num);
 	margin:4px 0 0;
 	white-space:nowrap
 }
@@ -1599,7 +1643,7 @@ details.list summary{
 	font-size:var(--fs-3);
 	color:var(--soft);
 	margin-inline-start:4px;
-	font-weight:500;
+	font-weight:var(--fw-text);
 	white-space:nowrap
 }
 .two{
@@ -1644,7 +1688,7 @@ details.list summary{
 }
 .bar.today .d{
 	color:var(--ink);
-	font-weight:700
+	font-weight:var(--fw-strong)
 }
 .stk{
 	display:flex;
@@ -1663,7 +1707,7 @@ details.list summary{
 	display:flex;
 	align-items:center;
 	gap:8px;
-	font-weight:700;
+	font-weight:var(--fw-strong);
 	line-height:var(--lh-tight);
 	overflow-wrap:anywhere
 }
@@ -1699,7 +1743,7 @@ details.list summary{
 	font-size:var(--fs-3)
 }
 .log .m{
-	font-weight:700;
+	font-weight:var(--fw-strong);
 	text-align:right;
 	white-space:nowrap
 }
@@ -1859,11 +1903,11 @@ details.list summary{
 	color:var(--ink);
 	font:inherit;
 	font-size:var(--fs-1);
-	font-weight:700;
+	font-weight:var(--fw-strong);
 	cursor:pointer
 }
 .more button span{
-	font-size:20px
+	font-size:var(--pic-s)
 }
 .prem{
 	text-align:center
@@ -1891,7 +1935,7 @@ details.list summary{
 }
 .it small.short{
 	color:var(--lamp2);
-	font-weight:700
+	font-weight:var(--fw-strong)
 }
 .clh{
 	margin:12px 0 6px;
@@ -1936,7 +1980,7 @@ details.list summary{
 .qnav small{
 	display:block;
 	font-size:var(--fs-2);
-	font-weight:700;
+	font-weight:var(--fw-strong);
 	color:var(--soft)
 }
 .qnav .btn{
@@ -1944,7 +1988,7 @@ details.list summary{
 	min-height:var(--hit);
 	padding:0;
 	font-size:var(--fs-6);
-	line-height:1
+	line-height:var(--lh-one)
 }
 .qnav .btn:disabled{
 	visibility:hidden
@@ -2045,7 +2089,7 @@ details.list summary{
 	font-style:normal;
 	font-size:var(--fs-2);
 	color:var(--wax);
-	font-weight:700
+	font-weight:var(--fw-strong)
 }
 .q .rw button,.qbonus button{
 	white-space:nowrap;
@@ -2059,13 +2103,13 @@ details.list summary{
 	background:var(--lamp);
 	color:var(--on-lamp);
 	font:inherit;
-	font-weight:900;
+	font-weight:var(--fw-strong);
 	cursor:pointer
 }
 .q .done{
 	color:var(--green);
 	font-size:var(--fs-2);
-	font-weight:700
+	font-weight:var(--fw-strong)
 }
 .qbonus{
 	margin-top:10px;
@@ -2089,7 +2133,7 @@ details.list summary{
 	background:var(--lamp);
 	color:var(--on-lamp);
 	font:inherit;
-	font-weight:900;
+	font-weight:var(--fw-strong);
 	cursor:pointer
 }
 .qbonus button:disabled{
@@ -2139,12 +2183,12 @@ details.list summary{
 	place-items:center;
 	align-content:center;
 	font-size:var(--fs-2);
-	line-height:1.1
+	line-height:var(--lh-num)
 }
 .calgrid .d small{
 	font-size:var(--fs-1);
 	color:var(--on-lamp);
-	font-weight:700
+	font-weight:var(--fw-strong)
 }
 .calgrid .d.today{
 	outline:2px solid var(--wax)
@@ -2169,7 +2213,7 @@ details.list summary{
 	background:var(--chip);
 	border-radius:var(--r-pill);
 	padding:4px 14px;
-	font-weight:700;
+	font-weight:var(--fw-strong);
 	font-size:var(--fs-3);
 	color:var(--ink);
 	cursor:pointer;
@@ -2180,7 +2224,7 @@ details.list summary{
 }
 .stage .chip small{
 	color:var(--green);
-	font-weight:700;
+	font-weight:var(--fw-strong);
 	margin-left:6px
 }
 .stage .round{
@@ -2213,7 +2257,7 @@ details.list summary{
 	padding:12px 14px
 }
 .stage .hudL .clock{
-	font-size:52px
+	font-size:var(--fs-clock-card)
 }
 /* fold: shrink the seat card + timer into one small strip (handy on phones) */
 .stage .hudL .fold{
@@ -2226,7 +2270,7 @@ details.list summary{
 	color:var(--ink);
 	font:inherit;
 	font-size:var(--fs-2);
-	font-weight:700;
+	font-weight:var(--fw-strong);
 	cursor:pointer
 }
 .stage .hudL.min{
@@ -2251,7 +2295,7 @@ details.list summary{
 }
 .stage .hudL.min .clock{
 	font-size:var(--fs-6)!important;
-	line-height:1.1
+	line-height:var(--lh-num)
 }
 /* while focusing, the folded timer sits as a small clock at the bottom right */
 .stage .hudL.min{
@@ -2302,7 +2346,7 @@ details.list summary{
 }
 #timer .gainpv{
 	margin:8px 0 2px;
-	font-weight:900;
+	font-weight:var(--fw-strong);
 	color:var(--lamp2);
 	font-size:var(--fs-3)
 }
@@ -2330,7 +2374,7 @@ details.list summary{
 	background:var(--card2);
 	color:var(--ink);
 	font-size:var(--fs-3);
-	font-weight:700
+	font-weight:var(--fw-strong)
 }
 .stage .bcard .x{
 	position:absolute;
@@ -2351,7 +2395,7 @@ details.list summary{
 }
 .stage .bcard .live{
 	color:var(--green);
-	font-weight:700
+	font-weight:var(--fw-strong)
 }
 .stage .bcard .go{
 	width:100%;
@@ -2419,7 +2463,7 @@ details.list summary{
 	color:inherit;
 	font:inherit;
 	font-size:var(--fs-2);
-	font-weight:700;
+	font-weight:var(--fw-strong);
 	cursor:pointer;
 	white-space:nowrap
 }
@@ -2429,6 +2473,7 @@ details.list summary{
 	border-color:var(--lamp)
 }
 .fr h4{
+	font-weight:var(--fw-strong);
 	margin:14px 0 6px;
 	font-size:var(--fs-2);
 	color:var(--soft)
@@ -2534,7 +2579,7 @@ details.list summary{
 	font-size:var(--fs-2)
 }
 .fr .gpub legend{
-	font-weight:700;
+	font-weight:var(--fw-strong);
 	padding:0;
 	margin-bottom:2px
 }
@@ -2543,13 +2588,13 @@ details.list summary{
 	gap:var(--space-1);
 	align-items:center;
 	min-height:var(--hit);
-	font-weight:400
+	font-weight:var(--fw-text)
 }
 .fr .gm,.fr .gf{
 	grid-template-columns:1fr auto
 }
 .fr .gcode{
-	letter-spacing:.12em
+	letter-spacing:var(--ls-code)
 }
 .fr .gback{
 	min-height:var(--hit);
@@ -2586,7 +2631,7 @@ details.list summary{
 }
 :is(.stage,.over) .places.fr button.tiny.more{
 	font-size:var(--fs-4);
-	font-weight:700;
+	font-weight:var(--fw-strong);
 	text-decoration:none
 }
 :is(.stage,.over) .places.fr button.tiny.danger{
@@ -2676,7 +2721,7 @@ details.list summary{
 	inset:0;
 	display:grid;
 	place-items:center;
-	font-size:40px
+	font-size:var(--fs-7)
 }
 .tagtip .ph img~.em{
 	display:none
@@ -2705,7 +2750,7 @@ details.list summary{
 }
 .tagtip .live{
 	color:var(--green);
-	font-weight:700
+	font-weight:var(--fw-strong)
 }
 .tagtip .live.lk{
 	color:var(--lamp-deep)
@@ -2737,7 +2782,7 @@ details.list summary{
 :is(.stage,.over) .places h3 small{
 	font-size:var(--fs-2);
 	color:var(--soft);
-	font-weight:700
+	font-weight:var(--fw-strong)
 }
 :is(.stage,.over) .places .pg{
 	display:grid;
@@ -2828,7 +2873,7 @@ details.list summary{
 	min-height:var(--hit);
 	display:flex;
 	align-items:center;
-	font-weight:700;
+	font-weight:var(--fw-strong);
 	font-size:var(--fs-2)
 }
 .pl-form{
@@ -2839,7 +2884,7 @@ details.list summary{
 	display:grid;
 	gap:2px;
 	font-size:var(--fs-2);
-	font-weight:700
+	font-weight:var(--fw-strong)
 }
 .pl-form input,.pl-form select{
 	min-height:var(--hit);
@@ -2867,7 +2912,7 @@ details.list summary{
 }
 .rk li em{
 	font-style:normal;
-	font-weight:700
+	font-weight:var(--fw-strong)
 }
 #v-prefs .row[hidden],#hbOwn[hidden],#hbDay[hidden],#hbTwoRow[hidden],#hbShortRow[hidden]{
 	display:none
@@ -2936,7 +2981,7 @@ button.td-go{
 .td .on .td-go{
 	background:var(--pick);
 	box-shadow:inset 0 0 0 2.5px var(--pick-edge);
-	font-weight:700
+	font-weight:var(--fw-strong)
 }
 .td .rv{
 	padding-block:var(--space-1)
@@ -2987,7 +3032,7 @@ button.td-go{
 	color:var(--ink);
 	font:inherit;
 	font-size:var(--fs-2);
-	font-weight:700;
+	font-weight:var(--fw-strong);
 	text-decoration:underline;
 	cursor:pointer
 }
@@ -2998,7 +3043,7 @@ button.td-go{
 	align-items:center;
 	margin-bottom:var(--space-2);
 	font-size:var(--fs-2);
-	font-weight:700
+	font-weight:var(--fw-strong)
 }
 .own-r select{
 	min-width:0;
@@ -3024,7 +3069,7 @@ button.td-go{
 	align-items:center;
 	gap:var(--space-3);
 	font-size:var(--fs-2);
-	font-weight:700
+	font-weight:var(--fw-strong)
 }
 .mix-r input{
 	width:100%;
@@ -3063,7 +3108,7 @@ button.td-go{
 .spkp .sp-l{
 	margin:var(--space-2) 0 0;
 	font-size:var(--fs-2);
-	font-weight:700;
+	font-weight:var(--fw-strong);
 	color:var(--soft)
 }
 .spkp .sp-st{
@@ -3083,7 +3128,7 @@ button.td-go{
 	color:var(--ink);
 	font:inherit;
 	font-size:var(--fs-3);
-	font-weight:700;
+	font-weight:var(--fw-strong);
 	cursor:pointer
 }
 .spkp .eq{
@@ -3201,7 +3246,7 @@ button.td-go{
 	border-radius:var(--r-pill);
 	background:var(--card2);
 	border:1.5px solid var(--edge);
-	font-weight:700
+	font-weight:var(--fw-strong)
 }
 .chatp .ch-more{
 	min-width:var(--hit);
@@ -3211,7 +3256,7 @@ button.td-go{
 	color:var(--soft);
 	font:inherit;
 	font-size:var(--fs-4);
-	font-weight:700;
+	font-weight:var(--fw-strong);
 	cursor:pointer
 }
 /* the stamps are the main thing here: four in a row, two short lines at most */
@@ -3232,8 +3277,8 @@ button.td-go{
 	color:var(--ink);
 	font:inherit;
 	font-size:var(--fs-3);
-	font-weight:700;
-	line-height:1.2;
+	font-weight:var(--fw-strong);
+	line-height:var(--lh-num);
 	word-break:keep-all;
 	cursor:pointer
 }
@@ -3262,7 +3307,7 @@ button.td-go{
 .chatp .ch-to{
 	margin:0;
 	font-size:var(--fs-2);
-	font-weight:700;
+	font-weight:var(--fw-strong);
 	line-height:var(--lh-body);
 	overflow-wrap:anywhere
 }
@@ -3276,7 +3321,7 @@ button.td-go{
 	color:var(--ink);
 	font:inherit;
 	font-size:var(--fs-2);
-	font-weight:700;
+	font-weight:var(--fw-strong);
 	cursor:pointer
 }
 #chatP [hidden]{
@@ -3431,7 +3476,7 @@ dialog.askd{
 	display:block;
 	color:var(--soft);
 	font-size:var(--fs-2);
-	font-weight:400
+	font-weight:var(--fw-text)
 }
 /* four digits and the code of a move */
 .lockf p{
@@ -3450,8 +3495,8 @@ dialog.askd{
 .lockf .pin,.lockf .mvin{
 	min-height:var(--hit-l);
 	font-size:var(--fs-5);
-	font-weight:700;
-	letter-spacing:.12em
+	font-weight:var(--fw-strong);
+	letter-spacing:var(--ls-code)
 }
 .lockf .pin{
 	width:9em;
@@ -3459,7 +3504,7 @@ dialog.askd{
 }
 .lockf .mvin{
 	width:100%;
-	letter-spacing:.04em
+	letter-spacing:var(--ls-label)
 }
 .mvcode{
 	display:flex;
@@ -3468,9 +3513,9 @@ dialog.askd{
 	gap:var(--space-1) var(--space-3);
 	margin:var(--space-4) 0 0;
 	font-size:var(--fs-6);
-	font-weight:900;
+	font-weight:var(--fw-title);
 	line-height:var(--lh-tight);
-	letter-spacing:.06em;
+	letter-spacing:var(--ls-label);
 	user-select:all;
 	-webkit-user-select:all
 }
@@ -3556,7 +3601,7 @@ dialog.askd{
 	display:grid;
 	gap:2px;
 	font-size:var(--fs-2);
-	font-weight:700
+	font-weight:var(--fw-strong)
 }
 .agef select{
 	min-height:var(--hit);
@@ -3637,7 +3682,7 @@ dialog.askd{
 :is(.stage .pg,.over .places) b{
 	font-size:var(--fs-2);
 	padding:0 8px;
-	line-height:1.3
+	line-height:var(--lh-tight)
 }
 :is(.stage .pg,.over .places) small{
 	font-size:var(--fs-2);
@@ -3721,7 +3766,7 @@ dialog.askd{
 	border-radius:var(--r-m);
 	box-shadow:0 3px 0 var(--ledge);
 	font-size:var(--fs-3);
-	font-weight:700;
+	font-weight:var(--fw-strong);
 	line-height:var(--lh-tight);
 	text-align:center;
 	text-wrap:balance
@@ -3760,7 +3805,7 @@ dialog.askd{
 }
 .stage .bcard .em{
 	font-size:var(--fs-7);
-	line-height:1
+	line-height:var(--lh-one)
 }
 .stage .bcard .mu{
 	display:inline-flex;
@@ -3792,7 +3837,7 @@ dialog.askd{
 	background:rgba(255,255,255,.06);
 	color:inherit;
 	font:inherit;
-	font-weight:700;
+	font-weight:var(--fw-strong);
 	cursor:pointer
 }
 .stage .bcard .three .ic{
@@ -3823,7 +3868,7 @@ dialog.askd{
 		height:96px
 	}
 	.stage .hudL .clock{
-		font-size:40px;
+		font-size:var(--fs-7);
 		color:var(--ink)
 	}
 }
@@ -4314,7 +4359,7 @@ dialog.cc .ccw>div{
 	font-style:normal;
 	font-size:var(--fs-2);
 	color:var(--lamp2);
-	font-weight:700
+	font-weight:var(--fw-strong)
 }
 .skins .sk small{
 	font-size:var(--fs-1);
@@ -4417,7 +4462,7 @@ dialog.cc .ccw>div{
 	background:var(--card);
 	color:var(--ink);
 	box-shadow:var(--sh-2);
-	line-height:1.5
+	line-height:var(--lh-small)
 }
 .keepline[hidden]{
 	display:none
@@ -4469,8 +4514,8 @@ dialog.cc .ccw>div{
 	color:var(--ink);
 	box-shadow:var(--sh-2);
 	font-size:var(--fs-2);
-	font-weight:700;
-	line-height:1.4
+	font-weight:var(--fw-strong);
+	line-height:var(--lh-tight)
 }
 .newver[hidden],body:not(.inroom) .newver,body:has(:is(#reward,#bcard,#coach,#places,#friends:not(.docked),#drawer,#chatP,#spkP,#keepline):not([hidden])) .newver{
 	display:none
@@ -4507,7 +4552,7 @@ body:has(#newver:not([hidden])) .stage .no3d{
 #inst>p{
 	margin:var(--space-2) 0 0;
 	font-size:var(--fs-3);
-	line-height:1.6
+	line-height:var(--lh-body)
 }
 .insteps{
 	margin:var(--space-3) 0 0;
@@ -4534,12 +4579,12 @@ body:has(#newver:not([hidden])) .stage .no3d{
 	border-radius:50%;
 	background:var(--lamp2);
 	color:var(--on-lamp);
-	font-weight:900
+	font-weight:var(--fw-strong)
 }
 .insteps p{
 	margin:0;
 	font-size:var(--fs-3);
-	line-height:1.6
+	line-height:var(--lh-body)
 }
 .insteps .btn{
 	margin-top:var(--space-2)
@@ -4569,17 +4614,17 @@ body:has(#newver:not([hidden])) .stage .no3d{
 	flex:1 1 180px;
 	margin:0;
 	font-size:var(--fs-3);
-	line-height:1.5
+	line-height:var(--lh-small)
 }
 .bkday{
 	margin:var(--space-3) 0 0;
 	font-size:var(--fs-3);
-	font-weight:700
+	font-weight:var(--fw-strong)
 }
 #bkd p{
 	margin:var(--space-2) 0 var(--space-3);
 	font-size:var(--fs-3);
-	line-height:1.6
+	line-height:var(--lh-body)
 }
 #bkd .f{
 	display:block;
@@ -4603,7 +4648,7 @@ body:has(#newver:not([hidden])) .stage .no3d{
 }
 .bksum dd{
 	margin:0;
-	font-weight:700
+	font-weight:var(--fw-strong)
 }
 .reward .bkr{
 	display:flex;
@@ -4619,7 +4664,7 @@ body:has(#newver:not([hidden])) .stage .no3d{
 	flex:100 1 11em;
 	margin:0;
 	font-size:var(--fs-2);
-	line-height:1.5
+	line-height:var(--lh-small)
 }
 .reward .bkr .btn{
 	flex:1 0 auto
@@ -4635,7 +4680,7 @@ dialog.away{
 }
 dialog.away p{
 	margin:var(--space-2) 0 0;
-	line-height:1.7
+	line-height:var(--lh-body)
 }
 dialog.inapp{
 	width:min(440px,calc(100vw - 24px))
@@ -4749,7 +4794,7 @@ a.btn{
 	border-radius:var(--r-m)
 }
 .ccintro .who1{
-	font-weight:700;
+	font-weight:var(--fw-strong);
 	font-size:var(--fs-4)
 }
 dialog.cc .acts{
@@ -4849,7 +4894,7 @@ dialog.cc .acts{
 .reward .rwhy{
 	margin:var(--space-2) 0 0;
 	font-size:var(--fs-2);
-	line-height:1.5;
+	line-height:var(--lh-small);
 	color:var(--ink)
 }
 .reward.next{
@@ -4858,7 +4903,7 @@ dialog.cc .acts{
 .reward .rq{
 	margin:0;
 	font-size:var(--fs-5);
-	font-weight:900
+	font-weight:var(--fw-title)
 }
 .reward.next .rt{
 	margin-top:var(--space-1)
@@ -5028,9 +5073,9 @@ dialog.cc .acts{
 	gap:var(--space-2);
 	padding:var(--space-1) var(--space-2) var(--space-1) var(--space-3);
 	border-radius:var(--r-m);
-	font-weight:700;
+	font-weight:var(--fw-strong);
 	font-size:var(--fs-3);
-	line-height:1.4
+	line-height:var(--lh-tight)
 }
 .stage .coach b{
 	flex:none;
@@ -5112,7 +5157,7 @@ body:has(#coach:not([hidden])) #hint{
 	color:var(--ink);
 	border:2px solid var(--edge);
 	box-shadow:0 3px 0 var(--ledge);
-	font-weight:700;
+	font-weight:var(--fw-strong);
 	transition:transform var(--t-fast),box-shadow var(--t-fast)
 }
 .btn:active,.chips button:active,.qtabs button:active,.stage .chip:active,.skins .sk:active{
@@ -5124,7 +5169,7 @@ body:has(#coach:not([hidden])) #hint{
 	color:var(--on-lamp);
 	border-color:transparent;
 	box-shadow:0 4px 0 var(--lamp-ledge);
-	font-weight:700;
+	font-weight:var(--fw-strong);
 	border:0
 }
 .btn.main:active{
@@ -5199,11 +5244,11 @@ dialog.sheet::backdrop{
 /* timer: big friendly digits */
 .stage .hudL .clock{
 	color:var(--ink);
-	font-weight:900;
-	letter-spacing:.01em;
+	font-weight:var(--fw-clock);
 	background:var(--card2);
 	border:0;
-	padding:0 var(--space-4);
+	margin-block:var(--space-1) var(--space-3);
+	padding:var(--space-2) var(--space-4);
 	box-shadow:none;
 	border-color:transparent
 }
@@ -5346,8 +5391,9 @@ dialog.sheet{
 	white-space:nowrap
 }
 #placeChip small{
+	margin-top:1px;
 	font-size:var(--fs-1);
-	font-weight:700;
+	font-weight:var(--fw-strong);
 	color:var(--soft)
 }
 @media (max-width:480px){
@@ -5448,7 +5494,7 @@ dialog.sheet{
 		display:grid
 	}
 }
-.bcard .net-go{
+.net-row .net-go{
 	margin-top:var(--space-2)
 }
 /* a phone on its side: the result stands beside the button, so the button never leaves the card */
@@ -5489,7 +5535,7 @@ dialog.sheet{
 	align-items:center;
 	min-height:var(--hit);
 	font-size:var(--fs-2);
-	font-weight:700;
+	font-weight:var(--fw-strong);
 	color:var(--soft);
 	text-decoration:underline;
 	text-underline-offset:3px;
@@ -5519,7 +5565,7 @@ dialog.sheet{
 	min-height:var(--hit);
 	display:flex;
 	align-items:center;
-	font-weight:700;
+	font-weight:var(--fw-strong);
 	color:var(--soft);
 	cursor:pointer
 }
@@ -5565,7 +5611,7 @@ dialog.sheet{
 	background:var(--lamp);
 	color:var(--on-lamp);
 	border-color:var(--lamp-ledge);
-	font-weight:700
+	font-weight:var(--fw-strong)
 }
 @media (max-width:374.98px){
 	.shop-top .close{
@@ -5584,7 +5630,7 @@ dialog.sheet{
 	min-height:0;
 	padding:0 var(--space-2)!important;
 	font-size:var(--fs-1);
-	font-weight:700;
+	font-weight:var(--fw-strong);
 	pointer-events:none
 }
 .stage .tag.me{
@@ -5598,8 +5644,8 @@ dialog.sheet{
 	border:1px solid currentColor;
 	border-radius:var(--r-pill);
 	font-size:var(--fs-1);
-	font-weight:700;
-	line-height:1.4;
+	font-weight:var(--fw-strong);
+	line-height:var(--lh-tight);
 	color:var(--soft)
 }
 .stage .bcard .live.none{
@@ -5698,6 +5744,9 @@ dialog.sheet{
 	--cal4:#54c49b}
 /* ---- the same four in the dark: from 18:00 to 5:00, when the town is dark too, or always or never (設定 → 夜の画面) ---- */
 :root[data-night]{
+	/* light letters on dark look heavier and closer than they are: titles one step lighter, a little more air */
+	--fw-title:700;
+	--ls-text:.03em;
 	--cal-ink:#141b45;
 	color-scheme:dark;
 	--bg:#141b45;
@@ -5820,8 +5869,8 @@ dialog.sheet{
 	content:"✦";
 	position:absolute;
 	color:var(--deco);
-	font-size:18px;
-	line-height:1;
+	font-size:var(--fs-4);
+	line-height:var(--lh-one);
 	pointer-events:none
 }
 .stage .bcard::before{
@@ -5831,7 +5880,7 @@ dialog.sheet{
 .reward::before{
 	left:18px;
 	top:16px;
-	font-size:22px
+	font-size:var(--fs-title)
 }
 dialog.sheet .sh{
 	position:relative
@@ -5839,7 +5888,7 @@ dialog.sheet .sh{
 dialog.sheet .sh::after{
 	right:58px;
 	top:-2px;
-	font-size:14px
+	font-size:var(--fs-2)
 }
 .stage .hudL .clock{
 	background:var(--card);
@@ -5863,7 +5912,7 @@ dialog.sheet .sh::after{
 	background:var(--card);
 	color:var(--ink);
 	font:inherit;
-	font-weight:700;
+	font-weight:var(--fw-strong);
 	box-shadow:0 3px 0 var(--ledge);
 	cursor:pointer
 }
@@ -5920,7 +5969,7 @@ dialog.sheet .sh::after{
 .look-pick :is(b,small){
 	display:block;
 	font-size:var(--fs-3);
-	font-weight:700;
+	font-weight:var(--fw-strong);
 	text-align:center
 }
 .look-pick b{
@@ -5929,7 +5978,7 @@ dialog.sheet .sh::after{
 .look-pick small{
 	padding-bottom:var(--space-2);
 	font-size:var(--fs-1);
-	font-weight:500;
+	font-weight:var(--fw-text);
 	color:var(--soft)
 }
 .look-pick input:checked + .pic{
@@ -5941,16 +5990,18 @@ dialog.sheet .sh::after{
 	outline:3px solid var(--lamp2);
 	outline-offset:4px
 }
-/* ---- type & shape unification (2026-12-01): one family, weights 500/700/900 only, sizes from --fs-*, radii --r-s/m/l/pill ---- */
-body{
-	font-weight:500
-}
+/* ---- type & shape: one family, sizes --fs-*, weights --fw-*, lines --lh-*, distances --ls-*; the table of roles is in docs/design/typography.md ---- */
 button,input,select,textarea{
-	font:inherit
+	font:inherit;
+	letter-spacing:inherit
+}
+b,strong{
+	font-weight:var(--fw-strong)
 }
 h1,h2,h3,h4{
-	font-weight:900;
-	line-height:var(--lh-tight)
+	font-weight:var(--fw-title);
+	line-height:var(--lh-tight);
+	text-wrap:balance
 }
 p,li{
 	line-height:var(--lh-body)
@@ -5975,7 +6026,7 @@ button[data-del],button[data-rm],.items li button{
 	border:2px solid currentColor;
 	border-radius:var(--r-m);
 	box-shadow:0 3px 0 var(--ledge);
-	font-weight:700;
+	font-weight:var(--fw-strong);
 	padding:0 12px
 }
 /* ---- store (mobile-game shop layout): ribbon title, wallet pills, left category rail, banner, big item cards ---- */
@@ -6016,7 +6067,7 @@ dialog.shopd[open]{
 	background:var(--card);
 	border:2px solid var(--edge);
 	box-shadow:0 2px 0 var(--ledge);
-	font-weight:900;
+	font-weight:var(--fw-strong);
 	font-variant-numeric:tabular-nums
 }
 .wal.ak{
@@ -6030,7 +6081,7 @@ dialog.shopd[open]{
 	border:0;
 	background:var(--mint);
 	color:var(--mint-ink);
-	font-weight:900;
+	font-weight:var(--fw-strong);
 	cursor:pointer;
 	box-shadow:inset 0 -2px 0 rgba(0,0,0,.15)
 }
@@ -6060,7 +6111,7 @@ dialog.shopd[open]{
 	background:transparent;
 	color:var(--soft);
 	font:inherit;
-	font-weight:700;
+	font-weight:var(--fw-strong);
 	font-size:var(--fs-2);
 	cursor:pointer
 }
@@ -6095,7 +6146,7 @@ dialog.shopd[open]{
 	background:var(--card);
 	color:var(--ink);
 	font:inherit;
-	font-weight:700;
+	font-weight:var(--fw-strong);
 	font-size:var(--fs-2);
 	cursor:pointer;
 	box-shadow:0 2px 0 var(--ledge)
@@ -6122,18 +6173,18 @@ dialog.shopd[open]{
 	background:var(--card);
 	color:var(--ink);
 	font:inherit;
-	font-weight:700;
+	font-weight:var(--fw-strong);
 	cursor:pointer;
 	box-shadow:0 3px 0 var(--ledge)
 }
 .fi .em{
-	font-size:30px;
-	line-height:1.1
+	font-size:var(--pic-m);
+	line-height:var(--lh-num)
 }
 .fi em{
 	font-style:normal;
 	color:var(--wax);
-	font-weight:900
+	font-weight:var(--fw-strong)
 }
 .shopgrid{
 	display:grid;
@@ -6160,8 +6211,8 @@ dialog.shopd[open]{
 	border:2px solid var(--line)
 }
 .sc-art .em{
-	font-size:46px;
-	line-height:1;
+	font-size:var(--pic-l);
+	line-height:var(--lh-one);
 	filter:drop-shadow(0 3px 0 rgba(0,0,0,.08))
 }
 .sc-art .badge{
@@ -6174,7 +6225,7 @@ dialog.shopd[open]{
 	color:#fff;
 	font-style:normal;
 	font-size:var(--fs-1);
-	font-weight:900;
+	font-weight:var(--fw-strong);
 	box-shadow:0 2px 0 #82202f
 }
 .sc-art .own{
@@ -6186,7 +6237,7 @@ dialog.shopd[open]{
 	background:var(--card);
 	font-style:normal;
 	font-size:var(--fs-1);
-	font-weight:900;
+	font-weight:var(--fw-strong);
 	color:var(--green)
 }
 .sc b{
@@ -6209,7 +6260,7 @@ dialog.shopd[open]{
 	background:var(--mint);
 	color:var(--mint-ink);
 	font:inherit;
-	font-weight:900;
+	font-weight:var(--fw-title);
 	font-size:var(--fs-4);
 	cursor:pointer;
 	box-shadow:0 3px 0 var(--mint-ledge);
@@ -6388,7 +6439,7 @@ dialog.sheet{
 .fi em{
 	font-style:normal;
 	color:var(--wax);
-	font-weight:900
+	font-weight:var(--fw-strong)
 }
 .items3 .it .thumb{
 	width:64px;
@@ -6495,7 +6546,7 @@ p,li,small,h2,h3,h4,.note,b,span{
 .q .todo,.qbonus .todo{
 	font-size:var(--fs-2);
 	color:var(--soft);
-	font-weight:700
+	font-weight:var(--fw-strong)
 }
 .skins .sk{
 	grid-template-columns:auto 1fr;
@@ -6638,7 +6689,7 @@ dialog.sheet{
 }
 .buy-first{
 	color:var(--lamp-deep);
-	font-weight:700
+	font-weight:var(--fw-strong)
 }
 .buy-best{
 	display:inline-block;
@@ -6648,7 +6699,7 @@ dialog.sheet{
 	background:var(--card2);
 	border:2px solid var(--edge);
 	font-style:normal;
-	font-weight:700;
+	font-weight:var(--fw-strong);
 	font-size:var(--fs-1)
 }
 .coin-pile[data-n="2"] .ic,.coin-pile[data-n="3"] .ic{
@@ -6695,11 +6746,11 @@ dialog.sheet{
 }
 .buy-plans span{
 	font-size:var(--fs-5);
-	font-weight:900
+	font-weight:var(--fw-title)
 }
 .buy-plans span small{
 	font-size:var(--fs-2);
-	font-weight:700;
+	font-weight:var(--fw-strong);
 	color:var(--soft)
 }
 .buy-sub{
@@ -6723,7 +6774,7 @@ dialog.sheet{
 	color:var(--ink);
 	font:inherit;
 	font-size:var(--fs-2);
-	font-weight:700;
+	font-weight:var(--fw-strong);
 	text-decoration:underline;
 	cursor:pointer
 }
@@ -6737,7 +6788,7 @@ dialog.sheet{
 	background:var(--card2)
 }
 .buy-dl dt{
-	font-weight:700;
+	font-weight:var(--fw-strong);
 	font-size:var(--fs-2)
 }
 .buy-dl dd{
@@ -6773,7 +6824,7 @@ dialog.sheet{
 	display:grid;
 	gap:2px;
 	font-size:var(--fs-2);
-	font-weight:700
+	font-weight:var(--fw-strong)
 }
 .buy-age select{
 	min-height:var(--hit);
@@ -6795,7 +6846,7 @@ dialog.sheet{
 }
 .sk em small.yen{
 	font-size:var(--fs-1);
-	font-weight:700;
+	font-weight:var(--fw-strong);
 	color:var(--soft)
 }
 @media (max-width:420px){
@@ -6811,7 +6862,7 @@ dialog.sheet{
 }
 .pm-rows em{
 	font-style:normal;
-	font-weight:900;
+	font-weight:var(--fw-strong);
 	font-size:var(--fs-2);
 	color:var(--wax)
 }
@@ -7109,9 +7160,10 @@ body:has(#travel:not([hidden])) .over{
 }
 .menu b{
 	font-size:var(--fs-bar);
-	font-weight:700;
-	line-height:var(--lh-tight);
-	white-space:nowrap
+	font-weight:var(--fw-strong);
+	line-height:var(--lh-num);
+	white-space:nowrap;
+	letter-spacing:var(--ls-label)
 }
 .menu button>span{
 	display:grid;
@@ -7132,7 +7184,7 @@ body:has(#travel:not([hidden])) .over{
 	color:var(--pick-ink)
 }
 .menu .on b{
-	font-weight:900
+	font-weight:var(--fw-strong)
 }
 .menu .on>span{
 	background:var(--pick)
@@ -7150,7 +7202,7 @@ body:has(#travel:not([hidden])) .over{
 /* the middle place: the next step. The only strong button of the screen, a blue ball with a play sign; it turns white while an open panel offers a strong button of its own, and while it carries the time. The words stand under it */
 .menu .go{
 	align-content:end;
-	gap:1px;
+	gap:4px;
 	margin-top:-20px;
 	color:var(--ink);
 	border-radius:var(--r-l)
@@ -7176,13 +7228,13 @@ body:has(#travel:not([hidden])) .over{
 }
 .menu .go b{
 	font-size:var(--fs-2);
-	font-weight:900
+	font-weight:var(--fw-strong)
 }
 .menu .go i{
 	font-style:normal;
 	font-size:var(--fs-1);
-	font-weight:700;
-	line-height:var(--lh-tight)
+	font-weight:var(--fw-strong);
+	line-height:var(--lh-num)
 }
 .menu .go i:empty{
 	display:none
@@ -7212,7 +7264,7 @@ body:has(#travel:not([hidden])) .over{
 	place-items:center;
 	height:var(--ball);
 	font-size:var(--fs-3);
-	letter-spacing:-.02em;
+	letter-spacing:var(--ls-num);
 	font-variant-numeric:tabular-nums
 }
 @media (hover:hover){
@@ -7236,6 +7288,7 @@ body:has(#travel:not([hidden])) .over{
 	animation:panelIn var(--t-base) ease-out
 }
 .drawer h2{
+	font-weight:var(--fw-strong);
 	margin:var(--space-3) 0 var(--space-1);
 	padding-inline:var(--space-3);
 	font-size:var(--fs-2);
@@ -7248,9 +7301,25 @@ body:has(#travel:not([hidden])) .over{
 	grid-template-columns:repeat(5,minmax(0,1fr));
 	gap:0
 }
-@media (max-width:374.98px){
+@media (max-width:599.98px){
 	.more{
 		grid-template-columns:repeat(4,minmax(0,1fr))
+	}
+}
+@media (max-width:374.98px){
+	.more{
+		grid-template-columns:repeat(4,minmax(max-content,1fr));
+		column-gap:var(--space-2)
+	}
+	.drawer .more b{
+		font-size:var(--fs-0)
+	}
+	#v-log .stat .v+.k{
+		font-size:var(--fs-0);
+		white-space:nowrap
+	}
+	#v-log .stats .card{
+		padding-inline:var(--space-2)
 	}
 }
 .more button{
@@ -7264,8 +7333,8 @@ body:has(#travel:not([hidden])) .over{
 }
 .more b{
 	font-size:var(--fs-1);
-	font-weight:700;
-	letter-spacing:-.04em;
+	font-weight:var(--fw-strong);
+	letter-spacing:var(--ls-num);
 	white-space:nowrap
 }
 .more button span .ic{
@@ -7390,7 +7459,7 @@ body:has(#travel:not([hidden])) .over{
 }
 #hd h1{
 	margin:0;
-	font-size:var(--fs-5)
+	font-size:var(--fs-title)
 }
 .hd-back{
 	flex:none;
@@ -7452,7 +7521,7 @@ body:has(.over>.sheetp:not([hidden]):not(.docked)) .sessbar,.stage:has(:is(#plac
 	gap:var(--space-2)
 }
 #b-sess b{
-	font-weight:900
+	font-weight:var(--fw-strong)
 }
 #b-sess span{
 	font-size:var(--fs-1);
@@ -7471,7 +7540,7 @@ body:has(.over>.sheetp:not([hidden]):not(.docked)) .sessbar,.stage:has(:is(#plac
 	line-height:var(--lh-tight)
 }
 #b-cont b{
-	font-weight:900
+	font-weight:var(--fw-strong)
 }
 #b-cont small{
 	font-size:var(--fs-1);
@@ -7498,11 +7567,11 @@ body:has(.over>.sheetp:not([hidden]):not(.docked)) .sessbar,.stage:has(:is(#plac
 .shline small{
 	display:block;
 	font-size:var(--fs-1);
-	font-weight:700;
+	font-weight:var(--fw-strong);
 	color:var(--soft)
 }
 .shline b{
-	font-weight:900
+	font-weight:var(--fw-strong)
 }
 .shline time{
 	display:inline-block;
@@ -7662,7 +7731,7 @@ body:has(#startD[open]) :is(.over,.stage .hud,.stage .sessbar){
 	padding-inline-start:var(--space-2);
 	border-inline-start:1.5px solid var(--line);
 	font-size:var(--fs-2);
-	font-weight:900;
+	font-weight:var(--fw-strong);
 	color:var(--wax)
 }
 /* ---------- today's goal ---------- */
@@ -7704,7 +7773,7 @@ body:has(#startD[open]) :is(.over,.stage .hud,.stage .sessbar){
 	stroke-width:1.5
 }
 .stamp text{
-	font:900 19px "Zen Maru Gothic",sans-serif;
+	font:var(--fw-title) 19px var(--font);
 	fill:var(--stamp);
 	stroke:none
 }
@@ -7742,10 +7811,13 @@ body:has(#startD[open]) :is(.over,.stage .hud,.stage .sessbar){
 .dayrow b{
 	font-size:var(--fs-2)
 }
+.dayrow span{
+	row-gap:2px
+}
 .dayrow small,.dayrow em{
 	font-size:var(--fs-2);
 	font-style:normal;
-	font-weight:700;
+	font-weight:var(--fw-strong);
 	color:var(--soft);
 	font-variant-numeric:tabular-nums
 }
@@ -7790,7 +7862,7 @@ body:has(#startD[open]) :is(.over,.stage .hud,.stage .sessbar){
 }
 #dayRing b{
 	font-size:var(--fs-6);
-	font-weight:900;
+	font-weight:var(--fw-title);
 	font-variant-numeric:tabular-nums
 }
 #dayRing b small{
@@ -7799,7 +7871,7 @@ body:has(#startD[open]) :is(.over,.stage .hud,.stage .sessbar){
 .daytop .big{
 	margin:0;
 	font-size:var(--fs-5);
-	font-weight:900
+	font-weight:var(--fw-title)
 }
 .dayset{
 	display:grid;
@@ -7810,13 +7882,13 @@ body:has(#startD[open]) :is(.over,.stage .hud,.stage .sessbar){
 }
 .dayset label{
 	grid-column:1/3;
-	font-weight:700
+	font-weight:var(--fw-strong)
 }
 .dayset output{
 	justify-self:end;
 	white-space:nowrap;
 	font-size:var(--fs-4);
-	font-weight:900;
+	font-weight:var(--fw-title);
 	color:var(--wax)
 }
 .dayset .btn{
@@ -7855,12 +7927,12 @@ body:has(#startD[open]) :is(.over,.stage .hud,.stage .sessbar){
 	display:block;
 	font-size:var(--fs-1);
 	color:var(--green);
-	font-weight:700
+	font-weight:var(--fw-strong)
 }
 .daytasks em{
 	flex:none;
 	font-style:normal;
-	font-weight:900;
+	font-weight:var(--fw-strong);
 	color:var(--wax);
 	font-variant-numeric:tabular-nums
 }
@@ -7897,7 +7969,7 @@ body:has(#startD[open]) :is(.over,.stage .hud,.stage .sessbar){
 }
 .dayweek .today small{
 	color:var(--ink);
-	font-weight:900
+	font-weight:var(--fw-strong)
 }
 .dayweek .today i{
 	border-color:var(--ink)
@@ -7930,7 +8002,7 @@ body:has(#startD[open]) :is(.over,.stage .hud,.stage .sessbar){
 .reward .rday.got{
 	margin-bottom:0;
 	font-size:var(--fs-4);
-	font-weight:900
+	font-weight:var(--fw-title)
 }
 .reward .rday+.rwhy{
 	margin:0 0 var(--space-2)
@@ -7957,12 +8029,12 @@ body:has(#startD[open]) :is(.over,.stage .hud,.stage .sessbar){
 	display:flex;
 	justify-content:space-between;
 	gap:var(--space-2);
-	line-height:1.5
+	line-height:var(--lh-small)
 }
 .reward .rtasks em{
 	flex:none;
 	font-style:normal;
-	font-weight:900;
+	font-weight:var(--fw-strong);
 	color:var(--wax)
 }
 .reward .rtasks .sum{
@@ -8034,7 +8106,7 @@ body:has(#startD[open]) :is(.over,.stage .hud,.stage .sessbar){
 }
 .reward .rname label{
 	font-size:var(--fs-2);
-	font-weight:700
+	font-weight:var(--fw-strong)
 }
 .reward .rname .rlink{
 	justify-self:center;
@@ -8047,13 +8119,13 @@ body:has(#startD[open]) :is(.over,.stage .hud,.stage .sessbar){
 	border-radius:var(--r-s);
 	background:var(--card2);
 	font-size:var(--fs-3);
-	font-weight:700;
-	line-height:1.5
+	font-weight:var(--fw-strong);
+	line-height:var(--lh-small)
 }
 .reward .rtm{
 	margin:0 0 var(--space-2);
 	font-size:var(--fs-2);
-	line-height:1.5
+	line-height:var(--lh-small)
 }
 .reward .rwhy+.rtasks{
 	margin-top:var(--space-3)
@@ -8133,13 +8205,13 @@ body:has(#startD[open]) :is(.over,.stage .hud,.stage .sessbar){
 }
 .reward:not(.next) .rt{
 	font-size:var(--fs-4);
-	font-weight:900;
+	font-weight:var(--fw-title);
 	color:var(--ink)
 }
 .reward .rq+.rtm{
 	margin-top:var(--space-2);
 	font-size:var(--fs-3);
-	font-weight:700
+	font-weight:var(--fw-strong)
 }
 @media (max-height:700px){
 	.reward>.spirit{
@@ -8255,7 +8327,7 @@ body:has(#startD[open]) :is(.over,.stage .hud,.stage .sessbar){
 		gap:var(--space-1)
 	}
 	.hello .btn.main{
-		line-height:1.3
+		line-height:var(--lh-tight)
 	}
 	.reward .rsum~.ru{
 		margin-bottom:var(--space-1)
@@ -8326,11 +8398,11 @@ body:has(#startD[open]) :is(.over,.stage .hud,.stage .sessbar){
 .reward .rask>p{
 	margin:0 0 var(--space-1);
 	font-size:var(--fs-2);
-	font-weight:700
+	font-weight:var(--fw-strong)
 }
 .reward .rask #rwHard{
 	margin:var(--space-1) 0 0;
-	font-weight:500
+	font-weight:var(--fw-text)
 }
 .reward .rask #rwHard:empty{
 	display:none
@@ -8358,7 +8430,7 @@ body:has(#startD[open]) :is(.over,.stage .hud,.stage .sessbar){
 	min-height:var(--hit);
 	margin-bottom:var(--space-2);
 	font-size:var(--fs-3);
-	font-weight:700;
+	font-weight:var(--fw-strong);
 	line-height:var(--lh-tight);
 	text-align:start;
 	overflow-wrap:anywhere;
@@ -8521,7 +8593,7 @@ body:has(#startD[open]) :is(.over,.stage .hud,.stage .sessbar){
 }
 .lgsum b{
 	font-size:var(--fs-6);
-	font-weight:900;
+	font-weight:var(--fw-title);
 	color:var(--wax)
 }
 #v-log :is(.bar,.subj) .fl{
@@ -8562,7 +8634,7 @@ button.d{
 .calgrid button.d[aria-pressed=true]{
 	outline:3px solid var(--pick-edge);
 	outline-offset:1px;
-	font-weight:900
+	font-weight:var(--fw-strong)
 }
 .lghead{
 	display:flex;
@@ -8585,7 +8657,7 @@ button.d{
 .lgday small{
 	font-size:var(--fs-2);
 	color:var(--soft);
-	font-weight:700
+	font-weight:var(--fw-strong)
 }
 #hist .log{
 	margin:0;
@@ -8720,7 +8792,7 @@ button.d{
 }
 .recmin input{
 	text-align:center;
-	font-weight:900;
+	font-weight:var(--fw-strong);
 	font-variant-numeric:tabular-nums
 }
 #recCap{
@@ -8789,7 +8861,7 @@ button.d{
 .exl li em{
 	flex:none;
 	font-style:normal;
-	font-weight:900;
+	font-weight:var(--fw-strong);
 	color:var(--wax);
 	font-variant-numeric:tabular-nums
 }
@@ -8818,7 +8890,7 @@ button.d{
 }
 .pltoday{
 	margin:0 0 var(--space-2);
-	font-weight:700;
+	font-weight:var(--fw-strong);
 	overflow-wrap:anywhere
 }
 #exPlan .fl,.plwk i i{
@@ -8902,7 +8974,7 @@ button.d{
 	grid-template-columns:auto minmax(0,1fr);
 	align-items:center;
 	gap:var(--space-2);
-	font-weight:700;
+	font-weight:var(--fw-strong);
 	overflow-wrap:anywhere;
 	line-height:var(--lh-tight)
 }
@@ -8922,13 +8994,13 @@ button.d{
 .plrows output{
 	text-align:center;
 	white-space:nowrap;
-	font-weight:900;
+	font-weight:var(--fw-strong);
 	font-size:var(--fs-2);
 	font-variant-numeric:tabular-nums
 }
 .plrows output.no{
 	color:var(--soft);
-	font-weight:500
+	font-weight:var(--fw-text)
 }
 .plnew{
 	display:grid;
@@ -8964,7 +9036,7 @@ button.d{
 }
 .plsum b{
 	font-size:var(--fs-5);
-	font-weight:900;
+	font-weight:var(--fw-title);
 	color:var(--wax)
 }
 :is(#planD,#scoreD) .msg.err{
@@ -9037,7 +9109,7 @@ button.d{
 }
 .exday .kn{
 	font-size:var(--fs-4);
-	font-weight:900;
+	font-weight:var(--fw-title);
 	overflow-wrap:anywhere
 }
 .exday .kd{
@@ -9046,7 +9118,7 @@ button.d{
 }
 .exday .kh{
 	font-size:var(--fs-4);
-	font-weight:900;
+	font-weight:var(--fw-title);
 	font-variant-numeric:tabular-nums
 }
 .exday .kh b{
@@ -9069,7 +9141,7 @@ button.d{
 }
 .exday .xanext{
 	margin-top:var(--space-4);
-	font-weight:700
+	font-weight:var(--fw-strong)
 }
 .exday .note{
 	margin-top:var(--space-2)
@@ -9084,7 +9156,7 @@ button.d{
 }
 .scup{
 	margin:var(--space-1) 0 var(--space-2);
-	font-weight:700
+	font-weight:var(--fw-strong)
 }
 .sclines li{
 	display:grid;
@@ -9095,18 +9167,18 @@ button.d{
 	border-bottom:1px solid var(--line)
 }
 .sclines .nm{
-	font-weight:700;
+	font-weight:var(--fw-strong);
 	overflow-wrap:anywhere
 }
 .sclines .v{
 	text-align:end;
-	font-weight:900;
+	font-weight:var(--fw-strong);
 	font-variant-numeric:tabular-nums
 }
 .sclines .v small{
 	display:block;
 	font-size:var(--fs-1);
-	font-weight:500;
+	font-weight:var(--fw-text);
 	color:var(--soft)
 }
 .scl{
@@ -9175,7 +9247,7 @@ button.d{
 }
 .scrows .nm{
 	font-size:var(--fs-3);
-	font-weight:700;
+	font-weight:var(--fw-strong);
 	line-height:var(--lh-tight);
 	overflow-wrap:anywhere
 }
@@ -9198,7 +9270,7 @@ button.d{
 	height:15px;
 	stroke-width:8
 }
-.stat .k#s-best{
+.stat .v+.k{
 	margin-top:var(--space-1);
 	font-size:var(--fs-1)
 }
@@ -9214,6 +9286,7 @@ button.d{
 	margin:0
 }
 #plHere h4{
+	font-weight:var(--fw-strong);
 	font-size:var(--fs-3)
 }
 #plHere .acts{
@@ -9259,7 +9332,7 @@ button.d{
 	border-radius:var(--r-pill);
 	background:var(--card);
 	color:var(--ink);
-	font-weight:900
+	font-weight:var(--fw-strong)
 }
 .stage .hudL #phase::before{
 	content:"";
@@ -9283,13 +9356,13 @@ button.d{
 	color:var(--pick-ink);
 	border-color:var(--pick-edge);
 	box-shadow:0 3px 0 var(--ledge);
-	font-weight:900
+	font-weight:var(--fw-strong)
 }
 /* narrow phones: the longest name (クローゼット) in bold letters keeps clear of its rim */
 @media (max-width:399.98px){
 	.shop-rail button{
 		padding-inline:0;
-		letter-spacing:-.09em
+		letter-spacing:var(--ls-num)
 	}
 }
 /* その他: the links to the pages, quiet, under the tiles */
@@ -9324,7 +9397,7 @@ button.d{
 	height:36px
 }
 .howto dt{
-	font-weight:900
+	font-weight:var(--fw-strong)
 }
 .howto dd{
 	margin:0;
@@ -9355,7 +9428,7 @@ button.d{
 	margin:0;
 	max-width:34ch;
 	font-size:var(--fs-3);
-	font-weight:700;
+	font-weight:var(--fw-strong);
 	color:var(--fv-soft);
 	text-wrap:balance
 }
@@ -9379,8 +9452,11 @@ button.d{
 }
 .fv-clock{
 	font-size:var(--fs-clock);
-	font-weight:900;
-	line-height:1.1;
+	font-weight:var(--fw-clock);
+	line-height:var(--lh-one);
+	margin-block:var(--space-1);
+	letter-spacing:var(--ls-num);
+	white-space:nowrap;
 	font-variant-numeric:tabular-nums
 }
 .fview .fv-sub{
@@ -9406,7 +9482,7 @@ button.d{
 }
 .fview .fv-who,.fview .fv-tip{
 	font-size:var(--fs-2);
-	font-weight:500
+	font-weight:var(--fw-text)
 }
 .fview .fv-tip{
 	opacity:0;
@@ -9458,7 +9534,8 @@ body.fv .stage .sessbar #b-sess{
 }
 body.fv .stage .sessbar{
 	flex-wrap:wrap;
-	justify-content:center
+	justify-content:center;
+	margin-bottom:var(--space-2)
 }
 /* everything but the block goes 4 s after the last touch */
 .stage>:not(canvas,.fview,.loading,.travel),.over>*{
@@ -9548,6 +9625,14 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 	.fview .fv-clock{
 		font-size:var(--fs-clock-s)
 	}
+	.fview .fv-clock.hr{
+		font-size:var(--fs-clock-h)
+	}
+}
+@media (max-width:1023.98px){
+	.menu .go[data-k=run] b.hr{
+		font-size:var(--fs-1)
+	}
 }
 /* a phone held sideways: the block stands on the left, the picture on the right */
 @media (max-height:499.98px) and (orientation:landscape){
@@ -9581,7 +9666,8 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 		--bar-b:72px;
 		--bar-go:84px;
 		--ball:76px;
-		--fs-bar:14px;
+		--fs-bar:var(--fs-2);
+		--fs-title:1.625rem;
 		--bar-gap:112px;
 	}
 	.menu{
@@ -9629,7 +9715,7 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 	}
 	.stage .hudL.run .clock,.stage .hudL.run.min .clock{
 		font-size:var(--fs-clock)!important;
-		line-height:1.1
+		line-height:var(--lh-num)
 	}
 	.stage .hudL.min .fold{
 		display:none
@@ -9765,7 +9851,7 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 .sn{
 	margin:var(--space-3) 0 0;
 	font-size:var(--fs-6);
-	font-weight:900
+	font-weight:var(--fw-title)
 }
 .ss{
 	margin:0;
@@ -9843,7 +9929,7 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 	border-radius:50%;
 	background:var(--card2);
 	font-size:var(--fs-5);
-	font-weight:900;
+	font-weight:var(--fw-title);
 	font-variant-numeric:tabular-nums
 }
 .way .stn>:is(img,svg){
@@ -9887,17 +9973,17 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 .way .tx b{
 	display:block;
 	overflow-wrap:anywhere;
-	line-height:1.4
+	line-height:var(--lh-tight)
 }
 .way .tx small{
 	display:block;
 	font-size:var(--fs-2);
-	line-height:1.5;
+	line-height:var(--lh-small);
 	color:var(--soft)
 }
 .way .next .left{
 	font-size:var(--fs-4);
-	font-weight:900;
+	font-weight:var(--fw-title);
 	color:var(--ink)
 }
 .way .tx .ubar{
@@ -9914,7 +10000,7 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 	border-radius:var(--r-pill);
 	background:var(--card);
 	font-size:var(--fs-3);
-	font-weight:700
+	font-weight:var(--fw-strong)
 }
 .way .story-row .row{
 	grid-template-columns:104px minmax(0,1fr) auto
@@ -9927,7 +10013,7 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 	border-radius:var(--r-pill);
 	background:var(--card);
 	font-size:var(--fs-1);
-	font-weight:700;
+	font-weight:var(--fw-strong);
 	vertical-align:1px
 }
 .way .newtag::before{
@@ -9944,7 +10030,7 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 	color:var(--card);
 	border-color:var(--ink);
 	font-size:var(--fs-1);
-	line-height:1.2;
+	line-height:var(--lh-num);
 	text-align:center
 }
 .way .side{
@@ -9966,7 +10052,7 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 	color:inherit;
 	font:inherit;
 	font-size:var(--fs-2);
-	line-height:1.5;
+	line-height:var(--lh-small);
 	text-align:start
 }
 .way .side button{
@@ -9984,7 +10070,7 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 }
 .way .side .go{
 	flex:none;
-	font-weight:700;
+	font-weight:var(--fw-strong);
 	text-decoration:underline
 }
 /* the reader: the whole screen, the picture on top, a tap goes on */
@@ -10022,7 +10108,7 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 #bookNo{
 	margin:0;
 	font-size:var(--fs-3);
-	font-weight:700
+	font-weight:var(--fw-strong)
 }
 #bookNo:focus{
 	outline:none
@@ -10037,7 +10123,7 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 	background:var(--card);
 	color:var(--ink);
 	font:inherit;
-	font-weight:900;
+	font-weight:var(--fw-strong);
 	cursor:pointer
 }
 #bookArt{
@@ -10070,7 +10156,7 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 	overflow-y:auto;
 	margin:0;
 	font-size:var(--fs-4);
-	line-height:1.9;
+	line-height:var(--lh-story);
 	word-break:auto-phrase;
 	text-wrap:pretty
 }
@@ -10170,7 +10256,7 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 	}
 	#bookTxt{
 		font-size:var(--fs-3);
-		line-height:1.7
+		line-height:var(--lh-body)
 	}
 	.bkfoot .btn{
 		min-width:0
@@ -10267,7 +10353,7 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 	display:block;
 	margin-top:2px;
 	font-size:var(--fs-2);
-	font-weight:500
+	font-weight:var(--fw-text)
 }
 @media (max-height:700px){
 	.stage .reward .rglow.sp{
@@ -10366,7 +10452,7 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
  <form id="planF" novalidate>
   <p class="f" id="plKindL" data-i="wpKind">なにのための勉強ですか？</p><div class="chips" id="plKinds" role="group" aria-labelledby="plKindL"></div><p class="note" data-i="wpKindN">選ぶと、科目と時間のめやすが入ります。あとから直せます。</p>
   <label class="f" for="plName" data-i="edName">学校・試験の名前（なくても大丈夫）</label><input type="text" id="plName" maxlength="24" autocomplete="off">
-  <div class="pair"><div><label class="f" for="plDate" data-i="edDate">試験の日（1日目）</label><input type="date" id="plDate"></div><div><label class="f" for="plDays" data-i="exDays">試験の日数</label><select id="plDays"></select></div></div>
+  <div class="pair"><div><label class="f" for="plDate" data-i="edDate">試験日（1日目）</label><input type="date" id="plDate"></div><div><label class="f" for="plDays" data-i="exDays">試験の日数</label><select id="plDays"></select></div></div>
   <h3 id="plHoursL" data-i="wpHours">1週間に勉強する時間</h3><ul class="plrows" id="plRows" aria-labelledby="plHoursL"></ul>
   <div class="plnew"><input type="text" id="plSj" maxlength="16" autocomplete="off" placeholder="科目の名前" aria-label="足す科目の名前"><button type="button" class="btn" id="plAdd" data-i="ownAdd">科目を足す</button></div>
   <div class="row"><label for="plGoal" data-i="wpGoal">1日ぶんを「今日の目標」にする</label><input type="checkbox" class="sw" id="plGoal"></div>
@@ -10501,7 +10587,7 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
  <div class="stats">
   <div class="card stat"><p class="k" data-i="today">今日</p><p class="v" id="s-today"></p><p class="k" id="s-yest"></p></div>
   <div class="card stat"><p class="k" data-i="dyWeek">今週</p><p class="v" id="s-week"></p><p class="k" id="s-best"></p></div>
-  <div class="card stat"><p class="k" data-i="total">これまでの合計</p><p class="v" id="s-total"></p><p class="k" id="s-days"></p></div>
+  <div class="card stat"><p class="k" data-i="total">合計</p><p class="v" id="s-total"></p><p class="k" id="s-days"></p></div>
  </div>
  <div class="lgday1"><button type="button" class="dayrow" data-day hidden></button><button type="button" class="btn" id="b-recT" data-i="recAdd">記録を足す</button></div>
  <div class="card todoBox"></div>
@@ -10532,7 +10618,7 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
     <h2 data-i="cdTitle">試験の日</h2>
     <ul class="items exl" id="exams"></ul>
     <label class="f" for="exName" data-i="exName">学校・試験の名前</label><input type="text" id="exName" maxlength="24" autocomplete="off">
-    <div class="pair"><div><label class="f" for="exDate" data-i="exDate">試験の日（1日目）</label><input type="date" id="exDate"></div><div><label class="f" for="exN" data-i="exDays">試験の日数</label><select id="exN"></select></div></div>
+    <div class="pair"><div><label class="f" for="exDate" data-i="exDate">試験日（1日目）</label><input type="date" id="exDate"></div><div><label class="f" for="exN" data-i="exDays">試験の日数</label><select id="exN"></select></div></div>
     <button class="btn" id="b-addEx" data-i="addEx">追加する</button>
     <p class="msg" id="exmsg" aria-live="polite"></p>
     <p class="note" data-i="cdNote">これからの試験は5つまで。いちばん近い試験までの日数が、町の左上に出ます。</p>
@@ -10715,7 +10801,7 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
   <div class="nps" id="fbNps" role="group"></div>
   <div class="npsl"><span>0</span><span>10</span></div>
   <label class="f" for="fbBody" data-i="fbQ3">よかったところ・困ったところ・ほしい機能（自由に）</label>
-  <textarea id="fbBody" maxlength="1000" style="font-family:inherit;font-size:16px"></textarea>
+  <textarea id="fbBody" maxlength="1000" style="font-family:inherit;font-size:var(--fs-3)"></textarea>
   <p class="note" data-i="fbNoName">名前・学校・連絡先は書かないでください。ニックネームはつけずに運営に送ります。</p>
   <p class="msg" id="fbMsg" aria-live="polite"></p>
   <div class="acts"><button type="button" class="btn main" id="fbSend" data-i="fbSend">送る</button><button type="button" class="btn" id="fbClose" data-i="fbClose">閉じる</button></div>
@@ -10917,7 +11003,7 @@ const I18N = {
 		demoNote:
 			"ほかの人と人数は、つながると出ます。「見本」と書いてあるうすい色の人は、部屋がさみしく見えないように置いています。",
 		today: "今日",
-		total: "これまでの合計",
+		total: "合計",
 		week: "今週の勉強",
 		bySubj: "今週の科目",
 		profH: "プロフィール",
@@ -11037,7 +11123,7 @@ const I18N = {
 		logLine: "{seat}・一時停止 {p}回（{pm}分）・よそ見 {l}回",
 		cdTitle: "試験の日",
 		exName: "学校・試験の名前",
-		exDate: "試験の日（1日目）",
+		exDate: "試験日（1日目）",
 		addEx: "追加する",
 		cdNote: "これからの試験は5つまで。いちばん近い試験までの日数が、町の左上に出ます。",
 		exMax: "これからの試験は5つまでです。",
@@ -12337,10 +12423,10 @@ const FILES = {
 	"js/plan.js": "d12f09",
 	"js/qr.js": "699684",
 	"js/quests.js": "9c95e0",
-	"js/story.js": "4c06f4",
+	"js/story.js": "888c0c",
 	"js/tomoru.js": "357e96",
 	"js/toon.js": "8d973f",
-	"js/week.js": "0b69fc",
+	"js/week.js": "56c109",
 	"assets/bld/library.glb": "a4bc31",
 	"assets/buildings.glb": "473375",
 	"assets/chars.glb": "b99fb7",
@@ -15349,7 +15435,7 @@ async function pip() {
 		pipWin = await documentPictureInPicture.requestWindow({width: 260, height: 130});
 		pipWin.document.documentElement.lang = "ja";
 		pipWin.document.title = "Focusfamily";
-		pipWin.document.head.innerHTML = `<style>body{margin:0;height:100vh;display:grid;place-content:center;text-align:center;background:#fffaf0;color:#4a3020;font-family:"Zen Maru Gothic",sans-serif}b{font-size:46px;line-height:1.1;font-variant-numeric:tabular-nums}p{margin:0;font-size:14px;font-weight:700}</style>`;
+		pipWin.document.head.innerHTML = `<style>${[700, 800].map(w => `@font-face{font-family:"FF Maru";font-weight:${w};src:url(${new URL(`assets/fonts/ff-maru-${w}-a.woff2`, location.href)})}`).join("")}body{margin:0;height:100vh;display:grid;place-content:center;text-align:center;background:#fffaf0;color:#4a3020;font-family:"FF Maru",sans-serif}b{font-size:46px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}p{margin:0;font-size:14px;font-weight:700}</style>`;
 		pipWin.document.body.innerHTML = `<p></p><b></b>`;
 		/* the page behind it may be hidden, where browsers let timers run only once a minute: the little window is on screen, so its own clock runs on time.
 		   It shows the time by the wall clock and ends a session or a break itself */
@@ -15870,6 +15956,8 @@ const Calm = {
 		}
 		put("sleepPh", label);
 		put("sleepClock", clock);
+		/* 1:24:59 is wider than 24:59 and takes a smaller size on a phone */
+		for (const id of ["fvClock", "sleepClock"]) $(id).classList.toggle("hr", clock.length > 5);
 		if (!$("sleep").hidden) Dim.draw();
 		if (on !== this.on) {
 			this.on = on;
@@ -17780,7 +17868,7 @@ Object.assign(I18N.ja, {
 	whoDayTown: "今日は{d}人以上",
 	whoDayFull: "今日ここで{d}人が勉強しました",
 	whoDayTownFull: "今日は、町で{d}人以上が勉強しました",
-	whoOff: "人数はわかりません",
+	whoOff: "人数は不明",
 	whoOffFull: "人数は、つながると出ます"
 });
 /* Japanese has no spaces to break at: each part stays whole and the line breaks between the parts */
@@ -17822,7 +17910,7 @@ function openCard(k) {
 	if (!isOpen(id)) {
 		const nu = nextUnlock(),
 			pct = nu && nu.id === id ? nu.pct : Math.min(100, (doneMin() / UNLOCK[id]) * 100);
-		c.innerHTML = `<button type="button" class="x" aria-label="閉じる">✕</button>${photo(id, true)}<h3>${ic("lock", "lk")}${esc(t(MAPS[id].name))}</h3><p>${esc(t(MAPS[id].name + "Sub"))}</p>${whoLine(who(id))}<p style="margin-top:10px;color:var(--ink);font-weight:700">${esc(t("unlockLeft", {left: leftFor(id)}))}</p><div class="ubar"><i style="width:${pct.toFixed(0)}%"></i></div><p class="unlock-or">${esc(t("unlockInvite", {n: INVITE_OPEN, h: invitedN()}))}</p><button type="button" class="btn go" disabled>${ic("lock", "lk")}${esc(t("lockedBtn"))}</button>`;
+		c.innerHTML = `<button type="button" class="x" aria-label="閉じる">✕</button>${photo(id, true)}<h3>${ic("lock", "lk")}${esc(t(MAPS[id].name))}</h3><p>${esc(t(MAPS[id].name + "Sub"))}</p>${whoLine(who(id))}<p style="margin-top:10px;color:var(--ink);font-weight:var(--fw-strong)">${esc(t("unlockLeft", {left: leftFor(id)}))}</p><div class="ubar"><i style="width:${pct.toFixed(0)}%"></i></div><p class="unlock-or">${esc(t("unlockInvite", {n: INVITE_OPEN, h: invitedN()}))}</p><button type="button" class="btn go" disabled>${ic("lock", "lk")}${esc(t("lockedBtn"))}</button>`;
 		c.querySelector(".x").onclick = closeCard;
 		return;
 	}
@@ -22092,6 +22180,7 @@ const Bar = {
 						: ""
 		);
 		put($("goT"), run ? this.clock : t({paused: "nvResume", break: "nvNext", idle: "nvGo"}[k]));
+		$("goT").classList.toggle("hr", run && this.clock.length > 5);
 		/* the ring around the time: how much of the session is done; without an end it is full */
 		if (run)
 			b.style.setProperty("--p", (hasEnd() || S.phase === "exam" ? Math.round(Bar.done() * 100) : 100) + "%");
@@ -23179,11 +23268,12 @@ Object.assign(I18N.ja, {
 	dyRun: "いま{n}週続けて達成しています。",
 	dyWeeks: "これまでに{n}週達成しました。",
 	dyBestW: "最高 {n}週続けて",
-	dyBestD: "最高 週に{n}日",
+	dyBestD: "最高 {n}日",
 	dyGot: "目標達成",
 	calGot: "・目標達成 {n}日",
 	lgYest: "きのう {n}",
 	lgDays: "勉強した日 {n}日",
+	lgDaysS: "勉強 {n}日",
 	lgWeekWas: "先週の{d}曜まで {n}",
 	lgMonthWas: "{m}月は {n}",
 	lgMonthTo: "{m}月{d}日まで {n}",
@@ -23388,7 +23478,7 @@ Object.assign(I18N.ja, {
 	rwExam: "受験日と科目を入れる",
 	clStart: "タイマーを開く",
 	edName: "学校・試験の名前（なくても大丈夫）",
-	edDate: "試験の日（1日目）",
+	edDate: "試験日（1日目）",
 	edNeedDate: "試験の日を入れてください。決まっていなければ、だいたいの日で大丈夫です。",
 	edPast: "その日はもう過ぎています。これからの日を入れてください。"
 });
@@ -32873,7 +32963,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		tx.anisotropy = 4;
 		g.scale(0.75, 0.75);
 		const words = (s, x, y, px, col, w) => {
-			g.font = `700 ${px}px "Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif`;
+			g.font = `700 ${px}px "FF Maru","Hiragino Maru Gothic ProN",sans-serif`;
 			g.textAlign = "center";
 			g.textBaseline = "middle";
 			g.fillStyle = col;
@@ -32981,7 +33071,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 					mg.roundRect(3, 3, 138, 66, 33);
 					mg.fill();
 					mg.stroke();
-					mg.font = '700 43px "Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif';
+					mg.font = '700 43px "FF Maru","Hiragino Maru Gothic ProN",sans-serif';
 					mg.textAlign = "center";
 					mg.textBaseline = "middle";
 					mg.fillStyle = "#5a463a";
@@ -33056,7 +33146,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		const news = first => {
 			paint();
 			if (first)
-				document.fonts?.load?.('700 50px "Zen Maru Gothic"', "いま人あと時間分いています見本0123456789").then(
+				document.fonts?.load?.('700 50px "FF Maru"', "いまあと0").then(
 					() => {
 						if (dead) return;
 						letters.forEach(f => f());
@@ -34043,7 +34133,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 				g.shadowColor = "#ff6ab0";
 				g.shadowBlur = 14;
 				g.fillStyle = "#ffe4f2";
-				g.font = "italic bold 56px Georgia, serif";
+				g.font = '800 56px "FF Maru",sans-serif';
 				g.textAlign = "center";
 				g.fillText("ブルーム", 128, 58);
 				const tx = new THREE.CanvasTexture(c);
@@ -34220,7 +34310,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 				g.fillStyle = "#141a30";
 				g.fillRect(0, 0, 128, 32);
 				g.fillStyle = "#9fd0ff";
-				g.font = "bold 20px sans-serif";
+				g.font = '700 20px "FF Maru",sans-serif';
 				g.textAlign = "center";
 				g.fillText("24時間 自習室", 64, 23);
 				const tx = new THREE.CanvasTexture(c);
@@ -34655,7 +34745,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 				g.shadowBlur = 22;
 				g.strokeStyle = "#ffa884";
 				g.lineWidth = 7;
-				g.font = "italic bold 92px Georgia, serif";
+				g.font = '800 92px "FF Maru",sans-serif';
 				g.textAlign = "center";
 				g.strokeText("ブルーム", w / 2, 112);
 				g.fillStyle = "#fff0e4";
@@ -34908,9 +34998,9 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 				g.lineWidth = 10;
 				g.strokeRect(0, 0, w, h);
 				g.fillStyle = "#f4f1e6";
-				g.font = "bold 30px sans-serif";
+				g.font = '700 30px "FF Maru",sans-serif';
 				g.fillText("メニュー", 62, 40);
-				g.font = "20px sans-serif";
+				g.font = '500 20px "FF Maru",sans-serif';
 				["コーヒー 380", "カフェラテ 450", "ココア 420", "ケーキ 500"].forEach((x, i) =>
 					g.fillText(x, 30, 80 + i * 28)
 				);
@@ -35618,7 +35708,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 				g.fillRect(0, 0, w, 18);
 				g.fillRect(0, h - 18, w, 18);
 				g.fillStyle = "#1a1410";
-				g.font = "bold 72px serif";
+				g.font = '700 72px "FF Maru",sans-serif';
 				g.textAlign = "center";
 				g.fillText("一", 64, 130);
 				g.fillText("歩", 64, 230);
@@ -36018,7 +36108,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			for (const dz of [-1.49, 1.49]) box(0.08, 1.39, 0.07, walnut, x + s * 0.03, 1.8, z + dz, g0);
 		};
 		const say = (key, px) => (g, w) => {
-				g.font = `700 ${px}px "Zen Maru Gothic",sans-serif`;
+				g.font = `700 ${px}px "FF Maru",sans-serif`;
 				g.fillText(t(key), 0, 4, w - 16);
 			},
 			lines = n => (g, w, h) => {
@@ -36432,13 +36522,13 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 						g.fillRect(Math.random() * w, Math.random() * h, 120, 6);
 					}
 					g.fillStyle = "rgba(244,241,230,.92)";
-					g.font = "bold 58px sans-serif";
+					g.font = '700 58px "FF Maru",sans-serif';
 					g.textAlign = "center";
 					g.fillText(t("board1"), w * 0.44, h * 0.47);
-					g.font = "34px sans-serif";
+					g.font = '500 34px "FF Maru",sans-serif';
 					g.fillText(t("board2"), w * 0.44, h * 0.74);
 					g.textAlign = "right";
-					g.font = "30px sans-serif";
+					g.font = '500 30px "FF Maru",sans-serif';
 					g.fillText(t("boardDate", {m: d.getMonth() + 1, d: d.getDate()}), w - 28, 52);
 					g.fillText(t("boardDuty"), w - 28, 96);
 					g.strokeStyle = "rgba(255,214,120,.9)";
@@ -36639,10 +36729,10 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			g.lineWidth = 8;
 			g.strokeRect(6, 6, 500, 148);
 			g.fillStyle = "#3a2a20";
-			g.font = "bold 30px serif";
+			g.font = '700 30px "FF Maru",sans-serif';
 			g.textAlign = "center";
 			g.fillText(t("mottoT"), 256, 52);
-			g.font = "bold 44px serif";
+			g.font = '700 44px "FF Maru",sans-serif';
 			g.fillText(t("motto"), 256, 116);
 			const tx = new THREE.CanvasTexture(c);
 			tx.colorSpace = THREE.SRGBColorSpace;
@@ -36801,7 +36891,7 @@ function renderLog() {
 			: total >= 60
 				? u((total / 60).toFixed(1), "unitH")
 				: u(total, "unitMin");
-	$("s-days").textContent = wk.total ? t("lgDays", {n: wk.total}) : "";
+	$("s-days").textContent = wk.total ? t("lgDaysS", {n: wk.total}) : "";
 	/* this week, Monday to Sunday */
 	const W = LOG.week(T, today, DAY.monday(today)),
 		mx = Math.max(30, ...W.days.map(d => d.min));
@@ -37256,7 +37346,10 @@ const exSpan = e => {
 			weekday: "short"
 		}),
 		to = PLAN.lastDay(e);
-	return df.format(new Date(e.date + "T00:00:00")) + (to > e.date ? "〜" + dayName(to) : "");
+	/* a line may break before 〜, never before the day of the week */
+	return (df.format(new Date(e.date + "T00:00:00")) + (to > e.date ? "\u200b〜" + dayName(to) : ""))
+		.replace(/\((.)\)/, "（$1）")
+		.replace(/日（/g, "日\u2060（");
 };
 const dayOpts = n =>
 	[...Array(PLAN.LONGEST)]
@@ -38074,7 +38167,7 @@ function renderPrefs() {
 	$("subjList").innerHTML = P.subjects
 		.map(
 			s =>
-				`<li><i style="width:10px;height:10px;border-radius:50%;flex:none;background:${catCol(s.cat)}"></i><span class="nm">${esc(s.name)} <span style="color:var(--soft);font-size:13px">${esc(t(CATS[s.cat]?.[0] || "catOther"))}</span></span><button type="button" data-rm="${esc(s.id)}">${esc(t("del"))}</button></li>`
+				`<li><i style="width:10px;height:10px;border-radius:50%;flex:none;background:${catCol(s.cat)}"></i><span class="nm">${esc(s.name)} <span style="color:var(--soft);font-size:var(--fs-2)">${esc(t(CATS[s.cat]?.[0] || "catOther"))}</span></span><button type="button" data-rm="${esc(s.id)}">${esc(t("del"))}</button></li>`
 		)
 		.join("");
 	$("tpls").innerHTML = Object.keys(TPL)

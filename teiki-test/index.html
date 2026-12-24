@@ -10,37 +10,37 @@
 <meta property="og:type" content="article"><meta property="og:site_name" content="Focusfamily"><meta property="og:locale" content="ja_JP"><meta property="og:title" content="定期テストの勉強タイマー｜学校の時間割で練習"><meta property="og:description" content="中間テスト・期末テストの時間割を自分で入れて、科目と休憩を本番のように進める無料の勉強タイマー。テスト前の毎日の勉強にも使えます。登録なし。"><meta property="og:url" content="https://ouchanx.github.io/focusfamily/teiki-test/"><meta property="og:image" content="https://ouchanx.github.io/focusfamily/assets/og.jpg"><meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://ouchanx.github.io/focusfamily/teiki-test/">
 <link rel="icon" type="image/png" sizes="48x48" href="../assets/icon-48.png"><link rel="apple-touch-icon" href="../assets/icon-180.png"><meta name="theme-color" content="#e6f0ff">
-<link rel="stylesheet" href="../assets/fonts/zen-maru.css">
+<link rel="stylesheet" href="../assets/fonts/ff-maru.css">
 <style>
-@font-face{font-family:"Zen Maru Gothic";font-weight:500;font-display:swap;src:url(../assets/fonts/zen-maru-500-a.woff2) format("woff2");unicode-range:U+0-FFFF}
-@font-face{font-family:"Zen Maru Gothic";font-weight:700;font-display:swap;src:url(../assets/fonts/zen-maru-700-a.woff2) format("woff2");unicode-range:U+0-FFFF}
-@font-face{font-family:"Zen Maru Gothic";font-weight:900;font-display:swap;src:url(../assets/fonts/zen-maru-900-a.woff2) format("woff2");unicode-range:U+0-FFFF}
-:root{--bg:#e6f0ff;--ink:#26305f;--fs-4:17px;--wax:#1a66cf;--lamp-deep:#1559bd;--r-s:8px;--space-3:12px;--space-2:8px;--hit:44px;--space-4:16px;--edge:#cfdcf5;--r-m:16px;--card:#fff;--ledge:#b9caee;--fs-3:15px;--r-l:24px;--sh-1:0 3px 0 var(--ledge),0 6px 14px rgba(var(--shade),.14);--shade:38,48,95}
+@font-face{font-family:"FF Maru";font-weight:500;font-display:swap;src:url(../assets/fonts/ff-maru-500-a.woff2) format("woff2");unicode-range:U+0-FFFF}
+@font-face{font-family:"FF Maru";font-weight:700;font-display:swap;src:url(../assets/fonts/ff-maru-700-a.woff2) format("woff2");unicode-range:U+0-FFFF}
+@font-face{font-family:"FF Maru";font-weight:800;font-display:swap;src:url(../assets/fonts/ff-maru-800-a.woff2) format("woff2");unicode-range:U+0-FFFF}
+:root{--bg:#e6f0ff;--ink:#26305f;--fw-text:500;--fs-3:1rem;--ls-text:.02em;--wax:#1a66cf;--lamp-deep:#1559bd;--r-s:8px;--space-3:12px;--space-2:8px;--hit:44px;--fw-title:800;--space-4:16px;--edge:#cfdcf5;--r-m:16px;--card:#fff;--ledge:#b9caee;--fw-strong:700;--r-l:24px;--sh-1:0 3px 0 var(--ledge),0 6px 14px rgba(var(--shade),.14);--shade:38,48,95}
 *{
-	box-sizing:border-box;--space-5:24px;--space-6:32px;--fs-6:26px;--line:#d8e3f7;--fs-5:20px;--space-1:4px;--lamp:#1c6fe0;--lamp-ledge:#114fae;--on-lamp:#fff;--fs-2:13px;--soft:#545f8d;--space-7:48px;--fs-7:34px}
+	box-sizing:border-box;--space-5:24px;--space-6:32px;--fs-6:1.625rem;--line:#d8e3f7;--fs-5:1.25rem;--space-1:4px;--fs-4:1.125rem;--lamp:#1c6fe0;--lamp-ledge:#114fae;--on-lamp:#fff;--fs-2:.875rem;--soft:#545f8d;--space-7:48px;--fs-7:2.25rem}
 *{box-sizing:border-box}
 html{color-scheme:light;-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:500 var(--fs-4)/1.8 "Zen Maru Gothic","Hiragino Maru Gothic ProN","Yu Gothic UI","Noto Sans JP",sans-serif;overflow-wrap:anywhere}
+body{margin:0;background:var(--bg);color:var(--ink);font:var(--fw-text) var(--fs-3)/1.8 "FF Maru","Hiragino Maru Gothic ProN","Yu Gothic UI","Noto Sans JP",sans-serif;overflow-wrap:anywhere;letter-spacing:var(--ls-text);line-break:strict}
 a{color:var(--wax);text-underline-offset:3px}
 :focus-visible{outline:3px solid var(--lamp-deep);outline-offset:2px;border-radius:var(--r-s)}
 .top,main,footer{width:min(100% - 2*var(--space-3),44rem);margin-inline:auto}
 .top{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);padding:var(--space-3) 0}
-.name{display:flex;align-items:center;gap:var(--space-2);min-height:var(--hit);font-weight:900;color:var(--ink);text-decoration:none}
+.name{display:flex;align-items:center;gap:var(--space-2);min-height:var(--hit);font-weight:var(--fw-title);color:var(--ink);text-decoration:none}
 .name img{border-radius:var(--r-s)}
-.btn{display:inline-flex;align-items:center;min-height:var(--hit);padding:0 var(--space-4);border:2px solid var(--edge);border-radius:var(--r-m);background:var(--card);box-shadow:0 3px 0 var(--ledge);color:var(--ink);font-size:var(--fs-3);font-weight:700;text-decoration:none}
+.btn{display:inline-flex;align-items:center;min-height:var(--hit);padding:0 var(--space-4);border:2px solid var(--edge);border-radius:var(--r-m);background:var(--card);box-shadow:0 3px 0 var(--ledge);color:var(--ink);font-size:var(--fs-3);font-weight:var(--fw-strong);text-decoration:none}
 .btn:active{transform:translateY(3px);box-shadow:none}
 main{background:var(--card);border:2px solid var(--edge);border-radius:var(--r-l);box-shadow:var(--sh-1);padding:var(--space-5) var(--space-4) var(--space-6)}
 h1,h2,h3{line-height:1.35;text-wrap:balance;word-break:auto-phrase}
-h1{margin:0;font-size:var(--fs-6);font-weight:900}
-h2{margin:var(--space-6) 0 var(--space-2);padding-top:var(--space-5);border-top:2px solid var(--line);font-size:var(--fs-5);font-weight:900}
-h3{margin:var(--space-5) 0 var(--space-1);font-size:var(--fs-4);font-weight:700}
+h1{margin:0;font-size:var(--fs-6);font-weight:var(--fw-title)}
+h2{margin:var(--space-6) 0 var(--space-2);padding-top:var(--space-5);border-top:2px solid var(--line);font-size:var(--fs-5);font-weight:var(--fw-title)}
+h3{margin:var(--space-5) 0 var(--space-1);font-size:var(--fs-4);font-weight:var(--fw-strong)}
 p{margin:var(--space-2) 0;text-wrap:pretty}
 ul,ol{margin:var(--space-2) 0;padding-left:1.3em}
 ol{padding-left:1.6em}
 li{margin:var(--space-1) 0}
 li::marker{color:var(--lamp-deep)}
 .lead{margin-bottom:var(--space-4)}
-.open{font-weight:700}
+.open{font-weight:var(--fw-strong)}
 .calls{display:flex;flex-wrap:wrap;gap:var(--space-3)}
 .main{background:var(--lamp);border-color:var(--lamp-ledge);box-shadow:0 3px 0 var(--lamp-ledge);color:var(--on-lamp)}
 figure{margin:var(--space-5) 0}
@@ -48,8 +48,8 @@ figure img{display:block;width:100%;height:auto;border-radius:var(--r-m)}
 figure .tall{width:min(100%,22rem)}
 figcaption{margin-top:var(--space-2);font-size:var(--fs-2);color:var(--soft)}
 table{width:100%;margin:var(--space-4) 0;border-collapse:collapse;font-size:var(--fs-3);font-variant-numeric:tabular-nums}
-caption{padding-bottom:var(--space-2);text-align:left;font-size:var(--fs-4);font-weight:700}
-th,td{padding:var(--space-2) var(--space-2) var(--space-2) 0;border-bottom:1px solid var(--line);text-align:left;font-weight:500}
+caption{padding-bottom:var(--space-2);text-align:left;font-size:var(--fs-4);font-weight:var(--fw-strong)}
+th,td{padding:var(--space-2) var(--space-2) var(--space-2) 0;border-bottom:1px solid var(--line);text-align:left;font-weight:var(--fw-text)}
 thead th{font-size:var(--fs-2);color:var(--soft)}
 tbody th{word-break:auto-phrase}
 td{white-space:nowrap}
@@ -60,7 +60,7 @@ dd{margin:0}
 footer{padding:var(--space-5) 0 var(--space-7);font-size:var(--fs-3);color:var(--soft)}
 footer nav{display:flex;flex-wrap:wrap;gap:0 var(--space-5)}
 footer nav a{display:inline-flex;align-items:center;min-height:var(--hit)}
-footer nav [aria-current]{color:var(--ink);font-weight:700;text-decoration:none}
+footer nav [aria-current]{color:var(--ink);font-weight:var(--fw-strong);text-decoration:none}
 @media (min-width:640px){main{padding:var(--space-6) var(--space-7) var(--space-7)}h1{font-size:var(--fs-7)}}
 @media print{body{background:none}.top .btn,footer nav{display:none}main{border:0;box-shadow:none;padding:0;width:100%}h2,h3{break-after:avoid}}
 </style>

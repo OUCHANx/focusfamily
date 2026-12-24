@@ -32,7 +32,7 @@ if (want("w")) {
 			const f = find(re, skip);
 			ok("w: " + what, !f.length, f.slice(0, 6));
 		},
-		story = k => /^(b\d|ch\d|tm[A-Z]|qSay|motto|sprite|qc\d|it_statue)/.test(k);
+		story = k => /^(grEmpty$|frNone$|b\d|ch\d|tm[A-Z]|qSay|motto|sprite|qc\d|it_statue)/.test(k);
 	ok("w: the dictionary was read", words.length > 700, words.length);
 	none("old names of things", /セッション|サンプル|デモ|プレビュー|ロビー|ワールド|オーケー|OK|紹介|友達|ショップ|街(?!灯)|村|じゅんび中|休けい|テスター/);
 	none("no words of the workshop", /タブ(?!レット)|同期|ローカル|ブラウザ|localStorage|開発者|オンライン/, k => /^(pwaOther|ntf|bLaw)/.test(k)); // the browser itself is meant in these
@@ -231,7 +231,7 @@ await part("c", async () => {
 			i = await v.box("#friends [data-a=copy]");
 		ok(`c: ${w} the panel is a real panel above the bar`, f.h > 200 && s && !meet(f, s) && i.y + i.h < f.y + f.h, {f, s, i});
 		await shot(v, `friends-seat-${w}`);
-		ok(`c: ${w} it says what friends give`, /いっしょに|同時に/.test(await v.text("#friends .frwhy")), await v.text("#friends"));
+		ok(`c: ${w} it says what friends give`, /いっしょに|同時に/.test(await v.text("#friends .fr-inv")), await v.text("#friends"));
 		await v.tap("#friends [data-a=copy]");
 		await wait(300);
 		const sh = await v.p.evaluate(() => window.__shared);
@@ -309,7 +309,7 @@ await part("f", async () => {
 				const inBox = [...document.querySelectorAll("dialog[open]")].pop() || document;
 				for (const e of inBox.querySelectorAll("button:not(.tag),h2,h3,input,.chip,nav a")) {
 					const r = e.getBoundingClientRect();
-					if (!r.width || getComputedStyle(e).visibility === "hidden" || e.closest(".vh,.skins,.shop-cats,.qtabs,.clcats,.tags")) continue;
+					if (!r.width || getComputedStyle(e).visibility === "hidden" || e.closest(".vh,.wd-cats,.wd-strip,.shop-cats,.qtabs,.tags")) continue;
 					if (r.left < -0.5 || r.right > innerWidth + 0.5) o.push((e.id || e.innerText || e.className) + ` ${r.left | 0}..${r.right | 0}`);
 					else if (!["INPUT"].includes(e.tagName) && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflow === "hidden") o.push("cut: " + (e.id || e.innerText));
 				}

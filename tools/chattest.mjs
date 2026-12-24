@@ -25,7 +25,10 @@ const mute=p=>MODE==='11'?p.route('**/rpc/chat_scope',r=>r.abort()):p.route('**/
 /* two calls of an open panel */
 const TURN=13000;
 /* a real press at the middle of the element, after checking that nothing covers it */
-const press=async(p,sel,n=0)=>{try{return await press1(p,sel)}catch(e){if(n<3&&/not attached/.test(e.message)){await W(400);return press(p,sel,n+1)}throw e}};   /* a list may be painted again between finding and pressing */
+const press=async(p,sel,n=0)=>{
+  /* a stamp lies in one of four kinds: its kind is opened first, by a press like that of a student (on a small phone all stamps stand in one row) */
+  const k=/^\[data-stamp=s\d+\]$/.test(sel)&&await p.evaluate(s=>{const b=document.querySelector(s);return b&&b.hidden&&!b.getClientRects().length&&b.dataset.g},sel);if(k)await press1(p,`[data-sg=${k}]`);
+  try{return await press1(p,sel)}catch(e){if(n<3&&/not attached/.test(e.message)){await W(400);return press(p,sel,n+1)}throw e}};   /* a list may be painted again between finding and pressing */
 const press1=async(p,sel)=>{const e=await p.waitForSelector(sel,{state:'visible',timeout:15000});await e.scrollIntoViewIfNeeded();const r=await e.boundingBox(),x=r.x+r.width/2,y=r.y+r.height/2;
   const hit=await e.evaluate((e,[x,y])=>{const h=document.elementFromPoint(x,y);return!!h&&(e===h||e.contains(h))},[x,y]);if(!hit)throw new Error(p.nick+': '+sel+' is covered');p.phone?await p.touchscreen.tap(x,y):await p.mouse.click(x,y)};
 /* 「ブロックする」 in the sheet: the second press does it */
@@ -56,7 +59,7 @@ try{
   await open(B);await open(C);
   ok('the stamp reaches everybody',[(await until(async()=>{const x=(await state(B)).list;return x.length&&x})),(await until(async()=>{const x=(await state(C)).list;return x.length&&x}))],[['ファイト！'],['ファイト！']]);
   await shot(B,'1-strangers-1280x800');await shot(C,'1-strangers-390x664');
-  ok('the first eight stamps are never replaced, new ones are added behind them',await A.evaluate(()=>[kept.isConnected,document.querySelector('.ch-stamps').children[7]===kept]),[true,true]);
+  ok('the first eight stamps are never replaced, new ones join their kinds',await A.evaluate(()=>[kept.isConnected,document.querySelector('[data-stamp=s8]')===kept,document.querySelectorAll('[data-stamp]').length]),[true,true,12]);
   /* a nickname changed between stamps carries no words: neither the panel nor the server answer has it */
   for(const w of['きみのことが','えきのまえで']){await rpc(A,'my_profile',{p_name:w,p_color:'#112233',p_country:''});await W(3300);await rpc(A,'send_room_message',{p_room:'grand-1',p_kind:'stamp',p_body:'s5'})}
   await until(async()=>(await state(B)).list.length===3);ok('a stranger is 部屋の人, whatever the nickname says',[await names(B),(await state(B)).list,(MODE==='11'?await rpc(B,'room_messages_since',{p_room:'grand-1',p_after:0}):(await rpc(B,'tick',{p_room:'grand-1',p_msg:0})).chat).map(r=>r.name)],[['部屋の人'],['ファイト！','ファイト！','ファイト！'],['','','']]);

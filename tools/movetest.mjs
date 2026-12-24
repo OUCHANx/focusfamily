@@ -1,0 +1,571 @@
+/* The own data in the own hands, in real pages against the stand-in server: node movetest.mjs [13|12b] [out-dir]
+   The lock for families (four digits, wrong tries, forgotten number), a move to a new phone with the code of 12 letters, the older phone afterwards, one file with everything,
+   deleting on the server and on this device, the steps for the home screen. With an older database: what it cannot do is not shown. */
+import {chromium} from "playwright-core";
+import http from "http";
+import fs from "fs";
+import path from "path";
+import {spawn} from "child_process";
+import {fileURLToPath} from "url";
+const TOOLS = path.dirname(fileURLToPath(import.meta.url)),
+	ROOT = path.resolve(TOOLS, ".."),
+	MODE = process.argv[2] || "13",
+	NEW = parseInt(MODE) > 12,
+	OUT = process.argv[3] || path.join(TOOLS, "shots");
+fs.mkdirSync(OUT, {recursive: true});
+const MP = 9000 + Math.floor(Math.random() * 90),
+	API = `http://localhost:${MP}`,
+	W = ms => new Promise(r => setTimeout(r, ms)),
+	errs = [];
+let bad = 0,
+	mlog = "";
+const until = async (f, ms = 20e3) => {
+	const t = Date.now();
+	let v;
+	while (Date.now() - t < ms) {
+		try {
+			v = await f();
+		} catch (e) {
+			v = null;
+		}
+		if (v) return v;
+		await W(250);
+	}
+	return null;
+};
+const ok = (n, got, want = true) => {
+	const g = JSON.stringify(got),
+		w = JSON.stringify(want);
+	if (g !== w) bad++;
+	console.log(g === w ? "ok   " + n : `FAIL ${n} → got ${g}, want ${w}`);
+};
+const mock = spawn(process.execPath, [path.join(TOOLS, "mock-supabase.mjs"), MODE, String(MP)], {stdio: ["ignore", "pipe", "inherit"]});
+mock.stdout.on("data", d => (mlog += d));
+await until(() => mlog.includes("mock on"), 90e3);
+const sql = q => fetch(API + "/mock/sql", {method: "POST", body: q}).then(r => r.json()),
+	calls = async () => (await fetch(API + "/mock/calls")).json(),
+	net = m => fetch(API + "/mock/net?mode=" + m);
+/* the page with a door for the test, only in the copy served here; without the 3D picture */
+const page0 = fs.readFileSync(path.join(ROOT, "index.html"), "utf8"),
+	cut = page0.lastIndexOf("</script>"),
+	html = (
+		page0.slice(0, cut) +
+		`window.__t={Presence,Friends,Groups,Chat,Safe,Lock,Move,Wipe,Backup,Install,P,MC,store,Ask,switchMap,get S(){return S},get sessions(){return sessions},start(){start();loop()},msgs:[]};new MutationObserver(()=>__t.msgs.push($("toast").textContent)).observe($("toast"),{childList:true,subtree:true,characterData:true});\n` +
+		page0.slice(cut)
+	).replace("async function build3D() {", x => x + "return;");
+const TYPE = {".js": "text/javascript", ".mjs": "text/javascript", ".html": "text/html; charset=utf-8", ".json": "application/json"};
+const srv = http
+	.createServer((q, s) => {
+		const u = decodeURIComponent(new URL(q.url, "http://x").pathname);
+		if (u === "/config.js") return s.end(`window.FOCUSFAMILY_CONFIG={supabaseUrl:"${API}",supabaseKey:"test"};`);
+		if (u === "/" || u === "/index.html") {
+			s.writeHead(200, {"content-type": TYPE[".html"]});
+			return s.end(html);
+		}
+		const f = path.join(ROOT, u);
+		if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) {
+			s.writeHead(404);
+			return s.end();
+		}
+		s.writeHead(200, {"content-type": TYPE[path.extname(f)] || "application/octet-stream"});
+		fs.createReadStream(f).pipe(s);
+	})
+	.listen(0);
+const b = await chromium.launch(process.env.CHROME ? {executablePath: process.env.CHROME} : {channel: "chrome"}),
+	BASE = `http://localhost:${srv.address().port}/index.html`,
+	PRE = "focusfamily.v1.";
+/* pr null: an empty phone. sess: number of saved records */
+const phone = async (nick, pr, {vp = [390, 844], sess = 0, ua, init} = {}) => {
+	const small = vp[0] < 900,
+		ctx = await b.newContext({
+			bypassCSP: true /* the stand-in has another address than the one the page allows */,
+			serviceWorkers: "block",
+			viewport: {width: vp[0], height: vp[1]},
+			isMobile: small,
+			hasTouch: small,
+			locale: "ja-JP",
+			timezoneId: "Asia/Tokyo",
+			acceptDownloads: true,
+			permissions: ["clipboard-read", "clipboard-write"],
+			...(ua ? {userAgent: ua} : {})
+		});
+	if (init) await ctx.addInitScript(init);
+	if (pr)
+		await ctx.addInitScript(
+			([n, x, k, PRE]) => {
+				if (sessionStorage.getItem("seeded")) return;
+				sessionStorage.setItem("seeded", "1");
+				localStorage.setItem(
+					PRE + "prefs",
+					JSON.stringify({nick: n, onboarded: true, helloD: "2999-12-31", hintN: 9, coach: 9, avatar: {hair: 0, hc: 1, skin: 0}, city: false, map: "grand", seat: -1, ...x})
+				);
+				if (k)
+					localStorage.setItem(
+						PRE + "sessions",
+						JSON.stringify(
+							Array.from({length: k}, (_, i) => {
+								const s = Date.now() - (k - i) * 864e5;
+								return {id: "s" + n.charCodeAt(0) + i, start: s, end: s + 15e5, min: 25, subj: "", subjName: "英語", cat: "eng", memo: "メモ" + i, mode: 25};
+							})
+						)
+					);
+			},
+			[nick, pr, sess, PRE]
+		);
+	const p = await ctx.newPage();
+	p.nick = nick;
+	p.on("pageerror", e => errs.push(nick + ": " + e.message));
+	p.on("dialog", d => {
+		errs.push(nick + ": browser pop-up " + d.message());
+		d.accept();
+	});
+	await p.goto(BASE + (pr ? "#room" : ""));
+	await ready(p);
+	return p;
+};
+const ready = async p => {
+	await p.waitForFunction(() => window.__t, null, {timeout: 60e3});
+	await until(() => p.evaluate(() => __t.Friends.ready && __t.Presence.online), 40e3);
+	p.h = await p.evaluate(() => __t.Friends.handle);
+	p.id = await p.evaluate(() => __t.Presence.uid);
+};
+const rpc = (p, fn, args = {}) =>
+	p.evaluate(
+		async ([fn, args]) => {
+			const r = await __t.Presence.sb.rpc(fn, args);
+			return r.error ? "error " + r.error.code : r.data;
+		},
+		[fn, args]
+	);
+const txt = (p, q) => p.evaluate(q => document.querySelector(q)?.textContent || "", q),
+	see = (p, q) =>
+		p.evaluate(q => {
+			const e = document.querySelector(q);
+			return !!e && e.getClientRects().length > 0;
+		}, q),
+	said = (p, x) => until(() => p.evaluate(x => __t.msgs.some(m => m.includes(x)), x), 8000);
+const press = async (p, q) => {
+	for (let i = 0; ; i++)
+		try {
+			const e = await p.waitForSelector(q, {state: "visible", timeout: 15e3});
+			await e.scrollIntoViewIfNeeded();
+			await e.click({timeout: 5e3});
+			return;
+		} catch (e) {
+			if (i > 2) throw new Error(p.nick + " " + q + ": " + e.message.split("\n")[0]);
+			await W(400);
+		}
+};
+const twice = async (p, q) => {
+	await press(p, q);
+	await W(500);
+	await press(p, q);
+};
+const shot = (p, n) => p.screenshot({path: path.join(OUT, `move-${MODE}-${n}.png`)}),
+	SIZES = [[390, 844], [390, 664], [360, 640], [320, 568], [844, 390], [1280, 800]];
+/* the same thing on every size: nothing sticks out sideways, everything to press is at least 44 px */
+const sizes = async (p, name, q) => {
+	const vp = p.viewportSize(),
+		out = [];
+	for (const [w, h] of SIZES) {
+		await p.setViewportSize({width: w, height: h});
+		await W(400);
+		if (!q.startsWith("#askD") && !q.startsWith("#cc") && !q.startsWith("#inst") && !q.startsWith("#friends")) await p.locator(q).scrollIntoViewIfNeeded();
+		await shot(p, `${name}-${w}x${h}`);
+		out.push(
+			...(await p.evaluate(
+				([q, w]) => {
+					const P = document.querySelector(q),
+						bad = [];
+					if (!P) return [w + ": " + q + " is not there"];
+					if (P.scrollWidth > P.clientWidth + 1) bad.push(w + ": sideways " + P.scrollWidth + ">" + P.clientWidth);
+					for (const e of P.querySelectorAll("button,input:not([type=checkbox],[type=range],[type=file]),a.btn"))
+						if (e.getClientRects().length && (e.offsetHeight < 44 || e.offsetWidth < 44))
+							bad.push(`${w}: ${e.textContent.trim().slice(0, 14) || e.id} ${e.offsetWidth}x${e.offsetHeight}`);
+					return bad;
+				},
+				[q, w]
+			))
+		);
+	}
+	await p.setViewportSize(vp);
+	await W(300);
+	ok(name + ": fits on six sizes", out, []);
+};
+const settings = async p => {
+	await p.evaluate(() => {
+		document.querySelectorAll("dialog[open]").forEach(d => d.close());
+		document.getElementById("friends").hidden = true;
+		location.hash = "#prefs";
+	});
+	await W(700);
+};
+const keysOf = p => p.evaluate(PRE => Object.keys(localStorage).filter(k => k.startsWith(PRE) || k.startsWith("sb-") || k.startsWith("tomoshibi")).sort(), PRE);
+const type = async (p, q, v) => {
+	await p.fill(q, "");
+	await p.locator(q).pressSequentially(v);
+};
+const G = {birth: "2008-04", chatYes: true};
+const IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
+try {
+	const A = await phone("あお", G, {sess: 40});
+	await settings(A);
+	if (!NEW) {
+		ok("older database: no code for a move, no card that promises it", [await see(A, "#dtMove"), await see(A, "#b-wipe"), await see(A, "#lockCard")], [false, true, true]);
+		await press(A, "#b-wipe");
+		ok("…only what is on this device can be deleted", [await see(A, "[data-w=server]"), await see(A, "[data-w=phone]")], [false, true]);
+		await shot(A, "wipe-old");
+		await press(A, "#askD .close");
+	}
+	/* 1. the lock for families */
+	await sizes(A, "lock-card", "#lockCard");
+	await press(A, "#b-lock");
+	await sizes(A, "lock-set", "#askD");
+	const setPin = async (a, b) => {
+		await type(A, "#lkA", a);
+		await type(A, "#lkB", b);
+		await press(A, "#askD [type=submit]");
+		await W(200);
+		return txt(A, "#askD .err");
+	};
+	ok("the number: four digits, not an easy one, twice the same", [await setPin("12", "12"), await setPin("1234", "1234"), await setPin("4711", "4712")].map(x => x.slice(0, 6)), ["数字4つを入", "すぐに当てら", "2つの番号が"]);
+	if (NEW) {
+		await rpc(A, "set_privacy", {p_strangers: true, p_room: true});
+		await A.evaluate(() => __t.Safe.read());
+	}
+	await setPin("4711", "4711");
+	ok("locked", !!(await until(() => A.evaluate(() => __t.Lock.on))));
+	const kept = await A.evaluate(PRE => localStorage.getItem(PRE + "prefs"), PRE);
+	ok("the number itself is not kept", [/4711/.test(JSON.stringify(JSON.parse(kept).lock)), /^[0-9a-f]{64}$/.test(JSON.parse(kept).lock.h)], [false, true]);
+	ok("the server follows: the chat is off", !!(await until(async () => (await sql(`select off from chat_members where user_id='${A.id}'`))[0]?.off === true)));
+	if (NEW) ok("…no requests from strangers, no room for friends", !!(await until(async () => {
+		const s = await rpc(A, "my_safety");
+		return !s.strangers && !s.room;
+	})));
+	await settings(A);
+	ok("settings: no switch of the chat, one sentence", [await see(A, "#pvChat"), await see(A, "#pvLock"), (await txt(A, "#lkSay")).includes("かかっています")], [false, true, true]);
+	await shot(A, "locked-settings");
+	await A.evaluate(() => (location.hash = "#room"));
+	await W(500);
+	await press(A, "#b-friends");
+	ok("friends and groups are closed", [(await txt(A, "#friends")).includes("あんしんロック"), await see(A, "#frQ"), await see(A, "#friends [data-a=tab]")], [true, false, false]);
+	await sizes(A, "locked-friends", "#friends");
+	await A.evaluate(() => {
+		document.getElementById("friends").hidden = true;
+		document.getElementById("b-chat").hidden = false;
+	});
+	await press(A, "#b-chat");
+	ok("the chat is closed", [(await txt(A, "#chatP")).includes("あんしんロック"), await see(A, "[data-stamp]")], [true, false]);
+	await shot(A, "locked-chat");
+	await press(A, "#chatP [data-lock]");
+	const tryPin = async v => {
+		await type(A, "#lkA", v);
+		await press(A, "#askD [type=submit]");
+		await until(() => A.evaluate(() => !document.querySelector("#askD [type=submit]")?.disabled));
+		await W(150);
+		return txt(A, "#askD .err");
+	};
+	ok("a wrong number", await tryPin("4712"), "番号がちがいます");
+	await shot(A, "lock-wrong");
+	for (let i = 0; i < 3; i++) await tryPin("9" + i + "17");
+	ok("the fifth wrong one: ten minutes", (await tryPin("8888")).includes("あと10分"));
+	ok("…also for the right one, and after a new start", [(await tryPin("4711")).includes("分待って"), await A.evaluate(() => __t.P.lock.w > Date.now() && __t.P.lock.n)], [true, 5]);
+	await A.evaluate(() => (__t.P.lock.w = 0));
+	await press(A, "#askD [data-forgot]");
+	await shot(A, "lock-forgot");
+	await press(A, "#askD [data-yes]");
+	await settings(A);
+	ok("forgotten: the day stands in the settings, the lock is still on", [/\d+月\d+日から、番号なしで/.test(await txt(A, "#lkSay")), await A.evaluate(() => __t.Lock.on)], [true, true]);
+	await press(A, "#b-wipe");
+	ok("deleting needs the number too", [await see(A, "#lkA"), await see(A, "[data-w]")], [true, false]);
+	await press(A, "#askD .close");
+	/* what an open invitation does under the lock: nothing */
+	await A.evaluate(() => __t.store.set("invite", "somebody"));
+	await A.evaluate(() => __t.Friends.claim());
+	ok("an invitation waits until the lock is off", await A.evaluate(() => __t.store.get("invite", "")), "somebody");
+	await A.evaluate(() => __t.store.set("invite", ""));
+	/* a backup from before the lock does not open it */
+	ok("a backup from before does not take the lock away", await A.evaluate(async () => {
+		const o = __t.Backup.make();
+		delete o.keys.prefs.lock;
+		return !!__t.Backup.next(await __t.Backup.read(JSON.stringify(o))).prefs.lock;
+	}));
+	await press(A, "#b-lock");
+	await tryPin("4711");
+	ok("the right number: open; the chat stays off until it is wanted", !!(await until(() => A.evaluate(() => !__t.Lock.on && __t.P.chatOff))));
+	await settings(A);
+	ok("…and its switch is there again", [await see(A, "#pvChat"), await A.evaluate(() => document.getElementById("chatOn").checked)], [true, false]);
+	if (NEW) {
+		/* 2. a move */
+		const F = await phone("ふう", G);
+		await rpc(A, "request_friend", {p_handle: F.h});
+		await rpc(F, "respond_friend", {p_handle: A.h, p_accept: true});
+		const g = await rpc(A, "create_group", {p_name: "よるの勉強", p_purpose: "exam", p_public: false});
+		await A.evaluate(() => {
+			__t.MC.akari = 321;
+			__t.P.dream = "獣医";
+			__t.store.set("mycity", __t.MC);
+			__t.store.set("prefs", __t.P);
+		});
+		/* the lock goes along */
+		await press(A, "#b-lock");
+		await setPin("4711", "4711");
+		await until(() => A.evaluate(() => __t.Lock.on));
+		await settings(A);
+		await sizes(A, "data-card", "#dataCard");
+		await press(A, "#b-mvOut");
+		await sizes(A, "out", "#askD");
+		await press(A, "#askD [data-make]");
+		await until(() => see(A, "#askD .mvcode"));
+		const code = (await txt(A, "#askD .mvcode")).trim();
+		ok("a code of 12 letters without look-alikes, and the warning", [/^[A-HJ-NP-Z2-9]{12}$/.test(code), (await txt(A, "#askD")).includes("だれにも教えないでください"), /あと9分\d+秒/.test(await txt(A, "#mvLeft"))], [true, true, true]);
+		await sizes(A, "code", "#askD");
+		const row = (await sql(`select * from account_moves where user_id='${A.id}'`))[0];
+		ok("the server has only a box it cannot read", [JSON.stringify(row).includes(code), /FF2|akari|獣医/.test(Buffer.from(row.box, "base64").toString("latin1")), row.box.length > 500], [false, false, true]);
+		await press(A, "#askD [data-copy]");
+		ok("copied", await A.evaluate(() => navigator.clipboard.readText()), code.match(/.{4}/g).join("-"));
+		/* the new, empty phone */
+		const N = await phone("新", null);
+		ok("the first screen of a new phone offers the way", !!(await until(() => see(N, "#cc [data-mvin]"))));
+		await sizes(N, "first", "#cc .mvfirst");
+		await press(N, "#cc [data-mvin]");
+		await sizes(N, "in", "#askD");
+		const give = async (p, v) => {
+			await p.fill("#mvC", v);
+			await press(p, "#askD [type=submit]");
+			await until(() => p.evaluate(() => !document.querySelector("#askD form") || !document.querySelector("#askD [type=submit]").disabled), 30e3);
+			return txt(p, "#askD .err");
+		};
+		ok("too short; a wrong one", [(await give(N, "ABC")).includes("12文字"), (await give(N, "AAAA-AAAA-AAAA")).includes("使えません")], [true, true]);
+		await give(N, " " + code.toLowerCase().match(/.{4}/g).join(" "));
+		ok("small letters and spaces are fine: what is in it", !!(await until(async () => {
+			const s = await txt(N, "#askD");
+			return s.includes("あお") && s.includes("40回") && s.includes("321");
+		})));
+		await sizes(N, "look", "#askD");
+		ok("the older phone sees that it was taken", !!(await until(async () => (await txt(A, "#mvLeft")).includes("受けとりました"), 10e3)));
+		/* the answer to the last step gets lost once: asked again */
+		await Promise.all([N.waitForNavigation({timeout: 60e3}), press(N, "#askD [data-put]")]);
+		await ready(N);
+		ok("the new phone: name, records, light, dream, memo", await N.evaluate(() => [__t.P.nick, __t.sessions.length, __t.MC.akari, __t.P.dream, __t.sessions[0].memo]), ["あお", 40, 321, "獣医", "メモ0"]);
+		ok("…the same @ID, the friend, the group", [N.h, (await rpc(N, "list_friends")).filter(f => f.state === "friend").map(f => f.handle), (await rpc(N, "my_groups")).map(x => x.name)], [A.h, [F.h], ["よるの勉強"]]);
+		ok("…the lock came along; the month of birth did not, the server knows the answer", await N.evaluate(() => [__t.Lock.on, __t.P.birth || "", __t.Chat.grown()]), [true, "", true]);
+		ok("…nothing of the code is left", await N.evaluate(() => sessionStorage.getItem("focusfamily.move")), null);
+		ok("…and it says so", !!(await said(N, "引っこしがおわりました")));
+		await shot(N, "arrived");
+		await N.evaluate(() => __t.Presence.step());
+		/* the older phone */
+		ok("the older phone: done, with the way to delete", !!(await until(async () => (await txt(A, "#askT")) === "引っこしがおわりました" && (await see(A, "#askD [data-wipe]")), 15e3)));
+		await sizes(A, "gone", "#askD");
+		ok("…no more calls, its records are still there", [await A.evaluate(() => __t.Presence.left), await A.evaluate(() => __t.sessions.length)], [true, 40]);
+		await press(A, "#askD [data-wipe]");
+		await tryPin("4711");
+		ok("…the server's data belongs to the new phone: only this device can be emptied", [await see(A, "[data-w=server]"), (await txt(A, "#askB")).includes("新しいスマホのもの")], [false, true]);
+		await sizes(A, "wipe-moved", "#askD");
+		const nav = A.waitForNavigation({timeout: 30e3});
+		await twice(A, "[data-w=phone]");
+		await nav;
+		await ready(A);
+		ok("the older phone is empty: first screen, a new account, no old records", [await see(A, "#cc"), A.id !== row.user_id, await A.evaluate(() => __t.sessions.length), (await sql(`select count(*)::int as n from profiles where user_id='${row.user_id}'`))[0].n], [true, true, 0, 0]);
+		ok("…the new phone is untouched", (await rpc(N, "list_friends")).length, 1);
+		await A.context().close();
+		/* 3. a used code, the own code, a code taken back, and a lost answer at the last step */
+		const M = await phone("もも", G, {sess: 3});
+		await settings(M);
+		await press(M, "#b-mvIn");
+		ok("a used code", (await give(M, code)).includes("使えません"));
+		await press(M, "#askD .close");
+		await press(M, "#b-mvOut");
+		await press(M, "#askD [data-make]");
+		await until(() => see(M, "#askD .mvcode"));
+		const code2 = (await txt(M, "#askD .mvcode")).trim();
+		await press(M, "#askD .close");
+		await press(M, "#b-mvOut");
+		ok("closed by mistake: the same code is shown again", (await txt(M, "#askD .mvcode")).trim(), code2);
+		await press(M, "#askD .close");
+		await press(M, "#b-mvIn");
+		ok("the own code on the own phone", (await give(M, code2)).includes("この"));
+		await press(M, "#askD .close");
+		const N2 = await phone("に", G, {sess: 2});
+		await settings(N2);
+		await press(N2, "#b-mvIn");
+		await give(N2, code2);
+		await until(() => see(N2, "#askD [data-put]"));
+		await N2.evaluate(() => {
+			/* the answer of the last step never arrives, the step itself is done */
+			const f = __t.Friends.rpc.bind(__t.Friends);
+			__t.Friends.rpc = async (n, a) => (n === "move_finish" ? {data: null, error: {message: "lost"}} : f(n, a));
+		});
+		await Promise.all([N2.waitForNavigation({timeout: 60e3}), press(N2, "#askD [data-put]")]);
+		await ready(N2);
+		ok("a lost answer: finished by itself after the page opened again", [N2.h, await N2.evaluate(() => __t.sessions.length), await N2.evaluate(() => __t.P.nick)], [M.h, 5, "もも"]);
+		/* the page of the older phone hears of it without the open sheet */
+		ok("the older phone says it in the friends panel", !!(await until(async () => {
+			/* in the settings it asks once in two minutes: now */
+			await M.evaluate(() => {
+				__t.Presence.tickAt = -1e9;
+				return __t.Presence.step();
+			});
+			return M.evaluate(() => __t.Presence.left);
+		}, 30e3)));
+		await M.evaluate(() => {
+			document.querySelectorAll("dialog[open]").forEach(d => d.close());
+			location.hash = "#room";
+		});
+		await press(M, "#b-friends");
+		ok("…with the calm sentence", (await txt(M, "#friends")).includes("新しいスマホで続きができます"));
+		/* back to the older phone: it takes an account of its own first */
+		await settings(N2);
+		await press(N2, "#b-mvOut");
+		await press(N2, "#askD [data-make]");
+		await until(() => see(N2, "#askD .mvcode"));
+		const code3 = (await txt(N2, "#askD .mvcode")).trim();
+		await settings(M);
+		await press(M, "#b-mvIn");
+		await give(M, code3);
+		await until(() => see(M, "#askD [data-put]"));
+		await Promise.all([M.waitForNavigation({timeout: 60e3}), press(M, "#askD [data-put]")]);
+		const h2 = N2.h;
+		await ready(M);
+		ok("and back again: the older phone has the account once more", [M.h, await M.evaluate(() => __t.sessions.length)], [h2, 5]);
+		await N2.context().close();
+		/* a code that ran out between taking and finishing changes nothing */
+		await settings(M);
+		await press(M, "#b-mvOut");
+		await press(M, "#askD [data-make]");
+		await until(() => see(M, "#askD .mvcode"));
+		const code4 = (await txt(M, "#askD .mvcode")).trim(),
+			N3 = await phone("さん", G, {sess: 1});
+		await settings(N3);
+		await press(N3, "#b-mvIn");
+		await give(N3, code4);
+		await until(() => see(N3, "#askD [data-put]"));
+		await sql("update account_moves set expires_at = now() - interval '1 minute' where moved_at is null");
+		await press(N3, "#askD [data-put]");
+		ok("time over at the last step: said, nothing has changed", [!!(await until(async () => (await txt(N3, "#askD .err")).includes("時間ぎれ"))), await N3.evaluate(PRE => [__t.P.nick, JSON.parse(localStorage.getItem(PRE + "sessions")).length, JSON.parse(localStorage.getItem(PRE + "prefs")).nick, __t.store.reloading], PRE)], [true, ["さん", 1, "さん", false]]);
+		await shot(N3, "late");
+		await press(M, "#askD .close");
+		/* too large a backup, and no connection */
+		await M.evaluate(() => {
+			__t.Move.mine = null;
+			__t.big = __t.Move.seal;
+			__t.Move.seal = async () => "x".repeat(1000001);
+		});
+		await press(M, "#b-mvOut");
+		await press(M, "#askD [data-make]");
+		ok("a very large backup: a kind sentence and the file", [!!(await until(async () => (await txt(M, "#askD .err")).includes("とても多い"))), (await txt(M, "#askD .btn.main"))], [true, "ファイルに保存"]);
+		await shot(M, "big");
+		await press(M, "#askD .close");
+		await N3.context().close();
+		/* 4. everything in one file */
+		await settings(M);
+		await press(M, "#b-export");
+		await sizes(M, "export", "#askD");
+		const [dl] = await Promise.all([M.waitForEvent("download"), press(M, "#askD [data-go]")]),
+			file = JSON.parse(fs.readFileSync(await dl.path(), "utf8"));
+		ok("the file: name, both sides, the month of birth", [/^Focusfamily.*\.json$/.test(dl.suggestedFilename()) || dl.suggestedFilename(), file.keys.sessions.length, file.server?.profile?.handle, "birth" in file.device], [true, 5, M.h, true]);
+		ok("…it can be put back like a backup", await M.evaluate(async x => (await __t.Backup.read(x)).rows?.length, JSON.stringify(file)), 5);
+		await press(M, "#askD .close");
+		/* 5. delete: the server, then this device; the mark of a stop stays */
+		await M.evaluate(() => __t.store.set("mark", {k: "abc123", u: "x"}));
+		await press(M, "#b-wipe");
+		await sizes(M, "wipe", "#askD");
+		await press(M, "[data-w=server]");
+		await W(500);
+		ok("one press deletes nothing", [(await txt(M, "[data-w=server]")).includes("もう一度"), (await sql(`select count(*)::int as n from profiles where user_id='${M.id}'`))[0].n], [true, 1]);
+		await press(M, "[data-w=server]");
+		ok("the server's data is gone", !!(await until(async () => (await txt(M, "#askB")).includes("サーバーのデータを消しました"))));
+		ok("…really", [(await sql(`select count(*)::int as n from profiles where user_id='${M.id}'`))[0].n, (await sql(`select count(*)::int as n from sessions where user_id='${M.id}'`))[0].n], [0, 0]);
+		await shot(M, "wiped-server");
+		await press(M, "#askD .close");
+		await fetch(API + "/mock/calls?reset=1");
+		await M.evaluate(() => (location.hash = "#room"));
+		await M.reload();
+		await M.waitForFunction(() => window.__t);
+		await W(6000);
+		ok("after a new start: no new account is made by itself, the records are there", [(await calls()).length, await M.evaluate(() => [__t.Presence.left, __t.sessions.length, __t.P.nick])], [0, [true, 5, "もも"]]);
+		await press(M, "#b-friends");
+		ok("…friends say why, with a way to begin again", [(await txt(M, "#friends")).includes("サーバーのデータを消したので"), await see(M, "#friends [data-anew]")], [true, true]);
+		await sizes(M, "wiped-friends", "#friends");
+		await M.evaluate(() => (document.getElementById("friends").hidden = true));
+		await press(M, "#netChip");
+		await shot(M, "wiped-chip");
+		await settings(M);
+		await press(M, "#b-wipe");
+		const nav2 = M.waitForNavigation({timeout: 30e3});
+		await twice(M, "[data-w=phone]");
+		await nav2;
+		await M.waitForFunction(() => window.__t);
+		const left = await keysOf(M);
+		ok("this device is empty; the mark stays, without the old account", [await M.evaluate(() => [__t.sessions.length, __t.P.nick, !!__t.P.avatar]), left.filter(k => /sessions|handle|undo|days|tomoshibi/.test(k)), await M.evaluate(PRE => JSON.parse(localStorage.getItem(PRE + "mark"))?.k, PRE)], [[0, "", false], [], "abc123"]);
+		ok("…said once", !!(await said(M, "データを消しました")));
+		await shot(M, "empty");
+		ok("…shown to the server once, by the next new account", [!!(await until(() => M.evaluate(PRE => JSON.parse(localStorage.getItem(PRE + "mark"))?.u === __t.Presence.uid && !!__t.Presence.uid, PRE), 30e3)), (await calls()).filter(c => c.call === "rpc/carry_ban").length], [true, 1]);
+		await M.context().close();
+		/* 6. begin again after deleting; a second open tab writes nothing back */
+		const D = await phone("でぃー", G, {sess: 4}),
+			D2 = await D.context().newPage();
+		await D2.goto(BASE + "#room");
+		await D2.waitForFunction(() => window.__t);
+		await settings(D);
+		await press(D, "#b-wipe");
+		await twice(D, "[data-w=server]");
+		await until(async () => (await txt(D, "#askB")).includes("サーバーのデータを消しました"));
+		await press(D, "#askD .close");
+		await D.evaluate(() => (location.hash = "#room"));
+		await press(D, "#b-friends");
+		await press(D, "#friends [data-anew]");
+		ok("begin again: a new account with a new @ID, the records stay here and are not sent", !!(await until(() => D.evaluate(h => __t.Presence.online && __t.Friends.handle && __t.Friends.handle !== h && __t.sessions.length === 4, D.h), 40e3)));
+		ok("…", (await sql(`select count(*)::int as n from sessions where user_id='${await D.evaluate(() => __t.Presence.uid)}'`))[0].n, 0);
+		await settings(D);
+		await press(D, "#b-wipe");
+		const nav3 = D.waitForNavigation({timeout: 30e3});
+		await twice(D, "[data-w=phone]");
+		await nav3;
+		await W(2500);
+		ok("two open tabs: the other one is empty too and brings nothing back", [await D2.evaluate(() => __t.sessions.length), await D.evaluate(PRE => JSON.parse(localStorage.getItem(PRE + "sessions") || "[]").length, PRE)], [0, 0]);
+		await D.context().close();
+		/* 7. the home screen of an iPhone: the steps with the code */
+		const I = await phone("いぬ", G, {sess: 2, ua: IPHONE});
+		await settings(I);
+		await until(() => I.evaluate(() => __t.Install.ios && !!__t.Install.code()));
+		await press(I, "#pwaBtn");
+		ok("home screen: the steps with the code, friends go along", [(await txt(I, "#ins1")).includes("引っこしコード"), (await txt(I, "#ins4")).includes("引っこしコードを入れる"), await see(I, "#insFr")], [true, true, false]);
+		await press(I, "#insCopy");
+		await until(() => see(I, "#inst .mvcode"));
+		await sizes(I, "install", "#inst");
+		const code5 = (await txt(I, "#inst .mvcode")).trim();
+		const H = await phone("家", null, {ua: IPHONE, init: () => Object.defineProperty(navigator, "standalone", {get: () => true})});
+		ok("the empty app on the home screen: both ways on its first screen", !!(await until(() => H.evaluate(() => document.querySelectorAll("#cc .insold button").length === 2))));
+		await sizes(H, "home-first", "#cc .insold");
+		await press(H, "#cc [data-mvin]");
+		await give(H, code5);
+		await until(() => see(H, "#askD [data-put]"));
+		await Promise.all([H.waitForNavigation({timeout: 60e3}), press(H, "#askD [data-put]")]);
+		await ready(H);
+		ok("…and it has everything", await H.evaluate(() => [__t.P.nick, __t.sessions.length]), ["いぬ", 2]);
+	} else {
+		/* older database: this device can still be emptied */
+		await press(A, "#b-wipe");
+		const nav = A.waitForNavigation({timeout: 30e3});
+		await twice(A, "[data-w=phone]");
+		await nav;
+		await A.waitForFunction(() => window.__t);
+		ok("this device is empty", await A.evaluate(() => [__t.sessions.length, !!__t.P.avatar]), [0, false]);
+		await W(3000);
+		ok("no code on the first screen", await see(A, "[data-mvin]"), false);
+		const I = await phone("いぬ", G, {sess: 2, ua: IPHONE});
+		await settings(I);
+		await press(I, "#pwaBtn");
+		ok("home screen: the steps with the copied backup as before", [(await txt(I, "#ins1")).includes("記録をコピー"), await see(I, "#insCopy")], [true, true]);
+	}
+} catch (e) {
+	bad++;
+	console.log("FAIL stopped: " + e.stack.split("\n").slice(0, 4).join("\n"));
+	for (const c of b.contexts()) for (const p of c.pages()) await p.screenshot({path: path.join(OUT, `move-${MODE}-stopped-${p.nick || "x"}.png`)}).catch(() => {});
+}
+if (errs.length) bad++, console.log(errs.slice(0, 8));
+console.log(`\nschema ${MODE} ${bad ? bad + " FAILED" : "PASS"}`);
+await b.close();
+mock.kill();
+process.exit(bad ? 1 : 0);

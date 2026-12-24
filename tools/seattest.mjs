@@ -4,7 +4,7 @@
    (with the page shown and hidden), a place whose free chairs are kept by solo cards, the profile card, a page that knew the older database, and the requests of an hour.
    11 = a database without schema12.sql: everything works, but the seat of a locked phone cannot be kept there.
    Runs without the 3D scene (much faster); with "pics" the scene is built and screenshots go to tools/shots. */
-import {MODE,PICS,NEW,API,mock,W,until,b,ok,user,online,mock_,seen,world,said,pic,ghost,over} from './roomlab.mjs';
+import {MODE,PICS,NEW,SAFE,API,mock,W,until,b,ok,user,online,mock_,seen,world,said,pic,ghost,over} from './roomlab.mjs';
 
 console.log(`--- schema ${MODE}`);const tA=Date.now();
 const A=await user('localhost','あお'),B=await user('127.0.0.1','びー',{seat:6});
@@ -84,7 +84,7 @@ if(NEW){const A2=await user('localhost','あお',{},{ctx:A.context(),quick:1});a
 /* a block that got no answer: the lines and the name are gone at once, nobody can be written to, and it is sent again by itself */
 {const x=await ghost(),y=await ghost(),ans=[];for(const[g,n,i]of[[x,'ぜっと',22],[y,'わい',24]])for(const[f,arg]of[['my_profile',{p_name:n,p_color:'#aa5500',p_country:'JP'}],['set_chat_age',{p_ym:'2008-04'}],['join_room_n',{p_map:'grand',p_n:1}],['claim_seat',{p_room:'grand-1',p_seat:i,p_solo:false,p_name:n,p_color:'#aa5500'}],['send_room_message',{p_room:'grand-1',p_kind:'stamp',p_body:g===x?'s1':'s5'}]])ans.push(f+' '+JSON.stringify(await g.call(f,arg)));
   await ok('two others sit down and send a stamp',ans.filter(a=>/^(claim_seat|send_room_message) "ok"$/.test(a)).length===4,ans.filter(a=>!a.startsWith('my_profile')).join(', '));
-  await A.evaluate(()=>{__t.Chat.show();__t.Presence.push(0)});const find=()=>A.evaluate(()=>__t.Chat.list.find(r=>r.body==='s1'&&!r.mine)?.id);const id=await until(find,20e3);await A.route(/rpc\/(block_by|block_user)$/,r=>r.abort());await A.evaluate(async id=>{__t.msgs.length=0;__t.Chat.rep=id;await __t.Chat.report(true)},id);await A.evaluate(()=>__t.Presence.step());await W(2500);
+  await A.evaluate(()=>{__t.Chat.show();__t.Presence.push(0)});const find=()=>A.evaluate(()=>__t.Chat.list.find(r=>r.body==='s1'&&!r.mine)?.id);const id=await until(find,20e3);await A.route(/rpc\/(block_by|block_user)$/,r=>r.abort());await A.evaluate(async id=>{__t.msgs.length=0;const m=__t.Chat.list.find(x=>x.id===id);await __t.People.block({msg:m,tok:m.t,handle:m.handle,uid:m.user_id})},id);await A.evaluate(()=>__t.Presence.step());await W(2500);
   const st=()=>A.evaluate(()=>({line:__t.Chat.list.some(r=>r.body==='s1'&&!r.mine),other:__t.Chat.list.some(r=>r.body==='s5'&&!r.mine),name:[...__t.Presence.peers.values()].some(p=>p.name==='ぜっと'),seat:__t.Presence.peers.has(22),scope:__t.Chat.scope,wait:__t.Chat.shut.length}));let s=await st();
   await ok('a block without an answer: said, lines and name gone, the seat stays taken, no readers',!!id&&await said(A,'つながりしだいブロック')&&!s.line&&s.other&&!s.name&&s.seat&&!s.scope&&s.wait===1,JSON.stringify(s));
   await A.unroute(/rpc\/(block_by|block_user)$/);await A.evaluate(()=>__t.Presence.push(0));await ok('… sent again by itself',!!await until(async()=>(await st()).wait===0,20e3));await A.evaluate(()=>__t.Presence.step());await W(1500);s=await st();await ok('… and then the server keeps it',!s.line&&(!NEW||!s.name)&&s.other,JSON.stringify(s));await A.evaluate(()=>__t.Chat.close())}
@@ -149,7 +149,8 @@ if(NEW){await C.evaluate(()=>{__t.msgs.length=0;__lock(true)});await W(800);awai
   await asks(['chat turned off in the settings',false,false],"()=>{__t.P.chatOff=true;return()=>{__t.P.chatOff=false}}");
   await asks(['… also with the panel open',false,false],"()=>{__t.P.chatOff=true;__t.Chat.open=true;return()=>{__t.P.chatOff=false;__t.Chat.open=false}}");
   await asks(['under 13',false,false],"()=>{const b=__t.P.birth;__t.P.birth=(new Date().getFullYear()-10)+'-01';return()=>{__t.P.birth=b;__t.Chat.under=false}}");
-  await asks(['age not asked yet',false,false],"()=>{const b=__t.P.birth;__t.P.birth='';return()=>{__t.P.birth=b;__t.Chat.under=false}}");
+  await asks(['age not asked yet',false,false],"()=>{const b=__t.P.birth,s=__t.Safe.st;__t.P.birth='';__t.Safe.st=s&&{...s,age:'none'};return()=>{__t.P.birth=b;__t.Safe.st=s;__t.Chat.under=false}}");
+  await asks(['rules of the chat not read yet',false,false],"()=>{__t.P.chatYes=false;return()=>{__t.P.chatYes=true}}");
   await asks(['no chat button on the screen',false,false],"()=>{const b=document.getElementById('b-chat');b.hidden=true;return()=>{b.hidden=false}}");
   await asks(['behind the dim screen',false,false],"()=>{const b=document.getElementById('sleep');b.hidden=false;return()=>{b.hidden=true}}");
   /* the pauses between two calls */
@@ -168,8 +169,11 @@ if(NEW){await C.evaluate(()=>{__t.msgs.length=0;__lock(true)});await W(800);awai
 /* the profile card: no @ID of a stranger, a request by the button, live name and friend mark */
 {const F=await user('127.0.0.1','えふ',{map:'wa',seat:2},{quick:1}),G=await user('localhost','じー',{map:'wa',seat:6},{quick:1});await online(F);await online(G);await until(()=>F.evaluate(()=>__t.Friends.ready&&__t.Friends.handle),20e3);const hg=await until(()=>G.evaluate(()=>__t.Friends.ready&&__t.Friends.handle),20e3);
   await F.evaluate(()=>__t.Presence.push(0));await until(()=>seen(F,'じー'),30e3);const card=()=>F.evaluate(()=>document.getElementById('prof').innerText);await F.evaluate(()=>__t.select(6));
-  await until(()=>F.evaluate(()=>!!document.querySelector('#prof [data-pa=add]')),10e3);await ok('card: a request can be sent'+(NEW?', the @ID of a stranger is not there':''),(await card()).includes('じー')&&(!NEW||!(await card()).includes('@'))&&await F.evaluate(()=>!!document.querySelector('#prof [data-pa=add]')));
-  await F.evaluate(()=>document.querySelector('#prof [data-pa=add]').click());await ok('… sent, with the name',!!await until(()=>said(F,'に申請しました'),10e3)&&!!await until(async()=>(await card()).includes('申請中'),10e3));
+  /* requests from strangers are off until the other student allows them (schema13.sql); an older database cannot say who allows them, so there is no button */
+  const add=()=>F.evaluate(()=>!!document.querySelector('#prof [data-pa=add]'));await until(async()=>(await card()).includes('じー'),10e3);await W(2500);await ok('card: no button for a request to a stranger'+(NEW?', and no @ID':''),!(await add())&&(await card()).includes('じー')&&(!NEW||!(await card()).includes('@')));
+  if(SAFE){await G.evaluate(async()=>{await __t.Presence.sb.rpc('set_chat_age',{p_ym:'2008-04'});await __t.Presence.sb.rpc('set_privacy',{p_strangers:true})});await F.evaluate(()=>{__t.Presence.cards.clear();__t.select(-1);__t.select(6)});await ok('… the other student allows requests: the button is there',!!await until(add,10e3));await F.evaluate(()=>document.querySelector('#prof [data-pa=add]').click())}
+  else await F.evaluate(h=>__t.Friends.request(h),hg);
+  await ok('… sent'+(SAFE?', with the name':''),!!await until(()=>said(F,'に申請しました'),10e3)&&(!SAFE||!!await until(async()=>(await card()).includes('申請中'),10e3)));
   const hf=await F.evaluate(()=>__t.Friends.handle);await G.evaluate(async h=>{await __t.Presence.call('respond_friend',{p_handle:h,p_accept:true});__t.P.nick='じーに';__t.Presence.push(0)},hf);await W(1500);await F.evaluate(()=>__t.Friends.refresh().then(()=>__t.Presence.push(0)));
   await ok('… accepted: the card says friend and shows the new name',!!await until(async()=>{const x=await card();return x.includes('じーに')&&!x.includes('申請中')&&!!await F.evaluate(()=>__t.occ[6]?.friend)},30e3),(await card()).replace(/\s+/g,' ').slice(0,90));await F.close();await G.close()}
 

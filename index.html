@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-1R3Hu3sborr2xfssmXlhaQjVDCC+5hkyqxoi8b3K7Ps=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-jW5ruK0b8p9FNQh3VsxQaYGeI3PFDvaDVWH5qt1F2HU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-h7mvfWv71Bqu/RhWkGQ7QNd5Rc7O3IRA5Ifll7M1f88=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-29xQ0wz4mZaW//hQ4beB6vyTp5cyF+wW2DutW3+v0oM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -169,6 +169,7 @@ addEventListener("unhandledrejection", e => Oops.note(e.reason));
 		"./js/avatar.js": "./js/avatar.js?v=a26f3b",
 		"./js/chibi.js": "./js/chibi.js?v=616652",
 		"./js/day.js": "./js/day.js?v=9760f6",
+		"./js/folk.js": "./js/folk.js?v=82b05c",
 		"./js/journey.js": "./js/journey.js?v=589615",
 		"./js/qr.js": "./js/qr.js?v=699684",
 		"./js/story.js": "./js/story.js?v=216db7",
@@ -496,8 +497,21 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 .tag.big.far b{
 	font-size:var(--fs-2)
 }
-.tag.big.lock.far{
-	opacity:.7
+/* closed places are smaller and stand behind the open ones */
+.stage .tag.big.lock.far{
+	padding:2px var(--space-2)!important;
+	min-height:24px;
+	opacity:.8
+}
+.tag.big.lock.far b{
+	font-size:var(--fs-1)
+}
+.stage .tag.big.lock.tiny{
+	min-width:24px;
+	padding:2px!important;
+	align-items:center;
+	justify-content:center;
+	border-radius:50%
 }
 .tag.big b{
 	font-size:var(--fs-3)
@@ -9217,6 +9231,7 @@ const I18N = {
 		breakTag: "休憩",
 		liveTag: "利用者",
 		sample: "見本",
+		doorOpen: "あいています",
 		member: "利用者",
 		focusFor: "集中 {m}分",
 		onBreak: "休憩中",
@@ -9987,6 +10002,7 @@ const I18N = {
 		breakTag: "BREAK",
 		liveTag: "LIVE",
 		sample: "Sample",
+		doorOpen: "Open",
 		member: "Member",
 		focusFor: "Focus {m} min",
 		onBreak: "On a break",
@@ -10731,12 +10747,13 @@ const FILES = {
 	"js/avatar.js": "a26f3b",
 	"js/chibi.js": "616652",
 	"js/day.js": "9760f6",
+	"js/folk.js": "82b05c",
 	"js/journey.js": "589615",
 	"js/qr.js": "699684",
 	"js/story.js": "216db7",
 	"js/week.js": "72c019",
 	"assets/bld/library.glb": "1a0983",
-	"assets/buildings.glb": "e37ef9",
+	"assets/buildings.glb": "473375",
 	"assets/chars.glb": "b99fb7",
 	"assets/chibi.glb": "59eee3",
 	"assets/items/armchair.png": "eb074c",
@@ -10774,8 +10791,8 @@ const FILES = {
 	"assets/pages/room.webp": "e56176",
 	"assets/pages/town.webp": "e842dc",
 	"assets/pages/week.webp": "80c438",
-	"assets/plaza.glb": "67d1d7",
-	"assets/plaza.json": "8ae728",
+	"assets/plaza.glb": "5059f6",
+	"assets/plaza.json": "74be57",
 	"assets/props.glb": "460ae4",
 	"assets/skins/bookworm.png": "a5feca",
 	"assets/skins/campus.png": "ecb34a",
@@ -20412,11 +20429,16 @@ async function plainGeo(geo) {
 }
 /* soft shade baked in Blender (tools/blender/common.py): the town and the furniture carry it in the red channel only, which packs three times smaller */
 const SHADE_FILES = /^(plaza|buildings|kaykit|bld\/library)\.glb$/;
-function greyShade(geo) {
+function greyShade(geo, {pal} = {}, Color) {
 	const a = geo.attributes.color;
 	if (!a) return;
 	const c = new Float32Array(a.count * 3);
-	for (let i = 0; i < a.count; i++) c.fill(a.getX(i), i * 3, i * 3 + 3);
+	if (pal) {
+		/* a house is one shape in many colours: green is the number of the colour in its list (tools/blender/buildings.py) */
+		const list = pal.split(" ").map(h => new Color(h).toArray());
+		for (let i = 0; i < a.count; i++)
+			for (let j = 0; j < 3; j++) c[i * 3 + j] = list[Math.round(a.getY(i) * 255)][j] * a.getX(i);
+	} else for (let i = 0; i < a.count; i++) c.fill(a.getX(i), i * 3, i * 3 + 3);
 	geo.setAttribute("color", new a.constructor(c, 3));
 }
 async function loadGLB(file) {
@@ -20429,7 +20451,10 @@ async function loadGLB(file) {
 		if (o.isMesh) all.push(plainGeo(o.geometry));
 	});
 	await Promise.all(all);
-	if (SHADE_FILES.test(file)) g.scene.traverse(o => o.isMesh && greyShade(o.geometry));
+	if (SHADE_FILES.test(file)) {
+		const {Color} = await import("three");
+		g.scene.traverse(o => o.isMesh && greyShade(o.geometry, o.userData, Color));
+	}
 	return g.scene;
 }
 /* every mesh of a file by name, with its place in the file baked into the shape */
@@ -20520,7 +20545,9 @@ const plazaParts = partGroup(async () => {
 		else if (c.name === "train_car") parts.car = c;
 		else parts.scenery.push(c);
 	}
-	return parts.loco && parts.car && lay.slots?.length ? {plaza: {parts, lay}} : null;
+	/* the people who walk there; without them the town is only quieter */
+	const folk = await import("./js/folk.js").catch(e => console.warn("folk", e));
+	return parts.loco && parts.car && lay.slots?.length ? {plaza: {parts, lay, folk}} : null;
 });
 /* the older village: its houses use the same kit as the rooms, plus town.glb */
 const villageParts = partGroup(async () => {
@@ -20963,6 +20990,7 @@ const stillKey = m =>
 		m.emissive?.getHex(),
 		m.emissiveIntensity,
 		m.userData.tone,
+		m.userData.place,
 		m.envMapIntensity,
 		m.toneMapped,
 		m.depthWrite,
@@ -21921,11 +21949,21 @@ async function buildScene() {
 		toned = new Map();
 	/* a shining thing that is switched off looks like glass */
 	const OFF = {lamp: new THREE.Color("#e9dfcc"), win: new THREE.Color("#7d98ab")};
+	/* the more people really study in a house, the brighter its windows, by day too; one with nobody inside keeps half of its evening light */
+	const litBy = id => {
+		const r = who(id).r,
+			k = r ? Math.min(1, 0.25 + r * 0.15) : 0;
+		return G4.win * (0.5 + 0.5 * k) + (1 - G4.win) * k * 0.6;
+	};
 	const setTone = m => {
 		const k = m.userData.tone,
 			[c, e] = toned.get(m);
-		if (k === "lamp" || k === "win") {
-			const on = G4[k];
+		if (k === "sign") {
+			/* the moon and the stars on a roof: their own colour by day, a light at night */
+			m.color.copy(c);
+			m.emissiveIntensity = Math.min(e, HQ ? SHINE : e) * G4.win;
+		} else if (k === "lamp" || k === "win") {
+			const on = m.userData.place ? litBy(m.userData.place) : G4[k];
 			m.color.copy(OFF[k]).lerp(c, on);
 			if (m.emissive) m.emissiveIntensity = Math.min(e, HQ ? SHINE : e) * on;
 		} else m.color.setRGB(c.r * G4[k][0], c.g * G4[k][1], c.b * G4[k][2]);
@@ -22733,16 +22771,25 @@ float way(vec2 p){return ${way.glsl};}
 		walls: ["#efe4cc", "#e8dcc4", "#d8cbb0"]
 	};
 	/* the lamps and windows of the 3D files, by the names of their materials */
-	const litWindows = m => {
-		if (/^(glow|blueglow|moon|shoji|t_win)$/.test(m.name)) tone(m, "win");
-		else if (/^(lamp|t_lamp)$/.test(m.name)) globe(tone(m, "lamp"));
-		else tone(m, "things");
-	};
+	const WIN_MAT = /^(glow|blueglow|moon|shoji|t_win)$/,
+		litWindows = m => {
+			if (WIN_MAT.test(m.name)) tone(m, "win");
+			else if (/^(lamp|t_lamp)$/.test(m.name)) globe(tone(m, "lamp"));
+			else if (m.name === "bulb") tone(m, "lamp");
+			else if (m.name === "neon") tone(m, "sign");
+			else tone(m, "things");
+		};
 	/* the library is one picture: its painted blue panes below the roof get the light of the other windows */
-	const lib = (Map3D.lib ||= {value: 0}); /* one for the whole visit, like BEND */
+	const lib = (Map3D.lib ||= {value: 0}) /* one for the whole visit, like BEND */,
+		libLawn = (Map3D.lawn ||= {value: new THREE.Vector3()});
 	const litLibrary = o => {
 		const m = o.material;
-		byHour(q => (lib.value = q.win));
+		/* its painted lawn takes the colour of the grass it lies on, its bushes that of the other bushes */
+		byHour(q => {
+			lib.value = litBy("grand");
+			const g = new THREE.Color("#4f7a42");
+			libLawn.value.set(g.r * q.land[0], g.g * q.land[1], g.b * q.land[2]);
+		});
 		if (m.userData.lib) return;
 		m.userData.lib = 1;
 		o.geometry.computeBoundingBox();
@@ -22751,14 +22798,17 @@ float way(vec2 p){return ${way.glsl};}
 		m.customProgramCacheKey = () => "library";
 		m.onBeforeCompile = sh => {
 			sh.uniforms.uWin = lib;
+			sh.uniforms.uLawn = libLawn;
 			sh.vertexShader =
 				"varying float vHi;\n" +
 				sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvHi=position.y;");
 			sh.fragmentShader =
-				"varying float vHi;uniform float uWin;\n" +
+				"varying float vHi;uniform float uWin;uniform vec3 uLawn;\n" +
 				sh.fragmentShader.replace(
 					"#include <emissivemap_fragment>",
 					`vec3 pc=sampledDiffuseColor.rgb;float wp=smoothstep(.12,.35,pc.b-pc.r)*smoothstep(.03,.14,pc.b-pc.g)*step(vHi,${top})*uWin;
+float green=smoothstep(.1,.3,pc.g-pc.b)*smoothstep(-.02,.1,pc.g-pc.r)*(1.-smoothstep(2.3,2.9,vHi)),low=1.-smoothstep(.45,.7,vHi);
+diffuseColor.rgb=mix(diffuseColor.rgb,uLawn*mix(clamp(pc.g*1.9,.35,1.5),clamp(pc.g*1.3+.12,.7,1.12),low),green);
 diffuseColor.rgb*=1.-wp*.85;totalEmissiveRadiance+=vec3(1.,.62,.26)*wp*1.3;`
 				);
 		};
@@ -22799,7 +22849,9 @@ diffuseColor.rgb*=1.-wp*.85;totalEmissiveRadiance+=vec3(1.,.62,.26)*wp*1.3;`
 		cityKind = "village",
 		cityLay = null,
 		puffXZ = [-13.6, 12.7],
-		train = null;
+		train = null,
+		street =
+			null; /* the people in the streets, the boards at the doors and the windows: follows the real numbers */
 	let cityOut = (x, z) => Math.abs(x) > 58 || z > 31 || (z < -45.2 && Math.hypot(x - 22, z + 50) > 7.4);
 	const ROOM3D = {
 		class: classroom,
@@ -24913,6 +24965,7 @@ vColor=vec4(color.rgb*(color.a<.1?instanceColor.xyz:color.a<.7?own:vec3(1.)),1.)
 		if (eyeOn && P.seat >= 0 && !glide) eyeCam();
 		if (me3 && !CITY) W.syncSeat();
 		people();
+		street?.news();
 		for (const l of pts) l.intensity = l.userData.b + focusN * l.userData.k;
 		if (!OUT) {
 			ring.visible = sel >= 0 && !eyeOn;
@@ -25122,9 +25175,22 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 					: []),
 				...spots.map(sp => {
 					const lk = sp.lock || (sp.map && !isOpen(sp.map)),
-						far = camera.position.distanceTo(controls.target) > 64;
+						far = camera.position.distanceTo(controls.target) > 64,
+						/* from far away on a phone a closed house shows only its lock when the name would be wider than the house: open names first, and nothing hides a building */
+						tiny =
+							lk &&
+							far &&
+							upright() &&
+							sp.half &&
+							t(sp.name).length * 12 + 40 >
+								(sp.half * 2 * stage.clientHeight) /
+									(2 *
+										camera.position.distanceTo(pv.set(sp.x, 0, sp.z)) *
+										Math.tan((camera.fov * Math.PI) / 360));
 					return {
 						key: sp.key,
+						lock: lk,
+						say: tiny ? t(sp.name) + "、" + t("leftShort", {left: leftFor(sp.map)}) : "",
 						x: sp.x,
 						y: sp.y,
 						z: sp.z,
@@ -25133,9 +25199,10 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 							"big" +
 							(lk ? " lock" : "") +
 							(far ? " far" : "") +
+							(tiny ? " tiny" : "") +
 							(Coach.k === "coachTown" && sp.key === Coach.GOAL ? " aim" : ""),
 						html:
-							`<b>${lk ? ic("lock", "lk") : sp.map ? '<i class="pin"></i>' : ""}${sp.map ? crownOf(sp.map) : ""}${esc(t(sp.name))}</b>` +
+							`<b>${lk ? ic("lock", "lk") : sp.map ? '<i class="pin"></i>' : ""}${tiny ? "" : (sp.map ? crownOf(sp.map) : "") + esc(t(sp.name))}</b>` +
 							(x => (far || !x ? "" : `<span>${esc(x)}</span>`))(
 								sp.map
 									? [lk && t("leftShort", {left: leftFor(sp.map)}), whoShort(who(sp.map))]
@@ -25265,6 +25332,7 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 				b.dataset.act = it.key;
 				if (it.key === "me")
 					b.setAttribute("aria-label", t(near ? "meBack" : "meTap", {n: P.nick || t("defName")}));
+				else if (it.say) b.setAttribute("aria-label", it.say);
 				else b.removeAttribute("aria-label");
 				/* only a sign, nothing to press */
 				b.tabIndex = it.cls.endsWith("sign") ? -1 : 0;
@@ -25275,6 +25343,7 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 				px: ((pv.x + 1) / 2) * W,
 				py: ((1 - pv.y) / 2) * H,
 				foot,
+				lock: !it.aim && it.lock ? 1 : 0,
 				z: it.aim ? -9 : pv.z
 			});
 		});
@@ -25285,8 +25354,8 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 			q.w = q.b.offsetWidth;
 			q.h = q.b.offsetHeight;
 		}
-		/* town: nearer building labels keep their place, farther ones move out of the way: up while they stay near their roof, otherwise down the front */
-		if (CITY) pos.sort((a, c) => a.z - c.z);
+		/* town: the names of open places first; nearer labels keep their place, farther ones move out of the way: up while they stay near their roof, otherwise down the front */
+		if (CITY) pos.sort((a, c) => a.lock - c.lock || a.z - c.z);
 		for (const q of pos) {
 			const {w, h} = q,
 				x0 = Math.max(EDGE + w / 2, Math.min(W - EDGE - w / 2, q.px)),
@@ -26073,6 +26142,7 @@ float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i)
 			dz = z - BEND.uBendC.value.y;
 		return (dx * dx + dz * dz) * BEND.uBend.value;
 	};
+	street?.fill();
 	/* large surfaces (ground, plazas, roads, big walls) get extra vertices so they bend as smoothly as what stands on them */
 	if (BEND.uBend.value) {
 		try {
@@ -26082,7 +26152,15 @@ float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i)
 			const all = [];
 			scene.traverse(o => all.push(o));
 			for (const o of all) {
-				if (!o.isMesh || o.isInstancedMesh || o.userData.sky || !o.geometry?.attributes?.position) continue;
+				/* fine: a house brings enough corners of its own */
+				if (
+					!o.isMesh ||
+					o.isInstancedMesh ||
+					o.userData.sky ||
+					o.userData.fine ||
+					!o.geometry?.attributes?.position
+				)
+					continue;
 				const g = o.geometry;
 				if (!g.boundingBox) g.computeBoundingBox();
 				const b = g.boundingBox,
@@ -26233,18 +26311,21 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		frustum = new THREE.Frustum(),
 		fm = new THREE.Matrix4(),
 		ball = new THREE.Sphere(new THREE.Vector3(), 4.5);
+	/* the train and the people in the streets go by the same clock */
 	const trainStep = () => {
 		trainMoves = false;
 		if (!train || REDUCED) return;
+		frustum.setFromProjectionMatrix(fm.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+		trainMoves = !!street?.step(trainTime(), frustum);
 		const x = train.cars[0][0].position.x;
 		train.at(trainTime());
-		if (train.cars[0][0].position.x === x) return;
-		frustum.setFromProjectionMatrix(fm.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+		if (trainMoves || train.cars[0][0].position.x === x) return;
 		trainMoves = train.cars.some(([m]) => {
 			ball.center.set(m.position.x, 1 - bendY(m.position.x, m.position.z), m.position.z);
 			return frustum.intersectsSphere(ball);
 		});
 	};
+	street?.news(true);
 	/* what in this scene moves by itself: [ms until the next frame, reason]; no reason = only look again; null = nothing until something happens */
 	const beat = () => {
 		if (MY || Draw.covered()) return null;
@@ -28224,6 +28305,244 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 	/* ---------- Focusfamily at night: every lit window is someone studying ---------- */
 	/* the plaza town (tools/blender/plaza.py → assets/plaza.glb + plaza.json): a round square with a fountain, the study buildings in a ring
      around it facing the square, and a little train that circles the whole town and stops at the station. Falls back to city() if it did not load */
+	/* what shows that others study: figures who walk from house to house (as many as really study now), a board with the number at every door, windows that are brighter where more
+	   people are. Nothing in it is made up: 見本 people are pale, carry their sign and are in no number */
+	function townLife(L, F) {
+		const at = L.slots.map(s => {
+				/* beside the path, left of the door as one comes from the square, turned to whoever comes */
+				const a = Math.atan2(s.x, s.z),
+					r = Math.hypot(s.x, s.z) - s.front - 1.1,
+					side = s.half > 6 && s.map !== "grand" ? -3.6 : -2.7;
+				return {
+					map: s.map,
+					x: Math.sin(a) * r + Math.cos(a) * side,
+					z: Math.cos(a) * r - Math.sin(a) * side,
+					ry: s.ry
+				};
+			}),
+			/* one picture for all boards: twelve fields */
+			c = document.createElement("canvas"),
+			CW = 256,
+			CH2 = 128;
+		c.width = CW * 4;
+		c.height = CH2 * 3;
+		const g = c.getContext("2d"),
+			tx = new THREE.CanvasTexture(c);
+		tx.colorSpace = THREE.SRGBColorSpace;
+		tx.anisotropy = 4;
+		const words = (s, x, y, px, col, w) => {
+			g.font = `700 ${px}px "Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif`;
+			g.textAlign = "center";
+			g.textBaseline = "middle";
+			g.fillStyle = col;
+			g.fillText(s, x, y, w);
+		};
+		const field = (i, id) => {
+			const x = (i % 4) * CW,
+				y = Math.floor(i / 4) * CH2,
+				w = who(id);
+			g.fillStyle = "#8a5a38";
+			g.fillRect(x, y, CW, CH2);
+			g.fillStyle = "#fdf6e6";
+			g.beginPath();
+			g.roundRect(x + 10, y + 10, CW - 20, CH2 - 20, 14);
+			g.fill();
+			if (w.r) {
+				g.fillStyle = "#3f8f4e";
+				g.beginPath();
+				g.arc(x + 42, y + 64, 11, 0, 7);
+				g.fill();
+				words(t("whoReal", w), x + 146, y + 66, 50, "#3b2a22", 176);
+			} else if (!isOpen(id)) {
+				/* a closed lock, and how much is still to do */
+				g.strokeStyle = g.fillStyle = "#8a7566";
+				g.lineWidth = 7;
+				g.beginPath();
+				g.arc(x + 128, y + 42, 12, Math.PI, 0);
+				g.stroke();
+				g.beginPath();
+				g.roundRect(x + 107, y + 42, 42, 28, 6);
+				g.fill();
+				words(t("leftShort", {left: leftFor(id)}), x + 128, y + 92, 30, "#6a5648", 220);
+			} else words(t("doorOpen"), x + 128, y + 66, 38, "#3b2a22", 214);
+		};
+		/* the board: a frame on two legs, leaning back a little. The legs take their colour from the frame in the picture */
+		const parts = at.flatMap((d, i) => {
+			const put = (geo, x, y, z, u) => {
+					const q = geo.index ? geo.toNonIndexed() : geo,
+						uv = q.attributes.uv,
+						n = q.attributes.normal;
+					for (let k = 0; k < uv.count; k++) {
+						const f = u && n.getZ(k) > 0.9;
+						uv.setXY(
+							k,
+							((i % 4) + (f ? uv.getX(k) : 0.02)) / 4,
+							1 - (Math.floor(i / 4) + (f ? 1 - uv.getY(k) : 0.03)) / 3
+						);
+					}
+					return q
+						.translate(x, y, z)
+						.rotateX(u ? -0.12 : 0)
+						.rotateY(d.ry)
+						.translate(d.x, 0, d.z);
+				},
+				leg = () => new THREE.BoxGeometry(0.11, 1.0, 0.11);
+			return [
+				put(new THREE.BoxGeometry(2, 1, 0.12), 0, 1.35, 0.12, true),
+				put(leg(), -0.8, 0.5, -0.06),
+				put(leg(), 0.8, 0.5, -0.06)
+			];
+		});
+		const boardM = tone(M("#ffffff", {map: tx, roughness: 0.9}), "things"),
+			boards = new THREE.Mesh(mergeGeometries(parts), boardM);
+		boards.userData.fine = true;
+		scene.add(boards);
+		let shown = "";
+		const paint = () => {
+			const k = JSON.stringify(at.map(d => [who(d.map).r, isOpen(d.map) || leftFor(d.map)]));
+			if (k === shown) return;
+			shown = k;
+			at.forEach((d, i) => field(i, d.map));
+			tx.needsUpdate = true;
+		};
+		/* the figures. In the light quality at most twelve */
+		const most = HQ ? 24 : 12,
+			letters = [() => ((shown = ""), paint())]; /* what is drawn again once the round letters are here */
+		let crowd = null,
+			step = () => false;
+		/* later than the town itself: it needs the materials and sizes of the people */
+		const fill = () => {
+			if (!F) return;
+			crowd = F.crowd(L, {seed: hash(dayKey(now()) + "folk") % 1e6, weigh: id => who(id).r});
+			const meshes = F.folkMeshes(THREE, tone(TM("#ffffff", {roughness: 0.92}), "things")),
+				shades = new THREE.InstancedMesh(
+					new THREE.PlaneGeometry(1.7, 1.7).rotateX(-Math.PI / 2),
+					new THREE.MeshBasicMaterial({map: shTex, transparent: true, depthWrite: false}),
+					F.MOST + 6
+				),
+				mk = document.createElement("canvas"),
+				m4 = new THREE.Matrix4(),
+				q4 = new THREE.Quaternion(),
+				up = new THREE.Vector3(0, 1, 0),
+				p3 = new THREE.Vector3(),
+				s3 = new THREE.Vector3();
+			mk.width = 144;
+			mk.height = 80;
+			const mg = mk.getContext("2d");
+			const mt = new THREE.CanvasTexture(mk),
+				mark = () => {
+					mg.clearRect(0, 0, 144, 80);
+					mg.fillStyle = "#fffaf0";
+					mg.strokeStyle = "#8a7566";
+					mg.lineWidth = 4;
+					mg.beginPath();
+					mg.roundRect(3, 3, 138, 66, 33);
+					mg.fill();
+					mg.stroke();
+					mg.font = '700 43px "Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif';
+					mg.textAlign = "center";
+					mg.textBaseline = "middle";
+					mg.fillStyle = "#5a463a";
+					mg.fillText(t("sample"), 72, 38);
+					mt.needsUpdate = true;
+				};
+			mt.colorSpace = THREE.SRGBColorSpace;
+			mark();
+			letters.push(mark);
+			const signs = F.signMesh(THREE, mt, [43, 24], 6);
+			shades.frustumCulled = false;
+			shades.userData.noCast = true;
+			scene.add(...meshes, shades, signs);
+			const colours = f => {
+				const [a, b, d, e] = f.look,
+					pick = (l, u) => l[Math.floor(u * l.length)],
+					set = [
+						pick(["#c8704f", "#5d8076", "#d9a24a", "#55688f", "#b8705e", "#7d9276", "#806080", "#e8dcc4"], a),
+						pick(hairCols, b),
+						pick(SKIN, d),
+						pick(["#4f5d86", "#6a5a4a", "#3f4a5a", "#8a7a66"], e)
+					];
+				/* 見本 people in the same soft colours as in the rooms */
+				return set.map((x, i) => (f.sample ? pale(x, ...SOFT[i]) : new THREE.Color(x)));
+			};
+			const SOFT = [[0.42], [0.5, "#d8ad88"], [0.2, "#ffe9d6"], [0.42]],
+				see = new THREE.Sphere(new THREE.Vector3(), 1.8);
+			/* everybody at the time s; says whether somebody who walks is in the picture */
+			step = (s, view) => {
+				crowd.at(s);
+				const n = meshes.map(() => 0);
+				let k = 0,
+					l = 0,
+					moves = false;
+				signs.userData.size(renderer.domElement.clientWidth || 1, renderer.domElement.clientHeight || 1);
+				for (const f of crowd.all) {
+					if (!f.k) continue;
+					const i = Math.floor(f.look[4] * meshes.length) % meshes.length,
+						m = meshes[i],
+						A = m.userData.at,
+						at = n[i]++;
+					f.cols ||= colours(f);
+					q4.setFromAxisAngle(up, f.ry);
+					s3.setScalar(TALL * f.k * (0.92 + f.look[3] * 0.12));
+					p3.set(f.x, -0.03 * f.sit, f.z);
+					m.setMatrixAt(at, m4.compose(p3, q4, s3));
+					f.cols.forEach((c, j) => c.toArray(A[["iCloth", "iHair", "iSkin", "iPants"][j]].array, at * 3));
+					A.iGait.array.set([f.ph, f.walk, f.sit], at * 3);
+					shades.setMatrixAt(k++, m4.makeScale(f.k, 1, f.k).setPosition(f.x, 0.09, f.z));
+					if (f.sample) signs.setMatrixAt(l++, m4.makeTranslation(f.x, 1.78 * TALL - 0.35 * f.sit, f.z));
+					if (f.walk && view && !moves) {
+						see.center.set(f.x, 1.2 - bendY(f.x, f.z), f.z);
+						moves = view.intersectsSphere(see);
+					}
+				}
+				meshes.forEach((m, i) => {
+					m.count = n[i];
+					m.visible = n[i] > 0;
+					m.instanceMatrix.needsUpdate = true;
+					for (const a of Object.values(m.userData.at)) a.needsUpdate = true;
+				});
+				shades.count = k;
+				shades.visible = k > 0;
+				shades.instanceMatrix.needsUpdate = true;
+				signs.count = l;
+				signs.visible = l > 0;
+				signs.instanceMatrix.needsUpdate = true;
+				return moves;
+			};
+		};
+		/* the numbers of the server have come or changed. first: the picture begins with everybody on their way, not all in the doors */
+		const news = first => {
+			paint();
+			if (first)
+				document.fonts?.load?.('700 50px "Zen Maru Gothic"', "いま人あと時間分いています見本0123456789").then(
+					() => {
+						if (dead) return;
+						letters.forEach(f => f());
+						request();
+					},
+					() => {}
+				);
+			for (const m of toned.keys()) if (m.userData.place) setTone(m);
+			lib.value = litBy("grand");
+			if (!crowd) return;
+			const r = whoTown().r,
+				s = trainTime();
+			/* the same rule as in a room: three at most, fewer as soon as somebody real is there */
+			crowd.set(Math.min(most, r), Math.max(0, Ambient.MAX - 2 * r), s, first || REDUCED);
+			step(s);
+		};
+		return {
+			fill,
+			news,
+			step: (s, view) => step(s, view),
+			get crowd() {
+				return crowd;
+			},
+			boards,
+			at,
+			cols: at.map(d => ({x: d.x, z: d.z, r: 0.5}))
+		};
+	}
 	async function plazaCity() {
 		const L = CG.plaza.lay,
 			T = CG.plaza.parts;
@@ -28291,7 +28610,14 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			g.rotation.y = s.ry;
 			g.traverse(m => {
 				if (!m.isMesh) return;
+				/* the windows of every house have a material of their own: how bright they are says how many study inside */
+				if (WIN_MAT.test(m.material.name)) {
+					const own = (m.material = m.material.clone());
+					own.userData.place = s.map;
+					bin.push(() => own.dispose());
+				}
 				litWindows(m.material);
+				m.userData.fine = !m.material.map;
 				if (m.material.map) litLibrary(m);
 				if (HQ) m.castShadow = m.receiveShadow = true;
 			});
@@ -28346,6 +28672,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 				name: NAME[s.map],
 				x: s.x + fx * cz,
 				y: s.map === "light" ? 21 : h + 1.6,
+				half: s.half,
 				z: s.z + fz * cz
 			});
 			if (s.map === "cafe") {
@@ -28427,6 +28754,8 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			at(REDUCED ? 0 : performance.now() / 1000);
 			train = {cars, at};
 		}
+		street = townLife(L, CG.plaza.folk);
+		for (const c of street.cols) cols.push(c);
 		const W0 = L.walk;
 		return {
 			home: () => {

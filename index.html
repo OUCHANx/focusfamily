@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-RAcebwocl7sDdiPuIF8Hz5KGNT/aVUz9HeuUXc/h7/U=' 'sha256-Gz3G9lXiMmykeCaCEGFNeU7/kNolta922AbI5XuIqi0=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-e9KDmrsdEhZTfJj11T1Bdv7yNxREGFUagRZDNKQn+6M='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-RAcebwocl7sDdiPuIF8Hz5KGNT/aVUz9HeuUXc/h7/U=' 'sha256-Gz3G9lXiMmykeCaCEGFNeU7/kNolta922AbI5XuIqi0=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-a3HpNdcJ8Rq/teqqcYHbYZw/qRn4K2WQ+vPN3Qu8R+s='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -6434,7 +6434,7 @@ body:has(#travel:not([hidden])) .over{
 	--ball:48px}
 .menu.quiet .go>.ball{
 	background:var(--card);
-	color:var(--lamp);
+	color:var(--lamp2);
 	box-shadow:0 4px 0 var(--ledge),0 0 0 2px var(--edge)
 }
 /* the time stands in the ball, a ring around it shows how much of the session is done (--p) */
@@ -10757,6 +10757,14 @@ body.inroom .stage:has(#b-chat:not([hidden])) .hud.tl{
 #plHere .acts{
 	margin:0
 }
+#b-town{
+	display:inline-flex;
+	align-items:center;
+	gap:var(--space-2)
+}
+#b-town .ic{
+	display:block
+}
 .occ{
 	display:flex;
 	flex-wrap:wrap;
@@ -10783,9 +10791,44 @@ body.inroom .stage:has(#b-chat:not([hidden])) .hud.tl{
 	background:var(--tile-sun);
 	color:var(--ink)
 }
+/* both the same: a picture, a small word, a big figure */
+#plHere :is(.dayrow,.cd){
+	display:flex;
+	align-items:center;
+	gap:10px;
+	font:var(--fw-strong) var(--fs-3)/var(--lh-tight) var(--font);
+	text-align:start;
+	text-decoration:none
+}
+#plHere .dayrow[hidden]{
+	display:none
+}
+#plHere :is(.dayrow span,.cd .u-txt){
+	flex:1;
+	display:grid;
+	gap:1px;
+	min-width:0
+}
+#plHere :is(.dayrow span b,.cd small){
+	font-size:var(--fs-2);
+	font-weight:var(--fw-strong);
+	overflow-wrap:anywhere
+}
+#plHere :is(.dayrow small,.cd b){
+	font-size:var(--fs-4);
+	font-weight:var(--fw-title);
+	font-variant-numeric:tabular-nums;
+	white-space:nowrap
+}
+#plHere .cd .ic{
+	flex:none;
+	width:36px;
+	height:36px
+}
 #plHere .dayrow .ring{
-	width:34px;
-	height:34px;
+	flex:none;
+	width:36px;
+	height:36px;
 	stroke-width:4
 }
 #plHere .dayrow .ring circle:not(.on){
@@ -10800,32 +10843,8 @@ body.inroom .stage:has(#b-chat:not([hidden])) .hud.tl{
 #plHere:has(>#cdcard:not([hidden])) .dayrow em{
 	display:none
 }
-#plHere:has(>#cdcard:not([hidden])) .dayrow span{
-	display:grid
-}
-.cd{
-	display:flex;
-	align-items:center;
-	justify-content:space-between;
-	gap:var(--space-2);
-	text-decoration:none
-}
 #plHere .cd{
 	background:var(--tile-coral)
-}
-.cd span{
-	min-width:0;
-	word-break:auto-phrase;
-	font-size:var(--fs-2);
-	font-weight:var(--fw-strong);
-	line-height:var(--lh-tight);
-	overflow-wrap:anywhere
-}
-.cd b{
-	flex:none;
-	font-size:var(--fs-5);
-	font-weight:var(--fw-title);
-	white-space:nowrap
 }
 .zones{
 	display:grid;
@@ -10868,58 +10887,21 @@ body.inroom .stage:has(#b-chat:not([hidden])) .hud.tl{
 	display:grid;
 	margin-top:var(--space-2)
 }
-.people button{
-	display:grid;
-	grid-template-columns:28px minmax(0,1fr) auto;
-	align-items:center;
-	gap:var(--space-3);
-	min-height:52px;
-	padding:var(--space-1) var(--space-2);
-	border:0;
-	border-radius:var(--r-m);
-	background:none;
-	color:inherit;
-	font:inherit;
-	text-align:start;
-	cursor:pointer
+.people .u-row{
+	padding-inline:var(--space-1)
 }
-.people button+button{
-	border-top:1.5px solid var(--line);
-	border-radius:0
-}
-.people button[aria-pressed=true]{
+.people .u-row[aria-pressed=true]{
 	border-radius:var(--r-m);
 	background:var(--pick)
 }
-.people i{
-	width:28px;
-	height:28px;
-	border:4px solid var(--card2);
-	border-radius:50%
-}
-.people :is(b,small){
-	display:block;
-	overflow:hidden;
-	text-overflow:ellipsis;
-	white-space:nowrap
-}
-.people b{
-	font-weight:var(--fw-strong)
-}
-.people small{
-	font-size:var(--fs-2);
-	color:var(--soft)
+.people .u-face .ic{
+	padding:4px
 }
 .people em{
+	flex:none;
 	font-style:normal;
 	font-size:var(--fs-2);
-	color:var(--soft);
-	white-space:nowrap
-}
-.people .live{
-	margin-inline-start:var(--space-1);
-	font-size:var(--fs-1);
-	color:var(--green)
+	color:var(--soft)
 }
 /* the seats as numbers: free, taken, yours */
 .legend{
@@ -11083,14 +11065,21 @@ details.list summary{
 	}
 }
 @media(max-width:374.98px){
-	#plHere:has(>#cdcard:not([hidden]))>:is(.dayrow,#cdcard){
-		grid-column:1/-1
-	}
 	#plHere :is(.dayrow,.cd){
-		min-height:var(--hit)
+		padding-inline:var(--space-2) 2px;
+		gap:6px
 	}
-	#plHere:has(>#cdcard:not([hidden])) .dayrow span{
-		display:flex
+	#plHere :is(.dayrow .ring,.cd .ic){
+		width:28px;
+		height:28px
+	}
+	#plHere :is(.dayrow span b,.cd small){
+		font-size:var(--fs-1);
+		letter-spacing:0
+	}
+	#plHere :is(.dayrow small,.cd b){
+		font-size:var(--fs-3);
+		white-space:normal
 	}
 }
 @media(max-height:499.98px){
@@ -11237,11 +11226,20 @@ details.list summary{
 	background:var(--danger)
 }
 #drawer .pagelinks{
+	display:grid;
+	grid-template-columns:repeat(3,auto);
+	justify-content:space-between;
+	gap:0 var(--space-2);
 	margin-top:var(--space-4);
 	padding-top:var(--space-3);
 	border-top:1.5px solid var(--line)
 }
 @media(max-width:374.98px){
+	#drawer .pagelinks{
+		grid-template-columns:repeat(2,auto);
+		justify-content:start;
+		column-gap:var(--space-5)
+	}
 	.more b{
 		font-size:var(--fs-0)
 	}
@@ -11251,6 +11249,9 @@ details.list summary{
 	}
 }
 @media(max-height:499.98px){
+	#drawer .pagelinks{
+		grid-template-columns:repeat(6,auto)
+	}
 	.drawer{
 		width:min(660px,calc(100% - 2*var(--space-2)))
 	}
@@ -11331,7 +11332,8 @@ details.list summary{
 	overflow-wrap:anywhere
 }
 .hello h3 span{
-	display:inline-block
+	display:inline-block;
+	word-break:normal
 }
 .hello .heweek{
 	display:grid;
@@ -11387,6 +11389,30 @@ details.list summary{
 	}
 	.hello .hefoot{
 		grid-column:2
+	}
+}
+/* small phones: the button is seen without scrolling */
+@media(max-height:619.98px) and (min-height:500px),(max-width:374.98px){
+	.hello .spirit{
+		width:52px;
+		height:52px
+	}
+	.stage .bcard.hello h3{
+		font-size:var(--fs-4)
+	}
+	.stage .bcard.hello .hefoot{
+		position:sticky;
+		bottom:calc(-1*var(--pad));
+		z-index:1;
+		margin:0 calc(-1*var(--pad)) calc(-1*var(--pad));
+		padding:var(--space-1) var(--pad) calc(var(--pad) + 2px);
+		background:var(--card)
+	}
+}
+@media(max-height:619.98px) and (min-height:500px){
+	.hello .heplace .ph{
+		width:64px;
+		height:48px
 	}
 }
 /* 9. the first way: ともる says what comes next */
@@ -11774,7 +11800,7 @@ details.list summary{
     <div class="places" id="places" hidden>
      <div class="sh"><span class="sh-ic" data-ic="places"></span><h3 id="occTitle"></h3><button type="button" class="close" data-shut aria-label="閉じる">✕</button></div>
      <div id="plHere"><p class="occ" id="occsub"></p><button type="button" class="dayrow" data-day hidden></button><div id="cdcard" hidden></div>
-      <div class="acts" id="plActs"><button type="button" class="btn" id="b-town" data-i="nvOut">町へ出る</button></div>
+      <div class="acts" id="plActs"><button type="button" class="btn" id="b-town"><span data-ic="places"></span><span data-i="nvOut">町へ出る</span></button></div>
       <div class="zones" id="zones"></div>
       <div id="peopleCard"><h4 id="peopleT"></h4><div class="people" id="people"></div></div>
      </div>
@@ -11784,7 +11810,7 @@ details.list summary{
     <div class="sessbar" id="sessBar" hidden><div class="shline" id="shLine" hidden></div><button type="button" class="btn" id="b-sess"></button><button type="button" class="btn" id="b-cont" hidden></button></div>
     <div class="tagtip" id="tagTip" hidden aria-hidden="true"></div><canvas class="mini" id="mini" width="300" height="300" hidden></canvas>
    </div>
-   <div class="legend"><span><i style="background:var(--lamp)"></i><span data-i="lgFocus">集中中</span></span><span><i style="background:var(--green)"></i><span data-i="lgBreak">休憩中</span></span><span><i style="background:var(--purple)"></i><span data-i="lgSolo">ひとり札（両隣は空席のまま）</span></span><span><i style="background:none;box-shadow:inset 0 0 0 2px currentColor"></i><span data-i="lgFree">座れる席</span></span></div>
+   <div class="legend"><span><i style="background:var(--st-focus)"></i><span data-i="lgFocus">集中中</span></span><span><i style="background:var(--sun)"></i><span data-i="lgBreak">休憩中</span></span><span><i style="background:var(--purple)"></i><span data-i="lgSolo">ひとり札（両隣は空席のまま）</span></span><span><i style="background:none;box-shadow:inset 0 0 0 2px currentColor"></i><span data-i="lgFree">座れる席</span></span></div>
    <details class="list" id="list"><summary data-i="pickList">一覧から席を選ぶ</summary><div id="grids"></div></details>
   </div>
   <div>
@@ -12152,8 +12178,6 @@ const I18N = {
 		soloOn: "ひとり札を出す",
 		soloOff: "ひとり札をしまう",
 		cdNone: "試験の日を入れると、残りの日数がここに出ます。",
-		cdLeft: "まで、あと",
-		cdDays: "{n}日",
 		cdToday: "今日が本番",
 		customLabel: "集中する分数（5〜180分）",
 		subjLabel: "科目",
@@ -12901,8 +12925,6 @@ const I18N = {
 		soloOn: "Show solo card",
 		soloOff: "Put solo card away",
 		cdNone: "Add an exam date and the countdown appears here.",
-		cdLeft: "",
-		cdDays: "{n} days left",
 		cdToday: "Exam day",
 		customLabel: "Focus minutes (5–180)",
 		subjLabel: "Subject",
@@ -19215,17 +19237,17 @@ function openCard(k) {
 }
 /* one line of why a student would choose this place */
 Object.assign(I18N.ja, {
-	why_grand: "静か・本に囲まれた長い机",
-	why_class: "教室の席・夕焼けの窓",
-	why_bloom: "花がいっぱいの明るいカフェ",
-	why_cafe: "コーヒーの香る小さな店",
-	why_train: "窓の外は、ずっと星空",
-	why_light: "海と町が見える高い部屋",
-	why_obs: "星空のドームの下",
-	why_green: "緑に囲まれたガラスの家",
-	why_wa: "畳と障子の静かな部屋",
-	why_roof: "夜景の見える屋上",
-	why_night: "仕切りつき・ひとりで集中",
+	why_grand: "静か・長い机",
+	why_class: "夕焼けの教室",
+	why_bloom: "花でいっぱい",
+	why_cafe: "コーヒーの香り",
+	why_train: "窓の外は星空",
+	why_light: "海と町が見える",
+	why_obs: "星空のドーム",
+	why_green: "緑のガラスの家",
+	why_wa: "畳と障子・静か",
+	why_roof: "夜景が見える",
+	why_night: "ひとりで集中",
 	why_my: "自分だけの机と庭",
 	plOpen: "入れる場所",
 	plNext: "次に開く場所",
@@ -19779,7 +19801,7 @@ function renderCountdown() {
 		el = $("cdcard");
 	el.hidden = !up;
 	el.innerHTML = up
-		? `<a class="cd" href="#exam"><span>${esc(up.name)}${exLeft(up) ? esc(t("cdLeft")) : ""}</span><b>${esc(exLeft(up) ? t("cdDays", {n: exLeft(up)}) : t("cdToday"))}</b></a>`
+		? `<a class="cd" href="#exam">${ic("calendar")}<span class="u-txt"><small>${esc(up.name)}</small> <b>${esc(exLeft(up) ? t("nvDays", {n: exLeft(up)}) : t("cdToday"))}</b></span></a>`
 		: "";
 }
 /* the timer only appears once you sit at a study seat (or while a session is running) */
@@ -19825,15 +19847,16 @@ function timerVis() {
 	const w = P.mine ? null : P.city ? whoTown() : who(P.map),
 		up = P.city ? nextExam() : null;
 	/* today's ring stands here before a session only; while one runs nothing counts but the time that is left */
-	const day = S.phase === "idle" && !P.mine && sessions.length ? Day.now() : null;
+	const about = w ? whoShort(w) : "",
+		day = S.phase === "idle" && !P.mine && sessions.length ? Day.now() : null;
 	$("placeChip").innerHTML =
 		(day
 			? `<span class="pc-r">${dayRing(day)}${day.done ? "" : ic("places")}</span><span class="vh">${esc(dayText(day))}</span>`
 			: `<span class="pc-r">${ic(P.mine ? "home" : "places")}</span>`) +
-		`<span class="pc-t"><b data-place="${P.city ? "city" : P.mine ? "my" : P.map}">${esc(t(P.city ? "mapCity" : P.mine ? "mapMy" : MAP.name))}</b>${w && !w.off ? `<small>${phrases(whoText(w), /(?<=・)/)}</small>` : ""}</span>` +
+		`<span class="pc-t"><b data-place="${P.city ? "city" : P.mine ? "my" : P.map}">${esc(t(P.city ? "mapCity" : P.mine ? "mapMy" : MAP.name))}</b>${about ? `<small>${phrases(about, /(?<=・)/)}</small>` : ""}</span>` +
 		(up ? `<span class="pc-cd">${esc(exLeft(up) ? t("nvDays", {n: exLeft(up)}) : t("cdToday"))}</span>` : "");
 	/* the number of people and the days until the exam do not both fit on a phone */
-	$("placeChip").classList.toggle("one", !w || w.off);
+	$("placeChip").classList.toggle("one", !about);
 	$("placeChip").classList.toggle("my", !P.city && !!P.mine);
 	const idle = S.phase === "idle",
 		what = idle ? Bar.plan() : t(Calm.on ? "fvMore" : S.phase === "break" ? "phBreak" : "nvPaused"),
@@ -25228,11 +25251,17 @@ function renderPeople() {
 		.sort((a, b) => ({me: 0, tab: 1, sample: 2})[a.p.kind] - {me: 0, tab: 1, sample: 2}[b.p.kind]);
 	$("peopleT").textContent = t("inRoom");
 	$("people").innerHTML = list
-		.map(({p, i}) =>
-			p.kind === "sample"
-				? `<button type="button" data-s="${i}" aria-pressed="${sel === i}"><i style="background:${esc(p.color || "#888")}"></i><span><b>${esc(p.name)}</b></span><em>${smpMark()}</em></button>`
-				: `<button type="button" data-s="${i}" aria-pressed="${sel === i}"><i style="background:${esc(p.color || "#888")}"></i><span><b>${esc(p.kind === "me" ? p.name + "（" + t("you") + "）" : p.name)}${p.kind === "tab" ? ' <span class="live">● ' + esc(t("liveTag")) + "</span>" : ""}</b><small>${esc(p.task || "—")}</small></span><em>${esc(p.solo ? t("lbSolo") : statusOf(p))}</em></button>`
-		)
+		.map(({p, i}) => {
+			const smp = p.kind === "sample";
+			return UI.person({
+				name: p.kind === "me" ? p.name + "（" + t("you") + "）" : p.name,
+				state: ["focus", "break"].includes(p.phase) ? p.phase : "on",
+				say: smp ? "" : p.task || "",
+				color: p.color,
+				right: `<em>${smp ? smpMark() : esc(p.solo ? t("lbSolo") : statusOf(p))}</em>`,
+				at: `data-s="${i}" aria-pressed="${sel === i}"`
+			});
+		})
 		.join("");
 }
 $("people").addEventListener("click", e => {
@@ -30704,16 +30733,18 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 				cls: p.kind === "me" ? "me" : p.kind === "tab" ? "real" + (p.friend ? " friend" : "") : "smpl",
 				html:
 					p.kind === "me"
-						? `${p.phase === "focus" || p.phase === "break" ? `<i style="background:${brk ? "#7fd28f" : "#ff9a4a"}"></i>` : ""}<b class="you">${esc(t("youTag"))}</b>${p.phase === "focus" && p.since ? ` ${esc(tagTime(p))}` : ""}`
+						? `${p.phase === "focus" || p.phase === "break" ? `<i style="background:${brk ? "var(--sun)" : "var(--st-focus)"}"></i>` : ""}<b class="you">${esc(t("youTag"))}</b>${p.phase === "focus" && p.since ? ` ${esc(tagTime(p))}` : ""}`
 						: p.kind === "sample"
-							? `<i style="background:${p.solo ? "#b48cff" : brk ? "#7fd28f" : "#ff9a4a"}"></i>${esc(p.name)}${smpMark()}`
-							: `<i style="background:${p.solo ? "#b48cff" : brk ? "#7fd28f" : "#ff9a4a"}"></i>${esc(p.name)} · ${p.solo ? esc(t("lbSolo")) : brk ? `<b class="brk">${esc(t(p.act === "wait" ? "shTag" : "breakTag"))}</b>` : esc(tagTime(p))}`
+							? `<i style="background:${p.solo ? "var(--purple)" : brk ? "var(--sun)" : "var(--st-focus)"}"></i>${esc(p.name)}${smpMark()}`
+							: `<i style="background:${p.solo ? "var(--purple)" : brk ? "var(--sun)" : "var(--st-focus)"}"></i>${esc(p.name)} · ${p.solo ? esc(t("lbSolo")) : brk ? `<b class="brk">${esc(t(p.act === "wait" ? "shTag" : "breakTag"))}</b>` : esc(tagTime(p))}`
 			};
 		});
 	};
 	/* the safe frame: name tags stay clear of the bar at the bottom, 12 px at the sides and every chip, button and panel that floats (its own box, not its whole line). Measured again at most 4 times a second */
 	let safe = null,
-		safeAt = -1e9;
+		safeAt = -1e9,
+		/* where the names of the houses lie now */
+		named = [];
 	/* more names than this at once cover the town: the nearest have theirs, the others a dot (open: green, closed: a lock) */
 	const NAMES = 6,
 		EDGE = 12,
@@ -30862,6 +30893,7 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 			if (ok) q.b.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%)`;
 		};
 		pos.forEach(lay);
+		if (CITY) named = done;
 	};
 	Map3D.redraw = () => {
 		safeAt = -1e9;
@@ -34394,19 +34426,29 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 					F.MOST + 6
 				),
 				mk = document.createElement("canvas"),
+				sg3 = new THREE.Vector3(),
+				/* the word stands over the head; where the name of a house lies there, at the feet. Never half under a name */
+				signAt = (f, y) => {
+					sg3.set(f.x, y - bendY(f.x, f.z), f.z).project(camera);
+					const px = ((sg3.x + 1) / 2) * renderer.domElement.clientWidth,
+						py = ((1 - sg3.y) / 2) * renderer.domElement.clientHeight;
+					return !named.some(b => px + 18 > b.l && px - 18 < b.r && py > b.t && py - 24 < b.b);
+				},
 				m4 = new THREE.Matrix4(),
 				q4 = new THREE.Quaternion(),
 				up = new THREE.Vector3(0, 1, 0),
 				p3 = new THREE.Vector3(),
 				s3 = new THREE.Vector3();
+			let markNight;
 			mk.width = 144;
 			mk.height = 80;
 			const mg = mk.getContext("2d");
 			const mt = new THREE.CanvasTexture(mk),
 				mark = () => {
 					mg.clearRect(0, 0, 144, 80);
-					mg.fillStyle = "#fffaf0";
-					mg.strokeStyle = "#8a7566";
+					const css = getComputedStyle(document.documentElement);
+					mg.fillStyle = css.getPropertyValue("--card");
+					mg.strokeStyle = css.getPropertyValue("--edge");
 					mg.lineWidth = 4;
 					mg.beginPath();
 					mg.roundRect(3, 3, 138, 66, 33);
@@ -34415,9 +34457,10 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 					mg.font = '700 43px "FF Maru","Hiragino Maru Gothic ProN",sans-serif';
 					mg.textAlign = "center";
 					mg.textBaseline = "middle";
-					mg.fillStyle = "#5a463a";
+					mg.fillStyle = css.getPropertyValue("--soft");
 					mg.fillText(t("sample"), 72, 38);
 					mt.needsUpdate = true;
+					markNight = document.documentElement.hasAttribute("data-night");
 				};
 			mt.colorSpace = THREE.SRGBColorSpace;
 			mark();
@@ -34443,6 +34486,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			/* everybody at the time s; says whether somebody who walks is in the picture */
 			step = (s, view) => {
 				crowd.at(s);
+				if (markNight !== document.documentElement.hasAttribute("data-night")) mark();
 				const n = meshes.map(() => 0);
 				let k = 0,
 					l = 0,
@@ -34462,7 +34506,21 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 					f.cols.forEach((c, j) => c.toArray(A[["iCloth", "iHair", "iSkin", "iPants"][j]].array, at * 3));
 					A.iGait.array.set([f.ph, f.walk, f.sit], at * 3);
 					shades.setMatrixAt(k++, m4.makeScale(f.k, 1, f.k).setPosition(f.x, 0.09, f.z));
-					if (f.sample) signs.setMatrixAt(l++, m4.makeTranslation(f.x, 1.78 * TALL - 0.35 * f.sit, f.z));
+					if (f.sample) {
+						const y = 1.78 * TALL - 0.35 * f.sit;
+						let seen = signAt(f, y);
+						if (seen) m4.makeTranslation(f.x, y, f.z);
+						else {
+							const dx = camera.position.x - f.x,
+								dz = camera.position.z - f.z,
+								k = (3 * TALL) / Math.hypot(dx, dz, 1),
+								g = {x: f.x + dx * k, z: f.z + dz * k};
+							/* under the name altogether: who stands there is not seen either */
+							seen = signAt(g, 0.1);
+							m4.makeTranslation(g.x, 0.1, g.z);
+						}
+						if (seen) signs.setMatrixAt(l++, m4);
+					}
 					if (f.walk && view && !moves) {
 						see.center.set(f.x, 1.2 - bendY(f.x, f.z), f.z);
 						moves = view.intersectsSphere(see);
@@ -41399,8 +41457,8 @@ $("fbSend").onclick = async () => {
 Object.assign(I18N.ja, {
 	tapT: "タップ",
 	tapP: "クリック",
-	coachTown: "「中央図書館」を{tap}して、入ってみよう",
-	coachPick: "「中央図書館」をえらぼう",
+	coachTown: "「中央図書館」を{tap}しよう",
+	coachPick: "「中央図書館」を選ぼう",
 	coachOther: "はじめは「中央図書館」に入ってみよう",
 	coachGo: "「入る」を押そう",
 	coachSit: "「はじめる」を押すと、空いている席に座ります",

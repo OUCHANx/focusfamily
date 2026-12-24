@@ -86,7 +86,7 @@ for (const size of sizes) {
 		});
 		T("a: 集中中, the time, the subject and the to-do", /集中中 24:\d\d .*英語・単語を50こ/.test(bl.t), bl.t);
 		T("a: digits of 62 to 96 px in one line", bl.px >= 62 && bl.px <= 96 && bl.lines === 1 && !bl.over, bl);
-		T("a: a thin line", bl.bar.h <= 4 && bl.bar.w >= 80, bl.bar);
+		T("a: a ring of light around the time", Math.abs(bl.bar.h - bl.bar.w) < 1 && bl.bar.w >= 190 && bl.bar.x >= 0 && bl.bar.x < bl.clock.x && bl.bar.y < bl.clock.y && bl.bar.y + bl.bar.h > bl.clock.y + bl.clock.h, bl.bar);
 		if (wide) T("a: at the top centre", Math.abs(bl.clock.x + bl.clock.w / 2 - w / 2) < 8 && bl.clock.y < h / 4, bl.clock);
 		T("g: how to get the buttons back", /ボタンが出ます/.test(bl.t), bl.t);
 		T("d: alone: no line about others", !bl.who, bl.t);

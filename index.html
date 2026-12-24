@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-RAcebwocl7sDdiPuIF8Hz5KGNT/aVUz9HeuUXc/h7/U=' 'sha256-nxTZ+GcCcuQMuyIJYJG5Ww8LgYKjva9skx9iDnYvX4Y=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-RVXZEkV9grkwMT2U8vCkTp3bHF/DSAH44PsArfOgNdQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-RAcebwocl7sDdiPuIF8Hz5KGNT/aVUz9HeuUXc/h7/U=' 'sha256-zQkXwA/AEJr+8CIhR3EPGTwjR7vj5GunNUkB+EYN9ck=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-50kfWM4XILuSHLJTKfMkl7jQMdxYTpqFVvnO14BJVgA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -187,7 +187,7 @@ try {
 		"./js/day.js": "./js/day.js?v=e5d63f",
 		"./js/folk.js": "./js/folk.js?v=255b28",
 		"./js/fx.js": "./js/fx.js?v=416501",
-		"./js/icons.js": "./js/icons.js?v=fc09fd",
+		"./js/icons.js": "./js/icons.js?v=333b84",
 		"./js/journey.js": "./js/journey.js?v=589615",
 		"./js/log.js": "./js/log.js?v=e3334a",
 		"./js/parts.js": "./js/parts.js?v=edb545",
@@ -333,7 +333,7 @@ try {
 	--bar-gap:calc(90px + max(0px,env(safe-area-inset-bottom,0px) - 8px));
 	--fs-bar:var(--fs-1);
 	--fs-clock:clamp(72px,6.4vw,96px);
-	--fs-clock-s:clamp(62px,20vw,80px);
+	--fs-clock-s:clamp(62px,17vw,72px);
 	--fs-clock-h:clamp(52px,16vw,72px);
 	--fs-clock-card:3rem;
 	--pic-s:20px;
@@ -928,10 +928,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 		padding:2px 10px;
 		min-height:32px
 	}
-	.stage .hudL:not(.min){
-		top:100px!important;
-		max-height:calc(100% - 176px)!important
-	}
 	.stage .hud.tl{
 		max-width:calc(100% - 172px)
 	}
@@ -1001,21 +997,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 	color:var(--soft);
 	padding:0 6px
 }
-.stage .reward{
-	position:absolute;
-	left:50%;
-	top:50%;
-	transform:translate(-50%,-50%);
-	width:min(320px,88%);
-	text-align:center;
-	background:radial-gradient(120% 70% at 50% 0%,rgba(255,180,90,.30),rgba(255,180,90,0) 60%),var(--panel);
-	color:var(--ink);
-	border-radius:var(--r-l);
-	padding:22px 20px 18px;
-	box-shadow:0 24px 60px rgba(0,0,0,.55),0 0 70px rgba(255,154,74,.22);
-	border:1px solid rgba(255,196,107,.45);
-	animation:pop .35s ease-out
-}
 /* panels only fade in: moving them while they open made Float measure a wrong place */
 @keyframes panelIn{
 	from{
@@ -1028,46 +1009,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 		opacity:0
 	}
 }
-.reward .rt{
-	margin:0;
-	font-size:var(--fs-3);
-	color:var(--soft)
-}
-.reward .rm{
-	margin:4px 0 0;
-	font-size:var(--fs-4)
-}
-.reward .rm b{
-	font-size:var(--fs-8);
-	color:var(--wax)
-}
-.reward .rs{
-	display:inline-block;
-	margin:6px 0 0;
-	background:rgba(255,255,255,.08);
-	border-radius:var(--r-pill);
-	padding:2px 12px;
-	font-size:var(--fs-2)
-}
-.reward .rglow{
-	position:relative;
-	width:72px;
-	height:72px;
-	margin:var(--space-1) auto var(--space-4);
-	border-radius:50%;
-	background:radial-gradient(circle,rgba(255,235,150,.95) 0 30%,rgba(255,214,90,.5) 52%,rgba(255,214,90,0) 70%);
-	animation:glowOn 1.4s ease-out both
-}
-.reward .rfx-rays{
-	inset:-12px;
-	width:96px;
-	height:96px;
-	animation:rwSpin 14s linear infinite;
-	position:absolute;
-	background:repeating-conic-gradient(rgba(255,206,79,.75) 0 14deg,rgba(255,206,79,0) 14deg 30deg);
-	border-radius:50%;
-	mask:radial-gradient(circle,rgba(0,0,0,1) 34%,rgba(0,0,0,0) 70%)
-}
 .fxb{
 	position:fixed;
 	z-index:var(--z-toast);
@@ -1076,11 +1017,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 /* stars, hearts, dots and strips of js/fx.js */
 .fly{
 	pointer-events:none
-}
-.reward .fly{
-	position:absolute;
-	left:50%;
-	top:50%
 }
 .fly>i{
 	position:absolute;
@@ -1145,43 +1081,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 		opacity:1;
 		transform:scale(1)
 	}
-}
-.reward .rg{
-	font-size:var(--fs-6);
-	font-weight:var(--fw-title);
-	margin:10px 0 12px;
-	color:var(--lamp2)
-}
-.reward .rg span{
-	font-size:var(--fs-3);
-	font-weight:var(--fw-strong)
-}
-.reward .ru{
-	margin:0 0 10px;
-	font-weight:var(--fw-title);
-	color:var(--green);
-	line-height:var(--lh-tight)
-}
-.reward .ru small{
-	display:block;
-	font-size:var(--fs-1);
-	color:var(--soft);
-	font-weight:var(--fw-strong)
-}
-.reward .rn{
-	margin:0 0 12px;
-	text-align:left
-}
-.reward .rn p{
-	margin:0 0 4px;
-	font-size:var(--fs-2);
-	display:flex;
-	justify-content:space-between;
-	gap:6px
-}
-.reward .rn span{
-	color:var(--lamp2);
-	font-weight:var(--fw-strong)
 }
 .ubar{
 	height:10px;
@@ -1520,38 +1419,6 @@ dialog.sheet::backdrop{
 	overflow-wrap:anywhere;
 	font-size:var(--fs-3);
 	color:var(--soft)
-}
-.seatname{
-	font-size:var(--fs-5);
-	font-weight:var(--fw-title);
-	margin:0
-}
-.seatst{
-	color:var(--soft);
-	font-size:var(--fs-3);
-	margin:2px 0 0
-}
-.seatst .free{
-	color:var(--green);
-	font-weight:var(--fw-strong)
-}
-.seatst .solo{
-	color:var(--purple);
-	font-weight:var(--fw-strong)
-}
-.phase{
-	color:var(--soft);
-	font-weight:var(--fw-strong);
-	font-size:var(--fs-3);
-	margin:0
-}
-.clock{
-	font-weight:var(--fw-clock);
-	letter-spacing:var(--ls-num);
-	font-size:var(--fs-clock-card);
-	line-height:var(--lh-one);
-	font-variant-numeric:tabular-nums;
-	margin:2px 0
 }
 .sub{
 	color:var(--soft);
@@ -1910,12 +1777,6 @@ details.list summary{
 	z-index:1
 }
 .stage .mini{
-	bottom:var(--bar-gap)!important
-}
-.stage .sessbar{
-	bottom:var(--bar-gap)!important
-}
-.stage .hudL.min{
 	bottom:var(--bar-gap)!important
 }
 .stage .bcard{
@@ -2318,115 +2179,8 @@ details.list summary{
 .stage .round[aria-pressed=false]{
 	opacity:.55
 }
-.stage .hudL{
-	position:absolute;
-	left:12px;
-	top:64px;
-	width:min(340px,calc(100% - 24px));
-	max-height:calc(100% - 140px);
-	overflow:auto;
-	display:grid;
-	gap:10px;
-	z-index:5
-}
-.stage .hudL .card{
-	background:var(--panel);
-	margin:0;
-	padding:12px 14px
-}
-.stage .hudL .clock{
-	font-size:var(--fs-clock-card)
-}
-/* fold: shrink the seat card + timer into one small strip (handy on phones) */
-.stage .hudL .fold{
-	justify-self:start;
-	min-height:var(--hit);
-	border-radius:var(--r-pill);
-	padding:0 14px;
-	border:1px solid var(--line);
-	background:var(--panel);
-	color:var(--ink);
-	font:inherit;
-	font-size:var(--fs-2);
-	font-weight:var(--fw-strong);
-	cursor:pointer
-}
-.stage .hudL.min{
-	width:auto;
-	overflow:visible
-}
 .stage:has(#bcard:not([hidden])) .hudL,.stage:has(#places:not([hidden])) .hudL{
 	display:none
-}
-.stage .hudL.min>.card:not(#timer){
-	display:none!important
-}
-.stage .hudL.min #timer:not([hidden]){
-	display:flex;
-	align-items:baseline;
-	gap:10px;
-	padding:6px 14px;
-	cursor:pointer
-}
-.stage .hudL.min #timer>:not(.clock):not(.phase){
-	display:none
-}
-.stage .hudL.min .clock{
-	font-size:var(--fs-6)!important;
-	line-height:var(--lh-num)
-}
-/* while focusing, the folded timer sits as a small clock at the bottom right */
-.stage .hudL.min{
-	left:auto;
-	right:12px;
-	top:auto;
-	bottom:var(--bar-gap);
-	justify-items:end
-}
-.stage .sessbar{
-	position:absolute;
-	left:50%;
-	transform:translateX(-50%);
-	bottom:var(--bar-gap);
-	display:flex;
-	gap:8px;
-	z-index:6
-}
-.stage .sessbar .btn{
-	min-height:52px;
-	border-radius:var(--r-l);
-	padding:0 20px;
-	font-size:var(--fs-4);
-	white-space:nowrap
-}
-.stage .sessbar .main{
-	font-size:var(--fs-4);
-	padding:0 28px;
-	box-shadow:0 8px 24px rgba(0,0,0,.35)
-}
-#timer .durrow{
-	display:flex;
-	justify-content:space-between;
-	align-items:baseline
-}
-#timer .durrow b{
-	font-size:var(--fs-5);
-	color:var(--wax)
-}
-#dur{
-	width:100%;
-	accent-color:var(--lamp2);
-	margin:4px 0 10px;
-	min-height:32px
-}
-.stage .hudL:has(#setup:not([hidden])) .card.tm{
-	display:none
-}
-#timer .gainpv{
-	margin:8px 0 2px;
-	font-weight:var(--fw-strong);
-	color:var(--lamp2);
-	font-size:var(--fs-3)
 }
 .stage .bcard{
 	position:absolute;
@@ -3104,17 +2858,6 @@ button.td-go{
 	min-height:var(--hit);
 	padding:0 var(--space-4)
 }
-#b-pip{
-	background:none;
-	border:0;
-	min-height:var(--hit);
-	color:var(--ink);
-	font:inherit;
-	font-size:var(--fs-2);
-	font-weight:var(--fw-strong);
-	text-decoration:underline;
-	cursor:pointer
-}
 .own-r{
 	display:grid;
 	grid-template-columns:1.5em 1fr auto auto;
@@ -3179,59 +2922,6 @@ h3:is(.mix-h,.lgday){
 .stage .chatp[hidden]{
 	display:none
 }
-.spkp .ch-h b{
-	display:flex;
-	align-items:center;
-	gap:6px
-}
-.spkp .sp-ic{
-	width:28px;
-	height:28px
-}
-.spkp .sp-l{
-	margin:var(--space-2) 0 0;
-	font-size:var(--fs-2);
-	font-weight:var(--fw-strong);
-	color:var(--soft)
-}
-.spkp .sp-st{
-	display:grid;
-	grid-template-columns:1fr 1fr;
-	gap:var(--space-2)
-}
-.spkp .sp-st button{
-	min-height:var(--hit);
-	display:flex;
-	align-items:center;
-	justify-content:center;
-	gap:6px;
-	border:2px solid var(--line);
-	border-radius:var(--r-m);
-	background:var(--card);
-	color:var(--ink);
-	font:inherit;
-	font-size:var(--fs-3);
-	font-weight:var(--fw-strong);
-	cursor:pointer
-}
-.spkp .eq{
-	display:inline-flex;
-	align-items:flex-end;
-	gap:2px;
-	height:14px
-}
-.spkp .eq b{
-	width:3px;
-	background:var(--lamp-deep);
-	border-radius:2px;
-	animation:eq 1s ease-in-out infinite
-}
-.spkp .eq b:nth-child(2){
-	animation-delay:-.3s
-}
-.spkp .eq b:nth-child(3){
-	animation-delay:-.6s
-}
 @keyframes eq{
 	0%,100%{
 		height:4px
@@ -3239,11 +2929,6 @@ h3:is(.mix-h,.lgday){
 	50%{
 		height:14px
 	}
-}
-.spkp .sp-n{
-	margin:var(--space-2) 0 0;
-	font-size:var(--fs-1);
-	color:var(--soft)
 }
 .chatp .ch-h{
 	display:flex;
@@ -3952,16 +3637,9 @@ dialog.askd{
 	padding-inline-end:var(--space-3)
 }
 @media(max-width:600px){
-	.stage .hudL .card.tm{
-		display:none
-	}
 	.stage .mini{
 		width:96px;
 		height:96px
-	}
-	.stage .hudL .clock{
-		font-size:var(--fs-7);
-		color:var(--ink)
 	}
 }
 .stage .joy{
@@ -4152,32 +3830,6 @@ dialog h2{
 	padding-inline-start:1.3em;
 	font-size:var(--fs-3)
 }
-.tm{
-	display:flex;
-	gap:12px;
-	align-items:center
-}
-.tm #tmFace{
-	width:64px;
-	flex:none
-}
-.tm #tmFace svg{
-	display:block;
-	width:100%
-}
-.tm .bub{
-	position:relative;
-	background:rgba(255,255,255,.06);
-	border-radius:var(--r-m);
-	padding:10px 14px;
-	font-size:var(--fs-3);
-	flex:1
-}
-.tm .bub b{
-	display:block;
-	font-size:var(--fs-2);
-	color:var(--lamp2)
-}
 @media(prefers-reduced-motion:reduce){
 	*{
 		transition:none!important
@@ -4191,18 +3843,9 @@ dialog h2{
 	overflow:hidden;
 	text-overflow:ellipsis
 }
-/* phones: panels that hold the timer end above the bar */
-@media(max-width:600px){
-	.stage .hudL{
-		max-height:calc(100% - 64px - var(--bar-gap))
-	}
-}
 /* touch targets: 44px on touch screens and narrow windows (WCAG 2.5.8, Apple HIG) */
 @media (pointer:coarse),(max-width:768px){
 	.stage .chip{
-		min-height:var(--hit)
-	}
-	.stage .hudL .fold{
 		min-height:var(--hit)
 	}
 	.sheet .close,.stage .bcard .x,.prof .x{
@@ -4225,49 +3868,6 @@ dialog h2{
 	}
 	.qtabs button,button[data-claim],button[data-del],button[data-rm]{
 		min-height:var(--hit)
-	}
-	#dur{
-		min-height:var(--hit)
-	}
-	/* a thick track that fills up to the handle (--at: how far, set by renderTimer) */
-	#dur{
-		appearance:none;
-		height:var(--hit);
-		background:none;
-		border:0;
-		padding:0;
-		cursor:pointer
-	}
-	#dur::-webkit-slider-runnable-track{
-		height:14px;
-		border-radius:7px;
-		background:linear-gradient(to right,var(--lamp) var(--at,40%),var(--track) var(--at,40%))
-	}
-	#dur::-moz-range-track{
-		height:14px;
-		border-radius:7px;
-		background:linear-gradient(to right,var(--lamp) var(--at,40%),var(--track) var(--at,40%))
-	}
-	#dur::-webkit-slider-thumb{
-		appearance:none;
-		width:32px;
-		height:32px;
-		margin-top:-9px;
-		border:7px solid #fff;
-		border-radius:50%;
-		background:var(--lamp);
-		box-shadow:0 0 0 2px var(--edge),0 3px 0 2px var(--ledge)
-	}
-	#dur::-moz-range-thumb{
-		width:18px;
-		height:18px;
-		border:7px solid #fff;
-		border-radius:50%;
-		background:var(--lamp);
-		box-shadow:0 0 0 2px var(--edge),0 3px 0 2px var(--ledge)
-	}
-	#dur:disabled{
-		opacity:.45
 	}
 	.cd{
 		min-height:var(--hit);
@@ -4487,37 +4087,6 @@ dialog.cc .ccw>div{
 		text-overflow:ellipsis;
 		z-index:var(--z-toast)
 	}
-}
-#b-solo.btn.purple{
-	background:transparent;
-	color:var(--purple);
-	border-color:var(--purple)
-}
-.reward .racts{
-	display:flex;
-	flex-wrap:wrap;
-	gap:var(--space-2);
-	justify-content:center;
-	margin-top:var(--space-3)
-}
-.reward .racts .btn{
-	flex:1 1 auto;
-	white-space:nowrap
-}
-.stage .reward .x{
-	position:absolute;
-	right:var(--space-2);
-	top:var(--space-2);
-	z-index:3;
-	width:var(--hit);
-	height:var(--hit);
-	border-radius:50%;
-	background:var(--card);
-	color:var(--ink);
-	border:2px solid var(--edge);
-	box-shadow:0 2px 0 var(--ledge);
-	font:inherit;
-	cursor:pointer
 }
 .vh{
 	position:absolute;
@@ -4742,31 +4311,6 @@ body:has(#newver:not([hidden])) .stage .no3d{
 	margin:0;
 	font-weight:var(--fw-strong)
 }
-.reward .bkr{
-	display:flex;
-	flex-wrap:wrap;
-	align-items:center;
-	gap:var(--space-3);
-	flex:1 0 100%;
-	padding:var(--space-2) 0 var(--space-1);
-	border-top:1px solid var(--line);
-	text-align:left
-}
-.reward .bkr p{
-	flex:100 1 11em;
-	margin:0;
-	font-size:var(--fs-2);
-	line-height:var(--lh-small)
-}
-.reward .bkr .btn{
-	flex:1 0 auto
-}
-/* an offer on a low screen takes the place of the picture, the next goal and the way home: what was reached stays in sight */
-@media (max-height:700px){
-	.stage .reward:has(.bkr) :is(.rglow,.rn,.rlink){
-		display:none
-	}
-}
 dialog.away{
 	width:min(var(--sheet-w),calc(100vw - var(--space-5)))
 }
@@ -4785,7 +4329,7 @@ dialog.inapp input{
 	width:100%;
 	margin-top:var(--space-2)
 }
-dialog.inapp .link,dialog.cc .link,.hudL .link{
+dialog.inapp .link,dialog.cc .link{
 	border:0;
 	background:none;
 	color:var(--soft);
@@ -4971,9 +4515,6 @@ dialog.cc .acts{
 		margin-top:var(--space-2)
 	}
 }
-#setup.test .durrow,#setup.test #dur,#setup.test .pair{
-	display:none
-}
 .awayActs{
 	display:grid;
 	gap:var(--space-2);
@@ -4982,134 +4523,6 @@ dialog.cc .acts{
 .awayActs .btn{
 	width:100%;
 	min-height:var(--space-7)
-}
-.reward .rwhy{
-	margin:var(--space-2) 0 0;
-	font-size:var(--fs-2);
-	line-height:var(--lh-small);
-	color:var(--ink)
-}
-.reward.next{
-	padding-top:var(--space-6)
-}
-.reward .rq{
-	margin:0;
-	font-size:var(--fs-5);
-	font-weight:var(--fw-title)
-}
-.reward.next .rt{
-	margin-top:var(--space-1)
-}
-/* the text scrolls between the picture and the answers when a small screen makes the card short; nothing ever lies on it */
-.stage .reward:not([hidden]){
-	display:flex;
-	flex-direction:column;
-	overflow:visible!important
-}
-.reward .rglow,.reward .rfoot{
-	flex:none
-}
-.stage .reward .rglow{
-	margin-bottom:var(--space-3)
-}
-.reward .rbody{
-	flex:0 1 auto;
-	min-height:0;
-	overflow-y:auto;
-	overscroll-behavior:contain
-}
-/* a low phone: a smaller picture, the subject beside the minutes, both answers in one row, so that the first reward fits without scrolling */
-@media (max-height:700px){
-	.stage .reward{
-		padding-block:var(--space-4)
-	}
-	.stage .reward .rglow{
-		width:var(--space-7);
-		height:var(--space-7);
-		margin-top:0
-	}
-	.reward .rfx-rays{
-		inset:calc(-1*var(--space-3));
-		width:calc(var(--space-7) + 2*var(--space-3));
-		height:calc(var(--space-7) + 2*var(--space-3))
-	}
-	.reward .rm,.reward .rs{
-		display:inline-block;
-		margin:0 var(--space-1);
-		vertical-align:middle
-	}
-	.reward .rm b{
-		font-size:var(--fs-7)
-	}
-	.stage .reward .rg{
-		margin:var(--space-1) 0
-	}
-	.reward .racts .btn{
-		padding-inline:var(--space-2)
-	}
-}
-@media (max-height:600px){
-	.stage .reward .rglow{
-		display:none
-	}
-	.stage .reward .rt{
-		margin-inline:var(--hit)
-	}
-}
-/* a phone on its side: wide and flat, everything under the text in one row */
-@media (max-height:500px){
-	.stage .reward{
-		width:min(640px,88%);
-		padding-block:var(--space-3)
-	}
-	.reward .rfoot{
-		display:flex;
-		align-items:center;
-		gap:var(--space-3);
-		margin-top:var(--space-2)
-	}
-	.reward .racts{
-		flex:1;
-		margin-top:0
-	}
-	.reward .rlink{
-		margin-top:0
-	}
-	.stage .reward .rt{
-		display:inline-block;
-		margin:0 var(--space-1);
-		vertical-align:middle
-	}
-	.reward .rm b{
-		font-size:var(--fs-6)
-	}
-	.stage .reward .rg{
-		display:inline-block;
-		margin:0 var(--space-1);
-		font-size:var(--fs-5);
-		vertical-align:middle
-	}
-	.reward .rwhy,.reward .ru{
-		margin-top:0
-	}
-	.reward .ru{
-		margin-bottom:0
-	}
-	.reward .ru small{
-		display:inline;
-		margin-inline-end:var(--space-2)
-	}
-}
-.reward .rlink{
-	margin-top:var(--space-2);
-	background:none;
-	border:0;
-	color:var(--soft);
-	font:inherit;
-	font-size:var(--fs-2);
-	text-decoration:underline;
-	cursor:pointer;
-	min-height:var(--hit)
 }
 /* 7. the floating hint never sits under a card, dialog or the reward */
 .stage:has(#reward:not([hidden])) #hint,.stage:has(#bcard:not([hidden])) #hint,.stage:has(#places:not([hidden])) #hint,body:has(.over>.sheetp:not([hidden]):not(.docked)) #hint,body:has(dialog[open]) #hint{
@@ -5244,7 +4657,7 @@ body:has(#coach:not([hidden])) #hint{
 /* ===== picture-book UI (2026-12-24): the look of sheets, bars, cards and buttons =====
    white cards on a sky-blue page (navy at night), navy ink, a solid "ledge" under everything that can be pressed, one strong blue button per view.
    What is chosen is pale blue with a blue edge (--pick, --pick-edge, --pick-ink). Colours come from the tokens only, so the four colour sets and the evening need no rules of their own. */
-.btn,.chips button,.qtabs button,.stage .chip,.stage .bcard .mu,.stage .hudL .fold,.skins .sk,.items3 .it{
+.btn,.chips button,.qtabs button,.stage .chip,.stage .bcard .mu,.skins .sk,.items3 .it{
 	background:var(--card);
 	color:var(--ink);
 	border:2px solid var(--edge);
@@ -5277,15 +4690,11 @@ body:has(#coach:not([hidden])) #hint{
 	opacity:.5;
 	box-shadow:none
 }
-/* panels: paper with a brown rim */
-.stage .bcard,:is(.stage,.over) .places,.drawer,.stage .hudL .card,dialog.sheet,.reward,.stage .friends,#friends{
+.stage .bcard,:is(.stage,.over) .places,.drawer,dialog.sheet,.stage .friends,#friends{
 	background:var(--panel);
 	color:var(--ink);
 	border:2px solid var(--edge);
 	box-shadow:var(--sh-3)
-}
-.stage .hudL .card{
-	border-radius:var(--r-l)
 }
 dialog.sheet::backdrop{
 	background:rgba(var(--shade),.5)
@@ -5332,20 +4741,6 @@ dialog.sheet::backdrop{
 	color:var(--ink);
 	border:2px solid var(--edge);
 	box-shadow:0 3px 0 var(--ledge)
-}
-/* timer: big friendly digits */
-.stage .hudL .clock{
-	color:var(--ink);
-	font-weight:var(--fw-clock);
-	background:var(--card2);
-	border:0;
-	margin-block:var(--space-1) var(--space-3);
-	padding:var(--space-2) var(--space-4);
-	box-shadow:none;
-	border-color:transparent
-}
-#dur{
-	accent-color:var(--lamp)
 }
 /* pages (records, exam, settings): paper on a warm desk */
 body{
@@ -5400,14 +4795,6 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 	color:var(--wax);
 	border:2px solid var(--wax)
 }
-.reward{
-	background:radial-gradient(120% 60% at 50% 0%,rgba(255,214,90,.42),rgba(255,214,90,0) 70%),var(--panel)!important;
-	border:2px solid var(--edge)
-}
-.reward .rs{
-	background:var(--card2);
-	border:1.5px solid var(--line)
-}
 input::placeholder,textarea::placeholder{
 	color:var(--soft);
 	opacity:1
@@ -5415,22 +4802,6 @@ input::placeholder,textarea::placeholder{
 input:disabled,select:disabled,textarea:disabled{
 	background:var(--card2);
 	color:var(--soft)
-}
-/* ---- timer & seat panel on the RIGHT (desktop / tablet); view tools move to the left under the chips ---- */
-@media(min-width:601px){
-	.stage .hudL{
-		left:auto;
-		right:12px;
-		top:64px;
-		max-height:calc(100% - 76px)
-	}
-	.stage .hudL.min{
-		right:12px
-	}
-}
-/* ---- cuter: stitched edges, pastel icon buttons, a little alarm-clock timer ---- */
-.stage .hudL .card{
-	position:relative
 }
 /* a sheet stands still over the page: a finger moves what is in it, never the page behind */
 dialog.sheet{
@@ -5445,14 +4816,6 @@ dialog.sheet{
 .stage input,.stage select,.stage textarea{
 	background:var(--card);
 	color:var(--ink)
-}
-.stage .hudL .clock{
-	display:inline-block;
-	background:var(--card2);
-	border:2.5px solid var(--edge);
-	border-radius:var(--r-l);
-	padding:2px 16px 0;
-	color:#5a3418
 }
 .stage .chip:first-child,.stage #placeChip{
 	background:var(--card)
@@ -5507,10 +4870,6 @@ dialog.sheet{
 	}
 	#placeChip b{
 		font-size:var(--fs-1)
-	}
-	.stage .sessbar .btn{
-		padding-inline:var(--space-3);
-		font-size:var(--fs-3)
 	}
 	#placeChip small{
 		white-space:normal;
@@ -5689,13 +5048,6 @@ dialog.sheet{
 	.stage:has(#hudL:not(.min):not([hidden])) :is(#wallet,#netChip){
 		visibility:hidden
 	}
-}
-.stage .hudL :is(.btn,.chips button,#dur){
-	min-height:var(--hit)
-}
-.stage .hudL .acts .btn{
-	word-break:keep-all;
-	text-wrap:balance
 }
 :is(.stage,.over) .places.fr button.net-go,.stage .bcard .net-go{
 	min-height:var(--hit);
@@ -6024,8 +5376,7 @@ dialog.sheet{
 	--cal2:#2b8576;
 	--cal3:#74d5b0;
 	--cal4:#a2e6cc}
-/* little sparkles on panels and the reward card (decoration, hidden from screen readers by being CSS only) */
-.stage .bcard::before,.reward::before,dialog.sheet .sh::after{
+.stage .bcard::before,dialog.sheet .sh::after{
 	content:"✦";
 	position:absolute;
 	color:var(--deco);
@@ -6037,21 +5388,10 @@ dialog.sheet{
 	right:16px;
 	bottom:14px
 }
-.reward::before{
-	left:18px;
-	top:16px;
-	font-size:var(--fs-title)
-}
 dialog.sheet .sh::after{
 	right:58px;
 	top:-2px;
 	font-size:var(--fs-2)
-}
-.stage .hudL .clock{
-	background:var(--card);
-	border-color:var(--edge);
-	color:var(--ink);
-	box-shadow:inset 0 -4px 0 var(--card2),0 3px 0 var(--ledge)
 }
 .theme-pick{
 	display:flex;
@@ -6729,9 +6069,6 @@ p,li,small,h2,h3,h4,.note,b,span{
 		min-height:var(--hit)
 	}
 }
-.reward{
-	animation:rwpop .28s var(--ease-out)
-}
 @keyframes rwpop{
 	from{
 		transform:translate(-50%,-50%) scale(.9)
@@ -6751,9 +6088,7 @@ p,li,small,h2,h3,h4,.note,b,span{
 .skins .sk .skp{
 	background:var(--card2)
 }
-/* ---- AI-check round 3 follow-ups ---- */
-/* bottom bar: one neutral disc for every icon (state colours are not decoration) */
-.stage .bcard::before,.reward::before,dialog.sheet .sh::after{
+.stage .bcard::before,dialog.sheet .sh::after{
 	display:none
 }
 /* phone store header: the name, the counter and the way out in one row */
@@ -7037,15 +6372,6 @@ dialog.shopd[open]{
 .stage #wallet{
 	flex:none
 }
-#b-solo{
-	display:inline-flex;
-	align-items:center;
-	gap:6px
-}
-#b-solo .ic{
-	width:24px;
-	height:24px
-}
 .stage #placeChip{
 	min-width:0;
 	max-width:100%;
@@ -7096,178 +6422,10 @@ dialog.shopd[open]{
 		padding:0 var(--space-2)
 	}
 }
-@media (max-width:350px){
-	.stage .hudL.hudL.min #timer:not([hidden]){
-		gap:var(--space-1);
-		padding:var(--space-1) var(--space-2)
-	}
-	.stage .hudL.hudL.min .clock{
-		font-size:var(--fs-5)!important
-	}
-}
 /* ---- phones (up to 600px wide or lower than 500px): the timer panel is a bottom sheet. Timer first, seat second; the action row (はじめる) is pinned at the sheet's bottom edge and never scrolls away. JS (PHONE) moves the action row and the seat card to match. ---- */
 @media (max-width:600px),(max-height:499.98px){
-	.stage .hudL.hudL:not(.min){
-		left:auto!important;
-		right:var(--space-2)!important;
-		top:auto!important;
-		bottom:var(--bar-gap)!important;
-		width:min(var(--sheet-w),calc(100% - 2*var(--space-2)));
-		max-height:min(70%,calc(100% - var(--bar-gap) - var(--top-row) - var(--space-1)))!important;
-		display:flex;
-		flex-direction:column;
-		gap:0;
-		overflow-x:hidden;
-		overflow-y:auto!important;
-		overscroll-behavior:contain;
-		padding:0 var(--space-3);
-		background:var(--panel);
-		color:var(--ink);
-		border:2.5px solid var(--edge);
-		border-radius:var(--r-l);
-		box-shadow:var(--sh-3)
-	}
-	.stage .hudL:not(.min)>*{
-		flex:none
-	}
-	.stage .hudL:not(.min)>.card{
-		background:none;
-		border:0;
-		border-radius:0;
-		box-shadow:none;
-		margin:0;
-		padding:var(--space-3) 0
-	}
-	.stage .hudL:not(.min)>.card::after{
-		content:none
-	}
-	.stage .hudL:not(.min)>.card~.card{
-		border-top:1.5px solid var(--line)
-	}
-	.stage .hudL:not(.min)>#timer{
-		padding-top:0;
-		border-top:0
-	}
-	.stage .hudL:not(.min)>.grab{
-		display:grid;
-		place-items:center;
-		height:var(--space-4);
-		touch-action:none
-	}
-	.stage .hudL:not(.min)>.grab::before{
-		content:"";
-		width:var(--space-7);
-		height:var(--space-1);
-		border-radius:var(--r-pill);
-		background:var(--edge)
-	}
-	/* the look under the finger also makes the handle a target of its own: without it Chrome on Android gives the touch to the timer below, which scrolls */
-	.stage .hudL:not(.min)>.grab:active::before{
-		background:var(--soft)
-	}
-	.stage .hudL:not(.min) #phase,.stage .hudL:not(.min) .clock{
-		touch-action:none
-	}
-	.stage .hudL:not(.min)>.fold{
-		align-self:flex-end;
-		margin-top:var(--space-1)
-	}
-	.stage .hudL:not(.min):has(#setup:not([hidden]))>.fold{
-		display:none
-	}
-	@media (max-width:374.98px){
-		.stage .hudL.run:not(.min) #phase{
-			padding:0;
-			border:0;
-			background:none
-		}
-	}
-	/* while a session runs たたむ stands in the line of the time: the list of today gets the room */
-	.stage .hudL.run:not(.min)>.fold{
-		margin:0 0 calc(-1*var(--hit));
-		z-index:1
-	}
-	.stage .hudL.run:not(.min){
-		scroll-padding-bottom:calc(var(--hit-l) + var(--space-6))
-	}
-	.stage .hudL:not(.min) .clock{
-		font-size:var(--fs-7)
-	}
-	.stage .hudL:not(.min) #timer .sub{
-		margin-bottom:var(--space-2)
-	}
-	.stage .hudL:not(.min) #dur{
-		margin:0 0 var(--space-1);
-		min-height:var(--hit)
-	}
-	.stage .hudL:not(.min) #timer .chips{
-		margin-bottom:var(--space-1)
-	}
-	.stage .hudL:not(.min) #timer .gainpv{
-		margin:var(--space-1) 0 var(--space-2)
-	}
-	.stage .hudL:not(.min) #timer .pair{
-		margin-bottom:0
-	}
-	.stage .hudL:not(.min)>.acts{
-		position:sticky;
-		bottom:0;
-		z-index:1;
-		flex-wrap:nowrap;
-		margin:auto calc(-1*var(--space-3)) 0;
-		padding:var(--space-2) var(--space-3) var(--space-3);
-		background:var(--panel);
-		border-top:1.5px solid var(--line)
-	}
-	.stage .hudL:not(.min)>.acts .btn{
-		min-height:var(--hit-l)
-	}
-	.stage .hudL:not(.min)>.acts .btn.main{
-		flex:1 1 auto
-	}
-	.stage .hudL>.acts .kbd{
-		display:none
-	}
-	.stage .hudL>.acts:has(#b-end.armed) #b-pause,.stage .hudL>.acts:has(#b-end.armed) #b-resume{
-		display:none
-	}
-	.stage .hudL>.acts #b-end.armed{
-		flex:1 1 auto
-	}
-	.stage .hudL.min>.acts{
-		display:none
-	}
-	.stage .hudL:not(.min)>#seatCard .seatname{
-		font-size:var(--fs-3);
-		font-weight:var(--fw-strong)
-	}
-	.stage .hudL:not(.min)>#seatCard .seatst{
-		font-size:var(--fs-2);
-		margin:0
-	}
-	.stage .hudL:not(.min)>#seatCard .acts{
-		margin-top:var(--space-2)
-	}
-	.stage .hudL:not(.min)>#seatCard .acts .btn{
-		min-height:var(--hit);
-		padding:0 var(--space-3);
-		font-size:var(--fs-2)
-	}
 	.stage:has(#hudL:not(.min):not([hidden])) #hint,.stage:has(#hudL:not(.min):not([hidden])) #mini{
 		visibility:hidden
-	}
-}
-@media (max-width:600px){
-	.stage .hudL.hudL:not(.min){
-		max-height:min(70%,calc(100% - var(--bar-gap) - var(--top-rows) - var(--space-3)))!important
-	}
-}
-@media (max-width:360px){
-	.stage .reward{
-		width:min(320px,94%)
-	}
-	.stage .sessbar .btn.btn{
-		padding-inline:var(--space-3)
 	}
 }
 /* ===== one navigation (2026-12-23) =====
@@ -7656,132 +6814,9 @@ body:not(.inroom) main{
 	padding-top:var(--space-2);
 	padding-bottom:calc(var(--bar-gap) + var(--space-5))
 }
-/* the seat before a session: what はじめる will start, and the way up */
-.stage .sessbar{
-	width:max-content;
-	max-width:calc(100% - 2*var(--space-2))
-}
-#b-sess b{
-	overflow:hidden;
-	text-overflow:ellipsis
-}
 /* an open sheet stands on the bar and takes the room of this row */
 body:has(.over>.sheetp:not([hidden]):not(.docked)) .sessbar,.stage:has(:is(#places,#bcard):not([hidden])) .sessbar{
 	display:none
-}
-#b-sess :is(b,span){
-	white-space:nowrap
-}
-.stage .sessbar #b-sess{
-	min-width:0;
-	display:inline-flex;
-	align-items:center;
-	gap:var(--space-2)
-}
-#b-sess b{
-	font-weight:var(--fw-strong)
-}
-#b-sess span{
-	font-size:var(--fs-1);
-	color:var(--wax);
-	text-decoration:underline;
-	text-underline-offset:3px
-}
-/* 続きから in the town: the last room, subject and length, one tap */
-.stage .sessbar #b-cont{
-	min-width:0;
-	display:grid;
-	align-content:center;
-	padding-block:var(--space-1);
-	text-align:center;
-	white-space:normal;
-	line-height:var(--lh-tight)
-}
-#b-cont b{
-	font-weight:var(--fw-strong)
-}
-#b-cont small{
-	font-size:var(--fs-1);
-	color:var(--soft);
-	word-break:keep-all
-}
-#b-cont small span{
-	display:inline-block
-}
-/* the shared start: one line above this row, or beside it where there is room */
-.stage .sessbar{
-	flex-wrap:wrap;
-	justify-content:center;
-	align-items:stretch
-}
-.shline{
-	order:-1;
-	display:flex;
-	align-items:center;
-	justify-content:center;
-	gap:var(--space-2);
-	max-width:100%
-}
-.shline small{
-	display:block;
-	font-size:var(--fs-1);
-	font-weight:var(--fw-strong);
-	color:var(--soft)
-}
-.shline b{
-	font-weight:var(--fw-strong)
-}
-.shline time{
-	display:inline-block;
-	min-width:2.9em;
-	font-variant-numeric:tabular-nums;
-	text-align:start
-}
-.shline .sho.btn{
-	min-height:var(--hit);
-	padding-block:var(--space-1);
-	font-size:var(--fs-3);
-	line-height:var(--lh-tight);
-	white-space:normal;
-	word-break:keep-all
-}
-.shline u{
-	color:var(--wax);
-	text-underline-offset:3px
-}
-/* waiting: a state, not a button, so it is a pill of paper with a dot; the way out stands in it */
-.shline:has(.shw){
-	padding:var(--space-1) var(--space-1) var(--space-1) var(--space-4);
-	border:2px solid var(--edge);
-	border-radius:var(--r-l);
-	background:var(--panel);
-	box-shadow:var(--sh-1);
-	color:var(--ink)
-}
-.shline .shw{
-	margin:0;
-	font-size:var(--fs-3);
-	line-height:var(--lh-tight)
-}
-.shline .shw:last-child{
-	padding:var(--space-2) var(--space-4) var(--space-2) 0
-}
-.stage .sessbar .shline .shw+.btn{
-	min-height:var(--hit);
-	padding-inline:var(--space-3);
-	font-size:var(--fs-2)
-}
-.shline .sm{
-	display:none
-}
-/* the narrowest phones: time and way out in one line */
-@media (max-width:359.98px){
-	.shline .lg{
-		display:none
-	}
-	.shline .sm{
-		display:inline
-	}
 }
 /* the small map of the town stands above this row where both do not fit side by side */
 @media (max-width:600px){
@@ -7985,12 +7020,6 @@ body:has(#startD[open]) :is(.over,.stage .hud,.stage .sessbar){
 #v-log .dayrow em{
 	display:none
 }
-/* a phone on its side: the minutes stay in sight, the ring is in the chip beside the sheet */
-@media (max-height:480px){
-	#setup .dayrow{
-		display:none
-	}
-}
 #day h3{
 	margin:var(--space-5) 0 var(--space-2);
 	font-size:var(--fs-4)
@@ -8147,80 +7176,6 @@ body:has(#startD[open]) :is(.over,.stage .hud,.stage .sessbar){
 		stroke-width:6
 	}
 }
-/* on the reward card */
-.reward .rday{
-	display:flex;
-	align-items:center;
-	justify-content:center;
-	gap:var(--space-2);
-	margin:0 0 var(--space-2);
-	font-size:var(--fs-2);
-	font-variant-numeric:tabular-nums
-}
-.reward .rday.got{
-	margin-bottom:0;
-	font-size:var(--fs-4);
-	font-weight:var(--fw-title)
-}
-.reward .rday+.rwhy{
-	margin:0 0 var(--space-2)
-}
-.reward .rday .ring{
-	width:24px;
-	height:24px
-}
-.reward .rglow.st{
-	display:grid;
-	place-items:center
-}
-.reward .rglow.st .stamp{
-	position:relative
-}
-.reward .rtasks{
-	list-style:none;
-	margin:0 0 var(--space-3);
-	padding:0;
-	font-size:var(--fs-2);
-	text-align:start
-}
-.reward .rtasks li{
-	display:flex;
-	justify-content:space-between;
-	gap:var(--space-2);
-	line-height:var(--lh-small)
-}
-.reward .rtasks em{
-	flex:none;
-	font-style:normal;
-	font-weight:var(--fw-strong);
-	color:var(--wax)
-}
-.reward .rtasks .sum{
-	display:none
-}
-@media (min-height:600.02px){
-	.reward .rday.got .stamp{
-		display:none
-	}
-}
-/* a low screen: the small stamp in the line stands for the large one, and the tasks are one line */
-@media (max-height:600px){
-	.reward .rglow.st,.reward .rtasks li:not(.sum){
-		display:none
-	}
-	.reward .rtasks .sum{
-		display:flex
-	}
-	.reward .rtasks,.reward .rday+.rwhy{
-		margin-bottom:var(--space-1)
-	}
-}
-@media (max-height:700px){
-	.reward .rglow.st .stamp.big{
-		width:56px;
-		height:56px
-	}
-}
 /* the character as a round picture: a piece of the evening sky, in every colour theme */
 .spirit{
 	flex:none;
@@ -8235,174 +7190,7 @@ body:has(#startD[open]) :is(.over,.stage .hud,.stage .sessbar){
 	width:100%;
 	height:100%
 }
-.reward>.spirit{
-	width:96px;
-	height:96px;
-	margin:var(--space-1) auto var(--space-3)
-}
-/* the three first cards */
-.reward .rsteps{
-	display:flex;
-	justify-content:center;
-	gap:var(--space-2);
-	margin:var(--space-3) 0 0
-}
-.reward .rsteps i{
-	width:var(--space-2);
-	height:var(--space-2);
-	border:1px solid var(--edge);
-	border-radius:50%
-}
-.reward .rsteps .on{
-	background:var(--lamp);
-	border-color:var(--lamp)
-}
-.reward .rname{
-	display:grid;
-	justify-items:start;
-	margin:var(--space-3) 0 0
-}
-.reward .rname label{
-	font-size:var(--fs-2);
-	font-weight:var(--fw-strong)
-}
-.reward .rname .rlink{
-	justify-self:center;
-	margin:0
-}
-/* rest, and the line about the next day */
-.reward .rcare{
-	margin:var(--space-2) 0;
-	padding:var(--space-2) var(--space-3);
-	border-radius:var(--r-s);
-	background:var(--card2);
-	font-size:var(--fs-3);
-	font-weight:var(--fw-strong);
-	line-height:var(--lh-small)
-}
-.reward .rtm{
-	margin:0 0 var(--space-2);
-	font-size:var(--fs-2);
-	line-height:var(--lh-small)
-}
-.reward .rwhy+.rtasks{
-	margin-top:var(--space-3)
-}
-/* something opened: it must be seen without scrolling, so on a phone the rest gets shorter */
-.reward .rsum+.ru,.reward .rsum+.rwhy+.ru{
-	margin:0 0 var(--space-3);
-	font-size:var(--fs-4)
-}
-@media (max-height:860px){
-	.reward .ru~.rtasks:has(li:nth-child(3)) li:not(.sum){
-		display:none
-	}
-	.reward .ru~.rtasks:has(li:nth-child(3)) .sum{
-		display:flex
-	}
-	.reward .rsum:has(~:is(.ru,.rcare)) :is(.rm,.rs){
-		display:inline-block;
-		margin:0 var(--space-1);
-		vertical-align:middle
-	}
-	.reward .rsum:has(~:is(.ru,.rcare)) .rg{
-		margin:var(--space-1) 0
-	}
-	.reward .ru~.rtasks{
-		margin-bottom:var(--space-1)
-	}
-}
-@media (max-height:700px){
-	.reward .rsum:has(~:is(.ru,.rask,.rcare)){
-		display:flex;
-		align-items:baseline;
-		justify-content:center;
-		flex-wrap:wrap;
-		gap:0 var(--space-3)
-	}
-	.reward .rsum:has(~:is(.ru,.rask,.rcare)) .rs{
-		display:none
-	}
-	.reward .rsum:has(~:is(.ru,.rask,.rcare)) :is(.rm,.rg){
-		margin:0 0 var(--space-1);
-		font-size:var(--fs-2);
-		white-space:nowrap
-	}
-	.reward .rsum:has(~:is(.ru,.rask,.rcare)) .rm b{
-		font-size:var(--fs-6)
-	}
-	.reward .rsum:has(~:is(.ru,.rask,.rcare)) .rg{
-		font-size:var(--fs-5)
-	}
-	.reward .ru~.rn,.reward .rglow.st:has(+.rbody .ru){
-		display:none
-	}
-	.reward:has(.ru) .rday.got .stamp{
-		display:block
-	}
-}
 @media (max-height:600px){
-	.reward:has(.ru) :is(.rt,.rlink:not(#rwRead,#rwScore)){
-		display:none
-	}
-}
-/* narrow and low: the sum stands beside the cross; the spark says that these are あかり */
-@media (max-height:600px) and (max-width:500px){
-	.reward .rsum:has(~.ru){
-		justify-content:flex-start;
-		padding-inline-end:var(--hit)
-	}
-	.reward .rsum:has(~.ru) .rg span{
-		position:absolute;
-		clip-path:inset(50%)
-	}
-}
-/* the title: a line of its own, in front of the falling paper */
-.reward .rbody{
-	position:relative
-}
-.reward:not(.next) .rt{
-	font-size:var(--fs-4);
-	font-weight:var(--fw-title);
-	color:var(--ink)
-}
-.reward .rq+.rtm{
-	margin-top:var(--space-2);
-	font-size:var(--fs-3);
-	font-weight:var(--fw-strong)
-}
-@media (max-height:700px){
-	.reward>.spirit{
-		width:var(--space-8);
-		height:var(--space-8);
-		margin:0 auto var(--space-2)
-	}
-	.reward .rcare{
-		margin:var(--space-1) 0;
-		font-size:var(--fs-2)
-	}
-	.reward .rsteps{
-		margin-top:var(--space-2)
-	}
-	/* the line about tomorrow takes the place of the next goal */
-	.reward .rtm~.rn,.reward .rcare~.rtm,.reward:has(.rcare) .rlink:not(#rwScore){
-		display:none
-	}
-}
-@media (max-height:600px){
-	.reward>.spirit{
-		width:var(--space-7);
-		height:var(--space-7)
-	}
-	.reward .rq{
-		font-size:var(--fs-4)
-	}
-	.reward .rwhy:has(+.rname){
-		display:none
-	}
-	.reward .rname,.reward .rwhy+.rtasks{
-		margin-top:var(--space-1)
-	}
 	.hello .spirit{
 		width:var(--space-7);
 		height:var(--space-7)
@@ -8470,11 +7258,6 @@ body:has(#startD[open]) :is(.over,.stage .hud,.stage .sessbar){
 		padding-inline:var(--space-2)
 	}
 }
-@media (min-width:900px){
-	.stage .reward{
-		width:min(360px,88%)
-	}
-}
 /* a low screen: everything a little closer together (after the rules above, which it changes) */
 @media (max-height:600px){
 	.stage .bcard.hello{
@@ -8487,28 +7270,11 @@ body:has(#startD[open]) :is(.over,.stage .hud,.stage .sessbar){
 	.hello .btn.main{
 		line-height:var(--lh-tight)
 	}
-	.reward .rsum~.ru{
-		margin-bottom:var(--space-1)
-	}
 }
 /* a phone on its side: the week as a number, two things in a row */
 @media (max-height:500px){
-	/* today, the words to it and what was paid in one row */
-	.reward .ru~:is(.rday,.rwhy,.rtasks){
-		display:inline-flex;
-		margin:0 var(--space-2);
-		vertical-align:middle
-	}
-	.reward:not(.next) .rt{
-		font-size:var(--fs-3)
-	}
-	.reward>.spirit,.hello .dayweek{
+	.hello .dayweek{
 		display:none
-	}
-	.reward .rname{
-		grid-template-columns:auto 1fr auto;
-		align-items:center;
-		gap:var(--space-3)
 	}
 	.stage .bcard.hello{
 		width:min(480px,calc(100% - 24px));
@@ -8549,22 +7315,6 @@ body:has(#startD[open]) :is(.over,.stage .hud,.stage .sessbar){
 	flex:1;
 	min-width:0
 }
-/* on the reward card: how it went, and the to-do */
-.reward .rask{
-	margin:0 0 var(--space-3)
-}
-.reward .rask>p{
-	margin:0 0 var(--space-1);
-	font-size:var(--fs-2);
-	font-weight:var(--fw-strong)
-}
-.reward .rask #rwHard{
-	margin:var(--space-1) 0 0;
-	font-weight:var(--fw-text)
-}
-.reward .rask #rwHard:empty{
-	display:none
-}
 .feel{
 	flex-wrap:nowrap
 }
@@ -8573,122 +7323,6 @@ body:has(#startD[open]) :is(.over,.stage .hud,.stage .sessbar){
 	padding-inline:var(--space-1);
 	font-size:var(--fs-2);
 	white-space:nowrap
-}
-.reward .feel{
-	margin:0;
-	gap:var(--space-1)
-}
-.reward .feel button{
-	font-size:var(--fs-1)
-}
-.reward .rtodo{
-	display:flex;
-	align-items:center;
-	gap:var(--space-2);
-	min-height:var(--hit);
-	margin-bottom:var(--space-2);
-	font-size:var(--fs-3);
-	font-weight:var(--fw-strong);
-	line-height:var(--lh-tight);
-	text-align:start;
-	overflow-wrap:anywhere;
-	cursor:pointer
-}
-.reward .rtodo input{
-	flex:none;
-	width:22px;
-	height:22px;
-	accent-color:var(--lamp2)
-}
-/* the question must be in sight too: beside something that opened or a to-do the sum takes one line, and on a low screen the character makes room */
-@media (max-height:860px){
-	.reward .rsum:has(~.ru~.rask,~.rask .rtodo){
-		display:flex;
-		align-items:baseline;
-		justify-content:center;
-		flex-wrap:wrap;
-		gap:0 var(--space-3)
-	}
-	.reward .rsum:has(~.ru~.rask,~.rask .rtodo) .rs{
-		display:none
-	}
-	.reward .rsum:has(~.ru~.rask,~.rask .rtodo) :is(.rm,.rg){
-		margin:0 0 var(--space-1);
-		font-size:var(--fs-2);
-		white-space:nowrap
-	}
-	.reward .rsum:has(~.ru~.rask,~.rask .rtodo) .rm b{
-		font-size:var(--fs-6)
-	}
-	.reward .rsum:has(~.ru~.rask,~.rask .rtodo) .rg{
-		font-size:var(--fs-5)
-	}
-}
-@media (max-height:700px){
-	.reward .rask{
-		margin-bottom:var(--space-2)
-	}
-	.reward .rtodo{
-		margin-bottom:0
-	}
-	.reward .rglow:has(+.rbody .ru~.rask .rtodo){
-		display:none
-	}
-}
-/* a phone on its side: the to-do and the three answers in one row, the words of the answers say what is asked */
-@media (max-height:500px){
-	.reward .rask{
-		display:flex;
-		flex-wrap:wrap;
-		align-items:center;
-		justify-content:center;
-		gap:0 var(--space-3)
-	}
-	.reward .rask>p{
-		margin:0
-	}
-	.reward .rask #rwHard{
-		flex:1 0 100%
-	}
-	.reward .rask .rtodo{
-		flex:1 1 0;
-		min-width:0
-	}
-	.reward .rask .rtodo span{
-		overflow:hidden;
-		white-space:nowrap;
-		text-overflow:ellipsis
-	}
-	.reward .rask .rtodo~#rwFeelL{
-		position:absolute;
-		clip-path:inset(50%)
-	}
-	/* without a to-do the answers stand in one row with today */
-	.reward .rask:not(:has(.rtodo)){
-		display:inline-flex;
-		margin:0 var(--space-2);
-		vertical-align:middle
-	}
-	.reward .ru~.rask>#rwFeelL{
-		position:absolute;
-		clip-path:inset(50%)
-	}
-	.reward .ru~.rask~:is(.rday,.rtasks){
-		margin:0 var(--space-1);
-		font-size:var(--fs-2)
-	}
-	.reward .ru~.rask:not(:has(.rtodo)){
-		margin:0 var(--space-1)
-	}
-	/* the main button says it already */
-	.reward .ru~.rask~.rday~.rwhy{
-		display:none
-	}
-	.reward .rcare:has(~.rask){
-		margin:0;
-		padding:0;
-		background:none
-	}
 }
 /* ---------- 記録 ---------- */
 /* the day and the way to write down what the timer did not see, side by side */
@@ -9051,67 +7685,8 @@ button.d{
 	font-weight:var(--fw-strong);
 	overflow-wrap:anywhere
 }
-#exPlan .fl,.plwk i i{
+#exPlan .fl{
 	background:var(--lamp2)
-}
-/* the plan in the timer sheet; with it the reward stands beside 測るだけ, so that everything fits on a small phone */
-.planned #modes{
-	display:inline-flex;
-	margin:0 var(--space-3) 0 0;
-	vertical-align:middle
-}
-.planned #gainPv{
-	display:inline-block;
-	margin:0;
-	vertical-align:middle
-}
-@media(max-height:700px){
-	#sub:has(+.planned){
-		display:none
-	}
-	#sub+.planned{
-		margin-top:var(--space-1)
-	}
-}
-.plwk{
-	display:grid;
-	grid-auto-flow:column;
-	grid-auto-columns:minmax(0,1fr);
-	gap:var(--space-2);
-	align-items:center;
-	width:100%;
-	min-height:var(--hit);
-	margin:var(--space-2) 0 0;
-	padding:var(--space-1) var(--space-3);
-	border:2px solid var(--line);
-	border-radius:var(--r-m);
-	background:var(--card);
-	color:var(--ink);
-	font:inherit;
-	text-align:start;
-	cursor:pointer
-}
-.plwk[hidden]{
-	display:none
-}
-.plwk span{
-	display:grid;
-	gap:var(--space-1);
-	min-width:0
-}
-.plwk b{
-	overflow:hidden;
-	font-size:var(--fs-1);
-	line-height:var(--lh-tight);
-	white-space:nowrap;
-	text-overflow:ellipsis
-}
-.plwk i{
-	display:block;
-	height:6px;
-	border-radius:var(--r-pill);
-	background:var(--line);
-	overflow:hidden
 }
 /* the sheet of the plan */
 .plrows,.scrows,.sclines{
@@ -9460,50 +8035,11 @@ button.d{
 #places .note{
 	margin:var(--space-4) 0 0
 }
-/* a running session: the time stands in the bar; on a PC also large at the top of the view, and the buttons open below it */
-@media (max-width:1023.98px){
-	.stage .hudL.min{
-		display:none
-	}
-}
 /* the friends column stays open while the student works: its buttons are plain, はじめる keeps the colour */
 :is(.stage,.over) .places.fr.docked .main{
 	background:var(--card);
 	color:var(--ink);
 	border-color:var(--edge)
-}
-.stage .hudL :is(#phase,.clock){
-	vertical-align:middle
-}
-/* before the start there is no state to tell */
-.stage .hudL #phase[data-ph=idle]{
-	display:none!important
-}
-/* status is never orange paper: cream with a coloured dot */
-.stage .hudL #phase{
-	display:inline-flex;
-	align-items:center;
-	gap:var(--space-2);
-	margin:0;
-	padding:2px 12px;
-	border:1.5px solid var(--line);
-	border-radius:var(--r-pill);
-	background:var(--card);
-	color:var(--ink);
-	font-weight:var(--fw-strong)
-}
-.stage .hudL #phase::before{
-	content:"";
-	width:10px;
-	height:10px;
-	border-radius:50%;
-	background:var(--soft)
-}
-.stage .hudL #phase:is([data-ph=focus],[data-ph=exam])::before{
-	background:var(--lamp)
-}
-.stage .hudL #phase[data-ph=break]::before{
-	background:var(--green)
 }
 /* what is chosen: cream with a dark rim and bold dark letters; what is not chosen has a light rim. Orange stays with the one button that acts */
 :is(.chips,.qtabs,.shop-cats,.rooms,.nps,.theme-pick,.sp-st,.shop-rail) button[aria-pressed],.buy-plans button[aria-checked],.skins .sk{
@@ -9562,95 +8098,13 @@ button.d{
 	font-size:var(--fs-3);
 	color:var(--soft)
 }
-/* ===== the calm focus view (2026-12-23) =====
-   One block of light letters on a soft night shade at the top of the picture; no paper, no rim, nothing to press. The same block stands on the dark screen (#sleep), so nothing jumps when the light goes down */
-.fview{
-	position:absolute;
-	inset:0 0 auto;
-	z-index:var(--z-stage);
-	display:grid;
-	justify-items:center;
-	align-content:start;
-	gap:var(--space-1);
-	padding:calc(env(safe-area-inset-top,0px) + var(--top-row) + var(--space-5)) var(--space-4) var(--space-8);
-	background:linear-gradient(var(--fv-shade) 0 66%,transparent);
-	color:var(--fv-ink);
-	text-align:center;
-	text-shadow:0 1px 4px var(--fv-shade);
-	pointer-events:none
-}
-.fview[hidden]{
-	display:none
-}
-.fview p{
-	margin:0;
-	max-width:34ch;
-	font-size:var(--fs-3);
-	font-weight:var(--fw-strong);
-	color:var(--fv-soft);
-	text-wrap:balance
-}
-.fview p[hidden]{
-	display:none
-}
-.fview .fv-ph{
-	display:inline-flex;
-	align-items:center;
-	gap:var(--space-2)
-}
-.fv-ph::before{
-	content:"";
-	width:8px;
-	height:8px;
-	border-radius:50%;
-	background:var(--fv-soft)
-}
 #fvPh:is([data-ph=focus],[data-ph=exam])::before{
 	background:var(--lamp)
-}
-.fv-clock{
-	font-size:var(--fs-clock);
-	font-weight:var(--fw-clock);
-	line-height:var(--lh-one);
-	margin-block:var(--space-1);
-	letter-spacing:var(--ls-num);
-	white-space:nowrap;
-	font-variant-numeric:tabular-nums
-}
-.fview .fv-sub{
-	color:var(--fv-ink);
-	overflow-wrap:anywhere
-}
-.fv-bar{
-	width:min(220px,60%);
-	height:3px;
-	margin-block:var(--space-1);
-	border-radius:var(--r-pill);
-	background:var(--fv-line);
-	overflow:hidden
-}
-.fv-bar[hidden]{
-	display:none
-}
-.fv-bar i{
-	display:block;
-	height:100%;
-	background:var(--fv-ink);
-	transform-origin:0 50%
-}
-.fview .fv-who,.fview .fv-tip{
-	font-size:var(--fs-2);
-	font-weight:var(--fw-text)
-}
-.fview .fv-tip{
-	opacity:0;
-	transition:opacity var(--t-slow)
 }
 body.calm .fv-tip{
 	opacity:1
 }
-/* a sheet, the reward or the first choice has the screen for itself */
-.stage.sheet-open .fview,body:has(#startD[open]) .stage .fview{
+.stage.sheet-open .fview{
 	visibility:hidden
 }
 /* a card or the chat that is opened while the session runs has the top for itself; the time stands in the bar */
@@ -9659,36 +8113,8 @@ body.calm .fv-tip{
 		visibility:hidden
 	}
 }
-body.fv .stage .hudL.min{
-	display:none
-}
-.stage .sessbar .acts{
-	display:flex;
-	flex-wrap:wrap;
-	justify-content:center;
-	gap:var(--space-2);
-	margin:0
-}
-.stage .sessbar .acts .btn{
-	margin:0
-}
-/* on the picture every button is paper */
-.stage .sessbar #b-end{
-	background:var(--panel);
-	color:var(--ink);
-	border:2px solid var(--edge);
-	box-shadow:var(--sh-1);
-	text-decoration:none
-}
 body.fv .stage .sessbar #b-sess{
 	order:1
-}
-/* the middle of the bar resumes and starts again */
-.stage .sessbar #b-resume{
-	display:none
-}
-.stage .sessbar:has(#b-end.armed) :is(#b-pause,#b-sess){
-	display:none
 }
 body.fv .stage .sessbar{
 	flex-wrap:wrap;
@@ -9711,97 +8137,20 @@ body.calm .stage .tag.sign{
 body.calm :is(.stage>:not(canvas,.fview,.loading,.travel),.over>*),body.calm :is(.stage>:not(canvas,.fview,.loading,.travel),.over>*) *{
 	pointer-events:none!important
 }
-/* 60 s without a touch: the last picture of the room at low light, only the time on it */
-#sleep{
-	position:fixed;
-	inset:0;
-	z-index:var(--z-sleep);
-	background:var(--dark);
-	cursor:pointer;
-	animation:dusk .9s var(--ease-out)
-}
 @keyframes dusk{
 	from{
 		opacity:0
 	}
 }
-#sleep[hidden]{
-	display:none
-}
 #sleep.black{
 	background:#000
-}
-#sleep .fview{
-	background:none;
-	transform:translate(var(--dx,0),var(--dy,0))
-}
-#sleep.black .fview{
-	inset:30% 0 auto
-}
-#sleep :is(p,b){
-	color:var(--sleep-ink)
 }
 body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.sign){
 	visibility:hidden!important
 }
-@media (min-width:600px) and (min-height:500px){
-	.fview{
-		padding-top:calc(env(safe-area-inset-top,0px) + var(--space-5));
-		background:none
-	}
-	/* taller than the block, so that it has no edge */
-	#fview::before{
-		content:"";
-		position:absolute;
-		inset:0 0 auto;
-		height:380px;
-		z-index:-1;
-		background:radial-gradient(540px 370px at 50% 0,var(--fv-shade) 62%,transparent)
-	}
-}
-/* at home the house stands right behind the time: only a small plate instead of the wide shade, so that roof, trees and signs keep their colours */
-#fview.own{
-	background:none
-}
-#fview.own::before{
-	content:"";
-	position:absolute;
-	inset:calc(env(safe-area-inset-top,0px) + var(--top-row)) auto var(--space-5) 50%;
-	width:min(320px,76%);
-	height:auto;
-	transform:translateX(-50%);
-	z-index:-1;
-	border-radius:var(--r-l);
-	background:var(--fv-shade)
-}
-@media (min-width:600px){
-	#fview.own::before{
-		top:var(--space-2)
-	}
-}
-@media (max-width:599.98px),(max-height:499.98px){
-	.fview .fv-clock{
-		font-size:var(--fs-clock-s)
-	}
-	.fview .fv-clock.hr{
-		font-size:var(--fs-clock-h)
-	}
-}
 @media (max-width:1023.98px){
 	.menu .go[data-k=run] b.hr{
 		font-size:var(--fs-1)
-	}
-}
-/* a phone held sideways: the block stands on the left, the picture on the right */
-@media (max-height:499.98px) and (orientation:landscape){
-	.fview{
-		inset:0 auto 0 0;
-		width:min(340px,46%);
-		padding:calc(var(--top-row) + var(--space-2)) var(--space-8) var(--space-3) var(--space-3);
-		background:linear-gradient(90deg,var(--fv-shade) 0 74%,transparent)
-	}
-	#sleep.black .fview{
-		inset:0 auto 0 0
 	}
 }
 @media (max-width:374.98px){
@@ -9811,11 +8160,6 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 	/* no room for this line beside the time; a record that could not be saved says so by itself (.keepline) */
 	body.fv #netChip{
 		display:none
-	}
-}
-@media (prefers-reduced-motion:reduce){
-	#sleep{
-		animation:none
 	}
 }
 /* PC and wide tablets: larger controls, the time large at the top, friends as a column of their own */
@@ -9852,31 +8196,6 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 	}
 	.stage .chip{
 		min-height:var(--hit)!important
-	}
-	.stage .hudL.run{
-		left:0;
-		right:0;
-		top:68px;
-		bottom:auto!important;
-		width:400px;
-		margin-inline:auto;
-		justify-items:stretch
-	}
-	.stage .hudL.run.min{
-		width:max-content
-	}
-	.stage .hudL.run.min #timer:not([hidden]){
-		display:grid;
-		justify-items:center;
-		gap:var(--space-1);
-		padding:var(--space-2) var(--space-5) var(--space-3)
-	}
-	.stage .hudL.run .clock,.stage .hudL.run.min .clock{
-		font-size:var(--fs-clock)!important;
-		line-height:var(--lh-num)
-	}
-	.stage .hudL.min .fold{
-		display:none
 	}
 	:is(.stage,.over) .places.fr.docked{
 		top:var(--space-3);
@@ -10482,87 +8801,6 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 	}
 	.story{
 		gap:var(--space-4)
-	}
-}
-/* the character on the reward card, with the stamp of a reached goal on its corner */
-.reward .rglow .spirit{
-	position:absolute;
-	inset:0;
-	width:100%;
-	height:100%
-}
-.reward .rglow.sp{
-	width:96px;
-	height:96px
-}
-.reward .rglow.sp .rfx-rays{
-	inset:-20px;
-	width:136px;
-	height:136px
-}
-.stage .reward .rglow.st .stamp.big{
-	position:absolute;
-	right:-30px;
-	bottom:-8px;
-	width:60px;
-	height:60px
-}
-.reward .ru .also{
-	display:block;
-	margin-top:2px;
-	font-size:var(--fs-2);
-	font-weight:var(--fw-text)
-}
-@media (max-height:700px){
-	.stage .reward .rglow.sp{
-		width:var(--space-8);
-		height:var(--space-8)
-	}
-	.reward .rglow.sp .rfx-rays{
-		inset:calc(-1*var(--space-3));
-		width:calc(var(--space-8) + 2*var(--space-3));
-		height:calc(var(--space-8) + 2*var(--space-3))
-	}
-	.stage .reward .rglow.st .stamp.big{
-		width:44px;
-		height:44px
-	}
-}
-/* a phone 640 px high: a smaller character, so that what opened and the next station stay in sight */
-@media (min-height:600.02px) and (max-height:660px){
-	.reward .ru .also{
-		white-space:nowrap;
-		overflow:hidden;
-		text-overflow:ellipsis
-	}
-	.stage .reward{
-		padding-block:var(--space-3) var(--space-2)
-	}
-	.stage .reward .rfoot{
-		margin-top:var(--space-1)
-	}
-	.reward .rn{
-		margin-top:var(--space-1)
-	}
-	.stage .reward .rglow.sp{
-		width:var(--space-7);
-		height:var(--space-7);
-		margin-bottom:var(--space-1)
-	}
-	.reward .rglow.sp .rfx-rays{
-		inset:calc(-1*var(--space-2));
-		width:calc(var(--space-7) + 2*var(--space-2));
-		height:calc(var(--space-7) + 2*var(--space-2))
-	}
-	.stage .reward .rglow.st .stamp.big{
-		width:var(--space-6);
-		height:var(--space-6)
-	}
-	.stage .reward .rq{
-		margin-block:0
-	}
-	.stage .reward .rtasks{
-		margin-top:var(--space-1)
 	}
 }
 @media (max-width:340px){
@@ -11339,6 +9577,1727 @@ input.u-sw:disabled{
 .btn:focus-visible{
 	outline-offset:3px
 }
+/* ===== the study moment (uib, 2026-12-24): reward card, timer sheet, focus view and break, shared start, music =====
+   Stands last, after the shared parts. */
+/* --- the reward card. Head (picture, title, sum) and foot (answers, one offer) stand still, only what lies between may move; Float takes away the least important things (.f1 to .f5) until everything fits */
+@property --n{
+	syntax:"<integer>";
+	inherits:false;
+	initial-value:0
+}
+@keyframes countUp{
+	from{
+		--n:0}
+}
+.up{
+	--n:var(--to);
+	font-style:normal;
+	counter-reset:n var(--n);
+	animation:countUp .8s var(--ease-out) .15s both
+}
+.up::after{
+	content:counter(n)
+}
+.stage:has(#reward:not([hidden])) :is(.hud,.tags){
+	visibility:hidden
+}
+.stage .reward{
+	position:absolute;
+	left:50%;
+	top:50%;
+	z-index:var(--z-travel);
+	display:flex;
+	flex-direction:column;
+	gap:var(--space-3);
+	width:min(380px,calc(100% - 2*var(--space-3)));
+	max-height:calc(100% - 2*var(--space-2));
+	padding:var(--space-5) var(--space-4) var(--space-4);
+	overflow:visible!important;
+	transform:translate(-50%,-50%);
+	border:2px solid var(--edge);
+	border-radius:var(--r-l);
+	background:radial-gradient(90% 230px at 50% 0,var(--tile-sun) 20%,transparent),var(--panel);
+	color:var(--ink);
+	box-shadow:var(--sh-4),0 0 0 100vmax rgba(var(--shade),.34);
+	text-align:center;
+	animation:rwpop .28s var(--ease-out)
+}
+.stage .reward[hidden]{
+	display:none
+}
+.reward p{
+	margin:0;
+	text-wrap:balance
+}
+.stage .reward .x{
+	position:absolute;
+	right:var(--space-3);
+	top:var(--space-3);
+	z-index:3;
+	display:grid;
+	place-items:center;
+	width:var(--hit);
+	height:var(--hit);
+	padding:0;
+	border:2px solid var(--edge);
+	border-radius:50%;
+	background:var(--card);
+	color:var(--ink);
+	box-shadow:0 2px 0 var(--ledge);
+	font-size:var(--fs-4);
+	line-height:var(--lh-one);
+	cursor:pointer
+}
+.rhead,.rfoot{
+	flex:none
+}
+.rhead{
+	display:grid;
+	justify-items:center;
+	gap:var(--space-4)
+}
+.rhead>.spirit,.rglow{
+	position:relative;
+	width:112px;
+	height:112px
+}
+.rglow .spirit{
+	position:relative;
+	width:100%;
+	height:100%;
+	border:4px solid var(--card)
+}
+.rfx-rays{
+	position:absolute;
+	inset:-34px;
+	border-radius:50%;
+	background:repeating-conic-gradient(var(--sun) 0 12deg,transparent 12deg 30deg);
+	mask:radial-gradient(circle,#000 40%,transparent 70%);
+	opacity:.6;
+	animation:rwSpin 40s linear infinite
+}
+.reward .fly{
+	position:absolute;
+	left:50%;
+	top:50%;
+	z-index:2
+}
+.reward .rglow .stamp.big{
+	position:absolute;
+	right:-34px;
+	bottom:-10px;
+	width:66px;
+	height:66px;
+	animation:stampOn .32s var(--ease-out) .5s both
+}
+@keyframes stampOn{
+	from{
+		opacity:0;
+		transform:scale(1.8)
+	}
+}
+.rtop{
+	display:grid;
+	justify-items:center;
+	gap:var(--space-1)
+}
+.reward .rt{
+	font-size:var(--fs-5);
+	font-weight:var(--fw-title);
+	line-height:var(--lh-tight)
+}
+.rsum{
+	display:flex;
+	flex-wrap:wrap;
+	align-items:center;
+	justify-content:center;
+	gap:var(--space-2)
+}
+.rsum .rm{
+	flex:1 0 100%;
+	font-size:var(--fs-3);
+	font-weight:var(--fw-strong);
+	line-height:var(--lh-one)
+}
+.rsum .rm b{
+	font-size:calc(var(--fs-8)*1.4);
+	font-weight:var(--fw-clock);
+	letter-spacing:var(--ls-num)
+}
+.rsum .rs,.rsum .rg{
+	display:inline-flex;
+	align-items:center;
+	gap:var(--space-1);
+	min-height:var(--space-6);
+	max-width:100%;
+	padding:0 var(--space-3);
+	border-radius:var(--r-pill);
+	background:var(--card2);
+	font-size:var(--fs-2);
+	font-weight:var(--fw-strong);
+	line-height:var(--lh-num)
+}
+.rsum .rs{
+	overflow:hidden;
+	text-overflow:ellipsis;
+	white-space:nowrap
+}
+.rsum .rg{
+	background:var(--sun);
+	color:var(--on-sun);
+	white-space:nowrap
+}
+.rsum .rg b{
+	font-size:var(--fs-4);
+	font-weight:var(--fw-title)
+}
+.rsum .rg .ic{
+	width:22px;
+	height:22px;
+	filter:drop-shadow(0 0 1px var(--on-sun))
+}
+.rbody{
+	display:grid;
+	gap:var(--space-3);
+	flex:0 1 auto;
+	min-height:0;
+	overflow-y:auto;
+	overscroll-behavior:contain;
+	outline:0;
+	font-size:var(--fs-2);
+	line-height:var(--lh-small)
+}
+.rbody:empty{
+	display:none
+}
+.reward .rcare,.reward .rbody>.rwhy:first-child{
+	padding:var(--space-2) var(--space-3);
+	border-radius:var(--r-m);
+	background:var(--card2)
+}
+.reward .rcare{
+	font-size:var(--fs-3);
+	font-weight:var(--fw-strong)
+}
+/* what opened: the news of the card */
+.reward .ru{
+	display:flex;
+	align-items:center;
+	gap:var(--space-3);
+	padding:var(--space-2) var(--space-3);
+	border-radius:var(--r-m);
+	background:var(--tile-mint);
+	line-height:var(--lh-tight);
+	text-align:start
+}
+.reward .ru .u-tile{
+	background:var(--card)
+}
+.reward .ru.rfr{
+	background:var(--tile-coral)
+}
+.ru>span:last-child{
+	flex:1;
+	display:grid;
+	gap:2px
+}
+.ru b{
+	font-size:var(--fs-4);
+	font-weight:var(--fw-title)
+}
+.ru.rfr b{
+	font-size:var(--fs-3)
+}
+.ru :is(small,.also){
+	font-size:var(--fs-1);
+	font-weight:var(--fw-strong)
+}
+.ru .also{
+	font-weight:var(--fw-text)
+}
+/* how it went: three faces */
+.rask{
+	display:grid;
+	gap:var(--space-2)
+}
+.rask #rwFeelL{
+	font-weight:var(--fw-strong)
+}
+.rask #rwHard:empty{
+	display:none
+}
+.feel.feel{
+	display:grid;
+	grid-template-columns:repeat(3,1fr);
+	gap:var(--space-2);
+	margin:0
+}
+.feel.feel button{
+	display:grid;
+	justify-items:center;
+	align-content:center;
+	gap:var(--space-1);
+	min-height:68px;
+	padding:var(--space-1);
+	border-radius:var(--r-m);
+	font-size:var(--fs-1);
+	line-height:var(--lh-num);
+	white-space:nowrap
+}
+.feel .ic{
+	width:32px;
+	height:32px;
+	transition:transform var(--t-base) var(--ease-out)
+}
+.feel [aria-pressed=true] .ic{
+	transform:scale(1.2) rotate(-6deg)
+}
+.rtodo{
+	display:flex;
+	align-items:center;
+	gap:var(--space-3);
+	min-height:var(--hit-l);
+	padding:var(--space-1) var(--space-3);
+	border:2px solid var(--line);
+	border-radius:var(--r-m);
+	background:var(--card);
+	font-size:var(--fs-3);
+	font-weight:var(--fw-strong);
+	line-height:var(--lh-tight);
+	text-align:start;
+	overflow-wrap:anywhere;
+	cursor:pointer
+}
+.rtodo input{
+	flex:none;
+	width:24px;
+	height:24px;
+	margin:0;
+	accent-color:var(--lamp2);
+	color-scheme:inherit
+}
+.rtodo:has(:checked){
+	background:var(--tile-mint);
+	border-color:var(--mint-edge)
+}
+/* today and the next station: a line and a bar each */
+.reward :is(.rday,.rn)>p{
+	display:flex;
+	flex-wrap:wrap;
+	justify-content:space-between;
+	gap:0 var(--space-2);
+	margin-bottom:var(--space-1);
+	font-weight:var(--fw-strong);
+	text-align:start
+}
+.reward :is(.rday,.rn)>p span{
+	color:var(--soft)
+}
+.reward .rday.got{
+	display:flex;
+	align-items:center;
+	justify-content:center;
+	gap:var(--space-2);
+	font-size:var(--fs-4);
+	font-weight:var(--fw-title)
+}
+.reward .rday.got .stamp{
+	display:none
+}
+.reward .rday.got+.rwhy{
+	margin-top:calc(-1*var(--space-3))
+}
+/* what was finished with it */
+.rtasks{
+	display:grid;
+	gap:var(--space-1);
+	margin:0;
+	padding:0;
+	list-style:none;
+	text-align:start
+}
+.rtasks li{
+	display:flex;
+	align-items:center;
+	gap:var(--space-2);
+	line-height:var(--lh-tight)
+}
+.rtasks li>span{
+	flex:1
+}
+.rtasks li>i{
+	flex:none;
+	width:18px;
+	height:18px;
+	border-radius:50%;
+	background:var(--st-on) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.500 12.500l4 4 7.500-8.500'/%3E%3C/svg%3E") center/contain no-repeat
+}
+.rtasks em{
+	flex:none;
+	display:inline-flex;
+	align-items:center;
+	gap:2px;
+	font-style:normal;
+	font-weight:var(--fw-strong)
+}
+.rtasks em .ic{
+	width:18px;
+	height:18px
+}
+.rtasks .sum{
+	display:none
+}
+/* the answers and, under them, one offer */
+.rfoot{
+	display:grid;
+	gap:var(--space-2);
+	justify-items:center
+}
+.racts{
+	display:flex;
+	flex-wrap:wrap;
+	gap:var(--space-2);
+	width:100%
+}
+.reward .racts .btn{
+	flex:1 1 auto;
+	min-height:var(--hit-l);
+	margin:0;
+	padding-inline:var(--space-3);
+	white-space:nowrap
+}
+.reward .btn.rlink{
+	min-height:var(--hit);
+	margin:0;
+	padding:0 var(--space-3);
+	font-size:var(--fs-2)
+}
+.rfoot>.rwhy{
+	font-size:var(--fs-2);
+	line-height:var(--lh-small)
+}
+.bkr{
+	display:flex;
+	flex-wrap:wrap;
+	align-items:center;
+	gap:var(--space-2) var(--space-3);
+	flex:1 0 100%;
+	padding:var(--space-2) var(--space-3);
+	border-radius:var(--r-m);
+	background:var(--card2);
+	text-align:start
+}
+.bkr p{
+	flex:100 1 11em;
+	font-size:var(--fs-2);
+	line-height:var(--lh-small)
+}
+.reward .bkr .btn{
+	flex:1 0 auto;
+	min-height:var(--hit)
+}
+/* the three first cards */
+.rsteps{
+	display:flex;
+	justify-content:center;
+	gap:var(--space-2)
+}
+.rsteps i{
+	width:10px;
+	height:10px;
+	border-radius:var(--r-pill);
+	background:var(--track)
+}
+.rsteps .on{
+	width:26px;
+	background:var(--lamp)
+}
+.reward .rq{
+	font-size:var(--fs-5);
+	font-weight:var(--fw-title);
+	line-height:var(--lh-tight)
+}
+.reward .rwhy{
+	line-height:var(--lh-small)
+}
+.rname{
+	display:grid;
+	justify-items:start;
+	gap:var(--space-1)
+}
+.rname label{
+	font-weight:var(--fw-strong)
+}
+.rname input{
+	width:100%;
+	text-align:center;
+	font-size:var(--fs-4);
+	font-weight:var(--fw-strong)
+}
+.reward .rname .rlink{
+	justify-self:center
+}
+/* after a break */
+.rtm2{
+	display:block;
+	width:96px;
+	height:100px
+}
+.rtm2 svg{
+	display:block;
+	width:100%;
+	height:100%
+}
+.reward.next .rbody{
+	gap:var(--space-1)
+}
+.reward.next .rt{
+	font-size:var(--fs-3);
+	font-weight:var(--fw-text)
+}
+.reward.next .rs{
+	font-weight:var(--fw-strong);
+	color:var(--soft)
+}
+/* less and less, until nothing is hidden: 1 finished things in one line, 2 the head in one row, 3 the words that a picture says too, 4 the way ahead, 5 the numbers of today */
+.f1 .rtasks:has(.sum~li~li) li:not(.sum),.f3 .rtasks li:not(.sum){
+	display:none
+}
+.f1 .rtasks:has(.sum~li~li) .sum,.f3 .rtasks .sum{
+	display:flex
+}
+.f1:not(.next) .rbody,.f1 .rfoot{
+	gap:var(--space-2)
+}
+.stage .reward.f2{
+	gap:var(--space-2);
+	padding:var(--space-3)
+}
+.f2 .rhead:has(.rtop){
+	grid-template-columns:auto 1fr;
+	align-items:center;
+	gap:var(--space-4);
+	padding-inline:var(--space-2) var(--hit-l)
+}
+.f2 .rhead>.spirit,.f2 .rglow{
+	width:72px;
+	height:72px
+}
+.f2 .rhead .rtop{
+	justify-items:start
+}
+.f2 .rtop .rt{
+	font-size:var(--fs-3)
+}
+.f2 .rsum{
+	justify-content:start;
+	gap:var(--space-1) var(--space-2)
+}
+.f2 .rsum .rm{
+	flex:none
+}
+.f2 .rsum .rm b{
+	font-size:var(--fs-7)
+}
+.f2 .rsum .rs{
+	display:none
+}
+@media(max-width:350px){
+	.f2 .rsum .rm b{
+		font-size:var(--fs-6)
+	}
+	.f2 .rsum .rm{
+		font-size:var(--fs-2)
+	}
+	.reward .btn.rlink{
+		padding:0;
+		font-size:var(--fs-1)
+	}
+}
+.f2 .rfx-rays{
+	inset:-14px
+}
+.f2 .rglow .stamp.big{
+	right:-16px;
+	bottom:-8px;
+	width:46px;
+	height:46px
+}
+.f2 .feel.feel button{
+	min-height:var(--hit-l)
+}
+.f2 .feel .ic{
+	width:24px;
+	height:24px
+}
+.f2 .rtm2{
+	width:64px;
+	height:67px
+}
+.f3 .rday.got+.rwhy,.f3 .rwhy:has(+.rname),.f3 .ru .also,.f3 .rcare~.rtm,.f3 .rtm~.rn{
+	display:none
+}
+.f3 #rwFeelL,.f3 .rtodo~#rwFeelL{
+	position:absolute;
+	clip-path:inset(50%)
+}
+.f3 .rcare{
+	padding:0;
+	background:none;
+	font-size:var(--fs-2)
+}
+.f3 .ru{
+	padding-block:var(--space-1)
+}
+.f3 .rtodo{
+	min-height:var(--hit);
+	font-size:var(--fs-2)
+}
+.f4 :is(.rn,.rtm),.f4 .rfoot .rlink:not(#rwRead,#rwScore){
+	display:none
+}
+.f4 .feel.feel button{
+	min-height:var(--hit)
+}
+.f5 .rbody:has(.ru) :is(.rday,.rtasks),.f5 .rhead>.spirit{
+	display:none
+}
+/* a phone on its side: what was reached at the left, the questions at the right */
+@media(max-height:500px){
+	.stage .reward{
+		width:min(720px,calc(100% - 2*var(--space-3)));
+		padding:var(--space-3)
+	}
+	.stage .reward:not(.next):has(.rtop,.spirit,.rtm2){
+		display:grid;
+		grid-template:"h b" minmax(0,auto) "f f" auto/minmax(200px,2fr) 3fr;
+		gap:var(--space-2) var(--space-4)
+	}
+	.rhead{
+		grid-area:h;
+		align-content:center
+	}
+	.rbody{
+		grid-area:b;
+		align-content:center;
+		padding-inline-end:var(--hit-l)
+	}
+	.rfoot{
+		grid-area:f;
+		grid-template-columns:1fr;
+		grid-auto-flow:column
+	}
+	.reward .rlink{
+		white-space:nowrap
+	}
+	.rfoot:has(.rsteps){
+		grid-template-columns:auto 1fr;
+		align-items:center;
+		gap:var(--space-4)
+	}
+	.rhead>.spirit,.rglow{
+		width:64px;
+		height:64px
+	}
+	.rfx-rays{
+		inset:-14px
+	}
+	.reward .rglow .stamp.big{
+		right:-20px;
+		width:46px;
+		height:46px
+	}
+	.rsum .rm b{
+		font-size:var(--fs-7)
+	}
+	.reward.next .rhead{
+		display:none
+	}
+	.f2 .rhead:has(.rtop){
+		padding-inline-end:0
+	}
+}
+@media(prefers-reduced-motion:reduce){
+	.up,.rfx-rays,.reward .rglow .stamp.big{
+		animation:none
+	}
+}
+/* --- the timer sheet: minutes, subject, はじめる; everything else is a list below. The same paper on phones (above the bar) and on wide screens (at the right) */
+.stage .hudL{
+	--pad:var(--space-4);
+	position:absolute;
+	right:var(--space-3);
+	top:64px;
+	z-index:5;
+	display:flex;
+	flex-direction:column;
+	width:min(380px,calc(100% - 2*var(--space-3)));
+	max-height:calc(100% - 76px);
+	padding:0 var(--pad);
+	overflow-y:auto;
+	overscroll-behavior:contain;
+	scrollbar-width:none;
+	border:2px solid var(--edge);
+	border-radius:var(--r-l);
+	background:var(--card);
+	color:var(--ink);
+	box-shadow:var(--sh-3);
+	scroll-padding:var(--top-row) 0 84px
+}
+.stage .hudL:is([hidden],.min){
+	display:none
+}
+.hudL::-webkit-scrollbar{
+	display:none
+}
+.hudL>*{
+	flex:none
+}
+.hudL>.grab{
+	position:absolute;
+	inset:0 0 auto;
+	z-index:4;
+	height:var(--space-4);
+	pointer-events:none
+}
+.hudL>.sh{
+	position:sticky;
+	top:0;
+	z-index:3;
+	display:flex;
+	align-items:center;
+	gap:var(--space-2);
+	min-height:var(--top-row);
+	margin:0 calc(-1*var(--pad));
+	padding:var(--space-1) var(--pad);
+	background:var(--card)
+}
+.hudL>.sh h3{
+	margin:0;
+	font-size:var(--fs-5);
+	font-weight:var(--fw-title);
+	line-height:var(--lh-tight)
+}
+.hudL .phase{
+	display:flex;
+	align-items:center;
+	gap:var(--space-2);
+	margin:0;
+	font-size:var(--fs-5);
+	font-weight:var(--fw-title);
+	line-height:var(--lh-tight)
+}
+.hudL .phase::before{
+	content:"";
+	flex:none;
+	width:12px;
+	height:12px;
+	border-radius:50%;
+	background:var(--off)
+}
+.hudL .phase:is([data-ph=focus],[data-ph=exam])::before{
+	background:var(--st-focus)
+}
+.hudL .phase[data-ph=break]::before{
+	background:var(--st-on)
+}
+.hudL:not(.run) :is(.phase,#b-fold),.hudL.run>.sh :is(.sh-ic,h3,#b-setBack){
+	display:none
+}
+.stage .hudL>.card{
+	margin:0;
+	padding:0;
+	border:0;
+	border-radius:0;
+	background:none;
+	box-shadow:none
+}
+.stage .hudL>.card[hidden]{
+	display:none
+}
+.hudL>.card::after,.hudL>.card::before{
+	content:none
+}
+/* the figures */
+.hudL .clock{
+	margin:0;
+	text-align:center;
+	font-size:var(--fs-clock-card);
+	font-weight:var(--fw-clock);
+	letter-spacing:var(--ls-num);
+	line-height:var(--lh-one);
+	font-variant-numeric:tabular-nums
+}
+.hudL #timer .sub{
+	margin:var(--space-2) 0 0;
+	text-align:center;
+	text-wrap:balance;
+	font-size:var(--fs-3);
+	line-height:var(--lh-small)
+}
+.hudL:not(.run,.due) :is(.clock,.sub){
+	display:none
+}
+.hudL.due .tmin{
+	display:none
+}
+.tmin{
+	position:relative;
+	display:flex;
+	align-items:center;
+	justify-content:center;
+	gap:var(--space-4)
+}
+.tmin .u-round{
+	width:var(--hit-l);
+	height:var(--hit-l);
+	font-size:var(--fs-6);
+	touch-action:manipulation;
+	user-select:none;
+	-webkit-user-select:none
+}
+.tmin #durV{
+	min-width:7.2em;
+	border-radius:var(--r-m);
+	text-align:center;
+	font-size:var(--fs-4);
+	font-weight:var(--fw-strong);
+	line-height:var(--lh-one)
+}
+.tmin #durV b{
+	margin-inline-end:var(--space-1);
+	font-size:calc(var(--fs-8)*1.7);
+	font-weight:var(--fw-clock);
+	letter-spacing:var(--ls-num)
+}
+.tmin:has(#dur:disabled) #durV{
+	padding-block:var(--space-5);
+	font-size:var(--fs-6);
+	font-weight:var(--fw-title)
+}
+.tmin:has(#dur:focus-visible) #durV{
+	outline:3px solid var(--lamp);
+	outline-offset:4px
+}
+.hudL .gainpv{
+	display:flex;
+	align-items:center;
+	justify-content:center;
+	gap:var(--space-1);
+	margin:var(--space-1) 0 var(--space-3);
+	font-size:var(--fs-2);
+	font-weight:var(--fw-strong);
+	line-height:var(--lh-small);
+	color:var(--soft);
+	text-align:center
+}
+.hudL .gainpv .ic{
+	width:20px;
+	height:20px
+}
+.tlen{
+	display:grid;
+	grid-template-columns:repeat(4,minmax(var(--hit),1fr)) auto;
+	gap:6px
+}
+.tlen .u-chip{
+	justify-content:center;
+	padding:0 var(--space-2)
+}
+.tlen #b-teiki{
+	grid-column:1/-1
+}
+.tsub{
+	margin-top:var(--space-4)
+}
+.tsub h4,.hudL .todoBox h2{
+	margin:0 0 var(--space-2);
+	font-size:var(--fs-3);
+	font-weight:var(--fw-title);
+	line-height:var(--lh-tight)
+}
+.tsubj{
+	display:flex;
+	flex-wrap:wrap;
+	gap:var(--space-2)
+}
+.tsubj .u-chip{
+	max-width:100%;
+	padding:0 var(--space-3)
+}
+.tsubj .u-chip span{
+	overflow:hidden;
+	text-overflow:ellipsis
+}
+.tsubj .more{
+	border-style:dashed;
+	box-shadow:none;
+	color:var(--soft)
+}
+.tmemo{
+	display:flex;
+	align-items:center;
+	gap:var(--space-2);
+	min-height:var(--hit-l);
+	margin-top:var(--space-3);
+	padding-inline:var(--space-3);
+	border:2px solid var(--line);
+	border-radius:var(--r-m);
+	background:var(--card)
+}
+.tmemo>span{
+	flex:none;
+	display:grid
+}
+.tmemo .ic{
+	width:26px;
+	height:26px
+}
+.tmemo input{
+	flex:1;
+	width:auto;
+	min-width:0;
+	min-height:var(--hit);
+	padding:0;
+	border:0;
+	background:none;
+	box-shadow:none;
+	outline:0
+}
+.tmemo:has(:focus-visible){
+	border-color:var(--lamp);
+	outline:1px solid var(--lamp)
+}
+.hudL .test :is(.tsub,.tmemo){
+	display:none
+}
+.plwk{
+	display:grid;
+	grid-auto-flow:column;
+	grid-auto-columns:minmax(0,1fr);
+	gap:var(--space-3);
+	align-items:center;
+	width:100%;
+	min-height:var(--hit);
+	margin:var(--space-3) 0 0;
+	padding:var(--space-1) var(--space-3);
+	border:0;
+	border-radius:var(--r-m);
+	background:var(--card2);
+	color:var(--ink);
+	font:inherit;
+	text-align:start;
+	cursor:pointer
+}
+.plwk[hidden]{
+	display:none
+}
+.plwk span{
+	display:grid;
+	gap:var(--space-1);
+	min-width:0
+}
+.plwk b{
+	overflow:hidden;
+	font-size:var(--fs-1);
+	line-height:var(--lh-tight);
+	white-space:nowrap;
+	text-overflow:ellipsis
+}
+.plwk span>i{
+	display:block;
+	height:8px;
+	border-radius:var(--r-pill);
+	background:var(--track);
+	overflow:hidden
+}
+.plwk i i{
+	display:block;
+	height:100%;
+	border-radius:inherit;
+	background:var(--st-on)
+}
+/* today's list */
+.stage .hudL>.todoBox{
+	margin-top:var(--space-5)
+}
+.hudL .todoBox .td li{
+	border-color:var(--line)
+}
+.hudL .todoBox .td li:not(:has(~li)){
+	border-bottom:0
+}
+.hudL .todoBox .td{
+	margin-bottom:var(--space-2)
+}
+/* the list of the rest */
+.stage .hudL>#seatCard{
+	margin:var(--space-5) 0 var(--space-4)
+}
+.hudL .seatname,.hudL .seatst{
+	margin:0
+}
+.hudL .seatst:empty{
+	display:none
+}
+.hudL .seatrow .btn{
+	min-height:var(--hit);
+	margin:0;
+	padding-inline:var(--space-3);
+	font-size:var(--fs-2);
+	white-space:nowrap
+}
+.u-row[hidden]{
+	display:none
+}
+.hudL .dayrow{
+	min-height:var(--bar-go);
+	margin:0;
+	padding:var(--space-2) var(--space-4) var(--space-2) var(--space-3);
+	border:0;
+	border-radius:0
+}
+.hudL .dayrow>:first-child{
+	width:40px
+}
+.tsw{
+	flex:none;
+	position:relative;
+	width:52px;
+	height:32px;
+	border-radius:var(--r-pill);
+	background:var(--off);
+	transition:background var(--t-fast)
+}
+.tsw::before{
+	content:"";
+	position:absolute;
+	left:4px;
+	top:4px;
+	width:24px;
+	height:24px;
+	border-radius:50%;
+	background:var(--knob);
+	box-shadow:0 1px 3px rgba(var(--shade),.4);
+	transition:transform var(--t-base) var(--ease-out)
+}
+[aria-pressed=true]>.tsw{
+	background:var(--lamp)
+}
+[aria-pressed=true]>.tsw::before{
+	transform:translateX(20px)
+}
+.hudL>.tm{
+	display:none
+}
+/* the button that starts it all stands still at the bottom */
+.stage .hudL>.acts{
+	position:sticky;
+	bottom:0;
+	z-index:2;
+	display:flex;
+	gap:var(--space-2);
+	margin:auto calc(-1*var(--pad)) 0;
+	padding:var(--space-2) var(--pad) var(--space-3);
+	background:var(--card);
+	border-top:1.5px solid var(--line)
+}
+.stage .hudL>.acts .btn{
+	flex:1 1 auto;
+	min-height:var(--hit-l);
+	margin:0;
+	word-break:keep-all
+}
+.stage .hudL>.acts .main{
+	flex-grow:3;
+	font-size:var(--fs-4)
+}
+.hudL>.acts:has(#b-end.armed) :is(#b-pause,#b-resume){
+	display:none
+}
+.hudL>.msg{
+	margin:var(--space-2) 0
+}
+@media(max-width:600px),(max-height:499.98px){
+	.stage .hudL.hudL{
+		inset:auto var(--space-2) var(--bar-gap) auto;
+		width:min(var(--sheet-w),calc(100% - 2*var(--space-2)));
+		max-height:min(620px,calc(100% - var(--bar-gap) - var(--top-row) - var(--space-3)));
+		touch-action:pan-y
+	}
+	.hudL>.sh{
+		touch-action:none
+	}
+	.hudL>.acts .kbd{
+		display:none
+	}
+}
+@media(max-width:600px){
+	.hudL>.grab::before{
+		content:"";
+		position:absolute;
+		left:50%;
+		top:var(--space-1);
+		width:40px;
+		height:4px;
+		margin-left:-20px;
+		border-radius:var(--r-pill);
+		background:var(--off)
+	}
+}
+@media(max-height:660px){
+	.tmin #durV b{
+		font-size:calc(var(--fs-8)*1.3)
+	}
+	.hudL .gainpv{
+		margin-bottom:var(--space-2)
+	}
+	.tsub{
+		margin-top:var(--space-3)
+	}
+}
+@media(max-width:374.98px){
+	.stage .hudL{
+		--pad:var(--space-3)}
+	.tlen{
+		gap:var(--space-1)
+	}
+	.tlen .u-chip{
+		padding:0 var(--space-1);
+		font-size:var(--fs-2)
+	}
+	.tmin{
+		gap:var(--space-1)
+	}
+}
+/* a phone on its side: the minutes at the left, the subject at the right */
+@media(max-height:499.98px) and (min-width:601px){
+	.stage .hudL.hudL{
+		width:min(640px,calc(100% - 2*var(--space-2)));
+		max-height:calc(100% - var(--bar-gap) - var(--space-2))
+	}
+	.hudL #setup:not([hidden],.test){
+		display:grid;
+		grid-template:"m s" auto "g s" auto "l o" auto/1fr 1fr;
+		gap:0 var(--space-5)
+	}
+	.hudL .tmin{
+		grid-area:m
+	}
+	.hudL .gainpv{
+		grid-area:g
+	}
+	.hudL .tlen{
+		grid-area:l;
+		align-content:start
+	}
+	.hudL .tsub{
+		grid-area:s;
+		margin:0
+	}
+	.hudL .tmemo{
+		grid-area:o;
+		margin:0
+	}
+	.hudL .plwk{
+		grid-column:1/-1
+	}
+}
+@media(prefers-reduced-motion:reduce){
+	.tsw,.tsw::before{
+		transition:none
+	}
+}
+/* --- the focus view: a round plate of night in front of the room; a ring of light around it fills while the time runs. The dark picture shows the same plate, only quieter */
+:root{
+	--fv-plate:rgba(22,30,82,.88);
+	--fv-rest:rgba(14,82,74,.9);
+	--fv-halt:rgba(96,48,62,.9)}
+.fview{
+	--plate:clamp(224px,68vw,270px);
+	position:absolute;
+	inset:0 0 auto;
+	z-index:var(--z-stage);
+	display:grid;
+	justify-items:center;
+	align-content:start;
+	gap:var(--space-2);
+	padding:calc(env(safe-area-inset-top,0px) + var(--top-row) + var(--space-3)) var(--space-4) var(--space-6);
+	color:var(--fv-ink);
+	text-align:center;
+	pointer-events:none
+}
+.fview[hidden],.fview [hidden]{
+	display:none
+}
+.fview p{
+	margin:0
+}
+.fv-plate{
+	position:relative;
+	display:grid;
+	grid-template-rows:1fr auto 1fr;
+	justify-items:center;
+	width:var(--plate);
+	height:var(--plate);
+	border-radius:50%;
+	background:var(--fv-plate);
+	box-shadow:0 0 0 1.5px var(--fv-line),0 10px 34px rgba(var(--shade),.35);
+	transition:background var(--t-slow)
+}
+[data-ph=break]>.fv-plate{
+	background:var(--fv-rest)
+}
+[data-ph=paused]>.fv-plate{
+	background:var(--fv-halt)
+}
+/* the ring, and the little light at its head */
+.fv-bar{
+	--p:0;
+	position:absolute;
+	inset:7px;
+	border-radius:50%
+}
+.fv-bar::before{
+	content:"";
+	position:absolute;
+	inset:0;
+	border-radius:50%;
+	background:conic-gradient(var(--sun) calc(var(--p)*360deg),var(--fv-line) 0);
+	mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 6px))
+}
+.fv-bar i{
+	position:absolute;
+	inset:0;
+	transform:rotate(calc(var(--p)*360deg))
+}
+.fv-bar i::before{
+	content:"";
+	position:absolute;
+	left:50%;
+	top:-4px;
+	width:14px;
+	height:14px;
+	margin-left:-7px;
+	border-radius:50%;
+	background:var(--sun1,var(--sun));
+	box-shadow:0 0 0 3px rgba(255,214,110,.35),0 0 14px var(--sun)
+}
+[data-ph=break] .fv-bar{
+	--sun:var(--mint)}
+.fv-ph{
+	align-self:end;
+	display:flex;
+	align-items:center;
+	gap:var(--space-2);
+	max-width:66%;
+	font-size:var(--fs-3);
+	font-weight:var(--fw-strong);
+	line-height:var(--lh-tight);
+	color:var(--fv-soft)
+}
+.fv-ph::before{
+	content:"";
+	flex:none;
+	width:10px;
+	height:10px;
+	border-radius:50%;
+	background:var(--sun)
+}
+[data-ph=break] .fv-ph::before{
+	background:var(--mint)
+}
+[data-ph=paused] .fv-ph::before{
+	border-radius:2px;
+	background:var(--fv-ink)
+}
+.fv-clock{
+	font-size:var(--fs-clock-s);
+	font-weight:var(--fw-clock);
+	line-height:1.15;
+	letter-spacing:var(--ls-num);
+	white-space:nowrap;
+	font-variant-numeric:tabular-nums
+}
+.fv-clock.hr{
+	font-size:var(--fs-clock-h)
+}
+.fv-sub{
+	align-self:start;
+	display:-webkit-box;
+	-webkit-box-orient:vertical;
+	-webkit-line-clamp:2;
+	max-width:70%;
+	overflow:hidden;
+	overflow-wrap:anywhere;
+	text-wrap:balance;
+	font-size:var(--fs-2);
+	font-weight:var(--fw-strong);
+	line-height:var(--lh-tight)
+}
+/* what does not fit into a circle stands on a small sign below it */
+.fv-who,.fv-tip,[data-ph=paused] .fv-sub,[data-ph=break] .fv-sub{
+	max-width:min(320px,calc(100vw - 2*var(--space-4)));
+	padding:var(--space-1) var(--space-3);
+	border-radius:var(--r-m);
+	background:var(--fv-plate);
+	font-size:var(--fs-2);
+	font-weight:var(--fw-strong);
+	line-height:var(--lh-small);
+	text-wrap:balance
+}
+[data-ph=paused] .fv-sub,[data-ph=break] .fv-sub{
+	position:absolute;
+	top:calc(100% + var(--space-2));
+	left:50%;
+	display:flex;
+	align-items:center;
+	gap:var(--space-2);
+	width:max-content;
+	overflow:visible;
+	transform:translateX(-50%)
+}
+[data-ph=paused] .fv-sub{
+	background:var(--fv-halt)
+}
+[data-ph=break] .fv-sub{
+	padding:var(--space-1) var(--space-4) var(--space-1) var(--space-2);
+	border-radius:var(--r-pill);
+	background:var(--fv-rest)
+}
+[data-ph=break] .fv-sub .ic{
+	width:40px;
+	height:40px
+}
+.fv-tip{
+	opacity:0;
+	transition:opacity var(--t-slow)
+}
+body.calm .fv-tip{
+	opacity:1
+}
+body:has(#startD[open]) .stage .fview{
+	visibility:hidden
+}
+#sleep{
+	position:fixed;
+	inset:0;
+	z-index:var(--z-sleep);
+	background:var(--dark);
+	cursor:pointer;
+	animation:dusk .9s var(--ease-out)
+}
+#sleep[hidden]{
+	display:none
+}
+#sleep.black{
+	background:#000
+}
+#sleep .fview{
+	transform:translate(var(--dx,0),var(--dy,0))
+}
+#sleep .fv-plate,#sleep .fv-who{
+	background:none;
+	box-shadow:none
+}
+#sleep .fv-bar{
+	opacity:.45
+}
+#sleep .fv-bar i::before{
+	box-shadow:none
+}
+#sleep :is(p,b){
+	color:var(--sleep-ink)
+}
+@media(min-width:600px) and (min-height:500px){
+	.fview{
+		--plate:300px;
+		padding-top:calc(env(safe-area-inset-top,0px) + var(--space-3))
+	}
+	.fv-clock{
+		font-size:var(--fs-clock)
+	}
+	.fv-clock.hr{
+		font-size:var(--fs-clock-h)
+	}
+	.fv-sub{
+		font-size:var(--fs-3)
+	}
+}
+@media(max-height:620px) and (max-width:599.98px){
+	.fview{
+		--plate:212px}
+}
+@media(max-height:499.98px) and (orientation:landscape){
+	.fview{
+		--plate:216px;
+		inset:0 auto 0 0;
+		width:auto;
+		padding:calc(env(safe-area-inset-top,0px) + var(--top-row) + var(--space-2)) var(--space-3) 0 calc(env(safe-area-inset-left,0px) + var(--space-4));
+		gap:var(--space-1)
+	}
+	[data-ph=paused] .fv-sub,[data-ph=break] .fv-sub{
+		left:calc(100% + var(--space-3));
+		top:50%;
+		max-width:260px;
+		transform:translateY(-50%)
+	}
+}
+@media(prefers-reduced-motion:reduce){
+	#sleep{
+		animation:none
+	}
+}
+/* --- above the bar: what will start, the shared start, the buttons of a session */
+.stage .sessbar{
+	position:absolute;
+	left:50%;
+	bottom:var(--bar-gap)!important;
+	z-index:6;
+	display:flex;
+	flex-wrap:wrap;
+	justify-content:center;
+	align-items:stretch;
+	gap:var(--space-2);
+	width:max-content;
+	max-width:calc(100% - 2*var(--space-2));
+	transform:translateX(-50%)
+}
+.stage .sessbar[hidden]{
+	display:none
+}
+.stage .sessbar .btn{
+	min-height:var(--hit-l);
+	margin:0;
+	padding:0 var(--space-5);
+	border-radius:var(--r-pill);
+	font-size:var(--fs-4);
+	white-space:nowrap
+}
+.stage .sessbar .acts{
+	display:flex;
+	flex-wrap:wrap;
+	justify-content:center;
+	gap:var(--space-2);
+	margin:0
+}
+.stage .sessbar #b-end{
+	background:var(--card);
+	color:var(--ink);
+	border:2px solid var(--edge);
+	box-shadow:0 3px 0 var(--ledge);
+	text-decoration:none
+}
+.stage .sessbar #b-resume{
+	display:none
+}
+.stage .sessbar:has(#b-end.armed) :is(#b-pause,#b-sess){
+	display:none
+}
+.stage .sessbar #b-sess{
+	display:inline-flex;
+	align-items:center;
+	gap:var(--space-2);
+	min-width:0
+}
+.stage .sessbar #b-sess[hidden]{
+	display:none
+}
+#b-sess>i{
+	flex:none;
+	width:14px;
+	height:14px;
+	border-radius:50%;
+	background:var(--c)
+}
+#b-sess b{
+	overflow:hidden;
+	font-weight:var(--fw-strong);
+	text-overflow:ellipsis
+}
+#b-sess span{
+	display:inline-flex;
+	align-items:center;
+	gap:2px;
+	margin-inline-end:calc(-1*var(--space-2));
+	padding:var(--space-1) var(--space-2);
+	border-radius:var(--r-pill);
+	background:var(--pick);
+	color:var(--pick-ink);
+	font-size:var(--fs-1);
+	line-height:var(--lh-num)
+}
+#b-sess span .ic{
+	width:18px;
+	height:18px
+}
+.stage .sessbar #b-cont{
+	display:grid;
+	align-content:center;
+	min-width:0;
+	padding-block:var(--space-1);
+	text-align:center;
+	white-space:normal;
+	line-height:var(--lh-tight)
+}
+.stage .sessbar #b-cont[hidden]{
+	display:none
+}
+#b-cont small{
+	font-size:var(--fs-1);
+	color:var(--soft);
+	word-break:keep-all
+}
+#b-cont small span{
+	display:inline-block
+}
+.shline{
+	order:-1;
+	flex:1 0 100%;
+	display:flex;
+	align-items:center;
+	justify-content:center;
+	gap:var(--space-2);
+	max-width:100%
+}
+.shline[hidden]{
+	display:none
+}
+.shline small{
+	display:block;
+	font-size:var(--fs-1);
+	font-weight:var(--fw-strong);
+	color:var(--soft)
+}
+.shline time{
+	display:inline-block;
+	min-width:2.9em;
+	font-variant-numeric:tabular-nums;
+	text-align:start
+}
+.stage .sessbar .shline .sho{
+	display:flex;
+	align-items:center;
+	gap:var(--space-2);
+	min-height:var(--bar-go);
+	max-width:100%;
+	padding:var(--space-1) var(--space-3) var(--space-1) var(--space-2);
+	border-radius:var(--r-l);
+	font-size:var(--fs-3);
+	line-height:var(--lh-tight);
+	text-align:start;
+	white-space:normal;
+	word-break:keep-all
+}
+.sho-t{
+	flex:1
+}
+.sho em{
+	flex:none;
+	padding:var(--space-1) var(--space-3);
+	border-radius:var(--r-pill);
+	background:var(--pick);
+	color:var(--pick-ink);
+	font-style:normal;
+	font-size:var(--fs-2);
+	line-height:var(--lh-num)
+}
+.shline:has(.shw){
+	flex:0 1 auto;
+	padding:var(--space-2);
+	border:2px solid var(--edge);
+	border-radius:var(--r-l);
+	background:var(--card);
+	box-shadow:var(--sh-2);
+	color:var(--ink)
+}
+.shline .shw{
+	flex:1;
+	margin:0;
+	font-size:var(--fs-3);
+	line-height:var(--lh-tight)
+}
+.shline .shw b:has(time){
+	font-size:var(--fs-6);
+	font-weight:var(--fw-clock);
+	line-height:1.1
+}
+.shline .shw:last-child{
+	padding-inline-end:var(--space-3)
+}
+.stage .sessbar .shline .shw+.btn{
+	min-height:var(--hit);
+	padding-inline:var(--space-4);
+	font-size:var(--fs-2)
+}
+.shline .sm{
+	display:none
+}
+body.fv .stage .sessbar{
+	margin-bottom:var(--space-2)
+}
+body.fv .stage .sessbar #b-sess{
+	order:1
+}
+@media(max-width:374.98px){
+	.stage .sessbar .btn.btn{
+		padding-inline:var(--space-3);
+		font-size:var(--fs-3)
+	}
+	.stage .sessbar .shline .sho.btn{
+		padding-inline:var(--space-2);
+		font-size:var(--fs-2)
+	}
+	.sho em{
+		padding-inline:var(--space-2);
+		font-size:var(--fs-1)
+	}
+	.shline .lg{
+		display:none
+	}
+	.shline .sm{
+		display:inline
+	}
+}
+/* --- music and the sounds of the room */
+.spkp .ch-h{
+	min-height:var(--hit)
+}
+.spkp .ch-h b{
+	display:flex;
+	align-items:center;
+	gap:var(--space-2);
+	font-size:var(--fs-5);
+	font-weight:var(--fw-title)
+}
+.spkp .sp-ic{
+	width:var(--pic-m);
+	height:var(--pic-m)
+}
+.spkp .sp-x{
+	display:grid;
+	place-items:center;
+	width:var(--hit);
+	height:var(--hit);
+	padding:0;
+	border:2px solid var(--edge);
+	border-radius:50%;
+	background:var(--card);
+	color:var(--ink);
+	box-shadow:0 2px 0 var(--ledge);
+	font-size:var(--fs-4);
+	line-height:var(--lh-one);
+	cursor:pointer
+}
+.spkp .sp-l{
+	margin:var(--space-4) 0 var(--space-2);
+	font-size:var(--fs-3);
+	font-weight:var(--fw-title);
+	line-height:var(--lh-tight);
+	color:var(--ink)
+}
+.spkp .sp-st{
+	display:grid;
+	grid-template-columns:1fr 1fr;
+	gap:var(--space-2)
+}
+.spkp .sp-st button{
+	display:flex;
+	align-items:center;
+	gap:var(--space-2);
+	min-height:var(--bar-b);
+	padding:var(--space-1) var(--space-2);
+	border:2px solid var(--line);
+	border-radius:var(--r-m);
+	background:var(--card);
+	color:var(--ink);
+	font:var(--fw-strong) var(--fs-3)/var(--lh-num) var(--font);
+	letter-spacing:inherit;
+	text-align:start;
+	cursor:pointer
+}
+.spkp .sp-st button[aria-pressed=true]{
+	border-color:var(--pick-edge);
+	background:var(--pick);
+	color:var(--pick-ink)
+}
+.spkp .sp-st button>.ic{
+	width:28px;
+	height:28px
+}
+.spkp .eq{
+	display:inline-flex;
+	align-items:flex-end;
+	gap:2px;
+	height:14px;
+	margin-inline:auto var(--space-1)
+}
+.spkp .eq b{
+	width:3px;
+	border-radius:2px;
+	background:var(--pick-ink);
+	animation:eq 1s ease-in-out infinite
+}
+.spkp .eq b:nth-child(2){
+	animation-delay:-.3s
+}
+.spkp .eq b:nth-child(3){
+	animation-delay:-.6s
+}
+.spkp .mix-r{
+	grid-template-columns:auto 1fr;
+	min-height:var(--hit-l);
+	font-size:var(--fs-3)
+}
+.spkp .mix-r span{
+	display:flex;
+	align-items:center;
+	gap:var(--space-2);
+	min-width:6.2em
+}
+.spkp .mix-r .ic{
+	width:28px;
+	height:28px
+}
+.spkp input[type=range]{
+	appearance:none;
+	height:var(--hit);
+	margin:0;
+	border:0;
+	background:none;
+	cursor:pointer
+}
+.spkp input[type=range]::-webkit-slider-runnable-track{
+	height:12px;
+	border-radius:var(--r-pill);
+	background:linear-gradient(90deg,var(--lamp) var(--at,0%),var(--track) var(--at,0%))
+}
+.spkp input[type=range]::-moz-range-track{
+	height:12px;
+	border-radius:var(--r-pill);
+	background:linear-gradient(90deg,var(--lamp) var(--at,0%),var(--track) var(--at,0%))
+}
+.spkp input[type=range]::-webkit-slider-thumb{
+	appearance:none;
+	width:28px;
+	height:28px;
+	margin-top:-8px;
+	border:3px solid var(--lamp);
+	border-radius:50%;
+	background:var(--knob)
+}
+.spkp input[type=range]::-moz-range-thumb{
+	width:22px;
+	height:22px;
+	border:3px solid var(--lamp);
+	border-radius:50%;
+	background:var(--knob)
+}
+@media(prefers-reduced-motion:reduce){
+	.spkp .eq b{
+		animation:none
+	}
+}
 </style>
 </head>
 <body>
@@ -11441,7 +11400,7 @@ input.u-sw:disabled{
     <div class="hud tright"><button type="button" class="round" id="b-spk" aria-label="スピーカー（曲と環境音）" aria-expanded="false"><span data-ic="speaker"></span></button><button type="button" class="round" id="b-chat" aria-label="部屋のチャット" aria-expanded="false" hidden><span data-ic="chat"></span><i class="dot" id="chatDot" hidden></i></button><button type="button" class="round view" id="b-view" hidden></button></div>
     <section class="chatp" id="chatP" hidden tabindex="-1" aria-label="部屋のチャット"></section>
     <section class="chatp spkp" id="spkP" hidden aria-labelledby="spkH"></section>
-    <div class="fview" id="fview" hidden><p class="fv-ph" id="fvPh"></p><b class="fv-clock" id="fvClock"></b><p class="fv-sub" id="fvSub"></p><div class="fv-bar" id="fvBar" aria-hidden="true"><i></i></div><p class="fv-who" id="fvWho" hidden></p><p class="fv-tip" id="fvTip" aria-hidden="true" hidden></p></div>
+    <div class="fview" id="fview" hidden><div class="fv-plate"><div class="fv-bar" id="fvBar" aria-hidden="true"><i></i></div><p class="fv-ph" id="fvPh"></p><b class="fv-clock" id="fvClock"></b><p class="fv-sub" id="fvSub"></p></div><p class="fv-who" id="fvWho" hidden></p><p class="fv-tip" id="fvTip" aria-hidden="true" hidden></p></div>
     <div class="hudL" id="hudL" hidden></div>
     <div class="bcard" id="bcard" role="region" aria-labelledby="bcT" hidden></div>
     <div class="places" id="places" hidden>
@@ -11462,27 +11421,26 @@ input.u-sw:disabled{
   </div>
   <div>
    <div class="card" id="seatCard">
-    <p class="seatname" id="seatname"></p>
-    <p class="seatst" id="seatst"></p>
-    <div class="acts"><button class="btn green" id="b-sit" data-i="sit" hidden>この席に座る</button><button class="btn" id="b-auto" data-i="auto" hidden>おまかせで空席へ</button><button class="link" id="b-solo" hidden></button><button class="btn" id="b-leave" data-i="leave" hidden>席を立つ</button></div>
+    <div class="u-rows">
+     <div class="u-row seatrow"><span class="u-tile" data-ic="myseat"></span><span class="u-txt"><b class="seatname" id="seatname"></b><small class="seatst" id="seatst"></small></span><button type="button" class="btn" id="b-leave" data-i="leave" hidden>席を立つ</button><button type="button" class="btn" id="b-auto" data-i="auto" hidden>おまかせで空席へ</button><button type="button" class="btn green" id="b-sit" data-i="sit" hidden>この席に座る</button></div>
+     <button type="button" class="u-row" id="b-solo" aria-pressed="false" hidden><span class="u-tile" data-tone="lilac" data-ic="solo"></span><span class="u-txt"><b data-i="soloTag">ひとり札</b><small data-i="soloWhy">両どなりの席を空けておく</small></span><i class="tsw" aria-hidden="true"></i></button>
+     <button type="button" class="u-row" id="b-snd"><span class="u-tile" data-tone="rose" data-ic="music"></span><span class="u-txt"><b data-i="sndBtn">音楽と環境音</b></span><span class="u-val" id="sndNow"></span><i class="u-go" aria-hidden="true"></i></button>
+     <button type="button" class="u-row" id="b-other" hidden><span class="u-tile" data-tone="mint" data-ic="places"></span><span class="u-txt"><b data-i="otherPlace">ほかの場所を選ぶ</b></span><i class="u-go" aria-hidden="true"></i></button>
+     <button type="button" class="u-row" id="b-pip" hidden><span class="u-tile" data-ic="pip"></span><span class="u-txt"><b data-i="pipBtn">小さなタイマーを出す</b></span></button>
+     <button type="button" class="u-row dayrow" data-day hidden></button>
+    </div>
    </div>
    <div class="card tm"><div id="tmFace"></div><div class="bub"><b data-i="tomoru">ともる</b><span id="tmSay"></span></div></div>
    <div class="card" id="timer">
-    <p class="phase" id="phase"></p>
     <div class="clock" id="clock">25:00</div>
     <p class="sub" id="sub"></p>
     <div id="setup">
-     <button type="button" class="dayrow" data-day hidden></button>
-     <div class="durrow"><label class="f" for="dur" data-i="durLabel">集中する時間</label><b id="durV"></b></div>
-     <input type="range" id="dur" min="5" max="180" step="5" aria-describedby="durV">
-     <div class="chips" id="modes" role="group"><button type="button" id="b-watch" aria-pressed="false" data-i="mWatch">測るだけ</button><button type="button" id="b-teiki" aria-pressed="false" data-i="goal_teiki" hidden>定期テスト</button></div>
+     <div class="tmin"><button type="button" class="u-round" data-dur="-5" aria-label="5分短くする">−</button><b id="durV"></b><button type="button" class="u-round" data-dur="5" aria-label="5分長くする">＋</button><input type="range" class="vh" id="dur" min="5" max="180" step="5" aria-label="集中する時間" aria-describedby="durV"></div>
      <p class="gainpv" id="gainPv"></p>
-     <div class="pair">
-      <div><label class="f" for="subj" data-i="subjLabel">科目</label><select id="subj"></select></div>
-      <div><label class="f" for="memo" data-i="memoLabel">内容（任意）</label><input type="text" id="memo" maxlength="40" autocomplete="off"></div>
-     </div>
+     <div class="tlen" id="modes" role="group" aria-label="集中する時間"><button type="button" class="u-chip" data-len="15" aria-pressed="false">15分</button><button type="button" class="u-chip" data-len="25" aria-pressed="false">25分</button><button type="button" class="u-chip" data-len="45" aria-pressed="false">45分</button><button type="button" class="u-chip" data-len="60" aria-pressed="false">60分</button><button type="button" class="u-chip" id="b-watch" aria-pressed="false" data-i="mWatch">測るだけ</button><button type="button" class="u-chip" id="b-teiki" aria-pressed="false" data-i="goal_teiki" hidden>定期テスト</button></div>
+     <div class="tsub"><h4 id="subjL" data-i="subjLabel">科目</h4><div class="tsubj" id="subjC" role="group" aria-labelledby="subjL"></div><select class="vh" id="subj" tabindex="-1" aria-hidden="true"></select></div>
      <button type="button" class="plwk" id="plWk" data-plan hidden></button>
-     <button type="button" class="link" id="b-other" data-i="otherPlace" hidden>ほかの場所を選ぶ</button>
+     <label class="tmemo" for="memo"><span data-ic="pencil"></span><input type="text" id="memo" maxlength="40" autocomplete="off" aria-label="内容（任意）"></label>
     </div>
     <div class="acts">
      <button class="btn main" id="b-start" data-i="start">はじめる</button>
@@ -11491,12 +11449,8 @@ input.u-sw:disabled{
      <button class="btn quiet" id="b-end" data-i="end" hidden>終わる</button>
      <button class="btn" id="b-skip" data-i="skipBreak" hidden>休憩をとばす</button>
      <button class="btn" id="b-exitExam" data-i="exitExam" hidden>本番モードをやめる</button>
-     <button class="btn" id="b-setBack" data-i="setBack" hidden>戻る</button>
-
     </div>
     <p class="msg" id="msg" hidden></p>
-    <button type="button" class="link" id="b-snd" data-i="sndBtn">音楽と環境音</button>
-    <button type="button" class="link" id="b-pip" data-i="pipBtn" hidden>小さなタイマーを出す</button>
    </div>
    <div class="card todoBox" id="todoHud"></div>
   </div>
@@ -11744,7 +11698,7 @@ input.u-sw:disabled{
 </div>
 <div class="bubble" id="hint" hidden></div>
 <div class="bubble" id="toast" aria-hidden="true" hidden></div><p class="vh" id="live" role="status"></p>
-<div id="sleep" hidden role="button" tabindex="0"><div class="fview"><p class="fv-ph" id="sleepPh"></p><b class="fv-clock" id="sleepClock"></b><p class="fv-who" id="sleepWho"></p></div></div>
+<div id="sleep" hidden role="button" tabindex="0"><div class="fview"><div class="fv-plate"><div class="fv-bar" id="sleepBar" aria-hidden="true"><i></i></div><p class="fv-ph" id="sleepPh"></p><b class="fv-clock" id="sleepClock"></b></div><p class="fv-who" id="sleepWho"></p></div></div>
 <script type="module">
 import * as AVM from "./js/avatar.js";
 import * as DAY from "./js/day.js";
@@ -12316,12 +12270,12 @@ const I18N = {
 		seatBlBar: "ブルーム・窓際 {n}",
 		seatBlLong: "ブルーム・大テーブル {n}",
 		seatBlSofa: "ブルーム・ソファ {n}",
-		fold: "▴ たたむ",
-		unfold: "▾ 開く",
+		fold: "たたむ",
+		unfold: "開く",
 		nsBoard1: "今日もおつかれさま",
 		nsBoard2: "静かに・スマホはマナーモード",
 		nsBoard3: "朝まで開いています",
-		spkTitle: "スピーカー",
+		spkTitle: "音楽と環境音",
 		spkSong: "曲",
 		spkAmb: "環境音（音楽と重ねて流れます）",
 		occNow: "いまの{m}",
@@ -13178,11 +13132,25 @@ const Float = (() => {
 			.filter(e => shown(e) && e.scrollTop)
 			.map(e => [e, e.scrollTop]);
 		panels();
+		if (open("reward")) fitReward();
 		Coach.place();
 		for (const [e, y] of at) if (e.scrollTop !== y) e.scrollTop = y;
 		Toast.place();
 		Bar.quiet();
 		if ([...PANELS, ...SHEETS].some(open)) Hint.hide();
+	};
+	/* the reward card never cuts a line in half: while something is hidden below its edge, the least important things step back one after the other (.f1 to .f5) */
+	const fitReward = () => {
+		const el = $("reward"),
+			b = el.querySelector(".rbody"),
+			over = () => b && b.scrollHeight > b.clientHeight + 2;
+		for (let n = 1; n < 6; n++) el.classList.remove("f" + n);
+		if (!b) return;
+		panels();
+		for (let n = 1; n < 6 && over(); n++) {
+			el.classList.add("f" + n);
+			panels();
+		}
 	};
 	const panels = () => {
 		const box = e => e.getBoundingClientRect(),
@@ -13340,7 +13308,7 @@ const FILES = {
 	"js/day.js": "e5d63f",
 	"js/folk.js": "255b28",
 	"js/fx.js": "416501",
-	"js/icons.js": "fc09fd",
+	"js/icons.js": "333b84",
 	"js/journey.js": "589615",
 	"js/log.js": "e3334a",
 	"js/parts.js": "edb545",
@@ -14030,7 +13998,6 @@ const applyI18n = () => {
 		const fb = document.getElementById("b-fold");
 		if (fb) fb.textContent = t(fb.closest(".min") ? "unfold" : "fold");
 	}
-	$("memo").placeholder = t("memoPh");
 	$("nick").placeholder = t("ccNamePh");
 	$("dream").placeholder = t("dreamPh");
 };
@@ -15532,6 +15499,7 @@ function finish(complete, o = {}) {
 			subj: S.subj,
 			memo: S.memo,
 			breakEnd: at + ms,
+			breakLen: ms,
 			...(sh ? {tog: {at, n: sh.n, id: Chat.last}} : {})
 		};
 		msg("m_break", {m, n: Math.max(1, Math.round(ms / 60e3))});
@@ -15618,7 +15586,7 @@ function showNext() {
 	const same = [S.mode ? t("min", {n: S.was?.mode || target()}) : t("mWatch"), subjOf(S.subj)?.name]
 		.filter(Boolean)
 		.join("・");
-	el.innerHTML = `<button type="button" class="x" id="rwX" aria-label="${esc(t("done"))}">✕</button><div class="rbody" tabindex="-1"><p class="rq">${esc(t("nxTitle"))}</p><p class="rt">${esc(t(calm() ? "nxLate" : "nxAsk"))}</p><p class="rs">${esc(t("nxSame", {x: same}))}</p></div><div class="rfoot">${rewardActs(calm(), "nxLater")}</div>`;
+	el.innerHTML = `<button type="button" class="x" id="rwX" aria-label="${esc(t("done"))}">✕</button><div class="rhead"><span class="rtm2">${tomoruSVG(calm() ? "sleep" : "wave")}</span></div><div class="rbody" tabindex="-1"><p class="rq">${esc(t("nxTitle"))}</p><p class="rt">${esc(t(calm() ? "nxLate" : "nxAsk"))}</p><p class="rs">${esc(t("nxSame", {x: same}))}</p></div><div class="rfoot">${rewardActs(calm(), "nxLater")}</div>`;
 	el.classList.add("next");
 	Ch1.yield();
 	el.hidden = false;
@@ -16130,18 +16098,18 @@ const Shared = {
 		let h = "";
 		if (S.due)
 			h = seen
-				? `<p class="shw"><b>${esc(t("shTo"))} <time></time></b><small>${esc(n > 1 ? t("shWaits", {n}) : t("shSubS"))}</small></p><button type="button" class="btn" data-sh="quit" aria-label="${esc(t("shQuit"))}"><span class="lg">${esc(t("shQuit"))}</span><span class="sm">${esc(t("shQuitS"))}</span></button>`
+				? `${UI.tile("timer", "sun")}<p class="shw"><small>${esc(t("shTo"))}</small><b><time></time></b><small>${esc(n > 1 ? t("shWaits", {n}) : t("shSubS"))}</small></p><button type="button" class="btn" data-sh="quit" aria-label="${esc(t("shQuit"))}"><span class="lg">${esc(t("shQuit"))}</span><span class="sm">${esc(t("shQuitS"))}</span></button>`
 				: "";
 		else if (this.cheering() && seen && $("reward").hidden) {
 			const got = Chat.list.filter(r => !r.mine && r.id > S.tog.id && ["s2", "s10"].includes(r.body)).length;
 			h =
-				`<p class="shw" role="status"><b>${esc(t("shDone", {n: S.tog.n}))}</b>${got || S.tog.sent ? `<small>${esc(got ? t("shGot", {n: got}) : t("shSent"))}</small>` : ""}</p>` +
+				`${UI.tile("heart", "rose")}<p class="shw" role="status"><b>${esc(t("shDone", {n: S.tog.n}))}</b>${got || S.tog.sent ? `<small>${esc(got ? t("shGot", {n: got}) : t("shSent"))}</small>` : ""}</p>` +
 				(S.tog.sent || !Chat.usable()
 					? ""
 					: `<button type="button" class="btn" data-sh="cheer">${esc(t("shCheer"))}</button>`);
 		} else if (this.offered()) {
 			const x = P.city ? t("shAt", {m: t(MAPS[liveRoom()?.map || this.ALONE].name)}) : t("shHere");
-			h = `<button type="button" class="btn sho" data-sh="join" aria-label="${esc(t("shIn", {t: this.at(this.next()), x}))}"><b>${esc(t("shNext"))} <time></time></b><small><span>${esc(n > 1 ? t(P.city ? "shWaitsT" : "shWaits", {n}) : t("sh25"))}・</span><u>${esc(x)}</u></small></button>`;
+			h = `<button type="button" class="btn sho" data-sh="join" aria-label="${esc(t("shIn", {t: this.at(this.next()), x}))}">${UI.tile("friends", "coral")}<span class="sho-t"><b>${esc(t("shNext"))} <time></time></b><small>${esc(n > 1 ? t(P.city ? "shWaitsT" : "shWaits", {n}) : t("sh25"))}</small></span><em>${esc(x)}</em></button>`;
 		}
 		if (h !== this.html) {
 			this.html = h;
@@ -16357,11 +16325,20 @@ async function pip() {
 		return;
 	}
 	try {
-		pipWin = await documentPictureInPicture.requestWindow({width: 260, height: 130});
+		pipWin = await documentPictureInPicture.requestWindow({width: 280, height: 160});
 		pipWin.document.documentElement.lang = "ja";
 		pipWin.document.title = "Focusfamily";
-		pipWin.document.head.innerHTML = `<style>${[700, 800].map(w => `@font-face{font-family:"FF Maru";font-weight:${w};src:url(${new URL(`assets/fonts/ff-maru-${w}-a.woff2`, location.href)})}`).join("")}body{margin:0;height:100vh;display:grid;place-content:center;text-align:center;background:#fffaf0;color:#4a3020;font-family:"FF Maru",sans-serif}b{font-size:46px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}p{margin:0;font-size:14px;font-weight:700}</style>`;
-		pipWin.document.body.innerHTML = `<p></p><b></b>`;
+		pipWin.document.head.innerHTML = `<style>${[700, 800].map(w => `@font-face{font-family:"FF Maru";font-weight:${w};src:url(${new URL(`assets/fonts/ff-maru-${w}-a.woff2`, location.href)})}`).join("")}
+:root{--in:#26306b;--on:#fff;--soft:#5b6699;--line:#dbe4fb;--go:#ffc93c}
+:root[data-night]{--in:#f3f5ff;--on:#1c2657;--soft:#c3cdf5;--line:rgba(255,255,255,.18)}
+body{margin:0;height:100vh;display:grid;grid-template-rows:1fr auto 1fr auto;justify-items:center;background:var(--on);color:var(--in);font-family:"FF Maru",sans-serif;font-weight:700;overflow:hidden}
+p{margin:0;display:flex;align-items:center;gap:6px;max-width:92vw;font-size:clamp(12px,11vh,18px);color:var(--soft);white-space:nowrap}
+#s{display:block;overflow:hidden;text-overflow:ellipsis}
+#h{align-self:end}#h i{width:9px;height:9px;border-radius:50%;background:var(--go)}
+b{font-size:min(23vw,46vh);font-weight:800;line-height:1.05;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+#b{width:100%;height:6px;background:var(--line)}#b i{display:block;height:100%;width:0;border-radius:0 3px 3px 0;background:var(--go)}
+[data-ph=break]{--go:#3fbf94}[data-ph=paused]{--go:#ff8a6b}</style>`;
+		pipWin.document.body.innerHTML = `<p id="h"><i></i><span></span></p><b></b><p id="s"></p><div id="b"><i></i></div>`;
 		/* the page behind it may be hidden, where browsers let timers run only once a minute: the little window is on screen, so its own clock runs on time.
 		   It shows the time by the wall clock and ends a session or a break itself */
 		pipWin.setInterval(pipTick, 1000);
@@ -16390,9 +16367,14 @@ function pipGone() {
 function pipTick() {
 	if (!pipOpen()) return;
 	renderTimer(); /* also ends what is over */
-	pipWin.document.querySelector("b").textContent = $("clock").textContent;
-	pipWin.document.querySelector("p").textContent =
-		$("phase").textContent + (S.subjName && S.phase !== "idle" ? "・" + S.subjName : "");
+	const d = pipWin.document,
+		q = x => d.querySelector(x);
+	d.documentElement.toggleAttribute("data-night", document.documentElement.hasAttribute("data-night"));
+	d.body.dataset.ph = S.phase;
+	q("b").textContent = $("clock").textContent;
+	q("#h span").textContent = S.phase === "idle" && !S.due ? t("hudT") : $("phase").textContent;
+	q("#s").textContent = S.phase === "idle" || S.phase === "break" ? "" : S.subjName || "";
+	q("#b i").style.width = (hasEnd() && RUN(S.phase) ? Math.min(1, focusMs() / goalMs()) * 100 : 0) + "%";
 }
 setTimeout(() => {
 	const b = $("b-pip");
@@ -16511,6 +16493,7 @@ function renderTimer() {
 	$("phase").textContent = label;
 	$("phase").dataset.ph = ph;
 	$("hudL").classList.toggle("run", ph !== "idle");
+	$("hudL").classList.toggle("due", !!S.due || (ph === "idle" && testOn()));
 	$("clock").textContent = Bar.clock = clock;
 	{
 		const pl = $("pill");
@@ -16533,9 +16516,16 @@ function renderTimer() {
 		d.disabled = !S.mode;
 		if (S.mode && document.activeElement !== d) d.value = target();
 		d.style.setProperty("--at", ((d.value - d.min) / (d.max - d.min)) * 100 + "%");
-		$("durV").textContent = S.mode ? t("min", {n: target()}) : t("mWatch");
+		const v = S.mode ? `<b>${target()}</b>${esc(t("minU"))}` : esc(t("mWatch"));
+		if ($("durV").dataset.h !== v) $("durV").innerHTML = $("durV").dataset.h = v;
+		drawSubj();
 		$("b-watch").setAttribute("aria-pressed", String(!S.mode));
-		$("gainPv").textContent = S.mode ? t("gainPv", {n: target() + DAY.bonusOf(target())}) : t("gainWatch");
+		say($("gainPv"), S.mode ? t("gainPv", {n: target() + DAY.bonusOf(target())}) : t("gainWatch"), "spark");
+		for (const b of $("modes").querySelectorAll("[data-len]"))
+			b.setAttribute("aria-pressed", String(!testOn() && S.mode === +b.dataset.len));
+		for (const b of $("setup").querySelectorAll("[data-dur]"))
+			b.disabled = !S.mode || (b.dataset.dur < 0 ? target() <= +d.min : target() >= +d.max);
+		$("sndNow").textContent = (k => t(k === "off" ? "musicOff" : "st_" + k))(Music.station(Music.here()));
 		const T = testOn();
 		$("b-teiki").hidden = P.goal !== "teiki";
 		$("b-teiki").setAttribute("aria-pressed", String(T));
@@ -16551,6 +16541,7 @@ function renderTimer() {
 			$("gainPv").textContent =
 				o.rows.map(r => t("tkRow", {s: r.s, n: r.min})).join("・") +
 				(o.rows.length > 1 ? t("tkBrk", {n: o.brk}) : "");
+			$("gainPv").dataset.h = "";
 		}
 	}
 	$("b-setBack").hidden = ph !== "idle";
@@ -16569,6 +16560,72 @@ function renderTimer() {
 	$("b-skip").hidden = ph !== "break" || Calm.on;
 	$("b-exitExam").hidden = ph !== "exam";
 }
+/* a line of words with an icon before it, written only when it changes */
+function say(el, x, pic) {
+	if (el.dataset.h === x) return;
+	el.dataset.h = x;
+	el.innerHTML = ic(pic) + `<span>${esc(x)}</span>`;
+}
+/* the subjects as coloured chips: the chosen one and the ones used last come first, 「ほか」 shows them all. The order stands still while the sheet is open. The select behind them stays the one place that holds the choice */
+const Subj = {
+	order: null,
+	all: false,
+	FEW: 5,
+	list() {
+		if (!this.order || !setupOpen) {
+			const last = new Map();
+			for (const x of sessions) last.set(x.subj, x.start);
+			const cur = $("subj").value;
+			this.order = P.subjects
+				.map((s, i) => [s.id, s.id === cur ? Infinity : last.get(s.id) || -i])
+				.sort((a, b) => b[1] - a[1])
+				.map(x => x[0]);
+		}
+		const by = id => P.subjects.find(s => s.id === id),
+			L = this.order.map(by).filter(Boolean);
+		for (const s of P.subjects) L.includes(s) || L.push(s);
+		return L;
+	}
+};
+function drawSubj() {
+	const el = $("subjC");
+	if (!setupOpen) {
+		Subj.all = false;
+		Subj.order = null;
+	}
+	const cur = $("subj").value,
+		L = Subj.list();
+	let few = Subj.all || L.length <= Subj.FEW + 1 ? L : L.slice(0, Subj.FEW);
+	if (!few.some(s => s.id === cur) && subjOf(cur)) few = [...few.slice(0, -1), subjOf(cur)];
+	const h =
+		few
+			.map(
+				s =>
+					`<button type="button" class="u-chip" data-sj="${esc(s.id)}" aria-pressed="${s.id === cur}"><i style="--c:${catCol(s.cat)}"></i><span>${esc(s.name)}</span></button>`
+			)
+			.join("") +
+		(few.length < L.length || Subj.all
+			? `<button type="button" class="u-chip more" data-sj-all aria-expanded="${Subj.all}">${esc(t(Subj.all ? "sjLess" : "sjMore"))}</button>`
+			: "");
+	if (el.dataset.h === h) return;
+	const f = el.contains(document.activeElement) ? document.activeElement.dataset.sj : null;
+	el.innerHTML = el.dataset.h = h;
+	if (f != null)
+		(el.querySelector(`[data-sj="${CSS.escape(f)}"]`) || el.lastElementChild).focus({preventScroll: true});
+}
+$("subjC").onclick = e => {
+	const b = e.target.closest("button");
+	if (!b) return;
+	if ("sjAll" in b.dataset) Subj.all = !Subj.all;
+	else {
+		$("subj").value = b.dataset.sj;
+		$("subj").onchange({target: $("subj")});
+	}
+	drawSubj();
+	if ("sjAll" in b.dataset)
+		(Subj.all ? $("subjC").children[Subj.FEW] : $("subjC").lastElementChild)?.focus({preventScroll: true});
+	renderTodo();
+};
 let tick = 0;
 /* ms until the running phase reaches its end by the wall clock */
 const edgeIn = () =>
@@ -16602,6 +16659,54 @@ $("dur").oninput = e => {
 	saveS();
 	renderTimer();
 };
+/* − and ＋ go in steps of five minutes and run on while they are held; the chips are the four usual lengths */
+Object.assign(I18N.ja, {
+	hudT: "集中する",
+	minU: "分",
+	sjMore: "ほか",
+	sjLess: "たたむ",
+	soloWhy: "両どなりの席を空けておく"
+});
+const setLen = m => {
+	if (S.phase !== "idle") return;
+	if (testOn()) {
+		P.testOn = false;
+		saveP();
+	}
+	const d = $("dur");
+	S.mode = S.custom = Math.max(+d.min, Math.min(+d.max, m));
+	saveS();
+	renderTimer();
+	d.value = S.mode;
+};
+$("modes").addEventListener("click", e => {
+	const b = e.target.closest("[data-len]");
+	if (b) setLen(+b.dataset.len);
+});
+for (const b of $("setup").querySelectorAll("[data-dur]")) {
+	const by = +b.dataset.dur,
+		step = () => S.mode && setLen(Math.round((S.mode + by) / 5) * 5);
+	let tm = 0,
+		ran = false;
+	const stop = () => clearTimeout(tm);
+	b.addEventListener("pointerdown", e => {
+		if (e.button) return;
+		ran = false;
+		const go = () => {
+			ran = true;
+			step();
+			tm = setTimeout(go, 130);
+		};
+		stop();
+		tm = setTimeout(go, 450);
+	});
+	for (const k of ["pointerup", "pointercancel", "pointerleave"]) b.addEventListener(k, stop);
+	b.addEventListener("contextmenu", e => e.preventDefault());
+	b.onclick = e => {
+		if (e.detail && ran) return void (ran = false);
+		step();
+	};
+}
 /* goal 定期テスト: the timetable of the exam page stands in the timer sheet; one tap puts it on or takes it off, and the choice is remembered. It is never on by itself: はじめる means a normal session, and a whole test takes nearly three hours */
 Object.assign(I18N.ja, {tkSub: "この時間割で練習します", tkRow: "{s}{n}分", tkBrk: "（休憩{n}分）"});
 const testOn = () => P.goal === "teiki" && !!P.testOn;
@@ -16645,13 +16750,14 @@ if (!P.readAdded) {
 const memoHint = () => {
 	const sj = P.subjects.find(x => x.id === $("subj").value);
 	const rd = sj?.name === "読書";
-	$("memo").placeholder = rd ? t("readPh") : "";
-	$("memo").previousElementSibling.textContent = t(rd ? "readLabel" : "memoLabel");
+	$("memo").placeholder = t(rd ? "readLabel" : "memoLabel");
+	$("memo").setAttribute("aria-label", t(rd ? "readLabel" : "memoLabel"));
 };
 $("subj").onchange = e => {
 	P.curSubj = e.target.value;
 	saveP();
 	memoHint();
+	drawSubj();
 };
 setTimeout(memoHint, 0);
 /* once: a length for this session only, the usual one comes back afterwards */
@@ -16804,6 +16910,9 @@ Object.assign(I18N.ja, {
 	fvTip: "画面に触ると、ボタンが出ます",
 	fvTipPc: "マウスを動かすと、ボタンが出ます",
 	fvMore: "やること",
+	fvTea: "お茶か水をひと口",
+	fvArms: "うでを上げて、のびをする",
+	fvFar: "窓の外を見て、目を休める",
 	fvMoreA: "今日やること・席・音楽を出す",
 	nvPause: "一時停止"
 });
@@ -16854,18 +16963,23 @@ const Calm = {
 		const put = (id, x) => $(id).textContent !== x && ($(id).textContent = x);
 		if (S.phase !== "focus" && S.phase !== "exam") this.tip = null;
 		put("fvPh", label);
-		$("fvPh").dataset.ph = S.phase;
+		$("fview").dataset.ph = S.phase;
 		put("fvClock", clock);
-		put("fvSub", S.phase === "focus" ? this.what() : sub);
+		if (S.phase === "break") this.rest();
+		else put("fvSub", S.phase === "focus" ? this.what() : sub);
 		const b = S.phase === "exam" ? S.blocks[S.i] : null,
 			done = b
 				? (now() - S.bStart) / (b.min * 60e3)
-				: hasEnd() && (S.phase === "focus" || S.phase === "paused")
-					? focusMs() / goalMs()
-					: null;
-		$("fvBar").hidden = done == null;
-		if (done != null)
-			$("fvBar").firstChild.style.transform = `scaleX(${Math.max(0, Math.min(1, done)).toFixed(3)})`;
+				: S.phase === "break"
+					? 1 - (S.breakEnd - now()) / (S.breakLen || 5 * 60e3)
+					: hasEnd() && (S.phase === "focus" || S.phase === "paused")
+						? focusMs() / goalMs()
+						: null;
+		/* the ring fills with light; without an end it stands still and empty */
+		for (const id of ["fvBar", "sleepBar"]) {
+			$(id).hidden = done == null;
+			if (done != null) $(id).style.setProperty("--p", Math.max(0, Math.min(1, done)).toFixed(4));
+		}
 		const n =
 			myPhase() === "focus" && !P.city && !P.mine
 				? occ.filter(p => p && p.kind === "tab" && p.phase === "focus").length
@@ -16896,6 +17010,19 @@ const Calm = {
 		$("fview").classList.toggle("own", !!P.mine);
 		if (on && myPhase() !== "focus") this.stay();
 		else if (on && !this.tm && !this.calm()) this.show();
+	},
+	/* a break is for the body: something warm, a stretch, a look far away. One line, a new one every 40 seconds */
+	REST: [
+		["tea", "fvTea"],
+		["stretch", "fvArms"],
+		["look", "fvFar"]
+	],
+	rest() {
+		const [pic, k] = this.REST[Math.floor(Math.max(0, S.breakEnd - now()) / 40e3) % 3],
+			el = $("fvSub");
+		if (el.dataset.k === k && el.firstElementChild) return;
+		el.dataset.k = k;
+		el.innerHTML = ic(pic) + `<span>${esc(t(k))}</span>`;
 	},
 	/* 英語・単語; without a note of my own the first thing on today's list that is not done */
 	what: () => [S.subjName, S.memo || todoList().find(x => !x.done)?.t].filter(Boolean).join("・"),
@@ -18914,17 +19041,17 @@ $("b-town").onclick = () => {
 	const hl = $("hudL");
 	hl.append($("seatname").parentElement, document.querySelector(".card.tm"), $("timer"), $("todoHud"));
 	$("plHere").append(document.querySelector(".legend"), $("list"));
-	const fb = document.createElement("button");
-	fb.type = "button";
-	fb.className = "fold";
-	fb.id = "b-fold";
-	hl.prepend(fb);
+	/* the head of the sheet: before a session 「集中する」, while one runs what is going on; the same ✕ closes both */
+	const top = document.createElement("div");
+	top.className = "sh";
+	top.innerHTML = `<span class="sh-ic">${ic("timer")}</span><h3 id="hudT">${esc(t("hudT"))}</h3><p class="phase" id="phase"></p><button type="button" class="close" id="b-setBack" aria-label="閉じる">✕</button><button type="button" class="close" id="b-fold">✕</button>`;
+	hl.prepend(top);
+	const fb = $("b-fold");
 	/* phones start folded once a session is running; the choice is remembered */
 	const setFold = v => {
 		if (!v) sheetSolo();
 		hl.classList.toggle("min", v);
-		fb.textContent = t(v ? "unfold" : "fold");
-		fb.setAttribute("aria-expanded", String(!v));
+		fb.setAttribute("aria-label", t(v ? "unfold" : "fold"));
 		store.set("hudMin", v);
 		if (S.phase !== "idle") renderTimer();
 	};
@@ -18932,8 +19059,7 @@ $("b-town").onclick = () => {
 	/* a session that is still running opens in the calm view */
 	const min0 = RUN(S.phase) || store.get("hudMin", false);
 	hl.classList.toggle("min", min0);
-	fb.textContent = t(min0 ? "unfold" : "fold");
-	fb.setAttribute("aria-expanded", String(!min0));
+	fb.setAttribute("aria-label", t(min0 ? "unfold" : "fold"));
 	fb.onclick = () => {
 		if (S.phase === "idle") {
 			setupOpen = false;
@@ -18957,8 +19083,7 @@ $("b-town").onclick = () => {
 			if (PHONE.matches) hl.append(tmc);
 			else tm.before(tmc);
 			if (Calm.on) return Float.later();
-			if (PHONE.matches) hl.append(acts);
-			else tm.insertBefore(acts, $("msg"));
+			hl.append(acts);
 			Float.later();
 		});
 		PHONE.addEventListener("change", lay);
@@ -19461,7 +19586,9 @@ function timerVis() {
 	if ($("b-sess").getAttribute("aria-label") !== say) {
 		$("b-sess").setAttribute("aria-label", say);
 		$("b-sess").innerHTML =
-			`<b>${esc(what)}</b>` + (Calm.on ? "" : `<span>${esc(t(idle ? "nvChange" : "nvPanel"))}</span>`);
+			(idle && !testOn() ? `<i style="--c:${catCol(curSubj().cat)}" aria-hidden="true"></i>` : "") +
+			`<b>${esc(what)}</b>` +
+			(Calm.on ? "" : `<span>${idle ? ic("pencil") : ""}${esc(t(idle ? "nvChange" : "nvPanel"))}</span>`);
 	}
 	$("mini").hidden = !P.city;
 	/* the list of places closes when the place changes; it used to close at every tick of a running timer, so 場所 did nothing in a session */
@@ -19533,7 +19660,7 @@ function renderPanel() {
 	$("b-auto").hidden = !!P.mine || P.seat >= 0;
 	$("b-leave").hidden = P.mine ? !P.homeSit : P.seat < 0;
 	$("b-solo").hidden = P.seat < 0 || !SEATS[P.seat].nb.length;
-	$("b-solo").innerHTML = ic("solo") + esc(P.solo ? t("soloOff") : t("soloOn"));
+	$("b-solo").setAttribute("aria-pressed", String(!!P.solo));
 	timerVis();
 	renderProf();
 }
@@ -20427,6 +20554,18 @@ if (P.vibeAsked === undefined) {
 }
 const Speaker = {
 	open: false,
+	PIC: {
+		lofi: "tea",
+		piano: "music",
+		chip: "spark",
+		rain: "rain",
+		off: "hush",
+		none: "hush",
+		cafe: "tea",
+		fire: "flame",
+		waves: "waves",
+		birds: "day"
+	},
 	show() {
 		sheetYield();
 		Chat.close();
@@ -20450,10 +20589,10 @@ const Speaker = {
 			A = P.amb || {},
 			amb = ["rain", "cafe", ...Object.keys(A).filter(k => A[k] > 0 && k !== "rain" && k !== "cafe")];
 		$("spkP").innerHTML =
-			`<div class="ch-h"><b id="spkH">${ic("speaker", "sp-ic")}${esc(t("spkTitle"))}</b><button type="button" class="x" data-sp="close" aria-label="閉じる">✕</button></div>
-      ${P.vibeAsked ? "" : `<div class="sp-q"><p class="sp-l">${esc(t("vibeQ"))}</p><div class="sp-st">${VIBES.map(v => `<button type="button" data-vibe="${v}">${esc(t(v === "none" ? "vibe_none" : "mix_" + v))}</button>`).join("")}</div></div>`}
-      <p class="sp-l">${esc(t("spkSong"))}</p><div class="sp-st">${Music.ST.map(k => `<button type="button" data-st="${k}" aria-pressed="${k === cur}">${k === cur ? '<i class="eq" aria-hidden="true"><b></b><b></b><b></b></i>' : ""}${esc(k === "off" ? t("musicOff") : t("st_" + k))}</button>`).join("")}</div>
-      <p class="sp-l">${esc(t("spkAmb"))}</p>${amb.map(k => `<label class="mix-r"><span>${esc(t("mix_" + k))}</span><input type="range" min="0" max="100" step="5" value="${Math.round((A[k] || 0) * 100)}" data-amb="${k}" aria-label="${esc(t("mix_" + k))}"></label>`).join("")}`;
+			`<div class="ch-h"><b id="spkH">${ic("speaker", "sp-ic")}${esc(t("spkTitle"))}</b><button type="button" class="x sp-x" data-sp="close" aria-label="閉じる">✕</button></div>
+      ${P.vibeAsked ? "" : `<div class="sp-q"><p class="sp-l">${esc(t("vibeQ"))}</p><div class="sp-st">${VIBES.map(v => `<button type="button" data-vibe="${v}">${ic(this.PIC[v])}${esc(t(v === "none" ? "vibe_none" : "mix_" + v))}</button>`).join("")}</div></div>`}
+      <p class="sp-l">${esc(t("spkSong"))}</p><div class="sp-st">${Music.ST.map(k => `<button type="button" data-st="${k}" aria-pressed="${k === cur}">${UI.tile(this.PIC[k], {lofi: "coral", piano: "lilac", chip: "sun", rain: "", off: ""}[k])}<span>${esc(k === "off" ? t("musicOff") : t("st_" + k))}</span>${k === cur && k !== "off" ? '<i class="eq" aria-hidden="true"><b></b><b></b><b></b></i>' : ""}</button>`).join("")}</div>
+      <p class="sp-l">${esc(t("spkAmb"))}</p>${amb.map(k => `<label class="mix-r"><span>${ic(this.PIC[k])}${esc(t("mix_" + k))}</span><input type="range" min="0" max="100" step="5" value="${Math.round((A[k] || 0) * 100)}" style="--at:${Math.round((A[k] || 0) * 100)}%" data-amb="${k}" aria-label="${esc(t("mix_" + k))}"></label>`).join("")}`;
 	}
 };
 $("b-spk").onclick = () => Speaker.toggle();
@@ -20476,6 +20615,7 @@ $("spkP").addEventListener("click", e => {
 $("spkP").addEventListener("input", e => {
 	const r = e.target.closest("[data-amb]");
 	if (!r) return;
+	r.style.setProperty("--at", r.value + "%");
 	P.amb = {...(P.amb || {}), [r.dataset.amb]: +r.value / 100};
 	saveP();
 	Music.amb();
@@ -24390,6 +24530,8 @@ function openCal() {
 		$("calMon").focus({preventScroll: true});
 	}, 60);
 }
+/* a figure that counts up to n (by the style sheet); the true one stands there from the first moment for whoever listens */
+const countUp = n => `<span class="vh">${n}</span><i class="up" style="--to:${n}" aria-hidden="true"></i>`;
 /* reward card after a focus session */
 Object.assign(I18N.ja, {
 	rwAkari: "あかりは、マイホームの家具や服と交換できます。",
@@ -24494,9 +24636,11 @@ const Tomorrow = {
 function rewardLink(el, id, label, f, x) {
 	const b = document.createElement("button");
 	b.type = "button";
-	b.className = "rlink";
+	b.className = "btn quiet rlink";
 	b.id = id;
-	b.textContent = t(label, x);
+	b.innerHTML =
+		ic({rwScore: "pencil", rwRead: "book", rwExam: "exam", rwPlan: "calendar", rwGo: "home"}[id]) +
+		esc(t(label, x));
 	b.onclick = async () => {
 		const say = await f();
 		if (!say) return;
@@ -24594,7 +24738,8 @@ function showReward(m, gain, sn, note, day) {
 	/* what was finished with this session is paid here, tasks and quests together: three lines at most, one on a low screen */
 	const got = [...(day?.quests || []), ...(day?.paid || []).map(x => ({text: dayTask(x), akari: x.pay}))],
 		sum = a => a.reduce((n, x) => n + x.akari, 0),
-		li = (cls, text, a) => `<li${cls}><span>${esc(text)}</span><em>${ic("spark", "cur")}+${sum(a)}</em></li>`,
+		li = (cls, text, a) =>
+			`<li${cls}><i aria-hidden="true"></i><span>${esc(text)}</span><em>+${sum(a)}${ic("spark")}</em></li>`,
 		top = got.slice(0, got.length > 3 ? 2 : 3),
 		more = got.slice(top.length),
 		paid = got.length
@@ -24606,22 +24751,23 @@ function showReward(m, gain, sn, note, day) {
 		today = !v
 			? ""
 			: day.closed
-				? `<p class="rday got">${dayStamp()}${esc(t("rwDay"))}</p>${first || rest ? "" : `<p class="rwhy">${esc(t("rwStop"))}</p>`}`
+				? `<p class="rday got">${dayStamp()}<span>${esc(t("rwDay"))}</span></p>${first || rest ? "" : `<p class="rwhy">${esc(t("rwStop"))}</p>`}`
 				: first || day.care
 					? ""
-					: `<p class="rday">${dayRing(v)}<span>${esc(t("dyT"))} <b>${esc(v.done ? t("dyRowDone", {m: v.min}) : t("dyRow", {m: v.min, g: v.goal}))}</b></span></p>`,
+					: `<div class="rday rn2"><p>${esc(t("dyT"))} <span>${esc(v.done ? t("dyRowDone", {m: v.min}) : t("dyRow", {m: v.min, g: v.goal}))}</span></p>${UI.bar(v.ratio, dayText(v), {tone: "sun"})}</div>`,
 		/* what opened is the best news of a card: it stands right under the sum, and the line about tomorrow makes room for it */
 		opened = Road.told(news, first),
 		tm = !first && !opened && Tomorrow.due(day) ? Tomorrow.say(day) : "";
-	el.classList.remove("next");
 	/* one tap on how it went, and the to-do it was spent on: both can be left alone */
 	const it = !first && day?.rec?.todo && todoList().find(x => x.id === day.rec.todo && !x.done),
 		ask =
 			first || !day?.rec
 				? ""
 				: `<div class="rask">${it ? `<label class="rtodo"><input type="checkbox" id="rwTodo"><span>${esc(t("rwTodo", {x: it.t}))}</span></label>` : ""}<p id="rwFeelL">${esc(t("rwFeel"))}</p>${feelChips("", "rwFeelL")}<p class="rwhy" id="rwHard" role="status"></p></div>`;
-	const glow = `<div class="rglow sp${day?.closed ? " st" : ""}" aria-hidden="true"><i class="rfx-rays"></i>${spirit(day?.closed || v?.done ? "bright" : "awake")}<span class="fly">${pieces(30, 130)}</span>${day?.closed ? dayStamp(true) : ""}</div>`,
-		body = `<p class="rt">${esc(t("rwTitle"))}</p><div class="rsum"><p class="rm"><b>${m}</b> ${esc(t("rwMin"))}</p>${sn ? `<p class="rs">${esc(sn)}</p>` : ""}<p class="rg">${ic("spark", "cur")} +${gain} <span>${esc(t("akari"))}</span></p></div>${note ? `<p class="rwhy">${esc(note)}</p>` : ""}${opened}${rest ? `<p class="rcare">${esc(rest)}</p>` : ""}${why}${ask}${today}${tm ? `<p class="rtm">${esc(tm)}</p>` : ""}${paid}${lastBoost ? `<p class="ru">${ic("friends", "cur")}${esc(t("frBoost", {n: lastBoost}))}</p>` : ""}`,
+	const title = `<p class="rt" data-voice="joy">${esc(t("rwTitle"))}</p>`,
+		pic = `<div class="rglow sp${day?.closed ? " st" : ""}" aria-hidden="true"><i class="rfx-rays"></i>${spirit(day?.closed || v?.done ? "bright" : "awake")}<span class="fly">${pieces(30, 130)}</span>${day?.closed ? dayStamp(true) : ""}</div>`,
+		glow = `<div class="rhead">${pic}<div class="rtop">${title}<div class="rsum"><p class="rm"><b>${countUp(m)}</b> ${esc(t("rwMin"))}</p>${sn ? `<p class="rs">${esc(sn)}</p>` : ""}<p class="rg">${ic("spark")}<b>+${countUp(gain)}</b> <span>${esc(t("akari"))}</span></p></div></div></div>`,
+		body = `${note ? `<p class="rwhy">${esc(note)}</p>` : ""}${opened}${rest ? `<p class="rcare">${esc(rest)}</p>` : ""}${why}${ask}${today}${tm ? `<p class="rtm">${esc(tm)}</p>` : ""}${paid}${lastBoost ? `<p class="ru rfr">${UI.tile("friends", "coral")}<b>${esc(t("frBoost", {n: lastBoost}))}</b></p>` : ""}`,
 		o = {m, sn, at: day?.at, day, read: first ? 0 : news.find(x => x.k === "chap" || x.k === "ep")?.id};
 	$("places").hidden = true;
 	Ch1.yield();
@@ -24645,7 +24791,7 @@ function showReward(m, gain, sn, note, day) {
 }
 /* the three answers, on the reward card and in the sheet of a record; a second tap takes the answer back. feelTap gives the answer that holds now, or null */
 const feelChips = (v, by) =>
-	`<div class="chips feel" role="group" aria-labelledby="${by}">${LOG.FEEL.map(k => `<button type="button" data-feel="${k}" aria-pressed="${k === v}">${esc(t("feel_" + k))}</button>`).join("")}</div>`;
+	`<div class="chips feel" role="group" aria-labelledby="${by}">${LOG.FEEL.map(k => `<button type="button" data-feel="${k}" aria-pressed="${k === v}">${ic({good: "joy", ok: "soso", hard: "hard"}[k])}${esc(t("feel_" + k))}</button>`).join("")}</div>`;
 function feelTap(e) {
 	const b = e.target.closest("[data-feel]");
 	if (!b) return null;
@@ -24657,6 +24803,7 @@ const rewardBody = html => `<div class="rbody" tabindex="-1">${html}</div>`;
 /* the card stays until the student closes it (✕, the second button, Esc) or starts the next session */
 function rewardCard(el, html, foot) {
 	el.innerHTML = `<button type="button" class="x" id="rwX" aria-label="${esc(t("done"))}">✕</button>${html}<div class="rfoot">${foot}</div>`;
+	el.classList.remove("next");
 	el.hidden = false;
 	Float.later();
 }
@@ -24683,9 +24830,9 @@ const First = {
 		this.card(
 			el,
 			2,
-			spirit("awake") +
+			`<div class="rhead">${spirit("awake")}</div>` +
 				rewardBody(
-					`<p class="rq">${esc(t("rwBorn"))}</p><p class="rwhy">${esc(t("rwBornP"))}</p><form class="rname" id="rwNameF"><label for="rwNameIn">${esc(t("rwName"))}</label><input type="text" id="rwNameIn" maxlength="10" autocomplete="off" enterkeyhint="done"><button type="button" class="rlink" id="rwOther">${esc(t("rwNameOther"))}</button></form>`
+					`<p class="rq">${esc(t("rwBorn"))}</p><p class="rwhy">${esc(t("rwBornP"))}</p><form class="rname" id="rwNameF"><label for="rwNameIn">${esc(t("rwName"))}</label><input type="text" id="rwNameIn" maxlength="10" autocomplete="off" enterkeyhint="done"><button type="button" class="btn quiet rlink" id="rwOther">${esc(t("rwNameOther"))}</button></form>`
 				),
 			"rwNameOk",
 			() => nameSprite($("rwNameIn")) && this.tomorrow(el, o)
@@ -24705,7 +24852,7 @@ const First = {
 			say = Tomorrow.say(o.day);
 		rewardCard(
 			el,
-			spirit("awake") +
+			`<div class="rhead">${spirit("awake")}</div>` +
 				rewardBody(
 					`<p class="rq">${esc(t("rwOpenT"))}</p>${care ? `<p class="rcare">${esc(care)}</p>` : ""}${say ? `<p class="rtm">${esc(say)}</p>` : ""}<p class="rwhy">${esc(t("rwOpen"))}</p>`
 				),
@@ -40553,12 +40700,12 @@ const Road = {
 							: x.k === "stone"
 								? t("hmH0", {h: x.id})
 								: WAY.TITLE[x.id];
-		return `<p class="ru"><small>${esc(t(label))}</small>${x.k === "place" ? ic("door", "pc-ic") : ""}${esc(what)}${also.length ? `<span class="also">${esc(t("wyAlso", {x: also.map(a => this.name(a)).join("、")}))}</span>` : ""}</p>`;
+		return `<p class="ru">${UI.tile({place: "door", look: "store", chap: "book", ep: "book", step: "heart", stone: "places"}[x.k], "mint")}<span><small>${esc(t(label))}</small><b${x.k === "place" ? ` data-place="${x.id}"` : ""}>${esc(what)}</b>${also.length ? `<span class="also">${esc(t("wyAlso", {x: also.map(a => this.name(a)).join("、")}))}</span>` : ""}</span></p>`;
 	},
 	/* on the reward card: the next station, with a bar */
 	line(tot) {
 		const n = this.next(tot);
-		return `<div class="rn"><p>${esc(t("rwNextSt"))}：${esc(this.name(n.items[0], false))}<span>${esc(t("wyLeft", {x: hmFmt(n.left)}))}</span></p><div class="ubar"><i style="width:${n.pct.toFixed(0)}%"></i></div></div>`;
+		return `<div class="rn"><p>${esc(t("rwNextSt"))}：${esc(this.name(n.items[0], false))}<span>${esc(t("wyLeft", {x: hmFmt(n.left)}))}</span></p>${UI.bar(n.pct / 100, t("rwNextSt"), {tone: "mint"})}</div>`;
 	},
 	/* a dot: a chapter or an episode opened that was neither read nor seen on this page yet */
 	fresh() {

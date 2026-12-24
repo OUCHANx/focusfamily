@@ -1,5 +1,7 @@
 /* For somebody who searches a timer for school tests. The timetable is the one the app starts with (OWN_DEF.teiki). */
 export const order = 71,
+	pic = "calendar",
+	scene = "record",
 	timer = true,
 	title = "定期テストの勉強タイマー",
 	head = "定期テストの勉強タイマー｜学校の時間割で練習",

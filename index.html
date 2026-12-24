@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-TrD9zy1eFI+bf9OcQspnxNxRVI7FsF0xhZQPmn9S9TI=' 'sha256-a29sVg/dDhATtHmkDqVO3Y5AQ/tzq1QUO2Y2Fw+x1NM=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-Ct4QEqWEURhOR6ehLj/tIaOjUKdszpZ2VBHyqPyynxY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-TrD9zy1eFI+bf9OcQspnxNxRVI7FsF0xhZQPmn9S9TI=' 'sha256-a29sVg/dDhATtHmkDqVO3Y5AQ/tzq1QUO2Y2Fw+x1NM=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-0Yr96nl68IEQtufltI4GBXpmFk/Su2b2BYmchy8NvD4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -427,8 +427,6 @@ try {
 	--danger:#c92a45;
 	/* the ink of the stamp for a reached goal */
 	--stamp:#cf3434;
-	/* behind the figure in the creator and the closet: pale sky into peach and pink */
-	--figure:linear-gradient(#cfeafb,#f3f4fb 48%,#ffe9dc 74%,#ffdde4);
 	--space-1:4px;
 	--space-2:8px;
 	--space-3:12px;
@@ -479,10 +477,8 @@ try {
 	--ball:60px;
 	--dock-w:372px;
 	--sheet-w:440px;
-	--sheet-w2:720px;
 	--top-row:56px;
 	--top-rows:84px;
-	--coach-h:72px;
 	--sleep-ink:#a9b3dd;
 	--fv-ink:#fff;
 	--fv-soft:#dbe5ff;
@@ -862,20 +858,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 @keyframes rwSpin{
 	to{
 		transform:rotate(360deg)
-	}
-}
-@keyframes glowOn{
-	0%{
-		opacity:0;
-		transform:scale(.4)
-	}
-	45%{
-		opacity:1;
-		transform:scale(1.25)
-	}
-	100%{
-		opacity:1;
-		transform:scale(1)
 	}
 }
 .ubar{
@@ -1278,9 +1260,6 @@ textarea{
 	align-items:center;
 	gap:12px
 }
-.setrow{
-	margin-top:var(--space-3)
-}
 .sw{
 	appearance:none;
 	width:52px;
@@ -1381,26 +1360,6 @@ textarea{
 .it.on{
 	outline:2px solid var(--lamp)
 }
-.qtabs{
-	display:flex;
-	gap:6px;
-	margin-bottom:8px;
-	flex-wrap:wrap
-}
-.qtabs button{
-	min-height:34px;
-	border-radius:var(--r-pill);
-	padding:0 12px;
-	border:1px solid var(--line);
-	background:rgba(255,255,255,.06);
-	color:inherit;
-	font:inherit;
-	font-size:var(--fs-2);
-	cursor:pointer
-}
-.qtabs button:disabled{
-	opacity:.45
-}
 @media(max-width:600px){
 	dialog.sheet::before,:is(.stage,.over) .places::before,.drawer::before{
 		content:"";
@@ -1420,11 +1379,6 @@ textarea{
 }
 .calhead b{
 	font-size:var(--fs-4)
-}
-.calsum{
-	margin:0 0 8px;
-	color:var(--soft);
-	font-size:var(--fs-3)
 }
 .calgrid{
 	display:grid;
@@ -1842,10 +1796,6 @@ button.td-go{
 	color:var(--ink);
 	padding:0 var(--space-2)
 }
-.mix-h{
-	margin:var(--space-4) 0 var(--space-2);
-	font-size:var(--fs-3)
-}
 /* a title of 16px is 700: 800 fills up below 18px */
 h3:is(.mix-h,.lgday){
 	font-weight:var(--fw-strong)
@@ -2067,12 +2017,6 @@ dialog.askd{
 .stage .round{
 	position:relative
 }
-.unlock-or{
-	margin:var(--space-2) 0 0;
-	font-size:var(--fs-2);
-	color:var(--soft);
-	line-height:var(--lh-body)
-}
 .ph img~.em{
 	display:none
 }
@@ -2254,13 +2198,13 @@ dialog h2{
 	.calhead button{
 		min-width:var(--hit)
 	}
-	.qtabs button,button[data-claim],button[data-del],button[data-rm]{
+	button[data-claim],button[data-del],button[data-rm]{
 		min-height:var(--hit)
 	}
-	.q .rw button,.qbonus button,.prof .sb2,.prof .pill2,.stage .mybar .btn,.stage .bcard .rooms button,.fr .row input,.stage .bcard .go2{
+	.stage .mybar .btn,.stage .bcard .rooms button,.fr .row input{
 		min-height:var(--hit)
 	}
-	.items li button,.items li input[type=number],.stage .mybar .btn,.stage .bcard .rooms button,.stage .bcard .go2{
+	.items li button,.items li input[type=number],.stage .mybar .btn,.stage .bcard .rooms button{
 		min-height:var(--hit)
 	}
 	label:has(+ .sw){
@@ -2743,7 +2687,7 @@ body:has(#coach:not([hidden])) #hint{
 /* ===== picture-book UI (2026-12-24): the look of sheets, bars, cards and buttons =====
    white cards on a sky-blue page (navy at night), navy ink, a solid "ledge" under everything that can be pressed, one strong blue button per view.
    What is chosen is pale blue with a blue edge (--pick, --pick-edge, --pick-ink). Colours come from the tokens only, so the four colour sets and the evening need no rules of their own. */
-.btn,.chips button,.qtabs button,.stage .chip,.stage .bcard .mu,.skins .sk,.items3 .it{
+.btn,.chips button,.stage .chip,.stage .bcard .mu,.skins .sk{
 	background:var(--card);
 	color:var(--ink);
 	border:2px solid var(--edge);
@@ -2751,7 +2695,7 @@ body:has(#coach:not([hidden])) #hint{
 	font-weight:var(--fw-strong);
 	transition:transform var(--t-fast),box-shadow var(--t-fast)
 }
-.btn,.chips button,.qtabs button,.stage .chip,.stage .bcard .mu,.stage .hudL .fold{
+.btn,.chips button,.stage .chip,.stage .bcard .mu,.stage .hudL .fold{
 	background:var(--card);
 	color:var(--ink);
 	border:2px solid var(--edge);
@@ -2759,7 +2703,7 @@ body:has(#coach:not([hidden])) #hint{
 	font-weight:var(--fw-strong);
 	transition:transform var(--t-fast),box-shadow var(--t-fast)
 }
-.btn:active,.chips button:active,.qtabs button:active,.stage .chip:active{
+.btn:active,.chips button:active,.stage .chip:active{
 	transform:translateY(3px);
 	box-shadow:0 0 0 var(--ledge)
 }
@@ -2880,12 +2824,6 @@ dialog.sheet{
 @media (max-width:374.98px){
 	:root{
 		--row2:66px;
-	}
-}
-/* the narrowest phones: two lines of name and two of counts. Only in a room; in the town the chips would push the names of the buildings away */
-@media (max-width:339.98px){
-	:root:has(#b-back:not([hidden])){
-		--row2:76px;
 	}
 }
 /* no connection: beside the name of the place; on phones in the second line, after the points (Float sets --net-x) */
@@ -3242,7 +3180,7 @@ dialog.sheet{
 	line-height:var(--lh-tight);
 	color:var(--soft)
 }
-.btn,.chips button,.qtabs button{
+.btn,.chips button{
 	border-radius:var(--r-m)
 }
 .btn.main{
@@ -3637,14 +3575,14 @@ h1,h2,h3,h4{
 p,li{
 	line-height:var(--lh-body)
 }
-.btn,.chips button,.qtabs button,.sheet .close,.stage .chip{
+.btn,.chips button,.sheet .close,.stage .chip{
 	min-height:40px
 }
 .sheet .close{
 	min-width:40px
 }
 @media (pointer:coarse),(max-width:768px){
-	.btn,.chips button,.qtabs button,.sheet .close,.stage .chip{
+	.btn,.chips button,.sheet .close,.stage .chip{
 		min-height:var(--hit)
 	}
 	.sheet .close{
@@ -3661,17 +3599,6 @@ button[data-del],button[data-rm]{
 	padding:0 12px
 }
 /* ---- store (mobile-game shop layout): ribbon title, wallet pills, left category rail, banner, big item cards ---- */
-.feat{
-	display:grid;
-	grid-template-columns:auto 1fr;
-	align-items:center;
-	gap:var(--space-4);
-	padding:var(--space-3) var(--space-4);
-	border-radius:var(--r-l);
-	border:2.5px solid var(--edge);
-	background:var(--card2);
-	box-shadow:0 4px 0 var(--ledge)
-}
 .fi{
 	display:grid;
 	justify-items:center;
@@ -3696,11 +3623,6 @@ button[data-del],button[data-rm]{
 	color:var(--wax);
 	font-weight:var(--fw-strong)
 }
-@media(max-width:600px){
-	.feat{
-		grid-template-columns:1fr
-	}
-}
 /* ---- AI-check fixes (2026-12-01) ---- */
 /* one rim, one ledge, two radii everywhere (town panels and pages alike) */
 :root{
@@ -3719,21 +3641,6 @@ dialog.sheet{
 	dialog.sheet{
 		margin-bottom:calc(var(--bar-gap) + 2px)
 	}
-}
-.feat{
-	display:flex;
-	align-items:center;
-	gap:var(--space-3);
-	flex-wrap:wrap;
-	padding:var(--space-2) var(--space-3);
-	background:var(--card2);
-	border:0;
-	box-shadow:none;
-	border-radius:var(--r-l)
-}
-.feat>b{
-	font-size:var(--fs-4);
-	margin-right:auto
 }
 .fi{
 	display:flex;
@@ -3797,17 +3704,7 @@ p,li,small,h2,h3,h4,.note,b,span{
 	text-wrap:pretty
 }
 /* ---- AI-check round 3 ---- */
-.pc-ic{
-	width:16px;
-	height:16px;
-	margin-right:6px;
-	vertical-align:-3px;
-	color:var(--edge)
-}
-.ru .pc-ic{
-	margin:0 4px 0 6px
-}
-.wal b,.q .rw em,.subj .nm small,.skins .sk small{
+.wal b,.subj .nm small,.skins .sk small{
 	font-size:var(--fs-2)
 }
 .subj .nm small,.items li small{
@@ -8447,7 +8344,7 @@ dialog.shopd[open]{
 #tabOther .stg{
 	height:40%
 }
-#shopGrid,#invGrid{
+#shopGrid{
 	grid-template-columns:repeat(auto-fill,minmax(112px,1fr));
 	margin-top:var(--space-2)
 }
@@ -12507,9 +12404,6 @@ details.list summary{
 	.hudL>.sh{
 		touch-action:none
 	}
-	.hudL>.acts .kbd{
-		display:none
-	}
 }
 @media(max-width:600px){
 	.hudL>.grab{
@@ -15411,7 +15305,8 @@ const FILES = {
 	"assets/kaykit.glb": "6cb78c",
 	"assets/kit.glb": "4c832c",
 	"assets/pages/room.webp": "1b353e",
-	"assets/pages/town.webp": "7ecf64",
+	"assets/pages/town-night.webp": "6b890e",
+	"assets/pages/town.webp": "ffdeaf",
 	"assets/pages/week.webp": "80c438",
 	"assets/plaza.glb": "129452",
 	"assets/plaza.json": "a20655",

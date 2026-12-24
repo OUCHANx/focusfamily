@@ -12,7 +12,7 @@ Each item is a yes/no check. "Auto" = measured by `tools/audit.mjs` or `tools/ch
 7. The 3D world is the hero in town/rooms; panels never cover more than ~45% of a phone screen at rest. [FF]
 8. Information order matches task order (choose → act → result). [RL]
 9. Repeated information is not shown twice on the same screen (e.g. clock in strip and pill). [FF]
-10. Choices specific to Focusfamily are visible (night town, chibi, paper UI); the screen wouldn't fit an unrelated product unchanged. [RL Q2]
+10. Choices specific to Focusfamily are visible (storybook town, its people, the drawn landscape, white cards on sky blue); the screen wouldn't fit an unrelated product unchanged. [RL Q2]
 
 ## 2. Layout and spacing
 11. Spacing values come only from `--space-*`. [FF]
@@ -118,7 +118,7 @@ Each item is a yes/no check. "Auto" = measured by `tools/audit.mjs` or `tools/ch
 101. Current place is always shown (place chip). [FF]
 102. The bottom bar has its five places on every screen, pages too (auto: navtest). [P]
 103. Bottom bar is never covered by panels/sheets (auto: covered). [FF]
-104. The middle button always says the next step (はじめる / time / 再開する / つづける) and is the only orange one (auto: navtest). [FF]
+104. The middle button always says the next step (はじめる / time / 再開する / つづける) and is the only blue one (auto: navtest). [FF]
 105. The bar shows where I am (aria-current). [V]
 106. There's a way back from every screen in one tap. [V]
 107. Hash routes reflect the view (#log, #exam…). [V]

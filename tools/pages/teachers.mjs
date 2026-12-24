@@ -1,5 +1,7 @@
 /* For teachers and owners of cram schools: what they must know before they show it to a class. The sheet to print is pages/teachers-sheet.mjs. */
 export const order = 30,
+	pic = "book",
+	scene = "exam",
 	title = "先生の方へ",
 	about = "Focusfamilyを学校や塾で紹介したい先生の方へ。安全、データ、お金、クラスのグループの作りかた、くばれるQRコードの紙。",
 	lead = "学校や塾で、生徒に紹介するか決めるためのページです。Focusfamilyは、画面の中の部屋に座って、みんなと静かに勉強するアプリです。家での勉強や、自習の時間に使えます。";

@@ -1,5 +1,6 @@
-/* The real pictures of the pages outside the app: assets/pages/town.webp, room.webp, week.webp. Run it again when the town, the room or the timer looks different, then node pages.mjs.
-   Run: CHROME=/opt/pw-browsers/chromium node pageshots.mjs [town room week] */
+/* The real pictures of the pages outside the app: assets/pages/town.webp (by day), town-night.webp (for a device with dark colours), room.webp, week.webp.
+   Run it again when the town, the room or the timer looks different, then node pages.mjs. The clock of the page stands at half past ten in the morning (Japan), or at half past seven in the evening.
+   Run: CHROME=/opt/pw-browsers/chromium node pageshots.mjs [town town-night room week] */
 import fs from "fs";
 import path from "path";
 import {ROOT, serve, launch, visitor, wait} from "./tap.mjs";
@@ -7,9 +8,25 @@ const OUT = path.join(ROOT, "assets", "pages"),
 	want = process.argv.slice(2),
 	srv = serve(),
 	b = await launch(),
-	NOW = Date.now();
+	/* how far the clock of the page is moved, so that it is this time of the day in Japan */
+	till = h => {
+		const day = 864e5,
+			now = Date.now();
+		return Math.floor((now + 324e5) / day) * day - 324e5 + h * 36e5 - now;
+	};
 fs.mkdirSync(OUT, {recursive: true});
-const save = o => {
+const save = ({shift, ...o}) => {
+		if (shift) {
+			const D = Date;
+			window.Date = class extends D {
+				constructor(...a) {
+					super(...(a.length ? a : [D.now() + shift]));
+				}
+				static now() {
+					return D.now() + shift;
+				}
+			};
+		}
 		if (!/^http/.test(location.protocol) || localStorage.getItem("focusfamily.v1.prefs")) return;
 		for (const [k, v] of Object.entries(o)) localStorage.setItem("focusfamily.v1." + k, JSON.stringify(v));
 	},
@@ -43,8 +60,8 @@ const save = o => {
 		return v;
 	};
 const go = n => !want.length || want.includes(n);
-if (go("town")) {
-	const v = await open({prefs: {...me, city: true, seat: -1}}, "#room");
+for (const [name, hour] of [["town", 10.5], ["town-night", 19.5]]) if (go(name)) {
+	const v = await open({shift: till(hour), prefs: {...me, city: true, seat: -1}}, "#room");
 	await v.p.evaluate(() => {
 		const c = [...document.querySelectorAll("canvas")].sort((x, y) => y.clientWidth * y.clientHeight - x.clientWidth * x.clientHeight)[0],
 			keep = new Set();
@@ -52,11 +69,13 @@ if (go("town")) {
 		for (const e of document.querySelectorAll("body *")) if (!keep.has(e)) e.style.setProperty("visibility", "hidden", "important");
 	});
 	await wait(1000);
-	await webp(v.p, await v.p.screenshot(), "town", 1040);
+	await webp(v.p, await v.p.screenshot(), name, 1040);
 	await v.ctx.close();
 }
 if (go("room")) {
-	const v = await open({prefs: {...me, city: false, map: "cafe", seat: 9}, timer: {phase: "focus", mode: 25, custom: 40, subj: "", subjName: "英語", cat: "lang", memo: "", start: NOW - 4e5, acc: 0, seg: NOW - 4e5, pauses: 0, pausedMs: 0, leaves: 0, hb: NOW}}, "#room");
+	const shift = till(10.5),
+		NOW = Date.now() + shift,
+		v = await open({shift, prefs: {...me, city: false, map: "cafe", seat: 9}, timer: {phase: "focus", mode: 25, custom: 40, subj: "", subjName: "英語", cat: "lang", memo: "", start: NOW - 4e5, acc: 0, seg: NOW - 4e5, pauses: 0, pausedMs: 0, leaves: 0, hb: NOW}}, "#room");
 	/* there is no server here, so the sign that says so is left out */
 	await v.p.evaluate(() => [...document.querySelectorAll("#stage *")].filter(e => !e.children.length && /^オフライン$/.test(e.textContent.trim())).forEach(e => (e.closest("button,.chip") || e).style.setProperty("visibility", "hidden", "important")));
 	await wait(500);

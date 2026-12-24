@@ -14,6 +14,8 @@ A map for whoever changes the code. `node tools/docstest.mjs` checks that every 
 | `js/day.js` | the rules of today's goal, the three small tasks, the rhythm of the week, the reward sums, rest at night and on long days, the calendar file (`docs/design/rewards.md`); no screen, no storage |
 | `js/journey.js` | the road: when places, looks, chapters, episodes and forms of the character open; the character drawn as SVG |
 | `js/icons.js` | every icon of the app, drawn in code; `icon("home")` points to it, `iconSheet()` puts the drawings into the page once |
+| `js/scene.js` | the drawn world: `sceneSVG("record")` gives a small landscape with the houses of the town, for the heads of pages and tall sheets; colours are the tokens `--sc-…` |
+| `js/parts.js` | the shared parts of all screens as text for `innerHTML` (rows, tabs, chips, person, speech …); shown on `tools/parts.html` |
 | `js/fx.js` | the small celebration: stars, hearts and paper strips that fly once |
 | `js/tomoru.js` | ともる, the little star that hands out the quests: one drawing for the page, the story and the icon of the app (`tools/ui/app-icon.mjs`) |
 | `js/quests.js` | the quest book: ten chapters of five tasks, what counts, when a chapter opens; no screen, no storage |

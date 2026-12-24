@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-RAcebwocl7sDdiPuIF8Hz5KGNT/aVUz9HeuUXc/h7/U=' 'sha256-SfM1mnHx7K0wlCLZMpFi23SW5wE3BCnHpYdhSKlZtXw=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-6b+MlxgNyMHtmFJpXXGh1qb88yDvs+N3C+ohAHO9r18='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-RAcebwocl7sDdiPuIF8Hz5KGNT/aVUz9HeuUXc/h7/U=' 'sha256-SfM1mnHx7K0wlCLZMpFi23SW5wE3BCnHpYdhSKlZtXw=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-T8atayz7tatereniP71PKLNasi4sTz9mB+SFto//lzE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -10613,7 +10613,7 @@ body:not(.inroom) main{
 /* 3. the head of a sheet: handle on touch, icon, title, ✕ at the right edge. It stays while the sheet moves: the paper behind it is ::before of the sheet, and a drawn world lies between the two */
 :is(dialog.sheet,.places,.drawer):has(>.sh){
 	--pad:var(--space-4);
-	padding:0 var(--pad) var(--space-5)
+	padding:0 var(--pad) var(--space-4)
 }
 :is(dialog.sheet,.places,.drawer):has(>.sh)::before{
 	content:"";
@@ -21714,7 +21714,7 @@ const Ask = {
 			let yes = false;
 			const d = this.show(
 				title,
-				`${text ? `<p>${esc(text)}</p>` : ""}<div class="askacts"><button type="button" class="btn danger" data-yes>${esc(go)}</button><button type="button" class="btn" data-no>${esc(t("ppNot"))}</button></div>`
+				`${text ? `<p>${esc(text)}</p>` : ""}<div class="askacts"><button type="button" class="btn danger last" data-yes>${esc(go)}</button><button type="button" class="btn" data-no>${esc(t("ppNot"))}</button></div>`
 			);
 			d.querySelector("[data-yes]").onclick = () => {
 				yes = true;

@@ -20,7 +20,7 @@ for (const [name, [fail, must, never]] of Object.entries(CASES)) {
 	const asked = [], srv = await T.serve(path.resolve(HERE, ".."), {block: u => { const f = u.split("/").pop(); if (f.endsWith(".glb")) asked.push(f); return fail.includes(f); }});
 	const ctx = await b.newContext({viewport: {width: 1000, height: 700}, locale: "ja-JP", timezoneId: "Asia/Tokyo", serviceWorkers: "block", bypassCSP: true /* serve() writes into the page */}), problems = [];
 	await T.cacheNet(ctx);
-	await ctx.addInitScript(T.freezeInit, {scene: "town", look: {hair: 0, hc: 0, skin: 0}, sessions: true});
+	await ctx.addInitScript(T.freezeInit, {scene: "town", look: {hair: 0, hc: 0, skin: 0}, sessions: true, at: 12});
 	const p = await ctx.newPage(); p.on("pageerror", e => problems.push("error: " + e.message));
 	await p.goto(`http://127.0.0.1:${srv.address().port}/index.html#room`);
 	const ready = () => p.waitForFunction(() => window.__app?.ready() && document.querySelector("#stage canvas"), null, {timeout: 90000}).catch(() => problems.push("the scene never came"));
@@ -29,6 +29,8 @@ for (const [name, [fail, must, never]] of Object.entries(CASES)) {
 		await wait(1500);
 		const f = path.join(OUT, name + "-" + k + ".png"); await p.locator("#stage canvas").first().screenshot({path: f});
 		const st = (await sharp(f).stats()).channels; if (Math.max(...st.map(c => c.stdev)) < 12) problems.push(k + " is an empty picture");
+		/* noon: the town is bright, also the plain village that stands in */
+		const light = st.slice(0, 3).reduce((a, c) => a + c.mean, 0) / 3; if (k === "town" && light < 130) problems.push(`the town is dark at noon (${light.toFixed(0)} of 255)`);
 	};
 	await ready(); await wait(1200);
 	for (const f of must) if (!asked.includes(f)) problems.push(f + " was not asked for");

@@ -13,7 +13,7 @@ const save = o => {
 		if (!/^http/.test(location.protocol) || localStorage.getItem("focusfamily.v1.prefs")) return;
 		for (const [k, v] of Object.entries(o)) localStorage.setItem("focusfamily.v1." + k, JSON.stringify(v));
 	},
-	me = {nick: "しろくま", onboarded: true, helloD: "2999-12-31", avatar: {hair: 1, hc: 3, skin: 0}, hintN: 9, hints: {town: 3, room: 3, my: 3}, coach: 9, map: "grand"},
+	me = {nick: "しろくま", onboarded: true, helloD: "2999-12-31", avatar: {hair: 1, hc: 3, skin: 0}, hintN: 9, hints: {town: 3, room: 3, my: 3}, coach: 9, calmN: 99, map: "grand"},
 	/* a picture as WebP, made by the browser */
 	webp = async (p, png, name, w) => {
 		const d = await p.evaluate(

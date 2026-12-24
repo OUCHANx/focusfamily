@@ -352,7 +352,7 @@ try {
 		ok("the new phone: name, records, light, dream, memo", await N.evaluate(() => [__t.P.nick, __t.sessions.length, __t.MC.akari, __t.P.dream, __t.sessions[0].memo]), ["あお", 40, 321, "獣医", "メモ0"]);
 		ok("…the same @ID, the friend, the group", [N.h, (await rpc(N, "list_friends")).filter(f => f.state === "friend").map(f => f.handle), (await rpc(N, "my_groups")).map(x => x.name)], [A.h, [F.h], ["よるの勉強"]]);
 		ok("…the lock came along; the month of birth did not, the server knows the answer", await N.evaluate(() => [__t.Lock.on, __t.P.birth || "", __t.Chat.grown()]), [true, "", true]);
-		ok("…nothing of the code is left", await N.evaluate(() => sessionStorage.getItem("focusfamily.move")), null);
+		ok("…nothing of the code is left", await N.evaluate(PRE => localStorage.getItem(PRE + "movekey"), PRE), null);
 		ok("…and it says so", !!(await said(N, "引っこしがおわりました")));
 		await shot(N, "arrived");
 		await N.evaluate(() => __t.Presence.step());
@@ -546,6 +546,143 @@ try {
 		await Promise.all([H.waitForNavigation({timeout: 60e3}), press(H, "#askD [data-put]")]);
 		await ready(H);
 		ok("…and it has everything", await H.evaluate(() => [__t.P.nick, __t.sessions.length]), ["いぬ", 2]);
+		await I.context().close();
+		await H.context().close();
+		/* 8. fingers: a sheet stands still, also over the long settings page, and its last button is in sight */
+		const T = await phone("とり", G, {sess: 2}),
+			cdp = await T.context().newCDPSession(T),
+			swipe = async (x, y, dy) => {
+				await cdp.send("Input.dispatchTouchEvent", {type: "touchStart", touchPoints: [{x, y}]});
+				for (let i = 1; i <= 12; i++) {
+					await cdp.send("Input.dispatchTouchEvent", {type: "touchMove", touchPoints: [{x, y: y + (dy * i) / 12}]});
+					await W(20);
+				}
+				await cdp.send("Input.dispatchTouchEvent", {type: "touchEnd", touchPoints: []});
+				await W(600);
+			},
+			at = () => T.evaluate(() => [Math.round(document.getElementById("askD").getBoundingClientRect().top), Math.round(scrollY)]),
+			moved = [];
+		for (const [w, h] of [[390, 844], [320, 568]]) {
+			await T.setViewportSize({width: w, height: h});
+			await settings(T);
+			for (const q of ["#b-mvOut", "#b-lock", "#b-wipe"]) {
+				await press(T, q);
+				await W(400);
+				const was = await at();
+				for (let i = 0; i < 3; i++) await swipe(w / 2, h * 0.7, -h * 0.45);
+				const is = await at();
+				if (is[0] !== was[0] || is[1] !== was[1]) moved.push([w, q, was, is]);
+				if (q !== "#b-wipe" && !(await T.evaluate(() => {
+					const r = document.querySelector("#askD .askacts:last-child button").getBoundingClientRect(),
+						e = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+					return !!e?.closest("#askD .askacts button");
+				}))) moved.push([w, q, "button not in sight"]);
+				await shot(T, `swiped-${w}${q.slice(3)}`);
+				await press(T, "#askD .close");
+				await W(300);
+			}
+		}
+		ok("three swipes: the sheet and the page behind it stand still", moved, []);
+		await T.setViewportSize({width: 390, height: 844});
+		/* 9. the lock set without a connection reaches the server afterwards; a second tab closes its chat at once; the clock of the phone does not open it */
+		await rpc(T, "set_privacy", {p_strangers: true, p_room: true});
+		await T.evaluate(() => __t.Safe.read());
+		const T2 = await T.context().newPage();
+		T2.nick = "とり2";
+		await T2.goto(BASE + "#room");
+		await ready(T2);
+		await T2.evaluate(() => {
+			document.getElementById("b-chat").hidden = false;
+			document.getElementById("b-chat").click();
+		});
+		ok("the second tab has its stamps", !!(await until(() => see(T2, "[data-stamp]"))));
+		await net("down");
+		await settings(T);
+		await press(T, "#b-lock");
+		await type(T, "#lkA", "4711");
+		await type(T, "#lkB", "4711");
+		await press(T, "#askD [type=submit]");
+		await until(() => T.evaluate(() => __t.Lock.on));
+		await W(300);
+		ok("locked: the other tab has no stamps any more, and sends none", [!!(await until(async () => !(await see(T2, "[data-stamp]")), 3000)), await T2.evaluate(() => __t.Chat.send("stamp", "s1"))], [true, false]);
+		await net("ok");
+		ok("…the server hears of it after the connection is back, without a new start", !!(await until(async () => {
+			const s = (await sql(`select strangers, show_room from people where user_id='${T.id}'`))[0];
+			return s && !s.strangers && !s.show_room;
+		}, 90e3)));
+		await T2.close();
+		await until(() => T.evaluate(() => __t.Presence.online && !!__t.Presence.srv0), 60e3);
+		await settings(T);
+		await press(T, "#b-lock");
+		await press(T, "#askD [data-forgot]");
+		await press(T, "#askD [data-yes]");
+		ok("forgotten: the day is said at once", !!(await until(() => T.evaluate(() => __t.msgs.some(m => /^\d+月\d+日から、番号なしでロックをはずせます/.test(m))))));
+		await shot(T, "forgot-said");
+		await T.evaluate(() => {
+			const D = Date.now;
+			Date.now = () => D() + 8 * 864e5;
+		});
+		await press(T, "#b-lock");
+		ok("the clock of the phone eight days ahead: the number is still asked", await see(T, "#lkA"), true);
+		await T.context().close();
+		/* 10. the app is closed between taking the box and the last step: finished at the next start; and when the time is over by then, a sentence with the way on */
+		const cutOff = async late => {
+			const O = await phone("おに", G, {sess: 3}),
+				Q = await phone("くも", G),
+				X = await phone("新", null);
+			await rpc(O, "request_friend", {p_handle: Q.h});
+			await rpc(Q, "respond_friend", {p_handle: O.h, p_accept: true});
+			await settings(O);
+			await press(O, "#b-mvOut");
+			await press(O, "#askD [data-make]");
+			await until(() => see(O, "#askD .mvcode"));
+			await press(X, "#cc [data-mvin]");
+			await give(X, (await txt(O, "#askD .mvcode")).trim());
+			await until(() => see(X, "#askD [data-put]"));
+			await net("down");
+			const nav = X.waitForNavigation({timeout: 60e3});
+			await press(X, "#askD [data-put]");
+			await nav;
+			await X.waitForFunction(() => window.__t);
+			ok("no connection: it says that the move is not over", !!(await said(X, "引っこしのとちゅう")));
+			await shot(X, "cut");
+			const c = X.context(),
+				Y = await c.newPage();
+			await X.close();
+			if (late) await sql("update account_moves set expires_at = now() - interval '1 minute' where moved_at is null");
+			await net("ok");
+			Y.nick = "新";
+			await Y.goto(BASE);
+			await ready(Y);
+			if (late) {
+				ok("closed in the middle, too late: a sentence and the button for a new code", !!(await until(async () => (await txt(Y, "#askB")).includes("時間ぎれ") && (await see(Y, "#askD [data-in]")))));
+				await sizes(Y, "too-late", "#askD");
+				await press(Y, "#askD [data-in]");
+				ok("…leads to the field", await see(Y, "#mvC"), true);
+			} else {
+				ok("closed in the middle: the account, the records and the friend are there after the next start", [Y.h, await Y.evaluate(() => __t.sessions.length), (await rpc(Y, "list_friends")).map(f => f.handle)], [O.h, 3, [Q.h]]);
+				ok("…and it says so", !!(await said(Y, "引っこしがおわりました")));
+			}
+			ok("…the key is gone from the device", await Y.evaluate(PRE => localStorage.getItem(PRE + "movekey"), PRE), null);
+			for (const p of [O, Q, Y]) await p.context().close();
+		};
+		await cutOff(false);
+		await cutOff(true);
+		/* 11. "stop this code" after the account has gone */
+		const Z = await phone("ぞう", G, {sess: 1});
+		await settings(Z);
+		await press(Z, "#b-mvOut");
+		await press(Z, "#askD [data-make]");
+		await until(() => see(Z, "#askD .mvcode"));
+		await Z.evaluate(() => {
+			const f = __t.Friends.rpc.bind(__t.Friends);
+			let quiet = true;
+			__t.Friends.rpc = (n, a) => (n === "move_cancel" ? ((quiet = false), f(n, a)) : n === "move_state" && quiet ? new Promise(() => {}) : f(n, a));
+		});
+		await sql(`update account_moves set moved_at = now(), box = null where user_id = '${Z.id}'`);
+		await press(Z, "#askD [data-stop]");
+		ok("a code that was already used cannot be stopped: the account has moved", [!!(await until(async () => (await txt(Z, "#askT")) === "引っこしがおわりました")), await Z.evaluate(() => [__t.Presence.left, __t.msgs.some(m => m.includes("使えなくしました"))])], [true, [true, false]]);
+		await Z.context().close();
 	} else {
 		/* older database: this device can still be emptied */
 		await press(A, "#b-wipe");

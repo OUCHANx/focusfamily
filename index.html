@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-OngEJEKSnrSpfL5Bz4xvwsD1mNkWnCVqXE4kSDFUG9s=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-8WzQw9fSznhOWPacuN89BtEG6tebvez/ohAvVC5N65s='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-OngEJEKSnrSpfL5Bz4xvwsD1mNkWnCVqXE4kSDFUG9s=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-SimdAIn5p303qj9cGxiGr9EHYTFcx+P4vmX/Kxnhu88='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -571,6 +571,20 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 	text-underline-offset:3px;
 	cursor:pointer
 }
+/* a phone held sideways: beside the cross, always in sight */
+@media (max-height:499.98px) and (orientation:landscape){
+	.stage .prof{
+		width:min(420px,calc(100% - 24px))
+	}
+	.prof:has(.safe) .who{
+		padding-right:156px
+	}
+	.prof .safe{
+		position:absolute;
+		top:var(--space-1);
+		right:56px
+	}
+}
 .prof .pnote{
 	margin:10px 0 0;
 	font-size:var(--fs-2);
@@ -635,7 +649,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 	grid-auto-columns:1fr;
 	text-align:center;
 	margin-top:10px;
-	background:rgba(0,0,0,.25);
+	background:var(--card2);
 	border-radius:var(--r-m);
 	padding:8px 0
 }
@@ -3250,6 +3264,14 @@ dialog.askd{
 	gap:var(--space-2);
 	margin-top:var(--space-4)
 }
+/* the answer at the end of a sheet stays in sight on a small screen */
+.askd .askacts:last-child{
+	position:sticky;
+	bottom:calc(-1*var(--space-4));
+	margin-bottom:calc(-1*var(--space-4));
+	padding:var(--space-1) 0 var(--space-4);
+	background:var(--panel)
+}
 .askd .askwhy{
 	display:grid;
 	grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
@@ -3262,6 +3284,10 @@ dialog.askd{
 }
 .askd .askwhy .btn:last-child{
 	grid-column:1/-1
+}
+.askd .btn{
+	text-wrap:balance;
+	word-break:auto-phrase
 }
 .askd .btn.danger{
 	color:var(--danger)
@@ -3438,6 +3464,9 @@ dialog.askd{
 .agef .askacts,.chatp .askacts{
 	display:grid;
 	gap:var(--space-2)
+}
+.chatp>.note{
+	margin-block:0
 }
 .chatp .ch-in{
 	display:flex;
@@ -5105,14 +5134,27 @@ input:disabled,select:disabled,textarea:disabled{
 	}
 }
 /* ---- cuter: stitched edges, pastel icon buttons, a little alarm-clock timer ---- */
-.stage .hudL .card,dialog.sheet{
+.stage .hudL .card{
 	position:relative
+}
+/* a sheet stands still over the page: a finger moves what is in it, never the page behind */
+dialog.sheet{
+	position:fixed;
+	overscroll-behavior:contain;
+	/* the stitched edge: stays at the rim while the text moves */
+	outline:1.5px dashed var(--stitch);
+	outline-offset:-9px
+}
+@media(pointer:coarse){
+	html:has(dialog.sheet:modal){
+		overflow:hidden
+	}
 }
 .stage input,.stage select,.stage textarea{
 	background:#fffdf8;
 	color:var(--ink)
 }
-.stage .bcard::after,.stage .hudL .card::after,dialog.sheet::after,.reward::after{
+.stage .bcard::after,.stage .hudL .card::after,.reward::after{
 	content:"";
 	position:absolute;
 	inset:5px;
@@ -9621,7 +9663,8 @@ const I18N = {
 		chOffline: "いまはつながっていません。つながると、チャットが使えます。",
 		chOffNote: "部屋のスタンプと文字は、オフになっています（「せってい」で変えられます）。",
 		chTurnOn: "チャットを使う",
-		chUnder13: "部屋のスタンプと文字は13歳から使えます。勉強はそのまま使えます。",
+		chUnder13:
+			"部屋のスタンプと文字は13歳から使えます。勉強はそのまま使えます。生まれた年と月の答えは、ここでは変えられません。13歳になったら、「感想を送る」にユーザー名を書いて、運営に知らせてください。",
 		chRule: "スタンプは部屋のみんなに、文字は友だちと同じグループの人だけにとどきます。",
 		chRuleStamp: "スタンプは、部屋のみんなにとどきます。",
 		chRuleAll: "スタンプも文字も、部屋のみんなにとどきます。",
@@ -9941,6 +9984,7 @@ const I18N = {
 		frAdd: "申請",
 		frReceived: "届いた申請",
 		frReceivedNote: "友だちになると、同じ部屋で文字も送りあえます。知らない人なら、断ってだいじょうぶ。",
+		frReceivedNote0: "知らない人なら、断ってだいじょうぶ。",
 		frAccept: "承認",
 		frDecline: "断る",
 		frBlock: "通報・ブロック",
@@ -11199,7 +11243,7 @@ const STORE_PRE = "focusfamily.v1.",
 	STORE_BIG = new Set(["prefs", "sessions", "mycity", "days"]),
 	/* can be made again or belongs to this moment on this device: never in a backup */
 	STORE_TEMP = new Set(
-		"evq fbq outbox blockq chatsrv safesrv linkkey invitek mark wiped slow3d tab gen undo test invite ginvite inviter inapp errn err0 news ntfd".split(
+		"evq fbq outbox blockq chatsrv safesrv linkkey invitek movekey mark wiped slow3d tab gen undo test invite ginvite inviter inapp errn err0 news ntfd".split(
 			" "
 		)
 	);
@@ -11738,10 +11782,12 @@ const saveP = () => store.set("prefs", P);
 /* another tab changed something: taken over here, except where this tab is in the town */
 store.live.prefs = (x, base) => {
 	const here = ["id", "map", "seat", "solo", "city", "mine", "homeSit"],
+		locked = !!P.lock,
 		n = merge3(base || {}, P, x);
 	for (const k of here) n[k] = P[k];
 	for (const k of Object.keys(P)) if (!(k in n)) delete P[k];
 	Object.assign(P, n);
+	if (!!P.lock !== locked) queueMicrotask(() => Lock.came());
 };
 if (P.avatar && P.avatar.v !== AVM.AVATAR_V) P.avatar = AVM.normalize(P.avatar, P.color);
 saveP();
@@ -14973,6 +15019,7 @@ const Presence = {
 			await Chat.sendAge();
 			await Chat.sendOff();
 			await Safe.hello();
+			Lock.tell();
 			await Chat.sendBlocks();
 			if (!this.left) again = await this.sync();
 			if (this.left) return;
@@ -15247,6 +15294,7 @@ const Presence = {
 			const off = a.now - Date.now() + (performance.now() - from) / 2;
 			Clock.news(off);
 			this.offset = off;
+			this.srv0 = a.now + (performance.now() - from) / 2 - performance.now();
 			this.timed = true;
 		} else {
 			this.offset = 0;
@@ -17169,6 +17217,10 @@ const Chat = {
 			s = Safe.st?.age;
 		return a != null ? a >= 13 : s === "ok" ? true : s === "under" ? false : null;
 	},
+	/* may written words be promised: not to somebody under 13 or who has not answered, and not while the chat is off */
+	words() {
+		return this.grown() === true && !P.chatOff && !Lock.on;
+	},
 	/* off until the student has opened the panel and said yes to its rules */
 	usable() {
 		return Presence.online && !Lock.on && !Safe.ban() && !P.chatOff && !!P.chatYes && this.grown() === true;
@@ -17547,6 +17599,10 @@ const Chat = {
 		}
 	},
 	async send(kind, body) {
+		if (Lock.on) {
+			this.render();
+			return false;
+		}
 		/* the people the panel names, and the room, at the moment of the tap: whatever is read while this waits adds nobody. When none of them is left the
 		   server says so and the words stay in the field */
 		const to = [...(this.scope?.to || [])],
@@ -18163,7 +18219,7 @@ const Friends = {
 							)
 						)
 						.join("") +
-					`<p class="note rq">${esc(t("frReceivedNote"))}</p>`
+					`<p class="note rq">${esc(t(Chat.words() ? "frReceivedNote" : "frReceivedNote0"))}</p>`
 				: "") +
 			`<h3>${esc(t("frTitle"))}<small>${esc(t("frCount", {n: fr.length}))}</small></h3>
       <p class="frwhy">${esc(t("frBoostHelp"))}</p>
@@ -18430,7 +18486,7 @@ const Groups = {
 		if (m === "new")
 			h += `<div class="pl-form gform"><label>${esc(t("grName"))}<input id="gN" maxlength="20" placeholder="${esc(t("grNamePh"))}" autocomplete="off"></label>
       <label>${esc(t("grPurpose"))}<select id="gP">${G_PURP.map(k => `<option value="${k}">${esc(t("grp_" + k))}</option>`).join("")}</select></label>
-      <fieldset class="gpub"><legend>${esc(t("grWho"))}</legend><label><input type="radio" name="gV" value="0" checked> ${esc(t("grPrivate"))}</label>${JA && g ? `<label><input type="radio" name="gV" value="1"> ${esc(t("grPublic"))}</label>` : ""}<p class="note">${esc(t("grTextNote"))}</p></fieldset>
+      <fieldset class="gpub"><legend>${esc(t("grWho"))}</legend><label><input type="radio" name="gV" value="0" checked> ${esc(t("grPrivate"))}</label>${JA && g ? `<label><input type="radio" name="gV" value="1"> ${esc(t("grPublic"))}</label>` : ""}${Chat.words() ? `<p class="note">${esc(t("grTextNote"))}</p>` : ""}</fieldset>
       <button type="button" class="sb main" data-a="gcreate">${esc(t("grCreate"))}</button><p class="fm" id="gMsg" role="status"></p></div>`;
 		if (m === "code")
 			h += `<div class="pl-form gform"><label>${esc(t("grCode"))}<input id="gC" maxlength="6" placeholder="${esc(t("grCodePh"))}" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
@@ -18477,7 +18533,7 @@ const Groups = {
 		return (
 			back +
 			`<h3>${esc(g.name)}<small>${esc(t("grp_" + g.purpose))}・${esc(t(g.is_public ? "grIsPublic" : "grIsPrivate"))}</small></h3>
-      <div class="me"><p>${esc(t("grInviteH"))}</p><b class="gcode">${esc(g.code)}</b> <div class="row"><button type="button" class="sb main" data-a="gcopy">${esc(t("grCopy"))}</button></div>${Invite.box(this.link(g.code))}<p>${esc(t("grInviteHelp"))}</p><p>${esc(t(g.is_public ? "grTextPub" : "grTextPriv"))}</p></div>
+      <div class="me"><p>${esc(t("grInviteH"))}</p><b class="gcode">${esc(g.code)}</b> <div class="row"><button type="button" class="sb main" data-a="gcopy">${esc(t("grCopy"))}</button></div>${Invite.box(this.link(g.code))}<p>${esc(t("grInviteHelp"))}</p><p>${esc(t(g.is_public ? "grTextPub" : Chat.words() ? "grTextPriv" : "grTextPriv0"))}</p></div>
       <h4>${esc(t("grPlans"))}</h4>${g.plans.length ? g.plans.map(plan).join("") : `<p class="note">${esc(t("grPlansNone"))}</p>`}
       ${
 				Safe.ban()
@@ -18689,7 +18745,7 @@ const Groups = {
 			el.className = "bcard mid";
 			el.hidden = false;
 			el.dataset.k = "";
-			el.innerHTML = `<button type="button" class="x" aria-label="閉じる">✕</button><h3>${esc(t("grInvited"))}</h3><p>${esc(t("grInvitedP", {c}))}</p><button type="button" class="btn main go">${esc(t("grJoin"))}</button>`;
+			el.innerHTML = `<button type="button" class="x" aria-label="閉じる">✕</button><h3>${esc(t("grInvited"))}</h3><p>${esc(t(Chat.words() ? "grInvitedP" : "grInvitedP0", {c}))}</p><button type="button" class="btn main go">${esc(t("grJoin"))}</button>`;
 			el.querySelector(".x").onclick = () => {
 				this.pend = "";
 				closeCard();
@@ -18756,6 +18812,7 @@ Object.assign(I18N.ja, {
 	grInviteHelp: "6文字のコードかリンクを友だちに送ると、このグループに入れます（30人まで）。",
 	grTextPriv:
 		"同じ部屋にいるグループの人どうしで、文字も送りあえます。知らない人にはコードを渡さないでください。",
+	grTextPriv0: "知らない人にはコードを渡さないでください。",
 	grTextPub: "公開グループの人どうしが部屋で送れるのは、スタンプだけです。",
 	grTextNote:
 		"部屋で文字も送りあえるのは、招待コードのグループだけです。公開グループの人どうしはスタンプだけです。",
@@ -18779,6 +18836,7 @@ Object.assign(I18N.ja, {
 	grInvited: "グループに招待されています",
 	grInvitedP:
 		"招待コード {c} のグループに入りますか？ 入ると、同じ部屋にいるグループの人と文字も送りあえます。知らない人からの招待なら、入らないでください。",
+	grInvitedP0: "招待コード {c} のグループに入りますか？ 知らない人からの招待なら、入らないでください。",
 	grp_exam: "受験",
 	grp_test: "定期テスト",
 	grp_license: "資格",
@@ -19158,6 +19216,7 @@ Object.assign(I18N.ja, {
 	lkForgot: "番号を忘れた",
 	lkForgotP: "7日たつと、番号なしでロックをはずせます。それまで「せってい」に、その日づけが出ます。",
 	lkForgotGo: "7日後にはずせるようにする",
+	lkForgotOk: "{d}から、番号なしでロックをはずせます",
 	lkFreeP: "番号を入れなくても、はずせます。",
 	lkDone: "あんしんロックをかけました",
 	lkGone: "ロックをはずしました。チャットなどは「プライバシー」でオンにできます"
@@ -19183,16 +19242,17 @@ const Lock = {
 		return this.ok(P.lock);
 	},
 	hash: async (code, s) => hexOf(await pbkdf(code, s, 200000, 256)),
+	/* what the server says the time is, as long as there is a connection */
+	now: () => (Presence.online && Presence.srv0 ? Presence.srv0 + performance.now() : now()),
+	day: at => `${new Date(at).getMonth() + 1}月${new Date(at).getDate()}日`,
 	/* the sentence in the place of what is closed */
 	box: k =>
 		`<p class="calmline">${esc(t(k))}</p><div class="askacts"><button type="button" class="btn" data-lock>${esc(t("lkOff"))}</button></div>`,
 	draw() {
 		$("lockCard").hidden = !this.can && !this.on;
-		const f = this.on && P.lock.free,
-			d = new Date(f || 0);
+		const f = this.on && P.lock.free;
 		$("lkSay").textContent =
-			t(this.on ? "lkSayOn" : "lkSayOff") +
-			(f ? t("lkSayFree", {d: `${d.getMonth() + 1}月${d.getDate()}日`}) : "");
+			t(this.on ? "lkSayOn" : "lkSayOff") + (f ? t("lkSayFree", {d: this.day(f)}) : "");
 		$("b-lock").textContent = t(this.on ? "lkOff" : "lkOn");
 	},
 	/* everything that depends on it */
@@ -19202,10 +19262,33 @@ const Lock = {
 		Chat.render();
 		changed();
 	},
-	/* the server follows: no request from strangers, no room for friends */
-	tell() {
-		if (this.on && Presence.online && (Safe.st?.strangers || Safe.st?.room))
-			Safe.set({p_strangers: false, p_room: false});
+	/* the server follows: no request from strangers, no room for friends. Tried again with every round until it has answered (the lock can be set without a connection) */
+	telling: false,
+	async tell() {
+		if (this.telling || !this.on || !Presence.online || !(Safe.st?.strangers || Safe.st?.room)) return;
+		this.telling = true;
+		try {
+			const {data, error} = await Presence.sb.rpc("set_privacy", {p_strangers: false, p_room: false});
+			if (!error && data) Safe.take(data);
+		} catch (e) {}
+		this.telling = false;
+	},
+	/* locked on this page or in another tab: nothing of friends, groups and chat stays behind */
+	shut() {
+		Chat.close();
+		Chat.sendOff();
+		this.tell();
+		Friends.list = [];
+		Friends.ids = new Set();
+		Friends.offerH = "";
+		$("frDot").hidden = true;
+		Object.assign(Groups, {list: null, view: 0, detail: null, mode: "", found: null, pend: ""});
+	},
+	/* another tab has locked or unlocked */
+	came() {
+		if (this.on) this.shut();
+		else Friends.at = -1e9;
+		this.all();
 	},
 	pin: (id, label) =>
 		`<label class="f" for="${id}">${esc(t(label))}</label><input type="text" class="pin" id="${id}" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off">`,
@@ -19232,14 +19315,7 @@ const Lock = {
 			P.lock = {s, h: await this.hash(a, s), at: Date.now(), n: 0, w: 0, free: 0};
 			P.chatOff = true;
 			saveP();
-			Chat.close();
-			Chat.sendOff();
-			this.tell();
-			Friends.list = [];
-			Friends.ids = new Set();
-			Friends.offerH = "";
-			$("frDot").hidden = true;
-			Object.assign(Groups, {list: null, view: 0, detail: null, mode: "", found: null, pend: ""});
+			this.shut();
 			Ask.close();
 			this.all();
 			msg("lkDone");
@@ -19259,7 +19335,7 @@ const Lock = {
 				e.preventDefault();
 				const L = P.lock;
 				if (!L) return done(true);
-				const wait = () => Math.ceil((L.w - now()) / 60e3);
+				const wait = () => Math.ceil((L.w - this.now()) / 60e3);
 				if (wait() > 0) return void (err.textContent = t("lkWait", {m: wait()}));
 				const v = this.val("lkA");
 				if (!/^\d{4}$/.test(v)) return void (err.textContent = t("lkBad4"));
@@ -19269,7 +19345,7 @@ const Lock = {
 				b.disabled = false;
 				L.n = right ? 0 : (L.n || 0) + 1;
 				/* after every fifth wrong number a pause: 10 minutes, then twice as long each time, a day at most */
-				L.w = !right && L.n % 5 === 0 ? now() + Math.min(864e5, 6e5 * 2 ** (L.n / 5 - 1)) : 0;
+				L.w = !right && L.n % 5 === 0 ? this.now() + Math.min(864e5, 6e5 * 2 ** (L.n / 5 - 1)) : 0;
 				saveP();
 				if (right) return done(true);
 				err.textContent = L.w ? t("lkWait", {m: wait()}) : t("lkWrong");
@@ -19280,16 +19356,19 @@ const Lock = {
 			if (g)
 				g.onclick = async () => {
 					if (!(await Ask.yes(t("lkForgot"), t("lkForgotP"), t("lkForgotGo"))) || !P.lock) return;
-					P.lock.free = now() + 7 * 864e5;
+					P.lock.free = this.now() + 7 * 864e5;
 					saveP();
 					this.draw();
+					msg("lkForgotOk", {d: this.day(P.lock.free)});
 				};
 		});
 	},
 	async off() {
 		if (!this.on) return;
 		const f = P.lock.free;
-		if (!(await (f && now() >= f ? Ask.yes(t("lkOff"), t("lkFreeP"), t("lkOff")) : this.pass(t("lkOff")))))
+		if (
+			!(await (f && this.now() >= f ? Ask.yes(t("lkOff"), t("lkFreeP"), t("lkOff")) : this.pass(t("lkOff"))))
+		)
 			return;
 		Ask.close();
 		P.lock = null;
@@ -19357,6 +19436,7 @@ Object.assign(I18N.ja, {
 	mvPutting: "うつしています。このまま待ってください…",
 	mvLate: "とちゅうで時間ぎれになりました。前のスマホで新しいコードを作って、もう一度入れてください。",
 	m_mvDone: "引っこしがおわりました。ここで続けられます",
+	mvWait: "引っこしのとちゅうです。つながると、友だちもうつります",
 	mvFirst: "前のスマホから引っこす"
 });
 const MV_ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -19482,6 +19562,12 @@ const Move = {
 			if (!e.target.closest("[data-stop]")) return;
 			const r = await Friends.rpc("move_cancel").catch(() => ({error: 1}));
 			if (r.error) return msg("mvNet");
+			/* there was no code any more: over, or the account has just gone */
+			if (r.data === "none") {
+				const x = await Friends.rpc("move_state").catch(() => ({error: 1}));
+				if (x.error) return msg("mvNet");
+				if (x.data?.state === "moved") return this.gone();
+			}
 			this.mine = null;
 			Ask.close();
 			msg("mvStopped");
@@ -19600,17 +19686,15 @@ const Move = {
 			for (const y of $("askB").querySelectorAll("button")) y.disabled = false;
 		};
 	},
-	KEY: "focusfamily.move",
+	/* a move that was cut off after the records were put in: {k, n}, from the last time this page was open. It stays on the device until the server has given an answer */
+	cut: store.get("movekey", null),
 	/* first everything into this device, then the server hands over the account: a full device or a code that is over changes nothing */
 	async put({g, p_key}) {
 		if (Backup.busy()) return "mvBusy";
 		store.pull("sessions");
-		const back = Backup.write({...Backup.next(g), linkkey: null, undo: null});
+		const back = Backup.write({...Backup.next(g), linkkey: null, undo: null, movekey: {k: p_key, n: 0}});
 		if (!back) return "bkNoRoom";
 		store.reloading = true; /* from here on this page writes nothing more */
-		try {
-			sessionStorage.setItem(this.KEY, p_key);
-		} catch (e) {}
 		for (let i = 0; i < 4; i++) {
 			const {data, error} = await Friends.rpc("move_finish", {p_key}).catch(e => ({error: e}));
 			if (!error && data !== "ok") {
@@ -19631,24 +19715,34 @@ const Move = {
 		return "";
 	},
 	forget() {
+		this.cut = null;
+		delete store.mem.movekey;
 		try {
-			sessionStorage.removeItem(this.KEY);
+			localStorage.removeItem(STORE_PRE + "movekey");
 		} catch (e) {}
 	},
-	/* the answer to the last step was lost: asked again right after the next connection, before anything else is read */
+	/* the answer to the last step was lost, or the app was closed before it: asked again right after the next connection, before anything else is read */
 	async resume() {
-		let k = "";
-		try {
-			k = sessionStorage.getItem(this.KEY);
-		} catch (e) {}
-		if (!k) return;
-		const {data, error} = await Presence.sb.rpc("move_finish", {p_key: k});
-		if (error) throw error;
+		const c = this.cut;
+		if (!c?.k) return;
+		const {data, error} = await Presence.sb.rpc("move_finish", {p_key: c.k});
+		if (error) {
+			/* no answer: later. The server is there but cannot do it: five times */
+			if (!/^(PGRST\d+|[0-9A-Z]{5})$/.test(error.code || "") || (c.n = (c.n || 0) + 1) < 5) throw error;
+		}
 		this.forget();
-		if (data === "ok") msg("m_mvDone");
-		else Ask.show(t("mvIn"), `<p>${esc(t("mvLate"))}</p>`);
+		if (data === "ok") return msg("m_mvDone");
+		Ask.show(
+			t("mvIn"),
+			`<p>${esc(t("mvLate"))}</p><div class="askacts"><button type="button" class="btn main" data-in>${esc(t("mvIn"))}</button></div>`
+		).querySelector("[data-in]").onclick = () => this.in();
 	}
 };
+/* opened again without a connection: why the friends are not here yet */
+if (Move.cut)
+	setTimeout(() => {
+		if (Move.cut) msg("mvWait");
+	}, 4e3);
 /* everything as one file, and everything deleted: first on the server, then on this device */
 Object.assign(I18N.ja, {
 	xpP: "サーバーとこの{dev}にあるあなたのデータを、1つのファイルにします。メモや生まれた年と月も入るので、人にわたさないでください。",

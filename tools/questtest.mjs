@@ -126,7 +126,11 @@ async function app(data, w = 390, h = 844) {
 	});
 	v.js = f => v.p.evaluate(c => window.__in(c), `(${f})()`);
 	v.get = k => v.p.evaluate(x => JSON.parse(localStorage.getItem(x) || "null"), PRE + k);
-	v.shot = n => v.p.screenshot({path: path.join(OUT, n + ".png")});
+	/* a picture may take seconds here: the message with a button waits for it, as under a finger */
+	v.shot = async n => {
+		await v.js("()=>{Toast.hold=!!Toast.act}");
+		return v.p.screenshot({path: path.join(OUT, n + ".png")});
+	};
 	v.has = s => v.p.evaluate(x => [...document.querySelectorAll(x)].some(e => e.getClientRects().length), s);
 	v.open = async () => {
 		/* the same address again would only move within the page: a true new start */
@@ -387,7 +391,7 @@ if (on("t")) {
 	const moving = await act("move");
 	await wait(200);
 	await v.back();
-	ok("t: taken back while it is moved: nothing stays in the hand", moving && s0 === "1:280" && (await v.js("()=>MC.items.length+':'+MC.akari")) === "0:400" && !(await v.has("#myAct")) && (await v.has("#b-shop")), [s0, moving, await v.js("()=>MC.items.length+':'+MC.akari"), await v.has("#myAct")]);
+	ok("t: taken back while it is moved: nothing stays in the hand", moving && s0 === "1:280" && (await v.js("()=>MC.items.length+':'+MC.akari")) === "0:400" && !(await v.has("#myAct")) && (await v.has("#b-inv")), [s0, moving, await v.js("()=>MC.items.length+':'+MC.akari"), await v.has("#myAct")]);
 	await v.p.touchscreen.tap(...tile);
 	await wait(300);
 	ok("t: and the next tap in the garden is a quiet one", !v.errs.length, v.errs);
@@ -411,6 +415,7 @@ if (on("t")) {
 	await v.ctx.close();
 	/* the session that opens chapter 4 and reaches the goal of the day, beside a sample person */
 	v = await app({...D, prefs: {...D.prefs, city: false, qAt: {1: 0, 2: 0, 3: 0}, qc: Object.fromEntries("1-first 1-home 1-decor 1-exam 1-read 2-hour 2-streak2 2-friend 2-class 2-read 3-five 3-streak5 3-side 3-rooms3 3-read".split(" ").map(k => [k, true])), qb: {1: true, 2: true, 3: true}}, sessions: [rec("2026-12-21T05:00", 860)]});
+	await v.js("()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());switchMap('grand')}");
 	await v.until(() => window.__in("!P.city&&!switching"), null, 60000, "the library");
 	const sit = async m => {
 		await v.js(`()=>{document.querySelectorAll("dialog[open]").forEach(d=>d.close());$("reward").hidden=true;S={phase:"idle",mode:${m},custom:50,subj:"a",memo:""};saveS();P.curSubj="a";renderSubjSelect();for(let i=0;i<SEATS.length&&!besideMe();i++)if(!occ[i]||occ[i].you)P.seat=i;saveP();changed();begin()}`);

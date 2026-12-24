@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-TrD9zy1eFI+bf9OcQspnxNxRVI7FsF0xhZQPmn9S9TI=' 'sha256-a29sVg/dDhATtHmkDqVO3Y5AQ/tzq1QUO2Y2Fw+x1NM=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-Ct4QEqWEURhOR6ehLj/tIaOjUKdszpZ2VBHyqPyynxY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-TrD9zy1eFI+bf9OcQspnxNxRVI7FsF0xhZQPmn9S9TI=' 'sha256-a29sVg/dDhATtHmkDqVO3Y5AQ/tzq1QUO2Y2Fw+x1NM=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-USg6rIagJDnrHsri5j2J/FJ/h9OCk70VK6B/BUocMWQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -28566,7 +28566,7 @@ const GRADE = {
 		stars: 0.15,
 		heap: ["#ffe2bd", "#d592b4", 1],
 		air: "#ffdccb",
-		orb: ["#ffc87a", 2.8, 0.8, -0.9, 3, 0],
+		orb: ["#ffeeb0", 3.1, 1.25, -0.9, 3.2, 0],
 		view: ["#5a5fc4", "#b77bc4", "#f79a86", "#ffd79a", "#ffe2b4", "#ffb99a", "#b06fa6"],
 		hills: ["#dc8fae", "#ab74b0"],
 		pane: 1,
@@ -31965,7 +31965,20 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			if (CITY) {
 				TMG = new THREE.Group();
 				const k = WAY.stepOf(totalMin()) || 1,
-					b = new THREE.Mesh(sprShape(k, spriteColor()), sprBody.material);
+					b = new THREE.Mesh(sprShape(k, spriteColor()), sprBody.material.clone());
+				/* at night it shines by itself, in its own colours */
+				b.material.emissive.set("#ffffff");
+				b.material.emissiveMap = null;
+				const own = b.material.onBeforeCompile;
+				b.material.onBeforeCompile = function (sh, ...more) {
+					own.call(this, sh, ...more);
+					sh.fragmentShader = sh.fragmentShader.replace(
+						"#include <emissivemap_fragment>",
+						"totalEmissiveRadiance*=diffuseColor.rgb;"
+					);
+				};
+				b.material.customProgramCacheKey = () => "spirit";
+				byHour(q => (b.material.emissiveIntensity = 0.1 + 0.75 * q.lamp));
 				b.castShadow = HQ;
 				TMG.add(b, new THREE.Mesh(sprEyes.geometry, sprEyes.material));
 				TMG.position.set(0.62, 1.36, 0.15);
@@ -31975,11 +31988,13 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			}
 		}
 		const blob = new THREE.Mesh(
-			new THREE.CircleGeometry(0.4 * TALL, 20),
-			new THREE.MeshBasicMaterial({color: "#000", transparent: true, opacity: 0.28, depthWrite: false})
+			CITY ? new THREE.PlaneGeometry(1.7, 1.7) : new THREE.CircleGeometry(0.4, 20),
+			CITY
+				? new THREE.MeshBasicMaterial({map: shTex, transparent: true, depthWrite: false})
+				: new THREE.MeshBasicMaterial({color: "#000", transparent: true, opacity: 0.28, depthWrite: false})
 		);
 		blob.rotation.x = -Math.PI / 2;
-		blob.position.y = 0.03;
+		blob.position.y = CITY ? 0.09 : 0.03;
 		scene.add(blob);
 		if (HQ)
 			g.traverse(m => {
@@ -31987,7 +32002,8 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			});
 		const pose = () => {
 			if (AVT) {
-				AVT.tick(W.dt || 0.016, {moving: W.mv ? 1 : 0, reduced: REDUCED || !HQ});
+				/* in the town everybody is one and a half times as large and I am in a hurry: more steps a second, or the feet would slide */
+				AVT.tick(W.dt || 0.016, {moving: W.mv ? (CITY ? 1.8 : 1) : 0, reduced: REDUCED || !HQ});
 				g.position.set(W.x, 0, W.z);
 				if (TMG && !REDUCED) {
 					const t2 = performance.now() / 1000;
@@ -32082,7 +32098,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		}
 		if (CITY && blocked(W.x, W.z)) {
 			W.x = 0;
-			W.z = cityKind === "plaza" ? 20 : 13;
+			W.z = cityKind === "plaza" ? 15 : 13;
 			W.ry = 0;
 		}
 		W.blocked = blocked;
@@ -32973,8 +32989,8 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 		safeAt = -1e9,
 		/* where the names of the houses lie now */
 		named = [];
-	/* more names than this at once cover the town: the nearest have theirs, the others a dot (open: green, closed: a lock) */
-	const NAMES = 6,
+	/* more names than this at once cover the town (on a phone fewer): the nearest have theirs, the others a dot (open: green, closed: a lock) */
+	const NAMES = () => (!CITY || stage.clientWidth > 480 ? 6 : stage.clientHeight > 700 ? 4 : 3),
 		EDGE = 12,
 		STAY = [
 			[0, true],
@@ -33076,7 +33092,8 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 		if (CITY) {
 			pos.sort((a, c) => a.lock - c.lock || a.d - c.d);
 			let n = 0;
-			for (const q of pos) q.dot = !q.me && !q.sign && ++n > NAMES;
+			const most = NAMES();
+			for (const q of pos) q.dot = !q.me && !q.sign && ++n > most;
 		}
 		const size = q => {
 			q.b.classList.toggle("dot", !!q.dot);
@@ -33275,6 +33292,7 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 			lift = 0,
 			homing = false,
 			fly = 0,
+			screens = null,
 			settle = null;
 		/* how far the camera looks down, in degrees */
 		const slope = d =>
@@ -33321,7 +33339,7 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 						pts.map(q => q.clone().setY(q.y - BEND.uBend.value * ((q.x - x) ** 2 + (q.z - z) ** 2))),
 						0,
 						(90 - pitch) * RAD,
-						up ? [6, 6, 170, 108] : flat ? [20, 20, 60, 70] : [20, 20, 128, 84],
+						up ? [6, 6, h < 700 ? 120 : 150, 188] : flat ? [20, 20, 60, 70] : [20, 20, 128, 84],
 						up ? 0.8 : 0.5
 					);
 				}
@@ -33345,13 +33363,20 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 				controls.update();
 				camera.lookAt(controls.target);
 			},
-			/* is a house between the camera and my head? */
+			/* is a house between the camera and my head? The little house on the arch of the gate stands higher than what can be tapped */
 			hidden = (tg, off) => {
 				const from = new THREE.Vector3(W.x, 2.1, W.z),
 					to = tg.clone().add(off).sub(from);
 				ray.far = to.length() + 1.5;
 				ray.set(from, to.normalize());
-				return ray.intersectObjects(picks, false).length > 0;
+				screens ||= picks.map(p => {
+					if (p.userData.act !== "my") return p;
+					const q = new THREE.Mesh(new THREE.BoxGeometry(5.2, 8.4, 1), p.material);
+					q.position.set(p.position.x, 4.2, p.position.z);
+					q.updateMatrixWorld();
+					return q;
+				});
+				return ray.intersectObjects(screens, false).length > 0;
 			};
 		/* before every picture */
 		const follow = dt => {
@@ -33690,7 +33715,7 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 					c.r * 0.72,
 					1,
 					c.r < 1 ? 0.75 : 0.9,
-					c.r < 0.4 ? 0.6 : 0.75
+					c.bed ? 0.4 : c.r < 0.4 ? 0.6 : 0.75
 				]);
 			}
 			for (const s of cityLay.slots) {
@@ -36980,6 +37005,7 @@ void main(){
 			},
 			/* one picture for all boards: twelve fields */
 			c = document.createElement("canvas"),
+			boardWarm = new THREE.Color("#e2cdb0"),
 			CW = 256,
 			CH2 = 128;
 		/* drawn as if 1024 points wide, kept at three quarters of it: nobody comes nearer than a few metres */
@@ -37055,7 +37081,8 @@ void main(){
 					const q = geo.index ? geo.toNonIndexed() : geo,
 						uv = q.attributes.uv,
 						n = q.attributes.normal,
-						p = q.attributes.position;
+						p = q.attributes.position,
+						dim = new Float32Array(uv.count * 3);
 					for (let k = 0; k < uv.count; k++) {
 						const f = u && n.getZ(k) > 0.9;
 						uv.setXY(
@@ -37063,7 +37090,10 @@ void main(){
 							((i % 4) + (f ? 0.5 + p.getX(k) / BW : 0.02)) / 4,
 							1 - (Math.floor(i / 4) + (f ? 0.5 - p.getY(k) / BH : 0.03)) / 3
 						);
+						/* its own light and shade: the face is always the brightest side */
+						dim.fill(f ? 1 : 0.8 + 0.12 * n.getY(k), k * 3, k * 3 + 3);
 					}
+					q.setAttribute("color", new THREE.BufferAttribute(dim, 3));
 					return q
 						.translate(x, y, z)
 						.rotateX(u ? -0.12 : 0)
@@ -37083,10 +37113,13 @@ void main(){
 				put(leg(), 0.5, 0.4, -0.03)
 			];
 		});
-		/* the lamp at the door shines on it: its words are read at night too */
-		const boardM = byLamp(tone(M("#ffffff", {map: tx, roughness: 0.9}), "things"), 1.7),
+		/* most doors look away from the sun: in the light of the place the words would be grey on grey. So the board has a light of its own, a little warmer in the evening and
+		   at night, when the lamp at the door shines on it */
+		const boardM = new THREE.MeshBasicMaterial({map: tx, vertexColors: true}),
 			boards = new THREE.Mesh(mergeGeometries(parts), boardM);
+		byHour(q => boardM.color.set("#f7f7f7").lerp(boardWarm, Math.min(1, q.lamp)));
 		boards.userData.fine = true;
+		boards.castShadow = HQ;
 		scene.add(boards);
 		let shown = "";
 		const paint = () => {
@@ -37198,12 +37231,19 @@ void main(){
 					if (!f.k) continue;
 					f.dress ||= looks(f);
 					q4.setFromAxisAngle(up, f.ry);
-					s3.setScalar(TALL * f.k * (0.94 + f.look[3] * 0.1));
+					const size = TALL * (0.94 + f.look[3] * 0.1);
+					s3.setScalar(size * f.k);
 					/* the seat of a bench is .45 high */
 					p3.set(f.x, (0.45 - 0.505 * TALL) * f.sit, f.z);
 					const sits = f.sit > 0.5,
 						way = Math.hypot(f.x - camera.position.x, 1.3 - camera.position.y, f.z - camera.position.z),
-						p = sits ? bench : f.walk ? CG.CH.poseOf(CG.CH.walk(f.ph * 1.45, 0.85)) : CG.CH.poseOf("easy");
+						p = sits
+							? bench
+							: f.walk
+								? CG.CH.poseOf(
+										CG.CH.walk((f.ph / 3.9) * (8.727 / size), 1)
+									) /* a step of .36 for a figure 1 high: the feet stay where they stand */
+								: CG.CH.poseOf("easy");
 					if (sits && !REDUCED) {
 						const w = Math.sin(s * 1.7 + f.n * 2) * 0.16;
 						p.legR = [1.5, -0.05, 0.06, -1.35 + w, 1.05];
@@ -37293,6 +37333,11 @@ void main(){
 			made = (glow, o = wearSnow, more = {}) => alive.alive(clay.material({glow, ...more}), o),
 			stone = made(lamp),
 			moving = [],
+			/* what is drawn many times and thinned out before every picture */
+			sparse = [],
+			frustum = new THREE.Frustum(),
+			c3 = new THREE.Vector3(),
+			m4 = new THREE.Matrix4(),
 			lights = [],
 			smoke = [];
 		openAir(TOWN.fog[0], TOWN.fog[1], 0.5, 24, 52, 130);
@@ -37359,7 +37404,8 @@ void main(){
 				c = new THREE.Color(),
 				/* a tree keeps its number between 0 and 1 all year */
 				own = t => (Math.sin(t[0] * 12.9 + t[1] * 78.2) * 43758.5) % 1,
-				green = ["leaf1", "leaf2", "leaf1"];
+				green = ["leaf1", "leaf2", "leaf1"],
+				ball = new THREE.Sphere();
 			for (const [kind, list] of Object.entries(kinds)) {
 				const src = T[kind];
 				/* what blossoms stays away in the snow; the light quality has no small plants */
@@ -37399,6 +37445,55 @@ void main(){
 					g.setAttribute("leaf", new THREE.InstancedBufferAttribute(leaf, 3));
 				Object.assign(im.userData, {fine: true, noCast: !near});
 				scene.add(im);
+				/* the hundreds of far trees and little plants: only those in the picture are drawn, and a flower only where it is more than a few points of the screen high. [matrix,
+				   colour, middle, how far it reaches, its size now (0: too far away), in the picture] */
+				if (plant || !near) {
+					src.geometry.computeBoundingSphere();
+					const {center, radius} = src.geometry.boundingSphere,
+						all = list.map((t, i) => {
+							const m = new THREE.Matrix4();
+							im.getMatrixAt(i, m);
+							return {
+								m,
+								leaf: leaf.slice(i * 3, i * 3 + 3),
+								at: center.clone().applyMatrix4(m),
+								r: radius * t[2] + 0.6,
+								k: 1,
+								on: true
+							};
+						}),
+						tint = g.attributes.leaf;
+					let shown = 0,
+						cast = 0,
+						was = "";
+					im.frustumCulled = false;
+					im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+					im.onBeforeShadow = () => (im.count = cast);
+					im.onAfterShadow = im.onBeforeRender = () => (im.count = shown);
+					sparse.push((frame, metre) => {
+						let key = "";
+						for (const q of all) {
+							const px = plant ? metre / camera.position.distanceTo(q.at) : 99;
+							q.k = Math.round(12 * Math.min(1, Math.max(0, (px - 12) / 4))) / 12;
+							ball.set(q.at, q.r).center.y -= bendY(q.at.x, q.at.z);
+							q.on = q.k > 0 && frame.intersectsSphere(ball);
+							key += q.on ? String.fromCharCode(48 + q.k * 12) : q.k ? "+" : "-";
+						}
+						if (key === was) return;
+						was = key;
+						/* first those in the picture, then those that only throw a shadow into it */
+						const row = [...all.filter(q => q.on), ...all.filter(q => !q.on && q.k)];
+						shown = im.count = all.filter(q => q.on).length;
+						cast = row.length;
+						im.visible = cast > 0;
+						row.forEach((q, i) => {
+							im.setMatrixAt(i, q.k < 1 ? o.matrix.copy(q.m).scale(c3.setScalar(q.k)) : q.m);
+							if (tint) tint.set(q.leaf, i * 3);
+						});
+						im.instanceMatrix.needsUpdate = true;
+						if (tint) tint.needsUpdate = true;
+					});
+				}
 			}
 		}
 		await slice();
@@ -37747,6 +37842,12 @@ void main(){
 		live = (s, at) => {
 			clay.time.value = s;
 			alive.step(s, at);
+			camera.updateMatrixWorld();
+			frustum.setFromProjectionMatrix(
+				m4.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
+			);
+			const metre = stage.clientHeight / (2 * Math.tan((camera.fov * Math.PI) / 360));
+			for (const f of sparse) f(frustum, metre);
 			for (const [o, {spin, sway}] of moving) {
 				if (spin) o.rotation.set(...spin.map(v => v * s));
 				if (sway)

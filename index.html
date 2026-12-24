@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-lRhijlz40lYZLXH1GhOjSDVJap+DS7MlTKUyZlQgPNw=' 'sha256-5SlDVcdIRNZ2qhHzto0gjRbTQXW7Mm3JQ+U8LKaHvnU=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-xCOmqeUuVpBW8xj2Qho7ON9PK0fEUo2zRwzeux4VSRs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-lRhijlz40lYZLXH1GhOjSDVJap+DS7MlTKUyZlQgPNw=' 'sha256-5SlDVcdIRNZ2qhHzto0gjRbTQXW7Mm3JQ+U8LKaHvnU=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-KuH8PhGpwt7jZNTS2v0uYzrXuuaE5ZUmwTml+71iXxI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -29790,8 +29790,20 @@ async function buildScene() {
 				disc(rr() * w, h * (0.915 + rr() * 0.075), 1.5 * px, "#ffd98e", 0.7 + rr() * 0.3);
 		}
 	};
-	const skyTex = (below, w = 512, h = 256, wide = 1, rx = 1) => {
-		const paintIt = g => drawView(g, w, h, below, wide),
+	/* even: the lowest lines are one plain colour, for a wall that goes on below the picture (a star there would become a long white stroke) */
+	const skyTex = (below, w = 512, h = 256, wide = 1, rx = 1, even = false) => {
+		const paintIt = g => {
+				drawView(g, w, h, below, wide);
+				if (!even) return;
+				const d = g.getImageData(0, h - 4, w, 1).data,
+					mid = [...Array(w)]
+						.map((_, i) => [d[i * 4], d[i * 4 + 1], d[i * 4 + 2]])
+						.sort((a, b) => a[0] + a[1] + a[2] - b[0] - b[1] - b[2])[w >> 1];
+				g.setTransform(1, 0, 0, 1, 0, 0);
+				g.globalAlpha = 1;
+				g.fillStyle = `rgb(${mid})`;
+				g.fillRect(0, h - 4, w, 4);
+			},
 			tx = ctex(w, h, paintIt, rx);
 		hourly.push(() => {
 			paintIt(tx.image.getContext("2d"));
@@ -30001,6 +30013,7 @@ async function buildScene() {
 		const g = leafGeo.get(key),
 			lm = kind === "fan" || kind === "reed" ? bladeM(leaf) : leafM(leaf, flower),
 			l = mesh(g, lm, x, y, z, parent);
+		l.userData.leaves = 1;
 		l.scale.setScalar(s);
 		l.rotation.y = n;
 		const p = mesh(
@@ -30270,7 +30283,9 @@ async function buildScene() {
 			scene.add(g);
 		}
 		const white = rim || M(K.white),
-			edge = new THREE.TorusGeometry(R + 0.05, rim ? 0.05 : 0.1, 8, 48, Math.PI).rotateX(Math.PI / 2);
+			edge = new THREE.TorusGeometry(R + (rim ? 0.09 : 0.05), rim ? 0.05 : 0.1, 8, 48, Math.PI).rotateX(
+				Math.PI / 2
+			);
 		/* rim: the painted sky itself; the edge takes the colour of its lowest line */
 		if (rim)
 			for (let i = 0, uv = edge.attributes.uv; i < uv.count; i++) uv.setXY(i, (uv.getX(i) * 0.5) % 1, 0.004);
@@ -34433,7 +34448,11 @@ void main(){
 			for (let p = o; p; p = p.parent) if (p === me3 || p === meSeat?.root) return;
 			const b = new THREE.Box3().setFromObject(o);
 			const wide = Math.max(b.max.x - b.min.x, b.max.z - b.min.z);
-			if (wide < 2.6 && b.max.y - b.min.y < 2.2 && b.max.y > 0.9) camBoxes.push([o, b]);
+			/* of a plant on the floor the dense middle counts, not the tips of its longest leaves */
+			const leaves = o.userData.leaves && b.min.y < 0.75 && b.max.y > 0.9;
+			if (leaves)
+				b.expandByVector(new THREE.Vector3(b.min.x - b.max.x, 0, b.min.z - b.max.z).multiplyScalar(0.12));
+			if (leaves || (wide < 2.6 && b.max.y - b.min.y < 2.2 && b.max.y > 0.9)) camBoxes.push([o, b]);
 			else if (wide < 0.9 && b.max.y < 0.72) camLow.push([o, b]);
 			if (r >= 0.35) camSolids.push(o);
 			else camSmall.push([o, o.geometry.boundingSphere.center.clone().applyMatrix4(o.matrixWorld)]);
@@ -34460,8 +34479,9 @@ void main(){
 						far = v.length() - 0.35;
 					return [new THREE.Ray(pos, v.normalize()), far];
 				}),
-				out = camBoxes.filter(([, b]) => {
-					if (b.distanceToPoint(desk) < 0.45) return false;
+				out = camBoxes.filter(([o, b]) => {
+					/* a tall plant whose leaves only reach over my desk is not a thing on it */
+					if (b.distanceToPoint(desk) < 0.45 && !(o.userData.leaves && b.min.y < 0.75)) return false;
 					const d = b.distanceToPoint(pos);
 					if (d < CLEAR) return true;
 					/* a plant on the floor */
@@ -34868,16 +34888,31 @@ void main(){
 	/* the good shots of a seat, best first: my face, or other people or a window in view, never more than 40 % wall, no face that fills the picture, my own body in sight */
 	const goodShots = () => {
 		const s = SEATS[P.seat],
-			key = [
-				P.seat,
-				Math.round(stage.clientWidth / 40),
-				Math.round(stage.clientHeight / 60),
-				$("fview").hidden
-			].join("|");
+			key = [P.seat, Math.round(stage.clientWidth / 40), Math.round(stage.clientHeight / 60)].join("|"),
+			flat = stage.clientWidth > stage.clientHeight;
 		if (!s || cam !== "auto" || good.key === key) return;
 		/* on a page the room has no size: the shots stay as they are */
 		if (!stage.clientWidth && good.list.length) return;
-		const was = [camera.position.clone(), camera.quaternion.clone(), camera.fov];
+		const was = [camera.position.clone(), camera.quaternion.clone(), camera.fov],
+			back = () => {
+				camera.position.copy(was[0]);
+				camera.quaternion.copy(was[1]);
+				camera.fov = was[2];
+				offCentre(0);
+			};
+		/* only the size has changed (the address line of the browser came or went) while a session runs: the same shot, fitted to the new size */
+		if (
+			!good.anew &&
+			good.list.length &&
+			good.seat === P.seat &&
+			good.flat === flat &&
+			!["idle", "break"].includes(S.phase)
+		) {
+			good.list = good.list.map(L => rateShot(s, L) || L);
+			good.key = key;
+			back();
+			return;
+		}
 		const all = [...LOOKS, {k: "eye", c: [0, 1.42, 0.32], t: [0, 1.42 - eyeDip(), -0.68]}]
 				.map(L => rateShot(s, L))
 				.filter(Boolean)
@@ -34890,12 +34925,15 @@ void main(){
 					x.share <= 0.15 &&
 					(x.k === "front" || x.n > 0 || x.open >= 0.08)
 			);
-		good = {key, all, list: (ok.length ? ok : all.filter(x => x.wall <= 0.4).slice(0, 1)).slice(0, 3)};
+		good = {
+			key,
+			all,
+			seat: P.seat,
+			flat,
+			list: (ok.length ? ok : all.filter(x => x.wall <= 0.4).slice(0, 1)).slice(0, 3)
+		};
 		ai = 0;
-		camera.position.copy(was[0]);
-		camera.quaternion.copy(was[1]);
-		camera.fov = was[2];
-		offCentre(0);
+		back();
 	};
 	/* where the camera of my seat stands, in seat space */
 	const shotAt = () => {
@@ -35206,7 +35244,7 @@ void main(){
 	};
 	const autoNext = () => {
 		if (!eyeOn || cam !== "auto" || Draw.covered() || performance.now() - Draw.touched > 120e3) return;
-		/* never move the picture while someone is focusing, unless everybody in it has left and another shot shows more */
+		/* never move the picture while someone is focusing, unless it does not show my face, everybody in it has left and another shot shows more */
 		if (myPhase() === "focus") {
 			const was = [good, ai],
 				L = autoShot(),
@@ -35215,7 +35253,8 @@ void main(){
 			good = {key: "", list: []};
 			goodShots();
 			const x = good.all?.find(same);
-			if (!good.list[0] || same(good.list[0]) || (x && (x.n || x.open >= 0.08))) [good, ai] = was;
+			if (!good.list[0] || same(good.list[0]) || (x && (x.k === "front" || x.n || x.open >= 0.08)))
+				[good, ai] = was;
 			else moveOn();
 			return;
 		}
@@ -35231,6 +35270,7 @@ void main(){
 		const run = S.phase !== "idle" && S.phase !== "break" ? S.start : 0;
 		if (!run || shotFor !== run || !good.list.length) {
 			good.key = "";
+			good.anew = true;
 			goodShots();
 		}
 		shotFor = run;
@@ -35244,6 +35284,7 @@ void main(){
 		cam = k;
 		glide = null;
 		good.key = "";
+		good.anew = true;
 		yaw = 0;
 		pitch = -0.16;
 		fit();
@@ -40212,7 +40253,7 @@ void main(){
 			0
 		);
 		/* above the rail begins the sky: the wall has the colour of the lowest line of the painted dome and grows lighter only downwards, so that no edge is seen where they meet */
-		const st = skyPane(skyTex("", 512, 256, 1, 2)),
+		const st = skyPane(skyTex("", 512, 256, 1, 2, true)),
 			up = roundWall(R, 1.47),
 			upM = st.clone(),
 			stRim = st.clone(),
@@ -40331,7 +40372,35 @@ void main(){
 			stRim
 		);
 		/* the dome, only from a seat: a painted night, sharp stars, white ribs, planets on threads */
-		mesh(new THREE.SphereGeometry(R, 48, 24, 0, Math.PI * 2, 0, Math.PI / 2), st, 0, 2.4, 0, dome);
+		{
+			/* one piece from the rail to the top: where wall and dome were two, a dark line stood between them */
+			const ring = [
+				[R - 0.03, 0.95],
+				[R - 0.03, 1.6],
+				[R - 0.03, 2.3]
+			];
+			for (let i = 0; i <= 24; i++)
+				ring.push([
+					Math.max(0.001, Math.cos((i / 24) * (Math.PI / 2)) * (R - 0.03)),
+					2.4 + Math.sin((i / 24) * (Math.PI / 2)) * R
+				]);
+			const g = lathe(ring, 64),
+				{position: p, uv} = g.attributes,
+				c = [];
+			for (let i = 0; i < p.count; i++) {
+				const low = Math.min(1, Math.max(0, (2.3 - p.getY(i)) / 1.35));
+				c.push(1 + 0.75 * low, 1 + 0.55 * low, 1 + 0.4 * low);
+				uv.setY(
+					i,
+					Math.max(0.004, (Math.asin(Math.min(1, Math.max(0, (p.getY(i) - 2.4) / R))) / Math.PI) * 2)
+				);
+			}
+			g.setAttribute("color", new THREE.Float32BufferAttribute(c, 3));
+			const m = upM.clone();
+			m.color = st.color;
+			m.side = THREE.DoubleSide;
+			mesh(g, m, 0, 0, 0, dome).userData.noCast = 1;
+		}
 		{
 			/* soft shining points of light: many small stars, some larger, a few large ones, from the rail up to the top, and a glow around the moons */
 			const rr = row(5),
@@ -40353,20 +40422,22 @@ void main(){
 					const g = new THREE.BufferGeometry();
 					g.setAttribute("position", new THREE.Float32BufferAttribute(p, 3));
 					g.setAttribute("color", new THREE.Float32BufferAttribute(c, 3));
-					on.add(
-						new THREE.Points(
-							g,
-							new THREE.PointsMaterial({
-								map: dotTx(),
-								size: far ? size : size * Math.max(1, renderer.getPixelRatio()),
-								sizeAttenuation: far,
-								vertexColors: true,
-								transparent: true,
-								blending: THREE.AdditiveBlending,
-								depthWrite: false
-							})
-						)
-					);
+					const m = new THREE.PointsMaterial({
+						map: dotTx(),
+						size: far ? size : size * Math.max(1, renderer.getPixelRatio()),
+						sizeAttenuation: far,
+						vertexColors: true,
+						transparent: true,
+						blending: THREE.AdditiveBlending,
+						depthWrite: false
+					});
+					/* half a metre nearer in depth only, so that the round wall cuts no star in two */
+					m.onBeforeCompile = q =>
+						(q.vertexShader = q.vertexShader.replace(
+							"#include <project_vertex>",
+							"#include <project_vertex>\nvec4 near = projectionMatrix * vec4(mvPosition.xyz * max(0.3, 1.0 + 0.6 / mvPosition.z), 1.0);\ngl_Position.z = near.z / near.w * gl_Position.w;"
+						));
+					on.add(new THREE.Points(g, m));
 				};
 			spots(520, 4, 1, dome);
 			spots(90, 9, 1, dome);

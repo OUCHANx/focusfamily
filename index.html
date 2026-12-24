@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-RAcebwocl7sDdiPuIF8Hz5KGNT/aVUz9HeuUXc/h7/U=' 'sha256-nxTZ+GcCcuQMuyIJYJG5Ww8LgYKjva9skx9iDnYvX4Y=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-RVXZEkV9grkwMT2U8vCkTp3bHF/DSAH44PsArfOgNdQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-RAcebwocl7sDdiPuIF8Hz5KGNT/aVUz9HeuUXc/h7/U=' 'sha256-nxTZ+GcCcuQMuyIJYJG5Ww8LgYKjva9skx9iDnYvX4Y=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-WfjL5UrJgoIVPOQ2dgfd6xG1kJVYDt/eiWtxhmtcXNw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -2993,7 +2993,7 @@ details.list summary{
 	font-style:normal;
 	font-weight:var(--fw-strong)
 }
-#v-prefs .row[hidden],#hbOwn[hidden],#hbDay[hidden],#hbTwoRow[hidden],#hbShortRow[hidden]{
+#hbOwn[hidden],#hbDay[hidden],#hbCard .hbsw[hidden]{
 	display:none
 }
 #shelf li.note,#fin li.note{
@@ -5652,7 +5652,180 @@ dialog.sheet{
 	min-height:var(--hit);
 	font-size:var(--fs-2)
 }
-/* settings: the closed group at the end */
+/* ---------- 設定 ---------- */
+.setw{
+	max-width:560px;
+	margin-inline:auto
+}
+.setme{
+	min-height:80px;
+	margin-bottom:var(--space-3);
+	border:2px solid var(--edge);
+	border-radius:var(--r-l);
+	background:var(--card);
+	box-shadow:var(--sh-1)
+}
+.setme .u-txt b{
+	font-size:var(--fs-5);
+	font-weight:var(--fw-title);
+	overflow-wrap:anywhere
+}
+.setme .u-face::after{
+	display:none
+}
+.setp>section>*+*{
+	margin-top:var(--space-4)
+}
+.setp>section>.u-group{
+	margin-top:var(--space-5)
+}
+.setp>section>.u-group:first-child{
+	margin-top:0
+}
+/* the first group of a page is a card itself: it lies over the drawn world */
+.setp>section>.u-group:first-child>h3{
+	margin:0;
+	padding:var(--space-4) var(--space-4) var(--space-2);
+	border:2px solid var(--line);
+	border-bottom:0;
+	border-radius:var(--r-l) var(--r-l) 0 0;
+	background:var(--card)
+}
+.setp>section>.u-group:first-child>h3+*{
+	margin-top:0;
+	padding:0 var(--space-4) var(--space-4);
+	border:2px solid var(--line);
+	border-top:0;
+	border-radius:0 0 var(--r-l) var(--r-l);
+	background:var(--card)
+}
+.setp>section>.u-group:first-child>h3+.u-rows{
+	padding:0
+}
+.setp .u-group>p.note{
+	margin:0 var(--space-1) var(--space-2)
+}
+.setp .u-group>.u-rows+p{
+	margin:var(--space-3) var(--space-1) var(--space-2)
+}
+.setp .calmline{
+	margin:var(--space-2) 0
+}
+.setp .card .f{
+	margin-top:var(--space-4)
+}
+.setp .card .f:first-child{
+	margin-top:0
+}
+.setp .u-row .btn{
+	flex:none;
+	min-height:var(--hit);
+	margin:0
+}
+.setp .u-row[hidden],.u-rows>[hidden]:first-child+.u-row::before,.setp .u-rows:not(:has(>:not([hidden]))){
+	display:none
+}
+.setp .tone,.setp .theme-pick,.setp .chips{
+	margin:0
+}
+.setsel select{
+	flex:none;
+	width:auto;
+	max-width:52%;
+	min-height:var(--hit)
+}
+.setmv{
+	padding:var(--space-3) var(--space-4) var(--space-4);
+	border-bottom:1.5px solid var(--line)
+}
+.setmv p{
+	margin:0
+}
+.setmv .btn{
+	flex:1 1 0;
+	margin:0
+}
+.setwipe b{
+	color:var(--danger)
+}
+/* a subject: the dot of its colour */
+.sjdot{
+	flex:none;
+	display:inline-grid;
+	place-items:center;
+	width:16px;
+	height:16px;
+	border-radius:50%;
+	font-style:normal
+}
+.u-row>.sjdot{
+	width:24px;
+	height:24px
+}
+.setadd .sjdot{
+	background:var(--pick);
+	color:var(--pick-ink);
+	font-weight:var(--fw-title);
+	line-height:var(--lh-one)
+}
+.setadd b{
+	color:var(--wax)
+}
+.setp .sjdot+.u-txt+.u-val,.setp .sjdot+.u-txt{
+	overflow-wrap:anywhere
+}
+#sjCat button{
+	display:inline-flex;
+	align-items:center;
+	gap:var(--space-2)
+}
+.sjgoal{
+	display:flex;
+	align-items:center;
+	justify-content:center;
+	gap:var(--space-4);
+	margin:var(--space-2) 0
+}
+.sjgoal output{
+	min-width:7em;
+	text-align:center;
+	font-size:var(--fs-6);
+	font-weight:var(--fw-title);
+	line-height:var(--lh-num)
+}
+#sjErr{
+	color:var(--danger)
+}
+#sjErr:empty{
+	display:none
+}
+#subjF .acts .btn{
+	flex:1 1 100%
+}
+@media (min-width:900px){
+	/* the list at the left, the page at the right */
+	.setw{
+		display:grid;
+		grid-template-columns:minmax(280px,340px) minmax(0,1fr);
+		align-items:start;
+		gap:var(--space-5);
+		max-width:1040px
+	}
+	.setm{
+		position:sticky;
+		top:calc(var(--top-row) + var(--space-3))
+	}
+	.setm a[aria-current]{
+		background:var(--pick);
+		color:var(--pick-ink)
+	}
+	.setme[aria-current]{
+		border-color:var(--pick-edge)
+	}
+	.setm a[aria-current] small{
+		color:inherit
+	}
+}
 .helpers summary{
 	min-height:var(--hit);
 	display:flex;
@@ -5670,19 +5843,6 @@ dialog.sheet{
 }
 .sheet h2:focus{
 	outline:none
-}
-/* a narrow phone: the name of the subject has its own line */
-@media (max-width:480px){
-	.items li{
-		flex-wrap:wrap
-	}
-	#subjList .nm{
-		flex:1 0 calc(100% - 24px);
-		white-space:normal
-	}
-	#subjList input{
-		flex:1
-	}
 }
 /* on a low phone the timer sheet needs the line of the chips */
 @media (max-width:374.98px),(max-width:600px) and (max-height:660px){
@@ -7472,13 +7632,6 @@ body:has(#travel:not([hidden])) .over{
 	.drawer .more b{
 		font-size:var(--fs-0)
 	}
-	#v-log .stat .v+.k{
-		font-size:var(--fs-0);
-		white-space:nowrap
-	}
-	#v-log .stats .card{
-		padding-inline:var(--space-2)
-	}
 }
 .more button{
 	position:relative;
@@ -8529,14 +8682,10 @@ body:has(#startD[open]) :is(.over,.stage .hud,.stage .sessbar){
 	}
 }
 /* the name of the character on the page of the story */
-.spedit{
-	text-align:center
-}
 .spedit summary{
 	display:inline-flex;
 	align-items:center;
 	min-height:var(--hit);
-	padding-inline:var(--space-3);
 	font-size:var(--fs-2);
 	text-decoration:underline;
 	cursor:pointer
@@ -8691,22 +8840,250 @@ body:has(#startD[open]) :is(.over,.stage .hud,.stage .sessbar){
 	}
 }
 /* ---------- 記録 ---------- */
-/* the day and the way to write down what the timer did not see, side by side */
-.lgday1{
-	display:flex;
-	flex-wrap:wrap;
-	gap:var(--space-2);
-	margin-bottom:var(--space-3)
+/* the card on top: today, its ring, the seven stamps of the week, a word from ともる, two buttons */
+.lghero{
+	margin-bottom:var(--space-5)
 }
-.lgday1 .dayrow{
-	flex:1 1 10em;
-	width:auto;
-	margin:0
+.lghero>.u-txt{
+	flex:1 1 9em;
+	align-content:center
 }
-.lgday1 .btn{
+.lghero>.u-txt>small{
+	font-size:var(--fs-3);
+	font-weight:var(--fw-strong)
+}
+.lghero .u-big span+span,.lghero .u-big{
+	font-variant-numeric:tabular-nums
+}
+#lgLeft{
+	font-size:var(--fs-3)
+}
+#lgLeft span{
+	display:inline-block
+}
+.lgring{
 	flex:none;
+	padding:0;
+	border:0;
+	border-radius:50%;
+	background:none;
+	color:inherit;
+	cursor:pointer
+}
+.lgring:focus-visible{
+	outline-offset:4px
+}
+.lgring .u-ring{
+	width:104px;
+	height:104px
+}
+.lgring .stamp{
+	width:60px;
+	height:60px;
+	stroke-width:5
+}
+.lgweek,#lgSay{
+	flex:1 1 100%
+}
+.lgweek>p{
+	display:flex;
+	align-items:baseline;
+	gap:var(--space-2);
+	margin:0 0 var(--space-2);
+	line-height:var(--lh-tight)
+}
+.lgweek>p span{
+	font-weight:var(--fw-strong);
+	color:var(--wax)
+}
+.lgweek>p small{
+	margin-inline-start:auto;
+	font-size:var(--fs-2);
+	color:var(--soft)
+}
+.lgstamps{
+	display:grid;
+	grid-template-columns:repeat(7,minmax(0,1fr));
+	margin:0;
+	padding:0;
+	list-style:none
+}
+.lgstamps li{
+	display:grid;
+	justify-items:center;
+	gap:var(--space-1);
+	padding:var(--space-1) 0;
+	border-radius:var(--r-m)
+}
+.lgstamps small{
+	font-size:var(--fs-2);
+	font-weight:var(--fw-strong);
+	line-height:var(--lh-one);
+	color:var(--soft)
+}
+.lgstamps i{
+	display:grid;
+	place-items:center;
+	width:36px;
+	height:36px;
+	border:2px dashed var(--edge);
+	border-radius:50%
+}
+.lgstamps .today{
+	background:var(--pick)
+}
+.lgstamps .today small{
+	color:var(--pick-ink)
+}
+.lgstamps .today i{
+	border-color:var(--pick-edge);
+	background:var(--card)
+}
+.lgstamps .none i{
+	border:0;
+	background:var(--track)
+}
+.lgstamps .on i{
+	border:0;
+	background:var(--lamp) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center/24px no-repeat
+}
+.lgstamps .hit i{
+	border:0;
+	background:none
+}
+.lgstamps .stamp{
+	width:38px;
+	height:38px;
+	stroke-width:5
+}
+.lghero .u-say{
+	margin:0;
+	gap:var(--space-3)
+}
+.lghero .u-tm{
+	width:60px
+}
+.lgacts{
+	flex:1 1 100%;
+	display:flex;
+	gap:var(--space-3)
+}
+.lgacts .btn{
+	flex:1 1 0;
 	min-height:var(--hit);
+	margin:0;
+	padding-inline:var(--space-2)
+}
+/* two columns of cards; on a phone one, in the order of use */
+.lgcols{
+	display:grid;
+	grid-template-columns:minmax(0,1fr);
+	gap:var(--space-3);
+	align-items:start
+}
+.lgcols .card{
 	margin:0
+}
+.lgcols+.note{
+	margin-top:var(--space-4)
+}
+@media (max-width:820px){
+	#lgTwo>.stack{
+		display:contents
+	}
+	#lgTwo .lgo2{
+		order:1
+	}
+	#lgTwo .lgo3{
+		order:2
+	}
+	#lgTwo .lgo4{
+		order:3
+	}
+}
+@media (min-width:820.02px){
+	.lgcols{
+		grid-template-columns:repeat(2,minmax(0,1fr));
+		gap:var(--space-4)
+	}
+	.lgcols>.stack{
+		gap:var(--space-4)
+	}
+	/* a wide card: today, the week and ともる beside each other */
+	.lghero{
+		display:grid;
+		grid-template-columns:auto minmax(9em,1fr) minmax(0,1.3fr);
+		gap:var(--space-4) var(--space-5);
+		padding:var(--space-5)
+	}
+	.lgring{
+		grid-row:1/3
+	}
+	.lghero>.u-txt{
+		order:0;
+		grid-column:2;
+		grid-row:1
+	}
+	.lghero .lgacts{
+		grid-column:2;
+		grid-row:2
+	}
+	.lgweek{
+		grid-column:3;
+		grid-row:1
+	}
+	#lgSay{
+		grid-column:3;
+		grid-row:2
+	}
+	#lgTabs .u-tabs{
+		max-width:24em
+	}
+}
+.lgring{
+	order:-1
+}
+/* a sheet to show at home: one row that stands alone */
+.lgshow{
+	border:2px solid var(--line);
+	border-radius:var(--r-l);
+	background:var(--card)
+}
+/* everything so far: two large figures over the stamp book */
+.lgsums{
+	display:grid;
+	grid-template-columns:repeat(2,minmax(0,1fr));
+	gap:var(--space-3);
+	margin:0 0 var(--space-3)
+}
+.lgsums p{
+	display:grid;
+	gap:2px;
+	margin:0;
+	padding:var(--space-3) var(--space-4);
+	border-radius:var(--r-l);
+	background:var(--tile-sky);
+	line-height:var(--lh-tight)
+}
+.lgsums p+p{
+	background:var(--tile-mint)
+}
+.lgsums .k{
+	font-size:var(--fs-2);
+	font-weight:var(--fw-strong)
+}
+.lgsums b{
+	font-size:var(--fs-7);
+	font-weight:var(--fw-title);
+	line-height:var(--lh-num);
+	letter-spacing:var(--ls-num);
+	white-space:nowrap
+}
+.lgsums small{
+	margin-inline-start:var(--space-1);
+	font-size:var(--fs-3);
+	font-weight:var(--fw-strong);
+	letter-spacing:var(--ls-text)
 }
 /* the longest time of a day has to fit beside its bar */
 #week .bar{
@@ -8731,13 +9108,6 @@ body:has(#startD[open]) :is(.over,.stage .hud,.stage .sessbar){
 		gap:var(--space-1) 0;
 		margin-inline:0
 	}
-	#calGrid .d{
-		border:1px solid transparent;
-		background-clip:padding-box
-	}
-}
-#v-log>.card,#v-log>.two,#v-log>.stats{
-	margin-bottom:var(--space-3)
 }
 .lgsum{
 	display:flex;
@@ -8754,33 +9124,133 @@ body:has(#startD[open]) :is(.over,.stage .hud,.stage .sessbar){
 	font-weight:var(--fw-title);
 	color:var(--wax)
 }
-#v-log :is(.bar,.subj) .fl{
-	background:var(--lamp2)
+/* thick bars with round ends, in the colours of the subjects */
+:is(#v-log,#v-exam) :is(.bar,.subj) .tr{
+	height:16px;
+	border-radius:var(--r-pill);
+	background:var(--track)
+}
+:is(#v-log,#v-exam) .subj .tr{
+	height:12px
+}
+:is(#v-log,#v-exam) :is(.bar,.subj) .fl{
+	min-width:var(--space-2);
+	border-radius:var(--r-pill)
+}
+#week .stk{
+	gap:2px
+}
+#week .stk .fl{
+	flex:1 1 0;
+	border-radius:0
+}
+#week .stk .fl:first-child{
+	border-start-start-radius:var(--r-pill);
+	border-end-start-radius:var(--r-pill)
+}
+#week .stk .fl:last-child{
+	border-start-end-radius:var(--r-pill);
+	border-end-end-radius:var(--r-pill)
+}
+#week .bar{
+	min-height:28px;
+	font-size:var(--fs-3)
+}
+#week .bar .d{
+	font-weight:var(--fw-strong)
+}
+#week .bar .n{
+	font-variant-numeric:tabular-nums
+}
+#week .bar.today .n{
+	color:var(--ink);
+	font-weight:var(--fw-strong)
+}
+:is(#v-log,#v-exam) .subj:last-child{
+	border-bottom:0
 }
 .mhead{
-	margin:var(--space-6) 0 var(--space-3);
+	margin:0 0 var(--space-3);
 	scroll-margin-top:calc(var(--top-row) + var(--space-4))
 }
 .mhead .calhead{
-	justify-content:flex-start;
+	justify-content:space-between;
 	gap:var(--space-2);
-	margin:0
+	margin:0 0 var(--space-2)
+}
+.mhead .lgsum{
+	justify-content:center;
+	text-align:center
 }
 .mhead h2{
+	flex:1;
 	margin:0;
-	min-width:7em;
 	text-align:center;
 	font-size:var(--fs-5)
 }
 #v-log h2:focus{
 	outline:none
 }
-.mhead .btn{
-	min-width:var(--hit);
-	min-height:var(--hit);
-	margin:0;
-	padding:0;
-	font-size:var(--fs-5)
+/* the stamp book: a round place for each day, coloured by its minutes; a day that reached its goal has the red stamp */
+.calgrid .d.d{
+	height:auto;
+	min-height:var(--bar-go);
+	align-content:start;
+	gap:2px;
+	padding:var(--space-1) 0 0;
+	background:none;
+	color:var(--soft)
+}
+.calgrid .d>span{
+	display:grid;
+	place-items:center;
+	width:38px;
+	height:38px;
+	border:2px solid transparent;
+	border-radius:50%;
+	font-size:var(--fs-3);
+	font-weight:var(--fw-strong);
+	line-height:var(--lh-one);
+	font-variant-numeric:tabular-nums
+}
+.calgrid .d.d small{
+	font-size:var(--fs-1);
+	line-height:var(--lh-one);
+	color:var(--soft);
+	white-space:nowrap
+}
+.calgrid .d.l1>span{
+	background:var(--cal1);
+	color:var(--ink)
+}
+.calgrid .d.l2>span{
+	background:var(--cal2);
+	color:var(--ink)
+}
+.calgrid .d.l3>span{
+	background:var(--cal3);
+	color:var(--cal-ink)
+}
+.calgrid .d.l4>span{
+	background:var(--cal4);
+	color:var(--cal-ink)
+}
+.calgrid .d.hit>span{
+	border:3px solid var(--stamp);
+	outline:1.5px solid var(--stamp);
+	outline-offset:-7px;
+	background:var(--card);
+	color:var(--stamp);
+	rotate:-8deg
+}
+.calgrid .d.today{
+	outline:0
+}
+.calgrid .d.today:not(.hit)>span{
+	border:2px solid var(--pick-edge)
+}
+.calgrid .d.today small,.calgrid .d.today:not(.l3,.l4,.hit)>span{
+	color:var(--wax)
 }
 button.d{
 	padding:0;
@@ -8790,9 +9260,14 @@ button.d{
 	cursor:pointer
 }
 .calgrid button.d[aria-pressed=true]{
-	outline:3px solid var(--pick-edge);
-	outline-offset:1px;
-	font-weight:var(--fw-strong)
+	background:var(--pick);
+	outline:2px solid var(--pick-edge);
+	outline-offset:-2px
+}
+@media (hover:hover){
+	.calgrid button.d:hover{
+		background:var(--card2)
+	}
 }
 .lghead{
 	display:flex;
@@ -8882,16 +9357,6 @@ button.d{
 #hist>.btn{
 	margin:var(--space-3) var(--space-2) 0 0
 }
-/* the shares and the hours fill the column under the calendar, beside the long list */
-@media (min-width:820.02px){
-	#lgTwo{
-		grid-template-rows:auto auto 1fr
-	}
-	#lgRecs{
-		grid-column:2;
-		grid-row:1/-1
-	}
-}
 #v-log .subj .nm{
 	padding-inline-start:2px
 }
@@ -8925,6 +9390,26 @@ button.d{
 	grid-column:span 6;
 	border-inline-start:2px solid var(--line);
 	padding-inline-start:var(--space-1)
+}
+/* a date: 年 月 日 beside each other */
+.datebox{
+	display:grid;
+	grid-template-columns:1.35fr 1fr 1fr;
+	gap:var(--space-2)
+}
+input.vh:has(+.datebox){
+	height:1px;
+	min-height:0;
+	padding:0;
+	border:0
+}
+.datebox select{
+	width:100%;
+	padding-inline:var(--space-2);
+	font-variant-numeric:tabular-nums
+}
+:is(#planD,#scoreD,#recD) .pair:has(.datebox){
+	grid-template-columns:minmax(0,1fr)
 }
 /* the sheet of a record */
 #recD .f{
@@ -8981,14 +9466,12 @@ button.d{
 	#hist .recs [data-rec]{
 		grid-template-columns:3.6em minmax(0,1fr) auto
 	}
-	#v-log .calgrid .stamp{
-		top:-3px;
-		right:-3px
+	.lghero .u-txt{
+		flex-basis:8em
 	}
-	#v-log .stat .v small{
-		display:inline-block;
-		margin-inline-start:0;
-		font-size:var(--fs-1)
+	.lgring .u-ring{
+		width:88px;
+		height:88px
 	}
 }
 /* ---------- the plan, the exams, the scores ---------- */
@@ -8997,52 +9480,195 @@ button.d{
 	gap:var(--space-3);
 	min-width:0
 }
-.exl li{
-	min-height:var(--hit-l);
-	padding:var(--space-1) 0;
-	border-radius:0;
-	background:none;
-	border-bottom:1px solid var(--line)
-}
-.exl li .nm{
-	display:grid;
-	overflow:visible;
-	white-space:normal;
-	overflow-wrap:anywhere;
-	min-width:0;
-	line-height:var(--lh-tight)
-}
-.exl li small{
-	font-size:var(--fs-2);
-	color:var(--soft)
-}
-.exl li em{
+/* a leaf of a calendar: the month on a red band over the day */
+.leaf{
 	flex:none;
+	display:grid;
+	align-content:start;
+	justify-items:center;
+	width:48px;
+	min-height:52px;
+	overflow:hidden;
+	border:2px solid var(--line);
+	border-radius:var(--r-m);
+	background:var(--card);
+	line-height:var(--lh-one)
+}
+.leaf i{
+	justify-self:stretch;
+	padding:3px 0;
+	background:var(--tile-coral);
+	font-size:var(--fs-1);
 	font-style:normal;
 	font-weight:var(--fw-strong);
-	color:var(--wax);
+	text-align:center
+}
+.leaf b{
+	margin-top:5px;
+	font-size:var(--fs-5);
+	font-weight:var(--fw-title);
 	font-variant-numeric:tabular-nums
 }
-.exl li button.nm{
-	min-height:var(--hit);
-	padding:0;
-	border:0;
+.leaf small{
+	display:none
+}
+/* the next exam: a warm card, a large leaf, the days that are left */
+.exhero{
+	position:relative;
+	border-color:var(--sun);
+	background:linear-gradient(var(--tile-sun),var(--card) 75%)
+}
+.exhero .leaf{
+	width:92px;
+	padding-bottom:var(--space-2);
+	border-color:var(--card);
+	border-radius:var(--r-l);
+	box-shadow:0 4px 0 var(--sun-ledge)
+}
+.exhero .leaf i{
+	padding:var(--space-1) 0;
+	background:var(--red);
+	color:var(--on-lamp);
+	font-size:var(--fs-3)
+}
+.exhero .leaf b{
+	margin-top:var(--space-2);
+	font-size:var(--fs-8)
+}
+.exhero .leaf small{
+	display:block;
+	margin-top:var(--space-1);
+	font-size:var(--fs-2);
+	font-weight:var(--fw-strong)
+}
+.exhero>.u-txt{
+	flex:1 1 9em
+}
+.exhero>.u-txt>small{
 	color:var(--ink);
-	font:inherit;
-	text-align:start;
-	align-content:center
+	font-weight:var(--fw-strong)
 }
-.exl li button.nm b{
-	text-decoration:underline;
-	text-underline-offset:3px
+.exhero h2{
+	margin:0;
+	padding-inline-end:var(--hit);
+	font-size:var(--fs-4);
+	line-height:var(--lh-tight);
+	overflow-wrap:anywhere
 }
-.exl+.f{
-	margin-top:var(--space-4)
+.exhero .u-big span:first-child{
+	margin:0 var(--space-1) 0 0
+}
+.exhero .exnow{
+	font-size:var(--fs-6)
+}
+.exhero>.u-round{
+	position:absolute;
+	top:var(--space-3);
+	right:var(--space-3)
+}
+.exhero>.u-round .ic{
+	width:24px;
+	height:24px
+}
+.exroad.exroad{
+	display:flex;
+	flex:1 1 100%;
+	align-items:center;
+	gap:var(--space-2);
+	font-weight:var(--fw-strong)
+}
+.exroad span span{
+	display:inline-block
+}
+.exroad .ic{
+	flex:none;
+	width:var(--pic-m);
+	height:var(--pic-m)
+}
+.exlist{
+	margin:var(--space-3) 0 var(--space-5)
+}
+.exlist .leaf+.u-txt{
+	overflow-wrap:anywhere
+}
+.exlist .u-row .leaf{
+	min-height:48px
+}
+.exnone{
+	margin-bottom:var(--space-5)
+}
+.exnone .btn{
+	width:100%
+}
+@media (min-width:820.02px){
+	#exams:has(.exhero){
+		display:grid;
+		grid-template-columns:repeat(2,minmax(0,1fr));
+		align-items:stretch;
+		gap:var(--space-4);
+		margin-bottom:var(--space-4)
+	}
+	.exlist{
+		align-self:start;
+		margin:0
+	}
+	.exnone{
+		display:flex;
+		align-items:center;
+		gap:var(--space-5)
+	}
+	.exnone .u-say{
+		flex:1
+	}
+	.exnone .btn{
+		flex:none;
+		width:auto
+	}
+}
+/* 本番モード */
+#hbCard>*{
+	margin-block:0 var(--space-3)
+}
+#hbCard>:last-child{
+	margin-bottom:0
+}
+#hbCard .u-tabs{
+	margin-bottom:var(--space-1)
+}
+#hbCard .hbsw{
+	margin:0;
+	padding-inline:var(--space-1)
+}
+#hbCard .hbsw+.hbsw::before{
+	left:0;
+	right:0
+}
+#hbCard .hbgo{
+	width:100%;
+	margin-block:var(--space-3) var(--space-4)
+}
+#hbTable td:first-child{
+	border-inline-start:6px solid var(--tile-sky);
+	padding-inline-start:var(--space-3);
+	font-weight:var(--fw-strong)
+}
+#hbTable tr:not(.brk) td:first-child{
+	border-inline-start-color:var(--lamp2)
+}
+#hbTable .brk td{
+	padding-block:2px;
+	font-weight:var(--fw-text)
+}
+#examF .acts .btn{
+	flex:1 1 100%
 }
 #exmsg:empty{
 	display:none
 }
-#exPast h3,#planD h3,#exDay h3{
+#exmsg{
+	color:var(--danger)
+}
+#planD h3,#exDay h3{
 	margin:var(--space-5) 0 var(--space-2);
 	font-size:var(--fs-4)
 }
@@ -9051,7 +9677,7 @@ button.d{
 	font-weight:var(--fw-strong);
 	overflow-wrap:anywhere
 }
-#exPlan .fl,.plwk i i{
+.plwk i i{
 	background:var(--lamp2)
 }
 /* the plan in the timer sheet; with it the reward stands beside 測るだけ, so that everything fits on a small phone */
@@ -9316,9 +9942,13 @@ button.d{
 	margin:var(--space-1) 0 var(--space-2);
 	font-weight:var(--fw-strong)
 }
+.scgrid{
+	display:grid;
+	gap:var(--space-4)
+}
 .sclines li{
 	display:grid;
-	grid-template-columns:minmax(0,1fr) auto 120px;
+	grid-template-columns:minmax(0,1fr) auto minmax(110px,42%);
 	align-items:center;
 	gap:0 var(--space-3);
 	min-height:var(--hit-l);
@@ -9340,18 +9970,10 @@ button.d{
 	color:var(--soft)
 }
 .scl{
-	width:120px;
-	height:34px;
+	width:100%;
+	height:auto;
+	margin-block:var(--space-2);
 	overflow:visible
-}
-@media(max-width:420px){
-	.sclines li{
-		grid-template-columns:minmax(0,1fr) auto 84px
-	}
-	.scl{
-		width:84px;
-		height:24px
-	}
 }
 .scl path{
 	stroke:var(--line);
@@ -9359,13 +9981,14 @@ button.d{
 }
 .scl polyline{
 	fill:none;
-	stroke:var(--edge);
-	stroke-width:1.5;
-	stroke-linejoin:round
+	stroke:var(--c);
+	stroke-width:2.5;
+	stroke-linejoin:round;
+	stroke-linecap:round
 }
 .scl circle{
-	fill:var(--lamp2);
-	stroke:var(--edge);
+	fill:var(--c);
+	stroke:var(--card);
 	stroke-width:1.5
 }
 .scs li:not(.undo){
@@ -9415,22 +10038,6 @@ button.d{
 	text-align:center;
 	padding-inline:var(--space-1);
 	font-variant-numeric:tabular-nums
-}
-/* in the calendar: in the corner of the day */
-.calgrid .d{
-	position:relative
-}
-.calgrid .d .stamp{
-	position:absolute;
-	top:2px;
-	right:2px;
-	width:15px;
-	height:15px;
-	stroke-width:8
-}
-.stat .v+.k{
-	margin-top:var(--space-1);
-	font-size:var(--fs-1)
 }
 /* the sheet of places: where I am on top */
 #plHere{
@@ -9907,14 +10514,17 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 	gap:var(--space-5)
 }
 .spcard{
+	flex-wrap:nowrap
+}
+.sptx{
+	flex:1;
 	display:grid;
-	justify-items:center;
-	text-align:center
+	gap:var(--space-1)
 }
 .sphero{
 	position:relative;
-	width:min(224px,56vw,31vh);
-	min-width:132px;
+	flex:none;
+	width:clamp(112px,34vw,144px);
 	aspect-ratio:1;
 	padding:0;
 	border:0;
@@ -10007,8 +10617,10 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 	}
 }
 .sn{
-	margin:var(--space-3) 0 0;
-	font-size:var(--fs-6);
+	margin:0;
+	font-size:var(--fs-5);
+	line-height:var(--lh-tight);
+	overflow-wrap:anywhere;
 	font-weight:var(--fw-title)
 }
 .ss{
@@ -10016,8 +10628,16 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 	font-size:var(--fs-3);
 	color:var(--soft)
 }
+/* the road runs through the land of the head: sky above, grass below */
+.waycard{
+	padding:var(--space-4);
+	border:2px solid var(--line);
+	border-radius:var(--r-l);
+	background:linear-gradient(var(--tile-sky),var(--tile-mint) 70%)
+}
 .waycard h2{
-	margin:0 0 var(--space-3)
+	margin:0 0 var(--space-3);
+	font-size:var(--fs-4)
 }
 .waycard>.note{
 	margin:var(--space-4) 0 0
@@ -10063,17 +10683,22 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 	width:calc(2*var(--st));
 	height:100%;
 	fill:none;
-	stroke:var(--lamp2);
-	stroke-width:9;
-	opacity:.4;
+	stroke:var(--edge);
+	stroke-width:20;
 	overflow:visible
+}
+.way .seg .in{
+	stroke:var(--card);
+	stroke-width:15
+}
+.way .ahead .seg .in{
+	display:none
 }
 .way .ahead .seg{
 	stroke:var(--edge);
 	stroke-width:4;
 	stroke-dasharray:1 11;
-	stroke-linecap:round;
-	opacity:.6
+	stroke-linecap:round
 }
 .way .stn{
 	position:relative;
@@ -10128,6 +10753,27 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 	border-color:var(--ink);
 	box-shadow:0 0 0 4px var(--card2)
 }
+/* the words of a station on a small sign beside the road */
+.way .row>.tx{
+	padding:var(--space-2) var(--space-3);
+	border-radius:var(--r-m);
+	background:var(--card)
+}
+.way .here .tx{
+	background:none;
+	padding-inline:0
+}
+.way .story-row .row{
+	padding-inline-end:0
+}
+.way button.row:active .stn{
+	transform:scale(.95)
+}
+@media (hover:hover){
+	.way button.row:hover .tx{
+		background:var(--card2)
+	}
+}
 .way .tx b{
 	display:block;
 	overflow-wrap:anywhere;
@@ -10161,7 +10807,55 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 	font-weight:var(--fw-strong)
 }
 .way .story-row .row{
-	grid-template-columns:104px minmax(0,1fr) auto
+	grid-template-columns:104px minmax(0,1fr)
+}
+.way .story-row .row .tx{
+	display:grid;
+	grid-template-columns:minmax(0,1fr) auto;
+	align-items:center;
+	gap:0 var(--space-2);
+	box-shadow:0 3px 0 var(--ledge)
+}
+.way .story-row .tx small{
+	grid-column:1
+}
+.way .story-row .read{
+	grid-column:2;
+	grid-row:1/3
+}
+@media (min-width:900px){
+	/* the character stays beside the road, the road takes the rest */
+	.story{
+		grid-template-columns:300px minmax(0,1fr);
+		align-items:start;
+		max-width:1040px;
+		margin-inline:auto
+	}
+	.spcard{
+		position:sticky;
+		top:calc(var(--top-row) + var(--space-3));
+		display:grid;
+		justify-items:center;
+		padding-block:var(--space-5);
+		text-align:center
+	}
+	.sphero{
+		width:200px
+	}
+	.sptx{
+		justify-items:center
+	}
+	.waycard{
+		padding:var(--space-5)
+	}
+	.way{
+		--st:44px}
+	.way .row,.way .story-row .row{
+		grid-template-columns:168px minmax(0,1fr)
+	}
+	.way .side button,.way .side p{
+		padding-inline-start:calc(168px + var(--space-3))
+	}
 }
 .way .newtag{
 	display:inline-block;
@@ -10447,41 +11141,6 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 	}
 	.way .side button,.way .side p{
 		padding-inline-start:var(--space-2)
-	}
-}
-/* a low phone: the character beside its name, so that the next station is in sight */
-@media (max-height:700px) and (max-width:699.98px){
-	.spcard{
-		grid-template-columns:auto minmax(0,1fr);
-		column-gap:var(--space-4);
-		justify-items:start;
-		text-align:start
-	}
-	.sphero{
-		grid-row:1/6;
-		align-self:center;
-		width:132px
-	}
-	.spcard .sn{
-		align-self:end;
-		margin:0;
-		font-size:var(--fs-5);
-		overflow-wrap:anywhere
-	}
-	.spcard .ss{
-		font-size:var(--fs-2)
-	}
-	.spcard .spedit{
-		text-align:start
-	}
-	.spcard .spedit summary{
-		padding-inline:0
-	}
-	.spcard .spedit[open]{
-		grid-column:1/-1
-	}
-	.story{
-		gap:var(--space-4)
 	}
 }
 /* the character on the reward card, with the stamp of a reached goal on its corner */
@@ -11389,6 +12048,23 @@ input.u-sw:disabled{
   <div class="acts"><button type="submit" class="btn main" id="scOk" data-i="scOk">点数を残す</button><button type="button" class="btn" id="scDel" data-i="scDel">この点数を消す</button></div>
  </form>
  <p class="note" data-i="scOnly">点数は、この端末の中だけに残ります。ほかの人には見えません。</p></dialog>
+<dialog class="sheet" id="examD" aria-labelledby="examT"><div class="sh"><span class="sh-ic" data-ic="exam"></span><h2 id="examT" tabindex="-1" autofocus></h2><button type="button" class="close" aria-label="閉じる">✕</button></div>
+ <form id="examF" novalidate>
+  <label class="f" for="exName" data-i="exName">学校・試験の名前</label><input type="text" id="exName" maxlength="24" autocomplete="off">
+  <label class="f" for="exDate" data-i="exDate">試験日（1日目）</label><input type="date" id="exDate">
+  <label class="f" for="exN" data-i="exDays">試験の日数</label><select id="exN"></select>
+  <p class="msg err" id="exmsg" role="alert"></p>
+  <div class="acts"><button type="submit" class="btn main" id="b-addEx"></button><button type="button" class="btn quiet" id="exDel" data-i="exDelB" hidden>この試験を消す</button></div>
+  <p class="note" data-i="cdNote">これからの試験は5つまで。いちばん近い試験までの日数が、町の左上に出ます。</p>
+ </form></dialog>
+<dialog class="sheet" id="subjD" aria-labelledby="subjT"><div class="sh"><span class="sh-ic" data-ic="book"></span><h2 id="subjT" tabindex="-1" autofocus></h2><button type="button" class="close" aria-label="閉じる">✕</button></div>
+ <form id="subjF" novalidate>
+  <div id="sjNameB"><label class="f" for="sjName" data-i="sjName">科目名</label><input type="text" id="sjName" maxlength="16" autocomplete="off"></div>
+  <p class="f" id="sjCatL">なかま（色）</p><div class="chips" id="sjCat" role="group" aria-labelledby="sjCatL"></div>
+  <p class="f" id="sjGoalL">1週間の時間</p><div class="sjgoal" role="group" aria-labelledby="sjGoalL"><button type="button" class="u-round" id="sjLess" aria-label="30分減らす">−</button><output id="sjGoal" aria-live="polite"></output><button type="button" class="u-round" id="sjMoreT" aria-label="30分増やす">＋</button></div>
+  <p class="msg err" id="sjErr" role="alert"></p>
+  <div class="acts"><button type="submit" class="btn main" id="b-addSj"></button><button type="button" class="btn quiet" id="sjDel" data-i="sjDel" hidden>この科目を消す</button></div>
+ </form></dialog>
 <dialog class="sheet exday" id="exDay" aria-labelledby="exDayT"><div class="sh"><span class="sh-ic" data-ic="exam"></span><h2 id="exDayT" tabindex="-1" autofocus></h2><button type="button" class="close" aria-label="閉じる">✕</button></div><div id="exDayB"></div></dialog>
 <dialog class="sheet cc" id="cc" aria-labelledby="ccT"><div class="sh"><span class="sh-ic" data-ic="person"></span><h2 id="ccT" tabindex="-1" data-i="ccTitle">キャラクターをつくろう</h2></div>
  <div class="ccintro" id="ccIntro" hidden></div>
@@ -11504,46 +12180,65 @@ input.u-sw:disabled{
 </section>
 
 <section class="view" id="v-log" hidden>
- <div class="stats">
-  <div class="card stat"><p class="k" data-i="today">今日</p><p class="v" id="s-today"></p><p class="k" id="s-yest"></p></div>
-  <div class="card stat"><p class="k" data-i="dyWeek">今週</p><p class="v" id="s-week"></p><p class="k" id="s-best"></p></div>
-  <div class="card stat"><p class="k" data-i="total">合計</p><p class="v" id="s-total"></p><p class="k" id="s-days"></p></div>
+ <div class="u-hero lghero stats">
+  <div class="u-txt"><small data-i="today">今日</small><p class="u-big" id="s-today"></p><p id="lgLeft"></p></div>
+  <button type="button" class="lgring" id="lgRing" data-day></button>
+  <div class="lgweek"><p><b data-i="dyWeek">今週</b><span id="s-week"></span><small id="s-best"></small></p><div id="lgStamps"></div></div>
+  <div id="lgSay"></div>
+  <div class="lgacts"><button type="button" class="btn" data-day data-i="lgGoal">目標を変える</button><button type="button" class="btn" id="b-recT" data-i="recAdd">記録を足す</button></div>
  </div>
- <div class="lgday1"><button type="button" class="dayrow" data-day hidden></button><button type="button" class="btn" id="b-recT" data-i="recAdd">記録を足す</button></div>
- <div class="card todoBox"></div>
- <div class="two">
-  <div class="card"><h2 data-i="week">今週の勉強</h2><p class="lgsum" id="weekSum"></p><div class="bars" id="week"></div></div>
-  <div class="card"><h2 data-i="bySubj">今週の科目</h2><div id="subjs"></div><p class="note" id="subjsN" data-i="wpWhy" hidden></p><div class="acts"><button type="button" class="btn" data-plan data-plan-word></button><button type="button" class="btn" id="b-week" data-i="wkBtn">おうちの人に見せるまとめ</button></div></div>
+ <div id="lgTabs"></div>
+ <div id="lgWeekP" role="tabpanel" aria-labelledby="lgTabs">
+  <div class="lgcols">
+   <div class="stack">
+    <div class="card"><h2 data-i="week">今週の勉強</h2><p class="lgsum" id="weekSum"></p><div class="bars" id="week"></div></div>
+    <div class="card todoBox"></div>
+   </div>
+   <div class="stack">
+    <div class="card"><h2 data-i="bySubj">今週の科目</h2><div id="subjs"></div><p class="note" id="subjsN" data-i="wpWhy" hidden></p><div class="acts"><button type="button" class="btn" data-plan data-plan-word></button></div></div>
+    <button type="button" class="u-row lgshow" id="b-week"></button>
+   </div>
+  </div>
  </div>
- <div class="mhead" id="lgMonth"><div class="calhead"><button type="button" class="btn" id="calPrev" aria-label="前の月">‹</button><h2 id="calMon" tabindex="-1"></h2><button type="button" class="btn" id="calNext" aria-label="次の月">›</button></div><p class="lgsum" id="calSum"></p></div>
- <div class="two" id="lgTwo">
-  <div class="card" id="lgCal"><h2 data-i="calTitle">カレンダー</h2><div class="calgrid" id="calGrid"></div><p class="note" data-i="dayNote"></p></div>
-  <div class="card" id="lgRecs"><div class="lghead"><h2 id="histT" tabindex="-1"></h2><button type="button" class="btn" id="b-rec" data-i="recAdd">記録を足す</button></div><div id="hist"></div><p class="note" id="awayNote" data-i="lgAwayNote" hidden></p></div>
-  <div class="card"><h2 data-i="lgShare">科目のわりあい</h2><div id="share"></div></div>
-  <div class="card"><h2 data-i="lgHours">勉強した時間帯</h2><div id="hours"></div></div>
+ <div id="lgAllP" role="tabpanel" aria-labelledby="lgTabs" hidden>
+  <div class="lgsums"><p><span class="k" data-i="total">合計</span><b id="s-total"></b></p><p><span class="k" data-i="lgDaysK">勉強した日</span><b id="s-days"></b></p></div>
+  <div class="lgcols" id="lgTwo">
+   <div class="stack">
+    <div class="card" id="lgCal"><div class="mhead" id="lgMonth"><div class="calhead"><button type="button" class="u-round" id="calPrev" aria-label="前の月">‹</button><h2 id="calMon" tabindex="-1"></h2><button type="button" class="u-round" id="calNext" aria-label="次の月">›</button></div><p class="lgsum" id="calSum"></p></div><div class="calgrid" id="calGrid"></div><p class="note" data-i="dayNote"></p></div>
+    <div class="card lgo3"><h2 data-i="lgShare">科目のわりあい</h2><div id="share"></div></div>
+    <div class="card lgo3"><h2 data-i="lgHours">勉強した時間帯</h2><div id="hours"></div></div>
+   </div>
+   <div class="stack">
+    <div class="card lgo2" id="lgRecs"><div class="lghead"><h2 id="histT" tabindex="-1"></h2><button type="button" class="btn" id="b-rec" data-i="recAdd">記録を足す</button></div><div id="hist"></div><p class="note" id="awayNote" data-i="lgAwayNote" hidden></p></div>
+    <div class="card lgo4" id="scC"><div class="lghead"><h2 id="scH" data-i="scH" tabindex="-1">テストの点数</h2><button type="button" class="btn" data-score data-i="scAdd">点数を書く</button></div><div id="scBody"></div></div>
+    <div class="card lgo4" id="finC"><h2 data-i="lgFin">終わったこと</h2><ul class="log" id="fin"></ul></div>
+    <div class="card lgo4"><h2 data-i="shelfH">本だな（読書の記録）</h2><ul class="log" id="shelf"></ul></div>
+   </div>
+  </div>
+  <p class="note" data-i="localNote">記録は、このスマホに自動で保存されます。消えないように「設定」からバックアップを取れます。タイマーで測った科目と時間は、友だちランキングのためにサーバーにも送ります。メモ、感想、手入力の記録は送りません。</p>
  </div>
- <div class="card" id="scC"><div class="lghead"><h2 id="scH" data-i="scH" tabindex="-1">テストの点数</h2><button type="button" class="btn" data-score data-i="scAdd">点数を書く</button></div><div id="scBody"></div></div>
- <div class="two">
-  <div class="card" id="finC"><h2 data-i="lgFin">終わったこと</h2><ul class="log" id="fin"></ul></div>
-  <div class="card"><h2 data-i="shelfH">本だな（読書の記録）</h2><ul class="log" id="shelf"></ul></div>
- </div>
- <p class="note" data-i="localNote">記録は、このスマホに自動で保存されます。消えないように「設定」からバックアップを取れます。タイマーで測った科目と時間は、友だちランキングのためにサーバーにも送ります。メモ、感想、手入力の記録は送りません。</p>
  <div class="card" id="ask" hidden></div>
 </section>
 
 <section class="view" id="v-exam" hidden>
- <div class="two">
+ <div id="exams"></div>
+ <div class="lgcols">
   <div class="stack">
-   <div class="card">
-    <h2 data-i="cdTitle">試験の日</h2>
-    <ul class="items exl" id="exams"></ul>
-    <label class="f" for="exName" data-i="exName">学校・試験の名前</label><input type="text" id="exName" maxlength="24" autocomplete="off">
-    <div class="pair"><div><label class="f" for="exDate" data-i="exDate">試験日（1日目）</label><input type="date" id="exDate"></div><div><label class="f" for="exN" data-i="exDays">試験の日数</label><select id="exN"></select></div></div>
-    <button class="btn" id="b-addEx" data-i="addEx">追加する</button>
-    <p class="msg" id="exmsg" aria-live="polite"></p>
-    <p class="note" data-i="cdNote">これからの試験は5つまで。いちばん近い試験までの日数が、町の左上に出ます。</p>
-    <div id="exPast" hidden><h3 data-i="exPast">終わった試験</h3><ul class="items exl" id="examsOver"></ul></div>
+   <div class="card" id="hbCard">
+    <h2 data-i="honban">本番モード</h2>
+    <p class="note" data-i="honbanHelp">本番と同じ順番・時間で、科目と休憩が自動で進みます。試験中は一時停止できません。</p>
+    <div class="u-chips" id="hbType" role="group" aria-label="本番モードの種類"></div>
+    <div id="hbOwn" hidden></div>
+    <div class="u-tabs" id="hbDay" role="tablist" aria-label="何日目"></div>
+    <label class="u-row hbsw" id="hbTwoRow"><span class="u-txt"><b id="hbTwoL"></b></span><input type="checkbox" role="switch" class="u-sw" id="hbTwo" checked></label>
+    <label class="u-row hbsw" id="hbShortRow"><span class="u-txt"><b data-i="hbShort">休憩を10分に縮めて練習する</b></span><input type="checkbox" role="switch" class="u-sw" id="hbShort"></label>
+    <button type="button" class="btn main hbgo" id="b-honban" data-i="hbStart">この時間割ではじめる</button>
+    <table class="tt" id="hbTable"></table>
+    <p class="note" id="hbHigh" data-i="hbHigh" hidden></p>
+    <p class="note" id="hbNote" data-i="hbNote">2025年度以降の共通テストの時間割をもとにした練習用です。実際の時間割は大学入試センターの発表で確認してください。</p>
    </div>
+  </div>
+  <div class="stack">
    <div class="card">
     <h2 data-i="wpT">1週間の計画</h2>
     <p class="pltoday" id="exToday"></p><div id="exPlan"></div><p class="note" id="exPlanN" data-i="wpWhy" hidden></p>
@@ -11551,119 +12246,112 @@ input.u-sw:disabled{
    </div>
    <div class="card">
     <h2 data-i="scH">テストの点数</h2>
-    <p class="note" id="exScore"></p>
+    <div id="exScore"></div>
     <div class="acts"><button type="button" class="btn" data-score data-i="scAdd">点数を書く</button><button type="button" class="btn" id="exScGo" data-i="scGo">点数の移りかわり</button></div>
    </div>
-  </div>
-  <div class="card">
-   <h2 data-i="honban">本番モード</h2>
-   <p class="note" style="margin:0 0 10px" data-i="honbanHelp">本番と同じ順番・時間で、科目と休憩が自動で進みます。試験中は一時停止できません。</p>
-   <div class="chips" id="hbType" role="group" aria-label="本番モードの種類"></div>
-   <div id="hbOwn" hidden></div>
-   <div class="chips" id="hbDay" role="group"></div>
-   <div class="row" id="hbTwoRow"><label for="hbTwo" id="hbTwoL"></label><input type="checkbox" class="sw" id="hbTwo" checked></div>
-   <div class="row" id="hbShortRow" style="margin-top:10px"><label for="hbShort" data-i="hbShort">休憩を10分に縮めて練習する</label><input type="checkbox" class="sw" id="hbShort"></div>
-   <table class="tt" id="hbTable"></table>
-   <div class="acts"><button class="btn" id="b-honban" data-i="hbStart">この時間割ではじめる</button></div>
-   <p class="note" id="hbHigh" data-i="hbHigh" hidden></p>
-   <p class="note" id="hbNote" data-i="hbNote">2025年度以降の共通テストの時間割をもとにした練習用です。実際の時間割は大学入試センターの発表で確認してください。</p>
+   <section class="u-group" id="exPast" hidden><h3 data-i="exPast">終わった試験</h3><div class="u-rows" id="examsOver"></div></section>
   </div>
  </div>
 </section>
 
 <section class="view" id="v-story" hidden>
  <div class="story">
-  <div class="spcard"><button type="button" class="sphero" id="sprite" aria-label="灯り精をなでる"></button>
-   <p class="sn" id="spriteName"></p><p class="ss" id="spriteSub"></p><p class="ss" id="spriteDay"></p>
-   <details class="spedit" id="spriteEdit" hidden><summary data-i="spEdit">名前を変える</summary><form class="spform" id="spriteForm"><input type="text" id="spriteIn" maxlength="10" autocomplete="off" aria-label="灯り精の名前"><button type="submit" class="btn" data-i="spOk">決める</button></form><p class="note" id="spriteCat"></p></details></div>
+  <div class="u-hero spcard"><button type="button" class="sphero" id="sprite" aria-label="灯り精をなでる"></button>
+   <div class="sptx"><h2 class="sn" id="spriteName"></h2><p class="ss" id="spriteSub"></p><p class="ss" id="spriteDay"></p>
+    <details class="spedit" id="spriteEdit" hidden><summary data-i="spEdit">名前を変える</summary><form class="spform" id="spriteForm"><input type="text" id="spriteIn" maxlength="10" autocomplete="off" aria-label="灯り精の名前"><button type="submit" class="btn" data-i="spOk">決める</button></form><p class="note" id="spriteCat"></p></details></div></div>
   <div class="waycard"><h2 data-i="wyT">道のり</h2><ol class="way" id="road"></ol><button type="button" class="btn" id="roadMore" hidden></button><p class="note" data-i="wyHelp">道は、勉強した時間だけ進みます。お金では進みません。</p></div>
  </div>
 </section>
 
 <section class="view" id="v-prefs" hidden>
- <div class="set">
-  <div class="card" hidden><label class="f" for="lang" data-i="lang">言語</label><select id="lang"><option value="ja">日本語</option><option value="en">English</option></select></div>
-  <div class="card">
-   <h2 data-i="subjTitle">科目</h2>
-   <p class="note" style="margin:0 0 6px" data-i="subjHelp">科目ごとの時間は「1週間の計画」で決めます。</p>
-   <div class="acts"><button type="button" class="btn" data-plan data-plan-word></button></div>
-   <ul class="items" id="subjList"></ul>
-   <div class="pair" style="margin-top:12px"><div><label class="f" for="sjName" data-i="sjName">科目名</label><input type="text" id="sjName" maxlength="16" autocomplete="off"></div><div><label class="f" for="sjCat" data-i="sjCat">分類</label><select id="sjCat"></select></div></div>
-   <button class="btn" id="b-addSj" data-i="addSj">科目を追加</button>
-   <p class="f" style="margin:14px 0 6px" data-i="tplTitle">まとめて追加</p>
-   <div class="chips" id="tpls"></div>
+ <div class="setw">
+  <div class="setm" id="setM">
+   <a class="u-row setme" id="setMe" href="#prefs/me"></a>
+   <nav class="u-rows" id="setNav" aria-label="設定の項目">
+    <a class="u-row" href="#prefs/study" data-p="study"><span class="u-tile" data-tone="sun"><span data-ic="book"></span></span><span class="u-txt"><b>勉強</b><small>科目・計画・集中のきまり</small></span><i class="u-go"></i></a>
+    <a class="u-row" href="#prefs/sound" data-p="sound"><span class="u-tile" data-tone="mint"><span data-ic="music"></span></span><span class="u-txt"><b>音とお知らせ</b><small>環境音・終わりの音・通知</small></span><i class="u-go"></i></a>
+    <a class="u-row" href="#prefs/screen" data-p="screen"><span class="u-tile" data-tone="lilac"><span data-ic="day"></span></span><span class="u-txt"><b>画面と電池</b><small>色・夜の画面・画質・暗くする</small></span><i class="u-go"></i></a>
+    <a class="u-row" href="#prefs/data" data-p="data"><span class="u-tile" data-tone="coral"><span data-ic="shield"></span></span><span class="u-txt"><b>データとプライバシー</b><small>チャット・ロック・バックアップ・引っこし</small></span><i class="u-go"></i></a>
+   </nav>
+   <p class="note verline" id="ver"></p>
   </div>
-  <div class="card">
-   <h2 data-i="profH">プロフィール</h2>
-   <label class="f" for="nick" data-i="nick">町での名前</label><input type="text" id="nick" maxlength="12" autocomplete="off">
-   <label class="f" for="dream" data-i="dreamLabel" style="margin-top:10px">あなたの夢（友だちと、招待コードで入ったグループの人に見えます）</label><input type="text" id="dream" maxlength="30" autocomplete="off">
-   <div class="acts"><button type="button" class="btn" id="b-cc" data-i="ccOpen">顔や髪型を変える</button></div>
-   <p class="f" style="margin:12px 0 6px" data-i="color">服の色</p><div class="colors" id="colors"></div>
-  </div>
-  <div class="card" id="priv">
-   <h2 data-i="pvH">プライバシー</h2>
-   <p class="calmline" id="pvLock" data-i="lkPriv" hidden></p>
-   <p class="calmline" id="pvStop" hidden></p>
-   <div class="row setrow" id="pvChat"><label for="chatOn" data-i="chSetting">部屋のチャットを使う（スタンプと、友だちへのひとこと）</label><input type="checkbox" class="sw" id="chatOn"></div>
-   <p class="note" id="pvKid" data-i="chUnder13" hidden></p>
-   <div id="pvRoom" hidden><div class="row setrow"><label for="roomOn" data-i="pvRoom">どの部屋にいるか、友だちに見せる</label><input type="checkbox" class="sw" id="roomOn" aria-describedby="pvRoomN"></div><p class="note" id="pvRoomN" data-i="pvRoomN">オフのときは、友だちに「勉強中」とだけ見えます。</p></div>
-   <div id="pvAsk" hidden><div class="row setrow"><label for="askOn" data-i="pvAsk">知らない人からの友だち申請を受けとる</label><input type="checkbox" class="sw" id="askOn" aria-describedby="pvAskN"></div><p class="note" id="pvAskN" data-i="pvAskN">オフのときに申請できるのは、あなたの招待リンクかユーザー名を知っている人と、招待コードで入ったグループの人だけです。</p></div>
-   <div class="row setrow" id="pvAge" hidden><span data-i="pvAge">生まれた年と月（まだ答えていません）</span><button type="button" class="btn" id="b-age" data-i="pvAgeGo">答える</button></div>
-   <div class="row setrow" id="pvBlk" hidden><span id="pvBlkN"></span><button type="button" class="btn" id="b-blk" data-i="pvBlkGo">見る</button></div>
-   <div id="pvLink" hidden><div class="row setrow"><span data-i="pvLink">招待リンク</span><button type="button" class="btn" id="b-link" data-i="pvLinkGo">新しくする</button></div><p class="note" data-i="pvLinkN">知らない人に広まってしまったときに使います。前に送ったリンクからは、申請が届きにくくなります。</p></div>
-  </div>
-  <div class="card" id="lockCard" hidden>
-   <h2 data-i="lkH">あんしんロック（おうちの人へ）</h2>
-   <p class="note" id="lkSay"></p>
-   <div class="acts"><button type="button" class="btn" id="b-lock"></button></div>
-  </div>
-  <div class="card">
-   <div class="row"><label for="dim" data-i="dimL">画面を暗くする（集中中に60秒触らないとき）</label><input type="checkbox" class="sw" id="dim"></div>
-   <div class="row setrow" id="darkRow"><label for="dark" data-i="darkL">もっと暗く（電池を節約）</label><input type="checkbox" class="sw" id="dark" aria-describedby="darkN"></div><p class="note" id="darkN" data-i="darkN">部屋の絵を消して、まっ黒な画面に時計だけを出します。</p>
-   <div id="awakeBox"><div class="row setrow"><label for="awake" data-i="awakeL">集中中は画面をつけたままにする</label><input type="checkbox" class="sw" id="awake"></div><p class="note" data-i="awakeN">電池がへるのが気になるときは、「もっと暗く」もオンにしてください。</p></div>
-   <div class="row setrow"><label for="endSnd" data-i="endSndL">終わりの音</label><input type="checkbox" class="sw" id="endSnd"></div>
-   <h3 class="mix-h" data-i="ntfH">通知</h3><p class="note" data-i="ntfP">オンにしたものだけ、知らせます。アプリを開いているあいだ（ほかの画面を見ているときも）だけ届きます。</p>
-   <div class="row setrow"><label for="endNtf" data-i="endNtfL">集中と休憩の終わり</label><input type="checkbox" class="sw" id="endNtf" data-ntf></div>
-   <div class="row setrow"><label for="plNtf" data-i="plNtfL">友だち・グループとの約束の5分前</label><input type="checkbox" class="sw" id="plNtf" data-ntf></div>
-   <div class="row setrow"><label for="shNtf" data-i="shNtfL">一斉スタートの5分前</label><input type="checkbox" class="sw" id="shNtf" data-ntf></div>
-   <div class="row setrow"><label for="ntfQuiet" data-i="ntfQuietL">夜10時から朝7時までは出さない</label><input type="checkbox" class="sw" id="ntfQuiet"></div><p class="note" id="ntfNote" role="status" hidden></p>
-   <div class="row" style="margin-top:12px"><span data-i="pwaLabel">ホーム画面に追加（アプリのように開ける）</span><button type="button" class="btn" id="pwaBtn" data-i="pwaBtn">追加する</button></div><p class="note" id="pwaNote" hidden></p>
-   <h3 class="mix-h" data-i="mixH">環境音ミキサー</h3><div class="mix" id="mix"></div>
-   <p class="f" data-i="themeLabel" style="margin-top:12px">画面の色</p><div class="theme-pick" id="themePick"></div>
-   <p class="f" data-i="toneL" style="margin-top:12px">夜の画面</p><div class="chips" id="tone"><button type="button" data-tone="auto" data-i="toneA">自動（夜は暗く）</button><button type="button" data-tone="day" data-i="toneD">いつも明るい</button><button type="button" data-tone="night" data-i="toneN">いつも暗い</button></div>
+  <div class="setp" id="setP">
+   <section id="set-me" aria-label="プロフィール" hidden>
+    <div class="card">
+     <label class="f" for="nick" data-i="nick">町での名前</label><input type="text" id="nick" maxlength="12" autocomplete="off">
+     <label class="f" for="dream">あなたの夢</label><input type="text" id="dream" maxlength="30" autocomplete="off" aria-describedby="dreamN"><p class="note" id="dreamN">友だちと、招待コードで入ったグループの人に見えます。</p>
+     <p class="f" data-i="color">服の色</p><div class="colors" id="colors" role="group" aria-label="服の色"></div>
+    </div>
+    <div class="u-rows"><button type="button" class="u-row" id="b-cc"><span class="u-tile" data-tone="sky"><span data-ic="person"></span></span><span class="u-txt"><b data-i="ccOpen">顔や髪型を変える</b></span><i class="u-go"></i></button></div>
+    <div class="card" hidden><label class="f" for="lang" data-i="lang">言語</label><select id="lang"><option value="ja">日本語</option><option value="en">English</option></select></div>
+   </section>
+   <section id="set-study" aria-label="勉強" hidden>
+    <section class="u-group"><h3 data-i="subjTitle">科目</h3><div class="u-rows" id="subjList"></div>
+     <p class="f">まとめて足す</p><div class="u-chips" id="tpls" role="group" aria-label="まとめて足す"></div></section>
+    <section class="u-group"><h3 data-i="wpT">1週間の計画</h3><div class="u-rows"><button type="button" class="u-row" data-plan><span class="u-tile" data-tone="sun"><span data-ic="calendar"></span></span><span class="u-txt"><b data-plan-word></b><small>科目ごとの時間と、試験の日</small></span><i class="u-go"></i></button></div></section>
+    <section class="u-group"><h3>集中しているとき</h3><div class="u-rows">
+     <label class="u-row"><span class="u-txt"><b>ほかのアプリを見たら記録する</b><small>何回見たかが、その回の記録に残ります</small></span><input type="checkbox" role="switch" class="u-sw" id="react"></label>
+     <label class="u-row"><span class="u-txt"><b>きびしいモード</b><small>15秒以上ほかのアプリを見ると、その回は終わり、あかりはもらえません</small></span><input type="checkbox" role="switch" class="u-sw" id="strict"></label></div></section>
+   </section>
+   <section id="set-sound" aria-label="音とお知らせ" hidden>
+    <section class="u-group"><h3 data-i="mixH">環境音ミキサー</h3><div class="card mix" id="mix"></div></section>
+    <section class="u-group"><h3>音</h3><div class="u-rows"><label class="u-row"><span class="u-txt"><b>終わりの音</b><small>集中と休憩が終わったときに鳴ります</small></span><input type="checkbox" role="switch" class="u-sw" id="endSnd"></label></div></section>
+    <section class="u-group"><h3 data-i="ntfH">通知</h3><p class="note" data-i="ntfP">オンにしたものだけ、知らせます。アプリを開いているあいだ（ほかの画面を見ているときも）だけ届きます。</p><div class="u-rows">
+     <label class="u-row"><span class="u-txt"><b>集中と休憩の終わり</b></span><input type="checkbox" role="switch" class="u-sw" id="endNtf" data-ntf></label>
+     <label class="u-row"><span class="u-txt"><b>約束の5分前</b><small>友だち・グループとの約束です</small></span><input type="checkbox" role="switch" class="u-sw" id="plNtf" data-ntf></label>
+     <label class="u-row"><span class="u-txt"><b>一斉スタートの5分前</b></span><input type="checkbox" role="switch" class="u-sw" id="shNtf" data-ntf></label>
+     <label class="u-row"><span class="u-txt"><b>夜はお休み</b><small>夜10時から朝7時までは出しません</small></span><input type="checkbox" role="switch" class="u-sw" id="ntfQuiet"></label></div><p class="note" id="ntfNote" role="status" hidden></p></section>
+   </section>
+   <section id="set-screen" aria-label="画面と電池" hidden>
+    <section class="u-group"><h3 data-i="themeLabel">画面の色</h3><div class="theme-pick" id="themePick" role="group" aria-label="画面の色"></div></section>
+    <section class="u-group"><h3 data-i="toneL">夜の画面</h3><div class="chips" role="group" aria-label="夜の画面" id="tone"><button type="button" data-tone="auto" data-i="toneA">自動（夜は暗く）</button><button type="button" data-tone="day" data-i="toneD">いつも明るい</button><button type="button" data-tone="night" data-i="toneN">いつも暗い</button></div></section>
+    <div class="u-rows" id="letBox" hidden><button type="button" class="u-row" id="letRow"><span class="u-tile" data-tone="rose"><span data-ic="pencil"></span></span><span class="u-txt"><b>文字のかたち</b></span><span class="u-val" id="letVal">まるもじ</span><i class="u-go"></i></button></div>
    <fieldset class="look-pick" id="look" aria-describedby="lookN"><legend class="f" data-i="lookLabel">画面の雰囲気</legend>
     <label><input type="radio" name="look" value="clear"><span class="pic"><img src="assets/ui/look-clear.webp?v=a4e51c" width="320" height="200" alt="" loading="lazy" decoding="async"><b data-i="lookClear">くっきり</b><small data-i="lookClearS">なめらかな線</small></span></label>
     <label><input type="radio" name="look" value="retro"><span class="pic"><img src="assets/ui/look-retro.webp?v=a2d9d7" width="320" height="200" alt="" loading="lazy" decoding="async"><b data-i="lookRetro">レトロ</b><small data-i="lookRetroS">ドット絵ふう</small></span></label>
    </fieldset>
-   <p class="note" id="lookN" data-i="lookN">「レトロ」のほうが電池を使いません。</p>
-   <label class="f" for="cam" data-i="camL" style="margin-top:var(--space-3)">席からの見え方</label><select id="cam"><option value="auto" data-i="cam_auto">自動</option><option value="eye" data-i="cam_eye">目線</option><option value="shoulder" data-i="cam_shoulder">肩ごし</option><option value="front" data-i="cam_front">正面</option><option value="wide" data-i="cam_wide">ひき</option></select>
-   <label class="f" for="quality" data-i="qualL" style="margin-top:var(--space-3)">画質</label><select id="quality"><option value="auto" data-i="qualAuto">自動（おすすめ）</option><option value="high" data-i="qualHigh">きれい</option><option value="low" data-i="qualLow">かるい（動きが少なく、電池が長もち）</option></select>
-   <div class="row" style="margin-top:12px"><label for="react" data-i="react">集中中にほかのアプリを見たら記録する</label><input type="checkbox" class="sw" id="react"></div>
-   <div class="row" style="margin-top:12px"><label for="strict" data-i="strictL">きびしいモード（集中中に15秒以上ほかのアプリを見ると、その回は終わってあかりがもらえない）</label><input type="checkbox" class="sw" id="strict"></div>
+    <p class="note" id="lookN" data-i="lookN">「レトロ」のほうが電池を使いません。</p>
+    <div class="u-rows setsel"><label class="u-row"><span class="u-txt"><b data-i="camL">席からの見え方</b></span><select id="cam"><option value="auto" data-i="cam_auto">自動</option><option value="eye" data-i="cam_eye">目線</option><option value="shoulder" data-i="cam_shoulder">肩ごし</option><option value="front" data-i="cam_front">正面</option><option value="wide" data-i="cam_wide">ひき</option></select></label><label class="u-row"><span class="u-txt"><b data-i="qualL">画質</b></span><select id="quality"><option value="auto" data-i="qualAuto">自動（おすすめ）</option><option value="high" data-i="qualHigh">きれい</option><option value="low" data-i="qualLow">かるい（動きが少なく、電池が長もち）</option></select></label></div>
+    <section class="u-group"><h3>電池</h3><div class="u-rows">
+     <label class="u-row"><span class="u-txt"><b>集中中に画面を暗くする</b><small>60秒さわらないときに暗くなります</small></span><input type="checkbox" role="switch" class="u-sw" id="dim"></label>
+     <label class="u-row" id="darkRow"><span class="u-txt"><b>もっと暗く</b><small id="darkN">まっ黒な画面に時計だけ。電池が長もちします</small></span><input type="checkbox" role="switch" class="u-sw" id="dark"></label>
+     <label class="u-row" id="awakeBox"><span class="u-txt"><b>画面をつけたままにする</b><small>集中中だけ。電池が気になるときは「もっと暗く」もどうぞ</small></span><input type="checkbox" role="switch" class="u-sw" id="awake"></label></div></section>
+    <section class="u-group"><div class="u-rows"><button type="button" class="u-row" id="pwaBtn"><span class="u-tile" data-tone="mint"><span data-ic="home"></span></span><span class="u-txt"><b>ホーム画面に追加する</b><small>アプリのように開けます</small></span><i class="u-go"></i></button></div><p class="note" id="pwaNote" hidden></p></section>
+   </section>
+   <section id="set-data" aria-label="データとプライバシー" hidden>
+    <section class="u-group" id="priv"><h3 data-i="pvH">プライバシー</h3>
+     <p class="calmline" id="pvLock" data-i="lkPriv" hidden></p>
+     <p class="calmline" id="pvStop" hidden></p>
+     <p class="note" id="pvKid" data-i="chUnder13" hidden></p>
+     <div class="u-rows" id="pvRows">
+      <label class="u-row" id="pvChat"><span class="u-txt"><b>部屋のチャット</b><small>スタンプと、友だちへのひとことを使います</small></span><input type="checkbox" role="switch" class="u-sw" id="chatOn"></label>
+      <label class="u-row" id="pvRoom" hidden><span class="u-txt"><b>いる部屋を友だちに見せる</b><small>オフのときは、友だちに「勉強中」とだけ見えます</small></span><input type="checkbox" role="switch" class="u-sw" id="roomOn"></label>
+      <label class="u-row" id="pvAsk" hidden><span class="u-txt"><b>知らない人からの友だち申請</b><small>オフのときに申請できるのは、あなたの招待リンクかユーザー名を知っている人と、招待コードで入ったグループの人だけです</small></span><input type="checkbox" role="switch" class="u-sw" id="askOn"></label>
+      <div class="u-row" id="pvAge" hidden><span class="u-txt"><b>生まれた年と月</b><small>まだ答えていません</small></span><button type="button" class="btn" id="b-age" data-i="pvAgeGo">答える</button></div>
+      <div class="u-row" id="pvBlk" hidden><span class="u-txt"><b id="pvBlkN"></b></span><button type="button" class="btn" id="b-blk" data-i="pvBlkGo">見る</button></div>
+      <div class="u-row" id="pvLink" hidden><span class="u-txt"><b data-i="pvLink">招待リンク</b><small>知らない人に広まったときに。前のリンクからは、申請が届きにくくなります</small></span><button type="button" class="btn" id="b-link" data-i="pvLinkGo">新しくする</button></div>
+     </div></section>
+    <section class="u-group" id="lockCard" hidden><h3 data-i="lkH">あんしんロック（おうちの人へ）</h3><div class="u-rows"><button type="button" class="u-row" id="b-lock"><span class="u-tile" data-tone="rose"><span data-ic="lock"></span></span><span class="u-txt"><b id="lkGo"></b><small id="lkSay"></small></span><i class="u-go"></i></button></div></section>
+    <section class="u-group"><h3 data-i="backup">バックアップ</h3><div class="card" id="bkCard">
+     <p class="bkday" id="bkDay"></p>
+     <p class="note" data-i="backupHelp"></p>
+     <div class="acts"><button type="button" class="btn" id="b-copy" data-i="bkCopy">コピーする</button><button type="button" class="btn" id="b-file" data-i="bkSave">ファイルに保存</button></div>
+     <div class="acts"><button type="button" class="btn quiet" id="b-restore" data-i="bkBack">バックアップから戻す</button><button type="button" class="btn quiet" id="b-undo" data-i="bkUndo" hidden>元に戻す</button></div>
+     <p class="msg" id="bkmsg" aria-live="polite"></p>
+    </div></section>
+    <section class="u-group" id="dataCard"><h3 data-i="dtH">引っこし・データを消す</h3><div class="u-rows">
+     <div class="setmv" id="dtMove" hidden><p class="note" data-i="dtMoveP">記録も友だちも、12文字のコードで新しいスマホにうつせます。</p>
+      <div class="acts"><button type="button" class="btn" id="b-mvOut" data-i="mvOut">コードを作る</button><button type="button" class="btn" id="b-mvIn" data-i="mvIn">コードを入れる</button></div></div>
+     <button type="button" class="u-row" id="b-export"><span class="u-tile" data-tone="sky"><span data-ic="mail"></span></span><span class="u-txt"><b data-i="dtOut">データを書き出す</b><small>サーバーとこのスマホにあるデータを、ファイルにします</small></span><i class="u-go"></i></button>
+     <button type="button" class="u-row setwipe" id="b-wipe"><span class="u-txt"><b data-i="dtWipe">データを消す</b><small>先に、何が消えるかを見せます</small></span><i class="u-go"></i></button></div></section>
+    <details class="card helpers">
+     <summary data-i="testTitle">開発に協力する</summary>
+     <label class="u-row"><span class="u-txt"><b>使い方の数字を送る</b><small>開いた日、集中した分数、使った機能、画面の大きさなどです。ニックネームはつけません。アプリを良くするためだけに使います</small></span><input type="checkbox" role="switch" class="u-sw" id="ana"></label>
+     <label class="f" for="tester" data-i="testerL">参加番号（運営から番号をもらった人だけ）</label><input type="text" id="tester" maxlength="16" autocomplete="off">
+     <p class="pagelinks"></p>
+    </details>
+   </section>
   </div>
-  <div class="card">
-   <h2 data-i="backup">バックアップ</h2>
-   <p class="note" style="margin:0" data-i="backupHelp"></p>
-   <p class="bkday" id="bkDay"></p>
-   <div class="acts"><button type="button" class="btn" id="b-copy" data-i="bkCopy">コピーする</button><button type="button" class="btn" id="b-file" data-i="bkSave">ファイルに保存</button></div>
-   <div class="acts"><button type="button" class="btn" id="b-restore" data-i="bkBack">バックアップから戻す</button><button type="button" class="btn" id="b-undo" data-i="bkUndo" hidden>元に戻す</button></div>
-   <p class="msg" id="bkmsg" aria-live="polite"></p>
-  </div>
-  <div class="card" id="dataCard">
-   <h2 data-i="dtH">引っこし・データを消す</h2>
-   <div id="dtMove" hidden><p class="note" data-i="dtMoveP">記録も友だちも、12文字のコードで新しいスマホにうつせます。</p>
-    <div class="acts"><button type="button" class="btn" id="b-mvOut" data-i="mvOut">コードを作る</button><button type="button" class="btn" id="b-mvIn" data-i="mvIn">コードを入れる</button></div></div>
-   <p class="note" data-i="dtWipeP">サーバーとこのスマホにあるデータを、ファイルに書き出したり、消したりできます。</p>
-   <div class="acts"><button type="button" class="btn" id="b-export" data-i="dtOut">データを書き出す</button><button type="button" class="btn danger" id="b-wipe" data-i="dtWipe">データを消す</button></div>
-  </div>
-  <details class="card helpers">
-   <summary data-i="testTitle">開発に協力する</summary>
-   <div class="row"><label for="ana" data-i="anaL">使い方の数字を送る</label><input type="checkbox" class="sw" id="ana"></div>
-   <p class="note" style="margin:6px 0 0" data-i="anaHelp">開いた日、集中した分数、使った機能、画面の大きさなどです。ニックネームはつけません。アプリを良くするためだけに使います。</p>
-   <p class="pagelinks"></p>
-   <label class="f" for="tester" data-i="testerL">参加番号（運営から番号をもらった人だけ）</label><input type="text" id="tester" maxlength="16" autocomplete="off">
-  </details>
-  <p class="note verline" id="ver"></p>
  </div>
 </section>
 </main>
@@ -13915,6 +14603,8 @@ const AV = () =>
 const AVX = () => AVM.normalize(P.avatar, P.color);
 const CLOTH_DEF = "#3b4a7a";
 const COLORS = ["#c0504d", "#3f7cac", "#5f9e6e", "#d9b46a", "#8a6bb8", "#d98a4e", "#e8e1d4", "#3a9e98"];
+/* what the colours are called for somebody who does not see them */
+const COLOR_NAMES = ["赤", "青", "緑", "からし色", "紫", "だいだい", "生成り", "青緑"];
 const CATS = {
 	sci: ["catSci", "#5aa0ff"],
 	hum: ["catHum", "#ff9a4a"],
@@ -21925,7 +22615,7 @@ const Safe = {
 		$("pvBlkN").textContent = t("blkN", {n: st?.blocked || 0});
 		show("pvLink", open && st && Friends.handle);
 		Move.draw();
-		$("ana").closest(".row").hidden = g === false;
+		$("ana").closest(".u-row").hidden = g === false;
 	},
 	/* the month of birth in the sheet; true when it is answered */
 	askAge() {
@@ -22024,7 +22714,7 @@ const Lock = {
 		const f = this.on && P.lock.free;
 		$("lkSay").textContent =
 			t(this.on ? "lkSayOn" : "lkSayOff") + (f ? t("lkSayFree", {d: this.day(f)}) : "");
-		$("b-lock").textContent = t(this.on ? "lkOff" : "lkOn");
+		$("lkGo").textContent = t(this.on ? "lkOff" : "lkOn");
 	},
 	/* everything that depends on it */
 	all() {
@@ -23252,7 +23942,11 @@ $("drawer").addEventListener("click", e => {
 	const b = e.target.closest("[data-go]");
 	if (b) Bar.open(b.dataset.go);
 });
-$("hdBack").onclick = () => Bar.world();
+/* from a page of the settings back to their list */
+$("hdBack").onclick = () => {
+	if (curView === "prefs" && prefP && !PREF_WIDE.matches) location.hash = "#prefs";
+	else Bar.world();
+};
 /* 1024px and wider: the list of friends is a column of its own beside the 3D view, not a sheet over it */
 {
 	const dock = () => {
@@ -24296,9 +24990,9 @@ function drawDayRow() {
 	const v = Day.now(),
 		r = Day.week(),
 		html = `${dayRing(v)}<span><b>${esc(t("dyT"))}</b><small>${esc(v.done ? t("dyRowDone", {m: v.min}) : t("dyRow", {m: v.min, g: v.goal}))}</small></span>${r.n ? `<em>${esc(t("dyWeekN", {n: weekN(r)}))}</em>` : ""}`;
-	for (const el of document.querySelectorAll("[data-day]")) {
-		/* in 記録 the week stands right above it */
-		el.hidden = S.phase !== "idle" && !el.closest("#v-log");
+	if (curView === "log") drawLogTop();
+	for (const el of document.querySelectorAll(".dayrow[data-day]")) {
+		el.hidden = S.phase !== "idle";
 		if (el.dataset.h !== html) {
 			el.innerHTML = html;
 			el.dataset.h = html;
@@ -24383,7 +25077,8 @@ $("dayMore").onclick = () => setGoal(DAY.goalOf(P) + DAY.GOAL_STEP, true);
 /* カレンダー in その他: the month part of 記録 */
 function openCal() {
 	logM = logD = "";
-	if (curView === "log") renderLog();
+	logGo = "all";
+	if (curView === "log") logTab("all");
 	location.hash = "#log";
 	setTimeout(() => {
 		$("lgMonth").scrollIntoView({block: "start"});
@@ -37817,43 +38512,228 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 	}
 }
 
+/* a date as 年 月 日 on every device: a field of the browser shows mm/dd/yyyy where its language is English. The field itself stays (id, value, min, max, events) and is
+   only out of sight; three lists write into it. A year that has not been chosen follows from the month and the day: the next such day, or the last one where only the past counts (max) */
+Object.assign(I18N.ja, {dbY: "年", dbM: "月", dbD: "日", dbA: "{x}の{u}"});
+function dateBox(el) {
+	const V = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value"),
+		name = document.querySelector(`label[for="${el.id}"]`)?.textContent || t("recDay"),
+		box = document.createElement("span"),
+		pad = n => String(n).padStart(2, "0");
+	box.className = "datebox";
+	box.setAttribute("role", "group");
+	box.setAttribute("aria-label", name);
+	box.innerHTML = ["Y", "M", "D"]
+		.map(k => `<select data-db="${k}" aria-label="${esc(t("dbA", {x: name, u: t("db" + k)}))}"></select>`)
+		.join("");
+	el.after(box);
+	el.classList.add("vh");
+	el.tabIndex = -1;
+	el.setAttribute("aria-hidden", "true");
+	const [Y, M, D] = box.children,
+		put = (s, from, to, v, unit) => {
+			const nums = from > to ? [] : [...Array(to - from + 1)].map((_, i) => from + i);
+			if (v && !nums.includes(v)) nums.push(v);
+			s.innerHTML =
+				`<option value="">${esc(unit)}</option>` +
+				nums
+					.sort((a, b) => a - b)
+					.map(n => `<option value="${n}"${n === v ? " selected" : ""}>${n}${esc(unit)}</option>`)
+					.join("");
+		},
+		draw = (y, m, d) => {
+			const y0 = +dayKey(now()).slice(0, 4);
+			put(Y, el.max ? y0 - 5 : y0, el.max ? y0 : y0 + 5, y, t("dbY"));
+			put(M, 1, 12, m, t("dbM"));
+			put(D, 1, m ? new Date(Date.UTC(y || 2024, m, 0)).getUTCDate() : 31, d, t("dbD"));
+		},
+		read = () => {
+			const v = V.get.call(el);
+			draw(...(v ? v.split("-").map(Number) : [0, 0, 0]));
+		};
+	Object.defineProperty(el, "value", {
+		get: () => V.get.call(el),
+		set: v => {
+			V.set.call(el, v);
+			read();
+		}
+	});
+	/* what a check or the browser writes straight into the field */
+	el.addEventListener("input", e => e.detail !== box && read());
+	el.addEventListener("focus", () => el.focus());
+	el.focus = () => ([Y, M, D].find(s => !s.value) || Y).focus();
+	box.onchange = () => {
+		let y = +Y.value,
+			m = +M.value,
+			d = +D.value;
+		if (m && d) {
+			const today = dayKey(now()),
+				key = n => n + "-" + pad(m) + "-" + pad(d);
+			if (!y) {
+				y = +today.slice(0, 4);
+				if (el.max ? key(y) > today : key(y) < today) y += el.max ? -1 : 1;
+			}
+			d = Math.min(d, new Date(Date.UTC(y, m, 0)).getUTCDate());
+		}
+		V.set.call(el, y && m && d ? y + "-" + pad(m) + "-" + pad(d) : "");
+		draw(y, m, d);
+		for (const k of ["input", "change"]) el.dispatchEvent(new CustomEvent(k, {bubbles: true, detail: box}));
+	};
+	read();
+}
+for (const id of ["recDay", "exDate", "plDate", "scDate"]) dateBox($(id));
 /* ================= records view ================= */
 const catCol = c => (CATS[c] || CATS.other)[1];
 /* the month that is shown ("" = this one), the chosen day in it ("" = all), and whether the whole list is open */
 let logM = "",
 	logD = "",
-	logAll = false;
+	logAll = false,
+	/* the open tab: the week or everything; logGo: the one a button somewhere else has asked for */
+	logT = "week",
+	logGo = "";
 const LOG_ROWS = 8;
 const wdOf = k => t("calWeek").split("|")[new Date(Date.parse(k)).getUTCDay()];
 const dayName = (k, long) => t(long ? "lgDayM" : "lgDayN", {m: +k.slice(5, 7), d: +k.slice(8), w: wdOf(k)});
+Object.assign(I18N.ja, {
+	lgTabs: "見る期間",
+	lgTabWeek: "今週",
+	lgTabAll: "これまで",
+	lgGoal: "目標を変える",
+	lgRingA: "今日の目標 {g}分のうち{m}分",
+	lgLeft: "あと{n}で、今日の目標です。",
+	lgDone: "今日の目標、達成です。",
+	lgDaysK: "勉強した日",
+	lgWkA: "{d}曜 {x}",
+	lgWkHit: "目標達成",
+	lgWkOn: "勉強した",
+	lgWkNow: "今日はこれから",
+	lgWkNone: "記録なし",
+	lgWkNext: "これから",
+	lgSay0: "勉強した日に、スタンプがひとつ増えます。はじめの1つを、いっしょに見つけましょう。",
+	lgSayRest: "今日は{n}がんばりました。もうゆっくり休んでも大丈夫です。",
+	lgSayMet: "今週は{n}日できました。あとは、お休みの日にしても大丈夫です。",
+	lgSayOn: "今日は、もう{n}できました。その時間は、ぜんぶ残ります。",
+	lgSayYest: "きのうは{n}できました。今日も、できるところからどうぞ。",
+	lgSayWeek: "今週は{n}日できました。今日も、できるところからどうぞ。",
+	lgSayAll: "これまでの{n}は、ぜんぶここに残っています。また、できるところからどうぞ。",
+	wkRowS: "名前の入らない1枚の画像です"
+});
+/* the colour of a subject in bars and dots; その他 is almost white and would not show on a pale line */
+const subjCol = c => (c in CATS && c !== "other" ? catCol(c) : "var(--off)");
+/* minutes in large figures with small units: 1時間30分 */
+const bigMin = m => {
+	const h = Math.floor(m / 60),
+		u = k => `<span>${esc(t(k))}</span>`;
+	return (h ? h + u("unitH") : "") + (m % 60 || !h ? (m % 60) + u("unitMin") : "");
+};
+/* what ともる says about the days so far: only what was done, never what is missing */
+function logSay(v, wk, total) {
+	const n = hmFmt;
+	if (!total) return ["wave", t("lgSay0")];
+	if (v.done) return ["wow", t("lgSayRest", {n: n(v.min)})];
+	if (wk.met) return ["happy", t("lgSayMet", {n: wk.n})];
+	if (v.min) return ["happy", t("lgSayOn", {n: n(v.min)})];
+	if (wk.yesterday) return ["wave", t("lgSayYest", {n: n(wk.yesterday)})];
+	if (wk.n) return ["wave", t("lgSayWeek", {n: wk.n})];
+	return ["wave", t("lgSayAll", {n: n(total)})];
+}
+/* the card on top: today in a ring, the week as seven stamps, a word from ともる */
+function drawLogTop() {
+	const today = dayKey(now()),
+		v = Day.now(),
+		wk = Day.week(),
+		T = Day.tally(),
+		min = T.get(today)?.min || 0,
+		mon = DAY.monday(today),
+		wd = t("calWeek").split("|"),
+		put = (id, html) => {
+			if ($(id).dataset.h === html) return;
+			$(id).innerHTML = $(id).dataset.h = html;
+		};
+	put("s-today", bigMin(min));
+	put("lgLeft", phrases(v.done ? t("lgDone") : t("lgLeft", {n: hmFmt(v.left)})));
+	put("lgRing", UI.ring(v.done ? 1 : v.ratio, v.done ? dayStamp() : ic("book")));
+	$("lgRing").setAttribute("aria-label", t("lgRingA", {m: v.min, g: v.goal}));
+	/* a new week starts with a word, not with a counter at 0 */
+	put("s-week", wk.n ? weekN(wk) + esc(t("unitDay")) : esc(t("dyFresh")));
+	put("s-best", esc(bestText(wk)));
+	put(
+		"lgStamps",
+		`<ul class="lgstamps">${[...Array(7)]
+			.map((_, i) => {
+				const k = LOG.addDays(mon, i),
+					m = T.get(k)?.min || 0,
+					now0 = k === today,
+					hit = !!(days[k]?.g || (now0 && v.done)),
+					st = hit ? "hit" : m ? "on" : now0 ? "now" : k < today ? "none" : "next",
+					say = {hit: "lgWkHit", on: "lgWkOn", now: "lgWkNow", none: "lgWkNone", next: "lgWkNext"}[st];
+				return `<li class="${st}${now0 ? " today" : ""}"><small aria-hidden="true">${wd[(i + 1) % 7]}</small><i aria-hidden="true">${hit ? dayStamp() : ""}</i><span class="vh">${esc(t("lgWkA", {d: wd[(i + 1) % 7], x: t(say)}))}</span></li>`;
+			})
+			.join("")}</ul>`
+	);
+	const [mood, words] = logSay(v, wk, sumMin(sessions));
+	put("lgSay", UI.say(words, {mood}));
+}
+/* one of the two tabs */
+function logTab(k) {
+	logT = k;
+	if ($("lgTabs").dataset.on !== k) {
+		const had = $("lgTabs").contains(document.activeElement);
+		$("lgTabs").innerHTML = UI.tabs(
+			[
+				["week", t("lgTabWeek"), "chart"],
+				["all", t("lgTabAll"), "calendar"]
+			],
+			k,
+			t("lgTabs")
+		);
+		$("lgTabs").dataset.on = k;
+		if (had) $("lgTabs").querySelector("[aria-selected=true]").focus({preventScroll: true});
+	}
+	$("lgWeekP").hidden = k !== "week";
+	$("lgAllP").hidden = k !== "all";
+}
+$("lgTabs").onclick = e => {
+	const k = e.target.closest("button")?.dataset.k;
+	if (k) logTab(k);
+};
+$("b-week").innerHTML =
+	UI.tile("mail", "mint") +
+	`<span class="u-txt"><b>${esc(t("wkBtn"))}</b><small>${esc(t("wkRowS"))}</small></span><i class="u-go"></i>`;
 function renderLog() {
 	const today = dayKey(now()),
 		T = Day.tally(),
 		wk = Day.week(),
 		total = sumMin(sessions),
 		u = (v, k) => `${v}<small>${esc(t(k))}</small>`;
-	$("s-today").innerHTML = u(T.get(today)?.min || 0, "unitMin");
-	$("s-yest").textContent = wk.yesterday ? t("lgYest", {n: hmFmt(wk.yesterday)}) : "";
-	/* a new week starts with a word, not with a counter at 0 */
-	$("s-week").innerHTML = wk.n ? u(weekN(wk), "unitDay") : `<small>${esc(t("dyFresh"))}</small>`;
-	$("s-best").textContent = bestText(wk);
+	logTab(logT);
 	drawDayRow();
 	$("s-total").innerHTML =
 		total >= 6000
 			? u(Math.floor(total / 60), "unitH")
 			: total >= 60
-				? u((total / 60).toFixed(1), "unitH")
+				? u((total / 60).toFixed(1).replace(".0", ""), "unitH")
 				: u(total, "unitMin");
-	$("s-days").textContent = wk.total ? t("lgDaysS", {n: wk.total}) : "";
+	$("s-days").innerHTML = u(wk.total, "unitDay");
 	/* this week, Monday to Sunday */
 	const W = LOG.week(T, today, DAY.monday(today)),
-		mx = Math.max(30, ...W.days.map(d => d.min));
+		mx = Math.max(30, ...W.days.map(d => d.min)),
+		wkRows = sessions.filter(s => s.min >= 1 && dayKey(s.start) >= W.days[0].k),
+		/* one day: a piece for each kind of subject, in its colour */
+		dayParts = (k, most) => {
+			const by = {};
+			for (const s of wkRows) if (dayKey(s.start) === k) by[s.cat] = (by[s.cat] || 0) + s.min;
+			const L = Object.keys(CATS).filter(c => by[c]);
+			return L.length
+				? `<span class="stk" style="width:${Math.max(4, (L.reduce((a, c) => a + by[c], 0) / most) * 100).toFixed(1)}%">${L.map(c => `<i class="fl" style="flex-grow:${by[c]};background:${subjCol(c)}"></i>`).join("")}</span>`
+				: "";
+		};
 	$("weekSum").innerHTML =
 		`<b>${esc(hmFmt(W.min))}</b>${W.before ? `<span>${esc(t("lgWeekWas", {d: wdOf(W.to), n: hmFmt(W.before)}))}</span>` : ""}`;
 	$("week").innerHTML = W.days
 		.map(
 			d =>
-				`<div class="bar ${d.today ? "today" : ""}"><span class="d">${esc(wdOf(d.k))}</span><span class="tr"><span class="fl" style="width:${((d.min / mx) * 100).toFixed(1)}%"></span></span><span class="n">${d.next ? "" : esc(hmFmt(d.min))}</span></div>`
+				`<div class="bar ${d.today ? "today" : ""}"><span class="d">${esc(wdOf(d.k))}</span><span class="tr">${dayParts(d.k, mx)}</span><span class="n">${d.next || !d.min ? "" : esc(hmFmt(d.min))}</span></div>`
 		)
 		.join("");
 	const rows = Plan.week();
@@ -37882,7 +38762,7 @@ function renderLog() {
 			.join("") || `<li class="note">${esc(t("shelfNone"))}</li>`;
 }
 const subjRow = (name, cat, say, part) =>
-	`<div class="subj"><span class="nm"><i style="background:${catCol(cat)}"></i>${esc(name || "—")}</span><span class="v">${esc(say)}</span>${part == null ? "" : `<span class="tr"><span class="fl" style="width:${(Math.min(1, part) * 100).toFixed(1)}%"></span></span>`}</div>`;
+	`<div class="subj"><span class="nm"><i style="background:${subjCol(cat)}"></i>${esc(name || "—")}</span><span class="v">${esc(say)}</span>${part == null ? "" : `<span class="tr"><span class="fl" style="width:${(Math.min(1, part) * 100).toFixed(1)}%;background:${subjCol(cat)}"></span></span>`}</div>`;
 /* one month: its sum beside the month before, calendar, records, share of the subjects, hours of the day, finished to-dos */
 function renderMonth(T, today) {
 	const m = logM || today.slice(0, 7),
@@ -37899,9 +38779,9 @@ function renderMonth(T, today) {
 		if (hit) got++;
 		const lv = !v ? 0 : v < 30 ? 1 : v < 60 ? 2 : v < 120 ? 3 : 4,
 			tag = v ? "button" : "span",
-			inner = `${d}${hit ? dayStamp() : ""}${v ? `<small>${v >= 60 ? Math.floor(v / 60) + t("unitHShort") : v + t("unitMin")}</small>` : ""}`;
+			inner = `<span>${d}</span>${v ? `<small>${v >= 60 ? Math.floor(v / 60) + t("unitHShort") : v + t("unitMin")}</small>` : ""}`;
 		cells.push(
-			`<${tag} class="d l${lv}${k === today ? " today" : ""}" data-k="${k}"${v ? ` type="button" aria-pressed="${k === logD}" aria-label="${esc([dayName(k, true), hmFmt(v), hit ? t("dyGot") : ""].filter(Boolean).join(" "))}"` : ""}>${inner}</${tag}>`
+			`<${tag} class="d l${lv}${hit ? " hit" : ""}${k === today ? " today" : ""}" data-k="${k}"${v ? ` type="button" aria-pressed="${k === logD}" aria-label="${esc([dayName(k, true), hmFmt(v), hit ? t("dyGot") : ""].filter(Boolean).join(" "))}"` : ""}>${inner}</${tag}>`
 		);
 	}
 	$("calMon").textContent = t("calMon", {y: m.slice(0, 4), m: +m.slice(5)});
@@ -38005,7 +38885,7 @@ function drawHist(rows, m) {
 				.join("・"),
 			what = [s.subjName, s.memo].filter(Boolean).join("・") || "—",
 			when = s.hand ? t("lgHand") : tm.format(s.start);
-		html += `<li><button type="button" data-rec="${esc(s.id)}" aria-label="${esc(t("lgEdit", {x: [when, what, hmFmt(s.min), bits].filter(Boolean).join(" ")}))}"><span class="d">${s.hand ? `<em>${esc(when)}</em>` : esc(when)}</span><span class="x"><i style="background:${catCol(s.cat)}"></i>${esc(what)}</span><span class="m">${esc(hmFmt(s.min))}</span>${bits ? `<span class="w">${esc(bits)}</span>` : ""}</button></li>`;
+		html += `<li><button type="button" data-rec="${esc(s.id)}" aria-label="${esc(t("lgEdit", {x: [when, what, hmFmt(s.min), bits].filter(Boolean).join(" ")}))}"><span class="d">${s.hand ? `<em>${esc(when)}</em>` : esc(when)}</span><span class="x"><i style="background:${subjCol(s.cat)}"></i>${esc(what)}</span><span class="m">${esc(hmFmt(s.min))}</span>${bits ? `<span class="w">${esc(bits)}</span>` : ""}</button></li>`;
 	}
 	$("hist").innerHTML =
 		(html
@@ -38158,6 +39038,7 @@ const RecSheet = {
 		const m = k.slice(0, 7);
 		logM = m === today.slice(0, 7) ? "" : m;
 		if (logD) logD = k;
+		if (k < DAY.monday(today)) logT = "all";
 		msg(row ? "recSaved" : "recAdded");
 		renderLog();
 		changed();
@@ -38294,7 +39175,7 @@ const dayFull = k =>
 const exSpan = e => {
 	const df = new Intl.DateTimeFormat(P.lang, {
 			year: "numeric",
-			month: "numeric",
+			month: "long",
 			day: "numeric",
 			weekday: "short"
 		}),
@@ -38605,7 +39486,9 @@ const ExamDay = {
 	again(e) {
 		this.card = null;
 		$("exDayT").textContent = t("xaT");
-		$("exDayB").innerHTML = this.keep(e);
+		$("exDayB").innerHTML =
+			this.keep(e) +
+			`<div class="acts"><button type="button" class="btn quiet" data-del="${esc(e.id)}">${esc(t("exDelB"))}</button></div>`;
 		$("exDay").showModal();
 	},
 	answer(k) {
@@ -38658,13 +39541,13 @@ let scKind = "",
 const scSay = ({p, f}) => (f ? t("scPtF", {p, f}) : t("scPt", {p}));
 const scTitle = x => x.n || t("own_" + x.k);
 /* one quiet line: each test one step further, the height is the share of the full marks */
-function scLine(at) {
+function scLine(at, col) {
 	const a = at.filter(x => x.pct != null).slice(-8);
 	if (a.length < 2) return "";
 	const xy = a.map((x, i) =>
 		[6 + (i * 108) / (a.length - 1), 30 - (x.pct / 100) * 26].map(n => n.toFixed(1))
 	);
-	return `<svg class="scl" viewBox="0 0 120 34" aria-hidden="true"><path d="M2 32H118"/><polyline points="${xy.map(p => p.join()).join(" ")}"/>${xy.map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r="${i === xy.length - 1 ? 4 : 2.5}"/>`).join("")}</svg>`;
+	return `<svg class="scl" viewBox="0 0 120 34" aria-hidden="true" style="--c:${col}"><path d="M2 32H118"/><polyline points="${xy.map(p => p.join()).join(" ")}"/>${xy.map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r="${i === xy.length - 1 ? 4 : 2.5}"/>`).join("")}</svg>`;
 }
 function renderScores() {
 	const all = PLAN.list(scores),
@@ -38689,14 +39572,14 @@ function renderScores() {
 			? `<p class="scup">${esc(t(exLeft(up) ? "scNext" : "scNow", {x: up.name, n: exLeft(up)}))}</p>`
 			: "") +
 		(kinds.length > 1
-			? `<div class="chips" id="scTabs" role="group" aria-label="${esc(t("scH"))}">${kinds.map(k => `<button type="button" data-sk="${k}" aria-pressed="${k === scKind}">${esc(t("own_" + k))}</button>`).join("")}</div>`
+			? `<div class="u-chips" id="scTabs" role="group" aria-label="${esc(t("scH"))}">${kinds.map(k => `<button type="button" class="u-chip" data-sk="${k}" aria-pressed="${k === scKind}">${esc(t("own_" + k))}</button>`).join("")}</div>`
 			: "") +
-		`<div class="two">` +
+		`<div class="scgrid">` +
 		(L.length
 			? `<ul class="sclines">${L.map(x => {
 					const z = x.at.at(-1),
 						b = x.at.at(-2);
-					return `<li><span class="nm">${esc(x.name)}</span><span class="v">${esc(scSay(z))}${b ? `<small>${esc(t("scWas", {x: scSay(b)}))}</small>` : ""}</span>${scLine(x.at)}${x.at.length > 2 ? `<span class="vh">${esc(x.at.map(y => dayName(y.d, true) + " " + scSay(y)).join("、"))}</span>` : ""}</li>`;
+					return `<li><span class="nm">${esc(x.name)}</span><span class="v">${esc(scSay(z))}${b ? `<small>${esc(t("scWas", {x: scSay(b)}))}</small>` : ""}</span>${scLine(x.at, subjCol(P.subjects.find(s => s.name === x.name)?.cat))}${x.at.length > 2 ? `<span class="vh">${esc(x.at.map(y => dayName(y.d, true) + " " + scSay(y)).join("、"))}</span>` : ""}</li>`;
 				}).join("")}</ul>`
 			: "") +
 		(show.length
@@ -38897,6 +39780,7 @@ $("scoreF").onsubmit = e => {
 };
 $("scDel").onclick = () => ScoreSheet.del();
 $("exScGo").onclick = () => {
+	logGo = "all";
 	location.hash = "#log";
 	setTimeout(() => {
 		$("scC").scrollIntoView({block: "start"});
@@ -38908,6 +39792,64 @@ let hbDay = 1,
 	hbPick = goExam /* the kind the student chose; before that the one that fits the goal */,
 	hbType = "ct";
 $("exN").innerHTML = dayOpts(1);
+Object.assign(I18N.ja, {
+	exNext: "つぎの試験",
+	exAll: "これからの試験",
+	exNew: "試験を足す",
+	exNewT: "試験の日を入れる",
+	exEditT: "試験を直す",
+	exOkNew: "この日に決める",
+	exOkEdit: "この内容にする",
+	exSaved: "試験の日を直しました",
+	exAdded: "試験の日を入れました",
+	exEditA: "「{x}」を直す・消す",
+	exDelB: "この試験を消す",
+	exDelT: "「{x}」を消しますか？",
+	exDelP: "勉強の記録と点数は、そのまま残ります。",
+	exDelGo: "消す",
+	exLeftA: "あと",
+	exLeftU: "日",
+	exRoad: "ここまで{h}、勉強してきました。",
+	exSay0: "試験の日を入れると、あと何日かがここと町に出ます。準備の計画も、いっしょに立てられます。",
+	exM: "{m}月"
+});
+/* a leaf of a calendar: the month over the day. The date stands in words beside it */
+const leaf = k =>
+	`<span class="leaf" aria-hidden="true"><i>${esc(t("exM", {m: +k.slice(5, 7)}))}</i><b>${+k.slice(8)}</b><small>${esc(wdOf(k))}</small></span>`;
+/* the sheet of one exam: new or to correct */
+const ExamSheet = {
+	id: "",
+	open(id) {
+		const e = P.exams.find(x => x.id === id);
+		this.id = e ? id : "";
+		$("examT").textContent = t(e ? "exEditT" : "exNewT");
+		$("b-addEx").textContent = t(e ? "exOkEdit" : "exOkNew");
+		$("exName").value = e?.name || "";
+		$("exDate").value = e?.date || "";
+		$("exN").value = e ? PLAN.daysOf(e) : 1;
+		$("exmsg").textContent = "";
+		$("exDel").hidden = !e;
+		$("examD").showModal();
+	},
+	async drop(id) {
+		const e = P.exams.find(x => x.id === id);
+		if (!e || !(await Ask.yes(t("exDelT", {x: e.name}), t("exDelP"), t("exDelGo")))) return;
+		P.exams = P.exams.filter(x => x.id !== id);
+		saveP();
+		$("examD").close();
+		$("exDay").close();
+		renderExam();
+		renderCountdown();
+	}
+};
+$("examD").onclick = e => {
+	if (e.target === $("examD") || e.target.closest(".close")) $("examD").close();
+};
+$("exDel").onclick = () => ExamSheet.drop(ExamSheet.id);
+$("exDayB").addEventListener("click", e => {
+	const id = e.target.closest("[data-del]")?.dataset.del;
+	if (id) ExamSheet.drop(id);
+});
 function renderOwn() {
 	const o = ownOf(hbType),
 		opts = [...new Set([...P.subjects.map(x => x.name), ...o.rows.map(r => r.s)])],
@@ -38964,7 +39906,8 @@ function renderExam() {
 		{teiki: "teiki", shikaku: "shikaku", juken: P.planKind === "high" ? "high" : "ct"}[P.goal] ||
 		"ct";
 	$("hbType").innerHTML = EXAM_KINDS.map(
-		k => `<button type="button" data-t="${k}" aria-pressed="${hbType === k}">${esc(t("own_" + k))}</button>`
+		k =>
+			`<button type="button" class="u-chip" data-t="${k}" aria-pressed="${hbType === k}">${esc(t("own_" + k))}</button>`
 	).join("");
 	{
 		const own = hbType !== "ct";
@@ -38977,20 +39920,27 @@ function renderExam() {
 	const k = dayKey(now()),
 		up = PLAN.coming(P.exams, k),
 		over = PLAN.past(P.exams, k),
-		del = e =>
-			`<button type="button" data-del="${esc(e.id)}" aria-label="${esc(t("exDelA", {x: e.name}))}">${esc(t("del"))}</button>`;
-	$("exams").innerHTML =
-		up
-			.map(
-				e =>
-					`<li><span class="nm"><b>${esc(e.name)}</b><small>${esc(exSpan(e))}</small></span><em>${esc(exLeft(e) ? t("nvDays", {n: exLeft(e)}) : t("exNow"))}</em>${del(e)}</li>`
-			)
-			.join("") || `<li class="empty">${esc(t("cdNone"))}</li>`;
+		e0 = up[0],
+		min0 = e0 ? ExamDay.road(e0).min : 0,
+		add =
+			up.length < PLAN.EXAMS
+				? UI.row({ic: "calendar", tone: "sun", title: t("exNew"), at: 'data-ex=""'})
+				: "";
+	$("exams").innerHTML = e0
+		? `<div class="u-hero exhero">${leaf(e0.date)}<div class="u-txt"><small>${esc(t("exNext"))}</small><h2>${esc(e0.name)}</h2>${exLeft(e0) ? `<p class="u-big"><span>${esc(t("exLeftA"))}</span>${exLeft(e0)}<span>${esc(t("exLeftU"))}</span></p>` : `<p class="u-big exnow">${esc(t("exNow"))}</p>`}<p>${esc(exSpan(e0))}</p></div><button type="button" class="u-round" data-ex="${esc(e0.id)}" aria-label="${esc(t("exEditA", {x: e0.name}))}">${ic("pencil")}</button>${min0 >= 30 ? `<p class="exroad">${ic("flame")}<span>${phrases(t("exRoad", {h: hmFmt(min0)}))}</span></p>` : ""}</div><div class="u-rows exlist">${up
+				.slice(1)
+				.map(
+					e =>
+						`<button type="button" class="u-row" data-ex="${esc(e.id)}" aria-label="${esc([e.name, exSpan(e), exLeft(e) ? t("nvDays", {n: exLeft(e)}) : t("exNow"), t("exEditA", {x: e.name})].join(" "))}">${leaf(e.date)}<span class="u-txt"><b>${esc(e.name)}</b><small>${esc(exSpan(e))}</small></span><span class="u-val">${esc(exLeft(e) ? t("nvDays", {n: exLeft(e)}) : t("exNow"))}</span></button>`
+				)
+				.join("")}${add}</div>`
+		: `<div class="card exnone">${UI.say(t("exSay0"), {mood: "wave"})}<button type="button" class="btn main" data-ex="">${esc(t("exNewT"))}</button></div>`;
+	$("b-honban").classList.toggle("main", !!e0);
 	$("exPast").hidden = !over.length;
 	$("examsOver").innerHTML = over
 		.map(
 			e =>
-				`<li><button type="button" class="nm" data-keep="${esc(e.id)}" aria-label="${esc(t("exSee", {x: e.name}))}"><b>${esc(e.name)}</b><small>${esc(exSpan(e))}</small></button><em>${esc(hmFmt(ExamDay.road(e).min))}</em>${del(e)}</li>`
+				`<button type="button" class="u-row" data-keep="${esc(e.id)}" aria-label="${esc(t("exSee", {x: e.name}))}">${UI.tile("medal", "mint")}<span class="u-txt"><b>${esc(e.name)}</b><small>${esc(exSpan(e))}</small></span><span class="u-val">${esc(hmFmt(ExamDay.road(e).min))}</span><i class="u-go"></i></button>`
 		)
 		.join("");
 	/* the plan: today's subjects and the bars of the week */
@@ -39003,21 +39953,20 @@ function renderExam() {
 	$("exPlan").innerHTML = planBars(week);
 	planWords();
 	const z = PLAN.list(scores)[0];
-	$("exScore").textContent = z
-		? t("scLast", {
-				x:
-					scTitle(z) +
-					" " +
-					Object.entries(z.r)
-						.map(([s, [p, f]]) => s + " " + scSay({p, f}))
-						.join("・")
-			})
-		: t("scNone");
+	/* the newest test: how much of each subject was right, as bars */
+	$("exScore").innerHTML = z
+		? `<p class="scup">${esc(t("scLast", {x: scTitle(z)}))}</p>` +
+			Object.entries(z.r)
+				.map(([s, [p, f]]) =>
+					subjRow(s, P.subjects.find(x => x.name === s)?.cat || "other", scSay({p, f}), f ? p / f : null)
+				)
+				.join("")
+		: `<p class="note">${esc(t("scNone"))}</p>`;
 	$("exScGo").hidden = !z;
 	$("hbDay").innerHTML = [1, 2]
 		.map(
 			d =>
-				`<button type="button" data-d="${d}" aria-pressed="${hbDay === d}">${esc(t("day", {n: d}))}</button>`
+				`<button type="button" role="tab" data-d="${d}" aria-selected="${hbDay === d}">${esc(t("day", {n: d}))}</button>`
 		)
 		.join("");
 	$("hbTwoL").textContent = t(hbDay === 1 ? "two1" : "two2");
@@ -39056,36 +40005,40 @@ $("b-honban").onclick = () => {
 	if (hbType !== "ct") return startOwn(hbType);
 	startExam(hbDay, $("hbTwo").checked, $("hbShort").checked);
 };
-$("b-addEx").onclick = () => {
+$("examF").onsubmit = ev => {
+	ev.preventDefault();
 	if (careStop($("exName"))) return;
-	const name = $("exName").value.trim().slice(0, 24),
+	const was = P.exams.find(x => x.id === ExamSheet.id),
+		name = $("exName").value.trim().slice(0, 24),
 		date = $("exDate").value,
 		n = +$("exN").value,
 		k = dayKey(now()),
-		no = say => ($("exmsg").textContent = say);
-	if (!name || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return no(t("exBad"));
-	if (PLAN.stateOf({name, date, n}, k) === "over") return no(t("edPast"));
-	if (PLAN.coming(P.exams, k).length >= PLAN.EXAMS) return no(t("exMax"));
-	P.exams.push({id: uid(), name, date, n});
+		no = (say, el) => {
+			$("exmsg").textContent = say;
+			el?.focus();
+		};
+	if (!name || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return no(t("exBad"), name ? $("exDate") : $("exName"));
+	if (PLAN.stateOf({name, date, n}, k) === "over") return no(t("edPast"), $("exDate"));
+	if (!was && PLAN.coming(P.exams, k).length >= PLAN.EXAMS) return no(t("exMax"));
+	if (was) Object.assign(was, {name, date, n});
+	else P.exams.push({id: uid(), name, date, n});
 	saveP();
-	$("exName").value = $("exDate").value = $("exmsg").textContent = "";
-	$("exN").value = "1";
+	$("examD").close();
+	msg(was ? "exSaved" : "exAdded");
 	renderExam();
 	renderCountdown();
 };
 $("exName").onchange = () => {
 	if ($("exN").value === "1") $("exN").value = PLAN.daysOf({name: $("exName").value});
 };
-for (const id of ["exams", "examsOver"])
-	$(id).onclick = e => {
-		const b = e.target.closest("button");
-		if (b?.dataset.keep) return ExamDay.again(P.exams.find(x => x.id === b.dataset.keep));
-		if (!b?.dataset.del) return;
-		P.exams = P.exams.filter(x => x.id !== b.dataset.del);
-		saveP();
-		renderExam();
-		renderCountdown();
-	};
+$("exams").onclick = e => {
+	const b = e.target.closest("[data-ex]");
+	if (b) ExamSheet.open(b.dataset.ex);
+};
+$("examsOver").onclick = e => {
+	const b = e.target.closest("[data-keep]");
+	if (b) ExamDay.again(P.exams.find(x => x.id === b.dataset.keep));
+};
 /* ================= settings ================= */
 function renderPrefs() {
 	$("lang").value = P.lang;
@@ -39102,30 +40055,32 @@ function renderPrefs() {
 	$("react").checked = P.react;
 	$("dim").checked = P.dim;
 	$("dark").checked = !!P.dark;
-	$("darkRow").hidden = $("darkN").hidden = !P.dim;
+	$("darkRow").hidden = !P.dim;
 	$("awake").checked = P.awake !== false;
 	$("awakeBox").hidden = !Awake.can;
 	$("endSnd").checked = P.endSnd !== false;
 	for (const el of document.querySelectorAll("[data-ntf]")) el.checked = !!P[el.id] && Ntf.ok();
 	$("ntfQuiet").checked = P.ntfQuiet !== false;
 	/* a database without the shared start has nothing to say about it */
-	$("shNtf").parentElement.hidden = !Presence.timed && !P.shNtf;
+	$("shNtf").closest(".u-row").hidden = !Presence.timed && !P.shNtf;
 	$("colors").innerHTML = COLORS.map(
 		(c, i) =>
-			`<button type="button" data-c="${c}" style="background:${c}" aria-label="${esc(t("ccCol", {n: i + 1}))}" aria-pressed="${P.color === c}"></button>`
+			`<button type="button" data-c="${c}" style="background:${c}" aria-label="${esc(COLOR_NAMES[i])}" aria-pressed="${P.color === c}"></button>`
 	).join("");
-	$("sjCat").innerHTML = Object.entries(CATS)
-		.map(([k, [n]]) => `<option value="${k}">${esc(t(n))}</option>`)
-		.join("");
-	$("subjList").innerHTML = P.subjects
-		.map(
-			s =>
-				`<li><i style="width:10px;height:10px;border-radius:50%;flex:none;background:${catCol(s.cat)}"></i><span class="nm">${esc(s.name)} <span style="color:var(--soft);font-size:var(--fs-2)">${esc(t(CATS[s.cat]?.[0] || "catOther"))}</span></span><button type="button" data-rm="${esc(s.id)}">${esc(t("del"))}</button></li>`
-		)
-		.join("");
+	$("subjList").innerHTML =
+		P.subjects
+			.map(
+				s =>
+					`<button type="button" class="u-row" data-sj="${esc(s.id)}"><i class="sjdot" style="background:${subjCol(s.cat)}"></i><span class="u-txt"><b class="nm">${esc(s.name)}</b></span><span class="u-val">${s.goal > 0 ? esc(t("sjWeek", {n: hmFmt(s.goal)})) : ""}</span><i class="u-go"></i></button>`
+			)
+			.join("") +
+		`<button type="button" class="u-row setadd" data-sj=""><i class="sjdot">＋</i><span class="u-txt"><b>${esc(t("sjNew"))}</b></span></button>`;
 	$("tpls").innerHTML = Object.keys(TPL)
-		.map(k => `<button type="button" data-tpl="${k}">${esc(t(k))}</button>`)
+		.map(k => `<button type="button" class="u-chip" data-tpl="${k}">${esc(t(k))}</button>`)
 		.join("");
+	$("setMe").innerHTML =
+		`<span class="u-face"${/^#[\da-f]{3,8}$/i.test(P.color) ? ` style="--c:${P.color}"` : ""}>${ic("person")}</span><span class="u-txt"><b>${esc(P.nick || t("defName"))}</b><small>${esc(P.dream || t("setMeS"))}</small></span><i class="u-go"></i>`;
+	$("letBox").hidden = !window.openLetters;
 	planWords();
 	Backup.card();
 }
@@ -39140,20 +40095,132 @@ const subjChanged = () => {
 	renderPrefs();
 	renderSubjSelect();
 };
-$("subjList").addEventListener("click", e => {
-	const b = e.target.closest("button[data-rm]");
-	if (!b || P.subjects.length <= 1) return;
-	P.subjects = P.subjects.filter(s => s.id !== b.dataset.rm);
-	subjChanged();
+Object.assign(I18N.ja, {
+	sjNew: "科目を足す",
+	sjWeek: "週{n}",
+	sjEditT: "{x}",
+	sjOkNew: "この科目を足す",
+	sjOkEdit: "この内容にする",
+	sjDel: "この科目を消す",
+	sjDelT: "「{x}」を消しますか？",
+	sjDelP: "これまでの記録は、そのまま残ります。",
+	sjDelGo: "消す",
+	sjNeed: "科目の名前を入れてください。",
+	sjDup: "その科目は、もうあります。",
+	sjGoal0: "決めない",
+	setMeS: "名前・夢・キャラクター",
+	setUp: "設定の一覧に戻る",
+	setTMe: "プロフィール",
+	setTStudy: "勉強",
+	setTSound: "音とお知らせ",
+	setTScreen: "画面と電池",
+	setTData: "データとプライバシー"
 });
-$("b-addSj").onclick = () => {
-	if (careStop($("sjName"))) return;
-	const n = $("sjName").value.trim().slice(0, 16);
-	if (!n || P.subjects.some(s => s.name === n)) return;
-	P.subjects.push({id: uid(), name: n, cat: $("sjCat").value, goal: 0});
-	$("sjName").value = "";
-	subjChanged();
+/* the sheet of one subject: its colour, its hours in a week, delete */
+const SubjSheet = {
+	id: "",
+	cat: "other",
+	goal: 0,
+	open(id) {
+		const s = P.subjects.find(x => x.id === id);
+		this.id = s ? id : "";
+		this.cat = s?.cat || "other";
+		this.goal = +s?.goal || 0;
+		$("subjT").textContent = s ? s.name : t("sjNew");
+		$("sjNameB").hidden = !!s;
+		$("sjName").value = "";
+		$("sjErr").textContent = "";
+		$("b-addSj").textContent = t(s ? "sjOkEdit" : "sjOkNew");
+		$("sjDel").hidden = !s || P.subjects.length < 2;
+		this.draw();
+		$("subjD").showModal();
+	},
+	draw() {
+		const at = document.activeElement?.dataset.cat;
+		$("sjCat").innerHTML = Object.keys(CATS)
+			.map(
+				k =>
+					`<button type="button" data-cat="${k}" aria-pressed="${k === this.cat}"><i class="sjdot" style="background:${subjCol(k)}"></i>${esc(t(CATS[k][0]))}</button>`
+			)
+			.join("");
+		if (at) $("sjCat").querySelector(`[data-cat="${at}"]`).focus();
+		$("sjGoal").textContent = this.goal ? hmFmt(this.goal) : t("sjGoal0");
+		$("sjLess").disabled = !this.goal;
+		$("sjMoreT").disabled = this.goal >= 2400;
+	},
+	step(n) {
+		this.goal = Math.min(2400, Math.max(0, (Math.round(this.goal / 30) + n) * 30));
+		this.draw();
+	},
+	save() {
+		const s = P.subjects.find(x => x.id === this.id),
+			no = k => {
+				$("sjErr").textContent = t(k);
+				$("sjName").focus();
+			};
+		if (s) Object.assign(s, {cat: this.cat, goal: this.goal});
+		else {
+			if (careStop($("sjName"))) return;
+			const name = $("sjName").value.trim().slice(0, 16);
+			if (!name) return no("sjNeed");
+			if (P.subjects.some(x => x.name === name)) return no("sjDup");
+			P.subjects.push({id: uid(), name, cat: this.cat, goal: this.goal});
+		}
+		$("subjD").close();
+		subjChanged();
+	},
+	async drop() {
+		const s = P.subjects.find(x => x.id === this.id);
+		if (!s || P.subjects.length < 2) return;
+		if (!(await Ask.yes(t("sjDelT", {x: s.name}), t("sjDelP"), t("sjDelGo")))) return;
+		P.subjects = P.subjects.filter(x => x.id !== s.id);
+		$("subjD").close();
+		subjChanged();
+	}
 };
+$("subjList").onclick = e => {
+	const b = e.target.closest("[data-sj]");
+	if (b) SubjSheet.open(b.dataset.sj);
+};
+$("sjCat").onclick = e => {
+	const k = e.target.closest("[data-cat]")?.dataset.cat;
+	if (!k) return;
+	SubjSheet.cat = k;
+	SubjSheet.draw();
+};
+$("sjLess").onclick = () => SubjSheet.step(-1);
+$("sjMoreT").onclick = () => SubjSheet.step(1);
+$("sjDel").onclick = () => SubjSheet.drop();
+$("subjF").onsubmit = e => {
+	e.preventDefault();
+	SubjSheet.save();
+};
+$("subjD").onclick = e => {
+	if (e.target === $("subjD") || e.target.closest(".close")) $("subjD").close();
+};
+$("letRow").onclick = () => window.openLetters?.();
+/* the pages of the settings: #prefs is the list, #prefs/study and so on one of its pages. On a wide screen both stand beside each other and the first page is open */
+const PREF = ["me", "study", "sound", "screen", "data"],
+	PREF_WIDE = matchMedia("(min-width:900px)");
+const PREF_NAME = {
+	me: "setTMe",
+	study: "setTStudy",
+	sound: "setTSound",
+	screen: "setTScreen",
+	data: "setTData"
+};
+let prefP = "";
+function drawPref() {
+	const p = prefP || (PREF_WIDE.matches ? "me" : "");
+	$("setM").hidden = !!prefP && !PREF_WIDE.matches;
+	$("setP").hidden = !p;
+	for (const k of PREF) $("set-" + k).hidden = k !== p;
+	for (const a of $("setM").querySelectorAll("a[href]"))
+		a.toggleAttribute("aria-current", a.getAttribute("href") === "#prefs/" + p && PREF_WIDE.matches);
+	if (curView === "prefs")
+		$("hdT").textContent = t(prefP && !PREF_WIDE.matches ? PREF_NAME[prefP] : "navPrefs");
+}
+PREF_WIDE.addEventListener("change", () => curView === "prefs" && drawPref());
 /* adds the subjects of a template that are not there yet; gives back how many */
 function addTpl(k) {
 	let n = 0;
@@ -39820,7 +40887,7 @@ $("tester").onchange = e => {
 };
 $("dim").onchange = e => {
 	P.dim = e.target.checked;
-	$("darkRow").hidden = $("darkN").hidden = !P.dim;
+	$("darkRow").hidden = !P.dim;
 	saveP();
 	wake();
 };
@@ -40616,7 +41683,7 @@ const Road = {
 			rows.push({
 				cls: read ? "story-row" : "",
 				html: read
-					? `<button type="button" class="row" data-ch="${read.id}">${this.stone(x)}${text}<span class="read">${esc(t("wyRead"))}</span></button>`
+					? `<button type="button" class="row" data-ch="${read.id}">${this.stone(x)}${text.replace(/<\/span>$/, `<span class="read">${esc(t("wyRead"))}</span></span>`)}</button>`
 					: `<div class="row">${this.stone(x)}${text}</div>`
 			});
 		}
@@ -40626,7 +41693,7 @@ const Road = {
 				const a = pos(i),
 					b = pos(i + 1),
 					last = i === rows.length - 1;
-				return `<li class="${r.cls}" style="--i:${a}"${r.quiet ? ' aria-hidden="true"' : ""}>${last ? "" : `<svg class="seg" viewBox="0 0 2 100" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M${a} 0C${a} 45 ${b} 55 ${b} 100"/></svg>`}${r.html}</li>`;
+				return `<li class="${r.cls}" style="--i:${a}"${r.quiet ? ' aria-hidden="true"' : ""}>${last ? "" : `<svg class="seg" viewBox="0 0 2 100" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M${a} 0C${a} 45 ${b} 55 ${b} 100"/><path class="in" vector-effect="non-scaling-stroke" d="M${a} 0C${a} 45 ${b} 55 ${b} 100"/></svg>`}${r.html}</li>`;
 			})
 			.join("");
 		$("roadMore").hidden = shown.length === done.length;
@@ -41821,7 +42888,8 @@ const Hello = {
 let curView = "room";
 const VIEWS = ["room", "log", "exam", "story", "prefs"];
 function show() {
-	const v = (location.hash || "#room").slice(1);
+	const was0 = curView,
+		[v, sub = ""] = (location.hash || "#room").slice(1).split("/");
 	curView = VIEWS.includes(v) ? v : "room";
 	document.body.classList.toggle("inroom", curView === "room");
 	for (const k of VIEWS) $("v-" + k).hidden = k !== curView;
@@ -41838,17 +42906,31 @@ function show() {
 	Bar.draw();
 	if (S.phase !== "idle") renderTimer();
 	Float.later();
-	if (curView === "log") renderLog();
-	if (curView === "prefs") renderPrefs();
+	/* 記録 opens at the week, unless a button has asked for the other tab */
+	if (curView === "log") {
+		if (logGo || was0 !== "log") logT = logGo || "week";
+		logGo = "";
+		renderLog();
+	}
+	prefP = curView === "prefs" && PREF.includes(sub) ? sub : "";
+	if (curView === "prefs") {
+		renderPrefs();
+		drawPref();
+		if (prefP && !PREF_WIDE.matches) $("hdBack").setAttribute("aria-label", t("setUp"));
+	}
 	if (curView === "exam") renderExam();
 	if (curView === "story") renderStory();
 	if (curView === "room") renderCountdown();
 	if (curView === "room") Hello.later();
 }
 addEventListener("hashchange", () => {
-	const was = curView;
+	const was = curView,
+		wasP = prefP;
 	show();
-	if (curView !== was) scrollTo(0, 0);
+	if (curView !== was || prefP !== wasP) scrollTo(0, 0);
+	/* back on the list: the keyboard goes on at the row it came from */
+	if (curView === "prefs" && wasP && !prefP)
+		[...$("setM").querySelectorAll("a")].find(a => a.hash.endsWith("/" + wasP))?.focus();
 });
 /* ---------- phone Back button / edge swipe: closes the top sheet or dialog instead of leaving it open or leaving the app ----------
    While something is open there is one extra history entry (same address, state {ffOv:1}); Back on it closes the top thing.

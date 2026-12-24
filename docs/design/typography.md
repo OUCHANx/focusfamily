@@ -52,7 +52,7 @@ Sizes in rem (16 px = 1 rem). "Evening" is `:root[data-night]`.
 ## Letters a student can choose
 文字のきせかえ (sheet `#letters`, `js/letters.js`) has two tabs, 文字 and 時計の数字. Everything is free and can be changed at any time. Who chooses nothing sees FF Maru, and the letters of places and moments as designed below.
 
-**Looks.** まるもじ (FF Maru) and eleven others:
+**Looks.** まるもじ (FF Maru) and thirteen others:
 
 | On the screen (key) | Sentences | Titles, buttons | For |
 |---|---|---|---|
@@ -61,6 +61,8 @@ Sizes in rem (16 px = 1 rem). "Evening" is `:root[data-night]`.
 | みらい (`mirai`) | Zen Kaku Gothic New | WDXL Lubrifont JP N | narrow and angular |
 | ゆめみるまる (`yume`) | Kiwi Maru | the same, stronger | dreamy, soft |
 | まるまる文字 (`maruji`) | Kiwi Maru | Hachi Maru Pop | round handwriting of the eighties |
+| もこもこ (`moko`) | kana of Hachi Maru Pop, the rest Kiwi Maru | kana of Cherry Bomb One, the rest Mochiy Pop One | the cute one: plump titles, round kana, calm kanji. Costs two files of kana (42 kB), everything else belongs to ゆめみるまる and ぽっぷ |
+| ほそペン (`hoso`) | Yomogi, kana closer together | the same, stronger | thin upright handwriting as on Korean memo sheets |
 | さらさらペン (`pen`) | Zen Kurenaido | the same, stronger | the notebook of a friend |
 | 教科書 (`note`) | Klee One | the same, stronger | school book, pencil |
 | わくわく (`waku`) | RocknRoll One | the same, stronger | games, stickers |
@@ -72,7 +74,7 @@ Rule for a look: sentences must be readable for an hour. Letters with much chara
 
 **What is made equal in every file** (`tools/letters.py`), so that no screen breaks: kanji and kana as large as in FF Maru, a full-width sign exactly 1 em wide, the middle of the line 880/120, all figures equally wide, the colon in the middle of the figures, thin pens a little stronger. A sign a look does not have comes from FF Maru.
 
-**Clock faces.** 28 of them, `0-9 :` only, 1 to 4 kB each, plus hearts, stars or flowers in the place of the colon and five colours: pale ones on the dark plate (`--fv-sakura` …), the dark text colours of the app on a card. The figures of `#clock`, `#fvClock` and `#sleepClock` come from `--fig`; the small timer window gets them from `Letters.css()`.
+**Clock faces.** 19 of them and まるもじ, `0-9 :` only, 1 to 4 kB each, plus hearts, stars, flowers or one round dot in the place of the colon and five colours: pale ones on the dark plate (`--fv-sakura` …), the dark text colours of the app on a card. The figures of `#clock`, `#fvClock` and `#sleepClock` come from `--fig`; the small timer window gets them from `Letters.css()`.
 
 **Places and moments.** Never set a font for them; mark the words:
 
@@ -85,6 +87,10 @@ Rule for a look: sentences must be readable for an hour. Letters with much chara
 | `data-voice="board"` | Chalk JP | blackboard, menu of a café |
 
 These files hold only the signs they need. After new words in the story, the quests, a place name or on a board: `python3 tools/letters.py small`, then `check` (words that stand nowhere else: `tools/fonts/joy.txt`, `note.txt`, `board.txt`). On a canvas use `wordTex` (inside the 3D part) or `Letters.paint`: it draws at once with FF Maru and again when the letters have come.
+
+**Names.** 151 kanji of family and first names (髙 﨑 𠮷 颯 凜 瑛 …, `NAMES` in `tools/letters.py`) are in every look too, in two small files that are fetched only when such a name is on the screen: a name never stands in two kinds of letters.
+
+**Taken out** on 24 December because another set looked nearly the same: まんまる, ぷくぷく, まる月, まるペン, えんぴつ, 文学館, 白ばら, 道しるべ. `Letters.gone` in `index.html` shows the nearest one to those who had chosen them.
 
 **Loading.** The first view asks for nothing new. `Letters` in the first script puts a chosen look on before anything is drawn (`assets/fonts/look/<key>.css`, `--font`); `assets/fonts/letters.css` with places, moments and clocks comes after the first picture, and a file only when its words are on the screen. Chosen files are handed to `worker.js`, so they are there without a connection; letters that cannot come are refused and the old ones stay.
 

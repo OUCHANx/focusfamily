@@ -9,7 +9,9 @@
      line      kanji stand in the same middle, 880 above and 120 below, as in FF Maru
      strokes   thin pens get a little more ink on each side (fat, in 1/1000 em)
      figures   all ten equally wide, the colon in the middle of the figures
-   Files of one look and weight, cut like FF Maru (tools/fonts/*.txt): a = first screens, b = the other words of the app, c01 ... = the next 1,500 kanji, s = the few signs of its sample in the sheet.
+     kana      of ほそペン stand closer together, as in a quick note (snug); もこもこ takes only its kana from a font of its own, everything else from two other looks
+   Files of one look and weight, cut like FF Maru (tools/fonts/*.txt): a = first screens, b = the other words of the app, c01 ... = the next 1,500 kanji, n1, n2 = kanji of names (NAMES),
+   k = kana that stand before those of another look, try = the few signs of its sample in the sheet.
    A sign that a look does not have comes from FF Maru."""
 import io, os, re, statistics, sys
 import fonts as F
@@ -30,6 +32,8 @@ PACKS = {
     E + "shippori-mincho-0.4.1": ("d00afd81ec367b5fd4d1a42d5695752c91faa1f7a5f14f3b0447814ff7af4316", "Shippori Mincho", "FONTDASU"),
     E + "zen-kaku-gothic-new-0.4.2": ("c854f854ad8dce5dea189818ebca47b443ed3c9a49419431ede9a194a7d98693", "Zen Kaku Gothic New", "Yoshimichi Ohira"),
     E + "wdxl-lubrifont-jp-n-0.4.2": ("3b1f0d9debb9fb9245d85ff6bdf930c129e33de85731459f6b46d91c0c0c517e", "WDXL Lubrifont JP N", "NightFurySL2001 / Kinutafontfactory"),
+    E + "yomogi-0.4.2": ("080c21936b0812c1d04a7b13980ad65b879bce144773358c309c3bee0bc048a4", "Yomogi", "satsuyako"),
+    E + "cherry-bomb-one-0.4.2": ("dd36bcf63a5e318c1638c7270859c07b8c17f293323e6e965e196937755ceaa3", "Cherry Bomb One", "さつやこ (Satsuyako)"),
     E + "kaisei-decol-0.4.2": ("2eeeb2ae332a2de692f49d5940bf8b56e872546bce989599eca076c035809fb6", "Kaisei Decol", "Font-Kai"),
     E + "zen-antique-soft-0.4.2": ("7047f866b76a5da8dd3720aebf4b408802f357018174b5f1b9174a99e4868621", "Zen Antique Soft", "Yoshimichi Ohira"),
     E + "kaisei-tokumin-0.4.2": ("46c2600be0037db2496791f00285fa22019ab981d5fe4b7400fe773f855319f9", "Kaisei Tokumin", "Font-Kai"),
@@ -41,41 +45,35 @@ PACKS = {
     M + "chalk-jp-1.200.0": ("2704f6f0db4df13144c96894ed0bb6c3a5509689ddb299e575159a9934c9fdab", "Chalk JP", "Chalk project on Klee (Fontworks)"),
     M + "mrt-marukoias-beta-2.10.0": ("6abd478a919fce551d89bb78ebb85478c474f3ae741ef5117485ae80267df4cf", "MRT Marukoias", "あまずさ鴒 (RAPTORTYPE)"),
     S + "sniglet-5.3.1": ("a3b9b8265ff8e308d8f033a35f2a1016c78639ddd578e068efa1fee0d56acaf2", "Sniglet", "Haley Fiege, Brenda Gallo, Pablo Impallari"),
-    S + "dm-serif-display-5.3.1": ("70f310c57d63a85780863d10de7178474bf73089ecc9c112fec795edace50ae2", "DM Serif Display", "Colophon Foundry"),
     S + "bebas-neue-5.3.1": ("abfcf46d161d95a1addd6c43a0b41dba7b4d60c0a5b3cb20dd7c0c1fd69d8550", "Bebas Neue", "Ryoichi Tsunekawa (Dharma Type)"),
     S + "tilt-neon-5.3.1": ("7f1d36fb93a3778c9bc4b1296ba6de3e177b5f11c379d7595f252347cf355089", "Tilt Neon", "Andy Clymer"),
-    S + "baloo-2-5.3.1": ("d5d0aa4add31c8fb4c2eddee2f4a5a771ab1451a3de4a014d84ba2ee7e518a4b", "Baloo 2", "Ek Type"),
-    S + "cherry-bomb-one-5.3.1": ("205252aedff7a3fd5655685ea1edcd6062195dad78c164885943f6792bce8fcd", "Cherry Bomb One", "さつやこ (Satsuyako)"),
-    S + "playpen-sans-5.3.1": ("cdaa2113f522fe67316a68c757a749ad3ebdfb2f262fdc7e41fe5be6f3a5416b", "Playpen Sans", "TypeTogether"),
     S + "fraunces-5.3.2": ("93b6602af519ef71ea1e94cffcaff1ee440eb95c13ab5982f0aa761b780f3f3a", "Fraunces", "Undercase Type"),
-    S + "barlow-condensed-5.3.1": ("dadafaf74d68488fe8ff67b914ccab9db3813817edc97c243972acb7ea725b1f", "Barlow Condensed", "Jeremy Tribby"),
     S + "patrick-hand-5.3.1": ("38e86bec2ce0a2009fccd45765cbf37cf5bd0d39201a1ebf489ba28187849416", "Patrick Hand", "Patrick Wagesreiter"),
     S + "righteous-5.3.1": ("d41d7a4d242934dbe4f77b7a8d08e51e50e55de443fe76ac689251ed981fb69b", "Righteous", "Astigmatic"),
     S + "dseg7-classic-5.3.1": ("24f4f26c9936021bc8abd661371eee1cc097ecf71a4cfafa8fdbaeb33fe9a71e", "DSEG7 Classic", "keshikan"),
     S + "bagel-fat-one-5.3.1": ("8a5374ea934ad55455ab9db9fdc29014b1cd9d4e60bbc9e99a90030e10a8be60", "Bagel Fat One", "Kyungwon Kim, JAMO"),
-    S + "fredoka-5.3.1": ("d5b5ccdac3cb0fcce8a40fce1bdf913a0671549c08c9336b537d51948c6b6c25", "Fredoka", "Milena Brandao, Hafontia"),
     S + "caveat-5.3.1": ("e45d9c06d37a6c24f640e11e4986adb536160b4598ad5e452baa4e6b914583ec", "Caveat", "Impallari Type"),
     S + "jersey-10-5.3.1": ("5d4bd0e2fd81139df3025dba1ca8b607aada5720a2e54a3e847309167f16e528", "Jersey 10", "Sarah Cadigan-Fried"),
-    S + "itim-5.3.1": ("61a18c41434d2cf781635a447fecb8303f382d75403448172a20ff614f8e847e", "Itim", "Cadson Demak"),
     S + "cormorant-infant-5.3.1": ("bc6e80ae1b587d4d60e53b7e8f89a893a8cfe9c0d39ed8fde7bf2d2795a14a01", "Cormorant Infant", "Christian Thalmann (Catharsis Fonts)"),
-    S + "comfortaa-5.3.1": ("2e5461f9e80bcd939bd413606fad44216e1d5f69c250721369e2ea2b16f913ef", "Comfortaa", "Johan Aakerlund"),
     S + "limelight-5.3.1": ("3cca932eb9663f726773bce8681d4d4d09b9fa12993146d146d287d57730cf01", "Limelight", "Nicole Fally, Eben Sorkin"),
     S + "bitcount-single-5.3.1": ("6b52d01ad7263affbf40401f3026b39b587c31d1a1aa988d5262ddaa9943d9a9", "Bitcount Single", "Petr van Blokland"),
     S + "caprasimo-5.3.1": ("9f50b9ad3ce7f46ca37115de120b5efe6e2abec0813a0b8bab58996f36d89412", "Caprasimo", "Phaedra Charles, Flavia Zimbardi"),
     S + "quicksand-5.3.1": ("75e06ea1b4d6625940d22805a55c71900b9105e90bb4db0dd1bced5057f5bd0b", "Quicksand", "Andrew Paglinawan"),
     S + "press-start-2p-5.3.1": ("49dbebda68050b2afb3042d99cd27ece46f7b127d3ce03df9fd9f4bf050ca471", "Press Start 2P", "CodeMan38"),
     S + "jua-5.3.1": ("30bb82005c0e660a263772f44475b0fd649ab3cb4a39762e32179b3848135494", "Jua", "Woowahan Brothers"),
-    S + "libre-caslon-display-5.3.1": ("2566eb5e08bdd1f96c0c96494f4c0bc43d466cefa10ab3159d459f9ab8ec07e0", "Libre Caslon Display", "Pablo Impallari, Rodrigo Fuenzalida"),
     S + "share-tech-mono-5.3.1": ("dea6345ba6df0041378eceb2174cebed66e6f3140afb8bd9f7a39a5a1d3fb3a8", "Share Tech Mono", "Carrois Apostrophe"),
     S + "mali-5.3.1": ("4adfdd8f3bb42aaf264bec2826a4fc4a1baef6cf0858d4f2031f49f538c8d80a", "Mali", "Cadson Demak"),
 }
 # look: name on the screen, text (weights up to 600) and strong letters (from 601): (package, part of the file name, ink on each side, half a pixel to the right).
+# a dict: everything from the files of another look ("on"), only the kana from a font of their own.
 # text None: FF Maru stays for sentences, only titles and buttons change
 LOOKS = {
     "seed": ("すっきり", ("line-seed-jp", "400R", 0), ("line-seed-jp", "800E", 0)),
     "mirai": ("みらい", ("zen-kaku-gothic-new", "500M", 0), ("wdxl-lubrifont-jp-n", "400R", 0)),
     "ud": ("よみやすい", ("biz-udpgothic", "400R", 5), ("biz-udpgothic", "700B", 0)),
     "yume": ("ゆめみるまる", ("kiwi-maru", "400R", 6), ("kiwi-maru", "500M", 14)),
+    "moko": ("もこもこ", {"on": "yume", "kana": ("hachi-maru-pop", "400R", 14)}, {"on": "pop", "kana": ("cherry-bomb-one", "400R", 0)}),
+    "hoso": ("ほそペン", ("yomogi", "400R", 7, 0, True), ("yomogi", "400R", 17, 0, True)),
     "pen": ("さらさらペン", ("zen-kurenaido", "400R", 11), ("zen-kurenaido", "400R", 25)),
     "maruji": ("まるまる文字", "yume", ("hachi-maru-pop", "400R", 22)),
     "waku": ("わくわく", ("rocknroll-one", "400R", 0), ("rocknroll-one", "400R", 14)),
@@ -84,16 +82,20 @@ LOOKS = {
     "book": ("文庫本", ("shippori-mincho", "600S", 4), ("shippori-mincho", "800E", 6)),
     "dot": ("ゲーム", ("galmuri", "Galmuri11.ttf", 0), ("galmuri", "Galmuri11.ttf", 0, 42)),
 }
+# kanji of family and first names that are not among the kanji of the app and the 1,500 frequent ones: a name should not stand in two kinds of letters
+NAMES = ("髙﨑栁德濵濱邉邊齋齊𠮷𠮟彅澤廣國榮龍瀧嶋嶌髙槗桒桺塚冨嵜凜煌琉琥珀瑛絆惺颯蒼"
+         "槙槇葵茜菫蓮蘭莉茉莓苺萌椿楓柊柚梓檀杏李栞桐桂椎椋楠榎榛槻樺橘檜柳柿祐祢禎稔穣笙紗紘絢綾綸緋耀聡聖肇脩舜芙芹萱葛蔦蕗蝶諒輔辰迪遥遼邑郁醍醐錦鞠馨駿駒鮎鯉鳩鳳鴻鶴鷲鷹鷺麒麟麿黎黛"
+         "丞乃之也亘亮伊伍佑伶侃侑倖倭偲允兎冴冶凌凪凱匡卯卿叡叶吾呂哉唄喬嘉圃尭堺奈奎宏宥寅峻嵐巳巴庄庵弘弥彗彦彬怜悌惇惟慧戊拳敦斐於旭昂昌昴晃晄晋晏晟晨智暉暢朋朔杜枕柏楊椰槍橙櫂欣毅汐沙洛洸洵浩渚湊湘湧漣澪瀬灯燎燦燿爽玖玲瑚瑞瑠瑶甫皐眸矢碧磯祁秀竣笹筑粋")
 SAMPLE = "星空の下で、英単語を30個。"
 # clock: name on the screen, package, weight. All: only 0-9 and the colon
 CLOCKS = {
-    "sarasara": ("さらさら", "quicksand", 600), "odango": ("おだんご", "jua", 400), "manmaru": ("まんまる", "fredoka", 500), "koguma": ("こぐま", "sniglet", 400),
-    "puku": ("ぷくぷく", "baloo-2", 600), "oekaki": ("おえかき", "mali", 500), "marupen": ("まるペン", "playpen-sans", 500), "sakura": ("さくらんぼ", "cherry-bomb-one", 400),
-    "bagel": ("ベーグル", "bagel-fat-one", 400), "enpitsu": ("えんぴつ", "itim", 400), "fude": ("ふでばこ", "patrick-hand", 400), "memo": ("メモ", "caveat", 600),
-    "tsuki": ("まる月", "comfortaa", 700), "neon": ("ネオン管", "tilt-neon", 400),
-    "furuhon": ("古書店", "fraunces", 600), "bungaku": ("文学館", "dm-serif-display", 400), "gin": ("銀の時計", "cormorant-infant", 600), "bara": ("白ばら", "libre-caslon-display", 400),
+    "sarasara": ("さらさら", "quicksand", 600), "odango": ("おだんご", "jua", 400), "koguma": ("こぐま", "sniglet", 400),
+    "oekaki": ("おえかき", "mali", 500), "sakura": ("さくらんぼ", "cherry-bomb-one", "400R"),
+    "bagel": ("ベーグル", "bagel-fat-one", 400), "fude": ("ふでばこ", "patrick-hand", 400), "memo": ("メモ", "caveat", 600),
+    "neon": ("ネオン管", "tilt-neon", 400),
+    "furuhon": ("古書店", "fraunces", 600), "gin": ("銀の時計", "cormorant-infant", 600),
     "eiga": ("映画館", "limelight", 400), "kissa": ("レトロ喫茶", "caprasimo", 400),
-    "eki": ("駅のホーム", "bebas-neue", 400), "michi": ("道しるべ", "barlow-condensed", 600), "uchu": ("宇宙船", "righteous", 400), "seimitsu": ("せいみつ", "share-tech-mono", 400),
+    "eki": ("駅のホーム", "bebas-neue", 400), "uchu": ("宇宙船", "righteous", 400), "seimitsu": ("せいみつ", "share-tech-mono", 400),
     "digi": ("デジタル", "dseg7-classic", 700), "dot": ("ドット", "jersey-10", 400), "keiji": ("電光けいじ板", "bitcount-single", 500), "geki": ("ゲーム機", "press-start-2p", 400),
 }
 # the sign letters of a place (key of MAPS in index.html): package, file, ink; and every word that stands in them on a card or on a sign in the picture
@@ -136,6 +138,7 @@ VOICES = {
 UP, DOWN, MID, EM = F.UP, F.DOWN, 380, 1000
 KANJI_H, KANA_H = .899, .855  # median height of kanji and kana of FF Maru, in em
 DOTS = {
+    "one": None,
     "heart": "M0 -88C-30 -58 -96 -14 -96 38C-96 74 -70 96 -42 96C-22 96 -8 84 0 66C8 84 22 96 42 96C70 96 96 74 96 38C96 -14 30 -58 0 -88Z",
     "star": None, "flower": None,
 }
@@ -273,8 +276,8 @@ def copyright_of(name):
 
 class Face:
     """a source font, drawn sign by sign as the app needs it"""
-    def __init__(self, name, part, fat=0, side=0):
-        self.font, self.fat, self.side, self.who = source(name, part), fat, side, copyright_of(name)
+    def __init__(self, name, part, fat=0, side=0, snug=False):
+        self.font, self.fat, self.side, self.snug, self.who = source(name, part), fat, side, snug, copyright_of(name)
         self.cmap, self.gs, self.u = self.font.getBestCmap(), self.font.getGlyphSet(), self.font["head"].unitsPerEm
         self.k, self.up = fit(self.font)
         self.done = {}
@@ -299,6 +302,10 @@ class Face:
             if c in "0123456789" and hasattr(self, "cell"):
                 b = self.box(c)
                 x, wide = (self.cell - self.side) / 2 - (b[0] + b[2]) / 2 * k, self.cell
+            elif self.snug and c in KANA:
+                b = self.box(c)
+                wide = max(660, min(EM, (b[2] - b[0]) * k + 2 * self.fat + 120))
+                x = wide / 2 - (b[0] + b[2]) / 2 * k
             elif w > .98 * self.u:
                 x, wide = (EM - w * k) / 2 - self.side / 2, EM
             else:
@@ -320,6 +327,16 @@ class Face:
         return pack(name, {c: g for c, (g, _) in got.items()}, {c: w for c, (_, w) in got.items()}, self.who, fea)
 
 
+class Pair:
+    """the kana of one face, everything else from another: only for the sample in the sheet"""
+    def __init__(self, kana, base):
+        self.kana, self.base = kana, base
+
+    def file(self, name, chars):
+        got = {c: w.sign(c) for c in chars for w in [self.kana if c in KANA and self.kana.has(c) else self.base] if w.has(c)}
+        return pack(name, {c: g for c, (g, _) in got.items()}, {c: w for c, (_, w) in got.items()}, self.kana.who + " " + self.base.who)
+
+
 def write(f, data):
     p = os.path.join(OUT, f)
     os.makedirs(os.path.dirname(p), exist_ok=True)
@@ -336,7 +353,9 @@ def looks(only=()):
     first = F.BASE | set(F.signs("first.txt"))
     second = [c for c in dict.fromkeys(F.signs("app.txt")) if c not in first]
     rest = [c for c in dict.fromkeys(F.signs("rest.txt")) if c not in first and c not in second]
-    parts = {**{f"c{i // F.SLICE + 1:02}": rest[i:i + F.SLICE] for i in range(0, len(rest), F.SLICE)}, "b": second, "a": sorted(first)}
+    know = first | set(second) | set(rest)
+    names = [c for c in dict.fromkeys(NAMES) if c not in know]
+    parts = {"n2": names[30:], "n1": names[:30], **{f"c{i // F.SLICE + 1:02}": rest[i:i + F.SLICE] for i in range(0, len(rest), F.SLICE)}, "b": second, "a": sorted(first)}
     for f in os.listdir(os.path.join(OUT, "look")) if os.path.isdir(os.path.join(OUT, "look")) else []:
         if not only or re.split(r"[-.]", f)[0] in only:
             os.remove(os.path.join(OUT, "look", f))
@@ -346,17 +365,26 @@ def looks(only=()):
         css, size = [f"/* made by tools/letters.py: {name} */"], {}
         for tag, what, weight in (("t", two[0], "1 600"), ("s", two[1], "601 1000")):
             if not what:  # a family without this weight would show its strong letters everywhere: the files of FF Maru stand in
-                css += [face(f"FF {key}", f"../{F.FILE}-500-{part}.woff2", weight, chars) for part, chars in parts.items()]
+                css += [face(f"FF {key}", f"../{F.FILE}-500-{part}.woff2", weight, chars) for part, chars in parts.items() if part[0] != "n"]
+                with open(os.path.join(OUT, f"{F.FILE}.css"), encoding="utf-8") as h:  # the kanji of names stand in the files of its rare signs
+                    css += [m[0].replace(m[1], f"FF {key}").replace("font-weight:500", f"font-weight:{weight}").replace("url(", "url(../") for m in re.finditer(r'@font-face{font-family:"([^"]+)";font-weight:500;[^}]*-d\d+\.woff2[^}]*}', h.read())]
                 continue
+            kana = what["kana"] if isinstance(what, dict) else None
+            what = what["on"] if kana else what
             own = isinstance(what, tuple)
-            k, w = (key, Face(*what)) if own else (what, Face(*LOOKS[what][1]))
+            k, w = (key, Face(*what)) if own else (what, Face(*LOOKS[what][1 if tag == "t" else 2]))
             for part, chars in parts.items():
                 chars = [c for c in chars if w.has(c)]
                 f = f"{k}-{tag}-{part}.woff2"
                 if own:
                     size[tag + part] = write(f"look/{f}", w.file(f"FF {key} {tag}", chars))
                 css.append(face(f"FF {key}", f, weight, chars))
-            if own:
+            if kana:  # later in the file goes before: these kana stand in front of those of the other look
+                w = Pair(Face(*kana), w)
+                chars = [c for c in KANA if w.kana.has(c)]
+                size[tag + "a"] = write(f"look/{key}-{tag}-k.woff2", w.kana.file(f"FF {key} {tag}", chars))
+                css.append(face(f"FF {key}", f"{key}-{tag}-k.woff2", weight, chars))
+            if own or kana:
                 write(f"look/{key}-{tag}-try.woff2", w.file(f"FF {key} {tag} try", sorted(set("".join(v[0] for v in LOOKS.values()) + SAMPLE + "1234567890:"))))
         write(f"look/{key}.css", "\n".join(css) + "\n")
         s = lambda p: sum(v for k, v in size.items() if k[1:] == p)
@@ -399,7 +427,7 @@ def dots(kind):
     from fontTools.pens.cu2quPen import Cu2QuPen
     from fontTools.pens.ttGlyphPen import TTGlyphPen
     p = pathops.Path()
-    for y in (MID + 150, MID - 150):
+    for y in (MID,) if kind == "one" else (MID + 150, MID - 150):
         pen = TransformPen(p.getPen(), (1.12, 0, 0, 1.12, 165, y))
         if kind == "heart":
             parse_path(DOTS["heart"], pen)
@@ -408,6 +436,14 @@ def dots(kind):
             pen.moveTo(a[0])
             for q in a[1:]:
                 pen.lineTo(q)
+            pen.closePath()
+        elif kind == "one":
+            r, h = 92, 92 * .5523
+            pen.moveTo((r, 0))
+            pen.curveTo((r, h), (h, r), (0, r))
+            pen.curveTo((-h, r), (-r, h), (-r, 0))
+            pen.curveTo((-r, -h), (-h, -r), (0, -r))
+            pen.curveTo((h, -r), (r, -h), (r, 0))
             pen.closePath()
         else:
             for i in range(5):
@@ -477,6 +513,7 @@ def papers():
     add = lambda n, where: use.setdefault(n, []).append(where)
     for k, (label, *two) in LOOKS.items():
         for x in two:
+            x = x["kana"] if isinstance(x, dict) else x
             if isinstance(x, tuple) and f"look/{k}" not in use.get(x[0], []):
                 add(x[0], f"look/{k}")
     for k, v in CLOCKS.items():
@@ -501,9 +538,9 @@ Made by `tools/fonts.py` (FF Maru) and `tools/letters.py` (everything else); do 
 """ + "\n".join(rows) + """
 
 Two of them come from an unofficial collection on npm (`@fontpkg`), because no official package has such letters: Chalk JP (chalk) and MRT Marukoias (letters like a constellation). Their licence was read inside the font file.
-The three colons `clock/colon-heart`, `-star` and `-flower` are our own drawings.
+The colons `clock/colon-heart`, `-star`, `-flower` and `-one` are our own drawings.
 
-Folders: `look/` letters for the whole app (`name-t-…` sentences, `name-s-…` titles and buttons; `a`, `b`, `c…` as for FF Maru, `try` the sample in the sheet), `clock/` figures of the study clock, `sign/` places and moments. How they were chosen: `docs/design/typography.md`.
+Folders: `look/` letters for the whole app (`name-t-…` sentences, `name-s-…` titles and buttons; `a`, `b`, `c…` as for FF Maru, `n1`, `n2` kanji of names, `k` kana that stand before those of another look, `try` the sample in the sheet), `clock/` figures of the study clock, `sign/` places and moments. How they were chosen: `docs/design/typography.md`.
 """)
     text = tar("kiwi-maru")[1].extractfile("package/LICENSE_FONT").read().decode("utf-8").replace("\r\n", "\n")
     write("OFL-letters.txt", "The files in look/, clock/ and sign/ are changed and cut copies of the fonts named below; tools/letters.py says how, README.md which file comes from which.\n\n" + "\n".join(lines) + "\n" + text[text.index("\n\nThis Font Software"):])
@@ -520,14 +557,49 @@ def check():
             bad += 1
             print(f"{key}: not in the file: {miss}")
     print("run: python3 tools/letters.py small" if bad else "every sign of the places, the story and the quests is there")
-    sys.exit(bool(bad))
+    sys.exit(bool(bad + law()))
 
 
-if argv[:1] == ["check"]:
-    check()
-elif argv and argv[0] in LOOKS:
-    looks(argv)
-else:
-    if argv[:1] != ["small"]:
-        looks()
-    small()
+def law():
+    """every file names its maker and the licence inside and in the two papers, and carries no reserved name"""
+    read = lambda f: open(os.path.join(OUT, f), encoding="utf-8").read()
+    paper, list_ = read("OFL.txt") + read("OFL-letters.txt"), read("README.md")
+    text = "PREAMBLE" in read("OFL.txt") and "PREAMBLE" in read("OFL-letters.txt")
+    kept = {x.strip().lower() for x in re.findall(r"""(?<!no )Reserved Font Names?:? ["'“‘]?([A-Z][\w ]*?)["'”’.]""", paper)} - {"font", "holder"}
+    wrong = [] if text else ["the text of the licence is missing"]
+    n = 0
+    for d, _, files in os.walk(OUT):
+        for f in sorted(x for x in files if x.endswith(".woff2")):
+            n += 1
+            own = f.startswith("colon-")
+            names = TTFont_names(os.path.join(d, f))
+            called = [names.get(i, "") for i in (1, 3, 4, 6, 16)]
+            if any(x and not x.startswith("FF") for x in (called[0], called[2], called[3])):
+                wrong.append(f"{f}: the name does not begin with FF: {called}")
+            wrong += [f"{f}: reserved name {k}" for k in kept for x in called if re.search(rf"\b{re.escape(k)}\b", x.lower())]
+            if not own and not ("SIL Open Font License" in names.get(13, "") and names.get(0)):
+                wrong.append(f"{f}: no licence or maker inside")
+            stem = f"{os.path.basename(d)}/{re.split('[-.]', f)[0]}"
+            if not own and not f.startswith(F.FILE) and f"`{stem}`" not in list_:
+                wrong.append(f"{f}: not in README.md")
+    for who in re.findall(r"^\| ([^|]+) \| [^|]+ \| `@?[^`]+@[\d.]+`", list_, flags=re.M):
+        if f"\n{who}: " not in paper:
+            wrong.append(f"{who}: no copyright line in OFL-letters.txt")
+    print("\n".join(wrong) if wrong else f"{n} files: maker and licence inside, in the list and in the licence text; none carries a reserved name ({', '.join(sorted(kept))})")
+    return len(wrong)
+
+
+def TTFont_names(path):
+    from fontTools.ttLib import TTFont
+    return {r.nameID: r.toUnicode() for r in TTFont(path, lazy=True)["name"].names}
+
+
+if __name__ == "__main__":
+    if argv[:1] == ["check"]:
+        check()
+    elif argv and argv[0] in LOOKS:
+        looks(argv)
+    else:
+        if argv[:1] != ["small"]:
+            looks()
+        small()

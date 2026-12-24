@@ -104,14 +104,15 @@ class Round:
         k = segs + 1; return bright(still([make(np.vstack(G), np.vstack(N), [r for a in range(2) for i in range(segs) for r in ((a*k + i, a*k + i + 1, a*k + k + i + 1), (a*k + i, a*k + k + i + 1, a*k + k + i))], col, pat)]), .84)
     def on(s, M, a, b, lift=0.0, **k): p, n = s.at(a, b, lift); return place(M, *p, turn=math.degrees(math.atan2(n[0], n[2])), tilt=-math.degrees(math.asin(np.clip(n[1], -1, 1))), **k)
 def oval(w, h, x=0, y=0, n=20, sq=2.3): return [(x + w*math.copysign(abs(cos(t))**(2/sq), cos(t)), y + h*math.copysign(abs(sin(t))**(2/sq), sin(t))) for t in np.linspace(0, 2*pi, n, endpoint=False)]
-def daruma(n=22):
+def daruma(n=20):
     """2.6 wide, 2.5 high, its foot at the origin, looking toward +z. All of it shines at night, like a paper lantern."""
     b = Round([(.66, 0), (1.12, .15), (1.31, .60), (1.33, 1.02), (1.23, 1.50), (.98, 1.98), (.58, 2.36), (0, 2.52)], 24); i = [0, 3, 5, 8, 11, 14, 17, 20, 22, 24]; M = [spin([(b.r[k], b.y[k]) for k in i], "red", "glow", n, crease=180)]; f = 1.26
-    M += b.patch(oval(.88, .55, 0, f, 22), "peach", .035, 2, .06, "glow") + b.stroke([(x, y) for x, y in oval(.92, .59, 0, f, 12)] + [oval(.92, .59, 0, f, 12)[0]], .13, "gold", .085, 24, True, "glow")
-    for s in (-1, 1): M += b.patch(circle(.27, s*.38, f + .03, 16), "ink", .065, 1, 0) + b.patch(circle(.215, s*.38, f + .03, 14), "white", .085, 1, 0, "glow")
-    M += b.patch(circle(.145, .37, f + .03, 11), "ink", .10, 1, 0) + b.patch(circle(.05, .32, f + .095, 6), "white", .112, 1, 0, "glow")
-    for s in (-1, 1): M += b.stroke([(s*.10, f + .345), (s*.30, f + .46), (s*.56, f + .42), (s*.75, f + .25)], (.06, .16, .14, .03), "ink", .09, 6) + b.patch(oval(.13, .08, s*.64, f - .24, 8, 2), "pink", .05, 1, 0, "glow") + b.stroke([(s*.05, f - .25), (s*.19, f - .32), (s*.34, f - .27), (s*.43, f - .16)], (.05, .10, .08, .02), "ink", .08, 5)
-    M += b.stroke([(-.08, f - .39), (0, f - .425), (.08, f - .39)], .045, "coralD", .07, 3) + b.on(puffy(.29, .09, "gold", "glow", both_=False), 0, .37, .01)
+    M += b.patch(oval(.88, .55, 0, f, 22), "peach", .035, 2, 0, "glow") + b.stroke([(x, y) for x, y in oval(.92, .59, 0, f, 12)] + [oval(.92, .59, 0, f, 12)[0]], .13, "gold", .085, 24, True, "glow")
+    for s in (-1, 1): M += b.patch(circle(.225, s*.37, f + .02, 16), "woodD", .060, 1, 0) + b.patch(circle(.197, s*.37, f + .02, 16), "white", .078, 1, 0, "glow")
+    M += b.patch(circle(.150, .36, f + .015, 14), "ink", .092, 1, 0) + b.patch(circle(.055, .31, f + .075, 7), "white", .104, 1, 0, "glow") + b.patch(circle(.028, .415, f - .045, 5), "white", .104, 1, 0, "glow")
+    M += b.stroke([(-.37 + .105*cos(t), f + .02 + .105*sin(t)) for t in np.linspace(0, 2*pi, 9)], .026, "stoneD", .092, 11, True, deep=.01)    # the empty eye: only a faint ring where the wish will be painted
+    for s in (-1, 1): M += b.stroke([(s*.17, f + .315), (s*.36, f + .385), (s*.55, f + .335), (s*.64, f + .24)], (.04, .085, .07, .02), "ink", .085, 6) + b.patch(oval(.155, .10, s*.63, f - .20, 10, 2), "pink", .05, 1, 0, "glow") + b.stroke([(s*.05, f - .215), (s*.15, f - .255), (s*.26, f - .24), (s*.32, f - .17)], (.035, .06, .05, .015), "ink", .075, 5)
+    M += b.patch([(-.135, f - .315), (-.06, f - .335), (.06, f - .335), (.135, f - .315), (.095, f - .405), (.0, f - .445), (-.095, f - .405)], "coralD", .068, 1, 0) + b.on(puffy(.29, .09, "gold", "glow", both_=False), 0, .37, .01)
     for s in (-1, 1): M += b.stroke([(s*.44, .20), (s*.68, .42), (s*1.00, .54), (s*1.22, .84)], (.03, .11, .11, .03), "gold", .05, 5, pat="glow") + b.stroke([(s*.72, .16), (s*.98, .30), (s*1.30, .38)], (.03, .09, .03), "gold", .05, 3, pat="glow")
     # a painted gleam on the lacquer
     M += b.stroke([(1.30, 1.80), (1.62, 1.62), (1.86, 1.28)], (.04, .20, .05), "pink", .012, 5, deep=.02) + b.stroke([(1.98, 1.08), (2.02, .96)], (.12, .10), "pink", .012, 2, deep=.02)
@@ -124,26 +125,27 @@ def daruma(n=22):
 # ---------------------------------------------------------------- little things
 def shoji(w, h, low=.40, col="wood"):
     """A sliding door of wood and paper, its lower middle at (0, 0)."""
-    P = rect(w - .13, h - low - .12, 0, low + .05); return still([board(rect(w, h), 0, .06, col, r=.008, holes=[P]), pane(P, .025, "shoji")] + ([quad((-w/2 + .08, .07, .074), (w/2 - .08, .07, .074), (w/2 - .08, low - .03, .074), (-w/2 + .08, low - .03, .074), (0, 0, 1), "woodL")] if low > .2 else []))
+    P = rect(w - .13, h - low - .12, 0, low + .05); return still([board(rect(w, h), 0, .06, col, r=.008, holes=[P]), pane(P, .025, "shoji")] + ([quad((-w/2 + .08, .07, .083), (w/2 - .08, .07, .083), (w/2 - .08, low - .03, .083), (-w/2 + .08, low - .03, .083), (0, 0, 1), "woodL")] if low > .2 else []))
 def paper_window(w, h, n=1, col="woodD", t=.07, bars=0):
     """n paper panes in one frame, the lower middle at (0, 0)."""
     k = (w + t)/n; H = [rect(k - t, h, (i + .5)*k - (w + t)/2) for i in range(n)]; return still([board(grown(rect(w, h), t), -.02, .07, col, r=.012, holes=H)] + [pane(q, .03, "shoji") for q in H] + [board(rect(.045, h, q), .03, .06, col, r=.004) for q in np.linspace(-w/2, w/2, bars + 2)[1:-1]])
-def chochin(s=1.0):
-    """A round paper lantern, hanging from the origin."""
-    return place(still([rod((0, 0, 0), (0, -.16, 0), .012, "ink", 3), spin([(0, -.69), (.10, -.68), (.10, -.63), (.20, -.55), (.24, -.42), (.20, -.27), (.10, -.19)], ["lamp"][0], "lamp", 10, crease=180), spin([(.105, -.68), (.115, -.61)], "ink", n=10), spin([(.115, -.20), (.10, -.13), (0, -.13)], "ink", n=10)] + [place(flat_star(.105, "red"), 0, -.41, .247)]), s=s)
+def potted_pine(seed=1):
+    """A small old pine in a blue pot: a bent trunk and three flat cushions of needles."""
+    return still([spin([(.17, 0), (.25, .05), (.27, .24), (.31, .25), (.31, .33), (.26, .33), (.25, .29), (0, .30)], "blue", n=12), tube([(0, .28, 0), (.09, .52, .02), (-.05, .78, 0), (.03, 1.02, 0)], (.055, .045, .035, .02), "bark", n=6, segs=5),
+        fluffy([((.16, .66, .04), (.21, .10, .18)), ((-.17, .86, .0), (.23, .11, .19)), ((.04, 1.08, .0), (.20, .12, .18))], "leaf3", seed, 1, ((0, .5, 0), (.4, .7, .4)), bump=.04)])
 def stone_lantern():
     """A fat stone lantern with a hat; warm light behind its windows."""
     return still([spin([(.38, 0), (.36, .14), (.20, .17), (.13, .34), (.15, .74), (.30, .84), (.32, .95), (.10, .95)], "stone", n=6, crease=35), spin([(.19, .95), (.19, 1.24)], "lamp", "lamp", n=6)]) + [m for i in range(3) for m in pole(.215*sin(2*pi*i/3), .215*cos(2*pi*i/3), .94, 1.24, .09, "stone")] + still([spin([(.05, 1.21), (.50, 1.22), (.52, 1.28), (.33, 1.37), (.13, 1.52), (.07, 1.57), (.11, 1.65), (0, 1.76)], "stone", n=6, crease=60)])
 def pine():
     """An old garden pine that leans before the round window."""
     M = still([tube([(0, -.02, 0), (.16, .45, .10), (-.06, .95, -.04), (.12, 1.45, -.16), (.02, 1.85, -.20)], (.14, .11, .085, .06, .03), "bark", n=6, segs=7), tube([(-.02, .85, .0), (.10, 1.00, .34), (.06, 1.06, .62)], (.06, .035), "bark", n=4, segs=2)])
-    return M + [clump(B, "leaf3", 3 + i) for i, B in enumerate(([((.0, 2.02, -.22), (.36, .24, .40)), ((.06, 1.98, .08), (.30, .17, .28))], [((.02, 1.60, -.56), (.38, .20, .40))], [((.0, 1.18, .74), (.40, .22, .44)), ((.10, 1.26, .42), (.30, .16, .28))]))]
+    return M + [clump(B, "leaf3", 3 + i) for i, B in enumerate(([((.0, 2.02, -.22), (.36, .24, .40)), ((.06, 1.98, .08), (.30, .17, .28))], [((.02, 1.60, -.56), (.38, .20, .40))], [((.03, 1.19, .68), (.42, .23, .50))]))]
 def bamboo(h, lean_, seed, r=.075):
     """One thick cane with its knots and bunches of leaves."""
-    R = np.random.RandomState(seed); a, b = lean_; P = lambda t: np.array((a*t*t, h*t, b*t*t)); M = still([tube([P(t) for t in (0, .33, .66, 1)], (r, r*.85, r*.6, .015), "leaf2", n=5, segs=4, ends=False)] + [spin([(r*1.12*(1 - .45*t), 0), (r*1.12*(1 - .45*t), .05)], "leaf1", n=5, x=P(t)[0], y=P(t)[1], z=P(t)[2]) for t in (.12, .30, .48)]); V, N, T = [], [], []
-    for t, k in ((.50, 4), (.62, 5), (.74, 5), (.86, 5), (.97, 6)):
+    R = np.random.RandomState(seed); a, b = lean_; P = lambda t: np.array((a*t*t, h*t, b*t*t)); M = still([tube([P(t) for t in (0, .33, .66, 1)], (r, r*.85, r*.6, .015), "leaf2", n=5, segs=4, ends=False)] + [spin([(r*1.12*(1 - .45*t), 0), (r*1.12*(1 - .45*t), .05)], "leaf1", n=5, x=P(t)[0], y=P(t)[1], z=P(t)[2]) for t in (.16, .36)]); V, N, T = [], [], []
+    for t, k in ((.52, 4), (.70, 4), (.85, 4), (.98, 5)):
         w0 = R.uniform(0, 6)
-        for q in range(k): w = w0 + 2*pi*q/k + R.uniform(-.3, .3); d = np.array((min(cos(w), .52), R.uniform(-.35, .25), sin(w))); L = R.uniform(.50, .74)*(1.1 - .35*abs(t - .7)); x = nrm(np.cross(d, (0, 1, 0)))*L*.15; p = P(t); o = len(V); V += [p, p + d*L*.45 + x + (0, .02, 0), p + d*L - (0, .20*L, 0), p + d*L*.45 - x + (0, .02, 0)]; N += [(d[0]*.3, 1, d[2]*.3)]*4; T += [(o, o + 1, o + 2), (o, o + 2, o + 3)]
+        for q in range(k): w = w0 + 2*pi*q/k + R.uniform(-.3, .3); d = np.array((min(cos(w), .52), R.uniform(-.35, .25), sin(w))); L = R.uniform(.46, .60); x = nrm(np.cross(d, (0, 1, 0)))*L*.19; p = P(t); o = len(V); V += [p, p + d*L*.45 + x + (0, .02, 0), p + d*L - (0, .20*L, 0), p + d*L*.45 - x + (0, .02, 0)]; N += [(d[0]*.3, 1, d[2]*.3)]*4; T += [(o, o + 1, o + 2), (o, o + 2, o + 3)]
     for s in (1, -1): V2 = np.array(V) - (0, .006*(s < 0), 0); M.append(make(V2, np.array(N, float)*s, T, ["leaf1" if (i//4) % 3 else "leaf2" for i in range(len(V))], open_=True))
     return M
 def parasol():
@@ -151,10 +153,10 @@ def parasol():
     n, R, y = 12, .92, 2.26; A = np.linspace(0, 2*pi, n + 1); M = [rod((0, 0, 0), (0, y + .10, 0), .035, "woodD", 5), pea((0, y + .11, 0), .06, "gold", 0)]; ringc = lambda r, h: [(r*sin(a), h, r*cos(a)) for a in A]; o = [(sin(a)*.35, 1, cos(a)*.35) for _ in (0, 1) for a in A]
     for r0, h0, r1, h1, c in ((0, y + .06, .34, y - .05, "red"), (.34, y - .05, .46, y - .09, "white"), (.46, y - .09, R, y - .32, "red")): M += [sheet([ringc(r0, h0), ringc(r1, h1)], c, out=o)]
     return still(M + [sheet([ringc(R, y - .32), ringc(.03, y - .02)], "coral", out=(0, -1, 0))])
-def tea_bench(): return still([box(1.24, .07, .50, "red", y=.40, r=.02), quad((-.62, .25, .252), (.62, .25, .252), (.62, .42, .252), (-.62, .42, .252), (0, 0, 1), "red"), quad((-.62, .25, -.252), (.62, .25, -.252), (.62, .42, -.252), (-.62, .42, -.252), (0, 0, -1), "red"), *[m for a in (1, -1) for c in (1, -1) for m in pole(a*.48, c*.17, 0, .41, .09)], *place(open_book(.42), -.28, .475, .02, tilt=-90, turn=12), spin([(.05, 0), (.075, .05), (.07, .12)], "mintL", n=7, x=.30, y=.47, z=.05), disc(.068, .57, "leafD", n=7, x=.30, z=.05)])
+def tea_bench(): return still([box(1.24, .07, .50, "red", y=.40, r=.02), quad((-.62, .25, .252), (.62, .25, .252), (.62, .40, .252), (-.62, .40, .252), (0, 0, 1), "red"), quad((-.62, .25, -.252), (.62, .25, -.252), (.62, .40, -.252), (-.62, .40, -.252), (0, 0, -1), "red"), *[m for a in (1, -1) for c in (1, -1) for m in pole(a*.48, c*.17, 0, .41, .09)], *place(open_book(.42), -.28, .475, .02, tilt=-90, turn=12), spin([(.05, 0), (.075, .05), (.07, .12)], "mintL", n=7, x=.30, y=.47, z=.05), disc(.068, .57, "leafD", n=7, x=.30, z=.05)])
 def shiba():
     """The dog of the house, sitting, looking at whoever comes."""
-    c, w = "woodL", "paper"; M = [pea((0, .19, -.05), (.155, .19, .18), c), pea((0, .19, .055), (.105, .150, .10), w, 0), pea((0, .49, .02), (.195, .165, .165), c), pea((0, .445, .105), (.135, .090, .115), w), pea((0, .480, .222), (.030, .022, .02), "ink", 0)]
+    c, w = "woodL", "paper"; M = [ball(1, c, n=8, k=4, y=.19, z=-.05, s=(.155, .19, .18)), pea((0, .19, .055), (.105, .150, .10), w, 0), pea((0, .49, .02), (.195, .165, .165), c), ball(1, w, n=8, k=3, y=.445, z=.105, s=(.135, .090, .115)), pea((0, .480, .222), (.030, .022, .02), "ink", 0)]
     M += [pea((s*.085, .525, .160), (.024, .032, .018), "ink", 0) for s in (1, -1)] + [m for s in (1, -1) for m in pole(s*.075, .10, .0, .18, .07, w)] + [tube([(0, .12, -.20), (.02, .32, -.29), (.05, .42, -.20), (.03, .33, -.12)], (.045, .075, .055, .02), c, n=5, segs=4)]
     for s in (1, -1): M.append(make([(s*.055, .615, .05), (s*.165, .565, .04), (s*.135, .735, .02), (s*.115, .585, -.05)], [(0, .2, 1), (s, .2, .6), (s*.4, 1, .3), (0, .2, -1)], [(0, 1, 2), (1, 3, 2), (3, 0, 2)], c))
     return still(M + [spin([(.135, .325), (.140, .375)], "teal", n=9, z=.01)])
@@ -162,7 +164,7 @@ def noren():
     """Short curtain of four cloths in the entrance; its rod is the origin."""
     M = [tube([(-1.02, 0, 0), (1.02, 0, 0)], .028, "woodL", n=5, segs=1)]; w = .465
     for i in range(4): x = (i - 1.5)*(w + .012); G = [[(x + (u - .5)*w, .02 - .60*v - .012*(i % 2), .034 + .030*sin(u*6.3 + i)*v) for u in (0, .33, .67, 1)] for v in (0, 1)]; M += [sheet(G, "navy", out=(0, 0, 1)), sheet(np.array(G) - (0, 0, .012), "navy", out=(0, 0, -1))]
-    return bright(still(M + [place(flat_star(.24, "white", .52), 0, -.30, .072)] + [place(flat_star(.105, "gold", .5), s*.70, -.30, .072) for s in (1, -1)]), .7)
+    return bright(still(M + [place(flat_star(.24, "white", .52, "glow"), 0, -.30, .072)] + [place(flat_star(.105, "gold", .5, "glow"), s*.70, -.30, .072) for s in (1, -1)]), .7)
 def chime():
     """Wind chime: a glass bell, a clapper and a strip of paper; it hangs from the origin."""
     return still([rod((0, 0, 0), (0, -.10, 0), .008, "ink", 3), spin([(.115, -.27), (.125, -.20), (.09, -.12), (0, -.09)], "sky", "shine", 9, crease=180), rod((0, -.26, 0), (0, -.44, 0), .007, "ink", 3)] + [quad((-.05, -.74, s*.002), (.05, -.74, s*.002), (.05, -.44, s*.002), (-.05, -.44, s*.002), (0, 0, s), "pinkL") for s in (1, -1)] + [place(flat_star(.036, "red"), 0, -.60, .005)])
@@ -176,12 +178,12 @@ def wa():
     # ridges with white lines: the long one, four on the corners; the ends of the long one carry a star
     x = np.linspace(-X0 - .10, X0 + .10, 9); C = np.column_stack([x, yf(np.clip(x, -X0, X0), 0*x) + .07, 0*x]); M += at(sweep(C, RIDGE, "kawara", skip=(0,)) + sweep(C, WHITE, "white", ends=False, skip=(0,)))
     for s in (1, -1): M += at(place([board(circle(.27, n=10), -.04, .07, "kawara", r=.03), place(flat_star(.19, "gold", pat="glow"), 0, 0, .075)], s*(X0 + .10), float(C[-1, 1]) + .05, 0, turn=s*90))
-    t = np.linspace(0, 1, 7); X, Z = X0 + (A - X0)*t, zg + (B - zg)*t; Y = yf(X, Z) + .05 + .16*np.maximum(t - .8, 0)
+    t = np.linspace(0, 1, 7); X, Z = X0 + (A - X0)*t, zg + (B - zg)*t; Y = yf(X, Z) + .05
     for a in (1, -1):
-        for b in (1, -1): M += at(sweep(np.column_stack([a*(X + .06*t), Y, b*(Z + .06*t)]), [(q*.70, w*.74) for q, w in RIDGE], "kawara", skip=(0,)) + [pea((a*(A + .06), float(Y[-1]) + .06, b*(B + .06)), .15, "kawara", 0)])
+        for b in (1, -1): M += at(sweep(np.column_stack([a*(X + .06*t), Y, b*(Z + .06*t)]), [(q*.70, w*.74) for q, w in RIDGE], "kawara", skip=(0,)) + [place(board(circle(.165, n=9), -.03, .06, "kawara", r=.025), a*(A + .06), float(Y[-1]) + .03, b*(B + .045), turn=math.degrees(math.atan2(a, b)))])
     # gables: plaster, a star of light, a swinging board
     for k in (1, 3):
-        z = np.linspace(-zg, zg, 9); P = [(q, float(yf(X0, q)) - .06) for q in z]; low = P[0][1] - .55; M += at(on(k, X0 - .38, [still([board([(z[0], low), (z[-1], low)] + P[::-1], -.02, .02, "white", "plaster", .004)])[0], *place([board(grown(star(.33, .56), .06), .0, .06, "gold", r=.015), pane(star(.33, .56), .068)], 0, P[4][1] - 1.02)])) + at(on(k, X0, barge(P, .15, -.10, .04, "white")))
+        z = np.linspace(-zg, zg, 9); P = [(q, float(yf(X0, q)) - .06) for q in z]; low = P[0][1] - .55; P2 = [(q, float(yf(X0 - .38, q)) - .07) for q in z]; M += at(on(k, X0 - .38, [still([board([(z[0], low), (z[-1], low)] + P2[::-1], -.02, .02, "white", "plaster", .004)])[0], *place([board(grown(star(.33, .56), .06), .0, .06, "gold", "glow", r=.015), pane(star(.33, .56), .068)], 0, P[4][1] - 1.02)])) + at(on(k, X0, barge(P, .15, -.10, .04, "white")))
     # walls: plaster, boards at the foot, dark beams and posts
     x0, x1, z0, z1 = CX - WX, CX + WX, CZ - WZ, CZ + WZ; M += still([box(2*WX + .3, .18, 2*WZ + .3, "stone", "stone", CX, 0, CZ, r=.05)])
     for a, b, n, k in (((x0, z0), (x0, z1), (-1, 0, 0), 4), ((x1, z1), (x1, z0), (1, 0, 0), 4), ((x1, z0), (x0, z0), (0, 0, -1), 6)):
@@ -191,7 +193,7 @@ def wa():
     o0, o1, e0, e1 = x0 + .10, .42, .84, 2.66; f = lambda a, b, y0, y1, k=1: quad((a, y0, z1), (b, y0, z1), (b, y1, z1), (a, y1, z1), (0, 0, 1), "white", "plaster", k); M += [f(x0, o0, .5, 2.44), f(o1, e0, .5, 2.44), f(e1, x1, .5, 2.44), f(x0, x1, 2.44, 2.98, 4), quad((x0, .16, z1 - .10), (x1, .16, z1 - .10), (x1, .52, z1 - .10), (x0, .52, z1 - .10), (0, 0, 1), "woodD", "planks")] + beam((x0, 2.49, z1 + .02), (x1, 2.49, z1 + .02), .14, .13)
     for q, z in [(x0 + .02, z1 - .02), (o1 + .10, z1), (e0 - .08, z1), (e1 + .08, z1), (x1 - .02, z1 - .02), (x0 + .02, z0 + .02), (x1 - .02, z0 + .02)]: M += pole(q, z, .16, 2.98)
     M += pole(.55, z0, .5, 2.98, .13)
-    b = (o1 - o0)/4; d = lambda i, z: place(shoji(b + .05, 1.90), o0 + b*(i + .5), .52, z1 + z); M += d(0, -.06) + d(1, -.14) + d(3, -.06); m = o0 + b*2.5
+    b = (o1 - o0)/4; d = lambda i, z: place(shoji(b + .05, 1.90), o0 + b*(i + .5), .52, z1 + z); M += d(0, -.07) + d(1, -.14) + d(3, -.07); m = o0 + b*2.5
     M += [quad((m - b, .52, z1 - 1), (m + b, .52, z1 - 1), (m + b, 2.46, z1 - 1), (m - b, 2.46, z1 - 1), (0, 0, 1), "sand"), place(pane(rect(b*1.8, 1.72, 0, .58), .02, "books"), m, 0, z1 - 1.0), quad((m - b, .53, z1), (m + b, .53, z1), (m + b, .53, z1 - 1), (m - b, .53, z1 - 1), (0, 1, 0), "mintL", "planks"), pea((m, 2.10, z1 - .55), (.17, .13, .17), "lamp", 0, "lamp")]
     # veranda round the corner, a stone to step up, shoes on it, posts and beam under the eaves
     V = [(-4.62, .22), (x0, .22), (x0, z1), (.44, z1), (.44, 2.32), (-4.62, 2.32)]; M += still([block(V, .38, .52, "woodL", "boards", .03)], 2.0) + beam((-4.60, .34, 2.27), (.44, .34, 2.27), .12, .06, "wood") + beam((-4.57, .34, .24), (-4.57, .34, 2.27), .12, .06, "wood")
@@ -200,21 +202,21 @@ def wa():
     M += beam((-4.62, 2.46, 2.16), (.46, 2.46, 2.16)) + beam((-4.45, 2.46, .2), (-4.45, 2.46, 2.3)); M += place(still([block(round_plan(1.10, .44, .16, 2), 0, .24, "stoneD", r=.05), *[box(.10, .05, .22, "coral", x=q, y=.24, r=.02) for q in (-.12, .02)]]), m, 0, 2.62)
     # low table with a book and tea, two cushions, the dog
     M += place(still([box(.95, .06, .55, "wood", y=.26, r=.02), *[t_ for a in (1, -1) for c in (1, -1) for t_ in pole(a*.38, c*.19, 0, .27, .07)], *place(open_book(.42), .10, .325, .0, tilt=-90, turn=-8), spin([(.045, 0), (.07, .05), (.062, .11)], "white", n=7, x=-.30, y=.32, z=.06), disc(.06, .42, "leafD", n=7, x=-.30, z=.06), box(.42, .09, .40, "teal", x=-.72, r=.04), box(.42, .09, .40, "gold", x=.74, r=.04)]), -3.02, .52, 1.86) + place(shiba(), -.62, .52, 1.88, turn=-14, s=1.12)
-    # entrance: stone, sliding doors, two posts, the waving roof with a star, lanterns
+    # entrance: stone, sliding doors, two posts, the waving roof with a star, a small pine in a pot on each side
     M += still([box(2.30, .20, 1.90, "stone", "stone", EX, 0, 2.20, r=.05), box(1.95, .20, .55, "stoneD", "stone", EX, .20, 1.62, r=.04)]); dw = (e1 - e0)/2
     for i, s in ((0, -1), (1, 1)): P = rect(dw - .12, 1.42, 0, .52); M += place(still([board(rect(dw + .03, 2.02), 0, .06, "wood", r=.008, holes=[P]), pane(P, .02, "books" if i else "glass"), *[quad((q*dw*.24 - .018, .52, .045), (q*dw*.24 + .018, .52, .045), (q*dw*.24 + .018, 1.94, .045), (q*dw*.24 - .018, 1.94, .045), (0, 0, 1), "wood") for q in (-1, 0, 1)]]), EX + s*dw/2, .42, z1 - (.06 if i else .13))
     wr, kf = wave_roof(1.72, 1.1, 3.22, 3.72, 2.72); M += place(wr, EX) + [m_ for s in (1, -1) for m_ in pole(EX + s*1.12, 2.80, .19, 2.80, .19)] + beam((EX - 1.33, 2.70, 2.80), (EX + 1.33, 2.70, 2.80), .17, .17); X = np.linspace(-1.24, 1.24, 9); M += place(bright(still([board([(-1.24, 2.74), (1.24, 2.74)] + [(q, float(kf(q)) - .16) for q in X[::-1]], -.02, .02, "white", "plaster", .004)] + place(puffy(.27, .08, "gold", "glow", both_=False), 0, 3.12, .02) + [place(board(leaf(.36, .085, 5), 0, .05, "mint", r=.015), s*.32, 3.02, .02, lean=-s*72) for s in (1, -1)]), .72), EX, 0, 2.90)
-    z = np.linspace(1.10, 3.28, 4); M += place(sweep(np.column_stack([0*z, 0*z + 3.72 + .05, z]), [(q*.72, w*.72) for q, w in RIDGE], "kawara", skip=(0,)) + [place(board(circle(.17, n=9), 0, .07, "kawara", r=.02), 0, 3.82, 3.27), place(flat_star(.12, "gold", pat="glow"), 0, 3.82, 3.345)], EX) + place(chochin(), EX - 1.48, 2.62, 3.02) + place(chochin(), EX + 1.48, 2.62, 3.02)
+    z = np.linspace(1.10, 3.28, 4); M += place(sweep(np.column_stack([0*z, 0*z + 3.72 + .05, z]), [(q*.72, w*.72) for q, w in RIDGE], "kawara", skip=(0,)) + [place(board(circle(.17, n=9), 0, .07, "kawara", r=.02), 0, 3.82, 3.27), place(flat_star(.12, "gold", pat="glow"), 0, 3.82, 3.345)], EX) + place(potted_pine(1), EX - 1.52, 0, 3.12, turn=20) + place(potted_pine(4), EX + 1.52, 0, 3.12, turn=-150)
     # left: round window with paper, the pine before it
     M += place(on(3, -x0, still([frame(circle(.72, n=16), .12, .10, "woodD", .02), pane(circle(.72, n=16), .03, "shoji"), *[place(board(rect(.05, 1.40, 0, -.70), .04, .075, "woodD", r=.004), lean=a) for a in (32, -32)]])), 0, 1.72, -1.42) + place(pine(), -4.72, 0, -1.70)
     # right: a long window with bars; bamboo; parasol and bench
     M += place(on(1, x1, paper_window(1.9, .80, 1, bars=6)), 0, 1.32, -.60)
-    for i, (a, c, h, l) in enumerate(((4.76, -2.95, 5.0, (-.05, .1)), (4.66, -2.25, 5.9, (.0, -.15)), (4.72, -1.55, 5.3, (.03, .25)))): M += place(bamboo(h, l, i + 4), a, 0, c)
+    for i, (a, c, h, l) in enumerate(((4.64, -3.35, 2.95, (.02, -.10)), (4.76, -2.65, 3.5, (.08, .0)), (4.68, -1.95, 2.8, (.08, .16)))): M += place(bamboo(h, l, i + 4), a, 0, c)
     M += place(parasol(), 4.14, 0, 2.50, tilt=4, lean=-2) + place(tea_bench(), 4.08, 0, 2.98, turn=-14)
     # behind: a paper window, a small door, persimmons on their strings, wood for the bath, a barrel, a chimney
     bk = lambda m, x, y=0: place(on(2, -z0, m), x, y, 0); M += bk(paper_window(1.9, .95, 2), -1.85, 1.24) + bk(shoji(.98, 1.92, .9, "woodD"), 1.72, .50) + bk(still([box(1.3, .30, .5, "stoneD", "stone", z=.27, r=.04)]), 1.72) + [rod((.05, 2.58, z0 - .42), (1.05, 2.58, z0 - .42), .025, "woodL", 4)]
-    for i in range(3): q = .22 + i*.30; M.append(rod((q, 2.58, z0 - .42), (q, 1.50 + .08*(i % 2), z0 - .42), .010, "paper", 3)); M += [pea((q + .01*(j % 2), 2.32 - .23*j, z0 - .42), (.085, .080, .085), "coral" if (i + j) % 3 else "gold", 0) for j in range(4)]
-    logs = [(.02 + .21*i + .105*(j % 2), .11 + .185*j) for j in range(4) for i in range(5 - (j % 2))]; M += place(on(2, 0, still([spin([(.10, -.42), (.10, 0), (0, 0)], "wood" if k % 3 else "bark", n=6) if False else place(spin([(.10, -.42), (.10, 0)], "bark", n=6), 0, 0, 0, tilt=90) for k in range(0)])), 0, 0, 0) if False else []
+    for i in range(3): q = .22 + i*.30; M.append(rod((q, 2.58, z0 - .42), (q, 1.50 + .08*(i % 2), z0 - .42), .010, "paper", 3)); M += [pea((q + .01*(j % 2), 2.32 - .27*j, z0 - .42), (.098, .090, .098), "coral" if (i + j) % 3 else "gold", 0) for j in range(3)]
+    logs = [(.02 + .21*i + .105*(j % 2), .11 + .185*j) for j in range(3) for i in range(5 - (j % 2))]; M += place(on(2, 0, still([spin([(.10, -.42), (.10, 0), (0, 0)], "wood" if k % 3 else "bark", n=6) if False else place(spin([(.10, -.42), (.10, 0)], "bark", n=6), 0, 0, 0, tilt=90) for k in range(0)])), 0, 0, 0) if False else []
     for k, (a, c) in enumerate(logs): M += still([place(spin([(.102, 0), (.102, .44)], "bark", n=6), -.55 - a, c, z0 - .62, tilt=90) if c > .6 or a < .1 else None, make([(-.55 - a + .102*sin(q), c + .102*cos(q), z0 - .625) for q in np.linspace(0, 2*pi, 7)[:-1]], [(0, 0, -1)]*6, [(0, i, i + 1) for i in range(1, 5)], "woodL" if k % 3 else "peach")])
     M += still([spin([(.24, 0), (.30, .20), (.30, .46), (.25, .66), (.21, .66), (.21, .60)], "wood", "planks", n=9, x=2.72, z=z0 - .36, crease=60), disc(.22, .60, "water", "water", n=9, x=2.72, z=z0 - .36), spin([(.292, .14), (.312, .17), (.312, .21)], "gold", n=9, x=2.72, z=z0 - .36), spin([(.312, .45), (.300, .49)], "gold", n=9, x=2.72, z=z0 - .36)])
     M += place(still([box(.62, 1.0, .62, "white", "plaster", r=.02), box(.78, .12, .78, "kawara", y=1.0, r=.03, under=True), *pole(0, 0, 1.1, 1.36, .40), box(.66, .09, .66, "kawara", y=1.34, r=.03, under=True)]), 1.75, 3.55, -2.30)
@@ -224,9 +226,9 @@ def wa():
         for c in (1, -1): M += pole(sx + a*1.09, CZ + c*.69, 4.1, 5.26, .15)
     for k in (0, 2): M += place(on(k, .72, paper_window(1.74, .62, 3)), sx, 4.52, CZ)
     for k in (1, 3): M += place(on(k, 1.12, paper_window(.80, .62, 1)), sx, 4.52, CZ)
-    M += place(still([spin([(.95, 0), (1.16, .07), (1.14, .19), (.80, .26)], "plum", n=22, crease=180)]), sx, 5.45, CZ, s=(1.10, 1, .86)) + place(daruma(), sx, 5.62, CZ, turn=-10, lean=2)
+    M += place(still([spin([(.95, 0), (1.16, .07), (1.14, .19), (.80, .26)], "plum", n=17, crease=180)]), sx, 5.45, CZ, s=(1.10, 1, .86)) + place(daruma(), sx, 5.62, CZ, turn=-10, lean=2)
     # garden before the veranda, stones from the path to both doors
-    M += place(stone_lantern(), -4.42, 0, 3.42, turn=20) + [dome_bush(-3.62, 3.62, .42, .60, "leaf3", 2), dome_bush(-3.02, 3.84, .30, .42, "blossom", 5), dome_bush(-4.80, 2.78, .28, .42, "leaf1", 7), dome_bush(3.30, 1.75, .34, .52, "leaf1", 8)] + still([place(block(ring_plan(r, 7), 0, .06, "stone", r=.03), q, 0, w, turn=a) for q, w, r, a in ((-1.05, 3.30, .30, 10), (-.55, 3.80, .28, 40), (.30, 3.72, .32, 0), (1.05, 3.50, .27, 25))])
+    M += place(stone_lantern(), -4.42, 0, 3.42, turn=20) + [dome_bush(-3.62, 3.62, .42, .60, "leaf3", 2), dome_bush(-3.02, 3.84, .30, .42, "blossom", 5), dome_bush(-4.80, 2.78, .28, .42, "leaf1", 7)] + still([place(block(ring_plan(r, 7), 0, .06, "stone", r=.03), q, 0, w, turn=a) for q, w, r, a in ((-1.05, 3.30, .30, 10), (-.55, 3.80, .28, 40), (.30, 3.72, .32, 0), (1.05, 3.50, .27, 25))])
     return M
 
 def together(main, move):
@@ -239,5 +241,5 @@ def together(main, move):
     return out
 if __name__ == "__main__":
     move = {"wa__noren": (noren(), (EX, 2.52, 2.98)), "wa__chime": (chime(), (-3.2, 2.42, 2.30))}; m = together(wa(), move); main = m.pop("main"); m = {"wa": main, **m}
-    write(os.path.join(HERE, "..", "out", "wa.glb"), m, {"wa": {"lamps": [[-.9, 6.9, .75, 1.2], [EX - 1.48, 2.2, 3.05, .55], [EX + 1.48, 2.2, 3.05, .55], [-2.3, 1.6, 2.1, .9], [-4.42, 1.1, 3.42, .45], [-3.7, 1.7, -1.42, .6]], "smoke": [1.75, 5.1, -2.30], "top": round(float(main["p"][:, 1].max()), 2)},
+    write(os.path.join(HERE, "..", "out", "wa.glb"), m, {"wa": {"lamps": [[-.75, 6.9, -1.6, 1.35], [-2.3, 1.6, 2.1, .9], [-4.42, 1.1, 3.42, .45], [-3.7, 1.7, -1.42, .6]], "smoke": [1.75, 5.1, -2.30], "top": round(float(main["p"][:, 1].max()), 2)},
         "wa__noren": {"at": list(move["wa__noren"][1]), "sway": ["x", 5, 3.6]}, "wa__chime": {"at": list(move["wa__chime"][1]), "sway": ["z", 9, 2.4]}})

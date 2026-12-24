@@ -91,10 +91,17 @@ def ribbon(a, r0, y0, r1, y1, w0, w1, rows=6):
     for i in range(rows):
         t = i/(rows - 1); r = r0 + (r1 - r0)*t**.62; y = y0 + .06*sin(pi*min(t*3, 1)) - (y0 - y1)*t**1.7; w = w0 + (w1 - w0)*t; G.append([((q*w/2)*cos(a) + (r - .05*q*q)*sin(a), y, -(q*w/2)*sin(a) + (r - .05*q*q)*cos(a)) for q in (-1, 0, 1)]); O += [(sin(a), .3, cos(a))]*3; C += ["white", "water" if i < rows - 1 else "white", "white"]
     return both_sides(sheet(G, C, "water", uv=[(q*.5 + a, i*.16) for i in range(rows) for q in (-1, 0, 1)], out=O))
+def basin(r, y, n, k, per, inner, power=.55, a0=0.0):
+    """Water that is deep blue under the rim and light in the middle, so that every bowl is seen as a bowl from above."""
+    m = n*per; A = np.linspace(0, 2*pi, m, endpoint=False); R = r*(1 - k*(1 - np.abs(np.cos(A*n/2))**power)); p = [(0, y, 0)] + [(sin(t + a0)*q*f, y, cos(t + a0)*q*f) for f in (inner, 1) for t, q in zip(A, R)]; c = ["water"]*(m + 1) + ["blue"]*m
+    return make(p, [(0, 1, 0)]*len(p), [(0, 1 + i, 1 + (i + 1) % m) for i in range(m)] + [q for i in range(m) for a, b in [(1 + i, 1 + (i + 1) % m)] for q in ((a, a + m, b + m), (a, b + m, b))], c, "water", uv=[(x, z) for x, _, z in p])
+def foam(x, y, z, r0, r1, n=10):
+    """A white ring on the water."""
+    return disc(r1, y, "white", n=n, x=x, z=z, r0=r0)
 def fountain_water():
-    M = [pool(2.92, .60, N8, .13, 5), pool(1.55, 2.055, N8, .15, 4, a0=pi/8), pool(.84, 3.045, 6, .17, 4)]
+    M = [basin(2.92, .60, N8, .13, 5, .74), basin(1.55, 2.055, N8, .15, 4, .66, a0=pi/8), basin(.84, 3.045, 6, .17, 4, .55)]
     for i in range(N8):
-        a = 2*pi*(i + .5)/N8; M += ribbon(a, 1.70, 2.12, 2.24, .59, .20, .34); x, z = sin(a)*2.27, cos(a)*2.27; M.append(ball(.26, "white", "plain", x, .59, z, 8, 2, (1, .30, .8), 0))
+        a = 2*pi*(i + .5)/N8; M += ribbon(a, 1.70, 2.12, 2.24, .59, .20, .34); x, z = sin(a)*2.27, cos(a)*2.27; M += [ball(.24, "white", "plain", x, .59, z, 6, 2, (1, .34, .8), 0), foam(x, .606, z, .31, .37, 8)]
     for i in range(6): a = 2*pi*i/6; M += ribbon(a, .92, 3.05, 1.18, 2.05, .16, .25, 5)
     M.append(spin([(.42, 3.04), (.30, 3.17), (.17, 3.22), (.08, 3.16)], "white", "plain", 8, crease=180)); return M
 def fountain_star(): return puff(.84, .30, soft_=1, round_=.17, rows=((1, 0), (.90, .55), (.55, .92)))
@@ -111,10 +118,10 @@ def bench(col="pink", wide=0.0):
     M += [place(board(cloud_top(1.80 + wide, .50, .86, 3, .13, 4), -.05, .05, col, "planks", r=.03, holes=[star(.155, .5, 0, .74)], back=True), m, .02, -.28, tilt=-9)]
     for x in (-a - .02, b + .02): M += place(plate(arch(.66, .66, 0, 0, 8), -.055, .055, "white"), x, 0, -.02, turn=90)
     return M
-def street_lamp(h=2.95, col="navy", basket=None):
-    """Bell foot, slim post, an egg of milk glass in a cup, a hat that swings out, a star. h: height of the light."""
-    M = [spin([(.31, 0), (.27, .09), (.13, .18), (.07, .55), (.055, h - .50)], col, "shine", 5, crease=180), spin([(.055, h - .50), (.12, h - .42), (.215, h - .25)], col, "shine", 7, crease=180), spin([(.07, 1.02), (.125, 1.08), (.07, 1.14)], "gold", "shine", 6, crease=180)]
-    M += [spin([(.17, h - .28), (.26, h - .08), (.25, h + .10), (.18, h + .27)], "lamp", "lamp", 7, crease=180), spin([(.16, h + .24), (.36, h + .22)], "navyD", n=7), spin([(.36, h + .22), (.27, h + .32), (.09, h + .46), (0, h + .64)], col, "shine", 7, crease=180), *place(spark(.19, .08), 0, h + .69, 0)]
+def street_lamp(h=2.95, col="navy", basket=None, n=14):
+    """Bell foot, slim post, an egg of milk glass in a cup, a hat that swings out like a bell, a star. h: height of the light. People stand right beside it: glass, cup and hat are really round."""
+    M = [spin([(.31, 0), (.29, .07), (.15, .17), (.075, .50), (.055, h - .50)], col, "shine", 7, crease=180), spin([(.055, h - .50), (.12, h - .40), (.215, h - .25), (.17, h - .235)], col, "shine", n, crease=60), spin([(.07, 1.02), (.125, 1.08), (.07, 1.14)], "gold", "shine", 6, crease=180)]
+    M += [spin([(.165, h - .26), (.235, h - .15), (.265, h - .01), (.245, h + .14), (.18, h + .27)], "lamp", "lamp", n, crease=180), spin([(.16, h + .245), (.37, h + .215)], "navyD", n=n), spin([(.37, h + .215), (.385, h + .235), (.29, h + .33), (.13, h + .43), (.055, h + .56)], col, "shine", n, crease=180), *place(puff(.18, .085, soft_=1, rows=((1, 0),)), 0, h + .70, 0)]
     if basket: M += place(basket_of(basket), .0, 1.66, .0)
     return M
 def basket_of(cols):
@@ -239,24 +246,80 @@ def heap(c, r, col, blooms, seed, s=.12):
     return M
 BEDS = {0: ("rose", "white", "pink", "coral", "pinkL"), 1: ("gold", "white", "coral", "yellow", "peach"), 2: ("lilac", "white", "pink", "peri", "pinkL"), 3: ("sky", "white", "peri", "yellow", "lilac")}
 GAPS = ((18.6, 54.4), (63.6, 80.2))      # between them people walk from the road to the benches (js/folk.js: 13.9 and 58.9 degrees in every quarter)
-def beds():
-    """A trimmed hedge along the road; before it a leafy bank that falls toward the square, full of open flowers, their colours in groups that run into each other; a few hydrangeas."""
+def steps():
+    """Stepping stones through the beds, for people on the way to a bench."""
     M = []
     for q in range(4):
-        cols = BEDS[q]
-        for a0, a1 in GAPS:
-            R = np.random.RandomState(q*5 + int(a0)); L = rad(a1 - a0)*11.85; b0 = q*90 + a0
-            M.append(hedge(b0, q*90 + a1, 12.68, w=.24, h=.44, col="mint", seed=q*7 + int(a0), step=.66, S=((-1, 0), (-.95, .72), (0, 1.06), (.95, .72), (1, 0))))
-            K = max(4, round(L/.70)); G = []
-            for i in range(K + 1): e = [.35, .9][min(i, K - i)] if min(i, K - i) < 2 else 1; G.append([(*[pol(b0 + (a1 - a0)*(.01 + .98*i/K), 11.86 + x*(.6 + .4*e))[0]], y*e*(1 + .12*sin(i*2.2)), pol(b0 + (a1 - a0)*(.01 + .98*i/K), 11.86 + x*(.6 + .4*e))[1]) for x, y in ((-.58, 0), (-.30, .20), (.50, .36), (.62, 0))])
-            cc = [("leaf2", w, w, "mint") for i in range(K + 1) for w in [cols[int(i*L/K/1.25) % 5] if 0 < i < K else "leaf2"]]; m = sheet(G, [w for r in cc for w in r], "fluff", b=np.full(4*(K + 1), .5), uv=np.zeros((4*(K + 1), 2)), out=(0, 1, 0)); m["hold"][:] = .45; M.append(m); n = round(L*4.2)
-            for i in range(n):
-                u = (i + .5)/n; k = i % 3; e = min(1, min(u, 1 - u)*L/.5); x = (-.42, .02, .40)[k]*(.6 + .4*e) + R.uniform(-.06, .06); y = np.interp(x, (-.58, -.30, .50), (0, .20, .36))*(.45 + .55*e); g = cols[int(u*L/1.25 + R.uniform(-.2, .2) + 1 + (k == 1)*1.0) % 5]; X, Z = pol(b0 + (a1 - a0)*(.02 + .96*u), 11.86 + x)
-                M.append(place(small_bloom(g, "white" if g in ("gold", "yellow") else "gold"), X, y + .06 + .03*(i % 2), Z, turn=R.uniform(0, 360), tilt=-79 + R.uniform(-9, 9), lean=R.uniform(0, 72), s=R.uniform(.195, .245)))
-            for k in range(2 if L > 5 else 1): u = (.27, .76)[k] if L > 5 else .5; x, z = pol(b0 + (a1 - a0)*u, 12.16); M += place(heap((0, .36, 0), (.40, .34, .36), (("pink", "pinkL"), ("white", "peach"), ("peri", "lilac"), ("sky", "white"))[q][k], ("white", "yellow", "white"), q*3 + k, .14), x, 0, z, turn=b0)
-        for g in (13.9, 58.9):       # stepping stones for them
-            for k, r in enumerate((11.55, 12.45)): x, z = pol(q*90 + g + (.7 if k % 2 else -.6), r); M.append(place(block([(cx*.36*(1 + .12*sin(i*2.3 + k)), cz*.29*(1 + .12*cos(i*1.9 + k))) for i, (cx, cz) in enumerate(ring_plan(1, 7))], .0, .05, "warmstone", r=0), x, 0, z, turn=k*40 + q*17))
+        for g in (13.9, 58.9):
+            for k, r in enumerate((11.55, 12.45)): x, z = pol(q*90 + g + (.7 if k % 2 else -.6), r); M.append(place(block([(cx*.36*(1 + .12*sin(i*2.3 + k)), cz*.29*(1 + .12*cos(i*1.9 + k))) for i, (cx, cz) in enumerate(ring_plan(1, 9))], .0, .05, "warmstone", r=0), x, 0, z, turn=k*40 + q*17))
     return coarse(M)
+# little plants, each one node at the origin and drawn many times like the trees (kind "tuft_..." in the list `trees` of plaza.json)
+def blade(a, r0, h, lean_, w, col):
+    """One leaf that grows out and bends over; seen from both sides (4 triangles)."""
+    u, v = np.array((sin(a), 0, cos(a))), np.array((cos(a), 0, -sin(a))); b, m, t = u*r0, u*(r0 + lean_*.40) + (0, h*.60, 0), u*(r0 + lean_) + (0, h, 0)
+    q = make([b, m - v*w, m + v*w, t], [u*.45 + (0, .9, 0)]*4, [(0, 2, 1), (1, 2, 3)], col, "leaf", b=[.1, .5, .5, .95], open_=True); w_ = dict(q); w_["t"] = q["t"][:, ::-1]; return [q, w_]
+def flipped(m): q = dict(m); q["t"] = m["t"][:, ::-1]; return q      # the back of a leaf or petal, with the light of its front
+def daisy(col, heart_="gold"):
+    """A flower with five round petals, 2 units wide, looks to +z; its back is as bright as its front (23 triangles)."""
+    A = [2*pi*i/5 for i in range(5)]; p = [(0, 0, .02)] + [(cos(a + k)*q, sin(a + k)*q, z) for a in A for k, q, z in ((-.50, .66, .10), (-.24, 1.0, .0), (.24, 1.0, .0), (.50, .66, .10))]; m = 5*4; n = [(x*.45, y*.45 + .1, 1) for x, y, _ in p]
+    f = make(p, n, [(0, 1 + i, 1 + (i + 1) % m) for i in range(m) if i % 4 != 3], col, open_=True); b = flipped(make([(0, 0, -.12)] + [(cos(a)*.98, sin(a)*.98, -.02) for a in A], [(cos(a)*.4, sin(a)*.4 + .1, 1) for a in [0] + A], [(0, 1 + i, 1 + (i + 1) % 5) for i in range(5)], col, open_=True))
+    h = make([(cos(a)*.34, sin(a)*.34, .13) for a in (0, pi/2, pi, pi*1.5)], [(0, .1, 1)]*4, [(0, 1, 2), (0, 2, 3)], heart_, open_=True); return [f, b, h]
+def tulip(col, tip):
+    """A closed, plump cup .22 high, its foot at the origin; soft points, a lighter inside: 36 triangles."""
+    n = 6; A = [2*pi*i/n for i in range(n)]; ring = lambda q, y: [(sin(a)*q, y, cos(a)*q) for a in A]; p = [(0, 0, 0)] + ring(.078, .045) + ring(.098, .115) + [(sin(a)*(.070 if i % 2 else .066), .222 if i % 2 else .188, cos(a)*(.070 if i % 2 else .066)) for i, a in enumerate(A)]; nn = [(0, -1, 0)] + [(sin(a), -.3, cos(a)) for a in A] + [(sin(a), .15, cos(a)) for a in A] + [(sin(a), .5, cos(a)) for a in A]
+    t = [(0, 1 + i, 1 + (i + 1) % n) for i in range(n)] + [q for k in (0, n) for i in range(n) for a, b in [(1 + k + i, 1 + k + (i + 1) % n)] for q in ((a, b, b + n), (a, b + n, a + n))]; M = [make(p, nn, t, col, open_=True)]
+    return M + [make([(0, .15, 0)] + p[2*n + 1:], [(0, 1, 0)]*(n + 1), [(0, 1 + i, 1 + (i + 1) % n) for i in range(n)], tip, open_=True)]
+def stem(a, b, col="leafD"):
+    a, b = np.array(a, float), np.array(b, float); d = np.array((.011, 0, .011)); q = make([a - d, a + d, b], [(1, .4, -1)]*3, [(0, 1, 2)], col, open_=True); w_ = dict(q); w_["t"] = q["t"][:, ::-1]; return [q, w_]
+def tuft(F, seed, leaves_=6, green=("leaf2", "leaf1"), kind="daisy"):
+    """A plant with standing flowers of two sizes: F = [(colour, heart or tip, distance from the middle, height, size), ...]"""
+    R = np.random.RandomState(seed); M = []
+    for i in range(leaves_): a = 2*pi*i/leaves_ + R.uniform(-.25, .25); M += blade(a, .03, R.uniform(.17, .27), R.uniform(.17, .27), .050, green[i % 2])
+    for i, (c, c2, r, h, s_) in enumerate(F):
+        a = i*2.4 + seed; p = np.array((sin(a)*r, h, cos(a)*r)); foot = (p[0]*.25, 0, p[2]*.25); out_ = min(62, 28 + r*150)       # the outer ones look outward
+        if kind == "tulip": M += stem(foot, p + (0, .02, 0)) + place(tulip(c, c2), *p, turn=math.degrees(a), tilt=out_*.35, s=s_)
+        else: M += stem(foot, p - (0, .01, 0)) + place(daisy(c, c2), *p, turn=math.degrees(a), tilt=out_ - 90, s=s_)
+    return M
+def tuft_pink(): return tuft([("rose", "gold", .03, .45, .145), ("pinkL", "gold", .19, .35, .135), ("white", "gold", .21, .30, .125), ("pink", "yellow", .23, .24, .13), ("white", "gold", .31, .16, .09)], 3)
+def tuft_sky(): return tuft([("peri", "yellow", .03, .44, .14), ("white", "gold", .19, .34, .13), ("sky", "yellow", .21, .29, .135), ("lilac", "gold", .23, .24, .13), ("sky", "white", .31, .16, .09)], 5)
+def tuft_tulip(): return tuft([("coral", "peach", .04, .40, 1.30), ("yellow", "gold", .17, .30, 1.15), ("rose", "pink", .20, .25, 1.10), ("gold", "yellow", .22, .17, .92)], 8, 6, ("mint", "leaf1"), "tulip")
+def tuft_bush():
+    """A little round bush: three soft balls, some white blossoms."""
+    B = [((0, .27, 0), (.42, .37, .40), 1), ((-.31, .16, .10), (.27, .24, .26), 0), ((.30, .17, -.08), (.28, .24, .27), 0)]; M = [leaves(B, "leaf1", 6, ((0, .15, 0), (.6, .5, .5)), ground=-.03)]
+    for i, (j, a, e, k) in enumerate(((0, 30, 50, .085), (0, 170, 40, .08), (0, 285, 45, .08), (0, 100, 72, .07))): M += on_ball(small_bloom(("white", "yellow")[i % 2], ("gold", "white")[i % 2]), B[j][0], B[j][1], a, e, k, .02)
+    return M
+def tuft_grass():
+    R = np.random.RandomState(2); M = []
+    for i in range(7): M += blade(i*2.4, .05 + .05*(i % 3), R.uniform(.18, .34), R.uniform(.08, .18), .030, ("leaf1", "leaf2", "leaf3")[i % 3])
+    return M
+def tuft_petals():
+    """Petals the wind has laid on the ground, in a loose bow."""
+    R = np.random.RandomState(12); M = []
+    for i in range(11): a, r = R.uniform(0, 6.28), R.uniform(.15, 1.0); s_ = R.uniform(.055, .085); x, z = sin(a)*r, cos(a)*r*.55; b = R.uniform(0, 6.28); M.append(make([(x + cos(b + t)*s_*q, .022, z + sin(b + t)*s_*q) for t, q in ((0, 1.0), (1.05, .75), (2.45, .80), (3.83, .80), (5.23, .75))], [(0, 1, 0)]*5, [(0, 1, 2), (0, 2, 3), (0, 3, 4)], ("blossom", "blossom", "pinkL")[i % 3], open_=True))
+    return M
+TUFTS = {"tuft_pink": tuft_pink, "tuft_sky": tuft_sky, "tuft_tulip": tuft_tulip, "tuft_bush": tuft_bush, "tuft_grass": tuft_grass, "tuft_petals": tuft_petals}
+def meadow(T):
+    """Where the little plants stand: beds between square and road, feet of the houses, edges of the ways, petals under the cherries. Adds to the list of the trees."""
+    R = np.random.RandomState(4); put = lambda x, z, s_, k: T.append([round(float(x), 2), round(float(z), 2), round(float(s_), 2), round(float(R.uniform(0, 6.28)), 2), k]); main = ("tuft_pink", "tuft_tulip", "tuft_sky", "tuft_sky"); other = ("tuft_tulip", "tuft_pink", "tuft_pink", "tuft_tulip")
+    for q in range(4):
+        for a0, a1 in GAPS:
+            L = rad(a1 - a0)*12.1; n = round(L/.92); b0 = q*90 + a0
+            for i in range(n + 1):       # behind: bushes at both ends and in between, tall flowers beside them
+                a = b0 + (a1 - a0)*i/n; end = i in (0, n); b = end or i % 3 == 1 and 1 < i < n - 1; put(*pol(a, (12.25 if end else 12.62) + R.uniform(-.05, .05)), (.86 if end else R.uniform(1.0, 1.2)) if b else R.uniform(1.25, 1.45), "tuft_bush" if b else (main if i % 2 else other)[q])
+            n = round(L/.76)
+            for i in range(n):       # in front: low ones in groups of a colour
+                u = (i + .5)/n; e = min(u, 1 - u)*L; k = main[q] if int(u*L/1.7 + q*.5) % 2 == 0 else other[q]; put(*pol(b0 + (a1 - a0)*u, 11.72 + (.18 if e < .5 else 0) + (.16 if i % 2 else -.10)), R.uniform(.82, 1.08), "tuft_grass" if i % 6 == 4 else k)
+    for j, s in enumerate(OLD["slots"]):       # left and right of every door, where the way arrives
+        c, d = cos(s["ry"]), sin(s["ry"]); k1, k2 = main[j % 4], other[(j + 1) % 4]
+        for q in (-1, 1):
+            for lx, lz, k, z_ in ((2.20, .55, k1, 1.25), (2.62, .25, "tuft_bush", .8), (1.95, 1.25, k2, .95), (1.62, 2.1, "tuft_grass", 1.1)):
+                x, z = q*(lx + R.uniform(-.06, .06)), s["front"] + lz; put(s["x"] + x*c + z*d, s["z"] - x*d + z*c, z_, k)
+    for k in range(12):       # the round corners of the lawns
+        for q in (-1, 1): put(*pol(30*k + 15 + q*(4.6 + R.uniform(-.8, .8)), 17.75 + R.uniform(0, .3)), R.uniform(.95, 1.2), ("tuft_grass", main[k % 4])[(k + (q > 0)) % 2]); put(*pol(30*k + 15 + q*8.0, R.uniform(19.6, 21.5)), 1.1, "tuft_grass")
+    for a, r, s_, kind in NEAR:
+        if kind == "tree_c" and r < 30: x, z = pol(a, r); [put(x + dx, z + dz, 1.5, "tuft_petals") for dx, dz in ((.6, 1.1), (-1.0, .3))]
+    for a, r in ((20, 14.6), (100, 15.4), (112, 8.2), (292, 14.4), (300, 15.8), (262, 7.8), (200, 14.9), (340, 7.0), (75, 6.4), (18, 6.9)): put(*pol(a, r), 1.3, "tuft_petals")
+    return T
 
 # ================================================================ the gate to My Home: a round bow of roses with a little house on it
 def mini_house(w=1.7, d=1.5, y=1.1, h=1.25, roof="coral", wall="cream", door_="teal", trim="white", over=.24, front=.2, chimney=1, n=3, lit=True, windows=True, heart_=False, pat="tiles", swing=1.34):
@@ -445,11 +508,11 @@ def windmill():
 def sheep(k=0):
     c = "paper" if k % 3 else "pinkL"; M = [leaves([((0, .46, 0), (.46, .35, .34), 1)], "white" if k % 4 else "peach", 3 + k, bump=.10), ball(.17, c, x=.44, y=.58, z=0, n=6, k=3, s=(1.1, 1, .85)), leaves([((.38, .74, 0), (.16, .11, .16), 0)], "white", 8)]
     return M + [pin((x, 0, z), (x, .28, z), .045, "woodD", 3) for x in (-.22, .20) for z in (-.14, .14)]
-def field(a, r, w, d, cols, rows=8, turn=0):
-    """Rows of flowers that run out from the town: low leafy waves with the lawn between them."""
-    M = []; h = w/rows
+def field(a, r, rows, long, cols, turn=0, gap=1.75):
+    """A flower farm: round cushions of blossoms side by side in straight rows along the railway, every row in its own colour, a dark green foot under each."""
+    M = []
     for i in range(rows):
-        x = (i + .5)*h - w/2; dd = d*(1 - .12*abs(sin(i*1.9))); c = cols[i % len(cols)]; Z = np.linspace(-dd/2, dd/2, 7); k = [.12, 1.02, .92, 1.08, .94, 1.0, .12]; G = [[(x + q*h*.45*f, .0 if abs(q) == 1 else .46*f*(f > .2), z) for z, f in zip(Z, k)] for q in (-1, 0, 1)]; m = sheet(G, c, "fluff", b=np.full(21, .5), uv=np.zeros((21, 2)), out=[(q, .8, 0) for q in (-1, 0, 1) for _ in Z]); m["hold"][:] = .6; M.append(m)
+        for k in range(long): h = .66 + .10*sin(i*2.1 + k*1.7); c = cols[i % len(cols)]; m = spin([(.72, 0), (.62, .62*h), (0, h)], c, "fluff", 6, crease=180); M.append(place(paint(m, lambda p: "leafD" if p[1] < .01 else None), (k - (long - 1)/2)*gap + (i % 2)*gap*.5, 0, (i - (rows - 1)/2)*gap*1.05, turn=i*20 + k*31))
     return at(a, r, M, turn=turn)
 def balloon():
     """A balloon with stars, its basket at (0, 0, 0)."""
@@ -466,8 +529,8 @@ def far():
         G += [m for q in (-1, 1) for v in both_sides(decal(rect(1.1, .06, q*1.9, .15), 1.25, "white")[0]) + [w for j in range(4) for w in both_sides(decal([(q*(1.45 + .3*j) + x, y) for x, y in ((-.05, 0), (.05, 0), (.05, .27), (0, .34), (-.05, .27))], 1.25 + .01, "white")[0])] for m in [v]]
         M += at(a, r, G + H, turn=180 + R.uniform(-22, 22), s=s)
     T, W, hub = windmill(); x, z = pol(*MILL); q = MILL[0] + 180 + 18; M += place(T, x, 0, z, turn=q); hub = turn_matrix(q) @ hub + (x, 0, z); W = place(W, turn=q); ax = turn_matrix(q) @ np.array((0, 0, 1.0))
-    M += field(181.5, 58, 11, 9, ("lilac", "peri", "lilac"), 8, 8) + field(200, 55.5, 9, 7, ("yellow", "gold"), 7, -10) + field(152.5, 53.0, 8, 6, ("pink", "rose", "white", "pinkL"), 7, 5) + field(247, 55, 10, 8, ("pink", "white", "rose"), 7, 12) + field(110, 54, 12, 8, ("yellow", "gold"), 7, -6) + field(300, 54, 11, 7, ("lilac", "white", "peri"), 7) + field(55, 54, 11, 7, ("pink", "pinkL"), 7)
-    for i, (a, r, t) in enumerate(((187.5, 51.0, 40), (189.3, 52.4, 200), (190.6, 50.6, 120), (192.2, 52.6, 10), (158.0, 50.8, 300), (156.2, 52.2, 150))): M += at(a, r, sheep(i), turn=t, s=1.25)
+    M += field(152.0, 55.5, 4, 6, ("rose", "yellow", "lilac", "pink"), 0) + field(110, 54.5, 4, 5, ("gold", "coral", "yellow", "rose"), 0) + field(246, 55, 4, 5, ("lilac", "pink", "peri", "rose"), 0)
+    for i, (a, r, t) in enumerate(((187.5, 51.0, 40), (189.3, 52.4, 200), (190.6, 50.6, 120), (192.2, 52.6, 10), (162.0, 50.4, 300), (160.2, 51.6, 150))): M += at(a, r, sheep(i), turn=t, s=1.25)
     for i in range(15):       # soft hills in two rows
         a = i*24 + R.uniform(-5, 5); r = (100, 119)[i % 2] + R.uniform(-4, 6); w = R.uniform(21, 30); h = (R.uniform(8, 11), R.uniform(13, 18))[i % 2]; x, z = pol(a, r); M.append(place(spin([(1, -.14), (.86, .32), (.60, .68), (.28, .93), (0, 1)], ("leaf1", "leaf3")[i % 2], n=14, crease=180), x, 0, z, turn=R.uniform(0, 90), s=(w, h, w*.72)))
     return coarse(M), coarse(W), hub, ax
@@ -516,15 +579,15 @@ def night_loco():
 # ================================================================ everything in its place
 import json
 OLD = json.load(open(os.path.join(HERE, "..", "..", "..", "..", "assets", "plaza.json"), encoding="utf-8"))   # places the app counts on stay as they are
-LAMP = 2.95; COLS = []; LAMPS = []
+LAMP = 2.95; TALL = 3.75; COLS = []; LAMPS = []
 def col(x, z, r, **k): COLS.append({"x": round(float(x), 2), "z": round(float(z), 2), "r": round(float(r), 2), **k})
 def garland(a, b, sag=.55, n=6, cols=("coral", "gold", "teal", "pink")):
-    """Star flags and little lights in turn on a cord between two lamps."""
-    a, b = np.array(a, float), np.array(b, float); f = lambda t: a + (b - a)*t - np.array((0, sag*4*t*(1 - t), 0)); d = nrm((b - a)*(1, 0, 1)); ang = math.degrees(math.atan2(-d[2], d[0])); M = [tube([f(t) for t in np.linspace(0, 1, 5)], .014, "white", n=3, segs=6, ends=False)]
+    """Flags and little round lights in turn on a cord between two lamps."""
+    a, b = np.array(a, float), np.array(b, float); f = lambda t: a + (b - a)*t - np.array((0, sag*4*t*(1 - t), 0)); d = nrm((b - a)*(1, 0, 1)); ang = math.degrees(math.atan2(-d[2], d[0])); M = [tube([f(t) for t in np.linspace(0, 1, 7)], .016, "white", n=3, segs=8, ends=False)]
     for i in range(n*2 - 1):
         p = f((i + 1)/(2*n))
-        if i % 2 == 0: q = [p + d*.17, p - d*.17, p - np.array((0, .40, 0))]; c = cols[(i//2) % len(cols)]; nn = np.cross(d, (0, 1., 0)); M += [make(q, [nn*k]*3, [(0, 1, 2)], c) for k in (1, -1)]
-        else: M.append(place(spin([(.0, -.15), (.07, -.08), (.0, .0)], "lamp", "lamp", 5, crease=180), *p))
+        if i % 2 == 0: q = [p + d*.19, p - d*.19, p - np.array((0, .42, 0))]; c = cols[(i//2) % len(cols)]; nn = np.cross(d, (0, 1., 0)); M += [make(q, [nn*k]*3, [(0, 1, 2)], c) for k in (1, -1)]
+        else: M.append(place(spin([(.0, -.19), (.065, -.16), (.085, -.10), (.055, -.03), (.0, .0)], "lamp", "lamp", 7, crease=180), *p))
     return M
 def bed_spots():
     for q in range(4):
@@ -532,42 +595,43 @@ def bed_spots():
             n = max(2, round(rad(a1 - a0)*12.3/1.05))
             for i in range(n): x, z = pol(q*90 + a0 + (a1 - a0)*(i + .5)/n, 12.25); col(x, z, .62, bed=1)
 def square():
-    M = fountain(); col(0, 0, 3.5); W = fountain_water(); C = ("pink", "mint", "yellow", "sky", "lilac", "coral", "sage", "peri")
+    M = fountain(); H = []; col(0, 0, 3.5); W = fountain_water(); C = ("pink", "mint", "yellow", "sky", "lilac", "coral", "sage", "peri")
     for k in range(8):
         a = 22.5 + 45*k; w = .55 if k == 3 else 0; M += at(a, 9.3, place(bench(C[k], w), turn=180)); x, z = pol(a, 9.3); col(x, z, .7)
         if w: M += at(a, 9.3, place(cat(), -1.05 if False else 1.10, .45, .06), turn=180)
-        LAMPS.append((*pol(a + 9, 10.4), LAMP))
-    P = [(x, LAMP + .10, z) for x, z, _ in LAMPS]
-    for k in range(8): p, q = np.array(P[k]), np.array(P[(k + 1) % 8]); d = nrm(q - p)*.34; M += garland(p + d, q - d)
-    for k in range(12): LAMPS.append((*pol(30*k + 5.5, 18.2), LAMP))
-    for i, (x, z, h) in enumerate(LAMPS): M += place(street_lamp(h, ), x, 0, z, turn=math.degrees(math.atan2(x, z))); col(x, z, .35)
-    M += beds(); bed_spots()
+    # four tall lamps behind the benches, twelve on the tips of the lawns: nothing stands between the south gate and the fountain
+    for k in range(4): LAMPS.append((*pol(90*k + 47, 10.9), TALL))
+    for k in range(3): p, q = [np.array((LAMPS[i][0], TALL + .36, LAMPS[i][1])) for i in (k, k + 1)]; d = nrm(q - p)*.30; H += garland(p + d, q - d, .62, 8)       # high over the heads, and not on the south side
+    for k in range(12): LAMPS.append((*pol(30*k + 15, 18.2), LAMP))
+    for i, (x, z, h) in enumerate(LAMPS): H += place(street_lamp(h), x, 0, z, turn=math.degrees(math.atan2(x, z))); col(x, z, .35)
+    M += steps(); bed_spots()
     G, top = gate(); M += place(G, 0, 0, 26); col(-2.4, 26, .5); col(2.4, 26, .5); col(-3.7, 26, .5); col(3.7, 26, .5)
     PM, PW = pond(); x, z = POND; M += place(PM, x, 0, z); W += place(PW, x, 0, z); col(x, z, 3.0)
     # the terrace of the two cafés
-    x0, z0 = pol(45, 23.6); M += place([block([(sin(t)*(3.35 + .20*cos(5*t)), cos(t)*(3.35 + .20*cos(5*t))) for t in np.linspace(0, 2*pi, 30, endpoint=False)], 0, .09, "warmstone", "flag", r=0)], x0, 0, z0)
+    x0, z0 = pol(45, 23.6); M += place([block([(sin(t)*(3.35 + .20*cos(5*t)), cos(t)*(3.35 + .20*cos(5*t))) for t in np.linspace(0, 2*pi, 30, endpoint=False)], 0, .09, "sand", "flag", r=0)], x0, 0, z0)
     for (dx, dz, c, ch, cc, ck) in ((-1.55, -.75, "pink", (20, 200), "coral", True), (1.45, -1.0, "yellow", (110, 290), "teal", False), (.10, 1.65, "mint", (60, 250), "rose", True)): M += place(cafe_table(c, ch, cc, ck), x0 + dx, .09, z0 + dz); col(x0 + dx, z0 + dz, .95)
     # the bookshop on wheels, at the north-west of the square; a letter box, the sign post, bicycles, a cloth on the lawn, birds
     def put(a, r, m, rr, turn=180): M.extend(at(a, r, m, turn=turn)); x, z = pol(a, r); (col(x, z, rr) if rr else None)
     put(224, 8.9, book_cart(), 1.15, 150); put(7.4, 19.6, letter_box(), .4, 0); put(352.2, 18.5, sign_post(), .35, 0); put(39.5, 19.8, bicycle(), .6, 60); put(196.5, 19.6, bicycle("coral", ("yellow", "white", "sky")), .6, 105); put(224, 21.0, picnic(), 0, 170)
-    for a, r, t, c in ((322, 7.2, 30, ("sky", "white")), (325, 6.8, 190, ("yellow", "white"))): put(a, r, bird(*c, s=1.15), 0, t)
-    return M, coarse(W), top
-NEAR = ((15, 23.2, 1.05, "tree_c"), (15, 29.0, .95, "tree_a"), (45, 29.2, 1.05, "tree_a"), (75, 21.6, 1.05, "tree_b"), (76, 25.6, .95, "tree_c"), (105, 22.4, 1.08, "tree_c"), (134, 21.4, 1.0, "tree_b"), (138, 26.6, 1.10, "tree_a"), (165, 22.4, 1.10, "tree_a"), (165.5, 28.6, 1.0, "tree_b"), (195, 23.4, 1.05, "tree_c"), (192, 29.4, .95, "tree_b"), (226, 25.4, 1.12, "tree_a"), (219, 22.4, .92, "tree_b"), (255, 21.6, 1.05, "tree_a"), (255.6, 26.6, .98, "tree_c"), (285, 22.4, 1.05, "tree_c"), (283, 28.0, 1.0, "tree_b"), (314, 21.6, 1.0, "tree_b"), (316, 26.4, 1.10, "tree_a"), (345, 28.2, 1.0, "tree_c"), (107.5, 38.0, .95, "tree_b"), (165, 37.4, 1.1, "tree_a"), (256, 36.0, 1.1, "tree_b"), (284, 36.5, 1.1, "tree_a"), (314, 36.5, 1.15, "tree_a"), (344, 36.5, 1.1, "tree_a"), (47, 36.5, 1.15, "tree_b"), (225, 36.6, 1.05, "tree_b"), (137, 36.2, 1.05, "tree_c"))
+    for a, r, t, c in ((322, 7.2, 30, ("sky", "white")), (325, 6.8, 190, ("yellow", "white")), (331, 7.1, 120, ("white", "pinkL")), (28, 5.4, 200, ("sky", "white")), (33, 5.8, 60, ("yellow", "white"))): put(a, r, bird(*c, s=1.25), 0, t)
+    return M, coarse(W), top, H
+NEAR = ((15, 23.2, 1.05, "tree_c"), (15, 29.0, .95, "tree_a"), (45, 29.2, 1.05, "tree_a"), (75, 21.6, 1.05, "tree_b"), (76, 25.6, .95, "tree_c"), (105, 22.4, 1.08, "tree_c"), (134, 21.4, 1.0, "tree_b"), (138, 26.6, 1.10, "tree_a"), (165, 22.4, 1.10, "tree_a"), (165.5, 28.6, 1.0, "tree_b"), (195, 23.4, 1.05, "tree_c"), (192, 29.4, .95, "tree_b"), (226, 25.4, 1.12, "tree_a"), (219, 22.4, .92, "tree_b"), (255, 21.6, 1.05, "tree_a"), (255.6, 26.6, .98, "tree_c"), (285, 22.4, 1.05, "tree_c"), (283, 28.0, 1.0, "tree_b"), (314, 21.6, 1.0, "tree_b"), (316, 26.4, 1.10, "tree_a"), (345, 28.2, 1.0, "tree_c"), (107.5, 38.0, .95, "tree_b"), (165, 37.4, 1.1, "tree_a"), (284, 36.5, 1.1, "tree_a"), (314, 36.5, 1.15, "tree_a"), (47, 36.5, 1.15, "tree_b"), (137, 36.2, 1.05, "tree_c"))
+FAR = 160
 def forest():
     """Where the trees stand: between the houses, and as groves in the country, never on a way, a field or a house."""
-    T = []; R = np.random.RandomState(21); busy = [(*pol(a, r), 5.4) for a, r, *_ in HOMES] + [(*pol(*MILL), 7.6)] + [(*pol(a, r), 6.6) for a, r in ((181.5, 58), (200, 55.5), (152.5, 53), (247, 55), (110, 54), (300, 54), (55, 54), (190, 51.5), (157, 51.5))]
+    T = []; R = np.random.RandomState(21); busy = [(*pol(a, r), 5.4) for a, r, *_ in HOMES] + [(*pol(*MILL), 7.6)] + [(*pol(a, r), 6.6) for a, r in ((152, 55.5), (246, 55), (110, 54.5), (190, 51.5), (161, 51))]
     for a in CROSS: busy += [(p[0], p[1], 3.0) for p in country_road(a, 45.5, 57, 1.5, 7 if a < 180 else -7)[1]]
     for i, (a, r, s, k) in enumerate(NEAR): x, z = pol(a, r); T.append([round(x, 2), round(z, 2), s, round(i*2.4 % 6.28, 2), k]); col(x, z, .42*s + .1)
     groves = [(R.uniform(0, 360), R.uniform(52, 88), R.uniform(3, 7)) for _ in range(64)]; n = 0
-    while n < 210:
+    while n < FAR:
         a, r, w = groves[R.randint(len(groves))]; x, z = pol(a, r); x += R.normal()*w; z += R.normal()*w*.8; d = math.hypot(x, z)
         if d < 49.5 or d > 96 or any(math.hypot(x - u, z - v) < q for u, v, q in busy) or any(math.hypot(x - t[0], z - t[1]) < 2.0 for t in T): continue
         T.append([round(x, 2), round(z, 2), round(R.uniform(1.05, 1.75), 2), round(R.uniform(0, 6.28), 2), "tree_pine" if R.rand() < .34 else "tree_far"]); n += 1
     return T
 if __name__ == "__main__":
-    sys.path.insert(0, HERE); OUT = os.environ.get("OUT") or os.path.join(HERE, "..", "out"); S, W, gate_top = square(); T = forest(); F, FW, hub, ax = far(); F2 = rail()
-    P = {"square": shaded(S), "square__star": shaded(fountain_star(), ground=False), "water": dense(join(W)), "rail": shaded(F2), "far": shaded(F), "far__mill": shaded(FW, ground=False), "far__balloon": shaded(coarse(balloon()), ground=False), **{k: shaded(f()) for k, f in (("tree_a", tree_a), ("tree_b", tree_b), ("tree_c", tree_c), ("tree_far", tree_far), ("tree_pine", tree_pine))}, "train_loco": shaded(night_loco()), "train_car": shaded(night_car())}
-    halo = [[0, STAR[1], 0, 1.3], [-2.4, 1.55, 26, .5], [2.4, 1.55, 26, .5], [0, round(gate_top + 1.0, 2), 26, .6], [round(POND[0], 2), .9, round(POND[1], 2), .7]]
+    sys.path.insert(0, HERE); OUT = os.environ.get("OUT") or os.path.join(HERE, "..", "out"); S, W, gate_top, H = square(); T = meadow(forest()); F, FW, hub, ax = far(); F2 = rail()
+    P = {"square": shaded(S), "square__lamps": shaded(H), "square__star": shaded(fountain_star(), ground=False), "water": dense(join(W)), "rail": shaded(F2), "far": shaded(F), "far__mill": shaded(FW, ground=False), "far__balloon": shaded(coarse(balloon()), ground=False), **{k: shaded(f()) for k, f in (("tree_a", tree_a), ("tree_b", tree_b), ("tree_c", tree_c), ("tree_far", tree_far), ("tree_pine", tree_pine), *TUFTS.items())}, "train_loco": shaded(night_loco()), "train_car": shaded(night_car())}
+    halo = [[0, STAR[1], 0, 1.3], [0, 1.5, 0, .9], [-2.4, 1.55, 26, .5], [2.4, 1.55, 26, .5], [0, round(gate_top + 1.0, 2), 26, .6], [round(POND[0], 2), .9, round(POND[1], 2), .7]]
     X = {"square": {"lamps": halo, "top": 5.2}, "square__star": {"at": list(STAR), "spin": [0, .5, 0]}, "far__mill": {"at": [float(v) for v in hub], "spin": [float(v)*.35 for v in ax]}, "far__balloon": {"at": [float(v) for v in BALLOON], "sway": [1, 1.2, 9]}, "train_loco": {"lamps": [[2.4, 1.1, .66, .4], [2.4, 1.1, -.66, .4], [2.35, 1.62, 0, .5]]}}
-    n = write(os.path.join(OUT, "plaza.glb"), P, X); print("square and water", n["square"] + n["square__star"] + n["water"], "of 26000; rail", n["rail"], "of 12000; far", n["far"] + n["far__mill"] + n["far__balloon"], "of 9000; train", n["train_loco"] + n["train_car"], "of 3000; far trees", sum(1 for t in T if t[4] in ("tree_far", "tree_pine")), "near", len(NEAR))
-    J = {k: OLD[k] for k in ("track", "walk", "plaza", "road", "gate", "slots")}; J.update({"cols": COLS, "lamps": [[round(x, 2), round(z, 2), h] for x, z, h in LAMPS], "pond": OLD["pond"], "trees": T, "benchTop": .45}); json.dump(J, open(os.path.join(OUT, "plaza.json"), "w"), separators=(",", ":")); print(len(COLS), "circles")
+    n = write(os.path.join(OUT, "plaza.glb"), P, X); print("square and water", n["square"] + n["square__lamps"] + n["square__star"] + n["water"], "of 26000; rail", n["rail"], "of 12000; far", n["far"] + n["far__mill"] + n["far__balloon"], "of 9000; train", n["train_loco"] + n["train_car"], "of 3000; far trees", sum(1 for t in T if t[4] in ("tree_far", "tree_pine")), "near", len(NEAR), "plants", {k: (sum(1 for t in T if t[4] == k), n[k]) for k in TUFTS}, "all plants", sum(n[t[4]] for t in T if t[4] in TUFTS))
+    J = {k: OLD[k] for k in ("track", "walk", "plaza", "road", "gate", "slots")}; J.update({"cols": COLS, "lamps": [[round(x, 2), round(z, 2), h] for x, z, h in LAMPS], "lampRings": [[4, 47, 10.9], [12, 15, 18.2]], "pond": OLD["pond"], "trees": T, "benchTop": .45}); json.dump(J, open(os.path.join(OUT, "plaza.json"), "w"), separators=(",", ":")); print(len(COLS), "circles")

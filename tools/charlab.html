@@ -51,7 +51,7 @@ if (view === "one") {
 /* everything that can be worn in one slot, side by side in the order of the catalogue: window.strip, cells of 224 x 288 (skinshots.mjs -> assets/wear/<slot>.webp).
    FRAME: middle of the picture, its height, turn of the person */
 if (view === "wear") {
-	const FRAME = {hair: [1.14, 0.98, 0.32], top: [0.66, 0.6, 0.32], bottom: [0.35, 0.62, 0.32], shoes: [0.1, 0.36, 0.62], fullBody: [0.8, 1.72, 0.32], headwear: [1.22, 0.98, 0.32], eyewear: [1.1, 0.66, 0.2], neck: [0.93, 0.66, 0.32], back: [0.72, 0.86, 2.6], faceAccessory: [1.16, 0.8, -0.5], handheld: [0.74, 0.6, 0.32]};
+	const FRAME = {hair: [1.14, 0.98, 0.32], top: [0.66, 0.6, 0.32], bottom: [0.35, 0.62, 0.32], shoes: [0.1, 0.36, 0.62], fullBody: [0.8, 1.72, 0.32], headwear: [1.22, 0.98, 0.32], eyewear: [1.1, 0.66, 0.2], neck: [0.93, 0.66, 0.32], back: [0.72, 0.86, 2.6], faceAccessory: [1.16, 0.8, -0.5], handheld: [0.65, 0.48, 0.32]};
 	const slot = Q.get("slot"), list = AVM.CATALOG.filter(x => x.slot === slot), [mid, high, ry] = FRAME[slot], cv = document.createElement("canvas"), g = cv.getContext("2d");
 	cv.width = 224 * list.length; cv.height = 288;
 	document.body.style.background = "none"; sc.clear(); sc.background = null; R.shadowMap.enabled = false; R.setPixelRatio(1); R.setSize(448, 576); cam.aspect = 448 / 576; cam.updateProjectionMatrix();
@@ -59,7 +59,7 @@ if (view === "wear") {
 	const base = AVM.equip(AVM.equip(AVM.normalize({v: 2}), "top", "top_plain"), "bottom", "bottom_slacks");
 	list.forEach((x, i) => {
 		const p = CH.makeAvatar(P, {}, {look: {...AVM.lookOf(CH, AVM.equip(slot === "faceAccessory" ? AVM.equip(base, "hair", x.id.endsWith("bows") ? "hair_twintails" : "hair_bob") : base, slot, x.id)), tall: 1}, px: 512}); p.pose(slot === "handheld" ? "hold" : "easy"); p.root.rotation.y = ry; sc.add(p.root);
-		const w = high * 448 / 576, dist = high / 2 / Math.tan(cam.fov * Math.PI / 360), ax = slot === "handheld" ? 0.14 : 0; cam.position.set(ax, mid + dist * 0.12, -dist); cam.lookAt(ax, mid, 0); R.render(sc, cam);
+		const w = high * 448 / 576, dist = high / 2 / Math.tan(cam.fov * Math.PI / 360), ax = {handheld: -0.07, faceAccessory: -0.14}[slot] || 0; cam.position.set(ax, mid + dist * 0.12, -dist); cam.lookAt(ax, mid, 0); R.render(sc, cam);
 		g.drawImage(R.domElement, i * 224, 0, 224, 288); p.root.removeFromParent();
 	});
 	window.strip = cv.toDataURL("image/png");

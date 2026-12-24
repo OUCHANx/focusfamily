@@ -13506,6 +13506,65 @@ body.fv .stage .sessbar #b-sess{
 	border-radius:50%;
 	background:var(--knob)
 }
+/* A student whose browser writes larger than usual: an em in these conditions is the size chosen in the browser, so nobody else ever gets here. Words get a line of their own before they reach each other */
+@media (max-width:19.9em),(min-width:600px) and (max-width:37em),(min-width:1024px) and (max-width:63.9em),(min-width:1600px) and (max-width:99em){
+	.u-bub{
+		grid-template-columns:minmax(0,1fr);
+		overflow-wrap:anywhere
+	}
+	:is(.sheet,.places,.drawer)>.sh :is(h2,h3,strong){
+		font-size:min(var(--fs-5),6.2vw,30px)
+	}
+	.stage .hud :is(.chip,.round){
+		font-size:min(var(--fs-2),20px);
+		line-height:1
+	}
+	.rsum .rm{
+		font-size:min(var(--fs-3),18px)
+	}
+	.rsum .rm b{
+		font-size:min(calc(var(--fs-8)*1.4),64px)
+	}
+	.feel.feel button{
+		font-size:min(var(--fs-1),4vw,18px)
+	}
+	.tmin #durV{
+		min-width:0;
+		font-size:min(var(--fs-4),22px)
+	}
+	.tmin #durV b{
+		font-size:min(calc(var(--fs-8)*1.7),84px)
+	}
+	.tlen{
+		display:flex;
+		flex-wrap:wrap
+	}
+	.q.u-row{
+		flex-wrap:wrap;
+		justify-content:flex-end
+	}
+	.q .u-txt{
+		flex:1 1 6em
+	}
+	.u-stamp{
+		font-size:13px
+	}
+	#plHere{
+		grid-template-columns:minmax(0,1fr)
+	}
+	.lgsums{
+		grid-template-columns:minmax(0,1fr)
+	}
+	#drawer .pagelinks{
+		grid-template-columns:repeat(auto-fit,minmax(8em,auto))
+	}
+	.leaf b,.exhero .leaf b{
+		font-size:min(var(--fs-5),32px)
+	}
+	.leaf i,.exhero .leaf i,.exhero .leaf small{
+		font-size:min(var(--fs-1),16px)
+	}
+}
 </style>
 </head>
 <body>

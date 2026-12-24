@@ -11,6 +11,8 @@ A map for whoever changes the code. `node tools/docstest.mjs` checks that every 
 | `worker.js`, `version.json` | the offline worker and the number of the version. `sw.js` is the worker of the first versions and must stay byte for byte as it is (why: top of `worker.js`) |
 | `js/avatar.js`, `js/chibi.js` | options and skins of a character; the 3D character itself |
 | `js/day.js` | the rules of today's goal, the three small tasks, the rhythm of the week, the reward sums, rest at night and on long days, the calendar file (`docs/design/rewards.md`); no screen, no storage |
+| `js/journey.js` | the road: when places, looks, chapters, episodes and forms of the character open; the character drawn as SVG |
+| `js/story.js` | words and pictures of the story, loaded when a part is shown |
 | `js/log.js` | the rules of the records: two tabs, corrections and deletions, sums of weeks and months, shares, hours of the day; no screen, no storage |
 | `js/plan.js` | the rules of the plan (templates, today's subjects), of the exams (several days, the hours for one exam, the card of the day) and of the scores; no screen, no storage |
 | `js/qr.js`, `js/week.js` | QR codes; the picture of one week. Both are loaded only when they are needed |
@@ -63,7 +65,7 @@ Search for the landmark; line numbers move every day. In this order from top to 
 | `const Ver = {` | the line that a new version is there |
 | `const Install = {` | putting the app on the home screen; `keepFiles()` tells the offline worker what to keep |
 | `const Backup = {` | copy, file, putting back, undo |
-| `/* ================= Tomoru, story` | story pages, drawn in code |
+| `/* ================= the one road` | `Story`, `Road` (next station, news, dot), the page 物語, the reader; rules in `js/journey.js`, pages in `js/story.js` |
 | `/* ================= feedback, onboarding` | 感想, `Coach` (first visit step by step), `Hint` |
 | `/* ---------- character creator:` | the card of the first visit; `Start` (its one choice) and `Hello`, the welcome card of every later day |
 | `/* ================= routing & boot` | `show()` for `#room` `#log` `#exam` `#story` `#prefs`, `NavBack` (Back closes a sheet), what happens to an unfinished session, start |

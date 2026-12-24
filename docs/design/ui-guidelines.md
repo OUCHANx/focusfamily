@@ -46,7 +46,7 @@ How a screen should look. Tokens in `design-system.md`; patterns to avoid in `an
 ## Chips, tags, badges
 - Chips (place, wallet, filters) are pills, 44px tall on touch.
 - 3D name tags are pills; tags for buildings are rounded rectangles (`.tag.big`).
-- Badge dot only for "something to collect" (quests claimable, friend request).
+- Badge dot only for "something to collect" (quests claimable, friend request, a new part of the story).
 
 ## Empty, loading, error
 - Empty: one line saying what will appear + one button to make it appear.

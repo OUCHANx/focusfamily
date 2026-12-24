@@ -4,34 +4,7 @@
    (with the page shown and hidden), a place whose free chairs are kept by solo cards, the profile card, a page that knew the older database, and the requests of an hour.
    11 = a database without schema12.sql: everything works, but the seat of a locked phone cannot be kept there.
    Runs without the 3D scene (much faster); with "pics" the scene is built and screenshots go to tools/shots. */
-import {chromium} from 'playwright-core';import http from 'http';import fs from 'fs';import path from 'path';import {spawn} from 'child_process';import {fileURLToPath} from 'url';
-const TOOLS=path.dirname(fileURLToPath(import.meta.url)),ROOT=path.resolve(TOOLS,'..'),OUT=path.join(TOOLS,'shots');fs.mkdirSync(OUT,{recursive:true});
-const MODE=process.argv[2]||'12b',PICS=process.argv.includes('pics'),NEW=MODE!=='11',MP=8800+Math.floor(Math.random()*90),API=`http://localhost:${MP}`,SKIN=PICS?20e3:0;
-const mock=spawn(process.execPath,[path.join(TOOLS,'mock-supabase.mjs'),MODE,String(MP)],{stdio:['ignore','pipe','inherit']});let mlog='';mock.stdout.on('data',d=>{mlog+=d});
-const W=ms=>new Promise(r=>setTimeout(r,ms)),until=async(f,ms,what)=>{const t=Date.now();let v;while(Date.now()-t<ms){try{v=await f()}catch(e){v=null}if(v)return v;await W(250)}return null};
-await until(()=>mlog.includes('mock on'),90e3);
-const page0=fs.readFileSync(path.join(ROOT,'index.html'),'utf8'),cut=page0.lastIndexOf('</script>');
-/* the test looks into the page: only in the copy served here */
-const html=(page0.slice(0,cut)+`document.getElementById('b-chat').hidden=false;window.__t={Net,Presence,Ambient,Friends,Chat,Clock,P,MC,get S(){return S},get occ(){return occ},sit,autoSeat,select,leave,start(){start();loop()},pause,finish,switchMap,goPlace,msgs:[]};\nnew MutationObserver(()=>__t.msgs.push($("toast").textContent)).observe($("toast"),{childList:true,subtree:true,characterData:true});\n`+page0.slice(cut)).replace('const track = (name, props = {}) => {',x=>x+'(window.__ev??=[]).push(name);').replace('async function build3D() {',x=>x+(PICS?'':"if(!location.search.includes('3d'))return;"));
-const TYPE={'.js':'text/javascript','.mjs':'text/javascript','.html':'text/html; charset=utf-8','.json':'application/json'};
-const srv=http.createServer((q,s)=>{const u=decodeURIComponent(new URL(q.url,'http://x').pathname);if(u==='/config.js')return s.end(`window.FOCUSFAMILY_CONFIG={supabaseUrl:"${API}",supabaseKey:"test"};`);if(u==='/'||u==='/index.html'){s.writeHead(200,{'content-type':TYPE['.html']});return s.end(html)}
-  const f=path.join(ROOT,u);if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){s.writeHead(404);return s.end()}s.writeHead(200,{'content-type':TYPE[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(s)}).listen(0);
-const port=srv.address().port,b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{channel:'chrome'}),errs=[];let bad=0;
-const ok=async(what,v,more='')=>{if(!v)bad++;console.log((v?'ok   ':'FAIL ')+what+(more!==''?'  ['+more+']':''));if(!v)await state()};
-/* the state of a page, printed after a failed check */
-const all=[],state=async()=>{for(const p of all)if(!p.isClosed())console.log('       '+p.nick+' '+await p.evaluate(()=>{const X=__t.Presence;return JSON.stringify({room:X.room,seat0:X.seat0,want:X.want(),fails:X.fails,busy:X.busy,away:X.away,lost:X.lost,online:X.online,old:X.old,rev:X.rev,tick:Math.round((performance.now()-X.tickAt)/1e3),tried:Math.round((performance.now()-X.triedAt)/1e3),seat:__t.P.seat,map:__t.P.map,city:__t.P.city,ph:__t.S.phase,peers:[...X.peers.values()].map(p=>p.seat+p.name+p.phase)})}).catch(e=>e.message)+' '+p.warn.slice(-3).join(' / '))};
-const user=async(host,nick,pr={seat:-1},opt={})=>{const ctx=opt.ctx||await b.newContext({bypassCSP:true /* the stand-in has another address than the one the page allows */,serviceWorkers:'block' /* a request that goes through the offline worker cannot be held up here */,viewport:opt.vp||{width:390,height:844},locale:'ja-JP',timezoneId:'Asia/Tokyo'});
-  if(!opt.ctx)await ctx.addInitScript(([n,x])=>{if(!localStorage.getItem('focusfamily.v1.prefs'))localStorage.setItem('focusfamily.v1.prefs',JSON.stringify({nick:n,onboarded:true,helloD:'2999-12-31',qc:Object.fromEntries('1-first 1-home 1-decor 1-exam 2-hour 2-streak2 2-friend 2-gift 3-five 3-streak5 3-open5 3-rooms3'.split(' ').map(k=>[k,true])),qb:{1:true,2:true,3:true},hintN:9,coach:9,birth:'2008-04',dim:false,avatar:{hair:0,hc:1,skin:0},city:false,map:'grand',seat:-1,...x}));
-    /* the clock and the lock of the phone can be moved by the test */
-    const D=Date;let skew=0,hid=false;window.Date=class extends D{constructor(...a){a.length?super(...a):super(D.now()+skew)}static now(){return D.now()+skew}};
-    window.__clock=ms=>{skew+=ms};Object.defineProperty(document,'hidden',{get:()=>hid});Object.defineProperty(document,'visibilityState',{get:()=>hid?'hidden':'visible'});window.__lock=v=>{hid=v;document.dispatchEvent(new Event('visibilitychange'))}},[nick,pr]);
-  const p=await ctx.newPage();p.nick=nick;if(opt.route)await opt.route(p);p.warn=[];all.push(p);p.on('console',m=>['warning','error'].includes(m.type())&&p.warn.push(m.text().slice(0,140)));p.on('pageerror',e=>errs.push(nick+': '+e.message));p.on('dialog',d=>d.accept());await p.goto(`http://${host}:${port}/index.html${opt.q||''}#room`);await p.waitForFunction(()=>window.__t,null,{timeout:60e3});if(PICS&&!opt.quick)await W(SKIN);if(!(pr.seat>=0)&&!opt.ctx)await p.evaluate(()=>{__t.switchMap('grand').catch(()=>{})});return p};
-const online=p=>until(()=>p.evaluate(()=>__t.Presence.online&&!!__t.Presence.room),90e3),mock_=u=>fetch(API+'/mock/'+u).then(r=>r.json());
-const seen=(p,name)=>p.evaluate(n=>{const x=[...__t.Presence.peers.values()].find(x=>x.name===n);return x&&{seat:x.seat,phase:x.phase,task:x.task,since:x.since,id:x.id,m:x.since?Math.round((Date.now()-x.since)/60e3):0}},name);
-const world=async(min,...ps)=>{await fetch(`${API}/mock/advance?min=${min}&world=1`);for(const p of ps)await p.evaluate(m=>__clock(m*60e3),min)};
-const said=(p,x)=>p.evaluate(x=>__t.msgs.some(m=>m.includes(x)),x),pic=async(p,n)=>{if(PICS)await p.screenshot({path:path.join(OUT,`seat-${n}.png`),timeout:90e3}).catch(e=>console.log('     no picture '+n))};
-/* other students without a browser */
-const ghost=async()=>{const r=await(await fetch(API+'/auth/v1/signup',{method:'POST',body:'{}'})).json();return{id:r.user.id,call:async(fn,a={})=>(await fetch(API+'/rest/v1/rpc/'+fn,{method:'POST',headers:{authorization:'Bearer '+r.access_token},body:JSON.stringify(a)})).json()}};
+import {MODE,PICS,NEW,API,mock,W,until,b,ok,user,online,mock_,seen,world,said,pic,ghost,over} from './roomlab.mjs';
 
 console.log(`--- schema ${MODE}`);const tA=Date.now();
 const A=await user('localhost','あお'),B=await user('127.0.0.1','びー',{seat:6});
@@ -185,9 +158,10 @@ if(NEW){await C.evaluate(()=>{__t.msgs.length=0;__lock(true)});await W(800);awai
   await H.close()}
 
 /* the 3D is drawn again only when something in the room is different: 20 answers without news draw nothing (light quality, no movement) */
-{const d=await user('localhost','どろー',{map:'light',seat:3,q:'low'},{quick:1,q:'?3d',vp:{width:360,height:640}});await d.emulateMedia({reducedMotion:'reduce'});await d.reload();await d.waitForFunction(()=>window.__ffDraw?.by.first,null,{timeout:120e3});await online(d);
+{const d=await user('localhost','どろー',{map:'light',seat:3,q:'low'},{quick:1,q:'?3d',vp:{width:360,height:640}});await d.emulateMedia({reducedMotion:'reduce'});/* one fixed picture of the seat: the automatic one changes every 22 s */await d.evaluate(()=>localStorage.setItem('focusfamily.v1.cam','"front"'));await d.reload();await d.waitForFunction(()=>window.__ffDraw?.by.first,null,{timeout:120e3});await online(d);
   const g=await ghost(),is=ph=>NEW?g.call('tick',{p_room:'light-1',p_phase:ph,p_ago:0,p_left:1500}):g.call('heartbeat',{p_phase:ph,p_subject:'',p_since:null,p_solo:false,p_name:'なつ八',p_color:'#aa5500'});if(NEW)await g.call('enter_room',{p_map:'light',p_n:1,p_seat:6,p_name:'なつ八',p_color:'#aa5500'});else{await g.call('join_room_n',{p_map:'light',p_n:1});await g.call('claim_seat',{p_room:'light-1',p_seat:6,p_solo:false,p_name:'なつ八',p_color:'#aa5500'})}await is('focus');await until(()=>d.evaluate(()=>{__t.Presence.push(0);return __t.Presence.peers.has(6)}),20e3);await W(3000);
-  const r=await d.evaluate(async()=>{const X=__t.Presence,a={...__ffDraw.by};for(let i=0;i<20;i++){while(X.busy)await new Promise(r=>setTimeout(r,20));await X.step()}await new Promise(r=>setTimeout(r,1500));const o={};for(const[k,v]of Object.entries(__ffDraw.by))if(v!==(a[k]||0)&&k!=='rest')o[k]=v-(a[k]||0);return JSON.stringify(o)});
+  /* the minutes of the others ("for 12 minutes") are news once a minute, so one of three rounds may see a picture for them; a picture without news would show in every round */
+  let r;for(let k=0;k<3&&r!=='{}';k++)r=await d.evaluate(async()=>{const X=__t.Presence,a={...__ffDraw.by};for(let i=0;i<20;i++){while(X.busy)await new Promise(r=>setTimeout(r,20));await X.step()}await new Promise(r=>setTimeout(r,1500));const o={};for(const[k,v]of Object.entries(__ffDraw.by))if(v!==(a[k]||0)&&k!=='rest')o[k]=v-(a[k]||0);return JSON.stringify(o)});
   await ok('20 answers without news draw no frame',r==='{}',r);
   await is('break');const n0=await d.evaluate(()=>__ffDraw.n);await d.evaluate(()=>__t.Presence.push(0));await ok('… a break of somebody does',!!await until(()=>d.evaluate(n=>__ffDraw.n>n&&[...__t.Presence.peers.values()].some(p=>p.phase==='break'),n0),15e3));await d.close()}
 
@@ -201,5 +175,4 @@ if(NEW){await C.evaluate(()=>{__t.msgs.length=0;__lock(true)});await W(800);awai
 
 /* requests of one hour (intervals counted at 60 times the speed would need fake timers: the plan is read instead, the real rate is measured for 2 minutes) */
 if(process.argv.includes('rate')){await mock_('calls?reset=1');const uid=await C.evaluate(()=>__t.Presence.uid);await W(120e3);const r=(await mock_('calls')).filter(c=>c.user===uid);await ok('requests in a session: under 150 an hour',r.length*30<150,`${r.length} in 2 min: ${[...new Set(r.map(c=>c.call))]}`)}
-await ok('no page errors',!errs.length,errs.slice(0,4).join(' | '));console.log(bad?`FAIL (${bad})`:'PASS');
-await b.close();srv.close();mock.kill();process.exit(bad?1:0);
+await over();

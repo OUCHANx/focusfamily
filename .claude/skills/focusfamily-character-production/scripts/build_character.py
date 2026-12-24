@@ -456,14 +456,14 @@ def style_bun():
     return join([s] + P + [bun, band], "hair3")
 
 # ---------- body: shirt torso (seat space), sleeves, mitten hands, legs, shoes ----------
-def lathe(name, prof, seg=28, sx=1.0, sy=1.0):
+def lathe(name, prof, seg=28, sx=1.0, sy=1.0, bottom=True, top=True):   # bottom=False: open below, like a hat
     bm = bmesh.new(); rings = []
     for (r, z) in prof:
         rings.append([bm.verts.new((r*sx*math.cos(a), r*sy*math.sin(a), z)) for a in [i/seg*2*math.pi for i in range(seg)]])
     for a2, b2 in zip(rings, rings[1:]):
         for i in range(seg): bm.faces.new((a2[i], a2[(i+1) % seg], b2[(i+1) % seg], b2[i]))
-    if prof[0][0] > 0: bm.faces.new(rings[0][::-1])
-    if prof[-1][0] > 0: bm.faces.new(rings[-1])
+    if prof[0][0] > 0 and bottom: bm.faces.new(rings[0][::-1])
+    if prof[-1][0] > 0 and top: bm.faces.new(rings[-1])
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     me = bpy.data.meshes.new(name); bm.to_mesh(me); o = link(me, name); smooth(o, 1); return o
 
@@ -931,48 +931,75 @@ def leg_cargo():   # trouser leg with a big patch pocket on the front of the thi
 def slipper_face():   # eyes and nose on the bear slipper toe (shoe space)
     return join([ball(f"sfe{g}", (g*.032, .145, .075), (.012, .008, .012), 8) for g in (-1, 1)] + [ball("sfn", (0, .162, .056), (.016, .01, .012), 8)], "slipper_face")
 
-# closet hats and glasses sized for the v2 head with hair (hair0: half-width .47, top .54–.6; face front y .34, eyes at z 0, x ±.17)
-def wear_beret():
-    b = ball("wb_b", (.05, -.02, .52), (.42, .4, .11), 28); b.rotation_euler = (0, math.radians(9), 0)
-    bpy.context.view_layer.objects.active = b; b.select_set(True); bpy.ops.object.transform_apply(rotation=True); b.select_set(False)
-    st = ball("wb_s", (.08, -.02, .64), (.025, .025, .035), 8)
-    return join([b, st], "wear_beret")
+# closet hats and glasses, worn in the app by every character. They hug a head with plain hair (hair1: half-width .34 at z .2, .27 at .3, top .39; back y -.38);
+# fuller hair lifts a hat a little: HAT_SIT in js/chibi.js, measured by tools/blender/hatfit.py. Glasses: face front y .34, eyes at z -.045, x +-.112
+def _set(o, y=0.0, tip=0.0, side=0.0, x=0.0):   # tip: back of the hat goes down, side: leans to the left; both in degrees, around its lower edge
+    z = min(v.co.z for v in o.data.vertices); c = Vector((0, 0, z)); R = Matrix.Rotation(math.radians(tip), 4, "X") @ Matrix.Rotation(math.radians(side), 4, "Y")
+    for v in o.data.vertices: v.co = R @ (v.co - c) + c + Vector((x, y, 0))
+    o.data.update(); return o
 
-def wear_knit():
-    d = lathe("wk_d", [(.0, .64), (.22, .62), (.38, .53), (.47, .4), (.5, .26), (.5, .2)], seg=32)
-    bpy.ops.mesh.primitive_torus_add(major_radius=.5, minor_radius=.055, major_segments=32, minor_segments=8, location=(0, 0, .21)); r = bpy.context.object; smooth(r, 0)
-    pom = ball("wk_p", (0, 0, .69), (.09, .09, .085), 14)
-    return join([d, r, pom], "wear_knit")
+def wear_beret():   # soft disc that hangs over its band
+    b = lathe("wb_b", [(.27, .25), (.305, .245), (.36, .28), (.395, .34), (.365, .405), (.26, .45), (.12, .468), (.02, .47)], seg=30, bottom=False)
+    st = ball("wb_s", (0, 0, .485), (.02, .02, .032), 8)
+    return _set(join([b, st], "wear_beret"), y=-.035, tip=7, side=9, x=.025)
 
-def wear_straw():
-    br = lathe("ws_b", [(.36, .43), (.58, .405), (.6, .39), (.36, .41)], seg=40)
-    cr = lathe("ws_c", [(.0, .66), (.3, .66), (.36, .62), (.4, .42), (.0, .42)], seg=32)
-    bpy.ops.mesh.primitive_torus_add(major_radius=.392, minor_radius=.026, major_segments=32, minor_segments=6, location=(0, 0, .47)); band = bpy.context.object; smooth(band, 0)
-    return join([br, cr, band], "wear_straw")
+def wear_knit():   # close cap, rolled edge, pompom
+    d = lathe("wk_d", [(.36, .15), (.392, .16), (.388, .25), (.35, .345), (.265, .43), (.14, .485), (.02, .5)], seg=32, bottom=False)
+    bpy.ops.mesh.primitive_torus_add(major_radius=.386, minor_radius=.042, major_segments=32, minor_segments=8, location=(0, 0, .175)); r = bpy.context.object; smooth(r, 0)
+    pom = ball("wk_p", (0, 0, .545), (.08, .08, .075), 14)
+    return _set(join([d, r, pom], "wear_knit"), y=-.05, tip=9)
+
+def wear_straw():   # wide brim that falls a little, round crown with a band
+    br = lathe("ws_b", [(.29, .262), (.4, .254), (.5, .236), (.512, .244), (.5, .256), (.4, .276), (.29, .284)], seg=40, bottom=False, top=False)
+    cr = lathe("ws_c", [(.318, .262), (.312, .36), (.292, .43), (.23, .468), (.1, .478), (.02, .479)], seg=32, bottom=False)
+    bpy.ops.mesh.primitive_torus_add(major_radius=.312, minor_radius=.02, major_segments=32, minor_segments=6, location=(0, 0, .3)); band = bpy.context.object; smooth(band, 0)
+    return _set(join([br, cr, band], "wear_straw"), y=-.035, tip=7)
 
 def wear_crown():
-    ring = lathe("wc_r", [(.2, .55), (.225, .55), (.23, .66), (.205, .66)], seg=32)
+    ring = lathe("wc_r", [(.205, .325), (.228, .325), (.236, .43), (.213, .43), (.205, .325)], seg=32, bottom=False, top=False)
     pts = []
     for k in range(5):
-        a = k/5*2*math.pi; pts.append(ball(f"wc_p{k}", (math.sin(a)*.215, math.cos(a)*.215, .69), (.035, .035, .06), 10))
-        pts.append(ball(f"wc_j{k}", (math.sin(a)*.22, math.cos(a)*.22, .75), (.026, .026, .026), 8))
-    return join([ring] + pts, "wear_crown")
+        a = k/5*2*math.pi; pts.append(ball(f"wc_p{k}", (math.sin(a)*.222, math.cos(a)*.222, .455), (.035, .035, .06), 10))
+        pts.append(ball(f"wc_j{k}", (math.sin(a)*.228, math.cos(a)*.228, .515), (.026, .026, .026), 8))
+    return _set(join([ring] + pts, "wear_crown"), y=-.02, tip=4)
 
 def _lens(name, x, star=False):
-    if star:
-        bm = bmesh.new(); vs = []
-        for k in range(10):
-            r = .1 if k % 2 == 0 else .046; a = math.pi/2 + k*math.pi/5; vs.append(bm.verts.new((x + math.cos(a)*r, 0, math.sin(a)*r)))
-        bm.faces.new(vs); me = bpy.data.meshes.new(name); bm.to_mesh(me); o = link(me, name)
-        m = o.modifiers.new("t", "SOLIDIFY"); m.thickness = .016; apply(o, m); smooth(o, 0); return o
-    bpy.ops.mesh.primitive_torus_add(major_radius=.085, minor_radius=.014, major_segments=24, minor_segments=8, location=(x, 0, 0)); o = bpy.context.object
+    if star:   # a rim in the shape of a star, open in the middle and wider than the eye, so that the eyes stay visible (eye: about .05 to each side)
+        out = [(.126 if k % 2 == 0 else .076, math.pi/2 + k*math.pi/5) for k in range(10)]
+        line = []
+        for k, (r, a) in enumerate(out):   # every corner a little round
+            here = V((math.cos(a)*r, 0, math.sin(a)*r))
+            for n in (k - 1, k + 1):
+                q, b = out[n % 10]; line.append(here.lerp(V((math.cos(b)*q, 0, math.sin(b)*q)), .14))
+        bm = bmesh.new(); rings = []; m = len(line)
+        for k, p in enumerate(line):
+            d = (line[(k + 1) % m] - line[k - 1]).normalized(); side = d.cross(V((0, 1, 0))).normalized()
+            rings.append([bm.verts.new(p + V((x, 0, 0)) + side*(math.cos(t)*.0125) + V((0, math.sin(t)*.0095, 0))) for t in (math.pi/4 + math.pi/2*q for q in range(4))])
+        for k in range(m):
+            for q in range(4): bm.faces.new((rings[k][q], rings[k][(q + 1) % 4], rings[(k + 1) % m][(q + 1) % 4], rings[(k + 1) % m][q]))
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces); me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free(); o = link(me, name); smooth(o, 0); return o
+    bpy.ops.mesh.primitive_torus_add(major_radius=.085, minor_radius=.0085, major_segments=24, minor_segments=8, location=(x, 0, 0)); o = bpy.context.object
     o.rotation_euler = (math.radians(90), 0, 0); bpy.ops.object.transform_apply(rotation=True); smooth(o, 0); return o
 
+def _wire(name, pts, r, seg=6):   # thin bent rod
+    bm = bmesh.new(); rings = []
+    for i, p in enumerate(pts):
+        d = (Vector(pts[min(i+1, len(pts)-1)]) - Vector(pts[max(i-1, 0)])).normalized(); a = d.cross(Vector((0, 0, 1))).normalized(); b = d.cross(a)
+        rings.append([bm.verts.new(Vector(p) + (a*math.cos(t) + b*math.sin(t))*r) for t in (2*math.pi*k/seg for k in range(seg))])
+    for u, w in zip(rings, rings[1:]):
+        for k in range(seg): bm.faces.new((u[k], u[(k+1) % seg], w[(k+1) % seg], w[k]))
+    bm.faces.new(rings[0][::-1]); bm.faces.new(rings[-1]); bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free(); o = link(me, name); smooth(o, 0); return o
+
 def wear_glasses(star):
-    L = [_lens(f"wg{star}{g}", g*.17, star) for g in (-1, 1)] + [rbox(f"wgb{star}", (0, 0, .01), (.09, .014, .014), .005)]
-    for g in (-1, 1): L.append(rbox(f"wgt{star}{g}", (g*.27, -.12, .02), (.014, .26, .014), .005))   # temples back toward the ears
-    o = join(L, "wear_star" if star else "wear_round"); o.location = (0, .375, .012); bpy.context.view_layer.objects.active = o
-    bpy.ops.object.transform_apply(location=True); return o
+    L = [_lens(f"wg{star}{g}", g*.127, star) for g in (-1, 1)] + [rbox(f"wgb{star}", (0, 0, .034 if star else .012), (.034 if star else .092, .009, .009), .003)]
+    o = join(L, "wear_star" if star else "wear_round")
+    for v in o.data.vertices: v.co.y += .35 - 1.15*v.co.x**2; v.co.z -= .04   # follows the roundness of the face, a finger's breadth in front of the eyes
+    T = []   # temples: along the side of the head to the ear
+    for g in (-1, 1):
+        p = [(g*x, y, z) for x, y, z in ([(.24, .285, -.002)] if star else [(.2, .304, -.02), (.25, .282, -.012)]) + [(.29, .243, -.002), (.335, .185, .008), (.366, .125, .015), (.388, .07, .02), (.405, .02, .024)]]
+        T.append(_wire(f"wgt{star}{g}", p, .0055))
+    return join([o] + T, "wear_star" if star else "wear_round")
 
 def tomoru():   # Tomoru: a small paper-lantern guide (ribbed cream body, dark caps, handle, two dot eyes, tiny hands)
     body = lathe("tm_b", [(.0, -.2), (.1, -.2), (.17, -.14), (.2, -.04), (.2, .05), (.17, .14), (.1, .2), (.0, .2)], seg=32)
@@ -1023,7 +1050,7 @@ for k, f in styles.items():
     else: parts[k].scale = (.96, 1, 1.035); bpy.context.view_layer.objects.active = parts[k]; parts[k].select_set(True)
     bpy.ops.object.transform_apply(scale=True); parts[k].select_set(False)   # keep the hair hugging the skull sideways (model sheet: head width/height ≤ 1.15)
 
-HEAD_SCALE = HEAD_SCALE_ENV   # head + hair together (model sheet: ~2.2–2.3 heads tall with legs at .25 H); js/chibi.js FW/FH/FC and SCALE_WEAR follow it
+HEAD_SCALE = HEAD_SCALE_ENV   # head + hair together (model sheet: ~2.2–2.3 heads tall with legs at .25 H); js/chibi.js FW/FH/FC follow it
 for k in ["head", "hood_cat", "helm_space", "helm_visor", "headwear_cap", "headwear_nightcap", "headwear_nightcap_trim", "headwear_bucket", "headwear_witch", "headwear_witch_band", "headwear_rainhood", "faceAccessory_starpin", "badge_leaf", "faceAccessory_earrings"] + list(styles):
     o = parts[k]; o.scale = (HEAD_SCALE,)*3; bpy.context.view_layer.objects.active = o; o.select_set(True); bpy.ops.object.transform_apply(scale=True); o.select_set(False)
 # ---------- generated hair (docs/character/higgsfield-production.md): Meshy shapes fitted to this head by extract_hair.py ----------

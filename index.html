@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-RAcebwocl7sDdiPuIF8Hz5KGNT/aVUz9HeuUXc/h7/U=' 'sha256-nxTZ+GcCcuQMuyIJYJG5Ww8LgYKjva9skx9iDnYvX4Y=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-RVXZEkV9grkwMT2U8vCkTp3bHF/DSAH44PsArfOgNdQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-RAcebwocl7sDdiPuIF8Hz5KGNT/aVUz9HeuUXc/h7/U=' 'sha256-geTRDht+7NOdC7eSIzALyrY2nQdr8EBgApUKDAN9ua4=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-PYJ5n+g7IBIajRdj1ZFIfdE23U0ODpK2KDOYNLbfvmQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -185,6 +185,7 @@ try {
 		"./js/avatar.js": "./js/avatar.js?v=de9e09",
 		"./js/chibi.js": "./js/chibi.js?v=616652",
 		"./js/day.js": "./js/day.js?v=e5d63f",
+		"./js/faces.js": "./js/faces.js?v=f364e7",
 		"./js/folk.js": "./js/folk.js?v=255b28",
 		"./js/fx.js": "./js/fx.js?v=416501",
 		"./js/icons.js": "./js/icons.js?v=fc09fd",
@@ -195,6 +196,7 @@ try {
 		"./js/qr.js": "./js/qr.js?v=699684",
 		"./js/quests.js": "./js/quests.js?v=9c95e0",
 		"./js/scene.js": "./js/scene.js?v=f3ac59",
+		"./js/stamps.js": "./js/stamps.js?v=a11b1c",
 		"./js/story.js": "./js/story.js?v=888c0c",
 		"./js/tomoru.js": "./js/tomoru.js?v=357e96",
 		"./js/toon.js": "./js/toon.js?v=8d973f",
@@ -687,156 +689,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 	border-color:rgba(255,255,255,.18);
 	opacity:.85
 }
-.stage .prof{
-	position:absolute;
-	left:12px;
-	top:44px;
-	width:min(290px,calc(100% - 24px));
-	background:var(--panel);
-	border:1px solid var(--line);
-	border-radius:var(--r-l);
-	padding:14px 16px;
-	color:var(--ink);
-	box-shadow:0 10px 30px rgba(0,0,0,.4)
-}
-.prof .pacts{
-	display:flex;
-	gap:6px;
-	flex-wrap:wrap;
-	margin-top:10px
-}
-.prof .sb2{
-	min-height:38px;
-	border-radius:var(--r-m);
-	padding:0 12px;
-	border:1px solid var(--line);
-	background:rgba(255,255,255,.08);
-	color:inherit;
-	font:inherit;
-	font-size:var(--fs-2);
-	font-weight:var(--fw-strong);
-	cursor:pointer
-}
-.prof .sb2.gift{
-	background:var(--lamp);
-	color:var(--on-lamp);
-	border-color:var(--lamp)
-}
-.prof .pill2{
-	display:inline-flex;
-	align-items:center;
-	min-height:38px;
-	padding:0 12px;
-	border-radius:var(--r-m);
-	background:rgba(127,210,143,.18);
-	color:var(--green);
-	font-size:var(--fs-2);
-	font-weight:var(--fw-strong)
-}
-/* the quiet way to report and block on the card of another person */
-.prof .safe{
-	display:block;
-	min-height:var(--hit);
-	padding:0 var(--space-1);
-	border:0;
-	background:none;
-	color:var(--soft);
-	font:inherit;
-	font-size:var(--fs-2);
-	text-decoration:underline;
-	text-underline-offset:3px;
-	cursor:pointer
-}
-/* a phone held sideways: beside the cross, always in sight */
-@media (max-height:499.98px) and (orientation:landscape){
-	.stage .prof{
-		width:min(420px,calc(100% - 24px))
-	}
-	.prof:has(.safe) .who{
-		padding-right:156px
-	}
-	.prof .safe{
-		position:absolute;
-		top:var(--space-1);
-		right:56px
-	}
-}
-.prof .pnote{
-	margin:10px 0 0;
-	font-size:var(--fs-2);
-	color:var(--soft)
-}
-.prof .x{
-	position:absolute;
-	right:8px;
-	top:8px;
-	width:32px;
-	height:32px;
-	border-radius:50%;
-	border:0;
-	background:rgba(255,255,255,.08);
-	color:inherit;
-	cursor:pointer;
-	font-size:var(--fs-4)
-}
-.prof .who{
-	display:flex;
-	gap:10px;
-	align-items:center;
-	margin-bottom:10px
-}
-.prof .av{
-	width:38px;
-	height:38px;
-	border-radius:50%;
-	flex:none;
-	border:3px solid rgba(255,255,255,.2)
-}
-.prof .who b{
-	font-size:var(--fs-4);
-	display:block
-}
-.prof .who small{
-	color:var(--soft);
-	font-size:var(--fs-2)
-}
-.prof .box{
-	border-radius:var(--r-m);
-	padding:8px 10px;
-	margin-top:8px;
-	background:rgba(255,255,255,.05)
-}
-.prof .box p{
-	margin:0;
-	font-size:var(--fs-2);
-	color:var(--soft)
-}
-.prof .box div{
-	font-size:var(--fs-3);
-	margin-top:2px
-}
-.prof .box.dream{
-	background:rgba(255,154,74,.10);
-	border:1px solid rgba(255,154,74,.3)
-}
-.prof .stats{
-	display:grid;
-	grid-auto-flow:column;
-	grid-auto-columns:1fr;
-	text-align:center;
-	margin-top:10px;
-	background:var(--card2);
-	border-radius:var(--r-m);
-	padding:8px 0
-}
-.prof .stats b{
-	font-size:var(--fs-4);
-	display:block
-}
-.prof .stats span{
-	font-size:var(--fs-1);
-	color:var(--soft)
-}
 .stage .pill{
 	position:absolute;
 	left:10px;
@@ -1209,7 +1061,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 	margin-right:5px;
 	vertical-align:1px
 }
-:is(.stage .pg,.over .places) button.lock small{
+:is(.stage .pg,.over .places:not(.fr)) button.lock small{
 	color:var(--soft)
 }
 dialog.sheet{
@@ -2500,262 +2352,6 @@ details.list summary{
 	background:#ff5a5a;
 	border:2px solid #1a1328
 }
-.fr .me{
-	background:rgba(255,255,255,.06);
-	border-radius:var(--r-m);
-	padding:10px 12px;
-	margin-bottom:10px
-}
-.fr .me b{
-	font-size:var(--fs-4);
-	color:var(--wax)
-}
-.fr .me p{
-	margin:4px 0;
-	font-size:var(--fs-2);
-	color:var(--soft)
-}
-.fr .row{
-	display:flex;
-	gap:6px;
-	align-items:center;
-	margin:6px 0
-}
-.fr .row input{
-	flex:1;
-	min-width:0;
-	min-height:var(--hit);
-	border-radius:var(--r-m);
-	border:1px solid var(--line);
-	background:var(--card);
-	color:inherit;
-	padding:0 10px;
-	font:inherit
-}
-.fr .sb{
-	min-height:var(--hit);
-	border-radius:var(--r-m);
-	padding:0 var(--space-4);
-	border:1px solid var(--line);
-	background:rgba(255,255,255,.08);
-	color:inherit;
-	font:inherit;
-	font-size:var(--fs-2);
-	font-weight:var(--fw-strong);
-	cursor:pointer;
-	white-space:nowrap
-}
-.fr .sb.main{
-	background:var(--lamp);
-	color:var(--on-lamp);
-	border-color:var(--lamp)
-}
-.fr h4{
-	font-weight:var(--fw-strong);
-	margin:14px 0 6px;
-	font-size:var(--fs-2);
-	color:var(--soft)
-}
-.fr .fm{
-	font-size:var(--fs-2);
-	margin:4px 0;
-	min-height:1em;
-	color:var(--green)
-}
-.fr .f{
-	display:grid;
-	grid-template-columns:auto 1fr auto;
-	gap:8px;
-	align-items:center;
-	padding:8px 0;
-	border-top:1px solid rgba(255,255,255,.08)
-}
-.fr .f i{
-	width:12px;
-	height:12px;
-	border-radius:50%
-}
-.fr .f b{
-	font-size:var(--fs-3)
-}
-.fr .f small{
-	display:block;
-	font-size:var(--fs-2);
-	color:var(--soft)
-}
-.fr .f small.on{
-	color:var(--green)
-}
-.fr .f .acts2{
-	display:flex;
-	gap:4px;
-	flex-wrap:wrap;
-	justify-content:flex-end
-}
-/* phones: a request has its buttons below the name */
-@media (max-width:559.98px){
-	.fr .f.ask{
-		grid-template-columns:auto 1fr
-	}
-	.fr .f.ask .acts2{
-		grid-column:1/-1;
-		justify-content:flex-start
-	}
-}
-.fr .frtabs{
-	margin:0 0 var(--space-2)
-}
-.fr .frtabs button{
-	flex:1
-}
-.fr .gr{
-	display:block;
-	width:100%;
-	text-align:start;
-	padding:var(--space-2) var(--space-3);
-	margin:0 0 var(--space-2);
-	border:1px solid var(--line);
-	border-radius:var(--r-m);
-	background:rgba(255,255,255,.06);
-	color:inherit;
-	font:inherit;
-	cursor:pointer;
-	min-height:var(--hit)
-}
-.fr .gr:hover{
-	border-color:var(--lamp)
-}
-.fr .gr b{
-	font-size:var(--fs-3)
-}
-.fr .gr small{
-	display:block;
-	font-size:var(--fs-2);
-	color:var(--soft)
-}
-.fr .on{
-	color:var(--green)
-}
-.fr .gacts{
-	display:flex;
-	flex-wrap:wrap;
-	gap:var(--space-1);
-	margin:var(--space-2) 0
-}
-.fr .gacts .sb{
-	min-height:var(--hit)
-}
-.fr .gform{
-	margin:var(--space-2) 0 var(--space-3)
-}
-.fr .gpub{
-	border:0;
-	padding:0;
-	margin:0;
-	display:grid;
-	gap:var(--space-1);
-	font-size:var(--fs-2)
-}
-.fr .gpub legend{
-	font-weight:var(--fw-strong);
-	padding:0;
-	margin-bottom:2px
-}
-.fr .gpub label{
-	display:flex;
-	gap:var(--space-1);
-	align-items:center;
-	min-height:var(--hit);
-	font-weight:var(--fw-text)
-}
-.fr .gm,.fr .gf{
-	grid-template-columns:1fr auto
-}
-.fr .gcode{
-	letter-spacing:var(--ls-code)
-}
-.fr .gback{
-	min-height:var(--hit);
-	margin-bottom:var(--space-1)
-}
-.fr .gend{
-	display:flex;
-	flex-wrap:wrap;
-	gap:var(--space-3);
-	margin-top:var(--space-4)
-}
-.fr .tiny.danger{
-	color:var(--danger)
-}
-.fr .gsafe{
-	margin-top:var(--space-3)
-}
-:is(.stage,.over) .places.fr button{
-	display:inline-flex;
-	align-items:center;
-	justify-content:center;
-	gap:4px;
-	padding:0 var(--space-3);
-	overflow:visible;
-	text-align:center
-}
-:is(.stage,.over) .places.fr button.tiny{
-	border:0;
-	background:none;
-	padding:0 var(--space-1);
-	min-width:var(--hit);
-	min-height:var(--hit);
-	color:var(--soft)
-}
-:is(.stage,.over) .places.fr button.tiny.more{
-	font-size:var(--fs-4);
-	font-weight:var(--fw-strong);
-	text-decoration:none
-}
-:is(.stage,.over) .places.fr button.tiny.danger{
-	color:var(--danger)
-}
-:is(.stage,.over) .places.fr button.gback{
-	padding:0
-}
-:is(.stage,.over) .places.fr button.gr{
-	display:block;
-	width:100%;
-	text-align:start;
-	padding:var(--space-2) var(--space-3)
-}
-:is(.stage,.over) .places.fr .frtabs button{
-	flex:1
-}
-:is(.stage,.over) .places.fr .sb.main{
-	background:var(--lamp);
-	color:var(--on-lamp);
-	border-color:var(--lamp)
-}
-.fr .me b.gcode{
-	display:inline-block;
-	font-size:var(--fs-5);
-	margin-inline-end:var(--space-2)
-}
-.fr .me{
-	background:var(--card)
-}
-:is(.stage,.over) .places.fr .gr small,:is(.stage,.over) .places.fr .pl small{
-	color:var(--soft)
-}
-:is(.stage,.over) .places.fr small .on,:is(.stage,.over) .places.fr small.on{
-	color:var(--green)
-}
-.fr .tiny{
-	background:none;
-	border:0;
-	color:var(--soft);
-	font:inherit;
-	font-size:var(--fs-2);
-	text-decoration:underline;
-	cursor:pointer;
-	padding:2px
-}
 .tag.real.friend{
 	border-color:var(--green);
 	box-shadow:0 0 10px rgba(127,210,143,.45)
@@ -2867,7 +2463,7 @@ details.list summary{
 	grid-template-columns:1fr 1fr;
 	gap:10px
 }
-:is(.stage .pg,.over .places) button{
+:is(.stage .pg,.over .places:not(.fr)) button{
 	align-content:start;
 	display:grid;
 	gap:2px;
@@ -2881,11 +2477,11 @@ details.list summary{
 	cursor:pointer;
 	overflow:hidden
 }
-:is(.stage .pg,.over .places) button b{
+:is(.stage .pg,.over .places:not(.fr)) button b{
 	word-break:keep-all;
 	overflow-wrap:anywhere
 }
-:is(.stage .pg,.over .places) button:hover{
+:is(.stage .pg,.over .places:not(.fr)) button:hover{
 	border-color:rgba(255,196,107,.7)
 }
 .ph{
@@ -2921,77 +2517,6 @@ details.list summary{
 .ph .lk .ic{
 	width:32px;
 	height:32px
-}
-.pl{
-	display:flex;
-	align-items:center;
-	justify-content:space-between;
-	gap:var(--space-2);
-	padding:var(--space-2) 0;
-	border-bottom:1px solid var(--line)
-}
-/* the words give way, never the button beside them */
-.pl>span:first-child{
-	flex:1;
-	min-width:0;
-	overflow-wrap:anywhere
-}
-.pl .acts2{
-	flex:none;
-	display:flex;
-	flex-direction:column;
-	gap:var(--space-1)
-}
-.pl small{
-	display:block;
-	color:var(--soft);
-	font-size:var(--fs-1)
-}
-.pl-new summary{
-	cursor:pointer;
-	min-height:var(--hit);
-	display:flex;
-	align-items:center;
-	font-weight:var(--fw-strong);
-	font-size:var(--fs-2)
-}
-.pl-form{
-	display:grid;
-	gap:var(--space-2)
-}
-.pl-form label{
-	display:grid;
-	gap:2px;
-	font-size:var(--fs-2);
-	font-weight:var(--fw-strong)
-}
-.pl-form input,.pl-form select{
-	min-height:var(--hit);
-	font:inherit;
-	border-radius:var(--r-s);
-	border:2px solid var(--line);
-	background:var(--card);
-	color:var(--ink);
-	padding:0 var(--space-2)
-}
-.rk{
-	list-style:none;
-	margin:0;
-	padding:0
-}
-.rk li{
-	display:grid;
-	grid-template-columns:2em 1fr auto;
-	gap:var(--space-2);
-	padding:var(--space-1) 0;
-	font-size:var(--fs-2)
-}
-.rk li.me b{
-	color:var(--lamp-deep)
-}
-.rk li em{
-	font-style:normal;
-	font-weight:var(--fw-strong)
 }
 #v-prefs .row[hidden],#hbOwn[hidden],#hbDay[hidden],#hbTwoRow[hidden],#hbShortRow[hidden]{
 	display:none
@@ -3245,245 +2770,12 @@ h3:is(.mix-h,.lgday){
 	font-size:var(--fs-1);
 	color:var(--soft)
 }
-.chatp .ch-h{
-	display:flex;
-	align-items:center;
-	justify-content:space-between
-}
-.chatp .ch-h b{
-	font-size:var(--fs-3)
-}
-.chatp .x{
-	min-width:var(--hit);
-	min-height:var(--hit);
-	border:0;
-	background:none;
-	color:var(--ink);
-	font:inherit;
-	cursor:pointer
-}
-.chatp .ch-safe{
-	margin:0;
-	font-size:var(--fs-1);
-	color:var(--soft);
-	line-height:var(--lh-body)
-}
-#chatP.chatp{
-	width:min(var(--chat-w),calc(100% - 24px));
-	max-height:min(var(--chat-h),calc(100% - var(--bar-gap) - 80px));
-	overflow-y:auto;
-	outline:none
-}
-.chatp .ch-a,.chatp .ch-b{
-	display:contents
-}
-.chatp .ch-list{
-	list-style:none;
-	margin:0;
-	padding:0;
-	overflow-y:auto;
-	flex:1 1 auto;
-	min-height:calc(2*var(--hit));
-	display:grid;
-	grid-auto-rows:max-content;
-	align-content:start
-}
-.chatp .ch-list li{
-	display:grid;
-	grid-template-columns:auto 1fr auto;
-	gap:var(--space-2);
-	align-items:center;
-	min-height:var(--hit);
-	font-size:var(--fs-2);
-	line-height:var(--lh-body)
-}
-.chatp .ch-list li>span{
-	overflow-wrap:anywhere
-}
-.chatp .ch-list li b{
-	white-space:nowrap
-}
-/* a long name with a long line: the name above the words, so that neither is squeezed */
-@media (max-width:559.98px){
-	.chatp .ch-list li.long{
-		grid-template-columns:1fr auto;
-		row-gap:0
-	}
-	.chatp .ch-list li.long>span{
-		grid-area:2/1
-	}
-	.chatp .ch-list li.long .ch-more{
-		grid-area:1/2/3/3
-	}
-}
-.chatp .ch-list li.me b{
-	color:var(--lamp-deep)
-}
-.chatp .ch-list .ch-empty{
-	display:flex;
-	color:var(--soft)
-}
-.chatp .ch-stamp{
-	display:inline-block;
-	padding:2px 10px;
-	border-radius:var(--r-pill);
-	background:var(--card2);
-	border:1.5px solid var(--edge);
-	font-weight:var(--fw-strong)
-}
-.chatp .ch-more{
-	min-width:var(--hit);
-	min-height:var(--hit);
-	border:0;
-	background:none;
-	color:var(--soft);
-	font:inherit;
-	font-size:var(--fs-4);
-	font-weight:var(--fw-strong);
-	cursor:pointer
-}
-/* the stamps are the main thing here: four in a row, two short lines at most */
-.chatp .ch-stamps{
-	flex:none;
-	display:grid;
-	grid-template-columns:repeat(4,minmax(0,1fr));
-	gap:var(--space-2) var(--space-1);
-	padding-bottom:var(--space-1)
-}
-.chatp .ch-stamps button{
-	min-height:var(--space-7);
-	padding:0 var(--space-1);
-	border-radius:var(--r-m);
-	border:1.5px solid var(--edge);
-	background:var(--card);
-	box-shadow:0 3px 0 var(--ledge);
-	color:var(--ink);
-	font:inherit;
-	font-size:var(--fs-3);
-	font-weight:var(--fw-strong);
-	line-height:var(--lh-num);
-	word-break:keep-all;
-	cursor:pointer
-}
-.chatp .ch-stamps button:active{
-	transform:translateY(3px);
-	box-shadow:none
-}
-/* who reads it and the field stay in sight when a short panel scrolls */
-.chatp .ch-foot{
-	flex:none;
-	position:sticky;
-	bottom:calc(-1*var(--space-3));
-	display:flex;
-	flex-direction:column;
-	gap:var(--space-2);
-	margin-bottom:calc(-1*var(--space-3));
-	padding-bottom:var(--space-3);
-	background:var(--panel)
-}
-.chatp .ch-who{
-	display:flex;
-	align-items:center;
-	justify-content:space-between;
-	gap:var(--space-2)
-}
-.chatp .ch-to{
-	margin:0;
-	font-size:var(--fs-2);
-	font-weight:var(--fw-strong);
-	line-height:var(--lh-body);
-	overflow-wrap:anywhere
-}
-.chatp .ch-inv{
-	flex:none;
-	min-height:var(--hit);
-	padding:0 var(--space-4);
-	border:2px solid var(--line);
-	border-radius:var(--r-m);
-	background:var(--card);
-	color:var(--ink);
-	font:inherit;
-	font-size:var(--fs-2);
-	font-weight:var(--fw-strong);
-	cursor:pointer
-}
 #chatP [hidden]{
 	display:none
-}
-#friends .note.rq{
-	margin-bottom:var(--space-4)
 }
 /* phones: while the chat is open the view buttons and the hint step back, so the panel has the room it needs */
 @media (max-width:559.98px),(max-height:499.98px){
 	.stage.chat-open #hint{
-		display:none
-	}
-	.chatp .ch-stamps button{
-		font-size:var(--fs-2)
-	}
-	#chatP .ch-h{
-		margin-top:calc(-1*var(--space-2))
-	}
-}
-/* short phones: two rows of stamps that slide sideways, one row on the shortest; there is always room for the newest line */
-@media (max-width:559.98px) and (max-height:739.98px){
-	.chatp .ch-stamps{
-		grid-template:repeat(2,auto)/none;
-		grid-auto-flow:column;
-		grid-auto-columns:max(22%,var(--stamp-w));
-		overflow-x:auto;
-		scrollbar-width:none;
-		margin-right:calc(-1*var(--space-3))
-	}
-	.chatp .ch-list{
-		min-height:var(--hit)
-	}
-	/* once something was sent the rule is known and gives its place to the messages; while the field is used, the reminder of what not to
-	   write is there instead; the report hint gives way to the field */
-	#chatP.knows #chRule,#chatP:has(.ch-in:not([hidden])) #chRep,#chatP:has(.ch-in:focus-within) #chRule,.chatp .ch-in:not(:focus-within)~#chSafe{
-		display:none
-	}
-}
-@media (max-width:559.98px) and (max-height:659.98px){
-	.chatp .ch-stamps{
-		grid-template-rows:auto
-	}
-}
-/* a phone on its side: one sliding row of stamps on the left, what was sent and the field on the right */
-@media (max-height:499.98px) and (min-width:560px){
-	#chatP.chatp:not([hidden]):has(.ch-a){
-		width:min(calc(1.6*var(--chat-w)),calc(100% - 24px));
-		height:var(--chat-h);
-		display:grid;
-		grid-template:auto minmax(0,1fr)/1fr 1fr;
-		gap:0 var(--space-4)
-	}
-	#chatP .ch-a,#chatP .ch-b{
-		display:flex;
-		flex-direction:column;
-		gap:var(--space-2);
-		min-width:0;
-		min-height:0;
-		overflow-y:auto
-	}
-	#chatP .ch-b{
-		grid-area:1/2/3/3
-	}
-	.chatp .ch-stamps{
-		grid-template:auto/none;
-		grid-auto-flow:column;
-		grid-auto-columns:max(22%,var(--stamp-w));
-		overflow-x:auto;
-		scrollbar-width:none
-	}
-	#chatP .ch-list{
-		min-height:var(--hit)
-	}
-	#chatP .ch-foot{
-		margin-bottom:0;
-		padding-bottom:0
-	}
-	#chatP #chRep,#chatP .ch-in:not(:focus-within)~#chSafe{
 		display:none
 	}
 }
@@ -3526,49 +2818,12 @@ dialog.askd{
 	padding:var(--space-1) 0 var(--space-4);
 	background:var(--panel)
 }
-.askd .askwhy{
-	display:grid;
-	grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
-	gap:var(--space-2);
-	margin-top:var(--space-3)
-}
-.askd .askwhy .btn{
-	padding:0 var(--space-2);
-	word-break:keep-all
-}
-.askd .askwhy .btn:last-child{
-	grid-column:1/-1
-}
 .askd .btn{
 	text-wrap:balance;
 	word-break:auto-phrase
 }
 .askd .btn.danger{
 	color:var(--danger)
-}
-.askd ul.blks{
-	list-style:none;
-	margin:var(--space-3) 0 0;
-	padding:0
-}
-.askd ul.blks li{
-	display:flex;
-	flex-wrap:wrap;
-	align-items:center;
-	justify-content:space-between;
-	gap:var(--space-2);
-	padding:var(--space-2) 0;
-	border-top:1px solid var(--line)
-}
-.askd ul.blks b{
-	overflow-wrap:anywhere;
-	min-width:0
-}
-.askd ul.blks small{
-	display:block;
-	color:var(--soft);
-	font-size:var(--fs-2);
-	font-weight:var(--fw-text)
 }
 /* four digits and the code of a move */
 .lockf p{
@@ -3589,10 +2844,6 @@ dialog.askd{
 	font-size:var(--fs-5);
 	font-weight:var(--fw-strong);
 	letter-spacing:var(--ls-code)
-}
-.lockf .pin{
-	width:9em;
-	-webkit-text-security:disc
 }
 .lockf .mvin{
 	width:100%;
@@ -3668,83 +2919,16 @@ dialog.askd{
 	margin-top:var(--space-3);
 	font-size:var(--fs-2)
 }
-/* year and month of birth: starts empty */
-.agef{
-	display:grid;
-	gap:var(--space-3)
-}
-.agef p{
-	margin:0;
-	padding:0
-}
-.agef p b{
-	font-size:var(--fs-4)
-}
 #priv .btn{
 	flex:none;
 	white-space:nowrap
 }
-.agef .ageq{
-	display:flex;
-	gap:var(--space-2)
-}
-.agef label{
-	flex:1;
-	display:grid;
-	gap:2px;
-	font-size:var(--fs-2);
-	font-weight:var(--fw-strong)
-}
-.agef select{
-	min-height:var(--hit);
-	min-width:0;
-	font:inherit;
-	font-size:var(--fs-4);
-	border-radius:var(--r-s);
-	border:2px solid var(--line);
-	background:var(--card);
-	color:var(--ink)
-}
-.agef .fm{
-	font-size:var(--fs-2);
-	color:var(--danger)
-}
-.agef .fm:empty{
-	display:none
-}
-.agef .askacts{
-	margin-top:0
-}
-.agef .askacts,.chatp .askacts{
+.chatp .askacts{
 	display:grid;
 	gap:var(--space-2)
 }
 .chatp>.note{
 	margin-block:0
-}
-.chatp .ch-in{
-	display:flex;
-	gap:var(--space-2)
-}
-.chatp .ch-in input{
-	flex:1;
-	min-width:0;
-	min-height:var(--hit);
-	border-radius:var(--r-m);
-	border:2px solid var(--line);
-	background:var(--card);
-	color:var(--ink);
-	font:inherit;
-	padding:0 var(--space-3)
-}
-.chatp .ch-in .btn{
-	min-height:var(--hit);
-	padding:0 var(--space-4)
-}
-.chatp .fm{
-	margin:0;
-	font-size:var(--fs-2);
-	color:var(--danger)
 }
 .stage .round .dot{
 	position:absolute;
@@ -3771,12 +2955,12 @@ dialog.askd{
 	width:22px;
 	height:22px
 }
-:is(.stage .pg,.over .places) b{
+:is(.stage .pg,.over .places:not(.fr)) b{
 	font-size:var(--fs-2);
 	padding:0 8px;
 	line-height:var(--lh-tight)
 }
-:is(.stage .pg,.over .places) small{
+:is(.stage .pg,.over .places:not(.fr)) small{
 	font-size:var(--fs-2);
 	color:var(--green);
 	padding:0 8px
@@ -4099,50 +3283,6 @@ dialog h2{
 	font-size:var(--fs-5);
 	margin:0 0 8px
 }
-.stars{
-	display:flex;
-	gap:6px;
-	margin-bottom:12px
-}
-.stars button{
-	width:48px;
-	height:48px;
-	border-radius:var(--r-m);
-	border:2px solid var(--edge);
-	background:var(--card);
-	font-size:var(--fs-5);
-	cursor:pointer;
-	color:var(--soft)
-}
-.stars button[aria-pressed=true]{
-	background:var(--pick);
-	border-color:var(--pick-edge)
-}
-.stars button[aria-pressed=false] .ic{
-	opacity:.3
-}
-.nps{
-	display:grid;
-	grid-template-columns:repeat(11,minmax(0,1fr));
-	gap:3px;
-	margin-bottom:4px
-}
-.nps button{
-	min-height:44px;
-	border-radius:var(--r-s);
-	border:1px solid var(--line);
-	background:rgba(255,255,255,.05);
-	font-size:var(--fs-2);
-	cursor:pointer;
-	padding:0
-}
-.npsl{
-	display:flex;
-	justify-content:space-between;
-	font-size:var(--fs-2);
-	color:var(--soft);
-	margin-bottom:12px
-}
 .card.hi{
 	border-color:var(--lamp);
 	background:linear-gradient(160deg,#3a2546,var(--card))
@@ -4205,7 +3345,7 @@ dialog h2{
 	.stage .hudL .fold{
 		min-height:var(--hit)
 	}
-	.sheet .close,.stage .bcard .x,.prof .x{
+	.sheet .close,.stage .bcard .x{
 		width:var(--hit);
 		height:var(--hit)
 	}
@@ -4273,7 +3413,7 @@ dialog h2{
 		min-height:var(--hit);
 		align-items:center
 	}
-	.q .rw button,.qbonus button,.items li button,.items li input[type=number],.prof .sb2,.prof .pill2,.stage .mybar .btn,.stage .bcard .rooms button,.fr .row input,.stage .bcard .go2{
+	.q .rw button,.qbonus button,.items li button,.items li input[type=number],.stage .mybar .btn,.stage .bcard .rooms button,.stage .bcard .go2{
 		min-height:var(--hit)
 	}
 	dialog.cc .colors button{
@@ -5290,7 +4430,7 @@ body:has(#coach:not([hidden])) #hint{
 dialog.sheet::backdrop{
 	background:rgba(var(--shade),.5)
 }
-.sheet .close,.stage .bcard .x,.prof .x{
+.sheet .close,.stage .bcard .x{
 	background:var(--card);
 	color:var(--ink);
 	border:2px solid var(--edge);
@@ -5610,48 +4750,6 @@ dialog.sheet{
 		width:min(480px,calc(100% - 24px))
 	}
 }
-/* inviting */
-.fr .frwhy{
-	margin:0 0 var(--space-3);
-	font-size:var(--fs-3)
-}
-.fr .me .n{
-	font-size:var(--fs-2);
-	color:var(--soft)
-}
-.fr .me>b{
-	overflow-wrap:anywhere
-}
-.fr .qrbox summary{
-	display:flex;
-	align-items:center;
-	min-height:var(--hit);
-	font-size:var(--fs-2);
-	font-weight:var(--fw-strong);
-	color:var(--soft);
-	text-decoration:underline;
-	text-underline-offset:3px;
-	cursor:pointer
-}
-.fr .qrpic{
-	width:min(220px,100%);
-	aspect-ratio:1;
-	margin:0 auto;
-	background:var(--code-paper)
-}
-.fr .qrpic svg{
-	display:block;
-	width:100%;
-	height:100%
-}
-.fr .qrbox p{
-	text-align:center
-}
-.fr .qrbox input{
-	width:100%;
-	min-height:var(--hit);
-	font-size:var(--fs-2)
-}
 /* settings: the closed group at the end */
 .helpers summary{
 	min-height:var(--hit);
@@ -5697,7 +4795,7 @@ dialog.sheet{
 	word-break:keep-all;
 	text-wrap:balance
 }
-:is(.stage,.over) .places.fr button.net-go,.stage .bcard .net-go{
+.stage .bcard .net-go{
 	min-height:var(--hit);
 	padding:0 var(--space-5);
 	background:var(--lamp);
@@ -7030,9 +6128,6 @@ dialog.shopd[open]{
 /* the 3D stage keeps the night sky behind */
 .stage{
 	background:var(--sky)
-}
-.prof .stats span{
-	color:var(--ink)
 }
 .stage #wallet{
 	flex:none
@@ -9467,10 +8562,11 @@ button.d{
 	}
 }
 /* the friends column stays open while the student works: its buttons are plain, はじめる keeps the colour */
-:is(.stage,.over) .places.fr.docked .main{
+.fr.docked .btn.main:not(:disabled){
 	background:var(--card);
 	color:var(--ink);
-	border-color:var(--edge)
+	border-color:var(--edge);
+	box-shadow:0 4px 0 var(--ledge)
 }
 .stage .hudL :is(#phase,.clock){
 	vertical-align:middle
@@ -9506,10 +8602,10 @@ button.d{
 	background:var(--green)
 }
 /* what is chosen: cream with a dark rim and bold dark letters; what is not chosen has a light rim. Orange stays with the one button that acts */
-:is(.chips,.qtabs,.shop-cats,.rooms,.nps,.theme-pick,.sp-st,.shop-rail) button[aria-pressed],.buy-plans button[aria-checked],.skins .sk{
+:is(.chips,.qtabs,.shop-cats,.rooms,.theme-pick,.sp-st,.shop-rail) button[aria-pressed],.buy-plans button[aria-checked],.skins .sk{
 	border-color:var(--ledge)
 }
-:is(.chips,.qtabs,.shop-cats,.rooms,.nps,.theme-pick,.sp-st,.shop-rail) button[aria-pressed=true],.buy-plans button[aria-checked=true],.skins .sk.on,.grid button.me{
+:is(.chips,.qtabs,.shop-cats,.rooms,.theme-pick,.sp-st,.shop-rail) button[aria-pressed=true],.buy-plans button[aria-checked=true],.skins .sk.on,.grid button.me{
 	background:var(--pick);
 	color:var(--pick-ink);
 	border-color:var(--pick-edge);
@@ -10579,6 +9675,1157 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 		animation:none
 	}
 }
+/* ===== people and things ===== */
+/* friends: the invitation, faces in rows, times together, the month */
+.fr .fm,.agef .fm{
+	margin:0;
+	font-size:var(--fs-2);
+	color:var(--ink)
+}
+.fr .fm:empty{
+	display:none
+}
+.fr-inv{
+	display:grid;
+	justify-items:center;
+	gap:var(--space-2);
+	margin:0 0 var(--space-4);
+	padding:var(--space-4);
+	border:2px solid var(--edge);
+	border-radius:var(--r-l);
+	background:var(--tile-sun);
+	text-align:center
+}
+.fr-inv>p{
+	margin:0;
+	font-size:var(--fs-4);
+	font-weight:var(--fw-title);
+	line-height:var(--lh-small);
+	text-wrap:balance;
+	word-break:auto-phrase
+}
+.fr-inv>.btn{
+	width:min(300px,100%);
+	min-height:var(--hit-l)
+}
+.fr-inv>small,.fr-inv>.note{
+	margin:0;
+	font-size:var(--fs-2);
+	font-weight:var(--fw-text);
+	color:var(--ink)
+}
+.fr-two{
+	display:flex;
+	align-items:center;
+	gap:var(--space-2)
+}
+.fr-two .u-face{
+	width:64px;
+	height:64px;
+	border:3px solid var(--card)
+}
+.fr-two .u-face>*{
+	width:100%;
+	height:100%
+}
+.fr-new{
+	display:grid;
+	place-items:center;
+	border-style:dashed!important;
+	border-color:var(--lamp2)!important;
+	background:var(--card);
+	font-size:var(--fs-6);
+	font-weight:var(--fw-title);
+	color:var(--lamp2)
+}
+.fr-x2{
+	display:inline-flex;
+	align-items:center;
+	font-size:var(--fs-6);
+	font-weight:var(--fw-title);
+	line-height:var(--lh-num)
+}
+.fr-x2 .ic{
+	width:32px;
+	height:32px
+}
+/* a picture made of the real character, and the drawn face that waits for it */
+.fp{
+	display:block
+}
+.fp>svg{
+	display:block;
+	width:100%;
+	height:100%
+}
+.u-face>.fp{
+	width:100%;
+	height:100%;
+	overflow:hidden;
+	border-radius:50%
+}
+.fr .qrbox{
+	width:100%
+}
+.fr .qrbox summary{
+	display:grid;
+	place-items:center;
+	min-height:var(--hit);
+	font-size:var(--fs-2);
+	font-weight:var(--fw-strong);
+	color:var(--wax);
+	list-style:none;
+	cursor:pointer
+}
+.fr .qrpic{
+	width:min(220px,100%);
+	aspect-ratio:1;
+	margin:0 auto;
+	border-radius:var(--r-m);
+	overflow:hidden;
+	background:var(--code-paper)
+}
+.fr .qrpic svg{
+	display:block;
+	width:100%;
+	height:100%
+}
+.fr .qrbox p{
+	margin:var(--space-2) 0;
+	font-size:var(--fs-2)
+}
+.fr :is(input:not([type=radio]),select){
+	width:100%;
+	min-width:0;
+	min-height:var(--hit-l);
+	padding:0 var(--space-3);
+	border:2px solid var(--edge);
+	border-radius:var(--r-m);
+	background:var(--card);
+	color:var(--ink);
+	font:var(--fw-text) var(--fs-4)/var(--lh-num) var(--font)
+}
+.fr .f{
+	position:relative;
+	display:flex;
+	align-items:center
+}
+.fr .f+.f::before,.fr .pl+.pl::before,.fr-rank>li+li::before{
+	content:"";
+	position:absolute;
+	left:calc(var(--space-3)*2 + 48px);
+	right:var(--space-4);
+	top:0;
+	border-top:1.5px solid var(--line)
+}
+.fr .f .u-person{
+	gap:var(--space-2);
+	min-height:var(--top-row);
+	padding-right:var(--space-2)
+}
+.fr .f .u-face{
+	margin-right:var(--space-1)
+}
+.fr :is(.f,.pl,.fr-rank) .u-txt{
+	min-width:0
+}
+.fr :is(.f,.pl,.fr-rank) .u-txt b{
+	overflow-wrap:anywhere
+}
+.fr .f.ask{
+	display:grid;
+	padding-bottom:var(--space-3)
+}
+.fr .acts2{
+	flex:none;
+	display:flex;
+	align-items:center;
+	gap:var(--space-2)
+}
+.fr .ask .acts2{
+	padding:0 var(--space-3)
+}
+.fr .ask .acts2 .btn:not(.quiet){
+	flex:1
+}
+.fr .acts2 .btn.quiet{
+	padding-inline:var(--space-2)
+}
+.fr .btn.fr-go{
+	flex:none;
+	min-height:var(--hit);
+	padding:0 var(--space-4);
+	background:var(--pick);
+	border-color:var(--pick-edge);
+	color:var(--pick-ink)
+}
+.fr-more{
+	flex:none;
+	width:var(--hit);
+	height:var(--hit);
+	padding:0 0 var(--space-2);
+	border:0;
+	border-radius:50%;
+	background:none;
+	color:var(--soft);
+	font:var(--fw-title) var(--fs-5)/var(--lh-one) var(--font);
+	cursor:pointer
+}
+.fr-more:hover{
+	background:var(--card2)
+}
+.fr .note.rq{
+	margin:var(--space-2) var(--space-1) var(--space-4)
+}
+.fr .u-rows>.note{
+	margin:0;
+	padding:var(--space-4)
+}
+.fr #frPlans>.note{
+	margin:0 var(--space-1) var(--space-3)
+}
+/* looking for somebody by name, my own name */
+.fr-find{
+	margin-top:var(--space-5)
+}
+.fr-find summary{
+	list-style:none;
+	cursor:pointer
+}
+.fr-find summary .u-txt small{
+	overflow-wrap:anywhere
+}
+.fr-find [open] .u-go{
+	transform:rotate(135deg)
+}
+.fr-in{
+	display:grid;
+	gap:var(--space-3);
+	padding:var(--space-2) var(--space-3) var(--space-3)
+}
+.fr-in .note{
+	margin:0
+}
+.fr-line{
+	display:flex;
+	align-items:center;
+	gap:var(--space-2)
+}
+.fr-line .btn{
+	flex:none
+}
+.fr-me{
+	display:flex;
+	align-items:center;
+	justify-content:space-between;
+	margin:0;
+	font-size:var(--fs-2);
+	line-height:var(--lh-tight);
+	color:var(--soft)
+}
+.fr-me b{
+	display:block;
+	font-size:var(--fs-4);
+	color:var(--ink);
+	overflow-wrap:anywhere
+}
+/* a time together: a leaf of the calendar, what, when and where */
+.pl{
+	position:relative;
+	display:flex;
+	align-items:center;
+	gap:var(--space-3);
+	padding:var(--space-3) var(--space-2) var(--space-3) var(--space-3)
+}
+.pl .on,.fr .gr .on{
+	color:var(--green);
+	font-weight:var(--fw-strong)
+}
+.pl .acts2{
+	flex-direction:column;
+	gap:0
+}
+.pl .acts2 .btn{
+	min-height:var(--hit);
+	padding-inline:var(--space-3)
+}
+.pl-day{
+	flex:none;
+	display:grid;
+	justify-items:center;
+	overflow:hidden;
+	width:48px;
+	border:2px solid var(--edge);
+	border-radius:12px;
+	background:var(--card);
+	text-align:center
+}
+.pl-day small{
+	width:100%;
+	background:var(--tile-coral);
+	font-size:var(--fs-1);
+	font-weight:var(--fw-strong);
+	line-height:var(--lh-small)
+}
+.pl-day b{
+	font-size:var(--fs-5);
+	font-weight:var(--fw-title);
+	line-height:var(--lh-tight)
+}
+.pl-new{
+	margin-top:var(--space-3)
+}
+.pl-new>summary{
+	width:100%;
+	list-style:none
+}
+:is(.pl-new,.qrbox,.fr-find)>summary::-webkit-details-marker,.fr-find summary::-webkit-details-marker{
+	display:none
+}
+.pl-form{
+	display:grid;
+	gap:var(--space-3);
+	margin-top:var(--space-4)
+}
+.pl-form label{
+	display:grid;
+	gap:var(--space-1);
+	font-size:var(--fs-2);
+	font-weight:var(--fw-strong)
+}
+.pl-form .btn.main{
+	width:100%
+}
+.pl-two{
+	display:grid;
+	grid-template-columns:2fr 3fr;
+	gap:var(--space-3)
+}
+/* the month: place, face, a soft bar. Nobody stands on a podium */
+.fr-rank{
+	list-style:none
+}
+.fr-rank>li{
+	position:relative;
+	display:flex;
+	align-items:center;
+	gap:var(--space-2);
+	padding:var(--space-2) var(--space-4) var(--space-2) var(--space-2)
+}
+.fr-rank>li.me{
+	background:var(--pick)
+}
+.fr-rank .u-txt{
+	gap:var(--space-1)
+}
+.fr-rank .u-txt b{
+	font-size:var(--fs-3)
+}
+.fr-no{
+	flex:none;
+	width:24px;
+	font-size:var(--fs-4);
+	font-weight:var(--fw-title);
+	text-align:center;
+	color:var(--soft)
+}
+.fr-rank em{
+	flex:none;
+	min-width:5em;
+	font-size:var(--fs-2);
+	font-style:normal;
+	font-weight:var(--fw-strong);
+	text-align:end
+}
+/* groups */
+.gacts{
+	display:grid;
+	grid-auto-flow:column;
+	grid-auto-columns:1fr;
+	gap:var(--space-2);
+	margin:var(--space-5) 0 var(--space-3)
+}
+.gacts button{
+	display:grid;
+	justify-items:center;
+	align-content:center;
+	gap:var(--space-1);
+	min-height:96px;
+	padding:var(--space-2) var(--space-1);
+	border:2px solid var(--edge);
+	border-radius:var(--r-l);
+	background:var(--card);
+	color:var(--ink);
+	box-shadow:0 4px 0 var(--ledge);
+	font:var(--fw-strong) var(--fs-3)/var(--lh-tight) var(--font);
+	cursor:pointer;
+	transition:transform var(--t-fast),box-shadow var(--t-fast)
+}
+.gacts button:active{
+	transform:translateY(4px);
+	box-shadow:none
+}
+.gacts [aria-expanded=true]{
+	background:var(--pick);
+	border-color:var(--pick-edge);
+	color:var(--pick-ink)
+}
+.gform{
+	margin:var(--space-4) 0
+}
+.gpub{
+	display:grid;
+	margin:0;
+	padding:0;
+	border:0
+}
+.gpub legend{
+	padding:0;
+	font-size:var(--fs-2);
+	font-weight:var(--fw-strong)
+}
+.gpub label{
+	display:flex;
+	align-items:center;
+	gap:var(--space-2);
+	min-height:var(--hit);
+	font-size:var(--fs-3);
+	font-weight:var(--fw-text)
+}
+.gpub input{
+	flex:none;
+	width:22px;
+	height:22px;
+	accent-color:var(--lamp)
+}
+.fr .gf{
+	gap:var(--space-3);
+	padding:var(--space-2) var(--space-2) var(--space-2) var(--space-3)
+}
+.gsafe{
+	margin:var(--space-4) var(--space-1) 0
+}
+.gback{
+	margin-inline-start:calc(-1*var(--space-3))
+}
+.gr-top{
+	display:flex;
+	align-items:center;
+	gap:var(--space-3);
+	margin:0 0 var(--space-3)
+}
+.gr-top h3{
+	margin:0;
+	font-size:var(--fs-5);
+	font-weight:var(--fw-title);
+	line-height:var(--lh-tight);
+	overflow-wrap:anywhere
+}
+.gr-top .u-tile{
+	width:52px;
+	height:52px;
+	border-radius:var(--r-m)
+}
+.gr-top .u-tile .ic{
+	width:36px;
+	height:36px
+}
+.gr-tk{
+	border-style:dashed
+}
+.gcode{
+	font-size:var(--fs-8);
+	font-weight:var(--fw-title);
+	line-height:var(--lh-num);
+	letter-spacing:var(--ls-code);
+	margin-inline-end:calc(-1*var(--ls-code));
+	user-select:all;
+	-webkit-user-select:all
+}
+.gend{
+	display:flex;
+	flex-wrap:wrap;
+	justify-content:center;
+	gap:var(--space-2);
+	margin-top:var(--space-5)
+}
+/* year and month of birth: starts empty, the button waits for both */
+.agef{
+	display:grid;
+	gap:var(--space-4)
+}
+.agef p{
+	margin:0
+}
+.agef p b{
+	font-size:var(--fs-5);
+	font-weight:var(--fw-title);
+	line-height:var(--lh-tight)
+}
+.ageq{
+	display:grid;
+	grid-template-columns:3fr 2fr;
+	gap:var(--space-3)
+}
+.ageq label{
+	display:grid;
+	gap:var(--space-1);
+	font-size:var(--fs-2);
+	font-weight:var(--fw-strong)
+}
+.ageq span{
+	display:flex;
+	align-items:center;
+	gap:var(--space-2);
+	font-size:var(--fs-4)
+}
+.ageq select{
+	flex:1;
+	min-width:0;
+	min-height:var(--bar-go);
+	padding:0 var(--space-3);
+	border:2px solid var(--edge);
+	border-radius:var(--r-m);
+	background:var(--card);
+	color:var(--ink);
+	font:var(--fw-title) var(--fs-5)/var(--lh-num) var(--font)
+}
+.agef .askacts{
+	position:static;
+	display:grid;
+	gap:var(--space-1);
+	margin:0;
+	padding:0;
+	background:none
+}
+.fr .u-group>h3{
+	justify-content:flex-start
+}
+/* the chat: what was said stands on top and gets the room, below it the stamps in four kinds, then the field */
+#chatP.chatp{
+	width:min(var(--chat-w),calc(100% - 24px));
+	height:min(var(--chat-h),calc(100% - var(--bar-gap) - 80px));
+	max-height:none;
+	gap:var(--space-2);
+	padding:var(--space-2) var(--space-3) var(--space-3);
+	overflow-y:auto;
+	outline:none
+}
+/* a sentence, the rules or the month of birth: as high as the words */
+#chatP.chatp:not(:has(.ch-list)){
+	height:auto;
+	max-height:min(var(--chat-h),calc(100% - var(--bar-gap) - 80px))
+}
+.chatp .ch-h{
+	flex:none;
+	display:flex;
+	align-items:center;
+	gap:var(--space-2);
+	min-height:48px
+}
+.chatp .ch-h .ic{
+	width:var(--pic-m);
+	height:var(--pic-m)
+}
+.chatp .ch-h b{
+	flex:1;
+	font-size:var(--fs-4);
+	font-weight:var(--fw-title);
+	line-height:var(--lh-tight)
+}
+.chatp .x,.prof .x{
+	flex:none;
+	display:grid;
+	place-items:center;
+	width:var(--hit);
+	height:var(--hit);
+	padding:0;
+	border:2px solid var(--edge);
+	border-radius:50%;
+	background:var(--card);
+	color:var(--ink);
+	box-shadow:0 2px 0 var(--ledge);
+	font-size:var(--fs-4);
+	line-height:var(--lh-one);
+	cursor:pointer
+}
+.chatp .ch-b{
+	flex:1 1 0;
+	display:flex;
+	flex-direction:column;
+	min-height:88px
+}
+.chatp .ch-a{
+	flex:none;
+	display:flex;
+	flex-direction:column;
+	gap:var(--space-2)
+}
+.chatp .ch-safe{
+	flex:none;
+	margin:0;
+	font-size:var(--fs-1);
+	line-height:var(--lh-small);
+	color:var(--soft)
+}
+.chatp .ch-list{
+	flex:1 1 0;
+	min-height:0;
+	margin:0 calc(-1*var(--space-1));
+	padding:var(--space-1);
+	overflow-y:auto;
+	list-style:none
+}
+.chatp .ch-list li{
+	display:grid;
+	grid-template:"n n" auto "s m" minmax(var(--hit),auto)/auto auto;
+	justify-content:start;
+	align-items:center;
+	column-gap:var(--space-1);
+	font-size:var(--fs-3);
+	line-height:var(--lh-small)
+}
+.chatp .ch-list li+li{
+	margin-top:var(--space-1)
+}
+.chatp .ch-list li>b{
+	grid-area:n;
+	font-size:var(--fs-1);
+	font-weight:var(--fw-strong);
+	color:var(--soft);
+	overflow-wrap:anywhere
+}
+.chatp .ch-list li>span{
+	grid-area:s;
+	padding:var(--space-2) var(--space-3);
+	border-radius:var(--r-m);
+	background:var(--card2);
+	overflow-wrap:anywhere
+}
+.chatp .ch-list li.me{
+	justify-content:end;
+	justify-items:end
+}
+.chatp .ch-list li.me>span{
+	background:var(--pick);
+	color:var(--pick-ink)
+}
+.chatp .ch-list li.st>span{
+	padding:var(--space-1) var(--space-3) var(--space-1) var(--space-1);
+	border-radius:var(--r-l)
+}
+.chatp .ch-list .ch-empty{
+	display:grid;
+	grid-template:none;
+	place-content:center;
+	min-height:100%;
+	color:var(--soft);
+	text-align:center;
+	text-wrap:balance
+}
+.ch-stamp{
+	display:flex;
+	align-items:center;
+	gap:var(--space-2);
+	font-weight:var(--fw-strong)
+}
+.ch-stamp svg{
+	flex:none;
+	width:64px;
+	height:56px
+}
+.chatp .ch-more{
+	grid-area:m;
+	width:var(--hit);
+	height:var(--hit);
+	padding:0 0 var(--space-2);
+	border:0;
+	border-radius:50%;
+	background:none;
+	color:var(--soft);
+	font:var(--fw-title) var(--fs-5)/var(--lh-one) var(--font);
+	cursor:pointer
+}
+.ch-g{
+	display:flex;
+	gap:var(--space-1)
+}
+.ch-g .u-chip{
+	flex:1 1 auto;
+	justify-content:center;
+	padding:0 var(--space-2);
+	font-size:var(--fs-2)
+}
+.ch-stamps{
+	display:grid;
+	grid-auto-flow:column;
+	grid-auto-columns:minmax(0,104px);
+	justify-content:center;
+	gap:var(--space-2);
+	padding:var(--space-1) 0
+}
+.ch-stamps button{
+	display:grid;
+	grid-template-rows:auto 1fr;
+	justify-items:center;
+	align-items:center;
+	min-height:88px;
+	padding:var(--space-1);
+	border:0;
+	border-radius:var(--r-m);
+	background:var(--card2);
+	color:var(--ink);
+	font:var(--fw-strong) var(--fs-1)/var(--lh-tight) var(--font);
+	word-break:keep-all;
+	text-align:center;
+	cursor:pointer;
+	transition:transform var(--t-fast)
+}
+.ch-stamps svg{
+	width:64px;
+	max-width:100%;
+	height:52px
+}
+@media(hover:hover){
+	.ch-stamps button:hover{
+		background:var(--pick)
+	}
+}
+.ch-stamps button:active{
+	transform:scale(.94);
+	background:var(--pick)
+}
+.chatp .ch-foot{
+	display:grid;
+	gap:var(--space-1)
+}
+.chatp .ch-who{
+	display:flex;
+	align-items:center;
+	justify-content:space-between;
+	gap:var(--space-2)
+}
+.chatp .ch-to{
+	margin:0;
+	font-size:var(--fs-2);
+	font-weight:var(--fw-strong);
+	line-height:var(--lh-tight);
+	overflow-wrap:anywhere
+}
+.chatp .ch-inv{
+	flex:none;
+	min-height:var(--hit);
+	padding:0 var(--space-3);
+	font-size:var(--fs-2)
+}
+.chatp .ch-in{
+	display:flex;
+	gap:var(--space-2)
+}
+.chatp .ch-in input{
+	flex:1;
+	min-width:0;
+	min-height:48px;
+	padding:0 var(--space-3);
+	border:2px solid var(--edge);
+	border-radius:var(--r-pill);
+	background:var(--card);
+	color:var(--ink);
+	font:var(--fw-text) var(--fs-4)/var(--lh-num) var(--font)
+}
+.chatp .ch-in .btn{
+	min-height:48px;
+	padding:0 var(--space-4);
+	background:var(--pick);
+	border-color:var(--pick-edge);
+	color:var(--pick-ink)
+}
+.chatp .fm{
+	margin:0;
+	font-size:var(--fs-2);
+	color:var(--danger)
+}
+.chatp .fm:empty{
+	display:none
+}
+.chatp>.note{
+	margin-block:0
+}
+/* once something was sent the rule is known; the names above the field say who reads the words */
+#chatP.knows #chRule,.chatp .ch-in:not(:focus-within)~#chSafe{
+	display:none
+}
+/* low phones: smaller stamps, the messages keep their place */
+@media (max-height:739.98px){
+	#chatP #chRep{
+		display:none
+	}
+	.ch-stamps button{
+		min-height:72px
+	}
+	.ch-stamps svg{
+		height:36px
+	}
+	.ch-stamp svg{
+		width:44px;
+		height:38px
+	}
+}
+@media (max-width:559.98px) and (max-height:659.98px){
+	#chatP.chatp:has(.ch-list){
+		height:calc(100% - var(--bar-gap) - 72px)
+	}
+	#chatP:has(.ch-in:focus-within) .ch-g,#chatP:has(.ch-in:focus-within) .ch-stamps{
+		display:none
+	}
+}
+/* a phone on its side: what was said on the left, stamps and field on the right */
+@media (max-height:499.98px) and (min-width:560px){
+	#chatP.chatp:not([hidden]):has(.ch-list){
+		width:min(calc(1.6*var(--chat-w)),calc(100% - 24px));
+		height:var(--chat-h);
+		display:grid;
+		grid-template:auto minmax(0,1fr)/1fr 1fr;
+		gap:0 var(--space-4)
+	}
+	#chatP .ch-b{
+		grid-area:2/1;
+		min-height:0
+	}
+	#chatP .ch-a{
+		grid-area:1/2/3/3;
+		justify-content:end;
+		min-height:0
+	}
+	#chatP:has(.ch-list) .x{
+		order:-1
+	}
+}
+/* the card of a person: a face, a name, what they do */
+.stage .prof{
+	position:absolute;
+	left:12px;
+	top:44px;
+	width:min(300px,calc(100% - 24px));
+	padding:var(--space-4);
+	border:2px solid var(--edge);
+	border-radius:var(--r-l);
+	background:var(--panel);
+	color:var(--ink);
+	box-shadow:var(--sh-2)
+}
+.prof .x{
+	position:absolute;
+	right:var(--space-2);
+	top:var(--space-2);
+	z-index:1
+}
+.prof .who{
+	display:flex;
+	align-items:center;
+	gap:var(--space-3);
+	min-height:76px;
+	padding-right:var(--hit)
+}
+.prof .who .u-face{
+	width:76px;
+	height:76px
+}
+.prof .who .u-face>*{
+	width:100%;
+	height:100%
+}
+.prof .who>div{
+	flex:1;
+	min-width:0
+}
+.prof .who b{
+	display:block;
+	font-size:var(--fs-5);
+	font-weight:var(--fw-title);
+	line-height:var(--lh-tight);
+	overflow-wrap:anywhere
+}
+.prof .who small{
+	display:block;
+	margin-top:2px;
+	font-size:var(--fs-2);
+	line-height:var(--lh-tight);
+	color:var(--soft)
+}
+.prof .boxes{
+	display:grid;
+	gap:var(--space-1);
+	margin-top:var(--space-3)
+}
+.prof .boxes:empty{
+	display:none
+}
+.prof .box{
+	display:flex;
+	align-items:center;
+	gap:var(--space-2);
+	margin:0;
+	font-size:var(--fs-3);
+	line-height:var(--lh-tight);
+	overflow-wrap:anywhere
+}
+.prof .box .ic{
+	flex:none;
+	width:24px;
+	height:24px
+}
+.prof .stats{
+	display:grid;
+	grid-auto-flow:column;
+	grid-auto-columns:1fr;
+	margin-top:var(--space-3);
+	padding:var(--space-2) 0;
+	border-radius:var(--r-m);
+	background:var(--card2);
+	text-align:center
+}
+.prof .stats b{
+	display:block;
+	font-size:var(--fs-4);
+	font-weight:var(--fw-title);
+	line-height:var(--lh-tight)
+}
+.prof .stats span{
+	font-size:var(--fs-1);
+	color:var(--soft)
+}
+.prof .pacts{
+	display:grid;
+	gap:var(--space-2);
+	margin-top:var(--space-4)
+}
+.prof .pnote{
+	margin:var(--space-3) 0 0;
+	font-size:var(--fs-2);
+	line-height:var(--lh-small);
+	color:var(--soft)
+}
+.prof .calmline{
+	margin-top:var(--space-3)
+}
+/* the quiet way to report and block on the card of another person */
+.prof .safe{
+	display:block;
+	min-height:var(--hit);
+	margin:var(--space-2) auto calc(-1*var(--space-2));
+	padding:0 var(--space-3);
+	border:0;
+	background:none;
+	color:var(--soft);
+	font:var(--fw-strong) var(--fs-2)/var(--lh-num) var(--font);
+	cursor:pointer
+}
+/* a phone held sideways: beside the cross, always in sight */
+@media (max-height:499.98px) and (orientation:landscape){
+	.stage .prof{
+		width:min(420px,calc(100% - 24px));
+		padding:var(--space-3)
+	}
+	.prof:has(.safe) .who{
+		padding-right:156px
+	}
+	.prof .safe{
+		position:absolute;
+		top:var(--space-2);
+		right:56px;
+		margin:0
+	}
+	.prof .who .u-face{
+		width:56px;
+		height:56px
+	}
+	.prof .who{
+		min-height:56px
+	}
+	.prof .pacts{
+		grid-auto-flow:column;
+		margin-top:var(--space-2)
+	}
+	.prof :is(.stats,.boxes){
+		margin-top:var(--space-2)
+	}
+}
+/* questions, reports, the list of the blocked, the four digits */
+.sh-ic[hidden]{
+	display:none
+}
+.askd .u-rows{
+	margin-top:var(--space-2)
+}
+.askd .u-group{
+	margin-top:var(--space-4)
+}
+.askd .askacts .btn{
+	width:100%
+}
+.blks li{
+	display:flex;
+	align-items:center;
+	gap:var(--space-2);
+	padding:var(--space-2) var(--space-3)
+}
+.blks li+li{
+	border-top:1.5px solid var(--line)
+}
+.blks b{
+	flex:1;
+	min-width:0;
+	overflow-wrap:anywhere
+}
+.blks small{
+	display:block;
+	font-size:var(--fs-2);
+	font-weight:var(--fw-text);
+	color:var(--soft)
+}
+.blks .btn{
+	flex:none;
+	padding-inline:var(--space-3)
+}
+.lockf .pin{
+	width:100%;
+	min-height:var(--bar-go);
+	font-size:var(--fs-7);
+	text-align:center;
+	-webkit-text-security:disc
+}
+.care-go .btn{
+	width:100%
+}
+/* what somebody thinks of the app */
+#fb form{
+	display:grid;
+	gap:var(--space-2)
+}
+#fb .f{
+	margin:var(--space-3) 0 0;
+	font-size:var(--fs-3);
+	font-weight:var(--fw-strong);
+	color:var(--ink)
+}
+#fb .note{
+	margin:0
+}
+#fbBody{
+	display:block;
+	width:100%;
+	min-height:96px;
+	padding:var(--space-3);
+	border:2px solid var(--edge);
+	border-radius:var(--r-m);
+	background:var(--card);
+	color:var(--ink);
+	font:var(--fw-text) var(--fs-4)/var(--lh-small) var(--font);
+	resize:vertical
+}
+.fb-kind{
+	display:grid;
+	grid-template-columns:repeat(3,1fr);
+	gap:var(--space-2)
+}
+.fb-kind button{
+	display:grid;
+	justify-items:center;
+	gap:var(--space-1);
+	padding:var(--space-2) var(--space-1);
+	border:2px solid var(--edge);
+	border-radius:var(--r-l);
+	background:var(--card);
+	color:var(--ink);
+	box-shadow:0 3px 0 var(--ledge);
+	font:var(--fw-strong) var(--fs-3)/var(--lh-tight) var(--font);
+	cursor:pointer
+}
+.fb-kind button:active,.nps button:active{
+	transform:translateY(3px);
+	box-shadow:none
+}
+:is(.fb-kind,.nps) [aria-pressed=true]{
+	background:var(--pick);
+	border-color:var(--pick-edge);
+	color:var(--pick-ink)
+}
+.stars{
+	display:flex;
+	justify-content:center;
+	gap:var(--space-1)
+}
+.stars button{
+	display:grid;
+	place-items:center;
+	width:52px;
+	height:52px;
+	padding:0;
+	border:0;
+	background:none;
+	cursor:pointer;
+	transition:transform var(--t-fast)
+}
+.stars button:active{
+	transform:scale(.9)
+}
+.stars .ic{
+	width:44px;
+	height:44px
+}
+.stars [aria-pressed=false] .ic{
+	filter:grayscale(1);
+	opacity:.35
+}
+.nps{
+	display:grid;
+	grid-template-columns:repeat(6,minmax(0,1fr));
+	gap:var(--space-2)
+}
+.nps button{
+	min-height:var(--hit);
+	padding:0;
+	border:2px solid var(--edge);
+	border-radius:12px;
+	background:var(--card);
+	color:var(--ink);
+	box-shadow:0 3px 0 var(--ledge);
+	font:var(--fw-strong) var(--fs-3)/var(--lh-num) var(--font);
+	cursor:pointer
+}
+.npsl{
+	display:flex;
+	justify-content:space-between;
+	margin-top:var(--space-1);
+	font-size:var(--fs-1);
+	color:var(--soft)
+}
+.fb-go{
+	position:sticky;
+	bottom:calc(-1*var(--space-4));
+	margin:var(--space-2) 0 calc(-1*var(--space-4));
+	padding:var(--space-2) 0 var(--space-4);
+	background:var(--panel)
+}
+.fb-go .btn{
+	width:100%
+}
+.fb-go .msg{
+	margin:0 0 var(--space-2)
+}
+.fb-go .msg:empty{
+	display:none
+}
+@media(max-width:600px){
+	:is(.stage,.over) .places.fr{
+		max-height:78%
+	}
+}
+#askD .sh:has(.sh-ic[hidden]){
+	padding-top:var(--space-2)
+}
+/* ===== end of people and things ===== */
 /* ===== the shared parts of all screens (2026-12-24) =====
    They stand last, so that they win. Texts for innerHTML: js/parts.js; every part in all states: tools/parts.html; a snippet of each: docs/design/component-guidelines.md.
    Colours, sizes and distances are tokens: the four colour sets and the evening come by themselves. */
@@ -11711,20 +11958,19 @@ input.u-sw:disabled{
  </ol>
  <p class="note" id="insFr" data-i="insFr" hidden></p></dialog>
 <dialog class="sheet away" id="away" aria-labelledby="awayT"><div class="sh"><h2 id="awayT"></h2></div><p id="awayP"></p><div class="awayActs"><button type="button" class="btn main" id="awayYes"></button><button type="button" class="btn" id="awayNo"></button></div></dialog>
-<dialog id="fb" aria-labelledby="fbT">
+<dialog id="fb" class="sheet" aria-labelledby="fbT">
+ <div class="sh"><span class="sh-ic" data-ic="mail"></span><h2 id="fbT" tabindex="-1" autofocus data-i="fbTitle">感想を送る</h2><button type="button" class="close" id="fbClose" aria-label="閉じる">✕</button></div>
  <form method="dialog" id="fbForm">
-  <h2 id="fbT" data-i="fbTitle">Focusfamilyの感想</h2>
-  <div class="chips" id="fbKind" role="group" aria-labelledby="fbT"></div>
-  <p class="f" data-i="fbQ1">使ってみて、どうでしたか？</p>
-  <div class="stars" id="fbStars" role="group"></div>
-  <p class="f" data-i="fbQ2">友だちにすすめたいと思いますか？（0＝思わない、10＝とても思う）</p>
-  <div class="nps" id="fbNps" role="group"></div>
-  <div class="npsl"><span>0</span><span>10</span></div>
-  <label class="f" for="fbBody" data-i="fbQ3">よかったところ・困ったところ・ほしい機能（自由に）</label>
-  <textarea id="fbBody" maxlength="1000" style="font-family:inherit;font-size:var(--fs-3)"></textarea>
+  <div class="fb-kind" id="fbKind" role="group" aria-labelledby="fbT"></div>
+  <p class="f" id="fbQ1" data-i="fbQ1">使ってみて、どうでしたか？</p>
+  <div class="stars" id="fbStars" role="group" aria-labelledby="fbQ1"></div>
+  <label class="f" for="fbBody" data-i="fbQ3">よかったこと・困ったこと・ほしいもの</label>
+  <textarea id="fbBody" maxlength="1000"></textarea>
   <p class="note" data-i="fbNoName">名前・学校・連絡先は書かないでください。ニックネームはつけずに運営に送ります。</p>
-  <p class="msg" id="fbMsg" aria-live="polite"></p>
-  <div class="acts"><button type="button" class="btn main" id="fbSend" data-i="fbSend">送る</button><button type="button" class="btn" id="fbClose" data-i="fbClose">閉じる</button></div>
+  <p class="f" id="fbQ2" data-i="fbQ2">友だちにすすめたいですか？</p>
+  <div class="nps" id="fbNps" role="group" aria-labelledby="fbQ2"></div>
+  <div class="npsl"><span data-i="fbN0">0 すすめない</span><span data-i="fbN10">とてもすすめたい 10</span></div>
+  <div class="fb-go"><p class="msg" id="fbMsg" aria-live="polite"></p><button type="button" class="btn main" id="fbSend" data-i="fbSend">送る</button></div>
  </form>
 </dialog>
 <div class="over" id="over">
@@ -11754,6 +12000,8 @@ import {burst, pieces} from "./js/fx.js";
 import {tomoruSVG} from "./js/tomoru.js";
 import {sceneSVG} from "./js/scene.js";
 import * as UI from "./js/parts.js";
+import {studio, faceSVG, lookOf} from "./js/faces.js";
+import {GROUPS as STAMP_GROUPS, stampPic} from "./js/stamps.js";
 import * as LOG from "./js/log.js";
 import * as PLAN from "./js/plan.js";
 import * as QUEST from "./js/quests.js";
@@ -11898,10 +12146,12 @@ const I18N = {
 		tmPick: "好きな席を選んでね。窓辺も個室もあいてるよ",
 		tmReady: "準備ができたら「はじめる」だよ",
 		fbBtn: "感想を送る",
-		fbTitle: "Focusfamilyの感想",
+		fbTitle: "感想を送る",
 		fbQ1: "使ってみて、どうでしたか？",
-		fbQ2: "友だちにすすめたいと思いますか？（0＝思わない、10＝とても思う）",
-		fbQ3: "よかったところ・困ったところ・ほしい機能（自由に）",
+		fbQ2: "友だちにすすめたいですか？",
+		fbN0: "0 すすめない",
+		fbN10: "とてもすすめたい 10",
+		fbQ3: "よかったこと・困ったこと・ほしいもの",
 		fbNoName: "名前・学校・連絡先は書かないでください。ニックネームはつけずに運営に送ります。",
 		fbSend: "送る",
 		fbClose: "閉じる",
@@ -11949,6 +12199,7 @@ const I18N = {
 		chWait: "いま文字を読める友だちがいません。友だちがチャットを開くと、送れるようになることがあります。",
 		chInvite: "友だちを招待",
 		chStamps: "スタンプを送る",
+		chKinds: "スタンプの種類",
 		chEmpty: "まだだれも送っていません。スタンプであいさつしてみよう",
 		chSitFirst: "席に座ると送れます",
 		chPh: "友だちにひとこと（60字まで）",
@@ -11969,7 +12220,7 @@ const I18N = {
 		chSetting: "部屋のチャットを使う（スタンプと、友だちへのひとこと）",
 		pwaLabel: "ホーム画面に追加（アプリのように開ける）",
 		mixH: "環境音ミキサー",
-		plH: "勉強の約束（友だちだけ）",
+		plH: "勉強の約束",
 		tdH: "今日やること",
 		tdProg: "{d} / {n}",
 		tdNone: "まだありません。今日やることを1つ書いてみよう",
@@ -12021,7 +12272,7 @@ const I18N = {
 		pl_ok: "約束を作りました。友だちに見えます",
 		pl_invalid: "なにをするか・いつ（30日以内）を入れてください",
 		pl_limit: "約束は5つまでです",
-		rkH: "今月のランキング（友だち）",
+		rkH: "今月のランキング",
 		rkNone: "友だちができると、ここに出ます",
 		mix_rain: "雨",
 		mix_cafe: "カフェ",
@@ -12041,6 +12292,7 @@ const I18N = {
 			"記録は、この{dev}に自動で保存されます。消えないように「設定」からバックアップを取れます。タイマーで測った科目と時間は、友だちランキングのためにサーバーにも送ります。メモ、感想、手入力の記録は送りません。",
 		unitMin: "分",
 		unitDay: "日",
+		unitN: "回",
 		unitH: "時間",
 		empty: "まだ記録がありません。1分以上やると、ここに残ります。",
 		logLine: "{seat}・一時停止 {p}回（{pm}分）・よそ見 {l}回",
@@ -12208,7 +12460,7 @@ const I18N = {
 		frSearchPh: "ユーザー名で探す",
 		pfMusic: "聴いている曲",
 		pfIsFriend: "友だち",
-		pfAdd: "友だち申請",
+		pfAdd: "友だちになる",
 		pfGift: "あかりを5つ贈る",
 		pfSampleWhy:
 			"「見本」の人です。ほんとうの人ではありません。部屋がさみしく見えないように、3人まで置いています。人数には入れていません。",
@@ -12224,7 +12476,7 @@ const I18N = {
 		frMyId: "あなたのユーザー名",
 		frEdit: "変える",
 		frSave: "保存",
-		frCopy: "友だちを招待",
+		frCopy: "リンクを送る",
 		frInvited: "招待した人 {n}人",
 		frBoostHelp: "友だちと同じ部屋で同時に集中すると、その分のあかりが2倍になります。",
 		frAdd: "申請",
@@ -12235,14 +12487,17 @@ const I18N = {
 		frDecline: "断る",
 		frBlock: "通報・ブロック",
 		frList: "友だち",
-		frGo: "会いに行く",
+		frGo: "行く",
+		frGoTo: "{n}さんのいる部屋に行く",
+		frInvT: "いっしょに集中すると、あかりが2倍",
+		frFindT: "ユーザー名でさがす",
 		frRemove: "友だちをやめる",
-		frNone: "まだ友だちはいません。上の「友だちを招待」でリンクを送るか、ユーザー名で探せます。",
+		frNone: "ここに友だちの顔がならぶよ。まずは1人、リンクを送ってみよう！",
 		frSent: "申請中",
 		frCancel: "取り消す",
 		frFocusing: "集中中 {m}分",
 		frThere: "います",
-		frOffline2: "いまはいません",
+		frOffline2: "いまはお休み中",
 		frInvitedBy: "{h} さんから招待されました",
 		frInviteGift: "招待のお礼に 30あかり をもらいました。",
 		frAddQ: "友だち申請する",
@@ -13338,6 +13593,7 @@ const FILES = {
 	"js/avatar.js": "de9e09",
 	"js/chibi.js": "616652",
 	"js/day.js": "e5d63f",
+	"js/faces.js": "f364e7",
 	"js/folk.js": "255b28",
 	"js/fx.js": "416501",
 	"js/icons.js": "fc09fd",
@@ -13348,6 +13604,7 @@ const FILES = {
 	"js/qr.js": "699684",
 	"js/quests.js": "9c95e0",
 	"js/scene.js": "f3ac59",
+	"js/stamps.js": "a11b1c",
 	"js/story.js": "888c0c",
 	"js/tomoru.js": "357e96",
 	"js/toon.js": "8d973f",
@@ -20189,9 +20446,11 @@ const Chat = {
 	},
 	line(r) {
 		const who = r.mine ? t("you") : this.who(r) || t("chSomeone");
-		const body = r.kind === "stamp" ? `<span class="ch-stamp">${stampHtml(r.body)}</span>` : esc(r.body);
-		const long = r.kind === "stamp" ? who.length > 8 : who.length + r.body.length > 16;
-		return `<li class="${r.mine ? "me" : ""}${long ? " long" : ""}"><b>${esc(who)}</b><span>${body}</span>${r.mine ? "" : `<button type="button" class="ch-more" data-rep="${r.id}" aria-label="${esc(t("chReportAria", {n: this.san(r)}))}">…</button>`}</li>`;
+		const body =
+			r.kind === "stamp"
+				? `<span class="ch-stamp">${stampPic(r.body)}<span>${stampHtml(r.body)}</span></span>`
+				: esc(r.body);
+		return `<li class="${r.mine ? "me" : ""}${r.kind === "stamp" ? " st" : ""}"><b>${esc(who)}</b><span>${body}</span>${r.mine ? "" : `<button type="button" class="ch-more" data-rep="${r.id}" aria-label="${esc(t("chReportAria", {n: this.san(r)}))}">…</button>`}</li>`;
 	},
 	rules: () =>
 		`<p class="note">${esc(t("chRulesP"))}</p><ul class="chrules">${["chR1", "chR2", "chR3", "chR4"].map(k => `<li>${esc(t(k))}</li>`).join("")}</ul>`,
@@ -20207,6 +20466,8 @@ const Chat = {
 		this.recheck();
 		this.poll();
 	},
+	/* the kind of stamps that is open */
+	group: "hi",
 	/* the panel is built once per state; afterwards only what changed is painted, so words being typed are never lost */
 	view: "",
 	render() {
@@ -20234,7 +20495,7 @@ const Chat = {
 			return;
 		}
 		this.view = view;
-		const head = `<div class="ch-h"><b>${esc(t("ctTitle"))}</b><button type="button" class="x" data-ch="close" aria-label="閉じる">✕</button></div>`;
+		const head = `<div class="ch-h">${ic("chat")}<b>${esc(t("ctTitle"))}</b><button type="button" class="x" data-ch="close" aria-label="閉じる">✕</button></div>`;
 		if (view === "lock") el.innerHTML = head + Lock.box("lkChat");
 		else if (!Presence.online)
 			el.innerHTML =
@@ -20247,23 +20508,21 @@ const Chat = {
 			el.innerHTML =
 				head +
 				`<p class="note">${esc(t("chOffNote"))}</p><button type="button" class="btn" data-ch="on">${esc(t("chTurnOn"))}</button>`;
-		else if (view === "age")
-			el.innerHTML =
-				head + Age.form(`<button type="button" class="btn main" data-ch="age">${esc(t("ageGo"))}</button>`);
+		else if (view === "age") el.innerHTML = head + Age.form('data-ch="age"');
 		else if (view === "rules")
 			el.innerHTML =
 				head +
 				this.rules() +
-				`<div class="askacts"><button type="button" class="btn main" data-ch="yes">${esc(t("chYes"))}</button><button type="button" class="btn" data-ch="close">${esc(t("chNotNow"))}</button></div>`;
+				`<div class="askacts"><button type="button" class="btn main" data-ch="yes">${esc(t("chYes"))}</button><button type="button" class="btn quiet" data-ch="close">${esc(t("chNotNow"))}</button></div>`;
 		else if (view === "under") el.innerHTML = head + `<p class="note">${esc(t("chUnder13"))}</p>`;
 		else {
 			el.innerHTML =
 				head +
-				`<div class="ch-a"><p class="ch-safe" id="chRule"></p><div class="ch-stamps" role="group" aria-label="${esc(t("chStamps"))}"></div></div>
-      <div class="ch-b"><ul class="ch-list" aria-live="polite"></ul><p class="ch-safe" id="chRep"></p>
-      <div class="ch-foot"><div class="ch-who"><p class="ch-to" id="chTo" role="status"></p><button type="button" class="ch-inv" data-ch="invite">${esc(t("chInvite"))}</button></div>
-      <form class="ch-in" data-ch="form"><input id="chText" maxlength="60" autocomplete="off"><button type="submit" class="btn main">${esc(t("chSend"))}</button></form><p class="ch-safe" id="chSafe"></p>
-      <p class="fm" id="chMsg" role="status"></p></div></div>`;
+				`<div class="ch-b"><p class="ch-safe" id="chRule"></p><ul class="ch-list" aria-live="polite"></ul><p class="ch-safe" id="chRep"></p></div>
+			<div class="ch-a"><div class="ch-g" role="group" aria-label="${esc(t("chKinds"))}">${STAMP_GROUPS.map(([k, n]) => `<button type="button" class="u-chip" data-sg="${k}">${esc(n)}</button>`).join("")}</div><div class="ch-stamps" role="group" aria-label="${esc(t("chStamps"))}"></div>
+			<div class="ch-foot"><div class="ch-who"><p class="ch-to" id="chTo" role="status"></p><button type="button" class="ch-inv btn" data-ch="invite">${esc(t("chInvite"))}</button></div>
+			<form class="ch-in" data-ch="form"><input id="chText" maxlength="60" autocomplete="off"><button type="submit" class="btn">${esc(t("chSend"))}</button></form><p class="ch-safe" id="chSafe"></p>
+			<p class="fm" id="chMsg" role="status"></p></div></div>`;
 			/* whoever reads the newest line keeps it in sight when the field, a hint or the keyboard makes the list shorter */
 			const L = el.querySelector(".ch-list");
 			let end = true;
@@ -20286,16 +20545,27 @@ const Chat = {
 			/* the word filter and the people who read reports know Japanese: elsewhere stamps only */
 			can = !old && JA && !!sc?.text;
 		put($("chRule"), t(old ? "chRuleStamp" : !JA ? "chRuleJa" : sc?.all ? "chRuleAll" : "chRule"));
-		const ks = Object.keys(STAMPS).filter(k => this.srv === "new" || +k.slice(1) <= 8),
-			st = el.querySelector(".ch-stamps");
-		while (st.children.length > ks.length) st.lastChild.remove();
-		st.insertAdjacentHTML(
-			"beforeend",
-			ks
-				.slice(st.children.length)
-				.map(k => `<button type="button" data-stamp="${k}">${stampHtml(k)}</button>`)
-				.join("")
-		);
+		const st = el.querySelector(".ch-stamps");
+		let at = 0;
+		/* a stamp that stands there stays the same button: a tap is never lost while the panel is painted */
+		for (const [g, , ks] of STAMP_GROUPS)
+			for (const k of ks) {
+				if (this.srv !== "new" && +k.slice(1) > 8) {
+					st.querySelector(`[data-stamp=${k}]`)?.remove();
+					continue;
+				}
+				if (st.children[at]?.dataset.stamp !== k) {
+					const b = document.createElement("button");
+					b.type = "button";
+					b.dataset.stamp = k;
+					b.dataset.g = g;
+					b.innerHTML = `${stampPic(k)}<span>${stampHtml(k)}</span>`;
+					st.insertBefore(b, st.children[at] || null);
+				}
+				st.children[at++].hidden = g !== this.group;
+			}
+		for (const b of el.querySelectorAll("[data-sg]"))
+			b.setAttribute("aria-pressed", b.dataset.sg === this.group);
 		const L = el.querySelector(".ch-list"),
 			rows = this.shown(),
 			sig = rows.map(r => r.id + this.who(r)).join() || "-";
@@ -20506,6 +20776,12 @@ $("chatP").addEventListener("click", async e => {
 		if ($("friends").hidden) $("b-friends").click();
 		return;
 	}
+	const sg = T.closest("[data-sg]");
+	if (sg) {
+		Chat.group = sg.dataset.sg;
+		Chat.paint();
+		return;
+	}
 	const st = T.closest("[data-stamp]");
 	if (st) {
 		if (P.seat < 0) {
@@ -20538,7 +20814,7 @@ setTimeout(() => Chat.poll(), 4000);
 Object.assign(I18N.ja, {
 	invFr: "いっしょに勉強しませんか。Focusfamilyで待っています。",
 	invGr: "グループ「{n}」で、いっしょに勉強しませんか。",
-	invQr: "カメラ用のコードを見せる",
+	invQr: "コードを見せる",
 	invQrHelp: "友だちのスマホのカメラをむけると、招待が開きます。",
 	invQrAria: "招待リンクのコード",
 	invQrNo: "つながっていないので、コードを出せません。下のリンクは使えます。",
@@ -20594,6 +20870,35 @@ document.addEventListener(
 	e => e.target.matches?.(".qrbox") && e.target.open && Invite.draw(e.target),
 	true
 );
+/* the small pictures of people (js/faces.js). On a visit that has shown no 3D picture yet, and on a phone that saves its strength, the drawn face stays: nothing is loaded for a list of friends */
+const Faces = studio({
+	three: () => three(),
+	parts: () => peopleParts(),
+	off: () => !!No3D.why || Quality.low() || !(Faces.now || seen3D.size || $("shop").open || $("cc").open)
+});
+/* somebody else: the server tells the colour of the clothes, everything more comes from the user name, the same every time */
+const faceOf = (who, color) => {
+	const l = lookOf(hash(String(who || "?")), /^#[\da-f]{6}$/i.test(color || "") ? color : "");
+	return Faces.pic(
+		[l.hair, l.skin, l.hairC, l.cloth].join(),
+		() => ({av: {hair: l.hair, eyes: 0}, opts: {cloth: l.cloth, hairCol: l.hairC, skinCol: l.skin}}),
+		faceSVG(l)
+	);
+};
+/* what somebody with these saved choices (js/avatar.js) looks like: a = AVX() is the student; w: 3D parts that are worn on top */
+const lookJob = (a, w, view) => {
+	const v = {hair: 0, hc: 0, skin: 0, eyes: 0, ...AVM.legacy(a)};
+	return [
+		(view || "bust") + JSON.stringify([a, Object.keys(w || {})]),
+		() => ({
+			av: v,
+			view,
+			opts: {wear: w || {}, hairCol: HCC(v.hc), skinCol: SKC(v.skin), outfit: AVM.outfitOf(a)}
+		}),
+		faceSVG({hair: v.hair, skin: SKC(v.skin), hairC: HCC(v.hc), cloth: AVM.outfitOf(a).cloth})
+	];
+};
+const myFace = () => Faces.pic(...lookJob(AVX(), Map3D.wear));
 const frHead = (k = "frTitle") => UI.sheetHead(t(k), "friends", {tag: "h3", scene: "friends"});
 const Friends = {
 	handle: store.get("handle", ""),
@@ -20894,15 +21199,35 @@ const Friends = {
 	},
 	tab: "fr",
 	tabs() {
-		return `<div class="chips frtabs" role="tablist">${[
-			["fr", "frTabF"],
-			["gr", "frTabG"]
+		return `<div class="u-tabs" role="tablist" aria-label="${esc(t("frTitle"))}">${[
+			["fr", "frTabF", "person"],
+			["gr", "frTabG", "friends"]
 		]
 			.map(
-				([k, n]) =>
-					`<button type="button" role="tab" data-a="tab" data-t="${k}" aria-selected="${this.tab === k}" aria-pressed="${this.tab === k}">${esc(t(n))}</button>`
+				([k, n, i]) =>
+					`<button type="button" role="tab" data-a="tab" data-t="${k}" aria-selected="${this.tab === k}">${ic(i)}${esc(t(n))}</button>`
 			)
 			.join("")}</div>`;
+	},
+	/* the invitation: my own face, the empty place beside it, and what being two brings */
+	card() {
+		return `<section class="fr-inv"><div class="fr-two" aria-hidden="true"><span class="u-face">${myFace()}</span><span class="fr-x2">${ic("spark")}×2</span><span class="u-face fr-new">？</span></div><p>${esc(t("frInvT"))}</p><button type="button" class="btn main" data-a="copy">${ic("share")}${esc(t("frCopy"))}</button>${this.invited ? `<small>${esc(t("frInvited", {n: this.invited}))}</small>` : ""}${Invite.box(this.link())}</section>`;
+	},
+	/* what a friend is doing now, for the dot and for the line below the name */
+	doing(f) {
+		if (!f.map_id) return ["off", t("frOffline2")];
+		if (f.phase === "study") return ["focus", t("frStudy")];
+		const p = t(MAPS[f.map_id]?.name || "mapCity");
+		if (f.phase === "focus")
+			return [
+				"focus",
+				`${p}・${t("frFocusing", {m: f.since ? Math.max(1, Math.floor((now() - Date.parse(f.since)) / 60e3)) : 0})}`
+			];
+		return f.phase === "break" ? ["break", `${p}・${t("lbBreak")}`] : ["on", `${p}・${t("frThere")}`];
+	},
+	/* one person in a list; acts: the buttons at the right, or below the name with `below` */
+	row(f, acts, say, state, below) {
+		return `<div class="f${below ? " ask" : ""}">${UI.person({name: f.name || "@" + f.handle, state, say, pic: faceOf(f.handle, f.color), right: below ? "" : acts})}${below ? `<div class="acts2">${acts}</div>` : ""}</div>`;
 	},
 	render() {
 		const el = $("friends");
@@ -20910,22 +21235,14 @@ const Friends = {
 			el.innerHTML = `${frHead()}${Lock.box("lkFriends")}`;
 			return;
 		}
-		/* no connection: what friends are for, the own invitation if there is one, and the way back */
+		/* no connection: the own invitation if there is one, and the way back */
 		if (Presence.lost) {
-			el.innerHTML = `${frHead()}<p class="frwhy">${esc(t("frBoostHelp"))}</p>${
-				this.handle && !Presence.left
-					? `<div class="me"><div class="row"><button type="button" class="sb" data-a="copy">${esc(t("frCopy"))}</button></div>${Invite.box(this.link())}</div>`
-					: ""
-			}<p class="note">${Net.why("frOff")}</p>${Net.again()}`;
+			el.innerHTML = `${frHead()}${this.handle && !Presence.left ? this.card() : ""}<p class="note">${Net.why("frOff")}</p>${Net.again()}`;
 			return;
 		}
 		/* the first time: the month of birth, asked without saying what the answer changes. It can wait */
 		if (this.ready && Age.due()) {
-			el.innerHTML =
-				frHead(this.tab === "gr" ? "grTitle" : "frTitle") +
-				Age.form(
-					`<button type="button" class="sb main" data-a="age">${esc(t("ageGo"))}</button><button type="button" class="sb" data-a="agelater">${esc(t("ageLater"))}</button>`
-				);
+			el.innerHTML = frHead() + Age.form('data-a="age"', 'data-a="agelater"');
 			return;
 		}
 		if (this.ready && this.tab === "gr") {
@@ -20937,100 +21254,124 @@ const Friends = {
 			el.innerHTML = `${frHead()}<p class="note">${esc(t("frLoading"))}</p>`;
 			return;
 		}
-		const where = f =>
-			f.map_id && f.phase === "study"
-				? t("frStudy")
-				: f.map_id
-					? `${t(MAPS[f.map_id]?.name || "mapCity")} · ${f.phase === "focus" ? t("frFocusing", {m: f.since ? Math.max(1, Math.floor((now() - Date.parse(f.since)) / 60e3)) : 0}) : t("frThere")}`
-					: t("frOffline2");
-		const row = (f, acts) =>
-			`<div class="f${f.state === "received" ? " ask" : ""}"><i style="background:${esc(f.color || "#888")}"></i><span><b>${esc(f.name || "?")}</b> <small>@${esc(f.handle)}</small>${f.state === "friend" ? `<small class="${f.map_id ? "on" : ""}">${esc(where(f))}</small>` : ""}</span><span class="acts2">${acts}</span></div>`;
-		const rec = this.list.filter(f => f.state === "received"),
-			fr = this.list.filter(f => f.state === "friend"),
-			sent = this.list.filter(f => f.state === "sent");
-		const stop = Safe.stop();
+		const of = s => this.list.filter(f => f.state === s),
+			rec = of("received"),
+			sent = of("sent"),
+			/* who studies stands first, who is away last */
+			fr = of("friend")
+				.map(f => [f, ...this.doing(f)])
+				.sort(
+					(a, b) =>
+						["focus", "break", "on", "off"].indexOf(a[1]) - ["focus", "break", "on", "off"].indexOf(b[1])
+				),
+			stop = Safe.stop(),
+			open = $("frFind")?.open,
+			b = (a, f, x, cls) =>
+				`<button type="button" class="${cls}" data-a="${a}" data-h="${esc(f.handle)}">${esc(t(x))}</button>`;
 		el.innerHTML =
 			frHead() +
 			this.tabs() +
 			stop +
 			/* somebody is waiting for an answer: first of all, with the note behind the names */
 			(rec.length
-				? `<h4>${esc(t("frReceived"))}</h4>` +
-					rec
-						.map(f =>
-							row(
+				? UI.group(
+						t("frReceived"),
+						rec.map(f =>
+							this.row(
 								f,
-								`<button type="button" class="sb main" data-a="ok" data-h="${esc(f.handle)}">${esc(t("frAccept"))}</button><button type="button" class="sb" data-a="no" data-h="${esc(f.handle)}">${esc(t("frDecline"))}</button><button type="button" class="tiny" data-a="block" data-h="${esc(f.handle)}">${esc(t("frBlock"))}</button>`
+								b("ok", f, "frAccept", "btn main") +
+									b("no", f, "frDecline", "btn") +
+									b("block", f, "frBlock", "btn quiet"),
+								"@" + f.handle,
+								undefined,
+								true
 							)
-						)
-						.join("") +
-					`<p class="note rq">${esc(t(Chat.words() ? "frReceivedNote" : "frReceivedNote0"))}</p>`
+						),
+						"mail"
+					) + `<p class="note rq">${esc(t(Chat.words() ? "frReceivedNote" : "frReceivedNote0"))}</p>`
 				: "") +
-			`<h3>${esc(t("frTitle"))}<small>${esc(t("frCount", {n: fr.length}))}</small></h3>
-      <p class="frwhy">${esc(t("frBoostHelp"))}</p>
-      <div class="me"><div class="row"><button type="button" class="sb main" data-a="copy">${esc(t("frCopy"))}</button>${this.invited ? `<span class="n">${esc(t("frInvited", {n: this.invited}))}</span>` : ""}</div>
-      ${Invite.box(this.link())}
-      <p>${esc(t("frMyId"))}</p><b>@${esc(this.handle)}</b> <button type="button" class="tiny" data-a="edit">${esc(t("frEdit"))}</button>
-      <div class="row" id="frEditRow" hidden><input id="frNew" maxlength="15" value="${esc(this.handle)}" autocomplete="off" aria-label="${esc(t("frMyId"))}"><button type="button" class="sb" data-a="save">${esc(t("frSave"))}</button></div></div>
-      ${stop ? "" : `<div class="row"><input id="frQ" placeholder="${esc(t("frSearchPh"))}" maxlength="16" autocomplete="off" autocapitalize="off" aria-label="${esc(t("frSearchPh"))}"><button type="button" class="sb" data-a="add">${esc(t("frAdd"))}</button></div>`}<p class="fm" id="frMsg" role="status"></p>${stop || !Safe.on ? "" : `<p class="note">${esc(t("frAskNote"))}</p>`}` +
-			`<h4>${esc(t("frList"))}</h4>` +
+			(fr.length ? "" : UI.say(t("frNone"), {mood: "wave"})) +
+			this.card() +
 			(fr.length
-				? fr
-						.map(f =>
-							row(
+				? UI.group(
+						t("frList"),
+						fr.map(([f, state, say]) =>
+							this.row(
 								f,
 								(f.map_id && MAPS[f.map_id]
-									? `<button type="button" class="sb main" data-a="go" data-m="${esc(f.map_id)}" data-r="${esc(f.room_id || "")}">${esc(t("frGo"))}</button>`
+									? `<button type="button" class="btn fr-go" data-a="go" data-m="${esc(f.map_id)}" data-r="${esc(f.room_id || "")}" aria-label="${esc(t("frGoTo", {n: f.name || "@" + f.handle}))}">${esc(t("frGo"))}</button>`
 									: "") +
-									`<button type="button" class="tiny more" data-a="block" data-h="${esc(f.handle)}" aria-label="${esc(t("ppMore", {n: f.name || "@" + f.handle}))}">…</button>`
+									`<button type="button" class="fr-more" data-a="block" data-h="${esc(f.handle)}" aria-label="${esc(t("ppMore", {n: f.name || "@" + f.handle}))}">…</button>`,
+								say,
+								state
 							)
-						)
-						.join("")
-				: `<p class="note">${esc(t("frNone"))}</p>`) +
-			(sent.length
-				? `<h4>${esc(t("frSent"))}</h4>` +
-					sent
-						.map(f =>
-							row(
-								f,
-								`<button type="button" class="tiny" data-a="rm" data-h="${esc(f.handle)}">${esc(t("frCancel"))}</button>`
-							)
-						)
-						.join("")
+						),
+						"friends"
+					)
 				: "") +
-			`<h4>${esc(t("plH"))}</h4><div id="frPlans"><p class="note">${esc(t("frLoading"))}</p></div>
-      <details class="pl-new"><summary>${esc(t("plNew"))}</summary><div class="pl-form"><label>${esc(t("plTitle"))}<input id="plT" maxlength="20" placeholder="${esc(t("plTitlePh"))}"></label>
-        <label>${esc(t("plWhen"))}<input id="plW" type="datetime-local"></label><label>${esc(t("plMin"))}<select id="plM">${[25, 50, 60, 90, 120].map(m => `<option value="${m}">${m}分</option>`).join("")}</select></label>
-        <label>${esc(t("plWhere"))}<select id="plP">${ROOMS.filter(r => MAPS[r])
-					.map(r => `<option value="${r}">${esc(t(MAPS[r].name))}</option>`)
-					.join("")}</select></label>
-        <button type="button" class="sb main" data-a="plmake">${esc(t("plMake"))}</button><p class="fm" id="plMsg"></p></div></details>
-      <h4>${esc(t("rkH"))}</h4><ol class="rk" id="frRank"><li class="note">${esc(t("frLoading"))}</li></ol>`;
+			(sent.length
+				? UI.group(
+						t("frSent"),
+						sent.map(f => this.row(f, b("rm", f, "frCancel", "btn quiet"), "@" + f.handle))
+					)
+				: "") +
+			`<div class="u-rows fr-find"><details id="frFind"${open ? " open" : ""}><summary class="u-row">${UI.tile("search")}<span class="u-txt"><b>${esc(t("frFindT"))}</b><small>${esc(t("frMyId"))}　@${esc(this.handle)}</small></span><i class="u-go"></i></summary><div class="fr-in">${
+				stop
+					? ""
+					: `<div class="fr-line"><input id="frQ" placeholder="${esc(t("frSearchPh"))}" maxlength="16" autocomplete="off" autocapitalize="off" aria-label="${esc(t("frSearchPh"))}"><button type="button" class="btn" data-a="add">${esc(t("frAdd"))}</button></div>`
+			}<p class="fm" id="frMsg" role="status"></p>${stop || !Safe.on ? "" : `<p class="note">${esc(t("frAskNote"))}</p>`}<p class="fr-me"><span>${esc(t("frMyId"))}<b>@${esc(this.handle)}</b></span><button type="button" class="btn quiet" data-a="edit">${esc(t("frEdit"))}</button></p><div class="fr-line" id="frEditRow" hidden><input id="frNew" maxlength="15" value="${esc(this.handle)}" autocomplete="off" aria-label="${esc(t("frMyId"))}"><button type="button" class="btn" data-a="save">${esc(t("frSave"))}</button></div></div></details></div>` +
+			`<section class="u-group"><h3>${ic("calendar")}${esc(t("plH"))}</h3><div id="frPlans"><p class="note">${esc(t("frLoading"))}</p></div>${this.planForm("fp", t("plNew"), `<button type="button" class="btn main" data-a="plmake">${esc(t("plMake"))}</button>`)}</section>
+			<section class="u-group"><h3>${ic("medal")}${esc(t("rkH"))}</h3><ol class="u-rows fr-rank" id="frRank"><li class="note">${esc(t("frLoading"))}</li></ol></section>`;
 		oneMain(el);
 		this.extras();
+	},
+	/* the form for a time together, of friends (pl) and of a group (gp): closed it is a button */
+	planForm(p, name, go, {min = 25, open} = {}) {
+		return `<details class="pl-new"${open ? " open" : ""}><summary class="btn">${ic("calendar")}${esc(name)}</summary><div class="pl-form"><label>${esc(t("plTitle"))}<input id="${p}T" maxlength="20" placeholder="${esc(t("plTitlePh"))}"></label><label>${esc(t("plWhen"))}<input id="${p}W" type="datetime-local" value="${Groups.soon()}"></label><div class="pl-two"><label>${esc(t("plMin"))}<select id="${p}M">${[25, 50, 60, 90, 120].map(m => `<option value="${m}"${m === min ? " selected" : ""}>${m}分</option>`).join("")}</select></label><label>${esc(t("plWhere"))}<select id="${p}P">${ROOMS.filter(
+			r => MAPS[r]
+		)
+			.map(r => `<option value="${r}">${esc(t(MAPS[r].name))}</option>`)
+			.join("")}</select></label></div>${go}<p class="fm" id="${p}Msg" role="status"></p></div></details>`;
+	},
+	/* a time together: the day as a leaf of a calendar */
+	plan({title, at, min, map, by, live, acts}) {
+		const x = new Date(at),
+			day = Math.round((new Date(x).setHours(0, 0, 0, 0) - new Date(now()).setHours(0, 0, 0, 0)) / 864e5);
+		return `<div class="pl"><span class="pl-day"><small>${day === 0 ? "今日" : day === 1 ? "明日" : x.getMonth() + 1 + "月"}</small><b>${x.getDate()}</b></span><span class="u-txt"><b>${esc(title)}</b><small>${x.getHours()}:${String(x.getMinutes()).padStart(2, "0")}から${min}分・<span data-place="${esc(map)}">${esc(t(MAPS[map]?.name || "mapCity"))}</span></small><small>${esc(by)}${live ? `・<span class="on">${esc(t("grLive"))}</span>` : ""}</small></span><span class="acts2">${acts}</span></div>`;
 	},
 	async extras() {
 		try {
 			const {data: rk} = await this.rpc("friends_month");
-			const R = $("frRank");
+			const R = $("frRank"),
+				top = Math.max(1, ...(rk || []).map(r => r.minutes));
 			if (R)
 				R.innerHTML =
 					(rk || [])
 						.map(
 							(r, i) =>
-								`<li class="${r.me ? "me" : ""}"><span>${i + 1}</span><b>${esc(r.me ? t("you") : r.name || "@" + r.handle)}</b><em>${esc(hmFmt(r.minutes))}</em></li>`
+								`<li class="${r.me ? "me" : ""}"><span class="fr-no">${i + 1}</span><span class="u-face">${r.me ? myFace() : faceOf(r.handle, r.color || this.list.find(f => f.handle === r.handle)?.color)}</span><span class="u-txt"><b>${esc(r.me ? t("you") : r.name || "@" + r.handle)}</b>${UI.bar(r.minutes / top, hmFmt(r.minutes), {tone: r.me ? "" : "sun"})}</span><em>${esc(hmFmt(r.minutes))}</em></li>`
 						)
 						.join("") || `<li class="note">${esc(t("rkNone"))}</li>`;
 			const {data: pl} = await this.rpc("list_plans");
 			const E = $("frPlans");
 			if (E)
-				E.innerHTML =
-					(pl || [])
-						.map(x => {
-							const d = new Date(x.starts_at);
-							return `<div class="pl"><span><b>${esc(x.title)}</b><small>${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}・${x.minutes}分・${esc(t(MAPS[x.map_id]?.name || "mapCity"))}・${esc(t("plBy", {n: x.mine ? t("you") : x.owner_name || "@" + x.owner_handle, m: x.members}))}</small></span>${x.mine ? `<button type="button" class="tiny" data-a="plleave" data-p="${x.id}">${esc(t("plDelete"))}</button>` : x.joined ? `<button type="button" class="tiny" data-a="plleave" data-p="${x.id}">${esc(t("plLeave"))}</button>` : `<button type="button" class="sb main" data-a="pljoin" data-p="${x.id}">${esc(t("plJoin"))}</button>`}</div>`;
-						})
-						.join("") || `<p class="note">${esc(t("plNone"))}</p>`;
+				E.innerHTML = pl?.length
+					? `<div class="u-rows">${pl
+							.map(x =>
+								this.plan({
+									title: x.title,
+									at: x.starts_at,
+									min: x.minutes,
+									map: x.map_id,
+									by: t("plBy", {n: x.mine ? t("you") : x.owner_name || "@" + x.owner_handle, m: x.members}),
+									acts:
+										x.mine || x.joined
+											? `<button type="button" class="btn quiet" data-a="plleave" data-p="${x.id}">${esc(t(x.mine ? "plDelete" : "plLeave"))}</button>`
+											: `<button type="button" class="btn" data-a="pljoin" data-p="${x.id}">${esc(t("plJoin"))}</button>`
+								})
+							)
+							.join("")}</div>`
+					: `<p class="note">${esc(t("plNone"))}</p>`;
 			oneMain($("friends"));
 		} catch (e) {}
 	},
@@ -21115,21 +21456,21 @@ const Friends = {
 			return;
 		}
 		if (a === "plmake") {
-			if (careStop($("plT"))) return;
-			const w = $("plW").value,
+			if (careStop($("fpT"))) return;
+			const w = $("fpW").value,
 				r = (
 					await this.rpc("create_plan", {
-						p_title: $("plT").value,
-						p_map: $("plP").value,
+						p_title: $("fpT").value,
+						p_map: $("fpP").value,
 						p_starts: w ? new Date(w).toISOString() : null,
-						p_minutes: +$("plM").value
+						p_minutes: +$("fpM").value
 					})
 				).data;
 			if (r === "ok") {
 				msg("pl_ok");
 				Remind.again();
 				this.render();
-			} else $("plMsg").textContent = t("pl_" + (r || "invalid"));
+			} else $("fpMsg").textContent = t("pl_" + (r || "invalid"));
 			return;
 		}
 		if (a === "pljoin" || a === "plleave") {
@@ -21151,6 +21492,14 @@ Object.assign(I18N.ja, {
 });
 /* ---------- groups (schema10.sql): make one, invite with a 6-letter code, plan study times together ---------- */
 const G_PURP = ["exam", "test", "license", "reading", "other"];
+/* the picture of what a group is for */
+const G_LOOK = {
+	exam: ["exam", "coral"],
+	test: ["pencil", "sun"],
+	license: ["medal", "mint"],
+	reading: ["book", "lilac"],
+	other: ["friends", "sky"]
+};
 const Groups = {
 	list: null,
 	view: 0,
@@ -21199,59 +21548,58 @@ const Groups = {
 		const z = n => String(n).padStart(2, "0");
 		return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}T${z(d.getHours())}:00`;
 	},
-	placeSel(id) {
-		return `<select id="${id}">${ROOMS.filter(r => MAPS[r])
-			.map(r => `<option value="${r}">${esc(t(MAPS[r].name))}</option>`)
-			.join("")}</select>`;
-	},
 	html() {
 		if (this.view) return this.detailHtml();
 		const L = this.list,
 			m = this.mode;
-		let h = `<h3>${esc(t("grTitle"))}${L && L.length ? `<small>${esc(t("grCount", {n: L.length}))}</small>` : ""}</h3>`;
+		let h = "";
 		if (L == null) h += `<p class="note">${esc(t("frLoading"))}</p>`;
-		else if (!L.length) h += `<p class="note">${esc(t("grEmpty"))}</p>`;
+		else if (!L.length) h += UI.say(t("grEmpty"), {mood: "wave"});
 		else
-			h += L.map(
-				g =>
-					`<button type="button" class="gr" data-a="gopen" data-g="${g.id}"><b>${esc(g.name)}</b><small>${esc(t("grp_" + g.purpose))}・${esc(t("grMembers", {n: g.members}))}${g.studying ? `・<span class="on">${esc(t("grStudying", {n: g.studying}))}</span>` : ""}</small>${g.next_at ? `<small>${esc(t("grNext", {d: this.when(g.next_at), p: g.next_title}))}</small>` : ""}</button>`
-			).join("");
+			h += UI.group(
+				t("grMine"),
+				L.map(
+					g =>
+						`<button type="button" class="u-row gr" data-a="gopen" data-g="${g.id}">${UI.tile(...G_LOOK[g.purpose])}<span class="u-txt"><b>${esc(g.name)}</b>${g.studying ? `<small class="on">${esc(t("grStudying", {n: g.studying}))}</small>` : `<small>${esc(t("grp_" + g.purpose))}・${esc(t("grMembers", {n: g.members}))}</small>`}${g.next_at ? `<small>${esc(t("grNext", {d: this.when(g.next_at), p: g.next_title}))}</small>` : ""}</span><i class="u-go"></i></button>`
+				),
+				"friends"
+			);
 		const g = Chat.grown();
 		if (Safe.ban()) return h + `<p class="note gsafe">${esc(t("grSafe"))}</p>`;
 		h += `<div class="gacts">${[
-			["new", "grMake"],
-			["code", "grJoinCode"],
-			...(JA ? [["find", "grFind"]] : [])
+			["new", "grMake", "pencil", "sun"],
+			["code", "grJoinCode", "lock", "mint"],
+			...(JA ? [["find", "grFind", "search", "sky"]] : [])
 		]
 			.map(
-				([k, n]) =>
-					`<button type="button" class="sb${!m && k === "new" ? " main" : ""}" data-a="gmode" data-m="${k}" aria-expanded="${m === k}">${esc(t(n))}</button>`
+				([k, n, i, c]) =>
+					`<button type="button" data-a="gmode" data-m="${k}" aria-expanded="${m === k}">${UI.tile(i, c)}<b>${esc(t(n))}</b></button>`
 			)
 			.join("")}</div>`;
 		if (m === "new")
 			h += `<div class="pl-form gform"><label>${esc(t("grName"))}<input id="gN" maxlength="20" placeholder="${esc(t("grNamePh"))}" autocomplete="off"></label>
       <label>${esc(t("grPurpose"))}<select id="gP">${G_PURP.map(k => `<option value="${k}">${esc(t("grp_" + k))}</option>`).join("")}</select></label>
-      <fieldset class="gpub"><legend>${esc(t("grWho"))}</legend><label><input type="radio" name="gV" value="0" checked> ${esc(t("grPrivate"))}</label>${JA && g ? `<label><input type="radio" name="gV" value="1"> ${esc(t("grPublic"))}</label>` : ""}${Chat.words() ? `<p class="note">${esc(t("grTextNote"))}</p>` : ""}</fieldset>
-      <button type="button" class="sb main" data-a="gcreate">${esc(t("grCreate"))}</button><p class="fm" id="gMsg" role="status"></p></div>`;
+      <fieldset class="gpub"><legend>${esc(t("grWho"))}</legend><label><input type="radio" name="gV" value="0" checked><span>${esc(t("grPrivate"))}</span></label>${JA && g ? `<label><input type="radio" name="gV" value="1"><span>${esc(t("grPublic"))}</span></label>` : ""}${Chat.words() ? `<p class="note">${esc(t("grTextNote"))}</p>` : ""}</fieldset>
+      <button type="button" class="btn main" data-a="gcreate">${esc(t("grCreate"))}</button><p class="fm" id="gMsg" role="status"></p></div>`;
 		if (m === "code")
 			h += `<div class="pl-form gform"><label>${esc(t("grCode"))}<input id="gC" maxlength="6" placeholder="${esc(t("grCodePh"))}" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
-      <button type="button" class="sb main" data-a="gjoin">${esc(t("grJoin"))}</button><p class="fm" id="gMsg" role="status"></p></div>`;
+      <button type="button" class="btn main" data-a="gjoin">${esc(t("grJoin"))}</button><p class="fm" id="gMsg" role="status"></p></div>`;
 		if (m === "find") {
-			if (g == null)
-				h += Age.form(`<button type="button" class="sb main" data-a="age">${esc(t("ageGo"))}</button>`);
+			if (g == null) h += Age.form('data-a="age"');
 			else if (!g) h += `<p class="note">${esc(t("grUnder13"))}</p>`;
 			else {
 				h += `<div class="pl-form gform"><label>${esc(t("grSearch"))}<input id="gQ" maxlength="20" placeholder="${esc(t("grSearchPh"))}" autocomplete="off"></label>
         <label>${esc(t("grPurpose"))}<select id="gF"><option value="">${esc(t("grAll"))}</option>${G_PURP.map(k => `<option value="${k}">${esc(t("grp_" + k))}</option>`).join("")}</select></label>
-        <button type="button" class="sb main" data-a="gsearch">${esc(t("grSearchBtn"))}</button></div>`;
+        <button type="button" class="btn main" data-a="gsearch">${esc(t("grSearchBtn"))}</button></div>`;
 				if (this.found)
 					h += this.found.length
-						? this.found
-								.map(
+						? UI.group(
+								t("grFoundH"),
+								this.found.map(
 									g =>
-										`<div class="f gf"><span><b>${esc(g.name)}</b><small>${esc(t("grp_" + g.purpose))}・${esc(t("grMembers", {n: g.members}))}</small></span><span class="acts2">${g.joined ? `<button type="button" class="sb" data-a="gopen" data-g="${g.id}">${esc(t("grOpen"))}</button>` : `<button type="button" class="sb main" data-a="gjoinid" data-g="${g.id}">${esc(t("grJoin"))}</button><button type="button" class="tiny" data-a="greport" data-g="${g.id}">${esc(t("grReport"))}</button>`}</span></div>`
+										`<div class="f gf">${UI.tile(...G_LOOK[g.purpose])}<span class="u-txt"><b>${esc(g.name)}</b><small>${esc(t("grp_" + g.purpose))}・${esc(t("grMembers", {n: g.members}))}</small></span><span class="acts2">${g.joined ? `<button type="button" class="btn" data-a="gopen" data-g="${g.id}">${esc(t("grOpen"))}</button>` : `<button type="button" class="btn quiet" data-a="greport" data-g="${g.id}">${esc(t("grReport"))}</button><button type="button" class="btn" data-a="gjoinid" data-g="${g.id}">${esc(t("grJoinS"))}</button>`}</span></div>`
 								)
-								.join("")
+							)
 						: `<p class="note">${esc(t("grFoundNone"))}</p>`;
 			}
 		}
@@ -21259,36 +21607,66 @@ const Groups = {
 	},
 	detailHtml() {
 		const g = this.detail;
-		const back = `<button type="button" class="tiny gback" data-a="gback">${esc(t("grBack"))}</button>`;
+		const back = `<button type="button" class="btn quiet gback" data-a="gback">${ic("back")}${esc(t("grBack"))}</button>`;
 		if (!g) return back + `<p class="note">${esc(t("frLoading"))}</p>`;
-		const nowT = Date.now();
+		const nowT = now();
 		const plan = p => {
 			const st = Date.parse(p.starts_at),
 				live = nowT >= st - 6e5 && nowT < st + p.minutes * 6e4;
-			const act = p.joined
-				? (live && MAPS[p.map_id]
-						? `<button type="button" class="sb main" data-a="go" data-m="${esc(p.map_id)}">${esc(t("grGoNow"))}</button>`
-						: "") +
-					`<button type="button" class="tiny" data-a="gpleave" data-p="${p.id}">${esc(t(p.mine || g.mine ? "plDelete" : "plLeave"))}</button>`
-				: `<button type="button" class="sb main" data-a="gpjoin" data-p="${p.id}">${esc(t("plJoin"))}</button>`;
-			return `<div class="pl"><span><b>${esc(p.title)}</b><small>${esc(this.when(p.starts_at))}・${p.minutes}分・${esc(t(MAPS[p.map_id]?.name || "mapCity"))}・${esc(t("grPlanN", {n: p.n}))}${live ? `・<span class="on">${esc(t("grLive"))}</span>` : ""}</small></span><span class="acts2">${act}</span></div>`;
+			return Friends.plan({
+				title: p.title,
+				at: p.starts_at,
+				min: p.minutes,
+				map: p.map_id,
+				by: t("grPlanN", {n: p.n}),
+				live,
+				acts: p.joined
+					? (live && MAPS[p.map_id]
+							? `<button type="button" class="btn main" data-a="go" data-m="${esc(p.map_id)}">${esc(t("grGoNow"))}</button>`
+							: "") +
+						`<button type="button" class="btn quiet" data-a="gpleave" data-p="${p.id}">${esc(t(p.mine || g.mine ? "plDelete" : "plLeave"))}</button>`
+					: `<button type="button" class="btn" data-a="gpjoin" data-p="${p.id}">${esc(t("plJoin"))}</button>`
+			});
 		};
 		const mem = (x, i) =>
-			`<div class="f gm"><span><b>${esc(x.me ? t("you") : x.name || "@" + x.handle)}</b> <small>@${esc(x.handle)}${x.owner ? `・${esc(t("grLeader"))}` : ""}</small>${x.studying ? `<small class="on">${esc(MAPS[x.map_id] ? t("grNowStudy", {p: t(MAPS[x.map_id].name)}) : t("frStudy"))}</small>` : ""}</span><span class="acts2">${!x.me && x.studying && MAPS[x.map_id] ? `<button type="button" class="sb" data-a="go" data-m="${esc(x.map_id)}">${esc(t("frGo"))}</button>` : ""}${x.me ? "" : `<button type="button" class="tiny more" data-a="gmore" data-x="${i}" aria-label="${esc(t("ppMore", {n: x.name || "@" + x.handle}))}">…</button>`}</span></div>`;
+			`<div class="f gm">${UI.person({
+				name: x.me ? t("you") : x.name || "@" + x.handle,
+				state: x.studying ? "focus" : "off",
+				say:
+					(x.owner ? t("grLeader") + "・" : "") +
+					(x.studying
+						? MAPS[x.map_id]
+							? t("grNowStudy", {p: t(MAPS[x.map_id].name)})
+							: t("frStudy")
+						: t("frOffline2")),
+				pic: x.me
+					? myFace()
+					: faceOf(x.handle, x.color || Friends.list.find(f => f.handle === x.handle)?.color),
+				right:
+					(!x.me && x.studying && MAPS[x.map_id]
+						? `<button type="button" class="btn fr-go" data-a="go" data-m="${esc(x.map_id)}" aria-label="${esc(t("frGoTo", {n: x.name || "@" + x.handle}))}">${esc(t("frGo"))}</button>`
+						: "") +
+					(x.me
+						? ""
+						: `<button type="button" class="fr-more" data-a="gmore" data-x="${i}" aria-label="${esc(t("ppMore", {n: x.name || "@" + x.handle}))}">…</button>`)
+			})}</div>`;
 		return (
 			back +
-			`<h3>${esc(g.name)}<small>${esc(t("grp_" + g.purpose))}・${esc(t(g.is_public ? "grIsPublic" : "grIsPrivate"))}</small></h3>
-      <div class="me"><p>${esc(t("grInviteH"))}</p><b class="gcode">${esc(g.code)}</b> <div class="row"><button type="button" class="sb main" data-a="gcopy">${esc(t("grCopy"))}</button></div>${Invite.box(this.link(g.code))}<p>${esc(t("grInviteHelp"))}</p><p>${esc(t(g.is_public ? "grTextPub" : Chat.words() ? "grTextPriv" : "grTextPriv0"))}</p></div>
-      <h4>${esc(t("grPlans"))}</h4>${g.plans.length ? g.plans.map(plan).join("") : `<p class="note">${esc(t("grPlansNone"))}</p>`}
-      ${
+			`<div class="gr-top">${UI.tile(...G_LOOK[g.purpose])}<div class="u-txt"><h3>${esc(g.name)}</h3><small>${esc(t("grp_" + g.purpose))}・${esc(t(g.is_public ? "grIsPublic" : "grIsPrivate"))}・${esc(t("grMembers", {n: g.members.length}))}</small></div></div>
+			<section class="fr-inv gr-tk"><small>${esc(t("grInviteH"))}</small><b class="gcode">${esc(g.code)}</b><button type="button" class="btn main" data-a="gcopy">${ic("share")}${esc(t("grCopy"))}</button><p class="note">${esc(t(g.is_public ? "grTextPub" : Chat.words() ? "grTextPriv" : "grTextPriv0"))}</p>${Invite.box(this.link(g.code))}</section>
+			${UI.group(t("grPlans"), g.plans.length ? g.plans.map(plan) : [`<p class="note">${esc(t("grPlansNone"))}</p>`], "calendar")}
+			${
 				Safe.ban()
 					? ""
-					: `<details class="pl-new"${g.plans.length ? "" : " open"}><summary>${esc(t("grPlanNew"))}</summary><div class="pl-form"><label>${esc(t("plTitle"))}<input id="gpT" maxlength="20" placeholder="${esc(t("plTitlePh"))}"></label>
-        <label>${esc(t("plWhen"))}<input id="gpW" type="datetime-local" value="${this.soon()}"></label><label>${esc(t("plMin"))}<select id="gpM">${[25, 50, 60, 90, 120].map(m => `<option value="${m}"${m === 50 ? " selected" : ""}>${m}分</option>`).join("")}</select></label>
-        <label>${esc(t("plWhere"))}${this.placeSel("gpP")}</label><button type="button" class="sb main" data-a="gpmake">${esc(t("grPlanMake"))}</button><p class="fm" id="gpMsg" role="status"></p></div></details>`
+					: Friends.planForm(
+							"gp",
+							t("grPlanNew"),
+							`<button type="button" class="btn main" data-a="gpmake">${esc(t("grPlanMake"))}</button>`,
+							{min: 50, open: !g.plans.length}
+						)
 			}
-      <h4>${esc(t("grMemH", {n: g.members.length}))}</h4>${g.members.map(mem).join("")}
-      <div class="gend">${!g.mine && (g.is_public || Safe.on) ? `<button type="button" class="tiny" data-a="greport" data-g="${g.id}">${esc(t("grReport"))}</button>` : ""}<button type="button" class="tiny" data-a="gleave">${esc(t("grLeave"))}</button>${g.mine ? `<button type="button" class="tiny danger" data-a="gdel">${esc(t("grDelete"))}</button>` : ""}</div>`
+			${UI.group(t("grMemH", {n: g.members.length}), g.members.map(mem), "person")}
+			<div class="gend">${!g.mine && (g.is_public || Safe.on) ? `<button type="button" class="btn quiet" data-a="greport" data-g="${g.id}">${esc(t("grReport"))}</button>` : ""}<button type="button" class="btn quiet" data-a="gleave">${esc(t("grLeave"))}</button>${g.mine ? `<button type="button" class="btn danger" data-a="gdel">${esc(t("grDelete"))}</button>` : ""}</div>`
 		);
 	},
 	link(c) {
@@ -21516,14 +21894,16 @@ Object.assign(I18N.ja, {
 	frTabG: "グループ",
 	grTitle: "グループ",
 	grCount: "{n}こ",
-	grEmpty:
-		"グループの仲間と勉強の予定を立てて、同じ時間に同じ部屋で勉強できます。作るか、招待コードで入ろう。",
+	grEmpty: "仲間と時間を決めて、同じ部屋で勉強できるよ。作るか、招待コードで入ろう！",
 	grMembers: "{n}人",
+	grMine: "入っているグループ",
+	grFoundH: "見つかったグループ",
+	grJoinS: "入る",
 	grStudying: "いま{n}人が勉強中",
 	grNext: "次の予定：{d} {p}",
-	grMake: "グループを作る",
+	grMake: "作る",
 	grJoinCode: "コードで入る",
-	grFind: "公開グループを探す",
+	grFind: "さがす",
 	grName: "グループの名前",
 	grNamePh: "例：朝の数学部",
 	grPurpose: "目的",
@@ -21544,7 +21924,7 @@ Object.assign(I18N.ja, {
 	grReport: "通報",
 	grReportQ: "グループ「{n}」を通報する",
 	grSafe: "グループには、学校名・住所・SNSのIDを書かないでください。知らない人に会う約束はしないでください。",
-	grBack: "グループ一覧に戻る",
+	grBack: "グループ一覧",
 	grGoNow: "いまから入る",
 	grLive: "いま勉強中",
 	grPlanN: "{n}人が参加",
@@ -21553,8 +21933,7 @@ Object.assign(I18N.ja, {
 	grIsPublic: "公開",
 	grIsPrivate: "招待のみ",
 	grInviteH: "招待コード",
-	grCopy: "このグループに招待",
-	grInviteHelp: "6文字のコードかリンクを友だちに送ると、このグループに入れます（30人まで）。",
+	grCopy: "招待を送る",
 	grTextPriv:
 		"同じ部屋にいるグループの人どうしで、文字も送りあえます。知らない人にはコードを渡さないでください。",
 	grTextPriv0: "知らない人にはコードを渡さないでください。",
@@ -21651,11 +22030,9 @@ $("friends").addEventListener("click", e => {
    A database without schema13.sql has no reports on people, no list of blocked people and no switches: what it cannot do is not shown. */
 Object.assign(I18N.ja, {
 	ageT: "生まれた年と月を教えてください",
-	ageN: "聞くのは1回だけです。あとで変えられないので、間違いがないか見てから決めてください。ほかの人には見えません。",
-	ageGo: "この年と月に決める",
+	ageN: "あとで変えられないので、よく見て決めてください。ほかの人には見えません。",
+	ageGo: "これで決める",
 	ageLater: "あとで答える",
-	ageBad: "年と月を、両方選んでください",
-	agePick: "選ぶ",
 	chRulesP: "はじめる前に、4つのやくそくを読んでください。",
 	chR1: "知らない人とは、スタンプだけ。文字が届くのは、友だちと、招待コードで入ったグループの人だけです。",
 	chR2: "名前・学校・住所・連絡先は書かない。聞かれても、答えない。",
@@ -21729,19 +22106,22 @@ const JA = (navigator.languages?.length ? navigator.languages : [navigator.langu
 );
 /* one sheet for all questions of this kind; the browser's own pop-ups are not used */
 const Ask = {
-	show(title, html) {
+	/* icon: a picture before the title (js/icons.js) */
+	show(title, html, icon = "") {
 		let d = $("askD");
 		if (!d) {
 			d = document.createElement("dialog");
 			d.id = "askD";
 			d.className = "sheet askd";
 			d.setAttribute("aria-labelledby", "askT");
-			d.innerHTML = `<div class="sh"><h2 id="askT" tabindex="-1" autofocus></h2><button type="button" class="close" aria-label="${esc(t("ppClose"))}">✕</button></div><div id="askB"></div>`;
+			d.innerHTML = `<div class="sh"><span class="sh-ic"></span><h2 id="askT" tabindex="-1" autofocus></h2><button type="button" class="close" aria-label="${esc(t("ppClose"))}">✕</button></div><div id="askB"></div>`;
 			document.body.append(d);
 			d.querySelector(".close").onclick = () => d.close();
 			d.addEventListener("click", e => e.target === d && d.close());
 		}
 		$("askT").textContent = title;
+		d.querySelector(".sh-ic").innerHTML = icon && ic(icon);
+		d.querySelector(".sh-ic").hidden = !icon;
 		$("askB").innerHTML = html;
 		$("askB").onclick = null;
 		d.scrollTop = 0;
@@ -21752,13 +22132,13 @@ const Ask = {
 	close() {
 		$("askD")?.close();
 	},
-	/* resolves true when the button "go" was pressed */
-	yes(title, text, go) {
+	/* resolves true when the button "go" was pressed. soft: nothing is lost by it, so it is not red */
+	yes(title, text, go, soft) {
 		return new Promise(done => {
 			let yes = false;
 			const d = this.show(
 				title,
-				`${text ? `<p>${esc(text)}</p>` : ""}<div class="askacts"><button type="button" class="btn danger last" data-yes>${esc(go)}</button><button type="button" class="btn" data-no>${esc(t("ppNot"))}</button></div>`
+				`${text ? `<p>${esc(text)}</p>` : ""}<div class="u-ask"><button type="button" class="btn ${soft ? "main" : "danger last"}" data-yes>${esc(go)}</button><button type="button" class="btn" data-no>${esc(t("ppNot"))}</button></div>`
 			);
 			d.querySelector("[data-yes]").onclick = () => {
 				yes = true;
@@ -21793,30 +22173,29 @@ const Age = {
 		P.birthLater = dayKey(now());
 		saveP();
 	},
-	form(buttons) {
+	/* at, later: what the two buttons do; without `later` there is one. The lists begin ten years ago; the button waits until both are chosen */
+	form(at, later, title = t("ageT")) {
 		const y = new Date().getFullYear(),
 			list = (n, f) => Array.from({length: n}, (_, i) => `<option>${f(i)}</option>`).join(""),
-			sel = (k, name, opts) =>
-				`<label>${esc(t(name))}<select data-born="${k}"><option value="">${esc(t("agePick"))}</option>${opts}</select></label>`;
-		return `<div class="agef"><p><b>${esc(t("ageT"))}</b></p><div class="ageq">${sel(
+			sel = (k, name, unit, opts) =>
+				`<label>${esc(t(name))}<span><select data-born="${k}"><option value="">—</option>${opts}</select>${unit}</span></label>`;
+		return `<div class="agef">${title ? `<p><b>${esc(title)}</b></p>` : ""}<div class="ageq">${sel(
 			"y",
 			"bYearOf",
-			list(80, i => y - 6 - i)
+			"年",
+			list(61, i => y - 10 - i)
 		)}${sel(
 			"m",
 			"bMonthOf",
+			"月",
 			list(12, i => i + 1)
-		)}</div><p class="fm" role="alert"></p><p class="note">${esc(t("ageN"))}</p><div class="askacts">${buttons}</div></div>`;
+		)}</div><p class="note">${esc(t("ageN"))}</p><div class="askacts"><button type="button" class="btn main" ${at} disabled>${esc(t("ageGo"))}</button>${later ? `<button type="button" class="btn quiet" ${later}>${esc(t("ageLater"))}</button>` : ""}</div></div>`;
 	},
 	/* the answer of the form inside el; false while something is missing */
 	async take(el) {
 		const y = el.querySelector("[data-born=y]").value,
 			m = el.querySelector("[data-born=m]").value;
-		if (!y || !m) {
-			el.querySelector(".agef .fm").textContent = t("ageBad");
-			el.querySelector(`[data-born=${y ? "m" : "y"}]`).focus();
-			return false;
-		}
+		if (!y || !m) return false;
 		P.birth = `${y}-${m.padStart(2, "0")}`;
 		saveP();
 		await Chat.sendAge(true);
@@ -21827,6 +22206,10 @@ const Age = {
 		return true;
 	}
 };
+document.addEventListener("change", e => {
+	const f = e.target.matches?.("[data-born]") && e.target.closest(".agef");
+	if (f) f.querySelector(".btn.main").disabled = [...f.querySelectorAll("select")].some(s => !s.value);
+});
 /* what the server knows about safety and privacy of this account (my_safety), and what follows from it on the screens */
 const Safe = {
 	on:
@@ -21930,13 +22313,7 @@ const Safe = {
 	/* the month of birth in the sheet; true when it is answered */
 	askAge() {
 		return new Promise(done => {
-			const d = Ask.show(
-				t("ageT"),
-				Age.form(`<button type="button" class="btn main" data-go>${esc(t("ageGo"))}</button>`).replace(
-					/<p><b>.*?<\/b><\/p>/,
-					""
-				)
-			);
+			const d = Ask.show(t("ageT"), Age.form("data-go", "", ""), "calendar");
 			d.querySelector("[data-go]").onclick = async () => (await Age.take($("askB"))) && d.close();
 			d.addEventListener("close", () => done(Chat.grown() != null), {once: true});
 		});
@@ -22067,7 +22444,8 @@ const Lock = {
 	start() {
 		Ask.show(
 			t("lkOn"),
-			`<form class="lockf"><p>${esc(t("lkSetP"))}</p>${this.pin("lkA", "lkNew")}${this.pin("lkB", "lkNew2")}<p class="note">${esc(t("lkWarn"))}</p><p class="msg err" role="alert"></p><div class="askacts"><button type="submit" class="btn main">${esc(t("lkOn"))}</button></div></form>`
+			`<form class="lockf"><p>${esc(t("lkSetP"))}</p>${this.pin("lkA", "lkNew")}${this.pin("lkB", "lkNew2")}<p class="note">${esc(t("lkWarn"))}</p><p class="msg err" role="alert"></p><div class="askacts"><button type="submit" class="btn main">${esc(t("lkOn"))}</button></div></form>`,
+			"lock"
 		);
 		const f = $("askB").querySelector("form"),
 			say = (k, id) => {
@@ -22097,7 +22475,8 @@ const Lock = {
 		return new Promise(done => {
 			const d = Ask.show(
 				title,
-				`<form class="lockf">${text ? `<p>${esc(text)}</p>` : ""}${this.pin("lkA", "lkPin")}<p class="msg err" role="alert"></p><div class="askacts"><button type="submit" class="btn main">${esc(t("lkNext"))}</button>${P.lock.free ? "" : `<button type="button" class="btn" data-forgot>${esc(t("lkForgot"))}</button>`}</div></form>`
+				`<form class="lockf">${text ? `<p>${esc(text)}</p>` : ""}${this.pin("lkA", "lkPin")}<p class="msg err" role="alert"></p><div class="askacts"><button type="submit" class="btn main">${esc(t("lkNext"))}</button>${P.lock.free ? "" : `<button type="button" class="btn quiet" data-forgot>${esc(t("lkForgot"))}</button>`}</div></form>`,
+				"lock"
 			);
 			const f = $("askB").querySelector("form"),
 				err = f.querySelector(".err");
@@ -22126,7 +22505,7 @@ const Lock = {
 			const g = f.querySelector("[data-forgot]");
 			if (g)
 				g.onclick = async () => {
-					if (!(await Ask.yes(t("lkForgot"), t("lkForgotP"), t("lkForgotGo"))) || !P.lock) return;
+					if (!(await Ask.yes(t("lkForgot"), t("lkForgotP"), t("lkForgotGo"), true)) || !P.lock) return;
 					P.lock.free = this.now() + 7 * 864e5;
 					saveP();
 					this.draw();
@@ -22138,7 +22517,9 @@ const Lock = {
 		if (!this.on) return;
 		const f = P.lock.free;
 		if (
-			!(await (f && this.now() >= f ? Ask.yes(t("lkOff"), t("lkFreeP"), t("lkOff")) : this.pass(t("lkOff"))))
+			!(await (f && this.now() >= f
+				? Ask.yes(t("lkOff"), t("lkFreeP"), t("lkOff"), true)
+				: this.pass(t("lkOff"))))
 		)
 			return;
 		Ask.close();
@@ -22667,18 +23048,19 @@ const Wipe = {
 };
 /* report and block, the same sheet from the profile card, a friend, a request, a member of a group, a line of the chat and a group.
    w: {name, handle, tok (number of the person in this room), msg (line of the chat), place, friend, add, kick (group), group: {id, name, mine}} */
-const WHY = ["contact", "meet", "words", "sexual", "other"];
+const WHY = ["contact", "meet", "words", "sexual", "other"],
+	WHY_LOOK = {contact: "mail", meet: "places", words: "chat", sexual: "shield", other: "more"};
 const People = {
 	w: null,
 	name: w => w.name || (w.handle ? "@" + w.handle : t("chSomeone")),
 	open(w) {
 		this.w = w;
 		const n = w.name || w.handle ? t("chSan", {n: this.name(w)}) : t("chSomeone"),
-			row = (k, x, cls = "") => `<button type="button" class="btn${cls}" data-p="${k}">${esc(t(x))}</button>`,
+			row = (k, x, i, tone) => UI.row({ic: i, tone, title: t(x), go: false, at: `data-p="${k}"`}),
 			own = [
-				w.add && row("add", "frAddQ"),
-				w.friend && row("rm", "frRemove"),
-				w.kick && row("kick", "grKick")
+				w.add && row("add", "frAddQ", "friends", "mint"),
+				w.friend && row("rm", "frRemove", "person", "sky"),
+				w.kick && row("kick", "grKick", "door", "sky")
 			].filter(Boolean),
 			/* a person can be reported since schema13.sql; a line of the chat and a public group always could */
 			rep = Safe.on || w.msg || w.group,
@@ -22688,12 +23070,23 @@ const People = {
 					: w.msg
 						? `${n}「${(STAMPS[w.msg.body] || w.msg.body).replace("|", "")}」`
 						: n,
-				(own.length ? `<div class="askacts">${own.join("")}</div>` : "") +
+				(own.length ? `<div class="u-rows">${own.join("")}</div>` : "") +
 					(rep
-						? (own.length ? `<h3>${esc(t("ppH"))}</h3>` : "") +
-							`<p>${esc(t("ppP"))}</p><div class="askwhy">${WHY.map(k => `<button type="button" class="btn" data-why="${k}">${esc(t("rs_" + k))}</button>`).join("")}</div>`
+						? UI.group(
+								t("ppH"),
+								WHY.map(k =>
+									UI.row({
+										ic: WHY_LOOK[k],
+										tone: "coral",
+										title: t("rs_" + k),
+										go: false,
+										at: `data-why="${k}"`
+									})
+								)
+							) + `<p class="note">${esc(t("ppP"))}</p>`
 						: "") +
-					(w.group ? "" : this.blockRow(w))
+					(w.group ? "" : this.blockRow(w)),
+				w.group ? "friends" : w.msg ? "chat" : "person"
 			);
 		this.wire(d);
 	},
@@ -22770,7 +23163,8 @@ const People = {
 						? `<div class="askacts"><button type="button" class="btn danger" data-p="leave">${esc(t("grLeave"))}</button></div>`
 						: ""
 					: this.blockRow(w)) +
-				`<div class="askacts"><button type="button" class="btn" data-p="close">${esc(t("ppClose"))}</button></div>`
+				`<div class="askacts"><button type="button" class="btn" data-p="close">${esc(t("ppClose"))}</button></div>`,
+			"shield"
 		);
 		this.wire();
 	},
@@ -22809,7 +23203,7 @@ const People = {
 /* the people this student has blocked, each with a way back */
 const Blocks = {
 	async open() {
-		Ask.show(t("blkT"), `<p class="note">${esc(t("frLoading"))}</p>`);
+		Ask.show(t("blkT"), `<p class="note">${esc(t("frLoading"))}</p>`, "shield");
 		await this.draw();
 	},
 	async draw() {
@@ -22821,13 +23215,14 @@ const Blocks = {
 		Ask.show(
 			t("blkT"),
 			data.length
-				? `<p class="note">${esc(t("blkBack"))}</p><ul class="blks">${data
+				? `<p class="note">${esc(t("blkBack"))}</p><ul class="u-rows blks">${data
 						.map(x => {
 							const d = new Date(x.at);
 							return `<li><b>${esc(x.name || (x.handle ? "@" + x.handle : t("blkNoName")))}<small>${esc(t("blkAt", {d: `${d.getMonth() + 1}/${d.getDate()}`}))}</small></b><button type="button" class="btn" data-id="${esc(x.id)}">${esc(t("blkOff"))}</button></li>`;
 						})
 						.join("")}</ul>`
-				: `<p>${esc(t("blkNone"))}</p>`
+				: `<p>${esc(t("blkNone"))}</p>`,
+			"shield"
 		);
 		if (Safe.st) {
 			Safe.st = {...Safe.st, blocked: data.length};
@@ -24784,7 +25179,7 @@ function renderProf() {
 	/* a sample person: who it is not, and why it is here. No numbers, no buttons that cannot work */
 	if (p.kind === "sample") {
 		profDraw(
-			`<button class="x" type="button" aria-label="${esc(t("bookEnd"))}">✕</button><div class="who"><span class="av" style="background:${esc(p.color || "#888")}"></span><div><b>${esc(p.name)}</b> ${smpMark()}</div></div><p class="pnote">${esc(t("pfSampleWhy"))}</p>`
+			`<button class="x" type="button" aria-label="${esc(t("bookEnd"))}">✕</button><div class="who"><span class="u-face">${faceOf(p.id, p.color)}</span><div><b>${esc(p.name)}</b>${smpMark()}</div></div><p class="pnote">${esc(t("pfSampleWhy"))}</p>`
 		);
 		return;
 	}
@@ -24792,8 +25187,7 @@ function renderProf() {
 		st = me ? myStats() : {hours: p.hours, sess: p.nsess};
 	/* the own sentence of somebody is for friends and members of the same invitation-code group: schema13.sql sends it to nobody else, an older database sends it to all */
 	const dream = (me ? P.dream : Safe.on || p.friend ? p.dream : "") || "";
-	const badge = me ? t("you") : t("pfMember");
-	const v = x => (x == null || x === "" ? "—" : esc(String(x)));
+	const v = x => esc(String(x));
 	const real = p.kind === "tab" && Presence.online,
 		h = me ? Friends.handle : real ? p.handle || "" : "";
 	const mu = me ? Music.station(Music.here()) : p.music || "";
@@ -24807,16 +25201,29 @@ function renderProf() {
 			: "";
 	const stop = real ? Safe.stop() : "",
 		safe = real ? `<button type="button" class="safe" data-pa="safe">${esc(t("frBlock"))}</button>` : "";
-	const acts = stop
-		? stop + safe
-		: real && Friends.ready && !Lock.on
-			? `<div class="pacts">${fst === "friend" ? `<span class="pill2">${ic("friends", "cur")}${esc(t("pfIsFriend"))}</span>` : fst === "pending" ? `<span class="pill2">${esc(t("frSent"))}</span>` : Safe.on && p.ask ? `<button type="button" class="sb2" data-pa="add" data-u="${esc(p.id)}" data-n="${esc(p.name)}">${ic("friends", "cur")}${esc(t("pfAdd"))}</button>` : ""}<button type="button" class="sb2 gift" data-pa="gift" data-u="${esc(p.id)}">${ic("gift", "cur")}${esc(t("pfGift"))}</button>${safe}</div>`
-			: safe;
-	profDraw(`<button class="x" type="button" aria-label="${esc(t("bookEnd"))}">✕</button><div class="who"><span class="av" style="background:${esc(p.color || "#888")}"></span><div><b>${esc(p.name)}</b><small>${h ? "@" + esc(h) + " · " : ""}${esc(badge)} · ${esc(statusOf(p))}${p.solo ? " · " + esc(t("lbSolo")) : ""}</small></div></div>${me && P.nickAuto ? `<p class="pnote">${esc(t("pfAuto"))}</p><div class="pacts"><button type="button" class="sb2" data-pa="name">${esc(t("pfName"))}</button></div>` : ""}
-    <div class="box"><p>${esc(t("pfTask"))}</p><div>${v(p.task)}</div></div>
-    <div class="box"><p>${esc(t("pfMusic"))}</p><div>${mu && mu !== "off" ? ic("music", "cur") + esc(t("st_" + mu)) : esc(t("musicOff"))}</div></div>
-    ${me && P.goal ? `<div class="box"><p>${esc(t("ccGoal"))}</p><div>${esc(t("goal_" + P.goal))}</div></div>` : ""}${me || dream ? `<div class="box dream"><p>${esc(t("pfDream"))}</p><div>${dream ? esc(quote(dream)) : esc(t("pfMyDream"))}</div></div>` : ""}
-    <div class="stats">${me ? `<div><b>${v(st.streak)}</b><span>${esc(t("pfStreak"))}</span></div>` : ""}<div><b>${v(st.hours)}${st.hours != null ? esc(t("unitH")) : ""}</b><span>${esc(t("pfHours"))}</span></div><div><b>${v(st.sess)}</b><span>${esc(t("pfSess"))}</span></div></div>${acts}${me ? `<div class="pacts"><button type="button" class="sb2" data-pa="stand">${esc(t("leave"))}</button></div>` : ""}`);
+	const gift = `<button type="button" class="btn${fst === "none" && Safe.on && p.ask ? "" : " main"}" data-pa="gift" data-u="${esc(p.id)}">${ic("gift")}${esc(t("pfGift"))}</button>`,
+		acts = stop
+			? stop + safe
+			: real && Friends.ready && !Lock.on
+				? `<div class="pacts">${fst === "none" && Safe.on && p.ask ? `<button type="button" class="btn main" data-pa="add" data-u="${esc(p.id)}" data-n="${esc(p.name)}">${ic("friends")}${esc(t("pfAdd"))}</button>` : ""}${gift}</div>${safe}`
+				: safe,
+		/* one line of the card: a picture and the words; the name of the line is for people who do not see the picture */
+		row = (i, k, x, cls = "") =>
+			`<p class="box${cls}">${ic(i)}<span><span class="vh">${esc(t(k))}：</span>${x}</span></p>`,
+		num = [
+			me && [v(st.streak) + t("unitDay"), "pfStreak"],
+			st.hours != null && [v(st.hours) + t("unitH"), "pfHours"],
+			st.sess != null && [v(st.sess) + t("unitN"), "pfSess"]
+		].filter(Boolean);
+	profDraw(
+		`<button class="x" type="button" aria-label="${esc(t("bookEnd"))}">✕</button><div class="who"><span class="u-face" data-state="${{focus: "focus", break: "break"}[p.phase] || "on"}">${me ? myFace() : faceOf(p.id, p.color)}</span><div><b>${esc(p.name)}</b><small>${[me ? t("you") : fst === "friend" ? t("pfIsFriend") : fst === "pending" ? t("frSent") : "", statusOf(p), p.solo ? t("lbSolo") : ""].filter(Boolean).map(esc).join("・")}</small>${h ? `<small>@${esc(h)}</small>` : ""}</div></div>${me && P.nickAuto ? `<p class="pnote">${esc(t("pfAuto"))}</p><div class="pacts"><button type="button" class="btn" data-pa="name">${ic("pencil")}${esc(t("pfName"))}</button></div>` : ""}<div class="boxes">${
+			p.task ? row("book", "pfTask", v(p.task)) : ""
+		}${mu && mu !== "off" ? row("music", "pfMusic", esc(t("st_" + mu))) : ""}${me && P.goal ? row("exam", "ccGoal", esc(t("goal_" + P.goal))) : ""}${me || dream ? row("spark", "pfDream", dream ? esc(quote(dream)) : esc(t("pfMyDream")), " dream") : ""}</div>${
+			num.length
+				? `<div class="stats">${num.map(([x, k]) => `<div><b>${x}</b><span>${esc(t(k))}</span></div>`).join("")}</div>`
+				: ""
+		}${acts}${me ? `<div class="pacts"><button type="button" class="btn" data-pa="stand">${ic("stand")}${esc(t("leave"))}</button></div>` : ""}`
+	);
 }
 $("prof").addEventListener("click", async e => {
 	if (e.target.closest(".x")) {
@@ -39549,7 +39956,7 @@ $("b-export").onclick = () => Wipe.save();
 $("b-wipe").onclick = () => Wipe.open();
 $("b-lock").onclick = () => (Lock.on ? Lock.off() : Lock.start());
 $("b-link").onclick = async () => {
-	if (!(await Ask.yes(t("pvLinkQ"), t("pvLinkN"), t("pvLinkGo")))) return;
+	if (!(await Ask.yes(t("pvLinkQ"), t("pvLinkN"), t("pvLinkGo"), true))) return;
 	msg((await Friends.myLink(true)) ? "pvLinkOk" : "fr_error");
 };
 Object.assign(I18N.ja, {
@@ -39701,7 +40108,7 @@ function openCare(first = "careNot") {
 	}
 	/* a message may still stand in the dialog from the time before */
 	for (const k of ["toast", "live"]) if (d.contains($(k))) document.body.append($(k));
-	d.innerHTML = `<div class="sh"><span class="sh-ic">${ic("heart")}</span><h2 id="careT" tabindex="-1" autofocus>${esc(t("careT"))}</h2><button type="button" class="close" aria-label="${esc(t("careClose"))}">✕</button></div><p>${esc(t("careTell"))}</p><div class="acts"><a class="btn main" href="help/#tsurai" target="_blank" rel="noopener">${esc(t("careGo"))}</a></div><p><b>${esc(t("careNow"))}</b></p><div class="acts"><a class="btn" href="tel:119">${esc(t("care119"))}</a><a class="btn" href="tel:110">${esc(t("care110"))}</a></div><p class="note">${esc(t(first))}</p>`;
+	d.innerHTML = `<div class="sh"><span class="sh-ic">${ic("heart")}</span><h2 id="careT" tabindex="-1" autofocus>${esc(t("careT"))}</h2><button type="button" class="close" aria-label="${esc(t("careClose"))}">✕</button></div><p>${esc(t("careTell"))}</p><div class="acts care-go"><a class="btn main" href="help/#tsurai" target="_blank" rel="noopener">${esc(t("careGo"))}</a></div><p><b>${esc(t("careNow"))}</b></p><div class="acts"><a class="btn" href="tel:119">${esc(t("care119"))}</a><a class="btn" href="tel:110">${esc(t("care110"))}</a></div><p class="note">${esc(t(first))}</p>`;
 	d.querySelector("button").onclick = () => d.close();
 	if (!d.open) d.showModal();
 }
@@ -40910,7 +41317,8 @@ async function sendFb({name, kind = "", device = "", ...row}) {
 		return "";
 	}
 }
-const FB_KINDS = {trouble: "fbTrouble", wish: "fbWish", happy: "fbHappy"};
+const FB_KINDS = {trouble: "fbTrouble", wish: "fbWish", happy: "fbHappy"},
+	FB_LOOK = {trouble: ["chat", "coral"], wish: ["gift", "sun"], happy: ["heart", "rose"]};
 let fbR = 0,
 	fbK = "",
 	fbN = -1,
@@ -40932,12 +41340,15 @@ function openFb(trig) {
 }
 function drawFb() {
 	$("fbKind").innerHTML = Object.entries(FB_KINDS)
-		.map(([k, x]) => `<button type="button" data-k="${k}" aria-pressed="${k === fbK}">${esc(t(x))}</button>`)
+		.map(
+			([k, x]) =>
+				`<button type="button" data-k="${k}" aria-pressed="${k === fbK}">${UI.tile(...FB_LOOK[k])}<b>${esc(t(x))}</b></button>`
+		)
 		.join("");
 	$("fbStars").innerHTML = [1, 2, 3, 4, 5]
 		.map(
 			n =>
-				`<button type="button" data-r="${n}" aria-pressed="${n <= fbR}" aria-label="${n}">${ic("spark")}</button>`
+				`<button type="button" data-r="${n}" aria-pressed="${n <= fbR}" aria-label="星${n}つ">${ic("spark")}</button>`
 		)
 		.join("");
 	$("fbNps").innerHTML = [...Array(11).keys()]
@@ -40956,6 +41367,7 @@ $("fbStars").onclick = e => {
 	if (b) {
 		fbR = +b.dataset.r;
 		drawFb();
+		$("fbStars").querySelector(`[data-r="${b.dataset.r}"]`).focus();
 	}
 };
 $("fbNps").onclick = e => {
@@ -40963,6 +41375,7 @@ $("fbNps").onclick = e => {
 	if (b) {
 		fbN = +b.dataset.n;
 		drawFb();
+		$("fbNps").querySelector(`[data-n="${b.dataset.n}"]`).focus();
 	}
 };
 $("fbClose").onclick = () => $("fb").close?.() ?? $("fb").removeAttribute("open");

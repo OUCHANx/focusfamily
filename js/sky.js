@@ -1,6 +1,6 @@
 /* The sky over every place under the open sky: a clear gradient, big heaped clouds, the sun or a moon with a soft glow, stars. The clouds are painted once on a canvas (two
    numbers a point: how light, how much cloud) and get their colours in the shader, so one picture serves the morning, the day, the evening and the night.
-     sky(THREE, {lite, still, wait})   {group, set(row of GRADE), step(seconds), orb, picture}
+     sky(THREE, {lite, wait})   lite: the clouds painted half as large (light quality, and everywhere but in the town)
    It is drawn after everything else, so only the points where sky is seen cost anything. */
 const RADIUS = 300;
 /* always the same clouds */

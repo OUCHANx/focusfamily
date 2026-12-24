@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-A2m9i0wI9KPWpfNdMSDDU45z9K55ymPKg/TsGCcHBYM=' 'sha256-G7FaSYhHDELNm4HLr8MGqEwHUE1UxG4gf0vJLdv9Ab8=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-TCuZyVAKIFZA8w59/oNSmPcN0nuSPF60XTJ7XC1Uh0Q='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-A2m9i0wI9KPWpfNdMSDDU45z9K55ymPKg/TsGCcHBYM=' 'sha256-nGsom/Q8Y0o1xxttZpc3Os8Df4loFRRPDOJeOkqqAnw=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-BcdneecaQTsb3mjjKupnBUOTkES4AKoCqFJyeb9mRWQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -196,7 +196,7 @@ try {
 		"./js/plan.js": "./js/plan.js?v=d12f09",
 		"./js/qr.js": "./js/qr.js?v=699684",
 		"./js/quests.js": "./js/quests.js?v=9c95e0",
-		"./js/sky.js": "./js/sky.js?v=2fec3a",
+		"./js/sky.js": "./js/sky.js?v=4ccaa5",
 		"./js/story.js": "./js/story.js?v=888c0c",
 		"./js/tomoru.js": "./js/tomoru.js?v=357e96",
 		"./js/toon.js": "./js/toon.js?v=8d973f",
@@ -12436,7 +12436,7 @@ const FILES = {
 	"js/plan.js": "d12f09",
 	"js/qr.js": "699684",
 	"js/quests.js": "9c95e0",
-	"js/sky.js": "2fec3a",
+	"js/sky.js": "4ccaa5",
 	"js/story.js": "888c0c",
 	"js/tomoru.js": "357e96",
 	"js/toon.js": "8d973f",
@@ -24987,12 +24987,12 @@ const GRADE = {
 		sky: ["#5a5fc4", "#b77bc4", "#f79a86", "#ffd79a"],
 		fog: "#f6b594",
 		hemi: ["#b3a6f2", "#d6a3b6", 2.7],
-		sun: ["#ffc08e", 1.95, -44, 22, 14],
+		sun: ["#ffd0a0", 1.85, -44, 22, 14],
 		land: [0.66, 1.06, 1.0],
 		things: [1, 1, 1],
 		sea: ["#e58f8c", "#7b5cae", "#ffd79a", 1],
 		water: [1.2, 0.85, 0.95],
-		lamp: 0.75,
+		lamp: 0.55,
 		win: 0.85,
 		stars: 0.15,
 		cloud: ["#ffb49a", 0.6],
@@ -25874,7 +25874,7 @@ async function buildScene() {
 			};
 			return m;
 		};
-	byHour(q => uLamp.value.set(0.5, 0.36, 0.26).multiplyScalar(q.lamp));
+	byHour(q => uLamp.value.set(0.5, 0.36, 0.26).multiplyScalar(q.lamp * q.stars));
 	/* light on the ground: brightest and a little warmer in the middle, fading to nothing. spots: [x, z, width, depth, turn, strength, colour]; one draw call for all */
 	let poolTx = null;
 	const poolMat = (o = {}) => {
@@ -25941,7 +25941,7 @@ async function buildScene() {
 	   camera stands high, the ball sinks with the height of the camera (sink: how far, in parts of its radius; base: always, for a place behind high mountains) */
 	let skyFollow = null;
 	const skyDome = (sink = 0, high = 40, base = 0) => {
-		const sky = heaven.sky(THREE, {lite: !HQ, wait: letPaint}),
+		const sky = heaven.sky(THREE, {lite: !HQ || !P.city, wait: letPaint}),
 			R = sky.RADIUS,
 			g = sky.mesh;
 		scene.add(g);
@@ -27341,13 +27341,6 @@ float way(vec2 p){return ${way.glsl};}
 			);
 		};
 		m.needsUpdate = true;
-	};
-	const lampLight = (c, b, d, x, y, z) => {
-		const l = ptl(c, b, 0, d, x, y, z);
-		byHour(q => {
-			l.intensity = b * q.lamp;
-		});
-		return l;
 	};
 	/* how the town bends down towards its edge: set further below, known to every material that stands in it */
 	const BEND = (Map3D.bend ||= {uBend: {value: 0}, uBendC: {value: new THREE.Vector2()}});

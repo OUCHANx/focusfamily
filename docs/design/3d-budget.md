@@ -19,10 +19,12 @@ Text counts gzipped, .glb, pictures and letters as they are: GitHub Pages does n
 
 | What | Limit (kB) | Measured 2026-12-23 | Before |
 |---|---|---|---|
-| `first visit: town` | 3400 | 3,293 | 12,535 |
+| `first visit: town` | 3400 | 1,919 | 3,293 |
 | `first visit: first room` | 3650 | 3,592 | 12,548 |
 
-Hard ceiling for the first town view: 5 MB. Of today's 3.2 MB: 3D files 2.1 MB, letters 0.17 MB, the page 0.27 MB, three.js 0.23 MB, small pictures, icons and scripts 0.3 MB, the server's script 0.06 MB.
+The first visit opens in the library since 24 December 2026, so this line counts the page with that room. The files of the town come when the student first goes there: 0.85 MB more (houses 520 kB, plaza 260, library 63, plan 5), together 3.1 MB with the offline copy.
+
+Hard ceiling for the first town view: 5 MB. Of the 1.7 MB: the page 0.43 MB, 3D files 0.81 MB, letters 0.17 MB, three.js 0.22 MB, small pictures, icons and scripts 0.12 MB.
 
 ## Files (kB)
 
@@ -68,7 +70,7 @@ Raised on 2026-12-23: `night` and `night-seat`, because the late-night hall got 
 
 | Scene | Triangles | Draw calls | Triangles, moved | Draw calls, moved | Pictures (kB) | Measured 2026-12-23 | Before |
 |---|---|---|---|---|---|---|---|
-| `town` | 265,000 | 118 | 530,000 | 208 | 46,500 | 246,983 / 92, 485,909 / 155, 46,428 kB (24 December, three 見本 people; 24 real ones add 30,000 triangles and no draw call) | 253,863 / 152, 508,331 / 282 |
+| `town` | 265,000 | 80 | 460,000 | 100 | 46,500 | 255,412 / 68, 425,990 / 86, 46,428 kB (24 December, the new town; three 見本 people; 24 real ones add 30,000 triangles and no draw call) | 246,983 / 92, 485,909 / 155 |
 | `home` | 81,000 | 112 | 81,000 | 114 | 58,500 | 75,958 / 106, 75,958 / 106, 56,399 kB (24 December, the rooms in the new look) | 12,765 / 80, 25,495 / 139 |
 | `grand` | 295,000 | 102 | 544,000 | 153 | 48,500 | 278,052 / 96, 512,955 / 145, 46,587 kB (24 December, the rooms in the new look) | 1,390,163 / 524, 2,755,457 / 828 |
 | `grand-seat` | 219,000 | 81 | 535,000 | 145 | 48,500 | 205,760 / 75, 503,829 / 137, 46,587 kB (24 December, the rooms in the new look) | 1,333,568 / 153, 2,677,329 / 450 |
@@ -186,7 +188,7 @@ Everything new in the town is without a picture. A corner carries four numbers (
 - **One source for colours**: the list in `js/world.js`; `tools/blender/town/common/town.py` reads it from there. A colour is changed in one place.
 - **Files**: `sh tools/build-assets.sh houses` runs all scripts and packs `houses.glb`, `plaza.glb`, `plaza.json`. `tools/pack-clay.mjs` stops when a colour number, a pattern number or a place in a pattern is not exact afterwards. The packed files are squeezed once more with gzip inside the .glb (chunk `GZIP`, opened by `openGLB`), because GitHub Pages does not compress them.
 - **The ground** (`js/ground.js`) is one sheet: lawn, square, ring road, twelve paths, pond, rail bed are computed from `plaza.json`; one draw call.
-- **The sky** (`js/sky.js`) is one ball drawn last: gradient, heaped clouds, stars, sun or moon. The clouds are painted once on a canvas, two numbers a point (how light, how much cloud), and get the colours of the hour in the shader: 4096x512 points, 2048x256 in かるい.
+- **The sky** (`js/sky.js`) is one ball drawn last: gradient, heaped clouds, stars, sun or moon. The clouds are painted once on a canvas, two numbers a point (how light, how much cloud), and get the colours of the hour in the shader: 4096x512 points in the town, 2048x256 in かるい and everywhere else.
 - **The seasons** (`js/nature.js`): `dayOf(date)` says from the date in Japan what the leaves look like, what falls and how much, whether snow lies (some days in January and February), whether the trees wear lights (1 to 25 December) or pine and bamboo stand at the doors (1 to 7 January). Everything that flies is instanced: petals, leaves, snow, butterflies, birds, fireflies, smoke, one draw call a kind. It stands still when nobody touches the screen and with less motion, and the switch 「町に季節を出す」 in the settings turns it into a plain day in May. To look at another day: `?ff-test&day=2027-01-03`.
 - **かるい**: the same shapes and colours without cell noise, joints and tufts, without wind and shadows, with halos half as strong (the pools of light carry the night there).
 - **At night** a lit window is part of the material (`uGlow` of the house), the halos around lamps and lit windows are one draw call (`halos`), the pools on the ground another.

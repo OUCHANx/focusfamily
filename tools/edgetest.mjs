@@ -11,6 +11,7 @@
    j  a used pause leaves no dead button above the bar; a break has one way on there; the panel has both
    k  targets of 44 px in the panel, on the cards and on a PC
    l  the card of another person never stands over the clock of a session
+   m  the sign of my home on the smallest phones: the word before the first あかり, the drawn house beside the number
    node edgetest.mjs [parts, for example a,c] [390x664 …]   (ROOT=/other/checkout, CHROME=/path, OUT=/folder for the pictures) */
 import fs from "fs";
 import path from "path";
@@ -293,6 +294,15 @@ await part("k", ["390x664", "844x390", "1280x800"], {}, {}, async ({v, p, T, sho
 	T("the panel of a running session", !(await small()).length, await small());
 	await shot("panel");
 });
+for (const [n, extra] of [["before the first record", {sessions: []}], ["later", {}]])
+	await part("m", ["320x568", "360x640"], {city: true, seat: -1}, extra, async ({v, p, T, shot, w}) => {
+		await p.evaluate(() => window.__ff.goPlace("my"));
+		await v.until(() => document.querySelector("#placeChip.my")?.offsetParent && !document.querySelector("#travel").offsetParent, null, 60000, "my home");
+		await wait(400);
+		const x = await p.evaluate(() => [...document.querySelectorAll("#placeChip :is(.pc-r,.pc-t),#wallet")].filter(e => { const r = e.getBoundingClientRect(); return r.width > 20 && r.height > 12; }).map(e => e.id || e.className).join());
+		T(`${n}: the sign shows ${x}`, x === (n === "later" ? (w < 375 ? "pc-r,wallet" : "pc-r,pc-t,wallet") : w < 375 ? "pc-t" : "pc-r,pc-t"), x);
+		await shot("home-" + (n === "later" ? 2 : 1));
+	});
 await b.close();
 srv.close();
 console.log(bad ? `\n${bad} check(s) FAILED` : "\nall checks passed");

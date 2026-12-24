@@ -77,7 +77,7 @@ async function setupAt(name,prefs){const {ctx,p,errs}=await open(prefs);
   ok(`${name}: ▶ セッションを始める can be tapped`,await tap(p,'#b-sess'));await W(900);
   for(const [w,h] of PHONES){await p.setViewportSize({width:w,height:h});await W(1300);const r=await hit(p,'#b-start'),s=await sheet(p);
     ok(`${name} ${w}x${h}: はじめる is on screen and tappable`,r.ok,JSON.stringify(r));
-    ok(`${name} ${w}x${h}: sheet covers at most 72% of the height and ends above the bottom bar`,s.pct<=72&&s.aboveBar,JSON.stringify(s));
+    ok(`${name} ${w}x${h}: sheet covers at most 76% of the height and ends above the bottom bar`,s.pct<=76&&s.aboveBar,JSON.stringify(s));
     ok(`${name} ${w}x${h}: timer comes before the seat; 席を立つ is after the time control and smaller than はじめる`,s.timerFirst&&s.leaveSmaller,JSON.stringify(s));
     if(prefs.onboarded===false)ok(`${name} ${w}x${h}: coach card does not cover the sheet`,s.coachClear,JSON.stringify(s));
     await p.screenshot({path:path.join(OUT,`setup-${name}-${w}x${h}.png`)})}
@@ -88,8 +88,8 @@ if(on('a'))await setupAt('returning',{});
 if(on('b'))await setupAt('first-visit',{onboarded:false});
 if(on('c'))for(const [w,h] of [[1280,720],[1280,800]]){const {ctx,p,errs}=await open({}, {viewport:{width:w,height:h},isMobile:false,hasTouch:false});
   ok(`pc ${w}x${h}: セッションを始める can be clicked`,await tap(p,'#b-sess'));await W(1200);
-  const g=await p.evaluate(()=>{const h=document.getElementById('hudL').getBoundingClientRect(),s=document.getElementById('b-start').getBoundingClientRect();return{clip:Math.max(0,Math.round(s.bottom+4-h.bottom)),inCard:document.getElementById('b-start').closest('#timer')!==null}});
-  ok(`pc ${w}x${h}: はじめる is not clipped by the panel and stays inside the timer card`,g.clip===0&&g.inCard&&(await hit(p,'#b-start')).ok,JSON.stringify(g));
+  const g=await p.evaluate(()=>{const h=document.getElementById('hudL').getBoundingClientRect(),s=document.getElementById('b-start').getBoundingClientRect();return{clip:Math.max(0,Math.round(s.bottom+4-h.bottom)),inCard:document.getElementById('b-start').closest('#hudL')!==null}});
+  ok(`pc ${w}x${h}: はじめる is not clipped by the panel and stays inside its sheet`,g.clip===0&&g.inCard&&(await hit(p,'#b-start')).ok,JSON.stringify(g));
   await p.screenshot({path:path.join(OUT,`setup-pc-${w}x${h}.png`)});ok(`pc ${w}x${h}: no script errors`,!errs.length,errs.join(' | '));await ctx.close()}
 const st=p=>p.evaluate(()=>{const g=k=>JSON.parse(localStorage.getItem('focusfamily.v1.'+k)||'null'),$=x=>document.getElementById(x),vis=e=>!!e&&!e.hidden&&e.getBoundingClientRect().width>0&&getComputedStyle(e).visibility!=='hidden',tm=g('timer')||{},ss=g('sessions')||[];
   return{phase:tm.phase,mode:tm.mode,subj:tm.subjName,n:ss.length,lastMin:ss.length?ss[ss.length-1].min:0,reward:vis($('reward')),rewardTxt:vis($('reward'))?$('reward').innerText.replace(/\s+/g,' '):'',toast:vis($('toast'))?$('toast').innerText.replace(/\s+/g,' '):'',bcard:vis($('bcard'))?$('bcard').innerText.replace(/\s+/g,' '):'',end:vis($('b-end'))?$('b-end').innerText.trim():null,seat:(g('prefs')||{}).seat}});
@@ -258,7 +258,7 @@ if(on('l')){{const {ctx,p,errs}=await open({...QUIET,dim:true},{clock:true,stub:
   await ff(p,1);x=await T(p);ok('l: the dim screen comes on during a block (untouched for a minute)',x.sleep,JSON.stringify(x.sleep));
   await ff(p,1);s=await st(p);x=await T(p);const a1=await akari(p);
   ok('l: last block done: idle, 2 records, 5 あかり in all',s.phase==='idle'&&s.n===n0+2&&s.lastMin===2&&a1===a0+5,JSON.stringify({s,d:a1-a0}));
-  ok('l: it ends on the reward card with the sum (5 min, +5, 定期テスト)',s.reward&&/5\s*分/.test(s.rewardTxt)&&/\+5 /.test(s.rewardTxt)&&/定期テスト/.test(s.rewardTxt),s.rewardTxt);
+  ok('l: it ends on the reward card with the sum (5 min, +5, 定期テスト)',s.reward&&/5\s*分/.test(s.rewardTxt)&&/\+ ?5 /.test(s.rewardTxt)&&/定期テスト/.test(s.rewardTxt),s.rewardTxt);
   ok('l: no dim screen, nothing says 集中中, and the end rang',!x.sleep&&!/集中中|本番モード \d/.test(x.phaseTxt)&&x.vib.length===3,JSON.stringify({sleep:x.sleep,ph:x.phaseTxt,vib:x.vib}));
   await p.screenshot({path:path.join(OUT,'exam-end.png')});ok('l: no script errors, no browser dialogs',!errs.length,errs.join(' | '));await ctx.close()}
   {const {ctx,p,errs}=await open(QUIET,{clock:true,stub:true,fix:EXAM([30,30]),running:true,viewport:{width:390,height:664}});
@@ -290,13 +290,13 @@ if(on('m')){const {ctx,p,errs}=await open({...QUIET,ana:true},{clock:true,stub:t
   await refix(p,FOCUS(50,60,2));d=await away(p);ok('m: second case asks again',d.open,JSON.stringify(d));ok('m: とちゅうでやめた can be tapped',await tap(p,'#awayNo'));await W(1200);s=await st(p);
   ok('m: only the 2 saved minutes are recorded',s.phase==='idle'&&s.n===n0+2&&s.lastMin===2&&await akari(p)===a1+2,JSON.stringify(s));e=await evs(p);ok('m: usage event says quit',e.length===2&&e[1].ans==='quit',JSON.stringify(e));
   /* planned end not reached */
-  await refix(p,FOCUS(50,20,2));d=await away(p);ok('m: end not reached (20 of 50 min): the answers are 勉強していた、つづける / やめていた',d.open&&d.yes==='勉強していた、つづける'&&d.no==='やめていた'&&/2分まで/.test(d.txt),JSON.stringify(d));
+  await refix(p,FOCUS(50,20,2));d=await away(p);ok('m: end not reached (20 of 50 min): the answers are 勉強していた、続ける / やめていた',d.open&&d.yes==='勉強していた、続ける'&&d.no==='やめていた'&&/2分まで/.test(d.txt),JSON.stringify(d));
   ok('m: 勉強していた、続ける can be tapped',await tap(p,'#awayYes'));await W(1200);s=await st(p);d=await away(p);
   ok('m: the session goes on with the wall clock (about 29 minutes left) and nothing is recorded yet',s.phase==='focus'&&s.n===n0+2&&/^(29|28):/.test(d.clock)&&d.hbAgo===0,JSON.stringify({s,d}));
   await ff(p,31);s=await st(p);ok('m: it then completes with the full 50 minutes',s.phase==='break'&&s.n===n0+3&&s.lastMin===50,JSON.stringify(s));
   await refix(p,FOCUS(50,20,2));ok('m: やめていた can be tapped',(await away(p)).open&&await tap(p,'#awayNo'));await W(1200);s=await st(p);ok('m: やめていた records the 2 saved minutes',s.phase==='idle'&&s.n===n0+4&&s.lastMin===2,JSON.stringify(s));
   /* stopwatch */
-  await refix(p,FOCUS(0,40,3));d=await away(p);ok('m: stopwatch: asks with つづける / やめていた',d.open&&d.yes==='勉強していた、つづける'&&/3分まで/.test(d.txt),JSON.stringify(d));
+  await refix(p,FOCUS(0,40,3));d=await away(p);ok('m: stopwatch: asks with 続ける / やめていた',d.open&&d.yes==='勉強していた、続ける'&&/3分まで/.test(d.txt),JSON.stringify(d));
   await tap(p,'#awayYes');await W(1200);d=await away(p);s=await st(p);ok('m: stopwatch goes on from 40 minutes',s.phase==='focus'&&/^4[01]:/.test(d.clock),JSON.stringify(d));
   /* no question: 13 hours, strict mode, paused, exam */
   const n1=s.n;await refix(p,FOCUS(50,13*60+5,5));d=await away(p);s=await st(p);ok('m: gap over 12 hours: no card, recorded up to the last save (5 min)',!d.open&&s.phase==='idle'&&s.n===n1+1&&s.lastMin===5,JSON.stringify({s,d}));

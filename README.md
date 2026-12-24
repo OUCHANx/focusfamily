@@ -87,8 +87,9 @@ node ci.mjs screens   # 画面とタイマーの検査（Chrome で、スマホ�
 | 13 | `supabase/schema12b.sql` | 席の表を直接読む入口を閉じる。**新しいアプリがサイトに出て1日以上たってから** Run する |
 | 14 | `supabase/schema13.sql` | 人の通報、ブロックした人の一覧、友だち申請の決まり（13歳未満には招待リンクからだけ）、友だちに見せるもの、利用停止の段、グループ、@IDの決まり、古いデータの片付け、データを消す・書き出す、機種変更のコード |
 | 15 | `supabase/schema14.sql` | 運営の画面（通報・名前のない数字・お知らせ・感想）、データベースの番号、招待の数え方、週のまとめ、応援、約束の返事、グループの目標 |
+| 16 | `supabase/schema15.sql` | グループの1週間のまとめ（名前は、出してよいと決めた人だけ）、テスト週間にまとめて参加する、招待のおそろいの服 |
 
-13 の `supabase/schema12b.sql` は、14 のあとに Run しても大丈夫です。14 を Run したあとで古いファイルをもう一度 Run したときは、最後に `supabase/schema11.sql`、`supabase/schema13.sql`、`supabase/schema14.sql` の順でもう一度 Run します。足りないファイルや順番のまちがいは、運営の画面（`admin.html`）のいちばん上に出ます。
+13 の `supabase/schema12b.sql` は、14 のあとに Run しても大丈夫です。14 より後を Run したあとで古いファイルをもう一度 Run したときは、最後に `supabase/schema11.sql`、`supabase/schema13.sql`、`supabase/schema14.sql`、`supabase/schema15.sql` の順でもう一度 Run します。足りないファイルや順番のまちがいは、運営の画面（`admin.html`）のいちばん上に出ます。
 
 `supabase/*.sql` を変えたら `node tools/allsql.mjs` で `supabase/all.sql` を作り直します。
 

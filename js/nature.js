@@ -196,7 +196,7 @@ float b=ffN(q*vec2(.13,.09)+21.)*.7+ffN(q*vec2(.4,.3)+5.)*.3,v=fwidth(b)+.01;vec
 /* a little glitter near by */
 vec2 g=q*7.;float a=fwidth(g.x)+fwidth(g.y);if(a<1.)s+=step(.985,ffH(floor(g)))*(1.-smoothstep(.10,.22+a*.3,length(fract(g)-.5)))*(1.-smoothstep(.4,1.,a))*.5;
 diffuseColor.rgb=mix(diffuseColor.rgb,s,on);}` : ""}
-${o.snow === "cap" ? `if(uSnow>0.){float h=vFfW.y,f=vFfUp+(ffN(vFfW.xz*1.1+h*.4)-.5)*.34+.52*smoothstep(1.8,5.5,h)+1.2*(1.-smoothstep(.9,1.6,h))*smoothstep(46.,50.,length(vFfW.xz))+.9*smoothstep(78.,84.,length(vFfW.xz))-mix(1.25,.80,uSnow),w=fwidth(f)*.7+.012,on=smoothstep(-w,w,f);
+${o.snow === "cap" ? `if(uSnow>0.){float h=vFfW.y,f=vFfUp+(ffN(vFfW.xz*1.1+h*.4)-.5)*.34+.52*smoothstep(1.8,5.5,h)+1.2*(1.-smoothstep(.9,1.6,h))*smoothstep(46.,50.,length(vFfW.xz))${o.wind ? "" : "+.9*smoothstep(78.,84.,length(vFfW.xz))-.7*(1.-smoothstep(.10,.22,h))*(1.-smoothstep(44.,46.,length(vFfW.xz)))"}-mix(1.25,.80,uSnow),w=fwidth(f)*.7+.012,on=smoothstep(-w,w,f);
 diffuseColor.rgb=mix(diffuseColor.rgb*(1.-.22*smoothstep(-.10,0.,f)),mix(uSnowC*vec3(.80,.87,1.),uSnowC,smoothstep(.03,.05+w,f)),on);ffAo=mix(ffAo,1.,on*.7);}` : ""}`
 				).replace(
 					"#include <fog_fragment>",

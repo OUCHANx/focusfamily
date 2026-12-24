@@ -524,7 +524,7 @@ def balloon():
     for t in range(0, 360, 60): M += place(place(spark(.34, .16), 0, 0, 1.73), 0, 4.0, 0, turn=t)
     return M
 # soft hills in two rows: low ones in front, higher ones behind, never one that stands alone over the houses. (x, z, width, height, turn)
-HILL = [(1.12, -.10), (.94, .08), (.74, .34), (.52, .68), (.28, .92), (0, 1)]
+HILL = [(1.12, -.10), (.96, .07), (.80, .31), (.61, .62), (.36, .88), (0, 1)]
 def hills():
     R = np.random.RandomState(8); L = []
     for i in range(16):
@@ -653,9 +653,9 @@ def forest():
     for hx, hz, w, h, t in HILLS:       # groups of trees on the slopes that look at the town: they say how large the hills are
         a = math.degrees(math.atan2(hx, hz)); r = math.hypot(hx, hz)
         for g in range(3 if h > 10 else 2):
-            u, v = pol(a + R.uniform(-10, 10), r - w*R.uniform(.10, .50))
+            a1, r1 = a + R.uniform(-10, 10), r - w*R.uniform(.10, .50)
             for k in range(R.randint(2, 5)):
-                x, z = u + R.normal()*2.2, v + R.normal()*1.8; y = hill_at(x, z)
+                x, z = pol(a1 + R.normal()*1.9, r1 + R.normal()*1.1); y = hill_at(x, z)
                 if y > 1.2 and math.hypot(x, z) > 80: T.append([round(x, 2), round(z, 2), round(R.uniform(1.5, 2.1), 2), round(R.uniform(0, 6.28), 2), "tree_pine" if R.rand() < .6 else "tree_far", round(y - .25, 2)])
     return T
 if __name__ == "__main__":

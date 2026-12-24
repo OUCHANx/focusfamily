@@ -228,7 +228,7 @@ export function town(THREE, {lite = false} = {}) {
 		/* 0 by day, 1 at night: gold, yellow and coral keep a little warmth of their own when only blue moonlight falls on them */
 		warm,
 		/* glow: how bright the windows and lamps are, {value: 0 to 1}, so that every house can have its own. fade: what stands right in front of the eye melts away in a fine
-		   net of points (street lamps, garlands, trees; never houses, one would look into them) */
+		   net of points (street lamps, garlands, trees, flowers; never houses, one would look into them) */
 		material({glow = {value: 0}, fade = false} = {}) {
 			const m = new THREE.MeshLambertMaterial();
 			m.name = "world";
@@ -309,7 +309,7 @@ export function lit(THREE, m, {lamps = [], on = {value: 0}, fill = {value: new T
 			s.fragmentShader.replace(
 				"#include <emissivemap_fragment>",
 				`#include <emissivemap_fragment>
-{vec3 n=normalize(vLn),l=vec3(1.,.87,.58)*max(0.,dot(n,uFill));
+{vec3 n=normalize(vLn),l=vec3(1.,.90,.62)*max(0.,dot(n,uFill));
 ${few ? `if(uLampOn>0.)for(int i=0;i<${LAMPS};i++){vec4 q=uLampAt[i];if(q.w<=0.)break;vec3 d=q.xyz-vLw;float r=length(d);
  l+=vec3(1.,.56,.22)*(uLampOn*exp(-r*r/(q.w*q.w*3.+1.1))*(.3+.7*max(0.,dot(n,d/max(r,.01)))));}` : ""}
 totalEmissiveRadiance+=diffuseColor.rgb*l;}`

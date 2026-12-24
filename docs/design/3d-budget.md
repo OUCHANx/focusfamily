@@ -35,7 +35,7 @@ No single .glb over 1.5 MB. A line with `*` is the sum of the files it matches.
 | `assets/chibi.glb` | 640 | always, first: people, creator, closet |
 | `assets/plaza.glb` | 300 | town: square, trees, rails, train, the country outside |
 | `assets/houses.glb` | 560 | town: ten houses, one node per place |
-| `assets/plaza.json` | 15 | town (gzipped 5) |
+| `assets/plaza.json` | 28 | town (gzipped 8). It was 15 until the little plants came in: 288 tufts of flowers, bushes and grass stand in the list of the trees, their shapes are drawn many times |
 | `assets/bld/library.glb` | 70 | town |
 | `assets/props.glb` | 30 | rooms, My Home (fetched ahead 4 s after the town stands). It was 20 until the furniture kit came in: round table edges, legs, a pedestal, a counter, frames and cushions of all rooms are in this one file |
 | `assets/kaykit.glb` | 190 | rooms, My Home (same) |

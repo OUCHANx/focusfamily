@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-RAcebwocl7sDdiPuIF8Hz5KGNT/aVUz9HeuUXc/h7/U=' 'sha256-K4ynxP5DR/vmh/3NfK9D6vgbOY3xIBYqmGM2OkLfivo=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-lKSK5JD+7UULE7AOrIDmDvB9ukV5ZzXRUE4bWoi0Zgk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-RAcebwocl7sDdiPuIF8Hz5KGNT/aVUz9HeuUXc/h7/U=' 'sha256-K4ynxP5DR/vmh/3NfK9D6vgbOY3xIBYqmGM2OkLfivo=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-I1X+1ghcoFNvsj8boSMhgDXvr13AvIueAzl03jkjYMw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -10071,6 +10071,7 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 }
 /* the stage: the own character, turned by the finger; what changes all of it stands in the corners */
 .stg{
+	container-type:inline-size;
 	flex:none;
 	position:relative;
 	margin-inline:calc(-1*var(--space-4));
@@ -10081,9 +10082,9 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 	content:"";
 	position:absolute;
 	left:50%;
-	bottom:4%;
+	bottom:calc(min(100%,140cqw)*.04);
 	width:min(200px,54%);
-	height:15%;
+	height:calc(min(100%,140cqw)*.15);
 	translate:-50% 0;
 	border-radius:50%;
 	background:var(--card);
@@ -10107,13 +10108,16 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 .stg-t:focus-visible{
 	outline-offset:-4px
 }
+/* the figure always stands on the round floor: as high as the stage, in a narrow one as wide as it allows */
 .stg canvas{
 	position:absolute;
-	inset:0;
+	left:50%;
+	bottom:0;
 	display:block;
-	width:100%;
-	height:100%;
-	object-fit:contain
+	width:auto;
+	max-width:none;
+	height:min(100%,140cqw);
+	translate:-50% 0
 }
 .stg canvas[hidden]{
 	display:none
@@ -10686,6 +10690,31 @@ dialog.shopd.shopd:has(>.sh){
 }
 .fr>.net-row .net-go{
 	width:100%
+}
+@media (min-width:601px){
+	dialog.cc[open]{
+		inset:0;
+		margin:auto
+	}
+	:is(.cc,#tabOther) .wd-strip>.wd-i{
+		flex-basis:100px
+	}
+}
+/* beside the running timer the main buttons of the column are pale blue: one strong blue stays for はじめる */
+.fr.fr.docked .btn.main:not(:disabled){
+	border:2px solid var(--pick-edge);
+	background:var(--pick);
+	color:var(--pick-ink)
+}
+.fr .ask .acts2{
+	flex-wrap:wrap
+}
+.fr .acts2 .btn{
+	white-space:nowrap
+}
+/* what happened and what can be done stand on one page without scrolling */
+.askd .u-row{
+	min-height:58px
 }
 /* ===== end of people and things ===== */
 /* ===== the shared parts of all screens (2026-12-24) =====
@@ -12118,7 +12147,7 @@ const I18N = {
 		plMin: "何分",
 		plWhere: "どこで",
 		plMake: "約束を作る",
-		plBy: "{n}・{m}人が参加",
+		plBy: "{n}　{m}人が参加",
 		plJoin: "参加する",
 		plLeave: "やめる",
 		plDelete: "消す",

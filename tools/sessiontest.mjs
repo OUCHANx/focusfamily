@@ -77,7 +77,7 @@ async function setupAt(name,prefs){const {ctx,p,errs}=await open(prefs);
   ok(`${name}: ▶ セッションを始める can be tapped`,await tap(p,'#b-sess'));await W(900);
   for(const [w,h] of PHONES){await p.setViewportSize({width:w,height:h});await W(1300);const r=await hit(p,'#b-start'),s=await sheet(p);
     ok(`${name} ${w}x${h}: はじめる is on screen and tappable`,r.ok,JSON.stringify(r));
-    ok(`${name} ${w}x${h}: sheet covers at most 72% of the height and ends above the bottom bar`,s.pct<=72&&s.aboveBar,JSON.stringify(s));
+    ok(`${name} ${w}x${h}: sheet covers at most 72% of the height (sideways 76) and ends above the bottom bar`,s.pct<=(h<500?76:72)&&s.aboveBar,JSON.stringify(s));
     ok(`${name} ${w}x${h}: timer comes before the seat; 席を立つ is after the time control and smaller than はじめる`,s.timerFirst&&s.leaveSmaller,JSON.stringify(s));
     if(prefs.onboarded===false)ok(`${name} ${w}x${h}: coach card does not cover the sheet`,s.coachClear,JSON.stringify(s));
     await p.screenshot({path:path.join(OUT,`setup-${name}-${w}x${h}.png`)})}

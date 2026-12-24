@@ -23,7 +23,7 @@ Sizes in rem (16 px = 1 rem). "Evening" is `:root[data-night]`.
 
 | Role | Size | Weight | Line | Distance |
 |---|---|---|---|---|
-| Clock of a session | `--fs-clock` 72–96, phone `--fs-clock-s` 62–80, with hours `--fs-clock-h` 52–72 | `--fw-clock` 800, also in the evening | `--lh-one` 1 | `--ls-num` 0 |
+| Clock of a session | `--fs-clock` 72–96, phone `--fs-clock-s` 62–80, with hours `--fs-clock-h` 52–72, phone on its side `--fs-clock-w` 62 | `--fw-clock` 800, also in the evening | `--lh-one` 1 | `--ls-num` 0 |
 | Clock on the seat card | `--fs-clock-card` 48, phone `--fs-7` 36 | 800 | 1 | 0 |
 | Key number | `--fs-7` 36, `--fs-6` 26; reward `--fs-8` 44 | `--fw-title` 800, evening 700 | `--lh-num` 1.2 | 0 |
 | Unit beside it | 14–16 | 500–700 | on the same line | 0 |

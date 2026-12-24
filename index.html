@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-RAcebwocl7sDdiPuIF8Hz5KGNT/aVUz9HeuUXc/h7/U=' 'sha256-K4ynxP5DR/vmh/3NfK9D6vgbOY3xIBYqmGM2OkLfivo=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-nTe5YkHpFIMhZGy405Zj1M2c5JNyK2dEjvBmt4+hoXc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-RAcebwocl7sDdiPuIF8Hz5KGNT/aVUz9HeuUXc/h7/U=' 'sha256-K4ynxP5DR/vmh/3NfK9D6vgbOY3xIBYqmGM2OkLfivo=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-lKSK5JD+7UULE7AOrIDmDvB9ukV5ZzXRUE4bWoi0Zgk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -21134,8 +21134,8 @@ const Friends = {
 						"mail"
 					) + `<p class="note rq">${esc(t(Chat.words() ? "frReceivedNote" : "frReceivedNote0"))}</p>`
 				: "") +
-			(fr.length ? "" : UI.say(t("frNone"), {mood: "wave"})) +
 			this.card(fr.length) +
+			(fr.length ? "" : UI.say(t("frNone"), {mood: "wave"})) +
 			(fr.length
 				? UI.group(
 						t("frList"),
@@ -23791,7 +23791,7 @@ function renderStore() {
 			looks = P.looks || [],
 			[view, icon] = WD[clCat],
 			strip = o.querySelector(".wd-cats")?.scrollLeft || 0,
-			grid = o.querySelector(".wd-body")?.dataset.cat === clCat ? o.querySelector(".wd-body").scrollTop : 0,
+			grid = o.querySelector(".wd-body")?.dataset.of === clCat ? o.querySelector(".wd-body").scrollTop : 0,
 			cell = k => o.querySelector(`[${k}] img.fp`)?.outerHTML,
 			small = (i, x, k, cls = "") =>
 				`<button type="button" class="stg-b ${cls}" ${k}>${ic(i)}<span>${esc(t(x))}</span></button>`;
@@ -23878,7 +23878,7 @@ function renderStore() {
 					`<button type="button" class="u-face" data-look="${i}" title="${esc(l.name)}" aria-label="${esc(t("clLookA", {n: l.name}))}">${Faces.pic(...lookJob(AVM.normalize(l.a), Map3D.wear))}</button>`
 			)
 			.join("")}${small("heart", "clSave", 'data-save="1"')}</div></div>
-			<div class="wd"><div class="wd-cats" role="tablist" aria-label="${esc(t("clKinds"))}">${cats.map(([k, n]) => `<button type="button" role="tab" data-cat="${k}" aria-selected="${clCat === k}">${ic(WD[k][1])}<span>${esc(n)}</span></button>`).join("")}</div><div class="wd-body" data-cat="${clCat}">${dots}<div class="wd-grid">${h}</div></div></div>`;
+			<div class="wd"><div class="wd-cats" role="tablist" aria-label="${esc(t("clKinds"))}">${cats.map(([k, n]) => `<button type="button" role="tab" data-cat="${k}" aria-selected="${clCat === k}">${ic(WD[k][1])}<span>${esc(n)}</span></button>`).join("")}</div><div class="wd-body" data-of="${clCat}">${dots}<div class="wd-grid">${h}</div></div></div>`;
 		o.querySelector(".wd-cats").scrollLeft = strip;
 		o.querySelector(".wd-body").scrollTop = grid;
 		{

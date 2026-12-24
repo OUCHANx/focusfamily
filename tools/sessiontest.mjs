@@ -105,7 +105,7 @@ if(on('d')){const {ctx,p,errs}=await open({}, {clock:true});
   ok('d: it starts the next session at once, same length and subject, and the n-th session is read aloud, not shown',s.phase==='focus'&&s.mode===25&&s.subj==='英語'&&!s.reward&&!s.toast&&/2回目/.test(await p.evaluate(()=>document.getElementById('live').textContent)),JSON.stringify(s));
   await ff(p,26);s=await st(p);ok('d: second session completes',s.reward&&s.phase==='break'&&s.n===3,JSON.stringify(s));
   ok('d: 休憩する closes the card',await tap(p,'#rwRest')&&!(await st(p)).reward);
-  await ff(p,6);s=await st(p);ok('d: when the break ends an invitation with もう1回集中する shows',s.phase==='idle'&&s.reward&&/休憩おわり/.test(s.rewardTxt)&&/もう1回集中する/.test(s.rewardTxt),JSON.stringify(s));
+  await ff(p,6);s=await st(p);ok('d: when the break ends an invitation with もう1回集中する shows',s.phase==='idle'&&s.reward&&/休憩終わり/.test(s.rewardTxt)&&/もう1回集中する/.test(s.rewardTxt),JSON.stringify(s));
   await ff(p,2);s=await st(p);ok('d: the invitation is still there 2 minutes later',s.reward,JSON.stringify(s));await p.screenshot({path:path.join(OUT,'invitation.png')});
   ok('d: its main button starts the third session',await tap(p,'#rwAgain')&&(await W(1000),s=await st(p),s.phase==='focus'&&s.mode===25&&!s.reward),JSON.stringify(s));
   ok('d: no script errors, no browser dialogs',!errs.length,errs.join(' | '));await ctx.close()}
@@ -124,13 +124,13 @@ if(on('e')||on('f')){const {ctx,p,errs}=await open({}, {clock:true,viewport:{wid
  if(on('f')){
   await begin(p);await ff(p,5);
   ok('f: 町 in the bottom bar can be tapped during a session',await tap(p,'#m-town'));await W(700);let s=await st(p);
-  ok('f: どこへ行く？ says the session is recorded with 5分 and ended',/どこへ行く/.test(s.bcard)&&/5分で記録しておわります/.test(s.bcard)&&s.phase==='focus',JSON.stringify(s));await p.screenshot({path:path.join(OUT,'whereto.png')});
+  ok('f: どこへ行く？ says the session is recorded with 5分 and ended',/どこへ行く/.test(s.bcard)&&/5分で記録して終わります/.test(s.bcard)&&s.phase==='focus',JSON.stringify(s));await p.screenshot({path:path.join(OUT,'whereto.png')});
   const n0=s.n;ok('f: 席を変える works in one tap (no extra step)',await tap(p,'#bcard [data-w="seat"]')&&(await W(1200),s=await st(p),s.phase==='idle'&&s.n===n0+1&&s.lastMin===5&&s.seat===-1),JSON.stringify(s));
   await p.evaluate(()=>{document.getElementById('reward').hidden=true});await tap(p,'#m-go');await W(2500);await tap(p,'#b-setBack');await W(500);
-  ok('f: without a running session the sheet has no such line',await tap(p,'#m-town')&&(await W(600),s=await st(p),/どこへ行く/.test(s.bcard)&&!/おわります/.test(s.bcard)),JSON.stringify(s));
+  ok('f: without a running session the sheet has no such line',await tap(p,'#m-town')&&(await W(600),s=await st(p),/どこへ行く/.test(s.bcard)&&!/終わります/.test(s.bcard)),JSON.stringify(s));
   await tap(p,'#bcard [data-w="home"]');await p.waitForFunction(()=>JSON.parse(localStorage.getItem('focusfamily.v1.prefs')).mine===true,null,{timeout:20e3}).catch(()=>{});await W(6000);await p.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));
   ok('f: home: the middle button sits at the desk and はじめる is tappable',await tap(p,'#m-go')&&(await W(1200),(await hit(p,'#b-start')).ok)&&await tap(p,'#b-start'));await W(800);await ff(p,2);
-  ok('f: home: 町 says first that the session ends, 町へ出る ends it and says 2分を記録して',await tap(p,'#m-town')&&(await W(500),/2分で記録しておわります/.test((await st(p)).bcard))&&await tap(p,'#bcard [data-w=out]')&&(await W(200),/2分を記録して集中をおわりました/.test(await p.evaluate(()=>document.getElementById('msg').textContent)))&&(s=await st(p),s.phase==='idle'&&s.lastMin===2),JSON.stringify(s))}
+  ok('f: home: 町 says first that the session ends, 町へ出る ends it and says 2分を記録して',await tap(p,'#m-town')&&(await W(500),/2分で記録して終わります/.test((await st(p)).bcard))&&await tap(p,'#bcard [data-w=out]')&&(await W(200),/2分を記録して集中を終わりました/.test(await p.evaluate(()=>document.getElementById('msg').textContent)))&&(s=await st(p),s.phase==='idle'&&s.lastMin===2),JSON.stringify(s))}
  ok('e/f: no script errors, no browser dialogs',!errs.length,errs.join(' | '));await ctx.close()}
 const nav=p=>p.evaluate(()=>{const $=x=>document.getElementById(x);return{app:true,hash:location.hash,dlg:[...document.querySelectorAll('dialog[open]')].map(d=>d.id).join(),sheets:['bcard','friends','places','drawer','reward','chatP','spkP','prof'].filter(i=>!$(i).hidden).join(),setup:!$('hudL').hidden&&!$('setup').hidden,room:document.body.classList.contains('inroom')}}).catch(()=>({app:false,url:p.url()}));
 const goBack=async p=>{await p.goBack({timeout:5000}).catch(()=>null);await W(800);return nav(p)};
@@ -220,7 +220,7 @@ if(on('j')){const {ctx,p,errs}=await open({...QUIET,dim:true,strict:true},{clock
   ok('j: back after 26 min away: ended, and only the 5 minutes before leaving are recorded',s.phase==='idle'&&s.n===n0+1&&s.lastMin===5,JSON.stringify(s));
   ok('j: no あかり and no reward card',a1===a0&&!s.reward,JSON.stringify({a0,a1,reward:s.reward}));
   ok('j: the dim screen is gone and nothing says 集中中',!x.sleep&&!/集中中/.test(x.phaseTxt),JSON.stringify(x));
-  ok('j: one message, with the recorded minutes, and no opposite one',/はなれたので/.test(s.toast)&&/5分/.test(s.toast)&&!/灯りがともりました/.test(s.toast+x.msg),JSON.stringify({toast:s.toast,msg:x.msg}));
+  ok('j: one message, with the recorded minutes, and no opposite one',/離れたので/.test(s.toast)&&/5分/.test(s.toast)&&!/灯りがともりました/.test(s.toast+x.msg),JSON.stringify({toast:s.toast,msg:x.msg}));
   await p.screenshot({path:path.join(OUT,'strict-end.png')});
   /* the page is dropped while away and opened again a few minutes later */
   await p.clock.fastForward(8e3);await W(300);ok('j: next strict session starts',await begin2(p));await ff(p,2);await p.evaluate(()=>window.__hide(true));await p.clock.fastForward(1000);await W(300);
@@ -320,7 +320,7 @@ async function cardFits(p,name,sizes=LOW){for(const [w,h] of sizes){await p.setV
   ok(`o: ${name} ${w}x${h}: もう1回集中する, the second button and ✕ are tappable without scrolling, the minutes show, the card is between the top chips and the bar`,a.ok&&r.ok&&x.ok&&c.first&&c.bottom<=c.bar&&c.top>=c.chips,JSON.stringify({a,r,x,c}));await p.screenshot({path:path.join(OUT,`card-${name}-${w}x${h}.png`)})}}
 if(on('o')){const V={clock:true,stub:true,running:true,viewport:{width:390,height:664}};
   {const {ctx,p,errs}=await open(QUIET,{...V,fix:{timer:FOCUS(50,49.5,49.4)}});await ff(p,1);let s=await st(p);ok('o: a 50 min session ends and opens a new building',s.phase==='break'&&s.reward&&/新しい場所|あたらしい場所|ひらきました|開/.test(s.rewardTxt),JSON.stringify(s));await cardFits(p,'opened');
-   await p.setViewportSize({width:390,height:664});await W(800);await tap(p,'#rwRest');await ff(p,11);s=await st(p);ok('o: the invitation shows after the break',s.reward&&/休憩おわり/.test(s.rewardTxt),JSON.stringify(s));await cardFits(p,'invitation',[[390,664],[320,568],[844,390]]);ok('o: opened: no script errors',!errs.length,errs.join(' | '));await ctx.close()}
+   await p.setViewportSize({width:390,height:664});await W(800);await tap(p,'#rwRest');await ff(p,11);s=await st(p);ok('o: the invitation shows after the break',s.reward&&/休憩終わり/.test(s.rewardTxt),JSON.stringify(s));await cardFits(p,'invitation',[[390,664],[320,568],[844,390]]);ok('o: opened: no script errors',!errs.length,errs.join(' | '));await ctx.close()}
   {const {ctx,p,errs}=await open(QUIET,{...V,fix:{timer:{phase:'paused',mode:25,custom:40,subj:'',subjName:'英語',cat:'lang',memo:'',start:-12*MIN,acc:7*MIN,seg:-12*MIN,pauseAt:-4.8*MIN,pauses:1,pausedMs:0,leaves:0,hb:-6e3}}});await ff(p,1);const s=await st(p);
    ok('o: the pause limit ends the session with the note on the card',s.reward&&/5分をこえたので/.test(s.rewardTxt),JSON.stringify(s));await cardFits(p,'pause');ok('o: pause: no script errors',!errs.length,errs.join(' | '));await ctx.close()}
   {const {ctx,p,errs}=await open(QUIET,{...V,fix:EXAM([2,2])});await ff(p,6);const s=await st(p);ok('o: a test timetable ends on the card',s.phase==='idle'&&s.reward,JSON.stringify(s));await cardFits(p,'exam');ok('o: exam: no script errors',!errs.length,errs.join(' | '));await ctx.close()}}

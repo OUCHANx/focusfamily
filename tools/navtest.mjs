@@ -185,12 +185,12 @@ for (const size of sizes) {
 		await v.tap("#b-setBack");
 		await wait(700);
 		await look("seated", "m-town");
-		T("c: seated: what will start stands above", /25分.*かえる/.test((await v.text("#b-sess")).replace(/\s/g, "")), await v.text("#sessBar"));
+		T("c: seated: what will start stands above", /25分.*変える/.test((await v.text("#b-sess")).replace(/\s/g, "")), await v.text("#sessBar"));
 		/* i: the room before a session */
 		{
 			const top = await p.evaluate(() => [...document.querySelectorAll("#stage .hud :is(.chip,.round)")].filter(e => e.getClientRects().length && e.id !== "netChip").map(e => e.id)),
 				chip = await p.evaluate(() => { const c = document.querySelector("#placeChip"); return {t: c.innerText, cut: [...c.querySelectorAll("b,small")].some(e => e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1)}; }),
-				up = await p.evaluate(() => [...document.querySelectorAll("#stage button")].filter(e => /席を立つ|町へ出る|もどる/.test(e.innerText + e.getAttribute("aria-label")) && e.getClientRects().length && getComputedStyle(e).visibility !== "hidden").length);
+				up = await p.evaluate(() => [...document.querySelectorAll("#stage button")].filter(e => /席を立つ|町へ出る|戻る/.test(e.innerText + e.getAttribute("aria-label")) && e.getClientRects().length && getComputedStyle(e).visibility !== "hidden").length);
 			T("i: at the top one chip, the chat and the view, no points", top.join() === "placeChip,b-chat,b-view", top);
 			T("i: the chip shows the room and the people, nothing cut", !chip.cut && /教室\n.*人/.test(chip.t), chip);
 			T("i: no way out twice on the screen", !up, up);

@@ -216,7 +216,7 @@ if (on("d")) {
 	await wait(900);
 	ok("d: the card comes once", !(await v.p.evaluate(() => document.querySelector("#exDay").open)));
 	await v.go("#exam");
-	ok("d: it stays in the list of the exams that are over, which takes no place away", /おわった試験/.test(await v.text("#exPast")) && (await v.text("#examsOver")).includes(sum + "時間"), await v.text("#exPast"));
+	ok("d: it stays in the list of the exams that are over, which takes no place away", /終わった試験/.test(await v.text("#exPast")) && (await v.text("#examsOver")).includes(sum + "時間"), await v.text("#exPast"));
 	await v.press("[data-keep]");
 	ok("d: and opens again, without the question", (await v.p.evaluate(() => document.querySelector("#exDay").open)) && !/つぎの目標/.test(await v.text("#exDay")));
 	await v.shot("exam-again");

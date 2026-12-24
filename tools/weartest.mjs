@@ -1,7 +1,8 @@
 /* Clothes and the character creator: what a student chose stays as it was chosen. One line per check; exits 1 when one fails.
    node tools/weartest.mjs [outdir]      (CHROME=/path/to/chrome; ONLY=c,t to run some parts; ROOT=/other/checkout)
    c  the creator changes only what was touched: clothes keep their own colour, a suit from head to foot stays on, the free colour picker stays open
-   t  trying on: what is owned stays, what is locked goes when the store closes, also after the page was closed in the middle; a look that is only tried on is not saved
+   t  trying on: what is owned stays, what is locked goes when the store closes, also after the page was closed in the middle; a look that is only tried on is not saved;
+      neither the creator nor 元に戻す keeps what was only tried on
    o  one page of the store at a time, もとの服, the mark in the row of ready figures, letters of double size (a setting of the browser)
    p  every picture of the closet and of the creator comes (needs the 3D in its full quality, so not with LIGHT=1) */
 import fs from "fs";
@@ -34,11 +35,12 @@ const free = x => (x.unlock?.type || "free") === "free",
 /* a student who has been here before, in these clothes */
 const come = async (avatar, o = {}) => {
 	const v = await visitor(b, o.w || 390, o.h || 844, {
-		init: a => {
+		init: ({akari, ...a}) => {
 			if (localStorage.getItem("focusfamily.v1.prefs")) return;
+			if (akari) localStorage.setItem("focusfamily.v1.mycity", JSON.stringify({items: [], inv: {}, seeded: true, nk: 1, akari}));
 			localStorage.setItem("focusfamily.v1.prefs", JSON.stringify({nick: "みお", onboarded: true, helloD: "2999-12-31", hintN: 9, startN: 9, closetOpen: true, ...a}));
 		},
-		arg: {avatar: {...A.normalize(null), ...avatar}, color: OLD}
+		arg: {avatar: {...A.normalize(null), ...avatar}, color: OLD, akari: o.akari}
 	});
 	await v.p.goto(srv.url + "?ff-test");
 	await v.until(() => window.__ff && document.querySelector("canvas, #no3d"), null, 60e3, "the app stands");
@@ -187,7 +189,7 @@ await part("o", async () => {
 
 await part("t", async () => {
 	const start = A.normalize(null).top.id,
-		v = await come({});
+		v = await come({}, {akari: 900});
 	await v.closet();
 	await v.put("top", locked.id);
 	let P = await v.saved();
@@ -215,6 +217,29 @@ await part("t", async () => {
 	await wait(400);
 	P = await v.saved();
 	ok("t: after the page was closed in the middle the own clothes are back", P.avatar.top.id === start && !P.lent, [P.avatar.top, P.lent]);
+	/* 顔や髪型を変える while something locked is tried on */
+	const night = pick("bottom", x => x.unlock?.type === "quest"),
+		hat = pick("headwear", x => x.unlock?.type === "akari"),
+		own = P.avatar;
+	await v.closet();
+	await v.put("bottom", night.id);
+	await v.press("#shop [data-cc]");
+	await v.until(() => document.getElementById("cc").open, null, 15e3, "the creator opens");
+	await v.done();
+	P = await v.saved();
+	ok("t: the creator opened while trying on: the own clothes are saved", P.avatar.bottom.id === own.bottom.id && P.avatar.shoes.id === own.shoes.id && !P.lent, [P.avatar.bottom, P.lent]);
+	/* a hat bought while something locked is tried on, and given back after the store was closed */
+	await v.closet();
+	await v.put("bottom", night.id);
+	await v.put("headwear", hat.id);
+	await v.p.evaluate(() => document.getElementById("shop").close());
+	await wait(400);
+	P = await v.saved();
+	ok("t: the hat bought meanwhile stays on the own clothes", P.avatar.headwear?.id === hat.id && P.avatar.bottom.id === own.bottom.id, [P.avatar.headwear, P.avatar.bottom]);
+	await v.press("#toast button");
+	await wait(400);
+	P = await v.saved();
+	ok("t: 元に戻す after the store was closed: the own clothes, without the hat", !P.avatar.headwear && P.avatar.bottom.id === own.bottom.id && !P.lent, [P.avatar.headwear, P.avatar.bottom, P.lent]);
 	ok("t: no error on the page", !v.errs.length, v.errs);
 	await v.ctx.close();
 });

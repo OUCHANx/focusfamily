@@ -195,6 +195,27 @@ for (const w of [320, 390]) {
 	await v.press("#letters [role=tab][data-k=let]");
 	await v.press("#letters .lt-back");
 	ok("…and on the letters gives back FF Maru", await v.p.evaluate(() => getComputedStyle(document.body).fontFamily.slice(0, 9)), '"FF Maru"');
+	/* two taps on a bad line, and neither can be loaded: what was chosen before them stays */
+	await v.press("#letters [data-let=pen]");
+	await v.until(() => JSON.parse(localStorage.getItem("focusfamily.v1.prefs")).let === "pen", null, 20000, "kept");
+	const lost = r => setTimeout(() => r.abort().catch(() => {}), 3000);
+	await v.p.route(/assets\/fonts\/look\/(waku|book)/, lost);
+	await v.press("#letters [data-let=waku]");
+	await wait(150);
+	await v.press("#letters [data-let=book]");
+	ok("…the second tap comes while the first letters are still on their way", await v.p.evaluate(() => document.querySelector("#letters .lt-say").textContent), "文字を読みこんでいます…");
+	await v.until(() => /読みこめません/.test(document.querySelector("#letters .lt-say").textContent), null, 40000, "the words that they cannot come");
+	ok("two taps while the line is bad: the letters from before come back", await v.js(() => P.let), "pen");
+	await v.p.unroute(/assets\/fonts\/look\/(waku|book)/, lost);
+	await v.press("#letters .lt-back");
+	/* 画面の雰囲気 in the settings: its letters are named in the row above it */
+	await v.p.evaluate(() => document.querySelector("#letters").close());
+	const named = async x => {
+		await v.p.evaluate(k => document.querySelector(`#look [value=${k}]`).click(), x);
+		await wait(500);
+		return v.p.evaluate(() => document.querySelector("#letVal").textContent);
+	};
+	ok("レトロ and くっきり: the row 文字のかたち names the letters of now", [await named("retro"), await named("clear")], ["ゲーム", "まるもじ"]);
 	/* saved data from somewhere else */
 	await v.p.evaluate(p => localStorage.setItem(p + "prefs", JSON.stringify({...JSON.parse(localStorage.getItem(p + "prefs")), fig: "manmaru"})), PRE);
 	await v.p.reload();

@@ -9,7 +9,7 @@ const dice = r => () => (r = (r * 16807) % 2147483647) / 2147483647;
 async function clouds(W, wait) {
 	const H = W / 8,
 		c = document.createElement("canvas"),
-		R = dice(7),
+		R = dice(23) /* with a clear gap in the north, where the opening view looks and the moon stands */,
 		D = W / 360,
 		L = v => Math.round(255 * Math.max(0, Math.min(1, v)));
 	c.width = W;

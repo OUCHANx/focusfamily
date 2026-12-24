@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-gnXRnk1C4OPCljKyokTP4+Xg/N4Vl+hExD0741bTYwg=' 'sha256-Zi1s03Hm92vVh8nDH/cGUx4eRA79SVWONkDfHNIfovs=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-89IKYWQGEtm52ZKkdgDm5NvRg4whCJXqYOacy4TPhAI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-gnXRnk1C4OPCljKyokTP4+Xg/N4Vl+hExD0741bTYwg=' 'sha256-hnAYEOX8iSfN5bq+b0DhBi96seNfimdT0isl52OLaF4=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-k5gDh4YtGgx0w3Mj6BZDgp5NC1hPIHuvEIVwOXsc/h4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -177,7 +177,7 @@ addEventListener("unhandledrejection", e => Oops.note(e.reason));
 		"./js/plan.js": "./js/plan.js?v=d12f09",
 		"./js/qr.js": "./js/qr.js?v=699684",
 		"./js/quests.js": "./js/quests.js?v=9c95e0",
-		"./js/sky.js": "./js/sky.js?v=f73af7",
+		"./js/sky.js": "./js/sky.js?v=2fec3a",
 		"./js/story.js": "./js/story.js?v=216db7",
 		"./js/toon.js": "./js/toon.js?v=8d973f",
 		"./js/week.js": "./js/week.js?v=acce23",
@@ -12094,7 +12094,7 @@ const FILES = {
 	"js/plan.js": "d12f09",
 	"js/qr.js": "699684",
 	"js/quests.js": "9c95e0",
-	"js/sky.js": "f73af7",
+	"js/sky.js": "2fec3a",
 	"js/story.js": "216db7",
 	"js/toon.js": "8d973f",
 	"js/week.js": "acce23",
@@ -24601,14 +24601,14 @@ function coarse(THREE, g, cell) {
      lamp   street lights and their pools, 0 to 1               win    lit windows, 0 to 1
      stars  0 to 1          cloud  [colour, amount]
      heap   the clouds under the open sky: light side, side in shade, amount        air  what petals, leaves, snow and birds are multiplied with
-     orb    sun or moon in the sky: colour, radius in degrees, glow, to the right and above the horizon in degrees; moon: 1 draws it as a sickle
+     orb    sun or moon in the sky: colour, radius in degrees, glow, to the right (between two hills in the opening view) and above the horizon in degrees; moon: 1 draws it as a sickle
      hills  far and near hills in a window                      sea    far water, near water, what glitters on it, how much
      pane   how bright the picture in a window is               room   what the light in a room with windows is tinted with, how strong
      paper  light behind paper windows, how strong
      beam   sun or moonlight falling into a room: colour, strength of the lamp behind it, of the shafts, of the patch on the floor */
 const GRADE = {
 	morning: {
-		sky: ["#58a6f2", "#9fd4f8", "#d6eefa", "#fff0d2"],
+		sky: ["#58a6f2", "#9fd4f8", "#cfeafa", "#ffe9bf"],
 		fog: "#d8ecf4",
 		hemi: ["#c3d6ff", "#e0c8d4", 3.05],
 		sun: ["#ffd9a4", 1.75, 44, 20, 18],
@@ -24622,7 +24622,7 @@ const GRADE = {
 		cloud: ["#fff4ea", 0.7],
 		heap: ["#fffaf2", "#c3d2f2", 0.9],
 		air: "#fff6ec",
-		orb: ["#fff4cf", 2.4, 0.4, 3, 4, 0],
+		orb: ["#fff4cf", 2.4, 0.4, -0.9, 4, 0],
 		hills: ["#9ab9c4", "#648f6c"],
 		pane: 0.92,
 		paper: ["#fff0d8", 1.12],
@@ -24666,7 +24666,7 @@ const GRADE = {
 		cloud: ["#ffb49a", 0.6],
 		heap: ["#ffd7b0", "#c07fb0", 1],
 		air: "#ffdccb",
-		orb: ["#ffc87a", 2.8, 0.8, -9, 3, 0],
+		orb: ["#ffc87a", 2.8, 0.8, -0.9, 3, 0],
 		hills: ["#6a4a72", "#3c3450"],
 		pane: 1.05,
 		paper: ["#ffc396", 1.1],
@@ -24688,7 +24688,7 @@ const GRADE = {
 		cloud: ["#6f86c4", 0.25],
 		heap: ["#6681c8", "#2c3f84", 0.7],
 		air: "#8fa6dc",
-		orb: ["#fff1cf", 1.5, 0.6, 2.6, 4.2, 1],
+		orb: ["#fff1cf", 1.5, 0.6, -0.9, 4.2, 1],
 		hills: ["#1c2542", "#121c1c"],
 		pane: 1.15,
 		paper: ["#93a2ca", 0.8],

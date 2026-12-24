@@ -2,6 +2,7 @@
    node tools/weartest.mjs [outdir]      (CHROME=/path/to/chrome; ONLY=c,t to run some parts; ROOT=/other/checkout)
    c  the creator changes only what was touched: clothes keep their own colour, a suit from head to foot stays on, the free colour picker stays open
    t  trying on: what is owned stays, what is locked goes when the store closes, also after the page was closed in the middle; a look that is only tried on is not saved
+   o  one page of the store at a time, もとの服, the mark in the row of ready figures, letters of double size (a setting of the browser)
    p  every picture of the closet and of the creator comes (needs the 3D in its full quality, so not with LIGHT=1) */
 import fs from "fs";
 import path from "path";
@@ -125,6 +126,60 @@ await part("c", async () => {
 	P = await v.saved();
 	ok("c: the space suit stays on", P.avatar.fullBody?.id === "full_space" && P.avatar.brow === 1, P.avatar);
 	await v.ctx.close();
+});
+
+await part("o", async () => {
+	const v = await come({top: {id: mine.id, color: mine.palette[1] || null}}),
+		before = (await v.saved()).avatar;
+	await v.closet();
+	ok("o: nothing changed yet: もとの服 rests", await v.p.evaluate(() => document.querySelector("#shop [data-reset]").disabled));
+	await v.put("bottom", skirt.id);
+	await v.press('[data-skin="orbit"], [data-cat="fullBody"]').catch(() => {});
+	await v.press("#shop [data-reset]");
+	await wait(450);
+	const now = (await v.saved()).avatar;
+	ok("o: もとの服 brings back what was worn when the closet was opened", now.top.id === before.top.id && now.top.color === before.top.color && now.bottom.id === before.bottom.id, [before.top, now.top, now.bottom]);
+	await v.press('#storeTabs [data-st="shop"]');
+	await wait(300);
+	ok("o: 家具 shows only the furniture", await v.p.evaluate(() => !!document.getElementById("tabShop").getClientRects().length && !document.getElementById("tabOther").getClientRects().length));
+	/* words side by side must not lie over each other; measured on the letters themselves */
+	const over = sel => v.p.evaluate(s => {
+			const T = [...document.querySelectorAll(s)].filter(e => e.getClientRects().length && e.textContent.trim()).map(e => {
+				const r = document.createRange();
+				r.selectNodeContents(e);
+				const b = r.getBoundingClientRect();
+				return {t: e.textContent.trim(), l: b.left, r: b.right, y: b.top, b: b.bottom};
+			});
+			return T.flatMap((a, i) => T.slice(i + 1).filter(c => a.l < c.r - 1 && c.l < a.r - 1 && a.y < c.b - 1 && c.y < a.b - 1).map(c => a.t + "×" + c.t));
+		}, sel),
+		big = [];
+	await v.p.evaluate(() => (document.documentElement.style.fontSize = "200%"));
+	await wait(500);
+	big.push(...(await over("#storeTabs button")));
+	await v.press('#storeTabs [data-st="closet"]');
+	await wait(400);
+	big.push(...(await over("#storeTabs button")), ...(await over("#shop .wd-cats button")));
+	await v.p.evaluate(() => document.getElementById("shop").close());
+	big.push(...(await over("#menu button>b")));
+	await v.press("#drawer [data-go=fb]");
+	await wait(400);
+	big.push(...(await over("#fbKind button")));
+	await v.p.evaluate(() => document.getElementById("fb").close());
+	ok("o: letters of double size: no word lies over its neighbour", !big.length, big);
+	ok("o: no error on the page", !v.errs.length, v.errs);
+	await v.ctx.close();
+	const w = await visitor(b, 390, 844);
+	await w.p.goto(srv.url + "?ff-test");
+	await w.until(() => document.getElementById("cc").open && document.querySelector("#ccStart [aria-pressed=true]"), null, 60e3, "the first choice stands");
+	const marks = () => w.p.evaluate(() => document.querySelectorAll("#ccStart [aria-pressed=true]").length);
+	ok("o: first visit: one ready figure is marked", (await marks()) === 1);
+	await w.p.evaluate(() => document.getElementById("ccLuck").click());
+	await wait(200);
+	ok("o: after おまかせ none is marked", (await marks()) === 0);
+	await w.p.evaluate(() => document.getElementById("ccUndo").click());
+	await wait(200);
+	ok("o: after もどす it is marked again", (await marks()) === 1);
+	await w.ctx.close();
 });
 
 await part("t", async () => {

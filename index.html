@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-lRhijlz40lYZLXH1GhOjSDVJap+DS7MlTKUyZlQgPNw=' 'sha256-A6tp8Qqy+8QmU+0Vf6CTj1tUUp9ZWtp61/8ri7/9ePY=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-Dhhozb9zk/2NKXYEAFKQz/VrvuDvqzMRHxcso9QsZgY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-D879NfwcLVBjK5uMOeMRaqpHIq8zhrkgjIUWMRF0QTM=' 'sha256-0ukL4VKtN2lqxc1cmwrgPXSkiaISZD37Q/sBGhy0qpg=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-VoiBvj2IC4wZEdWrDQR4sBC8aG/v3wZ5tYAieVlyWwI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -103,7 +103,8 @@ const Oops = {
 			localStorage.setItem("focusfamily.v1.err0", JSON.stringify(this.list.slice(0, 3)));
 		} catch (x) {}
 	},
-	line() {
+	/* slow: nothing failed, but nothing came either */
+	line(slow) {
 		if (document.getElementById("errline") || !document.body) return;
 		/* said only when it is true: everything is stored and the storage answers */
 		let kept = false,
@@ -119,7 +120,8 @@ const Oops = {
 		d.id = "errline";
 		d.className = "keepline low";
 		d.setAttribute("role", "alert");
-		d.innerHTML = `<div><b>うまく動かなかったところがあります</b>${undo ? "<span>戻したバックアップが原因かもしれません。戻す前のデータは、とってあります。</span>" : kept ? "<span>記録はそのまま残っています。</span>" : this.unsaved ? "<span>開き直すと、保存できていない記録が消えます。</span>" : ""}</div><button type="button" class="x" aria-label="閉じる">✕</button><button type="button" class="btn main">${undo ? "戻す前のデータにする" : "開き直す"}</button>`;
+		if (slow) d.dataset.slow = 1;
+		d.innerHTML = `<div><b>${slow ? "準備に時間がかかっています" : "うまく動かなかったところがあります"}</b>${undo ? "<span>戻したバックアップが原因かもしれません。戻す前のデータは、とってあります。</span>" : kept ? "<span>記録はそのまま残っています。</span>" : this.unsaved ? "<span>開き直すと、保存できていない記録が消えます。</span>" : ""}</div><button type="button" class="x" aria-label="閉じる">✕</button><button type="button" class="btn main">${undo ? "戻す前のデータにする" : "開き直す"}</button>`;
 		d.querySelector(".x").onclick = () => d.remove();
 		d.querySelector(".btn").onclick = () => (undo ? this.back() : location.reload());
 		document.body.append(d);
@@ -159,6 +161,8 @@ addEventListener(
 	true
 );
 addEventListener("unhandledrejection", e => Oops.note(e.reason));
+/* a file of the start hangs: said after 20 seconds, taken back when the start comes after all */
+setTimeout(() => Oops.up || Oops.line(true), 20e3);
 /* light or dark before anything is drawn (設定 → 夜の画面): by itself dark from 18:00 to 5:00, like the town */
 const Tone = {
 	set(p) {
@@ -316,7 +320,7 @@ try {
 		"./js/chibi.js": "./js/chibi.js?v=c37e59",
 		"./js/colours.js": "./js/colours.js?v=e73ad9",
 		"./js/day.js": "./js/day.js?v=e5d63f",
-		"./js/faces.js": "./js/faces.js?v=661091",
+		"./js/faces.js": "./js/faces.js?v=11c28b",
 		"./js/folk.js": "./js/folk.js?v=1bd5c4",
 		"./js/fx.js": "./js/fx.js?v=416501",
 		"./js/ground.js": "./js/ground.js?v=1b009d",
@@ -470,7 +474,7 @@ try {
 	--row2:54px;
 	--code-paper:#fff;
 	--bar-gap:calc(90px + max(0px,env(safe-area-inset-bottom,0px) - 8px));
-	--fs-bar:var(--fs-1);
+	--fs-bar:min(var(--fs-1),16px,4.2vw);
 	--fs-clock:clamp(72px,6.4vw,96px);
 	--fs-clock-s:clamp(62px,17vw,72px);
 	--fs-clock-h:clamp(52px,16vw,72px);
@@ -2554,6 +2558,7 @@ dialog.inapp h2:focus,dialog.cc h2:focus{
 	display:flex;
 	align-items:center;
 	justify-content:center;
+	text-align:center;
 	cursor:pointer;
 	list-style:none
 }
@@ -3984,6 +3989,16 @@ dialog.sheet{
 body:has(#travel:not([hidden])) .over{
 	visibility:hidden
 }
+/* a page fades out above the bar, so that no line of text ends under the round button */
+@media (max-width:600px){
+	body:not(.inroom) .over::before{
+		content:"";
+		position:absolute;
+		inset:auto 0 0;
+		height:calc(var(--bar-gap) + var(--space-4));
+		background:linear-gradient(transparent,var(--bg) 46%)
+	}
+}
 .menu{
 	position:absolute;
 	left:0;
@@ -4085,12 +4100,12 @@ body:has(#travel:not([hidden])) .over{
 	height:62%
 }
 .menu .go b{
-	font-size:var(--fs-2);
+	font-size:min(var(--fs-2),18px);
 	font-weight:var(--fw-strong)
 }
 .menu .go i{
 	font-style:normal;
-	font-size:var(--fs-1);
+	font-size:var(--fs-bar);
 	font-weight:var(--fw-strong);
 	line-height:var(--lh-num)
 }
@@ -4113,6 +4128,24 @@ body:has(#travel:not([hidden])) .over{
 .menu .go[data-k=run] .ic{
 	display:none
 }
+body.fv .menu .go[data-k=run] .ic{
+	display:block
+}
+body.fv .menu .go[data-k=run]>:is(b,i){
+	position:absolute;
+	width:1px;
+	height:1px;
+	overflow:hidden;
+	clip-path:inset(50%)
+}
+body.fv .menu .go[data-k=run]::after{
+	content:"タイマー";
+	font-size:var(--fs-bar);
+	font-weight:var(--fw-strong);
+	line-height:var(--lh-num);
+	letter-spacing:var(--ls-label);
+	color:var(--soft)
+}
 .menu .go[data-k=run] b{
 	position:absolute;
 	left:0;
@@ -4121,7 +4154,7 @@ body:has(#travel:not([hidden])) .over{
 	display:grid;
 	place-items:center;
 	height:var(--ball);
-	font-size:var(--fs-3);
+	font-size:min(var(--fs-3),18px);
 	letter-spacing:var(--ls-num);
 	font-variant-numeric:tabular-nums
 }
@@ -4999,6 +5032,11 @@ body:has(#startD[open]) :is(.over,.stage .hud,.stage .sessbar){
 	background:none;
 	color:var(--soft)
 }
+@media (max-height:700px) and (max-width:600px){
+	.calgrid .d.d{
+		min-height:46px
+	}
+}
 .calgrid .d>span{
 	display:grid;
 	place-items:center;
@@ -5006,13 +5044,13 @@ body:has(#startD[open]) :is(.over,.stage .hud,.stage .sessbar){
 	height:38px;
 	border:2px solid transparent;
 	border-radius:50%;
-	font-size:var(--fs-3);
+	font-size:min(var(--fs-3),20px);
 	font-weight:var(--fw-strong);
 	line-height:var(--lh-one);
 	font-variant-numeric:tabular-nums
 }
 .calgrid .d.d small{
-	font-size:var(--fs-1);
+	font-size:min(var(--fs-1),14px);
 	line-height:var(--lh-one);
 	color:var(--soft);
 	white-space:nowrap
@@ -5936,7 +5974,7 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 		--bar-b:72px;
 		--bar-go:84px;
 		--ball:76px;
-		--fs-bar:var(--fs-2);
+		--fs-bar:min(var(--fs-2),20px);
 		--fs-title:1.625rem;
 		--bar-gap:112px;
 	}
@@ -7824,7 +7862,7 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 	background:var(--card);
 	color:var(--ink);
 	box-shadow:0 3px 0 var(--ledge);
-	font:var(--fw-strong) var(--fs-3)/var(--lh-tight) var(--font);
+	font:var(--fw-strong) min(var(--fs-3),5vw)/var(--lh-tight) var(--font);
 	cursor:pointer
 }
 .fb-kind button:active,.nps button:active{
@@ -7959,6 +7997,9 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 	overflow-wrap:anywhere;
 	text-wrap:balance
 }
+.wd-i>b{
+	word-break:keep-all
+}
 .wd-p{
 	position:relative;
 	display:grid;
@@ -8079,7 +8120,7 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 	border-radius:var(--r-m);
 	background:none;
 	color:var(--soft);
-	font:var(--fw-strong) var(--fs-1)/var(--lh-tight) var(--font);
+	font:var(--fw-strong) min(var(--fs-1),14px)/var(--lh-tight) var(--font);
 	white-space:nowrap;
 	cursor:pointer
 }
@@ -8318,7 +8359,7 @@ dialog.shopd[open]{
 	margin-inline:calc(-1*var(--space-4));
 	padding:0 var(--space-4) var(--space-5)
 }
-#tabOther:has(.stg){
+#tabOther:not([hidden]):has(.stg){
 	display:flex;
 	flex-direction:column;
 	overflow:hidden
@@ -8436,13 +8477,36 @@ dialog.sheet.cc.cc::before{
 	-webkit-mask-image:linear-gradient(#000 calc(100% - 20px),transparent);
 	mask-image:linear-gradient(#000 calc(100% - 20px),transparent)
 }
-@media (max-width:560px) and (max-height:600px){
+/* a low phone: no welcome above the figure, the name and its field in one row, so that everything asked is seen above the button */
+@media (max-width:560px) and (max-height:620px){
 	.cc.first .ccstart{
 		grid-auto-columns:62px;
 		margin-bottom:var(--space-1)
 	}
-	.cc.first .ccstart~.f{
-		margin-top:var(--space-1)
+	.cc.first .ccintro p:not(.who1),.cc.first label.f>span{
+		display:none
+	}
+	.cc.first label.f{
+		float:left;
+		width:56px;
+		min-height:48px;
+		align-items:center;
+		margin:var(--space-1) 0 0
+	}
+	.cc.first #ccName{
+		width:calc(100% - 56px);
+		min-height:48px;
+		margin-top:var(--space-1);
+		font-size:var(--fs-4)
+	}
+	.cc.first #ccGoalT{
+		clear:both
+	}
+	.cc .wd-strip>.wd-i{
+		flex-basis:72px
+	}
+	.cc .wd-body .f{
+		margin:var(--space-2) 0 var(--space-1)
 	}
 }
 #ccName{
@@ -8489,7 +8553,7 @@ dialog.cc .acts .quiet{
 		height:36%
 	}
 	.cc.first .stg{
-		height:21%
+		height:26%
 	}
 	.cc.first .stg-b{
 		min-height:var(--hit)
@@ -8501,7 +8565,7 @@ dialog.cc .acts .quiet{
 }
 /* a computer, a tablet, a phone on its side: the stage at the left, what is chosen from at the right */
 @media (min-width:601px){
-	dialog.cc[open],#tabOther:has(.stg){
+	dialog.cc[open],#tabOther:not([hidden]):has(.stg){
 		display:grid;
 		grid-template:auto auto minmax(0,1fr) auto auto auto/minmax(0,2fr) minmax(0,3fr);
 		column-gap:var(--space-4)
@@ -8528,7 +8592,7 @@ dialog.cc .acts .quiet{
 	.cc>.wd{
 		grid-area:3/2
 	}
-	#tabOther:has(.stg){
+	#tabOther:not([hidden]):has(.stg){
 		grid-template:minmax(0,1fr)/minmax(0,2fr) minmax(0,3fr)
 	}
 	#tabOther .stg{
@@ -8813,7 +8877,7 @@ dialog.shopd.shopd:has(>.sh){
 	.shopd .u-tabs button{
 		gap:2px;
 		padding-inline:2px;
-		font-size:var(--fs-2)
+		font-size:min(var(--fs-2),5vw)
 	}
 	.stg-b{
 		min-width:52px;
@@ -9013,9 +9077,10 @@ body:not(.inroom) main{
 	display:block;
 	margin:0;
 	padding:0;
-	font-size:var(--fs-5);
+	font-size:min(var(--fs-5),7.2vw);
 	font-weight:var(--fw-title);
 	line-height:var(--lh-tight);
+	word-break:keep-all;
 	color:var(--ink)
 }
 .sh :is(h2,h3):focus{
@@ -9090,9 +9155,19 @@ body:not(.inroom) main{
 	left:-56px;
 	width:calc(100% + 56px)
 }
+/* a long title needs the whole sky: the world lies farther away then */
 @media (max-width:430px){
 	#hd h1.long{
 		font-size:var(--fs-4)
+	}
+	body:has(#hd h1.long) #hdScene .scene-art{
+		height:calc(var(--head-h) - var(--space-6))
+	}
+}
+/* narrow lines: running text fills them, even in the middle of a phrase */
+@media (max-width:360px){
+	.u-say p,.u-say span,.u-row small,.u-hero small{
+		word-break:normal
 	}
 }
 #hd:not(.stuck) h1,.scene+.sh :is(h2,h3){
@@ -9313,7 +9388,7 @@ input.u-sw:disabled{
 	border-radius:12px;
 	background:none;
 	color:var(--ink);
-	font:var(--fw-strong) var(--fs-3)/var(--lh-num) var(--font);
+	font:var(--fw-strong) min(var(--fs-3),4.6vw)/var(--lh-num) var(--font);
 	letter-spacing:inherit;
 	white-space:nowrap;
 	cursor:pointer
@@ -9576,12 +9651,12 @@ input.u-sw:disabled{
 	width:100%;
 	height:100%
 }
-.u-ring circle{
+.u-ring>svg circle{
 	fill:none;
 	stroke:var(--track);
 	stroke-width:12
 }
-.u-ring .on{
+.u-ring>svg .on{
 	stroke:var(--sun);
 	stroke-linecap:round
 }
@@ -11757,23 +11832,50 @@ details.list summary{
 }
 /* what was finished with it */
 .rtasks{
+	text-align:start
+}
+.rtasks ul{
 	display:grid;
 	gap:var(--space-1);
 	margin:0;
 	padding:0;
-	list-style:none;
-	text-align:start
+	list-style:none
 }
-.rtasks li{
+.rtasks :is(li,summary){
 	display:flex;
 	align-items:center;
 	gap:var(--space-2);
 	line-height:var(--lh-tight)
 }
-.rtasks li>span{
+.rtasks summary{
+	min-height:var(--hit);
+	margin-block:calc(-1*var(--space-2));
+	cursor:pointer
+}
+.rtasks summary::-webkit-details-marker{
+	display:none
+}
+.rtasks summary::after{
+	content:"";
+	flex:none;
+	width:8px;
+	height:8px;
+	margin:-4px 2px 0 0;
+	border:solid var(--soft);
+	border-width:0 2px 2px 0;
+	rotate:45deg
+}
+.rtasks[open] summary::after{
+	margin-top:4px;
+	rotate:225deg
+}
+.rtasks[open] ul{
+	margin-top:var(--space-2)
+}
+.rtasks :is(li,summary)>span{
 	flex:1
 }
-.rtasks li>i{
+.rtasks :is(li,summary)>i{
 	flex:none;
 	width:18px;
 	height:18px;
@@ -11791,9 +11893,6 @@ details.list summary{
 .rtasks em .ic{
 	width:18px;
 	height:18px
-}
-.rtasks .sum{
-	display:none
 }
 /* the answers and, under them, one offer */
 .rfoot{
@@ -11907,13 +12006,7 @@ details.list summary{
 	font-weight:var(--fw-strong);
 	color:var(--soft)
 }
-/* less and less, until nothing is hidden: 1 finished things in one line, 2 the head in one row, 3 the words that a picture says too, 4 the way ahead, 5 the numbers of today */
-.f1 .rtasks:has(.sum~li~li) li:not(.sum),.f3 .rtasks li:not(.sum){
-	display:none
-}
-.f1 .rtasks:has(.sum~li~li) .sum,.f3 .rtasks .sum{
-	display:flex
-}
+/* less and less, until nothing is hidden: 2 the head in one row, 3 the words that a picture says too, 4 the way ahead, 5 the numbers of today */
 .f1:not(.next) .rbody,.f1 .rfoot{
 	gap:var(--space-2)
 }
@@ -12796,8 +12889,14 @@ details.list summary{
 	width:100%;
 	height:100%
 }
+/* it stands where the bar was: nothing lies on the people in the middle */
 .fv-tip{
+	position:fixed;
+	left:50%;
+	bottom:calc(env(safe-area-inset-bottom,0px) + var(--space-6));
+	width:max-content;
 	opacity:0;
+	transform:translateX(-50%);
 	transition:opacity var(--t-slow)
 }
 body.calm .fv-tip{
@@ -13400,7 +13499,7 @@ body.fv .stage .sessbar #b-sess{
  <div class="wd"><div class="wd-cats" id="ccTabs" role="tablist" aria-label="キャラクターの設定"></div><div class="wd-body">
   <div class="ccpane" data-pane="name">
    <div class="ccstart" id="ccStart" role="group" aria-label="はじめのすがた"></div>
-   <label class="f" for="ccName"><b data-i="ccName">名前</b></label><input type="text" id="ccName" maxlength="12" autocomplete="off" enterkeyhint="go">
+   <label class="f" for="ccName"><b data-i="ccName">名前</b><span data-i="ccNameP">町で表示されます</span></label><input type="text" id="ccName" maxlength="12" autocomplete="off" enterkeyhint="go">
    <p class="f" id="ccGoalT"><b data-i="ccGoal">いちばんの目標</b></p><div class="wd-wrap" id="ccGoal" role="group" aria-labelledby="ccGoalT"></div></div>
   <div class="ccpane" data-pane="face" hidden>
    <p class="f" id="ccEyesT"><b data-i="ccEyes">目の形</b><span></span></p><div class="wd-strip" id="ccEyes" role="group" aria-labelledby="ccEyesT"></div>
@@ -13422,7 +13521,7 @@ body.fv .stage .sessbar #b-sess{
    <p class="f" id="ccShoesT"><b data-i="ccShoes">靴</b><span></span></p><div class="wd-strip" id="ccShoes" role="group" aria-labelledby="ccShoesT"></div></div>
  </div></div>
  <div class="acts"><button type="button" class="btn main" id="ccOk" data-i="ccOk">この子ではじめる</button><button type="button" class="btn quiet" id="ccLater" data-i="ccLater" hidden>あとで決める</button></div>
- <details class="ccdata" id="ccData" hidden><summary><span id="ccDataT"></span><u data-i="ccMore">詳しく</u></summary>
+ <details class="ccdata" id="ccData" hidden><summary><span><span id="ccDataT"></span> <u data-i="ccMore">詳しく</u></span></summary>
   <div class="row"><label for="ana1" data-i="anaL">使い方の数字を送る</label><input type="checkbox" class="sw" id="ana1"></div>
   <p class="note" data-i="anaHelp">開いた日、集中した分数、使った機能、画面の大きさなどです。ニックネームはつけません。アプリを良くするためだけに使います。</p>
   <p class="pagelinks"></p></details></dialog>
@@ -13769,7 +13868,7 @@ import {burst, pieces} from "./js/fx.js";
 import {tomoruSVG} from "./js/tomoru.js";
 import {sceneSVG} from "./js/scene.js";
 import * as UI from "./js/parts.js";
-import {studio, faceSVG, lightUp} from "./js/faces.js";
+import {studio, faceSVG, faceCard, figureSVG, lightUp} from "./js/faces.js";
 import {GROUPS as STAMP_GROUPS, stampPic} from "./js/stamps.js";
 import {colourName, SKIN_NAMES} from "./js/colours.js";
 import * as LOG from "./js/log.js";
@@ -14293,7 +14392,8 @@ const I18N = {
 		st_rain: "雨音",
 		musicOff: "音楽オフ",
 		myCityCard: "あなたの家と庭。机で勉強したり、ためたあかりで飾ったりできます",
-		ccName: "名前（町で表示されます）",
+		ccName: "名前",
+		ccNameP: "町で表示されます",
 		ccHair: "髪型",
 		ccHc: "髪の色",
 		ccSkin: "肌の色",
@@ -14915,7 +15015,8 @@ const I18N = {
 		st_rain: "Rain",
 		musicOff: "Music off",
 		myCityCard: "Your own district. Decorate it with the lights you earn",
-		ccName: "Name (shown in town)",
+		ccName: "Name",
+		ccNameP: "shown in town",
 		ccHair: "Hair style",
 		ccHc: "Hair colour",
 		ccSkin: "Skin tone",
@@ -15342,7 +15443,7 @@ const FILES = {
 	"js/chibi.js": "c37e59",
 	"js/colours.js": "e73ad9",
 	"js/day.js": "e5d63f",
-	"js/faces.js": "661091",
+	"js/faces.js": "11c28b",
 	"js/folk.js": "1bd5c4",
 	"js/fx.js": "416501",
 	"js/ground.js": "1b009d",
@@ -25576,12 +25677,20 @@ const Bar = {
 			b = $("m-go"),
 			put = (el, x) => el.textContent !== x && (el.textContent = x);
 		if (b.dataset.k !== k) b.dataset.k = k;
+		/* while the big clock stands above, the ball carries a small clock sign; the time is still in the name of the button */
+		const big = run && document.body.classList.contains("fv") ? "timer" : "play";
+		if (b.dataset.ic !== big) {
+			b.dataset.ic = big;
+			b.firstElementChild.innerHTML = ic(big);
+		}
 		put(
 			$("goS"),
 			run
 				? t(S.phase === "exam" || hasEnd() ? "nvTime" : "nvTimeUp")
 				: k === "break"
-					? t("nvBreak", {x: this.clock})
+					? isUp("reward")
+						? ""
+						: t("nvBreak", {x: this.clock})
 					: S.due
 						? t("shNowS")
 						: ""
@@ -25780,8 +25889,16 @@ const WD = {
 	handheld: ["hand", "balloon"]
 };
 /* one thing in a grid of pictures: the picture, its name, below it a price or how far it is */
+/* コットン・パンツ, 制服・スラックス: a long name may break only between its words, never before the last letter */
+const joint = name =>
+	esc(name)
+		.replace(
+			/(?<=.)(パンツ|スラックス|スカート|オール$|Tシャツ|パーカー|セーター|ジャケット|コート|ニット$|ベスト|ブーツ|スリッパ|帽子|ハット|ヘッドホン|キャップ|バッグ|フード|ヘルメット|パック|スモック|カール|パート|ブレザー$|（)/g,
+			"<wbr>$1"
+		)
+		.replace(/(?<=.)([のと])(?=[^ぐ具<].{2})/g, "$1<wbr>");
 const wdItem = (pic, name, on, at, foot = "", cls = "") =>
-	`<button type="button" class="wd-i${cls}" aria-pressed="${on}" ${at}><span class="wd-p">${pic || `<span class="wd-no"></span>`}</span><b>${esc(name)}</b>${foot}</button>`;
+	`<button type="button" class="wd-i${cls}" aria-pressed="${on}" ${at}><span class="wd-p">${pic || `<span class="wd-no"></span>`}</span><b>${joint(name)}</b>${foot}</button>`;
 /* a list is drawn anew: whoever uses the keyboard stays on the same button, or goes to the open tab when that button is gone */
 function keepFocus(el, draw) {
 	const a = el.contains(document.activeElement) && document.activeElement.closest("button"),
@@ -25979,7 +26096,16 @@ let tryBack = null;
 const tryOn = x => (P.lent = tryBack = x);
 /* what the student may keep is put on under what is only tried on */
 const keepUnder = f => tryBack && tryOn({...tryBack, a: f(AVM.normalize(tryBack.a, tryBack.c))});
+/* もとの服: the clothes that were worn when the closet was opened, on the face and hair of now */
+let wore = null;
+const oldWear = () => {
+	const now = AVX(),
+		a = {...structuredClone(wore || now), skin: now.skin, eyes: now.eyes, hair: now.hair};
+	for (const f of AVM.FACE_BODY) if (now[f] != null) a[f] = now[f];
+	return a;
+};
 $("shop").addEventListener("close", () => {
+	wore = null;
 	if (!tryBack) return;
 	P.avatar = tryBack.a;
 	P.color = topCol(tryBack.a);
@@ -26018,6 +26144,7 @@ function drawStore() {
 			return;
 		}
 		/* the character stands on a small stage with what changes all of it at once; below it the kinds of clothes, then the things of that kind as pictures of the own character */
+		wore ||= structuredClone(AVX());
 		const ax = AVX(),
 			stt = Day.looks(),
 			looks = P.looks || [],
@@ -26109,7 +26236,7 @@ function drawStore() {
 				dots = `<p class="f">${esc(t("clColor"))}<span>${esc(x.name)}</span></p><div class="dots">${x.html}</div>`;
 			}
 		}
-		o.innerHTML = `<div class="stg"><div class="stg-t" id="clPrevHost" tabindex="0" role="img" aria-label="${esc(t("stgA"))}"></div>${small("face", "clFace", 'data-cc="1"', "bl")}${small("undo", "clReset", 'data-reset="1"', "tl")}<div class="stg-r">${looks
+		o.innerHTML = `<div class="stg"><div class="stg-t" id="clPrevHost" tabindex="0" role="img" aria-label="${esc(t("stgA"))}"></div>${small("face", "clFace", 'data-cc="1"', "bl")}${small("undo", "clReset", `data-reset="1"${JSON.stringify(oldWear()) === JSON.stringify(ax) ? " disabled" : ""}`, "tl")}<div class="stg-r">${looks
 			.map(
 				(l, i) =>
 					`<button type="button" class="u-face" data-look="${i}" title="${esc(l.name)}" aria-label="${esc(t("clLookA", {n: l.name}))}">${Faces.pic(...lookJob(AVM.normalize(l.a)))}</button>`
@@ -26431,10 +26558,7 @@ $("tabOther").addEventListener("click", e => {
 		return;
 	}
 	if (e.target.closest("[data-reset]")) {
-		const keep = AVX(),
-			a = {...AVM.normalize(null), skin: keep.skin, eyes: keep.eyes, hair: keep.hair};
-		for (const f of AVM.FACE_BODY) if (keep[f] != null) a[f] = keep[f];
-		a.preset = "";
+		const a = oldWear();
 		tryOn(null);
 		wearAx(a);
 		msg("clChanged");
@@ -27035,7 +27159,6 @@ Object.assign(I18N.ja, {
 	feel_hard: "難しかった",
 	rwHard: "あした、10分だけおさらいしましょう。",
 	rwTodo: "「{x}」が終わった",
-	rwMore: "ほか{n}つ",
 	rwBorn: "あなたの灯り精が生まれました",
 	rwBornP: "勉強した時間で、すこしずつ育ちます。「物語」でいつでも会えます。",
 	rwName: "名前",
@@ -27219,16 +27342,17 @@ function showReward(m, gain, sn, note, day) {
 	closetNew = false;
 	/* one goal: the next station on the road */
 	const goal = Road.line(tot);
-	/* what was finished with this session is paid here, tasks and quests together: three lines at most, one on a low screen */
+	/* what was finished with this session is paid here, tasks and quests together: one line; a tap shows them one by one */
 	const got = [...(day?.quests || []), ...(day?.paid || []).map(x => ({text: dayTask(x), akari: x.pay}))],
 		sum = a => a.reduce((n, x) => n + x.akari, 0),
-		li = (cls, text, a) =>
-			`<li${cls}><i aria-hidden="true"></i><span>${esc(text)}</span><em>+${sum(a)}${ic("spark")}</em></li>`,
-		top = got.slice(0, got.length > 3 ? 2 : 3),
-		more = got.slice(top.length),
-		paid = got.length
-			? `<ul class="rtasks">${li(' class="sum"', t("rwPaid", {n: got.length}), got)}${top.map(x => li("", x.text, [x])).join("")}${more.length ? li("", t("rwMore", {n: more.length}), more) : ""}</ul>`
-			: "";
+		line = (text, a) =>
+			`<i aria-hidden="true"></i><span>${esc(text)}</span><em>+${sum(a)}${ic("spark")}</em>`,
+		all = `<ul>${got.map(x => `<li>${line(x.text, [x])}</li>`).join("")}</ul>`,
+		paid = !got.length
+			? ""
+			: got.length < 2
+				? `<div class="rtasks">${all}</div>`
+				: `<details class="rtasks"><summary>${line(t("rwPaid", {n: got.length}), got)}</summary>${all}</details>`;
 	/* today: the stamp when the goal was reached just now, otherwise how far it is. The first card has enough to say and only shows the stamp */
 	const v = day?.v,
 		rest = first ? "" : careLine(day),
@@ -27690,12 +27814,33 @@ function greyShade(geo) {
 	for (let i = 0; i < a.count; i++) c.fill(a.getX(i), i * 3, i * 3 + 3);
 	geo.setAttribute("color", new a.constructor(c, 3));
 }
+/* a whole file, however slow the line is; only when nothing at all arrives for 20 seconds it is given up, and the fallback of the caller takes over */
+async function fetchAll(url) {
+	const stop = new AbortController(),
+		parts = [];
+	let t = 0;
+	const wait = () => {
+		clearTimeout(t);
+		t = setTimeout(() => stop.abort(), 20e3);
+	};
+	wait();
+	try {
+		const r = await fetch(url, {signal: stop.signal});
+		if (!r.ok) throw Error(url + ": " + r.status);
+		for (const from = r.body.getReader(); ; wait()) {
+			const {done, value} = await from.read();
+			if (done) break;
+			parts.push(value);
+		}
+	} finally {
+		clearTimeout(t);
+	}
+	return new Blob(parts).arrayBuffer();
+}
 /* most files have their numbers packed a second time (squeeze in tools/pack-glb.mjs): the second part is called GZIP and is opened here. GitHub Pages does not
    compress .glb files on their way */
 async function openGLB(url) {
-	const r = await fetch(url);
-	if (!r.ok) throw Error(url + ": " + r.status);
-	const b = await r.arrayBuffer(),
+	const b = await fetchAll(url),
 		v = new DataView(b),
 		open = part =>
 			new Response(new Blob([part]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
@@ -33013,7 +33158,7 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 			safe = {w, h, top: 8, end: h - 8, solid: []};
 			if (see($("menu"))) safe.end = Math.min(safe.end, box($("menu")).t);
 			for (const e of stage.querySelectorAll(
-				".hud.tl .chip,.hud.tright .round,#fview:not([hidden]) .fv-ph,#fview:not([hidden]) .fv-clock,#fview:not([hidden]) :is(.fv-sub,.fv-who,.fv-tip),#mini,#sessBar,#myBar,#coach,#hudL,#prof,#chatP,#spkP"
+				".hud.tl .chip,.hud.tright .round,#fview:not([hidden]) :is(.fv-plate,.fv-sub,.fv-who,.fv-tip),#mini,#sessBar,#myBar,#coach,#hudL,#prof,#chatP,#spkP"
 			))
 				if (see(e)) safe.solid.push(box(e));
 			return safe;
@@ -45343,8 +45488,8 @@ $("react").onchange = e => {
 	saveP();
 };
 Object.assign(I18N.ja, {
-	ccDataOn: "使い方の数字だけを、名前なしで送ります・",
-	ccDataOff: "使い方の数字は送りません・",
+	ccDataOn: "使った回数や時間だけを、名前なしで送ります。",
+	ccDataOff: "使った回数や時間は送りません。",
 	ccMore: "詳しく",
 	pagesAria: "このアプリについてのページ",
 	pgLater: "ページは、集中と休憩が終わってから開けます"
@@ -47138,13 +47283,17 @@ const ccV2 = (av = ccAv, col = ccCol) => {
 };
 /* the colour of the top that is seen. ccCol null: nobody has chosen another one, everything keeps its own */
 const ccTop = () => ccCol || topCol(ccBase || AVX());
-const ccTake = i => {
+/* one of the ready figures as [the look, what the creator changes, the colour of the top] */
+const ccReady = i => {
 	const a = AVM.normalize(AVM.STARTS[i]);
-	ccStart = i;
-	ccBase = a;
-	ccAv = {...AVM.legacy(a), bottom: a.bottom.id, shoes: a.shoes.id};
-	ccCol = AVM.colorOfSlot(a, "top");
+	return [a, {...AVM.legacy(a), bottom: a.bottom.id, shoes: a.shoes.id}, AVM.colorOfSlot(a, "top")];
 };
+const ccTake = i => {
+	ccStart = i;
+	[ccBase, ccAv, ccCol] = ccReady(i);
+};
+/* it is marked only while nothing of it was changed */
+const ccSame = i => ccStart === i && JSON.stringify(ccReady(i).slice(1)) === JSON.stringify([ccAv, ccCol]);
 const CC_FREE = sl => AVM.CATALOG.filter(x => x.slot === sl && (x.unlock?.type || "free") === "free");
 const CC_TABS = ["name", "face", "skin", "hair", "body", "wear"],
 	EYE_COLS = ["#a8622f", "#2f2b45", "#7a4a2a", "#3f74d8", "#3f9a68", "#8a5fd0", "#7f8a9c", "#d0557f"];
@@ -47223,6 +47372,25 @@ const ccPics = id => {
 							.map((n, k, all) => (key === "eyes" ? [AVM.EYES[k], all[AVM.EYES[k]]] : [k, n]))
 					: CC_FREE(key).map(x => [x.id, x.name]);
 	for (const b of $(id).children) old[b.dataset.k] = b.querySelector("img.fp")?.outerHTML;
+	/* until the real picture is there, and without 3D: the choice as a drawing, so that nobody chooses between equal cards */
+	const a = ccV2(),
+		col = {
+			skin: SKC(a.skin),
+			hair: HCC(a.hair.color ?? ccAv.hc),
+			eye: ccAv.eyeC || EYE_COLS[0],
+			cloth: ccTop()
+		},
+		draft = k =>
+			view === "full"
+				? figureSVG({...col, ht: ccAv.ht ?? 1, bd: ccAv.bd ?? 1, [key]: k})
+				: faceCard({
+						...col,
+						shape: ccAv.eyes || 0,
+						brow: ccAv.brow || 0,
+						mouth: ccAv.mouth || 0,
+						cheek: ccAv.cheek || 0,
+						[key === "eyes" ? "shape" : key]: k
+					});
 	$(id).innerHTML = list
 		.map(([k, n], i) =>
 			wdItem(
@@ -47230,7 +47398,7 @@ const ccPics = id => {
 					ccLook(id, k),
 					view,
 					icon,
-					old[k] || (words ? "" : wearPic(key, key === "hair" ? AVM.HAIRS[k] : k))
+					old[k] || (words ? draft(k) : wearPic(key, key === "hair" ? AVM.HAIRS[k] : k))
 				),
 				n,
 				cur === k || (!words && key !== "hair" && !cur && !i),
@@ -47258,7 +47426,7 @@ function renderCC() {
 		? ""
 		: AVM.STARTS.map(
 				(a, i) =>
-					`<button type="button" data-k="${i}" aria-pressed="${ccStart === i}" aria-label="${esc(AVM.byId(a.hair.id).name + "・" + AVM.byId(a.top.id).name)}"><img src="${asset(`assets/skins/start_${i + 1}.webp`)}" width="200" height="250" alt=""></button>`
+					`<button type="button" data-k="${i}" aria-pressed="${ccSame(i)}" aria-label="${esc(AVM.byId(a.hair.id).name + "・" + AVM.byId(a.top.id).name)}"><img src="${asset(`assets/skins/start_${i + 1}.webp`)}" width="200" height="250" alt=""></button>`
 			).join("");
 	ccStartShow();
 	ccSw("ccHc", AV_HC, av.hc);
@@ -47438,6 +47606,7 @@ $("ccTabs").onclick = e => {
 	if (!b) return;
 	ccTab = b.dataset.tab;
 	renderCC();
+	$("cc").querySelector(".wd-body").scrollTop = 0;
 	$("ccTabs").querySelector(`[data-tab="${ccTab}"]`)?.focus();
 };
 for (const id of Object.keys(CC_PICS))
@@ -48007,6 +48176,7 @@ let started3D = !!P.avatar;
 	return draw3D();
 });
 Oops.up = true;
+document.querySelector("#errline[data-slow]")?.remove();
 /* the start went well: the line for a fault no longer offers the state from before a restore */
 setTimeout(() => {
 	try {

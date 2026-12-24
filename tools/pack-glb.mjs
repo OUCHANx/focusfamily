@@ -22,6 +22,8 @@ export const FILES = {
 	chibi: {out: "chibi.glb", bits: 14},
 	/* square, water, trees, rails, train and the country outside: tools/blender/town/houses/plaza.py */
 	plaza: {out: "plaza.glb", clay: ["plaza"]},
+	/* My Home: the house of the student, everything the shop sells for the garden, and the small houses and trees that stand far away: tools/blender/town/houses/home.py */
+	home: {out: "home.glb", clay: ["home"]},
 	library: {out: "bld/library.glb", bits: 14},
 	kaykit: {out: "kaykit.glb", bits: 13, shade: 1, webp: [0, 1024], drop: ["box_A", "lamp_table", "pictureframe_large_A", "pillow_A", "pot_A", "rug_rectangle_stripes_A", "shelf_papertowel_decorated", "table_medium", "trash_A"]},
 	props: {out: "props.glb", bits: 14},

@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-A2m9i0wI9KPWpfNdMSDDU45z9K55ymPKg/TsGCcHBYM=' 'sha256-ah7CbPHB3RQ4i7S8t98ywOR4pyNHwC+kd4hEuJ/HutM=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-S7SL57JQKTET+0OVUGRC0MSIeV/Cohv3rLW372i77p4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-A2m9i0wI9KPWpfNdMSDDU45z9K55ymPKg/TsGCcHBYM=' 'sha256-8fOR9OmD9fZUt7XRPBUlDaSBeN3PFBHZnl/NeeS6aRY=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-ksQ0gtnJ4hQdkv2vGsMLuU0EYNl99QZTP0oI7tFnTuM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -193,8 +193,9 @@ try {
 		"./js/icons.js": "./js/icons.js?v=870a32",
 		"./js/journey.js": "./js/journey.js?v=589615",
 		"./js/log.js": "./js/log.js?v=e3334a",
+		"./js/meadow.js": "./js/meadow.js?v=1e0663",
 		"./js/nature.js": "./js/nature.js?v=b66d8a",
-		"./js/paint.js": "./js/paint.js?v=9cc42e",
+		"./js/paint.js": "./js/paint.js?v=6ed8c3",
 		"./js/parts.js": "./js/parts.js?v=edb545",
 		"./js/plan.js": "./js/plan.js?v=d12f09",
 		"./js/qr.js": "./js/qr.js?v=699684",
@@ -15139,8 +15140,9 @@ const FILES = {
 	"js/icons.js": "870a32",
 	"js/journey.js": "589615",
 	"js/log.js": "e3334a",
+	"js/meadow.js": "1e0663",
 	"js/nature.js": "b66d8a",
-	"js/paint.js": "9cc42e",
+	"js/paint.js": "6ed8c3",
 	"js/parts.js": "edb545",
 	"js/plan.js": "d12f09",
 	"js/qr.js": "699684",
@@ -15156,6 +15158,7 @@ const FILES = {
 	"assets/bld/library.glb": "624070",
 	"assets/chars.glb": "b99fb7",
 	"assets/chibi.glb": "59eee3",
+	"assets/home.glb": "4c821c",
 	"assets/houses.glb": "950de9",
 	"assets/items/armchair.png": "8ddd6e",
 	"assets/items/beacon.png": "365dc3",
@@ -27479,7 +27482,7 @@ async function plainGeo(geo) {
 /* soft shade baked in Blender (tools/blender/common.py): the furniture carries it in the red channel only, which packs three times smaller */
 const SHADE_FILES = /^kaykit\.glb$/;
 /* the shapes of the new town (tools/pack-clay.mjs): four whole numbers at every corner instead of a colour, read by the material in js/world.js */
-const CLAY_FILES = /^(plaza|houses)\.glb$/;
+const CLAY_FILES = /^(plaza|houses|home)\.glb$/;
 function clayGeo(o, Attribute) {
 	const g = o.geometry,
 		p = g.attributes.position,
@@ -27638,6 +27641,28 @@ const villageParts = partGroup(async () => {
 	});
 	return out;
 });
+/* the country outside the town, for My Home, the greenhouse and the roof terrace (tools/blender/town/houses/home.py, js/meadow.js). Without it the older shapes stand there */
+const landParts = partGroup(async () => {
+	const [sc, world, nature, meadow] = await Promise.all([
+		loadGLB("home.glb"),
+		import("./js/world.js"),
+		import("./js/nature.js"),
+		import("./js/meadow.js")
+	]);
+	return {land: {parts: Object.fromEntries(sc.children.map(c => [c.name, c])), world, nature, meadow}};
+});
+/* what a place needs beside its people: the terrace also looks down on the real houses of the town */
+const placeParts = async () =>
+	P.city
+		? townParts()
+		: Object.assign(
+				{},
+				...(await Promise.all([
+					roomParts(),
+					(P.mine || P.map === "green" || P.map === "roof") && landParts(),
+					!P.mine && P.map === "roof" && buildingParts()
+				]))
+			);
 async function townParts() {
 	const [p, b] = await Promise.all([plazaParts(), buildingParts()]);
 	if (p && b && p.plaza.lay.slots.every(s => b.bld[s.name])) return {...p, ...b};
@@ -28015,7 +28040,7 @@ const Draw = (() => {
 	return D;
 })();
 /* ---------- one WebGL renderer for the whole visit ----------
-   Rooms swap the scene; the canvas, the compiled effects stay. Only a lost context that does not come back makes a new one. */
+   Rooms swap the scene; the canvas and the compiled effects stay. Only a lost context that does not come back makes a new one. */
 let GL3 = null;
 function glHost(THREE, light) {
 	if (GL3?.light === light) return GL3;
@@ -28315,11 +28340,11 @@ const GRADE = {
 		air: "#ffdccb",
 		orb: ["#ffc87a", 2.8, 0.8, -0.9, 3, 0],
 		view: ["#5a5fc4", "#b77bc4", "#f79a86", "#ffd79a", "#ffe2b4", "#ffb99a", "#b06fa6"],
-		hills: ["#c0749c", "#87558e"],
+		hills: ["#dc8fae", "#ab74b0"],
 		pane: 1,
 		paper: ["#ffd9ae", 1],
-		room: ["#d2b6ee", "#ecb4ae", 2.6, "#ffd08c", 1.9, 0.75],
-		beam: ["#ffc070", 0.16, 0.24]
+		room: ["#bcbcfb", "#e2c6da", 2.75, "#ffdca8", 1.62, 0.85],
+		beam: ["#ffb658", 0.2, 0.36]
 	},
 	night: {
 		sky: ["#101c4e", "#1d3070", "#3a57a6", "#5d7fc4"],
@@ -28360,17 +28385,18 @@ const nextPart = () => {
 	return new Date(d.getFullYear(), d.getMonth(), d.getDate() + (n ? 0 : 1), n ? n[0] : 5, 0, 1) - d;
 };
 Object.assign(I18N.ja, {meTap: "{n}（押すと自分が大きく見えます）", meBack: "{n}（押すと町が広く見えます）"});
-/* the floor around a room, seen from above (landUnder), by day and by night; greenhouse and roof terrace stand under the open sky */
+/* what a room stands on, seen from above (landUnder): a small island in the sky. [meadow, its lighter strokes, flowers or stones on it, how wide it is, what it is];
+   greenhouse, roof terrace and My Home stand in the open country, the night train rides through fields */
 const GROUND = {
-	grand: ["#bfe3e0", "#27406e"],
-	class: ["#c3e8d2", "#2c4672"],
-	bloom: ["#ffd3de", "#503c78"],
-	train: ["#2f4488", "#2f4488"],
-	cafe: ["#ffd2b8", "#4a3a72"],
-	light: ["#bfe2f7", "#24407c"],
-	obs: ["#3b3f86", "#33387c"],
-	wa: ["#d5e6bd", "#33456c"],
-	night: ["#3d3a80", "#37357a"]
+	grand: ["#8fd36a", "#aee27c", "#ffffff", 2.3, "grass"],
+	class: ["#93d769", "#b4e878", "#ffd257", 2.3, "grass"],
+	bloom: ["#8bd48a", "#aee6a0", "#ff9fc0", 2.4, "grass"],
+	train: ["#2f4488"],
+	cafe: ["#93d769", "#b4e878", "#ff9a7c", 2.4, "grass"],
+	light: ["#f6e3b8", "#fff0cf", "#c9cbe0", 1.9, "sea"],
+	obs: ["#7f8be0", "#97a4f0", "#ffe9a0", 2.2, "grass"],
+	wa: ["#a6cf74", "#bfe08a", "#d9d4ec", 2.6, "garden"],
+	night: ["#7f7fd8", "#9793ea", "#ffd9ee", 2.2, "grass"]
 };
 /* the chairs of each room: seat, back, legs, and another colour for the ring of a free one where the floor is white. They never show who sits where (rings on the floor and name tags do) */
 const CHAIR = {
@@ -28492,7 +28518,7 @@ async function buildScene() {
 				add("utils/BufferGeometryUtils"),
 				add("geometries/RoundedBoxGeometry"),
 				peopleParts(),
-				P.city ? (add("modifiers/TessellateModifier").catch(() => {}), townParts()) : roomParts(),
+				(P.city && add("modifiers/TessellateModifier").catch(() => {}), placeParts()),
 				HQ &&
 					Promise.all(
 						[
@@ -29115,7 +29141,10 @@ async function buildScene() {
 	}
 	/* ---------- the time of day in this scene ----------
 	   byHour(f) runs f with the row of GRADE now, and again when another time of day begins (Map3D.hour) */
-	const partNow = () => (!P.city && !P.mine && NIGHT_ROOMS.includes(P.map) ? "night" : dayPart());
+	/* the place of this scene: the page may already name the next one while this one is still on the screen */
+	const HERE = P.map,
+		always = !P.city && !P.mine && NIGHT_ROOMS.includes(HERE) && "night",
+		partNow = () => always || dayPart();
 	let part = partNow(),
 		G4 = GRADE[part];
 	const hourly = [],
@@ -29267,7 +29296,7 @@ async function buildScene() {
 		sky.picture.then(tx => {
 			if (dead) return tx.dispose();
 			bin.push(() => tx.dispose());
-			Map3D.redraw?.("sky");
+			if (buildReady) request("sky"); /* before that the first frame shows it */
 		});
 		const eye = new THREE.Vector3();
 		skyFollow = () => {
@@ -29553,22 +29582,52 @@ async function buildScene() {
 		scene.add(im);
 		return im;
 	};
-	const garland = (a, b, n, sag, cols) => {
-		const pts2 = [];
-		for (let i = 0; i <= n; i++) {
-			const t2 = i / n;
-			pts2.push([
-				a[0] + (b[0] - a[0]) * t2,
-				a[1] + (b[1] - a[1]) * t2 - Math.sin(t2 * Math.PI) * sag,
-				a[2] + (b[2] - a[2]) * t2
-			]);
-		}
-		const groups = {};
-		pts2.forEach((p, i) => {
-			const c = cols[i % cols.length];
-			(groups[c] = groups[c] || []).push(p);
-		});
-		for (const c in groups) lightRow(groups[c], c, 2.4, 0.045);
+	/* what hangs from a ceiling: seen from the seat. From above there is no ceiling, and it would hang in the air; its light stays */
+	const overhead = new THREE.Group();
+	overhead.userData.wall = 1;
+	scene.add(overhead);
+	/* a string of lamps: a dark cord, under it round lamps in small caps; coloured glass by day, light in the evening */
+	const garland = (a, b, n, sag, cols, parent = scene, size = 1) => {
+		const at = t2 =>
+				new THREE.Vector3(
+					a[0] + (b[0] - a[0]) * t2,
+					a[1] + (b[1] - a[1]) * t2 - Math.sin(t2 * Math.PI) * sag,
+					a[2] + (b[2] - a[2]) * t2
+				),
+			cord = mesh(
+				new THREE.TubeGeometry(
+					new THREE.CatmullRomCurve3([...Array(9)].map((_, i) => at(i / 8))),
+					24,
+					0.014 * size,
+					4
+				),
+				M("#5b4a78"),
+				0,
+				0,
+				0,
+				parent
+			),
+			o2 = new THREE.Object3D(),
+			glass = new THREE.MeshBasicMaterial(),
+			hang = (g, m, dy) => {
+				const im = new THREE.InstancedMesh(g, m, n);
+				im.userData.noCast = 1;
+				for (let i = 0; i < n; i++) {
+					o2.position.copy(at((i + 0.5) / n));
+					o2.position.y -= dy * size;
+					o2.scale.setScalar(size);
+					o2.updateMatrix();
+					im.setMatrixAt(i, o2.matrix);
+				}
+				parent.add(im);
+				return im;
+			},
+			bulbs = hang(new THREE.SphereGeometry(0.075, 10, 7).scale(1, 1.15, 1), glass, 0.13);
+		cord.userData.noCast = 1;
+		hang(new THREE.CylinderGeometry(0.03, 0.045, 0.07, 6), M("#5b4a78"), 0.04);
+		cols.length = Math.min(cols.length, 3);
+		for (let i = 0; i < n; i++) bulbs.setColorAt(i, new THREE.Color(cols[i % cols.length]));
+		byHour(k => glass.color.setScalar(1 + 1.3 * k), "lamp");
 	};
 	/* ---------- small things that make a room somebody's ---------- */
 	/* many small parts, one shape with their colours in its corners. parts: [shape, colour, x, y, z, turn] */
@@ -30272,7 +30331,7 @@ async function buildScene() {
 		return thing(P, 0, 0, 0, 0, g);
 	};
 	/* a lamp that hangs from the ceiling: cord, shade, bulb. y: the lower edge of the shade */
-	const pendant = (x, y, z, top, c, r = 0.27, parent = scene) => {
+	const pendant = (x, y, z, top, c, r = 0.27, parent = overhead) => {
 		mesh(cyl(0.007, 0.007, top - y - r * 0.8, 5), M(K.ink), x, (top + y + r * 0.8) / 2, z, parent);
 		mesh(
 			new THREE.LatheGeometry(
@@ -30371,6 +30430,101 @@ float way(vec2 p){return ${way.glsl};}
 		};
 		return g;
 	};
+	/* the country outside the town (js/meadow.js): meadow, hills, trees and small houses in the material of the town, lamps with a soft glow.
+	   indoor: the lamps of a room must not light the ground outside, so everything there is brought back to the light of the open air */
+	const country = ({way, geometry = null, house = null, y = 0, near = 66, high = 1, indoor = false}) => {
+		const {parts, world, nature, meadow} = CG.land,
+			clay = world.town(THREE, {lite: !HQ}),
+			alive = nature.nature(THREE, {day: nature.plainDay(), bend: BEND, hq: HQ, reduced: REDUCED}),
+			lamp = {value: 0},
+			halo = {value: 0},
+			air = {value: new THREE.Color(1, 1, 1)},
+			c1 = new THREE.Color(),
+			c2 = new THREE.Color(),
+			outside = m => {
+				if (!indoor) return m;
+				const prev = m.onBeforeCompile,
+					key = m.customProgramCacheKey();
+				m.customProgramCacheKey = () => key + "|air";
+				m.onBeforeCompile = (sh, rr) => {
+					prev.call(m, sh, rr);
+					sh.uniforms.uAir = air;
+					sh.fragmentShader =
+						"uniform vec3 uAir;\n" +
+						sh.fragmentShader.replace(
+							"#include <normal_fragment_begin>",
+							"diffuseColor.rgb*=uAir;\n#include <normal_fragment_begin>"
+						);
+				};
+				return m;
+			},
+			made = (o = {}, lamps = null) => {
+				const m = alive.alive(clay.material({glow: lamp}), o);
+				return outside(lamps ? world.lit(THREE, m, {lamps, on: lamp, lite: !HQ}) : m);
+			},
+			stone = made(),
+			wind = made({wind: [y + 0.9, 2.4, 1]}),
+			ground = meadow.lawn(THREE, {way, geometry, house, lite: !HQ}),
+			far = meadow.hills(THREE, {near, y: y - 3, high}),
+			sum = (h, i, s, j) => c1.set(h).multiplyScalar(i).add(c2.set(s).multiplyScalar(j)).toArray();
+		if (!geometry) ground.mesh.position.y = y;
+		scene.add(ground.mesh, far.group);
+		byHour(q => {
+			lamp.value = q.lamp;
+			halo.value = q.lamp * (HQ ? 1 : 0.6);
+			alive.U.uLight.value.set(q.air);
+			clay.green.value.set(...q.land);
+			clay.warm.value = q.stars > 0.5 ? 1 : 0;
+			if (indoor) {
+				const a = sum(q.hemi[0], q.hemi[2], q.sun[0], q.sun[1]),
+					b = sum(q.room[0], q.room[2], q.room[3], q.room[4]);
+				air.value.setRGB(...a.map((v, i) => Math.min(1.15, v / b[i])));
+			}
+			ground.set(part, air.value.toArray());
+			far.set(q);
+		});
+		live = (t2, at) => {
+			clay.time.value = t2;
+			alive.step(t2, at);
+		};
+		return {
+			parts,
+			clay,
+			alive,
+			stone,
+			ground,
+			made,
+			/* many of one kind in one draw call. list: [x, height, z, size, turn] */
+			plant(kind, list, mat = /tree|sakura/.test(kind) ? wind : stone) {
+				if (!list.length) return null;
+				const im = new THREE.InstancedMesh(parts[kind].geometry, mat, list.length),
+					o = new THREE.Object3D();
+				list.forEach(([x, h, z, k = 1, ry = 0], i) => {
+					o.position.set(x, h, z);
+					o.scale.set(...[k].flat(), ...(Array.isArray(k) ? [] : [k, k]));
+					o.rotation.y = ry;
+					o.updateMatrix();
+					im.setMatrixAt(i, o.matrix);
+				});
+				Object.assign(im.userData, {noCast: 1, fine: true});
+				scene.add(im);
+				return im;
+			},
+			/* list: [x, y, z, size, colour] */
+			glow(list, parent = scene) {
+				if (!list.length) return null;
+				const h = world.halos(THREE, list, BEND, {strength: halo});
+				parent.add(h);
+				return h;
+			},
+			/* what moves in the air; when: at which hours */
+			fly(o, when = () => true) {
+				if (!o) return;
+				scene.add(o);
+				byHour(q => (o.visible = when(q)));
+			}
+		};
+	};
 	/* n places in a square of the given half width, always the same ones; [x, z, a number from 0 to 1] */
 	const scatter = (n, half, ok) => {
 		const out = [];
@@ -30446,6 +30600,169 @@ float way(vec2 p){return ${way.glsl};}
 		);
 		many(new THREE.CylinderGeometry(0.4, 0.6, 1, 6), tone(pure("#a56c46"), "things"), trunk);
 		many(new THREE.IcosahedronGeometry(1, 1), tone(pure("#ffffff"), "land"), crown);
+	};
+	/* the town below the roof terrace: the same houses as in the walkable town around a square with a fountain, streets with small houses, trees, hills */
+	const overTown = () => {
+		const Y = -6,
+			Z = [-37.5, -14.5, 14.5, 37],
+			X = [-41, -16, 16, 41],
+			sz = (x, k) => Z[k] + 1.2 * Math.sin(x * 0.07 + k * 2),
+			sx = (z, k) => X[k] + 0.9 * Math.sin(z * 0.08 + k * 2),
+			PZ = -20.6,
+			lines = [
+				...Z.map((v, k) => `abs(p.y-(${v.toFixed(1)})-1.2*sin(p.x*.07+${k * 2}.))-1.5`),
+				...X.map((v, k) => `abs(p.x-(${v.toFixed(1)})-.9*sin(p.y*.08+${k * 2}.))-1.2`),
+				`length(p-vec2(0.,${PZ}))-4.7`,
+				"max(abs(p.x)-1.3,abs(p.y-9.5)-4.5)"
+			],
+			at = (x, z) =>
+				Math.min(
+					...Z.map((_, k) => Math.abs(z - sz(x, k)) - 1.5),
+					...X.map((_, k) => Math.abs(x - sx(z, k)) - 1.2),
+					Math.hypot(x, z - PZ) - 4.7
+				),
+			c = country({
+				way: lines.reduce((a, b) => `min(${a},${b})`),
+				house: [15.5, 12.5],
+				y: Y,
+				near: 84,
+				high: 1.5
+			}),
+			{parts, plant, stone} = c,
+			shine = [],
+			put = (src, x, z, ry, k = 1) => {
+				const m = new THREE.Mesh(src.geometry, stone);
+				const [u, v, w] = src.userData.at || [0, 0, 0];
+				m.position.set(
+					x + Math.cos(ry) * u + Math.sin(ry) * w,
+					Y + v,
+					z - Math.sin(ry) * u + Math.cos(ry) * w
+				);
+				m.rotation.y = ry;
+				m.scale.setScalar(k);
+				Object.assign(m.userData, {fine: true, noCast: 1});
+				scene.add(m);
+				m.updateMatrixWorld();
+				for (const [a, b, d, q = 0.5, col] of src.userData.lamps || [])
+					shine.push([...m.localToWorld(new THREE.Vector3(a, b, d)).toArray(), q * k * 7, col]);
+				return m;
+			};
+		put(parts.under, 0, 0, 0);
+		put(parts.fountain, 0, PZ, 0, 1.7);
+		put(parts.clock, 10.2, -31.5, -0.2, 2.1);
+		/* [house, x, z, turn, half of its width] */
+		const marks = [
+			["cafe", -9.6, -21.6, 0.75, 4.6],
+			["bloom", 9.6, -21.8, -0.75, 4.4],
+			["station", -28, -25, 0.35, 6.8],
+			["school", 28.5, -25.5, -0.35, 9.3],
+			["light", -10.8, -46, 0, 3],
+			["wa", 27, -47, -0.2, 5.2]
+		];
+		for (const [n, x, z, ry] of marks) {
+			put(CG.bld[n], x, z, ry);
+			for (const o of CG.moving) if (o.name.startsWith(n + "__")) put(o, x, z, ry);
+		}
+		/* the library in the middle, in its own colours */
+		{
+			const lib = CG.bld.library.clone(true),
+				own = new Map();
+			lib.traverse(m => {
+				if (!m.isMesh) return;
+				const f = m.material,
+					key = f.name + f.color.getHex();
+				if (!own.has(key)) {
+					const q = new THREE.MeshLambertMaterial({
+						name: f.name,
+						color: f.color,
+						vertexColors: f.vertexColors,
+						side: f.side,
+						emissive: f.name === "glow" ? "#ffab2c" : f.emissive,
+						emissiveIntensity: f.emissiveIntensity
+					});
+					litWindows(q);
+					own.set(key, q);
+				}
+				m.material = own.get(key);
+				Object.assign(m.userData, {fine: true, noCast: 1});
+			});
+			lib.position.set(0, Y, -30.4);
+			scene.add(lib);
+			shine.push([0, Y + 9.3, -31.2, 6], [-2.2, Y + 2.6, -26.6, 3.5], [2.2, Y + 2.6, -26.6, 3.5]);
+		}
+		/* small houses along the streets, their doors to the street */
+		let q = 17;
+		const rr = () => (q = (q * 16807) % 2147483647) / 2147483647,
+			by = {cottage_a: [], cottage_b: [], cottage_c: [], flat: []},
+			homes = [],
+			solid = [...marks, ["library", 0, -30.4, 0, 8.4], ["clock", 10.2, -31.5, 0, 2.4]];
+		for (let k = 0; k < 4; k++)
+			for (const side of [-1, 1])
+				for (let x = -66 + side * 2; x < 67; x += 7.9) {
+					const u = rr(),
+						z = sz(x, k) + side * 4.9;
+					if (
+						u < 0.1 ||
+						(Math.abs(x) < 12 && Math.abs(z) < 11) ||
+						solid.some(m => Math.hypot(x - m[1], z - m[2]) < m[4] + 3.4) ||
+						X.some((_, j) => Math.abs(x - sx(z, j)) < 4.3)
+					)
+						continue;
+					homes.push([x, z]);
+					const kind =
+						u > 0.86 && (z > 0 || Math.abs(x) > 26) ? "flat" : "cottage_" + "abc"[Math.floor(u * 97) % 3];
+					by[kind].push([
+						x,
+						Y,
+						z,
+						0.94 + rr() * 0.14,
+						(side < 0 ? 0 : Math.PI) - 0.084 * Math.cos(x * 0.07 + k * 2)
+					]);
+				}
+		for (const k in by) plant(k, by[k]);
+		/* trees between the houses, street lamps around the square and along the first street */
+		const wood = {tree: [], sakura: [], tree_far: []};
+		for (const [x, z, u] of scatter(
+			HQ ? 96 : 60,
+			64,
+			(x, z) =>
+				(Math.abs(x) > 9.4 || Math.abs(z) > 8) &&
+				at(x, z) > 1.3 &&
+				!solid.some(m => Math.hypot(x - m[1], z - m[2]) < m[4] + 0.6) &&
+				!homes.some(h => Math.hypot(h[0] - x, h[1] - z) < 4.3)
+		)) {
+			const k = u < 0.26 ? "sakura" : u < 0.55 ? "tree" : "tree_far";
+			wood[k].push([x, Y, z, (k === "tree_far" ? 1 : 1.55) * (0.9 + u * 0.35), u * 9]);
+		}
+		for (const k in wood) plant(k, wood[k]);
+		const lamps = [
+			...[0.7, 2.4, 3.9, 5.6].map(a => [Math.sin(a) * 4.9, PZ + Math.cos(a) * 4.9]),
+			...[-22, -8, 8, 22].map(x => [x, sz(x, 1) + 1.9])
+		];
+		plant(
+			"lamp",
+			lamps.map(([x, z]) => [x, Y, z, 1.25])
+		);
+		for (const [x, z] of lamps) shine.push([x, Y + 2.56, z, 4]);
+		pools(
+			[
+				...lamps.map(([x, z]) => [x, z, 9, 9, 0, 0.8]),
+				...marks.map(([, x, z, ry, h]) => [
+					x + Math.sin(ry) * 4.6,
+					z + Math.cos(ry) * 4.6,
+					h * 2 + 4,
+					9,
+					ry,
+					0.8
+				]),
+				[0, -24, 16, 9, 0, 0.8],
+				[0, 0, 26, 23, 0, 0.7],
+				...homes.map(([x, z]) => [x, z, 11, 11, 0, 0.4])
+			],
+			Y + 0.06
+		);
+		c.glow(shine);
+		c.fly(c.alive.birds(6, [0, 9, -34, 16]), q2 => q2.lamp < 1);
 	};
 	/* under the roof terrace: two floors of its house, streets with houses and trees, and mountains in the haze */
 	const village = (w, d) => {
@@ -30709,7 +31026,7 @@ float way(vec2 p){return ${way.glsl};}
 	} else {
 		let eo;
 		({home, lim, walls, pts, eyeOnly: eo} = ROOM3D[P.map]());
-		eyeOnly = eo || [];
+		eyeOnly = [...(eo || []), overhead];
 	}
 	if (!OUT) {
 		/* the same direction as the room was built for; how far away follows from its size and the screen */
@@ -32369,8 +32686,8 @@ vColor=vec4(color.rgb*(color.a<.1?instanceColor.xyz:color.a<.7?own:vec3(1.)),1.)
 		/* on a phone the opening view shows the whole town itself: the map would only cover a house */
 		mini.classList.toggle("far", !closeUp());
 		mg.drawImage(miniBase, 0, 0);
-		/* in the evening and at night the map is in the same light as the town, so that it does not shine in the corner */
-		if (cityLay && G4.lamp) {
+		/* in the evening and at night the map is in the same light as the town, so that it does not shine in the corner (the evening set of the colours is dark already) */
+		if (cityLay && G4.lamp && !miniBase.night) {
 			mg.globalCompositeOperation = "multiply";
 			mg.fillStyle = G4.stars > 0.9 ? "#8b98dc" : "#d2dade";
 			mg.fillRect(0, 0, 300, 300);
@@ -33114,6 +33431,7 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 		if (CITY) named = done;
 	};
 	Map3D.redraw = () => {
+		if (dead || !buildReady) return; /* the first frame draws them anyway */
 		safeAt = -1e9;
 		drawTags();
 	};
@@ -33650,7 +33968,7 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 						const row = footOf(x.geometry, x.matrixWorld, false, [-10, 10, -10, 10], 0.014);
 						if (!row) return;
 						/* on the bright grass wide things need a wider and darker rim than on a wooden floor */
-						if (Math.min(row[4], row[5]) > 0.3) {
+						if (!CG.land && Math.min(row[4], row[5]) > 0.3) {
 							row[7] *= 1.5;
 							row[8] = Math.min(0.95, row[8] * 1.3);
 						}
@@ -33757,9 +34075,11 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 						/* the light quality mixes the finished colours of the screen: the same shade would be a black blot there */
 						value: !OUT
 							? new THREE.Vector4(0.085, 0.045, 0.2, 0.55)
-							: HQ
-								? new THREE.Vector4(0.02, 0.012, 0.035, 1)
-								: new THREE.Vector4(0.06, 0.16, 0.16, 0.5)
+							: MY && CG.land
+								? new THREE.Vector4(0.045, 0.065, 0.17, 0.5)
+								: HQ
+									? new THREE.Vector4(0.02, 0.012, 0.035, 1)
+									: new THREE.Vector4(0.06, 0.16, 0.16, 0.5)
 					}
 				},
 				transparent: true,
@@ -33790,18 +34110,82 @@ void main(){float r=min(vH.x,vH.y)*vK.x;vec2 a=abs(vP)-vH+r;float d=length(max(a
 	/* ---------- the ground around a room, seen from above ----------
 	   a calm floor in the colour of the room: a little light near its walls, a soft shadow at their foot, and no edge anywhere (it ends in the colour of the background).
 	   The night train rides through fields by night: they pass below it for 20 s after the last touch, then the train slows down and stands. One draw call, 2 triangles, no picture */
+	/* clouds and stars for the sky under the islands: red how light, green how much cloud, blue the stars */
+	function backdrop() {
+		const N = 1024,
+			tx = ctex(N, N, g => {
+				const rr = row(23);
+				g.fillStyle = "#000";
+				g.fillRect(0, 0, N, N);
+				for (const [x, y, w, h] of [
+					[150, 190, 300, 92],
+					[640, 120, 220, 62],
+					[905, 330, 330, 100],
+					[395, 420, 210, 60],
+					[90, 600, 260, 78],
+					[620, 640, 340, 104],
+					[960, 760, 200, 58],
+					[300, 860, 300, 90],
+					[720, 960, 230, 66]
+				]) {
+					const seed = Math.floor(x + y);
+					for (const dx of [-N, 0, N])
+						for (const dy of [-N, 0, N])
+							if (x + dx + w > 0 && x + dx - w < N && y + dy + 20 > 0 && y + dy - h * 1.6 < N)
+								cloud(
+									g,
+									x + dx,
+									y + dy,
+									w,
+									h,
+									["rgb(20,255,0)", "rgb(150,255,0)", "rgb(255,255,0)"],
+									row(seed),
+									1
+								);
+				}
+				g.globalCompositeOperation = "lighter";
+				for (let k = 0; k < 230; k++) {
+					const x = rr() * N,
+						y = rr() * N,
+						q = rr();
+					g.fillStyle = `rgba(0,0,255,${(0.45 + rr() * 0.55).toFixed(2)})`;
+					g.beginPath();
+					if (q > 0.93)
+						for (let j = 0; j < 8; j++) {
+							const a = (j / 8) * Math.PI * 2,
+								e = (j % 2 ? 0.26 : 1) * (6 + rr() * 4);
+							g.lineTo(x + Math.sin(a) * e, y + Math.cos(a) * e);
+						}
+					else g.arc(x, y, 0.9 + q * 1.5, 0, 7);
+					g.fill();
+				}
+			});
+		tx.colorSpace = THREE.NoColorSpace;
+		tx.wrapS = tx.wrapT = THREE.RepeatWrapping;
+		bin.push(() => tx.dispose());
+		return tx;
+	}
 	function landUnder() {
-		if (OUT || !scene.background?.isColor || !GROUND[P.map]) return null;
+		if (OUT || !scene.background?.isColor || !GROUND[HERE]) return null;
 		const [x0, x1, z0, z1, , round] = ROOM,
-			rides = P.map === "train",
-			near = new THREE.Color(),
+			rides = HERE === "train",
 			dark = scene.background.clone(),
 			far = new THREE.Color(),
+			kind = GROUND[HERE][4],
+			grass = ["#ffffff", "#ffffff", "#ffffff"].map(() => new THREE.Color()),
+			sky3 = ["#ffffff", "#ffffff", "#ffffff"].map(() => new THREE.Color()),
+			tint = new THREE.Color(),
 			u = {
-				uN: {value: near},
 				uF: {value: far},
 				uB: {value: new THREE.Vector4((x0 + x1) / 2, (z0 + z1) / 2, (x1 - x0) / 2, (z1 - z0) / 2)},
-				uX: {value: 0}
+				uX: {value: 0},
+				uG: {value: grass},
+				uS: {value: sky3},
+				uT: {value: tint},
+				uH: {value: 800},
+				uK: {value: 0},
+				uD: {value: rides || kind === "sea" ? null : backdrop()},
+				uO: {value: new THREE.Vector2()}
 			},
 			m = new THREE.Mesh(
 				new THREE.PlaneGeometry(240, 240),
@@ -33810,8 +34194,8 @@ void main(){float r=min(vH.x,vH.y)*vK.x;vec2 a=abs(vP)-vH+r;float d=length(max(a
 					vertexShader:
 						"varying vec2 vP;void main(){vec4 w=modelMatrix*vec4(position,1.);vP=w.xz;gl_Position=projectionMatrix*viewMatrix*w;}",
 					fragmentShader:
-						`uniform vec3 uN,uF;uniform vec4 uB;uniform float uX;varying vec2 vP;
-float h2(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+						`uniform vec3 uF,uG[3],uS[3],uT;uniform vec4 uB;uniform float uX,uH,uK;uniform vec2 uO;uniform sampler2D uD;varying vec2 vP;
+float h2(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1.,0.)),f.x),mix(h2(i+vec2(0.,1.)),h2(i+vec2(1.,1.)),f.x),f.y);}
 ` +
 						(rides
@@ -33842,25 +34226,106 @@ float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i)
  c+=vec3(1.,.66,.36)*(.15*exp(-wx3*wx3*.28)*exp(-out1*.42)*step(abs(vP.x),10.6)+.016*exp(-r*r*.006));
  float s2=max(abs(vP.x)-uB.z,az-uB.w);c*=mix(.35,1.,smoothstep(-.4,.7,s2));
  c=mix(c,uF,smoothstep(26.,72.,r));`
-							: `void main(){vec2 q=vP-uB.xy;` +
+							: `/* how far from the walls of the room, and from the edge of the island (below 0: on it) */
+float rm(vec2 p){vec2 q=p-uB.xy;` +
 								(round
-									? "float d=length(q)-uB.z;"
-									: "vec2 a=abs(q)-uB.zw;float d=length(max(a,0.))+min(max(a.x,a.y),0.);") +
+									? "return length(q)-uB.z;}"
+									: "vec2 a=abs(q)-uB.zw;return length(max(a,0.))+min(max(a.x,a.y),0.);}") +
 								`
- vec3 c=mix(uF,uN,exp(-max(d,0.)/9.));
- c*=mix(vec3(.62,.58,.80),vec3(1.),smoothstep(-.1,.9,d));`) +
+float isle(vec2 p){return rm(p)-${GROUND[HERE][3].toFixed(1)}-.34*sin(p.x*.8+1.)*sin(p.y*.7+.4)-.5*(ns(p*.62)-.5);}
+/* small round things in patches: flowers, or stones in the sand */
+float spots(vec2 p,float g,float share,float r){vec2 q=p/g,i=floor(q);float d=length(fract(q)-.5-(vec2(h2(i+3.),h2(i+8.))-.5)*.55)*g,w=fwidth(p.x)+fwidth(p.y);return (1.-smoothstep(r,r+w*.7,d))*step(1.-share,h2(i+21.))*(1.-smoothstep(.12,.35,w));}
+void main(){
+ float d=rm(vP),e=isle(vP),w=fwidth(e)+.01;vec3 c;vec3 v=normalize(vec3(vP.x,-.04,vP.y)-cameraPosition);vec2 go=v.xz/max(.12,-v.y);
+ if(e<w){
+  float n=ns(vP*.55+3.);
+  c=mix(uG[0],uG[1],smoothstep(.40,.72,n)*.7);
+` +
+								{
+									grass: `  c=mix(c,uG[1]*1.03,spots(vP*vec2(1.,.55)+vP.yx*vec2(.4,0.),.62,.42,.13)*.55);
+  c=mix(c,mix(vec3(1.),uG[2],step(.5,h2(floor(vP/1.7)+2.))),spots(vP,.46,.40,.062)*smoothstep(.45,.6,ns(vP*.5+11.)));
+  vec2 q=vec2(vP.x-uB.x,vP.y-uB.y-uB.w);float k=abs(q.x+.22*sin(vP.y*1.6))-.95;
+  if(q.y>-.2&&k<.2){vec2 b=vec2(q.x*1.15+.5*mod(floor(q.y*1.5),2.),q.y*1.5),f=abs(fract(b)-.5);float j=max(f.x,f.y),a=fwidth(b.y)+.02;
+   vec3 s=mix(vec3(1.,.88,.68),vec3(.90,.70,.47),step(.55,h2(floor(b)+4.))*.45);c=mix(c,mix(s,s*vec3(.80,.72,.66),smoothstep(.41-a,.41+a,j)),1.-smoothstep(-.04,.04,k));}`,
+									sea: `  c=mix(c,uG[2],spots(vP,1.05,.34,.30));c=mix(c,vec3(1.),spots(vP+3.,.6,.16,.05));
+  c=mix(c,c*vec3(.86,.80,.74),smoothstep(-.42,-.10,e));`,
+									garden: `  /* raked gravel in rings around mossy stones, stepping stones to the door */
+  {vec2 g=vP/5.2,i=floor(g),o=(i+.5+(vec2(h2(i),h2(i+4.))-.5)*.4)*5.2;float a=length(vP-o),x=fwidth(a)*3.4+.03;
+   float on=smoothstep(.1,-.1,ns(vP*.42+7.)-.56);vec3 s=vec3(.93,.90,.86)*mix(.90,1.,smoothstep(.5-x,.5+x,abs(fract(a*1.7)-.5)*2.));
+   c=mix(c,s,on);c=mix(c,vec3(.52,.55,.66),(1.-smoothstep(.40,.44,a))*step(.35,h2(i+9.)));}
+  {vec2 q=vec2(vP.x-uB.x-.18*(mod(floor(vP.y*1.15),2.)-.5)*2.,(fract(vP.y*1.15)-.5)/1.15);float a=length(q*vec2(.8,1.25));c=mix(c,vec3(.72,.72,.82),(1.-smoothstep(.34,.38,a))*step(uB.y+uB.w,vP.y));}`
+								}[kind] +
+								`
+  /* a lighter lip at the edge, the shade of the walls on the ground */
+  c=mix(c,uG[1]*1.12,smoothstep(-.20-w,-.20,e)*.8);
+  c*=mix(vec3(.60,.58,.80),vec3(1.),smoothstep(-.1,1.1,d));
+  c*=uT;
+ }else{
+  /* the side of the island: the same shape again further along the line of sight */
+  float s=1.;vec2 far=go*1.5;
+  if(e<length(far)+.3){for(int k=1;k<8;k++){if(isle(vP+far*float(k)/7.)<0.){s=float(k-1)/7.;break;}}}
+  if(s<1.){
+   float t=s+(ns(vP*1.6)-.5)*.22;
+   c=t<.18?uG[0]*vec3(.74,.78,.80):t<.55?vec3(.62,.40,.30):vec3(.47,.29,.29);` +
+								(kind === "sea" ? "c=t<.3?vec3(.80,.74,.72):vec3(.58,.58,.74);" : "") +
+								`
+   c*=uT;
+  }else{
+   vec2 q=vP+go*` +
+								(kind === "sea" ? "1.4" : "13.") +
+								`;float y=gl_FragCoord.y/uH;` +
+								(kind === "sea"
+									? `
+   /* the sea: rings of foam around the island, small waves further out */
+   float o=isle(q),x=fwidth(o)+.01,f=0.;c=mix(uS[1],uS[0],smoothstep(.0,1.,y));
+   c=mix(c,mix(uS[1],vec3(1.),.35),exp(-max(o,0.)*.55)*.75);
+   for(int k=0;k<3;k++){float g=float(k),l=o-.25-g*1.05-.35*(ns(q*.8+g*7.)-.5);f=max(f,(1.-smoothstep(.09-g*.02,.09-g*.02+x,abs(l)))*(1.-g*.28)*step(.30+g*.1,ns(q*.9+g*3.)));}
+   vec2 g=q/vec2(3.2,1.7);g.x+=.5*mod(floor(g.y),2.);vec2 i=floor(g),z=fract(g)-.5;float a=abs(z.y+.9*z.x*z.x-.05);f=max(f,(1.-smoothstep(.025,.025+fwidth(g.y),a))*step(abs(z.x),.30)*step(.55,h2(i))*.5*smoothstep(3.,5.,o));
+   c=mix(c,mix(vec3(1.),uS[1],uK*.5),f*(1.-uK*.35));`
+									: `
+   /* the open sky below: a painted backdrop that turns a little with the look; clouds of two tones by day, stars at night (one picture made here, see backdrop) */
+   c=mix(uS[1],uS[0],smoothstep(.05,1.,y));
+   vec3 t3=texture2D(uD,gl_FragCoord.xy/uH*.86+uO).rgb;
+   c=mix(c,mix(mix(uS[2],uS[1],.55),uS[2],t3.r),t3.g*mix(.95,.34,uK));
+   c+=vec3(1.,.95,.80)*t3.b*uK*(1.-t3.g*.8);`) +
+								`
+  }
+ }`) +
 						`
- c+=(h2(gl_FragCoord.xy)-.5)*.004;gl_FragColor=vec4(max(c,0.),1.);
+ c+=(h2(gl_FragCoord.xy*.71)-.5)*.004;gl_FragColor=vec4(max(c,0.),1.);
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
 }`
 				})
 			);
 		byHour(q => {
-			const night = part === "night";
-			near.set(GROUND[P.map][night ? 1 : 0]);
-			if (part === "evening") near.lerp(new THREE.Color("#f9a897"), 0.72);
-			far.copy(near).lerp(new THREE.Color(q.view[night ? 0 : 1]), rides ? 0.5 : 0.34);
+			if (rides) far.set(GROUND.train[0]).lerp(new THREE.Color(q.view[0]), 0.5);
+			else {
+				grass.forEach((c, i) => c.set(GROUND[HERE][i]));
+				/* red light on pure green would be olive: in the evening the meadow is gold */
+				if (part === "evening" && kind === "grass")
+					grass.forEach((c, i) => i < 2 && c.lerp(tint.set("#ffdf9e"), 0.42));
+				tint.set({morning: "#fff6ea", day: "#ffffff", evening: "#fbd6cf", night: "#7f8ee0"}[part]);
+				/* rooms where it is always night have their own colours for it already */
+				if (always) tint.set("#a9adf0");
+				/* above, below, clouds */
+				(kind === "sea"
+					? {
+							morning: ["#7cc6ec", "#a6e0f2", "#ffffff"],
+							day: ["#5db4ea", "#8fdcf2", "#ffffff"],
+							evening: ["#6a6cc8", "#e58fae", "#ffd9b0"],
+							night: ["#1f3578", "#35559f", "#6f88d2"]
+						}
+					: {
+							morning: ["#8fd0fb", "#d3f1ee", "#ffffff"],
+							day: ["#7cc8fa", "#c2efee", "#ffffff"],
+							evening: ["#6d68cc", "#f0a6bd", "#ffd8c4"],
+							night: ["#18245e", "#36509c", "#6f86d6"]
+						})[part].forEach((c, i) => sky3[i].set(c));
+				if (HERE === "night") sky3.forEach((c, i) => c.set(["#241f5c", "#4b3f96", "#8f7fd8"][i]));
+				u.uK.value = q.stars > 0.5 ? 1 : 0;
+				far.copy(sky3[0]);
+			}
 			if (scene.background?.isColor && !eyeOn) scene.background.copy(far);
 		});
 		m.rotation.x = -Math.PI / 2;
@@ -33875,6 +34340,9 @@ float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i)
 			step: n => {
 				m.visible = !eyeOn;
 				scene.background.copy(eyeOn ? dark : far);
+				u.uH.value = renderer.domElement.height;
+				if (u.uD.value && !eyeOn)
+					u.uO.value.set(controls.getAzimuthalAngle() * -0.45, controls.getPolarAngle() * 0.35);
 				if (!rides) return;
 				const slow = Math.min(1, Math.max(0, (n - L.at) / 1000)),
 					dt = Math.min(0.1, slow),
@@ -34030,6 +34498,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			trainStep();
 			live?.(REDUCED ? 3 : trainTime(), controls.target);
 		} else if (!OUT) {
+			live?.(REDUCED ? 3 : trainTime(), controls.target);
 			camera.updateMatrixWorld();
 			const shadow = shade && renderer.shadowMap.enabled;
 			/* the night train draws more pictures for its landscape than its people need */
@@ -34037,6 +34506,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			if (due) lifeAt = n;
 			if (shadow || drawnAll || due || !seenFrom.equals(camera.matrixWorld)) people(shadow);
 		}
+		if (MY) live?.(REDUCED ? 3 : trainTime(), controls.target);
 		walls();
 		/* the haze begins behind the room, also when the camera stands further back to see all of it */
 		if (!OUT && scene.fog) {
@@ -34088,8 +34558,10 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 	street?.news(true);
 	/* what in this scene moves by itself: [ms until the next frame, reason]; no reason = only look again; null = nothing until something happens */
 	const beat = () => {
-		if (MY || Draw.covered()) return null;
+		if (Draw.covered()) return null;
 		const quiet = performance.now() - Draw.touched;
+		/* at home smoke, leaves and fireflies move for a while after the last touch, then everything rests */
+		if (MY) return live && LIFE && !REDUCED && quiet < 15e3 ? [100, "air"] : null;
 		if (CITY) {
 			if (REDUCED || quiet > 60e3) return null;
 			trainStep();
@@ -35507,7 +35979,18 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			way = {
 				at: (x, z) => (z > 10.4 ? Math.abs(x - 2.6 * Math.sin((z - 10.4) * 0.13)) - 1 : 99),
 				glsl: "(p.y>10.4?abs(p.x-2.6*sin((p.y-10.4)*.13))-1.:99.)"
-			};
+			},
+			/* from the gate a path of flat stones leads to the door and to the desk */
+			inside = [
+				[0, 10.6],
+				[-0.9, 6.2],
+				[-3.1, 1.4],
+				[-4.1, -2.6],
+				[-5.6, -4.9],
+				[-8.72, -6.4]
+			],
+			num = v => v.toFixed(2);
+		let land3 = null;
 		{
 			const g = new THREE.CircleGeometry(1, 72, 0, Math.PI * 2).rotateX(-Math.PI / 2),
 				rings = [0, 8, 10.6, 11.6, 12.6, 13.6, 14.8, 16.2, 17.8, 19.6, 21.6, 24, 28, 200],
@@ -35532,7 +36015,18 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			hill.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
 			hill.setIndex(ix);
 			hill.computeVertexNormals();
-			garden(way, 0, 0, 0, hill).receiveShadow = HQ;
+			if (CG.land) {
+				const seg = inside
+					.slice(1)
+					.map((b, i) => `gSeg(p,vec2(${inside[i].map(num)}),vec2(${b.map(num)}))-.62`)
+					.reduce((a, b) => `min(${a},${b})`);
+				land3 = country({
+					way: `min(${way.glsl},min(length((p-vec2(-8.,-5.45))*vec2(1.,1.3))-1.55,${seg}))`,
+					geometry: hill,
+					near: 60
+				});
+				land3.ground.mesh.receiveShadow = HQ;
+			} else garden(way, 0, 0, 0, hill).receiveShadow = HQ;
 		}
 		/* where a finger points at on the plot */
 		const ground = new THREE.Mesh(
@@ -35540,24 +36034,126 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			new THREE.MeshBasicMaterial({visible: false})
 		);
 		ground.updateMatrixWorld();
-		trees(
-			[
-				...scatter(
-					44,
-					54,
-					(x, z) => outside(x, z) > 11 && way.at(x, z) > 2.4 && !(z > 12 && Math.abs(x) < 13)
+		if (land3) {
+			const {plant} = land3,
+				at = (x, z, k, ry) => [x, hillY(x, z), z, k, ry],
+				/* trees in groups, not one by one: a tall one and two or three small ones beside it */
+				groups = scatter(
+					26,
+					52,
+					(x, z) => outside(x, z) > 10 && way.at(x, z) > 4.5 && !(z > 12 && Math.abs(x) < 15)
+				).flatMap(([x, z, u], i) =>
+					[
+						[0, 0, 1.75],
+						[2.1, 0.9, 1.25],
+						[-1.5, 1.7, 1.05],
+						[0.6, -2.1, 1.35]
+					]
+						.slice(0, 2 + (i % 3))
+						.map(([a, b, k], j) => [x + a, z + b, k * (0.9 + u * 0.35), u * 9 + j * 2, (i * 5 + j) % 7])
 				),
-				[-13.4, -9.5, 0.75],
-				[-12.6, -13, 0.3],
-				[-7.5, -14.2, 0.55],
-				[13.6, -8.2, 0.4],
-				[12.4, -12.8, 0.85],
-				[4.2, -14.6, 0.2],
-				[-15, 1.6, 0.5]
-			],
-			hillY
-		);
-		{
+				kind = n => (n === 0 ? "sakura" : n === 3 ? "tree_pine" : n < 3 ? "tree" : "tree_far"),
+				size = {tree: 1.35, sakura: 1.5, tree_far: 1, tree_pine: 1},
+				by = {tree: [], sakura: [], tree_far: [], tree_pine: []};
+			for (const [x, z, k, ry, n] of groups) by[kind(n)].push(at(x, z, k * size[kind(n)], ry));
+			/* near the house: the old cherry tree at its side, leafy trees behind it */
+			by.sakura.push(at(-12.7, -5.6, 2.35, 0.6), at(12.9, -11.6, 2, 2), at(12.6, 6.4, 1.5, 4));
+			by.tree.push(
+				at(-12.4, -11.2, 2.2, 1),
+				at(-7.2, -13.6, 2.4, 3),
+				at(-3.4, -13, 1.8, 5),
+				at(10.4, -13.4, 2.1, 0),
+				at(13.6, -7.6, 1.7, 2),
+				at(-13.2, 2.4, 1.7, 4)
+			);
+			by.tree_far.push(at(3.4, -15, 1.25, 1), at(-15.8, -8, 1.3, 2), at(15.6, 0.6, 1.1, 3));
+			for (const k in by) plant(k, by[k]);
+			/* a white fence around the plot, a gate with two lanterns, the letter box beside it */
+			const rail = [],
+				E = 10.42;
+			for (let k = 0; k < 10; k++) {
+				const u = (k - 4.5) * 2.084;
+				rail.push(
+					[u, 0, -E, [1.042, 1.12, 1], 0],
+					[-E, 0, u, [1.042, 1.12, 1], Math.PI / 2],
+					[E, 0, u, [1.042, 1.12, 1], Math.PI / 2]
+				);
+				if (k < 5)
+					for (const s of [-1, 1]) rail.push([s * (1.35 + (k + 0.5) * 1.814), 0, E, [0.907, 1.12, 1], 0]);
+			}
+			plant("pickets", rail);
+			plant(
+				"gatepost",
+				[-1.3, 1.3].map(x => [x, 0, E, 1.05])
+			);
+			plant("letterbox", [[2, 0, E + 0.55, 1.1, -0.2]]);
+			/* flowers and bushes outside along the fence, always in small groups */
+			const bushes = [],
+				beds = [];
+			for (const [x, z, n] of [
+				[-11.3, -8.4, 3],
+				[-11.2, -2.2, 2],
+				[-11.3, 5.6, 3],
+				[-6.4, 11.3, 3],
+				[-3, 11.2, 2],
+				[4.4, 11.3, 3],
+				[8.8, 11.2, 2],
+				[11.3, 8.6, 2],
+				[11.2, 2.6, 3],
+				[11.3, -4.8, 2],
+				[6.2, -11.3, 3],
+				[0.8, -11.2, 2],
+				[-10.6, -11.2, 2]
+			])
+				for (let k = 0; k < n; k++) {
+					const long = Math.abs(z) > 11 ? 1 : 0,
+						d = (k - (n - 1) / 2) * 0.86,
+						q = [x + d * long, 0, z + d * (1 - long), k % 2 ? 1.15 : 1.4, k * 2 + x];
+					(k === 1 && n === 3 ? beds : bushes).push(q);
+				}
+			plant("bush", bushes);
+			plant("flower", beds);
+			land3.glow([-1.3, 1.3].map(x => [x, 1.19, E, 2.6]));
+			land3.fly(
+				land3.alive.butterflies([
+					[-3, 4, 3],
+					[5, -3, 4],
+					[3, 11, 2]
+				]),
+				q => q.lamp < 0.5
+			);
+			land3.fly(land3.alive.birds(5, [-6, 13, -26, 14]), q => q.lamp < 1);
+			land3.fly(
+				land3.alive.fireflies(
+					[
+						[-3, -2, 3],
+						[4, 3, 5],
+						[-6, 5, 4],
+						[6, -6, 4]
+					],
+					HQ ? 34 : 14
+				),
+				q => q.lamp > 0.5
+			);
+		} else
+			trees(
+				[
+					...scatter(
+						44,
+						54,
+						(x, z) => outside(x, z) > 11 && way.at(x, z) > 2.4 && !(z > 12 && Math.abs(x) < 13)
+					),
+					[-13.4, -9.5, 0.75],
+					[-12.6, -13, 0.3],
+					[-7.5, -14.2, 0.55],
+					[13.6, -8.2, 0.4],
+					[12.4, -12.8, 0.85],
+					[4.2, -14.6, 0.2],
+					[-15, 1.6, 0.5]
+				],
+				hillY
+			);
+		if (!land3) {
 			const far = tone(pure("#6cc696"), "land");
 			for (let k = 0; k < 13; k++) {
 				const a = (k / 13) * Math.PI * 2 + 0.2,
@@ -36056,8 +36652,112 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 				},
 				bush: KK("bush", [0.9, 0.9])
 			});
-		const itemsG = new THREE.Group();
-		scene.add(itemsG);
+		/* the shapes of the new town, one per thing (tools/blender/town/houses/home.py) */
+		const POOL = {
+			lamp: 3.6,
+			floorlamp: 3,
+			vending: 2.4,
+			statue: 4,
+			beacon: 6,
+			gazebo: 4.4,
+			house: 4.6,
+			cafe: 5.4,
+			books: 5.4,
+			clock: 4,
+			treehouse: 4
+		};
+		if (land3)
+			for (const t of Object.keys(CATALOG)) {
+				const src = land3.parts[t];
+				if (!src) continue;
+				BUILD[t] = g => {
+					const me = new THREE.Mesh(src.geometry, land3.stone);
+					me.userData.fine = me.userData.shared = true;
+					g.add(me);
+					if (POOL[t]) homePool(g, 0, 0, POOL[t]);
+				};
+			}
+		const itemsG = new THREE.Group(),
+			/* things of the living room stand on a terrace of boards: every cell under them, and the gaps between them */
+			LIVING = new Set(["sofa", "armchair", "bed", "shelf", "floorlamp", "lowtable", "rug", "frame", "desk"]),
+			/* these may stand on the boards as well, but bring none */
+			POTS = new Set(["cactus", "crate", "ctable", "vending", "lamp"]),
+			DECK = 0.1,
+			deckG = new THREE.Group();
+		scene.add(itemsG, deckG);
+		const deckOf = () => {
+			const own = new Set(),
+				others = new Set(),
+				near = (set, x, z, all) => {
+					for (let a = -1; a < 2; a++)
+						for (let b = -1; b < 2; b++) if (set.has(x + a + "," + (z + b)) !== all) return !all;
+					return all;
+				};
+			for (const it of MC.items) {
+				const [w, d] = fp(it.t, it.r);
+				for (let a = 0; a < w; a++)
+					for (let b = 0; b < d; b++) {
+						const c = it.x + a + "," + (it.z + b);
+						if (LIVING.has(it.t)) own.add(c);
+						else if (!POTS.has(it.t)) others.add(c);
+					}
+			}
+			if (!own.size) return own;
+			const wide = new Set();
+			for (let x = -2; x < G + 2; x++)
+				for (let z = -2; z < G + 2; z++) if (near(own, x, z, false)) wide.add(x + "," + z);
+			for (const c of wide) {
+				const [x, z] = c.split(",").map(Number);
+				if (!others.has(c) && !HOME_CELLS(x, z) && near(wide, x, z, true)) own.add(c);
+			}
+			return own;
+		};
+		const buildDeck = () => {
+			for (const o of deckG.children.splice(0)) o.geometry.dispose();
+			const cells = land3 ? deckOf() : new Set();
+			if (!cells.size) return cells;
+			const list = [],
+				bit = (w, h, d, x, y, z, c, pat, open) => {
+					const g = new THREE.BoxGeometry(w, h, d).toNonIndexed(),
+						uv = g.attributes.uv,
+						p = g.attributes.position;
+					g.translate(x, y, z);
+					/* the boards run on from cell to cell */
+					for (let i = 0; i < uv.count; i++) uv.setXY(i, p.getX(i) + 20, p.getZ(i) + 20 + p.getY(i));
+					list.push(land3.clay.paint(g, c, pat, open));
+				};
+			for (const c of cells) {
+				const [x, z] = c.split(",").map(Number),
+					cx = x - G / 2 + 0.5,
+					cz = z - G / 2 + 0.5;
+				bit(1, DECK, 1, cx, DECK / 2, cz, "woodL", "boards", 1);
+				for (const [a, b] of [
+					[1, 0],
+					[-1, 0],
+					[0, 1],
+					[0, -1]
+				])
+					if (!cells.has(x + a + "," + (z + b)))
+						bit(
+							a ? 0.09 : 1.09,
+							DECK + 0.03,
+							a ? 1.09 : 0.09,
+							cx + a * 0.5,
+							(DECK + 0.03) / 2,
+							cz + b * 0.5,
+							"white",
+							"plain",
+							1
+						);
+			}
+			const me = new THREE.Mesh(mergeGeometries(list), land3.stone);
+			me.receiveShadow = HQ;
+			me.userData.fine = true;
+			deckG.add(me);
+			return cells;
+		};
+		/* the north-west corner holds your house and study desk, so nothing can be placed there */
+		const HOME_CELLS = (x, z) => x < 5 && z < 6;
 		const byKey = new Map();
 		const fp = (t, r) => {
 			const [, w, d] = CATALOG[t];
@@ -36078,7 +36778,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			g.traverse(me => {
 				if (me.isMesh) {
 					me.userData.key = it.k;
-					if (HQ && !me.material.isMeshBasicMaterial) {
+					if (HQ && !me.material.isMeshBasicMaterial && !me.material.isShaderMaterial) {
 						me.castShadow = true;
 						me.receiveShadow = true;
 					}
@@ -36087,20 +36787,33 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			return g;
 		};
 		/* the soft shade at the foot of everything (standOn) follows every change */
-		let stood = null;
+		let stood = null,
+			halos3 = null;
 		const homeG = new THREE.Group();
 		scene.add(homeG);
 		const draw = () => {
 			for (const g of byKey.values()) {
 				itemsG.remove(g);
-				g.traverse(me => me.geometry?.dispose());
+				g.traverse(me => !me.userData.shared && me.geometry?.dispose());
 			}
 			byKey.clear();
+			const deck = buildDeck(),
+				shine = [];
 			for (const it of MC.items) {
 				const g = makeItem(it);
+				if (deck.has(it.x + "," + it.z)) g.position.y = DECK;
 				itemsG.add(g);
 				byKey.set(it.k, g);
+				g.updateMatrixWorld(true);
+				for (const [x, y, z, k, c] of land3?.parts[it.t]?.userData.lamps || [])
+					shine.push([...g.localToWorld(new THREE.Vector3(x, y, z)).toArray(), k * 6.5, c]);
 			}
+			if (halos3) {
+				scene.remove(halos3);
+				halos3.geometry.dispose();
+				halos3.material.dispose();
+			}
+			halos3 = land3 ? land3.glow(shine) : null;
 			stood?.([itemsG, homeG]);
 		};
 		draw();
@@ -36113,8 +36826,6 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			}
 			return set;
 		};
-		/* the north-west corner holds your house and study desk, so nothing can be placed there */
-		const HOME_CELLS = (x, z) => x < 5 && z < 6;
 		const fits = (t, x, z, r, skip) => {
 			const [w, d] = fp(t, r);
 			if (x < 0 || z < 0 || x + w > G || z + d > G) return false;
@@ -36152,7 +36863,10 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			BUILD[t](ghost);
 			ghost.traverse(me => {
 				if (me.isMesh) {
-					me.material = me.material.clone();
+					const from = me.material;
+					me.material = from.clone();
+					me.material.onBeforeCompile = from.onBeforeCompile;
+					me.material.customProgramCacheKey = from.customProgramCacheKey;
 					me.material.transparent = true;
 					me.material.opacity = 0.6;
 					me.material.depthWrite = false;
@@ -36371,11 +37085,40 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			else if (b) my.act(b.dataset.a);
 		};
 		{
-			const hg = homeG;
-			/* the house in the manner of the town: a stone foot, two tones, trims, a porch, flowers under the window */
-			const HX = -7.5,
-				HZ = -8.6,
-				FZ = HZ + 1.3,
+			const hg = homeG,
+				HX = -7.5,
+				HZ = -8.6;
+			if (land3) {
+				const {home} = land3.parts,
+					at = ([x, y, z, ...more]) => [HX + x, y, HZ + z, ...more],
+					me = new THREE.Mesh(home.geometry, land3.made({}, home.userData.lamps.map(at)));
+				me.position.set(HX, 0, HZ);
+				Object.assign(me, {castShadow: HQ, receiveShadow: HQ});
+				me.userData.fine = true;
+				hg.add(me);
+				land3.glow(home.userData.lamps.map(([x, y, z, k]) => at([x, y, z, k * 6.5])));
+				land3.fly(land3.alive.smoke([at(home.userData.smoke)]));
+				/* strings of small lamps over the desk */
+				const L3 = [
+					[-5.1, 2.25, -7],
+					[-4.75, 2.4, -3.95],
+					[-10.1, 2.4, -3.95],
+					[-9.95, 2.25, -7]
+				];
+				for (const [x, y, z] of L3.slice(1, 3)) {
+					box(0.07, y, 0.07, M("#fff7ea"), x, y / 2, z);
+					mesh(ball(0.075, 10), M("#ffd257"), x, y + 0.05, z);
+				}
+				for (const [i, n] of [7, 11, 7].entries())
+					garland(L3[i], L3[i + 1], n, 0.32, ["#ffd05c", "#ff9f7e", "#ffe9a0", "#8fd6f2"]);
+				homePool(hg, HX + 0.9, -5.9, 5.4, 4.4);
+			} else homeOld(hg, HX, HZ);
+			/* my study desk outside, facing the house: the desk of the study rooms (no lamp) */
+			deskSet(hg, -8, -5.75, 1.4, 0.75, "#ff8d6e");
+		}
+		/* the older house, only when the file of the new one did not come */
+		function homeOld(hg, HX, HZ) {
+			const FZ = HZ + 1.3,
 				wall = "#fff6e6",
 				trim = "#fff8ea";
 			B(hg, 4, 2.4, 2.6, wall, HX, 1.2, HZ);
@@ -36454,8 +37197,6 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 				}
 			}
 			homePool(hg, -7.3, -6.3, 4.6, 3.4);
-			/* my study desk outside, facing the house: the desk of the study rooms (no lamp) */
-			deskSet(hg, -8, -5.75, 1.4, 0.75, "#ff8d6e");
 			/* wardrobe by the house */
 			K(hg, "counter", 1, 1.72, 0.52, "#e0ac78", -10.15, 0.86, -7.1);
 			K(hg, "top", 1.12, 0.09, 0.62, "#b97c50", -10.15, 1.75, -7.1);
@@ -36493,7 +37234,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 					controls.minAzimuthAngle = -1;
 					controls.maxAzimuthAngle = 2.6;
 					/* from the side of the house: my face, the garden and the trees behind me */
-					camera.position.set(-5.5, 2.05, -6.75);
+					camera.position.set(-5.35, 2.05, land3 ? -6.35 : -6.75);
 					controls.target.set(-7.8, 1.25, -5.2);
 				} else {
 					controls.minAzimuthAngle = -1;
@@ -38665,10 +39406,10 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		for (const [k, [x, z]] of [
 			[-5.2, -3],
 			[5.2, -3],
-			[-5.2, 2],
-			[5.2, 2]
+			[-3.4, 3],
+			[3.4, 3]
 		].entries()) {
-			mesh(cyl(0.006, 0.006, 0.7, 4), white, x, H - 0.35, z);
+			mesh(cyl(0.012, 0.012, 0.7, 5), white, x, H - 0.35, z, overhead);
 			mesh(
 				new THREE.LatheGeometry(
 					[
@@ -38682,7 +39423,8 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 				k % 2 ? M(K.mint) : white,
 				x,
 				H - 0.92,
-				z
+				z,
+				overhead
 			);
 			mesh(
 				heap(
@@ -38698,10 +39440,11 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 				leafM(k % 2 ? "fresh" : "mint", k % 2 ? K.pink : K.white, 0.45),
 				x,
 				H - 0.7,
-				z
+				z,
+				overhead
 			);
 		}
-		garland([-6.8, 3.35, 4.6], [6.8, 3.35, 4.6], 30, 0.2, ["#ffe2b0", "#ffd2b4"]);
+		garland([-6.8, 3.35, 4.6], [6.8, 3.35, 4.6], 16, 0.2, ["#ffd76a", "#ff9fb8"], overhead);
 		return {
 			home: () => {
 				camera.position.set(4.5, 12.5, 13.5);
@@ -39104,7 +39847,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		plant(6.75, -4.75, 1.2, {kind: "tall", pot: K.coral});
 		plant(-6.85, -3.9, 1.35, {kind: "fan", pot: K.white});
 		plant(6.85, 4.95, 1.1, {kind: "heap", leaf: "mint", pot: K.coral, flower: K.white, more: 0.4});
-		garland([-7.3, 3.2, -5.05], [7.3, 3.2, -5.05], 34, 0.16, ["#ffe2a0", "#ffc58a", "#fff2c0"]);
+		garland([-7.3, 3.28, -5.05], [7.3, 3.28, -5.05], 18, 0.12, ["#ffd05c", "#ff9b7a", "#ffe9a0"]);
 		bunting([-7.35, 3.16, 4.9], [-7.35, 3.16, -4.6], 17, 0.28, [K.coral, K.white, K.teal, K.yellow], sh.left);
 		return {
 			home: () => {
@@ -39725,13 +40468,40 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			top = WM(K.woodP),
 			terra = M("#f0a07c");
 		floorP(W, D, paint("check", {a: "#fff3df", b: "#f7c3a2", s: 1.25}));
-		const glass = new THREE.MeshBasicMaterial({
-				color: "#e2f8ff",
+		/* panes: a breath of colour and slanting streaks in which the sky is mirrored: white by day, gold in the evening */
+		const streaks = ctex(256, 256, g => {
+				g.clearRect(0, 0, 256, 256);
+				g.fillStyle = "rgba(255,255,255,.13)";
+				g.fillRect(0, 0, 256, 256);
+				g.fillStyle = "rgba(255,255,255,.34)";
+				for (const [x, w] of [
+					[-170, 42],
+					[-112, 14],
+					[86, 42],
+					[144, 14]
+				]) {
+					g.beginPath();
+					g.moveTo(x, 256);
+					g.lineTo(x + w, 256);
+					g.lineTo(x + w + 200, 0);
+					g.lineTo(x + 200, 0);
+					g.fill();
+				}
+			}),
+			glass = new THREE.MeshBasicMaterial({
+				map: streaks,
 				transparent: true,
-				opacity: 0.1,
+				opacity: 0.85,
 				depthWrite: false,
 				side: THREE.DoubleSide
 			}),
+			/* one streak for every pane of two metres */
+			paneGeo = (w, h) => {
+				const g = new THREE.PlaneGeometry(w, h),
+					uv = g.attributes.uv;
+				for (let i = 0; i < uv.count; i++) uv.setXY(i, (uv.getX(i) * w) / 2, (uv.getY(i) * h) / 3.6);
+				return g;
+			},
 			back = new THREE.Group(),
 			left = new THREE.Group(),
 			right = new THREE.Group(),
@@ -39747,7 +40517,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			[right, 2, D, W / 2, 0]
 		]) {
 			const q = onWall(g, s, x, 0, z);
-			mesh(new THREE.PlaneGeometry(len, H), glass, 0, H / 2, 0, q).userData.noCast = 1;
+			mesh(paneGeo(len, H), glass, 0, H / 2, 0, q).userData.noCast = 1;
 			box(len, 0.5, 0.16, white, 0, 0.25, 0, q);
 			box(len + 0.2, 0.08, 0.24, terra, 0, 0.52, 0, q);
 			box(len + 0.16, 0.12, 0.16, white, 0, H, 0, q);
@@ -39776,7 +40546,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		}
 		/* the glass roof, only from a seat, with baskets that hang from its beams */
 		for (const s of [-1, 1]) {
-			const p = mesh(new THREE.PlaneGeometry(W, (D / 2) * 1.12), glass, 0, H + 0.9, (s * D) / 4, roof);
+			const p = mesh(paneGeo(W, (D / 2) * 1.12), glass, 0, H + 0.9, (s * D) / 4, roof);
 			p.rotation.x = -Math.PI / 2 + s * 0.33;
 			p.userData.noCast = 1;
 			for (let x = -8; x <= 8; x += 2) {
@@ -39815,17 +40585,129 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 				Math.min(Math.abs(z - 13 - 2.2 * Math.sin(x * 0.09)) - 1.2, z > 0 && z < 13 ? Math.abs(x) - 1.1 : 99),
 			glsl: "min(abs(p.y-13.-2.2*sin(p.x*.09))-1.2,p.y>0.&&p.y<13.?abs(p.x)-1.1:99.)"
 		};
-		garden(way, W + 0.7, D + 0.7, -0.35);
-		trees(
-			scatter(
-				44,
-				62,
-				(x, z) =>
-					(Math.abs(x) > 13 || Math.abs(z) > 11.5) && way.at(x, z) > 1.8 && !(z > 8 && Math.abs(x) < 26)
-			),
-			-0.35
-		);
-		farHills(14, 62, 28, [24, 7, 20], -3);
+		byHour(q => glass.color.set(q === GRADE.evening ? "#ffd9a0" : q === GRADE.night ? "#9fb4ff" : "#f2fcff"));
+		if (CG.land) {
+			const Y = -0.35,
+				c = country({way: way.glsl, house: [W + 0.7, D + 0.7], y: Y, near: 64, indoor: true}),
+				{plant} = c,
+				rand = row(29),
+				/* the edge of the town in the distance, behind the back wall */
+				homes = [
+					["cottage_a", -25, -36, 0.5],
+					["cottage_b", -18, -40, 0.3],
+					["cottage_c", -10.5, -42, 0.15],
+					["flat", -4, -46, 0],
+					["cottage_b", 4, -43, -0.1],
+					["cottage_a", 12, -41, -0.3],
+					["cottage_c", 20, -39, -0.4],
+					["cottage_a", -31, -28, 0.9],
+					["cottage_b", 28, -34, -0.7]
+				],
+				free = (x, z) =>
+					(Math.abs(x) > 12.5 || Math.abs(z) > 11) &&
+					way.at(x, z) > 2 &&
+					!(z > 8 && Math.abs(x) < 24) &&
+					!homes.some(h => Math.hypot(h[1] - x, h[2] - z) < 5),
+				wood = {tree: [], sakura: [], tree_far: [], tree_pine: []};
+			for (const k of ["cottage_a", "cottage_b", "cottage_c", "flat"])
+				plant(
+					k,
+					homes.filter(h => h[0] === k).map(([, x, z, ry]) => [x, Y, z, 1, ry])
+				);
+			c.glow([
+				...homes.map(([, x, z, ry]) => [x + Math.sin(ry) * 3, Y + 1.4, z + Math.cos(ry) * 3, 7]),
+				...[-4, 0, 4].map(z => [0, 3.1, z, 9])
+			]);
+			for (const [i, [x, z, u]] of scatter(24, 54, free).entries())
+				for (const [a, b, k, n] of [
+					[0, 0, 1.9, "tree"],
+					[2.6, 0.9, 1.15, "tree_far"],
+					[-1.7, 2.1, 1.35, i % 3 ? "tree" : "sakura"],
+					[0.6, -2.4, 1.1, i % 2 ? "tree_pine" : "tree_far"]
+				].slice(0, 2 + (i % 3)))
+					if (free(x + a, z + b)) wood[n].push([x + a, Y, z + b, k * (0.85 + u * 0.4), u * 9 + a]);
+			/* cherry trees near the house, so that one sees them from every seat */
+			for (const [x, z, k] of [
+				[-13.2, -9.4, 2.3],
+				[12.8, -10.2, 2],
+				[-14.6, 4.6, 1.9],
+				[14.4, 2.4, 2.2],
+				[3.6, -13.6, 1.8]
+			])
+				wood.sakura.push([x, Y, z, k, x]);
+			for (const k in wood) plant(k, wood[k]);
+			/* flowers and low bushes around the foot of the house and in the meadow, in groups */
+			const bush = [],
+				bed = [];
+			for (let k = 0; k < 11; k++) {
+				const x = -7.6 + k * 1.52;
+				bush.push([x, Y, -D / 2 - 0.95, 1.15 + rand() * 0.4, rand() * 6]);
+				if (Math.abs(x) > 1.6)
+					(k % 3 ? bush : bed).push([x, Y, D / 2 + 0.95, 1.1 + rand() * 0.4, k % 3 ? rand() * 6 : 0]);
+			}
+			for (let k = 0; k < 8; k++)
+				for (const s of [-1, 1])
+					(k % 3 ? bush : bed).push([
+						s * (W / 2 + 0.95),
+						Y,
+						-5 + k * 1.45,
+						1.1 + rand() * 0.4,
+						k % 3 ? rand() * 6 : 0
+					]);
+			for (let k = 0; k < 14; k++) {
+				const a = rand() * 6.28,
+					q = 15 + rand() * 14,
+					x = Math.sin(a) * q,
+					z = Math.cos(a) * q;
+				if (way.at(x, z) > 1)
+					for (let j = 0; j < 3; j++)
+						bush.push([x + (rand() - 0.5) * 2.4, Y, z + (rand() - 0.5) * 2.4, 1 + rand() * 0.7, rand() * 6]);
+			}
+			plant("bush", bush);
+			plant("flower", bed);
+			/* at night the light of the house falls out on the grass on all sides */
+			pools(
+				[
+					[0, 0, W + 17, D + 17, 0, 1.25, "#ffb765"],
+					[0, 0, W + 9, D + 9, 0, 0.9, "#ffc27a"]
+				],
+				Y + 0.05
+			);
+			c.fly(
+				c.alive.butterflies([
+					[-11, 3, 3],
+					[11, -2, 3],
+					[0, 9, 3]
+				]),
+				q => q.lamp < 0.5
+			);
+			c.fly(c.alive.birds(5, [0, 12, -30, 15]), q => q.lamp < 1);
+			c.fly(
+				c.alive.fireflies(
+					[
+						[-13, 2, 4],
+						[13, 0, 4],
+						[-6, 11, 4],
+						[8, 11, 4],
+						[0, -11, 4]
+					],
+					HQ ? 40 : 14
+				),
+				q => q.lamp > 0.5
+			);
+		} else {
+			garden(way, W + 0.7, D + 0.7, -0.35);
+			trees(
+				scatter(
+					44,
+					62,
+					(x, z) =>
+						(Math.abs(x) > 13 || Math.abs(z) > 11.5) && way.at(x, z) > 1.8 && !(z > 8 && Math.abs(x) < 26)
+				),
+				-0.35
+			);
+			farHills(14, 62, 28, [24, 7, 20], -3);
+		}
 		/* long tables with a runner of cloth */
 		for (const [k, tz] of [-3, 0.7, 4.4].entries()) {
 			table(0, tz, 7.6, 0.95, top, white);
@@ -39978,8 +40860,9 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		);
 		basket(6.3, 1.7, ["#ffab3d", "#ffc05c", "#ffab3d", "#ff9a4a", "#ffc05c"], 1.05);
 		cat(5.9, 0.02, -2.2, -0.8, 1.15);
-		for (const z of [-3, 0.7, 4.4])
-			garland([-7.8, 3.4, z - 1.8], [7.8, 3.4, z - 1.8], 30, 0.35, ["#ffe9b4", "#ffcf7a"]);
+		/* from post to post */
+		for (const z of [-4, 0, 4])
+			garland([-7.94, 3.5, z], [7.94, 3.5, z], 15, 0.45, ["#ffd05c", "#ffb27a", "#ffe9a0"]);
 		motes(120, [-7, 0.5, -5, 7, 3.2, 5], "#fff3c4");
 		return {
 			home: () => {
@@ -40425,10 +41308,10 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 	function roofRoom() {
 		/* 屋上テラス: light boards, white and gold, yellow and navy; flowers along the rail, strings of lamps over the tables, the town far below */
 		scene.background = new THREE.Color();
-		scene.fog = new THREE.Fog("#000", 30, 130);
+		scene.fog = new THREE.Fog("#000", 48, 170);
 		camera.far = 420;
 		camera.updateProjectionMatrix();
-		skyDome(0.15, 10, 0.17);
+		skyDome(0.15, 10, 0.09);
 		controls.minDistance = 5;
 		controls.maxDistance = 32;
 		{
@@ -40578,14 +41461,12 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		plant(-6.7, 0.9, 1.3, {kind: "tall", leaf: "fresh", pot: "#5b78c8"});
 		plant(6.7, 0.9, 1.3, {kind: "tall", leaf: "fresh", pot: K.coral});
 		/* strings of lamps, and little flags along the counter */
-		const n0 = scene.children.length;
 		for (let k = 0; k < 4; k++)
-			garland([-7.4, 3, -5.8 + k * 3.6], [7.4, 3, -5.8 + k * 3.6 + (k < 3 ? 1.8 : 0.8)], 30, 0.4, [
-				"#ffd98c",
-				"#ffc27a",
-				"#fff0c0"
+			garland([-7.4, 3, -5.8 + k * 3.6], [7.4, 3, -5.8 + k * 3.6 + (k < 3 ? 1.8 : 0.8)], 15, 0.4, [
+				"#ffd05c",
+				"#ffb27a",
+				"#ffe9a0"
 			]);
-		for (const o of scene.children.slice(n0)) tone(o.material, "lamp");
 		for (const [x, z] of [
 			[-7.4, -5.8],
 			[7.4, -5.8],
@@ -40603,8 +41484,9 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 				K.mint,
 				"#7f9be6"
 			]);
-		village(W, D);
-		{
+		if (CG.land && CG.bld) overTown(W, D);
+		else village(W, D);
+		if (!CG.land || !CG.bld) {
 			const lh = new THREE.Group();
 			lh.position.set(-6, 0, -40);
 			scene.add(lh);
@@ -41365,9 +42247,9 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		const bulb = GM("#ffe0a0", 1.45);
 		for (const z of [-4, 1.5, 7]) {
 			const y = 6.1;
-			mesh(cyl(0.025, 0.025, 4, 6), gold, -1.75, y + 2.5, z);
-			mesh(new THREE.TorusGeometry(1.15, 0.055, 8, 40).rotateX(Math.PI / 2), gold, -1.75, y, z);
-			mesh(ball(0.2, 14), gold, -1.75, y + 0.5, z);
+			mesh(cyl(0.025, 0.025, 4, 6), gold, -1.75, y + 2.5, z, overhead);
+			mesh(new THREE.TorusGeometry(1.15, 0.055, 8, 40).rotateX(Math.PI / 2), gold, -1.75, y, z, overhead);
+			mesh(ball(0.2, 14), gold, -1.75, y + 0.5, z, overhead);
 			for (let k = 0; k < 6; k++) {
 				const a = (k / 6) * Math.PI * 2,
 					c = Math.cos(a),
@@ -41379,11 +42261,12 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 					gold,
 					-1.75,
 					y + 0.26,
-					z
+					z,
+					overhead
 				);
 				arm.rotation.y = -a;
-				mesh(ball(0.17, 14), bulb, -1.75 + c * 1.15, y + 0.2, z + s * 1.15);
-				mesh(cyl(0.1, 0.06, 0.08, 10), gold, -1.75 + c * 1.15, y + 0.05, z + s * 1.15);
+				mesh(ball(0.17, 14), bulb, -1.75 + c * 1.15, y + 0.2, z + s * 1.15, overhead);
+				mesh(cyl(0.1, 0.06, 0.08, 10), gold, -1.75 + c * 1.15, y + 0.05, z + s * 1.15, overhead);
 			}
 		}
 		/* palms by the windows, ladders on rails, carts with books */

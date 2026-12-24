@@ -103,8 +103,9 @@ export function freezeInit({scene, look, looks, sessions, prefs = {}, at = 19}) 
 	L("prefs", {nick: "テスト", q: "high", onboarded: true, helloD: "2999-12-31", hintN: 9, closetOpen: true, firstDay: "2026-12-01", avatar: look, city: true, map: home ? "grand" : kind, seat: -1, ...prefs});
 	L("cam", "wide");
 	if (sessions) L("sessions", [{id: "o", start: T0 - 9e8, end: T0 - 9e8 + 6e4, min: 2000, subj: "", subjName: "", cat: "other", memo: "", mode: 0, pauses: 0}]);
-	const it = [["sofa", 7, 3], ["rug", 7, 5], ["lowtable", 7, 7], ["armchair", 10, 4], ["floorlamp", 10, 2], ["cactus", 11, 7], ["shelf", 13, 3], ["frame", 12, 7], ["bed", 14, 6], ["ctable", 4, 10], ["crate", 6, 10], ["bench", 8, 10], ["lamp", 11, 10], ["bush", 13, 10], ["hydrant", 15, 10], ["watertower", 16, 3], ["house", 3, 5], ["cafe", 19, 6], ["clock", 19, 10]];
-	L("mycity", {items: it.map(([t, x, z], k) => ({k: k + 1, t, x, z, r: 0})), inv: {}, akari: 300, seeded: true, starter: true, kkGift: true, nk: 40});
+	/* one garden as a student would lay it out: a living room on boards beside the house, water, flowers and one small shop further away; no house touches another */
+	const it = [["shelf", 6, 1], ["sofa", 7, 1], ["floorlamp", 9, 1], ["frame", 10, 1], ["rug", 7, 2], ["lowtable", 7, 3], ["armchair", 9, 3, 1], ["bed", 11, 1], ["cactus", 11, 3], ["sakura", 13, 1], ["watertower", 15, 1], ["clock", 18, 5], ["pond", 13, 6], ["bench", 10, 6], ["lamp", 9, 6], ["flower", 12, 5], ["flower", 12, 6], ["ctable", 11, 9], ["crate", 3, 8], ["flower", 4, 8], ["bush", 5, 7], ["tree", 1, 9], ["hydrant", 16, 9], ["vending", 17, 9], ["house", 16, 11], ["cafe", 1, 13]];
+	L("mycity", {items: it.map(([t, x, z, r = 0], k) => ({k: k + 1, t, x, z, r})), inv: {}, akari: 300, seeded: true, starter: true, kkGift: true, nk: 40});
 	window.__scene = () => {
 		const {P} = window.__app, room = !home;
 		P.city = !room && kind !== "home"; P.mine = kind === "home"; P.seat = seat ? 9 : -1;

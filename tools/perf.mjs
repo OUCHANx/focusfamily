@@ -183,7 +183,7 @@ if (on("people")) {
 	c = await work(() => send(20)); say(!c.by.event && !c.muts, "20 signs of life: nothing drawn, nothing written", JSON.stringify(c));
 	c = await work(async () => { for (let k = 0; k < 10; k++) { await send(1, {phase: k % 2 ? "focus" : "break"}); await wait(100); } await send(1, {phase: "break"}); }); say(c.by.event >= 1 && c.by.event <= 3, "10 changes in a second: at most once a second", JSON.stringify(c));
 	say(await p.evaluate(() => window.__ff.Map3D.seatInfo().occ.some(o => o?.id === "u1" && o.phase === "break")), "the last state is shown");
-	c = await work(() => p.evaluate(() => { document.getElementById("drawer").hidden = false; })); say(await p.evaluate(() => document.querySelectorAll("#people button").length > 0 && document.querySelectorAll("#grids button").length > 0), "the lists in the drawer are filled when it opens");
+	c = await work(() => p.evaluate(() => { document.getElementById("drawer").hidden = document.getElementById("places").hidden = false; })); say(await p.evaluate(() => document.querySelectorAll("#people button").length > 0 && document.querySelectorAll("#grids button").length > 0), "the lists in the drawer are filled when it opens");
 	say(!p.errs.length, "no errors", p.errs.join(" | ").slice(0, 300)); await p.context().close();
 }
 if (on("quality")) {

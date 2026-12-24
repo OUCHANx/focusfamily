@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-RAcebwocl7sDdiPuIF8Hz5KGNT/aVUz9HeuUXc/h7/U=' 'sha256-7ET9FZ5lWgQoLcMRB6NCj1UC/ThNYHw7RSRvO8szwZs=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-155sUfN3THRxGMBwzihRj4im9yWDEG0zR1KULDexb1k='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-RAcebwocl7sDdiPuIF8Hz5KGNT/aVUz9HeuUXc/h7/U=' 'sha256-7ET9FZ5lWgQoLcMRB6NCj1UC/ThNYHw7RSRvO8szwZs=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-C2dgZVfjxvw4E7LdNoYN+lpR7RSzPwdMJb/XAXLQ5IU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -24180,7 +24180,7 @@ const Travel = (() => {
 /* ---------- the 3D files ----------
    All assets/*.glb are packed (tools/pack-glb.mjs: positions, normals and indices in EXT_meshopt_compression, pictures in WebP) and are loaded in groups,
    each group in parallel and only when a scene needs it:
-     people  chibi.glb                              every scene; wardrobe.glb: the creator, the closet, and whoever wears something from it
+     people  chibi.glb                              every scene; wardrobe.glb: the closet, and whoever wears or tries on something from it
      town    plaza.glb + plaza.json, houses.glb, bld/library.glb
      rooms   props.glb, kaykit.glb, kit.glb         rooms and My Home; fetched quietly once the town stands still
    Fallbacks when a file fails: people of simple shapes built in code (js/people/plain.js), town.glb (the older village city()).
@@ -24320,10 +24320,10 @@ const wardrobe = partGroup(async () => {
 	if (!C || C.whole === false) return {whole: false};
 	return C.CH.readParts(await loadGLB("wardrobe.glb"), C.v2);
 });
-/* all: also what I do not wear (creator, closet) */
-const peopleParts = async all => {
+/* all: also what I do not wear (closet); look: what somebody tries on (creator) */
+const peopleParts = async (all, look) => {
 	const C = (await newPeople()) || {};
-	if (C.v2 && C.whole !== false && (all || C.CH.lacks(C.v2, myLook(C.CH)))) await wardrobe();
+	if (C.v2 && C.whole !== false && (all || C.CH.lacks(C.v2, (look || myLook)(C.CH)))) await wardrobe();
 	return C;
 };
 /* things in rooms and in My Home: desk props (tools/blender/props.py), KayKit furniture, roof / window / spire (tools/blender/town.py) */
@@ -41668,7 +41668,7 @@ let cc3 = null,
 const ccPainted = new Promise(r => (ccPaintedNow = r));
 async function ccPreview3D(av, cloth) {
 	try {
-		const C = await peopleParts(true);
+		const C = await peopleParts(false, CH => AVM.lookOf(CH, ccV2()));
 		if (!C?.v2) return ccPaintedNow();
 		const THREE = await three();
 		if (!$("cc").open) return;

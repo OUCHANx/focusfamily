@@ -333,7 +333,7 @@ try {
 	--z-sleep:50;
 	--hit:44px;
 	--hit-l:52px;
-	--row2:50px;
+	--row2:54px;
 	--code-paper:#fff;
 	--bar-gap:calc(90px + max(0px,env(safe-area-inset-bottom,0px) - 8px));
 	--fs-bar:var(--fs-1);
@@ -1094,7 +1094,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 	color:var(--lamp2)
 }
 .reward .rg span{
-	font-size:var(--fs-3)
+	font-size:var(--fs-3);
+	font-weight:var(--fw-strong)
 }
 .reward .ru{
 	margin:0 0 10px;
@@ -1306,6 +1307,17 @@ dialog.sheet::backdrop{
 }
 .stage .no3d .acts{
 	margin-top:var(--space-3)
+}
+/* very narrow: smaller sentences, so that the first seats of the list are seen; it begins below the second line of chips */
+@media (max-width:374.98px){
+	.stage .no3d{
+		--from:calc(var(--row2) + var(--hit) + var(--space-4));
+		padding:var(--space-3)
+	}
+	.stage .no3d p{
+		font-size:var(--fs-2);
+		line-height:var(--lh-small)
+	}
 }
 @media (max-height:499.98px){
 	.stage .no3d{
@@ -2797,6 +2809,7 @@ details.list summary{
 	gap:10px
 }
 :is(.stage .pg,.over .places) button{
+	align-content:start;
 	display:grid;
 	gap:2px;
 	text-align:left;
@@ -3065,6 +3078,10 @@ button.td-go{
 .mix-h{
 	margin:var(--space-4) 0 var(--space-2);
 	font-size:var(--fs-3)
+}
+/* a title of 16px is 700: 800 fills up below 18px */
+h3:is(.mix-h,.lgday){
+	font-weight:var(--fw-strong)
 }
 .mix{
 	display:grid;
@@ -3413,6 +3430,15 @@ button.td-go{
 }
 /* "report?": the question stands alone in the panel */
 /* the app's own questions (Ask): report, block, "are you sure", month of birth, rules of the chat */
+/* the two numbers of the kind card stand side by side, both in sight on the smallest phone */
+#care .acts:has([href^="tel:"]){
+	display:grid;
+	grid-template-columns:1fr 1fr
+}
+#care .acts [href^="tel:"]{
+	padding-inline:var(--space-1);
+	white-space:nowrap
+}
 dialog.askd{
 	width:min(420px,94vw)
 }
@@ -4956,7 +4982,7 @@ dialog.cc .acts{
 		vertical-align:middle
 	}
 	.reward .rm b{
-		font-size:var(--fs-7)
+		font-size:var(--fs-6)
 	}
 	.stage .reward .rg{
 		margin:var(--space-1) 0
@@ -5380,7 +5406,7 @@ dialog.sheet{
 	align-items:center;
 	gap:var(--space-2);
 	min-width:6em;
-	line-height:var(--lh-tight)
+	line-height:var(--lh-num)
 }
 #placeChip .pc-ic{
 	flex:none;
@@ -7090,7 +7116,8 @@ dialog.shopd[open]{
 		display:none
 	}
 	.stage .hudL:not(.min)>#seatCard .seatname{
-		font-size:var(--fs-3)
+		font-size:var(--fs-3);
+		font-weight:var(--fw-strong)
 	}
 	.stage .hudL:not(.min)>#seatCard .seatst{
 		font-size:var(--fs-2);
@@ -9423,7 +9450,7 @@ button.d{
 	justify-items:center;
 	align-content:start;
 	gap:var(--space-1);
-	padding:calc(env(safe-area-inset-top,0px) + var(--top-row) + var(--space-3)) var(--space-4) var(--space-8);
+	padding:calc(env(safe-area-inset-top,0px) + var(--top-row) + var(--space-5)) var(--space-4) var(--space-8);
 	background:linear-gradient(var(--fv-shade) 0 66%,transparent);
 	color:var(--fv-ink);
 	text-align:center;

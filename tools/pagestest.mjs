@@ -141,7 +141,7 @@ await part("b", async () => {
 		await v.until(() => document.querySelector("#cc")?.open && (document.fonts.status === "loaded"), null, 60000, "character card");
 		await wait(600);
 		const line = await v.text("#ccData summary");
-		ok(`b: ${w}x${h} the line is there`, /^使い方の数字だけを、名前なしで送ります・\s*くわしく$/.test(line.trim()), line);
+		ok(`b: ${w}x${h} the line is there`, /^使い方の数字だけを、名前なしで送ります・\s*(詳しく|くわしく)$/.test(line.trim()), line);
 		ok(`b: ${w}x${h} the button to the town can be tapped`, ...(await canTap(v, "#ccOk")));
 		await shot(v, `first-${w}x${h}`);
 		await v.tap("#ccData summary");

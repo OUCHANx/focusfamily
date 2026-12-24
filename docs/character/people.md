@@ -26,7 +26,7 @@ New in December 2026. Everybody is made of parts that can be combined freely; ev
 `Crowd`: `begin()`, `add(look, matrix, pose, {mood, near, seen, hold})` for each person, `end()`. Nobody is kept from one picture to the next.
 
 - **Near** (a metre has more than about 82 pixels): every kind of part is one draw call for all who wear it.
-- **Far**: a whole dressed person is one shape of about 1,500 triangles (`far_<part>` side by side), one draw call for every outfit; the joints of each person travel in a small picture (`uBones`). Shadows always come from these shapes.
+- **Far**: a whole dressed person is one shape of about 1,700 triangles (2,100 at most) (`far_<part>` side by side), one draw call for every outfit; the joints of each person travel in a small picture (`uBones`). Shadows always come from these shapes.
 - 100 people with all details: about 60 draw calls and 1.3 million triangles; as they are drawn in the library, far ones simpler: 458,000 (`node tools/perf.mjs full`).
 
 ## Spaces (metres, y up, the face looks to -z, +x is the RIGHT hand of the person)
@@ -74,6 +74,7 @@ Angles in radians, places in metres in the space of the person. Sideways values 
 - Standing: `stand` arms [.04, 0, .18, .24, .1], legs [0, -.12, .01, 0] · `easy pockets onepocket hip straps hold peace`
 - Sitting: `seat` (hands on the knees: [±.09, .60, -.16]), `write` (body .075 forward, torso -.18, head -.17; pen hand [.098, .806, -.505], other hand flat [-.128, .797, -.52]), `listen` (hands [±.09, .797, -.44]). `SITTING` legs [1.5, -.05, .06, -1.5, 1.08]. The table's near edge lies at z -.37, its middle at -.62, the book at [-.01, .77, -.565].
 - `walk(ph, speed)`: ph runs 2π for two steps = .72 m, so `ph = way * 2π / .72`; thigh ±.52, knee to -.95, arm ±.55 and .27 away from the body (else a hand goes through wide hems), up and down .012 · `wave(t, "L" | "R")`: seconds; arm [0, .3, 1.9 ± .16, .5 ∓ .22, -1.57]
+- Somebody who stands and waits: `restOf(id, wears(look, parts))` gives the name of their pose (weight on one leg, hands in the pockets or behind the back, a hand on the hip or the strap; a book stays in the arm). The same id always stands the same way; `makeAvatar(..., {id})` uses it.
 - `{base: "write", head: [0, .5, 0]}` changes one thing of a pose. From one pose to the other: `blend(a, b, 0…1)` in js/chibi.js (hands change half-way).
 - On a chair a skirt or a long coat gets its second form from `onSeat`, hair that reaches the back of the chair from `hangs` (js/people/body.js, made once per part, when first needed).
 - A hood and a helmet hold tails and their ties inside (`HIDDEN` in js/people/look.js); under every other hat they slide down (`ff_tail`).

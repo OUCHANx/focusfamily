@@ -84,8 +84,8 @@ export function walk(ph, speed = 1) {
 		head: [0.03 * speed, -s * 0.04, c * 0.025],
 		legR: [s * 0.52 + 0.04, -0.05, 0, -0.1 - up(c) * 0.85, 1],
 		legL: [-s * 0.52 + 0.04, -0.05, 0, -0.1 - up(-c) * 0.85, 1],
-		armR: [s * 0.55, 0, 0.16, 0.35 + up(-s) * 0.35, 0.1],
-		armL: [-s * 0.55, 0, 0.16, 0.35 + up(s) * 0.35, 0.1]
+		armR: [s * 0.55, 0, 0.27, 0.35 + up(-s) * 0.35, 0.1],
+		armL: [-s * 0.55, 0, 0.27, 0.35 + up(s) * 0.35, 0.1]
 	};
 }
 /* one hand waves hello; t in seconds, side "L" or "R" */

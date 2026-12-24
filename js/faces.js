@@ -17,7 +17,7 @@ export function faceSVG({hair = 0, skin = "#f9d3b4", hairC = "#3d2a28", cloth = 
 
 /* where the stage stands: the height that is in the middle, how many metres are to be seen, how far the figure is turned, and what is in the middle from left to right */
 const VIEW = {
-	bust: [1.13, 1.0, 0.28],
+	bust: [1.14, 0.9, 0.22],
 	head: [1.15, 1.06, 0.32],
 	face: [1.1, 0.72, 0],
 	body: [0.68, 0.72, 0.32],

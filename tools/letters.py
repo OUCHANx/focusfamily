@@ -104,7 +104,7 @@ PLACES = {
     "roof": ("屋上テラス", "yusei-magic", "400R", 0), "night": ("深夜の自習室24時間 ", "shippori-mincho", "700B", 6), "my": ("マイホーム", "tsukimi-rounded", "700B", 0),
 }
 KANA = "".join(chr(c) for r in ((0x3041, 0x3097), (0x30A1, 0x30FD)) for c in range(*r))
-MARKS = "0123456789 、。，．・：；？！「」『』（）〜ー…―%％/:.,!?+-×★☆♪々"
+MARKS = "0123456789 、。，．・：；？！「」『』（）〜ー…―%％/:.,!?+-×★☆♪々Focusfamily"
 
 
 def words(*files):

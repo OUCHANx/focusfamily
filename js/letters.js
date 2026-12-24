@@ -20,7 +20,7 @@ export const LOOKS = [
 	["dot", "ゲーム", "ドットの文字", "dot", "dot"]
 ];
 export const FIGS = [
-	["まるい数字", ["maru", "まるもじ"], ["sarasara", "さらさら"], ["odango", "おだんご"], ["manmaru", "まんまる"], ["koguma", "こぐま"], ["puku", "ぷくぷく"], ["tsuki", "まる月"], ["neon", "ネオン管"], ["sakura", "さくらんぼ"], ["bagel", "ベーグル"]],
+	["まるい数字", ["maru", "文字とおなじ"], ["sarasara", "さらさら"], ["odango", "おだんご"], ["manmaru", "まんまる"], ["koguma", "こぐま"], ["puku", "ぷくぷく"], ["tsuki", "まる月"], ["neon", "ネオン管"], ["sakura", "さくらんぼ"], ["bagel", "ベーグル"]],
 	["手で書いた数字", ["oekaki", "おえかき"], ["marupen", "まるペン"], ["enpitsu", "えんぴつ"], ["fude", "ふでばこ"], ["memo", "メモ"]],
 	["おとなっぽい数字", ["furuhon", "古書店"], ["bungaku", "文学館"], ["gin", "銀の時計"], ["bara", "白ばら"], ["eiga", "映画館"], ["kissa", "レトロ喫茶"]],
 	["かっこいい数字", ["eki", "駅のホーム"], ["michi", "道しるべ"], ["uchu", "宇宙船"], ["seimitsu", "せいみつ"], ["digi", "デジタル"], ["dot", "ドット"], ["keiji", "電光けいじ板"], ["geki", "ゲーム機"]]
@@ -87,7 +87,7 @@ const own = (k, w) => (k ? `font-family:'FF ${k} ${w} try','FF Maru',sans-serif`
 	lookTile = ([key, name, say, t, s], on) =>
 		`<button type="button" class="lt-t" data-let="${key}" aria-pressed="${key === on}"><b style="${own(s, "s")}">${name}</b><span style="${own(t, "t")}" aria-hidden="true">${SAMPLE}</span><small>${say}</small>${key === on ? tick : ""}</button>`,
 	figTile = ([key, name], on, dot) =>
-		`<button type="button" class="lt-f" data-fig="${key}" aria-pressed="${key === on}"><b style="font-family:${dot ? `'FF Colon ${dot}',` : ""}${key === "maru" ? "" : `'FF Clock ${key}',`}'FF Maru',sans-serif" aria-hidden="true">24:58</b><small>${name}</small>${key === on ? tick : ""}</button>`,
+		`<button type="button" class="lt-f" data-fig="${key}" aria-pressed="${key === on}"><b style="font-family:${dot ? `'FF Colon ${dot}',` : ""}${key === "maru" ? "" : `'FF Clock ${key}',`}var(--font)" aria-hidden="true">24:58</b><small>${name}</small>${key === on ? tick : ""}</button>`,
 	pick = (items, on, name, k) => `<div class="lt-pick" role="group" aria-label="${name}"><h3>${name}</h3><div>${items.map(([key, word]) => `<button type="button" class="u-chip" data-${k}="${key}" aria-pressed="${key === on}">${k === "figc" ? `<i class="lt-ink"${key ? ` data-ink="${key}"` : ""}></i>` : ""}${word}</button>`).join("")}</div></div>`;
 
 function draw() {
@@ -186,4 +186,6 @@ export function open(x, first = "let") {
 	draw();
 	if (!box.open) box.showModal();
 	up();
+	/* the look that is on stands in sight */
+	if (tab === "let") box.querySelector(".lt-g [aria-pressed=true]")?.scrollIntoView({block: "nearest"});
 }

@@ -87,7 +87,8 @@ for (const size of sizes) {
 					.filter(e => e !== c && e.getClientRects().length)
 					.filter(e => { const r = q(e); return r.left < a.right && r.right > a.left && r.top < a.bottom && r.bottom > a.top; })
 					.map(e => e.id);
-			if (a.width < 60 || a.left < 0 || a.right > innerWidth) on.push("not whole");
+			/* on a narrow phone the crossed cloud alone, with its name for a reader */
+			if (a.width < 44 || !/オフライン/.test(c.textContent + c.getAttribute("aria-label")) || a.left < 0 || a.right > innerWidth) on.push("not whole");
 			c.hidden = true;
 			w.innerHTML = was;
 			dispatchEvent(new Event("resize"));
@@ -104,11 +105,12 @@ for (const size of sizes) {
 		const t0 = await look("town", "m-town");
 		T("a: 町 記録 はじめる 友だち その他", t0.bs.map(x => x.t).join() === "町,記録,はじめる,友だち,その他", t0.bs.map(x => x.t));
 		await offline("town");
-		T("d: the days until the exam stand on the chip of the town", /あと\d+日/.test(await v.text("#placeChip")), await v.text("#placeChip"));
+		/* the narrowest phones: in the sheet of places, one tap away */
+		T("d: the days until the exam stand on the chip of the town", w < 375 || /あと\d+日/.test(await v.text("#placeChip")), await v.text("#placeChip"));
 		/* d: the list of places */
 		await v.tap("#m-town");
 		await wait(500);
-		T("d: 町 in the town opens the places, the town on top", /いまの町/.test(await v.text("#places")) && /入れる場所/.test(await v.text("#places")), (await v.text("#places")).slice(0, 80));
+		T("d: 町 in the town opens the places, the town on top", /いまの町/.test(await v.text("#places")) && /入れる場所/.test(await v.text("#places")) && /あと\d+日/.test(await v.text("#places")), (await v.text("#places")).slice(0, 80));
 		await look("places", "m-town");
 		await v.tap("#m-town");
 		await wait(300);

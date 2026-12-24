@@ -10420,7 +10420,7 @@ body.inroom .stage:has(#b-chat:not([hidden])) .hud.tl{
 	white-space:normal
 }
 .stage .sessbar:has(#b-cont:not([hidden])){
-	width:calc(100% - 2*var(--space-3))
+	width:min(366px,calc(100% - 2*var(--space-3)))
 }
 .stage .sessbar #b-cont[hidden]{
 	display:none

@@ -16,7 +16,7 @@ export const EYES = {
 	shapes: [
 		{rx: 0.069, ry: 0.083, lid: 0, droop: 0, down: 0, side: 1, wing: 0.7, w: 1, bow: 1.08, brow: [0.031, 0.002, 0.0066]},
 		{rx: 0.073, ry: 0.069, lid: 0, droop: 0.64, down: 0.1, side: 0, wing: 0.3, w: 0.75, bow: 0.8, brow: [0.028, 0.017, 0.0062]},
-		{rx: 0.069, ry: 0.058, lid: 1, droop: -0.1, down: 0.05, side: 0, wing: 0, w: 1, bow: 0.66, brow: [0.012, 0.004, 0.0088]},
+		{rx: 0.069, ry: 0.058, lid: 1, droop: -0.1, down: 0.05, side: 0, wing: 0, w: 1, bow: 0.66, brow: [0.012, 0.003, 0.0094]},
 		{rx: 0.067, ry: 0.078, lid: 0, droop: -0.26, down: 0, side: 3, wing: 1.25, w: 1.35, bow: 0.95, brow: [0.034, -0.002, 0.0056]},
 		{rx: 0.073, ry: 0.071, lid: 0, droop: -0.34, down: 0, side: 1, wing: 1.6, w: 1.05, bow: 0.78, brow: [0.032, 0.006, 0.006]},
 		{rx: 0.073, ry: 0.073, lid: 0, droop: 0.2, down: 0.42, side: 0, wing: 0.15, w: 1.15, bow: 0.7, brow: [0.036, 0.006, 0.0062]}
@@ -267,11 +267,11 @@ export function drawFace(g, {shape = 0, mood = "open", brow = 0, mouth = 0, eyes
 		g.restore();
 	}
 	/* brows: a stroke that begins thick and runs out thin; they say most of the mood */
-	const up = {happy: 0.012, calm: 0.007, focus: 0.004, blink: 0.002, surprised: 0.02, sleepy: 0.006}[mood] || 0,
+	const up = {happy: 0.013, calm: 0.008, focus: -0.006, blink: 0.002, surprised: 0.022, sleepy: 0.004}[mood] || 0,
 		/* who writes looks calm: the inner ends of the brows never go down */
-		tilt = Math.max(mood === "focus" ? 0.012 : -1, ({focus: 0.003, happy: 0.004, calm: 0.004, surprised: 0.003, sleepy: 0.012}[mood] || 0) + S.brow[1]),
+		tilt = Math.max(mood === "focus" ? 0.012 : -1, ({focus: 0.003, happy: 0.004, calm: 0.004, surprised: 0.003, sleepy: 0.021}[mood] || 0) + S.brow[1]),
 		by = S.brow[0] + (ey + 0.082) + up,
-		t = S.brow[2] * [1, 1.45, 0.66][brow],
+		t = S.brow[2] * [1.28, 1.8, 0.9][brow],
 		end = cool ? 0.198 : 0.188;
 	for (const s of [-1, 1]) {
 		const P = (x, y) => [s * (x + ex - 0.131), by + y];
@@ -288,7 +288,7 @@ export function drawFace(g, {shape = 0, mood = "open", brow = 0, mouth = 0, eyes
 			line(() => {
 				g.moveTo(p[0], my + p[1]);
 				for (let i = 2; i < p.length; i += 4) g.quadraticCurveTo(p[i], my + p[i + 1], p[i + 2], my + p[i + 3]);
-			}, 0.0076);
+			}, 0.0096);
 	const laugh = (w, h, teeth = 1) => {
 		const p = () => {
 			g.moveTo(-w, my + 0.01);
@@ -313,22 +313,22 @@ export function drawFace(g, {shape = 0, mood = "open", brow = 0, mouth = 0, eyes
 		g.restore();
 		lip(-w - 0.003, 0.012, 0, 0, w + 0.003, 0.012);
 	};
-	if (mood === "happy") laugh(0.04, 0.047);
+	if (mood === "happy") laugh(0.047, 0.054);
 	else if (mood === "surprised") {
-		fill(() => g.ellipse(0, my - 0.008, 0.0165, 0.0215, 0, 0, 7), INK);
-		fill(() => g.ellipse(0, my - 0.019, 0.0105, 0.0085, 0, 0, 7), "rgba(0,255,0,.85)");
-	} else if (mood === "sleepy") lip(-0.019, 0, 0, -0.011, 0.019, 0.001); /* small and content: tired, not sad */
-	else if (mood === "focus") lip(-0.025, 0.003, 0, -0.0155, 0.025, 0.0045);
+		fill(() => g.ellipse(0, my - 0.008, 0.02, 0.026, 0, 0, 7), INK);
+		fill(() => g.ellipse(0, my - 0.021, 0.0125, 0.01, 0, 0, 7), "rgba(0,255,0,.85)");
+	} else if (mood === "sleepy") lip(-0.03, -0.006, -0.015, 0.01, 0, -0.003, 0.015, -0.015, 0.03, 0.002); /* a small wave: tired, not sad */
+	else if (mood === "focus") lip(-0.024, -0.001, 0, -0.01, 0.025, 0.001); /* short and nearly level: busy, content */
 	else if (mouth === 1)
 		line(() => {
-			g.moveTo(-0.029, my + 0.003);
-			g.bezierCurveTo(-0.025, my - 0.014, -0.004, my - 0.014, 0, my + 0.001);
-			g.bezierCurveTo(0.004, my - 0.014, 0.025, my - 0.014, 0.029, my + 0.003);
-		}, 0.0072);
-	else if (mouth === 2 && mood === "open") laugh(0.031, 0.036);
+			g.moveTo(-0.036, my + 0.004);
+			g.bezierCurveTo(-0.031, my - 0.017, -0.005, my - 0.017, 0, my + 0.001);
+			g.bezierCurveTo(0.005, my - 0.017, 0.031, my - 0.017, 0.036, my + 0.004);
+		}, 0.0092);
+	else if (mouth === 2 && mood === "open") laugh(0.038, 0.043);
 	else
 		lip(
-			...(mood === "calm" ? [-0.037, 0.008, 0, -0.029, 0.037, 0.008] : cool ? [-0.028, 0.003, -0.002, -0.018, 0.03, 0.007] : [-0.034, 0.007, 0, -0.026, 0.034, 0.007])
+			...(mood === "calm" ? [-0.045, 0.01, 0, -0.035, 0.045, 0.01] : cool ? [-0.035, 0.003, -0.002, -0.021, 0.038, 0.008] : [-0.042, 0.009, 0, -0.032, 0.042, 0.009])
 		);
 }
 const eyesOf = e => e || EYES;

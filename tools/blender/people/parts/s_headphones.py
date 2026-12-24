@@ -31,4 +31,4 @@ def worn():
 
 
 if __name__ == "__main__":
-    save_hat("hat_headphones", worn(), EDGE, size=1.11)
+    save_hat("hat_headphones", worn(), EDGE, size=1.11, far=None)

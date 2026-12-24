@@ -12,36 +12,18 @@ def strands_():
     L.append(cap(lambda p: 50 + 76 * smooth(35, 105, turned(p)), E1, -0.028, rings=8, top=-0.012))
     # the ends: from here down every lock swings once, together with its neighbours
     W = dict(y0=-0.640, per=0.250, top=-0.300, full=-0.480)
-    # ground layer
-    for k, phi in enumerate(np.linspace(108, 252, 7)):
-        q = side(phi)
-        P = [e(phi, 60, -0.022), e(phi, 84, -0.018), cyl(phi, 0.286, -0.130), cyl(phi, 0.246, -0.260), cyl(phi, 0.230, -0.400), cyl(phi + q * 3, 0.232, -0.520), cyl(phi + q * 6, 0.246, -0.606 + 0.03 * (k % 2))]
-        add(P, blade(0.088, 0.9, 0.46, 1.9, 0.9), PUFF(0.022), n=9, under_from=0.45)
-        under(L[-1])
-    # the long locks; in the middle of the back they part a little and go to both shoulders
-    LONG = [
-        (96, 0.086, -0.548, 0.306, 6),
-        (118, 0.098, -0.640, 0.300, 8),
-        (142, 0.084, -0.596, 0.290, 7),
-        (166, 0.100, -0.690, 0.276, 6),
-        (190, 0.088, -0.626, 0.272, -5),
-        (214, 0.100, -0.676, 0.280, -7),
-        (238, 0.084, -0.590, 0.292, -8),
-        (261, 0.096, -0.630, 0.300, -7),
-    ]
-    for k, (phi, w, lo, far, tip) in enumerate(LONG):
-        q, sw = side(phi), 2.5 * math.sin(k * 2.2 + 0.4)
-        P = [whirl, e(178 + (phi - 178) * 0.72, 30, 0.006), e(phi + sw, 57, 0.008), e(phi + sw, 82, 0.010), cyl(phi, 0.322, -0.110), cyl(phi - sw, 0.288, -0.240), cyl(phi, 0.268, -0.380), cyl(phi + tip * 0.4, 0.264, (lo - 0.380) / 2), cyl(phi + tip, far, lo)]
-        P = hook(crest(P, 0.026, 0.026 * q, turn=0.3 * math.sin(k * 1.7), **W), 0.070, 60, lean=62 * q, k=5)
-        add(P, blade(w, 0.14, 0.44, 2.0, 0.95), PUFF(0.042), n=20, roll=q * 3, keep=(0.35, 0.9))
-        if k % 2 == 0:
-            f = phi + q * 11
-            P = [cyl(f, 0.308, -0.130), cyl(f, 0.286, -0.270), cyl(f, 0.276, -0.420), cyl(f + tip, far + 0.010, lo + 0.040)]
-            add(hook(crest(P, 0.024, 0.026 * q, turn=0.8, **W), 0.050, 70, lean=62 * q, k=5), blade(0.032, 0.3, 0.5, 1.8, 0.95), PUFF(0.020), n=13, under_from=0.35, roll=q * 6)
-    # upper layer: breaks the long fall with three long points
-    for phi, turn, lo, w in ((120, 5, -0.270, 0.070), (172, -5, -0.360, 0.078), (226, -6, -0.300, 0.072)):
-        P = [whirl, e(178 + (phi - 178) * 0.72, 30, 0.012), e(phi, 58, 0.018), e(phi, 82, 0.022), cyl(phi + turn * 0.3, 0.334, -0.100), cyl(phi + turn, 0.306, lo * 0.62 - 0.03), cyl(phi + turn * 1.8, 0.306, lo)]
-        add(hook(P, 0.080, 35, lean=60 * side(phi), k=4), blade(w, 0.14, 0.42, 1.8, 0.92), PUFF(0.034), n=14, roll=side(phi) * 3)
+    # the long hair: a dark ground, seven broad locks to the middle of the back, over them three longer steps
+    L += ground(E1, (178, 11), 84, 276, [(0.300, -0.02), (0.286, -0.13), (0.246, -0.26), (0.230, -0.40), (0.236, -0.52)], -0.500)
+    L += sculpt(
+        E1, (178, 11), [80, 108, 136, 164, 193, 222, 250, 280], [-0.34, -0.500, -0.545, -0.560, -0.555, -0.535, -0.500, -0.34],
+        [(-0.560, 0.318, 6), (-0.655, 0.306, 7), (-0.622, 0.288, 6), (-0.700, 0.284, 7), (-0.632, 0.290, 6), (-0.662, 0.306, -7), (-0.560, 0.318, -6)],
+        [(0.334, -0.02), (0.326, -0.11), (0.292, -0.24), (0.274, -0.38), (0.270, -0.52), (0.276, -0.68)], h=0.038, rows=19, wave=(0.008, 0.012, 0.34, -0.40, -0.16), p=1.3, cols=FEW, seed=22,
+    )
+    L += sculpt(
+        E1, (178, 11), [88, 128, 172, 216, 268], [-0.05, -0.180, -0.215, -0.190, -0.05],
+        [(-0.265, 0.330, 7), (-0.360, 0.312, 8), (-0.300, 0.316, 7), (-0.255, 0.332, -6)],
+        [(0.350, -0.02), (0.344, -0.11), (0.312, -0.24), (0.298, -0.36)], h=0.034, rows=13, off=(0.006, 0.018, 0.024), p=1.3, cols=FEW, seed=23,
+    )
     # over the crown, where the front hands over to the back
     for q in (-1, 1):
         add([e(q * 4, 11, 0.004), e(q * 58, 15, 0.016), e(q * 98, 33, 0.020), e(q * 108, 55, 0.018), e(q * 111, 76, 0.012), cyl(q * 113, 0.324, -0.060)], blade(0.090, 0.45, 0.42, 2.0, 0.92), PUFF(0.030), n=12, roll=q * 4)

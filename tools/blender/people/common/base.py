@@ -7,6 +7,7 @@ import json, os, pickle, struct, sys, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit import *
+from clay import _tri  # noqa
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "out")
@@ -147,7 +148,9 @@ def save_hat(name, pieces, edge, size=1.0, **more):
     """edge: hat_edge(...) the hat was made with; size > 1: a hat with room inside (helmet), hair is pressed less."""
     n, d = edge
     h = [n[0] / n[1], n[2] / n[1], d - float(n @ np.array(HATC)), size]
-    save(name, cloth(pieces), "head", ff_hat=[round(float(v), 4) for v in h], **more)
+    m = cloth(pieces)
+    more.setdefault("far", None if more.get("ff_clear") else shell(m, r=0.013, cell=0.014, tris=186, plug=cut(grow(HATFORM, -0.004), hat_cut(edge, -0.012))))
+    save(name, m, "head", ff_hat=[round(float(v), 4) for v in h], **more)
 
 
 # ---------- the body: never seen, every piece of cloth is measured from it ----------
@@ -255,14 +258,17 @@ def head_there():
     return put(part("head"), d=HEAD, s=KH / K)
 
 
-def save(name, mesh, space, **extras):
-    """Write out/<name>.glb in metres of the app and say what the part costs."""
+def save(name, mesh, space, far=None, **extras):
+    """Write out/<name>.glb in metres of the app and say what the part costs. far: a shape of its own for people far away (else pack-people.mjs makes one with fewer triangles)."""
     os.makedirs(OUT, exist_ok=True)
     k, y = SPACES[space]
     m = {**mesh, "p": (mesh["p"].astype(float) * k + [0, y, 0]).astype(F)}
     if name == "head":
         extras = {**MEASURES, **extras}
-    n = write_glb(os.path.join(OUT, name + ".glb"), {name: m}, {name: {"ff_space": space, **extras}})
+    parts = {name: m}
+    if far:
+        parts["far_" + name] = {**far, "p": (far["p"].astype(float) * k + [0, y, 0]).astype(F)}
+    n = write_glb(os.path.join(OUT, name + ".glb"), parts, {name: {"ff_space": space, **extras}})
     print(f"{name}: {n[name]} triangles", flush=True)
 
 
@@ -328,11 +334,163 @@ def fringe(hair, light=(-0.10, 0.50, -0.86)):
     return out
 
 
-def save_hair(name, strands, tail=None):
-    """tail: how far the tie of the tails goes (x is 0, both sides alike) so that it lies below the edge of a hat; only for hair with loose() strands."""
+def lumps(P, T):
+    """Number of the piece (what hangs together) for every triangle."""
+    n = np.arange(len(P))
+    while True:
+        a = n.copy()
+        for i, j in ((0, 1), (1, 2), (2, 0)):
+            k = np.minimum(n[T[:, i]], n[T[:, j]])
+            np.minimum.at(n, T[:, i], k)
+            np.minimum.at(n, T[:, j], k)
+        if (a == n).all():
+            return n[T[:, 0]]
+
+
+def calm(P, T, times=4):
+    """Smooths a mesh a little without making it smaller (one step in, one step out)."""
+    E = np.unique(np.sort(np.vstack([T[:, [0, 1]], T[:, [1, 2]], T[:, [2, 0]]]), 1), axis=0)
+    n = np.zeros(len(P))
+    np.add.at(n, E.ravel(), 1)
+    P = P.astype(float)
+    for i in range(times):
+        s = np.zeros_like(P)
+        np.add.at(s, E[:, 0], P[E[:, 1]])
+        np.add.at(s, E[:, 1], P[E[:, 0]])
+        P = P + (s / np.maximum(n, 1)[:, None] - P) * (0.5 if i % 2 == 0 else -0.45)
+    return P
+
+
+def shell(m, r=0.013, cell=0.0145, tris=640, plug=None):
+    """Hair for people far away: one closed smooth form with the outline of all the locks together. Everything that is nearer to a lock than r belongs to it, hollows inside are filled, then the surface goes back by r.
+    Tails keep their number (.5 and more), so they still move with their tie under a hat. plug: for hats, the form that fills their inside; colour numbers stay exact."""
+    big = lambda P: nrm((np.asarray(P, float) - [0, 0, 0.02]) * [1, 0.6, 1])
+    out = []
+    tail = m["c"][:, 3] > (0.5 if plug is None else 9)
+    if plug is None:  # single hairs are not seen from far
+        a = m["p"][m["t"]]
+        area = np.linalg.norm(np.cross(a[:, 1] - a[:, 0], a[:, 2] - a[:, 0]), axis=1) / 2
+        no = lumps(m["p"], m["t"].astype(np.int64))
+        m = {**m, "t": m["t"][np.bincount(no, area)[no] > 0.006]}
+    groups = [("main", ~tail)]
+    if tail.any():
+        x = m["p"][:, 0]
+        two = (x[tail] < -0.1).any() and (x[tail] > 0.1).any() and not (np.abs(x[tail]) < 0.04).any()
+        groups += [("tail", tail & (x > 0)), ("tail", tail & (x <= 0))] if two else [("tail", tail)]
+    share = {"main": tris if len(groups) == 1 else tris - 240, "tail": 240 if len(groups) == 2 else 150}
+    for kind, on in groups:
+        T = m["t"][on[m["t"]].all(1)]
+        hull = {"p": m["p"], "t": T}
+        B = tree(hull)
+        P0 = m["p"][np.unique(T)]
+        lo, hi = P0.min(0) - r - 2.2 * cell, P0.max(0) + r + 2.2 * cell
+        n = np.ceil((hi - lo) / cell).astype(int) + 1
+        g = np.stack(np.meshgrid(*[np.arange(k) * cell + a for k, a in zip(n, lo)], indexing="ij"), -1).reshape(-1, 3)
+        d = np.array([(B.find_nearest(q, 0.09)[3] or 0.09) for q in g.tolist()]) - r
+        if plug is not None:
+            d = np.minimum(d, plug.f(g.astype(F)))
+        elif kind == "main":
+            d = np.minimum(d, SK.f(g.astype(F)) + 0.004)
+        V = d.reshape(n)
+        # what a ball of 3 cm cannot reach from outside is inside (in front of the face a point is enough: nothing may grow over the eyes)
+        def spread(o, air, times=999):
+            for _ in range(times):
+                q = o.copy()
+                q[1:] |= o[:-1]; q[:-1] |= o[1:]; q[:, 1:] |= o[:, :-1]; q[:, :-1] |= o[:, 1:]; q[:, :, 1:] |= o[:, :, :-1]; q[:, :, :-1] |= o[:, :, 1:]
+                q &= air
+                if (q == o).all():
+                    break
+                o = q
+            return o
+
+        air = V > 0
+        if plug is not None:
+            g = g + 9  # a hat has no face
+        face = ((g[:, 2] < -0.02) & (g[:, 1] < 0.14)).reshape(n)
+        wide = (V > (0.030 if kind == "main" else 0.016)) | (air & face)
+        o = np.zeros(n, bool)
+        o[0], o[-1], o[:, 0], o[:, -1], o[:, :, 0], o[:, :, -1] = True, True, True, True, True, True
+        o = spread(spread(o & wide, wide), air, 2)
+        V = np.where(air & ~o, -0.5 * cell, V)
+        if plug is not None:  # no steps where a hollow was filled
+            for ax in (0, 1, 2) * 2:
+                V = (np.roll(V, 1, ax) + 2 * V + np.roll(V, -1, ax)) / 4
+
+        def f(P, V=V, lo=lo, n=n):
+            x = np.clip((np.asarray(P) - lo) / cell, 0, np.array(n) - 1.001)
+            i = x.astype(int)
+            w = x - i
+            s = 0
+            for a in (0, 1):
+                for b in (0, 1):
+                    for c in (0, 1):
+                        s = s + V[i[:, 0] + a, i[:, 1] + b, i[:, 2] + c] * np.abs(1 - a - w[:, 0]) * np.abs(1 - b - w[:, 1]) * np.abs(1 - c - w[:, 2])
+            return s.astype(F)
+
+        S = Shape(f, lo + 2.6 * cell, hi - 2.6 * cell)
+        P, Q = raw_mesh(S, cell)
+        T = _tri(P, Q)
+        if kind == "main" and plug is None:  # the bare head belongs to the head
+            c = P[T].mean(1)
+            near = np.array([B.find_nearest(q, 0.2)[3] or 0.2 for q in c.tolist()])
+            T = T[~((SK.f(c.astype(F)) < 0.003) & (near > r * 0.6))]
+            T = T[SK.f(P[T].mean(1).astype(F)) > -0.012]
+        a = P[T]
+        area = np.linalg.norm(np.cross(a[:, 1] - a[:, 0], a[:, 2] - a[:, 0]), axis=1)
+        no = lumps(P, T)
+        T = T[np.bincount(no, area)[no] > area.sum() * (0.004 if plug is None else 0.04)]  # hollows that nobody sees
+        use = np.unique(T)
+        k = np.full(len(P), -1)
+        k[use] = np.arange(len(use))
+        def back(P):  # on the surface again after smoothing; over the skull never so low that a wide triangle cuts through the forehead
+            for _ in range(2):
+                g_ = normals(S, P.astype(F), 0.010).astype(float)
+                P = P - g_ * np.clip(S.f(P.astype(F)), -0.006, 0.006)[:, None]
+            if plug is None and kind == "main":
+                e = SK.f(P.astype(F))
+                P = P + normals(SK, P.astype(F), 0.004).astype(float) * np.where((P[:, 1] > 0.02) & (e > -0.02), np.clip(0.022 - e, 0, 0.03), 0)[:, None]
+            return P.astype(F)
+
+        P, T = fewer(calm(P[use], k[T]).astype(F), k[T], share[kind])
+        for _ in range(4):  # flat places stop it too early: once more, with the points moved a little
+            if len(T) > share[kind] * (1.04 if plug else 1.2):
+                P, T = fewer(back(calm(P, T, 2)), T, share[kind])
+        P = back(P)
+        N = normals(S, P, 0.012).astype(float)
+        P = P - N * r * 0.8
+        fn = facing(P, T)
+        flip = (np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]]) * N[T].sum(1)).sum(1) < 0
+        T[flip] = T[flip][:, ::-1]
+        if plug is not None:
+            # a hat: one colour for each triangle (never mixed between two), small decorations are left out
+            a = m["p"][T0 := hull["t"].astype(np.int64)]
+            area = np.linalg.norm(np.cross(a[:, 1] - a[:, 0], a[:, 2] - a[:, 0]), axis=1)
+            no = lumps(m["p"], T0)
+            T0 = T0[np.bincount(no, area)[no] > area.sum() * 0.025]
+            Bc = tree({"p": m["p"], "t": T0})
+            z = np.array([m["c"][T0[Bc.find_nearest(q)[2]][0], 1] for q in (P[T].mean(1) + N[T].mean(1) * r * 1.4).tolist()])
+            key, at = np.unique(np.column_stack([T.ravel(), np.round(np.repeat(z, 3) * 1000).astype(int)]), axis=0, return_inverse=True)
+            P, N, T = P[key[:, 0]], N[key[:, 0]], at.reshape(-1, 3)
+            out.append({"p": P, "n": N, "t": T, "c": np.column_stack([np.full(len(P), 0.97), key[:, 1] / 1000, np.zeros((len(P), 2))]), "in": np.zeros(len(P))})
+            continue
+        c = []
+        for q in (P + N * 0.004).tolist():
+            i = B.find_nearest(q)[2]
+            w = m["c"][hull["t"][i]]
+            c.append([w[:, 0].mean(), 0.5, w[:, 2].mean(), 0.75 if kind == "tail" else 0.25])
+        c = np.array(c)
+        c[:, 0] = np.maximum(relax({"p": P, "t": T}, c[:, 0], 2), 0.45)
+        o = big(P) if kind == "main" else N
+        out.append({"p": P, "n": nrm(N * 0.45 + o * 0.55), "t": T, "c": c, "in": np.zeros(len(P))})
+    q = join(out)
+    return done(q)
+
+
+def save_hair(name, strands, tail=None, far=640):
+    """tail: how far the tie of the tails goes (x is 0, both sides alike) so that it lies below the edge of a hat; only for hair with loose() strands. far: triangles of the simple form."""
     m = hair(strands)
     # where a clip sits on this hair: a place on its side and the direction it looks to
     c, d = np.array([0, 0.02, 0.02]), nrm(np.array([math.sin(math.radians(-50)) * 0.94, 0.34, -math.cos(math.radians(-50)) * 0.94]))
     p = tree(m).ray_cast((c + d * 0.9).tolist(), (-d).tolist(), 0.9)[0]
     more = {"ff_tail": [float(v) for v in tail]} if tail else {}
-    save(name, m, "head", ff_fringe=fringe(m), ff_clip=[round(float(v), 4) for v in (*(np.array(p) + d * 0.004) * KH, *d)], **more)
+    save(name, m, "head", far=shell(m, tris=far), ff_fringe=fringe(m), ff_clip=[round(float(v), 4) for v in (*(np.array(p) + d * 0.004) * KH, *d)], **more)

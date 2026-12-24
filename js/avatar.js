@@ -23,6 +23,16 @@ export const SLOT_NAMES = {
 /* the colours by number, as they are saved; a number keeps its meaning (2 = black) for ever, only the tone follows the light of the app */
 export const SKINS = ["#f9d3b4", "#eebb94", "#dda074", "#b97a58", "#ffe0cb", "#ffe6d6", "#cb8a62", "#a8694a", "#7d4a37", "#603c2e"];
 export const HAIR_COLS = ["#3d2a28", "#5b3324", "#2b2a3c", "#7a4630", "#9c5434", "#e6bb68", "#b5523a", "#2e3560", "#e4dfe8", "#f3a0bb", "#5f8fdc", "#79b06a"];
+/* without a choice of its own the eye takes a colour that goes with the hair: warm brown under brown, blue under dark blue and silver, plum under rose. hex -> hex */
+export function eyeFor(hair) {
+	const [r, g, b] = [1, 3, 5].map(i => parseInt(String(hair).slice(i, i + 2), 16) / 255),
+		hi = Math.max(r, g, b),
+		lo = Math.min(r, g, b),
+		d = hi - lo,
+		s = d ? d / (1 - Math.abs(hi + lo - 1) || 1) : 0,
+		h = d ? ((hi === r ? (g - b) / d + 6 : hi === g ? (b - r) / d + 2 : (r - g) / d + 4) % 6) / 6 : 0;
+	return s < 0.2 || (h > 0.5 && h < 0.72) ? "#4a72c4" : h > 0.8 || h < 0.01 ? "#b2527e" : "#a8622f";
+}
 /* first number = saved value: 0 to 3 are older than the names */
 /* the order in which they are shown; the numbers are saved with the avatar. Names: eyesN in index.html */
 export const EYES = [0, 1, 4, 2, 3, 5];
@@ -471,12 +481,12 @@ const W = (hairN, hc, skin, eyes, top, bottom, shoes, more = {}) => ({hair: {id:
 const X = (id, color = null) => ({id, color});
 export const CROWD = [
 	W(1, 4, 4, 0, X("top_blazer"), X("bottom_skirt"), X("shoes_basic"), {faceAccessory: X("faceAccessory_starpin")}),
-	W(0, 2, 0, 2, X("top_varsity"), X("bottom_pants", NAVY), X("shoes_sneakers", "#f4584e"), {neck: X("neck_headphones"), bd: 2}),
+	W(0, 2, 0, 2, X("top_varsity"), X("bottom_pants", NAVY), X("shoes_sneakers", "#f4584e"), {neck: X("neck_headphones"), bd: 2, brow: 1}),
 	W(3, 8, 7, 3, X("top_vest"), X("bottom_slacks"), X("shoes_sneakers", SUN), {mouth: 2}),
 	W(10, 9, 5, 1, X("top_hoodie"), X("bottom_skirt", "#f7ece2"), X("shoes_sneakers", PINK), {back: X("back_rucksack", PINK), faceAccessory: X("faceAccessory_bows"), ht: 0}),
 	W(2, 2, 4, 4, X("top_cardigan", "#8cb98c"), X("bottom_skirt_plain"), X("shoes_basic", "#33304a")),
 	W(13, 0, 2, 5, X("top_plain", INK), X("bottom_cargo"), X("shoes_sneakers", "#4a9d8f"), {cheek: 3, bd: 2}),
-	W(12, 1, 0, 2, X("top_gakuran"), X("bottom_slacks", "#3a3f5c"), X("shoes_sneakers")),
+	W(12, 1, 0, 2, X("top_gakuran"), X("bottom_slacks", "#3a3f5c"), X("shoes_sneakers"), {brow: 1}),
 	W(11, 3, 1, 4, X("top_sailor"), X("bottom_skirt_plain"), X("shoes_basic")),
 	W(8, 2, 8, 0, X("top_jersey"), X("bottom_shorts"), X("shoes_sneakers", SKY)),
 	W(14, 5, 4, 2, X("top_street"), X("bottom_denim"), X("shoes_boots", "#4a4660"), {ht: 2}),

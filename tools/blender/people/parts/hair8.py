@@ -4,20 +4,19 @@ from waves import *
 E8 = blend(egg((0, 0.086, 0.036), (0.366, 0.330, 0.372)), egg((0, -0.050, 0.110), (0.330, 0.190, 0.250)), k=0.10)  # the cloud without its curls
 
 
-def puff(c, n, r, h, phase, no, env=E8, seg=9, rings=((0.40, 0.92), (0.74, 0.68), (1.0, 0.05))):
+def puff(c, n, r, h, phase, no, env=E8, seg=9, rings=((0.42, 0.93), (0.76, 0.66), (1.0, 0.02))):
     """A curl of the cloud: a round cushion on the point c, n = outwards. The channels are laid so that the material draws the turn of the curl on it (across = way from its middle, along = round it)."""
     up = np.array([0, 1.0, -0.25])
     t = nrm(up - (up @ n) * n)
     b = np.cross(n, t)
     A = np.linspace(0, 2 * math.pi, seg, endpoint=False) + phase
-    eye = 0.30 * math.cos(phase * 3 + 2.6), 0.30 * math.sin(phase * 3 + 2.6)  # the curl turns round a point beside the middle
-    P, U, S_ = [c + n * h], [0.30], [0.66]
+    P, U, S_ = [c + n * h], [0.50], [0.30]  # across: .5 in the middle, 1 at the rim, so the material makes a soft round of it
     for k, (q, z) in enumerate(rings):
         for a in A + k * math.pi / seg:
             w = 1 + 0.07 * math.cos(2 * a + phase)
             P.append(c + (t * math.cos(a) + b * math.sin(a)) * r * q * w + n * h * z)
-            U.append(min(1.0, math.hypot(q * math.cos(a) - eye[0], q * math.sin(a) - eye[1])))
-            S_.append(0.66 + 0.32 * min(1, q * 1.5) * math.cos(a - 0.35))
+            U.append(0.5 + 0.5 * q**1.5)
+            S_.append(0.30 - 0.05 * q * math.cos(a - 0.35))
     T = [(0, 1 + i, 1 + (i + 1) % seg) for i in range(seg)]
     for k in range(len(rings) - 1):
         o, u = 1 + k * seg, 1 + (k + 1) * seg
@@ -29,7 +28,7 @@ def puff(c, n, r, h, phase, no, env=E8, seg=9, rings=((0.40, 0.92), (0.74, 0.68)
     m = {"p": P, "t": T, "c": np.stack([np.ones(len(P)), np.array(U), np.array(S_), np.full(len(P), no)], 1), "in": np.zeros(len(P))}
     m = outward(m, np.tile(n, (len(P), 1)))
     round_ = nrm(P - (c - n * r * 0.35))
-    m["n"] = nrm(nrm(m["n"] * 0.3 + round_ * 0.7) * 0.55 + big(P) * 0.45)
+    m["n"] = nrm(nrm(m["n"] * 0.15 + round_ * 0.85) * 0.68 + big(P) * 0.32)
     return m
 
 
@@ -47,7 +46,7 @@ def strands_():
         if th < low(phi) + 2:
             C.append((phi, th))
     keep = []
-    for most in (0.110, 0.094, 0.078, 0.060):  # large ones first, smaller ones into what is left
+    for most in (0.122, 0.088, 0.060):  # large ones first, smaller ones into what is left
         for phi, th in sorted(C, key=lambda q: R()):
             edge = low(phi) - th
             r = most
@@ -58,20 +57,7 @@ def strands_():
                 keep.append((p, r, edge))
     for i, (p, r, edge) in enumerate(keep):
         n = grad(E8, p[None])[0]
-        L.append(puff(p - n * r * 0.40, n, r * 1.24, r * 0.98, R(0, 6.28), R(), seg=9 if r < 0.09 else 13))
-    # on the larger cushions a curl that lies on them, a thin comma with one clean tip
-    for i, (p, r, edge) in enumerate(keep):
-        if r < (0.077 if turned(math.degrees(math.atan2(p[0], 0.02 - p[2]))) < 95 else 0.090):
-            continue
-        n = grad(E8, p[None])[0]
-        t = nrm(np.array([0, 1.0, -0.25]) - (np.array([0, 1.0, -0.25]) @ n) * n)
-        b = np.cross(n, t)
-        a0, turn, R0, H0 = R(0, 6.28), (1, -1)[i % 2], r * 1.24, r * 0.98
-        P = []
-        for x in np.linspace(0, 1, 8):
-            a, q = a0 + turn * x * 4.3, 0.80 - 0.50 * x
-            P.append(p - n * r * 0.40 + (t * math.cos(a) + b * math.sin(a)) * R0 * q + n * (H0 * (1 - q**2) ** 0.55 + 0.002))
-        add(P, blade(0.024, 0.25, 0.40, 1.6, 1.0), PUFF(0.017), n=7, cols=(-1, 0, 1), avoid=None, out=lambda X, n=n: np.tile(n, (len(X), 1)), proxy=lambda X, c=p - n * r * 0.8: nrm(np.asarray(X) - c), keep=0.55, under_from=0.98, soft=0.02, R=0.12, tip=0.95)
+        L.append(puff(p - n * r * 0.40, n, r * 1.24, r * 0.98, R(0, 6.28), R(), seg=8 if r < 0.07 else 11 if r < 0.1 else 15, rings=((0.36, 0.95), (0.68, 0.75), (0.90, 0.36), (1.0, 0.0)) if r > 0.07 else ((0.42, 0.93), (0.76, 0.66), (1.0, 0.02))))
     # on the forehead
     for pts, w in (
         ([(8, 60, 0.036), (3, 73, 0.026), (8, 86, 0.012), (18, 88, 0.012), (19, 80, 0.020), (13, 78, 0.026)], 0.019),
@@ -83,7 +69,7 @@ def strands_():
 
 def dark(m, L):
     """The ground between the curls takes no light."""
-    m["c"][: len(L[0]["p"]), 0] = 0.18
+    m["c"][: len(L[0]["p"]), 0] = 0.30
 
 
 if __name__ == "__main__":

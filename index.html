@@ -3011,7 +3011,7 @@ details.list summary{
 #v-log .td li:last-child{
 	border-bottom:0
 }
-#v-log .td li.none{
+#v-log .td li.note{
 	margin-inline:0
 }
 #lgAllP.none .card:has(#share,#hours,#fin,#shelf){
@@ -11366,6 +11366,15 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 	}
 	.spcard{
 		gap:var(--space-3)
+	}
+}
+/* a phone on its side: the character card is taller than the screen, so it scrolls with the road */
+@media (max-height:620px){
+	.u-hero.spcard{
+		position:static
+	}
+	.u-hero.spcard .sphero{
+		width:112px
 	}
 }
 /* the character on the reward card, with the stamp of a reached goal on its corner */

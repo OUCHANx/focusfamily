@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-RAcebwocl7sDdiPuIF8Hz5KGNT/aVUz9HeuUXc/h7/U=' 'sha256-O+BFFWIn0NNF2WRUu5h5O2lrpnGJ+uH3lzwfRKyD25Y=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-PgPaxC+IoK9WbSCL3GiJYCbcplLeUW+DztbrEYYTQFA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-RAcebwocl7sDdiPuIF8Hz5KGNT/aVUz9HeuUXc/h7/U=' 'sha256-AE+cX8Ld0S16FPe52ULVJJZrAaxphK+l1tE4kxKpqsQ=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-ErNCt3BGw6I1V9CzZuyUt++iOOKNwwV9qBeUvbr9hOI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -182,7 +182,7 @@ try {
 	"imports": {
 		"three": "./vendor/three-0.170.0/three.module.min.js",
 		"three/addons/": "./vendor/three-0.170.0/addons/",
-		"./js/avatar.js": "./js/avatar.js?v=083384",
+		"./js/avatar.js": "./js/avatar.js?v=0b5d01",
 		"./js/chibi.js": "./js/chibi.js?v=7f493f",
 		"./js/day.js": "./js/day.js?v=e5d63f",
 		"./js/folk.js": "./js/folk.js?v=3c75f0",
@@ -12456,7 +12456,7 @@ const esc = s =>
 	);
 /* the app's own files with a fingerprint of their content, written by tools/fmt.mjs (tools/files.mjs): a changed file gets a new address, an unchanged one is never loaded twice */
 const FILES = {
-	"js/avatar.js": "083384",
+	"js/avatar.js": "0b5d01",
 	"js/chibi.js": "7f493f",
 	"js/day.js": "e5d63f",
 	"js/folk.js": "3c75f0",
@@ -12483,7 +12483,6 @@ const FILES = {
 	"js/week.js": "56c109",
 	"js/world.js": "ec4d88",
 	"assets/bld/library.glb": "624070",
-	"assets/chars.glb": "b99fb7",
 	"assets/chibi.glb": "ef2565",
 	"assets/houses.glb": "04d5c0",
 	"assets/items/armchair.png": "8ddd6e",
@@ -27997,7 +27996,15 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		/* the soft colours of the 見本 people */
 		paler = l => {
 			l.skin = "#" + pale(l.skin, 0.2, "#ffeedd").getHexString();
-			l.hair = "#" + pale(l.hair, 0.45, "#e6c4ae").getHexString();
+			/* the hair keeps its hue and becomes a chalk colour: mixed with cream it was a dusty brown on everybody */
+			const h = {},
+				c = new THREE.Color(l.hair);
+			c.getHSL(h, THREE.SRGBColorSpace);
+			l.hair =
+				"#" +
+				c
+					.setHSL(h.h, Math.min(0.62, h.s * 0.8 + 0.12), 0.46 + h.l * 0.42, THREE.SRGBColorSpace)
+					.getHexString();
 			for (const k of ["cloth", "bottomCol"]) l[k] = "#" + pale(l[k], 0.4).getHexString();
 		},
 		/* how everybody else looks: one of the looks of js/avatar.js by who they are, with the colour they chose; people of the 見本 kind are paler */
@@ -41617,10 +41624,12 @@ function renderCC() {
 	);
 	$("ccStart").innerHTML = P.avatar
 		? ""
-		: AVM.STARTS.map(
-				(a, i) =>
-					`<button type="button" data-k="${i}" aria-pressed="${ccStart === i}" aria-label="${esc(AVM.byId(a.hair.id).name + "・" + AVM.byId(a.top.id).name)}"><img src="${asset(`assets/skins/start_${i + 1}.webp`)}" alt="" width="60" height="75"></button>`
-			).join("");
+		: AVM.STARTS.map((a, i) => [a, i, "start_" + (i + 1)])
+				.map(
+					([a, i, name]) =>
+						`<button type="button" data-k="${i}" aria-pressed="${ccStart === i}" aria-label="${esc(AVM.byId(a.hair.id).name + "・" + AVM.byId(a.top.id).name)}"><img src="${asset(`assets/skins/${name}.webp`)}" alt="" width="60" height="75"></button>`
+				)
+				.join("");
 	ccChips(
 		"ccHair",
 		AVM.HAIRS.map(id => AVM.byId(id).name),

@@ -51,7 +51,7 @@ if (all || what === "visit" || what === "scenes") {
 		const show = () => { const m = {}; for (const [u, s] of got) { const k = u.endsWith(".glb") ? "3D files" : /^\/(index.html)?$/.test(u) ? "page" : /three/.test(u) ? "three.js" : /fonts/.test(u) ? "letters" : /supabase/.test(u) ? "server client" : "own pictures and scripts"; m[k] = (m[k] || 0) + s; } return Object.entries(m).map(([k, v]) => `${k} ${n(v / 1000)}`).join(", ") + ` kB, ${got.length} requests`; };
 		line("first visit: town", sum(), "kB"); console.log("      " + show());
 		const twice = seen.map(u => u.replace(/^\/index\.html$/, "/")).filter((u, i, a) => a.indexOf(u) !== i); if (twice.length) { bad++; console.log("OVER  loaded twice: " + twice.join(", ")); }
-		for (const old of ["chars.glb", "town.glb"]) if (got.some(x => x[0].endsWith("/" + old))) { bad++; console.log("OVER  the fallback " + old + " was loaded although nothing failed"); }
+		for (const old of ["wardrobe.glb", "town.glb"]) if (got.some(x => x[0].endsWith("/" + old))) { bad++; console.log("OVER  " + old + " was loaded although nobody needed it"); }
 		await new Promise(r => setTimeout(r, 5000)); await quiet();
 		line("first visit: first room", sum(), "kB"); console.log("      " + show());
 		await ctx.close(); srv.close();

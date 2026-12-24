@@ -1,5 +1,7 @@
 # Higgsfieldでキャラを作るときの決まり（本番用）
 
+（古い決まり。2026年12月に全部作り直したので、いまは使っていません。いまの作り方は `docs/character/people.md`。）
+
 2026-12-05 決定。キャラの髪・服・小物をHiggsfield（Meshy / Tripo）で作るときは、この決まりに従う。
 デザインのルールは `focusfamily-character-design`、作業の流れは `focusfamily-character-production` スキル。
 

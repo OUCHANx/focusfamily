@@ -7,4 +7,3 @@ tools/build/
 __pycache__/
 tools/blender/town/out/
 tools/blender/people/out/
-tools/blender/people/people*.glb

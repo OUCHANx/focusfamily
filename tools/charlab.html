@@ -56,7 +56,8 @@ if (view === "far" || view === "desk" || view === "many") {
 	C = new CH.Crowd(P, {most: 220}); sc.add(C.group); C.begin();
 	const W = CH.poseOf("write"), S = CH.poseOf("stand");
 	if (view === "far") { everybody.slice(+(Q.get("from") || 0)).slice(0, 7).forEach((o, i) => { for (const near of [true, false]) C.add(C.look(o), at((i - 3) * -1.9 + (near ? 0.45 : -0.45), 0, +(Q.get("turn") || 0), o.tall), near ? S : i % 2 ? CH.poseOf("walk") : S, {near}); }); look(0.72, 13.4, 1.9); }
-	if (view === "desk") { [0, 1, 2, 3].forEach(i => { for (const near of [true, false]) { const x = (i - 1.5) * -2.4 + (near ? 0.6 : -0.6), ry = +(Q.get("turn") || 0); desk(x, 0, ry); C.add(C.look(everybody[i * 3]), at(x, 0, ry), W, {near, mood: "focus"}); } }); look(0.8, 9.8, 1.9); }
+	/* as in the app: do=<ms> the clock of js/people/desk.js, else everybody writes; from=<first person>, close=1 larger (only near ones) */
+	if (view === "desk") { const big = Q.get("close"), pen = C.thing("hold_pencil", {col: "#f2b13c", acc: "#f08a8a"}), T = Q.get("do"); [0, 1, 2, 3].forEach(i => { for (const near of big ? [true] : [true, false]) { const x = big ? (i - 1.5) * -1.25 : (i - 1.5) * -2.4 + (near ? 0.6 : -0.6), ry = +(Q.get("turn") || 0), D = CH.doing(i * 7919 + 11, +(T || 0), {cup: false, life: T != null}); desk(x, 0, ry); C.add(C.look(everybody[(i * (big ? 1 : 3) + +(Q.get("from") || 0)) % everybody.length]), at(x, 0, ry), D.p, {near, mood: D.face, hold: D.p.pen ? pen : null}); } }); look(+(Q.get("y") || 0.8), big ? 5 : 9.8, big ? 1.5 : 1.9); }
 	if (view === "many") { const n = +(Q.get("n") || 100); for (let i = 0; i < n; i++) C.add(C.look(everybody[i % everybody.length]), at((i % 10 - 4.5) * 1.2, Math.floor(i / 10) * 1.6 - 4, 0), W, {near: !Q.get("far"), mood: "focus"}); cam.fov = 30; cam.position.set(2, 7, -17); cam.lookAt(0, 0.4, 0); }
 	C.end();
 }

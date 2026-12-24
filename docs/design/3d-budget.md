@@ -30,7 +30,8 @@ No single .glb over 1.5 MB. A line with `*` is the sum of the files it matches.
 
 | File | Limit (kB) | When it is loaded |
 |---|---|---|
-| `assets/chibi.glb` | 640 | always, first: people, creator, closet |
+| `assets/chibi.glb` | 540 | always, first: what everybody in the rooms wears |
+| `assets/wardrobe.glb` | 360 | all other clothes, hats, bags and hair: when I wear one of them, in the creator and in the closet |
 | `assets/plaza.glb` | 300 | town: square, trees, rails, train, the country outside |
 | `assets/houses.glb` | 560 | town: ten houses, one node per place |
 | `assets/plaza.json` | 15 | town (gzipped 5) |
@@ -39,12 +40,11 @@ No single .glb over 1.5 MB. A line with `*` is the sum of the files it matches.
 | `assets/kaykit.glb` | 190 | rooms, My Home (same) |
 | `assets/kit.glb` | 30 | rooms, My Home (same) |
 | `assets/town.glb` | 40 | only when a town file fails (the older village) |
-| `assets/chars.glb` | 105 | only when chibi.glb fails |
 | `all 3D files` | 2500 | |
 | `assets/ui/*.webp` | 130 | with the panels |
 | `assets/ui/fx/*.webp` | 75 | with a reward |
 | `assets/items/*.png` | 500 | in the shop, one by one as they scroll into view (32 things since the three large ones of December 2026) |
-| `assets/skins/*.png` | 240 | in the closet, one by one |
+| `assets/skins/*.webp` | 300 | in the closet, one by one |
 | `places/s/*.webp` | 160 | lists of rooms, only the cards in view |
 | `places/*.webp` | 470 | the big room card, one at a time (without a connection the small one takes its place) |
 | `assets/fonts/ff-maru-*.woff2` | 5800 | letters: three files at once (173 kB), the first screens and the town need no other, then only the pieces a page needs |
@@ -96,7 +96,7 @@ Raised on 2026-12-23: `night` and `night-seat`, because the late-night hall got 
 The rule behind the lines: averaged over the frames of a scene left alone, any room stays under 500,000 triangles and 150 draw calls, the town under 300,000 and 150 (`node perf.mjs cost`). What keeps it there:
 
 - Only people who are there and in the picture are in the instance buffers (`count`; `userData.seat[k]` says whose seat instance `k` is). An empty seat costs a chair, nothing else.
-- People so far away that 4.5 cm are only two pixels get coarser shapes (`coarse()`, made in the browser from the same file).
+- People from about eight metres on are drawn as one shape each, of about 1,500 triangles and one draw call for every outfit (`far_*` parts, `Crowd` in js/chibi.js, docs/character/people.md). Shadows always come from these shapes.
 - Scenery that never moves is drawn together, one shape per material (`mergeStill()`). A building is marked `userData.unit`, so that it is skipped as a whole when out of view; anything that moves by itself must sit below a group with `userData.moves`.
 - The shadow map is drawn again only after `shade = true`: set it when something that throws a shadow has moved. 1024 points wide on screens under 900 px, 2048 above.
 
@@ -169,13 +169,13 @@ The graphics context can go away at any moment, also in the middle of building (
 - The darkest corner keeps at least 55 % of its colour (`tools/pack-glb.mjs` stops below that). Shapes that are nearly evenly bright carry no shade.
 - In the files of `shade: 1` (`tools/pack-glb.mjs`) only the red channel holds the shade, which packs three times smaller; `greyShade` in index.html makes it grey again. A new file of this kind needs its name in `SHADE_FILES`. `props.glb` has real colours instead: alpha 1 keeps the own colour (pages, bands), alpha 0 takes the colour of the desk, .25 and .5 are the two upper covers of a pile, which get one of four colours each by their place (`bookMat`).
 - **On the ground** (`standOn` in index.html): one draw call paints a soft dark rim around the foot of everything that stands on the floor of a room, 2 triangles each, also in かるい. It reads the places from the shapes themselves, so a new shelf or plant needs nothing. The shade of a wall goes away with the wall (`uShown`), and My Home gets a new one at every change (`my.stands`). In the town the places come from the layout of the houses, trees and lamps.
-- **A free chair** is a pale ring on the floor (`freeRing`, one draw call), only while the student is choosing. Chairs have the colours of their room (`CHAIR`, a new room needs a line; a fourth colour for the ring where the floor is white). In the late-night hall and the library the desks hide the floor: there it lies around the back of the chair (`closed`). Whoever sits gets clothes that end on the seat (`onSeat` in js/chibi.js). Check: `node tools/chairtest.mjs`.
+- **A free chair** is a pale ring on the floor (`freeRing`, one draw call), only while the student is choosing. Chairs have the colours of their room (`CHAIR`, a new room needs a line; a fourth colour for the ring where the floor is white). In the late-night hall and the library the desks hide the floor: there it lies around the back of the chair (`closed`). Whoever sits gets clothes that end on the seat (`onSeat` in js/people/body.js) and a bar under the feet: every chair of a room has one at .305 (`footBar`). Check: `node tools/chairtest.mjs`.
 
 ## The town shows who studies
 
 - **Houses** (`tools/blender/town/houses/`, one script each): every house is one toy with one large sign of what it is (cup, flower, books, moon, star, planets), its own colour of roof, warm windows. The opening view looks at the ring from the south and from above, so the front houses show their back: no wall is empty. A house is one shape and one draw call; what moves (a sign, a wheel, a flag) is a node `<name>__<part>` with `spin` or `sway` in its extras.
 - **The library** is a painted model in its first look; its shape is not changed. It wears the same light (`matt` in `plazaCity`).
-- **People** (`js/folk.js`, `townLife`): as many as really study now, 24 at the most (12 in the light quality). While hardly anybody is there, up to three 見本 people in soft colours with their sign, by the same rule as in a room. A figure stands for a number, never for a person. Three draw calls, one for each hairstyle, and one each for the shade and the signs. They move by the clock of the train and obey its rules: nothing moves with less motion, 20 s after the last touch 10 frames a second, none after 60 s.
+- **People** (`js/folk.js`, `townLife`): as many as really study now, 24 at the most (12 in the light quality). While hardly anybody is there, up to three 見本 people in soft colours with their sign, by the same rule as in a room. A figure stands for a number, never for a person. One draw call for each outfit in the picture, and one each for the shade and the signs. They move by the clock of the train and obey its rules: nothing moves with less motion, 20 s after the last touch 10 frames a second, none after 60 s.
 - **Numbers**: a board at every door shows the real number, 「あいています」 while nobody is there or the number is unknown, or how much study time a closed place still needs. The windows of a house are brighter the more people study inside (`litBy`), by day too. From far away the number stands beside the name of an open place; on phones a closed place shows only its lock where the name would be wider than the house.
 - `node tools/folktest.mjs` checks all of this.
 
@@ -195,11 +195,11 @@ Everything new in the town is without a picture. A corner carries four numbers (
 
 `tools/build-assets.sh` is the only way a file gets into `assets/`: Blender script → plain file in `tools/build/` → `tools/pack-glb.mjs` → `assets/`. Packing takes out shapes no code uses, stores positions with 13 bits (furniture), 14 bits (people, props, the town) or 16 bits (older village: thin layers lie on each other) and normals with 10 bits, drops picture coordinates where there is no picture, turns pictures into WebP and compresses with EXT_meshopt_compression. Names, places, materials and extras stay. It stops when a shape is lost, changes its size or loses visible triangles.
 
-Ways to call it: `sh tools/build-assets.sh` (all), `sh tools/build-assets.sh plaza props` (some), `PICTURES=1` (also preview pictures in `tools/shots/build/`, Cycles, works without a screen), `PACK_ONLY=1` (no Blender, only pack again), `KAYKIT=<folder with clones of the KayKit repos>` (rebuild that master). `chibi` is built by `build_character.py` of the character skill; `kit.glb` and `town.glb` both come from `town.py`.
+Ways to call it: `sh tools/build-assets.sh` (all), `sh tools/build-assets.sh plaza props` (some), `PICTURES=1` (also preview pictures in `tools/shots/build/`, Cycles, works without a screen), `PACK_ONLY=1` (no Blender, only pack again), `KAYKIT=<folder with clones of the KayKit repos>` (rebuild that master). `chibi` builds all parts of the people (`tools/blender/people/`, 118 kinds) and packs them into two files with `tools/pack-people.mjs`: places in steps of 0.24 mm, thinned by what stays within a millimetre, the whole file squeezed with gzip (`openGLB` opens it), because GitHub Pages does not compress .glb; `kit.glb` and `town.glb` both come from `town.py`.
 
 Tools, development only (`cd tools && npm install`): gltfpack, meshoptimizer and glTF Transform (MIT), sharp (Apache-2.0). In the app the files are read by three.js's own `meshopt_decoder.module.js`, same version as three itself (both in `vendor/`).
 
 - Blender cannot open the packed files. Use the plain ones: `tools/build/<name>.glb`, or `tools/models/` for the file without a script here (kaykit).
 - Shapes must look the same after packing: `node scenes.mjs shoot <folder>` before and after, then `node scenes.mjs compare <before> <after>`. On 2026-12-23 all 42 pictures differed in at most 0.1 % of the pixels, single dots along edges.
-- A rebuild from unchanged scripts gives the same names, triangles and outer sizes. Two known differences, both from Blender versions and platforms: which of two equal corners is kept (a few bytes) and, in `chibi.glb`, the closed top of the sleeve inside the shoulder (1.4 mm). The shipped `chibi.glb` is packed from the plain file reviewed in December.
+- A rebuild from unchanged scripts gives the same names, triangles and outer sizes. One known difference between Blender versions and platforms: which of two equal corners is kept (a few bytes).
 - When a file fails to load, the fallback must still appear: `node fallbacktest.mjs`.

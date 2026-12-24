@@ -318,7 +318,7 @@ const CAME_WITH = {
 	bottom_overall: "#d9a440",
 	shoes_basic: "#79523d #3a2a22",
 	shoes_boots: "#79523d #e9e2d0",
-	shoes_sneakers: "#f4efe6 #8a5a3a",
+	shoes_sneakers: "#8a5a3a #f4efe6",
 	shoes_slippers: "#e8d3b4",
 	top_sweater: "#82945e",
 	top_cardigan: "#6d7d50",

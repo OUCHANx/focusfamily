@@ -25,7 +25,8 @@ const free = x => (x.unlock?.type || "free") === "free",
 	OLD = "#e4584f" /* the colour of the top worn before */,
 	/* a top of one's own with a first colour, and one that must be reached first */
 	mine = pick("top", x => free(x) && x.palette[0] && x.palette[0] !== OLD && x.id !== A.normalize(null).top.id),
-	locked = pick("top", x => x.unlock?.type === "quest"),
+	/* opened by a set of clothes that has to be reached by studying */
+	locked = pick("top", x => x.unlock?.type === "quest" && Object.keys(A.PRESETS).some(k => A.PRESETS[k].top?.id === x.id && !A.skinStatus(k, {}).open)),
 	skirt = pick("bottom", x => free(x) && x.id !== A.normalize(null).bottom.id && x.palette.length > 1),
 	srv = serve(),
 	b = await launch();
@@ -34,7 +35,7 @@ const come = async (avatar, o = {}) => {
 	const v = await visitor(b, o.w || 390, o.h || 844, {
 		init: a => {
 			if (localStorage.getItem("focusfamily.v1.prefs")) return;
-			localStorage.setItem("focusfamily.v1.prefs", JSON.stringify({nick: "みお", onboarded: true, helloD: "2999-12-31", hintN: 9, startN: 9, ...a}));
+			localStorage.setItem("focusfamily.v1.prefs", JSON.stringify({nick: "みお", onboarded: true, helloD: "2999-12-31", hintN: 9, startN: 9, closetOpen: true, ...a}));
 		},
 		arg: {avatar: {...A.normalize(null), ...avatar}, color: OLD}
 	});
@@ -85,6 +86,7 @@ const part = async (k, f) => {
 await part("c", async () => {
 	let v = await come({top: {id: mine.id, color: null}});
 	await v.creator();
+	await v.press('#ccTabs [data-tab="face"]');
 	await v.press('#ccMouth [data-k="1"]');
 	await v.done();
 	let P = await v.saved();
@@ -117,6 +119,7 @@ await part("c", async () => {
 
 	v = await come({...A.applyPreset(A.normalize(null), "orbit"), preset: "orbit"});
 	await v.creator();
+	await v.press('#ccTabs [data-tab="face"]');
 	await v.press('#ccBrow [data-k="1"]');
 	await v.done();
 	P = await v.saved();

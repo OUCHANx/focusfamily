@@ -166,6 +166,17 @@ export function lookOf(av = {}, {outfit = null, hairCol = null, skinCol = null, 
 		build: BUILDS[av.bd ?? 1] ?? 1
 	};
 }
+/* the soft chalk colours of the 見本 people, in the rooms and on their card. The hair keeps its hue: mixed with cream it was a dusty brown on everybody */
+export const paler = l => {
+	const to = (c, k, x = "#f7e6d2") => "#" + new THREE.Color(c).lerp(new THREE.Color(x), k).getHexString(),
+		h = {},
+		c = new THREE.Color(l.hair);
+	c.getHSL(h, THREE.SRGBColorSpace);
+	l.skin = to(l.skin, 0.2, "#ffeedd");
+	l.hair = "#" + c.setHSL(h.h, Math.min(0.5, h.s * 0.5 + 0.06), 0.5 + h.l * 0.42, THREE.SRGBColorSpace).getHexString();
+	for (const k of ["cloth", "bottomCol"]) l[k] = to(l[k], 0.4);
+	return l;
+};
 /* without a choice of its own the eye takes a colour that goes with the hair: warm brown under brown, blue under dark blue and silver */
 export function eyeFor(hair) {
 	const h = {};

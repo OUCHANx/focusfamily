@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-lRhijlz40lYZLXH1GhOjSDVJap+DS7MlTKUyZlQgPNw=' 'sha256-xGV+14pbEyEj4jIQy8hIYgPT5/JJZRU73Xx5IEgfWjI=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-B8X+cI94rATpnkVlkU/qIAo40jKddZ69BNcH7JqkpL8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-lRhijlz40lYZLXH1GhOjSDVJap+DS7MlTKUyZlQgPNw=' 'sha256-qTMBlfaZ7VRWw75cqObkO0zISCBAMe1jGJl7LdrGkaE=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-YxCM4rVemtE/YaiSiSpn3NpYuTb4RVp9hbP3WT+NwJI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -313,7 +313,7 @@ try {
 		"three/addons/": "./vendor/three-0.170.0/addons/",
 		"./js/avatar.js": "./js/avatar.js?v=822156",
 		"./js/chairs.js": "./js/chairs.js?v=859d79",
-		"./js/chibi.js": "./js/chibi.js?v=9fa3c0",
+		"./js/chibi.js": "./js/chibi.js?v=c37e59",
 		"./js/colours.js": "./js/colours.js?v=e73ad9",
 		"./js/day.js": "./js/day.js?v=e5d63f",
 		"./js/faces.js": "./js/faces.js?v=661091",
@@ -351,7 +351,7 @@ try {
 <link rel="modulepreload" href="vendor/three-0.170.0/three.module.min.js">
 <link rel="modulepreload" href="vendor/three-0.170.0/addons/loaders/GLTFLoader.js">
 <link rel="modulepreload" href="vendor/three-0.170.0/addons/libs/meshopt_decoder.module.js">
-<link rel="modulepreload" href="js/chibi.js?v=9fa3c0"><link rel="preload" as="fetch" crossorigin href="assets/chibi.glb?v=9f783a">
+<link rel="modulepreload" href="js/chibi.js?v=c37e59"><link rel="preload" as="fetch" crossorigin href="assets/chibi.glb?v=9f783a">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="assets/icon-180.png"><meta name="theme-color" content="#e6f0ff"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Focusfamily">
 <link rel="icon" type="image/png" sizes="48x48" href="assets/icon-48.png">
 <style>
@@ -15315,7 +15315,7 @@ const esc = s =>
 const FILES = {
 	"js/avatar.js": "822156",
 	"js/chairs.js": "859d79",
-	"js/chibi.js": "9fa3c0",
+	"js/chibi.js": "c37e59",
 	"js/colours.js": "e73ad9",
 	"js/day.js": "e5d63f",
 	"js/faces.js": "661091",
@@ -22873,18 +22873,39 @@ const Faces = studio({
 	wait: () => $("shop").open || $("cc").open || !$("friends").hidden
 });
 /* what somebody with these choices (js/avatar.js) looks like, for Faces.pic: a = AVX() is the student */
-const lookJob = (a, view = "bust") => {
-	const v = AVM.legacy(a);
+const lookJob = (a, view = "bust", smp = false) => {
+	const v = AVM.legacy(a),
+		/* the drawn face of a 見本 person is as pale as the figure (paler in js/chibi.js) */
+		k = (c, n) =>
+			smp && /^#[\da-f]{6}$/i.test(c)
+				? "#" +
+					[1, 3, 5]
+						.map(i =>
+							Math.round(parseInt(c.slice(i, i + 2), 16) * (1 - n) + 240 * n)
+								.toString(16)
+								.padStart(2, "0")
+						)
+						.join("")
+				: c;
 	return [
-		view + JSON.stringify(a),
-		() => ({view, look: CH => AVM.lookOf(CH, a)}),
-		faceSVG({hair: v.hair, skin: SKC(v.skin), hairC: HCC(v.hc), cloth: AVM.outfitOf(a).cloth})
+		view + (smp ? "s" : "") + JSON.stringify(a),
+		() => ({view, look: CH => (smp ? CH.paler : x => x)(AVM.lookOf(CH, a))}),
+		faceSVG({
+			hair: v.hair,
+			skin: k(SKC(v.skin), 0.2),
+			hairC: k(HCC(v.hc), 0.5),
+			cloth: k(AVM.outfitOf(a).cloth, 0.4)
+		})
 	];
 };
 /* somebody else: the server tells the colour of the clothes, everything more comes from the user name, by the same rule as for the people in the rooms */
-const faceOf = (who, color) =>
+const faceOf = (who, color, smp) =>
 	Faces.pic(
-		...lookJob(AVM.crowdOne(hash(String(who || "?")), /^#[\da-f]{6}$/i.test(color || "") ? color : ""))
+		...lookJob(
+			AVM.crowdOne(hash(String(who || "?")), /^#[\da-f]{6}$/i.test(color || "") ? color : ""),
+			"bust",
+			smp
+		)
 	);
 const myFace = () => Faces.pic(...lookJob(AVX()));
 const frHead = (k = "frTitle") => UI.sheetHead(t(k), "friends", {tag: "h3", scene: "friends"});
@@ -27363,7 +27384,7 @@ function renderProf() {
 	/* a sample person: who it is not, and why it is here. No numbers, no buttons that cannot work */
 	if (p.kind === "sample") {
 		profDraw(
-			`<button class="x" type="button" aria-label="${esc(t("bookEnd"))}">✕</button><div class="who"><span class="u-face">${faceOf(p.id, p.color)}</span><div><b>${esc(p.name)}</b>${smpMark()}</div></div><p class="pnote">${esc(t("pfSampleWhy"))}</p>`
+			`<button class="x" type="button" aria-label="${esc(t("bookEnd"))}">✕</button><div class="who"><span class="u-face">${faceOf(p.id, p.color, true)}</span><div><b>${esc(p.name)}</b>${smpMark()}</div></div><p class="pnote">${esc(t("pfSampleWhy"))}</p>`
 		);
 		return;
 	}
@@ -31427,13 +31448,12 @@ float way(vec2 p){return ${way.glsl};}
 	);
 	freeRing.renderOrder = 1;
 	freeRing.userData.noCast = 1;
-	/* 見本 people: the soft colours of a pastel drawing. Still skin, hair and clothes, only lighter than on somebody who is really here; the sign over them says the rest */
+	/* desk things: open book or a laptop, and a stack of books (no desk lamp). Those of a 見本 person are as soft in colour as the person (paler in js/chibi.js) */
 	const PALE = new Map(),
-		pale = (c, k, to = "#f7e6d2") => {
-			if (!PALE.has(c + to)) PALE.set(c + to, new THREE.Color(c).lerp(new THREE.Color(to), k));
-			return PALE.get(c + to);
+		pale = (c, k) => {
+			if (!PALE.has(c)) PALE.set(c, new THREE.Color(c).lerp(new THREE.Color("#f7e6d2"), k));
+			return PALE.get(c);
 		};
-	/* desk things: open book or a laptop, and a stack of books (no desk lamp) */
 	/* books: pages, lines and bands bring their own colour (alpha 1), the covers take the colour of the desk's owner (alpha 0). In a pile the two upper covers (alpha .25
 	   and .5) take turns among four colours each by the place in the room, so that no two desks look copied */
 	const cover = c => `vec3(${new THREE.Color(c).toArray().map(v => v.toFixed(3))})`;
@@ -31886,18 +31906,6 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			o.scale.set(1, 1, 1);
 			o.updateMatrix();
 		},
-		/* the soft colours of the 見本 people */
-		paler = l => {
-			l.skin = "#" + pale(l.skin, 0.2, "#ffeedd").getHexString();
-			/* the hair keeps its hue and becomes a chalk colour: mixed with cream it was a dusty brown on everybody */
-			const h = {},
-				c = new THREE.Color(l.hair);
-			c.getHSL(h, THREE.SRGBColorSpace);
-			l.hair =
-				"#" +
-				c.setHSL(h.h, Math.min(0.5, h.s * 0.5 + 0.06), 0.5 + h.l * 0.42, THREE.SRGBColorSpace).getHexString();
-			for (const k of ["cloth", "bottomCol"]) l[k] = "#" + pale(l[k], 0.4).getHexString();
-		},
 		/* how everybody else looks: one of the looks of js/avatar.js by who they are, with the colour they chose; people of the 見本 kind are paler */
 		seatLooks = new Map(),
 		lookOfSeat = (p, h) => {
@@ -31905,9 +31913,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			let L = seatLooks.get(key);
 			if (!L) {
 				const l = AVM.crowdLook(CH, h, {color: p.color});
-				if (p.kind === "sample") {
-					paler(l);
-				}
+				if (p.kind === "sample") CH.paler(l);
 				seatLooks.set(key, (L = crowd.look(l)));
 			}
 			return L;
@@ -37255,7 +37261,7 @@ void main(){
 							CG.CH,
 							Math.floor(f.look[0] * 1e4) * n + (f.sample ? [3, 8, 10, 1, 7, 9][own % 6] : own % n)
 						);
-					if (f.sample) paler(l);
+					if (f.sample) CG.CH.paler(l);
 					return folks.look(l);
 				},
 				/* legs that swing a little from the bench, both hands at the book */

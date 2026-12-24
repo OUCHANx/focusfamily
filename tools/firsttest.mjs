@@ -173,7 +173,7 @@ await part("d", async () => {
 	await wait(1500);
 	ok("d: skipped for good", !(await has(v, "#coach")));
 	await end(v, "d");
-	const o = await open({prefs: {nick: "まえ", avatar: AV, firstDay: "2026-01-05", city: true, map: "grand", seat: -1}});
+	const o = await open({prefs: {nick: "まえ", avatar: AV, firstDay: "2026-01-05", helloD: "2999-12-31", city: true, map: "grand", seat: -1}});
 	await town(o);
 	await o.until(() => !document.querySelector("#hint").hidden, null, 4000, "the town hint");
 	ok("d: one short hint", (await o.text("#hint")) === "建物をタップすると入れます", await o.text("#hint"));

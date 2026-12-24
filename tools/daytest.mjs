@@ -8,7 +8,10 @@
    f  kind at night and on long days: one line once a night, the quiet answer is the main one, a longer break; never fewer あかり, もう1回 always there
    g  the quiet first day and the first reward in three cards: what あかり are for, the name of the character, tomorrow; quests and tasks paid in the card; one offer at a time
    h  the welcome card: not on the first day, once a day, one tap to the running timer; ten minutes after three days away; never over a session
-   i  the line about tomorrow and its calendar file */
+   i  the line about tomorrow and its calendar file
+   j  the road alone (js/journey.js, js/story.js, no browser): stations, steps of the character, never a far number, every page with its own picture, words that must not come back
+   k  the road on the reward card: what opened, the next station, 読む, the reader, dots; nothing about it at a time to rest
+   l  the page 物語 at six sizes; saved data of today's users: the right step, read chapters stay read, no news of old things; the moods of the character */
 import fs from "fs";
 import http from "http";
 import path from "path";
@@ -26,7 +29,7 @@ const ok = (name, good, x = "") => {
 setTimeout(() => {
 	console.log("FAIL timeout");
 	process.exit(1);
-}, 420e3);
+}, 540e3);
 const at = s => Date.parse(s + "+09:00"),
 	/* the study day in Japan */
 	key = ms => new Date(ms + 5 * 36e5).toISOString().slice(0, 10),
@@ -97,7 +100,7 @@ const MIME = {".html": "text/html; charset=utf-8", ".js": "text/javascript", ".j
 			s.end(h.slice(0, i) + "window.__in=c=>eval(c);\n" + h.slice(i));
 		})
 		.listen(0),
-	b = "bcdefghi".split("").some(on) ? await launch() : null;
+	b = "bcdefghikl".split("").some(on) ? await launch() : null;
 const PRE = "focusfamily.v1.",
 	/* helloD: the welcome card has been seen; part h takes it out */
 	BASE = {helloD: "2999-12-31", nick: "テスト", onboarded: true, avatar: {hair: 1, hc: 3, skin: 0}, city: false, map: "grand", seat: 5, hints: {town: 3, room: 3, my: 3}, read: {1: 1}, instOk: 1, bk: {at: at("2026-12-23T12:00"), n: 1}, subjects: [{id: "a", name: "英語", cat: "lang", goal: 0}, {id: "b", name: "数学", cat: "sci", goal: 0}], curSubj: "a"},
@@ -183,7 +186,7 @@ if (on("c")) {
 	/* 23:50 to 00:15, still Sunday: the goal of 30 is reached, the goal comes with this card */
 	r = await v.study("2026-12-13T23:50", 25, "2026-12-14T00:15", "b");
 	await v.shot("goal-reached");
-	ok("c: the stamp and, at a quarter past midnight, the word to rest", /きょうの目標、達成！/.test(r) && /きりのいいところで休みましょう/.test(r) && (await v.has("#reward .stamp")), r);
+	ok("c: the stamp and, at a quarter past midnight, the word to rest", /今日の目標、達成！/.test(r) && /きりのいいところで休みましょう/.test(r) && (await v.has("#reward .stamp")), r);
 	ok("c: the task is paid with the card", !/1回集中する \+5/.test(r) && /今日の目標まで集中する \+10/.test(r), r);
 	const more = (await v.get("days"))["2026-12-13"].m === "subject" ? 5 : 0;
 	ok("c: and stand in the points", (await ak()) === 140 + 35 + 10 + more, await ak());
@@ -517,6 +520,163 @@ if (on("i")) {
 	r = await v.study("2026-12-27T21:00", 35, "2026-12-27T21:35");
 	ok("i: on Sunday a new week begins", /あしたから、新しい1週間です/.test(r), r);
 	await end(v, "i");
+}
+if (on("j")) {
+	const J = await import(path.join(ROOT, "js/journey.js")),
+		T = await import(path.join(ROOT, "js/story.js")),
+		app = fs.readFileSync(path.join(ROOT, "index.html"), "utf8"),
+		places = Object.fromEntries([...app.match(/const UNLOCK = \{([\s\S]*?)\}/)[1].matchAll(/(\w+): (\d+)/g)].map(m => [m[1], +m[2]])),
+		AV = await import(path.join(ROOT, "js/avatar.js")),
+		looks = Object.fromEntries(Object.entries(AV.SKIN_UNLOCK).filter(([, u]) => u.min > 0).map(([k, u]) => [k, u.min])),
+		R = J.road({places, looks, to: 60 * 500}),
+		count = k => R.flatMap(s => s.items).filter(x => x.k === k).length;
+	ok("j: steps at the first session, then 1, 3, 10, 25, 50, 100, 200, 400 hours", [0, 1, 59, 60, 180, 599, 600, 1500, 3000, 6000, 12000, 23999, 24000, 99999].map(J.stepOf).join() === "0,1,1,2,3,3,4,5,6,7,8,8,9,9");
+	ok("j: every place, look, chapter, episode and step is a station once", count("place") === 8 && count("look") === Object.keys(looks).length && count("chap") === 10 && count("ep") === 31 && count("step") === 9 && R.every((s, i) => !i || s.at > R[i - 1].at), ["place", "look", "chap", "ep", "step"].map(count));
+	const far = [];
+	for (let m = 0; m < 60 * 500; m += 7) {
+		const n = J.nextOf(J.road({places, looks, to: m}), m);
+		if (!n || n.left <= 0 || n.left > (m < 12000 ? 300 : 600) || !(n.pct >= 0 && n.pct < 100)) far.push([m, n?.left]);
+	}
+	ok("j: there is always a next station: at most 5 hours away, 10 after the last episode", !far.length, far.slice(0, 5));
+	ok("j: what one session opened", J.openedOf(R, 170, 195).map(x => x.k + x.id).join() === "placeobs,chap2,step3,lookmoonlight" && !J.openedOf(R, 195, 200).length, J.openedOf(R, 170, 195));
+	const pages = Object.entries(T.BOOK).flatMap(([k, p]) => p.map(x => [k, ...x])),
+		me = () => "<svg></svg>",
+		flat = s => s.replace(/s[tc]\d+/g, "");
+	ok("j: a title and pages for every chapter and episode", Object.keys(J.TITLE).sort().join() === Object.keys(T.BOOK).sort().join() && J.EPISODES.every(h => T.BOOK["e" + h]?.length === 1) && new Set(Object.values(J.TITLE)).size === 41);
+	ok("j: every page has a picture of its own", new Set(pages.map(x => flat(T.draw(x[1], me)))).size === pages.length && !pages.some(x => /undefined|NaN/.test(T.draw(x[1], me))), pages.length);
+	const text = pages.map(x => x[2]).join("\n") + Object.values(J.TITLE).join("\n");
+	ok("j: short pages", pages.every(x => x[2].length <= 100 && x[2].length > 20), pages.filter(x => x[2].length > 100).map(x => x[2]));
+	ok("j: no motto, no lamps, no promise that study lights the town", !/灯りが|灯りに|灯りで|町の灯り|灯し手|ランプ|スタンド|電気|1分1分|ひとりじゃない|光っている町/.test(text), text.match(/.{12}(灯りが|灯りに|灯りで|町の灯り|ランプ|スタンド|電気).{6}/)?.[0]);
+	ok("j: the old promise is gone from the app", !/この町の灯りになる|机に向かう人の灯り/.test(app));
+	const pics = [];
+	for (let n = 0; n <= 9; n++) for (const mood of ["awake", "bright", "rest"]) for (const near of [true, false]) pics.push(J.spiritSVG({step: n, mood, near}).replace(/sp\d+[ab]/g, "").replace(/viewBox="[^"]*"/, near));
+	ok("j: the character: every step and mood is drawn, none is the same", new Set(pics.slice(6)).size === 54 && !pics.some(x => /undefined|NaN/.test(x)));
+}
+
+const LONG = (min, last = "2026-12-22T10:00") => {
+	const out = [];
+	for (let i = 0; min > 0; i++, min -= 180) out.unshift(rec(new Date(at(last) + 9 * 36e5 - i * 864e5).toISOString().slice(0, 16), Math.min(180, min)));
+	return out;
+};
+if (on("k")) {
+	const v = await app("2026-12-23T16:00", {prefs: {...SEEN, ...QUESTS, goal: "juken", spName: "こはる"}, sessions: LONG(150), mycity: CITY}),
+		dots = () => v.js('()=>[!$("stDot").hidden,!$("qDot").hidden]');
+	ok("k: nothing new at the start: no dot", !(await dots())[0], await dots());
+	let r = await v.study("2026-12-23T16:00", 15, "2026-12-23T16:15");
+	ok("k: the next station with its bar, one only", /次：建物「天文台」 ?あと15分/.test(r) && (await v.p.evaluate(() => document.querySelectorAll("#reward .rn").length)) === 1, r);
+	ok("k: the character is on the card", await v.has("#reward .rglow .spirit svg"));
+	ok("k: no story to read yet", !(await v.has("#rwRead")));
+	await fits(v, "#reward", "road-card");
+	await v.p.setViewportSize({width: 360, height: 640});
+	await wait(500);
+	ok("k: the next station is in sight at 360x640", await v.p.evaluate(() => { const e = document.querySelector("#reward .rn").getBoundingClientRect(), b = document.querySelector("#reward .rbody").getBoundingClientRect(); return e.height > 0 && e.bottom <= b.bottom + 1; }));
+	await v.p.setViewportSize({width: 390, height: 844});
+	r = await v.study("2026-12-23T16:40", 25, "2026-12-23T17:05");
+	ok("k: what opened: the place large, the rest in one line", /新しい建物が開きました ?天文台/.test(r) && /第2章「放課後の鐘」、灯り精「ふたば」、服「月明かりの夢想家」も/.test(r), r);
+	ok("k: one offer: the new chapter", /「放課後の鐘」を読む/.test(await v.text("#rwRead")) && (await v.p.evaluate(() => document.querySelectorAll("#reward .rlink").length)) === 1);
+	ok("k: a dot at その他 and 物語 until it is read", (await dots()).join() === "true,true", await dots());
+	await fits(v, "#reward", "road-open");
+	await v.tap("#rwRead");
+	await wait(900);
+	ok("k: the reader opens over the card", (await v.p.evaluate(() => document.querySelector("#book").open)) && /放課後の鐘/.test(await v.text("#bookNo")));
+	ok("k: read: the dot is gone", (await dots()).join() === "false,false", await dots());
+	for (const [w, h] of LOW) {
+		await v.p.setViewportSize({width: w, height: h});
+		await wait(350);
+		await v.shot(`book-${w}x${h}`);
+		const bad = await v.p.evaluate(() => {
+			const t = document.querySelector("#bookTxt"),
+				a = document.querySelector("#bookArt").getBoundingClientRect(),
+				out = [];
+			if (t.scrollHeight > t.clientHeight + 2) out.push(`text ${t.scrollHeight} in ${t.clientHeight}`);
+			if (a.height < 130 || a.width < 200) out.push("small picture");
+			for (const i of ["bookX", "bookNext"]) {
+				const e = document.getElementById(i),
+					b = e.getBoundingClientRect(),
+					x = document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2);
+				if (b.height < 43.5 || b.width < 43.5 || (x !== e && !e.contains(x)) || b.bottom > innerHeight) out.push(i);
+			}
+			return out;
+		});
+		ok(`k: reader ${w}x${h}: picture, words and buttons are all there`, !bad.length, bad);
+	}
+	await v.p.setViewportSize({width: 390, height: 844});
+	await wait(400);
+	const first = await v.text("#bookTxt");
+	await v.tap("#bookArt");
+	await wait(300);
+	ok("k: a tap on the picture goes on", (await v.text("#bookTxt")) !== first && (await v.p.evaluate(() => [...document.querySelectorAll("#bookDots i")].findIndex(x => x.className === "on"))) === 1);
+	await v.tap("#bookTxt");
+	for (let i = 0; i < 3; i++) await v.tap("#bookNext"), await wait(200);
+	ok("k: the last page stays when it is tapped", /閉じる/.test(await v.text("#bookNext")) && (await v.tap("#bookArt"), await v.p.evaluate(() => document.querySelector("#book").open)));
+	await v.tap("#bookNext");
+	await wait(400);
+	ok("k: closed: the reward card is still there", !(await v.p.evaluate(() => document.querySelector("#book").open)) && (await v.has("#rwAgain")));
+	/* 23:10: the chapter waits */
+	await v.js('()=>{sessions.push(...[1,2].map(i=>({...sessions[0],id:"x"+i,min:130,start:sessions[0].start-i*864e5,end:sessions[0].end-i*864e5})));sessions.sort((a,b)=>a.start-b.start);store.set("sessions",sessions);P.lookOn=null;return 1}');
+	r = await v.study("2026-12-23T23:05", 50, "2026-12-23T23:55");
+	ok("k: at a time to rest: the chapter is told, but not offered, and there is no next station", /星へ向かう列車/.test(r) && !(await v.has("#rwRead")) && !(await v.has("#reward .rn")), r);
+	ok("k: the dot keeps it", (await dots())[0]);
+	await end(v, "k");
+}
+if (on("l")) {
+	/* 60 hours, chapters 1 to 4 read, saved before there was a road */
+	const v = await app("2026-12-23T16:00", {prefs: {...SEEN, ...QUESTS, goal: "juken", spName: "こはる", read: {1: 1, 2: 1, 3: 1, 4: 1}}, sessions: LONG(3620), mycity: CITY}),
+		mood = () => v.js("()=>spiritMood()");
+	ok("l: saved data from before: no dot, looks are not news", await v.js('()=>$("stDot").hidden&&P.lookOn.includes("orbit")&&P.stSeen===3620'));
+	await v.p.evaluate(() => (location.hash = "#story"));
+	await wait(1500);
+	ok("l: the right step", /こはる（はなさき）/.test(await v.text("#spriteName")), await v.text("#spriteName"));
+	ok("l: no far number for the next form", /ゆっくり育っています/.test(await v.text("#spriteSub")));
+	const road = await v.p.evaluate(() => ({li: [...document.querySelectorAll("#road li")].map(x => x.className), later: [...document.querySelectorAll("#road .later")].map(x => x.innerText.trim()).join(""), next: document.querySelector("#road .next").innerText.replace(/\s+/g, " "), all: document.querySelector("#road").innerText}));
+	ok("l: later stones say nothing, the next one says what is missing", road.li.filter(x => /later/.test(x)).length === 2 && road.later === "" && /お話「遠まわりの日」 あと4時間40分/.test(road.next) && !/？？？/.test(road.all), road);
+	ok("l: a way back to the older ones", (await v.tap("#roadMore").catch(() => 0), await v.p.evaluate(() => (document.querySelector("#roadMore").scrollIntoView({block: "center"}), 1)), await wait(400), await v.tap("#roadMore"), await wait(500), await v.p.evaluate(() => !!document.querySelector('#road [data-ch="1"]') && document.querySelector("#roadMore").hidden)));
+	ok("l: what was read stays read, the others are marked", await v.p.evaluate(() => [1, 2, 3, 4].every(n => !document.querySelector(`#road [data-ch="${n}"] .newtag`)) && [5, 6, 7, "e20"].every(n => document.querySelector(`#road [data-ch="${n}"] .newtag`))));
+	ok("l: pictures on the stones of the story", await v.p.evaluate(() => document.querySelectorAll("#road [data-ch] .stn svg").length === document.querySelectorAll("#road [data-ch]").length));
+	for (const [w, h] of LOW) {
+		await v.p.setViewportSize({width: w, height: h});
+		await v.p.evaluate(() => {
+			scrollTo(0, 0);
+			renderStory();
+		}).catch(() => v.js("()=>{scrollTo(0,0);renderStory()}"));
+		await wait(500);
+		await v.shot(`story-${w}x${h}`);
+		const bad = await v.p.evaluate(() => {
+			const out = [];
+			if (document.documentElement.scrollWidth > innerWidth) out.push("too wide");
+			for (const e of document.querySelectorAll("#v-story button,#v-story summary")) {
+				const b = e.getBoundingClientRect();
+				if (b.width && (b.height < 43.5 || b.right > innerWidth + 0.5)) out.push(`${e.id || e.className} ${b.width}x${b.height}`);
+			}
+			for (const e of document.querySelectorAll("#road b,#road small,#spriteName")) if (e.getBoundingClientRect().width && e.scrollWidth > e.clientWidth + 1) out.push("cut: " + e.textContent);
+			return out;
+		});
+		ok(`l: page ${w}x${h}: nothing cut, every target 44 px`, !bad.length, bad);
+	}
+	await v.p.setViewportSize({width: 844, height: 390});
+	await v.tap("#spriteEdit summary");
+	ok("l: on a phone on its side the name can be changed", await v.has("#spriteIn"));
+	await v.p.setViewportSize({width: 390, height: 844});
+	ok("l: awake by day", (await mood()) === "awake");
+	await v.to("2026-12-23T23:30");
+	ok("l: rests at night", (await mood()) === "rest");
+	await v.to("2026-12-27T14:00");
+	ok("l: a Sunday without study: awake while the week is open, never sad", (await mood()) === "awake");
+	await v.p.evaluate(() => (location.hash = "#room"));
+	for (const d of [21, 22, 23, 24, 25]) await v.js(`()=>{sessions.push({...sessions[0],id:"w${d}",min:20,start:${at("2026-12-21T12:00")}+${d - 21}*864e5,end:${at("2026-12-21T12:20")}+${d - 21}*864e5});return 1}`);
+	ok("l: rests on a free day once the week has its five days", (await mood()) === "rest");
+	await v.study("2026-12-27T15:00", 50, "2026-12-27T15:50");
+	await v.study("2026-12-27T16:00", 15, "2026-12-27T16:15");
+	ok("l: glad when today's goal is reached", (await mood()) === "bright" && (await v.has("#reward .rglow.st .spirit svg")) && (await v.has("#reward .stamp.big")));
+	await v.shot("road-goal");
+	await end(v, "l");
+	/* a new visitor: the character still sleeps */
+	const n = await app("2026-12-23T16:00", {prefs: {...BASE, read: {}, goal: "juken"}, mycity: CITY}, 390, 664);
+	await n.p.evaluate(() => (location.hash = "#story"));
+	await wait(900);
+	ok("l: before the first session: asleep, one station, no number, no dot", /まだ眠っています/.test(await n.text("#spriteName")) && /はじめての集中のあとに/.test(await n.text("#road .next")) && !/あと\d/.test(await n.text("#road")) && !(await n.has("#roadMore")) && (await n.js('()=>$("stDot").hidden')), await n.text("#road"));
+	await n.shot("story-new");
+	await end(n, "l new");
 }
 await b?.close();
 srv.close();

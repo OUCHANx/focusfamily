@@ -54,7 +54,7 @@ ok("every clock face has its file", FACES.slice(1).filter(([k]) => !fs.existsSyn
 		files = ["look", "clock", "sign"].flatMap(d => fs.readdirSync(path.join(F, d)).filter(f => f.endsWith(".woff2") && !f.startsWith("colon-")).map(f => `${d}/${f.split(/[-.]/)[0]}`));
 	ok("every file of letters is in the list of makers", [...new Set(files)].filter(f => !list.includes("`" + f + "`")), []);
 	ok("every maker of the list has his line in the licence text", [...list.matchAll(/^\| ([^|]+) \| [^|]+ \| `@?[^`]+@[\d.]+`/gm)].map(m => m[1]).filter(n => !law.includes(`\n${n}: `)), []);
-	/* a sign that only one weight has would stand too strong between thin ones (it was so with 﨑 in すっきり) */
+	/* a sign that only one weight has would stand too strong between thin ones (a sign that neither weight has, like 﨑 in すっきり, still comes from FF Maru and is a little stronger) */
 	const signs = (css, w) => new Set([...css.matchAll(/font-weight:([\d ]+);[^}]*unicode-range:([^}]*)}/g)].filter(m => m[1] === w).flatMap(m => m[2].split(",").flatMap(r => { const [a, b] = r.slice(2).split("-").map(x => parseInt(x, 16)); return range(a, b || a); })));
 	ok("every look: sentences and titles have the same signs", LOOKS.slice(1).map(([k, n]) => { const css = read(`look/${k}.css`), [a, b] = ["1 600", "601 1000"].map(w => signs(css, w)); return n + " " + [...a].filter(c => !b.has(c)).concat([...b].filter(c => !a.has(c))).map(c => String.fromCodePoint(c)).join(""); }).filter(x => !x.endsWith(" ")), []);
 	ok("names: 邉 齊 凜 瑛 颯 come in the letters of every look", LOOKS.slice(1).filter(([k]) => ![0x9089, 0x9f4a, 0x51dc, 0x745b, 0x98af].every(c => read(`look/${k}.css`).split("\n").some(l => /-n1\.woff2/.test(l) && l.includes("U+" + c.toString(16).toUpperCase())))).map(x => x[1]), []);

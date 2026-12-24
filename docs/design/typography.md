@@ -74,7 +74,7 @@ Rule for a look: sentences must be readable for an hour. Letters with much chara
 
 **What is made equal in every file** (`tools/letters.py`), so that no screen breaks: kanji and kana as large as in FF Maru, a full-width sign exactly 1 em wide, the middle of the line 880/120, all figures equally wide and at most .7 em, colon and space at most .34 em, the colon in the middle of the figures, thin pens a little stronger. A sign a look does not have comes from FF Maru, in sentences and in titles alike (a sign that only one of the two had stood too strong in a sentence).
 
-**Clock faces.** 19 of them and まるもじ, `0-9 :` only, 1 to 4 kB each, plus hearts, stars, flowers or one round dot in the place of the colon and five colours: pale ones on the dark plate (`--fv-sakura` …), the dark text colours of the app on a card. The figures of `#clock`, `#fvClock` and `#sleepClock` come from `--fig`; the small timer window gets them from `Letters.css()`.
+**Clock faces.** 20 of them and まるもじ, `0-9 :` only, 1 to 4 kB each, plus hearts, stars, flowers or one round dot in the place of the colon and five colours: pale ones on the dark plate (`--fv-sakura` …), the dark text colours of the app on a card. The figures of `#clock`, `#fvClock` and `#sleepClock` come from `--fig`; the small timer window gets them from `Letters.css()`.
 
 **Places and moments.** Never set a font for them; mark the words:
 

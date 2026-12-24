@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-D879NfwcLVBjK5uMOeMRaqpHIq8zhrkgjIUWMRF0QTM=' 'sha256-bgx7UbOPxBjgcByTjItgd7mYMQDmE7FkWJiFZNQZdOs=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-R/KolDT8oD9SPeYmABo1VjWYLqzINoWPbNcy9alzCOM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-D879NfwcLVBjK5uMOeMRaqpHIq8zhrkgjIUWMRF0QTM=' 'sha256-sMr6eiw2WUj0t30dbmy4QAmQHQuuwRCITFMYc52BkGE=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-b09big+w7yXhlSNB/6sbIw5qPE7q4MdX38/LOCeOoYM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -326,7 +326,7 @@ try {
 		"./js/ground.js": "./js/ground.js?v=38a6be",
 		"./js/icons.js": "./js/icons.js?v=870a32",
 		"./js/journey.js": "./js/journey.js?v=589615",
-		"./js/letters.js": "./js/letters.js?v=1e5b9b",
+		"./js/letters.js": "./js/letters.js?v=5e0a42",
 		"./js/log.js": "./js/log.js?v=e3334a",
 		"./js/meadow.js": "./js/meadow.js?v=119584",
 		"./js/nature.js": "./js/nature.js?v=398d48",
@@ -7504,6 +7504,9 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 	cursor:pointer;
 	transition:transform var(--t-fast)
 }
+.ch-stamps .off{
+	display:none
+}
 .ch-stamps svg{
 	width:64px;
 	max-width:100%;
@@ -11583,6 +11586,17 @@ details.list summary{
 		height:84px
 	}
 }
+/* the question about a new version stands over the landscape, never over the words */
+@media(max-width:374.98px){
+	body:has(#newver:not([hidden])) .stage .no3d>.scene{
+		height:208px
+	}
+}
+@media(max-height:499.98px){
+	body:has(#newver:not([hidden])) .stage .no3d>.scene{
+		height:144px
+	}
+}
 /* ===== the study moment (uib, 2026-12-24): reward card, timer sheet, focus view and break, shared start, music =====
    Stands last, after the shared parts. */
 /* --- the reward card. Head (picture, title, sum) and foot (answers, one offer) stand still, only what lies between may move; Float takes away the least important things (.f1 to .f5) until everything fits */
@@ -12206,7 +12220,7 @@ details.list summary{
 		padding-inline-end:var(--hit-l)
 	}
 	/* the fullest card: the line to rest runs on below the ✕, so that it needs one line only */
-	.f5 .rcare{
+	.f5 .ru+.rcare{
 		margin-inline-end:calc(-1*var(--hit-l));
 		text-align:start;
 		text-wrap:wrap
@@ -15601,7 +15615,7 @@ const FILES = {
 	"js/ground.js": "38a6be",
 	"js/icons.js": "870a32",
 	"js/journey.js": "589615",
-	"js/letters.js": "1e5b9b",
+	"js/letters.js": "5e0a42",
 	"js/log.js": "e3334a",
 	"js/meadow.js": "119584",
 	"js/nature.js": "398d48",
@@ -21486,6 +21500,8 @@ $("b-town").onclick = () => {
 	const setFold = v => {
 		if (!v) sheetSolo();
 		hl.classList.toggle("min", v);
+		/* it opens at its head, not where the sheet before the session was scrolled to */
+		if (!v) hl.scrollTop = 0;
 		fb.setAttribute("aria-label", t(v ? "unfold" : "fold"));
 		store.set("hudMin", v);
 		if (S.phase !== "idle") renderTimer();
@@ -22857,7 +22873,8 @@ const Chat = {
 					b.innerHTML = `${stampPic(k)}<span>${stampHtml(k)}</span>`;
 					st.insertBefore(b, st.children[at] || null);
 				}
-				st.children[at++].hidden = g !== this.group;
+				/* a class, not hidden: small phones show the stamps of all groups in one row */
+				st.children[at++].classList.toggle("off", g !== this.group);
 			}
 		for (const b of el.querySelectorAll("[data-sg]"))
 			b.setAttribute("aria-pressed", b.dataset.sg === this.group);
@@ -48288,7 +48305,7 @@ const ccPics = id => {
 		col = {
 			skin: SKC(a.skin),
 			hair: HCC(a.hair.color ?? ccAv.hc),
-			eye: ccAv.eyeC || EYE_COLS[0],
+			eye: ccAv.eyeC || AVM.eyeFor(HCC(a.hair.color ?? ccAv.hc)),
 			cloth: ccTop()
 		},
 		draft = k =>

@@ -136,6 +136,8 @@ async function put(k, v) {
 	if (!ok) {
 		if (was == null) delete P[k];
 		else P[k] = was;
+		/* another choice may have been saved meanwhile, and this one with it */
+		saveP();
 		Letters.set(P);
 		draw();
 		return say("いまは読みこめませんでした。つながっているときに、もう一度えらんでください。");

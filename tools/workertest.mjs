@@ -18,8 +18,10 @@ const ok = (name, good, x = "") => {
 	if (!good) bad++;
 	console.log(good ? "ok  " : "FAIL", name, good ? "" : JSON.stringify(x));
 };
-/* net: what the site gives out now (page), what is lost on the way (lost), how long the page needs (slow), no connection (off) */
+/* net: what the site gives out now (page), what is lost on the way (lost), how long the page needs (slow), how much later each script comes than the one before it (late),
+   no connection (off) */
 function browser(net) {
+	let nth;
 	const boxes = new Map(),
 		on = {},
 		key = q => (typeof q === "string" ? new URL(q, HOME).href : q.url),
@@ -49,6 +51,7 @@ function browser(net) {
 			if (net.off || net.lost?.test(u)) throw new TypeError("Failed to fetch");
 			const page = u === HOME || u === HOME + "index.html";
 			if (page && net.slow) await wait(net.slow);
+			if (!page && net.late) await wait(net.late * (nth = (nth || 0) + 1));
 			return new Response(page ? net.page : "focusfamily " + u, {status: 200, headers: {"content-type": page ? "text/html" : "text/plain"}});
 		},
 		clients = {list: [], opened: [], claim() {}, matchAll: async () => clients.list, openWindow: async u => clients.opened.push(u)},
@@ -60,7 +63,8 @@ function browser(net) {
 		on[n]({...e, waitUntil: p => later.push(p), respondWith: p => (answer = p)});
 		const r = await Promise.resolve(answer).catch(() => null);
 		const text = r && (await r.clone().text());
-		await Promise.all(later);
+		/* as in a browser: what is added while it waits is waited for as well */
+		for (let i = 0; i < later.length; i++) await later[i].catch(() => {});
 		return text;
 	};
 	return {
@@ -94,6 +98,22 @@ const missing = (b, page) => scripts(page).filter(u => !b.kept().has(u)),
 	net.off = true;
 	const x = await b.page();
 	ok("next start without a connection: the page that opens has all its scripts", which(x) !== "nothing" && !missing(b, x).length, [which(x), missing(b, x).length]);
+}
+{
+	/* the scripts of the new version come one after the other; in the middle of it the old page, which runs already, hands over its list */
+	const net = {page: OLD},
+		b = browser(net);
+	await b.page();
+	await b.run(OLD);
+	await b.tell(OLD);
+	Object.assign(net, {page: PAGE, slow: 60, late: 4});
+	const opening = b.page();
+	await wait(110);
+	await b.tell(OLD);
+	await opening;
+	net.off = true;
+	const x = await b.page();
+	ok("the list of the old page in the middle of an update throws nothing of the new version away", which(x) === "new" && !missing(b, x).length, [which(x), missing(b, x).length]);
 }
 {
 	/* one new script does not come: a whole old version is better than half of a new one */

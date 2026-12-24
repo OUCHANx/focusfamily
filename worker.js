@@ -23,14 +23,18 @@ const skip = u => !u.href.startsWith(HOME) || /\/(admin\.html|version\.json|sw\.
 const fixed = u => u.search.startsWith("?v=") || u.pathname.includes("/vendor/");
 const has = async q => await (await caches.open(CACHE)).match(q) || caches.match(q);
 /* what a filter or another address put in the place of the page is not kept */
+/* how many new pages are on their way right now: until one is whole, no kept page names its scripts */
+let coming = 0;
 const put = async (key, r) => {
+  const page = key === full(PAGE);
+  if (page) coming++;
   try {
     if (r.status !== 200 || r.redirected) return;
-    if (key === full(PAGE) || key === full(HELP)) {
+    if (page || key === full(HELP)) {
       const x = await r.text();
       if (!x.toLowerCase().includes("focusfamily")) return;
       /* a slow line shows the old page while the new one still comes: its scripts are fetched here. When one of them does not come, the old page stays kept */
-      if (key === full(PAGE)) await Promise.all([...x.matchAll(/"\.\/(js\/[^"]+\?v=\w+)"/g)].map(async ([, f]) => {
+      if (page) await Promise.all([...x.matchAll(/"\.\/(js\/[^"]+\?v=\w+)"/g)].map(async ([, f]) => {
         if (await has(full(f))) return;
         const q = await fetch(full(f));
         if (q.status !== 200 || q.redirected) throw 0;
@@ -39,7 +43,7 @@ const put = async (key, r) => {
       r = new Response(x, {headers: {"content-type": "text/html; charset=utf-8"}});
     }
     await (await caches.open(CACHE)).put(key, r);
-  } catch (e) {}
+  } catch (e) {} finally { if (page) coming-- }
 };
 /* copies of older workers go as soon as the page itself is stored here */
 async function sweep() {
@@ -59,10 +63,11 @@ async function keep({keep, files, waits, page}) {
   }));
   /* the help page is asked for anew each time the worker starts: its telephone numbers must not grow old */
   if (!helped) await put(full(HELP), await fetch(HELP, {cache: "no-cache"}).then(r => { helped = r.ok; return r }, () => new Response("")));
-  if (!Array.isArray(files) || !files.length) return;
+  const kept = await c.keys();
+  if (coming || !Array.isArray(files) || !files.length) return;
   /* the page that asks can be an older one than the page that is kept: what the kept one names stays */
   const now = new Set([...core, ...files.map(full)]), p = await (await c.match(full(PAGE)))?.text() || "";
-  for (const q of await c.keys()) if (fixed(new URL(q.url)) && !now.has(q.url) && !p.includes(q.url.slice(HOME.length))) await c.delete(q);
+  for (const q of kept) if (fixed(new URL(q.url)) && !now.has(q.url) && !p.includes(q.url.slice(HOME.length))) await c.delete(q);
 }
 
 /* the page; invitations and other endings of the address all share one copy. A page that a filter put in its place is not kept.

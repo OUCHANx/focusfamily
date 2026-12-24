@@ -223,10 +223,11 @@ await part("d", async () => {
 });
 await part("e", async () => {
 	/* yesterday can be last week: every record is put on a day of this week or of the one before */
-	const mon = new Date(NOW + 9 * 36e5);
+	/* the day begins at 4:00 */
+	const mon = new Date(NOW + 5 * 36e5);
 	mon.setUTCHours(0, 0, 0, 0);
 	mon.setUTCDate(mon.getUTCDate() - ((mon.getUTCDay() + 6) % 7));
-	const at = d => +mon - 9 * 36e5 + d * 864e5 + 1000,
+	const at = d => +mon - 5 * 36e5 + d * 864e5 + 1000,
 		rec = (d, min, subjName, cat) => ({id: "r" + d + subjName, start: at(d), end: at(d) + min * 6e4, min, subj: "", subjName, cat, memo: "ひみつのメモ", mode: 25, pauses: 0, pausedMin: 0, leaves: 0, seat: 3, map: "grand"}),
 		LONG = "とてもながい名前の科目をここにかく",
 		subjects = [{id: "a", name: "英語", cat: "lang", goal: 60}, {id: "b", name: "数学", cat: "sci", goal: 600}, {id: "c", name: LONG, cat: "hum", goal: 90}],

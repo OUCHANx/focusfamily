@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-qmbGBuaKGyOzL+Pu4k1dq16rQyEuBrWIP5k1q6xnxEE=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-7XwRD0vPMSlEgjhNhKr/bcVoDHTZx3AGlk5sZEny/WM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-qmbGBuaKGyOzL+Pu4k1dq16rQyEuBrWIP5k1q6xnxEE=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-hWLBeqTSeAiwKhD2TJb4EC2bOx6CZUOTLWGvJElCltI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -7957,6 +7957,9 @@ button.d{
 #recQ{
 	margin:var(--space-2) 0 0
 }
+#recQ button{
+	padding-inline:var(--space-3)
+}
 #recFeel .chips{
 	margin:0
 }
@@ -7972,6 +7975,15 @@ button.d{
 	}
 	#hist .recs [data-rec]{
 		grid-template-columns:3.6em minmax(0,1fr) auto
+	}
+	#v-log .calgrid .stamp{
+		top:-3px;
+		right:-3px
+	}
+	#v-log .stat .v small{
+		display:inline-block;
+		margin-inline-start:0;
+		font-size:var(--fs-1)
 	}
 }
 /* in the calendar: in the corner of the day */
@@ -30419,7 +30431,7 @@ const RecSheet = {
 		$("recMin").value = row ? row.min : 30;
 		$("recCap").textContent = hand ? "" : t("recCap", {n: cap});
 		$("recQ").hidden = !hand;
-		$("recQ").innerHTML = [30, 45, 60, 90, 120]
+		$("recQ").innerHTML = [30, 60, 90, 120]
 			.map(n => `<button type="button" data-n="${n}">${esc(hmFmt(n))}</button>`)
 			.join("");
 		$("recMemo").value = row?.memo || "";
@@ -31282,6 +31294,8 @@ function openCare(first = "careNot") {
 		d.setAttribute("aria-labelledby", "careT");
 		document.body.append(d);
 	}
+	/* a message may still stand in the dialog from the time before */
+	for (const k of ["toast", "live"]) if (d.contains($(k))) document.body.append($(k));
 	d.innerHTML = `<div class="sh"><h2 id="careT" tabindex="-1" autofocus>${esc(t("careT"))}</h2><button type="button" class="close" aria-label="${esc(t("careClose"))}">✕</button></div><p>${esc(t("careTell"))}</p><div class="acts"><a class="btn main" href="help/#tsurai" target="_blank" rel="noopener">${esc(t("careGo"))}</a></div><p><b>${esc(t("careNow"))}</b></p><div class="acts"><a class="btn" href="tel:119">${esc(t("care119"))}</a><a class="btn" href="tel:110">${esc(t("care110"))}</a></div><p class="note">${esc(t(first))}</p>`;
 	d.querySelector("button").onclick = () => d.close();
 	if (!d.open) d.showModal();
@@ -31358,7 +31372,7 @@ const Week = {
 					catColor: catCol,
 					subjects: this.subj
 				});
-				pic.name = `focusfamily-${dayKey(w.from)}.png`;
+				pic.name = `focusfamily-${ymd(w.from)}.png`;
 			}
 		} catch (e) {}
 		if (n !== this.n) return;

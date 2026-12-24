@@ -55,6 +55,9 @@ if (on("a")) {
 	ok("a: the hours, over the full hour and over midnight; typed records have none", [20, 21, 23, 0, 8].map(i => Math.round(h[i])).join() === "20,20,30,30,0" && LOG.topHour(LOG.hours([rec("2026-12-23T20:40", 40), rec("2026-12-23T21:00", 30)])) === 21 && LOG.topHour(Array(24).fill(0)) === -1, h);
 	const S = [{id: "a", name: "英語"}, {id: "b", name: "数学"}, {id: "c", name: "数学II"}];
 	ok("a: a to-do says its subject and length", JSON.stringify(["数学IIのワーク ３０分", "英語 単語50個", "かたづけ 3分"].map(x => LOG.guess(x, S))) === '[{"subj":"c","min":30},{"subj":"a"},{}]');
+	const {weekOf, weekText} = await import(path.join(ROOT, "js/week.js"));
+	const wk = weekOf([rec("2026-12-22T10:00", 60), rec("2026-12-23T12:00", 45, "数学", {hand: 1})], S, 0, new Date(at("2026-12-23T18:00")));
+	ok("a: the picture for the family says how much of the week was typed in", wk.total === 105 && wk.hand === 45 && /うち手入力は45分/.test(weekText(wk)), [wk.hand, weekText(wk)]);
 	/* typed records and the tasks */
 	const P = {goal: "read", subjects: S},
 		all = [rec("2026-12-23T10:00", 5), rec("2026-12-23T12:00", 60, "数学", {hand: 1})],
@@ -127,7 +130,7 @@ function dress(v) {
 	};
 	/* the finger goes where the thing is, after it has been scrolled into sight */
 	v.press = async s => {
-		await v.p.evaluate(x => [...document.querySelectorAll(x)].find(e => e.getClientRects().length)?.scrollIntoView({block: "center"}), s);
+		await v.p.evaluate(x => [...document.querySelectorAll(x)].find(e => e.getClientRects().length)?.scrollIntoView({block: "center", behavior: "instant"}), s);
 		await wait(150);
 		await v.tap(s);
 		await wait(250);
@@ -276,6 +279,18 @@ if (on("d")) {
 	ok("d: a day in October: its month opens, the day has it", /2026年10月/.test(await v.text("#calMon")) && /5日（月） 手入力 英語 45 分/.test(await v.text("#hist")), await v.text("#hist"));
 	const cl = await v.js("()=>cleanRows(sessions).filter(s=>s.hand).length");
 	ok("d: a backup keeps the mark", cl === 2, cl);
+	/* words of despair */
+	const n1 = (await v.get("sessions")).length;
+	await v.press("#b-rec");
+	await v.p.fill("#recMemo", "もう死にたい");
+	await v.press("#recOk");
+	await wait(400);
+	ok("d: words of despair: help opens, nothing is stored", (await v.js(`()=>$("care").open`)) && (await v.get("sessions")).length === n1);
+	await v.js(`()=>{document.querySelectorAll("dialog[open]").forEach(d=>d.close());return 1}`);
+	await v.p.fill("#v-log .td-in input", "もう死にたい");
+	await v.p.press("#v-log .td-in input", "Enter");
+	await wait(400);
+	ok("d: also in the to-do list", (await v.js(`()=>$("care").open`)) && !JSON.stringify(await v.get("prefs")).includes("死にたい"));
 	/* a student who has only typed so far still gets the first reward */
 	await end(v, "d");
 	const n = await app("2026-12-23T18:00", {prefs: {...BASE, akTold: false, closetOpen: false}, sessions: [rec("2026-12-22T10:00", 55, "英語", {hand: 1})]});
@@ -358,6 +373,11 @@ if (on("f")) {
 	await two(`()=>{Rec.add({subj:"b",subjName:"数学",cat:"sci",min:10,memo:"",start:now()-6e5,end:now()});return 1}`);
 	await wait(500);
 	let s = await v.get("sessions");
+	for (let i = 0; i < 40 && !s.some(x => x.hand); i++) {
+		await wait(500);
+		s = await v.get("sessions");
+	}
+	await wait(500);
 	ok("f: the other tab does not bring back what was deleted, nor the old subject", s.length === 2 && !s.some(x => x.id === "r1") && s.find(x => x.id === "r2").subjName === "英語", s);
 	ok("f: and both tabs show the same", (await v.js("()=>sessions.length+sumMin(sessions)")) === (await two("()=>sessions.length+sumMin(sessions)")));
 	await p2.close();

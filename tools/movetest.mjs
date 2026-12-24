@@ -71,7 +71,9 @@ const srv = http
 		fs.createReadStream(f).pipe(s);
 	})
 	.listen(0);
-const b = await chromium.launch(process.env.CHROME ? {executablePath: process.env.CHROME} : {channel: "chrome"}),
+/* without a language of the machine Chromium calls every file with a Japanese name "download" */
+const env = {...process.env, LANG: process.env.LANG || "C.UTF-8"},
+	b = await chromium.launch(process.env.CHROME ? {executablePath: process.env.CHROME, env} : {channel: "chrome", env}),
 	BASE = `http://localhost:${srv.address().port}/index.html`,
 	PRE = "focusfamily.v1.";
 /* pr null: an empty phone. sess: number of saved records */

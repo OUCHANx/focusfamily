@@ -7253,8 +7253,12 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 	.fr-do:not(:has(.fr-go)) .fr-chw{
 		display:none
 	}
+	.fr-do:has(.fr-go){
+		padding-left:0
+	}
 	.fr .f.pm .u-person,.fr .pl{
-		flex-wrap:wrap
+		flex-wrap:wrap;
+		row-gap:0
 	}
 	.fr :is(.f.pm,.pl) .u-txt{
 		flex:1 1 calc(100% - 80px)

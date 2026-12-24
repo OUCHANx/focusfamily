@@ -10760,6 +10760,7 @@ input.u-sw:disabled{
 	--fv-rest:rgba(14,82,74,.9);
 	--fv-halt:rgba(66,54,116,.9);
 	--fv-mint:#a9f0d4;
+	--fv-glow:rgba(255,214,110,.35);
 	--rw-glow:var(--tile-sun);
 	--tick:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.500 12.500l4 4 7.500-8.500'/%3E%3C/svg%3E")}
 /* yellow light on night paper turns olive: there the glow is the violet of dusk */
@@ -10833,7 +10834,7 @@ input.u-sw:disabled{
 	margin-left:-7px;
 	border-radius:50%;
 	background:var(--sun1,var(--sun));
-	box-shadow:0 0 0 3px rgba(255,214,110,.35),0 0 14px var(--sun)
+	box-shadow:0 0 0 3px var(--fv-glow),0 0 14px var(--sun)
 }
 [data-ph=break] .fv-bar{
 	--sun:var(--fv-mint);
@@ -10870,7 +10871,7 @@ input.u-sw:disabled{
 .fv-clock{
 	font-size:var(--fs-clock-s);
 	font-weight:var(--fw-clock);
-	line-height:1.15;
+	line-height:var(--lh-num);
 	letter-spacing:var(--ls-num);
 	white-space:nowrap;
 	font-variant-numeric:tabular-nums
@@ -11203,7 +11204,7 @@ body:has(#startD[open]) .stage .fview{
 .shline .shw b:has(time){
 	font-size:var(--fs-6);
 	font-weight:var(--fw-clock);
-	line-height:1.1
+	line-height:var(--lh-num)
 }
 .shline .shw:last-child{
 	padding-inline-end:var(--space-3)

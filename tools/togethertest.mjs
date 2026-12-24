@@ -110,7 +110,7 @@ a = await S(A);
 await ok("the session ends after 25 minutes, the break runs to the next start", a.phase === "break" && (await last(A)) === 25 && a.brk > 2 && a.brk <= 5.1 && (await A.evaluate(() => { const x = (__t.S.breakEnd + __t.Presence.offset) % 18e5; return x < 3e3 || x > 1797e3; })), JSON.stringify(a) + (await last(A)));
 await ok("the own length of the timer is as before", a.mode === 50);
 await until(() => A.evaluate(() => !document.getElementById("reward").hidden), 9e3);
-await ok("the card says who went through with me", /2人で、さいごまで/.test(await A.evaluate(() => document.getElementById("reward").textContent)), (await A.evaluate(() => document.getElementById("reward").textContent)).slice(0, 160));
+await ok("the card says who went through with me", /2人で、最後まで/.test(await A.evaluate(() => document.getElementById("reward").textContent)), (await A.evaluate(() => document.getElementById("reward").textContent)).slice(0, 160));
 await shut(A);
 await ok("then おつかれさま can be sent", !!(await until(async () => /おつかれさまを送る/.test(await line(A)), 6e3)), await line(A));
 await tap(A, "cheer");

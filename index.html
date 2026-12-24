@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-RAcebwocl7sDdiPuIF8Hz5KGNT/aVUz9HeuUXc/h7/U=' 'sha256-zQkXwA/AEJr+8CIhR3EPGTwjR7vj5GunNUkB+EYN9ck=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-7W6OD6G/kTm8LRldyXezmu43Mg/OvhBbOzyzsmjJeE4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-RAcebwocl7sDdiPuIF8Hz5KGNT/aVUz9HeuUXc/h7/U=' 'sha256-zQkXwA/AEJr+8CIhR3EPGTwjR7vj5GunNUkB+EYN9ck=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-RDMb5uvPwOQbPaaDFxwpTBfqJOPXkWaxSuepFMPfSDY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -9616,7 +9616,7 @@ input.u-sw:disabled{
 	transform:translate(-50%,-50%);
 	border:2px solid var(--edge);
 	border-radius:var(--r-l);
-	background:radial-gradient(90% 230px at 50% 0,var(--tile-sun) 20%,transparent),var(--panel);
+	background:radial-gradient(90% 230px at 50% 0,var(--rw-glow) 20%,transparent),var(--panel);
 	color:var(--ink);
 	box-shadow:var(--sh-4),0 0 0 100vmax rgba(var(--shade),.34);
 	text-align:center;
@@ -9869,12 +9869,7 @@ input.u-sw:disabled{
 	cursor:pointer
 }
 .rtodo input{
-	flex:none;
-	width:24px;
-	height:24px;
-	margin:0;
-	accent-color:var(--lamp2);
-	color-scheme:inherit
+	cursor:pointer
 }
 .rtodo:has(:checked){
 	background:var(--tile-mint);
@@ -9930,7 +9925,7 @@ input.u-sw:disabled{
 	width:18px;
 	height:18px;
 	border-radius:50%;
-	background:var(--st-on) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.500 12.500l4 4 7.500-8.500'/%3E%3C/svg%3E") center/contain no-repeat
+	background:var(--st-on) var(--tick) center/contain no-repeat
 }
 .rtasks em{
 	flex:none;
@@ -10103,11 +10098,9 @@ input.u-sw:disabled{
 	display:none
 }
 @media(max-width:350px){
-	.f2 .rsum .rm b{
-		font-size:var(--fs-6)
-	}
-	.f2 .rsum .rm{
-		font-size:var(--fs-2)
+	.f2 .rsum .rm span{
+		position:absolute;
+		clip-path:inset(50%)
 	}
 	.reward .btn.rlink{
 		padding:0;
@@ -10425,6 +10418,9 @@ input.u-sw:disabled{
 	max-width:100%;
 	padding:0 var(--space-3)
 }
+.tsubj .u-chip i{
+	box-shadow:inset 0 0 0 1.5px rgba(var(--shade),.14)
+}
 .tsubj .u-chip span{
 	overflow:hidden;
 	text-overflow:ellipsis
@@ -10517,7 +10513,37 @@ input.u-sw:disabled{
 	border-radius:inherit;
 	background:var(--st-on)
 }
-/* today's list */
+/* today's list: an empty one is only the line to write in */
+.hudL .td .note{
+	display:none
+}
+.hudL .td li{
+	gap:0
+}
+.hudL .td .on{
+	border-color:transparent;
+	border-radius:var(--r-m);
+	background:var(--pick);
+	box-shadow:inset 0 0 0 2px var(--pick-edge)
+}
+.hudL .td .on .td-go{
+	background:none;
+	box-shadow:none
+}
+.hudL .td input,.rtodo input{
+	appearance:none;
+	flex:none;
+	width:28px;
+	height:28px;
+	margin:0;
+	border:2.5px solid var(--off);
+	border-radius:50%;
+	background:var(--card)
+}
+.hudL .td input:checked,.rtodo input:checked{
+	border-color:var(--st-on);
+	background:var(--st-on) var(--tick) center/contain no-repeat
+}
 .stage .hudL>.todoBox{
 	margin-top:var(--space-5)
 }
@@ -10606,7 +10632,8 @@ input.u-sw:disabled{
 	flex:1 1 auto;
 	min-height:var(--hit-l);
 	margin:0;
-	word-break:keep-all
+	padding-inline:var(--space-3);
+	white-space:nowrap
 }
 .stage .hudL>.acts .main{
 	flex-grow:3;
@@ -10619,6 +10646,9 @@ input.u-sw:disabled{
 	margin:var(--space-2) 0
 }
 @media(max-width:600px),(max-height:499.98px){
+	.stage:has(.hudL:not([hidden],.min)) #netChip,body.fv #netChip{
+		display:none
+	}
 	.stage .hudL.hudL{
 		inset:auto var(--space-2) var(--bar-gap) auto;
 		width:min(var(--sheet-w),calc(100% - 2*var(--space-2)));
@@ -10673,8 +10703,19 @@ input.u-sw:disabled{
 /* a phone on its side: the minutes at the left, the subject at the right */
 @media(max-height:499.98px) and (min-width:601px){
 	.stage .hudL.hudL{
+		--top-row:52px;
 		width:min(640px,calc(100% - 2*var(--space-2)));
 		max-height:calc(100% - var(--bar-gap) - var(--space-2))
+	}
+	.stage .hudL>.acts{
+		padding-block:var(--space-1) var(--space-2)
+	}
+	.hudL #setup .tsub h4{
+		position:absolute;
+		clip-path:inset(50%)
+	}
+	.hudL .tmin #durV b{
+		font-size:var(--fs-8)
 	}
 	.hudL #setup:not([hidden],.test){
 		display:grid;
@@ -10697,7 +10738,10 @@ input.u-sw:disabled{
 	}
 	.hudL .tmemo{
 		grid-area:o;
-		margin:0
+		margin:var(--space-2) 0 0
+	}
+	.hudL .tlen{
+		padding-top:var(--space-2)
 	}
 	.hudL .plwk{
 		grid-column:1/-1
@@ -10712,7 +10756,13 @@ input.u-sw:disabled{
 :root{
 	--fv-plate:rgba(22,30,82,.88);
 	--fv-rest:rgba(14,82,74,.9);
-	--fv-halt:rgba(96,48,62,.9)}
+	--fv-halt:rgba(66,54,116,.9);
+	--fv-mint:#a9f0d4;
+	--rw-glow:var(--tile-sun);
+	--tick:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.500 12.500l4 4 7.500-8.500'/%3E%3C/svg%3E")}
+/* yellow light on night paper turns olive: there the glow is the violet of dusk */
+:root[data-night]{
+	--rw-glow:#4b4590}
 .fview{
 	--plate:clamp(224px,68vw,270px);
 	position:absolute;
@@ -10784,7 +10834,11 @@ input.u-sw:disabled{
 	box-shadow:0 0 0 3px rgba(255,214,110,.35),0 0 14px var(--sun)
 }
 [data-ph=break] .fv-bar{
-	--sun:var(--mint)}
+	--sun:var(--fv-mint);
+	--sun1:var(--fv-mint)}
+[data-ph=paused] .fv-bar{
+	opacity:.6
+}
 .fv-ph{
 	align-self:end;
 	display:flex;
@@ -10805,7 +10859,7 @@ input.u-sw:disabled{
 	background:var(--sun)
 }
 [data-ph=break] .fv-ph::before{
-	background:var(--mint)
+	background:var(--fv-mint)
 }
 [data-ph=paused] .fv-ph::before{
 	border-radius:2px;
@@ -10861,13 +10915,27 @@ input.u-sw:disabled{
 	background:var(--fv-halt)
 }
 [data-ph=break] .fv-sub{
-	padding:var(--space-1) var(--space-4) var(--space-1) var(--space-2);
+	padding:var(--space-2) var(--space-4);
 	border-radius:var(--r-pill);
 	background:var(--fv-rest)
 }
-[data-ph=break] .fv-sub .ic{
-	width:40px;
-	height:40px
+/* the picture of a break or a pause, under the clock */
+.fv-pic{
+	--pic:calc(var(--plate)*.21);
+	position:absolute;
+	left:50%;
+	bottom:calc(var(--plate)*.12);
+	width:var(--pic);
+	height:var(--pic);
+	margin-left:calc(var(--pic)/-2)
+}
+.fv-pic:empty{
+	display:none
+}
+.fv-pic :is(svg,.ic){
+	display:block;
+	width:100%;
+	height:100%
 }
 .fv-tip{
 	opacity:0;
@@ -10936,10 +11004,19 @@ body:has(#startD[open]) .stage .fview{
 		padding:calc(env(safe-area-inset-top,0px) + var(--top-row) + var(--space-2)) var(--space-3) 0 calc(env(safe-area-inset-left,0px) + var(--space-4));
 		gap:var(--space-1)
 	}
+	.fv-ph{
+		font-size:var(--fs-2)
+	}
+	.fv-clock.fv-clock{
+		font-size:var(--fs-clock-card)
+	}
+	.fv-clock.hr.hr{
+		font-size:var(--fs-7)
+	}
 	[data-ph=paused] .fv-sub,[data-ph=break] .fv-sub{
 		left:calc(100% + var(--space-3));
 		top:50%;
-		max-width:260px;
+		max-width:340px;
 		transform:translateY(-50%)
 	}
 }
@@ -11051,6 +11128,10 @@ body:has(#startD[open]) .stage .fview{
 #b-cont small span{
 	display:inline-block
 }
+/* the quiet ball keeps a clear sign in the evening too */
+.menu.quiet .go>.ball{
+	color:var(--lamp2)
+}
 .shline{
 	order:-1;
 	flex:1 0 100%;
@@ -11133,8 +11214,12 @@ body:has(#startD[open]) .stage .fview{
 .shline .sm{
 	display:none
 }
-body.fv .stage .sessbar{
-	margin-bottom:var(--space-2)
+/* the ball of the bar stands higher than the bar */
+.stage .sessbar{
+	margin-bottom:var(--space-4)
+}
+body.fv .stage .sessbar .btn{
+	padding-inline:var(--space-4)
 }
 body.fv .stage .sessbar #b-sess{
 	order:1
@@ -11198,7 +11283,6 @@ body.fv .stage .sessbar #b-sess{
 }
 .spkp .sp-st{
 	display:grid;
-	grid-template-columns:1fr 1fr;
 	gap:var(--space-2)
 }
 .spkp .sp-st button{
@@ -11220,6 +11304,36 @@ body.fv .stage .sessbar #b-sess{
 	border-color:var(--pick-edge);
 	background:var(--pick);
 	color:var(--pick-ink)
+}
+.stage .spkp.chatp{
+	max-height:min(560px,calc(100% - var(--bar-gap) - 80px))
+}
+/* the songs: picture above the name, three and two in a row */
+.spkp .sp-q,.spkp .sp-l:first-of-type{
+	margin-top:0
+}
+.spkp .sp-st{
+	grid-template-columns:repeat(6,1fr)
+}
+.spkp .sp-st button{
+	position:relative;
+	flex-direction:column;
+	justify-content:center;
+	grid-column:span 2;
+	gap:var(--space-1);
+	padding:var(--space-2) var(--space-1);
+	font-size:var(--fs-2);
+	text-align:center;
+	white-space:nowrap
+}
+.spkp .sp-st button:nth-child(n+4){
+	grid-column:span 3
+}
+.spkp .sp-st .eq{
+	position:absolute;
+	right:var(--space-2);
+	top:var(--space-2);
+	margin:0
 }
 .spkp .sp-st button>.ic{
 	width:28px;
@@ -11292,6 +11406,37 @@ body.fv .stage .sessbar #b-sess{
 	border:3px solid var(--lamp);
 	border-radius:50%;
 	background:var(--knob)
+}
+/* low screens: the panel takes the place of the buttons above the bar; sideways the songs stand in one row and the sounds beside each other */
+@media(max-height:700px) and (max-width:1023.98px){
+	.stage:has(.spkp:not([hidden])) .sessbar{
+		visibility:hidden
+	}
+	.stage .spkp.chatp{
+		max-height:calc(100% - var(--bar-gap) - var(--top-row) - 2*var(--space-2))
+	}
+}
+@media(max-height:499.98px) and (min-width:601px){
+	.stage .spkp.chatp{
+		top:var(--space-2);
+		display:grid;
+		grid-template-columns:1fr 1fr;
+		gap:0 var(--space-4);
+		width:min(520px,calc(100% - 24px));
+		max-height:calc(100% - var(--bar-gap) - var(--space-4))
+	}
+	.spkp>:not(.mix-r){
+		grid-column:1/-1
+	}
+	.spkp .sp-st{
+		grid-template-columns:repeat(5,1fr)
+	}
+	.spkp .sp-st button:nth-child(n){
+		grid-column:auto
+	}
+	.spkp .sp-l{
+		margin:var(--space-2) 0 var(--space-1)
+	}
 }
 @media(prefers-reduced-motion:reduce){
 	.spkp .eq b{
@@ -11400,7 +11545,7 @@ body.fv .stage .sessbar #b-sess{
     <div class="hud tright"><button type="button" class="round" id="b-spk" aria-label="スピーカー（曲と環境音）" aria-expanded="false"><span data-ic="speaker"></span></button><button type="button" class="round" id="b-chat" aria-label="部屋のチャット" aria-expanded="false" hidden><span data-ic="chat"></span><i class="dot" id="chatDot" hidden></i></button><button type="button" class="round view" id="b-view" hidden></button></div>
     <section class="chatp" id="chatP" hidden tabindex="-1" aria-label="部屋のチャット"></section>
     <section class="chatp spkp" id="spkP" hidden aria-labelledby="spkH"></section>
-    <div class="fview" id="fview" hidden><div class="fv-plate"><div class="fv-bar" id="fvBar" aria-hidden="true"><i></i></div><p class="fv-ph" id="fvPh"></p><b class="fv-clock" id="fvClock"></b><p class="fv-sub" id="fvSub"></p></div><p class="fv-who" id="fvWho" hidden></p><p class="fv-tip" id="fvTip" aria-hidden="true" hidden></p></div>
+    <div class="fview" id="fview" hidden><div class="fv-plate"><div class="fv-bar" id="fvBar" aria-hidden="true"><i></i></div><p class="fv-ph" id="fvPh"></p><b class="fv-clock" id="fvClock"></b><p class="fv-sub" id="fvSub"></p><span class="fv-pic" id="fvPic" aria-hidden="true"></span></div><p class="fv-who" id="fvWho" hidden></p><p class="fv-tip" id="fvTip" aria-hidden="true" hidden></p></div>
     <div class="hudL" id="hudL" hidden></div>
     <div class="bcard" id="bcard" role="region" aria-labelledby="bcT" hidden></div>
     <div class="places" id="places" hidden>
@@ -12277,7 +12422,7 @@ const I18N = {
 		nsBoard3: "朝まで開いています",
 		spkTitle: "音楽と環境音",
 		spkSong: "曲",
-		spkAmb: "環境音（音楽と重ねて流れます）",
+		spkAmb: "環境音",
 		occNow: "いまの{m}",
 		occSubN: "/ {c}席・{f}人が集中中",
 		zTrWin: "窓側",
@@ -13996,7 +14141,7 @@ const applyI18n = () => {
 	for (const el of document.querySelectorAll("[data-i]")) el.textContent = t(el.dataset.i);
 	{
 		const fb = document.getElementById("b-fold");
-		if (fb) fb.textContent = t(fb.closest(".min") ? "unfold" : "fold");
+		if (fb) fb.setAttribute("aria-label", t(fb.closest(".min") ? "unfold" : "fold"));
 	}
 	$("nick").placeholder = t("ccNamePh");
 	$("dream").placeholder = t("dreamPh");
@@ -15912,7 +16057,7 @@ Object.assign(I18N.ja, {
 	shLate: "一斉スタートは、もうはじまっています。残り{m}分を記録します。",
 	shLateN: "{n}人がもうはじめています。残り{m}分を記録します。",
 	shMissed: "一斉スタートの集中は、もう終わりました。記録はありません。つぎは{t}です。",
-	shNote: "この部屋の{n}人で、さいごまでやりました。",
+	shNote: "この部屋の{n}人で、最後までやりました。",
 	shDone: "{n}人でやりきりました",
 	shCheer: "おつかれさまを送る",
 	shSent: "おつかれさまを送りました",
@@ -16335,7 +16480,7 @@ body{margin:0;height:100vh;display:grid;grid-template-rows:1fr auto 1fr auto;jus
 p{margin:0;display:flex;align-items:center;gap:6px;max-width:92vw;font-size:clamp(12px,11vh,18px);color:var(--soft);white-space:nowrap}
 #s{display:block;overflow:hidden;text-overflow:ellipsis}
 #h{align-self:end}#h i{width:9px;height:9px;border-radius:50%;background:var(--go)}
-b{font-size:min(23vw,46vh);font-weight:800;line-height:1.05;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+b{font-size:min(23vw,46vh);font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums}
 #b{width:100%;height:6px;background:var(--line)}#b i{display:block;height:100%;width:0;border-radius:0 3px 3px 0;background:var(--go)}
 [data-ph=break]{--go:#3fbf94}[data-ph=paused]{--go:#ff8a6b}</style>`;
 		pipWin.document.body.innerHTML = `<p id="h"><i></i><span></span></p><b></b><p id="s"></p><div id="b"><i></i></div>`;
@@ -16961,8 +17106,18 @@ const Calm = {
 		put("fvPh", label);
 		$("fview").dataset.ph = S.phase;
 		put("fvClock", clock);
-		if (S.phase === "break") this.rest();
-		else put("fvSub", S.phase === "focus" ? this.what() : sub);
+		{
+			/* a small picture under the clock while there is nothing to do */
+			const pic = S.phase === "break" ? this.REST[this.turn()][0] : S.phase === "paused" ? "sleep" : "";
+			if ($("fvPic").dataset.k !== pic) {
+				$("fvPic").dataset.k = pic;
+				$("fvPic").innerHTML = pic === "sleep" ? tomoruSVG(pic) : pic && ic(pic);
+			}
+		}
+		put(
+			"fvSub",
+			S.phase === "break" ? t(this.REST[this.turn()][1]) : S.phase === "focus" ? this.what() : sub
+		);
 		const b = S.phase === "exam" ? S.blocks[S.i] : null,
 			done = b
 				? (now() - S.bStart) / (b.min * 60e3)
@@ -17013,13 +17168,7 @@ const Calm = {
 		["stretch", "fvArms"],
 		["look", "fvFar"]
 	],
-	rest() {
-		const [pic, k] = this.REST[Math.floor(Math.max(0, S.breakEnd - now()) / 40e3) % 3],
-			el = $("fvSub");
-		if (el.dataset.k === k && el.firstElementChild) return;
-		el.dataset.k = k;
-		el.innerHTML = ic(pic) + `<span>${esc(t(k))}</span>`;
-	},
+	turn: () => Math.floor(Math.max(0, S.breakEnd - now()) / 40e3) % 3,
 	/* 英語・単語; without a note of my own the first thing on today's list that is not done */
 	what: () => [S.subjName, S.memo || todoList().find(x => !x.done)?.t].filter(Boolean).join("・"),
 	/* the buttons are here, and stay while something is open */
@@ -19606,7 +19755,7 @@ function renderPanel() {
 	/* without the 3D picture the list of seats stands on the screen itself */
 	const lists = !$("places").hidden || !!No3D.why;
 	listsOld = !lists;
-	$("seatname").parentElement.hidden = !!P.city || (!!P.mine && !P.homeSit);
+	$("seatname").closest(".seatrow").hidden = !!P.city || (!!P.mine && !P.homeSit);
 	document.querySelector(".legend").hidden = $("list").hidden = !!(P.city || P.mine);
 	if (P.city && !lists) {
 		timerVis();
@@ -24766,7 +24915,7 @@ function showReward(m, gain, sn, note, day) {
 				: `<div class="rask">${it ? `<label class="rtodo"><input type="checkbox" id="rwTodo"><span>${esc(t("rwTodo", {x: it.t}))}</span></label>` : ""}<p id="rwFeelL">${esc(t("rwFeel"))}</p>${feelChips("", "rwFeelL")}<p class="rwhy" id="rwHard" role="status"></p></div>`;
 	const title = `<p class="rt" data-voice="joy">${esc(t("rwTitle"))}</p>`,
 		pic = `<div class="rglow sp${day?.closed ? " st" : ""}" aria-hidden="true"><i class="rfx-rays"></i>${spirit(day?.closed || v?.done ? "bright" : "awake")}<span class="fly">${pieces(30, 130)}</span>${day?.closed ? dayStamp(true) : ""}</div>`,
-		glow = `<div class="rhead">${pic}<div class="rtop">${title}<div class="rsum"><p class="rm"><b>${countUp(m)}</b> ${esc(t("rwMin"))}</p>${sn ? `<p class="rs">${esc(sn)}</p>` : ""}<p class="rg">${ic("spark")}<b>+${countUp(gain)}</b> <span>${esc(t("akari"))}</span></p></div></div></div>`,
+		glow = `<div class="rhead">${pic}<div class="rtop">${title}<div class="rsum"><p class="rm"><b>${countUp(m)}</b> ${esc(t("rwMin")).replace(/ (.+)/, "<span> $1</span>")}</p>${sn ? `<p class="rs">${esc(sn)}</p>` : ""}<p class="rg">${ic("spark")}<b>+${countUp(gain)}</b> <span>${esc(t("akari"))}</span></p></div></div></div>`,
 		body = `${note ? `<p class="rwhy">${esc(note)}</p>` : ""}${opened}${rest ? `<p class="rcare">${esc(rest)}</p>` : ""}${why}${ask}${today}${tm ? `<p class="rtm">${esc(tm)}</p>` : ""}${paid}${lastBoost ? `<p class="ru rfr">${UI.tile("friends", "coral")}<b>${esc(t("frBoost", {n: lastBoost}))}</b></p>` : ""}`,
 		o = {m, sn, at: day?.at, day, read: first ? 0 : news.find(x => x.k === "chap" || x.k === "ep")?.id};
 	$("places").hidden = true;

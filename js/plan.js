@@ -1,7 +1,7 @@
 /* The rules of the plan, the exams and the scores.
    Only rules: no page, no storage, no clock. index.html (`Plan`, `Exams`, `Score`) gives in what is saved and asks; tools/plantest.mjs checks them.
    What is kept:
-     prefs.subjects[].goal   minutes a week of a subject: this is the plan. There is no second goal: today's goal stands in prefs.goalMin as before; prefs.goalPlan = 1 says that it came from the plan
+     prefs.subjects[].goal   minutes a week of a subject: this is the plan. There is no second goal: today's goal stands in prefs.goalMin as before; prefs.goalPlan = 1 says that it came from the plan, prefs.goalWas is the goal chosen by hand before that
      prefs.planKind          the template it began with (KINDS)
      prefs.planOff           1 = the student does not want proposals now; the hours stay
      prefs.exams             {id, name, date: first day, n: days (left out = 1, 共通テスト 2), k: kind, over: 1 = the card of the day after was seen, seen: the day of the last card in the morning}
@@ -133,12 +133,19 @@ export function road(e, exams, T, k) {
 	return {min: days.reduce((n, [, x]) => n + x.min, 0), days: days.length, from: days.length ? days.reduce((a, [d]) => (d < a ? d : a), days[0][0]) : ""};
 }
 export const LATE = 30; /* days: an exam that is over for longer has no card any more */
-/* the card of this moment: in the morning of an exam {k: "day", e, i: which of its days}, from the day after it {k: "after", e}, otherwise null. While another exam goes on, nobody is asked for the next goal */
+/* the card of this moment: in the morning of an exam {k: "day", e, i: which of its days}, from the day after it {k: "after", e, all: the ids of everything that is over and has had no card}, otherwise null.
+   es: the exams that share the card (e is the first): all of today, or those that ended on the same day. While another exam goes on, nobody is asked for the next goal */
 export function cardOf(exams, k, hour) {
-	const now = exams.filter(e => stateOf(e, k) === "now").sort(order)[0];
-	if (now) return hour >= 4 && hour < 12 && now.seen !== k ? {k: "day", e: now, i: gap(now.date, k) + 1} : null;
-	const e = past(exams, k).find(x => !x.over && gap(lastDay(x), k) <= LATE);
-	return e ? {k: "after", e} : null;
+	const now = exams.filter(e => stateOf(e, k) === "now").sort(order);
+	if (now.length) {
+		const es = hour >= 4 && hour < 12 ? now.filter(e => e.seen !== k) : [];
+		return es.length ? {k: "day", e: es[0], es, i: gap(es[0].date, k) + 1} : null;
+	}
+	const over = past(exams, k)
+			.filter(x => !x.over && gap(lastDay(x), k) <= LATE)
+			.sort((a, b) => (lastDay(a) < lastDay(b) ? 1 : lastDay(a) > lastDay(b) ? -1 : 0)),
+		es = over.filter(x => lastDay(x) === lastDay(over[0]));
+	return es.length ? {k: "after", e: es[0], es, all: over.map(x => x.id)} : null;
 }
 
 /* ---------- scores: only for the student, never beside those of others ---------- */

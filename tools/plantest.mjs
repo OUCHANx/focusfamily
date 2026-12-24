@@ -6,6 +6,7 @@
    d  the morning of the exam and the day after: one card each, the hours, the next goal; the card stays in 受験・テスト
    e  scores: after a mock from the reward card and by hand, lines per subject, correcting, deleting with 元に戻す, two tabs, never sent
    f  the timetables of 本番モード: 高校入試 from the goal, 資格・検定 empty, both can be changed
+   h  what the review found: a school test stays one, two exams on one day, the scores after a long mock on low screens, a goal by hand comes back, scores and a backup
    g  every screen at six widths: nothing wider than the screen, 44 px, no English */
 import path from "path";
 import {ROOT, wait} from "./tap.mjs";
@@ -66,6 +67,9 @@ if (on("a")) {
 	const C = (k, h, x = E) => PLAN.cardOf(x, k, h);
 	ok("a: the card in the morning, on both days, once a day", C("2027-01-16", 7).k === "day" && C("2027-01-17", 7).i === 2 && !C("2027-01-16", 13) && !C("2027-01-16", 7, [{...ct, seen: "2027-01-16"}]));
 	ok("a: the card after it, for a month, not once it was seen, not while another exam goes on", C("2027-01-18", 20).k === "after" && C("2027-01-18", 20).e.id === "1" && !C("2027-02-28", 9, [ct]) && !C("2027-01-18", 9, [{...ct, over: 1}]) && !C("2027-01-18", 20, [ct, {id: "9", name: "x", date: "2027-01-18"}]));
+	const D = [{id: "p", name: "A高校", date: "2027-02-10"}, {id: "q", name: "B高校", date: "2027-02-10"}, {id: "r", name: "C高校", date: "2027-02-03"}],
+		two = C("2027-02-11", 9, D);
+	ok("a: two exams on one day share the card; what ended earlier is closed with it", C("2027-02-10", 7, D).es.length === 2 && two.es.map(e => e.id).join() === "p,q" && two.all.join() === "p,q,r", two);
 	/* scores */
 	const S = PLAN.clean({a: {k: "moshi", d: "2026-10-04", n: "", r: {英語: [60, 100], 数学: [40, 100]}}, b: {k: "moshi", d: "2026-12-06", n: "全国模試", r: {数学: [55, 100], 英語: [130, 200], 国語: [70, 0]}}, c: {k: "teiki", d: "2026-12-10", r: {英語: [88, 100]}}, x: {k: "moshi", d: "gestern", r: {英語: [1, 1]}}, y: {d: "2026-12-10", r: {英語: ["a", 1]}}, z: 5, w: {k: "moshi", d: "2026-11-01", r: {理科: [120, 100]}}}),
 		L = PLAN.lines(S, "moshi");
@@ -74,7 +78,7 @@ if (on("a")) {
 	ok("a: the full marks of the last time", PLAN.fullOf(S, "moshi", "英語") === 200 && PLAN.fullOf(S, "moshi", "国語") === 0);
 }
 
-const app = "bcdefg".split("").some(on) ? await openLab(OUT) : null;
+const app = "bcdefgh".split("").some(on) ? await openLab(OUT) : null;
 const end = async (v, n) => {
 	ok(`${n}: no errors on the page`, !v.errs.length, v.errs);
 	await v.ctx.close();
@@ -359,6 +363,98 @@ if (on("g")) {
 	}
 	ok("g: no English, nothing nameless", !words.some(x => /undefined|NaN|\[object|[A-Za-z]{3,}/.test(x)), words.map(x => x.match(/.{0,8}(undefined|NaN|\[object|[A-Za-z]{3,}).{0,8}/)?.[0]).filter(Boolean));
 	await end(v, "g");
+}
+if (on("h")) {
+	/* the plan is for the university, the next exam is a school test */
+	const v = await app("2026-12-23T18:00", {scores: {s2zzzzzzz: {k: "teiki", d: "2026-12-10", n: "", r: {英語: [80, 100]}}}, prefs: {...BASE, goal: "juken", planKind: "uni", goalMin: 90, subjects: SUBJ, exams: [{id: "o", name: "2学期中間テスト", date: "2026-10-15", n: 3, over: 1}, {id: "t", name: "3学期 期末テスト", date: "2027-01-10", n: 3}, {id: "n", name: "第一志望", date: "2027-02-25"}]}, sessions: [rec("2026-09-01T10:00", 300), rec("2026-11-01T10:00", 60), rec("2026-12-22T10:00", 25, "読書")]}, 390, 844, "#exam"),
+		save = async (tap, name) => {
+			await v.press("#v-exam [data-plan]");
+			if (tap) await v.press(`#planD [data-pk="${tap}"]`);
+			if (name) await fill(v, "#plName", name);
+			await v.press("#plOk");
+			await wait(300);
+			return (await v.get("prefs")).exams;
+		},
+		road = id => v.js(`()=>ExamDay.road(P.exams.find(e=>e.id==="${id}")).min`),
+		r0 = await road("t");
+	let E = await save();
+	ok("h: saving the plan leaves the school test what it is, and its hours", E[1].id === "t" && !E[1].k && r0 === 85 && (await road("t")) === 85, [E, r0, await road("t")]);
+	E = await save("uni");
+	ok("h: also when the template of the university is chosen", E[1].k === "teiki" && (await road("t")) === 85, E);
+	await v.js('()=>{P.exams=P.exams.filter(e=>e.id==="n");saveP();return 1}');
+	E = await save("high");
+	ok("h: an exam whose name says nothing takes the kind that is tapped", E[0].k === "high", E);
+	E = await save("", "英検2級");
+	ok("h: with a new name it is what the name says", E[0].k === "shikaku", E);
+	/* the bars: one scale */
+	await v.go("#log");
+	const b = await v.p.evaluate(() => [...document.querySelectorAll("#subjs .subj")].map(e => [e.querySelector(".nm").textContent, !!e.querySelector(".tr")]));
+	ok("h: a subject without a plan has its minutes and no bar", b.some(x => x[0] === "読書" && !x[1]) && b.some(x => x[0] === "英語" && x[1]), b);
+	await v.go("#exam");
+	/* the goal by hand */
+	await v.press("#v-exam [data-plan]");
+	await v.press("#plGoal");
+	await v.press("#plOk");
+	let P = await v.get("prefs");
+	const g = P.goalMin;
+	await v.press("#v-exam [data-plan]");
+	await v.press("#plOff");
+	P = await v.get("prefs");
+	ok("h: 計画を出さない brings back the goal that was chosen by hand", g !== 90 && P.goalMin === 90 && !P.goalPlan && !P.goalWas, [g, P.goalMin]);
+	/* scores and a backup */
+	await v.js('async()=>{const o=Backup.make(true);o.keys.scores={s1zzzzzzz:{k:"moshi",d:"2026-10-01",n:"",r:{英語:[60,100]}},s2zzzzzzz:{k:"teiki",d:"2026-12-10",n:"",r:{英語:[8,100]}}};await Backup.look(JSON.stringify(o));Backup.put();return 1}');
+	await wait(1500);
+	await ready(v);
+	const S = await v.get("scores");
+	ok("h: a backup put back joins the scores, the corrected one stays", Object.keys(S).sort().join() === "s1zzzzzzz,s2zzzzzzz" && S.s2zzzzzzz.r.英語[0] === 80, S);
+	await end(v, "h");
+	/* two entrance exams on one day */
+	const two = [{id: "x", name: "A高校入試", date: "2026-12-23"}, {id: "y", name: "B高校入試", date: "2026-12-23"}],
+		w = await app("2026-12-23T07:00", {prefs: {...BASE, goal: "juken", exams: two}, sessions: [rec("2026-12-20T10:00", 90), rec("2026-12-22T10:00", 65)]}, 390, 664);
+	await w.until(() => document.querySelector("#exDay").open, null, 8000, "the morning");
+	ok("h: the morning card names both", /「A高校入試」と「B高校入試」の日です/.test(await w.text("#exDay")), await w.text("#exDay"));
+	await w.shot("two-morning");
+	await w.press('[data-xd="ok"]');
+	await w.to("2026-12-24T17:00");
+	await w.p.reload();
+	await ready(w);
+	await w.until(() => document.querySelector("#exDay").open, null, 8000, "the day after");
+	ok("h: the day after one card for both", /A高校入試.*B高校入試/.test(await w.text("#exDay")) && /2時間 ?35分/.test(await w.text("#exDay")), await w.text("#exDay"));
+	await w.shot("two-after");
+	await w.press('[data-xd="read"]');
+	await wait(300);
+	ok("h: the answer closes both", (await w.get("prefs")).exams.every(e => e.over), (await w.get("prefs")).exams);
+	await w.p.reload();
+	await ready(w);
+	await wait(2500);
+	ok("h: the question is asked once", !(await w.p.evaluate(() => document.querySelector("#exDay").open)));
+	await end(w, "h two exams");
+	/* the five subjects of an entrance exam: 250 minutes, the card says to rest */
+	const m = await app("2026-12-23T13:00", {prefs: {...BASE, goal: "juken", exams: []}, sessions: [1, 2, 3].map(d => rec(`2026-12-0${d}T10:00`, 600))}, 390, 664, "#exam");
+	await m.press('#hbType [data-t="high"]');
+	await m.press("#b-honban");
+	await m.until(() => JSON.parse(localStorage.getItem("focusfamily.v1.timer") || "{}").phase === "exam", null, 30000, "it runs");
+	await m.to("2026-12-23T19:30");
+	await m.js("()=>{loop();return 1}");
+	await m.card();
+	ok("h: this card has a line about rest", await m.has(".rcare"));
+	for (const [x, y] of [[390, 844], [390, 664], [360, 640], [320, 568], [844, 390], [1280, 800]]) {
+		await m.p.setViewportSize({width: x, height: y});
+		await wait(500);
+		await m.shot(`offer-${x}-${y}`);
+		const o = await m.p.evaluate(() => {
+			const hit = s => {
+				const e = document.querySelector(s),
+					r = e?.getBoundingClientRect();
+				return !!r?.height && r.bottom <= innerHeight && document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.closest(s) === e;
+			};
+			return {score: hit("#rwScore"), main: hit("#reward .btn.main"), h: document.querySelector("#rwScore").getBoundingClientRect().height};
+		});
+		ok(`h: ${x}x${y}: 点数を書いておく stands in sight and can be tapped`, o.score && o.main && o.h >= 43.5, o);
+	}
+	await m.press("#rwScore");
+	ok("h: and opens the sheet with the five subjects", (await m.p.evaluate(() => document.querySelectorAll("#scRows .nm").length)) === 5);
+	await end(m, "h offer");
 }
 console.log(fail ? `${fail} failed` : "all passed");
 process.exit(fail ? 1 : 0);

@@ -6,6 +6,7 @@
    d  a record typed in: in the sums and the goal, never in あかり, places, looks, quests, never sent
    e  correcting, deleting, 5 seconds to take it back; the server: deleted there, sent again under the same id, waiting while the function or the connection is missing
    f  two tabs and a backup: nothing deleted comes back, nothing corrected is lost
+   h  what the review found: the queue of an older version, old to-dos, sizes on narrow phones, the keyboard, a record deleted elsewhere
    g  the page: week, month beside the one before, a day of the calendar, hours, every month back to the first, no English, nothing wider than the screen */
 import fs from "fs";
 import path from "path";
@@ -66,7 +67,7 @@ if (on("a")) {
 	ok("a: hard, and later the same day good: no review", DAY.moreOf(F, "2026-12-23", S).m !== "review");
 }
 
-const app = "bcdefg".split("").some(on) ? await openLab(OUT) : null;
+const app = "bcdefgh".split("").some(on) ? await openLab(OUT) : null;
 const end = async (v, n) => {
 	ok(`${n}: no errors on the page`, !v.errs.length, v.errs);
 	await v.ctx.close();
@@ -200,7 +201,7 @@ if (on("d")) {
 	await wait(500);
 	const s = (await v.get("sessions")).at(-1);
 	ok("d: typed in: today, 90 minutes, marked", s.hand === 1 && s.min === 90 && s.subjName === "数学" && s.memo === "塾の授業" && key(s.start) === "2026-12-23", s);
-	ok("d: it says 手入力 in the list", /手入力 数学・塾の授業 90 分/.test(await v.text("#hist")), await v.text("#hist"));
+	ok("d: it says 手入力 in the list", /手入力 数学・塾の授業 1時間30分/.test(await v.text("#hist")), await v.text("#hist"));
 	ok("d: it counts for today, the week and the goal", /^今日 90/.test((await v.text("#v-log .stats")).replace("分", "")) && (await v.js("()=>Day.now().done")) && (await v.js("()=>Day.week().n")) === 2, await v.text("#v-log .stats"));
 	const z = await look();
 	ok("d: nothing earned, nothing opened, nothing sent, nothing for others", JSON.stringify(z) === JSON.stringify(a), [a, z]);
@@ -220,7 +221,7 @@ if (on("d")) {
 	await v.p.fill("#recDay", "2026-10-05");
 	await v.press("#recOk");
 	await wait(400);
-	ok("d: a day in October: its month opens, the day has it", /2026年10月/.test(await v.text("#calMon")) && /5日（月） 手入力 英語 45 分/.test(await v.text("#hist")), await v.text("#hist"));
+	ok("d: a day in October: its month opens, the day has it", /2026年10月/.test(await v.text("#calMon")) && /5日（月） 手入力 英語 45分/.test(await v.text("#hist")), await v.text("#hist"));
 	const cl = await v.js("()=>cleanRows(sessions).filter(s=>s.hand).length");
 	ok("d: a backup keeps the mark", cl === 2, cl);
 	/* words of despair */
@@ -383,6 +384,63 @@ if (on("g")) {
 	}
 	ok("g: no English, nothing nameless", !/undefined|NaN|\[object|[A-Za-z]{3,}/.test((await v.p.evaluate(() => document.querySelector("#v-log").innerText)).replace(/Focusfamily/g, "")), "");
 	await end(v, "g");
+}
+if (on("h")) {
+	/* a visitor of the version before: the whole record in the queue, a to-do without subject and length */
+	const old = rec("2026-12-23T10:00", 60, "英語", {id: "r1"}),
+		far = rec("2026-12-10T10:00", 50, "英語", {id: "r0"}),
+		long = [...Array(20)].map((_, i) => rec(DAY.shift("2026-09-01", i) + "T10:00", 600, "数学", {id: "l" + i})),
+		v = await app("2026-12-23T18:00", {sessions: [...long, far, old], outbox: [old], prefs: {...BASE, todo: {day: "2026-12-23", items: [{id: "t1", t: "数学のワーク 30分", done: false}]}}}, 390, 664, "#log");
+	ok("h: a whole record in the queue is its id after the start", (await v.get("outbox")).join() === "r1", await v.get("outbox"));
+	await v.js(`()=>{store.set("outbox",[${JSON.stringify(old)}]);Rec.edit("r1",{min:20});return 1}`);
+	ok("h: also one that comes in later is sent as it is now", (await v.get("outbox")).join() === "r1", await v.get("outbox"));
+	await v.js(SERVER);
+	await v.js(`async()=>{Rec.drop("r1");Rec.done();await Presence.flush();return 1}`);
+	await wait(300);
+	ok("h: deleted before it was sent: it never reaches the server", !(await v.p.evaluate(() => window.srvRows.r1)) && !(await v.get("outbox")).length, await v.p.evaluate(() => window.srvLog));
+	await v.js("()=>{renderLog();return 1}");
+	/* old to-dos */
+	await v.press("#v-log [data-tdgo]");
+	const s = await v.js(`()=>({m:S.mode,j:$("subj").value})`);
+	ok("h: a to-do from before brings its subject and its length", s.m === 30 && s.j === "b", s);
+	/* sizes */
+	const size = () =>
+		v.p.evaluate(() => {
+			const h = s => document.querySelector(s).getBoundingClientRect();
+			return {day: h("#calGrid button.d, #calGrid span.d").width, box: h("#v-log .td label").width, unit: document.querySelector("#s-total small").getClientRects().length, add: h("#b-recT").bottom + scrollY, total: document.querySelector("#s-total").textContent};
+		});
+	for (const w of [390, 375, 360, 320]) {
+		await v.p.setViewportSize({width: w, height: 664});
+		await wait(300);
+		const x = await size();
+		ok(`h: ${w}: the unit in one line, the box of a to-do 44 px, 記録を足す on the first screen${w >= 375 ? ", the days 44 px" : ""}`, x.unit === 1 && x.box >= 43.9 && x.add < 500 && (w < 375 || x.day >= 43.9) && x.total === "200時間", x);
+		if (w !== 375) await v.shot("top-" + w);
+	}
+	await v.p.setViewportSize({width: 1280, height: 800});
+	/* the keyboard stays in the list */
+	const at = () => v.p.evaluate(() => document.activeElement.dataset.rec || document.activeElement.id || document.activeElement.tagName);
+	await v.p.focus("[data-rec=r0]");
+	await v.p.keyboard.press("Enter");
+	await wait(300);
+	ok("h: without a server nothing is said about the ranking", !/ランキング/.test(await v.text("#recNote")));
+	await v.p.fill("#recMin", "45");
+	await v.p.press("#recMin", "Enter");
+	await wait(400);
+	ok("h: after saving, the keyboard is on the record", (await at()) === "r0" && (await v.get("sessions")).find(x => x.id === "r0").min === 45, await at());
+	await v.js("()=>{Presence.cfg=Presence.cfg||{};RecSheet.open(sessions.find(s=>s.id==='r0'));return 1}");
+	ok("h: older than three days: the sheet says what a correction does to the ranking", /友だちランキングには入らなくなります/.test(await v.text("#recNote")), await v.text("#recNote"));
+	await v.press("#recDel");
+	const u = await at();
+	await wait(5700);
+	ok("h: 元に戻す has the keyboard, and after it the head of the list", u === "recUndo" && (await at()) === "histT", [u, await at()]);
+	/* deleted in another tab while its sheet is open */
+	await v.js(`()=>{Rec.add({subj:"a",subjName:"英語",cat:"lang",min:15,memo:"",start:now()-9e5,end:now()});renderLog();RecSheet.open(sessions.at(-1));return 1}`);
+	await v.js("()=>{gone[RecSheet.row.id]=Date.now()+5;store.set('gone',gone);setRows(LOG.join(sessions,[],gone));store.set('sessions',sessions);return 1}");
+	const n = (await v.get("sessions")).length;
+	await v.press("#recOk");
+	await wait(300);
+	ok("h: a record that is gone is not called corrected", /べつの画面で消されています/.test(await v.p.evaluate(() => document.body.innerText)) && !(await v.js(`()=>$("recD").open`)) && (await v.get("sessions")).length === n);
+	await end(v, "h");
 }
 console.log(fail ? `${fail} failed` : "all passed");
 process.exit(fail ? 1 : 0);

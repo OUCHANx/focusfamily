@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-nbDa2NNVqZ8MMQZrRtvMphFv+iWXh1Qhwwt5r7yjPNw=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-LIfiN0+Zea6hjo7tL3YVUr3ScZYa24jCkHebOWHA+6s='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-h8AUaqJj4deHpE2jhaxuJWHdbS4iWY3irdaB5n3Zetk=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-eQ8lEGmvbt2sXRMJ1M7Eq/+yuKfwGeDkkmbwyhVW2s0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -171,7 +171,7 @@ addEventListener("unhandledrejection", e => Oops.note(e.reason));
 		"./js/day.js": "./js/day.js?v=8dbaf2",
 		"./js/journey.js": "./js/journey.js?v=589615",
 		"./js/log.js": "./js/log.js?v=e3334a",
-		"./js/plan.js": "./js/plan.js?v=79a500",
+		"./js/plan.js": "./js/plan.js?v=d12f09",
 		"./js/qr.js": "./js/qr.js?v=699684",
 		"./js/story.js": "./js/story.js?v=216db7",
 		"./js/week.js": "./js/week.js?v=acce23"
@@ -1498,7 +1498,8 @@ details.list summary{
 	font-size:var(--fs-3);
 	color:var(--soft);
 	margin-inline-start:4px;
-	font-weight:500
+	font-weight:500;
+	white-space:nowrap
 }
 .two{
 	display:grid;
@@ -1562,9 +1563,8 @@ details.list summary{
 	align-items:center;
 	gap:8px;
 	font-weight:700;
-	overflow:hidden;
-	white-space:nowrap;
-	text-overflow:ellipsis
+	line-height:var(--lh-tight);
+	overflow-wrap:anywhere
 }
 .subj .nm i{
 	width:10px;
@@ -2781,7 +2781,7 @@ img.ic{
 	flex:none;
 	display:grid;
 	place-items:center;
-	min-width:calc(var(--hit) - var(--space-2));
+	min-width:var(--hit);
 	min-height:var(--hit);
 	cursor:pointer
 }
@@ -7589,25 +7589,25 @@ body:has(#startD[open]) :is(.over,.stage .hud,.stage .sessbar){
 	}
 }
 @media (max-height:700px){
-	.reward .rsum:has(~:is(.ru,.rask)){
+	.reward .rsum:has(~:is(.ru,.rask,.rcare)){
 		display:flex;
 		align-items:baseline;
 		justify-content:center;
 		flex-wrap:wrap;
 		gap:0 var(--space-3)
 	}
-	.reward .rsum:has(~:is(.ru,.rask)) .rs{
+	.reward .rsum:has(~:is(.ru,.rask,.rcare)) .rs{
 		display:none
 	}
-	.reward .rsum:has(~:is(.ru,.rask)) :is(.rm,.rg){
+	.reward .rsum:has(~:is(.ru,.rask,.rcare)) :is(.rm,.rg){
 		margin:0 0 var(--space-1);
 		font-size:var(--fs-2);
 		white-space:nowrap
 	}
-	.reward .rsum:has(~:is(.ru,.rask)) .rm b{
+	.reward .rsum:has(~:is(.ru,.rask,.rcare)) .rm b{
 		font-size:var(--fs-6)
 	}
-	.reward .rsum:has(~:is(.ru,.rask)) .rg{
+	.reward .rsum:has(~:is(.ru,.rask,.rcare)) .rg{
 		font-size:var(--fs-5)
 	}
 	.reward .ru~.rn,.reward .rglow.st:has(+.rbody .ru){
@@ -7618,7 +7618,7 @@ body:has(#startD[open]) :is(.over,.stage .hud,.stage .sessbar){
 	}
 }
 @media (max-height:600px){
-	.reward:has(.ru) :is(.rt,.rlink:not(#rwRead)){
+	.reward:has(.ru) :is(.rt,.rlink:not(#rwRead,#rwScore)){
 		display:none
 	}
 }
@@ -7661,7 +7661,7 @@ body:has(#startD[open]) :is(.over,.stage .hud,.stage .sessbar){
 		margin-top:var(--space-2)
 	}
 	/* the line about tomorrow takes the place of the next goal */
-	.reward .rtm~.rn,.reward .rcare~.rtm,.reward:has(.rcare) .rlink{
+	.reward .rtm~.rn,.reward .rcare~.rtm,.reward:has(.rcare) .rlink:not(#rwScore){
 		display:none
 	}
 }
@@ -7967,6 +7967,34 @@ body:has(#startD[open]) :is(.over,.stage .hud,.stage .sessbar){
 	}
 }
 /* ---------- きろく ---------- */
+/* the day and the way to write down what the timer did not see, side by side */
+.lgday1{
+	display:flex;
+	flex-wrap:wrap;
+	gap:var(--space-2);
+	margin-bottom:var(--space-3)
+}
+.lgday1 .dayrow{
+	flex:1 1 10em;
+	width:auto;
+	margin:0
+}
+.lgday1 .btn{
+	flex:none;
+	min-height:var(--hit);
+	margin:0
+}
+/* the longest time of a day has to fit beside its bar */
+#week .bar{
+	grid-template-columns:3.6em minmax(0,1fr) 5.8em
+}
+/* the days are as wide as a finger on a phone */
+@media (max-width:420px){
+	#calGrid{
+		gap:var(--space-1) 2px;
+		margin-inline:calc(-1*var(--space-3))
+	}
+}
 #v-log>.card,#v-log>.two,#v-log>.stats{
 	margin-bottom:var(--space-3)
 }
@@ -8359,15 +8387,17 @@ button.d{
 	border-bottom:1px solid var(--line)
 }
 .plrows .nm{
+	display:grid;
+	grid-template-columns:auto minmax(0,1fr);
+	align-items:center;
+	gap:var(--space-2);
 	font-weight:700;
 	overflow-wrap:anywhere;
 	line-height:var(--lh-tight)
 }
 .plrows .nm i{
-	display:inline-block;
 	width:10px;
 	height:10px;
-	margin-inline-end:var(--space-2);
 	border-radius:50%;
 	box-shadow:0 0 0 1.5px var(--edge)
 }
@@ -8445,6 +8475,23 @@ button.d{
 	/* a low screen: the subjects need the room more than the sum to the exam */
 	.plsum span+span{
 		display:none
+	}
+}
+@media(max-height:480px){
+	/* a phone on its side: the sum stands beside the button */
+	.plfoot{
+		display:grid;
+		grid-template-columns:minmax(0,1fr) auto;
+		align-items:center;
+		gap:0 var(--space-3);
+		padding-block:var(--space-1)
+	}
+	.plfoot .acts{
+		grid-area:1/2;
+		margin:0
+	}
+	.plfoot .msg{
+		grid-column:1/-1
 	}
 }
 #planD .row[hidden]{
@@ -9920,7 +9967,7 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
   <div class="card stat"><p class="k" data-i="dyWeek">今週</p><p class="v" id="s-week"></p><p class="k" id="s-best"></p></div>
   <div class="card stat"><p class="k" data-i="total">これまでの合計</p><p class="v" id="s-total"></p><p class="k" id="s-days"></p></div>
  </div>
- <button type="button" class="dayrow" data-day hidden></button>
+ <div class="lgday1"><button type="button" class="dayrow" data-day hidden></button><button type="button" class="btn" id="b-recT" data-i="recAdd">記録を足す</button></div>
  <div class="card todoBox"></div>
  <div class="two">
   <div class="card"><h2 data-i="week">今週の勉強</h2><p class="lgsum" id="weekSum"></p><div class="bars" id="week"></div></div>
@@ -11757,7 +11804,7 @@ const FILES = {
 	"js/day.js": "8dbaf2",
 	"js/journey.js": "589615",
 	"js/log.js": "e3334a",
-	"js/plan.js": "79a500",
+	"js/plan.js": "d12f09",
 	"js/qr.js": "699684",
 	"js/story.js": "216db7",
 	"js/week.js": "acce23",
@@ -12232,7 +12279,7 @@ function tidy({prefs: Q, sessions: R, mycity: M, timer: T}) {
 		if (isObj(Q.todo) && text(Q.todo.day)) Q.todo.items = rows(Q.todo.items, x => text(x.t));
 		else delete Q.todo;
 	}
-	if ("goalMin" in Q && !(num(Q.goalMin, 0) > 0)) delete Q.goalMin;
+	for (const k of ["goalMin", "goalWas"]) if (k in Q && !(num(Q[k], 0) > 0)) delete Q[k];
 	if ("planX" in Q && !(isObj(Q.planX) && Array.isArray(Q.planX.ids))) delete Q.planX;
 	if ("rh" in Q) {
 		const H = isObj(Q.rh) ? Q.rh : {};
@@ -12829,6 +12876,16 @@ const saveSessions = () => {
 };
 /* the upload queue holds only the ids of records not sent yet (older versions stored the whole record) */
 const outId = x => (typeof x === "string" ? x : x.id);
+{
+	/* a whole record that still waits becomes its id, so that a correction or a deletion reaches it as well */
+	const q = store.get("outbox", []),
+		have = new Set(sessions.map(s => s.id));
+	if (q.some(x => have.has(x?.id)))
+		store.set(
+			"outbox",
+			q.map(x => (have.has(x?.id) ? x.id : x))
+		);
+}
 let closetNew = false;
 const record = o => {
 	store.own = true;
@@ -12877,11 +12934,11 @@ const Rec = {
 		this.days(dayKey(row.start));
 		return row;
 	},
-	/* x: {subj, subjName, cat, min, memo, feel, start} */
+	/* x: {subj, subjName, cat, min, memo, feel, start}. false: the record is gone, another tab has deleted it */
 	edit(id, x) {
 		store.pull("sessions");
 		const old = sessions.find(s => s.id === id);
-		if (!old) return;
+		if (!old) return false;
 		const row = {...old, ...x};
 		if (!row.feel) delete row.feel;
 		if (!old.hand && row.min < old.min) row.was = old.was || old.min;
@@ -12890,12 +12947,13 @@ const Rec = {
 		if (row.min !== old.min || row.start !== old.start) this.days(dayKey(old.start), dayKey(row.start));
 		if (!old.hand && (row.min !== old.min || row.subjName !== old.subjName || row.cat !== old.cat))
 			Presence.unsend?.(id);
+		return true;
 	},
 	drop(id) {
 		this.done();
 		store.pull("sessions");
 		const row = sessions.find(s => s.id === id);
-		if (!row) return;
+		if (!row) return false;
 		gone[id] = this.at(id);
 		store.set("gone", gone);
 		setRows(LOG.join(sessions, [], gone));
@@ -12903,6 +12961,7 @@ const Rec = {
 		this.days(dayKey(row.start));
 		if (!row.hand) Presence.unsend?.(id, true);
 		this.undo = {row, tm: setTimeout(() => this.done(true), 5000)};
+		return true;
 	},
 	back() {
 		const u = this.undo;
@@ -13063,10 +13122,14 @@ const Plan = {
 		if (!P.goalPlan) return;
 		const n = this.on() ? PLAN.perDay(P.subjects.reduce((a, s) => a + (+s.goal || 0), 0)) : 0;
 		if (n) P.goalMin = DAY.goalFit(n);
-		else {
-			delete P.goalMin;
-			delete P.goalPlan;
-		}
+		else this.leave();
+	},
+	/* today's goal does not come from the plan any more: the one that the student had chosen before is back */
+	leave() {
+		if (P.goalWas) P.goalMin = P.goalWas;
+		else delete P.goalMin;
+		delete P.goalWas;
+		delete P.goalPlan;
 	},
 	/* the student does not want proposals now. The hours stay for later */
 	away() {
@@ -14601,7 +14664,11 @@ function todoList() {
 		T.items = T.items.filter(x => !x.done);
 		T.day = d;
 	}
-	for (const x of T.items) x.id ||= uid();
+	for (const x of T.items) {
+		x.id ||= uid();
+		/* written before its words were read */
+		if (!x.done && !x.subj && !x.min) Object.assign(x, LOG.guess(x.t, P.subjects));
+	}
 	P.todo = T;
 	return T.items;
 }
@@ -16417,9 +16484,15 @@ const Presence = {
 	/* a sent record was corrected or deleted here: the server deletes it (delete_session, schema14.sql) and gets the corrected one again under the same id.
 	   The ids wait in "sessdel" until there is a connection and the database has the function */
 	unsend(id, later) {
-		const waits = store.get("outbox", []).some(x => outId(x) === id),
+		const out = store.get("outbox", []),
+			waits = out.some(x => outId(x) === id),
 			q = store.get("sessdel", []);
-		/* not sent yet: what is sent is read from the records at that moment */
+		/* not sent yet: what is sent is read from the records at that moment, also when a tab with an older version has put the whole record there */
+		if (out.some(x => x?.id === id))
+			store.set(
+				"outbox",
+				out.map(x => (outId(x) === id ? id : x))
+			);
 		if ((!waits || this.flushing) && !q.includes(id)) store.set("sessdel", [...q, id]);
 		if (!later) this.flush();
 	},
@@ -21037,6 +21110,8 @@ Object.assign(I18N.ja, {
 	recEfull: "その日の合計が24時間をこえます。時間か日を直してください。",
 	recAdded: "記録を足しました",
 	recSaved: "記録を直しました",
+	recLost: "この記録は、べつの画面で消されています。",
+	recOld: "3日より前の記録です。科目か時間を直すと、友だちランキングには入らなくなります。",
 	recGone: "「{x}」の記録を消しました",
 	recBack: "元に戻す",
 	recBacked: "元に戻しました",
@@ -21136,6 +21211,7 @@ $("day").addEventListener("click", e => {
 const setGoal = (n, done) => {
 	P.goalMin = DAY.goalFit(n);
 	delete P.goalPlan;
+	delete P.goalWas;
 	if (done) {
 		saveP();
 		Day.touch();
@@ -33302,7 +33378,12 @@ function renderLog() {
 	$("s-week").innerHTML = wk.n ? u(weekN(wk), "unitDay") : `<small>${esc(t("dyFresh"))}</small>`;
 	$("s-best").textContent = bestText(wk);
 	drawDayRow();
-	$("s-total").innerHTML = total >= 60 ? u((total / 60).toFixed(1), "unitH") : u(total, "unitMin");
+	$("s-total").innerHTML =
+		total >= 6000
+			? u(Math.floor(total / 60), "unitH")
+			: total >= 60
+				? u((total / 60).toFixed(1), "unitH")
+				: u(total, "unitMin");
 	$("s-days").textContent = wk.total ? t("lgDays", {n: wk.total}) : "";
 	/* this week, Monday to Sunday */
 	const W = LOG.week(T, today, DAY.monday(today)),
@@ -33312,7 +33393,7 @@ function renderLog() {
 	$("week").innerHTML = W.days
 		.map(
 			d =>
-				`<div class="bar ${d.today ? "today" : ""}"><span class="d">${esc(wdOf(d.k))}</span><span class="tr"><span class="fl" style="width:${((d.min / mx) * 100).toFixed(1)}%"></span></span><span class="n">${d.next ? "" : d.min + " " + esc(t("unitMin"))}</span></div>`
+				`<div class="bar ${d.today ? "today" : ""}"><span class="d">${esc(wdOf(d.k))}</span><span class="tr"><span class="fl" style="width:${((d.min / mx) * 100).toFixed(1)}%"></span></span><span class="n">${d.next ? "" : esc(hmFmt(d.min))}</span></div>`
 		)
 		.join("");
 	const rows = Plan.week();
@@ -33341,7 +33422,7 @@ function renderLog() {
 			.join("") || `<li class="note">${esc(t("shelfNone"))}</li>`;
 }
 const subjRow = (name, cat, say, part) =>
-	`<div class="subj"><span class="nm"><i style="background:${catCol(cat)}"></i>${esc(name || "—")}</span><span class="v">${esc(say)}</span><span class="tr"><span class="fl" style="width:${(Math.min(1, part) * 100).toFixed(1)}%"></span></span></div>`;
+	`<div class="subj"><span class="nm"><i style="background:${catCol(cat)}"></i>${esc(name || "—")}</span><span class="v">${esc(say)}</span>${part == null ? "" : `<span class="tr"><span class="fl" style="width:${(Math.min(1, part) * 100).toFixed(1)}%"></span></span>`}</div>`;
 /* one month: its sum beside the month before, calendar, records, share of the subjects, hours of the day, finished to-dos */
 function renderMonth(T, today) {
 	const m = logM || today.slice(0, 7),
@@ -33426,7 +33507,9 @@ function drawHist(rows, m) {
 	$("awayNote").hidden = !rows.some(s => s.away);
 	let day = "",
 		html = "";
-	const T = Day.tally();
+	const T = Day.tally(),
+		at = $("hist").contains(document.activeElement) ? document.activeElement : null,
+		back = at && (at.id ? "#" + at.id : `[data-rec="${CSS.escape(at.dataset.rec)}"]`);
 	for (const s of rows) {
 		const k = dayKey(s.start);
 		if (k !== day) {
@@ -33462,7 +33545,7 @@ function drawHist(rows, m) {
 				.join("・"),
 			what = [s.subjName, s.memo].filter(Boolean).join("・") || "—",
 			when = s.hand ? t("lgHand") : tm.format(s.start);
-		html += `<li><button type="button" data-rec="${esc(s.id)}" aria-label="${esc(t("lgEdit", {x: [when, what, t("min", {n: s.min}), bits].filter(Boolean).join(" ")}))}"><span class="d">${s.hand ? `<em>${esc(when)}</em>` : esc(when)}</span><span class="x"><i style="background:${catCol(s.cat)}"></i>${esc(what)}</span><span class="m">${s.min} ${esc(t("unitMin"))}</span>${bits ? `<span class="w">${esc(bits)}</span>` : ""}</button></li>`;
+		html += `<li><button type="button" data-rec="${esc(s.id)}" aria-label="${esc(t("lgEdit", {x: [when, what, hmFmt(s.min), bits].filter(Boolean).join(" ")}))}"><span class="d">${s.hand ? `<em>${esc(when)}</em>` : esc(when)}</span><span class="x"><i style="background:${catCol(s.cat)}"></i>${esc(what)}</span><span class="m">${esc(hmFmt(s.min))}</span>${bits ? `<span class="w">${esc(bits)}</span>` : ""}</button></li>`;
 	}
 	$("hist").innerHTML =
 		(html
@@ -33473,6 +33556,8 @@ function drawHist(rows, m) {
 			: "") +
 		(logD ? `<button type="button" class="btn" id="lgBack">${esc(t("lgBack"))}</button>` : "") +
 		(html ? `<p class="note">${esc(t("lgTouch"))}</p>` : "");
+	/* the keyboard goes on where it was, or at the head of the list when that line is gone */
+	if (back) ($("hist").querySelector(back) || $("histT")).focus({preventScroll: true});
 }
 const logMonth = n => {
 	logM = LOG.addMonths(logM || monthKey(now()), n);
@@ -33501,7 +33586,7 @@ $("hist").onclick = e => {
 	renderLog();
 	$("histT").focus({preventScroll: true});
 };
-$("b-rec").onclick = () => RecSheet.open(null);
+$("b-rec").onclick = $("b-recT").onclick = () => RecSheet.open(null);
 /* the sheet of one record: typing in a new one, correcting one, deleting it */
 const RecSheet = {
 	row: null,
@@ -33541,7 +33626,7 @@ const RecSheet = {
 		$("recErr").textContent = "";
 		$("recOk").textContent = t(row ? "recOk" : "recAdd");
 		$("recDel").hidden = !row;
-		$("recNote").textContent = t(hand ? "recHand" : "recKept");
+		$("recNote").textContent = t(hand ? "recHand" : "recKept") + (!hand && this.old(row) ? t("recOld") : "");
 		this.draw();
 		$("recD").showModal();
 		$("recD").scrollTop = 0;
@@ -33556,6 +33641,19 @@ const RecSheet = {
 		const n = +$("recMin").value || 0;
 		$("recMin").value = Math.max(1, Math.min(this.cap(), n + d));
 		this.draw();
+	},
+	/* the ranking of friends (this month) and the board of the week take only what arrives within three days, and a corrected record is sent again */
+	old(row) {
+		const k = dayKey(row.start),
+			today = dayKey(now()),
+			mon = DAY.monday(today),
+			first = today.slice(0, 7) + "-01";
+		return !!Presence.cfg && now() - row.end > 3 * 864e5 && k >= (mon < first ? mon : first);
+	},
+	lost() {
+		$("recD").close();
+		msg("recLost");
+		renderLog();
 	},
 	/* a day typed in has no hour: today it ends now, any other day it stands at noon */
 	start(k, min) {
@@ -33590,8 +33688,8 @@ const RecSheet = {
 			};
 		if (hand && !(row && dayKey(row.start) === k)) x.start = this.start(k, min);
 		if (hand) x.end = (x.start ?? row.start) + min * 6e4;
-		if (row) Rec.edit(row.id, x);
-		else {
+		if (row && !Rec.edit(row.id, x)) return this.lost();
+		if (!row) {
 			if (!x.feel) delete x.feel;
 			Rec.add({subj: "", subjName: "", cat: "other", ...x});
 		}
@@ -33623,7 +33721,7 @@ $("recFeel").onclick = e => {
 	if (v != null) RecSheet.feel = v;
 };
 $("recDel").onclick = () => {
-	Rec.drop(RecSheet.row.id);
+	if (!Rec.drop(RecSheet.row.id)) return RecSheet.lost();
 	$("recD").close();
 	renderLog();
 	changed();
@@ -33750,16 +33848,17 @@ const dayOpts = n =>
 				`<option value="${i + 1}"${i + 1 === n ? " selected" : ""}>${esc(t("exDaysN", {n: i + 1}))}</option>`
 		)
 		.join("");
-/* the bars of a week: a subject with a plan beside its time, the others beside the longest one */
+/* the bars of a week. With a plan each bar is the share of its time, and what was studied besides has only its minutes: two scales in one list mislead. Without a plan the longest one is the measure */
 function planBars(rows) {
-	const mx = Math.max(1, ...rows.map(r => (r.goal ? 0 : r.min)));
+	const plan = rows.some(r => r.goal),
+		mx = Math.max(1, ...rows.map(r => r.min));
 	return rows
 		.map(r =>
 			subjRow(
 				r.name,
 				r.cat,
 				r.goal ? t("wpOf", {m: hmFmt(r.min), g: hmFmt(r.goal)}) : hmFmt(r.min),
-				r.min / (r.goal || mx)
+				r.goal ? r.min / r.goal : plan ? null : r.min / mx
 			)
 		)
 		.join("");
@@ -33810,11 +33909,13 @@ function planDrawn() {
 const PlanSheet = {
 	rows: [],
 	kind: "",
+	tapped: false /* the kind was chosen in this opening of the sheet */,
 	exam: null,
 	/* o: {kind: begin with this template, fresh: a new exam, not the one that is already there} */
 	open(o = {}) {
 		const has = P.subjects.some(s => s.goal > 0);
 		this.exam = o.fresh ? null : nextExam() || null;
+		this.tapped = !!o.kind;
 		this.kind = o.kind || P.planKind || {teiki: "teiki", shikaku: "shikaku"}[P.goal] || "";
 		this.rows = P.subjects.map(s => ({id: s.id, name: s.name, cat: s.cat, min: +s.goal || 0}));
 		if (this.kind && (o.kind || !has)) this.lay();
@@ -33886,6 +33987,11 @@ const PlanSheet = {
 		this.draw();
 		return true;
 	},
+	/* the kind of the exam in the sheet. The plan may be for the university while the next exam is a school test: an exam keeps what it is, and its name knows it better than the plan */
+	kindFor(e, name) {
+		if (e && e.name === name && !this.tapped) return e.k;
+		return PLAN.kindOf({name}) || (e?.k && !this.tapped ? e.k : this.kind);
+	},
 	save() {
 		const err = (k, id) => {
 			$("plMsg").textContent = t(k);
@@ -33903,12 +34009,9 @@ const PlanSheet = {
 		if (date && PLAN.stateOf({date, name, n}, dayKey(now())) === "over") return err("edPast", "plDate");
 		if (date && !e && PLAN.coming(P.exams, dayKey(now())).length >= PLAN.EXAMS) return err("exMax", "plDate");
 		if (date) {
-			const x = {
-				name: name || t(this.kind ? "wpK_" + this.kind : "goal_juken"),
-				date,
-				n,
-				...(this.kind ? {k: this.kind} : {})
-			};
+			const x = {name: name || t(this.kind ? "wpK_" + this.kind : "goal_juken"), date, n},
+				k = this.kindFor(e, x.name);
+			if (k) x.k = k;
 			if (e) Object.assign(e, x);
 			else P.exams.push({id: uid(), ...x});
 		} else if (e) P.exams = P.exams.filter(x => x.id !== e.id);
@@ -33920,7 +34023,10 @@ const PlanSheet = {
 		if (this.kind) P.planKind = this.kind;
 		delete P.planOff;
 		delete P.planX;
-		if ($("plGoal").checked && total) P.goalPlan = 1;
+		if ($("plGoal").checked && total) {
+			if (!P.goalPlan && P.goalMin) P.goalWas = P.goalMin;
+			P.goalPlan = 1;
+		} else if (total && P.goalWas) Plan.leave();
 		else if (total) delete P.goalPlan;
 		Plan.follow();
 		saveP();
@@ -33943,6 +34049,7 @@ $("plKinds").onclick = e => {
 	const k = e.target.closest("[data-pk]")?.dataset.pk;
 	if (!k) return;
 	PlanSheet.kind = k;
+	PlanSheet.tapped = true;
 	PlanSheet.lay();
 	$("plMsg").textContent = "";
 	PlanSheet.draw();
@@ -33990,12 +34097,14 @@ $("plOff").onclick = () => {
 /* ---------- the exam day: one card in the morning, and on the day after one with everything that was studied for it, and the question for the next goal ---------- */
 const ExamDay = {
 	card: null,
-	road: e => PLAN.road(e, P.exams, Day.tally(), dayKey(now())),
-	/* what stays of an exam: its name, its days, the hours */
-	keep(e) {
-		const r = this.road(e),
+	/* exams of one day share one card; the longest of their roads holds the others */
+	road: (...es) =>
+		es.map(e => PLAN.road(e, P.exams, Day.tally(), dayKey(now()))).reduce((a, b) => (b.min > a.min ? b : a)),
+	/* what stays of an exam (or of several on the same day): name, days, hours */
+	keep(e, ...more) {
+		const r = this.road(e, ...more),
 			h = Math.floor(r.min / 60);
-		return `<div class="keep">${dayStamp(true, "完走")}${spirit()}<p class="kn">${esc(e.name)}</p><p class="kd">${esc(dayFull(e.date))}</p>${r.min >= 1 ? `<p class="kd">${esc(t("xaRoad", {d: dayFull(r.from)}))}</p><p class="kh">${h ? `<b>${h}</b>${esc(t("unitH"))}` : ""}${r.min % 60 || !h ? `<b>${r.min % 60}</b>${esc(t("unitMin"))}` : ""}</p><p class="kd">${esc(t("xaDays", {n: r.days}))}</p>` : ""}</div>`;
+		return `<div class="keep">${dayStamp(true, "完走")}${spirit()}${[e, ...more].map(x => `<p class="kn">${esc(x.name)}</p>`).join("")}<p class="kd">${esc(dayFull(e.date))}</p>${r.min >= 1 ? `<p class="kd">${esc(t("xaRoad", {d: dayFull(r.from)}))}</p><p class="kh">${h ? `<b>${h}</b>${esc(t("unitH"))}` : ""}${r.min % 60 || !h ? `<b>${r.min % 60}</b>${esc(t("unitMin"))}` : ""}</p><p class="kd">${esc(t("xaDays", {n: r.days}))}</p>` : ""}</div>`;
 	},
 	show() {
 		if (!P.exams.length || !Hello.free()) return false;
@@ -34007,20 +34116,20 @@ const ExamDay = {
 		const go = (id, k, main) =>
 			`<button type="button" class="btn${main ? " main" : ""}" data-xd="${id}">${esc(t(k))}</button>`;
 		if (c.k === "day") {
-			c.e.seen = dayKey(now());
-			const r = this.road(c.e);
+			for (const e of c.es) e.seen = dayKey(now());
+			const r = this.road(...c.es);
 			$("exDayT").textContent = t("xdGo");
 			$("exDayB").innerHTML =
-				`<div class="xdtop">${spirit()}<div><p class="kn">${esc(c.i > 1 ? t("xdTn", {x: c.e.name, i: c.i}) : t("xdT", {x: c.e.name}))}</p>${r.min >= 60 ? `<p>${esc(t("xdRoad", {h: hmFmt(r.min)}))}</p>` : ""}</div></div><div class="acts">${go("ok", "xdOk", 1)}</div>`;
+				`<div class="xdtop">${spirit()}<div><p class="kn">${esc(c.i > 1 && !c.es[1] ? t("xdTn", {x: c.e.name, i: c.i}) : t("xdT", {x: c.es.map(e => e.name).join("」と「")}))}</p>${r.min >= 60 ? `<p>${esc(t("xdRoad", {h: hmFmt(r.min)}))}</p>` : ""}</div></div><div class="acts">${go("ok", "xdOk", 1)}</div>`;
 		} else {
 			const nx = nextExam();
 			$("exDayT").textContent = t("xaT");
 			$("exDayB").innerHTML =
-				this.keep(c.e) +
+				this.keep(...c.es) +
 				(nx
 					? `<p class="xanext">${esc(t("xaMore", {x: nx.name, n: exLeft(nx)}))}</p><div class="acts">${go("ok", "xaClose")}</div>`
 					: `<h3>${esc(t("xaNext"))}</h3><div class="acts xaacts">${["exam", "teiki", "read", "rest"].map(k => go(k, "xaN_" + k)).join("")}</div>`) +
-				(PLAN.daysOf(c.e) < PLAN.LONGEST && PLAN.lastDay(c.e) === DAY.shift(dayKey(now()), -1)
+				(!c.es[1] && PLAN.daysOf(c.e) < PLAN.LONGEST && PLAN.lastDay(c.e) === DAY.shift(dayKey(now()), -1)
 					? `<button type="button" class="link" data-xd="on">${esc(t("xaOn"))}</button>`
 					: "") +
 				`<p class="note">${esc(t("xaKeep"))}</p>`;
@@ -34071,13 +34180,12 @@ $("exDayB").onclick = e => {
 	const k = e.target.closest("[data-xd]")?.dataset.xd;
 	if (k) ExamDay.answer(k);
 };
-/* closed in any way: seen */
+/* closed in any way: seen, and the question is asked once for every exam that is over by now */
 $("exDay").addEventListener("close", () => {
 	const c = ExamDay.card;
 	ExamDay.card = null;
-	const e = c?.k === "after" && P.exams.find(x => x.id === c.e.id);
-	if (!e) return;
-	e.over = 1;
+	if (c?.k !== "after") return;
+	for (const e of P.exams) if (c.all.includes(e.id)) e.over = 1;
 	saveP();
 });
 /* ---------- scores: written after a mock or a test, only for the student ---------- */
@@ -35297,7 +35405,7 @@ Object.assign(I18N.ja, {
 	bkRecV: "{n}回（{t}）",
 	bkNow: "いまの記録",
 	bkNoName: "なし",
-	bkSwap: "記録のほかは、このバックアップの内容に入れかわります。いまの記録は消えません。",
+	bkSwap: "記録と点数のほかは、このバックアップの内容に入れかわります。いまの記録と点数は消えません。",
 	bkAdd: "前の形のバックアップです。記録、科目、試験日だけを、いまのデータにたします。",
 	bkOnce: "まちがえても、あとから1回だけ元に戻せます。",
 	bkDo: "この内容に戻す",
@@ -35608,6 +35716,9 @@ const Backup = {
 		if (g.v2) {
 			for (const [k, v] of Object.entries(g.d.keys))
 				if (!STORE_TEMP.has(k) && /^\w{1,24}$/.test(k) && k !== "sessions") next[k] = v;
+			/* scores are records too: both stay, and of one that is in both the one on this device */
+			store.pull("scores");
+			next.scores = {...PLAN.clean(isObj(next.scores) ? next.scores : {}), ...scores};
 			next.prefs = Object.assign(next.prefs, {
 				id: P.id,
 				birth: P.birth,
@@ -35661,6 +35772,10 @@ const Backup = {
 				k.sessions,
 				sessions.filter(s => (s.ed || s.start) > u.at)
 			);
+			/* the id of a score begins with its moment */
+			store.pull("scores");
+			for (const [id, x] of Object.entries(scores))
+				if (parseInt(id.slice(0, -3), 36) > u.at) (k.scores ||= {})[id] = x;
 			k.undo = null;
 			if (!this.swap(k, "m_bkUndone")) say("bkNoRoom");
 		} catch (e) {

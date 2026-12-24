@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-RAcebwocl7sDdiPuIF8Hz5KGNT/aVUz9HeuUXc/h7/U=' 'sha256-7ET9FZ5lWgQoLcMRB6NCj1UC/ThNYHw7RSRvO8szwZs=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-C2dgZVfjxvw4E7LdNoYN+lpR7RSzPwdMJb/XAXLQ5IU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-RAcebwocl7sDdiPuIF8Hz5KGNT/aVUz9HeuUXc/h7/U=' 'sha256-7ET9FZ5lWgQoLcMRB6NCj1UC/ThNYHw7RSRvO8szwZs=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-mZcea+m1pvLNF8ZOZI90BkTv9N2WBhrI8M2GyBmZqq4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -4298,6 +4298,19 @@ dialog.cc #ccPrev[hidden]{
 	height:100%;
 	object-fit:contain;
 	display:block
+}
+/* phones: one row that moves sideways, so the question below stays in sight */
+@media (max-width:560px){
+	.ccstart{
+		grid-template-columns:none;
+		grid-auto-flow:column;
+		grid-auto-columns:76px;
+		overflow-x:auto;
+		overscroll-behavior-x:contain;
+		padding:2px;
+		margin-inline:-2px;
+		scrollbar-width:none
+	}
 }
 dialog.cc .ccw>div{
 	min-height:430px
@@ -41642,6 +41655,7 @@ function renderCC() {
 				(a, i) =>
 					`<button type="button" data-k="${i}" aria-pressed="${ccStart === i}" aria-label="${esc(AVM.byId(a.hair.id).name + "・" + AVM.byId(a.top.id).name)}"><img src="${asset(`assets/skins/start_${i + 1}.webp`)}" alt="" width="60" height="75"></button>`
 			).join("");
+	ccStartShow();
 	ccChips(
 		"ccHair",
 		AVM.HAIRS.map(id => AVM.byId(id).name),
@@ -41797,6 +41811,7 @@ function openCC(after) {
 	$("ccName").placeholder = t("ccNamePh");
 	renderCC();
 	if (!$("cc").open) $("cc").showModal();
+	ccStartShow();
 	/* with a keyboard the name can be typed at once; on a phone the card is shown first, not the on-screen keyboard */
 	(matchMedia("(pointer:fine)").matches ? $("ccName") : $("ccT")).focus({preventScroll: true});
 }
@@ -41811,6 +41826,12 @@ $("ccLater").onclick = () => {
 	ccTake(Math.floor(Math.random() * AVM.STARTS.length));
 	$("ccOk").click();
 };
+/* the chosen one in the middle of the row */
+function ccStartShow() {
+	const s = $("ccStart"),
+		b = s.querySelector('[aria-pressed="true"]');
+	if (b) s.scrollLeft = b.offsetLeft - s.offsetLeft - (s.clientWidth - b.offsetWidth) / 2;
+}
 $("ccStart").onclick = e => {
 	const b = e.target.closest("button[data-k]");
 	if (!b) return;

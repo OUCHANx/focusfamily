@@ -161,7 +161,7 @@ if (on("cost")) for (const scene of arg && what === "cost" ? [arg] : ["town", "g
 if (on("full")) for (const seat of [false, true]) {
 	/* the big library with 100 students, from above and from my chair */
 	const p = await open({prefs: {map: "grand", seat: seat ? 9 : -1}, ctx: {viewport: {width: 1280, height: 800}, deviceScaleFactor: 1, isMobile: false, hasTouch: false}, init: () => {
-		const G = WebGL2RenderingContext.prototype; window.__c = [0, 0];
+		const G = WebGL2RenderingContext.prototype; window.__c = [0, 0]; window.__ffTest = 1;
 		for (const [f, n, i] of [["drawElements", 1, 0], ["drawArrays", 2, 0], ["drawElementsInstanced", 1, 4], ["drawArraysInstanced", 2, 3]]) { const o = G[f]; G[f] = function (...a) { window.__c[0]++; if (a[0] === 4) window.__c[1] += (a[n] / 3) * (i ? a[i] : 1); return o.apply(this, a); }; }
 	}});
 	await drawn(p); await wait(1500); await closeAll(p); if (seat) await p.evaluate(() => window.__ff.Map3D.setEye(true)); else await p.evaluate(() => window.__ff.switchMap("grand"));

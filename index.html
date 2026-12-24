@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-TrD9zy1eFI+bf9OcQspnxNxRVI7FsF0xhZQPmn9S9TI=' 'sha256-a29sVg/dDhATtHmkDqVO3Y5AQ/tzq1QUO2Y2Fw+x1NM=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-R3xOznqAjofoB7Yy/3jjIfbJJ+OG/oHakT41zaL8Nr0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-TrD9zy1eFI+bf9OcQspnxNxRVI7FsF0xhZQPmn9S9TI=' 'sha256-a29sVg/dDhATtHmkDqVO3Y5AQ/tzq1QUO2Y2Fw+x1NM=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-kjzsC76kxyKHu+fNHoJvjuDfJGdJhjrG35uJeeF2l/Y='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -771,8 +771,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 .stage .akari{
 	display:none!important
 }
-/* at the desk the two buttons of the session stand in this place; もちもの is back after standing up */
-.stage:has(#sessBar:not([hidden])) #myBar:not(.up){
+/* at the desk the sheet and the two buttons of the session stand in this place; 飾る is back after standing up */
+.stage:has(#sessBar:not([hidden])) #myBar:not(.up),.stage #myBar.desk{
 	display:none
 }
 #b-shop{
@@ -21761,6 +21761,7 @@ function timerVis() {
 	$("b-cont").hidden = !last;
 	$("sessBar").hidden = !Shared.draw() && $("b-sess").hidden && !last;
 	$("myBar").classList.toggle("up", !!P.mine && !P.homeSit && !$("sessBar").hidden);
+	$("myBar").classList.toggle("desk", !!P.homeSit);
 	if (last && $("b-cont").dataset.x !== last) {
 		$("b-cont").dataset.x = last;
 		$("b-cont").innerHTML = Bar.lastHTML();

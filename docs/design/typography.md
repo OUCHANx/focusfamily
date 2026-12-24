@@ -47,7 +47,50 @@ Sizes in rem (16 px = 1 rem). "Evening" is `:root[data-night]`.
 6. The distance is set once on `body` and inherited as a length: small text gets relatively more of it, large text less. Buttons and fields take it too.
 7. Figure and unit never break apart; the unit is smaller and stands on the same line.
 8. Titles are balanced (`text-wrap: balance`), sentences keep no lonely last sign (`pretty`), lines break between words (`word-break: auto-phrase`), small kana never begin a line (`line-break: strict`). No automatic gap between figures and kanji (`text-autospace: no-autospace`): 25分 is one word.
-9. Text painted on a canvas (signs in the town and the rooms, the picture of the week) uses `"FF Maru"` with 500, 700 or 800. Ask for the letters with a hidden line in the page (see `js/week.js`), not with `document.fonts.load(text)`: that takes every file whose range touches the text (it cost 210 kB in the town).
+9. Text painted on a canvas (signs in the town and the rooms, the picture of the week) uses `"FF Maru"` with 500, 700 or 800, or letters of its own (`wordTex`, see "Letters a student can choose"). Ask for the letters with a hidden line in the page (see `js/week.js`), not with `document.fonts.load(text)`: that takes every file whose range touches the text (it cost 210 kB in the town).
+
+## Letters a student can choose
+文字のきせかえ (sheet `#letters`, `js/letters.js`) has two tabs, 文字 and 時計の数字. Everything is free and can be changed at any time. Who chooses nothing sees FF Maru, and the letters of places and moments as designed below.
+
+**Looks.** まるもじ (FF Maru) and eleven others:
+
+| On the screen (key) | Sentences | Titles, buttons | For |
+|---|---|---|---|
+| よみやすい (`ud`) | BIZ UDPGothic | the same, bold | people who mix up signs that look alike; it also holds on signs and in the story |
+| すっきり (`seed`) | LINE Seed JP | the same, extra bold | plain and clear |
+| みらい (`mirai`) | Zen Kaku Gothic New | WDXL Lubrifont JP N | narrow and angular |
+| ゆめみるまる (`yume`) | Kiwi Maru | the same, stronger | dreamy, soft |
+| まるまる文字 (`maruji`) | Kiwi Maru | Hachi Maru Pop | round handwriting of the eighties |
+| さらさらペン (`pen`) | Zen Kurenaido | the same, stronger | the notebook of a friend |
+| 教科書 (`note`) | Klee One | the same, stronger | school book, pencil |
+| わくわく (`waku`) | RocknRoll One | the same, stronger | games, stickers |
+| ぽっぷ (`pop`) | FF Maru | Mochiy Pop One | loud titles, calm text |
+| 文庫本 (`book`) | Shippori Mincho | the same, extra bold | a novel |
+| ゲーム (`dot`) | Galmuri11 | the same, half a pixel wider | pixels; comes by itself with the レトロ picture and then holds everywhere |
+
+Rule for a look: sentences must be readable for an hour. Letters with much character stand only in the titles (まるまる文字, ぽっぷ, みらい); as text they split the students who judged them.
+
+**What is made equal in every file** (`tools/letters.py`), so that no screen breaks: kanji and kana as large as in FF Maru, a full-width sign exactly 1 em wide, the middle of the line 880/120, all figures equally wide, the colon in the middle of the figures, thin pens a little stronger. A sign a look does not have comes from FF Maru.
+
+**Clock faces.** 28 of them, `0-9 :` only, 1 to 4 kB each, plus hearts, stars or flowers in the place of the colon and five colours: pale ones on the dark plate (`--fv-sakura` …), the dark text colours of the app on a card. The figures of `#clock`, `#fvClock` and `#sleepClock` come from `--fig`; the small timer window gets them from `Letters.css()`.
+
+**Places and moments.** Never set a font for them; mark the words:
+
+| Mark | Letters | Where |
+|---|---|---|
+| `data-place="<key of the map>"` | twelve sign letters: 中央図書館 Kaisei Decol, 放課後の教室 Klee One, カフェ・よあけ Zen Antique Soft, カフェ・ブルーム Mochiy Pop One, 夜行列車 Kaisei Tokumin, 和の自習室 Kaisei HarunoUmi, 大灯台 RocknRoll One, 天文台 MRT Marukoias, 温室 Kiwi Maru, 屋上テラス Yusei Magic, 深夜の自習室 Shippori Mincho, マイホーム Tsukimi Rounded | the name on a card, in a list, on the sign in the picture |
+| `data-voice="story"` | Zen Old Mincho | the story book |
+| `data-voice="note"` | Zen Kurenaido | the quest book, notes of ともる, papers on a pin board |
+| `data-voice="joy"` | Mochiy Pop One | the title of a reward |
+| `data-voice="board"` | Chalk JP | blackboard, menu of a café |
+
+These files hold only the signs they need. After new words in the story, the quests, a place name or on a board: `python3 tools/letters.py small`, then `check` (words that stand nowhere else: `tools/fonts/joy.txt`, `note.txt`, `board.txt`). On a canvas use `wordTex` (inside the 3D part) or `Letters.paint`: it draws at once with FF Maru and again when the letters have come.
+
+**Loading.** The first view asks for nothing new. `Letters` in the first script puts a chosen look on before anything is drawn (`assets/fonts/look/<key>.css`, `--font`); `assets/fonts/letters.css` with places, moments and clocks comes after the first picture, and a file only when its words are on the screen. Chosen files are handed to `worker.js`, so they are there without a connection; letters that cannot come are refused and the old ones stay.
+
+**Kept** in the prefs, so also in the backup and on a new phone: `let` look, `fig` clock, `figd` the two dots, `figc` colour. Nothing there, or a key nobody knows, is the standard. The picture of the week has its own four (まるい, ペン, 本, ぽっぷ).
+
+**Chosen by** two sample students (language models in the role of students, not real ones) on pictures of the real screens; where they disagreed, readability and variety decided. Makers and licences: `assets/fonts/README.md`. Test: `node tools/letterstest.mjs`.
 
 ## The size chosen in the browser
 Text follows the setting of the browser (rem) up to 20 px instead of 16; `html{font-size:min(100%,20px)}`. More would push the sheets over the 3D picture off a phone. Page zoom has no limit. The clock follows the width of the screen, spaces and tap areas stay in px.

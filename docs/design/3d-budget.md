@@ -83,12 +83,14 @@ Raised on 2026-12-23: `night` and `night-seat`, because the late-night hall got 
 
 Changed on 2026-12-24 with the chairs of `js/chairs.js`: every chair of a room is one mesh of 730 to 930 triangles, drawn once for all seats (before: seat, back, legs and foot bar, four draw calls), so the seated views have one or two draw calls less although a pencil case came to the desks. The limits of `roof` and `green` go up because the new town and its trees stand around them (measured without the new chairs: 296,036 and 213,918 triangles, so the chairs are not the reason), those of the seated views because everybody close by wears more parts and the desks carry more things.
 
+Raised on 2026-12-24, last step (`grand-seat`, `wa-seat`, `green-seat`, `night-seat`, `obs-seat`, draw calls of `town`): in every room the camera now stands opposite the chair, so that students see their own face over the book. Behind the face lies the whole room with its chairs, plants and people, no longer the wall or the window in front of the desk. In the town the lit lamps, windows and garlands of the evening are five draw calls more than by day. The heaviest seat, the library, stays below the library from above.
+
 | Scene | Triangles | Draw calls | Triangles, moved | Draw calls, moved | Pictures (kB) | Measured 2026-12-23 | Before |
 |---|---|---|---|---|---|---|---|
-| `town` | 265,000 | 80 | 460,000 | 100 | 46,500 | 255,412 / 68, 425,990 / 86, 46,428 kB (24 December, the new town; three 見本 people; 24 real ones add 30,000 triangles and no draw call) | 246,983 / 92, 485,909 / 155 |
+| `town` | 265,000 | 86 | 460,000 | 110 | 46,500 | 238,440 / 82, 411,495 / 105, 36,787 kB (24 December, the finished town at 19 o'clock; three 見本 people; 24 real ones add 30,000 triangles and no draw call) | 246,983 / 92, 485,909 / 155 |
 | `home` | 175,000 | 122 | 175,000 | 122 | 58,500 | 171,582 / 120, 171,582 / 120, 12,321 kB (24 December, the garden of the new town with 26 things in it, bank of flowers, terrace) | 12,765 / 80, 25,495 / 139 |
 | `grand` | 295,000 | 102 | 544,000 | 153 | 48,500 | 271,006 / 86, 503,399 / 126, 42,538 kB (24 December, the new chairs) | 1,390,163 / 524, 2,755,457 / 828 |
-| `grand-seat` | 219,000 | 91 | 535,000 | 145 | 48,500 | 202,176 / 86, 508,308 / 131, 36,946 kB (24 December, the new chairs) | 1,333,568 / 153, 2,677,329 / 450 |
+| `grand-seat` | 268,000 | 106 | 535,000 | 145 | 48,500 | 253,309 / 100, 463,625 / 143, 36,946 kB (24 December, with the camera opposite the chair) | 1,333,568 / 153, 2,677,329 / 450 |
 | `class` | 164,000 | 105 | 305,000 | 161 | 50,000 | 127,102 / 86, 231,656 / 126, 38,344 kB (24 December, the new chairs) | 1,195,023 / 336, 2,380,939 / 536 |
 | `class-seat` | 181,000 | 119 | 305,000 | 161 | 50,000 | 171,833 / 114, 280,750 / 156, 32,751 kB (24 December, the new chairs) | 1,165,747 / 84, 2,345,005 / 277 |
 | `train` | 112,000 | 89 | 207,000 | 141 | 52,000 | 74,748 / 68, 134,633 / 103, 32,751 kB (24 December, the new chairs) | 1,169,675 / 136, 1,169,675 / 136 |
@@ -98,18 +100,17 @@ Changed on 2026-12-24 with the chairs of `js/chairs.js`: every chair of a room i
 | `light` | 107,000 | 75 | 211,000 | 120 | 49,000 | 59,301 / 59, 116,198 / 92, 31,397 kB (24 December, the new chairs) | 1,161,780 / 85, 1,161,780 / 85 |
 | `light-seat` | 82,000 | 76 | 173,000 | 106 | 49,000 | 76,180 / 71, 143,191 / 105, 31,397 kB (24 December, the new chairs) | 1,150,266 / 54, 1,150,266 / 54 |
 | `obs` | 114,000 | 85 | 216,000 | 141 | 49,000 | 74,396 / 62, 136,990 / 98, 36,492 kB (24 December, the new chairs) | 1,171,916 / 101, 1,171,916 / 101 |
-| `obs-seat` | 115,000 | 78 | 216,000 | 113 | 49,000 | 104,593 / 73, 180,170 / 108, 30,900 kB (24 December, the new chairs) | 1,162,974 / 63, 1,162,974 / 63 |
+| `obs-seat` | 115,000 | 78 | 216,000 | 120 | 49,000 | 81,010 / 76, 135,118 / 114, 30,900 kB (24 December, with the camera opposite the chair) | 1,162,974 / 63, 1,162,974 / 63 |
 | `green` | 230,000 | 117 | 324,000 | 185 | 53,500 | 218,934 / 105, 307,815 / 156, 37,295 kB (24 December, the new chairs) | 1,182,329 / 294, 1,182,329 / 294 |
-| `green-seat` | 249,000 | 123 | 350,000 | 175 | 53,500 | 236,631 / 118, 332,852 / 170, 37,295 kB (24 December, the new chairs) | 1,158,416 / 106, 1,158,416 / 106 |
+| `green-seat` | 265,000 | 135 | 350,000 | 187 | 53,500 | 250,250 / 128, 332,490 / 178, 37,295 kB (24 December, with the camera opposite the chair) | 1,158,416 / 106, 1,158,416 / 106 |
 | `wa` | 127,000 | 87 | 238,000 | 135 | 53,000 | 72,165 / 67, 130,210 / 97, 42,537 kB (24 December, the new chairs) | 1,167,174 / 100, 1,167,174 / 100 |
-| `wa-seat` | 84,000 | 77 | 178,000 | 133 | 53,000 | 76,629 / 72, 143,076 / 110, 36,944 kB (24 December, the new chairs) | 1,157,636 / 57, 1,157,636 / 57 |
+| `wa-seat` | 118,000 | 98 | 178,000 | 133 | 53,000 | 111,148 / 93, 173,139 / 124, 36,944 kB (24 December, with the camera opposite the chair) | 1,157,636 / 57, 1,157,636 / 57 |
 | `roof` | 316,000 | 117 | 392,000 | 178 | 48,000 | 300,528 / 100, 372,814 / 139, 31,352 kB (24 December, the new chairs) | 1,185,481 / 178, 1,185,481 / 178 |
 | `roof-seat` | 308,000 | 112 | 399,000 | 153 | 48,000 | 292,990 / 107, 379,487 / 148, 31,352 kB (24 December, the new chairs) | 1,161,010 / 89, 1,161,010 / 89 |
 | `bloom` | 148,000 | 107 | 257,000 | 167 | 55,500 | 99,859 / 81, 167,121 / 122, 42,274 kB (24 December, the new chairs) | 1,175,793 / 249, 1,175,793 / 249 |
 | `bloom-seat` | 133,000 | 107 | 253,000 | 150 | 55,500 | 125,093 / 102, 203,368 / 145, 36,682 kB (24 December, the new chairs) | 1,159,647 / 77, 1,159,647 / 77 |
 | `night` | 171,000 | 113 | 310,000 | 173 | 50,000 | 128,161 / 87, 226,642 / 125, 38,169 kB (24 December, the new chairs) | 1,181,893 / 111, 1,181,893 / 111 |
-| `night-seat` | 137,000 | 107 | 280,000 | 141 | 50,000 | 129,912 / 102, 243,256 / 141, 32,577 kB (24 December, the new chairs) | 1,170,441 / 57, 1,170,441 / 57 |
-
+| `night-seat` | 151,000 | 107 | 280,000 | 149 | 50,000 | 142,823 / 103, 243,620 / 142, 32,577 kB (24 December, with the camera opposite the chair) | 1,170,441 / 57, 1,170,441 / 57 |
 The rule behind the lines: averaged over the frames of a scene left alone, any room stays under 500,000 triangles and 150 draw calls, the town under 300,000 and 150 (`node perf.mjs cost`). What keeps it there:
 
 - Only people who are there and in the picture are in the instance buffers (`count`; `userData.seat[k]` says whose seat instance `k` is). An empty seat costs a chair, nothing else.

@@ -569,9 +569,9 @@ if (on("m")) {
 	v = await app("2026-12-23T16:00", {prefs: {...BASE, goal: "juken"}});
 	x = await v.study("2026-12-23T16:00", 25, "2026-12-23T16:25");
 	ok("m: a new home: the first card does not pay for a thing that nobody placed", (await v.js("()=>MC.items.length")) === 8 && !/置く/.test(x) && !(await v.get("prefs")).qc?.["1-decor"], x);
-	await v.js('()=>{$("reward").hidden=true;MC.items.push({k:MC.nk++,t:"bench",x:3,z:3,r:0});saveMC()}');
+	await v.js('()=>{$("reward").hidden=true;MC.items.push({k:MC.nk++,t:"bench",x:3,z:3,r:0,p:Date.now()});saveMC()}');
 	x = await v.study("2026-12-23T16:31", 25, "2026-12-23T16:56");
-	ok("m: placed by the student: paid", /マイホームにものを1つ置く \+20/.test(x), x);
+	ok("m: placed by the student: paid", /できたこと 2つ|マイホームにものを1つ置く/.test(x) && !!(await v.get("prefs")).qc?.["1-decor"], x);
 	/* the third session reaches the goal of a new student and opens the most: told right under the sum, whole and without scrolling */
 	await v.js('()=>{$("reward").hidden=true;setGoal(75,true)}');
 	x = await v.study("2026-12-23T17:05", 25, "2026-12-23T17:30");

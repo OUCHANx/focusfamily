@@ -33,6 +33,7 @@ vec3 gLawn(vec2 p){
   c=mix(c,mix(fl,vec3(1.,.66,.10),1.-smoothstep(.016,.016+a*.5,d)),step(.62,t)*patchy*(1.-smoothstep(.055,.055+a*.7,d))*(1.-smoothstep(.12,.3,a)));}
 #endif
  return c;}
+float gSeg(vec2 p,vec2 a,vec2 b){vec2 d=b-a;return length(p-a-d*clamp(dot(p-a,d)/dot(d,d),0.,1.));}
 vec3 gStone(vec2 q){
 #ifdef LITE
  return mix(gC[4],gC[5],.4);

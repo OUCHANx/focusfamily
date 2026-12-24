@@ -174,10 +174,22 @@ def flat():
             for j in (0, 1): M += on(k, dd, [plate(rect(.98, 1.28, 0, -.09), .02, "white"), pane(rect(.80, 1.10), .035)] + [plate(rect(.05, 1.10), .05, "white"), plate(rect(.80, .05, 0, .55), .05, "white")] + ([*cube(1.05, .18, .22, "terra", y=-.24, z=.12, f="flrt"), fluffy([((0, 0, .14), (.5, .16, .16))], "leaf1", i, 1)] if j else []), x=(i - (n - 1)/2)*1.55, y=2.45 + j*1.85)
     return M + on(0, d/2 + .03, gate(1.1, 1.6, "teal", "round", step=None), y=0) + on(0, d/2 + .03, [plate(rect(1.0, 1.0, x, .45), .03, "white") for x in (-1.6, 1.6)] + [pane(rect(.84, .84, x, .53), .045) for x in (-1.6, 1.6)])
 
+def under():
+    """the two storeys below the roof terrace: brick below, plaster above, windows with flowers, awnings over the shop windows, the door in front. The terrace lies on top at 5.6"""
+    w, d, y = 15.2, 12.2, 5.6; M = [bright(body(round_plan(w, d, .2, 1), 0, lambda x, z: y, "cream"), .8)] + cube(w + .08, 2.55, d + .08, "coralD", "brick", f="fklr") + cube(w + .3, .3, d + .3, "stone", "stone", f="fklrt") + cube(w + .2, .18, d + .2, "white", y=2.55, f="fklrtb") + cube(w + .3, .22, d + .3, "white", y=5.38, f="fklrtb")
+    for k, dd, n in ((0, d/2, 5), (1, w/2, 4), (2, d/2, 5), (3, w/2, 4)):
+        near = k < 2; q = 2.75
+        for i in range(n):
+            x = (i - (n - 1)/2)*q
+            M += on(k, dd, (win(1.15, 1.5, "arch") + flowerbox(1.35, (("rose", "white"), ("gold", "white"), ("coral", "pinkL"))[i % 3], y=-.32, z=.17)) if near else [plate(rect(1.4, 1.75, 0, -.12), .03, "white"), pane(rect(1.15, 1.5), .045), plate(rect(.06, 1.5), .06, "white"), plate(rect(1.15, .06, 0, .75), .06, "white")], x=x, y=3.35)
+            if k == 0 and i == 2: M += on(0, dd + .04, gate(1.5, 2.0, "teal", "star"), x=x, y=.0) + on(0, dd + .04, walllamp(s=1.2), x=x + 1.15, y=1.9); continue
+            M += on(k, dd + .04, [plate(rect(1.95, 1.45, 0, -.1), .03, "white"), pane(rect(1.75, 1.25), .045)] + [plate(rect(.06, 1.25, u), .06, "white") for u in (-.44, .44)], x=x, y=.75)
+            if near: M += on(k, dd + .04, cloth(2.15, ("teal", "coral")[k], y=0, out=.7, drop=.36, n=8, valance=.13), x=x, y=2.42)
+    return M
 ITEMS = {"path": stones, "flower": flowers, "bush": lambda: hump(.40, "leaf1", ("white", "rose", "gold"), 1, 6), "fence": lambda: pickets(1.0, 4), "tree": tree, "sakura": sakura, "lamp": lamp, "vending": vending, "bench": bench, "sofa": sofa, "armchair": armchair, "bed": bed, "shelf": shelf, "floorlamp": floorlamp, "lowtable": lowtable, "cactus": cactus, "rug": rug, "frame": frame, "crate": crate, "ctable": ctable, "hydrant": hydrant, "watertower": watertower, "pond": pond, "fountain": fountain, "statue": statue, "house": house, "cafe": cafe_small, "books": books_small, "clock": clock_small, "gazebo": gazebo, "treehouse": treehouse, "beacon": beacon}
 LAMPS = {"lamp": [[0, 2.05, 0, .5]], "floorlamp": [[0, 1.26, 0, .55]], "vending": [[0, 1.05, .3, .5]], "statue": [[0, 1.25, 0, .8]], "beacon": [[0, 4.15, 0, .8]], "gazebo": [[0, 1.74, 0, .5]], "clock": [[0, 3.64, .65, .45]], "house": [[.02, 1.45, 1.3, .3], [.55, 1.2, 1.1, .4]], "cafe": [[.52, 1.55, .9, .3], [-.55, 1.2, .7, .55]], "books": [[.30, 1.5, 1.0, .3], [-.72, 1.2, .8, .5]], "treehouse": [[.04, 2.4, .35, .35], [-.6, 2.4, 1.05, .3], [.6, 2.4, 1.05, .3]]}
 if __name__ == "__main__":
-    only = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []; H, hl, hs = home(); G = {"home": H, "gatepost": gatepost(), "letterbox": letterbox(), "pickets": pickets(2.0, 7), "tree_a": tree, "tree_c": sakura, "tree_far": P_.tree_far(), "tree_pine": P_.tree_pine(), "cottage_a": cottage("coral", "cream", "teal"), "cottage_b": cottage("sky", "white", "coral", 3.8, 3.8, 2.7, 3.0), "cottage_c": cottage("sage", "peach", "peri", 5.0, 3.6, 2.6, 2.4), "flat": flat()}
+    only = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []; H, hl, hs = home(); G = {"home": H, "gatepost": gatepost(), "letterbox": letterbox(), "pickets": pickets(2.0, 7), "tree_a": tree, "tree_c": sakura, "tree_far": P_.tree_far(), "tree_pine": P_.tree_pine(), "cottage_a": cottage("coral", "cream", "teal"), "cottage_b": cottage("sky", "white", "coral", 3.8, 3.8, 2.7, 3.0), "cottage_c": cottage("sage", "peach", "peri", 5.0, 3.6, 2.6, 2.4), "flat": flat(), "under": under()}
     del G["tree_a"], G["tree_c"]; X = {"home": {"lamps": hl, "smoke": hs}, "gatepost": {"lamps": [[0, 1.13, 0, .35]]}, **{k: {"lamps": v} for k, v in LAMPS.items()}}; out = {}
     for k, f in {**G, **ITEMS}.items():
         m = join(f() if callable(f) else f); a, b = m["p"].min(0), m["p"].max(0); out[k] = shaded(m, ground=k != "x"); print(f"{k:11s} {count(out[k]):6d}   x {a[0]:.2f} {b[0]:.2f}  z {a[2]:.2f} {b[2]:.2f}  top {b[1]:.2f}")

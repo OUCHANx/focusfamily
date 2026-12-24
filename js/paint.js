@@ -12,6 +12,7 @@ export const K = {
 const HEAD = `varying vec3 vWp,vWn;varying vec2 vPu;uniform vec3 uA,uB,uC;uniform float uS,uK;float wAdd=0.;
 float wH(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float wH3(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
+vec3 wH33(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.xxy+p.yxx)*p.zyx);}
 float wN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(wH(i),wH(i+vec2(1,0)),f.x),mix(wH(i+vec2(0,1)),wH(i+vec2(1,1)),f.x),f.y);}
 /* a line on every whole number of x, half as wide as w */
 float wL(float x,float w){float a=fwidth(x);return (1.-smoothstep(w,w+a*1.2,abs(fract(x-.5)-.5)))*(1.-smoothstep(.25,.7,a));}
@@ -27,7 +28,7 @@ const KIND = {
 	/* floor boards, broad and calm: k 1 = they run from front to back, 2 = upright on a wall */
 	boards: `if(uK>.5)p=p.yx;if(uK>1.5&&vUp<.5)p=p.yx;p/=uS;float ro=floor(p.y/.30),x=p.x/2.1+wH(vec2(ro,3.))*3.;vec2 id=vec2(floor(x),ro);float f=wFar(p.y/.30);
  c*=mix(1.,mix(.93,1.05,wH(id+3.)),f);c=mix(c,uB,max(wL(p.y/.30,.035),wL(x,.006))*.55);
- float n=wN(vec2(p.x*1.1+id.y*7.,p.y*17.));c=mix(c,uB,smoothstep(.70,.76,n)*.16*wFar(p.y*17.));`,
+ float g=wFar(p.y*17.);if(g>0.)c=mix(c,uB,smoothstep(.70,.76,wN(vec2(p.x*1.1+id.y*7.,p.y*17.)))*.16*g);`,
 	panels: `if(vUp>.5)return c;float x=p.x/(.34*uS);c*=mix(1.,mix(.96,1.03,wH(vec2(floor(x),3.))),wFar(x));c=mix(c,uB,wL(x,.045)*.7);`,
 	/* blocks of short boards that turn from square to square */
 	parquet: `p/=.92*uS;vec2 q=floor(p),f=fract(p);if(mod(q.x+q.y,2.)>.5)f=f.yx;float t=f.y*4.,i=floor(t),far=wFar(p.x*4.);
@@ -43,7 +44,7 @@ const KIND = {
 	stars: `vec2 q=p/(.62*uS);q.x+=.5*mod(floor(q.y),2.);vec2 id=floor(q),f=fract(q)-.5;float far=wFar(q.x*3.),h=wH(id+11.);float d=h>uK?wStar(f,.15+.05*fract(h*9.)):length(f)-.045;c=mix(c,uB,wE(d)*far);`,
 	dots: `vec2 q=p/(.30*uS);q.x+=.5*mod(floor(q.y),2.);vec2 f=fract(q)-.5;c=mix(c,uB,wE(length(f)-.13)*wFar(q.x));`,
 	/* wood of furniture: a few clean lines of grain along the longer way */
-	wood: `if(vUp<.5)p=p.yx;p/=uS;float n=wN(vec2(p.x*.9+floor(p.y*.7)*3.,p.y*13.)),n2=wN(vec2(p.x*1.7+5.,p.y*26.));float far=wFar(p.y*13.);c=mix(c,uB,(smoothstep(.64,.70,n)*.24+smoothstep(.74,.80,n2)*.14)*far);`,
+	wood: `if(vUp<.5)p=p.yx;p/=uS;float far=wFar(p.y*13.);if(far>0.)c=mix(c,uB,(smoothstep(.64,.70,wN(vec2(p.x*.9+floor(p.y*.7)*3.,p.y*13.)))*.24+smoothstep(.74,.80,wN(vec2(p.x*1.7+5.,p.y*26.)))*.14)*far);`,
 	/* a carpet with a soft check and small stars woven in */
 	carpet: `vec2 q=p/(1.10*uS);vec2 id=floor(q),f=fract(q)-.5;c*=1.+.05*(mod(id.x+id.y,2.)-.5);float h=wH(id+4.);vec2 o=(vec2(wH(id),wH(id+9.))-.5)*.5;float far=wFar(q.x*4.);
  float d=h>.45?wStar((f-o)*mat2(.92,.39,-.39,.92),.10+.05*h):length(f-o)-.026;c=mix(c,uB,wE(d)*far*(h>.45?.95:.7));`,
@@ -57,7 +58,7 @@ const KIND = {
  float d2=length(vec2(f.x,(f.y-1.)*.62))-.44;vec3 lo=mix(uA,uB,.5*mod(ro,2.)),hi=mix(uA,uB,.5*mod(ro+1.,2.));c=mix(mix(uA,uB,.25),mix(lo*vec3(.93,.90,.95),mix(uC,hi,wE(d2)),wE(d)),far);`,
 	blade: `float x=abs(vPu.x-.5)*2.;c=mix(uA,uB,step(.5,vPu.x)*.55);c=mix(c,uC,wE(x-.07)*.8);float v=abs(fract(vPu.y*7.-x*1.3)-.5);c=mix(c,uC,(1.-smoothstep(.0,.10,v))*.25*wFar(vPu.y*7.));`,
 	/* clumps of leaves: light tips, a leafy edge between light and shade */
-	leaf: `float a=length(fwidth(vWp))*uS,far=1.-smoothstep(.35,1.1,a);vec3 qq=vWp*uS,i=floor(qq-.5),f=qq-i;float d9=9.,h=0.;for(int k=0;k<8;k++){vec3 g=vec3(float(k&1),float((k>>1)&1),float(k>>2)),o=vec3(wH3(i+g),wH3(i+g+31.7),wH3(i+g+71.3))*.7+.15,r=g+o-f;float e=dot(r,r);if(e<d9){d9=e;h=wH3(i+g+113.1);}}
+	leaf: `float a=length(fwidth(vWp))*uS,far=1.-smoothstep(.35,1.1,a);float d9=.38,h=0.;if(far>0.){d9=9.;vec3 qq=vWp*uS,i=floor(qq-.5),f=qq-i,at=i;for(int k=0;k<8;k++){vec3 g=vec3(float(k&1),float((k>>1)&1),float(k>>2)),r=g+wH33(i+g)*.7+.15-f;float e=dot(r,r);if(e<d9){d9=e;at=i+g;}}h=wH3(at+113.1);}
  float lx=1.-d9,j=(clamp(lx,0.,1.)-.62)*far,d=0.;
 #if NUM_DIR_LIGHTS > 0
  d=dot(normalize(vNormal),directionalLights[0].direction);

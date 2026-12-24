@@ -16,7 +16,7 @@ if(!NEW)await B.evaluate(()=>__t.Friends.refresh());
 await ok('friend request: the dot shows with the next call',!!await until(()=>B.evaluate(()=>!document.getElementById('frDot').hidden),30e3));
 const ha=await A.evaluate(()=>__t.Friends.handle);await B.evaluate(async h=>{await __t.Presence.call('respond_friend',{p_handle:h,p_accept:true});await __t.Friends.refresh()},ha);await A.evaluate(()=>__t.Friends.refresh());
 /* what the finished tasks of the story have paid: it comes with the same card, but is no friend bonus */
-const tasks=()=>A.evaluate(()=>__t.Quests.CH.reduce((n,c)=>n+c.qs.reduce((m,q)=>m+(__t.P.qc?.[c.id+'-'+q.id]?q.akari:0),0)+(__t.P.qb?.[c.id]?c.bonus.akari||0:0),0));
+const tasks=()=>A.evaluate(()=>__t.Quests.CH.reduce((n,c)=>n+c.qs.reduce((m,q)=>m+(__t.P.qc?.[c.id+'-'+q.id]?q.pay??q.akari:0),0)+(__t.P.qb?.[c.id]?c.bonus?.akari??c.bonus??0:0),0));
 const lamps=await A.evaluate(()=>__t.MC.akari),tasks0=await tasks();
 await A.evaluate(()=>{__t.sit(3,true);__t.S.mode=50;__t.start()});
 await ok('sitting and starting are shown at once',await A.evaluate(()=>__t.P.seat===3&&__t.S.phase==='focus'));

@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-D879NfwcLVBjK5uMOeMRaqpHIq8zhrkgjIUWMRF0QTM=' 'sha256-HPNjVzaAAYfxvyQvSh8ZNAQ5mHZnJw5KMKRxh1xwwoI=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-qwShKSHhAl9N5EpjfcjkYL2cS7vTGR4KBqea97gDSj0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-wa2LQSi6lMYJRUjDETsCX04Cayj2gW45swyQGR21mT0=' 'sha256-BB6ZpG6BGSH+YlIivFqGVblj80bLRMODzMNiPwmnXrs=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-X1L6lUNB9TUdc8MlbLANanfPeRQy1WNexuc9RKIFRzY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -56,7 +56,7 @@ body>:not(noscript){
 <link rel="stylesheet" href="assets/fonts/ff-maru.css" media="print" id="moreFonts">
 <script>
 /* the version of the app: tools/release.mjs writes it here and in version.json */
-const APP_VER = "2026.12.24.3";
+const APP_VER = "2026.12.25";
 /* when something in the program breaks: counted for the operator (Err.send, further down), and only when the screen cannot be used any more a line with 「開き直す」 appears.
    This stands before everything else, so that it also works when the rest of the script does not start. */
 const Oops = {
@@ -327,7 +327,7 @@ try {
 		"./js/ground.js": "./js/ground.js?v=38a6be",
 		"./js/icons.js": "./js/icons.js?v=2ae3b7",
 		"./js/journey.js": "./js/journey.js?v=589615",
-		"./js/letters.js": "./js/letters.js?v=1e5b9b",
+		"./js/letters.js": "./js/letters.js?v=5e0a42",
 		"./js/log.js": "./js/log.js?v=e3334a",
 		"./js/meadow.js": "./js/meadow.js?v=119584",
 		"./js/nature.js": "./js/nature.js?v=398d48",
@@ -7916,6 +7916,9 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 	cursor:pointer;
 	transition:transform var(--t-fast)
 }
+.ch-stamps .off{
+	display:none
+}
 .ch-stamps svg{
 	width:64px;
 	max-width:100%;
@@ -11831,6 +11834,15 @@ details.list summary{
 .stage .mybar.act[hidden]{
 	display:none
 }
+/* a phone on its side: the tools of a thing stand on the right, the garden keeps the rest */
+@media (max-height:499.98px) and (min-width:560px){
+	.stage .mybar.act:has(.mya){
+		right:var(--space-3);
+		left:auto;
+		width:248px;
+		transform:none
+	}
+}
 .mybar .lbl{
 	display:flex;
 	align-items:center;
@@ -12004,6 +12016,17 @@ details.list summary{
 	}
 	.stage .no3d:has(#n3Town[hidden])>.scene{
 		height:84px
+	}
+}
+/* the question about a new version stands over the landscape, never over the words */
+@media(max-width:374.98px){
+	body:has(#newver:not([hidden])) .stage .no3d>.scene{
+		height:208px
+	}
+}
+@media(max-height:499.98px){
+	body:has(#newver:not([hidden])) .stage .no3d>.scene{
+		height:144px
 	}
 }
 /* ===== the study moment (uib, 2026-12-24): reward card, timer sheet, focus view and break, shared start, music =====
@@ -12644,7 +12667,7 @@ details.list summary{
 		padding-inline-end:var(--hit-l)
 	}
 	/* the fullest card: the line to rest runs on below the ✕, so that it needs one line only */
-	.f5 .rcare{
+	.f5 .ru+.rcare{
 		margin-inline-end:calc(-1*var(--hit-l));
 		text-align:start;
 		text-wrap:wrap
@@ -16055,7 +16078,7 @@ const FILES = {
 	"js/ground.js": "38a6be",
 	"js/icons.js": "2ae3b7",
 	"js/journey.js": "589615",
-	"js/letters.js": "1e5b9b",
+	"js/letters.js": "5e0a42",
 	"js/log.js": "e3334a",
 	"js/meadow.js": "119584",
 	"js/nature.js": "398d48",
@@ -16132,8 +16155,8 @@ const FILES = {
 	"assets/skins/moonlight.webp": "cefa92",
 	"assets/skins/none.webp": "3acb12",
 	"assets/skins/orbit.webp": "7eefb4",
-	"assets/skins/pairdusk.webp": "38ca4c",
-	"assets/skins/pairnight.webp": "b14e1b",
+	"assets/skins/pairdusk.webp": "ce32e7",
+	"assets/skins/pairnight.webp": "9c2e7f",
 	"assets/skins/rainy.webp": "c3f75b",
 	"assets/skins/sleepy.webp": "353954",
 	"assets/skins/spell.webp": "202412",
@@ -16165,28 +16188,28 @@ const FILES = {
 	"assets/wear/neck.webp": "8ccbd5",
 	"assets/wear/shoes.webp": "5dda37",
 	"assets/wear/top.webp": "e63e05",
-	"places/bloom.webp": "68a257",
-	"places/cafe.webp": "4c4694",
-	"places/class.webp": "6577d1",
-	"places/grand.webp": "d9f9d8",
-	"places/green.webp": "d409e7",
-	"places/light.webp": "27a972",
-	"places/night.webp": "a31d8d",
-	"places/obs.webp": "5c49bf",
-	"places/roof.webp": "e83a22",
-	"places/s/bloom.webp": "abdec6",
-	"places/s/cafe.webp": "9603aa",
-	"places/s/class.webp": "2f1c34",
-	"places/s/grand.webp": "8274c5",
-	"places/s/green.webp": "cec543",
-	"places/s/light.webp": "e94193",
-	"places/s/night.webp": "d51dd4",
-	"places/s/obs.webp": "0d888d",
-	"places/s/roof.webp": "faad67",
-	"places/s/train.webp": "bf9ea5",
-	"places/s/wa.webp": "7d8c46",
-	"places/train.webp": "93fd77",
-	"places/wa.webp": "30e3b4"
+	"places/bloom.webp": "06226b",
+	"places/cafe.webp": "79d2ca",
+	"places/class.webp": "c7d5b6",
+	"places/grand.webp": "2113ee",
+	"places/green.webp": "b3aba3",
+	"places/light.webp": "b30833",
+	"places/night.webp": "688a7a",
+	"places/obs.webp": "07d099",
+	"places/roof.webp": "872c16",
+	"places/s/bloom.webp": "86634c",
+	"places/s/cafe.webp": "ce3857",
+	"places/s/class.webp": "f98e42",
+	"places/s/grand.webp": "ab7813",
+	"places/s/green.webp": "139908",
+	"places/s/light.webp": "b92e59",
+	"places/s/night.webp": "93d47e",
+	"places/s/obs.webp": "3307a1",
+	"places/s/roof.webp": "6c668f",
+	"places/s/train.webp": "3b9745",
+	"places/s/wa.webp": "77e12e",
+	"places/train.webp": "b8674e",
+	"places/wa.webp": "8dd3ba"
 };
 const asset = f => (FILES[f] ? f + "?v=" + FILES[f] : f);
 /* the study day starts at 4 in the morning: studying until 1:30 belongs to the evening before. Every "today", week and month in the app goes through these helpers; only stored times are converted, nothing stored changes. */
@@ -21959,6 +21982,8 @@ $("b-town").onclick = () => {
 	const setFold = v => {
 		if (!v) sheetSolo();
 		hl.classList.toggle("min", v);
+		/* it opens at its head, not where the sheet before the session was scrolled to */
+		if (!v) hl.scrollTop = 0;
 		fb.setAttribute("aria-label", t(v ? "unfold" : "fold"));
 		store.set("hudMin", v);
 		if (S.phase !== "idle") renderTimer();
@@ -23348,7 +23373,8 @@ const Chat = {
 					b.innerHTML = `${stampPic(k)}<span>${stampHtml(k)}</span>`;
 					st.insertBefore(b, st.children[at] || null);
 				}
-				st.children[at++].hidden = g !== this.group;
+				/* a class, not hidden: small phones show the stamps of all groups in one row */
+				st.children[at++].classList.toggle("off", g !== this.group);
 			}
 		for (const b of el.querySelectorAll("[data-sg]"))
 			b.setAttribute("aria-pressed", b.dataset.sg === this.group);
@@ -33355,7 +33381,7 @@ float way(vec2 p){return ${way.glsl};}
 		night: nightRoom
 	};
 	$("akari").hidden = $("myBar").hidden = $("myAct").hidden = true;
-	Map3D.place = Map3D.unplace = Map3D.things = null;
+	Map3D.place = Map3D.unplace = Map3D.things = Map3D.hand = null;
 	if (CITY) {
 		const cr = CG?.plaza ? await plazaCity() : city();
 		({home, lim, walls, pts, picks, spots, cols: cityCols} = cr);
@@ -39266,10 +39292,69 @@ void main(){
 						.join("") +
 					`<button type="button" data-a="shop">${ic("store")}<b>${esc(t("shop"))}</b></button></div>`;
 				bar.hidden = false;
-			} else bar.hidden = true;
+			} else {
+				bar.hidden = true;
+				/* done, at the desk: the view of the desk again */
+				if (away && P.homeSit) home();
+				away = false;
+			}
 			$("myBar").hidden = !!mode;
 			grid.visible = !!mode || selKey != null;
+			showHand();
 			request();
+		};
+		/* the thing in the hand, or the chosen one, never stands behind the bar or outside the picture: the garden comes into sight from above, with it in the middle of
+		   what is free. A garden that shows it already stays as it is, and a finger on the garden stops the way */
+		let flight = 0,
+			away = false;
+		controls.addEventListener("start", () => flight++);
+		/* where a thing of the garden stands, or the one in the hand */
+		const spotOf = k => {
+			if (k == null) return mode ? ghost?.position.clone() : null;
+			const it = MC.items.find(i => i.k === k);
+			if (!it) return null;
+			const [w, d] = fp(it.t, it.r);
+			return new THREE.Vector3(it.x + w / 2 - G / 2, 0, it.z + d / 2 - G / 2);
+		};
+		const showHand = () => {
+			const at = spotOf(mode ? null : selKey);
+			if (!at || bar.hidden) return;
+			camera.updateMatrixWorld();
+			const s = stage.getBoundingClientRect(),
+				b = bar.getBoundingClientRect(),
+				p = at.clone().project(camera),
+				x = ((p.x + 1) / 2) * s.width,
+				y = ((1 - p.y) / 2) * s.height,
+				/* the bar stands on the bar of the app or, on a phone on its side, right of the free part */
+				aside = b.left - s.left > s.width * 0.45,
+				tray = $("menu").getBoundingClientRect().top - s.top,
+				/* a message may stand on it */
+				low = (aside ? tray : b.top - s.top) - 84,
+				beside = x < b.left - s.left - 50 || x > b.right - s.left + 50;
+			if (p.z < 1 && x > 40 && x < s.width - 40 && y > 100 && y < (beside ? tray - 24 : low)) return;
+			away = true;
+			const r = s.height < 500 ? 3.4 : 4.5,
+				v = frameOn(
+					[-r, r].flatMap(a => [-r, r].map(c => new THREE.Vector3(at.x + a, 0, at.z + c))),
+					controls.getAzimuthalAngle(),
+					0.7,
+					[16, aside ? s.right - b.left + 16 : 16, 64, s.height - low]
+				),
+				c0 = camera.position.clone(),
+				t0 = controls.target.clone(),
+				from = performance.now(),
+				me = ++flight,
+				run = n => {
+					if (me !== flight || dead) return;
+					const k = REDUCED ? 1 : Math.min(1, Math.max(0, n - from) / 600),
+						e = 1 - Math.pow(1 - k, 3);
+					camera.position.lerpVectors(c0, v.pos, e);
+					controls.target.lerpVectors(t0, v.tg, e);
+					controls.update();
+					request("camera");
+					if (k < 1) requestAnimationFrame(run);
+				};
+			run(from);
 		};
 		const setHover = (x, z) => {
 			if (!mode) return;
@@ -39573,6 +39658,15 @@ void main(){
 			showBar();
 		};
 		Map3D.unplace = t => my.unplace(t);
+		/* for the tests (tools/questtest.mjs): where the thing in the hand, or thing k of the garden, is seen on the screen */
+		Map3D.hand = k => {
+			const p = spotOf(k),
+				s = stage.getBoundingClientRect();
+			if (!p) return null;
+			camera.updateMatrixWorld();
+			p.setY(0.25).project(camera);
+			return [s.left + ((p.x + 1) / 2) * s.width, s.top + ((1 - p.y) / 2) * s.height];
+		};
 		/* test hook (tools/chairtest.mjs): the home with only the first n things */
 		if (window.__ffTest)
 			window.__ffHome = n => {
@@ -39586,6 +39680,7 @@ void main(){
 		$("myBar").hidden = false;
 		return {
 			home: () => {
+				flight++;
 				if (P.homeSit) {
 					controls.minAzimuthAngle = -1;
 					controls.maxAzimuthAngle = 2.6;
@@ -50297,7 +50392,7 @@ const ccPics = id => {
 		col = {
 			skin: SKC(a.skin),
 			hair: HCC(a.hair.color ?? ccAv.hc),
-			eye: ccAv.eyeC || EYE_COLS[0],
+			eye: ccAv.eyeC || AVM.eyeFor(HCC(a.hair.color ?? ccAv.hc)),
 			cloth: ccTop()
 		},
 		draft = k =>

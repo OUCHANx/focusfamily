@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-TrD9zy1eFI+bf9OcQspnxNxRVI7FsF0xhZQPmn9S9TI=' 'sha256-a29sVg/dDhATtHmkDqVO3Y5AQ/tzq1QUO2Y2Fw+x1NM=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-KccODpUGKIZDyPNi7dv+XDhwFsu0NhD3ZyGyHdIHGTw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-TrD9zy1eFI+bf9OcQspnxNxRVI7FsF0xhZQPmn9S9TI=' 'sha256-a29sVg/dDhATtHmkDqVO3Y5AQ/tzq1QUO2Y2Fw+x1NM=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-X70yueTfhdpVJ+lUJniJgaq4+w3HwvqvbsIPi8v1DrA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -33399,7 +33399,7 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 				tg = base.clone().add(lag);
 			/* close to my character: from higher up when a house is in the way */
 			let want = 0;
-			if (d < WALK * 1.3 && lag.length() < 4) while (want < 36 && hidden(tg, dir(deg + want, d))) want += 6;
+			if (d < WALK * 1.3 && lag.length() < 4) while (want < 36 && hidden(tg, dir(deg + want, d))) want += 3;
 			lift += (want - lift) * Math.min(1, dt * 5);
 			if (Math.abs(want - lift) > 0.2) request("camera");
 			else lift = want;

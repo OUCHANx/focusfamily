@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-OngEJEKSnrSpfL5Bz4xvwsD1mNkWnCVqXE4kSDFUG9s=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-GXibjLYtQPY8ZVPc6eO7ByG/vnLFTsos1//f70vX4xw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-OngEJEKSnrSpfL5Bz4xvwsD1mNkWnCVqXE4kSDFUG9s=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-VGFe819QKgNh43+1KAW6FldFMx3xr5YECPpLIeJlVyE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -5204,6 +5204,17 @@ input:disabled,select:disabled,textarea:disabled{
 	box-shadow:none;
 	color:var(--soft)
 }
+/* in the views from the seat: only the word 見本, small and quiet, not a button */
+.stage .tag.sign{
+	min-height:0;
+	padding:0 var(--space-2)!important;
+	font-size:var(--fs-1);
+	font-weight:700;
+	pointer-events:none
+}
+.stage .tag.me{
+	z-index:1
+}
 /* the mark of a sample person */
 .smp{
 	flex:none;
@@ -7008,6 +7019,18 @@ body:has(.over>.sheetp:not([hidden]):not(.docked)) .sessbar,.stage:has(:is(#plac
 	padding-inline:var(--space-3);
 	font-size:var(--fs-2)
 }
+.shline .sm{
+	display:none
+}
+/* the narrowest phones: time and way out in one line */
+@media (max-width:359.98px){
+	.shline .lg{
+		display:none
+	}
+	.shline .sm{
+		display:inline
+	}
+}
 /* the small map of the town stands above this row where both do not fit side by side */
 @media (max-width:600px){
 	.stage:has(:is(#b-cont,#shLine):not([hidden])) .mini{
@@ -7930,8 +7953,14 @@ body.fv .stage .sessbar{
 .stage>:not(canvas,.fview,.loading,.travel),.over>*{
 	transition:opacity var(--t-slow)
 }
-body.calm :is(.stage>:not(canvas,.fview,.loading,.travel),.over>*){
+body.calm :is(.stage>:not(canvas,.fview,.loading,.travel,.tags),.over>*),body.calm .tag:not(.sign){
 	opacity:0
+}
+/* what stays is true: the word 見本 over a sample person, in the light letters of this view */
+body.calm .stage .tag.sign{
+	background:var(--fv-shade);
+	border-color:transparent;
+	color:var(--fv-soft)
 }
 body.calm :is(.stage>:not(canvas,.fview,.loading,.travel),.over>*),body.calm :is(.stage>:not(canvas,.fview,.loading,.travel),.over>*) *{
 	pointer-events:none!important
@@ -7966,7 +7995,7 @@ body.calm :is(.stage>:not(canvas,.fview,.loading,.travel),.over>*),body.calm :is
 #sleep :is(p,b){
 	color:var(--sleep-ink)
 }
-body.dim :is(.stage>:not(canvas),.over,#toast,#hint){
+body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.sign){
 	visibility:hidden!important
 }
 @media (min-width:600px) and (min-height:500px){
@@ -8852,7 +8881,7 @@ body.dim :is(.stage>:not(canvas),.over,#toast,#hint){
       <div id="peopleCard"><h4 id="peopleT"></h4><div class="people" id="people"></div></div>
      </div>
      <div id="plList"></div>
-     <p class="note" id="demoNote" data-i="demoNote"></p>
+     <p class="note" id="demoNote" data-i="demoNoteOn"></p>
     </div>
     <div class="sessbar" id="sessBar" hidden><div class="shline" id="shLine" hidden></div><button type="button" class="btn" id="b-sess"></button><button type="button" class="btn" id="b-cont" hidden></button></div>
     <div class="tagtip" id="tagTip" hidden aria-hidden="true"></div><canvas class="mini" id="mini" width="300" height="300" hidden></canvas>
@@ -12152,7 +12181,10 @@ const saveS = () => {
 		S.at = [P.map, P.seat, !!P.city, !!P.mine, !!P.homeSit, !!P.solo];
 	}
 	if (S.phase !== "idle" && !askHold) S.hb = now();
-	store.set("timer", S);
+	/* another tab waits for the shared start: its mark stays in what is saved */
+	const o = !run && !S.due && store.raw("tab"),
+		T = o && o !== Tabs.id ? store.get("timer", {}) : {};
+	store.set("timer", T.due > 0 && T.phase === "idle" ? {...S, due: T.due, off: T.off} : S);
 	if (!run && !S.due) Tabs.release();
 };
 const focusMs = () => S.acc + (S.phase === "focus" ? now() - S.seg : 0);
@@ -12280,7 +12312,7 @@ const Slot = {
 /* one message at a time: a new one replaces the old. While a session runs, only messages about it and answers to the student's own tap appear; the others wait until it is over */
 const Toast = {
 	ABOUT: new Set(
-		"m_start m_again m_pause m_pauseOver m_pauseOver0 m_break m_done m_short m_breakEnd m_back m_recover m_awayGo m_exam m_examEnd m_examStop m_moveExam m_homeBusy m_strictEnd m_strictEnd0 examNext coachDone hm_stoodRec hm_stood0 m_seatMoved m_seatMovedOn m_seatGoneOn m_soloNo m_roomMoved m_elsewhere2 m_clock shGo shGoN shLate shLateN".split(
+		"m_start m_again m_pause m_pauseOver m_pauseOver0 m_break m_done m_short m_breakEnd m_back m_recover m_awayGo m_exam m_examEnd m_examStop m_moveExam m_homeBusy m_strictEnd m_strictEnd0 examNext coachDone hm_stoodRec hm_stood0 m_seatMoved m_seatMovedOn m_seatGoneOn m_soloNo m_roomMoved m_elsewhere2 m_clock shGo shGoN shLate shLateN ntfPlan".split(
 			" "
 		)
 	),
@@ -12547,10 +12579,12 @@ const Remind = {
 	seen: 0,
 	/* the words of a plan stay out of it: a notification can be read by whoever sees the screen */
 	async read() {
-		if (!P.plNtf || !Presence.online || document.hidden || performance.now() - this.at < 600e3) return;
+		if (!P.plNtf || !Presence.online || performance.now() - this.at < (document.hidden ? 6 * 3600e3 : 600e3))
+			return;
 		this.at = performance.now();
 		try {
-			const soon = Date.now() + 40 * 60e3,
+			/* everything of the next 24 hours: a page in the background is hardly allowed to ask again */
+			const soon = Date.now() + 864e5,
 				l = (await Presence.call("list_plans")) || [];
 			for (const g of (await Presence.call("my_groups")) || [])
 				if (g.next_at && Date.parse(g.next_at) < soon)
@@ -12558,7 +12592,18 @@ const Remind = {
 			this.plans = l
 				.filter(x => x.mine || x.joined)
 				.map(x => ({at: Date.parse(x.starts_at), map: x.map_id, min: x.minutes}));
-		} catch (e) {}
+		} catch (e) {
+			this.at = performance.now() - 540e3;
+		}
+	},
+	/* a plan was made, joined or left */
+	again() {
+		this.at = -1e9;
+		return this.read();
+	},
+	/* the page goes into the background: once more what is planned, unless that was just read */
+	leave() {
+		if (performance.now() - this.at > 300e3) this.again();
 	},
 	/* a moment is said once, also after the page was loaded again or in a second tab */
 	once(k) {
@@ -12572,16 +12617,18 @@ const Remind = {
 	step() {
 		const T = now();
 		if (!document.hidden) this.seen = T;
+		/* nobody would see or hear it now (not allowed, or at night): it is not used up, whoever comes back in time reads it */
+		const deaf = document.hidden && (!Ntf.ok() || Ntf.hush());
 		if (P.plNtf) {
 			this.read();
 			for (const x of this.plans) {
 				const rest = x.at - (T + (Presence.offset || 0));
-				if (rest <= 0 || rest > this.AHEAD || !this.once("p" + x.at)) continue;
+				if (deaf || rest <= 0 || rest > this.AHEAD || !this.once("p" + x.at)) continue;
 				const v = {n: Math.ceil(rest / 60e3), m: t(MAPS[x.map]?.name || "mapCity"), l: x.min};
 				document.hidden ? Ntf.send(t("ntfPlan", v), "plNtf") : msg("ntfPlan", v);
 			}
 		}
-		if (!P.shNtf || !document.hidden || S.phase !== "idle" || !Presence.timed || late()) return;
+		if (!P.shNtf || !document.hidden || deaf || S.phase !== "idle" || !Presence.timed || late()) return;
 		if (!S.due && T - this.seen > 2 * 3600e3) return;
 		const due = S.due || Shared.next(),
 			rest = due - Shared.time();
@@ -12590,7 +12637,10 @@ const Remind = {
 	}
 };
 setInterval(() => (P.plNtf || P.shNtf) && Remind.step(), 20e3);
-document.addEventListener("visibilitychange", () => (Remind.seen = now()));
+document.addEventListener("visibilitychange", () => {
+	Remind.seen = now();
+	if (document.hidden) Remind.leave();
+});
 function endSignal(kind, m, body) {
 	if (NOW != null) return;
 	wake();
@@ -13042,13 +13092,16 @@ Object.assign(I18N.ja, {
 	shNext: "つぎの一斉スタートまで",
 	shTo: "一斉スタートまで",
 	shWaits: "{n}人が待っています",
-	sh25: "みんなで25分",
+	shWaitsT: "町で{n}人が待っています",
+	sh25: "25分の集中",
 	shHere: "ここで待つ",
 	shAt: "{m}で待つ",
-	shIn: "{t}の一斉スタートを、{x}",
+	shIn: "つぎの一斉スタートまで{x}。{t}から25分の集中",
+	shSaid: "{t}まで席で待ちます。",
 	shSub: "時間になると、25分の集中がはじまります",
 	shSubS: "時間になると、はじまります",
 	shQuit: "待つのをやめる",
+	shQuitS: "やめる",
 	shNow: "いますぐはじめる",
 	shNowS: "いますぐ",
 	shTag: "スタート待ち",
@@ -13117,6 +13170,10 @@ const Shared = {
 			p => p.act === "focus" && !p.hidden && Math.abs(p.until - end) < 90e3
 		);
 	},
+	/* is anybody of this room in the same session now? The words いっしょに need somebody real */
+	together() {
+		return !!S.shared && this.mates(S.shared + this.LEN - (Presence.offset || 0)).length > 0;
+	},
 	/* the place to wait in from the town: where people are, else the library, where everybody who comes alone meets */
 	ALONE: "grand",
 	async join() {
@@ -13134,12 +13191,24 @@ const Shared = {
 		S.off = Presence.offset || 0;
 		S.due = due;
 		Tabs.name(Tabs.id);
+		Tabs.claim(true);
 		saveS();
 		track("shared_wait", {from, sec: Math.round(this.left() / 1e3), n: this.n()});
 		/* the way to the seat took longer than was left */
 		if (this.left() <= 0) this.go(true);
 		changed();
 		loop();
+		if (!S.due) return;
+		Toast.say(t("shSaid", {t: this.at(due)}), document.body);
+		this.keep("quit");
+	},
+	/* the button that was pressed is gone: the keyboard goes on at the one that took its place, unless it is somewhere else already */
+	keep(k) {
+		const a = document.activeElement,
+			el = $("shLine"),
+			lost = !a || a === document.body || el.contains(a);
+		this.draw();
+		if (lost) (el.querySelector(`[data-sh=${k}]`) || $("m-go")).focus({preventScroll: true});
 	},
 	drop() {
 		S = {phase: "idle", mode: S.mode, custom: S.custom, subj: S.subj, memo: S.memo};
@@ -13151,13 +13220,22 @@ const Shared = {
 		track("shared_quit", {sec: Math.round(this.left() / 1e3)});
 		this.drop();
 		loop();
+		this.keep("join");
+	},
+	/* a page that opens again does not know yet whether another tab is waiting (see the end of this file) */
+	hold: false,
+	/* this tab does not wait any more, but another one does: the saved mark is that one's */
+	cede() {
+		S = {phase: "idle", mode: S.mode, custom: S.custom, subj: S.subj, memo: S.memo};
+		if (!switching) setTimeout(changed);
 	},
 	check() {
-		if (switching) return;
+		if (switching || this.hold) return;
 		if (S.phase !== "idle") return void (S.due = 0);
 		const o = store.raw("tab");
 		/* standing up, another place, another screen or tab: the waiting is over */
-		if (P.seat < 0 || P.city || P.mine || Presence.away || (o && o !== Tabs.id)) return this.drop();
+		if (o && o !== Tabs.id) return this.cede();
+		if (P.seat < 0 || P.city || P.mine || Presence.away) return this.drop();
 		if (this.left() <= 0) this.go();
 	},
 	go(walked) {
@@ -13195,7 +13273,8 @@ const Shared = {
 			n,
 			seats: mates.map(p => p.seat),
 			note: n > 1 ? t("shNote", {n}) : "",
-			rest: next >= 120e3 && next <= 600e3 ? next : 0
+			/* after a pause little is left until then: the usual break is not cut short for it */
+			rest: next >= 240e3 && next <= 600e3 ? next : 0
 		};
 	},
 	/* everybody has news in the same few seconds */
@@ -13218,7 +13297,7 @@ const Shared = {
 		let h = "";
 		if (S.due)
 			h = seen
-				? `<p class="shw"><b>${esc(t("shTo"))} <time></time></b><small>${esc(n > 1 ? t("shWaits", {n}) : t("shSubS"))}</small></p><button type="button" class="btn" data-sh="quit">${esc(t("shQuit"))}</button>`
+				? `<p class="shw"><b>${esc(t("shTo"))} <time></time></b><small>${esc(n > 1 ? t("shWaits", {n}) : t("shSubS"))}</small></p><button type="button" class="btn" data-sh="quit" aria-label="${esc(t("shQuit"))}"><span class="lg">${esc(t("shQuit"))}</span><span class="sm">${esc(t("shQuitS"))}</span></button>`
 				: "";
 		else if (this.cheering() && seen && $("reward").hidden) {
 			const got = Chat.list.filter(r => !r.mine && r.id > S.tog.id && ["s2", "s10"].includes(r.body)).length;
@@ -13229,7 +13308,7 @@ const Shared = {
 					: `<button type="button" class="btn" data-sh="cheer">${esc(t("shCheer"))}</button>`);
 		} else if (this.offered()) {
 			const x = P.city ? t("shAt", {m: t(MAPS[liveRoom()?.map || this.ALONE].name)}) : t("shHere");
-			h = `<button type="button" class="btn sho" data-sh="join" aria-label="${esc(t("shIn", {t: this.at(this.next()), x}))}"><b>${esc(t("shNext"))} <time></time></b><small><span>${esc(n > 1 ? t("shWaits", {n}) : t("sh25"))}・</span><u>${esc(x)}</u></small></button>`;
+			h = `<button type="button" class="btn sho" data-sh="join" aria-label="${esc(t("shIn", {t: this.at(this.next()), x}))}"><b>${esc(t("shNext"))} <time></time></b><small><span>${esc(n > 1 ? t(P.city ? "shWaitsT" : "shWaits", {n}) : t("sh25"))}・</span><u>${esc(x)}</u></small></button>`;
 		}
 		if (h !== this.html) {
 			this.html = h;
@@ -13450,7 +13529,12 @@ function renderTimer() {
 		sub = nx ? t("subExam", {name: blkName(b), next: blkName(nx)}) : t("subExamLast", {name: blkName(b)});
 	} else {
 		label = t(
-			{idle: "phIdle", focus: S.len ? "phShared" : "phFocus", paused: "phPaused", break: "phBreak"}[ph]
+			{
+				idle: "phIdle",
+				focus: Shared.together() ? "phShared" : "phFocus",
+				paused: "phPaused",
+				break: "phBreak"
+			}[ph]
 		);
 		if (S.due) {
 			label = t("shTo");
@@ -15068,13 +15152,17 @@ const Net = {
 	still() {
 		return `<p class="note net-still" role="status">${this.asked && !Presence.trying ? esc(t("netStill")) : ""}</p>`;
 	},
+	/* under the list of places: who the others are, or that nobody can know it now */
+	note() {
+		$("demoNote").dataset.i = Presence.blind() ? "demoNote" : "demoNoteOn";
+		$("demoNote").textContent = t($("demoNote").dataset.i);
+	},
 	render() {
 		const lost = Presence.lost;
 		$("netChip").hidden = !lost;
 		$("netChip").dataset.i = Presence.busyNet ? "netFullChip" : "netChip";
 		$("netChip").textContent = t($("netChip").dataset.i);
-		$("demoNote").dataset.i = lost ? "demoNote" : "demoNoteOn";
-		$("demoNote").textContent = t($("demoNote").dataset.i);
+		this.note();
 		const c = $("bcard");
 		if (!c.hidden && c.dataset.k === "net") {
 			if (lost) this.card();
@@ -15280,16 +15368,23 @@ function seating() {
 	for (const p of Presence.peers.values())
 		if (p.seat >= 0 && !occ[p.seat] && !blocked.has(p.seat))
 			take(p.seat, {...p, solo: p.solo && SEATS[p.seat].nb.every(j => !occ[j]), kind: "tab"});
-	/* sample people like to sit near you, so the view from your seat is never empty */
+	/* sample people sit near you, so that the view from your seat is not empty: across the table, but to the side. Right in front, where one would look you in the face all the time, only where
+	   there is no other chair; beside you or behind you after the chairs across */
 	const me = SEATS[P.seat],
+		far = i => {
+			const s = SEATS[i],
+				dx = s.x - me.x,
+				dz = s.z - me.z,
+				c = Math.cos(me.ry),
+				sn = Math.sin(me.ry),
+				side = Math.abs(dx * c - dz * sn),
+				ahead = -(dx * sn + dz * c);
+			return Math.hypot(dx, dz) + (ahead > 0.3 && ahead < 5 && side < 0.6 ? 50 : 0) + (ahead < 0.3 ? 3 : 0);
+		},
 		near = me
 			? [...SEATS.keys()]
 					.filter(i => i !== P.seat)
-					.sort(
-						(a, b) =>
-							Math.hypot(SEATS[a].x - me.x, SEATS[a].z - me.z) -
-							Math.hypot(SEATS[b].x - me.x, SEATS[b].z - me.z)
-					)
+					.sort((a, b) => far(a) - far(b))
 					.slice(0, 9)
 			: [];
 	for (const p of Ambient.people.slice(0, Ambient.target())) {
@@ -15654,6 +15749,7 @@ function renderPlaces() {
 	const el = $("plList"),
 		nu = nextUnlock(),
 		nOpen = ROOMS.filter(isOpen).length;
+	Net.note();
 	el.innerHTML =
 		`<h3>${esc(t("allPlaces"))} ${ROOMS.length}<small>${esc(t("openLocked", {o: nOpen, l: ROOMS.length - nOpen}))}</small></h3><div class="pg">` +
 		[...ROOMS, "my"]
@@ -17726,14 +17822,14 @@ const Friends = {
 				).data;
 			if (r === "ok") {
 				msg("pl_ok");
-				Remind.at = -1e9;
+				Remind.again();
 				this.render();
 			} else $("plMsg").textContent = t("pl_" + (r || "invalid"));
 			return;
 		}
 		if (a === "pljoin" || a === "plleave") {
 			await this.rpc("join_plan", {p_id: +b.dataset.p, p_join: a === "pljoin"});
-			Remind.at = -1e9;
+			Remind.again();
 			if (a === "pljoin") track("plan_join", {of: "friend"});
 			this.extras();
 			return;
@@ -18009,13 +18105,14 @@ const Groups = {
 				).data;
 			if (r === "ok") {
 				msg("gr_planMade");
+				Remind.again();
 				await this.refresh();
 			} else $("gpMsg").textContent = t("grp_err_" + (r || "invalid"));
 			return;
 		}
 		if (a === "gpjoin" || a === "gpleave") {
 			await this.rpc("join_group_plan", {p_id: +b.dataset.p, p_join: a === "gpjoin"});
-			Remind.at = -1e9;
+			Remind.again();
 			if (a === "gpjoin") track("plan_join", {of: "group"});
 			await this.refresh();
 			return;
@@ -18362,6 +18459,7 @@ Object.assign(I18N.ja, {
 	nvStay: "このままつづける",
 	occNum: "{n}人 "
 });
+/* picture, title, text, and when it is there at all */
 const HELP = [
 	[
 		"timer",
@@ -18389,7 +18487,8 @@ const HELP = [
 	[
 		"timer",
 		"一斉スタート",
-		"毎時0分と30分に、待っている人が同時に25分の集中をはじめます。部屋か町の下に出る「つぎの一斉スタートまで」をおすと、席で待てます。待つのは、いつでもやめられます。"
+		"朝4時半から夜11時までの毎時0分と30分に、待っている人が同時に25分の集中をはじめます。部屋か町の下に出る「つぎの一斉スタートまで」をおすと、席で待てます。待つのは、いつでもやめられます。1回目の集中がおわると、使えるようになります。",
+		() => Shared.can()
 	],
 	[
 		"friends",
@@ -18541,9 +18640,9 @@ const Bar = {
 		else if (k === "cal") openCal();
 		else if (k === "fb") openFb("manual");
 		else if (k === "help") {
-			$("howtoL").innerHTML = HELP.map(
-				([i, h, x]) => `<div>${ic(i)}<dt>${esc(h)}</dt><dd>${esc(x)}</dd></div>`
-			).join("");
+			$("howtoL").innerHTML = HELP.filter(x => !x[3] || x[3]())
+				.map(([i, h, x]) => `<div>${ic(i)}<dt>${esc(h)}</dt><dd>${esc(x)}</dd></div>`)
+				.join("");
 			$("howto").showModal();
 		}
 	}
@@ -23215,13 +23314,11 @@ diffuseColor.rgb*=1.-wp*.85;totalEmissiveRadiance+=vec3(1.,.62,.26)*wp*1.3;`
 	const wear = Object.values(wearM);
 	Map3D.wear = wearM;
 	const wearOf = p => (p.kind === "me" ? [AV().hat || "", AV().glasses || ""] : ["", ""]);
-	/* 見本 people are drawn in soft, faded colours: nobody takes them for somebody who is really here, and in a dark room they do not look like white statues */
+	/* 見本 people: the soft colours of a pastel drawing. Still skin, hair and clothes, only lighter than on somebody who is really here; the sign over them says the rest */
 	const PALE = new Map(),
-		CREAM = new THREE.Color("#f4ecdf"),
-		pale = (c, k) => {
-			const id = c + "|" + k;
-			if (!PALE.has(id)) PALE.set(id, new THREE.Color(c).lerp(CREAM, k));
-			return PALE.get(id);
+		pale = (c, k, to = "#f7e6d2") => {
+			if (!PALE.has(c + to)) PALE.set(c + to, new THREE.Color(c).lerp(new THREE.Color(to), k));
+			return PALE.get(c + to);
 		};
 	/* desk things: open book or a laptop, and a stack of books (no desk lamp) */
 	const books = inst(CG?.books || new THREE.BoxGeometry(0.42, 0.03, 0.3), M("#f3ead8"));
@@ -23507,6 +23604,8 @@ diffuseColor.rgb*=1.-wp*.85;totalEmissiveRadiance+=vec3(1.,.62,.26)*wp*1.3;`
 	/* the next free instance of a part, for the person on seat i */
 	let farNow = false,
 		faceNow = 0;
+	/* seats whose people are left out of the picture of now (people()): no sign hangs over an empty chair */
+	const gone = new Set();
 	const put = (m, i, color, s, ...at) => {
 		if (m.userData.off) return;
 		const q = (farNow && m.userData.far) || m,
@@ -24256,6 +24355,7 @@ diffuseColor.rgb*=1.-wp*.85;totalEmissiveRadiance+=vec3(1.,.62,.26)*wp*1.3;`
 		let key = me3?.visible ? "w" : "";
 		focusN = 0;
 		if (meSeat) meSeat.root.visible = false;
+		gone.clear();
 		for (const m of PEOPLE) m.count = 0;
 		if (chairs !== chairKey) {
 			chairKey = chairs;
@@ -24306,9 +24406,9 @@ diffuseColor.rgb*=1.-wp*.85;totalEmissiveRadiance+=vec3(1.,.62,.26)*wp*1.3;`
 				av = p.kind === "me" && P.avatar ? AV() : null,
 				hs = av ? av.hair : (h >>> 3) % 4,
 				tint = p.kind === "sample" ? pale : x => x,
-				skin = tint(av ? SKC(av.skin) : SKIN[(h >>> 5) % 5], 0.4),
-				hairC = tint(av ? HCC(av.hc) : hairCols[(h >>> 8) % hairCols.length], 0.3),
-				cloth = tint(p.color || CLOTH[h % 8], 0.45),
+				skin = tint(av ? SKC(av.skin) : SKIN[(h >>> 5) % 5], 0.2, "#ffe9d6"),
+				hairC = tint(av ? HCC(av.hc) : hairCols[(h >>> 8) % hairCols.length], 0.5, "#d8ad88"),
+				cloth = tint(p.color || CLOTH[h % 8], 0.42),
 				eyeMe = eyeOn && shot() === "eye" && i === P.seat,
 				/* my own character wears its outfit (js/avatar.js): drawn as one dressed figure instead of the instanced parts */
 				meDressed = !!(V2 && p.kind === "me" && P.avatar && !eyeMe),
@@ -24318,6 +24418,7 @@ diffuseColor.rgb*=1.-wp*.85;totalEmissiveRadiance+=vec3(1.,.62,.26)*wp*1.3;`
 					((thirdP && d < Math.max(1.6, dMe - 0.15)) ||
 						(eyeOn && shot() === "eye" && d < eyeClear(s)) ||
 						behind(s));
+			if (away) gone.add(i);
 			if (lit) focusN++;
 			key += i + p.id + p.phase + +away + +eyeMe + +meDressed + +!!p.solo + +!!hop + ";";
 			if (!seen && !meDressed) return;
@@ -24662,6 +24763,11 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 			if (!p || p.hidden) return;
 			const s = SEATS[i];
 			const d = Math.hypot(s.x - cp.x, s.z - cp.z);
+			/* the views from the seat show no names, but a sample person carries the sign in every view */
+			if (eyeOn && p.kind === "sample") {
+				if (d < 11 && !gone.has(i)) list.push({d, i, p});
+				return;
+			}
 			if (eyeOn && cam !== "eye") return;
 			if (p.kind === "me") {
 				if (!eyeOn) list.push({d: -1, i, p});
@@ -24675,6 +24781,8 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 		return list.slice(0, eyeOn ? 14 : 12).map(({i, p}) => {
 			const s = SEATS[i],
 				brk = p.phase !== "focus";
+			if (eyeOn && p.kind === "sample")
+				return {key: "s:" + i, x: s.x, y: 1.62, z: s.z, cls: "smpl sign", html: esc(t("sample"))};
 			return {
 				key: "s:" + i,
 				x: s.x,
@@ -24720,7 +24828,7 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 			safe = {w, h, top: 8, end: h - 8, solid: []};
 			if (see($("menu"))) safe.end = Math.min(safe.end, box($("menu")).t);
 			for (const e of stage.querySelectorAll(
-				".hud.tl .chip,.hud.tright .round,#fview:not([hidden]) .fv-ph,#fview:not([hidden]) .fv-clock,#fview:not([hidden]) .fv-sub,#mini,#sessBar,#myBar,#coach,#hudL,#prof,#chatP,#spkP"
+				".hud.tl .chip,.hud.tright .round,#fview:not([hidden]) .fv-ph,#fview:not([hidden]) .fv-clock,#fview:not([hidden]) :is(.fv-sub,.fv-who,.fv-tip),#mini,#sessBar,#myBar,#coach,#hudL,#prof,#chatP,#spkP"
 			))
 				if (see(e)) safe.solid.push(box(e));
 			return safe;
@@ -24750,7 +24858,11 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 				if (pv.z <= 1 && Math.abs(pv.x) <= 1 && Math.abs(pv.y) <= 1) foot = ((1 - pv.y) / 2) * H;
 			}
 			pv.set(it.x, it.y - bendY(it.x, it.z), it.z).project(camera);
-			if (pv.z > 1 || (foot < 0 && (Math.abs(pv.x) > 1.05 || Math.abs(pv.y) > 1.05))) {
+			/* the sign also for whoever is only half in the picture */
+			if (
+				pv.z > 1 ||
+				(foot < 0 && (Math.abs(pv.x) > (it.cls.endsWith("sign") ? 1.25 : 1.05) || Math.abs(pv.y) > 1.05))
+			) {
 				b.hidden = true;
 				return;
 			}
@@ -24765,8 +24877,17 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 				if (it.key === "me")
 					b.setAttribute("aria-label", t(near ? "meBack" : "meTap", {n: P.nick || t("defName")}));
 				else b.removeAttribute("aria-label");
+				/* only a sign, nothing to press */
+				b.tabIndex = it.cls.endsWith("sign") ? -1 : 0;
 			}
-			pos.push({b, px: ((pv.x + 1) / 2) * W, py: ((1 - pv.y) / 2) * H, foot, z: it.aim ? -9 : pv.z});
+			pos.push({
+				b,
+				smpl: it.cls.startsWith("smpl"),
+				px: ((pv.x + 1) / 2) * W,
+				py: ((1 - pv.y) / 2) * H,
+				foot,
+				z: it.aim ? -9 : pv.z
+			});
 		});
 		if (!pos.length) return;
 		const F = safeFrame(W, H),
@@ -24787,10 +24908,10 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 				y = NaN;
 			const stop = y =>
 				F.solid.find(s => x + w / 2 > s.l && x - w / 2 < s.r && y > s.t && y - h < s.b) ||
-				(CITY && done.find(s => x + w / 2 > s.l && x - w / 2 < s.r && y > s.t && y - h < s.b));
+				((CITY || q.smpl) && done.find(s => x + w / 2 > s.l && x - w / 2 < s.r && y > s.t && y - h < s.b));
 			/* straight above or below first, then a little to the side */
-			if (Math.abs(x0 - q.px) <= w / 2 + EDGE)
-				for (const [dx, up] of q.foot < 0 ? STAY : ROAM) {
+			if (q.smpl || Math.abs(x0 - q.px) <= w / 2 + EDGE)
+				for (const [dx, up] of q.foot < 0 && !q.smpl ? STAY : ROAM) {
 					x = Math.max(EDGE + w / 2, Math.min(W - EDGE - w / 2, x0 + dx * w));
 					let at = y0,
 						hit;
@@ -31576,7 +31697,7 @@ async function ntfSet(el) {
 	saveP();
 	say("ntfOn");
 	track("ntf_on", {k});
-	Remind.at = -1e9;
+	Remind.again();
 	Remind.step();
 }
 for (const el of document.querySelectorAll("[data-ntf]")) el.onchange = () => ntfSet(el);
@@ -33737,8 +33858,17 @@ if (RUN(S.phase)) {
 		wake();
 	})();
 }
-/* this tab goes on waiting for the shared start */
-if (S.due) Tabs.name(Tabs.id);
+/* the page was loaded again while it waited for the shared start: it goes on waiting, unless another tab does */
+if (S.due) {
+	Shared.hold = true;
+	(async () => {
+		const ok = (await Tabs.claim()) || (await new Promise(r => setTimeout(r, 400)), await Tabs.claim());
+		Shared.hold = false;
+		if (!S.due) return;
+		if (!ok) Shared.cede();
+		loop();
+	})();
+}
 Presence.init();
 show();
 if (goExam) {

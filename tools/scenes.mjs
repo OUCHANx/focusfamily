@@ -34,7 +34,7 @@ export function serve(ROOT, {plain = false, block = null, sent = null} = {}) {
 			s.writeHead(200, {"content-type": type[path.extname(f)] || "application/octet-stream", "cache-control": "max-age=600"});
 			sent?.(u, f);
 			if (f.endsWith("index.html") && !plain) {
-				const h = fs.readFileSync(f, "utf8"), a = 'const stage = $("stage");\n\tlet renderer;', b = "if (P.seat < 0 && !P.city) {";
+				const h = fs.readFileSync(f, "utf8"), a = 'const stage = $("stage");\n\tlet renderer;', b = "if (P.seat < 0 && !P.city && !(P.mine && P.homeSit && RUN(S.phase))) {";
 				for (const x of [a, b]) if (!h.includes(x)) throw Error("scenes.mjs: the app changed, not found: " + x);
 				return s.end(h.replace(a, "window.__seed();" + a).replace(b, "window.__app={P,S,AVM,openCC,Map3D,ready:()=>buildReady,ccTab:k=>{ccTab=k}};window.__scene();\nif(false){"));
 			}
@@ -86,8 +86,17 @@ export function freezeInit({scene, look, looks, sessions, prefs = {}, at = 19}) 
 	}
 	/* memory of the pictures on the surfaces (drawn in code or from the 3D files), with their smaller copies: 4 bytes a point and a third more */
 	window.__tex = 0;
-	const sub = P.texSubImage2D;
-	P.texSubImage2D = function (...a) { const i = a.at(-1); if (i && i.width && !a[1]) window.__tex += (i.width * i.height * 16) / 3; return sub.apply(this, a); };
+	const sub = P.texSubImage2D, had = new WeakMap();
+	P.texSubImage2D = function (...a) {
+		const i = a.at(-1);
+		if (i && i.width && !a[1]) {
+			/* a picture that is drawn again (when the letters have come) stays in the same memory */
+			const n = (i.width * i.height * 16) / 3, tex = a[0] === this.TEXTURE_2D && this.getParameter(this.TEXTURE_BINDING_2D);
+			window.__tex += n - ((tex && had.get(tex)) || 0);
+			if (tex) had.set(tex, n);
+		}
+		return sub.apply(this, a);
+	};
 	const L = (k, v) => localStorage.setItem("focusfamily.v1." + k, JSON.stringify(v));
 	const kind = scene.split("-")[0], seat = scene.endsWith("-seat"), home = ["town", "home", "cc", "cl"].includes(kind);
 	/* the room must be known before the page starts: the seats are laid out once, on load */

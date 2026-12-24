@@ -37,7 +37,7 @@ sh tools/char-gate.sh               # both checks together
 node tools/budget.mjs files         # weights
 node tools/fmt.mjs                  # renews the policy line
 ```
-Then the `focusfamily-check` skill. Tests that belong to the people: `chairtest` (soles and hands at a desk), `folktest` (the town), `creatortest`, `closettest`.
+Then the `focusfamily-check` skill. Tests that belong to the people: `chairtest` (soles and hands at a desk), `folktest` (the town), `weartest` (creator and closet: what was chosen stays, every picture comes).
 
 ## Learned
 - Two surfaces never in one place; what lies on cloth is .002 to .004 above it. A sleeve or a leg bends in the shader: nothing may stick out at elbow and knee.

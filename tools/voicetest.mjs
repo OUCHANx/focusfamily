@@ -231,7 +231,7 @@ await part("c", async () => {
 			i = await v.box("#friends [data-a=copy]");
 		ok(`c: ${w} the panel is a real panel above the bar`, f.h > 200 && s && !meet(f, s) && i.y + i.h < f.y + f.h, {f, s, i});
 		await shot(v, `friends-seat-${w}`);
-		ok(`c: ${w} it says what friends give`, /いっしょに|同時に/.test(await v.text("#friends .frwhy")), await v.text("#friends"));
+		ok(`c: ${w} it says what friends give`, /いっしょに|同時に/.test(await v.text("#friends .fr-inv")), await v.text("#friends"));
 		await v.tap("#friends [data-a=copy]");
 		await wait(300);
 		const sh = await v.p.evaluate(() => window.__shared);
@@ -309,7 +309,7 @@ await part("f", async () => {
 				const inBox = [...document.querySelectorAll("dialog[open]")].pop() || document;
 				for (const e of inBox.querySelectorAll("button:not(.tag),h2,h3,input,.chip,nav a")) {
 					const r = e.getBoundingClientRect();
-					if (!r.width || getComputedStyle(e).visibility === "hidden" || e.closest(".vh,.skins,.shop-cats,.qtabs,.clcats,.tags")) continue;
+					if (!r.width || getComputedStyle(e).visibility === "hidden" || e.closest(".vh,.wd-cats,.wd-strip,.shop-cats,.qtabs,.tags")) continue;
 					if (r.left < -0.5 || r.right > innerWidth + 0.5) o.push((e.id || e.innerText || e.className) + ` ${r.left | 0}..${r.right | 0}`);
 					else if (!["INPUT"].includes(e.tagName) && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflow === "hidden") o.push("cut: " + (e.id || e.innerText));
 				}

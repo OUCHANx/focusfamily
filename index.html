@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-RAcebwocl7sDdiPuIF8Hz5KGNT/aVUz9HeuUXc/h7/U=' 'sha256-geTRDht+7NOdC7eSIzALyrY2nQdr8EBgApUKDAN9ua4=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-PYJ5n+g7IBIajRdj1ZFIfdE23U0ODpK2KDOYNLbfvmQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-RAcebwocl7sDdiPuIF8Hz5KGNT/aVUz9HeuUXc/h7/U=' 'sha256-rlrJ78RZzFkebwvCklkZdder4zEokQRnfT3Z+CkCGqg=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-LKEKYJ4JifnY9HR55kYdhKIeZIX571U9EqtyG5/XXZs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -184,11 +184,12 @@ try {
 		"three/addons/": "./vendor/three-0.170.0/addons/",
 		"./js/avatar.js": "./js/avatar.js?v=de9e09",
 		"./js/chibi.js": "./js/chibi.js?v=616652",
+		"./js/colours.js": "./js/colours.js?v=e73ad9",
 		"./js/day.js": "./js/day.js?v=e5d63f",
 		"./js/faces.js": "./js/faces.js?v=f364e7",
 		"./js/folk.js": "./js/folk.js?v=255b28",
 		"./js/fx.js": "./js/fx.js?v=416501",
-		"./js/icons.js": "./js/icons.js?v=fc09fd",
+		"./js/icons.js": "./js/icons.js?v=66b298",
 		"./js/journey.js": "./js/journey.js?v=589615",
 		"./js/log.js": "./js/log.js?v=e3334a",
 		"./js/parts.js": "./js/parts.js?v=edb545",
@@ -1096,44 +1097,6 @@ dialog.sheet::backdrop{
 	font-size:var(--fs-4);
 	cursor:pointer
 }
-.items3{
-	display:grid;
-	grid-template-columns:repeat(auto-fill,minmax(130px,1fr));
-	gap:8px;
-	margin-top:10px
-}
-.items3 .it{
-	display:grid;
-	justify-items:center;
-	gap:2px;
-	border:1px solid var(--line);
-	background:var(--card2);
-	border-radius:var(--r-m);
-	padding:10px 8px;
-	color:inherit;
-	font:inherit;
-	cursor:pointer
-}
-.items3 .it:disabled{
-	opacity:.45;
-	cursor:default
-}
-.items3 .em{
-	font-size:var(--fs-6);
-	line-height:var(--lh-num)
-}
-.items3 b{
-	font-size:var(--fs-3)
-}
-.items3 small{
-	font-size:var(--fs-1);
-	color:var(--soft)
-}
-.items3 em{
-	font-style:normal;
-	font-size:var(--fs-2);
-	color:var(--lamp2)
-}
 /* entering a room: a dotted night globe with small lights wherever people are focusing */
 .stage .travel{
 	position:absolute;
@@ -1867,98 +1830,8 @@ details.list summary{
 	color:var(--lamp2);
 	font-weight:var(--fw-strong)
 }
-.clh{
-	margin:12px 0 6px;
-	font-size:var(--fs-3);
-	color:var(--soft)
-}
 .it.on{
 	outline:2px solid var(--lamp)
-}
-.qtop{
-	display:flex;
-	gap:10px;
-	align-items:center;
-	background:rgba(255,255,255,.05);
-	border-radius:var(--r-m);
-	padding:8px 10px;
-	margin:6px 0 10px
-}
-.qtop .tf{
-	width:56px;
-	height:56px;
-	flex:none
-}
-.qtop p{
-	margin:0;
-	font-size:var(--fs-3)
-}
-/* the chapter that is shown, between the way back and the way on */
-.qnav{
-	display:grid;
-	grid-template-columns:var(--hit) 1fr var(--hit);
-	gap:var(--space-2);
-	align-items:center;
-	margin:var(--space-3) 0 var(--space-2);
-	text-align:center
-}
-.qnav h3{
-	margin:0;
-	font-size:var(--fs-4);
-	line-height:var(--lh-tight)
-}
-.qnav small{
-	display:block;
-	font-size:var(--fs-2);
-	font-weight:var(--fw-strong);
-	color:var(--soft)
-}
-.qnav .btn{
-	min-width:0;
-	min-height:var(--hit);
-	padding:0;
-	font-size:var(--fs-6);
-	line-height:var(--lh-one)
-}
-.qnav .btn:disabled{
-	visibility:hidden
-}
-/* a phone on its side: the first task stands above the edge */
-@media (max-height:500px){
-	.qtop{
-		margin:0;
-		padding-block:0
-	}
-	.qtop .tf{
-		width:40px;
-		height:40px
-	}
-	.qtop .tf svg{
-		height:100%
-	}
-	.qnav{
-		margin:0
-	}
-	.qch{
-		margin-bottom:0
-	}
-}
-.qch{
-	display:flex;
-	justify-content:space-between;
-	align-items:flex-start;
-	gap:var(--space-3);
-	margin:0 0 var(--space-3)
-}
-.qch p{
-	margin:0;
-	font-size:var(--fs-2);
-	color:var(--soft)
-}
-.qch b{
-	flex:none;
-	font-size:var(--fs-4);
-	font-variant-numeric:tabular-nums
 }
 .qtabs{
 	display:flex;
@@ -1978,95 +1851,6 @@ details.list summary{
 	cursor:pointer
 }
 .qtabs button:disabled{
-	opacity:.45
-}
-.q{
-	display:grid;
-	grid-template-columns:1fr auto;
-	gap:4px 10px;
-	align-items:center;
-	padding:10px 0;
-	border-top:1px solid rgba(255,255,255,.08)
-}
-.q b{
-	font-size:var(--fs-3)
-}
-.q small{
-	color:var(--soft);
-	font-size:var(--fs-2)
-}
-.q .qbar{
-	grid-column:1;
-	height:8px;
-	border-radius:var(--r-pill);
-	background:var(--card2);
-	overflow:hidden
-}
-.q .qbar .fill{
-	display:block;
-	height:100%;
-	max-width:none;
-	background:var(--lamp2)
-}
-.q .rw{
-	grid-row:1/3;
-	grid-column:2;
-	display:grid;
-	gap:4px;
-	justify-items:end
-}
-.q .rw em{
-	font-style:normal;
-	font-size:var(--fs-2);
-	color:var(--wax);
-	font-weight:var(--fw-strong)
-}
-.q .rw button,.qbonus button{
-	white-space:nowrap;
-	flex:none
-}
-.q .rw button{
-	min-height:34px;
-	border-radius:var(--r-m);
-	padding:0 12px;
-	border:0;
-	background:var(--lamp);
-	color:var(--on-lamp);
-	font:inherit;
-	font-weight:var(--fw-strong);
-	cursor:pointer
-}
-.q .done{
-	color:var(--green);
-	font-size:var(--fs-2);
-	font-weight:var(--fw-strong)
-}
-.qbonus{
-	margin-top:10px;
-	padding:10px 12px;
-	border-radius:var(--r-m);
-	background:var(--card2);
-	display:flex;
-	justify-content:space-between;
-	align-items:center;
-	gap:8px
-}
-.qbonus>span:first-child{
-	word-break:auto-phrase;
-	text-wrap:balance
-}
-.qbonus button{
-	min-height:38px;
-	border-radius:var(--r-m);
-	padding:0 14px;
-	border:0;
-	background:var(--lamp);
-	color:var(--on-lamp);
-	font:inherit;
-	font-weight:var(--fw-strong);
-	cursor:pointer
-}
-.qbonus button:disabled{
 	opacity:.45
 }
 @media(max-width:600px){
@@ -3175,34 +2959,6 @@ dialog.askd{
 		display:none
 	}
 }
-dialog.cc .ccw{
-	display:grid;
-	grid-template-columns:200px 1fr;
-	gap:16px;
-	align-items:start;
-	margin-top:8px
-}
-@media (max-width:560px){
-	dialog.cc .ccw{
-		grid-template-columns:1fr
-	}
-	dialog.cc canvas{
-		justify-self:center
-	}
-}
-dialog.cc canvas{
-	width:200px;
-	height:240px;
-	border-radius:var(--r-l);
-	background:radial-gradient(circle at 50% 35%,#4a3f6a,#231a38)
-}
-dialog.cc .colors{
-	margin-bottom:10px
-}
-dialog.cc .colors button{
-	width:38px;
-	height:38px
-}
 .colors button{
 	width:44px;
 	height:44px;
@@ -3413,12 +3169,8 @@ dialog h2{
 		min-height:var(--hit);
 		align-items:center
 	}
-	.q .rw button,.qbonus button,.items li button,.items li input[type=number],.stage .mybar .btn,.stage .bcard .rooms button,.stage .bcard .go2{
+	.items li button,.items li input[type=number],.stage .mybar .btn,.stage .bcard .rooms button,.stage .bcard .go2{
 		min-height:var(--hit)
-	}
-	dialog.cc .colors button{
-		width:var(--hit);
-		height:var(--hit)
 	}
 	label:has(+ .sw){
 		min-height:var(--hit);
@@ -3466,155 +3218,13 @@ dialog h2{
 		font-size:var(--fs-6)
 	}
 }
-/* quests: per-row claim is secondary; the chapter reward is the one primary */
-.q .rw button{
-	background:rgba(255,154,74,.14);
-	color:var(--lamp2);
-	border:1px solid var(--lamp)
-}
 /* destructive buttons read as destructive */
 button[data-del],button[data-rm]{
 	color:var(--danger)
 }
-/* the flat picture and the 3D one that takes its place have the same box: the card must not move under a finger */
-dialog.cc canvas.ccp3,dialog.cc #ccPrev{
-	width:100%;
-	height:auto;
-	aspect-ratio:400/480;
-	display:block
-}
-dialog.cc #ccPrev[hidden]{
-	display:none
-}
-.cctabs{
-	margin-bottom:var(--space-3)
-}
-dialog.cc .ccw>div{
-	min-height:430px
-}
-@media (max-width:560px){
-	dialog.cc .ccw{
-		display:flex;
-		flex-direction:column;
-		max-height:calc(100dvh - 250px)
-	}
-	/* the padding leaves room for the ring around the field that has the focus */
-	dialog.cc .ccw>div{
-		min-height:0;
-		flex:1;
-		overflow:auto;
-		margin-inline:calc(-1*var(--space-2));
-		padding:var(--space-1) var(--space-2);
-		/* a field that gets the focus stops below the tabs, not behind them */
-		scroll-padding-top:calc(var(--hit) + var(--space-5))
-	}
-	dialog.cc .cctabs{
-		position:sticky;
-		top:0;
-		z-index:1;
-		background:var(--card);
-		padding-bottom:var(--space-2)
-	}
-	dialog.cc canvas.ccp3,dialog.cc #ccPrev{
-		flex:none;
-		width:auto;
-		height:30vh;
-		margin:0 auto
-	}
-}
-@media (max-width:360px){
-	/* the six tabs stay in one line on the smallest phones: a second line would leave no room for the fields */
-	dialog.cc .cctabs{
-		flex-wrap:nowrap;
-		gap:var(--space-1)
-	}
-	dialog.cc .cctabs button{
-		flex:1 1 0;
-		min-width:0;
-		padding-inline:0
-	}
-}
-@media (max-width:560px) and (max-height:620px){
-	dialog.cc canvas.ccp3,dialog.cc #ccPrev{
-		height:22vh
-	}
-}
-.colors .ccpick{
-	position:relative;
-	display:inline-grid;
-	place-items:center;
-	width:var(--hit);
-	height:var(--hit);
-	border-radius:50%;
-	border:2px dashed var(--line);
-	cursor:pointer;
-	background:conic-gradient(#e57373,#ffd54f,#81c784,#64b5f6,#ba68c8,#e57373)
-}
-.colors .ccpick[data-on=true]{
-	border:3px solid var(--ink)
-}
-.colors .ccpick input{
-	position:absolute;
-	inset:0;
-	opacity:0;
-	width:100%;
-	height:100%;
-	cursor:pointer
-}
 .stage canvas.retro{
 	image-rendering:pixelated;
 	image-rendering:crisp-edges
-}
-.skins{
-	display:grid;
-	grid-template-columns:repeat(auto-fill,minmax(150px,1fr));
-	gap:var(--space-2);
-	margin:var(--space-2) 0 var(--space-4)
-}
-.skins .sk{
-	display:grid;
-	gap:var(--space-1);
-	text-align:left;
-	min-height:var(--hit);
-	padding:var(--space-2) var(--space-3);
-	border-radius:var(--r-m);
-	border:1px solid var(--line);
-	background:rgba(255,255,255,.04);
-	color:inherit;
-	font:inherit;
-	cursor:pointer
-}
-.skins .sk b{
-	font-size:var(--fs-3)
-}
-.skins .sk em{
-	font-style:normal;
-	font-size:var(--fs-2);
-	color:var(--lamp2);
-	font-weight:var(--fw-strong)
-}
-.skins .sk small{
-	font-size:var(--fs-1);
-	color:var(--soft)
-}
-.skins .sk.on{
-	border-color:var(--lamp);
-	background:var(--pick)
-}
-.skins .sk.locked b{
-	color:var(--soft)
-}
-.skins .sk .bar{
-	display:block;
-	height:6px;
-	border-radius:3px;
-	background:var(--line);
-	overflow:hidden
-}
-.skins .sk .bar i{
-	display:block;
-	height:100%;
-	background:var(--lamp2)
 }
 @media(max-width:374.98px){
 	.stage .toast{
@@ -3938,7 +3548,7 @@ dialog.inapp .link,dialog.cc .link,.hudL .link{
 	justify-self:center;
 	padding-inline:var(--space-3)
 }
-dialog.inapp h2:focus,dialog.cc h2:focus,dialog.cc .ccw>div:focus-visible{
+dialog.inapp h2:focus,dialog.cc h2:focus{
 	outline:none
 }
 /* first run: what this place is, before any question */
@@ -4029,88 +3639,7 @@ a.btn{
 	font-weight:var(--fw-strong);
 	font-size:var(--fs-4)
 }
-dialog.cc .acts{
-	align-items:center
-}
-@media (max-width:374.98px){
-	/* both buttons in one line, each with its whole text */
-	dialog.cc .acts .main{
-		flex:none;
-		padding-inline:var(--space-3)
-	}
-	dialog.cc .acts .link{
-		padding-inline:0;
-		font-size:var(--fs-2)
-	}
-}
-@media (max-width:560px){
-	/* while the words about the numbers are open they take the place of the sentence at the top */
-	dialog.cc.first:has(.ccdata[open]) .ccintro{
-		display:none
-	}
-	/* the card's text and its two buttons keep their place, the middle part scrolls */
-	dialog.cc.first[open]{
-		display:flex;
-		flex-direction:column;
-		inset:0;
-		margin:auto;
-		max-height:calc(100dvh - 16px);
-		overflow:hidden
-	}
-	dialog.cc.first .ccw{
-		max-height:none;
-		min-height:0;
-		flex:1
-	}
-	dialog.cc.first canvas.ccp3,dialog.cc.first #ccPrev{
-		height:clamp(84px,16dvh,180px)
-	}
-	dialog.cc.first .acts{
-		flex:none;
-		flex-wrap:nowrap;
-		margin-top:var(--space-2)
-	}
-	dialog.cc.first .acts .main{
-		flex:1;
-		padding-inline:var(--space-3);
-		white-space:nowrap
-	}
-	dialog.cc.first .acts .link{
-		flex:none;
-		padding-inline:var(--space-2)
-	}
-	dialog.cc.first .ccintro{
-		margin-bottom:var(--space-2)
-	}
-}
 /* a phone held sideways: the picture gets smaller, the two buttons stay in sight */
-@media (min-width:560.02px) and (max-height:560px){
-	dialog.cc.first[open]{
-		display:flex;
-		flex-direction:column;
-		inset:0;
-		margin:auto;
-		max-height:calc(100dvh - 16px);
-		overflow:hidden
-	}
-	dialog.cc.first .ccw{
-		flex:1;
-		min-height:0;
-		overflow:auto;
-		padding:2px
-	}
-	dialog.cc.first .ccw>div{
-		min-height:0
-	}
-	dialog.cc.first canvas.ccp3,dialog.cc.first #ccPrev{
-		width:auto;
-		height:180px
-	}
-	dialog.cc.first .acts{
-		flex:none;
-		margin-top:var(--space-2)
-	}
-}
 #setup.test .durrow,#setup.test #dur,#setup.test .pair{
 	display:none
 }
@@ -4255,45 +3784,6 @@ dialog.cc .acts{
 .stage:has(#reward:not([hidden])) #hint,.stage:has(#bcard:not([hidden])) #hint,.stage:has(#places:not([hidden])) #hint,body:has(.over>.sheetp:not([hidden]):not(.docked)) #hint,body:has(dialog[open]) #hint{
 	display:none
 }
-.clwrap{
-	display:grid;
-	grid-template-columns:minmax(140px,200px) 1fr;
-	gap:var(--space-4);
-	align-items:start
-}
-.clprev canvas{
-	width:100%;
-	height:auto;
-	aspect-ratio:320/400;
-	display:block;
-	border-radius:var(--r-m);
-	background:rgba(255,255,255,.04)
-}
-.clside .acts{
-	display:flex;
-	gap:var(--space-2);
-	flex-wrap:wrap
-}
-.clcats{
-	margin-top:var(--space-4)
-}
-.colors .sw2{
-	width:var(--hit);
-	height:var(--hit);
-	border-radius:50%;
-	border:2px solid var(--line);
-	cursor:pointer
-}
-.colors .sw2.on{
-	border-color:var(--ink);
-	box-shadow:0 0 0 2px var(--lamp)
-}
-@media(max-width:600px){
-	.clwrap{
-		grid-template-columns:120px 1fr;
-		gap:var(--space-3)
-	}
-}
 /* the coach stands above whatever card or sheet is open; Coach.place() sets left, top and the width */
 .stage .coach{
 	position:absolute;
@@ -4384,7 +3874,7 @@ body:has(#coach:not([hidden])) #hint{
 /* ===== picture-book UI (2026-12-24): the look of sheets, bars, cards and buttons =====
    white cards on a sky-blue page (navy at night), navy ink, a solid "ledge" under everything that can be pressed, one strong blue button per view.
    What is chosen is pale blue with a blue edge (--pick, --pick-edge, --pick-ink). Colours come from the tokens only, so the four colour sets and the evening need no rules of their own. */
-.btn,.chips button,.qtabs button,.stage .chip,.stage .bcard .mu,.stage .hudL .fold,.skins .sk,.items3 .it{
+.btn,.chips button,.qtabs button,.stage .chip,.stage .bcard .mu,.stage .hudL .fold{
 	background:var(--card);
 	color:var(--ink);
 	border:2px solid var(--edge);
@@ -4392,7 +3882,7 @@ body:has(#coach:not([hidden])) #hint{
 	font-weight:var(--fw-strong);
 	transition:transform var(--t-fast),box-shadow var(--t-fast)
 }
-.btn:active,.chips button:active,.qtabs button:active,.stage .chip:active,.skins .sk:active{
+.btn:active,.chips button:active,.qtabs button:active,.stage .chip:active{
 	transform:translateY(3px);
 	box-shadow:0 0 0 var(--ledge)
 }
@@ -4534,11 +4024,6 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 }
 .calgrid .d.l3,.calgrid .d.l4{
 	box-shadow:none
-}
-.q .rw button{
-	background:var(--card);
-	color:var(--wax);
-	border:2px solid var(--wax)
 }
 .reward{
 	background:radial-gradient(120% 60% at 50% 0%,rgba(255,214,90,.42),rgba(255,214,90,0) 70%),var(--panel)!important;
@@ -4802,11 +4287,6 @@ dialog.sheet{
 	color:var(--on-lamp);
 	border-color:var(--lamp-ledge);
 	font-weight:var(--fw-strong)
-}
-@media (max-width:374.98px){
-	.shop-top .close{
-		margin-inline-start:auto
-	}
 }
 /* the name of a sample person is as pale as the person */
 .stage .tag.smpl{
@@ -5261,14 +4741,14 @@ h1,h2,h3,h4{
 p,li{
 	line-height:var(--lh-body)
 }
-.btn,.chips button,.qtabs button,.q .rw button,.qbonus button,.sheet .close,.stage .chip{
+.btn,.chips button,.qtabs button,.sheet .close,.stage .chip{
 	min-height:40px
 }
 .sheet .close{
 	min-width:40px
 }
 @media (pointer:coarse),(max-width:768px){
-	.btn,.chips button,.qtabs button,.q .rw button,.qbonus button,.sheet .close,.stage .chip{
+	.btn,.chips button,.qtabs button,.sheet .close,.stage .chip{
 		min-height:var(--hit)
 	}
 	.sheet .close{
@@ -5285,127 +4765,6 @@ button[data-del],button[data-rm],.items li button{
 	padding:0 12px
 }
 /* ---- store (mobile-game shop layout): ribbon title, wallet pills, left category rail, banner, big item cards ---- */
-dialog.shopd{
-	width:min(980px,96vw);
-	max-height:90vh;
-	padding:0;
-	overflow:hidden;
-	display:none
-}
-dialog.shopd[open]{
-	display:flex;
-	flex-direction:column
-}
-.shop-top{
-	padding:var(--space-3) var(--space-4);
-	background:var(--card2);
-	border-bottom:2px solid var(--line)
-}
-.shop-ribbon{
-	position:relative;
-	margin:0;
-	font-size:var(--fs-5);
-	flex:0 0 auto
-}
-.wallets{
-	display:flex;
-	gap:var(--space-2);
-	margin-left:auto
-}
-.wal{
-	display:inline-flex;
-	align-items:center;
-	gap:6px;
-	min-height:36px;
-	padding:0 4px 0 12px;
-	border-radius:var(--r-pill);
-	background:var(--card);
-	border:2px solid var(--edge);
-	box-shadow:0 2px 0 var(--ledge);
-	font-weight:var(--fw-strong);
-	font-variant-numeric:tabular-nums
-}
-.wal.ak{
-	padding-right:12px
-}
-.wal .plus{
-	width:28px;
-	height:28px;
-	min-height:0;
-	border-radius:50%;
-	border:0;
-	background:var(--mint);
-	color:var(--mint-ink);
-	font-weight:var(--fw-strong);
-	cursor:pointer;
-	box-shadow:inset 0 -2px 0 rgba(0,0,0,.15)
-}
-.shopwrap{
-	display:grid;
-	grid-template-columns:116px 1fr;
-	min-height:0;
-	flex:1
-}
-.shop-rail{
-	display:flex;
-	flex-direction:column;
-	gap:var(--space-2);
-	padding:var(--space-3) var(--space-2);
-	background:var(--card2);
-	border-right:2px solid var(--line);
-	overflow:auto
-}
-.shop-rail button{
-	display:grid;
-	justify-items:center;
-	gap:2px;
-	padding:var(--space-2) var(--space-1);
-	min-height:64px;
-	border-radius:var(--r-m);
-	border:2px solid transparent;
-	background:transparent;
-	color:var(--soft);
-	font:inherit;
-	font-weight:var(--fw-strong);
-	font-size:var(--fs-2);
-	cursor:pointer
-}
-.shop-rail button span{
-	display:grid;
-	place-items:center;
-	width:34px;
-	height:34px;
-	border-radius:50%;
-	background:var(--card);
-	border:2px solid var(--line)
-}
-.shop-rail button .ic{
-	width:24px;
-	height:24px
-}
-.shop-main{
-	overflow:auto;
-	padding:var(--space-3) var(--space-4) var(--space-5)
-}
-.shop-cats{
-	display:flex;
-	gap:var(--space-2);
-	flex-wrap:wrap;
-	margin:var(--space-3) 0 var(--space-2)
-}
-.shop-cats button{
-	min-height:36px;
-	padding:0 14px;
-	border-radius:var(--r-pill);
-	border:2px solid var(--edge);
-	background:var(--card);
-	color:var(--ink);
-	font:inherit;
-	font-weight:var(--fw-strong);
-	font-size:var(--fs-2);
-	cursor:pointer;
-	box-shadow:0 2px 0 var(--ledge)
-}
 .feat{
 	display:grid;
 	grid-template-columns:auto 1fr;
@@ -5441,167 +4800,9 @@ dialog.shopd[open]{
 	color:var(--wax);
 	font-weight:var(--fw-strong)
 }
-.shopgrid{
-	display:grid;
-	grid-template-columns:repeat(auto-fill,minmax(148px,1fr));
-	gap:var(--space-3);
-	margin-top:var(--space-2)
-}
-.sc{
-	display:grid;
-	gap:var(--space-1);
-	padding:var(--space-2);
-	border-radius:var(--r-l);
-	background:var(--card);
-	border:2.5px solid var(--edge);
-	box-shadow:0 4px 0 var(--ledge);
-	text-align:center
-}
-.sc-art{
-	position:relative;
-	display:grid;
-	place-items:center;
-	height:96px;
-	border-radius:var(--r-m);
-	border:2px solid var(--line)
-}
-.sc-art .em{
-	font-size:var(--pic-l);
-	line-height:var(--lh-one);
-	filter:drop-shadow(0 3px 0 rgba(0,0,0,.08))
-}
-.sc-art .badge{
-	position:absolute;
-	left:-6px;
-	top:6px;
-	padding:1px 8px;
-	border-radius:4px var(--r-pill) var(--r-pill) 4px;
-	background:#c22f48;
-	color:#fff;
-	font-style:normal;
-	font-size:var(--fs-1);
-	font-weight:var(--fw-strong);
-	box-shadow:0 2px 0 #82202f
-}
-.sc-art .own{
-	position:absolute;
-	right:6px;
-	top:6px;
-	padding:0 6px;
-	border-radius:var(--r-pill);
-	background:var(--card);
-	font-style:normal;
-	font-size:var(--fs-1);
-	font-weight:var(--fw-strong);
-	color:var(--green)
-}
-.sc b{
-	font-size:var(--fs-3)
-}
-.sc .cells{
-	margin-bottom:var(--space-1);
-	font-size:var(--fs-2);
-	line-height:var(--lh-tight);
-	color:var(--soft)
-}
-.sc .buy{
-	display:inline-flex;
-	justify-content:center;
-	align-items:center;
-	gap:4px;
-	min-height:40px;
-	border-radius:var(--r-m);
-	border:2px solid var(--mint-edge);
-	background:var(--mint);
-	color:var(--mint-ink);
-	font:inherit;
-	font-weight:var(--fw-title);
-	font-size:var(--fs-4);
-	cursor:pointer;
-	box-shadow:0 3px 0 var(--mint-ledge);
-	font-variant-numeric:tabular-nums
-}
-.sc .buy:active{
-	transform:translateY(3px);
-	box-shadow:none
-}
-.sc.poor .buy{
-	background:var(--card2);
-	color:var(--soft);
-	border-color:var(--line);
-	box-shadow:0 3px 0 var(--line);
-	cursor:default
-}
-.sc .short{
-	font-size:var(--fs-1);
-	color:var(--soft)
-}
 @media(max-width:600px){
-	dialog.shopd{
-		width:100vw;
-		max-height:92vh
-	}
-	.shopwrap{
-		grid-template-columns:1fr;
-		grid-template-rows:auto 1fr
-	}
-	.shop-rail{
-		flex-direction:row;
-		border-right:0;
-		border-bottom:2px solid var(--line);
-		padding:var(--space-2)
-	}
-	.shop-rail button{
-		flex:1;
-		min-height:56px
-	}
-	.shop-main{
-		padding:var(--space-3)
-	}
 	.feat{
 		grid-template-columns:1fr
-	}
-	.shopgrid{
-		grid-template-columns:repeat(2,minmax(0,1fr))
-	}
-	.wal .plus{
-		display:none
-	}
-	.wal.co{
-		padding-right:12px
-	}
-}
-@media (pointer:coarse){
-	.sc .buy,.shop-cats button{
-		min-height:var(--hit)
-	}
-	.wal .plus{
-		width:var(--hit);
-		height:var(--hit)
-	}
-}
-.sheet .sh h2.shop-ribbon{
-	flex:0 0 auto;
-	white-space:nowrap
-}
-dialog.shopd .sh::after{
-	display:none
-}
-@media(max-width:600px){
-	.shop-rail button b{
-		font-size:var(--fs-1);
-		white-space:nowrap
-	}
-	.shop-ribbon{
-		font-size:var(--fs-4);
-		padding:4px 20px 4px 12px
-	}
-	.wal{
-		min-height:32px;
-		padding-left:8px
-	}
-	.wallets{
-		gap:4px
 	}
 }
 /* ---- AI-check fixes (2026-12-01) ---- */
@@ -5622,40 +4823,6 @@ dialog.sheet{
 	dialog.sheet{
 		margin-bottom:calc(var(--bar-gap) + 2px)
 	}
-}
-/* store: neutral tiles with the real item, quiet secondary buy buttons, no card-in-card banner */
-.sc{
-	gap:var(--space-1);
-	padding:var(--space-2);
-	box-shadow:0 3px 0 var(--ledge);
-	border-width:2px;
-	border-radius:var(--r-l)
-}
-.sc-art{
-	background:var(--card2);
-	border:0;
-	border-radius:var(--r-m);
-	height:104px
-}
-.sc-art .thumb{
-	width:96px;
-	height:96px;
-	object-fit:contain
-}
-.sc .buy{
-	background:var(--card);
-	color:var(--ink);
-	border:2px solid var(--edge);
-	box-shadow:0 3px 0 var(--ledge)
-}
-.sc-art .badge{
-	background:var(--card);
-	color:var(--ink);
-	border:1.5px solid var(--edge);
-	box-shadow:none;
-	border-radius:var(--r-pill);
-	left:6px;
-	top:6px
 }
 .feat{
 	display:flex;
@@ -5696,11 +4863,6 @@ dialog.sheet{
 	color:var(--wax);
 	font-weight:var(--fw-strong)
 }
-.items3 .it .thumb{
-	width:64px;
-	height:64px;
-	object-fit:contain
-}
 /* closet: リセット is a quiet text action; label above its controls */
 [data-reset].btn{
 	background:none;
@@ -5738,15 +4900,6 @@ button[data-del]:hover,button[data-rm]:hover,.items li button:hover{
 .log li .w{
 	grid-column:2/-1
 }
-.qlock{
-	margin:var(--space-1) 0 var(--space-2);
-	font-size:var(--fs-2);
-	color:var(--soft)
-}
-/* creator preview: flat paper, no gradient */
-dialog.cc canvas{
-	background:var(--card2)
-}
 /* Japanese line breaks at phrase boundaries */
 p,li,small,h2,h3,h4,.note,b,span{
 	word-break:auto-phrase;
@@ -5763,11 +4916,8 @@ p,li,small,h2,h3,h4,.note,b,span{
 .ru .pc-ic{
 	margin:0 4px 0 6px
 }
-.wal b,.q .rw em,.subj .nm small,.skins .sk small,.items li small{
+.subj .nm small,.items li small{
 	font-size:var(--fs-2)
-}
-.skins .sk .cond{
-	white-space:pre-line
 }
 .subj .nm i{
 	box-shadow:0 0 0 1.5px var(--edge);
@@ -5779,53 +4929,12 @@ p,li,small,h2,h3,h4,.note,b,span{
 .stage .bcard::before{
 	display:none
 }
-.shop-cats button{
-	min-height:40px;
-	border-radius:var(--r-pill);
-	border:2px solid var(--edge);
-	box-shadow:0 3px 0 var(--ledge);
-	font-size:var(--fs-3)
-}
 #v-log .stats,main .stats:not(.prof .stats){
 	border:2px solid var(--edge);
 	box-shadow:0 3px 0 var(--ledge)
 }
 #v-log .stats .card+.card,main .stats:not(.prof .stats) .card+.card{
 	border-left:2px solid var(--line)
-}
-.wal .plus{
-	background:var(--card2);
-	color:var(--ink);
-	box-shadow:inset 0 0 0 2px var(--edge)
-}
-.q .todo,.qbonus .todo{
-	font-size:var(--fs-2);
-	color:var(--soft);
-	font-weight:var(--fw-strong)
-}
-.skins .sk{
-	grid-template-columns:auto 1fr;
-	column-gap:var(--space-2);
-	align-items:center
-}
-.skins .sk>*:not(.skp){
-	grid-column:2
-}
-.skins .sk .skp{
-	grid-row:1/span 4;
-	width:56px;
-	height:72px;
-	object-fit:contain;
-	background:var(--card2);
-	border-radius:var(--r-s)
-}
-.skins .sk.locked .skp{
-	opacity:.7
-}
-@media (pointer:coarse),(max-width:768px){
-	.shop-cats button{
-		min-height:var(--hit)
-	}
 }
 .reward{
 	animation:rwpop .28s var(--ease-out)
@@ -5838,37 +4947,15 @@ p,li,small,h2,h3,h4,.note,b,span{
 		transform:translate(-50%,-50%) scale(1)
 	}
 }
-.skins{
-	grid-template-columns:repeat(auto-fill,minmax(210px,1fr))
-}
-.skins .sk{
-	grid-template-columns:60px 1fr;
-	align-items:start;
-	align-content:start
-}
-.skins .sk .skp{
-	background:var(--card2)
-}
 /* ---- AI-check round 3 follow-ups ---- */
 /* bottom bar: one neutral disc for every icon (state colours are not decoration) */
 .stage .bcard::before,.reward::before,dialog.sheet .sh::after{
 	display:none
 }
 /* phone store header: the name, the counter and the way out in one row */
-@media(max-width:600px){
-	.shop-ribbon{
-		padding-right:0
-	}
-	.wal{
-		padding:0 12px
-	}
-}
 /* focus ring only for keyboard */
 button:focus:not(:focus-visible){
 	outline:none
-}
-.qbar{
-	min-height:8px
 }
 .colors button[aria-pressed=true]{
 	border-color:var(--ink);
@@ -6099,11 +5186,6 @@ dialog.sheet{
 .buy-ul li{
 	margin-bottom:var(--space-2)
 }
-.sk em small.yen{
-	font-size:var(--fs-1);
-	font-weight:var(--fw-strong);
-	color:var(--soft)
-}
 @media (max-width:420px){
 	.buy-plans{
 		grid-template-columns:1fr
@@ -6120,10 +5202,6 @@ dialog.sheet{
 	font-weight:var(--fw-strong);
 	font-size:var(--fs-2);
 	color:var(--wax)
-}
-/* the store keeps a steady height so switching tabs doesn't make the window jump */
-dialog.shopd[open]{
-	height:min(720px,calc(100dvh - var(--bar-gap) - 24px))
 }
 /* the 3D stage keeps the night sky behind */
 .stage{
@@ -8602,10 +7680,10 @@ button.d{
 	background:var(--green)
 }
 /* what is chosen: cream with a dark rim and bold dark letters; what is not chosen has a light rim. Orange stays with the one button that acts */
-:is(.chips,.qtabs,.shop-cats,.rooms,.theme-pick,.sp-st,.shop-rail) button[aria-pressed],.buy-plans button[aria-checked],.skins .sk{
+:is(.chips,.qtabs,.rooms,.theme-pick,.sp-st) button[aria-pressed],.buy-plans button[aria-checked]{
 	border-color:var(--ledge)
 }
-:is(.chips,.qtabs,.shop-cats,.rooms,.theme-pick,.sp-st,.shop-rail) button[aria-pressed=true],.buy-plans button[aria-checked=true],.skins .sk.on,.grid button.me{
+:is(.chips,.qtabs,.rooms,.theme-pick,.sp-st) button[aria-pressed=true],.buy-plans button[aria-checked=true],.grid button.me{
 	background:var(--pick);
 	color:var(--pick-ink);
 	border-color:var(--pick-edge);
@@ -8613,12 +7691,6 @@ button.d{
 	font-weight:var(--fw-strong)
 }
 /* narrow phones: the longest name (クローゼット) in bold letters keeps clear of its rim */
-@media (max-width:399.98px){
-	.shop-rail button{
-		padding-inline:0;
-		letter-spacing:var(--ls-num)
-	}
-}
 /* その他: the links to the pages, quiet, under the tiles */
 #drawer .pagelinks{
 	margin:var(--space-3) 0 0;
@@ -10825,6 +9897,703 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 #askD .sh:has(.sh-ic[hidden]){
 	padding-top:var(--space-2)
 }
+/* the wardrobe: the same grid of pictures in the store, in the closet and in the creator. A soft colour, the thing on it, its name, nothing else that is not needed */
+.wd-grid{
+	display:grid;
+	grid-template-columns:repeat(auto-fill,minmax(100px,1fr));
+	gap:var(--space-3) var(--space-2)
+}
+.wd-grid>.u-say,#tabOther>.u-say{
+	grid-column:1/-1
+}
+.wd-strip{
+	display:flex;
+	gap:var(--space-2);
+	margin-inline:calc(-1*var(--space-4));
+	padding:2px var(--space-4) var(--space-1);
+	overflow-x:auto;
+	overscroll-behavior-x:contain;
+	scrollbar-width:none
+}
+.wd-strip>.wd-i{
+	flex:0 0 92px
+}
+.wd-wrap{
+	display:flex;
+	flex-wrap:wrap;
+	gap:var(--space-2)
+}
+.wd-i,.sc{
+	position:relative;
+	display:grid;
+	align-content:start;
+	justify-items:center;
+	gap:var(--space-1);
+	min-width:0;
+	padding:0;
+	border:0;
+	background:none;
+	color:var(--ink);
+	font:var(--fw-strong) var(--fs-2)/var(--lh-tight) var(--font);
+	text-align:center
+}
+.wd-i{
+	cursor:pointer
+}
+.wd-i>b,.sc>b{
+	max-width:100%;
+	font-weight:var(--fw-strong);
+	overflow-wrap:anywhere;
+	text-wrap:balance
+}
+.wd-p{
+	position:relative;
+	display:grid;
+	place-items:center;
+	width:100%;
+	aspect-ratio:1;
+	overflow:hidden;
+	border:3px solid transparent;
+	border-radius:var(--r-l);
+	background:var(--tile-sky);
+	transition:transform var(--t-fast)
+}
+.wd-p[data-tone=sun]{
+	background:var(--tile-sun)
+}
+.wd-p[data-tone=mint]{
+	background:var(--tile-mint)
+}
+.wd-p[data-tone=lilac]{
+	background:var(--tile-lilac)
+}
+.wd-p .fp{
+	display:grid;
+	place-items:center;
+	width:100%;
+	height:100%;
+	object-fit:contain
+}
+.wd-p span.fp .ic{
+	width:40px;
+	height:40px;
+	opacity:.6
+}
+.wd-p .thumb{
+	width:88%;
+	height:88%;
+	object-fit:contain
+}
+.wd-i:active .wd-p{
+	transform:scale(.95)
+}
+.wd-i[aria-pressed=true] .wd-p{
+	border-color:var(--pick-edge);
+	background:var(--pick)
+}
+.wd-i[aria-pressed=true]>b{
+	color:var(--pick-ink)
+}
+.wd-i.locked .wd-p{
+	background:var(--card2)
+}
+.wd-i .u-price{
+	font-size:var(--fs-3)
+}
+.wd-i .u-bar{
+	width:76%;
+	height:8px
+}
+.wd-i small{
+	display:inline-flex;
+	align-items:center;
+	justify-content:center;
+	gap:2px;
+	font-size:var(--fs-1);
+	font-weight:var(--fw-text);
+	color:var(--soft)
+}
+.wd-i small .ic{
+	flex:none;
+	width:18px;
+	height:18px
+}
+.wd-no{
+	width:44%;
+	aspect-ratio:1;
+	border:4px solid var(--off);
+	border-radius:50%;
+	background:linear-gradient(-45deg,transparent calc(50% - 2px),var(--off) calc(50% - 2px) calc(50% + 2px),transparent calc(50% + 2px))
+}
+/* the kinds: icons in one row */
+.wd-cats{
+	flex:none;
+	position:relative;
+	display:flex;
+	gap:2px;
+	margin-inline:calc(-1*var(--space-4));
+	padding:var(--space-1) var(--space-3);
+	overflow-x:auto;
+	overscroll-behavior-x:contain;
+	scrollbar-width:none
+}
+.wd-cats button{
+	flex:1 0 58px;
+	display:grid;
+	justify-items:center;
+	align-content:center;
+	gap:2px;
+	min-height:60px;
+	padding:var(--space-1);
+	border:0;
+	border-radius:var(--r-m);
+	background:none;
+	color:var(--soft);
+	font:var(--fw-strong) var(--fs-1)/var(--lh-tight) var(--font);
+	white-space:nowrap;
+	cursor:pointer
+}
+.wd-cats .ic{
+	width:30px;
+	height:30px
+}
+.wd-cats [aria-selected=true]{
+	background:var(--pick);
+	color:var(--pick-ink)
+}
+/* the stage: the own character, turned by the finger; what changes all of it stands in the corners */
+.stg{
+	flex:none;
+	position:relative;
+	margin-inline:calc(-1*var(--space-4));
+	overflow:hidden;
+	background:linear-gradient(var(--tile-sky) 0 80%,var(--track) 80%)
+}
+.stg::before{
+	content:"";
+	position:absolute;
+	left:50%;
+	bottom:4%;
+	width:min(200px,54%);
+	height:15%;
+	translate:-50% 0;
+	border-radius:50%;
+	background:var(--card);
+	box-shadow:0 5px 0 var(--ledge);
+	transition:opacity var(--t-slow)
+}
+.stg[data-near=true]::before{
+	opacity:0
+}
+.stg-t{
+	position:absolute;
+	inset:0;
+	display:grid;
+	place-items:center;
+	touch-action:none;
+	cursor:grab
+}
+.stg-t:active{
+	cursor:grabbing
+}
+.stg-t:focus-visible{
+	outline-offset:-4px
+}
+.stg canvas{
+	display:block;
+	width:auto;
+	height:100%;
+	max-width:100%;
+	object-fit:contain
+}
+.stg canvas[hidden]{
+	display:none
+}
+.stg-b{
+	position:absolute;
+	display:grid;
+	justify-items:center;
+	align-content:center;
+	gap:1px;
+	min-width:60px;
+	min-height:56px;
+	padding:var(--space-1) var(--space-2);
+	border:2px solid var(--edge);
+	border-radius:var(--r-m);
+	background:var(--card);
+	color:var(--ink);
+	box-shadow:0 3px 0 var(--ledge);
+	font:var(--fw-strong) var(--fs-1)/var(--lh-tight) var(--font);
+	white-space:nowrap;
+	cursor:pointer
+}
+.stg-b:active{
+	transform:translateY(3px);
+	box-shadow:none
+}
+.stg-b:disabled{
+	opacity:.45
+}
+.stg-b .ic{
+	display:block;
+	width:26px;
+	height:26px
+}
+.stg-b.tl{
+	left:var(--space-3);
+	top:var(--space-3)
+}
+.stg-b.bl{
+	left:var(--space-3);
+	bottom:var(--space-3)
+}
+.stg-b.br{
+	right:var(--space-3);
+	bottom:var(--space-3)
+}
+.stg-r{
+	position:absolute;
+	right:var(--space-3);
+	bottom:var(--space-3);
+	display:grid;
+	justify-items:center;
+	gap:var(--space-2)
+}
+.stg-r .stg-b{
+	position:static
+}
+.stg-r .u-face::after{
+	display:none
+}
+.stg-r .u-face{
+	width:48px;
+	height:48px;
+	padding:0;
+	border:2px solid var(--edge);
+	background:var(--card);
+	cursor:pointer
+}
+/* what is chosen from, below or beside the stage */
+.wd{
+	flex:1;
+	display:flex;
+	flex-direction:column;
+	min-height:0;
+	min-width:0
+}
+.wd-body{
+	flex:1;
+	min-height:0;
+	margin-inline:calc(-1*var(--space-4));
+	padding:var(--space-2) var(--space-4) var(--space-5);
+	overflow-y:auto;
+	overscroll-behavior:contain
+}
+.wd-body .f{
+	display:flex;
+	align-items:baseline;
+	gap:var(--space-2);
+	margin:var(--space-4) 0 var(--space-2);
+	font-size:var(--fs-3);
+	color:var(--ink)
+}
+.wd-body .f>b{
+	font-weight:var(--fw-strong)
+}
+.wd-body .f>span{
+	font-size:var(--fs-2);
+	color:var(--soft)
+}
+.wd-body>.f:first-child,.ccpane>.f:first-child{
+	margin-top:var(--space-1)
+}
+.dots{
+	display:flex;
+	flex-wrap:wrap;
+	gap:var(--space-2)
+}
+.dots>button,.dots>.ccpick{
+	position:relative;
+	width:var(--hit);
+	height:var(--hit);
+	padding:0;
+	border:3px solid var(--card);
+	border-radius:50%;
+	box-shadow:0 0 0 2px var(--edge);
+	cursor:pointer
+}
+.dots.big>button,.dots.big>.ccpick{
+	width:56px;
+	height:56px
+}
+.dots>[aria-pressed=true],.dots>[data-on=true]{
+	box-shadow:0 0 0 4px var(--pick-edge)
+}
+.dots>.ccpick{
+	background:conic-gradient(#e57373,#ffd54f,#81c784,#64b5f6,#ba68c8,#e57373)
+}
+.dots>.ccpick:focus-within{
+	outline:3px solid var(--pick-edge);
+	outline-offset:4px
+}
+.ccpick input{
+	position:absolute;
+	inset:0;
+	width:100%;
+	height:100%;
+	opacity:0;
+	cursor:pointer
+}
+/* store and closet */
+dialog.shopd[open]{
+	display:flex;
+	flex-direction:column;
+	width:min(760px,96vw);
+	height:min(860px,calc(100dvh - var(--bar-gap) - 24px));
+	max-height:none;
+	overflow:hidden
+}
+.shopd>:is(.sh,.scene,.u-tabs){
+	flex:none
+}
+.shopd[data-tab=closet] .scene{
+	display:none
+}
+.shopd .u-tabs{
+	margin:var(--space-1) 0 var(--space-2)
+}
+#tabShop,#tabOther{
+	flex:1;
+	min-height:0;
+	overflow-y:auto;
+	overscroll-behavior:contain
+}
+:is(#tabShop,#tabOther)[hidden]{
+	display:none
+}
+#tabShop{
+	margin-inline:calc(-1*var(--space-4));
+	padding:0 var(--space-4) var(--space-5)
+}
+#tabOther:has(.stg){
+	display:flex;
+	flex-direction:column;
+	overflow:hidden
+}
+#tabOther .stg{
+	height:40%
+}
+#shopGrid,#invGrid{
+	grid-template-columns:repeat(auto-fill,minmax(128px,1fr));
+	margin-top:var(--space-2)
+}
+.wallets{
+	flex:none;
+	display:flex;
+	gap:var(--space-2)
+}
+.wal{
+	display:inline-flex;
+	align-items:center;
+	gap:var(--space-1);
+	font-size:var(--fs-4);
+	font-weight:var(--fw-title);
+	font-variant-numeric:tabular-nums
+}
+.wal .ic{
+	width:24px;
+	height:24px
+}
+.wal .plus{
+	width:var(--hit);
+	height:var(--hit);
+	border:2px solid var(--edge);
+	border-radius:50%;
+	background:var(--card);
+	color:var(--ink)
+}
+.sc .wd-p{
+	aspect-ratio:1.15
+}
+.wd-p :is(.badge,.own){
+	position:absolute;
+	top:6px;
+	z-index:1;
+	padding:0 var(--space-2);
+	border-radius:var(--r-pill);
+	font:var(--fw-strong) var(--fs-1)/1.7 var(--font)
+}
+.wd-p .badge{
+	left:6px;
+	background:var(--sun);
+	color:var(--on-sun)
+}
+.wd-p .own{
+	right:6px;
+	background:var(--card);
+	color:var(--ink)
+}
+.sc .buy{
+	display:inline-flex;
+	align-items:center;
+	justify-content:center;
+	min-width:96px;
+	min-height:var(--hit);
+	padding:0 var(--space-3);
+	border:2px solid var(--edge);
+	border-radius:var(--r-pill);
+	background:var(--card);
+	box-shadow:0 3px 0 var(--ledge);
+	cursor:pointer
+}
+.sc .buy:active{
+	transform:translateY(3px);
+	box-shadow:none
+}
+.sc .buy:disabled{
+	border-color:transparent;
+	background:none;
+	box-shadow:none;
+	cursor:default
+}
+.sc .buy:disabled .u-price{
+	color:var(--soft)
+}
+.sc .short{
+	margin-top:calc(-1*var(--space-2));
+	font-size:var(--fs-1);
+	font-weight:var(--fw-text);
+	color:var(--soft)
+}
+/* the creator: the whole screen of a phone, a wide card on a computer */
+dialog.cc[open]{
+	display:flex;
+	flex-direction:column;
+	width:min(920px,96vw);
+	max-width:none;
+	height:min(720px,calc(100dvh - 32px));
+	max-height:none;
+	overflow:hidden
+}
+dialog.cc>:is(.sh,.acts,.ccintro,.ccdata,.insold,.mvfirst){
+	flex:none
+}
+.cc .stg{
+	height:42%
+}
+.cc .ccpane:not([hidden]){
+	display:block
+}
+#ccName{
+	width:100%;
+	min-height:52px;
+	font-size:var(--fs-5)
+}
+dialog.cc .acts{
+	display:flex;
+	flex-wrap:nowrap;
+	align-items:center;
+	gap:var(--space-2);
+	margin:0;
+	padding-top:var(--space-2)
+}
+dialog.cc .acts .main{
+	flex:1;
+	min-height:var(--bar-go)
+}
+dialog.cc .acts .quiet{
+	flex:none
+}
+.ccintro{
+	margin:0 0 var(--space-2)
+}
+@media (max-width:600px){
+	dialog.cc[open]{
+		inset:0;
+		width:100vw;
+		height:100dvh;
+		margin:0;
+		border:0;
+		border-radius:0
+	}
+	dialog.cc::before{
+		display:none
+	}
+	.cc.first .stg{
+		height:30%
+	}
+	.cc.first:has(.ccdata[open]) :is(.ccintro,.stg){
+		display:none
+	}
+}
+@media (max-width:600px) and (max-height:700px){
+	.cc .stg{
+		height:36%
+	}
+	.cc.first .stg{
+		height:21%
+	}
+	.cc.first .stg-b{
+		min-height:var(--hit)
+	}
+	.cc.first .stg-b .ic{
+		width:20px;
+		height:20px
+	}
+}
+/* a computer, a tablet, a phone on its side: the stage at the left, what is chosen from at the right */
+@media (min-width:601px){
+	dialog.cc[open],#tabOther:has(.stg){
+		display:grid;
+		grid-template:auto auto minmax(0,1fr) auto auto auto/minmax(0,2fr) minmax(0,3fr);
+		column-gap:var(--space-4)
+	}
+	dialog.cc>*{
+		grid-column:1/-1
+	}
+	.cc .stg{
+		grid-area:3/1;
+		height:auto
+	}
+	.cc>.wd{
+		grid-area:3/2
+	}
+	#tabOther:has(.stg){
+		grid-template:minmax(0,1fr)/minmax(0,2fr) minmax(0,3fr)
+	}
+	#tabOther .stg{
+		height:auto
+	}
+	:is(.cc,#tabOther) .stg{
+		margin-inline:0;
+		border-radius:var(--r-l)
+	}
+	:is(.cc,#tabOther)>.wd .wd-cats,:is(.cc,#tabOther)>.wd .wd-body{
+		margin-inline:0;
+		padding-inline:var(--space-1)
+	}
+	:is(.cc,#tabOther) .wd-strip{
+		flex-wrap:wrap;
+		margin-inline:0;
+		padding-inline:0
+	}
+	.wd-body .wd-grid{
+		grid-template-columns:repeat(auto-fill,minmax(112px,1fr))
+	}
+}
+@media (min-width:601px) and (max-height:499.98px){
+	dialog.cc[open]{
+		height:calc(100dvh - 12px);
+		padding-block:var(--space-2)
+	}
+	.shopd .scene,.cc.first .ccintro{
+		display:none
+	}
+	dialog.shopd[open]{
+		width:min(860px,96vw);
+		height:calc(100dvh - 12px)
+	}
+	dialog.cc .acts .main{
+		min-height:var(--hit)
+	}
+	.wd-cats button{
+		min-height:48px
+	}
+	.wd-cats .ic{
+		width:24px;
+		height:24px
+	}
+}
+/* the quest book: a card with four stamps, below it the tasks */
+.q-card{
+	margin:var(--space-3) 0;
+	padding:var(--space-3);
+	border-radius:var(--r-l);
+	background:var(--tile-sun)
+}
+.q-nav{
+	display:grid;
+	grid-template-columns:var(--hit) 1fr var(--hit);
+	align-items:center;
+	gap:var(--space-2);
+	text-align:center
+}
+.q-nav h3{
+	margin:0;
+	font-size:var(--fs-5);
+	line-height:var(--lh-tight)
+}
+.q-nav small{
+	display:block;
+	font-size:var(--fs-2);
+	font-weight:var(--fw-strong);
+	color:var(--soft)
+}
+.q-nav .back .u-go{
+	transform:rotate(225deg)
+}
+.q-nav button:disabled{
+	visibility:hidden
+}
+.q-line{
+	display:flex;
+	flex-wrap:wrap;
+	align-items:center;
+	justify-content:center;
+	gap:var(--space-2) var(--space-3);
+	margin-top:var(--space-3)
+}
+.q-line>div{
+	display:flex;
+	gap:var(--space-1)
+}
+.q-hole{
+	width:52px;
+	height:52px;
+	border:3px dashed var(--ledge);
+	border-radius:50%;
+	background:var(--card)
+}
+.q-gift{
+	display:inline-flex;
+	align-items:center;
+	gap:var(--space-1)
+}
+.q-gift>.ic{
+	width:36px;
+	height:36px
+}
+.q.u-row{
+	min-height:72px;
+	cursor:default
+}
+.q .u-txt{
+	display:grid;
+	gap:var(--space-1)
+}
+.q .u-stamp{
+	flex:none;
+	margin-block:-4px
+}
+.q .u-price{
+	flex:none
+}
+.q-get{
+	flex:none;
+	padding:0 var(--space-3);
+	border-color:var(--sun-ledge);
+	background:var(--sun);
+	box-shadow:0 3px 0 var(--sun-ledge);
+	color:var(--on-sun)
+}
+.q-get .ic{
+	width:20px;
+	height:20px
+}
+#qBody>.note{
+	margin:var(--space-3) var(--space-1) 0;
+	font-size:var(--fs-2)
+}
 /* ===== end of people and things ===== */
 /* ===== the shared parts of all screens (2026-12-24) =====
    They stand last, so that they win. Texts for innerHTML: js/parts.js; every part in all states: tools/parts.html; a snippet of each: docs/design/component-guidelines.md.
@@ -11017,17 +10786,6 @@ body:not(.inroom) main{
 	.scene+.sh :is(h2,h3){
 		text-shadow:none
 	}
-}
-/* the store has its own columns that scroll: its head stands still */
-dialog.shopd:has(>.sh){
-	padding:0
-}
-dialog.shopd>.sh{
-	flex:none;
-	padding:0 var(--space-4)
-}
-dialog.shopd::before{
-	display:none
 }
 /* 4. rows in a group: a coloured square with an icon, title, one grey line, at the right a value, a switch or an arrow. The whole row is the target */
 .u-group{
@@ -11610,9 +11368,11 @@ input.u-sw:disabled{
  <h1 id="hdT" tabindex="-1"></h1>
 </header>
 <main>
-<dialog class="sheet shopd" id="shop"><div class="scene" data-scene="store"></div><div class="sh shop-top"><span class="sh-ic" data-ic="store"></span><h2 class="shop-ribbon" data-i="mnStore" tabindex="-1" autofocus>ストア</h2><span id="shopAk" class="wallets"></span><button type="button" class="close" aria-label="閉じる">✕</button></div>
-<div class="shopwrap"><div class="shop-rail" id="storeTabs" role="tablist"></div><div class="shop-main"><div id="tabShop"><p class="note" id="coinNote" hidden></p><div class="shop-cats" id="shopCats"></div><p class="note" data-i="shopHelp">1分の勉強で1あかり。15分以上を最後まで集中すると、さらに増えます。家具はマイホームに置けます。</p><div class="shopgrid" id="shopGrid"></div></div><div id="tabOther" hidden></div></div></div></dialog>
-<dialog class="sheet" id="inv"><div class="scene" data-scene="home"></div><div class="sh"><span class="sh-ic" data-ic="gift"></span><h2 data-i="inv" tabindex="-1" autofocus>もちもの</h2><button type="button" class="close" aria-label="閉じる">✕</button></div><div class="items3" id="invGrid"></div></dialog>
+<dialog class="sheet shopd" id="shop"><div class="scene" data-scene="store"></div><div class="sh"><span class="sh-ic" data-ic="store"></span><h2 data-i="mnStore" tabindex="-1" autofocus>ストア</h2><span id="shopAk" class="wallets"></span><button type="button" class="close" aria-label="閉じる">✕</button></div>
+<div class="u-tabs" id="storeTabs" role="tablist" aria-label="ストア"></div>
+<div id="tabShop"><p class="note" id="coinNote" hidden></p><div class="u-chips shop-cats" id="shopCats" role="group" aria-label="家具の種類"></div><div class="wd-grid" id="shopGrid"></div></div>
+<div id="tabOther" hidden></div></dialog>
+<dialog class="sheet" id="inv"><div class="scene" data-scene="home"></div><div class="sh"><span class="sh-ic" data-ic="gift"></span><h2 data-i="inv" tabindex="-1" autofocus>もちもの</h2><button type="button" class="close" aria-label="閉じる">✕</button></div><div class="wd-grid" id="invGrid"></div></dialog>
 <dialog class="sheet inapp" id="inapp" aria-labelledby="inappT"><div class="sh"><h2 id="inappT" tabindex="-1"></h2></div><p id="inappP"></p><div class="awayActs"><button type="button" class="btn main" id="inappGo"></button><button type="button" class="btn" id="inappCopy" data-i="iaCopy">リンクをコピー</button><button type="button" class="link" id="inappStay" data-i="iaStay">このまま使う</button></div><p class="note" id="inappMsg" role="status"></p><input type="text" id="inappUrl" readonly aria-label="このページのリンク" hidden></dialog>
 <dialog class="sheet" id="planD" aria-labelledby="plT"><div class="scene" data-scene="plan"></div><div class="sh"><span class="sh-ic" data-ic="calendar"></span><h2 id="plT" data-i="wpT" tabindex="-1" autofocus>1週間の計画</h2><button type="button" class="close" aria-label="閉じる">✕</button></div>
  <form id="planF" novalidate>
@@ -11637,33 +11397,33 @@ input.u-sw:disabled{
  </form>
  <p class="note" data-i="scOnly">点数は、この端末の中だけに残ります。ほかの人には見えません。</p></dialog>
 <dialog class="sheet exday" id="exDay" aria-labelledby="exDayT"><div class="sh"><span class="sh-ic" data-ic="exam"></span><h2 id="exDayT" tabindex="-1" autofocus></h2><button type="button" class="close" aria-label="閉じる">✕</button></div><div id="exDayB"></div></dialog>
-<dialog class="sheet cc" id="cc" aria-labelledby="ccT"><div class="sh"><span class="sh-ic" data-ic="person"></span><h2 id="ccT" tabindex="-1" data-i="ccTitle">キャラクターをつくろう</h2></div>
+<dialog class="sheet cc" id="cc" aria-labelledby="ccT"><div class="sh"><span class="sh-ic" data-ic="face"></span><h2 id="ccT" tabindex="-1" data-i="ccTitle">キャラクターをつくろう</h2><button type="button" class="close" id="ccClose" aria-label="変えないで閉じる">✕</button></div>
  <div class="ccintro" id="ccIntro" hidden></div>
- <div class="ccw"><canvas id="ccPrev" width="400" height="480"></canvas><div>
-  <div class="qtabs cctabs" id="ccTabs" role="tablist" aria-label="キャラクターの設定"></div>
+ <div class="stg" id="ccStage"><div class="stg-t" id="ccTurn" tabindex="0" role="img" aria-label="あなたのキャラクター。左右のキーでまわせます"><canvas id="ccPrev" width="400" height="480"></canvas></div><button type="button" class="stg-b bl" id="ccUndo" disabled><span data-ic="undo"></span><span data-i="ccUndo">もどす</span></button><button type="button" class="stg-b br" id="ccLuck"><span data-ic="dice"></span><span data-i="ccLuck">おまかせ</span></button></div>
+ <div class="wd"><div class="wd-cats" id="ccTabs" role="tablist" aria-label="キャラクターの設定"></div><div class="wd-body">
   <div class="ccpane" data-pane="name">
-   <label class="f" for="ccName" data-i="ccName">名前（町で表示されます）</label><input type="text" id="ccName" maxlength="12" autocomplete="off" enterkeyhint="go" style="margin-bottom:10px">
-   <p class="f" data-i="ccGoal">いちばんの目標</p><div class="chips" id="ccGoal"></div></div>
+   <label class="f" for="ccName"><b data-i="ccName">名前</b></label><input type="text" id="ccName" maxlength="12" autocomplete="off" enterkeyhint="go">
+   <p class="f" id="ccGoalT"><b data-i="ccGoal">いちばんの目標</b></p><div class="wd-wrap" id="ccGoal" role="group" aria-labelledby="ccGoalT"></div></div>
   <div class="ccpane" data-pane="face" hidden>
-   <p class="f" data-i="ccEyes">目の形</p><div class="chips" id="ccEyes"></div>
-   <p class="f" data-i="ccEyeC">目の色</p><div class="colors" id="ccEyeC"></div>
-   <p class="f" data-i="ccBrow">まゆ</p><div class="chips" id="ccBrow"></div>
-   <p class="f" data-i="ccMouth">口</p><div class="chips" id="ccMouth"></div>
-   <p class="f" data-i="ccCheek">ほっぺ</p><div class="chips" id="ccCheek"></div></div>
+   <p class="f" id="ccEyesT"><b data-i="ccEyes">目の形</b><span></span></p><div class="wd-strip" id="ccEyes" role="group" aria-labelledby="ccEyesT"></div>
+   <p class="f" id="ccEyeCT"><b data-i="ccEyeC">目の色</b><span></span></p><div class="dots" id="ccEyeC" role="group" aria-labelledby="ccEyeCT"></div>
+   <p class="f" id="ccBrowT"><b data-i="ccBrow">まゆ</b><span></span></p><div class="wd-strip" id="ccBrow" role="group" aria-labelledby="ccBrowT"></div>
+   <p class="f" id="ccMouthT"><b data-i="ccMouth">口</b><span></span></p><div class="wd-strip" id="ccMouth" role="group" aria-labelledby="ccMouthT"></div>
+   <p class="f" id="ccCheekT"><b data-i="ccCheek">ほっぺ</b><span></span></p><div class="wd-strip" id="ccCheek" role="group" aria-labelledby="ccCheekT"></div></div>
   <div class="ccpane" data-pane="skin" hidden>
-   <p class="f" data-i="ccSkin">肌の色</p><div class="colors" id="ccSkin"></div></div>
+   <p class="f" id="ccSkinT"><b data-i="ccSkin">肌の色</b><span></span></p><div class="dots big" id="ccSkin" role="group" aria-labelledby="ccSkinT"></div></div>
   <div class="ccpane" data-pane="hair" hidden>
-   <p class="f" data-i="ccHair">髪型</p><div class="chips" id="ccHair"></div>
-   <p class="f" data-i="ccHc">髪の色</p><div class="colors" id="ccHc"></div></div>
+   <p class="f" id="ccHcT"><b data-i="ccHc">髪の色</b><span></span></p><div class="dots" id="ccHc" role="group" aria-labelledby="ccHcT"></div>
+   <p class="f" id="ccHairT"><b data-i="ccHair">髪型</b><span></span></p><div class="wd-grid" id="ccHair" role="group" aria-labelledby="ccHairT"></div></div>
   <div class="ccpane" data-pane="body" hidden>
-   <p class="f" data-i="ccHt">身長</p><div class="chips" id="ccHt"></div>
-   <p class="f" data-i="ccBd">体型</p><div class="chips" id="ccBd"></div></div>
+   <p class="f" id="ccHtT"><b data-i="ccHt">身長</b><span></span></p><div class="wd-strip" id="ccHt" role="group" aria-labelledby="ccHtT"></div>
+   <p class="f" id="ccBdT"><b data-i="ccBd">体型</b><span></span></p><div class="wd-strip" id="ccBd" role="group" aria-labelledby="ccBdT"></div></div>
   <div class="ccpane" data-pane="wear" hidden>
-   <p class="f" data-i="color">服の色</p><div class="colors" id="ccCloth"></div>
-   <p class="f" data-i="ccBottom">ボトムス</p><div class="chips" id="ccBottom"></div>
-   <p class="f" data-i="ccShoes">靴</p><div class="chips" id="ccShoes"></div></div>
+   <p class="f" id="ccClothT"><b data-i="color">服の色</b><span></span></p><div class="dots" id="ccCloth" role="group" aria-labelledby="ccClothT"></div>
+   <p class="f" id="ccBottomT"><b data-i="ccBottom">ボトムス</b><span></span></p><div class="wd-strip" id="ccBottom" role="group" aria-labelledby="ccBottomT"></div>
+   <p class="f" id="ccShoesT"><b data-i="ccShoes">靴</b><span></span></p><div class="wd-strip" id="ccShoes" role="group" aria-labelledby="ccShoesT"></div></div>
  </div></div>
- <div class="acts"><button type="button" class="btn main" id="ccOk" data-i="ccOk">この子ではじめる</button><button type="button" class="link" id="ccLater" data-i="ccLater" hidden>あとで決める</button></div>
+ <div class="acts"><button type="button" class="btn main" id="ccOk" data-i="ccOk">この子ではじめる</button><button type="button" class="btn quiet" id="ccLater" data-i="ccLater" hidden>あとで決める</button></div>
  <details class="ccdata" id="ccData" hidden><summary><span id="ccDataT"></span><u data-i="ccMore">詳しく</u></summary>
   <div class="row"><label for="ana1" data-i="anaL">使い方の数字を送る</label><input type="checkbox" class="sw" id="ana1"></div>
   <p class="note" data-i="anaHelp">開いた日、集中した分数、使った機能、画面の大きさなどです。ニックネームはつけません。アプリを良くするためだけに使います。</p>
@@ -12002,6 +11762,7 @@ import {sceneSVG} from "./js/scene.js";
 import * as UI from "./js/parts.js";
 import {studio, faceSVG, lookOf} from "./js/faces.js";
 import {GROUPS as STAMP_GROUPS, stampPic} from "./js/stamps.js";
+import {colourName, SKIN_NAMES} from "./js/colours.js";
 import * as LOG from "./js/log.js";
 import * as PLAN from "./js/plan.js";
 import * as QUEST from "./js/quests.js";
@@ -12383,9 +12144,6 @@ const I18N = {
 		mnMore: "その他",
 		coins: "コイン",
 		stshop: "家具",
-		qTodo: "まだ",
-		qBonusWhy: "あと{n}つで章のごほうび",
-		qBonusAll: "できた分を受け取ると、章のごほうび",
 		shopCat_all: "すべて",
 		shopCat_nature: "自然",
 		shopCat_furn: "家具",
@@ -12396,11 +12154,9 @@ const I18N = {
 		stcloset: "クローゼット",
 		stcoins: "コイン",
 		stpremium: "プレミアム",
-		clLocked: "クローゼットは、はじめての集中が終わると開きます。",
+		clLocked: "はじめての集中が終わると、クローゼットが開くよ！",
 		clHat: "帽子",
 		clGlasses: "めがね",
-		clOn: "着ている",
-		clWear: "着る",
 		wNone: "なし",
 		wBeret: "ベレー帽",
 		wKnit: "ニット帽",
@@ -12431,7 +12187,6 @@ const I18N = {
 		qTitle: "ともるのクエスト帳",
 		qChNo: "第{n}章",
 		qClaim: "受け取る",
-		qGot: "受け取りずみ",
 		qBonus: "章のごほうび",
 		qBonusOf: "クエスト第{n}章のごほうび",
 		qSayHi: "はじめまして、ともるだよ。ここに書いてあることを1つずつやってみよう！",
@@ -12555,7 +12310,6 @@ const I18N = {
 		cheekN: "ピンク|なし|オレンジ|そばかす",
 		htN: "小さめ|ふつう|大きめ",
 		bdN: "細め|ふつう|しっかり",
-		ccCol: "色 {n}",
 		ccPick: "じぶんで選ぶ",
 		ccEyes: "目の形",
 		coachSkip: "とばす",
@@ -12623,7 +12377,8 @@ const I18N = {
 		inv: "もちもの",
 		shopHelp:
 			"1分の勉強で1あかり。15分以上を最後まで集中すると、さらに増えます。家具はマイホームに置けます。",
-		invEmpty: "もちものは空です。ストアで家具を買えます",
+		invEmpty: "まだ何もないよ。ストアで家具をえらぼう！",
+		invShop: "ストアを見る",
 		rwTitle: "おつかれさま！",
 		rwMin: "分 集中しました",
 		rwGo: "マイホームで使う",
@@ -12698,18 +12453,19 @@ const I18N = {
 		dimL: "画面を暗くする（集中中に60秒触らないとき）",
 		darkL: "もっと暗く（電池を節約）",
 		darkN: "部屋の絵を消して、まっ黒な画面に時計だけを出します。",
-		clSkin: "コーデ（スキン）",
-		clSkinNote: "勉強するとスキンが手に入ります。まだのスキンも試着できます",
+		clSkin: "セット",
 		clSkinNone: "いつもの服",
-		clTry: "試着する",
-		clReset: "リセット",
-		clSave: "このコーデを保存",
+		clReset: "もとの服",
+		clSave: "保存",
 		clSaved: "コーデを保存しました",
 		clLooks: "マイコーデ",
-		clLooksNone: "気に入った組み合わせを保存できます（3つまで）",
 		clLookName: "マイコーデ{n}",
 		clColor: "色",
 		clFromSkin: "「{n}」でもらえます",
+		clFace: "顔・髪",
+		clKinds: "服の種類",
+		clLookA: "{n}に着がえる",
+		stgA: "あなたのキャラクター。左右のキーでまわせます",
 		rwAgain: "もう1回集中する",
 		rwRest: "休憩する",
 		rwLeftSess: "あと{n}回",
@@ -13018,8 +12774,6 @@ const I18N = {
 		mnMore: "More",
 		coins: "Coins",
 		stshop: "Furniture",
-		qTodo: "Not yet",
-		qBonusWhy: "Claim all 4 first",
 		shopCat_all: "All",
 		shopCat_nature: "Nature",
 		shopCat_furn: "Furniture",
@@ -13033,8 +12787,6 @@ const I18N = {
 		clLocked: "The closet opens as the reward for chapter 1 of Tomoru’s quests.",
 		clHat: "Hats",
 		clGlasses: "Glasses",
-		clOn: "Wearing",
-		clWear: "Wear",
 		wNone: "None",
 		wBeret: "Beret",
 		wKnit: "Knit cap",
@@ -13065,7 +12817,6 @@ const I18N = {
 		qTitle: "Tomoru’s quest book",
 		qChNo: "Ch. {n}",
 		qClaim: "Claim",
-		qGot: "Claimed",
 		qBonus: "Chapter reward",
 		qSayHi: "Hi, I’m Tomoru! Let’s try these one by one.",
 		qSayLeft: "{n} to go! Let’s do it together.",
@@ -13321,14 +13072,11 @@ const I18N = {
 		color: "Clothes colour",
 		dimL: "Darken the screen after 60s untouched while focusing (saves battery)",
 		clSkin: "Outfits (skins)",
-		clSkinNote: "Study to earn skins. You can try locked ones on",
 		clSkinNone: "Everyday clothes",
-		clTry: "Try on",
 		clReset: "Reset",
 		clSave: "Save this look",
 		clSaved: "Look saved",
 		clLooks: "My looks",
-		clLooksNone: "Save up to 3 favourite looks",
 		clLookName: "Look {n}",
 		clColor: "Colour",
 		clFromSkin: "Unlocked by “{n}”",
@@ -13592,11 +13340,12 @@ const esc = s =>
 const FILES = {
 	"js/avatar.js": "de9e09",
 	"js/chibi.js": "616652",
+	"js/colours.js": "e73ad9",
 	"js/day.js": "e5d63f",
 	"js/faces.js": "f364e7",
 	"js/folk.js": "255b28",
 	"js/fx.js": "416501",
-	"js/icons.js": "fc09fd",
+	"js/icons.js": "66b298",
 	"js/journey.js": "589615",
 	"js/log.js": "e3334a",
 	"js/parts.js": "edb545",
@@ -20005,7 +19754,8 @@ const SHOP_CAT = {
 const thumb = k => `<img class="thumb" src="${asset(`assets/items/${k}.png`)}" alt="" loading="lazy">`;
 const catOf = k => Object.keys(SHOP_CAT).find(c => SHOP_CAT[c].includes(k)) || "furn";
 let shopCat = "all";
-const SHOP_NEW = new Set(["gazebo", "treehouse", "beacon"]);
+const SHOP_NEW = new Set(["gazebo", "treehouse", "beacon"]),
+	SHOP_TONE = {nature: "mint", furn: "sun", light: "lilac", build: "sky"};
 function renderShopGrid() {
 	const ks = Object.keys(CATALOG).filter(
 		k => !SHOP_OUT.has(k) && (shopCat === "all" || catOf(k) === shopCat)
@@ -20015,19 +19765,15 @@ function renderShopGrid() {
 	$("shopCats").innerHTML = ["all", ...Object.keys(SHOP_CAT)]
 		.map(
 			c =>
-				`<button type="button" data-cat2="${c}" aria-pressed="${shopCat === c}">${esc(t("shopCat_" + c))}</button>`
+				`<button type="button" class="u-chip" data-cat2="${c}" aria-pressed="${shopCat === c}">${esc(t("shopCat_" + c))}</button>`
 		)
 		.join("");
 	$("shopGrid").innerHTML = ks
 		.map(k => {
-			const [pr, w, dd, em] = CATALOG[k],
+			const pr = CATALOG[k][0],
 				can = MC.akari >= pr,
-				c = catOf(k),
 				own = MC.inv[k] || 0;
-			return (
-				`<div class="sc${can ? "" : " poor"}"><div class="sc-art">${SHOP_NEW.has(k) ? `<i class="badge">${esc(t("shopNew"))}</i>` : ""}${own ? `<i class="own">${esc(t("shopOwn", {n: own}))}</i>` : ""}${thumb(k)}</div><b>${esc(itemName(k))}</b><small class="cells">${esc(t("shopCells", {w, d: dd}))}</small>` +
-				`<button type="button" class="buy" data-buy="${k}" ${can ? "" : "disabled"} aria-label="${esc(t("shopBuyA", {n: itemName(k), p: pr.toLocaleString()}))}">${ic("spark", "cur")}${pr.toLocaleString()}</button>${can ? "" : `<small class="short">${esc(t("shortBy", {n: (pr - MC.akari).toLocaleString()}))}</small>`}</div>`
-			);
+			return `<div class="sc${can ? "" : " poor"}"><div class="wd-p" data-tone="${SHOP_TONE[catOf(k)]}">${SHOP_NEW.has(k) ? `<i class="badge">${esc(t("shopNew"))}</i>` : ""}${own ? `<i class="own">${esc(t("shopOwn", {n: own}))}</i>` : ""}${thumb(k)}</div><b>${esc(itemName(k))}</b><button type="button" class="buy" data-buy="${k}" ${can ? "" : "disabled"} aria-label="${esc(t("shopBuyA", {n: itemName(k), p: pr.toLocaleString()}))}">${UI.price(pr)}</button>${can ? "" : `<small class="short">${esc(t("shortBy", {n: (pr - MC.akari).toLocaleString()}))}</small>`}</div>`;
 		})
 		.join("");
 }
@@ -20059,10 +19805,10 @@ function openInv() {
 		? list
 				.map(
 					([k, n]) =>
-						`<button type="button" class="it" data-put="${k}">${thumb(k)}<b>${esc(itemName(k))}</b><em>×${n}</em></button>`
+						`<button type="button" class="wd-i" data-put="${k}"><span class="wd-p" data-tone="${SHOP_TONE[catOf(k)]}">${n > 1 ? `<i class="own">${n}こ</i>` : ""}${thumb(k)}</span><b>${esc(itemName(k))}</b></button>`
 				)
 				.join("")
-		: `<p class="note">${esc(t("invEmpty"))}</p>`;
+		: UI.say(t("invEmpty"), {mood: "wave", btn: t("invShop"), at: "data-shop", main: true});
 	d.showModal();
 }
 Object.assign(I18N.ja, {
@@ -20163,6 +19909,11 @@ $("shop").addEventListener("keydown", e => {
 	if (e.repeat && e.target.closest("[data-buy],[data-item]")) e.preventDefault();
 });
 $("invGrid").addEventListener("click", e => {
+	if (e.target.closest("[data-shop]")) {
+		$("inv").close();
+		openStore("shop");
+		return;
+	}
 	const b = e.target.closest("[data-put]");
 	if (!b) return;
 	$("inv").close();
@@ -23700,6 +23451,66 @@ function itemState(it, stt) {
 	const skin = Object.keys(AVM.PRESETS).find(k => AVM.SLOTS.some(sl => AVM.PRESETS[k][sl]?.id === it.id));
 	return {own: !!skin && AVM.skinStatus(skin, stt).open, skin};
 }
+/* where each kind of clothes is best seen in a small picture (js/faces.js), and its icon */
+const WD = {
+	skin: ["full", "hanger"],
+	hair: ["head", "hair"],
+	top: ["body", "shirt"],
+	bottom: ["legs", "pants"],
+	fullBody: ["full", "dress"],
+	shoes: ["feet", "shoe"],
+	headwear: ["head", "hat"],
+	eyewear: ["face", "glasses"],
+	neck: ["bust", "scarf"],
+	back: ["back", "bag"],
+	faceAccessory: ["face", "patch"],
+	handheld: ["hand", "balloon"]
+};
+/* one thing in a grid of pictures: the picture, its name, below it a price or how far it is */
+const wdItem = (pic, name, on, at, foot = "", cls = "") =>
+	`<button type="button" class="wd-i${cls}" aria-pressed="${on}" ${at}><span class="wd-p">${pic}</span><b>${esc(name)}</b>${foot}</button>`;
+/* round dots of colour with their Japanese names; list: [key, colour, name?]. The name of the chosen one stands beside the heading */
+const wdDots = (list, cur, at) => {
+	const seen = {},
+		all = list.map(([k, c, n]) => {
+			n ||= colourName(c);
+			seen[n] = (seen[n] || 0) + 1;
+			return [k, c, seen[n] > 1 ? n + seen[n] : n];
+		});
+	return {
+		name: all.find(([k]) => String(k) === String(cur))?.[2] || "",
+		html: all
+			.map(
+				([k, c, n]) =>
+					`<button type="button" ${at(k)} style="background:${c}" title="${esc(n)}" aria-label="${esc(n)}" aria-pressed="${String(k) === String(cur)}"></button>`
+			)
+			.join("")
+	};
+};
+/* a look as a small picture; until it is ready the picture that stood there, or the icon */
+const wdPic = (a, view, icon, old) =>
+	Faces.pic(...lookJob(a, view === "full" ? Map3D.wear : {}, view).slice(0, 2), old || ic(icon));
+/* the figure on a stage is turned by the finger, or with ← and → */
+const turnable = (el, get) => {
+	let x0 = null,
+		y0 = 0;
+	el.addEventListener("pointerdown", e => {
+		if (!get()?.a) return;
+		x0 = e.clientX;
+		y0 = get().a.root.rotation.y;
+		el.setPointerCapture(e.pointerId);
+	});
+	el.addEventListener("pointermove", e => {
+		if (x0 != null && get()) get().yaw = y0 + (e.clientX - x0) / 70;
+	});
+	for (const k of ["pointerup", "pointercancel"]) el.addEventListener(k, () => (x0 = null));
+	el.addEventListener("keydown", e => {
+		const by = {ArrowLeft: -0.4, ArrowRight: 0.4}[e.key];
+		if (!by || !get()?.a) return;
+		e.preventDefault();
+		get().yaw = get().a.root.rotation.y + by;
+	});
+};
 let clP3 = null;
 async function clPreview() {
 	const host = $("clPrevHost");
@@ -23728,7 +23539,7 @@ async function clPreview() {
 			cam.lookAt(0, 0.8, 0);
 			clP3 = {r, sc, cam, cv, a: null, old: null, raf: 0, at: 0, skipped: 0};
 		}
-		host.append(clP3.cv);
+		host.replaceChildren(clP3.cv);
 		const av = AV();
 		freeAvatar(clP3.old);
 		clP3.old = clP3.a;
@@ -23755,7 +23566,7 @@ async function clPreview() {
 				}
 				const dt = Math.min(0.1, (n - lt) / 1000);
 				lt = n;
-				clP3.a.root.rotation.y = REDUCED ? 0 : Math.sin(n / 2600) * 0.6;
+				clP3.a.root.rotation.y = clP3.yaw ?? (REDUCED ? 0 : Math.sin(n / 2600) * 0.6);
 				clP3.a.tick(dt, {reduced: REDUCED});
 				drawPreview(clP3);
 				clP3.raf = requestAnimationFrame(loop);
@@ -23766,8 +23577,7 @@ async function clPreview() {
 		const cv = document.createElement("canvas");
 		cv.width = 240;
 		cv.height = 288;
-		cv.style.cssText = "width:160px;display:block;margin:0 auto";
-		host.append(cv);
+		host.replaceChildren(cv);
 		drawChibi(cv, AV(), P.color);
 	}
 }
@@ -23828,6 +23638,17 @@ const wearAx = a => {
 	renderStore();
 	rebuildSoon();
 };
+/* the character in one of the sets of clothes ("" = everyday clothes): face, hair and colours stay the own */
+const wearSet = k => {
+	const keep = AVX(),
+		a = k ? AVM.applyPreset(keep, k) : {...AVM.normalize(null, P.color), hair: keep.hair};
+	a.skin = keep.skin;
+	a.eyes = keep.eyes;
+	for (const f of AVM.FACE_BODY) if (keep[f] != null) a[f] = keep[f];
+	if (a.hair && keep.hair) a.hair = {...a.hair, color: keep.hair.color};
+	a.preset = k;
+	return a;
+};
 let tryBack = null; /* try-on: the outfit to return to when the store closes */
 $("shop").addEventListener("close", () => {
 	if (!tryBack) return;
@@ -23838,12 +23659,12 @@ $("shop").addEventListener("close", () => {
 	rebuildSoon();
 });
 function renderStore() {
-	const RIC = {shop: "store", closet: "person", coins: "coin", premium: "spark"};
-	$("shop").querySelector(".shop-ribbon").textContent = t("st" + storeTab);
+	const RIC = {shop: "home", closet: "hanger", coins: "coin", premium: "spark"};
+	$("shop").dataset.tab = storeTab;
 	$("storeTabs").innerHTML = ["shop", "closet", ...(PAY ? ["coins", "premium"] : [])]
 		.map(
 			k =>
-				`<button type="button" role="tab" data-st="${k}" aria-pressed="${storeTab === k}" aria-selected="${storeTab === k}"><span>${ic(RIC[k])}</span><b>${esc(t("st" + k))}</b></button>`
+				`<button type="button" role="tab" data-st="${k}" aria-selected="${storeTab === k}">${ic(RIC[k])}${esc(t("st" + k))}</button>`
 		)
 		.join("");
 	$("tabShop").hidden = storeTab !== "shop";
@@ -23856,85 +23677,117 @@ function renderStore() {
 			: "");
 	if (storeTab === "closet") {
 		if (!P.closetOpen) {
-			o.innerHTML = `<p class="note">${esc(t("clLocked"))}</p><button type="button" class="btn main" data-go="timer">${esc(t("clStart"))}</button>`;
+			o.innerHTML = UI.say(t("clLocked"), {
+				mood: "wave",
+				btn: t("clStart"),
+				at: 'data-go="timer"',
+				main: true
+			});
 			return;
 		}
-		/* Notion §6 closet: 3D preview, categories, owned / not yet, try-on, colours, reset, save my looks */
+		/* the character stands on a small stage with what changes all of it at once; below it the kinds of clothes, then the things of that kind as pictures of the own character */
 		const ax = AVX(),
 			stt = Day.looks(),
-			looks = P.looks || [];
+			looks = P.looks || [],
+			[view, icon] = WD[clCat],
+			strip = o.querySelector(".wd-cats")?.scrollLeft || 0,
+			grid = o.querySelector(".wd-body")?.dataset.cat === clCat ? o.querySelector(".wd-body").scrollTop : 0,
+			cell = k => o.querySelector(`[${k}] img.fp`)?.outerHTML,
+			small = (i, x, k, cls = "") =>
+				`<button type="button" class="stg-b ${cls}" ${k}>${ic(i)}<span>${esc(t(x))}</span></button>`;
 		const cats = [
 			["skin", t("clSkin")],
-			...[
-				"hair",
-				"top",
-				"bottom",
-				"fullBody",
-				"shoes",
-				"headwear",
-				"eyewear",
-				"neck",
-				"back",
-				"faceAccessory",
-				"handheld"
-			].map(k => [k, AVM.SLOT_NAMES[k]])
+			...Object.keys(WD)
+				.slice(1)
+				.map(k => [k, AVM.SLOT_NAMES[k]])
 		];
-		let h =
-			`<div class="clwrap"><div class="clprev" id="clPrevHost"></div><div class="clside"><h4 class="clh">${esc(t("clLooks"))}</h4>` +
-			(looks.length
-				? `<div class="chips">${looks.map((l, i) => `<button type="button" data-look="${i}">${esc(l.name)}</button>`).join("")}</div>`
-				: `<p class="note">${esc(t("clLooksNone"))}</p>`) +
-			`<div class="acts"><button type="button" class="btn" data-save="1">${esc(t("clSave"))}</button><button type="button" class="btn" data-reset="1">${esc(t("clReset"))}</button><button type="button" class="btn" data-cc="1">${esc(t("ccOpen"))}</button></div></div></div>`;
-		h += `<div class="chips clcats" role="tablist">${cats.map(([k, n]) => `<button type="button" role="tab" data-cat="${k}" aria-pressed="${clCat === k}" aria-selected="${clCat === k}">${esc(n)}</button>`).join("")}</div>`;
+		let h = "",
+			dots = "";
 		if (clCat === "skin") {
-			const cur = P.avatar?.preset || "";
-			const cond = x =>
-				(x.kind === "min"
-					? t("clNeedMin", {n: Math.round((x.need / 60) * 10) / 10, h: Math.round((x.have / 60) * 10) / 10})
-					: x.kind === "sess"
-						? t("clNeedSess", {n: x.need, h: x.have})
-						: t("clNeedDays", {n: x.need, h: x.have})
-				).replace(/（/, "\n（");
-			h +=
-				`<p class="note">${esc(t("clSkinNote"))}</p><div class="skins"><button type="button" class="sk${cur === "" ? " on" : ""}" data-skin=""><img class="skp" src="${asset("assets/skins/none.png")}" alt=""><b>${esc(t("clSkinNone"))}</b><em>${esc(cur === "" ? t("clOn") : t("clWear"))}</em></button>` +
+			const cur = P.avatar?.preset || "",
+				part = x =>
+					({
+						min:
+							Math.round((x.have / 60) * 10) / 10 + " / " + Math.round((x.need / 60) * 10) / 10 + t("unitH")
+					})[x.kind] || x.have + " / " + x.need + t(x.kind === "sess" ? "unitN" : "unitDay"),
+				cond = x =>
+					x.kind === "min"
+						? t("clNeedMin", {n: Math.round((x.need / 60) * 10) / 10, h: Math.round((x.have / 60) * 10) / 10})
+						: t(x.kind === "sess" ? "clNeedSess" : "clNeedDays", {n: x.need, h: x.have});
+			h =
+				wdItem(
+					wdPic(wearSet(""), view, icon, cell('data-skin=""')),
+					t("clSkinNone"),
+					cur === "",
+					'data-skin=""'
+				) +
 				Object.keys(AVM.PRESETS)
 					.map(k => {
 						const x = AVM.skinStatus(k, stt),
-							on = cur === k;
-						return (
-							`<button type="button" class="sk${on ? " on" : ""}${x.open ? "" : " locked"}" data-skin="${k}"${x.open ? "" : ` data-try="1"`}><img class="skp" src="${asset(`assets/skins/${k}.png`)}" alt="" loading="lazy"><b>${esc(AVM.PRESETS[k].name)}</b>` +
-							(x.open
-								? `<em>${esc(on ? t("clOn") : t("clWear"))}</em>`
-								: `<span class="bar"><i style="width:${Math.round(x.ratio * 100)}%"></i></span><small class="cond">${esc(cond(x))}</small><em>${esc(t("clTry"))}</em>`) +
-							`</button>`
+							n = AVM.PRESETS[k].name;
+						return wdItem(
+							wdPic(wearSet(k), view, icon, cell(`data-skin="${k}"`)),
+							n,
+							cur === k,
+							`data-skin="${k}"${x.open ? "" : ` data-try="1" aria-label="${esc(n + "。" + cond(x))}"`}`,
+							x.open
+								? ""
+								: UI.bar(x.ratio, cond(x), {tone: "sun"}) + `<small>${ic("lock")}${esc(part(x))}</small>`,
+							x.open ? "" : " locked"
 						);
 					})
-					.join("") +
-				`</div>`;
+					.join("");
 		} else {
-			const slot = clCat,
-				items = AVM.CATALOG.filter(x => x.slot === slot),
-				curId = ax[slot]?.id || "",
-				optional = !["hair", "top", "bottom", "shoes"].includes(slot);
-			h +=
-				`<div class="skins">` +
-				(optional
-					? `<button type="button" class="sk${curId ? "" : " on"}" data-item="${slot}:"><b>${esc(t("wNone"))}</b><em>${esc(curId ? t("clWear") : t("clOn"))}</em></button>`
-					: "") +
+			const items = AVM.CATALOG.filter(x => x.slot === clCat),
+				curId = ax[clCat]?.id || "",
+				optional = !["hair", "top", "bottom", "shoes"].includes(clCat);
+			h =
+				(optional ? wdItem('<span class="wd-no"></span>', t("wNone"), !curId, `data-item="${clCat}:"`) : "") +
 				items
 					.map(it => {
 						const s2 = itemState(it, stt),
 							on = curId === it.id;
-						return `<button type="button" class="sk${on ? " on" : ""}${s2.own ? "" : " locked"}" data-item="${slot}:${it.id}"><b>${esc(it.name)}</b><em>${on ? esc(t("clOn")) : s2.own ? esc(t("clWear")) : s2.price ? (s2.cur === "coins" ? ic("coin", "cur") + s2.price + `<small class="yen">（${s2.price}円）</small>` : ic("spark", "cur") + s2.price) : esc(t("clTry"))}</em>${!s2.own && s2.skin ? `<small>${esc(t("clFromSkin", {n: AVM.PRESETS[s2.skin].name}))}</small>` : ""}</button>`;
+						return wdItem(
+							wdPic(on ? ax : AVM.equip(ax, clCat, it.id), view, icon, cell(`data-item="${clCat}:${it.id}"`)),
+							it.name,
+							on,
+							`data-item="${clCat}:${it.id}"`,
+							s2.own
+								? ""
+								: s2.price
+									? s2.cur === "coins"
+										? `<span class="u-price">${ic("coin")}${s2.price}</span>`
+										: UI.price(s2.price)
+									: s2.skin
+										? `<small title="${esc(t("clFromSkin", {n: AVM.PRESETS[s2.skin].name}))}">${ic("lock")}${esc(AVM.PRESETS[s2.skin].name)}</small>`
+										: `<small>${ic("lock")}</small>`,
+							s2.own ? "" : " locked"
+						);
 					})
-					.join("") +
-				`</div>`;
-			const curIt = AVM.byId(curId),
-				pal = slot === "hair" ? AV_HC.map((c, i) => [i, c]) : (curIt?.palette || []).map(c => [c, c]);
-			if (curIt && pal.length > 1)
-				h += `<h4 class="clh">${esc(t("clColor"))}</h4><div class="colors">${pal.map(([v, c]) => `<button type="button" class="sw2${String(ax[slot]?.color) === String(v) ? " on" : ""}" data-color="${slot}:${v}" style="background:${c}" aria-label="${esc(t("clColor"))}"></button>`).join("")}</div>`;
+					.join("");
+			const pal =
+				clCat === "hair" ? AV_HC.map((c, i) => [i, c]) : (AVM.byId(curId)?.palette || []).map(c => [c, c]);
+			if (curId && pal.length > 1) {
+				const x = wdDots(pal, ax[clCat].color, k => `data-color="${clCat}:${k}"`);
+				dots = `<p class="f">${esc(t("clColor"))}<span>${esc(x.name)}</span></p><div class="dots">${x.html}</div>`;
+			}
 		}
-		o.innerHTML = h;
+		o.innerHTML = `<div class="stg"><div class="stg-t" id="clPrevHost" tabindex="0" role="img" aria-label="${esc(t("stgA"))}"></div>${small("face", "clFace", 'data-cc="1"', "bl")}${small("undo", "clReset", 'data-reset="1"', "tl")}<div class="stg-r">${looks
+			.map(
+				(l, i) =>
+					`<button type="button" class="u-face" data-look="${i}" title="${esc(l.name)}" aria-label="${esc(t("clLookA", {n: l.name}))}">${Faces.pic(...lookJob(AVM.normalize(l.a), Map3D.wear))}</button>`
+			)
+			.join("")}${small("heart", "clSave", 'data-save="1"')}</div></div>
+			<div class="wd"><div class="wd-cats" role="tablist" aria-label="${esc(t("clKinds"))}">${cats.map(([k, n]) => `<button type="button" role="tab" data-cat="${k}" aria-selected="${clCat === k}">${ic(WD[k][1])}<span>${esc(n)}</span></button>`).join("")}</div><div class="wd-body" data-cat="${clCat}">${dots}<div class="wd-grid">${h}</div></div></div>`;
+		o.querySelector(".wd-cats").scrollLeft = strip;
+		o.querySelector(".wd-body").scrollTop = grid;
+		{
+			const b = o.querySelector(".wd-cats [aria-selected=true]"),
+				s = b.parentElement;
+			if (b.offsetLeft < s.scrollLeft || b.offsetLeft + b.offsetWidth > s.scrollLeft + s.clientWidth)
+				s.scrollLeft = b.offsetLeft - s.clientWidth / 2;
+		}
+		turnable($("clPrevHost"), () => clP3);
 		clPreview();
 		return;
 	}
@@ -24221,17 +24074,11 @@ $("tabOther").addEventListener("click", e => {
 	}
 	const sk = e.target.closest("[data-skin]");
 	if (sk) {
-		const k = sk.dataset.skin,
-			keep = AVX();
 		if (sk.dataset.try) {
 			if (!tryBack) tryBack = {a: P.avatar, c: P.color};
 			msg("clTryMsg");
 		} else tryBack = null;
-		let a = k ? AVM.applyPreset(keep, k) : {...AVM.normalize(null, P.color), hair: keep.hair};
-		a.skin = keep.skin;
-		a.eyes = keep.eyes;
-		if (a.hair && keep.hair) a.hair = {...a.hair, color: keep.hair.color};
-		a.preset = k;
+		const a = wearSet(sk.dataset.skin);
 		P.avatar = a;
 		if (a.top?.color) P.color = a.top.color;
 		saveP();
@@ -24249,6 +24096,7 @@ $("tabOther").addEventListener("click", e => {
 	if (e.target.closest("[data-reset]")) {
 		const keep = AVX(),
 			a = {...AVM.normalize(null), skin: keep.skin, eyes: keep.eyes, hair: keep.hair};
+		for (const f of AVM.FACE_BODY) if (keep[f] != null) a[f] = keep[f];
 		a.preset = "";
 		tryBack = null;
 		wearAx(a);
@@ -24356,6 +24204,9 @@ Object.assign(I18N.ja, {
 	qk_read: "物語の「{c}」を読む",
 	qn_side: "見本の人のとなりでも大丈夫です",
 	qn_friend: "見本の人のとなりでも、友だちを1人作っても大丈夫です",
+	qDone: "できた",
+	qCount: "はんこ {n} / {a}",
+	qClaimA: "「{x}」のごほうび {n}あかりを受け取る",
 	qPrev: "前の章へ",
 	qNext: "次の章へ",
 	qHow: "{a}つのうち{n}つできたら、章のごほうび。この章が開いたあとに、したことを数えます。",
@@ -24363,6 +24214,25 @@ Object.assign(I18N.ja, {
 	qLockPrev: "第{n}章は、第{p}章のごほうびを受け取ると開きます。",
 	qLockHour: "第{n}章は、あと{x}勉強すると、物語の第{n}章といっしょに開きます。"
 });
+/* the picture of each kind of task */
+const Q_LOOK = {
+	first: ["timer", "coral"],
+	home: ["home", "coral"],
+	aim: ["exam", "sky"],
+	min: ["timer", "coral"],
+	long: ["flame", "coral"],
+	days: ["calendar", "sky"],
+	week: ["calendar", "sky"],
+	rooms: ["door", "sun"],
+	subj: ["book", "mint"],
+	goal: ["medal", "sun"],
+	side: ["friends", "rose"],
+	friend: ["friends", "rose"],
+	put: ["gift", "rose"],
+	wear: ["shirt", "lilac"],
+	todo: ["pencil", "sun"],
+	read: ["quest", "lilac"]
+};
 const Quests = {
 	CH: QUEST.CH,
 	view: null,
@@ -24476,36 +24346,49 @@ const Quests = {
 		const c = this.CH.find(x => x.id === this.view),
 			got = !!P.qb[c.id],
 			full = this.full(c),
-			d = this.count(c),
-			left = Math.max(0, QUEST.NEED - d),
+			d = Math.min(QUEST.NEED, this.count(c)),
+			left = QUEST.NEED - d,
 			next = this.CH.find(x => x.id === c.id + 1),
-			step = (to, k, x) =>
-				`<button type="button" class="btn" data-ch="${to}" aria-label="${esc(t(k))}"${this.CH.some(x => x.id === to && this.chOpen(x)) ? "" : " disabled"}>${x}</button>`;
-		const say = got
-			? t(!next ? "qSayEnd" : this.chOpen(next) ? "qSayDone" : "qSayWait")
-			: full || !left
-				? t("qSayBonus")
-				: d === 0 && c.id === 1
-					? t("qSayHi")
-					: t("qSayLeft", {n: left});
+			step = (to, k, cls) =>
+				`<button type="button" class="u-round ${cls}" data-ch="${to}" aria-label="${esc(t(k))}"${this.CH.some(x => x.id === to && this.chOpen(x)) ? "" : " disabled"}><i class="u-go"></i></button>`,
+			say = got
+				? t(!next ? "qSayEnd" : this.chOpen(next) ? "qSayDone" : "qSayWait")
+				: full || !left
+					? t("qSayBonus")
+					: d === 0 && c.id === 1
+						? t("qSayHi")
+						: t("qSayLeft", {n: left}),
+			slot = i => (i < d ? UI.stamp(t("qDone")) : `<span class="q-hole"></span>`);
 		$("qBody").innerHTML =
-			`<div class="qtop"><div class="tf">${tomoruSVG("happy")}</div><p>${esc(say)}</p></div>
-      <div class="qnav">${step(c.id - 1, "qPrev", "‹")}<h3><small>${esc(t("qChNo", {n: c.id}))}</small>${esc(WAY.TITLE[c.id])}</h3>${step(c.id + 1, "qNext", "›")}</div>
-      <div class="qch"><p>${esc(t(P.qAt[c.id] ? "qHow" : "qHow1", {a: c.qs.length, n: QUEST.NEED}))}</p><b>${Math.min(QUEST.NEED, d)} / ${QUEST.NEED}</b></div>` +
-			c.qs
+			UI.say(say, {mood: got || full || !left ? "wow" : "happy"}) +
+			`<section class="q-card"><div class="q-nav">${step(c.id - 1, "qPrev", "back")}<h3><small>${esc(t("qChNo", {n: c.id}))}</small><span data-voice="note">${esc(WAY.TITLE[c.id])}</span></h3>${step(c.id + 1, "qNext", "")}</div>
+			<div class="q-line"><span class="vh">${esc(t("qCount", {n: d, a: QUEST.NEED}))}</span><div aria-hidden="true">${[0, 1, 2, 3].map(slot).join("")}</div>${
+				got
+					? UI.stamp(t("qDone"))
+					: full
+						? `<button type="button" class="btn main" data-bonus="1">${ic("gift")}${esc(t("qClaim"))}</button>`
+						: `<span class="q-gift" title="${esc(t("qBonus"))}">${ic("gift")}${UI.price(c.bonus)}</span>`
+			}</div></section>
+			<div class="u-rows">${c.qs
 				.map(q => {
 					const v = this.val(c, q),
 						ok = v >= q.goal,
 						has = this.got(c, q),
 						far = has ? "" : this.far(q, v),
-						note = [far, !ok && !has && q.note ? t(q.note) : ""].filter(Boolean);
-					return `<div class="q"><span><b>${esc(this.text(c, q))}</b>${note.map(x => `<br><small>${esc(x)}</small>`).join("")}</span>
-          <span class="rw"><em>${ic("spark", "cur")}${q.pay}</em>${has ? `<span class="done">✓ ${esc(t("qGot"))}</span>` : ok ? `<button type="button" data-claim="${q.id}">${esc(t("qClaim"))}</button>` : `<span class="todo">${esc(t("qTodo"))}</span>`}</span>
-          <span class="qbar"><span class="fill" style="width:${has ? 100 : ((v / q.goal) * 100).toFixed(0)}%"></span></span></div>`;
+						note = [far, !ok && !has && q.note ? t(q.note) : ""].filter(Boolean),
+						name = this.text(c, q),
+						[i, tone] = q.map ? ["places", "mint"] : Q_LOOK[q.k];
+					return `<div class="q u-row${has ? " has" : ok ? " ok" : ""}">${UI.tile(i, tone)}<span class="u-txt"><b data-voice="note">${esc(name)}</b>${far ? UI.bar(v / q.goal, name, {tone: ok ? "mint" : ""}) : ""}${note.map(x => `<small>${esc(x)}</small>`).join("")}</span>${
+						has
+							? UI.stamp(t("qDone"))
+							: ok
+								? `<button type="button" class="btn q-get" data-claim="${q.id}" aria-label="${esc(t("qClaimA", {x: name, n: q.pay}))}">${ic("spark")}${esc(t("qClaim"))}</button>`
+								: UI.price(q.pay)
+					}</div>`;
 				})
-				.join("") +
-			`<div class="qbonus"><span>${esc(t(full || got ? "qBonus" : left ? "qBonusWhy" : "qBonusAll", {n: left}))} ${ic("spark", "cur")}${c.bonus}</span>${got ? `<span class="done">✓ ${esc(t("qGot"))}</span>` : full ? `<button type="button" data-bonus="1">${esc(t("qClaim"))}</button>` : ""}</div>` +
-			(this.lock() ? `<p class="qlock">${esc(this.lock())}</p>` : "");
+				.join(
+					""
+				)}</div><p class="note">${esc(t(P.qAt[c.id] ? "qHow" : "qHow1", {a: c.qs.length, n: QUEST.NEED}))}${this.lock() ? "<br>" + esc(this.lock()) : ""}</p>`;
 	},
 	/* pays every finished quest and chapter at once, for the reward card. What was finished elsewhere can still be taken in the book */
 	settle() {
@@ -41649,7 +41532,13 @@ function renderAsk() {
 }
 
 /* ---------- character creator: shown once before you first walk into town, later opened from the closet and the settings ---------- */
-Object.assign(I18N.ja, {ccEdit: "キャラクターを変える", ccDone: "これにする", ccOpen: "顔や髪型を変える"});
+Object.assign(I18N.ja, {
+	ccUndo: "もどす",
+	ccLuck: "おまかせ",
+	ccEdit: "キャラクターを変える",
+	ccDone: "これにする",
+	ccOpen: "顔や髪型を変える"
+});
 function drawChibi(cv, av, cloth) {
 	av = {...av, hair: [0, 1, 2, 3, 0, 1, 2, 2, 0, 0, 1, 2, 0][av.hair | 0] ?? 0};
 	const g = cv.getContext("2d"),
@@ -41777,70 +41666,111 @@ function drawChibi(cv, av, cloth) {
 let ccAv = null,
 	ccCol = null,
 	ccAfter = null;
-const ccV2 = () => {
-	let a = AVM.fromLegacy(ccAv, ccCol, P.avatar);
-	for (const sl of ["bottom", "shoes"]) if (ccAv[sl]) a = AVM.equip(a, sl, ccAv[sl]);
+const ccV2 = (av = ccAv, col = ccCol) => {
+	let a = AVM.fromLegacy(av, col, P.avatar);
+	for (const sl of ["bottom", "shoes"]) if (av[sl]) a = AVM.equip(a, sl, av[sl]);
 	return a;
 };
 const CC_FREE = sl => AVM.CATALOG.filter(x => x.slot === sl && (x.unlock?.type || "free") === "free");
 const CC_TABS = ["name", "face", "skin", "hair", "body", "wear"],
 	EYE_COLS = ["#503628", "#2a2a33", "#7a5230", "#3f6fb0", "#4f8a5a", "#7a5aa8", "#8a8f99", "#b0602e"];
 let ccTab = "name";
-/* a row of colour swatches plus a free colour picker; aria-labels are Japanese ("色 3", "じぶんで選ぶ") */
-const ccSw = (id, arr, cur, order) => {
-	const ks = order || arr.map((_, k) => k),
-		free = typeof cur === "string" && !arr.includes(cur);
-	$(id).innerHTML =
-		ks
-			.map(
-				(k, i) =>
-					`<button type="button" data-k="${k}" style="background:${arr[k]}" aria-label="${esc(t("ccCol", {n: i + 1}))}" aria-pressed="${cur === k || cur === arr[k]}"></button>`
-			)
-			.join("") +
-		`<label class="ccpick" data-on="${free}" title="${esc(t("ccPick"))}"><input type="color" data-pick="1" value="${free ? cur : "#c08060"}" aria-label="${esc(t("ccPick"))}"></label>`;
+const CC_IC = {name: "pencil", face: "face", skin: "palette", hair: "hair", body: "height", wear: "shirt"},
+	/* id of the list: [name in ccAv, words, picture, icon] */
+	CC_PICS = {
+		ccEyes: ["eyes", "eyesN", "face", "face"],
+		ccBrow: ["brow", "browN", "face", "face"],
+		ccMouth: ["mouth", "mouthN", "face", "face"],
+		ccCheek: ["cheek", "cheekN", "face", "face"],
+		ccHair: ["hair", "", "head", "hair"],
+		ccHt: ["ht", "htN", "full", "height"],
+		ccBd: ["bd", "bdN", "full", "height"],
+		ccBottom: ["bottom", "", "legs", "pants"],
+		ccShoes: ["shoes", "", "feet", "shoe"]
+	};
+/* what was chosen before, for もどす: as text, newest last */
+let ccPast = [];
+const ccDo = f => {
+	ccPast.push(JSON.stringify([ccAv, ccCol]));
+	if (ccPast.length > 60) ccPast.shift();
+	f();
+	renderCC();
 };
-const ccChips = (id, names, cur, keyOf = k => k) =>
-	($(id).innerHTML = names
-		.map(
-			(n, k) =>
-				`<button type="button" data-k="${keyOf(k)}" aria-pressed="${cur === keyOf(k)}">${esc(n)}</button>`
+/* dots of colour plus a free colour; the name of the chosen one stands beside the heading */
+const ccSw = (id, arr, cur, order, names) => {
+	const free = typeof cur === "string" && !arr.includes(cur),
+		on = typeof cur === "string" ? arr.indexOf(cur) : cur,
+		x = wdDots(
+			(order || arr.map((_, k) => k)).map(k => [k, arr[k], names?.[k]]),
+			on,
+			k => `data-k="${k}"`
+		);
+	$(id).innerHTML =
+		x.html +
+		(id === "ccCloth"
+			? ""
+			: `<label class="ccpick" data-on="${free}" title="${esc(t("ccPick"))}"><input type="color" data-pick="1" value="${free ? cur : "#c08060"}" aria-label="${esc(t("ccPick"))}"></label>`);
+	$(id + "T").lastElementChild.textContent = free ? t("ccPick") : x.name;
+};
+/* only what a picture shows belongs to its look: new trousers do not draw the hair again */
+const ccLook = (id, k) => {
+	const [key, , view] = CC_PICS[id],
+		a = ccV2({...ccAv, [key]: k});
+	if (view === "full") return a;
+	const b = AVM.normalize(null);
+	b.skin = a.skin;
+	if (view === "legs" || view === "feet") b[key] = a[key];
+	else {
+		b.hair = a.hair;
+		b.eyes = a.eyes;
+		for (const f of AVM.FACE_BODY) if (a[f] != null && f !== "ht" && f !== "bd") b[f] = a[f];
+	}
+	return b;
+};
+/* a strip or a grid of pictures of the own character, one for each choice */
+const ccPics = id => {
+	const [key, words, view, icon] = CC_PICS[id],
+		old = {},
+		cur = key in ccAv && ccAv[key] != null ? ccAv[key] : {ht: 1, bd: 1}[key] || 0,
+		list =
+			key === "hair"
+				? AVM.HAIRS.map((x, k) => [k, AVM.byId(x).name])
+				: words
+					? t(words)
+							.split("|")
+							.map((n, k) => [k, n])
+					: CC_FREE(key).map(x => [x.id, x.name]);
+	for (const b of $(id).children) old[b.dataset.k] = b.querySelector("img.fp")?.outerHTML;
+	$(id).innerHTML = list
+		.map(([k, n], i) =>
+			wdItem(
+				wdPic(ccLook(id, k), view, icon, old[k]),
+				n,
+				cur === k || (!words && key !== "hair" && !cur && !i),
+				`data-k="${k}"`
+			)
 		)
-		.join(""));
+		.join("");
+};
 function renderCC() {
-	const av = ccAv;
+	const av = ccAv,
+		had = $("cc").contains(document.activeElement) && document.activeElement.closest("[data-k]"),
+		back = had && [had.parentElement.id, had.dataset.k];
 	$("ccTabs").innerHTML = CC_TABS.map(
 		k =>
-			`<button type="button" role="tab" data-tab="${k}" aria-selected="${ccTab === k}" aria-pressed="${ccTab === k}">${esc(t("ccTab_" + k))}</button>`
+			`<button type="button" role="tab" data-tab="${k}" aria-selected="${ccTab === k}">${ic(CC_IC[k])}<span>${esc(t("ccTab_" + k))}</span></button>`
 	).join("");
-	for (const p of $("cc").querySelectorAll(".ccpane")) p.hidden = p.dataset.pane !== ccTab;
-	for (const [id, sl] of [
-		["ccBottom", "bottom"],
-		["ccShoes", "shoes"]
-	])
-		$(id).innerHTML = CC_FREE(sl)
-			.map(
-				x =>
-					`<button type="button" data-k="${x.id}" aria-pressed="${(av[sl] || CC_FREE(sl)[0].id) === x.id}">${esc(x.name)}</button>`
-			)
-			.join("");
-	ccChips("ccEyes", t("eyesN").split("|"), av.eyes || 0);
-	ccChips(
-		"ccHair",
-		AVM.HAIRS.map(id => AVM.byId(id).name),
-		av.hair | 0
-	);
-	ccChips("ccBrow", t("browN").split("|"), av.brow | 0);
-	ccChips("ccMouth", t("mouthN").split("|"), av.mouth | 0);
-	ccChips("ccCheek", t("cheekN").split("|"), av.cheek | 0);
-	ccChips("ccHt", t("htN").split("|"), av.ht ?? 1);
-	ccChips("ccBd", t("bdN").split("|"), av.bd ?? 1);
+	$("ccStage").dataset.near = ["face", "skin", "hair"].includes(ccTab);
+	$("ccUndo").disabled = !ccPast.length;
+	for (const p of $("cc").querySelectorAll(".ccpane")) {
+		p.hidden = p.dataset.pane !== ccTab;
+		if (!p.hidden) for (const e of p.querySelectorAll("[id]")) if (CC_PICS[e.id]) ccPics(e.id);
+	}
 	ccSw("ccHc", AV_HC, av.hc);
-	ccSw("ccSkin", AV_SKIN, av.skin, SKIN_ORDER);
+	ccSw("ccSkin", AV_SKIN, av.skin, SKIN_ORDER, SKIN_NAMES);
 	ccSw("ccEyeC", EYE_COLS, av.eyeC || EYE_COLS[0]);
-	$("ccCloth").innerHTML = COLORS.map(
-		(c, k) =>
-			`<button type="button" data-k="${k}" style="background:${c}" aria-label="${esc(t("ccCol", {n: k + 1}))}" aria-pressed="${COLORS.indexOf(ccCol) === k}"></button>`
-	).join("");
+	ccSw("ccCloth", COLORS, ccCol);
+	if (back?.[0]) $(back[0]).querySelector(`[data-k="${back[1]}"]`)?.focus({preventScroll: true});
 	drawChibi($("ccPrev"), av, ccCol);
 	ccPreview3D(av, ccCol);
 }
@@ -41902,7 +41832,7 @@ async function ccPreview3D(av, cloth) {
 				}
 				const dt = Math.min(0.1, (n - lt) / 1000);
 				lt = n;
-				cc3.a.root.rotation.y = REDUCED ? 0 : Math.sin(n / 2400) * 0.5;
+				cc3.a.root.rotation.y = cc3.yaw ?? (REDUCED ? 0 : Math.sin(n / 2400) * 0.5);
 				{
 					const near = ["face", "skin", "hair"].includes(ccTab),
 						k = Math.min(1, dt * 6),
@@ -41930,7 +41860,7 @@ const GOALS = ["juken", "teiki", "shikaku", "read", "other"];
 function renderCCQ() {
 	$("ccGoal").innerHTML = GOALS.map(
 		g =>
-			`<button type="button" data-goal="${g}" aria-pressed="${P.goal === g}">${esc(t("goal_" + g))}</button>`
+			`<button type="button" class="u-chip" data-goal="${g}" aria-pressed="${P.goal === g}">${esc(t("goal_" + g))}</button>`
 	).join("");
 }
 $("ccGoal").addEventListener("click", e => {
@@ -41968,6 +41898,8 @@ function openCC(after) {
 		g = store.get("ginvite", "");
 	ccGoal0 = P.goal || "";
 	$("ccIntro").hidden = $("ccLater").hidden = $("ccData").hidden = !first;
+	$("ccClose").hidden = first;
+	ccPast = [];
 	$("cc").classList.toggle("first", first);
 	$("ccT").textContent = t(first ? "ccTitle" : "ccEdit");
 	$("ccOk").textContent = t(first ? "ccOk" : "ccDone");
@@ -42006,22 +41938,14 @@ $("ccTabs").onclick = e => {
 	renderCC();
 	$("ccTabs").querySelector(`[data-tab="${ccTab}"]`)?.focus();
 };
-for (const [id, key] of [
-	["ccHair", "hair"],
-	["ccEyes", "eyes"],
-	["ccBrow", "brow"],
-	["ccMouth", "mouth"],
-	["ccCheek", "cheek"],
-	["ccHt", "ht"],
-	["ccBd", "bd"]
-])
+for (const id of Object.keys(CC_PICS))
 	$(id).onclick = e => {
-		const b = e.target.closest("button[data-k]");
-		if (!b) return;
-		ccAv[key] = +b.dataset.k;
-		renderCC();
+		const b = e.target.closest("button[data-k]"),
+			[key, words] = CC_PICS[id];
+		if (b) ccDo(() => (ccAv[key] = words || key === "hair" ? +b.dataset.k : b.dataset.k));
 	};
 /* colours: a swatch keeps its palette index (eye colour keeps the hex); the picker stores "#rrggbb" */
+let ccPickT = 0;
 for (const [id, key, arr] of [
 	["ccHc", "hc", null],
 	["ccSkin", "skin", null],
@@ -42029,34 +41953,51 @@ for (const [id, key, arr] of [
 ]) {
 	$(id).onclick = e => {
 		const b = e.target.closest("button[data-k]");
-		if (!b) return;
-		ccAv[key] = arr ? (+b.dataset.k ? arr[+b.dataset.k] : null) : +b.dataset.k;
-		renderCC();
+		if (b) ccDo(() => (ccAv[key] = arr ? (+b.dataset.k ? arr[+b.dataset.k] : null) : +b.dataset.k));
 	};
 	$(id).oninput = e => {
 		if (!e.target.matches("[data-pick]")) return;
+		/* one way of the finger through the colours is one step back */
+		if (!ccPickT) ccPast.push(JSON.stringify([ccAv, ccCol]));
 		ccAv[key] = e.target.value.toLowerCase();
 		clearTimeout(ccPickT);
-		ccPickT = setTimeout(renderCC, 120);
+		ccPickT = setTimeout(() => {
+			ccPickT = 0;
+			renderCC();
+		}, 120);
 	};
 }
-let ccPickT = 0;
-for (const [id, key] of [
-	["ccBottom", "bottom"],
-	["ccShoes", "shoes"]
-])
-	$(id).onclick = e => {
-		const b = e.target.closest("button[data-k]");
-		if (!b) return;
-		ccAv[key] = b.dataset.k;
-		renderCC();
-	};
 $("ccCloth").onclick = e => {
 	const b = e.target.closest("button[data-k]");
-	if (!b) return;
-	ccCol = COLORS[+b.dataset.k];
-	renderCC();
+	if (b) ccDo(() => (ccCol = COLORS[+b.dataset.k]));
 };
+$("ccUndo").onclick = () => {
+	const x = ccPast.pop();
+	if (!x) return;
+	[ccAv, ccCol] = JSON.parse(x);
+	renderCC();
+	if ($("ccUndo").disabled) $("ccLuck").focus({preventScroll: true});
+};
+/* おまかせ: another hair, face and clothes. Skin and body stay: they are who somebody is */
+$("ccLuck").onclick = () =>
+	ccDo(() => {
+		const n = k => Math.floor(Math.random() * k),
+			one = a => a[n(a.length)];
+		Object.assign(ccAv, {
+			hair: n(AVM.HAIRS.length),
+			hc: n(AV_HC.length),
+			eyes: n(4),
+			eyeC: one([null, ...EYE_COLS.slice(1)]),
+			brow: n(3),
+			mouth: n(3),
+			cheek: n(4),
+			bottom: one(CC_FREE("bottom")).id,
+			shoes: one(CC_FREE("shoes")).id
+		});
+		ccCol = one(COLORS);
+	});
+turnable($("ccTurn"), () => cc3);
+$("ccClose").onclick = () => $("cc").close();
 $("cc").addEventListener("cancel", e => {
 	if (!P.avatar) e.preventDefault();
 });

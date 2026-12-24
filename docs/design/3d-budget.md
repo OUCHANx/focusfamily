@@ -56,7 +56,7 @@ No single .glb over 1.5 MB. A line with `*` is the sum of the files it matches.
 | `assets/fonts/OFL.txt` | 5 | never in the app (licence) |
 | `assets/fonts/letters.css` | 14 | after the first picture: where the letters of places, moments and clocks are (not the letters themselves) |
 | `assets/fonts/sign/*.woff2` | 355 | letters of the twelve places (1–4 kB each) and of four moments (story, notes, rewards, blackboard), only while such words are on the screen |
-| `assets/fonts/clock/*.woff2` | 45 | 19 faces of the clock (1–4 kB each) and four colons: the chosen one, all of them only in the sheet 文字のきせかえ |
+| `assets/fonts/clock/*.woff2` | 45 | 20 faces of the clock (1–4 kB each) and four colons: the chosen one, all of them only in the sheet 文字のきせかえ |
 | `assets/fonts/look/*.woff2` | 14000 | letters for the whole app: only the look a student has chosen, only the pieces a page needs (first screens 95–215 kB, small pixels 39 kB) |
 | `assets/fonts/look/*.css` | 470 | which piece holds which letters, only the chosen one |
 | `assets/fonts/README.md` | 10 | never in the app (makers, licences) |

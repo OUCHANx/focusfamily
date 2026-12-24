@@ -17,11 +17,11 @@ All tokens live in `:root` of `index.html`; the evening set in `:root[data-night
 | `--pick`, `--pick-edge`, `--pick-ink` | #dbe8ff, #1c6fe0, #134fa8 | #35509f, #8fc6ff, #fff | what is chosen: tab, chip, row |
 | `--sun`, `--sun-ledge`, `--on-sun`, `--deco` | #ffc93c, #dd9a12, #4a3200 | the same, `--deco` #ffd257 | joy: star, あかり, dots; words on it only in `--on-sun` |
 | `--mint`, `--mint-ink`, `--mint-edge`, `--mint-ledge` | #cdf3e4, #0b5540 … | #1f6a62, #d6fff0 … | break, done, friendly second button |
-| `--tile-sky` `-sun` `-mint` `-coral` `-rose` `-lilac` | pale | deep | soft squares behind icons |
+| `--tile-sky` `-sun` `-mint` `-coral` `-rose` `-lilac` | pale | deep, one family of indigo, violet and teal: no brown, no olive on the navy cards | soft squares behind icons |
 | `--green` `--purple` `--pink` `--gold` | #0f7555 #6547c9 #c42e6d #8a5a00 | light tones | words: open / solo card / cosmetics / closed by `PAY` |
 | `--st-focus`, `--st-on`, `--off` | #ff7f5f, #3cbf8f, #8c98bd | – | dots of a person, always with words |
 | `--danger` / `--red`, `--red-ledge` | #c92a45 / #cf3249 | #ffb7c2 / #cf3249 | red words / the last question before deleting |
-| `--stamp` | #cf3434 | #ff938a | only the stamp of a reached goal |
+| `--stamp` | #c62828 | #ff938a | only the stamp of a reached goal |
 | `--cal1`…`--cal4`, `--track` | #d3e4ff … #6ea8fb | #38488f … #a9ceff | calendar and the empty part of bars |
 | `--sc-…` | 50 colours | 50 colours | only the drawn world (`js/scene.js`): sky, land, roofs, windows |
 | `--fv-…`, `--ck-…` | – | – | the plate of a running session and the colours of the clock figures |

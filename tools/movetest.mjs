@@ -10,7 +10,7 @@ import {fileURLToPath} from "url";
 const TOOLS = path.dirname(fileURLToPath(import.meta.url)),
 	ROOT = path.resolve(TOOLS, ".."),
 	MODE = process.argv[2] || "13",
-	NEW = MODE === "13",
+	NEW = parseInt(MODE) > 12,
 	OUT = process.argv[3] || path.join(TOOLS, "shots");
 fs.mkdirSync(OUT, {recursive: true});
 const MP = 9000 + Math.floor(Math.random() * 90),

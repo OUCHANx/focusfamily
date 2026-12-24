@@ -2,7 +2,7 @@
    The month of birth asked in neutral words, the short rules before the chat, report and block from every place, the list of blocked people, the card プライバシー,
    the key in the invitation link, groups, a stopped and a moved account, a browser without Japanese. With an older database: what it cannot do is not shown. */
 import {chromium} from 'playwright-core';import http from 'http';import fs from 'fs';import path from 'path';import {spawn} from 'child_process';import {fileURLToPath} from 'url';
-const TOOLS=path.dirname(fileURLToPath(import.meta.url)),ROOT=path.resolve(TOOLS,'..'),MODE=process.argv[2]||'13',NEW=MODE==='13',OUT=process.argv[3]||path.join(TOOLS,'shots');fs.mkdirSync(OUT,{recursive:true});
+const TOOLS=path.dirname(fileURLToPath(import.meta.url)),ROOT=path.resolve(TOOLS,'..'),MODE=process.argv[2]||'13',NEW=parseInt(MODE)>12,OUT=process.argv[3]||path.join(TOOLS,'shots');fs.mkdirSync(OUT,{recursive:true});
 const MP=8900+Math.floor(Math.random()*90),API=`http://localhost:${MP}`,W=ms=>new Promise(r=>setTimeout(r,ms)),errs=[];let bad=0,mlog='';
 const until=async(f,ms=20e3)=>{const t=Date.now();let v;while(Date.now()-t<ms){try{v=await f()}catch(e){v=null}if(v)return v;await W(250)}return null};
 const ok=(n,got,want=true)=>{const g=JSON.stringify(got),w=JSON.stringify(want);if(g!==w)bad++;console.log(g===w?'ok   '+n:`FAIL ${n} → got ${g}, want ${w}`)};

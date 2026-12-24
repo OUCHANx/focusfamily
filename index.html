@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-Y6DDRlV6UcMQaFb3pKKWtUQoLo/IqXCGrqY7WVkqvl8=' 'sha256-jC1wxxF8Gi6IxSFcQPPoqmrlUAqjj654mTtE7divVZg=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-Q79Ur5lgAcPMVzu0PzI8ofU1KK3LSFdOI8pcwFLfC9A='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-Y6DDRlV6UcMQaFb3pKKWtUQoLo/IqXCGrqY7WVkqvl8=' 'sha256-jC1wxxF8Gi6IxSFcQPPoqmrlUAqjj654mTtE7divVZg=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-0BQ7kO+9Ca0lYs2/EHQmgnWLiCzVS+EirRWUUut8nMw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -26799,6 +26799,7 @@ async function buildScene() {
 		return tx;
 	}
 	/* a picture with words in letters of their own (Letters.paint): kind "Place" or "Voice", its key and the words. draw gets the family to put before FF Maru; it runs again when the letters have come */
+	let redraw = () => {}; // letters can come before there is a frame to ask for: the first one shows them anyway
 	function wordTex(w, h, [kind, key, words], draw) {
 		let tx;
 		const c = document.createElement("canvas");
@@ -26813,7 +26814,7 @@ async function buildScene() {
 			g.restore();
 			if (!tx) return;
 			tx.needsUpdate = true;
-			request();
+			redraw();
 		});
 		tx = new THREE.CanvasTexture(c);
 		tx.colorSpace = THREE.SRGBColorSpace;
@@ -31560,6 +31561,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		if (why !== "life" && why !== "town" && why !== "train") tagsOld = true;
 		if (!raf0) raf0 = requestAnimationFrame(frame);
 	};
+	redraw = request;
 	bin.push(() => {
 		cancelAnimationFrame(raf0);
 		clearTimeout(heartT);

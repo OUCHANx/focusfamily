@@ -200,6 +200,11 @@ for (const w of [320, 390]) {
 	await set(v, {let: "ud", fig: "eki"});
 	ok("…a choice of one's own holds", await v.p.evaluate(() => getComputedStyle(document.body).fontFamily.slice(0, 7)), '"FF ud"');
 	await v.ctx.close();
+	/* a room with a blackboard: its letters can come while the room is still being built */
+	const c = await app(T, {prefs: {...BASE, look: "retro", map: "class"}}, 390, 844, "#room");
+	await wait(6000);
+	ok("the blackboard in pixel letters: no mistakes in the program", c.errs, []);
+	await c.ctx.close();
 }
 
 /* ---- offline ---- */

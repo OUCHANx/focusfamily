@@ -112,7 +112,7 @@ const KIND = {
 	story: () => sea + put(622, 108, 0.8, boat) + p("grass", "M762 132c2-16 8-32 26-34 40-5 80-6 200 0v34z") + put(716, 60, 0.5, balloon) + put(862, 99, 0.96, HOUSE.light) + put(934, 101, 0.84, tree) + put(812, 101, 0.9, bush),
 	friends: () => put(560, 103, 0.66, rosy) + put(602, 105, 1, bird) + put(622, 106, 1, `<g transform="scale(-1 1)">${bird}</g>`) + put(700, 101, 0.7, HOUSE.flower) + flags(728, 52, 104, 7) + put(782, 102, 0.8, lantern) + put(872, 101, 0.98, HOUSE.cafe) + put(944, 103, 0.76, tree),
 	store: () => put(560, 103, 0.72, tree) + put(604, 104, 0.8, bed) + put(692, 102, 0.98, cart) + flags(716, 58, 100, 7) + put(766, 103, 0.72, pop) + put(860, 101, 0.98, HOUSE.flower) + put(938, 60, 0.9, balloon),
-	quest: () => many(5, i => put(540 + i * 32, 104 - i * 0.6, 0.8, l("wood", 1.6, "M0 0v-17") + p(["red", "sun", "teal", "pink", "blue"][i], "M0-17l11 4-11 4z"))) + put(752, 102, 0.64, HOUSE.wizard) + put(858, 101, 0.98, HOUSE.stars) + put(938, 103, 0.7, tree) + star("star", 800, 22, 4),
+	quest: () => many(5, i => put(540 + i * 32, 104 - i * 0.6, 0.8, l("wood", 1.6, "M0 0v-17") + p(["red", "sun", "teal", "pink", "blue"][i], "M0-17l11 4-11 4z"))) + put(766, 102, 0.5, HOUSE.wizard) + put(824, 103, 0.62, tree) + put(893, 101, 0.92, HOUSE.stars),
 	/* a train with seven parts: a week */
 	plan: () => l("wood", 2, "M472 107h500") + many(6, i => put(520 + i * 25.5, 107, 0.78, wagon)) + put(674, 107, 0.86, engine) + put(752, 100, 0.72, tree) + put(860, 101, 0.98, HOUSE.station) + put(944, 103, 0.76, pop),
 	home: () => put(560, 103, 0.7, tree) + put(606, 104, 0.8, bed) + put(716, 101, 0.62, HOUSE.cat) + l("wood", 1, "M764 70q26 10 52 0M764 70v32M816 70v32") + many(3, i => put(774 + i * 14, 73 + (i === 1) * 2, 1, p(["red", "trim", "blue"][i], "M-4 0h8v8h-8z"))) + put(872, 101, 1.1, HOUSE.home) + put(944, 103, 0.76, tree),
@@ -128,12 +128,13 @@ export function sceneSVG(kind = "home") {
 		side = (n, x) => put(x, 101, SIDE[n], HOUSE[n]);
 	return `<svg class="scene-art" viewBox="0 0 1440 132" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">${
 		many(26, i => o("star", (i * 367 + 40) % 1440, (i * 53) % 58 + 6, i % 4 ? 0.9 : 1.5)) +
-		p("moon", "M806 12a13 13 0 1 0 12 18 11 11 0 0 1-12-18z") + o("ray", 800, 24, 15) + o("day", 800, 24, 10) +
+		/* the title of the quests is long: there the sun and the moon stand farther right */
+		put(k === "quest" ? 180 : 0, 0, 1, p("moon", "M806 12a13 13 0 1 0 12 18 11 11 0 0 1-12-18z") + o("ray", 800, 24, 15) + o("day", 800, 24, 10)) +
 		put(520, 30, 0.8, cloud) + put(740, 58, 0.6, cloud) + put(925, 30, 0.95, cloud) + put(330, 24, 0.7, cloud) + put(1120, 36, 1.1, cloud) + put(1330, 26, 0.8, cloud) + put(120, 40, 0.9, cloud) +
 		p("far", "M0 132V88c70-26 150-24 230-2 60-34 150-36 230 0 50-26 120-30 190-2 60-36 140-38 210 2 60-28 130-28 200-2 70-32 160-34 230 0 40-14 90-16 150-4v52z") +
 		p("mid", "M0 132V97c110-18 220-14 330-4 130-16 250-14 360-2 120-14 240-14 340 0 130-14 270-14 410 0v41z") + p("grass", "M0 132v-29q360-9 720-3t720 2v30z") +
 		side(a, 1056) + side(d, 1186) + side(e, 1308) + put(1120, 103, 0.8, tree) + put(1250, 103, 0.8, rosy) + put(1372, 103, 0.9, tree) + put(1420, 104, 0.8, pop) + put(996, 103, 0.7, lantern) +
-		put(386, 101, 0.6, HOUSE[f]) + put(446, 103, 0.7, tree) + put(330, 104, 0.6, rosy) + put(276, 105, 0.7, bush) + put(210, 104, 0.6, pop) + put(172, 105, 0.6, tree) + put(110, 105, 0.7, sheep) + put(48, 104, 0.7, tree) + put(488, 104, 0.6, pop) +
+		put(322, 101, 0.6, HOUSE[f]) + put(446, 103, 0.7, tree) + put(396, 104, 0.6, rosy) + put(276, 105, 0.7, bush) + put(210, 104, 0.6, pop) + put(172, 105, 0.6, tree) + put(110, 105, 0.7, sheep) + put(48, 104, 0.7, tree) + put(488, 104, 0.6, pop) +
 		KIND[k]() + p("grass2", "M0 132v-19q300-7 600-3t840 0v22z") + many(18, i => o(["red", "sun", "trim", "pink"][i % 4], 30 + i * 80 + (i % 3) * 13, 116 + (i % 3) * 4, 1.6))
 	}</svg>`;
 }

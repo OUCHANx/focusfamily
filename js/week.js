@@ -46,18 +46,21 @@ export function weekText(w, subjects = true) {
 	if (subjects && w.subj.length) out.push(w.subj.map(s => `${s.name || "科目なし"}${hm(s.min)}${s.goal ? (s.min >= s.goal ? "、目標達成" : `、目標は${hm(s.goal)}`) : ""}`).join("。") + "。");
 	return out.join("");
 }
-/* css(name) gives a colour of the app, catColor(cat, name) the colour of a subject */
-export async function drawWeek(w, {css, catColor, subjects = true}) {
+/* the letters of the picture: key, name, family; they come from the looks of 文字のきせかえ (js/letters.js) and are only fetched when chosen */
+export const STYLES = [["maru", "まるい"], ["pen", "ペン"], ["book", "本"], ["pop", "ぽっぷ"]];
+/* css(name) gives a colour of the app, catColor(cat, name) the colour of a subject, style is a key of STYLES */
+export async function drawWeek(w, {css, catColor, subjects = true, style = "maru"}) {
 	const rows = subjects ? w.subj.slice(0, w.subj.length > SHOWN ? SHOWN - 1 : SHOWN) : [],
 		more = subjects ? w.subj.slice(rows.length) : [],
 		lines = rows.length + (more.length ? 1 : 0),
 		below = (lines ? 1046 + lines * 84 : 930) + (w.goals ? 112 : 0),
 		H = below + 140,
+		family = style === "maru" ? "" : `"FF ${style}",`,
 		cv = document.createElement("canvas"),
 		g = cv.getContext("2d"),
 		ink = css("--ink"),
 		soft = css("--soft"),
-		font = (px, b = 500) => (g.font = `${b} ${px}px "FF Maru","Hiragino Maru Gothic ProN","Yu Gothic UI","Noto Sans JP",sans-serif`),
+		font = (px, b = 500) => (g.font = `${b} ${px}px ${family}"FF Maru","Hiragino Maru Gothic ProN","Yu Gothic UI","Noto Sans JP",sans-serif`),
 		text = (s, x, y, color, align = "left") => {
 			g.fillStyle = color;
 			g.textAlign = align;
@@ -82,6 +85,7 @@ export async function drawWeek(w, {css, catColor, subjects = true}) {
 	const ask = document.createElement("div");
 	ask.setAttribute("aria-hidden", "true");
 	ask.style.cssText = "position:fixed;left:0;top:0;visibility:hidden;pointer-events:none";
+	ask.style.fontFamily = family + '"FF Maru"';
 	for (const b of [500, 700, 800]) {
 		const p = ask.appendChild(document.createElement("p"));
 		p.style.fontWeight = b;

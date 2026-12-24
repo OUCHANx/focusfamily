@@ -53,6 +53,13 @@ No single .glb over 1.5 MB. A line with `*` is the sum of the files it matches.
 | `assets/fonts/ff-maru-*.woff2` | 5800 | letters: three files at once (173 kB), the first screens and the town need no other, then only the pieces a page needs |
 | `assets/fonts/ff-maru.css` | 67 | which piece holds which letters |
 | `assets/fonts/OFL.txt` | 5 | never in the app (licence) |
+| `assets/fonts/letters.css` | 14 | after the first picture: where the letters of places, moments and clocks are (not the letters themselves) |
+| `assets/fonts/sign/*.woff2` | 355 | letters of the twelve places (1–4 kB each) and of four moments (story, notes, rewards, blackboard), only while such words are on the screen |
+| `assets/fonts/clock/*.woff2` | 45 | 28 faces of the clock (1–4 kB each) and three colons: the chosen one, all of them only in the sheet 文字のきせかえ |
+| `assets/fonts/look/*.woff2` | 11200 | letters for the whole app: only the look a student has chosen, only the pieces a page needs (first screens 95–215 kB, small pixels 39 kB) |
+| `assets/fonts/look/*.css` | 380 | which piece holds which letters, only the chosen one |
+| `assets/fonts/README.md` | 10 | never in the app (makers, licences) |
+| `assets/fonts/OFL-letters.txt` | 16 | never in the app (licence) |
 | `assets/icon-*.png` | 145 | app icon |
 | `assets/og.jpg` | 165 | link previews, never in the app |
 | `assets/pages/*.webp` | 190 | pictures of the page about/, never in the app |

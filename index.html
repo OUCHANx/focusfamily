@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-A2m9i0wI9KPWpfNdMSDDU45z9K55ymPKg/TsGCcHBYM=' 'sha256-8fOR9OmD9fZUt7XRPBUlDaSBeN3PFBHZnl/NeeS6aRY=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-ksQ0gtnJ4hQdkv2vGsMLuU0EYNl99QZTP0oI7tFnTuM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-TrD9zy1eFI+bf9OcQspnxNxRVI7FsF0xhZQPmn9S9TI=' 'sha256-Q0knVx2P62vUSzeYsPSMDUekPbuOBteo+P19phf3Lrg=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-vX4OA8YtXSsGPLF1EV1wmCC7Om9/zGPznAfvAuHUiww='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -172,8 +172,125 @@ const Tone = {
 			?.setAttribute("content", getComputedStyle(r).getPropertyValue("--bg").trim() || "#e6f0ff");
 	}
 };
+/* the letters and the clock figures the student chose (文字のきせかえ, js/letters.js), also before anything is drawn. Who chose nothing sees FF Maru, and nothing is loaded
+   here: the letters of places and moments (assets/fonts/letters.css) come with more() once the first picture stands */
+const Letters = {
+	/* what holds now: the retro picture has pixel letters as long as nothing else was chosen */
+	now(p) {
+		const key = (k, or) => (/^[a-z]+$/.test(p[k] || "") ? p[k] : or),
+			or = p.look === "retro" ? "dot" : "maru";
+		return {let: key("let", or), fig: key("fig", or), dot: key("figd", ""), ink: key("figc", "")};
+	},
+	set(p) {
+		const n = this.now(p),
+			r = document.documentElement,
+			put = (k, v) => (v ? r.style.setProperty(k, v) : r.style.removeProperty(k));
+		if (n.let !== "maru") this.link("look/" + n.let);
+		if (n.fig !== "maru" || n.dot) this.more();
+		put("--font", n.let !== "maru" && `"FF ${n.let}",var(--maru)`);
+		put(
+			"--fig",
+			(n.fig !== "maru" || n.dot) &&
+				(n.dot && `"FF Colon ${n.dot}",`) + (n.fig === "maru" ? "" : `"FF Clock ${n.fig}",`) + "var(--font)"
+		);
+		n.ink ? (r.dataset.ink = n.ink) : delete r.dataset.ink;
+		n.let === "maru" ? delete r.dataset.let : (r.dataset.let = n.let);
+	},
+	/* a style sheet of assets/fonts, once; true when it is there */
+	link(f) {
+		const old = document.getElementById("lt-" + f);
+		if (old) return old.came;
+		const l = document.createElement("link");
+		l.id = "lt-" + f;
+		l.rel = "stylesheet";
+		l.href = `assets/fonts/${f}.css`;
+		l.came = new Promise(r => {
+			l.onload = () => r(true);
+			l.onerror = () => {
+				l.remove();
+				r(false);
+			};
+		});
+		document.head.append(l);
+		return l.came;
+	},
+	more() {
+		return this.link("letters");
+	},
+	/* are the letters of now really there? of: "let" the look, otherwise the clock */
+	async here(p, of) {
+		const n = this.now(p),
+			all = async (css, words, ...fonts) =>
+				(await css) &&
+				(await Promise.all(fonts.map(f => document.fonts.load(f, words)))).every(
+					x => x.length && x.every(f => f.status === "loaded")
+				);
+		try {
+			if (of === "let")
+				return (
+					n.let === "maru" ||
+					(await all(
+						this.link("look/" + n.let),
+						"今日あア1",
+						`500 16px "FF ${n.let}"`,
+						`800 16px "FF ${n.let}"`
+					))
+				);
+			return (
+				(n.fig === "maru" || (await all(this.more(), "0123456789", `40px "FF Clock ${n.fig}"`))) &&
+				(!n.dot || (await all(this.more(), ":", `40px "FF Colon ${n.dot}"`)))
+			);
+		} catch (x) {
+			return false;
+		}
+	},
+	/* よみやすい and the pixels of ゲーム hold everywhere, also on signs in the picture; other choices leave these their own letters */
+	all() {
+		const k = document.documentElement.dataset.let;
+		return k === "ud" || k === "dot" ? `"FF ${k}",` : "";
+	},
+	/* a sign or a board drawn with its own letters: at once with what is there, and again when they have come. kind: Place or Voice */
+	paint(kind, key, words, draw) {
+		const plain = this.all().slice(0, -1),
+			f = plain || `"FF ${kind} ${key}"`,
+			css = plain ? this.link("look/" + document.documentElement.dataset.let) : this.more(),
+			there = () => document.fonts.check(`700 40px ${f}`, words);
+		draw(f + ",");
+		css
+			.then(ok => ok && document.fonts.load(`700 40px ${f}`, words))
+			.then(
+				x => x && x.length && there() && draw(f + ","),
+				() => {}
+			);
+	},
+	/* the same figures for the small timer, which is a window of its own */
+	css(p) {
+		const n = this.now(p),
+			at = f => new URL(`assets/fonts/clock/${f}.woff2`, document.baseURI),
+			fam = [
+				...(n.dot ? [[`FF Colon ${n.dot}`, "colon-" + n.dot, "U+3A"]] : []),
+				...(n.fig === "maru" ? [] : [["FF Clock " + n.fig, n.fig, "U+30-3A"]])
+			];
+		return (
+			fam
+				.map(
+					([name, f, range]) =>
+						`@font-face{font-family:"${name}";font-weight:1 1000;src:url(${at(f)});unicode-range:${range}}`
+				)
+				.join("") + `b{font-family:${fam.map(x => `"${x[0]}",`).join("")}"FF Maru",sans-serif}`
+		);
+	},
+	/* the offline worker keeps these files */
+	keep(files) {
+		navigator.serviceWorker?.ready
+			.then(r => (r.waiting || r.active)?.postMessage({keep: files, page: location.href.split("#")[0]}))
+			.catch(() => {});
+	}
+};
 try {
-	Tone.set(JSON.parse(localStorage.getItem("focusfamily.v1.prefs")) || {});
+	const p = JSON.parse(localStorage.getItem("focusfamily.v1.prefs")) || {};
+	Tone.set(p);
+	Letters.set(p);
 } catch (x) {}
 </script>
 <script src="config.js"></script>
@@ -192,6 +309,7 @@ try {
 		"./js/ground.js": "./js/ground.js?v=1b009d",
 		"./js/icons.js": "./js/icons.js?v=870a32",
 		"./js/journey.js": "./js/journey.js?v=589615",
+		"./js/letters.js": "./js/letters.js?v=6bc077",
 		"./js/log.js": "./js/log.js?v=e3334a",
 		"./js/meadow.js": "./js/meadow.js?v=1e0663",
 		"./js/nature.js": "./js/nature.js?v=b66d8a",
@@ -203,10 +321,10 @@ try {
 		"./js/scene.js": "./js/scene.js?v=f3ac59",
 		"./js/sky.js": "./js/sky.js?v=8b4186",
 		"./js/stamps.js": "./js/stamps.js?v=a11b1c",
-		"./js/story.js": "./js/story.js?v=888c0c",
+		"./js/story.js": "./js/story.js?v=655bf4",
 		"./js/tomoru.js": "./js/tomoru.js?v=357e96",
 		"./js/toon.js": "./js/toon.js?v=8d973f",
-		"./js/week.js": "./js/week.js?v=8f9d38",
+		"./js/week.js": "./js/week.js?v=e1b863",
 		"./js/world.js": "./js/world.js?v=aba7b2"
 	}
 }
@@ -285,7 +403,6 @@ try {
 	--r-m:16px;
 	--r-l:24px;
 	--r-pill:999px;
-	--font:"FF Maru","FF Maru Near","Hiragino Maru Gothic ProN",system-ui,sans-serif;
 	--fs-0:.75rem;
 	--fs-1:.8125rem;
 	--fs-2:.875rem;
@@ -455,10 +572,52 @@ try {
 	--st-focus:#ff7f5f;
 	--st-on:#3cbf8f;
 	--red:#cf3249;
-	--red-ledge:#9c2136}
+	--red-ledge:#9c2136;
+	--maru:"FF Maru","FF Maru Near","Hiragino Maru Gothic ProN",system-ui,sans-serif;
+	/* the first script (Letters) puts the letters and the clock figures the student chose before these two */
+	--font:var(--maru);
+	--fig:var(--font);
+	/* the colours of the clock figures (文字のきせかえ): fv- on the dark plate, ck- on a card */
+	--fv-sakura:#ffc2d9;
+	--fv-mint:#9ff0cf;
+	--fv-lavender:#d5caff;
+	--fv-lemon:#ffe07a;
+	--fv-sora:#a9d8ff;
+	--ck-sora:#1559bd}
 *{
 	box-sizing:border-box;
 	min-width:0
+}
+/* the figures of the study clock and their colour, when the student chose some */
+#clock,#fvClock,#sleepClock{
+	font-family:var(--fig)
+}
+:root[data-ink=sakura]{
+	--ck:var(--pink);
+	--fv-ck:var(--fv-sakura)}
+:root[data-ink=mint]{
+	--ck:var(--green);
+	--fv-ck:var(--fv-mint)}
+:root[data-ink=lavender]{
+	--ck:var(--purple);
+	--fv-ck:var(--fv-lavender)}
+:root[data-ink=lemon]{
+	--ck:var(--gold);
+	--fv-ck:var(--fv-lemon)}
+:root[data-ink=sora]{
+	--ck:var(--ck-sora);
+	--fv-ck:var(--fv-sora)}
+:root[data-ink][data-night]{
+	--ck-sora:var(--lamp2)}
+:root[data-ink] #clock{
+	color:var(--ck)
+}
+:root[data-ink] :is(#fvClock,#sleepClock){
+	color:var(--fv-ck)
+}
+/* the letters of places and moments stay out of the way of よみやすい, and in the retro look everything is made of pixels */
+:root:is([data-let=ud],[data-let=dot]) :is([data-place],[data-voice]){
+	font-family:var(--font)
 }
 html,body{
 	margin:0
@@ -13263,6 +13422,7 @@ body.fv .stage .sessbar #b-sess{
      <button type="button" class="u-row" id="b-solo" aria-pressed="false" hidden><span class="u-tile" data-tone="lilac" data-ic="solo"></span><span class="u-txt"><b data-i="soloTag">ひとり札</b><small data-i="soloWhy">両どなりの席を空けておく</small></span><i class="tsw" aria-hidden="true"></i></button>
      <button type="button" class="u-row" id="b-snd"><span class="u-tile" data-tone="rose" data-ic="music"></span><span class="u-txt"><b data-i="sndBtn">音楽と環境音</b></span><span class="u-val" id="sndNow"></span><i class="u-go" aria-hidden="true"></i></button>
      <button type="button" class="u-row" id="b-other" hidden><span class="u-tile" data-tone="mint" data-ic="places"></span><span class="u-txt"><b data-i="otherPlace">ほかの場所を選ぶ</b></span><i class="u-go" aria-hidden="true"></i></button>
+     <button type="button" class="u-row" data-letters="fig"><span class="u-tile" data-tone="sun" data-ic="timer"></span><span class="u-txt"><b data-i="ltFig">時計の数字をえらぶ</b></span><i class="u-go" aria-hidden="true"></i></button>
      <button type="button" class="u-row" id="b-pip" hidden><span class="u-tile" data-ic="pip"></span><span class="u-txt"><b data-i="pipBtn">小さなタイマーを出す</b></span></button>
      <button type="button" class="u-row dayrow" data-day hidden></button>
     </div>
@@ -13542,7 +13702,7 @@ body.fv .stage .sessbar #b-sess{
   <h2 data-i="nvStudy">勉強</h2>
   <div class="more"><button type="button" data-go="#exam"><span class="u-tile" data-tone="lilac" data-ic="exam"></span><b data-i="navExam">受験・テスト</b></button><button type="button" data-go="cal"><span class="u-tile" data-tone="coral" data-ic="calendar"></span><b data-i="mnCal">カレンダー</b></button><button type="button" data-plan><span class="u-tile" data-tone="mint" data-ic="flag"></span><b data-i="nvPlanB">計画</b></button><button type="button" data-go="#story"><span class="u-tile" data-tone="sky" data-ic="book"></span><b data-i="navStory">物語</b><i class="dot" id="stDot" hidden></i></button></div>
   <h2 data-i="nvApp">アプリ</h2>
-  <div class="more"><button type="button" data-go="music"><span class="u-tile" data-tone="lilac" data-ic="music"></span><b data-i="nvMusic">音楽</b></button><button type="button" data-go="#prefs"><span class="u-tile" data-tone="sky" data-ic="gear"></span><b data-i="navPrefs">設定</b></button><button type="button" data-go="help"><span class="u-tile" data-tone="mint" data-ic="overview"></span><b data-i="nvHelp">使い方</b></button><button type="button" data-go="fb"><span class="u-tile" data-tone="rose" data-ic="mail"></span><b data-i="fbBtn">感想を送る</b></button></div>
+  <div class="more"><button type="button" data-go="music"><span class="u-tile" data-tone="lilac" data-ic="music"></span><b data-i="nvMusic">音楽</b></button><button type="button" data-go="#prefs"><span class="u-tile" data-tone="sky" data-ic="gear"></span><b data-i="navPrefs">設定</b></button><button type="button" data-letters="let"><span class="u-tile" data-tone="rose" data-ic="pencil"></span><b data-i="ltTile">文字</b></button><button type="button" data-go="help"><span class="u-tile" data-tone="mint" data-ic="overview"></span><b data-i="nvHelp">使い方</b></button><button type="button" data-go="fb"><span class="u-tile" data-tone="rose" data-ic="mail"></span><b data-i="fbBtn">感想を送る</b></button></div>
   </div>
   <p class="pagelinks"></p>
  </section>
@@ -15139,6 +15299,7 @@ const FILES = {
 	"js/ground.js": "1b009d",
 	"js/icons.js": "870a32",
 	"js/journey.js": "589615",
+	"js/letters.js": "6bc077",
 	"js/log.js": "e3334a",
 	"js/meadow.js": "1e0663",
 	"js/nature.js": "b66d8a",
@@ -15150,10 +15311,10 @@ const FILES = {
 	"js/scene.js": "f3ac59",
 	"js/sky.js": "8b4186",
 	"js/stamps.js": "a11b1c",
-	"js/story.js": "888c0c",
+	"js/story.js": "655bf4",
 	"js/tomoru.js": "357e96",
 	"js/toon.js": "8d973f",
-	"js/week.js": "8f9d38",
+	"js/week.js": "e1b863",
 	"js/world.js": "aba7b2",
 	"assets/bld/library.glb": "624070",
 	"assets/chars.glb": "b99fb7",
@@ -15812,6 +15973,7 @@ store.live.prefs = (x, base) => {
 	for (const k of here) n[k] = P[k];
 	for (const k of Object.keys(P)) if (!(k in n)) delete P[k];
 	Object.assign(P, n);
+	Letters.set(P);
 	if (!!P.lock !== locked) queueMicrotask(() => Lock.came());
 };
 if (P.avatar && P.avatar.v !== AVM.AVATAR_V) P.avatar = AVM.normalize(P.avatar, P.color);
@@ -18192,7 +18354,7 @@ p{margin:0;display:flex;align-items:center;gap:6px;max-width:92vw;font-size:clam
 #h{align-self:end}#h i{width:9px;height:9px;border-radius:50%;background:var(--go)}
 b{font-size:min(23vw,46vh);font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums}
 #b{width:100%;height:6px;background:var(--line)}#b i{display:block;height:100%;width:0;border-radius:0 3px 3px 0;background:var(--go)}
-[data-ph=break]{--go:#3fbf94}[data-ph=paused]{--go:#ff8a6b}</style>`;
+[data-ph=break]{--go:#3fbf94}[data-ph=paused]{--go:#ff8a6b}${Letters.css(P)}</style>`;
 		pipWin.document.body.innerHTML = `<p id="h"><i></i><span></span></p><b></b><p id="s"></p><div id="b"><i></i></div>`;
 		/* the page behind it may be hidden, where browsers let timers run only once a minute: the little window is on screen, so its own clock runs on time.
 		   It shows the time by the wall clock and ends a session or a break itself */
@@ -27867,7 +28029,10 @@ const No3D = {
 			};
 		}
 		/* a device without the 3D picture is used all the same: its files are kept for a visit without a connection too */
-		if (why !== "net") keepFiles();
+		if (why !== "net") {
+			Letters.more();
+			keepFiles();
+		}
 		const net = why === "net",
 			out = P.city || P.mine;
 		c.querySelector("h2").hidden = !net;
@@ -29061,6 +29226,29 @@ async function buildScene() {
 		tx.colorSpace = THREE.SRGBColorSpace;
 		tx.wrapS = tx.wrapT = THREE.RepeatWrapping;
 		tx.repeat.set(rx, ry);
+		tx.anisotropy = 4;
+		return tx;
+	}
+	/* a picture with words in letters of their own (Letters.paint): kind "Place" or "Voice", its key and the words. draw gets the family to put before FF Maru; it runs again when the letters have come */
+	let redraw = () => {}; // letters can come before there is a frame to ask for: the first one shows them anyway
+	function wordTex(w, h, [kind, key, words], draw) {
+		let tx;
+		const c = document.createElement("canvas");
+		c.width = w;
+		c.height = h;
+		const g = c.getContext("2d");
+		Letters.paint(kind, key, words, f => {
+			if (dead) return;
+			g.save();
+			g.clearRect(0, 0, w, h);
+			draw(g, w, h, f + '"FF Maru",sans-serif');
+			g.restore();
+			if (!tx) return;
+			tx.needsUpdate = true;
+			redraw();
+		});
+		tx = new THREE.CanvasTexture(c);
+		tx.colorSpace = THREE.SRGBColorSpace;
 		tx.anisotropy = 4;
 		return tx;
 	}
@@ -34470,6 +34658,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		if (why !== "life" && why !== "town" && why !== "train") tagsOld = true;
 		if (!raf0) raf0 = requestAnimationFrame(frame);
 	};
+	redraw = request;
 	bin.push(() => {
 		cancelAnimationFrame(raf0);
 		clearTimeout(heartT);
@@ -35944,6 +36133,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 	$("loading")?.remove();
 	No3D.clear();
 	if (CITY) fetchRoomsAhead();
+	Letters.more();
 	keepFiles();
 	if (!$("bcard").classList.contains("hello")) $("bcard").hidden = true;
 	Music.sync();
@@ -37308,7 +37498,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		tx.anisotropy = 4;
 		g.scale(0.75, 0.75);
 		const words = (s, x, y, px, col, w) => {
-			g.font = `700 ${px}px "FF Maru","Hiragino Maru Gothic ProN",sans-serif`;
+			g.font = `700 ${px}px ${Letters.all()}"FF Maru","Hiragino Maru Gothic ProN",sans-serif`;
 			g.textAlign = "center";
 			g.textBaseline = "middle";
 			g.fillStyle = col;
@@ -37457,7 +37647,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 					mg.roundRect(3, 3, 138, 66, 33);
 					mg.fill();
 					mg.stroke();
-					mg.font = '700 43px "FF Maru","Hiragino Maru Gothic ProN",sans-serif';
+					mg.font = `700 43px ${Letters.all()}"FF Maru","Hiragino Maru Gothic ProN",sans-serif`;
 					mg.textAlign = "center";
 					mg.textBaseline = "middle";
 					mg.fillStyle = css.getPropertyValue("--soft");
@@ -37548,7 +37738,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		const news = first => {
 			paint();
 			if (first)
-				document.fonts?.load?.('700 50px "FF Maru"', "いまあと0").then(
+				document.fonts?.load?.(`700 50px ${Letters.all()}"FF Maru"`, "いまあと0見本").then(
 					() => {
 						if (dead) return;
 						letters.forEach(f => f());
@@ -38761,18 +38951,14 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 				scene.add(w);
 			}
 			{
-				const c = document.createElement("canvas");
-				c.width = 256;
-				c.height = 80;
-				const g = c.getContext("2d");
-				g.shadowColor = "#ff6ab0";
-				g.shadowBlur = 14;
-				g.fillStyle = "#ffe4f2";
-				g.font = '800 56px "FF Maru",sans-serif';
-				g.textAlign = "center";
-				g.fillText("ブルーム", 128, 58);
-				const tx = new THREE.CanvasTexture(c);
-				tx.colorSpace = THREE.SRGBColorSpace;
+				const tx = wordTex(256, 80, ["Place", "bloom", "ブルーム"], (g, w, h, f) => {
+					g.shadowColor = "#ff6ab0";
+					g.shadowBlur = 14;
+					g.fillStyle = "#ffe4f2";
+					g.font = "800 56px " + f;
+					g.textAlign = "center";
+					g.fillText("ブルーム", 128, 58, 244);
+				});
 				plane(
 					3.2,
 					1,
@@ -38928,18 +39114,14 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			tower(x, z, 6, 5, 4.6, "#d8cbb0");
 			box(6.4, 0.3, 1.6, M("#2a2a33"), x, 2.6, z + 3.2);
 			{
-				const c = document.createElement("canvas");
-				c.width = 128;
-				c.height = 32;
-				const g = c.getContext("2d");
-				g.fillStyle = "#141a30";
-				g.fillRect(0, 0, 128, 32);
-				g.fillStyle = "#9fd0ff";
-				g.font = '700 20px "FF Maru",sans-serif';
-				g.textAlign = "center";
-				g.fillText("24時間 自習室", 64, 23);
-				const tx = new THREE.CanvasTexture(c);
-				tx.colorSpace = THREE.SRGBColorSpace;
+				const tx = wordTex(256, 64, ["Place", "night", "24時間 自習室"], (g, w, h, f) => {
+					g.fillStyle = "#141a30";
+					g.fillRect(0, 0, w, h);
+					g.fillStyle = "#9fd0ff";
+					g.font = "700 38px " + f;
+					g.textAlign = "center";
+					g.fillText("24時間 自習室", 128, 46, 244);
+				});
 				plane(4, 1, glowCol(new THREE.MeshBasicMaterial({map: tx}), 1.6), x, 3.4, z + 2.53);
 			}
 			plane(2, 2.2, winBlue, x, 1.2, z + 2.53);
@@ -39350,19 +39532,18 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		/* left: the name in light, a round shelf full of flowers */
 		{
 			const q = onWall(sh.left, 1, -W / 2, 0, 0),
-				tx = ctex(512, 160, (g, w, h) => {
-					g.clearRect(0, 0, w, h);
-					g.font = '800 104px "FF Maru",sans-serif';
+				tx = wordTex(512, 160, ["Place", "bloom", "ブルーム"], (g, w, h, f) => {
+					g.font = "800 104px " + f;
 					g.textAlign = "center";
 					g.lineJoin = "round";
 					g.shadowColor = "#ff7fa6";
 					g.shadowBlur = 26;
 					g.strokeStyle = "#ff86aa";
 					g.lineWidth = 15;
-					g.strokeText("ブルーム", w / 2, 116);
+					g.strokeText("ブルーム", w / 2, 116, w - 40);
 					g.shadowBlur = 0;
 					g.fillStyle = "#fff6ea";
-					g.fillText("ブルーム", w / 2, 116);
+					g.fillText("ブルーム", w / 2, 116, w - 40);
 				});
 			mesh(
 				new THREE.PlaneGeometry(2.3, 0.72),
@@ -39780,24 +39961,29 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			);
 			const q = onWall(g, 2, W / 2, 0, 1.8);
 			blind(q, 0, 3.1, 5, 0.62, 0.34, 15, [K.coral, K.white]);
-			const mb = ctex(512, 384, (g, w, h) => {
-				g.fillStyle = K.navy;
-				g.fillRect(0, 0, w, h);
-				g.textAlign = "center";
-				g.fillStyle = K.yellow;
-				g.font = '800 58px "FF Maru",sans-serif';
-				g.fillText("メニュー", w / 2, 78);
-				g.textAlign = "left";
-				g.font = '700 42px "FF Maru",sans-serif';
-				["コーヒー", "カフェラテ", "ココア", "ケーキ"].forEach((x, i) => {
-					g.fillStyle = [K.coral, K.mint, K.pink, K.yellow][i];
-					g.beginPath();
-					g.arc(88, 140 + i * 62, 13, 0, 7);
-					g.fill();
-					g.fillStyle = "#ffffff";
-					g.fillText(x, 124, 155 + i * 62);
-				});
-			});
+			const mb = wordTex(
+				512,
+				384,
+				["Voice", "board", "メニューコーヒーカフェラテココアケーキ"],
+				(g, w, h, f) => {
+					g.fillStyle = K.navy;
+					g.fillRect(0, 0, w, h);
+					g.textAlign = "center";
+					g.fillStyle = K.yellow;
+					g.font = "800 58px " + f;
+					g.fillText("メニュー", w / 2, 78);
+					g.textAlign = "left";
+					g.font = "700 42px " + f;
+					["コーヒー", "カフェラテ", "ココア", "ケーキ"].forEach((x, i) => {
+						g.fillStyle = [K.coral, K.mint, K.pink, K.yellow][i];
+						g.beginPath();
+						g.arc(88, 140 + i * 62, 13, 0, 7);
+						g.fill();
+						g.fillStyle = "#ffffff";
+						g.fillText(x, 124, 155 + i * 62, w - 150);
+					});
+				}
+			);
 			mesh(new THREE.PlaneGeometry(1.44, 1.08), M("#ffffff", {map: mb}), 0.95, 1.95, 0.05, q);
 			frameAt(q, 1.44, 1.08, {c: M(K.woodL), cols: 1, rows: 1, sill: 0, t: 0.07, x: 0.95, y: 1.95});
 			box(2.3, 0.05, 0.26, top, -1.1, 1.72, 0.14, q);
@@ -41149,7 +41335,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		box(3.04, 2.75, 0.06, M("#bfe0c0", {card: 1}), 0, 1.6, B + 0.03, sh.back);
 		box(3.04, 0.14, 0.14, wood, 0, 2.5, B + 0.4, sh.back);
 		{
-			const sc = ctex(256, 768, (g, w, h) => {
+			const sc = wordTex(256, 768, ["Place", "wa", "一歩"], (g, w, h, f) => {
 				g.fillStyle = "#fffdf4";
 				g.fillRect(0, 0, w, h);
 				g.fillStyle = "#5a76c8";
@@ -41159,7 +41345,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 				g.fillRect(0, 60, w, 8);
 				g.fillRect(0, h - 68, w, 8);
 				g.fillStyle = K.navy;
-				g.font = '800 150px "FF Maru",sans-serif';
+				g.font = "800 150px " + f;
 				g.textAlign = "center";
 				g.fillText("一", 128, 270);
 				g.fillText("歩", 128, 450);
@@ -41698,45 +41884,50 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		}
 		/* pin boards: cork, paper and pins */
 		const board = (draw, x, z, g0) => {
-			const tx = ctex(512, 224, (g, w, h) => {
-				g.fillStyle = "#f0c890";
-				g.fillRect(0, 0, w, h);
-				const rr = row(11);
-				for (let k = 0; k < 260; k++) {
-					g.fillStyle = k % 2 ? "rgba(200,140,90,.35)" : "rgba(255,240,205,.5)";
-					g.beginPath();
-					g.arc(rr() * w, rr() * h, 1.6, 0, 7);
-					g.fill();
+			const tx = wordTex(
+				512,
+				224,
+				["Voice", "note", t("nsBoard1") + t("nsBoard2") + t("nsBoard3")],
+				(g, w, h, font) => {
+					g.fillStyle = "#f0c890";
+					g.fillRect(0, 0, w, h);
+					const rr = row(11);
+					for (let k = 0; k < 260; k++) {
+						g.fillStyle = k % 2 ? "rgba(200,140,90,.35)" : "rgba(255,240,205,.5)";
+						g.beginPath();
+						g.arc(rr() * w, rr() * h, 1.6, 0, 7);
+						g.fill();
+					}
+					draw((x0, y0, pw, ph, turn, col, pin, f) => {
+						g.save();
+						g.translate(x0 + pw / 2, y0 + ph / 2);
+						g.rotate(turn);
+						g.fillStyle = "rgba(120,80,120,.25)";
+						g.beginPath();
+						g.roundRect(-pw / 2 + 3, -ph / 2 + 5, pw, ph, 7);
+						g.fill();
+						g.fillStyle = col;
+						g.beginPath();
+						g.roundRect(-pw / 2, -ph / 2, pw, ph, 7);
+						g.fill();
+						g.fillStyle = K.navy;
+						g.textAlign = "center";
+						g.textBaseline = "middle";
+						f?.(g, pw, ph, font);
+						g.fillStyle = pin;
+						g.beginPath();
+						g.arc(0, -ph / 2 + 8, 6, 0, 7);
+						g.fill();
+						g.restore();
+					});
 				}
-				draw((x0, y0, pw, ph, turn, col, pin, f) => {
-					g.save();
-					g.translate(x0 + pw / 2, y0 + ph / 2);
-					g.rotate(turn);
-					g.fillStyle = "rgba(120,80,120,.25)";
-					g.beginPath();
-					g.roundRect(-pw / 2 + 3, -ph / 2 + 5, pw, ph, 7);
-					g.fill();
-					g.fillStyle = col;
-					g.beginPath();
-					g.roundRect(-pw / 2, -ph / 2, pw, ph, 7);
-					g.fill();
-					g.fillStyle = K.navy;
-					g.textAlign = "center";
-					g.textBaseline = "middle";
-					f?.(g, pw, ph);
-					g.fillStyle = pin;
-					g.beginPath();
-					g.arc(0, -ph / 2 + 8, 6, 0, 7);
-					g.fill();
-					g.restore();
-				});
-			});
+			);
 			const g = onWall(g0, x < 0 ? 1 : 2, x, 1.85, z);
 			mesh(new THREE.PlaneGeometry(2.9, 1.27), M("#ffffff", {map: tx}), 0, 0, 0.05, g);
 			frameAt(g, 2.9, 1.27, {c: wood, cols: 1, rows: 1, sill: 0, t: 0.08});
 		};
-		const say = (key, px) => (g, w) => {
-				g.font = `700 ${px}px "FF Maru",sans-serif`;
+		const say = (key, px) => (g, w, h, f) => {
+				g.font = `700 ${px}px ${f}`;
 				g.fillText(t(key), 0, 4, w - 16);
 			},
 			lines = n => (g, w, h) => {
@@ -42523,56 +42714,61 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		/* the blackboard with today's date and a chalk message */
 		{
 			const d = new Date(),
-				tx = ctex(1024, 256, (g, w, h) => {
-					g.fillStyle = "#3b8a6c";
-					g.fillRect(0, 0, w, h);
-					const rr = row(9);
-					g.fillStyle = "rgba(255,255,255,.05)";
-					for (let k = 0; k < 26; k++) {
-						g.beginPath();
-						g.ellipse(rr() * w, rr() * h, 90, 12, -0.12, 0, 7);
-						g.fill();
-					}
-					g.fillStyle = "#fffdf2";
-					g.font = '800 60px "FF Maru",sans-serif';
-					g.textAlign = "center";
-					g.fillText(t("board1"), w * 0.44, h * 0.47);
-					g.font = '700 36px "FF Maru",sans-serif';
-					g.fillStyle = "#fff0a8";
-					g.fillText(t("board2"), w * 0.44, h * 0.74);
-					g.fillStyle = "#fffdf2";
-					g.textAlign = "right";
-					g.font = '700 30px "FF Maru",sans-serif';
-					g.fillText(t("boardDate", {m: d.getMonth() + 1, d: d.getDate()}), w - 28, 52);
-					g.fillText(t("boardDuty"), w - 28, 96);
-					/* drawn in chalk: a star, a flower, a cloud */
-					const chalk = (c, f) => {
-						g.strokeStyle = c;
-						g.lineWidth = 5;
-						g.lineJoin = g.lineCap = "round";
-						g.beginPath();
-						f();
-						g.stroke();
-					};
-					chalk("#ffe58a", () => {
-						for (let k = 0; k <= 10; k++) {
-							const a = (k / 10) * Math.PI * 2 - Math.PI / 2,
-								r = k % 2 ? 20 : 42;
-							g.lineTo(100 + Math.cos(a) * r, 120 + Math.sin(a) * r);
+				tx = wordTex(
+					1024,
+					256,
+					["Voice", "board", t("board1") + t("board2") + t("boardDuty") + "0123456789月日"],
+					(g, w, h, f) => {
+						g.fillStyle = "#3b8a6c";
+						g.fillRect(0, 0, w, h);
+						const rr = row(9);
+						g.fillStyle = "rgba(255,255,255,.05)";
+						for (let k = 0; k < 26; k++) {
+							g.beginPath();
+							g.ellipse(rr() * w, rr() * h, 90, 12, -0.12, 0, 7);
+							g.fill();
 						}
-					});
-					for (let k = 0; k < 5; k++)
-						chalk("#ffb7cb", () =>
-							g.arc(w - 120 + Math.cos(k * 1.2566) * 20, 184 + Math.sin(k * 1.2566) * 20, 14, 0, 7)
-						);
-					chalk("#fff0a8", () => g.arc(w - 120, 184, 7, 0, 7));
-					chalk("#bfe6ff", () => {
-						g.arc(66, 214, 15, Math.PI * 0.6, Math.PI * 1.6);
-						g.arc(92, 200, 20, Math.PI * 1.1, Math.PI * 1.9);
-						g.arc(122, 212, 16, Math.PI * 1.4, Math.PI * 0.4);
-						g.closePath();
-					});
-				});
+						g.fillStyle = "#fffdf2";
+						g.font = "800 60px " + f;
+						g.textAlign = "center";
+						g.fillText(t("board1"), w * 0.44, h * 0.47);
+						g.font = "700 36px " + f;
+						g.fillStyle = "#fff0a8";
+						g.fillText(t("board2"), w * 0.44, h * 0.74);
+						g.fillStyle = "#fffdf2";
+						g.textAlign = "right";
+						g.font = "700 30px " + f;
+						g.fillText(t("boardDate", {m: d.getMonth() + 1, d: d.getDate()}), w - 28, 52);
+						g.fillText(t("boardDuty"), w - 28, 96);
+						/* drawn in chalk: a star, a flower, a cloud */
+						const chalk = (c, f) => {
+							g.strokeStyle = c;
+							g.lineWidth = 5;
+							g.lineJoin = g.lineCap = "round";
+							g.beginPath();
+							f();
+							g.stroke();
+						};
+						chalk("#ffe58a", () => {
+							for (let k = 0; k <= 10; k++) {
+								const a = (k / 10) * Math.PI * 2 - Math.PI / 2,
+									r = k % 2 ? 20 : 42;
+								g.lineTo(100 + Math.cos(a) * r, 120 + Math.sin(a) * r);
+							}
+						});
+						for (let k = 0; k < 5; k++)
+							chalk("#ffb7cb", () =>
+								g.arc(w - 120 + Math.cos(k * 1.2566) * 20, 184 + Math.sin(k * 1.2566) * 20, 14, 0, 7)
+							);
+						chalk("#fff0a8", () => g.arc(w - 120, 184, 7, 0, 7));
+						chalk("#bfe6ff", () => {
+							g.arc(66, 214, 15, Math.PI * 0.6, Math.PI * 1.6);
+							g.arc(92, 200, 20, Math.PI * 1.1, Math.PI * 1.9);
+							g.arc(122, 212, 16, Math.PI * 1.4, Math.PI * 0.4);
+							g.closePath();
+						});
+					}
+				);
 			mesh(new THREE.PlaneGeometry(6.4, 1.6), M("#ffffff", {map: tx}), 0, 1.85, F + 0.06, frontWall);
 			for (const y of [2.7, 1.0])
 				box(6.76, 0.12, y < 2 ? 0.18 : 0.1, wood, 0, y, F + (y < 2 ? 0.1 : 0.06), frontWall);
@@ -42735,18 +42931,18 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		pinned(onWall(seatSide, 3, 0, 0, B), -0.4, 1.95, 4.24, 1.05);
 		/* the motto of the class beside the blackboard, a loudspeaker */
 		{
-			const tx = ctex(512, 160, g => {
+			const tx = wordTex(512, 160, ["Voice", "note", t("mottoT") + t("motto")], (g, w, h, f) => {
 				g.fillStyle = "#fffdf4";
 				g.fillRect(0, 0, 512, 160);
 				g.strokeStyle = K.gold;
 				g.lineWidth = 12;
 				g.strokeRect(6, 6, 500, 148);
 				g.fillStyle = K.navy;
-				g.font = '700 30px "FF Maru",sans-serif';
+				g.font = "700 30px " + f;
 				g.textAlign = "center";
 				g.fillText(t("mottoT"), 256, 54);
-				g.font = '800 46px "FF Maru",sans-serif';
-				g.fillText(t("motto"), 256, 118);
+				g.font = "800 46px " + f;
+				g.fillText(t("motto"), 256, 118, w - 50);
 			});
 			mesh(new THREE.PlaneGeometry(1.7, 0.53), M("#ffffff", {map: tx}), 4.9, 2.55, F + 0.02, frontWall);
 			framed(4.9, 1.75, F + 0.03, 0, 0.9, 0.66, 0, frontWall);
@@ -44381,6 +44577,7 @@ $("examsOver").onclick = e => {
 };
 /* ================= settings ================= */
 function renderPrefs() {
+	if (P.let || P.look === "retro") lettersName().catch(() => {});
 	$("lang").value = P.lang;
 	$("nick").value = P.nick;
 	$("dream").value = P.dream || "";
@@ -44878,7 +45075,7 @@ function keepFiles() {
 		/* every address of this version: what is not in the list belongs to an older one and is thrown away */
 		files = Object.keys(FILES).map(asset),
 		/* the small pictures of the rooms, which the first visit did not show yet. The large pictures (0.5 MB) are kept one by one when they are looked at; without a connection the small one takes the place */
-		more = ["js/qr.js", "js/week.js", "js/story.js"]
+		more = ["js/qr.js", "js/week.js", "js/story.js", "js/letters.js"]
 			.concat(Object.keys(FILES).filter(f => f.startsWith("places/s/")))
 			.map(asset);
 	const tell = async () => {
@@ -44991,8 +45188,34 @@ $("season").onchange = e => {
 $("look").onchange = e => {
 	P.look = e.target.value;
 	saveP();
+	/* レトロ comes with pixel letters, unless the student chose others */
+	Letters.set(P);
 	Map3D.look?.();
 };
+/* 文字のきせかえ (js/letters.js). part "fig": the figures of the clock, otherwise the letters */
+Object.assign(I18N.ja, {
+	ltTile: "文字",
+	ltFig: "時計の数字をえらぶ",
+	ltNo: "文字のきせかえを開けませんでした。つながっているときに、もう一度開いてください。"
+});
+async function lettersName() {
+	const row = document.querySelector("[id=letVal]");
+	if (row) row.textContent = (await import("./js/letters.js")).name(P, Letters);
+}
+window.openLetters = async part => {
+	try {
+		(await import("./js/letters.js")).open(
+			{P, saveP, Letters, after: () => lettersName().catch(() => {})},
+			part
+		);
+	} catch (e) {
+		msg("ltNo");
+	}
+};
+document.addEventListener("click", e => {
+	const b = e.target.closest?.("[data-letters]");
+	if (b) window.openLetters(b.dataset.letters);
+});
 /* the colours of the screen; the first is called cream in what is stored, because it once was */
 const THEMES = [
 	["cream", "#5aa9ee"],
@@ -45130,6 +45353,8 @@ Object.assign(I18N.ja, {
 	wk0: "今週",
 	wk1: "先週",
 	wkSubj: "科目も入れる",
+	wkStyle: "まとめの文字",
+	wkStyleNo: "この文字は、つながっているときに使えます。",
 	wkSave: "画像を保存する",
 	wkNote: "この画面を見せるか、画像にして残せます。名前は入りません。この画像はどこにも送りません。",
 	wkIos: "次に出る画面で「画像を保存」を選んでください。",
@@ -45141,6 +45366,8 @@ Object.assign(I18N.ja, {
 const Week = {
 	back: 0,
 	subj: true,
+	/* the letters of the picture (STYLES in js/week.js) */
+	style: "maru",
 	pic: null,
 	n: 0,
 	open() {
@@ -45150,13 +45377,20 @@ const Week = {
 			d.id = "wk";
 			d.className = "sheet";
 			d.setAttribute("aria-labelledby", "wkT");
-			d.innerHTML = `<div class="sh"><span class="sh-ic">${ic("chart")}</span><h2 id="wkT" tabindex="-1" autofocus>${esc(t("wkT"))}</h2><button type="button" class="close" aria-label="閉じる">✕</button></div><div class="u-tabs" role="group" aria-label="${esc(t("wkWhich"))}">${[0, 1].map(i => `<button type="button" data-w="${i}">${esc(t("wk" + i))}</button>`).join("")}</div><div class="wkpic" id="wkPic" role="status"></div><div class="row"><label for="wkS">${esc(t("wkSubj"))}</label><input type="checkbox" class="sw" id="wkS" checked></div><p class="note">${esc(t("wkNote"))}</p><div class="plfoot"><div class="acts"><button type="button" class="btn main" id="wkSave">${esc(t("wkSave"))}</button></div></div>`;
+			d.innerHTML = `<div class="sh"><span class="sh-ic">${ic("chart")}</span><h2 id="wkT" tabindex="-1" autofocus>${esc(t("wkT"))}</h2><button type="button" class="close" aria-label="閉じる">✕</button></div><div class="u-tabs" role="group" aria-label="${esc(t("wkWhich"))}">${[0, 1].map(i => `<button type="button" data-w="${i}">${esc(t("wk" + i))}</button>`).join("")}</div><div class="wkpic" id="wkPic" role="status"></div><div class="u-tabs" id="wkF" role="group" aria-label="${esc(t("wkStyle"))}"></div><div class="row"><label for="wkS">${esc(t("wkSubj"))}</label><input type="checkbox" class="sw" id="wkS" checked></div><p class="note">${esc(t("wkNote"))}</p><div class="plfoot"><div class="acts"><button type="button" class="btn main" id="wkSave">${esc(t("wkSave"))}</button></div></div>`;
 			document.body.append(d);
 			d.querySelector(".close").onclick = () => d.close();
 			d.querySelector(".u-tabs").onclick = e => {
 				const b = e.target.closest("button");
 				if (!b) return;
 				this.back = +b.dataset.w;
+				this.draw();
+			};
+			/* the look of the letters: chips made once the names are here (draw) */
+			$("wkF").onclick = e => {
+				const b = e.target.closest("button");
+				if (!b) return;
+				this.style = b.dataset.f;
 				this.draw();
 			};
 			$("wkS").onchange = e => {
@@ -45178,7 +45412,7 @@ const Week = {
 		let html = `<p class="empty">${esc(t("wkNo"))}</p>`,
 			pic = null;
 		try {
-			const {weekOf, drawWeek} = await import("./js/week.js"),
+			const {weekOf, drawWeek, STYLES} = await import("./js/week.js"),
 				/* the study day begins at 4:00 here, too */
 				w = weekOf(
 					sessions.map(s => ({...s, start: s.start - DAY_FROM * 3600e3})),
@@ -45187,6 +45421,16 @@ const Week = {
 					studyDate()
 				),
 				css = getComputedStyle(document.documentElement);
+			if (!$("wkF").firstChild)
+				$("wkF").innerHTML = STYLES.map(
+					([k, name]) => `<button type="button" data-f="${k}">${esc(name)}</button>`
+				).join("");
+			$("wkF").hidden = !w.total;
+			if (this.style !== "maru" && !(await Letters.link("look/" + this.style))) {
+				this.style = "maru";
+				msg("wkStyleNo");
+			}
+			for (const b of $("wkF").children) b.setAttribute("aria-pressed", String(b.dataset.f === this.style));
 			if (!w.total) html = `<p class="empty">${esc(t("wkNone"))}</p>`;
 			else {
 				pic = await drawWeek(w, {
@@ -45194,7 +45438,8 @@ const Week = {
 					/* a canvas does not know var(--…) */
 					catColor: (c, n) =>
 						subjCol(c, n).replace(/^var\((--[\w-]+)\)$/, (m, v) => css.getPropertyValue(v).trim()),
-					subjects: this.subj
+					subjects: this.subj,
+					style: this.style
 				});
 				pic.name = `focusfamily-${ymd(w.from)}.png`;
 			}

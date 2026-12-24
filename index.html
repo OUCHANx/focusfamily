@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-nbDa2NNVqZ8MMQZrRtvMphFv+iWXh1Qhwwt5r7yjPNw=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-s2gnvzF+sCXwlX527YaE4t9sT2ZD2rZonb2RLUMPPVI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-nbDa2NNVqZ8MMQZrRtvMphFv+iWXh1Qhwwt5r7yjPNw=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-LIfiN0+Zea6hjo7tL3YVUr3ScZYa24jCkHebOWHA+6s='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -7589,25 +7589,25 @@ body:has(#startD[open]) :is(.over,.stage .hud,.stage .sessbar){
 	}
 }
 @media (max-height:700px){
-	.reward .rsum:has(~.ru){
+	.reward .rsum:has(~:is(.ru,.rask)){
 		display:flex;
 		align-items:baseline;
 		justify-content:center;
 		flex-wrap:wrap;
 		gap:0 var(--space-3)
 	}
-	.reward .rsum:has(~.ru) .rs{
+	.reward .rsum:has(~:is(.ru,.rask)) .rs{
 		display:none
 	}
-	.reward .rsum:has(~.ru) :is(.rm,.rg){
+	.reward .rsum:has(~:is(.ru,.rask)) :is(.rm,.rg){
 		margin:0 0 var(--space-1);
 		font-size:var(--fs-2);
 		white-space:nowrap
 	}
-	.reward .rsum:has(~.ru) .rm b{
+	.reward .rsum:has(~:is(.ru,.rask)) .rm b{
 		font-size:var(--fs-6)
 	}
-	.reward .rsum:has(~.ru) .rg{
+	.reward .rsum:has(~:is(.ru,.rask)) .rg{
 		font-size:var(--fs-5)
 	}
 	.reward .ru~.rn,.reward .rglow.st:has(+.rbody .ru){
@@ -7876,27 +7876,27 @@ body:has(#startD[open]) :is(.over,.stage .hud,.stage .sessbar){
 	height:22px;
 	accent-color:var(--lamp2)
 }
-/* a to-do on the card: its question must be in sight too. The sum takes one line (the to-do says what it was), and on a low screen the character makes room */
+/* the question must be in sight too: beside something that opened or a to-do the sum takes one line, and on a low screen the character makes room */
 @media (max-height:860px){
-	.reward .rsum:has(~.rask .rtodo){
+	.reward .rsum:has(~.ru~.rask,~.rask .rtodo){
 		display:flex;
 		align-items:baseline;
 		justify-content:center;
 		flex-wrap:wrap;
 		gap:0 var(--space-3)
 	}
-	.reward .rsum:has(~.rask .rtodo) .rs{
+	.reward .rsum:has(~.ru~.rask,~.rask .rtodo) .rs{
 		display:none
 	}
-	.reward .rsum:has(~.rask .rtodo) :is(.rm,.rg){
+	.reward .rsum:has(~.ru~.rask,~.rask .rtodo) :is(.rm,.rg){
 		margin:0 0 var(--space-1);
 		font-size:var(--fs-2);
 		white-space:nowrap
 	}
-	.reward .rsum:has(~.rask .rtodo) .rm b{
+	.reward .rsum:has(~.ru~.rask,~.rask .rtodo) .rm b{
 		font-size:var(--fs-6)
 	}
-	.reward .rsum:has(~.rask .rtodo) .rg{
+	.reward .rsum:has(~.ru~.rask,~.rask .rtodo) .rg{
 		font-size:var(--fs-5)
 	}
 }
@@ -7939,7 +7939,28 @@ body:has(#startD[open]) :is(.over,.stage .hud,.stage .sessbar){
 		position:absolute;
 		clip-path:inset(50%)
 	}
-	.reward .rcare:has(~.rask .rtodo){
+	/* without a to-do the answers stand in one row with today */
+	.reward .rask:not(:has(.rtodo)){
+		display:inline-flex;
+		margin:0 var(--space-2);
+		vertical-align:middle
+	}
+	.reward .ru~.rask>#rwFeelL{
+		position:absolute;
+		clip-path:inset(50%)
+	}
+	.reward .ru~.rask~:is(.rday,.rtasks){
+		margin:0 var(--space-1);
+		font-size:var(--fs-2)
+	}
+	.reward .ru~.rask:not(:has(.rtodo)){
+		margin:0 var(--space-1)
+	}
+	/* the main button says it already */
+	.reward .ru~.rask~.rday~.rwhy{
+		display:none
+	}
+	.reward .rcare:has(~.rask){
 		margin:0;
 		padding:0;
 		background:none
@@ -11640,6 +11661,11 @@ const Float = (() => {
 			for (const k of ["top", "bottom", "max-height", "transform"]) e.style.removeProperty(k);
 			if (!open(id)) continue;
 			const r = box(e);
+			/* the reward card opens with a small jump: its place counts, not the smaller picture of that moment */
+			if (id === "reward") {
+				r.y -= (e.offsetHeight - r.height) / 2;
+				r.height = e.offsetHeight;
+			}
 			let top = r.top,
 				end = r.bottom,
 				lid = S.top + 8;
@@ -11661,6 +11687,8 @@ const Float = (() => {
 					if (across(b, r) && b.top - 8 < end) end = b.top - 8;
 					/* pushed down by the buttons above: it moves down as a whole while there is room, and only then gets shorter */
 					if (top > r.top) end = Math.max(end, Math.min(b.top - 8, top + r.height));
+					/* cut off by the bar below: it moves up while there is room */
+					if (end < r.bottom) top = Math.max(lid, Math.min(top, end - r.height));
 				}
 			}
 			if (top > r.top || end < r.bottom) {

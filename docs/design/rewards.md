@@ -3,7 +3,7 @@
 What a student gets, when, and why. The rules stand in `js/day.js` and `js/journey.js` (no screen, no storage: it is handed the records and answers), the screen in `index.html` (`const Day`, `today's goal on the screen`). `node tools/daytest.mjs` checks both. Change the numbers here and there in the same commit.
 
 ## The three rules behind it
-1. **It is fine to stop.** Every day has an end that can be reached. When the goal is reached the app says so and does not ask for more.
+1. **It is fine to stop.** Every day has an end that can be reached. When the goal is reached the app says so and does not ask for more: from that card on the quiet answer is the orange one, no next station is named, and the break ends with ここまでにしますか？.
 2. **Nothing is taken away.** No counter jumps back to 0, no list of what was missed, no points lost, no word like 途切れた or 失敗. The best record is always shown.
 3. **While a session runs there is nothing but the time.** No ring, no tasks, no points.
 
@@ -47,6 +47,8 @@ One per minute, and a bonus for finishing:
 - Why: with the same bonus for every length, five sessions of 5 minutes paid more than twice as much as one of 25.
 
 ## The reward card
+- **Order**: minutes and あかり, what opened, rest, today's goal, tomorrow, what was paid, the next station. What opened must be in sight without scrolling at 390x664, 360x640 and 320x568: on such a card the line about tomorrow is left out, and on low screens also the subject and the next station; several tasks become one line.
+- A thing is only paid when the student did it: the furniture of a new home (`STARTER`) does not count as placed.
 - Quests that are finished are paid in the same card, together with the tasks (`Day.card`, `Quests.settle`): three lines at most, one on a low screen. What was finished without a session can still be taken in the quest book.
 - **One offer on a card**, the first of the list `OFFERS` in `index.html` that is due: a new part of the story, backup, home screen, exam date (受験, three cards at most), a plan for tomorrow, the way to My Home. A new offer goes into this list and nowhere else.
 - **The first reward** is three short cards (`First`): what was earned and what あかり are for; the character is born and gets a name (it stays on the device, `prefs.spName`); tomorrow, and what is open now. とばす and ✕ end them.
@@ -65,13 +67,14 @@ One line of stations in study hours; the page 物語 shows it. When something st
 
 - **One number.** The reward card and the page name the next station only, with one bar. It is never more than 5 hours away up to 200 h, 10 after that. What comes later is drawn as an empty stone without words. The ring around the character shows the way to its next form; how long that takes is said only from 10 hours before.
 - **What opened** is told once, on the reward card: a place, a chapter or a new form large, the rest in one line. 「…」を読む is then the offer of the card, except when the card asks for rest. A dot at その他 and 物語 waits until the page was opened. Things that were open before are never news.
+- **Places** are no stations any more once five invited friends have opened them all.
 - **Not in hours**: looks for sessions or weeks, and the quest chapter, stand beside いまここ, not on the bar.
 - **The character** is born with the first session, has the colour of the most studied subject from 10 h, shines when today's goal is reached and rests under its leaf at night, on a free day once the week is reached, and when a break is due. It is never sad, never shrinks and never asks for anything.
 - **The story**: ともる looks for the diary of the lighthouse and finds that it was only asleep. Two or three sentences a page, one picture of its own for each page. No motto, no lamps, and no promise that studying lights the town: 灯り belongs to the story and is not a mechanic. A new page goes into `BOOK`; the check refuses a picture that is there already.
 - Read marks are kept by chapter number (`prefs.read`): never renumber.
 
 ## Night and long days
-Words and the order of the two answers. Study is never blocked and never pays less (`careOf`, `breakOf` in `js/day.js`).
+Words and the order of the two answers; the welcome card does not come from 23:00 to 04:00. Study is never blocked and never pays less (`careOf`, `breakOf` in `js/day.js`).
 
 | When | The card says | Main answer | Break |
 |---|---|---|---|
@@ -79,14 +82,14 @@ Words and the order of the two answers. Study is never blocked and never pays le
 | three hours in a day, and each three after that | 今日は…集中しました。長めに休みましょう。 | 休憩する | 20 min |
 | 90 minutes with no break of 4 minutes | …つづけて集中しました。すこし休みましょう。 | 休憩する | 10 min |
 
-もう1回集中する is always there as the second button. After a break at night the card asks ここまでにしますか？
+もう1回集中する is always there as the second button. After a break at night, or once the goal is reached, the card asks ここまでにしますか？
 
 ## Tomorrow
 - One line when the goal is reached or from 20:00: which day of the week tomorrow would be, or that a day off is fine. After midnight it says つぎの日.
 - あしたの同じ時間に予定を入れる saves a calendar file made on the device (`calFile`), once a day, not for sessions that began after 22:30 or before 5:00.
 
 ## The welcome card
-On the first opening of a study day (`Hello`, `prefs.helloD`): name, yesterday's minutes, the days of this week, the first open to-do and one button that starts the timer with the last room, subject and length. After three days away, or with no record yet: ten minutes. Never on the first day, over a running session, or when today already has a record.
+On the first opening of a study day (`Hello`, `prefs.helloD`): name, yesterday's minutes, the days of this week, the first open to-do and one button that starts the timer with the last room, subject and length. After three days away, or with no record yet: ten minutes, for this one session only (`startOnce`: もう1回 knows them, the usual length comes back). The timetable of 定期テスト starts from here, and from つづきから, only when the student has chosen it himself (`testSet`). Never at night, on the first day, over a running session, or when today already has a record.
 
 ## はなれた時間
 Minutes in which the screen was off or another app was in front are written into the record as はなれた時間. They are shown as they are, with the note that studying on paper is among them. They change neither the minutes nor the reward, and stay on the device.

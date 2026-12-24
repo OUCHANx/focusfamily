@@ -17,7 +17,7 @@ const FILES = {
 	"places/*.webp": p => listOf(p, "MAPS"),
 	"places/s/*.webp": p => listOf(p, "MAPS"),
 	"assets/items/*.png": p => listOf(p, "CATALOG"),
-	"assets/skins/*.png": () => null
+	"assets/skins/*.webp": () => null
 };
 /* ids that the program takes from somewhere else, written as in the code, and where they are checked */
 const OPEN = {

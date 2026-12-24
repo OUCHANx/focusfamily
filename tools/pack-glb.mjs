@@ -19,6 +19,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.join(HERE
 const TOWN = path.join(HERE, "blender", "town", "out"), HOUSES = ["cafe", "bloom", "school", "green", "light", "station", "wa", "roof", "night", "obs"];
 export const FILES = {
 	houses: {out: "houses.glb", clay: HOUSES},
+	/* all parts of the people, and a simple shape of each for far away (tools/blender/people/) */
 	chibi: {out: "chibi.glb", bits: 14},
 	/* square, water, trees, rails, train and the country outside: tools/blender/town/houses/plaza.py */
 	plaza: {out: "plaza.glb", clay: ["plaza"]},
@@ -26,7 +27,6 @@ export const FILES = {
 	kaykit: {out: "kaykit.glb", bits: 13, shade: 1, webp: [0, 1024], drop: ["box_A", "lamp_table", "pictureframe_large_A", "pillow_A", "pot_A", "rug_rectangle_stripes_A", "shelf_papertowel_decorated", "table_medium", "trash_A"]},
 	props: {out: "props.glb", bits: 14},
 	kit: {out: "kit.glb"},
-	chars: {out: "chars.glb", bits: 14},
 	town: {out: "town.glb"}
 };
 /* what is inside a .glb: triangles, corners, materials, node names and the size of every named shape in its own space (works for plain and packed files) */

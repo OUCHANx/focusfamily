@@ -2,7 +2,7 @@
    As many figures as people really study now (24 at the most), and a few 見本 people while the town is empty: those are pale and carry their sign.
    Nobody can be recognised: a figure stands for a number, not for a person. They come out of a door, walk round the square to another house, or read on a bench.
    Where everybody is follows from the time alone, so the scheduler of the app decides how often it is drawn; nothing here asks for a picture.
-   One light shape per hairstyle, drawn by instancing: legs, arms and the seat on the bench are bent in the shader. */
+   How they look comes from js/chibi.js (Crowd), like everybody in the rooms. */
 
 export const MOST = 24;
 /* small random numbers that come out the same for the same seed */
@@ -74,62 +74,6 @@ export function crowd(lay, {seed = 1, weigh = () => 0} = {}) {
       if (gone) all.splice(0, all.length, ...all.filter(f => !f.gone)) }};
 }
 
-/* ---------- what they look like: the proportions of our characters (docs/character/model-sheet.json) in about 1,450 triangles (24 of them: 35,000) ---------- */
-const HIP = .46, CLOTH = 0, HAIR = 1, SKIN = 2, PANTS = 3, OWN = 4, STILL = 0, LEG = 1, ARM = 3, BOOK = 5;
-export function figure(THREE, style) {
-  const pos = [], nor = [], col = [], part = [], ix = [], v = new THREE.Vector3(), nm = new THREE.Matrix3();
-  /* own: a fixed colour, for what everybody has alike; limb: what bends it; shade: darker below, like the baked shade of the others */
-  const put = (g, zone, limb = STILL, m = null, own = null, shade = null) => { const p = g.attributes.position, n = g.attributes.normal, at = pos.length/3, c = own && new THREE.Color(own); if (m) nm.getNormalMatrix(m);
-    for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); if (m) v.applyMatrix4(m); pos.push(v.x, v.y, v.z); const s = shade ? Math.min(1, shade[0] + (1 - shade[0])*Math.max(0, (v.y - shade[1])/(shade[2] - shade[1]))) : 1;
-      col.push((c ? c.r : 1)*s, (c ? c.g : 1)*s, (c ? c.b : 1)*s); v.fromBufferAttribute(n, i); if (m) v.applyMatrix3(nm).normalize(); nor.push(v.x, v.y, v.z); part.push(zone, limb) }
-    const q = g.index ? [...g.index.array] : [...Array(p.count).keys()]; for (const i of q) ix.push(at + i) };
-  const M = (x, y, z, sx = 1, sy = 1, sz = 1, rx = 0, rz = 0) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, 0, rz)), new THREE.Vector3(sx, sy, sz));
-  const turned = (list, n = 10) => new THREE.LatheGeometry(list.map(q => new THREE.Vector2(...q)), n), ball = (n = 10, k = 7, ...o) => new THREE.SphereGeometry(1, n, k, ...o);
-  /* clothes: narrow at the neck, a soft hem */
-  put(turned([[.12, .45], [.235, .47], [.245, .56], [.2, .78], [.13, .92], [.06, .95]]), CLOTH, STILL, null, null, [.72, .42, .8]);
-  for (const s of [-1, 1]) {
-    put(turned([[.001, .03], [.075, .035], [.088, .2], [.1, HIP + .06]], 7), PANTS, LEG + (s > 0), M(s*.092, 0, 0), null, [.8, .05, .45]);
-    put(ball(7, 5), OWN, LEG + (s > 0), M(s*.095, .055, -.03, .09, .06, .13), "#79523d");
-    put(turned([[.001, -.31], [.062, -.3], [.066, -.15], [.055, .02], [.001, .04]], 7), CLOTH, ARM + (s > 0), M(s*.19, .86, 0, 1, 1, 1, 0, s*.27), null, [.85, .5, .85]);
-    put(ball(6, 4), SKIN, ARM + (s > 0), M(s*.283, .53, 0, .062, .062, .062));
-  }
-  put(ball(14, 10), SKIN, STILL, M(0, 1.23, -.02, .345, .36, .325), null, [.86, .87, 1.15]);
-  /* the face, on the skin: eyes, cheeks, a small mouth */
-  const dot = (x, y, rx, ry, c, lift) => { const k = Math.sqrt(Math.max(0, 1 - (x/.345)**2 - ((y - 1.23)/.36)**2)), g = new THREE.CircleGeometry(1, 9), z = -.02 - .325*k - lift; put(g, OWN, STILL, new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), new THREE.Vector3(x/.345**2, (y - 1.23)/.36**2, -k/.325).normalize()), new THREE.Vector3(rx, ry, 1)), c) };
-  for (const s of [-1, 1]) { dot(s*.115, 1.19, .036, .054, "#33201a", .006); dot(s*.2, 1.11, .045, .028, "#f3a08c", .005) }
-  dot(0, 1.075, .024, .011, "#8a4434", .006);
-  /* hair: a cap that leaves the face free, a fringe, and what makes the style */
-  const cap = ball(14, 7, 0, Math.PI*2, 0, Math.PI*.56), H = [.62, .95, 1.5], p = cap.attributes.position;
-  for (let i = 0; i < p.count; i++) if (p.getZ(i) < -.15 && p.getY(i) < .42) { const y = .42 + (p.getY(i) - .42)*.12; p.setXYZ(i, p.getX(i), y, p.getZ(i)*(1.0 + .03*(i%2))) }   /* lifted off the forehead */
-  cap.computeVertexNormals(); put(cap, HAIR, STILL, M(0, 1.245, -.005, .385, .4, .372), null, H);
-  for (const [x, w, r] of [[-.19, .1, .5], [-.06, .12, .16], [.09, .125, -.2], [.215, .09, -.55]]) put(ball(7, 5), HAIR, STILL, M(x, 1.405, -.285 + Math.abs(x)*.42, w, .115, .06, .25, r), null, H);
-  for (const s of [-1, 1]) put(ball(7, 5), HAIR, STILL, M(s*.325, style === 1 ? 1.13 : 1.2, -.03, .07, style === 1 ? .25 : .17, .13), null, H);
-  if (style === 0) put(ball(10, 6), HAIR, STILL, M(0, 1.13, .1, .34, .22, .27), null, H);                                        /* short */
-  if (style === 1) put(turned([[.001, -.44], [.2, -.42], [.3, -.3], [.33, 0], [.25, .25]], 12), HAIR, STILL, M(0, 1.2, .06, 1.08, 1, .92), null, H);    /* long, over the shoulders (behind) */
-  if (style === 2) { put(ball(10, 6), HAIR, STILL, M(0, 1.15, .1, .33, .2, .26), null, H); put(ball(9, 6), HAIR, STILL, M(0, 1.63, .1, .15, .145, .15), null, H) }   /* a bun on top */
-  /* a book, open in the hands of whoever sits */
-  for (const s of [-1, 1]) { put(new THREE.BoxGeometry(.2, .018, .25), OWN, BOOK, M(s*.098, .69, -.42, 1, 1, 1, .5, s*.16), "#5d8076"); put(new THREE.BoxGeometry(.18, .02, .225), OWN, BOOK, M(s*.096, .702, -.418, 1, 1, 1, .5, s*.16), "#fdf6e6") }
-  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3)); g.setAttribute("aPart", new THREE.Float32BufferAttribute(part, 2)); g.setIndex(ix); return g;
-}
-export const STYLES = 3;
-/* one instanced shape per hairstyle. material: the plain material of the scene (it gets its colours from the instances) */
-export function folkMeshes(THREE, material) {
-  material.vertexColors = true; material.customProgramCacheKey = () => "folk";
-  material.onBeforeCompile = sh => {
-    sh.vertexShader = "attribute vec2 aPart;attribute vec3 iCloth,iHair,iSkin,iPants,iGait;\nmat2 folkTurn;float folkY;\n" + sh.vertexShader
-      .replace("#include <beginnormal_vertex>", `#include <beginnormal_vertex>
-{float l=aPart.y,s=mod(l,2.)<.5?1.:-1.,w=sin(iGait.x)*iGait.y*s;float a=l<.5?0.:l<2.5?mix(w*.6,1.42,iGait.z):l<4.5?mix(-w*.5,.95,iGait.z):0.;
-folkY=l<2.5?${HIP.toFixed(2)}:.86;folkTurn=mat2(cos(a),sin(a),-sin(a),cos(a));objectNormal.yz=folkTurn*objectNormal.yz;}`)
-      .replace("#include <begin_vertex>", `#include <begin_vertex>
-transformed.y-=folkY;transformed.yz=folkTurn*transformed.yz;transformed.y+=folkY;
-if(aPart.y>4.5)transformed*=step(.5,iGait.z);else if(aPart.y<.5||aPart.y>2.5)transformed.y+=abs(sin(iGait.x))*.03*iGait.y;`)
-      .replace("#include <color_vertex>", `#include <color_vertex>
-{float z=aPart.x;vColor.rgb*=z<.5?iCloth:z<1.5?iHair:z<2.5?iSkin:z<3.5?iPants:vec3(1.);}`);
-  };
-  return [...Array(STYLES)].map((_, k) => { const g = figure(THREE, k), m = new THREE.InstancedMesh(g, material, MOST + 6), at = {};
-    for (const n of ["iCloth", "iHair", "iSkin", "iPants", "iGait"]) g.setAttribute(n, at[n] = new THREE.InstancedBufferAttribute(new Float32Array((MOST + 6)*3), 3).setUsage(THREE.DynamicDrawUsage));
-    m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.frustumCulled = false; m.userData.noCast = true; m.userData.at = at; m.count = 0; return m });
-}
 /* flat pictures that always face the reader and never get smaller than they are drawn: [w, h] in points of the screen. For the sign 見本 */
 export function signMesh(THREE, map, [w, h], most) {
   const px = {value: new THREE.Vector2(1, 1)}, mat = new THREE.MeshBasicMaterial({map, transparent: true, toneMapped: false, fog: false, depthWrite: false});

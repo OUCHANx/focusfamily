@@ -11,9 +11,9 @@ let HS = 1.045, LEG = .4, HWR = 1;   // read from the GLB (extras on "head": ff_
 /* the hats in chibi.glb are made for a head with plain hair. How much higher and further back each one sits on every hair style (hair0 … hair12), in metres:
    measured in Blender (sh tools/blender/run.sh tools/blender/hatfit.py tools/build/chibi.glb js/chibi.js sheet.png), for my own character and for everybody else */
 export const HAT_SIT = {
-  beret: [[0.0, 0], [0.0, 0], [0.0, 0], [0.0, 0], [0.0, 0], [0.06, 0], [0.0, 0], [0.0, 0], [0.0, 0], [0.0, 0], [0.0, 0], [0.0, 0], [0.0, 0]],
+  beret: [[0.0, 0], [0.0, 0], [0.0, 0], [0.0, 0], [0.0, 0], [0.07, 0], [0.0, 0], [0.0, 0], [0.0, 0], [0.0, 0], [0.0, 0], [0.0, 0], [0.0, 0]],
   knit: [[0.105, 0.06], [0.0, 0.015], [0.025, 0.015], [0.0, 0], [0.0, 0.015], [0.145, 0], [0.06, 0.06], [0.065, 0], [0.01, 0.015], [0.0, 0], [0.005, 0.015], [0.0, -0.02], [0.06, 0.03]],
-  straw: [[0.06, 0.06], [0.0, 0], [0.005, 0], [0.0, 0], [0.0, 0], [0.08, -0.04], [0.0, 0.045], [0.02, 0.015], [0.0, 0], [0.0, 0], [0.0, 0], [0.0, 0], [0.005, 0]],
+  straw: [[0.065, 0.06], [0.0, 0], [0.015, 0], [0.0, 0], [0.0, 0], [0.125, -0.04], [0.015, 0.045], [0.025, 0.015], [0.0, 0], [0.0, 0], [0.0, 0], [0.0, 0], [0.01, 0]],
   crown: [[0.055, 0.015], [0.0, 0], [0.0, 0], [0.0, 0], [0.0, 0], [0.14, -0.02], [0.0, 0], [0.03, 0.015], [0.0, 0], [0.0, 0], [0.0, 0], [0.005, 0], [0.0, 0]]
 };
 export const hatSit = (k, hair) => HAT_SIT[k]?.[hair ?? 0] || [0, 0];
@@ -199,6 +199,18 @@ export function readParts(gltfScene) {
   return out;
 }
 
+/* whoever sits: clothes end on the seat (its top is at SEAT_Y). Without this the hem is wider than the seat and hangs over its front edge in drops.
+   The band between the belly and the hem is pressed together, so that the hem stays visible as a thin roll. One copy per shape, the original stays as it is for walking */
+const SEAT_Y = .505, BELLY = .56, sits = new WeakMap();
+export function onSeat(geo) {
+  if (sits.has(geo)) return sits.get(geo);
+  geo.computeBoundingBox(); const lo = geo.boundingBox.min.y; let g = geo;
+  if (lo < SEAT_Y) { g = geo.clone(); const p = g.getAttribute("position"), q = new THREE.BufferAttribute(new Float32Array(p.count*3), 3);
+    for (let i = 0; i < p.count; i++) { const y = p.getY(i); q.setXYZ(i, p.getX(i), y < BELLY ? SEAT_Y + .003 + (y - lo)/(BELLY - lo)*(BELLY - SEAT_Y - .003) : y, p.getZ(i)) }
+    g.setAttribute("position", q); g.computeBoundingBox(); g.computeBoundingSphere() }
+  sits.set(geo, g); return g;
+}
+
 /* ---------- a whole character as a group (walker, home desk, lab) ---------- */
 /* av: {hair, hc, skin, eyes, hat, glasses, eyeC, brow, mouth, cheek, ht, bd}; colours: cloth, pants, shoes. wear: {name: {geometry, material}}
    eyeC/brow/mouth/cheek give this character its own face atlas; ht (height) and bd (build) are 0..2 with 1 = standard. */
@@ -215,11 +227,12 @@ export function makeAvatar(parts, av = {}, {hq = true, cloth = "#82945E", pants 
   const clothM = clothMaterial({hq, color: O.cloth || cloth, ...(O.pattern || {})}), pantsM = clothMaterial({hq, color: O.pants || pants, ...(O.pantsPattern || {})}), legM = O.legs ? clothMaterial({hq, color: O.legs, ...(O.legPattern || {})}) : O.pantsPattern ? pantsM : null, shoeM = clothMaterial({hq, color: O.shoes || shoes}), soleM = clothMaterial({hq, color: sole});
   const armM = O.sleeve ? clothMaterial({hq, color: O.sleeve}) : clothM;   // jackets with a contrast sleeve
   const mesh = (g, m, parent) => { const x = new THREE.Mesh(g, m); x.castShadow = true; parent.add(x); return x };
-  mesh((O.top && parts[O.top]) || parts.body, clothM, bodyG);
+  const cut = k => seated && /^(body|top_|full_|bottom_)/.test(k) ? onSeat(parts[k]) : parts[k];
+  mesh(cut(O.top && parts[O.top] ? O.top : "body"), clothM, bodyG);
   for (const x of O.extras || []) { if (!parts[x.part]) continue;   // outfit parts (collar, hood, helmet, bag, book…)
     const m = x.alpha ? new THREE.MeshStandardMaterial({color: x.color, roughness: .3, metalness: 0, transparent: true, opacity: x.alpha, depthWrite: false, envMapIntensity: .15})   // clear glass (visor)
                       : clothMaterial({hq, color: x.color});
-    const e = mesh(parts[x.part], m, x.space === "head" ? headG : bodyG); if (x.alpha) e.renderOrder = 2 }
+    const e = mesh(cut(x.part), m, x.space === "head" ? headG : bodyG); if (x.alpha) e.renderOrder = 2 }
   const head = mesh(parts.head, skin, headG);
   const markSp = makeMark(); markSp.position.set(-.5, .42, 0); headG.add(markSp);   // beside the head, toward the viewer's right
   const hair = mesh(parts["hair" + (av.hair ?? 0)] || parts["hair" + ((av.hair ?? 0) % 4)] || parts.hair0, hairM, headG);

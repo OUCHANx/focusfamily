@@ -964,12 +964,20 @@ def wear_crown():
     return _set(join([ring] + pts, "wear_crown"), y=-.02, tip=4)
 
 def _lens(name, x, star=False):
-    if star:
-        bm = bmesh.new(); vs = []
-        for k in range(10):
-            r = .1 if k % 2 == 0 else .046; a = math.pi/2 + k*math.pi/5; vs.append(bm.verts.new((x + math.cos(a)*r, 0, math.sin(a)*r)))
-        bm.faces.new(vs); me = bpy.data.meshes.new(name); bm.to_mesh(me); o = link(me, name)
-        m = o.modifiers.new("t", "SOLIDIFY"); m.thickness = .016; apply(o, m); smooth(o, 0); return o
+    if star:   # a rim in the shape of a star, open in the middle and wider than the eye, so that the eyes stay visible (eye: about .05 to each side)
+        out = [(.126 if k % 2 == 0 else .076, math.pi/2 + k*math.pi/5) for k in range(10)]
+        line = []
+        for k, (r, a) in enumerate(out):   # every corner a little round
+            here = V((math.cos(a)*r, 0, math.sin(a)*r))
+            for n in (k - 1, k + 1):
+                q, b = out[n % 10]; line.append(here.lerp(V((math.cos(b)*q, 0, math.sin(b)*q)), .14))
+        bm = bmesh.new(); rings = []; m = len(line)
+        for k, p in enumerate(line):
+            d = (line[(k + 1) % m] - line[k - 1]).normalized(); side = d.cross(V((0, 1, 0))).normalized()
+            rings.append([bm.verts.new(p + V((x, 0, 0)) + side*(math.cos(t)*.0125) + V((0, math.sin(t)*.0095, 0))) for t in (math.pi/4 + math.pi/2*q for q in range(4))])
+        for k in range(m):
+            for q in range(4): bm.faces.new((rings[k][q], rings[k][(q + 1) % 4], rings[(k + 1) % m][(q + 1) % 4], rings[(k + 1) % m][q]))
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces); me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free(); o = link(me, name); smooth(o, 0); return o
     bpy.ops.mesh.primitive_torus_add(major_radius=.085, minor_radius=.0085, major_segments=24, minor_segments=8, location=(x, 0, 0)); o = bpy.context.object
     o.rotation_euler = (math.radians(90), 0, 0); bpy.ops.object.transform_apply(rotation=True); smooth(o, 0); return o
 
@@ -984,12 +992,12 @@ def _wire(name, pts, r, seg=6):   # thin bent rod
     me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free(); o = link(me, name); smooth(o, 0); return o
 
 def wear_glasses(star):
-    L = [_lens(f"wg{star}{g}", g*.127, star) for g in (-1, 1)] + [rbox(f"wgb{star}", (0, 0, .012), (.092, .009, .009), .003)]
+    L = [_lens(f"wg{star}{g}", g*.127, star) for g in (-1, 1)] + [rbox(f"wgb{star}", (0, 0, .034 if star else .012), (.034 if star else .092, .009, .009), .003)]
     o = join(L, "wear_star" if star else "wear_round")
     for v in o.data.vertices: v.co.y += .35 - 1.15*v.co.x**2; v.co.z -= .04   # follows the roundness of the face, a finger's breadth in front of the eyes
     T = []   # temples: along the side of the head to the ear
     for g in (-1, 1):
-        p = [(g*x, y, z) for x, y, z in ((.2, .304, -.02), (.25, .282, -.012), (.29, .243, -.002), (.335, .185, .008), (.366, .125, .015), (.384, .06, .02))]
+        p = [(g*x, y, z) for x, y, z in ([(.24, .285, -.002)] if star else [(.2, .304, -.02), (.25, .282, -.012)]) + [(.29, .243, -.002), (.335, .185, .008), (.366, .125, .015), (.388, .07, .02), (.405, .02, .024)]]
         T.append(_wire(f"wgt{star}{g}", p, .0055))
     return join([o] + T, "wear_star" if star else "wear_round")
 

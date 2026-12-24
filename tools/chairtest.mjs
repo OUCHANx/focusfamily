@@ -47,6 +47,41 @@ await p.evaluate(i => window.__ff.select(i), seat);
 const c = await look();
 say(c.mine === seat && !c.free.includes(seat) && c.free.length === a.free.length - 1, "a chosen chair has the orange ring instead", `seat ${seat}`);
 await p.screenshot({path: path.join(OUT, "chosen.png")});
+say(a.hem > 0.503 && a.hem < 0.52, "clothes of whoever sits end on the seat, nothing hangs over its edge", `lowest point ${a.hem?.toFixed(3)}, seat .505`);
+/* glasses: a ray from the front through the pupil and around it must not meet a rim; hats: from behind and above nothing of the hair comes through the top */
+const wear = await p.evaluate(() => Object.fromEntries(["star", "round", "beret", "straw", "hair5", "hair0", "hair2", "hair6"].map(k => [k, window.__ffShape(k)])));
+const cross = (P, Q, f) => f.map(t => t.map(i => P[i])).some(([a, b, c]) => {
+	/* seen from the front: is the point inside the triangle? */
+	const s = (u, v) => (v[0] - u[0]) * (Q[1] - u[1]) - (v[1] - u[1]) * (Q[0] - u[0]), k = [s(a, b), s(b, c), s(c, a)];
+	return k.every(x => x >= 0) || k.every(x => x <= 0);
+});
+const tri = x => Array.from({length: x.i.length / 3}, (_, k) => x.i.slice(k * 3, k * 3 + 3));
+for (const k of ["star", "round"]) {
+	const f = tri(wear[k]), eye = [-1, 1].flatMap(s => [[0, 0], [0.035, 0], [-0.035, 0], [0, 0.05], [0, -0.05]].map(([x, y]) => [s * 0.12 + x, -0.045 + y]));
+	say(!eye.some(q => cross(wear[k].p, q, f)), k === "star" ? "star glasses: both eyes can be seen" : "round glasses: both eyes can be seen");
+}
+/* over the middle of a hat its highest point must be higher than the hair below it */
+const topAt = (x, up, back, hx, hz) => {
+	let y = -9;
+	for (const t of tri(x)) {
+		const [a, b, c] = t.map(i => x.p[i]), z = hz - back, d = (b[2] - c[2]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[2] - c[2]);
+		if (Math.abs(d) < 1e-9) continue;
+		const u = ((b[2] - c[2]) * (hx - c[0]) + (c[0] - b[0]) * (z - c[2])) / d, v = ((c[2] - a[2]) * (hx - c[0]) + (a[0] - c[0]) * (z - c[2])) / d;
+		if (u >= 0 && v >= 0 && u + v <= 1) y = Math.max(y, u * a[1] + v * b[1] + (1 - u - v) * c[1] + up);
+	}
+	return y;
+};
+for (const h of ["beret", "straw"]) {
+	const out = [];
+	for (const n of [0, 2, 5, 6]) for (let x = -0.24; x <= 0.25; x += 0.06) for (let z = -0.2; z <= 0.29; z += 0.06) {
+		const [up, back] = SIT[h][n], over = topAt(wear[h], up, back, x, z), under = topAt(wear["hair" + n], 0, 0, x, z);
+		if (over > -1 && under > over + 0.003) out.push(`hair${n} ${x.toFixed(2)}/${z.toFixed(2)} ${(under - over).toFixed(3)}`);
+	}
+	say(!out.length, h + ": no hair comes through the top", out.slice(0, 4).join(", "));
+}
+/* a wall that is not shown has no shade on the floor either */
+const feet = await p.evaluate(() => ({...window.__ff.Map3D.feet}));
+say(feet.n > 20 && feet.walls >= 3 && feet.shown.slice(1, 1 + feet.walls).includes(0), "soft shade at the foot of things; the open front has none", JSON.stringify(feet));
 /* sit down the way a student does */
 const sat = await p.evaluate(() => { const x = [...document.querySelectorAll("button")].find(x => /座る|すわる/.test(x.textContent) && x.offsetParent && !x.disabled); x?.click(); return x?.textContent.trim(); });
 await p.waitForTimeout(2500);
@@ -56,6 +91,12 @@ say(!!sat && !d.free.length, "seated: no rings", `"${sat}", ${d.free.length} rin
 say(d.buddy?.stage === 1 && d.buddy.pile > 0.19, "my 灯り精 stands on its own place beside the pile", JSON.stringify(d.buddy));
 say(d.buddy?.shine < 0.3 && new Set(d.buddy.all).size === 5 && Math.max(...d.buddy.all) < 3000, "it is matte, every stage has its own shape, none is heavy");
 await p.screenshot({path: path.join(OUT, "seated.png")});
+/* My Home: things stand on their shade, and it goes away with the thing */
+await p.evaluate(() => { window.__ff.Map3D.setEye?.(false); window.__ff.goPlace("my"); });
+await p.waitForFunction(() => window.__ffHome && window.__ff.Map3D.feet.walls === 0, null, {timeout: 60000}).catch(() => say(false, "My Home open"));
+const home = await p.evaluate(() => { const M = window.__ff.Map3D, n0 = M.feet.n; window.__ffHome(0); return [n0, M.feet.n]; });
+say(home[0] > 10 && home[1] < home[0], "My Home: a soft shade under every thing, renewed when one is taken away", home.join(" to "));
+await p.screenshot({path: path.join(OUT, "home.png")});
 say(!errs.length, "no errors on the page", errs.slice(0, 3).join(" | "));
 await b.close(); srv.close();
 console.log(bad ? `${bad} problem(s)` : "all good");

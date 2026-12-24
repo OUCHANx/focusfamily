@@ -19,15 +19,18 @@ hair = {h: raw(h) for h in HAIRS}; hat = {h: raw("wear_" + h) for h in HATS}
 # A corner of the hair pokes through when the shell of the hat lies between it and the middle of the head. A bun or a tail at the back (hair3, hair11) may stick out.
 # Of all places without poking hair the lowest one is taken, and of those the one that is moved back least.
 MID = Vector((0, -.05, .1)); UPS, BACKS = [i*.005 for i in range(0, 37)], [0, .015, .03, .045, .06, -.02, -.04]
-def pokes(top, hv, up, back, allow):
+def pokes(top, hv, up, back, allow, deep=.005):
     n = 0
     for p in hv:
         q = Vector((p[0], p[1] + back, p[2] - up)); d = MID - q; hit = top.ray_cast(q, d.normalized(), d.length)[3]
-        if hit is not None and hit > .005:
+        if hit is not None and hit > deep:
             n += 1
             if n > allow: return False
     return True
-table = {}
+table, rng, dense = {}, np.random.default_rng(1), {}
+for s in HAIRS:   # corners and four points inside every triangle
+    v, f = hair[s]; p = np.concatenate([v] + [(v[np.array(f)]*rng.dirichlet((1, 1, 1), len(f))[:, :, None]).sum(1) for _ in range(4)]); p = p[p[:, 2] > .13]
+    dense[s] = p[p[:, 1] > -.16] if s in ("hair3", "hair11") else p
 for h in HATS:
     v, f = hat[h]; row = []
     # only the side that is seen counts: hair may push into the underside of a beret or a brim
@@ -41,7 +44,10 @@ for h in HATS:
             for up in UPS:
                 if best and up + abs(back)*.4 >= best[0]: break
                 if pokes(top, hv, up, back, len(hv)*.004): best = (up + abs(back)*.4, up, back); break
-        row.append([round(best[1], 3), round(best[2], 3)] if best else [.15, .03])
+        up, back = best[1:] if best else (.15, .03)
+        if h in ("beret", "straw"):   # closed on top and seen from behind: here also the hair between the corners must stay inside
+            while pokes(top, dense[s], up, back, 0, .003) is False and up < .2: up += .005
+        row.append([round(up, 3), round(back, 3)])
     table[h] = row
     print("HAT", f"  {h}: {json.dumps(row)},", flush=True)
 js = re.sub(r"(export const HAT_SIT = \{\n).*?(\n\};)", lambda m: m[1] + ",\n".join(f"  {h}: {json.dumps(r)}" for h, r in table.items()) + m[2], js, flags=re.S); open(JS, "w").write(js)

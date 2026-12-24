@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-QnQrd89HpknQOhRIZqp8jz6K7Jh8y6I0+ujLKATMXkQ=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-EbzzIX1Ijvh3Ck1LB0itmwrn5l/OPOmB67qs6Z/OlHk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co wss://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-TaXkNvW4m3w2vQCnus856tS6/mDxQs3F9t7U+hEMcG4=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-7z2UiWxVNVeGi/LzbDhBClkcOGqy5aoLtPASBujVzHg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co wss://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -167,7 +167,7 @@ addEventListener("unhandledrejection", e => Oops.note(e.reason));
 		"three": "./vendor/three-0.170.0/three.module.min.js",
 		"three/addons/": "./vendor/three-0.170.0/addons/",
 		"./js/avatar.js": "./js/avatar.js?v=b48777",
-		"./js/chibi.js": "./js/chibi.js?v=bb6699",
+		"./js/chibi.js": "./js/chibi.js?v=616652",
 		"./js/qr.js": "./js/qr.js?v=699684",
 		"./js/week.js": "./js/week.js?v=72c019"
 	}
@@ -176,7 +176,7 @@ addEventListener("unhandledrejection", e => Oops.note(e.reason));
 <link rel="modulepreload" href="vendor/three-0.170.0/three.module.min.js">
 <link rel="modulepreload" href="vendor/three-0.170.0/addons/loaders/GLTFLoader.js">
 <link rel="modulepreload" href="vendor/three-0.170.0/addons/libs/meshopt_decoder.module.js">
-<link rel="modulepreload" href="js/chibi.js?v=bb6699"><link rel="preload" as="fetch" crossorigin href="assets/chibi.glb?v=5cdf05">
+<link rel="modulepreload" href="js/chibi.js?v=616652"><link rel="preload" as="fetch" crossorigin href="assets/chibi.glb?v=59eee3">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="assets/icon-180.png"><meta name="theme-color" content="#2a1f3a"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Focusfamily">
 <link rel="icon" type="image/png" sizes="48x48" href="assets/icon-48.png">
 <style>
@@ -9153,13 +9153,13 @@ const esc = s =>
 /* the app's own files with a fingerprint of their content, written by tools/fmt.mjs (tools/files.mjs): a changed file gets a new address, an unchanged one is never loaded twice */
 const FILES = {
 	"js/avatar.js": "b48777",
-	"js/chibi.js": "bb6699",
+	"js/chibi.js": "616652",
 	"js/qr.js": "699684",
 	"js/week.js": "72c019",
 	"assets/bld/library.glb": "1a0983",
 	"assets/buildings.glb": "6219fc",
 	"assets/chars.glb": "b99fb7",
-	"assets/chibi.glb": "5cdf05",
+	"assets/chibi.glb": "59eee3",
 	"assets/items/armchair.png": "eb074c",
 	"assets/items/bed.png": "dde797",
 	"assets/items/bench.png": "89afaf",
@@ -9197,7 +9197,7 @@ const FILES = {
 	"assets/pages/week.webp": "80c438",
 	"assets/plaza.glb": "67d1d7",
 	"assets/plaza.json": "8ae728",
-	"assets/props.glb": "4371de",
+	"assets/props.glb": "460ae4",
 	"assets/skins/bookworm.png": "a5feca",
 	"assets/skins/campus.png": "ecb34a",
 	"assets/skins/forest.png": "22835c",
@@ -18091,7 +18091,7 @@ const GROUND = {
 const CHAIR = {
 	grand: ["#6e3a34", "#4f2f1f", "#2e1c12"],
 	class: ["#b98a56", "#b98a56", "#6a7078"],
-	bloom: ["#c08a78", "#80543e", "#4a2e20", "#8a5a48"],
+	bloom: ["#c08a78", "#80543e", "#4a2e20", "#7a3520"],
 	train: ["#7c4a3c", "#643c2c", "#2a1a10"],
 	cafe: ["#7a5236", "#563824", "#2e1e14"],
 	light: ["#3f5a7c", "#6a4428", "#3a2418"],
@@ -19837,9 +19837,9 @@ diffuseColor.rgb*=1.-wp*.85;totalEmissiveRadiance+=vec3(1.,.62,.26)*wp*1.3;`
 			gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
 		for (const [at, a] of [
 			[0, 0.12],
-			[0.68, 0.2],
-			[0.82, 0.9],
-			[0.88, 0.9],
+			[0.66, 0.2],
+			[0.78, 1],
+			[0.88, 1],
 			[1, 0]
 		])
 			gr.addColorStop(at, `rgba(255,255,255,${a})`);
@@ -19853,10 +19853,13 @@ diffuseColor.rgb*=1.-wp*.85;totalEmissiveRadiance+=vec3(1.,.62,.26)*wp*1.3;`
 			map: ringTex,
 			color: cRing,
 			transparent: true,
-			opacity: 0.5,
+			/* a dark ring on a pale floor needs more colour than a pale one on wood */
+			opacity: CHAIR[P.map]?.[3] ? 0.85 : 0.6,
 			depthWrite: false
 		})
 	);
+	/* rows behind screens hide the floor: there a small ring floats above the back of the chair */
+	const closed = P.map === "night" || P.map === "grand";
 	freeRing.renderOrder = 1;
 	freeRing.userData.noCast = 1;
 	/* chibi people: an oversized round head, simple oval eyes, a small nose, stubby arms with round hands, soft cel shading */
@@ -19997,7 +20000,9 @@ diffuseColor.rgb*=1.-wp*.85;totalEmissiveRadiance+=vec3(1.,.62,.26)*wp*1.3;`
 		return ["", ""];
 	};
 	/* desk things: open book or a laptop, and a stack of books (no desk lamp) */
-	/* books: pages, lines and bands bring their own colour (alpha 1), the covers take the colour of the desk's owner (alpha 0) */
+	/* books: pages, lines and bands bring their own colour (alpha 1), the covers take the colour of the desk's owner (alpha 0). In a pile the two upper covers (alpha .25
+	   and .5) take turns among four colours each by the place in the room, so that no two desks look copied */
+	const cover = c => `vec3(${new THREE.Color(c).toArray().map(v => v.toFixed(3))})`;
 	const bookMat = own => {
 		const m = M("#ffffff", {roughness: 0.88});
 		if (!own) return m;
@@ -20007,7 +20012,10 @@ diffuseColor.rgb*=1.-wp*.85;totalEmissiveRadiance+=vec3(1.,.62,.26)*wp*1.3;`
 				"#include <color_vertex>",
 				`#include <color_vertex>
 #if defined(USE_INSTANCING_COLOR)&&defined(USE_COLOR_ALPHA)
-vColor=vec4(color.rgb*mix(instanceColor.xyz,vec3(1.),color.a),1.);
+{vec2 at=instanceMatrix[3].xz;float n=mod(floor(at.x*1.7+at.y*2.3+40.5),16.);bool mid=color.a<.4;
+n=mid?mod(n,4.):floor(n/4.);
+vec3 own=mid?(n<.5?${cover("#c79a55")}:n<1.5?${cover("#b8705e")}:n<2.5?${cover("#7d9276")}:${cover("#d9c6a0")}):(n<.5?${cover("#5d8076")}:n<1.5?${cover("#55688f")}:n<2.5?${cover("#a65a48")}:${cover("#806080")});
+vColor=vec4(color.rgb*(color.a<.1?instanceColor.xyz:color.a<.7?own:vec3(1.)),1.);}
 #endif`
 			);
 		};
@@ -20278,7 +20286,7 @@ vColor=vec4(color.rgb*mix(instanceColor.xyz,vec3(1.),color.a),1.);
 	let meSeat = null;
 	if (V2) {
 		const E = new THREE.BufferGeometry();
-		bodies.geometry = V2.body;
+		bodies.geometry = CH.onSeat(V2.body);
 		bodies.material = CH.clothMaterial({hq: HQ});
 		V2.head.setAttribute(
 			"aFace",
@@ -21158,7 +21166,10 @@ vColor=vec4(color.rgb*mix(instanceColor.xyz,vec3(1.),color.a),1.);
 			farNow = !near || Math.hypot(d, cpos.y - 1) > farD;
 			if (seen) {
 				put(chairSeat, i, null, s, 0, 0.46, 0.12);
-				if (choosing && !p && i !== sel && !blocked.has(i)) put(freeRing, i, null, s, 0, 0.016, 0.1);
+				if (choosing && !p && i !== sel && !blocked.has(i))
+					closed
+						? put(freeRing, i, null, s, 0, 1.24, 0.3, 0.5, 1, 0.5)
+						: put(freeRing, i, null, s, 0, 0.016, 0.1);
 				put(chairBack, i, null, s, 0, 0.8, 0.38 + back * 0.5, 1, 1, 1, back);
 				put(chairLegs, i, null, s, 0, 0, 0.12);
 				put(blobs, i, null, s, 0, 0.012, 0.05, p ? 1 : 0.8, 1, p ? 1 : 0.8);
@@ -21369,9 +21380,13 @@ vColor=vec4(color.rgb*mix(instanceColor.xyz,vec3(1.),color.a),1.);
 					stall = P.map === "night",
 					/* the same place on the round sill of the lighthouse, whose edge curves away under the sides */
 					mid = stall || P.map === "light",
-					lx = mid ? (wide ? 0.17 : 0.04) : wide ? -0.3 : 0.3,
+					lx0 = mid ? (wide ? 0.17 : 0.04) : wide ? -0.3 : 0.3,
 					/* on my half of the table: the other half has the books of whoever sits opposite */
-					lz = s.bz + (mid ? -0.14 : 0.12);
+					lz0 = s.bz + (mid ? -0.14 : 0.12),
+					/* seen from the front the screen would hide it: there it sits on the rail and looks over */
+					rail = stall && eyeOn && shot() === "front",
+					lx = rail ? 0.4 : lx0,
+					lz = rail ? s.bz - 0.31 : lz0;
 				if (SPR.key !== st + col) {
 					SPR.key = st + col;
 					SPR.k = SPR.scale[st];
@@ -21379,7 +21394,11 @@ vColor=vec4(color.rgb*mix(instanceColor.xyz,vec3(1.),color.a),1.);
 					sprBody.geometry = sprShape(st, col);
 					shade = true;
 				}
-				spr.position.set(s.x + lx * c + lz * sn, 0.777 + SPR.foot[st] * SPR.k, s.z - lx * sn + lz * c);
+				spr.position.set(
+					s.x + lx * c + lz * sn,
+					(rail ? 1.212 : 0.777) + SPR.foot[st] * SPR.k,
+					s.z - lx * sn + lz * c
+				);
 				/* it looks at me; when the camera stands in front of the desk, it looks there too */
 				spr.rotation.y = s.ry + (eyeOn && shot() === "front" ? -0.15 : Math.PI + (wide ? -0.3 : 0.3));
 				sprPool.position.set(spr.position.x, 0.79, spr.position.z);
@@ -22165,10 +22184,68 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 	}
 	/* ---------- where things stand on the floor ----------
 	   a soft dark rim around the foot of everything that touches the ground (walls, desks, shelves, pots; in the town houses, trees, lamps, benches), so that nothing
-	   floats. The places come from the shapes themselves. One draw call for all of it, 2 triangles each, no picture; it never moves and costs the same in かるい */
+	   floats. The places come from the shapes themselves. One draw call for all of it, 2 triangles each, no picture; it costs the same in かるい. In a room the shade of a
+	   wall goes with its wall (the front one is open in the view from above); in My Home it is made again when a thing is put down, turned or taken away */
+	/* the shade of one shape (null: it does not stand on the ground): x, height, z, turn, half width, half depth, round 0 to 1, how far it reaches, how dark, which wall */
+	const footOf = (g, mat, tops, [x0, x1, z0, z1], y0 = 0.009) => {
+		/* the outline in the direction the thing stands in: turned back, then measured */
+		const at = new THREE.Vector3(),
+			q = new THREE.Quaternion(),
+			b = new THREE.Box3();
+		if (!g.boundingBox) g.computeBoundingBox();
+		mat.decompose(at, q, new THREE.Vector3());
+		const e = new THREE.Euler().setFromQuaternion(q, "YXZ");
+		b.copy(g.boundingBox).applyMatrix4(new THREE.Matrix4().makeRotationY(-e.y).multiply(mat));
+		const w = (b.max.x - b.min.x) / 2,
+			d = (b.max.z - b.min.z) / 2,
+			h = b.max.y - b.min.y,
+			y = b.min.y,
+			foot = !tops && y < 0.1 && b.max.y > 0.1 && h > 0.09,
+			/* a table top or a seat above the floor throws a wide, weaker shade */
+			over = y >= 0.25 && y < 1.1 && w > 0.2 && d > 0.2 && h < 0.5;
+		if ((!foot && !over) || Math.min(w, d) > 2.2 || y < -1.2) return null;
+		const c = new THREE.Vector3((b.min.x + b.max.x) / 2, 0, (b.min.z + b.max.z) / 2).applyAxisAngle(
+			THREE.Object3D.DEFAULT_UP,
+			e.y
+		);
+		if (c.x < x0 - 0.4 || c.x > x1 + 0.4 || c.z < z0 - 0.4 || c.z > z1 + 0.4) return null;
+		return [
+			c.x,
+			y0,
+			c.z,
+			e.y,
+			w,
+			d,
+			/Cylinder|Sphere|Cone|Lathe|Capsule/.test(g.type) || g.attributes.uv?.count > 60 ? 1 : 0.15,
+			over ? 0.5 : Math.min(0.5, 0.2 + h * 0.2),
+			over ? 0.5 : Math.min(0.85, 0.55 + h * 0.25)
+		];
+	};
 	async function standOn() {
-		const list =
-			[]; /* x, height, z, turn, half width, half depth, round 0 to 1, how far it reaches, how dark */
+		const list = [],
+			walls = [];
+		if (MY) {
+			let old = null;
+			my?.stands?.(groups => {
+				if (old) {
+					scene.remove(old);
+					old.geometry.dispose();
+					old.material.dispose();
+				}
+				const rows = [];
+				for (const group of groups) {
+					group.updateMatrixWorld(true);
+					group.traverse(x => {
+						if (!x.isMesh || !x.geometry.attributes.position || x.material.transparent) return;
+						const row = footOf(x.geometry, x.matrixWorld, false, [-10, 10, -10, 10], 0.014);
+						if (row) rows.push(row);
+					});
+				}
+				old = rims(rows, walls);
+				if (!old) Map3D.feet = {n: 0, walls: 0, shown: []};
+			});
+			return;
+		}
 		if (CITY && cityLay) {
 			for (const c of cityLay.cols) {
 				const r = Math.hypot(c.x, c.z);
@@ -22201,46 +22278,14 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 				]);
 			}
 		} else if (!OUT) {
-			const inv = new THREE.Matrix4(),
-				m = new THREE.Matrix4(),
-				q = new THREE.Quaternion(),
-				at = new THREE.Vector3(),
-				sc = new THREE.Vector3(),
-				b = new THREE.Box3(),
-				[x0, x1, z0, z1] = ROOM;
 			scene.updateMatrixWorld(true);
-			const look = (g, mat, tops) => {
-				/* the outline in the direction the thing stands in: turned back, then measured */
-				mat.decompose(at, q, sc);
-				const e = new THREE.Euler().setFromQuaternion(q, "YXZ");
-				m.multiplyMatrices(inv.makeRotationY(-e.y), mat);
-				b.copy(g.boundingBox).applyMatrix4(m);
-				const w = (b.max.x - b.min.x) / 2,
-					d = (b.max.z - b.min.z) / 2,
-					h = b.max.y - b.min.y,
-					y = b.min.y,
-					foot = !tops && y < 0.1 && b.max.y > 0.1 && h > 0.09,
-					/* a table top or a seat above the floor throws a wide, weaker shade */
-					over = y >= 0.25 && y < 1.1 && w > 0.2 && d > 0.2 && h < 0.5;
-				if ((!foot && !over) || Math.min(w, d) > 2.2 || y < -1.2) return;
-				const c = new THREE.Vector3((b.min.x + b.max.x) / 2, 0, (b.min.z + b.max.z) / 2).applyAxisAngle(
-					THREE.Object3D.DEFAULT_UP,
-					e.y
-				);
-				if (c.x < x0 - 0.4 || c.x > x1 + 0.4 || c.z < z0 - 0.4 || c.z > z1 + 0.4) return;
-				const round =
-					/Cylinder|Sphere|Cone|Lathe|Capsule/.test(g.type) || g.attributes.uv?.count > 60 ? 1 : 0.15;
-				list.push([
-					c.x,
-					0.009,
-					c.z,
-					e.y,
-					w,
-					d,
-					round,
-					over ? 0.5 : Math.min(0.5, 0.2 + h * 0.2),
-					over ? 0.5 : Math.min(0.85, 0.55 + h * 0.25)
-				]);
+			const look = (o, g, mat, tops) => {
+				const row = footOf(g, mat, tops, ROOM);
+				if (!row) return;
+				let up = o.parent;
+				while (up && up !== scene && !up.userData.wall) up = up.parent;
+				if (up?.userData.wall && !walls.includes(up)) walls.push(up);
+				list.push([...row, walls.indexOf(up)]);
 			};
 			for (const o of still) {
 				const g = o.geometry;
@@ -22253,44 +22298,48 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 				)
 					continue;
 				await slice();
-				if (!g.boundingBox) g.computeBoundingBox();
 				/* the desks of a room are one mesh with many places */
 				if (o.isInstancedMesh) {
 					if (o.count > 80) continue;
 					const one = new THREE.Matrix4();
 					for (let k = 0; k < o.count; k++) {
 						o.getMatrixAt(k, one);
-						look(g, one.premultiply(o.matrixWorld), true);
+						look(o, g, one.premultiply(o.matrixWorld), true);
 					}
-				} else look(g, o.matrixWorld);
+				} else look(o, g, o.matrixWorld);
 			}
 		}
-		if (!list.length) return;
+		rims(list, walls);
+	}
+	/* at most six walls: a wall that is not shown takes its shade with it */
+	function rims(list, walls) {
+		if (!list.length) return null;
 		const n = list.length,
 			A = new Float32Array(n * 3),
 			B = new Float32Array(n * 4),
-			C = new Float32Array(n * 2),
+			C = new Float32Array(n * 3),
+			shown = [1, 1, 1, 1, 1, 1, 1],
 			g = new THREE.InstancedBufferGeometry();
-		list.forEach(([x, y, z, ry, w, d, round, far, k], i) => {
+		list.forEach(([x, y, z, ry, w, d, round, far, k, wall = -1], i) => {
 			A.set([x, y + (i % 16) * 0.0002, z], i * 3);
 			B.set([w, d, ry, far], i * 4);
-			C.set([round, k], i * 2);
+			C.set([round, k, wall + 1], i * 3);
 		});
 		g.setAttribute("position", new THREE.Float32BufferAttribute([-1, 0, -1, -1, 0, 1, 1, 0, 1, 1, 0, -1], 3));
 		g.setIndex([0, 1, 2, 0, 2, 3]);
 		g.setAttribute("aAt", new THREE.InstancedBufferAttribute(A, 3));
 		g.setAttribute("aBox", new THREE.InstancedBufferAttribute(B, 4));
-		g.setAttribute("aHow", new THREE.InstancedBufferAttribute(C, 2));
+		g.setAttribute("aHow", new THREE.InstancedBufferAttribute(C, 3));
 		g.instanceCount = n;
 		const m = new THREE.Mesh(
 			g,
 			new THREE.ShaderMaterial({
-				uniforms: {...BEND},
+				uniforms: {...BEND, uShown: {value: shown}},
 				transparent: true,
 				depthWrite: false,
-				vertexShader: `attribute vec3 aAt;attribute vec4 aBox;attribute vec2 aHow;uniform float uBend;uniform vec2 uBendC;
+				vertexShader: `attribute vec3 aAt;attribute vec4 aBox;attribute vec3 aHow;uniform float uBend;uniform vec2 uBendC;uniform float uShown[7];
 varying vec2 vP;varying vec2 vH;varying vec3 vK;
-void main(){vH=aBox.xy;vK=vec3(aHow,aBox.w);vP=position.xz*(aBox.xy+aBox.w);
+void main(){vH=aBox.xy;vK=vec3(aHow.xy,aBox.w);vK.y*=uShown[int(aHow.z+.5)];vP=position.xz*(aBox.xy+aBox.w);
  float c=cos(aBox.z),s=sin(aBox.z);vec3 w=aAt+vec3(vP.x*c+vP.y*s,0.,vP.y*c-vP.x*s);
  vec2 b=w.xz-uBendC;w.y-=dot(b,b)*uBend;vec4 v=viewMatrix*vec4(w,1.);vK.y*=1.-smoothstep(80.,170.,-v.z);gl_Position=projectionMatrix*v;}`,
 				fragmentShader: `varying vec2 vP;varying vec2 vH;varying vec3 vK;
@@ -22301,7 +22350,15 @@ void main(){float r=min(vH.x,vH.y)*vK.x;vec2 a=abs(vP)-vH+r;float d=length(max(a
 		m.frustumCulled = false;
 		m.userData.noCast = 1;
 		m.renderOrder = -1;
+		if (walls.length)
+			m.onBeforeRender = () => {
+				walls.forEach((w, i) => (shown[i + 1] = w.visible ? 1 : 0));
+				m.material.uniformsNeedUpdate = true;
+			};
 		scene.add(m);
+		/* for tools/chairtest.mjs */
+		Map3D.feet = {n, walls: walls.length, shown};
+		return m;
 	}
 	/* ---------- the ground around a room, seen from above ----------
 	   a calm floor in the colour of the room: a little light near its walls, a soft shadow at their foot, and no edge anywhere (it ends in the colour of the background).
@@ -22832,6 +22889,16 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		camera.lookAt(tg);
 		camera.userData.tg = tg;
 	};
+	/* test hook: the corners of a hat, a pair of glasses or a hair style, around the centre of the head */
+	if (window.__ffTest)
+		window.__ffShape = k => {
+			const g = (wearM[k] || {geometry: HAIR[+k.slice(4)]}).geometry,
+				p = g.attributes.position;
+			return {
+				p: Array.from({length: p.count}, (_, i) => [p.getX(i), p.getY(i), p.getZ(i)]),
+				i: Array.from(g.index.array)
+			};
+		};
 	/* test hook (tools/chairtest.mjs): what tells a free chair from a taken one */
 	if (window.__ffTest)
 		window.__ffChairs = () => ({
@@ -22839,6 +22906,8 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			mine: ring.visible ? SEATS.findIndex(s => s.x === ring.position.x && s.z === ring.position.z) : -1,
 			painted: [chairSeat, chairBack, chairLegs].some(m => m.instanceColor),
 			chairs: chairSeat.count,
+			/* the lowest point of the clothes of whoever sits (the seat is at .505) */
+			hem: bodies.geometry.boundingBox?.min.y,
 			rough: [bodies, heads, ...hairs, ...wear, armsL, armsR, handL, handR].filter(
 				m => m.count && m.material.roughness < 0.7
 			).length,
@@ -23863,6 +23932,10 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			});
 			return g;
 		};
+		/* the soft shade at the foot of everything (standOn) follows every change */
+		let stood = null;
+		const homeG = new THREE.Group();
+		scene.add(homeG);
 		const draw = () => {
 			for (const g of byKey.values()) {
 				itemsG.remove(g);
@@ -23874,6 +23947,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 				itemsG.add(g);
 				byKey.set(it.k, g);
 			}
+			stood?.([itemsG, homeG]);
 		};
 		draw();
 		const occupied = skip => {
@@ -23979,6 +24053,10 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			request();
 		};
 		const my = {
+			stands(f) {
+				stood = f;
+				f([itemsG, homeG]);
+			},
 			place(t) {
 				if (!(MC.inv[t] > 0)) return;
 				selKey = null;
@@ -24075,8 +24153,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			if (b) my.act(b.dataset.a);
 		};
 		{
-			const hg = new THREE.Group();
-			scene.add(hg);
+			const hg = homeG;
 			/* house: cream walls, a red roof, a lit window and a door */
 			B(hg, 4, 2.4, 2.6, "#f2e6cf", -7.5, 1.2, -8.6, {roughness: 0.9});
 			if (CG?.roof) {
@@ -24104,7 +24181,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 				[0.62, 0.3]
 			])
 				B(hg, 0.07, 0.76, 0.07, "#6a4a32", -8 + dx, 0.38, -5.75 + dz);
-			B(hg, 0.5, 0.06, 0.48, "#c8553d", -8, 0.46, -5.05);
+			B(hg, 0.5, 0.09, 0.48, "#c8553d", -8, 0.46, -5.05);
 			B(hg, 0.5, 0.6, 0.06, "#7a4a2a", -8, 0.78, -4.8);
 			for (const [dx, dz] of [
 				[-0.21, -0.2],
@@ -24148,6 +24225,14 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		}
 		my.desk = {x: -8, z: -5.05};
 		Map3D.place = t => my.place(t);
+		/* test hook (tools/chairtest.mjs): the home with only the first n things */
+		if (window.__ffTest)
+			window.__ffHome = n => {
+				const all = MC.items;
+				MC.items = all.slice(0, n);
+				draw();
+				MC.items = all;
+			};
 		renderAkari();
 		$("akari").hidden = false;
 		$("myBar").hidden = false;
@@ -26536,7 +26621,8 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		);
 		byHour(q => {
 			falls.material.color.set(inside(q, q => q.beam[0]));
-			falls.material.opacity = part === "night" ? 0.3 : 0.17 + q.beam[2];
+			/* かるい shows light without a film curve: the same patch would burn out to white */
+			falls.material.opacity = (part === "night" ? 0.3 : 0.17 + q.beam[2]) * (HQ ? 1 : 0.55);
 		});
 		/* back wall: a round window, the alcove with scroll and flowers, a staggered shelf */
 		const B = -D / 2;

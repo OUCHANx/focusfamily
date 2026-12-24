@@ -115,7 +115,7 @@ await part("b", ["390x664", "320x568", "844x390", "1280x800", "390x844"], {todo:
 	await wait(500);
 	await list("two");
 	T("the first thing of the list too", !(await whole(p, "#todoHud .td label")), await whole(p, "#todoHud .td label"));
-	T("たたむ lies on nothing", !(await p.evaluate(() => { const q = s => document.querySelector(s).getBoundingClientRect(), a = q("#b-fold"), c = q("#clock"); return Math.min(a.right, c.right) - Math.max(a.left, c.left) > 0 && Math.min(a.bottom, c.bottom) - Math.max(a.top, c.top) > 0; })));
+	T("たたむ lies on nothing", (await p.evaluate(() => { const b = document.querySelector("#b-fold"), a = b.getBoundingClientRect(); return document.elementFromPoint(a.x + a.width / 2, a.y + a.height / 2) === b; })));
 });
 await part("c", ["390x664", "320x568", "844x390", "1280x800"], {city: true, exams: [{id: "x", name: "共通テスト", date: "2027-01-16"}]}, {}, async ({p, T, shot}) => {
 	for (const pg of ["prefs", "exam", "log"]) {
@@ -274,7 +274,7 @@ await part("j", ["390x664", "320x568", "1280x800"], {}, run(5, {mode: 25, custom
 });
 await part("k", ["390x664", "844x390", "1280x800"], {}, {}, async ({v, p, T, shot}) => {
 	const small = () =>
-		p.evaluate(() => [...document.querySelectorAll("#hudL button,#bcard button,#hudL input:not([type=checkbox]),#hudL select")].filter(e => e.getClientRects().length).map(e => [e.id || e.textContent.trim().slice(0, 12), e.getBoundingClientRect()]).filter(x => x[1].height < 43.5 || x[1].width < 43.5).map(x => `${x[0]} ${x[1].width | 0}x${x[1].height | 0}`));
+		p.evaluate(() => [...document.querySelectorAll("#hudL button,#bcard button,#hudL input:not([type=checkbox],.vh),#hudL select:not(.vh)")].filter(e => e.getClientRects().length).map(e => [e.id || e.textContent.trim().slice(0, 12), e.getBoundingClientRect()]).filter(x => x[1].height < 43.5 || x[1].width < 43.5).map(x => `${x[0]} ${x[1].width | 0}x${x[1].height | 0}`));
 	await v.tap("#m-town");
 	await wait(500);
 	T("the card どこへ行く？", !(await small()).length, await small());

@@ -212,7 +212,7 @@ if (on("c")) {
 	w = await v.js("()=>Day.week()");
 	ok("c: ten days away: the best and the sum are still there", w.run === 0 && w.best === 2 && w.weeks === 2 && w.away === 10, w);
 	r = await v.study("2026-12-30T17:00", 15, "2026-12-30T17:15");
-	ok("c: 15 minutes pay 5 more", /\+20/.test(r), r);
+	ok("c: 15 minutes pay 5 more", /\+ ?20/.test(r), r);
 	const words = [];
 	words.push(r, await v.js('()=>{openDay();return $("day").innerText}'));
 	await v.shot("sheet");
@@ -333,11 +333,16 @@ const LOW = [[390, 844], [390, 664], [360, 640], [320, 568], [844, 390], [1280, 
 					if (e !== t && !e.contains(t) && !e.closest(".rbody")) out.push(`${e.id || e.className} covered by ${t?.id || t?.className}`);
 				}
 				if (c.scrollWidth > c.clientWidth + 1) out.push("too wide");
-				const m = [...c.querySelectorAll(".btn")].filter(e => /255, 154, 74/.test(getComputedStyle(e).backgroundColor)).length;
-				if (m !== 1) out.push(`${m} orange buttons`);
+				const x = document.createElement("i");
+				x.style.color = "var(--lamp)";
+				document.body.append(x);
+				const lamp = getComputedStyle(x).color;
+				x.remove();
+				const m = [...c.querySelectorAll(".btn")].filter(e => e.getClientRects().length && getComputedStyle(e).backgroundColor === lamp).length;
+				if (m !== 1) out.push(`${m} strong buttons`);
 				return out;
 			}, sel);
-			ok(`${n} ${w}x${h}: everything can be reached, one orange button`, !bad.length, bad);
+			ok(`${n} ${w}x${h}: everything can be reached, one strong button`, !bad.length, bad);
 		}
 		await v.p.setViewportSize({width: 390, height: 844});
 		await wait(300);
@@ -377,7 +382,7 @@ if (on("f")) {
 	await v.js("()=>{setGoal(480,true)}");
 	await v.study("2026-12-24T14:00", 50, "2026-12-24T14:50");
 	r = await v.study("2026-12-24T14:51", 50, "2026-12-24T15:41");
-	ok("f: 100 minutes in a row: a break is the main answer, with ten minutes", /1時間40分つづけて集中しました。すこし休みましょう。/.test(r) && (await main(v)) === "rwRest" && (await v.js("()=>Math.round((S.breakEnd-now())/6e4)")) === 10, r);
+	ok("f: 100 minutes in a row: a break is the main answer, with ten minutes", /1時間40分続けて集中しました。すこし休みましょう。/.test(r) && (await main(v)) === "rwRest" && (await v.js("()=>Math.round((S.breakEnd-now())/6e4)")) === 10, r);
 	await v.shot("long-row");
 	await v.study("2026-12-24T15:55", 50, "2026-12-24T16:45");
 	ok("f: after a break: as usual", (await main(v)) === "rwAgain");
@@ -393,7 +398,7 @@ if (on("g")) {
 	ok("g: before the first session: no counter, no dot, no store", await v.js('()=>{P.city=true;updateMenu();const x=["wallet","qDot","qDot2"].every(i=>getComputedStyle($(i)).display==="none");P.city=false;return x}') && !(await tile()));
 	let r = await v.study("2026-12-23T16:00", 25, "2026-12-23T16:25");
 	const ak = await v.js("()=>MC.akari");
-	ok("g: 1 of 3: the minutes, the sum, what あかり are for", /25 分 集中しました/.test(r) && /\+35/.test(r) && /交換できます/.test(r) && !/生まれました|また来て/.test(r), r);
+	ok("g: 1 of 3: the minutes, the sum, what あかり are for", /25 分 集中しました/.test(r) && /\+ ?35/.test(r) && /交換できます/.test(r) && !/生まれました|また来て/.test(r), r);
 	ok("g: the first quests and the first task are paid in the card", /はじめて15分以上集中する \+20/.test(r) && /ほか2つ \+25/.test(r) && ak === 35 + 20 + 20 + 20 + 5, [r, ak]);
 	ok("g: nothing else is offered on it", !(await v.has("#reward .bkr")) && !(await v.has("#reward .rlink")));
 	await fits(v, "#reward", "first-1");
@@ -629,7 +634,7 @@ if (on("i")) {
 	r = await v.study("2026-12-23T21:10", 10, "2026-12-23T21:20");
 	ok("i: nothing opened: the line is there again", /今週4日目/.test(r) && !/予定を入れる/.test(r), r);
 	r = await v.study("2026-12-24T22:50", 35, "2026-12-24T23:25");
-	ok("i: after a late start no plan for the same hour; four days: the aim is near", /目安の5日にとどきます/.test(r) && !/予定を入れる/.test(r), r);
+	ok("i: after a late start no plan for the same hour; four days: the aim is near", /目安の5日に届きます/.test(r) && !/予定を入れる/.test(r), r);
 	await v.study("2026-12-25T18:00", 35, "2026-12-25T18:35");
 	r = await v.study("2026-12-25T21:00", 15, "2026-12-25T21:15");
 	ok("i: five days: a day off is fine", /あしたはお休みでも大丈夫です/.test(r), r);

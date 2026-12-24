@@ -6392,7 +6392,7 @@ select public._schema_ran('14');
 select 'できました。これで終わりです（schema14.sql）' as "結果";
 
 -- ==================== schema15.sql ====================
--- Focusfamily 第15段階: グループの1週間のまとめ（名前は、出してよいと決めた人だけ）、テスト週間にまとめて参加する・まとめて消す、招待のおそろいの服、応援は13歳からの決まり
+-- Focusfamily 第15段階: グループの1週間のまとめ（名前は、出してよいと決めた人だけ）、テスト週間にまとめて参加する・まとめて消す、招待のおそろいの服、応援は13歳からの決まり、公開グループの約束の題は決まった言葉だけ
 -- Supabase の SQL Editor でこのファイルを丸ごと1回実行する（schema14.sql のあと）。何度実行しても壊れない。
 -- いちばん下に「できました」と出たら終わり。書き換えるところはない。
 -- 注意: あとから古い schema ファイルを実行し直したときは、最後にもう一度 schema11.sql → schema13.sql → schema14.sql → schema15.sql の順で実行する。
@@ -6401,7 +6401,7 @@ select 'できました。これで終わりです（schema14.sql）' as "結果
 -- 決まり:
 --   ・まとめに出るのは、グループ全体の合計・目標・3人以上が勉強した日の数・人数だけ。だれが勉強したか、だれがしていないかは返さない。
 --   ・まとめの絵に名前が出るのは、自分で「出してよい」を選んだ人だけ（はじめは出ない。13歳以上だけ）。勉強したかどうかに関係なく、選んだ人みんなが出る。
---   ・公開グループは知らない人どうしなので、名前は1つも返さない。
+--   ・公開グループは知らない人どうしなので、名前は1つも返さない。約束の題も、決まった言葉の中から選ぶ（自由に書けるのは、招待コードだけで入るグループ）。
 --
 -- 新しい関数（ログインした人だけ）:
 --   group_card        グループの今週（または先週）のまとめ / group_named まとめの絵に自分の名前を出してよいか
@@ -6518,9 +6518,34 @@ begin
   end if;
 end $$;
 
--- ---------- 6. だれが呼べるか ----------
-revoke all on function public.group_card(bigint, int), public.group_named(bigint, boolean), public.join_group_test(bigint, boolean), public.end_group_test(bigint), public.my_pair(), public.cheer(text) from public, anon;
-grant execute on function public.group_card(bigint, int), public.group_named(bigint, boolean), public.join_group_test(bigint, boolean), public.end_group_test(bigint), public.my_pair(), public.cheer(text) to authenticated;
+-- ---------- 6. 公開グループの約束の題は、決まった言葉だけ ----------
+-- index.html の PLAN_WORDS と同じ並び。'テスト週間' はリーダーの group_test_week だけが使う
+create or replace function public._plan_words() returns text[] language sql immutable set search_path = public as $$
+  select array['いっしょに集中', '朝の勉強', '放課後の勉強', '夜の勉強', '宿題', '過去問', '暗記', 'テスト勉強'] $$;
+
+-- グループの予定（schema13.sql と同じ使い方）。公開グループで決まった言葉ではない題 → 'ng'
+create or replace function public.create_group_plan(p_group bigint, p_title text, p_map text, p_starts timestamptz, p_minutes int)
+returns text language plpgsql security definer set search_path = public as $$
+declare uid uuid := auth.uid(); t text := btrim(coalesce(p_title, '')); pid bigint;
+begin
+  if uid is null or not _gmember(p_group, uid) then return 'no'; end if;
+  if char_length(t) not between 1 and 20 or p_minutes is null or p_minutes not between 10 and 240 or p_starts is null
+     or p_starts < now() - interval '10 minutes' or p_starts > now() + interval '30 days' or coalesce(p_map, '') !~ '^[a-z0-9_]{1,20}$' then return 'invalid'; end if;
+  if _chat_ng(t) or (t <> all (_plan_words()) and exists (select 1 from groups where id = p_group and is_public)) then return 'ng'; end if;
+  if _banned(uid) or (select count(*) from group_plans where group_id = p_group and starts_at + make_interval(mins => minutes) > now()) >= 10 then return 'limit'; end if;
+  insert into group_plans (group_id, created_by, title, map_id, starts_at, minutes) values (p_group, uid, t, p_map, p_starts, p_minutes) returning id into pid;
+  insert into group_plan_members values (pid, uid);
+  return 'ok';
+end $$;
+
+-- 前に書かれた題も、決まった言葉にする
+update public.group_plans gp set title = 'いっしょに集中' from public.groups g
+  where g.id = gp.group_id and g.is_public and gp.title <> 'テスト週間' and gp.title <> all (public._plan_words());
+
+-- ---------- 7. だれが呼べるか ----------
+revoke all on function public.group_card(bigint, int), public.group_named(bigint, boolean), public.join_group_test(bigint, boolean), public.end_group_test(bigint), public.my_pair(), public.cheer(text), public.create_group_plan(bigint, text, text, timestamptz, int) from public, anon;
+revoke all on function public._plan_words() from public, anon, authenticated;
+grant execute on function public.group_card(bigint, int), public.group_named(bigint, boolean), public.join_group_test(bigint, boolean), public.end_group_test(bigint), public.my_pair(), public.cheer(text), public.create_group_plan(bigint, text, text, timestamptz, int) to authenticated;
 
 -- いちばん最後: このファイルまで終わったしるし
 select public._schema_ran('15');

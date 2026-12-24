@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-wa2LQSi6lMYJRUjDETsCX04Cayj2gW45swyQGR21mT0=' 'sha256-BB6ZpG6BGSH+YlIivFqGVblj80bLRMODzMNiPwmnXrs=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-X1L6lUNB9TUdc8MlbLANanfPeRQy1WNexuc9RKIFRzY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-wa2LQSi6lMYJRUjDETsCX04Cayj2gW45swyQGR21mT0=' 'sha256-BB6ZpG6BGSH+YlIivFqGVblj80bLRMODzMNiPwmnXrs=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-kLKs58dzC8MAUkCrba6IdQOvxx4/pDb2AuLjjh83hPI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -24254,9 +24254,9 @@ const Friends = {
 		`<select id="${id}">${ROOMS.filter(r => MAPS[r])
 			.map(r => `<option value="${r}">${esc(t(MAPS[r].name))}</option>`)
 			.join("")}</select>`,
-	/* the form for a time together, of friends (pl) and of a group (gp): closed it is a button */
-	planForm(p, name, go, {min = 25, open} = {}) {
-		return `<details class="pl-new"${open ? " open" : ""}><summary class="btn">${ic("calendar")}${esc(name)}</summary><div class="pl-form"><label>${esc(t("plTitle"))}<input id="${p}T" maxlength="20" placeholder="${esc(t("plTitlePh"))}"></label><label>${esc(t("plWhen"))}${this.whenPick(p)}</label><div class="pl-two"><label>${esc(t("plMin"))}<select id="${p}M">${[25, 50, 60, 90, 120].map(m => `<option value="${m}"${m === min ? " selected" : ""}>${m}分</option>`).join("")}</select></label><label>${esc(t("plWhere"))}${this.placeSel(p + "P")}</label></div>${go}<p class="fm" id="${p}Msg" role="status"></p></div></details>`;
+	/* the form for a time together, of friends (pl) and of a group (gp): closed it is a button. words: strangers read it, so what to do is chosen and not written (schema15.sql) */
+	planForm(p, name, go, {min = 25, open, words} = {}) {
+		return `<details class="pl-new"${open ? " open" : ""}><summary class="btn">${ic("calendar")}${esc(name)}</summary><div class="pl-form"><label>${esc(t("plTitle"))}${words ? `<select id="${p}T">${PLAN_WORDS.map(w => `<option>${esc(w)}</option>`).join("")}</select>` : `<input id="${p}T" maxlength="20" placeholder="${esc(t("plTitlePh"))}">`}</label><label>${esc(t("plWhen"))}${this.whenPick(p)}</label><div class="pl-two"><label>${esc(t("plMin"))}<select id="${p}M">${[25, 50, 60, 90, 120].map(m => `<option value="${m}"${m === min ? " selected" : ""}>${m}分</option>`).join("")}</select></label><label>${esc(t("plWhere"))}${this.placeSel(p + "P")}</label></div>${go}<p class="fm" id="${p}Msg" role="status"></p></div></details>`;
 	},
 	/* a time together: the day as a leaf of a calendar. span: other words for the time (many days in one line) */
 	plan({title, at, min, map, by, live, acts, span, cls = ""}) {
@@ -24451,6 +24451,17 @@ const G_LOOK = {
 	reading: ["book", "lilac"],
 	other: ["friends", "sky"]
 };
+/* what to do together in a public group: the same words stand in _plan_words() of schema15.sql */
+const PLAN_WORDS = [
+	"いっしょに集中",
+	"朝の勉強",
+	"放課後の勉強",
+	"夜の勉強",
+	"宿題",
+	"過去問",
+	"暗記",
+	"テスト勉強"
+];
 const Groups = {
 	list: null,
 	view: 0,
@@ -24700,7 +24711,7 @@ const Groups = {
 							"gp",
 							t("grPlanNew"),
 							`<button type="button" class="btn main" data-a="gpmake">${esc(t("grPlanMake"))}</button>`,
-							{min: 50, open: !g.plans.length}
+							{min: 50, open: !g.plans.length, words: g.is_public}
 						) + (Circle.on && g.mine && !F.test ? this.testForm() : "")
 			}
 			${UI.group(t("grMemH", {n: g.members.length}), g.members.map(mem), "person")}

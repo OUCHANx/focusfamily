@@ -10305,7 +10305,7 @@ dialog.shopd[open]{
 	height:40%
 }
 #shopGrid,#invGrid{
-	grid-template-columns:repeat(auto-fill,minmax(128px,1fr));
+	grid-template-columns:repeat(auto-fill,minmax(112px,1fr));
 	margin-top:var(--space-2)
 }
 .wallets{
@@ -10715,6 +10715,92 @@ dialog.shopd.shopd:has(>.sh){
 /* what happened and what can be done stand on one page without scrolling */
 .askd .u-row{
 	min-height:58px
+}
+/* a small phone: all stamps in one row that is pushed sideways, no row of groups; so the words and the field are both in sight */
+@media (max-width:559.98px) and (max-height:659.98px){
+	#chatP .ch-g{
+		display:none
+	}
+	#chatP .ch-stamps{
+		grid-auto-columns:68px;
+		justify-content:start;
+		gap:var(--space-1);
+		margin-inline:calc(-1*var(--space-3));
+		padding:0 var(--space-3);
+		overflow-x:auto;
+		overscroll-behavior-x:contain;
+		scrollbar-width:none
+	}
+	#chatP .ch-stamps button{
+		display:grid;
+		min-height:64px
+	}
+	#chatP .ch-b{
+		min-height:72px
+	}
+	#chatP .ch-to{
+		font-size:var(--fs-1)
+	}
+}
+@media (max-width:374.98px){
+	:is(.cc,#quests,.shopd,.askd)>.sh h2{
+		font-size:var(--fs-4)
+	}
+	.askd>.sh{
+		padding-top:var(--space-2)
+	}
+	.u-say .u-bub{
+		min-width:0;
+		padding-inline:var(--space-3)
+	}
+	:is(.fr,#quests,.shopd) .u-tm{
+		width:60px
+	}
+	:is(.fr,#quests,.shopd) .u-say{
+		gap:var(--space-3)
+	}
+	.shopd .u-tabs button{
+		gap:2px;
+		padding-inline:2px;
+		font-size:var(--fs-2)
+	}
+	.stg-b{
+		min-width:52px;
+		min-height:50px;
+		padding:2px 6px
+	}
+	.stg-b .ic{
+		width:22px;
+		height:22px
+	}
+	.stg-b.tl{
+		top:var(--space-1)
+	}
+	.stg-b:is(.bl,.br),.stg-r{
+		bottom:var(--space-2)
+	}
+	.cc .wd-cats button{
+		flex-basis:44px;
+		padding-inline:0
+	}
+	.q.u-row{
+		padding-inline:var(--space-2)
+	}
+	.q .u-tile{
+		width:32px;
+		height:32px
+	}
+	.q .u-txt b{
+		font-size:var(--fs-2)
+	}
+	.u-row>.btn.q-get{
+		padding:0 var(--space-2);
+		font-size:var(--fs-2)
+	}
+	.cc .acts .btn{
+		padding-inline:var(--space-3);
+		white-space:nowrap
+	}
 }
 /* ===== end of people and things ===== */
 /* ===== the shared parts of all screens (2026-12-24) =====

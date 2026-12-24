@@ -33,7 +33,7 @@ def half_ball(r, x, y, z, sz=1, m=None):
     bmesh.ops.contextual_create(bm, geom=[e for e in bm.edges if e.is_boundary]); bm.to_mesh(o.data); bm.free(); return o
 def arch(w, h, d, x, y, z, m):  # door/window: box + half disc on top, front face toward -Y
     r = w/2; a = cube(w, d, h - r, x, y, z, m, b=.04)
-    t = cyl(r, r, d, x, y + d/2, z + h - r, m, v=24, b=.03, rot=(math.radians(90), 0, 0)); return [a, t]
+    t = cyl(r, r, d, x, y, z + h - r - d/2, m, v=24, b=.03, rot=(math.radians(90), 0, 0)); return [a, t]   # turned round its middle: the front of the disc lies in the front of the box, not in the wall
 def tri(w, h, d, x, y, z, m):
     bm = bmesh.new(); vs = [bm.verts.new(c) for c in [(-w/2, -d/2, 0), (w/2, -d/2, 0), (0, -d/2, h), (-w/2, d/2, 0), (w/2, d/2, 0), (0, d/2, h)]]
     for f in [(0, 1, 2), (5, 4, 3), (0, 3, 4, 1), (1, 4, 5, 2), (2, 5, 3, 0)]: bm.faces.new([vs[i] for i in f])
@@ -88,7 +88,7 @@ cream, stone, teal, wood, glow, gold, dark, brick, roofR, white, pink, green, na
   mat("white", "#f4efe6"), mat("pink", "#f4b3c8"), mat("green", "#4f8a4f", .8), mat("navy", "#3d4a6a", .6))
 B = {}
 
-# (the Central Library is its own file: tools/models/library.glb, fitted by hf_building.py)
+# (the Central Library is its own file: library.py)
 # ---- School: two-storey block, centre clock tower with soft spire, big round clock ----
 p = []
 p.append(cube(18, 6.5, 6.8, m=white, b=.35))

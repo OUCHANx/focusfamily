@@ -39,11 +39,16 @@ const save = o => {
 	],
 	/* a 25 minute timer that has a few seconds left */
 	NEARLY = {phase: "focus", mode: 25, custom: 40, subj: "", subjName: "英語", cat: "lang", memo: "", start: NOW - 15e5, acc: 0, seg: NOW + 25e3 - 15e5, pauses: 0, pausedMs: 0, leaves: 0, hb: NOW},
-	ROOM = {nick: "テスト", onboarded: true, avatar: AV, city: false, map: "grand", seat: 5, hints: {town: 3, room: 3, my: 3}},
+	ROOM = {nick: "テスト", onboarded: true, helloD: "2999-12-31", avatar: AV, city: false, map: "grand", seat: 5, hints: {town: 3, room: 3, my: 3}},
 	open = async (data, o = {}, q = "") => {
 		const v = await visitor(b, o.w || 390, o.h || 844, {...o, ...(data ? {init: save, arg: data} : {})});
 		await v.p.goto(srv.url + q);
 		return v;
+	},
+	/* the choice after the character card: 町を歩いてみる */
+	walk = async v => {
+		await v.until(() => document.querySelector("#startD").open, null, 8000, "the choice after the character");
+		await v.tap("#stWalk");
 	},
 	town = v =>
 		v.until(() => !document.querySelector("#loading") && !document.querySelector("dialog[open]") && [...document.querySelectorAll(".tag")].some(t => !t.hidden && t.style.visibility !== "hidden"), null, 90000, "town"),
@@ -116,11 +121,12 @@ await part("c", async () => {
 	await v.until(() => document.activeElement.id === "ccName", null, 8000, "the name field has the cursor");
 	await v.p.keyboard.type("そら");
 	await v.p.keyboard.press("Enter");
+	await walk(v);
 	await town(v);
 	ok("c: Enter submits the card", !(await has(v, "#cc")) && (await prefs(v)).nick === "そら");
 	ok("c: no counters before the first session", !(await has(v, "#wallet")));
 	const under = await v.p.evaluate(() => {
-		const bs = [...document.querySelectorAll(".hud.tl .chip,.hud.tright .round,#menu,.tools button")].filter(e => e.getClientRects().length).map(e => e.getBoundingClientRect());
+		const bs = [...document.querySelectorAll(".hud.tl .chip,.hud.tright .round,#menu")].filter(e => e.getClientRects().length).map(e => e.getBoundingClientRect());
 		return [...document.querySelectorAll(".tag")]
 			.filter(t => t.getClientRects().length && getComputedStyle(t).visibility !== "hidden")
 			.filter(t => {
@@ -130,22 +136,22 @@ await part("c", async () => {
 			.map(t => t.innerText);
 	});
 	ok("c: no name tag under a chip, the bar or the edge", !under.length, under);
-	await v.tap("#b-places");
+	await v.tap("#placeChip");
 	await v.until(() => /えらぼう/.test(document.querySelector("#coach").innerText), null, 5000, "coach follows into the list");
 	await wait(500);
 	ok("c: the coach leaves the list free", !meet(await v.box("#coach"), await v.box("#places")), [await v.box("#coach"), await v.box("#places")]);
 	await shot(v, "coach-places");
+	await v.p.evaluate(() => document.querySelector("#places .lock").scrollIntoView({block: "center"}));
+	await wait(300);
 	await v.tap("#places .lock");
 	await v.until(() => /はじめは/.test(document.querySelector("#coach").innerText), null, 5000, "coach on another building");
 	await v.tap("#coach .say");
 	await v.until(() => document.querySelector("#bcard").dataset.k === "m:grand" && /入る/.test(document.querySelector("#coach").innerText), null, 5000, "library card");
 	await v.tap("#coach .say");
-	await v.until(() => /すぐ座る/.test(document.querySelector("#coach").innerText), null, 90000, "room step");
+	await v.until(() => /空いている席/.test(document.querySelector("#coach").innerText), null, 90000, "room step");
 	await wait(1500);
 	await v.tap("#coach .say");
-	await room(v);
-	await v.tap("#coach .say");
-	await v.until(() => /時間を決めて/.test(document.querySelector("#coach").innerText), null, 5000, "last step");
+	await v.until(() => /時間を決めて/.test(document.querySelector("#coach").innerText) && !document.querySelector("#hudL").hidden, null, 9000, "last step, with the timer sheet");
 	await v.tap("#b-start");
 	await wait(1000);
 	ok("c: running", (await v.timer()) === "focus" && !(await has(v, "#coach")) && (await prefs(v)).onboarded === true);
@@ -156,6 +162,7 @@ await part("d", async () => {
 	const v = await open(null);
 	await v.until(() => document.querySelector("#cc")?.open, null, 30000, "character card");
 	await v.tap("#ccLater");
+	await walk(v);
 	await town(v);
 	const p = await prefs(v);
 	ok("d: a friendly name and a look", /^[ぁ-ん]{4,9}$/.test(p.nick) && !!p.avatar && p.nickAuto === true, p.nick);
@@ -166,7 +173,7 @@ await part("d", async () => {
 	await wait(1500);
 	ok("d: skipped for good", !(await has(v, "#coach")));
 	await end(v, "d");
-	const o = await open({prefs: {nick: "まえ", avatar: AV, firstDay: "2026-01-05", city: true, map: "grand", seat: -1}});
+	const o = await open({prefs: {nick: "まえ", avatar: AV, firstDay: "2026-01-05", helloD: "2999-12-31", city: true, map: "grand", seat: -1}});
 	await town(o);
 	await o.until(() => !document.querySelector("#hint").hidden, null, 4000, "the town hint");
 	ok("d: one short hint", (await o.text("#hint")) === "建物をタップすると入れます", await o.text("#hint"));
@@ -190,12 +197,12 @@ await part("d", async () => {
 });
 /* e: only real people are counted; samples say so, and make room for three real students */
 await part("e", async () => {
-	const v = await open({prefs: {...ROOM, onboarded: true}, sessions: DONE}, {w: 1280, h: 800}, "#room");
+	const v = await open({prefs: {...ROOM, onboarded: true, helloD: "2999-12-31"}, sessions: DONE}, {w: 1280, h: 800}, "#room");
 	await room(v);
 	await wait(1500);
 	const chip = await v.text("#placeChip");
 	ok("e: me and the samples apart", /いま1人・ ?見本\d+人/.test(chip), chip);
-	await v.tap("#b-info");
+	await v.tap("#placeChip");
 	await wait(600);
 	const pl = await v.p.evaluate(() => {
 		const s = [...document.querySelectorAll("#people button")];
@@ -210,6 +217,9 @@ await part("e", async () => {
 		return {t: e.innerText, b: e.querySelectorAll("button:not(.x)").length};
 	});
 	ok("e: a sample's profile says why it is here and nothing invented", /人が少ない時間でも/.test(pf.t) && !pf.b && !/時間集中|連続|回/.test(pf.t), pf);
+	/* 席 → 全体 → 歩く: from the walking view the names of the people around are in sight */
+	await v.p.evaluate(() => [1, 2].forEach(() => document.querySelector("#b-view").click()));
+	await wait(1500);
 	const tags = await v.p.evaluate(() => [...document.querySelectorAll(".tag")].filter(t => t.getClientRects().length).map(t => t.textContent));
 	ok("e: name tags of samples carry 見本 and no minutes", tags.some(t => /見本/.test(t)) && !tags.some(t => /見本/.test(t) && /\d+分/.test(t)), tags);
 	await shot(v, "sample-profile");
@@ -221,11 +231,11 @@ await part("e", async () => {
 	await v.until(() => /いま4人/.test(document.querySelector("#placeChip").textContent), null, 15000, "four people in the chip").catch(() => {});
 	const c2 = await v.text("#placeChip");
 	ok("e: with three real students no samples are left", /いま4人/.test(c2) && !/見本/.test(c2), c2);
-	/* the list is filled when the drawer opens */
-	await v.tap("#b-info");
+	/* the list is filled when the sheet of the place opens */
+	await v.tap("#placeChip");
 	await wait(600);
-	const pl2 = await v.p.evaluate(() => document.querySelector("#people").innerText);
-	ok("e: nor in the list", /友2/.test(pl2) && !/見本/.test(pl2), pl2);
+	const l2 = await v.text("#people");
+	ok("e: nor in the list", /友0/.test(l2) && !/見本/.test(l2), l2);
 	await end(v, "e");
 });
 /* f: online with a friend's link: the way to the friend once the friend has said yes. The client library is answered here, no server is asked */
@@ -240,7 +250,7 @@ await part("f", async () => {
 const D={my_profile:{handle:"me_1",invited:0},claim_invite:"ok",claim_seat:"ok",take_gifts:[],my_groups:[],list_plans:[],friends_month:[]};
 export const createClient=()=>({auth:{getSession:async()=>({data:{session:{user:{id:"u1"}}}}),signInAnonymously:async()=>({data:{session:{user:{id:"u1"}}}}),onAuthStateChange(){return{data:{subscription:{unsubscribe(){}}}}}},
 from:chain,channel:()=>({on(){return this},subscribe(){return this},send(){}}),removeChannel:async()=>{},
-rpc:(n,a)=>{log.push([n,a]);if(n==="join_room")return Promise.resolve({data:a.p_map+"-1"});if(n==="join_room_n")return Promise.resolve({data:a.p_map+"-"+a.p_n});
+rpc:(n,a)=>{log.push([n,a]);if(["enter_room","tick","room_counts","seat_card"].includes(n))return Promise.resolve({data:null,status:404,error:{code:"PGRST202",message:"a database without schema12.sql"}});if(n==="join_room")return Promise.resolve({data:a.p_map+"-1"});if(n==="join_room_n")return Promise.resolve({data:a.p_map+"-"+a.p_n});
 if(n==="list_friends")return Promise.resolve({data:window.__fr||[]});return Promise.resolve({data:n in D?D[n]:null})}});`
 		})
 	);
@@ -250,6 +260,7 @@ if(n==="list_friends")return Promise.resolve({data:window.__fr||[]});return Prom
 	ok("f: the invitation is not used up before there is a character", !(await v.p.evaluate(() => window.__rpc.some(x => x[0] === "claim_invite"))));
 	ok("f: who waits", /@shiro_1 さんが待っています/.test(await v.text("#ccIntro")));
 	await v.tap("#ccOk");
+	await walk(v);
 	await town(v);
 	await v.until(() => !document.querySelector("#bcard").hidden, null, 15000, "friend request card");
 	ok("f: then it is used", await v.p.evaluate(() => window.__rpc.some(x => x[0] === "claim_invite" && x[1].p_handle === "shiro_1")));
@@ -261,7 +272,7 @@ if(n==="list_friends")return Promise.resolve({data:window.__fr||[]});return Prom
 	await shot(v, "friend-here");
 	await v.tap("#bcard .go");
 	await v.until(() => window.__rpc.some(x => x[0] === "join_room_n" && x[1].p_map === "class" && x[1].p_n === 2), null, 60000, "the friend's own room");
-	await v.until(() => !document.querySelector("#b-quick").hidden && document.querySelector("#travel").hidden, null, 90000, "room");
+	await v.until(() => !document.querySelector("#b-view").hidden && !document.querySelector("#loading") && document.querySelector("#travel").hidden, null, 90000, "room");
 	ok("f: in the friend's room", true);
 	await end(v, "f");
 	S2.close();
@@ -274,7 +285,11 @@ await part("g", async () => {
 	await wait(700);
 	await shot(v, "first-reward");
 	ok("g: says what あかり are for", /あかりは、マイホームの家具や服と交換できます/.test(r), r);
-	ok("g: the closet is open now", /クローゼットが開きました/.test(r) && (await prefs(v)).closetOpen === true);
+	await v.tap("#rwGoOn");
+	await v.tap("#rwGoOn");
+	await wait(400);
+	const r3 = await v.text("#reward");
+	ok("g: the third card says that the closet is open now", /クローゼット、ストア、クエストが開きました/.test(r3) && (await prefs(v)).closetOpen === true, r3);
 	await v.tap("#rwExam");
 	await wait(400);
 	await v.tap("#edGo");
@@ -290,7 +305,28 @@ await part("g", async () => {
 	await wait(500);
 	const p = await prefs(v);
 	ok("g: date and subjects are in", p.exams?.length === 1 && p.exams[0].date === "2027-02-20" && p.subjects.length >= n0, p.exams);
-	ok("g: streak and あかり are counted, coins are not there yet", (await has(v, "#wSt")) && (await has(v, "#wAk")) && !(await has(v, "#wCo")), await v.text("#wallet"));
+	/* the story comes after the card, as its present: never on it, and with no second orange button */
+	ok("g: nothing about the story on the reward card", !/物語|章/.test(r), r);
+	const c1 = await v.text("#bcard");
+	ok("g: no points in the room", !(await has(v, "#wallet")));
+	ok("g: 物語 is not asked for while the exam sheet was open", !/第1章/.test(c1), c1);
+	await v.p.goto("about:blank");
+	await v.p.goto(srv.url);
+	await v.until(() => /第1章/.test(document.querySelector("#bcard")?.innerText || ""), null, 90000, "the first chapter is offered until it was answered");
+	await wait(500);
+	await shot(v, "chapter-1");
+	ok("g: the offer has no orange button", !(await has(v, "#bcard .main")));
+	await v.tap('#bcard [data-w="read"]');
+	await wait(400);
+	ok("g: 読む opens it", (await has(v, "#book")) && /第1章/.test(await v.text("#bookNo")));
+	await v.p.evaluate(() => document.querySelector("#book").close());
+	await v.tap("#m-town");
+	await wait(300);
+	if (await has(v, "#bcard")) await v.tap("#bcard [data-w=town]");
+	await town(v);
+	await wait(1500);
+	ok("g: and is offered once", !/第1章/.test(await v.text("#bcard")));
+	ok("g: あかり are counted, coins are not there yet, and no counter of days", !(await has(v, "#wSt")) && (await has(v, "#wAk")) && !(await has(v, "#wCo")), await v.text("#wallet"));
 	await end(v, "g");
 });
 /* h: 定期テスト and 読書 */
@@ -345,6 +381,7 @@ await part("h", async () => {
 	ok("h: the card does not move when the 3D picture arrives", !last("flat").length || Math.abs(last("flat").at(-1) - last("3D").at(-1)) < 2, y);
 	await o.tap('#ccGoal [data-goal="read"]');
 	await o.tap("#ccOk");
+	await walk(o);
 	await town(o);
 	ok("h: 読書 picks its subject", await o.p.evaluate(() => document.querySelector("#subj").selectedOptions[0]?.textContent === "読書"));
 	await end(o, "h");
@@ -354,7 +391,9 @@ await part("i", async () => {
 	const v = await open({prefs: {...ROOM, vibeAsked: false}}, {}, "#room");
 	await room(v);
 	ok("i: silent by itself", !Object.values((await prefs(v)).amb || {}).some(x => x > 0));
-	await v.tap("#b-spk").catch(async () => v.tap(".hud.tright .round"));
+	ok("i: no speaker beside the chat in a room", !(await has(v, "#b-spk")));
+	await v.tap("#b-info");
+	await v.tap('#drawer [data-go="music"]');
 	await wait(500);
 	ok("i: it asks for the sound", /勉強するときの音/.test(await v.text("#spkP")), await v.text("#spkP"));
 	await shot(v, "speaker");
@@ -371,7 +410,7 @@ await part("j", async () => {
 	await v.tap("#b-sess");
 	await v.tap("#b-start");
 	await wait(800);
-	await v.tap("#b-places");
+	await v.tap("#placeChip");
 	await wait(600);
 	await shot(v, "places-in-session");
 	await v.p.evaluate(() => document.querySelector('#places [data-k="my"]')?.scrollIntoView());
@@ -398,11 +437,11 @@ await part("j", async () => {
 await part("k", async () => {
 	const v = await open({prefs: {...ROOM, city: true, seat: -1}});
 	await town(v);
-	await v.tap("#m-store");
-	await v.tap('#storeTabs [data-st="closet"]');
+	await v.tap("#b-info");
+	ok("k: no store in the menu before the first session", (await v.box("#drawer [data-go=closet]")) && !(await v.box("#drawer [data-go=store]")));
+	await v.tap("#drawer [data-go=closet]");
 	await wait(400);
 	ok("k: says when it opens", /はじめての集中が終わると開きます/.test(await v.text("#shop")), (await v.text("#shop")).slice(0, 200));
-	ok("k: あかり are shown after a look into the store", (await prefs(v)).akSeen === true);
 	await shot(v, "closet-locked");
 	await end(v, "k");
 	const o = await open({prefs: {...ROOM, city: true, seat: -1}, sessions: DONE});
@@ -417,18 +456,25 @@ await part("l", async () => {
 		await v.until(() => !document.querySelector("#reward").hidden, null, 90000, "reward card");
 		await wait(1500);
 		await shot(v, `reward-${w}x${h}`);
-		const c = await v.p.evaluate(() => {
-			const e = document.querySelector("#reward"),
-				q = s => e.querySelector(s).getBoundingClientRect(),
-				b = e.querySelector(".rbody"),
-				r = e.getBoundingClientRect(),
-				o = {card: [r.top | 0, r.bottom | 0], body: [q(".rbody").top | 0, q(".rbody").bottom | 0], foot: [q(".rfoot").top | 0, q(".rfoot").bottom | 0], seen: b.clientHeight, all: b.scrollHeight};
-			b.scrollTop = 9999;
-			o.last = [...b.querySelectorAll("p")].at(-1).getBoundingClientRect().bottom | 0;
-			return o;
-		});
-		ok(`l: ${w}x${h} no line under the buttons, the last line can be read`, c.body[1] <= c.foot[0] + 1 && c.last <= c.foot[0] + 1 && c.foot[1] <= c.card[1] && c.card[0] >= 0 && c.card[1] <= h, c);
-		ok(`l: ${w}x${h} everything is in sight at once`, c.all <= c.seen + 1, c);
+		for (const n of [1, 2, 3]) {
+			if (n > 1) {
+				await v.tap("#rwGoOn");
+				await wait(700);
+				await shot(v, `reward-${w}x${h}-${n}`);
+			}
+			const c = await v.p.evaluate(() => {
+				const e = document.querySelector("#reward"),
+					q = s => e.querySelector(s).getBoundingClientRect(),
+					b = e.querySelector(".rbody"),
+					r = e.getBoundingClientRect(),
+					o = {card: [r.top | 0, r.bottom | 0], body: [q(".rbody").top | 0, q(".rbody").bottom | 0], foot: [q(".rfoot").top | 0, q(".rfoot").bottom | 0], seen: b.clientHeight, all: b.scrollHeight};
+				b.scrollTop = 9999;
+				o.last = [...b.querySelectorAll("p,button")].at(-1).getBoundingClientRect().bottom | 0;
+				return o;
+			});
+			ok(`l: ${w}x${h} card ${n}: no line under the buttons, the last line can be read`, c.body[1] <= c.foot[0] + 1 && c.last <= c.foot[0] + 1 && c.foot[1] <= c.card[1] && c.card[0] >= 0 && c.card[1] <= h, c);
+			ok(`l: ${w}x${h} card ${n}: everything is in sight at once`, c.all <= c.seen + 1, c);
+		}
 		await end(v, `l ${w}x${h}`);
 	}
 });
@@ -477,6 +523,7 @@ await part("n", async () => {
 	await o.p.goto(srv.url);
 	await o.until(() => document.querySelector("#cc")?.open, null, 30000, "character card");
 	await o.tap("#ccLater");
+	await walk(o);
 	await town(o);
 	for (const [n, t, want] of [["six minutes later", d0 + 36e4, true], ["the next morning", d0 + 22 * 36e5, false]]) {
 		await o.p.evaluate(x => sessionStorage.setItem("__at", x), t);

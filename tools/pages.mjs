@@ -47,6 +47,9 @@ const EVENTS = [
 	[["exam_start", "exam_end"], "本番タイマーをはじめた・終えたこと"],
 	[["away", "away_ask", "strict_end"], "集中中にほかの画面を見ていた時間"],
 	[["solo_on", "feedback_open", "tab_take", "backup", "restore", "install_shown", "install_ok"], "ひとり札・感想・ストアなど、どの機能を使ったか"],
+	[["hello", "hello_go"], "「おかえりなさい」のカードが出たこと（何日ぶりか）と、そこから集中をはじめたこと"],
+	[["plan"], "あしたの予定を入れたこと（予定の時間が何時台か）"],
+	[["first_way"], "はじめての日に、集中と散歩のどちらをえらんだか"],
 	[["reconnect", "err", "update"], "通信が切れたことや、うまく動かなかったところ"]
 ];
 const names = new Set([...app.matchAll(/\btrack\("([a-z0-9_]+)"/g)].map(m => m[1]));

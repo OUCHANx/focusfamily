@@ -18,7 +18,7 @@ const b = await T.launch(), {default: sharp} = await import("sharp");
 let bad = 0;
 for (const [name, [fail, must, never]] of Object.entries(CASES)) {
 	const asked = [], srv = await T.serve(path.resolve(HERE, ".."), {block: u => { const f = u.split("/").pop(); if (f.endsWith(".glb")) asked.push(f); return fail.includes(f); }});
-	const ctx = await b.newContext({viewport: {width: 1000, height: 700}, locale: "ja-JP", serviceWorkers: "block", bypassCSP: true /* serve() writes into the page */}), problems = [];
+	const ctx = await b.newContext({viewport: {width: 1000, height: 700}, locale: "ja-JP", timezoneId: "Asia/Tokyo", serviceWorkers: "block", bypassCSP: true /* serve() writes into the page */}), problems = [];
 	await T.cacheNet(ctx);
 	await ctx.addInitScript(T.freezeInit, {scene: "town", look: {hair: 0, hc: 0, skin: 0}, sessions: true});
 	const p = await ctx.newPage(); p.on("pageerror", e => problems.push("error: " + e.message));
@@ -37,7 +37,7 @@ for (const [name, [fail, must, never]] of Object.entries(CASES)) {
 	const tags = await p.evaluate(() => [...document.querySelectorAll('#tags .tag[data-k^="m:"]')].length);
 	if (tags < 5) problems.push("only " + tags + " buildings in view have a tag");
 	await picture("town");
-	await p.evaluate(() => document.getElementById("b-places").click()); await wait(400);
+	await p.evaluate(() => document.getElementById("placeChip").click()); await wait(400);
 	await p.evaluate(() => document.querySelector('#places button[data-k="m:cafe"]').click()); await wait(400);
 	await p.evaluate(() => document.querySelector("#bcard .go").click()); await wait(2500);
 	await ready(); await wait(1500); await picture("room");

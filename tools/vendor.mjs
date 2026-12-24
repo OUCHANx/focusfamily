@@ -1,6 +1,6 @@
 /* Rebuilds /vendor: the code from other people that the app loads from its own address (three.js, the Supabase client).
      node vendor.mjs          installs the exact versions of tools/vendor/npm/package-lock.json into a temporary folder and writes /vendor again
-     node vendor.mjs check    no network: every file must have the hash that vendor/HASHES.txt holds, and every "three/addons/…" the app asks for must be there
+     node vendor.mjs check    no network: every file must have the hash that vendor/HASHES.txt holds, every "three/addons/…" the app asks for must be there, and the lock files name packages of the npm registry only
    A new version: change tools/vendor/npm/package.json, run `npm install --package-lock-only --ignore-scripts` there, run this script,
    change the folder names in the import map (index.html, tools/charlab.html), worker.js and CLAUDE.md. */
 import fs from "fs";
@@ -46,6 +46,10 @@ if (process.argv[2] === "check") {
 		for (const m of text.matchAll(/["'](?:three\/addons\/)?((?:controls|csm|curves|effects|environments|exporters|geometries|interactive|libs|lights|lines|loaders|materials|math|misc|modifiers|objects|postprocessing|shaders|textures|utils)\/[A-Za-z_.0-9]+?)(?:\.js)?["']/g))
 			if (!fs.existsSync(path.join(OUT, THREE, "addons", m[1] + ".js"))) bad.push(`${f} asks for three/addons/${m[1]}.js, which is not in /vendor (add it to ADDONS)`);
 	}
+	/* the tools and the bundled libraries come from the npm registry only, each package with its checksum */
+	for (const f of ["tools/package-lock.json", "tools/vendor/npm/package-lock.json"])
+		for (const [name, p] of Object.entries(JSON.parse(fs.readFileSync(path.join(ROOT, f), "utf8")).packages))
+			if (name && !(p.resolved?.startsWith("https://registry.npmjs.org/") && p.integrity)) bad.push(`${f}: ${name} does not come from registry.npmjs.org with a checksum`);
 	console.log(bad.length ? bad.join("\n") : `vendor ok: ${files().length} files`);
 	process.exit(bad.length ? 1 : 0);
 }

@@ -4,7 +4,7 @@
 #   tools/build-assets.sh props kit           only these: chibi plaza buildings library kaykit props kit town chars
 #   PICTURES=1 tools/build-assets.sh plaza    also a preview picture per script in tools/shots/build/ (Cycles, no graphics card needed)
 #   PACK_ONLY=1 tools/build-assets.sh         no Blender: pack what is in tools/build and tools/models again
-# kaykit and library have no script source in this repository; their plain files are kept in tools/models/ (KAYKIT=<folder with the KayKit packs> rebuilds kaykit).
+# kaykit has no script source in this repository; its plain file is kept in tools/models/ (KAYKIT=<folder with the KayKit packs> rebuilds it).
 set -e
 cd "$(dirname "$0")/.."
 ALL="chibi plaza buildings library kaykit props kit town chars"
@@ -21,6 +21,7 @@ if [ -z "$PACK_ONLY" ]; then
   has chibi && run chibi $D/chibi.py $B/chibi.glb
   has plaza && run plaza $D/plaza.py $B/plaza.glb assets/plaza.json
   has buildings && run buildings $D/buildings.py $B/buildings.glb
+  has library && run library $D/library.py $B/library.glb
   has props && run props $D/props.py $B/props.glb
   { has kit || has town; } && run kit $D/town.py $B/kit.glb $B/town.glb
   has chars && run chars $D/chars.py $B/chars.glb

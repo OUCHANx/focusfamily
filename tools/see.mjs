@@ -1,0 +1,37 @@
+/* What must stand on the screen after each step of check.mjs, by the name of the step. Without this a button that is gone or a panel that stays closed
+   would go unnoticed: the picture would simply show the screen before. Several selectors: one of them is enough.
+   A step without a line here is only checked for "the thing to press exists". */
+export const SEE = {
+	町: "#tags .tag:not([hidden])",
+	すべての場所: "#places",
+	建物カード: "#bcard",
+	友だち: "#friends",
+	その他: "#drawer",
+	使い方: "#howto",
+	クエスト: "#quests[open]",
+	ストア: "#shop[open]",
+	クローゼット: '#storeTabs [data-st="closet"][aria-selected="true"], #storeTabs [data-st="closet"][aria-pressed="true"]',
+	プレミアム: '#storeTabs [data-st="premium"][aria-selected="true"], #storeTabs [data-st="premium"][aria-pressed="true"]',
+	カレンダー: "#cal[open]",
+	部屋: "#sessBar, #hudL, #dock",
+	スピーカー: "#spkP",
+	タイマー準備: "#setup, #startD[open]",
+	集中中: "#hudL:says(集中中), #sleep, #fview",
+	"集中中・ボタンなし": "#fview:says(集中中), #sleep",
+	暗い画面: "#sleep",
+	ごほうび: "#reward",
+	見取り図: "#b-view",
+	プロフィール: "#prof",
+	マイホーム: "#tags .tag:not([hidden])",
+	キャラ作成: "#cc[open]",
+	きろく: "#v-log",
+	受験: "#v-exam",
+	物語: "#v-story",
+	せってい: "#v-prefs"
+};
+/* runs inside the page: is one of them really there to be seen? "#hudL:says(集中中)" must also show these words */
+export const seen = sel =>
+	sel.split(", ").some(one => {
+		const [, css, words] = one.match(/^(.*?)(?::says\((.*)\))?$/);
+		return [...document.querySelectorAll(css)].some(e => e.checkVisibility({opacityProperty: true, visibilityProperty: true}) && e.getBoundingClientRect().width > 0 && (!words || e.innerText.includes(words)));
+	});

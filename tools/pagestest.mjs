@@ -42,7 +42,7 @@ const save = o => {
 		for (const [k, v] of Object.entries(o)) localStorage.setItem("focusfamily.v1." + k, JSON.stringify(v));
 	},
 	NOW = Date.now(),
-	ROOM = {nick: "ひみつの名前", onboarded: true, avatar: {hair: 1, hc: 3, skin: 0}, city: false, map: "grand", seat: 5, hints: {town: 3, room: 3, my: 3}},
+	ROOM = {nick: "ひみつの名前", onboarded: true, helloD: "2999-12-31", avatar: {hair: 1, hc: 3, skin: 0}, city: false, map: "grand", seat: 5, hints: {town: 3, room: 3, my: 3}},
 	stored = (v, k) => v.p.evaluate(x => JSON.parse(localStorage.getItem(x) || "null"), K + k),
 	shot = (v, n) => v.p.screenshot({path: path.join(OUT, n + ".png")}),
 	canTap = async (v, s) => {
@@ -201,7 +201,7 @@ await part("d", async () => {
 		await v.until(() => document.querySelector("h1")?.textContent === "プライバシー", null, 15000, "the page");
 		ok(`d: ${w} from その他 to the page`, true);
 		await v.tap("header .btn");
-		await v.until(() => document.querySelector("#moreCard"), null, 90000, "the app");
+		await v.until(() => document.querySelector("#m-go"), null, 90000, "the app");
 		ok(`d: ${w} and back`, true);
 		ok(`d: ${w} no page errors`, !v.errs.length, v.errs.join(" | "));
 		await v.ctx.close();
@@ -334,7 +334,8 @@ await part("g", async () => {
 		await v.until(() => !document.querySelector("#cc").open, null, 90000, "card closed");
 		await wait(1500);
 		ok("g: behind the card: 共通テスト, in view", (await pressed(v)) === "ct" && (await inView(v)), await pressed(v));
-		await v.until(() => document.querySelector("#tags")?.childElementCount && !document.querySelector("#loading"), null, 90000, "the town behind it");
+		ok("g: no question where to begin: the timetable was the choice", await v.p.evaluate(() => !document.querySelector("#startD").open));
+		await v.until(() => !document.querySelector("#loading"), null, 90000, "the library behind it");
 		await wait(1500);
 		ok("g: no word about the town while another page is open", await v.p.evaluate(() => document.querySelector("#hint").hidden));
 		await shot(v, "go-first");
@@ -428,6 +429,11 @@ await part("h", async () => {
 		const nick = (await stored(v, "prefs")).nick;
 		ok("h: first card: nothing of it was sent", !(await said(v)).includes("死にたい"), await names(v));
 		ok("h: first card: a friendly name instead, also on the server", !!nick && nick !== "もう死にたい" && (await names(v)).at(-1) === nick, [nick, await names(v)]);
+		const top = () => v.p.evaluate(() => [...document.querySelectorAll("dialog[open]")].map(d => d.id).join());
+		ok("h: first card: nothing lies over the kind card", (await top()) === "care", await top());
+		await v.tap("#care button.close");
+		await wait(700);
+		ok("h: first card: the choice where to begin comes after it", (await top()) === "startD", await top());
 		await v.ctx.close();
 	}
 	{
@@ -481,7 +487,10 @@ await part("i", async () => {
 	await v.until(() => navigator.serviceWorker.controller && document.querySelector(".helpers")?.getClientRects().length, null, 90000, "service worker");
 	await v.p.reload();
 	await v.until(() => document.querySelector(".helpers")?.getClientRects().length && document.querySelector('.helpers a[href="help/"]'), null, 60000, "settings");
-	await wait(3000);
+	/* the page hands its list of files to worker.js once the town stands, and the help page is kept last: on a busy computer that takes longer than any fixed wait.
+	   (until() is no use here: it does not wait for the answer of an asynchronous question) */
+	const kept = () => v.p.evaluate(async () => !!(await (await caches.open("focusfamily-files")).match(new URL("help/index.html", location.href).href)));
+	for (let i = 0; i < 240 && !(await kept()); i++) await wait(500);
 	await v.ctx.setOffline(true);
 	await v.p.evaluate(() => {
 		document.querySelector(".helpers").open = true;
@@ -507,7 +516,7 @@ await part("i", async () => {
 		if (d === "privacy/") await shot(v, "offline-page");
 	}
 	await v.tap(".btn.main");
-	await v.until(() => document.querySelector("#moreCard"), null, 60000, "the app");
+	await v.until(() => document.querySelector("#m-go"), null, 60000, "the app");
 	ok("i: and back into the app", true);
 	await v.ctx.close();
 });

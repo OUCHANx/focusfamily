@@ -1,7 +1,7 @@
 /* Nothing a student did is ever lost: saving, data versions, backup, two tabs, the study day. One line per check; exits 1 when one fails.
    node tools/savetest.mjs [outdir]      (CHROME=/path/to/chrome; ONLY=a,b to run some parts; ROOT=/other/checkout)
    a  data version: the profiles in tools/fixtures/ (empty, today's, the oldest one, a damaged one) open without loss; the steps run once
-   b  study day: 01:00 belongs to the evening before in today, streak, week, month, to-do and calendar; the same in the first hours of a month
+   b  study day: 01:00 belongs to the evening before in today, days of the week, month, to-do and calendar; the same in the first hours of a month
    c  backup version 2: copy, no code on the page, look before it replaces, sessions of both kept, id and birth month left out, one undo; file; version 1; cut or foreign text
    d  storage full or blocked: the line stays, nothing shown is lost, saving goes on by itself when there is room
    e  two tabs: one owns the session, the other brings it over, or goes on by itself when the first is closed; no double record or reward; purchases and records of both tabs stay
@@ -54,27 +54,30 @@ const openDlg=p=>p.evaluate(()=>[...document.querySelectorAll('dialog[open]')].m
 /* a real tap: the middle of the element must belong to it */
 const tap=async(p,sel)=>{const l=p.locator(sel).first();await l.scrollIntoViewIfNeeded().catch(()=>{});const r=await l.boundingBox();if(!r)return false;const x=r.x+r.width/2,y=r.y+r.height/2;
   const hit=await p.evaluate(([s,x,y])=>{const e=document.elementFromPoint(x,y);return !!e&&!!e.closest(s)},[sel,x,y]);if(!hit)return false;await p.touchscreen.tap(x,y);await W(250);return r.height>=43.5};
-const seated={city:false,map:'grand',seat:5};
+/* every quest is taken already, so that the sums hold sessions and tasks only; helloD: the welcome card was seen (daytest.mjs h) */
+const seated={city:false,map:'grand',seat:5,helloD:'2999-12-31',qc:Object.fromEntries('1-first 1-home 1-decor 1-exam 2-hour 2-streak2 2-friend 2-gift 3-five 3-streak5 3-open5 3-rooms3'.split(' ').map(k=>[k,true])),qb:{1:true,2:true,3:true}};
 const withPrefs=(ls,o)=>({...ls,[PRE+'prefs']:JSON.stringify({...JSON.parse(ls[PRE+'prefs']),...o})});
+/* what the small tasks of the day paid (daytest.mjs) */
+const paid=p=>p.evaluate(()=>Object.values(JSON.parse(localStorage.getItem('focusfamily.v1.days')||'{}')).reduce((n,d)=>n+(d.p?.one?5:0)+(d.p?.goal?10:0)+(d.p?.more?5:0),0));
 const start=p=>p.evaluate(()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());document.getElementById('b-start').click()});
 const part={
 async a(){
   {const c=await ctxOf(),p=await page(c);const P=await get(p,'prefs'),M=await get(p,'mycity');
-   ok('a: empty profile gets its start',P.v===3&&P.firstDay==='2026-12-23'&&M.akari===500&&M.inv.sofa===1&&M.items.length===8,[P.v,P.firstDay,M]);ok('a: a new visitor sees no warning',await text(p,'#keepline')===null);
+   ok('a: empty profile gets its start',P.v===4&&P.firstDay==='2026-12-23'&&M.akari===500&&M.inv.sofa===1&&M.items.length===8,[P.v,P.firstDay,M]);ok('a: a new visitor sees no warning',await text(p,'#keepline')===null);
    await p.evaluate(()=>{const M=JSON.parse(localStorage.getItem('focusfamily.v1.mycity'));M.akari=77;M.items=[];localStorage.setItem('focusfamily.v1.mycity',JSON.stringify(M))});await p.reload();await W(1500);
    const N=await get(p,'mycity');ok('a: the steps run once',N.akari===77&&!N.items.length&&N.inv.sofa===1,N);await c.close()}
   {const c=await ctxOf(fixture('today')),p=await page(c);const P=await get(p,'prefs'),M=await get(p,'mycity'),S=await get(p,'sessions'),T=await get(p,'timer');
    ok("a: today's profile is unchanged",P.nick==='ゆき'&&P.subjects.slice(0,3).map(x=>x.id).join('')==='abc'&&P.exams[0].name==='英検'&&P.own.teiki.rows[0].s==='理科'&&P.birth==='2011-05'&&P.theme==='sakura'&&P.todo.items.length===2&&M.akari===742&&M.items.length===1&&!M.inv.sofa&&S.length===3&&T.mode===50,[P,M,S.length,T]);
    ok('a: first day is the study day of the first session',P.firstDay==='2026-12-20',P.firstDay);await c.close()}
   {const c=await ctxOf(fixture('tomoshibi')),p=await page(c);const P=await get(p,'prefs'),M=await get(p,'mycity'),T=await get(p,'timer');
-   ok('a: the oldest profile is taken over',P.nick==='そら'&&P.v===3&&(await get(p,'sessions')).length===2&&T.mode===70&&M.akari===575,[P.nick,P.v,T.mode,M.akari]);await c.close()}
+   ok('a: the oldest profile is taken over',P.nick==='そら'&&P.v===4&&(await get(p,'sessions')).length===2&&T.mode===70&&M.akari===575,[P.nick,P.v,T.mode,M.akari]);await c.close()}
   {const c=await ctxOf(fixture('damaged')),p=await page(c);const P=await get(p,'prefs'),S=await get(p,'sessions'),raw=await p.evaluate(()=>['prefs','sessions','mycity'].map(k=>localStorage.getItem('focusfamily.v1.'+k+'.broken')));
    ok('a: damaged: the readable part is used',P.nick==='はる'&&P.subjects.slice(0,2).map(x=>x.id).join('')==='ab'&&P.avatar.hair!==undefined&&S.map(s=>s.id).join()==='x1,x3',[P.nick,P.subjects,S]);
    const F=fixture('damaged');ok('a: damaged: the originals are kept',['prefs','sessions','mycity'].every((k,i)=>raw[i]===F[PRE+k]),raw.map(x=>x&&x.length));
    const l=await text(p,'#keepline');ok('a: damaged: the student is told, with one button',/一部が読めませんでした/.test(l)&&/バックアップから戻す/.test(l),l);await p.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));await p.screenshot({path:path.join(OUT,'damaged.png')});
    ok('a: damaged: the button opens the way back',await tap(p,'#keepline .btn')&&await openDlg(p)==='bkd',await openDlg(p));await p.screenshot({path:path.join(OUT,'back-1.png')});
    await p.reload();await W(1500);ok('a: damaged: said once',await text(p,'#keepline')===null);await c.close()}
-  {const c=await ctxOf({[PRE+'prefs']:'"oops"',[PRE+'sessions']:'{"a":1}'}),p=await page(c);ok('a: a value of the wrong kind does not stop the app',(await get(p,'prefs')).v===3&&Array.isArray(await get(p,'sessions')??[]));await c.close()}
+  {const c=await ctxOf({[PRE+'prefs']:'"oops"',[PRE+'sessions']:'{"a":1}'}),p=await page(c);ok('a: a value of the wrong kind does not stop the app',(await get(p,'prefs')).v===4&&Array.isArray(await get(p,'sessions')??[]));await c.close()}
   /* cut anywhere, or with entries nobody can use: the app opens, nothing nameless is shown */
   {const F=fixture('today'),raw=F[PRE+'prefs'],from=raw.indexOf('"subjects"'),cuts=[];for(let i=from;i<raw.length&&cuts.length<14;i+=Math.ceil((raw.length-from)/14))cuts.push(i);const at2=raw.indexOf('"name"',from);cuts.push(at2,at2+3,at2+8);
    const cases=[...cuts.map(i=>['cut at '+i,{...F,[PRE+'prefs']:raw.slice(0,i)}]),['odd entries',withPrefs({...F,[PRE+'sessions']:JSON.stringify([null,5,{id:'q'},...JSON.parse(F[PRE+'sessions'])]),[PRE+'mycity']:'{"items":[null,{"t":"tree","x":1,"z":1,"k":1}],"inv":3,"akari":"x","seeded":true,"starter":true,"kkGift":true,"nk":2}'},{subjects:[null,{id:'z'},{id:'a',name:'英語',cat:'lang',goal:0}],exams:[null,{name:'x'},{id:'e',name:'英検',date:'2027-01-24'}],todo:5,own:{teiki:1,moshi:{rows:[null,{s:'数学',min:60}]}},nick:7})]];
@@ -88,7 +91,7 @@ async b(){
   const at=(d,h)=>Date.parse(`2026-12-${d}T${h}:00+09:00`),s=(id,t,min)=>({id,start:t,end:t+min*6e4,min,subj:'a',subjName:'英語',cat:'lang',mode:25,seat:1});
   const F=fixture('today'),now=Date.parse('2026-12-25T01:00:00+09:00');
   const c=await ctxOf(withPrefs({...F,[PRE+'sessions']:JSON.stringify([s('1',at(21,'22:00'),30),s('2',at(23,'00:10'),40),s('3',at(24,'00:10'),50),s('4',at(24,'23:00'),20),s('5',at(25,'00:20'),25)])},{firstDay:'2026-12-21',todo:{day:'2026-12-25',items:[{t:'今夜の分',done:true}]}}),{now}),p=await page(c,'#log');
-  const n=await p.evaluate(()=>['s-today','s-streak'].map(i=>parseInt(document.getElementById(i).textContent)));ok('b: at 01:00 today is still the evening before',n[0]===45,n);ok('b: studying past midnight keeps the streak',n[1]===4,n);
+  const n=await p.evaluate(()=>['s-today','s-week'].map(i=>parseInt(document.getElementById(i).textContent)));ok('b: at 01:00 today is still the evening before',n[0]===45,n);ok('b: studying past midnight counts for the week',n[1]===4,n);
   ok('b: to-do list does not turn over at midnight',(await text(p,'#v-log .todoBox')||'').includes('今夜の分'));
   const wk=await p.evaluate(()=>[...document.querySelectorAll('#week .bar .n')].map(e=>parseInt(e.textContent)));ok('b: the week puts each night on its day',wk.join()==='0,0,0,30,40,50,45',wk);
   await js(p,()=>openCal());
@@ -137,7 +140,7 @@ async c(){
   await js(x1,()=>{MC.akari+=1;saveMC();saveP();saveSessions()});await W(2500);const y=[(await get(x1,'mycity')).akari,(await get(x1,'sessions')).length,(await get(x1,'prefs')).nick,await js(x2,()=>P.nick+sessions.length)];ok('c: data cleared under an open tab with records: they stay',y.join()==='743,3,ゆき,ゆき3',y);await c4.close();
 },
 async d(){
-  const F=withPrefs(fixture('today'),{...seated,onboarded:true});
+  const F=withPrefs(fixture('today'),{...seated,onboarded:true,helloD:'2999-12-31'});
   const c=await ctxOf(F,{init:()=>{const s=Storage.prototype.setItem;window.__full=localStorage.getItem('test.full')==='1';Storage.prototype.setItem=function(k,v){if(window.__full&&k.startsWith('focusfamily.v1.')&&String(v).length>(this.getItem(k)||'').length)throw new DOMException('full','QuotaExceededError');return s.call(this,k,v)}}}),p=await page(c);
   await start(p);await W(300);await p.evaluate(()=>{window.__full=true;window.__fwd(51*6e4)});await W(1500);
   const l=await text(p,'#keepline');ok('d: a failed save is said, and stays',/この(スマホ|タブレット)に保存できませんでした/.test(l)&&/コピーして保存/.test(l),l);ok('d: the session is not in the storage but on the screen',(await get(p,'sessions')).length===3&&await js(p,()=>sessions.length)===4);
@@ -162,7 +165,7 @@ async e(){
   const before=(await get(B,'mycity')).akari;/* both clocks at the same real moment: a tab whose clock ran ahead would think that the other one is gone */
   const at=Date.now()+1200,later=([at,note])=>new Promise(r=>{const f=()=>{const d=at-performance.timeOrigin-performance.now();if(d>2)return setTimeout(f,d-1);window.__fwd(45*6e4,note);r()};f()});
   await Promise.all([B.evaluate(later,[at,true]),A.evaluate(later,[at,false])]);for(let i=0;i<40&&(await get(B,'sessions')).length<4;i++)await W(200);await W(1200);
-  const S=await get(B,'sessions'),M=await get(B,'mycity');ok(`e (${w}): one record, one reward`,S.length===4&&M.akari===before+60,[S.length,M.akari-before]);ok(`e (${w}): the other tab is free again`,await openDlg(A)===''&&!(await js(A,()=>Tabs.other)));
+  const S=await get(B,'sessions'),M=await get(B,'mycity'),tasks=await paid(B);ok(`e (${w}): one record, one reward`,S.length===4&&M.akari===before+70+tasks,[S.length,M.akari-before]);ok(`e (${w}): the other tab is free again`,await openDlg(A)===''&&!(await js(A,()=>Tabs.other)));
   /* both tabs change things */
   await js(A,()=>{MC.akari-=100;MC.inv.bench=(MC.inv.bench||0)+1;saveMC();P.nick='A';saveP()});await W(300);await js(B,()=>{MC.akari+=25;MC.inv.lamp=5;saveMC();P.dream='B';saveP();sessions.push({id:'bb',start:Date.now(),end:Date.now(),min:5});saveSessions()});await W(300);
   await js(A,()=>{sessions.push({id:'aa',start:Date.now(),end:Date.now(),min:5});saveSessions();MC.akari+=1;saveMC();P.solo=false;saveP()});
@@ -185,8 +188,8 @@ async h(){
    await js(two[0],()=>window.__fwd(51*6e4));await W(wait);await js(two[1],()=>window.__fwd(51*6e4,false)).catch(()=>{});
    /* a page that takes over after a long sleep asks first whether the studying went on: yes */
    let asked=false;for(let i=0;i<60&&(await get(B,'sessions').catch(()=>[])).length<4;i++){await W(250);for(const p of [A,B])if((await openDlg(p).catch(()=>''))==='away'&&await get(p,'timer')){asked=true;await p.locator('#awayYes').click({timeout:3e3}).catch(()=>{})}}await W(5000);
-   const S=await get(B,'sessions'),M=await get(B,'mycity'),T=await get(B,'timer'),st=[];for(const p of [A,B])st.push([await js(p,()=>[S.phase,Tabs.other,askHold]),await openDlg(p)]);
-   ok(`h: ${w}: one record, one reward${asked?', after the question':''}`,was==='twin'&&S.length===4&&S[3].min===50&&M.akari===before+60,[was,S.length,S[3]&&S[3].min,M.akari-before,T,st]);ok(`h: ${w}: both pages are free`,st.every(x=>x[0][0]!=='focus'&&!x[0][1]&&!x[0][2]&&x[1]===''),st);await c.close()}
+   const S=await get(B,'sessions'),M=await get(B,'mycity'),tasks=await paid(B),T=await get(B,'timer'),st=[];for(const p of [A,B])st.push([await js(p,()=>[S.phase,Tabs.other,askHold]),await openDlg(p)]);
+   ok(`h: ${w}: one record, one reward${asked?', after the question':''}`,was==='twin'&&S.length===4&&S[3].min===50&&M.akari===before+70+tasks,[was,S.length,S[3]&&S[3].min,M.akari-before,T,st]);ok(`h: ${w}: both pages are free`,st.every(x=>x[0][0]!=='focus'&&!x[0][1]&&!x[0][2]&&x[1]===''),st);await c.close()}
 },
 async f(){
   const c=await ctxOf(fixture('today')),p=await page(c);

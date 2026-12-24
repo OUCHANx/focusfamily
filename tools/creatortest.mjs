@@ -14,6 +14,7 @@ for(const [tag,vp] of [['pc',{width:1280,height:800}],['phone',{width:390,height
     ['wear',async()=>{}]];
   for(const [tab,act] of steps){await p.click(`#ccTabs [data-tab="${tab}"]`);await act();await W(900);await p.screenshot({path:path.join(OUT,`${tag}-${tab}.png`)})}
   await p.click('#ccOk');await W(1500);
+  if(!await p.evaluate(()=>document.getElementById('startD').open))errs.push(tag+': no choice after the character');
   console.log(tag,'saved',await p.evaluate(()=>JSON.stringify(JSON.parse(localStorage.getItem('focusfamily.v1.prefs')).avatar)));
   await p.close()}
 console.log(errs.join(' | ')||'no errors');await b.close();srv.close();

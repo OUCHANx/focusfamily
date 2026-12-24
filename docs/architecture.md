@@ -10,6 +10,9 @@ A map for whoever changes the code. `node tools/docstest.mjs` checks that every 
 | `vendor/`, `assets/fonts/` | three.js, the database client and the letters, kept here so that nothing is loaded from another company |
 | `worker.js`, `version.json` | the offline worker and the number of the version. `sw.js` is the worker of the first versions and must stay byte for byte as it is (why: top of `worker.js`) |
 | `js/avatar.js`, `js/chibi.js` | options and skins of a character; the 3D character itself |
+| `js/day.js` | the rules of today's goal, the three small tasks, the rhythm of the week, the reward sums, rest at night and on long days, the calendar file (`docs/design/rewards.md`); no screen, no storage |
+| `js/journey.js` | the road: when places, looks, chapters, episodes and forms of the character open; the character drawn as SVG |
+| `js/story.js` | words and pictures of the story, loaded when a part is shown |
 | `js/qr.js`, `js/week.js` | QR codes; the picture of one week. Both are loaded only when they are needed |
 | `config.js` | address and public key of the database; empty = preview between tabs of one browser |
 | `tools/pages.mjs`, `tools/pages/` | print the pages outside the app, `robots.txt` and `sitemap.xml` from `site.config.json` |
@@ -37,7 +40,7 @@ Search for the landmark; line numbers move every day. In this order from top to 
 | `const Tabs = {` | two tabs: only one of them runs the timer |
 | `/* exam mode: real order` | 共通テスト (`examBlocks`) and own timetables (`OWN_DEF`); the exam pages for search engines read their times from here |
 | `/* ================= words of despair` | `CARE`, `careTalk`, `plain`: such words are never sent; `careStop` for a field |
-| `/* ================= presence:` | who sits where: `Presence`, over Supabase or between tabs; the card for no connection |
+| `/* ================= the live room:` | who sits where, chat, gifts, head counts: `Presence` (what the student does happens here at once, one background call `tick` tells the server; `New` = with schema12.sql, `Old` = before, between tabs without config.js), `Net` (chip and card for no connection) |
 | `/* ================= room panel` | seat, places, building card, drawer, which panel gives way to which |
 | `/* ---------- music:` | `Ambient`: tunes and rain made in the browser |
 | `/* ---------- My City:` | points (あかり, `MC`), furniture shop and inventory of My Home |
@@ -47,7 +50,8 @@ Search for the landmark; line numbers move every day. In this order from top to 
 | `const InApp = {` | opened inside LINE and the like; what a link may carry (`?f=`, `?g=`, `?go=`) |
 | `/* ---------- My Home desk` | side menu, calendar, premium, closet |
 | `/* ---------- purchase screens` | coins and premium, all 準備中 |
-| `/* ---------- Tomoru's quest book` | quests, rewards, `showReward()` |
+| `/* ---------- Tomoru's quest book` | quests, rewards: `showReward()`, `First` (the first reward in three cards), `OFFERS` (the one offer of a card), `Tomorrow` (the line and the calendar file) |
+| `/* ---------- today's goal on the screen` | ring, stamp, the sheet 今日の目標; `Day` (next to the records) feeds `js/day.js` |
 | `function changed() {` | something happened: redraw what shows it |
 | `/* ---------- the 3D files` | loading, unpacking and falling back when a file is missing |
 | `const No3D = {` | the card in place of the picture: no connection, no 3D on this device |
@@ -58,9 +62,9 @@ Search for the landmark; line numbers move every day. In this order from top to 
 | `const Ver = {` | the line that a new version is there |
 | `const Install = {` | putting the app on the home screen; `keepFiles()` tells the offline worker what to keep |
 | `const Backup = {` | copy, file, putting back, undo |
-| `/* ================= Tomoru, story` | story pages, drawn in code |
+| `/* ================= the one road` | `Story`, `Road` (next station, news, dot), the page 物語, the reader; rules in `js/journey.js`, pages in `js/story.js` |
 | `/* ================= feedback, onboarding` | 感想, `Coach` (first visit step by step), `Hint` |
-| `/* ---------- character creator:` | the card of the first visit |
+| `/* ---------- character creator:` | the card of the first visit; `Start` (its one choice) and `Hello`, the welcome card of every later day |
 | `/* ================= routing & boot` | `show()` for `#room` `#log` `#exam` `#story` `#prefs`, `NavBack` (Back closes a sheet), what happens to an unfinished session, start |
 
 ## Three things to know before changing something
@@ -69,4 +73,6 @@ Search for the landmark; line numbers move every day. In this order from top to 
 3. **The server decides about people.** Seats, friends, chat and age go through functions in `supabase/`; the app only shows the answer. It has to work before and after a new schema file is run.
 
 ## Tests that need no real server
+`node tools/ci.mjs fast` runs every check without a browser, `node tools/ci.mjs screens` the real screens (in the light 3D quality; `tools/hqtest.mjs` looks at the full one); GitHub runs both for every pull request (`.github/workflows/check.yml`: no secrets, no rights, no action from outside, versions fixed in `tools/package-lock.json`). `tools/dictcheck.mjs` and `tools/refcheck.mjs` read the program as a tree (`tools/source.mjs`) and follow keys, file names and ids to every text they can be; `tools/onscreen.mjs` finds what a program writes on the screen without the dictionary.
+
 `tools/tap.mjs` holds the helpers (local server, real taps). By subject: `tools/firstvisit.mjs` and `tools/firsttest.mjs` first visit, `tools/sessiontest.mjs` timer, `tools/chattest.mjs` and `tools/grouptest.mjs` several students (stand-in server: `tools/mock-supabase.mjs`), `tools/sql-test.mjs` database, `tools/pagestest.mjs` pages and data, `tools/perf.mjs` and `tools/budget.mjs` weight and drawing, `tools/check.mjs` and `tools/audit.mjs` all screens.

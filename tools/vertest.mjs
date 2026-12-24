@@ -28,7 +28,7 @@ await new Promise(r=>srv.listen(0,r));const AT=`http://localhost:${srv.address()
 const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{}).catch(()=>chromium.launch({channel:'chrome'})).catch(()=>chromium.launch({executablePath:'/opt/pw-browsers/chromium'}));
 const W=ms=>new Promise(r=>setTimeout(r,ms));let fail=0;const ok=(n,c,x='')=>{if(!c)fail++;console.log(c?'ok  ':'FAIL',n,c?'':typeof x==='string'?x:JSON.stringify(x))};
 const PRE='focusfamily.v1.',IPHONE='Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1';
-const USER={v:3,nick:'ゆき',onboarded:true,avatar:{hair:0,hc:0,skin:0},city:true,map:'grand',seat:-1,hintN:9,ana:true};
+const USER={v:3,nick:'ゆき',onboarded:true,helloD:'2999-12-31',avatar:{hair:0,hc:0,skin:0},city:true,map:'grand',seat:-1,hintN:9,ana:true};
 async function visit({prefs=USER,ls={},init,sw='block',path:at='/index.html#room',ready=true,vp={width:390,height:844},...o}={}){
   const ctx=await b.newContext({viewport:vp,isMobile:vp.width<900,hasTouch:vp.width<900,locale:'ja-JP',timezoneId:'Asia/Tokyo',serviceWorkers:sw,bypassCSP:true,permissions:['clipboard-read','clipboard-write'],...o});
   await ctx.addInitScript(([p,l])=>{const g=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(k,...a){return/webgl/.test(k)?null:g.call(this,k,...a)};
@@ -97,14 +97,14 @@ async c(){
 async d(){
   const ask=()=>{const e=new Event('beforeinstallprompt',{cancelable:true});e.prompt=()=>{window.__asked=(window.__asked||0)+1};e.userChoice=Promise.resolve({outcome:'accepted'});dispatchEvent(e)};
   let{ctx,p}=await visit({vp:{width:390,height:664}});await done(p);ok('d: no prompt from the browser: nothing is offered',await see(p,'#reward .bkr')===null);await js(p,"()=>{$('reward').hidden=true}");
-  await p.evaluate(ask);await done(p,0);ok('d: second finished session: offered',(await see(p,'#reward .bkr'))?.includes('ホーム画面に追加すると'),await see(p,'#reward .bkr'));await shot(p,'offer-390');
+  await p.evaluate(ask);await done(p);ok('d: second finished session: offered',(await see(p,'#reward .bkr'))?.includes('ホーム画面に追加すると'),await see(p,'#reward .bkr'));await shot(p,'offer-390');
   await js(p,"()=>{$('reward').hidden=true}");await done(p);ok('d: not twice on one day',await see(p,'#reward .bkr')===null);
   await js(p,"()=>{P.inst.d='2026-01-01'}");await done(p);ok('d: once more on another day',!!await see(p,'#reward .bkr'));ok('d: the button shows the prompt',await tap(p,'#reward .bkr .btn')&&await p.evaluate(()=>window.__asked)===1&&(await see(p,'#reward .bkr'))?.includes('追加しました'));
   await p.evaluate(ask);await js(p,"()=>{P.inst.d='2026-01-02'}");await done(p);ok('d: never a third time',await see(p,'#reward .bkr')===null);await p.evaluate(()=>dispatchEvent(new Event('appinstalled')));await W(100);
   ok('d: counted',(await evs(p,'install_shown')).length===2&&(await evs(p,'install_ok')).length===1);await ctx.close();
-  /* one offer on a card: the explanation and the exam date, then the home screen alone, then the exam date again */
+  /* one offer on a card, in the order of the list OFFERS (the end of the three first cards is in daytest.mjs g) */
   ({ctx,p}=await visit({prefs:{...USER,goal:'juken'}}));await p.evaluate(ask);const card=async()=>{await js(p,"()=>{$('reward').hidden=true}");await done(p);return[await see(p,'#reward .bkr')!==null,await see(p,'#rwExam')!==null,await see(p,'#reward .rwhy')!==null].map(Number).join('')};
-  const cards=[await card(),await card(),await card()];ok('d: never two offers on one card',cards.join()==='011,100,010',cards);await ctx.close();
+  const cards=[await card(),await card(),await card()];ok('d: never two offers on one card: the first card explains, then the home screen alone, then the exam date alone',cards.join()==='001,100,010',cards);await ctx.close();
   /* iPhone */
   for(const[n,vp]of[['390',{width:390,height:664}],['320',{width:320,height:568}],['land',{width:844,height:390}]]){({ctx,p}=await visit({vp,userAgent:IPHONE}));await second(p);ok(`d: iPhone ${n}: offered with the way to do it`,(await see(p,'#reward .bkr'))?.includes('やり方を見る')&&await tap(p,'#reward .bkr .btn'));await shot(p,'steps-'+n);
     ok(`d: iPhone ${n}: the steps fit the width`,await p.evaluate(()=>{const d=document.getElementById('inst');return d.open&&d.scrollWidth<=d.clientWidth+1}));if(n!=='land')await ctx.close()}

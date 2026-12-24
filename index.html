@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-cynfmhqJ3U6wUacVmhlGfXQL1cTUfu7Kbki0LRK+krc=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-3QIBHeNFyJeVSmkqzXXlLvDweTZ2IqEfFWdNWwIOrJY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-cynfmhqJ3U6wUacVmhlGfXQL1cTUfu7Kbki0LRK+krc=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-Kna2eLUYOQOCU+T3ZohruqwA0ZG4ByVsZtZz5X2azgo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -27638,8 +27638,9 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			])
 				B(hg, 0.04, 0.46, 0.04, "#4a3222", -8 + dx, 0.23, -5.05 + dz);
 			B(hg, 0.4, 0.04, 0.28, "#f3ead8", -8, 0.82, -5.85);
-			add(hg, new THREE.BoxGeometry(0.13, 0.2, 0.13), homeLit("lamp", "#ffd58e", 2.2), -7.5, 0.95, -6);
-			B(hg, 0.16, 0.03, 0.16, "#2b2320", -7.5, 0.82, -6);
+			/* two books on the desk (no lamp) */
+			B(hg, 0.24, 0.05, 0.3, "#5f8a9a", -7.52, 0.825, -5.93);
+			B(hg, 0.21, 0.045, 0.27, "#e0a458", -7.53, 0.872, -5.94).rotation.y = 0.22;
 			/* wardrobe by the door */
 			B(hg, 0.9, 1.6, 0.5, "#8a5a3a", -9.5, 0.8, -7.1);
 			B(hg, 0.04, 1.4, 0.02, "#5a3a22", -9.5, 0.8, -6.84);

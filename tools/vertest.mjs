@@ -97,7 +97,7 @@ async c(){
 async d(){
   const ask=()=>{const e=new Event('beforeinstallprompt',{cancelable:true});e.prompt=()=>{window.__asked=(window.__asked||0)+1};e.userChoice=Promise.resolve({outcome:'accepted'});dispatchEvent(e)};
   let{ctx,p}=await visit({vp:{width:390,height:664}});await done(p);ok('d: no prompt from the browser: nothing is offered',await see(p,'#reward .bkr')===null);await js(p,"()=>{$('reward').hidden=true}");
-  await p.evaluate(ask);await done(p,0);ok('d: second finished session: offered',(await see(p,'#reward .bkr'))?.includes('ホーム画面に追加すると'),await see(p,'#reward .bkr'));await shot(p,'offer-390');
+  await p.evaluate(ask);await done(p);ok('d: second finished session: offered',(await see(p,'#reward .bkr'))?.includes('ホーム画面に追加すると'),await see(p,'#reward .bkr'));await shot(p,'offer-390');
   await js(p,"()=>{$('reward').hidden=true}");await done(p);ok('d: not twice on one day',await see(p,'#reward .bkr')===null);
   await js(p,"()=>{P.inst.d='2026-01-01'}");await done(p);ok('d: once more on another day',!!await see(p,'#reward .bkr'));ok('d: the button shows the prompt',await tap(p,'#reward .bkr .btn')&&await p.evaluate(()=>window.__asked)===1&&(await see(p,'#reward .bkr'))?.includes('追加しました'));
   await p.evaluate(ask);await js(p,"()=>{P.inst.d='2026-01-02'}");await done(p);ok('d: never a third time',await see(p,'#reward .bkr')===null);await p.evaluate(()=>dispatchEvent(new Event('appinstalled')));await W(100);

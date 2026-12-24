@@ -37,7 +37,7 @@ if (want("w")) {
 	none("old names of things", /セッション|サンプル|デモ|プレビュー|ロビー|ワールド|オーケー|OK|紹介|友達|ショップ|街(?!灯)|村|じゅんび中|休けい|テスター/);
 	none("no words of the workshop", /タブ(?!レット)|同期|ローカル|ブラウザ|localStorage|開発者|オンライン/, k => /^(pwaOther|ntf|bLaw)/.test(k)); // the browser itself is meant in these
 	none("one polite voice outside the mascot and the story", /(だよ|だね|てね|でね|なんだ|(?<!読)んだ|るよ|たよ|みて)([。！!]|$)|[てで]ね（/, story);
-	none("points are あかり; 灯り is for the story", /灯り/, story);
+	none("points are あかり; 灯り is for the story", /灯り(?!精)/, story);
 }
 
 const K = "focusfamily.v1.",
@@ -134,7 +134,7 @@ await part("a", async () => {
 	const box = await v.p.evaluate(() => ["#netChip", "#wallet", "#placeChip", "#b-spk", "#b-friends"].map(s => document.querySelector(s)).filter(e => e?.getClientRects().length).map(e => { const r = e.getBoundingClientRect(); return {id: e.id, x: r.x, y: r.y, w: r.width, h: r.height}; }));
 	ok("a: the chip lies on nothing", !box.slice(1).some(x => meet(box[0], x)), box);
 	ok("a: the chip can be tapped", box[0].h >= 43.5 && box[0].w >= 44, box[0]);
-	ok("a: sample people stay", /見本/.test(await v.text("#placeChip")), await v.text("#placeChip"));
+	ok("a: without a connection the chip names no number", !/\d人/.test(await v.text("#placeChip")), await v.text("#placeChip"));
 	await v.tap("#netChip");
 	await wait(300);
 	const card = await v.text("#bcard");
@@ -369,9 +369,9 @@ await part("g", async () => {
 	await shot(v, "reward-360");
 	await v.p.evaluate(() => (location.hash = "#story"));
 	await wait(900);
-	await v.p.evaluate(() => document.querySelector("#chapters").scrollIntoView());
+	await v.p.evaluate(() => document.querySelector("#road").scrollIntoView());
 	await wait(300);
-	ok("g: one number in the list of chapters", (await v.p.evaluate(() => (document.querySelector("#chapters").innerText.match(/あと/g) || []).length)) === 1, await v.text("#chapters"));
+	ok("g: one number on the road", (await v.p.evaluate(() => [...document.querySelectorAll("#road .row")].filter(e => /あと/.test(e.innerText)).length)) === 1, await v.text("#road"));
 	await shot(v, "story-360");
 	end(v, "g");
 });

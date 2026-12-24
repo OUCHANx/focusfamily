@@ -173,7 +173,7 @@ await part("d", async () => {
 	await wait(1500);
 	ok("d: skipped for good", !(await has(v, "#coach")));
 	await end(v, "d");
-	const o = await open({prefs: {nick: "まえ", avatar: AV, firstDay: "2026-01-05", city: true, map: "grand", seat: -1}});
+	const o = await open({prefs: {nick: "まえ", avatar: AV, firstDay: "2026-01-05", helloD: "2999-12-31", city: true, map: "grand", seat: -1}});
 	await town(o);
 	await o.until(() => !document.querySelector("#hint").hidden, null, 4000, "the town hint");
 	ok("d: one short hint", (await o.text("#hint")) === "建物をタップすると入れます", await o.text("#hint"));
@@ -195,20 +195,20 @@ await part("d", async () => {
 	}
 	await end(o, "d");
 });
-/* e: only real people are counted; samples say so, and make room for three real students */
+/* e: only real people are counted; samples (three at most) say so, and make room for three real students */
 await part("e", async () => {
 	const v = await open({prefs: {...ROOM, onboarded: true, helloD: "2999-12-31"}, sessions: DONE}, {w: 1280, h: 800}, "#room");
 	await room(v);
 	await wait(1500);
 	const chip = await v.text("#placeChip");
-	ok("e: me and the samples apart", /いま1人・ ?見本\d+人/.test(chip), chip);
+	ok("e: without a connection the chip says that the number is not known, and counts no samples", /人数はわかりません/.test(chip) && !/見本/.test(chip), chip);
 	await v.tap("#placeChip");
 	await wait(600);
 	const pl = await v.p.evaluate(() => {
 		const s = [...document.querySelectorAll("#people button")];
 		return {n: s.length, marked: s.filter(x => /見本/.test(x.innerText)).length, flag: /[\u{1F1E6}-\u{1F1FF}]/u.test(document.querySelector("#people").innerText)};
 	});
-	ok("e: everybody but me is marked in the list, no flags", pl.n > 3 && pl.marked === pl.n - 1 && !pl.flag, pl);
+	ok("e: everybody but me is marked in the list, three at most, no flags", pl.n > 1 && pl.n <= 4 && pl.marked === pl.n - 1 && !pl.flag, pl);
 	await v.p.evaluate(() => [...document.querySelectorAll("#people button")].find(x => /見本/.test(x.innerText)).click());
 	await v.p.keyboard.press("Escape");
 	await wait(900);
@@ -216,7 +216,7 @@ await part("e", async () => {
 		const e = document.querySelector("#prof");
 		return {t: e.innerText, b: e.querySelectorAll("button:not(.x)").length};
 	});
-	ok("e: a sample's profile says why it is here and nothing invented", /人が少ない時間でも/.test(pf.t) && !pf.b && !/時間集中|連続|回/.test(pf.t), pf);
+	ok("e: a sample's profile says why it is here and nothing invented", /ほんとうの人ではありません/.test(pf.t) && !pf.b && !/時間集中|連続|回/.test(pf.t), pf);
 	/* 席 → 全体 → 歩く: from the walking view the names of the people around are in sight */
 	await v.p.evaluate(() => [1, 2].forEach(() => document.querySelector("#b-view").click()));
 	await wait(1500);
@@ -228,7 +228,7 @@ await part("e", async () => {
 		for (let i = 0; i < 3; i++)
 			c.postMessage({id: "real" + i, name: "友" + i, color: "#c0504d", seat: 20 + i, solo: false, phase: "focus", task: "", since: Date.now(), ts: Date.now()});
 	});
-	await wait(1500);
+	await v.until(() => /いま4人/.test(document.querySelector("#placeChip").textContent), null, 15000, "four people in the chip").catch(() => {});
 	const c2 = await v.text("#placeChip");
 	ok("e: with three real students no samples are left", /いま4人/.test(c2) && !/見本/.test(c2), c2);
 	/* the list is filled when the sheet of the place opens */

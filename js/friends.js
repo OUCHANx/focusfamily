@@ -121,7 +121,7 @@ export function groupText(c, name = "") {
 	const [a, b] = weekSpan(c.week),
 		out = [`${name || "わたしたちのグループ"}の1週間。${date(a)}から${date(b)}。みんなで${hm(c.minutes)}勉強しました。`];
 	if (c.goal) out.push(`グループの目標は${c.goal}時間${c.minutes >= c.goal * 60 ? "。目標に届きました" : ""}。`);
-	out.push(`3人以上が勉強した日は${c.days}日。`);
+	if (c.days) out.push(`3人以上が勉強した日は${c.days}日。`);
 	if (c.names?.length) out.push(`${c.names.join("、")}。`);
 	return out.join("");
 }
@@ -173,7 +173,8 @@ export async function drawGroup(c, {css, name = ""}) {
 	}
 	if (rows.length > 3) rows.splice(3, rows.length, fit(rows[2] + "・ほか", W - 2 * PAD));
 	const goalH = c.goal ? 210 : 0,
-		H = 850 + goalH + (rows.length ? 130 + rows.length * 66 : 0);
+		dayH = c.days ? 210 : 0,
+		H = 640 + dayH + goalH + (rows.length ? 130 + rows.length * 66 : 0);
 	cv.width = W;
 	cv.height = H;
 	g.fillStyle = css("--ledge");
@@ -220,9 +221,11 @@ export async function drawGroup(c, {css, name = ""}) {
 		text(part >= 1 ? `目標の${c.goal}時間に届きました` : `目標は${c.goal}時間`, PAD, y + 110, ink);
 		y += goalH;
 	}
-	rule(y - 10);
-	figure("3人以上が勉強した日", [[String(c.days), "日"]], y + 160);
-	y += 210;
+	if (dayH) {
+		rule(y - 10);
+		figure("3人以上が勉強した日", [[String(c.days), "日"]], y + 160);
+		y += dayH;
+	}
 	if (rows.length) {
 		rule(y);
 		y += 24;

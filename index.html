@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-TrD9zy1eFI+bf9OcQspnxNxRVI7FsF0xhZQPmn9S9TI=' 'sha256-KkTTgQeVTBwhV9/tl+ayOxj2US6eT2fE68uvK7M+hD0=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-l/utxwdBmRAFd0cQLHHHmpVNeC4oWDf9poT/Zap0awM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-TrD9zy1eFI+bf9OcQspnxNxRVI7FsF0xhZQPmn9S9TI=' 'sha256-AcOdx7szlyz0OGs/6FYF/Zrtu7+/tv0/oOgUFfbzTus=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-+IWDrO57GOUlGWMp/rS2g1+0/depgwu3HKmlhvuBp/Y='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -305,7 +305,7 @@ try {
 		"./js/day.js": "./js/day.js?v=e5d63f",
 		"./js/faces.js": "./js/faces.js?v=264096",
 		"./js/folk.js": "./js/folk.js?v=1bd5c4",
-		"./js/friends.js": "./js/friends.js?v=3ed852",
+		"./js/friends.js": "./js/friends.js?v=5ca766",
 		"./js/fx.js": "./js/fx.js?v=416501",
 		"./js/ground.js": "./js/ground.js?v=1b009d",
 		"./js/icons.js": "./js/icons.js?v=2ae3b7",
@@ -15853,7 +15853,7 @@ const FILES = {
 	"js/day.js": "e5d63f",
 	"js/faces.js": "264096",
 	"js/folk.js": "1bd5c4",
-	"js/friends.js": "3ed852",
+	"js/friends.js": "5ca766",
 	"js/fx.js": "416501",
 	"js/ground.js": "1b009d",
 	"js/icons.js": "2ae3b7",
@@ -24219,13 +24219,13 @@ const Groups = {
 		const d = new Date(iso);
 		return `${d.getMonth() + 1}月${d.getDate()}日 ${d.getHours()}:${String(d.getMinutes()).padStart(2, "0")}`;
 	},
-	/* the week of the whole group. Who has not studied is said nowhere */
+	/* the week of the whole group. Who has not studied is said nowhere, and there is no nought: a group of two cannot have a day with three */
 	weekHtml(g) {
 		const w = this.boardOf === g.id && this.board?.group;
 		if (!w) return "";
 		const goal = w.goal * 60,
 			pct = goal ? Math.min(100, Math.round((w.minutes / goal) * 100)) : 0,
-			card = `<div class="gw"><p class="gwn"><b>${esc(hmFmt(w.minutes))}</b>${goal ? `<span>${esc(t("gwGoal", {n: w.goal}))}</span>` : ""}</p>${goal ? UI.bar(pct / 100, t("gwBar", {n: pct}), {tone: "sun"}) : ""}<p>${esc(goal && w.minutes >= goal ? t("gwDone") : t("gwAll"))}</p><p class="gwd">${ic("friends")}<span>${esc(t("gwDays"))}</span><b>${esc(t("bdDays", {n: w.days}))}</b></p></div>`,
+			card = `<div class="gw"><p class="gwn">${w.minutes ? `<b>${esc(hmFmt(w.minutes))}</b>` : ""}${goal ? `<span>${esc(t("gwGoal", {n: w.goal}))}</span>` : ""}</p>${goal ? UI.bar(pct / 100, t("gwBar", {n: pct}), {tone: "sun"}) : ""}<p>${esc(goal && w.minutes >= goal ? t("gwDone") : t(w.minutes ? "gwAll" : "gwNew"))}</p>${w.days ? `<p class="gwd">${ic("friends")}<span>${esc(t("gwDays"))}</span><b>${esc(t("bdDays", {n: w.days}))}</b></p>` : ""}</div>`,
 			more =
 				Circle.lv >= 15
 					? [UI.row({ic: "share", tone: "mint", title: t("gwCard"), at: 'data-a="gcard"'})]
@@ -25580,6 +25580,7 @@ Object.assign(I18N.ja, {
 	gwGoal: "目標 {n}時間",
 	gwBar: "目標の{n}パーセント",
 	gwAll: "みんなの勉強を合わせた時間です。",
+	gwNew: "だれかが勉強すると、ここに、みんなの時間が出ます。",
 	gwDone: "今週の目標に届きました。",
 	gwDays: "3人以上が勉強した日",
 	gwCard: "1週間のまとめを見る",

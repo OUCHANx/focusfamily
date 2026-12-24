@@ -64,12 +64,12 @@ PACKS = {
     S + "share-tech-mono-5.3.1": ("dea6345ba6df0041378eceb2174cebed66e6f3140afb8bd9f7a39a5a1d3fb3a8", "Share Tech Mono", "Carrois Apostrophe"),
     S + "mali-5.3.1": ("4adfdd8f3bb42aaf264bec2826a4fc4a1baef6cf0858d4f2031f49f538c8d80a", "Mali", "Cadson Demak"),
 }
-# look: name on the screen, text (weights up to 600) and strong letters (from 601): (package, part of the file name, ink on each side, half a pixel to the right).
+# look: name on the screen, text (weights up to 600) and strong letters (from 601): (package, part of the file name, ink on each side, half a pixel to the right, kana closer together, how much wider).
 # a dict: everything from the files of another look ("on"), only the kana from a font of their own.
 # text None: FF Maru stays for sentences, only titles and buttons change
 LOOKS = {
     "seed": ("すっきり", ("line-seed-jp", "400R", 0), ("line-seed-jp", "800E", 0)),
-    "mirai": ("みらい", ("zen-kaku-gothic-new", "500M", 0), ("wdxl-lubrifont-jp-n", "400R", 0)),
+    "mirai": ("みらい", ("zen-kaku-gothic-new", "500M", 0), ("wdxl-lubrifont-jp-n", "400R", 4, 0, False, 1.2)),
     "ud": ("よみやすい", ("biz-udpgothic", "400R", 5), ("biz-udpgothic", "700B", 0)),
     "yume": ("ゆめみるまる", ("kiwi-maru", "400R", 6), ("kiwi-maru", "500M", 14)),
     "moko": ("もこもこ", {"on": "yume", "kana": ("hachi-maru-pop", "400R", 14)}, {"on": "pop", "kana": ("tsukimi-rounded", "700B", 9)}),
@@ -277,15 +277,15 @@ def copyright_of(name):
 
 class Face:
     """a source font, drawn sign by sign as the app needs it"""
-    def __init__(self, name, part, fat=0, side=0, snug=False):
-        self.font, self.fat, self.side, self.snug, self.who = source(name, part), fat, side, snug, copyright_of(name)
+    def __init__(self, name, part, fat=0, side=0, snug=False, wide=1):
+        self.font, self.fat, self.side, self.snug, self.wide, self.who = source(name, part), fat, side, snug, wide, copyright_of(name)
         self.cmap, self.gs, self.u = self.font.getBestCmap(), self.font.getGlyphSet(), self.font["head"].unitsPerEm
         self.k, self.up = fit(self.font)
         self.done = {}
         fig = [self.box(c) for c in "0123456789"] if all(ord(c) in self.cmap for c in "0123456789") else []
         if fig:
-            ink = max(b[2] - b[0] for b in fig) * self.k + 2 * fat + side
-            self.cell = max(ink + 24, min(640, max(self.gs[self.cmap[ord(c)]].width for c in "0123456789") * self.k))
+            ink = max(b[2] - b[0] for b in fig) * self.k * wide + 2 * fat + side
+            self.cell = max(ink + 24, min(640, max(self.gs[self.cmap[ord(c)]].width for c in "0123456789") * self.k * wide))
             self.thin = min(1, FIG_MAX / self.cell)  # figures much wider than those of FF Maru (630) push words off a phone
             self.cell *= self.thin
             self.fmid = statistics.median((b[1] + b[3]) / 2 for b in fig)
@@ -302,19 +302,20 @@ class Face:
         if c not in self.done:
             g = self.cmap[ord(c)]
             w, k, x, y = self.gs[g].width, self.k, 0, self.up
-            h = k
+            h = k * self.wide
             if c in "0123456789" and hasattr(self, "cell"):
                 b = self.box(c)
-                h = k * self.thin
+                h *= self.thin
                 x, wide = (self.cell - self.side) / 2 - (b[0] + b[2]) / 2 * h, self.cell
             elif self.snug and c in KANA:
                 b = self.box(c)
                 wide = max(660, min(EM, (b[2] - b[0]) * k + 2 * self.fat + 120))
                 x = wide / 2 - (b[0] + b[2]) / 2 * k
             elif w > .98 * self.u:
-                x, wide = (EM - w * k) / 2 - self.side / 2, EM
+                x, wide = (EM - w * h) / 2 - self.side / 2, EM
             else:
-                wide = w * k
+                wide = min(EM, w * h)
+                x = (wide - w * h) / 2
             if c in " :" and wide > 340:  # a gap as in FF Maru, not half a sign
                 x, wide = x - (wide - 340) / 2, 340
             if c == ":" and hasattr(self, "fmid"):
@@ -356,6 +357,21 @@ def face(family, f, weight, chars=None):
     return f'@font-face{{font-family:"{family}";font-weight:{weight};font-display:swap;src:url({f}) format("woff2"){";unicode-range:" + F.ranges(chars) if chars else ""}}}'
 
 
+def maru(chars, weight):
+    """in which files of FF Maru these signs stand: {file: signs}"""
+    with open(os.path.join(OUT, f"{F.FILE}.css"), encoding="utf-8") as h:
+        css = re.findall(rf"font-weight:{weight};[^}}]*url\(([^)]+)\)[^}}]*unicode-range:([^}}]+)}}", h.read())
+    out = {}
+    for f, ranges in css:
+        spans = [[int(x, 16) for x in (r.strip()[2:].split("-") * 2)[:2]] for r in ranges.split(",")]
+        got = sorted(c for c in chars if any(a <= ord(c) <= b for a, b in spans))
+        if got:
+            out[f] = got
+            chars = chars - set(got)
+    first = sorted(chars & (F.BASE | set(F.signs("first.txt"))))  # the a files are named in the page, not in the style sheet
+    return {**out, **({f"{F.FILE}-{weight}-a.woff2": first} if first else {})}
+
+
 def looks(only=()):
     first = F.BASE | set(F.signs("first.txt"))
     second = [c for c in dict.fromkeys(F.signs("app.txt")) if c not in first]
@@ -369,17 +385,17 @@ def looks(only=()):
     for key, (name, *two) in LOOKS.items():
         if only and key not in only:
             continue
-        css, size = [f"/* made by tools/letters.py: {name} */"], {}
+        css, size, cover = [f"/* made by tools/letters.py: {name} */"], {}, {}
         for tag, what, weight in (("t", two[0], "1 600"), ("s", two[1], "601 1000")):
             if not what:  # a family without this weight would show its strong letters everywhere: the files of FF Maru stand in
                 css += [face(f"FF {key}", f"../{F.FILE}-500-{part}.woff2", weight, chars) for part, chars in parts.items() if part[0] != "n"]
-                with open(os.path.join(OUT, f"{F.FILE}.css"), encoding="utf-8") as h:  # the kanji of names stand in the files of its rare signs
-                    css += [m[0].replace(m[1], f"FF {key}").replace("font-weight:500", f"font-weight:{weight}").replace("url(", "url(../") for m in re.finditer(r'@font-face{font-family:"([^"]+)";font-weight:500;[^}]*-d\d+\.woff2[^}]*}', h.read())]
+                cover[tag] = {c for part, chars in parts.items() if part[0] != "n" for c in chars}
                 continue
             kana = what["kana"] if isinstance(what, dict) else None
             what = what["on"] if kana else what
             own = isinstance(what, tuple)
             k, w = (key, Face(*what)) if own else (what, Face(*LOOKS[what][1 if tag == "t" else 2]))
+            cover[tag] = {c for chars in parts.values() for c in chars if w.has(c)}
             for part, chars in parts.items():
                 chars = [c for c in chars if w.has(c)]
                 f = f"{k}-{tag}-{part}.woff2"
@@ -393,6 +409,9 @@ def looks(only=()):
                 css.append(face(f"FF {key}", f"{key}-{tag}-k.woff2", weight, chars))
             if own or kana:
                 write(f"look/{key}-{tag}-try.woff2", w.file(f"FF {key} {tag} try", sorted(set("".join(v[0] for v in LOOKS.values()) + SAMPLE + "1234567890:"))))
+        # a sign that only the other weight has would stand there much too thin or too strong: FF Maru gives it
+        for tag, other, weight, near in (("t", "s", "1 600", 500), ("s", "t", "601 1000", 700)):
+            css += [face(f"FF {key}", f"../{f}", weight, chars) for f, chars in maru(cover[other] - cover[tag], near).items()]
         write(f"look/{key}.css", "\n".join(css) + "\n")
         s = lambda p: sum(v for k, v in size.items() if k[1:] == p)
         print(f"{key:8} a {s('a'):.0f} kB, b {s('b'):.0f} kB, all {sum(size.values()):.0f} kB")

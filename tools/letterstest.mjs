@@ -31,17 +31,15 @@ const range = (a, b) => [...Array(b - a + 1)].map((_, i) => a + i),
 			if (m[1] === weight) for (const r of m[2].split(",")) for (const [a, b] of [r.trim().slice(2).split("-")]) range(parseInt(a, 16), parseInt(b || a, 16)).forEach(c => got.add(c));
 		return KANA.filter(c => !got.has(c)).map(c => String.fromCodePoint(c)).join("");
 	};
-/* known: the titles of みらい have no ゔ and no 〜, these two come from FF Maru */
-const LACK = {mirai: "ゔ〜"};
 for (const [key, name] of LOOKS.slice(1)) {
 	const css = read(`look/${key}.css`),
 		gone = [...css.matchAll(/url\(([^)]*)\)/g)].map(m => m[1]).filter(f => !fs.existsSync(path.join(F, "look", f)));
 	ok(`${name}: its files are there`, gone, []);
 	/* what a pixel or a brush does not have comes from FF Maru; kana, figures and marks may not be mixed */
-	ok(`${name}: every kana, figure and mark, in sentences and in titles`, ["1 600", "601 1000"].map(w => covers(css, w)), ["", LACK[key] || ""]);
+	ok(`${name}: every kana, figure and mark, in sentences and in titles`, ["1 600", "601 1000"].map(w => covers(css, w)), ["", ""]);
 }
 const py = fs.readFileSync(path.join(ROOT, "tools/letters.py"), "utf8"),
-	built = x => [...py.slice(py.indexOf(`\n${x} = {`), py.indexOf("\n}", py.indexOf(`\n${x} = {`))).matchAll(/"([a-z]+)": \("([^"]+)"/g)].map(m => m[1] + " " + m[2]).sort();
+	built = x => [...py.slice(py.indexOf(`\n${x} = {`), py.indexOf("\n}", py.indexOf(`\n${x} = {`))).matchAll(/"(?!kana")([a-z]+)": \("([^"]+)"/g)].map(m => m[1] + " " + m[2]).sort();
 ok("the sheet and tools/letters.py know the same looks", LOOKS.slice(1).map(x => x[0] + " " + x[1]).sort(), built("LOOKS"));
 ok("…and the same clock faces", FACES.slice(1).map(x => x[0] + " " + x[1]).sort(), built("CLOCKS"));
 ok("every clock face has its file", FACES.slice(1).filter(([k]) => !fs.existsSync(path.join(F, "clock", k + ".woff2"))), []);
@@ -56,7 +54,10 @@ ok("every clock face has its file", FACES.slice(1).filter(([k]) => !fs.existsSyn
 		files = ["look", "clock", "sign"].flatMap(d => fs.readdirSync(path.join(F, d)).filter(f => f.endsWith(".woff2") && !f.startsWith("colon-")).map(f => `${d}/${f.split(/[-.]/)[0]}`));
 	ok("every file of letters is in the list of makers", [...new Set(files)].filter(f => !list.includes("`" + f + "`")), []);
 	ok("every maker of the list has his line in the licence text", [...list.matchAll(/^\| ([^|]+) \| [^|]+ \| `@?[^`]+@[\d.]+`/gm)].map(m => m[1]).filter(n => !law.includes(`\n${n}: `)), []);
-	ok("names: 髙 﨑 𠮷 凜 瑛 come in the letters of the look", LOOKS.slice(1).filter(([k]) => ![0x9ad9, 0xfa11, 0x51dc, 0x745b].every(c => read(`look/${k}.css`).split("\n").some(l => /-n1\.woff2/.test(l) && l.includes("U+" + c.toString(16).toUpperCase()))) && k !== "dot").map(x => x[1]), []);
+	/* a sign that only one weight has would stand too strong between thin ones (it was so with 﨑 in すっきり) */
+	const signs = (css, w) => new Set([...css.matchAll(/font-weight:([\d ]+);[^}]*unicode-range:([^}]*)}/g)].filter(m => m[1] === w).flatMap(m => m[2].split(",").flatMap(r => { const [a, b] = r.slice(2).split("-").map(x => parseInt(x, 16)); return range(a, b || a); })));
+	ok("every look: sentences and titles have the same signs", LOOKS.slice(1).map(([k, n]) => { const css = read(`look/${k}.css`), [a, b] = ["1 600", "601 1000"].map(w => signs(css, w)); return n + " " + [...a].filter(c => !b.has(c)).concat([...b].filter(c => !a.has(c))).map(c => String.fromCodePoint(c)).join(""); }).filter(x => !x.endsWith(" ")), []);
+	ok("names: 邉 齊 凜 瑛 颯 come in the letters of every look", LOOKS.slice(1).filter(([k]) => ![0x9089, 0x9f4a, 0x51dc, 0x745b, 0x98af].every(c => read(`look/${k}.css`).split("\n").some(l => /-n1\.woff2/.test(l) && l.includes("U+" + c.toString(16).toUpperCase())))).map(x => x[1]), []);
 }
 ok("the samples of the sheet are there", LOOKS.flatMap(([k, , , t, s, kana]) => kana ? [`${k}-t-try`, `${k}-s-try`] : [t && `${t}-t-try`, s && `${s}-s-try`]).filter(f => f && !fs.existsSync(path.join(F, "look", f + ".woff2"))), []);
 

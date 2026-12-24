@@ -5,3 +5,4 @@ tools/.venv/
 research_notes/character/refs/
 tools/build/
 __pycache__/
+tools/blender/town/out/

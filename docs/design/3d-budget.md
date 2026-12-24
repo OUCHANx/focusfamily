@@ -31,10 +31,10 @@ No single .glb over 1.5 MB. A line with `*` is the sum of the files it matches.
 | File | Limit (kB) | When it is loaded |
 |---|---|---|
 | `assets/chibi.glb` | 640 | always, first: people, creator, closet |
-| `assets/plaza.glb` | 620 | town |
-| `assets/plaza.json` | 5 | town |
-| `assets/buildings.glb` | 410 | town |
-| `assets/bld/library.glb` | 160 | town |
+| `assets/plaza.glb` | 300 | town: square, trees, rails, train, the country outside |
+| `assets/houses.glb` | 560 | town: ten houses, one node per place |
+| `assets/plaza.json` | 15 | town (gzipped 5) |
+| `assets/bld/library.glb` | 70 | town |
 | `assets/props.glb` | 30 | rooms, My Home (fetched ahead 4 s after the town stands). It was 20 until the furniture kit came in: round table edges, legs, a pedestal, a counter, frames and cushions of all rooms are in this one file |
 | `assets/kaykit.glb` | 190 | rooms, My Home (same) |
 | `assets/kit.glb` | 30 | rooms, My Home (same) |
@@ -160,7 +160,7 @@ The graphics context can go away at any moment, also in the middle of building (
 
 ## Soft shade: why things stand and do not float
 
-- **Baked** (`shade()` in `tools/blender/common.py`): Cycles measures on the processor how open every corner of a shape is, and writes it into its vertex colours; the material multiplies its colour with it. It costs no picture, no draw call and about 70 kB in all. The town, the buildings, the furniture, chairs and books have it; people keep their own weaker one, faces have none. `kaykit` and `library` have no script here, so `tools/blender/shade.py` adds it to the masters in `tools/models/`. The colours of KayKit's own picture are pulled towards `PAL` on the way (`tint()` in `tools/blender/kaykit.py`), so its furniture belongs to the same world; after a change of `PAL` run `sh tools/build-assets.sh kaykit` and then `node tools/itemshots.mjs` (the pictures in the shop).
+- **Baked** (`shade()` in `tools/blender/common.py`): Cycles measures on the processor how open every corner of a shape is, and writes it into its vertex colours; the material multiplies its colour with it. It costs no picture, no draw call and about 70 kB in all. The town, the furniture, chairs and books have it; people keep their own weaker one, faces have none. `kaykit` and `library` have no script here, so `tools/blender/shade.py` adds it to the masters in `tools/models/`. The colours of KayKit's own picture are pulled towards `PAL` on the way (`tint()` in `tools/blender/kaykit.py`), so its furniture belongs to the same world; after a change of `PAL` run `sh tools/build-assets.sh kaykit` and then `node tools/itemshots.mjs` (the pictures in the shop).
 - The darkest corner keeps at least 55 % of its colour (`tools/pack-glb.mjs` stops below that). Shapes that are nearly evenly bright carry no shade.
 - In the files of `shade: 1` (`tools/pack-glb.mjs`) only the red channel holds the shade, which packs three times smaller; `greyShade` in index.html makes it grey again. A new file of this kind needs its name in `SHADE_FILES`. `props.glb` has real colours instead: alpha 1 keeps the own colour (pages, bands), alpha 0 takes the colour of the desk, .25 and .5 are the two upper covers of a pile, which get one of four colours each by their place (`bookMat`).
 - **On the ground** (`standOn` in index.html): one draw call paints a soft dark rim around the foot of everything that stands on the floor of a room, 2 triangles each, also in かるい. It reads the places from the shapes themselves, so a new shelf or plant needs nothing. The shade of a wall goes away with the wall (`uShown`), and My Home gets a new one at every change (`my.stands`). In the town the places come from the layout of the houses, trees and lamps.
@@ -168,15 +168,27 @@ The graphics context can go away at any moment, also in the middle of building (
 
 ## The town shows who studies
 
-- **Houses** (`tools/blender/buildings.py`): every house has one large sign of what it is on its roof (clock tower, moon, parasols, cup, blossom, telescope, star, seedling, books), its own roof, two tones on the walls and flower boxes. The opening view looks at the ring from the south and from above, so the front houses show their back: no wall is empty, and the sign can be read from every side. A house is one shape in many colours: green in its vertex colours is the number of the colour in its list `pal`, red the shade. One draw call for the walls, one for the windows.
-- **The library** is a painted model. Its lawn and bushes take the colour of the town's grass (`uLawn` in `litLibrary`), everything else keeps the colours the person chose.
+- **Houses** (`tools/blender/town/houses/`, one script each): every house is one toy with one large sign of what it is (cup, flower, books, moon, star, planets), its own colour of roof, warm windows. The opening view looks at the ring from the south and from above, so the front houses show their back: no wall is empty. A house is one shape and one draw call; what moves (a sign, a wheel, a flag) is a node `<name>__<part>` with `spin` or `sway` in its extras.
+- **The library** is a painted model in its first look; its shape is not changed. It wears the same light (`matt` in `plazaCity`).
 - **People** (`js/folk.js`, `townLife`): as many as really study now, 24 at the most (12 in the light quality). While hardly anybody is there, up to three 見本 people in soft colours with their sign, by the same rule as in a room. A figure stands for a number, never for a person. Three draw calls, one for each hairstyle, and one each for the shade and the signs. They move by the clock of the train and obey its rules: nothing moves with less motion, 20 s after the last touch 10 frames a second, none after 60 s.
 - **Numbers**: a board at every door shows the real number, 「あいています」 while nobody is there or the number is unknown, or how much study time a closed place still needs. The windows of a house are brighter the more people study inside (`litBy`), by day too. From far away the number stands beside the name of an open place; on phones a closed place shows only its lock where the name would be wider than the house.
 - `node tools/folktest.mjs` checks all of this.
 
+## The town: colours are numbers, patterns are computed
+
+Everything new in the town is without a picture. A corner carries four numbers (`COLOR_0`): how open it is (soft shade), the number of its colour in the palette, a free number (how much wind takes it, how far a light is), the number of its pattern; `TEXCOORD_0` is the place in the pattern in metres. One material (`js/world.js`) reads them and paints tiles, planks, bricks, leaves, windows in the pixel, always as wide as a pixel needs, so nothing flickers from far away.
+
+- **One source for colours**: the list in `js/world.js`; `tools/blender/town/common/town.py` reads it from there. A colour is changed in one place.
+- **Files**: `sh tools/build-assets.sh houses` runs all scripts and packs `houses.glb`, `plaza.glb`, `plaza.json`. `tools/pack-clay.mjs` stops when a colour number, a pattern number or a place in a pattern is not exact afterwards. The packed files are squeezed once more with gzip inside the .glb (chunk `GZIP`, opened by `openGLB`), because GitHub Pages does not compress them.
+- **The ground** (`js/ground.js`) is one sheet: lawn, square, ring road, twelve paths, pond, rail bed are computed from `plaza.json`; one draw call.
+- **The sky** (`js/sky.js`) is one ball drawn last: gradient, heaped clouds, stars, sun or moon. The clouds are painted once on a canvas, two numbers a point (how light, how much cloud), and get the colours of the hour in the shader: 4096x512 points, 2048x256 in かるい.
+- **The seasons** (`js/nature.js`): `dayOf(date)` says from the date in Japan what the leaves look like, what falls and how much, whether snow lies (some days in January and February), whether the trees wear lights (1 to 25 December) or pine and bamboo stand at the doors (1 to 7 January). Everything that flies is instanced: petals, leaves, snow, butterflies, birds, fireflies, smoke, one draw call a kind. It stands still when nobody touches the screen and with less motion, and the switch 「町に季節を出す」 in the settings turns it into a plain day in May. To look at another day: `?ff-test&day=2027-01-03`.
+- **かるい**: the same shapes and colours without cell noise, joints and tufts, without wind and shadows, with halos half as strong (the pools of light carry the night there).
+- **At night** a lit window is part of the material (`uGlow` of the house), the halos around lamps and lit windows are one draw call (`halos`), the pools on the ground another.
+
 ## How a 3D file gets small
 
-`tools/build-assets.sh` is the only way a file gets into `assets/`: Blender script → plain file in `tools/build/` → `tools/pack-glb.mjs` → `assets/`. Packing takes out shapes no code uses, stores positions with 13 bits (furniture), 14 bits (people, buildings, props) or 16 bits (town: thin layers lie on each other) and normals with 10 bits, drops picture coordinates where there is no picture, turns pictures into WebP and compresses with EXT_meshopt_compression. Names, places, materials and extras stay. It stops when a shape is lost, changes its size or loses visible triangles.
+`tools/build-assets.sh` is the only way a file gets into `assets/`: Blender script → plain file in `tools/build/` → `tools/pack-glb.mjs` → `assets/`. Packing takes out shapes no code uses, stores positions with 13 bits (furniture), 14 bits (people, props, the town) or 16 bits (older village: thin layers lie on each other) and normals with 10 bits, drops picture coordinates where there is no picture, turns pictures into WebP and compresses with EXT_meshopt_compression. Names, places, materials and extras stay. It stops when a shape is lost, changes its size or loses visible triangles.
 
 Ways to call it: `sh tools/build-assets.sh` (all), `sh tools/build-assets.sh plaza props` (some), `PICTURES=1` (also preview pictures in `tools/shots/build/`, Cycles, works without a screen), `PACK_ONLY=1` (no Blender, only pack again), `KAYKIT=<folder with clones of the KayKit repos>` (rebuild that master). `chibi` is built by `build_character.py` of the character skill; `kit.glb` and `town.glb` both come from `town.py`.
 

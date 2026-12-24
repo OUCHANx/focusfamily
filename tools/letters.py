@@ -8,7 +8,7 @@
      size      kanji and kana as large as those of FF Maru, but a full-width sign stays exactly one em wide
      line      kanji stand in the same middle, 880 above and 120 below, as in FF Maru
      strokes   thin pens get a little more ink on each side (fat, in 1/1000 em)
-     figures   all ten equally wide, the colon in the middle of the figures
+     figures   all ten equally wide and at most .7 em, the colon in the middle of the figures, colon and space at most .34 em
      kana      of ほそペン stand closer together, as in a quick note (snug); もこもこ takes only its kana from a font of its own, everything else from two other looks
    Files of one look and weight, cut like FF Maru (tools/fonts/*.txt): a = first screens, b = the other words of the app, c01 ... = the next 1,500 kanji, n1, n2 = kanji of names (NAMES),
    k = kana that stand before those of another look, try = the few signs of its sample in the sheet.
@@ -72,7 +72,7 @@ LOOKS = {
     "mirai": ("みらい", ("zen-kaku-gothic-new", "500M", 0), ("wdxl-lubrifont-jp-n", "400R", 0)),
     "ud": ("よみやすい", ("biz-udpgothic", "400R", 5), ("biz-udpgothic", "700B", 0)),
     "yume": ("ゆめみるまる", ("kiwi-maru", "400R", 6), ("kiwi-maru", "500M", 14)),
-    "moko": ("もこもこ", {"on": "yume", "kana": ("hachi-maru-pop", "400R", 14)}, {"on": "pop", "kana": ("cherry-bomb-one", "400R", 0)}),
+    "moko": ("もこもこ", {"on": "yume", "kana": ("hachi-maru-pop", "400R", 14)}, {"on": "pop", "kana": ("tsukimi-rounded", "700B", 9)}),
     "hoso": ("ほそペン", ("yomogi", "400R", 7, 0, True), ("yomogi", "400R", 17, 0, True)),
     "pen": ("さらさらペン", ("zen-kurenaido", "400R", 11), ("zen-kurenaido", "400R", 25)),
     "maruji": ("まるまる文字", "yume", ("hachi-maru-pop", "400R", 22)),
@@ -135,6 +135,7 @@ VOICES = {
     "joy": ("mochiy-pop-one", "400R", 0, lambda: KANA + MARKS + said("rw") + more("joy.txt")),
     "board": ("chalk-jp", ".otf", 0, lambda: KANA + MARKS + more("board.txt")),
 }
+FIG_MAX = 700  # widest cell of a figure in a look, in 1/1000 em
 UP, DOWN, MID, EM = F.UP, F.DOWN, 380, 1000
 KANJI_H, KANA_H = .899, .855  # median height of kanji and kana of FF Maru, in em
 DOTS = {
@@ -285,6 +286,8 @@ class Face:
         if fig:
             ink = max(b[2] - b[0] for b in fig) * self.k + 2 * fat + side
             self.cell = max(ink + 24, min(640, max(self.gs[self.cmap[ord(c)]].width for c in "0123456789") * self.k))
+            self.thin = min(1, FIG_MAX / self.cell)  # figures much wider than those of FF Maru (630) push words off a phone
+            self.cell *= self.thin
             self.fmid = statistics.median((b[1] + b[3]) / 2 for b in fig)
         # every sign one em wide: brackets that meet lose half of their empty space, as in FF Maru
         self.full = all(ord(c) in self.cmap and self.gs[self.cmap[ord(c)]].width > .98 * self.u for c in "、。」「（）")
@@ -299,9 +302,11 @@ class Face:
         if c not in self.done:
             g = self.cmap[ord(c)]
             w, k, x, y = self.gs[g].width, self.k, 0, self.up
+            h = k
             if c in "0123456789" and hasattr(self, "cell"):
                 b = self.box(c)
-                x, wide = (self.cell - self.side) / 2 - (b[0] + b[2]) / 2 * k, self.cell
+                h = k * self.thin
+                x, wide = (self.cell - self.side) / 2 - (b[0] + b[2]) / 2 * h, self.cell
             elif self.snug and c in KANA:
                 b = self.box(c)
                 wide = max(660, min(EM, (b[2] - b[0]) * k + 2 * self.fat + 120))
@@ -310,10 +315,12 @@ class Face:
                 x, wide = (EM - w * k) / 2 - self.side / 2, EM
             else:
                 wide = w * k
+            if c in " :" and wide > 340:  # a gap as in FF Maru, not half a sign
+                x, wide = x - (wide - 340) / 2, 340
             if c == ":" and hasattr(self, "fmid"):
                 b = self.box(c)
                 y += (self.fmid - (b[1] + b[3]) / 2) * k
-            self.done[c] = draw(self.gs, g, (k, 0, 0, k, x, y), self.fat, self.side), wide
+            self.done[c] = draw(self.gs, g, (h, 0, 0, k, x, y), self.fat, self.side), wide
         return self.done[c]
 
     def file(self, name, chars):

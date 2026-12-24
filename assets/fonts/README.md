@@ -11,7 +11,7 @@ Made by `tools/fonts.py` (FF Maru) and `tools/letters.py` (everything else); do 
 | BIZ UDPGothic | Morisawa / TypeBank | `@expo-google-fonts/biz-udpgothic@0.4.2` | よみやすい (`look/ud`) |
 | Kiwi Maru | Hiroki-Chan | `@expo-google-fonts/kiwi-maru@0.4.2` | ゆめみるまる (`look/yume`), 温室 (`sign/green`) |
 | Hachi Maru Pop | Nonty.net | `@expo-google-fonts/hachi-maru-pop@0.4.1` | もこもこ (`look/moko`), まるまる文字 (`look/maruji`) |
-| Cherry Bomb One | さつやこ (Satsuyako) | `@expo-google-fonts/cherry-bomb-one@0.4.2` | もこもこ (`look/moko`), さくらんぼ (`clock/sakura`) |
+| Tsukimi Rounded | Takashi Funayama | `@expo-google-fonts/tsukimi-rounded@0.4.2` | もこもこ (`look/moko`), マイホーム (`sign/my`) |
 | Yomogi | satsuyako | `@expo-google-fonts/yomogi@0.4.2` | ほそペン (`look/hoso`) |
 | Zen Kurenaido | Yoshimichi Ohira | `@expo-google-fonts/zen-kurenaido@0.4.2` | さらさらペン (`look/pen`), ともるのメモ (`sign/note`) |
 | RocknRoll One | Fontworks | `@expo-google-fonts/rocknroll-one@0.4.2` | わくわく (`look/waku`), 大灯台の展望室 (`sign/light`) |
@@ -23,6 +23,7 @@ Made by `tools/fonts.py` (FF Maru) and `tools/letters.py` (everything else); do 
 | Jua | Woowahan Brothers | `@fontsource/jua@5.3.1` | おだんご (`clock/odango`) |
 | Sniglet | Haley Fiege, Brenda Gallo, Pablo Impallari | `@fontsource/sniglet@5.3.1` | こぐま (`clock/koguma`) |
 | Mali | Cadson Demak | `@fontsource/mali@5.3.1` | おえかき (`clock/oekaki`) |
+| Cherry Bomb One | さつやこ (Satsuyako) | `@expo-google-fonts/cherry-bomb-one@0.4.2` | さくらんぼ (`clock/sakura`) |
 | Bagel Fat One | Kyungwon Kim, JAMO | `@fontsource/bagel-fat-one@5.3.1` | ベーグル (`clock/bagel`) |
 | Patrick Hand | Patrick Wagesreiter | `@fontsource/patrick-hand@5.3.1` | ふでばこ (`clock/fude`) |
 | Caveat | Impallari Type | `@fontsource/caveat@5.3.1` | メモ (`clock/memo`) |
@@ -44,7 +45,6 @@ Made by `tools/fonts.py` (FF Maru) and `tools/letters.py` (everything else); do 
 | Kaisei HarunoUmi | Font-Kai | `@expo-google-fonts/kaisei-harunoumi@0.4.2` | 和の自習室 (`sign/wa`) |
 | MRT Marukoias | あまずさ鴒 (RAPTORTYPE) | `@fontpkg/mrt-marukoias-beta@2.10.0` | 天文台 (`sign/obs`) |
 | Yusei Magic | たぬき侍 (Tanukizamurai) | `@expo-google-fonts/yusei-magic@0.4.2` | 屋上テラス (`sign/roof`) |
-| Tsukimi Rounded | Takashi Funayama | `@expo-google-fonts/tsukimi-rounded@0.4.2` | マイホーム (`sign/my`) |
 | Zen Old Mincho | Yoshimichi Ohira | `@expo-google-fonts/zen-old-mincho@0.4.2` | 物語 (`sign/story`) |
 | Chalk JP | Chalk project on Klee (Fontworks) | `@fontpkg/chalk-jp@1.200.0` | 黒板 (`sign/board`) |
 

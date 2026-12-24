@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-gnXRnk1C4OPCljKyokTP4+Xg/N4Vl+hExD0741bTYwg=' 'sha256-PIiwQUmwunUu5lQ6c7dq5ep1Lf1auP8zDvDQ0hzNSCo=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-zYVDSJbhNB3ng1HJ4uAuACnsoLh/8DiES5rhhSXa/sg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-gnXRnk1C4OPCljKyokTP4+Xg/N4Vl+hExD0741bTYwg=' 'sha256-PIiwQUmwunUu5lQ6c7dq5ep1Lf1auP8zDvDQ0hzNSCo=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-vBhgQ/BAl/6XT+hfk1zCeSrecFyLlgpN8gJu/uUrdCI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -25934,6 +25934,8 @@ async function buildScene() {
 		}
 		return g;
 	};
+	/* a colour as it is: the open air wears the clear colours of the new town, not the muted ones of the rooms */
+	const pure = c => new THREE.MeshLambertMaterial({color: c});
 	/* ---------- the ground around a place under the open sky (roof terrace, greenhouse) ----------
 	   garden: lawn with soft patches, sand paths and the shade at the foot of the house, painted by the graphics chip (no picture). way.at / way.glsl: how far a point is
 	   from the edge of the nearest path (below 0: on it), once for the page and once for the chip */
@@ -25943,6 +25945,10 @@ async function buildScene() {
 		g.userData.noCast = 1;
 		m.customProgramCacheKey = () => "garden" + way.glsl + w;
 		m.onBeforeCompile = sh => {
+			/* the colours of the lawn and the ways in the town (js/ground.js) */
+			sh.uniforms.uL = {
+				value: ["#92d565", "#a9e070", "#7cc65e", "#5fb258", "#f8e6c6"].map(c => new THREE.Color(c))
+			};
 			sh.vertexShader =
 				"varying vec2 vG;\n" +
 				sh.vertexShader.replace(
@@ -25950,7 +25956,7 @@ async function buildScene() {
 					"#include <begin_vertex>\nvG=(modelMatrix*vec4(position,1.)).xz;"
 				);
 			sh.fragmentShader =
-				`varying vec2 vG;
+				`varying vec2 vG;uniform vec3 uL[5];
 float gh(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 float gn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(gh(i),gh(i+vec2(1.,0.)),f.x),mix(gh(i+vec2(0.,1.)),gh(i+vec2(1.,1.)),f.x),f.y);}
 float way(vec2 p){return ${way.glsl};}
@@ -25958,10 +25964,11 @@ float way(vec2 p){return ${way.glsl};}
 				sh.fragmentShader.replace(
 					"#include <map_fragment>",
 					`{vec2 p=vG;float px=length(fwidth(p)),e=way(p),n=gn(p*.16)*.65+gn(p*.6)*.35;
- vec3 c=mix(vec3(.085,.21,.058),vec3(.15,.3,.08),smoothstep(.3,.7,n));
- c*=.94+.12*gn(p*3.);
- c=mix(c,vec3(.3,.235,.15),1.-smoothstep(.16,.16+px+.04,e));
- c=mix(c,vec3(.5,.39,.25)*(.95+.1*gn(p*2.)),1.-smoothstep(-px-.04,0.,e));
+ float w=fwidth(n)+.01,m=gn(p*.31+9.)*.7+gn(p*.9)*.3,v=fwidth(m)+.01;
+ e+=(gn(p*1.35)-.5)*.3;
+ vec3 c=mix(uL[0],uL[1],smoothstep(.52-w,.52+w,n));c=mix(c,uL[2],smoothstep(.62-v,.62+v,m)*.8);
+ c=mix(c,uL[3],(1.-smoothstep(.14,.14+px+.02,e))*.85);
+ c=mix(c,uL[4],1.-smoothstep(-px-.02,0.,e));
  vec2 a=abs(p)-vec2(${(w / 2).toFixed(2)},${(d / 2).toFixed(2)});float s=length(max(a,0.));
  ${w ? "c*=1.-.6*exp(-s*.75);" : ""}
  diffuseColor.rgb*=c;}`
@@ -26030,7 +26037,7 @@ float way(vec2 p){return ${way.glsl};}
 		for (const [x, z, u] of list) {
 			const y = at(x, z),
 				s = 0.85 + u * 0.6,
-				c = ["#4c8a3c", "#3d7a3a", "#5c9a44"][Math.floor(u * 9) % 3];
+				c = ["#6cc65f", "#55b86c", "#97d65c"][Math.floor(u * 9) % 3];
 			trunk.push([x, y + 0.7 * s, z, 0.3 * s, 1.4 * s, 0.3 * s, 0]);
 			crown.push(
 				[x, y + 2.1 * s, z, 1.25 * s, 1.15 * s, 1.25 * s, u * 9, c],
@@ -26042,8 +26049,8 @@ float way(vec2 p){return ${way.glsl};}
 			list.map(([x, z, u]) => [x, z, 4 + u * 2, 4 + u * 2]),
 			(x, z) => at(x, z) + 0.03
 		);
-		many(new THREE.CylinderGeometry(0.4, 0.6, 1, 6), tone(M("#6a4a32"), "things"), trunk);
-		many(new THREE.IcosahedronGeometry(1, 1), tone(M("#ffffff", {roughness: 0.9}), "things"), crown);
+		many(new THREE.CylinderGeometry(0.4, 0.6, 1, 6), tone(pure("#a56c46"), "things"), trunk);
+		many(new THREE.IcosahedronGeometry(1, 1), tone(pure("#ffffff"), "land"), crown);
 	};
 	/* under the roof terrace: two floors of its house, streets with houses and trees, and mountains in the haze */
 	const village = (w, d) => {
@@ -26076,7 +26083,7 @@ float way(vec2 p){return ${way.glsl};}
 			homes = [];
 		let r = 17;
 		const rr = () => (r = (r * 16807) % 2147483647) / 2147483647;
-		box(w, 5.6, d, tone(M("#d8c9ae", {roughness: 0.9}), "things"), 0, -3.2, 0);
+		box(w, 5.6, d, tone(pure("#fbeed3"), "things"), 0, -3.2, 0);
 		garden(way, w, d, Y);
 		for (let k = 0; k < 4; k++)
 			for (const side of [-1, 1])
@@ -26113,7 +26120,7 @@ float way(vec2 p){return ${way.glsl};}
 			];
 		homes.forEach((h, i) => {
 			const {x, z, W, D, H, side, ry} = h;
-			wall.push([x, Y + H / 2, z, W, H, D, ry, ["#f3e8d0", "#ead9bd", "#dfe0d4"][i % 3]]);
+			wall.push([x, Y + H / 2, z, W, H, D, ry, ["#fff6e4", "#ffe6cd", "#e8f2f6"][i % 3]]);
 			roof.push([
 				x,
 				Y + H - 0.08,
@@ -26122,7 +26129,7 @@ float way(vec2 p){return ${way.glsl};}
 				1.5,
 				D + 0.9,
 				ry,
-				["#b4553f", "#4f6a94", "#7d5a44", "#5a7a5c"][(i * 7) % 4]
+				["#ff8d6e", "#6f9be6", "#f7c64e", "#58c398"][(i * 7) % 4]
 			]);
 			/* a door to the street, windows on both long sides */
 			for (const s of [-1, 1])
@@ -26195,8 +26202,8 @@ float way(vec2 p){return ${way.glsl};}
 			homes.map(h => [h.x, h.z, h.W + 4.2, h.D + 4.2, h.ry]),
 			Y + 0.02
 		);
-		many(new THREE.BoxGeometry(1, 1, 1), tone(M("#ffffff", {roughness: 0.9}), "things"), wall);
-		many(gable, tone(M("#ffffff", {roughness: 0.85}), "things"), roof);
+		many(new THREE.BoxGeometry(1, 1, 1), tone(pure("#ffffff"), "things"), wall);
+		many(gable, tone(pure("#ffffff"), "things"), roof);
 		many(new THREE.PlaneGeometry(1, 1), tone(GM("#ffcf86", 1.6), "win"), win);
 		pools(lit, Y + 0.08);
 		trees(
@@ -26215,7 +26222,7 @@ float way(vec2 p){return ${way.glsl};}
 			const a = (k / 14) * Math.PI * 2;
 			mesh(
 				new THREE.ConeGeometry(30 + rr() * 16, 16 + rr() * 18, 7),
-				tone(M(["#2c4a44", "#34564a", "#3d5f52"][k % 3], {roughness: 1}), "land"),
+				tone(pure(["#6fbf86", "#7cc87a", "#5fb08c"][k % 3]), "land"),
 				Math.sin(a) * 95,
 				-2,
 				Math.cos(a) * 95
@@ -31628,7 +31635,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			hillY
 		);
 		{
-			const far = tone(M("#66804f", {roughness: 1, card: 1}), "land");
+			const far = tone(pure("#6cc696"), "land");
 			for (let k = 0; k < 13; k++) {
 				const a = (k / 13) * Math.PI * 2 + 0.2,
 					q = 66 + ((k * 5) % 7) * 4,
@@ -32834,7 +32841,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		clay.colours(day.S.world);
 		byHour(q => {
 			lamp.value = q.lamp;
-			halo.value = q.lamp;
+			halo.value = q.lamp * (HQ ? 1 : 0.5);
 			alive.U.uLight.value.set(q.air);
 			clay.green.value.set(...q.land);
 		});

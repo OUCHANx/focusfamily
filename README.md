@@ -1,29 +1,97 @@
-# Focusfamily（ウェブ版）
+# Focusfamily
 
-- `index.html` … アプリ本体（3D大図書館、タイマー、記録、受験、設定）
-- `config.js` … Supabase の Project URL と anon public key（空なら同じブラウザのタブ同士だけで同期するプレビュー動作）
-- `supabase/schema.sql` … データベースの設定。Supabase の SQL Editor で1回実行する
+中学生・高校生が、3Dの町を歩いて部屋に入り、席に座って、みんなと静かに勉強するウェブアプリです。
+集中タイマー、科目ごとの記録、共通テストや定期テストの本番タイマー、友だちとグループがあります。登録、カメラ、マイクはいりません。
+いまはテスト中で、全部無料です。
 
-## Supabase の準備
-1. Authentication → Sign In / Providers → 「Allow anonymous sign-ins」をオン
-2. SQL Editor に `supabase/schema.sql` を貼って Run
-3. `config.js` に Project URL と anon public key を入れる（service_role key は入れない）
+- アプリ：https://ouchanx.github.io/focusfamily/
+- どんなアプリか：[Focusfamilyとは](https://ouchanx.github.io/focusfamily/about/)・[保護者の方へ](https://ouchanx.github.io/focusfamily/parents/)・[先生の方へ](https://ouchanx.github.io/focusfamily/teachers/)
 
-## 仕組み
-- 席はサーバーの関数 `claim_seat` だけが書き込める。同じ席に2人は入れず、ひとり札の両隣も拒否する
-- 30秒ごとに `heartbeat` で状態を送る。90秒更新がない席は空席に戻る
-- 部屋が9割埋まると `join_room` が同じマップの部屋を自動で増やす（grand-2, grand-3 …）
-- 記録は端末に先に保存し、つながっているときにサーバーへ送る（通信がなくても消えない）
+## どこに何があるか
+| 場所 | 中身 |
+|---|---|
+| `index.html` | アプリの全部。中の地図は `docs/architecture.md` |
+| `admin.html` | 運営の画面。合言葉がないと何も見えない |
+| `config.js` | データベース（Supabase）の住所と、公開してよいキー。空にすると、同じブラウザのタブどうしだけで動く |
+| `js/` | キャラクター、QRコード、1週間のまとめの部品 |
+| `assets/`、`places/` | 3Dの形、絵、アイコン |
+| `about/` `parents/` `teachers/` `privacy/` `rules/` `help/` | アプリの外の説明ページ |
+| `kyotsu-test/` `teiki-test/` `moshi/` | 検索から来る人のための、試験のタイマーのページ |
+| `site.config.json` | サイトの住所、運営者の名前、連絡先。ページはここから作られる |
+| `robots.txt`、`sitemap.xml` | 検索サイトに読ませる地図 |
+| `vendor/` | ほかの人が作ったプログラム（three.js、supabase-js）。直さない |
+| `worker.js`、`sw.js`、`manifest.webmanifest` | ホーム画面に置くため、通信がないときに開くため。`sw.js` は直さない |
+| `version.json` | いまの版の番号。`tools/release.mjs` が書く |
+| `supabase/` | データベースの設定 |
+| `tools/` | 作る道具と確かめる道具。アプリは使わない |
+| `docs/` | 見た目の決まり（`docs/design/`）、キャラクター（`docs/character/`）、古い報告（`docs/archive/`） |
+| `CLAUDE.md`、`DESIGN.md` | 作るときの決まり |
 
-## 第3段階：受験生テスト
-- `supabase/schema2.sql` … 匿名の利用計測・感想・運営ダッシュボード用。書き換えずに実行。運営の合言葉は `schema11.sql` のあとで決める（決め方は `schema11.sql` のはじめに書いてある）
-- `supabase/schema3.sql` … 2つ目の部屋「放課後の教室」（30席）の席の並び。そのまま実行
-- `supabase/schema4.sql` … 街の建物を11個に（カフェ・ブルーム・夜行列車・カフェ・灯台・天文台・温室・和室・屋上・深夜の自習室の9部屋）。schema3 のあとにそのまま実行
-- `supabase/schema5.sql` … 友だち機能（@ID・検索・申請・ブロック・招待・国旗）。schema4 のあとにそのまま実行
-- `supabase/schema6.sql` … プロフィールの「聴いている曲」と「灯りを贈る」。schema5 のあとにそのまま実行
-- `supabase/schema7.sql` … 部屋番号を選んで入る（複数サーバー）。schema6 のあとにそのまま実行
-- `supabase/schema8.sql`〜`schema10.sql` … 部屋のチャット・友だちランキング・勉強の約束・グループ。番号の順に実行
-- `supabase/schema11.sql` … 安全の強化。部屋のチャットは、スタンプは部屋のみんなに、文字は友だちと招待コードで入る同じグループの人のうち、画面に名前が出ている人だけに届く（2026-12-23に決定）。先にアプリを新しくして、サイトが新しくなったら実行
-- テスターには `https://ouchanx.github.io/focusfamily/?t=T01` のようにテスター番号つきURLを渡す
-- 運営ダッシュボード：`https://ouchanx.github.io/focusfamily/admin.html`（合言葉で開く）
-- 計測は設定画面でオフにできる。名前・メール・位置情報は集めない
+`main` に入れると、1分ほどでサイトに出ます。
+
+## 手元で動かす
+```bash
+python3 -m http.server 8000     # このフォルダで。http://localhost:8000/ を開く
+```
+`config.js` を `window.FOCUSFAMILY_CONFIG={};` にすると、本物のデータベースにつながりません。ためすときは必ずこうします。
+
+## 直したあと
+```bash
+cd tools && npm i
+node fmt.mjs          # index.html と admin.html の形をそろえる
+node pages.mjs        # 説明ページ、robots.txt、sitemap.xml を作り直す
+node docstest.mjs     # この地図と docs/architecture.md が、いまのファイルと合っているか
+node publish.mjs      # サイトに出すファイルと、出さなくてよいファイル
+```
+画面を確かめる手順は `.claude/skills/focusfamily-check/SKILL.md` にあります。説明ページを直すときは、`about/` などの中ではなく `tools/pages/` の文を直します。
+
+## 外のサーバーを使わない
+- プログラムも文字の形（フォント）も、このサイトの中のファイルだけを読む。外とのやりとりは `config.js` に書いた Supabase だけ
+- `vendor/` … three.js 0.170.0 と supabase-js 2.119.0（どちらも MIT、ライセンスは各フォルダの中）。`node tools/vendor.mjs` で作り直し、`node tools/vendor.mjs check` で中身を確かめる
+- `assets/fonts/` … Zen Maru Gothic（SIL Open Font License 1.1）を小さく分けたもの。`python3 tools/fonts.py` で作り直す
+- 各ページの `Content-Security-Policy` の行が、ほかの住所からの読みこみや送信を止める。**`config.js` の住所や、ページの中のプログラムを直したら `cd tools && node fmt.mjs` を実行する**（しないとアプリが動かない）
+- 確かめる：`node tools/nettest.mjs`（外への通信、つながらないとき、立体表示ができない端末、オフライン）
+
+## 新しいバージョンを出すとき
+- main に入れる前に1回 `node tools/release.mjs` を実行する。`index.html` の `APP_VER` と `version.json` の番号が新しくなり、開いたままのアプリに「新しいバージョンがあります」と出る（集中中は出ない。自動では開き直さない）
+- プログラム・絵・3Dファイルの住所には中身の印（`?v=…`）がつく。`cd tools && node fmt.mjs` が書きかえるので、**ファイルを1つでも直したら実行する**。変わっていないファイルは二度と読みこまれない
+- `worker.js` … 電波が弱いとき（3秒まつ）やつながらないときに、前にしまったページとファイルで開く。`sw.js` は最初の版のもので、前からの利用者のために残してある。**`sw.js` は1文字も変えない**（理由は `worker.js` のはじめ）
+- うまく動かなかったときの記録は、利用計測の `err`（文・行・バージョンだけ、1日5件まで）
+- 確かめる：`node tools/release.mjs --check`、`node tools/vertest.mjs`
+
+## データベース（Supabase）
+はじめて作るとき：
+1. Authentication → Sign In / Providers → 「Allow anonymous sign-ins」をオンにする
+2. SQL Editor に、下のファイルを番号の順に1つずつ貼って Run する。1つにつき1回。書き換えない
+3. `config.js` に Project URL と公開キー（publishable / anon）を入れる。**service_role のキーは絶対に入れない**
+4. 運営の合言葉を決める。決め方は `supabase/schema11.sql` のはじめに書いてある
+
+| 順番 | ファイル | 中身 |
+|---|---|---|
+| 1 | `supabase/schema.sql` | 席と勉強の記録 |
+| 2 | `supabase/schema2.sql` | 使い方の数字、感想、運営の画面 |
+| 3 | `supabase/schema3.sql` | 部屋「放課後の教室」 |
+| 4 | `supabase/schema4.sql` | 部屋を11こに |
+| 5 | `supabase/schema5.sql` | 友だち、ブロック、招待 |
+| 6 | `supabase/schema6.sql` | 聴いている曲、あかりを贈る |
+| 7 | `supabase/schema7.sql` | 部屋の番号をえらぶ |
+| 8 | `supabase/schema8.sql` | 部屋のチャットと通報、友だちランキング、勉強の約束 |
+| 9 | `supabase/schema9.sql` | チャットの安全（13歳から、言葉の確認、利用停止） |
+| 10 | `supabase/schema10.sql` | グループ |
+| 11 | `supabase/schema11.sql` | 知らない人どうしはスタンプだけ。文字は、画面に名前が出ている友だちと同じグループの人だけに届く |
+
+新しい設定はいつも次の番号のファイルになります。先に `main` に入れてサイトが新しくなってから、Run します。
+
+## しくみ
+- 記録はまず使っている人の端末に保存し、つながっているときにサーバーへ送ります。メモは送りません
+- 席はサーバーの関数だけが書き込めるので、同じ席に2人は座れません。30秒ごとに合図を送り、90秒とだえた席は空きます
+- 部屋がいっぱいに近づくと、同じ部屋がもう1つできます
+- テストの人には、住所のうしろに `?t=T01` のような番号をつけて渡すと、運営の画面で分けて見られます
+- 住所のうしろに `?go=exam-ct`（共通テスト）、`?go=exam-teiki`（定期テスト）、`?go=exam-moshi`（模試）をつけると、その本番タイマーがひらきます
+
+## 使っているもの
+- three.js（MIT）、supabase-js（MIT）、文字の形 Zen Maru Gothic（SIL Open Font License 1.1）。どれも `vendor/` と `assets/fonts/` の中にあり、ライセンスの文も入っている
+- KayKit の3D部品（Kay Lousberg、CC0）
+- ほかの絵と3Dは自分たちで作ったものです。作り方と使える条件は `CLAUDE.md` の「Third-party assets」に書いてあります
+
+このプログラムと絵を、ほかの人が使ってよいという許可はまだ決めていません（ライセンスのファイルがありません）。

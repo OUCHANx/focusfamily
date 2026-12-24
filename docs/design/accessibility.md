@@ -10,7 +10,7 @@
 | Focus | `:focus-visible` 2px `--lamp2` outline, offset 2px; never removed | manual + screenshot |
 | Not obscured | focused element not hidden under the bottom bar or toast (2.4.11) | audit covered |
 | Dialogs | native `<dialog>`; focus moves in and returns; title via `aria-labelledby` | manual |
-| Live | toasts `role=status`; timer phase changes announced once | manual |
+| Live | messages are read once from `#live` (`role=status`; the bubble itself is `aria-hidden`); timer phase changes announced once | manual |
 | Colour | states also have text/icon (1.4.1) | review |
 | Motion | `prefers-reduced-motion` turns off camera glides, number rolls, character life, pops | REDUCED flags |
 | Reflow | no horizontal scroll at 320 CSS px (1.4.10) | audit overflow |

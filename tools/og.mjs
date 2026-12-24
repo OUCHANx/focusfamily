@@ -20,8 +20,8 @@ await new Promise(r=>setTimeout(r,1500));
 const town='data:image/png;base64,'+(await p.screenshot()).toString('base64');await p.close();
 /* 2. the card on top (colours and shapes from DESIGN.md) */
 const html=`<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8">
-<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700;900&display=block" rel="stylesheet">
 <style>
+${[700,900].flatMap(w=>['a','b'].map(k=>`@font-face{font-family:"Zen Maru Gothic";font-weight:${w};src:url(data:font/woff2;base64,${fs.readFileSync(path.join(ROOT,`assets/fonts/zen-maru-${w}-${k}.woff2`)).toString('base64')}) format("woff2");unicode-range:U+0-FFFF}`)).join('\n')}
 *{box-sizing:border-box;margin:0}
 body{width:1200px;height:630px;overflow:hidden;font-family:"Zen Maru Gothic",sans-serif;color:#4a3020;background:#f4e9d4}
 .bg{position:absolute;inset:0;background:url(${town}) center/cover}

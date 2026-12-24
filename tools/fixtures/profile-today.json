@@ -1,0 +1,193 @@
+{
+	"about": "A student of December 2026, before data version numbers: everything the app saved then.",
+	"keys": {
+		"prefs": {
+			"lang": "ja",
+			"nick": "ゆき",
+			"color": "#5f9e6e",
+			"lp": false,
+			"react": true,
+			"dim": true,
+			"seat": -1,
+			"solo": false,
+			"map": "grand",
+			"city": true,
+			"mine": false,
+			"homeSit": false,
+			"dream": "獣医さん",
+			"id": "abc1234def5678",
+			"subjects": [
+				{
+					"id": "a",
+					"name": "英語",
+					"cat": "lang",
+					"goal": 120
+				},
+				{
+					"id": "b",
+					"name": "数学",
+					"cat": "sci",
+					"goal": 0
+				},
+				{
+					"id": "c",
+					"name": "国語",
+					"cat": "hum",
+					"goal": 0
+				}
+			],
+			"exams": [
+				{
+					"id": "e1",
+					"name": "英検",
+					"date": "2027-01-24"
+				}
+			],
+			"curSubj": "a",
+			"ana": true,
+			"tester": "T01",
+			"onboarded": true,
+			"asked3": true,
+			"asked7": false,
+			"firstDay": "@utcday-3",
+			"avatar": {
+				"hair": 1,
+				"hc": 3,
+				"skin": 0
+			},
+			"closetOpen": true,
+			"hintN": 9,
+			"birth": "2011-05",
+			"todo": {
+				"day": "@day",
+				"items": [
+					{
+						"t": "英単語 50個",
+						"done": false
+					},
+					{
+						"t": "計算ドリル",
+						"done": true
+					}
+				]
+			},
+			"own": {
+				"teiki": {
+					"rows": [
+						{
+							"s": "理科",
+							"min": 50
+						}
+					],
+					"brk": 10
+				}
+			},
+			"read": {
+				"1": 1
+			},
+			"strict": false,
+			"theme": "sakura"
+		},
+		"sessions": [
+			{
+				"id": "o0",
+				"start": "@-3d21h",
+				"end": "@-3d22h",
+				"min": 25,
+				"subj": "a",
+				"subjName": "英語",
+				"cat": "lang",
+				"memo": "",
+				"mode": 25,
+				"pauses": 0,
+				"pausedMin": 0,
+				"leaves": 0,
+				"seat": 4,
+				"map": "grand"
+			},
+			{
+				"id": "o1",
+				"start": "@-2d21h",
+				"end": "@-2d22h",
+				"min": 50,
+				"subj": "a",
+				"subjName": "数学",
+				"cat": "sci",
+				"memo": "",
+				"mode": 25,
+				"pauses": 0,
+				"pausedMin": 0,
+				"leaves": 0,
+				"seat": 4,
+				"map": "grand"
+			},
+			{
+				"id": "o2",
+				"start": "@-1d21h",
+				"end": "@-1d22h",
+				"min": 25,
+				"subj": "a",
+				"subjName": "国語",
+				"cat": "hum",
+				"memo": "",
+				"mode": 25,
+				"pauses": 0,
+				"pausedMin": 0,
+				"leaves": 0,
+				"seat": 4,
+				"map": "grand"
+			}
+		],
+		"mycity": {
+			"items": [
+				{
+					"k": 1,
+					"t": "sofa",
+					"x": 3,
+					"z": 4,
+					"r": 1
+				}
+			],
+			"inv": {
+				"tree": 2,
+				"lamp": 1
+			},
+			"akari": 742,
+			"coins": 60,
+			"seeded": true,
+			"kkGift": true,
+			"starter": true,
+			"nk": 2,
+			"owned": [
+				"beret"
+			]
+		},
+		"timer": {
+			"phase": "idle",
+			"mode": 50,
+			"custom": 40,
+			"subj": "a",
+			"memo": "単語"
+		},
+		"cam": "front",
+		"hudMin": false,
+		"outbox": [
+			{
+				"id": "o2",
+				"start": 1766404800000,
+				"end": 1766406300000,
+				"min": 25,
+				"subjName": "国語",
+				"cat": "hum",
+				"mode": 25
+			}
+		],
+		"evq": [
+			{
+				"name": "open",
+				"props": {},
+				"at": "2026-12-20T10:00:00.000Z"
+			}
+		]
+	}
+}

@@ -1,18 +1,16 @@
 # Focusfamily landmark buildings, modelled from scratch (chunky, low, big roof/door, readable at a glance).
-# Run: Blender -b -P tools/blender/buildings.py -- assets/buildings.glb [preview.png]
+# Run: tools/build-assets.sh buildings   (or Blender -b -P tools/blender/buildings.py -- out.glb [preview.png])
 # Blender Z-up; the front faces -Y (= three.js +Z). Origin at ground centre. Units = town metres.
-import bpy, sys, math, bmesh
+import bpy, sys, os, math, bmesh
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from common import material, picture
 argv = sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else []
 OUT = argv[0] if argv else "/tmp/b.glb"; PNG = argv[1] if len(argv) > 1 else None
 bpy.ops.wm.read_factory_settings(use_empty=True)
 MATS = {}
 def mat(name, hexc, rough=.8, emit=0.0):
     if name in MATS: return MATS[name]
-    m = bpy.data.materials.new(name); m.use_nodes = True; b = m.node_tree.nodes["Principled BSDF"]
     c = tuple(int(hexc[i:i+2], 16)/255 for i in (1, 3, 5)); lin = tuple(((v+.055)/1.055)**2.4 if v > .04045 else v/12.92 for v in c)
-    b.inputs["Base Color"].default_value = (*lin, 1); b.inputs["Roughness"].default_value = rough
-    if emit: b.inputs["Emission Color"].default_value = (*lin, 1); b.inputs["Emission Strength"].default_value = emit
-    MATS[name] = m; return m
+    MATS[name] = m = material(name, lin, rough, emit); return m
 def put(o, m):
     o.data.materials.clear(); o.data.materials.append(m); return o
 def bev(o, w, seg=3):
@@ -90,48 +88,7 @@ cream, stone, teal, wood, glow, gold, dark, brick, roofR, white, pink, green, na
   mat("white", "#f4efe6"), mat("pink", "#f4b3c8"), mat("green", "#4f8a4f", .8), mat("navy", "#3d4a6a", .6))
 B = {}
 
-# ---- Central Library: squat hall, chunky portico, big dome, giant book sign ----
-p = []
-p.append(cube(14.5, 9.5, .7, m=stone, b=.25))                                   # plinth
-for k in range(3): p.append(cube(5.5 - k*.0, 1.2, .25, 0, -5.0 - k*.0 + .2 - k*.55, .7 - (k+1)*.23, stone, b=.1))  # front steps
-p.append(cube(12.5, 7.5, 4.2, 0, .3, .7, cream, b=.45))                         # hall
-p.append(cube(13.2, 8.2, .55, 0, .3, 4.85, stone, b=.22))                       # cornice
-for x in (-3.9, -1.3, 1.3, 3.9):                                                # four chunky columns
-    p.append(cyl(.62, .62, .35, x, -4.3, .7, stone, b=.1)); p.append(cyl(.48, .42, 3.4, x, -4.3, 1.05, white, b=.08)); p.append(cyl(.66, .66, .35, x, -4.3, 4.45, stone, b=.1))
-p.append(cube(10.4, 1.8, .55, 0, -4.15, 4.8, cream, b=.2))                       # portico beam
-p.append(tri(10.8, 2.0, 1.8, 0, -4.15, 5.35, cream))                             # pediment
-p.append(cube(9.8, 1.3, .15, 0, -4.1, 5.35, stone, b=.06))
-p += door(2.6, 3.4, 0, -3.55, .7, wood, mat("woodD", "#573320", .75), gold)          # big arched door
-for x in (-5.0, 5.0): p += window(1.6, 2.6, x, -3.55, 1.7, stone, glow, bars=(1, 2))  # tall arched windows
-for sx in (-1, 1):                                                              # side windows, quoins, plinth band, lanterns, planters
-    for yy in (-1.6, 1.0, 3.0):
-        for o in window(1.2, 2.3, 0, 0, 1.8, stone, glow, bars=(1, 2)):
-            o.matrix_world = __import__("mathutils").Matrix.Translation((sx*6.25, yy + .3, 0)) @ __import__("mathutils").Matrix.Rotation(sx*math.radians(90), 4, "Z") @ o.matrix_world; p.append(o)
-    for k in range(5): p.append(cube(.5 if k % 2 else .7, .22, .62, sx*(6.1 if k % 2 else 6.0), -3.5, .95 + k*.78, stone, b=.08))
-    p += lantern(sx*2.2, -3.75, 2.6, dark, glow); p += planter(1.9, sx*5.0, -4.2, .72, mat("woodD", "#573320", .75), green, [pink, white, gold])
-p.append(cube(12.9, 7.9, .35, 0, .3, .7, stone, b=.12))                          # plinth band
-for k in range(15): p.append(cube(.42, .4, .3, -6.0 + k*.857, -3.75, 4.62, stone, b=.07))   # dentils under the cornice
-for x in (-3.9, -1.3, 1.3, 3.9):                                                # fluting
-    for a in range(7):
-        an = math.pi + a/6*math.pi; p.append(cyl(.05, .045, 3.2, x + math.cos(an)*.46, -4.3 + math.sin(an)*.46, 1.15, cream, v=6, b=.02))
-p.append(cyl(3.3, 3.3, 1.2, 0, .8, 5.3, cream, v=40, b=.2))                      # drum
-for k in range(10):
-    a = k/10*math.tau; p.append(cube(.5, .2, .8, math.sin(a)*3.3, .8 - math.cos(a)*3.3, 5.5, glow, b=.06))
-p.append(half_ball(3.5, 0, .8, 6.45, sz=.85, m=teal))                            # dome with ribs and a base ring
-p.append(cyl(3.72, 3.6, .34, 0, .8, 6.3, stone, v=40, b=.12))
-for k in range(12):   # slim ribs that lie on the dome
-    an = k/12*math.tau
-    for j in range(8):
-        el = math.radians(4 + j*10.5); R = 3.5
-        c = cube(.2, .1, R*.2, 0, 0, -R*.1, mat("tealD", "#3d7062", .5), b=.03)
-        c.rotation_euler = (math.radians(0) - el, 0, an + math.pi/2); c.location = (math.cos(an)*R*math.cos(el), .8 + math.sin(an)*R*math.cos(el), 6.45 + R*.85*math.sin(el)); p.append(c)
-p.append(cyl(.5, .5, .9, 0, .8, 9.25, glow, v=16)); p.append(cyl(.75, .1, .7, 0, .8, 10.1, teal, v=16)); p.append(ball(.18, 0, .8, 10.9, m=gold))
-# giant book sign above the door: three stacked books
-for i, (c, w) in enumerate([("#c8553d", 2.4), ("#3d4a6a", 2.2), ("#e0b050", 2.0)]):
-    bk = cube(w, .9, .38, 0, -5.15, 5.6 + i*.4, mat("bk"+c, c, .6), b=.1); bk.rotation_euler.z = (-.12, .1, -.05)[i]; p.append(bk)
-    p.append(cube(w*.94, .82, .3, 0, -5.19, 5.64 + i*.4, white, b=.06))
-B["library"] = group("library", p)
-
+# (the Central Library is its own file: tools/models/library.glb, fitted by hf_building.py)
 # ---- School: two-storey block, centre clock tower with soft spire, big round clock ----
 p = []
 p.append(cube(18, 6.5, 6.8, m=white, b=.35))
@@ -288,6 +245,4 @@ if PNG:
     cam = bpy.data.cameras.new("c"); co = bpy.data.objects.new("c", cam); bpy.context.collection.objects.link(co)
     co.location = (0, -60, 40); co.rotation_euler = (math.radians(58), 0, 0); cam.lens = 30; bpy.context.scene.camera = co
     sun = bpy.data.lights.new("s", "SUN"); sun.energy = 3; so = bpy.data.objects.new("s", sun); so.rotation_euler = (math.radians(50), math.radians(-20), math.radians(-30)); bpy.context.collection.objects.link(so)
-    sc = bpy.context.scene; sc.render.engine = "BLENDER_EEVEE_NEXT" if "BLENDER_EEVEE_NEXT" in [e.identifier for e in bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items] else "BLENDER_EEVEE"
-    sc.world = bpy.data.worlds.new("w"); sc.world.use_nodes = True; sc.world.node_tree.nodes["Background"].inputs[0].default_value = (.12, .14, .25, 1)
-    sc.render.resolution_x, sc.render.resolution_y = 1800, 1000; sc.render.filepath = PNG; bpy.ops.render.render(write_still=True)
+    picture(PNG, 1800, 1000, sky=(.12, .14, .25), strength=1)

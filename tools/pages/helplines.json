@@ -1,0 +1,8 @@
+{
+	"_how": "Free phone lines for young people. A number appears on the page 「こまったときは」 only when number, source and checked are all filled in: open the official page of the line (source), copy number, who and hours from there, write the day into checked (2026-12-23), then run: node tools/pages.mjs . Check them again at least twice a year. page = the official page of the line; it is shown as a link until the number is checked. candidate = what web searches of the official sites quoted on 2026-12-23, never shown: compare it with the official page and say on the page when the line rests at the end of the year.",
+	"lines": [
+		{"name": "チャイルドライン", "who": "", "hours": "", "number": "", "source": "", "checked": "", "page": "https://childline.or.jp/tel/", "candidate": "0120-99-7777, up to 18 years, every day 16:00-21:00, closed 29 Dec to 3 Jan, free"},
+		{"name": "24時間子供SOSダイヤル", "who": "", "hours": "", "number": "", "source": "", "checked": "", "page": "https://www.mext.go.jp/a_menu/shotou/seitoshidou/1306988.htm", "candidate": "0120-0-78310, day and night, all year, free since 2016-04-01"},
+		{"name": "よりそいホットライン", "who": "", "hours": "", "number": "", "source": "", "checked": "", "page": "", "candidate": "0120-279-338, seen only on pages of towns; another number for some prefectures"}
+	]
+}

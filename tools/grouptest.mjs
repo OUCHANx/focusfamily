@@ -1,10 +1,10 @@
-/* Groups across two users against the local stand-in (node mock-supabase.mjs must be running on 8790, or on MOCK_PORT for both): node grouptest.mjs (CHROME=/path for another Chromium)
+/* Groups across two users against the local stand-in (node mock-supabase.mjs must be running on 8790, or on MOCK_PORT for both): node grouptest.mjs (CHROME=/path for another Chromium, SLOW=2.5 waits longer on a busy machine)
    A makes a group and a plan; B opens A's invite link (?g=CODE), joins, joins the plan. Screenshots on PC and phone. */
 import {chromium} from 'playwright-core';import http from 'http';import fs from 'fs';import path from 'path';import {fileURLToPath} from 'url';
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),OUT=path.join(ROOT,'tools','shots');fs.mkdirSync(OUT,{recursive:true});
 const srv=http.createServer((q,s)=>{const u=decodeURIComponent(new URL(q.url,'http://x').pathname);if(u==='/config.js'){s.end(`window.FOCUSFAMILY_CONFIG={supabaseUrl:"http://localhost:${process.env.MOCK_PORT||8790}",supabaseKey:"test"};`);return}const f=path.join(ROOT,u==='/'?'index.html':u);if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){s.writeHead(404);return s.end()}s.writeHead(200,{'content-type':f.endsWith('.js')||f.endsWith('.mjs')?'text/javascript':f.endsWith('.html')?'text/html':f.endsWith('.css')?'text/css':'application/octet-stream'});fs.createReadStream(f).pipe(s)}).listen(0);
-const port=srv.address().port,b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{channel:'chrome'}),W=ms=>new Promise(r=>setTimeout(r,ms)),errs=[];
-const user=async(host,nick,vp,q='')=>{const ctx=await b.newContext({viewport:vp,isMobile:vp.width<500,hasTouch:vp.width<500});
+const port=srv.address().port,b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{channel:'chrome'}),W=ms=>new Promise(r=>setTimeout(r,ms*(+process.env.SLOW||1))),errs=[];
+const user=async(host,nick,vp,q='')=>{const ctx=await b.newContext({viewport:vp,bypassCSP:true /* the stand-in has another address than the one the page allows */,isMobile:vp.width<500,hasTouch:vp.width<500});
   await ctx.addInitScript(([n])=>{if(!localStorage.getItem('focusfamily.v1.prefs'))localStorage.setItem('focusfamily.v1.prefs',JSON.stringify({nick:n,onboarded:true,hintN:9,coach:9,birth:'2008-04',avatar:{hair:0,hc:1,skin:0},city:true,map:'city'}))},[nick]);
   const p=await ctx.newPage();p.on('pageerror',e=>errs.push(nick+': '+e.message));p.on('dialog',d=>d.accept());await p.goto(`http://${host}:${port}/index.html${q}`);return p};
 const tap=async(p,sel)=>{await p.waitForSelector(sel,{state:'attached',timeout:60000});return p.evaluate(s=>document.querySelector(s).click(),sel)};
@@ -12,7 +12,7 @@ const openGroups=async p=>{await p.evaluate(()=>{document.querySelectorAll('dial
 const A=await user('localhost','あお',{width:1280,height:800});await W(9000);
 await openGroups(A);await A.screenshot({path:path.join(OUT,'group-empty.png')});
 await tap(A,'[data-a=gmode][data-m=new]');await W(300);await A.fill('#gN','朝の数学部');await A.screenshot({path:path.join(OUT,'group-new.png')});
-await tap(A,'[data-a=gcreate]');await A.waitForSelector('.gcode',{timeout:60000});await W(500);
+await tap(A,'[data-a=gcreate]');await A.waitForSelector('.gcode',{state:'attached',timeout:60000});await W(500);
 const code=await A.evaluate(()=>document.querySelector('.gcode')?.textContent);console.log('code',code);
 await A.fill('#gpT','数学のテスト勉強');await tap(A,'[data-a=gpmake]');await A.waitForFunction(()=>document.getElementById('friends').innerText.includes('数学のテスト勉強'),null,{timeout:60000});await W(500);
 await A.screenshot({path:path.join(OUT,'group-detail-A.png')});
@@ -20,11 +20,12 @@ const B=await user('127.0.0.1','びー',{width:390,height:844},'?g='+code);await
 const card=await B.evaluate(()=>!document.getElementById('bcard').hidden&&document.getElementById('bcard').textContent);console.log('B card:',card);
 await B.screenshot({path:path.join(OUT,'group-invite-B.png')});
 await tap(B,'#bcard .go');await B.waitForSelector('#friends [data-a=gpjoin]',{state:'attached',timeout:60000});await W(500);
-await B.evaluate(()=>document.querySelector('#friends [data-a=gpjoin]')?.click());await B.waitForFunction(()=>document.getElementById('friends').innerText.includes('2人が参加'),null,{timeout:30000}).catch(()=>{});await W(300);
+const out=await B.evaluate(()=>{const f=document.getElementById('friends').getBoundingClientRect();return[...document.querySelectorAll('#friends .pl button')].filter(e=>{const q=e.getBoundingClientRect();return q.right>f.right-8||q.left<f.left}).map(e=>e.textContent)});console.log('buttons over the edge',out);await B.screenshot({path:path.join(OUT,'group-plan-B.png')});
+await B.evaluate(()=>document.querySelector('#friends [data-a=gpjoin]')?.click());await B.waitForSelector('#friends [data-a=gpleave]',{state:'attached',timeout:60000}).catch(()=>{});await W(300);
 const bDetail=await B.evaluate(()=>document.getElementById('friends').innerText);
 await B.screenshot({path:path.join(OUT,'group-detail-B.png')});
 await tap(B,'[data-a=gback]');await W(1200);await B.screenshot({path:path.join(OUT,'group-list-B.png')});
 const list=await B.evaluate(()=>[...document.querySelectorAll('#friends .gr')].map(x=>x.innerText.replace(/\n/g,' / ')));console.log('B list:',list);
 await tap(B,'[data-a=gmode][data-m=find]');await W(300);await tap(B,'[data-a=gsearch]');await W(1200);await B.screenshot({path:path.join(OUT,'group-find-B.png')});
-const ok=code&&/^[A-Z2-9]{6}$/.test(code)&&card&&bDetail.includes('数学のテスト勉強')&&bDetail.includes('2人が参加')&&list.length===1;
-console.log(ok?'PASS':'FAIL',errs.join(' | ')||'no errors');await b.close();srv.close();
+const ok=code&&/^[A-Z2-9]{6}$/.test(code)&&card&&bDetail.includes('数学のテスト勉強')&&bDetail.includes('2人が参加')&&list.length===1&&!out.length&&!errs.length;
+console.log(ok?'PASS':'FAIL',errs.join(' | ')||'no errors');await b.close();srv.close();process.exit(ok?0:1);

@@ -1,10 +1,11 @@
 # Focusfamily town "plaza" layout: a round stone square with a fountain in the middle, a ring road, the study buildings in a
 # ring around it, and a railway that circles the whole town with a little train. Modelled from scratch.
-# Run: /Applications/Blender.app/Contents/MacOS/Blender -b -P tools/blender/plaza.py -- assets/plaza.glb assets/plaza.json [preview.png]
+# Run: tools/build-assets.sh plaza   (or Blender -b -P tools/blender/plaza.py -- plaza.glb plaza.json [preview.png])
 # Writes the ground and props (joined into one mesh per material), the train parts ("train_loco", "train_car") as separate
 # objects, and a JSON file with the building slots, the colliders and the track radius for index.html.
 # Coordinates in this file are three.js town coordinates (x east, z south, y up); P() converts them to Blender (x, -z, y).
-import bpy, sys, math, json, random, bmesh
+import bpy, sys, os, math, json, random, bmesh
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from common import material, picture
 argv = sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else []
 OUT = argv[0] if argv else "/tmp/plaza.glb"; JS = argv[1] if len(argv) > 1 else "/tmp/plaza.json"; PNG = argv[2] if len(argv) > 2 else None
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -17,11 +18,8 @@ def deg(d): return math.radians(d)
 MATS = {}
 def mat(name, hexc, rough=.85, emit=0.0, metal=0.0):
     if name in MATS: return MATS[name]
-    m = bpy.data.materials.new(name); m.use_nodes = True; b = m.node_tree.nodes["Principled BSDF"]
     c = tuple(int(hexc[i:i+2], 16)/255 for i in (1, 3, 5)); lin = tuple(((v+.055)/1.055)**2.4 if v > .04045 else v/12.92 for v in c)
-    b.inputs["Base Color"].default_value = (*lin, 1); b.inputs["Roughness"].default_value = rough; b.inputs["Metallic"].default_value = metal
-    if emit: b.inputs["Emission Color"].default_value = (*lin, 1); b.inputs["Emission Strength"].default_value = emit
-    MATS[name] = m; return m
+    MATS[name] = m = material(name, lin, rough, emit, metal); return m
 M = dict(
     grass=mat("grass", "#4f7a42", 1), grass2=mat("grass2", "#5a8748", 1), stone=mat("stone", "#cdbb9c"), stone2=mat("stone2", "#a8977c"),
     sand=mat("sand", "#b9a27c", 1), water=mat("water", "#4a86ad", .12, .25), soil=mat("soil", "#6b4a35", 1), hedge=mat("hedge", "#3f6e3c"),
@@ -34,8 +32,8 @@ M = dict(
 TM = dict(body=mat("t_body", "#2c3f86", .5), body2=mat("t_red", "#b8452f", .5), trim=mat("t_trim", "#e8c46a", .4, 0, .3), dark=mat("t_dark", "#2a2430", .6),
           win=mat("t_win", "#ffcf86", .5, 2.2), wheel=mat("t_wheel", "#3a3640", .5, 0, .4), lamp=mat("t_lamp", "#fff4c8", .3, 4.0))
 PARTS = {}  # material name -> list of objects to join
-def put(o, m):
-    o.data.materials.clear(); o.data.materials.append(m); PARTS.setdefault(m.name, []).append(o); return o
+def put(o, m):   # finished pieces wait outside the scene until they are joined: every bpy.ops call gets slower with each object in it
+    o.data.materials.clear(); o.data.materials.append(m); PARTS.setdefault(m.name, []).append(o); bpy.context.collection.objects.unlink(o); return o
 def bev(o, w, seg=2):
     if w <= 0: return o
     md = o.modifiers.new("b", "BEVEL"); md.width = w; md.segments = seg; md.limit_method = "NONE"
@@ -230,6 +228,7 @@ for k in range(14):
 
 # ---------------- join the scenery into one mesh per material ----------------
 def join(name, objs):
+    for o in objs: bpy.context.collection.objects.link(o)
     bpy.ops.object.select_all(action="DESELECT")
     for o in objs: o.select_set(True)
     bpy.context.view_layer.objects.active = objs[0]; bpy.ops.object.join(); o = bpy.context.object; o.name = name; o.data.name = name; return o
@@ -282,7 +281,4 @@ if PNG:
     cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam")); bpy.context.collection.objects.link(cam)
     cam.location = (0, -95, 85); cam.rotation_euler = (math.radians(48), 0, 0); cam.data.lens = 30; bpy.context.scene.camera = cam
     sun = bpy.data.objects.new("sun", bpy.data.lights.new("sun", "SUN")); sun.data.energy = 3.5; sun.rotation_euler = (math.radians(40), 0, math.radians(30)); bpy.context.collection.objects.link(sun)
-    w = bpy.data.worlds.new("w"); w.use_nodes = True; w.node_tree.nodes["Background"].inputs[0].default_value = (.6, .7, .85, 1); w.node_tree.nodes["Background"].inputs[1].default_value = .8
-    bpy.context.scene.world = w
-    sc = bpy.context.scene; sc.render.engine = "BLENDER_EEVEE_NEXT" if "BLENDER_EEVEE_NEXT" in [e.identifier for e in bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items] else "BLENDER_EEVEE"
-    sc.render.resolution_x, sc.render.resolution_y = 1200, 900; sc.render.filepath = PNG; bpy.ops.render.render(write_still=True)
+    picture(PNG, 1200, 900, sky=(.6, .7, .85), strength=.8)

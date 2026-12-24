@@ -32,9 +32,11 @@ const MEASURE=touch=>{const lum=c=>{const v=c.map(x=>{x/=255;return x<=.03928?x/
     for(const el of document.querySelectorAll('button,a[href],input,p,b,span,h2,h3,canvas.mini')){if(!vis(el)||el.closest('.tag,.tagtip,dialog,.toast')||getComputedStyle(el.closest('[style*=visibility]')||el).visibility==='hidden')continue;const u=unitOf(el);if(!u||u.classList.contains('tag')||getComputedStyle(u).visibility==='hidden')continue;const r=u.getBoundingClientRect();if(r.width<4||r.height<4||(r.width>=innerWidth*.9&&r.height>=innerHeight*.9))continue;units.add(u)}
     /* the part you can actually see: clipped by scrolling or hidden-overflow ancestors */
     const seen2=u=>{let r=u.getBoundingClientRect(),l=r.left,t=r.top,rt=r.right,b=r.bottom;for(let e=u.parentElement;e&&e!==document.body;e=e.parentElement){const o=getComputedStyle(e).overflow;if(o!=='visible'){const q=e.getBoundingClientRect();l=Math.max(l,q.left);t=Math.max(t,q.top);rt=Math.min(rt,q.right);b=Math.min(b,q.bottom)}}return{left:l,top:t,right:rt,bottom:b}};
+    /* a box that paints nothing itself (a row of buttons) is only as large as the things in it */
+    const bare=u=>{const c=getComputedStyle(u);return u.children.length&&c.backgroundColor==='rgba(0, 0, 0, 0)'&&c.backgroundImage==='none'&&c.borderTopWidth==='0px'},boxes=u=>bare(u)?[...u.children].filter(e=>vis(e)&&!units.has(e)).map(seen2):[seen2(u)];
     const L=[...units],nm2=u=>u.id||(u.className&&String(u.className).split(' ')[0])||u.tagName;
-    for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],c=L[j];if(a.contains(c)||c.contains(a))continue;const A=seen2(a),B=seen2(c),ox=Math.min(A.right,B.right)-Math.max(A.left,B.left),oy=Math.min(A.bottom,B.bottom)-Math.max(A.top,B.top);
-      if(ox>4&&oy>4)out.overlap.push(`${nm2(a)} × ${nm2(c)} (${Math.round(ox)}×${Math.round(oy)})`)}}
+    for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],c=L[j];if(a.contains(c)||c.contains(a))continue;for(const A of boxes(a))for(const B of boxes(c)){const ox=Math.min(A.right,B.right)-Math.max(A.left,B.left),oy=Math.min(A.bottom,B.bottom)-Math.max(A.top,B.top);
+      if(ox>4&&oy>4)out.overlap.push(`${nm2(a)} × ${nm2(c)} (${Math.round(ox)}×${Math.round(oy)})`)}}}
   for(const k of['contrast','targets','unnamed','unlabeled','offscreen','covered','overlap'])out[k]=[...new Set(out[k])];return out};
 const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{channel:'chrome'});const W=ms=>new Promise(r=>setTimeout(r,ms));const report=[];
 for(const w of WIDTHS){const touch=w<=768;const ctx=await b.newContext({viewport:{width:w,height:H[w]||900},hasTouch:touch,isMobile:w<=390,locale:'ja-JP'});

@@ -19,7 +19,7 @@ description: Audit Focusfamily's UI for quality problems and score each screen �
    - **P2** visual quality and consistency
    - **P3** polish
 6. Score each screen out of 100: visual 20, usability 20, information architecture 15, consistency 15, accessibility 15, responsive 10, originality 5.
-7. Save as `docs/design/ui-audit-YYYY-MM-DD.md`.
+7. Save as `docs/archive/ui-audit-YYYY-MM-DD.md`.
 
 ## References
 docs/design/ui-audit-checklist.md · accessibility.md · responsive-design.md · anti-ai-patterns.md

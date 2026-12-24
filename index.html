@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-1R3Hu3sborr2xfssmXlhaQjVDCC+5hkyqxoi8b3K7Ps=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-jW5ruK0b8p9FNQh3VsxQaYGeI3PFDvaDVWH5qt1F2HU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-1R3Hu3sborr2xfssmXlhaQjVDCC+5hkyqxoi8b3K7Ps=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-CJ+2IMNs0kyPC/RTFf0U1PfN3gBSxlhN8cmhmHvNsd4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -235,6 +235,7 @@ addEventListener("unhandledrejection", e => Oops.note(e.reason));
 	--edge:#8a6040;
 	--ledge:#c9a87e;
 	--sky:#1d1530;
+	--dusk:#2c2350;
 	--lamp-ledge:#b85d18;
 	--stitch:rgba(138,96,64,.35);
 	--deco:#f4a6b8;
@@ -4552,7 +4553,7 @@ dialog.cc .acts{
 /* a phone on its side: wide and flat, everything under the text in one row */
 @media (max-height:500px){
 	.stage .reward{
-		width:min(560px,88%);
+		width:min(640px,88%);
 		padding-block:var(--space-3)
 	}
 	.reward .rfoot{
@@ -7090,7 +7091,7 @@ body:has(#startD[open]) :is(.over,.stage .hud,.stage .sessbar){
 	aspect-ratio:2/1;
 	overflow:hidden;
 	border-radius:var(--r-m);
-	background:#2c2350
+	background:var(--dusk)
 }
 .ch1art>svg{
 	display:block;
@@ -7464,7 +7465,7 @@ body:has(#startD[open]) :is(.over,.stage .hud,.stage .sessbar){
 	height:var(--space-8);
 	overflow:hidden;
 	border-radius:50%;
-	background:#2c2350
+	background:var(--dusk)
 }
 .spirit svg{
 	display:block;
@@ -7524,6 +7525,75 @@ body:has(#startD[open]) :is(.over,.stage .hud,.stage .sessbar){
 .reward .rwhy+.rtasks{
 	margin-top:var(--space-3)
 }
+/* something opened: it must be seen without scrolling, so on a phone the rest gets shorter */
+.reward .rsum+.ru,.reward .rsum+.rwhy+.ru{
+	margin:0 0 var(--space-3);
+	font-size:var(--fs-4)
+}
+@media (max-height:860px){
+	.reward .ru~.rtasks:has(li:nth-child(3)) li:not(.sum){
+		display:none
+	}
+	.reward .ru~.rtasks:has(li:nth-child(3)) .sum{
+		display:flex
+	}
+	.reward .rsum:has(~:is(.ru,.rcare)) :is(.rm,.rs){
+		display:inline-block;
+		margin:0 var(--space-1);
+		vertical-align:middle
+	}
+	.reward .rsum:has(~:is(.ru,.rcare)) .rg{
+		margin:var(--space-1) 0
+	}
+	.reward .ru~.rtasks{
+		margin-bottom:var(--space-1)
+	}
+}
+@media (max-height:700px){
+	.reward .rsum:has(~.ru){
+		display:flex;
+		align-items:baseline;
+		justify-content:center;
+		flex-wrap:wrap;
+		gap:0 var(--space-3)
+	}
+	.reward .rsum:has(~.ru) .rs{
+		display:none
+	}
+	.reward .rsum:has(~.ru) :is(.rm,.rg){
+		margin:0 0 var(--space-1);
+		font-size:var(--fs-2);
+		white-space:nowrap
+	}
+	.reward .rsum:has(~.ru) .rm b{
+		font-size:var(--fs-6)
+	}
+	.reward .rsum:has(~.ru) .rg{
+		font-size:var(--fs-5)
+	}
+	.reward .ru~.rn,.reward .rglow.st:has(+.rbody .ru){
+		display:none
+	}
+	.reward:has(.ru) .rday.got .stamp{
+		display:block
+	}
+}
+@media (max-height:600px){
+	.reward:has(.ru) :is(.rt,.rlink:not(#rwRead)){
+		display:none
+	}
+}
+/* narrow and low: the sum stands beside the cross; the spark says that these are あかり */
+@media (max-height:600px) and (max-width:500px){
+	.reward .rsum:has(~.ru){
+		justify-content:flex-start;
+		padding-inline-end:var(--hit)
+	}
+	.reward .rsum:has(~.ru) .rg span{
+		position:absolute;
+		clip-path:inset(50%)
+	}
+}
 /* the title: a line of its own, in front of the falling paper */
 .reward .rbody{
 	position:relative
@@ -7570,9 +7640,6 @@ body:has(#startD[open]) :is(.over,.stage .hud,.stage .sessbar){
 	.reward .rname,.reward .rwhy+.rtasks{
 		margin-top:var(--space-1)
 	}
-	.stage .bcard.hello{
-		gap:var(--space-2)
-	}
 	.hello .spirit{
 		width:var(--space-7);
 		height:var(--space-7)
@@ -7584,6 +7651,7 @@ body:has(#startD[open]) :is(.over,.stage .hud,.stage .sessbar){
 /* the welcome card */
 .stage .bcard.hello{
 	display:grid;
+	grid-template-columns:minmax(0,1fr);
 	gap:var(--space-3)
 }
 .stage .bcard.hello[hidden]{
@@ -7618,7 +7686,20 @@ body:has(#startD[open]) :is(.over,.stage .hud,.stage .sessbar){
 	font-size:var(--fs-4)
 }
 .hello .btn span{
-	display:inline-block
+	display:inline-block;
+	max-width:100%;
+	overflow-wrap:anywhere
+}
+.stage .bcard.hello .hetodo{
+	min-height:1.6em;
+	overflow:hidden;
+	white-space:nowrap;
+	text-overflow:ellipsis
+}
+.hello .hefoot{
+	display:grid;
+	grid-template-columns:minmax(0,1fr);
+	gap:inherit
 }
 @media (max-width:359.98px){
 	.hello .btn.main{
@@ -7626,8 +7707,35 @@ body:has(#startD[open]) :is(.over,.stage .hud,.stage .sessbar){
 		padding-inline:var(--space-2)
 	}
 }
+@media (min-width:900px){
+	.stage .reward{
+		width:min(360px,88%)
+	}
+}
+/* a low screen: everything a little closer together (after the rules above, which it changes) */
+@media (max-height:600px){
+	.stage .bcard.hello{
+		gap:var(--space-2);
+		padding-block:var(--space-3)
+	}
+	.hello .heweek{
+		gap:var(--space-1)
+	}
+	.hello .btn.main{
+		line-height:1.3
+	}
+	.reward .rsum~.ru{
+		margin-bottom:var(--space-1)
+	}
+}
 /* a phone on its side: the week as a number, two things in a row */
 @media (max-height:500px){
+	/* today, the words to it and what was paid in one row */
+	.reward .ru~:is(.rday,.rwhy,.rtasks){
+		display:inline-flex;
+		margin:0 var(--space-2);
+		vertical-align:middle
+	}
 	.reward:not(.next) .rt{
 		font-size:var(--fs-3)
 	}
@@ -7641,11 +7749,14 @@ body:has(#startD[open]) :is(.over,.stage .hud,.stage .sessbar){
 	}
 	.stage .bcard.hello{
 		width:min(480px,calc(100% - 24px));
-		grid-template-columns:1fr 1fr;
+		grid-template-columns:repeat(2,minmax(0,1fr));
 		align-items:center
 	}
-	.hello .hetop,.hello .hesay,.hello .btn.main:last-child{
+	.hello .hetop,.hello .hesay,.hello .hefoot{
 		grid-column:1/-1
+	}
+	.hello .hefoot:has(.btn+.btn){
+		grid-template-columns:repeat(2,minmax(0,1fr))
 	}
 	.hello .hesay:has(+.heweek){
 		grid-column:1
@@ -8161,7 +8272,7 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 	inset:7%;
 	overflow:hidden;
 	border-radius:50%;
-	background:#2c2350
+	background:var(--dusk)
 }
 .sphero .sky svg{
 	display:block;
@@ -8317,7 +8428,7 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 	object-fit:cover
 }
 .way .stn.sky{
-	background:#2c2350
+	background:var(--dusk)
 }
 .way .stn .ic{
 	width:36px;
@@ -8509,7 +8620,7 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 	max-height:56dvh;
 	width:100%;
 	overflow:hidden;
-	background:#2c2350
+	background:var(--dusk)
 }
 #bookArt>svg{
 	display:block;
@@ -8537,6 +8648,9 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 	line-height:1.9;
 	word-break:auto-phrase;
 	text-wrap:pretty
+}
+#bookTxt .nb{
+	white-space:nowrap
 }
 .spcard .sn span{
 	display:inline-block
@@ -8582,6 +8696,14 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 .bkdots .on{
 	background:var(--ink);
 	border-color:var(--ink)
+}
+@media (max-width:359.98px){
+	.bkfoot{
+		gap:var(--space-2)
+	}
+	.bkdots{
+		gap:var(--space-1)
+	}
 }
 @media (min-width:720px) and (min-height:600px){
 	.bkin{
@@ -8873,7 +8995,7 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
     <section class="chatp spkp" id="spkP" hidden aria-labelledby="spkH"></section>
     <div class="fview" id="fview" hidden><p class="fv-ph" id="fvPh"></p><b class="fv-clock" id="fvClock"></b><p class="fv-sub" id="fvSub"></p><div class="fv-bar" id="fvBar" aria-hidden="true"><i></i></div><p class="fv-who" id="fvWho" hidden></p><p class="fv-tip" id="fvTip" aria-hidden="true" hidden></p></div>
     <div class="hudL" id="hudL" hidden></div>
-    <div class="bcard" id="bcard" hidden></div>
+    <div class="bcard" id="bcard" role="region" aria-labelledby="bcT" hidden></div>
     <div class="places" id="places" hidden>
      <div id="plHere"><h3 id="occTitle"></h3><p class="occ" id="occsub"></p><button type="button" class="dayrow" data-day hidden></button><div id="cdcard" hidden></div>
       <div class="acts" id="plActs"><button type="button" class="btn" id="b-town" data-i="nvOut">町へ出る</button></div>
@@ -11112,6 +11234,17 @@ const store = {
 store.open();
 /* ---------- data version: P.v counts the steps that already ran on this device ----------
    A change of what a saved field means is a new step at the END of this list; steps are never changed or taken out. Each gets {prefs, sessions, mycity, timer} as saved and changes them in place; it must also work on an empty profile. Tested with tools/fixtures/ by tools/savetest.mjs. */
+/* the things that stand in a new home: [thing, x, z] */
+const STARTER = [
+	["flower", 5, 2],
+	["flower", 5, 4],
+	["tree", 7, 0],
+	["lamp", 5, 6],
+	["path", 2, 6],
+	["path", 2, 7],
+	["path", 2, 8],
+	["bush", 0, 7]
+];
 const MIGRATIONS = [
 	/* 1: the first things for My Home, each given once */
 	({sessions, mycity: M}) => {
@@ -11135,18 +11268,7 @@ const MIGRATIONS = [
 			M.kkGift = true;
 		}
 		if (!M.starter) {
-			if (!M.items.length)
-				for (const [t2, x, z] of [
-					["flower", 5, 2],
-					["flower", 5, 4],
-					["tree", 7, 0],
-					["lamp", 5, 6],
-					["path", 2, 6],
-					["path", 2, 7],
-					["path", 2, 8],
-					["bush", 0, 7]
-				])
-					M.items.push({k: M.nk++, t: t2, x, z, r: 0});
+			if (!M.items.length) for (const [t2, x, z] of STARTER) M.items.push({k: M.nk++, t: t2, x, z, r: 0});
 			M.starter = true;
 		}
 	},
@@ -12457,6 +12579,7 @@ function start(mk, mv, sh) {
 		phase: "focus",
 		mode: S.mode,
 		custom: S.custom,
+		...(S.own ? {own: S.own} : {}),
 		subj: sj.id,
 		subjName: sj.name,
 		cat: sj.cat,
@@ -12474,6 +12597,16 @@ function start(mk, mv, sh) {
 	changed();
 	Map3D.glowUp?.(P.seat);
 	track("start", {mode: sh ? "shared" : String(S.mode), min: timed() ? target() : 0, cat: S.cat});
+}
+/* a session of another length than the usual one: len = {mode, custom} for this one only */
+function startOnce(len, mk, mv) {
+	if (S.phase !== "idle") return;
+	S.own = {mode: S.mode, custom: S.custom};
+	Object.assign(S, len);
+	start(mk, mv);
+	if (S.phase !== "idle") return;
+	Object.assign(S, S.own);
+	delete S.own;
 }
 function pause() {
 	if (S.phase !== "focus" || pausesLeft() < 1 || askHold || !Tabs.mine()) return;
@@ -12550,6 +12683,8 @@ Object.assign(I18N.ja, {
 });
 /* from 23:00 to 04:00 nothing asks for one more session; whoever wants to go on can */
 const late = () => DAY.nightAt(new Date(now()).getHours());
+/* at night, and once today's goal is reached, nothing asks for one more session: it stays possible as the second answer */
+const calm = () => late() || Day.now().done;
 const Ntf = {
 	ok: () => "Notification" in window && Notification.permission === "granted",
 	/* from 22:00 to 07:00 there is none, unless the student wants it otherwise */
@@ -12649,7 +12784,7 @@ function endSignal(kind, m, body) {
 		navigator.vibrate?.(kind === "break" ? [120] : [160, 90, 160]);
 	} catch (e) {}
 	if (document.hidden)
-		Ntf.send(body || (kind === "break" ? t(late() ? "m_breakLate" : "ntfBreak") : t("ntfFocus", {m})));
+		Ntf.send(body || (kind === "break" ? t(calm() ? "m_breakLate" : "ntfBreak") : t("ntfFocus", {m})));
 }
 /* o.sig: the session ended by itself (not by the student's own press), so it rings. o.at: the moment the studying really stopped (only the time up to it is recorded). o.say: m => [key, values] for the one message shown instead of the usual one (null: the caller says it). o.note: one line on the reward card that says why it ended */
 function finish(complete, o = {}) {
@@ -12706,14 +12841,15 @@ function finish(complete, o = {}) {
 		care = day.care;
 		setTimeout(() => showReward(m, gain, sn, o.note || sh?.note, {...day, at: rec.start}), 300);
 	}
+	/* after a length for one session only: the usual one is back, and もう1回 still knows the short one */
+	const usual = S.own ? {...S.own, was: {mode: S.mode, custom: S.custom}} : {mode: S.mode, custom: S.custom};
 	if (complete) {
 		const b = DAY.breakOf(target(), care),
 			/* after a shared session the break lasts until the next shared start, unless a longer one is due */
 			ms = sh && !care && sh.rest ? sh.rest : b * 60e3;
 		S = {
 			phase: "break",
-			mode: S.mode,
-			custom: S.custom,
+			...usual,
 			subj: S.subj,
 			memo: S.memo,
 			breakEnd: at + ms,
@@ -12721,7 +12857,7 @@ function finish(complete, o = {}) {
 		};
 		msg("m_break", {m, n: Math.max(1, Math.round(ms / 60e3))});
 	} else {
-		S = {phase: "idle", mode: S.mode, custom: S.custom, subj: S.subj, memo: S.memo};
+		S = {phase: "idle", ...usual, subj: S.subj, memo: S.memo};
 		const say = o.say ? o.say(m) : [m >= 1 ? "m_done" : "m_short", {m}];
 		if (say) msg(...say);
 	}
@@ -12756,9 +12892,9 @@ function strictEnd() {
 	track("strict_end", {sec});
 }
 function skipBreak() {
-	S = {phase: "idle", mode: S.mode, custom: S.custom, subj: S.subj, memo: S.memo};
+	S = {phase: "idle", mode: S.mode, custom: S.custom, was: S.was, subj: S.subj, memo: S.memo};
 	saveS();
-	msg(late() ? "m_breakLate" : "m_breakEnd");
+	msg(calm() ? "m_breakLate" : "m_breakEnd");
 	changed();
 	showNext();
 }
@@ -12779,13 +12915,16 @@ function startAgain() {
 		return false;
 	}
 	if (P.mine && !P.homeSit) homeSit(true);
+	const was = S.was;
 	if (S.phase === "break") {
 		S = {phase: "idle", mode: S.mode, custom: S.custom, subj: S.subj, memo: S.memo};
 		saveS();
 	}
 	const sj = $("subj");
 	if (S.subj && [...sj.options].some(o => o.value === S.subj)) sj.value = S.subj;
-	start("m_again", {n: sessions.filter(s => dayKey(s.start) === dayKey(now())).length + 1});
+	const n = sessions.filter(s => dayKey(s.start) === dayKey(now())).length + 1;
+	if (was) startOnce(was, "m_again", {n});
+	else start("m_again", {n});
 	if (S.phase !== "focus") return false;
 	loop();
 	window.setFold?.(true);
@@ -12797,10 +12936,10 @@ function showNext() {
 	const el = $("reward"),
 		seated = (P.seat >= 0 && !P.city && !P.mine) || (!!P.mine && !!P.homeSit);
 	if (!el.hidden || !seated || S.phase !== "idle") return;
-	const same = [S.mode ? t("min", {n: target()}) : t("mWatch"), subjOf(S.subj)?.name]
+	const same = [S.mode ? t("min", {n: S.was?.mode || target()}) : t("mWatch"), subjOf(S.subj)?.name]
 		.filter(Boolean)
 		.join("・");
-	el.innerHTML = `<button type="button" class="x" id="rwX" aria-label="${esc(t("done"))}">✕</button><div class="rbody" tabindex="-1"><p class="rq">${esc(t("nxTitle"))}</p><p class="rt">${esc(t(late() ? "nxLate" : "nxAsk"))}</p><p class="rs">${esc(t("nxSame", {x: same}))}</p></div><div class="rfoot">${rewardActs(late(), "nxLater")}</div>`;
+	el.innerHTML = `<button type="button" class="x" id="rwX" aria-label="${esc(t("done"))}">✕</button><div class="rbody" tabindex="-1"><p class="rq">${esc(t("nxTitle"))}</p><p class="rt">${esc(t(calm() ? "nxLate" : "nxAsk"))}</p><p class="rs">${esc(t("nxSame", {x: same}))}</p></div><div class="rfoot">${rewardActs(calm(), "nxLater")}</div>`;
 	el.classList.add("next");
 	Ch1.yield();
 	el.hidden = false;
@@ -13045,9 +13184,9 @@ function check() {
 	if (S.phase === "focus" && !timed() && focusMs() >= MAX_WATCH * 60e3) finish(false, {sig: 1});
 	if (S.phase === "break" && now() >= S.breakEnd) {
 		const old = now() - S.breakEnd > 60 * 60e3;
-		S = {phase: "idle", mode: S.mode, custom: S.custom, subj: S.subj, memo: S.memo};
+		S = {phase: "idle", mode: S.mode, custom: S.custom, was: S.was, subj: S.subj, memo: S.memo};
 		saveS();
-		msg(late() ? "m_breakLate" : "m_breakEnd");
+		msg(calm() ? "m_breakLate" : "m_breakEnd");
 		changed();
 		if (!old) {
 			showNext();
@@ -13698,8 +13837,10 @@ $("subj").onchange = e => {
 	memoHint();
 };
 setTimeout(memoHint, 0);
-async function begin(plain) {
-	if (S.phase === "idle" && testOn() && plain !== true) await startOwn("teiki");
+/* once: a length for this session only, the usual one comes back afterwards */
+async function begin(plain, once) {
+	if (once) startOnce({mode: once, custom: once});
+	else if (S.phase === "idle" && testOn() && plain !== true) await startOwn("teiki");
 	else start();
 	loop();
 	if (S.phase !== "idle") window.setFold?.(true);
@@ -15616,7 +15757,10 @@ const isOpen = id =>
 	doneMin() >= UNLOCK[id] ||
 	invitedN() >= INVITE_OPEN ||
 	(id === P.map && !P.city && !P.mine);
-const hmFmt = m => (m >= 60 ? t("hmH", {h: Math.floor(m / 60), m: m % 60}) : t("hmM", {m}));
+const hmFmt = m =>
+	m < 60
+		? t("hmM", {m})
+		: t(m % 60 ? "hmH" : "wyHour", {h: Math.floor(m / 60), m: m % 60}); /* 1時間, not 1時間0分 */
 const leftFor = id => hmFmt(Math.max(1, UNLOCK[id] - doneMin()));
 /* the next building to open, with progress from the previous threshold: {id,left,pct} or null when all are open */
 function nextUnlock(tot = doneMin()) {
@@ -19348,6 +19492,9 @@ $("tabOther").addEventListener("click", e => {
 	if (!it || itemState(it, Day.looks()).own) msg("clChanged");
 });
 /* ---------- Tomoru's quest book: chapters of 4 quests, each with a reward, and a chapter bonus ---------- */
+/* what the student has placed: the things that stood there from the start do not count */
+const placedN = () =>
+	MC.items.filter(i => !STARTER.some(([k, x, z]) => i.t === k && i.x === x && i.z === z)).length;
 const Quests = {
 	CH: [
 		{
@@ -19357,7 +19504,7 @@ const Quests = {
 			qs: [
 				{id: "first", text: "q1_first", goal: 1, get: () => Day.looks().sess, akari: 20},
 				{id: "home", text: "q1_home", goal: 1, get: () => (P.qHomeSat ? 1 : 0), akari: 15},
-				{id: "decor", text: "q1_decor", goal: 1, get: () => MC.items.length, akari: 20},
+				{id: "decor", text: "q1_decor", goal: 1, get: placedN, akari: 20},
 				{id: "exam", text: "q1_exam", goal: 1, get: () => (P.exams.length || P.goal ? 1 : 0), akari: 20}
 			]
 		},
@@ -19667,7 +19814,7 @@ function renderDay() {
 		: t(r.need < DAY.DAYS ? "dyRestShort" : "dyRest", {n: r.need});
 	$("dayBest").textContent = [
 		r.run > 1 ? t("dyRun", {n: r.run}) : r.weeks ? t("dyWeeks", {n: r.weeks}) : "",
-		bestText(r)
+		r.run > 1 && r.run === r.best ? "" : bestText(r)
 	]
 		.filter(Boolean)
 		.join(" ");
@@ -19927,8 +20074,18 @@ function careLine(day) {
 			? t("rwLongDay", {n: hmFmt(day.v.min)})
 			: "";
 }
+/* the quiet answer is the main one: when it is time to rest, and from the session that reaches today's goal on (enough is enough) */
+const restFirst = day => !!(day?.care || day?.v?.done);
 const restLabel = day =>
-	day?.care === "night" ? "rwEnd" : S.phase === "break" ? "rwRest" : day?.care ? "rwPause" : "done";
+	day?.care === "night"
+		? "rwEnd"
+		: S.phase === "break"
+			? "rwRest"
+			: day?.care
+				? "rwPause"
+				: day?.v?.done
+					? "rwEnd"
+					: "done";
 function showReward(m, gain, sn, note, day) {
 	const el = $("reward"),
 		tot = doneMin(),
@@ -19964,19 +20121,21 @@ function showReward(m, gain, sn, note, day) {
 				: first || day.care
 					? ""
 					: `<p class="rday">${dayRing(v)}<span>${esc(t("dyT"))} <b>${esc(v.done ? t("dyRowDone", {m: v.min}) : t("dyRow", {m: v.min, g: v.goal}))}</b></span></p>`,
-		tm = !first && Tomorrow.due(day) ? Tomorrow.say(day) : "";
+		/* what opened is the best news of a card: it stands right under the sum, and the line about tomorrow makes room for it */
+		opened = Road.told(news, first),
+		tm = !first && !opened && Tomorrow.due(day) ? Tomorrow.say(day) : "";
 	el.classList.remove("next");
 	const glow = `<div class="rglow sp${day?.closed ? " st" : ""}" aria-hidden="true"><img class="rfx-rays" src="${asset("assets/ui/fx/rays.webp")}" alt="">${spirit(day?.closed || v?.done ? "bright" : "awake")}<img class="rfx-conf" src="${asset("assets/ui/fx/confetti.webp")}" alt="">${day?.closed ? dayStamp(true) : ""}</div>`,
-		body = `<p class="rt">${esc(t("rwTitle"))}</p><p class="rm"><b>${m}</b> ${esc(t("rwMin"))}</p>${sn ? `<p class="rs">${esc(sn)}</p>` : ""}${note ? `<p class="rwhy">${esc(note)}</p>` : ""}<p class="rg">${ic("spark", "sp-c cur")} +${gain} <span>${esc(t("akari"))}</span></p>${rest ? `<p class="rcare">${esc(rest)}</p>` : ""}${why}${today}${tm ? `<p class="rtm">${esc(tm)}</p>` : ""}${paid}${lastBoost ? `<p class="ru">👥 ${esc(t("frBoost", {n: lastBoost}))}</p>` : ""}${Road.told(news, first)}`,
+		body = `<p class="rt">${esc(t("rwTitle"))}</p><div class="rsum"><p class="rm"><b>${m}</b> ${esc(t("rwMin"))}</p>${sn ? `<p class="rs">${esc(sn)}</p>` : ""}<p class="rg">${ic("spark", "sp-c cur")} +${gain} <span>${esc(t("akari"))}</span></p></div>${note ? `<p class="rwhy">${esc(note)}</p>` : ""}${opened}${rest ? `<p class="rcare">${esc(rest)}</p>` : ""}${why}${today}${tm ? `<p class="rtm">${esc(tm)}</p>` : ""}${paid}${lastBoost ? `<p class="ru">👥 ${esc(t("frBoost", {n: lastBoost}))}</p>` : ""}`,
 		o = {m, sn, at: day?.at, day, read: first ? 0 : news.find(x => x.k === "chap" || x.k === "ep")?.id};
 	$("places").hidden = true;
 	Ch1.yield();
 	if (first) return First.open(el, glow, body, o);
 	rewardCard(
 		el,
-		/* when it is time to rest, nothing points to the next goal */
-		glow + rewardBody(body + (day?.care ? "" : goal)),
-		rewardActs(!!day?.care, restLabel(day))
+		/* when it is time to rest, or the day has just been completed, nothing points to the next goal */
+		glow + rewardBody(body + (day?.care || day?.closed ? "" : goal)),
+		rewardActs(restFirst(day), restLabel(day))
 	);
 	offerOne(el, o);
 	rewardWire(el, {end: day?.care === "night"});
@@ -20038,7 +20197,7 @@ const First = {
 					`<p class="rq">${esc(t("rwOpenT"))}</p>${care ? `<p class="rcare">${esc(care)}</p>` : ""}${say ? `<p class="rtm">${esc(say)}</p>` : ""}<p class="rwhy">${esc(t("rwOpen"))}</p>`
 				),
 			`<p class="rsteps"><span class="vh">${esc(t("rwStep", {a: 3, n: 3}))}</span><i></i><i></i><i class="on"></i></p>` +
-				rewardActs(!!o.day?.care, restLabel(o.day))
+				rewardActs(restFirst(o.day), restLabel(o.day))
 		);
 		offerOne(el, {...o, first: true});
 		rewardWire(el, {quiet: true, end: o.day?.care === "night"});
@@ -33457,18 +33616,18 @@ const Story = {
 	/* the first picture of a chapter, for its stone */
 	art: id => Story.mod.draw(Story.mod.BOOK[id][0][0], storyMe)
 };
-/* whole hours without 「0分」 */
-const hourly = m => (m >= 60 && m % 60 === 0 ? t("wyHour", {h: m / 60}) : hmFmt(m));
 const STEP_NAME = ["spS1", "spS2", "spS3", "spS4", "spS5", "spS6", "spS7", "spS8", "spS9"];
 const Road = {
 	way: null,
 	all(min) {
-		const h = Math.floor(min / 600);
+		/* five invited friends have opened every place: then places are no stations any more */
+		const free = invitedN() >= INVITE_OPEN,
+			h = Math.floor(min / 600) + (free ? "f" : "");
 		if (this.way?.h !== h)
 			this.way = {
 				h,
 				R: WAY.road({
-					places: UNLOCK,
+					places: free ? {} : UNLOCK,
 					looks: Object.fromEntries(
 						Object.entries(AVM.SKIN_UNLOCK)
 							.filter(([, u]) => u.min > 0)
@@ -33540,7 +33699,7 @@ const Road = {
 	/* on the reward card: the next station, with a bar */
 	line(tot) {
 		const n = this.next(tot);
-		return `<div class="rn"><p>${esc(t("rwNextSt"))}：${esc(this.name(n.items[0], false))}<span>${esc(t("wyLeft", {x: hourly(n.left)}))}</span></p><div class="ubar"><i style="width:${n.pct.toFixed(0)}%"></i></div></div>`;
+		return `<div class="rn"><p>${esc(t("rwNextSt"))}：${esc(this.name(n.items[0], false))}<span>${esc(t("wyLeft", {x: hmFmt(n.left)}))}</span></p><div class="ubar"><i style="width:${n.pct.toFixed(0)}%"></i></div></div>`;
 	},
 	/* a dot: a chapter or an episode opened that was neither read nor seen on this page yet */
 	fresh() {
@@ -33584,17 +33743,17 @@ const Road = {
 							})
 						)}</small>`
 					: ""
-			}${m > 0 ? `<span class="left">${esc(t("wyLeft", {x: hourly(n.left)}))}</span><span class="ubar"><i style="width:${n.pct.toFixed(0)}%"></i></span>` : `<span class="left">${esc(t("wyFirst"))}</span>`}</span></div>`
+			}${m > 0 ? `<span class="left">${esc(t("wyLeft", {x: hmFmt(n.left)}))}</span><span class="ubar"><i style="width:${n.pct.toFixed(0)}%"></i></span>` : `<span class="left">${esc(t("wyFirst"))}</span>`}</span></div>`
 		});
 		rows.push({
 			cls: "here",
-			html: `<div class="row"><span class="stn">${esc(t("wyHere")).replace("\n", "<br>")}</span><span class="tx"><b>${esc(t("wyTotal", {x: hourly(m)}))}</b></span></div>${this.side()}`
+			html: `<div class="row"><span class="stn">${esc(t("wyHere")).replace("\n", "<br>")}</span><span class="tx"><b>${esc(t("wyTotal", {x: hmFmt(m)}))}</b></span></div>${this.side()}`
 		});
 		for (const s of shown) {
 			const read = s.items.find(x => x.k === "chap" || x.k === "ep"),
 				x = read || s.items[0],
 				rest = s.items.filter(y => y !== x),
-				text = `<span class="tx"><b>${esc(this.name(x))}${read && !P.read?.[read.id] ? `<span class="newtag">${esc(t("wyNew"))}</span>` : ""}</b><small>${esc([rest.map(y => this.name(y)).join("、"), s.at > 1 && x.k !== "stone" ? hourly(s.at) : ""].filter(Boolean).join("　"))}</small></span>`;
+				text = `<span class="tx"><b>${esc(this.name(x))}${read && !P.read?.[read.id] ? `<span class="newtag">${esc(t("wyNew"))}</span>` : ""}</b><small>${esc([rest.map(y => this.name(y)).join("、"), s.at > 1 && x.k !== "stone" ? hmFmt(s.at) : ""].filter(Boolean).join("　"))}</small></span>`;
 			rows.push({
 				cls: read ? "story-row" : "",
 				html: read
@@ -33725,7 +33884,8 @@ function drawBook() {
 		[art, txt] = pages[bookPg],
 		last = bookPg === pages.length - 1;
 	$("bookArt").innerHTML = Story.mod.draw(art, storyMe);
-	$("bookTxt").textContent = txt;
+	/* one word that the browser would break in two on a narrow phone */
+	$("bookTxt").innerHTML = esc(txt).replace(/いつのまにか/g, '<span class="nb">$&</span>');
 	$("bookTxt").scrollTop = 0;
 	$("bookNo").textContent = Road.name({k: +bookCh ? "chap" : "ep", id: bookCh});
 	$("bookDots").innerHTML =
@@ -33776,7 +33936,7 @@ function renderStory() {
 			: !g.left
 				? t("spMax")
 				: g.left <= 600
-					? t("spNext", {x: hourly(g.left)})
+					? t("spNext", {x: hmFmt(g.left)})
 					: t("spSlow");
 	$("spriteDay").hidden = m === 0;
 	$("spriteDay").textContent = t(
@@ -33789,7 +33949,7 @@ function renderStory() {
 					: Day.week().met
 						? "spFree"
 						: "spNight",
-		{x: hourly(v.min)}
+		{x: hmFmt(v.min)}
 	);
 	$("spriteCat").textContent =
 		g.n >= WAY.COLOUR_FROM ? t("spCol", {c: t(CATS[domCat()]?.[0] || CATS.other[0])}) : t("spColLater");
@@ -34730,6 +34890,7 @@ const Hello = {
 			!switching &&
 			!setupOpen &&
 			!document.hidden &&
+			!late() /* at night nobody is asked to study: the card waits for the morning */ &&
 			!Day.now().n &&
 			!Friends.offerH &&
 			!store.get("inviter", null) &&
@@ -34748,7 +34909,8 @@ const Hello = {
 		const s = sessions.at(-1),
 			same = !testOn() && s && !s.exam && s.mode === S.mode && s.subj === ($("subj").value || "");
 		return {
-			x: Bar.plan(),
+			/* a long name of a subject is shortened: the button keeps to two lines */
+			x: Bar.plan().replace(/^([^・]{7})[^・]{2,}・/, "$1…・"),
 			as: same ? t(Day.week().yesterday ? "heYSame" : "heSame") : ""
 		};
 	},
@@ -34765,12 +34927,16 @@ const Hello = {
 		saveP();
 		c.className = "bcard mid hello";
 		c.dataset.k = "";
-		c.innerHTML = `<button type="button" class="x" aria-label="閉じる">✕</button><div class="hetop">${sessions.length ? spirit("awake") : ""}<h3>${phrases(t("heT", {n: P.nick}))}</h3></div>${
+		c.innerHTML = `<button type="button" class="x" aria-label="閉じる">✕</button><div class="hetop">${sessions.length ? spirit("awake") : ""}<h3 id="bcT">${phrases(t("heT", {n: P.nick}))}</h3></div>${
 			away
 				? `<p class="hesay">${esc(t(sessions.length ? "heAway" : "heNew"))}</p>`
-				: `${r.yesterday ? `<p class="hesay">${esc(t("heYest", {x: hmFmt(r.yesterday)}))}</p>` : ""}<div class="heweek"><b>${esc(r.n ? t("dyWeekN", {n: weekN(r)}) : t("dyWeek") + "：" + t("dyFresh"))}</b>${weekDots(r)}</div>${todo ? `<p class="hesay">${esc(t("heTodo", {x: todo.t}))}</p>` : ""}`
-		}<button type="button" class="btn main" data-w="go">${away ? esc(t("heShort")) : same}</button>${away && sessions.length ? `<button type="button" class="btn" data-w="same">${same}</button>` : ""}`;
+				: `${r.yesterday ? `<p class="hesay">${esc(t("heYest", {x: hmFmt(r.yesterday)}))}</p>` : ""}<div class="heweek"><b>${esc(r.n ? t("dyWeekN", {n: weekN(r)}) : t("dyWeek") + "：" + t("dyFresh"))}</b>${weekDots(r)}</div>${todo ? `<p class="hesay hetodo">${esc(t("heTodo", {x: todo.t}))}</p>` : ""}`
+		}<div class="hefoot"><button type="button" class="btn main" data-w="go">${away ? esc(t("heShort")) : same}</button>${away && sessions.length ? `<button type="button" class="btn" data-w="same">${same}</button>` : ""}</div>`;
 		c.hidden = false;
+		Toast.say(
+			c.querySelector("h3").textContent + "。" + (c.querySelector(".hesay")?.textContent || ""),
+			document.body
+		);
 		track("hello", {away: Math.min(99, r.away)});
 		c.querySelector(".x").onclick = closeCard;
 		c.querySelector("[data-w=go]").onclick = e => this.go(e.currentTarget, away);
@@ -34782,12 +34948,8 @@ const Hello = {
 		b.textContent = t("heWait");
 		track("hello_go", {short: short ? 1 : 0});
 		if (!short) return Bar.cont();
-		S.mode = "c";
-		S.custom = this.SHORT;
-		saveS();
-		changed();
 		closeCard();
-		if (await takeSeat(lastRoom())) begin(true);
+		if (await takeSeat(lastRoom())) begin(true, this.SHORT);
 	}
 };
 /* ================= routing & boot ================= */

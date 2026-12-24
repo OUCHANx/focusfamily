@@ -109,6 +109,38 @@ export function studio({three, parts, off}) {
 		bin = setTimeout(drop, 6000);
 	}
 	return {
+		/* one large picture with nothing behind it, as a canvas (js/share.js): the figure stands, happy, with a hand up. look: as for shoot */
+		async large({look}, w, h) {
+			while (busy) await new Promise(z => setTimeout(z, 60));
+			busy = true;
+			clearTimeout(bin);
+			try {
+				const {T, C, r, sc} = stage || (await open()),
+					o = look(C.CH);
+				if (C.CH.lacks(C.v2, o)) await parts(true);
+				const a = C.CH.makeAvatar(C.v2, {}, {look: o}),
+					cam = new T.PerspectiveCamera(FOV, w / h, 0.1, 20),
+					d = 0.97 / Math.tan((FOV * Math.PI) / 360),
+					out = document.createElement("canvas");
+				sc.add(a.root);
+				a.pose("waveR").mood("happy").mark(null);
+				a.root.rotation.y = 0.2;
+				cam.position.set(0, 0.95, -d);
+				cam.lookAt(new T.Vector3(0, 0.85, 0));
+				r.setSize(w, h, false);
+				r.render(sc, cam);
+				out.width = w;
+				out.height = h;
+				out.getContext("2d").drawImage(r.domElement, 0, 0);
+				r.setSize(SIZE, SIZE, false);
+				a.dispose();
+				return out;
+			} finally {
+				busy = false;
+				bin = setTimeout(drop, 6000);
+				if (jobs.size) run();
+			}
+		},
 		/* the picture as text for innerHTML. key: the same look, the same key; job: () => {look, view} for shoot; draft: what stands there until it is ready */
 		pic(key, job, draft = "") {
 			const url = done.get(key);

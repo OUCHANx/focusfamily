@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-TrD9zy1eFI+bf9OcQspnxNxRVI7FsF0xhZQPmn9S9TI=' 'sha256-rAuGP7adiY4PDDPJ4vwlKfl95hJgTFIMKDveLHLs4sI=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-6r4PFLlvpmS1ubIWDiyTzeBPiDbQ/JENXtuQb15DyEo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-TrD9zy1eFI+bf9OcQspnxNxRVI7FsF0xhZQPmn9S9TI=' 'sha256-/Uc36aV6mFzMDxlYZYoXmbdUH2ZIdXe8T08W3yW37Ek=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-rtN+Zf4CpaQBLl8ey4ho4v+z2wuGQHC4B2eCwh6CgFw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -303,12 +303,12 @@ try {
 		"./js/chibi.js": "./js/chibi.js?v=b0067c",
 		"./js/colours.js": "./js/colours.js?v=e73ad9",
 		"./js/day.js": "./js/day.js?v=e5d63f",
-		"./js/faces.js": "./js/faces.js?v=14549a",
+		"./js/faces.js": "./js/faces.js?v=264096",
 		"./js/folk.js": "./js/folk.js?v=1bd5c4",
 		"./js/friends.js": "./js/friends.js?v=3ed852",
 		"./js/fx.js": "./js/fx.js?v=416501",
 		"./js/ground.js": "./js/ground.js?v=1b009d",
-		"./js/icons.js": "./js/icons.js?v=870a32",
+		"./js/icons.js": "./js/icons.js?v=2ae3b7",
 		"./js/journey.js": "./js/journey.js?v=589615",
 		"./js/letters.js": "./js/letters.js?v=6bc077",
 		"./js/log.js": "./js/log.js?v=e3334a",
@@ -326,6 +326,7 @@ try {
 		"./js/qr.js": "./js/qr.js?v=699684",
 		"./js/quests.js": "./js/quests.js?v=9c95e0",
 		"./js/scene.js": "./js/scene.js?v=f3ac59",
+		"./js/share.js": "./js/share.js?v=29cc4e",
 		"./js/sky.js": "./js/sky.js?v=8b4186",
 		"./js/stamps.js": "./js/stamps.js?v=a11b1c",
 		"./js/story.js": "./js/story.js?v=655bf4",
@@ -1704,6 +1705,103 @@ textarea{
 }
 #lgAllP.none .card:has(#share,#hours,#fin,#shelf){
 	display:none
+}
+/* 絵にする: the whole picture is to be seen, also the tall one */
+#pc .wkpic{
+	display:grid;
+	place-items:center;
+	min-height:min(46vh,460px)
+}
+#pc .wkpic.wide{
+	min-height:0;
+	aspect-ratio:16/9
+}
+#pc .wkpic img{
+	width:auto;
+	max-width:100%;
+	max-height:min(46vh,460px);
+	box-shadow:var(--sh-1)
+}
+#pc .u-rows{
+	margin-top:var(--space-3)
+}
+/* さつえいモード: nothing but the room, me, the time and a small mark */
+body.film-on :is(.stage>:not(canvas),.over,#toast,#hint){
+	visibility:hidden!important
+}
+.film{
+	position:fixed;
+	inset:0;
+	z-index:var(--z-sleep);
+	display:grid;
+	grid-template-rows:auto 1fr auto;
+	justify-items:center;
+	padding:calc(env(safe-area-inset-top,0px) + var(--space-6)) var(--space-4) calc(env(safe-area-inset-bottom,0px) + var(--space-5));
+	border:0;
+	background:none;
+	color:var(--fv-ink);
+	font:inherit;
+	cursor:pointer
+}
+.film[hidden]{
+	display:none
+}
+.film-n{
+	display:grid;
+	justify-items:center;
+	padding:var(--space-3) var(--space-6);
+	border-radius:var(--r-l);
+	background:var(--fv-shade);
+	font-weight:var(--fw-strong);
+	line-height:var(--lh-tight)
+}
+.film-n small{
+	font-size:var(--fs-3)
+}
+.film-n b{
+	font-size:calc(var(--fs-8)*1.6);
+	font-weight:var(--fw-clock);
+	font-variant-numeric:tabular-nums;
+	line-height:1.1
+}
+.film-n span{
+	font-size:var(--fs-4)
+}
+.film-n span:empty{
+	display:none
+}
+/* said once, then it goes, so that it is not in the picture */
+.film-h{
+	align-self:end;
+	margin-bottom:var(--space-3);
+	padding:var(--space-2) var(--space-4);
+	border-radius:var(--r-pill);
+	background:var(--fv-shade);
+	font-size:var(--fs-3);
+	animation:filmGo .4s linear 4s both
+}
+@keyframes filmGo{
+	to{
+		opacity:0;
+		visibility:hidden
+	}
+}
+.film-m{
+	grid-row:3;
+	padding:var(--space-1) var(--space-3);
+	border-radius:var(--r-pill);
+	background:var(--fv-shade);
+	font-size:var(--fs-3)
+}
+.film:focus-visible{
+	outline:0
+}
+/* a phone held sideways: beside me, not over my head */
+@media (max-height:500px){
+	.film{
+		justify-items:start;
+		padding-inline:calc(env(safe-area-inset-left,0px) + var(--space-5))
+	}
 }
 /* a week without a record: the sheet has nothing to save */
 #wk:has(.wkpic .empty) :is(.row,.plfoot,.note){
@@ -3153,7 +3251,7 @@ dialog.sheet{
 #tone{
 	margin:0
 }
-:is(#tone,:is(#wk,#gc) .u-tabs) [aria-pressed=true]{
+:is(#tone,:is(#wk,#gc,#pc) .u-tabs) [aria-pressed=true]{
 	background:var(--card);
 	color:var(--pick-ink);
 	box-shadow:0 2px 0 var(--ledge)
@@ -3175,7 +3273,7 @@ dialog.sheet{
 	height:28px
 }
 /* the one button that finishes a sheet of ours is as wide as the sheet */
-:is(#recD,#planD,#scoreD,#examD,#subjD,#wk) .acts>.main{
+:is(#recD,#planD,#scoreD,#examD,#subjD,#wk,#pc) .acts>.main{
 	flex:1 1 100%;
 	margin:0
 }
@@ -11859,6 +11957,14 @@ details.list summary{
 	line-height:var(--lh-one);
 	cursor:pointer
 }
+/* 絵にする, under ✕ */
+.stage .reward .rwpic{
+	top:calc(var(--space-3) + var(--hit) + var(--space-2))
+}
+.rwpic .ic{
+	width:28px;
+	height:28px
+}
 .rhead,.rfoot{
 	flex:none
 }
@@ -13882,6 +13988,7 @@ body.fv .stage .sessbar #b-sess{
    </div>
    <div class="stack">
     <div class="card"><h2 data-i="bySubj">今週の科目</h2><div id="subjs"></div><p class="note" id="subjsN" data-i="wpWhy" hidden></p><div class="acts"><button type="button" class="btn" data-plan data-plan-word></button></div></div>
+    <button type="button" class="u-row lgshow" id="b-pic" hidden></button>
     <button type="button" class="u-row lgshow" id="b-week"></button>
    </div>
   </div>
@@ -14115,13 +14222,14 @@ body.fv .stage .sessbar #b-sess{
   <h2 data-i="nvStudy">勉強</h2>
   <div class="more"><button type="button" data-go="#exam"><span class="u-tile" data-tone="lilac" data-ic="exam"></span><b data-i="navExam">受験・テスト</b></button><button type="button" data-go="cal"><span class="u-tile" data-tone="coral" data-ic="calendar"></span><b data-i="mnCal">カレンダー</b></button><button type="button" data-plan><span class="u-tile" data-tone="mint" data-ic="flag"></span><b data-i="nvPlanB">計画</b></button><button type="button" data-go="#story"><span class="u-tile" data-tone="sky" data-ic="book"></span><b data-i="navStory">物語</b><i class="dot" id="stDot" hidden></i></button></div>
   <h2 data-i="nvApp">アプリ</h2>
-  <div class="more"><button type="button" data-go="music"><span class="u-tile" data-tone="lilac" data-ic="music"></span><b data-i="nvMusic">音楽</b></button><button type="button" data-go="#prefs"><span class="u-tile" data-tone="sky" data-ic="gear"></span><b data-i="navPrefs">設定</b></button><button type="button" data-letters="let"><span class="u-tile" data-tone="rose" data-ic="pencil"></span><b data-i="ltTile">文字</b></button><button type="button" data-go="help"><span class="u-tile" data-tone="mint" data-ic="overview"></span><b data-i="nvHelp">使い方</b></button><button type="button" data-go="fb"><span class="u-tile" data-tone="rose" data-ic="mail"></span><b data-i="fbBtn">感想を送る</b></button></div>
+  <div class="more"><button type="button" data-go="music"><span class="u-tile" data-tone="lilac" data-ic="music"></span><b data-i="nvMusic">音楽</b></button><button type="button" data-go="#prefs"><span class="u-tile" data-tone="sky" data-ic="gear"></span><b data-i="navPrefs">設定</b></button><button type="button" data-letters="let"><span class="u-tile" data-tone="rose" data-ic="pencil"></span><b data-i="ltTile">文字</b></button><button type="button" data-go="film" id="filmB" hidden><span class="u-tile" data-tone="sun" data-ic="camera"></span><b data-i="fmTile">さつえい</b></button><button type="button" data-go="help"><span class="u-tile" data-tone="mint" data-ic="overview"></span><b data-i="nvHelp">使い方</b></button><button type="button" data-go="fb"><span class="u-tile" data-tone="rose" data-ic="mail"></span><b data-i="fbBtn">感想を送る</b></button></div>
   </div>
   <p class="pagelinks"></p>
  </section>
 </div>
 <div class="bubble" id="hint" hidden></div>
 <div class="bubble" id="toast" aria-hidden="true" hidden></div><p class="vh" id="live" role="status"></p>
+<button type="button" class="film" id="film" hidden><span class="film-n" aria-hidden="true"><small id="filmK"></small><b id="filmT"></b><span id="filmD"></span></span><span class="film-h" id="filmH" aria-hidden="true"></span><b class="film-m" aria-hidden="true">Focusfamily</b></button>
 <div id="sleep" hidden role="button" tabindex="0"><div class="fview"><div class="fv-plate"><div class="fv-bar" id="sleepBar" aria-hidden="true"><i></i></div><p class="fv-ph" id="sleepPh"></p><b class="fv-clock" id="sleepClock"></b></div><p class="fv-who" id="sleepWho"></p></div></div>
 <script type="module">
 import * as AVM from "./js/avatar.js";
@@ -15717,12 +15825,12 @@ const FILES = {
 	"js/chibi.js": "b0067c",
 	"js/colours.js": "e73ad9",
 	"js/day.js": "e5d63f",
-	"js/faces.js": "14549a",
+	"js/faces.js": "264096",
 	"js/folk.js": "1bd5c4",
 	"js/friends.js": "3ed852",
 	"js/fx.js": "416501",
 	"js/ground.js": "1b009d",
-	"js/icons.js": "870a32",
+	"js/icons.js": "2ae3b7",
 	"js/journey.js": "589615",
 	"js/letters.js": "6bc077",
 	"js/log.js": "e3334a",
@@ -15740,6 +15848,7 @@ const FILES = {
 	"js/qr.js": "699684",
 	"js/quests.js": "9c95e0",
 	"js/scene.js": "f3ac59",
+	"js/share.js": "29cc4e",
 	"js/sky.js": "8b4186",
 	"js/stamps.js": "a11b1c",
 	"js/story.js": "655bf4",
@@ -19538,7 +19647,7 @@ function wake() {
 	Presence.touchAt = performance.now();
 	clearTimeout(idleT);
 	idleT = setTimeout(() => {
-		if (P.dim && myPhase() === "focus" && !document.hidden && !askHold) Dim.on();
+		if (P.dim && myPhase() === "focus" && !document.hidden && !askHold && !Film.on) Dim.on();
 	}, 60e3);
 }
 for (const ev of ["pointerdown", "keydown", "wheel"]) {
@@ -19546,7 +19655,7 @@ for (const ev of ["pointerdown", "keydown", "wheel"]) {
 		ev,
 		e => {
 			/* a mouse that moves and clicks at once cannot have seen the buttons it just brought back. The time of the click itself counts, not the moment it is worked off: on a slow computer the picture of the room is drawn in between */
-			const gone = Calm.calm() || !$("sleep").hidden || e.timeStamp - Calm.woke < 300;
+			const gone = !Film.on && (Calm.calm() || !$("sleep").hidden || e.timeStamp - Calm.woke < 300);
 			Calm.ate = gone && ev === "pointerdown";
 			if (Calm.on) Calm.show();
 			/* a key that would press a button nobody sees only brings it back; in the dark every key only wakes */
@@ -26891,6 +27000,11 @@ const HELP = [
 		"左上の場所の名前にある輪が、今日の目標です。達成すると、カレンダーにスタンプがつきます。目標の時間は、いつでも変えられます。1週間に2日はお休みの日です。"
 	],
 	[
+		"photo",
+		"絵にする・さつえい",
+		"「おつかれさま」のカードと「記録」にある絵のボタンで、がんばりを1枚の絵にできます。席に座って「その他」の「さつえい」を押すと、自分と時間だけの画面になります。"
+	],
+	[
 		"spark",
 		"あかり",
 		"1分集中すると、1あかりもらえます。15分以上をさいごまで集中すると、長さにあわせてさらに5〜30あかり。家具や服と交換できます。"
@@ -27067,6 +27181,7 @@ const Bar = {
 		else if (k === "quest") openQuests();
 		else if (k === "cal") openCal();
 		else if (k === "fb") openFb("manual");
+		else if (k === "film") Film.start();
 		else if (k === "help") {
 			$("howtoL").innerHTML = HELP.filter(x => !x[3] || x[3]())
 				.map(([i, h, x]) => `<div>${ic(i)}<dt>${esc(h)}</dt><dd>${esc(x)}</dd></div>`)
@@ -27090,6 +27205,7 @@ $("b-info").onclick = () => {
 		$("places").hidden = true;
 		if (!$("bcard").hidden) closeCard();
 	}
+	$("filmB").hidden = !Film.can();
 	$("drawer").hidden = !v;
 	if (v) News.get();
 };
@@ -28644,6 +28760,12 @@ function showReward(m, gain, sn, note, day) {
 		glow + rewardBody(body + (day?.care || day?.closed ? "" : goal)),
 		rewardActs(restFirst(day), restLabel(day))
 	);
+	/* the picture of today: a small button under ✕, so that nothing else has to move */
+	el.querySelector("#rwX").insertAdjacentHTML(
+		"afterend",
+		`<button type="button" class="x rwpic" id="rwPic" aria-label="${esc(t("pcMake"))}" title="${esc(t("pcMake"))}">${ic("photo")}</button>`
+	);
+	$("rwPic").onclick = () => Pic.open("day", dayKey(now()));
 	offerOne(el, o);
 	rewardWire(el, {end: day?.care === "night"});
 	Circle.lines = [];
@@ -33371,6 +33493,9 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		good = {key: "", list: []};
 	const autoShot = () => good.list[ai % good.list.length] || null,
 		shot = () => (cam === "auto" ? autoShot()?.k || "front" : cam);
+	/* only my own figure is drawn, with nobody else and no sign: "pic" for one picture to pass on (Map3D.photo), "film" for さつえいモード (Map3D.film). stand: where the camera is then */
+	let lone = "",
+		stand = null;
 	const place = (m, i, s, lx, ly, lz, sx = 1, sy = 1, sz = 1, rx = 0, ry = 0, rz = 0) => {
 		const c = Math.cos(s.ry),
 			sn = Math.sin(s.ry);
@@ -33998,7 +34123,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			shade = true;
 		}
 		SEATS.forEach((s, i) => {
-			const p = occ[i],
+			const p = lone && i !== P.seat ? null : occ[i],
 				d = Math.hypot(s.x - cpos.x, s.z - cpos.z),
 				back = p && p.phase !== "focus" ? 0.14 : 0;
 			person.center.set(s.x, 1, s.z);
@@ -34088,8 +34213,8 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 				spot(s, pz, hop);
 				meSeat.root.position.copy(o.position);
 				meSeat.root.rotation.y = s.ry;
-				const left = LIFE ? (meSeat.waveUntil - T) / 1000 : 0,
-					w = CH.wave(T / 1000, "R");
+				const left = lone === "pic" ? 1 : LIFE ? (meSeat.waveUntil - T) / 1000 : 0,
+					w = CH.wave(lone === "pic" ? 0 : T / 1000, "R");
 				meSeat
 					.pose(
 						left > 0
@@ -34386,6 +34511,7 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 					};
 				})
 			];
+		if (lone) return [];
 		const cp = camera.position,
 			list = [];
 		occ.forEach((p, i) => {
@@ -36021,6 +36147,19 @@ void main(){
 	]);
 	/* rooms without a roof: nothing behind the things is the sky, not a dark corner */
 	const SKY = new Set(["roof", "green", "obs"]);
+	/* partitions and shelves in front of my own shoulders and chest: how many of three points they hide */
+	const hiddenBy = (s, pos, list) =>
+		[
+			[-0.22, 1.05, -0.05],
+			[0.22, 1.05, -0.05],
+			[0, 0.98, -0.2]
+		].filter(q => {
+			const v = seatAt(s, ...q).sub(pos);
+			camRay.near = 0;
+			camRay.far = v.length() - 0.05;
+			camRay.set(pos, v.normalize());
+			return camRay.intersectObjects(list.concat(camParts), false).length;
+		}).length;
 	/* what a shot shows of the part of the picture that stays free beside the clock: other people (n; f of them with their face), the share of rays that end at a wall or
 	   a chair close by or at the back of my own head (wall), and at a window or the sky (open) */
 	const rateShot = (s, L) => {
@@ -36144,20 +36283,7 @@ void main(){
 						Math.pow((0.41 / head(s).distanceTo(pos) / Math.tan((camera.fov * Math.PI) / 360) / 2) * h, 2)) /
 					(w * h)
 				: 0;
-		/* partitions and shelves in front of my own shoulders and chest */
-		let hid = 0;
-		if (L.k !== "eye")
-			for (const q of [
-				[-0.22, 1.05, -0.05],
-				[0.22, 1.05, -0.05],
-				[0, 0.98, -0.2]
-			]) {
-				const v = seatAt(s, ...q).sub(pos);
-				camRay.near = 0;
-				camRay.far = v.length() - 0.05;
-				camRay.set(pos, v.normalize());
-				if (camRay.intersectObjects(list.concat(camParts), false).length) hid++;
-			}
+		const hid = L.k === "eye" ? 0 : hiddenBy(s, pos, list);
 		return {
 			...L,
 			big,
@@ -36234,9 +36360,173 @@ void main(){
 		else camera.clearViewOffset();
 		return at;
 	};
+	/* the camera of a picture of only me: from the front, as near to the side as the room allows. swing: how far it may go round me to both sides */
+	const standAt = (far, swing) => {
+		const s = SEATS[P.seat],
+			free = (pos, tg) => lensFree(pos, tg, nearLens(pos, s));
+		let best = null;
+		/* low and nearly straight first; on the side where the 灯り精 does not stand before me */
+		const list = LOOKS.filter(L => L.k === "front").sort(
+			(a, b) => (a.c[1] > 1.7) - (b.c[1] > 1.7) || Math.abs(a.c[0]) - Math.abs(b.c[0]) || a.c[0] - b.c[0]
+		);
+		for (const {c, t: to} of list) {
+			const tg = seatAt(s, ...to),
+				off = seatAt(s, ...c)
+					.sub(tg)
+					.multiplyScalar(far),
+				pos = off.clone().add(tg);
+			if (!free(pos, tg)) continue;
+			const skip = nearLens(pos, s),
+				hid = hiddenBy(
+					s,
+					pos,
+					solids().filter(o => !skip.has(o))
+				);
+			if (!best || hid < best.hid) best = {tg, off, hid, a: 0, b: 0};
+			if (!hid) break;
+		}
+		/* boxed in: from above the table, as eyeCam does */
+		best ||= {
+			tg: seatAt(s, 0, 1.02, 0),
+			off: seatAt(s, 0.2, 1.13, -1.38 * far).sub(seatAt(s, 0, 0, 0)),
+			a: 0,
+			b: 0
+		};
+		if (swing)
+			for (const [side, way] of [
+				["a", -1],
+				["b", 1]
+			])
+				for (let x = 0.05; x <= swing; x += 0.05) {
+					const pos = best.off
+						.clone()
+						.applyAxisAngle(UP, x * way)
+						.add(best.tg);
+					/* never behind my shoulder */
+					if (!free(pos, best.tg) || (pos.x - s.x) * -Math.sin(s.ry) + (pos.z - s.z) * -Math.cos(s.ry) < 0.5)
+						break;
+					best[side] = x * way;
+				}
+		return best;
+	};
+	const standCam = () => {
+		const {tg, off, a, b, t0} = stand,
+			mid = (a + b) / 2,
+			half = (b - a) / 2,
+			/* once there and back in 50 seconds, beginning where the picture is best */
+			turn =
+				half && !REDUCED
+					? mid + half * Math.sin(Math.asin(-mid / half) + ((performance.now() - t0) / 50e3) * 2 * Math.PI)
+					: 0,
+			pos = off.clone().applyAxisAngle(UP, turn).add(tg);
+		glide = null;
+		shifted = [0, 0];
+		camera.clearViewOffset();
+		camera.position.copy(pos);
+		camera.lookAt(tg);
+		camera.userData.tg = tg;
+		veil(pos, SEATS[P.seat]);
+	};
+	/* one picture of me at my desk, happy, from the front, as a canvas of w × h (js/share.js); null where nobody sits. The view of the student is the same as before when it is done */
+	Map3D.photo = (w, h) => {
+		if (dead || OUT || !compiled || lone || !SEATS[P.seat] || renderer.getContext().isContextLost())
+			return null;
+		const was = {eyeOn, cam, near: camera.near, p: camera.position.clone(), q: camera.quaternion.clone()},
+			fog = scene.fog,
+			clip = renderer.clippingPlanes,
+			out = document.createElement("canvas");
+		out.width = w;
+		out.height = h;
+		try {
+			lone = "pic";
+			eyeOn = true;
+			cam = "front";
+			stand = standAt(1.12, 0);
+			unveil();
+			renderer.clippingPlanes = [];
+			if (planOn) scene.fog = saved.fog;
+			camera.near = 0.08;
+			renderer.setPixelRatio(1);
+			renderer.setSize(w, h, false);
+			composer?.setSize(w, h);
+			if (composer) {
+				host.post.smooth(4);
+				host.post.gp.enabled = false;
+			}
+			Map3D.update();
+			camera.aspect = w / h;
+			camera.fov = 46;
+			standCam();
+			camera.updateProjectionMatrix();
+			people(true);
+			walls();
+			for (const g of eyeOnly) g.visible = true;
+			skyFollow?.();
+			shade = true;
+			draw();
+			out.getContext("2d").drawImage(renderer.domElement, 0, 0, w, h);
+		} finally {
+			lone = "";
+			stand = null;
+			({eyeOn, cam} = was);
+			unveil();
+			camera.near = was.near;
+			renderer.clippingPlanes = clip;
+			scene.fog = fog;
+			if (composer) host.post.gp.enabled = retro;
+			camera.position.copy(was.p);
+			camera.quaternion.copy(was.q);
+			sized = "";
+			shade = true;
+			fit();
+			Map3D.update();
+			request("resize");
+			Quality.fresh();
+		}
+		return out;
+	};
+	/* さつえいモード: true when it runs. The seat stays, the timer is not touched */
+	let filmed = null;
+	Map3D.film = on => {
+		if (!on) {
+			if (!filmed) return false;
+			lone = "";
+			stand = null;
+			unveil();
+			cam = filmed.cam;
+			good.key = "";
+			if (!filmed.eyeOn) Map3D.setEye(false);
+			filmed = null;
+			fit();
+			Map3D.update();
+			request();
+			return false;
+		}
+		if (dead || OUT || !compiled || filmed || !SEATS[P.seat]) return false;
+		filmed = {eyeOn, cam};
+		cam = "front";
+		stand = {...standAt(stage.clientWidth < 560 ? 1.45 : 1.3, 1), t0: performance.now()};
+		lone = "film";
+		if (eyeOn) fit();
+		else Map3D.setEye(true);
+		Map3D.update();
+		request();
+		const run = () => {
+			if (dead || !filmed) return;
+			if (!SEATS[P.seat]) return void Map3D.film(false);
+			if (!Draw.covered()) {
+				standCam();
+				request("film");
+			}
+			requestAnimationFrame(run);
+		};
+		if (!REDUCED) requestAnimationFrame(run);
+		return true;
+	};
 	const eyeCam = () => {
 		const s = SEATS[P.seat];
 		if (!s) return;
+		if (lone) return standCam();
 		goodShots();
 		const at = (...a) => seatAt(s, ...a),
 			L = cam === "auto" ? autoShot() : null,
@@ -44219,6 +44509,12 @@ function renderLog() {
 		$("b-week").innerHTML =
 			UI.tile("mail", "mint") +
 			`<span class="u-txt"><b>${esc(t("wkBtn"))}</b><small>${esc(t("wkRowS"))}</small></span><i class="u-go"></i>`;
+	/* a picture only of what there is */
+	$("b-pic").hidden = !Pic.rows("week", today).length;
+	if (!$("b-pic").innerHTML)
+		$("b-pic").innerHTML =
+			UI.tile("photo", "sun") +
+			`<span class="u-txt"><b>${esc(t("pcRow"))}</b><small>${esc(t("pcRowS"))}</small></span><i class="u-go"></i>`;
 	$("s-total").innerHTML =
 		total >= 6000
 			? u(Math.floor(total / 60), "unitH")
@@ -44399,6 +44695,9 @@ function drawHist(rows, m) {
 		(all > rows.length
 			? `<button type="button" class="btn" id="lgMoreB">${esc(t("lgMore", {n: all - rows.length}))}</button>`
 			: "") +
+		(logD && all && rows.some(s => s !== u && s.min >= 1)
+			? `<button type="button" class="btn" id="lgPic">${ic("photo")}${esc(t("pcMake"))}</button>`
+			: "") +
 		(logD ? `<button type="button" class="btn" id="lgBack">${esc(t("lgBack"))}</button>` : "") +
 		(html ? `<p class="note">${esc(t("lgTouch"))}</p>` : "");
 	/* the keyboard goes on where it was, or at the head of the list when that line is gone */
@@ -44423,6 +44722,7 @@ $("hist").onclick = e => {
 	if (!b) return;
 	if (b.dataset.rec) return RecSheet.open(sessions.find(s => s.id === b.dataset.rec));
 	if (b.id === "lgMoreB") logAll = true;
+	if (b.id === "lgPic") return Pic.open("day", logD);
 	if (b.id === "lgBack") logD = "";
 	if (b.id === "recUndo") {
 		Rec.back();
@@ -46047,7 +46347,7 @@ function keepFiles() {
 		/* every address of this version: what is not in the list belongs to an older one and is thrown away */
 		files = Object.keys(FILES).map(asset),
 		/* the small pictures of the rooms, which the first visit did not show yet. The large pictures (0.5 MB) are kept one by one when they are looked at; without a connection the small one takes the place */
-		more = ["js/qr.js", "js/week.js", "js/story.js", "js/letters.js"]
+		more = ["js/qr.js", "js/week.js", "js/share.js", "js/story.js", "js/letters.js"]
 			.concat(Object.keys(FILES).filter(f => f.startsWith("places/s/")))
 			.map(asset);
 	const tell = async () => {
@@ -46453,6 +46753,250 @@ const Week = {
 	}
 };
 $("b-week").onclick = () => Week.open();
+$("b-pic").onclick = () => Pic.open("day", dayKey(now()));
+/* 絵にする: one picture of a day or a week to be proud of (js/share.js), shown first, then passed on by the student. Made on this device; other people and schools are never on it, the own name only when it is switched on */
+Object.assign(I18N.ja, {
+	pcMake: "絵にする",
+	pcRow: "がんばりを絵にする",
+	pcRowS: "今日か今週を、1枚の絵にします",
+	pcT: "絵にする",
+	pcDay: "今日",
+	pcDay1: "この日",
+	pcWeek: "今週",
+	pcWeek1: "この週",
+	pcForm: "絵の形",
+	pcTall: "たて長",
+	pcWide: "よこ長",
+	pcSubj: "科目も入れる",
+	pcName: "ニックネームを入れる",
+	pcNote: "絵は、この端末の中で作ります。あなたが送るまで、どこにも届きません。ほかの人は入りません。",
+	pcWait: "絵をかいています…",
+	pcNone: "まだ記録がありません。1回集中すると、絵にできます。",
+	pcSend: "送る",
+	pcSave: "保存する",
+	pcNo: "絵を作れませんでした。もう一度開いてください。"
+});
+const Pic = {
+	/* day or week, and the study day it is about */
+	of: "day",
+	k: "",
+	wide: false,
+	subj: true,
+	name: false,
+	pic: null,
+	n: 0,
+	/* the records of that day, or of its week from Monday */
+	rows(of, k) {
+		const a = of === "day" ? k : DAY.monday(k),
+			b = of === "day" ? k : DAY.shift(a, 6);
+		return sessions.filter(s => s.min >= 1 && dayKey(s.start) >= a && dayKey(s.start) <= b);
+	},
+	open(of, k) {
+		let d = $("pc");
+		if (!d) {
+			d = document.createElement("dialog");
+			d.id = "pc";
+			d.className = "sheet";
+			d.setAttribute("aria-labelledby", "pcT");
+			document.body.append(d);
+			d.addEventListener("close", () => {
+				this.n++;
+				this.free();
+				$("pcPic").innerHTML = "";
+			});
+		}
+		Object.assign(this, {of, k, name: false});
+		/* nothing studied today: the week has more to show */
+		if (of === "day" && !this.rows("day", k).length) this.of = "week";
+		const share = this.share(),
+			today = dayKey(now()),
+			here = k === today,
+			mon = DAY.monday(k) === DAY.monday(today),
+			seg = (at, name, items) =>
+				`<div class="u-tabs" id="${at}" role="group" aria-label="${esc(name)}">${items.map(([v, x]) => `<button type="button" data-v="${v}">${esc(x)}</button>`).join("")}</div>`;
+		d.innerHTML = `<div class="sh"><span class="sh-ic">${ic("photo")}</span><h2 id="pcT" tabindex="-1" autofocus>${esc(t("pcT"))}</h2><button type="button" class="close" aria-label="閉じる">✕</button></div>${seg(
+			"pcOf",
+			t("wkWhich"),
+			[
+				["day", t(here ? "pcDay" : "pcDay1")],
+				["week", t(mon ? "pcWeek" : "pcWeek1")]
+			]
+		)}<div class="wkpic" id="pcPic" role="status"></div>${seg("pcForm", t("pcForm"), [
+			["", t("pcTall")],
+			["1", t("pcWide")]
+		])}<div class="u-rows">${UI.row({title: t("pcSubj"), sw: this.subj, at: ' id="pcSubj"'})}${UI.row({title: t("pcName"), sw: false, at: ' id="pcName"'})}</div><p class="note">${esc(t("pcNote"))}</p><div class="plfoot"><div class="acts"><button type="button" class="btn main" id="pcGo">${esc(t(share ? "pcSend" : "pcSave"))}</button></div></div>`;
+		d.querySelector(".close").onclick = () => d.close();
+		const pick = (id, f) =>
+				($(id).onclick = e => {
+					const b = e.target.closest("button");
+					if (!b) return;
+					f(b.dataset.v);
+					this.draw();
+				}),
+			on = (id, key) =>
+				($(id).onchange = e => {
+					this[key] = e.target.checked;
+					this.draw();
+				});
+		pick("pcOf", v => (this.of = v));
+		pick("pcForm", v => (this.wide = !!v));
+		on("pcSubj", "subj");
+		on("pcName", "name");
+		$("pcGo").onclick = () => this.give(share);
+		d.showModal();
+		this.draw();
+	},
+	share: () => !!navigator.canShare?.({files: [new File([""], "a.png", {type: "image/png"})]}),
+	free() {
+		if (this.pic) URL.revokeObjectURL(this.pic.url);
+		this.pic = null;
+	},
+	async give(share) {
+		const {blob, name} = this.pic;
+		track("share_card", {of: this.of});
+		if ((await giveFile(new File([blob], name, {type: "image/png"}), share)) && !share) msg("wkSaved");
+	},
+	/* what stands on it */
+	what({sumUp}) {
+		const {of, k} = this,
+			today = dayKey(now()),
+			mon = DAY.monday(k),
+			same = mon === DAY.monday(today),
+			T = Day.tally(),
+			x = sumUp(this.rows(of, k));
+		return {
+			...x,
+			map: x.place,
+			place: MAPS[x.place] ? t(MAPS[x.place].name) : "",
+			title: t(of === "day" ? (k === today ? "pcDay" : "pcDay1") : same ? "pcWeek" : "pcWeek1"),
+			wk: t(same ? "pcWeek" : "pcWeek1"),
+			date:
+				of === "day"
+					? dayName(k, true)
+					: `${+mon.slice(5, 7)}/${+mon.slice(8)}〜${+DAY.shift(mon, 6).slice(5, 7)}/${+DAY.shift(mon, 6).slice(8)}`,
+			week: [...Array(7)].map((_, i) => (T.get(DAY.shift(mon, i))?.min || 0) >= 1),
+			name: this.name ? P.nick || t("defName") : ""
+		};
+	},
+	async draw() {
+		const n = ++this.n,
+			box = $("pcPic");
+		for (const b of $("pcOf").children) b.setAttribute("aria-pressed", String(b.dataset.v === this.of));
+		for (const b of $("pcForm").children) b.setAttribute("aria-pressed", String(!!b.dataset.v === this.wide));
+		$("pcGo").disabled = true;
+		box.classList.toggle("wide", this.wide);
+		if (!this.pic) box.innerHTML = `<p class="empty">${esc(t("pcWait"))}</p>`;
+		let pic = null,
+			say = "pcNo";
+		try {
+			/* the words of the sheet come first */
+			await new Promise(z => requestAnimationFrame(() => setTimeout(z)));
+			const M = await import("./js/share.js"),
+				x = this.what(M),
+				css = getComputedStyle(document.documentElement),
+				[, job, face] = lookJob(AVX());
+			if (n !== this.n) return;
+			if (!x.total) say = "pcNone";
+			else {
+				pic = await M.drawShare(x, {
+					wide: this.wide,
+					subjects: this.subj,
+					css: v => css.getPropertyValue(v).trim(),
+					/* a canvas does not know var(--…) */
+					catColor: (c, s) =>
+						subjCol(c, s).replace(/^var\((--[\w-]+)\)$/, (m, v) => css.getPropertyValue(v).trim()),
+					/* at the desk where I sit, when it is the place of this picture */
+					photo: async (w, h) =>
+						!P.city && !P.mine && !No3D.why && (!x.map || x.map === P.map) ? Map3D.photo?.(w, h) : null,
+					figure: async (w, h) => (No3D.why ? null : Faces.large(job(), w, h)),
+					face
+				});
+				pic.name = `focusfamily-${this.of === "day" ? this.k : "week-" + DAY.monday(this.k)}.png`;
+			}
+		} catch (e) {
+			console.warn("picture", e);
+		}
+		if (n !== this.n) return;
+		this.free();
+		this.pic = pic;
+		if (pic) pic.url = URL.createObjectURL(pic.blob);
+		box.innerHTML = pic
+			? `<img src="${pic.url}" width="${pic.w}" height="${pic.h}" alt="${esc(pic.alt)}">`
+			: `<p class="empty">${esc(t(say))}</p>`;
+		$("pcGo").disabled = !pic;
+	}
+};
+/* さつえいモード: only me at my desk, the time and today's sum, no button and no name; the camera goes slowly round (Map3D.film). A tap or Esc ends it. The timer does not notice any of it */
+Object.assign(I18N.ja, {
+	fmTile: "さつえい",
+	fmEnd: "さつえいモードを終わる",
+	fmHint: "画面に触ると、もどります",
+	fmHintPc: "クリックすると、もどります",
+	fmToday: "今日",
+	fmDay: "今日 {n}"
+});
+const Film = {
+	on: false,
+	tm: 0,
+	back: null,
+	can: () =>
+		curView === "room" && !P.city && !P.mine && P.seat >= 0 && !No3D.why && !$("loading") && !!Map3D.film,
+	start() {
+		if (this.on || !this.can() || !Map3D.film(true)) return;
+		this.on = true;
+		this.back = document.activeElement;
+		window.setFold?.(true);
+		Calm.show();
+		const el = $("film");
+		el.setAttribute("aria-label", t("fmEnd"));
+		$("filmH").textContent = t(matchMedia("(hover:hover)").matches ? "fmHintPc" : "fmHint");
+		document.body.classList.add("film-on");
+		el.hidden = false;
+		el.focus({preventScroll: true});
+		this.draw();
+		this.tm = setInterval(() => this.draw(), 250);
+	},
+	draw() {
+		/* a card, a question or another page has come: it is more important */
+		if (
+			!this.can() ||
+			isUp("reward") ||
+			isUp("bcard") ||
+			document.querySelector("dialog[open]") ||
+			!$("travel").hidden
+		)
+			return this.end();
+		const run = S.phase !== "idle",
+			min =
+				(Day.tally().get(dayKey(now()))?.min || 0) +
+				(S.phase === "focus" || S.phase === "paused" ? Math.floor(focusMs() / 60e3) : 0),
+			put = (id, x) => $(id).textContent !== x && ($(id).textContent = x);
+		put("filmK", run ? $("fvPh").textContent : t("fmToday"));
+		put("filmT", run ? $("fvClock").textContent : hmFmt(min));
+		put("filmD", run ? t("fmDay", {n: hmFmt(min)}) : "");
+	},
+	end() {
+		if (!this.on) return;
+		this.on = false;
+		clearInterval(this.tm);
+		$("film").hidden = true;
+		document.body.classList.remove("film-on");
+		Map3D.film?.(false);
+		wake();
+		(this.back?.getClientRects().length ? this.back : $("b-info")).focus({preventScroll: true});
+	}
+};
+$("film").onclick = () => Film.end();
+addEventListener(
+	"keydown",
+	e => {
+		if (!Film.on || e.key !== "Escape") return;
+		e.preventDefault();
+		e.stopImmediatePropagation();
+		Film.end();
+	},
+	{capture: true}
+);
 $("tester").onchange = e => {
 	const v = e.target.value.trim();
 	P.tester = /^[A-Za-z0-9_-]{0,16}$/.test(v) ? v : P.tester;

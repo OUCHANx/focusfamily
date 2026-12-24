@@ -12,11 +12,11 @@ export const at = s => Date.parse(s + "+09:00"),
 	CAT = {英語: ["a", "lang"], 数学: ["b", "sci"], 読書: ["r", "other"], 国語: ["c", "hum"]},
 	rec = (s, min, subjName = "英語", o = {}) => ({id: s + min, start: at(s), end: at(s) + min * 6e4, min, subj: CAT[subjName]?.[0] || "", subjName, cat: CAT[subjName]?.[1] || "other", memo: "", mode: min, pauses: 0, pausedMin: 0, leaves: 0, seat: 3, map: "grand", ...o});
 const MIME = {".html": "text/html; charset=utf-8", ".js": "text/javascript", ".json": "application/json", ".webp": "image/webp", ".png": "image/png", ".css": "text/css"},
-	serve = (q, s) => {
+	serve = glb => (q, s) => {
 			const u = decodeURIComponent(new URL(q.url, "http://x").pathname);
 			if (u === "/config.js") return s.end("window.FOCUSFAMILY_CONFIG={};");
 			const f = path.join(ROOT, u === "/" ? "index.html" : u);
-			if (u.endsWith(".glb") || !f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) {
+			if ((u.endsWith(".glb") && !glb) || !f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) {
 				s.writeHead(404);
 				return s.end();
 			}
@@ -74,12 +74,13 @@ function dress(v, out) {
 	v.card = () => v.until(() => !document.querySelector("#reward").hidden, null, 60000, "the card").then(() => wait(500));
 	return v;
 }
-export async function openLab(out) {
-	const srv = http.createServer(serve).listen(0),
+/* glb: with the 3D files, for the few checks that need the rooms (sharetest.mjs) */
+export async function openLab(out, {glb = false} = {}) {
+	const srv = http.createServer(serve(glb)).listen(0),
 		b = await launch();
 	fs.mkdirSync(out, {recursive: true});
-	return async (now, data, w = 390, h = 844, hash = "#room") => {
-		const v = await visitor(b, w, h, {sw: "block", init: INIT, arg: [at(now), Date.now(), {prefs: BASE, mycity: CITY, ...data}, PRE]});
+	return async (now, data, w = 390, h = 844, hash = "#room", more = {}) => {
+		const v = await visitor(b, w, h, {sw: "block", ...more, init: INIT, arg: [at(now), Date.now(), {prefs: BASE, mycity: CITY, ...data}, PRE]});
 		await v.p.goto(`http://127.0.0.1:${srv.address().port}/index.html${hash}`);
 		await ready(v);
 		return dress(v, out);

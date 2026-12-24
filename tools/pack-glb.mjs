@@ -1,21 +1,28 @@
 /* Packs the plain .glb files that Blender writes into the small ones the app loads:
      takes out shapes nothing refers to, turns the pictures into WebP, then gltfpack: 14- or 16-bit positions, 10-bit normals, EXT_meshopt_compression.
+   The numbers of every file are then packed once more with gzip (squeeze): together that is a third to a half smaller.
    Node names, places, materials and extras stay as they are, so the app code reads a packed file like a plain one (see loadGLB in index.html).
      node pack-glb.mjs [name ...]      from tools/build/<name>.glb or tools/models/<name>.glb into assets/   (no name: all)
      node pack-glb.mjs compare <a.glb> <b.glb>     are these the same shapes? (two plain files)
    Blender cannot open the packed files: look at tools/build/ or tools/models/ instead. */
 import fs from "fs";
 import path from "path";
+import zlib from "zlib";
 import {execFileSync} from "child_process";
 import {fileURLToPath, pathToFileURL} from "url";
+import {packClay} from "./pack-clay.mjs";
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.join(HERE, "..");
 /* out: file in assets/; drop: shapes that no code uses; webp: WebP quality of the pictures (0 = lossless) and their largest side;
    shade: its vertex colours are only soft shade (grey, tools/blender/common.py): kept in the red channel alone, loadGLB in index.html makes them grey again;
    pal: green is the number of the colour in the list "pal" of the shape (tools/blender/buildings.py);
    normals: exactness of the normals (10); bits: exactness of the positions (16 where thin layers lie on each other: town, buildings) */
+/* clay: shapes of the new town (tools/blender/town/): packed by pack-clay.mjs, all named files together in one */
+const TOWN = path.join(HERE, "blender", "town", "out"), HOUSES = ["cafe", "bloom", "school", "green", "light", "station", "wa", "roof", "night", "obs"];
 export const FILES = {
+	houses: {out: "houses.glb", clay: HOUSES},
 	chibi: {out: "chibi.glb", bits: 14},
-	plaza: {out: "plaza.glb", shade: 1},
+	/* square, water, trees, rails, train and the country outside: tools/blender/town/houses/plaza.py */
+	plaza: {out: "plaza.glb", clay: ["plaza"]},
 	buildings: {out: "buildings.glb", bits: 12, normals: 8, shade: 1, pal: 1},
 	library: {out: "bld/library.glb", bits: 14},
 	kaykit: {out: "kaykit.glb", bits: 13, shade: 1, webp: [0, 1024], drop: ["box_A", "lamp_table", "pictureframe_large_A", "pillow_A", "pot_A", "rug_rectangle_stripes_A", "shelf_papertowel_decorated", "table_medium", "trash_A"]},
@@ -42,6 +49,7 @@ export function glbInfo(file) {
 			s.tris += j.accessors[p.indices].count / 3; s.flat += flat(p); s.verts += a.count;
 			for (let i = 0; i < 3; i++) { s.min[i] = Math.min(s.min[i], a.min[i]); s.max[i] = Math.max(s.max[i], a.max[i]); }
 		}
+		if (n.scale) for (const k of ["min", "max"]) s[k] = s[k].map((v, i) => v * n.scale[i]);
 		r.shapes[n.name] = s; r.tris += s.tris; r.verts += s.verts;
 	}
 	return r;
@@ -61,8 +69,25 @@ export function differences(a, b, drop = [], room = 0) {
 	for (const n of b.blank) out.push(n + " has lost its colours");
 	return out;
 }
+/* packs the numbers of a packed file a second time: its second part becomes gzip and is called so (openGLB in index.html opens it). The first part, names and sizes, stays readable */
+export function squeeze(file) {
+	const b = fs.readFileSync(file), n = 20 + b.readUInt32LE(12);
+	if (b.readUInt32LE(n + 4) !== 0x004e4942) return;
+	const z = zlib.gzipSync(b.subarray(n + 8, n + 8 + b.readUInt32LE(n)), {level: 9}), o = Buffer.concat([b.subarray(0, n), Buffer.alloc(8), z]);
+	o.writeUInt32LE(o.length, 8); o.writeUInt32LE(z.length, n); o.write("GZIP", n + 4, "latin1");
+	fs.writeFileSync(file, o);
+}
+async function packTown(name) {
+	const c = FILES[name], src = c.clay.map(n => path.join(TOWN, n + ".glb")).filter(f => fs.existsSync(f)), out = path.join(ROOT, "assets", c.out);
+	if (!src.length) throw Error("no plain file for " + name + ": run tools/build-assets.sh " + name);
+	await packClay(src, out); squeeze(out);
+	const b = glbInfo(out), all = src.map(glbInfo), a = {shapes: Object.assign({}, ...all.map(x => x.shapes))}, bad = differences(a, b, [], 0.03);
+	if (bad.length) throw Error(name + ": " + bad.join("; "));
+	return {name, out: "assets/" + c.out, plain: all.reduce((s, x) => s + x.bytes, 0), packed: b.bytes, tris: b.tris, shapes: Object.keys(b.shapes).length, mats: b.mats};
+}
 async function pack(name) {
 	const [{NodeIO}, {ALL_EXTENSIONS}, {prune, textureCompress}, {default: sharp}] = await Promise.all(["@gltf-transform/core", "@gltf-transform/extensions", "@gltf-transform/functions", "sharp"].map(m => import(m)));
+	if (FILES[name].clay) return packTown(name);
 	const c = FILES[name], src = plainFile(name), out = path.join(ROOT, "assets", c.out);
 	if (!src) throw Error("no plain file for " + name + ": run tools/build-assets.sh " + name);
 	const tmp = path.join(HERE, "build", "." + name + ".glb");
@@ -83,7 +108,7 @@ async function pack(name) {
 	} else fs.copyFileSync(src, tmp);
 	/* -vpf, -vtf: positions and picture coordinates stay floats after loading, so every node keeps its place and materials need no extra transform */
 	execFileSync(process.execPath, [path.join(HERE, "node_modules", "gltfpack", "cli.js"), "-i", tmp, "-o", out, "-cz", "-ce", "ext", "-kn", "-km", "-ke", "-vpf", "-vp", String(c.bits || 16), "-vtf", "-vt", "14", "-vn", String(c.normals || 10), "-vc", "8"], {stdio: ["ignore", "ignore", "inherit"]});
-	fs.unlinkSync(tmp);
+	fs.unlinkSync(tmp); squeeze(out);
 	/* nothing may be lost: same names, same outer size to a millimetre (or 1/2000 of the shape), triangles only fewer when packing left them without area */
 	const a = glbInfo(src), b = glbInfo(out), bad = differences(a, b, c.drop, 0.02);
 	if (bad.length) throw Error(name + ": " + bad.join("; "));

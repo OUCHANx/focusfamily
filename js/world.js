@@ -2,7 +2,7 @@
    (how open it lies, the number of its colour, one free number, the number of its pattern) and from its place in the pattern in metres. No picture is loaded, and every
    line stays clean at every size, because it fades before it gets thinner than a point.
    The houses are modelled with tools/blender/town/town.py, which reads PALETTE and PATTERNS from this file: the order of the names is part of the 3D files, new ones go to the end.
-     town(THREE, {lite})   {material({glow}), prepare(geometry), paint(geometry, colour, pattern), colours({name: "#rrggbb"}), time}
+     town(THREE, {lite})   {material({glow}), paint(geometry, colour, pattern), colours({name: "#rrggbb"}), time}
      halos(THREE, list)    soft light around lamps and windows, all in one draw call
    The light and the shade come from toon.js. */
 export const PALETTE = {
@@ -85,7 +85,9 @@ export const PATTERNS = [
 export const METRES = 64;
 const NAMES = Object.keys(PALETTE),
 	is = n => `k==${PATTERNS.indexOf(n)}`;
+/* leaf: the colour of this one tree (js/nature.js), nothing for everything else */
 const VERT = `attribute vec4 clay;
+attribute vec3 leaf;
 uniform vec3 uPal[${NAMES.length}];
 varying vec3 vBase,vOb;
 varying vec2 vPl,vSh;
@@ -224,7 +226,7 @@ export function town(THREE, {lite = false} = {}) {
 					s.vertexShader.replace(
 						"#include <begin_vertex>",
 						`#include <begin_vertex>
-vBase=uPal[int(clay.g*255.+.5)];vPat=int(clay.a*255.+.5);vSh=clay.rb;vPl=uv*${METRES}.;vOb=position;`
+vBase=uPal[int(clay.g*255.+.5)];vPat=int(clay.a*255.+.5);if(vPat==${PATTERNS.indexOf("fluff")}&&leaf.g>0.)vBase=leaf;vSh=clay.rb;vPl=uv*${METRES}.;vOb=position;`
 					);
 				s.fragmentShader = s.fragmentShader
 					.replace(
@@ -243,11 +245,6 @@ diffuseColor.rgb*=mix(vec3(.66,.60,.80),vec3(1.),smoothstep(.05,.62,wA));ffAo=wA
 			};
 			m.customProgramCacheKey = () => "town" + lite;
 			return m;
-		},
-		/* a shape from a file: the four numbers are not a colour that three.js may multiply with */
-		prepare(g) {
-			if (!g.attributes.clay) g.setAttribute("clay", g.attributes.color).deleteAttribute("color");
-			return g;
 		},
 		/* a shape made in code gets the same four numbers */
 		paint(g, colour, pattern = "plain", open = 1, free = 0.5) {

@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-gnXRnk1C4OPCljKyokTP4+Xg/N4Vl+hExD0741bTYwg=' 'sha256-NEk1e7jkvAyWnp5lvutq08sefgL/0Ox1rYhez2EEUk8=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-DvNTbWlgCZo+jsNxrrLsKg4iwnw6doV3xenwuBFJxTo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-gnXRnk1C4OPCljKyokTP4+Xg/N4Vl+hExD0741bTYwg=' 'sha256-80OUEwmVDSYvEReweXoYYAeFKvAmTiFudcj9cbpvcvk=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-A7B1bRd3TIrph9nTD1hiKTYwvUm9I6PcdzKSmt8c9/s='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -173,7 +173,7 @@ addEventListener("unhandledrejection", e => Oops.note(e.reason));
 		"./js/ground.js": "./js/ground.js?v=8024c2",
 		"./js/journey.js": "./js/journey.js?v=589615",
 		"./js/log.js": "./js/log.js?v=e3334a",
-		"./js/nature.js": "./js/nature.js?v=76d859",
+		"./js/nature.js": "./js/nature.js?v=c22a13",
 		"./js/plan.js": "./js/plan.js?v=d12f09",
 		"./js/qr.js": "./js/qr.js?v=699684",
 		"./js/quests.js": "./js/quests.js?v=9c95e0",
@@ -181,7 +181,7 @@ addEventListener("unhandledrejection", e => Oops.note(e.reason));
 		"./js/story.js": "./js/story.js?v=216db7",
 		"./js/toon.js": "./js/toon.js?v=8d973f",
 		"./js/week.js": "./js/week.js?v=acce23",
-		"./js/world.js": "./js/world.js?v=5ca163"
+		"./js/world.js": "./js/world.js?v=d2bb0d"
 	}
 }
 </script>
@@ -12089,7 +12089,7 @@ const FILES = {
 	"js/ground.js": "8024c2",
 	"js/journey.js": "589615",
 	"js/log.js": "e3334a",
-	"js/nature.js": "76d859",
+	"js/nature.js": "c22a13",
 	"js/plan.js": "d12f09",
 	"js/qr.js": "699684",
 	"js/quests.js": "9c95e0",
@@ -12097,11 +12097,12 @@ const FILES = {
 	"js/story.js": "216db7",
 	"js/toon.js": "8d973f",
 	"js/week.js": "acce23",
-	"js/world.js": "5ca163",
-	"assets/bld/library.glb": "a4bc31",
-	"assets/buildings.glb": "473375",
+	"js/world.js": "d2bb0d",
+	"assets/bld/library.glb": "624070",
+	"assets/buildings.glb": "ecb563",
 	"assets/chars.glb": "b99fb7",
 	"assets/chibi.glb": "59eee3",
+	"assets/houses.glb": "39386e",
 	"assets/items/armchair.png": "a71323",
 	"assets/items/beacon.png": "f63e10",
 	"assets/items/bed.png": "fd581b",
@@ -12135,14 +12136,14 @@ const FILES = {
 	"assets/items/treehouse.png": "313154",
 	"assets/items/vending.png": "421bc3",
 	"assets/items/watertower.png": "0d757b",
-	"assets/kaykit.glb": "1f0148",
-	"assets/kit.glb": "09eb1d",
+	"assets/kaykit.glb": "6cb78c",
+	"assets/kit.glb": "4c832c",
 	"assets/pages/room.webp": "1b353e",
 	"assets/pages/town.webp": "7ecf64",
 	"assets/pages/week.webp": "80c438",
-	"assets/plaza.glb": "5059f6",
-	"assets/plaza.json": "74be57",
-	"assets/props.glb": "d21282",
+	"assets/plaza.glb": "b56434",
+	"assets/plaza.json": "06aff6",
+	"assets/props.glb": "ed5d71",
 	"assets/skins/bookworm.png": "a5feca",
 	"assets/skins/campus.png": "ecb34a",
 	"assets/skins/forest.png": "22835c",
@@ -12154,7 +12155,7 @@ const FILES = {
 	"assets/skins/sleepy.png": "aff118",
 	"assets/skins/spell.png": "7d705f",
 	"assets/skins/studio.png": "24f3f0",
-	"assets/town.glb": "447d13",
+	"assets/town.glb": "dc8f96",
 	"assets/ui/back.webp": "254671",
 	"assets/ui/book.webp": "f144a4",
 	"assets/ui/calendar.webp": "b577a3",
@@ -23850,7 +23851,20 @@ async function plainGeo(geo) {
 	return geo;
 }
 /* soft shade baked in Blender (tools/blender/common.py): the town and the furniture carry it in the red channel only, which packs three times smaller */
-const SHADE_FILES = /^(plaza|buildings|kaykit)\.glb$/;
+const SHADE_FILES = /^(buildings|kaykit)\.glb$/;
+/* the shapes of the new town (tools/pack-clay.mjs): four whole numbers at every corner instead of a colour, read by the material in js/world.js */
+const CLAY_FILES = /^(plaza|houses)\.glb$/;
+function clayGeo(o, Attribute) {
+	const g = o.geometry,
+		p = g.attributes.position,
+		f = new Float32Array(p.count * 3),
+		k = o.scale.x;
+	for (let i = 0; i < p.count; i++) for (let j = 0; j < 3; j++) f[i * 3 + j] = p.getComponent(i, j) * k;
+	g.setAttribute("position", new Attribute(f, 3));
+	g.setAttribute("clay", g.attributes.color).deleteAttribute("color");
+	g.boundingBox = g.boundingSphere = null;
+	o.scale.setScalar(1);
+}
 function greyShade(geo, {pal} = {}, Color) {
 	const a = geo.attributes.color;
 	if (!a) return;
@@ -23863,12 +23877,38 @@ function greyShade(geo, {pal} = {}, Color) {
 	} else for (let i = 0; i < a.count; i++) c.fill(a.getX(i), i * 3, i * 3 + 3);
 	geo.setAttribute("color", new a.constructor(c, 3));
 }
+/* most files have their numbers packed a second time (squeeze in tools/pack-glb.mjs): the second part is called GZIP and is opened here. GitHub Pages does not
+   compress .glb files on their way */
+async function openGLB(url) {
+	const r = await fetch(url);
+	if (!r.ok) throw Error(url + ": " + r.status);
+	const b = await r.arrayBuffer(),
+		v = new DataView(b),
+		n = 20 + v.getUint32(12, true);
+	if (n + 8 > b.byteLength || v.getUint32(n + 4, true) !== 0x50495a47) return b;
+	const all = await new Response(
+			new Blob([new Uint8Array(b, n + 8)]).stream().pipeThrough(new DecompressionStream("gzip"))
+		).arrayBuffer(),
+		o = new Uint8Array(n + 8 + all.byteLength),
+		w = new DataView(o.buffer);
+	o.set(new Uint8Array(b, 0, n));
+	o.set(new Uint8Array(all), n + 8);
+	w.setUint32(8, o.length, true);
+	w.setUint32(n, all.byteLength, true);
+	w.setUint32(n + 4, 0x004e4942, true);
+	return o.buffer;
+}
 async function loadGLB(file) {
 	const ld = await glbLoader(),
-		get = () => ld.loadAsync(asset("assets/" + file)),
+		get = async () => ld.parseAsync(await openGLB(asset("assets/" + file)), ""),
 		/* one more try after a second: a short gap in the connection must not bring the fallback world */
 		g = await get().catch(() => new Promise(r => setTimeout(r, 1000)).then(get)),
 		all = [];
+	if (CLAY_FILES.test(file)) {
+		const {BufferAttribute} = await import("three");
+		g.scene.traverse(o => o.isMesh && clayGeo(o, BufferAttribute));
+		return g.scene;
+	}
 	g.scene.traverse(o => {
 		if (o.isMesh) all.push(plainGeo(o.geometry));
 	});
@@ -23943,35 +23983,33 @@ const kaykitParts = partGroup(async () => {
 });
 const roomParts = async () =>
 	Object.assign({}, ...(await Promise.all([propParts(), kaykitParts(), kitParts()])));
-/* town: the plaza layout (tools/blender/plaza.py) and one building per slot (tools/blender/buildings.py; bld/library.glb: tools/blender/library.py) */
+/* town: one house per slot (assets/houses.glb), the library in its first look (tools/blender/library.py). A house that has no new shape yet keeps its old one
+   (tools/blender/buildings.py) */
 const buildingParts = partGroup(async () => {
-	const [all, ...own] = await Promise.all([
-			loadGLB("buildings.glb"),
-			...["library"].map(n =>
-				loadGLB("bld/" + n + ".glb").then(
-					sc => ((sc.children[0].name = n), sc.children[0]),
-					e => console.warn("bld/" + n, e)
-				)
-			)
-		]),
-		bld = {};
-	for (const c of [...all.children, ...own]) if (c) bld[c.name] = c;
-	return {bld, whole: own.every(Boolean)};
+	const [all, lib] = await Promise.all([loadGLB("houses.glb"), loadGLB("bld/library.glb")]),
+		bld = {library: lib.children[0]},
+		moving = [];
+	for (const c of all.children) c.name.includes("__") ? moving.push(c) : (bld[c.name] = c);
+	return {bld, moving};
 });
+const oldBuildings = partGroup(async () =>
+	Object.fromEntries((await loadGLB("buildings.glb")).children.map(c => [c.name, c]))
+);
+/* everything else of the town (tools/blender/town/houses/plaza.py), its layout, and the scripts that draw it */
 const plazaParts = partGroup(async () => {
-	const [sc, lay] = await Promise.all([
+	const [sc, lay, world, ground, nature] = await Promise.all([
 			loadGLB("plaza.glb"),
-			fetch(asset("assets/plaza.json")).then(r => (r.ok ? r.json() : Promise.reject(r.status)))
+			fetch(asset("assets/plaza.json")).then(r => (r.ok ? r.json() : Promise.reject(r.status))),
+			import("./js/world.js"),
+			import("./js/ground.js"),
+			import("./js/nature.js")
 		]),
-		parts = {scenery: []};
-	for (const c of sc.children) {
-		if (c.name === "train_loco") parts.loco = c;
-		else if (c.name === "train_car") parts.car = c;
-		else parts.scenery.push(c);
-	}
+		parts = Object.fromEntries(sc.children.map(c => [c.name, c]));
 	/* the people who walk there; without them the town is only quieter */
 	const folk = await import("./js/folk.js").catch(e => console.warn("folk", e));
-	return parts.loco && parts.car && lay.slots?.length ? {plaza: {parts, lay, folk}} : null;
+	return parts.train_loco && parts.train_car && lay.slots?.length
+		? {plaza: {parts, lay, folk, world, ground, nature}}
+		: null;
 });
 /* the older village: its houses use the same kit as the rooms, plus town.glb */
 const villageParts = partGroup(async () => {
@@ -23984,9 +24022,12 @@ const villageParts = partGroup(async () => {
 });
 async function townParts() {
 	const [p, b] = await Promise.all([plazaParts(), buildingParts()]);
-	if (p && b && p.plaza.lay.slots.every(s => b.bld[s.name])) return {...p, ...b};
-	/* something is missing: the older village, with whatever buildings did arrive */
-	return Object.assign({}, ...(await Promise.all([roomParts(), villageParts()])), b);
+	if (p && b) {
+		const old = p.plaza.lay.slots.every(s => b.bld[s.name]) ? {} : await oldBuildings();
+		if (old) return {...p, ...b, bld: {...old, ...b.bld}};
+	}
+	/* something is missing: the older village */
+	return Object.assign({}, ...(await Promise.all([roomParts(), villageParts()])));
 }
 /* the rooms' files are fetched while the student looks around the town, so the first room opens at once; never on a data-saving connection */
 let roomsAhead = 0;
@@ -24441,6 +24482,7 @@ async function mergeStill(THREE, scene, still, slice) {
 			m.transparent ||
 			o.renderOrder ||
 			!g.attributes.position ||
+			g.attributes.clay ||
 			(!g.attributes.normal && !m.isMeshBasicMaterial) ||
 			g.morphAttributes.position ||
 			o.onBeforeRender !== THREE.Object3D.prototype.onBeforeRender
@@ -24571,7 +24613,8 @@ function coarse(THREE, g, cell) {
      land   what lawns and paths are multiplied with; things: everything that stands on them
      lamp   street lights and their pools, 0 to 1               win    lit windows, 0 to 1
      stars  0 to 1          cloud  [colour, amount]
-     orb    sun or moon in the sky: colour, radius in degrees, glow, to the right and above the horizon in degrees; moon: 1 draws its craters
+     heap   the clouds under the open sky: light side, side in shade, amount        air  what petals, leaves, snow and birds are multiplied with
+     orb    sun or moon in the sky: colour, radius in degrees, glow, to the right and above the horizon in degrees; moon: 1 draws it as a sickle
      hills  far and near hills in a window                      sea    far water, near water, what glitters on it, how much
      pane   how bright the picture in a window is               room   what the light in a room with windows is tinted with, how strong
      paper  light behind paper windows, how strong
@@ -24590,6 +24633,8 @@ const GRADE = {
 		win: 0.25,
 		stars: 0,
 		cloud: ["#fff4ea", 0.7],
+		heap: ["#fffaf2", "#c3d2f2", 0.9],
+		air: "#fff6ec",
 		orb: ["#fff4cf", 2.4, 0.4, 3, 4, 0],
 		hills: ["#9ab9c4", "#648f6c"],
 		pane: 0.92,
@@ -24610,6 +24655,8 @@ const GRADE = {
 		win: 0,
 		stars: 0,
 		cloud: ["#ffffff", 0.8],
+		heap: ["#ffffff", "#b7d3f4", 1],
+		air: "#ffffff",
 		orb: ["#fff8e6", 2.2, 0.5, 60, 62, 0],
 		hills: ["#7fa0a8", "#5c8f55"],
 		pane: 0.95,
@@ -24630,6 +24677,8 @@ const GRADE = {
 		win: 0.85,
 		stars: 0.15,
 		cloud: ["#ffb49a", 0.6],
+		heap: ["#ffd7b0", "#c07fb0", 1],
+		air: "#ffdccb",
 		orb: ["#ffc87a", 2.8, 0.8, -9, 3, 0],
 		hills: ["#6a4a72", "#3c3450"],
 		pane: 1.05,
@@ -24650,6 +24699,8 @@ const GRADE = {
 		win: 1,
 		stars: 1,
 		cloud: ["#6f86c4", 0.25],
+		heap: ["#7f97d8", "#33478e", 0.85],
+		air: "#8fa6dc",
 		orb: ["#fff1cf", 1.5, 0.6, 2.6, 4.2, 1],
 		hills: ["#1c2542", "#121c1c"],
 		pane: 1.15,
@@ -24701,6 +24752,11 @@ const CHAIR = {
 /* places where it is always night, as their names say: the night train, the observatory, the late-night study hall */
 const NIGHT_ROOMS = ["train", "obs", "night"];
 const Map3D = {};
+/* the day whose season the town shows. For tests: ?ff-test&day=2027-04-01 */
+const townDay = () => {
+	const d = location.search.includes("ff-test") && new URLSearchParams(location.search).get("day");
+	return d ? new Date(d + "T12:00") : new Date();
+};
 /* the slow first look at the town comes once per visit of the page */
 let seenTown = false;
 if (location.search.includes("ff-test"))
@@ -24781,7 +24837,7 @@ async function buildScene() {
 		}
 		if (dead) throw OVERTAKEN;
 	};
-	let THREE, OrbitControls;
+	let THREE, OrbitControls, heaven;
 	let FX = {},
 		mergeGeometries,
 		RoundedBoxGeometry,
@@ -24790,9 +24846,10 @@ async function buildScene() {
 	try {
 		const add = p => import("three/addons/" + p + ".js");
 		let post, people, place;
-		[THREE, {OrbitControls}, {mergeGeometries}, {RoundedBoxGeometry}, people, place, post] =
+		[THREE, heaven, {OrbitControls}, {mergeGeometries}, {RoundedBoxGeometry}, people, place, post] =
 			await Promise.all([
 				three(),
+				import("./js/sky.js"),
 				add("controls/OrbitControls"),
 				add("utils/BufferGeometryUtils"),
 				add("geometries/RoundedBoxGeometry"),
@@ -25566,112 +25623,19 @@ async function buildScene() {
 		scene.add(im);
 		return im;
 	};
-	/* the sky over the town, My Home and the roof terrace: one big ball with a gradient, soft clouds and the sun or the moon, and soft stars. It is drawn after
-	   everything else, so only the points where sky is seen cost anything. The world bends down towards its edge; so that the moon stays above the hills when the
+	/* the sky over the town, My Home and the roof terrace (js/sky.js). The world bends down towards its edge; so that the moon stays above the hills when the
 	   camera stands high, the ball sinks with the height of the camera (sink: how far, in parts of its radius; base: always, for a place behind high mountains) */
 	let skyFollow = null;
 	const skyDome = (sink = 0, high = 40, base = 0) => {
-		const R = 300,
-			u = {
-				uS: {value: [0, 1, 2, 3].map(() => new THREE.Color())},
-				uO: {value: new THREE.Color()},
-				uD: {value: new THREE.Vector3()},
-				uQ: {value: new THREE.Vector3()},
-				uC: {value: new THREE.Color()},
-				uG: {value: new THREE.Color()},
-				uA: {value: 0}
-			},
-			sky = new THREE.Mesh(
-				new THREE.SphereGeometry(R, 32, 20),
-				new THREE.ShaderMaterial({
-					uniforms: u,
-					side: THREE.BackSide,
-					depthWrite: false,
-					vertexShader:
-						"varying vec3 vD;void main(){vD=position;vec4 p=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position=p.xyww;}",
-					fragmentShader: `uniform vec3 uS[4],uO,uD,uQ,uC,uG;uniform float uA;varying vec3 vD;
-float h2(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
-float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1.,0.)),f.x),mix(h2(i+vec2(0.,1.)),h2(i+vec2(1.,1.)),f.x),f.y);}
-void main(){vec3 d=normalize(vD);float y=d.y;
- vec3 c=mix(uS[3],uS[2],smoothstep(0.,.17,y));c=mix(c,uS[1],smoothstep(.14,.46,y));c=mix(c,uS[0],smoothstep(.3,.95,y));c=mix(c,uG,smoothstep(0.,-.16,y));
- vec2 q=vec2(atan(d.x,-d.z)*5.,y*17.);
- float n=ns(q)*.5+ns(q*2.1+7.)*.3+ns(q*4.3+3.)*.2,cl=smoothstep(.5,.78,n)*smoothstep(0.,.1,y)*(1.-smoothstep(.45,.8,y));
- c=mix(c,uC,cl*uA);
- float a=degrees(acos(clamp(dot(d,uD),-1.,1.))),r=uQ.x,e=1.-smoothstep(r-.12,r+.03,a);
- vec3 o=uO;
- if(uQ.z>.5){vec3 s=normalize(cross(vec3(0.,1.,0.),uD)),t=cross(uD,s);vec2 p=vec2(dot(d,s),dot(d,t))*57.3/r;
-  o*=1.-.13*smoothstep(.36,.3,length(p-vec2(.32,.25)))-.1*smoothstep(.26,.2,length(p-vec2(-.38,.05)))-.11*smoothstep(.3,.24,length(p-vec2(.05,-.42)))-.07*smoothstep(.16,.11,length(p-vec2(-.15,.52)));
-  o*=1.-.18*smoothstep(.55,1.,length(p));}
- c+=uO*uQ.y*(exp(-a*a/(r*r*5.))*.34+exp(-a/(r*4.))*.2);
- /* the sun is always brighter than the glow around it */
- if(uQ.z<.5) o=max(o*1.7,c*1.3);
- c=mix(c,o,e);c+=(h2(gl_FragCoord.xy)-.5)*.006;
- gl_FragColor=vec4(max(c,0.),1.);
-#include <tonemapping_fragment>
-#include <colorspace_fragment>
-}`
-				})
-			),
-			g = new THREE.Group();
-		sky.userData.noCast = sky.userData.sky = 1;
-		sky.renderOrder = 2;
-		sky.frustumCulled = false;
-		g.add(sky);
-		let r = 21;
-		const rr = () => (r = (r * 16807) % 2147483647) / 2147483647,
-			N = 700,
-			pos = new Float32Array(N * 3),
-			col = new Float32Array(N * 3),
-			siz = new Float32Array(N),
-			c = new THREE.Color();
-		for (let k = 0; k < N; k++) {
-			const a = rr() * Math.PI * 2,
-				y = 0.08 + Math.pow(rr(), 1.8) * 0.9,
-				q = Math.sqrt(1 - y * y),
-				big = rr();
-			pos.set([Math.sin(a) * q * R * 0.99, y * R * 0.99, -Math.cos(a) * q * R * 0.99], k * 3);
-			c.set(["#ffffff", "#dfe8ff", "#bfd2ff", "#ffe9c4"][Math.floor(rr() * 4)]).multiplyScalar(
-				0.35 + rr() * 0.65
-			);
-			c.toArray(col, k * 3);
-			siz[k] = big > 0.94 ? 8.5 : 3.4 + big * 2.6;
-		}
-		const sg = new THREE.BufferGeometry();
-		sg.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-		sg.setAttribute("color", new THREE.BufferAttribute(col, 3));
-		sg.setAttribute("aS", new THREE.BufferAttribute(siz, 1));
-		const su = {uK: {value: 1}, uP: {value: 1}},
-			stars = new THREE.Points(
-				sg,
-				new THREE.ShaderMaterial({
-					uniforms: su,
-					transparent: true,
-					depthWrite: false,
-					blending: THREE.AdditiveBlending,
-					vertexShader:
-						"attribute float aS;attribute vec3 color;uniform float uP;varying vec3 vC;void main(){vC=color;vec4 p=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position=p.xyww;gl_PointSize=aS*uP;}",
-					fragmentShader:
-						"uniform float uK;varying vec3 vC;void main(){float r=length(gl_PointCoord-.5)*2.;float a=exp(-r*r*5.)*(1.-smoothstep(.8,1.,r));gl_FragColor=vec4(vC*a*uK,1.);\n#include <colorspace_fragment>\n}"
-				})
-			);
-		stars.frustumCulled = false;
-		stars.renderOrder = 2;
-		g.add(stars);
+		const sky = heaven.sky(THREE, {lite: !HQ, wait: letPaint}),
+			R = sky.RADIUS,
+			g = sky.mesh;
 		scene.add(g);
-		byHour(q => {
-			q.sky.forEach((x, i) => u.uS.value[i].set(x));
-			const [oc, or, og, az, el, moon] = q.orb,
-				A = (az * Math.PI) / 180,
-				E = (el * Math.PI) / 180;
-			u.uO.value.set(oc);
-			u.uQ.value.set(or, og, moon);
-			u.uD.value.set(Math.sin(A) * Math.cos(E), Math.sin(E), -Math.cos(A) * Math.cos(E));
-			u.uC.value.set(q.cloud[0]);
-			u.uA.value = q.cloud[1];
-			/* below the horizon: land far down */
-			u.uG.value.set(q.hills[1]).lerp(new THREE.Color(q.fog), 0.18);
-			su.uK.value = q.stars;
-			stars.visible = q.stars > 0;
+		byHour(sky.set);
+		sky.picture.then(tx => {
+			if (dead) return tx.dispose();
+			bin.push(() => tx.dispose());
+			Map3D.redraw?.("sky");
 		});
 		const eye = new THREE.Vector3();
 		skyFollow = () => {
@@ -25684,25 +25648,23 @@ void main(){vec3 d=normalize(vD);float y=d.y;
 			/* a sun or moon cut by the upper edge comes down a little, at most 3 degrees */
 			if (P.city) {
 				const deg = Math.PI / 180,
-					d = u.uD.value,
-					top = Math.asin(camera.getWorldDirection(eye).y) + (camera.fov / 2 - 0.5 - u.uQ.value.x) * deg,
+					d = sky.at,
+					top = Math.asin(camera.getWorldDirection(eye).y) + (camera.fov / 2 - 0.5 - sky.size()) * deg,
 					over = Math.atan2(d.y - k, Math.hypot(d.x, d.z)) - top;
 				k += Math.min(3 * deg, Math.max(0, over));
 			}
 			g.position.set(camera.position.x, y - R * k, camera.position.z);
-			su.uP.value = Math.max(1, renderer.getPixelRatio());
 		};
 		/* where the sun or the moon stands on the screen, and its radius there (points) */
 		Map3D.orb = () => {
-			const v = u.uD.value.clone().multiplyScalar(R).add(g.position).project(camera),
+			const v = sky.at.clone().multiplyScalar(R).add(g.position).project(camera),
 				e = renderer.domElement.getBoundingClientRect();
 			return v.z > 1
 				? null
 				: [
 						e.left + ((v.x + 1) / 2) * e.width,
 						e.top + ((1 - v.y) / 2) * e.height,
-						((e.height / 2) * Math.tan((u.uQ.value.x * Math.PI) / 180)) /
-							Math.tan((camera.fov * Math.PI) / 360)
+						((e.height / 2) * Math.tan((sky.size() * Math.PI) / 180)) / Math.tan((camera.fov * Math.PI) / 360)
 					];
 		};
 		return g;
@@ -26296,41 +26258,6 @@ float way(vec2 p){return ${way.glsl};}
 			else if (m.name === "neon") tone(m, "sign");
 			else tone(m, "things");
 		};
-	/* the library is one picture: its painted blue panes below the roof get the light of the other windows */
-	const lib = (Map3D.lib ||= {value: 0}) /* one for the whole visit, like BEND */,
-		libLawn = (Map3D.lawn ||= {value: new THREE.Vector3()});
-	const litLibrary = o => {
-		const m = o.material;
-		/* its painted lawn takes the colour of the grass it lies on, its bushes that of the other bushes */
-		byHour(q => {
-			lib.value = litBy("grand");
-			const g = new THREE.Color("#4f7a42");
-			libLawn.value.set(g.r * q.land[0], g.g * q.land[1], g.b * q.land[2]);
-		});
-		if (m.userData.lib) return;
-		m.userData.lib = 1;
-		o.geometry.computeBoundingBox();
-		const b = o.geometry.boundingBox,
-			top = (b.min.y + (b.max.y - b.min.y) * 0.5).toFixed(3);
-		m.customProgramCacheKey = () => "library";
-		m.onBeforeCompile = sh => {
-			sh.uniforms.uWin = lib;
-			sh.uniforms.uLawn = libLawn;
-			sh.vertexShader =
-				"varying float vHi;\n" +
-				sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvHi=position.y;");
-			sh.fragmentShader =
-				"varying float vHi;uniform float uWin;uniform vec3 uLawn;\n" +
-				sh.fragmentShader.replace(
-					"#include <emissivemap_fragment>",
-					`vec3 pc=sampledDiffuseColor.rgb;float wp=smoothstep(.12,.35,pc.b-pc.r)*smoothstep(.03,.14,pc.b-pc.g)*step(vHi,${top})*uWin;
-float green=smoothstep(.1,.3,pc.g-pc.b)*smoothstep(-.02,.1,pc.g-pc.r)*(1.-smoothstep(2.3,2.9,vHi)),low=1.-smoothstep(.45,.7,vHi);
-diffuseColor.rgb=mix(diffuseColor.rgb,uLawn*mix(clamp(pc.g*1.9,.35,1.5),clamp(pc.g*1.3+.12,.7,1.12),low),green);
-diffuseColor.rgb*=1.-wp*.85;totalEmissiveRadiance+=vec3(1.,.62,.26)*wp*1.3;`
-				);
-		};
-		m.needsUpdate = true;
-	};
 	/* a round lamp: brighter where one looks into it, darker and warmer at its edge, so that it stays a ball */
 	const globe = m => {
 		if (m.userData.globe) return;
@@ -26351,6 +26278,8 @@ diffuseColor.rgb*=1.-wp*.85;totalEmissiveRadiance+=vec3(1.,.62,.26)*wp*1.3;`
 		});
 		return l;
 	};
+	/* how the town bends down towards its edge: set further below, known to every material that stands in it */
+	const BEND = (Map3D.bend ||= {uBend: {value: 0}, uBendC: {value: new THREE.Vector2()}});
 	const CITY = !!P.city,
 		MY = !CITY && !!P.mine,
 		OUT = CITY || MY;
@@ -26365,7 +26294,8 @@ diffuseColor.rgb*=1.-wp*.85;totalEmissiveRadiance+=vec3(1.,.62,.26)*wp*1.3;`
 		cityCols = [],
 		cityKind = "village",
 		cityLay = null,
-		puffXZ = [-13.6, 12.7],
+		live =
+			null /* what moves by itself in the town: leaves, petals, water, hands of clocks (seconds, place one looks at) */,
 		train = null,
 		street =
 			null; /* the people in the streets, the boards at the doors and the windows: follows the real numbers */
@@ -29995,7 +29925,6 @@ float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i)
 		return L;
 	}
 	/* the town bends gently away from the centre of view, so far streets drop toward the horizon */
-	const BEND = (Map3D.bend ||= {uBend: {value: 0}, uBendC: {value: new THREE.Vector2()}});
 	BEND.uBend.value =
 		CITY && !REDUCED
 			? 0.0008
@@ -30136,7 +30065,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		if (CITY) {
 			W.show?.(closeUp());
 			trainStep();
-			if (puffs.length && !REDUCED) puffTick();
+			live?.(REDUCED ? 3 : trainTime(), controls.target);
 		} else if (!OUT) {
 			camera.updateMatrixWorld();
 			const shadow = shade && renderer.shadowMap.enabled;
@@ -31518,33 +31447,6 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		if (composer) host.post.gp.enabled = retro;
 		fit();
 	};
-	/* town: soft smoke from the café chimney */
-	const puffs =
-		CITY && HQ && CG?.bld?.cafe
-			? [0, 1, 2, 3].map(k => {
-					const m = new THREE.Mesh(
-						new THREE.SphereGeometry(0.34, 12, 9),
-						new THREE.MeshLambertMaterial({
-							color: "#e8e0ea",
-							emissive: "#3a3448",
-							transparent: true,
-							depthWrite: false
-						})
-					);
-					scene.add(m);
-					return m;
-				})
-			: [];
-	const puffTick = () => {
-		const t0 = REDUCED ? 0.4 : performance.now() / 5200;
-		puffs.forEach((m, k) => {
-			const u = (t0 + k / 4) % 1;
-			m.position.set(puffXZ[0] + Math.sin(u * 5 + k) * 0.25 + u * 0.7, 6.9 + u * 3.4, puffXZ[1]);
-			m.scale.setScalar(0.55 + u * 1.3);
-			m.material.opacity = 0.5 * Math.min(1, u * 6) * (1 - u);
-		});
-	};
-	puffTick();
 	/* compile the shaders before the first frame needs them, where the browser can do that beside the page */
 	buildReady = true;
 	fit();
@@ -32627,7 +32529,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
      around it facing the square, and a little train that circles the whole town and stops at the station. Falls back to city() if it did not load */
 	/* what shows that others study: figures who walk from house to house (as many as really study now), a board with the number at every door, windows that are brighter where more
 	   people are. Nothing in it is made up: 見本 people are pale, carry their sign and are in no number */
-	function townLife(L, F) {
+	function townLife(L, F, light) {
 		const at = L.slots.map(s => {
 				/* beside the path, left of the door as one comes from the square, turned to whoever comes */
 				const a = Math.atan2(s.x, s.z),
@@ -32845,7 +32747,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 					() => {}
 				);
 			for (const m of toned.keys()) if (m.userData.place) setTone(m);
-			lib.value = litBy("grand");
+			light?.();
 			if (!crowd) return;
 			const r = whoTown().r,
 				s = trainTime();
@@ -32867,8 +32769,20 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		};
 	}
 	async function plazaCity() {
-		const L = CG.plaza.lay,
-			T = CG.plaza.parts;
+		const {lay: L, parts: T, folk, world, ground, nature} = CG.plaza,
+			day = nature.dayOf(townDay()),
+			calm = P.season === "off",
+			/* one material for all houses and things, one for the ground, one clock for everything that moves (js/world.js, js/ground.js, js/nature.js) */
+			clay = world.town(THREE, {lite: !HQ}),
+			alive = nature.nature(THREE, {day, bend: BEND, hq: HQ, reduced: REDUCED || calm}),
+			lamp = {value: 0},
+			halo = {value: 0},
+			wearSnow = {snow: 1},
+			made = (glow, o = wearSnow) => alive.alive(clay.material({glow}), o),
+			stone = made(lamp),
+			moving = [],
+			lights = [],
+			smoke = [];
 		openAir(TOWN.fog[0], TOWN.fog[1], 0.5, 24, 52, 130);
 		controls.minDistance = 7;
 		controls.maxDistance = 110;
@@ -32877,25 +32791,81 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		camera.updateProjectionMatrix();
 		const picks = [],
 			spots = [],
-			cols = L.cols.map(c => ({...c})),
-			LAND = /grass|hill|sand|ballast|stone|rock/;
-		for (const src of T.scenery) {
-			const m = src.clone();
-			/* the ground is a thin plate and the town bends: seen from both sides, its dark underside pokes through the top in large patches */
-			if (/grass/.test(m.name)) m.material.side = THREE.FrontSide;
-			tone(
-				m.material,
-				/glow/.test(m.name) ? "lamp" : /water/.test(m.name) ? "water" : LAND.test(m.name) ? "land" : "things"
-			);
-			if (/glow/.test(m.name)) globe(m.material);
-			if (HQ) {
-				m.receiveShadow = true;
-				m.castShadow = !/grass|hill|water|sand|ballast/.test(m.name);
+			cols = L.cols.map(c => ({...c}));
+		clay.colours(day.S.world);
+		byHour(q => {
+			lamp.value = q.lamp;
+			halo.value = q.lamp;
+			alive.U.uLight.value.set(q.air);
+		});
+		/* shapes of the town files bring enough corners for the bent world; big, flat or small ones throw no shadow */
+		const stand = (o, mat, cast = true, parent = scene) => {
+			const m = new THREE.Mesh(o.geometry, mat);
+			Object.assign(m.userData, {fine: true, noCast: !cast});
+			if (o.userData.at) {
+				m.position.set(...o.userData.at);
+				/* a shadow map is not drawn again for the hand of a clock */
+				m.userData.noCast = true;
+				moving.push([m, o.userData]);
 			}
-			/* flatter hills, so that there is sky above them */
-			if (/hill/.test(m.name)) m.scale.y = 0.62;
-			scene.add(m);
+			parent.add(m);
+			return m;
+		};
+		{
+			const g = ground.ground(THREE, L, {lite: !HQ});
+			g.colours(day.S.ground);
+			alive.alive(g.material, {cloud: HQ && !calm, snow: 0.7});
+			Object.assign(g.mesh.userData, {fine: true, noCast: true});
+			scene.add(g.mesh);
 		}
+		for (const [name, o] of Object.entries(T)) {
+			if (/^(tree|train)_/.test(name)) continue;
+			stand(o, name === "water" ? made(lamp, {}) : stone, /^square/.test(name));
+			for (const p of o.userData.lamps || []) lights.push(p);
+		}
+		/* trees: every kind is one shape drawn many times. The seasons colour the near ones one by one */
+		{
+			const kinds = L.trees.reduce((a, t) => ((a[t[4]] ||= []).push(t), a), {}),
+				wind = made(lamp, {wind: [0.9, 2.4, 1], snow: 1}),
+				o = new THREE.Object3D(),
+				c = new THREE.Color(),
+				/* a tree keeps its number between 0 and 1 all year */
+				own = t => (Math.sin(t[0] * 12.9 + t[1] * 78.2) * 43758.5) % 1,
+				green = ["leaf1", "leaf2", "leaf1"];
+			for (const [kind, list] of Object.entries(kinds)) {
+				const src = T[kind];
+				if (!src) continue;
+				const near = !/far|pine/.test(kind),
+					g = new THREE.BufferGeometry(),
+					leaf = new Float32Array(list.length * 3);
+				for (const k in src.geometry.attributes) g.setAttribute(k, src.geometry.attributes[k]);
+				g.setIndex(src.geometry.index);
+				const im = new THREE.InstancedMesh(g, wind, list.length);
+				list.forEach((t, i) => {
+					o.position.set(t[0], 0, t[1]);
+					o.rotation.y = t[3];
+					o.scale.setScalar(t[2]);
+					o.updateMatrix();
+					im.setMatrixAt(i, o.matrix);
+					if (kind === "tree_pine") return;
+					/* the wide trees are the ones that blossom first */
+					let u = Math.abs(own(t)) * (kind === "tree_c" ? 0.4 : 1),
+						col = day.S.world[green[Math.floor(u * 99) % 3]];
+					for (const [share, k] of day.S.trees) {
+						if (u < share) {
+							col = k;
+							break;
+						}
+						u -= share;
+					}
+					c.set(col).toArray(leaf, i * 3);
+				});
+				if (kind !== "tree_pine") g.setAttribute("leaf", new THREE.InstancedBufferAttribute(leaf, 3));
+				Object.assign(im.userData, {fine: true, noCast: !near});
+				scene.add(im);
+			}
+		}
+		await slice();
 		/* buildings stand in a ring and face the square; each one is a tap target and a row of solid circles you walk into to enter */
 		const NAME = {
 			cafe: "cityCafe",
@@ -32924,32 +32894,48 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			obs: "#bcd0ff"
 		};
 		const bb = new THREE.Box3(),
-			light = [];
+			light = [],
+			/* how bright the windows of a house are says how many study inside */
+			panes = [],
+			relight = () => {
+				for (const [glow, map] of panes) glow.value = litBy(map);
+			};
 		for (const s of L.slots) {
-			const src = CG.bld[s.name];
-			if (!src) continue;
-			const g = src.clone(true);
+			const src = CG.bld[s.name],
+				g = new THREE.Group(),
+				/* the library, and a house that still has its old shape, bring materials of their own */
+				old = !src.geometry?.attributes.clay;
 			g.position.set(s.x, 0, s.z);
 			g.rotation.y = s.ry;
-			g.traverse(m => {
-				if (!m.isMesh) return;
-				/* the windows of every house have a material of their own: how bright they are says how many study inside */
-				if (WIN_MAT.test(m.material.name)) {
-					const own = (m.material = m.material.clone());
-					own.userData.place = s.map;
-					bin.push(() => own.dispose());
-				}
-				litWindows(m.material);
-				m.userData.fine = !m.material.map;
-				if (m.material.map) litLibrary(m);
-				if (HQ) m.castShadow = m.receiveShadow = true;
-			});
 			g.userData.unit = 1;
 			scene.add(g);
-			await slice();
 			g.updateMatrixWorld(true);
+			if (old) {
+				const b = src.clone(true);
+				b.traverse(m => {
+					if (!m.isMesh) return;
+					if (WIN_MAT.test(m.material.name)) {
+						const own = (m.material = m.material.clone());
+						own.userData.place = s.map;
+						bin.push(() => own.dispose());
+					}
+					litWindows(m.material);
+					m.userData.fine = true;
+				});
+				g.add(b);
+			} else {
+				const glow = {value: 0},
+					mat = made(glow),
+					put = ([x, y, z, ...more]) => [...g.localToWorld(new THREE.Vector3(x, y, z)).toArray(), ...more];
+				panes.push([glow, s.map]);
+				for (const o of [src, ...CG.moving.filter(o => o.name.startsWith(s.name + "__"))])
+					stand(o, mat, true, g);
+				for (const p of src.userData.lamps || []) lights.push(put(p));
+				if (src.userData.smoke) smoke.push(put(src.userData.smoke));
+			}
+			await slice();
 			bb.setFromObject(g);
-			const h = bb.max.y,
+			const h = src.userData.top || bb.max.y,
 				act = "m:" + s.map,
 				fx = Math.sin(s.ry),
 				fz = Math.cos(s.ry),
@@ -32970,14 +32956,6 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 				const u = n < 2 ? 0 : (i / (n - 1) - 0.5) * (s.half * 2 - r * 1.6);
 				cols.push({x: s.x + fx * cz + Math.cos(s.ry) * u, z: s.z + fz * cz - Math.sin(s.ry) * u, r, act});
 			}
-			lampLight(
-				GLOW[s.map] || "#ffcf8a",
-				HQ ? 8 : 6,
-				12,
-				s.x + fx * (s.front + 2.5),
-				2.5,
-				s.z + fz * (s.front + 2.5)
-			);
 			/* light from the windows all round, and a brighter pool in front of the door */
 			light.push([s.x + fx * cz, s.z + fz * cz, s.half * 2 + 7, dep + 7, s.ry, 0.5, GLOW[s.map]]);
 			light.push([
@@ -32994,19 +32972,12 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 				map: s.map,
 				name: NAME[s.map],
 				x: s.x + fx * cz,
-				y: s.map === "light" ? 21 : h + 1.6,
+				y: h + 1.6,
 				half: s.half,
 				z: s.z + fz * cz
 			});
-			if (s.map === "cafe") {
-				const lx = 2.4,
-					lz = -1.3;
-				puffXZ = [
-					s.x + Math.cos(s.ry) * lx + Math.sin(s.ry) * lz,
-					s.z - Math.sin(s.ry) * lx + Math.cos(s.ry) * lz
-				];
-			}
 		}
+		byHour(relight);
 		/* the gate to My Home on the south path */
 		{
 			const [x, z] = L.gate,
@@ -33027,32 +32998,59 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			scene.add(v);
 			spots.push({key: "my", name: "mapMy", sub: "mapMySub", x, y: 5.6, z});
 		}
-		/* warm pools of light under the street lamps and on both sides of the gate, a cool light on the fountain */
-		for (const [x, z] of L.lamps) light.push([x, z, 10.5, 10.5, 0, 0.75]);
+		/* warm pools of light under the street lamps and on both sides of the gate, and a soft halo around everything that shines */
+		for (const [x, z, y = 3] of L.lamps) {
+			light.push([x, z, 10.5, 10.5, 0, 0.75]);
+			lights.push([x, y, z, 0.5]);
+		}
 		for (const d of [-2.4, 2.4]) light.push([L.gate[0] + d, L.gate[1], 6.5, 6.5, 0, 0.6]);
 		pools(light);
-		lampLight("#bfe0ff", HQ ? 12 : 9, 16, 0, 4, 0);
+		{
+			const h = world.halos(
+				THREE,
+				lights.map(([x, y, z, r, c]) => [x, y, z, r * 7, c]),
+				BEND,
+				{strength: halo}
+			);
+			byHour(q => (h.visible = q.lamp > 0));
+			scene.add(h);
+		}
+		/* in the air, by day and by night */
+		{
+			const beds = [45, 135, 225, 315].map(a => [
+					Math.sin((a * Math.PI) / 180) * 12,
+					Math.cos((a * Math.PI) / 180) * 12,
+					2.5
+				]),
+				[px, pz] = L.pond || [-5.69, 21.25],
+				add = (o, when = () => true) => {
+					if (!o) return;
+					scene.add(o);
+					byHour(q => (o.visible = when(q)));
+				};
+			add(alive.smoke(smoke));
+			add(alive.air());
+			add(alive.butterflies(beds), q => q.lamp < 0.5);
+			add(alive.birds(), q => q.lamp < 1);
+			add(alive.fireflies([[px, pz, 4.5]]), q => q.lamp > 0.5);
+		}
 		/* the train: a locomotive and three cars on the ring track. It runs once round the town and waits at the station */
 		{
 			const R = L.track,
 				stopA = Math.PI + 0.2,
-				parts = [[T.loco, 0]];
+				rail = made(lamp, {}),
+				parts = [[T.train_loco, 0]];
 			let off = 2.6;
 			for (let k = 0; k < 3; k++) {
 				off += 0.5 + 3.3;
-				parts.push([T.car, off]);
+				parts.push([T.train_car, off]);
 				off += 3.3;
 			}
 			const cars = parts.map(([src, o]) => {
 				/* throws no shadow: it would be a dark strip on dark gravel, and the whole town would be drawn a second time for it four times a second */
-				const m = src.clone(true);
-				m.traverse(x => x.isMesh && litWindows(x.material));
-				/* a car is often a single shape: the group around it is what moves */
 				const car = new THREE.Group();
-				m.position.set(0, 0, 0);
-				m.rotation.y = 0;
 				car.userData.moves = 1;
-				car.add(m);
+				stand(src, rail, false, car);
 				scene.add(car);
 				return [car, o];
 			});
@@ -33077,7 +33075,17 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			at(REDUCED ? 0 : performance.now() / 1000);
 			train = {cars, at};
 		}
-		street = townLife(L, CG.plaza.folk);
+		street = townLife(L, folk, relight);
+		live = (s, at) => {
+			clay.time.value = s;
+			alive.step(s, at);
+			for (const [o, {spin, sway}] of moving) {
+				if (spin) o.rotation.set(...spin.map(v => v * s));
+				if (sway)
+					o.rotation["xyz"[sway[0]] || sway[0]] =
+						((sway[1] * Math.PI) / 180) * Math.sin((s / sway[2]) * Math.PI * 2);
+			}
+		};
 		for (const c of street.cols) cols.push(c);
 		const W0 = L.walk;
 		return {

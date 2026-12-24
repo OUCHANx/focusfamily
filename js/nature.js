@@ -2,7 +2,7 @@
    birds, fireflies. Everything that moves is worked out on the graphics chip from one clock: a picture costs the processor one number. No file is loaded, and with less
    motion nothing moves.
      dayOf(date)                          {key, S, snow, air, much, wind, lights, pine}: what kind of day it is
-     nature(THREE, {day, bend, hq, reduced}) {alive(material, …), air(), butterflies(spots), birds(), fireflies(spots), fountain(…), step(seconds, place)} */
+     nature(THREE, {day, bend, hq, reduced}) {alive(material, …), air(), butterflies(spots), birds(), fireflies(spots), smoke(spots), fountain(…), step(seconds, place)} */
 
 /* ---------- the year ----------
    world: colours of PALETTE (world.js), leaves of hedges and trees; ground: colours of COLOURS (ground.js); trees: [part of the round trees, their colour];
@@ -369,10 +369,31 @@ float s=(.055+.05*aS.z)*smoothstep(0.,.06,u)*smoothstep(1.,.93,u);vN=.75+.25*nor
 		return [o, add(rg, rm, "rings")];
 	};
 
+	/* ---------- smoke and steam from chimneys: spots [x, y, z] ---------- */
+	const smoke = spots => {
+		if (!spots.length) return null;
+		const each = 5,
+			g = quads(spots.length * each, 41),
+			c = new Float32Array(spots.length * each * 4);
+		for (let k = 0; k < spots.length * each; k++) c.set([...spots[Math.floor(k / each)], (k % each) / each], k * 4);
+		g.setAttribute("aP", new THREE.InstancedBufferAttribute(c, 4));
+		const m = own(
+			"ff-smoke",
+			{},
+			`float u=fract(aP.w+uT*.11);p=aP.xyz+vec3(sin(u*5.+aS.x*6.)*.22+u*.9,u*3.2,u*.3);vN=min(1.,u*7.)*(1.-u);
+p+=(vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0])*position.x+vec3(viewMatrix[0][1],viewMatrix[1][1],viewMatrix[2][1])*position.y)*(.55+u*1.5);`,
+			"vec2 q=vU*2.-1.;float d=length(q),w=fwidth(d);if(d>1.)discard;c=vec4(mix(vec3(.84,.85,.97),vec3(1.),smoothstep(-.12,.02,dot(q,vec2(-.55,.75))+.25)),(1.-smoothstep(1.-w*1.5,1.,d))*vN*.85);",
+			{soft: true}
+		);
+		m.vertexShader = m.vertexShader.replace("attribute vec4 aS;", "attribute vec4 aS;attribute vec4 aP;");
+		return add(g, m, "smoke");
+	};
+
 	return {
 		U,
 		day,
 		alive,
+		smoke,
 		air,
 		butterflies,
 		birds,

@@ -5310,7 +5310,8 @@ $$;
 
 -- ---------- 2. 運営の合言葉 ----------
 -- 見本の合言葉が残っていたら、行ごと消す（もともと通らないが、だれでも知っている言葉を置いておかない）
-delete from public.admin_config where pass_hash = extensions.crypt('ここに合言葉', pass_hash);
+delete from public.admin_config c where exists (select 1 from unnest(array['ここに合言葉', 'ここを新しい合言葉にする', 'ここを自分だけの長い合言葉に変える']) s
+  where c.pass_hash = extensions.crypt(s, c.pass_hash));
 
 -- src どこからか（ネットの住所を、合言葉の行といっしょに元にもどせない形にしたもの）/ short 15文字より短い合言葉だったか
 alter table public.admin_attempts add column if not exists src text not null default '';
@@ -5344,6 +5345,12 @@ create or replace function public._admin_wait() returns boolean
 language sql security definer set search_path = public as $$
   select count(*) >= 5 and max(at) > clock_timestamp() - interval '3 seconds'
   from admin_attempts where short and at > clock_timestamp() - interval '15 minutes';
+$$;
+
+-- 見本の合言葉（説明の文の中に書いてあるもの）。前に案内した文も、保存されていても通さない
+create or replace function public._admin_sample(p_pass text) returns boolean
+language sql immutable set search_path = public as $$
+  select regexp_replace(coalesce(p_pass, ''), '[\s「」『』''"]', '', 'g') in ('ここに合言葉', 'ここを新しい合言葉にする', 'ここを自分だけの長い合言葉に変える');
 $$;
 
 -- 'ok' 正しい合言葉 / 'tok' 生きている入場券 / 'bad' ちがった / 'wait' 確かめなかった（どの返事も、待たせずにすぐ返す）

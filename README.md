@@ -90,7 +90,7 @@ node ci.mjs screens   # 画面とタイマーの検査（Chrome で、スマホ�
 
 13 の `supabase/schema12b.sql` は、14 のあとに Run しても大丈夫です。14 を Run したあとで古いファイルをもう一度 Run したときは、最後に `supabase/schema11.sql`、`supabase/schema13.sql`、`supabase/schema14.sql` の順でもう一度 Run します。足りないファイルや順番のまちがいは、運営の画面（`admin.html`）のいちばん上に出ます。
 
-**いま動いているデータベースを新しくするとき**は、`supabase/update.sql` を貼って1回 Run します。まだ Run していないファイル（いまは `schema12.sql` から `schema14.sql` まで）が、順番に入っています。`schema12.sql` をもう Run していても大丈夫です。先に `main` に入れてサイトが新しくなってから、Run します。
+**いま動いているデータベースを新しくするとき**は、`supabase/update.sql` を貼って1回 Run します。まだ Run していないファイル（いまは `supabase/schema12.sql` から `supabase/schema14.sql` まで）が、順番に入っています。`supabase/schema12.sql` をもう Run していても大丈夫です。先に `main` に入れてサイトが新しくなってから、Run します。
 
 `supabase/schema*.sql` を変えたら `node tools/allsql.mjs` で `supabase/all.sql` と `supabase/update.sql` を作り直します。新しい設定は、いつも次の番号のファイルになります。
 

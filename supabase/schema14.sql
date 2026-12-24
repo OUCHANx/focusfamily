@@ -791,6 +791,16 @@ create index if not exists admin_acts_at on public.admin_acts (at);
 create index if not exists user_reports_message on public.user_reports (message_id) where message_id is not null;
 alter table public.admin_acts enable row level security;
 
+-- アカウントが消えたら、その人の @ID も記録から消す（いつ・何をしたか・メモは180日まで残る）
+create or replace function public._acts_forget() returns trigger
+language plpgsql set search_path = public as $$
+begin
+  new.ref := '';
+  return new;
+end $$;
+drop trigger if exists acts_forget on public.admin_acts;
+create trigger acts_forget before update of target on public.admin_acts for each row when (old.kind = 'user' and old.target is not null and new.target is null) execute function public._acts_forget();
+
 -- これまでにしたこと（schema13.sql の記録に残っている分）を1回だけ写す
 do $$ begin
   if not exists (select 1 from public.schema_done where key = 'schema14_acts') then

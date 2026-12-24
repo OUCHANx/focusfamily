@@ -38,7 +38,7 @@ const look = () => p.evaluate(async () => { window.__ff.Map3D.update(); await ne
 const a = await look();
 say(!a.painted, "chairs keep the room's own colour");
 say(a.free.length > 5 && a.free.length <= a.chairs && a.mine < 0, "choosing: a ring under every free chair", `${a.free.length} of ${a.chairs}`);
-say(a.people?.drawn > 0 && Math.abs(a.feet - 0.305) < 0.001, "other people sit there, a bar carries their feet", JSON.stringify(a.people));
+say(a.people?.drawn > 0 && Math.abs(a.feet - 0.327) < 0.001, "other people sit there, a bar carries their feet", JSON.stringify(a.people));
 await p.screenshot({path: path.join(OUT, "choosing.png")});
 /* people who study: with less motion nobody moves; otherwise everybody writes and does something else now and then, each at a time of their own, and the hands never go through the desk */
 const life = await p.evaluate(() => {
@@ -54,7 +54,7 @@ const life = await p.evaluate(() => {
 });
 say(life.still, "less motion: people at a desk hold still");
 say(["nod", "page", "sip", "stretch", "think"].every(k => life.kinds.includes(k)) && life.same < 0.01, "people turn pages, think, sip, nod and stretch, not all together", life.kinds.join());
-say(life.low > 0.83, "no hand sinks into the desk", life.low.toFixed(3));
+say(life.low > 0.79, "no hand sinks into the desk (top .777)", life.low.toFixed(3));
 const seat = a.free.at(-1);
 await p.evaluate(i => window.__ff.select(i), seat);
 const c = await look();

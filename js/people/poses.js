@@ -70,7 +70,7 @@ export const POSES = {
 };
 /* legs of whoever sits: thighs level, knees over the edge of the seat, soles level at FOOT metres (on a foot rest, see FRAME.md) */
 export const SITTING = {legR: [1.5, -0.05, 0.06, -1.5, 1.08], legL: [1.5, -0.05, 0.06, -1.5, 1.08]};
-export const FOOT = 0.305;
+export const FOOT = 0.327;
 
 /* steps: ph runs 2π for two steps; speed 0..1. A step is about .36 m long, so ph = way * 2π / .72 */
 export function walk(ph, speed = 1) {

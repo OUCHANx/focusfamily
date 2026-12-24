@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-RAcebwocl7sDdiPuIF8Hz5KGNT/aVUz9HeuUXc/h7/U=' 'sha256-1RhutA/C5GKCgzQLTIcpCeqaYvYJqgWfLS6YY+9f92w=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-dKaOe+0jIImIinghNq98jDuznAEY6bKxCsOYlhv+Z3w='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-RAcebwocl7sDdiPuIF8Hz5KGNT/aVUz9HeuUXc/h7/U=' 'sha256-un/sxjViThzhhBIlVc+jjBIhbaHm/xb+qJbYL8Ce814=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-KX0nMdMinwarNYqYInoQVK1rs9eu/CvT61l3ZayRcbI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -198,7 +198,7 @@ try {
 		"./js/people/face.js": "./js/people/face.js?v=38ab40",
 		"./js/people/look.js": "./js/people/look.js?v=85d625",
 		"./js/people/plain.js": "./js/people/plain.js?v=d87843",
-		"./js/people/poses.js": "./js/people/poses.js?v=7eb081",
+		"./js/people/poses.js": "./js/people/poses.js?v=134857",
 		"./js/plan.js": "./js/plan.js?v=d12f09",
 		"./js/qr.js": "./js/qr.js?v=699684",
 		"./js/quests.js": "./js/quests.js?v=9c95e0",
@@ -12472,7 +12472,7 @@ const FILES = {
 	"js/people/face.js": "38ab40",
 	"js/people/look.js": "85d625",
 	"js/people/plain.js": "d87843",
-	"js/people/poses.js": "7eb081",
+	"js/people/poses.js": "134857",
 	"js/plan.js": "d12f09",
 	"js/qr.js": "699684",
 	"js/quests.js": "9c95e0",
@@ -27975,9 +27975,9 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		/* the feet stand on a bar between the front legs of the chair, as high as the soles (poses.js, FOOT) */
 		footBar = inst(
 			mergeGeometries([
-				new THREE.BoxGeometry(0.44, 0.028, 0.075).translate(0, (CH?.FOOT ?? 0.305) - 0.014, -0.285),
+				new THREE.BoxGeometry(0.44, 0.028, 0.075).translate(0, (CH?.FOOT ?? 0.327) - 0.014, -0.285),
 				...[-0.2, 0.2].map(x =>
-					new THREE.BoxGeometry(0.03, 0.024, 0.1).translate(x, (CH?.FOOT ?? 0.305) - 0.016, -0.215)
+					new THREE.BoxGeometry(0.03, 0.024, 0.1).translate(x, (CH?.FOOT ?? 0.327) - 0.016, -0.215)
 				)
 			]),
 			M(new THREE.Color(cLegs), {roughness: 0.75})
@@ -30945,7 +30945,7 @@ float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i)
 			chairs: chairSeat.count,
 			/* the height of the bar under the feet */
 			feet: CH?.FOOT,
-			people: crowd ? {drawn: crowd.used, parts: [...crowd.batches.values()].filter(b => b.n).length} : null,
+			people: crowd ? {drawn: crowd.used, outfits: crowd.shapes.size} : null,
 			/* the 灯り精 on my desk: its stage, how far it stands from the pile of books, how strongly it shines by itself, and the triangles of all nine steps */
 			buddy: spr.visible && {
 				stage: +SPR.key[0],

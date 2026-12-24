@@ -6,6 +6,9 @@ a = sys.argv[sys.argv.index("--")+1:]; SRC, OUT, REACH = a[0], a[1], float(a[2])
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=SRC, merge_vertices=False)
 bpy.context.view_layer.update()
+if os.path.basename(SRC) == "kaykit.glb":   # the pictures of the packs, tinted towards our palette (every picture once)
+    from kaykit import tint
+    for i in [i for i in bpy.data.images if i.size[0]]: tint(i)
 ms = [o for o in bpy.data.objects if o.type == "MESH"]
 for o in ms:
     low = min((o.matrix_world @ v.co).z for v in o.data.vertices)

@@ -28,12 +28,12 @@ P = {}
 # chair seat .5 x .48 x .09 centred; chair back .5 x .62 x .08 centred; legs: four tapered legs, origin at floor
 P["chairSeat"] = join("chairSeat", [cube(.5, .48, .09, bev=.035)])
 P["chairBack"] = join("chairBack", [cube(.5, .08, .5, z=.06, bev=.035), cube(.46, .07, .1, z=-.27, bev=.03)])
-P["chairLegs"] = join("chairLegs", [cyl(.026, .02, .44, x=x, y=y, z=.22, v=8) for x in (-.21, .21) for y in (-.2, .2)])
+P["chairLegs"] = join("chairLegs", [cyl(.026, .02, .44, x=x, y=y, z=.22, v=7) for x in (-.21, .21) for y in (-.2, .2)])
 # ---- books: cream pages and a cover. Every piece has its own colour; "tint" pieces take the colour the app gives to the desk (its alpha is 0, see bookMat in index.html)
 def lin(h): return [((v+.055)/1.055)**2.4 if v > .04045 else v/12.92 for v in (int(h[i:i+2], 16)/255 for i in (1, 3, 5))]
 PAGE, LINE, BAND = lin("#f4e8cc"), lin("#b9a88c"), lin("#e8c27a")
-def paint(o, c=None):   # c: own colour; None: the colour of the desk
-    ca = o.data.color_attributes.new("Zone", "FLOAT_COLOR", "POINT"); v = [*(c or (1, 1, 1)), 1 if c else 0]
+def paint(o, c=None):   # c: own colour; None: the colour of the desk; "mid", "top": index.html chooses one of four by the place of the desk (bookMat)
+    ca = o.data.color_attributes.new("Zone", "FLOAT_COLOR", "POINT"); v = [1, 1, 1, {"mid": .25, "top": .5}[c]] if isinstance(c, str) else [*(c or (1, 1, 1)), 1 if c else 0]
     ca.data.foreach_set("color", v*len(o.data.vertices)); return o
 def solid(name, rings, close=True):
     """skin between rings of equal length (lists of points), ends closed"""
@@ -76,7 +76,7 @@ def open_book():
             me = bpy.data.meshes.new("line"); bm.to_mesh(me); bm.free(); o = bpy.data.objects.new("line", me); bpy.context.collection.objects.link(o); g.append(paint(o, LINE))
     return g
 P["books"] = join("books", open_book())
-P["stack"] = join("stack", book(.23, .17, .052, 0, 0) + book(.205, .155, .044, .052, .22, cover=lin("#c79a55")) + book(.185, .14, .036, .096, -.16, cover=lin("#5d8076")))
+P["stack"] = join("stack", book(.23, .17, .052, 0, 0) + book(.205, .155, .044, .052, .22, cover="mid") + book(.185, .14, .036, .096, -.16, cover="top"))
 
 # ---- soft shade: the chair as it stands in the room, the books on the desk
 def at(o, y, z): o.location = (0, y, z)

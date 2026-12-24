@@ -23,6 +23,28 @@ All UI is cream paper with brown ink over the night-town 3D, built token → com
 - States: `--green` break/open, `--purple` solo card, `--pink` cosmetics only, `--danger` destructive (remove, block, delete)
 - 3D world: every plain material snaps to the 24-colour palette `PAL` in index.html (woods, creams, stones, greens, night blues, brick reds, pinks, warm golds, one purple). Add a colour to `PAL` rather than inventing one per object.
 
+### A palette card for every room
+Three base colours for the large surfaces, one accent for small things (at most a tenth of the picture), one colour of the light. Something new in a room takes a colour of its card or a wood or plant colour from `PAL`; a second loud colour does not belong there. The people, their clothes and their books may have any colour: they are what one should look at.
+
+| Room | Base colours | Accent | Light |
+|---|---|---|---|
+| 中央図書館 `grand` | walnut #5a3523, parchment #cfc2ad, desk leather #2f4f3c | burgundy #5a2440 (carpet) | #ffe3c8 |
+| 放課後の教室 `class` | honey wood #b07a4a, plaster #efe0c4, blackboard #2f4a3a | gold #e0b050 | #ffe2c4 |
+| カフェ・ブルーム `bloom` | plaster #efe6da, sage #66806a, walnut #7a4a2e | terracotta #c97a5a (arches, sign, flowers) | #ffd2a8 |
+| 夜行列車ほしぞら号 `train` | night blue #27314f, cream #e8dcc4, walnut #7a4a2e | burgundy #7a2a34 (runner) | #ffd2a0 |
+| カフェ・よあけ `cafe` | soft brick #93604a, coffee #5a3523, oak #a8784a | brass #d8a85a | #ffc890 |
+| 大灯台の展望室 `light` | ivory #e6dccb, walnut #7a4a2e, sea blue #3f5a7c | brass #b07a3c | #ffd27a |
+| 天文台 `obs` | night violet #2a2440, slate #50567c, dark wood #5a3a24 | gold #c9a24a | #c8b8ff |
+| 温室 `green` | soft terracotta #ae7159, leaf #4f8a48, oak #9a6a3e | white iron #f0f2f0 | #ffe0a8 |
+| 和の自習室 `wa` | straw #c9c08a, clay plaster #cdb78f, dark wood #5a3a24 | one red #c0302a (seal, a flower) | through the paper: #ffecd0, at night #ffcf94 |
+| 屋上テラス `roof` | deck wood #8a6a4e, slate #3a3a48, leaf #3f8a45 | warm bulbs #ffd27a | #ffc890 |
+| 深夜の自習室 `night` | cream #e0cfb2, walnut #7a4a2e, night blue #36415f | gold #e0b050 (kettle, notes) | #ffdcb0, low along the walls |
+
+- The furniture and plants from KayKit are pulled towards `PAL` when their file is built (`tint()` in tools/blender/kaykit.py); do not put a second tint on them in the app.
+- 和の自習室 has no lanterns: by day the light comes through the paper of the shoji with the shade of the bamboo on it, at night from the walkway behind them.
+- 深夜の自習室 is the calm room of the serious ones, not an office: no white desks, no plain colours on the partitions, a window with the lit town, light along the foot of the walls instead of lamps.
+- The 灯り精 on my desk (`sprShape`) is a small figure with a face, one more thing about it in every stage (たね火: a tuft of fire, ほたる: wings, ろうそく: a flame, ランタン: cap and handle, 灯台: a roof). It is matte, stands beside the book and looks at the student; its shine is soft and weak, strongest at night. It must never look like a lamp.
+
 ## Type
 - Zen Maru Gothic for everything. Sizes only from `--fs-1`…`--fs-7` (12/13/15/17/20/26/34; nothing under 12px) plus the big timer digits.
 - Numbers that change (timer, wallet, counts) use tabular numerals; counts roll to their new value instead of jumping.

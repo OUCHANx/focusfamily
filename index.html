@@ -20167,8 +20167,9 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			])
 				B(hg, 0.04, 0.46, 0.04, "#4a3222", -8 + dx, 0.23, -5.05 + dz);
 			B(hg, 0.4, 0.04, 0.28, "#f3ead8", -8, 0.82, -5.85);
-			add(hg, new THREE.BoxGeometry(0.13, 0.2, 0.13), glowM("#ffd58e", 2.2), -7.5, 0.95, -6);
-			B(hg, 0.16, 0.03, 0.16, "#2b2320", -7.5, 0.82, -6);
+			/* two books on the desk (no lamp) */
+			B(hg, 0.24, 0.05, 0.3, "#5f8a9a", -7.52, 0.825, -5.93);
+			B(hg, 0.21, 0.045, 0.27, "#e0a458", -7.53, 0.872, -5.94).rotation.y = 0.22;
 			/* wardrobe by the door */
 			B(hg, 0.9, 1.6, 0.5, "#8a5a3a", -9.5, 0.8, -7.1);
 			B(hg, 0.04, 1.4, 0.02, "#5a3a22", -9.5, 0.8, -6.84);

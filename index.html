@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-OngEJEKSnrSpfL5Bz4xvwsD1mNkWnCVqXE4kSDFUG9s=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-RV8aT2CC/BqABBzaE4x60vqMYnu3As2+V0+XxzIIxEc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co wss://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-OngEJEKSnrSpfL5Bz4xvwsD1mNkWnCVqXE4kSDFUG9s=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-K8abK4wQzPKz0a3Wkxn4oFj03AWhrYqGCapbIambBbs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co wss://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -30212,6 +30212,7 @@ setInterval(() => {
 /* ================= the one road: the character of the student, its stations and the reader of the story =================
    When something opens and how the character looks stands in js/journey.js; the texts and pictures of the story in js/story.js, loaded when they are needed. */
 Object.assign(I18N.ja, {
+	farOff: "勉強を続けると開きます",
 	wyT: "道のり",
 	wyHelp: "道は、勉強した時間だけ進みます。お金では進みません。",
 	wyHere: "いま\nここ",
@@ -30305,6 +30306,7 @@ const Story = {
 };
 /* whole hours without 「0分」 */
 const hourly = m => (m >= 60 && m % 60 === 0 ? t("wyHour", {h: m / 60}) : hmFmt(m));
+const STEP_NAME = ["spS1", "spS2", "spS3", "spS4", "spS5", "spS6", "spS7", "spS8", "spS9"];
 const Road = {
 	way: null,
 	all(min) {
@@ -30339,7 +30341,7 @@ const Road = {
 						? t("wyEp", {x: WAY.TITLE[x.id]})
 						: x.k === "step"
 							? open
-								? t("wyStep", {x: t("spS" + x.id)})
+								? t("wyStep", {x: t(STEP_NAME[x.id - 1])})
 								: t("wyGrow")
 							: t("wyStone", {x: x.id});
 	},
@@ -30376,7 +30378,7 @@ const Road = {
 					: x.k === "look"
 						? AVM.PRESETS[x.id].name
 						: x.k === "step"
-							? t("spS" + x.id)
+							? t(STEP_NAME[x.id - 1])
 							: x.k === "stone"
 								? t("wyHour", {h: x.id})
 								: WAY.TITLE[x.id];
@@ -30605,7 +30607,11 @@ function renderStory() {
 	$("sprite").innerHTML =
 		`<svg class="rg" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="96"/>${m > 0 && g.pct > 0 ? `<circle class="on" cx="100" cy="100" r="96" pathLength="100" stroke-dasharray="${g.pct.toFixed(1)} 100"/>` : ""}</svg><span class="sky">${mySpirit({mood, near: true, still: false})}</span>`;
 	$("spriteName").innerHTML =
-		m > 0 ? (P.spName ? `${esc(P.spName)}<span>（${t("spS" + g.n)}）</span>` : t("spS" + g.n)) : t("spNone");
+		m > 0
+			? P.spName
+				? `${esc(P.spName)}<span>（${t(STEP_NAME[g.n - 1])}）</span>`
+				: t(STEP_NAME[g.n - 1])
+			: t("spNone");
 	$("spriteEdit").hidden = m <= 0;
 	$("spriteEdit").open = false;
 	$("spriteIn").value = P.spName || "";

@@ -65,12 +65,15 @@ export const POSES = {
 	},
 	/* both hands on the table, looks up */
 	listen: {sit: 1, at: [0, 0, -0.06], torso: [-0.1, 0, 0], head: [0, 0.05, 0.05], toR: [0.09, 0.797, -0.44, 0.9, [0.8, -0.5, 0.1]], toL: [-0.09, 0.797, -0.45, 0.9, [0.8, -0.5, 0.1]], handR: "hand_open", handL: "hand_open", palmR: 1, palmL: 1},
-	/* a chair without a table: hands on the knees */
+	/* on a flat cushion on the floor, cross-legged (see FLOOR); on a chair without a table: hands on the knees */
+	floor: {sit: 1, torso: [0.02, 0, 0], head: [0, 0, 0.04], toR: [0.12, 0.6, -0.15, 0.9, [0.9, 0, 0.3]], toL: [-0.12, 0.6, -0.15, 0.9, [0.9, 0, 0.3]], legR: [2.454, -0.265, -1.603, -1.855, 1], legL: [2.495, -0.327, -1.533, -2.322, 1], flat: 0},
 	seat: {sit: 1, torso: [0.02, 0, 0], head: [0, 0, 0.04], toR: [0.09, 0.6, -0.16, 0.9, [0.9, 0, 0.3]], toL: [-0.09, 0.6, -0.16, 0.9, [0.9, 0, 0.3]]}
 };
 /* legs of whoever sits: thighs level, knees over the edge of the seat, soles level at FOOT metres (on a foot rest, see FRAME.md) */
 export const SITTING = {legR: [1.5, -0.05, 0.06, -1.5, 1.08], legL: [1.5, -0.05, 0.06, -1.5, 1.08]};
 export const FOOT = 0.327;
+/* whoever sits on a flat cushion on the floor (the room with straw mats): cross-legged, one foot before the other, the soles turned with the legs */
+export const FLOOR = {legR: [2.454, -0.265, -1.603, -1.855, 1], legL: [2.495, -0.327, -1.533, -2.322, 1], flat: 0};
 
 /* steps: ph runs 2π for two steps; speed 0..1. A step is about .36 m long, so ph = way * 2π / .72 */
 export function walk(ph, speed = 1) {

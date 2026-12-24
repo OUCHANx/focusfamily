@@ -1,5 +1,5 @@
 /* The country outside the town: the ground and the hills around My Home, the greenhouse and the house of the roof terrace. Everything is worked out from the place, no picture
-   is loaded. The colours belong to this place and to the hour, not to the light alone: grass turns gold in the evening and blue at night instead of brown and black.
+   is loaded. The colours belong to this place and to the hour, not to the light alone: grass stays fresh green in the golden light of the evening and turns blue at night instead of brown and black.
      lawn(THREE, {way, geometry, house, lite})   {mesh, set(part, air)}     way: how far a point p is from the edge of the nearest path (GLSL, below 0: on it)
      hills(THREE, {near, y, seed})               {group, set(row of GRADE)}  two rows of round hills with trees on them */
 
@@ -7,7 +7,7 @@ export const GRASS = {
 	/* middle, light, dark, tufts and edges, flagstone, second flagstone, between them */
 	morning: ["#93d769", "#b6e67c", "#7fcb66", "#58b059", "#fff1d6", "#f3dab2", "#d3b48a"],
 	day: ["#93d769", "#b4e878", "#7ecb62", "#58b05a", "#fff1d6", "#f3dab2", "#d3b48a"],
-	evening: ["#cfd592", "#f6dca4", "#a9c297", "#86a184", "#ffeedb", "#f8d8be", "#c9a59a"],
+	evening: ["#94cd66", "#c6e276", "#7cbe63", "#55a05a", "#ffeacf", "#f6d6b2", "#cfaa8c"],
 	night: ["#7e95b4", "#94abc6", "#6a7fa2", "#566a92", "#d6d2e2", "#bbb5d0", "#8a86ac"]
 };
 const HASH = `float gH(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
@@ -182,7 +182,8 @@ export function hills(THREE, {near = 66, y = -3, seed = 7, high = 1} = {}) {
 		group,
 		set(q) {
 			for (const [k, [m, t]] of rows.entries()) {
-				m.color.set(q.hills[k ? 0 : 1]);
+				/* in the evening the near row is still a green meadow, the far one lies in the violet haze */
+				m.color.set((q.meadow || q.hills)[k ? 0 : 1]);
 				t.color.copy(m.color).multiplyScalar(k ? 0.95 : 0.9);
 			}
 		}

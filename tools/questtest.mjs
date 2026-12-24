@@ -5,6 +5,8 @@
    m  a visitor of 23 December keeps what was bought, placed, taken and opened; coins become あかり; a place opened by study stays open
    q  the quests in the app: starter furniture does not count, a chapter is finished alone beside a sample person, the next one waits for its hours
    t  what went wrong once: a double tap on a price, the same thing bought again, taken back while it is moved, one bench placed three times, the session that opens a chapter, the keyboard, a second tab
+   g  the garden of My Home on a phone: the thing in the hand comes into sight, also when it was bought on another page; put down, the house and the sky are back and it is still in sight;
+      sitting down puts it back into もちもの; in a very low window nothing moves
    v  the quest book and the store at six sizes: nothing cut off, buttons of 44 px, the text of ten chapters */
 import fs from "fs";
 import http from "http";
@@ -98,7 +100,7 @@ const MIME = {".html": "text/html; charset=utf-8", ".js": "text/javascript", ".j
 			s.end(h.slice(0, i) + "window.__in=c=>eval(c);\n" + h.slice(i));
 		})
 		.listen(0),
-	b = "smqtv".split("").some(on) ? await launch() : null;
+	b = "smqtgv".split("").some(on) ? await launch() : null;
 const PRE = "focusfamily.v1.",
 	BASE = {helloD: "2999-12-31", nick: "テスト", onboarded: true, avatar: {hair: 1, hc: 3, skin: 0}, city: true, map: "grand", seat: -1, hints: {town: 3, room: 3, my: 3}, hintN: 9, instOk: 1, akTold: true, closetOpen: true, lp: true, subjects: [{id: "a", name: "英語", cat: "lang", goal: 0}]};
 async function app(data, w = 390, h = 844) {
@@ -135,7 +137,7 @@ async function app(data, w = 390, h = 844) {
 	v.open = async () => {
 		/* the same address again would only move within the page: a true new start */
 		if (v.p.url().includes("/index.html")) await v.p.reload();
-		else await v.p.goto(`http://127.0.0.1:${srv.address().port}/index.html#room`);
+		else await v.p.goto(`http://127.0.0.1:${srv.address().port}/index.html${data.hooks ? "?ff-test" : ""}#room`);
 		await v.until(() => window.__in && document.getElementById("wallet")?.dataset.ok, null, 60000, "the page");
 		await wait(900);
 	};
@@ -390,7 +392,8 @@ if (on("t")) {
 		put = async () => {
 			await wait(1700);
 			await v.p.touchscreen.tap(...tile);
-			await wait(400);
+			/* the camera sinks again */
+			await wait(1700);
 		},
 		act = a => v.js(`()=>{const b=document.querySelector("#myAct [data-a=${a}]");b&&b.click();return !!b}`);
 	/* drawing My Home may take longer here than the five seconds of the message: it is held, as under a finger */
@@ -471,6 +474,62 @@ if (on("t")) {
 	await v.ctx.close();
 }
 
+if (on("g")) {
+	const v = await app({prefs: {...BASE, v: 5}, sessions: [rec("2026-12-22T17:00", 25)], hooks: 1}, 390, 664);
+	await v.js("()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());MC.akari=3000;MC.items=[];saveMC();goPlace('my')}");
+	await v.until(() => window.__in("!!Map3D.place"), null, 60000, "My Home");
+	await wait(1500);
+	const cam = () => v.js("()=>Map3D.camAt()"),
+		/* the direction of the camera: how far it looks down (0 = to the horizon, 1 = to the ground) */
+		down = c => 2 * (c[4] * c[5] - c[3] * c[6]),
+		inSight = k => v.js(`()=>{const p=Map3D.hand(${k});if(!p)return null;const [x,y]=p,s=$('stage').getBoundingClientRect(),b=$('myAct'),e=document.elementFromPoint(x,y),low=b.hidden?$('menu').getBoundingClientRect().top:b.getBoundingClientRect().top;return e?.tagName==='CANVAS'&&x>s.left+30&&x<s.right-30&&y>s.top+70&&y<low}`),
+		tap = async p => {
+			await v.p.touchscreen.tap(...p);
+			await wait(1700);
+		},
+		free = () => v.js("()=>{const s=$('stage').getBoundingClientRect();return [s.left+s.width*.5,s.top+s.height*.36]}"),
+		c0 = await cam();
+	await v.js("()=>buyItem('sofa')");
+	await wait(1700);
+	const c1 = await cam();
+	ok("g: bought: seen from above, and in sight", (await inSight()) && down(c1) > down(c0) + 0.2, [c0, c1]);
+	await v.shot("g-hand");
+	await tap(await free());
+	const c2 = await cam();
+	ok("g: put down: the look of before is back, and the thing is still in sight", (await inSight("MC.items.at(-1).k")) && Math.abs(down(c2) - down(c0)) < 0.03 && !(await v.has("#myAct")), [down(c0), down(c2)]);
+	await v.shot("g-down");
+	await tap(await v.js("()=>Map3D.hand(MC.items.at(-1).k)"));
+	ok("g: a finger on it chooses it, and it stays in sight", (await v.has("#myAct [data-a=stash]")) && (await inSight("MC.items.at(-1).k")));
+	await v.js("()=>document.querySelector('#myAct [data-a=done]').click()");
+	await wait(1700);
+	ok("g: done: the look of before again", Math.abs(down(await cam()) - down(c0)) < 0.03, down(await cam()));
+	/* bought while 記録 is open */
+	await v.js("()=>{location.hash='#log'}");
+	await wait(500);
+	await v.js("()=>buyItem('tree')");
+	await wait(900);
+	await v.js("()=>{location.hash='#room'}");
+	await wait(1900);
+	ok("g: bought on another page: in sight when the garden is shown again", await inSight());
+	/* to the desk with a thing in the hand */
+	const inv = await v.js("()=>MC.inv.tree");
+	await v.js("()=>{openInv();Map3D.place('tree');homeSit(true);Bar.sheet()}");
+	await wait(1900);
+	const c3 = await cam();
+	ok("g: at the desk nothing is in the hand, and the view is that of the desk", !(await v.has("#myAct")) && (await v.js("()=>MC.inv.tree")) === inv && Math.hypot(c3[0] + 5.35, c3[1] - 2.05) < 1, [c3, inv]);
+	await v.js("()=>homeSit(false)");
+	await wait(900);
+	/* a window as low as half a phone */
+	await v.p.setViewportSize({width: 390, height: 360});
+	await wait(900);
+	const c4 = await cam();
+	await v.js("()=>{Map3D.place('tree')}");
+	await wait(900);
+	ok("g: in a very low window the camera stays where it is", JSON.stringify(await cam()) === JSON.stringify(c4), [c4, await cam()]);
+	ok("g: no errors", !v.errs.length, v.errs);
+	await v.ctx.close();
+}
+
 if (on("v")) {
 	const marks = J.CHAPTERS,
 		v = await app({prefs: {...BASE, v: 5, qAt: Object.fromEntries(marks.map((_, i) => [i + 1, 0])), qb: Object.fromEntries(marks.map((_, i) => [i + 1, i < 6])), qc: {"7-ten": true}}, sessions: Array.from({length: 60}, (_, i) => rec(`2026-${i < 30 ? 10 : 11}-${String(1 + (i % 30)).padStart(2, "0")}T12:00`, 95, {map: "obs"})), mycity: {items: [], inv: {tree: 2}, akari: 640, coins: 0, seeded: true, starter: true, kkGift: true, nk: 40}});
@@ -488,7 +547,13 @@ if (on("v")) {
 		await v.shot(`v-quests-${w}x${h}`);
 		await shop(v);
 		await wait(350);
-		await v.p.evaluate(() => (document.querySelector(".shop-main").scrollTop = 1e5));
+		/* the end of the store, whatever scrolls there */
+		await v.p.evaluate(() => {
+			let e = document.querySelector("#shopGrid");
+			while (e && !(e.scrollHeight > e.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(e).overflowY))) e = e.parentElement;
+			if (!e) throw new Error("nothing scrolls in the store");
+			e.scrollTop = 1e5;
+		});
 		await wait(500);
 		await see(v, "[data-buy=tree]");
 		await v.tap("[data-buy=tree]");

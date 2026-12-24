@@ -240,7 +240,8 @@ await part("e", async () => {
 		await v.p.evaluate(() => document.querySelector("#b-week").scrollIntoView({block: "center"}));
 		await wait(400);
 		if (main) await shot(v, "log");
-		await v.tap("#b-week");
+		/* the room behind the page is still being built: without a graphics card the first answer of the page can take half a minute */
+		await v.tap("#b-week", 60000);
 		const alt = async old => {
 			await v.until(x => document.querySelector("#wkPic img") && document.querySelector("#wkPic img").alt !== x, old, 20000, "picture");
 			return v.p.evaluate(() => document.querySelector("#wkPic img").alt);
@@ -273,7 +274,7 @@ await part("e", async () => {
 	await v.p.goto(srv.url + "#log");
 	await v.until(() => document.querySelector("#b-week")?.getClientRects().length, null, 60000, "records");
 	await v.p.evaluate(() => document.querySelector("#b-week").scrollIntoView({block: "center"}));
-	await v.tap("#b-week");
+	await v.tap("#b-week", 60000);
 	await v.until(() => /まだありません/.test(document.querySelector("#wkPic").textContent), null, 20000, "nothing yet");
 	ok("e: nothing recorded: said so, nothing to save", await v.p.evaluate(() => document.querySelector("#wkSave").disabled));
 	await shot(v, "week-none");

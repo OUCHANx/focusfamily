@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-RAcebwocl7sDdiPuIF8Hz5KGNT/aVUz9HeuUXc/h7/U=' 'sha256-Gz3G9lXiMmykeCaCEGFNeU7/kNolta922AbI5XuIqi0=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-eK+olvZ2aql1JjtHo/T0SLlWOFxlZEtM+yk/ofCR6lc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-RAcebwocl7sDdiPuIF8Hz5KGNT/aVUz9HeuUXc/h7/U=' 'sha256-f3jr/MEngfL1RyXv7pb2f9aBDgRvkgUjRYyG3qMMeL4=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-SJA5+5lSsop1I4y58+zi1wUfj25UlYDQtZglTj+LnKE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -185,7 +185,7 @@ try {
 		"./js/avatar.js": "./js/avatar.js?v=de9e09",
 		"./js/chibi.js": "./js/chibi.js?v=616652",
 		"./js/day.js": "./js/day.js?v=e5d63f",
-		"./js/folk.js": "./js/folk.js?v=255b28",
+		"./js/folk.js": "./js/folk.js?v=0b7226",
 		"./js/fx.js": "./js/fx.js?v=416501",
 		"./js/icons.js": "./js/icons.js?v=16d80e",
 		"./js/journey.js": "./js/journey.js?v=589615",
@@ -11445,6 +11445,17 @@ details.list summary{
 		padding-left:0
 	}
 }
+@media(max-height:619.98px) and (min-height:500px){
+	.bcp .ph{
+		aspect-ratio:5/2
+	}
+}
+@media(max-height:499.98px){
+	/* what is missing and the way to it are more than one line about the place */
+	.stage .bcard.shut .bcb>h3+p{
+		display:none
+	}
+}
 @media(max-height:619.98px){
 	.hello .heplace .ph{
 		width:64px;
@@ -12444,7 +12455,7 @@ const I18N = {
 		pwaLater: "あとで追加できます",
 		pwaIos: "このページをサファリで開いてから、もう一度押してください",
 		pwaOther: "ブラウザのメニューから「ホーム画面に追加」または「アプリをインストール」を選んでください",
-		unlockInvite: "友だちを{n}人招待すると全部の場所が開きます（いま{h}人）",
+		unlockInvite: "{n}人招待すると、全部開きます（いま{h}人）",
 		shopCells: "広さ {w}×{d}マス",
 		localNote:
 			"記録は、この{dev}に自動で保存されます。消えないように「設定」からバックアップを取れます。タイマーで測った科目と時間は、友だちランキングのためにサーバーにも送ります。メモ、感想、手入力の記録は送りません。",
@@ -13727,7 +13738,7 @@ const FILES = {
 	"js/avatar.js": "de9e09",
 	"js/chibi.js": "616652",
 	"js/day.js": "e5d63f",
-	"js/folk.js": "255b28",
+	"js/folk.js": "0b7226",
 	"js/fx.js": "416501",
 	"js/icons.js": "16d80e",
 	"js/journey.js": "589615",
@@ -30930,22 +30941,26 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 				low = Math.min(F.end, Math.max(q.py + h + 14, q.foot + 1.5 * h)),
 				y0 = Math.min(Math.max(q.py, F.top + h), F.end);
 			let x = x0,
-				y = NaN;
+				y = NaN,
+				best = Infinity;
 			const stop = y =>
 				F.solid.find(s => x + w / 2 > s.l && x - w / 2 < s.r && y > s.t && y - h < s.b) ||
 				done.find(s => x + w / 2 > s.l && x - w / 2 < s.r && y > s.t && y - h < s.b);
-			/* straight above or below first, then a little to the side */
+			/* the free place nearest to its own: above or below, or a little to the side */
 			if (!CITY || Math.abs(x0 - q.px) <= w / 2 + EDGE)
 				for (const [dx, up] of CITY && q.foot < 0 ? STAY : ROAM) {
+					const x1 = x;
 					x = Math.max(EDGE + w / 2, Math.min(W - EDGE - w / 2, x0 + dx * w));
 					let at = y0,
 						hit;
 					for (let n = 0; n < 9 && at >= high && at <= low && (hit = stop(at)); n++)
 						at = up ? hit.t - 0.5 : hit.b + h + 0.5;
-					if (at >= high && at <= low && !stop(at)) {
+					const c = Math.abs(at - y0) + 1.5 * Math.abs(x - x0);
+					if (c < best && at >= high && at <= low && !stop(at)) {
 						y = at;
-						break;
-					}
+						best = c;
+					} else x = x1;
+					if (!best) break;
 				}
 			const ok = y === y;
 			/* no room for the name: a dot is still there and can be pressed */

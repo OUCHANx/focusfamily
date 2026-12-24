@@ -134,7 +134,7 @@ if(aPart.y>4.5)transformed*=step(.5,iGait.z);else if(aPart.y<.5||aPart.y>2.5)tra
 export function signMesh(THREE, map, [w, h], most) {
   const px = {value: new THREE.Vector2(1, 1)}, mat = new THREE.MeshBasicMaterial({map, transparent: true, toneMapped: false, fog: false, depthWrite: false});
   mat.customProgramCacheKey = () => "folk-sign";
-  mat.onBeforeCompile = sh => { sh.uniforms.uPx = px; sh.vertexShader = "uniform vec2 uPx;\n" + sh.vertexShader.replace("#include <begin_vertex>", "vec3 transformed=vec3(0.);").replace("#include <project_vertex>", `#include <project_vertex>\ngl_Position.xy+=position.xy*vec2(${w.toFixed(1)},${h.toFixed(1)})*uPx*gl_Position.w;`) };
+  mat.onBeforeCompile = sh => { sh.uniforms.uPx = px; sh.vertexShader = "uniform vec2 uPx;\n" + sh.vertexShader.replace("#include <begin_vertex>", "vec3 transformed=vec3(0.);").replace("#include <project_vertex>", `#include <project_vertex>\ngl_Position.xy+=position.xy*vec2(${w.toFixed(1)},${h.toFixed(1)})*uPx*gl_Position.w;\n/* the sign is as near as three steps before its owner: no wall cuts it in half */\nvec4 fr=projectionMatrix*(mvPosition+vec4(0.,0.,3.,0.));if(fr.w>.1)gl_Position.z=fr.z/fr.w*gl_Position.w;`) };
   const m = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).translate(0, .5, 0), mat, most); m.frustumCulled = false; m.userData.noCast = true; m.renderOrder = 4; m.count = 0;
   m.userData.size = (W, H) => px.value.set(2/W, 2/H); return m;
 }

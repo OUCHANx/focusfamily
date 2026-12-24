@@ -2,7 +2,7 @@
    (how open it lies, the number of its colour, one free number, the number of its pattern) and from its place in the pattern in metres. No picture is loaded, and every
    line stays clean at every size, because it fades before it gets thinner than a point.
    The houses are modelled with tools/blender/town/town.py, which reads PALETTE and PATTERNS from this file: the order of the names is part of the 3D files, new ones go to the end.
-     town(THREE, {lite})   {material({glow}), paint(geometry, colour, pattern), colours({name: "#rrggbb"}), time}
+     town(THREE, {lite})   {material({glow}), paint(geometry, colour, pattern), colours({name: "#rrggbb"}), time, green}
      halos(THREE, list)    soft light around lamps and windows, all in one draw call
    The light and the shade come from toon.js. */
 export const PALETTE = {
@@ -99,6 +99,7 @@ const HELP = `varying vec3 vBase,vOb;
 varying vec2 vPl,vSh;
 flat varying int vPat;
 uniform float uGlow,uTime;
+uniform vec3 uGreen;
 vec3 wEm=vec3(0.);
 float wAdd=0.;
 float wH(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
@@ -196,13 +197,13 @@ const PAINT = `vec3 wPaint(vec3 c,float b){
 vec3 wShine(vec3 c,float a,float b){
  int k=vPat;vec2 p=vPl;
  if(${is("glass")}||${is("books")}){
-  vec3 day=mix(vec3(.80,.93,1.),vec3(.30,.62,.92),a),warm=mix(vec3(1.,.62,.20),vec3(.95,.36,.075),a*.85);
+  vec3 day=mix(vec3(.80,.93,1.),vec3(.30,.62,.92),a),warm=mix(vec3(1.,.70,.17),vec3(1.,.43,.05),a*.85);
   float d=b+a*.45,s=wS(.36,.50,d)*.55+wS(.56,.60,d)*.45,n=p.x/.075,h=wH(vec2(floor(n),7.)),fy=fract(p.y/.42);
   float on=${is("books")}?step(fy,.50+.38*h)*step(.10,fract(n))*step(.10,wH(vec2(floor(n),2.+floor(p.y/.42))))*(1.-smoothstep(.3,.8,fwidth(n))):0.;
   vec3 bk=mix(vec3(.95,.38,.34),mix(vec3(.98,.76,.32),vec3(.25,.62,.72),step(.55,h)),step(.3,h));bk=mix(bk,vec3(.98,.95,.88),step(.84,h));
   c=mix(mix(day,bk*mix(vec3(1.),day,.35),on*.62),vec3(1.),s*(1.-uGlow*.75));
   wEm=mix(warm,bk*warm*1.1,on*.55)*uGlow;
-  return c*(1.-.8*uGlow);}
+  return c*(1.-.92*uGlow);}
  if(${is("shoji")}){float g=max(wL(p.x/.24,.06),wL(p.y/.26,.055));c=mix(vec3(1.,.97,.90),vec3(.50,.32,.24),g);wEm=mix(vec3(.98,.62,.26),vec3(.22,.09,.04),g)*uGlow;return c*(1.-.7*uGlow);}
  if(${is("lamp")}){float f=max(0.,dot(normalize(vNormal),normalize(vViewPosition)));wEm=mix(vec3(1.,.42,.09),vec3(1.,.80,.42),smoothstep(.1,.95,f))*uGlow;return mix(c,vec3(1.),.35*f)*(1.-.75*uGlow);}
  if(${is("glow")}){wEm=c*uGlow*.95;return c*(1.-.6*uGlow);}
@@ -211,16 +212,19 @@ vec3 wShine(vec3 c,float a,float b){
 `;
 export function town(THREE, {lite = false} = {}) {
 	const time = {value: 0},
+		green = {value: new THREE.Vector3(1, 1, 1)},
 		pal = {value: NAMES.map(n => new THREE.Color(PALETTE[n]))};
 	return {
 		time,
+		/* everything green is multiplied with this: the red light of the evening would turn it brown (GRADE.land) */
+		green,
 		/* glow: how bright the windows and lamps are, {value: 0 to 1}, so that every house can have its own */
 		material({glow = {value: 0}} = {}) {
 			const m = new THREE.MeshLambertMaterial();
 			m.name = "world";
 			m.userData.glow = glow;
 			m.onBeforeCompile = s => {
-				Object.assign(s.uniforms, {uPal: pal, uGlow: glow, uTime: time});
+				Object.assign(s.uniforms, {uPal: pal, uGlow: glow, uTime: time, uGreen: green});
 				s.vertexShader =
 					VERT +
 					s.vertexShader.replace(
@@ -238,7 +242,7 @@ vBase=uPal[int(clay.g*255.+.5)];vPat=int(clay.a*255.+.5);if(vPat==${PATTERNS.ind
 						"#include <color_fragment>",
 						`#include <color_fragment>
 float wA=vPat==${PATTERNS.indexOf("glass")}||vPat==${PATTERNS.indexOf("books")}?1.:vSh.x;
-diffuseColor.rgb=wShine(wPaint(vBase,vSh.y),vSh.x,vSh.y);
+diffuseColor.rgb=wShine(wPaint(vBase,vSh.y),vSh.x,vSh.y)*mix(vec3(1.),uGreen,smoothstep(0.,.12,vBase.g-vBase.r));
 diffuseColor.rgb*=mix(vec3(.66,.60,.80),vec3(1.),smoothstep(.05,.62,wA));ffAo=wA+wAdd;`
 					)
 					.replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance+=wEm;");

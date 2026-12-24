@@ -9,8 +9,8 @@
    air: what falls and how much; fly: butterflies, glow: fireflies in the evening */
 export const SEASONS = {
 	winter: {
-		world: {leaf1: "#7fc08d", leaf2: "#a3cf8a", leaf3: "#4fa58c", blossom: "#ff7f8f"},
-		ground: {gA: "#a9d68b", gB: "#bfe09b", gC: "#91c683", gE: "#72b07c", flA: "#ffffff", flB: "#ff9fb0", flC: "#ffe08a"},
+		world: {leaf1: "#6cc07c", leaf2: "#9ad277", leaf3: "#3fa285", blossom: "#ff7f8f"},
+		ground: {gA: "#98d572", gB: "#b1e080", gC: "#80c76c", gE: "#5cad66", flA: "#ffffff", flB: "#ff9fb0", flC: "#ffe08a"},
 		trees: [],
 		fly: 0,
 		glow: 0

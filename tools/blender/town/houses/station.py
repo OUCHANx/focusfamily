@@ -36,18 +36,18 @@ def sticker(P, u, side, z, r, col="gold", a=0):
 def night_window():
     """The round window: night sky with a moon, a shooting star, clouds at the foot."""
     n = 30; M = [place(spin([(RW - .005, .0), (RW + .01, .11), (RW + .08, .14), (RW + .15, .08), (RW + .15, -.02)][::-1], "white", n=n, crease=70), tilt=90), flat(circle(RW, n=n), .01, "navyD", "plain", 1.0), flat(circle(RW*.78, -.10, .10, n=22), .018, "navy", "plain", 1.0)]
-    m = [(x, y) for x, y in moon(.86, -.18, .16, .55, n=16)]; M += [thin(soft(m, .05, 1), .03, .11, "gold", "glow")]
-    M += [place(star_on(r) if r > .2 else star_low(r), x, y, .035) for x, y, r in ((.44, .60, .22), (.18, .10, .15), (.86, .16, .13), (-.98, .44, .09), (.02, 1.10, .10))]
-    low = [(RW*.985*cos(t), RW*.985*sin(t)) for t in np.linspace(rad(200), rad(340), 12)]
+    m = [(x, y) for x, y in moon(.86, -.18, .16, .55, n=12)]; M += [thin(soft(m, .05, 1), .03, .11, "gold", "glow")]
+    M += [place(star_on(r) if r > .2 else star_low(r), x, y, .035) for x, y, r in ((.44, .60, .22), (.18, .10, .15), (.86, .16, .13), (.02, 1.10, .10))]
+    low = [(RW*1.03*cos(t), RW*1.03*sin(t)) for t in np.linspace(rad(200), rad(340), 12)]
     M += [flat(low + [(1.22, -.36), (1.02, -.22), (.80, -.28), (.62, -.50), (.34, -.62), (.10, -.52), (-.16, -.60), (-.36, -.74), (-.62, -.60), (-.90, -.66), (-1.12, -.56)], .045, "peri", "plain", 1.0)]
-    low = [(RW*.985*cos(t), RW*.985*sin(t)) for t in np.linspace(rad(215), rad(325), 10)]
+    low = [(RW*1.03*cos(t), RW*1.03*sin(t)) for t in np.linspace(rad(215), rad(325), 10)]
     M += [flat(low + [(.98, -.70), (.74, -.62), (.52, -.76), (.26, -.92), (0, -.80), (-.28, -.72), (-.52, -.86), (-.78, -.78), (-1.0, -.82)], .06, "white", "plain", 1.0)]
     ties = [place(strip(0, -.15, .10, .30, 0, "wood"), RR*sin(a), RR*cos(a), .03, lean=-math.degrees(a)) for a in np.linspace(0, 2*pi, 28, endpoint=False)]
-    return M + ties + [tube([(r*sin(a), r*cos(a), .07) for a in np.linspace(0, 2*pi, 12, endpoint=False)], .045, "gold", "shine", n=4, segs=30, close=True) for r in (RR - .0,)]
+    return M + ties + [tube([(r*sin(a), r*cos(a), .07) for a in np.linspace(0, 2*pi, 13)], .045, "gold", "shine", n=3, segs=28, close=True) for r in (RR - .0,)]
 def wing(s, X):
     """One wing: s 1 right, -1 left; X its end."""
     a, b = (2.80, X) if s > 0 else (X, -2.80); M = []; e = .30
-    r = roof_line(WL, a - (e if s < 0 else 0), b + (e if s > 0 else 0), "navy", thick=.14, edge=.11, ends=(1, 0) if s > 0 else (0, 1), rim="gold", ridge="gold", rr=.06, m=3)
+    r = roof_line(WL, a - (e if s < 0 else 0), b + (e if s > 0 else 0), "navy", thick=.14, edge=.11, ends=(1, 0) if s > 0 else (0, 1), rim="gold", ridge="gold", rr=.06, m=3, cuts=(X,))
     def sag(p):
         q = p.copy(); t = np.clip((s*p[:, 2] - 2.55)/(abs(X) + e - 2.55), 0, 1.1); w = np.clip((p[:, 1] - 2.7)/2.1, 0, 1); q[:, 1] += (-.20*np.sin(pi*np.clip(t, 0, 1)) + .14*t**4)*w; return q
     M += place(warp(r, sag), 0, 0, WZ, turn=90)
@@ -79,31 +79,27 @@ def tank():
     M += [spin([(.86, h - .02), (1.02, h), (1.02, h + .14), (.90, h + .16)], "wood", n=14, crease=50), spin([(r*.92, h + .14), (r*1.02, h + .70), (r*1.03, h + 1.15), (r*.95, h + 1.75)], "teal", "planks", 14, crease=180)] + [spin([(q, y - .05), (q + .05, y), (q, y + .05)], "gold", "shine", 14, crease=180) for q, y in ((r*.985, h + .42), (r*.99, h + 1.42))]
     M += [spin([(.80, h + 1.76), (1.24, h + 1.62), (1.24, h + 1.70)], "white", n=14, crease=50)] + [spin([(1.25, h + 1.70), (.92, h + 1.94), (.62, h + 2.36), (.30, h + 2.86), (.0, h + 3.12)], "navy", "tiles", 14, crease=180)] + place(puffy(.34, .13, .54, "gold", "glow", rows=((1, 0), (.72, .8))), 0, h + 3.42, 0)
     M += place(star_on(.30, "yellow", "glow", .06), 0, h + .92, r*1.03 + .01) + [rod((0, h + 3.05, 0), (0, h + 3.2, 0), .05, "gold", 6)]
-    M += [tube([(.0, h + .20, .85), (.0, h + .22, 1.10), (.0, h + .02, 1.34), (0, h - .42, 1.38)], [.11, .11, .11, .15], "metal", "shine", 8, 8), rod((.42, 0, .98), (.42, h + .3, 1.02), .03, "white", 4), rod((.76, 0, .86), (.76, h + .3, .90), .03, "white", 4)] + [rod((.42, y, .98), (.76, y, .87), .024, "white", 3) for y in np.arange(.35, h + .2, .42)]
+    M += [tube([(.0, h + .20, .85), (.0, h + .22, 1.10), (.0, h + .02, 1.34), (0, h - .42, 1.38)], [.11, .11, .11, .15], "metal", "shine", 7, 5), rod((.42, 0, .98), (.42, h + .3, 1.02), .03, "white", 4), rod((.76, 0, .86), (.76, h + .3, .90), .03, "white", 4)] + [rod((.42, y, .98), (.76, y, .87), .024, "white", 3) for y in np.arange(.35, h + .2, .42)]
     return M
 def clock2(r=.34):
     """The station clock with two faces, hanging below its arm."""
     M = [place(spin([(r, -.10), (r + .05, -.08), (r + .05, .08), (r, .10)], "navy", "shine", 16, crease=60), tilt=90)]
-    for s in (0, 180): M += place([flat(circle(r*.98, n=16), .095, "lamp", "glow", .95)] + place([strip(0, r*.72, .035, r*.16, .10, "navy") for _ in (0,)], 0) + [q for i in range(1, 12) for q in place([strip(0, r*.74, .025 if i % 3 else .035, r*.14, .10, "navy")], lean=30*i)] + place([strip(0, -.03, .045, r*.52, .106, "navy")], lean=60) + [strip(0, -.03, .035, r*.74, .112, "navy")], turn=s)
+    for s in (0, 180): M += place([flat(circle(r*.98, n=16), .095, "cream", "glow", .95)] + place([strip(0, r*.72, .035, r*.16, .10, "navy") for _ in (0,)], 0) + [q for i in range(1, 12) for q in place([strip(0, r*.74, .025 if i % 3 else .035, r*.14, .10, "navy")], lean=30*i)] + place([strip(0, -.03, .045, r*.52, .106, "navy")], lean=60) + [strip(0, -.03, .035, r*.74, .112, "navy")], turn=s)
     return M
-def coarse(M):
-    """Long simple things whose shade needs few corners."""
-    for m in flatten(M): m["step"][:] = np.where(m["step"] < 9, 4.6, m["step"])
-    return flatten(M)
 def station():
     M = [*coarse(box(12.6, .30, 4.9, "stone", "stone", z=-.15, r=.05)), box(4.3, .15, .62, "stone", "stone", z=2.55, r=.04)]
     # hall
-    r = roof_line(BELL, B, F + .30, "navy", thick=.17, edge=.13, out=.09, rim="gold", m=2); M += r
+    r = roof_line(BELL, B, F + .30, "navy", thick=.17, edge=.13, out=.09, rim="gold", m=2, cuts=(F,)); M += r
     M += wall([face_net(BELL, -W, W, .30, F, "cream", d=.05, step=.7)] + [side_net(B, F, .3, 3.7, s*W, "cream", side=s) for s in (-1, 1)] + [face_net(BELL, -W, W, .30, B, "cream", d=.05, step=.8, side=-1)])
     for s in (-1, 1): M += [cbox(W - 1.12, .72, .05, "brick", "brick", x=s*(W + 1.12)/2, y=.30, z=F + .02), cbox(W - 1.12, .08, .09, "white", x=s*(W + 1.12)/2, y=1.02, z=F + .035), cbox(.05, .72, F - WF + .1, "brick", "brick", x=s*(W + .02), y=.30, z=(F + WF)/2 + .05), cbox(.09, .08, F - WF + .1, "white", x=s*(W + .03), y=1.02, z=(F + WF)/2 + .05)]
     M += on(0, F, night_window(), y=CY)
     M += wing(1, XR) + wing(-1, XL)
     # stars on the roofs
-    for u, s, z, q in ((1.0, 1, 1.55, .26), (1.9, 1, .55, .17), (2.75, 1, 1.6, .20), (3.55, 1, .75, .15), (1.25, 1, -.75, .18), (2.4, 1, -.55, .24), (.9, -1, .9, .20), (1.7, -1, 1.75, .17), (2.5, -1, .65, .26), (3.4, -1, 1.5, .18), (2.8, -1, -.9, .16)): M += sticker(BELL, u, s, z, q, a=u*77)
-    for L, k in (((3.75, .75, .20), (4.55, 1.55, .15), (5.35, .85, .24), (5.75, 1.95, .16), (4.2, 2.35, .19)), 1), (((-3.55, 1.0, .20), (-4.05, 1.9, .16)), 1), (((3.9, 1.3, .22), (5.2, .8, .17), (5.6, 1.9, .20)  , (-3.6, .8, .17),), -1):
+    for u, s, z, q in ((1.0, 1, 1.55, .26), (1.9, 1, .55, .17), (2.75, 1, 1.6, .20), (3.55, 1, .75, .15), (1.25, 1, -.75, .18), (.9, -1, .9, .20), (1.7, -1, 1.75, .17), (2.5, -1, .65, .26), (3.4, -1, 1.5, .18), (2.4, -1, -.7, .24)): M += sticker(BELL, u, s, z, q, a=u*77)
+    for L, k in (((3.75, .75, .20), (4.55, 1.55, .15), (5.35, .85, .24), (5.75, 1.95, .16), (4.2, 2.35, .19)), 1), (((-3.55, 1.0, .20), (-4.05, 1.9, .16)), 1), (((3.9, 1.3, .22), (5.2, .8, .20)), -1):
         for x, u, q in L: a, y, n = on_line(WL, u, k); t = math.degrees(math.acos(n[1])); yy = y - .20*sin(pi*np.clip((abs(x) - 2.55)/(abs(XR if x > 0 else XL) + .3 - 2.55), 0, 1))*np.clip((y - 2.7)/2.1, 0, 1); M += place(place(star_(q), lean=x*50), x, yy + .03, WZ + a*1.0, turn=0 if k > 0 else 180, tilt=-(90 - t))
     # entrance: two wings of a door, striped awning, lanterns
-    M += place(door(1.86, 2.10, "teal", "low", two=True, window_="arch", step=None), 0, .30, F) + place(awning(2.7, "navy", 2.84, .92, .40, 6), 0, 0, F) + [cbox(1.7, .03, .55, "coral", y=.15, z=2.60), cbox(1.5, .035, .36, "peach", y=.15, z=2.60)]
+    M += place(door(1.86, 2.10, "teal", "low", two=True, window_="arch", step=None), 0, .30, F) + place(awning(2.7, "navy", 2.84, .92, .40, 5), 0, 0, F) + [cbox(1.7, .03, .55, "coral", y=.15, z=2.60), cbox(1.5, .035, .36, "peach", y=.15, z=2.60)]
     for s in (-1, 1): M += place(wall_lamp("navy", s=1.15), s*1.95, 2.25, F)
     # windows of the wings
     M += place(win(2.3, 1.38, "low", (3, 1)), 4.52, 1.12, WF) + place(flowerbox(2.3, ("white", "yellow", "pink"), step=.29), 4.52, .80, WF + .05) + place(win(1.0, 1.38, "low", (1, 1)), -3.55, 1.12, WF) + place(flowerbox(1.0, ("yellow", "white")), -3.55, .80, WF + .05)
@@ -111,10 +107,10 @@ def station():
     # the tank
     M += place(tank(), TX, 0, TZ)
     # platform side: door, windows, roof on columns, bench, lamps
-    M += place(door(1.05, 2.05, "teal", "arch", step=None), 0, .30, B, turn=180) + place([place(spin([(1.06, -.02), (1.06, .10), (.98, .12), (.92, .10), (.92, .0)], "white", n=22, crease=60), tilt=90), pane(circle(.93, n=22), .02), thin(star(.94, .42), .0, .07, "white")], 0, 5.45, B, turn=180)
+    M += place(small_door(1.05, 2.05), 0, .30, B, turn=180) + place([place(spin([(1.06, -.02), (1.06, .10), (.98, .12), (.92, .10), (.92, .0)], "white", n=22, crease=60), tilt=90), pane(circle(.93, n=22), .02), thin(star(.94, .42), .0, .07, "white")], 0, 5.45, B, turn=180)
     for x, w, k in ((-3.55, 1.0, 1), (-1.75, .9, 1), (1.75, .9, 1), (4.3, 1.9, 2)): M += place(win(w, 1.3, "low", (k, 1)), x, 1.12, B - .0 if abs(x) < 2.6 else WB, turn=180)
     R = curve([(2.98, 0, -1.35), (3.06, 0, -1.9), (2.94, 0, -2.5), (2.66, 0, -3.02)], 4); G = np.array([[(x, q[0], q[2]) for q in R] for x in np.linspace(-6.1, 6.25, 6)]); M += [sheet(G, "navy", "tiles", uv=np.array([[(x, q[2]) for q in R] for x in np.linspace(-6.1, 6.25, 6)]).reshape(-1, 2), out=(0, 1, -.2)), sheet(G - (0, .07, 0), "white", out=(0, -1, 0))]
-    n = 20; vx = np.linspace(-6.1, 6.25, n*2 + 1); V = np.array([[(x, 2.68, -3.03) for x in vx], [(x, 2.52 - .08*(i % 2), -3.05) for i, x in enumerate(vx)]]); M += [sheet(V, "white", out=(0, 0, -1)), tube([(-6.12, 2.68, -3.03), (6.27, 2.68, -3.03)], .045, "gold", n=5, segs=1)]
+    n = 16; vx = np.linspace(-6.1, 6.25, n*2 + 1); V = np.array([[(x, 2.68, -3.03) for x in vx], [(x, 2.52 - .08*(i % 2), -3.05) for i, x in enumerate(vx)]]); M += [sheet(V, "white", out=(0, 0, -1)), tube([(-6.12, 2.68, -3.03), (6.27, 2.68, -3.03)], .045, "gold", n=5, segs=1)]
     for x in (-5.7, -3.0, 0, 3.0, 5.8)[::1]:
         if x == 0: continue
         M += [spin([(.12, 0), (.11, .12), (.06, .20), (.055, 2.12), (.10, 2.3)], "white", n=6, x=x, y=.30, z=-2.42, crease=55)] + [tube([(x, 2.1, -2.42), (x + s*.12, 2.5, -2.42), (x + s*.52, 2.84, -2.42)], .035, "gold", n=3, segs=3, ends=False) for s in (-1, 1)]
@@ -127,4 +123,4 @@ def station():
     return M, (0, CY, F)
 if __name__ == "__main__":
     M, S = station(); print("raw", count(dense(join(M))), {"tank": count(tank()), "window": count(night_window()), "cart": count(cart())}); top = size(M); m = outside(M); tr = ring_train(); print("train", count(tr))
-    write(os.path.join(OUT, "station.glb"), {"station": shade(m), "station__train": shaded(tr, ground=False)}, {"station": {"lamps": [[S[0] - .1, S[1] + .1, S[2] + 1.3, 1.5], [1.95, 2.2, F + .4, .5], [-1.95, 2.2, F + .4, .5], [TX, 5.85, TZ, .6], [2.85, 2.80, 3.05, .5], [0, 2.4, -2.2, .7]], "top": float(top[1])}, "station__train": {"at": list(S), "spin": [0, 0, -.21]}})
+    write(os.path.join(OUT, "station.glb"), {"station": shade(m), "station__train": shaded(tr, ground=False)}, {"station": {"lamps": [[S[0] - .1, S[1] + .1, S[2] + 1.6, .95], [1.95, 2.2, F + .4, .5], [-1.95, 2.2, F + .4, .5], [TX, 5.85, TZ, .6], [2.85, 2.80, 3.05, .5], [0, 2.4, -2.2, .7]], "top": float(top[1])}, "station__train": {"at": list(S), "spin": [0, 0, -.21]}})

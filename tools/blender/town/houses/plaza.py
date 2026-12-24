@@ -76,14 +76,14 @@ def rose(col="pink", heart_="rose", edge="pinkL"):
 # ================================================================ the fountain: three plump flower bowls, a gold star that turns over them
 N8 = 8; STAR = (0, 4.36, 0)
 def fountain():
-    M = [lobed([(3.00, 0, .6), (3.06, .06, .6), (2.92, .16, .9)], N8, .13, "stone", per=6), lobed([(2.84, .13, 1), (3.03, .30, 1), (3.05, .47, 1)], N8, .13, "sky", "waves", per=6)]
-    M.append(lobed([(3.02, .43, 1), (3.22, .46, 1), (3.31, .56, 1), (3.23, .67, 1), (3.03, .71, 1), (2.84, .55, 1)], N8, .13, "white", per=6))
+    M = [lobed([(3.00, 0, .6), (3.06, .06, .6), (2.92, .16, .9)], N8, .13, "stone", per=5), lobed([(2.84, .13, 1), (3.03, .30, 1), (3.05, .47, 1)], N8, .13, "sky", "waves", per=5)]
+    M.append(lobed([(3.02, .43, 1), (3.22, .46, 1), (3.31, .56, 1), (3.23, .67, 1), (3.03, .71, 1), (2.84, .55, 1)], N8, .13, "white", per=5))
     M.append(spin([(.74, .46), (.58, .68), (.38, .90), (.33, 1.12), (.42, 1.36), (.54, 1.46)], "white", n=12, crease=180))
-    M += [lobed([(.44, 1.42, 0), (1.02, 1.49, .5), (1.50, 1.74, 1), (1.64, 1.97, 1)], N8, .15, "white", per=4, a0=pi/8), lobed([(1.61, 1.92, 1), (1.76, 1.98, 1), (1.77, 2.08, 1), (1.62, 2.14, 1), (1.48, 2.02, 1)], N8, .15, "sky", per=4, a0=pi/8)]
+    M += [lobed([(.44, 1.42, 0), (1.02, 1.49, .5), (1.50, 1.74, 1), (1.64, 1.97, 1)], N8, .15, "white", per=4, a0=pi/8), lobed([(1.61, 1.92, 1), (1.78, 2.00, 1), (1.66, 2.13, 1), (1.48, 2.02, 1)], N8, .15, "sky", per=4, a0=pi/8)]
     M.append(spin([(.38, 2.02), (.24, 2.26), (.20, 2.50), (.30, 2.72)], "white", n=9, crease=180))
     M += [lobed([(.24, 2.66, 0), (.62, 2.75, .6), (.86, 2.96, 1)], 6, .17, "white", per=4), lobed([(.83, 2.91, 1), (.97, 2.97, 1), (.95, 3.07, 1), (.78, 3.03, 1)], 6, .17, "gold", per=4)]
     M.append(spin([(.17, 3.00), (.09, 3.18), (.075, 3.42), (.13, 3.62), (.09, 3.78), (.07, 4.05)], "gold", "shine", 7, crease=180))
-    for i in range(N8): x, z = pol(22.5 + 45*i, 2.74); M += [spin([(.13, .66), (.15, .74), (.09, .77)], "gold", "shine", 6, x, 0, z), ball(.125, "lamp", "lamp", x, .85, z, 7, 3, low=-40)]      # round lights in the creases of the rim
+    for i in range(N8): x, z = pol(22.5 + 45*i, 2.74); M += [spin([(.15, .66), (.10, .78)], "gold", "shine", 6, x, 0, z), ball(.135, "lamp", "lamp", x, .86, z, 6, 3, low=-40)]      # round lights in the creases of the rim
     return M
 def ribbon(a, r0, y0, r1, y1, w0, w1, rows=6):
     """Falling water: a soft band that bends over the edge of a bowl, white at its edges and its foot; it is seen from outside and from inside."""
@@ -92,12 +92,12 @@ def ribbon(a, r0, y0, r1, y1, w0, w1, rows=6):
         t = i/(rows - 1); r = r0 + (r1 - r0)*t**.62; y = y0 + .06*sin(pi*min(t*3, 1)) - (y0 - y1)*t**1.7; w = w0 + (w1 - w0)*t; G.append([((q*w/2)*cos(a) + (r - .05*q*q)*sin(a), y, -(q*w/2)*sin(a) + (r - .05*q*q)*cos(a)) for q in (-1, 0, 1)]); O += [(sin(a), .3, cos(a))]*3; C += ["white", "water" if i < rows - 1 else "white", "white"]
     return both_sides(sheet(G, C, "water", uv=[(q*.5 + a, i*.16) for i in range(rows) for q in (-1, 0, 1)], out=O))
 def fountain_water():
-    M = [pool(2.92, .60, N8, .13, 6), pool(1.55, 2.055, N8, .15, 4, a0=pi/8), pool(.84, 3.045, 6, .17, 4)]
+    M = [pool(2.92, .60, N8, .13, 5), pool(1.55, 2.055, N8, .15, 4, a0=pi/8), pool(.84, 3.045, 6, .17, 4)]
     for i in range(N8):
         a = 2*pi*(i + .5)/N8; M += ribbon(a, 1.70, 2.12, 2.24, .59, .20, .34); x, z = sin(a)*2.27, cos(a)*2.27; M.append(ball(.26, "white", "plain", x, .59, z, 8, 2, (1, .30, .8), 0))
     for i in range(6): a = 2*pi*i/6; M += ribbon(a, .92, 3.05, 1.18, 2.05, .16, .25, 5)
     M.append(spin([(.42, 3.04), (.30, 3.17), (.17, 3.22), (.08, 3.16)], "white", "plain", 8, crease=180)); return M
-def fountain_star(): return puff(.80, .30, soft_=2, rows=((1, 0), (.90, .55), (.55, .92)))
+def fountain_star(): return puff(.84, .30, soft_=1, round_=.17, rows=((1, 0), (.90, .55), (.55, .92)))
 
 # ================================================================ the small things of the square; each looks toward +z, its middle on the ground at (0, 0, 0)
 def cloud_top(w, y0, y1, bumps=3, rise=.16, n=5):
@@ -107,14 +107,14 @@ def cloud_top(w, y0, y1, bumps=3, rise=.16, n=5):
     return P[:2] + P[3:]
 def bench(col="pink", wide=0.0):
     """Seat 0.45 high (students sit on it), back rest behind (at -z) with a star cut out, cheeks like the ends of a cot. wide: longer to the right, for a cat."""
-    a, b = .93, .93 + wide; m = (b - a)/2; M = [place(block(round_plan(a + b, .56, .12, 1), .32, .45, col, "boards", r=.035), m, 0, .02)]
-    M += [place(board(cloud_top(1.80 + wide, .50, .86, 3, .13), -.05, .05, col, "planks", r=.03, holes=[star(.155, .5, 0, .74)], back=True), m, .02, -.28, tilt=-9)]
+    a, b = .93, .93 + wide; m = (b - a)/2; M = [place(block(rect(a + b, .56, 0, -.28), .32, .45, col, "boards", r=.05), m, 0, .02)]
+    M += [place(board(cloud_top(1.80 + wide, .50, .86, 3, .13, 4), -.05, .05, col, "planks", r=.03, holes=[star(.155, .5, 0, .74)], back=True), m, .02, -.28, tilt=-9)]
     for x in (-a - .02, b + .02): M += place(plate(arch(.66, .66, 0, 0, 8), -.055, .055, "white"), x, 0, -.02, turn=90)
     return M
 def street_lamp(h=2.95, col="navy", basket=None):
     """Bell foot, slim post, an egg of milk glass in a cup, a hat that swings out, a star. h: height of the light."""
-    M = [spin([(.31, 0), (.27, .09), (.13, .18), (.07, .55), (.055, h - .50)], col, "shine", 6, crease=180), spin([(.055, h - .50), (.12, h - .42), (.215, h - .25)], col, "shine", 7, crease=180), spin([(.07, 1.02), (.125, 1.08), (.07, 1.14)], "gold", "shine", 5, crease=180)]
-    M += [spin([(.17, h - .28), (.26, h - .08), (.25, h + .10), (.18, h + .27)], "lamp", "lamp", 8, crease=180), spin([(0, h + .25), (.36, h + .22)], "navyD", n=7), spin([(.36, h + .22), (.27, h + .32), (.09, h + .46), (0, h + .64)], col, "shine", 7, crease=180), *place(spark(.19, .08), 0, h + .69, 0)]
+    M = [spin([(.31, 0), (.27, .09), (.13, .18), (.07, .55), (.055, h - .50)], col, "shine", 5, crease=180), spin([(.055, h - .50), (.12, h - .42), (.215, h - .25)], col, "shine", 7, crease=180), spin([(.07, 1.02), (.125, 1.08), (.07, 1.14)], "gold", "shine", 6, crease=180)]
+    M += [spin([(.17, h - .28), (.26, h - .08), (.25, h + .10), (.18, h + .27)], "lamp", "lamp", 7, crease=180), spin([(.16, h + .24), (.36, h + .22)], "navyD", n=7), spin([(.36, h + .22), (.27, h + .32), (.09, h + .46), (0, h + .64)], col, "shine", 7, crease=180), *place(spark(.19, .08), 0, h + .69, 0)]
     if basket: M += place(basket_of(basket), .0, 1.66, .0)
     return M
 def basket_of(cols):
@@ -126,11 +126,11 @@ def basket_of(cols):
     return M
 def letter_box():
     """Our own post box: a plump red body with a round hat, a white mouth with a heart under it."""
-    M = [spin([(.40, 0), (.40, .10), (.35, .14), (.22, .14)], "stone", n=10), spin([(.27, .12), (.25, .22), (.33, .62), (.29, 1.14)], "red", "shine", 11, crease=180), spin([(.24, 1.12), (.41, 1.12)], "coralD", n=11), spin([(.41, 1.12), (.415, 1.17), (.31, 1.34), (0, 1.45)], "red", "shine", 11, crease=180), ball(.07, "gold", "shine", 0, 1.50, 0, 6, 3)]
+    M = [spin([(.40, 0), (.40, .10), (.35, .14), (.22, .14)], "stone", n=10), spin([(.27, .12), (.25, .22), (.33, .62), (.29, 1.14)], "red", "shine", 10, crease=180), spin([(.24, 1.12), (.41, 1.12)], "coralD", n=10), spin([(.41, 1.12), (.415, 1.17), (.31, 1.34), (0, 1.45)], "red", "shine", 10, crease=180), ball(.07, "gold", "shine", 0, 1.50, 0, 6, 3)]
     M += [bright(place(board(soft(rect(.38, .17), .06, 1), 0, .05, "white", r=.015), 0, .90, .28))] + place(decal(rect(.27, .045), .055, "navyD"), 0, .965, .28) + place(plate(heart(.13, n=12), -.03, .02, "white", back=False), 0, .60, .325); return M
 def sign_post():
     """Four boards that point to the houses; pictures instead of words, painted on both sides: star, cup, leaf, moon."""
-    M = [spin([(.24, 0), (.22, .10), (.05, .15)], "stone", n=7), spin([(.075, .1), (.065, 2.46)], "white", n=5), *place(puff(.21, .085, soft_=1, rows=((1, 0), (.72, .8))), 0, 2.54, 0)]
+    M = [spin([(.24, 0), (.22, .10), (.05, .15)], "stone", n=7), spin([(.075, .1), (.065, 2.46)], "white", n=5), *place(spark(.24, .10), 0, 2.58, 0)]
     def arm(y, turn, col, pic, l=.92, h=.30, left=False):
         A = plate([(-.18, 0), (l*.74, 0), (l, h/2), (l*.74, h), (-.18, h)], -.03, .03, col, "boards")
         for s_ in (1, -1): A += place(pic, l*.36, h/2, .036*s_, turn=0 if s_ > 0 else 180)
@@ -181,6 +181,9 @@ def star_row(n, w, col, r=.085): return [q for i in range(n) for q in decal(star
 def big_book(s=1.0):
     """An open book that stands like a sign, seen from both sides."""
     P = [(0, 0), (.55, .05), (.58, .70), (.28, .77), (0, .68)]; Q = [(.03, .06), (.50, .11), (.53, .65), (.27, .71), (.03, .62)]; h = plate(P, -.035, .035, "navy") + plate(Q, .03, .075, "white", back=False) + place(plate([(-x, y) for x, y in Q], .03, .075, "white", back=False), turn=180); return place(place(h, turn=16) + mirrored(place(h, turn=16)), s=s)
+def book_lines():
+    """Lines of writing without letters on the pages of the big book, a bookmark."""
+    L = [q for i in range(3) for q in decal(rect(.30, .035, -.27, .20 + .13*i), .079, "lilac")]; return place(L, turn=-16) + place(L, turn=164 if False else 196 - 32)
 def book_cart():
     """A little bookshop on wheels: shelves behind glass on both sides, a striped roof like a bow, a big open book on top, two high wheels with stars. 2.2 long, 1.3 deep."""
     M = [bar(1.70, .08, .80, "woodD", 0, .44, 0, under=True), bar(1.66, .54, .76, "teal", 0, .50, 0, "planks"), box(1.84, .09, .96, "white", y=1.03, r=.03, under=True), bar(1.60, .92, .40, "wood", 0, 1.10, 0)]
@@ -188,13 +191,13 @@ def book_cart():
     for t in (0, 180): M += place([pane(rect(1.50, .66, 0, 1.17), .203, "books"), *plate(rect(1.62, .78, 0, 1.11), .19, .235, "white", hole=rect(1.50, .66, 0, 1.17), back=False), *decal(rect(.045, .66, 0, 1.17), .222, "white"), *place(star_row(5, 1.3, "gold"), 0, .79, .384)], turn=t)
     n = 9; k = n*2; T = np.linspace(-1, 1, 6); prof = [(q*.70, 2.02 + .34*(1 - q*q)) for q in T]; G = [[((i/k - .5)*2.10, y, z) for i in range(k + 1)] for z, y in prof]; drop = lambda z: [((i/k - .5)*2.10, 2.02 - (.13 if i % 2 else .045), z*1.03) for i in range(k + 1)]; G = [drop(-.70)] + G + [drop(.70)]
     M += [sheet(G, "coral", "stripe", uv=np.array([[(a, i) for a in np.linspace(0, n, k + 1)] for i in range(len(G))]).reshape(-1, 2), out=[(0, .35, z) for z in [-1] + list(T) + [1] for _ in range(k + 1)]), sheet([[(x*1.03, y - .02, z) for x in (-1, 1)] for z, y in prof], "pinkL", out=(0, -1, 0))] + [sheet([[(p[0], p[1], p[2]*.99) for p in drop(s*.70)], [(p[0], 2.04, s*.69) for p in drop(s*.70)]], "pinkL", out=(0, 0, -s)) for s in (-1, 1)]
-    M += [q for s in (-1, 1) for q in place(plate([(z, y) for z, y in prof], -.02, .02, "white"), s*1.03, 0, 0, turn=90)] + place(big_book(), 0, 2.33, 0) + place(puff(.17, .05, soft_=1, rows=((1, 0), (.72, .8))), .27, 2.70, .165, turn=-16) + place(puff(.17, .05, soft_=1, rows=((1, 0), (.72, .8))), -.27, 2.70, -.165, turn=-16)
-    for s in (-1, 1): M += place([hoop(.43, .055, "gold", 14, 4), *decal(star(.40, .5), .015, "white", back=-.015), ball(.085, "gold", "shine", n=6, k=3, s=(1, 1, .8))], -.12, .485, s*.49)
+    M += [q for s in (-1, 1) for q in place(plate([(z, y) for z, y in prof], -.02, .02, "white"), s*1.03, 0, 0, turn=90)] + place(big_book(), 0, 2.33, 0) + place(decal(star(.18, .5), .0, "gold", "glow"), .29, 2.72, .165, turn=-16) + place(decal(star(.18, .5), 0, "gold", "glow"), -.29, 2.72, -.165, turn=164) + place(book_lines(), 0, 2.33, 0)
+    for s in (-1, 1): M += place([hoop(.43, .055, "gold", 16, 3), *decal(star(.40, .5), .015, "white", back=-.015), ball(.085, "gold", "shine", n=6, k=3, s=(1, 1, .8))], -.12, .485, s*.49)
     M += [tube([(.84, .92, -.30), (1.14, .98, -.28), (1.14, .98, .28), (.84, .92, .30)], .032, "woodD", n=5, segs=6), pin((.70, .5, -.2), (.76, .0, -.2), .035, "woodD"), pin((.70, .5, .2), (.76, .0, .2), .035, "woodD")]
-    return M + place(books(("rose", "yellow", "sky"), seed=3), .58, 1.12, .33, s=.95) + place(books(("mint", "coral"), seed=6), .24, 1.12, .35, s=.85) + place(small_pot(s=.62), -.64, 1.12, .34) + place(books(("lilac", "gold", "teal"), seed=5), -.45, 1.12, -.34) + place(small_pot("white", "leaf2", ("rose", "white"), s=.62), .62, 1.12, -.34)
+    return M + place(books(("rose", "yellow", "sky"), seed=3), .58, 1.12, .33, s=.95) + place(books(("mint", "coral"), seed=6), .24, 1.12, .35, s=.85) + place(small_pot(s=.62), -.64, 1.12, .34) + place(books(("lilac", "gold", "teal"), seed=5), -.45, 1.12, -.34)
 def chair(col="mint"):
     """A café chair: a round cushion, four splayed legs, a heart as back; its front looks to +z."""
-    H = heart(.27, 0, .72, 11); return [spin([(.20, .41), (.235, .45), (.18, .50), (0, .505)], col, n=8, crease=180)] + [pin((sx*.13, .43, sz*.12), (sx*.20, 0, sz*.19), .022, "white", 3) for sx in (-1, 1) for sz in (-1, 1)] + place(plate(H, -.022, .022, col, hole=[(x*.60, .73 + (y - .72)*.60) for x, y in H]), 0, 0, -.22, tilt=-10) + [pin((0, .44, -.18), (0, .60, -.225), .03, col, 4)]
+    H = heart(.27, 0, .72, 11); return [spin([(.20, .41), (.235, .45), (.18, .50), (0, .505)], col, n=8, crease=180)] + [pin((sx*.13, .43, sz*.12), (sx*.20, 0, sz*.19), .022, "white", 3) for sx in (-1, 1) for sz in (-1, 1)] + place(plate(H, -.03, .03, col), 0, 0, -.22, tilt=-10) + [pin((0, .44, -.18), (0, .60, -.225), .03, col, 4)]
 def parasol(col="pink", h=2.45, r=1.42, n=8):
     """A parasol like a flower: every second field is white, a soft wave at the edge."""
     m = n*2; A = np.linspace(0, 2*pi, m + 1); prof = [(.03, h), (r*.62, h - .20), (r, h - .52)]
@@ -234,16 +237,25 @@ def heap(c, r, col, blooms, seed, s=.12):
     M = [fluffy([(c, r)], col, seed, 1, ground=.10)]; R = np.random.RandomState(seed); n = len(blooms)
     for i, b in enumerate(blooms): M += on_ball(small_bloom(b, "gold" if b != "gold" and b != "yellow" else "white"), c, r, 360*i/n + R.uniform(-20, 20) + seed*50, R.uniform(18, 62), s*R.uniform(.9, 1.15), .02)
     return M
-BEDS = {0: ("rose", "pink", "white", "pinkL", "coral"), 1: ("yellow", "white", "gold", "coral", "peach"), 2: ("lilac", "white", "peri", "pink", "pinkL"), 3: ("sky", "white", "peri", "yellow", "lilac")}
+BEDS = {0: ("rose", "white", "pink", "coral", "pinkL"), 1: ("gold", "white", "coral", "yellow", "peach"), 2: ("lilac", "white", "pink", "peri", "pinkL"), 3: ("sky", "white", "peri", "yellow", "lilac")}
 GAPS = ((18.6, 54.4), (63.6, 80.2))      # between them people walk from the road to the benches (js/folk.js: 13.9 and 58.9 degrees in every quarter)
 def beds():
+    """A trimmed hedge along the road; before it a leafy bank that falls toward the square, full of open flowers, their colours in groups that run into each other; a few hydrangeas."""
     M = []
     for q in range(4):
+        cols = BEDS[q]
         for a0, a1 in GAPS:
-            M += [hedge(q*90 + a0, q*90 + a1, 12.66, w=.25, h=.44, col="mint", seed=q*7 + int(a0), step=.62, S=((-1, 0), (-.95, .72), (0, 1.06), (.95, .72), (1, 0)))] + carpet(q*90 + a0 + .4, q*90 + a1 - .4, 11.86, BEDS[q], q*11 + int(a0))
-            for k in range(2 if a1 - a0 > 20 else 1): a = q*90 + a0 + (a1 - a0)*((.27, .74)[k] if a1 - a0 > 20 else .5); x, z = pol(a, 12.02); M += place(heap((0, .28, 0), (.44, .38, .40), (("pink", "lilac"), ("white", "peach"), ("peri", "pink"), ("sky", "white"))[q][k], ("white", "yellow", "white"), q*3 + k), x, 0, z, turn=a)
+            R = np.random.RandomState(q*5 + int(a0)); L = rad(a1 - a0)*11.85; b0 = q*90 + a0
+            M.append(hedge(b0, q*90 + a1, 12.68, w=.24, h=.44, col="mint", seed=q*7 + int(a0), step=.66, S=((-1, 0), (-.95, .72), (0, 1.06), (.95, .72), (1, 0))))
+            K = max(4, round(L/.70)); G = []
+            for i in range(K + 1): e = [.35, .9][min(i, K - i)] if min(i, K - i) < 2 else 1; G.append([(*[pol(b0 + (a1 - a0)*(.01 + .98*i/K), 11.86 + x*(.6 + .4*e))[0]], y*e*(1 + .12*sin(i*2.2)), pol(b0 + (a1 - a0)*(.01 + .98*i/K), 11.86 + x*(.6 + .4*e))[1]) for x, y in ((-.58, 0), (-.30, .20), (.50, .36), (.62, 0))])
+            cc = [("leaf2", w, w, "mint") for i in range(K + 1) for w in [cols[int(i*L/K/1.25) % 5] if 0 < i < K else "leaf2"]]; m = sheet(G, [w for r in cc for w in r], "fluff", b=np.full(4*(K + 1), .5), uv=np.zeros((4*(K + 1), 2)), out=(0, 1, 0)); m["hold"][:] = .45; M.append(m); n = round(L*4.2)
+            for i in range(n):
+                u = (i + .5)/n; k = i % 3; e = min(1, min(u, 1 - u)*L/.5); x = (-.42, .02, .40)[k]*(.6 + .4*e) + R.uniform(-.06, .06); y = np.interp(x, (-.58, -.30, .50), (0, .20, .36))*(.45 + .55*e); g = cols[int(u*L/1.25 + R.uniform(-.2, .2) + 1 + (k == 1)*1.0) % 5]; X, Z = pol(b0 + (a1 - a0)*(.02 + .96*u), 11.86 + x)
+                M.append(place(small_bloom(g, "white" if g in ("gold", "yellow") else "gold"), X, y + .06 + .03*(i % 2), Z, turn=R.uniform(0, 360), tilt=-79 + R.uniform(-9, 9), lean=R.uniform(0, 72), s=R.uniform(.195, .245)))
+            for k in range(2 if L > 5 else 1): u = (.27, .76)[k] if L > 5 else .5; x, z = pol(b0 + (a1 - a0)*u, 12.16); M += place(heap((0, .36, 0), (.40, .34, .36), (("pink", "pinkL"), ("white", "peach"), ("peri", "lilac"), ("sky", "white"))[q][k], ("white", "yellow", "white"), q*3 + k, .14), x, 0, z, turn=b0)
         for g in (13.9, 58.9):       # stepping stones for them
-            for k, r in enumerate((11.45, 12.10, 12.75)): x, z = pol(q*90 + g + (.7 if k % 2 else -.6), r); M.append(place(block([(cx*.36*(1 + .12*sin(i*2.3 + k)), cz*.29*(1 + .12*cos(i*1.9 + k))) for i, (cx, cz) in enumerate(ring_plan(1, 7))], .0, .05, "warmstone", r=0), x, 0, z, turn=k*40 + q*17))
+            for k, r in enumerate((11.55, 12.45)): x, z = pol(q*90 + g + (.7 if k % 2 else -.6), r); M.append(place(block([(cx*.36*(1 + .12*sin(i*2.3 + k)), cz*.29*(1 + .12*cos(i*1.9 + k))) for i, (cx, cz) in enumerate(ring_plan(1, 7))], .0, .05, "warmstone", r=0), x, 0, z, turn=k*40 + q*17))
     return coarse(M)
 
 # ================================================================ the gate to My Home: a round bow of roses with a little house on it
@@ -268,7 +280,7 @@ def bough(P, R_, col, seed=1, n=26, k=8, long=3):
     """A thick garland of leaves along points: one skin with lumps."""
     R = np.random.RandomState(seed); C = curve(P, n); T = nrm(np.gradient(C, axis=0)); G, O = [], []
     for i in range(n + 1):
-        t = T[i]; z = np.array((0, 0, 1.0)); u = nrm(np.cross(t, z)); e = min(i, n - i); r = np.interp(i/n, np.linspace(0, 1, len(R_)), R_)*([.45, .9][e] if e < 2 else 1)*(1 + .13*(-1)**i*(1 if i % 5 else .3)); row = []
+        t = T[i]; z = np.array((0, 0, 1.0)); u = nrm(np.cross(t, z)); e = min(i, n - i); r = np.interp(i/n, np.linspace(0, 1, len(R_)), R_)*([.45, .9][e] if e < 2 else 1)*(1 + .08*(-1)**i*(1 if i % 5 else .3)); row = []
         for j in range(k): a = 2*pi*j/k + (pi/k)*(i % 2); d = u*cos(a) + z*sin(a); row.append(C[i] + d*r*(1 + R.uniform(-.09, .09))); O.append(d)
         G.append(row)
     m = sheet(G, col, "fluff", b=np.repeat(R.rand(n + 1)[:, None], k, 1), uv=np.zeros(((n + 1)*k, 2)), out=O, close=True); m["hold"][:] = .2; m["step"][:] = 99; return m, C
@@ -279,14 +291,14 @@ def gate():
         M += [box(.74, .16, .74, "stone", x=s*R, r=.04), bar(.52, .86, .52, "white", s*R, .14, 0, "stone"), box(.66, .12, .66, "white", x=s*R, y=.98, r=.04, under=True)]
         for z in (-1, 1): M += place([spin([(.0, -.02), (.09, .0), (.11, .13), (.09, .25)], "lamp", "lamp", 7, crease=180), spin([(.0, .24), (.15, .24)], "navyD", n=6), spin([(.15, .24), (.05, .33), (0, .38)], "navy", "shine", 6, crease=180), pin((0, .30, 0), (0, .30, -z*.30), .018, "navy", 3)], s*R, 1.42, z*.56)
     P = [(R, 1.05, 0), (R*1.01, 1.7, 0)] + [(R*cos(rad(t)), H_ + R*.93*sin(rad(t)), .0) for t in np.linspace(0, 180, 9)] + [(-R*1.01, 1.7, 0), (-R, 1.05, 0)]
-    B, C = bough(P, (.36, .38, .40, .44, .52, .56, .52, .44, .40, .38, .36), "leaf1", 5, 34, 8); M += [B, dabs(B, 46, .22, "leaf1", 4, 1.6, 40)]
+    B, C = bough(P, (.36, .38, .40, .44, .52, .56, .52, .44, .40, .38, .36), "leaf1", 5, 34, 8); M += [B, dabs(B, 42, .23, "leaf1", 4, 1.5, 44)]
     K = [("pink", "rose", "pinkL"), ("rose", "red", "pink"), ("pinkL", "pink", "white"), ("white", "peach", "white"), ("coral", "coralD", "peach")]; RR = np.random.RandomState(3); used = []; n = 0
     for i in RR.permutation(len(B["p"])):       # roses all over the bow, close together at its top
         p, q = B["p"][i], B["n"][i]; big = (.27, .20, .15)[n % 3]
         if abs(q[2]) < .35 or p[1] < 1.3 or any(np.linalg.norm(p - u) < (big + v)*.98 for u, v in used): continue
         used.append((p, big)); M.append(place(rose(*K[(n*2 + n//3) % 5]), *(p + q*.03), turn=math.degrees(math.atan2(q[0], q[2])), tilt=-math.degrees(math.asin(np.clip(q[1], -1, 1))), lean=n*40, s=big)); n += 1
-        if n == 52: break
-    top = H_ + R*.93 + .36; M += [box(1.50, .12, 1.02, "white", y=top, r=.04, under=True)] + place(mini_house(1.16, .74, .66, .92, "coral", "cream", "teal", over=.24, front=.17, heart_=True, windows=False, n=4), 0, top + .12, 0) + place(puff(.22, .09, soft_=1, rows=((1, 0), (.72, .8))), 0, top + 1.98, 0) + [pin((0, top + 1.70, 0), (0, top + 1.95, 0), .025, "gold", 4)]
+        if n == 36: break
+    top = H_ + R*.93 + .36; M += [box(1.50, .12, 1.02, "white", y=top, r=.04, under=True)] + place(mini_house(1.16, .74, .66, .92, "coral", "cream", "teal", over=.24, front=.17, heart_=True, windows=False, n=4), 0, top + .12, 0) + place([m for t in (0, 180) for x in ((-.36, .36) if t == 0 else (-.27, .27)) for m in place(decal(arch(.27, .40, 0, -.03, 4), 0, "white") + [pane(arch(.20, .33, 0, .0, 4), .012)], x, .26, .40, turn=0) if t == 0] + place([m for x in (-.27, .27) for m in place(decal(arch(.27, .40, 0, -.03, 4), 0, "white") + [pane(arch(.20, .33, 0, .0, 4), .012)], x, .26, .40)], turn=180) + [pane(circle(.075, 0, .50, 8), .41)], 0, top + .12, 0) + place(puff(.22, .09, soft_=1, rows=((1, 0), (.72, .8))), 0, top + 1.98, 0) + [pin((0, top + 1.70, 0), (0, top + 1.95, 0), .025, "gold", 4)]
     for s in (-1, 1):       # low white fences, bushes and roses on both sides
         c, r = (s*.60, top + .26, .0), (.13, .19, .30); M += [fluffy([(c, r)], "leaf2", 3, 0)] + [m for z in (0, 180) for m in on_ball(rose(*K[1 if s > 0 else 0]), c, r, z + 20*s, 25, .10)]
         X = [((s*(R + .10), .20, .42), (.36, .34, .30)), ((s*(R + .55), .24, .06), (.42, .40, .40)), ((s*(R + .05), .18, -.44), (.36, .32, .30))]; M += [fluffy(X, "mint", 5 + s, 1, ground=.0)]
@@ -309,7 +321,7 @@ def pond():
     for s in (-1, 1):
         B += [sheet([[(x, arc_(x) + a, s*.52) for a in (-.16, .04)] for x in X], "white", out=(0, 0, s)), sheet([[(x, arc_(x) + a, s*.46) for a in (-.02, .04)] for x in X], "white", out=(0, 0, -s)), sheet([[(x, arc_(x) + .04, z) for z in (s*.46, s*.52)] for x in X], "white")]
         B += [tube([(x, arc_(x) + .52, s*.49) for x in np.linspace(-2.45, 2.45, 9)], .042, "white", n=5, segs=8, ends=False)] + [pin((x, arc_(x), s*.49), (x, arc_(x) + .52, s*.49), .030, "white", 4) for x in (-1.55, -.78, 0, .78, 1.55)]
-        for e in (-1, 1): B += [spin([(.075, 0), (.065, .80)], "white", n=5, x=e*2.48, y=.02, z=s*.49), ball(.11, "lamp", "lamp", e*2.48, .90, s*.49, 7, 4), spin([(.09, .80), (.0, .81)], "gold", n=5, x=e*2.48, z=s*.49)]
+        for e in (-1, 1): B += [spin([(.075, 0), (.065, .80)], "white", n=5, x=e*2.48, y=.02, z=s*.49), ball(.11, "lamp", "lamp", e*2.48, .90, s*.49, 6, 3), spin([(.09, .80), (.0, .81)], "gold", n=5, x=e*2.48, z=s*.49)]
     M += place(B, .05, 0, -.45, turn=-16)
     # lilies
     for i, (x, z, k) in enumerate(((-1.25, 1.05, .34), (-.70, 1.45, .27), (-1.65, .55, .24), (1.20, 1.15, .30), (1.62, .72, .22), (.72, -1.62, .30), (.25, -1.95, .22), (-.95, -1.55, .26))): a = np.linspace(.35, 2*pi - .10, 8) + i*1.3; M.append(make([(x, .078, z)] + [(x + sin(q)*k, .078 + .012*(j % 2), z + cos(q)*k) for j, q in enumerate(a)], [(0, 1, 0)]*9, [(0, 1 + j, 2 + j) for j in range(7)], ["leafD", "mint"][i % 2]))
@@ -320,7 +332,7 @@ def pond():
     for i, (t, k) in enumerate(((3.55, 1.0), (3.72, .82), (3.90, 1.08), (4.05, .74), (.98, .80), (1.12, .95))):
         r = pond_edge(t, .02); x, z = sin(t)*r, cos(t)*r; h = 1.02*k; M += [pin((x, .0, z), (x + .05*sin(i*2), h, z + .04), .012, "leafD", 3), spin([(.02, h - .16), (.042, h - .12), (.042, h + .06), (.0, h + .10)], "wood", n=5, x=x + .05*sin(i*2), z=z + .04)]
         for j in range(2): a = i*1.7 + j*2.6; u = np.array((sin(a), 0, cos(a))); M += both_sides(make([(x + .05*cos(a), 0, z - .05*sin(a)), (x - .05*cos(a), 0, z + .05*sin(a)), *[(x + u[0]*.18*k, h*.72, z + u[2]*.18*k)], ], [(u[0], .3, u[2])]*3, [(0, 1, 2)], "mint"))
-    for i, (t, c, f) in enumerate(((2.55, "leaf2", ("white", "pink")), (5.15, "mint", ("yellow", "white")), (.35, "leaf2", ("lilac", "white")))): r = pond_edge(t, .52); x, z = sin(t)*r, cos(t)*r; rr = (.40, .34, .36); M += [fluffy([((x, .17, z), rr), ((x + .30*cos(t), .12, z - .30*sin(t)), (.28, .24, .27))], c, 20 + i, 1, ground=0)] + [q for j in range(4) for q in on_ball(small_bloom(f[j % 2]), (x, .17, z), rr, 90*j + 20, 40, .11, .02)]
+    for i, (t, c, f) in enumerate(((5.15, "mint", ("yellow", "white")), (.35, "leaf2", ("lilac", "white")))): r = pond_edge(t, .52); x, z = sin(t)*r, cos(t)*r; rr = (.40, .34, .36); M += [fluffy([((x, .17, z), rr), ((x + .30*cos(t), .12, z - .30*sin(t)), (.28, .24, .27))], c, 20 + i, 1, ground=0)] + [q for j in range(4) for q in on_ball(small_bloom(f[j % 2]), (x, .17, z), rr, 90*j + 20, 40, .11, .02)]
     return M, W
 
 # ================================================================ trees: each one node at the origin, drawn many times by the app
@@ -341,16 +353,16 @@ def roots(h, r0, r1, bend=.0, n=7, foot=1.9):
     T = np.linspace(0, 1, 5); P = [(bend*sin(t*pi), h*t, 0) for t in T]; return [tube(P, [r0*foot, r0*1.12, r0*.92, r0*.8, r1], "bark", n=n, segs=5, ends=False)]
 def tree_a():
     """round: a summer cloud on a sturdy trunk"""
-    B = [((0, 2.95, 0), (1.12, .98, 1.08), 2), ((-1.02, 2.34, .22), (.72, .60, .70), 1), ((1.04, 2.42, .12), (.72, .62, .70), 1), ((.12, 2.16, .92), (.74, .56, .60), 1), ((-.10, 2.24, -.92), (.76, .58, .62), 1), ((-.62, 3.40, .20), (.64, .56, .62), 1), ((.62, 3.46, -.12), (.64, .54, .62), 1), ((.06, 3.86, .04), (.60, .46, .56), 1)]
+    B = [((0, 2.95, 0), (1.12, .98, 1.08), 2), ((-1.02, 2.34, .22), (.74, .62, .72), 2), ((1.04, 2.42, .12), (.74, .62, .72), 2), ((.12, 2.16, .92), (.74, .56, .60), 1), ((-.10, 2.24, -.92), (.76, .58, .62), 1), ((-.62, 3.40, .20), (.64, .56, .62), 1), ((.62, 3.46, -.12), (.64, .54, .62), 1), ((.06, 3.86, .04), (.60, .46, .56), 1)]
     m = leaves(B, "leaf1", 5, ((0, 2.7, 0), (1.6, 1.4, 1.5)))
     return roots(2.4, .20, .13, .05) + [pin((.03, 1.25, 0), (.78, 2.2, .10), .085, "bark", 5), pin((.0, 1.15, 0), (-.74, 2.1, .16), .080, "bark", 5), m, dabs(m, 22, .17, "leaf1", 3, 2.0)]
 def tree_b():
-    """tall: clouds stacked in a slow turn, a pointed top"""
-    B = [((0, 1.62, 0), (.98, .66, .94), 1), ((.34, 2.22, .22), (.82, .66, .80), 1), ((-.30, 2.72, -.08), (.82, .68, .82), 1), ((.20, 3.28, -.12), (.72, .64, .70), 1), ((-.10, 3.82, .10), (.58, .56, .58), 1), ((.05, 4.30, .02), (.40, .52, .40), 1), ((-.52, 1.86, .52), (.56, .46, .52), 1), ((.46, 1.82, -.56), (.56, .46, .52), 1)]
-    m = leaves(B, "leaf2", 9, ((0, 2.7, 0), (1.2, 2.1, 1.2))); return roots(1.6, .19, .15, .03) + [m, dabs(m, 26, .16, "leaf2", 5, 2.0)]
+    """tall: one long cloud with smaller ones climbing round it"""
+    B = [((0, 2.85, 0), (.88, 1.78, .86), 2), ((.10, 3.85, .16), (.50, .62, .48), 1), ((.56, 1.72, .26), (.70, .62, .64), 1), ((-.58, 1.96, .10), (.64, .64, .62), 1), ((.02, 1.66, -.58), (.66, .56, .58), 1), ((-.10, 1.52, .62), (.58, .46, .50), 1), ((.52, 2.82, -.22), (.56, .60, .56), 1), ((-.44, 3.10, .36), (.52, .58, .50), 1), ((.34, 2.44, .62), (.46, .48, .42), 1), ((-.42, 2.90, -.50), (.48, .56, .46), 1)]
+    m = leaves(B, "leaf2", 9, ((0, 2.7, 0), (1.2, 2.1, 1.2))); return roots(1.5, .19, .15, .03) + [m, dabs(m, 26, .16, "leaf2", 5, 2.0)]
 def tree_c():
     """wide: a cherry in blossom, long arms, flat clouds; single petals leave it"""
-    B = [((.05, 3.02, 0), (1.10, .72, 1.04), 2), ((-1.26, 2.56, .16), (.84, .54, .78), 1), ((1.32, 2.68, .05), (.86, .54, .78), 1), ((.30, 2.40, 1.04), (.80, .48, .66), 1), ((-.24, 2.52, -1.06), (.84, .50, .68), 1), ((-.74, 3.24, -.14), (.72, .52, .68), 1), ((.76, 3.30, .20), (.70, .50, .66), 1), ((-.78, 2.28, .82), (.54, .36, .50), 1), ((1.02, 2.36, -.76), (.56, .36, .52), 1)]
+    B = [((.05, 3.02, 0), (1.10, .72, 1.04), 2), ((-1.26, 2.56, .16), (.84, .54, .78), 1), ((1.32, 2.68, .05), (.86, .54, .78), 2), ((.30, 2.40, 1.04), (.80, .48, .66), 1), ((-.24, 2.52, -1.06), (.84, .50, .68), 1), ((-.74, 3.24, -.14), (.72, .52, .68), 1), ((.76, 3.30, .20), (.70, .50, .66), 1), ((-.78, 2.28, .82), (.54, .36, .50), 1), ((1.02, 2.36, -.76), (.56, .36, .52), 1)]
     m = leaves(B, "blossom", 7, ((0, 2.6, 0), (2.0, 1.2, 1.6)))
     return [tube([(.0, 0, 0), (.10, .55, 0), (-.04, 1.20, .02), (.06, 2.4, 0)], [.34, .20, .17, .10], "bark", n=7, segs=6, ends=False), tube([(-.02, 1.1, 0), (-.52, 1.62, .06), (-1.15, 2.3, .14)], [.11, .09, .06], "bark", n=5, segs=3, ends=False), tube([(0, 1.25, 0), (.62, 1.72, .02), (1.2, 2.4, .04)], [.11, .09, .06], "bark", n=5, segs=3, ends=False), m, dabs(m, 26, .17, "blossom", 3, 2.0)]
 def tree_far():
@@ -437,27 +449,27 @@ def field(a, r, w, d, cols, rows=8, turn=0):
     """Rows of flowers that run out from the town: low leafy waves with the lawn between them."""
     M = []; h = w/rows
     for i in range(rows):
-        x = (i + .5)*h - w/2; dd = d*(1 - .12*abs(sin(i*1.9))); c = cols[i % len(cols)]; Z = np.linspace(-dd/2, dd/2, 7); k = [.4, 1.06, .92, 1.08, .94, 1.04, .4]; G = [[(x + q*h*.34*f, .0 if abs(q) == 1 else .46*f, z) for z, f in zip(Z, k)] for q in (-1, 0, 1)]; m = sheet(G, c, "fluff", b=np.full(21, .5), uv=np.zeros((21, 2)), out=[(q, .8, 0) for q in (-1, 0, 1) for _ in Z]); m["hold"][:] = .6; M.append(m)
+        x = (i + .5)*h - w/2; dd = d*(1 - .12*abs(sin(i*1.9))); c = cols[i % len(cols)]; Z = np.linspace(-dd/2, dd/2, 7); k = [.12, 1.02, .92, 1.08, .94, 1.0, .12]; G = [[(x + q*h*.45*f, .0 if abs(q) == 1 else .46*f*(f > .2), z) for z, f in zip(Z, k)] for q in (-1, 0, 1)]; m = sheet(G, c, "fluff", b=np.full(21, .5), uv=np.zeros((21, 2)), out=[(q, .8, 0) for q in (-1, 0, 1) for _ in Z]); m["hold"][:] = .6; M.append(m)
     return at(a, r, M, turn=turn)
 def balloon():
     """A balloon with stars, its basket at (0, 0, 0)."""
-    n = 12; P = [(.42, 1.55), (.95, 2.25), (1.55, 3.1), (1.78, 4.0), (1.55, 4.9), (.90, 5.55), (0, 5.8)]; A = np.linspace(0, 2*pi, n*2 + 1); G = [[(sin(t)*r*(1 - (.045 if i % 2 == 0 else 0)), y, cos(t)*r*(1 - (.045 if i % 2 == 0 else 0))) for i, t in enumerate(A)] for r, y in P]
+    n = 10; P = [(.42, 1.55), (1.05, 2.35), (1.66, 3.3), (1.76, 4.2), (1.40, 5.1), (.72, 5.65), (0, 5.8)]; A = np.linspace(0, 2*pi, n*2 + 1); G = [[(sin(t)*r*(1 - (.05 if i % 2 == 0 else 0)), y, cos(t)*r*(1 - (.05 if i % 2 == 0 else 0))) for i, t in enumerate(A)] for r, y in P]
     M = [sheet(G, "coral", "stripe", uv=[(i/2 + .5, y) for r, y in P for i in range(2*n + 1)], out=[(x, (y - 3.7)*.8, z) for g in G for x, y, z in g]), spin([(.30, 0), (.40, .52)], "woodL", "thatch", 8), disc(.36, .40, "woodD", n=8), spin([(.40, .50), (.44, .54), (.40, .58)], "gold", n=8, crease=180), spin([(.42, 1.55), (.36, 1.50)], "gold", n=12)]
     M += [pin((sin(t)*.38, .55, cos(t)*.38), (sin(t)*.40, 1.55, cos(t)*.40), .015, "woodD", 3) for t in (.8, 2.4, 3.9, 5.5)]
-    for t in range(0, 360, 60): M += place(place(spark(.34, .10), 0, 0, 1.86), 0, 4.0, 0, turn=t)
+    for t in range(0, 360, 60): M += place(place(spark(.34, .16), 0, 0, 1.73), 0, 4.0, 0, turn=t)
     return M
-BALLOON = (*pol(207, 63), 13.0)
+BALLOON = (pol(194, 66)[0], 14.0, pol(194, 66)[1])
 def far():
     M = []; R = np.random.RandomState(8)
     for i, (a, r, roof, wall, dr, s) in enumerate(HOMES):
         H = mini_house(1.7 + .25*(i % 3 == 1), 1.5, 1.05 + .15*(i % 2), 1.25, roof, wall, dr, chimney=1 if i % 2 else -1, heart_=i % 3 == 2); G = [fluffy([((q*1.15, .16, .72), (.30, .26, .26)), ((q*1.42, .13, .55), (.22, .2, .2))], "leaf2" if q > 0 else "mint", i, 0) for q in (-1, 1)] + [bar(.34, .02, .9, "sand", -1.7*.20 if i % 3 != 2 else 0, .0, 1.2)]
-        G += [bar(1.1, .05, .03, "white", q*1.9, .16, 1.25, under=True) for q in (-1, 1)] + [bar(.07, .30, .03, "white", q*(1.45 + .3*j), 0, 1.27) for q in (-1, 1) for j in range(4)]
+        G += [m for q in (-1, 1) for v in both_sides(decal(rect(1.1, .06, q*1.9, .15), 1.25, "white")[0]) + [w for j in range(4) for w in both_sides(decal([(q*(1.45 + .3*j) + x, y) for x, y in ((-.05, 0), (.05, 0), (.05, .27), (0, .34), (-.05, .27))], 1.25 + .01, "white")[0])] for m in [v]]
         M += at(a, r, G + H, turn=180 + R.uniform(-22, 22), s=s)
     T, W, hub = windmill(); x, z = pol(*MILL); q = MILL[0] + 180 + 18; M += place(T, x, 0, z, turn=q); hub = turn_matrix(q) @ hub + (x, 0, z); W = place(W, turn=q); ax = turn_matrix(q) @ np.array((0, 0, 1.0))
     M += field(181.5, 58, 11, 9, ("lilac", "peri", "lilac"), 8, 8) + field(200, 55.5, 9, 7, ("yellow", "gold"), 7, -10) + field(152.5, 53.0, 8, 6, ("pink", "rose", "white", "pinkL"), 7, 5) + field(247, 55, 10, 8, ("pink", "white", "rose"), 7, 12) + field(110, 54, 12, 8, ("yellow", "gold"), 7, -6) + field(300, 54, 11, 7, ("lilac", "white", "peri"), 7) + field(55, 54, 11, 7, ("pink", "pinkL"), 7)
     for i, (a, r, t) in enumerate(((187.5, 51.0, 40), (189.3, 52.4, 200), (190.6, 50.6, 120), (192.2, 52.6, 10), (158.0, 50.8, 300), (156.2, 52.2, 150))): M += at(a, r, sheep(i), turn=t, s=1.25)
     for i in range(15):       # soft hills in two rows
-        a = i*24 + R.uniform(-5, 5); r = (100, 119)[i % 2] + R.uniform(-4, 6); w = R.uniform(21, 30); h = (R.uniform(8, 11), R.uniform(13, 18))[i % 2]; x, z = pol(a, r); M.append(place(spin([(1, -.14), (.90, .22), (.70, .56), (.42, .84), (.16, .97), (0, 1)], ("leaf1", "leaf3")[i % 2], n=16, crease=180), x, 0, z, turn=R.uniform(0, 90), s=(w, h, w*.72)))
+        a = i*24 + R.uniform(-5, 5); r = (100, 119)[i % 2] + R.uniform(-4, 6); w = R.uniform(21, 30); h = (R.uniform(8, 11), R.uniform(13, 18))[i % 2]; x, z = pol(a, r); M.append(place(spin([(1, -.14), (.86, .32), (.60, .68), (.28, .93), (0, 1)], ("leaf1", "leaf3")[i % 2], n=14, crease=180), x, 0, z, turn=R.uniform(0, 90), s=(w, h, w*.72)))
     return coarse(M), coarse(W), hub, ax
 
 # ================================================================ the little night train; along +x, origin on the ground, wheels on the rail (y = .30)
@@ -470,8 +482,8 @@ def sweep(P, x0, x1, col, pat="plain", caps=None, us=1.0):
     M = [make(p, nn, t, col, pat, uv=uv)]
     if caps: T = tessellate_polygon([[Vector((x, y, 0)) for x, y in A]]); M += [make([(x, y, z) for z, y in A], [(d, 0, 0)]*k, T, caps, uv=A) for x, d in ((x0, -1), (x1, 1))]
     return M
-def side(x, y, z, M): return place(M, x, y, z) + place(mirrored(place(M, 0, 0, 0)), x, y, -z, turn=180) if False else place(M, x, y, z) + place(M, x, y, -z, turn=180)      # the same on both sides of the train
-def wheel(r=.36, col="coral"): return [spin([(r + .05, 0), (r + .05, .05), (r, .05), (r, .13), (r*.78, .13)], "metal", n=12), disc(r*.80, .10, col, n=10), *[place(q, 0, .115, 0, tilt=-90) for q in decal(star(r*.62, .5), 0, "gold")], ] if False else [place(m, 0, 0, 0, tilt=90) for m in (spin([(r + .045, 0), (r + .045, .05), (r, .055), (r, .14), (r*.80, .14)], "stoneD", n=12), disc(r*.80, .125, col, n=10))] + decal(star(r*.60, .5), .14, "gold")
+def side(x, y, z, M): return place(flatten(M), x, y, z) + place(mirrored(flatten(M)), x, y, -z, turn=180)      # the same on both sides of the train
+def wheel(r=.36, col="coral"): return [place(m, tilt=90) for m in (spin([(r + .045, 0), (r + .045, .05), (r, .055), (r*.80, .15)], "stoneD", n=10, crease=60), disc(r*.82, .13, col, n=10))] + decal(star(r*.62, .5), .145, "gold")
 def night_car(first=False):
     w = 1.16; Y0, Y1 = .92, 2.42; S = soft([(-w, Y0), (w, Y0), (w*.99, Y1), (-w*.99, Y1)], .22, 2); M = sweep(S, -3.1, 3.1, "navy", caps="navy")
     roof = [(-w - .10, Y1 - .06)] + [((w + .10)*-cos(t), Y1 - .06 + .62*sin(t)**.8) for t in np.linspace(.12, pi - .12, 9)] + [(w + .10, Y1 - .06)]; M += sweep(roof, -3.2, 3.2, "navyD", caps="navy") + sweep([(z*1.012, y + .014) for z, y in roof[1:-1]] + [(z*.96, y - .05) for z, y in roof[1:-1][::-1]], -3.24, -3.12, "gold", caps="gold") + sweep([(z*1.012, y + .014) for z, y in roof[1:-1]] + [(z*.96, y - .05) for z, y in roof[1:-1][::-1]], 3.12, 3.24, "gold", caps="gold")
@@ -481,21 +493,21 @@ def night_car(first=False):
     B += plate(arch(.80, 1.38, 2.42, .95, 6), .0, .035, "peri") + [pane(arch(.46, .56, 2.42, 1.62, 5), .045)] + [ball(.035, "gold", "shine", 2.16, 1.42, .05, 5, 3)]
     M += side(0, 0, w, B)
     for x in (-2.1, 2.1): M += side(x, RAIL + .36, .62, wheel()) + [pin((x, RAIL + .36, -.7), (x, RAIL + .36, .7), .05, "metal", 5)]
-    for x, z, r in ((-2.4, .42, .20), (-1.3, -.36, .15), (-.35, .52, .13), (.6, -.50, .20), (1.5, .34, .16), (2.5, -.30, .14)): t = math.acos(np.clip(-z/(w + .1), -1, 1)); y = Y1 - .06 + .62*sin(t)**.8; M += [place(m, x, y + .012, z, turn=20*x) for m in place(decal(star(r, .5), 0, "gold", "glow"), tilt=-90 + 0, turn=0)] if abs(z) < .1 else place(place(decal(star(r, .5), 0, "gold", "glow"), tilt=-90 + 24*np.sign(z)), x, y + .035, z)
+    for x, z, r in ((-2.4, .42, .20), (-1.3, -.36, .15), (-.35, .52, .13), (.6, -.50, .20), (1.5, .34, .16), (2.5, -.30, .14)): t = math.acos(np.clip(-z/(w + .1), -1, 1)); y = Y1 - .06 + .62*sin(t)**.8; M += [place(m, x, y + .012, z, turn=20*x) for m in place(decal(star(r, .5), 0, "gold", "glow"), tilt=-90 + 0, turn=0)] if abs(z) < .1 else place(decal(star(r, .5), 0, "gold", "glow"), x, y + .03, z, tilt=-90 + math.degrees(math.atan(.62*.8*abs(cos(t))/max(sin(t), .2)**1.2/(w + .1)))*np.sign(z))
     M += [pin((-3.35, .86, 0), (3.35, .86, 0), .06, "metal", 5)] + [q for s in (-1, 1) for q in place(place(plate(arch(.72, 1.34, 0, .95, 6), 0, .03, "peri", back=False) + [pane(arch(.42, .52, 0, 1.6, 5), .04)], turn=90*s), s*3.1, 0, 0)]
     return coarse(M)
 def night_loco():
     M = []; Y = 1.62; R = .84
     M += [bar(4.9, .26, 1.7, "ink", -.1, .70, 0, under=True)] + sweep(soft([(-1.02, .94), (1.02, .94), (1.02, 1.12), (-1.02, 1.12)], .06, 1), -2.6, 1.9, "gold", caps="gold")
     M += drum([(R, -.6), (R, 1.9), (R*.93, 2.12), (R*.70, 2.24), (0, 2.28)], "navy", "shine", 18, y=Y) + [] if False else [drum([(R, -.6), (R, 1.86), (R*.93, 2.10), (R*.72, 2.20)], "navy", "shine", 18, y=Y)]
-    for x in (.05, 1.0): M += [drum([(R*.99, x - .07), (R + .035, x - .07), (R + .035, x + .07), (R*.99, x + .07)], "gold", "shine", 18, y=Y)]
-    M += [drum([(R*1.0, 1.80), (R + .06, 1.82), (R + .06, 1.94), (R*.9, 2.0)], "gold", "shine", 18, y=Y), drum([(R*.76, 2.14), (R*.76, 2.24), (.0, 2.27)], "cream", n=16, y=Y)] + place(place(puff(.50, .14, soft_=2), 0, 0, 0), 2.30, Y, 0, turn=90)
+    for x in (.05, 1.0): M += [drum([(R*.985, x - .10), (R + .05, x), (R*.985, x + .10)], "gold", "shine", 18, y=Y)]
+    M += [drum([(R*1.0, 1.80), (R + .06, 1.82), (R + .06, 1.94), (R*.9, 2.0)], "gold", "shine", 16, y=Y), drum([(R*.76, 2.14), (R*.76, 2.24), (.0, 2.27)], "cream", n=16, y=Y)] + [place(puff(.52, .15, soft_=2)[0], 2.27, Y, 0, turn=90)]
     for s in (-1, 1): M += [drum([(.0, 1.95), (.20, 1.97), (.23, 2.30), (.18, 2.32)], "gold", "shine", 9, y=1.08, z=s*.66), drum([(.185, 2.31), (.12, 2.38), (0, 2.40)], "lamp", "lamp", 9, y=1.08, z=s*.66)]
-    M += [spin([(.19, 2.32), (.17, 2.72), (.20, 2.86), (.36, 3.10), (.36, 3.18), (.24, 3.18)], "navy", "shine", 12, x=1.42), spin([(.37, 3.08), (.40, 3.13), (.37, 3.18)], "gold", "shine", 12, x=1.42, crease=180), disc(.25, 3.16, "ink", n=10, x=1.42), spin([(.26, 2.38), (.25, 2.56), (.15, 2.70), (0, 2.76)], "gold", "shine", 10, x=.52, crease=180), spin([(.14, 2.42), (.05, 2.50), (.04, 2.66)], "gold", "shine", 6, x=-.18)]
+    M += [spin([(.19, 2.32), (.17, 2.72), (.20, 2.86), (.35, 3.10)], "navy", "shine", 10, x=1.42, crease=180), spin([(.35, 3.07), (.42, 3.12), (.35, 3.19), (.24, 3.18)], "gold", "shine", 10, x=1.42, crease=60), disc(.25, 3.16, "ink", n=10, x=1.42), spin([(.26, 2.38), (.25, 2.56), (.15, 2.70), (0, 2.76)], "gold", "shine", 10, x=.52, crease=180), spin([(.14, 2.42), (.05, 2.50), (.04, 2.66)], "gold", "shine", 6, x=-.18)]
     # the cab
     w = 1.10; M += sweep(soft([(-w, .94), (w, .94), (w, 2.72), (-w, 2.72)], .16, 1), -2.5, -.7, "navy", caps="navy"); roof = [(-w - .16, 2.66)] + [((w + .16)*-cos(t), 2.66 + .62*sin(t)**.8) for t in np.linspace(.12, pi - .12, 9)] + [(w + .16, 2.66)]; M += sweep(roof, -2.72, -.42, "coral", caps="coralD")
     B = plate(grown(arch(.92, .92, -1.6, 1.55, 7), .08), 0, .045, "gold", hole=arch(.92, .92, -1.6, 1.55, 7), back=False) + [pane(arch(.92, .92, -1.6, 1.55, 7), .02)] + decal(rect(.045, .92, -1.6, 1.55), .035, "gold") + decal(rect(1.8, .08, -1.6, 1.22), .012, "gold"); M += side(0, 0, w, B)
-    for s in (-1, 1): M += place([*plate(circle(.21, n=10), 0, .03, "gold", back=False), pane(circle(.155, n=10), .04)], -.7, 2.46, s*.74, turn=90) + place([*plate(circle(.21, n=10), 0, .03, "gold", back=False), pane(circle(.155, n=10), .04)], -2.5, 2.20, s*.42, turn=-90)
+    for s in (-1, 1): M += place([*plate(circle(.21, n=10), 0, .03, "gold", back=False), pane(circle(.155, n=10), .04)], -.7, 2.46, s*.74, turn=90)
     # wheels, rods, a rounded bumper
     for x in (-1.75, -.45, .85): M += side(x, RAIL + .40, .66, wheel(.40)) + [pin((x, RAIL + .40, -.7), (x, RAIL + .40, .7), .05, "metal", 5)]
     M += side(0, 0, 0, [bar(2.7, .09, .05, "gold", -.45, RAIL + .36, .84, under=True)]); G = np.array([[(2.0 + .62*cos(t)*(1.12 - .35*h), .36 + .52*h, 1.0*sin(t)*(1.05 - .10*h)) for t in np.linspace(-pi/2, pi/2, 9)] for h in (0, 1)]); m = sheet(G, "coral", "planks", uv=[(i*.21, h) for h in (0, .5) for i in range(9)], out=[(cos(t), .2, sin(t)) for _ in (0, 1) for t in np.linspace(-pi/2, pi/2, 9)]); M += [m, make([(2.0, .88, 0)] + [tuple(p) for p in G[1]], [(0, 1, 0)]*10, [(0, i, i + 1) for i in range(1, 9)], "gold")]
@@ -508,7 +520,7 @@ LAMP = 2.95; COLS = []; LAMPS = []
 def col(x, z, r, **k): COLS.append({"x": round(float(x), 2), "z": round(float(z), 2), "r": round(float(r), 2), **k})
 def garland(a, b, sag=.55, n=6, cols=("coral", "gold", "teal", "pink")):
     """Star flags and little lights in turn on a cord between two lamps."""
-    a, b = np.array(a, float), np.array(b, float); f = lambda t: a + (b - a)*t - np.array((0, sag*4*t*(1 - t), 0)); d = nrm((b - a)*(1, 0, 1)); ang = math.degrees(math.atan2(-d[2], d[0])); M = [tube([f(t) for t in np.linspace(0, 1, 5)], .014, "white", n=3, segs=8, ends=False)]
+    a, b = np.array(a, float), np.array(b, float); f = lambda t: a + (b - a)*t - np.array((0, sag*4*t*(1 - t), 0)); d = nrm((b - a)*(1, 0, 1)); ang = math.degrees(math.atan2(-d[2], d[0])); M = [tube([f(t) for t in np.linspace(0, 1, 5)], .014, "white", n=3, segs=6, ends=False)]
     for i in range(n*2 - 1):
         p = f((i + 1)/(2*n))
         if i % 2 == 0: q = [p + d*.17, p - d*.17, p - np.array((0, .40, 0))]; c = cols[(i//2) % len(cols)]; nn = np.cross(d, (0, 1., 0)); M += [make(q, [nn*k]*3, [(0, 1, 2)], c) for k in (1, -1)]
@@ -533,14 +545,14 @@ def square():
     G, top = gate(); M += place(G, 0, 0, 26); col(-2.4, 26, .5); col(2.4, 26, .5); col(-3.7, 26, .5); col(3.7, 26, .5)
     PM, PW = pond(); x, z = POND; M += place(PM, x, 0, z); W += place(PW, x, 0, z); col(x, z, 3.0)
     # the terrace of the two cafés
-    x0, z0 = pol(45, 23.6); M += place([block([(sin(t)*(3.3 + .22*cos(6*t)), cos(t)*(3.3 + .22*cos(6*t))) for t in np.linspace(0, 2*pi, 36, endpoint=False)], 0, .09, "warmstone", "flag", r=.02)], x0, 0, z0)
+    x0, z0 = pol(45, 23.6); M += place([block([(sin(t)*(3.35 + .20*cos(5*t)), cos(t)*(3.35 + .20*cos(5*t))) for t in np.linspace(0, 2*pi, 30, endpoint=False)], 0, .09, "warmstone", "flag", r=0)], x0, 0, z0)
     for (dx, dz, c, ch, cc, ck) in ((-1.55, -.75, "pink", (20, 200), "coral", True), (1.45, -1.0, "yellow", (110, 290), "teal", False), (.10, 1.65, "mint", (60, 250), "rose", True)): M += place(cafe_table(c, ch, cc, ck), x0 + dx, .09, z0 + dz); col(x0 + dx, z0 + dz, .95)
     # the bookshop on wheels, at the north-west of the square; a letter box, the sign post, bicycles, a cloth on the lawn, birds
     def put(a, r, m, rr, turn=180): M.extend(at(a, r, m, turn=turn)); x, z = pol(a, r); (col(x, z, rr) if rr else None)
     put(224, 8.9, book_cart(), 1.15, 150); put(7.4, 19.6, letter_box(), .4, 0); put(352.2, 18.5, sign_post(), .35, 0); put(39.5, 19.8, bicycle(), .6, 60); put(196.5, 19.6, bicycle("coral", ("yellow", "white", "sky")), .6, 105); put(224, 21.0, picnic(), 0, 170)
-    for a, r, t, c in ((322, 7.2, 30, ("sky", "white")), (325, 6.8, 190, ("yellow", "white")), (318.5, 6.6, 120, ("pink", "white"))): put(a, r, bird(*c, s=1.15), 0, t)
-    return M, W, top
-NEAR = ((15, 23.2, 1.05, "tree_c"), (15, 29.0, .95, "tree_a"), (45, 29.2, 1.05, "tree_a"), (75, 21.6, 1.05, "tree_b"), (76, 25.6, .95, "tree_c"), (105, 22.4, 1.08, "tree_c"), (134, 21.4, 1.0, "tree_b"), (138, 26.6, 1.10, "tree_a"), (165, 22.4, 1.10, "tree_a"), (165.5, 28.6, 1.0, "tree_b"), (195, 23.4, 1.05, "tree_c"), (194, 30.0, .95, "tree_b"), (226, 25.4, 1.12, "tree_a"), (219, 22.4, .92, "tree_b"), (255, 21.6, 1.05, "tree_a"), (255, 26.8, 1.08, "tree_c"), (285, 22.4, 1.05, "tree_c"), (283, 28.0, 1.0, "tree_b"), (314, 21.6, 1.0, "tree_b"), (316, 26.4, 1.10, "tree_a"), (345, 28.2, 1.0, "tree_c"), (112, 36.8, 1.1, "tree_a"), (165, 37.4, 1.1, "tree_a"), (256, 36.0, 1.1, "tree_b"), (284, 36.5, 1.1, "tree_a"), (314, 36.5, 1.15, "tree_a"), (344, 36.5, 1.1, "tree_a"), (47, 36.5, 1.15, "tree_b"), (225, 36.6, 1.05, "tree_b"), (137, 36.2, 1.05, "tree_c"))
+    for a, r, t, c in ((322, 7.2, 30, ("sky", "white")), (325, 6.8, 190, ("yellow", "white"))): put(a, r, bird(*c, s=1.15), 0, t)
+    return M, coarse(W), top
+NEAR = ((15, 23.2, 1.05, "tree_c"), (15, 29.0, .95, "tree_a"), (45, 29.2, 1.05, "tree_a"), (75, 21.6, 1.05, "tree_b"), (76, 25.6, .95, "tree_c"), (105, 22.4, 1.08, "tree_c"), (134, 21.4, 1.0, "tree_b"), (138, 26.6, 1.10, "tree_a"), (165, 22.4, 1.10, "tree_a"), (165.5, 28.6, 1.0, "tree_b"), (195, 23.4, 1.05, "tree_c"), (192, 29.4, .95, "tree_b"), (226, 25.4, 1.12, "tree_a"), (219, 22.4, .92, "tree_b"), (255, 21.6, 1.05, "tree_a"), (255.6, 26.6, .98, "tree_c"), (285, 22.4, 1.05, "tree_c"), (283, 28.0, 1.0, "tree_b"), (314, 21.6, 1.0, "tree_b"), (316, 26.4, 1.10, "tree_a"), (345, 28.2, 1.0, "tree_c"), (107.5, 38.0, .95, "tree_b"), (165, 37.4, 1.1, "tree_a"), (256, 36.0, 1.1, "tree_b"), (284, 36.5, 1.1, "tree_a"), (314, 36.5, 1.15, "tree_a"), (344, 36.5, 1.1, "tree_a"), (47, 36.5, 1.15, "tree_b"), (225, 36.6, 1.05, "tree_b"), (137, 36.2, 1.05, "tree_c"))
 def forest():
     """Where the trees stand: between the houses, and as groves in the country, never on a way, a field or a house."""
     T = []; R = np.random.RandomState(21); busy = [(*pol(a, r), 5.4) for a, r, *_ in HOMES] + [(*pol(*MILL), 7.6)] + [(*pol(a, r), 6.6) for a, r in ((181.5, 58), (200, 55.5), (152.5, 53), (247, 55), (110, 54), (300, 54), (55, 54), (190, 51.5), (157, 51.5))]

@@ -37,6 +37,6 @@ def finish(name, H, extra=None, extras=None, lamps=(), smoke=None, fast=False):
         for i, (k, v) in enumerate(H.items()):
             q = dense(join(v)); q["hold"] = q["hold"] + 10*i; tag.append(q)
         w = seen(tag); id_ = (w["hold"][w["t"][:, 0]]//10).astype(int); print("   seen", {k: int((id_ == i).sum()) for i, k in enumerate(H)}); w["hold"] = w["hold"] % 10; m = w
-    e = {"lamps": [[round(float(a), 2) for a in l] for l in lamps], "top": round(float(m["p"][:, 1].max()), 2)}
+    e = {"lamps": [[round(float(a), 2) for a in l] for l in lamps], "top": round(max([float(m["p"][:, 1].max())] + [extras[k]["at"][1] + float(join(v)["p"][:, 1].max()) for k, v in (extra or {}).items()]), 2)}
     if smoke: e["smoke"] = list(smoke)
     return write(os.path.join(OUT, name + ".glb"), {name: shaded(m), **{k: shaded(v, ground=False) for k, v in (extra or {}).items()}}, {name: e, **(extras or {})})

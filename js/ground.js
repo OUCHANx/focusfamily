@@ -1,6 +1,6 @@
 /* The ground of the town as one sheet: a lawn with brush strokes, flagstone ways with a soft uneven edge, the round square with its star. Everything is worked out from the
    place on the map, so there are no shapes for the ways, no two layers that flicker on each other, and the lines are clean from the air and from the ground.
-     ground(THREE, layout, {lite, radius})   {mesh, material, colours({gA: "#rrggbb"})}      layout: assets/plaza.json
+     ground(THREE, layout, {lite, radius, green})   {mesh, material, colours({gA: "#rrggbb"})}      layout: assets/plaza.json
    The measures are those the walkers, the map and the tests know: square 11, ring road 13 to 17, twelve ways to the doors, the way south to the gate. */
 export const COLOURS = {
 	/* lawn: middle, light, dark, edge and blades */
@@ -23,7 +23,7 @@ export const COLOURS = {
 };
 const FRAG = `varying vec3 vG;
 uniform float uLen[12];
-uniform vec3 ${Object.keys(COLOURS).join()};
+uniform vec3 ${Object.keys(COLOURS).join()},uGreen;
 float gH(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float gN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(gH(i),gH(i+vec2(1,0)),f.x),mix(gH(i+vec2(0,1)),gH(i+vec2(1,1)),f.x),f.y);}
 float gMin(float a,float b,float k){float h=clamp(.5+.5*(b-a)/k,0.,1.);return mix(b,a,h)-k*h*(1.-h);}
@@ -69,19 +69,19 @@ vec3 gSquare(vec2 p,float r){
  return mix(c,mix(qC,qB,step(.5,fract(a*7.6394373))),smoothstep(9.75,9.75+fwidth(r)*1.5,r)*.85);}
 vec3 gColour(vec2 p){
  float r=length(p),e=gWay(p)+(gN(p*1.35)-.5)*.30*smoothstep(9.,11.5,r),w=fwidth(e)*.8+.004,on=1.-smoothstep(-w,w,e);
- vec3 c=on<1.?gLawn(p):gE;
+ vec3 c=on<1.?gLawn(p):gE,edge=gE*uGreen;c*=uGreen;
  if(e<.3){
-  c=mix(c,gE,(1.-smoothstep(.10-w,.10+w,e))*.85);
+  c=mix(c,edge,(1.-smoothstep(.10-w,.10+w,e))*.85);
   if(on>0.){vec3 s=r<10.9?gSquare(p,r):gStones(p);s=mix(s,s*vec3(.90,.84,.80),smoothstep(-.16-w,-.16+w,e)*step(10.6,r));c=mix(c,s,on);}}
  return c;}
 `;
-export function ground(THREE, lay, {radius = 150, lite = false} = {}) {
+export function ground(THREE, lay, {radius = 150, lite = false, green = {value: new THREE.Vector3(1, 1, 1)}} = {}) {
 	/* how far each of the twelve ways goes: from the ring road to the door, by its angle (0 = south, one step = 30 degrees toward the east) */
 	const len = Array(12).fill(0);
 	for (const s of lay.slots)
 		len[Math.round(((Math.atan2(s.x, s.z) * 180) / Math.PI + 360) / 30) % 12] = Math.hypot(s.x, s.z) - s.front + 0.5;
 	len[0] = lay.gate[1] + 14;
-	const U = {uLen: {value: len}};
+	const U = {uLen: {value: len}, uGreen: green};
 	for (const k in COLOURS) U[k] = {value: new THREE.Color(COLOURS[k])};
 	const mat = new THREE.MeshLambertMaterial();
 	mat.name = "ground";

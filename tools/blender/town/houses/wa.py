@@ -124,7 +124,7 @@ def daruma(n=22):
 # ---------------------------------------------------------------- little things
 def shoji(w, h, low=.40, col="wood"):
     """A sliding door of wood and paper, its lower middle at (0, 0)."""
-    P = rect(w - .13, h - low - .12, 0, low + .05); return still([board(rect(w, h), 0, .06, col, r=.008, holes=[P]), pane(P, .025, "shoji")] + ([quad((-w/2 + .08, .07, .063), (w/2 - .08, .07, .063), (w/2 - .08, low - .03, .063), (-w/2 + .08, low - .03, .063), (0, 0, 1), "woodL")] if low > .2 else []))
+    P = rect(w - .13, h - low - .12, 0, low + .05); return still([board(rect(w, h), 0, .06, col, r=.008, holes=[P]), pane(P, .025, "shoji")] + ([quad((-w/2 + .08, .07, .074), (w/2 - .08, .07, .074), (w/2 - .08, low - .03, .074), (-w/2 + .08, low - .03, .074), (0, 0, 1), "woodL")] if low > .2 else []))
 def paper_window(w, h, n=1, col="woodD", t=.07, bars=0):
     """n paper panes in one frame, the lower middle at (0, 0)."""
     k = (w + t)/n; H = [rect(k - t, h, (i + .5)*k - (w + t)/2) for i in range(n)]; return still([board(grown(rect(w, h), t), -.02, .07, col, r=.012, holes=H)] + [pane(q, .03, "shoji") for q in H] + [board(rect(.045, h, q), .03, .06, col, r=.004) for q in np.linspace(-w/2, w/2, bars + 2)[1:-1]])
@@ -140,10 +140,10 @@ def pine():
     return M + [clump(B, "leaf3", 3 + i) for i, B in enumerate(([((.0, 2.02, -.22), (.36, .24, .40)), ((.06, 1.98, .08), (.30, .17, .28))], [((.02, 1.60, -.56), (.38, .20, .40))], [((.0, 1.18, .74), (.40, .22, .44)), ((.10, 1.26, .42), (.30, .16, .28))]))]
 def bamboo(h, lean_, seed, r=.075):
     """One thick cane with its knots and bunches of leaves."""
-    R = np.random.RandomState(seed); a, b = lean_; P = lambda t: np.array((a*t*t, h*t, b*t*t)); M = still([tube([P(t) for t in (0, .33, .66, 1)], (r, r*.85, r*.6, .015), "leaf2", n=5, segs=4, ends=False)] + [spin([(r*1.12*(1 - .45*t), 0), (r*1.12*(1 - .45*t), .05)], "leaf1", n=5, x=P(t)[0], y=P(t)[1], z=P(t)[2]) for t in (.10, .23, .36, .49)]); V, N, T = [], [], []
+    R = np.random.RandomState(seed); a, b = lean_; P = lambda t: np.array((a*t*t, h*t, b*t*t)); M = still([tube([P(t) for t in (0, .33, .66, 1)], (r, r*.85, r*.6, .015), "leaf2", n=5, segs=4, ends=False)] + [spin([(r*1.12*(1 - .45*t), 0), (r*1.12*(1 - .45*t), .05)], "leaf1", n=5, x=P(t)[0], y=P(t)[1], z=P(t)[2]) for t in (.12, .30, .48)]); V, N, T = [], [], []
     for t, k in ((.50, 4), (.62, 5), (.74, 5), (.86, 5), (.97, 6)):
         w0 = R.uniform(0, 6)
-        for q in range(k): w = w0 + 2*pi*q/k + R.uniform(-.3, .3); d = np.array((cos(w), R.uniform(-.35, .25), sin(w))); L = R.uniform(.50, .74)*(1.1 - .35*abs(t - .7)); x = nrm(np.cross(d, (0, 1, 0)))*L*.15; p = P(t); o = len(V); V += [p, p + d*L*.45 + x + (0, .02, 0), p + d*L - (0, .20*L, 0), p + d*L*.45 - x + (0, .02, 0)]; N += [(d[0]*.3, 1, d[2]*.3)]*4; T += [(o, o + 1, o + 2), (o, o + 2, o + 3)]
+        for q in range(k): w = w0 + 2*pi*q/k + R.uniform(-.3, .3); d = np.array((min(cos(w), .52), R.uniform(-.35, .25), sin(w))); L = R.uniform(.50, .74)*(1.1 - .35*abs(t - .7)); x = nrm(np.cross(d, (0, 1, 0)))*L*.15; p = P(t); o = len(V); V += [p, p + d*L*.45 + x + (0, .02, 0), p + d*L - (0, .20*L, 0), p + d*L*.45 - x + (0, .02, 0)]; N += [(d[0]*.3, 1, d[2]*.3)]*4; T += [(o, o + 1, o + 2), (o, o + 2, o + 3)]
     for s in (1, -1): V2 = np.array(V) - (0, .006*(s < 0), 0); M.append(make(V2, np.array(N, float)*s, T, ["leaf1" if (i//4) % 3 else "leaf2" for i in range(len(V))], open_=True))
     return M
 def parasol():

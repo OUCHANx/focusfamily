@@ -61,7 +61,7 @@ async function clouds(W, wait) {
 		}
 	};
 	/* the small high ones first, because the foot of a cloud wipes away what lies under it; then the great heaps, then a low row far away */
-	for (let i = 0; i < 9; i++) cloud(((i + R() * 0.9) / 9) * 360, 24 + R() * 10, 7 + R() * 9, 1.6 + R() * 1.6, 1);
+	for (let i = 0; i < 7; i++) cloud(((i + R() * 0.9) / 7) * 360, 24 + R() * 9, 7 + R() * 5, 3.4 + R() * 2, 1);
 	for (let i = 0; i < 6; i++) {
 		cloud(((i + 0.1 + R() * 0.7) / 6) * 360, 5 + R() * 3.5, 30 + R() * 18, 11 + R() * 11);
 		await wait?.();

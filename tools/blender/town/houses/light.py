@@ -42,7 +42,7 @@ def light():
     # gallery on a round shoulder, with brackets
     Y = Y1; Q = [spin([(1.43, Y - .30), (1.50, Y - .26), (1.50, Y - .16), (1.44, Y - .12)], "gold", "shine", 28, crease=50)]
     Q += [spin([(1.43, Y - .02), (1.54, Y + .04), (1.54, Y + .15), (1.60, Y + .21), (1.76, Y + .42), (2.02, Y + .56), (2.12, Y + .58), (2.12, Y + .80)], "white", n=28, crease=50), disc(2.12, Y + .80, "warmstone", n=28, r0=1.0)]
-    G = Y + .80; n = 16; Q += [cbox(.07, .54, .07, "white", x=2.00*sin(a), y=G, z=2.00*cos(a)) for a in np.linspace(0, 2*pi, n, endpoint=False)] + [tube([(2.0*sin(a), G + .57, 2.0*cos(a)) for a in np.linspace(0, 2*pi, n, endpoint=False)], .06, "coral", n=6, segs=32, close=True)]
+    G = Y + .80; n = 16; Q += [cbox(.07, .54, .07, "white", x=2.00*sin(a), y=G, z=2.00*cos(a)) for a in np.linspace(0, 2*pi, n, endpoint=False)] + [tube([(2.0*sin(a), G + .57, 2.0*cos(a)) for a in np.linspace(0, 2*pi, n + 1)], .06, "coral", n=6, segs=32, close=True)]
     # lantern room: eight panes of warm glass between white posts, a coral wall below
     r8, H0, H1 = 1.20, G + .42, G + 1.72; c8 = r8/cos(pi/8); Q += [spin([(c8 + .04, G), (c8 + .04, H0 - .10), (c8 + .12, H0 - .06), (c8 + .12, H0 + .02), (c8 - .1, H0 + .02)], "coral", "planks", 8, a0=22.5, a1=382.5, crease=30)]
     for i in range(8): a = i*45; w = 2*r8*math.tan(pi/8); Q += place([pane(rect(w - .06, H1 - H0, 0, H0), 0), strip(0, (H0 + H1)/2 - .03, w, .06, .012, "white")], r8*sin(rad(a)), 0, r8*cos(rad(a)), turn=a); b = a + 22.5; Q.append(rod((c8*sin(rad(b)), H0, c8*cos(rad(b))), (c8*sin(rad(b)), H1 + .05, c8*cos(rad(b))), .07, "white", 6))
@@ -56,7 +56,7 @@ def light():
     M += place(Q, CX, 0, CZ)
     # little house at the foot
     c, f, w = .55, 2.02, 2.5; L = swing_line(w/2 + .30, 3.72, 2.12, 7)
-    M += place(roof_line(L, .2, f + .28, "coral", thick=.13, edge=.10, ridge="coral", rr=.055, m=2), c) + place([*wall([face_net(L, -w/2, w/2, .16, f, "cream"), side_net(-.2, f, .16, 2.2, w/2, "cream"), side_net(-.2, f, .16, 2.2, -w/2, "cream", side=-1)]), cbox(w + .07, .46, f + .035, "brick", "brick", y=.16, z=f/2 + .018), cbox(.115, .08, .06, "white", x=-w/2 + .06, y=.62, z=f + .01), cbox(w - 1.44, .08, .06, "white", x=.72, y=.62, z=f + .01), cbox(.06, .08, f, "white", x=w/2 + .01, y=.62, z=f/2), cbox(.06, .08, f, "white", x=-w/2 - .01, y=.62, z=f/2)], c)
+    M += place(roof_line(L, .2, f + .28, "coral", thick=.13, edge=.10, ridge="coral", rr=.055, cuts=(f,)), c) + place([*wall([face_net(L, -w/2, w/2, .16, f, "cream"), side_net(-.2, f, .16, 2.2, w/2, "cream"), side_net(-.2, f, .16, 2.2, -w/2, "cream", side=-1)]), cbox(w + .07, .46, f + .035, "brick", "brick", y=.16, z=f/2 + .018), cbox(.115, .08, .06, "white", x=-w/2 + .06, y=.62, z=f + .01), cbox(w - 1.44, .08, .06, "white", x=.72, y=.62, z=f + .01), cbox(.06, .08, f, "white", x=w/2 + .01, y=.62, z=f/2), cbox(.06, .08, f, "white", x=-w/2 - .01, y=.62, z=f/2)], c)
     M += place(door(1.0, 1.92, "teal", step=None), c - .44, .18, f) + place(win(.54, .66, "arch"), c + .66, 1.10, f) + place(flowerbox(.70, ("pink", "white", "yellow")), c + .66, .80, f + .04) + [box(1.6, .13, .42, "stone", "stone", x=c - .44, z=f + .22, r=.04)]
     M += place(ring_buoy(.25), c, 2.86, f + .02) + place(wall_lamp("navy"), c + .20, 2.02, f) + [place([cbox(.86, .025, .34, "coralD"), cbox(.70, .03, .22, "peach")], c - .44, .13, f + .25)]
     M += place(win(.56, .66, "arch"), c + w/2, 1.10, 1.10, turn=90) + place(wall_lamp("navy"), c + w/2, 1.98, .52 + 1.1, turn=90)
@@ -67,7 +67,7 @@ def light():
     for y in [y for y in np.arange(2.15, 6.5, .90) if y > 3.9 or not -75 < (ribbon(y, 1.5) + 180) % 360 - 180 < 95]: M += on_tower(ribbon(y, 1.5), y + .02, win(.60, .60, "round", col="gold", back=.12, sill=None))
     a = 180; y = 2.95; r = radius(y); B = [place([spin([(.06, -.62), (.28, -.40), (.62, -.14), (.70, -.12), (.70, .02)], "white", n=16, crease=45), disc(.70, .02, "warmstone", n=16)], 0, 0, -.05)]
     for q in np.linspace(-84, 84, 8): B.append(cbox(.06, .52, .06, "white", x=.63*sin(rad(q)), y=.0, z=.63*cos(rad(q)) - .05))
-    B += [tube([(.63*sin(q), .54, .63*cos(q) - .05) for q in np.linspace(-pi/2, pi/2, 9)], .05, "coral", n=5, segs=12)] + place(door(.72, 1.42, "teal", step=None), 0, .02, .07)
+    B += [tube([(.63*sin(q), .54, .63*cos(q) - .05) for q in np.linspace(-pi/2, pi/2, 9)], .05, "coral", n=5, segs=12)] + place(small_door(.72, 1.42), 0, .02, .07)
     M += on_tower(a, y - .4, place(B, 0, 0, 0), .0)
     return M, (CX, T + 2.86, CZ)
 if __name__ == "__main__":

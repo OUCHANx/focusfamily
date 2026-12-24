@@ -33,10 +33,16 @@ def cbox(w, h, d, col, pat="plain", x=0, y=0, z=0, bottom=False, back=True):
 
 
 # ---------------------------------------------------------------- windows for long rows
+def hoop(P, Q, z0, z1, col):
+    """A frame between the outline P (outside) and Q (the hole, the same number of points): face, outer side, inner side; 6 triangles for each corner."""
+    P, Q = _ccw(P), _ccw(Q); n = len(P); o = np.arange(n); j = (o + 1) % n; M = []
+    def side(A, s):
+        e = np.roll(A, -1, 0) - A; e = e/np.maximum(np.linalg.norm(e, axis=1, keepdims=True), 1e-9)*s; q = np.stack([e[:, 1], -e[:, 0]], 1); p = np.concatenate([np.column_stack([A, np.full(n, z0)]), np.column_stack([np.roll(A, -1, 0), np.full(n, z0)]), np.column_stack([A, np.full(n, z1)]), np.column_stack([np.roll(A, -1, 0), np.full(n, z1)])]); return make(p, np.tile(np.column_stack([q, np.full(n, .3)]), (4, 1)), [t for i in range(n) for t in ((i, n + i, 3*n + i), (i, 3*n + i, 2*n + i))], col)
+    face = make(np.vstack([np.column_stack([P, np.full(n, z1)]), np.column_stack([Q, np.full(n, z1)])]), [(0, 0, 1)]*(2*n), [t for i, k in zip(o, j) for t in ((i, k, n + k), (i, n + k, n + i))], col); return [face, side(P, 1), side(Q, -1)]
 def outline(kind, w, h, n=5): return {"rect": lambda: rect(w, h), "arch": lambda: arch(w, h, n=n + 1), "low": lambda: low_arch(w, h, w*.17, n=n), "round": lambda: circle(w/2, n=n*3)}[kind]()
 def win(w=.9, h=1.1, kind="rect", bars=(1, 1), col="white", sill="white", lit="glass", t=.09, deep=.08, back=.03, n=5, bw=.05, glass_z=.015):
     """A window for rows: frame, glass, flat bars, a sill. 50 to 90 triangles. back: how far the frame reaches into a bent wall."""
-    P = outline(kind, w, h, n); M = [board(grown(P, t), -back, deep, col, r=.025, holes=[P]), pane(P, glass_z, lit)]; nx, ny = bars; y0 = -w/2 if kind == "round" else 0; H = w if kind == "round" else h
+    P = outline(kind, w, h, n); M = [*hoop(grown(P, t), P, -back, deep, col), pane(P, glass_z, lit)]; nx, ny = bars; y0 = -w/2 if kind == "round" else 0; H = w if kind == "round" else h
     def top(x): c = math.sqrt(max((w/2)**2 - x*x, 0)); return c if kind == "round" else h - w/2 + c if kind == "arch" else h - w*.17*(1 - math.sqrt(max(1 - (2*x/w)**2, 0))) if kind == "low" else h
     for i in range(nx): x = w*((i + 1)/(nx + 1) - .5); a = -top(x) if kind == "round" else 0; M.append(strip(x, a, bw, top(x) - a, glass_z + .02, col))
     for i in range(ny): y = y0 + H*(i + 1)/(ny + 1) if kind != "arch" or ny > 1 else h - w/2 - .02; k = 2*math.sqrt(max((w/2)**2 - (y if kind == "round" else max(y - (h - w/2), 0))**2, 0)) if kind in ("round", "arch") else w; M.append(strip(0, y - bw/2, k, bw, glass_z + .02, col))
@@ -47,11 +53,12 @@ def wall_lamp(col="navy", out=.24, s=1.0):
     return place([thin(soft(rect(.10, .24, 0, -.03), .04, 1), 0, .03, col), tube([(0, .12, .02), (0, .19, out*.55), (0, .13, out)], .017, col, n=4, segs=3, ends=False), spin([(.125, 0), (.03, .10), (0, .11)], col, "plain", 7, 0, .01, out, crease=180), spin([(0, -.21), (.066, -.18), (.085, -.09), (.07, .02)], "lamp", "lamp", 7, 0, 0, out, crease=180)], s=s)
 
 
+KEEP = 98.0                                    # step of a mesh that outside() never cuts: thin bodies whose shadow must have no slits
 # ---------------------------------------------------------------- roofs along any line
-def roof_line(P, z0, z1, col, pat="tiles", thick=.15, trim="white", edge=.13, out=.07, ridge=None, m=1, ends=(1, 1), under="white", rim=None, rr=.07):
+def roof_line(P, z0, z1, col, pat="tiles", thick=.15, trim="white", edge=.13, out=.07, ridge=None, m=1, ends=(1, 1), under="white", rim=None, rr=.07, cuts=()):
     """A roof whose cut is the line P, [(x, y), ...] from the left eave over the top to the right eave, between z0 (back) and z1 (front). trim: boards along both ends, as high as thick + edge.
-    ends: (front, back) trimmed or open; rim: colour of a thin round bar on the trim; ridge: colour of a bar along the top; m: cuts along z."""
-    P = np.asarray(P, float); T = np.gradient(P, axis=0); T = nrm(T); N = np.stack([-T[:, 1], T[:, 0]], 1); L = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]); top = int(np.argmax(P[:, 1])); Z = np.linspace(z1, z0, m + 1); M = []; k = len(P)
+    ends: (front, back) trimmed or open; rim: colour of a thin round bar on the trim; ridge: colour of a bar along the top; m: cuts along z; cuts: more of them, always where a wall stands below (else outside() can lose the part of the underside that hangs over)."""
+    P = np.asarray(P, float); T = np.gradient(P, axis=0); T = nrm(T); N = np.stack([-T[:, 1], T[:, 0]], 1); L = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]); top = int(np.argmax(P[:, 1])); Z = np.array(sorted({*np.round(np.linspace(z1, z0, m + 1), 4), *cuts}, reverse=True)); m = len(Z) - 1; M = []; k = len(P)
     V = np.abs(L - L[top]); G = np.array([[(x, y, z) for z in Z] for x, y in P]); n3 = np.repeat(np.column_stack([N, np.zeros(k)]), m + 1, 0); uv = np.array([[(z*(1 if i <= top else -1), V[i]) for z in Z] for i in range(k)]).reshape(-1, 2); t = [q for i in range(k - 1) for j in range(m) for a in [i*(m + 1) + j] for q in ((a, a + 1, a + m + 2), (a, a + m + 2, a + m + 1))]
     M.append(make(G.reshape(-1, 3), n3, t, col, pat, uv=uv, step=3.0)); D = P - N*thick; G = np.array([[(x, y, z) for z in Z] for x, y in D]).reshape(-1, 3); M.append(make(G, -n3, t, under, step=99))
     for i, s in ((0, -1), (k - 1, 1)): a, b = P[i], D[i]; o = T[i]*s; M.append(make([(*q, z) for z in Z for q in (a, b)], [(*o, 0)]*(2*m + 2), [q for j in range(m) for q in ((2*j, 2*j + 2, 2*j + 3), (2*j, 2*j + 3, 2*j + 1))], trim, step=99))
@@ -67,7 +74,7 @@ def roof_line(P, z0, z1, col, pat="tiles", thick=.15, trim="white", edge=.13, ou
         for i in range(k): p += [(*A[i], f), (*B[i], f), (*A[i], b), (*B[i], b)]; nn += [(0, 0, s)]*2 + [(0, 0, -s)]*2
         t += [r for i in range(k - 1) for a, c, d, e in ((o + 4*i, o + 4*i + 1, o + 4*i + 4, o + 4*i + 5), (o + 4*i + 2, o + 4*i + 3, o + 4*i + 6, o + 4*i + 7)) for r in ((a, c, e), (a, e, d))]
         for i in (0, k - 1): o = len(p); w = T[i]*(1 if i else -1); p += [(*A[i], b), (*A[i], f), (*B[i], b), (*B[i], f)]; nn += [(*w, 0)]*4; t += [(o, o + 1, o + 3), (o, o + 3, o + 2)]
-        M.append(make(p, nn, t, trim, step=99))
+        M.append(make(p, nn, t, trim, step=KEEP))
         if rim and s > 0: M.append(tube([(*q, f + .012*s) for q in (P - N*(thick + edge)*.42)], .032, rim, n=3, segs=k - 1, ends=False))
     if ridge: M.append(tube([(P[top, 0], P[top, 1] + rr*.4, z) for z in (z1 + out*.7, *Z[1:-1], z0 - out*.7)], rr, ridge, n=6, segs=m))
     return M
@@ -156,6 +163,7 @@ def outside(M, eye=.8, skin=.004):
     """The last cleaning: leaves out every triangle that nobody outside can see (what stands in a wall, below a pot, inside the roof). A triangle stays when a straight line leads from one of its places to the sky or down to the eyes of somebody who walks by."""
     m = dense(join(M)); P, T = m["p"], m["t"]; tree = BVHTree.FromPolygons(P.tolist(), T.tolist(), all_triangles=True); A, B, C = P[T[:, 0]], P[T[:, 1]], P[T[:, 2]]; g = np.cross(B - A, C - A); S = np.linalg.norm(g, axis=1)/2; g = nrm(g); ok = np.zeros(len(T), bool); cast = tree.ray_cast
     for i in range(len(T)):
+        if m["step"][T[i]].min() == KEEP and m["step"][T[i]].max() == KEEP: ok[i] = True; continue
         D = _DIR[(_DIR @ g[i]) > .04]; k = int(np.clip(S[i]/.02, 0, 32)); W = [(1/3, 1/3, 1/3), (.86, .07, .07), (.07, .86, .07), (.07, .07, .86)] + [(1 - math.sqrt(a), math.sqrt(a)*(1 - b), math.sqrt(a)*b) for a, b in (((j + .5)/max(k, 1), (j*.618034) % 1) for j in range(k))]
         for a, b, c in W:
             o = A[i]*a + B[i]*b + C[i]*c + g[i]*skin
@@ -226,7 +234,7 @@ def lid(a, b, y, col, pat="plain", r=.25, k=2, up=True):
 # ---------------------------------------------------------------- life
 def cat(col="cream", ear="pinkL", patch=None):
     """A cat that sleeps rolled up, its belly on the ground, head to the right (+x), about .62 long: 230 triangles."""
-    M = [place(ball(1, col, n=10, k=5, low=-30), 0, .13, 0, s=(.27, .19, .20)), place(ball(1, col, n=9, k=5), .22, .15, .07, s=(.135, .115, .12))]
+    M = [place(ball(1, col, n=9, k=4, low=-20), 0, .13, 0, s=(.27, .19, .20)), place(ball(1, col, n=8, k=4), .22, .15, .07, s=(.135, .115, .12))]
     for s in (-1, 1): M.append(make([(.22 + s*.095, .20, .05), (.22 + s*.02, .245, .05), (.22 + s*.085, .33, .03), (.22 + s*.06, .20, -.01)], [(0, .3, 1), (0, .5, 1), (0, .8, .3), (0, .3, -1)], [(0, 1, 2), (1, 3, 2), (3, 0, 2)], col))
     M += [tube([(-.24, .08, .04), (-.20, .06, .18), (-.02, .055, .235), (.14, .06, .215)], [.05, .055, .05, .03], patch or col, n=5, segs=6)]
     for s in (-1, 1): M.append(place(strip(0, 0, .055, .014, 0, "ink"), .235 + s*.05, .150, .188 - .004, turn=s*12, tilt=-8))
@@ -236,7 +244,7 @@ def cat(col="cream", ear="pinkL", patch=None):
 def bicycle(col="teal", basket="woodL"):
     """A town bicycle along x, its front to the right, the wheels on the ground: 430 triangles."""
     R = .33; M = []
-    for x in (-.50, .50): M += [tube([(x + R*cos(a), R + .03 + R*sin(a), 0) for a in np.linspace(0, 2*pi, 14, endpoint=False)], .035, "navy", n=4, segs=14, close=True)] + [place(strip(0, -R, .02, 2*R, 0, "stone"), x, R + .03, 0, lean=a, turn=0) for a in (0, 60, 120)] + [place(strip(0, -R, .02, 2*R, 0, "stone"), x, R + .03, 0, turn=180, lean=a) for a in (0, 60, 120)]
+    for x in (-.50, .50): M += [tube([(x + R*cos(a), R + .03 + R*sin(a), 0) for a in np.linspace(0, 2*pi, 13)], .042, "navy", n=3, segs=12, close=True)] + [place(strip(0, -R, .02, 2*R, 0, "stone"), x, R + .03, 0, lean=a, turn=0) for a in (0, 60, 120)] + [place(strip(0, -R, .02, 2*R, 0, "stone"), x, R + .03, 0, turn=180, lean=a) for a in (30, 120)]
     q = lambda a, b, r=.026, c=col: rod((*a, 0), (*b, 0), r, c, 5); w = R + .03
     M += [q((.50, w), (.36, .84), .028), q((.36, .84), (.33, .98), .024, "stone"), tube([(.385, .74, 0), (.12, .44, 0), (-.08, .34, 0)], .032, col, n=5, segs=5), q((-.08, .34), (-.20, .74)), q((-.20, .74), (-.50, w), .02), q((-.08, .34), (-.50, w), .02), q((-.20, .74), (-.22, .86), .02, "stone")]
     M += [place(ball(1, "wood", n=8, k=3, low=-10), -.24, .87, 0, s=(.15, .055, .09)), tube([(.24, 1.00, .24), (.33, 1.02, .16), (.34, .98, 0), (.33, 1.02, -.16), (.24, 1.00, -.24)], .022, "stone", n=5, segs=6)] + [rod((.24, 1.0, s*.17), (.18, 1.0, s*.26), .032, "wood", 5) for s in (-1, 1)]
@@ -263,5 +271,13 @@ def flags(a, b, n=9, sag=.4, colours=("coral", "yellow", "teal", "pink", "white"
     return M
 def dormer(w=1.0, h=1.15, deep=1.5, col="mint", wall_="cream", bars=(1, 1), trim="white", lit="glass", over=.13):
     """A little round-headed window in the roof; its front looks to +z, origin = lower middle of the front."""
-    a = w/2 + over; L = [(-a - .05, h*.30), (-a, h*.52), (-a*.80, h*.84), (-a*.42, h*1.04), (0, h*1.11), (a*.42, h*1.04), (a*.80, h*.84), (a, h*.52), (a + .05, h*.30)]; q = w - .30
+    a = w/2 + over; L = [(-a - .04, h*.30), (-a*.97, h*.60), (-a*.68, h*.95), (0, h*1.12), (a*.68, h*.95), (a*.97, h*.60), (a + .04, h*.30)]; q = w - .30
     return roof_line(L, -deep, .12, col, thick=.08, edge=.05, out=.05, trim=trim, ends=(1, 0)) + [thin(under_line(L, -.35, -w/2, w/2, .06), -deep*.6, 0, wall_), *win(q, h*.72, "arch", bars, trim, sill=None, lit=lit, t=.07, deep=.06, n=5)]
+def coarse(M):
+    """Long simple things whose shade needs few corners."""
+    for m in flatten(M): m["step"][:] = np.where(m["step"] < 9, 4.6, m["step"])
+    return flatten(M)
+def small_door(w=1.0, h=2.0, col="teal", trim="white"):
+    """A door for places that are seen from further away: frame, boards, round window, knob (about 110 triangles)."""
+    P = arch(w, h, n=6); W = circle(w*.17, 0, h*.66, 10); F = [(x, y if y > .01 else -.02) for x, y in P]
+    return [*hoop(grown(F, .11), F, -.03, .10, trim), flat(P, .04, col, "planks", .95), *hoop(grown(W, .04), W, .04, .07, trim)[:2], place(pane(W, .055), 0, 0, 0), place(spin([(.036, 0), (.04, .05), (0, .08)], "gold", "shine", 5), w*.34, h*.44, .04, tilt=90)]

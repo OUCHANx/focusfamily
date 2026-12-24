@@ -73,7 +73,7 @@ print(f"   {total} triangles in {len(names)} parts")
 HATS = [n for n in names if "ff_hat" in part(n)["extras"]] or [os.path.basename(f)[:-4] for f in glob.glob(OUT + "/hat_*.glb") if not want]
 hairs = [n for n in names if n.startswith("hair")] if any(n.startswith("hair") for n in names) else [os.path.basename(f)[:-4] for f in sorted(glob.glob(OUT + "/hair*.glb"))]
 if want and not HATS and any(n.startswith("hair") for n in want):
-    HATS = [os.path.basename(f)[:-4] for f in glob.glob(OUT + "/hat_*.glb")]
+    HATS = [n for n in (os.path.basename(f)[:-4] for f in glob.glob(OUT + "/hat_*.glb")) if "ff_hat" in part(n)["extras"]]
 if HATS:
     print("   hats: points of the hair that come through")
 for h in sorted(HATS):

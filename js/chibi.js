@@ -109,7 +109,14 @@ export function piecesOf(P, look, at) {
 			const k = H.ff_clip,
 				h = M.ff_kh,
 				free = hat ? (CAP.c[1] + hat[2] * Math.hypot(hat[0], 1, hat[1]) - hat[1] * (k[2] / h - CAP.c[2]) - hat[0] * (k[0] / h) - 0.062) * h : 9;
-			more.at = new THREE.Matrix4().lookAt(new THREE.Vector3(), new THREE.Vector3(k[3], k[4], k[5]), new THREE.Vector3(0, 1, 0)).setPosition(k[0], Math.min(k[1], free), k[2]);
+			const at = new THREE.Vector3(k[0], Math.min(k[1], free), k[2]);
+			if (free < 0) {
+				/* headphones leave the hair free: the clip only follows the hair that is pressed under the band */
+				const c = new THREE.Vector3(...CAP.c),
+					far = at.set(k[0], k[1], k[2]).divideScalar(h).sub(c).clone().divide(new THREE.Vector3(...CAP.r)).length() / hat[3];
+				at.multiplyScalar(far > 1 ? 1.03 / far : 1).add(c).multiplyScalar(h);
+			}
+			more.at = new THREE.Matrix4().lookAt(new THREE.Vector3(), new THREE.Vector3(k[3], k[4], k[5]), new THREE.Vector3(0, 1, 0)).setPosition(at);
 		}
 		if (!head && isLong(P[e.part]) && !/^back_/.test(e.part)) more.seat = onSeat;
 		add(e.part, head ? "head" : "wear", mat, more);
@@ -409,7 +416,7 @@ function pressed(g, hat, tail) {
 	}
 	return c;
 }
-/* a whole dressed person in one shape: far parts (far_<name>, tools/blender/people/far.mjs) side by side, colours and joints at every corner */
+/* a whole dressed person in one shape: far parts (far_<name>, made by tools/pack-people.mjs) side by side, colours and joints at every corner */
 function farShape(P, list, sit) {
 	const pos = [],
 		nor = [],

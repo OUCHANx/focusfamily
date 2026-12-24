@@ -114,13 +114,14 @@ def hips_overall():
 def bib():
     """The upper part of the overall: it goes with the chest. Wide enough for the thickest pullover."""
     W = WAIST
-    M = [trunk(W, 0.376, side=7, n=26, upto=0.548, tuck=0.97, smooth_n=0.007, spread=(0.376, 0.386, 0.402, 0.430, 0.462, 0.500, 0.548))]
+    M = [trunk(W, 0.368, side=7, n=26, upto=0.548, tuck=0.97, smooth_n=0.007, spread=(0.368, 0.384, 0.404, 0.430, 0.462, 0.500, 0.548))]
     # it runs down into the wide legs in one long line, without a step
     y = M[0]["p"][:, 1]
-    w = smooth(0.366, 0.440, y)[:, None]
+    w = smooth(0.352, 0.446, y)[:, None]
     a = np.arctan2(M[0]["p"][:, 0], M[0]["p"][:, 2])
-    low_ = np.stack([np.sin(a) * 0.154, y, np.cos(a) * 0.082], 1)
+    low_ = np.stack([np.sin(a) * 0.150, y, np.cos(a) * 0.050], 1)
     M[0]["p"] = low_ * (1 - w) + M[0]["p"] * w
+    M[0]["n"] = nrm(M[0]["n"] * w + nrm(M[0]["p"] * [1, 0, 1.5]) * (1 - w))
     M[0] = lit(M[0])
     base = M[0]
     top_, low = 0.712, 0.520

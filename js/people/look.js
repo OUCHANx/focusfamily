@@ -120,7 +120,7 @@ export const CAP = {c: [0, 0.05, 0.024], r: [0.332, 0.322, 0.346], band: 0.075};
 const PRESS = () => `
 uniform vec4 uHat;uniform vec3 uTail;
 vec3 ffPress(vec3 p,float no){if(uHat.w<.01)return p;p/=${f4(M.ff_kh)};p+=uTail*vec3(p.x<0.?-1.:1.,1.,1.)*step(.5,no);vec3 c=${v3(CAP.c)},r=${v3(CAP.r)},d=p-c,n=normalize(vec3(uHat.x,1.,uHat.y));
-float far=length(d/r)/uHat.w,k=smoothstep(${f4(-CAP.band)},0.,dot(d,n)-uHat.z);return (c+d*mix(1.,min(1.,1./max(far,1e-3)),k))*${f4(M.ff_kh)};}
+float far=length(d/r)/uHat.w,k=smoothstep(${f4(-CAP.band)},0.,dot(d,n)-uHat.z);return (c+d*mix(1.,far>1.?(1.+.022*(1.-exp(-(far-1.)*9.)))/far:1.,k))*${f4(M.ff_kh)};}
 `;
 
 /* ---------- people far away ----------

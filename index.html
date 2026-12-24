@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-RAcebwocl7sDdiPuIF8Hz5KGNT/aVUz9HeuUXc/h7/U=' 'sha256-K4ynxP5DR/vmh/3NfK9D6vgbOY3xIBYqmGM2OkLfivo=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-rP5wcBJ3dHdZrqVAWPPe7tz59fSMT2WtonTl6jBfC0k='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-RAcebwocl7sDdiPuIF8Hz5KGNT/aVUz9HeuUXc/h7/U=' 'sha256-K4ynxP5DR/vmh/3NfK9D6vgbOY3xIBYqmGM2OkLfivo=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-vXcuLWUXs18q/ojtG48pPUKoHYAeQfHMSYKZm+tUUdY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -10688,8 +10688,10 @@ dialog.shopd.shopd:has(>.sh){
 .fr>.net-row{
 	margin-bottom:var(--space-5)
 }
-.fr>.net-row .net-go{
-	width:100%
+@media (min-height:500px){
+	.fr>.net-row .net-go{
+		width:100%
+	}
 }
 @media (min-width:601px){
 	dialog.cc[open]{
@@ -10716,8 +10718,8 @@ dialog.shopd.shopd:has(>.sh){
 .askd .u-row{
 	min-height:58px
 }
-/* a small phone: all stamps in one row that is pushed sideways, no row of groups; so the words and the field are both in sight */
-@media (max-width:559.98px) and (max-height:659.98px){
+/* a small phone, also on its side: all stamps in one row that is pushed sideways, no row of groups; so the words and the field are both in sight */
+@media (max-width:559.98px) and (max-height:659.98px),(max-height:499.98px){
 	#chatP .ch-g{
 		display:none
 	}
@@ -10800,6 +10802,16 @@ dialog.shopd.shopd:has(>.sh){
 	.cc .acts .btn{
 		padding-inline:var(--space-3);
 		white-space:nowrap
+	}
+}
+/* a phone on its side: these pages take the whole height, the bar below waits */
+@media (max-height:499.98px){
+	dialog.shopd[open],dialog.askd[open],#fb[open],#quests[open]{
+		inset:0;
+		margin:auto
+	}
+	dialog.askd[open],#fb[open],#quests[open]{
+		max-height:calc(100dvh - 12px)
 	}
 }
 /* ===== end of people and things ===== */
@@ -24627,7 +24639,7 @@ const Quests = {
 				})
 				.join(
 					""
-				)}</div><p class="note">${esc(t(P.qAt[c.id] ? "qHow" : "qHow1", {a: c.qs.length, n: QUEST.NEED}))}${this.lock() ? "<br>" + esc(this.lock()) : ""}</p>`;
+				)}</div><p class="note">${esc(t(P.qAt[c.id] ? "qHow" : "qHow1", {a: c.qs.length, n: QUEST.NEED}))}</p>${this.lock() ? `<p class="note qlock">${esc(this.lock())}</p>` : ""}`;
 	},
 	/* pays every finished quest and chapter at once, for the reward card. What was finished elsewhere can still be taken in the book */
 	settle() {

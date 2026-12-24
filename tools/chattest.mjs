@@ -26,8 +26,8 @@ const mute=p=>MODE==='11'?p.route('**/rpc/chat_scope',r=>r.abort()):p.route('**/
 const TURN=13000;
 /* a real press at the middle of the element, after checking that nothing covers it */
 const press=async(p,sel,n=0)=>{
-  /* a stamp lies in one of four kinds: its kind is opened first, by a press like that of a student */
-  const k=/^\[data-stamp=s\d+\]$/.test(sel)&&await p.evaluate(s=>{const b=document.querySelector(s);return b&&b.hidden&&b.dataset.g},sel);if(k)await press1(p,`[data-sg=${k}]`);
+  /* a stamp lies in one of four kinds: its kind is opened first, by a press like that of a student (on a small phone all stamps stand in one row) */
+  const k=/^\[data-stamp=s\d+\]$/.test(sel)&&await p.evaluate(s=>{const b=document.querySelector(s);return b&&b.hidden&&!b.getClientRects().length&&b.dataset.g},sel);if(k)await press1(p,`[data-sg=${k}]`);
   try{return await press1(p,sel)}catch(e){if(n<3&&/not attached/.test(e.message)){await W(400);return press(p,sel,n+1)}throw e}};   /* a list may be painted again between finding and pressing */
 const press1=async(p,sel)=>{const e=await p.waitForSelector(sel,{state:'visible',timeout:15000});await e.scrollIntoViewIfNeeded();const r=await e.boundingBox(),x=r.x+r.width/2,y=r.y+r.height/2;
   const hit=await e.evaluate((e,[x,y])=>{const h=document.elementFromPoint(x,y);return!!h&&(e===h||e.contains(h))},[x,y]);if(!hit)throw new Error(p.nick+': '+sel+' is covered');p.phone?await p.touchscreen.tap(x,y):await p.mouse.click(x,y)};

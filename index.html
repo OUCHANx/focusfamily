@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-E55nKvXMrkM96EmoFvVceNUlwefoqSW+WXyjPlmSt+o=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-Cmzl03ypCMSxH+XfUHQrDMKC+UdXSGiDxvNA5DaR8IQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-vqEPlUz0IxjfdjmC/Z6o9cv2Fk/4jpXFcBt82JdJBm8=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-JwLZkCnVAz4OVW3MqHP5Jg8668GjfFbuVAK0f8TN87I='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -171,7 +171,7 @@ addEventListener("unhandledrejection", e => Oops.note(e.reason));
 		"./js/day.js": "./js/day.js?v=9760f6",
 		"./js/journey.js": "./js/journey.js?v=589615",
 		"./js/qr.js": "./js/qr.js?v=699684",
-		"./js/quests.js": "./js/quests.js?v=236db4",
+		"./js/quests.js": "./js/quests.js?v=9c95e0",
 		"./js/story.js": "./js/story.js?v=216db7",
 		"./js/week.js": "./js/week.js?v=72c019"
 	}
@@ -1857,10 +1857,29 @@ img.ic{
 .qnav .btn{
 	min-width:0;
 	min-height:var(--hit);
-	padding:0
+	padding:0;
+	font-size:var(--fs-6);
+	line-height:1
 }
 .qnav .btn:disabled{
 	visibility:hidden
+}
+/* a phone on its side: the first task stands above the edge */
+@media (max-height:500px){
+	.qtop{
+		margin:0;
+		padding-block:0
+	}
+	.qtop .tf{
+		width:40px;
+		height:40px
+	}
+	.qnav{
+		margin:0
+	}
+	.qch{
+		margin-bottom:0
+	}
 }
 .qch{
 	display:flex;
@@ -1918,14 +1937,14 @@ img.ic{
 	grid-column:1;
 	height:8px;
 	border-radius:var(--r-pill);
-	background:rgba(255,255,255,.1);
+	background:var(--card2);
 	overflow:hidden
 }
 .q .qbar .fill{
 	display:block;
 	height:100%;
 	max-width:none;
-	background:linear-gradient(90deg,var(--lamp2),var(--lamp))
+	background:var(--lamp2)
 }
 .q .rw{
 	grid-row:1/3;
@@ -5948,13 +5967,6 @@ button[data-del]:hover,button[data-rm]:hover,.items li button:hover{
 .log li .w{
 	grid-column:2/-1
 }
-/* quests: visible track, the gift is a drawn icon */
-.qbar{
-	background:var(--card2)
-}
-.qbar .fill{
-	background:var(--lamp2)
-}
 .qlock{
 	margin:var(--space-1) 0 var(--space-2);
 	font-size:var(--fs-2);
@@ -8810,7 +8822,7 @@ body.dim :is(.stage>:not(canvas),.over,#toast,#hint){
 </header>
 <main>
 <dialog class="sheet shopd" id="shop"><div class="sh shop-top"><h2 class="shop-ribbon" data-i="mnStore" tabindex="-1" autofocus>ストア</h2><span id="shopAk" class="wallets"></span><button type="button" class="close" aria-label="閉じる">✕</button></div>
-<div class="shopwrap"><div class="shop-rail" id="storeTabs" role="tablist"></div><div class="shop-main"><div id="tabShop"><p class="note" id="coinNote" hidden></p><div class="shop-cats" id="shopCats"></div><p class="note" data-i="shopHelp">勉強した1分で1あかり。15分以上を最後まで集中すると、さらに5〜30あかり。買ったものは、すぐに置けます。</p><div class="shopgrid" id="shopGrid"></div></div><div id="tabOther" hidden></div></div></div></dialog>
+<div class="shopwrap"><div class="shop-rail" id="storeTabs" role="tablist"></div><div class="shop-main"><div id="tabShop"><p class="note" id="coinNote" hidden></p><div class="shop-cats" id="shopCats"></div><p class="note" data-i="shopHelp">1分の勉強で1あかり。15分以上を最後まで集中すると、さらに増えます。家具はマイホームに置けます。</p><div class="shopgrid" id="shopGrid"></div></div><div id="tabOther" hidden></div></div></div></dialog>
 <dialog class="sheet" id="inv"><div class="sh"><h2 data-i="inv" tabindex="-1" autofocus>もちもの</h2><button type="button" class="close" aria-label="閉じる">✕</button></div><div class="items3" id="invGrid"></div></dialog>
 <dialog class="sheet inapp" id="inapp" aria-labelledby="inappT"><div class="sh"><h2 id="inappT" tabindex="-1"></h2></div><p id="inappP"></p><div class="awayActs"><button type="button" class="btn main" id="inappGo"></button><button type="button" class="btn" id="inappCopy" data-i="iaCopy">リンクをコピー</button><button type="button" class="link" id="inappStay" data-i="iaStay">このまま使う</button></div><p class="note" id="inappMsg" role="status"></p><input type="text" id="inappUrl" readonly aria-label="このページのリンク" hidden></dialog>
 <dialog class="sheet inapp" id="examD" aria-labelledby="examDT"><div class="sh"><h2 id="examDT" data-i="edTitle" tabindex="-1" autofocus>受験の準備</h2><button type="button" class="close" aria-label="閉じる">✕</button></div>
@@ -9732,7 +9744,7 @@ const I18N = {
 		shop: "ストア",
 		inv: "もちもの",
 		shopHelp:
-			"勉強した1分で1あかり。15分以上を最後まで集中すると、さらに5〜30あかり。買ったものは、すぐに置けます。",
+			"1分の勉強で1あかり。15分以上を最後まで集中すると、さらに増えます。家具はマイホームに置けます。",
 		invEmpty: "もちものは空です。ストアで家具を買えます",
 		rwTitle: "おつかれさま！",
 		rwMin: "分 集中しました",
@@ -10693,7 +10705,7 @@ const FILES = {
 	"js/day.js": "9760f6",
 	"js/journey.js": "589615",
 	"js/qr.js": "699684",
-	"js/quests.js": "236db4",
+	"js/quests.js": "9c95e0",
 	"js/story.js": "216db7",
 	"js/week.js": "72c019",
 	"assets/bld/library.glb": "1a0983",
@@ -11161,10 +11173,9 @@ const MIGRATIONS = [
 				M.akari = (+M.akari || 0) + 60;
 				Q.qc = {...Q.qc, "3-open5": true};
 			}
-			const put = (Array.isArray(M.items) ? M.items : []).filter(
-				x => isObj(x) && !start.includes(`${x.t}${x.x}${x.z}`)
-			).length;
-			if (put) Q.qn = {1: {put}};
+			/* p: when the student put it down; 1 = before this was written down */
+			for (const x of Array.isArray(M.items) ? M.items : [])
+				if (isObj(x) && !x.p && !start.includes(`${x.t}${x.x}${x.z}`)) x.p = 1;
 		}
 		if (M.coins > 0) {
 			M.coinIn = M.coins * 6;
@@ -11786,11 +11797,13 @@ const outId = x => (typeof x === "string" ? x : x.id);
 let closetNew = false;
 const record = o => {
 	store.own = true;
+	/* first it counts for the chapter that is open, then it is a record, then the next chapter may open: the session that opens a chapter counts for none of its tasks */
+	if (S.side || besideMe()) Quests.did("side", o.min);
 	sessions.push(o);
 	saveSessions();
 	keepOpen();
-	if (S.side || besideMe()) Quests.did("side", o.min);
 	Day.note(dayKey(o.start));
+	Quests.st();
 	/* the closet opens with the first finished session */
 	if (!P.closetOpen) {
 		P.closetOpen = closetNew = true;
@@ -12165,6 +12178,7 @@ addEventListener("storage", e => {
 	else if (k === "timer" || k === "tab") Tabs.look();
 	else if (STORE_BIG.has(k) && store.pull(k)) {
 		renderAkari();
+		if (k === "mycity" && $("shop").open) drawShop();
 		renderTodo();
 		changed();
 		if (curView === "log") renderLog();
@@ -12325,7 +12339,7 @@ const Toast = {
 	nextT: 0,
 	hold: false,
 	touched: -1e9,
-	/* a message with a button (元に戻す): {run}. While it stands, answers about the same thing are only read aloud, and what comes from elsewhere waits */
+	/* a message with a button (元に戻す): {run, ms: how long it stands, at: since when, k: the thing, n: how many of it}. While it stands, answers about the same thing are only read aloud, and what comes from elsewhere waits */
 	act: null,
 	SAME: new Set(["m_placed", "m_noRoom", "clChanged"]),
 	busy: () => ["focus", "exam"].includes(S.phase),
@@ -12372,13 +12386,13 @@ const Toast = {
 		$("msg").textContent = x;
 		this.act = act || null;
 		el.innerHTML = act
-			? `<div>${phrases(x, /(?<=[、。])/)}</div><button type="button" class="btn">${esc(t("buyUndo"))}</button>`
+			? `<div>${phrases(x, /(?<=[、。])/)}</div><button type="button" class="btn">${esc(t(act.n > 1 ? "buyUndoAll" : "buyUndo"))}</button>`
 			: phrases(x, /(?<=[、。])/);
 		el.classList.toggle("act", !!act);
 		if (act) el.removeAttribute("aria-hidden");
 		else el.setAttribute("aria-hidden", "true");
 		el.hidden = false;
-		this.say(act ? x + "。" + t("buyUndoSay") : x, this.home());
+		this.say(act ? x + "。" + t("buyUndoSay", {n: act.ms / 1e3}) : x, this.home());
 		el.classList.remove("in");
 		void el.offsetWidth;
 		el.classList.add("in");
@@ -12386,7 +12400,7 @@ const Toast = {
 		clearInterval(this.at);
 		this.at = setInterval(() => this.place(), 400);
 		clearTimeout(this.tm);
-		this.tm = setTimeout(() => this.hide(), act ? 5000 : Math.min(6000, 2200 + x.length * 70));
+		this.tm = setTimeout(() => this.hide(), act ? act.ms : Math.min(6000, 2200 + x.length * 70));
 	},
 	/* read aloud once: the line is emptied first, so that the same words twice in a row are two messages */
 	say(x, host) {
@@ -16546,6 +16560,14 @@ $("wallet").onclick = () => openStore("shop");
 		}
 	});
 }
+/* two taps on the same price or thing within this time (ms) are one */
+const TWICE = 600,
+	tapped = {k: "", at: -1e9},
+	twice = k => {
+		const again = k === tapped.k && performance.now() - tapped.at < TWICE;
+		if (!again) Object.assign(tapped, {k, at: performance.now()});
+		return again;
+	};
 {
 	const tt = $("toast");
 	tt.addEventListener("pointerenter", () => (Toast.hold = true));
@@ -16553,7 +16575,8 @@ $("wallet").onclick = () => openStore("shop");
 		tt.addEventListener(ev, () => (Toast.hold = false));
 	tt.addEventListener("click", e => {
 		const a = e.target.closest("button") && Toast.act;
-		if (!a) return;
+		/* the second half of a double tap on a price that lies under the message is no answer */
+		if (!a || performance.now() - a.at < TWICE) return;
 		Toast.act = null;
 		Toast.hold = false;
 		a.run();
@@ -16637,30 +16660,56 @@ Object.assign(I18N.ja, {
 	shopBuyA: "{n}を{p}あかりで買う",
 	buyDone: "{n}を買いました",
 	buyDoneHome: "{n}を買いました。マイホームで置けます",
+	buyDoneN: "{n}を{c}こ買いました",
+	buyDoneHomeN: "{n}を{c}こ買いました。マイホームで置けます",
 	buyUndo: "元に戻す",
-	buyUndoSay: "5秒のあいだ、元に戻せます。",
+	buyUndoAll: "ぜんぶ元に戻す",
+	buyUndoSay: "{n}秒のあいだ、元に戻せます。",
 	buyBack: "買う前に戻しました",
 	coinIn: "コインは、{n}あかりにかわりました。買ったものは、そのままです。"
 });
-/* one tap buys. For five seconds the message carries the way back: the あかり return and the thing is gone, also when it already stands in the garden */
-const bought = (key, n, back) =>
-	Toast.show(
-		key,
-		{n},
-		{
-			run() {
+/* one tap buys. For five seconds the message carries the way back: the あかり return and the thing is gone, also when it already stands in the garden.
+   x: {key: the message, k: the thing, name, back, slow: bought with the keyboard or a screen reader, which need longer to reach the button}. Buying the same thing again while the message stands counts up, and the way back takes all of them */
+function bought({key, k, name, back, slow}) {
+	const was = Toast.act?.k === k ? Toast.act : null,
+		act = {
+			k,
+			n: (was?.n || 0) + 1,
+			ms: slow || was?.ms > 5e3 ? 2e4 : 5e3,
+			at: performance.now(),
+			back() {
 				back();
+				was?.back();
+			},
+			run() {
+				const key = $("toast").contains(document.activeElement);
+				act.back();
 				saveMC();
 				renderAkari();
-				if ($("shop").open) {
-					renderStore();
-					renderShopGrid();
-				}
+				updateMenu();
+				if ($("shop").open) drawShop();
 				msg("buyBack");
+				/* the button is gone: the place in the store comes back, or the first button of the garden or the bar */
+				if (key)
+					($("shop").open
+						? $("shop").querySelector(`[data-buy="${k}"]:not(:disabled),[data-item$=":${k}"]`) ||
+							$("shop").querySelector("h2")
+						: [...document.querySelectorAll("#b-shop,#menu button")].find(x => x.getClientRects().length)
+					)?.focus({preventScroll: true});
 			}
-		}
-	);
-function buyItem(k) {
+		};
+	Toast.show(act.n > 1 ? key + "N" : key, {n: name, c: act.n}, act);
+}
+/* the open store again with the numbers of now; the keyboard stays where it was */
+function drawShop() {
+	const a = document.activeElement,
+		[k, v] = ($("shop").contains(a) && Object.entries(a.dataset)[0]) || [];
+	renderStore();
+	renderShopGrid();
+	if (k && !a.isConnected)
+		[...$("shop").querySelectorAll("button")].find(x => x.dataset[k] === v)?.focus({preventScroll: true});
+}
+function buyItem(k, slow) {
 	const pr = CATALOG[k][0],
 		nk = MC.nk,
 		here = P.mine && Map3D.place;
@@ -16677,19 +16726,19 @@ function buyItem(k) {
 	if (here) {
 		$("shop").close();
 		Map3D.place(k);
-	} else {
-		renderStore();
-		renderShopGrid();
-		$("shopGrid").querySelector(`[data-buy="${k}"]`)?.focus({preventScroll: true});
-	}
-	bought(here ? "buyDone" : "buyDoneHome", itemName(k), () => {
-		const i = MC.items.findIndex(x => x.t === k && x.k >= nk);
-		if (i >= 0) {
-			MC.items.splice(i, 1);
-			Quests.did("put", -1);
-		} else MC.inv[k] = Math.max(0, (MC.inv[k] || 0) - 1);
-		MC.akari += pr;
-		if (P.mine) Map3D.unplace?.(k);
+	} else drawShop();
+	bought({
+		key: here ? "buyDone" : "buyDoneHome",
+		k,
+		name: itemName(k),
+		slow,
+		back() {
+			const i = MC.items.findIndex(x => x.t === k && x.k >= nk);
+			if (i >= 0) MC.items.splice(i, 1);
+			else MC.inv[k] = Math.max(0, (MC.inv[k] || 0) - 1);
+			MC.akari += pr;
+			if (P.mine) Map3D.unplace?.(k);
+		}
 	});
 }
 $("shop").addEventListener("close", () => {
@@ -16699,7 +16748,11 @@ $("shop").addEventListener("close", () => {
 });
 $("shopGrid").addEventListener("click", e => {
 	const b = e.target.closest("[data-buy]");
-	if (b) buyItem(b.dataset.buy);
+	if (b && !twice(b.dataset.buy)) buyItem(b.dataset.buy, !e.detail);
+});
+/* a key that is held down buys once */
+$("shop").addEventListener("keydown", e => {
+	if (e.repeat && e.target.closest("[data-buy],[data-item]")) e.preventDefault();
 });
 $("invGrid").addEventListener("click", e => {
 	const b = e.target.closest("[data-put]");
@@ -19334,7 +19387,7 @@ $("tabOther").addEventListener("click", e => {
 		return;
 	}
 	const b = e.target.closest("[data-item]");
-	if (!b) return;
+	if (!b || twice(b.dataset.item)) return;
 	const [slot, id] = b.dataset.item.split(":"),
 		it = id && AVM.byId(id);
 	if (it) {
@@ -19352,14 +19405,20 @@ $("tabOther").addEventListener("click", e => {
 			renderAkari();
 			/* what is bought is also part of the outfit that comes back after a try-on */
 			if (tryBack) tryBack = {...tryBack, a: AVM.equip(AVM.normalize(tryBack.a, tryBack.c), slot, id)};
-			bought("buyDone", it.name, () => {
-				MC.owned = MC.owned.filter(x => x !== it.part);
-				MC[s2.cur] += s2.price;
-				P.avatar = was.a;
-				P.color = was.c;
-				tryBack = $("shop").open ? was.t : null;
-				saveP();
-				rebuildSoon();
+			bought({
+				key: "buyDone",
+				k: id,
+				name: it.name,
+				slow: !e.detail,
+				back() {
+					MC.owned = MC.owned.filter(x => x !== it.part);
+					MC[s2.cur] += s2.price;
+					P.avatar = was.a;
+					P.color = was.c;
+					tryBack = $("shop").open ? was.t : null;
+					Quests.did("wear", -1);
+					rebuildSoon();
+				}
 			});
 		} else if (!s2.own) {
 			if (!tryBack) tryBack = {a: P.avatar, c: P.color};
@@ -19431,6 +19490,7 @@ const Quests = {
 			at: P.qAt?.[c.id] || 0,
 			all: sessions,
 			did: P.qn?.[c.id],
+			items: MC.items,
 			day: dayKey,
 			monday: DAY.monday,
 			days,
@@ -27809,6 +27869,10 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 				bar.hidden = false;
 			} else if (selKey != null) {
 				const it = MC.items.find(i => i.k === selKey);
+				if (!it) {
+					selKey = null;
+					return showBar();
+				}
 				bar.innerHTML = `<span class="lbl">${CATALOG[it.t][3]} ${esc(itemName(it.t))}</span><button type="button" class="btn" data-a="rot">${esc(t("rot"))}</button><button type="button" class="btn" data-a="move">${esc(t("move"))}</button><button type="button" class="btn" data-a="stash">${esc(t("stash"))}</button><button type="button" class="btn" data-a="done">${esc(t("done"))}</button>`;
 				bar.hidden = false;
 			} else bar.hidden = true;
@@ -27840,7 +27904,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		const commit = () => {
 			saveMC();
 			draw();
-			renderAkari();
+			updateMenu();
 			request();
 		};
 		const my = {
@@ -27855,7 +27919,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			},
 			/* a purchase was given back: the thing in the hand or in the garden is gone */
 			unplace(t) {
-				if (mode?.t === t && mode.move == null) {
+				if (mode && (mode.move == null ? mode.t === t : !MC.items.some(i => i.k === mode.move))) {
 					mode = null;
 					clearGhost();
 				}
@@ -27870,6 +27934,11 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			},
 			click(ray) {
 				if (mode) {
+					/* the second half of a double tap on the price or in もちもの */
+					if (performance.now() - mode.at < TWICE) return;
+					const it = MC.items.find(i => i.k === mode.move);
+					/* given back meanwhile, or used up in another tab */
+					if (mode.move != null ? !it : !(MC.inv[mode.t] > 0)) return my.act("cancel");
 					const tl = tileAt(ray) || hover;
 					if (!tl) return;
 					const [x, z] = tl;
@@ -27877,13 +27946,11 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 						msg("m_noRoom");
 						return;
 					}
-					if (mode.move != null) {
-						const it = MC.items.find(i => i.k === mode.move);
-						Object.assign(it, {x, z, r: mode.r});
-					} else {
-						MC.items.push({k: MC.nk++, t: mode.t, x, z, r: mode.r});
+					if (it) Object.assign(it, {x, z, r: mode.r});
+					else {
+						/* p: when it was put down, for the quests (js/quests.js) */
+						MC.items.push({k: MC.nk++, t: mode.t, x, z, r: mode.r, p: now()});
 						MC.inv[mode.t]--;
-						Quests.did("put");
 						msg("m_placed", {n: itemName(mode.t)});
 					}
 					const keep = mode.move == null && MC.inv[mode.t] > 0 && mode.t === "path" ? mode.t : null;
@@ -27998,7 +28065,10 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			B(hg, 0.04, 1.4, 0.02, "#5a3a22", -9.5, 0.8, -6.84);
 		}
 		my.desk = {x: -8, z: -5.05};
-		Map3D.place = t => my.place(t);
+		Map3D.place = t => {
+			my.place(t);
+			if (mode) mode.at = performance.now();
+		};
 		Map3D.unplace = t => my.unplace(t);
 		renderAkari();
 		$("akari").hidden = false;

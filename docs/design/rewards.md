@@ -57,14 +57,14 @@ Ten chapters with the names and the numbers of the story; rules in `js/quests.js
 - **Any four of five tasks** finish a chapter, so that nobody is locked out by one of them. The fifth can still be done and is paid.
 - **Every chapter can be finished alone.** A task with other people asks for time next to somebody, sample people (見本) included. Nothing needs a friend, a message or a gift.
 - **A chapter opens at the hours of the story chapter with the same number** (first day, 3, 8, 15, 25, 40, 60, 85, 120, 160 h), once the one before it is finished. One chapter runs at a time.
-- **Only what happens after a chapter opened counts**: sessions that end later, things that the student put down (not the starter furniture), days whose goal was reached later. Reading a chapter of the story counts whenever it was read.
+- **Only what happens after a chapter opened counts**: sessions that end later, things that the student put down (not the starter furniture), days whose goal was reached later. A chapter opens after a session was counted, so the session that opens it counts for none of its tasks. A thing counts while it stands in the garden (`p` on the item: when it was put down): the same bench placed three times is one thing. Reading a chapter of the story counts whenever it was read.
 - Paid with the reward card (`Quests.settle`) or by a tap in the book: 15 to 100 あかり a task; chapters pay 40, 110, 240, 250, 300, 300, 350, 350, 400, 500.
-- Saved: `prefs.qAt` (when a chapter opened), `prefs.qn` (counts without a record), `prefs.qc` (taken tasks, also those of older versions), `prefs.qb` (finished chapters).
+- Saved: `prefs.qAt` (when a chapter opened), `prefs.qn` (counts without a record: minutes next to somebody, change of clothes, to-dos), `prefs.qc` (taken tasks, also those of older versions), `prefs.qb` (finished chapters).
 
 ## The store
 - A new student begins with 100 あかり and the starter furniture: the second or third session buys something chosen. Whoever had something saved before 24 December 2026 keeps what they had.
 - Most things cost 5 to 800. Three large goals are for weeks: あずまや 1,500, 木の上の家 2,200, 小さな灯台 3,000. One of everything is about 12,000 あかり, more than 100 hours.
-- One tap buys, and for five seconds 元に戻す gives every あかり back (`bought`), also when the thing already stands in the garden or is worn. No question before it.
+- One tap buys, and for five seconds 元に戻す gives every あかり back (`bought`), also when the thing already stands in the garden, is being moved or is worn. No question before it. Two taps on the same price within 0.6 s are one. Whoever buys the same thing again while the message stands reads 「2こ買いました」 and can take all of them back. Bought with the keyboard or a screen reader, the message stands for 20 seconds.
 - あかり are the only points. Coins and プレミアム wait behind `PAY = false`; 王冠 costs 300 あかり and 星めがね 180 (they were 50 and 30 coins). Coins of older versions became 6 あかり each.
 - What study opened never closes again (`prefs.placeOn`), and places are never sold.
 - No lamps for the room: the floor lamp is not sold any more (`SHOP_OUT`). Who has one keeps it.

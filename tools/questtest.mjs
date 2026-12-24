@@ -4,6 +4,7 @@
    s  a new student: 100 あかり, no floor lamp, no coins, no プレミアム, no crown; buying in the town, in My Home and in the closet, and taking it back within five seconds
    m  a visitor of 23 December keeps what was bought, placed, taken and opened; coins become あかり; a place opened by study stays open
    q  the quests in the app: starter furniture does not count, a chapter is finished alone beside a sample person, the next one waits for its hours
+   t  what went wrong once: a double tap on a price, the same thing bought again, taken back while it is moved, one bench placed three times, the session that opens a chapter, the keyboard, a second tab
    v  the quest book and the store at six sizes: nothing cut off, buttons of 44 px, the text of ten chapters */
 import fs from "fs";
 import http from "http";
@@ -24,7 +25,7 @@ const ok = (name, good, x = "") => {
 setTimeout(() => {
 	console.log("FAIL timeout");
 	process.exit(1);
-}, 420e3);
+}, 600e3);
 const at = s => Date.parse(s + "+09:00"),
 	key = ms => new Date(ms + 5 * 36e5).toISOString().slice(0, 10),
 	rec = (s, min, o = {}) => ({id: s + min, start: at(s), end: at(s) + min * 6e4, min, subj: "a", subjName: "英語", cat: "lang", memo: "", mode: min, pauses: 0, pausedMin: 0, leaves: 0, seat: 3, map: "grand", ...o}),
@@ -74,6 +75,8 @@ if (on("r")) {
 	const from = at("2026-12-22T13:30");
 	ok("r: only what comes after the chapter opened", [V(q("min"), from), V(q("days"), from), V(q("rooms"), from), V(q("week"), from), V(q("goal"), from), V(q("goal"), from, {did: {g0: 1}})].join() === "20,1,0,1,1,0");
 	ok("r: a friend or 25 minutes beside somebody", Q.valueOf(Q.CH[1].qs[2], {...c, friends: 1}) === 25 && Q.valueOf(Q.CH[1].qs[2], {...c, did: {side: 10}}) === 10);
+	const it = [{k: 1}, {k: 2, p: 1}, {k: 3, p: from + 1}];
+	ok("r: things in the garden: the student's own, put down after the chapter opened", [V(q("put"), 0, {items: it}), V(q("put"), from, {items: it}), V(q("put"))].join() === "2,1,0");
 	ok("r: an old task that is gone still counts as one of the four", Q.taken(2, {"2-hour": true, "2-gift": true, "3-five": true, "2-friend": false}) === 2);
 }
 
@@ -95,7 +98,7 @@ const MIME = {".html": "text/html; charset=utf-8", ".js": "text/javascript", ".j
 			s.end(h.slice(0, i) + "window.__in=c=>eval(c);\n" + h.slice(i));
 		})
 		.listen(0),
-	b = "smqv".split("").some(on) ? await launch() : null;
+	b = "smqtv".split("").some(on) ? await launch() : null;
 const PRE = "focusfamily.v1.",
 	BASE = {helloD: "2999-12-31", nick: "テスト", onboarded: true, avatar: {hair: 1, hc: 3, skin: 0}, city: true, map: "grand", seat: -1, hints: {town: 3, room: 3, my: 3}, hintN: 9, instOk: 1, akTold: true, closetOpen: true, lp: true, subjects: [{id: "a", name: "英語", cat: "lang", goal: 0}]};
 async function app(data, w = 390, h = 844) {
@@ -126,12 +129,16 @@ async function app(data, w = 390, h = 844) {
 	v.shot = n => v.p.screenshot({path: path.join(OUT, n + ".png")});
 	v.has = s => v.p.evaluate(x => [...document.querySelectorAll(x)].some(e => e.getClientRects().length), s);
 	v.open = async () => {
-		await v.p.goto(`http://127.0.0.1:${srv.address().port}/index.html#room`);
+		/* the same address again would only move within the page: a true new start */
+		if (v.p.url().includes("/index.html")) await v.p.reload();
+		else await v.p.goto(`http://127.0.0.1:${srv.address().port}/index.html#room`);
 		await v.until(() => window.__in && document.getElementById("wallet")?.dataset.ok, null, 60000, "the page");
 		await wait(900);
 	};
 	/* the message with 元に戻す: tapped where it is seen */
 	v.back = async () => {
+		/* a tap right after the purchase would be the second half of a double tap */
+		await wait(350);
 		await v.tap("#toast .btn", 4500);
 		await wait(300);
 	};
@@ -197,12 +204,13 @@ if (on("s")) {
 	ok("s: taken back from the hand", (await v.js("()=>MC.akari+':'+MC.inv.tree+':'+MC.items.length")) === `400:2:${n0}` && !(await v.has("#myAct")), await v.js("()=>MC.akari+':'+MC.inv.tree+':'+MC.items.length"));
 	await wait(4200);
 	const put = await v.js("()=>{buyItem('bench');const nk=MC.nk;const t=$('stage').getBoundingClientRect();return [nk,t.right-60,t.top+t.height*.69]}");
+	await wait(700);
 	await v.p.touchscreen.tap(put[1], put[2]);
 	await wait(500);
-	const placed = await v.js("()=>MC.items.length+':'+(P.qn?.[1]?.put||0)+':'+$('toast').innerText.includes('元に戻す')");
+	const placed = await v.js("()=>MC.items.length+':'+Quests.val(Quests.CH[0],Quests.CH[0].qs[2])+':'+$('toast').innerText.includes('元に戻す')");
 	ok("s: placed within the five seconds, the way back still stands", placed === `${n0 + 1}:1:true`, placed);
 	await v.back().catch(() => {});
-	ok("s: taken back out of the garden, nothing counted", (await v.js("()=>MC.akari+':'+MC.items.length+':'+(P.qn?.[1]?.put||0)+':'+MC.inv.bench")) === `400:${n0}:0:1`, await v.js("()=>MC.akari+':'+MC.items.length+':'+(P.qn?.[1]?.put||0)+':'+MC.inv.bench"));
+	ok("s: taken back out of the garden, nothing counted", (await v.js("()=>MC.akari+':'+MC.items.length+':'+Quests.val(Quests.CH[0],Quests.CH[0].qs[2])+':'+MC.inv.bench")) === `400:${n0}:0:1`, await v.js("()=>MC.akari+':'+MC.items.length+':'+Quests.val(Quests.CH[0],Quests.CH[0].qs[2])+':'+MC.inv.bench"));
 	/* the large ones stand in the garden */
 	await v.js("()=>{for(const [t,x,z] of [['gazebo',5,9],['treehouse',9,9],['beacon',13,8]])MC.items.push({k:MC.nk++,t,x,z,r:0});saveMC();Map3D.unplace('x')}");
 	await v.p.setViewportSize({width: 1280, height: 800});
@@ -243,6 +251,7 @@ if (on("m")) {
 	await v.js("()=>{sessions.length=1;saveSessions()}");
 	await v.open();
 	ok("m: with fewer hours they stay open", (await v.js("()=>doneMin()+':'+['cafe','green','wa'].map(isOpen)")) === "50:true,true,false", await v.js("()=>doneMin()+':'+['cafe','green','wa'].map(isOpen)"));
+	ok("m: what the student had placed carries its mark", (await v.js("()=>MC.items.map(x=>x.p).join()")) === "1,1");
 	ok("m: the steps run once", (await v.js("()=>MC.akari")) === s.ak);
 	const text = await v.js("()=>{$('places').hidden=true;openCard('m:wa');const x=$('bcard').innerText;openCard('m:obs');return x+$('bcard').innerText}");
 	await v.js("()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());$('places').hidden=true;openCard('m:wa')}");
@@ -280,7 +289,7 @@ if (on("q")) {
 	let r = await study(25);
 	ok("q: the first card pays the first quest", /はじめて15分以上集中する \+20/.test(r), r);
 	ok("q: next to a sample person", (await v.js("()=>besideMe()+':'+occ.filter(p=>p&&p.kind==='sample').length")).startsWith("true"), await v.js("()=>besideMe()+':'+occ.filter(p=>p).map(p=>p.kind)"));
-	await v.js("()=>{$('reward').hidden=true;P.goal='juken';P.qHomeSat=true;saveP();Quests.did('put');openQuests()}");
+	await v.js("()=>{$('reward').hidden=true;P.goal='juken';P.qHomeSat=true;saveP();MC.items[0].p=now();openQuests()}");
 	ok("q: placed by the student: done", await v.has("[data-claim=decor]"));
 	for (const id of ["decor", "home", "exam"]) {
 		await see(v, `[data-claim=${id}]`);
@@ -314,6 +323,124 @@ if (on("q")) {
 	await v.js("()=>{$('reward').hidden=true;openQuests()}");
 	await v.shot("q-two");
 	ok("q: no errors", !v.errs.length, v.errs);
+	await v.ctx.close();
+}
+
+if (on("t")) {
+	const CITY = {items: [], inv: {tree: 2, bench: 1}, akari: 7000, coins: 0, seeded: true, starter: true, kkGift: true, nk: 5},
+		D = {prefs: {...BASE, v: 5}, sessions: [rec("2026-12-22T12:00", 60)], mycity: CITY},
+		st = v => v.js("()=>MC.akari+':'+(MC.inv.beacon||0)+':'+(MC.inv.bench||0)+':'+MC.items.length"),
+		mid = async (v, s) => {
+			const c = await v.box(s);
+			return [c.x + c.w / 2, c.y + c.h / 2];
+		};
+	let v = await app(D);
+	await shop(v);
+	await see(v, "[data-buy=beacon]");
+	await wait(400);
+	let c = await mid(v, "[data-buy=beacon]");
+	await v.p.touchscreen.tap(...c);
+	await wait(120);
+	await v.p.touchscreen.tap(...c);
+	await wait(400);
+	ok("t: a double tap on a price buys one", (await st(v)) === "4000:1:1:0", await st(v));
+	await wait(400);
+	await v.back();
+	ok("t: and one tap gives everything back", (await st(v)) === "7000:0:1:0", await st(v));
+	await v.p.touchscreen.tap(...c);
+	await wait(900);
+	await v.p.touchscreen.tap(...c);
+	await wait(700);
+	ok("t: bought again while the message stands: it says 2こ", (await st(v)) === "1000:2:1:0" && /小さな灯台を2こ買いました[^]*ぜんぶ元に戻す/.test(await v.text("#toast")), [await st(v), await v.text("#toast")]);
+	await v.shot("t-two");
+	await v.back();
+	ok("t: and takes both back", (await st(v)) === "7000:0:1:0", await st(v));
+	/* a second tab buys: the open store here shows it */
+	const w = await v.ctx.newPage();
+	await w.goto(`http://127.0.0.1:${srv.address().port}/index.html#room`);
+	await w.waitForFunction(() => window.__in && document.getElementById("wallet")?.dataset.ok, null, {timeout: 60000});
+	await w.evaluate(() => window.__in("MC.akari=2900;saveMC()"));
+	await wait(700);
+	ok("t: bought in a second tab: the open store shows the あかり of now", /2,900/.test(await v.text("#shopAk")) && (await v.p.evaluate(() => document.querySelector("[data-buy=beacon]").disabled && !document.querySelector("[data-buy=treehouse]").disabled)), await v.text("#shopAk"));
+	await w.close();
+	/* My Home */
+	await v.js("()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());MC.akari=400;saveMC();Toast.hide();goPlace('my')}");
+	await v.until(() => window.__in("!!Map3D.place"), null, 60000, "My Home");
+	await wait(1500);
+	const tile = await v.js("()=>{const t=$('stage').getBoundingClientRect();return [t.right-60,t.top+t.height*.69]}"),
+		put = async () => {
+			await wait(700);
+			await v.p.touchscreen.tap(...tile);
+			await wait(400);
+		},
+		act = a => v.js(`()=>{const b=document.querySelector("#myAct [data-a=${a}]");b&&b.click();return !!b}`);
+	await v.js("()=>buyItem('sofa')");
+	await put();
+	const s0 = await v.js("()=>MC.items.length+':'+MC.akari");
+	await v.p.touchscreen.tap(...tile);
+	await wait(300);
+	const moving = await act("move");
+	await wait(200);
+	await v.back();
+	ok("t: taken back while it is moved: nothing stays in the hand", moving && s0 === "1:280" && (await v.js("()=>MC.items.length+':'+MC.akari")) === "0:400" && !(await v.has("#myAct")) && (await v.has("#b-shop")), [s0, moving, await v.js("()=>MC.items.length+':'+MC.akari"), await v.has("#myAct")]);
+	await v.p.touchscreen.tap(...tile);
+	await wait(300);
+	ok("t: and the next tap in the garden is a quiet one", !v.errs.length, v.errs);
+	const val = () => v.js("()=>Quests.val({id:6},{k:'put',goal:3})");
+	for (let i = 0; i < 3; i++) {
+		await v.js("()=>{P.qAt[6]=1;Map3D.place('bench')}");
+		await put();
+		if (i < 2) {
+			await v.p.touchscreen.tap(...tile);
+			await wait(300);
+			await act("stash");
+			await wait(200);
+		}
+	}
+	ok("t: one bench placed three times is one thing", (await val()) === 1 && (await v.js("()=>MC.items.length")) === 1, [await val(), await v.js("()=>MC.items.length")]);
+	await v.p.touchscreen.tap(...tile);
+	await wait(300);
+	await act("stash");
+	ok("t: put away again: none", (await val()) === 0, await val());
+	ok("t: no errors", !v.errs.length, v.errs);
+	await v.ctx.close();
+	/* the session that opens chapter 4 and reaches the goal of the day, beside a sample person */
+	v = await app({...D, prefs: {...D.prefs, city: false, qAt: {1: 0, 2: 0, 3: 0}, qc: Object.fromEntries("1-first 1-home 1-decor 1-exam 1-read 2-hour 2-streak2 2-friend 2-class 2-read 3-five 3-streak5 3-side 3-rooms3 3-read".split(" ").map(k => [k, true])), qb: {1: true, 2: true, 3: true}}, sessions: [rec("2026-12-21T05:00", 860)]});
+	await v.until(() => window.__in("!P.city&&!switching"), null, 60000, "the library");
+	const sit = async m => {
+		await v.js(`()=>{document.querySelectorAll("dialog[open]").forEach(d=>d.close());$("reward").hidden=true;S={phase:"idle",mode:${m},custom:50,subj:"a",memo:""};saveS();P.curSubj="a";renderSubjSelect();for(let i=0;i<SEATS.length&&!besideMe();i++)if(!occ[i]||occ[i].you)P.seat=i;saveP();changed();begin()}`);
+		await v.p.evaluate(x => window.__fwd(x), m + 0.1);
+		await v.js("()=>{loop()}");
+		await v.until(() => !document.querySelector("#reward").hidden, null, 8000, "the card");
+		await wait(300);
+		return v.js("()=>besideMe()+' '+(P.qAt[4]>0)+' '+Quests.CH[3].qs.map(q=>q.id+Quests.val(Quests.CH[3],q)).join()+' '+(days[dayKey(now())]?.g>0)");
+	};
+	let r = await sit(50);
+	ok("t: the session that opens a chapter counts for none of its tasks", r === "true true cafe0,goal0,side0,wear0,read0 true", r);
+	await v.p.evaluate(() => window.__fwd(30));
+	r = await sit(25);
+	ok("t: the next one counts", r === "true true cafe0,goal0,side25,wear0,read0 true", r);
+	await v.ctx.close();
+	/* the keyboard */
+	v = await app(D, 1280, 800);
+	await shop(v);
+	await v.p.evaluate(() => document.querySelector("[data-buy=tree]").focus());
+	await v.p.keyboard.press("Enter");
+	await wait(6500);
+	const live = await v.p.evaluate(() => document.querySelector("#live").textContent);
+	ok("t: bought with the keyboard: the message stands longer and says so", (await v.has("#toast .btn")) && /20秒のあいだ/.test(live), live);
+	let n = 0;
+	const there = () => v.p.evaluate(() => !!document.activeElement?.closest("#toast"));
+	while (n++ < 60 && !(await there())) {
+		await v.p.keyboard.press("Tab");
+		await wait(250);
+	}
+	ok("t: reached with Tab at four keys a second", await there(), n);
+	await v.p.keyboard.press("Enter");
+	await wait(300);
+	const back = await v.js("()=>MC.akari+':'+MC.inv.tree+':'+(document.activeElement.dataset.buy||document.activeElement.tagName)");
+	ok("t: taken back, and the keyboard is on the price again", back === "7000:2:tree", back);
+	ok("t: no errors with the keyboard", !v.errs.length, v.errs);
 	await v.ctx.close();
 }
 

@@ -1,7 +1,7 @@
 /* The quest book of ともる: ten chapters, each with five tasks of which any four are enough, so that every chapter can be finished alone.
    Only rules: no page, no storage, no clock. index.html (`Quests`) gives in what is saved and shows it; tools/questtest.mjs checks them. The reasons and the sums stand in docs/design/rewards.md.
    A chapter opens at the same hours of study as the chapter of the story with the same number (CHAPTERS in js/journey.js), once the chapter before it is finished. What is counted begins with that moment.
-   What is kept: prefs.qAt {chapter: when it opened, 0 = everything counts}, prefs.qn {chapter: what leaves no record: {side: minutes next to somebody, put, wear, todo, g0: 1 = today's goal was reached before the chapter opened}},
+   What is kept: prefs.qAt {chapter: when it opened, 0 = everything counts}, prefs.qn {chapter: what leaves no record: {side: minutes next to somebody, wear, todo, g0: 1 = today's goal was reached before the chapter opened}},
    prefs.qc {"chapter-task": taken}, prefs.qb {chapter: finished}. The names of the tasks are saved: never use one again for something else. */
 
 /* so many of the five tasks finish a chapter */
@@ -123,7 +123,7 @@ export const CH = [
 ];
 
 /* how far a task is. c: {n: number of the chapter, at: when it opened, all: the records, did: prefs.qn of the chapter, day: ms → day, monday: day → its Monday, days: the log of days,
-   read: prefs.read, first, home, aim, friends, best: what the app knows without the records; best: most days in one week, for a chapter that counts everything} */
+   read: prefs.read, items: the things in the garden, p: when the student put it down (starter furniture has none); first, home, aim, friends, best: what the app knows without the records; best: most days in one week, for a chapter that counts everything} */
 export function valueOf(q, c) {
 	const rows = c.all.filter(s => s.min >= 1 && (!c.at || s.end > c.at)),
 		did = k => Math.max(0, +c.did?.[k] || 0),
@@ -144,6 +144,7 @@ export function valueOf(q, c) {
 				return Object.keys(c.days).filter(k => c.days[k].g && k >= from).length - did("g0");
 			},
 			friend: () => Math.max(did("side"), c.friends ? q.goal : 0),
+			put: () => (c.items || []).filter(x => x.p > (c.at || 0)).length,
 			read: () => (c.read?.[c.n] ? 1 : 0),
 			first: () => c.first,
 			home: () => c.home,

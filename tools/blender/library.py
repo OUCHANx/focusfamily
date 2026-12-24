@@ -114,15 +114,16 @@ for i, (c, w) in enumerate([("#c8553d", 2.4), ("#3d4a6a", 2.2), ("#e0b050", 2.0)
 # few draw calls: every matt colour in one shape with coloured corners; apart from it the lit panes ("glow": index.html switches them on in the evening) and the dome with its slight shine
 root = bpy.data.objects.new("library", None); bpy.context.collection.objects.link(root)
 bpy.context.view_layer.update()
-matt = material("matt", (1, 1, 1), .8); n = nodes(matt); vc = n.nodes.new("ShaderNodeVertexColor"); vc.layer_name = "Col"; n.links.new(vc.outputs[0], n.nodes["Principled BSDF"].inputs["Base Color"])
+matt = material("matt", (1, 1, 1), .8); n = nodes(matt); vc = n.nodes.new("ShaderNodeVertexColor"); vc.layer_name = "Shade"; n.links.new(vc.outputs[0], n.nodes["Principled BSDF"].inputs["Base Color"])
 by = {}
 shade([o for o in p if o.data.materials[0] is not glow], reach=1.6, ground=0, darkest=.68)   # soft shade in the corners, multiplied into the colours below
 for o in p:
     m = o.data.materials[0]; own = m in (glow, teal)
     if not own:
         c = nodes(m).nodes["Principled BSDF"].inputs["Base Color"].default_value; N = len(o.data.vertices); a = o.data.color_attributes.get("Shade"); g = [1.0]*(N*4)
-        if a: a.data.foreach_get("color", g); o.data.color_attributes.remove(a)
-        ca = o.data.color_attributes.new("Col", "FLOAT_COLOR", "POINT"); ca.data.foreach_set("color", [c[k % 4]*g[k] if k % 4 < 3 else 1 for k in range(N*4)]); o.data.color_attributes.active_color = ca; put(o, matt)
+        if a: a.data.foreach_get("color", g)
+        else: a = o.data.color_attributes.new("Shade", "FLOAT_COLOR", "POINT"); o.data.color_attributes.active_color = a
+        a.data.foreach_set("color", [c[k % 4]*g[k] if k % 4 < 3 else 1 for k in range(N*4)]); put(o, matt)   # the same list as the shade: the exporter writes only the one that was made first
     by.setdefault(m.name if own else "matt", []).append(o)
 for k, os_ in by.items():
     bpy.ops.object.select_all(action="DESELECT")

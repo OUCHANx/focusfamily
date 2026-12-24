@@ -25,7 +25,7 @@ export const FILES = {
 };
 /* what is inside a .glb: triangles, corners, materials, node names and the size of every named shape in its own space (works for plain and packed files) */
 export function glbInfo(file) {
-	const b = fs.readFileSync(file), j = JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString()), r = {bytes: b.length, tris: 0, verts: 0, mats: (j.materials || []).length, shapes: {}};
+	const b = fs.readFileSync(file), j = JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString()), r = {bytes: b.length, tris: 0, verts: 0, mats: (j.materials || []).length, shapes: {}, blank: []};
 	/* triangles without any area (two corners in one place) draw nothing and are left out when packing */
 	const bin = 20 + b.readUInt32LE(12) + 8, view = (i, T) => { const a = j.accessors[i], v = j.bufferViews[a.bufferView], o = bin + (v.byteOffset || 0) + (a.byteOffset || 0); return new T(b.buffer.slice(b.byteOffset + o, b.byteOffset + o + v.byteLength)); };
 	const flat = p => { if (packed) return 0; const x = view(p.indices, j.accessors[p.indices].componentType === 5125 ? Uint32Array : Uint16Array), v = view(p.attributes.POSITION, Float32Array), N = j.accessors[p.indices].count, same = (a, c) => v[a * 3] === v[c * 3] && v[a * 3 + 1] === v[c * 3 + 1] && v[a * 3 + 2] === v[c * 3 + 2];
@@ -36,6 +36,8 @@ export function glbInfo(file) {
 		const s = {tris: 0, flat: 0, verts: 0, min: [1e9, 1e9, 1e9], max: [-1e9, -1e9, -1e9]};
 		for (const p of j.meshes[n.mesh].primitives) {
 			const a = j.accessors[p.attributes.POSITION];
+			/* "matt" is white by itself: its colours stand at the corners. Without them a house is white (that happened to the library) */
+			if (j.materials?.[p.material]?.name === "matt" && p.attributes.COLOR_0 == null) r.blank.push(n.name);
 			s.tris += j.accessors[p.indices].count / 3; s.flat += flat(p); s.verts += a.count;
 			for (let i = 0; i < 3; i++) { s.min[i] = Math.min(s.min[i], a.min[i]); s.max[i] = Math.max(s.max[i], a.max[i]); }
 		}
@@ -55,6 +57,7 @@ export function differences(a, b, drop = [], room = 0) {
 		else if (t.tris < (s.tris - s.flat) * (1 - room) || t.tris > s.tris) out.push(`${n}: ${t.tris} triangles instead of ${s.tris - s.flat}`);
 	}
 	for (const n in b.shapes) if (!a.shapes[n]) out.push(n + " is new");
+	for (const n of b.blank) out.push(n + " has lost its colours");
 	return out;
 }
 async function pack(name) {

@@ -34,7 +34,7 @@ No single .glb over 1.5 MB. A line with `*` is the sum of the files it matches.
 | `assets/plaza.glb` | 620 | town |
 | `assets/plaza.json` | 5 | town |
 | `assets/buildings.glb` | 430 | town |
-| `assets/bld/library.glb` | 150 | town |
+| `assets/bld/library.glb` | 160 | town |
 | `assets/props.glb` | 20 | rooms, My Home (fetched ahead 4 s after the town stands) |
 | `assets/kaykit.glb` | 190 | rooms, My Home (same) |
 | `assets/kit.glb` | 30 | rooms, My Home (same) |

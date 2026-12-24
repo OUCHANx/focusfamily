@@ -63,36 +63,38 @@ Until 2026-12-23 `scenes.mjs` photographed every room with the seats of the libr
 
 Changed on 2026-12-24 with the new look of the rooms: more leaves, cushions, pictures and small things, and every room now has a main light with shadows (before, only the library and the classroom had one), so the frame that also draws the shadows is about twice the ordinary one in all rooms, as it always was in the library. That frame comes only when somebody sits down, stands up or walks; an ordinary frame stays under 165,000 triangles and 115 draw calls (library: 280,000).
 
+Changed on 2026-12-24 with the new people: a room has fewer triangles than before (far people are one shape each), and the seated views have 10 to 20 more draw calls, because each of the three or four people close by is made of about 15 parts in their own colours. With 100 students the library costs 458,000 triangles and 97 draw calls from above, 555,000 and 147 from my chair (`node tools/perf.mjs full`, limits 900,000 and 200). All 100 with every detail, which no view asks for, would be 1.29 million and 60.
+
 Raised on 2026-12-24 (triangles of `home`, `class-seat`, `train-seat`, `light`, `obs`, `wa`, `bloom-seat`, `night-seat`): desks, tables and counters have round edges and turned legs (furniture kit), everybody has arms in two parts with an elbow, a pencil and a cup, and the classroom got a back wall and a ceiling. My Home got a hill with trees and hills around it instead of a flat plate. None of them is the heaviest: the classroom from above and the library stay in front.
 
 Raised on 2026-12-23: `night` and `night-seat`, because the late-night hall got its window wall with the town, pin boards, a kettle corner and round partitions (it now costs as much as the café); `wa-seat`, because its walls are real shoji and shelves instead of flat pictures (the four lanterns are gone); the seats of `obs` and `light` by two draw calls for the 灯り精 on my desk (body, eyes, shine, light on the desk: up to 4 calls, 1,600 to 2,800 triangles).
 
 | Scene | Triangles | Draw calls | Triangles, moved | Draw calls, moved | Pictures (kB) | Measured 2026-12-23 | Before |
 |---|---|---|---|---|---|---|---|
-| `town` | 265,000 | 118 | 530,000 | 208 | 46,500 | 246,983 / 92, 485,909 / 155, 46,428 kB (24 December, three 見本 people; 24 real ones add 30,000 triangles and no draw call) | 253,863 / 152, 508,331 / 282 |
-| `home` | 81,000 | 112 | 81,000 | 114 | 58,500 | 75,958 / 106, 75,958 / 106, 56,399 kB (24 December, the rooms in the new look) | 12,765 / 80, 25,495 / 139 |
-| `grand` | 295,000 | 102 | 544,000 | 153 | 48,500 | 278,052 / 96, 512,955 / 145, 46,587 kB (24 December, the rooms in the new look) | 1,390,163 / 524, 2,755,457 / 828 |
-| `grand-seat` | 219,000 | 81 | 535,000 | 145 | 48,500 | 205,760 / 75, 503,829 / 137, 46,587 kB (24 December, the rooms in the new look) | 1,333,568 / 153, 2,677,329 / 450 |
-| `class` | 164,000 | 105 | 305,000 | 161 | 50,000 | 153,991 / 99, 286,802 / 153, 47,722 kB (24 December, the rooms in the new look) | 1,195,023 / 336, 2,380,939 / 536 |
-| `class-seat` | 167,000 | 102 | 305,000 | 154 | 50,000 | 156,963 / 96, 287,090 / 146, 47,722 kB (24 December, the rooms in the new look) | 1,165,747 / 84, 2,345,005 / 277 |
-| `train` | 112,000 | 89 | 207,000 | 141 | 52,000 | 105,009 / 83, 195,155 / 133, 47,985 kB (24 December, the rooms in the new look) | 1,169,675 / 136, 1,169,675 / 136 |
-| `train-seat` | 127,000 | 82 | 234,000 | 125 | 52,000 | 119,604 / 76, 220,336 / 117, 47,985 kB (24 December, the rooms in the new look) | 1,157,091 / 72, 1,157,091 / 72 |
-| `cafe` | 116,000 | 104 | 203,000 | 161 | 58,000 | 108,746 / 98, 190,955 / 153, 49,032 kB (24 December, the rooms in the new look) | 1,175,147 / 153, 1,175,147 / 153 |
-| `cafe-seat` | 95,000 | 82 | 191,000 | 129 | 58,000 | 88,857 / 76, 179,865 / 121, 49,032 kB (24 December, the rooms in the new look) | 1,158,455 / 69, 1,158,455 / 69 |
-| `light` | 107,000 | 75 | 211,000 | 120 | 49,000 | 100,494 / 69, 198,584 / 112, 41,038 kB (24 December, the rooms in the new look) | 1,161,780 / 85, 1,161,780 / 85 |
-| `light-seat` | 82,000 | 65 | 173,000 | 106 | 49,000 | 76,618 / 59, 162,431 / 98, 41,038 kB (24 December, the rooms in the new look) | 1,150,266 / 54, 1,150,266 / 54 |
-| `obs` | 114,000 | 85 | 216,000 | 141 | 49,000 | 107,516 / 79, 203,242 / 133, 45,887 kB (24 December, the rooms in the new look) | 1,171,916 / 101, 1,171,916 / 101 |
-| `obs-seat` | 115,000 | 69 | 216,000 | 113 | 49,000 | 108,387 / 63, 203,526 / 105, 45,887 kB (24 December, the rooms in the new look) | 1,162,974 / 63, 1,162,974 / 63 |
-| `green` | 171,000 | 117 | 287,000 | 185 | 53,500 | 160,677 / 111, 270,098 / 177, 45,210 kB (24 December, the rooms in the new look) | 1,182,329 / 294, 1,182,329 / 294 |
-| `green-seat` | 171,000 | 103 | 293,000 | 161 | 53,500 | 161,161 / 97, 276,227 / 153, 45,210 kB (24 December, the rooms in the new look) | 1,158,416 / 106, 1,158,416 / 106 |
-| `wa` | 127,000 | 87 | 238,000 | 135 | 53,000 | 119,285 / 81, 224,448 / 127, 50,211 kB (24 December, the rooms in the new look) | 1,167,174 / 100, 1,167,174 / 100 |
-| `wa-seat` | 84,000 | 71 | 178,000 | 133 | 53,000 | 78,574 / 65, 167,601 / 125, 50,211 kB (24 December, the rooms in the new look) | 1,157,636 / 57, 1,157,636 / 57 |
-| `roof` | 159,000 | 117 | 268,000 | 178 | 48,000 | 149,179 / 111, 252,218 / 170, 39,638 kB (24 December, the rooms in the new look) | 1,185,481 / 178, 1,185,481 / 178 |
-| `roof-seat` | 115,000 | 88 | 211,000 | 138 | 48,000 | 107,878 / 82, 198,263 / 130, 39,638 kB (24 December, the rooms in the new look) | 1,161,010 / 89, 1,161,010 / 89 |
-| `bloom` | 148,000 | 107 | 257,000 | 167 | 55,500 | 139,380 / 101, 242,423 / 159, 46,323 kB (24 December, the rooms in the new look) | 1,175,793 / 249, 1,175,793 / 249 |
-| `bloom-seat` | 133,000 | 87 | 253,000 | 138 | 55,500 | 124,977 / 81, 238,606 / 130, 46,323 kB (24 December, the rooms in the new look) | 1,159,647 / 77, 1,159,647 / 77 |
-| `night` | 171,000 | 113 | 310,000 | 173 | 50,000 | 160,810 / 107, 292,452 / 165, 42,217 kB (24 December, the rooms in the new look) | 1,181,893 / 111, 1,181,893 / 111 |
-| `night-seat` | 137,000 | 91 | 280,000 | 141 | 50,000 | 128,372 / 85, 263,574 / 133, 42,217 kB (24 December, the rooms in the new look) | 1,170,441 / 57, 1,170,441 / 57 |
+| `town` | 265,000 | 118 | 530,000 | 208 | 46,500 | 255,762 / 68, 426,340 / 86, 36,787 kB (24 December, the new people) | 253,863 / 152, 508,331 / 282 |
+| `home` | 81,000 | 112 | 81,000 | 114 | 58,500 | 68,690 / 108, 68,690 / 108, 33,320 kB (24 December, the new people) | 12,765 / 80, 25,495 / 139 |
+| `grand` | 295,000 | 102 | 544,000 | 153 | 48,500 | 264,030 / 89, 484,911 / 131, 36,946 kB (24 December, the new people) | 1,390,163 / 524, 2,755,457 / 828 |
+| `grand-seat` | 219,000 | 93 | 535,000 | 145 | 48,500 | 204,574 / 87, 486,939 / 137, 36,946 kB (24 December, the new people) | 1,333,568 / 153, 2,677,329 / 450 |
+| `class` | 164,000 | 105 | 305,000 | 161 | 50,000 | 111,772 / 88, 202,366 / 131, 32,489 kB (24 December, the new people) | 1,195,023 / 336, 2,380,939 / 536 |
+| `class-seat` | 167,000 | 121 | 305,000 | 169 | 50,000 | 156,246 / 115, 250,199 / 161, 32,489 kB (24 December, the new people) | 1,165,747 / 84, 2,345,005 / 277 |
+| `train` | 112,000 | 89 | 207,000 | 141 | 52,000 | 71,304 / 71, 127,745 / 109, 32,751 kB (24 December, the new people) | 1,169,675 / 136, 1,169,675 / 136 |
+| `train-seat` | 127,000 | 104 | 234,000 | 147 | 52,000 | 117,837 / 98, 182,487 / 139, 32,751 kB (24 December, the new people) | 1,157,091 / 72, 1,157,091 / 72 |
+| `cafe` | 116,000 | 104 | 203,000 | 161 | 58,000 | 84,416 / 83, 142,295 / 123, 33,798 kB (24 December, the new people) | 1,175,147 / 153, 1,175,147 / 153 |
+| `cafe-seat` | 95,000 | 98 | 191,000 | 142 | 58,000 | 88,843 / 92, 156,616 / 134, 33,798 kB (24 December, the new people) | 1,158,455 / 69, 1,158,455 / 69 |
+| `light` | 107,000 | 75 | 211,000 | 120 | 49,000 | 57,073 / 61, 111,742 / 96, 31,397 kB (24 December, the new people) | 1,161,780 / 85, 1,161,780 / 85 |
+| `light-seat` | 82,000 | 79 | 173,000 | 119 | 49,000 | 74,061 / 73, 135,075 / 111, 31,397 kB (24 December, the new people) | 1,150,266 / 54, 1,150,266 / 54 |
+| `obs` | 114,000 | 85 | 216,000 | 141 | 49,000 | 73,728 / 64, 135,666 / 103, 30,654 kB (24 December, the new people) | 1,171,916 / 101, 1,171,916 / 101 |
+| `obs-seat` | 115,000 | 83 | 216,000 | 124 | 49,000 | 108,076 / 77, 179,548 / 116, 30,654 kB (24 December, the new people) | 1,162,974 / 63, 1,162,974 / 63 |
+| `green` | 171,000 | 117 | 287,000 | 185 | 53,500 | 136,265 / 98, 220,282 / 152, 41,162 kB (24 December, the new people) | 1,182,329 / 294, 1,182,329 / 294 |
+| `green-seat` | 171,000 | 119 | 293,000 | 177 | 53,500 | 160,719 / 113, 251,224 / 169, 41,162 kB (24 December, the new people) | 1,158,416 / 106, 1,158,416 / 106 |
+| `wa` | 127,000 | 87 | 238,000 | 135 | 53,000 | 76,853 / 71, 139,584 / 107, 34,978 kB (24 December, the new people) | 1,167,174 / 100, 1,167,174 / 100 |
+| `wa-seat` | 84,000 | 80 | 178,000 | 133 | 53,000 | 79,754 / 74, 149,149 / 120, 34,978 kB (24 December, the new people) | 1,157,636 / 57, 1,157,636 / 57 |
+| `roof` | 159,000 | 117 | 268,000 | 178 | 48,000 | 115,738 / 94, 184,344 / 137, 35,590 kB (24 December, the new people) | 1,185,481 / 178, 1,185,481 / 178 |
+| `roof-seat` | 115,000 | 101 | 211,000 | 148 | 48,000 | 109,651 / 95, 188,023 / 140, 35,590 kB (24 December, the new people) | 1,161,010 / 89, 1,161,010 / 89 |
+| `bloom` | 148,000 | 107 | 257,000 | 167 | 55,500 | 104,892 / 89, 173,447 / 135, 36,682 kB (24 December, the new people) | 1,175,793 / 249, 1,175,793 / 249 |
+| `bloom-seat` | 133,000 | 108 | 253,000 | 159 | 55,500 | 122,188 / 102, 198,952 / 151, 36,682 kB (24 December, the new people) | 1,159,647 / 77, 1,159,647 / 77 |
+| `night` | 171,000 | 113 | 310,000 | 173 | 50,000 | 126,573 / 90, 223,982 / 131, 32,577 kB (24 December, the new people) | 1,181,893 / 111, 1,181,893 / 111 |
+| `night-seat` | 137,000 | 110 | 280,000 | 155 | 50,000 | 130,045 / 104, 241,401 / 147, 32,577 kB (24 December, the new people) | 1,170,441 / 57, 1,170,441 / 57 |
 
 The rule behind the lines: averaged over the frames of a scene left alone, any room stays under 500,000 triangles and 150 draw calls, the town under 300,000 and 150 (`node perf.mjs cost`). What keeps it there:
 

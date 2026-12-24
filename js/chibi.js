@@ -556,8 +556,10 @@ export class Crowd {
 		if (near && seen && hold) this.batch(hold, false).put(hold, J, at, cell, 0);
 		if (this.shades || !near) {
 			const s = this.shape(L, J.sit),
-				e = (J.e ||= {});
-			Object.assign(e, {J, L, at, cell});
+				e = (J.e ||= {at: new THREE.Matrix4()});
+			/* a copy: rooms use one matrix for everybody in turn */
+			e.at.copy(at);
+			Object.assign(e, {J, L, cell});
 			/* those in the picture first: the others only throw shadows */
 			if (!near && seen) s.list.splice(s.first++, 0, e);
 			else s.list.push(e);
@@ -635,6 +637,10 @@ export class Crowd {
 			if (list.length) for (const a of [mesh.instanceMatrix, s.row, s.cell, ...s.c]) upload(a, list.length);
 		}
 		if (this.rows) this.bones.value.needsUpdate = true;
+	}
+	/* for tests: how many different places the far shapes stand in */
+	places() {
+		return new Set([...this.shapes.values()].flatMap(s => s.list.map(e => e.at.elements.slice(12, 15).map(v => v.toFixed(2)).join()))).size;
 	}
 	dispose() {
 		this.group.removeFromParent();

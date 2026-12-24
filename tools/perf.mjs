@@ -166,10 +166,12 @@ if (on("full")) for (const seat of [false, true]) {
 	}});
 	await drawn(p); await wait(1500); await closeAll(p); if (seat) await p.evaluate(() => window.__ff.Map3D.setEye(true)); else await p.evaluate(() => window.__ff.switchMap("grand"));
 	await wait(3000);
-	const send = () => p.evaluate(() => { const c = (window.__ch ||= new BroadcastChannel("focusfamily-grand-1")), T = ["数学", "英語", "国語", "理科"]; for (let i = 0; i < 100; i++) if (i !== 9) c.postMessage({id: "full" + i * 7919, name: "生徒" + i, color: ["#3b4a7a", "#4e97e0", "#e4584f", "#f0b255"][i % 4], seat: i, solo: false, phase: i % 9 ? "focus" : "break", task: T[i % 4], since: 1, cc: "JP", ts: Date.now()}); });
+	const send = () => p.evaluate(() => { const c = (window.__ch ||= new BroadcastChannel("focusfamily-grand-1")), T = ["数学", "英語", "国語", "理科"]; for (let i = 0; i < 100; i++) if (i !== 9) c.postMessage({id: "full" + i * 7919, name: "生徒" + i, color: ["#3b4a7a", "#4e97e0", "#e4584f", "#f0b255"][i % 4], seat: i, solo: false, phase: i % 9 ? "focus" : "break", task: T[i % 4], since: Date.now() - i * 6e4, cc: "JP", ts: Date.now()}); });
 	await send(); await wait(5000); await send(); await wait(2000);
 	const n = await p.evaluate(() => window.__ff.Map3D.seatInfo().occ.filter(Boolean).length), one = await p.evaluate(async () => { await new Promise(r => setTimeout(r, 400)); const a = [...window.__c, window.__ffDraw.n]; await new Promise(r => setTimeout(r, 9000)); return [window.__c, a, window.__ffDraw.n].flat(); }), f = one[5] - one[4], calls = Math.round((one[0] - one[2]) / f), tris = Math.round((one[1] - one[3]) / f);
 	await p.screenshot({path: path.join(SHOTS, "full" + (seat ? "-seat" : "") + ".png")});
+	const w = await p.evaluate(() => window.__ffChairs().people);
+	say(w && w.places > 90 && w.places >= w.drawn - 1, "everybody sits in a place of their own", JSON.stringify(w));
 	say(n > 90 && calls < 200 && tris < 900000, `the library with ${n} students${seat ? ", from my chair" : ""}: one frame`, `${tris.toLocaleString("en-US")} triangles, ${calls} draw calls (average of ${f})`);
 	say(!p.errs.length, "no errors", p.errs.join(" | ").slice(0, 300)); await p.context().close();
 }

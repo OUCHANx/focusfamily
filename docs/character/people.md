@@ -27,7 +27,7 @@ New in December 2026. Everybody is made of parts that can be combined freely; ev
 
 - **Near** (a metre has more than about 82 pixels): every kind of part is one draw call for all who wear it.
 - **Far**: a whole dressed person is one shape of about 1,500 triangles (`far_<part>` side by side), one draw call for every outfit; the joints of each person travel in a small picture (`uBones`). Shadows always come from these shapes.
-- 100 people with all details: about 60 draw calls and 1.3 million triangles; as they are drawn in the library: see `docs/design/3d-budget.md`.
+- 100 people with all details: about 60 draw calls and 1.3 million triangles; as they are drawn in the library, far ones simpler: 458,000 (`node tools/perf.mjs full`).
 
 ## Spaces (metres, y up, the face looks to -z, +x is the RIGHT hand of the person)
 The measures are written by `tools/blender/people/common/base.py` into the extras of the part `head` and stand in `M` (js/people/look.js). `ff_k` .89 and `ff_kh` .9345: modelled measure x this = metres (body, head).

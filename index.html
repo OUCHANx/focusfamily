@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-RAcebwocl7sDdiPuIF8Hz5KGNT/aVUz9HeuUXc/h7/U=' 'sha256-rPSVHg7Z000pp4Li+1Wj7O47GRtbLZkhYL9i45kkbMU=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-U6usg0caOwgME5AZML1agnWHNOeQdV0OuzC9G4uidYY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-RAcebwocl7sDdiPuIF8Hz5KGNT/aVUz9HeuUXc/h7/U=' 'sha256-7ET9FZ5lWgQoLcMRB6NCj1UC/ThNYHw7RSRvO8szwZs=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-155sUfN3THRxGMBwzihRj4im9yWDEG0zR1KULDexb1k='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -183,7 +183,7 @@ try {
 		"three": "./vendor/three-0.170.0/three.module.min.js",
 		"three/addons/": "./vendor/three-0.170.0/addons/",
 		"./js/avatar.js": "./js/avatar.js?v=e115ea",
-		"./js/chibi.js": "./js/chibi.js?v=60c157",
+		"./js/chibi.js": "./js/chibi.js?v=b0067c",
 		"./js/day.js": "./js/day.js?v=e5d63f",
 		"./js/folk.js": "./js/folk.js?v=3c75f0",
 		"./js/fx.js": "./js/fx.js?v=416501",
@@ -214,7 +214,7 @@ try {
 <link rel="modulepreload" href="vendor/three-0.170.0/three.module.min.js">
 <link rel="modulepreload" href="vendor/three-0.170.0/addons/loaders/GLTFLoader.js">
 <link rel="modulepreload" href="vendor/three-0.170.0/addons/libs/meshopt_decoder.module.js">
-<link rel="modulepreload" href="js/chibi.js?v=60c157"><link rel="preload" as="fetch" crossorigin href="assets/chibi.glb?v=1eb332">
+<link rel="modulepreload" href="js/chibi.js?v=b0067c"><link rel="preload" as="fetch" crossorigin href="assets/chibi.glb?v=1eb332">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="assets/icon-180.png"><meta name="theme-color" content="#e6f0ff"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Focusfamily">
 <link rel="icon" type="image/png" sizes="48x48" href="assets/icon-48.png">
 <style>
@@ -12462,7 +12462,7 @@ const esc = s =>
 /* the app's own files with a fingerprint of their content, written by tools/fmt.mjs (tools/files.mjs): a changed file gets a new address, an unchanged one is never loaded twice */
 const FILES = {
 	"js/avatar.js": "e115ea",
-	"js/chibi.js": "60c157",
+	"js/chibi.js": "b0067c",
 	"js/day.js": "e5d63f",
 	"js/folk.js": "3c75f0",
 	"js/fx.js": "416501",
@@ -30959,7 +30959,7 @@ float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i)
 			chairs: chairSeat.count,
 			/* the height of the bar under the feet */
 			feet: CH?.FOOT,
-			people: crowd ? {drawn: crowd.used, outfits: crowd.shapes.size} : null,
+			people: crowd ? {drawn: crowd.used, outfits: crowd.shapes.size, places: crowd.places()} : null,
 			/* the 灯り精 on my desk: its stage, how far it stands from the pile of books, how strongly it shines by itself, and the triangles of all nine steps */
 			buddy: spr.visible && {
 				stage: +SPR.key[0],

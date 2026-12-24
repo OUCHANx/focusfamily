@@ -49,9 +49,10 @@ const come = async (avatar, o = {}) => {
 		}, sel);
 	v.closet = async () => {
 		await v.press("#drawer [data-go=store]");
-		await v.until(() => document.getElementById("shop").open, null, 15e3, "the store opens");
-		if (await v.p.evaluate(() => !!document.querySelector('[data-st="closet"]'))) await v.press('[data-st="closet"]');
-		await wait(250);
+		await v.until(() => document.getElementById("shop").open && document.querySelector('#storeTabs [data-st="closet"]'), null, 15e3, "the store opens");
+		await v.press('#storeTabs [data-st="closet"]');
+		await v.until(() => document.querySelector("#shop [data-cat]") && document.querySelector("#shop [data-cc]"), null, 15e3, "the closet opens");
+		await wait(150);
 	};
 	v.creator = async () => {
 		await v.closet();

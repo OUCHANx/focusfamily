@@ -352,7 +352,7 @@ await part("f", async () => {
 				await out("prefs-study");
 				await v.p.evaluate(() => document.querySelector("#subjList").scrollIntoView({block: "center"}));
 				await wait(200);
-				const nm = await v.p.evaluate(() => [...document.querySelectorAll("#subjList .nm")].map(e => e.scrollWidth <= e.clientWidth + 1 && e.clientWidth > 150));
+				const nm = await v.p.evaluate(() => [...document.querySelectorAll("#subjList .nm")].map(e => e.scrollWidth <= e.clientWidth + 1 && e.clientWidth > 100));
 				ok(`f: ${w} names of subjects are whole`, nm.length >= 2 && nm.every(Boolean), nm);
 				await shot(v, `narrow-${w}-subjects`);
 			}

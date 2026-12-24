@@ -3,6 +3,8 @@
    No two pages have the same picture (tools/daytest.mjs, part j, checks it). Rules for the words: warm, two or three sentences, no motto, no desk lamps, nothing that promises that study time lights the town.
    The thread of the ten chapters: why did the great lighthouse go dark? Its own diary tells it page by page: it never took a day off. In the end it is only asleep, and wakes up by itself. */
 
+import {tomoru} from "./tomoru.js";
+
 /* ---------- drawing ---------- */
 let count = 0;
 const R = (x, y, w, h, f, r = 0) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}"/>`,
@@ -155,14 +157,8 @@ const eyes = (x, y, d, r, sleep) =>
 	smile = (x, y, r) => L(`M${x - r} ${y}q${r} ${r} ${r * 2} 0`, "#3b2025", 2.6),
 	blush = (x, y, d) => E(x - d, y, 6, 3.6, "#ff5f7e", 0.5) + E(x + d, y, 6, 3.6, "#ff5f7e", 0.5);
 const THINGS = {
-	/* ともる. mood: "" happy, "sleep", "wow" */
-	tomoru: mood => {
-		const rib = [-88, -74, -60, -46, -32].map(y => {
-			const k = 44 * Math.sqrt(1 - ((y + 60) / 46) ** 2);
-			return L(`M${-k} ${y}Q0 ${y + 6} ${k} ${y}`, "#b8481c", 1.6, 0.5);
-		});
-		return `${C(0, -58, 62, "#ff9a4a", 0.14)}${L("M0 -128v12M-9 -126h18", "#4a3426", 4)}${R(-24, -117, 48, 12, "#3b2a34", 4)}${E(0, -60, 44, 48, "#f58a3f")}${E(-10, -72, 26, 28, "#ffc27a", 0.55)}${rib.join("")}${R(-22, -18, 44, 12, "#3b2a34", 4)}${L("M0 -6v7", "#ffc46b", 3)}${eyes(0, -66, 12, 5.6, mood === "sleep")}${blush(0, -53, 21)}${mood === "wow" ? E(0, -48, 4.6, 6, "#3b2025") : smile(0, -51, 7)}`;
-	},
+	/* ともる. mood: "" happy, "sleep", "wow", "wave" */
+	tomoru: mood => tomoru(mood || "happy"),
 	/* 栞: a bookmark that woke up */
 	shiori: () => `${P("M-23 -104H23V2L0 -15L-23 2Z", "#f4e8cc")}${R(-23, -104, 46, 15, "#6b4fa0")}${L("M0 -104q-3 -16 7 -28", "#b48cff", 3)}${C(8, -134, 5, "#b48cff")}${eyes(0, -62, 8.5, 4)}${blush(0, -53, 15)}${smile(0, -51, 5)}`,
 	/* the own character of the student: put in by draw() */
@@ -242,7 +238,7 @@ export const BOOK = {
 	1: [
 		[["town", {t: "dusk"}, []], "ここは、Focusfamily。机に向かう人たちが、いつのまにか集まってくる、小さな町です。"],
 		[["tower", {t: "night"}, []], "町のまんなかには、大きな灯台が立っています。ところがある夜、その火がふっと消えて、そのままになってしまいました。"],
-		[["hill", {t: "night", way: false}, [["tomoru", 214, 262, 1.25]]], "「あっ、来てくれたんだね！ ぼく、ともる。むかし、だれかの受験の夜に、ずっとそばにいた提灯なんだ」"],
+		[["hill", {t: "night", way: false}, [["tomoru", 214, 262, 1.25]]], "「あっ、来てくれたんだね！ ぼく、ともる。むかし、だれかの受験の夜に、空からずっと見ていた星なんだ」"],
 		[["tower", {t: "night", v: [190, 178, 1.35]}, [["tomoru", 124, 264, 0.72, "wow"]]], "「灯台がどうして消えたのか、だれも知らないんだ。ぼくは、わけを知りたい。よかったら、いっしょにさがしてくれる？」"],
 		[["library", {t: "night"}, [["oldbook", 200, 238, 1.2], ["shiori", 196, 214, 0.95], ["tomoru", 318, 268, 0.66]]], "大図書館の奥で、本にはさまった栞（しおり）が、むくりと起きあがりました。「長いお話は、1ページめからよ。あわてなくていいの」"],
 		[["desk", {t: "night", v: [178, 204, 1.7]}, [["pencil", 216, 262, 0.7, -24], ["me", 104, 206, 0.6, "seed"]]], "ノートのはしで、なにかがころんと動きました。米粒ほどの、あたたかい光のたね。あなたの灯り精が、生まれた夜でした。"]

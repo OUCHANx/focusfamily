@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-gnXRnk1C4OPCljKyokTP4+Xg/N4Vl+hExD0741bTYwg=' 'sha256-J5eA86SB2w+j8QfDgmRAS6nWsjKbQ3bdloeYNd3LC+w=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-XnWfNUvb0sUjjMQo/9Nq91hBFBCYgdPs0+f/rcLn7o0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-B5bfktpNOk6MVVmLg+1pGgT++MLOfdYVJQqUxgz+ss0=' 'sha256-p0buSjEHJj014oYOqLKdcHufuV47rqi8xs17PTqLAXM=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-dqhD15xxFJnP4Eu4jPn6TmZrOFPXYZ07rruBudcjOF0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -159,6 +159,22 @@ addEventListener(
 	true
 );
 addEventListener("unhandledrejection", e => Oops.note(e.reason));
+/* light or dark before anything is drawn (せってい → 夜の画面): by itself dark from 18:00 to 5:00, like the town */
+const Tone = {
+	set(p) {
+		const h = new Date().getHours(),
+			on = p.tone === "night" || (p.tone !== "day" && (h >= 18 || h < 5)),
+			r = document.documentElement;
+		r.dataset.theme = p.theme || "cream";
+		if (on !== r.hasAttribute("data-night")) r.toggleAttribute("data-night", on);
+		document
+			.querySelector("meta[name=theme-color]")
+			?.setAttribute("content", getComputedStyle(r).getPropertyValue("--bg").trim() || "#e6f0ff");
+	}
+};
+try {
+	Tone.set(JSON.parse(localStorage.getItem("focusfamily.v1.prefs")) || {});
+} catch (x) {}
 </script>
 <script src="config.js"></script>
 <script type="importmap">
@@ -170,12 +186,15 @@ addEventListener("unhandledrejection", e => Oops.note(e.reason));
 		"./js/chibi.js": "./js/chibi.js?v=616652",
 		"./js/day.js": "./js/day.js?v=8dbaf2",
 		"./js/folk.js": "./js/folk.js?v=255b28",
+		"./js/fx.js": "./js/fx.js?v=416501",
+		"./js/icons.js": "./js/icons.js?v=fc09fd",
 		"./js/journey.js": "./js/journey.js?v=589615",
 		"./js/log.js": "./js/log.js?v=e3334a",
 		"./js/plan.js": "./js/plan.js?v=d12f09",
 		"./js/qr.js": "./js/qr.js?v=699684",
 		"./js/quests.js": "./js/quests.js?v=9c95e0",
-		"./js/story.js": "./js/story.js?v=216db7",
+		"./js/story.js": "./js/story.js?v=4c06f4",
+		"./js/tomoru.js": "./js/tomoru.js?v=357e96",
 		"./js/toon.js": "./js/toon.js?v=8d973f",
 		"./js/week.js": "./js/week.js?v=acce23"
 	}
@@ -185,7 +204,7 @@ addEventListener("unhandledrejection", e => Oops.note(e.reason));
 <link rel="modulepreload" href="vendor/three-0.170.0/addons/loaders/GLTFLoader.js">
 <link rel="modulepreload" href="vendor/three-0.170.0/addons/libs/meshopt_decoder.module.js">
 <link rel="modulepreload" href="js/chibi.js?v=616652"><link rel="preload" as="fetch" crossorigin href="assets/chibi.glb?v=59eee3">
-<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="assets/icon-180.png"><meta name="theme-color" content="#2a1f3a"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Focusfamily">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="assets/icon-180.png"><meta name="theme-color" content="#e6f0ff"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Focusfamily">
 <link rel="icon" type="image/png" sizes="48x48" href="assets/icon-48.png">
 <style>
 /* The page's own letters (tools/fonts.py): these three files hold what the first screens need and are asked for at once; every other sign
@@ -220,33 +239,33 @@ addEventListener("unhandledrejection", e => Oops.note(e.reason));
    LAYOUT tabs; room = 3D hall + seat/timer panel (stacked on phones); records, exams and settings share the frame */
 :root{
 	color-scheme:light;
-	--bg:#f4e9d4;
-	--card:#fffaf0;
-	--card2:#f3e7cf;
-	--line:rgba(110,72,40,.22);
-	--ink:#4a3020;
-	--soft:#6b513b;
-	--lamp:#ff9a4a;
-	--lamp2:#a3540a;
-	--wax:#9a4f0c;
-	--gold:#b98a1c;
-	--on-lamp:#3a1d08;
-	--lamp-deep:#d9730d;
-	--green:#2c7340;
-	--purple:#6a42b8;
-	--pink:#c8507a;
-	--panel:rgba(255,248,234,.97);
-	--chip:rgba(255,248,234,.95);
-	--edge:#8a6040;
-	--ledge:#c9a87e;
-	--sky:#1d1530;
-	--dusk:#2c2350;
-	--lamp-ledge:#b85d18;
-	--stitch:rgba(138,96,64,.35);
-	--deco:#f4a6b8;
+	--bg:#e6f0ff;
+	--card:#fff;
+	--card2:#eef4ff;
+	--line:#d8e3f7;
+	--ink:#26305f;
+	--soft:#545f8d;
+	--lamp:#1c6fe0;
+	--lamp2:#1a66cf;
+	--wax:#1a66cf;
+	--gold:#8a5a00;
+	--on-lamp:#fff;
+	--lamp-deep:#1559bd;
+	--green:#0f7555;
+	--purple:#6547c9;
+	--pink:#c42e6d;
+	--panel:#fff;
+	--chip:#fff;
+	--edge:#cfdcf5;
+	--ledge:#b9caee;
+	--sky:#16204f;
+	--dusk:#2b3a80;
+	--lamp-ledge:#114fae;
+	--stitch:transparent;
+	--deco:#ffc93c;
 	--r-s:8px;
 	--r-m:16px;
-	--r-l:22px;
+	--r-l:24px;
 	--r-pill:999px;
 	--fs-1:12px;
 	--fs-2:13px;
@@ -255,9 +274,9 @@ addEventListener("unhandledrejection", e => Oops.note(e.reason));
 	--fs-5:20px;
 	--fs-6:26px;
 	--fs-7:34px;
-	--danger:#c0392b;
+	--danger:#c92a45;
 	/* the ink of the stamp for a reached goal */
-	--stamp:#b8402c;
+	--stamp:#cf3434;
 	--space-1:4px;
 	--space-2:8px;
 	--space-3:12px;
@@ -268,10 +287,10 @@ addEventListener("unhandledrejection", e => Oops.note(e.reason));
 	--space-8:64px;
 	--lh-tight:1.25;
 	--lh-body:1.6;
-	--sh-1:0 3px 0 var(--ledge),0 4px 10px rgba(40,20,10,.18);
-	--sh-2:0 4px 0 var(--ledge),0 10px 24px rgba(40,20,10,.25);
-	--sh-3:0 5px 0 var(--ledge),0 14px 34px rgba(40,20,10,.3);
-	--sh-4:0 6px 0 var(--ledge),0 24px 60px rgba(20,10,5,.4);
+	--sh-1:0 3px 0 var(--ledge),0 6px 14px rgba(var(--shade),.14);
+	--sh-2:0 4px 0 var(--ledge),0 10px 24px rgba(var(--shade),.2);
+	--sh-3:0 5px 0 var(--ledge),0 16px 38px rgba(var(--shade),.26);
+	--sh-4:0 6px 0 var(--ledge),0 26px 60px rgba(var(--shade),.36);
 	--z-stage:1;
 	--z-hud:5;
 	--z-tools:6;
@@ -291,25 +310,46 @@ addEventListener("unhandledrejection", e => Oops.note(e.reason));
 	--fs-clock-s:clamp(56px,16vw,64px);
 	--bar-b:56px;
 	--bar-go:68px;
+	/* the round button in the middle of the bar */
+	--ball:62px;
 	--dock-w:372px;
 	--sheet-w:440px;
 	--sheet-w2:720px;
 	--top-row:56px;
 	--top-rows:84px;
 	--coach-h:72px;
-	--sleep-ink:#a99db6;
-	--fv-ink:#fff8ea;
-	--fv-soft:#eaddc8;
-	--fv-line:rgba(255,248,234,.3);
-	--fv-shade:rgba(29,21,48,.76);
-	--dark:rgba(8,5,14,.8);
+	--sleep-ink:#a9b3dd;
+	--fv-ink:#fff;
+	--fv-soft:#dbe5ff;
+	--fv-line:rgba(255,255,255,.3);
+	--fv-shade:rgba(18,26,70,.72);
+	--dark:rgba(8,11,30,.8);
 	--chat-w:400px;
 	--chat-h:600px;
 	--stamp-w:78px;
 	--t-fast:120ms;
 	--t-base:200ms;
 	--t-slow:320ms;
-	--ease-out:cubic-bezier(.2,.8,.2,1)}
+	--ease-out:cubic-bezier(.2,.8,.2,1);
+	--sun:#ffc93c;
+	--sun-ledge:#dd9a12;
+	--on-sun:#4a3200;
+	--mint:#cdf3e4;
+	--mint-ink:#0b5540;
+	--mint-edge:#a5e2cd;
+	--mint-ledge:#8fd2ba;
+	--cal1:#d3e4ff;
+	--cal2:#aecfff;
+	--cal3:#86b7ff;
+	--cal4:#6ea8fb;
+	--cal-ink:#26305f;
+	--off:#8c98bd;
+	--track:#d3def4;
+	--pick:#dbe8ff;
+	--pick-edge:#1c6fe0;
+	--pick-ink:#134fa8;
+	--shine:linear-gradient(180deg,#3d8ff3 0,#1c6fe0 38%);
+	--shade:38,48,95}
 *{
 	box-sizing:border-box;
 	min-width:0
@@ -466,7 +506,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 	flex:none
 }
 .tag.me{
-	font-weight:900
+	font-weight:900;
+	border:2px solid var(--lamp)
 }
 .tag.real{
 	background:var(--panel);
@@ -721,7 +762,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 	cursor:pointer
 }
 .people button[aria-pressed=true]{
-	background:rgba(255,154,74,.16)
+	background:var(--pick)
 }
 .people i{
 	width:12px;
@@ -896,78 +937,81 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 	height:72px;
 	margin:var(--space-1) auto var(--space-4);
 	border-radius:50%;
-	background:radial-gradient(circle,#fff3d6 0 14%,rgba(255,196,107,.55) 30%,rgba(255,154,74,0) 68%);
+	background:radial-gradient(circle,rgba(255,235,150,.95) 0 30%,rgba(255,214,90,.5) 52%,rgba(255,214,90,0) 70%);
 	animation:glowOn 1.4s ease-out both
-}
-.reward .rglow img{
-	position:absolute;
-	pointer-events:none;
-	user-select:none
 }
 .reward .rfx-rays{
 	inset:-12px;
 	width:96px;
 	height:96px;
-	opacity:.85;
-	animation:rwSpin 14s linear infinite
-}
-.reward .rfx-sp{
-	inset:12px;
-	width:48px;
-	height:48px
-}
-.reward .rfx-conf{
-	left:50%;
-	top:-34px;
-	width:150px;
-	height:150px;
-	margin-left:-75px;
-	animation:rwConf 1.8s ease-out .15s both
+	animation:rwSpin 14s linear infinite;
+	position:absolute;
+	background:repeating-conic-gradient(rgba(255,206,79,.75) 0 14deg,rgba(255,206,79,0) 14deg 30deg);
+	border-radius:50%;
+	mask:radial-gradient(circle,rgba(0,0,0,1) 34%,rgba(0,0,0,0) 70%)
 }
 .fxb{
 	position:fixed;
-	width:72px;
-	height:72px;
-	margin:-36px 0 0 -36px;
 	z-index:var(--z-toast);
-	pointer-events:none;
-	animation:fxPop 1s ease-out both
+	pointer-events:none
 }
-.fxb.big{
-	width:180px;
-	height:180px;
-	margin:-90px 0 0 -90px
+/* stars, hearts, dots and strips of js/fx.js */
+.fly{
+	pointer-events:none
 }
-@keyframes fxPop{
+.reward .fly{
+	position:absolute;
+	left:50%;
+	top:50%
+}
+.fly>i{
+	position:absolute;
+	width:10px;
+	height:10px;
+	margin:-5px;
+	opacity:0;
+	animation:flyOut 1.3s cubic-bezier(.16,.7,.4,1) var(--w,0ms) both
+}
+.fly>.dot{
+	border-radius:50%;
+	background:var(--c)
+}
+.fly>.strip{
+	width:7px;
+	height:14px;
+	border-radius:3px;
+	background:var(--c)
+}
+.fly>.ic-p{
+	width:22px;
+	height:22px;
+	margin:-11px
+}
+.fly .ic{
+	display:block;
+	width:100%;
+	height:100%
+}
+@keyframes flyOut{
 	0%{
 		opacity:0;
-		transform:scale(.4)
+		transform:scale(.3)
 	}
-	30%{
+	12%{
+		opacity:1
+	}
+	60%{
 		opacity:1;
-		transform:scale(1.1)
+		transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(1)
 	}
 	100%{
 		opacity:0;
-		transform:translateY(-24px) scale(1)
+		transform:translate(var(--x),calc(var(--y) + 46px)) rotate(calc(var(--r)*1.4)) scale(.9)
 	}
 }
 @keyframes rwSpin{
 	to{
 		transform:rotate(360deg)
-	}
-}
-@keyframes rwConf{
-	0%{
-		opacity:0;
-		transform:translateY(-10px) scale(.6)
-	}
-	25%{
-		opacity:1
-	}
-	100%{
-		opacity:0;
-		transform:translateY(40px) scale(1.1)
 	}
 }
 @keyframes glowOn{
@@ -1232,13 +1276,13 @@ dialog.sheet::backdrop{
 }
 .btn.main{
 	background:var(--lamp);
-	color:#2a1206;
+	color:var(--on-lamp);
 	border-color:var(--lamp);
 	padding:0 24px
 }
 .btn.green{
 	background:var(--green);
-	color:#0d2419;
+	color:#0b5540;
 	border-color:var(--green)
 }
 .btn.purple{
@@ -1414,7 +1458,7 @@ input[type=text],input[type=number],input[type=date],select,textarea{
 	width:100%;
 	min-height:44px;
 	font-size:var(--fs-4);
-	background:#fffdf8;
+	background:var(--card);
 	color:var(--ink);
 	border:2px solid var(--line);
 	border-radius:var(--r-m);
@@ -1487,7 +1531,7 @@ details.list summary{
 	color:#2a1206
 }
 .grid button[aria-pressed=true]{
-	outline:2px solid var(--lamp2)
+	outline:2px solid var(--pick-edge)
 }
 .legend[hidden],.list[hidden]{
 	display:none
@@ -1682,11 +1726,12 @@ details.list summary{
 	width:52px;
 	height:30px;
 	border-radius:var(--r-m);
-	background:rgba(255,255,255,.15);
+	background:var(--off);
 	position:relative;
 	cursor:pointer;
 	flex:none;
-	margin:0
+	margin:0;
+	border:0
 }
 .sw::after{
 	content:"";
@@ -1696,8 +1741,9 @@ details.list summary{
 	width:24px;
 	height:24px;
 	border-radius:50%;
-	background:var(--ink);
-	transition:left .2s
+	background:#fff;
+	transition:left .2s;
+	box-shadow:0 1px 3px rgba(var(--shade),.35)
 }
 .sw:checked{
 	background:var(--lamp)
@@ -1746,60 +1792,40 @@ details.list summary{
 .stage:has(#bcard:not([hidden])) .tags,.stage:has(#places:not([hidden])) .tags,body:has(.over>.sheetp:not([hidden]):not(.docked)) .tags{
 	visibility:hidden
 }
-img.ic{
-	object-fit:contain;
-	user-select:none;
-	-webkit-user-drag:none
-}
-.ic.gi{
-	filter:drop-shadow(0 1px 1px rgba(40,20,10,.25))
-}
 .ic{
-	width:22px;
-	height:22px;
-	fill:none;
-	stroke:currentColor;
-	stroke-width:2;
-	stroke-linecap:round;
-	stroke-linejoin:round;
+	width:24px;
+	height:24px;
 	flex:none;
-	vertical-align:-5px
+	vertical-align:-6px;
+	display:inline-block;
+	overflow:visible
 }
 .more .ic{
 	width:24px;
 	height:24px
 }
 .stage .round .ic{
-	width:22px;
-	height:22px;
+	width:28px;
+	height:28px;
 	vertical-align:middle
 }
 .chip.wallet .ic{
-	width:15px;
-	height:15px;
+	width:18px;
+	height:18px;
 	margin-right:3px;
-	vertical-align:-2px
-}
-.ic.fl-c{
-	color:#ff7a4a
-}
-.ic.sp-c{
-	color:var(--wax)
-}
-.ic.co-c{
-	color:var(--soft)
+	vertical-align:-4px
 }
 .ic.cur{
-	width:15px;
-	height:15px;
-	margin-right:2px;
-	vertical-align:-2px
+	width:18px;
+	height:18px;
+	margin-right:3px;
+	vertical-align:-4px
 }
 .ic.lk{
-	width:14px;
-	height:14px;
-	margin-right:4px;
-	vertical-align:-2px
+	width:16px;
+	height:16px;
+	margin-right:3px;
+	vertical-align:-3px
 }
 .more{
 	display:grid;
@@ -2032,7 +2058,7 @@ img.ic{
 	margin-top:10px;
 	padding:10px 12px;
 	border-radius:var(--r-m);
-	background:rgba(255,196,107,.12);
+	background:var(--card2);
 	display:flex;
 	justify-content:space-between;
 	align-items:center;
@@ -2106,22 +2132,6 @@ img.ic{
 	font-size:var(--fs-1);
 	color:var(--on-lamp);
 	font-weight:700
-}
-.calgrid .d.l1{
-	background:#5a4a3a
-}
-.calgrid .d.l2{
-	background:#a8743a
-}
-.calgrid .d.l3{
-	background:#e09a4a
-}
-.calgrid .d.l3,.calgrid .d.l4{
-	box-shadow:0 0 14px rgba(255,180,90,.45)
-}
-.calgrid .d.l4{
-	background:var(--lamp2);
-	color:var(--on-lamp)
 }
 .calgrid .d.today{
 	outline:2px solid var(--wax)
@@ -2663,7 +2673,8 @@ img.ic{
 	inset:0;
 	display:grid;
 	place-items:center;
-	background:rgba(255,248,234,.55)
+	background:rgba(255,255,255,.55);
+	background:color-mix(in srgb,var(--card) 55%,transparent)
 }
 .tagtip .ph .lk .ic{
 	width:32px;
@@ -2765,9 +2776,10 @@ img.ic{
 	inset:0;
 	display:grid;
 	place-items:center;
-	background:rgba(255,248,234,.82);
+	background:rgba(255,255,255,.8);
+	background:color-mix(in srgb,var(--card) 80%,transparent);
 	font-size:var(--fs-6);
-	color:#4a3020
+	color:var(--ink)
 }
 .ph .lk .ic{
 	width:32px;
@@ -2909,8 +2921,8 @@ button.td-go{
 	color:var(--ink)
 }
 .td .on .td-go{
-	background:var(--card);
-	box-shadow:inset 0 0 0 2.5px var(--ink);
+	background:var(--pick);
+	box-shadow:inset 0 0 0 2.5px var(--pick-edge);
 	font-weight:700
 }
 .td .rv{
@@ -3091,10 +3103,6 @@ button.td-go{
 	margin:var(--space-2) 0 0;
 	font-size:var(--fs-1);
 	color:var(--soft)
-}
-.stage #b-spk .ic.gi{
-	width:28px;
-	height:28px
 }
 .chatp .ch-h{
 	display:flex;
@@ -3595,8 +3603,8 @@ dialog.askd{
 	display:none
 }
 .bcard .mu .ic{
-	width:18px;
-	height:18px
+	width:22px;
+	height:22px
 }
 :is(.stage .pg,.over .places) b{
 	font-size:var(--fs-2);
@@ -3787,7 +3795,8 @@ dialog.askd{
 		height:96px
 	}
 	.stage .hudL .clock{
-		font-size:40px
+		font-size:40px;
+		color:var(--ink)
 	}
 }
 .stage .joy{
@@ -3919,7 +3928,7 @@ dialog{
 	max-height:calc(100svh - 24px)
 }
 dialog::backdrop{
-	background:rgba(10,6,20,.7)
+	background:rgba(var(--shade),.6)
 }
 dialog h2{
 	font-size:var(--fs-5);
@@ -3934,16 +3943,18 @@ dialog h2{
 	width:48px;
 	height:48px;
 	border-radius:var(--r-m);
-	border:1px solid var(--line);
-	background:rgba(255,255,255,.05);
+	border:2px solid var(--edge);
+	background:var(--card);
 	font-size:var(--fs-5);
 	cursor:pointer;
 	color:var(--soft)
 }
 .stars button[aria-pressed=true]{
-	background:var(--lamp2);
-	color:#2a1206;
-	border-color:var(--lamp2)
+	background:var(--pick);
+	border-color:var(--pick-edge)
+}
+.stars button[aria-pressed=false] .ic{
+	opacity:.3
 }
 .nps{
 	display:grid;
@@ -4007,20 +4018,6 @@ dialog h2{
 		transition:none!important
 	}
 }
-/* ===== design-system pass (2026-11-30): docs/archive/ui-audit-2026-11-30.md ===== */
-/* readable calendar: text colour follows the cell's light level */
-.calgrid .d.l1,.calgrid .d.l2{
-	color:var(--ink)
-}
-.calgrid .d.l2{
-	background:#8a5c2e
-}
-.calgrid .d.l1 small,.calgrid .d.l2 small{
-	color:var(--wax)
-}
-.calgrid .d.l3{
-	color:var(--on-lamp)
-}
 #plHere .zone{
 	grid-template-columns:minmax(7em,9em) minmax(0,1fr) max-content
 }
@@ -4066,6 +4063,46 @@ dialog h2{
 	}
 	#dur{
 		min-height:var(--hit)
+	}
+	/* a thick track that fills up to the handle (--at: how far, set by renderTimer) */
+	#dur{
+		appearance:none;
+		height:var(--hit);
+		background:none;
+		border:0;
+		padding:0;
+		cursor:pointer
+	}
+	#dur::-webkit-slider-runnable-track{
+		height:14px;
+		border-radius:7px;
+		background:linear-gradient(to right,var(--lamp) var(--at,40%),var(--track) var(--at,40%))
+	}
+	#dur::-moz-range-track{
+		height:14px;
+		border-radius:7px;
+		background:linear-gradient(to right,var(--lamp) var(--at,40%),var(--track) var(--at,40%))
+	}
+	#dur::-webkit-slider-thumb{
+		appearance:none;
+		width:32px;
+		height:32px;
+		margin-top:-9px;
+		border:7px solid #fff;
+		border-radius:50%;
+		background:var(--lamp);
+		box-shadow:0 0 0 2px var(--edge),0 3px 0 2px var(--ledge)
+	}
+	#dur::-moz-range-thumb{
+		width:18px;
+		height:18px;
+		border:7px solid #fff;
+		border-radius:50%;
+		background:var(--lamp);
+		box-shadow:0 0 0 2px var(--edge),0 3px 0 2px var(--ledge)
+	}
+	#dur:disabled{
+		opacity:.45
 	}
 	.cd{
 		min-height:var(--hit);
@@ -4257,7 +4294,7 @@ dialog.cc .ccw>div{
 }
 .skins .sk.on{
 	border-color:var(--lamp);
-	background:rgba(255,154,74,.12)
+	background:var(--pick)
 }
 .skins .sk.locked b{
 	color:var(--soft)
@@ -4831,11 +4868,6 @@ dialog.cc .acts{
 		width:calc(var(--space-7) + 2*var(--space-3));
 		height:calc(var(--space-7) + 2*var(--space-3))
 	}
-	.reward .rfx-sp{
-		inset:var(--space-2);
-		width:var(--space-6);
-		height:var(--space-6)
-	}
 	.reward .rm,.reward .rs{
 		display:inline-block;
 		margin:0 var(--space-1);
@@ -5044,9 +5076,9 @@ dialog.cc .acts{
 body:has(#coach:not([hidden])) #hint{
 	display:none
 }
-/* ===== Cozy paper UI (2026-12-01): FocusTown / Animal Crossing traits as our own components =====
-   tokens: cream paper (--panel/--card), brown ink and edge, a solid "ledge" under every raised thing.
-   components: chunky buttons that press down, paper panels with a brown rim, round icon bar, name pills. */
+/* ===== picture-book UI (2026-12-24): the look of sheets, bars, cards and buttons =====
+   white cards on a sky-blue page (navy at night), navy ink, a solid "ledge" under everything that can be pressed, one strong blue button per view.
+   What is chosen is pale blue with a blue edge (--pick, --pick-edge, --pick-ink). Colours come from the tokens only, so the four colour sets and the evening need no rules of their own. */
 .btn,.chips button,.qtabs button,.stage .chip,.stage .bcard .mu,.stage .hudL .fold,.skins .sk,.items3 .it{
 	background:var(--card);
 	color:var(--ink);
@@ -5060,20 +5092,21 @@ body:has(#coach:not([hidden])) #hint{
 	box-shadow:0 0 0 var(--ledge)
 }
 .btn.main,#b-start{
-	background:var(--lamp);
+	background:var(--shine) var(--lamp);
 	color:var(--on-lamp);
-	border-color:var(--lamp-ledge);
+	border-color:transparent;
 	box-shadow:0 4px 0 var(--lamp-ledge);
-	font-weight:900
+	font-weight:700;
+	border:0
 }
 .btn.main:active{
 	box-shadow:0 0 0 var(--lamp-ledge)
 }
 .btn.green{
-	background:#7fd28f;
-	color:#123a1c;
-	border-color:#3f8a4f;
-	box-shadow:0 3px 0 #3f8a4f
+	background:var(--mint);
+	color:var(--mint-ink);
+	border-color:var(--mint-edge);
+	box-shadow:0 3px 0 var(--mint-ledge)
 }
 .btn:disabled,.chips button:disabled{
 	opacity:.5;
@@ -5083,14 +5116,14 @@ body:has(#coach:not([hidden])) #hint{
 .stage .bcard,:is(.stage,.over) .places,.drawer,.stage .hudL .card,dialog.sheet,.reward,.stage .friends,#friends{
 	background:var(--panel);
 	color:var(--ink);
-	border:2.5px solid var(--edge);
+	border:2px solid var(--edge);
 	box-shadow:var(--sh-3)
 }
 .stage .hudL .card{
 	border-radius:var(--r-l)
 }
 dialog.sheet::backdrop{
-	background:rgba(40,24,14,.45)
+	background:rgba(var(--shade),.5)
 }
 .sheet .close,.stage .bcard .x,.prof .x{
 	background:var(--card);
@@ -5139,7 +5172,12 @@ dialog.sheet::backdrop{
 .stage .hudL .clock{
 	color:var(--ink);
 	font-weight:900;
-	letter-spacing:.01em
+	letter-spacing:.01em;
+	background:var(--card2);
+	border:0;
+	padding:0 var(--space-4);
+	box-shadow:none;
+	border-color:transparent
 }
 #dur{
 	accent-color:var(--lamp)
@@ -5151,10 +5189,10 @@ body{
 .card{
 	background:var(--card);
 	border:2px solid var(--line);
-	box-shadow:0 3px 0 rgba(110,72,40,.12)
+	box-shadow:0 4px 14px rgba(var(--shade),.06)
 }
 input,select,textarea{
-	background:#fffdf8;
+	background:var(--card);
 	color:var(--ink);
 	border:2px solid var(--line);
 	border-radius:var(--r-m)
@@ -5169,30 +5207,28 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 	color:var(--ink)
 }
 .calgrid .d.l1{
-	background:#f3d9b0
+	background:var(--cal1)
 }
 .calgrid .d.l2{
-	background:#f0bf7a
+	background:var(--cal2)
 }
 .calgrid .d.l3{
-	background:#e9a04a
+	background:var(--cal3)
 }
 .calgrid .d.l4{
-	background:var(--lamp)
+	background:var(--cal4)
 }
 .calgrid .d small,.calgrid .d.l1 small,.calgrid .d.l2 small{
-	color:#5a3010
+	color:var(--ink)
 }
 .calgrid .d.l1,.calgrid .d.l2,.calgrid .d.l3,.calgrid .d.l4{
-	color:#3a1d08
+	color:var(--ink)
+}
+.calgrid :is(.d.l3,.d.l4,.d.l3 small,.d.l4 small){
+	color:var(--cal-ink)
 }
 .calgrid .d.l3,.calgrid .d.l4{
 	box-shadow:none
-}
-.lk{
-	background:rgba(255,248,234,.82);
-	color:var(--ink);
-	font-size:var(--fs-5)
 }
 .q .rw button{
 	background:var(--card);
@@ -5200,23 +5236,20 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 	border:2px solid var(--wax)
 }
 .reward{
-	background:radial-gradient(120% 60% at 50% 0%,rgba(255,180,90,.28),rgba(255,180,90,0) 70%),var(--panel)!important;
-	border:2.5px solid var(--edge)
+	background:radial-gradient(120% 60% at 50% 0%,rgba(255,214,90,.42),rgba(255,214,90,0) 70%),var(--panel)!important;
+	border:2px solid var(--edge)
 }
 .reward .rs{
 	background:var(--card2);
 	border:1.5px solid var(--line)
 }
 input::placeholder,textarea::placeholder{
-	color:#9a8068
+	color:var(--soft);
+	opacity:1
 }
 input:disabled,select:disabled,textarea:disabled{
 	background:var(--card2);
 	color:var(--soft)
-}
-.lk{
-	color:#4a3020!important;
-	text-shadow:0 1px 0 #fff
 }
 /* ---- timer & seat panel on the RIGHT (desktop / tablet); view tools move to the left under the chips ---- */
 @media(min-width:601px){
@@ -5235,28 +5268,19 @@ input:disabled,select:disabled,textarea:disabled{
 	position:relative
 }
 .stage input,.stage select,.stage textarea{
-	background:#fffdf8;
+	background:var(--card);
 	color:var(--ink)
-}
-.stage .bcard::after,.stage .hudL .card::after,dialog.sheet::after,.reward::after{
-	content:"";
-	position:absolute;
-	inset:5px;
-	border:1.5px dashed var(--stitch);
-	border-radius:calc(var(--r-l) - 5px);
-	pointer-events:none
 }
 .stage .hudL .clock{
 	display:inline-block;
-	background:#fff3dc;
+	background:var(--card2);
 	border:2.5px solid var(--edge);
 	border-radius:var(--r-l);
 	padding:2px 16px 0;
-	box-shadow:inset 0 -4px 0 rgba(138,96,64,.15),0 3px 0 var(--ledge);
 	color:#5a3418
 }
 .stage .chip:first-child,.stage #placeChip{
-	background:#fff3dc
+	background:var(--card)
 }
 /* the place chip: name above, below it the real people who are here */
 .stage #placeChip{
@@ -5558,62 +5582,201 @@ input:disabled,select:disabled,textarea:disabled{
 .btn.main{
 	border-radius:var(--r-m)
 }
-/* ---- colour themes (せってい → 画面の色). Same components, different paper ---- */
+/* ---- the colours of the screen (せってい → 画面の色): そら is the one in :root, these three change only tokens ---- */
 :root[data-theme=sakura]{
-	--bg:#fbe8ee;
-	--card:#fff8fa;
-	--card2:#fce3ea;
-	--panel:rgba(255,248,250,.97);
-	--chip:rgba(255,248,250,.95);
-	--ink:#5a2a3a;
-	--soft:#7d4f5f;
-	--edge:#c27089;
-	--ledge:#efb6c6;
-	--line:rgba(194,112,137,.25);
-	--lamp:#ff8fb1;
-	--on-lamp:#4a1024;
-	--lamp-ledge:#d0587c;
-	--lamp2:#b0406a;
-	--wax:#a83a62;
-	--stitch:rgba(194,112,137,.45);
-	--deco:#ffb3c7}
+	--bg:#ffeaf2;
+	--card:#fff;
+	--card2:#fff3f8;
+	--line:#f9dce8;
+	--ink:#4a2440;
+	--soft:#7c5270;
+	--lamp:#cf3274;
+	--lamp-deep:#b52763;
+	--lamp-ledge:#a01f56;
+	--lamp2:#bf2b6a;
+	--wax:#bf2b6a;
+	--edge:#f4cbdc;
+	--ledge:#ebb4cc;
+	--off:#b08ca0;
+	--track:#f6d3e1;
+	--pick:#ffe0ec;
+	--pick-edge:#cf3274;
+	--pick-ink:#a32259;
+	--shine:linear-gradient(180deg,#ea5c98 0,#cf3274 38%);
+	--shade:84,30,60;
+	--cal1:#ffdfeb;
+	--cal2:#ffc3d9;
+	--cal3:#ff9fc2;
+	--cal4:#f882ae}
 :root[data-theme=lavender]{
-	--bg:#efe8fb;
-	--card:#fbf8ff;
-	--card2:#ebe2fb;
-	--panel:rgba(251,248,255,.97);
-	--chip:rgba(251,248,255,.95);
-	--ink:#3e2c5e;
-	--soft:#62507f;
-	--edge:#8f74c2;
-	--ledge:#cdbdee;
-	--line:rgba(143,116,194,.25);
-	--lamp:#b79cf4;
-	--on-lamp:#241246;
-	--lamp-ledge:#7c5cc4;
-	--lamp2:#6a46b0;
-	--wax:#6a3fb0;
-	--stitch:rgba(143,116,194,.45);
-	--deco:#c9b5ff}
+	--bg:#f0ecff;
+	--card:#fff;
+	--card2:#f6f3ff;
+	--line:#e6dffb;
+	--ink:#35285f;
+	--soft:#645889;
+	--lamp:#7550d8;
+	--lamp-deep:#623fc0;
+	--lamp-ledge:#5836b0;
+	--lamp2:#6a45cc;
+	--wax:#6a45cc;
+	--edge:#d8cdf7;
+	--ledge:#c2b3ee;
+	--off:#9a8fbd;
+	--track:#ddd3f8;
+	--pick:#e7dfff;
+	--pick-edge:#7550d8;
+	--pick-ink:#5632b4;
+	--shine:linear-gradient(180deg,#9474ea 0,#7550d8 38%);
+	--shade:50,34,100;
+	--cal1:#e6deff;
+	--cal2:#d2c4ff;
+	--cal3:#b9a4fb;
+	--cal4:#a58bf6}
 :root[data-theme=mint]{
-	--bg:#e6f4ee;
-	--card:#f8fffb;
-	--card2:#dcf1e7;
-	--panel:rgba(248,255,251,.97);
-	--chip:rgba(248,255,251,.95);
-	--ink:#24443a;
-	--soft:#46665a;
-	--edge:#5f9c86;
-	--ledge:#acd8c6;
-	--line:rgba(95,156,134,.25);
-	--lamp:#7fd6b4;
-	--on-lamp:#0e3326;
-	--lamp-ledge:#3f9a7a;
-	--lamp2:#2c7a5c;
-	--wax:#2b7558;
-	--green:#1f6b45;
-	--stitch:rgba(95,156,134,.45);
-	--deco:#9fe3c9}
+	--bg:#e3f8f0;
+	--card:#fff;
+	--card2:#eefbf6;
+	--line:#d3eee3;
+	--ink:#173f3a;
+	--soft:#466c65;
+	--lamp:#0f8468;
+	--lamp-deep:#0b6c55;
+	--lamp-ledge:#0a5f4b;
+	--lamp2:#0c765d;
+	--wax:#0c765d;
+	--edge:#c2e6d9;
+	--ledge:#a7d7c5;
+	--off:#7fa59a;
+	--track:#c8e9dd;
+	--pick:#d3f3e7;
+	--pick-edge:#0f8468;
+	--pick-ink:#0a5f4b;
+	--shine:linear-gradient(180deg,#2ba586 0,#0f8468 38%);
+	--shade:18,64,56;
+	--cal1:#cdf3e4;
+	--cal2:#a2e6cc;
+	--cal3:#74d5b0;
+	--cal4:#54c49b}
+/* ---- the same four in the dark: from 18:00 to 5:00, when the town is dark too, or always or never (せってい → 夜の画面) ---- */
+:root[data-night]{
+	--cal-ink:#141b45;
+	color-scheme:dark;
+	--bg:#141b45;
+	--card:#263069;
+	--card2:#313d7e;
+	--line:#3a4689;
+	--ink:#fff;
+	--soft:#c5cdf3;
+	--lamp:#1c6fe0;
+	--lamp-deep:#1559bd;
+	--lamp-ledge:#0f3f8c;
+	--lamp2:#93cbff;
+	--wax:#93cbff;
+	--edge:#4c59a6;
+	--ledge:#111843;
+	--off:#6a77bb;
+	--track:#3e4b94;
+	--pick:#35509f;
+	--pick-edge:#8fc6ff;
+	--pick-ink:#fff;
+	--shine:linear-gradient(180deg,#4797f6 0,#1c6fe0 38%);
+	--shade:4,6,22;
+	--cal1:#38488f;
+	--cal2:#4460b4;
+	--cal3:#86b7ff;
+	--cal4:#a9ceff;
+	--gold:#ffd257;
+	--green:#7debc0;
+	--purple:#cdc0ff;
+	--pink:#ffb3d0;
+	--danger:#ffb7c2;
+	--stamp:#ff938a;
+	--deco:#ffd257;
+	--mint:#1f6a62;
+	--mint-ink:#d6fff0;
+	--mint-edge:#3d9184;
+	--mint-ledge:#123f3d;
+	--dusk:#1b2356;
+	--on-lamp:#fff}
+:root[data-night][data-theme=sakura]{
+	--cal-ink:#331431;
+	--bg:#331431;
+	--card:#54264e;
+	--card2:#66335f;
+	--line:#70406a;
+	--ink:#fff;
+	--soft:#f0c9de;
+	--lamp:#cf3274;
+	--lamp-deep:#b52763;
+	--lamp-ledge:#7d1843;
+	--lamp2:#ffb0d0;
+	--wax:#ffb0d0;
+	--edge:#8a5582;
+	--ledge:#2a0f28;
+	--off:#a3709a;
+	--track:#7a4570;
+	--pick:#7d3563;
+	--pick-edge:#ff9cc4;
+	--pick-ink:#fff;
+	--shine:linear-gradient(180deg,#ea5c98 0,#cf3274 38%);
+	--shade:22,4,18;
+	--cal1:#7a3f6c;
+	--cal2:#a34a80;
+	--cal3:#ff9fc2;
+	--cal4:#ffc0d8}
+:root[data-night][data-theme=lavender]{
+	--cal-ink:#221a4c;
+	--bg:#221a4c;
+	--card:#372b6f;
+	--card2:#443786;
+	--line:#4f4193;
+	--ink:#fff;
+	--soft:#d6ccf7;
+	--lamp:#7550d8;
+	--lamp-deep:#623fc0;
+	--lamp-ledge:#3f2590;
+	--lamp2:#c9b7ff;
+	--wax:#c9b7ff;
+	--edge:#6656b3;
+	--ledge:#1a1340;
+	--off:#7f72bb;
+	--track:#54469a;
+	--pick:#54439f;
+	--pick-edge:#b7a2ff;
+	--pick-ink:#fff;
+	--shine:linear-gradient(180deg,#9474ea 0,#7550d8 38%);
+	--shade:10,6,30;
+	--cal1:#4c3f93;
+	--cal2:#6350ba;
+	--cal3:#b9a4fb;
+	--cal4:#d2c4ff}
+:root[data-night][data-theme=mint]{
+	--cal-ink:#0c2f30;
+	--bg:#0c2f30;
+	--card:#17494a;
+	--card2:#20595a;
+	--line:#2a6766;
+	--ink:#fff;
+	--soft:#bfe5da;
+	--lamp:#0f8468;
+	--lamp-deep:#0b6c55;
+	--lamp-ledge:#064537;
+	--lamp2:#86ecc9;
+	--wax:#86ecc9;
+	--edge:#3d8580;
+	--ledge:#092526;
+	--off:#5b948b;
+	--track:#2f706c;
+	--pick:#1f6f64;
+	--pick-edge:#74dfba;
+	--pick-ink:#fff;
+	--shine:linear-gradient(180deg,#2ba586 0,#0f8468 38%);
+	--shade:2,20,20;
+	--cal1:#25686a;
+	--cal2:#2b8576;
+	--cal3:#74d5b0;
+	--cal4:#a2e6cc}
 /* little sparkles on panels and the reward card (decoration, hidden from screen readers by being CSS only) */
 .stage .bcard::before,.reward::before,dialog.sheet .sh::after{
 	content:"✦";
@@ -5732,9 +5895,9 @@ dialog.sheet .sh::after{
 	color:var(--soft)
 }
 .look-pick input:checked + .pic{
-	background:var(--page);
-	border-color:var(--ink);
-	box-shadow:inset 0 0 0 1px var(--ink),0 3px 0 var(--ledge)
+	background:var(--pick);
+	border-color:var(--pick-edge);
+	box-shadow:inset 0 0 0 1px var(--pick-edge),0 3px 0 var(--ledge)
 }
 .look-pick input:focus-visible + .pic{
 	outline:3px solid var(--lamp2);
@@ -5827,8 +5990,8 @@ dialog.shopd[open]{
 	min-height:0;
 	border-radius:50%;
 	border:0;
-	background:#7fd28f;
-	color:#123a1c;
+	background:var(--mint);
+	color:var(--mint-ink);
 	font-weight:900;
 	cursor:pointer;
 	box-shadow:inset 0 -2px 0 rgba(0,0,0,.15)
@@ -5873,8 +6036,8 @@ dialog.shopd[open]{
 	border:2px solid var(--line)
 }
 .shop-rail button .ic{
-	width:18px;
-	height:18px
+	width:24px;
+	height:24px
 }
 .shop-main{
 	overflow:auto;
@@ -5907,7 +6070,7 @@ dialog.shopd[open]{
 	padding:var(--space-3) var(--space-4);
 	border-radius:var(--r-l);
 	border:2.5px solid var(--edge);
-	background:linear-gradient(120deg,#ffd7a8,#ffe9c9 55%,#fff3dd);
+	background:var(--card2);
 	box-shadow:0 4px 0 var(--ledge)
 }
 .fi{
@@ -6004,14 +6167,14 @@ dialog.shopd[open]{
 	gap:4px;
 	min-height:40px;
 	border-radius:var(--r-m);
-	border:2px solid #3f8a4f;
-	background:#8fdc9f;
-	color:#123a1c;
+	border:2px solid var(--mint-edge);
+	background:var(--mint);
+	color:var(--mint-ink);
 	font:inherit;
 	font-weight:900;
 	font-size:var(--fs-4);
 	cursor:pointer;
-	box-shadow:0 3px 0 #3f8a4f;
+	box-shadow:0 3px 0 var(--mint-ledge);
 	font-variant-numeric:tabular-nums
 }
 .sc .buy:active{
@@ -6103,8 +6266,8 @@ dialog.shopd .sh::after{
 	--panel:var(--card);
 	--chip:var(--card)}
 .card{
-	border:2px solid var(--edge);
-	box-shadow:0 3px 0 var(--ledge);
+	border:2px solid var(--line);
+	box-shadow:0 4px 14px rgba(var(--shade),.06);
 	border-radius:var(--r-l)
 }
 dialog.sheet{
@@ -6140,9 +6303,6 @@ dialog.sheet{
 	color:var(--ink);
 	border:2px solid var(--edge);
 	box-shadow:0 3px 0 var(--ledge)
-}
-.sc .buy .ic{
-	color:var(--wax)
 }
 .sc-art .badge{
 	background:var(--card);
@@ -6427,8 +6587,8 @@ dialog.sheet{
 	color:var(--edge)
 }
 .pm-ic .ic{
-	width:22px;
-	height:22px
+	width:28px;
+	height:28px
 }
 /* purchase screens */
 .buy-packs li{
@@ -6625,11 +6785,6 @@ dialog.shopd[open]{
 .stage{
 	background:var(--sky)
 }
-/* picture icons read better a little larger than line icons */
-.stage .round .ic.gi{
-	width:28px;
-	height:28px
-}
 .prof .stats span{
 	color:var(--ink)
 }
@@ -6642,8 +6797,8 @@ dialog.shopd[open]{
 	gap:6px
 }
 #b-solo .ic{
-	width:22px;
-	height:22px
+	width:24px;
+	height:24px
 }
 .stage #placeChip{
 	min-width:0;
@@ -6890,14 +7045,15 @@ body:has(#travel:not([hidden])) .over{
 	width:min(var(--sheet-w),calc(100% - 2*var(--space-2)));
 	margin-inline:auto;
 	display:grid;
-	grid-template-columns:1fr 1fr minmax(84px,1.5fr) 1fr 1fr;
+	grid-template-columns:1fr 1fr minmax(88px,1.5fr) 1fr 1fr;
 	align-items:end;
 	gap:var(--space-1);
-	padding:var(--space-1);
+	padding:6px 6px 6px;
 	background:var(--panel);
-	border:2.5px solid var(--edge);
-	border-radius:var(--r-l);
-	box-shadow:var(--sh-2)
+	border:2px solid var(--edge);
+	border-radius:26px;
+	box-shadow:0 4px 0 var(--ledge),var(--sh-2);
+	z-index:1
 }
 .menu button{
 	position:relative;
@@ -6922,23 +7078,26 @@ body:has(#travel:not([hidden])) .over{
 .menu button>span{
 	display:grid;
 	place-items:center;
-	width:var(--space-6);
-	height:var(--space-6);
-	border-radius:50%
+	width:44px;
+	height:34px;
+	border-radius:14px;
+	transition:transform var(--t-fast)
 }
-.menu span .ic,.menu span .ic.gi{
-	width:28px;
-	height:28px
+.menu span .ic{
+	width:30px;
+	height:30px
+}
+.menu button:active>span{
+	transform:scale(.9)
 }
 .menu .on{
-	color:var(--ink)
+	color:var(--pick-ink)
 }
 .menu .on b{
 	font-weight:900
 }
 .menu .on>span{
-	background:var(--card);
-	box-shadow:0 0 0 2.5px var(--ink)
+	background:var(--pick)
 }
 .menu .dot,.more .dot{
 	position:absolute;
@@ -6950,21 +7109,35 @@ body:has(#travel:not([hidden])) .over{
 	background:var(--danger);
 	border:2px solid var(--panel)
 }
-/* the middle place: the next step. The only orange thing of the screen; it turns cream while an open panel offers an orange button of its own, and while it only shows the time */
+/* the middle place: the next step. The only strong button of the screen, a blue ball with a play sign; it turns white while an open panel offers a strong button of its own, and while it carries the time. The words stand under it */
 .menu .go{
-	min-height:var(--bar-go);
-	background:var(--lamp);
+	align-content:end;
+	gap:1px;
+	margin-top:-20px;
+	color:var(--ink);
+	border-radius:var(--r-l)
+}
+.menu .go>.ball{
+	position:relative;
+	width:var(--ball);
+	height:var(--ball);
+	border:4px solid var(--card);
+	border-radius:50%;
+	background:var(--shine) var(--lamp);
 	color:var(--on-lamp);
-	border:2px solid var(--lamp-ledge);
-	box-shadow:0 4px 0 var(--lamp-ledge);
+	box-shadow:0 4px 0 var(--lamp-ledge),0 0 0 2px var(--edge);
 	transition:transform var(--t-fast),box-shadow var(--t-fast)
 }
-.menu .go:active{
+.menu .go:active>.ball{
 	transform:translateY(3px);
-	box-shadow:0 1px 0 var(--lamp-ledge)
+	box-shadow:0 1px 0 var(--lamp-ledge),0 0 0 2px var(--edge)
+}
+.menu .go .ic{
+	width:62%;
+	height:62%
 }
 .menu .go b{
-	font-size:var(--fs-3);
+	font-size:var(--fs-2);
 	font-weight:900
 }
 .menu .go i{
@@ -6976,14 +7149,32 @@ body:has(#travel:not([hidden])) .over{
 .menu .go i:empty{
 	display:none
 }
-.menu.quiet .go,.menu .go[data-k=run]{
+.menu .go:not([data-k=run]):has(i:not(:empty)){
+	--ball:48px}
+.menu.quiet .go>.ball{
 	background:var(--card);
-	color:var(--ink);
-	border-color:var(--edge);
-	box-shadow:0 4px 0 var(--ledge)
+	color:var(--lamp);
+	box-shadow:0 4px 0 var(--ledge),0 0 0 2px var(--edge)
+}
+/* the time stands in the ball, a ring around it shows how much of the session is done (--p) */
+.menu .go[data-k=run]>.ball{
+	border:0;
+	background:radial-gradient(closest-side,var(--card) 0 86%,transparent 87%),conic-gradient(var(--lamp) var(--p,0%),var(--track) 0);
+	box-shadow:0 3px 0 var(--ledge),0 0 0 2px var(--edge)
+}
+.menu .go[data-k=run] .ic{
+	display:none
 }
 .menu .go[data-k=run] b{
-	font-size:var(--fs-5);
+	position:absolute;
+	left:0;
+	right:0;
+	top:0;
+	display:grid;
+	place-items:center;
+	height:var(--ball);
+	font-size:var(--fs-3);
+	letter-spacing:-.02em;
 	font-variant-numeric:tabular-nums
 }
 @media (hover:hover){
@@ -7039,7 +7230,7 @@ body:has(#travel:not([hidden])) .over{
 	letter-spacing:-.04em;
 	white-space:nowrap
 }
-.more button span .ic,.more button span .ic.gi{
+.more button span .ic{
 	display:block;
 	width:36px;
 	height:36px
@@ -7097,9 +7288,9 @@ body:has(#travel:not([hidden])) .over{
 	color:var(--soft)
 }
 #fbKind button[aria-pressed=true]{
-	border:2.5px solid var(--ink);
-	background:var(--card);
-	color:var(--ink)
+	border:2.5px solid var(--pick-edge);
+	background:var(--pick);
+	color:var(--pick-ink)
 }
 /* a phone on its side: the group names stand beside their tiles, so that all three groups fit above the bar */
 @media (max-height:499.98px){
@@ -7795,8 +7986,8 @@ body:has(#startD[open]) :is(.over,.stage .hud,.stage .sessbar){
 	border-radius:50%
 }
 .reward .rsteps .on{
-	background:var(--ink);
-	border-color:var(--ink)
+	background:var(--lamp);
+	border-color:var(--lamp)
 }
 .reward .rname{
 	display:grid;
@@ -8331,7 +8522,7 @@ button.d{
 	cursor:pointer
 }
 .calgrid button.d[aria-pressed=true]{
-	outline:2.5px solid var(--ink);
+	outline:3px solid var(--pick-edge);
 	outline-offset:1px;
 	font-weight:900
 }
@@ -9050,10 +9241,10 @@ button.d{
 	border-color:var(--ledge)
 }
 :is(.chips,.qtabs,.shop-cats,.rooms,.nps,.theme-pick,.sp-st,.shop-rail) button[aria-pressed=true],.buy-plans button[aria-checked=true],.skins .sk.on,.grid button.me{
-	background:var(--card);
-	color:var(--ink);
-	border-color:var(--ink);
-	box-shadow:0 3px 0 var(--ledge),inset 0 0 0 1px var(--ink);
+	background:var(--pick);
+	color:var(--pick-ink);
+	border-color:var(--pick-edge);
+	box-shadow:0 3px 0 var(--ledge);
 	font-weight:900
 }
 /* narrow phones: the longest name (クローゼット) in bold letters keeps clear of its rim */
@@ -9089,7 +9280,7 @@ button.d{
 	grid-template-columns:36px minmax(0,1fr);
 	column-gap:var(--space-3)
 }
-.howto .ic,.howto .ic.gi{
+.howto .ic{
 	grid-row:1/3;
 	width:36px;
 	height:36px
@@ -9351,6 +9542,7 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 	:root{
 		--bar-b:72px;
 		--bar-go:84px;
+		--ball:76px;
 		--fs-bar:14px;
 		--bar-gap:112px;
 	}
@@ -9362,15 +9554,19 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 		width:40px;
 		height:40px
 	}
-	.menu span .ic,.menu span .ic.gi{
-		width:34px;
-		height:34px
+	.menu span .ic{
+		width:36px;
+		height:36px
 	}
 	.menu .go b{
-		font-size:var(--fs-4)
+		font-size:var(--fs-3)
 	}
 	.menu .go[data-k=run] b{
-		font-size:var(--fs-6)
+		font-size:var(--fs-4)
+	}
+	.menu .go .ic{
+		width:62%;
+		height:62%
 	}
 	.stage .chip{
 		min-height:var(--hit)!important
@@ -9885,8 +10081,8 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 	border-radius:50%
 }
 .bkdots .on{
-	background:var(--ink);
-	border-color:var(--ink)
+	background:var(--lamp);
+	border-color:var(--lamp)
 }
 @media (max-width:359.98px){
 	.bkfoot{
@@ -10390,6 +10586,7 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
    <div class="row" style="margin-top:12px"><span data-i="pwaLabel">ホーム画面に追加（アプリのように開ける）</span><button type="button" class="btn" id="pwaBtn" data-i="pwaBtn">追加する</button></div><p class="note" id="pwaNote" hidden></p>
    <h3 class="mix-h" data-i="mixH">環境音ミキサー</h3><div class="mix" id="mix"></div>
    <p class="f" data-i="themeLabel" style="margin-top:12px">画面の色</p><div class="theme-pick" id="themePick"></div>
+   <p class="f" data-i="toneL" style="margin-top:12px">夜の画面</p><div class="chips" id="tone"><button type="button" data-tone="auto" data-i="toneA">自動（夜は暗く）</button><button type="button" data-tone="day" data-i="toneD">いつも明るい</button><button type="button" data-tone="night" data-i="toneN">いつも暗い</button></div>
    <fieldset class="look-pick" id="look" aria-describedby="lookN"><legend class="f" data-i="lookLabel">画面の雰囲気</legend>
     <label><input type="radio" name="look" value="clear"><span class="pic"><img src="assets/ui/look-clear.webp?v=a4e51c" width="320" height="200" alt="" loading="lazy" decoding="async"><b data-i="lookClear">くっきり</b><small data-i="lookClearS">なめらかな線</small></span></label>
     <label><input type="radio" name="look" value="retro"><span class="pic"><img src="assets/ui/look-retro.webp?v=a2d9d7" width="320" height="200" alt="" loading="lazy" decoding="async"><b data-i="lookRetro">レトロ</b><small data-i="lookRetroS">ドット絵ふう</small></span></label>
@@ -10487,7 +10684,7 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
  </form>
 </dialog>
 <div class="over" id="over">
- <nav class="menu" id="menu" aria-label="メニュー"><button type="button" id="m-town"><span data-ic="places"></span><b data-i="nvTown">町</b></button><button type="button" id="m-log"><span data-ic="chart"></span><b data-i="navLog">きろく</b></button><button type="button" class="go" id="m-go"><i id="goS"></i><b id="goT">はじめる</b></button><span id="goD" data-i="nvOpen" hidden></span><button type="button" id="b-friends" aria-expanded="false" aria-controls="friends"><span data-ic="friends"></span><b data-i="frTitle">友だち</b><i class="dot" id="frDot" hidden></i></button><button type="button" id="b-info" aria-expanded="false" aria-controls="drawer"><span data-ic="more"></span><b data-i="mnMore">その他</b><i class="dot" id="qDot" hidden></i></button></nav>
+ <nav class="menu" id="menu" aria-label="メニュー"><button type="button" id="m-town"><span data-ic="places"></span><b data-i="nvTown">町</b></button><button type="button" id="m-log"><span data-ic="chart"></span><b data-i="navLog">きろく</b></button><button type="button" class="go" id="m-go"><span class="ball" data-ic="play" aria-hidden="true"></span><i id="goS"></i><b id="goT">はじめる</b></button><span id="goD" data-i="nvOpen" hidden></span><button type="button" id="b-friends" aria-expanded="false" aria-controls="friends"><span data-ic="friends"></span><b data-i="frTitle">友だち</b><i class="dot" id="frDot" hidden></i></button><button type="button" id="b-info" aria-expanded="false" aria-controls="drawer"><span data-ic="more"></span><b data-i="mnMore">その他</b><i class="dot" id="qDot" hidden></i></button></nav>
  <section class="places fr sheetp" id="friends" aria-label="友だちとグループ" hidden></section>
  <section class="drawer sheetp" id="drawer" aria-label="その他" hidden>
   <button type="button" class="newsc" id="newsC" hidden><b data-i="nwT">お知らせ</b><span id="newsL"></span><i class="dot" id="newsDot" hidden><span class="vh">新しい</span></i></button>
@@ -10507,6 +10704,9 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 import * as AVM from "./js/avatar.js";
 import * as DAY from "./js/day.js";
 import * as WAY from "./js/journey.js";
+import {icon as ic, iconSheet} from "./js/icons.js";
+import {burst, pieces} from "./js/fx.js";
+import {tomoruSVG} from "./js/tomoru.js";
 import * as LOG from "./js/log.js";
 import * as PLAN from "./js/plan.js";
 import * as QUEST from "./js/quests.js";
@@ -10522,7 +10722,7 @@ const I18N = {
 		loading: "町を準備しています…",
 		noGL: "この端末では立体表示ができませんでした。下の一覧から席をえらべます。",
 		hint: "ドラッグで移動・ピンチで拡大・席をタップ",
-		camA: "🎥 {s}",
+		camA: "{s}",
 		cam_auto: "自動",
 		cam_eye: "目線",
 		cam_shoulder: "肩ごし",
@@ -10584,8 +10784,8 @@ const I18N = {
 		memoPh: "例：英単語 50個",
 		durLabel: "集中する時間",
 		setBack: "もどる",
-		gainPv: "もらえるあかり ✨ +{n}",
-		gainWatch: "もらえるあかり ✨ 1分ごとに +1",
+		gainPv: "もらえるあかり +{n}",
+		gainWatch: "もらえるあかり 1分ごとに +1",
 		start: "はじめる",
 		startNeedSeat: "空席に座ってはじめる",
 		pause: "一時停止（残り{n}回）",
@@ -10940,7 +11140,7 @@ const I18N = {
 		qSayDone: "この章はおしまい。次の章も見てみよう！",
 		qSayWait: "この章はおしまい。次の章が開くまで、ゆっくり待とう。",
 		qSayEnd: "十の章が全部おわったよ。いっしょに歩いてくれて、ありがとう！",
-		qGotMsg: "ごほうび ✨{n} を受け取りました",
+		qGotMsg: "ごほうびの {n}あかり を受け取りました",
 		qBonusMsg: "章のごほうびを受け取りました！",
 		mnQuest: "クエスト",
 		mnStore: "ストア",
@@ -10961,14 +11161,14 @@ const I18N = {
 		pfMusic: "聴いている曲",
 		pfIsFriend: "友だち",
 		pfAdd: "友だち申請",
-		pfGift: "あかりを贈る ✨5",
+		pfGift: "あかりを5つ贈る",
 		pfSampleWhy:
 			"「見本」の人です。ほんとうの人ではありません。部屋がさみしく見えないように、3人まで置いています。人数には入れていません。",
-		gift_got: "{n} さんからあかりが届きました ✨+5",
+		gift_got: "{n} さんから、あかりが5つ届きました",
 		gift_sent: "あかりを贈りました",
 		gift_limit: "この人には今日もう贈りました",
 		gift_no: "いまは贈れません",
-		gift_poor: "あかりが足りません（✨5 必要）",
+		gift_poor: "あかりが足りません（5つ必要）",
 		frTitle: "友だち",
 		frCount: "{n}人",
 		frLoading: "読み込み中…",
@@ -10995,7 +11195,7 @@ const I18N = {
 		frThere: "います",
 		frOffline2: "いまはいません",
 		frInvitedBy: "{h} さんから招待されました",
-		frInviteGift: "招待のお礼に ✨30 あかり をもらいました。",
+		frInviteGift: "招待のお礼に 30あかり をもらいました。",
 		frAddQ: "友だち申請する",
 		frRemoveQ: "{h}さんと友だちをやめますか？",
 		frBoost: "友だちといっしょに集中 +{n}",
@@ -11216,7 +11416,11 @@ const I18N = {
 		clNeedDays: "1週間に{n}日でもらえます（今週{h}日）",
 		lookLabel: "画面の雰囲気",
 		themeLabel: "画面の色",
-		theme_cream: "クリーム",
+		toneL: "夜の画面",
+		toneA: "自動（夜は暗く）",
+		toneD: "いつも明るい",
+		toneN: "いつも暗い",
+		theme_cream: "そら",
 		theme_sakura: "さくら",
 		theme_lavender: "ラベンダー",
 		theme_mint: "ミント",
@@ -11262,7 +11466,7 @@ const I18N = {
 		loading: "Opening the library…",
 		noGL: "3D isn't available on this device. You can pick a seat from the list below.",
 		hint: "Drag to rotate · pinch to zoom · tap a seat",
-		camA: "🎥 {s}",
+		camA: "{s}",
 		cam_auto: "Auto",
 		cam_eye: "My eyes",
 		cam_shoulder: "Over shoulder",
@@ -11324,8 +11528,8 @@ const I18N = {
 		memoPh: "e.g. 50 vocab words",
 		durLabel: "Focus time",
 		setBack: "Back",
-		gainPv: "You'll earn ✨ +{n} lights",
-		gainWatch: "You'll earn ✨ +1 light per minute",
+		gainPv: "You'll earn +{n} lights",
+		gainWatch: "You'll earn +1 light per minute",
 		start: "Start",
 		startNeedSeat: "Take a free seat and start",
 		pause: "Pause ({n} left)",
@@ -11563,7 +11767,7 @@ const I18N = {
 		qSayLeft: "{n} to go! Let’s do it together.",
 		qSayBonus: "All done! Claim the chapter reward below.",
 		qSayDone: "This chapter is finished. Check the next one!",
-		qGotMsg: "Claimed ✨{n}",
+		qGotMsg: "Claimed {n}",
 		qBonusMsg: "Chapter reward claimed!",
 		mnQuest: "Quests",
 		mnStore: "Store",
@@ -11577,7 +11781,7 @@ const I18N = {
 		hm_stood: "You stood up",
 		calTitle: "Calendar",
 		calMon: "{m}/{y}",
-		calSum: "{d} study days · {t} · streak 🔥{s}",
+		calSum: "{d} study days · {t} · streak {s}",
 		calWeek: "S|M|T|W|T|F|S",
 		youTag: "YOU",
 		unitHShort: "h",
@@ -11585,12 +11789,12 @@ const I18N = {
 		pfMusic: "Listening to",
 		pfIsFriend: "Friend",
 		pfAdd: "Add friend",
-		pfGift: "Send a light ✨5",
-		gift_got: "{n} sent you a light ✨+5",
+		pfGift: "Send 5 lights",
+		gift_got: "{n} sent you 5 lights",
 		gift_sent: "Light sent",
 		gift_limit: "You already sent this person a light today",
 		gift_no: "Can’t send right now",
-		gift_poor: "Not enough lights (✨5 needed)",
+		gift_poor: "Not enough lights (5 needed)",
 		frTitle: "Friends",
 		frCount: "{n}",
 		frLoading: "Loading…",
@@ -11615,7 +11819,7 @@ const I18N = {
 		frThere: "Here",
 		frOffline2: "Away",
 		frInvitedBy: "{h} invited you",
-		frInviteGift: "You got ✨30 lights as a welcome gift.",
+		frInviteGift: "You got 30 lights as a welcome gift.",
 		frAddQ: "Send a friend request",
 		frRemoveQ: "Remove {h} from friends?",
 		frBlockQ: "Block {h}? They can no longer find you or send requests.",
@@ -11834,7 +12038,11 @@ const I18N = {
 		clNeedDays: "Unlocks with {n} study days in a week (this week {h})",
 		lookLabel: "Screen look",
 		themeLabel: "Colours",
-		theme_cream: "Cream",
+		toneL: "Evening screen",
+		toneA: "Automatic (dark at night)",
+		toneD: "Always light",
+		toneN: "Always dark",
+		theme_cream: "Sky",
 		theme_sakura: "Sakura",
 		theme_lavender: "Lavender",
 		theme_mint: "Mint",
@@ -12082,12 +12290,15 @@ const FILES = {
 	"js/chibi.js": "616652",
 	"js/day.js": "8dbaf2",
 	"js/folk.js": "255b28",
+	"js/fx.js": "416501",
+	"js/icons.js": "fc09fd",
 	"js/journey.js": "589615",
 	"js/log.js": "e3334a",
 	"js/plan.js": "d12f09",
 	"js/qr.js": "699684",
 	"js/quests.js": "9c95e0",
-	"js/story.js": "216db7",
+	"js/story.js": "4c06f4",
+	"js/tomoru.js": "357e96",
 	"js/toon.js": "8d973f",
 	"js/week.js": "acce23",
 	"assets/bld/library.glb": "a4bc31",
@@ -12147,45 +12358,8 @@ const FILES = {
 	"assets/skins/spell.png": "7d705f",
 	"assets/skins/studio.png": "24f3f0",
 	"assets/town.glb": "447d13",
-	"assets/ui/back.webp": "254671",
-	"assets/ui/book.webp": "f144a4",
-	"assets/ui/calendar.webp": "b577a3",
-	"assets/ui/camera.webp": "bb4b4e",
-	"assets/ui/chart.webp": "79e773",
-	"assets/ui/chat.webp": "4c3219",
-	"assets/ui/coin.webp": "56a55b",
-	"assets/ui/crown.webp": "266219",
-	"assets/ui/door.webp": "c75fad",
-	"assets/ui/exam.webp": "df759e",
-	"assets/ui/flame.webp": "4da67d",
-	"assets/ui/friends.webp": "12c870",
-	"assets/ui/fx/confetti.webp": "fb6952",
-	"assets/ui/fx/heart.webp": "7f8ab3",
-	"assets/ui/fx/rays.webp": "507fcb",
-	"assets/ui/fx/sparkles.webp": "d133eb",
-	"assets/ui/fx/star.webp": "8f5f55",
-	"assets/ui/fx/wreath.webp": "f2d90d",
-	"assets/ui/gear.webp": "ac4c65",
-	"assets/ui/home.webp": "74c14d",
-	"assets/ui/lock.webp": "0da825",
 	"assets/ui/look-clear.webp": "a4e51c",
 	"assets/ui/look-retro.webp": "a2d9d7",
-	"assets/ui/mail.webp": "18f7b0",
-	"assets/ui/more.webp": "be73da",
-	"assets/ui/music.webp": "5d15b4",
-	"assets/ui/myseat.webp": "599edf",
-	"assets/ui/overview.webp": "70b5d2",
-	"assets/ui/person.webp": "04030f",
-	"assets/ui/places.webp": "17bd55",
-	"assets/ui/quest.webp": "c31bee",
-	"assets/ui/sit.webp": "ba9614",
-	"assets/ui/solo.webp": "d9f93f",
-	"assets/ui/spark.webp": "4fd2f1",
-	"assets/ui/speaker.webp": "a85201",
-	"assets/ui/stand.webp": "f5059e",
-	"assets/ui/store.webp": "25805d",
-	"assets/ui/timer.webp": "319b1e",
-	"assets/ui/view.webp": "a392ca",
 	"places/bloom.webp": "e2ef1e",
 	"places/cafe.webp": "4fc230",
 	"places/class.webp": "6f6177",
@@ -12729,43 +12903,8 @@ const TPL = {
 };
 const lang0 = "ja";
 /* no flags: which country somebody is from is not shown and not sent. The empty text also clears the two letters that an earlier version guessed from the browser language and stored */
-/* Focusfamily icon set: drawn for this app (24px grid, 2px round strokes); filled ones are the wallet and the crown */
-const ICONS = {
-	home: `<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>`,
-	door: `<path d="M6 21V4.5A1.5 1.5 0 0 1 7.5 3H16v18"/><path d="M3 21h18"/><circle cx="13" cy="12" r=".9" fill="currentColor"/>`,
-	stand: `<circle cx="12" cy="4.5" r="2"/><path d="M12 7v7"/><path d="M8 10.5h8"/><path d="M12 14l-3 7"/><path d="M12 14l3 7"/>`,
-	places: `<rect x="4" y="4" width="7" height="7" rx="1.6"/><rect x="13" y="4" width="7" height="7" rx="1.6"/><rect x="4" y="13" width="7" height="7" rx="1.6"/><rect x="13" y="13" width="7" height="7" rx="1.6"/>`,
-	quest: `<path d="M8 4h10a2 2 0 0 1 2 2v1h-9"/><path d="M8 4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V7"/><path d="M10 11h6"/><path d="M10 15h4"/>`,
-	store: `<path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>`,
-	timer: `<circle cx="12" cy="13" r="8"/><path d="M12 13V9"/><path d="M9.5 2.5h5"/>`,
-	more: `<path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/>`,
-	calendar: `<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16"/><path d="M9 3v4"/><path d="M15 3v4"/>`,
-	music: `<path d="M9 18V5.5l10.5-2v12.5"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17" cy="16" r="2.5"/>`,
-	chart: `<path d="M5 20V11"/><path d="M12 20V5"/><path d="M19 20v-6"/>`,
-	exam: `<path d="M2.5 9.5L12 5l9.5 4.5L12 14z"/><path d="M6.5 11.5v4.5c3 2 8 2 11 0v-4.5"/>`,
-	book: `<path d="M4.5 18.5V5A2 2 0 0 1 6.5 3h13v14h-13a2 2 0 0 0-2 2v0a2 2 0 0 0 2 2h13"/>`,
-	gear: `<circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>`,
-	person: `<circle cx="12" cy="8" r="4"/><path d="M4.5 21c1-4 4.5-6 7.5-6s6.5 2 7.5 6"/>`,
-	mail: `<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/>`,
-	chat: `<path d="M4 5.5h16v10H9.5L5 19.5v-4H4z"/><path d="M8 9.5h8M8 12.5h5"/>`,
-	friends: `<circle cx="9" cy="8" r="3.4"/><circle cx="17" cy="9" r="2.6"/><path d="M2.5 20c.6-3.6 3.4-5.6 6.5-5.6s5.9 2 6.5 5.6"/><path d="M16 14.6c2.6 0 4.8 1.6 5.5 4.6"/>`,
-	lock: `<rect x="5" y="11" width="14" height="10" rx="2.2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>`,
-	camera: `<rect x="3" y="7" width="13" height="10" rx="2"/><path d="M16 11l5-3v8l-5-3"/>`,
-	crown: `<path d="M3.5 8.5l4.2 4 4.3-7 4.3 7 4.2-4L18.6 19H5.4z" fill="currentColor" stroke="none"/>`,
-	flame: `<path d="M12 2.5c1.2 4 6 6 6 11.5a6 6 0 0 1-12 0c0-3 1.8-5 3-6.2.2 2 1.2 3.2 2.3 3.2C11 7.5 12 5.6 12 2.5z" fill="currentColor" stroke="none"/>`,
-	spark: `<path d="M12 2.5l2.3 6.6L21 11.5l-6.7 2.3L12 20.5l-2.3-6.7L3 11.5l6.7-2.4z" fill="currentColor" stroke="none"/>`,
-	coin: `<circle cx="12" cy="12" r="8.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="5.2" fill="none" stroke="rgba(0,0,0,.25)" stroke-width="1.6"/>`
-};
-/* icons made with Higgsfield (assets/ui/*.webp, tools/ui/cut_sheet.py); the menu "more" stays a drawn line icon */
-const GEN_IC = new Set(
-	"home door stand places quest store timer calendar music chart exam book gear person mail chat friends lock camera crown flame spark coin speaker overview sit myseat view back solo".split(
-		" "
-	)
-);
-const ic = (n, cls = "") =>
-	GEN_IC.has(n)
-		? `<img class="ic gi ${cls}" src="${asset(`assets/ui/${n}.webp`)}" alt="" aria-hidden="true" draggable="false" decoding="async">`
-		: `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ""}</svg>`;
+/* the icons are drawn in js/icons.js and stand once in a hidden sheet */
+iconSheet();
 const P = Object.assign(
 	{
 		lang: lang0,
@@ -15340,6 +15479,7 @@ function renderTimer() {
 		const d = $("dur");
 		d.disabled = !S.mode;
 		if (S.mode && document.activeElement !== d) d.value = target();
+		d.style.setProperty("--at", ((d.value - d.min) / (d.max - d.min)) * 100 + "%");
 		$("durV").textContent = S.mode ? t("min", {n: target()}) : t("mWatch");
 		$("b-watch").setAttribute("aria-pressed", String(!S.mode));
 		$("gainPv").textContent = S.mode ? t("gainPv", {n: target() + DAY.bonusOf(target())}) : t("gainWatch");
@@ -17516,20 +17656,6 @@ function whereTo() {
 			})
 	);
 }
-const PLACE_EM = {
-	grand: "📚",
-	class: "🏫",
-	bloom: "🌸",
-	train: "🚂",
-	cafe: "☕",
-	light: "🗼",
-	obs: "🔭",
-	green: "🌿",
-	wa: "🍵",
-	roof: "🌃",
-	night: "🌙",
-	my: "🏠"
-};
 /* buildings open with total focus minutes: three to start, then one at a time (minutes, cumulative) */
 const UNLOCK = {
 	grand: 0,
@@ -17581,7 +17707,7 @@ function nextUnlock(tot = doneMin()) {
 }
 /* room card picture: lists and tags take the small one (places/s, about 14 kB); the big card lets the browser choose */
 const photo = (id, big = false) =>
-	`<span class="ph">${id === "my" ? "" : `<img src="${asset(`places/s/${id}.webp`)}"${big ? ` srcset="${asset(`places/s/${id}.webp`)} 480w, ${asset(`places/${id}.webp`)} 960w" sizes="(max-width:640px) 88vw, 320px"` : ""} width="480" height="300" alt="" loading="lazy" decoding="async" data-gone>`}<span class="em">${PLACE_EM[id] || "🏠"}</span>${isOpen(id) ? "" : `<span class="lk">${ic("lock")}</span>`}</span>`;
+	`<span class="ph">${id === "my" ? "" : `<img src="${asset(`places/s/${id}.webp`)}"${big ? ` srcset="${asset(`places/s/${id}.webp`)} 480w, ${asset(`places/${id}.webp`)} 960w" sizes="(max-width:640px) 88vw, 320px"` : ""} width="480" height="300" alt="" loading="lazy" decoding="async" data-gone>`}<span class="em">${ic(id === "my" ? "home" : "places")}</span>${isOpen(id) ? "" : `<span class="lk">${ic("lock")}</span>`}</span>`;
 let quickAfter = false;
 /* the real people in a place: r now, d today (for five minutes or more, since four in the morning), me: I am the only one here. Sample people are in no number.
    off: nobody can know how many there are without the connection */
@@ -17652,7 +17778,7 @@ function openCard(k) {
 	if (!isOpen(id)) {
 		const nu = nextUnlock(),
 			pct = nu && nu.id === id ? nu.pct : Math.min(100, (doneMin() / UNLOCK[id]) * 100);
-		c.innerHTML = `<button type="button" class="x" aria-label="閉じる">✕</button>${photo(id, true)}<h3>${ic("lock", "lk")}${esc(t(MAPS[id].name))}</h3><p>${esc(t(MAPS[id].name + "Sub"))}</p>${whoLine(who(id))}<p style="margin-top:10px;color:var(--ink);font-weight:700">${esc(t("unlockLeft", {left: leftFor(id)}))}</p><div class="ubar"><i style="width:${pct.toFixed(0)}%"></i></div><p class="unlock-or">${esc(t("unlockInvite", {n: INVITE_OPEN, h: invitedN()}))}</p><button type="button" class="btn go" disabled>🔒 ${esc(t("lockedBtn"))}</button>`;
+		c.innerHTML = `<button type="button" class="x" aria-label="閉じる">✕</button>${photo(id, true)}<h3>${ic("lock", "lk")}${esc(t(MAPS[id].name))}</h3><p>${esc(t(MAPS[id].name + "Sub"))}</p>${whoLine(who(id))}<p style="margin-top:10px;color:var(--ink);font-weight:700">${esc(t("unlockLeft", {left: leftFor(id)}))}</p><div class="ubar"><i style="width:${pct.toFixed(0)}%"></i></div><p class="unlock-or">${esc(t("unlockInvite", {n: INVITE_OPEN, h: invitedN()}))}</p><button type="button" class="btn go" disabled>${ic("lock", "lk")}${esc(t("lockedBtn"))}</button>`;
 		c.querySelector(".x").onclick = closeCard;
 		return;
 	}
@@ -17704,7 +17830,7 @@ function renderPlaces() {
 		[...ROOMS, "my"]
 			.map(id => {
 				const op = isOpen(id);
-				return `<button type="button" class="${op ? "" : "lock"}" data-k="${id === "my" ? "my" : "m:" + id}">${photo(id)}<b>${esc(t(id === "my" ? "mapMy" : MAPS[id].name)).replace("列車", "列車<wbr>")}</b><small>${id === "my" ? esc(t("mapMySub")) : op ? esc(whoShort(who(id)) || t(MAPS[id].name + "Sub")) : "🔒 " + esc(nu?.id === id ? t("leftShort", {left: leftFor(id)}) : t("farOff"))}</small></button>`;
+				return `<button type="button" class="${op ? "" : "lock"}" data-k="${id === "my" ? "my" : "m:" + id}">${photo(id)}<b>${esc(t(id === "my" ? "mapMy" : MAPS[id].name)).replace("列車", "列車<wbr>")}</b><small>${id === "my" ? esc(t("mapMySub")) : op ? esc(whoShort(who(id)) || t(MAPS[id].name + "Sub")) : ic("lock", "lk") + esc(nu?.id === id ? t("leftShort", {left: leftFor(id)}) : t("farOff"))}</small></button>`;
 			})
 			.join("") +
 		"</div>";
@@ -18460,10 +18586,10 @@ const rollTo = (el, to) => {
 };
 function renderAkari() {
 	const el = $("akari");
-	if (el) el.innerHTML = `${ic("spark", "sp-c cur")}<b>${MC.akari.toLocaleString()}</b> ${esc(t("akari"))}`;
+	if (el) el.innerHTML = `${ic("spark", "cur")}<b>${MC.akari.toLocaleString()}</b> ${esc(t("akari"))}`;
 	const w = $("wallet");
 	if (!w.dataset.ok) {
-		w.innerHTML = [["akari", "spark", "sp-c", "wAk"], ...(PAY ? [["coins", "coin", "co-c", "wCo"]] : [])]
+		w.innerHTML = [["akari", "spark", "", "wAk"], ...(PAY ? [["coins", "coin", "", "wCo"]] : [])]
 			.map(
 				([k, i, c, id]) =>
 					`<span title="${esc(t(k))}">${ic(i, c)}<span class="vh">${esc(t(k))}</span><b class="n" id="${id}"></b></span>`
@@ -18586,7 +18712,7 @@ function renderShopGrid() {
 				own = MC.inv[k] || 0;
 			return (
 				`<div class="sc${can ? "" : " poor"}"><div class="sc-art">${SHOP_NEW.has(k) ? `<i class="badge">${esc(t("shopNew"))}</i>` : ""}${own ? `<i class="own">${esc(t("shopOwn", {n: own}))}</i>` : ""}${thumb(k)}</div><b>${esc(itemName(k))}</b><small class="cells">${esc(t("shopCells", {w, d: dd}))}</small>` +
-				`<button type="button" class="buy" data-buy="${k}" ${can ? "" : "disabled"} aria-label="${esc(t("shopBuyA", {n: itemName(k), p: pr.toLocaleString()}))}">${ic("spark", "sp-c cur")}${pr.toLocaleString()}</button>${can ? "" : `<small class="short">${esc(t("shortBy", {n: (pr - MC.akari).toLocaleString()}))}</small>`}</div>`
+				`<button type="button" class="buy" data-buy="${k}" ${can ? "" : "disabled"} aria-label="${esc(t("shopBuyA", {n: itemName(k), p: pr.toLocaleString()}))}">${ic("spark", "cur")}${pr.toLocaleString()}</button>${can ? "" : `<small class="short">${esc(t("shortBy", {n: (pr - MC.akari).toLocaleString()}))}</small>`}</div>`
 			);
 		})
 		.join("");
@@ -19749,7 +19875,7 @@ const Friends = {
 			f.map_id && f.phase === "study"
 				? t("frStudy")
 				: f.map_id
-					? `${PLACE_EM[f.map_id] || "📍"} ${t(MAPS[f.map_id]?.name || "mapCity")} · ${f.phase === "focus" ? t("frFocusing", {m: f.since ? Math.max(1, Math.floor((now() - Date.parse(f.since)) / 60e3)) : 0}) : t("frThere")}`
+					? `${t(MAPS[f.map_id]?.name || "mapCity")} · ${f.phase === "focus" ? t("frFocusing", {m: f.since ? Math.max(1, Math.floor((now() - Date.parse(f.since)) / 60e3)) : 0}) : t("frThere")}`
 					: t("frOffline2");
 		const row = (f, acts) =>
 			`<div class="f${f.state === "received" ? " ask" : ""}"><i style="background:${esc(f.color || "#888")}"></i><span><b>${esc(f.name || "?")}</b> <small>@${esc(f.handle)}</small>${f.state === "friend" ? `<small class="${f.map_id ? "on" : ""}">${esc(where(f))}</small>` : ""}</span><span class="acts2">${acts}</span></div>`;
@@ -21849,6 +21975,14 @@ const Bar = {
 		show();
 		return true;
 	},
+	/* 0 to 1 */
+	done: () =>
+		Math.min(
+			1,
+			S.phase === "exam" && S.blocks[S.i]
+				? (now() - S.bStart) / (S.blocks[S.i].min * 60e3)
+				: focusMs() / Math.max(1, goalMs())
+		),
 	/* the clock is the text renderTimer() has just worked out */
 	clock: "",
 	draw() {
@@ -21868,6 +22002,9 @@ const Bar = {
 						: ""
 		);
 		put($("goT"), run ? this.clock : t({paused: "nvResume", break: "nvNext", idle: "nvGo"}[k]));
+		/* the ring around the time: how much of the session is done; without an end it is full */
+		if (run)
+			b.style.setProperty("--p", (hasEnd() || S.phase === "exam" ? Math.round(Bar.done() * 100) : 100) + "%");
 		/* the name is what stands on it (残り時間 24:54); what a press does is said after it */
 		if (b.hasAttribute("aria-describedby") !== run)
 			run ? b.setAttribute("aria-describedby", "goD") : b.removeAttribute("aria-describedby");
@@ -22186,9 +22323,9 @@ function renderStore() {
 	const o = $("tabOther");
 	o.hidden = storeTab === "shop";
 	$("shopAk").innerHTML =
-		`<span class="wal ak">${ic("spark", "sp-c cur")}<b>${MC.akari.toLocaleString()}</b></span>` +
+		`<span class="wal ak">${ic("spark", "cur")}<b>${MC.akari.toLocaleString()}</b></span>` +
 		(PAY
-			? `<span class="wal co">${ic("coin", "co-c cur")}<b>${(MC.coins || 0).toLocaleString()}</b><button type="button" class="plus" data-st="coins" aria-label="${esc(t("stcoins"))}">＋</button></span>`
+			? `<span class="wal co">${ic("coin", "cur")}<b>${(MC.coins || 0).toLocaleString()}</b><button type="button" class="plus" data-st="coins" aria-label="${esc(t("stcoins"))}">＋</button></span>`
 			: "");
 	if (storeTab === "closet") {
 		if (!P.closetOpen) {
@@ -22261,7 +22398,7 @@ function renderStore() {
 					.map(it => {
 						const s2 = itemState(it, stt),
 							on = curId === it.id;
-						return `<button type="button" class="sk${on ? " on" : ""}${s2.own ? "" : " locked"}" data-item="${slot}:${it.id}"><b>${esc(it.name)}</b><em>${on ? esc(t("clOn")) : s2.own ? esc(t("clWear")) : s2.price ? (s2.cur === "coins" ? ic("coin", "co-c cur") + s2.price + `<small class="yen">（${s2.price}円）</small>` : ic("spark", "sp-c cur") + s2.price) : esc(t("clTry"))}</em>${!s2.own && s2.skin ? `<small>${esc(t("clFromSkin", {n: AVM.PRESETS[s2.skin].name}))}</small>` : ""}</button>`;
+						return `<button type="button" class="sk${on ? " on" : ""}${s2.own ? "" : " locked"}" data-item="${slot}:${it.id}"><b>${esc(it.name)}</b><em>${on ? esc(t("clOn")) : s2.own ? esc(t("clWear")) : s2.price ? (s2.cur === "coins" ? ic("coin", "cur") + s2.price + `<small class="yen">（${s2.price}円）</small>` : ic("spark", "cur") + s2.price) : esc(t("clTry"))}</em>${!s2.own && s2.skin ? `<small>${esc(t("clFromSkin", {n: AVM.PRESETS[s2.skin].name}))}</small>` : ""}</button>`;
 					})
 					.join("") +
 				`</div>`;
@@ -22329,7 +22466,7 @@ const Buy = {
 	},
 	coins() {
 		const best = this.PACKS.reduce((a, p) => (p.c / p.y > a.c / a.y ? p : a));
-		return `<p class="pm-status"><b>${ic("coin", "co-c cur")} ${(MC.coins || 0).toLocaleString()} ${esc(t("coinUnit"))}</b>${esc(t("bCoinRate"))}</p>
+		return `<p class="pm-status"><b>${ic("coin", "cur")} ${(MC.coins || 0).toLocaleString()} ${esc(t("coinUnit"))}</b>${esc(t("bCoinRate"))}</p>
     <ul class="pm-rows buy-packs">${this.PACKS.map((p, i) => {
 			const extra = p.c - p.y;
 			return `<li><span class="pm-ic coin-pile" data-n="${i}">${ic("coin")}</span>
@@ -22836,11 +22973,11 @@ const Quests = {
 						far = has ? "" : this.far(q, v),
 						note = [far, !ok && !has && q.note ? t(q.note) : ""].filter(Boolean);
 					return `<div class="q"><span><b>${esc(this.text(c, q))}</b>${note.map(x => `<br><small>${esc(x)}</small>`).join("")}</span>
-          <span class="rw"><em>${ic("spark", "sp-c cur")}${q.pay}</em>${has ? `<span class="done">✓ ${esc(t("qGot"))}</span>` : ok ? `<button type="button" data-claim="${q.id}">${esc(t("qClaim"))}</button>` : `<span class="todo">${esc(t("qTodo"))}</span>`}</span>
+          <span class="rw"><em>${ic("spark", "cur")}${q.pay}</em>${has ? `<span class="done">✓ ${esc(t("qGot"))}</span>` : ok ? `<button type="button" data-claim="${q.id}">${esc(t("qClaim"))}</button>` : `<span class="todo">${esc(t("qTodo"))}</span>`}</span>
           <span class="qbar"><span class="fill" style="width:${has ? 100 : ((v / q.goal) * 100).toFixed(0)}%"></span></span></div>`;
 				})
 				.join("") +
-			`<div class="qbonus"><span>${esc(t(full || got ? "qBonus" : left ? "qBonusWhy" : "qBonusAll", {n: left}))} ${ic("spark", "sp-c cur")}${c.bonus}</span>${got ? `<span class="done">✓ ${esc(t("qGot"))}</span>` : full ? `<button type="button" data-bonus="1">${esc(t("qClaim"))}</button>` : ""}</div>` +
+			`<div class="qbonus"><span>${esc(t(full || got ? "qBonus" : left ? "qBonusWhy" : "qBonusAll", {n: left}))} ${ic("spark", "cur")}${c.bonus}</span>${got ? `<span class="done">✓ ${esc(t("qGot"))}</span>` : full ? `<button type="button" data-bonus="1">${esc(t("qClaim"))}</button>` : ""}</div>` +
 			(this.lock() ? `<p class="qlock">${esc(this.lock())}</p>` : "");
 	},
 	/* pays every finished quest and chapter at once, for the reward card. What was finished elsewhere can still be taken in the book */
@@ -22892,20 +23029,8 @@ const Quests = {
 		this.pay(c.bonus, "qBonusMsg");
 	}
 };
-/* a short pop of a generated effect picture where the reward was claimed (skipped when motion is reduced) */
-function fxBurst(x, y, kind) {
-	if (REDUCED_UI) return;
-	const big = kind === "bonus",
-		im = document.createElement("img");
-	im.src = asset(`assets/ui/fx/${big ? "confetti" : "sparkles"}.webp`);
-	im.alt = "";
-	im.className = "fxb" + (big ? " big" : "");
-	im.setAttribute("aria-hidden", "true");
-	im.style.left = x + "px";
-	im.style.top = y + "px";
-	(document.querySelector("dialog[open]") || document.body).appendChild(im);
-	setTimeout(() => im.remove(), 1100);
-}
+/* a short pop where the reward was claimed (skipped when motion is reduced) */
+const fxBurst = (x, y, kind) => REDUCED_UI || burst(x, y, kind === "bonus");
 $("qBody").addEventListener("click", e => {
 	const b = e.target.closest("button");
 	if (!b) return;
@@ -23082,7 +23207,7 @@ function renderDay() {
 	$("dayTasks").innerHTML = v.tasks
 		.map(
 			x =>
-				`<li class="${x.done ? "ok" : ""}"><i aria-hidden="true"></i><span>${esc(dayTask(x))}${x.done ? `<small>${esc(t(x.hand ? "dyTHand" : x.paid ? "dyTDone" : "dyTNext"))}</small>` : ""}</span>${x.hand ? "" : `<em>${ic("spark", "sp-c cur")}+${x.pay}</em>`}</li>`
+				`<li class="${x.done ? "ok" : ""}"><i aria-hidden="true"></i><span>${esc(dayTask(x))}${x.done ? `<small>${esc(t(x.hand ? "dyTHand" : x.paid ? "dyTDone" : "dyTNext"))}</small>` : ""}</span>${x.hand ? "" : `<em>${ic("spark", "cur")}+${x.pay}</em>`}</li>`
 		)
 		.join("");
 	$("dayWeek").outerHTML = weekDots(r, "dayWeek");
@@ -23336,8 +23461,7 @@ function showReward(m, gain, sn, note, day) {
 	/* what was finished with this session is paid here, tasks and quests together: three lines at most, one on a low screen */
 	const got = [...(day?.quests || []), ...(day?.paid || []).map(x => ({text: dayTask(x), akari: x.pay}))],
 		sum = a => a.reduce((n, x) => n + x.akari, 0),
-		li = (cls, text, a) =>
-			`<li${cls}><span>${esc(text)}</span><em>${ic("spark", "sp-c cur")}+${sum(a)}</em></li>`,
+		li = (cls, text, a) => `<li${cls}><span>${esc(text)}</span><em>${ic("spark", "cur")}+${sum(a)}</em></li>`,
 		top = got.slice(0, got.length > 3 ? 2 : 3),
 		more = got.slice(top.length),
 		paid = got.length
@@ -23363,8 +23487,8 @@ function showReward(m, gain, sn, note, day) {
 			first || !day?.rec
 				? ""
 				: `<div class="rask">${it ? `<label class="rtodo"><input type="checkbox" id="rwTodo"><span>${esc(t("rwTodo", {x: it.t}))}</span></label>` : ""}<p id="rwFeelL">${esc(t("rwFeel"))}</p>${feelChips("", "rwFeelL")}<p class="rwhy" id="rwHard" role="status"></p></div>`;
-	const glow = `<div class="rglow sp${day?.closed ? " st" : ""}" aria-hidden="true"><img class="rfx-rays" src="${asset("assets/ui/fx/rays.webp")}" alt="">${spirit(day?.closed || v?.done ? "bright" : "awake")}<img class="rfx-conf" src="${asset("assets/ui/fx/confetti.webp")}" alt="">${day?.closed ? dayStamp(true) : ""}</div>`,
-		body = `<p class="rt">${esc(t("rwTitle"))}</p><div class="rsum"><p class="rm"><b>${m}</b> ${esc(t("rwMin"))}</p>${sn ? `<p class="rs">${esc(sn)}</p>` : ""}<p class="rg">${ic("spark", "sp-c cur")} +${gain} <span>${esc(t("akari"))}</span></p></div>${note ? `<p class="rwhy">${esc(note)}</p>` : ""}${opened}${rest ? `<p class="rcare">${esc(rest)}</p>` : ""}${why}${ask}${today}${tm ? `<p class="rtm">${esc(tm)}</p>` : ""}${paid}${lastBoost ? `<p class="ru">👥 ${esc(t("frBoost", {n: lastBoost}))}</p>` : ""}`,
+	const glow = `<div class="rglow sp${day?.closed ? " st" : ""}" aria-hidden="true"><i class="rfx-rays"></i>${spirit(day?.closed || v?.done ? "bright" : "awake")}<span class="fly">${pieces(30, 130)}</span>${day?.closed ? dayStamp(true) : ""}</div>`,
+		body = `<p class="rt">${esc(t("rwTitle"))}</p><div class="rsum"><p class="rm"><b>${m}</b> ${esc(t("rwMin"))}</p>${sn ? `<p class="rs">${esc(sn)}</p>` : ""}<p class="rg">${ic("spark", "cur")} +${gain} <span>${esc(t("akari"))}</span></p></div>${note ? `<p class="rwhy">${esc(note)}</p>` : ""}${opened}${rest ? `<p class="rcare">${esc(rest)}</p>` : ""}${why}${ask}${today}${tm ? `<p class="rtm">${esc(tm)}</p>` : ""}${paid}${lastBoost ? `<p class="ru">${ic("friends", "cur")}${esc(t("frBoost", {n: lastBoost}))}</p>` : ""}`,
 		o = {m, sn, at: day?.at, day, read: first ? 0 : news.find(x => x.k === "chap" || x.k === "ep")?.id};
 	$("places").hidden = true;
 	Ch1.yield();
@@ -23553,11 +23677,11 @@ function renderProf() {
 	const acts = stop
 		? stop + safe
 		: real && Friends.ready && !Lock.on
-			? `<div class="pacts">${fst === "friend" ? `<span class="pill2">👥 ${esc(t("pfIsFriend"))}</span>` : fst === "pending" ? `<span class="pill2">${esc(t("frSent"))}</span>` : Safe.on && p.ask ? `<button type="button" class="sb2" data-pa="add" data-u="${esc(p.id)}" data-n="${esc(p.name)}">👥 ${esc(t("pfAdd"))}</button>` : ""}<button type="button" class="sb2 gift" data-pa="gift" data-u="${esc(p.id)}">🎁 ${esc(t("pfGift"))}</button>${safe}</div>`
+			? `<div class="pacts">${fst === "friend" ? `<span class="pill2">${ic("friends", "cur")}${esc(t("pfIsFriend"))}</span>` : fst === "pending" ? `<span class="pill2">${esc(t("frSent"))}</span>` : Safe.on && p.ask ? `<button type="button" class="sb2" data-pa="add" data-u="${esc(p.id)}" data-n="${esc(p.name)}">${ic("friends", "cur")}${esc(t("pfAdd"))}</button>` : ""}<button type="button" class="sb2 gift" data-pa="gift" data-u="${esc(p.id)}">${ic("gift", "cur")}${esc(t("pfGift"))}</button>${safe}</div>`
 			: safe;
 	profDraw(`<button class="x" type="button" aria-label="${esc(t("bookEnd"))}">✕</button><div class="who"><span class="av" style="background:${esc(p.color || "#888")}"></span><div><b>${esc(p.name)}</b><small>${h ? "@" + esc(h) + " · " : ""}${esc(badge)} · ${esc(statusOf(p))}${p.solo ? " · " + esc(t("lbSolo")) : ""}</small></div></div>${me && P.nickAuto ? `<p class="pnote">${esc(t("pfAuto"))}</p><div class="pacts"><button type="button" class="sb2" data-pa="name">${esc(t("pfName"))}</button></div>` : ""}
     <div class="box"><p>${esc(t("pfTask"))}</p><div>${v(p.task)}</div></div>
-    <div class="box"><p>${esc(t("pfMusic"))}</p><div>${mu && mu !== "off" ? "♪ " + esc(t("st_" + mu)) : esc(t("musicOff"))}</div></div>
+    <div class="box"><p>${esc(t("pfMusic"))}</p><div>${mu && mu !== "off" ? ic("music", "cur") + esc(t("st_" + mu)) : esc(t("musicOff"))}</div></div>
     ${me && P.goal ? `<div class="box"><p>${esc(t("ccGoal"))}</p><div>${esc(t("goal_" + P.goal))}</div></div>` : ""}${me || dream ? `<div class="box dream"><p>${esc(t("pfDream"))}</p><div>${dream ? esc(quote(dream)) : esc(t("pfMyDream"))}</div></div>` : ""}
     <div class="stats">${me ? `<div><b>${v(st.streak)}</b><span>${esc(t("pfStreak"))}</span></div>` : ""}<div><b>${v(st.hours)}${st.hours != null ? esc(t("unitH")) : ""}</b><span>${esc(t("pfHours"))}</span></div><div><b>${v(st.sess)}</b><span>${esc(t("pfSess"))}</span></div></div>${acts}${me ? `<div class="pacts"><button type="button" class="sb2" data-pa="stand">${esc(t("leave"))}</button></div>` : ""}`);
 }
@@ -29008,10 +29132,24 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 					y: 1.3,
 					z: -5.2,
 					cls: "big",
-					html: `<b>🪑 ${esc(t(P.homeSit ? "hmStand" : "hmSit"))}</b>`
+					html: `<b>${ic("sit", "cur")}${esc(t(P.homeSit ? "hmStand" : "hmSit"))}</b>`
 				},
-				{key: "h:closet", x: -10.15, y: 2.5, z: -6.9, cls: "big", html: `<b>👕 ${esc(t("hmCloset"))}</b>`},
-				{key: "h:out", x: -8.4, y: 2.15, z: -7.1, cls: "big", html: `<b>🚪 ${esc(t("hmOut"))}</b>`}
+				{
+					key: "h:closet",
+					x: -10.15,
+					y: 2.5,
+					z: -6.9,
+					cls: "big",
+					html: `<b>${ic("person", "cur")}${esc(t("hmCloset"))}</b>`
+				},
+				{
+					key: "h:out",
+					x: -8.4,
+					y: 2.15,
+					z: -7.1,
+					cls: "big",
+					html: `<b>${ic("door", "cur")}${esc(t("hmOut"))}</b>`
+				}
 			];
 		if (CITY)
 			return [
@@ -32322,7 +32460,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 					selKey = null;
 					return showBar();
 				}
-				bar.innerHTML = `<span class="lbl">${CATALOG[it.t][3]} ${esc(itemName(it.t))}</span><button type="button" class="btn" data-a="rot">${esc(t("rot"))}</button><button type="button" class="btn" data-a="move">${esc(t("move"))}</button><button type="button" class="btn" data-a="stash">${esc(t("stash"))}</button><button type="button" class="btn" data-a="done">${esc(t("done"))}</button>`;
+				bar.innerHTML = `<span class="lbl">${esc(itemName(it.t))}</span><button type="button" class="btn" data-a="rot">${esc(t("rot"))}</button><button type="button" class="btn" data-a="move">${esc(t("move"))}</button><button type="button" class="btn" data-a="stash">${esc(t("stash"))}</button><button type="button" class="btn" data-a="done">${esc(t("done"))}</button>`;
 				bar.hidden = false;
 			} else bar.hidden = true;
 			$("myBar").hidden = !!mode;
@@ -38192,15 +38330,9 @@ function keepFiles() {
 	const sw = navigator.serviceWorker,
 		/* every address of this version: what is not in the list belongs to an older one and is thrown away */
 		files = Object.keys(FILES).map(asset),
-		/* small signs and the small pictures of the rooms, which the first visit did not show yet. The large pictures (0.5 MB) are kept one by one when they are looked at; without a connection the small one takes the place */
-		more = [...GEN_IC]
-			.map(n => `assets/ui/${n}.webp`)
-			.concat(
-				"js/qr.js",
-				"js/week.js",
-				"js/story.js",
-				Object.keys(FILES).filter(f => f.startsWith("places/s/"))
-			)
+		/* the small pictures of the rooms, which the first visit did not show yet. The large pictures (0.5 MB) are kept one by one when they are looked at; without a connection the small one takes the place */
+		more = ["js/qr.js", "js/week.js", "js/story.js"]
+			.concat(Object.keys(FILES).filter(f => f.startsWith("places/s/")))
 			.map(asset);
 	const tell = async () => {
 		const r = await sw.ready;
@@ -38308,15 +38440,17 @@ $("look").onchange = e => {
 	saveP();
 	Map3D.look?.();
 };
-/* colour themes: the same paper UI in cream / sakura / lavender / mint */
+/* the colours of the screen; the first is called cream in what is stored, because it once was */
 const THEMES = [
-	["cream", "#f4e9d4"],
-	["sakura", "#ffb3c7"],
-	["lavender", "#c9b5ff"],
-	["mint", "#9fe3c9"]
+	["cream", "#5aa9ee"],
+	["sakura", "#ff8fb8"],
+	["lavender", "#a78bfa"],
+	["mint", "#4fcfa8"]
 ];
 const applyTheme = () => {
-	document.documentElement.dataset.theme = P.theme || "cream";
+	Tone.set(P);
+	for (const b of $("tone").children)
+		b.setAttribute("aria-pressed", String((P.tone || "auto") === b.dataset.tone));
 	const tp = $("themePick");
 	if (tp)
 		tp.innerHTML = THEMES.map(
@@ -38324,6 +38458,15 @@ const applyTheme = () => {
 				`<button type="button" data-theme="${k}" aria-pressed="${(P.theme || "cream") === k}"><i style="background:${c}"></i>${esc(t("theme_" + k))}</button>`
 		).join("");
 };
+$("tone").onclick = e => {
+	const b = e.target.closest("[data-tone]");
+	if (!b) return;
+	P.tone = b.dataset.tone;
+	saveP();
+	applyTheme();
+};
+/* the evening comes while the app is open */
+setInterval(() => Tone.set(P), 60e3);
 $("themePick").onclick = e => {
 	const b = e.target.closest("[data-theme]");
 	if (!b) return;
@@ -39178,17 +39321,6 @@ const domCat = () => {
 const SPRITE_COL = {sci: "#7fb6ff", hum: "#ffb36a", lang: "#8fe0a0", art: "#ffa3c4", other: "#fff4dc"};
 const spriteColor = () =>
 	WAY.stepOf(totalMin()) >= WAY.COLOUR_FROM ? SPRITE_COL[domCat()] || SPRITE_COL.other : WAY.BASE;
-/* Tomoru: a paper-lantern tsukumogami */
-const tomoruSVG = (
-	mood = "happy"
-) => `<svg viewBox="0 0 120 140" aria-hidden="true"><defs><radialGradient id="tmg" cx="45%" cy="40%" r="65%"><stop offset="0" stop-color="#ffd08a"/><stop offset=".6" stop-color="#ff8a3d"/><stop offset="1" stop-color="#d85a24"/></radialGradient></defs>
-<circle cx="60" cy="76" r="58" fill="#ff8a3d" opacity=".12"/><path d="M60 6v12" stroke="#4a3426" stroke-width="4" stroke-linecap="round"/><path d="M50 8h20" stroke="#4a3426" stroke-width="4" stroke-linecap="round"/>
-<rect x="36" y="18" width="48" height="12" rx="4" fill="#3b2a34"/><ellipse cx="60" cy="76" rx="44" ry="48" fill="url(#tmg)"/>
-${[44, 58, 72, 86, 100, 110].map(y => `<path d="M${60 - Math.sqrt(Math.max(0, 1 - ((y - 76) / 48) ** 2)) * 44} ${y}Q60 ${y + 5} ${60 + Math.sqrt(Math.max(0, 1 - ((y - 76) / 48) ** 2)) * 44} ${y}" stroke="#b8481c" stroke-width="1.6" fill="none" opacity=".55"/>`).join("")}
-<rect x="38" y="120" width="44" height="12" rx="4" fill="#3b2a34"/><path d="M60 132v6" stroke="#ffc46b" stroke-width="3" stroke-linecap="round"/>
-${mood === "sleep" ? `<path d="M42 74q6 5 12 0M66 74q6 5 12 0" stroke="#3b2025" stroke-width="3.4" fill="none" stroke-linecap="round"/>` : `<ellipse cx="48" cy="72" rx="5" ry="6.5" fill="#3b2025"/><ellipse cx="72" cy="72" rx="5" ry="6.5" fill="#3b2025"/><circle cx="46.5" cy="69.5" r="1.8" fill="#fff"/><circle cx="70.5" cy="69.5" r="1.8" fill="#fff"/>`}
-<ellipse cx="40" cy="84" rx="6" ry="3.5" fill="#ff5f7e" opacity=".55"/><ellipse cx="80" cy="84" rx="6" ry="3.5" fill="#ff5f7e" opacity=".55"/>
-${mood === "happy" ? `<path d="M53 86q7 7 14 0" stroke="#3b2025" stroke-width="3" fill="none" stroke-linecap="round"/>` : `<path d="M55 88h10" stroke="#3b2025" stroke-width="3" stroke-linecap="round"/>`}</svg>`;
 /* how it feels: glad when today's goal is reached, resting on a free day and at night. There is no sad one */
 const spiritMood = () => {
 	const v = Day.now();
@@ -39667,7 +39799,10 @@ function drawFb() {
 		.map(([k, x]) => `<button type="button" data-k="${k}" aria-pressed="${k === fbK}">${esc(t(x))}</button>`)
 		.join("");
 	$("fbStars").innerHTML = [1, 2, 3, 4, 5]
-		.map(n => `<button type="button" data-r="${n}" aria-pressed="${n <= fbR}" aria-label="${n}">★</button>`)
+		.map(
+			n =>
+				`<button type="button" data-r="${n}" aria-pressed="${n <= fbR}" aria-label="${n}">${ic("spark")}</button>`
+		)
 		.join("");
 	$("fbNps").innerHTML = [...Array(11).keys()]
 		.map(n => `<button type="button" data-n="${n}" aria-pressed="${n === fbN}">${n}</button>`)

@@ -9,17 +9,16 @@
 import fs from "fs";
 import path from "path";
 import vm from "vm";
+import {pathToFileURL} from "url";
 import {ROOT, readPage, strings, unknown, listOf, text, line} from "./source.mjs";
 
 /* files whose name is put together at run time: what the unknown part can be */
 const FILES = {
-	"assets/ui/*.webp": p => pictures(p),
 	"places/*.webp": p => listOf(p, "MAPS"),
 	"places/s/*.webp": p => listOf(p, "MAPS"),
 	"assets/items/*.png": p => listOf(p, "CATALOG"),
 	"assets/skins/*.png": () => null
 };
-const pictures = p => p.html.match(/const GEN_IC = new Set\(\s*"([^"]+)"/)?.[1].split(" ") || [];
 /* ids that the program takes from somewhere else, written as in the code, and where they are checked */
 const OPEN = {
 	"$(b.dataset.click)": "the data-click of the page, checked below",
@@ -195,9 +194,9 @@ for (const name of ["index.html", "admin.html", ...names("js").filter(f => f.end
 	for (const s of [...page.html.matchAll(/<script type="importmap">([\s\S]*?)<\/script>/g)]) for (const u of Object.values(JSON.parse(s[1]).imports)) u.endsWith("/") ? names(u.replace(/^\.\//, "").replace(/\/$/, "")).length || wrong(`${name}: the folder ${u} of the import map does not exist`) : file(u, name + ": import map");
 	/* icons: ic("home") and data-ic="home" */
 	if (name === "index.html") {
-		const drawn = new Set([...listOf(page, "ICONS"), ...pictures(page)]);
-		for (const c of page.calls) if (text(c.callee) === "ic" && c.arguments[0]) for (const x of strings(page, c.arguments[0])) if (x.text && !drawn.has(x.text)) wrong(`${at(c)}: the icon "${x.text}" is not drawn (ICONS, GEN_IC)`);
-		for (const m of page.html.matchAll(/\bdata-ic="([\w-]+)"/g)) if (!drawn.has(m[1])) wrong(`${name}:${lineOf(page.html, m.index)}: the icon "${m[1]}" is not drawn (ICONS, GEN_IC)`);
+		const drawn = new Set(Object.keys((await import(pathToFileURL(path.join(ROOT, "js/icons.js")))).ICONS));
+		for (const c of page.calls) if (text(c.callee) === "ic" && c.arguments[0]) for (const x of strings(page, c.arguments[0])) if (x.text && !drawn.has(x.text)) wrong(`${at(c)}: the icon "${x.text}" is not drawn (js/icons.js)`);
+		for (const m of page.html.matchAll(/\bdata-ic="([\w-]+)"/g)) if (!drawn.has(m[1])) wrong(`${name}:${lineOf(page.html, m.index)}: the icon "${m[1]}" is not drawn (js/icons.js)`);
 	}
 }
 

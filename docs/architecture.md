@@ -13,6 +13,9 @@ A map for whoever changes the code. `node tools/docstest.mjs` checks that every 
 | `js/toon.js` | the light of every 3D scene: a short edge between light and shade, colours as they were picked. three.js is always loaded through it (`three()`) |
 | `js/day.js` | the rules of today's goal, the three small tasks, the rhythm of the week, the reward sums, rest at night and on long days, the calendar file (`docs/design/rewards.md`); no screen, no storage |
 | `js/journey.js` | the road: when places, looks, chapters, episodes and forms of the character open; the character drawn as SVG |
+| `js/icons.js` | every icon of the app, drawn in code; `icon("home")` points to it, `iconSheet()` puts the drawings into the page once |
+| `js/fx.js` | the small celebration: stars, hearts and paper strips that fly once |
+| `js/tomoru.js` | ともる, the little star that hands out the quests: one drawing for the page, the story and the icon of the app (`tools/ui/app-icon.mjs`) |
 | `js/quests.js` | the quest book: ten chapters of five tasks, what counts, when a chapter opens; no screen, no storage |
 | `js/folk.js` | the people who walk through the town and read on its benches: where everybody is follows from the time and from the real number of students (`townLife` in index.html) |
 | `js/story.js` | words and pictures of the story, loaded when a part is shown |
@@ -32,8 +35,7 @@ Search for the landmark; line numbers move every day. In this order from top to 
 |---|---|
 | `const Oops = {` | catches faults of the program before anything else runs, and offers 「開き直す」 when the screen cannot be used |
 | `:root{` | tokens: colours, sizes, distances, layers |
-| `/* ===== design-system pass (2026-11-30)` | shared components on top of the older styles |
-| `/* ===== Cozy paper UI (2026-12-01)` | the look of sheets, bars, cards and buttons |
+| `/* ===== picture-book UI (2026-12-24)` | the look of sheets, bars, cards and buttons; the four colour sets and the evening colours stand right after it |
 | `const I18N = {` | all words on screen; every new sentence goes in here, never straight into the code, so that the app can be translated one day. `ja` is used, `en` stays for later. `t(key, values)` reads them; newer words stand next to their code in `Object.assign(I18N.ja, {…})` |
 | `const FILES = {` | the fingerprint of every own file, written by `tools/fmt.mjs`; `asset("path")` gives the address |
 | `const store = {` | everything kept on the device (`focusfamily.v1.*`) |

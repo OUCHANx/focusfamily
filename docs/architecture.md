@@ -13,6 +13,7 @@ A map for whoever changes the code. `node tools/docstest.mjs` checks that every 
 | `js/toon.js` | the light of every 3D scene: a short edge between light and shade, colours as they were picked. three.js is always loaded through it (`three()`) |
 | `js/world.js` | the one material of the town: palette, patterns, windows that light up, lamps that warm the walls; the halos and the beams of the lighthouse at night |
 | `js/ground.js` | the ground of the town in one sheet: lawn, square, roads, paths, computed from `assets/plaza.json` |
+| `js/meadow.js` | the country around My Home, the greenhouse and the roof terrace: meadow with paths, round hills, colours by the hour |
 | `js/sky.js` | the sky of the town, My Home and the roof terrace: colours of the hour, small clouds with a flat foot, stars, sun and moon |
 | `js/nature.js` | wind, seasons by the date in Japan, petals, leaves, snow, birds, smoke, lights in December |
 | `js/paint.js` | patterns for walls and floors of the rooms and leaves of the plants, computed in the shader (`paint(kind, …)` in index.html): no pictures |

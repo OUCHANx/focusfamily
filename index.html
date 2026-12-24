@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-A2m9i0wI9KPWpfNdMSDDU45z9K55ymPKg/TsGCcHBYM=' 'sha256-Ap+2W12RZK3y4lI0KTq9rkVhmZiR4+dyUyRHaTDPOkQ=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-gfESROt6YXIHAWgTh9VQB56J0aEEswRycZmzQj0dDR0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-A2m9i0wI9KPWpfNdMSDDU45z9K55ymPKg/TsGCcHBYM=' 'sha256-Ap+2W12RZK3y4lI0KTq9rkVhmZiR4+dyUyRHaTDPOkQ=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-vMItkGzH7lMno065/12qFjVJiZJrPhjPfagUEOQF9js='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -27174,7 +27174,10 @@ float way(vec2 p){return ${way.glsl};}
 				};
 				return m;
 			},
-			made = (o = {}) => outside(alive.alive(clay.material({glow: lamp}), o)),
+			made = (o = {}, lamps = null) => {
+				const m = alive.alive(clay.material({glow: lamp}), o);
+				return outside(lamps ? world.lit(THREE, m, {lamps, on: lamp, lite: !HQ}) : m);
+			},
 			stone = made(),
 			wind = made({wind: [y + 0.9, 2.4, 1]}),
 			ground = meadow.lawn(THREE, {way, geometry, house, lite: !HQ}),
@@ -27187,6 +27190,7 @@ float way(vec2 p){return ${way.glsl};}
 			halo.value = q.lamp * (HQ ? 1 : 0.6);
 			alive.U.uLight.value.set(q.air);
 			clay.green.value.set(...q.land);
+			clay.warm.value = q.stars > 0.5 ? 1 : 0;
 			if (indoor) {
 				const a = sum(q.hemi[0], q.hemi[2], q.sun[0], q.sun[1]),
 					b = sum(q.room[0], q.room[2], q.room[3], q.room[4]);
@@ -33833,8 +33837,8 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 				HZ = -8.6;
 			if (land3) {
 				const {home} = land3.parts,
-					me = new THREE.Mesh(home.geometry, land3.stone),
-					at = ([x, y, z, ...more]) => [HX + x, y, HZ + z, ...more];
+					at = ([x, y, z, ...more]) => [HX + x, y, HZ + z, ...more],
+					me = new THREE.Mesh(home.geometry, land3.made({}, home.userData.lamps.map(at)));
 				me.position.set(HX, 0, HZ);
 				Object.assign(me, {castShadow: HQ, receiveShadow: HQ});
 				me.userData.fine = true;

@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-7xCsaowWGiySFpU5Jek/XV6Sc8M1/FuXKXany/uagEI=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-eEk+YnYGIDGD65mDwhJwpv7Yv0TIXlYu92bVHFbelqo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-7xCsaowWGiySFpU5Jek/XV6Sc8M1/FuXKXany/uagEI=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-JLzT2qDjU8GdP9jDo6AFoJar4h3AQl/0QkngZZq1DqQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -769,7 +769,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 	padding:0 16px
 }
 /* at the desk the two buttons of the session stand in this place; もちもの is back after standing up */
-.stage:has(#sessBar:not([hidden])) #myBar{
+.stage:has(#sessBar:not([hidden])) #myBar:not(.up){
 	display:none
 }
 #b-shop{
@@ -7298,12 +7298,21 @@ body:has(.over>.sheetp:not([hidden]):not(.docked)) .sessbar,.stage:has(:is(#plac
 }
 /* the small map of the town stands above this row where both do not fit side by side */
 @media (max-width:600px){
-	.stage:has(:is(#b-cont,#shLine):not([hidden])) .mini{
+	.stage:has(#sessBar:not([hidden])) .mini{
 		bottom:calc(var(--bar-gap) + var(--hit-l) + var(--space-3))!important
 	}
 	.stage:has(#shLine:not([hidden])~#b-cont:not([hidden])) .mini{
 		bottom:calc(var(--bar-gap) + 2*var(--hit-l) + var(--space-4))!important
 	}
+}
+/* a break at home, walking about: もちもの stands above the row of the break; both step back while a thing is put down or chosen */
+.stage:has(#sessBar:not([hidden])) #myBar.up{
+	left:50%;
+	bottom:calc(var(--bar-gap) + var(--hit-l) + var(--space-2))!important;
+	transform:translateX(-50%)
+}
+.stage:has(#myAct:not([hidden])) :is(#myBar,.sessbar){
+	display:none
 }
 /* the one button for the views of a room: picture and name of the view of now */
 .stage .round.view{
@@ -11973,8 +11982,8 @@ const FILES = {
 	"assets/items/watertower.png": "0d757b",
 	"assets/kaykit.glb": "1f0148",
 	"assets/kit.glb": "09eb1d",
-	"assets/pages/room.webp": "e56176",
-	"assets/pages/town.webp": "e842dc",
+	"assets/pages/room.webp": "1b353e",
+	"assets/pages/town.webp": "7ecf64",
 	"assets/pages/week.webp": "80c438",
 	"assets/plaza.glb": "67d1d7",
 	"assets/plaza.json": "8ae728",
@@ -15477,6 +15486,7 @@ const Calm = {
 		const on =
 			S.phase !== "idle" &&
 			!P.city &&
+			!(P.mine && !P.homeSit) /* walking about at home in a break */ &&
 			!No3D.why &&
 			!$("loading") &&
 			$("hudL").classList.contains("min") &&
@@ -18069,6 +18079,7 @@ function timerVis() {
 	$("b-sess").hidden = !((seated && S.phase === "idle" && !setupOpen) || rest || Calm.on);
 	$("b-cont").hidden = !last;
 	$("sessBar").hidden = !Shared.draw() && $("b-sess").hidden && !last;
+	$("myBar").classList.toggle("up", !!P.mine && !P.homeSit && !$("sessBar").hidden);
 	if (last && $("b-cont").dataset.x !== last) {
 		$("b-cont").dataset.x = last;
 		$("b-cont").innerHTML = `<b>${esc(t("nvCont"))}</b><small>${phrases(last, /(?<=・)/)}</small>`;

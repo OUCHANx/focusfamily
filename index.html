@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-7xCsaowWGiySFpU5Jek/XV6Sc8M1/FuXKXany/uagEI=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-DNloZGUxhWOBmHiObQXOpqc9tZdVSJ9h13P5vmS2YnE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-7xCsaowWGiySFpU5Jek/XV6Sc8M1/FuXKXany/uagEI=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-8P3azJCgQ9sT7Oq6X0IVIoVrMR9vv/PIzV5RjCsTqDk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -16861,8 +16861,8 @@ Object.assign(I18N.ja, {
 	mvGo: "この{dev}で新しくはじめる",
 	mvGoN: "新しい人として町に入ります。前の友だちは、ここには出ません。",
 	wpChip: "ひとりで使用中",
-	wpT: "サーバーにつないでいません",
-	wpWhy: "サーバーのデータを消したので、いまはこの{dev}だけで動いています。タイマーと記録は使えます。",
+	wipT: "サーバーにつないでいません",
+	wipWhy: "サーバーのデータを消したので、いまはこの{dev}だけで動いています。タイマーと記録は使えます。",
 	wpGoN:
 		"友だちやチャットをまた使うときにおします。この{dev}にある名前と記録はそのままで、前の友だちとユーザー名はもどりません。"
 });
@@ -16873,7 +16873,7 @@ const Net = {
 	btn: main =>
 		`<button type="button" class="btn${main ? " main" : ""} net-go" data-net${Presence.trying ? " disabled" : ""}>${esc(t(Presence.trying ? "netDoing" : "netTry"))}</button>`,
 	/* the one sentence where something needs the server: k is what this place says without a connection */
-	why: k => esc(t(Presence.wiped ? "wpWhy" : Presence.left ? "mvWhy" : k)),
+	why: k => esc(t(Presence.wiped ? "wipWhy" : Presence.left ? "mvWhy" : k)),
 	still() {
 		return `<p class="note net-still" role="status">${this.asked && !Presence.trying ? esc(t("netStill")) : ""}</p>`;
 	},
@@ -16920,7 +16920,7 @@ const Net = {
 		c.className = "bcard mid";
 		c.dataset.k = "net";
 		c.hidden = false;
-		c.innerHTML = `<button type="button" class="x" aria-label="閉じる">✕</button><h3>${esc(t(Presence.wiped ? "wpT" : Presence.left ? "mvT" : Presence.busyNet ? "netFull" : "netT"))}</h3><p>${Net.why(Presence.busyNet ? "netFullWhy" : "netWhy")}</p>${this.again()}`;
+		c.innerHTML = `<button type="button" class="x" aria-label="閉じる">✕</button><h3>${esc(t(Presence.wiped ? "wipT" : Presence.left ? "mvT" : Presence.busyNet ? "netFull" : "netT"))}</h3><p>${Net.why(Presence.busyNet ? "netFullWhy" : "netWhy")}</p>${this.again()}`;
 		c.querySelector(".x").onclick = closeCard;
 	}
 };

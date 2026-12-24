@@ -5,7 +5,7 @@
    d  町: closes what is open, from a page back to the 3D view, in a room どこへ行く？, in the town the list of places with the town on top
    e  pages: one line of at most 60 px with back and title, no second navigation
    f  never two orange buttons on one screen; what is chosen is never orange
-   g  PC: 72 px buttons with 14 px labels, 44 px chips, digits of 56 to 76 px at the top centre, friends as a column that lies on nothing
+   g  PC: 72 px buttons with 14 px labels, 44 px chips, digits of 72 to 96 px at the top centre, friends as a column that lies on nothing
    h  the character creator says キャラクターを変える / これにする to somebody who has a character; reached from the closet and the settings
    i  a room before a session: one chip, chat and view at the top; 席 → 全体 → 歩く; the overview fills the free part; one way to stand up
    j  続きから in the town: last room, subject and length, running after one tap
@@ -239,7 +239,7 @@ for (const size of sizes) {
 		T("c: running: the middle shows the time", /残り時間\d\d:\d\d/.test(go) && !run.orange.length, [go, run.orange]);
 		if (wide) {
 			const c = await p.evaluate(() => { const e = document.querySelector("#fvClock"), r = e.getBoundingClientRect(); return {f: parseFloat(getComputedStyle(e).fontSize), mid: r.x + r.width / 2, y: r.y}; });
-			T("g: large digits at the top centre", c.f >= 56 && c.f <= 76 && Math.abs(c.mid - w / 2) < 12 && c.y < h / 4, c);
+			T("g: large digits at the top centre", c.f >= 72 && c.f <= 96 && Math.abs(c.mid - w / 2) < 12 && c.y < h / 4, c);
 		}
 		await back();
 		T("c: 一時停止, 終わる and やること stand above the bar", (await seen("#b-pause")) && (await seen("#b-end")) && (await v.text("#b-sess")) === "やること" && !(await seen("#hudL")), await v.text("#sessBar"));
@@ -305,7 +305,7 @@ for (const size of sizes) {
 		const last = await v.text("#b-cont"),
 			mini = await v.box("#mini"),
 			n1 = v.taps;
-		T("j: the town offers the last room, subject and length", /つづきから 放課後の教室・\s?英語・\s?25分/.test(last), last);
+		T("j: the town offers the last room, subject and length", /(?:つづき|続き)から 放課後の教室・\s?英語・\s?25分/.test(last), last);
 		T("j: the row lies on nothing", !meet(await v.box("#sessBar"), mini) && !meet(await v.box("#sessBar"), await v.box("#menu")), [await v.box("#sessBar"), mini]);
 		await look("town-again", "m-town");
 		await v.tap("#b-cont");

@@ -1,45 +1,43 @@
 ---
 name: focusfamily-character-design
-description: Make or change Focusfamily's 3D characters — new hairstyles, clothes, faces/expressions, body shapes, avatar options, animations, or character materials/lighting. Covers the design spec, proportion numbers, the Blender build script, the texture face, the measurement gate against the model sheet and the independent image-only review. Use it every time character art or character code (tools/blender/chibi.py, js/chibi.js, assets/chibi.glb, people/walker code in index.html) is touched.
+description: What Focusfamily's people must look like — proportions, faces, hair, clothes, hats, colours, poses, the view from behind at the seat, and what counts as finished. Read it before any change to a hairstyle, garment, hat, face, mood, pose, avatar option or character material (tools/blender/people, js/chibi.js, js/people/, js/avatar.js, assets/chibi.glb, assets/wardrobe.glb), together with focusfamily-character-production (how it is made).
 ---
 
-# Focusfamily character design
+# How the people look
 
-The characters are **original** chibis whose design standard is the *common traits* of two references:
-Animal Crossing: New Horizons player characters and FocusTown avatars. Never copy either (no shapes, faces,
-hairstyles, outfits or names taken from them) — and never mix in other games' styles.
+The people were made new in December 2026. The person who owns the app said on 24 December: every building, icon and button, 特にキャラクタ, shall change, and become the cute design that everybody wants. This look is ours: a drawn storybook figure, made by code. Never take shapes, faces, hair or outfits from another game or app, never use a generator for pictures or models.
 
-## Pipeline (what exists)
-| Step | File | Notes |
-|---|---|---|
-| Model sheet (target numbers + silhouettes) | `docs/character/model-sheet.json` | the measurable target; change it only with reasons from the references |
-| Shapes | `tools/blender/chibi.py` → `assets/chibi.glb` | headless Blender Python; head, ears, nose bump, 4 hair styles, body, hips, sleeve, mitten hand, leg, shoe; AO baked into vertex colours |
-| Face, materials, avatar, motion | `js/chibi.js` | face = texture atlas (4 eye styles × 5 expressions) projected in the shader; `makeAvatar()` for walker/home/creator; `readParts()` |
-| In-app use | `index.html` (`V2` block, walker, home desk, creator preview) | 100 seated people are instanced per part (one draw call per part) |
-| Fallback | `assets/chars.glb` + code shapes (v1) | used if chibi.glb fails to load — keep working |
-| Lab | `tools/charlab.html` + `tools/charlab.mjs` | turnaround, faces, lineups, hair, top, measure |
-| Gate | `sh tools/char-gate.sh` | rebuild + lab measure + vendored `world_gate.py` (Blender Game Skills, MIT) |
-| App shots | `tools/charshots.mjs`, `tools/townshot.mjs` (RY=3.1 for a front view) | |
+## The figure
+- About **2.25 heads tall** (hair included), big round head that is widest just under the eyes and ends in a small round chin, slim body, small hands and feet. All measures: `tools/blender/people/common/base.py`; the numbers that are checked: `docs/character/model-sheet.json`.
+- Standing 1.44 to 1.62 m with hair. On a chair everybody's head is at the same height (seat .505, table .77, soles on a bar at .327).
+- No question for a sex anywhere. Calm looks and cute looks stand side by side.
 
-## Steps for any character change
-1. Read `references/design-spec.md` and the reference file for the part you touch (face, hair, clothing, materials, animation).
-2. Look at the references again (see `references/sources.md` for how to capture them locally; don't commit their images).
-3. Change the Blender script / `js/chibi.js`. Keep parts in the shared spaces (head centre / seat space / pivots) so everything stays swappable.
-4. `sh tools/char-gate.sh` → must print `OK` for all proportions and IoU ≥ 0.85 front, ≥ 0.80 side (Forms stage: ≥ 0.90 front).
-5. `cd tools && node charlab.mjs` (turn/face/lineup/hair/top) and `node charshots.mjs grand` — look at every image yourself.
-6. Independent review: spawn a separate reviewer agent that sees **only images** (refs + renders + diffs) and scores 10 categories × 10 (`references/verification.md`). Fix its top items; repeat until ≥ 85 and no "uncanny" flags.
-7. `node tools/walktest.mjs grand`, `focusfamily-check` skill, then PR with before/after images and the gate numbers.
+## The face carries the charm
+- It is drawn into the skin by `js/people/face.js`: 6 shapes of eyes, 7 moods (`open blink focus happy calm surprised sleepy`), brows, mouths, cheeks. Never eyes made of balls.
+- Big eyes with a strong upper lid, a dark upper half and a light lower half of the iris, two points of light, a small warm smile. A little blush low and outside.
+- `focus` is the face of somebody who studies: lids a little lower, eyes on the page, content. Never angry, never tired.
+- The fringe ends above the eyes (at most 8 % of an eye is covered). Eyes and mouth must be read in a picture of **40 px** (`js/faces.js`, view `bust`) and on the darkest and the lightest skin.
 
-## Hard rules
-- Proportions from the model sheet: ~2.2 heads tall, head ≈ 45 % of height, head wider than tall (1.0–1.15 incl. hair), head ≈ 2× torso width, legs 20–28 % of height, arms open ~30° when standing, mitten hands.
-- Faces are drawn into the skin (atlas), never floating spheres. Eyes below the head's middle, wide apart, two highlights (our signature).
-- Hair is ONE smooth fused mass (voxel remesh + smooth) built from a few big locks; rounded tips; no zig-zag hairline; no holes (scalp is solidified).
-- Matte materials: roughness ≥ 0.7, metalness 0, warm self-fill on skin. No glow/bloom on faces.
-- Japanese only on screen (creator labels, aria-labels).
-- Budgets: hair ≤ 6k tris, head ≤ 3.6k, other parts ≤ 1.4k; one draw call per part type for seated people.
+## Hair
+- Single locks in three widths with few large soft tips that turn the same way; a broken ring of light; tips lighter than the roots. No helmet, no zigzag, no thin lock that starts in the open, no dark slit between the layers.
+- **From behind is the view that a student has for the whole session.** A hair is finished only when its back is as lovely as its front.
+- Hair goes under every hat by itself (`ffPress`). Nobody makes a second version of a hair.
 
-## References
-design-spec · proportions · modeling · face · hair · clothing · materials · animation · anti-patterns · verification · external-skills · sources (all in `references/`).
+## Clothes, hats, things
+- Clear forms that can be read when small: collar, hem, cuff, one mark. White cloth has shade in lavender, black cloth is a dark blue or brown, never pure black or white.
+- Hats are soft and round. No dents, no flat facets, no dark creases: look from behind at 45 degrees. Brows stay free.
+- Nothing pokes through: hem and hand while walking, heel and trousers, skirt and seat, hair and chair, hood and hair.
+- A bib comes with its trousers (`ff_with`); a jacket closes over it (`ff_over`).
 
-## Done when
-Gate numbers pass, the reviewer's score is ≥ 85 with no uncanny flags, app shots (room, focus, town, creator) look right on PC and phone, walk test passes.
+## Light
+Two steps (light and shade) with a short soft edge, warm rose in the shade of skin, lilac in the shade of cloth, the colour of the hair deeper in its own shade. The figure takes the light of the scene: noon, golden evening, night with lamps. Faces must stay warm and readable at night. No shine on faces, no plastic.
+
+## Words
+Names in the closet are Japanese, short and easy. Ids and saved colours never change (`docs/character/people.md`).
+
+## Finished when
+1. seen standing, walking, at a desk; from the front, the side, 45 degrees behind and behind; by day, 17 and 20 o'clock;
+2. seen on light, middle and dark skin, with dark, middle and light hair;
+3. seen small (40 px, and across a room);
+4. `sh tools/char-gate.sh` is green and the weights of `docs/design/3d-budget.md` hold;
+5. somebody who sees only the pictures finds nothing that is stiff, cut, poking through, too dark or strange.

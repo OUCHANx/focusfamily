@@ -117,7 +117,7 @@ export function held(out, J, L, u) {
 		t.v.set(0, -0.02, 0).applyMatrix4(hand).add(t.a.set(s * f[0], f[1], f[2]));
 		return out.compose(t.v, t.q.setFromEuler(t.e.set(f[3], s * f[4], s * f[5], "XYZ")), ONE);
 	}
-	if (u.ff_pen) return out.compose(t.v.set(s * g[0], g[1], g[2]).applyMatrix4(hand), t.q.setFromEuler(t.e.set(0.55, 0, 0.45 * s, "XYZ")), ONE);
+	if (u.ff_pen) return out.compose(t.v.set(s * g[0], g[1], g[2]).applyMatrix4(hand), t.q.setFromEuler(t.e.set(0.62, 0, -0.42 * s, "XYZ")), ONE);
 	return out.compose(t.v.set(s * g[0], g[1], g[2]), t.q.setFromEuler(t.e.set(g[3], s * g[4], s * g[5], "XYZ")), ONE).premultiply(hand);
 }
 
@@ -192,6 +192,18 @@ export const mirrored = g =>
 		}
 		return c.setIndex(ix);
 	});
+/* long hair of somebody who bends over a book hangs straight down, else its ends would go through the back of the chair (space of the head) */
+export const hangs = g =>
+	once(g, "hangs", c => {
+		const p = c.getAttribute("position");
+		for (let i = 0; i < p.count; i++) p.setZ(i, p.getZ(i) - 0.27 * Math.max(0, -0.2 - p.getY(i)) * soft(0, 0.12, p.getZ(i)));
+		return c;
+	});
+/* does this hair reach the back of a chair? */
+export const reaches = g => {
+	if (!g.boundingBox) g.computeBoundingBox();
+	return g.boundingBox.min.y < -0.45 && g.boundingBox.max.z > 0.2;
+};
 /* a skirt or the hem of a long coat on a chair: in front it lies on the thighs and falls over the knees, behind it lies on the seat */
 export const onSeat = g =>
 	once(g, "seat", c => {

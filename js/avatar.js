@@ -474,7 +474,7 @@ export const CROWD = [
 	W(0, 2, 0, 2, X("top_varsity"), X("bottom_pants", NAVY), X("shoes_sneakers", "#f4584e"), {neck: X("neck_headphones"), bd: 2}),
 	W(3, 8, 7, 3, X("top_vest"), X("bottom_slacks"), X("shoes_sneakers", SUN), {mouth: 2}),
 	W(10, 9, 5, 1, X("top_hoodie"), X("bottom_skirt", "#f7ece2"), X("shoes_sneakers", PINK), {back: X("back_rucksack", PINK), faceAccessory: X("faceAccessory_bows"), ht: 0}),
-	W(2, 2, 4, 4, X("top_cardigan", NAVY), X("bottom_skirt_plain"), X("shoes_basic", "#33304a")),
+	W(2, 2, 4, 4, X("top_cardigan", "#8cb98c"), X("bottom_skirt_plain"), X("shoes_basic", "#33304a")),
 	W(13, 0, 2, 5, X("top_plain", INK), X("bottom_cargo"), X("shoes_sneakers", "#4a9d8f"), {cheek: 3, bd: 2}),
 	W(12, 1, 0, 2, X("top_gakuran"), X("bottom_slacks", "#3a3f5c"), X("shoes_sneakers")),
 	W(11, 3, 1, 4, X("top_sailor"), X("bottom_skirt_plain"), X("shoes_basic")),

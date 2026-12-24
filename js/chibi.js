@@ -5,11 +5,11 @@
      Crowd        many people: near ones one draw call for every kind of part, far ones one for every kind of outfit; one picture of all faces
    Rules for everything that can be worn: docs/character/people.md */
 import * as THREE from "three";
-import {readParts, M, CAP, BACK, LAMP, atlas, faceMat, hairMat, skinMat, clothMat, farMat, irisOf, inkOf, browOf, MOODS, PAL, JOINTS} from "./people/look.js";
+import {readParts, M, CAP, HIDDEN, BACK, LAMP, atlas, faceMat, hairMat, skinMat, clothMat, farMat, irisOf, inkOf, browOf, MOODS, PAL, JOINTS} from "./people/look.js";
 import {EYES} from "./people/face.js";
 import {poseOf, walk, wave, POSES, FOOT} from "./people/poses.js";
 import {doing, BOOK, TOP} from "./people/desk.js";
-import {joints, solve, held, onSeat, lowered, over, mirrored, isLong, SLOT, LIMBS} from "./people/body.js";
+import {joints, solve, held, onSeat, hangs, reaches, lowered, over, mirrored, isLong, SLOT, LIMBS} from "./people/body.js";
 import {SKINS as SKIN, HAIR_COLS as HAIR} from "./avatar.js";
 export {readParts, BACK, LAMP, M, MOODS, FOOT, POSES, poseOf, walk, wave, onSeat, atlas, doing, BOOK, TOP};
 
@@ -61,8 +61,8 @@ const pick = (P, kind, name, ...then) => {
 };
 const same = g => g,
 	HANDS = ["hand", "hand_open", "hand_grip", "hand_peace"];
-/* tops that close over a bib */
-const COATS = /blazer|gakuran|jacket|track|cardigan|duffle|raincoat|space/;
+/* tops that close over a bib: jackets and coats say so themselves (ff_over) */
+const closes = (P, top) => !!P[top]?.userData.ff_over || top === "top_cardigan";
 /* -> a list of pieces: {geo, seat (the shape on a chair), slot, limb, at (its place in the slot), mat: () => material, hand, item …} */
 export function piecesOf(P, look, at) {
 	const o = {...PLAIN, ...look},
@@ -78,23 +78,27 @@ export function piecesOf(P, look, at) {
 		shoe = has("shoe_" + o.shoe) || pick(P, "shoe_", "sneaker"),
 		hairPart = has(o.hairPart) || pick(P, "hair", "0"),
 		/* a bib comes with its trousers (ff_with) but moves with the chest; under a jacket nobody sees it */
-		extras = [...o.extras, ...(P[hips]?.userData.ff_with && !COATS.test(top) ? [{part: P[hips].userData.ff_with, col: o.bottomCol, acc: o.bottomAcc, bib: 1}] : [])].filter(e => P[e.part]),
+		extras = [...o.extras, ...(P[hips]?.userData.ff_with && !closes(P, top) ? [{part: P[hips].userData.ff_with, col: o.bottomCol, acc: o.bottomAcc, bib: 1}] : [])].filter(e => P[e.part]),
 		hat = extras.map(e => P[e.part].userData.ff_hat).find(Boolean) || null,
 		H = P[hairPart]?.userData || {},
+		/* a hood and a helmet hold the tails inside, with their ties */
+		inside = !!hat && (hat[1] > 1 || hat[3] > 1.15),
+		tail = inside && H.ff_tail ? HIDDEN : H.ff_tail,
 		/* shape: what is done to the part before it is worn; the shape for far away gets the same */
 		add = (name, slot, mat, more = {}) => name && P[name] && out.push({name, geo: (more.shape || same)(P[name]), shape: same, slot: SLOT[slot], mat, limb: null, at: null, ...more});
 	const cloth = (col, acc, acc2, more) => o => clothMat(col, {acc, acc2, ...more, ...o});
 	/* head */
 	add("head", "head", () => faceMat(o.skin, {hair: o.hair, at, row: o.face.row ?? o.face.shape ?? 0, hairNo: P.fringe?.no[hairPart] ?? -1, ...o.face}), {face: 1, own: "skin"});
-	add(hairPart, "head", () => hairMat(o.hair, {hat, tail: H.ff_tail}), {hair: 1, own: "hair", hat, tail: H.ff_tail});
+	add(hairPart, "head", () => hairMat(o.hair, {hat, tail}), {hair: 1, own: "hair", hat, tail, seat: P[hairPart] && reaches(P[hairPart]) ? hangs : null});
 	/* clothes */
 	add(top, "wear", cloth(o.cloth, o.acc, o.acc2), {seat: isLong(P[top]) ? onSeat : null, own: "cloth", colour: o.cloth, acc: o.acc, acc2: o.acc2});
 	const low = cloth(o.bottomCol, o.bottomAcc || o.acc, o.bottomAcc2 || o.acc2),
 		lowC = {own: "bottom", colour: o.bottomCol, acc: o.bottomAcc || o.acc, acc2: o.bottomAcc2 || o.acc2};
 	add(hips, skirt ? "wear" : "body", low, {seat: skirt ? onSeat : null, seatSlot: SLOT.body, ...lowC});
 	for (const e of extras) {
-		const u = P[e.part].userData,
-			c = {colour: e.col || "#ffffff", acc: e.acc || o.acc, acc2: e.acc2 || o.acc2},
+		const u = P[e.part].userData;
+		if (inside && u.ff_tie && H.ff_tail) continue;
+		const c = {colour: e.col || "#ffffff", acc: e.acc || o.acc, acc2: e.acc2 || o.acc2},
 			mat = cloth(c.colour, c.acc, c.acc2, {clear: u.ff_clear || 0});
 		if (e.hand) {
 			add(e.part, e.hand > 0 ? "handR" : "handL", mat, {item: e.hand > 0 ? "R" : "L", u, pen: e.pen, ...c});
@@ -402,7 +406,8 @@ function pressed(g, hat, tail) {
 		n = Math.hypot(hat[0], 1, hat[1]);
 	for (let i = 0; i < p.count; i++) {
 		const q = [p.getX(i) / h, p.getY(i) / h, p.getZ(i) / h];
-		if (tail && clay.getW(i) >= 0.5) {
+		if (tail === HIDDEN && clay.getW(i) >= 0.5) q[0] = q[1] = q[2] = 0;
+		else if (tail && clay.getW(i) >= 0.5) {
 			q[0] += Math.sign(q[0]) * tail[0];
 			q[1] += tail[1];
 			q[2] += tail[2];

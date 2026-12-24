@@ -83,7 +83,8 @@ vec3 ffAmb=ffSky*.6+ffGr*.25,ffLi=ffSun*.42+ffAmb;float ffY=dot(ffLi,ffW),ffYa=d
 vec3 ffT=mix(vec3(1.),ffLi/max(ffY,1e-3),FFTINT),ffTa=mix(vec3(1.),ffAmb/max(ffYa,1e-3),.42);float ffE=1.05*(1.-exp(-3.*ffY));
 vec3 ffN=normalize(normal),ffV=normalize(vViewPosition),ffLd=FFDIR;float ffA=vClay.r,ffH=dot(ffN,ffLd)*.5+.5,ffF=1.-clamp(dot(ffN,ffV),0.,1.);
 `;
-/* edge = where light turns to shade, soft = how short, shade = colour of the shade, deep = in the folds, tint = how much of the colour of the light is taken on */
+/* Dark hair and dark cloth keep a breath of blue in the shade, else a dark back is one black patch (person()).
+   edge = where light turns to shade, soft = how short, shade = colour of the shade, deep = in the folds, tint = how much of the colour of the light is taken on */
 const KIND = {
 	skin: {edge: 0.47, soft: 0.045, shade: [0.86, 0.57, 0.56], deep: [0.8, 0.52, 0.56], warm: 0.1, rim: 0.2, ao: 0.5, tint: 0.2,
 		/* light skin keeps its colour in the sun; a second, softer step before the shade */
@@ -117,9 +118,11 @@ vec3 ffBend(vec3 v,float w){float a=ffLimb.x*w,b=ffLimb.y*w;v.yz=mat2(cos(a),sin
    A hat brings a plane (ff_hat = [slope to the side, slope to the back, height, size]): hair above the plane x*slope + y + z*slope = height is pressed into CAP * size, over the last BAND below it
    the locks swell out again. Tails (locks with a number of .5 and more) hang on their tie and move with it to the place `ff_tail`, below the hat. size 0 = no hat. */
 export const CAP = {c: [0, 0.05, 0.024], r: [0.332, 0.322, 0.346], band: 0.075};
+/* instead of ff_tail: the tails are not seen (in a hood, in a helmet) */
+export const HIDDEN = [0, -9, 0];
 const PRESS = () => `
 uniform vec4 uHat;uniform vec3 uTail;
-vec3 ffPress(vec3 p,float no){if(uHat.w<.01)return p;p/=${f4(M.ff_kh)};p+=uTail*vec3(p.x<0.?-1.:1.,1.,1.)*step(.5,no);vec3 c=${v3(CAP.c)},r=${v3(CAP.r)},d=p-c,n=normalize(vec3(uHat.x,1.,uHat.y));
+vec3 ffPress(vec3 p,float no){if(uHat.w<.01)return p;p/=${f4(M.ff_kh)};if(no>=.5){if(uTail.y<-5.)p=vec3(0.);else p+=uTail*vec3(p.x<0.?-1.:1.,1.,1.);}vec3 c=${v3(CAP.c)},r=${v3(CAP.r)},d=p-c,n=normalize(vec3(uHat.x,1.,uHat.y));
 float far=length(d/r)/uHat.w,k=smoothstep(${f4(-CAP.band)},0.,dot(d,n)-uHat.z);return (c+d*mix(1.,far>1.?(1.+.022*(1.-exp(-(far-1.)*9.)))/far:1.,k))*${f4(M.ff_kh)};}
 `;
 
@@ -189,7 +192,7 @@ ${base}
 float ffX=ffH+(ffA-1.)*${k.ao.toFixed(3)},ffL=smoothstep(${f4(k.edge - k.soft)},${f4(k.edge + k.soft)},ffX)*smoothstep(.22,.70,ffSh);
 ${over}
 ${k.light}
-vec3 ffS=pow(c,vec3(1.14))*ffK*ffTa,col=mix(ffS,c*ffT,ffL);
+vec3 ffS=pow(c,vec3(1.14))*ffK*ffTa${kind === "skin" ? "" : "+vec3(.011,.010,.022)*(1.-smoothstep(.0,.10,dot(c,ffW)))"},col=mix(ffS,c*ffT,ffL);
 col=mix(col,col*${v3(k.deep)},smoothstep(.55,.12,ffA));
 col*=mix(.95,1.045,smoothstep(.25,.95,ffH));
 ${k.warm ? `col+=c*vec3(1.,.16,.10)*${k.warm.toFixed(3)}*ffL*(1.-ffL)*4.;` : ""}

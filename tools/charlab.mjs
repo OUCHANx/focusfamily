@@ -7,5 +7,5 @@ const b=await chromium.launch({executablePath:process.env.CHROME||'/opt/pw-brows
 for(const q of process.argv.length>3?process.argv.slice(3):['view=looks&light=day','view=looks&light=night&from=10','view=desk&light=day','view=far&light=day','view=eyes','view=many']){
   const p=await b.newPage({viewport:{width:W,height:H}}),errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error'||m.type()==='warning'&&/THREE|shader|GL_INVALID/i.test(m.text()))errs.push(m.text().slice(0,1500))});
   await p.goto(`http://127.0.0.1:${srv.address().port}/tools/charlab.html?${q}`);try{await p.waitForFunction(()=>window.ready,null,{timeout:90000})}catch{errs.push('timeout')}
-  const f=path.join(OUT,q.replace(/view=|light=/g,'').replace(/[=&]+/g,'-')+'.jpg');await p.screenshot({path:f,type:'jpeg',quality:88});console.log(f,JSON.stringify(await p.evaluate(()=>window.result||null)),errs.join(' | '));bad+=errs.length;await p.close()}
+  const f=path.join(OUT,q.replace(/view=|light=/g,'').replace(/[=&:,]+/g,'-')+'.jpg');await p.locator('canvas').screenshot({path:f,type:'jpeg',quality:88});console.log(f,JSON.stringify(await p.evaluate(()=>window.result||null)),errs.join(' | '));bad+=errs.length;await p.close()}
 await b.close();srv.close();process.exit(bad?1:0);

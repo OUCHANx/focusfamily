@@ -20,7 +20,7 @@ Text counts gzipped, .glb, pictures and letters as they are: GitHub Pages does n
 | What | Limit (kB) | Measured 2026-12-23 | Before |
 |---|---|---|---|
 | `first visit: town` | 3400 | 3,293 | 12,535 |
-| `first visit: first room` | 3650 | 3,522 | 12,548 |
+| `first visit: first room` | 3650 | 3,592 | 12,548 |
 
 Hard ceiling for the first town view: 5 MB. Of today's 3.3 MB: 3D files 2.1 MB, letters 0.35 MB, the page 0.27 MB, three.js 0.23 MB, small pictures, icons and scripts 0.3 MB, the server's script 0.06 MB.
 
@@ -34,7 +34,7 @@ No single .glb over 1.5 MB. A line with `*` is the sum of the files it matches.
 | `assets/plaza.glb` | 620 | town |
 | `assets/plaza.json` | 5 | town |
 | `assets/buildings.glb` | 430 | town |
-| `assets/bld/library.glb` | 150 | town |
+| `assets/bld/library.glb` | 160 | town |
 | `assets/props.glb` | 20 | rooms, My Home (fetched ahead 4 s after the town stands) |
 | `assets/kaykit.glb` | 190 | rooms, My Home (same) |
 | `assets/kit.glb` | 30 | rooms, My Home (same) |
@@ -43,7 +43,7 @@ No single .glb over 1.5 MB. A line with `*` is the sum of the files it matches.
 | `all 3D files` | 2500 | |
 | `assets/ui/*.webp` | 130 | with the panels |
 | `assets/ui/fx/*.webp` | 75 | with a reward |
-| `assets/items/*.png` | 420 | in the shop, one by one |
+| `assets/items/*.png` | 500 | in the shop, one by one as they scroll into view (32 things since the three large ones of December 2026) |
 | `assets/skins/*.png` | 240 | in the closet, one by one |
 | `places/s/*.webp` | 160 | lists of rooms, only the cards in view |
 | `places/*.webp` | 470 | the big room card, one at a time (without a connection the small one takes its place) |
@@ -60,32 +60,36 @@ Counted at the WebGL calls, normal quality, 1280x800, with the sample people. `<
 
 Until 2026-12-23 `scenes.mjs` photographed every room with the seats of the library (they are laid out when the page starts). "Before" still has those numbers; the limits and "Measured" are with each room's own seats. The views from above show the whole room since then: a few more draw calls (all walls, all seats, the ground, coarser shapes for people further away), fewer triangles.
 
+Raised on 2026-12-24 (`train-seat`, `light`, `light-seat`, `obs`, `obs-seat`, `wa`, `wa-seat`, `bloom-seat`), measured again after the shared start, the records and the store had been joined with the 3D work: at most three sample people sit in a room now, apart from one another, across the table or beside my seat, so other people are in these pictures than on 23 December. All of them stay under 100,000 triangles (the town: 265,000).
+
+Raised on 2026-12-23: `night` and `night-seat`, because the late-night hall got its window wall with the town, pin boards, a kettle corner and round partitions (it now costs as much as the café); `wa-seat`, because its walls are real shoji and shelves instead of flat pictures (the four lanterns are gone); the seats of `obs` and `light` by two draw calls for the 灯り精 on my desk (body, eyes, shine, light on the desk: up to 4 calls, 1,600 to 2,800 triangles).
+
 | Scene | Triangles | Draw calls | Triangles, moved | Draw calls, moved | Pictures (kB) | Measured 2026-12-23 | Before |
 |---|---|---|---|---|---|---|---|
-| `town` | 265,000 | 118 | 530,000 | 208 | 46,500 | 256,628 / 112, 511,164 / 200, 45,100 kB | 253,863 / 152, 508,331 / 282 |
-| `home` | 30,000 | 147 | 30,000 | 147 | 58,500 | 26,714 / 141, 26,714 / 141, 56,377 kB | 12,765 / 80, 25,495 / 139 |
-| `grand` | 380,000 | 112 | 730,000 | 164 | 48,500 | 363,151 / 104, 702,826 / 155, 46,608 kB | 1,390,163 / 524, 2,755,457 / 828 |
-| `grand-seat` | 280,000 | 81 | 770,000 | 154 | 48,500 | 266,065 / 74, 745,364 / 145, 46,608 kB | 1,333,568 / 153, 2,677,329 / 450 |
-| `class` | 155,000 | 97 | 300,000 | 149 | 50,000 | 145,454 / 91, 284,374 / 140, 48,748 kB | 1,195,023 / 336, 2,380,939 / 536 |
-| `class-seat` | 140,000 | 91 | 265,000 | 137 | 50,000 | 129,825 / 85, 252,738 / 128, 48,486 kB | 1,165,747 / 84, 2,345,005 / 277 |
-| `train` | 100,000 | 82 | 100,000 | 82 | 52,000 | 93,012 / 77, 93,012 / 77, 50,343 kB | 1,169,675 / 136, 1,169,675 / 136 |
-| `train-seat` | 80,000 | 69 | 85,000 | 71 | 52,000 | 72,965 / 64, 78,927 / 66, 50,343 kB | 1,157,091 / 72, 1,157,091 / 72 |
-| `cafe` | 95,000 | 102 | 95,000 | 102 | 58,000 | 86,079 / 96, 86,079 / 96, 55,913 kB | 1,175,147 / 153, 1,175,147 / 153 |
-| `cafe-seat` | 95,000 | 81 | 100,000 | 83 | 58,000 | 87,482 / 75, 93,986 / 77, 55,913 kB | 1,158,455 / 69, 1,158,455 / 69 |
-| `light` | 80,000 | 65 | 80,000 | 65 | 49,000 | 75,797 / 60, 75,797 / 60, 47,219 kB | 1,161,780 / 85, 1,161,780 / 85 |
-| `light-seat` | 45,000 | 54 | 50,000 | 56 | 49,000 | 40,034 / 50, 45,996 / 52, 47,219 kB | 1,150,266 / 54, 1,150,266 / 54 |
-| `obs` | 80,000 | 75 | 80,000 | 75 | 49,000 | 72,874 / 70, 72,874 / 70, 47,525 kB | 1,171,916 / 101, 1,171,916 / 101 |
-| `obs-seat` | 45,000 | 42 | 50,000 | 44 | 49,000 | 38,612 / 39, 46,200 / 41, 47,525 kB | 1,162,974 / 63, 1,162,974 / 63 |
-| `green` | 112,000 | 96 | 112,000 | 96 | 53,500 | 106,453 / 90, 106,453 / 90, 51,066 kB | 1,182,329 / 294, 1,182,329 / 294 |
-| `green-seat` | 125,000 | 88 | 130,000 | 90 | 53,500 | 119,176 / 82, 123,512 / 84, 51,066 kB | 1,158,416 / 106, 1,158,416 / 106 |
-| `wa` | 90,000 | 80 | 90,000 | 80 | 53,000 | 83,755 / 74, 83,755 / 74, 51,021 kB | 1,167,174 / 100, 1,167,174 / 100 |
-| `wa-seat` | 55,000 | 61 | 60,000 | 64 | 53,000 | 50,014 / 57, 55,434 / 59, 51,021 kB | 1,157,636 / 57, 1,157,636 / 57 |
-| `roof` | 145,000 | 108 | 145,000 | 108 | 48,000 | 131,746 / 102, 131,746 / 102, 46,193 kB | 1,185,481 / 178, 1,185,481 / 178 |
-| `roof-seat` | 95,000 | 82 | 100,000 | 84 | 48,000 | 82,880 / 76, 92,094 / 78, 46,193 kB | 1,161,010 / 89, 1,161,010 / 89 |
-| `bloom` | 110,000 | 96 | 110,000 | 96 | 55,500 | 101,738 / 90, 101,738 / 90, 53,555 kB | 1,175,793 / 249, 1,175,793 / 249 |
-| `bloom-seat` | 90,000 | 72 | 95,000 | 74 | 55,500 | 84,810 / 67, 89,146 / 69, 53,555 kB | 1,159,647 / 77, 1,159,647 / 77 |
-| `night` | 130,000 | 86 | 130,000 | 86 | 47,500 | 119,070 / 81, 119,070 / 81, 46,105 kB | 1,181,893 / 111, 1,181,893 / 111 |
-| `night-seat` | 115,000 | 68 | 125,000 | 70 | 47,500 | 109,673 / 63, 115,635 / 65, 46,105 kB | 1,170,441 / 57, 1,170,441 / 57 |
+| `town` | 265,000 | 118 | 530,000 | 208 | 46,500 | 254,374 / 113, 506,528 / 201, 45,187 kB | 253,863 / 152, 508,331 / 282 |
+| `home` | 30,000 | 147 | 30,000 | 147 | 58,500 | 26,714 / 141, 26,714 / 141, 56,465 kB | 12,765 / 80, 25,495 / 139 |
+| `grand` | 380,000 | 112 | 730,000 | 164 | 48,500 | 367,063 / 108, 710,096 / 159, 46,849 kB | 1,390,163 / 524, 2,755,457 / 828 |
+| `grand-seat` | 280,000 | 81 | 770,000 | 154 | 48,500 | 261,044 / 77, 742,594 / 150, 46,849 kB | 1,333,568 / 153, 2,677,329 / 450 |
+| `class` | 155,000 | 97 | 300,000 | 149 | 50,000 | 139,496 / 93, 272,300 / 142, 48,857 kB | 1,195,023 / 336, 2,380,939 / 536 |
+| `class-seat` | 140,000 | 91 | 265,000 | 137 | 50,000 | 125,178 / 88, 244,182 / 133, 48,857 kB | 1,165,747 / 84, 2,345,005 / 277 |
+| `train` | 100,000 | 82 | 100,000 | 82 | 52,000 | 89,753 / 79, 89,753 / 79, 50,452 kB | 1,169,675 / 136, 1,169,675 / 136 |
+| `train-seat` | 92,000 | 70 | 97,000 | 72 | 52,000 | 86,417 / 68, 91,233 / 70, 50,452 kB (24 December) | 1,157,091 / 72, 1,157,091 / 72 |
+| `cafe` | 95,000 | 102 | 95,000 | 102 | 58,000 | 84,245 / 98, 84,245 / 98, 56,022 kB | 1,175,147 / 153, 1,175,147 / 153 |
+| `cafe-seat` | 95,000 | 81 | 100,000 | 83 | 58,000 | 85,591 / 78, 92,767 / 80, 56,022 kB | 1,158,455 / 69, 1,158,455 / 69 |
+| `light` | 88,000 | 66 | 88,000 | 66 | 49,000 | 82,528 / 64, 82,528 / 64, 47,328 kB (24 December) | 1,161,780 / 85, 1,161,780 / 85 |
+| `light-seat` | 57,000 | 56 | 63,000 | 58 | 49,000 | 53,173 / 52, 59,193 / 54, 47,328 kB (24 December) | 1,150,266 / 54, 1,150,266 / 54 |
+| `obs` | 87,000 | 75 | 87,000 | 75 | 49,000 | 81,590 / 73, 81,590 / 73, 47,635 kB (24 December) | 1,171,916 / 101, 1,171,916 / 101 |
+| `obs-seat` | 66,000 | 54 | 75,000 | 56 | 49,000 | 62,005 / 52, 70,433 / 54, 47,635 kB (24 December) | 1,162,974 / 63, 1,162,974 / 63 |
+| `green` | 112,000 | 96 | 112,000 | 96 | 53,500 | 93,293 / 87, 93,293 / 87, 51,151 kB | 1,182,329 / 294, 1,182,329 / 294 |
+| `green-seat` | 125,000 | 88 | 130,000 | 90 | 53,500 | 104,783 / 80, 109,567 / 82, 51,151 kB | 1,158,416 / 106, 1,158,416 / 106 |
+| `wa` | 100,000 | 80 | 100,000 | 80 | 53,000 | 94,007 / 75, 94,007 / 75, 49,425 kB (24 December) | 1,167,174 / 100, 1,167,174 / 100 |
+| `wa-seat` | 59,000 | 69 | 70,000 | 77 | 53,000 | 55,402 / 62, 65,430 / 75, 49,425 kB (24 December) | 1,157,636 / 57, 1,157,636 / 57 |
+| `roof` | 145,000 | 108 | 145,000 | 108 | 48,000 | 133,273 / 93, 133,273 / 93, 46,236 kB | 1,185,481 / 178, 1,185,481 / 178 |
+| `roof-seat` | 95,000 | 82 | 100,000 | 84 | 48,000 | 87,429 / 69, 97,595 / 71, 46,236 kB | 1,161,010 / 89, 1,161,010 / 89 |
+| `bloom` | 110,000 | 96 | 110,000 | 96 | 55,500 | 98,447 / 92, 98,447 / 92, 53,664 kB | 1,175,793 / 249, 1,175,793 / 249 |
+| `bloom-seat` | 97,000 | 72 | 102,000 | 74 | 55,500 | 91,041 / 67, 95,857 / 69, 53,664 kB (24 December) | 1,159,647 / 77, 1,159,647 / 77 |
+| `night` | 142,000 | 101 | 142,000 | 101 | 50,000 | 135,244 / 96, 135,244 / 96, 48,180 kB | 1,181,893 / 111, 1,181,893 / 111 |
+| `night-seat` | 132,000 | 88 | 139,000 | 90 | 50,000 | 125,924 / 84, 132,502 / 86, 48,180 kB | 1,170,441 / 57, 1,170,441 / 57 |
 
 The rule behind the lines: averaged over the frames of a scene left alone, any room stays under 500,000 triangles and 150 draw calls, the town under 300,000 and 150 (`node perf.mjs cost`). What keeps it there:
 
@@ -154,9 +158,17 @@ The graphics context can go away at any moment, also in the middle of building (
 
 `node tools/perf.mjs` checks all of this and exits 1 when a rule is broken; run it before every pull request that touches the scene, the render loop or the presence messages.
 
+## Soft shade: why things stand and do not float
+
+- **Baked** (`shade()` in `tools/blender/common.py`): Cycles measures on the processor how open every corner of a shape is, and writes it into its vertex colours; the material multiplies its colour with it. It costs no picture, no draw call and about 70 kB in all. The town, the buildings, the furniture, chairs and books have it; people keep their own weaker one, faces have none. `kaykit` and `library` have no script here, so `tools/blender/shade.py` adds it to the masters in `tools/models/`. The colours of KayKit's own picture are pulled towards `PAL` on the way (`tint()` in `tools/blender/kaykit.py`), so its furniture belongs to the same world; after a change of `PAL` run `sh tools/build-assets.sh kaykit` and then `node tools/itemshots.mjs` (the pictures in the shop).
+- The darkest corner keeps at least 55 % of its colour (`tools/pack-glb.mjs` stops below that). Shapes that are nearly evenly bright carry no shade.
+- In the files of `shade: 1` (`tools/pack-glb.mjs`) only the red channel holds the shade, which packs three times smaller; `greyShade` in index.html makes it grey again. A new file of this kind needs its name in `SHADE_FILES`. `props.glb` has real colours instead: alpha 1 keeps the own colour (pages, bands), alpha 0 takes the colour of the desk, .25 and .5 are the two upper covers of a pile, which get one of four colours each by their place (`bookMat`).
+- **On the ground** (`standOn` in index.html): one draw call paints a soft dark rim around the foot of everything that stands on the floor of a room, 2 triangles each, also in かるい. It reads the places from the shapes themselves, so a new shelf or plant needs nothing. The shade of a wall goes away with the wall (`uShown`), and My Home gets a new one at every change (`my.stands`). In the town the places come from the layout of the houses, trees and lamps.
+- **A free chair** is a pale ring on the floor (`freeRing`, one draw call), only while the student is choosing. Chairs have the colours of their room (`CHAIR`, a new room needs a line; a fourth colour for the ring where the floor is white). In the late-night hall and the library the desks hide the floor: there it lies around the back of the chair (`closed`). Whoever sits gets clothes that end on the seat (`onSeat` in js/chibi.js). Check: `node tools/chairtest.mjs`.
+
 ## How a 3D file gets small
 
-`tools/build-assets.sh` is the only way a file gets into `assets/`: Blender script → plain file in `tools/build/` → `tools/pack-glb.mjs` → `assets/`. Packing takes out shapes no code uses, stores positions with 14 bits (people, props) or 16 bits (town: thin layers lie on each other) and normals with 10 bits, drops picture coordinates where there is no picture, turns pictures into WebP and compresses with EXT_meshopt_compression. Names, places, materials and extras stay. It stops when a shape is lost, changes its size or loses visible triangles.
+`tools/build-assets.sh` is the only way a file gets into `assets/`: Blender script → plain file in `tools/build/` → `tools/pack-glb.mjs` → `assets/`. Packing takes out shapes no code uses, stores positions with 13 bits (furniture), 14 bits (people, buildings, props) or 16 bits (town: thin layers lie on each other) and normals with 10 bits, drops picture coordinates where there is no picture, turns pictures into WebP and compresses with EXT_meshopt_compression. Names, places, materials and extras stay. It stops when a shape is lost, changes its size or loses visible triangles.
 
 Ways to call it: `sh tools/build-assets.sh` (all), `sh tools/build-assets.sh plaza props` (some), `PICTURES=1` (also preview pictures in `tools/shots/build/`, Cycles, works without a screen), `PACK_ONLY=1` (no Blender, only pack again), `KAYKIT=<folder with clones of the KayKit repos>` (rebuild that master). `chibi` is built by `build_character.py` of the character skill; `kit.glb` and `town.glb` both come from `town.py`.
 

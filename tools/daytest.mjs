@@ -34,7 +34,7 @@ const at = s => Date.parse(s + "+09:00"),
 	/* the study day in Japan */
 	key = ms => new Date(ms + 5 * 36e5).toISOString().slice(0, 10),
 	rec = (s, min, subjName = "英語", o = {}) => ({id: s + min, start: at(s), end: at(s) + min * 6e4, min, subj: "", subjName, cat: "lang", memo: "", mode: min, pauses: 0, pausedMin: 0, leaves: 0, seat: 3, map: "grand", ...o}),
-	QUESTS = {qc: Object.fromEntries("1-first 1-home 1-decor 1-exam 2-hour 2-streak2 2-friend 2-gift 3-five 3-streak5 3-open5 3-rooms3".split(" ").map(k => [k, true])), qb: {1: true, 2: true, 3: true}},
+	QUESTS = {qc: Object.fromEntries("1-first 1-read 1-home 1-decor 1-exam 2-hour 2-streak2 2-friend 2-gift 3-five 3-streak5 3-open5 3-rooms3".split(" ").map(k => [k, true])), qb: {1: true, 2: true, 3: true}},
 	LOSS = /途切れ|とぎれ|失敗|連続|サボ|やり残し/;
 
 if (on("a")) {
@@ -157,8 +157,8 @@ if (on("b")) {
 	/* before: 星を数える人 (sleepy) opened with a streak of 3 days, 雨の日の散歩人 with 7, 学園 with 10 sessions of any length */
 	const old = [...["08", "09", "10", "11", "12", "13", "14"].map(d => rec(`2026-12-${d}T20:00`, 5)), rec("2026-12-23T10:00", 40), rec("2026-12-23T11:00", 5), rec("2026-12-23T12:00", 5)],
 		v = await app("2026-12-23T18:00", {prefs: {...BASE, v: 3, goal: "other", qc: {"1-first": true}}, sessions: old, mycity: CITY});
-	const s = await v.js(`()=>{const l=Day.looks();return {v:P.v,rh:P.rh,l,open:["sleepy","rainy","campus","studio"].map(k=>AVM.skinStatus(k,l).open),ak:MC.akari,days,streak5:Quests.CH[2].qs[1].get(),first:Quests.CH[0].qs[0].get(),now:Day.now()}}`);
-	ok("b: the step ran once and wrote down the best row and the short sessions", s.v === 4 && s.rh.d === 7 && s.rh.s === 9, s);
+	const s = await v.js(`()=>{const l=Day.looks();return {v:P.v,rh:P.rh,l,open:["sleepy","rainy","campus","studio"].map(k=>AVM.skinStatus(k,l).open),ak:MC.akari,days,streak5:Quests.val(Quests.CH[2],Quests.CH[2].qs[1]),first:Quests.val(Quests.CH[0],Quests.CH[0].qs[0]),now:Day.now()}}`);
+	ok("b: the step ran once and wrote down the best row and the short sessions", s.v === 5 && s.rh.d === 7 && s.rh.s === 9, s);
 	ok("b: looks from a row or from 10 sessions stay open, the others not", s.open.join() === "true,true,true,false", s.open);
 	ok("b: the quests that counted before still count", s.streak5 === 5 && s.first >= 1, s);
 	ok("b: nothing is paid or stamped for days before", s.ak === 100 && !Object.keys(s.days).length, s);
@@ -166,10 +166,10 @@ if (on("b")) {
 	await v.p.reload();
 	await v.until(() => window.__in, null, 40000, "again");
 	await wait(600);
-	ok("b: nothing changes at the next start", JSON.stringify(await v.js("()=>[P.v,P.rh,MC.akari]")) === JSON.stringify([4, s.rh, 100]));
+	ok("b: nothing changes at the next start", JSON.stringify(await v.js("()=>[P.v,P.rh,MC.akari]")) === JSON.stringify([5, s.rh, 100]));
 	await end(v, "b");
 	const n = await app("2026-12-23T18:00", {});
-	ok("b: a new visitor", await n.js("()=>P.v===4&&P.rh.d===0&&Day.now().goal===30&&!Day.week().n"));
+	ok("b: a new visitor", await n.js("()=>P.v===5&&P.rh.d===0&&Day.now().goal===30&&!Day.week().n"));
 	ok("b: no ring before the first session", !(await n.has("#placeChip .ring")));
 	await end(n, "b new");
 }
@@ -180,7 +180,7 @@ if (on("c")) {
 		ak = () => v.js("()=>MC.akari");
 	let r = await v.study("2026-12-13T20:00", 25, "2026-12-13T20:25");
 	const q1 = await v.js("()=>Object.keys(P.qc).length*20");
-	ok("c: the first card: 25 + 10, the first task and the first quests; no word about the goal", /1回集中する \+5/.test(r) && !/今日の目標/.test(r) && (await ak()) === 140 + q1, [r, await ak()]);
+	ok("c: the first card: 25 + 10, the first task and the first quests; no word about the goal", /はじめて15分以上集中する \+20.*ほか2つ \+25/.test(r) && !/今日の目標/.test(r) && (await ak()) === 140 + q1, [r, await ak()]);
 	/* from here on only sessions and tasks */
 	await v.js(`()=>{P.qc=${JSON.stringify(QUESTS.qc)};P.qb={1:true,2:true,3:true};MC.akari=140;saveP();saveMC()}`);
 	/* 23:50 to 00:15, still Sunday: the goal of 30 is reached, the goal comes with this card */
@@ -217,14 +217,14 @@ if (on("c")) {
 	words.push(r, await v.js('()=>{openDay();return $("day").innerText}'));
 	await v.shot("sheet");
 	await v.js('()=>{$("day").close();openCal();return 1}');
-	await wait(300);
+	await wait(600);
 	await v.shot("calendar");
-	const cal = await v.p.evaluate(() => ({t: document.querySelector("#cal").innerText, n: document.querySelectorAll("#calGrid .stamp").length}));
+	const cal = await v.p.evaluate(() => ({t: document.querySelector("#lgMonth").innerText + document.querySelector("#calGrid").innerText, n: document.querySelectorAll("#calGrid .stamp").length}));
 	ok("c: the calendar has one stamp, on the reached day", cal.n === 1 && /目標達成 1日/.test(cal.t), cal);
-	await v.p.evaluate(() => (document.querySelector("#cal").close(), (location.hash = "#log")));
+	await v.p.evaluate(() => (location.hash = "#log"));
 	await wait(400);
 	words.push(cal.t, await v.p.evaluate(() => document.querySelector("#v-log").innerText));
-	await v.js('()=>{$("cal").open||0;openStore("closet");return 1}');
+	await v.js('()=>{openStore("closet");return 1}');
 	words.push(await v.js('()=>$("shop").innerText'), await v.js('()=>{$("shop").close();openQuests();return $("quests").innerText}'));
 	ok("c: no word of loss anywhere", !words.some(x => LOSS.test(x)), words.map(x => x.match(LOSS)));
 	ok("c: others are not told the days", !/Day\.|week\(\)/.test(await v.js("()=>String(Presence.sendProfile)")) && /p_streak: 0/.test(await v.js("()=>String(Presence.sendProfile)")));
@@ -394,7 +394,7 @@ if (on("g")) {
 	let r = await v.study("2026-12-23T16:00", 25, "2026-12-23T16:25");
 	const ak = await v.js("()=>MC.akari");
 	ok("g: 1 of 3: the minutes, the sum, what あかり are for", /25 分 集中しました/.test(r) && /\+35/.test(r) && /交換できます/.test(r) && !/生まれました|また来て/.test(r), r);
-	ok("g: the first quests and the first task are paid in the card", /はじめて15分以上集中する \+20/.test(r) && /1回集中する \+5/.test(r) && ak === 35 + 20 + 20 + 5, [r, ak]);
+	ok("g: the first quests and the first task are paid in the card", /はじめて15分以上集中する \+20/.test(r) && /ほか2つ \+25/.test(r) && ak === 35 + 20 + 20 + 20 + 5, [r, ak]);
 	ok("g: nothing else is offered on it", !(await v.has("#reward .bkr")) && !(await v.has("#reward .rlink")));
 	await fits(v, "#reward", "first-1");
 	await v.tap("#rwGoOn");
@@ -569,9 +569,9 @@ if (on("m")) {
 	v = await app("2026-12-23T16:00", {prefs: {...BASE, goal: "juken"}});
 	x = await v.study("2026-12-23T16:00", 25, "2026-12-23T16:25");
 	ok("m: a new home: the first card does not pay for a thing that nobody placed", (await v.js("()=>MC.items.length")) === 8 && !/置く/.test(x) && !(await v.get("prefs")).qc?.["1-decor"], x);
-	await v.js('()=>{$("reward").hidden=true;MC.items.push({k:MC.nk++,t:"bench",x:3,z:3,r:0});saveMC()}');
+	await v.js('()=>{$("reward").hidden=true;MC.items.push({k:MC.nk++,t:"bench",x:3,z:3,r:0,p:Date.now()});saveMC()}');
 	x = await v.study("2026-12-23T16:31", 25, "2026-12-23T16:56");
-	ok("m: placed by the student: paid", /マイホームにものを1つ置く \+20/.test(x), x);
+	ok("m: placed by the student: paid", /できたこと 2つ|マイホームにものを1つ置く/.test(x) && !!(await v.get("prefs")).qc?.["1-decor"], x);
 	/* the third session reaches the goal of a new student and opens the most: told right under the sum, whole and without scrolling */
 	await v.js('()=>{$("reward").hidden=true;setGoal(75,true)}');
 	x = await v.study("2026-12-23T17:05", 25, "2026-12-23T17:30");
@@ -695,7 +695,7 @@ if (on("k")) {
 	await v.tap("#rwRead");
 	await wait(900);
 	ok("k: the reader opens over the card", (await v.p.evaluate(() => document.querySelector("#book").open)) && /放課後の鐘/.test(await v.text("#bookNo")));
-	ok("k: read: the dot is gone", (await dots()).join() === "false,false", await dots());
+	ok("k: read: the dot at 物語 is gone; the one at その他 now stands for the quest of reading", (await dots())[0] === false && (await dots())[1] === (await v.js("()=>Quests.claimable()")), await dots());
 	for (const [w, h] of LOW) {
 		await v.p.setViewportSize({width: w, height: h});
 		await wait(350);

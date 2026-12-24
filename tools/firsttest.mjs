@@ -195,20 +195,20 @@ await part("d", async () => {
 	}
 	await end(o, "d");
 });
-/* e: only real people are counted; samples say so, and make room for three real students */
+/* e: only real people are counted; samples (three at most) say so, and make room for three real students */
 await part("e", async () => {
 	const v = await open({prefs: {...ROOM, onboarded: true, helloD: "2999-12-31"}, sessions: DONE}, {w: 1280, h: 800}, "#room");
 	await room(v);
 	await wait(1500);
 	const chip = await v.text("#placeChip");
-	ok("e: me and the samples apart", /いま1人・ ?見本\d+人/.test(chip), chip);
+	ok("e: without a connection the chip says that the number is not known, and counts no samples", /人数はわかりません/.test(chip) && !/見本/.test(chip), chip);
 	await v.tap("#placeChip");
 	await wait(600);
 	const pl = await v.p.evaluate(() => {
 		const s = [...document.querySelectorAll("#people button")];
 		return {n: s.length, marked: s.filter(x => /見本/.test(x.innerText)).length, flag: /[\u{1F1E6}-\u{1F1FF}]/u.test(document.querySelector("#people").innerText)};
 	});
-	ok("e: everybody but me is marked in the list, no flags", pl.n > 3 && pl.marked === pl.n - 1 && !pl.flag, pl);
+	ok("e: everybody but me is marked in the list, three at most, no flags", pl.n > 1 && pl.n <= 4 && pl.marked === pl.n - 1 && !pl.flag, pl);
 	await v.p.evaluate(() => [...document.querySelectorAll("#people button")].find(x => /見本/.test(x.innerText)).click());
 	await v.p.keyboard.press("Escape");
 	await wait(900);
@@ -216,7 +216,7 @@ await part("e", async () => {
 		const e = document.querySelector("#prof");
 		return {t: e.innerText, b: e.querySelectorAll("button:not(.x)").length};
 	});
-	ok("e: a sample's profile says why it is here and nothing invented", /人が少ない時間でも/.test(pf.t) && !pf.b && !/時間集中|連続|回/.test(pf.t), pf);
+	ok("e: a sample's profile says why it is here and nothing invented", /ほんとうの人ではありません/.test(pf.t) && !pf.b && !/時間集中|連続|回/.test(pf.t), pf);
 	/* 席 → 全体 → 歩く: from the walking view the names of the people around are in sight */
 	await v.p.evaluate(() => [1, 2].forEach(() => document.querySelector("#b-view").click()));
 	await wait(1500);
@@ -292,19 +292,17 @@ await part("g", async () => {
 	ok("g: the third card says that the closet is open now", /クローゼット、ストア、クエストが開きました/.test(r3) && (await prefs(v)).closetOpen === true, r3);
 	await v.tap("#rwExam");
 	await wait(400);
-	await v.tap("#edGo");
-	ok("g: asks which exam", /えらんで/.test(await v.text("#edMsg")));
-	await v.tap('#edKind [data-k="tplHigh"]');
-	await v.p.fill("#edDate", "2025-01-18");
-	await v.tap("#edGo");
-	ok("g: a day that is over is refused", /過ぎています/.test(await v.text("#edMsg")) && !(await prefs(v)).exams?.length && (await has(v, "#examD")), await v.text("#edMsg"));
-	await v.p.fill("#edDate", "2027-02-20");
+	await v.tap('#plKinds [data-pk="high"]');
+	await v.p.fill("#plDate", "2025-01-18");
+	await v.tap("#plOk");
+	ok("g: a day that is over is refused", /過ぎています/.test(await v.text("#plMsg")) && !(await prefs(v)).exams?.length && (await has(v, "#planD")), await v.text("#plMsg"));
+	await v.p.fill("#plDate", "2027-02-20");
 	await shot(v, "exam-sheet");
 	const n0 = (await prefs(v)).subjects?.length || 0;
-	await v.tap("#edGo");
+	await v.tap("#plOk");
 	await wait(500);
 	const p = await prefs(v);
-	ok("g: date and subjects are in", p.exams?.length === 1 && p.exams[0].date === "2027-02-20" && p.subjects.length >= n0, p.exams);
+	ok("g: date and subjects are in", p.exams?.length === 1 && p.exams[0].date === "2027-02-20" && p.subjects.length >= n0 && p.subjects.some(s => s.goal > 0), p.exams);
 	/* the story comes after the card, as its present: never on it, and with no second orange button */
 	ok("g: nothing about the story on the reward card", !/物語|章/.test(r), r);
 	const c1 = await v.text("#bcard");

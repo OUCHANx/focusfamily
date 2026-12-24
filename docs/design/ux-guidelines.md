@@ -10,12 +10,12 @@ Every change must keep this flow at most one tap per step.
 2. **One decision per moment.** The building card asks one thing (入る). The timer asks minutes (with a preset) and subject (optional).
 3. **Never trap.** Every panel closes by ×, Esc, tapping outside (dialogs) or dragging down (phone sheets). 町 in the bar always leads one step back: it closes what is open, leaves a page, asks どこへ行く？ on a seat, and leads out of a room or マイホーム.
 4. **Explain locked things.** A disabled control states the condition and the progress (あと30分集中すると開きます).
-5. **Undo over confirm.** Removing a friend or deleting a record shows a toast with 元に戻す for 5 s; confirm dialogs only for blocking and data reset.
+5. **Undo over confirm.** Buying something, removing a friend or deleting a record shows a toast with 元に戻す for 5 s; confirm dialogs only for blocking and data reset.
 6. **Remember.** Last place, seat, minutes, subject and view persist (`focusfamily.v1.*`).
 7. **Feedback within 100ms.** Every tap shows a pressed state; async actions show "…中".
-8. **Respect focus.** During a session the screen is one block with the time over the room; every button goes after 4 s. Nothing pops up except a pause and the end of the timer: other messages wait or are only read aloud (`Toast.MUTE`), dots stay away. What wakes the screen never presses anything.
+8. **Respect focus.** During a session the screen is one block with the time over the room; every button goes after 4 s. Nothing pops up except a pause, the end of the timer and, for whoever has switched it on, one line five minutes before a promise with friends (later it would be untrue): other messages wait or are only read aloud (`Toast.MUTE`), dots stay away. What wakes the screen never presses anything.
 9. **Safe by design for minors.** Strangers exchange only stamps; written words reach only friends and members of the same invitation-code group, and the panel names who will read them (nobody else gets them); a stranger's nickname is not shown beside a stamp; friend requests need approval; block always reachable from a profile.
-10. **Honest.** Sample people always carry the word 見本 and are never added to the number of real people; payments say 準備中.
+10. **Honest.** Sample people carry the word 見本 in every view, also in the views from the seat, wear the soft colours of a pastel drawing (never one chalk white), do not sit right in front of the student, three at most, gone where three real students sit, and never part of a number. Where few people are, one true line stands instead (今日ここで◯人が勉強しました, from three up); payments say 準備中.
 
 ## Copy
 - Plain, warm, short. Verbs for buttons; the toast repeats the verb in past tense (申請する → 申請しました).
@@ -32,7 +32,7 @@ Every change must keep this flow at most one tap per step.
 - Bottom bar, the same five places on every screen: 町 · きろく · はじめる · 友だち · その他 (`Bar` in index.html, `tools/navtest.mjs`).
   - 町: closes an open sheet; from a page back to the 3D view; on a seat どこへ行く？; in a room or マイホーム out to the town; in the town the list of places.
   - はじめる: without a seat a free seat in the last used room with the timer sheet open (the first time 中央図書館); on a seat it starts with the subject and minutes shown above the bar (「英語・25分 かえる」 opens the sheet). While a session runs the button shows the time and opens the panel (list of today, seat, music), a second tap folds it; from a page it leads back to the room. In a pause it says 再開する, in a break つづける.
-- その他, one sheet: あなたの町 (マイホーム, クローゼット, ストア, クエスト, 物語) / 勉強 (受験・テスト, カレンダー) / アプリ (音楽, せってい, 使い方, 感想を送る). No numbers, no forms, no news in it.
+- その他, one sheet: あなたの町 (マイホーム, クローゼット, ストア, クエスト, 物語) / 勉強 (受験・テスト, カレンダー: the month in きろく) / アプリ (音楽, せってい, 使い方, 感想を送る). No numbers, no forms, no news in it.
 - 「つづきから 中央図書館・英語・25分」 above the bar in the town (after the first seat): last room, subject and length, seated and running with that one tap.
 - First visit: character card → one choice (`Start`): まず25分やってみる (seat at a long table of the library, 25 minutes, starts at once: two taps in all, one load) or 町を歩いてみる (the walk with the coach, six taps at most). `tools/firstvisit.mjs` walks both ways.
 - Chapter 1 of the story is the present for the first session. It is offered when the next room is entered or the second reward card is closed (`Ch1`), with two plain buttons, until it was answered; then it waits under 物語. The first reward itself is three short cards (`First`): what was earned, the character and its name, tomorrow and what is open now.
@@ -44,6 +44,11 @@ Every change must keep this flow at most one tap per step.
 - Today's goal (`docs/design/rewards.md`): a small ring in the place chip and one row on top of the place list, in the timer sheet and in きろく; all rows open the same sheet 今日の目標 (goal, three tasks, week). Only before a session: while one runs none of it is drawn.
 - あかり chip (town and マイホーム, not in study rooms): the store.
 - A running session: the block with the time, nothing else. A tap anywhere, a key or the mouse brings for 4 s: the bar, the chips and above the bar 一時停止 · おわる · やること (opens the panel with the list of today in sight; 音楽と環境音 above it, the seat below). A used pause leaves that row, a break has only つづける in the bar; the panel holds the rest. A panel or page that was open never changes the picture of the room. Whatever ends a running session asks first and names the minutes, also 席を立つ at home. (`tools/edgetest.mjs`) 一時停止: the buttons stay, 再開する is the middle of the bar. 60 s without a touch: the dark picture; one tap leads back. (`tools/calmtest.mjs`)
+- 今日やること (`renderTodo`): the box ticks, a tap on the words takes the to-do for the next session with its subject and length (they come from its words or its last session). The running one is marked いま, the reward card offers to tick it, きろく keeps the finished ones with their minutes.
+- きろく, one page: today, goal and to-do; this week beside the last one up to the same day; then one month with ‹ ›: calendar (a tap on a day shows its records), records with 記録を足す, share of the subjects, hours of the day, finished to-dos. A tap on a record opens the sheet to correct or delete it. (`tools/logtest.mjs`)
+- 1週間の計画 (`PlanSheet`, `js/plan.js`), one sheet, opened from 受験・テスト, きろく, せってい and the bars in the timer sheet: what for (template), the exam, the hours of each subject. The hours are `subjects[].goal`; today's goal is written into `goalMin` (there is no second goal). Up to three subjects of today stand in 今日やること; a tap sets the timer, ✕ puts one away for today, 計画を出さない puts all away. A week that is behind is never made up for.
+- An exam: days until it in the town; one card in the morning (がんばってきてください); from the day after one card with all hours for it and つぎの目標は？. Never a question about the result. The card stays under おわった試験.
+- Scores (`ScoreSheet`, `renderScores`): only on this device, never beside those of others, no praise and no blame: the last one, the one before, one line.
 - Pages (きろく, 受験・テスト, 物語, せってい): one row with back and title.
 
 ## Review questions (ralabs)

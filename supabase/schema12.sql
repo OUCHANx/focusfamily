@@ -15,6 +15,9 @@
 --   seat_card    同じ部屋の人のカード / gift_to 灯りを贈る / friend_by 友だち申請 / block_by ブロックする（どれも部屋の中だけの番号で呼ぶ）
 
 do $$ begin
+  if to_regprocedure('public.report_user(text,text,text,bigint)') is not null then
+    raise exception 'schema13.sql を実行したあとは、このファイルはいりません（何も変わっていません）。直したいときは schema13.sql をもう一度実行してください';
+  end if;
   if to_regprocedure('public._chat_rows(uuid,text,bigint)') is null or to_regprocedure('public.chat_scope(text)') is null then
     raise exception '先に schema11.sql を実行してください（何も変わっていません）';
   end if;

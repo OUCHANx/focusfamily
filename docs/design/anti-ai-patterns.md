@@ -151,7 +151,7 @@ Focusfamily's own exceptions in one line: the night town is the brand, so **warm
 
 ### 35. Invented numbers
 - **Problem:** fake user counts or stats. [avoid-ai-design L4]
-- **Fix:** sample people are labelled 見本 on their name tags, in profiles and wherever people are counted (いま3人・見本52人), and have no invented flag, streak or hours; never present samples as real users in marketing or stats.
+- **Fix:** sample people are labelled 見本 on their name tags, by a small sign in the views from the seat, in profiles and in the list of the room, are paler than real people, three at most (none where three real students sit), are in no number, and have no invented flag, streak or hours; never present samples as real users in marketing or stats.
 
 ### 36. Errors that don't help
 - **Bad:** "うまくいきませんでした". **Good:** "通信できませんでした。電波のよい所でもう一度「申請」を押してください。"

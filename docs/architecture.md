@@ -6,13 +6,16 @@ A map for whoever changes the code. `node tools/docstest.mjs` checks that every 
 | Piece | What it does |
 |---|---|
 | `index.html` | the whole app: styles, page, program (one `<script type="module">`), about 27,000 lines, one statement per line (`tools/fmt.mjs`) |
-| `admin.html` | operator page: usage, feedback, reports. Every call sends the operator's password to a server function; without it nothing is returned |
+| `admin.html` | operator page: reports, voices, numbers without names, news, and what the database still needs. Every call sends the operator's password to a server function; without it nothing is returned |
 | `vendor/`, `assets/fonts/` | three.js, the database client and the letters, kept here so that nothing is loaded from another company |
 | `worker.js`, `version.json` | the offline worker and the number of the version. `sw.js` is the worker of the first versions and must stay byte for byte as it is (why: top of `worker.js`) |
 | `js/avatar.js`, `js/chibi.js` | options and skins of a character; the 3D character itself |
 | `js/day.js` | the rules of today's goal, the three small tasks, the rhythm of the week, the reward sums, rest at night and on long days, the calendar file (`docs/design/rewards.md`); no screen, no storage |
 | `js/journey.js` | the road: when places, looks, chapters, episodes and forms of the character open; the character drawn as SVG |
+| `js/quests.js` | the quest book: ten chapters of five tasks, what counts, when a chapter opens; no screen, no storage |
 | `js/story.js` | words and pictures of the story, loaded when a part is shown |
+| `js/log.js` | the rules of the records: two tabs, corrections and deletions, sums of weeks and months, shares, hours of the day; no screen, no storage |
+| `js/plan.js` | the rules of the plan (templates, today's subjects), of the exams (several days, the hours for one exam, the card of the day) and of the scores; no screen, no storage |
 | `js/qr.js`, `js/week.js` | QR codes; the picture of one week. Both are loaded only when they are needed |
 | `config.js` | address and public key of the database; empty = preview between tabs of one browser |
 | `tools/pages.mjs`, `tools/pages/` | print the pages outside the app, `robots.txt` and `sitemap.xml` from `site.config.json` |
@@ -43,21 +46,23 @@ Search for the landmark; line numbers move every day. In this order from top to 
 | `/* ================= the live room:` | who sits where, chat, gifts, head counts: `Presence` (what the student does happens here at once, one background call `tick` tells the server; `New` = with schema12.sql, `Old` = before, between tabs without config.js), `Net` (chip and card for no connection) |
 | `/* ================= room panel` | seat, places, building card, drawer, which panel gives way to which |
 | `/* ---------- music:` | `Ambient`: tunes and rain made in the browser |
-| `/* ---------- My City:` | points (あかり, `MC`), furniture shop and inventory of My Home |
+| `/* ---------- My City:` | points (あかり, `MC`), furniture shop and inventory of My Home, `bought()` (every purchase can be taken back for five seconds), the switch `PAY` |
 | `/* ---------- friends:` | `Friends`: @ID, requests, invite link, block |
 | `/* ---------- room chat (` | `Chat`: stamps for the room, words for friends and group members; the safety rules are in `CLAUDE.md` |
 | `/* ---------- groups (` | `Groups`: invitation code, plans |
+| `/* ================= safe with other people` | `Safe`: what the server knows of age, stop and privacy, card プライバシー; `Ask` the app's own questions, `Age` month of birth, `People` report and block, `Blocks` the list. `Lock`: four digits of a parent close chat, friends and groups on this device. `Move`: the code of 12 letters for a new phone (the server sees only an encrypted box). `Wipe`: one file with everything, deleting on the server and here |
 | `const InApp = {` | opened inside LINE and the like; what a link may carry (`?f=`, `?g=`, `?go=`) |
-| `/* ---------- My Home desk` | side menu, calendar, premium, closet |
-| `/* ---------- purchase screens` | coins and premium, all 準備中 |
-| `/* ---------- Tomoru's quest book` | quests, rewards: `showReward()`, `First` (the first reward in three cards), `OFFERS` (the one offer of a card), `Tomorrow` (the line and the calendar file) |
+| `/* ---------- My Home desk` | side menu, closet |
+| `/* ---------- purchase screens` | coins and premium, not shown while `PAY` is false |
+| `/* ---------- Tomoru's quest book` | `Quests` (feeds `js/quests.js`), rewards: `showReward()`, `First` (the first reward in three cards), `OFFERS` (the one offer of a card), `Tomorrow` (the line and the calendar file) |
 | `/* ---------- today's goal on the screen` | ring, stamp, the sheet 今日の目標; `Day` (next to the records) feeds `js/day.js` |
 | `function changed() {` | something happened: redraw what shows it |
 | `/* ---------- the 3D files` | loading, unpacking and falling back when a file is missing |
 | `const No3D = {` | the card in place of the picture: no connection, no 3D on this device |
 | `/* ================= 3D library` | `Quality`, when to draw, one WebGL renderer, then `build3D()` with the town, the rooms and My Home: the largest part of the file |
-| `/* ================= records view` | きろく |
-| `/* ================= exam view` | 受験 |
+| `/* ================= records view` | きろく: `renderLog`, `renderMonth`, `drawHist`, `RecSheet` (the sheet of one record); `Rec` (next to the records) changes them |
+| `/* ================= the plan, the exam day` | `PlanSheet`, `ExamDay` (the card in the morning and on the day after), `ScoreSheet`, `renderScores`; `Plan` and `scores` (next to the records) feed `js/plan.js` |
+| `/* ================= exam view` | 受験・テスト: exams, plan, 本番モード |
 | `/* ================= settings` | せってい, backup, usage switch, `PAGES` (links to the pages outside), the kind card (`openCare`) |
 | `const Ver = {` | the line that a new version is there |
 | `const Install = {` | putting the app on the home screen; `keepFiles()` tells the offline worker what to keep |
@@ -75,4 +80,4 @@ Search for the landmark; line numbers move every day. In this order from top to 
 ## Tests that need no real server
 `node tools/ci.mjs fast` runs every check without a browser, `node tools/ci.mjs screens` the real screens (in the light 3D quality; `tools/hqtest.mjs` looks at the full one); GitHub runs both for every pull request (`.github/workflows/check.yml`: no secrets, no rights, no action from outside, versions fixed in `tools/package-lock.json`). `tools/dictcheck.mjs` and `tools/refcheck.mjs` read the program as a tree (`tools/source.mjs`) and follow keys, file names and ids to every text they can be; `tools/onscreen.mjs` finds what a program writes on the screen without the dictionary.
 
-`tools/tap.mjs` holds the helpers (local server, real taps). By subject: `tools/firstvisit.mjs` and `tools/firsttest.mjs` first visit, `tools/sessiontest.mjs` timer, `tools/chattest.mjs` and `tools/grouptest.mjs` several students (stand-in server: `tools/mock-supabase.mjs`), `tools/sql-test.mjs` database, `tools/pagestest.mjs` pages and data, `tools/perf.mjs` and `tools/budget.mjs` weight and drawing, `tools/check.mjs` and `tools/audit.mjs` all screens.
+`tools/tap.mjs` holds the helpers (local server, real taps). By subject: `tools/firstvisit.mjs` and `tools/firsttest.mjs` first visit, `tools/sessiontest.mjs` timer, `tools/chattest.mjs` and `tools/grouptest.mjs` several students (stand-in server: `tools/mock-supabase.mjs`), `tools/safetest.mjs` report, block, month of birth, privacy, stopped and moved accounts, `tools/movetest.mjs` the lock for families, moving to a new phone, export and deleting, `tools/sql-test.mjs` database (starts `tools/sql-test14.mjs` for schema14.sql; `tools/allsql.mjs` writes `supabase/all.sql` for a new database and `supabase/update.sql` with the files the database in use is still missing: one paste for the owner), `tools/admintest.mjs` operator page on five databases, `tools/opstest.mjs` numbers, news and feedback of the app, `tools/pagestest.mjs` pages and data, `tools/perf.mjs` and `tools/budget.mjs` weight and drawing, `tools/check.mjs` and `tools/audit.mjs` all screens.

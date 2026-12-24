@@ -25,6 +25,8 @@ export function weekOf(records, subjects, back = 0, today = new Date()) {
 		days,
 		subj,
 		total: days.reduce((n, d) => n + d.min, 0),
+		/* typed in by the student, not measured */
+		hand: records.filter(r => r.hand && r.start >= +from && r.start < end).reduce((n, r) => n + r.min, 0),
 		studied: days.filter(d => d.min).length,
 		goals: goals.length,
 		reached: goals.filter(s => s.min >= s.goal).length
@@ -39,6 +41,7 @@ const hm = m => (m < 60 ? `${m}分` : m % 60 ? `${Math.floor(m / 60)}時間${m %
 /* names are free text of the student; without subjects the picture shows only days and times */
 export function weekText(w, subjects = true) {
 	const out = [`${md(w.from)}から${md(w.to)}のまとめ。勉強した日は${w.studied}日、合計${hm(w.total)}。`, w.days.map(d => `${WD[d.date.getDay()]}曜日${hm(d.min)}`).join("、") + "。"];
+	if (w.hand) out.push(`そのうち手入力は${hm(w.hand)}。`);
 	if (w.goals) out.push(`週の目標にとどいた科目は、${w.goals}つのうち${w.reached}つ。`);
 	if (subjects && w.subj.length) out.push(w.subj.map(s => `${s.name || "科目なし"}${hm(s.min)}${s.goal ? (s.min >= s.goal ? "、目標達成" : `、目標は${hm(s.goal)}`) : ""}`).join("。") + "。");
 	return out.join("");
@@ -75,7 +78,7 @@ export async function drawWeek(w, {css, catColor, subjects = true}) {
 	cv.width = W;
 	cv.height = H;
 	/* the letters come in pieces: ask for exactly those of this picture, but do not wait for ever */
-	const all = weekText(w, subjects) + "今週のまとめ勉強した日合計1日の集中（分）科目ごと週の目標にとどいた科目つほか達成アプリで記録した集中の時間です。0123456789…";
+	const all = weekText(w, subjects) + "今週のまとめ勉強した日合計1日の集中（分）科目ごと週の目標にとどいた科目つほか達成アプリで記録した集中の時間です。うち手入力0123456789…";
 	await Promise.race([
 		Promise.all([500, 700, 900].map(b => document.fonts.load(`${b} 40px "Zen Maru Gothic"`, all))).catch(() => {}),
 		new Promise(r => setTimeout(r, 2500))
@@ -162,7 +165,7 @@ export async function drawWeek(w, {css, catColor, subjects = true}) {
 		text(`${w.goals}つのうち${w.reached}つ`, W - PAD, y + 76, ink, "right");
 	}
 	font(42);
-	text("アプリで記録した集中の時間です。", PAD, H - 78, soft);
+	text(w.hand ? `アプリで記録した時間です。うち手入力 ${hm(w.hand)}。` : "アプリで記録した集中の時間です。", PAD, H - 78, soft);
 	const blob = await new Promise((yes, no) => cv.toBlob(b => (b ? yes(b) : no(new Error("no picture"))), "image/png"));
 	return {blob, alt: weekText(w, subjects), w: W, h: H};
 }

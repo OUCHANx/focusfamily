@@ -3,8 +3,8 @@
 import fs from 'fs';
 export const SQL_DIR=process.env.FF_SQL_DIR||new URL('../supabase/',import.meta.url).pathname;   /* FF_SQL_DIR=/other/dir/ uses another copy of the schema files */
 const key=f=>{const m=f.match(/^schema(\d*)(b?)\.sql$/);return m&&(+m[1]||1)+(m[2]?.5:0)};
-/* upTo: the last file to run, for example '11', '12' or '12b' (default: all) */
-export const schemaFiles=(upTo='',dir=SQL_DIR)=>{const last=upTo?key(`schema${upTo}.sql`):Infinity;return fs.readdirSync(dir).filter(f=>key(f)&&key(f)<=last).sort((a,b)=>key(a)-key(b))};
+/* upTo: the last file to run, for example '11', '12' or '12b' (default: all); '13-12b' = up to schema13.sql, but without schema12b.sql */
+export const schemaFiles=(upTo='',dir=SQL_DIR)=>{const[to,...skip]=upTo.split('-'),last=to?key(`schema${to}.sql`):Infinity;return fs.readdirSync(dir).filter(f=>key(f)&&key(f)<=last&&!skip.includes(f.slice(6,-4))).sort((a,b)=>key(a)-key(b))};
 export const sqlOf=(f,dir=SQL_DIR)=>fs.readFileSync(dir+f,'utf8');
 /* roles, auth.uid(), the realtime publication, Supabase's default privileges, stand-ins for crypt/gen_salt; the operator password is "secret" */
 export const boot=db=>db.exec(`create role anon; create role authenticated; create schema auth; create table auth.users(id uuid primary key);

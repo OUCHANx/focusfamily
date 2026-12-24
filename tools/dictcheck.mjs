@@ -13,6 +13,7 @@ import {ROOT, readPage, strings, listOf, pushed, ruledOut, core, text, line} fro
 import {shown} from "./onscreen.mjs";
 import {schemaFiles, sqlOf} from "./sql-env.mjs";
 import {RULE, english, writtenEnglish} from "./japanese.mjs";
+import * as QUEST from "../js/quests.js";
 
 /* Keys that are put together at run time: "ch_" + the answer of the server. One line per family, with everything the unknown part can be:
      list(name)         the elements of that list in index.html
@@ -27,8 +28,8 @@ const list = name => {
 	},
 	SQLDIR = path.join(ROOT, "supabase") + "/",
 	SQL = schemaFiles("", SQLDIR).map(f => sqlOf(f, SQLDIR)),
-	/* the functions are closed to visitors without an account, so the server refuses before they could answer this */
-	NOT = new Set(["ok", "not_signed_in", "sender_blocked"]),
+	/* the functions are closed to visitors without an account, so the server refuses before they could answer this; "moved" closes the account on this device (Presence.moveOn) */
+	NOT = new Set(["ok", "not_signed_in", "sender_blocked", "moved"]),
 	codes = (...names) =>
 		names.flatMap(n => {
 			const bodies = SQL.flatMap(s => [...s.matchAll(new RegExp(`create or replace function (?:public\\.)?${n}\\s*\\([\\s\\S]*?\\$(\\w*)\\$([\\s\\S]*?)\\$\\1\\$`, "gi"))].map(m => m[2])),
@@ -39,9 +40,11 @@ const list = name => {
 const FAMILIES = {
 	/* the small tasks of js/day.js */
 	"dyT_*": () => ["one", "goal", "subject", "todo", "review"],
+	/* the one tap after a session: FEEL of js/log.js */
+	"feel_*": () => ["good", "ok", "hard"],
 	"ch_*": () => [...codes("send_room_message", "_chat_send"), "error"],
-	"fr_*": () => [...codes("request_friend"), "error"],
-	"fr_h_*": () => [...codes("set_handle"), "invalid"],
+	"fr_*": () => [...codes("request_friend", "_ask").filter(c => c !== "closed" /* friend_by says not_found instead */), "error"],
+	"fr_h_*": () => [...codes("set_handle", "change_handle"), "invalid"],
 	"pl_*": () => [...codes("create_plan"), "invalid"],
 	"gr_*": () => [...codes("join_group", "create_group"), "error"],
 	"grp_err_*": () => [...codes("create_group_plan"), "invalid"],
@@ -51,10 +54,13 @@ const FAMILIES = {
 	"mix_*": () => list("MIX"),
 	"cam_*": () => list("CAMS"),
 	"it_*": () => list("CATALOG"),
-	"own_*": () => ["ct", "teiki", "moshi"],
+	"own_*": () => list("EXAM_KINDS"),
+	/* the templates of the plan: KINDS of js/plan.js */
+	"wpK_*": () => ["uni", "high", "teiki", "shikaku"],
+	/* coins and premium wait behind PAY */
 	"st*": () => ["shop", "closet", "coins", "premium"],
-	/* the chapters of the story */
-	"c*": () => list("CHAPTERS").map((_, i) => i + 1)
+	/* what the tasks of the quest book count (js/quests.js) */
+	"qk_*": () => [...new Set(QUEST.CH.flatMap(c => c.qs.map(q => (q.map ? "place" : q.k))))]
 };
 /* t(something) where the program alone does not show what it can be: written as in index.html, with the keys, or with the reason why there is nothing to check */
 const OPEN = {
@@ -66,8 +72,10 @@ const OPEN = {
 	"b.sub": "the same blocks",
 	"sp.name": () => pushed(page, "spots", "name"),
 	"sp.sub": () => pushed(page, "spots", "sub"),
-	"ExamAsk.kind": () => ["tplHigh", "tplUni"],
-	"say": () => ["m_bkDone", "m_bkUndone"]
+	"q.note": () => QUEST.CH.flatMap(c => c.qs.map(q => q.note)).filter(Boolean),
+	"say": () => ["m_bkDone", "m_bkUndone", "m_mvDone", "m_wpAll"],
+	/* why a move to another phone cannot go on (Move) */
+	"stuck": () => ["mvBusy", "mvNet", "mvBig", "mvLimit", "mvFull", "mvDoneP", "mvLen", "mvNo", "mvTry", "mvSelf", "mvBad", "mvOldWeb", "bkNew", "bkNoRoom", "mvLate"]
 };
 /* never shown: the choice of a language is hidden while the app is Japanese only */
 const HIDDEN = new Set(["English"]);

@@ -122,13 +122,17 @@ for (const size of sizes) {
 		await v.tap("#b-info");
 		await wait(300);
 		T("b: a second tap closes it", !(await seen("#drawer")));
-		for (const [k, id, t] of [["store", "shop", /家具/], ["closet", "shop", /クローゼット/], ["quest", "quests", /クエスト/], ["cal", "cal", /カレンダー|月/], ["help", "howto", /はじめる/], ["fb", "fb", /感想/]]) {
+		for (const [k, id, t] of [["store", "shop", /家具/], ["closet", "shop", /クローゼット/], ["quest", "quests", /クエスト/], ["help", "howto", /はじめる/], ["fb", "fb", /感想/]]) {
 			await more(k);
 			const d = await p.evaluate(() => document.querySelector("dialog[open]")?.id),
 				x = d ? await v.text("#" + d) : "";
 			T(`b: ${k}`, (d === id || !!d) && t.test(x), [d, x.slice(0, 60)]);
 			await close();
 		}
+		await more("cal");
+		T("b: カレンダー is the month in きろく", await p.evaluate(() => location.hash === "#log") && /年\d+月/.test(await v.text("#calMon")), await v.text("#calMon"));
+		await p.evaluate(() => (location.hash = "#room"));
+		await wait(400);
 		await more("music");
 		T("b: 音楽 opens the music", await seen("#spkP"));
 		await p.evaluate(() => (document.querySelector("#spkP").hidden = true));

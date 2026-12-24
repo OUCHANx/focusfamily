@@ -1,18 +1,19 @@
 /* Stand-in for Supabase on http://localhost:8790 (auth + rpc + simple selects and inserts) backed by PGlite with every supabase/schema*.sql.
    Point a copy of the site at it with config.js: window.FOCUSFAMILY_CONFIG={supabaseUrl:"http://localhost:8790",supabaseKey:"test"};
    Open two origins (localhost and 127.0.0.1) to act as two users. The operator password here is "secret". For local testing only.
-   node mock-supabase.mjs [last file] [port]: 11 = before schema12.sql, 12 = after it, 12b (or nothing) = after schema12b.sql too (or FF_SQL_MAX=11, MOCK_PORT=8791).
+   node mock-supabase.mjs [last file] [port]: 11 = before schema12.sql, 12 = after it, 12b = after schema12b.sql too, 13-12b = schema13.sql without schema12b.sql, nothing = every file (or FF_SQL_MAX=11, MOCK_PORT=8791).
    Requests run as the database role the app has, under row level security, one after the other. There is no realtime.
    Extra addresses for tests (GET):
      /mock/advance?min=25[&user=<id>]   lets time pass on the server for all stored times of seats, rooms, chat and gifts (one user only: just that seat)
      /mock/advance?min=25&world=1       the same, and the server's clock in the answers moves on too: use it when the clocks of all test pages are moved by the same time
      /mock/calls[?reset=1]              every request since the start or the last reset: [{at, user, call}] (count the requests of an hour)
+     /mock/sql (POST)                   runs the body as the owner of the database (to fill it for a test); answers the rows of the last statement
      /mock/net?mode=ok|down|slow|limit  down: every request answers 503; slow: every request takes 30 s; limit: signing in answers 429 */
 import {PGlite} from '@electric-sql/pglite';import http from 'http';import crypto from 'crypto';import {schemaFiles,sqlOf,boot} from './sql-env.mjs';
 const db=new PGlite(),PORT=+(process.argv[3]||process.env.MOCK_PORT)||8790,upTo=process.argv[2]||process.env.FF_SQL_MAX||'';await boot(db);
 const files=schemaFiles(upTo);for(const f of files)await db.exec(sqlOf(f));
 const b64=o=>Buffer.from(JSON.stringify(o)).toString('base64url');
-const SETOF=new Set(['list_friends','take_gifts','room_messages_since','friends_month','list_plans','my_groups','find_groups']);
+const SETOF=new Set(['list_friends','take_gifts','room_messages_since','friends_month','list_plans','my_groups','find_groups','my_blocks']);
 const send=(res,code,body)=>{res.writeHead(code,{'content-type':'application/json','access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'*','access-control-expose-headers':'*'});res.end(body===undefined?'':JSON.stringify(body))};
 /* like PostgREST: a fresh transaction with the caller's id and role */
 const asUser=(uid,sql,vals)=>db.transaction(async tx=>{await tx.query(`select set_config('test.uid',$1,true)`,[uid]);await tx.exec(`set local role ${uid?'authenticated':'anon'}`);return tx.query(sql,vals)});
@@ -30,6 +31,7 @@ http.createServer(async(req,res)=>{if(req.method==='OPTIONS')return send(res,204
   const tok=(req.headers.authorization||'').split(' ')[1]||'';let uid='';try{uid=JSON.parse(Buffer.from(tok.split('.')[1]||'','base64url')).sub||''}catch(e){}
   try{
     if(u.pathname==='/mock/advance'){await advance(q.get('min')||0,q.get('user')||'');if(q.get('world'))skew+=q.get('min')*60e3;return send(res,200,'ok')}
+    if(u.pathname==='/mock/sql')return send(res,200,(await db.exec(body)).at(-1)?.rows||[]);
     if(u.pathname==='/mock/calls'){const r=calls;if(q.get('reset'))calls=[];return send(res,200,r)}
     if(u.pathname==='/mock/net'){net=q.get('mode')||'ok';return send(res,200,net)}
     calls.push({at:Date.now(),user:uid,call:u.pathname.replace(/^\/(rest|auth)\/v1\//,'')});

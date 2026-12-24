@@ -2,7 +2,7 @@
 # Run: tools/build-assets.sh buildings   (or Blender -b -P tools/blender/buildings.py -- out.glb [preview.png])
 # Blender Z-up; the front faces -Y (= three.js +Z). Origin at ground centre. Units = town metres.
 import bpy, sys, os, math, bmesh
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from common import material, picture
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from common import material, nodes, picture, shade, SHADED
 argv = sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else []
 OUT = argv[0] if argv else "/tmp/b.glb"; PNG = argv[1] if len(argv) > 1 else None
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -11,6 +11,7 @@ def mat(name, hexc, rough=.8, emit=0.0):
     if name in MATS: return MATS[name]
     c = tuple(int(hexc[i:i+2], 16)/255 for i in (1, 3, 5)); lin = tuple(((v+.055)/1.055)**2.4 if v > .04045 else v/12.92 for v in c)
     MATS[name] = m = material(name, lin, rough, emit); return m
+def shines(o): return any(m and nodes(m).nodes["Principled BSDF"].inputs["Emission Strength"].default_value > 0 for m in o.data.materials)
 def put(o, m):
     o.data.materials.clear(); o.data.materials.append(m); return o
 def bev(o, w, seg=3):
@@ -237,8 +238,10 @@ for e in B.values():   # (rotated pieces keep their place: join works in world s
         bpy.context.view_layer.objects.active = os_[0]
         if len(os_) > 1: bpy.ops.object.join()
         bpy.context.object.name = e.name + "_" + k
+# soft shade, one building at a time (they all stand in the same place); what shines keeps its plain colour
+for e in B.values(): shade([o for o in e.children if o.type == "MESH" and not shines(o)], reach=1.6, ground=0, only=list(e.children))
 for o in bpy.data.objects: o.select_set(True)
-bpy.ops.export_scene.gltf(filepath=OUT, export_format="GLB", use_selection=True, export_apply=True)
+bpy.ops.export_scene.gltf(filepath=OUT, export_format="GLB", use_selection=True, export_apply=True, **SHADED)
 print("EXPORTED", OUT, {k: len(v.children) for k, v in B.items()})
 if PNG:
     for i, (k, g) in enumerate(B.items()): g.location.x = (i % 6 - 2.5) * 17; g.location.y = (i // 6) * 22

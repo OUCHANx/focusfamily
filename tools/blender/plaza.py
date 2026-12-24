@@ -5,7 +5,7 @@
 # objects, and a JSON file with the building slots, the colliders and the track radius for index.html.
 # Coordinates in this file are three.js town coordinates (x east, z south, y up); P() converts them to Blender (x, -z, y).
 import bpy, sys, os, math, json, random, bmesh
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from common import material, picture
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from common import material, picture, shade, SHADED
 argv = sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else []
 OUT = argv[0] if argv else "/tmp/plaza.glb"; JS = argv[1] if len(argv) > 1 else "/tmp/plaza.json"; PNG = argv[2] if len(argv) > 2 else None
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -155,11 +155,11 @@ for k in range(4):   # four curved beds around the fountain
 def tree(x, z, s=1.0, kind=None, solid=True, sub=2):
     kind = kind or rnd.choice(["round", "round", "pine"])
     if kind == "pine":
-        cyl(.18*s, .22*s, 1.0*s, x, z, 0, M["trunk"], v=8)
+        cyl(.18*s, .22*s, 1.0*s, x, z, 0, M["trunk"], v=8 if sub > 1 else 5)   # far trees: simpler trunks
         for i, (r, h, y) in enumerate([(1.5, 1.8, .8), (1.15, 1.6, 1.9), (.8, 1.4, 2.9)]):
             cyl(r*s, .05, h*s, x, z, y*s, M["pine"], v=9 if sub > 1 else 7, b=.08 if sub > 1 else 0)
     else:
-        cyl(.17*s, .24*s, 1.6*s, x, z, 0, M["trunk"], v=8)
+        cyl(.17*s, .24*s, 1.6*s, x, z, 0, M["trunk"], v=8 if sub > 1 else 5)
         lm = rnd.choice([M["leaf"], M["leaf2"], M["leaf3"]])
         for dx, dy, dz, r in [(0, 2.35, 0, 1.15), (.65, 2.0, .25, .8), (-.6, 2.05, -.2, .85), (.05, 2.9, -.1, .75), (-.15, 2.0, .7, .7)]:
             ball(r*s, x + dx*s, z + dz*s, dy*s, lm, sub=sub)
@@ -267,8 +267,13 @@ def jt(name, objs):
     bpy.context.view_layer.objects.active = objs[0]; bpy.ops.object.join(); o = bpy.context.object; o.name = name; o.data.name = name; return o
 jt("train_loco", loco); jt("train_car", car)
 
+# ---------------- soft shade: what stands on the ground, then the train alone (it is built in the middle of the square) ----------------
+train = [bpy.data.objects["train_loco"], bpy.data.objects["train_car"]]
+shade([o for o in scenery if o.name[6:] in ("stone", "stone2", "hedge", "trunk", "leaf", "leaf2", "leaf3", "pine", "wood", "wood2", "metal", "rock")], reach=1.8, only=scenery)
+for o in train: shade([o], reach=1.2, ground=0, only=[o])
+
 # ---------------- export ----------------
-bpy.ops.export_scene.gltf(filepath=OUT, export_format="GLB", export_apply=True, export_yup=True, export_texcoords=False)
+bpy.ops.export_scene.gltf(filepath=OUT, export_format="GLB", export_apply=True, export_yup=True, export_texcoords=False, **SHADED)
 with open(JS, "w") as f:
     json.dump({"track": R_TRACK, "walk": R_WALK, "plaza": R_PLAZA, "road": [R_ROAD0, R_ROAD1], "gate": [0, GZ],
                "slots": SLOT_OUT, "cols": COLS, "lamps": [[round(x, 2), round(z, 2)] for x, z in LAMPS], "pond": [round(PX, 2), round(PZ, 2)]}, f, separators=(",", ":"))

@@ -23,6 +23,28 @@ All UI is cream paper with brown ink over the night-town 3D, built token → com
 - States: `--green` break/open, `--purple` solo card, `--pink` cosmetics only, `--danger` destructive (remove, block, delete)
 - 3D world: every plain material snaps to the 24-colour palette `PAL` in index.html (woods, creams, stones, greens, night blues, brick reds, pinks, warm golds, one purple). Add a colour to `PAL` rather than inventing one per object.
 
+### A palette card for every room
+Three base colours for the large surfaces, one accent for small things (at most a tenth of the picture), one colour of the light. Something new in a room takes a colour of its card or a wood or plant colour from `PAL`; a second loud colour does not belong there. The people, their clothes and their books may have any colour: they are what one should look at.
+
+| Room | Base colours | Accent | Light |
+|---|---|---|---|
+| 中央図書館 `grand` | walnut #5a3523, parchment #cfc2ad, desk leather #2f4f3c | burgundy #5a2440 (carpet) | #ffe3c8 |
+| 放課後の教室 `class` | honey wood #b07a4a, plaster #efe0c4, blackboard #2f4a3a | gold #e0b050 | #ffe2c4 |
+| カフェ・ブルーム `bloom` | plaster #efe6da, sage #66806a, walnut #7a4a2e | terracotta #c97a5a (arches, sign, flowers) | #ffd2a8 |
+| 夜行列車ほしぞら号 `train` | night blue #27314f, cream #e8dcc4, walnut #7a4a2e | burgundy #7a2a34 (runner) | #ffd2a0 |
+| カフェ・よあけ `cafe` | soft brick #93604a, coffee #5a3523, oak #a8784a | brass #d8a85a | #ffc890 |
+| 大灯台の展望室 `light` | ivory #e6dccb, walnut #7a4a2e, sea blue #3f5a7c | brass #b07a3c | #ffd27a |
+| 天文台 `obs` | night violet #2a2440, slate #50567c, dark wood #5a3a24 | gold #c9a24a | #c8b8ff |
+| 温室 `green` | soft terracotta #ae7159, leaf #4f8a48, oak #9a6a3e | white iron #f0f2f0 | #ffe0a8 |
+| 和の自習室 `wa` | straw #c9c08a, clay plaster #cdb78f, dark wood #5a3a24 | one red #c0302a (seal, a flower) | through the paper: #ffecd0, at night #ffcf94 |
+| 屋上テラス `roof` | deck wood #8a6a4e, slate #3a3a48, leaf #3f8a45 | warm bulbs #ffd27a | #ffc890 |
+| 深夜の自習室 `night` | cream #e0cfb2, walnut #7a4a2e, night blue #36415f | gold #e0b050 (kettle, notes) | #ffdcb0, low along the walls |
+
+- The furniture and plants from KayKit are pulled towards `PAL` when their file is built (`tint()` in tools/blender/kaykit.py); do not put a second tint on them in the app.
+- 和の自習室 has no lanterns: by day the light comes through the paper of the shoji with the shade of the bamboo on it, at night from the walkway behind them.
+- 深夜の自習室 is the calm room of the serious ones, not an office: no white desks, no plain colours on the partitions, a window with the lit town, light along the foot of the walls instead of lamps.
+- The 灯り精 on my desk (`sprShape`) is a small figure with a face, one more thing about it in every stage (たね火: a tuft of fire, ほたる: wings, ろうそく: a flame, ランタン: cap and handle, 灯台: a roof). It is matte, stands beside the book and looks at the student; its shine is soft and weak, strongest at night. It must never look like a lamp.
+
 ## Type
 - Zen Maru Gothic for everything. Sizes only from `--fs-1`…`--fs-7` (12/13/15/17/20/26/34; nothing under 12px) plus the big timer digits.
 - Numbers that change (timer, wallet, counts) use tabular numerals; counts roll to their new value instead of jumping.
@@ -31,7 +53,7 @@ All UI is cream paper with brown ink over the night-town 3D, built token → com
 ## Shape
 - Corner radii: `--r-s` 8, `--r-m` 14, `--r-l` 22, `--r-pill`. Small controls use s/m, panels and cards l, chips and tags pill.
 - Icons: soft-clay picture icons made with Higgsfield (`assets/ui/*.webp`, one style sheet, cut with `tools/ui/cut_sheet.py`), drawn through `ic()`; the drawn `ICONS` line set stays for plain controls (menu "more") and as the fallback. No emoji as interface icons. Effects (`assets/ui/fx/`) only at reward moments, one per screen, none when motion is reduced.
-- 3D: no sharp boxes (`box()` is rounded), soft contact shadows under things that stand on the floor, chunky proportions. New shapes are modelled in Blender by script (`tools/blender/*.py` → `assets/*.glb`) and must keep a code fallback.
+- 3D: no sharp boxes (`box()` is rounded), soft contact shadows under things that stand on the floor, chunky proportions. Corners are softly darker (baked shade, never below 55 % of the colour). Chairs have the colour of their room, never of a state: a free seat is a pale ring on the floor (behind partitions around the back of the chair) while the student is choosing, the chosen one an orange ring. Glasses never cover the eyes. Hats sit on the hair of whoever wears them. Everything people wear is matte (roughness 0.7 or more). New shapes are modelled in Blender by script (`tools/blender/*.py` → `assets/*.glb`) and must keep a code fallback.
 
 ## Space, depth, layers
 - Spacing `--space-1…8` (4/8/12/16/24/32/48/64): more space between groups than inside them.
@@ -47,7 +69,7 @@ All UI is cream paper with brown ink over the night-town 3D, built token → com
 - Everything respects `prefers-reduced-motion` (REDUCED / REDUCED_UI flags): no camera glides, no globe spin, no rolling numbers, no character life.
 
 ## Layout
-- One bottom bar everywhere (town, rooms, マイホーム, pages): 町 · きろく · はじめる · 友だち · その他. The middle button is larger and is the next step: はじめる, the time that is left, 再開する, つづける. その他 is one sheet with three groups of picture tiles and nothing else.
+- One bottom bar everywhere (town, rooms, マイホーム, pages): 町 · きろく · はじめる · 友だち · その他. The middle button is larger and is the next step: はじめる, the time that is left, 再開する, つづける. その他 is one sheet with three groups of picture tiles and, when the operator has written news, one line お知らせ on top (dot until it was read); nothing else.
 - Town: full-screen 3D; place chip (with the days until the exam) + wallet top left, speaker top right, 「つづきから」 (last room, subject, minutes: one tap to a running timer) above the bar once somebody has studied.
 - Study rooms: one chip top left (room, people below it, never cut), chat and the one view button (席 → 全体 → 歩く) top right, 「英語・25分 かえる」 above the bar, nothing else. No wallet, no speaker, no second way out. 席を立つ stands in the timer sheet and on the own name tag.
 - While a session runs (`Calm`): one block of light letters on a soft night shade at the top of the picture: 集中中, the time in large digits, subject and to-do, a thin line, 「この部屋で◯人が集中中」 (real people only). No paper, no rim, nothing to press on it. Bar, chips, name tags and the row 一時停止 · おわる · やること above the bar go 4 s after the last touch and come back with a tap, a key or the mouse; the first tap presses nothing. Of messages only the end is shown (a pause stands under the time and is read aloud), no quest dot, no way to change the seat.

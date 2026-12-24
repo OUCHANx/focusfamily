@@ -4,34 +4,7 @@
    (with the page shown and hidden), a place whose free chairs are kept by solo cards, the profile card, a page that knew the older database, and the requests of an hour.
    11 = a database without schema12.sql: everything works, but the seat of a locked phone cannot be kept there.
    Runs without the 3D scene (much faster); with "pics" the scene is built and screenshots go to tools/shots. */
-import {chromium} from 'playwright-core';import http from 'http';import fs from 'fs';import path from 'path';import {spawn} from 'child_process';import {fileURLToPath} from 'url';
-const TOOLS=path.dirname(fileURLToPath(import.meta.url)),ROOT=path.resolve(TOOLS,'..'),OUT=path.join(TOOLS,'shots');fs.mkdirSync(OUT,{recursive:true});
-const MODE=process.argv[2]||'12b',PICS=process.argv.includes('pics'),NEW=MODE!=='11',MP=8800+Math.floor(Math.random()*90),API=`http://localhost:${MP}`,SKIN=PICS?20e3:0;
-const mock=spawn(process.execPath,[path.join(TOOLS,'mock-supabase.mjs'),MODE,String(MP)],{stdio:['ignore','pipe','inherit']});let mlog='';mock.stdout.on('data',d=>{mlog+=d});
-const W=ms=>new Promise(r=>setTimeout(r,ms)),until=async(f,ms,what)=>{const t=Date.now();let v;while(Date.now()-t<ms){try{v=await f()}catch(e){v=null}if(v)return v;await W(250)}return null};
-await until(()=>mlog.includes('mock on'),90e3);
-const page0=fs.readFileSync(path.join(ROOT,'index.html'),'utf8'),cut=page0.lastIndexOf('</script>');
-/* the test looks into the page: only in the copy served here */
-const html=(page0.slice(0,cut)+`document.getElementById('b-chat').hidden=false;window.__t={Net,Presence,Ambient,Friends,Chat,Clock,P,MC,get S(){return S},get occ(){return occ},sit,autoSeat,select,leave,start(){start();loop()},pause,finish,switchMap,goPlace,msgs:[]};\nnew MutationObserver(()=>__t.msgs.push($("toast").textContent)).observe($("toast"),{childList:true,subtree:true,characterData:true});\n`+page0.slice(cut)).replace('const track = (name, props = {}) => {',x=>x+'(window.__ev??=[]).push(name);').replace('async function build3D() {',x=>x+(PICS?'':"if(!location.search.includes('3d'))return;"));
-const TYPE={'.js':'text/javascript','.mjs':'text/javascript','.html':'text/html; charset=utf-8','.json':'application/json'};
-const srv=http.createServer((q,s)=>{const u=decodeURIComponent(new URL(q.url,'http://x').pathname);if(u==='/config.js')return s.end(`window.FOCUSFAMILY_CONFIG={supabaseUrl:"${API}",supabaseKey:"test"};`);if(u==='/'||u==='/index.html'){s.writeHead(200,{'content-type':TYPE['.html']});return s.end(html)}
-  const f=path.join(ROOT,u);if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){s.writeHead(404);return s.end()}s.writeHead(200,{'content-type':TYPE[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(s)}).listen(0);
-const port=srv.address().port,b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{channel:'chrome'}),errs=[];let bad=0;
-const ok=async(what,v,more='')=>{if(!v)bad++;console.log((v?'ok   ':'FAIL ')+what+(more!==''?'  ['+more+']':''));if(!v)await state()};
-/* the state of a page, printed after a failed check */
-const all=[],state=async()=>{for(const p of all)if(!p.isClosed())console.log('       '+p.nick+' '+await p.evaluate(()=>{const X=__t.Presence;return JSON.stringify({room:X.room,seat0:X.seat0,want:X.want(),fails:X.fails,busy:X.busy,away:X.away,lost:X.lost,online:X.online,old:X.old,rev:X.rev,tick:Math.round((performance.now()-X.tickAt)/1e3),tried:Math.round((performance.now()-X.triedAt)/1e3),seat:__t.P.seat,map:__t.P.map,city:__t.P.city,ph:__t.S.phase,peers:[...X.peers.values()].map(p=>p.seat+p.name+p.phase)})}).catch(e=>e.message)+' '+p.warn.slice(-3).join(' / '))};
-const user=async(host,nick,pr={seat:-1},opt={})=>{const ctx=opt.ctx||await b.newContext({bypassCSP:true /* the stand-in has another address than the one the page allows */,serviceWorkers:'block' /* a request that goes through the offline worker cannot be held up here */,viewport:opt.vp||{width:390,height:844},locale:'ja-JP',timezoneId:'Asia/Tokyo'});
-  if(!opt.ctx)await ctx.addInitScript(([n,x])=>{if(!localStorage.getItem('focusfamily.v1.prefs'))localStorage.setItem('focusfamily.v1.prefs',JSON.stringify({nick:n,onboarded:true,helloD:'2999-12-31',qc:Object.fromEntries('1-first 1-home 1-decor 1-exam 2-hour 2-streak2 2-friend 2-gift 3-five 3-streak5 3-open5 3-rooms3'.split(' ').map(k=>[k,true])),qb:{1:true,2:true,3:true},hintN:9,coach:9,birth:'2008-04',dim:false,avatar:{hair:0,hc:1,skin:0},city:false,map:'grand',seat:-1,...x}));
-    /* the clock and the lock of the phone can be moved by the test */
-    const D=Date;let skew=0,hid=false;window.Date=class extends D{constructor(...a){a.length?super(...a):super(D.now()+skew)}static now(){return D.now()+skew}};
-    window.__clock=ms=>{skew+=ms};Object.defineProperty(document,'hidden',{get:()=>hid});Object.defineProperty(document,'visibilityState',{get:()=>hid?'hidden':'visible'});window.__lock=v=>{hid=v;document.dispatchEvent(new Event('visibilitychange'))}},[nick,pr]);
-  const p=await ctx.newPage();p.nick=nick;if(opt.route)await opt.route(p);p.warn=[];all.push(p);p.on('console',m=>['warning','error'].includes(m.type())&&p.warn.push(m.text().slice(0,140)));p.on('pageerror',e=>errs.push(nick+': '+e.message));p.on('dialog',d=>d.accept());await p.goto(`http://${host}:${port}/index.html${opt.q||''}#room`);await p.waitForFunction(()=>window.__t,null,{timeout:60e3});if(PICS&&!opt.quick)await W(SKIN);if(!(pr.seat>=0)&&!opt.ctx)await p.evaluate(()=>{__t.switchMap('grand').catch(()=>{})});return p};
-const online=p=>until(()=>p.evaluate(()=>__t.Presence.online&&!!__t.Presence.room),90e3),mock_=u=>fetch(API+'/mock/'+u).then(r=>r.json());
-const seen=(p,name)=>p.evaluate(n=>{const x=[...__t.Presence.peers.values()].find(x=>x.name===n);return x&&{seat:x.seat,phase:x.phase,task:x.task,since:x.since,id:x.id,m:x.since?Math.round((Date.now()-x.since)/60e3):0}},name);
-const world=async(min,...ps)=>{await fetch(`${API}/mock/advance?min=${min}&world=1`);for(const p of ps)await p.evaluate(m=>__clock(m*60e3),min)};
-const said=(p,x)=>p.evaluate(x=>__t.msgs.some(m=>m.includes(x)),x),pic=async(p,n)=>{if(PICS)await p.screenshot({path:path.join(OUT,`seat-${n}.png`),timeout:90e3}).catch(e=>console.log('     no picture '+n))};
-/* other students without a browser */
-const ghost=async()=>{const r=await(await fetch(API+'/auth/v1/signup',{method:'POST',body:'{}'})).json();return{id:r.user.id,call:async(fn,a={})=>(await fetch(API+'/rest/v1/rpc/'+fn,{method:'POST',headers:{authorization:'Bearer '+r.access_token},body:JSON.stringify(a)})).json()}};
+import {MODE,PICS,NEW,SAFE,API,mock,W,until,b,ok,user,online,mock_,seen,world,said,pic,ghost,over} from './roomlab.mjs';
 
 console.log(`--- schema ${MODE}`);const tA=Date.now();
 const A=await user('localhost','あお'),B=await user('127.0.0.1','びー',{seat:6});
@@ -42,7 +15,9 @@ await until(()=>A.evaluate(()=>__t.Friends.ready),15e3);const hb=await until(()=
 if(!NEW)await B.evaluate(()=>__t.Friends.refresh());
 await ok('friend request: the dot shows with the next call',!!await until(()=>B.evaluate(()=>!document.getElementById('frDot').hidden),30e3));
 const ha=await A.evaluate(()=>__t.Friends.handle);await B.evaluate(async h=>{await __t.Presence.call('respond_friend',{p_handle:h,p_accept:true});await __t.Friends.refresh()},ha);await A.evaluate(()=>__t.Friends.refresh());
-const lamps=await A.evaluate(()=>__t.MC.akari);
+/* what the finished tasks of the story have paid: it comes with the same card, but is no friend bonus */
+const tasks=()=>A.evaluate(()=>__t.Quests.CH.reduce((n,c)=>n+c.qs.reduce((m,q)=>m+(__t.P.qc?.[c.id+'-'+q.id]?q.pay??q.akari:0),0)+(__t.P.qb?.[c.id]?c.bonus?.akari??c.bonus??0:0),0));
+const lamps=await A.evaluate(()=>__t.MC.akari),tasks0=await tasks();
 await A.evaluate(()=>{__t.sit(3,true);__t.S.mode=50;__t.start()});
 await ok('sitting and starting are shown at once',await A.evaluate(()=>__t.P.seat===3&&__t.S.phase==='focus'));
 const f1=await until(async()=>{const x=await seen(B,'あお');return x?.phase==='focus'&&x},70e3);await ok('B sees A focusing',!!f1&&f1.seat===3,JSON.stringify(f1));
@@ -67,7 +42,7 @@ await ok('A is back on the same seat, the session runs on',await A.evaluate(()=>
 await ok('the clock check did not touch the timer',!await said(A,'時計'));
 await world(26,A,B);
 const end=await until(()=>A.evaluate(()=>__t.S.phase==='break'&&JSON.parse(localStorage.getItem('focusfamily.v1.sessions')||'[]').at(-1)?.min),15e3);await ok('the session ends normally with 50 minutes',end===50,end);
-const won=await A.evaluate(()=>__t.MC.akari-Object.values(JSON.parse(localStorage.getItem('focusfamily.v1.days')||'{}')).reduce((n,d)=>n+(d.p?.one?5:0)+(d.p?.goal?10:0)+(d.p?.more?5:0),0))-lamps;if(NEW)await ok('friend bonus counted from the times, also for the locked phone',won>=115&&won<=120,`${won} (50 + 20 + up to 50)`);
+const won=await A.evaluate(()=>__t.MC.akari-Object.values(JSON.parse(localStorage.getItem('focusfamily.v1.days')||'{}')).reduce((n,d)=>n+(d.p?.one?5:0)+(d.p?.goal?10:0)+(d.p?.more?5:0),0))-lamps,paid=await tasks()-tasks0;if(NEW)await ok('friend bonus counted from the times, also for the locked phone',won-paid>=115&&won-paid<=120,`${won-paid} (50 + 20 + up to 50), and ${paid} for finished tasks`);
 await ok('B sees the break',!!await until(async()=>(await seen(B,'あお'))?.phase==='break',70e3));
 await ok('the record is uploaded',!!await until(()=>A.evaluate(()=>JSON.parse(localStorage.getItem('focusfamily.v1.outbox')||'[]').length===0),20e3));
 
@@ -111,7 +86,7 @@ if(NEW){const A2=await user('localhost','あお',{},{ctx:A.context(),quick:1});a
 /* a block that got no answer: the lines and the name are gone at once, nobody can be written to, and it is sent again by itself */
 {const x=await ghost(),y=await ghost(),ans=[];for(const[g,n,i]of[[x,'ぜっと',22],[y,'わい',24]])for(const[f,arg]of[['my_profile',{p_name:n,p_color:'#aa5500',p_country:'JP'}],['set_chat_age',{p_ym:'2008-04'}],['join_room_n',{p_map:'grand',p_n:1}],['claim_seat',{p_room:'grand-1',p_seat:i,p_solo:false,p_name:n,p_color:'#aa5500'}],['send_room_message',{p_room:'grand-1',p_kind:'stamp',p_body:g===x?'s1':'s5'}]])ans.push(f+' '+JSON.stringify(await g.call(f,arg)));
   await ok('two others sit down and send a stamp',ans.filter(a=>/^(claim_seat|send_room_message) "ok"$/.test(a)).length===4,ans.filter(a=>!a.startsWith('my_profile')).join(', '));
-  await A.evaluate(()=>{__t.Chat.show();__t.Presence.push(0)});const find=()=>A.evaluate(()=>__t.Chat.list.find(r=>r.body==='s1'&&!r.mine)?.id);const id=await until(find,20e3);await A.route(/rpc\/(block_by|block_user)$/,r=>r.abort());await A.evaluate(async id=>{__t.msgs.length=0;__t.Chat.rep=id;await __t.Chat.report(true)},id);await A.evaluate(()=>__t.Presence.step());await W(2500);
+  await A.evaluate(()=>{__t.Chat.show();__t.Presence.push(0)});const find=()=>A.evaluate(()=>__t.Chat.list.find(r=>r.body==='s1'&&!r.mine)?.id);const id=await until(find,20e3);await A.route(/rpc\/(block_by|block_user)$/,r=>r.abort());await A.evaluate(async id=>{__t.msgs.length=0;const m=__t.Chat.list.find(x=>x.id===id);await __t.People.block({msg:m,tok:m.t,handle:m.handle,uid:m.user_id})},id);await A.evaluate(()=>__t.Presence.step());await W(2500);
   const st=()=>A.evaluate(()=>({line:__t.Chat.list.some(r=>r.body==='s1'&&!r.mine),other:__t.Chat.list.some(r=>r.body==='s5'&&!r.mine),name:[...__t.Presence.peers.values()].some(p=>p.name==='ぜっと'),seat:__t.Presence.peers.has(22),scope:__t.Chat.scope,wait:__t.Chat.shut.length}));let s=await st();
   await ok('a block without an answer: said, lines and name gone, the seat stays taken, no readers',!!id&&await said(A,'つながりしだいブロック')&&!s.line&&s.other&&!s.name&&s.seat&&!s.scope&&s.wait===1,JSON.stringify(s));
   await A.unroute(/rpc\/(block_by|block_user)$/);await A.evaluate(()=>__t.Presence.push(0));await ok('… sent again by itself',!!await until(async()=>(await st()).wait===0,20e3));await A.evaluate(()=>__t.Presence.step());await W(1500);s=await st();await ok('… and then the server keeps it',!s.line&&(!NEW||!s.name)&&s.other,JSON.stringify(s));await A.evaluate(()=>__t.Chat.close())}
@@ -176,7 +151,8 @@ if(NEW){await C.evaluate(()=>{__t.msgs.length=0;__lock(true)});await W(800);awai
   await asks(['chat turned off in the settings',false,false],"()=>{__t.P.chatOff=true;return()=>{__t.P.chatOff=false}}");
   await asks(['… also with the panel open',false,false],"()=>{__t.P.chatOff=true;__t.Chat.open=true;return()=>{__t.P.chatOff=false;__t.Chat.open=false}}");
   await asks(['under 13',false,false],"()=>{const b=__t.P.birth;__t.P.birth=(new Date().getFullYear()-10)+'-01';return()=>{__t.P.birth=b;__t.Chat.under=false}}");
-  await asks(['age not asked yet',false,false],"()=>{const b=__t.P.birth;__t.P.birth='';return()=>{__t.P.birth=b;__t.Chat.under=false}}");
+  await asks(['age not asked yet',false,false],"()=>{const b=__t.P.birth,s=__t.Safe.st;__t.P.birth='';__t.Safe.st=s&&{...s,age:'none'};return()=>{__t.P.birth=b;__t.Safe.st=s;__t.Chat.under=false}}");
+  await asks(['rules of the chat not read yet',false,false],"()=>{__t.P.chatYes=false;return()=>{__t.P.chatYes=true}}");
   await asks(['no chat button on the screen',false,false],"()=>{const b=document.getElementById('b-chat');b.hidden=true;return()=>{b.hidden=false}}");
   await asks(['behind the dim screen',false,false],"()=>{const b=document.getElementById('sleep');b.hidden=false;return()=>{b.hidden=true}}");
   /* the pauses between two calls */
@@ -195,12 +171,14 @@ if(NEW){await C.evaluate(()=>{__t.msgs.length=0;__lock(true)});await W(800);awai
 /* the profile card: no @ID of a stranger, a request by the button, live name and friend mark */
 {const F=await user('127.0.0.1','えふ',{map:'wa',seat:2},{quick:1}),G=await user('localhost','じー',{map:'wa',seat:6},{quick:1});await online(F);await online(G);await until(()=>F.evaluate(()=>__t.Friends.ready&&__t.Friends.handle),20e3);const hg=await until(()=>G.evaluate(()=>__t.Friends.ready&&__t.Friends.handle),20e3);
   await F.evaluate(()=>__t.Presence.push(0));await until(()=>seen(F,'じー'),30e3);const card=()=>F.evaluate(()=>document.getElementById('prof').innerText);await F.evaluate(()=>__t.select(6));
-  await until(()=>F.evaluate(()=>!!document.querySelector('#prof [data-pa=add]')),10e3);await ok('card: a request can be sent'+(NEW?', the @ID of a stranger is not there':''),(await card()).includes('じー')&&(!NEW||!(await card()).includes('@'))&&await F.evaluate(()=>!!document.querySelector('#prof [data-pa=add]')));
-  await F.evaluate(()=>document.querySelector('#prof [data-pa=add]').click());await ok('… sent, with the name',!!await until(()=>said(F,'に申請しました'),10e3)&&!!await until(async()=>(await card()).includes('申請中'),10e3));
+  /* requests from strangers are off until the other student allows them (schema13.sql); an older database cannot say who allows them, so there is no button */
+  const add=()=>F.evaluate(()=>!!document.querySelector('#prof [data-pa=add]'));await until(async()=>(await card()).includes('じー'),10e3);await W(2500);await ok('card: no button for a request to a stranger'+(NEW?', and no @ID':''),!(await add())&&(await card()).includes('じー')&&(!NEW||!(await card()).includes('@')));
+  if(SAFE){await G.evaluate(async()=>{await __t.Presence.sb.rpc('set_chat_age',{p_ym:'2008-04'});await __t.Presence.sb.rpc('set_privacy',{p_strangers:true})});await F.evaluate(()=>{__t.Presence.cards.clear();__t.select(-1);__t.select(6)});await ok('… the other student allows requests: the button is there',!!await until(add,10e3));await F.evaluate(()=>document.querySelector('#prof [data-pa=add]').click())}
+  else await F.evaluate(h=>__t.Friends.request(h),hg);
+  await ok('… sent'+(SAFE?', with the name':''),!!await until(()=>said(F,'に申請しました'),10e3)&&(!SAFE||!!await until(async()=>(await card()).includes('申請中'),10e3)));
   const hf=await F.evaluate(()=>__t.Friends.handle);await G.evaluate(async h=>{await __t.Presence.call('respond_friend',{p_handle:h,p_accept:true});__t.P.nick='じーに';__t.Presence.push(0)},hf);await W(1500);await F.evaluate(()=>__t.Friends.refresh().then(()=>__t.Presence.push(0)));
   await ok('… accepted: the card says friend and shows the new name',!!await until(async()=>{const x=await card();return x.includes('じーに')&&!x.includes('申請中')&&!!await F.evaluate(()=>__t.occ[6]?.friend)},30e3),(await card()).replace(/\s+/g,' ').slice(0,90));await F.close();await G.close()}
 
 /* requests of one hour (intervals counted at 60 times the speed would need fake timers: the plan is read instead, the real rate is measured for 2 minutes) */
 if(process.argv.includes('rate')){await mock_('calls?reset=1');const uid=await C.evaluate(()=>__t.Presence.uid);await W(120e3);const r=(await mock_('calls')).filter(c=>c.user===uid);await ok('requests in a session: under 150 an hour',r.length*30<150,`${r.length} in 2 min: ${[...new Set(r.map(c=>c.call))]}`)}
-await ok('no page errors',!errs.length,errs.slice(0,4).join(' | '));console.log(bad?`FAIL (${bad})`:'PASS');
-await b.close();srv.close();mock.kill();process.exit(bad?1:0);
+await over();

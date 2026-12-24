@@ -49,7 +49,7 @@ for(const w of WIDTHS){const touch=w<=768;const ctx=await b.newContext({viewport
     ['友だち',async()=>{await close();await js(()=>document.getElementById('b-friends').click())}],['その他',async()=>{await close();await js(()=>document.getElementById('b-info').click())}],
     ['クエスト',async()=>{await close();await js(()=>document.querySelector('#drawer [data-go=quest]').click())}],['ストア',async()=>{await close();await js(()=>document.querySelector('#drawer [data-go=store]').click())}],
     ['カレンダー',async()=>{await close();await js(()=>document.querySelector('#drawer [data-go=cal]').click())}],
-    ['部屋',async()=>{await close();await js(()=>{document.getElementById('placeChip').click();document.querySelector('#places button[data-k="m:grand"]').click();document.querySelector('#bcard .go').click()});await W(8500);await close()}],
+    ['部屋',async()=>{await close();await js(()=>location.hash='#room');await W(400);await js(()=>{document.getElementById('placeChip').click();document.querySelector('#places button[data-k="m:grand"]').click();document.querySelector('#bcard .go').click()});await W(8500);await close()}],
     ['部屋・人のプロフィール',async()=>{await js(()=>{const sel=window.__ff.select,{occ}=window.__ff.Map3D.seatInfo();const k=occ.findIndex(Boolean);if(k>=0)sel(k)});await W(400)}],
     ['部屋・チャット',async()=>{await js(()=>{document.getElementById('prof').hidden=true;document.getElementById('b-chat')?.click()});await W(400)}],
     ['着席・タイマー',async()=>{await js(()=>document.getElementById('m-go').click());await W(2500);await close();await js(()=>document.getElementById('b-start').getClientRects().length||document.getElementById('b-sess').click())}],

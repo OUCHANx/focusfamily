@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-Y6DDRlV6UcMQaFb3pKKWtUQoLo/IqXCGrqY7WVkqvl8=' 'sha256-mSFg556g5eJ1P6bSxeXsyWr045mJlu8iaZdPXKCGRFs=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-IUEjIlseJ78WEjLccIt5m9Iph1iHY8FQarAuNAAyzkY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-Y6DDRlV6UcMQaFb3pKKWtUQoLo/IqXCGrqY7WVkqvl8=' 'sha256-mSFg556g5eJ1P6bSxeXsyWr045mJlu8iaZdPXKCGRFs=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-lI0NEWTTGj+9HHC6c+TNIzuufy4vO4Gi7OXMz6LDOqY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -39279,6 +39279,7 @@ for (const id of ["exams", "examsOver"])
 	};
 /* ================= settings ================= */
 function renderPrefs() {
+	if (P.let || P.look === "retro") lettersName().catch(() => {});
 	$("lang").value = P.lang;
 	$("nick").value = P.nick;
 	$("dream").value = P.dream || "";
@@ -39775,13 +39776,16 @@ Object.assign(I18N.ja, {
 	ltFig: "時計の数字をえらぶ",
 	ltNo: "文字のきせかえを開けませんでした。つながっているときに、もう一度開いてください。"
 });
-const lettersName = async () => {
+async function lettersName() {
 	const row = document.querySelector("[id=letVal]");
 	if (row) row.textContent = (await import("./js/letters.js")).name(P, Letters);
-};
+}
 window.openLetters = async part => {
 	try {
-		(await import("./js/letters.js")).open({P, saveP, Letters, after: lettersName}, part);
+		(await import("./js/letters.js")).open(
+			{P, saveP, Letters, after: () => lettersName().catch(() => {})},
+			part
+		);
 	} catch (e) {
 		msg("ltNo");
 	}

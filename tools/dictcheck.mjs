@@ -53,7 +53,9 @@ const FAMILIES = {
 	"mix_*": () => list("MIX"),
 	"cam_*": () => list("CAMS"),
 	"it_*": () => list("CATALOG"),
-	"own_*": () => ["ct", "teiki", "moshi"],
+	"own_*": () => list("EXAM_KINDS"),
+	/* the templates of the plan: KINDS of js/plan.js */
+	"wpK_*": () => ["uni", "high", "teiki", "shikaku"],
 	"st*": () => ["shop", "closet", "coins", "premium"],
 	/* the chapters of the story */
 	"c*": () => list("CHAPTERS").map((_, i) => i + 1)
@@ -68,7 +70,6 @@ const OPEN = {
 	"b.sub": "the same blocks",
 	"sp.name": () => pushed(page, "spots", "name"),
 	"sp.sub": () => pushed(page, "spots", "sub"),
-	"ExamAsk.kind": () => ["tplHigh", "tplUni"],
 	"say": () => ["m_bkDone", "m_bkUndone"]
 };
 /* never shown: the choice of a language is hidden while the app is Japanese only */

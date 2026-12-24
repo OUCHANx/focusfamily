@@ -76,7 +76,7 @@ Words and the order of the two answers. Study is never blocked and never pays le
 - あしたの同じ時間に予定を入れる saves a calendar file made on the device (`calFile`), once a day, not for sessions that began after 22:30 or before 5:00.
 
 ## The welcome card
-On the first opening of a study day (`Hello`, `prefs.helloD`): name, yesterday's minutes, the days of this week, the first open to-do and one button that starts the timer with the last room, subject and length. After three days away, or with no record yet: ten minutes. Never on the first day, over a running session, or when today already has a record.
+On the first opening of a study day (`Hello`, `prefs.helloD`): name, yesterday's minutes, the days of this week, the first open to-do (or today's subjects of the plan) and one button that starts the timer with the last room, subject and length. After three days away, or with no record yet: ten minutes. Never on the first day, over a running session, or when today already has a record.
 
 ## はなれた時間
 Minutes in which the screen was off or another app was in front are written into the record as はなれた時間. They are shown as they are, with the note that studying on paper is among them. They change neither the minutes nor the reward, and stay on the device.

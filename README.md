@@ -101,7 +101,7 @@ node ci.mjs screens   # 画面とタイマーの検査（Chrome で、スマホ�
 - 部屋がいっぱいに近づくと、同じ部屋がもう1つできます
 - どこから来たかを数えるには、住所のうしろに `?s=line`、`?s=x`、`?s=ig`、`?s=qr`、`?s=card` のどれかをつけて配ります。はじめての人の分だけを数えます
 - テストの人には、住所のうしろに `?t=T01` のような番号をつけて渡すと、運営の画面で分けて見られます
-- 住所のうしろに `?go=exam-ct`（共通テスト）、`?go=exam-teiki`（定期テスト）、`?go=exam-moshi`（模試）をつけると、その本番タイマーがひらきます
+- 住所のうしろに `?go=exam-ct`（共通テスト）、`?go=exam-high`（高校入試）、`?go=exam-teiki`（定期テスト）、`?go=exam-moshi`（模試）、`?go=exam-shikaku`（資格・検定）をつけると、その本番タイマーがひらきます
 
 ## 使っているもの
 - three.js（MIT）、supabase-js（MIT）、文字の形 Zen Maru Gothic（SIL Open Font License 1.1）。どれも `vendor/` と `assets/fonts/` の中にあり、ライセンスの文も入っている

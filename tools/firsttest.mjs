@@ -173,7 +173,7 @@ await part("d", async () => {
 	await wait(1500);
 	ok("d: skipped for good", !(await has(v, "#coach")));
 	await end(v, "d");
-	const o = await open({prefs: {nick: "まえ", avatar: AV, firstDay: "2026-01-05", city: true, map: "grand", seat: -1}});
+	const o = await open({prefs: {nick: "まえ", avatar: AV, firstDay: "2026-01-05", city: true, map: "grand", seat: -1, helloD: "2999-12-31"}});
 	await town(o);
 	await o.until(() => !document.querySelector("#hint").hidden, null, 4000, "the town hint");
 	ok("d: one short hint", (await o.text("#hint")) === "建物をタップすると入れます", await o.text("#hint"));
@@ -292,19 +292,17 @@ await part("g", async () => {
 	ok("g: the third card says that the closet is open now", /クローゼット、ストア、クエストが開きました/.test(r3) && (await prefs(v)).closetOpen === true, r3);
 	await v.tap("#rwExam");
 	await wait(400);
-	await v.tap("#edGo");
-	ok("g: asks which exam", /えらんで/.test(await v.text("#edMsg")));
-	await v.tap('#edKind [data-k="tplHigh"]');
-	await v.p.fill("#edDate", "2025-01-18");
-	await v.tap("#edGo");
-	ok("g: a day that is over is refused", /過ぎています/.test(await v.text("#edMsg")) && !(await prefs(v)).exams?.length && (await has(v, "#examD")), await v.text("#edMsg"));
-	await v.p.fill("#edDate", "2027-02-20");
+	await v.tap('#plKinds [data-pk="high"]');
+	await v.p.fill("#plDate", "2025-01-18");
+	await v.tap("#plOk");
+	ok("g: a day that is over is refused", /過ぎています/.test(await v.text("#plMsg")) && !(await prefs(v)).exams?.length && (await has(v, "#planD")), await v.text("#plMsg"));
+	await v.p.fill("#plDate", "2027-02-20");
 	await shot(v, "exam-sheet");
 	const n0 = (await prefs(v)).subjects?.length || 0;
-	await v.tap("#edGo");
+	await v.tap("#plOk");
 	await wait(500);
 	const p = await prefs(v);
-	ok("g: date and subjects are in", p.exams?.length === 1 && p.exams[0].date === "2027-02-20" && p.subjects.length >= n0, p.exams);
+	ok("g: date and subjects are in", p.exams?.length === 1 && p.exams[0].date === "2027-02-20" && p.subjects.length >= n0 && p.subjects.some(s => s.goal > 0), p.exams);
 	/* the story comes after the card, as its present: never on it, and with no second orange button */
 	ok("g: nothing about the story on the reward card", !/物語|章/.test(r), r);
 	const c1 = await v.text("#bcard");

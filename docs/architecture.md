@@ -12,6 +12,7 @@ A map for whoever changes the code. `node tools/docstest.mjs` checks that every 
 | `js/avatar.js`, `js/chibi.js` | options and skins of a character; the 3D character itself |
 | `js/day.js` | the rules of today's goal, the three small tasks, the rhythm of the week, the reward sums, rest at night and on long days, the calendar file (`docs/design/rewards.md`); no screen, no storage |
 | `js/log.js` | the rules of the records: two tabs, corrections and deletions, sums of weeks and months, shares, hours of the day; no screen, no storage |
+| `js/plan.js` | the rules of the plan (templates, today's subjects), of the exams (several days, the hours for one exam, the card of the day) and of the scores; no screen, no storage |
 | `js/qr.js`, `js/week.js` | QR codes; the picture of one week. Both are loaded only when they are needed |
 | `config.js` | address and public key of the database; empty = preview between tabs of one browser |
 | `tools/pages.mjs`, `tools/pages/` | print the pages outside the app, `robots.txt` and `sitemap.xml` from `site.config.json` |
@@ -56,7 +57,8 @@ Search for the landmark; line numbers move every day. In this order from top to 
 | `const No3D = {` | the card in place of the picture: no connection, no 3D on this device |
 | `/* ================= 3D library` | `Quality`, when to draw, one WebGL renderer, then `build3D()` with the town, the rooms and My Home: the largest part of the file |
 | `/* ================= records view` | きろく: `renderLog`, `renderMonth`, `drawHist`, `RecSheet` (the sheet of one record); `Rec` (next to the records) changes them |
-| `/* ================= exam view` | 受験 |
+| `/* ================= the plan, the exam day` | `PlanSheet`, `ExamDay` (the card in the morning and on the day after), `ScoreSheet`, `renderScores`; `Plan` and `scores` (next to the records) feed `js/plan.js` |
+| `/* ================= exam view` | 受験・テスト: exams, plan, 本番モード |
 | `/* ================= settings` | せってい, backup, usage switch, `PAGES` (links to the pages outside), the kind card (`openCare`) |
 | `const Ver = {` | the line that a new version is there |
 | `const Install = {` | putting the app on the home screen; `keepFiles()` tells the offline worker what to keep |

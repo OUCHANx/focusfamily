@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-1R3Hu3sborr2xfssmXlhaQjVDCC+5hkyqxoi8b3K7Ps=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-ZevMrTT+3E5pg/APFi2pO7BMNjzF5+T1u8KbWvUMxLc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-1R3Hu3sborr2xfssmXlhaQjVDCC+5hkyqxoi8b3K7Ps=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-7HC/2MFiBj9Uprik7mfDmBzo19csduNKjaEYeJu1HUM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -557,6 +557,20 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 	font-size:var(--fs-2);
 	font-weight:700
 }
+/* the quiet way to report and block on the card of another person */
+.prof .safe{
+	display:block;
+	min-height:var(--hit);
+	padding:0 var(--space-1);
+	border:0;
+	background:none;
+	color:var(--soft);
+	font:inherit;
+	font-size:var(--fs-2);
+	text-decoration:underline;
+	text-underline-offset:3px;
+	cursor:pointer
+}
 .prof .pnote{
 	margin:10px 0 0;
 	font-size:var(--fs-2);
@@ -617,7 +631,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 }
 .prof .stats{
 	display:grid;
-	grid-template-columns:repeat(3,1fr);
+	grid-auto-flow:column;
+	grid-auto-columns:1fr;
 	text-align:center;
 	margin-top:10px;
 	background:rgba(0,0,0,.25);
@@ -703,7 +718,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 	color:var(--soft);
 	white-space:nowrap
 }
-.stage [hidden]{
+.stage [hidden],#friends [hidden]{
 	display:none!important
 }
 .stage .chip.wallet{
@@ -2468,8 +2483,14 @@ img.ic{
 	border:0;
 	background:none;
 	padding:0 var(--space-1);
+	min-width:var(--hit);
 	min-height:var(--hit);
 	color:var(--soft)
+}
+:is(.stage,.over) .places.fr button.tiny.more{
+	font-size:var(--fs-4);
+	font-weight:700;
+	text-decoration:none
 }
 :is(.stage,.over) .places.fr button.tiny.danger{
 	color:var(--danger)
@@ -2749,7 +2770,7 @@ img.ic{
 	font-style:normal;
 	font-weight:700
 }
-#darkRow[hidden],#hbOwn[hidden],#hbDay[hidden],#hbTwoRow[hidden],#hbShortRow[hidden]{
+#v-prefs .row[hidden],#hbOwn[hidden],#hbDay[hidden],#hbTwoRow[hidden],#hbShortRow[hidden]{
 	display:none
 }
 #shelf li.note{
@@ -3208,33 +3229,215 @@ img.ic{
 	}
 }
 /* "report?": the question stands alone in the panel */
-.chatp .ch-ask{
-	display:flex;
-	flex-direction:column;
-	gap:var(--space-2)
+/* the app's own questions (Ask): report, block, "are you sure", month of birth, rules of the chat */
+dialog.askd{
+	width:min(420px,94vw)
 }
-.chatp .ch-ask p{
-	margin:0;
+.askd p{
+	margin:var(--space-3) 0 0;
 	overflow-wrap:anywhere
 }
-.chatp .ch-ask #chAskQ{
-	font-size:var(--fs-3);
-	font-weight:700
+.askd h2{
+	overflow-wrap:anywhere;
+	text-wrap:balance
 }
-#chatP.asking .ch-a,#chatP.asking .ch-list,#chatP.asking #chRep,#chatP.asking .ch-foot{
+.askd h3{
+	margin:var(--space-5) 0 0;
+	font-size:var(--fs-4)
+}
+.askd .askacts{
+	display:grid;
+	gap:var(--space-2);
+	margin-top:var(--space-4)
+}
+.askd .askwhy{
+	display:grid;
+	grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+	gap:var(--space-2);
+	margin-top:var(--space-3)
+}
+.askd .askwhy .btn{
+	padding:0 var(--space-2);
+	word-break:keep-all
+}
+.askd .askwhy .btn:last-child{
+	grid-column:1/-1
+}
+.askd .btn.danger{
+	color:var(--danger)
+}
+.askd ul.blks{
+	list-style:none;
+	margin:var(--space-3) 0 0;
+	padding:0
+}
+.askd ul.blks li{
+	display:flex;
+	flex-wrap:wrap;
+	align-items:center;
+	justify-content:space-between;
+	gap:var(--space-2);
+	padding:var(--space-2) 0;
+	border-top:1px solid var(--line)
+}
+.askd ul.blks b{
+	overflow-wrap:anywhere;
+	min-width:0
+}
+.askd ul.blks small{
+	display:block;
+	color:var(--soft);
+	font-size:var(--fs-2);
+	font-weight:400
+}
+/* four digits and the code of a move */
+.lockf p{
+	margin:0
+}
+.lockf .f{
+	display:block;
+	margin:var(--space-3) 0 var(--space-1)
+}
+.lockf .note{
+	margin-top:var(--space-3)
+}
+.lockf .err{
+	margin-top:var(--space-2)
+}
+.lockf .pin,.lockf .mvin{
+	min-height:var(--hit-l);
+	font-size:var(--fs-5);
+	font-weight:700;
+	letter-spacing:.12em
+}
+.lockf .pin{
+	width:9em;
+	-webkit-text-security:disc
+}
+.lockf .mvin{
+	width:100%;
+	letter-spacing:.04em
+}
+.mvcode{
+	display:flex;
+	flex-wrap:wrap;
+	justify-content:center;
+	gap:var(--space-1) var(--space-3);
+	margin:var(--space-4) 0 0;
+	font-size:var(--fs-6);
+	font-weight:900;
+	line-height:var(--lh-tight);
+	letter-spacing:.06em;
+	user-select:all;
+	-webkit-user-select:all
+}
+.mvleft{
+	margin:var(--space-2) 0 var(--space-3);
+	text-align:center;
+	font-variant-numeric:tabular-nums
+}
+.mvhow{
+	margin:var(--space-3) 0 0;
+	padding-inline-start:var(--space-5);
+	font-size:var(--fs-3);
+	line-height:var(--lh-body)
+}
+.askd .err:empty,.askd .msg:empty{
 	display:none
 }
-@media (max-height:499.98px) and (min-width:560px){
-	#chatP.asking .ch-b{
-		grid-area:2/1/3/3
-	}
-	#chatP .ch-ask{
-		display:grid;
-		grid-template-columns:repeat(3,1fr)
-	}
-	.chatp .ch-ask p{
-		grid-column:1/-1
-	}
+.askd .err,.insteps .err{
+	color:var(--danger)
+}
+#dataCard .danger{
+	color:var(--danger)
+}
+.mvfirst{
+	flex:none;
+	margin-top:var(--space-1);
+	text-align:center
+}
+/* the short rules of the chat, in the panel and in the settings */
+.chrules{
+	margin:var(--space-2) 0 0;
+	padding-inline-start:var(--space-5);
+	font-size:var(--fs-3);
+	line-height:var(--lh-body)
+}
+.chrules li+li{
+	margin-top:var(--space-1)
+}
+/* one calm sentence for a stopped or moved account */
+.calmline{
+	margin:0;
+	padding:var(--space-3);
+	border-radius:var(--r-m);
+	background:var(--card2);
+	font-size:var(--fs-3);
+	line-height:var(--lh-body)
+}
+.calmline a{
+	display:inline-flex;
+	align-items:center;
+	min-height:var(--hit);
+	color:inherit
+}
+#friends .calmline{
+	margin-bottom:var(--space-3)
+}
+.prof .calmline{
+	margin-top:var(--space-3);
+	font-size:var(--fs-2)
+}
+/* year and month of birth: starts empty */
+.agef{
+	display:grid;
+	gap:var(--space-3)
+}
+.agef p{
+	margin:0;
+	padding:0
+}
+.agef p b{
+	font-size:var(--fs-4)
+}
+#priv .btn{
+	flex:none;
+	white-space:nowrap
+}
+.agef .ageq{
+	display:flex;
+	gap:var(--space-2)
+}
+.agef label{
+	flex:1;
+	display:grid;
+	gap:2px;
+	font-size:var(--fs-2);
+	font-weight:700
+}
+.agef select{
+	min-height:var(--hit);
+	min-width:0;
+	font:inherit;
+	font-size:var(--fs-4);
+	border-radius:var(--r-s);
+	border:2px solid var(--line);
+	background:var(--card);
+	color:var(--ink)
+}
+.agef .fm{
+	font-size:var(--fs-2);
+	color:var(--danger)
+}
+.agef .fm:empty{
+	display:none
+}
+.agef .askacts{
+	margin-top:0
+}
+.agef .askacts,.chatp .askacts{
+	display:grid;
+	gap:var(--space-2)
 }
 .chatp .ch-in{
 	display:flex;
@@ -3254,26 +3457,6 @@ img.ic{
 .chatp .ch-in .btn{
 	min-height:var(--hit);
 	padding:0 var(--space-4)
-}
-.chatp .ch-age{
-	display:flex;
-	flex-wrap:wrap;
-	gap:var(--space-2);
-	align-items:end
-}
-.chatp .ch-age label{
-	display:grid;
-	gap:2px;
-	font-size:var(--fs-2);
-	font-weight:700
-}
-.chatp .ch-age select{
-	min-height:var(--hit);
-	font:inherit;
-	border-radius:var(--r-s);
-	border:2px solid var(--line);
-	background:var(--card);
-	color:var(--ink)
 }
 .chatp .fm{
 	margin:0;
@@ -5070,6 +5253,9 @@ input:disabled,select:disabled,textarea:disabled{
 	flex:none
 }
 @media (min-height:500px){
+	.net-row>.note{
+		margin-bottom:var(--space-3)
+	}
 	.chatp .net-row{
 		display:grid
 	}
@@ -9120,9 +9306,26 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
   <div class="card">
    <h2 data-i="profH">プロフィール</h2>
    <label class="f" for="nick" data-i="nick">町での名前</label><input type="text" id="nick" maxlength="12" autocomplete="off">
-   <label class="f" for="dream" data-i="dreamLabel" style="margin-top:10px">あなたの夢（同じ部屋の人に見えます）</label><input type="text" id="dream" maxlength="30" autocomplete="off">
+   <label class="f" for="dream" data-i="dreamLabel" style="margin-top:10px">あなたの夢（友だちと、招待コードで入ったグループの人に見えます）</label><input type="text" id="dream" maxlength="30" autocomplete="off">
    <div class="acts"><button type="button" class="btn" id="b-cc" data-i="ccOpen">顔や髪型をかえる</button></div>
    <p class="f" style="margin:12px 0 6px" data-i="color">服の色</p><div class="colors" id="colors"></div>
+  </div>
+  <div class="card" id="priv">
+   <h2 data-i="pvH">プライバシー</h2>
+   <p class="calmline" id="pvLock" data-i="lkPriv" hidden></p>
+   <p class="calmline" id="pvStop" hidden></p>
+   <div class="row setrow" id="pvChat"><label for="chatOn" data-i="chSetting">部屋のチャットを使う（スタンプと、友だちへのひとこと）</label><input type="checkbox" class="sw" id="chatOn"></div>
+   <p class="note" id="pvKid" data-i="chUnder13" hidden></p>
+   <div id="pvRoom" hidden><div class="row setrow"><label for="roomOn" data-i="pvRoom">どの部屋にいるか、友だちに見せる</label><input type="checkbox" class="sw" id="roomOn" aria-describedby="pvRoomN"></div><p class="note" id="pvRoomN" data-i="pvRoomN">オフのときは、友だちに「勉強中」とだけ見えます。</p></div>
+   <div id="pvAsk" hidden><div class="row setrow"><label for="askOn" data-i="pvAsk">知らない人からの友だち申請を受けとる</label><input type="checkbox" class="sw" id="askOn" aria-describedby="pvAskN"></div><p class="note" id="pvAskN" data-i="pvAskN">オフのときに申請できるのは、あなたの招待リンクかユーザー名を知っている人と、招待コードで入ったグループの人だけです。</p></div>
+   <div class="row setrow" id="pvAge" hidden><span data-i="pvAge">生まれた年と月（まだ答えていません）</span><button type="button" class="btn" id="b-age" data-i="pvAgeGo">答える</button></div>
+   <div class="row setrow" id="pvBlk" hidden><span id="pvBlkN"></span><button type="button" class="btn" id="b-blk" data-i="pvBlkGo">見る</button></div>
+   <div id="pvLink" hidden><div class="row setrow"><span data-i="pvLink">招待リンク</span><button type="button" class="btn" id="b-link" data-i="pvLinkGo">新しくする</button></div><p class="note" data-i="pvLinkN">知らない人に広まってしまったときに使います。前に送ったリンクからは、申請がとどきにくくなります。</p></div>
+  </div>
+  <div class="card" id="lockCard" hidden>
+   <h2 data-i="lkH">あんしんロック（おうちの人へ）</h2>
+   <p class="note" id="lkSay"></p>
+   <div class="acts"><button type="button" class="btn" id="b-lock"></button></div>
   </div>
   <div class="card">
    <div class="row"><label for="dim" data-i="dimL">画面を暗くする（集中中に60秒さわらないとき）</label><input type="checkbox" class="sw" id="dim"></div>
@@ -9134,7 +9337,6 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
    <div class="row setrow"><label for="plNtf" data-i="plNtfL">友だち・グループとの約束の5分前</label><input type="checkbox" class="sw" id="plNtf" data-ntf></div>
    <div class="row setrow"><label for="shNtf" data-i="shNtfL">一斉スタートの5分前</label><input type="checkbox" class="sw" id="shNtf" data-ntf></div>
    <div class="row setrow"><label for="ntfQuiet" data-i="ntfQuietL">夜10時から朝7時までは出さない</label><input type="checkbox" class="sw" id="ntfQuiet"></div><p class="note" id="ntfNote" role="status" hidden></p>
-   <div class="row" style="margin-top:12px"><label for="chatOn" data-i="chSetting">部屋のチャットを使う（スタンプと、友だちへのひとこと）</label><input type="checkbox" class="sw" id="chatOn"></div>
    <div class="row" style="margin-top:12px"><span data-i="pwaLabel">ホーム画面に追加（アプリのように開ける）</span><button type="button" class="btn" id="pwaBtn" data-i="pwaBtn">追加する</button></div><p class="note" id="pwaNote" hidden></p>
    <h3 class="mix-h" data-i="mixH">環境音ミキサー</h3><div class="mix" id="mix"></div>
    <p class="f" data-i="themeLabel" style="margin-top:12px">画面の色</p><div class="theme-pick" id="themePick"></div>
@@ -9155,6 +9357,13 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
    <div class="acts"><button type="button" class="btn" id="b-copy" data-i="bkCopy">コピーする</button><button type="button" class="btn" id="b-file" data-i="bkSave">ファイルに保存</button></div>
    <div class="acts"><button type="button" class="btn" id="b-restore" data-i="bkBack">バックアップから戻す</button><button type="button" class="btn" id="b-undo" data-i="bkUndo" hidden>もとにもどす</button></div>
    <p class="msg" id="bkmsg" aria-live="polite"></p>
+  </div>
+  <div class="card" id="dataCard">
+   <h2 data-i="dtH">引っこし・データを消す</h2>
+   <div id="dtMove" hidden><p class="note" data-i="dtMoveP">記録も友だちも、12文字のコードで新しいスマホにうつせます。</p>
+    <div class="acts"><button type="button" class="btn" id="b-mvOut" data-i="mvOut">コードを作る</button><button type="button" class="btn" id="b-mvIn" data-i="mvIn">コードを入れる</button></div></div>
+   <p class="note" data-i="dtWipeP">サーバーとこのスマホにあるデータを、ファイルに書き出したり、消したりできます。</p>
+   <div class="acts"><button type="button" class="btn" id="b-export" data-i="dtOut">データを書き出す</button><button type="button" class="btn danger" id="b-wipe" data-i="dtWipe">データを消す</button></div>
   </div>
   <details class="card helpers">
    <summary data-i="testTitle">開発に協力する</summary>
@@ -9191,12 +9400,12 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 <div class="keepline" id="keepline" role="status" hidden></div>
 <div class="newver" id="newver" role="status" hidden></div>
 <dialog class="sheet" id="inst" aria-labelledby="instT"><div class="sh"><h2 id="instT" data-i="pwaHome" tabindex="-1" autofocus>ホーム画面に追加</h2><button type="button" class="close" aria-label="閉じる">✕</button></div>
- <p data-i="insP"></p>
+ <p id="insP"></p>
  <ol class="insteps">
-  <li><div><p id="ins1" role="status"></p><button type="button" class="btn main" id="insCopy" data-i="bkCopy">コピーする</button></div></li>
+  <li><div><p id="ins1" role="status"></p><div id="insCode"></div><button type="button" class="btn main" id="insCopy" data-i="bkCopy">コピーする</button></div></li>
   <li><p data-i="ins2"></p><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M17 20h-5v20h24V20h-5M24 30V7M17 14l7-7 7 7"/></svg></li>
   <li><p data-i="ins3"></p><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="9" y="9" width="30" height="30" rx="8"/><path d="M24 17v14M17 24h14"/></svg></li>
-  <li><p data-i="ins4"></p><img src="assets/icon-192.png" alt="" width="48" height="48" loading="lazy"></li>
+  <li><p id="ins4"></p><img src="assets/icon-192.png" alt="" width="48" height="48" loading="lazy"></li>
  </ol>
  <p class="note" id="insFr" data-i="insFr" hidden></p></dialog>
 <dialog class="sheet away" id="away" aria-labelledby="awayT"><div class="sh"><h2 id="awayT"></h2></div><p id="awayP"></p><div class="awayActs"><button type="button" class="btn main" id="awayYes"></button><button type="button" class="btn" id="awayNo"></button></div></dialog>
@@ -9412,12 +9621,11 @@ const I18N = {
 		chOffline: "いまはつながっていません。つながると、チャットが使えます。",
 		chOffNote: "部屋のスタンプと文字は、オフになっています（「せってい」で変えられます）。",
 		chTurnOn: "チャットを使う",
-		chAgeQ: "部屋のスタンプと文字を使う前に、生まれた年と月を教えてください（13歳から使えます）。",
 		chUnder13: "部屋のスタンプと文字は13歳から使えます。勉強はそのまま使えます。",
 		chRule: "スタンプは部屋のみんなに、文字は友だちと同じグループの人だけにとどきます。",
 		chRuleStamp: "スタンプは、部屋のみんなにとどきます。",
 		chRuleAll: "スタンプも文字も、部屋のみんなにとどきます。",
-		chRepHint: "いやなことがあったら「…」から通報できます。",
+		chRepHint: "いやなことがあったら「…」から通報・ブロックできます。",
 		chTo: "とどく人：{n}",
 		chToMore: "とどく人：{n} ほか{m}人",
 		chToAll: "とどく人：部屋のみんな",
@@ -9434,14 +9642,7 @@ const I18N = {
 		chSend: "送る",
 		chSan: "{n}さん",
 		chSomeone: "部屋の人",
-		chReportAria: "{n}のメッセージを通報",
-		chReportQ: "{n}の「{x}」を通報しますか？",
-		chReportHelp: "通報すると、運営が見て確かめます。ブロックすると、おたがいに見えなくなります。",
-		chReportDo: "通報する",
-		chReportBlock: "通報してブロック",
-		chReportNot: "やめる",
-		chReported: "通報しました。見えないようにしました",
-		chReportNo: "通報できませんでした",
+		chReportAria: "{n}の発言を通報・ブロック",
 		ch_too_fast: "少し待ってから送ってください",
 		ch_limit: "たくさん送ったので、少し休みましょう",
 		ch_ng: "住所・連絡先・URL・きつい言葉は送れません",
@@ -9580,7 +9781,7 @@ const I18N = {
 		sjAdded: "{n}科目を追加しました。",
 		lang: "言語",
 		nick: "町での名前",
-		dreamLabel: "あなたの夢（同じ部屋の人に見えます）",
+		dreamLabel: "あなたの夢（友だちと、招待コードで入ったグループの人に見えます）",
 		dreamPh: "例：第一志望に合格する",
 		mapCity: "町",
 		mapCitySub: "町を歩く",
@@ -9742,10 +9943,10 @@ const I18N = {
 		frReceivedNote: "友だちになると、同じ部屋で文字も送りあえます。知らない人なら、断ってだいじょうぶ。",
 		frAccept: "承認",
 		frDecline: "断る",
-		frBlock: "ブロック",
+		frBlock: "通報・ブロック",
 		frList: "友だち",
 		frGo: "会いに行く",
-		frRemove: "やめる",
+		frRemove: "友だちをやめる",
 		frNone: "まだ友だちはいません。上の「友だちを招待」でリンクを送るか、ユーザー名で探せます。",
 		frSent: "申請中",
 		frCancel: "取り消す",
@@ -9755,8 +9956,7 @@ const I18N = {
 		frInvitedBy: "{h} さんから招待されました",
 		frInviteGift: "招待のお礼に ✨30 あかり をもらいました。",
 		frAddQ: "友だち申請する",
-		frRemoveQ: "{h} と友だちをやめますか？",
-		frBlockQ: "{h} をブロックしますか？申請も検索もできなくなります。",
+		frRemoveQ: "{h}さんと友だちをやめますか？",
 		frBoost: "友だちといっしょに集中 +{n}",
 		fr_sent: "{h} に申請しました",
 		fr_accepted: "{h} と友だちになりました！",
@@ -9928,7 +10128,6 @@ const I18N = {
 		nmOff: "前の名前は、運営が使えなくしました。「せってい」で、新しい名前を決めてください。",
 		pfTask: "いまやっていること",
 		pfDream: "夢",
-		pfNoDream: "まだ書いていません",
 		pfMyDream: "「せってい」で夢を書くと、ここに出ます",
 		pfStreak: "今週の日数",
 		pfHours: "合計時間",
@@ -10655,7 +10854,7 @@ const I18N = {
 const $ = id => document.getElementById(id);
 /* a panel or sheet lies over the page (the docked list of friends of a PC does not) */
 /* one orange button per panel: the first of these that is there keeps its colour, the others are plain */
-const ONE = ["ok", "go", "gage", "gcreate", "gjoin", "gsearch", "pljoin", "gpjoin", "copy", "gcopy"].map(
+const ONE = ["ok", "age", "go", "gcreate", "gjoin", "gsearch", "pljoin", "gpjoin", "copy", "gcopy"].map(
 	a => `[data-a=${a}].main`
 );
 const oneMain = el => {
@@ -11000,7 +11199,7 @@ const STORE_PRE = "focusfamily.v1.",
 	STORE_BIG = new Set(["prefs", "sessions", "mycity", "days"]),
 	/* can be made again or belongs to this moment on this device: never in a backup */
 	STORE_TEMP = new Set(
-		"evq fbq outbox blockq chatsrv slow3d tab gen undo test invite ginvite inviter inapp errn err0 news ntfd".split(
+		"evq fbq outbox blockq chatsrv safesrv linkkey invitek mark wiped slow3d tab gen undo test invite ginvite inviter inapp errn err0 news ntfd".split(
 			" "
 		)
 	);
@@ -11457,8 +11656,6 @@ const TPL = {
 };
 const lang0 = "ja";
 /* no flags: which country somebody is from is not shown and not sent. The empty text also clears the two letters that an earlier version guessed from the browser language and stored */
-const MY_CC = "";
-const flagOf = () => "";
 /* Focusfamily icon set: drawn for this app (24px grid, 2px round strokes); filled ones are the wallet and the crown */
 const ICONS = {
 	home: `<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>`,
@@ -14287,7 +14484,13 @@ const New = {
 	card: tok => Presence.call("seat_card", {p_tok: tok}),
 	gift: tok => Presence.call("gift_to", {p_tok: tok}),
 	ask: tok => Presence.call("friend_by", {p_tok: tok}),
-	block: r => Presence.call("block_by", {p_tok: null, p_msg: r.id})
+	/* by the message, by the number of the person in this room, or by the @ID */
+	block: r =>
+		r.id
+			? Presence.call("block_by", {p_tok: null, p_msg: r.id})
+			: r.t
+				? Presence.call("block_by", {p_tok: r.t, p_msg: null})
+				: Presence.call("block_user", {p_handle: r.handle})
 };
 /* the same answers from a database without schema12.sql */
 const Old = {
@@ -14383,7 +14586,6 @@ const Old = {
 				color: r.color,
 				phase: r.phase,
 				subject: r.subject,
-				cc: r.country,
 				solo: r.solo,
 				friend: Friends.ids.has(r.user_id),
 				since: r.since ? Date.parse(r.since) : 0,
@@ -14434,6 +14636,69 @@ const Presence = {
 	get online() {
 		return this.signed && !this.lost;
 	},
+	/* the account went to another phone (schema13.sql says 'moved'): no more calls from here. For the rest of the app that is like no connection: what this device
+	   has goes on, the timer too, and Net says why */
+	left: store.get("wiped", 0) > 0,
+	/* the same, because the student deleted everything on the server (Wipe): remembered, so that no new account is made until the student asks for one */
+	wiped: store.get("wiped", 0) > 0,
+	moveOn() {
+		if (this.left) return;
+		this.left = this.lost = true;
+		this.lostAt = now();
+		this.seat0 = -1;
+		this.held = false;
+		this.room = null;
+		this.cnt = {};
+		this.rc = {};
+		this.drop();
+		Net.render();
+		changed();
+	},
+	/* what belongs to the account goes from this device; records, name and looks stay */
+	async forget() {
+		await this.sb?.auth.signOut({scope: "local"}).catch(() => {});
+		try {
+			for (const k of Object.keys(localStorage)) if (isKey(k)) localStorage.removeItem(k);
+		} catch (e) {}
+		for (const [k, v] of [
+			["handle", ""],
+			["inviter", null],
+			["giftSeen", 0],
+			["linkkey", null]
+		])
+			store.set(k, v);
+		Object.assign(Friends, {
+			handle: "",
+			invited: 0,
+			list: [],
+			ids: new Set(),
+			ready: false,
+			req: null,
+			at: -1e9
+		});
+		Object.assign(Groups, {list: null, view: 0, detail: null, mode: "", found: null});
+		Object.assign(Safe, {uid: "", st: null, at: -1e9});
+		Chat.under = false;
+		Chat.reset();
+		this.cards.clear();
+		$("frDot").hidden = true;
+		this.signed = false;
+		this.uid = null;
+	},
+	/* go on here as a new person: a new account, what this device has stays */
+	async anew() {
+		if (this.hand) return;
+		this.hand = true;
+		Net.render();
+		await this.forget();
+		store.set("wiped", 0);
+		this.left = this.wiped = false;
+		this.fails = 0;
+		this.profSent = "";
+		await this.step();
+		this.hand = false;
+		Net.render();
+	},
 	get trying() {
 		return this.lost && (this.busy || this.hand);
 	},
@@ -14475,7 +14740,6 @@ const Presence = {
 			phase: myPhase(),
 			task: plain(S.subjName),
 			since: S.phase !== "idle" && S.phase !== "break" ? S.start : 0,
-			cc: MY_CC,
 			ts: now()
 		};
 	},
@@ -14490,6 +14754,11 @@ const Presence = {
 			Ambient.step();
 			changedFar();
 		}, 15e3);
+		if (this.cfg && this.left) {
+			this.lost = true;
+			this.lostAt = now();
+			Net.render();
+		}
 		if (!this.cfg) {
 			this.lost = true;
 			this.lostAt = now();
@@ -14605,7 +14874,7 @@ const Presence = {
 		return S.phase !== "idle" || still > 180e3 ? 60e3 : this.peers.size ? 20e3 : 30e3;
 	},
 	beat() {
-		if ((document.hidden && !pipOpen()) || !this.cfg) return;
+		if ((document.hidden && !pipOpen()) || !this.cfg || this.left) return;
 		this.expire();
 		const k = this.key();
 		if (k !== this.asked) {
@@ -14654,7 +14923,7 @@ const Presence = {
 	},
 	/* the button 「もう一度つなぐ」: one try now. Where there is nothing to reach, or right after a try that was turned away, it takes a moment before it answers */
 	async retry() {
-		if (this.hand || this.online) return this.online;
+		if (this.hand || this.online || this.left) return this.online;
 		this.hand = true;
 		Net.render();
 		if (!this.cfg) await new Promise(r => setTimeout(r, 600));
@@ -14673,7 +14942,7 @@ const Presence = {
 			this.push();
 			return;
 		}
-		if (pipOpen() || this.busy || this.fails) return;
+		if (pipOpen() || this.busy || this.fails || this.left) return;
 		if (this.dueAt || this.key() !== this.asked) {
 			this.asked = this.key();
 			this.step();
@@ -14687,6 +14956,7 @@ const Presence = {
 	/* one round with the server; whoever asks while one is running waits for that one */
 	round: null,
 	step() {
+		if (this.left) return Promise.resolve();
 		if (!this.busy) this.round = this.go();
 		return this.round;
 	},
@@ -14699,10 +14969,13 @@ const Presence = {
 			const first = !this.signed;
 			if (this.lost) Net.render();
 			if (first) await this.connect();
-			if (!P.chatOff) await Chat.sendAge();
+			await Move.resume();
+			await Chat.sendAge();
 			await Chat.sendOff();
+			await Safe.hello();
 			await Chat.sendBlocks();
-			again = await this.sync();
+			if (!this.left) again = await this.sync();
+			if (this.left) return;
 			const p = performance.now();
 			/* in a room only for the line about today */
 			if (
@@ -14726,7 +14999,7 @@ const Presence = {
 			this.busy = false;
 			if (this.lost) Net.render();
 		}
-		if (this.fails) return;
+		if (this.fails || this.left) return;
 		if (again) this.push(50);
 		if (document.hidden && (this.dueAt || this.key() !== this.asked)) {
 			this.asked = this.key();
@@ -14965,6 +15238,11 @@ const Presence = {
 			throw new Error(a.res);
 		}
 		this.tickAt = performance.now();
+		if (a.moved) {
+			this.moveOn();
+			return false;
+		}
+		if (Safe.on && !!a.ban !== !!Safe.ban()) Safe.read().catch(() => {});
 		if (a.now) {
 			const off = a.now - Date.now() + (performance.now() - from) / 2;
 			Clock.news(off);
@@ -15076,7 +15354,6 @@ const Presence = {
 							phase: this.UI[p.phase] || p.phase,
 							act: p.phase,
 							task: p.subject || "",
-							cc: p.cc || "",
 							friend: !!p.friend,
 							since: at(p.since, "since", p.t),
 							until: at(p.until, "until", p.t),
@@ -15164,7 +15441,8 @@ const Presence = {
 		if (this.seat0 < 0) return;
 		const st = myStats(),
 			a = {
-				p_dream: plain(P.dream).slice(0, 30),
+				/* only a database that shows it to friends and group members alone gets it (schema13.sql) */
+				p_dream: Safe.on ? plain(P.dream).slice(0, 30) : "",
 				p_streak: 0 /* the rhythm of the days is nobody else's business; the server still asks for the field */,
 				p_hours: st.hours,
 				p_sessions: st.sess
@@ -15282,7 +15560,17 @@ Object.assign(I18N.ja, {
 	netFullChip: "こみあっています",
 	netFullWhy: "記録はこの{dev}に保存されています。少し待つと、自動でつながります。",
 	netStill: "まだつながりません。電波のよい所で、もう一度どうぞ。",
-	netOn: "つながりました"
+	netOn: "つながりました",
+	mvChip: "引っこしました",
+	mvT: "別のスマホに引っこしました",
+	mvWhy: "友だちやチャットは、新しいスマホで続きができます。ここにある記録とタイマーは、このまま使えます。",
+	mvGo: "この{dev}で新しくはじめる",
+	mvGoN: "新しい人として町に入ります。前の友だちは、ここには出ません。",
+	wpChip: "ひとりで使用中",
+	wpT: "サーバーにつないでいません",
+	wpWhy: "サーバーのデータを消したので、いまはこの{dev}だけで動いています。タイマーと記録は使えます。",
+	wpGoN:
+		"友だちやチャットをまた使うときにおします。この{dev}にある名前と記録はそのままで、前の友だちとユーザー名はもどりません。"
 });
 const Net = {
 	asked: false,
@@ -15290,6 +15578,8 @@ const Net = {
 	/* the button wherever something needs the connection */
 	btn: main =>
 		`<button type="button" class="btn${main ? " main" : ""} net-go" data-net${Presence.trying ? " disabled" : ""}>${esc(t(Presence.trying ? "netDoing" : "netTry"))}</button>`,
+	/* the one sentence where something needs the server: k is what this place says without a connection */
+	why: k => esc(t(Presence.wiped ? "wpWhy" : Presence.left ? "mvWhy" : k)),
 	still() {
 		return `<p class="note net-still" role="status">${this.asked && !Presence.trying ? esc(t("netStill")) : ""}</p>`;
 	},
@@ -15301,7 +15591,13 @@ const Net = {
 	render() {
 		const lost = Presence.lost;
 		$("netChip").hidden = !lost;
-		$("netChip").dataset.i = Presence.busyNet ? "netFullChip" : "netChip";
+		$("netChip").dataset.i = Presence.wiped
+			? "wpChip"
+			: Presence.left
+				? "mvChip"
+				: Presence.busyNet
+					? "netFullChip"
+					: "netChip";
 		$("netChip").textContent = t($("netChip").dataset.i);
 		this.note();
 		const c = $("bcard");
@@ -15320,6 +15616,8 @@ const Net = {
 	},
 	/* what the last try gave, and the button */
 	again() {
+		if (Presence.left)
+			return `<div class="net-row"><p class="note">${esc(t(Presence.wiped ? "wpGoN" : "mvGoN"))}</p><button type="button" class="btn net-go" data-anew${Presence.hand ? " disabled" : ""}>${esc(t(Presence.hand ? "netDoing" : "mvGo"))}</button></div>`;
 		return `<div class="net-row">${this.still()}${this.btn(true)}</div>`;
 	},
 	card() {
@@ -15328,7 +15626,7 @@ const Net = {
 		c.className = "bcard mid";
 		c.dataset.k = "net";
 		c.hidden = false;
-		c.innerHTML = `<button type="button" class="x" aria-label="閉じる">✕</button><h3>${esc(t(Presence.busyNet ? "netFull" : "netT"))}</h3><p>${esc(t(Presence.busyNet ? "netFullWhy" : "netWhy"))}</p>${this.again()}`;
+		c.innerHTML = `<button type="button" class="x" aria-label="閉じる">✕</button><h3>${esc(t(Presence.wiped ? "wpT" : Presence.left ? "mvT" : Presence.busyNet ? "netFull" : "netT"))}</h3><p>${Net.why(Presence.busyNet ? "netFullWhy" : "netWhy")}</p>${this.again()}`;
 		c.querySelector(".x").onclick = closeCard;
 	}
 };
@@ -15337,6 +15635,7 @@ $("netChip").onclick = () => {
 	Net.card();
 };
 document.addEventListener("click", async e => {
+	if (e.target.closest("[data-anew]")) return Presence.anew();
 	if (!e.target.closest("[data-net]")) return;
 	Net.asked = true;
 	await Presence.retry();
@@ -16869,8 +17168,16 @@ const Chat = {
 		return d.getFullYear() - y - (d.getMonth() + 1 < m ? 1 : 0);
 	},
 	under: false,
+	/* 13 or over: yes, no, or null while the question is open. A device that got its account from another phone has no month of birth, but the server knows the answer */
+	grown() {
+		if (this.under) return false;
+		const a = this.age(),
+			s = Safe.st?.age;
+		return a != null ? a >= 13 : s === "ok" ? true : s === "under" ? false : null;
+	},
+	/* off until the student has opened the panel and said yes to its rules */
 	usable() {
-		return Presence.online && !P.chatOff && !this.under && this.age() != null && this.age() >= 13;
+		return Presence.online && !Lock.on && !Safe.ban() && !P.chatOff && !!P.chatYes && this.grown() === true;
 	},
 	toggle() {
 		this.open ? this.close() : this.show();
@@ -16884,7 +17191,6 @@ const Chat = {
 		$("b-chat").setAttribute("aria-expanded", "true");
 		this.dot();
 		this.say("");
-		this.rep = 0;
 		this.render();
 		this.newest();
 		$("chatP").focus({preventScroll: true});
@@ -17028,7 +17334,10 @@ const Chat = {
 		try {
 			const r = await Presence.call("set_chat_age", {p_ym: P.birth});
 			this.under = r === "under";
-			if (this.under) this.render();
+			if (this.under) {
+				Safe.kid();
+				this.render();
+			}
 		} catch (e) {
 			this.ageSent = "";
 		}
@@ -17036,10 +17345,12 @@ const Chat = {
 	/* the setting "use the room chat" as yes/no, so that nobody is named as a reader who has switched it off */
 	offSent: store.get("chatoffsent", ""),
 	async sendOff() {
-		const want = P.chatOff ? Presence.uid : "";
-		if (!Presence.online || !Presence.uid || want === this.offSent) return;
+		const want = Lock.on || P.chatOff || !P.chatYes ? Presence.uid : "";
+		if (!Presence.online || !Presence.uid || want === this.offSent || (!P.birth && !Safe.st)) return;
 		try {
 			const r = await Presence.sb.rpc("set_chat_on", {p_on: !want});
+			/* "none": the age is not answered yet, there is nobody to be named; told again with the next round after the answer */
+			if (r.data === "none") return;
 			if (!r.error) store.set("chatoffsent", (this.offSent = want));
 			else if (r.status === 404) this.offSent = want; /* the older database has no such setting */
 		} catch (e) {}
@@ -17093,57 +17404,74 @@ const Chat = {
 		const long = r.kind === "stamp" ? who.length > 8 : who.length + r.body.length > 16;
 		return `<li class="${r.mine ? "me" : ""}${long ? " long" : ""}"><b>${esc(who)}</b><span>${body}</span>${r.mine ? "" : `<button type="button" class="ch-more" data-rep="${r.id}" aria-label="${esc(t("chReportAria", {n: this.san(r)}))}">…</button>`}</li>`;
 	},
+	rules: () =>
+		`<p class="note">${esc(t("chRulesP"))}</p><ul class="chrules">${["chR1", "chR2", "chR3", "chR4"].map(k => `<li>${esc(t(k))}</li>`).join("")}</ul>`,
+	/* yes to the rules; from here on others can write to this student */
+	yes() {
+		P.chatYes = true;
+		P.chatOff = false;
+		saveP();
+		track("chat_on");
+		this.sendOff();
+		this.render();
+		Safe.card();
+		this.recheck();
+		this.poll();
+	},
 	/* the panel is built once per state; afterwards only what changed is painted, so words being typed are never lost */
 	view: "",
 	render() {
 		const el = $("chatP");
 		if (!this.open) return;
-		const a = this.age(),
-			view = !Presence.online
-				? "offline" + [Presence.lost, Presence.trying, Net.asked].map(Number).join("")
-				: P.chatOff
-					? "off"
-					: a == null
-						? "age"
-						: a < 13 || this.under
-							? "under"
-							: "chat";
+		const g = this.grown(),
+			stop = Safe.stop(),
+			view = Lock.on
+				? "lock"
+				: !Presence.online
+					? "offline" + [Presence.left, Presence.lost, Presence.trying, Net.asked].map(Number).join("")
+					: stop
+						? "stop" + stop
+						: P.chatOff
+							? "off"
+							: g == null
+								? "age"
+								: !g
+									? "under"
+									: P.chatYes
+										? "chat"
+										: "rules";
 		if (view === this.view) {
 			if (view === "chat") this.paint();
 			return;
 		}
 		this.view = view;
 		const head = `<div class="ch-h"><b>${esc(t("ctTitle"))}</b><button type="button" class="x" data-ch="close" aria-label="閉じる">✕</button></div>`;
-		if (!Presence.online)
+		if (view === "lock") el.innerHTML = head + Lock.box("lkChat");
+		else if (!Presence.online)
 			el.innerHTML =
 				head +
 				(Presence.lost
-					? `<p class="note">${esc(t("chOffline"))}</p>${Net.again()}`
+					? `<p class="note">${Net.why("chOffline")}</p>${Net.again()}`
 					: `<p class="note">${esc(t("frLoading"))}</p>`);
+		else if (stop) el.innerHTML = head + stop;
 		else if (view === "off")
 			el.innerHTML =
 				head +
 				`<p class="note">${esc(t("chOffNote"))}</p><button type="button" class="btn" data-ch="on">${esc(t("chTurnOn"))}</button>`;
-		else if (view === "age") {
-			const y = new Date().getFullYear();
+		else if (view === "age")
+			el.innerHTML =
+				head + Age.form(`<button type="button" class="btn main" data-ch="age">${esc(t("ageGo"))}</button>`);
+		else if (view === "rules")
 			el.innerHTML =
 				head +
-				`<p class="note">${esc(t("chAgeQ"))}</p><div class="ch-age"><label>${esc(t("bYearOf"))}<select id="chY">${Array.from(
-					{length: 80},
-					(_, i) => y - 6 - i
-				)
-					.map(v => `<option>${v}</option>`)
-					.join(
-						""
-					)}</select></label><label>${esc(t("bMonthOf"))}<select id="chM">${Array.from({length: 12}, (_, i) => `<option>${i + 1}</option>`).join("")}</select></label><button type="button" class="btn" data-ch="age">${esc(t("bAgeSave"))}</button></div>`;
-		} else if (view === "under") el.innerHTML = head + `<p class="note">${esc(t("chUnder13"))}</p>`;
+				this.rules() +
+				`<div class="askacts"><button type="button" class="btn main" data-ch="yes">${esc(t("chYes"))}</button><button type="button" class="btn" data-ch="close">${esc(t("chNotNow"))}</button></div>`;
+		else if (view === "under") el.innerHTML = head + `<p class="note">${esc(t("chUnder13"))}</p>`;
 		else {
 			el.innerHTML =
 				head +
 				`<div class="ch-a"><p class="ch-safe" id="chRule"></p><div class="ch-stamps" role="group" aria-label="${esc(t("chStamps"))}"></div></div>
       <div class="ch-b"><ul class="ch-list" aria-live="polite"></ul><p class="ch-safe" id="chRep"></p>
-      <div class="ch-ask" role="group" aria-labelledby="chAskQ" hidden><p id="chAskQ"></p><p class="ch-safe">${esc(t("chReportHelp"))}</p>
-      <button type="button" class="btn main" data-ask="report">${esc(t("chReportDo"))}</button><button type="button" class="btn" data-ask="block">${esc(t("chReportBlock"))}</button><button type="button" class="btn" data-ask="no">${esc(t("chReportNot"))}</button></div>
       <div class="ch-foot"><div class="ch-who"><p class="ch-to" id="chTo" role="status"></p><button type="button" class="ch-inv" data-ch="invite">${esc(t("chInvite"))}</button></div>
       <form class="ch-in" data-ch="form"><input id="chText" maxlength="60" autocomplete="off"><button type="submit" class="btn main">${esc(t("chSend"))}</button></form><p class="ch-safe" id="chSafe"></p>
       <p class="fm" id="chMsg" role="status"></p></div></div>`;
@@ -17166,8 +17494,9 @@ const Chat = {
 			sat = P.seat >= 0,
 			sc = sat && this.place() ? this.scope : null,
 			old = this.srv === "old",
-			can = !old && !!sc?.text;
-		put($("chRule"), t(old ? "chRuleStamp" : sc?.all ? "chRuleAll" : "chRule"));
+			/* the word filter and the people who read reports know Japanese: elsewhere stamps only */
+			can = !old && JA && !!sc?.text;
+		put($("chRule"), t(old ? "chRuleStamp" : !JA ? "chRuleJa" : sc?.all ? "chRuleAll" : "chRule"));
 		const ks = Object.keys(STAMPS).filter(k => this.srv === "new" || +k.slice(1) <= 8),
 			st = el.querySelector(".ch-stamps");
 		while (st.children.length > ks.length) st.lastChild.remove();
@@ -17180,17 +17509,9 @@ const Chat = {
 		);
 		const L = el.querySelector(".ch-list"),
 			rows = this.shown(),
-			sig = rows.map(r => r.id + this.who(r)).join() || "-",
-			ask = rows.find(r => r.id === this.rep);
-		/* "report?" takes the place of the stamps and the field until it is answered; on short phones the rule steps back once it is known */
-		el.classList.toggle("asking", !!ask);
+			sig = rows.map(r => r.id + this.who(r)).join() || "-";
+		/* on short phones the rule steps back once it is known */
 		el.classList.toggle("knows", !!P.chatKnown);
-		el.querySelector(".ch-ask").hidden = !ask;
-		if (ask)
-			put(
-				$("chAskQ"),
-				t("chReportQ", {n: this.san(ask), x: (STAMPS[ask.body] || ask.body).replace("|", "")})
-			);
 		if (L.dataset.sig !== sig) {
 			const end = L.scrollHeight - L.scrollTop - L.clientHeight < 40;
 			L.dataset.sig = sig;
@@ -17205,7 +17526,7 @@ const Chat = {
 			$("chTo"),
 			!sat
 				? t("chSitFirst")
-				: old
+				: old || !JA
 					? ""
 					: !sc
 						? t("chScopeWait")
@@ -17219,7 +17540,7 @@ const Chat = {
 		);
 		put($("chSafe"), can ? t("chSafe") : "");
 		put($("chRep"), rows.some(r => !r.mine) ? t("chRepHint") : "");
-		el.querySelector(".ch-inv").hidden = !sc || can || old || !!sc.wait;
+		el.querySelector(".ch-inv").hidden = !sc || can || old || !JA || !!sc.wait;
 		el.querySelector(".ch-in").hidden = !can;
 		if (can) {
 			const i = $("chText"),
@@ -17263,6 +17584,7 @@ const Chat = {
 			openCare();
 			return true;
 		}
+		if (r === "banned") await Safe.read().catch(() => {});
 		if (r === "ok") {
 			this.say("");
 			if (!P.chatKnown) {
@@ -17277,43 +17599,12 @@ const Chat = {
 		if (r === "no_friend") this.recheck();
 		return false;
 	},
-	/* report: the "…" of a line asks inside the panel; the answer is one of three buttons */
-	rep: 0,
-	ask1(id) {
-		this.rep = id;
-		this.render();
-		const b = $("chatP").querySelector(id ? ".ch-ask [data-ask]" : ".ch-list");
-		if (id) {
-			$("chatP").scrollTop = 0;
-			b?.focus({preventScroll: true});
-		} else $("chatP").focus({preventScroll: true});
-	},
-	async report(block) {
-		const id = this.rep,
-			r = this.list.find(x => x.id === id);
-		this.ask1(0);
-		if (!r) return;
-		const res = (await Presence.sb.rpc("report_message", {p_id: id, p_reason: "通報"})).data;
+	/* a line that was reported is not shown here any more */
+	hide(id) {
 		P.chatHide = [...(P.chatHide || []), id].slice(-200);
 		saveP();
 		this.list = this.list.filter(x => x.id !== id);
-		if (block && (r.handle || !Presence.old)) {
-			const b = await Presence.api("block", r).catch(() => null);
-			if (!b) {
-				this.shut.push({id: r.id, handle: r.handle || "", t: r.t || "", u: r.user_id || "", n: 0});
-				store.set("blockq", this.shut);
-				for (const [k, p] of Presence.peers)
-					if (this.isShut(p.id)) Presence.peers.set(k, {...Presence.veil(p.seat), ts: Date.now()});
-				changedFar();
-			}
-			this.forget(r.handle, r.t);
-			Friends.refresh();
-			if (b !== "ok") {
-				msg(b ? "fr_error" : "chBlockLater");
-				return;
-			}
-		}
-		msg(res === "ok" || res === "already" ? "chReported" : "chReportNo");
+		this.dot();
 		this.render();
 	}
 };
@@ -17327,7 +17618,7 @@ addEventListener("keydown", e => {
 	)
 		return;
 	e.preventDefault();
-	Chat.rep ? Chat.ask1(0) : Chat.close();
+	Chat.close();
 });
 $("b-chat").onclick = () => {
 	Speaker.close();
@@ -17405,19 +17696,15 @@ $("chatP").addEventListener("click", async e => {
 		return;
 	}
 	if (T.closest("[data-ch=on]")) {
+		if (P.chatYes) return Chat.yes();
 		P.chatOff = false;
 		saveP();
-		track("chat_on");
 		Chat.render();
-		Chat.poll();
 		return;
 	}
+	if (T.closest("[data-ch=yes]")) return Chat.yes();
 	if (T.closest("[data-ch=age]")) {
-		P.birth = `${$("chY").value}-${String($("chM").value).padStart(2, "0")}`;
-		saveP();
-		track("chat_on");
-		Chat.render();
-		Chat.poll();
+		if (await Age.take($("chatP"))) Chat.render();
 		return;
 	}
 	if (T.closest("[data-ch=invite]")) {
@@ -17436,9 +17723,11 @@ $("chatP").addEventListener("click", async e => {
 		return;
 	}
 	const rp = T.closest("[data-rep]");
-	if (rp) Chat.ask1(+rp.dataset.rep);
-	const an = T.closest("[data-ask]");
-	if (an) an.dataset.ask === "no" ? Chat.ask1(0) : Chat.report(an.dataset.ask === "block");
+	if (rp) {
+		const m = Chat.list.find(x => x.id === +rp.dataset.rep);
+		if (m)
+			People.open({msg: m, name: Chat.who(m), tok: m.t, handle: m.handle, uid: m.user_id, place: "chat"});
+	}
 });
 $("chatP").addEventListener("submit", async e => {
 	e.preventDefault();
@@ -17556,7 +17845,7 @@ const Friends = {
 			const data = await Presence.call("my_profile", {
 				p_name: plain(P.nick) || t("defName"),
 				p_color: P.color,
-				p_country: MY_CC
+				p_country: ""
 			});
 			if (!data) return;
 			this.handle = data.handle;
@@ -17568,6 +17857,7 @@ const Friends = {
 				P.invitedSeen = this.invited;
 				saveP();
 			}
+			await this.myLink();
 			await this.claim();
 			await this.refresh();
 			this.invited1();
@@ -17579,17 +17869,33 @@ const Friends = {
 	},
 	/* the invitation in the link is used once there is a character: a page opened inside another app and left again for Safari keeps it in the link */
 	async claim() {
-		if (!P.avatar) return;
+		/* an invitation waits until the lock for families is off */
+		if (!P.avatar || Lock.on) return;
 		const inv = store.get("invite", "");
 		if (inv) {
-			const r = (await this.rpc("claim_invite", {p_handle: inv})).data;
-			if (r) store.set("invite", ""); /* no answer: the invitation stays for the next start */
+			const r = (
+				await (Safe.on
+					? this.rpc("open_link", {p_handle: inv, p_key: store.get("invitek", "") || null})
+					: this.rpc("claim_invite", {p_handle: inv}))
+			).data;
+			if (r === "moved") return Presence.moveOn();
+			if (r) {
+				/* no answer: the invitation stays for the next start */
+				store.set("invite", "");
+				store.set("invitek", "");
+			}
 			if (r === "ok") {
 				MC.akari += 30;
 				saveMC();
 				renderAkari();
 				track("invite_claimed");
 				this.offerH = inv;
+				this.offerGift = true;
+			}
+			/* somebody who is here already opens the link of another friend: the request is offered, without the present */
+			if (r === "already" && Safe.on) {
+				this.offerH = inv;
+				this.offerGift = false;
 			}
 			if (r === "ok" || r === "already") store.set("inviter", {h: inv, at: Date.now()});
 		}
@@ -17599,7 +17905,7 @@ const Friends = {
 		MC.akari += 5;
 		saveMC();
 		renderAkari();
-		msg("gift_got", {n});
+		if (!Lock.on) msg("gift_got", {n});
 	},
 	/* gifts and the number of waiting requests come with every call of Presence; each gift is credited once, by its number */
 	news(a) {
@@ -17608,14 +17914,14 @@ const Friends = {
 				store.set("giftSeen", g.id);
 				this.thanks(g.name || t("defName"));
 			}
-		if (a.req == null || a.req === this.req) return;
+		if (a.req == null || a.req === this.req || Lock.on) return;
 		const more = this.req != null && a.req > this.req;
 		this.req = a.req;
 		$("frDot").hidden = !a.req;
 		if (more) this.refresh();
 	},
 	async refresh() {
-		if (!this.ready || !Presence.online) return;
+		if (!this.ready || !Presence.online || Lock.on) return;
 		this.at = performance.now();
 		if (Presence.old)
 			for (const x of (await this.rpc("take_gifts").catch(() => null))?.data || [])
@@ -17627,6 +17933,7 @@ const Friends = {
 		this.ids = new Set(this.list.filter(f => f.state === "friend").map(f => f.user_id));
 		if ([...this.ids].sort().join() !== had) {
 			Chat.recheck();
+			Presence.cards.clear(); /* a friend sees more on the card than a stranger */
 			if (Presence.old) Presence.push(0);
 		}
 		$("frDot").hidden = !this.list.some(f => f.state === "received");
@@ -17650,7 +17957,7 @@ const Friends = {
 		return true;
 	},
 	send() {
-		return this.rpc("my_profile", {p_name: plain(P.nick), p_color: P.color, p_country: MY_CC});
+		return this.rpc("my_profile", {p_name: plain(P.nick), p_color: P.color, p_country: ""});
 	},
 	/* the name and colour chosen in the character card, for friends who already see this student */
 	async hello() {
@@ -17662,6 +17969,7 @@ const Friends = {
 		} catch (e) {}
 	},
 	offerH: "",
+	offerGift: true,
 	/* the card stays due until the student closes or uses it: a town that is still being built puts every card away */
 	asked: "",
 	answered() {
@@ -17673,6 +17981,7 @@ const Friends = {
 	invited1() {
 		if (
 			!P.avatar ||
+			Lock.on ||
 			switching ||
 			!$("travel").hidden ||
 			$("loading") ||
@@ -17684,6 +17993,7 @@ const Friends = {
 			["bcard", "places", "friends", "drawer", "reward"].some(isUp)
 		)
 			return;
+		if (this.offerH && this.list.some(f => f.handle === this.offerH)) this.offerH = "";
 		if (this.offerH) {
 			this.asked = "offer";
 			this.offer(this.offerH);
@@ -17726,7 +18036,7 @@ const Friends = {
 		c.className = "bcard mid";
 		c.hidden = false;
 		c.dataset.k = "";
-		c.innerHTML = `<button type="button" class="x" aria-label="閉じる">✕</button><h3>${esc(t("frInvitedBy", {h: "@" + h}))}</h3><p>${esc(t("frInviteGift"))}</p><button type="button" class="btn main go">${esc(t("frAddQ"))}</button>`;
+		c.innerHTML = `<button type="button" class="x" aria-label="閉じる">✕</button><h3>${esc(t("frInvitedBy", {h: "@" + h}))}</h3>${this.offerGift ? `<p>${esc(t("frInviteGift"))}</p>` : ""}<button type="button" class="btn main go">${esc(t("frAddQ"))}</button>`;
 		c.querySelector(".x").onclick = closeCard;
 		c.querySelector(".go").onclick = async () => {
 			this.answered();
@@ -17743,13 +18053,34 @@ const Friends = {
 		await this.refresh();
 	},
 	async request(h) {
-		const r = (await this.rpc("request_friend", {p_handle: h})).data;
+		const r = (await this.rpc(Safe.on ? "ask_friend" : "request_friend", {p_handle: h})).data;
+		if (r === "moved") {
+			Presence.moveOn();
+			return r;
+		}
+		if (r === "banned") await Safe.read().catch(() => {});
 		msg("fr_" + (r || "error"), {h: "@" + String(h).replace(/^@/, "")});
 		await this.refresh();
 		return r;
 	},
+	/* the invitation carries a key: only who has the link itself can ask somebody under 13 to be friends (schema13.sql) */
 	link() {
-		return location.origin + location.pathname + "?f=" + this.handle;
+		const k = store.get("linkkey", null);
+		return (
+			location.origin +
+			location.pathname +
+			"?f=" +
+			this.handle +
+			(k?.k && (!Presence.uid || k.u === Presence.uid) ? "&k=" + k.k : "")
+		);
+	},
+	/* the key is fetched once per account, right after the first connection, so that every link that is shown has it */
+	async myLink(anew) {
+		if (!Safe.on || (!anew && store.get("linkkey", null)?.u === Presence.uid)) return true;
+		const {data} = await this.rpc("my_link", {p_new: !!anew});
+		if (data?.moved) Presence.moveOn();
+		if (data?.key) store.set("linkkey", {u: Presence.uid, k: data.key});
+		return !!data?.key;
 	},
 	/* p: the number of the person in this room */
 	async gift(p) {
@@ -17781,17 +18112,30 @@ const Friends = {
 	},
 	render() {
 		const el = $("friends");
+		if (Lock.on) {
+			el.innerHTML = `<h3>${esc(t("frTitle"))}</h3>${Lock.box("lkFriends")}`;
+			return;
+		}
 		/* no connection: what friends are for, the own invitation if there is one, and the way back */
 		if (Presence.lost) {
 			el.innerHTML = `<h3>${esc(t("frTitle"))}</h3><p class="frwhy">${esc(t("frBoostHelp"))}</p>${
-				this.handle
+				this.handle && !Presence.left
 					? `<div class="me"><div class="row"><button type="button" class="sb" data-a="copy">${esc(t("frCopy"))}</button></div>${Invite.box(this.link())}</div>`
 					: ""
-			}<p class="note">${esc(t("frOff"))}</p>${Net.again()}`;
+			}<p class="note">${Net.why("frOff")}</p>${Net.again()}`;
+			return;
+		}
+		/* the first time: the month of birth, asked without saying what the answer changes. It can wait */
+		if (this.ready && Age.due()) {
+			el.innerHTML =
+				`<h3>${esc(t(this.tab === "gr" ? "grTitle" : "frTitle"))}</h3>` +
+				Age.form(
+					`<button type="button" class="sb main" data-a="age">${esc(t("ageGo"))}</button><button type="button" class="sb" data-a="agelater">${esc(t("ageLater"))}</button>`
+				);
 			return;
 		}
 		if (this.ready && this.tab === "gr") {
-			el.innerHTML = this.tabs() + Groups.html();
+			el.innerHTML = this.tabs() + Safe.stop() + Groups.html();
 			oneMain(el);
 			return;
 		}
@@ -17800,16 +18144,20 @@ const Friends = {
 			return;
 		}
 		const where = f =>
-			f.map_id
-				? `${PLACE_EM[f.map_id] || "📍"} ${t(MAPS[f.map_id]?.name || "mapCity")} · ${f.phase === "focus" ? t("frFocusing", {m: f.since ? Math.max(1, Math.floor((now() - Date.parse(f.since)) / 60e3)) : 0}) : t("frThere")}`
-				: t("frOffline2");
+			f.map_id && f.phase === "study"
+				? t("frStudy")
+				: f.map_id
+					? `${PLACE_EM[f.map_id] || "📍"} ${t(MAPS[f.map_id]?.name || "mapCity")} · ${f.phase === "focus" ? t("frFocusing", {m: f.since ? Math.max(1, Math.floor((now() - Date.parse(f.since)) / 60e3)) : 0}) : t("frThere")}`
+					: t("frOffline2");
 		const row = (f, acts) =>
-			`<div class="f${f.state === "received" ? " ask" : ""}"><i style="background:${esc(f.color || "#888")}"></i><span><b>${esc(f.name || "?")}${flagOf(f.country) ? " " + flagOf(f.country) : ""}</b> <small>@${esc(f.handle)}</small>${f.state === "friend" ? `<small class="${f.map_id ? "on" : ""}">${esc(where(f))}</small>` : ""}</span><span class="acts2">${acts}</span></div>`;
+			`<div class="f${f.state === "received" ? " ask" : ""}"><i style="background:${esc(f.color || "#888")}"></i><span><b>${esc(f.name || "?")}</b> <small>@${esc(f.handle)}</small>${f.state === "friend" ? `<small class="${f.map_id ? "on" : ""}">${esc(where(f))}</small>` : ""}</span><span class="acts2">${acts}</span></div>`;
 		const rec = this.list.filter(f => f.state === "received"),
 			fr = this.list.filter(f => f.state === "friend"),
 			sent = this.list.filter(f => f.state === "sent");
+		const stop = Safe.stop();
 		el.innerHTML =
 			this.tabs() +
+			stop +
 			/* somebody is waiting for an answer: first of all, with the note behind the names */
 			(rec.length
 				? `<h4>${esc(t("frReceived"))}</h4>` +
@@ -17829,7 +18177,7 @@ const Friends = {
       ${Invite.box(this.link())}
       <p>${esc(t("frMyId"))}</p><b>@${esc(this.handle)}</b> <button type="button" class="tiny" data-a="edit">${esc(t("frEdit"))}</button>
       <div class="row" id="frEditRow" hidden><input id="frNew" maxlength="15" value="${esc(this.handle)}" autocomplete="off" aria-label="${esc(t("frMyId"))}"><button type="button" class="sb" data-a="save">${esc(t("frSave"))}</button></div></div>
-      <div class="row"><input id="frQ" placeholder="${esc(t("frSearchPh"))}" maxlength="16" autocomplete="off" autocapitalize="off" aria-label="${esc(t("frSearchPh"))}"><button type="button" class="sb" data-a="add">${esc(t("frAdd"))}</button></div><p class="fm" id="frMsg"></p>` +
+      ${stop ? "" : `<div class="row"><input id="frQ" placeholder="${esc(t("frSearchPh"))}" maxlength="16" autocomplete="off" autocapitalize="off" aria-label="${esc(t("frSearchPh"))}"><button type="button" class="sb" data-a="add">${esc(t("frAdd"))}</button></div>`}<p class="fm" id="frMsg" role="status"></p>${stop || !Safe.on ? "" : `<p class="note">${esc(t("frAskNote"))}</p>`}` +
 			`<h4>${esc(t("frList"))}</h4>` +
 			(fr.length
 				? fr
@@ -17839,7 +18187,7 @@ const Friends = {
 								(f.map_id && MAPS[f.map_id]
 									? `<button type="button" class="sb main" data-a="go" data-m="${esc(f.map_id)}" data-r="${esc(f.room_id || "")}">${esc(t("frGo"))}</button>`
 									: "") +
-									`<button type="button" class="tiny" data-a="rm" data-h="${esc(f.handle)}">${esc(t("frRemove"))}</button><button type="button" class="tiny" data-a="block" data-h="${esc(f.handle)}">${esc(t("frBlock"))}</button>`
+									`<button type="button" class="tiny more" data-a="block" data-h="${esc(f.handle)}" aria-label="${esc(t("ppMore", {n: f.name || "@" + f.handle}))}">…</button>`
 							)
 						)
 						.join("")
@@ -17907,6 +18255,15 @@ const Friends = {
 			Groups.act(b);
 			return;
 		}
+		if (a === "age" || a === "agelater") {
+			if (a === "agelater") Age.later();
+			else if (!(await Age.take($("friends")))) return;
+			const w = Groups.wait;
+			Groups.wait = null;
+			this.render();
+			if (w) await Groups.join(w.id, w.code, a === "agelater");
+			return;
+		}
 		if (a === "edit") {
 			$("frEditRow").hidden = false;
 			$("frNew").focus();
@@ -17914,7 +18271,8 @@ const Friends = {
 		}
 		if (a === "save") {
 			if (careStop($("frNew"))) return;
-			const r = (await this.rpc("set_handle", {p_handle: $("frNew").value})).data;
+			const r = (await this.rpc(Safe.on ? "change_handle" : "set_handle", {p_handle: $("frNew").value})).data;
+			if (r === "moved") return Presence.moveOn();
 			if (r === "ok") {
 				const {data} = await this.rpc("my_profile", {p_name: null, p_color: null, p_country: null});
 				this.handle = data.handle;
@@ -17945,18 +18303,20 @@ const Friends = {
 			await this.refresh();
 			return;
 		}
+		/* a request that is taken back */
 		if (a === "rm") {
-			if (!confirm(t("frRemoveQ", {h: "@" + h}))) return;
 			await this.rpc("remove_friend", {p_handle: h});
 			await this.refresh();
 			return;
 		}
 		if (a === "block") {
-			if (!confirm(t("frBlockQ", {h: "@" + h}))) return;
-			await this.rpc("block_user", {p_handle: h});
-			Chat.forget(h);
-			await this.refresh();
-			msg("fr_blocked");
+			const f = this.list.find(x => x.handle === h) || {};
+			People.open({
+				name: f.name,
+				handle: h,
+				friend: f.state === "friend",
+				place: f.state === "friend" ? "friend" : "request"
+			});
 			return;
 		}
 		if (a === "plmake") {
@@ -18002,6 +18362,8 @@ const Groups = {
 	detail: null,
 	mode: "",
 	found: null,
+	/* {id, code}: the group to go on with when the month of birth is answered */
+	wait: null,
 	rpc(n, a) {
 		return Friends.rpc(n, a);
 	},
@@ -18059,10 +18421,12 @@ const Groups = {
 				g =>
 					`<button type="button" class="gr" data-a="gopen" data-g="${g.id}"><b>${esc(g.name)}</b><small>${esc(t("grp_" + g.purpose))}・${esc(t("grMembers", {n: g.members}))}${g.studying ? `・<span class="on">${esc(t("grStudying", {n: g.studying}))}</span>` : ""}</small>${g.next_at ? `<small>${esc(t("grNext", {d: this.when(g.next_at), p: g.next_title}))}</small>` : ""}</button>`
 			).join("");
+		const g = Chat.grown();
+		if (Safe.ban()) return h + `<p class="note gsafe">${esc(t("grSafe"))}</p>`;
 		h += `<div class="gacts">${[
 			["new", "grMake"],
 			["code", "grJoinCode"],
-			["find", "grFind"]
+			...(JA ? [["find", "grFind"]] : [])
 		]
 			.map(
 				([k, n]) =>
@@ -18072,24 +18436,15 @@ const Groups = {
 		if (m === "new")
 			h += `<div class="pl-form gform"><label>${esc(t("grName"))}<input id="gN" maxlength="20" placeholder="${esc(t("grNamePh"))}" autocomplete="off"></label>
       <label>${esc(t("grPurpose"))}<select id="gP">${G_PURP.map(k => `<option value="${k}">${esc(t("grp_" + k))}</option>`).join("")}</select></label>
-      <fieldset class="gpub"><legend>${esc(t("grWho"))}</legend><label><input type="radio" name="gV" value="0" checked> ${esc(t("grPrivate"))}</label><label><input type="radio" name="gV" value="1"> ${esc(t("grPublic"))}</label><p class="note">${esc(t("grTextNote"))}</p></fieldset>
+      <fieldset class="gpub"><legend>${esc(t("grWho"))}</legend><label><input type="radio" name="gV" value="0" checked> ${esc(t("grPrivate"))}</label>${JA && g ? `<label><input type="radio" name="gV" value="1"> ${esc(t("grPublic"))}</label>` : ""}<p class="note">${esc(t("grTextNote"))}</p></fieldset>
       <button type="button" class="sb main" data-a="gcreate">${esc(t("grCreate"))}</button><p class="fm" id="gMsg" role="status"></p></div>`;
 		if (m === "code")
 			h += `<div class="pl-form gform"><label>${esc(t("grCode"))}<input id="gC" maxlength="6" placeholder="${esc(t("grCodePh"))}" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
       <button type="button" class="sb main" data-a="gjoin">${esc(t("grJoin"))}</button><p class="fm" id="gMsg" role="status"></p></div>`;
 		if (m === "find") {
-			const a = Chat.age();
-			if (a == null) {
-				const y = new Date().getFullYear();
-				h += `<div class="pl-form gform"><p class="note">${esc(t("grAgeQ"))}</p><label>${esc(t("bYearOf"))}<select id="gY">${Array.from(
-					{length: 80},
-					(_, i) => y - 6 - i
-				)
-					.map(v => `<option>${v}</option>`)
-					.join(
-						""
-					)}</select></label><label>${esc(t("bMonthOf"))}<select id="gM">${Array.from({length: 12}, (_, i) => `<option>${i + 1}</option>`).join("")}</select></label><button type="button" class="sb main" data-a="gage">${esc(t("bAgeSave"))}</button></div>`;
-			} else if (a < 13 || Chat.under) h += `<p class="note">${esc(t("grUnder13"))}</p>`;
+			if (g == null)
+				h += Age.form(`<button type="button" class="sb main" data-a="age">${esc(t("ageGo"))}</button>`);
+			else if (!g) h += `<p class="note">${esc(t("grUnder13"))}</p>`;
 			else {
 				h += `<div class="pl-form gform"><label>${esc(t("grSearch"))}<input id="gQ" maxlength="20" placeholder="${esc(t("grSearchPh"))}" autocomplete="off"></label>
         <label>${esc(t("grPurpose"))}<select id="gF"><option value="">${esc(t("grAll"))}</option>${G_PURP.map(k => `<option value="${k}">${esc(t("grp_" + k))}</option>`).join("")}</select></label>
@@ -18123,35 +18478,64 @@ const Groups = {
 				: `<button type="button" class="sb main" data-a="gpjoin" data-p="${p.id}">${esc(t("plJoin"))}</button>`;
 			return `<div class="pl"><span><b>${esc(p.title)}</b><small>${esc(this.when(p.starts_at))}・${p.minutes}分・${esc(t(MAPS[p.map_id]?.name || "mapCity"))}・${esc(t("grPlanN", {n: p.n}))}${live ? `・<span class="on">${esc(t("grLive"))}</span>` : ""}</small></span><span class="acts2">${act}</span></div>`;
 		};
-		const mem = x =>
-			`<div class="f gm"><span><b>${esc(x.me ? t("you") : x.name || "@" + x.handle)}</b> <small>@${esc(x.handle)}${x.owner ? `・${esc(t("grLeader"))}` : ""}</small>${x.studying ? `<small class="on">${esc(t("grNowStudy", {p: t(MAPS[x.map_id]?.name || "mapCity")}))}</small>` : ""}</span><span class="acts2">${!x.me && x.studying && MAPS[x.map_id] ? `<button type="button" class="sb" data-a="go" data-m="${esc(x.map_id)}">${esc(t("frGo"))}</button>` : ""}${g.mine && !x.me ? `<button type="button" class="tiny" data-a="gkick" data-h="${esc(x.handle)}">${esc(t("grKick"))}</button>` : ""}</span></div>`;
+		const mem = (x, i) =>
+			`<div class="f gm"><span><b>${esc(x.me ? t("you") : x.name || "@" + x.handle)}</b> <small>@${esc(x.handle)}${x.owner ? `・${esc(t("grLeader"))}` : ""}</small>${x.studying ? `<small class="on">${esc(MAPS[x.map_id] ? t("grNowStudy", {p: t(MAPS[x.map_id].name)}) : t("frStudy"))}</small>` : ""}</span><span class="acts2">${!x.me && x.studying && MAPS[x.map_id] ? `<button type="button" class="sb" data-a="go" data-m="${esc(x.map_id)}">${esc(t("frGo"))}</button>` : ""}${x.me ? "" : `<button type="button" class="tiny more" data-a="gmore" data-x="${i}" aria-label="${esc(t("ppMore", {n: x.name || "@" + x.handle}))}">…</button>`}</span></div>`;
 		return (
 			back +
 			`<h3>${esc(g.name)}<small>${esc(t("grp_" + g.purpose))}・${esc(t(g.is_public ? "grIsPublic" : "grIsPrivate"))}</small></h3>
       <div class="me"><p>${esc(t("grInviteH"))}</p><b class="gcode">${esc(g.code)}</b> <div class="row"><button type="button" class="sb main" data-a="gcopy">${esc(t("grCopy"))}</button></div>${Invite.box(this.link(g.code))}<p>${esc(t("grInviteHelp"))}</p><p>${esc(t(g.is_public ? "grTextPub" : "grTextPriv"))}</p></div>
       <h4>${esc(t("grPlans"))}</h4>${g.plans.length ? g.plans.map(plan).join("") : `<p class="note">${esc(t("grPlansNone"))}</p>`}
-      <details class="pl-new"${g.plans.length ? "" : " open"}><summary>${esc(t("grPlanNew"))}</summary><div class="pl-form"><label>${esc(t("plTitle"))}<input id="gpT" maxlength="20" placeholder="${esc(t("plTitlePh"))}"></label>
+      ${
+				Safe.ban()
+					? ""
+					: `<details class="pl-new"${g.plans.length ? "" : " open"}><summary>${esc(t("grPlanNew"))}</summary><div class="pl-form"><label>${esc(t("plTitle"))}<input id="gpT" maxlength="20" placeholder="${esc(t("plTitlePh"))}"></label>
         <label>${esc(t("plWhen"))}<input id="gpW" type="datetime-local" value="${this.soon()}"></label><label>${esc(t("plMin"))}<select id="gpM">${[25, 50, 60, 90, 120].map(m => `<option value="${m}"${m === 50 ? " selected" : ""}>${m}分</option>`).join("")}</select></label>
-        <label>${esc(t("plWhere"))}${this.placeSel("gpP")}</label><button type="button" class="sb main" data-a="gpmake">${esc(t("grPlanMake"))}</button><p class="fm" id="gpMsg" role="status"></p></div></details>
+        <label>${esc(t("plWhere"))}${this.placeSel("gpP")}</label><button type="button" class="sb main" data-a="gpmake">${esc(t("grPlanMake"))}</button><p class="fm" id="gpMsg" role="status"></p></div></details>`
+			}
       <h4>${esc(t("grMemH", {n: g.members.length}))}</h4>${g.members.map(mem).join("")}
-      <div class="gend"><button type="button" class="tiny" data-a="gleave">${esc(t("grLeave"))}</button>${g.mine ? `<button type="button" class="tiny danger" data-a="gdel">${esc(t("grDelete"))}</button>` : ""}${g.is_public && !g.mine ? `<button type="button" class="tiny" data-a="greport" data-g="${g.id}">${esc(t("grReport"))}</button>` : ""}</div>`
+      <div class="gend">${!g.mine && (g.is_public || Safe.on) ? `<button type="button" class="tiny" data-a="greport" data-g="${g.id}">${esc(t("grReport"))}</button>` : ""}<button type="button" class="tiny" data-a="gleave">${esc(t("grLeave"))}</button>${g.mine ? `<button type="button" class="tiny danger" data-a="gdel">${esc(t("grDelete"))}</button>` : ""}</div>`
 		);
 	},
 	link(c) {
 		return location.origin + location.pathname + "?g=" + c;
 	},
-	async join(id, code) {
+	/* again: the month of birth was asked a moment ago */
+	async join(id, code, again) {
 		const r = (await this.rpc("join_group", {p_id: id, p_code: code})).data;
 		if (r === "ok" || r === "already") {
 			if (r === "ok") track("group_join", {by: code ? "code" : "list"});
 			await this.refresh();
 			const g = code ? this.list.find(x => x.code === code.toUpperCase()) : this.list.find(x => x.id === id);
+			if (g?.is_public && !JA) {
+				if (r === "ok") await this.rpc("leave_group", {p_id: g.id});
+				msg("grJaOnly");
+				await this.refresh();
+				return r;
+			}
 			msg(r === "ok" ? "gr_joined" : "gr_already");
 			if (g) this.open(g.id);
 		} else {
-			const M = $("gMsg");
-			if (M) M.textContent = t("gr_" + (r || "error"));
-			else msg("gr_" + (r || "error"));
+			/* a public group: the same question as everywhere, then on with this group. Nobody else hears of the answer */
+			if (r === "age" && !again) {
+				if (Chat.grown() == null) {
+					this.wait = {id, code};
+					Friends.render();
+					return r;
+				}
+				if (P.birth && Chat.grown()) {
+					await Chat.sendAge(true);
+					return this.join(id, code, true);
+				}
+			}
+			if (r === "limit" && Safe.on) await Safe.read().catch(() => {});
+			const M = $("gMsg"),
+				say = Safe.ban()
+					? "fr_banned"
+					: r === "age" && Chat.grown() == null
+						? "grAgeNeed"
+						: "gr_" + (r || "error");
+			if (M) M.textContent = t(say);
+			else msg(say);
 		}
 		return r;
 	},
@@ -18208,13 +18592,6 @@ const Groups = {
 			await this.join(g, null);
 			return;
 		}
-		if (a === "gage") {
-			P.birth = `${$("gY").value}-${String($("gM").value).padStart(2, "0")}`;
-			saveP();
-			await Chat.sendAge(true);
-			this.paint();
-			return;
-		}
 		if (a === "gsearch") {
 			if (careStop($("gQ"))) return;
 			try {
@@ -18231,9 +18608,8 @@ const Groups = {
 			return;
 		}
 		if (a === "greport") {
-			if (!confirm(t("grReportQ"))) return;
-			const r = (await this.rpc("report_group", {p_id: g})).data;
-			msg(r === "ok" || r === "already" ? "gr_reported" : "gr_error");
+			const f = D?.id === g ? D : this.found?.find(x => x.id === g);
+			People.open({group: {id: g, name: f?.name || "", mine: D?.id === g}});
 			return;
 		}
 		if (!D) return;
@@ -18267,23 +18643,27 @@ const Groups = {
 			await this.refresh();
 			return;
 		}
-		if (a === "gkick") {
-			if (!confirm(t("grKickQ", {h: "@" + b.dataset.h}))) return;
-			await this.rpc("remove_group_member", {p_group: D.id, p_handle: b.dataset.h});
-			await this.refresh();
+		if (a === "gmore") {
+			const x = D.members[+b.dataset.x],
+				f = Friends.list.find(f => f.handle === x.handle);
+			People.open({
+				name: x.name,
+				handle: x.handle,
+				place: "group",
+				friend: f?.state === "friend",
+				/* members of a public group are strangers to each other */
+				add: !D.is_public && !!x.handle && !f && !Safe.ban(),
+				kick: D.mine ? D.id : 0
+			});
 			return;
 		}
 		if (a === "gleave") {
-			if (!confirm(t("grLeaveQ", {n: D.name}))) return;
-			await this.rpc("leave_group", {p_id: D.id});
-			this.view = 0;
-			this.detail = null;
-			msg("gr_left");
-			await this.refresh();
+			if (!(await Ask.yes(t("grLeaveQ", {n: D.name}), D.mine ? "" : t("grLeaveNote"), t("grLeave")))) return;
+			await this.leave(D.id);
 			return;
 		}
 		if (a === "gdel") {
-			if (!confirm(t("grDeleteQ", {n: D.name}))) return;
+			if (!(await Ask.yes(t("grDeleteQ", {n: D.name}), t("grDeleteNote"), t("grDelete")))) return;
 			await this.rpc("delete_group", {p_id: D.id});
 			this.view = 0;
 			this.detail = null;
@@ -18292,9 +18672,17 @@ const Groups = {
 			return;
 		}
 	},
+	async leave(id) {
+		await this.rpc("leave_group", {p_id: id});
+		this.view = 0;
+		this.detail = null;
+		msg("gr_left");
+		await this.refresh();
+	},
 	/* ?g=CODE invite links: ask once, after the friends system is ready */
 	/* the town may still be closing cards while it loads, so the question is shown again until it is answered (at most 5 times) */
 	async invite(n = 0) {
+		if (Lock.on) return;
 		if (Start.due() || RUN(S.phase)) return void setTimeout(() => this.invite(n), 5000);
 		const c = n ? this.pend : store.get("ginvite", "");
 		if (!c) return;
@@ -18319,8 +18707,10 @@ const Groups = {
 				Groups.view = 0;
 				$("places").hidden = $("drawer").hidden = true;
 				$("friends").hidden = false;
+				/* the month of birth first, when it was never asked */
+				if (Age.due()) this.wait = {id: null, code: c};
 				Friends.render();
-				await this.join(null, c);
+				if (!this.wait) await this.join(null, c);
 			};
 		}
 		if (n < 5) setTimeout(() => this.pend && this.invite(n + 1), 2500);
@@ -18349,7 +18739,6 @@ Object.assign(I18N.ja, {
 	grCode: "招待コード（6文字）",
 	grCodePh: "例：AB3CD5",
 	grJoin: "グループに入る",
-	grAgeQ: "公開グループは13歳から使えます。生まれた年と月を教えてください。",
 	grUnder13: "公開グループは13歳から使えます。招待コードがあれば、友だちのグループには入れます。",
 	grSearch: "グループの名前",
 	grSearchPh: "例：英語",
@@ -18358,7 +18747,7 @@ Object.assign(I18N.ja, {
 	grFoundNone: "見つかりませんでした。条件を変えるか、自分で作ってみよう",
 	grOpen: "ひらく",
 	grReport: "通報",
-	grReportQ: "このグループを通報しますか？（名前がよくないときなど）",
+	grReportQ: "グループ「{n}」を通報する",
 	grSafe: "グループには、学校名・住所・SNSのIDを書かないでください。知らない人に会う約束はしないでください。",
 	grBack: "グループ一覧にもどる",
 	grGoNow: "いまから入る",
@@ -18366,7 +18755,6 @@ Object.assign(I18N.ja, {
 	grPlanN: "{n}人が参加",
 	grLeader: "リーダー",
 	grNowStudy: "{p}で勉強中",
-	grKick: "外す",
 	grIsPublic: "公開",
 	grIsPrivate: "招待のみ",
 	grInviteH: "招待コード",
@@ -18384,9 +18772,16 @@ Object.assign(I18N.ja, {
 	grMemH: "メンバー（{n}人）",
 	grLeave: "グループからぬける",
 	grDelete: "グループを消す",
+	grKick: "グループから外す",
 	grKickQ: "{h}さんをグループから外しますか？",
+	grKickNote: "外した人は、もうこのグループに入れません。招待コードは新しくなります。",
+	grLeaveNote:
+		"いやなことがあってぬけるときは、ぬける前に「通報」をおしてください。ぬけたあとは通報できないことがあります。",
+	grAgeNeed: "このグループに入る前に、生まれた年と月を答えてください。",
+	grJaOnly: "公開グループは、スマホやパソコンの言葉が日本語のときだけ使えます。",
 	grLeaveQ: "「{n}」からぬけますか？",
-	grDeleteQ: "「{n}」を消しますか？メンバー全員のグループと予定がなくなります。",
+	grDeleteQ: "「{n}」を消しますか？",
+	grDeleteNote: "メンバー全員のグループと予定がなくなります。",
 	grInvited: "グループに招待されています",
 	grInvitedP:
 		"招待コード {c} のグループに入りますか？ 入ると、同じ部屋にいるグループの人と文字も送りあえます。知らない人からの招待なら、入らないでください。",
@@ -18406,7 +18801,6 @@ Object.assign(I18N.ja, {
 	gr_invalid: "名前（20字まで）を入れてください",
 	gr_ng: "連絡先・URL・きつい言葉は名前に使えません",
 	gr_error: "うまくいきませんでした。少し待ってからもう一度どうぞ",
-	gr_reported: "通報しました。ありがとう",
 	gr_copied: "招待の文とリンクをコピーしました",
 	gr_planMade: "予定をつくりました。メンバーに見えます",
 	gr_left: "グループからぬけました",
@@ -18430,6 +18824,1171 @@ $("friends").addEventListener("click", e => {
 	const b = e.target.closest("button[data-a]");
 	if (b) Friends.act(b);
 });
+/* ================= safe with other people (schema13.sql): the own questions of the app, month of birth, report, block, privacy, stop =================
+   A database without schema13.sql has no reports on people, no list of blocked people and no switches: what it cannot do is not shown. */
+Object.assign(I18N.ja, {
+	ageT: "生まれた年と月を教えてください",
+	ageN: "聞くのは1回だけです。あとで変えられないので、まちがいがないか見てから決めてください。ほかの人には見えません。",
+	ageGo: "この年と月に決める",
+	ageLater: "あとで答える",
+	ageBad: "年と月を、両方えらんでください",
+	agePick: "えらぶ",
+	chRulesP: "はじめる前に、4つのやくそくを読んでください。",
+	chR1: "知らない人とは、スタンプだけ。文字がとどくのは、友だちと、招待コードで入ったグループの人だけです。",
+	chR2: "名前・学校・住所・連絡先は書かない。聞かれても、こたえない。",
+	chR3: "会う約束はしない。",
+	chR4: "いやなことがあったら、「…」をおして通報・ブロックする。",
+	chYes: "やくそくを守って使う",
+	chNotNow: "いまは使わない",
+	chRuleJa: "スマホやパソコンの言葉が日本語ではないので、スタンプだけ使えます。",
+	frStudy: "勉強中",
+	frAskNote:
+		"相手が13歳未満のときや、生まれた年と月をまだ答えていないときは、相手にもあなたのユーザー名を入れてもらうと、友だちになれます。",
+	fr_banned: "いまは、友だち申請やグループを使えません",
+	fr_h_ng: "きつい言葉や、ほかのアプリの連絡先に見えるものは使えません",
+	fr_h_limit: "ユーザー名を変えられるのは、1週間に3回までです",
+	ppMore: "{n}さんの操作（通報・ブロックなど）",
+	ppH: "いやなことがあったら",
+	ppP: "近いものをえらぶと、運営に通報がとどきます。だれが通報したかは、相手に伝わりません。",
+	rs_contact: "連絡先を聞かれた",
+	rs_meet: "会おうと言われた",
+	rs_words: "いやな言葉",
+	rs_sexual: "えっちな言葉",
+	rs_other: "そのほか",
+	ppBlock: "ブロックする",
+	ppBlockSure: "もう一度おすと、ブロックします",
+	ppBlockN:
+		"おたがいに見えなくなります。部屋では名前も姿も出ず、チャット・友だち申請・あかり・グループでも会いません。相手には知らせません。「せってい」でいつでもやめられます。",
+	ppBlockF: "友だちもやめることになります。",
+	ppBlockOld: "チャット・友だち申請・あかりが、おたがいにとどかなくなります。相手には知らせません。",
+	ppBlocked: "ブロックしました。おたがいに見えません",
+	ppDone: "通報しました",
+	ppAlready: "もう通報してあります",
+	ppDoneP: "運営が読んで確かめます。だれが通報したかは、相手に伝わりません。",
+	ppTell: "返事はしないで、おうちの人や先生にも話してください。",
+	ppHelp: "相談できるところを見る",
+	ppNo: "通報がとどきませんでした",
+	ppNoP: "この人はもうここにいないか、通信がとどきませんでした。少し待って、もう一度どうぞ。",
+	ppLimit: "今日できる通報の数をこえました。いやな相手は、ブロックしてください。",
+	ppClose: "閉じる",
+	ppNot: "やめる",
+	blkT: "ブロックした人",
+	blkN: "ブロックした人（{n}人）",
+	blkNone: "ブロックした人はいません。",
+	blkNoName: "名前のない人",
+	blkAt: "{d}にブロック",
+	blkOff: "ブロックをやめる",
+	blkSure: "もう一度おすと、やめます",
+	blkBack: "ブロックをやめると、また同じ部屋で見えるようになります。友だちにはもどりません。",
+	pvH: "プライバシー",
+	pvRoom: "どの部屋にいるか、友だちに見せる",
+	pvRoomN: "オフのときは、友だちに「勉強中」とだけ見えます。",
+	pvAsk: "知らない人からの友だち申請を受けとる",
+	pvAskN:
+		"オフのときに申請できるのは、あなたの招待リンクかユーザー名を知っている人と、招待コードで入ったグループの人だけです。",
+	pvAge: "生まれた年と月（まだ答えていません）",
+	pvAgeGo: "答える",
+	pvBlkGo: "見る",
+	pvLink: "招待リンク",
+	pvLinkGo: "新しくする",
+	pvLinkQ: "招待リンクを新しくしますか？",
+	pvLinkN: "知らない人に広まってしまったときに使います。前に送ったリンクからは、申請がとどきにくくなります。",
+	pvLinkOk: "招待リンクを新しくしました",
+	pvOff: "つながっているときに変えられます",
+	stopUntil: "{d}まで、チャット、友だち申請、あかりを贈ること、グループに入ることはできません。",
+	stopEver: "チャット、友だち申請、あかりを贈ること、グループに入ることは、もうできません。",
+	stopWhy: "利用のルールが守られなかったためです。タイマーと記録は、いつもどおり使えます。",
+	stopRules: "利用のルールを読む"
+});
+/* the word filter and the people who read the reports know Japanese: in a browser without Japanese there are stamps only and no public groups */
+const JA = (navigator.languages?.length ? navigator.languages : [navigator.language || "ja"]).some(l =>
+	/^ja\b/i.test(l)
+);
+/* one sheet for all questions of this kind; the browser's own pop-ups are not used */
+const Ask = {
+	show(title, html) {
+		let d = $("askD");
+		if (!d) {
+			d = document.createElement("dialog");
+			d.id = "askD";
+			d.className = "sheet askd";
+			d.setAttribute("aria-labelledby", "askT");
+			d.innerHTML = `<div class="sh"><h2 id="askT" tabindex="-1" autofocus></h2><button type="button" class="close" aria-label="${esc(t("ppClose"))}">✕</button></div><div id="askB"></div>`;
+			document.body.append(d);
+			d.querySelector(".close").onclick = () => d.close();
+			d.addEventListener("click", e => e.target === d && d.close());
+		}
+		$("askT").textContent = title;
+		$("askB").innerHTML = html;
+		$("askB").onclick = null;
+		d.scrollTop = 0;
+		if (!d.open) d.showModal();
+		else $("askT").focus();
+		return d;
+	},
+	close() {
+		$("askD")?.close();
+	},
+	/* resolves true when the button "go" was pressed */
+	yes(title, text, go) {
+		return new Promise(done => {
+			let yes = false;
+			const d = this.show(
+				title,
+				`${text ? `<p>${esc(text)}</p>` : ""}<div class="askacts"><button type="button" class="btn danger" data-yes>${esc(go)}</button><button type="button" class="btn" data-no>${esc(t("ppNot"))}</button></div>`
+			);
+			d.querySelector("[data-yes]").onclick = () => {
+				yes = true;
+				d.close();
+			};
+			d.querySelector("[data-no]").onclick = () => d.close();
+			d.addEventListener("close", () => done(yes), {once: true});
+		});
+	},
+	/* a button that needs a second press */
+	twice(b, sure, go) {
+		if (b.classList.contains("armed")) {
+			if (Date.now() - b.dataset.at > 350) go(); /* a double tap is one press */
+			return;
+		}
+		b.dataset.was = b.textContent;
+		b.dataset.at = Date.now();
+		b.textContent = sure;
+		b.classList.add("armed");
+	}
+};
+/* the month of birth: asked in the same words wherever chat, friends or groups are opened for the first time. It stays on this device; the server hears it once and keeps
+   only "13 or over: yes / no". Until it is answered an account is treated like one of a child */
+const Age = {
+	/* the friends panel asks at most once a day, or when a group needs the answer */
+	due() {
+		return (
+			Presence.online && Chat.grown() == null && (!!Groups.wait || (P.birthLater || "") !== dayKey(now()))
+		);
+	},
+	later() {
+		P.birthLater = dayKey(now());
+		saveP();
+	},
+	form(buttons) {
+		const y = new Date().getFullYear(),
+			list = (n, f) => Array.from({length: n}, (_, i) => `<option>${f(i)}</option>`).join(""),
+			sel = (k, name, opts) =>
+				`<label>${esc(t(name))}<select data-born="${k}"><option value="">${esc(t("agePick"))}</option>${opts}</select></label>`;
+		return `<div class="agef"><p><b>${esc(t("ageT"))}</b></p><div class="ageq">${sel(
+			"y",
+			"bYearOf",
+			list(80, i => y - 6 - i)
+		)}${sel(
+			"m",
+			"bMonthOf",
+			list(12, i => i + 1)
+		)}</div><p class="fm" role="alert"></p><p class="note">${esc(t("ageN"))}</p><div class="askacts">${buttons}</div></div>`;
+	},
+	/* the answer of the form inside el; false while something is missing */
+	async take(el) {
+		const y = el.querySelector("[data-born=y]").value,
+			m = el.querySelector("[data-born=m]").value;
+		if (!y || !m) {
+			el.querySelector(".agef .fm").textContent = t("ageBad");
+			el.querySelector(`[data-born=${y ? "m" : "y"}]`).focus();
+			return false;
+		}
+		P.birth = `${y}-${m.padStart(2, "0")}`;
+		saveP();
+		await Chat.sendAge(true);
+		Chat.sendOff();
+		if (!Chat.grown()) Safe.kid();
+		if (Safe.on) await Safe.read().catch(() => {});
+		Safe.card();
+		return true;
+	}
+};
+/* what the server knows about safety and privacy of this account (my_safety), and what follows from it on the screens */
+const Safe = {
+	on:
+		store.get("safesrv", 0) ===
+		13 /* the database has schema13.sql; remembered, so that the first screen is right */,
+	uid: "",
+	at: -1e9,
+	st: null,
+	/* a stop that is still running: {n, forever, until} */
+	ban() {
+		const b = this.st?.ban;
+		return b && (b.forever || b.until > now()) ? b : null;
+	},
+	/* the calm sentence for a stopped person, the same everywhere; "" for all others */
+	stop() {
+		const b = this.ban();
+		if (!b) return "";
+		const d = new Date(b.until || 0);
+		return `<p class="calmline">${esc(b.forever ? t("stopEver") : t("stopUntil", {d: `${d.getMonth() + 1}月${d.getDate()}日`}))}${esc(t("stopWhy"))}<br><a href="rules/" target="_blank" rel="noopener">${esc(t("stopRules"))}</a></p>`;
+	},
+	/* once per account and page; an older database is asked again after half an hour */
+	async hello() {
+		if (this.uid === Presence.uid && (this.on || performance.now() - this.at < 1800e3)) return;
+		this.at = performance.now();
+		await this.read();
+		if (Presence.left) return;
+		/* a stop goes with the browser: a new account on this device tells the mark once */
+		const m = store.get("mark", null);
+		if (this.on && m?.k && m.u !== Presence.uid) {
+			const r = await Presence.sb.rpc("carry_ban", {p_key: m.k});
+			if (!r.error) store.set("mark", {k: m.k, u: Presence.uid});
+			if (r.data === "banned") await this.read();
+		}
+		this.uid = Presence.uid;
+	},
+	async read() {
+		const {data, error} = await Presence.sb.rpc("my_safety");
+		if (error && error.code !== "PGRST202") throw error;
+		this.take(error ? null : data);
+	},
+	take(x) {
+		if (x?.moved) return Presence.moveOn();
+		const was = JSON.stringify([this.on, this.st]);
+		this.on = !!x;
+		this.st = x;
+		store.set("safesrv", x ? 13 : 0);
+		if (x) {
+			Chat.under = x.age === "under";
+			if (Chat.under) this.kid();
+			if (x.mark) store.set("mark", {k: x.mark, u: Presence.uid});
+			Lock.tell();
+		}
+		if (JSON.stringify([this.on, x]) === was) return;
+		this.card();
+		Chat.render();
+		if (!$("friends").hidden && !$("friends").contains(document.activeElement?.closest("input,select")))
+			Friends.render();
+		changedFar();
+	},
+	/* under 13: no numbers about the use are kept, and none are sent */
+	kid() {
+		if (!P.ana) return;
+		P.ana = false;
+		saveP();
+		store.set("evq", []);
+	},
+	async set(x) {
+		if (!Presence.online) msg("pvOff");
+		else {
+			const {data, error} = await Presence.sb.rpc("set_privacy", x);
+			if (error) msg("fr_error");
+			else this.take(data);
+		}
+		this.card();
+	},
+	/* the card プライバシー in the settings */
+	card() {
+		const g = Chat.grown(),
+			st = this.on ? this.st : null,
+			stop = this.stop(),
+			open = !Lock.on,
+			show = (id, v) => ($(id).hidden = !v);
+		Lock.draw();
+		show("pvLock", !open);
+		show("pvStop", stop);
+		$("pvStop").innerHTML = stop.replace(/^<p[^>]*>|<\/p>$/g, "");
+		show("pvChat", open && g !== false && !stop);
+		$("chatOn").checked = !!P.chatYes && !P.chatOff && g === true;
+		show("pvRoom", open && st);
+		$("roomOn").checked = !!st?.room;
+		show("pvAsk", open && st && g !== false);
+		$("askOn").checked = !!st?.strangers;
+		show("pvKid", open && g === false);
+		show("pvAge", open && g == null && Presence.online);
+		show("pvBlk", st);
+		$("pvBlkN").textContent = t("blkN", {n: st?.blocked || 0});
+		show("pvLink", open && st && Friends.handle);
+		Move.draw();
+		$("ana").closest(".row").hidden = g === false;
+	},
+	/* the month of birth in the sheet; true when it is answered */
+	askAge() {
+		return new Promise(done => {
+			const d = Ask.show(
+				t("ageT"),
+				Age.form(`<button type="button" class="btn main" data-go>${esc(t("ageGo"))}</button>`).replace(
+					/<p><b>.*?<\/b><\/p>/,
+					""
+				)
+			);
+			d.querySelector("[data-go]").onclick = async () => (await Age.take($("askB"))) && d.close();
+			d.addEventListener("close", () => done(Chat.grown() != null), {once: true});
+		});
+	},
+	/* switched on in the settings: month of birth, then the rules, then the chat is on */
+	async gate() {
+		if (!Presence.online && Chat.grown() == null) msg("pvOff");
+		else if (Chat.grown() != null || (await this.askAge()))
+			if (Chat.grown() && !P.chatYes) {
+				const d = Ask.show(
+					t("ctTitle"),
+					Chat.rules() +
+						`<div class="askacts"><button type="button" class="btn main" data-yes>${esc(t("chYes"))}</button><button type="button" class="btn" data-no>${esc(t("chNotNow"))}</button></div>`
+				);
+				d.querySelector("[data-yes]").onclick = () => {
+					Chat.yes();
+					d.close();
+				};
+				d.querySelector("[data-no]").onclick = () => d.close();
+			} else if (Chat.grown()) Chat.yes();
+		this.card();
+	}
+};
+/* the lock for families: four digits chosen by a parent close chat, friends, groups and what can be bought one day. It lives on this device (P.lock: salt, hash, wrong tries)
+   and travels with a backup and a move. The server only hears that chat and both switches are off. The timer, the records and the town are never closed; report and block neither */
+Object.assign(I18N.ja, {
+	lkH: "あんしんロック（おうちの人へ）",
+	lkSayOff: "チャット・友だち・グループを、4けたの番号で閉じられます。タイマー、記録、町はそのまま使えます。",
+	lkSayOn: "かかっています。チャット・友だち・グループは閉じています。通報とブロックは使えます。",
+	lkSayFree: "{d}から、番号なしではずせます。番号を入れてロックをはずすと、この予定はなくなります。",
+	lkOn: "ロックをかける",
+	lkOff: "ロックをはずす",
+	lkPriv: "あんしんロックがかかっています。チャットと友だちの設定は、ロックをはずすと変えられます。",
+	lkChat: "あんしんロックがかかっているので、チャットは閉じています。",
+	lkFriends: "あんしんロックがかかっているので、友だちとグループは閉じています。",
+	lkBuy: "あんしんロックがかかっているので、買えません。",
+	lkSetP: "おうちの人が番号を決めてください。決めた番号は、ほかの人には見えません。運営にも分かりません。",
+	lkNew: "番号（数字4けた）",
+	lkNew2: "もう一度、同じ番号",
+	lkWarn: "番号を忘れると、はずせるまで7日かかります。紙などに書いておいてください。",
+	lkBad4: "数字4つを入れてください",
+	lkEasy: "すぐに当てられる番号です。別の番号にしてください",
+	lkDiff: "2つの番号がちがいます",
+	lkPin: "おうちの人の番号",
+	lkWrong: "番号がちがいます",
+	lkWait: "まちがいがつづいたので、あと{m}分待ってください",
+	lkNext: "次へ",
+	lkForgot: "番号を忘れた",
+	lkForgotP: "7日たつと、番号なしでロックをはずせます。それまで「せってい」に、その日づけが出ます。",
+	lkForgotGo: "7日後にはずせるようにする",
+	lkFreeP: "番号を入れなくても、はずせます。",
+	lkDone: "あんしんロックをかけました",
+	lkGone: "ロックをはずしました。チャットなどは「プライバシー」でオンにできます"
+});
+/* what a code is turned into before it is kept or sent: nobody can read the code from it */
+const pbkdf = async (code, salt, n, bits) => {
+	const e = new TextEncoder(),
+		k = await crypto.subtle.importKey("raw", e.encode(code), "PBKDF2", false, ["deriveBits"]);
+	return new Uint8Array(
+		await crypto.subtle.deriveBits(
+			{name: "PBKDF2", hash: "SHA-256", salt: e.encode(salt), iterations: n},
+			k,
+			bits
+		)
+	);
+};
+const hexOf = b => Array.from(b, x => x.toString(16).padStart(2, "0")).join("");
+const Lock = {
+	/* only over https (and on this computer itself) */
+	can: !!globalThis.crypto?.subtle,
+	ok: x => isObj(x) && /^[0-9a-f]{32}$/.test(x.s) && /^[0-9a-f]{64}$/.test(x.h),
+	get on() {
+		return this.ok(P.lock);
+	},
+	hash: async (code, s) => hexOf(await pbkdf(code, s, 200000, 256)),
+	/* the sentence in the place of what is closed */
+	box: k =>
+		`<p class="calmline">${esc(t(k))}</p><div class="askacts"><button type="button" class="btn" data-lock>${esc(t("lkOff"))}</button></div>`,
+	draw() {
+		$("lockCard").hidden = !this.can && !this.on;
+		const f = this.on && P.lock.free,
+			d = new Date(f || 0);
+		$("lkSay").textContent =
+			t(this.on ? "lkSayOn" : "lkSayOff") +
+			(f ? t("lkSayFree", {d: `${d.getMonth() + 1}月${d.getDate()}日`}) : "");
+		$("b-lock").textContent = t(this.on ? "lkOff" : "lkOn");
+	},
+	/* everything that depends on it */
+	all() {
+		Safe.card();
+		if (!$("friends").hidden) Friends.render();
+		Chat.render();
+		changed();
+	},
+	/* the server follows: no request from strangers, no room for friends */
+	tell() {
+		if (this.on && Presence.online && (Safe.st?.strangers || Safe.st?.room))
+			Safe.set({p_strangers: false, p_room: false});
+	},
+	pin: (id, label) =>
+		`<label class="f" for="${id}">${esc(t(label))}</label><input type="text" class="pin" id="${id}" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off">`,
+	val: id => $(id).value.normalize("NFKC").trim(),
+	start() {
+		Ask.show(
+			t("lkOn"),
+			`<form class="lockf"><p>${esc(t("lkSetP"))}</p>${this.pin("lkA", "lkNew")}${this.pin("lkB", "lkNew2")}<p class="note">${esc(t("lkWarn"))}</p><p class="msg err" role="alert"></p><div class="askacts"><button type="submit" class="btn main">${esc(t("lkOn"))}</button></div></form>`
+		);
+		const f = $("askB").querySelector("form"),
+			say = (k, id) => {
+				f.querySelector(".err").textContent = t(k);
+				$(id).focus();
+			};
+		f.onsubmit = async e => {
+			e.preventDefault();
+			const a = this.val("lkA");
+			if (!/^\d{4}$/.test(a)) return say("lkBad4", "lkA");
+			if (/^(\d)\1{3}$/.test(a) || "01234567890".includes(a) || "09876543210".includes(a))
+				return say("lkEasy", "lkA");
+			if (this.val("lkB") !== a) return say("lkDiff", "lkB");
+			f.querySelector("button").disabled = true;
+			const s = hexOf(crypto.getRandomValues(new Uint8Array(16)));
+			P.lock = {s, h: await this.hash(a, s), at: Date.now(), n: 0, w: 0, free: 0};
+			P.chatOff = true;
+			saveP();
+			Chat.close();
+			Chat.sendOff();
+			this.tell();
+			Friends.list = [];
+			Friends.ids = new Set();
+			Friends.offerH = "";
+			$("frDot").hidden = true;
+			Object.assign(Groups, {list: null, view: 0, detail: null, mode: "", found: null, pend: ""});
+			Ask.close();
+			this.all();
+			msg("lkDone");
+		};
+	},
+	/* the number of the parent: true when it is right */
+	pass(title, text = "") {
+		return new Promise(done => {
+			const d = Ask.show(
+				title,
+				`<form class="lockf">${text ? `<p>${esc(text)}</p>` : ""}${this.pin("lkA", "lkPin")}<p class="msg err" role="alert"></p><div class="askacts"><button type="submit" class="btn main">${esc(t("lkNext"))}</button>${P.lock.free ? "" : `<button type="button" class="btn" data-forgot>${esc(t("lkForgot"))}</button>`}</div></form>`
+			);
+			const f = $("askB").querySelector("form"),
+				err = f.querySelector(".err");
+			d.addEventListener("close", () => done(false), {once: true});
+			f.onsubmit = async e => {
+				e.preventDefault();
+				const L = P.lock;
+				if (!L) return done(true);
+				const wait = () => Math.ceil((L.w - now()) / 60e3);
+				if (wait() > 0) return void (err.textContent = t("lkWait", {m: wait()}));
+				const v = this.val("lkA");
+				if (!/^\d{4}$/.test(v)) return void (err.textContent = t("lkBad4"));
+				const b = f.querySelector("[type=submit]");
+				b.disabled = true;
+				const right = (await this.hash(v, L.s)) === L.h;
+				b.disabled = false;
+				L.n = right ? 0 : (L.n || 0) + 1;
+				/* after every fifth wrong number a pause: 10 minutes, then twice as long each time, a day at most */
+				L.w = !right && L.n % 5 === 0 ? now() + Math.min(864e5, 6e5 * 2 ** (L.n / 5 - 1)) : 0;
+				saveP();
+				if (right) return done(true);
+				err.textContent = L.w ? t("lkWait", {m: wait()}) : t("lkWrong");
+				$("lkA").value = "";
+				$("lkA").focus();
+			};
+			const g = f.querySelector("[data-forgot]");
+			if (g)
+				g.onclick = async () => {
+					if (!(await Ask.yes(t("lkForgot"), t("lkForgotP"), t("lkForgotGo"))) || !P.lock) return;
+					P.lock.free = now() + 7 * 864e5;
+					saveP();
+					this.draw();
+				};
+		});
+	},
+	async off() {
+		if (!this.on) return;
+		const f = P.lock.free;
+		if (!(await (f && now() >= f ? Ask.yes(t("lkOff"), t("lkFreeP"), t("lkOff")) : this.pass(t("lkOff")))))
+			return;
+		Ask.close();
+		P.lock = null;
+		saveP();
+		Friends.at = -1e9;
+		this.all();
+		if (Friends.ready) Friends.claim().catch(() => {});
+		msg("lkGone");
+	}
+};
+document.addEventListener("click", e => {
+	if (e.target.closest("[data-lock]")) Lock.off();
+});
+/* a new phone (schema13.sql): the older one packs everything it has (the backup), locks it with a key made from a code of 12 letters and leaves only that box and a hash with the
+   server, for 10 minutes. The new one makes the same key from the code, opens the box and takes over the account. Neither the code nor the key ever leaves the two phones */
+Object.assign(I18N.ja, {
+	dtH: "引っこし・データを消す",
+	dtMoveP: "記録も友だちも、12文字のコードで新しいスマホにうつせます。",
+	dtWipeP: "サーバーとこの{dev}にあるデータを、ファイルに書き出したり、消したりできます。",
+	dtOut: "データを書き出す",
+	dtWipe: "データを消す",
+	mvOut: "引っこしコードを作る",
+	mvIn: "引っこしコードを入れる",
+	mvOutP:
+		"記録、友だち、グループ、あかり、設定を、新しいスマホにうつします。コードは10分間、1回だけ使えます。新しいスマホを用意してから作ってください。",
+	mvNever: "このコードは、だれにも教えないでください。",
+	mvNeverP:
+		"コードを知った人は、あなたの記録と友だちを受けとれてしまいます。人に聞かれたら、こたえないでください。",
+	mvMake: "コードを作る",
+	mvMaking: "作っています…",
+	mvHow1: "新しいスマホで、Focusfamilyを開きます。",
+	mvHow2: "はじめの画面か「せってい」の「引っこしコードを入れる」をおして、このコードを入れます。",
+	mvLeft: "あと{m}分{s}秒",
+	mvTaken: "新しいスマホがデータを受けとりました。おわるまで待ってください。",
+	mvOver: "10分たったので、このコードはもう使えません。",
+	mvAgain: "新しいコードを作る",
+	mvCopy: "コードをコピー",
+	mvCopied: "コピーしました",
+	mvStop: "このコードを使えなくする",
+	mvStopped: "コードを使えなくしました",
+	mvDoneT: "引っこしがおわりました",
+	mvDoneP:
+		"友だちとチャットの続きは、新しいほうで使えます。この{dev}の記録とタイマーは、このまま残っています。",
+	mvDoneW: "この{dev}を人にわたすときは、先にデータを消してください。",
+	mvInP: "前のスマホの「せってい」で「引っこしコードを作る」をおすと、12文字のコードが出ます。",
+	mvCodeT: "引っこしコード",
+	mvInL: "引っこしコード（12文字）",
+	mvInGo: "次へ",
+	mvOpening: "データを受けとっています…",
+	mvLen: "コードは12文字です。もう一度たしかめてください",
+	mvNo: "このコードは使えません。文字がちがうか、10分たっています。前のスマホで新しいコードを作ってください。",
+	mvTry: "まちがいがつづきました。10分待ってから、もう一度入れてください。",
+	mvSelf: "これは、この{dev}で作ったコードです。新しいスマホで入れてください。",
+	mvBad: "データを開けませんでした。前のスマホで新しいコードを作ってください。",
+	mvOldWeb:
+		"この{dev}のブラウザは古くて、コードでは受けとれません。前のスマホで「ファイルに保存」を使ってください。",
+	mvNet: "通信がとどきませんでした。電波のよい所で、もう一度どうぞ。",
+	mvBusy: "集中がおわってから、引っこしてください。",
+	mvBig:
+		"記録がとても多いので、コードでは送れません。バックアップの「ファイルに保存」を使うと、新しいスマホに記録をうつせます。友だちは、そのあともう一度つないでください。",
+	mvLimit: "コードを作れるのは、1時間に6回までです。少し待ってからどうぞ。",
+	mvFull: "いま、こみあっています。少し待ってから、もう一度どうぞ。",
+	mvMerge: "いまの記録は消えません。そのほかは、前のスマホの内容になります。友だちも、こちらにうつります。",
+	mvPut: "この{dev}にうつす",
+	mvPutting: "うつしています。このまま待ってください…",
+	mvLate: "とちゅうで時間ぎれになりました。前のスマホで新しいコードを作って、もう一度入れてください。",
+	m_mvDone: "引っこしがおわりました。ここで続けられます",
+	mvFirst: "前のスマホから引っこす"
+});
+const MV_ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+/* where the sign-in of this app is kept */
+const isKey = k => k.startsWith(`sb-${(/\/\/([^.:/]+)/.exec(CFG.supabaseUrl) || [])[1]}-auth-token`);
+const Move = {
+	/* the code this device made: {code, end}; only while the page is open */
+	mine: null,
+	timer: 0,
+	can: () => Lock.can && Safe.on,
+	draw() {
+		$("dtMove").hidden = !this.can();
+		this.first();
+	},
+	code: () => Array.from(crypto.getRandomValues(new Uint8Array(12)), b => MV_ABC[b % 32]).join(""),
+	/* small letters, wide letters, spaces and lines are all fine */
+	clean: x =>
+		x
+			.normalize("NFKC")
+			.toUpperCase()
+			.replace(/[^A-Z0-9]/g, ""),
+	show4: c => c.match(/.{4}/g).join("-"),
+	async keys(code) {
+		const b = await pbkdf(code, "focusfamily-move", 310000, 512);
+		return {
+			aes: await crypto.subtle.importKey("raw", b.slice(0, 32), "AES-GCM", false, ["encrypt", "decrypt"]),
+			p_key: hexOf(b.slice(32))
+		};
+	},
+	/* base64 of 12 bytes iv + the encrypted text */
+	async seal(aes, text) {
+		const iv = crypto.getRandomValues(new Uint8Array(12)),
+			c = new Uint8Array(
+				await crypto.subtle.encrypt({name: "AES-GCM", iv}, aes, new TextEncoder().encode(text))
+			),
+			a = new Uint8Array(12 + c.length);
+		a.set(iv);
+		a.set(c, 12);
+		let x = "";
+		for (let i = 0; i < a.length; i += 8192) x += String.fromCharCode(...a.subarray(i, i + 8192));
+		return btoa(x);
+	},
+	async open(aes, box) {
+		const a = Uint8Array.from(atob(box), c => c.charCodeAt(0));
+		return new TextDecoder().decode(
+			await crypto.subtle.decrypt({name: "AES-GCM", iv: a.subarray(0, 12)}, aes, a.subarray(12))
+		);
+	},
+	/* ----- the older phone ----- */
+	/* "" when there is a code now, else the key of the sentence that says why not */
+	async make() {
+		if (Backup.busy()) return "mvBusy";
+		if (!Presence.online) return "mvNet";
+		/* what is still waiting goes to the server first */
+		await Presence.flush().catch(() => {});
+		const code = this.code(),
+			k = await this.keys(code),
+			box = await this.seal(k.aes, await Pack.pack(Backup.make()));
+		if (box.length > 1e6) return "mvBig";
+		const {data, error} = await Friends.rpc("move_start", {p_key: k.p_key, p_box: box});
+		if (error || !data) return "mvNet";
+		if (data.error === "moved") {
+			Presence.moveOn();
+			return "mvDoneP";
+		}
+		if (!data.ok) return {size: "mvBig", limit: "mvLimit", busy: "mvFull"}[data.error] || "mvNet";
+		this.mine = {code, end: Date.now() + 595e3};
+		return "";
+	},
+	live() {
+		return this.mine && Date.now() < this.mine.end ? this.mine : null;
+	},
+	out() {
+		if (this.live()) return this.codeCard();
+		Ask.show(
+			t("mvOut"),
+			`<p>${esc(t("mvOutP"))}</p><p><b>${esc(t("mvNever"))}</b></p><p class="msg err" role="alert"></p><div class="askacts"><button type="button" class="btn main" data-make>${esc(t("mvMake"))}</button></div>`
+		);
+		const b = $("askB").querySelector("[data-make]");
+		b.onclick = async () => {
+			b.disabled = true;
+			b.textContent = t("mvMaking");
+			const stuck = await this.make().catch(() => "mvNet");
+			if (!b.isConnected || !$("askD").open) return;
+			if (!stuck) return this.codeCard();
+			b.disabled = false;
+			b.textContent = t("mvMake");
+			$("askB").querySelector(".err").textContent = t(stuck);
+			if (stuck === "mvBig")
+				b.replaceWith(
+					Object.assign(document.createElement("button"), {
+						type: "button",
+						className: "btn main",
+						textContent: t("bkSave"),
+						onclick: () => Backup.file()
+					})
+				);
+		};
+	},
+	/* the code in big letters, also in the steps for the home screen */
+	big: c =>
+		`<p class="mvcode" role="img" aria-label="${esc([...c].join(" "))}">${c
+			.match(/.{4}/g)
+			.map(x => `<span>${x}</span>`)
+			.join("")}</p>`,
+	async copy(b) {
+		let ok = false;
+		try {
+			await navigator.clipboard.writeText(this.show4(this.mine.code));
+			ok = true;
+		} catch (e) {}
+		if (ok) b.textContent = t("mvCopied");
+	},
+	codeCard() {
+		const m = this.mine;
+		Ask.show(
+			t("mvCodeT"),
+			`${this.big(m.code)}<p class="mvleft" id="mvLeft" role="timer"></p><p class="calmline"><b>${esc(t("mvNever"))}</b><br>${esc(t("mvNeverP"))}</p><ol class="mvhow"><li>${esc(t("mvHow1"))}</li><li>${esc(t("mvHow2"))}</li></ol><div class="askacts"><button type="button" class="btn" data-copy>${esc(t("mvCopy"))}</button><button type="button" class="btn danger" data-stop>${esc(t("mvStop"))}</button></div>`
+		);
+		const B = $("askB");
+		B.onclick = async e => {
+			if (e.target.closest("[data-copy]")) return this.copy(e.target.closest("[data-copy]"));
+			if (!e.target.closest("[data-stop]")) return;
+			const r = await Friends.rpc("move_cancel").catch(() => ({error: 1}));
+			if (r.error) return msg("mvNet");
+			this.mine = null;
+			Ask.close();
+			msg("mvStopped");
+		};
+		clearInterval(this.timer);
+		let n = 0,
+			asking = false;
+		const step = async () => {
+			const L = $("mvLeft");
+			if (this.mine !== m || !L || !$("askD").open) return clearInterval(this.timer);
+			const s = Math.max(0, Math.ceil((m.end - Date.now()) / 1e3));
+			if (!m.taken) L.textContent = s ? t("mvLeft", {m: Math.floor(s / 60), s: s % 60}) : t("mvOver");
+			/* the new phone has 10 minutes of its own from the moment it has the box */
+			if (n++ % 5 === 0 && !document.hidden && !asking) {
+				asking = true;
+				const x = (await Friends.rpc("move_state").catch(() => null))?.data;
+				asking = false;
+				if (this.mine !== m || !L.isConnected) return;
+				if (x?.state === "moved") return this.gone();
+				m.taken = x?.state === "taken";
+				if (m.taken) L.textContent = t("mvTaken");
+			}
+			if (!s && !m.taken) {
+				clearInterval(this.timer);
+				this.mine = null;
+				B.innerHTML = `<p>${esc(t("mvOver"))}</p><div class="askacts"><button type="button" class="btn main" data-again>${esc(t("mvAgain"))}</button></div>`;
+				B.onclick = e => e.target.closest("[data-again]") && this.out();
+			}
+		};
+		this.timer = setInterval(step, 1e3);
+		step();
+	},
+	/* the account has gone to the new phone */
+	gone() {
+		clearInterval(this.timer);
+		this.mine = null;
+		Presence.moveOn();
+		Ask.show(
+			t("mvDoneT"),
+			`<p>${esc(t("mvDoneP"))}</p><p>${esc(t("mvDoneW"))}</p><div class="askacts"><button type="button" class="btn" data-p="close">${esc(t("ppClose"))}</button><button type="button" class="btn danger" data-wipe>${esc(t("dtWipe"))}</button></div>`
+		);
+		$("askB").onclick = e => {
+			if (e.target.closest("[data-wipe]")) Wipe.open();
+			else if (e.target.closest("[data-p]")) Ask.close();
+		};
+	},
+	/* ----- the new phone ----- */
+	/* on the first screen: whoever has used it before does not have to begin again */
+	first() {
+		const c = $("cc");
+		if (!this.can() || P.avatar || sessions.length || !c.open || c.querySelector("[data-mvin]")) return;
+		const b = (k, cls) => `<button type="button" class="${cls}" data-mvin>${esc(t(k))}</button>`,
+			old = c.querySelector(".insold");
+		/* the app on the home screen begins empty: there both ways stand on top */
+		if (old) old.querySelector("button").insertAdjacentHTML("beforebegin", b("mvIn", "btn"));
+		else $("ccData").insertAdjacentHTML("beforebegin", `<div class="mvfirst">${b("mvFirst", "link")}</div>`);
+		c.querySelector("[data-mvin]").onclick = () => this.in();
+	},
+	in() {
+		Ask.show(
+			t("mvIn"),
+			`<form class="lockf"><p>${esc(t("mvInP"))}</p><label class="f" for="mvC">${esc(t("mvInL"))}</label><input type="text" class="mvin" id="mvC" maxlength="40" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false"><p class="msg err" role="alert"></p><div class="askacts"><button type="submit" class="btn main">${esc(t("mvInGo"))}</button></div></form>`
+		);
+		const f = $("askB").querySelector("form"),
+			b = f.querySelector("button");
+		f.onsubmit = async e => {
+			e.preventDefault();
+			b.disabled = true;
+			b.textContent = t("mvOpening");
+			f.querySelector(".err").textContent = "";
+			const stuck = await this.take(this.clean($("mvC").value)).catch(() => "mvNet");
+			if (!f.isConnected || !$("askD").open) return;
+			if (typeof stuck !== "string") return this.look(stuck);
+			b.disabled = false;
+			b.textContent = t("mvInGo");
+			f.querySelector(".err").textContent = t(stuck);
+			$("mvC").focus();
+		};
+	},
+	/* the opened box {g, p_key}, or the key of the sentence that says why not */
+	async take(code) {
+		if (code.length !== 12) return "mvLen";
+		if (Backup.busy()) return "mvBusy";
+		/* this device was moved away from, or emptied, before: it needs an account to receive one */
+		if (Presence.left) await Presence.anew();
+		for (let i = 0; i < 40 && !Presence.online; i++) await new Promise(r => setTimeout(r, 250));
+		if (!Presence.online) return "mvNet";
+		const k = await this.keys(code),
+			{data, error} = await Friends.rpc("move_take", {p_key: k.p_key});
+		if (error || !data) return "mvNet";
+		if (!data.ok) return {no: "mvNo", limit: "mvTry", self: "mvSelf"}[data.error] || "mvNet";
+		let g;
+		try {
+			g = await Backup.read(await this.open(k.aes, data.box));
+		} catch (e) {
+			return "mvBad";
+		}
+		if (typeof g === "string") return {bkOldWeb: "mvOldWeb", bkNew: "bkNew"}[g] || "mvBad";
+		return g.v2 ? {g, p_key: k.p_key} : "mvBad";
+	},
+	look(x) {
+		Ask.show(
+			t("mvIn"),
+			`${Backup.sum(x.g)}<p>${esc(t("mvMerge"))}</p><p class="msg err" role="alert"></p><div class="askacts"><button type="button" class="btn main" data-put>${esc(t("mvPut"))}</button><button type="button" class="btn" data-no>${esc(t("ppNot"))}</button></div>`
+		);
+		$("askB").onclick = async e => {
+			const b = e.target.closest("button");
+			if (!b) return;
+			if (b.matches("[data-no]")) return Ask.close();
+			for (const y of $("askB").querySelectorAll("button")) y.disabled = true;
+			b.textContent = t("mvPutting");
+			const stuck = await this.put(x);
+			if (!stuck) return;
+			$("askB").querySelector(".err").textContent = t(stuck);
+			b.textContent = t("mvPut");
+			for (const y of $("askB").querySelectorAll("button")) y.disabled = false;
+		};
+	},
+	KEY: "focusfamily.move",
+	/* first everything into this device, then the server hands over the account: a full device or a code that is over changes nothing */
+	async put({g, p_key}) {
+		if (Backup.busy()) return "mvBusy";
+		store.pull("sessions");
+		const back = Backup.write({...Backup.next(g), linkkey: null, undo: null});
+		if (!back) return "bkNoRoom";
+		store.reloading = true; /* from here on this page writes nothing more */
+		try {
+			sessionStorage.setItem(this.KEY, p_key);
+		} catch (e) {}
+		for (let i = 0; i < 4; i++) {
+			const {data, error} = await Friends.rpc("move_finish", {p_key}).catch(e => ({error: e}));
+			if (!error && data !== "ok") {
+				back();
+				store.reloading = false;
+				this.forget();
+				return "mvLate";
+			}
+			if (!error) {
+				this.forget();
+				Backup.restart("m_mvDone");
+				return "";
+			}
+			await new Promise(r => setTimeout(r, 1500));
+		}
+		/* no answer: the page opens again and asks until there is one (resume) */
+		Backup.restart("");
+		return "";
+	},
+	forget() {
+		try {
+			sessionStorage.removeItem(this.KEY);
+		} catch (e) {}
+	},
+	/* the answer to the last step was lost: asked again right after the next connection, before anything else is read */
+	async resume() {
+		let k = "";
+		try {
+			k = sessionStorage.getItem(this.KEY);
+		} catch (e) {}
+		if (!k) return;
+		const {data, error} = await Presence.sb.rpc("move_finish", {p_key: k});
+		if (error) throw error;
+		this.forget();
+		if (data === "ok") msg("m_mvDone");
+		else Ask.show(t("mvIn"), `<p>${esc(t("mvLate"))}</p>`);
+	}
+};
+/* everything as one file, and everything deleted: first on the server, then on this device */
+Object.assign(I18N.ja, {
+	xpP: "サーバーとこの{dev}にあるあなたのデータを、1つのファイルにします。メモや生まれた年と月も入るので、人にわたさないでください。",
+	xpP2: "自分が通報されたことは、入りません。このファイルは、バックアップとしても使えます。",
+	xpGo: "ファイルを作る",
+	xpDoing: "作っています…",
+	xpSave: "ファイルを保存",
+	xpName: "Focusfamilyのデータ_{d}.json",
+	xpOk: "ファイルに保存しました。",
+	xpHalf:
+		"サーバーのデータは、いま受けとれませんでした。このファイルには、この{dev}のデータだけが入っています。",
+	xpLimit:
+		"サーバーのデータを受けとれるのは、1時間に6回までです。このファイルには、この{dev}のデータだけが入っています。",
+	wp1: "1. サーバーのデータ",
+	wp1P: "名前、ユーザー名、勉強の記録、友だち、グループ、チャット、感想、使い方の数字を、すべて消します。もとにはもどせません。",
+	wp1N: "あなたが作ったグループは、次に長くいる人がリーダーになります。あなたが作った約束も消えます。通報された発言は、だれのものかを外して、180日まで残します。",
+	wp1Go: "サーバーのデータをすべて消す",
+	wp1Sure: "もう一度おすと、消えます",
+	wp1Doing: "消しています…",
+	wp1Ok: "サーバーのデータを消しました。",
+	wp1Moved:
+		"この{dev}のデータは、サーバーでは新しいスマホのものになっています。消すときは、新しいスマホの「せってい」から消してください。",
+	wp1Off: "つながっているときに消せます。",
+	wp2: "2. この{dev}のデータ",
+	wp2P: "記録、キャラクター、マイホーム、あかり、設定を、すべて消します。もとにはもどせません。",
+	wp2First:
+		"先に1をおしてください。2だけを消すと、サーバーに残ったデータを、あとから自分で消せなくなります。",
+	wp2Mark: "利用停止の印だけは残ります。",
+	wp2Go: "この{dev}のデータも消す",
+	wpKeep: "残しておきたい記録があるときは、先に「データを書き出す」を使ってください。",
+	wpLock: "データを消すには、おうちの人の番号がいります。",
+	m_wpAll: "この{dev}のデータを消しました"
+});
+const Wipe = {
+	/* the backup with the answer of the server and the month of birth beside it: it can be put back like every backup */
+	async file() {
+		let server = null,
+			why = "";
+		if (Presence.online) {
+			const {data, error} = await Friends.rpc("my_data").catch(e => ({error: e}));
+			if (error || !data || data.error) why = data?.error === "limit" ? "xpLimit" : "xpHalf";
+			else server = data;
+		} else if (!Presence.wiped) why = "xpHalf";
+		const o = {...Backup.make(), device: {birth: P.birth || null}, ...(server ? {server} : {})};
+		return {
+			why,
+			f: new File([JSON.stringify(o, null, 1)], t("xpName", {d: ymd(new Date())}), {type: "application/json"})
+		};
+	},
+	save() {
+		Ask.show(
+			t("dtOut"),
+			`<p>${esc(t("xpP"))}</p><p>${esc(t("xpP2"))}</p><p class="msg" role="status"></p><div class="askacts"><button type="button" class="btn main" data-go>${esc(t("xpGo"))}</button></div>`
+		);
+		const b = $("askB").querySelector("[data-go]"),
+			say = $("askB").querySelector(".msg");
+		let x = null;
+		b.onclick = async () => {
+			if (!x) {
+				b.disabled = true;
+				b.textContent = t("xpDoing");
+				x = await this.file();
+				b.disabled = false;
+				b.textContent = t("xpSave");
+				if (x.why) say.textContent = t(x.why);
+				/* the share sheet of iPhone and iPad opens only in a press of its own */
+				if (onIos()) return;
+			}
+			if (await giveFile(x.f, onIos())) say.textContent = (x.why ? t(x.why) : "") + t("xpOk");
+		};
+	},
+	async open() {
+		if (Lock.on && !(await Lock.pass(t("dtWipe"), t("wpLock")))) return;
+		this.draw();
+	},
+	draw(done) {
+		const mark = store.get("mark", null)?.k,
+			/* there is something on the server that this device can delete */
+			there = Safe.on && !Presence.left,
+			b = (k, x) =>
+				`<div class="askacts"><button type="button" class="btn danger" data-w="${k}">${esc(t(x))}</button></div>`;
+		Ask.show(
+			t("dtWipe"),
+			(done ? "" : `<p>${esc(t("wpKeep"))}</p>`) +
+				(Safe.on || Presence.left
+					? `<h3>${esc(t("wp1"))}</h3>` +
+						(Presence.wiped
+							? `<p role="status">${esc(t("wp1Ok"))}</p>`
+							: Presence.left
+								? `<p>${esc(t("wp1Moved"))}</p>`
+								: `<p>${esc(t("wp1P"))}</p><p class="note">${esc(t("wp1N"))}</p>${Presence.online ? b("server", "wp1Go") : `<p class="note">${esc(t("wp1Off"))}</p>`}`) +
+						`<h3>${esc(t("wp2"))}</h3>`
+					: "") +
+				`<p>${esc(t("wp2P"))}${mark ? esc(t("wp2Mark")) : ""}</p>${there ? `<p class="note">${esc(t("wp2First"))}</p>` : ""}${b("phone", "wp2Go")}<p class="msg err" role="alert"></p>`
+		);
+		$("askB").onclick = e => {
+			const x = e.target.closest("[data-w]");
+			if (x) Ask.twice(x, t("wp1Sure"), () => this[x.dataset.w](x));
+		};
+	},
+	err(k) {
+		const e = $("askB").querySelector(".err");
+		if (e) e.textContent = t(k);
+	},
+	async server(b) {
+		for (const x of $("askB").querySelectorAll("button")) x.disabled = true;
+		b.textContent = t("wp1Doing");
+		const {data, error} = await Friends.rpc("delete_my_account").catch(e => ({error: e}));
+		if (error || data !== "ok") {
+			this.draw();
+			return this.err("mvNet");
+		}
+		store.set("wiped", Date.now());
+		Presence.wiped = true;
+		Presence.moveOn();
+		await Presence.forget();
+		/* what was still waiting to be sent */
+		for (const k of ["outbox", "evq", "fbq", "blockq"]) store.set(k, []);
+		Chat.shut = [];
+		Net.render();
+		Safe.card();
+		this.draw(true);
+	},
+	/* nothing of this app stays in the browser, except the mark of a stop */
+	async phone() {
+		if (Backup.busy()) return this.err("mvBusy");
+		for (const x of $("askB").querySelectorAll("button")) x.disabled = true;
+		const mark = store.get("mark", null)?.k;
+		/* the empty shell that a moved account leaves behind */
+		if (Presence.left && !Presence.wiped && Presence.sb)
+			await Promise.race([
+				Presence.sb.rpc("delete_my_account").then(
+					() => {},
+					() => {}
+				),
+				new Promise(r => setTimeout(r, 4e3))
+			]);
+		store.reloading = true;
+		try {
+			/* other open tabs hear of it first and write nothing back */
+			localStorage.setItem(STORE_PRE + "gen", uid());
+			for (const k of Object.keys(localStorage))
+				if ((k.startsWith(STORE_PRE) && k !== STORE_PRE + "gen") || k.startsWith("tomoshibi.v1.") || isKey(k))
+					localStorage.removeItem(k);
+			if (mark) localStorage.setItem(STORE_PRE + "mark", JSON.stringify({k: mark}));
+			for (const k of Object.keys(sessionStorage))
+				if (k.startsWith("focusfamily.")) sessionStorage.removeItem(k);
+			sessionStorage.setItem("focusfamily.say", "m_wpAll");
+		} catch (e) {}
+		location.replace(location.pathname);
+	}
+};
+/* report and block, the same sheet from the profile card, a friend, a request, a member of a group, a line of the chat and a group.
+   w: {name, handle, tok (number of the person in this room), msg (line of the chat), place, friend, add, kick (group), group: {id, name, mine}} */
+const WHY = ["contact", "meet", "words", "sexual", "other"];
+const People = {
+	w: null,
+	name: w => w.name || (w.handle ? "@" + w.handle : t("chSomeone")),
+	open(w) {
+		this.w = w;
+		const n = w.name || w.handle ? t("chSan", {n: this.name(w)}) : t("chSomeone"),
+			row = (k, x, cls = "") => `<button type="button" class="btn${cls}" data-p="${k}">${esc(t(x))}</button>`,
+			own = [
+				w.add && row("add", "frAddQ"),
+				w.friend && row("rm", "frRemove"),
+				w.kick && row("kick", "grKick")
+			].filter(Boolean),
+			/* a person can be reported since schema13.sql; a line of the chat and a public group always could */
+			rep = Safe.on || w.msg || w.group,
+			d = Ask.show(
+				w.group
+					? t("grReportQ", {n: w.group.name})
+					: w.msg
+						? `${n}「${(STAMPS[w.msg.body] || w.msg.body).replace("|", "")}」`
+						: n,
+				(own.length ? `<div class="askacts">${own.join("")}</div>` : "") +
+					(rep
+						? (own.length ? `<h3>${esc(t("ppH"))}</h3>` : "") +
+							`<p>${esc(t("ppP"))}</p><div class="askwhy">${WHY.map(k => `<button type="button" class="btn" data-why="${k}">${esc(t("rs_" + k))}</button>`).join("")}</div>`
+						: "") +
+					(w.group ? "" : this.blockRow(w))
+			);
+		this.wire(d);
+	},
+	blockRow: w =>
+		`<div class="askacts"><button type="button" class="btn danger" data-p="block">${esc(t("ppBlock"))}</button></div><p class="note">${esc((Safe.on ? t("ppBlockN") : t("ppBlockOld")) + (w.friend ? t("ppBlockF") : ""))}</p>`,
+	wire() {
+		$("askB").onclick = async e => {
+			const b = e.target.closest("button"),
+				w = this.w;
+			if (!b) return;
+			if (b.dataset.why) {
+				for (const x of $("askB").querySelectorAll("button")) x.disabled = true;
+				return this.done(await this.report(w, b.dataset.why), b.dataset.why);
+			}
+			const k = b.dataset.p;
+			if (k === "close") Ask.close();
+			else if (k === "block") Ask.twice(b, t("ppBlockSure"), () => this.block(w));
+			else if (k === "leave") {
+				Ask.close();
+				await Groups.leave(w.group.id);
+			} else if (k === "add") {
+				Ask.close();
+				await Friends.request(w.handle);
+			} else if (k === "rm") {
+				if (!(await Ask.yes(t("frRemoveQ", {h: this.name(w)}), "", t("frRemove")))) return;
+				await Friends.rpc("remove_friend", {p_handle: w.handle});
+				await Friends.refresh();
+			} else if (k === "kick") {
+				if (!(await Ask.yes(t("grKickQ", {h: this.name(w)}), Safe.on ? t("grKickNote") : "", t("grKick"))))
+					return;
+				await Friends.rpc("remove_group_member", {p_group: w.kick, p_handle: w.handle});
+				await Groups.refresh();
+			}
+		};
+	},
+	/* the answer of the server: ok, already, limit, no, or null without an answer */
+	async report(w, why) {
+		const ask = async (n, a) => (await Friends.rpc(n, a).catch(() => null))?.data ?? null;
+		if (w.group)
+			return Safe.on
+				? ask("group_report", {p_id: w.group.id, p_reason: why})
+				: ask("report_group", {p_id: w.group.id});
+		const r = [];
+		/* the line: three reports hide it for everybody */
+		if (w.msg) r.push(await ask("report_message", {p_id: w.msg.id, p_reason: why}));
+		/* the person */
+		if (Safe.on)
+			r.push(
+				await ask("report_user", {
+					p_who: w.msg ? null : w.tok || "@" + w.handle,
+					p_reason: why,
+					p_place: w.place || "other",
+					p_msg: w.msg?.id ?? null
+				})
+			);
+		return ["ok", "already", "moved", "limit"].find(x => r.includes(x)) || r[0];
+	},
+	done(r, why) {
+		const w = this.w,
+			ok = r === "ok" || r === "already";
+		if (r === "moved") {
+			Ask.close();
+			return Presence.moveOn();
+		}
+		if (w.msg && ok) Chat.hide(w.msg.id);
+		Ask.show(
+			t(r === "already" ? "ppAlready" : ok ? "ppDone" : "ppNo"),
+			`<p>${esc(t(ok ? "ppDoneP" : r === "limit" ? "ppLimit" : "ppNoP"))}</p>` +
+				(ok && why !== "words" && why !== "other"
+					? `<p><b>${esc(t("ppTell"))}</b></p><div class="askacts"><a class="btn" href="help/" target="_blank" rel="noopener">${esc(t("ppHelp"))}</a></div>`
+					: "") +
+				(w.group
+					? w.group.mine
+						? `<div class="askacts"><button type="button" class="btn danger" data-p="leave">${esc(t("grLeave"))}</button></div>`
+						: ""
+					: this.blockRow(w)) +
+				`<div class="askacts"><button type="button" class="btn" data-p="close">${esc(t("ppClose"))}</button></div>`
+		);
+		this.wire();
+	},
+	/* counts here at once, also when the server gives no answer: then it is sent again with every round (Chat.shut) */
+	async block(w) {
+		const q = {
+			id: w.msg?.id || 0,
+			handle: w.handle || "",
+			t: w.tok || "",
+			u: w.uid || (Presence.old ? w.tok || "" : ""),
+			n: 0
+		};
+		Ask.close();
+		const b = await Presence.api("block", q).catch(() => null);
+		if (!b) {
+			Chat.shut.push(q);
+			store.set("blockq", Chat.shut);
+		}
+		if (!b || b === "ok") {
+			for (const [k, p] of Presence.peers)
+				if (p.id && (p.id === q.t || p.id === q.u))
+					Presence.peers.set(k, {...Presence.veil(p.seat), ts: Date.now()});
+			Presence.rev = 0;
+			Chat.forget(q.handle, q.t);
+			changed();
+			if (b && Safe.st) {
+				Safe.st = {...Safe.st, blocked: (Safe.st.blocked || 0) + 1};
+				Safe.card();
+			}
+			Friends.refresh();
+			Groups.refresh();
+		}
+		msg(!b ? "chBlockLater" : b === "ok" ? (Safe.on ? "ppBlocked" : "fr_blocked") : "fr_error");
+	}
+};
+/* the people this student has blocked, each with a way back */
+const Blocks = {
+	async open() {
+		Ask.show(t("blkT"), `<p class="note">${esc(t("frLoading"))}</p>`);
+		await this.draw();
+	},
+	async draw() {
+		const {data, error} = await Friends.rpc("my_blocks").catch(() => ({error: {}}));
+		if (error || !$("askD").open) {
+			if ($("askD").open) $("askB").innerHTML = `<p class="note">${esc(t("fr_error"))}</p>`;
+			return;
+		}
+		Ask.show(
+			t("blkT"),
+			data.length
+				? `<p class="note">${esc(t("blkBack"))}</p><ul class="blks">${data
+						.map(x => {
+							const d = new Date(x.at);
+							return `<li><b>${esc(x.name || (x.handle ? "@" + x.handle : t("blkNoName")))}<small>${esc(t("blkAt", {d: `${d.getMonth() + 1}/${d.getDate()}`}))}</small></b><button type="button" class="btn" data-id="${esc(x.id)}">${esc(t("blkOff"))}</button></li>`;
+						})
+						.join("")}</ul>`
+				: `<p>${esc(t("blkNone"))}</p>`
+		);
+		if (Safe.st) {
+			Safe.st = {...Safe.st, blocked: data.length};
+			Safe.card();
+		}
+		$("askB").onclick = e => {
+			const b = e.target.closest("[data-id]");
+			if (!b) return;
+			Ask.twice(b, t("blkSure"), async () => {
+				b.disabled = true;
+				const r = (await Friends.rpc("unblock", {p_id: b.dataset.id}).catch(() => null))?.data;
+				if (r !== "ok") msg("fr_error");
+				Presence.rev = 0;
+				Presence.push(0);
+				await this.draw();
+			});
+		};
+	}
+};
 /* links are often opened inside another app (LINE, Instagram, X …). There the page cannot be put on the home screen and its records live apart from Safari or Chrome */
 Object.assign(I18N.ja, {
 	iaTitle: "{b}で開くのがおすすめです",
@@ -18460,6 +20019,7 @@ const InApp = {
 			f = store.get("invite", ""),
 			g = store.get("ginvite", "");
 		if (f) q.set("f", f);
+		if (f && store.get("invitek", "")) q.set("k", store.get("invitek", ""));
 		if (g) q.set("g", g);
 		if (P.src && P.src !== "other") q.set("s", P.src);
 		if (curView === "exam") q.set("go", "exam-" + hbType);
@@ -18532,7 +20092,10 @@ if (!P.src) {
 		okG = /^[A-Za-z2-9]{6}$/.test(g),
 		okF = /^@?[a-z0-9_]{3,15}$/i.test(f);
 	if (okG) store.set("ginvite", g.toUpperCase());
-	if (okF) store.set("invite", f.replace(/^@/, "").toLowerCase());
+	if (okF) {
+		store.set("invite", f.replace(/^@/, "").toLowerCase());
+		store.set("invitek", /^[0-9a-z]{6,40}$/i.test(q.get("k") || "") ? q.get("k") : "");
+	}
 	if (S.phase === "idle") goExam = /^exam-(ct|teiki|moshi)$/.exec(q.get("go"))?.[1] || "";
 	if (okG || okF || q.has("go") || q.has("s"))
 		history.replaceState(null, "", location.pathname + (goExam ? "#exam" : location.hash));
@@ -19255,7 +20818,7 @@ const Buy = {
     <dl class="buy-dl">${rows.map(([k, x]) => `<dt>${esc(t(k))}</dt><dd>${esc(x)}</dd>`).join("")}</dl>
     ${this.age() == null ? this.ageForm() : cap ? `<p class="buy-minor"><b>${esc(t("bAskParent"))}</b>${esc(t("bCapLeft", {c: this.yen(cap), l: this.yen(Math.max(0, left))}))}${over ? `<br>${esc(t("bOverCap"))}` : ""}</p>` : ""}
     <button type="button" class="btn main buy-go" disabled aria-describedby="buySoon">${esc(t("bPayBtn", {y: this.yen(price)}))}</button>
-    <p class="note" id="buySoon">${esc(t("bSoonPay"))}</p>`;
+    <p class="note" id="buySoon">${esc(t(Lock.on ? "lkBuy" : "bSoonPay"))}</p>`;
 	},
 	law() {
 		const rows = [
@@ -20282,8 +21845,9 @@ function renderProf() {
 		return;
 	}
 	const me = p.kind === "me",
-		st = me ? myStats() : {streak: p.streak, hours: p.hours, sess: p.nsess};
-	const dream = (me ? P.dream : p.dream) || "";
+		st = me ? myStats() : {hours: p.hours, sess: p.nsess};
+	/* the own sentence of somebody is for friends and members of the same invitation-code group: schema13.sql sends it to nobody else, an older database sends it to all */
+	const dream = (me ? P.dream : Safe.on || p.friend ? p.dream : "") || "";
 	const badge = me ? t("you") : t("pfMember");
 	const v = x => (x == null || x === "" ? "—" : esc(String(x)));
 	const real = p.kind === "tab" && Presence.online,
@@ -20297,15 +21861,18 @@ function renderProf() {
 					? "pending"
 					: "none"
 			: "";
-	const acts =
-		real && Friends.ready
-			? `<div class="pacts">${fst === "friend" ? `<span class="pill2">👥 ${esc(t("pfIsFriend"))}</span>` : fst === "pending" ? `<span class="pill2">${esc(t("frSent"))}</span>` : h || p.asked === false ? `<button type="button" class="sb2" data-pa="add" data-u="${esc(p.id)}" data-n="${esc(p.name)}">👥 ${esc(t("pfAdd"))}</button>` : ""}<button type="button" class="sb2 gift" data-pa="gift" data-u="${esc(p.id)}">🎁 ${esc(t("pfGift"))}</button></div>`
-			: "";
-	profDraw(`<button class="x" type="button" aria-label="${esc(t("bookEnd"))}">✕</button><div class="who"><span class="av" style="background:${esc(p.color || "#888")}"></span><div><b>${esc(p.name)}${flagOf(me ? MY_CC : p.cc) ? " " + flagOf(me ? MY_CC : p.cc) : ""}</b><small>${h ? "@" + esc(h) + " · " : ""}${esc(badge)} · ${esc(statusOf(p))}${p.solo ? " · " + esc(t("lbSolo")) : ""}</small></div></div>${me && P.nickAuto ? `<p class="pnote">${esc(t("pfAuto"))}</p><div class="pacts"><button type="button" class="sb2" data-pa="name">${esc(t("pfName"))}</button></div>` : ""}
+	const stop = real ? Safe.stop() : "",
+		safe = real ? `<button type="button" class="safe" data-pa="safe">${esc(t("frBlock"))}</button>` : "";
+	const acts = stop
+		? stop + safe
+		: real && Friends.ready && !Lock.on
+			? `<div class="pacts">${fst === "friend" ? `<span class="pill2">👥 ${esc(t("pfIsFriend"))}</span>` : fst === "pending" ? `<span class="pill2">${esc(t("frSent"))}</span>` : Safe.on && p.ask ? `<button type="button" class="sb2" data-pa="add" data-u="${esc(p.id)}" data-n="${esc(p.name)}">👥 ${esc(t("pfAdd"))}</button>` : ""}<button type="button" class="sb2 gift" data-pa="gift" data-u="${esc(p.id)}">🎁 ${esc(t("pfGift"))}</button>${safe}</div>`
+			: safe;
+	profDraw(`<button class="x" type="button" aria-label="${esc(t("bookEnd"))}">✕</button><div class="who"><span class="av" style="background:${esc(p.color || "#888")}"></span><div><b>${esc(p.name)}</b><small>${h ? "@" + esc(h) + " · " : ""}${esc(badge)} · ${esc(statusOf(p))}${p.solo ? " · " + esc(t("lbSolo")) : ""}</small></div></div>${me && P.nickAuto ? `<p class="pnote">${esc(t("pfAuto"))}</p><div class="pacts"><button type="button" class="sb2" data-pa="name">${esc(t("pfName"))}</button></div>` : ""}
     <div class="box"><p>${esc(t("pfTask"))}</p><div>${v(p.task)}</div></div>
     <div class="box"><p>${esc(t("pfMusic"))}</p><div>${mu && mu !== "off" ? "♪ " + esc(t("st_" + mu)) : esc(t("musicOff"))}</div></div>
-    ${me && P.goal ? `<div class="box"><p>${esc(t("ccGoal"))}</p><div>${esc(t("goal_" + P.goal))}</div></div>` : ""}<div class="box dream"><p>${esc(t("pfDream"))}</p><div>${dream ? esc(quote(dream)) : esc(me ? t("pfMyDream") : t("pfNoDream"))}</div></div>
-    <div class="stats"><div><b>${v(st.streak)}</b><span>${esc(t("pfStreak"))}</span></div><div><b>${v(st.hours)}${st.hours != null ? esc(t("unitH")) : ""}</b><span>${esc(t("pfHours"))}</span></div><div><b>${v(st.sess)}</b><span>${esc(t("pfSess"))}</span></div></div>${acts}${me ? `<div class="pacts"><button type="button" class="sb2" data-pa="stand">${esc(t("leave"))}</button></div>` : ""}`);
+    ${me && P.goal ? `<div class="box"><p>${esc(t("ccGoal"))}</p><div>${esc(t("goal_" + P.goal))}</div></div>` : ""}${me || dream ? `<div class="box dream"><p>${esc(t("pfDream"))}</p><div>${dream ? esc(quote(dream)) : esc(t("pfMyDream"))}</div></div>` : ""}
+    <div class="stats">${me ? `<div><b>${v(st.streak)}</b><span>${esc(t("pfStreak"))}</span></div>` : ""}<div><b>${v(st.hours)}${st.hours != null ? esc(t("unitH")) : ""}</b><span>${esc(t("pfHours"))}</span></div><div><b>${v(st.sess)}</b><span>${esc(t("pfSess"))}</span></div></div>${acts}${me ? `<div class="pacts"><button type="button" class="sb2" data-pa="stand">${esc(t("leave"))}</button></div>` : ""}`);
 }
 $("prof").addEventListener("click", async e => {
 	if (e.target.closest(".x")) {
@@ -20317,6 +21884,18 @@ $("prof").addEventListener("click", async e => {
 	const b = e.target.closest("[data-pa]");
 	if (!b) return;
 	if (b.dataset.pa === "stand") return whereTo();
+	if (b.dataset.pa === "safe") {
+		const p = occ[profFor];
+		if (p)
+			People.open({
+				name: p.name,
+				tok: p.id,
+				handle: Presence.cards.get(p.id)?.d.handle || "",
+				friend: p.friend,
+				place: "card"
+			});
+		return;
+	}
 	b.disabled = true;
 	if (b.dataset.pa === "add") await Friends.ask(b.dataset.u, b.dataset.n);
 	else if (b.dataset.pa === "name") {
@@ -25345,10 +26924,10 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 				cls: p.kind === "me" ? "me" : p.kind === "tab" ? "real" + (p.friend ? " friend" : "") : "smpl",
 				html:
 					p.kind === "me"
-						? `${p.phase === "focus" || p.phase === "break" ? `<i style="background:${brk ? "#7fd28f" : "#ff9a4a"}"></i>` : ""}<b class="you">${esc(t("youTag"))}</b>${flagOf(p.cc) ? `<span class="fl">${flagOf(p.cc)}</span>` : ""}${p.phase === "focus" && p.since ? ` ${esc(tagTime(p))}` : ""}`
+						? `${p.phase === "focus" || p.phase === "break" ? `<i style="background:${brk ? "#7fd28f" : "#ff9a4a"}"></i>` : ""}<b class="you">${esc(t("youTag"))}</b>${p.phase === "focus" && p.since ? ` ${esc(tagTime(p))}` : ""}`
 						: p.kind === "sample"
 							? `<i style="background:${p.solo ? "#b48cff" : brk ? "#7fd28f" : "#ff9a4a"}"></i>${esc(p.name)}${smpMark()}`
-							: `<i style="background:${p.solo ? "#b48cff" : brk ? "#7fd28f" : "#ff9a4a"}"></i>${esc(p.name)}${flagOf(p.cc) ? `<span class="fl">${flagOf(p.cc)}</span>` : ""} · ${p.solo ? esc(t("lbSolo")) : brk ? `<b class="brk">${esc(t(p.act === "wait" ? "shTag" : "breakTag"))}</b>` : esc(tagTime(p))}`
+							: `<i style="background:${p.solo ? "#b48cff" : brk ? "#7fd28f" : "#ff9a4a"}"></i>${esc(p.name)} · ${p.solo ? esc(t("lbSolo")) : brk ? `<b class="brk">${esc(t(p.act === "wait" ? "shTag" : "breakTag"))}</b>` : esc(tagTime(p))}`
 			};
 		});
 	};
@@ -32289,7 +33868,7 @@ function renderPrefs() {
 	$("tester").value = P.tester;
 	$("quality").value = P.q;
 	$("cam").value = store.get("cam", "auto");
-	$("chatOn").checked = !P.chatOff;
+	Safe.card();
 	$("strict").checked = !!P.strict;
 	for (const r of $("look").querySelectorAll("input"))
 		r.checked = r.value === (P.look === "retro" ? "retro" : "clear");
@@ -32600,7 +34179,10 @@ Object.assign(I18N.ja, {
 	ins3: "「ホーム画面に追加」をえらんで、「追加」をおします。",
 	ins4: "ホーム画面のFocusfamilyを開きます。「バックアップから戻す」をえらんで、はりつけます。",
 	insFr: "友だちとグループは、ホーム画面のアプリでもう一度つなぎます。",
-	insOld: "前に使っていた記録を、ここに戻せます。"
+	insOld: "前に使っていた記録を、ここに戻せます。",
+	insMvP: "ホーム画面のアプリは、はじめは空です。記録も友だちも、引っこしコードで持っていきます。",
+	insMv1: "引っこしコードを作って、コピーします。10分間、1回だけ使えます。だれにも教えないでください。",
+	insMv4: "ホーム画面のFocusfamilyを開きます。「引っこしコードを入れる」をおして、はりつけます。"
 });
 let pwaEv = null;
 addEventListener("beforeinstallprompt", e => {
@@ -32628,13 +34210,15 @@ const Install = {
 		e.prompt();
 		return (await e.userChoice).outcome === "accepted";
 	},
-	/* on iPhone friends stay with the browser, so somebody who has some is not talked into it */
+	/* the account can go along with a code (Move) */
+	code: () => Move.can() && Presence.online,
+	/* without the code friends stay with the browser on iPhone, so somebody who has some is not talked into it */
 	due() {
 		return (
 			!this.on &&
 			(P.inst?.n || 0) < 2 &&
 			P.inst?.d !== dayKey(now()) &&
-			!!(pwaEv || (this.ios && !this.mates()))
+			!!(pwaEv || (this.ios && (!this.mates() || this.code())))
 		);
 	},
 	offer(el) {
@@ -32653,9 +34237,15 @@ const Install = {
 		el.querySelector(".racts").prepend(d);
 	},
 	steps() {
-		$("insFr").hidden = !this.mates();
-		$("ins1").textContent = t("ins1");
+		const mv = this.code();
+		$("insFr").hidden = mv || !this.mates();
+		$("insP").textContent = t(mv ? "insMvP" : "insP");
+		$("ins1").textContent = t(mv ? "insMv1" : "ins1");
+		$("ins4").textContent = t(mv ? "insMv4" : "ins4");
 		$("insCopy").hidden = false;
+		$("insCopy").textContent = t(mv ? "mvMake" : "bkCopy");
+		$("insCopy").dataset.mv = mv ? "1" : "";
+		$("insCode").innerHTML = "";
 		$("inst").showModal();
 	},
 	/* the first screen of the empty app on the home screen */
@@ -32667,10 +34257,24 @@ const Install = {
 		d.innerHTML = `<p>${esc(t("insOld"))}</p><button type="button" class="btn">${esc(t("bkBack"))}</button>`;
 		d.querySelector("button").onclick = () => Backup.open();
 		$("cc").querySelector(".sh").after(d);
+		Move.first();
 	}
 };
 addEventListener("appinstalled", () => Install.ok("prompt"));
 $("insCopy").onclick = async () => {
+	const b = $("insCopy");
+	if (b.dataset.mv === "2") return Move.copy(b);
+	if (b.dataset.mv) {
+		b.disabled = true;
+		b.textContent = t("mvMaking");
+		const stuck = Move.live() ? "" : await Move.make().catch(() => "mvNet");
+		b.disabled = false;
+		b.textContent = t(stuck ? "mvMake" : "mvCopy");
+		if (stuck) return void ($("insCode").innerHTML = `<p class="msg err">${esc(t(stuck))}</p>`);
+		$("insCode").innerHTML = Move.big(Move.mine.code);
+		b.dataset.mv = "2";
+		return;
+	}
 	const ok = await Backup.copy();
 	$("ins1").textContent = t(ok ? "ins1ok" : "bkNoCopy");
 	if (ok) $("insCopy").hidden = true;
@@ -32754,10 +34358,29 @@ $("strict").onchange = e => {
 	saveP();
 };
 $("chatOn").onchange = e => {
+	/* the rules come first here too */
+	if (e.target.checked && !(P.chatYes && Chat.grown())) return Safe.gate();
 	P.chatOff = !e.target.checked;
 	saveP();
 	Chat.render();
 	Chat.sendOff();
+};
+$("roomOn").onchange = e => Safe.set({p_room: e.target.checked});
+$("askOn").onchange = async e => {
+	/* on only after the month of birth is answered: it is asked here, the switch follows the answer */
+	if (e.target.checked && Chat.grown() == null && !(await Safe.askAge())) return Safe.card();
+	Safe.set({p_strangers: $("askOn").checked});
+};
+$("b-age").onclick = () => Safe.askAge();
+$("b-blk").onclick = () => Blocks.open();
+$("b-mvOut").onclick = () => Move.out();
+$("b-mvIn").onclick = () => Move.in();
+$("b-export").onclick = () => Wipe.save();
+$("b-wipe").onclick = () => Wipe.open();
+$("b-lock").onclick = () => (Lock.on ? Lock.off() : Lock.start());
+$("b-link").onclick = async () => {
+	if (!(await Ask.yes(t("pvLinkQ"), t("pvLinkN"), t("pvLinkGo")))) return;
+	msg((await Friends.myLink(true)) ? "pvLinkOk" : "fr_error");
 };
 Object.assign(I18N.ja, {
 	qualL: "画質",
@@ -33322,34 +34945,44 @@ const Backup = {
 		$("bkOut").hidden = true;
 		if (!$("bkd").open) $("bkd").showModal();
 	},
-	async look(text) {
-		const err = k => {
-			$("bkErr").textContent = k ? t(k) : "";
-		};
-		err("");
-		if (!text.trim()) return err("bkEmpty");
+	/* {d, rows, v2} from a text, or the key of what is wrong with it */
+	async read(text) {
 		let d;
 		try {
 			d = await Pack.unpack(text);
 			if (d?.app !== "focusfamily") throw 0;
 			if (d.v === 2) {
 				if (!isObj(d.keys) || !isObj(d.keys.prefs) || !Array.isArray(d.keys.sessions)) throw 0;
-			} else if (d.v > 2) return err("bkNew");
+			} else if (d.v > 2) return "bkNew";
 			else if (!Array.isArray(d.sessions)) throw 0;
 		} catch (e) {
-			return err(e.message === "old" ? "bkOldWeb" : "bkBad");
+			return e.message === "old" ? "bkOldWeb" : "bkBad";
 		}
-		if (d.v === 2 && (d.keys.prefs.v | 0) > MIGRATIONS.length) return err("bkNew");
-		$("bk").value = "";
+		if (d.v === 2 && (d.keys.prefs.v | 0) > MIGRATIONS.length) return "bkNew";
 		d = cleanIn(d);
-		const v2 = d.v === 2,
-			rows = cleanRows(v2 ? d.keys.sessions : d.sessions),
-			at = new Date(d.at);
-		this.got = {d, rows, v2};
-		const line = (k, v) => `<dt>${esc(t(k))}</dt><dd>${esc(v)}</dd>`,
+		const v2 = d.v === 2;
+		return {d, v2, rows: cleanRows(v2 ? d.keys.sessions : d.sessions)};
+	},
+	/* what is in it, beside what this device has now */
+	sum({d, rows, v2}) {
+		const at = new Date(d.at),
+			line = (k, v) => `<dt>${esc(t(k))}</dt><dd>${esc(v)}</dd>`,
 			rec = a => t("bkRecV", {n: a.length, t: hmFmt(sumMin(a))});
+		return `<dl class="bksum">${v2 && !isNaN(at) ? line("bkWhen", this.day(at)) : ""}${v2 ? line("bkName", String(d.keys.prefs.nick || "") || t("bkNoName")) : ""}${line("bkRec", rec(rows))}${v2 ? line("akari", (+d.keys.mycity?.akari || 0).toLocaleString()) : ""}${line("bkNow", rec(sessions))}</dl>`;
+	},
+	async look(text) {
+		const err = k => {
+			$("bkErr").textContent = k ? t(k) : "";
+		};
+		err("");
+		if (!text.trim()) return err("bkEmpty");
+		const g = await this.read(text);
+		if (typeof g === "string") return err(g);
+		$("bk").value = "";
+		this.got = g;
 		$("bkOut").innerHTML =
-			`<dl class="bksum">${v2 && !isNaN(at) ? line("bkWhen", this.day(at)) : ""}${v2 ? line("bkName", String(d.keys.prefs.nick || "") || t("bkNoName")) : ""}${line("bkRec", rec(rows))}${v2 ? line("akari", (+d.keys.mycity?.akari || 0).toLocaleString()) : ""}${line("bkNow", rec(sessions))}</dl><p>${esc(t(v2 ? "bkSwap" : "bkAdd"))}${esc(t("bkOnce"))}</p><div class="acts"><button type="button" class="btn main" id="bkDo">${esc(t("bkDo"))}</button><button type="button" class="btn" id="bkNo">${esc(t("bkNo"))}</button></div>`;
+			this.sum(g) +
+			`<p>${esc(t(g.v2 ? "bkSwap" : "bkAdd"))}${esc(t("bkOnce"))}</p><div class="acts"><button type="button" class="btn main" id="bkDo">${esc(t("bkDo"))}</button><button type="button" class="btn" id="bkNo">${esc(t("bkNo"))}</button></div>`;
 		$("bkDo").onclick = () => this.put();
 		$("bkNo").onclick = () => $("bkd").close();
 		$("bkIn").hidden = true;
@@ -33359,12 +34992,17 @@ const Backup = {
 	},
 	/* a session is running here or in another tab */
 	busy: () => RUN(S.phase) || RUN(store.get("timer", {}).phase),
-	/* all keys at once or none; then every open tab starts again from the new state */
-	swap(next, say) {
+	/* all keys at once or none: the way back, or null when there is no room */
+	write(next) {
 		const old = {},
 			done = [],
 			set = (k, v) =>
-				v == null ? localStorage.removeItem(STORE_PRE + k) : localStorage.setItem(STORE_PRE + k, v);
+				v == null ? localStorage.removeItem(STORE_PRE + k) : localStorage.setItem(STORE_PRE + k, v),
+			back = () => {
+				/* take back first what grew, so that the old state fits again */
+				for (const k of done) set(k, null);
+				for (const k of done) set(k, old[k]);
+			};
 		try {
 			for (const k in next) {
 				old[k] = store.raw(k);
@@ -33372,11 +35010,17 @@ const Backup = {
 				done.push(k);
 			}
 		} catch (e) {
-			/* take back first what grew, so that the old state fits again */
-			for (const k of done) set(k, null);
-			for (const k of done) set(k, old[k]);
-			return false;
+			back();
+			return null;
 		}
+		return back;
+	},
+	/* …then every open tab starts again from the new state */
+	swap(next, say) {
+		if (!this.write(next)) return false;
+		return this.restart(say);
+	},
+	restart(say) {
 		store.mem = {};
 		store.reloading = true;
 		localStorage.setItem(STORE_PRE + "gen", uid());
@@ -33395,6 +35039,15 @@ const Backup = {
 		store.pull("sessions");
 		const undo = {at: Date.now(), code: await Pack.pack(this.make(true))};
 		if (!store.put("undo", JSON.stringify(undo))) return err("bkNoRoom");
+		const next = this.next(g);
+		track("restore", {v: g.v2 ? 2 : 1, n: g.rows.length});
+		if (!this.swap(next, "m_bkDone")) {
+			localStorage.removeItem(STORE_PRE + "undo");
+			err("bkNoRoom");
+		}
+	},
+	/* every key as it is after putting g back: the records of both, the rest from g */
+	next(g) {
 		const next = {sessions: joinSessions(sessions, g.rows)};
 		if (g.v2) {
 			for (const [k, v] of Object.entries(g.d.keys))
@@ -33403,6 +35056,8 @@ const Backup = {
 				id: P.id,
 				birth: P.birth,
 				instOk: P.instOk,
+				/* a lock for families is never lost by putting something back */
+				lock: P.lock || (Lock.ok(next.prefs.lock) ? next.prefs.lock : null),
 				lang: "ja",
 				seat: -1,
 				solo: false,
@@ -33432,11 +35087,7 @@ const Backup = {
 				)
 					Q.exams.push({id: uid(), name: String(e.name).slice(0, 24), date: e.date});
 		}
-		track("restore", {v: g.v2 ? 2 : 1, n: g.rows.length});
-		if (!this.swap(next, "m_bkDone")) {
-			localStorage.removeItem(STORE_PRE + "undo");
-			err("bkNoRoom");
-		}
+		return next;
 	},
 	/* the state from before the last バックアップから戻す; sessions finished since then stay */
 	async undo() {
@@ -33453,6 +35104,7 @@ const Backup = {
 				sessions.filter(s => s.start > u.at)
 			);
 			k.undo = null;
+			k.prefs.lock = P.lock || null;
 			if (!this.swap(k, "m_bkUndone")) say("bkNoRoom");
 		} catch (e) {
 			say("bkBad");
@@ -33524,7 +35176,7 @@ setInterval(() => {
 	} catch (e) {}
 	if (say) {
 		sessionStorage.removeItem("focusfamily.say");
-		if (/^m_bk\w+$/.test(say)) setTimeout(() => msg(say), 1500);
+		if (/^m_(bk|mv|wp)\w+$/.test(say)) setTimeout(() => msg(say), 1500);
 	}
 }
 /* ================= the one road: the character of the student, its stations and the reader of the story =================

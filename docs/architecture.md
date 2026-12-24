@@ -49,11 +49,11 @@ Search for the landmark; line numbers move every day. In this order from top to 
 | `/* ---------- music:` | `Ambient`: tunes and rain made in the browser |
 | `/* ---------- My City:` | points (あかり, `MC`), furniture shop and inventory of My Home, `bought()` (every purchase can be taken back for five seconds), the switch `PAY` |
 | `/* ---------- friends:` | `Friends`: @ID, requests, invite link, block |
-| `/* ---------- the circle of friends` | `Circle`: cheers, invitations that count, promises for two, the board of the week, the own switches for board and totals. Works from schema14.sql on; on an older database the page stays as it was |
-| `const GroupWeek = {` | the week of a group as a picture (schema15.sql) |
 | `/* ---------- room chat (` | `Chat`: stamps for the room, words for friends and group members; the safety rules are in `CLAUDE.md` |
 | `/* ---------- groups (` | `Groups`: invitation code, plans |
 | `/* ================= safe with other people` | `Safe`: what the server knows of age, stop and privacy, card プライバシー; `Ask` the app's own questions, `Age` month of birth, `People` report and block, `Blocks` the list. `Lock`: four digits of a parent close chat, friends and groups on this device. `Move`: the code of 12 letters for a new phone (the server sees only an encrypted box). `Wipe`: one file with everything, deleting on the server and here |
+| `/* ---------- the circle of friends` | `Circle`: cheers, invitations that count, promises for two, the board of the week, the own switches for board and totals. Works from schema14.sql on; on an older database the page stays as it was |
+| `const GroupWeek = {` | the week of a group as a picture (schema15.sql) |
 | `const InApp = {` | opened inside LINE and the like; what a link may carry (`?f=`, `?g=`, `?go=`) |
 | `/* ---------- My Home desk` | side menu, closet |
 | `/* ---------- purchase screens` | coins and premium, not shown while `PAY` is false |

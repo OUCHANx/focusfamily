@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-XS6YDYzDeCQ6FjUtCD7/ImbC2euI/QIYIvxYWCiqhm0=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-AfFEOCV190hgj0pt5PajhP8EtimiKvvdF7Ps4Ppf06U='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-XS6YDYzDeCQ6FjUtCD7/ImbC2euI/QIYIvxYWCiqhm0=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-uOHU7/lQWeQiPwxsZ02yPFXNrDghruOe7IWGMTe8xZQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -2346,7 +2346,7 @@ img.ic{
 	align-items:center;
 	margin:6px 0
 }
-.fr .row input{
+.fr .row input:where(:not(.sw)){
 	flex:1;
 	min-width:0;
 	min-height:var(--hit);
@@ -5466,6 +5466,8 @@ input:disabled,select:disabled,textarea:disabled{
 	color:var(--ink)
 }
 .fr .ivs small{
+	padding:0;
+	margin:0;
 	display:block;
 	font-size:var(--fs-2);
 	color:var(--soft)
@@ -5474,6 +5476,12 @@ input:disabled,select:disabled,textarea:disabled{
 	align-items:center;
 	min-height:40px;
 	border-bottom:1px solid var(--line)
+}
+.fr .rk.bd li.me{
+	margin:0;
+	padding:var(--space-1) 0;
+	border-radius:0;
+	background:none
 }
 .rk.bd em{
 	text-align:end
@@ -5513,9 +5521,22 @@ input:disabled,select:disabled,textarea:disabled{
 	width:24px;
 	height:24px
 }
+.reward .rcirc span{
+	min-width:0;
+	text-align:start
+}
 .reward .rcirc em{
+	flex:none;
+	display:inline-flex;
+	align-items:center;
+	gap:2px;
 	font-style:normal;
 	white-space:nowrap
+}
+.reward .rcirc em .ic{
+	width:18px;
+	height:18px;
+	margin:0
 }
 .hello .hepm{
 	margin:0 0 var(--space-2)
@@ -5531,6 +5552,7 @@ input:disabled,select:disabled,textarea:disabled{
 	height:24px
 }
 .hello .hepa{
+	margin-top:var(--space-2);
 	display:flex;
 	gap:var(--space-2)
 }
@@ -11014,7 +11036,7 @@ const I18N = {
 		frList: "友だち",
 		frGo: "会いに行く",
 		frRemove: "友だちをやめる",
-		frNone: "まだ友だちはいません。上の「友だちを招待」でリンクを送るか、ユーザー名で探せます。",
+		frNone: "まだ友だちはいません。「友だちを招待」でリンクを送るか、ユーザー名で探せます。",
 		frSent: "申請中",
 		frCancel: "取り消す",
 		frFocusing: "集中中 {m}分",
@@ -12169,6 +12191,8 @@ const FILES = {
 	"assets/skins/moonlight.png": "cdebb8",
 	"assets/skins/none.png": "9e6849",
 	"assets/skins/orbit.png": "1368e7",
+	"assets/skins/pairdusk.png": "2c9314",
+	"assets/skins/pairnight.png": "0c1b25",
 	"assets/skins/rainy.png": "1fee20",
 	"assets/skins/sleepy.png": "aff118",
 	"assets/skins/spell.png": "7d705f",
@@ -20903,11 +20927,13 @@ const Circle = {
 		this.lvAt = performance.now();
 		const {data, error} = await Presence.sb.rpc("app_meta");
 		if (error && !["PGRST202", "42501"].includes(error.code)) return;
+		const was = this.on;
 		this.lv = data?.schema || 0;
 		store.set("srv", this.lv);
 		if (this.mem.u && this.mem.u !== Presence.uid) this.forget();
 		this.uid = Presence.uid;
 		if (this.on && !this.me) await this.social();
+		if (this.on !== was) Friends.soft();
 		this.goal();
 	},
 	/* ---- my own settings on the server: the board, the totals, the goal of a day ---- */
@@ -20944,24 +20970,26 @@ const Circle = {
 		if (!d) return;
 		this.cheers = (d.cheers || []).filter(c => c.id > store.get("cheerSeen", 0));
 		this.count(d.invite);
-		const q = d.quiet || 0,
-			more = d.asks > (this.asks ?? 0);
+		const q = d.quiet || 0;
 		if (q !== this.quiet) {
 			this.quiet = q;
 			Chat.render();
 		}
-		const seen = this.asks != null;
 		this.asks = d.asks || 0;
 		if (this.asks || this.plans.length || Friends.ids.size) await this.readPlans();
 		$("frDot").hidden = !(Friends.req || this.asks);
-		if (more && seen && !$("friends").hidden) Friends.soft();
+		/* somebody asks since the last visit: the welcome card that stands there says so, too */
+		if (this.asks && $("hePm") && !$("bcard").hidden && !$("hePm").querySelector(".hepm"))
+			$("hePm").innerHTML = this.welcome();
 		this.card();
 	},
 	async readPlans() {
 		this.plansAt = performance.now();
 		const l = await this.rpc("my_plans");
 		if (!Array.isArray(l)) return;
+		const same = JSON.stringify(l) === JSON.stringify(this.plans);
 		this.keep({plans: l});
+		if (!same && !$("friends").hidden) Friends.soft();
 		this.reward();
 	},
 	/* everything that changed a promise */
@@ -20975,6 +21003,7 @@ const Circle = {
 	async after() {
 		if (!this.on) return;
 		await Presence.flush().catch(() => {});
+		for (let i = 0; i < 40 && Presence.flushing; i++) await new Promise(r => setTimeout(r, 250));
 		await this.read();
 	},
 	/* ---- cheers: free, once per person and day, no words. They wait for the next reward card ---- */
@@ -21017,6 +21046,7 @@ const Circle = {
 	/* ---- invitations: a friend counts with the first 25 minutes. 1: the next place, 3: the pair outfit, 5: every place (INVITE_OPEN) ---- */
 	count(x) {
 		if (!x) return;
+		const before = this.inv ? this.inv.came + "/" + this.inv.done : "";
 		this.inv = {came: x.came || 0, done: x.done || 0};
 		Friends.invited = this.inv.done;
 		const was = P.invitedSeen || 0;
@@ -21029,6 +21059,7 @@ const Circle = {
 		const ids = new Set(this.fresh.map(f => f.id));
 		this.fresh.push(...(x.fresh || []).filter(f => f.id > store.get("invSeen", 0) && !ids.has(f.id)));
 		if (got) this.got = got;
+		if (this.inv.came + "/" + this.inv.done !== before && !$("friends").hidden) Friends.soft();
 		this.tell();
 		if (this.inv.done < 3 && !P.pair && this.lv >= 15) this.pair();
 	},
@@ -21070,15 +21101,7 @@ const Circle = {
 	},
 	/* said once, never into a running session */
 	tell() {
-		if (
-			!this.fresh.length ||
-			S.phase !== "idle" ||
-			document.hidden ||
-			!P.avatar ||
-			!$("reward").hidden ||
-			$("loading")
-		)
-			return;
+		if (!this.fresh.length || S.phase !== "idle" || document.hidden || !$("reward").hidden) return;
 		const l = this.fresh,
 			n = l.length,
 			name = l.find(f => f.name)?.name,
@@ -21228,7 +21251,7 @@ const Circle = {
 		else for (const p of l) msg("pmBothMsg", {n: this.name(p)});
 	},
 	/* ---- the welcome card: what is agreed, what waits for an answer, or one tap to ask a friend ---- */
-	hello2(c) {
+	welcome() {
 		if (!this.on || Lock.on || Safe.ban()) return "";
 		const L = FR.promises(this.plans, now()),
 			day = p => new Date(p.at).toDateString() === new Date(now()).toDateString(),
@@ -21236,10 +21259,10 @@ const Circle = {
 			as = L.asked[0],
 			v = p => ({n: this.name(p), w: FR.when(p.at, now()), m: p.min});
 		if (nx) return `<p class="hesay hepm">${ic("friends")}<span>${esc(t("heProm", v(nx)))}</span></p>`;
-		if (as && Presence.online)
+		if (as && !Presence.lost)
 			return `<div class="hepm"><p class="hesay">${ic("friends")}<span>${esc(t("heAsk", v(as)))}</span></p><div class="hepa"><button type="button" class="btn" data-c="yes" data-p="${as.id}">${esc(t("pmYes"))}</button><button type="button" class="btn" data-c="no" data-p="${as.id}">${esc(t("pmNo"))}</button></div></div>`;
 		const f = this.mem.pals?.[0];
-		if (!f || !Presence.online || L.mine.length) return "";
+		if (!f || Presence.lost || L.mine.length) return "";
 		this.slots();
 		return `<button type="button" class="helink" data-c="ask" data-h="${esc(f[0])}">${esc(t("heCall", {n: f[1], w: FR.when(this.at0, now()), m: this.len}))}</button>`;
 	},
@@ -40361,7 +40384,7 @@ const Hello = {
 			away
 				? `<p class="hesay">${esc(t(sessions.length ? "heAway" : "heNew"))}</p>`
 				: `${r.yesterday ? `<p class="hesay">${esc(t("heYest", {x: hmFmt(r.yesterday)}))}</p>` : ""}<div class="heweek"><b>${esc(r.n ? t("dyWeekN", {n: weekN(r)}) : t("dyWeek") + "：" + t("dyFresh"))}</b>${weekDots(r)}</div>${todo ? `<p class="hesay hetodo">${esc(t("heTodo", {x: todo}))}</p>` : ""}`
-		}<div id="hePm">${sessions.length ? Circle.hello2() : ""}</div><div class="hefoot"><button type="button" class="btn main" data-w="go">${away ? esc(t("heShort")) : same}</button>${away && sessions.length ? `<button type="button" class="btn" data-w="same">${same}</button>` : ""}</div>`;
+		}<div id="hePm">${sessions.length ? Circle.welcome() : ""}</div><div class="hefoot"><button type="button" class="btn main" data-w="go">${away ? esc(t("heShort")) : same}</button>${away && sessions.length ? `<button type="button" class="btn" data-w="same">${same}</button>` : ""}</div>`;
 		c.hidden = false;
 		Toast.say(
 			c.querySelector("h3").textContent + "。" + (c.querySelector(".hesay")?.textContent || ""),

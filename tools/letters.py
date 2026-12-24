@@ -115,6 +115,13 @@ def words(*files):
     return "".join(sorted({c for c in out if F.KANJI[0] <= c <= F.KANJI[1]}))
 
 
+def said(*heads):
+    """the kanji of the texts in index.html whose key begins with one of these"""
+    with open(os.path.join(F.ROOT, "index.html"), encoding="utf-8") as h:
+        out = "".join(re.findall(rf'^\t+(?:{"|".join(heads)})\w*:\s*"([^"]*)"', h.read(), flags=re.M))
+    return "".join(sorted({c for c in out if F.KANJI[0] <= c <= F.KANJI[1]}))
+
+
 def more(name):
     return "".join(F.signs(name))
 
@@ -122,8 +129,8 @@ def more(name):
 # moment: package, file, ink, signs
 VOICES = {
     "story": ("zen-old-mincho", "500M", 3, lambda: KANA + MARKS + words("js/story.js", "js/journey.js")),
-    "note": ("zen-kurenaido", "400R", 14, lambda: KANA + MARKS + words("js/quests.js", "js/journey.js") + more("note.txt")),
-    "joy": ("mochiy-pop-one", "400R", 0, lambda: KANA + MARKS + more("joy.txt")),
+    "note": ("zen-kurenaido", "400R", 14, lambda: KANA + MARKS + words("js/quests.js", "js/journey.js") + said("qk_", "q[A-Z]", "map[A-Z]") + more("note.txt")),
+    "joy": ("mochiy-pop-one", "400R", 0, lambda: KANA + MARKS + said("rw") + more("joy.txt")),
     "board": ("chalk-jp", ".otf", 0, lambda: KANA + MARKS + more("board.txt")),
 }
 UP, DOWN, MID, EM = F.UP, F.DOWN, 380, 1000

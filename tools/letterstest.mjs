@@ -1,6 +1,6 @@
 /* 文字のきせかえ (js/letters.js, tools/letters.py), on a phone without 3D: node tools/letterstest.mjs [out-dir]      (CHROME=/path/to/chrome)
    files     every look and clock face of the sheet has its files, every kana, figure and mark is in both weights, nothing lies there that nobody can choose
-   quiet     somebody who chose nothing: no letters but FF Maru are asked for
+   quiet     somebody who chose nothing: no letters but FF Maru are asked for; the ways to the sheet are there
    looks     every look on the main screens at 320 and 390 points: nothing wider than the screen, no word cut off that fits with FF Maru; figures equally wide
    clocks    every face: ten figures of one width, 88:88 and 8:88:88 fit into the clock card and the view of a session
    choice    a tap in the sheet, the reload, the backup, もとに戻す, wrong keys in the saved data
@@ -69,6 +69,7 @@ const app = await openLab(OUT),
 	await v.go("#prefs");
 	await v.go("#exam");
 	ok("nothing chosen: no letters of a look, a clock or a place are loaded", await fonts(v), []);
+	ok("the ways to the sheet: その他, the card of the timer, 設定 (when it has its row)", await v.p.evaluate(() => [!!document.querySelector("#drawer [data-letters=let]"), !!document.querySelector("#hudL [data-letters=fig],.hudL [data-letters=fig]"), !document.querySelector("#letBox")?.hidden]), [true, true, true]);
 	await v.ctx.close();
 }
 

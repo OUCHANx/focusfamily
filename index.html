@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-gnXRnk1C4OPCljKyokTP4+Xg/N4Vl+hExD0741bTYwg=' 'sha256-hnAYEOX8iSfN5bq+b0DhBi96seNfimdT0isl52OLaF4=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-UBh/laaHSi3ErnUR0KqhE5o7fhp9YsYpigdTPhIN6G8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-gnXRnk1C4OPCljKyokTP4+Xg/N4Vl+hExD0741bTYwg=' 'sha256-x1jJQyA5P7KpQHcyDPu9DfirM4kbEc5P8vnF0speoDQ=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-WGrMR3m3Rg65AjVRzNqujunEw8mxgg+GKj+1N11lkHQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -177,7 +177,7 @@ addEventListener("unhandledrejection", e => Oops.note(e.reason));
 		"./js/plan.js": "./js/plan.js?v=d12f09",
 		"./js/qr.js": "./js/qr.js?v=699684",
 		"./js/quests.js": "./js/quests.js?v=9c95e0",
-		"./js/sky.js": "./js/sky.js?v=2fec3a",
+		"./js/sky.js": "./js/sky.js?v=4ccaa5",
 		"./js/story.js": "./js/story.js?v=216db7",
 		"./js/toon.js": "./js/toon.js?v=8d973f",
 		"./js/week.js": "./js/week.js?v=acce23",
@@ -12094,7 +12094,7 @@ const FILES = {
 	"js/plan.js": "d12f09",
 	"js/qr.js": "699684",
 	"js/quests.js": "9c95e0",
-	"js/sky.js": "2fec3a",
+	"js/sky.js": "4ccaa5",
 	"js/story.js": "216db7",
 	"js/toon.js": "8d973f",
 	"js/week.js": "acce23",
@@ -25639,7 +25639,7 @@ async function buildScene() {
 	   camera stands high, the ball sinks with the height of the camera (sink: how far, in parts of its radius; base: always, for a place behind high mountains) */
 	let skyFollow = null;
 	const skyDome = (sink = 0, high = 40, base = 0) => {
-		const sky = heaven.sky(THREE, {lite: !HQ, wait: letPaint}),
+		const sky = heaven.sky(THREE, {lite: !HQ || !P.city, wait: letPaint}),
 			R = sky.RADIUS,
 			g = sky.mesh;
 		scene.add(g);

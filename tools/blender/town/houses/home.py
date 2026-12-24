@@ -101,8 +101,29 @@ def beacon():
 
 # ---------------------------------------------------------------- garden
 def stones(seed=3):
-    """Flagstones that fill one cell: several cells in a row make a way."""
-    Q = [[(-.47, -.47), (.02, -.47), (-.04, -.06), (-.47, -.02)], [(.08, -.47), (.47, -.47), (.47, .04), (.02, .0)], [(-.47, .04), (-.06, .0), (-.02, .47), (-.47, .47)], [(.0, .06), (.47, .10), (.47, .47), (.04, .47)]]; return [m for i, q in enumerate(Q) for m in [block(soft(q, .11, 2), 0, .045 + .01*(i % 2), ("warmstone", "sand")[i in (1, 2)], "plain", .015)]]
+    """Round stepping stones, each one for itself, with grass and a daisy between them; several cells in a row make a way."""
+    R = np.random.RandomState(seed); M = []
+    for i, (x, z, a, b, t) in enumerate(((-.25, -.27, .19, .16, 20), (.20, -.30, .17, .14, -15), (.30, .06, .16, .14, 60), (-.10, .10, .21, .18, -30), (-.35, .34, .12, .10, 10), (.18, .36, .19, .14, 5))):
+        P = [(a*(1 + .06*sin(3*q + i))*cos(q), b*(1 + .06*cos(2*q + i))*sin(q)) for q in np.linspace(0, 2*pi, 12, endpoint=False)]; M += [place(block([(u, -v) for u, v in P], 0, .055 + .012*(i % 3), ("warmstone", "sand", "stone")[i % 3], "plain", .025), x, 0, z, turn=t)]
+    for x, z in ((-.02, -.12), (.42, -.12), (-.42, .06), (.06, .28), (-.18, .42), (.44, .36), (.0, -.44), (-.46, -.42)): M += [w for k in range(3) for w in place(P_.blade(k*2.1 + x*9, .01, R.uniform(.09, .15), .05, .022, ("leaf1", "leaf2", "leaf3")[k]), x, 0, z)]
+    for x, z, c in ((.02, -.10, "white"), (-.42, .10, "pinkL"), (.44, .32, "yellow"), (-.16, .45, "white")): M += place(small_bloom(c), x, .10, z, tilt=-68, s=.050)
+    return M
+def hedge():
+    """A clipped hedge that fills one cell from side to side, so that several make a wall: leaves in soft clumps, small blossoms on them, a low skirt of lighter leaves."""
+    B = [((x, .30, z*.09), (.21, .27, .22)) for x, z in ((-.33, 1), (0, -1), (.33, 1))] + [((x, .52, 0), (.19, .15, .19)) for x in (-.34, -.11, .12, .34)]
+    return bush_(B, "leaf1", 4, ("white", "pink", "rose", "white"), 13, ground=-.02, size=.062) + [fluffy([((x, .08, .21), (.13, .11, .08)) for x in (-.34, -.02, .30)], "leaf2", 6, 1, ground=-.02)]
+def garden_fence():
+    """Five white pickets with round heads between two rails, a post with a cap on either side, daisies at the foot."""
+    M = pickets(.86, 5, .66) + pickets(.86, 5, .66)[:0]
+    for q in (-1, 1): M += sb(.11, .70, .11, "white", q*.445, 0, -.02, r=.02, pr=.03) + [ball(.075, "white", x=q*.445, y=.76, z=-.02, n=9, k=5)]
+    M += [fluffy([((-.24, .06, .12), (.15, .10, .09)), ((.0, .05, .13), (.11, .08, .08))], "leaf2", 3, 1, ground=-.01), fluffy([((.30, .06, .12), (.13, .10, .09))], "leaf1", 5, 1, ground=-.01)]
+    for x, y, c in ((-.32, .13, "white"), (-.20, .17, "pink"), (-.07, .12, "yellow"), (.05, .13, "white"), (.24, .15, "rose"), (.36, .13, "white")): M += place(small_bloom(c), x, y, .20, tilt=-35, s=.058)
+    return M
+def posy(cols, seed=1):
+    """A clump for a bank of flowers, seen from some way off: a low cushion of leaves, blossoms of three sizes on it. About 80 triangles."""
+    R = np.random.RandomState(seed); M = [spin([(.34, 0), (.27, .15), (0, .21)], "leaf1", "leaf", 6, crease=180)]
+    for i in range(5): a, q = i*2.4 + seed, (.03, .17, .22, .26, .29)[i]; M += place(small_bloom(cols[i % len(cols)], "white" if cols[i % len(cols)] in ("gold", "yellow") else "gold"), sin(a)*q, .25 - q*.38, cos(a)*q, turn=math.degrees(a), tilt=-72 + q*130, s=(.15, .12, .135, .10, .11)[i]*R.uniform(.92, 1.1))
+    return M
 def flowers():
     M = sb(.92, .20, .92, "woodL", r=.03, pr=.10, pat="boards") + [disc(.40, .205, "soil", n=8)]
     return M + bush_([((x*.23, .27, z*.23), (.20, .15, .20)) for x in (-1, 1) for z in (-1, 1)] + [((0, .33, 0), (.22, .17, .22))], "leaf1", 3, ("rose", "white", "gold", "pink", "lilac"), 16, ground=.18, size=.085)
@@ -186,10 +207,10 @@ def under():
             M += on(k, dd + .04, [plate(rect(1.95, 1.45, 0, -.1), .03, "white"), pane(rect(1.75, 1.25), .045)] + [plate(rect(.06, 1.25, u), .06, "white") for u in (-.44, .44)], x=x, y=.75)
             if near: M += on(k, dd + .04, cloth(2.15, ("teal", "coral")[k], y=0, out=.7, drop=.36, n=8, valance=.13), x=x, y=2.42)
     return M
-ITEMS = {"path": stones, "flower": flowers, "bush": lambda: hump(.40, "leaf1", ("white", "rose", "gold"), 1, 6), "fence": lambda: pickets(1.0, 4), "tree": tree, "sakura": sakura, "lamp": lamp, "vending": vending, "bench": bench, "sofa": sofa, "armchair": armchair, "bed": bed, "shelf": shelf, "floorlamp": floorlamp, "lowtable": lowtable, "cactus": cactus, "rug": rug, "frame": frame, "crate": crate, "ctable": ctable, "hydrant": hydrant, "watertower": watertower, "pond": pond, "fountain": fountain, "statue": statue, "house": house, "cafe": cafe_small, "books": books_small, "clock": clock_small, "gazebo": gazebo, "treehouse": treehouse, "beacon": beacon}
+ITEMS = {"path": stones, "flower": flowers, "bush": hedge, "fence": garden_fence, "tree": tree, "sakura": sakura, "lamp": lamp, "vending": vending, "bench": bench, "sofa": sofa, "armchair": armchair, "bed": bed, "shelf": shelf, "floorlamp": floorlamp, "lowtable": lowtable, "cactus": cactus, "rug": rug, "frame": frame, "crate": crate, "ctable": ctable, "hydrant": hydrant, "watertower": watertower, "pond": pond, "fountain": fountain, "statue": statue, "house": house, "cafe": cafe_small, "books": books_small, "clock": clock_small, "gazebo": gazebo, "treehouse": treehouse, "beacon": beacon}
 LAMPS = {"lamp": [[0, 2.05, 0, .5]], "floorlamp": [[0, 1.26, 0, .55]], "vending": [[0, 1.05, .3, .5]], "statue": [[0, 1.25, 0, .8]], "beacon": [[0, 4.15, 0, .8]], "gazebo": [[0, 1.74, 0, .5]], "clock": [[0, 3.64, .65, .45]], "house": [[.02, 1.45, 1.3, .3], [.55, 1.2, 1.1, .4]], "cafe": [[.52, 1.55, .9, .3], [-.55, 1.2, .7, .55]], "books": [[.30, 1.5, 1.0, .3], [-.72, 1.2, .8, .5]], "treehouse": [[.04, 2.4, .35, .35], [-.6, 2.4, 1.05, .3], [.6, 2.4, 1.05, .3]]}
 if __name__ == "__main__":
-    only = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []; H, hl, hs = home(); G = {"home": H, "gatepost": gatepost(), "letterbox": letterbox(), "pickets": pickets(2.0, 7), "tree_a": tree, "tree_c": sakura, "tree_far": P_.tree_far(), "tree_pine": P_.tree_pine(), "cottage_a": cottage("coral", "cream", "teal"), "cottage_b": cottage("sky", "white", "coral", 3.8, 3.8, 2.7, 3.0), "cottage_c": cottage("sage", "peach", "peri", 5.0, 3.6, 2.6, 2.4), "flat": flat(), "under": under()}
+    only = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []; H, hl, hs = home(); G = {"home": H, "gatepost": gatepost(), "letterbox": letterbox(), "pickets": pickets(2.0, 7), "posy_a": posy(("rose", "white", "pink", "white", "gold"), 1), "posy_b": posy(("white", "peri", "lilac", "yellow", "white"), 4), "shrub": hump(.40, "leaf1", ("white", "rose", "gold"), 1, 6), "tree_a": tree, "tree_c": sakura, "tree_far": P_.tree_far(), "tree_pine": P_.tree_pine(), "cottage_a": cottage("coral", "cream", "teal"), "cottage_b": cottage("sky", "white", "coral", 3.8, 3.8, 2.7, 3.0), "cottage_c": cottage("sage", "peach", "peri", 5.0, 3.6, 2.6, 2.4), "flat": flat(), "under": under()}
     del G["tree_a"], G["tree_c"]; X = {"home": {"lamps": hl, "smoke": hs}, "gatepost": {"lamps": [[0, 1.13, 0, .35]]}, **{k: {"lamps": v} for k, v in LAMPS.items()}}; out = {}
     for k, f in {**G, **ITEMS}.items():
         m = join(f() if callable(f) else f); a, b = m["p"].min(0), m["p"].max(0); out[k] = shaded(m, ground=k != "x"); print(f"{k:11s} {count(out[k]):6d}   x {a[0]:.2f} {b[0]:.2f}  z {a[2]:.2f} {b[2]:.2f}  top {b[1]:.2f}")

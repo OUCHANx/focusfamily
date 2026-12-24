@@ -3,7 +3,7 @@
    - text contrast (WCAG: 4.5:1 normal, 3:1 large) against the nearest solid background (canvas = night #1d1530)
    - tap targets (44px on touch widths ≤ 768, 24px otherwise)
    - icon-only controls without a name, inputs without a label, buttons covered by the bottom bar
-   Usage: cd tools && node audit.mjs [widths=320,375,...]  → tools/shots/audit/report.json + index.html      TONE=night the dark colours, THEME=sakura|lavender|mint another colour set */
+   Usage: cd tools && node audit.mjs [widths=320,375,...]  → tools/shots/audit/report.json + index.html      TONE=night the dark colours, THEME=sakura|lavender|mint another colour set, DPR=2 sharp pictures */
 import {chromium} from 'playwright-core';import http from 'http';import fs from 'fs';import path from 'path';import {fileURLToPath} from 'url';
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),OUT=path.join(ROOT,'tools','shots','audit');fs.rmSync(OUT,{recursive:true,force:true});fs.mkdirSync(OUT,{recursive:true});
 const WIDTHS=(process.argv[2]||'320,375,390,768,1024,1280,1440,1920').split(',').map(Number),H={320:640,375:812,390:844,768:1024,1024:768,1280:800,1440:900,1920:1080};
@@ -40,7 +40,7 @@ const MEASURE=touch=>{const lum=c=>{const v=c.map(x=>{x/=255;return x<=.03928?x/
       if(ox>4&&oy>4)out.overlap.push(`${nm2(a)} × ${nm2(c)} (${Math.round(ox)}×${Math.round(oy)})`)}}}
   for(const k of['contrast','targets','unnamed','unlabeled','offscreen','covered','overlap'])out[k]=[...new Set(out[k])];return out};
 const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{channel:'chrome'});const W=ms=>new Promise(r=>setTimeout(r,ms));const report=[];
-for(const w of WIDTHS){const touch=w<=768;const ctx=await b.newContext({viewport:{width:w,height:H[w]||900},hasTouch:touch,isMobile:w<=390,locale:'ja-JP'});
+for(const w of WIDTHS){const touch=w<=768;const ctx=await b.newContext({viewport:{width:w,height:H[w]||900},hasTouch:touch,isMobile:w<=390,locale:'ja-JP',deviceScaleFactor:+process.env.DPR||1});
   await ctx.addInitScript(([TH,TONE])=>{if(localStorage.getItem('focusfamily.v1.prefs'))return;const now=Date.now(),d=864e5;localStorage.setItem('focusfamily.v1.prefs',JSON.stringify({nick:'テスト',onboarded:true,helloD:'2999-12-31',avatar:{hair:1,hc:0,skin:0},city:true,map:'grand',seat:-1,hintN:9,closetOpen:true,theme:TH,tone:TONE,exams:[{name:'共通テスト',date:new Date(now+60*d).toISOString().slice(0,10)}]}));
     localStorage.setItem('focusfamily.v1.mycity',JSON.stringify({items:[],inv:{flower:2},akari:420,coins:60,seeded:true,starter:true,kkGift:true,nk:1}));localStorage.setItem('focusfamily.v1.sessions',JSON.stringify([0,1,3].map((k,i)=>({id:'s'+k,start:now-k*d-36e5,end:now-k*d-18e5,min:[35,50,25][i],subj:'',subjName:'英語',cat:'lang',memo:'',mode:25,pauses:0,pausedMin:0,leaves:0,seat:3,map:'grand'}))))},[process.env.THEME||'cream',process.env.TONE||'day']);
   const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});

@@ -27,7 +27,7 @@ say(!/shadeM\(|lantern/i.test(body("waRoom").replace(/no lanterns/g, "")) && !/#
 const srv = await serve(ROOT, {plain: true}), b = await launch();
 const ctx = await b.newContext({viewport: {width: 1280, height: 800}, locale: "ja-JP", timezoneId: "Asia/Tokyo", serviceWorkers: "block", bypassCSP: true, reducedMotion: "reduce"});
 await cacheNet(ctx);
-await ctx.addInitScript(() => { window.__ffTest = 1; localStorage.setItem("focusfamily.v1.prefs", JSON.stringify({nick: "テスト", onboarded: true, hintN: 9, closetOpen: true, firstDay: "2026-12-01", avatar: {hair: 5, hc: 2, skin: 0, hat: "straw", glasses: "round"}, map: "cafe", city: false, seat: -1, q: "high"})); localStorage.setItem("focusfamily.v1.sessions", JSON.stringify([{id: "o", start: Date.now() - 9e8, end: Date.now() - 9e8 + 6e4, min: 700, subj: "", subjName: "", cat: "other", memo: "", mode: 0, pauses: 0}])); });
+await ctx.addInitScript(() => { window.__ffTest = 1; localStorage.setItem("focusfamily.v1.prefs", JSON.stringify({nick: "テスト", onboarded: true, helloD: "2999-12-31", hintN: 9, closetOpen: true, firstDay: "2026-12-01", avatar: {hair: 5, hc: 2, skin: 0, hat: "straw", glasses: "round"}, map: "cafe", city: false, seat: -1, q: "high"})); localStorage.setItem("focusfamily.v1.sessions", JSON.stringify([{id: "o", start: Date.now() - 9e8, end: Date.now() - 9e8 + 6e4, min: 700, subj: "", subjName: "", cat: "other", memo: "", mode: 0, pauses: 0}])); });
 const p = await ctx.newPage(), errs = [];
 p.on("pageerror", e => errs.push(e.message));
 await p.goto(`http://127.0.0.1:${srv.address().port}/index.html?ff-test#room`);
@@ -83,7 +83,8 @@ for (const h of ["beret", "straw"]) {
 const feet = await p.evaluate(() => ({...window.__ff.Map3D.feet}));
 say(feet.n > 20 && feet.walls >= 3 && feet.shown.slice(1, 1 + feet.walls).includes(0), "soft shade at the foot of things; the open front has none", JSON.stringify(feet));
 /* sit down the way a student does */
-const sat = await p.evaluate(() => { const x = [...document.querySelectorAll("button")].find(x => /座る|すわる/.test(x.textContent) && x.offsetParent && !x.disabled); x?.click(); return x?.textContent.trim(); });
+const sat = await p.evaluate(() => { const x = document.getElementById("m-go"); x.click(); return x.textContent.trim(); });
+await p.waitForFunction(() => window.__ffChairs().buddy, null, {timeout: 15000}).catch(() => 0);
 await p.waitForTimeout(2500);
 const d = await look();
 say(!!sat && !d.free.length, "seated: no rings", `"${sat}", ${d.free.length} rings`);

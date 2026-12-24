@@ -108,7 +108,7 @@ for (const size of sizes) {
 		/* d: the list of places */
 		await v.tap("#m-town");
 		await wait(500);
-		T("d: 町 in the town opens the places, the town on top", /いまの町/.test(await v.text("#places")) && /すべての場所/.test(await v.text("#places")), (await v.text("#places")).slice(0, 80));
+		T("d: 町 in the town opens the places, the town on top", /いまの町/.test(await v.text("#places")) && /入れる場所/.test(await v.text("#places")), (await v.text("#places")).slice(0, 80));
 		await look("places", "m-town");
 		await v.tap("#m-town");
 		await wait(300);
@@ -118,7 +118,7 @@ for (const size of sizes) {
 		await wait(500);
 		await look("more", "b-info");
 		const g = await p.evaluate(() => ({h: [...document.querySelectorAll("#drawer h2")].map(e => e.textContent), n: [...document.querySelectorAll("#drawer [data-go]")].map(e => e.innerText.trim())}));
-		T("b: three groups", g.h.join() === "あなたの町,勉強,アプリ" && g.n.join() === "マイホーム,クローゼット,ストア,クエスト,物語,受験・テスト,カレンダー,音楽,設定,使い方,感想を送る", g);
+		T("b: three groups", g.h.join() === "あなたの町,勉強,アプリ" && g.n.join() === "マイホーム,クローゼット,ストア,クエスト,受験・テスト,カレンダー,物語,音楽,設定,使い方,感想を送る", g);
 		await v.tap("#b-info");
 		await wait(300);
 		T("b: a second tap closes it", !(await seen("#drawer")));
@@ -192,7 +192,7 @@ for (const size of sizes) {
 				chip = await p.evaluate(() => { const c = document.querySelector("#placeChip"); return {t: c.innerText, cut: [...c.querySelectorAll("b,small")].some(e => e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1)}; }),
 				up = await p.evaluate(() => [...document.querySelectorAll("#stage button")].filter(e => /席を立つ|町へ出る|戻る/.test(e.innerText + e.getAttribute("aria-label")) && e.getClientRects().length && getComputedStyle(e).visibility !== "hidden").length);
 			T("i: at the top one chip, the chat and the view, no points", top.join() === "placeChip,b-chat,b-view", top);
-			T("i: the chip shows the room and the people, nothing cut", !chip.cut && /教室\n.*人/.test(chip.t), chip);
+			T("i: the chip shows the room, without a connection no number of people, nothing cut", !chip.cut && /放課後の教室$/.test(chip.t.trim()) && !/人/.test(chip.t), chip);
 			T("i: no way out twice on the screen", !up, up);
 			await offline("room");
 			const views = [];
@@ -305,7 +305,7 @@ for (const size of sizes) {
 		const last = await v.text("#b-cont"),
 			mini = await v.box("#mini"),
 			n1 = v.taps;
-		T("j: the town offers the last room, subject and length", /(?:つづき|続き)から 放課後の教室・\s?英語・\s?25分/.test(last), last);
+		T("j: the town offers the last room, subject and length", /(?:つづき|続き)から 放課後の教室\s*英語・\s?25分/.test(last), last);
 		T("j: the row lies on nothing", !meet(await v.box("#sessBar"), mini) && !meet(await v.box("#sessBar"), await v.box("#menu")), [await v.box("#sessBar"), mini]);
 		await look("town-again", "m-town");
 		await v.tap("#b-cont");

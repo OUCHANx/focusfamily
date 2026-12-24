@@ -333,11 +333,16 @@ const LOW = [[390, 844], [390, 664], [360, 640], [320, 568], [844, 390], [1280, 
 					if (e !== t && !e.contains(t) && !e.closest(".rbody")) out.push(`${e.id || e.className} covered by ${t?.id || t?.className}`);
 				}
 				if (c.scrollWidth > c.clientWidth + 1) out.push("too wide");
-				const m = [...c.querySelectorAll(".btn")].filter(e => /255, 154, 74/.test(getComputedStyle(e).backgroundColor)).length;
-				if (m !== 1) out.push(`${m} orange buttons`);
+				const x = document.createElement("i");
+				x.style.color = "var(--lamp)";
+				document.body.append(x);
+				const lamp = getComputedStyle(x).color;
+				x.remove();
+				const m = [...c.querySelectorAll(".btn")].filter(e => e.getClientRects().length && getComputedStyle(e).backgroundColor === lamp).length;
+				if (m !== 1) out.push(`${m} strong buttons`);
 				return out;
 			}, sel);
-			ok(`${n} ${w}x${h}: everything can be reached, one orange button`, !bad.length, bad);
+			ok(`${n} ${w}x${h}: everything can be reached, one strong button`, !bad.length, bad);
 		}
 		await v.p.setViewportSize({width: 390, height: 844});
 		await wait(300);
@@ -448,7 +453,7 @@ if (on("h")) {
 		mon = [rec("2026-12-21T18:00", 25, "英語", {subj: "a"}), rec("2026-12-22T18:00", 33, "英語", {subj: "a", mode: 25})];
 	let v = await app("2026-12-23T07:30", {prefs: {...OLD, city: true, seat: -1, lastRoom: "grand"}, sessions: mon, timer: TM, mycity: CITY});
 	let x = await v.text("#bcard");
-	ok("h: name, yesterday, the week, the first open to-do, one button", /おかえりなさい、テストさん/.test(x) && /きのうは33分、勉強しました。/.test(x) && /今週 2\/5日/.test(x) && /今日やること：英単語 50個/.test(x) && /きのうと同じ（英語・25分）ではじめる/.test(x), x);
+	ok("h: name, yesterday, the week, the first open to-do, one button", /おかえりなさい、テストさん/.test(x) && /きのうは33分、勉強しました。/.test(x) && /今週 2\/5日/.test(x) && /今日やること：英単語 50個/.test(x) && /英語・25分/.test(x) && /はじめる$/.test(x), x);
 	await fits(v, "#bcard", "hello");
 	await v.tap("#bcard .btn.main");
 	await v.until(() => JSON.parse(localStorage.getItem("focusfamily.v1.timer")).phase === "focus", null, 20000, "the timer runs").catch(() => {});
@@ -511,7 +516,7 @@ if (on("m")) {
 	/* 定期テスト, and nothing chosen by hand: the next morning goes on with the subject and the length of yesterday */
 	let v = await app("2026-12-23T07:30", {prefs: {...OLD, goal: "teiki"}, sessions: yest, timer: TM, mycity: CITY}),
 		x = await v.text("#bcard");
-	ok("m: 定期テスト: the card offers yesterday's 25 minutes, not the whole timetable", /きのうと同じ（英語・25分）ではじめる/.test(x) && !/定期テスト/.test(x), x);
+	ok("m: 定期テスト: the card offers yesterday's 25 minutes, not the whole timetable", /きのうと同じ・英語・25分[^]*はじめる/.test(x) && !/定期テスト/.test(x), x);
 	ok("m: the card has a name and is read aloud", await v.p.evaluate(() => document.querySelector("#bcard").getAttribute("role") === "region" && /おかえりなさい/.test(document.getElementById(document.querySelector("#bcard").getAttribute("aria-labelledby")).textContent) && /おかえりなさい、テストさん。きのうは25分/.test(document.querySelector("#live").textContent)));
 	await v.tap("#bcard .btn.main");
 	await runs(v);
@@ -519,7 +524,7 @@ if (on("m")) {
 	ok("m: 定期テスト: one tap runs 25 minutes", x.phase === "focus" && x.mode === 25, x);
 	await end(v, "m teiki");
 	v = await app("2026-12-23T07:30", {prefs: {...OLD, goal: "teiki", testOn: true}, sessions: yest, timer: TM, mycity: CITY});
-	ok("m: the timetable chosen by hand stays", /定期テストではじめる/.test(await v.text("#bcard")));
+	ok("m: the timetable chosen by hand stays", /定期テスト[^]*はじめる/.test(await v.text("#bcard")));
 	await end(v, "m teiki chosen");
 	/* night: no card until four, then it comes on a page that stayed open */
 	v = await app("2026-12-23T23:10", {prefs: OLD, sessions: yest, timer: TM, mycity: CITY});

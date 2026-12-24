@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-RAcebwocl7sDdiPuIF8Hz5KGNT/aVUz9HeuUXc/h7/U=' 'sha256-Gz3G9lXiMmykeCaCEGFNeU7/kNolta922AbI5XuIqi0=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-a3HpNdcJ8Rq/teqqcYHbYZw/qRn4K2WQ+vPN3Qu8R+s='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-RAcebwocl7sDdiPuIF8Hz5KGNT/aVUz9HeuUXc/h7/U=' 'sha256-Gz3G9lXiMmykeCaCEGFNeU7/kNolta922AbI5XuIqi0=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-eK+olvZ2aql1JjtHo/T0SLlWOFxlZEtM+yk/ofCR6lc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -11381,18 +11381,48 @@ details.list summary{
 	font-size:var(--fs-4)
 }
 @media(max-height:499.98px){
+	/* left: who and what; right: where and the button */
 	.stage .bcard.hello:not([hidden]){
+		--pad:var(--space-3);
 		grid-template-columns:repeat(2,minmax(0,1fr));
 		align-items:center;
-		width:min(600px,calc(100% - 2*var(--space-3)));
+		width:min(680px,calc(100% - 2*var(--space-3)));
 		gap:var(--space-2) var(--space-4)
 	}
+	.hello .hetop{
+		grid-area:1/1/span 2
+	}
+	.stage .bcard.hello .hetodo{
+		grid-area:3/1
+	}
+	.hello .heweek{
+		grid-area:1/2;
+		margin-right:calc(var(--hit) + var(--space-1));
+		padding:var(--space-2) var(--space-3)
+	}
+	.hello .heplace{
+		grid-area:2/2;
+		margin-right:calc(var(--hit) + var(--space-1))
+	}
+	.hello .heweek~.heplace{
+		margin-right:0
+	}
 	.hello .hefoot{
-		grid-column:2
+		grid-area:3/2
 	}
 }
 /* small phones: the button is seen without scrolling */
-@media(max-height:619.98px) and (min-height:500px),(max-width:374.98px){
+@media(max-height:619.98px),(max-width:374.98px){
+	.stage .bcard.hello:not([hidden]){
+		row-gap:var(--space-2)
+	}
+	.hello .heweek{
+		padding:var(--space-2) var(--space-3)
+	}
+	.hello .dayweek i{
+		width:28px;
+		height:28px
+	}
 	.hello .spirit{
 		width:52px;
 		height:52px
@@ -11409,7 +11439,13 @@ details.list summary{
 		background:var(--card)
 	}
 }
-@media(max-height:619.98px) and (min-height:500px){
+@media(max-height:499.98px){
+	.stage .bcard.hello .hefoot{
+		margin-left:0;
+		padding-left:0
+	}
+}
+@media(max-height:619.98px){
 	.hello .heplace .ph{
 		width:64px;
 		height:48px
@@ -11663,6 +11699,25 @@ details.list summary{
 }
 .stage .no3d .u-bub{
 	background:var(--card)
+}
+/* what the keyboard or a tap brings into sight stands above the tray */
+.stage .no3d{
+	scroll-padding:72px 0 calc(var(--bar-gap) + var(--space-3))
+}
+@media(max-width:374.98px){
+	.stage .no3d>.scene{
+		--scene-h:88px;
+		height:140px
+	}
+	.stage .no3d .u-say{
+		gap:var(--space-3)
+	}
+	.stage .no3d .u-tm{
+		width:56px
+	}
+	.stage .no3d h2{
+		font-size:var(--fs-3)
+	}
 }
 .stage .no3d h2{
 	margin:0;
@@ -15339,11 +15394,11 @@ const Slot = {
 			press = "button,input,select,textarea,a[href],summary";
 		if (d) return this.boxes(all ? [d] : d.querySelectorAll(press));
 		if (curView !== "room")
-			return this.boxes(document.querySelectorAll(`header,#menu,.sheetp,main :is(${press})`));
+			return this.boxes(document.querySelectorAll(`header,#menu,#m-go,.sheetp,main :is(${press})`));
 		return this.boxes(
 			all
 				? [
-						..."fview menu sessBar dock mini myBar myAct joy coach hudL prof chatP spkP drawer bcard places friends reward ask"
+						..."fview menu m-go sessBar dock mini myBar myAct joy coach hudL prof chatP spkP drawer bcard places friends reward ask"
 							.split(" ")
 							.map($),
 						...$("stage").querySelectorAll(".hud.tl .chip,.hud.tright")
@@ -15375,7 +15430,9 @@ const Slot = {
 		if (el === $("toast") && !document.querySelector("dialog[open]"))
 			if (["drawer", "places", "friends"].some(id => $(id).getClientRects().length)) {
 				const y =
-					Math.min(low + G, ...this.boxes(["menu", "sessBar", "mini"].map($)).map(r => r.top)) - G - h;
+					Math.min(low + G, ...this.boxes(["menu", "m-go", "sessBar", "mini"].map($)).map(r => r.top)) -
+					G -
+					h;
 				el.dataset.low = 1;
 				Float.later();
 				return {x, y};
@@ -19198,8 +19255,12 @@ function openCard(k) {
 		const nu = nextUnlock(),
 			pct = nu && nu.id === id ? nu.pct : Math.min(100, (doneMin() / UNLOCK[id]) * 100);
 		c.classList.add("shut");
-		c.innerHTML = `${top}<div class="bcl"><b>${ic("lock")}${esc(t("unlockLeft", {left: leftFor(id)}))}</b>${UI.bar(pct / 100, t("unlockLeft", {left: leftFor(id)}), {tone: "sun"})}<small>${esc(t("unlockInvite", {n: INVITE_OPEN, h: invitedN()}))}</small></div></div>`;
+		c.innerHTML = `${top}<div class="bcl"><b>${ic("lock")}${esc(t("unlockLeft", {left: leftFor(id)}))}</b>${UI.bar(pct / 100, t("unlockLeft", {left: leftFor(id)}), {tone: "sun"})}<small>${esc(t("unlockInvite", {n: INVITE_OPEN, h: invitedN()}))}</small></div><button type="button" class="btn" data-inv>${ic("friends")}${esc(t("frCopy"))}</button></div>`;
 		c.querySelector(".x").onclick = closeCard;
+		c.querySelector("[data-inv]").onclick = () => {
+			closeCard();
+			$("b-friends").click();
+		};
 		return;
 	}
 	const draw = () => {
@@ -25862,6 +25923,7 @@ const No3D = {
 		c.querySelector(".n3in").append(l);
 		l.open = true;
 		renderPanel();
+		c.scrollTop = 0;
 	},
 	/* the town as cards: every place can be entered from here */
 	town() {
@@ -30103,8 +30165,10 @@ vColor=vec4(color.rgb*(color.a<.1?instanceColor.xyz:color.a<.7?own:vec3(1.)),1.)
 	/* minimap of the town: tap it to walk there */
 	const mini = $("mini"),
 		mg = mini.getContext("2d"),
-		MX = x => (x + 60) * 2.5,
-		MZ = z => (z + 56) * 2.5 + 40;
+		/* points of the disc (300 wide) for one step in the town: the ring of houses fills it */
+		MS = cityLay ? 112 / Math.max(...cityLay.slots.map(s => Math.hypot(s.x, s.z))) : 2.5,
+		MX = x => 150 + x * MS,
+		MZ = z => (cityLay ? 150 : 180) + z * MS;
 	let miniBase = null;
 	/* a round disc in the colours of the drawn world (js/scene.js), so that the evening comes by itself: meadow, paths, a dot for every house (green: open), your arrow */
 	const miniDraw = () => {
@@ -30135,22 +30199,22 @@ vColor=vec4(color.rgb*(color.a<.1?instanceColor.xyz:color.a<.7?own:vec3(1.)),1.)
 			g.strokeStyle = col("sc-wall2");
 			g.lineWidth = 13;
 			g.beginPath();
-			g.arc(MX(0), MZ(0), ((L.road[0] + L.road[1]) / 2) * 2.5, 0, 7);
+			g.arc(MX(0), MZ(0), ((L.road[0] + L.road[1]) / 2) * MS, 0, 7);
 			g.stroke();
 			for (const s of L.slots) {
 				const a = s.ry - Math.PI;
 				line(9, Math.sin(a) * L.road[1], Math.cos(a) * L.road[1], s.x, s.z);
 			}
 			line(9, 0, L.road[1], 0, L.gate[1]);
-			dot(0, 0, L.plaza * 2.5, col("sc-wall2"));
+			dot(0, 0, L.plaza * MS, col("sc-wall2"));
 			dot(0, 0, 13, col("sc-water"));
 		} else {
 			line(11, 0, -40, 0, 28);
 			dot(0, 4, 16, col("sc-wall2"));
 		}
 		for (const sp of spots) {
-			dot(sp.x, sp.z, 17, col("knob"));
-			dot(sp.x, sp.z, 11, !sp.map ? col("sun") : isOpen(sp.map) ? col("st-on") : col("off"));
+			dot(sp.x, sp.z, 22, col("knob"));
+			dot(sp.x, sp.z, 15, !sp.map ? col("sun") : isOpen(sp.map) ? col("st-on") : col("off"));
 		}
 		c.night = document.documentElement.hasAttribute("data-night");
 		return c;
@@ -30160,8 +30224,8 @@ vColor=vec4(color.rgb*(color.a<.1?instanceColor.xyz:color.a<.7?own:vec3(1.)),1.)
 		mini.onclick = e => {
 			const r = mini.getBoundingClientRect();
 			W.walkTo?.(
-				(((e.clientX - r.left) / r.width) * 300) / 2.5 - 60,
-				(((e.clientY - r.top) / r.height) * 300 - 40) / 2.5 - 56
+				(((e.clientX - r.left) / r.width) * 300 - MX(0)) / MS,
+				(((e.clientY - r.top) / r.height) * 300 - MZ(0)) / MS
 			);
 		};
 	}
@@ -30170,7 +30234,9 @@ vColor=vec4(color.rgb*(color.a<.1?instanceColor.xyz:color.a<.7?own:vec3(1.)),1.)
 		if (miniBase.night !== document.documentElement.hasAttribute("data-night")) miniBase = miniDraw();
 		mg.drawImage(miniBase, 0, 0);
 		mg.save();
-		mg.translate(MX(W.x), MZ(W.z));
+		/* outside the ring the arrow stays at the rim */
+		const far = Math.min(1, 122 / Math.max(1, Math.hypot(MX(W.x) - 150, MZ(W.z) - 150)));
+		mg.translate(150 + (MX(W.x) - 150) * far, 150 + (MZ(W.z) - 150) * far);
 		mg.rotate(-W.ry);
 		mg.scale(2.2, 2.2);
 		mg.fillStyle = "#ff7f5f";

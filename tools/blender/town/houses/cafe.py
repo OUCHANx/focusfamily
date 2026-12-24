@@ -238,4 +238,4 @@ def cafe():
 def report(name, H):
     """Prints what every part costs and how much room the house takes."""
     n = {k: count(dense(join(v))) for k, v in H.items()}; m = join(list(H.values())); print(name, "before", sum(n.values()), n); print("   x", m["p"][:, 0].min().round(2), m["p"][:, 0].max().round(2), " z", m["p"][:, 2].min().round(2), m["p"][:, 2].max().round(2), " top", m["p"][:, 1].max().round(2)); return m
-if __name__ == "__main__": m = report("cafe", cafe()); m = seen(m); write(os.path.join(OUT, "cafe.glb"), {"cafe": shaded(m)}, {"cafe": {"lamps": [], "top": float(m["p"][:, 1].max())}})
+if __name__ == "__main__": m = report("cafe", cafe()); m = seen(m); write(os.path.join(OUT, "cafe.glb"), {"cafe": shaded(m)}, {"cafe": {"lamps": [[-.45, 2.05, 2.8, .32], [1.39, 2.05, 2.8, .32], [2.62, 7.7, -.2, .8], [4.15, 2.92, 3.15, .4], [.0, 4.4, 2.6, .4], [-2.1, 1.8, 2.7, .5]], "top": float(m["p"][:, 1].max())}})

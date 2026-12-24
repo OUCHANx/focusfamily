@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-BTaFVSnQqsr4loRNW1SBRVXONDa//eEw35kTODvf1vE=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-aSrtPc4F2cLo8RmCgMMJO3gTfbfugrwu8UsfhpzEQVk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-BTaFVSnQqsr4loRNW1SBRVXONDa//eEw35kTODvf1vE=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-m5Dv3jR7o/3Fla0qSfzh+xV7nkthkHlpPIGqV32XRHs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -27038,6 +27038,18 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 					return lines.some(([ray, far]) => ray.intersectBox(b, mid) && mid.distanceTo(pos) < far);
 				}),
 				set = new Set(out.map(q => q[0]));
+			/* a lamp goes as a whole: shade, bulb and cord */
+			const lamps = out.filter(q => q[1].min.y > 1.3).map(q => q[1].clone().expandByScalar(0.06));
+			for (const [o, b] of camBoxes)
+				if (
+					b.min.y > 1.3 &&
+					lamps.some(
+						c =>
+							c.intersectsBox(b) &&
+							Math.hypot(c.min.x + c.max.x - b.min.x - b.max.x, c.min.z + c.max.z - b.min.z - b.max.z) < 0.5
+					)
+				)
+					set.add(o);
 			for (const [o, b] of camLow)
 				if (
 					out.some(

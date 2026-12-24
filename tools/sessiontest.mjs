@@ -290,13 +290,13 @@ if(on('m')){const {ctx,p,errs}=await open({...QUIET,ana:true},{clock:true,stub:t
   await refix(p,FOCUS(50,60,2));d=await away(p);ok('m: second case asks again',d.open,JSON.stringify(d));ok('m: とちゅうでやめた can be tapped',await tap(p,'#awayNo'));await W(1200);s=await st(p);
   ok('m: only the 2 saved minutes are recorded',s.phase==='idle'&&s.n===n0+2&&s.lastMin===2&&await akari(p)===a1+2,JSON.stringify(s));e=await evs(p);ok('m: usage event says quit',e.length===2&&e[1].ans==='quit',JSON.stringify(e));
   /* planned end not reached */
-  await refix(p,FOCUS(50,20,2));d=await away(p);ok('m: end not reached (20 of 50 min): the answers are 勉強していた、つづける / やめていた',d.open&&d.yes==='勉強していた、つづける'&&d.no==='やめていた'&&/2分まで/.test(d.txt),JSON.stringify(d));
+  await refix(p,FOCUS(50,20,2));d=await away(p);ok('m: end not reached (20 of 50 min): the answers are 勉強していた、続ける / やめていた',d.open&&d.yes==='勉強していた、続ける'&&d.no==='やめていた'&&/2分まで/.test(d.txt),JSON.stringify(d));
   ok('m: 勉強していた、続ける can be tapped',await tap(p,'#awayYes'));await W(1200);s=await st(p);d=await away(p);
   ok('m: the session goes on with the wall clock (about 29 minutes left) and nothing is recorded yet',s.phase==='focus'&&s.n===n0+2&&/^(29|28):/.test(d.clock)&&d.hbAgo===0,JSON.stringify({s,d}));
   await ff(p,31);s=await st(p);ok('m: it then completes with the full 50 minutes',s.phase==='break'&&s.n===n0+3&&s.lastMin===50,JSON.stringify(s));
   await refix(p,FOCUS(50,20,2));ok('m: やめていた can be tapped',(await away(p)).open&&await tap(p,'#awayNo'));await W(1200);s=await st(p);ok('m: やめていた records the 2 saved minutes',s.phase==='idle'&&s.n===n0+4&&s.lastMin===2,JSON.stringify(s));
   /* stopwatch */
-  await refix(p,FOCUS(0,40,3));d=await away(p);ok('m: stopwatch: asks with つづける / やめていた',d.open&&d.yes==='勉強していた、つづける'&&/3分まで/.test(d.txt),JSON.stringify(d));
+  await refix(p,FOCUS(0,40,3));d=await away(p);ok('m: stopwatch: asks with 続ける / やめていた',d.open&&d.yes==='勉強していた、続ける'&&/3分まで/.test(d.txt),JSON.stringify(d));
   await tap(p,'#awayYes');await W(1200);d=await away(p);s=await st(p);ok('m: stopwatch goes on from 40 minutes',s.phase==='focus'&&/^4[01]:/.test(d.clock),JSON.stringify(d));
   /* no question: 13 hours, strict mode, paused, exam */
   const n1=s.n;await refix(p,FOCUS(50,13*60+5,5));d=await away(p);s=await st(p);ok('m: gap over 12 hours: no card, recorded up to the last save (5 min)',!d.open&&s.phase==='idle'&&s.n===n1+1&&s.lastMin===5,JSON.stringify({s,d}));

@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-DxRAuNT31chcX071e1sgidlxC+C88Sh78WRq4Bam9JU=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-+N5YlQIJEMU4tJeIS9FJxRfmBm26AyKaDltz8lz85H8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-DxRAuNT31chcX071e1sgidlxC+C88Sh78WRq4Bam9JU=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-MYn4uYez4Sy/DO+QX8vjimXSAtnbfgmgjTla69F+2S0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -3286,6 +3286,72 @@ dialog.askd{
 	color:var(--soft);
 	font-size:var(--fs-2);
 	font-weight:400
+}
+/* four digits and the code of a move */
+.lockf p{
+	margin:0
+}
+.lockf .f{
+	display:block;
+	margin:var(--space-3) 0 var(--space-1)
+}
+.lockf .note{
+	margin-top:var(--space-3)
+}
+.lockf .err{
+	margin-top:var(--space-2)
+}
+.lockf .pin,.lockf .mvin{
+	min-height:var(--hit-l);
+	font-size:var(--fs-5);
+	font-weight:700;
+	letter-spacing:.12em
+}
+.lockf .pin{
+	width:9em;
+	-webkit-text-security:disc
+}
+.lockf .mvin{
+	width:100%;
+	letter-spacing:.04em
+}
+.mvcode{
+	display:flex;
+	flex-wrap:wrap;
+	justify-content:center;
+	gap:var(--space-1) var(--space-3);
+	margin:var(--space-4) 0 0;
+	font-size:var(--fs-6);
+	font-weight:900;
+	line-height:var(--lh-tight);
+	letter-spacing:.06em;
+	user-select:all;
+	-webkit-user-select:all
+}
+.mvleft{
+	margin:var(--space-2) 0 var(--space-3);
+	text-align:center;
+	font-variant-numeric:tabular-nums
+}
+.mvhow{
+	margin:var(--space-3) 0 0;
+	padding-inline-start:var(--space-5);
+	font-size:var(--fs-3);
+	line-height:var(--lh-body)
+}
+.askd .err:empty,.askd .msg:empty{
+	display:none
+}
+.askd .err,.insteps .err{
+	color:var(--danger)
+}
+#dataCard .danger{
+	color:var(--danger)
+}
+.mvfirst{
+	flex:none;
+	margin-top:var(--space-1);
+	text-align:center
 }
 /* the short rules of the chat, in the panel and in the settings */
 .chrules{
@@ -8414,6 +8480,7 @@ body.dim :is(.stage>:not(canvas),.over,#toast,#hint){
   </div>
   <div class="card" id="priv">
    <h2 data-i="pvH">プライバシー</h2>
+   <p class="calmline" id="pvLock" data-i="lkPriv" hidden></p>
    <p class="calmline" id="pvStop" hidden></p>
    <div class="row setrow" id="pvChat"><label for="chatOn" data-i="chSetting">部屋のチャットを使う（スタンプと、友だちへのひとこと）</label><input type="checkbox" class="sw" id="chatOn"></div>
    <p class="note" id="pvKid" data-i="chUnder13" hidden></p>
@@ -8422,6 +8489,11 @@ body.dim :is(.stage>:not(canvas),.over,#toast,#hint){
    <div class="row setrow" id="pvAge" hidden><span data-i="pvAge">生まれた年と月（まだ答えていません）</span><button type="button" class="btn" id="b-age" data-i="pvAgeGo">答える</button></div>
    <div class="row setrow" id="pvBlk" hidden><span id="pvBlkN"></span><button type="button" class="btn" id="b-blk" data-i="pvBlkGo">見る</button></div>
    <div id="pvLink" hidden><div class="row setrow"><span data-i="pvLink">招待リンク</span><button type="button" class="btn" id="b-link" data-i="pvLinkGo">新しくする</button></div><p class="note" data-i="pvLinkN">知らない人に広まってしまったときに使います。前に送ったリンクからは、申請がとどきにくくなります。</p></div>
+  </div>
+  <div class="card" id="lockCard" hidden>
+   <h2 data-i="lkH">あんしんロック（おうちの人へ）</h2>
+   <p class="note" id="lkSay"></p>
+   <div class="acts"><button type="button" class="btn" id="b-lock"></button></div>
   </div>
   <div class="card">
    <div class="row"><label for="dim" data-i="dimL">画面を暗くする（集中中に60秒さわらないとき）</label><input type="checkbox" class="sw" id="dim"></div>
@@ -8449,6 +8521,13 @@ body.dim :is(.stage>:not(canvas),.over,#toast,#hint){
    <div class="acts"><button type="button" class="btn" id="b-copy" data-i="bkCopy">コピーする</button><button type="button" class="btn" id="b-file" data-i="bkSave">ファイルに保存</button></div>
    <div class="acts"><button type="button" class="btn" id="b-restore" data-i="bkBack">バックアップから戻す</button><button type="button" class="btn" id="b-undo" data-i="bkUndo" hidden>もとにもどす</button></div>
    <p class="msg" id="bkmsg" aria-live="polite"></p>
+  </div>
+  <div class="card" id="dataCard">
+   <h2 data-i="dtH">引っこし・データを消す</h2>
+   <div id="dtMove" hidden><p class="note" data-i="dtMoveP">記録も友だちも、12文字のコードで新しいスマホにうつせます。</p>
+    <div class="acts"><button type="button" class="btn" id="b-mvOut" data-i="mvOut">コードを作る</button><button type="button" class="btn" id="b-mvIn" data-i="mvIn">コードを入れる</button></div></div>
+   <p class="note" data-i="dtWipeP">サーバーとこのスマホにあるデータを、ファイルに書き出したり、消したりできます。</p>
+   <div class="acts"><button type="button" class="btn" id="b-export" data-i="dtOut">データを書き出す</button><button type="button" class="btn danger" id="b-wipe" data-i="dtWipe">データを消す</button></div>
   </div>
   <details class="card helpers">
    <summary data-i="testTitle">開発に協力する</summary>
@@ -8483,12 +8562,12 @@ body.dim :is(.stage>:not(canvas),.over,#toast,#hint){
 <div class="keepline" id="keepline" role="status" hidden></div>
 <div class="newver" id="newver" role="status" hidden></div>
 <dialog class="sheet" id="inst" aria-labelledby="instT"><div class="sh"><h2 id="instT" data-i="pwaHome" tabindex="-1" autofocus>ホーム画面に追加</h2><button type="button" class="close" aria-label="閉じる">✕</button></div>
- <p data-i="insP"></p>
+ <p id="insP"></p>
  <ol class="insteps">
-  <li><div><p id="ins1" role="status"></p><button type="button" class="btn main" id="insCopy" data-i="bkCopy">コピーする</button></div></li>
+  <li><div><p id="ins1" role="status"></p><div id="insCode"></div><button type="button" class="btn main" id="insCopy" data-i="bkCopy">コピーする</button></div></li>
   <li><p data-i="ins2"></p><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M17 20h-5v20h24V20h-5M24 30V7M17 14l7-7 7 7"/></svg></li>
   <li><p data-i="ins3"></p><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="9" y="9" width="30" height="30" rx="8"/><path d="M24 17v14M17 24h14"/></svg></li>
-  <li><p data-i="ins4"></p><img src="assets/icon-192.png" alt="" width="48" height="48" loading="lazy"></li>
+  <li><p id="ins4"></p><img src="assets/icon-192.png" alt="" width="48" height="48" loading="lazy"></li>
  </ol>
  <p class="note" id="insFr" data-i="insFr" hidden></p></dialog>
 <dialog class="sheet away" id="away" aria-labelledby="awayT"><div class="sh"><h2 id="awayT"></h2></div><p id="awayP"></p><div class="awayActs"><button type="button" class="btn main" id="awayYes"></button><button type="button" class="btn" id="awayNo"></button></div></dialog>
@@ -10365,7 +10444,7 @@ const STORE_PRE = "focusfamily.v1.",
 	STORE_BIG = new Set(["prefs", "sessions", "mycity", "days"]),
 	/* can be made again or belongs to this moment on this device: never in a backup */
 	STORE_TEMP = new Set(
-		"evq fbq outbox blockq chatsrv safesrv linkkey invitek mark slow3d tab gen undo test invite ginvite inviter inapp errn err0 news".split(
+		"evq fbq outbox blockq chatsrv safesrv linkkey invitek mark wiped slow3d tab gen undo test invite ginvite inviter inapp errn err0 news".split(
 			" "
 		)
 	);
@@ -10820,8 +10899,6 @@ const TPL = {
 };
 const lang0 = "ja";
 /* no flags: which country somebody is from is not shown and not sent. The empty text also clears the two letters that an earlier version guessed from the browser language and stored */
-const MY_CC = "";
-const flagOf = () => "";
 /* Focusfamily icon set: drawn for this app (24px grid, 2px round strokes); filled ones are the wallet and the crown */
 const ICONS = {
 	home: `<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>`,
@@ -13314,7 +13391,6 @@ const Old = {
 				color: r.color,
 				phase: r.phase,
 				subject: r.subject,
-				cc: r.country,
 				solo: r.solo,
 				friend: Friends.ids.has(r.user_id),
 				since: r.since ? Date.parse(r.since) : 0,
@@ -13367,7 +13443,9 @@ const Presence = {
 	},
 	/* the account went to another phone (schema13.sql says 'moved'): no more calls from here. For the rest of the app that is like no connection: what this device
 	   has goes on, the timer too, and Net says why */
-	left: false,
+	left: store.get("wiped", 0) > 0,
+	/* the same, because the student deleted everything on the server (Wipe): remembered, so that no new account is made until the student asks for one */
+	wiped: store.get("wiped", 0) > 0,
 	moveOn() {
 		if (this.left) return;
 		this.left = this.lost = true;
@@ -13381,11 +13459,12 @@ const Presence = {
 		Net.render();
 		changed();
 	},
-	/* go on here as a new person: a new account, what this device has stays */
-	async anew() {
-		this.hand = true;
-		Net.render();
-		await this.sb.auth.signOut({scope: "local"}).catch(() => {});
+	/* what belongs to the account goes from this device; records, name and looks stay */
+	async forget() {
+		await this.sb?.auth.signOut({scope: "local"}).catch(() => {});
+		try {
+			for (const k of Object.keys(localStorage)) if (isKey(k)) localStorage.removeItem(k);
+		} catch (e) {}
 		for (const [k, v] of [
 			["handle", ""],
 			["inviter", null],
@@ -13407,7 +13486,18 @@ const Presence = {
 		Chat.under = false;
 		Chat.reset();
 		this.cards.clear();
-		this.signed = this.left = false;
+		$("frDot").hidden = true;
+		this.signed = false;
+		this.uid = null;
+	},
+	/* go on here as a new person: a new account, what this device has stays */
+	async anew() {
+		if (this.hand) return;
+		this.hand = true;
+		Net.render();
+		await this.forget();
+		store.set("wiped", 0);
+		this.left = this.wiped = false;
 		this.fails = 0;
 		this.profSent = "";
 		await this.step();
@@ -13445,7 +13535,6 @@ const Presence = {
 			phase: myPhase(),
 			task: plain(S.subjName),
 			since: S.phase !== "idle" && S.phase !== "break" ? S.start : 0,
-			cc: MY_CC,
 			ts: now()
 		};
 	},
@@ -13460,6 +13549,11 @@ const Presence = {
 			Ambient.step();
 			changedFar();
 		}, 15e3);
+		if (this.cfg && this.left) {
+			this.lost = true;
+			this.lostAt = now();
+			Net.render();
+		}
 		if (!this.cfg) {
 			this.lost = true;
 			this.lostAt = now();
@@ -13668,6 +13762,7 @@ const Presence = {
 			const first = !this.signed;
 			if (this.lost) Net.render();
 			if (first) await this.connect();
+			await Move.resume();
 			await Chat.sendAge();
 			await Chat.sendOff();
 			await Safe.hello();
@@ -14041,7 +14136,6 @@ const Presence = {
 							phase: this.UI[p.phase] || p.phase,
 							act: p.phase,
 							task: p.subject || "",
-							cc: p.cc || "",
 							friend: !!p.friend,
 							since: at(p.since, "since", p.t),
 							until: at(p.until, "until", p.t),
@@ -14249,7 +14343,12 @@ Object.assign(I18N.ja, {
 	mvT: "別のスマホに引っこしました",
 	mvWhy: "友だちやチャットは、新しいスマホで続きができます。ここにある記録とタイマーは、このまま使えます。",
 	mvGo: "この{dev}で新しくはじめる",
-	mvGoN: "新しい人として町に入ります。前の友だちは、ここには出ません。"
+	mvGoN: "新しい人として町に入ります。前の友だちは、ここには出ません。",
+	wpChip: "ひとりで使用中",
+	wpT: "サーバーにつないでいません",
+	wpWhy: "サーバーのデータを消したので、いまはこの{dev}だけで動いています。タイマーと記録は使えます。",
+	wpGoN:
+		"友だちやチャットをまた使うときにおします。この{dev}にある名前と記録はそのままで、前の友だちとユーザー名はもどりません。"
 });
 const Net = {
 	asked: false,
@@ -14258,14 +14357,20 @@ const Net = {
 	btn: main =>
 		`<button type="button" class="btn${main ? " main" : ""} net-go" data-net${Presence.trying ? " disabled" : ""}>${esc(t(Presence.trying ? "netDoing" : "netTry"))}</button>`,
 	/* the one sentence where something needs the server: k is what this place says without a connection */
-	why: k => esc(t(Presence.left ? "mvWhy" : k)),
+	why: k => esc(t(Presence.wiped ? "wpWhy" : Presence.left ? "mvWhy" : k)),
 	still() {
 		return `<p class="note net-still" role="status">${this.asked && !Presence.trying ? esc(t("netStill")) : ""}</p>`;
 	},
 	render() {
 		const lost = Presence.lost;
 		$("netChip").hidden = !lost;
-		$("netChip").dataset.i = Presence.left ? "mvChip" : Presence.busyNet ? "netFullChip" : "netChip";
+		$("netChip").dataset.i = Presence.wiped
+			? "wpChip"
+			: Presence.left
+				? "mvChip"
+				: Presence.busyNet
+					? "netFullChip"
+					: "netChip";
 		$("netChip").textContent = t($("netChip").dataset.i);
 		$("demoNote").dataset.i = lost ? "demoNote" : "demoNoteOn";
 		$("demoNote").textContent = t($("demoNote").dataset.i);
@@ -14286,7 +14391,7 @@ const Net = {
 	/* what the last try gave, and the button */
 	again() {
 		if (Presence.left)
-			return `<div class="net-row"><p class="note">${esc(t("mvGoN"))}</p><button type="button" class="btn net-go" data-anew${Presence.hand ? " disabled" : ""}>${esc(t(Presence.hand ? "netDoing" : "mvGo"))}</button></div>`;
+			return `<div class="net-row"><p class="note">${esc(t(Presence.wiped ? "wpGoN" : "mvGoN"))}</p><button type="button" class="btn net-go" data-anew${Presence.hand ? " disabled" : ""}>${esc(t(Presence.hand ? "netDoing" : "mvGo"))}</button></div>`;
 		return `<div class="net-row">${this.still()}${this.btn(true)}</div>`;
 	},
 	card() {
@@ -14295,7 +14400,7 @@ const Net = {
 		c.className = "bcard mid";
 		c.dataset.k = "net";
 		c.hidden = false;
-		c.innerHTML = `<button type="button" class="x" aria-label="閉じる">✕</button><h3>${esc(t(Presence.left ? "mvT" : Presence.busyNet ? "netFull" : "netT"))}</h3><p>${Net.why(Presence.busyNet ? "netFullWhy" : "netWhy")}</p>${this.again()}`;
+		c.innerHTML = `<button type="button" class="x" aria-label="閉じる">✕</button><h3>${esc(t(Presence.wiped ? "wpT" : Presence.left ? "mvT" : Presence.busyNet ? "netFull" : "netT"))}</h3><p>${Net.why(Presence.busyNet ? "netFullWhy" : "netWhy")}</p>${this.again()}`;
 		c.querySelector(".x").onclick = closeCard;
 	}
 };
@@ -15845,7 +15950,7 @@ const Chat = {
 	},
 	/* off until the student has opened the panel and said yes to its rules */
 	usable() {
-		return Presence.online && !Safe.ban() && !P.chatOff && !!P.chatYes && this.grown() === true;
+		return Presence.online && !Lock.on && !Safe.ban() && !P.chatOff && !!P.chatYes && this.grown() === true;
 	},
 	toggle() {
 		this.open ? this.close() : this.show();
@@ -16013,7 +16118,7 @@ const Chat = {
 	/* the setting "use the room chat" as yes/no, so that nobody is named as a reader who has switched it off */
 	offSent: store.get("chatoffsent", ""),
 	async sendOff() {
-		const want = P.chatOff || !P.chatYes ? Presence.uid : "";
+		const want = Lock.on || P.chatOff || !P.chatYes ? Presence.uid : "";
 		if (!Presence.online || !Presence.uid || want === this.offSent || (!P.birth && !Safe.st)) return;
 		try {
 			const r = await Presence.sb.rpc("set_chat_on", {p_on: !want});
@@ -16093,26 +16198,29 @@ const Chat = {
 		if (!this.open) return;
 		const g = this.grown(),
 			stop = Safe.stop(),
-			view = !Presence.online
-				? "offline" + [Presence.left, Presence.lost, Presence.trying, Net.asked].map(Number).join("")
-				: stop
-					? "stop" + stop
-					: P.chatOff
-						? "off"
-						: g == null
-							? "age"
-							: !g
-								? "under"
-								: P.chatYes
-									? "chat"
-									: "rules";
+			view = Lock.on
+				? "lock"
+				: !Presence.online
+					? "offline" + [Presence.left, Presence.lost, Presence.trying, Net.asked].map(Number).join("")
+					: stop
+						? "stop" + stop
+						: P.chatOff
+							? "off"
+							: g == null
+								? "age"
+								: !g
+									? "under"
+									: P.chatYes
+										? "chat"
+										: "rules";
 		if (view === this.view) {
 			if (view === "chat") this.paint();
 			return;
 		}
 		this.view = view;
 		const head = `<div class="ch-h"><b>${esc(t("ctTitle"))}</b><button type="button" class="x" data-ch="close" aria-label="閉じる">✕</button></div>`;
-		if (!Presence.online)
+		if (view === "lock") el.innerHTML = head + Lock.box("lkChat");
+		else if (!Presence.online)
 			el.innerHTML =
 				head +
 				(Presence.lost
@@ -16510,7 +16618,7 @@ const Friends = {
 			const data = await Presence.call("my_profile", {
 				p_name: plain(P.nick) || t("defName"),
 				p_color: P.color,
-				p_country: MY_CC
+				p_country: ""
 			});
 			if (!data) return;
 			this.handle = data.handle;
@@ -16533,7 +16641,8 @@ const Friends = {
 	},
 	/* the invitation in the link is used once there is a character: a page opened inside another app and left again for Safari keeps it in the link */
 	async claim() {
-		if (!P.avatar) return;
+		/* an invitation waits until the lock for families is off */
+		if (!P.avatar || Lock.on) return;
 		const inv = store.get("invite", "");
 		if (inv) {
 			const r = (
@@ -16568,7 +16677,7 @@ const Friends = {
 		MC.akari += 5;
 		saveMC();
 		renderAkari();
-		msg("gift_got", {n});
+		if (!Lock.on) msg("gift_got", {n});
 	},
 	/* gifts and the number of waiting requests come with every call of Presence; each gift is credited once, by its number */
 	news(a) {
@@ -16577,14 +16686,14 @@ const Friends = {
 				store.set("giftSeen", g.id);
 				this.thanks(g.name || t("defName"));
 			}
-		if (a.req == null || a.req === this.req) return;
+		if (a.req == null || a.req === this.req || Lock.on) return;
 		const more = this.req != null && a.req > this.req;
 		this.req = a.req;
 		$("frDot").hidden = !a.req;
 		if (more) this.refresh();
 	},
 	async refresh() {
-		if (!this.ready || !Presence.online) return;
+		if (!this.ready || !Presence.online || Lock.on) return;
 		this.at = performance.now();
 		if (Presence.old)
 			for (const x of (await this.rpc("take_gifts").catch(() => null))?.data || [])
@@ -16611,7 +16720,7 @@ const Friends = {
 	async hello() {
 		if (!this.ready || !Presence.online) return;
 		try {
-			await this.rpc("my_profile", {p_name: plain(P.nick), p_color: P.color, p_country: MY_CC});
+			await this.rpc("my_profile", {p_name: plain(P.nick), p_color: P.color, p_country: ""});
 			await this.claim();
 			await this.refresh();
 		} catch (e) {}
@@ -16629,6 +16738,7 @@ const Friends = {
 	invited1() {
 		if (
 			!P.avatar ||
+			Lock.on ||
 			switching ||
 			!$("travel").hidden ||
 			$("loading") ||
@@ -16759,6 +16869,10 @@ const Friends = {
 	},
 	render() {
 		const el = $("friends");
+		if (Lock.on) {
+			el.innerHTML = `<h3>${esc(t("frTitle"))}</h3>${Lock.box("lkFriends")}`;
+			return;
+		}
 		/* no connection: what friends are for, the own invitation if there is one, and the way back */
 		if (Presence.lost) {
 			el.innerHTML = `<h3>${esc(t("frTitle"))}</h3><p class="frwhy">${esc(t("frBoostHelp"))}</p>${
@@ -17321,6 +17435,7 @@ const Groups = {
 	/* ?g=CODE invite links: ask once, after the friends system is ready */
 	/* the town may still be closing cards while it loads, so the question is shown again until it is answered (at most 5 times) */
 	async invite(n = 0) {
+		if (Lock.on) return;
 		if (Start.due() || RUN(S.phase)) return void setTimeout(() => this.invite(n), 5000);
 		const c = n ? this.pend : store.get("ginvite", "");
 		if (!c) return;
@@ -17692,6 +17807,7 @@ const Safe = {
 			Chat.under = x.age === "under";
 			if (Chat.under) this.kid();
 			if (x.mark) store.set("mark", {k: x.mark, u: Presence.uid});
+			Lock.tell();
 		}
 		if (JSON.stringify([this.on, x]) === was) return;
 		this.card();
@@ -17721,20 +17837,24 @@ const Safe = {
 		const g = Chat.grown(),
 			st = this.on ? this.st : null,
 			stop = this.stop(),
+			open = !Lock.on,
 			show = (id, v) => ($(id).hidden = !v);
+		Lock.draw();
+		show("pvLock", !open);
 		show("pvStop", stop);
 		$("pvStop").innerHTML = stop.replace(/^<p[^>]*>|<\/p>$/g, "");
-		show("pvChat", g !== false && !stop);
+		show("pvChat", open && g !== false && !stop);
 		$("chatOn").checked = !!P.chatYes && !P.chatOff && g === true;
-		show("pvRoom", st);
+		show("pvRoom", open && st);
 		$("roomOn").checked = !!st?.room;
-		show("pvAsk", st && g !== false);
+		show("pvAsk", open && st && g !== false);
 		$("askOn").checked = !!st?.strangers;
-		show("pvKid", g === false);
-		show("pvAge", g == null && Presence.online);
+		show("pvKid", open && g === false);
+		show("pvAge", open && g == null && Presence.online);
 		show("pvBlk", st);
 		$("pvBlkN").textContent = t("blkN", {n: st?.blocked || 0});
-		show("pvLink", st && Friends.handle);
+		show("pvLink", open && st && Friends.handle);
+		Move.draw();
 		$("ana").closest(".row").hidden = g === false;
 	},
 	/* the month of birth in the sheet; true when it is answered */
@@ -17768,6 +17888,676 @@ const Safe = {
 				d.querySelector("[data-no]").onclick = () => d.close();
 			} else if (Chat.grown()) Chat.yes();
 		this.card();
+	}
+};
+/* the lock for families: four digits chosen by a parent close chat, friends, groups and what can be bought one day. It lives on this device (P.lock: salt, hash, wrong tries)
+   and travels with a backup and a move. The server only hears that chat and both switches are off. The timer, the records and the town are never closed; report and block neither */
+Object.assign(I18N.ja, {
+	lkH: "あんしんロック（おうちの人へ）",
+	lkSayOff: "チャット・友だち・グループを、4けたの番号で閉じられます。タイマー、記録、町はそのまま使えます。",
+	lkSayOn: "かかっています。チャット・友だち・グループは閉じています。通報とブロックは使えます。",
+	lkSayFree: "{d}から、番号なしではずせます。番号を入れてロックをはずすと、この予定はなくなります。",
+	lkOn: "ロックをかける",
+	lkOff: "ロックをはずす",
+	lkPriv: "あんしんロックがかかっています。チャットと友だちの設定は、ロックをはずすと変えられます。",
+	lkChat: "あんしんロックがかかっているので、チャットは閉じています。",
+	lkFriends: "あんしんロックがかかっているので、友だちとグループは閉じています。",
+	lkBuy: "あんしんロックがかかっているので、買えません。",
+	lkSetP: "おうちの人が番号を決めてください。決めた番号は、ほかの人には見えません。運営にも分かりません。",
+	lkNew: "番号（数字4けた）",
+	lkNew2: "もう一度、同じ番号",
+	lkWarn: "番号を忘れると、はずせるまで7日かかります。紙などに書いておいてください。",
+	lkBad4: "数字4つを入れてください",
+	lkEasy: "すぐに当てられる番号です。別の番号にしてください",
+	lkDiff: "2つの番号がちがいます",
+	lkPin: "おうちの人の番号",
+	lkWrong: "番号がちがいます",
+	lkWait: "まちがいがつづいたので、あと{m}分待ってください",
+	lkNext: "次へ",
+	lkForgot: "番号を忘れた",
+	lkForgotP: "7日たつと、番号なしでロックをはずせます。それまで「せってい」に、その日づけが出ます。",
+	lkForgotGo: "7日後にはずせるようにする",
+	lkFreeP: "番号を入れなくても、はずせます。",
+	lkDone: "あんしんロックをかけました",
+	lkGone: "ロックをはずしました。チャットなどは「プライバシー」でオンにできます"
+});
+/* what a code is turned into before it is kept or sent: nobody can read the code from it */
+const pbkdf = async (code, salt, n, bits) => {
+	const e = new TextEncoder(),
+		k = await crypto.subtle.importKey("raw", e.encode(code), "PBKDF2", false, ["deriveBits"]);
+	return new Uint8Array(
+		await crypto.subtle.deriveBits(
+			{name: "PBKDF2", hash: "SHA-256", salt: e.encode(salt), iterations: n},
+			k,
+			bits
+		)
+	);
+};
+const hexOf = b => Array.from(b, x => x.toString(16).padStart(2, "0")).join("");
+const Lock = {
+	/* only over https (and on this computer itself) */
+	can: !!globalThis.crypto?.subtle,
+	ok: x => isObj(x) && /^[0-9a-f]{32}$/.test(x.s) && /^[0-9a-f]{64}$/.test(x.h),
+	get on() {
+		return this.ok(P.lock);
+	},
+	hash: async (code, s) => hexOf(await pbkdf(code, s, 200000, 256)),
+	/* the sentence in the place of what is closed */
+	box: k =>
+		`<p class="calmline">${esc(t(k))}</p><div class="askacts"><button type="button" class="btn" data-lock>${esc(t("lkOff"))}</button></div>`,
+	draw() {
+		$("lockCard").hidden = !this.can && !this.on;
+		const f = this.on && P.lock.free,
+			d = new Date(f || 0);
+		$("lkSay").textContent =
+			t(this.on ? "lkSayOn" : "lkSayOff") +
+			(f ? t("lkSayFree", {d: `${d.getMonth() + 1}月${d.getDate()}日`}) : "");
+		$("b-lock").textContent = t(this.on ? "lkOff" : "lkOn");
+	},
+	/* everything that depends on it */
+	all() {
+		Safe.card();
+		if (!$("friends").hidden) Friends.render();
+		Chat.render();
+		changed();
+	},
+	/* the server follows: no request from strangers, no room for friends */
+	tell() {
+		if (this.on && Presence.online && (Safe.st?.strangers || Safe.st?.room))
+			Safe.set({p_strangers: false, p_room: false});
+	},
+	pin: (id, label) =>
+		`<label class="f" for="${id}">${esc(t(label))}</label><input type="text" class="pin" id="${id}" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off">`,
+	val: id => $(id).value.normalize("NFKC").trim(),
+	start() {
+		Ask.show(
+			t("lkOn"),
+			`<form class="lockf"><p>${esc(t("lkSetP"))}</p>${this.pin("lkA", "lkNew")}${this.pin("lkB", "lkNew2")}<p class="note">${esc(t("lkWarn"))}</p><p class="msg err" role="alert"></p><div class="askacts"><button type="submit" class="btn main">${esc(t("lkOn"))}</button></div></form>`
+		);
+		const f = $("askB").querySelector("form"),
+			say = (k, id) => {
+				f.querySelector(".err").textContent = t(k);
+				$(id).focus();
+			};
+		f.onsubmit = async e => {
+			e.preventDefault();
+			const a = this.val("lkA");
+			if (!/^\d{4}$/.test(a)) return say("lkBad4", "lkA");
+			if (/^(\d)\1{3}$/.test(a) || "01234567890".includes(a) || "09876543210".includes(a))
+				return say("lkEasy", "lkA");
+			if (this.val("lkB") !== a) return say("lkDiff", "lkB");
+			f.querySelector("button").disabled = true;
+			const s = hexOf(crypto.getRandomValues(new Uint8Array(16)));
+			P.lock = {s, h: await this.hash(a, s), at: Date.now(), n: 0, w: 0, free: 0};
+			P.chatOff = true;
+			saveP();
+			Chat.close();
+			Chat.sendOff();
+			this.tell();
+			Friends.list = [];
+			Friends.ids = new Set();
+			Friends.offerH = "";
+			$("frDot").hidden = true;
+			Object.assign(Groups, {list: null, view: 0, detail: null, mode: "", found: null, pend: ""});
+			Ask.close();
+			this.all();
+			msg("lkDone");
+		};
+	},
+	/* the number of the parent: true when it is right */
+	pass(title, text = "") {
+		return new Promise(done => {
+			const d = Ask.show(
+				title,
+				`<form class="lockf">${text ? `<p>${esc(text)}</p>` : ""}${this.pin("lkA", "lkPin")}<p class="msg err" role="alert"></p><div class="askacts"><button type="submit" class="btn main">${esc(t("lkNext"))}</button>${P.lock.free ? "" : `<button type="button" class="btn" data-forgot>${esc(t("lkForgot"))}</button>`}</div></form>`
+			);
+			const f = $("askB").querySelector("form"),
+				err = f.querySelector(".err");
+			d.addEventListener("close", () => done(false), {once: true});
+			f.onsubmit = async e => {
+				e.preventDefault();
+				const L = P.lock;
+				if (!L) return done(true);
+				const wait = () => Math.ceil((L.w - now()) / 60e3);
+				if (wait() > 0) return void (err.textContent = t("lkWait", {m: wait()}));
+				const v = this.val("lkA");
+				if (!/^\d{4}$/.test(v)) return void (err.textContent = t("lkBad4"));
+				const b = f.querySelector("[type=submit]");
+				b.disabled = true;
+				const right = (await this.hash(v, L.s)) === L.h;
+				b.disabled = false;
+				L.n = right ? 0 : (L.n || 0) + 1;
+				/* after every fifth wrong number a pause: 10 minutes, then twice as long each time, a day at most */
+				L.w = !right && L.n % 5 === 0 ? now() + Math.min(864e5, 6e5 * 2 ** (L.n / 5 - 1)) : 0;
+				saveP();
+				if (right) return done(true);
+				err.textContent = L.w ? t("lkWait", {m: wait()}) : t("lkWrong");
+				$("lkA").value = "";
+				$("lkA").focus();
+			};
+			const g = f.querySelector("[data-forgot]");
+			if (g)
+				g.onclick = async () => {
+					if (!(await Ask.yes(t("lkForgot"), t("lkForgotP"), t("lkForgotGo"))) || !P.lock) return;
+					P.lock.free = now() + 7 * 864e5;
+					saveP();
+					this.draw();
+				};
+		});
+	},
+	async off() {
+		if (!this.on) return;
+		const f = P.lock.free;
+		if (!(await (f && now() >= f ? Ask.yes(t("lkOff"), t("lkFreeP"), t("lkOff")) : this.pass(t("lkOff")))))
+			return;
+		Ask.close();
+		P.lock = null;
+		saveP();
+		Friends.at = -1e9;
+		this.all();
+		if (Friends.ready) Friends.claim().catch(() => {});
+		msg("lkGone");
+	}
+};
+document.addEventListener("click", e => {
+	if (e.target.closest("[data-lock]")) Lock.off();
+});
+/* a new phone (schema13.sql): the older one packs everything it has (the backup), locks it with a key made from a code of 12 letters and leaves only that box and a hash with the
+   server, for 10 minutes. The new one makes the same key from the code, opens the box and takes over the account. Neither the code nor the key ever leaves the two phones */
+Object.assign(I18N.ja, {
+	dtH: "引っこし・データを消す",
+	dtMoveP: "記録も友だちも、12文字のコードで新しいスマホにうつせます。",
+	dtWipeP: "サーバーとこの{dev}にあるデータを、ファイルに書き出したり、消したりできます。",
+	dtOut: "データを書き出す",
+	dtWipe: "データを消す",
+	mvOut: "引っこしコードを作る",
+	mvIn: "引っこしコードを入れる",
+	mvOutP:
+		"記録、友だち、グループ、あかり、設定を、新しいスマホにうつします。コードは10分間、1回だけ使えます。新しいスマホを用意してから作ってください。",
+	mvNever: "このコードは、だれにも教えないでください。",
+	mvNeverP:
+		"コードを知った人は、あなたの記録と友だちを受けとれてしまいます。人に聞かれたら、こたえないでください。",
+	mvMake: "コードを作る",
+	mvMaking: "作っています…",
+	mvHow1: "新しいスマホで、Focusfamilyを開きます。",
+	mvHow2: "はじめの画面か「せってい」の「引っこしコードを入れる」をおして、このコードを入れます。",
+	mvLeft: "あと{m}分{s}秒",
+	mvTaken: "新しいスマホがデータを受けとりました。おわるまで待ってください。",
+	mvOver: "10分たったので、このコードはもう使えません。",
+	mvAgain: "新しいコードを作る",
+	mvCopy: "コードをコピー",
+	mvCopied: "コピーしました",
+	mvStop: "このコードを使えなくする",
+	mvStopped: "コードを使えなくしました",
+	mvDoneT: "引っこしがおわりました",
+	mvDoneP:
+		"友だちとチャットの続きは、新しいほうで使えます。この{dev}の記録とタイマーは、このまま残っています。",
+	mvDoneW: "この{dev}を人にわたすときは、先にデータを消してください。",
+	mvInP: "前のスマホの「せってい」で「引っこしコードを作る」をおすと、12文字のコードが出ます。",
+	mvCodeT: "引っこしコード",
+	mvInL: "引っこしコード（12文字）",
+	mvInGo: "次へ",
+	mvOpening: "データを受けとっています…",
+	mvLen: "コードは12文字です。もう一度たしかめてください",
+	mvNo: "このコードは使えません。文字がちがうか、10分たっています。前のスマホで新しいコードを作ってください。",
+	mvTry: "まちがいがつづきました。10分待ってから、もう一度入れてください。",
+	mvSelf: "これは、この{dev}で作ったコードです。新しいスマホで入れてください。",
+	mvBad: "データを開けませんでした。前のスマホで新しいコードを作ってください。",
+	mvOldWeb:
+		"この{dev}のブラウザは古くて、コードでは受けとれません。前のスマホで「ファイルに保存」を使ってください。",
+	mvNet: "通信がとどきませんでした。電波のよい所で、もう一度どうぞ。",
+	mvBusy: "集中がおわってから、引っこしてください。",
+	mvBig:
+		"記録がとても多いので、コードでは送れません。バックアップの「ファイルに保存」を使うと、新しいスマホに記録をうつせます。友だちは、そのあともう一度つないでください。",
+	mvLimit: "コードを作れるのは、1時間に6回までです。少し待ってからどうぞ。",
+	mvFull: "いま、こみあっています。少し待ってから、もう一度どうぞ。",
+	mvMerge: "いまの記録は消えません。そのほかは、前のスマホの内容になります。友だちも、こちらにうつります。",
+	mvPut: "この{dev}にうつす",
+	mvPutting: "うつしています。このまま待ってください…",
+	mvLate: "とちゅうで時間ぎれになりました。前のスマホで新しいコードを作って、もう一度入れてください。",
+	m_mvDone: "引っこしがおわりました。ここで続けられます",
+	mvFirst: "前のスマホから引っこす"
+});
+const MV_ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+/* where the sign-in of this app is kept */
+const isKey = k => k.startsWith(`sb-${(/\/\/([^.:/]+)/.exec(CFG.supabaseUrl) || [])[1]}-auth-token`);
+const Move = {
+	/* the code this device made: {code, end}; only while the page is open */
+	mine: null,
+	timer: 0,
+	can: () => Lock.can && Safe.on,
+	draw() {
+		$("dtMove").hidden = !this.can();
+		this.first();
+	},
+	code: () => Array.from(crypto.getRandomValues(new Uint8Array(12)), b => MV_ABC[b % 32]).join(""),
+	/* small letters, wide letters, spaces and lines are all fine */
+	clean: x =>
+		x
+			.normalize("NFKC")
+			.toUpperCase()
+			.replace(/[^A-Z0-9]/g, ""),
+	show4: c => c.match(/.{4}/g).join("-"),
+	async keys(code) {
+		const b = await pbkdf(code, "focusfamily-move", 310000, 512);
+		return {
+			aes: await crypto.subtle.importKey("raw", b.slice(0, 32), "AES-GCM", false, ["encrypt", "decrypt"]),
+			p_key: hexOf(b.slice(32))
+		};
+	},
+	/* base64 of 12 bytes iv + the encrypted text */
+	async seal(aes, text) {
+		const iv = crypto.getRandomValues(new Uint8Array(12)),
+			c = new Uint8Array(
+				await crypto.subtle.encrypt({name: "AES-GCM", iv}, aes, new TextEncoder().encode(text))
+			),
+			a = new Uint8Array(12 + c.length);
+		a.set(iv);
+		a.set(c, 12);
+		let x = "";
+		for (let i = 0; i < a.length; i += 8192) x += String.fromCharCode(...a.subarray(i, i + 8192));
+		return btoa(x);
+	},
+	async open(aes, box) {
+		const a = Uint8Array.from(atob(box), c => c.charCodeAt(0));
+		return new TextDecoder().decode(
+			await crypto.subtle.decrypt({name: "AES-GCM", iv: a.subarray(0, 12)}, aes, a.subarray(12))
+		);
+	},
+	/* ----- the older phone ----- */
+	/* "" when there is a code now, else the key of the sentence that says why not */
+	async make() {
+		if (Backup.busy()) return "mvBusy";
+		if (!Presence.online) return "mvNet";
+		/* what is still waiting goes to the server first */
+		await Presence.flush().catch(() => {});
+		const code = this.code(),
+			k = await this.keys(code),
+			box = await this.seal(k.aes, await Pack.pack(Backup.make()));
+		if (box.length > 1e6) return "mvBig";
+		const {data, error} = await Friends.rpc("move_start", {p_key: k.p_key, p_box: box});
+		if (error || !data) return "mvNet";
+		if (data.error === "moved") {
+			Presence.moveOn();
+			return "mvDoneP";
+		}
+		if (!data.ok) return {size: "mvBig", limit: "mvLimit", busy: "mvFull"}[data.error] || "mvNet";
+		this.mine = {code, end: Date.now() + 595e3};
+		return "";
+	},
+	live() {
+		return this.mine && Date.now() < this.mine.end ? this.mine : null;
+	},
+	out() {
+		if (this.live()) return this.codeCard();
+		Ask.show(
+			t("mvOut"),
+			`<p>${esc(t("mvOutP"))}</p><p><b>${esc(t("mvNever"))}</b></p><p class="msg err" role="alert"></p><div class="askacts"><button type="button" class="btn main" data-make>${esc(t("mvMake"))}</button></div>`
+		);
+		const b = $("askB").querySelector("[data-make]");
+		b.onclick = async () => {
+			b.disabled = true;
+			b.textContent = t("mvMaking");
+			const stuck = await this.make().catch(() => "mvNet");
+			if (!b.isConnected || !$("askD").open) return;
+			if (!stuck) return this.codeCard();
+			b.disabled = false;
+			b.textContent = t("mvMake");
+			$("askB").querySelector(".err").textContent = t(stuck);
+			if (stuck === "mvBig")
+				b.replaceWith(
+					Object.assign(document.createElement("button"), {
+						type: "button",
+						className: "btn main",
+						textContent: t("bkSave"),
+						onclick: () => Backup.file()
+					})
+				);
+		};
+	},
+	/* the code in big letters, also in the steps for the home screen */
+	big: c =>
+		`<p class="mvcode" role="img" aria-label="${esc([...c].join(" "))}">${c
+			.match(/.{4}/g)
+			.map(x => `<span>${x}</span>`)
+			.join("")}</p>`,
+	async copy(b) {
+		let ok = false;
+		try {
+			await navigator.clipboard.writeText(this.show4(this.mine.code));
+			ok = true;
+		} catch (e) {}
+		if (ok) b.textContent = t("mvCopied");
+	},
+	codeCard() {
+		const m = this.mine;
+		Ask.show(
+			t("mvCodeT"),
+			`${this.big(m.code)}<p class="mvleft" id="mvLeft" role="timer"></p><p class="calmline"><b>${esc(t("mvNever"))}</b><br>${esc(t("mvNeverP"))}</p><ol class="mvhow"><li>${esc(t("mvHow1"))}</li><li>${esc(t("mvHow2"))}</li></ol><div class="askacts"><button type="button" class="btn" data-copy>${esc(t("mvCopy"))}</button><button type="button" class="btn danger" data-stop>${esc(t("mvStop"))}</button></div>`
+		);
+		const B = $("askB");
+		B.onclick = async e => {
+			if (e.target.closest("[data-copy]")) return this.copy(e.target.closest("[data-copy]"));
+			if (!e.target.closest("[data-stop]")) return;
+			const r = await Friends.rpc("move_cancel").catch(() => ({error: 1}));
+			if (r.error) return msg("mvNet");
+			this.mine = null;
+			Ask.close();
+			msg("mvStopped");
+		};
+		clearInterval(this.timer);
+		let n = 0,
+			asking = false;
+		const step = async () => {
+			const L = $("mvLeft");
+			if (this.mine !== m || !L || !$("askD").open) return clearInterval(this.timer);
+			const s = Math.max(0, Math.ceil((m.end - Date.now()) / 1e3));
+			if (!m.taken) L.textContent = s ? t("mvLeft", {m: Math.floor(s / 60), s: s % 60}) : t("mvOver");
+			/* the new phone has 10 minutes of its own from the moment it has the box */
+			if (n++ % 5 === 0 && !document.hidden && !asking) {
+				asking = true;
+				const x = (await Friends.rpc("move_state").catch(() => null))?.data;
+				asking = false;
+				if (this.mine !== m || !L.isConnected) return;
+				if (x?.state === "moved") return this.gone();
+				m.taken = x?.state === "taken";
+				if (m.taken) L.textContent = t("mvTaken");
+			}
+			if (!s && !m.taken) {
+				clearInterval(this.timer);
+				this.mine = null;
+				B.innerHTML = `<p>${esc(t("mvOver"))}</p><div class="askacts"><button type="button" class="btn main" data-again>${esc(t("mvAgain"))}</button></div>`;
+				B.onclick = e => e.target.closest("[data-again]") && this.out();
+			}
+		};
+		this.timer = setInterval(step, 1e3);
+		step();
+	},
+	/* the account has gone to the new phone */
+	gone() {
+		clearInterval(this.timer);
+		this.mine = null;
+		Presence.moveOn();
+		Ask.show(
+			t("mvDoneT"),
+			`<p>${esc(t("mvDoneP"))}</p><p>${esc(t("mvDoneW"))}</p><div class="askacts"><button type="button" class="btn" data-p="close">${esc(t("ppClose"))}</button><button type="button" class="btn danger" data-wipe>${esc(t("dtWipe"))}</button></div>`
+		);
+		$("askB").onclick = e => {
+			if (e.target.closest("[data-wipe]")) Wipe.open();
+			else if (e.target.closest("[data-p]")) Ask.close();
+		};
+	},
+	/* ----- the new phone ----- */
+	/* on the first screen: whoever has used it before does not have to begin again */
+	first() {
+		const c = $("cc");
+		if (!this.can() || P.avatar || sessions.length || !c.open || c.querySelector("[data-mvin]")) return;
+		const b = (k, cls) => `<button type="button" class="${cls}" data-mvin>${esc(t(k))}</button>`,
+			old = c.querySelector(".insold");
+		/* the app on the home screen begins empty: there both ways stand on top */
+		if (old) old.querySelector("button").insertAdjacentHTML("beforebegin", b("mvIn", "btn"));
+		else $("ccData").insertAdjacentHTML("beforebegin", `<div class="mvfirst">${b("mvFirst", "link")}</div>`);
+		c.querySelector("[data-mvin]").onclick = () => this.in();
+	},
+	in() {
+		Ask.show(
+			t("mvIn"),
+			`<form class="lockf"><p>${esc(t("mvInP"))}</p><label class="f" for="mvC">${esc(t("mvInL"))}</label><input type="text" class="mvin" id="mvC" maxlength="40" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false"><p class="msg err" role="alert"></p><div class="askacts"><button type="submit" class="btn main">${esc(t("mvInGo"))}</button></div></form>`
+		);
+		const f = $("askB").querySelector("form"),
+			b = f.querySelector("button");
+		f.onsubmit = async e => {
+			e.preventDefault();
+			b.disabled = true;
+			b.textContent = t("mvOpening");
+			f.querySelector(".err").textContent = "";
+			const stuck = await this.take(this.clean($("mvC").value)).catch(() => "mvNet");
+			if (!f.isConnected || !$("askD").open) return;
+			if (typeof stuck !== "string") return this.look(stuck);
+			b.disabled = false;
+			b.textContent = t("mvInGo");
+			f.querySelector(".err").textContent = t(stuck);
+			$("mvC").focus();
+		};
+	},
+	/* the opened box {g, p_key}, or the key of the sentence that says why not */
+	async take(code) {
+		if (code.length !== 12) return "mvLen";
+		if (Backup.busy()) return "mvBusy";
+		/* this device was moved away from, or emptied, before: it needs an account to receive one */
+		if (Presence.left) await Presence.anew();
+		for (let i = 0; i < 40 && !Presence.online; i++) await new Promise(r => setTimeout(r, 250));
+		if (!Presence.online) return "mvNet";
+		const k = await this.keys(code),
+			{data, error} = await Friends.rpc("move_take", {p_key: k.p_key});
+		if (error || !data) return "mvNet";
+		if (!data.ok) return {no: "mvNo", limit: "mvTry", self: "mvSelf"}[data.error] || "mvNet";
+		let g;
+		try {
+			g = await Backup.read(await this.open(k.aes, data.box));
+		} catch (e) {
+			return "mvBad";
+		}
+		if (typeof g === "string") return {bkOldWeb: "mvOldWeb", bkNew: "bkNew"}[g] || "mvBad";
+		return g.v2 ? {g, p_key: k.p_key} : "mvBad";
+	},
+	look(x) {
+		Ask.show(
+			t("mvIn"),
+			`${Backup.sum(x.g)}<p>${esc(t("mvMerge"))}</p><p class="msg err" role="alert"></p><div class="askacts"><button type="button" class="btn main" data-put>${esc(t("mvPut"))}</button><button type="button" class="btn" data-no>${esc(t("ppNot"))}</button></div>`
+		);
+		$("askB").onclick = async e => {
+			const b = e.target.closest("button");
+			if (!b) return;
+			if (b.matches("[data-no]")) return Ask.close();
+			for (const y of $("askB").querySelectorAll("button")) y.disabled = true;
+			b.textContent = t("mvPutting");
+			const stuck = await this.put(x);
+			if (!stuck) return;
+			$("askB").querySelector(".err").textContent = t(stuck);
+			b.textContent = t("mvPut");
+			for (const y of $("askB").querySelectorAll("button")) y.disabled = false;
+		};
+	},
+	KEY: "focusfamily.move",
+	/* first everything into this device, then the server hands over the account: a full device or a code that is over changes nothing */
+	async put({g, p_key}) {
+		if (Backup.busy()) return "mvBusy";
+		store.pull("sessions");
+		const back = Backup.write({...Backup.next(g), linkkey: null, undo: null});
+		if (!back) return "bkNoRoom";
+		store.reloading = true; /* from here on this page writes nothing more */
+		try {
+			sessionStorage.setItem(this.KEY, p_key);
+		} catch (e) {}
+		for (let i = 0; i < 4; i++) {
+			const {data, error} = await Friends.rpc("move_finish", {p_key}).catch(e => ({error: e}));
+			if (!error && data !== "ok") {
+				back();
+				store.reloading = false;
+				this.forget();
+				return "mvLate";
+			}
+			if (!error) {
+				this.forget();
+				Backup.restart("m_mvDone");
+				return "";
+			}
+			await new Promise(r => setTimeout(r, 1500));
+		}
+		/* no answer: the page opens again and asks until there is one (resume) */
+		Backup.restart("");
+		return "";
+	},
+	forget() {
+		try {
+			sessionStorage.removeItem(this.KEY);
+		} catch (e) {}
+	},
+	/* the answer to the last step was lost: asked again right after the next connection, before anything else is read */
+	async resume() {
+		let k = "";
+		try {
+			k = sessionStorage.getItem(this.KEY);
+		} catch (e) {}
+		if (!k) return;
+		const {data, error} = await Presence.sb.rpc("move_finish", {p_key: k});
+		if (error) throw error;
+		this.forget();
+		if (data === "ok") msg("m_mvDone");
+		else Ask.show(t("mvIn"), `<p>${esc(t("mvLate"))}</p>`);
+	}
+};
+/* everything as one file, and everything deleted: first on the server, then on this device */
+Object.assign(I18N.ja, {
+	xpP: "サーバーとこの{dev}にあるあなたのデータを、1つのファイルにします。メモや生まれた年と月も入るので、人にわたさないでください。",
+	xpP2: "自分が通報されたことは、入りません。このファイルは、バックアップとしても使えます。",
+	xpGo: "ファイルを作る",
+	xpDoing: "作っています…",
+	xpSave: "ファイルを保存",
+	xpName: "Focusfamilyのデータ_{d}.json",
+	xpOk: "ファイルに保存しました。",
+	xpHalf:
+		"サーバーのデータは、いま受けとれませんでした。このファイルには、この{dev}のデータだけが入っています。",
+	xpLimit:
+		"サーバーのデータを受けとれるのは、1時間に6回までです。このファイルには、この{dev}のデータだけが入っています。",
+	wp1: "1. サーバーのデータ",
+	wp1P: "名前、ユーザー名、勉強の記録、友だち、グループ、チャット、感想、使い方の数字を、すべて消します。もとにはもどせません。",
+	wp1N: "あなたが作ったグループは、次に長くいる人がリーダーになります。あなたが作った約束も消えます。通報された発言は、だれのものかを外して、180日まで残します。",
+	wp1Go: "サーバーのデータをすべて消す",
+	wp1Sure: "もう一度おすと、消えます",
+	wp1Doing: "消しています…",
+	wp1Ok: "サーバーのデータを消しました。",
+	wp1Moved:
+		"この{dev}のデータは、サーバーでは新しいスマホのものになっています。消すときは、新しいスマホの「せってい」から消してください。",
+	wp1Off: "つながっているときに消せます。",
+	wp2: "2. この{dev}のデータ",
+	wp2P: "記録、キャラクター、マイホーム、あかり、設定を、すべて消します。もとにはもどせません。",
+	wp2First:
+		"先に1をおしてください。2だけを消すと、サーバーに残ったデータを、あとから自分で消せなくなります。",
+	wp2Mark: "利用停止の印だけは残ります。",
+	wp2Go: "この{dev}のデータも消す",
+	wpKeep: "残しておきたい記録があるときは、先に「データを書き出す」を使ってください。",
+	wpLock: "データを消すには、おうちの人の番号がいります。",
+	m_wpAll: "この{dev}のデータを消しました"
+});
+const Wipe = {
+	/* the backup with the answer of the server and the month of birth beside it: it can be put back like every backup */
+	async file() {
+		let server = null,
+			why = "";
+		if (Presence.online) {
+			const {data, error} = await Friends.rpc("my_data").catch(e => ({error: e}));
+			if (error || !data || data.error) why = data?.error === "limit" ? "xpLimit" : "xpHalf";
+			else server = data;
+		} else if (!Presence.wiped) why = "xpHalf";
+		const o = {...Backup.make(), device: {birth: P.birth || null}, ...(server ? {server} : {})};
+		return {
+			why,
+			f: new File([JSON.stringify(o, null, 1)], t("xpName", {d: ymd(new Date())}), {type: "application/json"})
+		};
+	},
+	save() {
+		Ask.show(
+			t("dtOut"),
+			`<p>${esc(t("xpP"))}</p><p>${esc(t("xpP2"))}</p><p class="msg" role="status"></p><div class="askacts"><button type="button" class="btn main" data-go>${esc(t("xpGo"))}</button></div>`
+		);
+		const b = $("askB").querySelector("[data-go]"),
+			say = $("askB").querySelector(".msg");
+		let x = null;
+		b.onclick = async () => {
+			if (!x) {
+				b.disabled = true;
+				b.textContent = t("xpDoing");
+				x = await this.file();
+				b.disabled = false;
+				b.textContent = t("xpSave");
+				if (x.why) say.textContent = t(x.why);
+				/* the share sheet of iPhone and iPad opens only in a press of its own */
+				if (onIos()) return;
+			}
+			if (await giveFile(x.f, onIos())) say.textContent = (x.why ? t(x.why) : "") + t("xpOk");
+		};
+	},
+	async open() {
+		if (Lock.on && !(await Lock.pass(t("dtWipe"), t("wpLock")))) return;
+		this.draw();
+	},
+	draw(done) {
+		const mark = store.get("mark", null)?.k,
+			/* there is something on the server that this device can delete */
+			there = Safe.on && !Presence.left,
+			b = (k, x) =>
+				`<div class="askacts"><button type="button" class="btn danger" data-w="${k}">${esc(t(x))}</button></div>`;
+		Ask.show(
+			t("dtWipe"),
+			(done ? "" : `<p>${esc(t("wpKeep"))}</p>`) +
+				(Safe.on || Presence.left
+					? `<h3>${esc(t("wp1"))}</h3>` +
+						(Presence.wiped
+							? `<p role="status">${esc(t("wp1Ok"))}</p>`
+							: Presence.left
+								? `<p>${esc(t("wp1Moved"))}</p>`
+								: `<p>${esc(t("wp1P"))}</p><p class="note">${esc(t("wp1N"))}</p>${Presence.online ? b("server", "wp1Go") : `<p class="note">${esc(t("wp1Off"))}</p>`}`) +
+						`<h3>${esc(t("wp2"))}</h3>`
+					: "") +
+				`<p>${esc(t("wp2P"))}${mark ? esc(t("wp2Mark")) : ""}</p>${there ? `<p class="note">${esc(t("wp2First"))}</p>` : ""}${b("phone", "wp2Go")}<p class="msg err" role="alert"></p>`
+		);
+		$("askB").onclick = e => {
+			const x = e.target.closest("[data-w]");
+			if (x) Ask.twice(x, t("wp1Sure"), () => this[x.dataset.w](x));
+		};
+	},
+	err(k) {
+		const e = $("askB").querySelector(".err");
+		if (e) e.textContent = t(k);
+	},
+	async server(b) {
+		for (const x of $("askB").querySelectorAll("button")) x.disabled = true;
+		b.textContent = t("wp1Doing");
+		const {data, error} = await Friends.rpc("delete_my_account").catch(e => ({error: e}));
+		if (error || data !== "ok") {
+			this.draw();
+			return this.err("mvNet");
+		}
+		store.set("wiped", Date.now());
+		Presence.wiped = true;
+		Presence.moveOn();
+		await Presence.forget();
+		/* what was still waiting to be sent */
+		for (const k of ["outbox", "evq", "fbq", "blockq"]) store.set(k, []);
+		Chat.shut = [];
+		Net.render();
+		Safe.card();
+		this.draw(true);
+	},
+	/* nothing of this app stays in the browser, except the mark of a stop */
+	async phone() {
+		if (Backup.busy()) return this.err("mvBusy");
+		for (const x of $("askB").querySelectorAll("button")) x.disabled = true;
+		const mark = store.get("mark", null)?.k;
+		/* the empty shell that a moved account leaves behind */
+		if (Presence.left && !Presence.wiped && Presence.sb)
+			await Promise.race([
+				Presence.sb.rpc("delete_my_account").then(
+					() => {},
+					() => {}
+				),
+				new Promise(r => setTimeout(r, 4e3))
+			]);
+		store.reloading = true;
+		try {
+			/* other open tabs hear of it first and write nothing back */
+			localStorage.setItem(STORE_PRE + "gen", uid());
+			for (const k of Object.keys(localStorage))
+				if ((k.startsWith(STORE_PRE) && k !== STORE_PRE + "gen") || k.startsWith("tomoshibi.v1.") || isKey(k))
+					localStorage.removeItem(k);
+			if (mark) localStorage.setItem(STORE_PRE + "mark", JSON.stringify({k: mark}));
+			for (const k of Object.keys(sessionStorage))
+				if (k.startsWith("focusfamily.")) sessionStorage.removeItem(k);
+			sessionStorage.setItem("focusfamily.say", "m_wpAll");
+		} catch (e) {}
+		location.replace(location.pathname);
 	}
 };
 /* report and block, the same sheet from the profile card, a friend, a request, a member of a group, a line of the chat and a group.
@@ -18766,7 +19556,7 @@ const Buy = {
     <dl class="buy-dl">${rows.map(([k, x]) => `<dt>${esc(t(k))}</dt><dd>${esc(x)}</dd>`).join("")}</dl>
     ${this.age() == null ? this.ageForm() : cap ? `<p class="buy-minor"><b>${esc(t("bAskParent"))}</b>${esc(t("bCapLeft", {c: this.yen(cap), l: this.yen(Math.max(0, left))}))}${over ? `<br>${esc(t("bOverCap"))}` : ""}</p>` : ""}
     <button type="button" class="btn main buy-go" disabled aria-describedby="buySoon">${esc(t("bPayBtn", {y: this.yen(price)}))}</button>
-    <p class="note" id="buySoon">${esc(t("bSoonPay"))}</p>`;
+    <p class="note" id="buySoon">${esc(t(Lock.on ? "lkBuy" : "bSoonPay"))}</p>`;
 	},
 	law() {
 		const rows = [
@@ -19807,7 +20597,7 @@ function renderProf() {
 		safe = real ? `<button type="button" class="safe" data-pa="safe">${esc(t("frBlock"))}</button>` : "";
 	const acts = stop
 		? stop + safe
-		: real && Friends.ready
+		: real && Friends.ready && !Lock.on
 			? `<div class="pacts">${fst === "friend" ? `<span class="pill2">👥 ${esc(t("pfIsFriend"))}</span>` : fst === "pending" ? `<span class="pill2">${esc(t("frSent"))}</span>` : Safe.on && p.ask ? `<button type="button" class="sb2" data-pa="add" data-u="${esc(p.id)}" data-n="${esc(p.name)}">👥 ${esc(t("pfAdd"))}</button>` : ""}<button type="button" class="sb2 gift" data-pa="gift" data-u="${esc(p.id)}">🎁 ${esc(t("pfGift"))}</button>${safe}</div>`
 			: safe;
 	profDraw(`<button class="x" type="button" aria-label="${esc(t("bookEnd"))}">✕</button><div class="who"><span class="av" style="background:${esc(p.color || "#888")}"></span><div><b>${esc(p.name)}</b><small>${h ? "@" + esc(h) + " · " : ""}${esc(badge)} · ${esc(statusOf(p))}${p.solo ? " · " + esc(t("lbSolo")) : ""}</small></div></div>${me && P.nickAuto ? `<p class="pnote">${esc(t("pfAuto"))}</p><div class="pacts"><button type="button" class="sb2" data-pa="name">${esc(t("pfName"))}</button></div>` : ""}
@@ -24458,10 +25248,10 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 				cls: p.kind === "me" ? "me" : p.kind === "tab" ? "real" + (p.friend ? " friend" : "") : "",
 				html:
 					p.kind === "me"
-						? `${p.phase === "focus" || p.phase === "break" ? `<i style="background:${brk ? "#7fd28f" : "#ff9a4a"}"></i>` : ""}<b class="you">${esc(t("youTag"))}</b>${flagOf(p.cc) ? `<span class="fl">${flagOf(p.cc)}</span>` : ""}${p.phase === "focus" && p.since ? ` ${esc(tagTime(p))}` : ""}`
+						? `${p.phase === "focus" || p.phase === "break" ? `<i style="background:${brk ? "#7fd28f" : "#ff9a4a"}"></i>` : ""}<b class="you">${esc(t("youTag"))}</b>${p.phase === "focus" && p.since ? ` ${esc(tagTime(p))}` : ""}`
 						: p.kind === "sample"
 							? `<i style="background:${p.solo ? "#b48cff" : brk ? "#7fd28f" : "#ff9a4a"}"></i>${esc(p.name)}${smpMark()}`
-							: `<i style="background:${p.solo ? "#b48cff" : brk ? "#7fd28f" : "#ff9a4a"}"></i>${esc(p.name)}${flagOf(p.cc) ? `<span class="fl">${flagOf(p.cc)}</span>` : ""} · ${p.solo ? esc(t("lbSolo")) : brk ? `<b class="brk">${esc(t("breakTag"))}</b>` : esc(tagTime(p))}`
+							: `<i style="background:${p.solo ? "#b48cff" : brk ? "#7fd28f" : "#ff9a4a"}"></i>${esc(p.name)} · ${p.solo ? esc(t("lbSolo")) : brk ? `<b class="brk">${esc(t("breakTag"))}</b>` : esc(tagTime(p))}`
 			};
 		});
 	};
@@ -30890,7 +31680,10 @@ Object.assign(I18N.ja, {
 	ins3: "「ホーム画面に追加」をえらんで、「追加」をおします。",
 	ins4: "ホーム画面のFocusfamilyを開きます。「バックアップから戻す」をえらんで、はりつけます。",
 	insFr: "友だちとグループは、ホーム画面のアプリでもう一度つなぎます。",
-	insOld: "前に使っていた記録を、ここに戻せます。"
+	insOld: "前に使っていた記録を、ここに戻せます。",
+	insMvP: "ホーム画面のアプリは、はじめは空です。記録も友だちも、引っこしコードで持っていきます。",
+	insMv1: "引っこしコードを作って、コピーします。10分間、1回だけ使えます。だれにも教えないでください。",
+	insMv4: "ホーム画面のFocusfamilyを開きます。「引っこしコードを入れる」をおして、はりつけます。"
 });
 let pwaEv = null;
 addEventListener("beforeinstallprompt", e => {
@@ -30918,13 +31711,15 @@ const Install = {
 		e.prompt();
 		return (await e.userChoice).outcome === "accepted";
 	},
-	/* on iPhone friends stay with the browser, so somebody who has some is not talked into it */
+	/* the account can go along with a code (Move) */
+	code: () => Move.can() && Presence.online,
+	/* without the code friends stay with the browser on iPhone, so somebody who has some is not talked into it */
 	due() {
 		return (
 			!this.on &&
 			(P.inst?.n || 0) < 2 &&
 			P.inst?.d !== dayKey(now()) &&
-			!!(pwaEv || (this.ios && !this.mates()))
+			!!(pwaEv || (this.ios && (!this.mates() || this.code())))
 		);
 	},
 	offer(el) {
@@ -30943,9 +31738,15 @@ const Install = {
 		el.querySelector(".racts").prepend(d);
 	},
 	steps() {
-		$("insFr").hidden = !this.mates();
-		$("ins1").textContent = t("ins1");
+		const mv = this.code();
+		$("insFr").hidden = mv || !this.mates();
+		$("insP").textContent = t(mv ? "insMvP" : "insP");
+		$("ins1").textContent = t(mv ? "insMv1" : "ins1");
+		$("ins4").textContent = t(mv ? "insMv4" : "ins4");
 		$("insCopy").hidden = false;
+		$("insCopy").textContent = t(mv ? "mvMake" : "bkCopy");
+		$("insCopy").dataset.mv = mv ? "1" : "";
+		$("insCode").innerHTML = "";
 		$("inst").showModal();
 	},
 	/* the first screen of the empty app on the home screen */
@@ -30957,10 +31758,24 @@ const Install = {
 		d.innerHTML = `<p>${esc(t("insOld"))}</p><button type="button" class="btn">${esc(t("bkBack"))}</button>`;
 		d.querySelector("button").onclick = () => Backup.open();
 		$("cc").querySelector(".sh").after(d);
+		Move.first();
 	}
 };
 addEventListener("appinstalled", () => Install.ok("prompt"));
 $("insCopy").onclick = async () => {
+	const b = $("insCopy");
+	if (b.dataset.mv === "2") return Move.copy(b);
+	if (b.dataset.mv) {
+		b.disabled = true;
+		b.textContent = t("mvMaking");
+		const stuck = Move.live() ? "" : await Move.make().catch(() => "mvNet");
+		b.disabled = false;
+		b.textContent = t(stuck ? "mvMake" : "mvCopy");
+		if (stuck) return void ($("insCode").innerHTML = `<p class="msg err">${esc(t(stuck))}</p>`);
+		$("insCode").innerHTML = Move.big(Move.mine.code);
+		b.dataset.mv = "2";
+		return;
+	}
 	const ok = await Backup.copy();
 	$("ins1").textContent = t(ok ? "ins1ok" : "bkNoCopy");
 	if (ok) $("insCopy").hidden = true;
@@ -31058,6 +31873,11 @@ $("askOn").onchange = async e => {
 };
 $("b-age").onclick = () => Safe.askAge();
 $("b-blk").onclick = () => Blocks.open();
+$("b-mvOut").onclick = () => Move.out();
+$("b-mvIn").onclick = () => Move.in();
+$("b-export").onclick = () => Wipe.save();
+$("b-wipe").onclick = () => Wipe.open();
+$("b-lock").onclick = () => (Lock.on ? Lock.off() : Lock.start());
 $("b-link").onclick = async () => {
 	if (!(await Ask.yes(t("pvLinkQ"), t("pvLinkN"), t("pvLinkGo")))) return;
 	msg((await Friends.myLink(true)) ? "pvLinkOk" : "fr_error");
@@ -31626,34 +32446,44 @@ const Backup = {
 		$("bkOut").hidden = true;
 		if (!$("bkd").open) $("bkd").showModal();
 	},
-	async look(text) {
-		const err = k => {
-			$("bkErr").textContent = k ? t(k) : "";
-		};
-		err("");
-		if (!text.trim()) return err("bkEmpty");
+	/* {d, rows, v2} from a text, or the key of what is wrong with it */
+	async read(text) {
 		let d;
 		try {
 			d = await Pack.unpack(text);
 			if (d?.app !== "focusfamily") throw 0;
 			if (d.v === 2) {
 				if (!isObj(d.keys) || !isObj(d.keys.prefs) || !Array.isArray(d.keys.sessions)) throw 0;
-			} else if (d.v > 2) return err("bkNew");
+			} else if (d.v > 2) return "bkNew";
 			else if (!Array.isArray(d.sessions)) throw 0;
 		} catch (e) {
-			return err(e.message === "old" ? "bkOldWeb" : "bkBad");
+			return e.message === "old" ? "bkOldWeb" : "bkBad";
 		}
-		if (d.v === 2 && (d.keys.prefs.v | 0) > MIGRATIONS.length) return err("bkNew");
-		$("bk").value = "";
+		if (d.v === 2 && (d.keys.prefs.v | 0) > MIGRATIONS.length) return "bkNew";
 		d = cleanIn(d);
-		const v2 = d.v === 2,
-			rows = cleanRows(v2 ? d.keys.sessions : d.sessions),
-			at = new Date(d.at);
-		this.got = {d, rows, v2};
-		const line = (k, v) => `<dt>${esc(t(k))}</dt><dd>${esc(v)}</dd>`,
+		const v2 = d.v === 2;
+		return {d, v2, rows: cleanRows(v2 ? d.keys.sessions : d.sessions)};
+	},
+	/* what is in it, beside what this device has now */
+	sum({d, rows, v2}) {
+		const at = new Date(d.at),
+			line = (k, v) => `<dt>${esc(t(k))}</dt><dd>${esc(v)}</dd>`,
 			rec = a => t("bkRecV", {n: a.length, t: hmFmt(sumMin(a))});
+		return `<dl class="bksum">${v2 && !isNaN(at) ? line("bkWhen", this.day(at)) : ""}${v2 ? line("bkName", String(d.keys.prefs.nick || "") || t("bkNoName")) : ""}${line("bkRec", rec(rows))}${v2 ? line("akari", (+d.keys.mycity?.akari || 0).toLocaleString()) : ""}${line("bkNow", rec(sessions))}</dl>`;
+	},
+	async look(text) {
+		const err = k => {
+			$("bkErr").textContent = k ? t(k) : "";
+		};
+		err("");
+		if (!text.trim()) return err("bkEmpty");
+		const g = await this.read(text);
+		if (typeof g === "string") return err(g);
+		$("bk").value = "";
+		this.got = g;
 		$("bkOut").innerHTML =
-			`<dl class="bksum">${v2 && !isNaN(at) ? line("bkWhen", this.day(at)) : ""}${v2 ? line("bkName", String(d.keys.prefs.nick || "") || t("bkNoName")) : ""}${line("bkRec", rec(rows))}${v2 ? line("akari", (+d.keys.mycity?.akari || 0).toLocaleString()) : ""}${line("bkNow", rec(sessions))}</dl><p>${esc(t(v2 ? "bkSwap" : "bkAdd"))}${esc(t("bkOnce"))}</p><div class="acts"><button type="button" class="btn main" id="bkDo">${esc(t("bkDo"))}</button><button type="button" class="btn" id="bkNo">${esc(t("bkNo"))}</button></div>`;
+			this.sum(g) +
+			`<p>${esc(t(g.v2 ? "bkSwap" : "bkAdd"))}${esc(t("bkOnce"))}</p><div class="acts"><button type="button" class="btn main" id="bkDo">${esc(t("bkDo"))}</button><button type="button" class="btn" id="bkNo">${esc(t("bkNo"))}</button></div>`;
 		$("bkDo").onclick = () => this.put();
 		$("bkNo").onclick = () => $("bkd").close();
 		$("bkIn").hidden = true;
@@ -31663,12 +32493,17 @@ const Backup = {
 	},
 	/* a session is running here or in another tab */
 	busy: () => RUN(S.phase) || RUN(store.get("timer", {}).phase),
-	/* all keys at once or none; then every open tab starts again from the new state */
-	swap(next, say) {
+	/* all keys at once or none: the way back, or null when there is no room */
+	write(next) {
 		const old = {},
 			done = [],
 			set = (k, v) =>
-				v == null ? localStorage.removeItem(STORE_PRE + k) : localStorage.setItem(STORE_PRE + k, v);
+				v == null ? localStorage.removeItem(STORE_PRE + k) : localStorage.setItem(STORE_PRE + k, v),
+			back = () => {
+				/* take back first what grew, so that the old state fits again */
+				for (const k of done) set(k, null);
+				for (const k of done) set(k, old[k]);
+			};
 		try {
 			for (const k in next) {
 				old[k] = store.raw(k);
@@ -31676,11 +32511,17 @@ const Backup = {
 				done.push(k);
 			}
 		} catch (e) {
-			/* take back first what grew, so that the old state fits again */
-			for (const k of done) set(k, null);
-			for (const k of done) set(k, old[k]);
-			return false;
+			back();
+			return null;
 		}
+		return back;
+	},
+	/* …then every open tab starts again from the new state */
+	swap(next, say) {
+		if (!this.write(next)) return false;
+		return this.restart(say);
+	},
+	restart(say) {
 		store.mem = {};
 		store.reloading = true;
 		localStorage.setItem(STORE_PRE + "gen", uid());
@@ -31699,6 +32540,15 @@ const Backup = {
 		store.pull("sessions");
 		const undo = {at: Date.now(), code: await Pack.pack(this.make(true))};
 		if (!store.put("undo", JSON.stringify(undo))) return err("bkNoRoom");
+		const next = this.next(g);
+		track("restore", {v: g.v2 ? 2 : 1, n: g.rows.length});
+		if (!this.swap(next, "m_bkDone")) {
+			localStorage.removeItem(STORE_PRE + "undo");
+			err("bkNoRoom");
+		}
+	},
+	/* every key as it is after putting g back: the records of both, the rest from g */
+	next(g) {
 		const next = {sessions: joinSessions(sessions, g.rows)};
 		if (g.v2) {
 			for (const [k, v] of Object.entries(g.d.keys))
@@ -31707,6 +32557,8 @@ const Backup = {
 				id: P.id,
 				birth: P.birth,
 				instOk: P.instOk,
+				/* a lock for families is never lost by putting something back */
+				lock: P.lock || (Lock.ok(next.prefs.lock) ? next.prefs.lock : null),
 				lang: "ja",
 				seat: -1,
 				solo: false,
@@ -31736,11 +32588,7 @@ const Backup = {
 				)
 					Q.exams.push({id: uid(), name: String(e.name).slice(0, 24), date: e.date});
 		}
-		track("restore", {v: g.v2 ? 2 : 1, n: g.rows.length});
-		if (!this.swap(next, "m_bkDone")) {
-			localStorage.removeItem(STORE_PRE + "undo");
-			err("bkNoRoom");
-		}
+		return next;
 	},
 	/* the state from before the last バックアップから戻す; sessions finished since then stay */
 	async undo() {
@@ -31757,6 +32605,7 @@ const Backup = {
 				sessions.filter(s => s.start > u.at)
 			);
 			k.undo = null;
+			k.prefs.lock = P.lock || null;
 			if (!this.swap(k, "m_bkUndone")) say("bkNoRoom");
 		} catch (e) {
 			say("bkBad");
@@ -31828,7 +32677,7 @@ setInterval(() => {
 	} catch (e) {}
 	if (say) {
 		sessionStorage.removeItem("focusfamily.say");
-		if (/^m_bk\w+$/.test(say)) setTimeout(() => msg(say), 1500);
+		if (/^m_(bk|mv|wp)\w+$/.test(say)) setTimeout(() => msg(say), 1500);
 	}
 }
 /* ================= Tomoru, story chapters and Tomoru's growing light (all drawn in code) ================= */

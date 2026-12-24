@@ -67,7 +67,9 @@ const OPEN = {
 	"sp.name": () => pushed(page, "spots", "name"),
 	"sp.sub": () => pushed(page, "spots", "sub"),
 	"ExamAsk.kind": () => ["tplHigh", "tplUni"],
-	"say": () => ["m_bkDone", "m_bkUndone"]
+	"say": () => ["m_bkDone", "m_bkUndone", "m_mvDone", "m_wpAll"],
+	/* why a move to another phone cannot go on (Move) */
+	"stuck": () => ["mvBusy", "mvNet", "mvBig", "mvLimit", "mvFull", "mvDoneP", "mvLen", "mvNo", "mvTry", "mvSelf", "mvBad", "mvOldWeb", "bkNew", "bkNoRoom", "mvLate"]
 };
 /* never shown: the choice of a language is hidden while the app is Japanese only */
 const HIDDEN = new Set(["English"]);

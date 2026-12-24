@@ -33,7 +33,7 @@ No single .glb over 1.5 MB. A line with `*` is the sum of the files it matches.
 | `assets/chibi.glb` | 640 | always, first: people, creator, closet |
 | `assets/plaza.glb` | 620 | town |
 | `assets/plaza.json` | 5 | town |
-| `assets/buildings.glb` | 430 | town |
+| `assets/buildings.glb` | 410 | town |
 | `assets/bld/library.glb` | 450 | town |
 | `assets/props.glb` | 20 | rooms, My Home (fetched ahead 4 s after the town stands) |
 | `assets/kaykit.glb` | 190 | rooms, My Home (same) |
@@ -56,7 +56,7 @@ No single .glb over 1.5 MB. A line with `*` is the sum of the files it matches.
 
 ## One frame (triangles, draw calls)
 
-Counted at the WebGL calls, normal quality, 1280x800, with the sample people. `<room>` is the view from above, `<room>-seat` the seated view. The first pair is an ordinary frame. The second pair is the frame that also draws the shadows, and with them everybody outside the picture: only when somebody sits down, stands up or walks (in the town at most 4 times a second), never for breathing or the train. The simple rooms have no shadows; there the second pair is only the frame after a change. "Pictures" is the memory of all pictures on surfaces, drawn in code or from the 3D files (4 bytes a point and a third more for the smaller copies).
+Counted at the WebGL calls, normal quality, 1280x800, with the sample people. `<room>` is the view from above, `<room>-seat` the seated view. The first pair is an ordinary frame. The second pair is the frame that also draws the shadows, and with them everybody outside the picture: only when somebody sits down, stands up or walks (in the town at most 4 times a second), never for breathing or the train. The simple rooms have no shadows; there the second pair is only the frame after a change. "Pictures" is the memory of all pictures on surfaces, drawn in code or from the 3D files (4 bytes a point and a third more for the smaller copies; a picture that is drawn again counts once).
 
 Until 2026-12-23 `scenes.mjs` photographed every room with the seats of the library (they are laid out when the page starts). "Before" still has those numbers; the limits and "Measured" are with each room's own seats. The views from above show the whole room since then: a few more draw calls (all walls, all seats, the ground, coarser shapes for people further away), fewer triangles.
 
@@ -64,7 +64,7 @@ Raised on 2026-12-23: `night` and `night-seat`, because the late-night hall got 
 
 | Scene | Triangles | Draw calls | Triangles, moved | Draw calls, moved | Pictures (kB) | Measured 2026-12-23 | Before |
 |---|---|---|---|---|---|---|---|
-| `town` | 265,000 | 118 | 530,000 | 208 | 46,500 | 254,374 / 113, 506,528 / 201, 45,187 kB | 253,863 / 152, 508,331 / 282 |
+| `town` | 265,000 | 118 | 530,000 | 208 | 46,500 | 246,983 / 92, 485,909 / 155, 46,428 kB (24 December, three 見本 people; 24 real ones add 30,000 triangles and no draw call) | 253,863 / 152, 508,331 / 282 |
 | `home` | 30,000 | 147 | 30,000 | 147 | 58,500 | 26,714 / 141, 26,714 / 141, 56,465 kB | 12,765 / 80, 25,495 / 139 |
 | `grand` | 380,000 | 112 | 730,000 | 164 | 48,500 | 367,063 / 108, 710,096 / 159, 46,849 kB | 1,390,163 / 524, 2,755,457 / 828 |
 | `grand-seat` | 280,000 | 81 | 770,000 | 154 | 48,500 | 261,044 / 77, 742,594 / 150, 46,849 kB | 1,333,568 / 153, 2,677,329 / 450 |
@@ -163,6 +163,14 @@ The graphics context can go away at any moment, also in the middle of building (
 - In the files of `shade: 1` (`tools/pack-glb.mjs`) only the red channel holds the shade, which packs three times smaller; `greyShade` in index.html makes it grey again. A new file of this kind needs its name in `SHADE_FILES`. `props.glb` has real colours instead: alpha 1 keeps the own colour (pages, bands), alpha 0 takes the colour of the desk, .25 and .5 are the two upper covers of a pile, which get one of four colours each by their place (`bookMat`).
 - **On the ground** (`standOn` in index.html): one draw call paints a soft dark rim around the foot of everything that stands on the floor of a room, 2 triangles each, also in かるい. It reads the places from the shapes themselves, so a new shelf or plant needs nothing. The shade of a wall goes away with the wall (`uShown`), and My Home gets a new one at every change (`my.stands`). In the town the places come from the layout of the houses, trees and lamps.
 - **A free chair** is a pale ring on the floor (`freeRing`, one draw call), only while the student is choosing. Chairs have the colours of their room (`CHAIR`, a new room needs a line; a fourth colour for the ring where the floor is white). In the late-night hall and the library the desks hide the floor: there it lies around the back of the chair (`closed`). Whoever sits gets clothes that end on the seat (`onSeat` in js/chibi.js). Check: `node tools/chairtest.mjs`.
+
+## The town shows who studies
+
+- **Houses** (`tools/blender/buildings.py`): every house has one large sign of what it is on its roof (clock tower, moon, parasols, cup, blossom, telescope, star, seedling, books), its own roof, two tones on the walls and flower boxes. The opening view looks at the ring from the south and from above, so the front houses show their back: no wall is empty, and the sign can be read from every side. A house is one shape in many colours: green in its vertex colours is the number of the colour in its list `pal`, red the shade. One draw call for the walls, one for the windows.
+- **The library** is a painted model. Its lawn and bushes take the colour of the town's grass (`uLawn` in `litLibrary`), everything else keeps the colours the person chose.
+- **People** (`js/folk.js`, `townLife`): as many as really study now, 24 at the most (12 in the light quality). While hardly anybody is there, up to three 見本 people in soft colours with their sign, by the same rule as in a room. A figure stands for a number, never for a person. Three draw calls, one for each hairstyle, and one each for the shade and the signs. They move by the clock of the train and obey its rules: nothing moves with less motion, 20 s after the last touch 10 frames a second, none after 60 s.
+- **Numbers**: a board at every door shows the real number, 「あいています」 while nobody is there or the number is unknown, or how much study time a closed place still needs. The windows of a house are brighter the more people study inside (`litBy`), by day too. From far away the number stands beside the name of an open place; on phones a closed place shows only its lock where the name would be wider than the house.
+- `node tools/folktest.mjs` checks all of this.
 
 ## How a 3D file gets small
 

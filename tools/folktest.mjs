@@ -72,6 +72,7 @@ if (on("town")) {
 		const over = tags.flatMap((x, i) => tags.slice(i + 1).filter(y => Math.min(x.r, y.r) - Math.max(x.l, y.l) > 2 && Math.min(x.b, y.b) - Math.max(x.t, y.t) > 2).map(y => x.say + "/" + y.say));
 		say(!over.length, `${name}: no name lies on another`, over.join(" "));
 		say(tags.some(x => !x.lock) && tags.every(x => x.say.trim().length > 1), `${name}: every sign says its name, also a small lock`, tags.map(x => x.say).join("|").slice(0, 160));
+		say(tags.filter(x => /\d人/.test(x.say)).length >= 1, `${name}: the number stands beside the name of an open place`, tags.map(x => x.say).join("|").slice(0, 160));
 		say((await now({grand: 60})).real <= MOST, `${name}: never more than ${MOST}`);
 		v = await now({});
 		say(!v.real && v.sample === 3, `${name}: everybody has gone home: the 見本 people come back`, JSON.stringify([v.real, v.sample]));

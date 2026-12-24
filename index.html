@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-h7mvfWv71Bqu/RhWkGQ7QNd5Rc7O3IRA5Ifll7M1f88=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-urzkFSxesYzoJ0Gqy0iwEMd5frq18x/wgfAVVRIrJU8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-BTaFVSnQqsr4loRNW1SBRVXONDa//eEw35kTODvf1vE=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-3yl51qWQgXrChAjRZeLyeOTpePyFdzkSG4gw/8POHV0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -169,7 +169,7 @@ addEventListener("unhandledrejection", e => Oops.note(e.reason));
 		"./js/avatar.js": "./js/avatar.js?v=a26f3b",
 		"./js/chibi.js": "./js/chibi.js?v=616652",
 		"./js/day.js": "./js/day.js?v=9760f6",
-		"./js/folk.js": "./js/folk.js?v=82b05c",
+		"./js/folk.js": "./js/folk.js?v=255b28",
 		"./js/journey.js": "./js/journey.js?v=589615",
 		"./js/qr.js": "./js/qr.js?v=699684",
 		"./js/story.js": "./js/story.js?v=216db7",
@@ -498,6 +498,13 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 	font-size:var(--fs-2)
 }
 /* closed places are smaller and stand behind the open ones */
+/* from far away the number of people stands beside the name */
+.tag.big.far em{
+	margin-left:var(--space-2);
+	font-style:normal;
+	font-weight:500;
+	color:var(--soft)
+}
 .stage .tag.big.lock.far{
 	padding:2px var(--space-2)!important;
 	min-height:24px;
@@ -512,6 +519,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 	align-items:center;
 	justify-content:center;
 	border-radius:50%
+}
+/* the finger may land beside the small lock */
+.tag.big.lock.tiny::before{
+	content:"";
+	position:absolute;
+	inset:-10px
 }
 .tag.big b{
 	font-size:var(--fs-3)
@@ -10747,7 +10760,7 @@ const FILES = {
 	"js/avatar.js": "a26f3b",
 	"js/chibi.js": "616652",
 	"js/day.js": "9760f6",
-	"js/folk.js": "82b05c",
+	"js/folk.js": "255b28",
 	"js/journey.js": "589615",
 	"js/qr.js": "699684",
 	"js/story.js": "216db7",
@@ -25203,7 +25216,7 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 							(tiny ? " tiny" : "") +
 							(Coach.k === "coachTown" && sp.key === Coach.GOAL ? " aim" : ""),
 						html:
-							`<b>${lk ? ic("lock", "lk") : sp.map ? '<i class="pin"></i>' : ""}${tiny ? "" : (sp.map ? crownOf(sp.map) : "") + esc(t(sp.name))}</b>` +
+							`<b>${lk ? ic("lock", "lk") : sp.map ? '<i class="pin"></i>' : ""}${tiny ? "" : (sp.map ? crownOf(sp.map) : "") + esc(t(sp.name))}${far && !lk && sp.map && who(sp.map).r ? `<em>${esc(t("peopleN", {n: who(sp.map).r}))}</em>` : ""}</b>` +
 							(x => (far || !x ? "" : `<span>${esc(x)}</span>`))(
 								sp.map
 									? [lk && t("leftShort", {left: leftFor(sp.map)}), whoShort(who(sp.map))]
@@ -28325,12 +28338,14 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			c = document.createElement("canvas"),
 			CW = 256,
 			CH2 = 128;
-		c.width = CW * 4;
-		c.height = CH2 * 3;
+		/* drawn as if 1024 points wide, kept at three quarters of it: nobody comes nearer than a few metres */
+		c.width = CW * 3;
+		c.height = CH2 * 2.25;
 		const g = c.getContext("2d"),
 			tx = new THREE.CanvasTexture(c);
 		tx.colorSpace = THREE.SRGBColorSpace;
 		tx.anisotropy = 4;
+		g.scale(0.75, 0.75);
 		const words = (s, x, y, px, col, w) => {
 			g.font = `700 ${px}px "Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif`;
 			g.textAlign = "center";

@@ -74,7 +74,7 @@ export function crowd(lay, {seed = 1, weigh = () => 0} = {}) {
       if (gone) all.splice(0, all.length, ...all.filter(f => !f.gone)) }};
 }
 
-/* ---------- what they look like: the proportions of our characters (docs/character/model-sheet.json) in about 700 triangles ---------- */
+/* ---------- what they look like: the proportions of our characters (docs/character/model-sheet.json) in about 1,450 triangles (24 of them: 35,000) ---------- */
 const HIP = .46, CLOTH = 0, HAIR = 1, SKIN = 2, PANTS = 3, OWN = 4, STILL = 0, LEG = 1, ARM = 3, BOOK = 5;
 export function figure(THREE, style) {
   const pos = [], nor = [], col = [], part = [], ix = [], v = new THREE.Vector3(), nm = new THREE.Matrix3();

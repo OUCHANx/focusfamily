@@ -12,6 +12,7 @@ A map for whoever changes the code. `node tools/docstest.mjs` checks that every 
 | `js/avatar.js`, `js/chibi.js` | options and skins of a character; the 3D character itself |
 | `js/day.js` | the rules of today's goal, the three small tasks, the rhythm of the week, the reward sums, rest at night and on long days, the calendar file (`docs/design/rewards.md`); no screen, no storage |
 | `js/journey.js` | the road: when places, looks, chapters, episodes and forms of the character open; the character drawn as SVG |
+| `js/folk.js` | the people who walk through the town and read on its benches: where everybody is follows from the time and from the real number of students (`townLife` in index.html) |
 | `js/story.js` | words and pictures of the story, loaded when a part is shown |
 | `js/qr.js`, `js/week.js` | QR codes; the picture of one week. Both are loaded only when they are needed |
 | `config.js` | address and public key of the database; empty = preview between tabs of one browser |

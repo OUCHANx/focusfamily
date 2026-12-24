@@ -9813,6 +9813,10 @@ body.inroom .stage:has(#b-chat:not([hidden])) .hud.tl{
 .stage .hud .round.view{
 	width:auto
 }
+/* until the 3D room stands the button has no word yet: no empty strip */
+.stage .hud .round.view:empty{
+	display:none
+}
 @media(max-width:599.98px){
 	/* the number of people and the days until the exam do not both fit: the people win */
 	#placeChip:not(.one) .pc-cd,.stage .hud.tl:has(#netChip:not([hidden])) .pc-cd{

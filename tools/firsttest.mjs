@@ -137,7 +137,7 @@ await part("c", async () => {
 	});
 	ok("c: no name tag under a chip, the bar or the edge", !under.length, under);
 	await v.tap("#placeChip");
-	await v.until(() => /えらぼう/.test(document.querySelector("#coach").innerText), null, 5000, "coach follows into the list");
+	await v.until(() => /選ぼう/.test(document.querySelector("#coach").innerText), null, 5000, "coach follows into the list");
 	await wait(500);
 	ok("c: the coach leaves the list free", !meet(await v.box("#coach"), await v.box("#places")), [await v.box("#coach"), await v.box("#places")]);
 	await shot(v, "coach-places");

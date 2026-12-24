@@ -28,23 +28,28 @@ Three base colours for the large surfaces, one accent for small things (at most 
 
 | Room | Base colours | Accent | Light |
 |---|---|---|---|
-| 中央図書館 `grand` | walnut #5a3523, parchment #cfc2ad, desk leather #2f4f3c | burgundy #5a2440 (carpet) | #ffe3c8 |
-| 放課後の教室 `class` | honey wood #b07a4a, plaster #efe0c4, blackboard #2f4a3a | gold #e0b050 | #ffe2c4 |
-| カフェ・ブルーム `bloom` | plaster #efe6da, sage #66806a, walnut #7a4a2e | terracotta #c97a5a (arches, sign, flowers) | #ffd2a8 |
-| 夜行列車ほしぞら号 `train` | night blue #27314f, cream #e8dcc4, walnut #7a4a2e | burgundy #7a2a34 (runner) | #ffd2a0 |
-| カフェ・よあけ `cafe` | soft brick #93604a, coffee #5a3523, oak #a8784a | brass #d8a85a | #ffc890 |
-| 大灯台の展望室 `light` | ivory #e6dccb, walnut #7a4a2e, sea blue #3f5a7c | brass #b07a3c | #ffd27a |
-| 天文台 `obs` | night violet #2a2440, slate #50567c, dark wood #5a3a24 | gold #c9a24a | #c8b8ff |
-| 温室 `green` | soft terracotta #ae7159, leaf #4f8a48, oak #9a6a3e | white iron #f0f2f0 | #ffe0a8 |
-| 和の自習室 `wa` | straw #c9c08a, clay plaster #cdb78f, dark wood #5a3a24 | one red #c0302a (seal, a flower) | through the paper: #ffecd0, at night #ffcf94 |
-| 屋上テラス `roof` | deck wood #8a6a4e, slate #3a3a48, leaf #3f8a45 | warm bulbs #ffd27a | #ffc890 |
-| 深夜の自習室 `night` | cream #e0cfb2, walnut #7a4a2e, night blue #36415f | gold #e0b050 (kettle, notes) | #ffdcb0, low along the walls |
+| 中央図書館 `grand` | honey parquet #f1c994, white pillars, sea green #2fa7a8 (runner, desk leather) | coral #ff8d6e (seats), gold | sun through the tall windows |
+| 放課後の教室 `class` | light oak #f0c48e, cream wall, mint panels #a5e0c2, green board | sky blue doors, coloured lockers | low sun from the window side |
+| カフェ・ブルーム `bloom` | rose #ffe4ea, white and pink floor, mint #9fe0c0 | coral pink #f77f9f | soft morning through round windows |
+| 夜行列車ほしぞら号 `train` | night blue #4a5cb4, cream with stars #fff0d2, warm wood | red runner #f27a6c, gold | warm globes under the ceiling, blue windows |
+| カフェ・よあけ `cafe` | cream wall with peach bricks #f6b999, teal #35b3c2, light oak | coral #ff8d6e | sunrise side, coloured hanging lamps |
+| 大灯台の展望室 `light` | white, sky blue #7cc4ee, light oak | coral roof and rail, gold | the sea all around |
+| 天文台 `obs` | lilac #d3c2ff, night blue #6f78d4, white | gold stars #ffe9a8 | blue from outside, warm from the middle |
+| 温室 `green` | cream and peach tiles #f7c3a2, white iron, fresh leaves | yellow and pink flowers | noon through glass |
+| 和の自習室 `wa` | fresh straw, warm white, light wood #e6bd8a | blue seams #5a76c8, one red doll | through the paper of the shoji |
+| 屋上テラス `roof` | light deck #f0cd9c, white, sky blue | yellow seats #ffd35c, pennants | open sky, bulbs in the evening |
+| 深夜の自習室 `night` | violet #7d74d2, lilac with stars #c3b6f0, warm desks | gold #ffe08a | warm rings of light, the lit town in the window |
 
+- Every room is a page of the same bright picture book: two or three clear leading colours that match its house in the town, white that stays white, light warm wood, fresh leaves. The shade is coloured (lilac, blue, rose), never grey and never brown.
+- Large surfaces get a computed pattern (`paint(kind, …)`, `WM()` for wood; `js/paint.js`): boards, parquet, tiles, bricks, straw mats, stars, dots. No picture files for them, joints of two shades of the same colour, and the pattern fades out before it could flicker.
+- Plants are heaps of leaves or flat fans of long leaves (`heap()`, `plant()`), in two or three greens, with a few flowers; never round balls on a stick alone.
+- The same light everywhere (`GRADE.room`): one main light with a direction, a coloured sky light, lamps as accents. Evening is golden with violet shade, night is blue with lit lamps; a room is never so dark that one cannot read its colours.
+- The creator and the closet use `previewLight` (soft from the front, on a small round stand) before the pastel background `--figure`.
 - Furniture of the rooms comes from one kit (`tools/blender/props.py` → `props.glb`): `top`, `legs`, `trestle`, `foot`, `counter`, `frame`, `cushion` and `board`. In the app `piece(name, w, h, d, …)`, `table()`, `deskEach()` and `counterAt()` pull a part to its size without stretching the round corners. Do not build a new desk, bench or counter from sharp boxes.
 - People at a desk do things (`doing()`): write line by line, turn a page, look up, sip, nod, stretch; every person has a time of their own. The camera of a seat shows my face turned by about 30 degrees where there is room, otherwise it looks from high over my shoulder (the back of the head at most 15 % of the picture); what is nearer than 1 m to the lens is not drawn (`veil()`).
-- The furniture and plants from KayKit are pulled towards `PAL` when their file is built (`tint()` in tools/blender/kaykit.py); do not put a second tint on them in the app.
+- The furniture and plants from KayKit are pulled towards `PAL` when their file is built (`tint()` in tools/blender/kaykit.py). The app only lifts their dark browns, in one place (`kaykitParts`); the cactus stands in the rooms are plants of our own.
 - 和の自習室 has no lanterns: by day the light comes through the paper of the shoji with the shade of the bamboo on it, at night from the walkway behind them.
-- 深夜の自習室 is the calm room of the serious ones, not an office: no white desks, no plain colours on the partitions, a window with the lit town, light along the foot of the walls instead of lamps.
+- 深夜の自習室 is the calm room of the serious ones, not an office: no white desks, no plain colours on the partitions, a window with the lit town, rings of light under the ceiling, no lamps on the desks.
 - The 灯り精 on my desk (`sprShape`) is a small figure with a face, one more thing about it in every stage (たね火: a tuft of fire, ほたる: wings, ろうそく: a flame, ランタン: cap and handle, 灯台: a roof). It is matte, stands beside the book and looks at the student; its shine is soft and weak, strongest at night. It must never look like a lamp.
 
 ## Type

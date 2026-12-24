@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-gnXRnk1C4OPCljKyokTP4+Xg/N4Vl+hExD0741bTYwg=' 'sha256-j6IqwJTfGq/lBS4La2j21EiWAXZbTt04ffI4ldKCXu4=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-uytgS8VxpVo89kvfCqnXY/d55+NA1wX6cI09KibbTfw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-gnXRnk1C4OPCljKyokTP4+Xg/N4Vl+hExD0741bTYwg=' 'sha256-j6IqwJTfGq/lBS4La2j21EiWAXZbTt04ffI4ldKCXu4=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-lSI0Ym1L8sHldX0xV/MuGRM6DKcR4CngaV2LiVJuwOk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -23951,7 +23951,7 @@ const kaykitParts = partGroup(async () => {
 		const b = geo.boundingBox;
 		geo.translate(-(b.min.x + b.max.x) / 2, -b.min.y, -(b.min.z + b.max.z) / 2);
 		/* the dark browns of these models grow lighter and warmer, like the wood of the rooms */
-		mat.color.setRGB(1.5, 1.28, 1.24);
+		if (!/^book/.test(name)) mat.color.setRGB(1.5, 1.28, 1.24);
 		kk[name] = {geo, mat};
 	});
 	return {kk};
@@ -29881,22 +29881,20 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 	if (!OUT && CG?.kk) {
 		const DEC = {
 			grand: ["cactus_medium_A", "book_set", "cactus_small_A"],
-			class: ["cactus_small_A", "book_set", "cactus_medium_A"],
+			class: ["cactus_small_A", "cactus_medium_A"],
 			bloom: ["cactus_medium_A", "jar_A_medium", "cactus_small_A"],
-			cafe: ["cactus_medium_A", "cactus_small_A", "book_set"],
-			train: ["book_set", "cactus_small_A"],
+			cafe: ["cactus_medium_A", "cactus_small_A"],
+			train: ["cactus_small_A"],
 			light: ["cactus_medium_A", "cactus_small_A"],
-			obs: ["cactus_small_A", "book_set"],
+			obs: ["cactus_small_A", "cactus_medium_A"],
 			green: ["cactus_medium_A", "cactus_small_A", "crate_carrots"],
-			wa: ["cactus_small_A", "book_set"],
+			wa: ["cactus_small_A", "cactus_medium_A"],
 			roof: ["cactus_medium_A", "cactus_small_A"],
 			night: ["cactus_small_A", "cactus_medium_A"]
 		}[P.map] || ["cactus_medium_A"];
 		const FIT = {
 			cactus_medium_A: [0.55, 0.55],
 			cactus_small_A: [0.38, 0.38],
-			shelf_B_large_decorated: [1.2, 0.35],
-			shelf_A_big: [1.2, 0.35],
 			jar_A_medium: [0.3, 0.3],
 			crate_carrots: [0.6, 0.6],
 			book_set: [0.5, 0.3]
@@ -29969,8 +29967,8 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 				const c = CHAIR[P.map],
 					had = scene.children.length;
 				plant(x, z, (/small/.test(name) ? 0.62 : 0.85) * RS * 0.9, {
-					kind: ["heap", "fan", "heap", "reed"][n % 4],
-					leaf: ["fresh", "lime", "mint"][n % 3],
+					kind: /small/.test(name) ? ["fan", "reed"][n % 2] : "heap",
+					leaf: ["fresh", "lime"][n % 2],
 					pot: n % 2 ? K.white : c[0],
 					flower: n % 4 ? K.white : K.yellow
 				});

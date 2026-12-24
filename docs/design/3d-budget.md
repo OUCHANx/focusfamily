@@ -98,6 +98,9 @@ The rule behind the lines: averaged over the frames of a scene left alone, any r
 - Scenery that never moves is drawn together, one shape per material (`mergeStill()`). A building is marked `userData.unit`, so that it is skipped as a whole when out of view; anything that moves by itself must sit below a group with `userData.moves`.
 - The shadow map is drawn again only after `shade = true`: set it when something that throws a shadow has moved. 1024 points wide on screens under 900 px, 2048 above.
 
+### Rooms: patterns are computed
+Boards, parquet, tiles, bricks, panels, straw mats, stars, dots and the cells of a crown of leaves come from `js/paint.js`: a few lines of shader per kind, in metres of the surface, two or three shades of one colour, joints without a hard edge that fade out where they would be finer than a point of the screen. They cost no picture and no memory of the graphics chip; the same kind is one shader however many colours use it. Everything in a room is `MeshLambertMaterial` (people too). In かるい the rooms wear the same patterns and colours, only without shadows and glow. The new rooms have more leaves, cushions and small things: up to 45,000 triangles and 15 draw calls more than before, with fewer kinds of material to switch between.
+
 ## Pixels and smooth edges
 
 | Look, 画質 | Pixels per point | Smooth edges | Drawn into |

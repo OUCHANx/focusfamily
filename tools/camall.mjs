@@ -32,13 +32,16 @@ for (const m of ROOMS) {
 		/* [seat, zone, kind of shot, people, faces, wall, window, how many good shots] */
 		const r = await v.p.evaluate(() => window.__ff.Map3D.shots()),
 			k = {},
-			/* a booth has nobody beside it: that is what it is chosen for. The app never picks one by itself (freeSeat) */
-			no = r.filter(x => x[2] === "none" || x[5] > 0.4 || (x[1] !== "booth" && x[3] < 1 && x[6] < 0.08)),
+			no = r.filter(x => x[2] === "none" || x[5] > 0.4),
+			/* nobody and no window in view, only my own figure. A booth has nobody beside it: that is what it is chosen for (the app never picks one by itself, freeSeat). In an empty room at most
+			   three sample people sit, and apart from one another: from a few seats none of them can be seen. More than one seat in ten is a fault */
+			alone = r.filter(x => !no.includes(x) && x[1] !== "booth" && x[3] < 1 && x[6] < 0.08),
 			few = r.filter(x => x[3] < 2 && !(x[6] >= 0.08)).length; /* one other person beside me, no window: the samples fill only a part of a room */
 		for (const x of r) k[x[2]] = (k[x[2]] || 0) + 1;
+		if (alone.length > r.length / 10) no.push(...alone);
 		all += r.length;
 		bad += no.length;
-		console.log(m, r.length, "seats", JSON.stringify(k), "people in view", (r.reduce((a, x) => a + (x[3] || 0), 0) / r.length).toFixed(1), "only one:", few, no.length ? "FAIL " + no.map(x => x.join(":")).join(" ") : "ok");
+		console.log(m, r.length, "seats", JSON.stringify(k), "people in view", (r.reduce((a, x) => a + (x[3] || 0), 0) / r.length).toFixed(1), "only one:", few, "alone:", alone.length, no.length ? "FAIL " + no.map(x => x.join(":")).join(" ") : "ok");
 	} else {
 		const r = await v.p.evaluate(() => window.__ffCam()),
 			no = r.filter(x => x[2] >= 0.35);

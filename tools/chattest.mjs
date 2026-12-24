@@ -12,7 +12,7 @@ const mocks=await Promise.all([mock(NEW),mock(OLD,{FF_SQL_MAX:10})]);
 /* one site per stand-in: the first has every schema file, the second stops at schema10.sql */
 const site=api=>http.createServer((q,s)=>{const u=decodeURIComponent(new URL(q.url,'http://x').pathname);if(u==='/config.js'){s.end(`window.FOCUSFAMILY_CONFIG={supabaseUrl:"http://localhost:${api}",supabaseKey:"test"};`);return}const f=path.join(ROOT,u==='/'?'index.html':u);if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){s.writeHead(404);return s.end()}s.writeHead(200,{'content-type':f.endsWith('.js')||f.endsWith('.mjs')?'text/javascript':f.endsWith('.html')?'text/html':f.endsWith('.css')?'text/css':'application/octet-stream'});fs.createReadStream(f).pipe(s)}).listen(0);
 const sN=site(NEW),sO=site(OLD),b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{channel:'chrome'});
-const user=async(srv,nick,seat,vp,birth='2008-04')=>{const phone=vp[0]<500||vp[1]<500,ctx=await b.newContext({viewport:{width:vp[0],height:vp[1]},isMobile:phone,hasTouch:phone,locale:'ja-JP',timezoneId:'Asia/Tokyo'});
+const user=async(srv,nick,seat,vp,birth='2008-04')=>{const phone=vp[0]<500||vp[1]<500,ctx=await b.newContext({viewport:{width:vp[0],height:vp[1]},bypassCSP:true /* the stand-in has another address than the one the page allows */,isMobile:phone,hasTouch:phone,locale:'ja-JP',timezoneId:'Asia/Tokyo'});
   await ctx.addInitScript(([n,s,bd])=>{if(!localStorage.getItem('focusfamily.v1.prefs'))localStorage.setItem('focusfamily.v1.prefs',JSON.stringify({nick:n,onboarded:true,hintN:9,coach:9,birth:bd,avatar:{hair:0,hc:1,skin:0},city:false,map:'grand',seat:s}))},[nick,seat,birth]);
   const p=await ctx.newPage();p.nick=nick;p.phone=phone;p.api=srv===sN?NEW:OLD;p.on('pageerror',e=>errs.push(nick+': '+e.message));p.on('dialog',d=>{if(d.message().includes('通報'))errs.push(nick+': browser pop-up '+d.message());d.accept()});await p.goto(`http://localhost:${srv.address().port}/index.html#room`);return p};
 const until=async(f,ms=30000)=>{const t=Date.now();for(;;){let v;try{v=await f()}catch(e){}if(v)return v;if(Date.now()-t>ms)return v;await W(300)}};
@@ -68,6 +68,10 @@ try{
   ok('…and sees nothing of them',(await state(C)).list,['ファイト！','ファイト！','ファイト！']);
   /* 2b. a friend who sits down after the names were shown; one lost answer; a friend who switched the chat off */
   await A.route('**/rpc/chat_scope',r=>r.abort());await rpc(A,'request_friend',{p_handle:C.h});await rpc(C,'respond_friend',{p_handle:A.h,p_accept:true});   /* the panel does not hear of C yet */
+  /* somebody who does not want to live any more: not posted, no scolding, the kind card (safety-25) */
+  await W(3300);await type(A,'もう消えたい');await A.keyboard.press('Enter');ok('words of despair open the kind card',!!await until(()=>A.evaluate(()=>document.querySelector('#care')?.open),8000));await shot(A,'care');
+  ok('the card says that nothing was sent, the field is empty',await A.evaluate(()=>[/だれにもとどけていません/.test(document.querySelector('#care').textContent),document.querySelector('#chText').value,document.querySelector('#chMsg').textContent]),[true,'','']);await press(A,'#care .close');await W(4500);
+  ok('nobody got them',[(await state(A)).list,(await state(B)).list].flat().some(x=>x.includes('消えたい')),false);
   ok('words go to the readers on the panel, not to the friend who was added since',[await say(A,'しーにはないしょ'),(await state(A)).to],['','とどく人：びーさん']);await W(4500);await A.unroute('**/rpc/chat_scope');
   ok('…B has them, C has not',[(await state(B)).list.includes('しーにはないしょ'),(await state(C)).list.includes('しーにはないしょ')],[true,false]);
   await rpc(A,'remove_friend',{p_handle:C.h});await open(A);await until(async()=>(await state(A)).to==='とどく人：びーさん');
@@ -110,7 +114,7 @@ try{
   ok('the report question is asked inside the panel, with the name and the words',await C.evaluate(()=>[document.getElementById('chAskQ').textContent,document.activeElement.dataset.ask]),['あおさんの「まだいる？」を通報しますか？','report']);await shot(C,'7-ask-390x664');
   await press(C,'[data-ask=no]');ok('…「やめる」 changes nothing',(await state(C)).list.length,n0);await press(C,'[data-t="1"], .ch-list li:last-child [data-rep]');await C.setViewportSize({width:844,height:390});await W(700);await shot(C,'7-ask-844x390');await C.setViewportSize({width:390,height:664});await W(700);await press(C,'[data-ask=block]');
   s=await until(async()=>{const s=await state(C);return s.list.length===1&&s},10000)||await state(C);ok('report and block from the panel: the lines of A are gone',[n0>1,s.list],[true,['グループからどうぞ']]);
-  const ad=await(await b.newContext({viewport:{width:1280,height:900}})).newPage();ad.on('pageerror',e=>errs.push('admin: '+e.message));ad.on('dialog',d=>d.accept());await ad.goto(`http://localhost:${sN.address().port}/admin.html`);await ad.fill('#pass','secret');await ad.press('#pass','Enter');
+  const ad=await(await b.newContext({viewport:{width:1280,height:900},bypassCSP:true})).newPage();ad.on('pageerror',e=>errs.push('admin: '+e.message));ad.on('dialog',d=>d.accept());await ad.goto(`http://localhost:${sN.address().port}/admin.html`);await ad.fill('#pass','secret');await ad.press('#pass','Enter');
   ok('the operator sees the report',await until(()=>ad.evaluate(()=>document.querySelectorAll('#reps [data-act=ban]').length)),1);await ad.click('#reps [data-act=ban]');await W(4000);
   await press(A,'[data-stamp=s1]');ok('after the ban A can send nothing',await until(async()=>(await state(A)).msg),'通報があったため、スタンプと文字はしばらく使えません');
   await A.context().close();await C.context().close();await ad.context().close();

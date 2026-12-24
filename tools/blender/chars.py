@@ -1,8 +1,9 @@
 # Focusfamily chibi parts, built from soft metaballs in Blender and exported as one GLB.
-# Run headless:  /Applications/Blender.app/Contents/MacOS/Blender -b -P tools/blender/chars.py -- <out.glb> [preview.png]
+# Run: tools/build-assets.sh chars   (or Blender -b -P tools/blender/chars.py -- out.glb [preview.png])
 # Coordinates: Blender Z-up, the face looks toward +Y (glTF export turns this into three.js Y-up, face toward -Z).
 # Hair is built around the head centre; the head itself stays in code (ellipsoid radii .324 x .302 x .292).
-import bpy, sys, math
+import bpy, sys, os, math
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from common import nodes, picture
 argv = sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else []
 OUT = argv[0] if argv else "/tmp/chars.glb"
 PNG = argv[1] if len(argv) > 1 else None
@@ -81,7 +82,7 @@ print("EXPORTED", OUT, {k: len(v.data.polygons) for k, v in parts.items()})
 
 if PNG:  # preview sheet: the four hair styles on a skin-coloured head, front-three-quarter view
     def mat(c):
-        m = bpy.data.materials.new("m"); m.diffuse_color = c; return m
+        m = bpy.data.materials.new("m"); nodes(m).nodes["Principled BSDF"].inputs["Base Color"].default_value = c; return m
     skin, hair, cloth = mat((.95, .8, .68, 1)), mat((.35, .22, .15, 1)), mat((.25, .35, .6, 1))
     for i, k in enumerate(["hair0", "hair1", "hair2", "hair3"]):
         dx = (i - 1.5) * .95
@@ -94,6 +95,4 @@ if PNG:  # preview sheet: the four hair styles on a skin-coloured head, front-th
     cam = bpy.data.cameras.new("c"); co = bpy.data.objects.new("c", cam); bpy.context.collection.objects.link(co)
     co.location = (-1.4, 5.0, 1.75); co.rotation_euler = (math.radians(84), 0, math.radians(195)); cam.lens = 40
     bpy.context.scene.camera = co
-    sc = bpy.context.scene; sc.render.engine = "BLENDER_WORKBENCH"; sc.display.shading.light = "STUDIO"; sc.display.shading.color_type = "MATERIAL"
-    sc.render.resolution_x, sc.render.resolution_y = 1200, 520; sc.render.filepath = PNG
-    bpy.ops.render.render(write_still=True)
+    picture(PNG, 1200, 520)

@@ -38,7 +38,7 @@ All tokens live in `:root` at the top of `index.html`. Use the token, never a ra
 | `--fs-7` | 34 | key numbers |
 | timer | clamp(52px, 9vw, 76px) | the focus clock only |
 
-- Family: Zen Maru Gothic (500 body, 700 emphasis, 900 numbers). Fallback: Hiragino Maru Gothic ProN, sans-serif.
+- Family: Zen Maru Gothic (500 body, 700 emphasis, 900 numbers). Fallback: Hiragino Maru Gothic ProN, sans-serif. The files are our own (`assets/fonts/`, made by `tools/fonts.py`); no other weight exists.
 - Line height: `--lh-tight` 1.25 (headings, numbers), `--lh-body` 1.6 (paragraphs), 1.3 for buttons and tags.
 - Letter spacing: 0 for Japanese body; `.02em` allowed on large numbers only. No tracked labels.
 - Numbers that change: `font-variant-numeric: tabular-nums`.
@@ -50,7 +50,7 @@ All tokens live in `:root` at the top of `index.html`. Use the token, never a ra
 - Floating panels sit `--space-3` (12px) from the screen edge, `--space-2` on phones.
 
 ## Radius
-`--r-s` 8 (inputs, small buttons) · `--r-m` 14 (buttons, rows, bar buttons) · `--r-l` 22 (panels, sheets, cards) · `--r-pill` 999 (chips, tags, toast, segmented filters only). Inner radius = outer radius − padding (nested radii).
+`--r-s` 8 (inputs, small buttons) · `--r-m` 14 (buttons, rows, bar buttons) · `--r-l` 22 (panels, sheets, cards) · `--r-pill` 999 (chips, tags, segmented filters only). Inner radius = outer radius − padding (nested radii).
 
 ## Elevation (shadows are neutral, two-part)
 | Token | Value | Use |
@@ -71,6 +71,7 @@ Glow (`0 0 Npx` coloured) only on things that are lights: lights in the 3D world
 | `--z-panel` | 8 | building card, places panel |
 | `--z-toast` | 9 | toast |
 | `--z-travel` | 20 | travel / loading screen |
+| `--z-alert` | 30 | the line that stays while something could not be saved (`.keepline`) |
 | `--z-sleep` | 50 | sleep screen |
 Native `<dialog>` uses the top layer and needs no z-index.
 
@@ -80,6 +81,8 @@ Native `<dialog>` uses the top layer and needs no z-index.
 - Large buttons (action row of the timer sheet): `--hit-l` 52px.
 - Phone sheets: widest `--sheet-w` 440px; they stop below the chips at the top: `--top-row` 56px (one row, landscape), `--top-rows` 84px (two rows, portrait), plus `--coach-h` 72px while the first-visit card shows.
 - Bottom bar: `--bar-h` 68px (button 56 + padding) + `env(safe-area-inset-bottom)`; panels end at `--bar-gap` 86px above the bottom.
+- Top chips on phones: the second line (points, no connection) starts at `--row2` 50px, 66px under 375 px width.
+- `--code-paper` #fff is only the paper of the camera code; a camera needs the full contrast.
 - Icons: 16 (inline with text), 20 (chips), 24 (bar and tools). 2px round stroke.
 - Buttons: small 36 (desktop only), default 44, big 52.
 - Containers: sheet ≤ 640px; floating panel ≤ 360–400px; text pages ≤ 1100px; reading text ≤ 40 Japanese characters per line.

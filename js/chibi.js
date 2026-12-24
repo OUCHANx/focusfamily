@@ -118,6 +118,7 @@ export function prepHead(geo) {
 export function faceMaterial(opts = {}) {
   const m = skinMaterial(opts), face = {value: 0}, map = faceAtlas(opts.face || null), RW = map.userData.rows || ROWS;
   m.userData.face = face; m.userData.rows = RW;
+  m.faceMap = map;   // so that the scene can send the picture to the graphics chip before the first frame
   m.onBeforeCompile = sh => {
     sh.uniforms.uFaceMap = {value: map}; sh.uniforms.uFace = face;
     sh.vertexShader = "attribute vec3 faceUv;\nvarying vec3 vFU;\nvarying float vFace;\nuniform float uFace;\n#ifdef USE_INSTANCING\nattribute float aFace;\n#endif\n" +

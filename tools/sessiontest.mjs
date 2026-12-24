@@ -34,6 +34,8 @@ const PHONES=[[390,844],[390,664],[360,640],[320,568],[844,390]];
 /* a student who has used the app before and whose seat is restored on load (prefs.onboarded=false gives the first visit with the coach card) */
 async function open(prefs={},opt={}){
   const {clock,first,stub,fix,running,...copt}=opt;const ctx=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true,locale:'ja-JP',timezoneId:'Asia/Tokyo',...copt});
+  /* a moved clock starts at three in the afternoon in Japan, before the saved data is made: late in the evening it would run past midnight into another day */
+  if(clock)await ctx.clock.install({time:new Date().toISOString().slice(0,10)+'T06:00:00Z'});
   await ctx.addInitScript(pr=>{if(!/^http/.test(location.protocol)||localStorage.getItem('focusfamily.v1.prefs'))return;const now=Date.now();
     localStorage.setItem('focusfamily.v1.prefs',JSON.stringify(Object.assign({nick:'テスト',onboarded:true,avatar:{hair:1,hc:3,skin:0},color:'#7a2f3a',city:false,map:'grand',seat:5,hintN:9,closetOpen:true,lp:true,dim:false},pr)));
     localStorage.setItem('focusfamily.v1.sessions',JSON.stringify([{id:'s0',start:now-864e5-36e5,end:now-864e5,min:30,subj:'',subjName:'英語',cat:'lang',memo:'',mode:25,pauses:0,pausedMin:0,leaves:0,seat:3,map:'grand'}]))},prefs);
@@ -42,7 +44,6 @@ async function open(prefs={},opt={}){
   await ctx.addInitScript(()=>{if(!/^http/.test(location.protocol))return;const r=sessionStorage.getItem('refix');if(r){sessionStorage.removeItem('refix');localStorage.setItem('focusfamily.v1.timer',r)}});
   if(stub)await ctx.addInitScript(STUB,stub===true?{}:stub);
   const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message+' @ '+String(e.stack).split('\n').slice(1,3).join(' / ').slice(0,200)));p.on('dialog',d=>{errs.push('browser dialog: '+d.message());d.accept()});
-  if(opt.clock)await p.clock.install();
   await p.goto(URL0+'#room');
   if(opt.first){await W(9000);return{ctx,p,errs}}   /* brand-new visitor: leave the opening dialog alone */
   /* running: the saved fixture has a session in progress, so the セッションを始める bar is not there and a start-up dialog must stay */
@@ -313,7 +314,7 @@ if(on('n')){for(const [name,wl,want] of [['wake lock held',undefined,1],['no wak
 const LOW=[[390,664],[393,660],[360,640],[375,553],[320,568],[844,390],[1280,640]];
 /* never uses a Playwright click before looking: that would scroll the button into view first */
 async function cardFits(p,name,sizes=LOW){for(const [w,h] of sizes){await p.setViewportSize({width:w,height:h});await W(1100);const a=await hit(p,'#rwAgain'),r=await hit(p,'#rwRest'),x=await hit(p,'#rwX');
-  const c=await p.evaluate(()=>{const e=document.getElementById('reward'),r=e.getBoundingClientRect(),m=document.getElementById('menu').getBoundingClientRect(),k=e.querySelector('.rm,.rq').getBoundingClientRect(),chips=Math.max(0,...[...document.querySelectorAll('.hud.tl .chip')].filter(q=>q.offsetParent).map(q=>q.getBoundingClientRect()).filter(q=>Math.min(q.right,r.right)-Math.max(q.left,r.left)>4).map(q=>q.bottom)),sc=e.querySelector('.rwin')||e;return{chips:Math.round(chips),top:Math.round(r.top),bottom:Math.round(r.bottom),bar:Math.round(m.top),first:k.top>=r.top&&k.bottom<=r.bottom,cut:sc.scrollHeight-sc.clientHeight}});
+  const c=await p.evaluate(()=>{const e=document.getElementById('reward'),r=e.getBoundingClientRect(),m=document.getElementById('menu').getBoundingClientRect(),k=e.querySelector('.rm,.rq').getBoundingClientRect(),chips=Math.max(0,...[...document.querySelectorAll('.hud.tl .chip')].filter(q=>q.offsetParent&&getComputedStyle(q).visibility!=='hidden').map(q=>q.getBoundingClientRect()).filter(q=>Math.min(q.right,r.right)-Math.max(q.left,r.left)>4).map(q=>q.bottom)),sc=e.querySelector('.rwin')||e;return{chips:Math.round(chips),top:Math.round(r.top),bottom:Math.round(r.bottom),bar:Math.round(m.top),first:k.top>=r.top&&k.bottom<=r.bottom,cut:sc.scrollHeight-sc.clientHeight}});
   ok(`o: ${name} ${w}x${h}: もう1回集中する, the second button and ✕ are tappable without scrolling, the minutes show, the card is between the top chips and the bar`,a.ok&&r.ok&&x.ok&&c.first&&c.bottom<=c.bar&&c.top>=c.chips,JSON.stringify({a,r,x,c}));await p.screenshot({path:path.join(OUT,`card-${name}-${w}x${h}.png`)})}}
 if(on('o')){const V={clock:true,stub:true,running:true,viewport:{width:390,height:664}};
   {const {ctx,p,errs}=await open(QUIET,{...V,fix:{timer:FOCUS(50,49.5,49.4)}});await ff(p,1);let s=await st(p);ok('o: a 50 min session ends and opens a new building',s.phase==='break'&&s.reward&&/新しい場所|あたらしい場所|ひらきました|開/.test(s.rewardTxt),JSON.stringify(s));await cardFits(p,'opened');

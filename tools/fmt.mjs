@@ -3,9 +3,11 @@
      node fmt.mjs --check    change nothing; exit 1 when a page is not in this layout
      node fmt.mjs in out     re-print one file into another
    Only spaces and line breaks change. After printing, the old and the new code are both stripped of white space
-   (esbuild) and compared; the tool stops without writing when they differ. The HTML itself is not touched. */
-import fs from 'fs';import path from 'path';import {fileURLToPath} from 'url';import * as prettier from 'prettier';import * as esbuild from 'esbuild';
-const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
+   (esbuild) and compared; the tool stops without writing when they differ. The HTML itself is not touched, except for the
+   Content-Security-Policy line, which holds a fingerprint of the script and is written anew (tools/csp.mjs), and the
+   addresses of the app's own files, which hold a fingerprint of their content (tools/files.mjs). */
+import fs from 'fs';import path from 'path';import {fileURLToPath} from 'url';import * as prettier from 'prettier';import * as esbuild from 'esbuild';import {withPolicy} from './csp.mjs';import {withFiles} from './files.mjs';
+const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),CONFIG=()=>fs.readFileSync(path.join(ROOT,'config.js'),'utf8');
 
 /* CSS: a line break after "{", ";" and "}" and tabs for depth. No token of a rule is changed. */
 function cssBreak(c){
@@ -39,11 +41,11 @@ export async function layout(src){
     const same=kind==='json'?JSON.stringify(JSON.parse(body))===JSON.stringify(JSON.parse(fm)):await strip(body,kind)===await strip(fm,kind);
     if(!same)throw new Error(`the layout tool would change the meaning of <${tag}${attrs}>; nothing was written`);
     out+=`<${tag}${attrs}>\n${fm}</${tag}>`}
-  return out+src.slice(last)}
+  return withPolicy(out+src.slice(last),CONFIG())}
 
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   const a=process.argv.slice(2);
   if(a.length===2&&!a[0].startsWith('--')){fs.writeFileSync(a[1],await layout(fs.readFileSync(a[0],'utf8')));console.log(a[1])}
-  else{let bad=0;for(const f of['index.html','admin.html']){const p=path.join(ROOT,f),src=fs.readFileSync(p,'utf8'),out=await layout(src);
-      if(src===out)console.log(f+': ok');else if(a[0]==='--check'){bad++;console.log(f+': not in the project layout (run: node tools/fmt.mjs)')}else{fs.writeFileSync(p,out);console.log(f+': re-printed')}}
+  else{let bad=0;for(const f of['index.html','admin.html']){const p=path.join(ROOT,f),src=fs.readFileSync(p,'utf8'),out=await layout(withFiles(src));
+      if(src===out)console.log(f+': ok');else if(a[0]==='--check'){bad++;console.log(f+': not in the project layout, or the policy line or a file address is old (run: node tools/fmt.mjs)')}else{fs.writeFileSync(p,out);console.log(f+': re-printed')}}
     process.exit(bad?1:0)}}

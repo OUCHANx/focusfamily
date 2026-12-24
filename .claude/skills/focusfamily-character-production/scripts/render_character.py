@@ -4,9 +4,10 @@ Writes <outdir>/{front,q45,side,back,top}-{day,night}.png (transparent film, so 
 compare_character.py) and <outdir>/sheet-<light>.png (four views side by side).
 The face is NOT in these renders (it is drawn by the app's shader); use tools/charlab.mjs for the final look with faces."""
 import bpy, sys, math, os
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "..", "tools", "blender")); from common import nodes, plain
 from mathutils import Vector
 a = sys.argv[sys.argv.index("--") + 1:]
-GLB, OUT = a[0], a[1]; opt = dict(zip(a[2::2], a[3::2])); HAIR = int(opt.get("--hair", 0)); SIZE = int(opt.get("--size", 900))
+GLB, OUT = plain(a[0]), a[1]; opt = dict(zip(a[2::2], a[3::2])); HAIR = int(opt.get("--hair", 0)); SIZE = int(opt.get("--size", 900))
 LIGHTS = ["day", "night"] if opt.get("--light", "both") == "both" else [opt["--light"]]
 os.makedirs(OUT, exist_ok=True)
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -18,7 +19,7 @@ if opt.get("--hairglb"):   # try a generated hair (head-local GLB from the Higgs
     for x in bpy.context.selected_objects: x.hide_render = True
 ex = P["head"]; LEG = float(ex.get("ff_leg", .4)); LT = LEG + .06; T = LT - .40
 def mat(name, col, rough=.78):
-    m = bpy.data.materials.new(name); m.use_nodes = True; b = m.node_tree.nodes["Principled BSDF"]
+    m = bpy.data.materials.new(name); nodes(m); b = m.node_tree.nodes["Principled BSDF"]
     b.inputs["Base Color"].default_value = (*col, 1); b.inputs["Roughness"].default_value = rough
     if "Specular IOR Level" in b.inputs: b.inputs["Specular IOR Level"].default_value = .25
     # multiply by the baked AO vertex colours
@@ -44,14 +45,17 @@ for s in (-1, 1):
     place("leg", PANTS, (s*.085, 0, LT)); place("shoe", SHOE, (s*.085, .02, 0))
     if "sole" in P: place("sole", SOLE, (s*.085, .02, 0))
 for n, o in P.items(): o.hide_render = True; o.hide_set(True)
-sc = bpy.context.scene; sc.render.engine = "BLENDER_EEVEE_NEXT" if "BLENDER_EEVEE_NEXT" in [e.identifier for e in bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items] else "BLENDER_EEVEE"
+sc = bpy.context.scene; ENG = [e.identifier for e in bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items]
+if sys.platform.startswith("linux") and not os.path.exists("/dev/dri"):   # no graphics card: EEVEE would abort, Cycles on the CPU works
+    sc.render.engine = "CYCLES"; sc.cycles.device = "CPU"; sc.cycles.samples = 32; sc.cycles.use_denoising = False
+else: sc.render.engine = "BLENDER_EEVEE_NEXT" if "BLENDER_EEVEE_NEXT" in ENG else "BLENDER_EEVEE"
 sc.render.film_transparent = True; sc.render.resolution_x = sc.render.resolution_y = SIZE; sc.view_settings.view_transform = "Standard"
 bpy.context.view_layer.update()
 import mathutils
 bb = [o.matrix_world @ Vector(c) for o in root.children for c in o.bound_box]; zmax = max(v.z for v in bb)
 cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam")); bpy.context.collection.objects.link(cam); sc.camera = cam
 cam.data.type = "ORTHO"; cam.data.ortho_scale = zmax*1.15
-world = bpy.data.worlds.new("w"); sc.world = world; world.use_nodes = True; bg = world.node_tree.nodes["Background"]
+world = bpy.data.worlds.new("w"); sc.world = world; nodes(world); bg = world.node_tree.nodes["Background"]
 def light(kind):
     for o in [o for o in bpy.data.objects if o.type == "LIGHT"]: bpy.data.objects.remove(o)
     def L(t, e, loc, col):

@@ -1,0 +1,50 @@
+/* What happens when a 3D file cannot be loaded: the app must still start, show a town whose buildings can be entered and let the student into a room.
+   node fallbacktest.mjs      pictures in tools/shots/fallback/ */
+import fs from "fs";
+import path from "path";
+import {fileURLToPath} from "url";
+import * as T from "./scenes.mjs";
+const HERE = path.dirname(fileURLToPath(import.meta.url)), OUT = path.join(HERE, "shots", "fallback"), wait = ms => new Promise(r => setTimeout(r, ms));
+fs.mkdirSync(OUT, {recursive: true});
+/* name: [files that fail, files that must be asked for, files that must not be asked for before a room opens] */
+const CASES = {
+	"nothing-fails": [[], ["chibi.glb", "plaza.glb", "buildings.glb", "library.glb"], ["chars.glb", "town.glb"]],
+	"new-town-and-people-fail": [["plaza.glb", "chibi.glb"], ["town.glb", "chars.glb"], []],
+	"library-fails": [["library.glb"], ["town.glb"], ["chars.glb"]],
+	"rooms-fail": [["props.glb", "kaykit.glb", "kit.glb"], [], ["chars.glb", "town.glb"]],
+	"everything-fails": [["plaza.glb", "chibi.glb", "library.glb", "buildings.glb", "props.glb", "kaykit.glb", "kit.glb", "town.glb", "chars.glb"], [], []]
+};
+const b = await T.launch(), {default: sharp} = await import("sharp");
+let bad = 0;
+for (const [name, [fail, must, never]] of Object.entries(CASES)) {
+	const asked = [], srv = await T.serve(path.resolve(HERE, ".."), {block: u => { const f = u.split("/").pop(); if (f.endsWith(".glb")) asked.push(f); return fail.includes(f); }});
+	const ctx = await b.newContext({viewport: {width: 1000, height: 700}, locale: "ja-JP", serviceWorkers: "block", bypassCSP: true /* serve() writes into the page */}), problems = [];
+	await T.cacheNet(ctx);
+	await ctx.addInitScript(T.freezeInit, {scene: "town", look: {hair: 0, hc: 0, skin: 0}, sessions: true});
+	const p = await ctx.newPage(); p.on("pageerror", e => problems.push("error: " + e.message));
+	await p.goto(`http://127.0.0.1:${srv.address().port}/index.html#room`);
+	const ready = () => p.waitForFunction(() => window.__app?.ready() && document.querySelector("#stage canvas"), null, {timeout: 90000}).catch(() => problems.push("the scene never came"));
+	const picture = async k => {
+		await p.evaluate(() => { document.querySelectorAll("dialog[open]").forEach(d => d.close()); window.__jump(); window.__app.Map3D.update?.(); });
+		await wait(1500);
+		const f = path.join(OUT, name + "-" + k + ".png"); await p.locator("#stage canvas").first().screenshot({path: f});
+		const st = (await sharp(f).stats()).channels; if (Math.max(...st.map(c => c.stdev)) < 12) problems.push(k + " is an empty picture");
+	};
+	await ready(); await wait(1200);
+	for (const f of must) if (!asked.includes(f)) problems.push(f + " was not asked for");
+	for (const f of never) if (asked.includes(f)) problems.push(f + " was loaded without need");
+	for (const f of new Set(asked)) if (!fail.includes(f) && asked.filter(x => x === f).length > 1) problems.push(f + " was loaded twice");
+	const tags = await p.evaluate(() => [...document.querySelectorAll('#tags .tag[data-k^="m:"]')].length);
+	if (tags < 5) problems.push("only " + tags + " buildings in view have a tag");
+	await picture("town");
+	await p.evaluate(() => document.getElementById("b-places").click()); await wait(400);
+	await p.evaluate(() => document.querySelector('#places button[data-k="m:cafe"]').click()); await wait(400);
+	await p.evaluate(() => document.querySelector("#bcard .go").click()); await wait(2500);
+	await ready(); await wait(1500); await picture("room");
+	if (await p.evaluate(() => window.__app.P.city)) problems.push("the room did not open");
+	console.log(problems.length ? "FAIL" : "PASS", name, problems.join("; "));
+	if (problems.length) bad++;
+	await ctx.close(); srv.close();
+}
+await b.close();
+process.exit(bad ? 1 : 0);

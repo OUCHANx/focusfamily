@@ -37,6 +37,17 @@ cd tools && npm i && node check.mjs
 - `node tools/walktest.mjs grand` (and `bloom`): enter from the town (must arrive standing, seat -1), tap a free green chair found in the screenshot (must walk there and sit). Run it after any change that touches the 3D scene: raycasting the scene early can break chair taps.
 - Look at each picture against DESIGN.md: one standout per screen, nothing covering the bottom bar, faces readable, no sharp boxes.
 
+## 2c. Saved data, own files, versions (any change of start-up, saving, loading or files)
+- `node tools/savetest.mjs`: saving that fails, damaged data, backup and restore, two tabs, the day change at 04:00.
+- `node tools/nettest.mjs`: nothing from another address, the policy line, no connection, no 3D, offline after one visit. `node tools/vendor.mjs check`: the bundled libraries are the published ones.
+- `node tools/vertest.mjs`: update notice, offline worker, faults, home screen.
+- `node tools/release.mjs --check`: version number, `?v=` fingerprints and policy line fit together.
+- A test that talks to a stand-in server on another port needs `bypassCSP: true` in its browser context.
+
+## 2d. Pages beside the app, documents, what is sent
+- `node tools/pages.mjs --check`: every page is what the tool would write, and fits what the app does. `node tools/pagestest.mjs`: the pages without a program, what is sent and what is not, words of despair, the week picture, links with and without a connection.
+- `node tools/docstest.mjs`: README and `docs/architecture.md` fit the files. `node tools/publish.mjs`: every folder is either needed by the site or named as not needed.
+
 ## 3. Database (only when supabase/*.sql changed)
 ```bash
 cd tools && node sql-test.mjs

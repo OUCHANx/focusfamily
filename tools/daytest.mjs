@@ -148,6 +148,8 @@ async function app(now, data, w = 390, h = 844) {
 	};
 	return v;
 }
+/* what was finished with the session: one line on the card, the names one by one behind it */
+const done = v => v.p.evaluate(() => document.querySelector("#reward .rtasks ul")?.textContent.replace(/\s+/g, " ") || "");
 const end = async (v, n) => {
 	ok(`${n}: no errors on the page`, !v.errs.length, v.errs);
 	await v.ctx.close();
@@ -180,7 +182,7 @@ if (on("c")) {
 		ak = () => v.js("()=>MC.akari");
 	let r = await v.study("2026-12-13T20:00", 25, "2026-12-13T20:25");
 	const q1 = await v.js("()=>Object.keys(P.qc).length*20");
-	ok("c: the first card: 25 + 10, the first task and the first quests; no word about the goal", /はじめて15分以上集中する \+20.*ほか2つ \+25/.test(r) && !/今日の目標/.test(r) && (await ak()) === 140 + q1, [r, await ak()]);
+	ok("c: the first card: 25 + 10, the first task and the first quests; no word about the goal", /できたこと \d+つ \+\d+/.test(r) && /はじめて15分以上集中する ?\+20/.test(await done(v)) && !/今日の目標/.test(r) && (await ak()) === 140 + q1, [r, await done(v), await ak()]);
 	/* from here on only sessions and tasks */
 	await v.js(`()=>{P.qc=${JSON.stringify(QUESTS.qc)};P.qb={1:true,2:true,3:true};MC.akari=140;saveP();saveMC()}`);
 	/* 23:50 to 00:15, still Sunday: the goal of 30 is reached, the goal comes with this card */
@@ -400,7 +402,7 @@ if (on("g")) {
 	let r = await v.study("2026-12-23T16:00", 25, "2026-12-23T16:25");
 	const ak = await v.js("()=>MC.akari");
 	ok("g: 1 of 3: the minutes, the sum, what あかり are for", /25 分 集中しました/.test(r) && /\+ ?35/.test(r) && /交換できます/.test(r) && !/生まれました|また来て/.test(r), r);
-	ok("g: the first quests and the first task are paid in the card", /はじめて15分以上集中する \+20/.test(r) && /ほか2つ \+25/.test(r) && ak === 35 + 20 + 20 + 20 + 5, [r, ak]);
+	ok("g: the first quests and the first task are paid in the card", /できたこと 4つ \+65/.test(r) && /はじめて15分以上集中する ?\+20/.test(await done(v)) && ak === 35 + 65, [r, await done(v), ak]);
 	ok("g: nothing else is offered on it", !(await v.has("#reward .bkr")) && !(await v.has("#reward .rlink")));
 	await fits(v, "#reward", "first-1");
 	await v.tap("#rwGoOn");
@@ -555,7 +557,8 @@ if (on("m")) {
 	v = await app("2026-12-28T17:00", {prefs: OLD, sessions: yest, timer: TM, mycity: CITY});
 	await v.tap("#bcard .btn.main");
 	await runs(v);
-	await v.to("2026-12-28T17:10:01");
+	/* the session has started some seconds after the tap */
+	await v.to("2026-12-28T17:10:20");
 	await v.js("()=>{loop()}");
 	await v.until(() => !document.querySelector("#reward").hidden, null, 6000, "the card");
 	await wait(400);

@@ -25,6 +25,8 @@ say(top(2) <= S.limits.far_figure, `far away: ${top(2)} at most`, "over the limi
 const h = Object.entries(rooms).concat(Object.entries(more)).filter(([n]) => /^hair\d/.test(n)), high = h.map(([n, s]) => [n, S.standing.head_middle - S.standing.drop + s.max[1]]);
 say(h.length === S.limits.kinds_of_hair && A.HAIRS.length === h.length, `${h.length} kinds of hair, one for every name in the catalogue`);
 say(high.every(([, y]) => y > S.standing.hair_top[0] && y < S.standing.hair_top[1]), "nobody is taller than the doors", high.map(x => x[0] + " " + x[1].toFixed(2)).join(", "));
+const pics = [...Object.keys(A.PRESETS), "none", ...A.STARTS.map((_, i) => "start_" + (i + 1))].filter(n => !fs.existsSync(at(`../assets/skins/${n}.webp`)));
+say(!pics.length, "every ready-made look and every first choice has its picture (tools/skinshots.mjs)", pics.join(", "));
 /* looks from every version of the app */
 const old = [undefined, {}, {hair: 2, hc: 5, skin: 3, eyes: 3, hat: "straw", glasses: "round"}, {v: 2, hair: {id: "hair_gone", color: 1}, top: {id: "top_gone", color: "#123456"}}, {v: 2, preset: "kitty", skin: 8, eyes: 2, hair: {id: "hair_long", color: "#aa3366"}, top: {id: "top_sweater", color: "#82945e"}, bottom: {id: "bottom_pants", color: "#112233"}}].map(x => A.normalize(x));
 say(old.every(a => A.byId(a.hair.id) && A.byId(a.top.id) && A.byId(a.bottom.id) && A.byId(a.shoes.id)), "looks saved by older versions can be worn");

@@ -1,9 +1,5 @@
 # Short hair that stands up: swept to the top and back.
-import os, sys
-
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "common"))
-from base import *
-from strands import *
+from waves import *
 
 
 def strands_():
@@ -91,5 +87,11 @@ def strands_():
     return L
 
 
+def open_air(m, L):
+    """The inner sides of the spikes stand in the open air: in light hair they would be dull red corners."""
+    a, q = m["c"][:, 0], (join(L)["in"] == 1) & (m["p"][:, 1] > 0.24)
+    a[q] = np.maximum(a[q], 0.80)
+
+
 if __name__ == "__main__":
-    save_hair("hair12", strands_())
+    save_high("hair12", strands_(), after=open_air)

@@ -21,8 +21,8 @@ def top_duffle():
         M += [tube([t[0], (t[0] * 3 + t[1]) / 4, (t[0] + t[1] * 3) / 4, t[1]], [(0, 0.0060), (0.3, 0.0100), (0.7, 0.0100), (1, 0.0060)], 5, 6, 5, segs=3)]
     # pockets
     for q in (-1, 1):
-        M += patch(soft(rect(q * 0.095, 0.462, 0.070, 0.066), 0.012, 3), B0, 0.0045, 0, on=base, step=0.04)
-        M += patch(soft(rect(q * 0.095, 0.496, 0.078, 0.024), 0.006, 2), B0, 0.0092, 0, on=base, step=0.04)
+        M += patch(soft(rect(q * 0.095, 0.462, 0.070, 0.066), 0.012, 3), B0, 0.0075, 0, on=base, step=0.03)
+        M += patch(soft(rect(q * 0.095, 0.496, 0.078, 0.024), 0.006, 2), B0, 0.0125, 0, on=base, step=0.03)
     # behind: the seam of the shoulder piece and a slit with a button bar
     M += [seam([(-0.112, 0.735), (0, 0.722), (0.112, 0.735)], B0, 0.0046, 0.0028, 2, side=1, on=base, step=0.045)]
     M += patch(soft(rect(0, 0.505, 0.086, 0.024), 0.006, 2), B0, 0.0045, 12, side=1, on=base, step=0.05)

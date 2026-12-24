@@ -1,6 +1,7 @@
 # Trousers: cargo, denim, shorts to the knee, overall with a bib; socks with stripes. (Cotton trousers: trousers.py; pyjama trousers: pajama.py)
 from w_tools import *
 from trousers import hips
+from skirt import skirt
 
 AX = [(0, 0, 0), (0, KNEE, -0.002), (0, -0.36, 0.012)]
 
@@ -19,10 +20,10 @@ SEAT = blend(grow(BODY, 0.0105), stick((-HIP[0], 0.44, 0), (-HIP[0], 0.30, 0), 0
 # ---------- cargo ----------
 def leg_cargo():
     """Wide, with a pocket in front of the thigh (flap, button) and a hem that is pulled together with a cord."""
-    s = blend(stick((0, 0.02, 0), (0, KNEE, -0.002), 0.0655, 0.0625), stick((0, KNEE, -0.002), (0, -0.40, 0.014), 0.0625, 0.0640), k=0.02)
+    s = blend(stick((0, 0.02, 0), (0, KNEE, -0.002), 0.0655, 0.0625), stick((0, KNEE, -0.002), (0, -0.40, 0.014), 0.0625, 0.0670), k=0.02)
     s = blend(s, ring((0, -0.278, 0.006), 0.050, 0.0185, axis=(0, 1, 0.16)), ring((0, KNEE - 0.008, 0.004), 0.047, 0.0175, axis=(0, 1, -0.25)), k=0.016)
     base = limb(cut(s, above(-0.306), k=0.020), AX, (0.0, -0.045, -0.090, -0.126, -0.154, -0.176, -0.198, -0.224, -0.252, -0.276, -0.294, -0.304), n=12, cap=(1, 45), smooth_n=0.006)
-    M = [base, rings(stick((0, -0.25, 0.006), (0, -0.40, 0.014), 0.0560, 0.0565), AX, (-0.292, -0.298, -0.318, -0.324), 12, 2, t0=0.85)]
+    M = [base, rings(stick((0, -0.25, 0.006), (0, -0.40, 0.014), 0.0610, 0.0620), AX, (-0.292, -0.298, -0.318, -0.324), 12, 2, t0=0.85)]
     M += patch(soft(rect(0, -0.105, 0.060, 0.066), 0.010, 2), s, 0.0085, 0, on=base, step=0.030)
     M += patch(soft([(-0.034, -0.070), (0.034, -0.070), (0.034, -0.090), (0, -0.099), (-0.034, -0.090)], 0.004, 2), s, 0.0130, 2, on=base, step=0.034)
     M += button(s, 0, -0.086, 0.0070, 0.0045, 6, n=6, off=0.0120, hole=0)
@@ -37,7 +38,7 @@ def leg_cargo():
 # ---------- denim ----------
 def leg_denim():
     """Straight, seams with golden thread, the hem turned up so that the light inner side shows."""
-    s = blend(stick((0, 0.02, 0), (0, KNEE, -0.004), 0.0635, 0.0565), stick((0, KNEE, -0.004), (0, -0.40, 0.016), 0.0565, 0.0615), k=0.02)
+    s = blend(stick((0, 0.02, 0), (0, KNEE, -0.004), 0.0635, 0.0565), stick((0, KNEE, -0.004), (0, -0.40, 0.016), 0.0565, 0.0660), k=0.02)
     s = blend(s, ring((0, KNEE - 0.004, 0.008), 0.040, 0.0165, axis=(0, 1, -0.28)), k=0.014)
     base = limb(cut(s, above(-0.312), k=0.004), AX, (0.0, -0.050, -0.096, -0.128, -0.154, -0.176, -0.198, -0.224, -0.254, -0.284, -0.306), n=12, cap=(1, 45), smooth_n=0.006, end=0)
     cuff = grow(s, 0.0058)
@@ -102,7 +103,7 @@ def leg_overall():
     base = limb(cut(s, above(-0.310), k=0.004), AX, (0.0, -0.050, -0.096, -0.128, -0.154, -0.176, -0.198, -0.224, -0.254, -0.284, -0.304), n=12, cap=(1, 45), smooth_n=0.006, end=0)
     M = [base, rings(cuff, AX, (-0.274, -0.279, -0.318, -0.324), 12, 3, t0=0.90, t1=0.55)]
     # a patch on the knee
-    M += [onto(soft(rect(0.004, -0.170, 0.044, 0.040), 0.010, 2), s, 0.0034, 13, on=base, step=0.022)]
+    M += [onto(soft(rect(0.004, -0.170, 0.044, 0.040), 0.010, 2), s, 0.0060, 13, on=base, step=0.016)]
     return M
 
 
@@ -113,9 +114,13 @@ def hips_overall():
 def bib():
     """The upper part of the overall: it goes with the chest. Wide enough for the thickest pullover."""
     W = WAIST
-    M = [trunk(W, 0.396, side=5, n=26, upto=0.548, tuck=0.96, smooth_n=0.007)]
-    f = 0.80 + 0.20 * smooth(0.386, 0.470, M[0]["p"][:, 1:2])  # runs into the trousers without a step
-    M[0]["p"] = np.where([[True, False, True]], M[0]["p"] * f, M[0]["p"])
+    M = [trunk(W, 0.352, side=7, n=26, upto=0.548, tuck=0.97, smooth_n=0.007, spread=(0.352, 0.375, 0.400, 0.430, 0.462, 0.500, 0.548))]
+    # it runs down into the wide legs in one long line, without a step
+    y = M[0]["p"][:, 1]
+    w = smooth(0.325, 0.500, y)[:, None]
+    a = np.arctan2(M[0]["p"][:, 0], M[0]["p"][:, 2])
+    low_ = np.stack([np.sin(a) * 0.130, y, np.cos(a) * 0.084], 1)
+    M[0]["p"] = low_ * (1 - w) + M[0]["p"] * w
     base = M[0]
     top_, low = 0.712, 0.520
     P = soft([(-0.074, top_), (0.074, top_), (0.080, 0.640), (0.104, low), (-0.104, low), (-0.080, 0.640)], 0.010, 2)
@@ -153,6 +158,9 @@ def bib():
 
 
 if __name__ == "__main__":
+    m = skirt()  # the plain pleats of a school uniform
+    m[0]["c"][:, 3] = 0
+    save("skirt_plain", cloth(m), "body")
     for n, h in (("cargo", hips_with()), ("denim", hips_denim()), ("shorts", hips_with()), ("overall", hips_overall())):
         save("hips_" + n, cloth(h), "body", **({"ff_with": "neck_bib"} if n == "overall" else {}))
     save("leg_cargo", cloth(leg_cargo()), "limb")

@@ -21,7 +21,10 @@ def top_sweater():
         c = grid(np.array([P + B * 0.0118 - N * 0.005, P + B * 0.0065 + N * 0.0085, P - B * 0.0065 + N * 0.0085, P - B * 0.0118 - N * 0.005]), 0)
         c = outward(c, np.tile(N, (4, 1)))
         c["n"] = nrm(np.concatenate([B * 1.6 + N, B * 0.35 + N, N - B * 0.35, N - B * 1.6]))
-        M.append(c)
+        e = grid(np.array([P + B * 0.0160 - N * 0.0010, P - B * 0.0160 - N * 0.0010]), 2)
+        e = outward(e, np.tile(N, (2, 1)))
+        e["n"] = np.tile(N, (2, 1))
+        M += [e, c]
     # collar: a thick roll that slides a little to one side
     a = np.linspace(0, TAU, 19)[:-1]
     roll = lambda R, r_, yy, dz=0.0, tilt=0.26, n=6: grid(

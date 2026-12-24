@@ -89,3 +89,23 @@ def smart(L, seed):
         raw(P, w, h, n=n, soft=soft, dens=rings(P, w, n, soft, even), **o)
 
     return add
+
+
+def save_high(name, L, lift=0.004, tail=None, after=None):
+    """save_hair for uneven hair: a clip (two stars side by side) leans on the crests round its place and is not buried in the hollow between them. after(m, L): changes on the baked hair."""
+    m = hair(L)
+    if after:
+        after(m, L)
+    c, d = np.array([0, 0.02, 0.02]), nrm(np.array([math.sin(math.radians(-50)) * 0.94, 0.34, -math.cos(math.radians(-50)) * 0.94]))
+    T, n = tree(m), d
+    for _ in range(3):
+        u = nrm(np.cross(n, [0, 1.0, 0]))
+        v = np.cross(u, n)
+        H = [T.ray_cast((c + d * 0.36 + u * x + v * y + n * 0.3).tolist(), (-n).tolist(), 0.6)[0] for x in (-0.05, -0.025, 0, 0.025, 0.05) for y in (0.03, 0, -0.03, -0.06)]
+        H = np.array([h for h in H if h is not None])
+        w = np.linalg.svd(H - H.mean(0))[2][2]
+        n = nrm(d * 0.45 + w * np.sign(w @ d) * 0.55)
+    p = T.ray_cast((c + d * 0.9).tolist(), (-d).tolist(), 0.9)[0]
+    p = np.array(p) + n * (float(((H - np.array(p)) @ n).max()) + lift)
+    more = {"ff_tail": [float(x) for x in tail]} if tail else {}
+    save(name, m, "head", ff_fringe=fringe(m), ff_clip=[round(float(x), 4) for x in (*p * KH, *n)], **more)

@@ -42,6 +42,8 @@ def strands_():
         return np.where(t[:, None] > 0.70, T + d / np.maximum(far, 1e-6) * np.maximum(far, 0.024), out)
 
     L += fan(line, T, way, 21, [(0, 0.004), (0.25, 0.030), (0.80, 0.026), (1, 0.010)], rows=7, cols=(-1, -0.35, 0.35, 1), proxy=big, keep=0.70, s0=0.34)
+    for m in L[1:]:  # the hairline lies on the skin, never in it
+        m["p"] = m["p"] + grad(SKE, m["p"]) * np.clip(0.006 - SKE.f(m["p"].astype(F)), 0, None)[:, None]
     # the tail
     first = len(L)
     axis = [T - TURN * 0.010, T + [0.020, 0.080, 0.070], T + [0.092, 0.112, 0.130], T + [0.205, 0.044, 0.170], T + [0.284, -0.130, 0.165], T + [0.258, -0.340, 0.135], T + [0.250, -0.530, 0.135], T + [0.360, -0.670, 0.165]]
@@ -63,11 +65,11 @@ def strands_():
     )
     for pts, w in (
         ([(0.05, 0.09, 0.10), (0.28, 0.05, 0.16), (0.385, -0.14, 0.17), (0.345, -0.33, 0.18), (0.440, -0.44, 0.19)], 0.024),
-        ([(0.03, 0.09, 0.08), (0.07, 0.06, 0.24), (0.095, -0.14, 0.30), (0.050, -0.32, 0.26), (-0.015, -0.43, 0.25)], 0.024),
+        ([(0.03, 0.09, 0.08), (0.07, 0.06, 0.24), (0.100, -0.13, 0.285), (0.075, -0.30, 0.265), (-0.010, -0.44, 0.27)], 0.024),
         ([(0.00, 0.03, 0.03), (-0.045, 0.085, 0.07), (-0.100, 0.070, 0.13), (-0.125, 0.000, 0.17)], 0.018),
     ):  # locks that leave the tail
         add([T + np.array(p) for p in pts], blade(w, 0.4, 0.45, 1.6, 0.95), 0.013, n=11, avoid=None, under_from=0.2, tip=1.05)
-    loose(L[first:])
+    loose(L[first:-1])  # the last one is a short hair at the tie: under a hat it stays there and is not seen
     # temples
     for q in (-1, 1):
         add(
@@ -124,5 +126,5 @@ def scrunchie():
 
 
 if __name__ == "__main__":
-    save_hair("hair11", strands_(), tail=(0.0, -0.335, 0.100))
+    save_hair("hair11", strands_(), tail=(0.0, -0.385, 0.080))
     save("pin_scrunchie", cloth(scrunchie()), "head", ff_tie=1, ff_for="hair11")

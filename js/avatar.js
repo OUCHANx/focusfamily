@@ -90,7 +90,7 @@ export const CATALOG = [
 	I("bottom_shorts", "bottom", "ショートパンツ", "bottom_shorts", {palette: ["#4a5a8e", "#5f9be8", "#c9b28e", INK], wear: {bottom: "shorts", sock: "#fdfbf6"}}),
 	I("bottom_skirt", "bottom", "プリーツスカート", "bottom_skirt", {palette: ["#8a97bd", "#56618f", "#c8a27c", "#f7ece2"], wear: {bottom: "pleat", bottomAcc: RED, sock: "#2f3658"}}),
 	I("bottom_skirt_plain", "bottom", "制服スカート", "bottom_skirt", {palette: ["#46507e", "#7f8bb0", "#3a3d52"], wear: {bottom: "pleat", bottomAcc: "#8f9ac4", sock: "#fdfbf6"}}),
-	I("bottom_skirt_stripe", "bottom", "スカートとしましま靴下", "bottom_skirt", {palette: ["#f0a0b8", "#8f86d8", "#7fc0e0"], wear: {bottom: "pleat", bottomAcc: "#fffdf8", legs: "stripe", sock: "#ffffff", sockAcc: "#7d74cc"}}),
+	I("bottom_skirt_stripe", "bottom", "スカートとしましま靴下", "bottom_skirt", {palette: ["#f0a0b8", "#8f86d8", "#7fc0e0"], wear: {bottom: "plain", bottomAcc: "#fffdf8", legs: "stripe", sock: "#ffffff", sockAcc: "#7d74cc"}}),
 	I("bottom_pajama", "bottom", "星のパジャマ（下）", "leg", {palette: ["#6f8fe0", "#f0a8c0", "#8a7fd0"], wear: {bottom: "pajama", bottomAcc: "#ffe08a"}, unlock: QUEST}),
 	I("bottom_overall", "bottom", "オーバーオール", "bottom_overall", {palette: ["#6e93cc", "#e8b45a", "#8a6a5a"], wear: {bottom: "overall", bottomAcc: SUN}}),
 	/* from head to foot */

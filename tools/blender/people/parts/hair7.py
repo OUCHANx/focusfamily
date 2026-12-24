@@ -76,4 +76,4 @@ def strands_():
 
 
 if __name__ == "__main__":
-    save_hair("hair7", strands_())
+    save_high("hair7", strands_(), 0.002)

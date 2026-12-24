@@ -1,9 +1,5 @@
 # A big soft cloud of small curls.
-import os, sys
-
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "common"))
-from base import *
-from strands import *
+from waves import *
 
 E8 = blend(egg((0, 0.086, 0.036), (0.378, 0.330, 0.372)), egg((0, -0.050, 0.110), (0.330, 0.190, 0.250)), k=0.10)  # the cloud without its curls
 
@@ -51,21 +47,21 @@ def strands_():
         if th < low(phi) + 2:
             C.append((phi, th))
     keep = []
-    for most in (0.122, 0.100, 0.080, 0.062):  # large ones first, smaller ones into what is left
+    for most in (0.110, 0.094, 0.078, 0.060):  # large ones first, smaller ones into what is left
         for phi, th in sorted(C, key=lambda q: R()):
             edge = low(phi) - th
             r = most
-            if (r > 0.083 and edge < 16 and turned(phi) < 110) or (r > 0.11 and edge < 26):
+            if (r > 0.083 and edge < 16 and turned(phi) < 110) or (r > 0.10 and edge < 24):
                 continue
             p = s(phi, th, 0, E8)
-            if all(np.linalg.norm(p - q) > 0.64 * (r + rr) for q, rr, _ in keep):
+            if all(np.linalg.norm(p - q) > 0.67 * (r + rr) for q, rr, _ in keep):
                 keep.append((p, r, edge))
     for i, (p, r, edge) in enumerate(keep):
         n = grad(E8, p[None])[0]
         L.append(puff(p - n * r * 0.40, n, r * 1.24, r * 0.98, R(0, 6.28), R(), seg=9 if r < 0.09 else 13))
     # on the larger cushions a curl that lies on them, a thin comma with one clean tip
     for i, (p, r, edge) in enumerate(keep):
-        if r < 0.079:
+        if r < (0.077 if turned(math.degrees(math.atan2(p[0], 0.02 - p[2]))) < 95 else 0.090):
             continue
         n = grad(E8, p[None])[0]
         t = nrm(np.array([0, 1.0, -0.25]) - (np.array([0, 1.0, -0.25]) @ n) * n)
@@ -75,7 +71,7 @@ def strands_():
         for x in np.linspace(0, 1, 8):
             a, q = a0 + turn * x * 4.3, 0.80 - 0.50 * x
             P.append(p - n * r * 0.40 + (t * math.cos(a) + b * math.sin(a)) * R0 * q + n * (H0 * (1 - q**2) ** 0.55 + 0.002))
-        add(P, blade(0.021, 0.25, 0.40, 1.6, 1.0), PUFF(0.013), n=8, cols=(-1, 0, 1), avoid=None, out=lambda X, n=n: np.tile(n, (len(X), 1)), proxy=lambda X, c=p - n * r * 0.8: nrm(np.asarray(X) - c), keep=0.55, under_from=0.98, soft=0.02, R=0.12, tip=0.95)
+        add(P, blade(0.024, 0.25, 0.40, 1.6, 1.0), PUFF(0.017), n=7, cols=(-1, 0, 1), avoid=None, out=lambda X, n=n: np.tile(n, (len(X), 1)), proxy=lambda X, c=p - n * r * 0.8: nrm(np.asarray(X) - c), keep=0.55, under_from=0.98, soft=0.02, R=0.12, tip=0.95)
     # on the forehead
     for pts, w in (
         ([(8, 60, 0.036), (3, 73, 0.026), (8, 86, 0.012), (18, 88, 0.012), (19, 80, 0.020), (13, 78, 0.026)], 0.019),
@@ -85,13 +81,10 @@ def strands_():
     return L
 
 
+def dark(m, L):
+    """The ground between the curls takes no light."""
+    m["c"][: len(L[0]["p"]), 0] = 0.18
+
+
 if __name__ == "__main__":
-    m = hair(strands_())
-    # like save_hair, but a clip sits on the crests of the curls round it, not in the hollow between them
-    c, d = np.array([0, 0.02, 0.02]), nrm(np.array([math.sin(math.radians(-50)) * 0.94, 0.34, -math.cos(math.radians(-50)) * 0.94]))
-    u = nrm(np.cross(d, [0, 1, 0]))
-    v, T, far = np.cross(d, u), tree(m), 0
-    for x, y in ((0, 0), (0.035, 0), (-0.035, 0), (0, 0.035), (0, -0.035), (0.02, -0.055)):
-        hit = T.ray_cast((c + u * x + v * y + d * 0.9).tolist(), (-d).tolist(), 0.9)[0]
-        far = max(far, float((np.array(hit) - c) @ d)) if hit else far
-    save("hair8", m, "head", ff_fringe=fringe(m), ff_clip=[round(float(a), 4) for a in (*(c + d * (far - 0.006)) * KH, *d)])
+    save_high("hair8", strands_(), -0.004, after=dark)

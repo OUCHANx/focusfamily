@@ -10,7 +10,7 @@ def top_smock():
     M = [trunk(W0, 0.412, n=36, upto=yoke, spread=(0.412, 0.500, 0.600, 0.700, yoke), pat=13, smooth_n=0.006)]
     base = M[0]
     M += [trunk(grow(B0, 0.0045), yoke - 0.010, n=24, up=3, spread=(yoke - 0.010, 0.785), pat=0)]
-    M += [fold_collar(grow(B0, 0.0045), 0.05, edge=lambda u: (0.30 + (math.pi - 0.30) * u, 0.092 + 0.020 * math.exp(-((u - 0.10) / 0.12) ** 2), 0.826 + 0.022 * smooth(0, 0.7, u)), n=14, off=0.0045, zone=13, back=0.892, front=0.868)]
+    M += [fold_collar(grow(B0, 0.0045), 0.05, edge=lambda u: (0.30 + (math.pi - 0.30) * u, 0.092 + 0.020 * math.exp(-((u - 0.10) / 0.12) ** 2), 0.826 + 0.022 * smooth(0, 0.7, u)), n=22, off=0.0105, zone=13, back=0.892, front=0.868, puff=0.010)]
     M += button(grow(B0, 0.0045), 0, 0.806, 0.0110, 0.0055, 14, n=7)
     # a wide pocket and the brush in it
     p = (0.060, 0.560)

@@ -16,38 +16,33 @@ def strands_():
         P = [e(phi, 60, -0.026), e(phi, 84, -0.024), cyl(phi, 0.276, -0.120), cyl(phi, 0.244, -0.230), cyl(phi, 0.246, -0.320), cyl(phi + 5 * q, 0.262, -0.392 + 0.03 * (k % 2))]
         add(P, blade(0.090, 0.9, 0.5, 2.0, 0.9), PUFF(0.024), n=8, under_from=0.45)
         under(L[-1])
-    # long locks: two soft bellies, the end rolls up; neighbours lie half a belly higher or lower
+    # long locks: all swing together like one wave, each ends in a loop that turns to its own side
     LONG = [
-        (82, 0.094, -0.372, 0.338),
-        (108, 0.104, -0.420, 0.336),
-        (136, 0.096, -0.376, 0.326),
-        (165, 0.108, -0.436, 0.318),
-        (195, 0.098, -0.384, 0.318),
-        (224, 0.108, -0.428, 0.328),
-        (252, 0.096, -0.372, 0.336),
-        (278, 0.100, -0.410, 0.338),
+        (84, 0.086, -0.300, 0.334, 1),
+        (106, 0.090, -0.352, 0.334, 1),
+        (131, 0.092, -0.318, 0.326, -1),
+        (157, 0.094, -0.384, 0.318, 1),
+        (183, 0.092, -0.330, 0.316, -1),
+        (208, 0.094, -0.380, 0.320, 1),
+        (234, 0.092, -0.322, 0.328, -1),
+        (258, 0.090, -0.356, 0.334, -1),
+        (280, 0.086, -0.300, 0.334, -1),
     ]
-    for k, (phi, w, lo, far) in enumerate(LONG):
+    for k, (phi, w, lo, far, d) in enumerate(LONG):
         q = side(phi)
         near = 168 + (phi - 168) * 0.68
-        P = [whirl, e(near, 28, -0.002), e(168 + (phi - 168) * 0.94, 55, 0.002), e(phi, 80, 0.004), cyl(phi, 0.334, -0.090), cyl(phi, 0.324, -0.190), cyl(phi, far - 0.010, -0.290), cyl(phi, far, lo)]
-        d = 1 if k % 2 else -1
-        P = crest(P, 0.034, 0.040 * d, y0=-0.110 - 0.050 * (k % 2), **W)
-        add(hook(P, 0.064, 210, lean=48 * d, tight=0.6, k=9), blade(w, 0.24, 0.55, 2.8, 0.95), PUFF(0.050), n=24, roll=q * 3, keep=(0.35, 0.9))
-        if k % 2:  # a thinner curl between them
-            f = phi + 14
-            P = [cyl(f, 0.330, -0.040), cyl(f, 0.336, -0.130), cyl(f, 0.334, -0.230), cyl(f, far + 0.012, lo + 0.070)]
-            add(hook(crest(P, 0.024, -0.030 * d, y0=-0.09, per=0.2, top=0.0, full=-0.1), 0.042, 260, lean=-50 * d, tight=0.6, k=9), blade(0.034, 0.3, 0.5, 2.2, 0.95), PUFF(0.024), n=17, under_from=0.2)
+        P = [whirl, e(near, 28, -0.002), e(168 + (phi - 168) * 0.94, 55, 0.002), e(phi, 80, 0.004), cyl(phi, 0.330, -0.090), cyl(phi, 0.318, -0.190), cyl(phi, far, lo)]
+        P = sway(P, 0.032, waves=1.5, phase=0.5, start=0.42, lift=0.75, k=24)
+        add(hook(P, 0.068, 260, lean=78 * d, tight=0.42, k=10), blade(w, 0.24, 0.50, 1.55, 0.85), PUFF(0.052), n=25, roll=q * 3, keep=(0.35, 0.85), R=0.24)
     # over the ears and behind the whirl: no ground to be seen
     for q in (-1, 1):
         P = [whirl, e(q * 46, 17, 0.004), e(q * 62, 40, 0.008), e(q * 70, 68, 0.002), cyl(q * 78, 0.322, -0.070), cyl(q * 80, 0.310, -0.180), cyl(q * 82, 0.300, -0.270)]
         add(crest(P, 0.020, 0.0, y0=-0.110, **W), blade(0.120, 0.55, 0.42, 2.0, 0.95), PUFF(0.034), n=14, roll=q * 3)
     # upper curls
-    for k, (phi, w, lo) in enumerate(((98, 0.074, -0.150), (139, 0.080, -0.196), (181, 0.084, -0.170), (223, 0.080, -0.200), (264, 0.076, -0.156))):
-        d = -1 if k % 2 else 1
-        P = [whirl, e(168 + (phi - 168) * 0.68, 30, 0.006), e(phi, 57, 0.014), e(phi, 80, 0.020), cyl(phi, 0.348, -0.080), cyl(phi, 0.352, lo)]
-        P = crest(P, 0.024, 0.034 * d, y0=-0.060, **W)
-        add(hook(P, 0.056, 220, lean=50 * d, tight=0.6, k=9), blade(w, 0.10, 0.54, 2.6, 0.95), PUFF(0.040), n=20, roll=side(phi) * 3, keep=(0.35, 0.9))
+    for k, (phi, w, lo, d) in enumerate(((97, 0.066, -0.120, 1), (124, 0.070, -0.176, 1), (154, 0.072, -0.130, -1), (184, 0.074, -0.186, 1), (213, 0.072, -0.136, 1), (240, 0.070, -0.180, -1), (266, 0.066, -0.122, -1))):
+        P = [whirl, e(168 + (phi - 168) * 0.68, 30, 0.006), e(phi, 57, 0.014), e(phi, 80, 0.022), cyl(phi, 0.352, lo)]
+        P = sway(P, 0.026, waves=1.0, phase=0.5, start=0.42, lift=0.9, k=18)
+        add(hook(P, 0.060, 260, lean=72 * d, tight=0.42, k=9), blade(w, 0.10, 0.52, 1.55, 0.88), PUFF(0.042), n=19, roll=side(phi) * 3, keep=(0.35, 0.85), R=0.22)
     # before the ears
     for q in (-1, 1):
         P = [whirl, e(q * 40, 34, -0.002), e(q * 58, 57, 0.004), e(q * 73, 80, 0.012), (q * 0.342, -0.080, -0.108), (q * 0.334, -0.180, -0.130), (q * 0.316, -0.280, -0.150), (q * 0.310, -0.345, -0.160)]

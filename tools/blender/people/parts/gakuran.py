@@ -15,14 +15,12 @@ def top_gakuran():
     p = (-0.078, 0.690)
     P = laid(grow(B0, 0.0060), [(p[0] + 0.004, p[1] - 0.012, -0.13), (p[0] + 0.004, p[1] + 0.026, -0.13)], 8)
     M += [tube(P, 0.0068, 5, 13, segs=1), tube([P[1] - (P[1] - P[0]) * 0.02, P[1] + (P[1] - P[0]) * 0.18], 0.0070, 5, 6, 5, segs=1)]
-    M += patch(soft([(p[0] - 0.027, p[1] + 0.004), (p[0] + 0.027, p[1] + 0.010), (p[0] + 0.027, p[1] - 0.006), (p[0] - 0.027, p[1] - 0.012)], 0.003, 2), B0, 0.0080, 0, on=base, step=0.05)
+    M += patch(soft([(p[0] - 0.027, p[1] + 0.004), (p[0] + 0.027, p[1] + 0.010), (p[0] + 0.027, p[1] - 0.006), (p[0] - 0.027, p[1] - 0.012)], 0.003, 2), B0, 0.0095, 2, on=base, step=0.05)
     for q in (-1, 1):
-        M += patch(soft(rect(q * 0.084, 0.530, 0.066, 0.022), 0.005, 2), B0, 0.0050, 0, on=base, step=0.04)
-    # behind: three seams, the middle one opens at the hem between two gold buttons
+        M += patch(soft(rect(q * 0.084, 0.530, 0.066, 0.022), 0.005, 2), B0, 0.0085, 2, on=base, step=0.03)
+    # behind: three seams, nothing else, like the real one
     M += [seam([(0, 0.850), (0, 0.428)], B0, 0.0046, 0.0028, 2, side=1, on=base, step=0.040)]
     M += both(seam([(0.092, 0.790), (0.064, 0.700), (0.058, 0.560), (0.070, 0.428)], B0, 0.0046, 0.0028, 2, side=1, on=base, step=0.040))
-    for q in (-1, 1):
-        M += button(B0, q * 0.059, 0.590, 0.0100, 0.007, 6, n=7, hole=0, side=1)
     return M
 
 

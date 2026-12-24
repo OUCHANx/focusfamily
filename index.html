@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-RAcebwocl7sDdiPuIF8Hz5KGNT/aVUz9HeuUXc/h7/U=' 'sha256-K4ynxP5DR/vmh/3NfK9D6vgbOY3xIBYqmGM2OkLfivo=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-p3WDUfJ4P+QUtUHHZYqvPi1wBLDeAkChR3i1U3pzoUU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-RAcebwocl7sDdiPuIF8Hz5KGNT/aVUz9HeuUXc/h7/U=' 'sha256-K4ynxP5DR/vmh/3NfK9D6vgbOY3xIBYqmGM2OkLfivo=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-ASIDstSLGrIRChY1Z4eBn9nH92l3/xvFOHqoJy2oXSw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -9068,6 +9068,14 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 .pl-form .btn.main{
 	width:100%
 }
+.pl-when{
+	display:grid;
+	grid-template-columns:3fr 2fr;
+	gap:var(--space-3)
+}
+.agef .note{
+	white-space:pre-line
+}
 .pl-two{
 	display:grid;
 	grid-template-columns:2fr 3fr;
@@ -9120,10 +9128,10 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 .gacts button{
 	display:grid;
 	justify-items:center;
-	align-content:center;
+	align-content:start;
 	gap:var(--space-1);
 	min-height:96px;
-	padding:var(--space-2) var(--space-1);
+	padding:var(--space-3) var(--space-1) var(--space-2);
 	border:2px solid var(--edge);
 	border-radius:var(--r-l);
 	background:var(--card);
@@ -10654,8 +10662,19 @@ dialog.shopd.shopd:has(>.sh){
 	border-radius:var(--r-pill);
 	background:var(--card)
 }
-.q-get{
-	padding:0 var(--space-3)
+.u-row>.btn.q-get{
+	padding:0 10px
+}
+.fr-find [open] summary small{
+	display:none
+}
+/* the warm cards of the day turn into the violet of dusk: yellow on night blue would be a muddy brown */
+:root[data-night] :is(.fr-inv,.q-card,.gr-tk,.wd-p[data-tone=sun]){
+	background:var(--tile-lilac);
+	background:color-mix(in srgb,var(--tile-sun) 22%,var(--tile-lilac))
+}
+:root[data-night] :is(.fr-inv,.q-card) :is(small,summary,.q-gift){
+	color:var(--ink)
 }
 /* ===== end of people and things ===== */
 /* ===== the shared parts of all screens (2026-12-24) =====
@@ -21139,9 +21158,21 @@ const Friends = {
 		oneMain(el);
 		this.extras();
 	},
+	/* day and time as two lists: the same on every device, in Japanese order. The first proposal is the full or half hour that comes after the next 60 minutes */
+	whenPick(p) {
+		const a = new Date(Math.ceil((Date.now() + 36e5) / 18e5) * 18e5),
+			z = n => String(n).padStart(2, "0"),
+			day = i => {
+				const d = new Date(new Date().setHours(12, 0, 0, 0) + i * 864e5),
+					w = `（${"日月火水木金土"[d.getDay()]}）`;
+				return `<option value="${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}"${d.toDateString() === a.toDateString() ? " selected" : ""}>${["今日", "明日"][i] || `${d.getMonth() + 1}月${d.getDate()}日`}${w}</option>`;
+			},
+			at = a.getHours() * 2 + (a.getMinutes() ? 1 : 0);
+		return `<span class="pl-when"><select id="${p}W" aria-label="${esc(t("plDay"))}">${Array.from({length: 15}, (_, i) => day(i)).join("")}</select><select id="${p}H" aria-label="${esc(t("plTime"))}">${Array.from({length: 48}, (_, i) => `<option value="${z(i >> 1)}:${i % 2 ? "30" : "00"}"${i === at ? " selected" : ""}>${i >> 1}:${i % 2 ? "30" : "00"}</option>`).join("")}</select></span>`;
+	},
 	/* the form for a time together, of friends (pl) and of a group (gp): closed it is a button */
 	planForm(p, name, go, {min = 25, open} = {}) {
-		return `<details class="pl-new"${open ? " open" : ""}><summary class="btn">${ic("calendar")}${esc(name)}</summary><div class="pl-form"><label>${esc(t("plTitle"))}<input id="${p}T" maxlength="20" placeholder="${esc(t("plTitlePh"))}"></label><label>${esc(t("plWhen"))}<input id="${p}W" type="datetime-local" value="${Groups.soon()}"></label><div class="pl-two"><label>${esc(t("plMin"))}<select id="${p}M">${[25, 50, 60, 90, 120].map(m => `<option value="${m}"${m === min ? " selected" : ""}>${m}分</option>`).join("")}</select></label><label>${esc(t("plWhere"))}<select id="${p}P">${ROOMS.filter(
+		return `<details class="pl-new"${open ? " open" : ""}><summary class="btn">${ic("calendar")}${esc(name)}</summary><div class="pl-form"><label>${esc(t("plTitle"))}<input id="${p}T" maxlength="20" placeholder="${esc(t("plTitlePh"))}"></label><label>${esc(t("plWhen"))}${this.whenPick(p)}</label><div class="pl-two"><label>${esc(t("plMin"))}<select id="${p}M">${[25, 50, 60, 90, 120].map(m => `<option value="${m}"${m === min ? " selected" : ""}>${m}分</option>`).join("")}</select></label><label>${esc(t("plWhere"))}<select id="${p}P">${ROOMS.filter(
 			r => MAPS[r]
 		)
 			.map(r => `<option value="${r}">${esc(t(MAPS[r].name))}</option>`)
@@ -21151,7 +21182,7 @@ const Friends = {
 	plan({title, at, min, map, by, live, acts}) {
 		const x = new Date(at),
 			day = Math.round((new Date(x).setHours(0, 0, 0, 0) - new Date(now()).setHours(0, 0, 0, 0)) / 864e5);
-		return `<div class="pl"><span class="pl-day"><small>${day === 0 ? "今日" : day === 1 ? "明日" : x.getMonth() + 1 + "月"}</small><b>${x.getDate()}</b></span><span class="u-txt"><b>${esc(title)}</b><small>${x.getHours()}:${String(x.getMinutes()).padStart(2, "0")}から${min}分・<span data-place="${esc(map)}">${esc(t(MAPS[map]?.name || "mapCity"))}</span></small><small>${esc(by)}${live ? `・<span class="on">${esc(t("grLive"))}</span>` : ""}</small></span><span class="acts2">${acts}</span></div>`;
+		return `<div class="pl"><span class="pl-day"><small>${day === 0 ? "今日" : day === 1 ? "明日" : x.getMonth() + 1 + "月"}</small><b>${x.getDate()}</b></span><span class="u-txt"><b>${esc(title)}</b><small>${x.getHours()}:${String(x.getMinutes()).padStart(2, "0")}から${min}分</small><small data-place="${esc(map)}">${esc(t(MAPS[map]?.name || "mapCity"))}</small><small>${esc(by)}${live ? `・<span class="on">${esc(t("grLive"))}</span>` : ""}</small></span><span class="acts2">${acts}</span></div>`;
 	},
 	async extras() {
 		try {
@@ -21163,7 +21194,7 @@ const Friends = {
 					(rk || [])
 						.map(
 							(r, i) =>
-								`<li class="${r.me ? "me" : ""}"><span class="fr-no">${i + 1}</span><span class="u-face">${r.me ? myFace() : faceOf(r.handle, r.color || this.list.find(f => f.handle === r.handle)?.color)}</span><span class="u-txt"><b>${esc(r.me ? t("you") : r.name || "@" + r.handle)}</b>${UI.bar(r.minutes / top, hmFmt(r.minutes), {tone: r.me ? "" : "sun"})}</span><em>${esc(hmFmt(r.minutes))}</em></li>`
+								`<li class="${r.me ? "me" : ""}"><span class="fr-no">${r.minutes ? i + 1 : ""}</span><span class="u-face">${r.me ? myFace() : faceOf(r.handle, r.color || this.list.find(f => f.handle === r.handle)?.color)}</span><span class="u-txt"><b>${esc(r.me ? t("you") : r.name || "@" + r.handle)}</b>${UI.bar(r.minutes / top, hmFmt(r.minutes), {tone: r.me ? "" : "sun"})}</span><em>${esc(hmFmt(r.minutes))}</em></li>`
 						)
 						.join("") || `<li class="note">${esc(t("rkNone"))}</li>`;
 			const {data: pl} = await this.rpc("list_plans");
@@ -21271,7 +21302,7 @@ const Friends = {
 		}
 		if (a === "plmake") {
 			if (careStop($("fpT"))) return;
-			const w = $("fpW").value,
+			const w = $("fpW").value + "T" + $("fpH").value,
 				r = (
 					await this.rpc("create_plan", {
 						p_title: $("fpT").value,
@@ -21355,12 +21386,6 @@ const Groups = {
 	when(iso) {
 		const d = new Date(iso);
 		return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
-	},
-	soon() {
-		const d = new Date(Date.now() + 36e5);
-		d.setMinutes(0, 0, 0);
-		const z = n => String(n).padStart(2, "0");
-		return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}T${z(d.getHours())}:00`;
 	},
 	html() {
 		if (this.view) return this.detailHtml();
@@ -21606,7 +21631,7 @@ const Groups = {
 		}
 		if (a === "gpmake") {
 			if (careStop($("gpT"))) return;
-			const w = $("gpW").value,
+			const w = $("gpW").value + "T" + $("gpH").value,
 				r = (
 					await this.rpc("create_group_plan", {
 						p_group: D.id,
@@ -21846,7 +21871,9 @@ $("friends").addEventListener("click", e => {
 Object.assign(I18N.ja, {
 	ageT: "生まれた年と月を教えてください",
 	ageH: "生まれた年と月",
-	ageN: "あとから変えられません。ほかの人には見えません。",
+	plDay: "日",
+	plTime: "時刻",
+	ageN: "あとから変えられません。\nほかの人には見えません。",
 	ageGo: "これで決める",
 	ageLater: "あとで答える",
 	chRulesP: "はじめる前に、4つのやくそくを読んでください。",
@@ -23533,7 +23560,7 @@ const WD = {
 };
 /* one thing in a grid of pictures: the picture, its name, below it a price or how far it is */
 const wdItem = (pic, name, on, at, foot = "", cls = "") =>
-	`<button type="button" class="wd-i${cls}" aria-pressed="${on}" ${at}><span class="wd-p">${pic}</span><b>${esc(name)}</b>${foot}</button>`;
+	`<button type="button" class="wd-i${cls}" aria-pressed="${on}" ${at}><span class="wd-p">${pic || `<span class="wd-no"></span>`}</span><b>${esc(name)}</b>${foot}</button>`;
 /* round dots of colour with their Japanese names; list: [key, colour, name?]. The name of the chosen one stands beside the heading */
 const wdDots = (list, cur, at) => {
 	const seen = {},
@@ -23804,7 +23831,7 @@ function renderStore() {
 				curId = ax[clCat]?.id || "",
 				optional = !["hair", "top", "bottom", "shoes"].includes(clCat);
 			h =
-				(optional ? wdItem('<span class="wd-no"></span>', t("wNone"), !curId, `data-item="${clCat}:"`) : "") +
+				(optional ? wdItem("", t("wNone"), !curId, `data-item="${clCat}:"`) : "") +
 				items
 					.map(it => {
 						const s2 = itemState(it, stt),
@@ -39462,10 +39489,11 @@ function renderPrefs() {
 	$("ntfQuiet").checked = P.ntfQuiet !== false;
 	/* a database without the shared start has nothing to say about it */
 	$("shNtf").parentElement.hidden = !Presence.timed && !P.shNtf;
-	$("colors").innerHTML = COLORS.map(
-		(c, i) =>
-			`<button type="button" data-c="${c}" style="background:${c}" aria-label="${esc(t("ccCol", {n: i + 1}))}" aria-pressed="${P.color === c}"></button>`
-	).join("");
+	$("colors").innerHTML = wdDots(
+		COLORS.map(c => [c, c]),
+		P.color,
+		c => `data-c="${c}"`
+	).html;
 	$("sjCat").innerHTML = Object.entries(CATS)
 		.map(([k, [n]]) => `<option value="${k}">${esc(t(n))}</option>`)
 		.join("");
@@ -41817,7 +41845,7 @@ const ccPics = id => {
 function renderCC() {
 	const av = ccAv,
 		had = $("cc").contains(document.activeElement) && document.activeElement.closest("[data-k]"),
-		back = had && [had.parentElement.id, had.dataset.k];
+		back = had && had.parentElement.id && [had.parentElement.id, had.dataset.k];
 	$("ccTabs").innerHTML = CC_TABS.map(
 		k =>
 			`<button type="button" role="tab" data-tab="${k}" aria-selected="${ccTab === k}">${ic(CC_IC[k])}<span>${esc(t("ccTab_" + k))}</span></button>`
@@ -41832,7 +41860,7 @@ function renderCC() {
 	ccSw("ccSkin", AV_SKIN, av.skin, SKIN_ORDER, SKIN_NAMES);
 	ccSw("ccEyeC", EYE_COLS, av.eyeC || EYE_COLS[0]);
 	ccSw("ccCloth", COLORS, ccCol);
-	if (back?.[0]) $(back[0]).querySelector(`[data-k="${back[1]}"]`)?.focus({preventScroll: true});
+	if (back) $("cc").querySelector(`#${back[0]} [data-k="${back[1]}"]`)?.focus({preventScroll: true});
 	drawChibi($("ccPrev"), av, ccCol);
 	ccPreview3D(av, ccCol);
 }

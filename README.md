@@ -65,7 +65,7 @@ node ci.mjs screens   # 画面とタイマーの検査（Chrome で、スマホ�
 ## データベース（Supabase）
 はじめて作るとき：
 1. Authentication → Sign In / Providers → 「Allow anonymous sign-ins」をオンにする
-2. SQL Editor に、`supabase/all.sql`（下の全部を1つにまとめたもの）を貼って1回 Run する。書き換えない。すでに動いているデータベースでは使わず、足りない番号のファイルだけを Run する
+2. SQL Editor に、`supabase/all.sql`（下の全部を1つにまとめたもの）を貼って1回 Run する。書き換えない。すでに動いているデータベースでは使わない（下の `supabase/update.sql` を使う）
 3. `config.js` に Project URL と公開キー（publishable / anon）を入れる。**service_role のキーは絶対に入れない**
 4. 運営の合言葉を決める。決め方は `supabase/schema11.sql` のはじめに書いてある
 5. Authentication → Rate Limits で、匿名の新しい利用者の上限（1時間・1つのネットワークあたり。はじめは30）を300にする。学校の1つの Wi-Fi から、クラス全員が始められるようにするため
@@ -84,15 +84,15 @@ node ci.mjs screens   # 画面とタイマーの検査（Chrome で、スマホ�
 | 10 | `supabase/schema10.sql` | グループ |
 | 11 | `supabase/schema11.sql` | 知らない人どうしはスタンプだけ。文字は、画面に名前が出ている友だちと同じグループの人だけに届く |
 | 12 | `supabase/schema12.sql` | 画面を消しても席が残る、通信をまとめる、町には人数だけを返す |
-| 13 | `supabase/schema12b.sql` | 席の表を直接読む入口を閉じる。**新しいアプリがサイトに出て1日以上たってから** Run する |
+| 13 | `supabase/schema12b.sql` | 席の表を直接読む入口を閉じる。新しいアプリがサイトに出たあとで Run する（前のアプリを開いたままの人は、読み込み直すまで、部屋のほかの人が見えない） |
 | 14 | `supabase/schema13.sql` | 人の通報、ブロックした人の一覧、友だち申請の決まり（13歳未満には招待リンクからだけ）、友だちに見せるもの、利用停止の段、グループ、@IDの決まり、古いデータの片付け、データを消す・書き出す、機種変更のコード |
 | 15 | `supabase/schema14.sql` | 運営の画面（通報・名前のない数字・お知らせ・感想）、データベースの番号、招待の数え方、週のまとめ、応援、約束の返事、グループの目標 |
 
 13 の `supabase/schema12b.sql` は、14 のあとに Run しても大丈夫です。14 を Run したあとで古いファイルをもう一度 Run したときは、最後に `supabase/schema11.sql`、`supabase/schema13.sql`、`supabase/schema14.sql` の順でもう一度 Run します。足りないファイルや順番の間違いは、運営の画面（`admin.html`）のいちばん上に出ます。
 
-`supabase/*.sql` を変えたら `node tools/allsql.mjs` で `supabase/all.sql` を作り直します。
+**いま動いているデータベースを新しくするとき**は、`supabase/update.sql` を貼って1回 Run します。まだ Run していないファイル（いまは `supabase/schema12.sql` から `supabase/schema14.sql` まで）が、順番に入っています。`supabase/schema12.sql` をもう Run していても大丈夫です。先に `main` に入れてサイトが新しくなってから、Run します。
 
-新しい設定はいつも次の番号のファイルになります。先に `main` に入れてサイトが新しくなってから、Run します。
+`supabase/schema*.sql` を変えたら `node tools/allsql.mjs` で `supabase/all.sql` と `supabase/update.sql` を作り直します。新しい設定は、いつも次の番号のファイルになります。
 
 ## しくみ
 - 記録はまず使っている人の端末に保存し、つながっているときにサーバーへ送ります。メモは送りません

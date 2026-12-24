@@ -30,6 +30,15 @@ const view = p => p.evaluate(() => window.__ff.Map3D.view());
 const still = p => p.waitForFunction(() => { const v = window.__ff.Map3D.view?.(); if (!v) return false; const k = v.eye.concat(v.at).map(x => x.toFixed(2)).join(), n = performance.now(); if (window.__k !== k) { window.__k = k; window.__kt = n; } return n - window.__kt > 1800; }, null, {timeout: 90000, polling: 100});
 /* the camera has arrived at a distance, with my character in the middle */
 const at = (p, d) => p.waitForFunction(d => { const v = window.__ff.Map3D.view(); return Math.abs(v.d - d) < 0.3 && Math.hypot(v.at[0] - v.me[0], v.at[2] - v.me[1]) < 0.5; }, d, {timeout: 40000}).catch(() => {});
+/* a point of the bare ground: the picture itself, no button and no house */
+const ground = p => p.evaluate(() => {
+	const {houses} = window.__ff.Map3D.shown();
+	for (const fy of [0.62, 0.58, 0.66, 0.54, 0.5, 0.7]) for (const fx of [0.5, 0.36, 0.64, 0.22, 0.78]) {
+		const x = innerWidth * fx, y = innerHeight * fy;
+		if (document.elementFromPoint(x, y)?.tagName === "CANVAS" && !houses.some(h => x > h.l - 8 && x < h.r + 8 && y > h.t - 8 && y < h.b + 8)) return [x, y];
+	}
+	throw new Error("no bare ground in the opening view");
+});
 const tap = (p, x, y) => (p.touch ? p.touchscreen.tap(x, y) : p.mouse.click(x, y));
 const tagOf = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); if (!e || e.hidden || e.style.visibility === "hidden") return null; const r = e.getBoundingClientRect(); return {x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height, b: r.bottom}; }, sel);
 if (on("town")) for (const size of [[1280, 800], [390, 844], [390, 664], [844, 390]]) {
@@ -38,7 +47,7 @@ if (on("town")) for (const size of [[1280, 800], [390, 844], [390, 664], [844, 3
 	if (size[1] !== 664) say(v1.d < v0.d - 1, `${name}: the camera comes down slowly`, `${v0.d.toFixed(0)} to ${v1.d.toFixed(0)}`);
 	if (size[1] === 664) {
 		/* a touch stops it where it is */
-		await tap(p, 195, 560); await wait(150); const a = await view(p); await wait(700); const z = await view(p);
+		await tap(p, ...(await ground(p))); await wait(150); const a = await view(p); await wait(700); const z = await view(p);
 		say(a.d < 40 || Math.abs(a.d - z.d) < 0.01 || z.d < a.d - 20, `${name}: a touch ends the slow way`, `${a.d.toFixed(1)}, ${z.d.toFixed(1)}`);
 		await p.context().close(); continue;
 	}

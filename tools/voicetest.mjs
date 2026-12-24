@@ -46,7 +46,7 @@ const K = "focusfamily.v1.",
 	DONE = [
 		{id: "s0", start: NOW - 90e6, end: NOW - 86.5e6, min: 30, subj: "", subjName: "英語", cat: "lang", memo: "", mode: 25, pauses: 0, pausedMin: 0, leaves: 0, seat: 3, map: "class"}
 	],
-	BASE = {nick: "テスト", onboarded: true, helloD: "2999-12-31", avatar: AV, hints: {town: 3, room: 3, my: 3}, goal: "juken", asked7: true, map: "grand"},
+	BASE = {nick: "テスト", onboarded: true, helloD: "2999-12-31", avatar: AV, hints: {town: 3, room: 3, my: 3}, goal: "juken", birth: "2008-04", asked7: true, map: "grand"},
 	TOWN = {...BASE, city: true, seat: -1},
 	ROOM = {...BASE, city: false, seat: 5},
 	save = o => {

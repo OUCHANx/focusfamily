@@ -204,7 +204,8 @@ h1{display:flex;align-items:center;gap:var(--space-3);margin:var(--space-1) 0 va
 h1 .ic{width:var(--pic-l);height:var(--pic-l)}
 h2{margin:var(--space-1) 0 var(--space-3);font-size:var(--fs-5);font-weight:var(--fw-title);scroll-margin-top:var(--space-5)}
 h3{margin:var(--space-5) 0 var(--space-1);font-size:var(--fs-4);font-weight:var(--fw-strong)}
-p{margin:var(--space-2) 0;text-wrap:pretty}
+p{margin:var(--space-2) 0}
+p,li,figcaption,dd{text-wrap:pretty;word-break:auto-phrase}
 .sec>:last-child,.sec>:last-child>:last-child{margin-bottom:0}
 p:has(>.main){margin:var(--space-4) 0}
 ul,ol{margin:var(--space-3) 0;padding:0;list-style:none}

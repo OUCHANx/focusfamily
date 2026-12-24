@@ -8,6 +8,8 @@ const HALF = 30 * 60e3,
 	veteran = {route: p => p.addInitScript(d => localStorage.getItem("focusfamily.v1.sessions") || localStorage.setItem("focusfamily.v1.sessions", JSON.stringify(d)), DONE)};
 const line = p => p.evaluate(() => { const e = document.getElementById("shLine"); return e.hidden || document.getElementById("sessBar").hidden ? "" : e.innerText.replace(/\s+/g, " "); });
 const tap = (p, w) => p.evaluate(w => { const b = document.querySelector(`#shLine [data-sh=${w}]`); b?.click(); return !!b; }, w);
+/* the help as it is opened from その他 */
+const help = p => p.evaluate(() => { document.querySelector("[data-go=help]").click(); const x = document.getElementById("howtoL").textContent; document.getElementById("howto").close(); return x; });
 /* the card at the end of a session, closed with its cross */
 const shut = async p => { await until(() => p.evaluate(() => !document.getElementById("reward").hidden), 5e3); await p.evaluate(() => document.querySelector("#reward .x")?.click()); };
 const S = p => p.evaluate(() => ({phase: __t.S.phase, due: __t.S.due || 0, len: __t.S.len || 0, min: Math.round(__t.S.seg ? (Date.now() - __t.S.seg) / 6e3 : 0) / 10, mode: __t.S.mode, brk: __t.S.breakEnd ? Math.round((__t.S.breakEnd - Date.now()) / 6e3) / 10 : 0}));
@@ -33,16 +35,30 @@ if (!NEW) {
 	await ok("older database: no line about a shared start", !(await line(A)) && !(await A.evaluate(() => __t.Shared.can())));
 	await A.evaluate(() => { __t.autoSeat(); __t.S.mode = 25; __t.start(); });
 	await ok("older database: the own start works", (await S(A)).phase === "focus");
+	await ok("older database: the help does not speak of it", !/一斉スタート/.test(await help(A)));
 	await over();
 }
+
+await ok("the help explains it where it exists", /朝4時半から夜11時まで/.test(await help(A)));
+await ok("connected: the list of places does not say that numbers come with the connection", !/つながる/.test(await A.evaluate(() => document.getElementById("demoNote").textContent)));
 
 /* the line */
 await before(600, A, B);
 const l1 = await until(async () => { const x = await line(A); return /(10:00|9:[345]\d)/.test(x) && x; }, 15e3);
-await ok("the line counts down to the next half hour, without a number of people", /つぎの一斉スタートまで /.test(l1) && /みんなで25分/.test(l1) && !/人が待/.test(l1), l1);
+await ok("the line counts down to the next half hour, without a number of people", /つぎの一斉スタートまで /.test(l1) && /25分の集中・/.test(l1) && !/人が待/.test(l1), l1);
 await W(12e3);
 const quiet = await A.evaluate(async () => { const n = performance.getEntriesByType("resource").length, a = document.querySelector("#shLine time").textContent; await new Promise(r => setTimeout(r, 2500)); return [a !== document.querySelector("#shLine time").textContent, performance.getEntriesByType("resource").length - n]; });
 await ok("it runs without asking the server", quiet[0] && quiet[1] <= 1, quiet.join());
+
+/* the keyboard: Enter on the line, Enter on the way out */
+await A.evaluate(() => document.querySelector("#shLine button").focus());
+const spoken = await A.evaluate(() => document.activeElement.getAttribute("aria-label"));
+await A.keyboard.press("Enter");
+await until(async () => (await S(A)).due, 8e3);
+const at1 = await until(() => A.evaluate(() => document.activeElement.dataset.sh === "quit" && /まで席で待ちます/.test(document.getElementById("live").textContent)), 4e3);
+await A.keyboard.press("Enter");
+const at2 = await until(() => A.evaluate(() => !__t.S.due && document.activeElement.dataset.sh === "join"), 4e3);
+await ok("keyboard: the focus goes on to the way out and back, and the waiting is read aloud", at1 && at2 && /つぎの一斉スタートまで.*待つ/.test(spoken), [at1, at2, spoken].join());
 
 /* waiting: the own timer is untouched, one tap leaves */
 await A.evaluate(() => (__t.S.mode = 50));
@@ -59,6 +75,16 @@ await tap(B, "quit");
 await ok("one tap leaves, the seat stays", !(await S(B)).due && (await B.evaluate(() => __t.P.seat >= 0)));
 await ok("A reads no number any more", !!(await until(async () => !/人が待/.test(await line(A)), 70e3)), await line(A));
 
+/* a second tab of the same student looks, but does not take the waiting over */
+const due1 = (await S(A)).due,
+	A2 = await user("localhost", "あお", {seat: -1}, {ctx: A.context()});
+await A2.evaluate(m => __clock(m), await A.evaluate(() => Date.now()) - (await A2.evaluate(() => Date.now())));
+await W(2500);
+const two = [(await S(A)).due, (await S(A2)).due, await A2.evaluate(() => JSON.parse(localStorage.getItem("focusfamily.v1.timer")).due)];
+await A2.close();
+await W(1200);
+await ok("a second tab leaves the waiting where it is, also when it is closed", two[0] === due1 && !two[1] && two[2] === due1 && (await S(A)).due === due1, two.join());
+
 /* the clock of the server decides: B's own clock runs 7 minutes ahead */
 await B.evaluate(() => __clock(7 * 60e3));
 await until(() => B.evaluate(() => Math.abs(__t.Presence.offset + 7 * 60e3) < 5e3), 90e3);
@@ -73,6 +99,8 @@ let bb = await S(B);
 await ok("both start in the same moment, 25 minutes", a.phase === "focus" && bb.phase === "focus" && a.len === 25 * 60e3 && Math.abs(a.min - bb.min) < 0.2, JSON.stringify([a, bb]));
 await ok("the message says how many", await said(A, "2人で一斉スタート"));
 await ok("each sees the other focusing", !!(await until(() => A.evaluate(() => [...__t.Presence.peers.values()].some(p => p.act === "focus")), 70e3)));
+const label = p => p.evaluate(() => { __t.renderTimer(); return document.getElementById("fvPh").textContent; });
+await ok("with somebody real beside me it says いっしょに", (await label(A)) === "いっしょに集中中", await label(A));
 await pic(A, "shared-focus");
 
 /* the phone of B is locked over the end; A ends in time */
@@ -104,6 +132,7 @@ await A.evaluate(() => __lock(false));
 await until(async () => (await S(A)).phase === "focus", 8e3);
 a = await S(A);
 await ok("back 6 minutes late: joins with what is left, and says so", a.phase === "focus" && a.len < 20 * 60e3 && a.len > 17 * 60e3 && (await said(A, "のこり1")), JSON.stringify(a));
+await ok("alone it does not say いっしょに", (await label(A)) === "集中中", await label(A));
 await world(a.len / 60e3, A, B);
 await until(async () => (await S(A)).phase === "break", 9e3);
 await ok("only that time is recorded", (await last(A)) >= 17 && (await last(A)) <= 20, await last(A));
@@ -130,11 +159,24 @@ await until(async () => (await S(A)).due, 8e3);
 await A.evaluate(() => __t.start());
 a = await S(A);
 await ok("はじめる starts the own timer at once", a.phase === "focus" && !a.due && !a.len, JSON.stringify(a));
+/* a promise that begins while something runs is said at once, not after it with words that are untrue by then */
+await A.evaluate(() => { __t.msgs.length = 0; __t.P.plNtf = true; __t.Remind.at = performance.now(); __t.Remind.plans = [{at: Date.now() + 4.5 * 60e3 + (__t.Presence.offset || 0), map: "grand", min: 50}]; __t.Toast.touched = -1e9; __t.Remind.step(); });
+await W(400);
+await ok("a promise during a session is said at once", (await S(A)).phase === "focus" && (await said(A, "あと5分で、約束の時間です")) && !(await A.evaluate(() => __t.Toast.wait.length)));
+await A.evaluate(() => { __t.P.plNtf = false; __t.Remind.plans = []; });
 const own = (await A.evaluate(() => __t.S.start));
 await before(2, A, B);
 await W(4e3);
 await ok("a running session is not touched by the shared start", (await A.evaluate(() => __t.S.start)) === own && !(await line(A)), await line(A));
 await A.evaluate(() => { __t.S.start += 9e6; __t.finish(false); });
+
+/* the break after a shared session ends with the next start, but is not cut short for it */
+const rest = [];
+for (const s of [290, 150]) {
+	await before(s, A, B);
+	rest.push(await A.evaluate(() => Math.round(__t.Shared.end(Date.now()).rest / 1e3)));
+}
+await ok("after a pause the usual break stays", rest[0] > 270 && rest[1] === 0, rest.join());
 
 /* standing up while waiting */
 await before(400, A, B);
@@ -163,6 +205,8 @@ await until(() => B.evaluate(() => __t.P.city), 9e3);
 await B.evaluate(() => __t.Presence.readCounts());
 const l3 = await until(async () => { const x = await line(B); return /で待つ/.test(x) && x; }, 9e3);
 await ok("the line in the town names the place where people are", /図書館で待つ/.test(l3), l3);
+await B.evaluate(() => { __t.Presence.waits = 2; __t.Presence.cntAt = performance.now(); __t.Shared.draw(); });
+await ok("in the town the number of those who wait belongs to the town, not to the room", /町で2人が待っています/.test(await line(B)), await line(B));
 await B.evaluate(() => __t.Bar.go());
 await until(() => B.evaluate(() => !__t.P.city && __t.P.seat >= 0), 15e3);
 const near = await B.evaluate(() => ({gap: Math.min(...__t.occ.map((x, i) => (x?.kind === "tab" ? Math.hypot(__t.SEATS[i].x - __t.SEATS[__t.P.seat].x, __t.SEATS[i].z - __t.SEATS[__t.P.seat].z) : 99))), map: __t.P.map, room: __t.Presence.room, seat: __t.P.seat, real: __t.occ.map((x, i) => (x?.kind === "tab" ? i : -1)).filter(i => i >= 0)}));
@@ -180,6 +224,20 @@ await ok("the switch on: one line five minutes before, once", s1.length === 1 &&
 await A.evaluate(() => { __t.P.plNtf = true; __t.Remind.at = performance.now(); __t.Remind.plans = [{at: Date.now() + 4.5 * 60e3 + (__t.Presence.offset || 0), map: "grand", min: 50}]; });
 const s2 = await soon(true);
 await ok("a plan: place and length, once", s2.length === 1 && /約束の時間/.test(s2[0]) && /50分/.test(s2[0]) && !(await soon(true)).length, s2.join());
+/* a promise of the group, hours ahead: known before the page goes into the background */
+const made = await A.evaluate(async () => {
+	const c = (f, a) => __t.Presence.call(f, a);
+	await c("create_group", {p_name: "べんきょう会", p_purpose: "exam", p_public: false});
+	const g = (await c("my_groups"))[0].id;
+	const r = await c("create_group_plan", {p_group: g, p_title: "数学", p_map: "class", p_starts: new Date(Date.now() + 90 * 60e3).toISOString(), p_minutes: 50});
+	__t.Remind.plans = [];
+	__t.Remind.at = performance.now() - 301e3;
+	__lock(true);
+	await new Promise(r => setTimeout(r, 2500));
+	__lock(false);
+	return [r, JSON.stringify(__t.Remind.plans)];
+}).catch(e => [e.message]);
+await ok("a promise of a group is known hours before", /"class"/.test(made[1]), made.join());
 await world(7.2 * 60, A, B);
 await A.evaluate(() => { __t.Remind.plans = [{at: Date.now() + 4 * 60e3 + (__t.Presence.offset || 0), map: "grand", min: 25}]; });
 await ok("after 22:00 none", !(await soon(true)).length, await A.evaluate(() => new Date().getHours()));

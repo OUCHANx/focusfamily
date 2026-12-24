@@ -13,9 +13,9 @@ Every change must keep this flow at most one tap per step.
 5. **Undo over confirm.** Removing a friend or deleting a record shows a toast with 元に戻す for 5 s; confirm dialogs only for blocking and data reset.
 6. **Remember.** Last place, seat, minutes, subject and view persist (`focusfamily.v1.*`).
 7. **Feedback within 100ms.** Every tap shows a pressed state; async actions show "…中".
-8. **Respect focus.** During a session the screen is one block with the time over the room; every button goes after 4 s. Nothing pops up except a pause and the end of the timer: other messages wait or are only read aloud (`Toast.MUTE`), dots stay away. What wakes the screen never presses anything.
+8. **Respect focus.** During a session the screen is one block with the time over the room; every button goes after 4 s. Nothing pops up except a pause, the end of the timer and, for whoever has switched it on, one line five minutes before a promise with friends (later it would be untrue): other messages wait or are only read aloud (`Toast.MUTE`), dots stay away. What wakes the screen never presses anything.
 9. **Safe by design for minors.** Strangers exchange only stamps; written words reach only friends and members of the same invitation-code group, and the panel names who will read them (nobody else gets them); a stranger's nickname is not shown beside a stamp; friend requests need approval; block always reachable from a profile.
-10. **Honest.** Sample people always carry the word 見本, are drawn in soft, faded colours, three at most, gone where three real students sit, and never part of a number. Where few people are, one true line stands instead (今日ここで◯人が勉強しました, from three up); payments say 準備中.
+10. **Honest.** Sample people carry the word 見本 in every view, also in the views from the seat, wear the soft colours of a pastel drawing (never one chalk white), do not sit right in front of the student, three at most, gone where three real students sit, and never part of a number. Where few people are, one true line stands instead (今日ここで◯人が勉強しました, from three up); payments say 準備中.
 
 ## Copy
 - Plain, warm, short. Verbs for buttons; the toast repeats the verb in past tense (申請する → 申請しました).

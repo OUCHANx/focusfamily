@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-vqEPlUz0IxjfdjmC/Z6o9cv2Fk/4jpXFcBt82JdJBm8=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-JwLZkCnVAz4OVW3MqHP5Jg8668GjfFbuVAK0f8TN87I='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-vqEPlUz0IxjfdjmC/Z6o9cv2Fk/4jpXFcBt82JdJBm8=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-7TVCgHL/5iWwBhtlgpAJErZR31DzBS/SDkUhFxeQTe4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -16661,7 +16661,6 @@ Object.assign(I18N.ja, {
 	buyDone: "{n}を買いました",
 	buyDoneHome: "{n}を買いました。マイホームで置けます",
 	buyDoneN: "{n}を{c}こ買いました",
-	buyDoneHomeN: "{n}を{c}こ買いました。マイホームで置けます",
 	buyUndo: "元に戻す",
 	buyUndoAll: "ぜんぶ元に戻す",
 	buyUndoSay: "{n}秒のあいだ、元に戻せます。",
@@ -16694,11 +16693,11 @@ function bought({key, k, name, back, slow}) {
 					($("shop").open
 						? $("shop").querySelector(`[data-buy="${k}"]:not(:disabled),[data-item$=":${k}"]`) ||
 							$("shop").querySelector("h2")
-						: [...document.querySelectorAll("#b-shop,#menu button")].find(x => x.getClientRects().length)
+						: [...document.querySelectorAll("#b-inv,#menu button")].find(x => x.getClientRects().length)
 					)?.focus({preventScroll: true});
 			}
 		};
-	Toast.show(act.n > 1 ? key + "N" : key, {n: name, c: act.n}, act);
+	Toast.show(act.n > 1 ? "buyDoneN" : key, {n: name, c: act.n}, act);
 }
 /* the open store again with the numbers of now; the keyboard stays where it was */
 function drawShop() {

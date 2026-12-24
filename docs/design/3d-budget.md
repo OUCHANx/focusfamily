@@ -33,9 +33,9 @@ No single .glb over 1.5 MB. A line with `*` is the sum of the files it matches.
 | `assets/chibi.glb` | 640 | always, first: people, creator, closet |
 | `assets/plaza.glb` | 620 | town |
 | `assets/plaza.json` | 5 | town |
-| `assets/buildings.glb` | 430 | town |
+| `assets/buildings.glb` | 410 | town |
 | `assets/bld/library.glb` | 160 | town |
-| `assets/props.glb` | 20 | rooms, My Home (fetched ahead 4 s after the town stands) |
+| `assets/props.glb` | 30 | rooms, My Home (fetched ahead 4 s after the town stands). It was 20 until the furniture kit came in: round table edges, legs, a pedestal, a counter, frames and cushions of all rooms are in this one file |
 | `assets/kaykit.glb` | 190 | rooms, My Home (same) |
 | `assets/kit.glb` | 30 | rooms, My Home (same) |
 | `assets/town.glb` | 40 | only when a town file fails (the older village) |
@@ -56,38 +56,40 @@ No single .glb over 1.5 MB. A line with `*` is the sum of the files it matches.
 
 ## One frame (triangles, draw calls)
 
-Counted at the WebGL calls, normal quality, 1280x800, with the sample people. `<room>` is the view from above, `<room>-seat` the seated view. The first pair is an ordinary frame. The second pair is the frame that also draws the shadows, and with them everybody outside the picture: only when somebody sits down, stands up or walks (in the town at most 4 times a second), never for breathing or the train. The simple rooms have no shadows; there the second pair is only the frame after a change. "Pictures" is the memory of all pictures on surfaces, drawn in code or from the 3D files (4 bytes a point and a third more for the smaller copies).
+Counted at the WebGL calls, normal quality, 1280x800, with the sample people. `<room>` is the view from above, `<room>-seat` the seated view. The first pair is an ordinary frame. The second pair is the frame that also draws the shadows, and with them everybody outside the picture: only when somebody sits down, stands up or walks (in the town at most 4 times a second), never for breathing or the train. The simple rooms have no shadows; there the second pair is only the frame after a change. "Pictures" is the memory of all pictures on surfaces, drawn in code or from the 3D files (4 bytes a point and a third more for the smaller copies; a picture that is drawn again counts once).
 
 Until 2026-12-23 `scenes.mjs` photographed every room with the seats of the library (they are laid out when the page starts). "Before" still has those numbers; the limits and "Measured" are with each room's own seats. The views from above show the whole room since then: a few more draw calls (all walls, all seats, the ground, coarser shapes for people further away), fewer triangles.
+
+Raised on 2026-12-24 (triangles of `home`, `class-seat`, `train-seat`, `light`, `obs`, `wa`, `bloom-seat`, `night-seat`): desks, tables and counters have round edges and turned legs (furniture kit), everybody has arms in two parts with an elbow, a pencil and a cup, and the classroom got a back wall and a ceiling. My Home got a hill with trees and hills around it instead of a flat plate. None of them is the heaviest: the classroom from above and the library stay in front.
 
 Raised on 2026-12-23: `night` and `night-seat`, because the late-night hall got its window wall with the town, pin boards, a kettle corner and round partitions (it now costs as much as the café); `wa-seat`, because its walls are real shoji and shelves instead of flat pictures (the four lanterns are gone); the seats of `obs` and `light` by two draw calls for the 灯り精 on my desk (body, eyes, shine, light on the desk: up to 4 calls, 1,600 to 2,800 triangles).
 
 | Scene | Triangles | Draw calls | Triangles, moved | Draw calls, moved | Pictures (kB) | Measured 2026-12-23 | Before |
 |---|---|---|---|---|---|---|---|
-| `town` | 265,000 | 118 | 530,000 | 208 | 46,500 | 254,374 / 113, 506,528 / 201, 45,187 kB | 253,863 / 152, 508,331 / 282 |
-| `home` | 30,000 | 147 | 30,000 | 147 | 58,500 | 26,714 / 141, 26,714 / 141, 56,465 kB | 12,765 / 80, 25,495 / 139 |
-| `grand` | 380,000 | 112 | 730,000 | 164 | 48,500 | 367,063 / 108, 710,096 / 159, 46,849 kB | 1,390,163 / 524, 2,755,457 / 828 |
-| `grand-seat` | 280,000 | 81 | 770,000 | 154 | 48,500 | 261,044 / 77, 742,594 / 150, 46,849 kB | 1,333,568 / 153, 2,677,329 / 450 |
-| `class` | 155,000 | 97 | 300,000 | 149 | 50,000 | 139,496 / 93, 272,300 / 142, 48,857 kB | 1,195,023 / 336, 2,380,939 / 536 |
-| `class-seat` | 140,000 | 91 | 265,000 | 137 | 50,000 | 125,178 / 88, 244,182 / 133, 48,857 kB | 1,165,747 / 84, 2,345,005 / 277 |
-| `train` | 100,000 | 82 | 100,000 | 82 | 52,000 | 89,753 / 79, 89,753 / 79, 50,452 kB | 1,169,675 / 136, 1,169,675 / 136 |
-| `train-seat` | 80,000 | 69 | 85,000 | 71 | 52,000 | 71,180 / 67, 77,758 / 69, 50,452 kB | 1,157,091 / 72, 1,157,091 / 72 |
-| `cafe` | 95,000 | 102 | 95,000 | 102 | 58,000 | 84,245 / 98, 84,245 / 98, 56,022 kB | 1,175,147 / 153, 1,175,147 / 153 |
-| `cafe-seat` | 95,000 | 81 | 100,000 | 83 | 58,000 | 85,591 / 78, 92,767 / 80, 56,022 kB | 1,158,455 / 69, 1,158,455 / 69 |
-| `light` | 80,000 | 65 | 80,000 | 65 | 49,000 | 72,531 / 63, 72,531 / 63, 47,328 kB | 1,161,780 / 85, 1,161,780 / 85 |
-| `light-seat` | 45,000 | 56 | 50,000 | 58 | 49,000 | 39,941 / 53, 46,519 / 55, 47,328 kB | 1,150,266 / 54, 1,150,266 / 54 |
-| `obs` | 80,000 | 75 | 80,000 | 75 | 49,000 | 71,169 / 72, 71,169 / 72, 47,634 kB | 1,171,916 / 101, 1,171,916 / 101 |
-| `obs-seat` | 45,000 | 44 | 50,000 | 46 | 49,000 | 38,539 / 42, 46,911 / 44, 47,634 kB | 1,162,974 / 63, 1,162,974 / 63 |
-| `green` | 112,000 | 96 | 112,000 | 96 | 53,500 | 93,293 / 87, 93,293 / 87, 51,151 kB | 1,182,329 / 294, 1,182,329 / 294 |
-| `green-seat` | 125,000 | 88 | 130,000 | 90 | 53,500 | 104,783 / 80, 109,567 / 82, 51,151 kB | 1,158,416 / 106, 1,158,416 / 106 |
-| `wa` | 90,000 | 80 | 90,000 | 80 | 53,000 | 84,458 / 74, 84,458 / 74, 49,425 kB | 1,167,174 / 100, 1,167,174 / 100 |
-| `wa-seat` | 59,000 | 69 | 65,000 | 71 | 53,000 | 56,107 / 66, 62,087 / 68, 49,425 kB | 1,157,636 / 57, 1,157,636 / 57 |
-| `roof` | 145,000 | 108 | 145,000 | 108 | 48,000 | 133,273 / 93, 133,273 / 93, 46,236 kB | 1,185,481 / 178, 1,185,481 / 178 |
-| `roof-seat` | 95,000 | 82 | 100,000 | 84 | 48,000 | 87,429 / 69, 97,595 / 71, 46,236 kB | 1,161,010 / 89, 1,161,010 / 89 |
-| `bloom` | 110,000 | 96 | 110,000 | 96 | 55,500 | 98,447 / 92, 98,447 / 92, 53,664 kB | 1,175,793 / 249, 1,175,793 / 249 |
-| `bloom-seat` | 90,000 | 72 | 95,000 | 74 | 55,500 | 82,397 / 70, 87,181 / 72, 53,664 kB | 1,159,647 / 77, 1,159,647 / 77 |
-| `night` | 142,000 | 101 | 142,000 | 101 | 50,000 | 135,244 / 96, 135,244 / 96, 48,180 kB | 1,181,893 / 111, 1,181,893 / 111 |
-| `night-seat` | 132,000 | 88 | 139,000 | 90 | 50,000 | 125,924 / 84, 132,502 / 86, 48,180 kB | 1,170,441 / 57, 1,170,441 / 57 |
+| `town` | 265,000 | 118 | 530,000 | 208 | 46,500 | 246,983 / 92, 485,909 / 155, 46,428 kB (24 December, three 見本 people; 24 real ones add 30,000 triangles and no draw call) | 253,863 / 152, 508,331 / 282 |
+| `home` | 75,000 | 147 | 75,000 | 147 | 58,500 | 67,698 / 115, 67,698 / 115, 56,399 kB (24 December) | 12,765 / 80, 25,495 / 139 |
+| `grand` | 380,000 | 112 | 730,000 | 164 | 48,500 | 282,601 / 106, 541,114 / 155, 47,549 kB (24 December) | 1,390,163 / 524, 2,755,457 / 828 |
+| `grand-seat` | 280,000 | 81 | 770,000 | 154 | 48,500 | 217,754 / 75, 528,246 / 118, 47,549 kB (24 December) | 1,333,568 / 153, 2,677,329 / 450 |
+| `class` | 155,000 | 97 | 300,000 | 149 | 50,000 | 142,302 / 93, 277,908 / 142, 48,858 kB (24 December) | 1,195,023 / 336, 2,380,939 / 536 |
+| `class-seat` | 150,000 | 96 | 290,000 | 142 | 50,000 | 140,585 / 93, 274,034 / 139, 48,858 kB (24 December) | 1,165,747 / 84, 2,345,005 / 277 |
+| `train` | 100,000 | 82 | 100,000 | 82 | 52,000 | 83,293 / 78, 83,293 / 78, 50,452 kB (24 December) | 1,169,675 / 136, 1,169,675 / 136 |
+| `train-seat` | 95,000 | 69 | 100,000 | 71 | 52,000 | 86,309 / 69, 91,285 / 71, 50,452 kB (24 December) | 1,157,091 / 72, 1,157,091 / 72 |
+| `cafe` | 95,000 | 102 | 95,000 | 102 | 58,000 | 80,741 / 96, 80,741 / 96, 55,673 kB (24 December) | 1,175,147 / 153, 1,175,147 / 153 |
+| `cafe-seat` | 95,000 | 81 | 100,000 | 83 | 58,000 | 86,153 / 78, 94,239 / 80, 55,673 kB (24 December) | 1,158,455 / 69, 1,158,455 / 69 |
+| `light` | 90,000 | 65 | 90,000 | 65 | 49,000 | 83,512 / 64, 83,512 / 64, 47,328 kB (24 December) | 1,161,780 / 85, 1,161,780 / 85 |
+| `light-seat` | 45,000 | 56 | 50,000 | 58 | 49,000 | 43,394 / 52, 49,614 / 54, 47,328 kB (24 December) | 1,150,266 / 54, 1,150,266 / 54 |
+| `obs` | 100,000 | 75 | 100,000 | 75 | 49,000 | 94,918 / 73, 94,918 / 73, 47,635 kB (24 December) | 1,171,916 / 101, 1,171,916 / 101 |
+| `obs-seat` | 85,000 | 56 | 95,000 | 58 | 49,000 | 77,869 / 53, 86,577 / 55, 47,635 kB (24 December) | 1,162,974 / 63, 1,162,974 / 63 |
+| `green` | 112,000 | 96 | 112,000 | 96 | 53,500 | 102,627 / 91, 102,627 / 91, 51,174 kB (24 December) | 1,182,329 / 294, 1,182,329 / 294 |
+| `green-seat` | 125,000 | 88 | 130,000 | 90 | 53,500 | 115,033 / 82, 118,765 / 84, 51,174 kB (24 December) | 1,158,416 / 106, 1,158,416 / 106 |
+| `wa` | 110,000 | 80 | 110,000 | 80 | 53,000 | 104,303 / 76, 104,303 / 76, 49,425 kB (24 December) | 1,167,174 / 100, 1,167,174 / 100 |
+| `wa-seat` | 85,000 | 69 | 95,000 | 71 | 53,000 | 80,414 / 67, 86,012 / 69, 49,425 kB (24 December) | 1,157,636 / 57, 1,157,636 / 57 |
+| `roof` | 145,000 | 108 | 145,000 | 108 | 48,000 | 120,681 / 99, 120,681 / 99, 46,279 kB (24 December) | 1,185,481 / 178, 1,185,481 / 178 |
+| `roof-seat` | 95,000 | 82 | 100,000 | 84 | 48,000 | 85,499 / 80, 96,695 / 82, 46,279 kB (24 December) | 1,161,010 / 89, 1,161,010 / 89 |
+| `bloom` | 110,000 | 96 | 110,000 | 96 | 55,500 | 96,969 / 92, 96,969 / 92, 53,664 kB (24 December) | 1,175,793 / 249, 1,175,793 / 249 |
+| `bloom-seat` | 105,000 | 72 | 110,000 | 74 | 55,500 | 95,915 / 69, 100,891 / 71, 53,664 kB (24 December) | 1,159,647 / 77, 1,159,647 / 77 |
+| `night` | 142,000 | 101 | 142,000 | 101 | 50,000 | 139,932 / 94, 139,932 / 94, 48,180 kB (24 December) | 1,181,893 / 111, 1,181,893 / 111 |
+| `night-seat` | 145,000 | 88 | 155,000 | 90 | 50,000 | 134,763 / 81, 145,959 / 83, 48,180 kB (24 December) | 1,170,441 / 57, 1,170,441 / 57 |
 
 The rule behind the lines: averaged over the frames of a scene left alone, any room stays under 500,000 triangles and 150 draw calls, the town under 300,000 and 150 (`node perf.mjs cost`). What keeps it there:
 
@@ -140,7 +142,7 @@ There is no loop. A new size of the stage empties the canvas, so `fit` draws the
 | Town, later | 10 a second while the train is in the picture; none after 60 s |
 | Room, while the camera moves (also once when a session starts or ends: 2.6 s to the shot that suits the clock) | up to 30 a second |
 | Night train seen from above, up to 20 s after the last touch | up to 30 a second (the landscape passes); then the train slows down and stands. Not in かるい, not with less motion |
-| Room, up to 10 s after a touch | 8 a second |
+| Room, up to 10 s after a touch | 10 a second (the hands of the people who write) |
 | Room, later | 4 a second; one every 5 s in かるい or with reduced motion |
 | Another time of day begins (5, 9, 16, 18 o'clock) | one, with new light and shadows; the pictures in the windows are drawn again in the same memory |
 | Somebody sits, stands, starts, ends; another minute; a seat is chosen; new size; graphics context given back | one at once (changes of other people at most once a second) |
@@ -163,6 +165,14 @@ The graphics context can go away at any moment, also in the middle of building (
 - In the files of `shade: 1` (`tools/pack-glb.mjs`) only the red channel holds the shade, which packs three times smaller; `greyShade` in index.html makes it grey again. A new file of this kind needs its name in `SHADE_FILES`. `props.glb` has real colours instead: alpha 1 keeps the own colour (pages, bands), alpha 0 takes the colour of the desk, .25 and .5 are the two upper covers of a pile, which get one of four colours each by their place (`bookMat`).
 - **On the ground** (`standOn` in index.html): one draw call paints a soft dark rim around the foot of everything that stands on the floor of a room, 2 triangles each, also in かるい. It reads the places from the shapes themselves, so a new shelf or plant needs nothing. The shade of a wall goes away with the wall (`uShown`), and My Home gets a new one at every change (`my.stands`). In the town the places come from the layout of the houses, trees and lamps.
 - **A free chair** is a pale ring on the floor (`freeRing`, one draw call), only while the student is choosing. Chairs have the colours of their room (`CHAIR`, a new room needs a line; a fourth colour for the ring where the floor is white). In the late-night hall and the library the desks hide the floor: there it lies around the back of the chair (`closed`). Whoever sits gets clothes that end on the seat (`onSeat` in js/chibi.js). Check: `node tools/chairtest.mjs`.
+
+## The town shows who studies
+
+- **Houses** (`tools/blender/buildings.py`): every house has one large sign of what it is on its roof (clock tower, moon, parasols, cup, blossom, telescope, star, seedling, books), its own roof, two tones on the walls and flower boxes. The opening view looks at the ring from the south and from above, so the front houses show their back: no wall is empty, and the sign can be read from every side. A house is one shape in many colours: green in its vertex colours is the number of the colour in its list `pal`, red the shade. One draw call for the walls, one for the windows.
+- **The library** is a painted model. Its lawn and bushes take the colour of the town's grass (`uLawn` in `litLibrary`), everything else keeps the colours the person chose.
+- **People** (`js/folk.js`, `townLife`): as many as really study now, 24 at the most (12 in the light quality). While hardly anybody is there, up to three 見本 people in soft colours with their sign, by the same rule as in a room. A figure stands for a number, never for a person. Three draw calls, one for each hairstyle, and one each for the shade and the signs. They move by the clock of the train and obey its rules: nothing moves with less motion, 20 s after the last touch 10 frames a second, none after 60 s.
+- **Numbers**: a board at every door shows the real number, 「あいています」 while nobody is there or the number is unknown, or how much study time a closed place still needs. The windows of a house are brighter the more people study inside (`litBy`), by day too. From far away the number stands beside the name of an open place; on phones a closed place shows only its lock where the name would be wider than the house.
+- `node tools/folktest.mjs` checks all of this.
 
 ## How a 3D file gets small
 

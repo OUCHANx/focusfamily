@@ -13,6 +13,7 @@ A map for whoever changes the code. `node tools/docstest.mjs` checks that every 
 | `js/day.js` | the rules of today's goal, the three small tasks, the rhythm of the week, the reward sums, rest at night and on long days, the calendar file (`docs/design/rewards.md`); no screen, no storage |
 | `js/journey.js` | the road: when places, looks, chapters, episodes and forms of the character open; the character drawn as SVG |
 | `js/quests.js` | the quest book: ten chapters of five tasks, what counts, when a chapter opens; no screen, no storage |
+| `js/folk.js` | the people who walk through the town and read on its benches: where everybody is follows from the time and from the real number of students (`townLife` in index.html) |
 | `js/story.js` | words and pictures of the story, loaded when a part is shown |
 | `js/log.js` | the rules of the records: two tabs, corrections and deletions, sums of weeks and months, shares, hours of the day; no screen, no storage |
 | `js/plan.js` | the rules of the plan (templates, today's subjects), of the exams (several days, the hours for one exam, the card of the day) and of the scores; no screen, no storage |

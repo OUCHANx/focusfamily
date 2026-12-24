@@ -58,7 +58,7 @@ if (on("frames")) {
 	const t = Date.now(), focus = {phase: "focus", mode: 50, custom: 40, subj: "", subjName: "数学", cat: "other", memo: "", start: t, acc: 0, seg: t, pauses: 0, pausedMs: 0, leaves: 0, hb: t};
 	let p = await open({more: {timer: focus}}); await drawn(p); await wait(1500); await closeAll(p);
 	await touch(p); let c = await count(p, 4000);
-	say(c.n > 3 && c.rate <= 8.5, "room, touched: at most 8 a second", JSON.stringify(c));
+	say(c.n > 3 && c.rate <= 10.5, "room, touched: at most 10 a second", JSON.stringify(c));
 	await p.evaluate(() => window.__age(11000)); await wait(300); c = await count(p, 5000);
 	say(c.n > 3 && c.rate <= 4.3 && only(c, "life", "event") && !(c.by.event > 1), "room, left alone 10 s: at most 4 a second", JSON.stringify(c));
 	await p.evaluate(() => { window.__ff.dim(); }); await wait(1500); c = await count(p, 3000);

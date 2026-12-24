@@ -88,7 +88,7 @@ R_BLD, R_TRACK, R_WALK = 32.0, 44.0, 41.0
 SLOTS = [(30, "cafe", "cafe"), (60, "bloom", "bloom"), (90, "school", "class"), (120, "green", "green"), (150, "light", "light"),
          (180, "station", "train"), (210, "library", "grand"), (240, "wa", "wa"), (270, "roof", "roof"), (300, "night", "night"), (330, "obs", "obs")]
 DEPTH = {"cafe": (4.3, 3.6), "bloom": (4.2, 3.5), "school": (4.6, 4.0), "green": (3.0, 3.0), "light": (2.6, 2.6), "station": (4.2, 3.2),
-         "library": (6.5, 4.8), "wa": (4.2, 4.2), "roof": (3.5, 3.2), "night": (3.0, 2.7), "obs": (4.3, 4.3)}   # front, back depth
+         "library": (5.0, 5.0), "wa": (4.2, 4.2), "roof": (3.5, 3.2), "night": (3.0, 2.7), "obs": (4.3, 4.3)}   # front, back depth
 HALF = {"cafe": 4.6, "bloom": 4.4, "school": 9.3, "green": 4.5, "light": 2.6, "station": 6.8, "library": 7.2, "wa": 5.2, "roof": 3.2, "night": 3.2, "obs": 4.3}
 RAD = {"station": 37.0, "light": 33.5}
 

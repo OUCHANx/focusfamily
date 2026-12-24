@@ -28,17 +28,17 @@ Three base colours for the large surfaces, one accent for small things (at most 
 
 | Room | Base colours | Accent | Light |
 |---|---|---|---|
-| 中央図書館 `grand` | honey parquet #f1c994, white pillars, sea green #2fa7a8 (runner, desk leather) | coral #ff8d6e (seats), gold | sun through the tall windows |
-| 放課後の教室 `class` | light oak #f0c48e, cream wall, mint panels #a5e0c2, green board | sky blue doors, coloured lockers | low sun from the window side |
-| カフェ・ブルーム `bloom` | rose #ffe4ea, white and pink floor, mint #9fe0c0 | coral pink #f77f9f | soft morning through round windows |
-| 夜行列車ほしぞら号 `train` | night blue #4a5cb4, cream with stars #fff0d2, warm wood | red runner #f27a6c, gold | warm globes under the ceiling, blue windows |
-| カフェ・よあけ `cafe` | cream wall with peach bricks #f6b999, teal #35b3c2, light oak | coral #ff8d6e | sunrise side, coloured hanging lamps |
-| 大灯台の展望室 `light` | white, sky blue #7cc4ee, light oak | coral roof and rail, gold | the sea all around |
-| 天文台 `obs` | lilac #d3c2ff, night blue #6f78d4, white | gold stars #ffe9a8 | blue from outside, warm from the middle |
-| 温室 `green` | cream and peach tiles #f7c3a2, white iron, fresh leaves | yellow and pink flowers | noon through glass |
-| 和の自習室 `wa` | fresh straw, warm white, light wood #e6bd8a | blue seams #5a76c8, one red doll | through the paper of the shoji |
-| 屋上テラス `roof` | light deck #f0cd9c, white, sky blue | yellow seats #ffd35c, pennants | open sky, bulbs in the evening |
-| 深夜の自習室 `night` | violet #7d74d2, lilac with stars #c3b6f0, warm desks | gold #ffe08a | warm rings of light, the lit town in the window |
+| 中央図書館 `grand` | honey parquet #f1c994, white pillars #fff6e6, sea green #2fa7a8 (runner, desk leather) | coral #ff8d6e (seats) | #ffeccb, the sun through the tall windows |
+| 放課後の教室 `class` | light oak #f0c48e, cream wall #fff1d8, mint panels #a5e0c2 | sky blue doors #7fb2ec | #ffeccb, low from the window side |
+| カフェ・ブルーム `bloom` | rose #ffe4ea, floor #fff6ec with #ffd9df, mint #9fe0c0 | coral pink #f77f9f | #ffdfa8, a soft morning through round windows |
+| 夜行列車ほしぞら号 `train` | night blue #4a5cb4, cream with stars #fff0d2, warm wood #e0ac78 | red runner #f27a6c | #ffd9a8, globes under the ceiling; blue windows |
+| カフェ・よあけ `cafe` | cream wall #fff0d8 with bricks #f6b999, teal #35b3c2, oak #eec191 | coral #ff8d6e | #ffeccb by day, #ffd9a8 from the hanging lamps |
+| 大灯台の展望室 `light` | white #fff4e6, sky blue #7cc4ee, light oak #f1cc9a | coral roof and rail #ff8d6e | #ffeccb, the sea all around |
+| 天文台 `obs` | lilac #d3c2ff, night blue #6f78d4, white #ffffff | gold stars #ffe9a8 | #ffd9a8 from the middle, blue from outside |
+| 温室 `green` | cream #fff3df and peach #f7c3a2 tiles, white iron #ffffff, fresh leaves #6cc65f | yellow and pink flowers #ffd35c | #ffeccb, noon through glass |
+| 和の自習室 `wa` | fresh straw #dfe39a, warm white #fff0dc, light wood #e6bd8a | one red doll #ea5463, blue seams | #fffdf6 through the paper, at night #ffd9a4 |
+| 屋上テラス `roof` | light deck #f0cd9c, white #fffaf0, sky blue #5f7fc0 | yellow seats #ffd35c | #ffeccb, at night the bulbs #ffd9a8 |
+| 深夜の自習室 `night` | violet #7d74d2, lilac with stars #c3b6f0, warm desks #e0ac78 | gold #ffe08a | #ffd9a8, rings under the ceiling; the lit town in the window |
 
 - Every room is a page of the same bright picture book: two or three clear leading colours that match its house in the town, white that stays white, light warm wood, fresh leaves. The shade is coloured (lilac, blue, rose), never grey and never brown.
 - Large surfaces get a computed pattern (`paint(kind, …)`, `WM()` for wood; `js/paint.js`): boards, parquet, tiles, bricks, straw mats, stars, dots. No picture files for them, joints of two shades of the same colour, and the pattern fades out before it could flicker.

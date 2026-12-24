@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-RAcebwocl7sDdiPuIF8Hz5KGNT/aVUz9HeuUXc/h7/U=' 'sha256-mS+CvBzglC+RzKpbTggVf5dY5q81WWkfA/3jjEAepek=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-ZdFFTiBEA1shkExJGYVnQ0XAsPTnQbGi6NlYjO0/aEM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-RAcebwocl7sDdiPuIF8Hz5KGNT/aVUz9HeuUXc/h7/U=' 'sha256-mS+CvBzglC+RzKpbTggVf5dY5q81WWkfA/3jjEAepek=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-WYmGfa5565i+ltsEY+5SY/R35oz+m7LWt/uPQj76GuA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -3023,6 +3023,11 @@ details.list summary{
 }
 .wkpic:has(.empty){
 	min-height:0
+}
+@media (max-height:480px){
+	#wk .plfoot{
+		position:static
+	}
 }
 .td label{
 	flex:none;
@@ -41124,7 +41129,9 @@ const Week = {
 			else {
 				pic = await drawWeek(w, {
 					css: x => css.getPropertyValue(x).trim(),
-					catColor: subjCol,
+					/* a canvas does not know var(--…) */
+					catColor: (c, n) =>
+						subjCol(c, n).replace(/^var\((--[\w-]+)\)$/, (m, v) => css.getPropertyValue(v).trim()),
 					subjects: this.subj
 				});
 				pic.name = `focusfamily-${ymd(w.from)}.png`;

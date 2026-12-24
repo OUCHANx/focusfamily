@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-XS6YDYzDeCQ6FjUtCD7/ImbC2euI/QIYIvxYWCiqhm0=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-N1rGb2fnAzXNmIDyuvOhhvrF+NEXpcjxOdNgucTKJUs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-XS6YDYzDeCQ6FjUtCD7/ImbC2euI/QIYIvxYWCiqhm0=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-WC0O9BWvGBG8D99xTgMLkusEQA2we3BER1CZK2806wU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -5403,8 +5403,12 @@ input:disabled,select:disabled,textarea:disabled{
 .fr .pm.ask{
 	flex-wrap:wrap
 }
+.fr .pm.ask>span:first-child{
+	flex:1 1 140px
+}
 .fr .pm.ask .acts2{
-	flex-direction:row
+	flex-direction:row;
+	margin-inline-start:auto
 }
 .fr .pmf{
 	margin:var(--space-2) 0
@@ -5539,7 +5543,7 @@ input:disabled,select:disabled,textarea:disabled{
 	margin:0
 }
 .hello .hepm{
-	margin:0 0 var(--space-2)
+	margin:0
 }
 .hello .hepm p,.hello p.hepm{
 	display:flex;
@@ -8208,8 +8212,20 @@ body:has(#startD[open]) :is(.over,.stage .hud,.stage .sessbar){
 		grid-template-columns:repeat(2,minmax(0,1fr));
 		align-items:center
 	}
-	.hello .hetop,.hello .hesay,.hello .hefoot{
+	.hello .hetop,.hello .hesay,.hello .hefoot,.hello #hePm{
 		grid-column:1/-1
+	}
+	.hello div.hepm{
+		display:flex;
+		align-items:center;
+		gap:var(--space-3)
+	}
+	.hello div.hepm>p{
+		flex:1
+	}
+	.hello .hepa{
+		flex:none;
+		margin:0
 	}
 	.hello .hefoot:has(.btn+.btn){
 		grid-template-columns:repeat(2,minmax(0,1fr))
@@ -20838,7 +20854,7 @@ Object.assign(I18N.ja, {
 	pmNear: "もうすぐ約束の時間です",
 	pmSoonP: "{n}さんと、{w}から{m}分",
 	pmSoonMsg: "あと{k}分で、{n}さんとの約束の時間です",
-	pmBoth: "{n}さんとの約束を守れました",
+	pmBoth: "{n}さんとの約束を達成",
 	pmBothMsg: "{n}さんとの約束を守れました。あかり+10",
 	heProm: "{w}、{n}さんと{m}分の約束があります",
 	heAsk: "{n}さんから：{w}に{m}分、いっしょにやりませんか？",
@@ -21389,9 +21405,9 @@ Object.assign(I18N.ja, {
 	gtEndQ: "テスト週間の約束を、ぜんぶ消しますか？",
 	gtEndN: "まだはじまっていない日の約束が、みんなの予定から消えます。",
 	gcT: "グループの1週間",
-	gcName: "グループの名前も入れる",
-	gcMe: "わたしの名前をのせてもよい",
-	gcMeN: "名前がのるのは、自分で「のせてもよい」にした人だけです。何分勉強したかは、だれの分ものりません。",
+	gcName: "グループ名を入れる",
+	gcMe: "自分の名前をのせる",
+	gcMeN: "名前がのるのは、自分でオンにした人だけです。何分勉強したかは、だれの分ものりません。",
 	gcPub: "公開グループのまとめには、人の名前はのりません。",
 	gcSend: "画像を送る",
 	gcSave: "画像を保存する",

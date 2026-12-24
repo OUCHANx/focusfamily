@@ -12,14 +12,14 @@ const HERE = path.dirname(fileURLToPath(import.meta.url)),
 /* room: [hour, from which side (0 = straight from the front), how steep (0 = from above), how close (1 = the whole room), moved to the right and up (metres)] */
 const CARD = {
 	grand: [12, 0.42, 0.84, 1.42, -1.6, 0.9],
-	class: [17, 0.45, 0.92, 1.3, 0.2, 0.2],
+	class: [17, 0.4, 0.96, 1.3, 0, 0.45],
 	bloom: [12, 0.42, 0.9, 1.38, -0.6, 0.5],
-	train: [19, 0.5, 0.98, 2.15, -3.3, 1.35],
+	train: [19, 0.5, 1.0, 2.35, -3.2, 1.7],
 	cafe: [8, 0.42, 0.94, 1.36, -0.4, 0.4],
 	light: [12, 0, 1.0, 1.2, 0, 0.7],
-	obs: [19, 0, 1.0, 1.2, 0, 0.6],
+	obs: [19, 0, 1.04, 1.3, 0, 1.0],
 	green: [12, 0.4, 0.95, 1.4, -0.5, 0.9],
-	wa: [12, 0.4, 0.95, 1.36, 0, 0.3],
+	wa: [12, 0.4, 0.98, 1.42, -0.5, 0.75],
 	roof: [17, 0.42, 1.12, 1.75, 0.2, 2.5],
 	night: [19, 0.4, 0.95, 1.42, -0.3, 0.6]
 };

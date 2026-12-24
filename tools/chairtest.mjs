@@ -84,7 +84,8 @@ await p.screenshot({path: path.join(OUT, "seated.png")});
 await p.evaluate(() => { window.__ff.Map3D.setEye?.(false); window.__ff.goPlace("my"); });
 await p.waitForFunction(() => window.__ffHome && window.__ff.Map3D.feet.walls === 0, null, {timeout: 60000}).catch(() => say(false, "My Home open"));
 const home = await p.evaluate(() => { const M = window.__ff.Map3D, n0 = M.feet.n; window.__ffHome(0); return [n0, M.feet.n]; });
-say(home[0] > 10 && home[1] < home[0], "My Home: a soft shade under every thing, renewed when one is taken away", home.join(" to "));
+/* one row for each mesh that stands there; a chair has been one mesh since js/chairs.js (before: seat, back and legs), so the same things make 9 rows and not 11 */
+say(home[0] > 7 && home[1] < home[0], "My Home: a soft shade under every thing, renewed when one is taken away", home.join(" to "));
 await p.screenshot({path: path.join(OUT, "home.png")});
 /* the library: chairs stand back to back, so the hoop around the chosen one must belong to that chair and to no other */
 await p.evaluate(() => window.__ff.switchMap("grand"));

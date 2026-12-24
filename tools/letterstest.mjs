@@ -45,7 +45,20 @@ const py = fs.readFileSync(path.join(ROOT, "tools/letters.py"), "utf8"),
 ok("the sheet and tools/letters.py know the same looks", LOOKS.slice(1).map(x => x[0] + " " + x[1]).sort(), built("LOOKS"));
 ok("…and the same clock faces", FACES.slice(1).map(x => x[0] + " " + x[1]).sort(), built("CLOCKS"));
 ok("every clock face has its file", FACES.slice(1).filter(([k]) => !fs.existsSync(path.join(F, "clock", k + ".woff2"))), []);
-ok("the samples of the sheet are there", LOOKS.flatMap(([, , , t, s]) => [t && `${t}-t-try`, s && `${s}-s-try`]).filter(f => f && !fs.existsSync(path.join(F, "look", f + ".woff2"))), []);
+/* clock figures that were taken out: who had chosen them gets a set that is there */
+{
+	const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8"),
+		gone = [...html.slice(html.indexOf("\tgone: {"), html.indexOf("}", html.indexOf("\tgone: {"))).matchAll(/([a-z]+): "([a-z]+)"/g)].map(m => m.slice(1));
+	ok("figures that were taken out lead to others that are there", [gone.length > 0, gone.filter(([a, b]) => FACES.some(f => f[0] === a) || !FACES.some(f => f[0] === b))], [true, []]);
+	/* the law: every file is in the list of makers, every maker has his line in the licence text */
+	const list = read("README.md"),
+		law = read("OFL-letters.txt"),
+		files = ["look", "clock", "sign"].flatMap(d => fs.readdirSync(path.join(F, d)).filter(f => f.endsWith(".woff2") && !f.startsWith("colon-")).map(f => `${d}/${f.split(/[-.]/)[0]}`));
+	ok("every file of letters is in the list of makers", [...new Set(files)].filter(f => !list.includes("`" + f + "`")), []);
+	ok("every maker of the list has his line in the licence text", [...list.matchAll(/^\| ([^|]+) \| [^|]+ \| `@?[^`]+@[\d.]+`/gm)].map(m => m[1]).filter(n => !law.includes(`\n${n}: `)), []);
+	ok("names: 髙 﨑 𠮷 凜 瑛 come in the letters of the look", LOOKS.slice(1).filter(([k]) => ![0x9ad9, 0xfa11, 0x51dc, 0x745b].every(c => read(`look/${k}.css`).split("\n").some(l => /-n1\.woff2/.test(l) && l.includes("U+" + c.toString(16).toUpperCase()))) && k !== "dot").map(x => x[1]), []);
+}
+ok("the samples of the sheet are there", LOOKS.flatMap(([k, , , t, s, kana]) => kana ? [`${k}-t-try`, `${k}-s-try`] : [t && `${t}-t-try`, s && `${s}-s-try`]).filter(f => f && !fs.existsSync(path.join(F, "look", f + ".woff2"))), []);
 
 const app = await openLab(OUT),
 	T = "2026-12-23T12:00",
@@ -182,6 +195,10 @@ for (const w of [320, 390]) {
 	await v.press("#letters .lt-back");
 	ok("…and on the letters gives back FF Maru", await v.p.evaluate(() => getComputedStyle(document.body).fontFamily.slice(0, 9)), '"FF Maru"');
 	/* saved data from somewhere else */
+	await v.p.evaluate(p => localStorage.setItem(p + "prefs", JSON.stringify({...JSON.parse(localStorage.getItem(p + "prefs")), fig: "manmaru"})), PRE);
+	await v.p.reload();
+	await v.until(() => window.__in && document.getElementById("wallet")?.dataset.ok);
+	ok("figures that are no longer there: the nearest ones stand on the clock", await v.p.evaluate(() => getComputedStyle(document.querySelector("#clock")).fontFamily.slice(0, 17)), '"FF Clock odango"');
 	await v.p.evaluate(p => localStorage.setItem(p + "prefs", JSON.stringify({...JSON.parse(localStorage.getItem(p + "prefs")), let: "nobody", fig: '"};x{', figc: 7})), PRE);
 	await v.p.reload();
 	await v.until(() => window.__in && document.getElementById("wallet")?.dataset.ok);

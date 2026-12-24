@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-TrD9zy1eFI+bf9OcQspnxNxRVI7FsF0xhZQPmn9S9TI=' 'sha256-a29sVg/dDhATtHmkDqVO3Y5AQ/tzq1QUO2Y2Fw+x1NM=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-Ct4QEqWEURhOR6ehLj/tIaOjUKdszpZ2VBHyqPyynxY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-IF6qdUES1/qw43jw9IAPZofgQjUFysPp2dXvfAQKEX4=' 'sha256-NA+C/rnaYxAi1J/pXXxQ40Hr0AY+LCluznjcz64Cl2o=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-ps5hgTgGpR5li6gL8VqDIvI251hQZunRXu3k7mu/+9k='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -175,11 +175,24 @@ const Tone = {
 /* the letters and the clock figures the student chose (文字のきせかえ, js/letters.js), also before anything is drawn. Who chose nothing sees FF Maru, and nothing is loaded
    here: the letters of places and moments (assets/fonts/letters.css) come with more() once the first picture stands */
 const Letters = {
+	/* clock figures that were taken out because another set looked nearly the same: who had chosen them sees that one */
+	gone: {
+		__proto__: null,
+		manmaru: "odango",
+		puku: "odango",
+		tsuki: "sarasara",
+		marupen: "oekaki",
+		enpitsu: "oekaki",
+		bungaku: "furuhon",
+		bara: "gin",
+		michi: "eki"
+	},
 	/* what holds now: the retro picture has pixel letters as long as nothing else was chosen */
 	now(p) {
 		const key = (k, or) => (/^[a-z]+$/.test(p[k] || "") ? p[k] : or),
-			or = p.look === "retro" ? "dot" : "maru";
-		return {let: key("let", or), fig: key("fig", or), dot: key("figd", ""), ink: key("figc", "")};
+			or = p.look === "retro" ? "dot" : "maru",
+			fig = key("fig", or);
+		return {let: key("let", or), fig: this.gone[fig] || fig, dot: key("figd", ""), ink: key("figc", "")};
 	},
 	set(p) {
 		const n = this.now(p),
@@ -309,7 +322,7 @@ try {
 		"./js/ground.js": "./js/ground.js?v=1b009d",
 		"./js/icons.js": "./js/icons.js?v=870a32",
 		"./js/journey.js": "./js/journey.js?v=589615",
-		"./js/letters.js": "./js/letters.js?v=6bc077",
+		"./js/letters.js": "./js/letters.js?v=211a6e",
 		"./js/log.js": "./js/log.js?v=e3334a",
 		"./js/meadow.js": "./js/meadow.js?v=1e0663",
 		"./js/nature.js": "./js/nature.js?v=b66d8a",
@@ -15348,7 +15361,7 @@ const FILES = {
 	"js/ground.js": "1b009d",
 	"js/icons.js": "870a32",
 	"js/journey.js": "589615",
-	"js/letters.js": "6bc077",
+	"js/letters.js": "211a6e",
 	"js/log.js": "e3334a",
 	"js/meadow.js": "1e0663",
 	"js/nature.js": "b66d8a",

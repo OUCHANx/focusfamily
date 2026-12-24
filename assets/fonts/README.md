@@ -10,8 +10,10 @@ Made by `tools/fonts.py` (FF Maru) and `tools/letters.py` (everything else); do 
 | WDXL Lubrifont JP N | NightFurySL2001 / Kinutafontfactory | `@expo-google-fonts/wdxl-lubrifont-jp-n@0.4.2` | みらい (`look/mirai`) |
 | BIZ UDPGothic | Morisawa / TypeBank | `@expo-google-fonts/biz-udpgothic@0.4.2` | よみやすい (`look/ud`) |
 | Kiwi Maru | Hiroki-Chan | `@expo-google-fonts/kiwi-maru@0.4.2` | ゆめみるまる (`look/yume`), 温室 (`sign/green`) |
+| Hachi Maru Pop | Nonty.net | `@expo-google-fonts/hachi-maru-pop@0.4.1` | もこもこ (`look/moko`), まるまる文字 (`look/maruji`) |
+| Cherry Bomb One | さつやこ (Satsuyako) | `@expo-google-fonts/cherry-bomb-one@0.4.2` | もこもこ (`look/moko`), さくらんぼ (`clock/sakura`) |
+| Yomogi | satsuyako | `@expo-google-fonts/yomogi@0.4.2` | ほそペン (`look/hoso`) |
 | Zen Kurenaido | Yoshimichi Ohira | `@expo-google-fonts/zen-kurenaido@0.4.2` | さらさらペン (`look/pen`), ともるのメモ (`sign/note`) |
-| Hachi Maru Pop | Nonty.net | `@expo-google-fonts/hachi-maru-pop@0.4.1` | まるまる文字 (`look/maruji`) |
 | RocknRoll One | Fontworks | `@expo-google-fonts/rocknroll-one@0.4.2` | わくわく (`look/waku`), 大灯台の展望室 (`sign/light`) |
 | Mochiy Pop One | FONTDASU | `@expo-google-fonts/mochiy-pop-one@0.4.1` | ぽっぷ (`look/pop`), カフェ・ブルーム (`sign/bloom`), ごほうび (`sign/joy`) |
 | Klee One | Fontworks | `@expo-google-fonts/klee-one@0.4.2` | 教科書 (`look/note`), 放課後の教室 (`sign/class`) |
@@ -19,26 +21,17 @@ Made by `tools/fonts.py` (FF Maru) and `tools/letters.py` (everything else); do 
 | Galmuri11 | Lee Minseo (quiple) | `galmuri@2.40.3` | ゲーム (`look/dot`) |
 | Quicksand | Andrew Paglinawan | `@fontsource/quicksand@5.3.1` | さらさら (`clock/sarasara`) |
 | Jua | Woowahan Brothers | `@fontsource/jua@5.3.1` | おだんご (`clock/odango`) |
-| Fredoka | Milena Brandao, Hafontia | `@fontsource/fredoka@5.3.1` | まんまる (`clock/manmaru`) |
 | Sniglet | Haley Fiege, Brenda Gallo, Pablo Impallari | `@fontsource/sniglet@5.3.1` | こぐま (`clock/koguma`) |
-| Baloo 2 | Ek Type | `@fontsource/baloo-2@5.3.1` | ぷくぷく (`clock/puku`) |
 | Mali | Cadson Demak | `@fontsource/mali@5.3.1` | おえかき (`clock/oekaki`) |
-| Playpen Sans | TypeTogether | `@fontsource/playpen-sans@5.3.1` | まるペン (`clock/marupen`) |
-| Cherry Bomb One | さつやこ (Satsuyako) | `@fontsource/cherry-bomb-one@5.3.1` | さくらんぼ (`clock/sakura`) |
 | Bagel Fat One | Kyungwon Kim, JAMO | `@fontsource/bagel-fat-one@5.3.1` | ベーグル (`clock/bagel`) |
-| Itim | Cadson Demak | `@fontsource/itim@5.3.1` | えんぴつ (`clock/enpitsu`) |
 | Patrick Hand | Patrick Wagesreiter | `@fontsource/patrick-hand@5.3.1` | ふでばこ (`clock/fude`) |
 | Caveat | Impallari Type | `@fontsource/caveat@5.3.1` | メモ (`clock/memo`) |
-| Comfortaa | Johan Aakerlund | `@fontsource/comfortaa@5.3.1` | まる月 (`clock/tsuki`) |
 | Tilt Neon | Andy Clymer | `@fontsource/tilt-neon@5.3.1` | ネオン管 (`clock/neon`) |
 | Fraunces | Undercase Type | `@fontsource/fraunces@5.3.2` | 古書店 (`clock/furuhon`) |
-| DM Serif Display | Colophon Foundry | `@fontsource/dm-serif-display@5.3.1` | 文学館 (`clock/bungaku`) |
 | Cormorant Infant | Christian Thalmann (Catharsis Fonts) | `@fontsource/cormorant-infant@5.3.1` | 銀の時計 (`clock/gin`) |
-| Libre Caslon Display | Pablo Impallari, Rodrigo Fuenzalida | `@fontsource/libre-caslon-display@5.3.1` | 白ばら (`clock/bara`) |
 | Limelight | Nicole Fally, Eben Sorkin | `@fontsource/limelight@5.3.1` | 映画館 (`clock/eiga`) |
 | Caprasimo | Phaedra Charles, Flavia Zimbardi | `@fontsource/caprasimo@5.3.1` | レトロ喫茶 (`clock/kissa`) |
 | Bebas Neue | Ryoichi Tsunekawa (Dharma Type) | `@fontsource/bebas-neue@5.3.1` | 駅のホーム (`clock/eki`) |
-| Barlow Condensed | Jeremy Tribby | `@fontsource/barlow-condensed@5.3.1` | 道しるべ (`clock/michi`) |
 | Righteous | Astigmatic | `@fontsource/righteous@5.3.1` | 宇宙船 (`clock/uchu`) |
 | Share Tech Mono | Carrois Apostrophe | `@fontsource/share-tech-mono@5.3.1` | せいみつ (`clock/seimitsu`) |
 | DSEG7 Classic | keshikan | `@fontsource/dseg7-classic@5.3.1` | デジタル (`clock/digi`) |
@@ -56,6 +49,6 @@ Made by `tools/fonts.py` (FF Maru) and `tools/letters.py` (everything else); do 
 | Chalk JP | Chalk project on Klee (Fontworks) | `@fontpkg/chalk-jp@1.200.0` | 黒板 (`sign/board`) |
 
 Two of them come from an unofficial collection on npm (`@fontpkg`), because no official package has such letters: Chalk JP (chalk) and MRT Marukoias (letters like a constellation). Their licence was read inside the font file.
-The three colons `clock/colon-heart`, `-star` and `-flower` are our own drawings.
+The colons `clock/colon-heart`, `-star`, `-flower` and `-one` are our own drawings.
 
-Folders: `look/` letters for the whole app (`name-t-…` sentences, `name-s-…` titles and buttons; `a`, `b`, `c…` as for FF Maru, `try` the sample in the sheet), `clock/` figures of the study clock, `sign/` places and moments. How they were chosen: `docs/design/typography.md`.
+Folders: `look/` letters for the whole app (`name-t-…` sentences, `name-s-…` titles and buttons; `a`, `b`, `c…` as for FF Maru, `n1`, `n2` kanji of names, `k` kana that stand before those of another look, `try` the sample in the sheet), `clock/` figures of the study clock, `sign/` places and moments. How they were chosen: `docs/design/typography.md`.

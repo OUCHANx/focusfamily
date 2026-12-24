@@ -50,7 +50,7 @@ const EVENTS = [
 	[["ntf_on"], "どの種類の通知をオンにしたか"],
 	[["exam_start", "exam_end"], "本番タイマーをはじめた・終えたこと"],
 	[["away", "away_ask", "strict_end"], "集中中にほかの画面を見ていた時間"],
-	[["solo_on", "feedback_open", "tab_take", "backup", "restore", "install_shown", "install_ok", "invite_share", "invite_claimed", "group_join", "plan_join", "chat_on", "share_card", "story_read"], "ひとり札・感想・招待・グループ・約束・物語など、どの機能を使ったか（相手や中身は送りません）"],
+	[["solo_on", "feedback_open", "tab_take", "backup", "restore", "install_shown", "install_ok", "invite_share", "invite_claimed", "group_join", "plan_join", "chat_on", "share_card", "story_read", "cheer", "promise"], "ひとり札・感想・招待・グループ・約束・応援・物語など、どの機能を使ったか（相手や中身は送りません）"],
 	[["hello", "hello_go"], "「おかえりなさい」のカードが出たこと（何日ぶりか）と、そこから集中をはじめたこと"],
 	[["plan"], "あしたの予定を入れたこと（予定の時間が何時台か）"],
 	[["first_way"], "はじめての日に、集中と散歩のどちらをえらんだか"],

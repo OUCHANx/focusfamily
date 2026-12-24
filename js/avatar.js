@@ -87,13 +87,19 @@ export const PRESETS = {
     shoes: {id: "shoes_boots", color: "#2F8A86"}, headwear: {id: "headwear_rainhood", color: null}, back: {id: "back_frogbag", color: "#7FB069"}},
   orbit: {name: "小さな宇宙飛行士", hair: {id: "hair_curls", color: 2}, fullBody: {id: "full_space", color: "#E9E2D0"}, shoes: {id: "shoes_boots", color: "#E9E2D0"},
     headwear: {id: "headwear_helmet", color: "#E9E2D0"}, back: {id: "back_pack", color: "#B8C2CF"}},
+  /* a pair for two friends: each wears the cap in the colour of the other. The hair stays the student's own */
+  pairdusk: {name: "おそろいの夕やけ", top: {id: "top_varsity", color: "#C8553D"}, bottom: {id: "bottom_pants", color: "#D9BF98"},
+    shoes: {id: "shoes_sneakers", color: "#F4EFE6"}, headwear: {id: "headwear_cap", color: "#35507F"}, back: {id: "back_bag", color: "#8A5A3A"}},
+  pairnight: {name: "おそろいの夜空", top: {id: "top_varsity", color: "#35507F"}, bottom: {id: "bottom_pants", color: "#D9BF98"},
+    shoes: {id: "shoes_sneakers", color: "#F4EFE6"}, headwear: {id: "headwear_cap", color: "#C8553D"}, back: {id: "back_bag", color: "#8A5A3A"}},
 };
 /* rewards (Notion §6): skins open with study milestones; nothing is paid and basic self-expression is never locked */
 export const SKIN_UNLOCK = {bookworm: {min: 0}, kitty: {min: 60}, moonlight: {min: 180}, campus: {sess: 10}, sleepy: {days: 3},
-  forest: {min: 600}, studio: {sess: 25}, rainy: {days: 5}, spell: {min: 1500}, orbit: {min: 3000}};
-/* st (looks() in js/day.js): {min, sess: sessions from 15 minutes on, days: days of this week, best: most days in any week}. A look that needs days in a week stays open once a week had them; `have` is what this week has */
+  forest: {min: 600}, studio: {sess: 25}, rainy: {days: 5}, spell: {min: 1500}, orbit: {min: 3000},
+  pairdusk: {inv: 3}, pairnight: {inv: 3}};
+/* st (looks() in js/day.js): {min, sess: sessions from 15 minutes on, days: days of this week, best: most days in any week, inv: invited friends who finished their first 25 minutes}. A look that needs days in a week stays open once a week had them; `have` is what this week has */
 export function skinStatus(key, st) {
-  const u = SKIN_UNLOCK[key] || {}, kind = u.sess != null ? "sess" : u.days != null ? "days" : "min", need = u[kind] || 0, have = st[kind] || 0;
+  const u = SKIN_UNLOCK[key] || {}, kind = ["sess", "days", "inv"].find(k => u[k] != null) || "min", need = u[kind] || 0, have = st[kind] || 0;
   return {open: Math.max(have, kind === "days" ? st.best || 0 : 0) >= need, kind, need, have, ratio: Math.min(1, need ? have/need : 1)};
 }
 export function applyPreset(avatar, key) {

@@ -45,6 +45,8 @@ const FAMILIES = {
 	"ch_*": () => [...codes("send_room_message", "_chat_send"), "error"],
 	"fr_*": () => [...codes("request_friend", "_ask").filter(c => c !== "closed" /* friend_by says not_found instead */), "error"],
 	"fr_h_*": () => [...codes("set_handle", "change_handle"), "invalid"],
+	"cr_*": () => [...codes("cheer"), "error"],
+	"pm_*": () => [...codes("propose_plan"), "error"],
 	"pl_*": () => [...codes("create_plan"), "invalid"],
 	"gr_*": () => [...codes("join_group", "create_group"), "error"],
 	"grp_err_*": () => [...codes("create_group_plan"), "invalid"],

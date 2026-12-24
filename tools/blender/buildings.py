@@ -89,7 +89,7 @@ cream, stone, teal, wood, glow, gold, dark, brick, roofR, white, pink, green, na
   mat("white", "#f4efe6"), mat("pink", "#f4b3c8"), mat("green", "#4f8a4f", .8), mat("navy", "#3d4a6a", .6))
 B = {}
 
-# (the Central Library is its own file: tools/models/library.glb, fitted by hf_building.py)
+# (the Central Library is its own file: library.py)
 # ---- School: two-storey block, centre clock tower with soft spire, big round clock ----
 p = []
 p.append(cube(18, 6.5, 6.8, m=white, b=.35))

@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-7xCsaowWGiySFpU5Jek/XV6Sc8M1/FuXKXany/uagEI=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-f4FaPy2aaGRiO41tDklt8AYOumCaX8cp3YwWC3hYRqs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-gnXRnk1C4OPCljKyokTP4+Xg/N4Vl+hExD0741bTYwg=' 'sha256-7xCsaowWGiySFpU5Jek/XV6Sc8M1/FuXKXany/uagEI=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-vGumVs5ulrZ9uweo17/qHI7t7uivrAWSGBjl6axF8XU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -56,7 +56,7 @@ body>:not(noscript){
 <link rel="stylesheet" href="assets/fonts/zen-maru.css" media="print" id="moreFonts">
 <script>
 /* the version of the app: tools/release.mjs writes it here and in version.json */
-const APP_VER = "2026.12.23";
+const APP_VER = "2026.12.24.2";
 /* when something in the program breaks: counted for the operator (Err.send, further down), and only when the screen cannot be used any more a line with 「開き直す」 appears.
    This stands before everything else, so that it also works when the rest of the script does not start. */
 const Oops = {
@@ -11946,7 +11946,7 @@ const FILES = {
 	"js/quests.js": "9c95e0",
 	"js/story.js": "216db7",
 	"js/week.js": "acce23",
-	"assets/bld/library.glb": "1a0983",
+	"assets/bld/library.glb": "9eeb9e",
 	"assets/buildings.glb": "e37ef9",
 	"assets/chars.glb": "b99fb7",
 	"assets/chibi.glb": "59eee3",
@@ -23668,7 +23668,7 @@ async function plainGeo(geo) {
 	return geo;
 }
 /* soft shade baked in Blender (tools/blender/common.py): the town and the furniture carry it in the red channel only, which packs three times smaller */
-const SHADE_FILES = /^(plaza|buildings|kaykit|bld\/library)\.glb$/;
+const SHADE_FILES = /^(plaza|buildings|kaykit)\.glb$/;
 function greyShade(geo) {
 	const a = geo.attributes.color;
 	if (!a) return;
@@ -23751,7 +23751,7 @@ const kaykitParts = partGroup(async () => {
 });
 const roomParts = async () =>
 	Object.assign({}, ...(await Promise.all([propParts(), kaykitParts(), kitParts()])));
-/* town: the plaza layout (tools/blender/plaza.py) and one building per slot (tools/blender/buildings.py; bld/<name>.glb: tools/blender/hf_building.py) */
+/* town: the plaza layout (tools/blender/plaza.py) and one building per slot (tools/blender/buildings.py; bld/library.glb: tools/blender/library.py) */
 const buildingParts = partGroup(async () => {
 	const [all, ...own] = await Promise.all([
 			loadGLB("buildings.glb"),

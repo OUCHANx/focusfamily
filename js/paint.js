@@ -203,35 +203,39 @@ return c;}`
 	};
 	return {paint, heap, blades};
 }
-/* a heaped cloud on a canvas: puffs from the top (small, behind) to the foot (in front), each with a clean light side and a coloured shade; the foot is flat.
-   x, y: the middle of the foot; w, h: size in points; tones: [shade, middle, light] */
-export function cloud(g, x, y, w, h, [dark, mid, lit], rr, flat = 1) {
-	const n = Math.round(9 + w / Math.max(6, h * 0.16)),
-		tops = [0, 1, 2].map(() => [(rr() - 0.5) * 1.1, 0.5 + rr() * 0.5, 0.2 + rr() * 0.25]),
-		puffs = [];
+/* a cloud on a canvas, of the same family as those of the open sky (js/sky.js): three to six round heads, one of them the highest, on a flat foot with round ends, and one clear step of
+   shade along the foot and the right side. x, y: the middle of the foot; w, h: size in points; tones: [shade, middle, light]; flat: how much narrower a point is than high */
+export function cloud(g, x, y, w, h, [dark, , lit], rr, flat = 1) {
+	const wide = w / flat,
+		n = Math.min(7, Math.max(3, Math.round((wide / h) * 1.35))),
+		top = 0.34 + rr() * 0.32,
+		p = new Path2D();
 	for (let i = 0; i < n; i++) {
-		const u = (((i + rr() * 0.8) / n) * 2 - 1) * 0.94,
-			edge = Math.sqrt(Math.max(0, 1 - u * u)),
-			hill = Math.max(0.22, ...tops.map(([m, t, q]) => t * Math.exp(-(((u - m) / q) ** 2) * 0.5))) * edge,
-			f = Math.pow(rr(), 0.75),
-			r = h * (0.13 + 0.17 * edge) * (0.75 + rr() * 0.5) * (1.1 - f * 0.35);
-		puffs.push([x + u * w * 0.5, y - f * hill * h - r * 0.35, r]);
+		const u = (i + 0.5) / n,
+			k = Math.exp(-(((u - top) / 0.27) ** 2)),
+			r = Math.min(h * (0.24 + 0.3 * k) * (0.92 + rr() * 0.16), wide * 0.3),
+			px = (-wide / 2 + r * 0.6 + u * (wide - r * 1.2)) * flat,
+			py = -h * (0.1 + 0.5 * k) + r * 0.18;
+		p.moveTo(px + r * flat, py);
+		p.ellipse(px, py, r * flat, r, 0, 0, 7);
 	}
-	puffs.sort((p, q) => p[1] + p[2] * 0.5 - q[1] - q[2] * 0.5);
+	/* the foot, with round ends */
+	const f = Math.min(h * 0.2, wide / 4);
+	p.moveTo(w / 2 - f * flat, -2 * f);
+	p.ellipse(w / 2 - f * flat, -f, f * flat, f, 0, -Math.PI / 2, Math.PI / 2);
+	p.lineTo(-w / 2 + f * flat, 0);
+	p.ellipse(-w / 2 + f * flat, -f, f * flat, f, 0, Math.PI / 2, Math.PI * 1.5);
+	p.closePath();
 	g.save();
+	g.translate(x, y);
 	g.beginPath();
-	g.rect(x - w, y - h * 2, w * 2, h * 2 + h * 0.02);
+	g.rect(-w, -h * 2, w * 2, h * 2);
 	g.clip();
-	for (const [px, py, r] of puffs) {
-		const disc = (c, k, dx, dy) => {
-			g.fillStyle = c;
-			g.beginPath();
-			g.ellipse(px + dx * r * flat, py + dy * r, r * k * flat, r * k, 0, 0, 7);
-			g.fill();
-		};
-		disc(dark, 1, 0, 0);
-		disc(mid, 0.86, -0.1, -0.12);
-		disc(lit, 0.66, -0.2, -0.27);
-	}
+	g.fillStyle = dark;
+	g.fill(p);
+	g.clip(p);
+	g.translate(-h * 0.05 * flat, -h * 0.15);
+	g.fillStyle = lit;
+	g.fill(p);
 	g.restore();
 }

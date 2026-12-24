@@ -1,0 +1,90 @@
+/* The pictures of the rooms on their cards (places/<room>.webp, 960 x 600, and the small ones for lists in places/s/, 480 x 300): photographs of the real 3D rooms, each at the hour
+   that suits it. Take them again after a change of a room, then node tools/fmt.mjs (new fingerprints).
+     node tools/ui/room_cards.mjs [room ...]     CHROME=<path> when Chrome is not installed   OUT=<folder> to look at them first   ROOT=<other copy of the app> */
+import fs from "fs";
+import path from "path";
+import {fileURLToPath} from "url";
+import sharp from "sharp";
+import {serve, launch, cacheNet, freezeInit, LOOKS, ROOMS} from "../scenes.mjs";
+const HERE = path.dirname(fileURLToPath(import.meta.url)),
+	ROOT = path.resolve(process.env.ROOT || path.join(HERE, "../..")),
+	OUT = path.resolve(process.env.OUT || path.join(ROOT, "places"));
+/* room: [hour, from which side (0 = straight from the front), how steep (0 = from above), how close (1 = the whole room), moved to the right and up (metres)] */
+const CARD = {
+	grand: [12, 0.42, 0.84, 1.42, -1.6, 0.9],
+	class: [17, 0.45, 0.92, 1.3, 0.2, 0.2],
+	bloom: [12, 0.42, 0.9, 1.38, -0.6, 0.5],
+	train: [19, 0.5, 0.98, 2.15, -3.3, 1.35],
+	cafe: [8, 0.42, 0.94, 1.36, -0.4, 0.4],
+	light: [12, 0, 1.0, 1.2, 0, 0.7],
+	obs: [19, 0, 1.0, 1.2, 0, 0.6],
+	green: [12, 0.4, 0.95, 1.4, -0.5, 0.9],
+	wa: [12, 0.4, 0.95, 1.36, 0, 0.3],
+	roof: [17, 0.42, 1.12, 1.75, 0.2, 2.5],
+	night: [19, 0.4, 0.95, 1.42, -0.3, 0.6]
+};
+const HOOK = "Map3D.look = () => {",
+	more = h => {
+		if (!h.includes(HOOK)) throw Error("room_cards.mjs: the app changed, not found: " + HOOK);
+		return h.replace(
+			HOOK,
+			`Map3D.card = ([, az, pol, near, dx, dy]) => {
+		const v = frameOn(roomPoints(false), az, pol, [10, 10, 10, 10]);
+		camera.fov = lens();
+		controls.minAzimuthAngle = -9;
+		controls.maxAzimuthAngle = 9;
+		controls.minDistance = 1;
+		controls.maxPolarAngle = 1.5;
+		const to = v.pos.clone().sub(v.tg).divideScalar(near),
+			r = new THREE.Vector3(Math.cos(az), 0, -Math.sin(az)).multiplyScalar(dx);
+		controls.target.copy(v.tg).add(r).setY(v.tg.y + dy);
+		camera.position.copy(controls.target).add(to);
+		camera.lookAt(controls.target);
+		camera.updateProjectionMatrix();
+		freeRing.userData.off = 1;
+		/* nobody walks about in the picture, and no shadow of me lies on the floor */
+		if (me3) {
+			me3.scale.setScalar(1e-4);
+			for (const o of scene.children) if (o.geometry?.type === "CircleGeometry" && o.material?.opacity === 0.28) o.scale.setScalar(1e-4);
+		}
+		request();
+	};
+	` + HOOK
+		);
+	};
+const srv = await serve(ROOT, {more}),
+	b = await launch(),
+	wait = ms => new Promise(r => setTimeout(r, ms));
+fs.mkdirSync(path.join(OUT, "s"), {recursive: true});
+let bad = 0;
+for (const room of process.argv.slice(2).length ? process.argv.slice(2) : ROOMS) {
+	const c = CARD[room],
+		ctx = await b.newContext({viewport: {width: 960, height: 600}, deviceScaleFactor: 2, locale: "ja-JP", timezoneId: "Asia/Tokyo", serviceWorkers: "block", bypassCSP: true});
+	await cacheNet(ctx);
+	await ctx.addInitScript(freezeInit, {scene: room, look: LOOKS[0], sessions: true, at: c[0]});
+	const p = await ctx.newPage(),
+		errs = [];
+	p.on("pageerror", e => errs.push(e.message));
+	await p.goto(`http://127.0.0.1:${srv.address().port}/index.html#room`);
+	await p.waitForFunction(() => window.__app?.ready() && (window.__still(), true), null, {timeout: 90000, polling: 50}).catch(() => errs.push("scene not ready"));
+	await wait(700);
+	await p.evaluate(c => {
+		document.querySelectorAll("dialog[open]").forEach(d => d.close());
+		window.__jump();
+		window.__app.Map3D.card(c);
+		window.__app.Map3D.shade?.();
+		window.__app.Map3D.update?.();
+	}, c);
+	await wait(1500);
+	await p.evaluate(c => window.__app.Map3D.card(c), c);
+	await p.addStyleTag({content: "body *{visibility:hidden!important}#stage canvas{visibility:visible!important}"});
+	await wait(900);
+	const png = await p.screenshot();
+	for (const [f, w, h, quality] of [[room, 960, 600, 60], ["s/" + room, 480, 300, 54]]) await sharp(png).resize(w, h, {kernel: "lanczos3"}).webp({quality, effort: 6, smartSubsample: true}).toFile(path.join(OUT, f + ".webp"));
+	console.log(room, fs.statSync(path.join(OUT, room + ".webp")).size, fs.statSync(path.join(OUT, "s", room + ".webp")).size, errs.join(" | "));
+	bad += errs.length;
+	await ctx.close();
+}
+await b.close();
+srv.close();
+process.exit(bad ? 1 : 0);

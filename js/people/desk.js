@@ -1,7 +1,7 @@
 /* Focusfamily — how people study. Everybody writes, reads on and now and then does something else for a moment: turns the page, looks up and thinks, sips, nods, stretches a little;
    at the laptop they type; on a break they look around. Which and when comes from the person (h) and the clock, so that no two move together. Nothing here knows three.js.
    Places in metres, seen from the person: x to the right, z back, 0 = where the hips are; the book lies at BOOK. js/people/body.js makes joints out of it. */
-import {REST, SITTING} from "./poses.js";
+import {REST, SITTING, FLOOR} from "./poses.js";
 /* the middle of the open book, the top of the table, seen from whoever sits there */
 export const BOOK = [-0.01, -0.565],
 	TOP = 0.777;
@@ -14,9 +14,10 @@ const LAST = {page: 1.7, think: 4.4, sip: 3.8, nod: 1.8, stretch: 3, look: 4},
 	ELBOW = [0.8, -0.5, 0.1],
 	soft = k => ((k = Math.max(0, Math.min(1, k))), k * k * (3 - 2 * k)),
 	mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
-/* h: number of the person, T: the clock (ms), brk: has a break, lap: works at a laptop, cup: has one, life: false = everybody holds the pencil still over the page.
+/* h: number of the person, T: the clock (ms), brk: has a break, lap: works at a laptop, cup: has one, life: false = everybody holds the pencil still over the page,
+   floor: sits on a cushion on the floor.
    -> {ev: what they do beside writing, face: a mood, p: the pose, cup, tip: how far it is tipped, leaf: angle of the page that is turned} */
-export function doing(h, T, {brk = false, lap = false, cup = true, life = true} = {}) {
+export function doing(h, T, {brk = false, lap = false, cup = true, life = true, floor = false} = {}) {
 	const t = life ? T / 1000 + (h % 9973) / 7 : 0,
 		len = 11 + (h % 7),
 		n = Math.floor(t / len),
@@ -92,7 +93,7 @@ export function doing(h, T, {brk = false, lap = false, cup = true, life = true} 
 		flat = y => +(y[1] < TOP + 0.03);
 	a.p = {
 		...REST,
-		...SITTING,
+		...(floor ? FLOOR : SITTING),
 		sit: 1,
 		at,
 		torso,

@@ -37,7 +37,7 @@ Three base colours for the large surfaces, one accent for small things (at most 
 | 大灯台の展望室 `light` | white #fff4e6, sky blue #7cc4ee, light oak #f1cc9a | coral roof and rail #ff8d6e | #ffeccb, the sea all around |
 | 天文台 `obs` | lilac #d3c2ff, night blue #6f78d4, white #ffffff | gold stars #ffe9a8 | #ffd9a8 from the middle, blue from outside |
 | 温室 `green` | cream #fff3df and peach #f7c3a2 tiles, white iron #ffffff, fresh leaves #6cc65f | yellow and pink flowers #ffd35c | #ffeccb, noon through glass |
-| 和の自習室 `wa` | fresh straw #dfe39a, warm white #fff0dc, light wood #e6bd8a | one red doll #ea5463, blue seams | #fffdf6 through the paper, at night #ffd9a4 |
+| 和の自習室 `wa` | fresh straw #e3e6a8, warm white #fff0dc, light wood #e6bd8a | one red doll #ea5463, blue cushions, quiet green-brown seams #b3b283 | #fffdf6 through the paper, at night #ffd9a4 |
 | 屋上テラス `roof` | light deck #f0cd9c, white #fffaf0, sky blue #5f7fc0 | yellow seats #ffd35c | #ffeccb, at night the bulbs #ffd9a8 |
 | 深夜の自習室 `night` | violet #7d74d2, lilac with stars #c3b6f0, warm desks #e0ac78 | gold #ffe08a | #ffd9a8, rings under the ceiling; the lit town in the window |
 
@@ -47,9 +47,13 @@ Three base colours for the large surfaces, one accent for small things (at most 
 - The same light everywhere (`GRADE.room`): one main light with a direction, a coloured sky light, lamps as accents. Evening is golden with violet shade, night is blue with lit lamps; a room is never so dark that one cannot read its colours.
 - The creator and the closet use `previewLight` (soft from the front, on a small round stand) before the pastel background `--figure`.
 - Furniture of the rooms comes from one kit (`tools/blender/props.py` → `props.glb`): `top`, `legs`, `trestle`, `foot`, `counter`, `frame`, `cushion` and `board`. In the app `piece(name, w, h, d, …)`, `table()`, `deskEach()` and `counterAt()` pull a part to its size without stretching the round corners. Do not build a new desk, bench or counter from sharp boxes.
+- Chairs come from `js/chairs.js`: one family with rounded legs, a cushion with piping and a back that belongs to the room (a book in the library, a star on the steel chair of the classroom, hearts and spindles in the cafés, a life belt in the lighthouse, a moon in the observatory, an armchair that goes around the shoulders in the night hall). One mesh for each kind, about 650 to 950 triangles, drawn once for all seats. The height of the seat (0.505 m) and the bar for the feet stay.
+- At my own place lie an open notebook, a pencil case and a cup, also while I rest; books have clear, light covers.
 - People at a desk do things (`doing()`): write line by line, turn a page, look up, sip, nod, stretch; every person has a time of their own. The camera of a seat shows my face turned by about 30 degrees where there is room, otherwise it looks from high over my shoulder (the back of the head at most 15 % of the picture); what is nearer than 1 m to the lens is not drawn (`veil()`).
 - The furniture and plants from KayKit are pulled towards `PAL` when their file is built (`tint()` in tools/blender/kaykit.py). The app only lifts their dark browns, in one place (`kaykitParts`); the cactus stands in the rooms are plants of our own.
-- 和の自習室 has no lanterns: by day the light comes through the paper of the shoji with the shade of the bamboo on it, at night from the walkway behind them.
+- 和の自習室: people sit on the floor, on flat chairs without legs at low tables (`SINK` in index.html moves tables, people and cameras of the seats down together; the pose is `floor` in `js/people/poses.js`). In front two doors stand open to a garden with a pond, a pine and a maple, painted anew when the light changes. It has no lanterns: by day the light comes through the paper of the shoji with the shade of the bamboo on it, at night from the walkway behind them.
+- 天文台: the telescope stands in the middle on a fork and looks up at the stars, beside it a small table with a star map; every two neighbours share a table, in two rings around it.
+- The pictures of the rooms on their cards are photographs of the real rooms (`node tools/ui/room_cards.mjs`), each at the hour that suits it. Take them again when a room changes.
 - 深夜の自習室 is the calm room of the serious ones, not an office: no white desks, no plain colours on the partitions, a window with the lit town, rings of light under the ceiling, no lamps on the desks.
 - The 灯り精 on my desk (`sprShape`) is a small figure with a face, one more thing about it in every stage (たね火: a tuft of fire, ほたる: wings, ろうそく: a flame, ランタン: cap and handle, 灯台: a roof). It is matte, stands beside the book and looks at the student; its shine is soft and weak, strongest at night. It must never look like a lamp.
 

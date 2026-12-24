@@ -207,10 +207,14 @@ if (on("s")) {
 	await v.back();
 	ok("s: taken back from the hand", (await v.js("()=>MC.akari+':'+MC.inv.tree+':'+MC.items.length")) === `400:2:${n0}` && !(await v.has("#myAct")), await v.js("()=>MC.akari+':'+MC.inv.tree+':'+MC.items.length"));
 	await wait(4200);
-	const put = await v.js("()=>{buyItem('bench');const nk=MC.nk;const t=$('stage').getBoundingClientRect();return [nk,t.right-60,t.top+t.height*.69]}");
+	const lawn = await v.js("()=>{buyItem('bench');const t=$('stage').getBoundingClientRect();return [[t.right-40,t.top+t.height*.61],[t.right-60,t.top+t.height*.69],[t.right-90,t.top+t.height*.65]]}");
 	await wait(700);
-	await v.p.touchscreen.tap(put[1], put[2]);
-	await wait(500);
+	/* where a thing of the first garden stands already nothing can be put down: then the next place, as a student would do it */
+	for (const [x, y] of lawn) {
+		if ((await v.js("()=>MC.items.length")) > n0) break;
+		await v.p.touchscreen.tap(x, y);
+		await wait(500);
+	}
 	const placed = await v.js("()=>MC.items.length+':'+Quests.val(Quests.CH[0],Quests.CH[0].qs[2])+':'+$('toast').innerText.includes('元に戻す')");
 	ok("s: placed within the five seconds, the way back still stands", placed === `${n0 + 1}:1:true`, placed);
 	await v.back().catch(() => {});
@@ -248,8 +252,6 @@ if (on("m")) {
 	await wait(300);
 	await shop(v);
 	ok("m: only once", !(await v.has("#coinNote")));
-	await v.js("()=>openInv()");
-	ok("m: the floor lamp is among the things and can be placed", await v.has("#myAct [data-put=floorlamp]"));
 	/* a record goes away: the place stays */
 	ok("m: places opened by study are written down", ["cafe", "train", "light", "obs", "green"].every(x => s.open.includes(x)), s.open);
 	await v.js("()=>{sessions.length=1;saveSessions()}");
@@ -261,7 +263,12 @@ if (on("m")) {
 	await v.js("()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());$('places').hidden=true;openCard('m:wa')}");
 	await wait(500);
 	await v.shot("m-card");
-	ok("m: no plan for money on the card of a place", !MONEY.test(text) && /友だちを5人招待/.test(text), text);
+	ok("m: no plan for money on the card of a place", !MONEY.test(text) && /5人招待すると/.test(text), text);
+	/* the things of the older version wait at home */
+	await v.js("()=>{closeCard();goPlace('my')}");
+	await v.until(() => window.__in("!!Map3D.things"), null, 60000, "My Home");
+	await v.js("()=>openInv()");
+	ok("m: the floor lamp is among the things and can be placed", await v.has("#myAct [data-put=floorlamp]"));
 	ok("m: no errors", !v.errs.length, v.errs);
 	await v.ctx.close();
 	/* far on the way, everything taken */
@@ -291,6 +298,8 @@ if (on("q")) {
 			await v.until(() => !document.querySelector("#reward").hidden, null, 8000, "the card");
 			await wait(400);
 		}
+		/* the list of what was done opens with a tap */
+		await v.js("()=>{const d=$('reward').querySelector('details');if(d)d.open=true}");
 		return v.text("#reward");
 	};
 	await v.js("()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());switchMap('grand')}");

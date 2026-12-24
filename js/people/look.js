@@ -335,7 +335,7 @@ float ffFr=1.;if(uHairNo>-.5){vec2 q=vec2(.5-vObj.x/${f4(SHADE.w)},(vObj.y-(${f4
 
 /* ---------- hair ---------- */
 /* one calm deeper tone towards the ends, the same for all locks: light hair gets its form from it */
-const DEEP = "ffRgb(vec3(fract(hv.x-hd*.5),min(1.,hv.y*mix(1.06,1.34,smoothstep(.15,.7,hv.z))+.06*smoothstep(.3,.8,hv.z)),hv.z*mix(1.45,mix(.80,.66,smoothstep(.3,.8,hv.z)),smoothstep(.02,.14,hv.z))))",
+const DEEP = "ffRgb(vec3(fract(hv.x-hd*.3),min(1.,hv.y*mix(1.02,1.16,smoothstep(.15,.7,hv.z))+.05*smoothstep(.3,.8,hv.z)),hv.z*mix(1.45,mix(.88,.77,smoothstep(.3,.8,hv.z)),smoothstep(.02,.14,hv.z))))",
 	/* the light on the hair: one thin bow round the head (degrees from the top), thick and thin by turns, with long soft ends and a few gaps. It belongs to the head, not to the single locks */
 	RING = `float az=atan(rp.x,-rp.z),wk=.50+.52*sin(az*3.+.75)+.34*sin(az*5.-.5),wm=smoothstep(.0,.75,wk),wd=2.3*wm,ew=fwidth(th)*.75+.10;
 float r0=(1.-smoothstep(wd-ew,wd+ew,abs(th-47.5-1.5*sin(az*2.+.5)-1.1*sin(az*7.))))*smoothstep(.0,.30,wm);`;

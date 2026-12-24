@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-D879NfwcLVBjK5uMOeMRaqpHIq8zhrkgjIUWMRF0QTM=' 'sha256-NFVaju1SAwjbVJYTJQlXqrhaOUP8czmz/toXdptODlY=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-kNKOsUgx+jMynRr4Aikb3fxPGN4tg9e7hJ56XcQpaAE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-D879NfwcLVBjK5uMOeMRaqpHIq8zhrkgjIUWMRF0QTM=' 'sha256-bgx7UbOPxBjgcByTjItgd7mYMQDmE7FkWJiFZNQZdOs=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-unmZW6Kw5kWZNIUHCG4aBfLDMduN1Ol7X+KZ7r7yJf0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -335,7 +335,7 @@ try {
 		"./js/people/body.js": "./js/people/body.js?v=f42bfe",
 		"./js/people/desk.js": "./js/people/desk.js?v=0fabd7",
 		"./js/people/face.js": "./js/people/face.js?v=aad967",
-		"./js/people/look.js": "./js/people/look.js?v=56f07b",
+		"./js/people/look.js": "./js/people/look.js?v=cdf698",
 		"./js/people/plain.js": "./js/people/plain.js?v=d87843",
 		"./js/people/poses.js": "./js/people/poses.js?v=b2f68b",
 		"./js/plan.js": "./js/plan.js?v=d12f09",
@@ -12198,10 +12198,21 @@ details.list summary{
 		grid-area:h;
 		align-content:center
 	}
+	/* safe: when it is too tall it starts at the top and can be scrolled, nothing is cut off above */
 	.rbody{
 		grid-area:b;
-		align-content:center;
+		align-content:safe center;
+		gap:var(--space-2);
 		padding-inline-end:var(--hit-l)
+	}
+	/* the fullest card: the line to rest runs on below the ✕, so that it needs one line only */
+	.f5 .rcare{
+		margin-inline-end:calc(-1*var(--hit-l));
+		text-align:start;
+		text-wrap:wrap
+	}
+	.f5 .ru{
+		padding-block:0
 	}
 	.rfoot{
 		grid-area:f;
@@ -15599,7 +15610,7 @@ const FILES = {
 	"js/people/body.js": "f42bfe",
 	"js/people/desk.js": "0fabd7",
 	"js/people/face.js": "aad967",
-	"js/people/look.js": "56f07b",
+	"js/people/look.js": "cdf698",
 	"js/people/plain.js": "d87843",
 	"js/people/poses.js": "b2f68b",
 	"js/plan.js": "d12f09",
@@ -15652,73 +15663,73 @@ const FILES = {
 	"assets/items/watertower.png": "9a7ac0",
 	"assets/kaykit.glb": "6cb78c",
 	"assets/kit.glb": "4c832c",
-	"assets/pages/room.webp": "a16371",
-	"assets/pages/town-night.webp": "d472a8",
-	"assets/pages/town.webp": "cbb29a",
-	"assets/pages/week.webp": "5b1694",
+	"assets/pages/room.webp": "6920a4",
+	"assets/pages/town-night.webp": "cf66f6",
+	"assets/pages/town.webp": "bb4f06",
+	"assets/pages/week.webp": "d379d0",
 	"assets/plaza.glb": "d0dd6e",
 	"assets/plaza.json": "441e97",
 	"assets/props.glb": "ed5d71",
-	"assets/skins/bookworm.webp": "35a3e3",
-	"assets/skins/campus.webp": "681356",
-	"assets/skins/forest.webp": "7e7ec6",
-	"assets/skins/kitty.webp": "adf20f",
-	"assets/skins/moonlight.webp": "748b58",
-	"assets/skins/none.webp": "c3b07a",
-	"assets/skins/orbit.webp": "fc6d18",
-	"assets/skins/rainy.webp": "ce0edc",
-	"assets/skins/sleepy.webp": "2346d0",
-	"assets/skins/spell.webp": "f74dc4",
-	"assets/skins/start_1.webp": "6ccf20",
-	"assets/skins/start_2.webp": "bbe524",
-	"assets/skins/start_3.webp": "12eb70",
-	"assets/skins/start_4.webp": "5f8cc6",
-	"assets/skins/start_5.webp": "f96613",
-	"assets/skins/start_6.webp": "db3796",
-	"assets/skins/start_7.webp": "8aa124",
-	"assets/skins/start_8.webp": "15791e",
-	"assets/skins/studio.webp": "f260f7",
-	"assets/skins/uni_blazer.webp": "c3afe0",
-	"assets/skins/uni_gakuran.webp": "83a7ff",
-	"assets/skins/uni_sailor.webp": "d770fe",
-	"assets/skins/uni_tie.webp": "ec0f01",
+	"assets/skins/bookworm.webp": "8def10",
+	"assets/skins/campus.webp": "51dcfd",
+	"assets/skins/forest.webp": "236d61",
+	"assets/skins/kitty.webp": "a5d683",
+	"assets/skins/moonlight.webp": "cefa92",
+	"assets/skins/none.webp": "3acb12",
+	"assets/skins/orbit.webp": "7eefb4",
+	"assets/skins/rainy.webp": "c3f75b",
+	"assets/skins/sleepy.webp": "353954",
+	"assets/skins/spell.webp": "202412",
+	"assets/skins/start_1.webp": "ac595d",
+	"assets/skins/start_2.webp": "e7cc78",
+	"assets/skins/start_3.webp": "0142ac",
+	"assets/skins/start_4.webp": "b7b268",
+	"assets/skins/start_5.webp": "794c28",
+	"assets/skins/start_6.webp": "5474c0",
+	"assets/skins/start_7.webp": "379225",
+	"assets/skins/start_8.webp": "7deb53",
+	"assets/skins/studio.webp": "c0c3ba",
+	"assets/skins/uni_blazer.webp": "72b896",
+	"assets/skins/uni_gakuran.webp": "66aebc",
+	"assets/skins/uni_sailor.webp": "590f8e",
+	"assets/skins/uni_tie.webp": "2e14f7",
 	"assets/town.glb": "dc8f96",
 	"assets/ui/look-clear.webp": "afec06",
 	"assets/ui/look-retro.webp": "095c1c",
 	"assets/wardrobe.glb": "c84655",
-	"assets/wear/back.webp": "bd6e0c",
+	"assets/wear/back.webp": "eb6dc4",
 	"assets/wear/bottom.webp": "f6a0b7",
-	"assets/wear/eyewear.webp": "0955b5",
-	"assets/wear/faceAccessory.webp": "604bdb",
-	"assets/wear/fullBody.webp": "6c18c3",
-	"assets/wear/hair.webp": "af562c",
-	"assets/wear/handheld.webp": "3787df",
-	"assets/wear/headwear.webp": "e4bab7",
-	"assets/wear/neck.webp": "314740",
+	"assets/wear/eyewear.webp": "161c52",
+	"assets/wear/faceAccessory.webp": "1ddb40",
+	"assets/wear/fullBody.webp": "b4bf1b",
+	"assets/wear/hair.webp": "45a9b8",
+	"assets/wear/handheld.webp": "831361",
+	"assets/wear/headwear.webp": "49eb5e",
+	"assets/wear/neck.webp": "8ccbd5",
 	"assets/wear/shoes.webp": "5dda37",
-	"assets/wear/top.webp": "ef7c45",
-	"places/bloom.webp": "f9449d",
-	"places/cafe.webp": "90d5b8",
-	"places/class.webp": "bd06a9",
-	"places/grand.webp": "c43e42",
-	"places/green.webp": "3e269e",
-	"places/light.webp": "2da54d",
-	"places/night.webp": "2cebb5",
-	"places/obs.webp": "c41892",
-	"places/roof.webp": "4c90bd",
-	"places/s/bloom.webp": "947e44",
-	"places/s/cafe.webp": "ee07dd",
-	"places/s/class.webp": "26ba2f",
-	"places/s/grand.webp": "470a17",
-	"places/s/green.webp": "c346c2",
-	"places/s/light.webp": "4f2bf1",
-	"places/s/night.webp": "1e2358",
-	"places/s/obs.webp": "1ad0c3",
-	"places/s/roof.webp": "e00489",
-	"places/s/train.webp": "64c966",
-	"places/s/wa.webp": "ec4c36",
-	"places/train.webp": "555165",
-	"places/wa.webp": "e63247"
+	"assets/wear/top.webp": "e63e05",
+	"places/bloom.webp": "68a257",
+	"places/cafe.webp": "4c4694",
+	"places/class.webp": "6577d1",
+	"places/grand.webp": "d9f9d8",
+	"places/green.webp": "d409e7",
+	"places/light.webp": "27a972",
+	"places/night.webp": "a31d8d",
+	"places/obs.webp": "5c49bf",
+	"places/roof.webp": "e83a22",
+	"places/s/bloom.webp": "abdec6",
+	"places/s/cafe.webp": "9603aa",
+	"places/s/class.webp": "2f1c34",
+	"places/s/grand.webp": "8274c5",
+	"places/s/green.webp": "cec543",
+	"places/s/light.webp": "e94193",
+	"places/s/night.webp": "d51dd4",
+	"places/s/obs.webp": "0d888d",
+	"places/s/roof.webp": "faad67",
+	"places/s/train.webp": "bf9ea5",
+	"places/s/wa.webp": "7d8c46",
+	"places/train.webp": "93fd77",
+	"places/wa.webp": "30e3b4"
 };
 const asset = f => (FILES[f] ? f + "?v=" + FILES[f] : f);
 /* the study day starts at 4 in the morning: studying until 1:30 belongs to the evening before. Every "today", week and month in the app goes through these helpers; only stored times are converted, nothing stored changes. */
@@ -16054,7 +16065,8 @@ const MIGRATIONS = [
 		const c = isObj(Q.qc) ? Q.qc : {},
 			b = isObj(Q.qb) ? Q.qb : {},
 			min = sessions.reduce((a, s) => a + (+s.min || 0), 0),
-			start = "flower52 flower54 tree70 lamp56 path26 path27 path28 bush07".split(" ");
+			/* the first garden was not placed by the student; until 24 December 2026 its lamp stood at 5, 6 */
+			start = [...STARTER.map(x => x.join("")), "lamp56"];
 		if (!isObj(Q.qAt)) {
 			Q.qAt = {1: 0};
 			for (const n of [1, 2]) if (b[n]) Q.qAt[n + 1] = 0;
@@ -29952,8 +29964,16 @@ async function buildScene() {
 			R = sky.RADIUS,
 			g = sky.mesh;
 		scene.add(g);
-		/* at home the sun and the moon stand between the hills behind the house */
-		byHour(q => sky.set(MY && q.orb[4] < 20 ? {...q, orb: q.orb.with(3, -21).with(4, q.orb[4] + 0.6)} : q));
+		/* at home the sun and the moon stand between the hills behind the house; in the flat town the moon stands beside the trees on the hill, not behind them */
+		byHour(q =>
+			sky.set(
+				MY && q.orb[4] < 20
+					? {...q, orb: q.orb.with(3, -21).with(4, q.orb[4] + 0.6)}
+					: P.city && REDUCED && q.orb[5]
+						? {...q, orb: q.orb.with(3, -4)}
+						: q
+			)
+		);
 		sky.picture.then(tx => {
 			if (dead) return tx.dispose();
 			bin.push(() => tx.dispose());
@@ -29974,7 +29994,9 @@ async function buildScene() {
 			if (P.city) {
 				const deg = Math.PI / 180,
 					d = sky.at,
-					top = Math.asin(camera.getWorldDirection(eye).y) + (camera.fov / 2 - 0.5 - sky.size()) * deg,
+					top =
+						Math.asin(camera.getWorldDirection(eye).y) +
+						(camera.fov / 2 - (REDUCED ? 0.1 : 0.5) - sky.size()) * deg,
 					over = Math.atan2(d.y - k, Math.hypot(d.x, d.z)) - top;
 				k += Math.min(3 * deg, Math.max(0, over));
 			}
@@ -30499,33 +30521,82 @@ async function buildScene() {
 		m.userData.noCast = 1;
 		return m;
 	};
-	/* a cat that sleeps, curled up; its head towards +z */
-	const cat = (x, y, z, ry = 0, s = 1, [fur, belly] = ["#ffc27d", "#fff6e6"], parent = scene) => {
-		const ear = k => new THREE.ConeGeometry(0.05, 0.075, 4).rotateY(Math.PI / 4).rotateZ(-k * 0.28);
+	/* white with an orange and a grey patch */
+	const CALICO = ["#ffffff", "#ffe9d2", "#ffb266", "#7f7299"];
+	/* a cat that sleeps, curled up; its head towards +z. mark: its stripes; with mark2 it is a cat of three colours with patches */
+	const cat = (
+		x,
+		y,
+		z,
+		ry = 0,
+		s = 1,
+		[fur, belly, mark, mark2] = ["#ffc27d", "#fff6e6", "#ee9a52"],
+		parent = scene
+	) => {
+		const ear = (k, r, h) =>
+				new THREE.ConeGeometry(r, h, 4)
+					.rotateY(Math.PI / 4)
+					.scale(1, 1, 0.62)
+					.rotateZ(-k * 0.3),
+			/* how high the back and the head are at a place beside their middle */
+			back = (u, w = 0) => 0.125 + 0.132 * Math.sqrt(Math.max(0, 1 - (u / 0.236) ** 2 - (w / 0.19) ** 2)),
+			brow = u => 0.118 + 0.116 * Math.sqrt(1 - (u / 0.149) ** 2 - 0.09),
+			tail = mark2 ? mark : fur;
 		return thing(
 			[
-				[ball(0.2, 16).scale(1.18, 0.66, 0.95), fur, 0, 0.125, 0],
+				[ball(0.2, 18).scale(1.18, 0.66, 0.95), fur, 0, 0.125, 0],
 				[ball(0.12, 12).scale(1.1, 0.7, 1), fur, -0.13, 0.1, 0.09],
-				[ball(0.118, 14).scale(1.08, 0.86, 0.95), fur, 0.09, 0.105, 0.17],
-				[ball(0.05, 8).scale(1.25, 0.7, 0.8), belly, 0.09, 0.075, 0.262],
-				[ear(-1), fur, 0.025, 0.205, 0.165],
-				[ear(1), fur, 0.155, 0.205, 0.165],
-				[ball(0.012, 6), K.rose, 0.09, 0.098, 0.303],
-				[new THREE.TorusGeometry(0.19, 0.042, 8, 16, 2.6).rotateX(Math.PI / 2), fur, 0.0, 0.05, 0.04, 2.2],
-				[ball(0.046, 8), belly, -0.115, 0.05, 0.195],
-				/* three soft stripes around its back */
-				...[-1, 0, 1].map(k => {
-					const f = 1.025 * Math.sqrt(1 - (k * 0.3) ** 2);
-					return [ball(0.2, 14).scale(0.075, 0.66 * f, 0.95 * f), "#f7b26c", k * 0.071, 0.125, 0];
-				}),
-				/* closed eyes */
-				...[-1, 1].map(k => [
-					new THREE.TorusGeometry(0.017, 0.0045, 4, 8, Math.PI).rotateX(-0.25),
-					K.ink,
-					0.09 + k * 0.045,
-					0.118,
-					0.277
-				])
+				[ball(0.135, 16).scale(1.1, 0.86, 0.96), fur, 0.09, 0.118, 0.165],
+				...[-1, 1].flatMap(k => [
+					[ear(k, 0.07, 0.1), mark2 ? (k > 0 ? mark : mark2) : fur, 0.09 + k * 0.077, 0.232, 0.15],
+					[ear(k, 0.043, 0.064), K.rose, 0.09 + k * 0.077, 0.226, 0.172],
+					/* the soft mouth, a sleeping eye, a warm cheek */
+					[ball(0.034, 10).scale(1, 0.74, 0.7), belly, 0.09 + k * 0.022, 0.091, 0.283],
+					[
+						new THREE.TorusGeometry(0.021, 0.0058, 5, 10, Math.PI)
+							.rotateZ(Math.PI)
+							.rotateX(-0.2)
+							.rotateY(k * 0.38),
+						K.ink,
+						0.09 + k * 0.055,
+						0.132,
+						0.289
+					],
+					[
+						ball(0.02, 8)
+							.scale(1, 0.62, 0.4)
+							.rotateY(k * 0.7),
+						K.rose,
+						0.09 + k * 0.092,
+						0.1,
+						0.256
+					]
+				]),
+				[ball(0.011, 8).scale(1.25, 0.8, 0.8), K.rose, 0.09, 0.107, 0.306],
+				[new THREE.TorusGeometry(0.19, 0.044, 8, 18, 2.6).rotateX(Math.PI / 2), tail, 0.0, 0.05, 0.04, 2.2],
+				[ball(0.048, 10), mark2 || belly, -0.115, 0.05, 0.195],
+				...(mark2
+					? [
+							[ball(0.12, 14).scale(1.15, 0.5, 0.95), mark, 0.0, back(0.0, 0.05) - 0.053, -0.05],
+							[ball(0.085, 12).scale(1.05, 0.6, 1.1), mark2, -0.15, back(0.15, 0.04) - 0.042, 0.03],
+							[ball(0.07, 12).scale(1.05, 0.55, 0.95), mark, 0.15, brow(0.06) - 0.027, 0.15]
+						]
+					: [
+							...[-1, 0, 1].map(k => [
+								ball(0.2, 14).scale(0.125, 0.34, 0.76),
+								mark,
+								k * 0.085 - 0.02,
+								back(k * 0.085 - 0.02) - 0.063,
+								-0.01
+							]),
+							...[-1, 0, 1].map(k => [
+								ball(0.1, 10).scale(0.09, 0.3, k ? 0.3 : 0.4),
+								mark,
+								0.09 + k * 0.03,
+								brow(k * 0.03) - 0.025,
+								0.2
+							])
+						])
 			],
 			x,
 			y,
@@ -40236,7 +40307,7 @@ void main(){
 				pot: [K.coral, K.white, K.white, K.coral][k],
 				flower: k % 2 ? K.white : null
 			});
-		cat(9.35, 0.02, -1.6, -0.9, 1.05, ["#8f86c9", "#fff6e6"]);
+		cat(9.35, 0.02, -1.6, -0.9, 1.05, ["#8f86c9", "#fff6e6", "#7469b4"]);
 		{
 			const row1 = [-8, -4, 0, 4, 8],
 				lid = new THREE.Group();
@@ -40799,7 +40870,7 @@ void main(){
 		);
 		glow.userData.noCast = 1;
 		byHour(q => (glow.material.opacity = 0.06 + 0.3 * q.room[5]));
-		cat(1.75, 0.02, 1.35, 0.6, 1.15, ["#ffffff", "#ffe9d2"]);
+		cat(1.75, 0.02, 1.35, 0.6, 1.15, CALICO);
 		return {
 			home: () => {
 				camera.position.set(0, 11, 10);
@@ -41262,7 +41333,7 @@ void main(){
 			);
 			i++;
 		}
-		cat(-1.5, 0.02, 1.35, 0.5, 1.15, ["#f2ecff", "#ffe3cf"]);
+		cat(-1.5, 0.02, 1.35, 0.5, 1.15, ["#f2ecff", "#fff6e6", "#c9b8ee"]);
 		return {
 			home: () => {
 				camera.position.set(0, 14, 12);
@@ -42391,7 +42462,7 @@ void main(){
 			0,
 			1.3
 		);
-		cat(5.8, 0.13, 2.25, -1.3, 1.1, ["#ffffff", "#ffe9d2"]);
+		cat(5.8, 0.13, 2.25, -1.3, 1.1, CALICO);
 		return {
 			home: () => {
 				camera.position.set(4.5, 11, 12);
@@ -42513,7 +42584,7 @@ void main(){
 		rug(0, -1.9, 1.45, "#5b78c8", K.white, "#ffd76a", 26);
 		pouf(-1.5, -2.35, "#ffd76a", K.white, 1.1);
 		pouf(1.5, -2.35, K.coral, K.white, 1.1);
-		cat(1.5, 0.35, -2.35, 0.3, 1.05, ["#ffffff", "#ffe9d2"]);
+		cat(1.5, 0.35, -2.35, 0.3, 1.05, CALICO);
 		bookPile(-0.75, 0.02, -2.75, [K.coral, K.yellow, K.teal], 0.4, 1.1);
 		/* a telescope for the stars */
 		{
@@ -43101,7 +43172,7 @@ void main(){
 				rowH: 0.46,
 				seed: 5
 			});
-			cat(-W / 2 + 0.17, 1.97, 1.9, 1.2, 1.05, ["#6d6aa8", "#fff6e6"], sh.left);
+			cat(-W / 2 + 0.17, 1.97, 1.9, 1.2, 1.05, ["#6d6aa8", "#fff6e6", "#57548f"], sh.left);
 			bookPile(-W / 2 + 0.2, 1.97, 3.7, [K.teal, K.yellow, K.coral], 0.3, 0.9, sh.left);
 		}
 		plant(-7.75, -4.7, 1.25, {kind: "fan", leaf: "deep", pot: K.white});
@@ -43493,7 +43564,8 @@ void main(){
 					P.push([new THREE.BoxGeometry(0.06, 0.92, 0.06), K.teal, dx, 0.5, dz]);
 			thing(P, x, 0, z);
 		}
-		cat(3.75, 0.79, -7.4, 0.3, 1.05, ["#ffffff", "#ffe9d2"]);
+		/* it looks away from the two chairs, towards the picture a student gets there */
+		cat(3.75, 0.79, -7.4, Math.PI - 0.35, 1.05, CALICO);
 		/* the steps and the balustrade in front */
 		box(3, 0.12, 1, stone, -1.75, 0.06, 10.6);
 		box(3.4, 0.06, 0.6, stone, -1.75, 0.03, 11.3);

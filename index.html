@@ -7988,11 +7988,28 @@ body:has(#startD[open]) :is(.over,.stage .hud,.stage .sessbar){
 #week .bar{
 	grid-template-columns:3.6em minmax(0,1fr) 5.8em
 }
-/* the days are as wide as a finger on a phone */
+/* the days are as wide as a finger on a phone; on a narrow one the calendar takes the whole width of the screen */
 @media (max-width:420px){
 	#calGrid{
 		gap:var(--space-1) 2px;
 		margin-inline:calc(-1*var(--space-3))
+	}
+}
+@media (max-width:374.98px){
+	#lgCal{
+		margin-inline:calc(-1*var(--space-3));
+		padding-inline:0
+	}
+	#lgCal>:not(.calgrid){
+		margin-inline:var(--space-4)
+	}
+	#calGrid{
+		gap:var(--space-1) 0;
+		margin-inline:0
+	}
+	#calGrid .d{
+		border:1px solid transparent;
+		background-clip:padding-box
 	}
 }
 #v-log>.card,#v-log>.two,#v-log>.stats{
@@ -9975,7 +9992,7 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
  </div>
  <div class="mhead" id="lgMonth"><div class="calhead"><button type="button" class="btn" id="calPrev" aria-label="前の月">‹</button><h2 id="calMon" tabindex="-1"></h2><button type="button" class="btn" id="calNext" aria-label="次の月">›</button></div><p class="lgsum" id="calSum"></p></div>
  <div class="two" id="lgTwo">
-  <div class="card"><h2 data-i="calTitle">カレンダー</h2><div class="calgrid" id="calGrid"></div><p class="note" data-i="dayNote"></p></div>
+  <div class="card" id="lgCal"><h2 data-i="calTitle">カレンダー</h2><div class="calgrid" id="calGrid"></div><p class="note" data-i="dayNote"></p></div>
   <div class="card" id="lgRecs"><div class="lghead"><h2 id="histT" tabindex="-1"></h2><button type="button" class="btn" id="b-rec" data-i="recAdd">記録を足す</button></div><div id="hist"></div><p class="note" id="awayNote" data-i="lgAwayNote" hidden></p></div>
   <div class="card"><h2 data-i="lgShare">科目のわりあい</h2><div id="share"></div></div>
   <div class="card"><h2 data-i="lgHours">勉強した時間帯</h2><div id="hours"></div></div>

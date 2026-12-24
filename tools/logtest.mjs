@@ -413,8 +413,10 @@ if (on("h")) {
 		await v.p.setViewportSize({width: w, height: 664});
 		await wait(300);
 		const x = await size();
-		ok(`h: ${w}: the unit in one line, the box of a to-do 44 px, 記録を足す on the first screen${w >= 375 ? ", the days 44 px" : ""}`, x.unit === 1 && x.box >= 43.9 && x.add < 500 && (w < 375 || x.day >= 43.9) && x.total === "200時間", x);
+		ok(`h: ${w}: the unit in one line, the box of a to-do 44 px, 記録を足す on the first screen, the days 44 px`, x.unit === 1 && x.box >= 43.9 && x.add < 500 && x.day >= 43.9 && x.total === "200時間", x);
 		if (w !== 375) await v.shot("top-" + w);
+		await v.p.evaluate(() => document.querySelector("#lgMonth").scrollIntoView());
+		if (w < 375) await v.shot("month-" + w);
 	}
 	await v.p.setViewportSize({width: 1280, height: 800});
 	/* the keyboard stays in the list */

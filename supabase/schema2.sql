@@ -1,6 +1,6 @@
 -- ともしび 第3段階: 受験生テストの計測・感想・運営ダッシュボード
 -- Supabase の SQL Editor でこのファイルを丸ごと1回実行する（schema.sql の後）。
--- 最後の1行の「ここに合言葉」を自分で決めた合言葉に書き換えてから実行すること。
+-- このファイルは書き換えずに実行する。運営の合言葉は、schema11.sql まで実行したあとで決める（決め方はこのファイルの最後）。
 
 -- 匿名の利用イベント（だれのものかは匿名IDとテスター番号だけ）
 create table if not exists public.events (
@@ -94,5 +94,9 @@ end $$;
 revoke all on function public.admin_stats(text) from public;
 grant execute on function public.admin_stats(text) to anon, authenticated;
 
+-- はじめて実行したときだけ、見本の合言葉を入れる。すでに合言葉があるときは何もしない（実行し直しても上書きしない）。
+-- 見本の「ここに合言葉」のままでは運営画面に入れない（schema11.sql が通さない）。本当の合言葉は、schema11.sql まで
+-- 実行したあとで、SQL Editor で次の1行を1回実行して決める（'…' の中を自分で決めた15文字以上の合言葉にする。どこにも保存しない）:
+--   select public._set_admin_pass('ここに合言葉');
 insert into public.admin_config (id, pass_hash) values (1, extensions.crypt('ここに合言葉', extensions.gen_salt('bf')))
-on conflict (id) do update set pass_hash = excluded.pass_hash;
+on conflict (id) do nothing;

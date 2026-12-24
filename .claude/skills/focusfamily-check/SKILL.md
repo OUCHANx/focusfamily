@@ -13,6 +13,11 @@ python3 -c "import re;s=open('index.html').read();open('/tmp/ff-app.mjs','w').wr
 ```
 (Use the session scratchpad instead of /tmp when one exists.)
 
+```bash
+cd tools && npm i && node fmt.mjs --check
+```
+`index.html` and `admin.html` are kept one statement per line. After editing run `node tools/fmt.mjs`: it re-prints both pages and stops without writing if anything but white space would change.
+
 ## 2. Screens, Japanese-only and accessibility
 ```bash
 cd tools && npm i && node check.mjs
@@ -37,11 +42,11 @@ cd tools && npm i && node check.mjs
 cd tools && node sql-test.mjs
 ```
 - Runs every `supabase/schema*.sql` twice on PGlite (files must be re-runnable) and checks friends, gifts, room numbers, RLS and that anonymous visitors are locked out. Add checks for every new function.
-- For behaviour across two users, run `node mock-supabase.mjs` (port 8790), serve a copy of the site whose `config.js` points at `http://localhost:8790`, and open it on `http://localhost:…` and `http://127.0.0.1:…` (two origins = two users). The mock has no realtime: reload a tab to see the other user's latest seat.
+- For behaviour across two users, run `node mock-supabase.mjs` (port 8790; `FF_SQL_MAX=10` stops after schema10.sql to act as a server without the newer files), serve a copy of the site whose `config.js` points at `http://localhost:8790`, and open it on `http://localhost:…` and `http://127.0.0.1:…` (two origins = two users). The mock has no realtime: reload a tab to see the other user's latest seat.
 - After the PR is merged, the person must run the new schema file once in the Supabase SQL Editor. You can confirm it ran without writing anything: call the new function on the live project with only the publishable key; `permission denied` means it exists, `PGRST202` means it is missing (send the function's real parameters).
 
 ## 4. Rules to re-check by eye
 - Original look; nothing copied from Focustown.
-- No free-text chat between strangers; friend requests need approval; block stays available.
+- Room chat: between strangers only stamps; written words reach only friends and members of the same invitation-code group in the same room, with the readers named, and nobody else gets them; a stranger's nickname is not shown beside a stamp (the person's decision of 2026-12-23). After a chat change run `node chattest.mjs` (three students, starts its own stand-in servers). Friend requests need approval; block stays available.
 - Purchases show 準備中; Premium is free during the test.
 - Saved data keeps working (no renamed localStorage keys without migration).

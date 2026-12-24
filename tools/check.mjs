@@ -17,7 +17,7 @@ const PORT=srv.address().port,URL0=`http://127.0.0.1:${PORT}/index.html`;
 
 /* --- static checks on the source --- */
 const src=fs.readFileSync(path.join(ROOT,'index.html'),'utf8'),staticIssues=[];
-for(const m of src.matchAll(/fillText\((["'`])([^"'`]*)\1/g))if(/[A-Za-z]/.test(m[2].replace(/Focusfamily/g,'')))staticIssues.push(`3D sign text in English: ${m[2]}`);
+for(const m of src.matchAll(/fillText\(\s*(["'`])([^"'`]*)\1/g))if(/[A-Za-z]/.test(m[2].replace(/Focusfamily/g,'')))staticIssues.push(`3D sign text in English: ${m[2]}`);
 for(const m of src.matchAll(/aria-label="([^"$]*)"/g))if(/[A-Za-z]/.test(m[1]))staticIssues.push(`aria-label in English: ${m[1]}`);
 
 /* --- per-screen scan, run inside the page --- */
@@ -55,12 +55,12 @@ for(const [dev,vp] of[['pc',{width:1280,height:800}],['phone',{width:390,height:
     ['クローゼット',async()=>{await clickJS('#storeTabs [data-st="closet"]')}],
     ['プレミアム',async()=>{await clickJS('#storeTabs [data-st="premium"]')}],
     ['カレンダー',async()=>{await closeAll();await clickJS('#m-cal')}],
-    ['部屋に入る',async()=>{await closeAll();await clickJS('#b-places');await clickJS(`#places button[data-k="m:${ROOM}"]`);await W(300);await clickJS('#bcard .go.q');await W(700)}],
+    ['部屋に入る',async()=>{await closeAll();await clickJS('#b-places');await clickJS(`#places button[data-k="m:${ROOM}"]`);await W(300);await clickJS('#bcard .go');await W(700)}],
     ['部屋',async()=>{await W(7000);await closeAll();await clickJS('#b-quick');await W(1500)}],
     ['スピーカー',async()=>{await clickJS('#b-spk')}],
     ['タイマー準備',async()=>{await clickJS('#b-sess')}],
     ['集中中',async()=>{await clickJS('#b-start');await W(1200)}],
-    ['ごほうび',async()=>{await page.evaluate(()=>{const r=Date.now.bind(Date);Date.now=()=>r()+27*60e3;document.getElementById('b-end').click();Date.now=r})}],
+    ['ごほうび',async()=>{await page.evaluate(async()=>{const r=Date.now.bind(Date),e=document.getElementById('b-end'),press=()=>{if(!e.hidden)e.click()};Date.now=()=>r()+27*60e3;press();await new Promise(x=>setTimeout(x,500));press();Date.now=r});await W(800)}],
     ['見取り図',async()=>{await closeAll();await clickJS('#b-all');await W(800)}],
     ['プロフィール',async()=>{await clickJS('#b-all');await W(600);await page.evaluate(()=>{document.getElementById('drawer').hidden=false;[...document.querySelectorAll('#people button')].find(b=>!b.textContent.includes('あなた'))?.click();document.getElementById('drawer').hidden=true})}],
     ['マイホーム',async()=>{await closeAll();await page.evaluate(()=>{if(!document.getElementById('b-back').hidden)document.getElementById('b-back').click()});await W(4500);await closeAll();await clickJS('#m-out');await W(5500);await closeAll()}],

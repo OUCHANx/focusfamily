@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-BTaFVSnQqsr4loRNW1SBRVXONDa//eEw35kTODvf1vE=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-47iyZgiri63A0vXBed1bHYwbD3ADjuhSe/hxn/iGHw4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-BTaFVSnQqsr4loRNW1SBRVXONDa//eEw35kTODvf1vE=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-e2fHJqPB+1psD8++JoZPu0wa1YleJhxKCle9QtXHnDE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -8040,6 +8040,26 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 		background:radial-gradient(540px 370px at 50% 0,var(--fv-shade) 62%,transparent)
 	}
 }
+/* at home the house stands right behind the time: only a small plate instead of the wide shade, so that roof, trees and signs keep their colours */
+#fview.own{
+	background:none
+}
+#fview.own::before{
+	content:"";
+	position:absolute;
+	inset:calc(env(safe-area-inset-top,0px) + var(--top-row)) auto var(--space-5) 50%;
+	width:min(320px,76%);
+	height:auto;
+	transform:translateX(-50%);
+	z-index:-1;
+	border-radius:var(--r-l);
+	background:var(--fv-shade)
+}
+@media (min-width:600px){
+	#fview.own::before{
+		top:var(--space-2)
+	}
+}
 @media (max-width:599.98px),(max-height:499.98px){
 	.fview .fv-clock{
 		font-size:var(--fs-clock-s)
@@ -13962,6 +13982,7 @@ const Calm = {
 			else this.stay();
 			Map3D.compose?.();
 		}
+		$("fview").classList.toggle("own", !!P.mine);
 		if (on && myPhase() !== "focus") this.stay();
 		else if (on && !this.tm && !this.calm()) this.show();
 	},
@@ -25546,7 +25567,7 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 					cls: "big",
 					html: `<b>🪑 ${esc(t(P.homeSit ? "hmStand" : "hmSit"))}</b>`
 				},
-				{key: "h:closet", x: -9.5, y: 2.5, z: -6.9, cls: "big", html: `<b>👕 ${esc(t("hmCloset"))}</b>`},
+				{key: "h:closet", x: -10.15, y: 2.5, z: -6.9, cls: "big", html: `<b>👕 ${esc(t("hmCloset"))}</b>`},
 				{key: "h:out", x: -8.4, y: 2.15, z: -7.1, cls: "big", html: `<b>🚪 ${esc(t("hmOut"))}</b>`}
 			];
 		if (CITY)
@@ -26844,6 +26865,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 	const camRay = new THREE.Raycaster(),
 		camPick = {key: null, a: null};
 	camRay.layers.enableAll();
+	let camLow = []; /* small things under those of camBoxes, like the pot of a plant */
 	let camBoxes =
 		[]; /* [thing, its box]: what can be left out of a picture when it hangs or stands right in front of the lens */
 	const solids = () => {
@@ -26852,6 +26874,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		camSmall = [];
 		camParts = [];
 		camBoxes = [];
+		camLow = [];
 		const v = new THREE.Vector3(),
 			all = new Set(single);
 		scene.traverse(o => all.add(o));
@@ -26872,23 +26895,52 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			if (r < 0.05) return;
 			for (let p = o; p; p = p.parent) if (p === me3 || p === meSeat?.root) return;
 			const b = new THREE.Box3().setFromObject(o);
-			if (Math.max(b.max.x - b.min.x, b.max.z - b.min.z) < 2.6 && b.max.y > 0.9) camBoxes.push([o, b]);
+			const wide = Math.max(b.max.x - b.min.x, b.max.z - b.min.z);
+			if (wide < 2.6 && b.max.y - b.min.y < 2.2 && b.max.y > 0.9) camBoxes.push([o, b]);
+			else if (wide < 0.9 && b.max.y < 0.72) camLow.push([o, b]);
 			if (r >= 0.35) camSolids.push(o);
 			else camSmall.push([o, o.geometry.boundingSphere.center.clone().applyMatrix4(o.matrixWorld)]);
 		});
 		return camSolids;
 	};
-	/* the camera of a seat has a clear metre in front of it: a lamp globe, a plant, a chair or a partition nearer than that is not drawn in this picture. Walls, long
-	   tables, floors and what stands on my own desk always stay */
+	/* the camera of a seat has a clear metre in front of it: a lamp globe, a plant, a chair or a partition nearer than that is not drawn in this picture, nor a plant
+	   that stands between the lens and me, nor a big lamp that hangs a little further away. Walls, shelves, pillars, long tables, floors and what stands on my own desk
+	   always stay */
 	const CLEAR = 1,
 		nearLens = (pos, s) => {
 			solids();
-			const desk = seatAt(s, 0, 0.9, -0.55);
-			return new Set(
-				camBoxes
-					.filter(([, b]) => b.distanceToPoint(pos) < CLEAR && b.distanceToPoint(desk) > 0.45)
-					.map(q => q[0])
-			);
+			const desk = seatAt(s, 0, 0.9, -0.55),
+				mid = new THREE.Vector3(),
+				/* from the lens to my head, my shoulders and my hands */
+				lines = [
+					[0, 1.33, -0.02],
+					[-0.32, 1.05, -0.08],
+					[0.32, 1.05, -0.08],
+					[-0.3, 0.86, -0.4],
+					[0.3, 0.86, -0.4]
+				].map(q => {
+					const v = seatAt(s, ...q).sub(pos),
+						far = v.length() - 0.35;
+					return [new THREE.Ray(pos, v.normalize()), far];
+				}),
+				out = camBoxes.filter(([, b]) => {
+					if (b.distanceToPoint(desk) < 0.45) return false;
+					const d = b.distanceToPoint(pos);
+					if (d < CLEAR) return true;
+					if (b.min.y > 1.3 && d < 2.6 && (b.max.x - b.min.x) / d > 0.17) return true;
+					return lines.some(([ray, far]) => ray.intersectBox(b, mid) && mid.distanceTo(pos) < far);
+				}),
+				set = new Set(out.map(q => q[0]));
+			for (const [o, b] of camLow)
+				if (
+					out.some(
+						([, c]) =>
+							c.intersectsBox(b) &&
+							Math.hypot(c.min.x + c.max.x - b.min.x - b.max.x, c.min.z + c.max.z - b.min.z - b.max.z) < 0.7
+					)
+				)
+					set.add(o);
+			return set;
 		},
 		veiled = {key: "", back: [], set: new Set()},
 		unveil = () => {
@@ -28881,11 +28933,13 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		return {
 			home: () => {
 				if (P.homeSit) {
-					camera.position.set(-5.7, 2.5, -2.4);
-					controls.target.set(-8, 1, -5.7);
+					/* from the side of the house: my face, the garden and the trees behind me */
+					camera.position.set(-5.5, 2.05, -6.75);
+					controls.target.set(-7.9, 0.95, -5.15);
 				} else {
-					camera.position.set(-1, 9, 5);
-					controls.target.set(-6.5, 0.6, -6);
+					/* low enough that the hills and the sky stand behind the house */
+					camera.position.set(1.6, 5.9, 7.6);
+					controls.target.set(-5.6, 1.9, -6);
 				}
 				controls.update();
 			},
@@ -32761,7 +32815,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			const kitMk = (geo, mat) => mk(geo, soft(mat, geo), N),
 				top = kitMk(kitGeo("top", 0.65, 0.065, 0.46), WM("#d2a26a", "#8a5a30", {roughness: 0.55})),
 				shelf = mk(rbox(0.5, 0.11, 0.36), M("#5d6168"), N),
-				legs = kitMk(kitGeo("legs", 0.62, 0.7, 0.44), M("#8a8590"));
+				legs = kitMk(kitGeo("legs", 0.62, 0.7, 0.44), M("#7a726c"));
 			const put = (m, i, s, lx, ly, lz) => {
 				const c = Math.cos(s.ry),
 					sn = Math.sin(s.ry);

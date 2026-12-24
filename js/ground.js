@@ -10,12 +10,12 @@ export const COLOURS = {
 	gE: "#5fb258",
 	/* flagstones: light, dark, between them */
 	sA: "#fdeccb",
-	sB: "#f5ddb0",
-	sJ: "#d6b588",
+	sB: "#f8e4bd",
+	sJ: "#dec195",
 	/* the square: light and darker stones, between them, the two sides of the star */
 	qA: "#fbe4bd",
-	qD: "#f1cb9b",
-	qJ: "#d3a87a",
+	qD: "#f7d9ae",
+	qJ: "#deb98c",
 	qB: "#ffe6b4",
 	qC: "#f79f78",
 	/* small flowers in the lawn */

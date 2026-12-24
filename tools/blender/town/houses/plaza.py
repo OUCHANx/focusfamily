@@ -524,7 +524,7 @@ def balloon():
     for t in range(0, 360, 60): M += place(place(spark(.34, .16), 0, 0, 1.73), 0, 4.0, 0, turn=t)
     return M
 # soft hills in two rows: low ones in front, higher ones behind, never one that stands alone over the houses. (x, z, width, height, turn)
-HILL = [(1, -.14), (.90, .22), (.68, .58), (.36, .88), (0, 1)]
+HILL = [(1.12, -.10), (.94, .08), (.74, .34), (.52, .68), (.28, .92), (0, 1)]
 def hills():
     R = np.random.RandomState(8); L = []
     for i in range(16):
@@ -536,7 +536,7 @@ def hill_at(x, z):
     b = 0
     for hx, hz, w, h, t in HILLS:
         u = turn_matrix(-t) @ np.array((x - hx, 0, z - hz)); q = math.hypot(u[0]/w, u[2]/(w*.72))
-        if q < 1: b = max(b, h*float(np.interp(q, [r for r, y in HILL[::-1]], [y for r, y in HILL[::-1]])))
+        if q < 1.12: b = max(b, h*float(np.interp(q, [r for r, y in HILL[::-1]], [y for r, y in HILL[::-1]])))
     return b
 BALLOON = (pol(194, 66)[0], 14.0, pol(194, 66)[1])
 def far():
@@ -639,7 +639,7 @@ def square():
     for a, r, t, c in ((322, 7.2, 30, ("sky", "white")), (325, 6.8, 190, ("yellow", "white")), (331, 7.1, 120, ("white", "pinkL")), (28, 5.4, 200, ("sky", "white")), (33, 5.8, 60, ("yellow", "white"))): put(a, r, bird(*c, s=1.25), 0, t)
     return M, coarse(W), top, H
 NEAR = ((15, 23.2, 1.05, "tree_c"), (15, 29.0, .95, "tree_a"), (45, 29.2, 1.05, "tree_a"), (75, 21.6, 1.05, "tree_b"), (76, 25.6, .95, "tree_c"), (105, 22.4, 1.08, "tree_c"), (134, 21.4, 1.0, "tree_b"), (138, 26.6, 1.10, "tree_a"), (165, 22.4, 1.10, "tree_a"), (165.5, 28.6, 1.0, "tree_b"), (195, 23.4, 1.05, "tree_c"), (192, 29.4, .95, "tree_b"), (226, 25.4, 1.12, "tree_a"), (219, 22.4, .92, "tree_b"), (255, 21.6, 1.05, "tree_a"), (255.6, 26.6, .98, "tree_c"), (285, 22.4, 1.05, "tree_c"), (283, 28.0, 1.0, "tree_b"), (314, 21.6, 1.0, "tree_b"), (316, 26.4, 1.10, "tree_a"), (345, 28.2, 1.0, "tree_c"), (107.5, 38.0, .95, "tree_b"), (165, 37.4, 1.1, "tree_a"), (284, 36.5, 1.1, "tree_a"), (314, 36.5, 1.15, "tree_a"), (47, 36.5, 1.15, "tree_b"), (137, 36.2, 1.05, "tree_c"))
-FAR = 130
+FAR = 116
 def forest():
     """Where the trees stand: between the houses, and as groves in the country, never on a way, a field or a house."""
     T = []; R = np.random.RandomState(21); busy = [(*pol(a, r), 5.4) for a, r, *_ in HOMES] + [(*pol(*MILL), 7.6)] + [(*pol(a, r), 6.6) for a, r in ((152, 55.5), (246, 55), (110, 54.5), (190, 51.5), (161, 51))]
@@ -652,8 +652,8 @@ def forest():
         T.append([round(x, 2), round(z, 2), round(R.uniform(1.05, 1.75), 2), round(R.uniform(0, 6.28), 2), "tree_pine" if R.rand() < .34 else "tree_far"]); n += 1
     for hx, hz, w, h, t in HILLS:       # groups of trees on the slopes that look at the town: they say how large the hills are
         a = math.degrees(math.atan2(hx, hz)); r = math.hypot(hx, hz)
-        for g in range(2):
-            u, v = pol(a + R.uniform(-11, 11), r - w*R.uniform(.25, .60))
+        for g in range(3 if h > 10 else 2):
+            u, v = pol(a + R.uniform(-10, 10), r - w*R.uniform(.10, .50))
             for k in range(R.randint(2, 5)):
                 x, z = u + R.normal()*2.2, v + R.normal()*1.8; y = hill_at(x, z)
                 if y > 1.2 and math.hypot(x, z) > 80: T.append([round(x, 2), round(z, 2), round(R.uniform(1.5, 2.1), 2), round(R.uniform(0, 6.28), 2), "tree_pine" if R.rand() < .6 else "tree_far", round(y - .25, 2)])
@@ -663,5 +663,5 @@ if __name__ == "__main__":
     P = {"square": shaded(S), "square__lamps": shaded(H), "square__star": shaded(fountain_star(), ground=False), "water": dense(join(W)), "rail": shaded(F2), "far": shaded(F), "far__mill": shaded(FW, ground=False), "far__balloon": shaded(coarse(balloon()), ground=False), **{k: shaded(f()) for k, f in (("tree_a", tree_a), ("tree_b", tree_b), ("tree_c", tree_c), ("tree_far", tree_far), ("tree_pine", tree_pine), *TUFTS.items())}, "train_loco": shaded(night_loco()), "train_car": shaded(night_car())}
     halo = [[0, STAR[1], 0, 1.3], [0, 1.5, 0, .9], [-2.4, 1.55, 26, .5], [2.4, 1.55, 26, .5], [0, round(gate_top + 1.0, 2), 26, .6], [round(POND[0], 2), .9, round(POND[1], 2), .7]]
     X = {"square": {"lamps": halo, "top": 5.2}, "square__star": {"at": list(STAR), "spin": [0, .5, 0]}, "far__mill": {"at": [float(v) for v in hub], "spin": [float(v)*.35 for v in ax]}, "far__balloon": {"at": [float(v) for v in BALLOON], "sway": [1, 1.2, 9]}, "train_loco": {"lamps": [[2.4, 1.1, .66, .4], [2.4, 1.1, -.66, .4], [2.35, 1.62, 0, .5]]}}
-    n = write(os.path.join(OUT, "plaza.glb"), P, X); print("square and water", n["square"] + n["square__lamps"] + n["square__star"] + n["water"], "of 27000; rail", n["rail"], "of 12000; far", n["far"] + n["far__mill"] + n["far__balloon"], "of 9600; train", n["train_loco"] + n["train_car"], "of 3000; far trees", sum(1 for t in T if t[4] in ("tree_far", "tree_pine")), "near", len(NEAR), "plants", {k: (sum(1 for t in T if t[4] == k), n[k]) for k in TUFTS}, "all plants", sum(n[t[4]] for t in T if t[4] in TUFTS))
+    n = write(os.path.join(OUT, "plaza.glb"), P, X); print("square and water", n["square"] + n["square__lamps"] + n["square__star"] + n["water"], "of 27000; rail", n["rail"], "of 12000; far", n["far"] + n["far__mill"] + n["far__balloon"], "of 10000; train", n["train_loco"] + n["train_car"], "of 3000; far trees", sum(1 for t in T if t[4] in ("tree_far", "tree_pine")), "near", len(NEAR), "plants", {k: (sum(1 for t in T if t[4] == k), n[k]) for k in TUFTS}, "all plants", sum(n[t[4]] for t in T if t[4] in TUFTS))
     J = {k: OLD[k] for k in ("track", "walk", "plaza", "road", "gate", "slots")}; J.update({"cols": COLS, "lamps": [[round(x, 2), round(z, 2), h] for x, z, h in LAMPS], "lampRings": [[4, 47, 10.9], [12, 15, 18.2]], "pond": OLD["pond"], "trees": T, "benchTop": .45}); json.dump(J, open(os.path.join(OUT, "plaza.json"), "w"), separators=(",", ":")); print(len(COLS), "circles")

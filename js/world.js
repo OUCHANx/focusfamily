@@ -309,7 +309,7 @@ export function lit(THREE, m, {lamps = [], on = {value: 0}, fill = {value: new T
 			s.fragmentShader.replace(
 				"#include <emissivemap_fragment>",
 				`#include <emissivemap_fragment>
-{vec3 n=normalize(vLn),l=vec3(1.,.93,.80)*max(0.,dot(n,uFill));
+{vec3 n=normalize(vLn),l=vec3(1.,.87,.58)*max(0.,dot(n,uFill));
 ${few ? `if(uLampOn>0.)for(int i=0;i<${LAMPS};i++){vec4 q=uLampAt[i];if(q.w<=0.)break;vec3 d=q.xyz-vLw;float r=length(d);
  l+=vec3(1.,.56,.22)*(uLampOn*exp(-r*r/(q.w*q.w*3.+1.1))*(.3+.7*max(0.,dot(n,d/max(r,.01)))));}` : ""}
 totalEmissiveRadiance+=diffuseColor.rgb*l;}`

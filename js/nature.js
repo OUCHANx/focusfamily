@@ -146,7 +146,7 @@ export function nature(THREE, {day = dayOf(), bend, hq = true, reduced = false} 
 			uT: {value: 0},
 			uWind: {value: reduced ? 0 : 0.055 * day.wind},
 			uSnow: {value: day.snow},
-			uSnowC: {value: new THREE.Color("#fdfdff")},
+			uSnowC: {value: new THREE.Color("#fbfcff").multiplyScalar(1.07)},
 			uCloud: {value: 0.13},
 			uC: {value: new THREE.Vector3()},
 			uLight: {value: new THREE.Color("#ffffff")},
@@ -191,12 +191,12 @@ ${o.wind ? `transformed+=ffWind(ffW.xyz,smoothstep(${o.wind[0].toFixed(2)},${(o.
 ${o.cloud ? "diffuseColor.rgb*=1.-vFfCl*uCloud;" : ""}
 ${o.haze ? `/* the hills behind the town in three soft tones */
 {float r=length(vFfW.xz);if(r>84.){float n=ffN(vFfW.xz*.07+vFfW.y*.05)*.7+ffN(vFfW.xz*.21)*.3,w=fwidth(n)+.01;diffuseColor.rgb*=1.+.13*smoothstep(.55-w,.55+w,n)-.12*smoothstep(.40+w,.40-w,n);}}` : ""}
-${o.snow === "field" ? `if(uSnow>0.){vec2 q=vFfW.xz;float n=ffN(q*.17+3.)*.65+ffN(q*.45+9.)*.35,cv=uSnow${o.bare ? `*(1.-.85*${o.bare})` : ""},w=fwidth(n)+.012,on=smoothstep(.98-cv-w,.98-cv+w,n*.86+.08);
+${o.snow === "field" ? `if(uSnow>0.){vec2 q=vFfW.xz;float n=ffN(q*.17+3.)*.65+ffN(q*.45+9.)*.35,cv=uSnow${o.bare ? `*(1.-.85*${o.bare})` : ""},w=fwidth(n)+.012,on=smoothstep(.98-cv-w,.98-cv+w,n*.80+.16);
 float b=ffN(q*vec2(.13,.09)+21.)*.7+ffN(q*vec2(.4,.3)+5.)*.3,v=fwidth(b)+.01;vec3 s=mix(uSnowC,uSnowC*vec3(.86,.92,1.),smoothstep(.54-v,.54+v,b)*.6);
 /* a little glitter near by */
 vec2 g=q*7.;float a=fwidth(g.x)+fwidth(g.y);if(a<1.)s+=step(.985,ffH(floor(g)))*(1.-smoothstep(.10,.22+a*.3,length(fract(g)-.5)))*(1.-smoothstep(.4,1.,a))*.5;
 diffuseColor.rgb=mix(diffuseColor.rgb,s,on);}` : ""}
-${o.snow === "cap" ? `if(uSnow>0.){float h=vFfW.y,f=vFfUp+(ffN(vFfW.xz*1.1+h*.4)-.5)*.34+.34*smoothstep(2.4,6.5,h)+1.2*(1.-smoothstep(.9,1.6,h))*smoothstep(46.,50.,length(vFfW.xz))-mix(1.25,.82,uSnow),w=fwidth(f)*.7+.012,on=smoothstep(-w,w,f);
+${o.snow === "cap" ? `if(uSnow>0.){float h=vFfW.y,f=vFfUp+(ffN(vFfW.xz*1.1+h*.4)-.5)*.34+.52*smoothstep(1.8,5.5,h)+1.2*(1.-smoothstep(.9,1.6,h))*smoothstep(46.,50.,length(vFfW.xz))+.9*smoothstep(78.,84.,length(vFfW.xz))-mix(1.25,.80,uSnow),w=fwidth(f)*.7+.012,on=smoothstep(-w,w,f);
 diffuseColor.rgb=mix(diffuseColor.rgb*(1.-.22*smoothstep(-.10,0.,f)),mix(uSnowC*vec3(.80,.87,1.),uSnowC,smoothstep(.03,.05+w,f)),on);ffAo=mix(ffAo,1.,on*.7);}` : ""}`
 				).replace(
 					"#include <fog_fragment>",

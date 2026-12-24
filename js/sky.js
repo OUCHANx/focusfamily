@@ -93,12 +93,11 @@ void main(){
  if(uQ.z>.5){
   vec3 s=normalize(cross(vec3(0.,1.,0.),uD)),t=cross(uD,s);vec2 p=vec2(dot(d,s),dot(d,t))*57.3/r;float w=fwidth(p.x)+.02;
   e*=smoothstep(.86-w,.86+w,length(p-vec2(.42,.26)));o=uO;}
- float open=1.;
  c=mix(c,o,e);
  /* clouds: white and one clear step of shade; low ones melt a little into the light of the horizon. They pass behind sun and moon, so that those are never hidden */
  vec4 k=texture2D(uT,vec2(az/6.28318+uMove,clamp(asin(clamp(y,-1.,1.))/.7854,0.,1.)));
- float l=k.r/max(k.g,.05),m=smoothstep(.42,.58,k.g)*uCover*smoothstep(0.,.02,y)*(1.-e)*mix(1.,smoothstep(r*1.1,r*3.2,a),.85),f=fwidth(l)*.6+.04;
- vec3 q=mix(uShade,uLit,smoothstep(.5-f,.5+f,l));q=mix(q,uS[3],(1.-smoothstep(.04,.22,y))*.3);
+ float l=k.r/max(k.g,.05),m=smoothstep(.28,.72,k.g)*uCover*smoothstep(0.,.02,y)*(1.-e)*mix(1.,smoothstep(r*1.1,r*3.2,a),.85),f=fwidth(l)*.6+.04;
+ vec3 q=mix(uShade,uLit*1.12,smoothstep(.5-f,.5+f,l));q=mix(q,uS[3],(1.-smoothstep(.04,.22,y))*.3);
  c=mix(c,q,m);
  /* below the horizon: land far down */
  c=mix(c,uG,smoothstep(0.,-.16,y));

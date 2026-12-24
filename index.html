@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-A2m9i0wI9KPWpfNdMSDDU45z9K55ymPKg/TsGCcHBYM=' 'sha256-Eqnom0eaj+/GoDb8WGdwsp55+fhQptL8oY17ZrVZIyE=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-QNNcwX+987YcktpX8dqxdht5IvvUcX4RhTUi0V/IE9s='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-A2m9i0wI9KPWpfNdMSDDU45z9K55ymPKg/TsGCcHBYM=' 'sha256-1Ehw+W0zIjkeGWDm/o/aMcZDT49WvaC9qKK9wDfB+w4=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-HGlsGUoRPqtYqvMuDFR+kDePL1TvF2BhHfbOg/LkI28='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -187,21 +187,21 @@ try {
 		"./js/day.js": "./js/day.js?v=e5d63f",
 		"./js/folk.js": "./js/folk.js?v=255b28",
 		"./js/fx.js": "./js/fx.js?v=416501",
-		"./js/ground.js": "./js/ground.js?v=cfc42c",
+		"./js/ground.js": "./js/ground.js?v=1b009d",
 		"./js/icons.js": "./js/icons.js?v=fc09fd",
 		"./js/journey.js": "./js/journey.js?v=589615",
 		"./js/log.js": "./js/log.js?v=e3334a",
-		"./js/nature.js": "./js/nature.js?v=8a26ad",
+		"./js/nature.js": "./js/nature.js?v=641474",
 		"./js/paint.js": "./js/paint.js?v=9cc42e",
 		"./js/plan.js": "./js/plan.js?v=d12f09",
 		"./js/qr.js": "./js/qr.js?v=699684",
 		"./js/quests.js": "./js/quests.js?v=9c95e0",
-		"./js/sky.js": "./js/sky.js?v=0fb89a",
+		"./js/sky.js": "./js/sky.js?v=8b4186",
 		"./js/story.js": "./js/story.js?v=888c0c",
 		"./js/tomoru.js": "./js/tomoru.js?v=357e96",
 		"./js/toon.js": "./js/toon.js?v=8d973f",
 		"./js/week.js": "./js/week.js?v=56c109",
-		"./js/world.js": "./js/world.js?v=951078"
+		"./js/world.js": "./js/world.js?v=0423fa"
 	}
 }
 </script>
@@ -1852,6 +1852,12 @@ details.list summary{
 }
 .stage .mini{
 	bottom:var(--bar-gap)!important
+}
+/* a phone held upright shows the whole town in its opening view: there the small map would only cover a house */
+@media (max-width:560px) and (orientation:portrait){
+	.stage .mini.far{
+		visibility:hidden
+	}
 }
 .stage .sessbar{
 	bottom:var(--bar-gap)!important
@@ -12454,21 +12460,21 @@ const FILES = {
 	"js/day.js": "e5d63f",
 	"js/folk.js": "255b28",
 	"js/fx.js": "416501",
-	"js/ground.js": "cfc42c",
+	"js/ground.js": "1b009d",
 	"js/icons.js": "fc09fd",
 	"js/journey.js": "589615",
 	"js/log.js": "e3334a",
-	"js/nature.js": "8a26ad",
+	"js/nature.js": "641474",
 	"js/paint.js": "9cc42e",
 	"js/plan.js": "d12f09",
 	"js/qr.js": "699684",
 	"js/quests.js": "9c95e0",
-	"js/sky.js": "0fb89a",
+	"js/sky.js": "8b4186",
 	"js/story.js": "888c0c",
 	"js/tomoru.js": "357e96",
 	"js/toon.js": "8d973f",
 	"js/week.js": "56c109",
-	"js/world.js": "951078",
+	"js/world.js": "0423fa",
 	"assets/bld/library.glb": "624070",
 	"assets/chars.glb": "b99fb7",
 	"assets/chibi.glb": "59eee3",
@@ -12511,8 +12517,8 @@ const FILES = {
 	"assets/pages/room.webp": "1b353e",
 	"assets/pages/town.webp": "7ecf64",
 	"assets/pages/week.webp": "80c438",
-	"assets/plaza.glb": "0e01dd",
-	"assets/plaza.json": "de7fae",
+	"assets/plaza.glb": "bcbf8f",
+	"assets/plaza.json": "938df7",
 	"assets/props.glb": "ed5d71",
 	"assets/skins/bookworm.png": "a5feca",
 	"assets/skins/campus.png": "ecb34a",
@@ -24970,7 +24976,7 @@ const GRADE = {
 		fog: "#d8ecf4",
 		hemi: ["#c3cbec", "#e2cbd2", 3.14],
 		sun: ["#ffd98a", 1.72, 44, 20, 18],
-		fill: 0.3,
+		fill: 0.4,
 		shadow: 1,
 		land: [1, 1, 1],
 		things: [1, 1, 1],
@@ -24994,7 +25000,7 @@ const GRADE = {
 		fog: "#cfeaf8",
 		hemi: ["#bcc1e7", "#dcc6d2", 3.14],
 		sun: ["#ffed97", 1.68, 26, 46, 20],
-		fill: 0.36,
+		fill: 0.52,
 		shadow: 1,
 		land: [1, 1, 1],
 		things: [1, 1, 1],
@@ -25016,8 +25022,8 @@ const GRADE = {
 	evening: {
 		sky: ["#5a5fc4", "#b77bc4", "#f79a86", "#ffd79a"],
 		fog: "#f6b594",
-		hemi: ["#ada4ce", "#c99fae", 3.14],
-		sun: ["#ffd95a", 1.96, -44, 22, 14],
+		hemi: ["#ada9cc", "#c9a5ac", 3.14],
+		sun: ["#ffe75a", 1.96, -44, 22, 14],
 		fill: 0.24,
 		shadow: 0.9,
 		land: [0.84, 1.05, 1.0],
@@ -25958,7 +25964,7 @@ async function buildScene() {
 			),
 			o = new THREE.Object3D(),
 			c = new THREE.Color();
-		list.forEach(([x, z, w, d = w, ry = 0, k = 1, col = "#ffc48a"], i) => {
+		list.forEach(([x, z, w, d = w, ry = 0, k = 1, col = "#ffd48c"], i) => {
 			o.position.set(x, y + i * 0.0004, z);
 			o.rotation.set(0, ry, 0);
 			o.scale.set(w, 1, d);
@@ -29165,6 +29171,8 @@ vColor=vec4(color.rgb*(color.a<.1?instanceColor.xyz:color.a<.7?own:vec3(1.)),1.)
 	}
 	const drawMini = () => {
 		if (!miniBase) return;
+		/* on a phone the opening view shows the whole town itself: the map would only cover a house */
+		mini.classList.toggle("far", !closeUp());
 		mg.drawImage(miniBase, 0, 0);
 		/* in the evening and at night the map is in the same light as the town, so that it does not shine in the corner */
 		if (cityLay && G4.lamp) {
@@ -30447,7 +30455,7 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 		if (CITY && cityLay) {
 			for (const c of cityLay.cols) {
 				const r = Math.hypot(c.x, c.z);
-				if (r > 41 || (r > 5 && r < 7.2)) continue; /* the flower beds have their own shade */
+				if (r > 41 || (c.bed && cityLay.snow)) continue; /* in the snow no flowers stand in the beds */
 				list.push([
 					c.x,
 					r < 11 ? 0.066 : 0.004,
@@ -33332,12 +33340,12 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			const open = w.r || isOpen(id),
 				[col, d] = SIGN[id] || SIGN.cafe;
 			g.save();
-			g.translate(x + 22, y + 28);
-			g.scale(1.5, 1.5);
+			g.translate(x + 20, y + 36);
+			g.scale(1.2, 1.2);
 			g.fillStyle = open ? col : "#c3b6aa";
 			g.fill(new Path2D(d));
 			g.restore();
-			if (w.r) words(t("whoReal", w), x + 166, y + 66, 46, "#3b2a22", 134);
+			if (w.r) words(t("whoReal", w), x + 162, y + 66, 44, "#3b2a22", 156);
 			else if (!open) {
 				/* a closed lock, and how much is still to do */
 				g.strokeStyle = g.fillStyle = "#8a7566";
@@ -33348,8 +33356,8 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 				g.beginPath();
 				g.roundRect(x + 149, y + 38, 34, 23, 5);
 				g.fill();
-				words(t("leftShort", {left: leftFor(id)}), x + 168, y + 86, 27, "#6a5648", 138);
-			} else words(t("doorOpen"), x + 166, y + 66, 34, "#3b2a22", 138);
+				words(t("leftShort", {left: leftFor(id)}), x + 162, y + 86, 25, "#6a5648", 158);
+			} else words(t("doorOpen"), x + 161, y + 66, 26.5, "#3b2a22", 162);
 		};
 		/* the board: a rounded frame on two short legs, leaning back a little. The legs take their colour from the frame in the picture */
 		const BW = 1.44,
@@ -33867,7 +33875,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			);
 			v.position.set(x, 1.9, z);
 			scene.add(v);
-			spots.push({key: "my", name: "mapMy", sub: "mapMySub", x, y: 5.6, z});
+			spots.push({key: "my", name: "mapMy", sub: "mapMySub", x, y: 4.9, z});
 		}
 		/* warm pools of light under the street lamps and on both sides of the gate, and a soft halo around everything that shines */
 		for (const [x, z, y = 3] of L.lamps) {

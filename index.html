@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-1R3Hu3sborr2xfssmXlhaQjVDCC+5hkyqxoi8b3K7Ps=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-U1p5Es/KaHonoNlDmltj22Kn/AR58MzXNiTRN82+Ngg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1hTpg6MGehoallJlaqj/iYGBUT8d8756Ro24nz+EimY=' 'sha256-1R3Hu3sborr2xfssmXlhaQjVDCC+5hkyqxoi8b3K7Ps=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-e5TmO02jddvZKCbXN/zerAPuwsv954byPs8YuxTDplE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -24833,17 +24833,21 @@ vColor=vec4(color.rgb*(color.a<.1?instanceColor.xyz:color.a<.7?own:vec3(1.)),1.)
 					col = spriteColor(),
 					c = Math.cos(s.ry),
 					sn = Math.sin(s.ry),
-					/* its own place: beside the book, on the side the camera sees */
-					wide = eyeOn && shot() === "wide",
+					/* its own place: beside the book, on the side the camera sees past my head. cp is the place of the camera in seat space (z above 0: behind me) */
+					cp = eyeOn ? shotAt() : [0, 0, 1],
+					face = cp[2] <= 0,
+					wide = !face && cp[0] < 0,
+					/* the desks of the classroom are narrow: the whole foot stays on the top */
+					out = P.map === "class" ? 0.24 : 0.3,
 					/* between the partitions of the late-night hall the sides are hidden: there it stands at the back, near the middle */
 					stall = P.map === "night",
 					/* the same place on the round sill of the lighthouse, whose edge curves away under the sides */
 					mid = stall || P.map === "light",
-					lx0 = mid ? (wide ? 0.17 : 0.04) : wide ? -0.3 : 0.3,
+					lx0 = mid ? (wide ? 0.17 : 0.04) : wide ? -out : out,
 					/* on my half of the table: the other half has the books of whoever sits opposite */
-					lz0 = s.bz + (mid ? -0.14 : 0.12),
+					lz0 = s.bz + (mid ? -0.14 : 0.08),
 					/* seen from the front the screen would hide it: there it sits on the rail and looks over */
-					rail = stall && eyeOn && shot() === "front",
+					rail = stall && face,
 					lx = rail ? 0.47 : lx0,
 					lz = rail ? s.bz - 0.31 : lz0;
 				if (SPR.key !== st + col) {
@@ -24859,7 +24863,7 @@ vColor=vec4(color.rgb*(color.a<.1?instanceColor.xyz:color.a<.7?own:vec3(1.)),1.)
 					s.z - lx * sn + lz * c
 				);
 				/* it looks at me; when the camera stands in front of the desk, it looks there too */
-				spr.rotation.y = s.ry + (eyeOn && shot() === "front" ? -0.15 : Math.PI + (wide ? -0.3 : 0.3));
+				spr.rotation.y = s.ry + (face ? -0.15 : Math.PI + (wide ? -0.3 : 0.3));
 				sprPool.position.set(spr.position.x, 0.79, spr.position.z);
 				sprPool.scale.setScalar(SPR.k * (stall ? 1.5 : 2.3));
 				/* the shine stands a little nearer to the camera, so that neither the desk nor the books cut it */
@@ -24867,7 +24871,7 @@ vColor=vec4(color.rgb*(color.a<.1?instanceColor.xyz:color.a<.7?own:vec3(1.)),1.)
 				sprGlow.scale.setScalar(SPR.k * 2.6);
 				sprGlow.quaternion.copy(camera.quaternion);
 				/* from the front the partition is between us: its light must not reach through */
-				sprGlow.visible = sprPool.visible = !(stall && eyeOn && shot() === "front");
+				sprGlow.visible = sprPool.visible = !rail;
 				sprLive(performance.now());
 			}
 		}
@@ -26482,6 +26486,14 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		camera.quaternion.copy(was[1]);
 		camera.fov = was[2];
 		offCentre(0);
+	};
+	/* where the camera of my seat stands, in seat space */
+	const shotAt = () => {
+		goodShots();
+		return (
+			(cam === "auto" && autoShot()?.c) ||
+			Object.assign({}, SHOTS, ROOM_SHOTS[P.map])[shot()]?.[0] || [0, 1.42, 0.32]
+		);
 	};
 	/* the part of the picture that stays free beside the clock (#fview) of a session: the shot is aimed at its middle. {x0, x1, y0, y1} in points */
 	const freeRect = () => {

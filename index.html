@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-RAcebwocl7sDdiPuIF8Hz5KGNT/aVUz9HeuUXc/h7/U=' 'sha256-K4ynxP5DR/vmh/3NfK9D6vgbOY3xIBYqmGM2OkLfivo=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-I1X+1ghcoFNvsj8boSMhgDXvr13AvIueAzl03jkjYMw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-RAcebwocl7sDdiPuIF8Hz5KGNT/aVUz9HeuUXc/h7/U=' 'sha256-K4ynxP5DR/vmh/3NfK9D6vgbOY3xIBYqmGM2OkLfivo=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-rP5wcBJ3dHdZrqVAWPPe7tz59fSMT2WtonTl6jBfC0k='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -21103,6 +21103,9 @@ const Friends = {
 		return `<div class="f${below ? " ask" : ""}">${UI.person({name: f.name || "@" + f.handle, state, say, pic: faceOf(f.handle, f.color), right: below ? "" : acts})}${below ? `<div class="acts2">${acts}</div>` : ""}</div>`;
 	},
 	render() {
+		keepFocus($("friends"), () => this.draw());
+	},
+	draw() {
 		const el = $("friends");
 		if (Lock.on) {
 			el.innerHTML = `${frHead()}${Lock.box("lkFriends")}`;
@@ -23601,6 +23604,24 @@ const WD = {
 /* one thing in a grid of pictures: the picture, its name, below it a price or how far it is */
 const wdItem = (pic, name, on, at, foot = "", cls = "") =>
 	`<button type="button" class="wd-i${cls}" aria-pressed="${on}" ${at}><span class="wd-p">${pic || `<span class="wd-no"></span>`}</span><b>${esc(name)}</b>${foot}</button>`;
+/* a list is drawn anew: whoever uses the keyboard stays on the same button, or goes to the open tab when that button is gone */
+function keepFocus(el, draw) {
+	const a = el.contains(document.activeElement) && document.activeElement.closest("button"),
+		same =
+			a &&
+			(a.id
+				? "#" + a.id
+				: a
+						.getAttributeNames()
+						.filter(n => n.startsWith("data-"))
+						.map(n => `[${n}="${CSS.escape(a.getAttribute(n))}"]`)
+						.join(""));
+	draw();
+	if (a && !el.contains(document.activeElement))
+		((same && el.querySelector(same)) || el.querySelector("[role=tab][aria-selected=true]"))?.focus({
+			preventScroll: true
+		});
+}
 /* round dots of colour with their Japanese names; list: [key, colour, name?]. The name of the chosen one stands beside the heading */
 const wdDots = (list, cur, at) => {
 	const seen = {},
@@ -23788,6 +23809,9 @@ $("shop").addEventListener("close", () => {
 	rebuildSoon();
 });
 function renderStore() {
+	keepFocus($("shop"), drawStore);
+}
+function drawStore() {
 	const RIC = {shop: "home", closet: "hanger", coins: "coin", premium: "spark"};
 	$("shop").dataset.tab = storeTab;
 	$("storeTabs").innerHTML = ["shop", "closet", ...(PAY ? ["coins", "premium"] : [])]

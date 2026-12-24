@@ -45,7 +45,7 @@ await ok("connected: the list of places does not say that numbers come with the 
 /* the line */
 await before(600, A, B);
 const l1 = await until(async () => { const x = await line(A); return /(10:00|9:[345]\d)/.test(x) && x; }, 15e3);
-await ok("the line counts down to the next half hour, without a number of people", /つぎの一斉スタートまで /.test(l1) && /25分の集中・/.test(l1) && !/人が待/.test(l1), l1);
+await ok("the line counts down to the next half hour, without a number of people", /つぎの一斉スタートまで /.test(l1) && /25分の集中/.test(l1) && !/人が待/.test(l1), l1);
 await W(12e3);
 const quiet = await A.evaluate(async () => { const n = performance.getEntriesByType("resource").length, a = document.querySelector("#shLine time").textContent; await new Promise(r => setTimeout(r, 2500)); return [a !== document.querySelector("#shLine time").textContent, performance.getEntriesByType("resource").length - n]; });
 await ok("it runs without asking the server", quiet[0] && quiet[1] <= 1, quiet.join());

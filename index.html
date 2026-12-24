@@ -11413,7 +11413,7 @@ body.fv .stage .sessbar #b-sess{
 /* low screens: the panel takes the place of the buttons above the bar; sideways the songs stand in one row and the sounds beside each other */
 @media(max-height:700px) and (max-width:1023.98px){
 	.stage:has(.spkp:not([hidden])) .sessbar{
-		visibility:hidden
+		display:none
 	}
 	.stage .spkp.chatp{
 		max-height:calc(100% - var(--bar-gap) - var(--top-row) - 2*var(--space-2))

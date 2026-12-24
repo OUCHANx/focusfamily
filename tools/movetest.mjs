@@ -95,8 +95,8 @@ const phone = async (nick, pr, {vp = [390, 844], sess = 0, ua, init} = {}) => {
 	if (pr)
 		await ctx.addInitScript(
 			([n, x, k, PRE]) => {
-				if (sessionStorage.getItem("seeded")) return;
-				sessionStorage.setItem("seeded", "1");
+				if (localStorage.getItem("seeded")) return;
+				localStorage.setItem("seeded", "1");
 				localStorage.setItem(
 					PRE + "prefs",
 					JSON.stringify({nick: n, onboarded: true, helloD: "2999-12-31", hintN: 9, coach: 9, avatar: {hair: 0, hc: 1, skin: 0}, city: false, map: "grand", seat: -1, ...x})

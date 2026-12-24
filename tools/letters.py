@@ -372,7 +372,7 @@ def clock(name, weight):
         b = B[c]
         w = b[2] - b[0]
         if c == ":":
-            W[c] = min(gs[cmap[58]].width, w + 2 * max(air, .07 * high)) * k
+            W[c] = max(min(gs[cmap[58]].width, w + 2 * max(air, .07 * high)), w + .18 * high) * k
             y = MID - (b[1] + b[3]) / 2 * k
         else:
             W[c], y = cell, MID - mid * k

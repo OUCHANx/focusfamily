@@ -34,7 +34,11 @@ const DOTS = [["", "そのまま"], ["heart", "ハート"], ["star", "星"], ["f
 
 /* the styles come with the sheet: nobody needs them before */
 const CSS = `
-#letters .lt-pre{position:sticky;top:0;z-index:2;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:center;gap:var(--space-3);margin:0 0 var(--space-3);padding:var(--space-3);border:2px solid var(--edge);border-radius:var(--r-m);background:var(--card2);box-shadow:0 6px 14px -8px rgba(var(--shade),.4)}
+#letters[open]{display:flex;flex-direction:column;overflow:hidden}
+#letters>*{flex:none}
+#letters .lt-roll{flex:1 1 auto;min-height:0;margin-inline:calc(-1*var(--space-2));padding:2px var(--space-2) var(--space-1);overflow-y:auto;overscroll-behavior:contain}
+#letters .u-tabs{margin-bottom:var(--space-3)}
+#letters .lt-pre{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:center;gap:var(--space-3);margin:0 0 var(--space-3);padding:var(--space-3);border:2px solid var(--edge);border-radius:var(--r-m);background:var(--card2)}
 #letters .lt-txt{display:grid;gap:var(--space-1);justify-items:start;min-width:0}
 #letters .lt-txt b{font-size:var(--fs-4);font-weight:var(--fw-title);line-height:var(--lh-tight)}
 #letters .lt-txt p{margin:0;font-size:var(--fs-2);line-height:var(--lh-small)}
@@ -63,7 +67,8 @@ const CSS = `
 ${["sakura", "mint", "lavender", "lemon", "sora"].map(k => `#letters .lt-ink[data-ink=${k}]{background:var(--fv-${k})}`).join("\n")}
 #letters .lt-end{display:grid;justify-items:center;gap:var(--space-2);margin-top:var(--space-4)}
 #letters .lt-end .note{margin:0}
-@media(max-width:359.98px){#letters .lt-pre{grid-template-columns:minmax(0,1fr)}#letters .lt-clk{min-height:64px;grid-auto-flow:column;align-items:center;gap:var(--space-3)}#letters .lt-txt p{display:none}}
+@media(max-width:359.98px),(max-height:719.98px){#letters .lt-txt p{display:none}#letters .lt-clk{min-height:72px}}
+@media(max-height:499.98px){#letters[open]{display:block;overflow-y:auto}#letters .lt-roll{overflow:visible}}
 `;
 let box, app, tab, at = 0;
 /* the samples of the tiles: a few signs of each look (3 kB), only asked for when the sheet is opened */
@@ -101,7 +106,8 @@ function draw() {
 			: pick(DOTS, n.dot, "まんなかの点", "figd") + pick(INKS, n.ink, "色", "figc") + FIGS.map(([head, ...x]) => `<h3>${head}</h3><div class="lt-g lt-n">${x.map(f => figTile(f, n.fig, n.dot)).join("")}</div>`).join("");
 	box.querySelector(".lt-back").disabled = KEYS[tab].every(k => P[k] == null);
 }
-const say = x => (box.querySelector(".lt-say").textContent = x);
+const up = () => (box.querySelector(".lt-roll").scrollTop = box.scrollTop = 0),
+	say = x => (box.querySelector(".lt-say").textContent = x);
 
 /* put on at once. Without a connection letters that are not on this device cannot come: then everything stays as it was, and the student is told */
 async function put(k, v) {
@@ -142,7 +148,7 @@ export function open(x, first = "let") {
 		box.id = "letters";
 		box.className = "sheet";
 		box.setAttribute("aria-labelledby", "ltT");
-		box.innerHTML = `<style>${CSS}</style><div class="sh"><span class="sh-ic">${icon("pencil")}</span><h2 id="ltT" tabindex="-1" autofocus>文字のきせかえ</h2><button type="button" class="close" aria-label="閉じる">✕</button></div>${UI.tabs([["let", "文字"], ["fig", "時計の数字"]], tab, "文字のきせかえ")}<div class="lt-pre" role="img" aria-label="いまの文字の見本"><div class="lt-txt"><b>今日もいっしょに</b><p>数学の二次関数を30分。あと少し！</p><span class="btn main">25分 集中する</span></div><div class="lt-clk"><small>集中中</small><b>24:58</b></div></div><p class="lt-say" role="status"></p><div class="lt-list" role="tabpanel"></div><div class="lt-end"><p class="note">いつでも変えられます。どれも、ずっと無料です。</p><button type="button" class="btn quiet lt-back">${icon("back")}もとに戻す</button></div>`;
+		box.innerHTML = `<style>${CSS}</style><div class="sh"><span class="sh-ic">${icon("pencil")}</span><h2 id="ltT" tabindex="-1" autofocus>文字のきせかえ</h2><button type="button" class="close" aria-label="閉じる">✕</button></div>${UI.tabs([["let", "文字"], ["fig", "時計の数字"]], tab, "文字のきせかえ")}<div class="lt-pre" role="img" aria-label="いまの文字の見本"><div class="lt-txt"><b>今日もいっしょに</b><p>数学の二次関数を30分。あと少し！</p><span class="btn main">25分 集中する</span></div><div class="lt-clk"><small>集中中</small><b>24:58</b></div></div><p class="lt-say" role="status"></p><div class="lt-roll"><div class="lt-list" role="tabpanel"></div><div class="lt-end"><p class="note">いつでも変えられます。どれも、ずっと無料です。</p><button type="button" class="btn quiet lt-back">${icon("back")}もとに戻す</button></div></div>`;
 		document.body.append(box);
 		box.addEventListener("click", e => {
 			const b = e.target.closest("button");
@@ -152,7 +158,7 @@ export function open(x, first = "let") {
 				tab = b.dataset.k;
 				say("");
 				draw();
-				return (box.scrollTop = 0);
+				return up();
 			}
 			if (b.classList.contains("lt-back")) {
 				at++;
@@ -179,5 +185,5 @@ export function open(x, first = "let") {
 	app.Letters.more();
 	draw();
 	if (!box.open) box.showModal();
-	box.scrollTop = 0;
+	up();
 }

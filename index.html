@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-gnXRnk1C4OPCljKyokTP4+Xg/N4Vl+hExD0741bTYwg=' 'sha256-hnAYEOX8iSfN5bq+b0DhBi96seNfimdT0isl52OLaF4=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-k5gDh4YtGgx0w3Mj6BZDgp5NC1hPIHuvEIVwOXsc/h4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-gnXRnk1C4OPCljKyokTP4+Xg/N4Vl+hExD0741bTYwg=' 'sha256-hnAYEOX8iSfN5bq+b0DhBi96seNfimdT0isl52OLaF4=' 'sha256-4Jtq3RBbZUT8j1xOuGgC9ssz4ucvo2V8HcshmATs6vs=' 'sha256-UBh/laaHSi3ErnUR0KqhE5o7fhp9YsYpigdTPhIN6G8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -24686,7 +24686,7 @@ const GRADE = {
 		win: 1,
 		stars: 1,
 		cloud: ["#6f86c4", 0.25],
-		heap: ["#6681c8", "#2c3f84", 0.7],
+		heap: ["#546fbb", "#293b80", 0.66],
 		air: "#8fa6dc",
 		orb: ["#fff1cf", 1.5, 0.6, -0.9, 4.2, 1],
 		hills: ["#1c2542", "#121c1c"],
@@ -25550,7 +25550,7 @@ async function buildScene() {
 	});
 	/* people in the town at night: the street lamps warm them a little, so that faces and clothes keep their colours */
 	const uLamp = {value: new THREE.Vector3()},
-		byLamp = m => {
+		byLamp = (m, k = 1) => {
 			if (m.userData.byLamp || !m.emissive) return m;
 			m.userData.byLamp = true;
 			const before = m.onBeforeCompile,
@@ -25562,11 +25562,13 @@ async function buildScene() {
 					.replace("#include <common>", "#include <common>\nuniform vec3 uLamp;")
 					.replace(
 						"#include <emissivemap_fragment>",
-						"#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*uLamp;"
+						"#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*uLamp*" +
+							k.toFixed(2) +
+							";"
 					);
 			};
 			m.customProgramCacheKey = function () {
-				return key.call(this) + "|lamp";
+				return key.call(this) + "|lamp" + k;
 			};
 			return m;
 		};
@@ -27843,7 +27845,7 @@ vColor=vec4(color.rgb*(color.a<.1?instanceColor.xyz:color.a<.7?own:vec3(1.)),1.)
 				skinCol: SKC(av.skin)
 			});
 			g.add(AVT.root);
-			if (CITY) AVT.root.traverse(o => [].concat(o.material || []).forEach(byLamp));
+			if (CITY) AVT.root.traverse(o => [].concat(o.material || []).forEach(m => byLamp(m)));
 			/* Tomoru, the lantern guide, floats beside you in town */
 			if (CITY && V2.tomoru) {
 				TMG = new THREE.Group();
@@ -32693,7 +32695,8 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 				put(leg(), 0.8, 0.5, -0.06)
 			];
 		});
-		const boardM = tone(M("#ffffff", {map: tx, roughness: 0.9}), "things"),
+		/* the lamp at the door shines on it: its words are read at night too */
+		const boardM = byLamp(tone(M("#ffffff", {map: tx, roughness: 0.9}), "things"), 1.7),
 			boards = new THREE.Mesh(mergeGeometries(parts), boardM);
 		boards.userData.fine = true;
 		scene.add(boards);
@@ -32714,7 +32717,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		const fill = () => {
 			if (!F) return;
 			crowd = F.crowd(L, {seed: hash(dayKey(now()) + "folk") % 1e6, weigh: id => who(id).r});
-			const meshes = F.folkMeshes(THREE, byLamp(tone(TM("#ffffff", {roughness: 0.92}), "things"))),
+			const meshes = F.folkMeshes(THREE, byLamp(tone(TM("#ffffff", {roughness: 0.92}), "things"), 1.4)),
 				shades = new THREE.InstancedMesh(
 					new THREE.PlaneGeometry(1.7, 1.7).rotateX(-Math.PI / 2),
 					new THREE.MeshBasicMaterial({map: shTex, transparent: true, depthWrite: false}),

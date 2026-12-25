@@ -18,7 +18,7 @@ New in December 2026. Everybody is made of parts that can be combined freely; ev
 - **A colour somebody chose stays.** Colours that only came with a thing are in `CAME_WITH` and may be changed there.
 - **Eyes**: 0 まるい, 1 たれ目, 2 すっきり (narrow, calm, no lashes), 3 ぱっちり (long lashes), 4 ねこ目, 5 ねむたげ. 0 to 3 are older; their numbers stay.
 - **No question for a sex.** The first choice (`STARTS`) shows calm and cute looks side by side.
-- **At the desk**: seat .505, table .77, soles at .327 on a bar between the front legs of the chair (`footBar`), both hands on the table, eyes on the page, a calm face (`focus`, never angry).
+- **At the desk**: seat .505, table .77, soles at .327 on a bar between the front legs of the chair (`foot` in js/chairs.js), both hands on the table, eyes on the page, a calm face (`focus`, never angry).
 - **Other people** wear one of twelve looks (`CROWD`, `crowdLook`) by who they are, with other skin, hair colour and the colour they chose for their top. More looks mean more draw calls for the far ones.
 
 ## Many people

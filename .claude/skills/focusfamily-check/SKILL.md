@@ -22,24 +22,24 @@ cd tools && npm ci && node fmt.mjs && node ci.mjs fast
 ```bash
 cd tools && node check.mjs
 ```
-- Serves the repo locally with the live database switched off (config.js is replaced), opens it in the installed Google Chrome (`CHROME=/path` for another Chromium), with an English browser locale on purpose, and walks 28 screens on a PC (1280×800) and a phone (390×844): town, places, building card, friends, quests, store/closet/premium, calendar, entering a room, timer setup, focusing (with buttons, without, dark), reward, floor plan, profile, My Home, home desk, character creator, records, exam, story, settings.
+- Serves the repo locally with the live database switched off (config.js is replaced), opens it in the installed Google Chrome (`CHROME=/path` for another Chromium), with an English browser locale on purpose, and walks 33 screens on a PC (1280×800) and a phone (390×844): town, places, building card, friends, quests, store/closet/premium, calendar, entering a room, timer setup, focusing (with buttons, without, dark), reward, floor plan, profile, My Home, home desk, character creator, records, exam, story, settings.
 - Exit 1 on: visible English (only "Focusfamily" is allowed), English `aria-label`s, English text drawn on 3D signs (`fillText`), buttons with no name, JavaScript errors, a button of the walk that is gone, a screen that does not open (`see.mjs` says what must be seen after each step). Warns on buttons under 32 px.
 - Then **look at the screenshots**: open `tools/shots/index.html` or read the PNGs. Check especially the phone ones for overlapping panels, text under buttons, and things covered by the right-hand menu. Send the person the screenshots that changed.
 - `ENGINE=webkit DEV=phone node check.mjs` (Linux, about a minute): the same walk with the engine of Safari, which draws every page on an iPhone. `NO3D=1 node check.mjs`: a device that draws no 3D.
 - When you add a new screen or panel, add a step for it in `check.mjs` and what must be seen in `see.mjs`.
 
 ## 2a. UI audit (any change people see)
-- `node tools/audit.mjs`: 17 screens × 8 widths (320–1920). Every count must stay at 0: overflow, contrast (incl. text < 12px), tap targets (44px on touch), unnamed, unlabeled, offscreen, covered, console errors. Details: the `ui-audit` skill.
+- `node tools/audit.mjs`: 20 screens × 8 widths (320–1920). Every count must stay at 0: overflow, contrast (incl. text < 12px), tap targets (44px on touch), unnamed, unlabeled, offscreen, covered, console errors. Details: the `ui-audit` skill.
 - Run it after `check.mjs` (check.mjs clears `tools/shots`).
 
 ## 2b. Characters, buildings, walking
 - `node tools/portrait.mjs grand` and `node tools/portrait.mjs bloom shots/p-bloom.png`: front close-ups of seated characters.
-- `node tools/townshot.mjs <x> <z> <zoom> <out.png>`: a building from close (library -18 6, school 18 5).
+- `node tools/townshot.mjs <x> <z> <zoom> <out.png>`: a building from close (library -12.5 -19). Where each one stands: `slots` in `assets/plaza.json`; stand about 9 m in front of its door, towards the fountain (from a point inside a building the walker goes back to the start).
 - `node tools/walktest.mjs grand` (and `bloom`): enter from the town (must arrive standing, seat -1), tap a free green chair found in the screenshot (must walk there and sit). Run it after any change that touches the 3D scene: raycasting the scene early can break chair taps.
 - Look at each picture against DESIGN.md: one standout per screen, nothing covering the bottom bar, faces readable, no sharp boxes.
 
 ## 2c. Saved data, own files, versions (any change of start-up, saving, loading or files)
-- `node tools/navtest.mjs`: the bottom bar, その他, the rooms before a session, one orange button per screen. `node tools/firstvisit.mjs`: taps to the first running timer.
+- `node tools/navtest.mjs`: the bottom bar, その他, the rooms before a session, one main (blue) button per screen. `node tools/firstvisit.mjs`: taps to the first running timer.
 - `node tools/calmtest.mjs`: the running session: buttons go after 4 s and come back without pressing anything, no messages, the dark picture draws nothing. `node tools/camall.mjs shots`: the picture of every seat shows people or a window, no wall (after any change of a room, seats or the camera). `node tools/edgetest.mjs`: low and narrow screens, Tab behind the bar, cards and panels in sight, no old messages, the picture that stays.
 - `node tools/savetest.mjs`: saving that fails, damaged data, backup and restore, two tabs, the day change at 04:00.
 - `node tools/nettest.mjs`: nothing from another address, the policy line, no connection, no 3D, offline after one visit. `node tools/vendor.mjs check`: the bundled libraries are the published ones.

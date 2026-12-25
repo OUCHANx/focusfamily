@@ -23,17 +23,21 @@ const opened = u => { const at = String(u).split(/[?#]/)[0]; return at === HOME 
 const skip = u => !u.href.startsWith(HOME) || /\/(admin\.html|version\.json|sw\.js|worker\.js)$/.test(u.pathname);
 const fixed = u => u.search.startsWith("?v=") || u.pathname.includes("/vendor/");
 /* A browser without import maps (Safari before 16.4) asks for the parts of the program without their number. The number stands in the page that was handed out last (shown):
-   so every page gets the parts of its own version. Without this an update would mix a new page with the old parts, and nothing would start */
+   so every page gets the parts of its own version. Without this an update would mix a new page with the old parts, and nothing would start.
+   The browser may stop this worker at any time, while the page stays open and a newer one is kept already: so the page is noted (SHOWN), as soon as a browser asks in this way */
 const bare = u => !u.search && u.href.startsWith(HOME + "js/");
-let shown = "";
+let shown = "", noted = "";
 const named = async u => {
   if (!bare(u)) return "";
-  shown ||= await (await has(full(PAGE)))?.text() || "";
+  const c = await caches.open(CACHE);
+  if (!shown) shown = await (await c.match(SHOWN))?.text() || await (await has(full(PAGE)))?.text() || "";
+  else if (noted !== shown) await c.put(SHOWN, new Response(noted = shown)).catch(() => {});
   const at = shown.indexOf(`"./${u.href.slice(HOME.length)}?v=`);
   return at < 0 ? "" : full(shown.slice(at + 1, shown.indexOf('"', at + 1)));
 };
-/* notes of this worker beside the files: since when a new page could not be completed (stuck), and that the copies of an older worker were compared with their numbers (keep) */
-const LATE = full("./?late"), SOUND = full("./?sound");
+/* notes of this worker beside the files: since when a new page could not be completed (stuck), that the copies of an older worker were compared with their numbers (keep),
+   and the page that stands on the screen (named) */
+const LATE = full("./?late"), SOUND = full("./?sound"), SHOWN = full("./?shown");
 /* The number behind ?v= is the beginning of the SHA-256 of the file (tools/files.mjs). While a new version is spread over the servers, one of them can still hand out the old file
    for the new address. Kept, such a copy would stay wrong for ever: it is used this once and asked for again the next time */
 const right = async (u, r) => {

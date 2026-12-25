@@ -86,7 +86,7 @@ async server(){withDb=true;const id='11111111-1111-4111-8111-111111111111',b64=o
     const send=(x,s=200)=>r.fulfill({status:s,headers:h,contentType:'application/json',body:JSON.stringify(x)});if(r.request().method()==='OPTIONS')return r.fulfill({status:204,headers:h});
     if(u.pathname.startsWith('/auth/v1/signup'))return send({access_token:b64({alg:'HS256',typ:'JWT'})+'.'+b64({sub:id,role:'authenticated',exp,aud:'authenticated'})+'.sig',token_type:'bearer',expires_in:3600,expires_at:exp,refresh_token:'r',user:{id,aud:'authenticated',role:'authenticated',is_anonymous:true,app_metadata:{},user_metadata:{},created_at:new Date().toISOString()}});
     if(u.pathname.endsWith('/join_room'))return send('grand-1');if(u.pathname.includes('/rpc/'))return send(null);return send([])}});
-  ok('server: the room stands',await drawn(v.p));await W(4000);
+  ok('server: the room stands',await drawn(v.p));for(let i=0;i<50&&!v.out.some(u=>u.includes('/rest/v1/'));i++)await W(500);await W(2500);
   ok('server: signs in and joins a room',v.out.some(u=>u.includes('/auth/v1/signup'))&&v.out.some(u=>u.includes('/rest/v1/')),v.out);ok('server: only the one server',v.out.every(u=>u.startsWith(DB)),v.out);ok('server: no standing line is opened, the app asks in turns',!v.ws);
   const t=await v.p.evaluate(()=>[window.__first,performance.getEntriesByType('resource').find(e=>e.name.includes('supabase.js'))?.startTime]);ok('server: its client is loaded after the first picture',t[0]&&t[1]>=t[0],t);
   ok('server: nothing refused by the policy',!v.bad.length,v.bad);await v.ctx.close();withDb=false},

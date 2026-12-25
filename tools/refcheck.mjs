@@ -86,7 +86,7 @@ const lineOf = (s, i) => s.slice(0, i).split("\n").length,
 (function look(dir) {
 	for (const n of names(dir)) {
 		const f = dir ? dir + "/" + n : n;
-		if (/^(\.|tools$|docs$|research_notes$|supabase$|vendor$|assets$|places$|js$)/.test(f)) continue;
+		if (/^(\.|tools$|docs$|supabase$|vendor$|assets$|places$|js$)/.test(f)) continue;
 		if (f.endsWith("/index.html")) PAGES.push(f);
 		else if (!path.extname(n) && fs.statSync(path.join(ROOT, f)).isDirectory()) look(f);
 	}

@@ -17,7 +17,7 @@ const files = execFileSync("git", ["ls-files", "-co", "--exclude-standard"], {cw
 for (const [name, text] of [["README.md", readme], ["docs/architecture.md", arch], ["docs/archive/README.md", read("docs/archive/README.md")]])
 	for (const [, p] of text.matchAll(/`((?:[\w.-]+\/)*[\w.-]+(?:\/|\.(?:html|js|mjs|json|md|sql|txt|xml|webmanifest)))`/g)) if (![ROOT, path.join(ROOT, path.dirname(name))].some(d => fs.existsSync(path.join(d, p)))) bad.push(`${name} names ${p}, which does not exist`);
 for (const f of files.filter(f => /^supabase\/.*\.sql$/.test(f))) if (!readme.includes("`" + f + "`")) bad.push(`README.md does not name ${f}`);
-for (const d of new Set(files.filter(f => f.includes("/")).map(f => f.split("/")[0]))) if (!d.startsWith(".") && d !== "research_notes" && !readme.includes("`" + d + "/`")) bad.push(`README.md does not name the folder ${d}/`);
+for (const d of new Set(files.filter(f => f.includes("/")).map(f => f.split("/")[0]))) if (!d.startsWith(".") && !readme.includes("`" + d + "/`")) bad.push(`README.md does not name the folder ${d}/`);
 /* the parts of the program, in the order in which they run; what a row calls by its name stands in that part */
 const rows = [...arch.matchAll(/^\| `js\/app\/([\w-]+)\.js` \| (.*) \|$/gm)],
 	named = rows.map(m => m[1]),

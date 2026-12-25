@@ -353,7 +353,7 @@ const keep = (f, text) => {
 	if (!CHECK) fs.writeFileSync(path.join(ROOT, f), text);
 	else if (!has(f) || read(f) !== text) bad.push(`${f} is not up to date: run node pages.mjs`);
 };
-keep("robots.txt", `User-agent: *\n${["docs", "research_notes", "supabase", "tools"].map(d => `Disallow: ${new URL(d + "/", site.base).pathname}\n`).join("")}\nSitemap: ${address("sitemap.xml")}\n`);
+keep("robots.txt", `User-agent: *\n${["docs", "supabase", "tools"].map(d => `Disallow: ${new URL(d + "/", site.base).pathname}\n`).join("")}\nSitemap: ${address("sitemap.xml")}\n`);
 keep(
 	"sitemap.xml",
 	`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${["", ...pages.filter(p => !p.bare).map(p => p.dir + "/")].map(f => `<url><loc>${esc(address(f))}</loc><lastmod>${site.updated}</lastmod></url>`).join("\n")}\n</urlset>\n`

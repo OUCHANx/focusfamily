@@ -1,6 +1,5 @@
 User-agent: *
 Disallow: /focusfamily/docs/
-Disallow: /focusfamily/research_notes/
 Disallow: /focusfamily/supabase/
 Disallow: /focusfamily/tools/
 

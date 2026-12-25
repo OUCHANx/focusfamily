@@ -255,7 +255,7 @@ function ccFlat() {
 	};
 	img.decode().then(put, put);
 }
-/* the creator shows the real 3D character (js/chibi.js) turning slowly; the 2D drawing stays as the fallback */
+/* the creator shows the real 3D character (js/chibi.js) turning slowly. Where that is not possible the drawing stays */
 let cc3 = null,
 	ccPaintedNow;
 const ccPainted = new Promise(r => (ccPaintedNow = r));
@@ -282,7 +282,6 @@ async function ccPreview3D(av, cloth) {
 			cam.position.set(0, 1.05, -4.7);
 			cam.lookAt(0, 0.82, 0);
 			cc3 = {r, sc, cam, cv, a: null, old: null, raf: 0, at: 0, skipped: 0};
-			$("ccPrev").hidden = true;
 		}
 		freeAvatar(cc3.old);
 		cc3.old = cc3.a;
@@ -304,7 +303,9 @@ async function ccPreview3D(av, cloth) {
 				}
 				const dt = Math.min(0.1, (n - lt) / 1000);
 				lt = n;
-				cc3.a.root.rotation.y = cc3.yaw ?? (REDUCED ? 0 : Math.sin(n / 2400) * 0.5);
+				/* it begins turned as on the photograph */
+				cc3.t0 ??= n;
+				cc3.a.root.rotation.y = cc3.yaw ?? (REDUCED ? 0 : Math.sin((n - cc3.t0) / 2400 + 0.69) * 0.5);
 				{
 					const near = ["face", "skin", "hair"].includes(ccTab),
 						k = Math.min(1, dt * 6),
@@ -318,6 +319,7 @@ async function ccPreview3D(av, cloth) {
 				}
 				cc3.a.tick(dt, {reduced: REDUCED});
 				drawPreview(cc3);
+				$("ccPrev").hidden = true;
 				ccPaintedNow();
 				cc3.raf = requestAnimationFrame(loop);
 			};

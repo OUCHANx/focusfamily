@@ -7717,6 +7717,7 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 	position:absolute;
 	left:12px;
 	top:44px;
+	z-index:var(--z-panel);
 	width:min(300px,calc(100% - 24px));
 	padding:var(--space-4);
 	border:2px solid var(--edge);
@@ -13899,4 +13900,24 @@ body.fv .stage .sessbar #b-sess{
 }
 .stage .bcard.vs-c .acts .btn{
 	flex:1 1 0
+}
+/* ===== a browser without :has() (Chrome before 105, Firefox before 121) =====
+   What would lie over something that is to be pressed steps back here, too. The words .card-open, .act-open and .sess-open come from Float (js/app/base.js), as .sheet-open does */
+@supports not selector(:has(a)){
+	.stage.sheet-open .sessbar,.stage.act-open :is(#myBar,.sessbar),.stage.sess-open #myBar:not(.lift){
+		display:none
+	}
+	.stage.sheet-open .tags{
+		visibility:hidden
+	}
+	@media (max-width:600px),(max-height:499.98px){
+		.stage.act-open .hudL.min{
+			display:none
+		}
+	}
+	@media (max-width:1023.98px){
+		.stage.card-open .fview{
+			visibility:hidden
+		}
+	}
 }

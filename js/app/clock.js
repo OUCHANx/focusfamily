@@ -179,18 +179,27 @@ addEventListener("pageshow", e => {
 			if (!ok) Tabs.mirror();
 		});
 });
+/* takes over what another tab has written, and draws it */
+const heard = k => {
+	if (!store.pull(k)) return;
+	renderAkari();
+	if (k === "mycity" && $("shop").open) drawShop();
+	renderTodo();
+	changed();
+	if (curView === "log") renderLog();
+};
 addEventListener("storage", e => {
 	const k = e.key?.startsWith(STORE_PRE) ? e.key.slice(STORE_PRE.length) : "";
 	if (k === "gen") store.moved();
 	else if (k === "timer" || k === "tab") Tabs.look();
 	else if (k === "visit") Safe.card();
-	else if (STORE_BIG.has(k) && store.pull(k)) {
-		renderAkari();
-		if (k === "mycity" && $("shop").open) drawShop();
-		renderTodo();
-		changed();
-		if (curView === "log") renderLog();
-	}
+	else if (STORE_BIG.has(k)) heard(k);
+});
+/* a page that the browser had put away as a whole (a link, and back again) has heard nothing meanwhile, also not of the lock for families */
+addEventListener("pageshow", e => {
+	if (!e.persisted || store.moved()) return;
+	for (const k of STORE_BIG) heard(k);
+	Safe.card();
 });
 const saveS = () => {
 	if (Tabs.other) return;

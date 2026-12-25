@@ -118,6 +118,16 @@ const Float = (() => {
 		const S = st.getBoundingClientRect(),
 			sheet = SHEETS.some(open);
 		st.classList.toggle("sheet-open", sheet);
+		/* the same for a browser that does not know :has() (last block of app.css) */
+		for (const [k, ...ids] of [
+			["card-open", "prof", "chatP", "spkP"],
+			["act-open", "myAct"],
+			["sess-open", "sessBar"]
+		])
+			st.classList.toggle(
+				k,
+				ids.some(id => !$(id).hidden)
+			);
 		const above = [...st.querySelectorAll(".hud.tl .chip,.hud.tright")]
 				.filter(e => shown(e) && e.offsetParent && getComputedStyle(e).visibility !== "hidden")
 				.map(box),

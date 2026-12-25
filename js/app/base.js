@@ -43,7 +43,7 @@ const isUp = id => !$(id).hidden && !$(id).classList.contains("docked");
    until something is pressed on the page again: there the sheet comes back at once, as long as it still has to be answered */
 const must = (id, still) => {
 	const d = $(id);
-	d.addEventListener("cancel", e => e.preventDefault());
+	d.addEventListener("cancel", e => still() && e.preventDefault());
 	d.addEventListener("close", () => still() && !d.open && d.showModal());
 };
 /* floating panels never sit on top of each other or on the buttons: each open panel starts below the buttons above it, ends above the

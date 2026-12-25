@@ -2,7 +2,7 @@
 /* ---- links: written by tools/fmt.mjs ---- */
 import "./coach.js";
 import {I18N} from "./words.js";
-import {$, asset, esc} from "./base.js";
+import {$, asset, esc, must} from "./base.js";
 import {store} from "./store.js";
 import {AV, AVX, AV_HC, AV_SKIN, COLORS, HCC, P, SKC, SKIN_ORDER, setP, t} from "./prefs.js";
 import {track} from "./records.js";
@@ -24,7 +24,7 @@ import * as AVM from "../avatar.js";
 import {SKIN_NAMES} from "../colours.js";
 import {faceCard, figureSVG, flatFigure, lightUp} from "../faces.js";
 import {icon as ic} from "../icons.js";
-export {drawFlat, ccPainted, autoName, openCC};
+export {drawFlat, ccPainted, autoName, openCC, ccCame};
 /* ---- end of links ---- */
 /* ---------- character creator: shown once before you first walk into town, later opened from the closet and the settings ---------- */
 Object.assign(I18N.ja, {
@@ -493,9 +493,14 @@ $("ccLuck").onclick = () =>
 	});
 turnable($("ccTurn"), () => cc3);
 $("ccClose").onclick = () => $("cc").close();
-$("cc").addEventListener("cancel", e => {
-	if (!P.avatar) e.preventDefault();
-});
+must("cc", () => !P.avatar);
+/* the character has been made in another page meanwhile, and this one still asks for it: its answer would write another one over that */
+const ccCame = () => {
+	if (!$("cc").open || !$("cc").classList.contains("first")) return;
+	$("cc").close();
+	Start.show();
+	if (started3D) draw3D();
+};
 $("ccOk").onclick = async () => {
 	if (!P.avatar) track("creator_done");
 	const av = ccV2();

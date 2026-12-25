@@ -255,6 +255,7 @@ const store = {
 		return false;
 	},
 	retry() {
+		if (this.moved()) return;
 		for (const k of Object.keys(this.mem))
 			if (!this.kept.has(k) && this.put(k, this.mem[k])) {
 				if (this.live[k]) this.seen[k] = this.mem[k];

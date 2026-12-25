@@ -4,6 +4,7 @@ import {merge3, store} from "./store.js";
 import {I18N} from "./words.js";
 import {$, copyOf, dayDiff, dayKey, isObj} from "./base.js";
 import {Lock} from "./lock.js";
+import {ccCame} from "./creator.js";
 import * as AVM from "../avatar.js";
 import {iconSheet} from "../icons.js";
 import * as LOG from "../log.js";
@@ -348,12 +349,14 @@ store.here.prefs = () => P;
 store.live.prefs = (x, base) => {
 	const here = ["id", "map", "seat", "solo", "city", "mine", "homeSit"],
 		locked = !!P.lock,
+		had = !!P.avatar,
 		n = merge3(base || {}, P, x);
 	for (const k of here) n[k] = P[k];
 	for (const k of Object.keys(P)) if (!(k in n)) delete P[k];
 	Object.assign(P, n);
 	Letters.set(P);
 	if (!!P.lock !== locked) queueMicrotask(() => Lock.came());
+	if (!had && P.avatar) queueMicrotask(() => ccCame());
 };
 /* the page was closed while something was only tried on: the own clothes are back */
 if (P.lent) {

@@ -278,9 +278,7 @@ function askAway() {
 	};
 	$("awayYes").onclick = () => answer(true);
 	$("awayNo").onclick = () => answer(false);
-	dl.addEventListener("cancel", e =>
-		e.preventDefault()
-	); /* it has to be answered: Esc and Back do not close it */
+	/* it has to be answered: must() in clock.js */
 	dl.showModal();
 }
 function pickUp() {

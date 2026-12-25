@@ -157,7 +157,9 @@ async e(){
   for(const locks of [true,false]){const w=locks?'locks':'no locks';
   const c=await ctxOf(withPrefs(fixture('today'),seated),{init:locks?undefined:()=>{Object.defineProperty(Navigator.prototype,'locks',{value:undefined})}}),A=await page(c),B=await page(c);
   await A.bringToFront();await start(A);await W(700);ok(`e (${w}): the second tab says so`,(await js(A,()=>S.phase))==='focus'&&await openDlg(B)==='twin',[await openDlg(B)]);
-  if(locks){await B.bringToFront();await W(300);await B.screenshot({path:path.join(OUT,'twin.png')})}
+  /* it has to be answered. A browser that does not know closedby lets a page refuse Esc only once: the second round is such a browser */
+  await B.bringToFront();if(!locks)await B.evaluate(()=>document.getElementById('twin').removeAttribute('closedby'));for(let i=0;i<3;i++){await B.keyboard.press('Escape');await W(200)}ok(`e (${w}): Esc does not put the sheet away`,await openDlg(B)==='twin',[await openDlg(B)]);
+  if(locks){await W(300);await B.screenshot({path:path.join(OUT,'twin.png')})}
   const T=await c.newPage();await T.goto(URL0);await W(2200);ok(`e (${w}): a tab opened during the session too`,(await openDlg(T)).includes('twin'),await openDlg(T));await T.close();
   await js(A,()=>window.__fwd(6*6e4));await B.bringToFront();await Promise.all([B.waitForNavigation(),B.locator('#twinGo').click()]);await W(2500);
   const a=await js(A,()=>[S.phase,Tabs.other]),bb=await js(B,()=>[S.phase,Tabs.other,P.map,P.seat,P.city,Math.round(focusMs()/6e4)]);
@@ -182,6 +184,11 @@ async e(){
   {const c=await ctxOf(withPrefs(fixture('today'),seated),{init:locks?undefined:()=>{Object.defineProperty(Navigator.prototype,'locks',{value:undefined})}}),A=await page(c),B=await page(c);await start(A);await W(600);const was=await openDlg(B);await A.close();await B.bringToFront();
    const on=await B.waitForFunction(()=>window.__in&&document.getElementById('twin')?.open===false&&window.__in('typeof S!=="undefined"&&typeof Tabs!=="undefined"&&S.phase==="focus"&&!Tabs.other&&!askHold'),null,{timeout:15e3}).then(()=>true,()=>false);await W(800);await js(B,()=>window.__fwd(51*6e4));await W(1500);
    ok(`e (${w}): the owner was closed: goes on in the other tab and is recorded`,was==='twin'&&on&&(await get(B,'sessions')).length===4,[was,on,await js(B,()=>S.phase),(await get(B,'sessions')).length]);await c.close()}}
+  /* results of mock exams: corrected and deleted in one page, another one typed into the other page */
+  {const row=(n,r)=>({k:'moshi',d:'2026-12-01',n,r:{'英語':r}}),c=await ctxOf(withPrefs({...fixture('today'),[PRE+'scores']:JSON.stringify({mfix0001abc:row('模試1',[50,100]),mdel0001abc:row('模試2',[70,100])})},seated)),A=await page(c),B=await page(c),
+    sheet=(p,id,v)=>js(p,`()=>{ScoreSheet.open(${JSON.stringify(id)});${v===undefined?'$("scDel").click()':`const i=document.querySelector('#scRows [data-sp="0"]');i.value="${v}";i.dispatchEvent(new Event("input",{bubbles:true}));$("scoreF").requestSubmit()`}}`);
+   await sheet(A,'mfix0001abc',80);await W(500);await sheet(A,'mdel0001abc');await W(900);const one=await get(A,'scores');await sheet(B,'',60);for(let i=0;i<30&&Object.keys(await get(B,'scores')).length<2;i++)await W(200);const two=await get(B,'scores'),v=x=>Object.values(x).map(s=>s.r['英語']?.[0]).sort().join();
+   ok('e: results of mock exams: what was corrected and deleted in one page stays so when the other one saves',v(one)==='80'&&v(two)==='60,80',[one,two]);await c.close()}
 },
 /* the device slept with two pages in sight and no locks: they wake one after the other, the session is over meanwhile. In every order it is recorded and paid once */
 async h(){

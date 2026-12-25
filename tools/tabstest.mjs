@@ -8,7 +8,7 @@
    put away as a whole and brought back (a link, and Back), or opened before they are shown. Every third day the browser has no locks, every fifth day it lets every timer of a page that nobody has seen for five minutes
    run only once a minute (others do that only with timers that set each other), and every seventh day the student has chosen the strict mode.
    A page reads what another one has written only when the message about it arrives; one that was frozen still reads old things when it wakes up. So it is in Chromium (measured), and it is why store.awake() is there.
-   Why like this: whoever thinks up such days one by one never thinks of all of them, and what gets lost here is an hour of somebody's work. The rules (1 to 8) stand where they are looked at.
+   Why like this: whoever thinks up such days one by one never thinks of all of them, and what gets lost here is an hour of somebody's work. The rules (1 to 10) stand where they are looked at.
    Rule 1 is stricter than what the student would see: of two records with the same number the list keeps one, but あかり were paid twice for it, and the minutes can be the wrong ones.
    FIXED: days in which several things have to meet, so chance finds them rarely. Each one was a fault once, or ends badly when one certain protection is taken out.
    Left out: the shared start (togethertest.mjs), records that are corrected or deleted in two pages (savetest.mjs), a clock of the device that is set to another time. */
@@ -34,7 +34,7 @@ const read = f => {
 		if (!fs.existsSync(at)) stop(`js/app/${f} is not there any more: tools/tabstest.mjs has to learn where its part of the timer is now`);
 		return fs.readFileSync(at, "utf8");
 	},
-	FILES = Object.fromEntries(["store", "clock", "records", "timer", "boot", "timerview", "todo"].map(k => [k, read(k + ".js")]));
+	FILES = Object.fromEntries(["base", "store", "clock", "records", "timer", "boot", "timerview", "todo"].map(k => [k, read(k + ".js")]));
 /* a piece of a file, from its first words to its last ones */
 const cut = (file, from, to) => {
 		const src = FILES[file],
@@ -50,6 +50,7 @@ const TIMER = ["start", "pause", "resume", "pauseOver", "finish", "strictEnd", "
 	BOOT = ["recoverAt", "askAway", "pickUp"];
 /* in the order in which the browser meets them */
 const PARTS = [
+	cut("base", "const must = ", "\n};\n"),
 	whole("store"),
 	whole("clock"),
 	/* the list of records as it is kept on the device */
@@ -73,7 +74,7 @@ const PARTS = [
 const names = (src, re) => [...src.matchAll(re)].flatMap(m => m[1].split(",").map(x => x.trim().split(" as ").pop())).filter(Boolean),
 	MADE = new Set([
 		...["store", "clock"].flatMap(k => names(FILES[k], /^export \{([\s\S]*?)\};$/gm)),
-		...[...TIMER, ...BOOT, "Away", "myPhase", "renderTimer", "tick", "edgeIn", "loop", "ASK_MAX", "sessions", "timed", "setRows", "gone", "joinSessions", "saveSessions", "keep"]
+		...[...TIMER, ...BOOT, "Away", "must", "myPhase", "renderTimer", "tick", "edgeIn", "loop", "ASK_MAX", "sessions", "timed", "setRows", "gone", "joinSessions", "saveSessions", "keep"]
 	]),
 	BROWSER = "window addEventListener document navigator localStorage location performance setTimeout clearTimeout setInterval Date Oops".split(" "),
 	NAMES = [
@@ -380,9 +381,14 @@ async function day(seed, fixed) {
 					open: false,
 					value: "",
 					options: [],
-					addEventListener() {},
+					gone: [],
+					addEventListener(k, f) {
+						if (k === "close") this.gone.push(f);
+					},
+					/* the page hears of it a moment later */
 					close() {
 						this.open = false;
+						after(2, () => into(p, () => this.gone.forEach(f => run(p, f))));
 					},
 					/* an older Safari refuses to open what is open */
 					showModal() {
@@ -621,6 +627,10 @@ async function day(seed, fixed) {
 			for (const p of l) {
 				/* RULE 9: the sheet and the question about an absence never stand there together */
 				if (sheet(p) && asks(p)) wrong(`9: page ${p.id} says that another page has the session, and asks about the absence`);
+				/* RULE 10: a page that counts nothing says why: the sheet or the question stands there. Without it 一時停止 and 終わる do nothing, and nobody knows it.
+				   At its start it waits a few seconds for the lock and says nothing: mostly it gets it */
+				if (p.app.hold || p.since.mute)
+					lasts(p, "mute", p.app.hold && runs(p.app.S.phase) && !sheet(p) && !asks(p), (ALL ? 12 : 5) * SEC, () => `10: page ${p.id} counts nothing, and does not say why`);
 				/* RULE 4: the sheet 「べつの画面で集中中です」 never stands on a page when no other page has the session. It takes over by itself: four seconds, and the time in which the browser opens it anew.
 				   Without locks nobody knows that a page was killed, only that nobody has saved for a minute and a half */
 				if (sheet(p) || p.since.sheet)
@@ -785,6 +795,11 @@ async function day(seed, fixed) {
 			press(3, sheet, "こちらで続ける", HERE),
 			press(3, asks, "「勉強していた」", p => ANSWER(p, true)),
 			press(2, asks, "「やめていた」", p => ANSWER(p, false)),
+			/* Chromium before 134 lets a page refuse Esc and Back only once */
+			press(1, p => sheet(p) || asks(p), "Esc, although it has to be answered", async p => {
+				for (const k of ["twin", "away"]) if (p.els[k]?.open) p.els[k].close();
+				await settle();
+			}),
 			[2, live, "is closed", async p => (p.look === "away" || p.look === "frozen" || p.stuck ? kill(p) : close(p))],
 			[1.5, live, "is killed", kill],
 			[2, seen, "is loaded anew", anew],

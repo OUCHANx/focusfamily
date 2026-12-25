@@ -5,8 +5,8 @@ import {now} from "./prefs.js";
 import {Toast} from "./toast.js";
 import {Bar} from "./bar.js";
 import {Coach, Hint} from "./coach.js";
-export {$, oneMain, isUp, firstPaint, PHONE, WIDE, TIGHT, headOf, Float, esc, asset, DAY_FROM, ymd, studyDate, dayKey,
-	monthKey, dayDiff, copyOf, isObj};
+export {$, oneMain, isUp, must, firstPaint, PHONE, WIDE, TIGHT, headOf, Float, esc, asset, DAY_FROM, ymd, studyDate,
+	dayKey, monthKey, dayDiff, copyOf, isObj};
 /* ---- end of links ---- */
 const $ = id => document.getElementById(id);
 /* Safari before 16 has no rounded box on a canvas: the same box out of four arcs (the flat character, the pictures to share). r: one number, or one for each corner from the top left on */
@@ -39,6 +39,13 @@ const oneMain = el => {
 	for (const b of el.querySelectorAll(".main")) if (b !== k) b.classList.remove("main");
 };
 const isUp = id => !$(id).hidden && !$(id).classList.contains("docked");
+/* A sheet that has to be answered: neither Esc nor the Back button of a phone puts it away (closedby="none" in index.html). Chromium before 134 does not know that and lets a page refuse it only once,
+   until something is pressed on the page again: there the sheet comes back at once, as long as it still has to be answered */
+const must = (id, still) => {
+	const d = $(id);
+	d.addEventListener("cancel", e => e.preventDefault());
+	d.addEventListener("close", () => still() && !d.open && d.showModal());
+};
 /* floating panels never sit on top of each other or on the buttons: each open panel starts below the buttons above it, ends above the
    bottom bar, and panels in the same column stack. While a sheet or the reward card is open, the side panels step back. */
 /* phones: the timer panel is a bottom sheet (same condition as the CSS block "phones (up to 600px wide…") */

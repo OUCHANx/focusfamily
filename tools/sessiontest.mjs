@@ -279,7 +279,9 @@ if(on('m')){const {ctx,p,errs}=await open({...QUIET,ana:true},{clock:true,stub:t
   await p.screenshot({path:path.join(OUT,'away-ask-390x664.png')});
   for(const [w,h] of [[320,568],[844,390]]){await p.setViewportSize({width:w,height:h});await W(900);const q=await away(p);ok(`m: ${w}x${h}: both answers are on screen`,q.open&&q.by.in&&q.bn.in,JSON.stringify(q));await p.screenshot({path:path.join(OUT,`away-ask-${w}x${h}.png`)})}
   await p.setViewportSize({width:390,height:664});await W(600);
-  await p.keyboard.press('Escape');await W(400);await p.clock.fastForward(45e3);await W(600);d=await away(p);ok('m: Esc does not close it, and waiting does not refresh the heartbeat or end the session',d.open&&d.hbAgo>=58&&(await st(p)).n===n0,JSON.stringify(d));
+  /* a browser that does not know closedby lets a page refuse Esc only once: the second round is such a browser */
+  for(const old of [false,true]){if(old)await p.evaluate(()=>document.getElementById('away').removeAttribute('closedby'));for(let i=0;i<3;i++){await p.keyboard.press('Escape');await W(200)}d=await away(p);ok(`m: Esc, three times, does not close it${old?', in an older browser either':''}`,d.open,JSON.stringify(d))}
+  await p.clock.fastForward(45e3);await W(600);d=await away(p);ok('m: Esc does not close it, and waiting does not refresh the heartbeat or end the session',d.open&&d.hbAgo>=58&&(await st(p)).n===n0,JSON.stringify(d));
   await p.reload();await p.waitForFunction(()=>document.getElementById('loading')?.hidden!==false,null,{timeout:60e3}).catch(()=>{});await W(1800);d=await away(p);ok('m: closing the app without an answer: it asks again next time',d.open&&(await st(p)).n===n0,JSON.stringify(d));
   ok('m: さいごまで勉強した can be tapped',await tap(p,'#awayYes'));await W(1200);s=await st(p);let a1=await akari(p);
   ok('m: the full 50 minutes are recorded with the reward (50 + 20 あかり) and the card is closed',s.n===n0+1&&s.lastMin===50&&a1===a0+70&&s.reward&&/50\s*分/.test(s.rewardTxt)&&!(await away(p)).open,JSON.stringify({s,d:a1-a0}));

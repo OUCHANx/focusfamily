@@ -2,7 +2,7 @@
 /* ---- links: written by tools/fmt.mjs ---- */
 import {track} from "./records.js";
 import {I18N} from "./words.js";
-import {$} from "./base.js";
+import {$, must} from "./base.js";
 import {STORE_BIG, STORE_PRE, store} from "./store.js";
 import {now, placeNow, setPlace, uid} from "./prefs.js";
 import {renderTodo} from "./todo.js";
@@ -12,7 +12,7 @@ import {changed} from "./profile.js";
 import {renderLog} from "./log.js";
 import {curView, pickUp} from "./boot.js";
 export {PAUSE_MAX, MAX_WATCH, STALE, S, setS, setupOpen, setSetupOpen, askHold, setAskHold, endArm, endAt, endReset,
-	setEndArm, setEndAt, setEndReset, RUN, Tabs, saveS, focusMs, target, goalMs, hasEnd, pausesLeft, fmt};
+	setEndArm, setEndAt, setEndReset, RUN, Tabs, pressLater, saveS, focusMs, target, goalMs, hasEnd, pausesLeft, fmt};
 /* ---- end of links ---- */
 /* ================= timer ================= */
 const PAUSE_MAX = 5 * 60e3,
@@ -240,7 +240,8 @@ setInterval(() => {
 	store.awake();
 	if (Tabs.other) Tabs.watch().catch(() => {});
 }, 1e3);
-$("twin").addEventListener("cancel", e => e.preventDefault());
+must("twin", () => Tabs.other);
+must("away", () => askHold && !Tabs.other);
 addEventListener("pagehide", () => {
 	if (RUN(S.phase) && !Tabs.other) Tabs.release();
 });
@@ -253,13 +254,19 @@ addEventListener("pageshow", e => {
 });
 /* a press in the first moment after sleep: the old state would decide about it, so it is done when everything has come */
 let press = null;
+const pressLater = f => (press = {f, at: performance.now()});
 addEventListener(
 	"click",
 	e => {
 		if (!e.isTrusted || store.awake()) return;
 		e.preventDefault();
 		e.stopImmediatePropagation();
-		press = {e, at: performance.now()};
+		pressLater(
+			() =>
+				e.target.isConnected &&
+				e.target.getClientRects().length &&
+				e.target.dispatchEvent(new MouseEvent("click", e))
+		);
 	},
 	true
 );
@@ -275,11 +282,10 @@ store.woke = () => {
 const pressed = () => {
 	/* it waits for the next time */
 	if (!press || !store.awake()) return;
-	const {e, at} = press;
+	const {f, at} = press;
 	press = null;
-	/* after one more sleep it is old, and what was pressed can have gone */
-	if (performance.now() - at < 3e3 && e.target.isConnected && e.target.getClientRects().length)
-		e.target.dispatchEvent(new MouseEvent("click", e));
+	/* after one more sleep it is old */
+	if (performance.now() - at < 3e3) f();
 };
 /* takes over what another tab has written, and draws it */
 const heard = k => {

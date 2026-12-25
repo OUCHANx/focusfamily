@@ -505,7 +505,8 @@ const Visit = {
 			last = () => this.mem.n === n;
 		this.keep(v ? {n} : {n, on: false});
 		this.asks = v ? n : "";
-		setTimeout(() => this.wait && Safe.card(), 600);
+		if (v) setTimeout(() => this.wait && Safe.card(), 600);
+		else Safe.card();
 		return this.queue(async () => {
 			if (!last()) return false;
 			const ok = Presence.online && (!v || this.on) && (await this.put(v)) === "ok";
@@ -546,7 +547,8 @@ const Visit = {
 		const ok = (await Promise.race([this.put(false), new Promise(r => setTimeout(r, 9e3))])) === "ok";
 		/* it did not work, and perhaps the student leaves it at that: then everything is as it was */
 		if (!ok) this.keep({bye: 0});
-		return ok ? "" : say;
+		/* or it has just been heard that the account has gone to another phone */
+		return ok || Presence.left ? "" : say;
 	},
 	/* once a second (Presence). leaving: the page is being put away */
 	due(leaving) {
@@ -562,7 +564,7 @@ const Visit = {
 		if (leaving) {
 			this.rest.k = null;
 			const k = this.next(true);
-			if (k === false || (k === "ask" && Lock.on)) this.put(false);
+			if (k === false || (k === "ask" && Lock.on)) this.put(false).then(() => Safe.card());
 		} else if (!this.waits && this.next() !== null) this.step();
 		if (!this.on) return;
 		const home = P.mine && !visiting();

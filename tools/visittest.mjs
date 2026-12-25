@@ -703,6 +703,24 @@ if (PART === "lost") {
 	await until(() => held.length, 5e3);
 	free();
 	await ok("見せる on a slow line: until the answer comes the switch says that it is being prepared", slow === "true,準備しています…" && !!(await until(async () => /^true,見えるのは/.test(await text1(Y)), 9e3)) && (await open()), slow + " | " + (await text1(Y)));
+	/* 見せない before that answer: the sentence goes with the switch. Read as it stands there, without drawing it again */
+	const stands = p => p.evaluate(() => [document.getElementById("homeOn").checked, document.getElementById("homeP").textContent].join()),
+		flip = (p, v) => p.evaluate(v => {
+			const b = document.getElementById("homeOn");
+			b.checked = v;
+			b.dispatchEvent(new Event("change", {bubbles: true}));
+		}, v);
+	await Y.evaluate(() => __t.Visit.show(false));
+	[mode, word] = ["wait", null];
+	await flip(Y, true);
+	await W(900);
+	const before = await stands(Y);
+	await flip(Y, false);
+	await W(100);
+	const after = await stands(Y);
+	await until(() => held.length, 5e3);
+	free();
+	await ok("見せない before that answer: the sentence changes at once with the switch", before === "true,準備しています…" && /^false,見えるのは/.test(after) && !!(await sure(Y, false)) && !(await open()), before + " | " + after);
 	/* ---- 見せる hangs somewhere on its way and arrives when everybody has forgotten it ---- */
 	for (const [what, press] of [["the app has given it up", false], ["見せない was pressed meanwhile", true]]) {
 		await Y.evaluate(() => __t.Visit.show(false));
@@ -793,9 +811,11 @@ if (PART === "lost") {
 	await ok("the wish of the student has outlived all this", (await open()) && (await wish(Y)) === true, await mem(Y));
 	await Y.evaluate(() => {
 		__t.P.lock = {s: "a".repeat(32), h: "b".repeat(64), at: Date.now(), n: 0, w: 0, free: 0};
+		__t.Safe.card();
 		__lock(true);
 	});
 	await ok("locked, and the phone put away in the same moment: closed", !!(await until(async () => !(await open()), 3e3)), await mem(Y));
+	await ok("…and the lock says so, without being asked again", !!(await until(async () => /いまは見えません/.test(await lockSays(Y)), 3e3)), await lockSays(Y));
 	await Y.evaluate(() => __lock(false));
 	await lock(Y, false);
 	await online(Y);
@@ -860,6 +880,13 @@ if (PART === "lost") {
 	await see(Y, "#pvHome");
 	await ok("…設定 says the same, and has no switch there, nor any other for what stands on the server", /新しいスマホに引っこしました/.test(await text(Y, "#homeP")) && !(await see(Y, "#homeOn", 300)) && !(await Y.evaluate(() => ["pvRoom", "pvAsk", "pvSoc", "pvTot", "pvBlk"].some(i => document.getElementById(i).checkVisibility()))), await text(Y, "#pvHome"));
 	await ok("…and the lock of the old phone promises nothing about that home", !/家/.test(await Y.evaluate(() => (__t.Visit.keep({on: true}), __t.Safe.card(), document.getElementById("lkSay").textContent))), await lockSays(Y));
+	/* the same, heard only at the moment when the data of the device are being deleted */
+	const told = await Y.evaluate(async () => {
+		Object.assign(__t.Presence, {left: false, lost: false});
+		__t.Visit.keep({on: true, srv: true, bye: 0});
+		return [await __t.Visit.bye(), __t.Presence.left];
+	});
+	await ok("…and says nothing about it when its data are deleted: it could not close it any more", told.join() === ",true", told.join());
 	await Y.evaluate(() => (__t.Visit.keep({on: false}), __t.Safe.card()));
 	await Y.evaluate(() => document.getElementById("pvHome").scrollIntoView({block: "center"}));
 	await W(400);

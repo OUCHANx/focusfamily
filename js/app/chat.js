@@ -531,18 +531,6 @@ const Chat = {
 		this.render();
 	}
 };
-addEventListener("keydown", e => {
-	if (
-		e.key !== "Escape" ||
-		e.isComposing ||
-		e.defaultPrevented ||
-		!Chat.open ||
-		document.querySelector("dialog[open]")
-	)
-		return;
-	e.preventDefault();
-	Chat.close();
-});
 $("b-chat").onclick = () => {
 	Speaker.close();
 	Chat.toggle();

@@ -9,7 +9,7 @@
    h  the character creator says キャラクターを変える / これにする to somebody who has a character; reached from the closet and the settings
    i  a room before a session: one chip, chat and view at the top; 席 → 全体 → 歩く; the overview fills the free part; one way to stand up
    j  続きから in the town: last room, subject and length, running after one tap
-   k  PC: Esc closes one thing with each press, the card first, also from inside a field; not the Esc that ends a conversion into kanji
+   k  PC: Esc closes one thing with each press, what lies on top first, also from inside a field; not the Esc that ends a conversion into kanji
    node navtest.mjs [390x844 …]   (ROOT=/other/checkout, CHROME=/path, OUT=/folder for the pictures) */
 import fs from "fs";
 import path from "path";
@@ -44,6 +44,10 @@ for (const size of sizes) {
 		more = async k => { await v.tap("#b-info"); await wait(400); await p.evaluate(k => document.querySelector(`#drawer [data-go="${k}"]`).scrollIntoView({block: "center"}), k); await v.tap(`#drawer [data-go="${k}"]`); await wait(800); },
 		close = async () => { await p.evaluate(() => document.querySelectorAll("dialog[open]").forEach(d => d.close())); await wait(300); },
 		phase = () => v.timer(),
+		/* what stands open, the list of friends, one Esc (k) */
+		up = () => p.evaluate(() => ["reward", "bcard", "places", "friends", "drawer", "chatP", "spkP", "prof"].filter(i => !document.getElementById(i).hidden).join()),
+		list = async () => { await p.evaluate(() => document.querySelector("#b-friends").click()); await wait(500); },
+		esc = async () => { await p.keyboard.press("Escape"); await wait(300); return up(); },
 		/* the bar on this screen, and the main (blue) buttons that can be seen */
 		look = async (n, on) => {
 			const r = await p.evaluate(() => {
@@ -231,6 +235,35 @@ for (const size of sizes) {
 		T("d: 町 on a seat asks where to go", /どこへ行く/.test(await v.text("#bcard")), await v.text("#bcard"));
 		await look("where");
 		await v.tap("#bcard .x");
+		if (wide) {
+			/* the chat cannot be seen while a card stands */
+			await v.tap("#b-chat");
+			await wait(400);
+			await v.tap("#m-town");
+			await wait(500);
+			const room = [await up(), await esc(), await esc()];
+			T("k: the card goes before the chat that waits under it", room.join("|") === "bcard,chatP|chatP|", room);
+			/* a profile lies on the column of the friends. Closed it stays closed, also when the people are drawn again */
+			await list();
+			await p.evaluate(() => window.__ff.select(JSON.parse(localStorage.getItem("focusfamily.v1.prefs")).seat));
+			await wait(400);
+			const prof = [await up(), await esc(), await esc()];
+			for (let k = 0; k < 2; k++) {
+				await p.evaluate(() => document.querySelector("#b-solo").click());
+				await wait(300);
+			}
+			T("k: a profile goes before the column of the friends, and does not come back by itself", prof.join("|") === "friends,prof|friends|" && !(await up()), [...prof, await up()]);
+			/* on a page the list of friends is a column */
+			await v.tap("#m-log");
+			await wait(700);
+			await list();
+			await v.tap("#b-info");
+			await wait(400);
+			const page = [await up(), await esc(), await esc()];
+			T("k: その他 goes before the column of the friends", page.join("|") === "friends,drawer|friends|", page);
+			await v.tap("#hdBack");
+			await wait(700);
+		}
 		await v.tap("#m-go");
 		await wait(1500);
 		T("c: seated: one tap starts", (await phase()) === "focus", await phase());
@@ -314,16 +347,14 @@ for (const size of sizes) {
 		T("j: the row lies on nothing", !meet(await v.box("#sessBar"), mini) && !meet(await v.box("#sessBar"), await v.box("#menu")), [await v.box("#sessBar"), mini]);
 		await look("town-again", "m-town");
 		if (wide) {
-			const up = () => p.evaluate(() => ["reward", "bcard", "places", "friends", "drawer", "prof"].filter(i => !document.getElementById(i).hidden).join()),
-				list = async () => (await p.evaluate(() => document.querySelector("#b-friends").click()), await wait(500)),
-				esc = async () => (await p.keyboard.press("Escape"), await wait(300), await up());
 			await list();
 			await p.evaluate(() => [...document.querySelectorAll("#tags .tag")].find(t => !t.hidden).click());
 			await wait(500);
 			const seen = [await up(), await esc(), await esc()];
 			T("k: Esc closes one thing with each press, the card first", seen.join("|") === "bcard,friends|friends|", seen);
 			await list();
-			await p.focus("#friends input");
+			/* a field of its own: without a connection the list has none */
+			await p.evaluate(() => document.querySelector("#friends").appendChild(document.createElement("input")).focus());
 			await p.evaluate(() => document.activeElement.dispatchEvent(new KeyboardEvent("keydown", {key: "Escape", bubbles: true, isComposing: true})));
 			const still = await up();
 			T("k: from inside a field, too, but not while a word is being converted", still === "friends" && (await esc()) === "", [still, await up()]);

@@ -10,7 +10,7 @@ import {S, setSetupOpen} from "./clock.js";
 import {msg} from "./toast.js";
 import {Presence} from "./presence.js";
 import {Ambient, autoSeat} from "./seating.js";
-import {dropCard, setSel} from "./room.js";
+import {setSel} from "./room.js";
 import {isOpen, openCard, placeCards, quickAfter, setQuickAfter} from "./places.js";
 import {Speaker} from "./speaker.js";
 import {Friends} from "./friends.js";
@@ -39,16 +39,6 @@ const pictureStands = () =>
 			: P.mine
 				? "home"
 				: "room:" + P.map);
-/* Esc closes what lies on top, one thing with each press (also from inside a field; not the Esc that ends a conversion into kanji). Windows with an own page (dialog) do it themselves */
-addEventListener("keydown", e => {
-	if (e.key !== "Escape" || e.isComposing || e.defaultPrevented || document.querySelector("dialog[open]"))
-		return;
-	const open = ["reward", "bcard", "places", "friends", "drawer", "prof"].find(id => !$(id).hidden);
-	if (!open) return;
-	if (open === "bcard") dropCard();
-	else $(open).hidden = true;
-	e.preventDefault();
-});
 /* keyboard (browser): Space starts / pauses / resumes the focus timer while seated */
 addEventListener("keydown", e => {
 	if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;

@@ -100,7 +100,7 @@ function closeCard() {
 	c.className = "bcard";
 	Music.sync();
 }
-/* put away without a tap (Escape, the Back button of a phone): the same as its own ✕, which may have more to do */
+/* put away without a tap (NavBack: Escape, the Back button of a phone): the same as its own ✕, which may have more to do */
 const dropCard = () => ($("bcard").querySelector(".x") || {click: closeCard}).click();
 /* leaving the seat ends a running session: every way out says so in one line, with the minutes that will be recorded (no extra step) */
 Object.assign(I18N.ja, {

@@ -89,14 +89,36 @@ addEventListener("hashchange", () => {
    While something is open there is one extra history entry (same address, state {ffOv:1}); Back on it closes the top thing.
    Script never removes that entry while the app is in use (history.back() from a click would race with the hash navigation).
    If the sheet was closed by its own button the entry is left over; a Back that then finds nothing open is passed on once, so Back is never a dead press.
-   A dialog that refuses to close (the first-visit character creator) is not held: the next Back leaves as usual. */
+   A dialog that refuses to close (the first-visit character creator) is not held: the next Back leaves as usual.
+   Escape on a keyboard goes the same way, one thing with each press. */
 const NavBack = (() => {
-	const SH = ["bcard", "friends", "places", "drawer", "reward", "chatP", "spkP", "prof"],
+	const SH = ["reward", "bcard", "friends", "places", "drawer", "chatP", "spkP", "prof"],
 		order = [];
 	let cur = !!history.state?.ffOv,
 		href = location.href,
 		q = 0,
 		stuck = null;
+	/* the sheet or card that lies on top, and how it goes. On a page only the two sheets of the bar can lie over it. The docked list of friends is a column, not a sheet: Back leaves it alone, Escape takes it last */
+	const sheet = column => {
+		const seen = id => !$(id).hidden && (curView === "room" || $(id).classList.contains("sheetp")),
+			id =
+				SH.find(id => seen(id) && !$(id).classList.contains("docked")) ||
+				(column && seen("friends") ? "friends" : "");
+		return id
+			? {
+					k: $(id),
+					close() {
+						if (id === "bcard") dropCard();
+						else if (id === "chatP") Chat.close();
+						else if (id === "spkP") Speaker.close();
+						else if (id === "prof") {
+							setProfFor(-1);
+							renderProf();
+						} else $(id).hidden = true;
+					}
+				}
+			: null;
+	};
 	const top = () => {
 		const o = [...document.querySelectorAll("dialog[open]")];
 		for (let i = order.length - 1; i >= 0; i--) if (!o.includes(order[i])) order.splice(i, 1);
@@ -110,28 +132,8 @@ const NavBack = (() => {
 				}
 			};
 		}
-		for (const id of SH) {
-			const el = $(id);
-			/* on a page only the two sheets of the bar can lie over it; the docked list of friends is a column, not a sheet */
-			if (
-				el.hidden ||
-				el.classList.contains("docked") ||
-				(curView !== "room" && !el.classList.contains("sheetp"))
-			)
-				continue;
-			return {
-				k: el,
-				close() {
-					if (id === "bcard") dropCard();
-					else if (id === "chatP") Chat.close();
-					else if (id === "spkP") Speaker.close();
-					else if (id === "prof") {
-						setProfFor(-1);
-						renderProf();
-					} else el.hidden = true;
-				}
-			};
-		}
+		const s = sheet();
+		if (s) return s;
 		const h = $("hudL");
 		return curView === "room" &&
 			PHONE.matches &&
@@ -188,6 +190,21 @@ const NavBack = (() => {
 		cur = !!history.state?.ffOv;
 		href = location.href;
 		later();
+	});
+	/* also from inside a field, but not the Escape that ends a conversion into kanji (229: Safari). A window (dialog) hears it by itself */
+	addEventListener("keydown", e => {
+		if (
+			e.key !== "Escape" ||
+			e.isComposing ||
+			e.keyCode === 229 ||
+			e.defaultPrevented ||
+			document.querySelector("dialog[open]")
+		)
+			return;
+		const s = sheet(true);
+		if (!s) return;
+		s.close();
+		e.preventDefault();
 	});
 	const mo = new MutationObserver(later);
 	mo.observe(document.body, {subtree: true, attributes: true, attributeFilter: ["open"]});

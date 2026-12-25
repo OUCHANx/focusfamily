@@ -12,7 +12,7 @@ They end with exit 1 when something is wrong. Time: S = seconds, M = one to thre
 | Tool | Who runs it | Time | What it looks at |
 |---|---|---|---|
 | `ci.mjs` | GitHub, and by hand before a pull request | S / XL | runs the checks marked GitHub: `fast` without a browser, `screens` with one |
-| `syntax.mjs` | GitHub | S | the browser can read every program |
+| `syntax.mjs` | GitHub | S | the browser can read every program, an older one (Safari 15.4) too |
 | `dictcheck.mjs` | GitHub | S | every word on the screen has its Japanese text, no English slipped in |
 | `refcheck.mjs` | GitHub | S | every file, id and icon that is named exists |
 | `statecheck.mjs` | GitHub | S | what the student changes is kept on the device, and only one function says where the student is |

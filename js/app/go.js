@@ -21,7 +21,7 @@ import {keepFiles} from "./install.js";
 import {curView} from "./boot.js";
 import {sceneSVG} from "../scene.js";
 import {tomoruSVG} from "../tomoru.js";
-export {buildReady, setBuildReady, pictureStands, rebuild3D, goPlace, switching, switchMap, No3D};
+export {buildReady, setBuildReady, pictureStands, rebuild3D, goPlace, switching, switchMap, importMaps, No3D};
 /* ---- end of links ---- */
 let buildReady = false;
 const setBuildReady = v => {
@@ -179,13 +179,18 @@ Object.assign(I18N.ja, {
 	n3NetTown: "立体の町を読みこめませんでした。勉強部屋とタイマーは使えます。",
 	n3NetMy: "立体の家を読みこめませんでした。勉強部屋とタイマーは使えます。",
 	n3GlTown: "この端末では立体表示ができませんでした。場所を選ぶと、席の一覧が出ます。",
+	n3GlMy: "この端末では立体表示ができませんでした。下の「はじめる」で、家の机に座れます。",
+	n3Old: "端末やブラウザを新しい版にすると、立体で見えることがあります。",
 	n3BugTown: "町の絵を出すとちゅうで止まりました。場所を選ぶと、席の一覧が出ます。",
+	n3BugMy: "家の絵を出すとちゅうで止まりました。下の「はじめる」で、家の机に座れます。",
 	n3BugRoom: "部屋の絵を出すとちゅうで止まりました。下の一覧から席を選べます。",
 	n3Again: "もう一度試す",
 	n3Busy: "つないでいます…"
 });
 /* the 3D picture cannot be drawn. "net": its files did not arrive (no connection, a filter), so trying again helps; "gl": this device cannot draw it; "bug": our own code broke while it was drawn.
    In a room the list of seats moves out of the sheet of places into this card, so that a seat can be picked at once. */
+/* without import maps (Safari before 16.4) three.js can never be loaded: that is the device, not the connection */
+const importMaps = !!HTMLScriptElement.supports?.("importmap");
 const No3D = {
 	why: "",
 	busy: false,
@@ -214,25 +219,31 @@ const No3D = {
 			Letters.more();
 			keepFiles();
 		}
-		const net = why === "net",
-			out = !indoors();
+		const net = why === "net";
 		c.querySelector("h2").hidden = !net;
 		c.querySelector("h2").textContent = t("n3Net");
-		c.querySelector("p").textContent = t(
-			net
-				? P.city
-					? "n3NetTown"
-					: P.mine
-						? "n3NetMy"
-						: "n3NetRoom"
-				: why === "bug"
-					? out
-						? "n3BugTown"
-						: "n3BugRoom"
-					: out
-						? "n3GlTown"
-						: "noGL"
-		);
+		c.querySelector("p").textContent =
+			t(
+				net
+					? P.city
+						? "n3NetTown"
+						: P.mine
+							? "n3NetMy"
+							: "n3NetRoom"
+					: why === "bug"
+						? P.city
+							? "n3BugTown"
+							: P.mine
+								? "n3BugMy"
+								: "n3BugRoom"
+						: P.city
+							? "n3GlTown"
+							: P.mine
+								? "n3GlMy"
+								: "noGL"
+			) +
+			/* an older browser: a new version of it may show the town after all */
+			(why === "gl" && !importMaps ? t("n3Old") : "");
 		$("n3Again").hidden = !net;
 		$("n3Again").textContent = t("n3Again");
 		const l = $("list");

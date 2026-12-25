@@ -518,7 +518,7 @@ await part("i", async () => {
 		/* the page stops its own loading, so there is no load event to wait for */
 		await v.p.goto(srv.url + d, {waitUntil: "commit"});
 		await wait(1500);
-		const r = await v.p.evaluate(() => ({h: document.querySelector("h1")?.textContent, app: !!document.querySelector("#cc,#loading"), back: document.querySelector(".btn.main")?.href, tel: document.querySelectorAll('a[href^="tel"]').length, wide: document.documentElement.scrollWidth - innerWidth}));
+		const r = await v.p.evaluate(() => ({h: document.querySelector("h1")?.textContent, app: !!document.querySelector("#cc,#loading"), back: [...document.querySelectorAll(".offpage a")].pop()?.href, tel: document.querySelectorAll('a[href^="tel"]').length, wide: document.documentElement.scrollWidth - innerWidth}));
 		ok(`i: ${d} opened without a connection: a short answer and the way back`, r.h === "いまはつながっていません" && !r.app && r.back === srv.url && !r.tel && r.wide <= 0, r);
 		if (d === "privacy/") await shot(v, "offline-page");
 	}

@@ -1906,6 +1906,9 @@ dialog{
 	color:var(--ink);
 	padding:20px;
 	width:min(520px,calc(100vw - 24px));
+	/* newer browsers do this by themselves; Safari 15 would stretch a dialog, and the rows of a grid in it, between top and bottom */
+	height:fit-content;
+	align-content:start;
 	max-height:calc(100svh - 24px)
 }
 dialog::backdrop{
@@ -8214,8 +8217,10 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 	content:"";
 	position:absolute;
 	left:50%;
+	bottom:4%;
 	bottom:calc(min(100%,140cqw)*.04);
 	width:min(200px,54%);
+	height:15%;
 	height:calc(min(100%,140cqw)*.15);
 	translate:-50% 0;
 	border-radius:50%;
@@ -8240,7 +8245,7 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 .stg-t:focus-visible{
 	outline-offset:-4px
 }
-/* the figure always stands on the round floor: as high as the stage, in a narrow one as wide as it allows */
+/* the figure always stands on the round floor: as high as the stage, in a narrow one as wide as it allows (cqw: Safari 16; before it the line above counts) */
 .stg canvas{
 	position:absolute;
 	left:50%;
@@ -8248,6 +8253,7 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 	display:block;
 	width:auto;
 	max-width:none;
+	height:100%;
 	height:min(100%,140cqw);
 	translate:-50% 0
 }
@@ -8877,6 +8883,7 @@ dialog.shopd.shopd:has(>.sh){
 }
 /* the warm cards of the day turn into the violet of dusk: yellow on night blue would be a muddy brown */
 :root[data-night] :is(.fr-inv,.q-card,.gr-tk,.wd-p[data-tone=sun]){
+	background:var(--tile-lilac);
 	background:var(--tile-lilac);
 	background:color-mix(in srgb,var(--tile-sun) 22%,var(--tile-lilac))
 }

@@ -2,7 +2,7 @@
 /* ---- links: written by tools/fmt.mjs ---- */
 import "./bar.js";
 import {$, asset, esc} from "./base.js";
-import {AV, AVX, AV_HC, P, myLook, setP, t} from "./prefs.js";
+import {AVX, AV_HC, P, myLook, setP, t} from "./prefs.js";
 import {Day} from "./records.js";
 import {MC, PAY, REDUCED, openShop} from "./shop.js";
 import {Faces, lookJob} from "./friends.js";
@@ -10,7 +10,7 @@ import {Buy} from "./buy.js";
 import {peopleParts, three} from "./files3d.js";
 import {rebuild3D} from "./go.js";
 import {Quality} from "./map3d.js";
-import {drawChibi} from "./creator.js";
+import {drawFlat} from "./creator.js";
 import * as AVM from "../avatar.js";
 import {colourName} from "../colours.js";
 import {lightUp} from "../faces.js";
@@ -59,10 +59,10 @@ const WD = {
 const joint = name =>
 	esc(name)
 		.replace(
-			/(?<=.)(パンツ|スラックス|スカート|オール$|Tシャツ|パーカー|セーター|ジャケット|コート|ニット$|ベスト|ブーツ|スリッパ|帽子|ハット|ヘッドホン|キャップ|バッグ|フード|ヘルメット|パック|スモック|カール|パート|ブレザー$|（)/g,
+			/(?!^)(パンツ|スラックス|スカート|オール$|Tシャツ|パーカー|セーター|ジャケット|コート|ニット$|ベスト|ブーツ|スリッパ|帽子|ハット|ヘッドホン|キャップ|バッグ|フード|ヘルメット|パック|スモック|カール|パート|ブレザー$|（)/g,
 			"<wbr>$1"
 		)
-		.replace(/(?<=.)([のと])(?=[^ぐ具<].{2})/g, "$1<wbr>");
+		.replace(/(?!^)([のと])(?=[^ぐ具<].{2})/g, "$1<wbr>");
 const wdItem = (pic, name, on, at, foot = "", cls = "") =>
 	`<button type="button" class="wd-i${cls}" aria-pressed="${on}" ${at}><span class="wd-p">${pic || `<span class="wd-no"></span>`}</span><b>${joint(name)}</b>${foot}</button>`;
 /* a list is drawn anew: whoever uses the keyboard stays on the same button, or goes to the open tab when that button is gone */
@@ -187,10 +187,10 @@ async function clPreview() {
 		}
 	} catch (e) {
 		const cv = document.createElement("canvas");
-		cv.width = 240;
-		cv.height = 288;
+		cv.width = 400;
+		cv.height = 480;
 		host.replaceChildren(cv);
-		drawChibi(cv, AV(), P.color);
+		drawFlat(cv, AVX());
 	}
 }
 /* the small 3D stages of the creator and the closet: at most 30 pictures a second and 1.5 pixels per point; given back completely when their dialog closes */

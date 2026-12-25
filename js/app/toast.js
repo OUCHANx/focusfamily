@@ -200,8 +200,8 @@ const Toast = {
 		this.key = k;
 		this.at0 = this.where();
 		el.innerHTML = act
-			? `<div>${phrases(x, /(?<=[、。])/)}</div><button type="button" class="btn">${esc(t(act.n > 1 ? "buyUndoAll" : "buyUndo"))}</button>`
-			: phrases(x, /(?<=[、。])/);
+			? `<div>${phrases(x, "、。")}</div><button type="button" class="btn">${esc(t(act.n > 1 ? "buyUndoAll" : "buyUndo"))}</button>`
+			: phrases(x, "、。");
 		el.classList.toggle("act", !!act);
 		if (act) el.removeAttribute("aria-hidden");
 		else el.setAttribute("aria-hidden", "true");

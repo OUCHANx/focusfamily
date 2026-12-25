@@ -9,6 +9,16 @@ export {$, oneMain, isUp, firstPaint, PHONE, WIDE, TIGHT, headOf, Float, esc, as
 	monthKey, dayDiff, copyOf, isObj};
 /* ---- end of links ---- */
 const $ = id => document.getElementById(id);
+/* Safari before 16 has no rounded box on a canvas: the same box out of four arcs (the flat character, the pictures to share). r: one number, or one for each corner from the top left on */
+CanvasRenderingContext2D.prototype.roundRect ||= function (x, y, w, h, r) {
+	const [a, b = a, c = a, d = b] = [r].flat().map(v => Math.min(v, w / 2, h / 2));
+	this.moveTo(x + a, y);
+	this.arcTo(x + w, y, x + w, y + h, b);
+	this.arcTo(x + w, y + h, x, y + h, c);
+	this.arcTo(x, y + h, x, y, d);
+	this.arcTo(x, y, x + w, y, a);
+	this.closePath();
+};
 /* a panel or sheet lies over the page (the docked list of friends of a PC does not) */
 /* one orange button per panel: the first of these that is there keeps its colour, the others are plain */
 const ONE = [

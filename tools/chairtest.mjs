@@ -19,7 +19,7 @@ const hue = h => { const [r, g, b] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 
 say(rooms.every(r => !CHAIR[r].slice(0, 3).some(c => hue(c).green)), "no chair is green any more");
 
 /* a palette card for every room, and no lanterns or white desks back in the two rooms that lost them */
-const cards = fs.readFileSync(path.join(ROOT, "DESIGN.md"), "utf8"), body = n => page.split(`function ${n}() {`)[1].split("\n\t}\n")[0];
+const cards = fs.readFileSync(path.join(ROOT, "DESIGN.md"), "utf8"), body = n => page.split(`\nfunction ${n}(`)[1].split("\n}\n")[0];
 say(rooms.every(r => new RegExp("^\\| \\S+ `" + r + "` \\|.*#[0-9a-f]{6}.*#[0-9a-f]{6}.*#[0-9a-f]{6}.*\\|.*#[0-9a-f]{6}.*\\|.*#[0-9a-f]{6}", "m").test(cards)), "every room has a palette card in DESIGN.md");
 say(!/shadeM\(|lantern/i.test(body("waRoom").replace(/no lanterns/g, "")) && !/#e8eaee|#3a6ad8/.test(body("nightRoom")), "no lanterns in the tatami room, no office colours in the night room");
 

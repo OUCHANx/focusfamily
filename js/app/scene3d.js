@@ -20,7 +20,7 @@ import {homeSit, homeUp} from "./bar.js";
 import {openStore} from "./closet.js";
 import {tagTime} from "./profile.js";
 import {fetchRoomsAhead, peopleParts, placeParts, three} from "./files3d.js";
-import {No3D, buildReady, goPlace, pictureStands, setBuildReady, switchMap} from "./go.js";
+import {No3D, buildReady, goPlace, importMaps, pictureStands, setBuildReady, switchMap} from "./go.js";
 import {CHAIR, Draw, GL3, GRADE, GROUND, Map3D, NIGHT_ROOMS, OVERTAKEN, Quality, coarse, dayPart, draw3D, flowOf,
 	flowRow, glHost, mergeStill, nextPart, seenTown, setSeenTown, townDay, track3D} from "./map3d.js";
 import {keepFiles} from "./install.js";
@@ -147,8 +147,7 @@ async function buildScene() {
 		if (dead) return;
 		/* a part that cannot be read: a page that stood open through an update meets a room of the new version. A fault like any other, 「開き直す」 brings a whole version */
 		if (e instanceof SyntaxError || e instanceof ReferenceError) throw e;
-		/* a browser without import maps can never load it: that is the device, not the connection */
-		return No3D.show(HTMLScriptElement.supports?.("importmap") ? "net" : "gl");
+		return No3D.show(importMaps ? "net" : "gl");
 	}
 	if (dead) return;
 	const stage = $("stage");

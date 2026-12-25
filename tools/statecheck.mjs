@@ -5,8 +5,11 @@
      - a row of the three tables below fits nothing any more.
    What is written and not kept on purpose stands in the tables, each with its reason.
      node statecheck.mjs            (ROOT=/other/checkout for another copy)
-   Not seen: a part of P that a program holds under another name, except what is taken right there (const e = P.exams.find(…), for (const e of P.exams)) or comes from one of the functions in HANDS. */
-import {readPage, kids, text, at as placeOf} from "./source.mjs";
+   A part of P under another name is followed when it is taken right there: const e = P.exams.find(…), {exams} = P, for (const e of P.exams.filter(…)), P.exams.forEach(e => …),
+   as a parameter of a function that is called by its plain name (mark(e), not Plan.mark(e)), or out of one of the functions in HANDS.
+   Not seen: a part of P that lies in another list or object (box.e = P.exams[0]), that a function outside of HANDS gives back, or that comes out of map() or reduce();
+   setP(x) when x is not put together in this program; a save that stands on the way but is only asked for later, in a timer. */
+import {readPage, kids, text, strings, at as placeOf} from "./source.mjs";
 
 const OWNER = "js/app/prefs.js",
 	PLACE = ["map", "seat", "city", "mine", "homeSit", "solo"],
@@ -56,35 +59,78 @@ const up = n => page.up.get(n),
 	},
 	keyOf = m => (m.computed ? (m.property.type === "StringLiteral" ? m.property.value : "*") : m.property.name),
 	isP = n => n?.type === "Identifier" && n.name === "P" && !!made(n)?.top;
-/* which part of P is this? P.exams → {field: "exams", deep: false}, P.lock.n and a name that holds a part of P → {…, deep: true}; null: nothing of P */
+/* which part of P is this? P.exams → {field: "exams", deep: false}, P.lock.n and a name that holds a part of P → {…, deep: true}; null: nothing of P.
+   copy: a new list with the pieces of P in it (P.exams.filter(…)): the list may be changed, what lies in it may not; 2: a list of such lists (Object.entries)
+   by: the calls that handed it to this function */
+const COPY = new Set(["filter", "slice", "toSorted", "toReversed", "concat"]),
+	inner = o => (o.copy ? {...o, copy: o.copy - 1} : {...o, deep: true});
 function part(n, hops = 0) {
 	n = core(n);
-	if (!n || hops > 4) return null;
+	if (!n || hops > 6) return null;
 	if (isP(n)) return {field: "", deep: false};
 	if (MEMBER.test(n.type)) {
 		const o = part(n.object, hops);
-		return o && (o.field ? {field: o.field, deep: true} : {field: keyOf(n), deep: false});
+		return o && (o.field ? inner(o) : {...o, field: keyOf(n)});
 	}
 	/* (P.qn ||= {})[id], (P.hints || {}).town */
 	if (n.type === "AssignmentExpression" || n.type === "LogicalExpression") return part(n.left, hops);
+	/* [...P.exams] */
+	if (n.type === "ArrayExpression") {
+		const p = n.elements.filter(e => e?.type === "SpreadElement").map(e => part(e.argument, hops + 1)).find(p => p?.field);
+		return p ? {...p, deep: true, copy: Math.max(1, p.copy || 0)} : null;
+	}
 	if (n.type === "Identifier") {
 		const src = made(n)?.src;
-		if (src?.length !== 1 || src[0].way || (!src[0].expr && !src[0].each)) return null;
-		const e = core(src[0].expr || src[0].each),
-			p = held(e, hops + 1);
-		return p && {field: p.field, deep: true};
+		if (src?.length !== 1) return null;
+		const s = src[0],
+			all = s.expr ? [held(s.expr, hops + 1)] : s.each ? [element(part(s.each, hops + 1))] : s.fn && !s.rest ? handed(s.fn, s.i, hops + 1) : [];
+		/* const {exams} = P, ([id, e]) => … */
+		for (const [i, p] of all.entries()) all[i] = (s.way || []).reduce((p, k) => p && (p.field ? inner(p) : {...p, field: String(k)}), p);
+		const p = all.find(Boolean);
+		return p ? {...p, deep: p.field !== ""} : null;
 	}
 	return CALL.test(n.type) ? held(n, hops) : null;
 }
-/* a value that is a piece of P itself and no copy: P.lock, P.exams.find(…), subjOf(id) */
+const element = p => (p?.field ? inner(p) : null);
+/* a value that is a piece of P itself, or a new list of such pieces: P.lock, P.exams.find(…), subjOf(id), P.exams.filter(…); P under another name is still P */
 function held(e, hops) {
 	e = core(e);
 	if (CALL.test(e.type)) {
-		if (e.callee.type === "Identifier") return HANDS.includes(e.callee.name) ? {field: e.callee.name + "()"} : null;
-		return MEMBER.test(e.callee.type) && ["find", "at"].includes(keyOf(e.callee)) ? part(e.callee.object, hops) : null;
+		const c = e.callee;
+		if (c.type === "Identifier") return HANDS.includes(c.name) ? {field: c.name + "()", deep: true} : null;
+		if (!MEMBER.test(c.type)) return null;
+		const k = keyOf(c);
+		if (c.object.name === "Object" && /^(values|entries)$/.test(k)) {
+			const p = part(e.arguments[0], hops);
+			return p?.field ? {...p, deep: true, copy: k === "values" ? 1 : 2} : null;
+		}
+		const p = ["find", "findLast", "at", "pop", "shift", "sort", "reverse"].includes(k) || COPY.has(k) ? part(c.object, hops) : null;
+		if (!p?.field) return null;
+		return COPY.has(k) ? {...p, deep: true, copy: Math.max(1, p.copy || 0)} : /^(sort|reverse)$/.test(k) ? p : inner(p);
 	}
-	const p = MEMBER.test(e.type) || /^(Logical|Assignment)Expression$/.test(e.type) || e.type === "Identifier" ? part(e, hops) : null;
-	return p?.field ? p : null;
+	return MEMBER.test(e.type) || /^((Logical|Assignment|Array)Expression|Identifier)$/.test(e.type) ? part(e, hops) : null;
+}
+/* parameter i of a function: the piece of a list that forEach and the like hand over, or what the callers of a function of the program give */
+const calls = new Map(),
+	/* P.exams.forEach(mark) */
+	lent = new Map();
+for (const c of page.nodes)
+	if (CALL.test(c.type)) {
+		if (c.callee.type === "Identifier") calls.set(c.callee.name, [...(calls.get(c.callee.name) || []), c]);
+		const a = c.arguments[0];
+		if (a?.type === "Identifier" && MEMBER.test(c.callee.type) && NOW.has(keyOf(c.callee)) && keyOf(c.callee) !== "reduce") lent.set(a.name, [...(lent.get(a.name) || []), c]);
+	}
+function handed(f, i, hops) {
+	const c = up(f),
+		mine = x => made(x)?.src.length === 1 && made(x).src[0].expr === f;
+	if (CALL.test(c?.type) && c.arguments[0] === f) return i === 0 && MEMBER.test(c.callee.type) && NOW.has(keyOf(c.callee)) && keyOf(c.callee) !== "reduce" ? [element(part(c.callee.object, hops))] : [];
+	const name = f.type === "FunctionDeclaration" ? f.id.name : c?.type === "VariableDeclarator" && c.id.type === "Identifier" ? c.id.name : null;
+	const all = [
+		...(calls.get(name) || []).filter(c => mine(c.callee) && c.arguments[i] && c.arguments[i].type !== "SpreadElement").map(c => [c, held(c.arguments[i], hops)]),
+		...(i ? [] : lent.get(name) || []).filter(c => mine(c.arguments[0])).map(c => [c, element(part(c.callee.object, hops))])
+	].filter(([, p]) => p?.field);
+	/* everybody who hands over a piece has to keep it */
+	return all.length ? [{...all[0][1], by: all.map(([c]) => c)}] : [];
 }
 
 /* ---- does the program come past a save on every way from here to the end of the function? ---- */
@@ -189,22 +235,47 @@ const plain = new Map(),
 	put = (m, k, n) => m.set(k, [...(m.get(k) || []), n]);
 /* the places that receive a value: a.b = …, [a.b, c] = …, ({x: a.b} = …) */
 const targets = l => (l.type === "ArrayPattern" ? l.elements.filter(Boolean).flatMap(targets) : l.type === "ObjectPattern" ? l.properties.flatMap(p => targets(p.value || p.argument)) : l.type === "AssignmentPattern" ? targets(l.left) : l.type === "RestElement" ? targets(l.argument) : [l]);
+/* the names in what setP() is given: {goal: 1}, {["go" + "al"]: 1}, x ? {…} : {…}, {...more}, a name for it, and what the callers hand over */
+function fieldsOf(n, hops = 0) {
+	n = core(n);
+	if (!n || hops > 6) return [];
+	const go = x => fieldsOf(x, hops + 1);
+	if (n.type === "ObjectExpression") return n.properties.flatMap(p => (p.type === "SpreadElement" ? go(p.argument) : p.computed ? strings(page, p.key, false, 4000).flatMap(x => x.text ?? []) : [String(p.key.name ?? p.key.value)]));
+	if (n.type === "ConditionalExpression") return [...go(n.consequent), ...go(n.alternate)];
+	if (n.type === "LogicalExpression") return [...go(n.left), ...go(n.right)];
+	if (n.type !== "Identifier") return [];
+	/* const patch = {…}; patch.seat = 3; setP(patch) */
+	const home = made(n),
+		more = home ? page.nodes.filter(w => w.type === "AssignmentExpression" && MEMBER.test(w.left.type) && w.left.object.type === "Identifier" && w.left.object.name === n.name && made(w.left.object)?.src === home.src).map(w => keyOf(w.left)) : [];
+	return [
+		...more,
+		...(home?.src || []).flatMap(s => {
+			if (s.way) return [];
+			if (s.expr) return go(s.expr);
+			const c = s.fn && up(s.fn),
+				name = s.fn?.type === "FunctionDeclaration" ? s.fn.id.name : c?.type === "VariableDeclarator" ? c.id.name : null;
+			return (calls.get(name) || []).filter(c => made(c.callee)?.src[0]?.expr === s.fn && c.arguments[s.i]).flatMap(c => go(c.arguments[s.i]));
+		})
+	];
+}
 const inSetPlace = n => {
 	for (let x = n; x; x = up(x)) if (x.type === "FunctionDeclaration" && x.id.name === "setPlace") return true;
 	return false;
 };
-function changed(n, field) {
+function changed(n, {field, by}) {
 	const file = fileOf(n);
 	if (file === OWNER) return;
 	inside.push(n);
-	if (!kept(n)) put(open, file + " " + field, n);
+	/* in a function that was handed the piece: kept there, or by everybody who handed it over */
+	if (!kept(n) && !(by?.length && by.every(kept))) put(open, file + " " + field, n);
 }
 function write(n, l) {
 	if (!MEMBER.test(core(l).type)) return;
 	const p = part(l);
-	if (!p) return;
+	/* a place in a new list */
+	if (!p || part(core(l).object)?.copy) return;
 	const file = fileOf(n);
-	if (p.deep) changed(n, p.field);
+	if (p.deep) changed(n, p);
 	else if (PLACE.includes(p.field)) {
 		if (!inSetPlace(n)) wrong(n, `P.${p.field} says where the student is: only setPlace() writes it (${text(n).slice(0, 60)})`);
 	} else if (file !== OWNER) put(plain, file + " " + p.field, n);
@@ -219,12 +290,12 @@ for (const n of page.nodes) {
 		if (MEMBER.test(c.type) && /^(Object|Reflect)$/.test(c.object.name) && /^(assign|definePropert(y|ies)|set|deleteProperty)$/.test(keyOf(c)) && to) {
 			const p = part(to);
 			if (p && !p.field) fileOf(n) === OWNER || wrong(n, `${text(n).slice(0, 60)}: a field of P is changed with setP({…})`);
-			else if (p) changed(n, p.field);
+			else if (p && !p.copy) changed(n, p);
 		} else if (MEMBER.test(c.type) && CHANGES.has(keyOf(c))) {
 			const p = part(c.object);
-			if (p?.field) changed(n, p.field);
-		} else if (c.type === "Identifier" && c.name === "setP" && to?.type === "ObjectExpression") {
-			for (const p of to.properties) if (!p.computed && PLACE.includes(p.key?.name ?? p.key?.value)) wrong(n, `${p.key.name ?? p.key.value} says where the student is: setPlace() writes it, not setP()`);
+			if (p?.field && !p.copy) changed(n, p);
+		} else if (c.type === "Identifier" && c.name === "setP" && to) {
+			for (const f of fieldsOf(to)) if (PLACE.includes(f)) wrong(n, `${f} says where the student is: setPlace() writes it, not setP()`);
 		} else if (c.type === "Identifier" && c.name === "setPlace" && keepsNot(n)) put(later, fileOf(n), n);
 	}
 }

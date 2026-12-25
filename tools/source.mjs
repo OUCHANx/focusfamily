@@ -303,7 +303,7 @@ function look(page, n) {
 				},
 				at = rootOf(n.object),
 				self = n.object.type === "ThisExpression",
-				set = n.computed || (!at && !self) ? [] : (page.memberSet.get(n.property.name) || []).filter(a => (self ? a.left.object.type === "ThisExpression" && own && inside(page, a, own) : rootOf(a.left) === at && text(a.left.object) === text(n.object)));
+				set = n.computed || (!at && !self) ? [] : (page.memberSet.get(n.property.name) || []).filter(a => a.left && (self ? a.left.object.type === "ThisExpression" && own && inside(page, a, own) : rootOf(a.left) === at && text(a.left.object) === text(n.object)));
 			const out = [...keys.flatMap(k => step(base, k)), ...set.flatMap(a => V(a))];
 			return out.length || base.some(b => b.node) ? out : [ANY];
 		}

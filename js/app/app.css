@@ -13790,7 +13790,8 @@ body.fv .stage .sessbar #b-sess{
 }
 .vs-l{
 	display:grid;
-	grid-template-columns:repeat(auto-fill,minmax(72px,1fr));
+	/* wide enough for an ordinary name in one line; with larger letters fewer in a row */
+	grid-template-columns:repeat(auto-fill,minmax(max(72px,5.5rem),1fr));
 	gap:var(--space-1);
 	padding:var(--space-2)
 }
@@ -13810,10 +13811,12 @@ body.fv .stage .sessbar #b-sess{
 	cursor:pointer
 }
 .vs-f b{
+	display:-webkit-box;
 	max-width:100%;
 	overflow:hidden;
-	text-overflow:ellipsis;
-	white-space:nowrap
+	overflow-wrap:anywhere;
+	-webkit-box-orient:vertical;
+	-webkit-line-clamp:2
 }
 .vs-p{
 	position:relative;
@@ -13855,15 +13858,19 @@ body.fv .stage .sessbar #b-sess{
 .stage .mybar .btn[hidden]{
 	display:none
 }
-/* a phone on its side: both on the right, clear of the two people */
+/* a phone on its side: both on the right, clear of the two people. Beside the bar where there is room, else above it */
 @media (max-height:499.98px) and (min-width:560px){
 	.stage .mybar.visit{
 		right:var(--space-3);
-		bottom:var(--space-3);
 		left:auto;
 		flex-direction:column;
 		margin:0;
 		transform:none
+	}
+}
+@media (max-height:499.98px) and (min-width:720px){
+	.stage .mybar.visit{
+		bottom:var(--space-3)
 	}
 }
 /* over the garden: what is done for today stays easy to read */
@@ -13877,10 +13884,7 @@ body.fv .stage .sessbar #b-sess{
 .vs-n{
 	display:inline-block;
 	max-width:100%;
-	overflow:hidden;
-	text-overflow:ellipsis;
-	white-space:nowrap;
-	vertical-align:bottom
+	overflow-wrap:anywhere
 }
 .vs-w{
 	display:flex;
@@ -13897,6 +13901,23 @@ body.fv .stage .sessbar #b-sess{
 	text-align:center;
 	/* as wide on both sides as the round button in the corner */
 	padding-inline:calc(var(--hit) - var(--space-1))
+}
+/* however little room there is: the answers stay in sight, the sentence goes on behind them */
+.stage .bcard.vs-c .acts{
+	position:sticky;
+	bottom:calc(-1*var(--pad));
+	margin-bottom:calc(-1*var(--pad));
+	padding-block:var(--space-2) var(--pad);
+	background:var(--card)
+}
+/* a phone on its side: the question has the whole room above the bar */
+@media (max-height:499.98px){
+	.stage .bcard.vs-c{
+		width:min(560px,calc(100% - 2*var(--space-3)))
+	}
+	.stage.sheet-open .mybar{
+		display:none
+	}
 }
 .stage .bcard.vs-c .acts .btn{
 	flex:1 1 0

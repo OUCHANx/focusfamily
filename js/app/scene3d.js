@@ -3236,8 +3236,11 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 					b.setAttribute("aria-label", t(near ? "meBack" : "meTap", {n: P.nick || t("defName")}));
 				else if (it.say) b.setAttribute("aria-label", it.say);
 				else b.removeAttribute("aria-label");
-				/* only a sign, nothing to press */
-				b.tabIndex = it.cls.endsWith("sign") ? -1 : 0;
+				/* only a sign, nothing to press: no button for a screen reader either */
+				const sign = it.cls.endsWith("sign");
+				b.tabIndex = sign ? -1 : 0;
+				if (sign) b.setAttribute("aria-hidden", "true");
+				else b.removeAttribute("aria-hidden");
 			}
 			pos.push({
 				b,

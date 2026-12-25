@@ -536,6 +536,8 @@ const subjNameFor = k =>
 async function seatFirst() {
 	if (switching) return false;
 	if (visiting()) await Visit.end(true);
+	/* turned round on the way from one friend to the next */
+	if (visiting()) await Visit.end(true);
 	if (P.mine) {
 		if (!P.homeSit) homeSit(true);
 		return true;

@@ -74,6 +74,39 @@ const toTown = async p => {
 	await until(() => p.evaluate(async () => (await __t.goPlace("city"), __t.placeId() === "city")), 30e3);
 	if (p.url().includes("3d")) await ready(p, "town");
 };
+/* pressed as with a finger: at the middle of what is seen, and only when nothing lies over it. Gives back what does lie there: "" is good */
+const free = (p, ...l) => p.evaluate(l => l.flatMap(s => [...document.querySelectorAll(s)].filter(e => e.checkVisibility()).flatMap(e => {
+		const r = e.getBoundingClientRect(),
+			at = [0.04, 0.5, 0.96].flatMap(x => [0.15, 0.5, 0.85].map(y => document.elementFromPoint(r.left + r.width * x, r.top + r.height * y))),
+			/* outside its round corners one sees what the button stands on */
+			over = at.find(h => !h || !(e.contains(h) || h.contains(e)));
+		return over === undefined ? [] : [`${s} under ${over?.id || over?.className || over?.tagName || "the edge"}`];
+	})).join(), l),
+	/* where the keyboard is */
+	focus = p => p.evaluate(() => document.activeElement?.id || document.activeElement?.className || document.activeElement?.tagName),
+	/* an eye of its own, not the rays of the app: a fine net over each of the two. How much of what is there of them can be seen? */
+	bare = p => p.evaluate(async () => {
+		const T = await import("three"),
+			{camera, both, room} = __t.Map3D.inside(),
+			ray = new T.Raycaster(),
+			things = room.filter(g => g.visible);
+		camera.updateMatrixWorld();
+		return both.map(g => {
+			const b = new T.Box3().setFromObject(g),
+				q = [0, 1, 2, 3, 4, 5, 6, 7].map(i => new T.Vector3(i & 1 ? b.min.x : b.max.x, i & 2 ? b.min.y : b.max.y, i & 4 ? b.min.z : b.max.z).project(camera)),
+				[x0, x1, y0, y1] = [Math.min(...q.map(v => v.x)), Math.max(...q.map(v => v.x)), Math.min(...q.map(v => v.y)), Math.max(...q.map(v => v.y))];
+			let all = 0,
+				seen = 0;
+			for (let i = 0; i < 24; i++) for (let j = 0; j < 36; j++) {
+				ray.setFromCamera(new T.Vector2(x0 + (x1 - x0) * (i + 0.5) / 24, y0 + (y1 - y0) * (j + 0.5) / 36), camera);
+				const me = ray.intersectObject(g, true).find(h => h.object.geometry.type !== "CircleGeometry");
+				if (!me) continue;
+				all++;
+				if (!ray.intersectObjects(things, true).some(h => h.distance < me.distance)) seen++;
+			}
+			return Math.round((seen / Math.max(1, all)) * 100);
+		});
+	});
 /* a garden somebody has loved for a month */
 const NICE = [
 	["path", 9, 17, 0], ["path", 9, 15, 0], ["bench", 6, 9, 0], ["sakura", 3, 9, 0], ["sakura", 13, 4, 0], ["flower", 5, 9, 0], ["flower", 8, 9, 0], ["lamp", 9, 7, 0], ["pond", 12, 7, 0],
@@ -151,7 +184,9 @@ if (PART === "way") {
 	await page(S);
 	await W(1500);
 	await ok("before the answer nobody can come: the friends page has no such place", !/遊びに行ける家/.test(await text(S, "#friends")));
-	await tap(Y, "#bcard [data-v='1']");
+	await Y.focus("#bcard [data-v='1']");
+	await Y.keyboard.press("Enter");
+	await ok("見せる with the keyboard: afterwards 飾る has the focus", !!(await until(async () => (await focus(Y)) === "b-inv", 8e3)), await focus(Y));
 	await ok("見せる: said in one line, the card is gone", (await said(Y, "遊びに来られます")) || !!(await until(() => said(Y, "遊びに来られます"), 5e3)));
 	await ok("…with the things and the look, and nothing else", await (async () => {
 		const d = await S.evaluate(async h => __t.Circle.rpc("home_visit", {p_who: h}), await handle(Y));
@@ -192,6 +227,17 @@ if (PART === "way") {
 	await ok("nobody sits down at the desk of a friend", !(await S.evaluate(() => __t.P.homeSit)) && (await saved(S)) === before);
 	await W(2600);
 	await shot(S, "there");
+	const signs = await S.evaluate(() => [...document.querySelectorAll(".tag.sign")].filter(e => e.checkVisibility()).map(e => [e.textContent.trim(), e.getAttribute("aria-hidden"), e.tabIndex].join()));
+	await ok("the two names are signs: no button for a screen reader or the keyboard", signs.length === 2 && signs.every(x => x.endsWith(",true,-1")), signs.join(" | "));
+	/* ---- phones on their side ---- */
+	for (const [w, h] of [[844, 390], [740, 360], [720, 360], [667, 375], [640, 360], [568, 320], [320, 568]]) {
+		await S.setViewportSize({width: w, height: h});
+		await W(500);
+		const over = await free(S, "#b-vch", "#b-vbye", "#m-town", "#m-log", "#m-go", "#b-friends", "#b-info", "#placeChip");
+		await ok(`nothing lies over a button at ${w}x${h}`, !over && (await see(S, "#b-vch", 300)) && (await see(S, "#b-vbye", 300)), over);
+	}
+	await S.setViewportSize(PHONE.viewport);
+	await W(500);
 	/* a tap on a thing and on the friend opens nothing */
 	await S.mouse.click(195, 400);
 	await W(300);
@@ -205,6 +251,17 @@ if (PART === "way") {
 	await tap(S, "#b-vbye");
 	await ready(S, "town");
 	await ok("帰る: where one was before", (await S.evaluate(() => __t.placeId() + !!__t.Visit.of)) === "cityfalse" && !(await see(S, "#myBar", 300)) && (await saved(S)) === before);
+	/* ---- with the keyboard ---- */
+	await page(S);
+	await S.focus("#friends .vs-f");
+	await S.keyboard.press("Enter");
+	await there(S);
+	await W(400);
+	await ok("with the keyboard: there the next button has the focus (応援ずみ cannot be pressed, so 帰る)", (await focus(S)) === "b-vbye", await focus(S));
+	await S.keyboard.press("Enter");
+	await ready(S, "town");
+	await W(700);
+	await ok("…and back in the town the name of the place", (await focus(S)) === "placeChip", await focus(S));
 	/* ---- Back, reload ---- */
 	await go(S);
 	await S.evaluate(() => history.back());
@@ -259,6 +316,20 @@ if (PART === "own") {
 	await ready(Y, "home");
 	await W(3500);
 	await ok("…once", !(await see(Y, "#bcard", 300)), await text(Y, "#bcard"));
+	/* ---- the app is put away in My Home, and a friend comes meanwhile ---- */
+	const g = await ghost(),
+		[a1, a2] = [g.id, await uid(Y)].sort();
+	await sql(`insert into profiles(user_id,name,handle,color) values('${g.id}','みお','palmio','#4f96e0') on conflict (user_id) do update set name=excluded.name,handle=excluded.handle; insert into friendships(a,b,status,requested_by) values('${a1}','${a2}','accepted','${a1}')`);
+	await Y.evaluate(() => __lock(true));
+	await g.call("home_visit", {p_who: await handle(Y)});
+	await Y.evaluate(() => __lock(false));
+	await W(3000);
+	await ok("a glance at another app: nothing is asked anew", !(await see(Y, "#bcard", 300)), await text(Y, "#bcard"));
+	await Y.evaluate(() => __lock(true));
+	await world(6, Y, S);
+	await Y.evaluate(() => __lock(false));
+	await ok("the app was away for six minutes: who came meanwhile is told", !!(await until(async () => /みおさんが遊びに来ました/.test(await text(Y, "#bcard")), 20e3)), await text(Y, "#bcard"));
+	await Y.evaluate(() => (document.getElementById("bcard").hidden = true));
 	/* ---- a change of the garden, the switch ---- */
 	const n0 = (await calls("home_save")).length;
 	await Y.evaluate(() => {
@@ -340,7 +411,7 @@ if (PART === "no") {
 		__t.goPlace("my");
 	});
 	await Y.evaluate(() => __t.Visit.state());
-	for (const [w, h] of [[320, 568], [844, 390]]) {
+	for (const [w, h] of [[320, 568], [844, 390], [844, 340], [667, 375], [640, 360], [568, 320]]) {
 		await Y.setViewportSize({width: w, height: h});
 		await Y.evaluate(() => (__t.Visit.keep({askD: "", asks: 0}), (document.getElementById("bcard").hidden = true), __t.Visit.card()));
 		await W(500);
@@ -352,7 +423,8 @@ if (PART === "no") {
 				hit = [...g.getClientRects()].some(b => b.right > x.left && b.bottom > x.top && b.top < x.bottom);
 			return [...[r.top, r.bottom, r.left, r.right].map(Math.round), hit ? "the button lies on the title" : ""];
 		});
-		await ok(`the question fits at ${w}x${h}`, /見せますか/.test(await text(Y, "#bcard")) && q[0] >= 0 && q[1] <= h && q[2] >= 0 && q[3] <= w && !q[4], q.join());
+		const over = await free(Y, "#bcard .acts .btn", "#bcard .x");
+		await ok(`the question fits at ${w}x${h}, and both answers can be pressed at once`, /見せますか/.test(await text(Y, "#bcard")) && q[0] >= 0 && q[1] <= h && q[2] >= 0 && q[3] <= w && !q[4] && !over, q.join() + " " + over);
 		await shot(Y, `ask-${w}`);
 	}
 	/* closed without an answer: not again on this day, and never more than on three days */
@@ -550,7 +622,7 @@ if (PART === "lost") {
 		text1 = p => p.evaluate(() => (__t.Safe.card(), [document.getElementById("homeOn").checked, document.getElementById("homeP").textContent].join()));
 	await friend(y);
 	for (const p of [Y, N]) await p.evaluate(() => __t.Friends.refresh());
-	/* what happens to the requests about the own home: "" nothing, "lose": the server hears it, the answer gets lost, "cut": it never arrives, "wait": it is held until let go. on: only this word */
+	/* what happens to the requests about the own home: "" nothing, "lose": the server hears it, the answer gets lost, "cut": it never arrives, "wait": it is held until let go, "hang": it arrives when the app has given it up long ago. on: only this word */
 	let mode = "",
 		word = null,
 		held = [];
@@ -559,6 +631,15 @@ if (PART === "lost") {
 				k = r.request().url().includes("home_state") ? "state" : v;
 			if (!mode || (word !== null && word !== k)) return r.continue();
 			if (mode === "cut") return r.abort();
+			/* it stays in the line, and the app gives it up. Let go, it arrives all the same: what does the server say? */
+			if (mode === "hang") {
+				const q = r.request();
+				return void held.push(async () => {
+					const a = await fetch(q.url(), {method: "POST", headers: await q.allHeaders(), body: q.postData()});
+					await r.abort().catch(() => {});
+					return a.json();
+				});
+			}
 			if (mode === "lose") {
 				await r.fetch();
 				return r.abort();
@@ -579,6 +660,26 @@ if (PART === "lost") {
 	await ok("…so the home that has opened all the same is closed again at once", !!(await until(async () => !(await open()), 5e3)) && !!(await sure(Y, false)), await mem(Y));
 	await Y.evaluate(() => __t.Visit.show(true));
 	await ok("once more on a good line: open", (await open()) && (await wish(Y)) === true);
+	/* ---- 見せる hangs somewhere on its way and arrives when everybody has forgotten it ---- */
+	for (const [what, press] of [["the app has given it up", false], ["見せない was pressed meanwhile", true]]) {
+		await Y.evaluate(() => __t.Visit.show(false));
+		[mode, word] = ["hang", true];
+		const said1 = Y.evaluate(() => __t.Visit.show(true));
+		await until(() => held.length, 9e3);
+		if (press) {
+			await W(1200);
+			await Y.evaluate(() => void __t.Visit.show(false));
+		}
+		await said1;
+		await sure(Y, false);
+		mode = "";
+		const shut = !(await open()),
+			got = await Promise.all(held.splice(0).map(go => go()));
+		await W(1500);
+		await ok(`見せる hangs on its way, ${what}: it arrives late and opens nothing`, shut && !(await open()) && got.join() === "old" && (await wish(Y)) === false, got.join() + " " + (await mem(Y)));
+	}
+	await Y.evaluate(() => __t.Visit.show(true));
+	await ok("once more: open", await open());
 	/* ---- 見せない, and nothing arrives ---- */
 	[mode, word] = ["cut", null];
 	await Y.evaluate(() => (__t.msgs.length = 0, __t.Visit.show(false)));
@@ -680,6 +781,9 @@ if (PART === "lost") {
 	await ok("the new phone has asked for itself: nobody has answered there yet", (await N.evaluate(() => JSON.stringify([__t.Visit.mem.on, __t.Visit.mem.srv]))) === "[null,null]", await mem(N));
 	await friend(n);
 	const code = await Y.evaluate(async () => (await __t.Move.make()) || __t.Move.mine.code);
+	/* 見せない on the old phone, and at this moment nothing arrives */
+	[mode, word] = ["cut", null];
+	await Y.evaluate(() => (__t.msgs.length = 0, __t.Visit.show(false)));
 	await N.evaluate(async code => {
 		const x = await __t.Move.take(code);
 		if (typeof x === "string") throw new Error(x);
@@ -692,12 +796,53 @@ if (PART === "lost") {
 	await ok("…and its lock closes it", !!(await until(async () => !(await open()), 5e3)), await mem(N));
 	await lock(N, false);
 	await until(open, 9e3);
-	/* ---- this phone is emptied ---- */
-	await N.evaluate(() => {
-		__t.Wipe.draw();
-		__t.Wipe.phone();
-	}).catch(() => {});
-	await ok("a phone that is emptied closes the home first", !!(await until(async () => !(await open()), 9e3)));
+	/* ---- the old phone has a line again: it cannot change the home any more, and says so ---- */
+	mode = "";
+	await later(Y);
+	await ok("見せない came too late on the old phone: it is said that only the new one can change it", !!(await until(() => said(Y, "この家は、新しいスマホに引っこしました"), 40e3)) && (await open()), await mem(Y));
+	await Y.evaluate(() => (location.hash = "#prefs/data"));
+	await see(Y, "#pvHome");
+	await ok("…設定 says the same, and has no switch there, nor any other for what stands on the server", /新しいスマホに引っこしました/.test(await text(Y, "#homeP")) && !(await see(Y, "#homeOn", 300)) && !(await Y.evaluate(() => ["pvRoom", "pvAsk", "pvSoc", "pvTot", "pvBlk"].some(i => document.getElementById(i).checkVisibility()))), await text(Y, "#pvHome"));
+	await Y.evaluate(() => document.getElementById("pvHome").scrollIntoView({block: "center"}));
+	await W(400);
+	await shot(Y, "moved");
+	/* ---- a phone that is emptied: once with a line, once without ---- */
+	const Z = await user("localhost", "りん", base, {vp: PHONE.viewport});
+	await online(Z);
+	await until(() => Z.evaluate(() => __t.Friends.ready && !__t.switching && __t.Circle.lv >= 16), 30e3);
+	const z = await uid(Z),
+		at = async u => (await sql(`select shown from homes where user_id='${u}'`))[0]?.shown,
+		empty = p => p.evaluate(async () => {
+			await __t.Wipe.phone();
+			return document.querySelector("#askB .err")?.textContent || "";
+		}).catch(() => "gone"),
+		fresh = async (p, u) => {
+			await until(() => p.evaluate(() => !!window.__t), 30e3);
+			return !!(await until(() => p.evaluate(u => __t.Presence.uid && __t.Presence.uid !== u, u), 30e3));
+		};
+	for (const p of [N, Z]) await line(p);
+	await Z.evaluate(() => __t.Visit.show(true));
+	mode = "cut";
+	for (const p of [N, Z]) await p.evaluate(() => __t.Wipe.open());
+	const first = await empty(N);
+	await W(300);
+	await shot(N, "wipe");
+	const inSight = await N.evaluate(() => {
+		const r = document.querySelector("#askB .err").getBoundingClientRect(),
+			d = document.getElementById("askD").getBoundingClientRect();
+		return r.top >= d.top && r.bottom <= d.bottom + 1 && r.height > 10;
+	});
+	await ok("a phone is emptied without a line: first it says that friends would still see the home, in sight, and nothing is lost yet", inSight && /友だちに見えたままになります/.test(first) && (await open()) && (await uid(N)) === n, first);
+	mode = "";
+	await N.evaluate(() => __t.Wipe.open());
+	await empty(N);
+	await ok("…with a line again it closes the home first, then everything goes", !!(await until(async () => !(await open()), 9e3)) && (await fresh(N, n)));
+	mode = "cut";
+	const once = await empty(Z),
+		still = await uid(Z);
+	await empty(Z);
+	mode = "";
+	await ok("…pressed once more without a line: emptied all the same", /友だちに見えたまま/.test(once) && still === z && (await at(z)) === true && (await fresh(Z, z)), once);
 }
 
 if (PART === "near") {
@@ -730,6 +875,40 @@ if (PART === "near") {
 		await S.evaluate(() => __t.Visit.end());
 		await ready(S, "town");
 	}
+	/* ---- a garden without a free place, every kind of large thing: measured with an eye of its own ---- */
+	const big = {treehouse: [3, 3], beacon: [3, 3], cafe: [4, 3], watertower: [2, 2], books: [4, 3], house: [3, 3], gazebo: [3, 3], statue: [2, 2], sakura: [1, 1], tree: [1, 1], vending: [1, 1]},
+		kinds = Object.keys(big),
+		taken = new Set(),
+		most = [];
+	for (let z = 0; z < 20; z++) for (let x = 0; x < 20; x++) for (let j = 0; j < kinds.length; j++) {
+		const k = kinds[(most.length + j) % kinds.length],
+			c = [];
+		for (let a = 0; a < big[k][0]; a++) for (let b = 0; b < big[k][1]; b++) c.push([x + a, z + b]);
+		if (c.some(([a, b]) => a > 19 || b > 19 || (a < 5 && b < 6) || taken.has(a + "," + b))) continue;
+		for (const q of c) taken.add(q.join());
+		most.push([k, x, z, 0]);
+		break;
+	}
+	await garden(Y, most);
+	await Y.evaluate(() => __t.Visit.send());
+	for (const start of [[390, 844], [1280, 800]]) {
+		await S.setViewportSize({width: start[0], height: start[1]});
+		await S.evaluate(h => __t.Visit.go(h), h);
+		await there(S);
+		const out = [];
+		for (const [w, hh, list] of [[390, 844], [320, 568], [844, 390], [1280, 800], [1280, 800, true]]) {
+			await S.setViewportSize({width: w, height: hh});
+			await S.evaluate(v => document.getElementById("friends").hidden === v && document.getElementById("b-friends").click(), !!list);
+			await W(1500);
+			await until(() => S.evaluate(() => !__t.Map3D.pair().hid), 12e3);
+			out.push([`${w}x${hh}${list ? " and the list" : ""}`, ...(await bare(S))]);
+			await shot(S, `most-${start[0]}-${w}${list ? "-list" : ""}`);
+		}
+		await ok(`${most.length} large things, begun at ${start.join("x")}: of both at least three quarters can be seen, whatever the size`, out.every(o => o[1] >= 75 && o[2] >= 75), out.map(o => o.join(" ")).join(" | "));
+		await S.evaluate(() => (document.getElementById("friends").hidden || document.getElementById("b-friends").click(), __t.Visit.end()));
+		await ready(S, "town");
+	}
+	await S.setViewportSize(PHONE.viewport);
 	/* ---- the same home once more ---- */
 	await S.evaluate(h => __t.Visit.go(h), h);
 	await there(S);
@@ -791,11 +970,27 @@ if (PART === "turn") {
 		set = () => S.evaluate(h => void __t.Visit.go(h), h);
 	/* ---- Back on the way ---- */
 	const url = S.url();
+	/* everything that stands on the cover is written down in the page itself: a look from outside every quarter of a second misses a sentence when the page is busy */
+	await S.evaluate(() => {
+		const e = document.getElementById("travel");
+		globalThis.__way = [];
+		new MutationObserver(() => e.hidden || __way.push(e.textContent.trim())).observe(e, {attributes: true, childList: true, characterData: true, subtree: true});
+	});
 	await set();
-	await walking();
-	await S.evaluate(() => history.back());
-	await ok("Back on the way: the cover says that one goes back", !!(await until(async () => /もとの場所にもどっています/.test(await text(S, "#travel")), 9e3)), await text(S, "#travel"));
+	await S.evaluate(
+		() =>
+			new Promise(go => {
+				const i = setInterval(() => {
+					if (!__t.switching || !__t.visiting()) return;
+					clearInterval(i);
+					history.back();
+					go();
+				}, 10);
+			})
+	);
 	await quiet();
+	const way = [...new Set(await S.evaluate(() => __way))];
+	await ok("Back on the way: the cover says that one goes back", way.some(x => /もとの場所にもどっています/.test(x)), way.join(" | "));
 	await ready(S, "town");
 	await ok("…and one is where one was, the app is still open", (await S.evaluate(() => __t.placeId())) === "city" && S.url() === url, await now());
 	let late = null;
@@ -855,6 +1050,63 @@ if (PART === "turn") {
 	const f = JSON.parse(await now());
 	await ok("はじめる in the garden, after a chair: on the chair again with the sheet open, nothing runs yet", f.seat === 3 && f.phase === "idle" && f.sheet, JSON.stringify(f));
 	await shot(S, "sheet");
+	/* ---- はじめる while the answer of a friend is still on its way ---- */
+	const g = await ghost(),
+		[f1, f2] = [g.id, await uid(S)].sort();
+	await sql(`insert into profiles(user_id,name,handle,color) values('${g.id}','みお','palmio','#4f96e0') on conflict (user_id) do update set name=excluded.name,handle=excluded.handle; insert into friendships(a,b,status,requested_by) values('${f1}','${f2}','accepted','${f1}')`);
+	await ok("a second friend shows the own home", (await g.call("home_save", {p: {on: true, closed: null, items: [["bench", 12, 12, 0]], look: {}}})) === "ok");
+	await S.evaluate(() => __t.Friends.refresh());
+	await S.evaluate(() => document.getElementById("hudL").classList.add("min"));
+	await S.evaluate(() => __t.goPlace("city"));
+	await ready(S, "town");
+	await S.route("**/rpc/home_visit", async r => {
+		await new Promise(go => (late = go));
+		await r.continue().catch(() => {});
+	});
+	const chair = async () => {
+		await until(() => S.evaluate(() => __t.P.seat >= 0 && !__t.switching && !__t.Visit.going && document.getElementById("travel").hidden), 60e3);
+		await W(1500);
+		const x = JSON.parse(await now());
+		return [x.seat >= 0 && x.phase === "idle" && x.sheet && !x.way && !x.going && !(await S.evaluate(() => __t.visiting())), JSON.stringify(x)];
+	};
+	late = null;
+	await set();
+	await W(150);
+	await tap(S, "#m-go");
+	await until(() => late, 5e3);
+	await W(1500);
+	late();
+	await ok("a friend tapped, then はじめる at once: a chair and the sheet, nobody is carried off to the friend", ...(await chair()));
+	/* from the garden of one friend to the next, and はじめる */
+	for (const [what, press] of [["はじめる", () => tap(S, "#m-go")], ["本番モード", () => S.evaluate(() => void __t.startExam(1, false, false))]]) {
+		await S.evaluate(() => document.getElementById("hudL").classList.add("min"));
+		await S.unroute("**/rpc/home_visit");
+		await S.evaluate(() => __t.goPlace("city"));
+		await ready(S, "town");
+		await S.evaluate(h => void __t.Visit.go(h), h);
+		await there(S);
+		await S.route("**/rpc/home_visit", async r => {
+			await new Promise(go => (late = go));
+			await r.continue().catch(() => {});
+		});
+		late = null;
+		await S.evaluate(() => void __t.Visit.go("palmio"));
+		await W(150);
+		await press();
+		await until(() => late, 5e3);
+		await W(800);
+		late?.();
+		if (what === "はじめる") await ok("in the garden of a friend the next one tapped, then はじめる: a chair and the sheet", ...(await chair()));
+		else await ok("…the same with 本番モード: a chair, and it runs", !!(await until(() => S.evaluate(() => __t.S.phase === "exam" && __t.P.seat >= 0 && !__t.visiting()), 60e3)), await now());
+	}
+	await S.unroute("**/rpc/home_visit");
+	await S.evaluate(() => {
+		__t.S.phase = "idle";
+		__t.renderTimer();
+		document.getElementById("hudL").classList.add("min");
+	});
+	await S.evaluate(() => __t.goPlace("city"));
+	await ready(S, "town");
 	/* ---- the light and the rim of what gives way ---- */
 	await S.evaluate(h => void __t.Visit.go(h), h);
 	await ready(S, "visit");
@@ -897,17 +1149,19 @@ if (PART === "pics") {
 		await S.setViewportSize({width: w, height: h});
 		if (!i) {
 			/* a circle of many friends */
-			for (const [k, n] of ["はる", "みお", "けんたろう", "りこ", "あおい", "たいち", "さくら", "ゆうと", "ひなた"].entries()) {
+			for (const [k, n] of ["はる", "みお", "けんたろう", "Christopher1", "ゆうがたのねこだいすきで", "たいち", "さくら", "ゆうと", "ひなた"].entries()) {
 				const g = await ghost(),
 					[x, y] = [g.id, await uid(S)].sort();
 				await sql(`insert into profiles(user_id,name,handle,color) values('${g.id}','${n}','pal${k}','#4f96e0') on conflict (user_id) do update set name=excluded.name,handle=excluded.handle; insert into friendships(a,b,status,requested_by) values('${x}','${y}','accepted','${x}')`);
-				await g.call("home_save", {p: {on: true, items: [], look: {}}});
+				await g.call("home_save", {p: {on: true, closed: null, items: [], look: {}}});
 			}
 			await page(S);
 			await S.evaluate(() => document.querySelector("#friends .vs").scrollIntoView({block: "center"}));
 			await W(500);
 			await shot(S, tag + "section");
-			const n = await S.evaluate(() => document.querySelectorAll("#friends .vs-f").length);
+			const n = await S.evaluate(() => document.querySelectorAll("#friends .vs-f").length),
+				cut = await S.evaluate(() => [...document.querySelectorAll("#friends .vs-f b")].filter(b => b.scrollHeight > b.clientHeight + 1 || b.scrollWidth > b.clientWidth + 1).map(b => b.textContent));
+			await ok("every name can be read, also the longest", !cut.length, cut.join());
 			await tap(S, "#friends [data-a=vall]");
 			await ok("eight faces, then もっと見る shows all ten", n === 8 && (await S.evaluate(() => document.querySelectorAll("#friends .vs-f").length)) === 10, n);
 			await S.evaluate(h => document.querySelector(`#friends .vs-f[data-h="${h}"]`).setAttribute("data-first", ""), await handle(Y));

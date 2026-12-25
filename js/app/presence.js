@@ -56,7 +56,11 @@ const Presence = {
 		this.cnt = {};
 		this.rc = {};
 		this.drop();
+		/* 見せない was said here and the server has not heard it: the home has gone along, and only the new phone can close it */
+		if (Visit.late && !this.wiped) msg("vsLeft");
+		Visit.shut();
 		Net.render();
+		Safe.card();
 		changed();
 	},
 	/* what belongs to the account goes from this device; records, name and looks stay */

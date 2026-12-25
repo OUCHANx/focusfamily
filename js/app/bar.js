@@ -271,6 +271,8 @@ const Bar = {
 		/* out of a friend's home first to one's own place, then as always */
 		const out = visiting();
 		if (out) await Visit.end(S.phase === "idle");
+		/* one was on the way from one friend to the next: turned round, one stands in the first garden again */
+		if (visiting()) await Visit.end(S.phase === "idle");
 		const page = this.world(),
 			over = ["drawer", "places", "bcard"].some(isUp) || (isUp("friends") && !WIDE.matches),
 			shown = !over && !$("hudL").hidden && !$("hudL").classList.contains("min");

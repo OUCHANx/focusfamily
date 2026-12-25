@@ -400,7 +400,7 @@ Object.assign(I18N.ja, {
 	xpLimit:
 		"サーバーのデータを受けとれるのは、1時間に6回までです。このファイルには、この{dev}のデータだけが入っています。",
 	wp1: "1. サーバーのデータ",
-	wp1P: "名前、ユーザー名、勉強の記録、友だち、グループ、チャット、感想、使い方の数字を、すべて消します。もとには戻せません。",
+	wp1P: "名前、ユーザー名、勉強の記録、友だち、グループ、友だちに見せている家、チャット、感想、使い方の数字を、すべて消します。もとには戻せません。",
 	wp1N: "あなたが作ったグループは、次に長くいる人がリーダーになります。あなたが作った約束も消えます。通報された発言は、だれのものかを外して、180日まで残します。",
 	wp1Go: "サーバーのデータをすべて消す",
 	wp1Sure: "もう一度押すと、消えます",
@@ -414,6 +414,8 @@ Object.assign(I18N.ja, {
 	wp2First:
 		"先に1を押してください。2だけを消すと、サーバーに残ったデータを、あとから自分で消せなくなります。",
 	wp2Mark: "利用停止の印だけは残ります。",
+	wp2Home:
+		"家は、友だちに見えたままになります。つながっているときに消すと、見えなくなります。それでも消すときは、もう一度押してください。",
 	wp2Go: "この{dev}のデータも消す",
 	wpKeep: "残しておきたい記録があるときは、先に「データを書き出す」を使ってください。",
 	wpLock: "データを消すには、おうちの人の番号がいります。",
@@ -459,6 +461,7 @@ const Wipe = {
 	},
 	async open() {
 		if (Lock.on && !(await Lock.pass(t("dtWipe"), t("wpLock")))) return;
+		this.told = false;
 		this.draw();
 	},
 	draw(done) {
@@ -488,7 +491,10 @@ const Wipe = {
 	},
 	err(k) {
 		const e = $("askB").querySelector(".err");
-		if (e) e.textContent = t(k);
+		if (!e) return;
+		e.textContent = t(k);
+		/* the sheet has just been drawn anew and stands at its top again: the sentence is below its last button */
+		e.scrollIntoView({block: "nearest"});
 	},
 	async server(b) {
 		for (const x of $("askB").querySelectorAll("button")) x.disabled = true;
@@ -514,7 +520,12 @@ const Wipe = {
 		if (Backup.busy()) return this.err("mvBusy");
 		for (const x of $("askB").querySelectorAll("button")) x.disabled = true;
 		const mark = store.get("mark", null)?.k;
-		await Visit.bye();
+		/* friends could still see the home, and nobody could close it any more: said once, the next time it goes on */
+		if (!(await Visit.bye()) && !this.told) {
+			this.told = true;
+			this.draw();
+			return this.err("wp2Home");
+		}
 		/* the empty shell that a moved account leaves behind */
 		if (Presence.left && !Presence.wiped && Presence.sb)
 			await Promise.race([

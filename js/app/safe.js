@@ -89,8 +89,10 @@ Object.assign(I18N.ja, {
 	pvLinkN: "知らない人に広まってしまったときに使います。前に送ったリンクからは、申請が届きにくくなります。",
 	pvLinkOk: "招待リンクを新しくしました",
 	pvOff: "つながっているときに変えられます",
-	stopUntil: "{d}まで、チャット、友だち申請、あかりや応援を送ること、グループに入ることはできません。",
-	stopEver: "チャット、友だち申請、あかりや応援を送ること、グループに入ることは、もうできません。",
+	stopUntil:
+		"{d}まで、チャット、友だち申請、あかりや応援を送ること、グループに入ること、友だちの家に行くことはできません。",
+	stopEver:
+		"チャット、友だち申請、あかりや応援を送ること、グループに入ること、友だちの家に行くことは、もうできません。",
 	stopWhy: "利用のルールが守られなかったためです。タイマーと記録は、いつもどおり使えます。",
 	stopRules: "利用のルールを読む"
 });
@@ -279,7 +281,9 @@ const Safe = {
 	/* the card プライバシー in the settings */
 	card() {
 		const g = Chat.grown(),
-			st = this.on ? this.st : null,
+			/* the account has gone to another phone, and the home with it: here nothing of it can be changed any more */
+			gone = Presence.left && !Presence.wiped,
+			st = this.on && !gone ? this.st : null,
 			stop = this.stop(),
 			open = !Lock.on,
 			show = (id, v) => ($(id).hidden = !v);
@@ -293,13 +297,22 @@ const Safe = {
 		$("roomOn").checked = !!st?.room;
 		show("pvAsk", open && st && g !== false);
 		$("askOn").checked = !!st?.strangers;
-		for (const k of ["pvSoc", "pvTot"]) show(k, open && Circle.on && Circle.me);
+		for (const k of ["pvSoc", "pvTot"]) show(k, open && !gone && Circle.on && Circle.me);
 		$("boardOff").checked = Circle.me?.board === false;
 		$("totalOn").checked = !!Circle.me?.totals;
 		/* there is something to show once the server has said how it is, or somebody could come. Who is stopped can still take the home back */
-		show("pvHome", open && (Visit.on ? Visit.mem.on != null || Friends.ids.size : stop && Visit.mem.on));
+		show(
+			"pvHome",
+			open &&
+				(gone
+					? Visit.mem.on != null
+					: Visit.on
+						? Visit.mem.on != null || Friends.ids.size
+						: stop && Visit.mem.on)
+		);
+		show("homeOn", !gone);
 		$("homeOn").checked = !!Visit.mem.on;
-		$("homeP").textContent = t(Visit.late ? "vsSoon" : "vsSee");
+		$("homeP").textContent = t(gone ? "vsLeft" : Visit.late ? "vsSoon" : "vsSee");
 		show("pvKid", open && g === false);
 		show("pvAge", open && g == null && Presence.online);
 		show("pvBlk", st);
@@ -340,6 +353,8 @@ const Safe = {
 Object.assign(I18N.ja, {
 	lkH: "あんしんロック（おうちの人へ）",
 	lkSayOff: "チャット・友だち・グループを、4けたの番号で閉じられます。タイマー、記録、町はそのまま使えます。",
+	lkHomeOff: "友だちに見せている家も、見えなくなります。",
+	lkHomeOn: "友だちに見せていた家も、いまは見えません。",
 	lkSayOn: "かかっています。チャット・友だち・グループは閉じています。通報とブロックは使えます。",
 	lkSayFree: "{d}から、番号なしで外せます。番号を入れてロックを外すと、この予定はなくなります。",
 	lkOn: "ロックをかける",
@@ -365,5 +380,7 @@ Object.assign(I18N.ja, {
 	lkForgotOk: "{d}から、番号なしでロックを外せます",
 	lkFreeP: "番号を入れなくても、外せます。",
 	lkDone: "あんしんロックをかけました",
-	lkGone: "ロックを外しました。チャットなどは「プライバシー」でオンにできます"
+	lkGone: "ロックを外しました。チャットなどは「プライバシー」でオンにできます",
+	lkGoneH:
+		"ロックを外しました。友だちに見せていた家は、また見えるようになります。チャットなどは「プライバシー」でオンにできます"
 });

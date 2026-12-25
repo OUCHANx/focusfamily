@@ -44,7 +44,9 @@ const Lock = {
 		$("lockCard").hidden = !this.can && !this.on;
 		const f = this.on && P.lock.free;
 		$("lkSay").textContent =
-			t(this.on ? "lkSayOn" : "lkSayOff") + (f ? t("lkSayFree", {d: this.day(f)}) : "");
+			t(this.on ? "lkSayOn" : "lkSayOff") +
+			(Visit.mem.on ? t(this.on ? "lkHomeOn" : "lkHomeOff") : "") +
+			(f ? t("lkSayFree", {d: this.day(f)}) : "");
 		$("lkGo").textContent = t(this.on ? "lkOff" : "lkOn");
 	},
 	/* everything that depends on it */
@@ -171,7 +173,7 @@ const Lock = {
 		Friends.at = -1e9;
 		this.all();
 		if (Friends.ready) Friends.claim().catch(() => {});
-		msg("lkGone");
+		msg(Visit.mem.on ? "lkGoneH" : "lkGone");
 	}
 };
 document.addEventListener("click", e => {

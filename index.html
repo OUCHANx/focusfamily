@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-5uk1lzBNPl49MEYVf17fmAYMX/7m3MU7dzXRmt0VdpY=' 'sha256-64dZo3C1T2ADvBstESfCMvEqZjSL3YAD4vzVRyK6UI8=' 'sha256-3OsL/PqpLiq6tr6A02Q66Pu2LEUFX7iIoK9WRhkUmA4=' 'sha256-hfsTZx9q1on8RdtpOErnFz8WYWuxOoOzy1YyBRd8WYw=' 'sha256-FZ2uJ7bqTlvmYiTRntZzlZ3KKTnwfCKWYiVS6UWSP/0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-5uk1lzBNPl49MEYVf17fmAYMX/7m3MU7dzXRmt0VdpY=' 'sha256-sQB37XRRRzCM1+hoGioIXpLTQ45KOTQiSQHK4vvr9Do=' 'sha256-3OsL/PqpLiq6tr6A02Q66Pu2LEUFX7iIoK9WRhkUmA4=' 'sha256-ooSXLaFUJPD69OXo53/8Oss/Zr8T5PUCUWNXJvgaFNk=' 'sha256-FZ2uJ7bqTlvmYiTRntZzlZ3KKTnwfCKWYiVS6UWSP/0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -207,7 +207,7 @@ if (!document.createElement("dialog").showModal || ![].at) {
 <link rel="stylesheet" href="assets/fonts/ff-maru.css" media="print" id="moreFonts">
 <script>
 /* the version of the app: tools/release.mjs writes it here and in version.json */
-const APP_VER = "2026.12.25.2";
+const APP_VER = "2026.12.25.3";
 /* when something in the program breaks: counted for the operator (Err.send, further down), and only when the screen cannot be used any more a line with 「開き直す」 appears.
    This stands before everything else, so that it also works when the rest of the script does not start. */
 const Oops = {
@@ -460,15 +460,15 @@ const Letters = {
 };
 /* the app's own files with a fingerprint of their content, written by tools/fmt.mjs (tools/files.mjs): a changed file gets a new address, an unchanged one is never loaded twice */
 const FILES = {
-	"js/app/app.css": "1f646e",
+	"js/app/app.css": "74139f",
 	"js/app/backup.js": "c22086",
-	"js/app/bar.js": "ea5b4f",
+	"js/app/bar.js": "f97582",
 	"js/app/base.js": "f2d0cf",
 	"js/app/boot.js": "dc7a9b",
 	"js/app/buy.js": "79a73f",
 	"js/app/calm.js": "05d9c1",
 	"js/app/chat.js": "647815",
-	"js/app/circle.js": "151350",
+	"js/app/circle.js": "f23a4e",
 	"js/app/clock.js": "e69002",
 	"js/app/closet.js": "fad2cc",
 	"js/app/coach.js": "0e6154",
@@ -478,14 +478,14 @@ const FILES = {
 	"js/app/friends.js": "e74618",
 	"js/app/go.js": "8db821",
 	"js/app/groups.js": "4c58d3",
-	"js/app/guests.js": "be321d",
+	"js/app/guests.js": "660bdc",
 	"js/app/hello.js": "2463af",
 	"js/app/install.js": "d29028",
-	"js/app/lock.js": "eb1f5d",
+	"js/app/lock.js": "aa1f75",
 	"js/app/log.js": "0a6cc8",
 	"js/app/look.js": "482516",
 	"js/app/map3d.js": "3c3ac8",
-	"js/app/move.js": "ebbd1a",
+	"js/app/move.js": "ff2b89",
 	"js/app/music.js": "e254fc",
 	"js/app/myhome.js": "01606b",
 	"js/app/net.js": "da2335",
@@ -495,7 +495,7 @@ const FILES = {
 	"js/app/places.js": "34bdbe",
 	"js/app/plans.js": "cc94ae",
 	"js/app/prefs.js": "42e355",
-	"js/app/presence.js": "b6120d",
+	"js/app/presence.js": "d272ee",
 	"js/app/profile.js": "0fbfa7",
 	"js/app/quests.js": "5ecc12",
 	"js/app/records.js": "285143",
@@ -514,15 +514,15 @@ const FILES = {
 	"js/app/room-wa.js": "7bc27d",
 	"js/app/room.js": "333765",
 	"js/app/roomkit.js": "3cf001",
-	"js/app/safe.js": "05b67b",
-	"js/app/scene3d.js": "7ec87d",
+	"js/app/safe.js": "3cc643",
+	"js/app/scene3d.js": "a6c4ec",
 	"js/app/seating.js": "d102e0",
 	"js/app/seats.js": "0eb42d",
 	"js/app/settings.js": "ddfc3f",
 	"js/app/shop.js": "9080d4",
 	"js/app/speaker.js": "3bb4da",
 	"js/app/store.js": "d80616",
-	"js/app/timer.js": "776b83",
+	"js/app/timer.js": "12db9c",
 	"js/app/timerview.js": "155765",
 	"js/app/toast.js": "2d1d95",
 	"js/app/today.js": "5432c4",
@@ -530,7 +530,7 @@ const FILES = {
 	"js/app/together.js": "d6a714",
 	"js/app/town.js": "d4b623",
 	"js/app/village.js": "e33395",
-	"js/app/visit.js": "390c66",
+	"js/app/visit.js": "6e4635",
 	"js/app/words.js": "ac2710",
 	"js/avatar.js": "ab583a",
 	"js/chairs.js": "cf9fd6",
@@ -709,13 +709,13 @@ try {
 		"three": "./vendor/three-0.170.0/three.module.min.js",
 		"three/addons/": "./vendor/three-0.170.0/addons/",
 		"./js/app/backup.js": "./js/app/backup.js?v=c22086",
-		"./js/app/bar.js": "./js/app/bar.js?v=ea5b4f",
+		"./js/app/bar.js": "./js/app/bar.js?v=f97582",
 		"./js/app/base.js": "./js/app/base.js?v=f2d0cf",
 		"./js/app/boot.js": "./js/app/boot.js?v=dc7a9b",
 		"./js/app/buy.js": "./js/app/buy.js?v=79a73f",
 		"./js/app/calm.js": "./js/app/calm.js?v=05d9c1",
 		"./js/app/chat.js": "./js/app/chat.js?v=647815",
-		"./js/app/circle.js": "./js/app/circle.js?v=151350",
+		"./js/app/circle.js": "./js/app/circle.js?v=f23a4e",
 		"./js/app/clock.js": "./js/app/clock.js?v=e69002",
 		"./js/app/closet.js": "./js/app/closet.js?v=fad2cc",
 		"./js/app/coach.js": "./js/app/coach.js?v=0e6154",
@@ -725,14 +725,14 @@ try {
 		"./js/app/friends.js": "./js/app/friends.js?v=e74618",
 		"./js/app/go.js": "./js/app/go.js?v=8db821",
 		"./js/app/groups.js": "./js/app/groups.js?v=4c58d3",
-		"./js/app/guests.js": "./js/app/guests.js?v=be321d",
+		"./js/app/guests.js": "./js/app/guests.js?v=660bdc",
 		"./js/app/hello.js": "./js/app/hello.js?v=2463af",
 		"./js/app/install.js": "./js/app/install.js?v=d29028",
-		"./js/app/lock.js": "./js/app/lock.js?v=eb1f5d",
+		"./js/app/lock.js": "./js/app/lock.js?v=aa1f75",
 		"./js/app/log.js": "./js/app/log.js?v=0a6cc8",
 		"./js/app/look.js": "./js/app/look.js?v=482516",
 		"./js/app/map3d.js": "./js/app/map3d.js?v=3c3ac8",
-		"./js/app/move.js": "./js/app/move.js?v=ebbd1a",
+		"./js/app/move.js": "./js/app/move.js?v=ff2b89",
 		"./js/app/music.js": "./js/app/music.js?v=e254fc",
 		"./js/app/myhome.js": "./js/app/myhome.js?v=01606b",
 		"./js/app/net.js": "./js/app/net.js?v=da2335",
@@ -742,7 +742,7 @@ try {
 		"./js/app/places.js": "./js/app/places.js?v=34bdbe",
 		"./js/app/plans.js": "./js/app/plans.js?v=cc94ae",
 		"./js/app/prefs.js": "./js/app/prefs.js?v=42e355",
-		"./js/app/presence.js": "./js/app/presence.js?v=b6120d",
+		"./js/app/presence.js": "./js/app/presence.js?v=d272ee",
 		"./js/app/profile.js": "./js/app/profile.js?v=0fbfa7",
 		"./js/app/quests.js": "./js/app/quests.js?v=5ecc12",
 		"./js/app/records.js": "./js/app/records.js?v=285143",
@@ -761,15 +761,15 @@ try {
 		"./js/app/room-wa.js": "./js/app/room-wa.js?v=7bc27d",
 		"./js/app/room.js": "./js/app/room.js?v=333765",
 		"./js/app/roomkit.js": "./js/app/roomkit.js?v=3cf001",
-		"./js/app/safe.js": "./js/app/safe.js?v=05b67b",
-		"./js/app/scene3d.js": "./js/app/scene3d.js?v=7ec87d",
+		"./js/app/safe.js": "./js/app/safe.js?v=3cc643",
+		"./js/app/scene3d.js": "./js/app/scene3d.js?v=a6c4ec",
 		"./js/app/seating.js": "./js/app/seating.js?v=d102e0",
 		"./js/app/seats.js": "./js/app/seats.js?v=0eb42d",
 		"./js/app/settings.js": "./js/app/settings.js?v=ddfc3f",
 		"./js/app/shop.js": "./js/app/shop.js?v=9080d4",
 		"./js/app/speaker.js": "./js/app/speaker.js?v=3bb4da",
 		"./js/app/store.js": "./js/app/store.js?v=d80616",
-		"./js/app/timer.js": "./js/app/timer.js?v=776b83",
+		"./js/app/timer.js": "./js/app/timer.js?v=12db9c",
 		"./js/app/timerview.js": "./js/app/timerview.js?v=155765",
 		"./js/app/toast.js": "./js/app/toast.js?v=2d1d95",
 		"./js/app/today.js": "./js/app/today.js?v=5432c4",
@@ -777,7 +777,7 @@ try {
 		"./js/app/together.js": "./js/app/together.js?v=d6a714",
 		"./js/app/town.js": "./js/app/town.js?v=d4b623",
 		"./js/app/village.js": "./js/app/village.js?v=e33395",
-		"./js/app/visit.js": "./js/app/visit.js?v=390c66",
+		"./js/app/visit.js": "./js/app/visit.js?v=6e4635",
 		"./js/app/words.js": "./js/app/words.js?v=ac2710",
 		"./js/avatar.js": "./js/avatar.js?v=ab583a",
 		"./js/chairs.js": "./js/chairs.js?v=cf9fd6",
@@ -876,8 +876,8 @@ import "./js/app/coach.js";
 import "./js/app/creator.js";
 import "./js/app/hello.js";
 </script>
-<link rel="preload" as="style" href="./js/app/app.css?v=1f646e">
-<link rel="modulepreload" href="js/app/scene3d.js?v=7ec87d" fetchpriority="low">
+<link rel="preload" as="style" href="./js/app/app.css?v=74139f">
+<link rel="modulepreload" href="js/app/scene3d.js?v=a6c4ec" fetchpriority="low">
 <link rel="modulepreload" href="js/app/town.js?v=d4b623" fetchpriority="low">
 <link rel="modulepreload" href="js/app/village.js?v=e33395" fetchpriority="low">
 <link rel="modulepreload" href="vendor/three-0.170.0/three.module.min.js" fetchpriority="low">
@@ -891,7 +891,7 @@ import "./js/app/hello.js";
 </head>
 <body>
 <div id="first"><p>町を準備しています…</p></div>
-<link rel="stylesheet" href="./js/app/app.css?v=1f646e" id="css">
+<link rel="stylesheet" href="./js/app/app.css?v=74139f" id="css">
 <noscript><div class="nojs"><h1>みんなで集中する、勉強の町 Focusfamily</h1><p>町を歩いて部屋に入り、席に座って、みんなと静かに勉強する中学生・高校生のためのアプリです。集中するためのタイマー、勉強の記録、共通テストや定期テストの本番タイマーがあります。登録、カメラ、マイクはいりません。いまは無料です。</p><p>このブラウザでは、町を動かすプログラム（ジャバスクリプト）が止められています。ブラウザの設定で許可してから、もう一度開いてください。</p><p><a href="about/">Focusfamilyとは</a><a href="parents/">保護者の方へ</a><a href="teachers/">先生の方へ</a><a href="privacy/">プライバシー</a><a href="rules/">利用のルール</a><a href="help/">こまったときは</a></p></div></noscript>
 <div class="scene" id="hdScene" data-scene="record"></div>
 <header id="hd">

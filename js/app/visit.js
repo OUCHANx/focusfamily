@@ -31,7 +31,7 @@ export {Visit};
    What friends see of the own home is sent only while the student has said yes, and nothing but the things that stand in the garden and the look of the figure. */
 Object.assign(I18N.ja, {
 	vsH: "遊びに行ける家",
-	vsTold: "行くと、相手にあなたの名前が伝わります。",
+	vsTold: "家をえらぶと、相手にあなたの名前が伝わります。",
 	vsMore: "もっと見る",
 	vsGo: "家におじゃまする",
 	vsGoA: "{n}の家に遊びに行く",
@@ -47,6 +47,7 @@ Object.assign(I18N.ja, {
 	vsIsOn: "友だちが、この家に遊びに来られます",
 	vsIsOff: "家は、だれにも見えません",
 	vsSoon: "つながりしだい、だれにも見えなくなります",
+	vsLeft: "この家は、新しいスマホに引っこしました。見せるかどうかは、新しいスマホの「設定」で変えられます",
 	vsSee: "見えるのは、庭に置いたものと、あなたのキャラクターだけです",
 	vsOut: "いまは、この家を見られません。もとの場所にもどりました。",
 	vsTurn: "もとの場所にもどっています…",
@@ -55,6 +56,9 @@ Object.assign(I18N.ja, {
 });
 /* a thing of the catalogue, and no name from inside the language */
 const known = k => Object.prototype.hasOwnProperty.call(CATALOG, k);
+/* was it pressed with the keyboard? Then the next button that makes sense has the focus afterwards: what was pressed has often gone from the screen */
+const byKeys = () => !!document.activeElement?.matches(":focus-visible");
+const hold = id => $(id).focus({preventScroll: true});
 const Visit = {
 	/* does this server know homes? Remembered with the number of its newest file (Circle.lv) */
 	get on() {
@@ -168,20 +172,26 @@ const Visit = {
 		}
 		this.going = true;
 		this.back = false;
+		const keys = byKeys();
 		/* what there is to say is said when the cover has gone */
-		return (this.trip = this.setOut(h, clear).then(k => k && msg(k)));
+		return (this.trip = this.setOut(h, clear).then(k => {
+			if (k) msg(k);
+			if (keys && this.of) hold($("b-vch").hidden || $("b-vch").disabled ? "b-vbye" : "b-vch");
+		}));
 	},
 	async setOut(h, clear) {
 		/* on a slow line the way begins before the answer is there: a tap that shows nothing is pressed twice */
 		let off = false;
-		const f = Friends.list.find(x => x.handle === h),
+		const at = () => [placeNow(), P.seat].join(),
+			was = at(),
+			f = Friends.list.find(x => x.handle === h),
 			start = g => {
 				if (off || this.back) return;
 				off = true;
 				clear();
 				Travel.start("my", t("vsWay", {n: this.name(g)}));
 			},
-			late = setTimeout(() => f && this.going && !switching && start(f), 400);
+			late = setTimeout(() => f && this.going && !switching && at() === was && start(f), 400);
 		try {
 			/* where no 3D stands there is nothing to go to, and the friend is told of nobody */
 			const stop = new Promise(r => (this.stop = r)),
@@ -198,7 +208,7 @@ const Visit = {
 			}
 			this.looks.set(h, g.look);
 			/* the answer took a moment: a session may have begun, or the student has gone somewhere else */
-			if (switching || this.busy()) return "";
+			if (switching || this.busy() || at() !== was) return "";
 			start(g);
 			await walk(() => {
 				g.chair = this.of ? this.of.chair : P.seat;
@@ -408,6 +418,16 @@ const Visit = {
 		if (data === "moved") Presence.moveOn();
 		return error ? null : data;
 	},
+	/* 見せる goes in two steps: first the mark that the server has given to the last 見せない, then the word together with it. When a 見せない has come in between, the answer is "old": so a word that was held up
+	   on its way opens nothing any more. Between the two steps it is looked once more whether the student still wants it: another window may have been quicker */
+	async unlock(x) {
+		const wish = () => [this.on, this.mem.on, this.mem.n, this.mem.w0].join(),
+			w = wish(),
+			d = await this.tell("home_state", {p_seen: this.mem.seen || null});
+		return d && typeof d === "object" && wish() === w
+			? this.tell("home_save", {p: {on: true, closed: d.closed ?? null, ...x}})
+			: null;
+	},
 	/* opens or closes the home on the server. Every sending leaves a mark at its start and at its end: when another tab has sent the other word meanwhile, nobody knows which of the two came last */
 	async put(v) {
 		const rest = (this.rest = {k: v, at: performance.now() + 20e3}),
@@ -416,7 +436,7 @@ const Visit = {
 			was = this.mem;
 		this.keep({on: v && was.on === undefined ? null : was.on, srv: undefined, [own]: uid()});
 		if (v) this.sentAt = performance.now();
-		const r = await this.tell("home_save", {p: v ? {on: true, ...x} : {on: false}}),
+		const r = v ? await this.unlock(x) : await this.tell("home_save", {p: {on: false}}),
 			alone = this.mem[other] === was[other],
 			no = v && ["bad", "no", "slow"].includes(r);
 		if (!alone) this.keep({[own]: uid(), srv: undefined});
@@ -461,7 +481,11 @@ const Visit = {
 			const ok = Presence.online && (!v || this.on) && (await this.put(v)) === "ok";
 			if (last()) {
 				if (v && ok) this.keep({on: true});
-				msg(v ? (ok ? "vsIsOn" : Presence.online ? "fr_error" : "pvOff") : this.late ? "vsSoon" : "vsIsOff");
+				/* heard just now that the account has gone to another phone: that has been said already (Presence.moveOn), and nothing is promised here any more */
+				if (!Presence.left)
+					msg(
+						v ? (ok ? "vsIsOn" : Presence.online ? "fr_error" : "pvOff") : this.late ? "vsSoon" : "vsIsOff"
+					);
 			}
 			Safe.card();
 			return ok;
@@ -472,10 +496,21 @@ const Visit = {
 		const m = this.mem;
 		return m.on !== undefined && !m.on && ![false, null].includes(m.srv);
 	},
-	/* this device gives the account up (設定, この端末のデータも消す): nobody could close the home later. Four seconds at most */
+	/* this device gives the account up (設定, この端末のデータも消す): nobody could close the home later. Four seconds at most. False: friends may still see it */
 	async bye() {
-		if (Circle.lv >= 16 && Presence.online && !Presence.left && ![false, null].includes(this.mem.srv))
-			await Promise.race([this.put(false), new Promise(r => setTimeout(r, 4e3))]);
+		const m = this.mem;
+		/* there is nothing to close, or the account has gone to another phone together with the home */
+		if (
+			Circle.lv < 16 ||
+			Presence.left ||
+			[false, null].includes(m.srv) ||
+			(m.srv === undefined && m.on === undefined)
+		)
+			return true;
+		return (
+			Presence.online &&
+			(await Promise.race([this.put(false), new Promise(r => setTimeout(r, 4e3))])) === "ok"
+		);
 	},
 	/* once a second (Presence). leaving: the page is being put away */
 	due(leaving) {
@@ -575,24 +610,43 @@ const Visit = {
 				)
 				.join(
 					""
-				)}</div><h3 id="bcT">${esc(t(k, {l: "\n", n})).replace("\n", () => two.map(x => `<span class="vs-n">${esc(x)}</span>`).join("、"))}</h3>`;
+				)}</div><h3 id="bcT">${esc(t(k, {l: "\n", n})).replace("\n", () => two.map((x, i) => `<span class="vs-n">${esc(x) + (two[i + 1] ? "、" : "")}</span>`).join(""))}</h3>`;
 		} else {
 			this.keep({askD: day, asks: (this.mem.asks || 0) + 1});
 			Toast.say(t("vsAskT") + t("vsAskP"), document.body);
 			c.innerHTML = `<button type="button" class="x" aria-label="閉じる">✕</button><h3 id="bcT">${esc(t("vsAskT"))}</h3><p>${esc(t("vsAskP"))}</p><div class="acts"><button type="button" class="btn main" data-v="1">${esc(t("vsYes"))}</button><button type="button" class="btn" data-v="">${esc(t("vsNot"))}</button></div>`;
 		}
 		c.hidden = false;
-		c.querySelector(".x").onclick = closeCard;
+		const shut = keys => {
+			closeCard();
+			if (keys) hold("b-inv");
+		};
+		c.querySelector(".x").onclick = () => shut(byKeys());
 		for (const b of c.querySelectorAll("[data-v]"))
 			b.onclick = async () => {
+				const keys = byKeys();
 				for (const x of c.querySelectorAll("[data-v]")) x.disabled = true;
 				const said = this.show(!!b.dataset.v);
 				if (b.dataset.v) await said;
-				closeCard();
+				shut(keys);
 			};
 	}
 };
 $("b-vch").onclick = () => Visit.cheer();
-$("b-vbye").onclick = () => Visit.end();
+$("b-vbye").onclick = async () => {
+	const keys = byKeys();
+	await Visit.end();
+	if (keys && !visiting()) hold("placeChip");
+};
 $("homeOn").onchange = e => Visit.show(e.target.checked);
-document.addEventListener("visibilitychange", () => document.hidden && Visit.due(true));
+/* put away: what has to be closed is sent at once. Back in My Home after a while: who came is asked anew */
+let awayAt = 0;
+document.addEventListener("visibilitychange", () => {
+	if (document.hidden) {
+		awayAt = now();
+		Visit.due(true);
+	} else if (awayAt && now() - awayAt > 5 * 60e3) {
+		Visit.asked = false;
+		Visit.homeAt = -1e9;
+	}
+});

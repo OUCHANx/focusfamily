@@ -124,22 +124,30 @@ function guests(site, my) {
 		},
 		/* what stands between a camera there and the two, or right before the camera: a thing that covers more than a corner of one of them. Measured at its full size, also while it is away */
 		ray = new THREE.Raycaster(),
+		/* the places on a person that are looked at: height, then from left to right. The head is wide, the body narrow */
+		BODY = [
+			[1.5, -0.24, -0.08, 0.08, 0.24],
+			[1.25, -0.3, -0.15, 0, 0.15, 0.3],
+			[1, -0.24, -0.08, 0.08, 0.24],
+			[0.7, -0.15, 0, 0.15],
+			[0.35, -0.1, 0.1]
+		],
+		AIR = [0.5, 1, 1.5].map(y => [y, -0.36, -0.18, 0, 0.18, 0.36]),
 		inWay = pos => {
 			const out = new Set(),
 				side = new THREE.Vector3(you.z - pos.z, 0, pos.x - you.x).normalize();
 			for (const [g, k] of low) if (k) size(g, 0);
 			for (const [g, b] of room) if (b.distanceToPoint(pos) < 0.7) out.add(g);
-			const wide = [-0.28, 0, 0.28],
-				mid = {x: (you.x + stand.x) / 2, z: (you.z + stand.z) / 2};
+			const mid = {x: (you.x + stand.x) / 2, z: (you.z + stand.z) / 2};
 			/* each of them, and the air between the two: a post there would cut the picture in two */
-			for (const [p, l] of [
-				[you, wide],
-				[stand, wide],
-				[mid, [-0.36, -0.18, 0, 0.18, 0.36]]
+			for (const [p, l, most] of [
+				[you, BODY, 2],
+				[stand, BODY, 2],
+				[mid, AIR, 1]
 			]) {
 				const hits = new Map();
-				for (const y of [0.5, 1, 1.5])
-					for (const k of l) {
+				for (const [y, ...at] of l)
+					for (const k of at) {
 						const d = new THREE.Vector3(p.x, y, p.z).addScaledVector(side, k).sub(pos);
 						ray.far = d.length();
 						ray.set(pos, d.normalize());
@@ -147,7 +155,7 @@ function guests(site, my) {
 							if (!out.has(g) && ray.ray.intersectsBox(b) && ray.intersectObject(g, true).length)
 								hits.set(g, (hits.get(g) || 0) + 1);
 					}
-				for (const [g, n] of hits) if (n > 1) out.add(g);
+				for (const [g, n] of hits) if (n > most) out.add(g);
 			}
 			for (const [g, k] of low) if (k) size(g, k);
 			return out;
@@ -398,6 +406,7 @@ function guests(site, my) {
 		return [quiet < 60e3 ? 80 : 250, "life"];
 	};
 	/* for the tests (tools/visittest.mjs) */
+	Map3D.inside = () => ({camera, both: both.map(p => p.g), room: room.map(([g]) => g)});
 	Map3D.pair = () => ({
 		alive,
 		step,

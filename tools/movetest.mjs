@@ -198,7 +198,7 @@ const settings = async p => {
 	await p.evaluate(() => {
 		document.querySelectorAll("dialog[open]").forEach(d => d.close());
 		document.getElementById("friends").hidden = true;
-		location.hash = "#prefs";
+		location.hash = "#prefs/data";
 	});
 	await W(700);
 };
@@ -238,7 +238,7 @@ try {
 	await setPin("4711", "4711");
 	ok("locked", !!(await until(() => A.evaluate(() => __t.Lock.on))));
 	const kept = await A.evaluate(PRE => localStorage.getItem(PRE + "prefs"), PRE);
-	ok("the number itself is not kept", [/4711/.test(JSON.stringify(JSON.parse(kept).lock)), /^[0-9a-f]{64}$/.test(JSON.parse(kept).lock.h)], [false, true]);
+	ok("the number itself is not kept", [Object.values(JSON.parse(kept).lock).some(x => String(x) === "4711"), /^[0-9a-f]{64}$/.test(JSON.parse(kept).lock.h)], [false, true]);
 	ok("the server follows: the chat is off", !!(await until(async () => (await sql(`select off from chat_members where user_id='${A.id}'`))[0]?.off === true)));
 	if (NEW) ok("…no requests from strangers, no room for friends", !!(await until(async () => {
 		const s = await rpc(A, "my_safety");
@@ -353,11 +353,11 @@ try {
 		ok("…the same @ID, the friend, the group", [N.h, (await rpc(N, "list_friends")).filter(f => f.state === "friend").map(f => f.handle), (await rpc(N, "my_groups")).map(x => x.name)], [A.h, [F.h], ["よるの勉強"]]);
 		ok("…the lock came along; the month of birth did not, the server knows the answer", await N.evaluate(() => [__t.Lock.on, __t.P.birth || "", __t.Chat.grown()]), [true, "", true]);
 		ok("…nothing of the code is left", await N.evaluate(PRE => localStorage.getItem(PRE + "movekey"), PRE), null);
-		ok("…and it says so", !!(await said(N, "引っこしがおわりました")));
+		ok("…and it says so", !!(await said(N, "引っこしが終わりました")));
 		await shot(N, "arrived");
 		await N.evaluate(() => __t.Presence.step());
 		/* the older phone */
-		ok("the older phone: done, with the way to delete", !!(await until(async () => (await txt(A, "#askT")) === "引っこしがおわりました" && (await see(A, "#askD [data-wipe]")), 15e3)));
+		ok("the older phone: done, with the way to delete", !!(await until(async () => (await txt(A, "#askT")) === "引っこしが終わりました" && (await see(A, "#askD [data-wipe]")), 15e3)));
 		await sizes(A, "gone", "#askD");
 		ok("…no more calls, its records are still there", [await A.evaluate(() => __t.Presence.left), await A.evaluate(() => __t.sessions.length)], [true, 40]);
 		await press(A, "#askD [data-wipe]");
@@ -531,6 +531,8 @@ try {
 		const I = await phone("いぬ", G, {sess: 2, ua: IPHONE});
 		await settings(I);
 		await until(() => I.evaluate(() => __t.Install.ios && !!__t.Install.code()));
+		await I.evaluate(() => { location.hash = "#prefs/screen"; });
+		await W(500);
 		await press(I, "#pwaBtn");
 		ok("home screen: the steps with the code, friends go along", [(await txt(I, "#ins1")).includes("引っこしコード"), (await txt(I, "#ins4")).includes("引っこしコードを入れる"), await see(I, "#insFr")], [true, true, false]);
 		await press(I, "#insCopy");
@@ -616,7 +618,7 @@ try {
 		await press(T, "#b-lock");
 		await press(T, "#askD [data-forgot]");
 		await press(T, "#askD [data-yes]");
-		ok("forgotten: the day is said at once", !!(await until(() => T.evaluate(() => __t.msgs.some(m => /^\d+月\d+日から、番号なしでロックをはずせます/.test(m))))));
+		ok("forgotten: the day is said at once", !!(await until(() => T.evaluate(() => __t.msgs.some(m => /^\d+月\d+日から、番号なしで(ロックを)?(はずせます|外せます)/.test(m))))));
 		await shot(T, "forgot-said");
 		await T.evaluate(() => {
 			const D = Date.now;
@@ -661,7 +663,7 @@ try {
 				ok("…leads to the field", await see(Y, "#mvC"), true);
 			} else {
 				ok("closed in the middle: the account, the records and the friend are there after the next start", [Y.h, await Y.evaluate(() => __t.sessions.length), (await rpc(Y, "list_friends")).map(f => f.handle)], [O.h, 3, [Q.h]]);
-				ok("…and it says so", !!(await said(Y, "引っこしがおわりました")));
+				ok("…and it says so", !!(await said(Y, "引っこしが終わりました")));
 			}
 			ok("…the key is gone from the device", await Y.evaluate(PRE => localStorage.getItem(PRE + "movekey"), PRE), null);
 			for (const p of [O, Q, Y]) await p.context().close();
@@ -681,7 +683,7 @@ try {
 		});
 		await sql(`update account_moves set moved_at = now(), box = null where user_id = '${Z.id}'`);
 		await press(Z, "#askD [data-stop]");
-		ok("a code that was already used cannot be stopped: the account has moved", [!!(await until(async () => (await txt(Z, "#askT")) === "引っこしがおわりました")), await Z.evaluate(() => [__t.Presence.left, __t.msgs.some(m => m.includes("使えなくしました"))])], [true, [true, false]]);
+		ok("a code that was already used cannot be stopped: the account has moved", [!!(await until(async () => (await txt(Z, "#askT")) === "引っこしが終わりました")), await Z.evaluate(() => [__t.Presence.left, __t.msgs.some(m => m.includes("使えなくしました"))])], [true, [true, false]]);
 		await Z.context().close();
 	} else {
 		/* older database: this device can still be emptied */
@@ -695,6 +697,8 @@ try {
 		ok("no code on the first screen", await see(A, "[data-mvin]"), false);
 		const I = await phone("いぬ", G, {sess: 2, ua: IPHONE});
 		await settings(I);
+		await I.evaluate(() => { location.hash = "#prefs/screen"; });
+		await W(500);
 		await press(I, "#pwaBtn");
 		ok("home screen: the steps with the copied backup as before", [(await txt(I, "#ins1")).includes("記録をコピー"), await see(I, "#insCopy")], [true, true]);
 	}

@@ -3,6 +3,7 @@
      node scenes.mjs shoot <out folder> [scene ...]     ROOT=<other copy of the app> to photograph another version
                                                         PREFS='{"look":"retro"}' other settings, DPR=2 a finer screen, W=390 H=844 another size,
                                                         AT=12 another hour of the day (7 morning, 12 day, 17 evening, 19 night)
+                                                        CAM=wide another camera of the seat (eye, shoulder, front, wide; auto = what a student gets), SEAT=3 another seat
      node scenes.mjs compare <folder A> <folder B>      prints how many pixels differ; writes the differences to <folder B>/diff
    Scenes: town, town-far, <room>, <room>-seat, home, cc-<n> (creator), cl-<n> (closet preview). CHROME=<path> when Chrome is not installed. */
 import {chromium} from "playwright-core";
@@ -22,7 +23,7 @@ export const LOOKS = [
 ];
 export const ALL = ["town", "town-far", ...ROOMS.flatMap(r => [r, r + "-seat"]), "home", ...LOOKS.map((_, i) => "cc-" + i), "cl-4", "cl-5", "cl-12"];
 /* a static server that hands the page a few inner names of the app, starts it in the wanted scene and re-seeds the random numbers before the scene is built */
-export function serve(ROOT, {plain = false, block = null, sent = null} = {}) {
+export function serve(ROOT, {plain = false, block = null, sent = null, more = h => h} = {}) {
 	const type = {".html": "text/html; charset=utf-8", ".js": "text/javascript", ".json": "application/json", ".webp": "image/webp", ".png": "image/png", ".css": "text/css"};
 	return new Promise(res => {
 		const srv = http.createServer((q, s) => {
@@ -36,7 +37,7 @@ export function serve(ROOT, {plain = false, block = null, sent = null} = {}) {
 			if (f.endsWith("index.html") && !plain) {
 				const h = fs.readFileSync(f, "utf8"), a = 'const stage = $("stage");\n\tlet renderer;', b = "if (P.seat < 0 && !P.city && !(P.mine && P.homeSit && RUN(S.phase))) {";
 				for (const x of [a, b]) if (!h.includes(x)) throw Error("scenes.mjs: the app changed, not found: " + x);
-				return s.end(h.replace(a, "window.__seed();" + a).replace(b, "window.__app={P,S,AVM,openCC,Map3D,ready:()=>buildReady,ccTab:k=>{ccTab=k}};window.__scene();\nif(false){"));
+				return s.end(more(h).replace(a, "window.__seed();" + a).replace(b, "window.__app={P,S,AVM,openCC,Map3D,ready:()=>buildReady,ccTab:k=>{ccTab=k}};window.__scene();\nif(false){"));
 			}
 			fs.createReadStream(f).pipe(s);
 		}).listen(0, () => res(srv));
@@ -60,7 +61,7 @@ export async function cacheNet(ctx, sent = null) {
 }
 export const launch = () => chromium.launch(process.env.CHROME ? {executablePath: process.env.CHROME} : {channel: "chrome"});
 const wait = ms => new Promise(r => setTimeout(r, ms));
-export function freezeInit({scene, look, looks, sessions, prefs = {}, at = 19}) {
+export function freezeInit({scene, look, looks, sessions, prefs = {}, at = 19, cam = "auto", sit = 9}) {
 	/* clock: stands still at 19:00 on a winter day in Japan (or another hour); performance.now() stays at 0 until __jump() */
 	const D = Date, hour = h => D.UTC(2026, 11, 10, h - 9, 0, 0);
 	let T0 = hour(at);
@@ -84,14 +85,14 @@ export function freezeInit({scene, look, looks, sessions, prefs = {}, at = 19}) 
 		const o = P[fn];
 		P[fn] = function (...a) { C.calls++; C.tris += (a[0] === 4 ? a[n] / 3 : a[0] === 5 ? a[n] - 2 : 0) * (k ? a[k] : 1); return o.apply(this, a); };
 	}
-	/* memory of the pictures on the surfaces (drawn in code or from the 3D files), with their smaller copies: 4 bytes a point and a third more */
+	/* memory of the pictures on the surfaces (drawn in code or from the 3D files), with their smaller copies: 4 bytes a point (2 for a picture with two numbers a point: the clouds) and a third more */
 	window.__tex = 0;
 	const sub = P.texSubImage2D, had = new WeakMap();
 	P.texSubImage2D = function (...a) {
 		const i = a.at(-1);
 		if (i && i.width && !a[1]) {
 			/* a picture that is drawn again (when the letters have come) stays in the same memory */
-			const n = (i.width * i.height * 16) / 3, tex = a[0] === this.TEXTURE_2D && this.getParameter(this.TEXTURE_BINDING_2D);
+			const n = (i.width * i.height * (a.at(-3) === this.RG ? 8 : 16)) / 3, tex = a[0] === this.TEXTURE_2D && this.getParameter(this.TEXTURE_BINDING_2D);
 			window.__tex += n - ((tex && had.get(tex)) || 0);
 			if (tex) had.set(tex, n);
 		}
@@ -101,13 +102,14 @@ export function freezeInit({scene, look, looks, sessions, prefs = {}, at = 19}) 
 	const kind = scene.split("-")[0], seat = scene.endsWith("-seat"), home = ["town", "home", "cc", "cl"].includes(kind);
 	/* the room must be known before the page starts: the seats are laid out once, on load */
 	L("prefs", {nick: "テスト", q: "high", onboarded: true, helloD: "2999-12-31", hintN: 9, closetOpen: true, firstDay: "2026-12-01", avatar: look, city: true, map: home ? "grand" : kind, seat: -1, ...prefs});
-	L("cam", "wide");
+	L("cam", cam);
 	if (sessions) L("sessions", [{id: "o", start: T0 - 9e8, end: T0 - 9e8 + 6e4, min: 2000, subj: "", subjName: "", cat: "other", memo: "", mode: 0, pauses: 0}]);
-	const it = [["sofa", 7, 3], ["rug", 7, 5], ["lowtable", 7, 7], ["armchair", 10, 4], ["floorlamp", 10, 2], ["cactus", 11, 7], ["shelf", 13, 3], ["frame", 12, 7], ["bed", 14, 6], ["ctable", 4, 10], ["crate", 6, 10], ["bench", 8, 10], ["lamp", 11, 10], ["bush", 13, 10], ["hydrant", 15, 10], ["watertower", 16, 3], ["house", 3, 5], ["cafe", 19, 6], ["clock", 19, 10]];
-	L("mycity", {items: it.map(([t, x, z], k) => ({k: k + 1, t, x, z, r: 0})), inv: {}, akari: 300, seeded: true, starter: true, kkGift: true, nk: 40});
+	/* one garden as a student would lay it out: a living room on boards beside the house, water, flowers and one small shop further away; no house touches another */
+	const it = [["shelf", 6, 1], ["sofa", 7, 1], ["floorlamp", 9, 1], ["frame", 6, 3], ["rug", 7, 2], ["lowtable", 7, 3], ["armchair", 9, 3, 1], ["bed", 10, 1], ["cactus", 10, 3], ["sakura", 13, 1], ["watertower", 15, 1], ["clock", 18, 5], ["pond", 13, 6], ["bench", 10, 6], ["lamp", 9, 6], ["flower", 12, 5], ["flower", 12, 6], ["ctable", 11, 9], ["crate", 3, 8], ["flower", 4, 8], ["bush", 5, 7], ["tree", 1, 9], ["hydrant", 16, 9], ["vending", 17, 9], ["house", 16, 11], ["cafe", 1, 13]];
+	L("mycity", {items: it.map(([t, x, z, r = 0], k) => ({k: k + 1, t, x, z, r})), inv: {}, akari: 300, seeded: true, starter: true, kkGift: true, nk: 40});
 	window.__scene = () => {
 		const {P} = window.__app, room = !home;
-		P.city = !room && kind !== "home"; P.mine = kind === "home"; P.seat = seat ? 9 : -1;
+		P.city = !room && kind !== "home"; P.mine = kind === "home"; P.seat = seat ? sit : -1;
 		if (room) P.map = kind;
 	};
 }
@@ -116,7 +118,7 @@ export async function shoot(b, url, scene, out) {
 	const ctx = await b.newContext({viewport: phone ? {width: 390, height: 844} : {width: +process.env.W || 1280, height: +process.env.H || 800}, locale: "ja-JP", timezoneId: "Asia/Tokyo", serviceWorkers: "block", bypassCSP: true /* serve() writes into the page, so its fingerprint is no longer right */, deviceScaleFactor: phone ? 2 : +process.env.DPR || 1});
 	await cacheNet(ctx);
 	const L = phone ? LOOKS[+n] : LOOKS[0];
-	await ctx.addInitScript(freezeInit, {scene, look: L.preset ? AVM.applyPreset(AVM.normalize({hair: 0, hc: 0, skin: 0}), L.preset) : L, sessions: true, prefs: JSON.parse(process.env.PREFS || "{}"), at: +(process.env.AT || 19)});
+	await ctx.addInitScript(freezeInit, {scene, look: L.preset ? AVM.applyPreset(AVM.normalize({hair: 0, hc: 0, skin: 0}), L.preset) : L, sessions: true, prefs: JSON.parse(process.env.PREFS || "{}"), at: +(process.env.AT || 19), cam: process.env.CAM || "auto", sit: +(process.env.SEAT || 9)});
 	const p = await ctx.newPage(), errs = [];
 	p.on("pageerror", e => errs.push(e.message)); p.on("console", m => { if (m.type() === "error") errs.push(m.text()); });
 	await p.goto(url + "/index.html#room");

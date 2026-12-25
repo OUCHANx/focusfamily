@@ -4,6 +4,7 @@
      - a family of keys that is put together at run time has a gap (FAMILIES below),
      - a Japanese text has English in it, or English is written directly into the page or into a program: texts, pieces of HTML,
        signs of the 3D world, placeholders, names for the screen reader (onscreen.mjs finds them; allowed words: japanese.mjs).
+     - an emoji stands anywhere in the page or in js/ (icons are drawn by ourselves).
    Keys nobody uses are only listed.
      node dictcheck.mjs            (ROOT=/other/checkout for another copy)
    How a key is found: every t(…), msg(…), Toast.show(…) and data-i is followed to the texts it can be (source.mjs). */
@@ -52,7 +53,8 @@ const FAMILIES = {
 	"goal_*": () => list("GOALS"),
 	"st_*": () => list("ST"),
 	"mix_*": () => list("MIX"),
-	"cam_*": () => list("CAMS"),
+	/* one line of why for every place, and for My Home */
+	"why_*": () => [...list("ROOMS"), "my"],
 	"it_*": () => list("CATALOG"),
 	"own_*": () => list("EXAM_KINDS"),
 	/* the templates of the plan: KINDS of js/plan.js */
@@ -65,6 +67,7 @@ const FAMILIES = {
 /* t(something) where the program alone does not show what it can be: written as in index.html, with the keys, or with the reason why there is nothing to check */
 const OPEN = {
 	"el.dataset.i": "the data-i of the page: checked where it is written",
+	"x.dataset.i": "the words of the sign beside the place (netChip), checked where they are written",
 	'$("netChip").dataset.i': "checked where it is written",
 	'$("demoNote").dataset.i': "checked where it is written",
 	"k": "Toast.show: messages that waited in the queue, checked where msg(…) is called",
@@ -207,6 +210,12 @@ for (const f of ["index.html", "admin.html", ...fs.readdirSync(path.join(ROOT, "
 		const s = clean(m[1].replace(/&\w+;/g, "")).trim();
 		if (english(s, RULE) && !HIDDEN.has(s) && !/^<title/.test(s)) wrong(`${f}:${p.body.slice(0, m.index).split("\n").length}: English on the page: ${s.slice(0, 80)}`);
 	}
+}
+
+/* ---------- no emoji: every device draws them in its own way. Pictures come from js/icons.js; ✕ and ✦ are letters of our own font ---------- */
+for (const f of ["index.html", "admin.html", ...fs.readdirSync(path.join(ROOT, "js"), {recursive: true}).filter(f => f.endsWith(".js")).map(f => path.join("js", f))]) {
+	const s = fs.readFileSync(path.join(ROOT, f), "utf8");
+	for (const m of s.matchAll(/[\u{1F000}-\u{1FAFF}\u2600-\u26FF\u2700-\u2714\u2716-\u2725\u2727-\u27BF]/gu)) wrong(`${f}:${s.slice(0, m.index).split("\n").length}: emoji ${m[0]}`);
 }
 
 /* ---------- the answer ---------- */

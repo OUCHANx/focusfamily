@@ -3,7 +3,7 @@
 What a student gets, when, and why. The rules stand in `js/day.js`, `js/journey.js` and `js/quests.js` (no screen, no storage: it is handed the records and answers), the screen in `index.html` (`const Day`, `today's goal on the screen`). `node tools/daytest.mjs` checks both. Change the numbers here and there in the same commit.
 
 ## The three rules behind it
-1. **It is fine to stop.** Every day has an end that can be reached. When the goal is reached the app says so and does not ask for more: from that card on the quiet answer is the orange one, no next station is named, and the break ends with ここまでにしますか？.
+1. **It is fine to stop.** Every day has an end that can be reached. When the goal is reached the app says so and does not ask for more: from that card on the quiet answer is the blue one, no next station is named, and the break ends with ここまでにしますか？.
 2. **Nothing is taken away.** No counter jumps back to 0, no list of what was missed, no points lost, no word like 途切れた or 失敗. The best record is always shown.
 3. **While a session runs there is nothing but the time.** No ring, no tasks, no points.
 
@@ -20,9 +20,9 @@ What a student gets, when, and why. The rules stand in `js/day.js`, `js/journey.
 | 今日の目標まで集中する | the goal is reached | 10 |
 | one that changes | see below | 5 |
 
-The one that changes: ten minutes of the subject that was marked むずかしかった yesterday, if there is one; otherwise by turns a second subject and one to-do of 今日やること. The ten minutes also stand as the first line of 今日やること; one tap sets subject and length. With only one subject it is always the to-do.
+The one that changes: ten minutes of the subject that was marked 難しかった yesterday, if there is one; otherwise by turns a second subject and one to-do of 今日やること. The ten minutes also stand as the first line of 今日やること; one tap sets subject and length. With only one subject it is always the to-do.
 
-Records typed in (手入力) fill the ring and give the stamp, but no task is paid for them: 「手入力をふくむので、あかりはつきません」 stands beside the goal until the timer alone gets there (`E` in `js/day.js` holds the measured records).
+Records typed in (手入力) fill the ring and give the stamp, but no task is paid for them: 「手入力を含むので、あかりはつきません」 stands beside the goal until the timer alone gets there (`E` in `js/day.js` holds the measured records).
 
 They are paid by themselves with the reward card. What was done but not paid yet (a to-do ticked after the last session, a session in strict mode) comes with the next card within 7 days. A task that was not done is never mentioned again.
 
@@ -49,14 +49,14 @@ One per minute, and a bonus for finishing:
 - Why: with the same bonus for every length, five sessions of 5 minutes paid more than twice as much as one of 25.
 
 ## Records typed in, corrected, deleted
-- 記録を足す in きろく: subject, minutes (1 to 600), day, note, how it went; marked 手入力. It counts in the student's own sums, the goal, the week and the subject goals, never for あかり, places, looks, quests, the story, the profile or a ranking, and it is never sent (`timed` in `index.html` = the records without them).
+- 記録を足す in 記録: subject, minutes (1 to 600), day, note, how it went; marked 手入力. It counts in the student's own sums, the goal, the week and the subject goals, never for あかり, places, looks, quests, the story, the profile or a ranking, and it is never sent (`timed` in `index.html` = the records without them).
 - Every record can be corrected. A measured one can only become shorter (its first length stays in `was`). Deleting has 元に戻す for 5 seconds. あかり that were paid stay; places and looks follow the records; a stamp that is not true any more goes unless it was paid.
 - A record that was sent is deleted on the server (`delete_session`, schema14.sql) and sent again under the same id when it still exists. Until there is a connection and the function, the ids wait (`sessdel`).
 
 ## The reward card
 - **Order**: minutes and あかり, what opened, rest, how it went and the to-do, today's goal, tomorrow, what was paid, the next station. What opened must be in sight without scrolling at 390x664, 360x640 and 320x568: on such a card the line about tomorrow is left out, and on low screens also the subject and the next station; several tasks become one line.
 - A thing is only paid when the student did it: the furniture of a new home (`STARTER`) does not count as placed.
-- One tap, never needed: よくできた / まあまあ / むずかしかった (`feel` in the record, only on the device, no あかり for it), and the to-do of the session with a box to tick. Not on the very first card.
+- One tap, never needed: よくできた / まあまあ / 難しかった (`feel` in the record, only on the device, no あかり for it), and the to-do of the session with a box to tick. Not on the very first card.
 - Quests that are finished are paid in the same card, together with the tasks (`Day.card`, `Quests.settle`): three lines at most, one on a low screen. What was finished without a session can still be taken in the quest book.
 - **One offer on a card**, the first of the list `OFFERS` in `index.html` that is due: a new part of the story, backup, home screen, exam date (受験, three cards at most), a plan for tomorrow, the way to My Home. A new offer goes into this list and nowhere else.
 - **The first reward** is three short cards (`First`): what was earned and what あかり are for; the character is born and gets a name (it stays on the device, `prefs.spName`); tomorrow, and what is open now. とばす and ✕ end them.
@@ -105,7 +105,7 @@ Words and the order of the two answers; the welcome card does not come from 23:0
 |---|---|---|---|
 | 23:00 to 04:00 | once a night: おそい時間になりました。… | 今日はここまで (ends the break too) | 5 / 10 min |
 | three hours in a day, and each three after that | 今日は…集中しました。長めに休みましょう。 | 休憩する | 20 min |
-| 90 minutes with no break of 4 minutes | …つづけて集中しました。すこし休みましょう。 | 休憩する | 10 min |
+| 90 minutes with no break of 4 minutes | …続けて集中しました。すこし休みましょう。 | 休憩する | 10 min |
 
 もう1回集中する is always there as the second button. After a break at night, or once the goal is reached, the card asks ここまでにしますか？
 
@@ -114,7 +114,7 @@ Words and the order of the two answers; the welcome card does not come from 23:0
 - あしたの同じ時間に予定を入れる saves a calendar file made on the device (`calFile`), once a day, not for sessions that began after 22:30 or before 5:00.
 
 ## The welcome card
-On the first opening of a study day (`Hello`, `prefs.helloD`): name, yesterday's minutes, the days of this week, the first open to-do (or today's subjects of the plan) and one button that starts the timer with the last room, subject and length. After three days away, or with no record yet: ten minutes, for this one session only (`startOnce`: もう1回 knows them, the usual length comes back). The timetable of 定期テスト starts from here, and from つづきから, only when the student has chosen it himself. Never at night, on the first day, over a running session, or when today already has a record.
+On the first opening of a study day (`Hello`, `prefs.helloD`): name, yesterday's minutes, the days of this week, the first open to-do (or today's subjects of the plan) and one button that starts the timer with the last room, subject and length. After three days away, or with no record yet: ten minutes, for this one session only (`startOnce`: もう1回 knows them, the usual length comes back). The timetable of 定期テスト starts from here, and from 続きから, only when the student has chosen it himself. Never at night, on the first day, over a running session, or when today already has a record.
 
-## はなれた時間
-Minutes in which the screen was off or another app was in front are written into the record as はなれた時間. They are shown as they are, with the note that studying on paper is among them. They change neither the minutes nor the reward, and stay on the device.
+## 離れた時間
+Minutes in which the screen was off or another app was in front are written into the record as 離れた時間. They are shown as they are, with the note that studying on paper is among them. They change neither the minutes nor the reward, and stay on the device.

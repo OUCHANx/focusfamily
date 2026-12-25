@@ -9,94 +9,170 @@
 <meta name="description" content="Focusfamilyが、どんなデータを、どこに、いつまで残すか。だれに見えるか。消したいときはどうするか。">
 <meta property="og:type" content="article"><meta property="og:site_name" content="Focusfamily"><meta property="og:locale" content="ja_JP"><meta property="og:title" content="プライバシー"><meta property="og:description" content="Focusfamilyが、どんなデータを、どこに、いつまで残すか。だれに見えるか。消したいときはどうするか。"><meta property="og:url" content="https://ouchanx.github.io/focusfamily/privacy/"><meta property="og:image" content="https://ouchanx.github.io/focusfamily/assets/og.jpg"><meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://ouchanx.github.io/focusfamily/privacy/">
-<link rel="icon" type="image/png" sizes="48x48" href="../assets/icon-48.png"><link rel="apple-touch-icon" href="../assets/icon-180.png"><meta name="theme-color" content="#f4e9d4">
-<link rel="stylesheet" href="../assets/fonts/zen-maru.css">
+<link rel="icon" type="image/png" sizes="48x48" href="../assets/icon-48.png"><link rel="apple-touch-icon" href="../assets/icon-180.png"><meta name="theme-color" content="#a3d8ff" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#151c50" media="(prefers-color-scheme:dark)">
+<link rel="stylesheet" href="../assets/fonts/ff-maru.css">
 <style>
-@font-face{font-family:"Zen Maru Gothic";font-weight:500;font-display:swap;src:url(../assets/fonts/zen-maru-500-a.woff2) format("woff2");unicode-range:U+0-FFFF}
-@font-face{font-family:"Zen Maru Gothic";font-weight:700;font-display:swap;src:url(../assets/fonts/zen-maru-700-a.woff2) format("woff2");unicode-range:U+0-FFFF}
-@font-face{font-family:"Zen Maru Gothic";font-weight:900;font-display:swap;src:url(../assets/fonts/zen-maru-900-a.woff2) format("woff2");unicode-range:U+0-FFFF}
-:root{--bg:#f4e9d4;--ink:#4a3020;--fs-4:17px;--wax:#9a4f0c;--lamp-deep:#d9730d;--r-s:8px;--space-3:12px;--space-2:8px;--hit:44px;--space-4:16px;--edge:#8a6040;--r-m:16px;--card:#fffaf0;--ledge:#c9a87e;--fs-3:15px;--r-l:22px;--sh-1:0 3px 0 var(--ledge),0 4px 10px rgba(40,20,10,.18);--space-5:24px;--space-6:32px;--fs-6:26px;--line:rgba(110,72,40,.22);--fs-5:20px;--space-1:4px;--lamp:#ff9a4a;--lamp-ledge:#b85d18;--on-lamp:#3a1d08;--fs-2:13px;--soft:#6b513b;--space-7:48px;--fs-7:34px}
+@font-face{font-family:"FF Maru";font-weight:500;font-display:swap;src:url(../assets/fonts/ff-maru-500-a.woff2) format("woff2");unicode-range:U+0-FFFF}
+@font-face{font-family:"FF Maru";font-weight:700;font-display:swap;src:url(../assets/fonts/ff-maru-700-a.woff2) format("woff2");unicode-range:U+0-FFFF}
+@font-face{font-family:"FF Maru";font-weight:800;font-display:swap;src:url(../assets/fonts/ff-maru-800-a.woff2) format("woff2");unicode-range:U+0-FFFF}
+:root{--head:104px;--bg:#e6f0ff;--ink:#26305f;--fw-text:500;--fs-3:1rem;--lh-story:1.9;--ls-text:.02em;--wax:#1a66cf;--lamp2:#1a66cf;--r-s:8px;--pic-m:30px;--row2:54px;--space-5:24px;--sc-sky1:#a3d8ff;--sc-sky2:#e6f5ff;--space-3:12px;--space-2:8px;--hit:44px;--fs-4:1.125rem;--fw-title:800;--space-1:4px;--space-4:16px;--edge:#cfdcf5;--r-m:16px;--card:#fff;--ledge:#b9caee;--fw-strong:700;--lh-tight:1.35;--pic-s:20px;--hit-l:52px;--shine:linear-gradient(180deg,#3d8ff3 0,#1c6fe0 38%);--lamp:#1c6fe0;--lamp-ledge:#114fae;--on-lamp:#fff;--sun:#ffc93c;--r-l:24px;--sh-1:0 3px 0 var(--ledge),0 6px 14px rgba(var(--shade),.14);--shade:38,48,95;--fs-6:1.625rem;--pic-l:46px;--fs-5:1.25rem;--space-6:32px;--fs-2:.875rem;--lh-body:1.7;--soft:#545f8d;--lh-small:1.5;--line:#d8e3f7;--card2:#eef4ff;--space-7:48px;--pick-edge:#1c6fe0;--pick:#dbe8ff;--pick-ink:#134fa8;--fs-7:2.25rem;--sc-star:transparent;--sc-moon:transparent;--sc-ray:rgba(255,229,140,.45);--sc-day:#ffd968;--sc-cloud2:#dbe6fb;--sc-cloud:#ffffff;--sc-far:#a5d9c6;--sc-mid:#8fd1a0;--sc-grass:#92d876;--sc-navy:#34418a;--sc-sun:#ffc93c;--sc-wall2:#ecd8c6;--sc-win:#b9e2ff;--sc-trim:#ffffff;--sc-wall:#fff1da;--sc-navy1:#5464b4;--sc-teal:#2fb2ab;--sc-brick:#dd8360;--sc-red:#ff7f5f;--sc-glow:transparent;--sc-red2:#e2603f;--sc-lamp:#fff3c4;--sc-red1:#ffa387;--sc-brick2:#c46d4d;--sc-wood:#9a6447;--sc-grass2:#7cc863;--sc-leaf2:#47a363;--sc-leaf:#6cc36b;--sc-leaf1:#9ade7d;--sc-pink2:#ec7ba6;--sc-pink:#ff9cbf;--sc-pink1:#ffc5da;--sc-wood2:#6f452f;--sc-stone:#d9d6ea;--sc-glass:#cfeeff;--sc-sun2:#eda631;--sc-water:#74bff5;--sc-lilac:#8a73dd;--sc-lilac2:#6e57c4;--sc-lilac1:#cdc0fb}
+@media screen and (prefers-color-scheme:dark){:root{--bg:#141b45;--ink:#fff;--ls-text:.03em;--wax:#93cbff;--lamp2:#93cbff;--sc-sky1:#151c50;--sc-sky2:#3c4b9a;--fw-title:700;--edge:#4c59a6;--card:#263069;--ledge:#111843;--shine:linear-gradient(180deg,#4797f6 0,#1c6fe0 38%);--lamp:#1c6fe0;--lamp-ledge:#0f3f8c;--on-lamp:#fff;--shade:4,6,22;--soft:#c5cdf3;--line:#3a4689;--card2:#313d7e;--pick-edge:#8fc6ff;--pick:#35509f;--pick-ink:#fff;--sc-star:#fff3c4;--sc-moon:#ffe9a8;--sc-ray:transparent;--sc-day:transparent;--sc-cloud2:#46539f;--sc-cloud:#5b69b8;--sc-far:#3f5796;--sc-mid:#3c6590;--sc-grass:#3c7a7c;--sc-navy:#1d2662;--sc-sun:#f7c14d;--sc-wall2:#a196bc;--sc-win:#ffd970;--sc-trim:#adb0ed;--sc-wall:#ada7cd;--sc-navy1:#33407f;--sc-teal:#247da5;--sc-brick:#975e64;--sc-red:#ad5b64;--sc-glow:rgba(255,217,112,.28);--sc-red2:#9a4748;--sc-lamp:#ffe9a3;--sc-red1:#ad7386;--sc-brick2:#865054;--sc-wood:#6b4a4f;--sc-grass2:#33696c;--sc-leaf2:#347367;--sc-leaf:#4c886e;--sc-leaf1:#6b9a7d;--sc-pink2:#a159a1;--sc-pink:#ad6fb6;--sc-pink1:#ad8acd;--sc-wood2:#4e353a;--sc-stone:#9495db;--sc-glass:#6f86cf;--sc-sun2:#c98f3c;--sc-water:#4b7fd0;--sc-lilac:#6054d0;--sc-lilac2:#4e41ba;--sc-lilac1:#8c86ea}}
 *{box-sizing:border-box}
-html{color-scheme:light;-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:500 var(--fs-4)/1.8 "Zen Maru Gothic","Hiragino Maru Gothic ProN","Yu Gothic UI","Noto Sans JP",sans-serif;overflow-wrap:anywhere}
+html{color-scheme:light dark;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:var(--fw-text) var(--fs-3)/var(--lh-story) "FF Maru","Hiragino Maru Gothic ProN","Yu Gothic UI","Noto Sans JP",sans-serif;overflow-wrap:anywhere;letter-spacing:var(--ls-text);line-break:strict}
 a{color:var(--wax);text-underline-offset:3px}
-:focus-visible{outline:3px solid var(--lamp-deep);outline-offset:2px;border-radius:var(--r-s)}
-.top,main,footer{width:min(100% - 2*var(--space-3),44rem);margin-inline:auto}
-.top{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);padding:var(--space-3) 0}
-.name{display:flex;align-items:center;gap:var(--space-2);min-height:var(--hit);font-weight:900;color:var(--ink);text-decoration:none}
+:focus-visible{outline:3px solid var(--lamp2);outline-offset:3px;border-radius:var(--r-s)}
+.ic{flex:none;width:var(--pic-m);height:var(--pic-m)}
+.head{position:relative;height:calc(var(--row2) + var(--head) + var(--space-5) + env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px);overflow:hidden;background:linear-gradient(var(--sc-sky1),var(--sc-sky2))}
+.scene-art{position:absolute;left:0;bottom:0;display:block;width:100%;height:var(--head)}
+.top,main,footer{width:min(100% - 2*var(--space-3),46rem);margin-inline:auto}
+.top{position:relative;display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);padding:var(--space-3) 0}
+.name{display:flex;align-items:center;gap:var(--space-2);min-height:var(--hit);font-size:var(--fs-4);font-weight:var(--fw-title);color:var(--ink);text-decoration:none}
 .name img{border-radius:var(--r-s)}
-.btn{display:inline-flex;align-items:center;min-height:var(--hit);padding:0 var(--space-4);border:2px solid var(--edge);border-radius:var(--r-m);background:var(--card);box-shadow:0 3px 0 var(--ledge);color:var(--ink);font-size:var(--fs-3);font-weight:700;text-decoration:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);min-height:var(--hit);padding:var(--space-1) var(--space-4);border:2px solid var(--edge);border-radius:var(--r-m);background:var(--card);box-shadow:0 3px 0 var(--ledge);color:var(--ink);font-size:var(--fs-3);font-weight:var(--fw-strong);line-height:var(--lh-tight);text-decoration:none}
+.btn .ic{width:var(--pic-s);height:var(--pic-s)}
 .btn:active{transform:translateY(3px);box-shadow:none}
-main{background:var(--card);border:2px solid var(--edge);border-radius:var(--r-l);box-shadow:var(--sh-1);padding:var(--space-5) var(--space-4) var(--space-6)}
-h1,h2,h3{line-height:1.35;text-wrap:balance;word-break:auto-phrase}
-h1{margin:0;font-size:var(--fs-6);font-weight:900}
-h2{margin:var(--space-6) 0 var(--space-2);padding-top:var(--space-5);border-top:2px solid var(--line);font-size:var(--fs-5);font-weight:900}
-h3{margin:var(--space-5) 0 var(--space-1);font-size:var(--fs-4);font-weight:700}
-p{margin:var(--space-2) 0;text-wrap:pretty}
-ul,ol{margin:var(--space-2) 0;padding-left:1.3em}
-ol{padding-left:1.6em}
-li{margin:var(--space-1) 0}
-li::marker{color:var(--lamp-deep)}
-.lead{margin-bottom:var(--space-4)}
-.open{font-weight:700}
-.calls{display:flex;flex-wrap:wrap;gap:var(--space-3)}
-.main{background:var(--lamp);border-color:var(--lamp-ledge);box-shadow:0 3px 0 var(--lamp-ledge);color:var(--on-lamp)}
+.btn.main{min-height:var(--hit-l);padding-inline:var(--space-5);border:0;background:var(--shine) var(--lamp);box-shadow:0 4px 0 var(--lamp-ledge);color:var(--on-lamp);font-size:var(--fs-4)}
+.btn.main svg{width:var(--pic-s);height:var(--pic-s);fill:var(--sun)}
+main{position:relative;margin-top:calc(-1*var(--space-5))}
+.sec{margin:0 0 var(--space-4);padding:var(--space-4) var(--space-4) var(--space-5);border:2px solid var(--edge);border-radius:var(--r-l);background:var(--card);box-shadow:var(--sh-1)}
+h1,h2,h3{line-height:var(--lh-tight);text-wrap:balance;word-break:auto-phrase}
+h1{display:flex;align-items:center;gap:var(--space-3);margin:var(--space-1) 0 var(--space-3);font-size:var(--fs-6);font-weight:var(--fw-title)}
+h1 .ic{width:var(--pic-l);height:var(--pic-l)}
+h2{margin:var(--space-1) 0 var(--space-3);font-size:var(--fs-5);font-weight:var(--fw-title);scroll-margin-top:var(--space-5)}
+h3{margin:var(--space-5) 0 var(--space-1);font-size:var(--fs-4);font-weight:var(--fw-strong)}
+p{margin:var(--space-2) 0}
+p,li,figcaption,dd{text-wrap:pretty;word-break:auto-phrase}
+.sec>:last-child,.sec>:last-child>:last-child{margin-bottom:0}
+p:has(>.main){margin:var(--space-4) 0}
+ul,ol{margin:var(--space-3) 0;padding:0;list-style:none}
+li{position:relative;margin:var(--space-2) 0;padding-left:var(--space-5)}
+ul>li::before{content:"";position:absolute;left:var(--space-1);top:calc(1em*var(--lh-story)/2);width:10px;height:10px;margin-top:-5px;border-radius:50%;background:var(--sun)}
+li li{margin:var(--space-1) 0}
+ol{counter-reset:n}
+ol>li{padding-left:calc(var(--space-6) + var(--space-2));min-height:var(--space-6);counter-increment:n}
+ol>li::before{content:counter(n);position:absolute;left:0;top:0;width:var(--space-6);height:var(--space-6);border-radius:50%;background:var(--lamp);color:var(--on-lamp);font-weight:var(--fw-title);line-height:var(--space-6);letter-spacing:0;text-align:center}
+.open{font-weight:var(--fw-strong)}
+.calls{display:flex;flex-wrap:wrap;gap:var(--space-3);margin:var(--space-4) 0}
 figure{margin:var(--space-5) 0}
 figure img{display:block;width:100%;height:auto;border-radius:var(--r-m)}
 figure .tall{width:min(100%,22rem)}
-figcaption{margin-top:var(--space-2);font-size:var(--fs-2);color:var(--soft)}
-table{width:100%;margin:var(--space-4) 0;border-collapse:collapse;font-size:var(--fs-3);font-variant-numeric:tabular-nums}
-caption{padding-bottom:var(--space-2);text-align:left;font-size:var(--fs-4);font-weight:700}
-th,td{padding:var(--space-2) var(--space-2) var(--space-2) 0;border-bottom:1px solid var(--line);text-align:left;font-weight:500}
-thead th{font-size:var(--fs-2);color:var(--soft)}
+figcaption{margin-top:var(--space-2);font-size:var(--fs-2);line-height:var(--lh-body);color:var(--soft)}
+table{width:100%;margin:var(--space-4) 0;border-collapse:collapse;font-size:var(--fs-3);line-height:var(--lh-small);font-variant-numeric:tabular-nums}
+caption{padding-bottom:var(--space-2);text-align:left;font-size:var(--fs-4);font-weight:var(--fw-strong)}
+th,td{padding:var(--space-3) var(--space-2);border-bottom:1.5px solid var(--line);text-align:left;font-weight:var(--fw-text)}
+thead th{padding-block:var(--space-2);border:0;background:var(--card2);font-size:var(--fs-2);font-weight:var(--fw-strong);color:var(--soft)}
+thead th:first-child{border-radius:var(--r-s) 0 0 var(--r-s)}
+thead th:last-child{border-radius:0 var(--r-s) var(--r-s) 0}
+tbody tr:last-child>*{border-bottom:0}
 tbody th{word-break:auto-phrase}
 td{white-space:nowrap}
-.rest *{color:var(--soft)}
-dl{display:grid;grid-template-columns:auto 1fr;gap:var(--space-1) var(--space-4);margin:var(--space-2) 0;font-size:var(--fs-3)}
-dt{color:var(--soft)}
+.rest>*{color:var(--soft)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:var(--space-1) var(--space-4);margin:var(--space-3) 0;padding:var(--space-3);border-radius:var(--r-m);background:var(--card2);line-height:var(--lh-body)}
+dt{color:var(--soft);font-weight:var(--fw-strong)}
 dd{margin:0}
-footer{padding:var(--space-5) 0 var(--space-7);font-size:var(--fs-3);color:var(--soft)}
-footer nav{display:flex;flex-wrap:wrap;gap:0 var(--space-5)}
-footer nav a{display:inline-flex;align-items:center;min-height:var(--hit)}
-footer nav [aria-current]{color:var(--ink);font-weight:700;text-decoration:none}
-@media (min-width:640px){main{padding:var(--space-6) var(--space-7) var(--space-7)}h1{font-size:var(--fs-7)}}
-@media print{body{background:none}.top .btn,footer nav{display:none}main{border:0;box-shadow:none;padding:0;width:100%}h2,h3{break-after:avoid}}
+footer{padding:var(--space-4) 0 var(--space-7);color:var(--soft)}
+footer nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:var(--space-2);margin-bottom:var(--space-5)}
+footer nav a{display:flex;align-items:center;gap:var(--space-3);min-height:var(--hit-l);padding:var(--space-1) var(--space-3);border:2px solid var(--edge);border-radius:var(--r-m);background:var(--card);color:var(--ink);font-weight:var(--fw-strong);line-height:var(--lh-tight);text-decoration:none}
+footer nav [aria-current]{border-color:var(--pick-edge);background:var(--pick);color:var(--pick-ink)}
+@media (hover:hover){.btn.main:hover{filter:brightness(1.05)}.btn:not(.main):hover,footer nav a:not([aria-current]):hover{background:var(--card2)}}
+@media (max-width:480px){th,td{padding-inline:var(--space-1)}}
+@media (max-width:359px){h1 .ic{display:none}}
+@media (min-width:640px){.head{--head:132px}.sec{padding:var(--space-5) var(--space-6) var(--space-6)}h1{font-size:var(--fs-7)}h2{font-size:var(--fs-6)}}
+@media print{body{background:none}.head{height:auto;background:none}.scene-art,.top .btn,footer nav{display:none}main{margin-top:0;width:100%}.sec{border:0;box-shadow:none;padding:0}h2,h3{break-after:avoid}figure,table{break-inside:avoid}}
+.f-star{fill:var(--sc-star)}
+.f-moon{fill:var(--sc-moon)}
+.f-ray{fill:var(--sc-ray)}
+.f-day{fill:var(--sc-day)}
+.f-cloud2{fill:var(--sc-cloud2)}
+.f-cloud{fill:var(--sc-cloud)}
+.f-far{fill:var(--sc-far)}
+.f-mid{fill:var(--sc-mid)}
+.f-grass{fill:var(--sc-grass)}
+.f-navy{fill:var(--sc-navy)}
+.b-sun{fill:var(--sc-sun);stroke:var(--sc-sun)}
+.f-wall2{fill:var(--sc-wall2)}
+.f-win{fill:var(--sc-win)}
+.s-trim{stroke:var(--sc-trim)}
+.f-trim{fill:var(--sc-trim)}
+.f-wall{fill:var(--sc-wall)}
+.f-sun{fill:var(--sc-sun)}
+.f-navy1{fill:var(--sc-navy1)}
+.f-teal{fill:var(--sc-teal)}
+.f-brick{fill:var(--sc-brick)}
+.f-red{fill:var(--sc-red)}
+.f-glow{fill:var(--sc-glow)}
+.f-red2{fill:var(--sc-red2)}
+.s-red{stroke:var(--sc-red)}
+.f-lamp{fill:var(--sc-lamp)}
+.f-red1{fill:var(--sc-red1)}
+.f-brick2{fill:var(--sc-brick2)}
+.f-wood{fill:var(--sc-wood)}
+.s-cloud{stroke:var(--sc-cloud)}
+.f-grass2{fill:var(--sc-grass2)}
+.f-leaf2{fill:var(--sc-leaf2)}
+.f-leaf{fill:var(--sc-leaf)}
+.f-leaf1{fill:var(--sc-leaf1)}
+.f-pink2{fill:var(--sc-pink2)}
+.f-pink{fill:var(--sc-pink)}
+.f-pink1{fill:var(--sc-pink1)}
+.s-wood{stroke:var(--sc-wood)}
+.f-wood2{fill:var(--sc-wood2)}
+.b-trim{fill:var(--sc-trim);stroke:var(--sc-trim)}
+.f-stone{fill:var(--sc-stone)}
+.s-sun{stroke:var(--sc-sun)}
+.s-navy{stroke:var(--sc-navy)}
+.s-red2{stroke:var(--sc-red2)}
+.s-wall2{stroke:var(--sc-wall2)}
+.f-glass{fill:var(--sc-glass)}
+.s-sun2{stroke:var(--sc-sun2)}
+.f-sun2{fill:var(--sc-sun2)}
+.s-water{stroke:var(--sc-water)}
+.f-lilac{fill:var(--sc-lilac)}
+.f-lilac2{fill:var(--sc-lilac2)}
+.f-lilac1{fill:var(--sc-lilac1)}
+.b-win{fill:var(--sc-win);stroke:var(--sc-win)}
 </style>
 </head>
 <body>
-<header class="top"><a class="name" href="../"><img src="../assets/icon-48.png" width="32" height="32" alt="">Focusfamily</a><a class="btn" href="../">町にもどる</a></header>
+<header class="head"><svg class="scene-art" viewBox="0 0 1440 132" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false"><ellipse class="f-star" cx="40" cy="6" rx="1.5" ry="1.5"/><ellipse class="f-star" cx="407" cy="59" rx="0.9" ry="0.9"/><ellipse class="f-star" cx="774" cy="54" rx="0.9" ry="0.9"/><ellipse class="f-star" cx="1141" cy="49" rx="0.9" ry="0.9"/><ellipse class="f-star" cx="68" cy="44" rx="1.5" ry="1.5"/><ellipse class="f-star" cx="435" cy="39" rx="0.9" ry="0.9"/><ellipse class="f-star" cx="802" cy="34" rx="0.9" ry="0.9"/><ellipse class="f-star" cx="1169" cy="29" rx="0.9" ry="0.9"/><ellipse class="f-star" cx="96" cy="24" rx="1.5" ry="1.5"/><ellipse class="f-star" cx="463" cy="19" rx="0.9" ry="0.9"/><ellipse class="f-star" cx="830" cy="14" rx="0.9" ry="0.9"/><ellipse class="f-star" cx="1197" cy="9" rx="0.9" ry="0.9"/><ellipse class="f-star" cx="124" cy="62" rx="1.5" ry="1.5"/><ellipse class="f-star" cx="491" cy="57" rx="0.9" ry="0.9"/><ellipse class="f-star" cx="858" cy="52" rx="0.9" ry="0.9"/><ellipse class="f-star" cx="1225" cy="47" rx="0.9" ry="0.9"/><ellipse class="f-star" cx="152" cy="42" rx="1.5" ry="1.5"/><ellipse class="f-star" cx="519" cy="37" rx="0.9" ry="0.9"/><ellipse class="f-star" cx="886" cy="32" rx="0.9" ry="0.9"/><ellipse class="f-star" cx="1253" cy="27" rx="0.9" ry="0.9"/><ellipse class="f-star" cx="180" cy="22" rx="1.5" ry="1.5"/><ellipse class="f-star" cx="547" cy="17" rx="0.9" ry="0.9"/><ellipse class="f-star" cx="914" cy="12" rx="0.9" ry="0.9"/><ellipse class="f-star" cx="1281" cy="7" rx="0.9" ry="0.9"/><ellipse class="f-star" cx="208" cy="60" rx="1.5" ry="1.5"/><ellipse class="f-star" cx="575" cy="55" rx="0.9" ry="0.9"/><g transform="translate(0 0)"><path class="f-moon" d="M806 12a13 13 0 1 0 12 18 11 11 0 0 1-12-18z"/><ellipse class="f-ray" cx="800" cy="24" rx="15" ry="15"/><ellipse class="f-day" cx="800" cy="24" rx="10" ry="10"/></g><g transform="translate(520 30) scale(0.8)"><ellipse class="f-cloud2" cx="-20" cy="3" rx="17" ry="8"/><ellipse class="f-cloud2" cx="20" cy="3" rx="17" ry="8"/><ellipse class="f-cloud2" cx="0" cy="1" rx="20" ry="11"/><ellipse class="f-cloud" cx="-20" cy="0" rx="16" ry="8"/><ellipse class="f-cloud" cx="20" cy="0" rx="16" ry="8"/><ellipse class="f-cloud" cx="-7" cy="-7" rx="13" ry="12"/><ellipse class="f-cloud" cx="9" cy="-4" rx="12" ry="10"/><rect class="f-cloud" x="-24" y="-2" width="48" height="9" rx="4"/></g><g transform="translate(740 58) scale(0.6)"><ellipse class="f-cloud2" cx="-20" cy="3" rx="17" ry="8"/><ellipse class="f-cloud2" cx="20" cy="3" rx="17" ry="8"/><ellipse class="f-cloud2" cx="0" cy="1" rx="20" ry="11"/><ellipse class="f-cloud" cx="-20" cy="0" rx="16" ry="8"/><ellipse class="f-cloud" cx="20" cy="0" rx="16" ry="8"/><ellipse class="f-cloud" cx="-7" cy="-7" rx="13" ry="12"/><ellipse class="f-cloud" cx="9" cy="-4" rx="12" ry="10"/><rect class="f-cloud" x="-24" y="-2" width="48" height="9" rx="4"/></g><g transform="translate(925 30) scale(0.95)"><ellipse class="f-cloud2" cx="-20" cy="3" rx="17" ry="8"/><ellipse class="f-cloud2" cx="20" cy="3" rx="17" ry="8"/><ellipse class="f-cloud2" cx="0" cy="1" rx="20" ry="11"/><ellipse class="f-cloud" cx="-20" cy="0" rx="16" ry="8"/><ellipse class="f-cloud" cx="20" cy="0" rx="16" ry="8"/><ellipse class="f-cloud" cx="-7" cy="-7" rx="13" ry="12"/><ellipse class="f-cloud" cx="9" cy="-4" rx="12" ry="10"/><rect class="f-cloud" x="-24" y="-2" width="48" height="9" rx="4"/></g><g transform="translate(330 24) scale(0.7)"><ellipse class="f-cloud2" cx="-20" cy="3" rx="17" ry="8"/><ellipse class="f-cloud2" cx="20" cy="3" rx="17" ry="8"/><ellipse class="f-cloud2" cx="0" cy="1" rx="20" ry="11"/><ellipse class="f-cloud" cx="-20" cy="0" rx="16" ry="8"/><ellipse class="f-cloud" cx="20" cy="0" rx="16" ry="8"/><ellipse class="f-cloud" cx="-7" cy="-7" rx="13" ry="12"/><ellipse class="f-cloud" cx="9" cy="-4" rx="12" ry="10"/><rect class="f-cloud" x="-24" y="-2" width="48" height="9" rx="4"/></g><g transform="translate(1120 36) scale(1.1)"><ellipse class="f-cloud2" cx="-20" cy="3" rx="17" ry="8"/><ellipse class="f-cloud2" cx="20" cy="3" rx="17" ry="8"/><ellipse class="f-cloud2" cx="0" cy="1" rx="20" ry="11"/><ellipse class="f-cloud" cx="-20" cy="0" rx="16" ry="8"/><ellipse class="f-cloud" cx="20" cy="0" rx="16" ry="8"/><ellipse class="f-cloud" cx="-7" cy="-7" rx="13" ry="12"/><ellipse class="f-cloud" cx="9" cy="-4" rx="12" ry="10"/><rect class="f-cloud" x="-24" y="-2" width="48" height="9" rx="4"/></g><g transform="translate(1330 26) scale(0.8)"><ellipse class="f-cloud2" cx="-20" cy="3" rx="17" ry="8"/><ellipse class="f-cloud2" cx="20" cy="3" rx="17" ry="8"/><ellipse class="f-cloud2" cx="0" cy="1" rx="20" ry="11"/><ellipse class="f-cloud" cx="-20" cy="0" rx="16" ry="8"/><ellipse class="f-cloud" cx="20" cy="0" rx="16" ry="8"/><ellipse class="f-cloud" cx="-7" cy="-7" rx="13" ry="12"/><ellipse class="f-cloud" cx="9" cy="-4" rx="12" ry="10"/><rect class="f-cloud" x="-24" y="-2" width="48" height="9" rx="4"/></g><g transform="translate(120 40) scale(0.9)"><ellipse class="f-cloud2" cx="-20" cy="3" rx="17" ry="8"/><ellipse class="f-cloud2" cx="20" cy="3" rx="17" ry="8"/><ellipse class="f-cloud2" cx="0" cy="1" rx="20" ry="11"/><ellipse class="f-cloud" cx="-20" cy="0" rx="16" ry="8"/><ellipse class="f-cloud" cx="20" cy="0" rx="16" ry="8"/><ellipse class="f-cloud" cx="-7" cy="-7" rx="13" ry="12"/><ellipse class="f-cloud" cx="9" cy="-4" rx="12" ry="10"/><rect class="f-cloud" x="-24" y="-2" width="48" height="9" rx="4"/></g><path class="f-far" d="M0 132V88c70-26 150-24 230-2 60-34 150-36 230 0 50-26 120-30 190-2 60-36 140-38 210 2 60-28 130-28 200-2 70-32 160-34 230 0 40-14 90-16 150-4v52z"/><path class="f-mid" d="M0 132V97c110-18 220-14 330-4 130-16 250-14 360-2 120-14 240-14 340 0 130-14 270-14 410 0v41z"/><path class="f-grass" d="M0 132v-29q360-9 720-3t720 2v30z"/><g transform="translate(1056 101) scale(0.82)"><path class="f-navy" d="M22-42h26q5 0 6 4l5 13H20z"/><path class="b-sun" stroke-width="0.8" stroke-linejoin="round" d="M36.0 -37.0L36.6 -35.8L37.9 -35.6L37.0 -34.7L37.2 -33.4L36.0 -34.0L34.8 -33.4L35.0 -34.7L34.1 -35.6L35.4 -35.8z"/><path class="b-sun" stroke-width="0.6400000000000001" stroke-linejoin="round" d="M47.0 -31.6L47.5 -30.6L48.5 -30.5L47.8 -29.8L47.9 -28.7L47.0 -29.2L46.1 -28.7L46.2 -29.8L45.5 -30.5L46.5 -30.6z"/><rect class="f-wall2" x="22" y="-26" width="34" height="26" rx="2"/><rect class="f-win" x="28" y="-20" width="22" height="13" rx="3"/><path fill="none" class="s-trim" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" d="M39-20v13M28-14h22"/><path class="f-trim" d="M-40 0v-24c0-9 9-10 9-24C-31-68-17-80-4-80s27 12 27 32c0 14 8 15 8 24V0z"/><path class="f-wall" d="M-36 0v-22c0-9 9-12 9-26C-27-66-15-76-4-76s23 10 23 28c0 14 8 17 8 26V0z"/><path class="f-wall2" d="M10 0v-70c6 5 9 13 9 22 0 14 8 17 8 26V0z"/><ellipse class="f-sun" cx="-4" cy="-52" rx="17.5" ry="17.5"/><ellipse class="f-navy" cx="-4" cy="-52" rx="15" ry="15"/><path class="f-navy1" d="M-17-45q5-5 9-1 4-4 8 0 4-3 9 1a15 15 0 0 1-26 0z"/><path class="f-sun" d="M-7-63a10 10 0 1 0 9 14 8.5 8.5 0 0 1-9-14z"/><path class="b-sun" stroke-width="0.7200000000000001" stroke-linejoin="round" d="M3.0 -59.8L3.5 -58.7L4.7 -58.6L3.9 -57.7L4.1 -56.5L3.0 -57.1L1.9 -56.5L2.1 -57.7L1.3 -58.6L2.5 -58.7z"/><path class="b-sun" stroke-width="0.48" stroke-linejoin="round" d="M5.0 -51.2L5.4 -50.5L6.1 -50.4L5.6 -49.8L5.7 -49.0L5.0 -49.4L4.3 -49.0L4.4 -49.8L3.9 -50.4L4.6 -50.5z"/><path class="f-navy" d="M-22 -28h5v5a2.5 2.5 0 0 1-5 0z"/><path class="f-trim" d="M-17 -28h5v5a2.5 2.5 0 0 1-5 0z"/><path class="f-navy" d="M-12 -28h5v5a2.5 2.5 0 0 1-5 0z"/><path class="f-trim" d="M-7 -28h5v5a2.5 2.5 0 0 1-5 0z"/><path class="f-navy" d="M-2 -28h5v5a2.5 2.5 0 0 1-5 0z"/><path class="f-trim" d="M3 -28h5v5a2.5 2.5 0 0 1-5 0z"/><path class="f-navy" d="M8 -28h5v5a2.5 2.5 0 0 1-5 0z"/><path class="f-trim" d="M-15 0v-13a10 10 0 0 1 20 0v13z"/><path class="f-teal" d="M-13 0v-13a8 8 0 0 1 16 0v13z"/><ellipse class="f-win" cx="-5" cy="-13.44" rx="3.2" ry="4.16"/><ellipse class="f-sun" cx="-0.20000000000000018" cy="-7.140000000000001" rx="0.9" ry="0.9"/><rect class="f-brick" x="-36" y="-7" width="18" height="7" rx="1"/><rect class="f-brick" x="9" y="-7" width="18" height="7" rx="1"/><g transform="translate(38 0)"><ellipse class="f-navy" cx="0" cy="-6" rx="4.5" ry="6"/><ellipse class="f-trim" cx="0" cy="-5" rx="3" ry="4.5"/><ellipse class="f-navy" cx="0" cy="-11.5" rx="3.8" ry="3.8"/><ellipse class="f-trim" cx="0" cy="-11" rx="2.6" ry="2"/><path class="f-sun" d="M-1.5-10.500h3l-1.5 2z"/><rect class="f-red" x="-4" y="-16" width="8" height="3" rx="1.5"/></g></g><g transform="translate(1186 101) scale(0.8)"><ellipse class="f-glow" cx="6" cy="-83" rx="26" ry="15"/><path class="f-trim" d="M-10 0l4-66h24l4 66z"/><path class="f-wall2" d="M9 0v-66h9l4 66z"/><path class="f-red" d="M-7.5-42l1-16 25 7.5 1 16zM-9.5-12l1.3-18 29 8.5 1.2 17.500z"/><path class="f-red2" d="M9-49l9.5 2.5 1 12-10.5-3zM9-25.500l11.8 3.4 1.2 17.6-13-3.800z"/><rect class="f-trim" x="-13" y="-69" width="38" height="5" rx="2.5"/><path fill="none" class="s-red" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M-11-74h34M-10-74v5M22-74v5M-2-74v5M14-74v5"/><rect class="f-lamp" x="-3" y="-88" width="18" height="20" rx="3"/><path fill="none" class="s-trim" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" d="M6-88v20M0-88v20M12-88v20"/><path class="f-red" d="M-7-87C-2-98 14-98 19-87z"/><ellipse class="f-sun" cx="6" cy="-97" rx="2" ry="2"/><path class="f-trim" d="M1.4000000000000004 -45.4v-6.6a4.6 4.6 0 0 1 9.2 0v6.6z"/><path class="f-win" d="M3 -47v-5a3 3 0 0 1 6 0v5z"/><path fill="none" class="s-trim" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" d="M6 -47v-8M3 -50.2h6"/><rect class="f-wall" x="-36" y="-22" width="32" height="22" rx="2"/><path class="f-red" d="M-42-20L-20-41 2-20l-4 4-18-16-18 16z"/><path class="f-red1" d="M-42-20L-20-41l3 3-21 22z"/><path class="f-trim" d="M-32 0v-13a7 7 0 0 1 14 0v13z"/><path class="f-teal" d="M-30 0v-13a5 5 0 0 1 10 0v13z"/><ellipse class="f-win" cx="-25" cy="-11.52" rx="2" ry="2.6"/><ellipse class="f-sun" cx="-22" cy="-6.12" rx="0.9" ry="0.9"/><path class="f-trim" d="M-15.6 -5.4v-6.6a4.6 4.6 0 0 1 9.2 0v6.6z"/><path class="f-win" d="M-14 -7v-5a3 3 0 0 1 6 0v5z"/><path fill="none" class="s-trim" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" d="M-11 -7v-8M-14 -10.2h6"/></g><g transform="translate(1308 101) scale(0.82)"><rect class="f-brick" x="24" y="-52" width="18" height="52" rx="2"/><rect class="f-brick2" x="33" y="-52" width="9" height="52" rx="2"/><path class="f-trim" d="M27.9 -30.4v-9.1a5.1 5.1 0 0 1 10.2 0v9.1z"/><path class="f-win" d="M29.5 -32v-7.5a3.5 3.5 0 0 1 7 0v7.5z"/><path fill="none" class="s-trim" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" d="M33 -32v-11M29.5 -36.4h7"/><path class="f-trim" d="M21-54h24l-3 4H24z"/><path class="f-red" d="M23-70h20v5a9 9 0 0 1-9 9h-2a9 9 0 0 1-9-9z"/><path class="f-red1" d="M23-70h6v13a9 9 0 0 1-6-8z"/><path fill="none" class="s-red" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M43-67c7-1 6 8-2 7"/><ellipse class="f-wood" cx="33" cy="-70" rx="10" ry="2.4"/><ellipse class="f-trim" cx="33" cy="-70.5" rx="6" ry="1.2"/><path fill="none" class="s-cloud" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M33-75c-9-6-4-12 0-7 4-5 9 1 0 7"/><path class="f-wall" d="M-36 0v-31L-7-66l28 35V0z"/><path class="f-wall2" d="M4 0v-52l17 21V0z"/><path class="f-red" d="M-45-26C-33-34-19-52-12-72q5-6 10 0C6-52 14-38 28-26l-5 6C10-30 0-42-7-58c-8 17-18 29-32 38z"/><path class="f-red1" d="M-45-26C-33-34-19-52-12-72q3-4 6-3.400C-13-52-26-34-42-23z"/><path class="b-sun" stroke-width="1.6800000000000002" stroke-linejoin="round" d="M-7.0 -84.2L-5.8 -81.7L-3.0 -81.3L-5.0 -79.4L-4.5 -76.6L-7.0 -77.9L-9.5 -76.6L-9.0 -79.4L-11.0 -81.3L-8.2 -81.7z"/><ellipse class="f-trim" cx="-7" cy="-44" rx="5.4" ry="5.4"/><ellipse class="f-win" cx="-7" cy="-44" rx="4" ry="4"/><rect class="f-wood" x="-36" y="-8" width="57" height="8" rx="0"/><path class="f-teal" d="M-36 -29h5v5a2.5 2.5 0 0 1-5 0z"/><path class="f-trim" d="M-31 -29h5v5a2.5 2.5 0 0 1-5 0z"/><path class="f-teal" d="M-26 -29h5v5a2.5 2.5 0 0 1-5 0z"/><path class="f-trim" d="M-21 -29h5v5a2.5 2.5 0 0 1-5 0z"/><path class="f-teal" d="M-16 -29h5v5a2.5 2.5 0 0 1-5 0z"/><rect class="f-trim" x="-34" y="-23" width="21" height="15" rx="2"/><rect class="f-win" x="-32" y="-22" width="17" height="12" rx="1"/><path class="f-trim" d="M-6.5 0v-13.5a7.5 7.5 0 0 1 15 0v13.5z"/><path class="f-teal" d="M-4.5 0v-13.5a5.5 5.5 0 0 1 11 0v13.5z"/><ellipse class="f-win" cx="1" cy="-12.16" rx="2.2" ry="2.8600000000000003"/><ellipse class="f-sun" cx="4.3" cy="-6.460000000000001" rx="0.9" ry="0.9"/><path class="f-red" d="M24 -22h5v5a2.5 2.5 0 0 1-5 0z"/><path class="f-trim" d="M29 -22h5v5a2.5 2.5 0 0 1-5 0z"/><path class="f-red" d="M34 -22h5v5a2.5 2.5 0 0 1-5 0z"/><path class="f-trim" d="M39 -22h5v5a2.5 2.5 0 0 1-5 0z"/><rect class="f-win" x="27" y="-16" width="12" height="8" rx="1"/></g><g transform="translate(1120 103) scale(0.8)"><ellipse class="f-grass2" cx="1" cy="0" rx="11" ry="2"/><rect class="f-wood" x="-2.5" y="-15" width="5" height="15" rx="2"/><ellipse class="f-leaf2" cx="4" cy="-23" rx="13" ry="12"/><ellipse class="f-leaf" cx="-4" cy="-24" rx="12" ry="11"/><ellipse class="f-leaf" cx="3" cy="-32" rx="11" ry="10"/><ellipse class="f-leaf1" cx="-4" cy="-33" rx="7" ry="6"/></g><g transform="translate(1250 103) scale(0.8)"><ellipse class="f-grass2" cx="1" cy="0" rx="9" ry="2"/><rect class="f-wood" x="-2" y="-13" width="4" height="13" rx="2"/><ellipse class="f-pink2" cx="4" cy="-20" rx="11" ry="10"/><ellipse class="f-pink" cx="-4" cy="-21" rx="11" ry="10"/><ellipse class="f-pink" cx="2" cy="-28" rx="9" ry="8"/><ellipse class="f-pink1" cx="-4" cy="-27" rx="6" ry="5"/></g><g transform="translate(1372 103) scale(0.9)"><ellipse class="f-grass2" cx="1" cy="0" rx="11" ry="2"/><rect class="f-wood" x="-2.5" y="-15" width="5" height="15" rx="2"/><ellipse class="f-leaf2" cx="4" cy="-23" rx="13" ry="12"/><ellipse class="f-leaf" cx="-4" cy="-24" rx="12" ry="11"/><ellipse class="f-leaf" cx="3" cy="-32" rx="11" ry="10"/><ellipse class="f-leaf1" cx="-4" cy="-33" rx="7" ry="6"/></g><g transform="translate(1420 104) scale(0.8)"><ellipse class="f-grass2" cx="1" cy="0" rx="7" ry="1.5"/><rect class="f-wood" x="-1.5" y="-7" width="3" height="7" rx="0"/><path class="f-leaf2" d="M-8-13C-8-26-3-38 1-41c5 4 9 15 9 28C10-3-8-3-8-13z"/><path class="f-leaf1" d="M-8-13C-8-26-3-38 1-41c2 6 0 19-2 33-4 1-7-1-7-5z"/></g><g transform="translate(996 103) scale(0.7)"><ellipse class="f-glow" cx="0" cy="-31" rx="16" ry="16"/><rect class="f-navy" x="-1.3" y="-26" width="2.6" height="26" rx="1"/><rect class="f-navy" x="-4" y="-2" width="8" height="2" rx="1"/><path class="f-lamp" d="M-4-35h8l-1.5 9h-5z"/><path class="f-navy" d="M-6-34.500l6-5 6 5z"/><ellipse class="f-sun" cx="0" cy="-40.5" rx="1.4" ry="1.4"/></g><g transform="translate(322 101) scale(0.6)"><rect class="f-wood" x="-46" y="-24" width="92" height="21" rx="0"/><rect class="f-wall" x="-43" y="-21" width="26" height="15" rx="0"/><rect class="f-wall" x="20" y="-21" width="23" height="15" rx="0"/><rect class="f-win" x="-42" y="-20" width="24" height="12" rx="0"/><rect class="f-win" x="21" y="-20" width="21" height="12" rx="0"/><path fill="none" class="s-wood" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" d="M-34-21v14M-26-21v14M-42-14h24M28-21v14M35-21v14M21-14h21"/><rect class="f-wood2" x="-12" y="-22" width="26" height="22" rx="0"/><rect class="f-win" x="-9" y="-13" width="9" height="13" rx="0"/><rect class="f-win" x="2" y="-13" width="9" height="13" rx="0"/><rect class="f-navy" x="-11" y="-21" width="24" height="9" rx="1"/><path class="b-trim" stroke-width="0.8800000000000001" stroke-linejoin="round" d="M1.0 -18.7L1.6 -17.4L3.1 -17.2L2.0 -16.2L2.3 -14.7L1.0 -15.4L-0.3 -14.7L-0.0 -16.2L-1.1 -17.2L0.4 -17.4z"/><rect class="f-stone" x="-50" y="-4" width="100" height="4" rx="1.5"/><path class="f-trim" d="M-62-21c13-3 21-12 25-23h74c4 11 12 20 25 23l-2 3H-60z"/><path class="f-navy" d="M-62-22c14-4 21-12 26-25h72c5 13 12 21 26 25-9 1-17-1-22-3h-80c-5 2-13 4-22 3z"/><path class="f-navy1" d="M-62-22c14-4 21-12 26-25h16c-4 9-7 16-10 22h-10c-5 2-13 4-22 3z"/><path class="f-trim" d="M-15-24C-9-27-4-32 1-37c5 5 10 10 16 13l-2 4C9-23 5-27 1-31c-4 4-8 8-14 11z"/><path class="b-sun" stroke-width="0.8" stroke-linejoin="round" d="M1.0 -27.5L1.6 -26.3L2.9 -26.1L2.0 -25.2L2.2 -23.9L1.0 -24.5L-0.2 -23.9L0.0 -25.2L-0.9 -26.1L0.4 -26.3z"/><rect class="f-wood" x="-15" y="-53" width="32" height="8" rx="0"/><rect class="f-wall" x="-12" y="-52" width="26" height="4" rx="0"/><path class="f-navy" d="M-20-52h42l-4-5h-34z"/><g transform="translate(1 -57)"><ellipse class="f-red2" cx="1.5" cy="-15" rx="16.5" ry="16"/><ellipse class="f-red" cx="0" cy="-15" rx="16.5" ry="16"/><ellipse class="f-trim" cx="0" cy="-15" rx="11.5" ry="9"/><path fill="none" class="s-sun" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M-9-5q4 4 9 4t9-4"/><ellipse class="f-trim" cx="-4.5" cy="-16" rx="3.6" ry="3.6"/><ellipse class="f-navy" cx="-4.5" cy="-16" rx="1.9" ry="1.9"/><ellipse class="f-wall2" cx="4.5" cy="-16" rx="3.6" ry="3.6"/><path fill="none" class="s-navy" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M-8-21.500q3-2 6 0M2-21.500q3-2 6 0"/><path fill="none" class="s-red2" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" d="M-2-10q2 1.5 4 0"/><path class="f-trim" d="M-15-22c8-5 22-5 30 0l1 4c-9-5-23-5-32 0z"/><ellipse class="f-red" cx="0" cy="-25" rx="1.8" ry="1.8"/></g><ellipse class="f-lamp" cx="-17" cy="-18" rx="3" ry="4"/><ellipse class="f-lamp" cx="19" cy="-18" rx="3" ry="4"/></g><g transform="translate(446 103) scale(0.7)"><ellipse class="f-grass2" cx="1" cy="0" rx="11" ry="2"/><rect class="f-wood" x="-2.5" y="-15" width="5" height="15" rx="2"/><ellipse class="f-leaf2" cx="4" cy="-23" rx="13" ry="12"/><ellipse class="f-leaf" cx="-4" cy="-24" rx="12" ry="11"/><ellipse class="f-leaf" cx="3" cy="-32" rx="11" ry="10"/><ellipse class="f-leaf1" cx="-4" cy="-33" rx="7" ry="6"/></g><g transform="translate(396 104) scale(0.6)"><ellipse class="f-grass2" cx="1" cy="0" rx="9" ry="2"/><rect class="f-wood" x="-2" y="-13" width="4" height="13" rx="2"/><ellipse class="f-pink2" cx="4" cy="-20" rx="11" ry="10"/><ellipse class="f-pink" cx="-4" cy="-21" rx="11" ry="10"/><ellipse class="f-pink" cx="2" cy="-28" rx="9" ry="8"/><ellipse class="f-pink1" cx="-4" cy="-27" rx="6" ry="5"/></g><g transform="translate(276 105) scale(0.7)"><ellipse class="f-leaf2" cx="4" cy="-4" rx="9" ry="6"/><ellipse class="f-leaf" cx="-4" cy="-4" rx="9" ry="7"/><ellipse class="f-leaf1" cx="-6" cy="-7" rx="4" ry="3"/></g><g transform="translate(210 104) scale(0.6)"><ellipse class="f-grass2" cx="1" cy="0" rx="7" ry="1.5"/><rect class="f-wood" x="-1.5" y="-7" width="3" height="7" rx="0"/><path class="f-leaf2" d="M-8-13C-8-26-3-38 1-41c5 4 9 15 9 28C10-3-8-3-8-13z"/><path class="f-leaf1" d="M-8-13C-8-26-3-38 1-41c2 6 0 19-2 33-4 1-7-1-7-5z"/></g><g transform="translate(172 105) scale(0.6)"><ellipse class="f-grass2" cx="1" cy="0" rx="11" ry="2"/><rect class="f-wood" x="-2.5" y="-15" width="5" height="15" rx="2"/><ellipse class="f-leaf2" cx="4" cy="-23" rx="13" ry="12"/><ellipse class="f-leaf" cx="-4" cy="-24" rx="12" ry="11"/><ellipse class="f-leaf" cx="3" cy="-32" rx="11" ry="10"/><ellipse class="f-leaf1" cx="-4" cy="-33" rx="7" ry="6"/></g><g transform="translate(110 105) scale(0.7)"><path fill="none" class="s-navy" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M-4-3v3M4-3v3"/><ellipse class="f-cloud" cx="0" cy="-7" rx="8" ry="5.5"/><ellipse class="f-cloud" cx="-4" cy="-10" rx="4" ry="4"/><ellipse class="f-cloud" cx="3" cy="-10.5" rx="4" ry="4"/><ellipse class="f-navy" cx="8" cy="-9" rx="2.8" ry="3.3"/><ellipse class="f-cloud" cx="7.5" cy="-12.5" rx="2.5" ry="1.6"/></g><g transform="translate(48 104) scale(0.7)"><ellipse class="f-grass2" cx="1" cy="0" rx="11" ry="2"/><rect class="f-wood" x="-2.5" y="-15" width="5" height="15" rx="2"/><ellipse class="f-leaf2" cx="4" cy="-23" rx="13" ry="12"/><ellipse class="f-leaf" cx="-4" cy="-24" rx="12" ry="11"/><ellipse class="f-leaf" cx="3" cy="-32" rx="11" ry="10"/><ellipse class="f-leaf1" cx="-4" cy="-33" rx="7" ry="6"/></g><g transform="translate(488 104) scale(0.6)"><ellipse class="f-grass2" cx="1" cy="0" rx="7" ry="1.5"/><rect class="f-wood" x="-1.5" y="-7" width="3" height="7" rx="0"/><path class="f-leaf2" d="M-8-13C-8-26-3-38 1-41c5 4 9 15 9 28C10-3-8-3-8-13z"/><path class="f-leaf1" d="M-8-13C-8-26-3-38 1-41c2 6 0 19-2 33-4 1-7-1-7-5z"/></g><g transform="translate(562 103) scale(0.7)"><path fill="none" class="s-navy" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M-4-3v3M4-3v3"/><ellipse class="f-cloud" cx="0" cy="-7" rx="8" ry="5.5"/><ellipse class="f-cloud" cx="-4" cy="-10" rx="4" ry="4"/><ellipse class="f-cloud" cx="3" cy="-10.5" rx="4" ry="4"/><ellipse class="f-navy" cx="8" cy="-9" rx="2.8" ry="3.3"/><ellipse class="f-cloud" cx="7.5" cy="-12.5" rx="2.5" ry="1.6"/></g><g transform="translate(598 105) scale(0.6)"><path fill="none" class="s-navy" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M-4-3v3M4-3v3"/><ellipse class="f-cloud" cx="0" cy="-7" rx="8" ry="5.5"/><ellipse class="f-cloud" cx="-4" cy="-10" rx="4" ry="4"/><ellipse class="f-cloud" cx="3" cy="-10.5" rx="4" ry="4"/><ellipse class="f-navy" cx="8" cy="-9" rx="2.8" ry="3.3"/><ellipse class="f-cloud" cx="7.5" cy="-12.5" rx="2.5" ry="1.6"/></g><g transform="translate(668 101) scale(0.8)"><path class="f-trim" d="M-9 0l3-32H6L9 0z"/><path class="f-wall2" d="M2 0v-32h4L9 0z"/><path class="f-red" d="M-9-31Q0-46 9-31z"/><path class="f-trim" d="M-5.5 0v-7.5a5.5 5.5 0 0 1 11 0v7.5z"/><path class="f-teal" d="M-3.5 0v-7.5a3.5 3.5 0 0 1 7 0v7.5z"/><ellipse class="f-win" cx="0" cy="-7.04" rx="1.4000000000000001" ry="1.82"/><ellipse class="f-sun" cx="2.1" cy="-3.74" rx="0.9" ry="0.9"/><g transform="translate(0 -32)"><g transform="rotate(20)"><rect class="f-wood" x="-0.7" y="-23" width="1.4" height="23" rx="0"/><rect class="f-trim" x="0.7" y="-23" width="6" height="17" rx="1"/><path fill="none" class="s-wall2" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round" d="M.700-17h6M.700-11.500h6"/></g><g transform="rotate(110)"><rect class="f-wood" x="-0.7" y="-23" width="1.4" height="23" rx="0"/><rect class="f-trim" x="0.7" y="-23" width="6" height="17" rx="1"/><path fill="none" class="s-wall2" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round" d="M.700-17h6M.700-11.500h6"/></g><g transform="rotate(200)"><rect class="f-wood" x="-0.7" y="-23" width="1.4" height="23" rx="0"/><rect class="f-trim" x="0.7" y="-23" width="6" height="17" rx="1"/><path fill="none" class="s-wall2" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round" d="M.700-17h6M.700-11.500h6"/></g><g transform="rotate(290)"><rect class="f-wood" x="-0.7" y="-23" width="1.4" height="23" rx="0"/><rect class="f-trim" x="0.7" y="-23" width="6" height="17" rx="1"/><path fill="none" class="s-wall2" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round" d="M.700-17h6M.700-11.500h6"/></g><ellipse class="f-sun" cx="0" cy="0" rx="2" ry="2"/></g></g><g transform="translate(756 101) scale(0.66)"><path class="f-glass" d="M-26-22c0-22 12-32 26-32s26 10 26 32V0h-52z"/><path class="f-leaf" d="M-22 0c-3-9 2-13 6-10 0-9 9-10 11-3 3-10 13-8 12 1 7-5 15-1 15 12z"/><path class="f-leaf1" d="M-22 0c-3-9 2-13 6-10 2 4-1 7-1 10z"/><ellipse class="f-red" cx="-9" cy="-9" rx="1.7" ry="1.7"/><ellipse class="f-sun" cx="11" cy="-7" rx="1.7" ry="1.7"/><path fill="none" class="s-trim" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M-26 0v-22c0-22 12-32 26-32s26 10 26 32V0M-26-22h52M0-54V0M-14-22c0-14 5-26 14-32 9 6 14 18 14 32"/><rect class="f-brick" x="-30" y="-4" width="60" height="4" rx="1.5"/><path fill="none" class="s-wood" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M0-54q-2-8 1-15"/><g transform="translate(1 -69)"><g transform="rotate(-104)"><path class="f-leaf" d="M-3 0Q-6-12 0-19 6-12 3 0z"/></g></g><g transform="translate(1 -69)"><g transform="rotate(-52)"><path class="f-leaf1" d="M-3 0Q-6-12 0-19 6-12 3 0z"/></g></g><g transform="translate(1 -69)"><g transform="rotate(0)"><path class="f-leaf" d="M-3 0Q-6-12 0-19 6-12 3 0z"/></g></g><g transform="translate(1 -69)"><g transform="rotate(52)"><path class="f-leaf1" d="M-3 0Q-6-12 0-19 6-12 3 0z"/></g></g><g transform="translate(1 -69)"><g transform="rotate(104)"><path class="f-leaf" d="M-3 0Q-6-12 0-19 6-12 3 0z"/></g></g><path class="f-trim" d="M-10 0v-14a8 8 0 0 1 16 0v14z"/><path class="f-wood" d="M-8 0v-14a6 6 0 0 1 12 0v14z"/><ellipse class="f-win" cx="-2" cy="-12.8" rx="2.4000000000000004" ry="3.12"/><ellipse class="f-sun" cx="1.5999999999999996" cy="-6.800000000000001" rx="0.9" ry="0.9"/><rect class="f-brick2" x="27" y="-21" width="22" height="21" rx="2"/><path class="f-trim" d="M32.4 -3.4v-7.6a5.6 5.6 0 0 1 11.2 0v7.6z"/><path class="f-win" d="M34 -5v-6a4 4 0 0 1 8 0v6z"/><path fill="none" class="s-trim" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" d="M38 -5v-10M34 -9h8"/><path class="f-sun" d="M29-39h20l2 18H27z"/><path fill="none" class="s-sun2" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M49-36c8-2 9 12 1 11M28-27L16-38"/><path class="f-sun2" d="M10-37l8-6 3 4-8 6z"/><ellipse class="f-trim" cx="32" cy="-34" rx="1.3" ry="1.3"/><ellipse class="f-trim" cx="38" cy="-34" rx="1.3" ry="1.3"/><ellipse class="f-trim" cx="44" cy="-34" rx="1.3" ry="1.3"/><ellipse class="f-trim" cx="32" cy="-27" rx="1.3" ry="1.3"/><ellipse class="f-trim" cx="38" cy="-27" rx="1.3" ry="1.3"/><path fill="none" class="s-water" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M11-34c-3 5-3 9-2 14M14-34c-2 5-2 9-1 14"/></g><g transform="translate(868 101) scale(0.98)"><path class="f-lilac" d="M-32-34C-20-46-17-64-7-79c5-7 16-9 22-4 4 4 3 9 1 11-1-5-5-6-8-3 4 14 12 29 24 41z"/><path class="f-lilac2" d="M8-75c4 14 12 29 24 41H10C14-48 11-62 5-74z"/><path class="f-navy" d="M-21-49q21 9 42-1l3 5.500q-24 10-48 1z"/><path fill="none" class="s-sun" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" d="M15-72v4"/><path class="b-sun" stroke-width="1.6" stroke-linejoin="round" d="M15.0 -68.0L16.2 -65.6L18.8 -65.2L16.9 -63.4L17.4 -60.8L15.0 -62.0L12.6 -60.8L13.1 -63.4L11.2 -65.2L13.8 -65.6z"/><path class="b-sun" stroke-width="1.04" stroke-linejoin="round" d="M-8.0 -61.6L-7.2 -60.1L-5.5 -59.8L-6.8 -58.6L-6.5 -56.9L-8.0 -57.7L-9.5 -56.9L-9.2 -58.6L-10.5 -59.8L-8.8 -60.1z"/><path class="b-sun" stroke-width="1.4400000000000002" stroke-linejoin="round" d="M2.0 -48.6L3.1 -46.5L5.4 -46.1L3.7 -44.4L4.1 -42.1L2.0 -43.2L-0.1 -42.1L0.3 -44.4L-1.4 -46.1L0.9 -46.5z"/><rect class="f-lilac1" x="-29" y="-32" width="58" height="32" rx="6"/><path class="f-lilac" d="M8-32h15q6 0 6 6v20q0 6-6 6H8z"/><ellipse class="f-cloud2" cx="-30" cy="-31" rx="7" ry="5.5"/><ellipse class="f-cloud2" cx="-20" cy="-31" rx="7" ry="5.5"/><ellipse class="f-cloud2" cx="-10" cy="-31" rx="7" ry="5.5"/><ellipse class="f-cloud2" cx="0" cy="-31" rx="7" ry="5.5"/><ellipse class="f-cloud2" cx="10" cy="-31" rx="7" ry="5.5"/><ellipse class="f-cloud2" cx="20" cy="-31" rx="7" ry="5.5"/><ellipse class="f-cloud2" cx="30" cy="-31" rx="7" ry="5.5"/><ellipse class="f-cloud" cx="-30" cy="-33" rx="7" ry="5.5"/><ellipse class="f-cloud" cx="-20" cy="-33" rx="7" ry="5.5"/><ellipse class="f-cloud" cx="-10" cy="-33" rx="7" ry="5.5"/><ellipse class="f-cloud" cx="0" cy="-33" rx="7" ry="5.5"/><ellipse class="f-cloud" cx="10" cy="-33" rx="7" ry="5.5"/><ellipse class="f-cloud" cx="20" cy="-33" rx="7" ry="5.5"/><ellipse class="f-cloud" cx="30" cy="-33" rx="7" ry="5.5"/><ellipse class="f-sun" cx="-11" cy="-11" rx="12.5" ry="12.5"/><ellipse class="f-navy" cx="-11" cy="-11" rx="10.5" ry="10.5"/><path class="b-win" stroke-width="2" stroke-linejoin="round" d="M-11.0 -16.0L-9.5 -13.0L-6.2 -12.5L-8.6 -10.2L-8.1 -7.0L-11.0 -8.5L-13.9 -7.0L-13.4 -10.2L-15.8 -12.5L-12.5 -13.0z"/><path class="f-trim" d="M10.4 -7.4v-7.6a6.6 6.6 0 0 1 13.2 0v7.6z"/><path class="f-win" d="M12 -9v-6a5 5 0 0 1 10 0v6z"/><path fill="none" class="s-trim" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" d="M17 -9v-11M12 -13.4h10"/><path fill="none" class="s-wood" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M36 0c1-8-2-10 0-17"/><path class="b-sun" stroke-width="1.04" stroke-linejoin="round" d="M36.0 -21.6L36.8 -20.1L38.5 -19.8L37.2 -18.6L37.5 -16.9L36.0 -17.7L34.5 -16.9L34.8 -18.6L33.5 -19.8L35.2 -20.1z"/></g><g transform="translate(942 103) scale(0.76)"><ellipse class="f-grass2" cx="1" cy="0" rx="7" ry="1.5"/><rect class="f-wood" x="-1.5" y="-7" width="3" height="7" rx="0"/><path class="f-leaf2" d="M-8-13C-8-26-3-38 1-41c5 4 9 15 9 28C10-3-8-3-8-13z"/><path class="f-leaf1" d="M-8-13C-8-26-3-38 1-41c2 6 0 19-2 33-4 1-7-1-7-5z"/></g><path class="f-grass2" d="M0 132v-19q300-7 600-3t840 0v22z"/><ellipse class="f-red" cx="30" cy="116" rx="1.6" ry="1.6"/><ellipse class="f-sun" cx="123" cy="120" rx="1.6" ry="1.6"/><ellipse class="f-trim" cx="216" cy="124" rx="1.6" ry="1.6"/><ellipse class="f-pink" cx="270" cy="116" rx="1.6" ry="1.6"/><ellipse class="f-red" cx="363" cy="120" rx="1.6" ry="1.6"/><ellipse class="f-sun" cx="456" cy="124" rx="1.6" ry="1.6"/><ellipse class="f-trim" cx="510" cy="116" rx="1.6" ry="1.6"/><ellipse class="f-pink" cx="603" cy="120" rx="1.6" ry="1.6"/><ellipse class="f-red" cx="696" cy="124" rx="1.6" ry="1.6"/><ellipse class="f-sun" cx="750" cy="116" rx="1.6" ry="1.6"/><ellipse class="f-trim" cx="843" cy="120" rx="1.6" ry="1.6"/><ellipse class="f-pink" cx="936" cy="124" rx="1.6" ry="1.6"/><ellipse class="f-red" cx="990" cy="116" rx="1.6" ry="1.6"/><ellipse class="f-sun" cx="1083" cy="120" rx="1.6" ry="1.6"/><ellipse class="f-trim" cx="1176" cy="124" rx="1.6" ry="1.6"/><ellipse class="f-pink" cx="1230" cy="116" rx="1.6" ry="1.6"/><ellipse class="f-red" cx="1323" cy="120" rx="1.6" ry="1.6"/><ellipse class="f-sun" cx="1416" cy="124" rx="1.6" ry="1.6"/></svg><div class="top"><a class="name" href="../"><img src="../assets/icon-48.png" width="32" height="32" alt="">Focusfamily</a><a class="btn" href="../">町に戻る</a></div></header>
 <main>
-<h1>プライバシー</h1>
+<section class="sec">
+<h1><svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><path fill="none" stroke="#dfbf93" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" d="M15 22v-6a9 9 0 0 1 18 0v6"/><rect fill="#f3a73a" x="8.5" y="20.5" width="31" height="23" rx="7.5"/><rect fill="#ffce4f" x="8.5" y="19" width="31" height="22.5" rx="7.5"/><ellipse fill="#94593c" cx="24" cy="28" rx="3.3" ry="3.3"/><rect fill="#94593c" x="22.4" y="28.5" width="3.2" height="7" rx="1.6"/><path fill="none" stroke="#fff0b3" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M13 25.5v6"/></svg><span>プライバシー</span></h1>
 <p class="lead">Focusfamilyが、どんなデータを、なんのために、どこに残すかを書いたページです。</p>
+</section>
+<section class="sec">
 <h2>まず、大事なこと</h2>
 <ul>
 <li>本名・メールアドレス・電話番号は聞きません。登録もいりません。</li>
 <li>カメラ・マイク・位置情報は使いません。</li>
 <li>広告はありません。データを売ることもありません。</li>
 <li>ニックネームと科目名は、同じ部屋の人に見えます。夢は、友だちと、招待コードで入ったグループの人に見えます。本名や学校名は書かないでください。</li>
-<li>チャットの文字は、友だちと、招待コードで入ったグループの人にだけとどきます。</li>
+<li>チャットの文字は、友だちと、招待コードで入ったグループの人にだけ届きます。</li>
 </ul>
-
+</section>
+<section class="sec">
 <h2>このスマホやパソコンの中だけに残るもの</h2>
 <p>サーバーには送りません。ブラウザのデータを消すと、いっしょに消えます。</p>
 <ul>
 <li>勉強のメモ、本の題名、今日やること、終わったこと</li>
-<li>勉強のあとに押した「よくできた・まあまあ・むずかしかった」と、手入力で足した記録</li>
+<li>勉強のあとに押した「よくできた・まあまあ・難しかった」と、手入力で足した記録</li>
 <li>受験する学校や試験の名前と、その日。科目ごとの1週間の計画</li>
 <li>模試やテストの点数。書いた人だけが見られます</li>
 <li>生まれた年と月（チャットや友だちの画面で答えた人だけ。下の「13歳以上かどうか」も見てください）</li>
-<li>1日の目標と、目標を達成した日。タイマーのとちゅうで、画面をはなれていた時間</li>
+<li>1日の目標と、目標を達成した日。タイマーのとちゅうで、画面を離れていた時間</li>
 <li>いちばんの目標、キャラクターの顔・髪型・服、灯り精の名前、物語の読んだところ、マイホーム、あかり、設定</li>
 <li>あんしんロックの番号（そのままの数字は残しません）と、かけた日</li>
 <li>「予定を入れる」で作るカレンダーのファイル。この機械の中で作ります</li>
 </ul>
 <p>勉強のメモは、サーバーに送りません。引っこし（機種変更）のコードを使うときだけ、ここにあるものを暗号にして送ります（下の「引っこし（機種変更）」）。生まれた年と月は、そのときも送りません。</p>
-
+</section>
+<section class="sec">
 <h2>サーバーに残るもの</h2>
 <p>友だちといっしょに使うために、次のデータをサーバーに残します。「見える人」のほかに、運営もサーバーの中を見ることができます。</p>
 
 <h3>アカウントの番号と、ユーザー名</h3>
-<p>アプリをひらくと自動でつく、でたらめな番号と、@のついたユーザー名です。ユーザー名は自分で変えられます。</p>
+<p>アプリを開くと自動でつく、でたらめな番号と、@のついたユーザー名です。ユーザー名は自分で変えられます。</p>
 <dl><dt>見える人</dt><dd>番号はほかの人の画面に出ません。ユーザー名は、友だち・同じグループの人・同じ部屋の人に見えます</dd><dt>残る長さ</dt><dd>あなたが消すまで</dd></dl>
 <h3>ニックネームと服の色</h3>
 <p>席や、友だちのリストに出すために使います。</p>
@@ -106,12 +182,12 @@ footer nav [aria-current]{color:var(--ink);font-weight:700;text-decoration:none}
 <dl><dt>見える人</dt><dd>アプリを使っている人（同じ部屋の人の画面に出ます）。友だちと同じグループの人には、勉強中かどうかだけが見えます。どの部屋かは、あなたがオンにしたときに友だちだけに見えます。夢は友だちと、招待コードで入ったグループの人にだけ見えます</dd><dt>残る長さ</dt><dd>席を立つまで。立たずに閉じたときは、終わる予定の2分あと（予定がないときは90秒あと）に席が空きます</dd></dl>
 <h3>勉強の記録</h3>
 <p>はじめと終わりの時刻、分数、科目名と種類、タイマーの種類、止めた回数、離れた回数、座った席です。友だちランキングのために使います。使い方の数字をオフにしても、これは送ります。</p>
-<dl><dt>見える人</dt><dd>友だちには、今月の合計の時間だけ。記録の中の科目や時刻は見えません</dd><dt>残る長さ</dt><dd>あなたが消すまで。「きろく」で1つずつ消すこともできます。つながっていないときは、次につながったときにサーバーからも消えます</dd></dl>
+<dl><dt>見える人</dt><dd>友だちには、今月の合計の時間だけ。記録の中の科目や時刻は見えません</dd><dt>残る長さ</dt><dd>あなたが消すまで。「記録」で1つずつ消すこともできます。つながっていないときは、次につながったときにサーバーからも消えます</dd></dl>
 <h3>友だち・グループ・約束</h3>
 <p>友だちの申請、ブロック、だれに招待されたか、贈ったあかり、グループの名前とメンバー、勉強の約束です。人やグループを通報したときは、理由と、そのときの相手の名前・ユーザー名・夢・科目名も残ります。使っていたユーザー名は、変えたあとも、およそ7日残ります。</p>
 <dl><dt>見える人</dt><dd>その相手と、同じグループの人。公開グループの名前と人数は、探した人にも見えます。ブロックしたことは相手に知らせません</dd><dt>残る長さ</dt><dd>友だちやグループは、やめるまで。申請を断ったことは、およそ3日だけ覚えています。約束は、はじまる時刻から7日。受け取ったあかりは90日、まだ見ていないあかりは1年。すぎたものから消していきます。通報は、180日まで残すことがあります。ブロックは、あなたがやめるまで。だれに招待されたかは、期限を決めていません</dd></dl>
 <h3>チャット</h3>
-<p>送ったスタンプと文字、送った部屋と時刻、そのときのニックネーム、だれにとどいたかです。通報したことと、その相手の発言も残ります。</p>
+<p>送ったスタンプと文字、送った部屋と時刻、そのときのニックネーム、だれに届いたかです。通報したことと、その相手の発言も残ります。</p>
 <dl><dt>見える人</dt><dd>スタンプは同じ部屋の人。文字は、同じ部屋にいる友だちと、招待コードで入ったグループの人だけ。通報があったときは、その発言と、前とあとの発言（それぞれ5つまで。ほかの人の発言や、友だちどうしの文字も入ります）、通報された人のこの7日間の発言を、運営が読んで確かめます</dd><dt>残る長さ</dt><dd>画面に出るのは3時間。30日をすぎたものから、サーバーからも消していきます。通報された発言は、運営が確かめるために、通報から180日まで残すことがあります</dd></dl>
 <h3>13歳以上かどうか</h3>
 <p>チャット・友だち・グループをはじめて開いたときに、生まれた年と月を聞きます。サーバーは確かめるだけで、残すのは「13歳以上」か「まだ」かだけです。13歳未満の人の使い方の数字は残しません（まだ答えていない人の数字は残ります。下の「使い方の数字」のとおりに止められます）。きまりを守らなかった人には、使えない期限と回数、端末に置く番号も残ります。</p>
@@ -120,13 +196,14 @@ footer nav [aria-current]{color:var(--ink);font-weight:700;text-decoration:none}
 <p>友だちの申請や発言などの回数、どの部屋にいつまでいたか、その日にどの場所で5分以上勉強したか（場所ごとの人数を数えるため）です。運営がひどい名前や夢を空にしたときは、同じ言葉をもう一度使えなくするしるしも残します。しるしから、元の言葉は分かりません。</p>
 <dl><dt>見える人</dt><dd>ほかの人には見えません</dd><dt>残る長さ</dt><dd>回数と、その日の場所はおよそ2日。部屋はおよそ3時間。使えなくした名前のしるしは1年</dd></dl>
 <h3>感想</h3>
-<p>「感想を送る」で送った星の数・点数・文、えらんだ種類（こまった・ほしい・うれしい）、スマホかタブレットかパソコンかです。ニックネームはつけません。</p>
+<p>「感想を送る」で送った星の数・点数・文、選んだ種類（こまった・ほしい・うれしい）、スマホかタブレットかパソコンかです。ニックネームはつけません。</p>
 <dl><dt>見える人</dt><dd>ほかの人には見えません</dd><dt>残る長さ</dt><dd>12か月。すぎたものから消していきます</dd></dl>
-
+</section>
+<section class="sec">
 <h2 id="numbers">使い方の数字</h2>
 <p>アプリを良くするために、次の数字を送ります。</p>
 <ul>
-<li>ひらいた時刻、画面の幅、準備にかかった時間、絵のきれいさ（「きれい」か「かるい」か）、LINEなどほかのアプリの中でひらいたかどうか</li>
+<li>開いた時刻、画面の幅、準備にかかった時間、絵のきれいさ（「きれい」か「かるい」か）、LINEなどほかのアプリの中で開いたかどうか</li>
 <li>はじめて来たときの入口（LINE、X、インスタグラム、カメラのコード、記録のカード、ホーム画面、そのほかのどれか）</li>
 <li>キャラクターを作ったこと、どの場所に入ったか、席に座ったこと</li>
 <li>集中をはじめた・終えた・止めたことと、その分数、科目の種類（語学・理系など）</li>
@@ -137,46 +214,53 @@ footer nav [aria-current]{color:var(--ink);font-weight:700;text-decoration:none}
 <li>ひとり札・感想・招待・グループ・約束・物語など、どの機能を使ったか（相手や中身は送りません）</li>
 <li>「おかえりなさい」のカードが出たこと（何日ぶりか）と、そこから集中をはじめたこと</li>
 <li>あしたの予定を入れたこと（予定の時間が何時台か）</li>
-<li>はじめての日に、集中と散歩のどちらをえらんだか</li>
+<li>はじめての日に、集中と散歩のどちらを選んだか</li>
 <li>通信が切れたことや、うまく動かなかったところ</li>
 </ul>
 <p>ニックネームはつけません。ただしアカウントの番号がつくので、運営が調べれば、どのアカウントのものか分かります。運営から参加番号をもらって入力した人は、その番号もつきます。ほかの人には見えません。90日をすぎたものから消していき、そのあとは「その日に何人が勉強したか」のような、だれのものか分からない合計だけを残します。</p>
-<p><b>止めるとき：</b>「その他」→「せってい」→「開発に協力する」で「使い方の数字を送る」をオフにします。はじめての人は、キャラクターをつくる画面の下の「くわしく」でも変えられます。</p>
-
+<p><b>止めるとき：</b>「その他」→「設定」→「開発に協力する」で「使い方の数字を送る」をオフにします。はじめての人は、キャラクターを作る画面の下の「詳しく」でも変えられます。</p>
+</section>
+<section class="sec">
 <h2>ほかの会社のサービス</h2>
 <p>アプリを動かすために、次のサービスを使っています。通信するときに、IPアドレス（ネットの住所のような番号）とブラウザの種類が、それぞれの会社に伝わります。</p>
 <ul>
 <li><b>Supabase</b>：「サーバーに残るもの」と「使い方の数字」を置いているサービスです。サーバーがある国は確認中です。</li>
 <li><b>GitHub</b>：アプリとこのページを配っているサービスです。</li>
 </ul>
-
+</section>
+<section class="sec">
 <h2>データを見たいとき、消したいとき</h2>
-<p>アプリの「その他」→「せってい」の「引っこし・データを消す」から、自分でできます。</p>
+<p>アプリの「その他」→「設定」の「引っこし・データを消す」から、自分でできます。</p>
 <ul>
 <li><b>データを書き出す：</b>サーバーと、使っているスマホやパソコンのデータを1つのファイルにします。自分が通報されたことは入りません。</li>
-<li><b>サーバーのデータをすべて消す：</b>もとにはもどせません。あなたが作ったグループは、次に長くいる人がリーダーになります。あなたが作った約束も消えます。通報された発言は、だれのものかを外して、180日まで残します。利用を止められている人は、その期限と番号だけが残ります。</li>
+<li><b>サーバーのデータをすべて消す：</b>もとには戻せません。あなたが作ったグループは、次に長くいる人がリーダーになります。あなたが作った約束も消えます。通報された発言は、だれのものかを外して、180日まで残します。利用を止められている人は、その期限と番号だけが残ります。</li>
 <li><b>このスマホやパソコンのデータも消す：</b>記録、キャラクター、設定などを消します。ブラウザの設定で、このサイトのデータを消しても同じです。</li>
-<li><b>まちがいを直したいとき：</b>「感想を送る」に、あなたのユーザー名と、直したいことを書いて送ってください。</li>
+<li><b>間違いを直したいとき：</b>「感想を送る」に、あなたのユーザー名と、直したいことを書いて送ってください。</li>
 </ul>
 <p>サーバーのデータを先に消してください。先にブラウザのデータを消すと、どのアカウントがあなたのものか、あなたにも運営にも分からなくなります。</p>
-
+</section>
+<section class="sec">
 <h2>引っこし（機種変更）</h2>
-<p>前のスマホで12文字のコードを作り、10分以内に新しいスマホに入れます。記録や設定は、前のスマホの中で暗号にしてから送るので、運営にも読めません。サーバーに置くのは長くて20分です。友だちやグループなど、サーバーにあるものは、新しいスマホのアカウントにうつります。</p>
+<p>前のスマホで12文字のコードを作り、10分以内に新しいスマホに入れます。記録や設定は、前のスマホの中で暗号にしてから送るので、運営にも読めません。サーバーに置くのは長くて20分です。友だちやグループなど、サーバーにあるものは、新しいスマホのアカウントに移ります。</p>
 <p>コードを知った人は、だれでもデータを受けとれます。友だちにも、運営を名のる人にも教えないでください。運営がコードを聞くことはありません。</p>
-
+</section>
+<section class="sec">
 <h2>保護者の方へ</h2>
-<p>18歳未満の人は、このページをおうちの人といっしょに読んでください。チャットと公開グループは13歳から使えます。ほかの機能は、名前や連絡先を書かずに使えます。くわしくは<a href="../parents/">保護者の方へ</a>にあります。</p>
-
+<p>18歳未満の人は、このページをおうちの人といっしょに読んでください。チャットと公開グループは13歳から使えます。ほかの機能は、名前や連絡先を書かずに使えます。詳しくは<a href="../parents/">保護者の方へ</a>にあります。</p>
+</section>
+<section class="sec">
 <h2>このページが変わるとき</h2>
 <p>残すデータや使い道を変えるときは、先にこのページを直します。大きく変わるときは、アプリの中でも知らせます。</p>
-
+</section>
+<section class="sec">
 <h2>運営者と連絡先</h2>
 <p class="open">運営者の名前と連絡先は準備中です。</p>
 <p>決まるまで、このページは下書きです。運営に伝えたいことは、アプリの「その他」→「感想を送る」から書けます。名前はつかないので、返事はできません。</p>
+</section>
 </main>
 <footer>
-<nav aria-label="ほかのページ"><a href="../about/">Focusfamilyとは</a><a href="../parents/">保護者の方へ</a><a href="../teachers/">先生の方へ</a><a aria-current="page">プライバシー</a><a href="../rules/">利用のルール</a><a href="../help/">こまったときは</a></nav>
-<nav aria-label="試験のタイマー"><a href="../kyotsu-test/">共通テストの本番タイマー</a><a href="../teiki-test/">定期テストの勉強タイマー</a><a href="../moshi/">模試のタイマー</a></nav>
+<nav aria-label="ほかのページ"><a href="../about/"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><path fill="#5cc9a7" d="M5 14.5a3 3 0 0 1 1.9-2.8l8.6-3.4v28.2L8.2 39.5A2.3 2.3 0 0 1 5 37.3z"/><path fill="#b5ecd9" d="M15.5 8.3l17 5.2v28.2l-17-5.2z"/><path fill="#5cc9a7" d="M32.5 13.5l7.3-3A2.3 2.3 0 0 1 43 12.7v22.8a3 3 0 0 1-1.9 2.8l-8.6 3.4z"/><path fill="none" stroke="#3aa588" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M9.5 27.5l6-2.5 10 6.5 7-1.5 6-3"/><path fill="#ff8b68" d="M29.5 3.5a8.3 8.3 0 0 1 8.3 8.3c0 5.2-5 8.6-7.1 12.7a1.4 1.4 0 0 1-2.4 0c-2.1-4.1-7.1-7.5-7.1-12.7a8.3 8.3 0 0 1 8.3-8.3z"/><ellipse fill="#fff5e2" cx="29.5" cy="11.8" rx="3.3" ry="3.3"/></svg>Focusfamilyとは</a><a href="../parents/"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><path fill="#4c95da" d="M6.5 40c0-9 7.5-14.5 17.5-14.5S41.5 31 41.5 40a3.5 3.5 0 0 1-3.5 3.5H10A3.5 3.5 0 0 1 6.5 40z"/><path fill="#74bdf3" d="M6.5 38.5c0-9 7.5-14 17.5-14s17.5 5 17.5 14a3.3 3.3 0 0 1-3.5 3H10a3.3 3.3 0 0 1-3.5-3z"/><ellipse fill="#ffd9b8" cx="24" cy="17" rx="11.5" ry="11"/><path fill="#94593c" d="M12 17.5C10.7 9 16 3.8 24.3 3.8S37.3 9 36 17.5c-1.5-.4-2.7-1.7-3.3-3.7-3.5 1.2-8.7.9-12.2-1.7-1.6 2.9-4.6 5-8.5 5.4z"/><ellipse fill="#5b4139" cx="19.7" cy="18.8" rx="1.4" ry="1.8"/><ellipse fill="#5b4139" cx="28.3" cy="18.8" rx="1.4" ry="1.8"/><path fill="none" stroke="#e4684a" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M22.4 22.6c1 .8 2.2.8 3.2 0"/><ellipse fill="#ff9fba" cx="16.6" cy="21.8" rx="1.9" ry="1.2"/><ellipse fill="#ff9fba" cx="31.4" cy="21.8" rx="1.9" ry="1.2"/></svg>保護者の方へ</a><a href="../teachers/"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><path fill="#3aa588" d="M4.5 12.5A3.5 3.5 0 0 1 8 9h32a3.5 3.5 0 0 1 3.5 3.5V37a3.5 3.5 0 0 1-3.5 3.5H8A3.5 3.5 0 0 1 4.5 37z"/><path fill="#fff5e2" d="M24 12.5C20 8.5 13.5 7.5 8.8 8.2a2 2 0 0 0-1.8 2V34c0 1.2 1 2 2.2 1.9 5-.5 10.8.6 14.8 3.6z"/><path fill="#f2dcb9" d="M24 12.5c4-4 10.5-5 15.2-4.3a2 2 0 0 1 1.8 2V34c0 1.2-1 2-2.2 1.9-5-.5-10.8.6-14.8 3.6z"/><path fill="none" stroke="#dfbf93" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M11.5 15.5c3-.2 5.7.2 8 1.2M11.5 22c3-.2 5.7.2 8 1.2M36.5 15.5c-3-.2-5.7.2-8 1.2"/><path fill="#ff8b68" d="M31 9.2l5-.8v11.4l-2.5-2-2.5 2.5z"/></svg>先生の方へ</a><a aria-current="page"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><path fill="none" stroke="#dfbf93" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" d="M15 22v-6a9 9 0 0 1 18 0v6"/><rect fill="#f3a73a" x="8.5" y="20.5" width="31" height="23" rx="7.5"/><rect fill="#ffce4f" x="8.5" y="19" width="31" height="22.5" rx="7.5"/><ellipse fill="#94593c" cx="24" cy="28" rx="3.3" ry="3.3"/><rect fill="#94593c" x="22.4" y="28.5" width="3.2" height="7" rx="1.6"/><path fill="none" stroke="#fff0b3" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M13 25.5v6"/></svg>プライバシー</a><a href="../rules/"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><ellipse fill="#3aa588" cx="24" cy="25.5" rx="19" ry="19"/><ellipse fill="#5cc9a7" cx="24" cy="23.5" rx="19" ry="19"/><path fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" d="M15 24l6.500 6.500 12-13.500"/></svg>利用のルール</a><a href="../help/"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><g transform="translate(24 26.2) scale(1.78)"><path fill="#ee7397" d="M0 9.6C-7.6 4.6-11.4 1-11.4-3.9-11.4-7.5-8.7-10-5.5-10-3.2-10-1.2-8.8 0-6.8 1.2-8.8 3.2-10 5.5-10 8.7-10 11.4-7.5 11.4-3.9 11.4 1 7.6 4.6 0 9.6z"/></g><g transform="translate(24 24.4) scale(1.78)"><path fill="#ff9fba" d="M0 9.6C-7.6 4.6-11.4 1-11.4-3.9-11.4-7.5-8.7-10-5.5-10-3.2-10-1.2-8.8 0-6.8 1.2-8.8 3.2-10 5.5-10 8.7-10 11.4-7.5 11.4-3.9 11.4 1 7.6 4.6 0 9.6z"/></g><path fill="none" stroke="#ffd6e2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5c0-3.5 1.8-5.7 4.7-6.3"/></svg>こまったときは</a></nav>
+<nav aria-label="試験のタイマー"><a href="../kyotsu-test/"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><path fill="#8576dc" d="M12 22v11.5c0 3.5 5.4 6.5 12 6.5s12-3 12-6.5V22z"/><path fill="#aa9cf4" d="M22 8.3a5 5 0 0 1 4 0l17.3 7.8a2.4 2.4 0 0 1 0 4.4L26 28.3a5 5 0 0 1-4 0L4.7 20.5a2.4 2.4 0 0 1 0-4.4z"/><path fill="none" stroke="#ddd6ff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M12.5 17.2l9.7-4.4"/><path fill="none" stroke="#f3a73a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M24 18.5l14.5 4.3v8.7"/><ellipse fill="#ffce4f" cx="38.5" cy="34.2" rx="3.2" ry="4"/></svg>共通テストの本番タイマー</a><a href="../teiki-test/"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><rect fill="#dfbf93" x="5.5" y="9.5" width="37" height="34" rx="7"/><rect fill="#fff5e2" x="5.5" y="8" width="37" height="33.5" rx="7"/><path fill="#ff8b68" d="M5.5 15a7 7 0 0 1 7-7h23a7 7 0 0 1 7 7v4.5h-37z"/><rect fill="#94593c" x="13" y="3.5" width="4.6" height="10" rx="2.3"/><rect fill="#94593c" x="30.4" y="3.5" width="4.6" height="10" rx="2.3"/><rect fill="#f2dcb9" x="12" y="25" width="5.6" height="5" rx="1.7"/><rect fill="#f2dcb9" x="20.5" y="25" width="5.6" height="5" rx="1.7"/><rect fill="#f2dcb9" x="29" y="25" width="5.6" height="5" rx="1.7"/><rect fill="#f2dcb9" x="12" y="32.5" width="5.6" height="5" rx="1.7"/><path fill="#f3a73a" stroke="#f3a73a" stroke-width="1.4" stroke-linejoin="round" d="M24.8 31.5L25.9 33.5L28.1 33.9L26.5 35.6L26.8 37.8L24.8 36.8L22.8 37.8L23.1 35.6L21.5 33.9L23.7 33.5z"/><rect fill="#f2dcb9" x="29" y="32.5" width="5.6" height="5" rx="1.7"/></svg>定期テストの勉強タイマー</a><a href="../moshi/"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><g transform="rotate(45 24 24)"><rect fill="#ff8b68" x="18.5" y="0" width="11" height="9" rx="4"/><rect fill="#dfbf93" x="18.5" y="6.5" width="11" height="5" rx="0"/><rect fill="#ffce4f" x="18.5" y="10" width="11" height="23" rx="0"/><rect fill="#f3a73a" x="25.5" y="10" width="4" height="23" rx="0"/><path fill="#fff5e2" d="M18.5 33h11L24 46z"/><path fill="#5b4139" d="M22 41.3h4L24 46z"/></g></svg>模試のタイマー</a></nav>
 <p>最後に直した日：2026年12月24日</p>
 </footer>
 </body>

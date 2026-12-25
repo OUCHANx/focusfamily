@@ -33,7 +33,7 @@
 ```bash
 python3 -m http.server 8000     # このフォルダで。http://localhost:8000/ を開く
 ```
-`config.js` を `window.FOCUSFAMILY_CONFIG={};` にすると、本物のデータベースにつながりません。ためすときは必ずこうします。
+`config.js` を `window.FOCUSFAMILY_CONFIG={};` にすると、本物のデータベースにつながりません。試すときは必ずこうします。
 
 ## 直したあと
 ```bash
@@ -44,20 +44,20 @@ node ci.mjs fast      # すばやい検査（言葉、ファイル、データ�
 node ci.mjs screens   # 画面とタイマーの検査（Chrome で、スマホとパソコンの画面。20分くらい）
 ```
 `main` への変更（プルリクエスト）を出すと、GitHub が同じ検査を自動でします（`.github/workflows/check.yml`）。GitHub では2つに分けて同時にするので、15分くらいで終わります。🔴 のときは Merge を押さずに、Claude に伝えてください。
-**知らない人から来たプルリクエストは、🟢 でも Merge しないでください。** 検査のしかたそのものも、その人が書きかえられるからです。先に Claude に見てもらいます。
+**知らない人から来たプルリクエストは、🟢 でも Merge しないでください。** 検査のしかたそのものも、その人が書き変えられるからです。先に Claude に見てもらいます。
 
 画面を確かめる手順は `.claude/skills/focusfamily-check/SKILL.md` にあります。説明ページを直すときは、`about/` などの中ではなく `tools/pages/` の文を直します。
 
 ## 外のサーバーを使わない
 - プログラムも文字の形（フォント）も、このサイトの中のファイルだけを読む。外とのやりとりは `config.js` に書いた Supabase だけ
 - `vendor/` … three.js 0.170.0 と supabase-js 2.119.0（どちらも MIT、ライセンスは各フォルダの中）。`node tools/vendor.mjs` で作り直し、`node tools/vendor.mjs check` で中身を確かめる
-- `assets/fonts/` … Zen Maru Gothic（SIL Open Font License 1.1）を小さく分けたもの。`python3 tools/fonts.py` で作り直す
+- `assets/fonts/` … M PLUS Rounded 1c・Nunito・Zen Maru Gothic（SIL Open Font License 1.1）から作った文字を小さく分けたもの（決まりは `docs/design/typography.md`）。`python3 tools/fonts.py` で作り直す
 - 各ページの `Content-Security-Policy` の行が、ほかの住所からの読みこみや送信を止める。**`config.js` の住所や、ページの中のプログラムを直したら `cd tools && node fmt.mjs` を実行する**（しないとアプリが動かない）
 - 確かめる：`node tools/nettest.mjs`（外への通信、つながらないとき、立体表示ができない端末、オフライン）
 
 ## 新しいバージョンを出すとき
 - main に入れる前に1回 `node tools/release.mjs` を実行する。`index.html` の `APP_VER` と `version.json` の番号が新しくなり、開いたままのアプリに「新しいバージョンがあります」と出る（集中中は出ない。自動では開き直さない）
-- プログラム・絵・3Dファイルの住所には中身の印（`?v=…`）がつく。`cd tools && node fmt.mjs` が書きかえるので、**ファイルを1つでも直したら実行する**。変わっていないファイルは二度と読みこまれない
+- プログラム・絵・3Dファイルの住所には中身の印（`?v=…`）がつく。`cd tools && node fmt.mjs` が書き変えるので、**ファイルを1つでも直したら実行する**。変わっていないファイルは二度と読みこまれない
 - `worker.js` … 電波が弱いとき（3秒まつ）やつながらないときに、前にしまったページとファイルで開く。`sw.js` は最初の版のもので、前からの利用者のために残してある。**`sw.js` は1文字も変えない**（理由は `worker.js` のはじめ）
 - うまく動かなかったときの記録は、利用計測の `err`（文・行・バージョンだけ、1日5件まで）
 - 確かめる：`node tools/release.mjs --check`、`node tools/vertest.mjs`
@@ -78,7 +78,7 @@ node ci.mjs screens   # 画面とタイマーの検査（Chrome で、スマホ�
 | 4 | `supabase/schema4.sql` | 部屋を11こに |
 | 5 | `supabase/schema5.sql` | 友だち、ブロック、招待 |
 | 6 | `supabase/schema6.sql` | 聴いている曲、あかりを贈る |
-| 7 | `supabase/schema7.sql` | 部屋の番号をえらぶ |
+| 7 | `supabase/schema7.sql` | 部屋の番号を選ぶ |
 | 8 | `supabase/schema8.sql` | 部屋のチャットと通報、友だちランキング、勉強の約束 |
 | 9 | `supabase/schema9.sql` | チャットの安全（13歳から、言葉の確認、利用停止） |
 | 10 | `supabase/schema10.sql` | グループ |
@@ -88,9 +88,9 @@ node ci.mjs screens   # 画面とタイマーの検査（Chrome で、スマホ�
 | 14 | `supabase/schema13.sql` | 人の通報、ブロックした人の一覧、友だち申請の決まり（13歳未満には招待リンクからだけ）、友だちに見せるもの、利用停止の段、グループ、@IDの決まり、古いデータの片付け、データを消す・書き出す、機種変更のコード |
 | 15 | `supabase/schema14.sql` | 運営の画面（通報・名前のない数字・お知らせ・感想）、データベースの番号、招待の数え方、週のまとめ、応援、約束の返事、グループの目標 |
 
-13 の `supabase/schema12b.sql` は、14 のあとに Run しても大丈夫です。14 を Run したあとで古いファイルをもう一度 Run したときは、最後に `supabase/schema11.sql`、`supabase/schema13.sql`、`supabase/schema14.sql` の順でもう一度 Run します。足りないファイルや順番のまちがいは、運営の画面（`admin.html`）のいちばん上に出ます。
+13 の `supabase/schema12b.sql` は、14 のあとに Run しても大丈夫です。14 を Run したあとで古いファイルをもう一度 Run したときは、最後に `supabase/schema11.sql`、`supabase/schema13.sql`、`supabase/schema14.sql` の順でもう一度 Run します。足りないファイルや順番の間違いは、運営の画面（`admin.html`）のいちばん上に出ます。
 
-**いま動いているデータベースを新しくするとき**は、`supabase/update.sql` を貼って1回 Run します。まだ Run していないファイル（いまは `supabase/schema12.sql` から `supabase/schema14.sql` まで）が、順番に入っています。`supabase/schema12.sql` をもう Run していても大丈夫です。先に `main` に入れてサイトが新しくなってから、Run します。
+**いま動いているデータベースを新しくするとき**は、`supabase/update.sql` を貼って1回 Run します。そのデータベースにまだ足りないファイルだけが、順番に入っています（2026年12月24日に `supabase/schema14.sql` まで終わったので、いまは「することがありません」と出るだけです）。先に `main` に入れてサイトが新しくなってから、Run します。
 
 `supabase/schema*.sql` を変えたら `node tools/allsql.mjs` で `supabase/all.sql` と `supabase/update.sql` を作り直します。新しい設定は、いつも次の番号のファイルになります。
 
@@ -101,10 +101,10 @@ node ci.mjs screens   # 画面とタイマーの検査（Chrome で、スマホ�
 - 部屋がいっぱいに近づくと、同じ部屋がもう1つできます
 - どこから来たかを数えるには、住所のうしろに `?s=line`、`?s=x`、`?s=ig`、`?s=qr`、`?s=card` のどれかをつけて配ります。はじめての人の分だけを数えます
 - テストの人には、住所のうしろに `?t=T01` のような番号をつけて渡すと、運営の画面で分けて見られます
-- 住所のうしろに `?go=exam-ct`（共通テスト）、`?go=exam-high`（高校入試）、`?go=exam-teiki`（定期テスト）、`?go=exam-moshi`（模試）、`?go=exam-shikaku`（資格・検定）をつけると、その本番タイマーがひらきます
+- 住所のうしろに `?go=exam-ct`（共通テスト）、`?go=exam-high`（高校入試）、`?go=exam-teiki`（定期テスト）、`?go=exam-moshi`（模試）、`?go=exam-shikaku`（資格・検定）をつけると、その本番タイマーが開きます
 
 ## 使っているもの
-- three.js（MIT）、supabase-js（MIT）、文字の形 Zen Maru Gothic（SIL Open Font License 1.1）。どれも `vendor/` と `assets/fonts/` の中にあり、ライセンスの文も入っている
+- three.js（MIT）、supabase-js（MIT）、文字の形 M PLUS Rounded 1c・Nunito・Zen Maru Gothic（SIL Open Font License 1.1）。どれも `vendor/` と `assets/fonts/` の中にあり、ライセンスの文も入っている
 - KayKit の3D部品（Kay Lousberg、CC0）
 - ほかの絵と3Dは自分たちで作ったものです。作り方と使える条件は `CLAUDE.md` の「Third-party assets」に書いてあります
 

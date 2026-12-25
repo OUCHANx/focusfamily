@@ -12,6 +12,7 @@
    until = the last day on which the page is right (afterwards the tool warns).
    The exam timetables on the pages are the ones of the app: they are read from examBlocks and OWN_DEF in index.html.
    It also writes robots.txt and sitemap.xml and puts the address from site.config.json into the head of index.html, so a new address needs one change here only.
+   The colours, sizes and drawings of admin.html are printed here too (between its marks), so the page of the operator follows the app by itself.
    The pictures (assets/pages/*.webp) are made by pageshots.mjs. Phone lines come from pages/helplines.json: a number appears only when somebody has read it at the official page, until then the link to that page.
    What a page says about data is tied to the code: the outside servers and the names of the usage events are read from index.html and js/.
    A new outside server stops this tool until OUTSIDE has a sentence about it, a new event name gives a warning until EVENTS has one. */
@@ -19,11 +20,14 @@ import fs from "fs";
 import path from "path";
 import {fileURLToPath, pathToFileURL} from "url";
 import {qrSVG} from "../js/qr.js";
+import {ICONS} from "../js/icons.js";
+import {SCENES, sceneSVG} from "../js/scene.js";
 
 const TOOLS = path.dirname(fileURLToPath(import.meta.url)),
 	ROOT = path.resolve(TOOLS, ".."),
 	CHECK = process.argv.includes("--check"),
-	MAX = 60 * 1024;
+	/* with the drawn landscape; about 20 KB on the way, because the server packs it */
+	MAX = 70 * 1024;
 const read = f => fs.readFileSync(path.join(ROOT, f), "utf8"),
 	has = f => fs.existsSync(path.join(ROOT, f));
 const site = JSON.parse(read("site.config.json")),
@@ -42,7 +46,7 @@ const own = new URL(site.base).host,
 	hosts = new Set([...code.matchAll(/https?:\/\/([a-z0-9.-]+\.[a-z]{2,})/g)].map(m => m[1]).filter(h => ![own, db, "www.w3.org", "schema.org"].includes(h)));
 for (const h of hosts) if (!OUTSIDE[h]) bad.push(`index.html or js/ names the outside server ${h}: write a sentence in OUTSIDE (the page "privacy" must name it) or take it out of the app`);
 const EVENTS = [
-	[["open", "load3d", "load_ms", "first_frame_ms", "quality"], "ひらいた時刻、画面の幅、準備にかかった時間、絵のきれいさ（「きれい」か「かるい」か）、LINEなどほかのアプリの中でひらいたかどうか"],
+	[["open", "load3d", "load_ms", "first_frame_ms", "quality"], "開いた時刻、画面の幅、準備にかかった時間、絵のきれいさ（「きれい」か「かるい」か）、LINEなどほかのアプリの中で開いたかどうか"],
 	[["source"], "はじめて来たときの入口（LINE、X、インスタグラム、カメラのコード、記録のカード、ホーム画面、そのほかのどれか）"],
 	[["creator_done", "enter_room", "sit"], "キャラクターを作ったこと、どの場所に入ったか、席に座ったこと"],
 	[["start", "finish", "first_finish", "pause", "pause_over"], "集中をはじめた・終えた・止めたことと、その分数、科目の種類（語学・理系など）"],
@@ -53,7 +57,7 @@ const EVENTS = [
 	[["solo_on", "feedback_open", "tab_take", "backup", "restore", "install_shown", "install_ok", "invite_share", "invite_claimed", "group_join", "plan_join", "chat_on", "share_card", "story_read"], "ひとり札・感想・招待・グループ・約束・物語など、どの機能を使ったか（相手や中身は送りません）"],
 	[["hello", "hello_go"], "「おかえりなさい」のカードが出たこと（何日ぶりか）と、そこから集中をはじめたこと"],
 	[["plan"], "あしたの予定を入れたこと（予定の時間が何時台か）"],
-	[["first_way"], "はじめての日に、集中と散歩のどちらをえらんだか"],
+	[["first_way"], "はじめての日に、集中と散歩のどちらを選んだか"],
 	[["reconnect", "err", "update", "gl_fail", "asset_fail", "online_fail", "save_fail"], "通信が切れたことや、うまく動かなかったところ"]
 ];
 const names = new Set([...app.matchAll(/\btrack1?\("([a-z0-9_]+)"/g)].map(m => m[1]));
@@ -85,6 +89,8 @@ const ctDay = day => {
 	].map(([name, a, z]) => [name, a, z, z - a]);
 };
 
+/* the star of the round start button of the app */
+const STAR = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.8 5.9 6.4.9-4.7 4.5 1.2 6.4-5.7-3.1-5.7 3.1 1.2-6.4-4.7-4.500 6.4-.9z"/></svg>`;
 const c = {
 	site,
 	esc,
@@ -117,14 +123,17 @@ ${ctDay(day).map(r => `<tr><th scope="row">${esc(r[0])}</th><td>${hm(r[1])}〜${
 ${OWN_DEF[kind].rows.map(r => `<tr><th scope="row">${esc(r.s)}</th><td>${r.min}分</td></tr>`).join(`\n<tr class="rest"><th scope="row">休憩</th><td>${OWN_DEF[kind].brk}分</td></tr>\n`)}
 </tbody></table>`,
 	/* the button that opens the app at this timetable */
-	go: kind => `<p><a class="btn main" href="../?go=exam-${kind}">このタイマーをひらく</a></p>
-<p>無料です。登録もダウンロードもいりません。はじめての人は、先にキャラクターをつくります。</p>`,
-	pic: (name, alt, says, cls = "") => {
+	star: STAR,
+	go: kind => `<p><a class="btn main" href="../?go=exam-${kind}">${STAR}このタイマーを開く</a></p>
+<p>無料です。登録もダウンロードもいりません。はじめての人は、先にキャラクターを作ります。</p>`,
+	/* night = the same picture in the evening, for a device with dark colours */
+	pic: (name, alt, says, cls = "", night = "") => {
 		const f = `assets/pages/${name}.webp`,
 			b = has(f) && fs.readFileSync(path.join(ROOT, f));
 		if (!b) throw new Error(`${f} is missing: node pageshots.mjs`);
 		/* the size stands in the first bytes of a lossy WebP file */
-		return `<figure><img${cls && ` class="${cls}"`} src="{up}${f}" width="${b.readUInt16LE(26) & 0x3fff}" height="${b.readUInt16LE(28) & 0x3fff}" alt="${esc(alt)}" loading="lazy"><figcaption>${says}</figcaption></figure>`;
+		if (night && !has(`assets/pages/${night}.webp`)) throw new Error(`assets/pages/${night}.webp is missing: node pageshots.mjs`);
+		return `<figure><picture>${night && `<source media="(prefers-color-scheme:dark)" srcset="{up}assets/pages/${night}.webp">`}<img${cls && ` class="${cls}"`} src="{up}${f}" width="${b.readUInt16LE(26) & 0x3fff}" height="${b.readUInt16LE(28) & 0x3fff}" alt="${esc(alt)}" loading="lazy"></picture><figcaption>${says}</figcaption></figure>`;
 	},
 	/* phone lines: a number is shown only when somebody has read it on the official page */
 	lines: () => {
@@ -146,62 +155,106 @@ ${OWN_DEF[kind].rows.map(r => `<tr><th scope="row">${esc(r.s)}</th><td>${r.min}�
 if (!site.operator.trim() || !site.contact.trim()) warn.push("site.config.json: operator or contact is empty, the pages say 「運営者の名前と連絡先は準備中です」");
 if (!site.serverPlace.trim()) warn.push("site.config.json: serverPlace is empty, the page \"privacy\" says that the country of the server is being checked");
 
-/* ---------- the common look: the colours and sizes of the app ---------- */
-const token = n => {
-	const m = app.match(new RegExp(`\\n\\s*${n}:([^;]+);`));
-	if (!m) throw new Error(`index.html has no ${n}`);
-	return m[1];
-};
+/* ---------- the common look: the colours, sizes, drawings and buttons of the app, by day and (on a device with dark colours) in the evening ---------- */
+const block = head => {
+		const i = app.indexOf(head);
+		if (i < 0) throw new Error(`index.html has no ${head}`);
+		return app.slice(i, app.indexOf("}\n", i));
+	},
+	evening = block("\n:root[data-night]{"),
+	inBlock = (t, n) => t.match(new RegExp(`\\n\\s*${n}:([^;}]+)(?:;|$)`))?.[1],
+	token = n => {
+		const v = inBlock(app, n);
+		if (!v) throw new Error(`index.html has no ${n}`);
+		return v;
+	};
+/* the drawing at the head of a page: every colour stands once in the rules, the drawing only names it (a third smaller) */
+const shade = new Map(),
+	scene = kind =>
+		sceneSVG(kind).replace(/(fill|stroke)="var\(--sc-([a-z0-9]+)\)"(?: (stroke)="var\(--sc-\2\)")?/g, (_, how, n, both) => {
+			const k = (both ? "b" : how[0]) + "-" + n;
+			shade.set(k, `.${k}{${how}:var(--sc-${n})${both ? `;stroke:var(--sc-${n})` : ""}}`);
+			return `class="${k}"`;
+		}),
+	icon = n => {
+		if (!ICONS[n]) throw new Error(`js/icons.js has no "${n}"`);
+		return `<svg class="ic" viewBox="0 0 48 48" aria-hidden="true">${ICONS[n]}</svg>`;
+	};
 const RULES = `*{box-sizing:border-box}
-html{color-scheme:light;-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:500 var(--fs-4)/1.8 "Zen Maru Gothic","Hiragino Maru Gothic ProN","Yu Gothic UI","Noto Sans JP",sans-serif;overflow-wrap:anywhere}
+html{color-scheme:light dark;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:var(--fw-text) var(--fs-3)/var(--lh-story) "FF Maru","Hiragino Maru Gothic ProN","Yu Gothic UI","Noto Sans JP",sans-serif;overflow-wrap:anywhere;letter-spacing:var(--ls-text);line-break:strict}
 a{color:var(--wax);text-underline-offset:3px}
-:focus-visible{outline:3px solid var(--lamp-deep);outline-offset:2px;border-radius:var(--r-s)}
-.top,main,footer{width:min(100% - 2*var(--space-3),44rem);margin-inline:auto}
-.top{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);padding:var(--space-3) 0}
-.name{display:flex;align-items:center;gap:var(--space-2);min-height:var(--hit);font-weight:900;color:var(--ink);text-decoration:none}
+:focus-visible{outline:3px solid var(--lamp2);outline-offset:3px;border-radius:var(--r-s)}
+.ic{flex:none;width:var(--pic-m);height:var(--pic-m)}
+.head{position:relative;height:calc(var(--row2) + var(--head) + var(--space-5) + env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px);overflow:hidden;background:linear-gradient(var(--sc-sky1),var(--sc-sky2))}
+.scene-art{position:absolute;left:0;bottom:0;display:block;width:100%;height:var(--head)}
+.top,main,footer{width:min(100% - 2*var(--space-3),46rem);margin-inline:auto}
+.top{position:relative;display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);padding:var(--space-3) 0}
+.name{display:flex;align-items:center;gap:var(--space-2);min-height:var(--hit);font-size:var(--fs-4);font-weight:var(--fw-title);color:var(--ink);text-decoration:none}
 .name img{border-radius:var(--r-s)}
-.btn{display:inline-flex;align-items:center;min-height:var(--hit);padding:0 var(--space-4);border:2px solid var(--edge);border-radius:var(--r-m);background:var(--card);box-shadow:0 3px 0 var(--ledge);color:var(--ink);font-size:var(--fs-3);font-weight:700;text-decoration:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);min-height:var(--hit);padding:var(--space-1) var(--space-4);border:2px solid var(--edge);border-radius:var(--r-m);background:var(--card);box-shadow:0 3px 0 var(--ledge);color:var(--ink);font-size:var(--fs-3);font-weight:var(--fw-strong);line-height:var(--lh-tight);text-decoration:none}
+.btn .ic{width:var(--pic-s);height:var(--pic-s)}
 .btn:active{transform:translateY(3px);box-shadow:none}
-main{background:var(--card);border:2px solid var(--edge);border-radius:var(--r-l);box-shadow:var(--sh-1);padding:var(--space-5) var(--space-4) var(--space-6)}
-h1,h2,h3{line-height:1.35;text-wrap:balance;word-break:auto-phrase}
-h1{margin:0;font-size:var(--fs-6);font-weight:900}
-h2{margin:var(--space-6) 0 var(--space-2);padding-top:var(--space-5);border-top:2px solid var(--line);font-size:var(--fs-5);font-weight:900}
-h3{margin:var(--space-5) 0 var(--space-1);font-size:var(--fs-4);font-weight:700}
-p{margin:var(--space-2) 0;text-wrap:pretty}
-ul,ol{margin:var(--space-2) 0;padding-left:1.3em}
-ol{padding-left:1.6em}
-li{margin:var(--space-1) 0}
-li::marker{color:var(--lamp-deep)}
-.lead{margin-bottom:var(--space-4)}
-.open{font-weight:700}
-.calls{display:flex;flex-wrap:wrap;gap:var(--space-3)}
-.main{background:var(--lamp);border-color:var(--lamp-ledge);box-shadow:0 3px 0 var(--lamp-ledge);color:var(--on-lamp)}
+.btn.main{min-height:var(--hit-l);padding-inline:var(--space-5);border:0;background:var(--shine) var(--lamp);box-shadow:0 4px 0 var(--lamp-ledge);color:var(--on-lamp);font-size:var(--fs-4)}
+.btn.main svg{width:var(--pic-s);height:var(--pic-s);fill:var(--sun)}
+main{position:relative;margin-top:calc(-1*var(--space-5))}
+.sec{margin:0 0 var(--space-4);padding:var(--space-4) var(--space-4) var(--space-5);border:2px solid var(--edge);border-radius:var(--r-l);background:var(--card);box-shadow:var(--sh-1)}
+h1,h2,h3{line-height:var(--lh-tight);text-wrap:balance;word-break:auto-phrase}
+h1{display:flex;align-items:center;gap:var(--space-3);margin:var(--space-1) 0 var(--space-3);font-size:var(--fs-6);font-weight:var(--fw-title)}
+h1 .ic{width:var(--pic-l);height:var(--pic-l)}
+h2{margin:var(--space-1) 0 var(--space-3);font-size:var(--fs-5);font-weight:var(--fw-title);scroll-margin-top:var(--space-5)}
+h3{margin:var(--space-5) 0 var(--space-1);font-size:var(--fs-4);font-weight:var(--fw-strong)}
+p{margin:var(--space-2) 0}
+p,li,figcaption,dd{text-wrap:pretty;word-break:auto-phrase}
+.sec>:last-child,.sec>:last-child>:last-child{margin-bottom:0}
+p:has(>.main){margin:var(--space-4) 0}
+ul,ol{margin:var(--space-3) 0;padding:0;list-style:none}
+li{position:relative;margin:var(--space-2) 0;padding-left:var(--space-5)}
+ul>li::before{content:"";position:absolute;left:var(--space-1);top:calc(1em*var(--lh-story)/2);width:10px;height:10px;margin-top:-5px;border-radius:50%;background:var(--sun)}
+li li{margin:var(--space-1) 0}
+ol{counter-reset:n}
+ol>li{padding-left:calc(var(--space-6) + var(--space-2));min-height:var(--space-6);counter-increment:n}
+ol>li::before{content:counter(n);position:absolute;left:0;top:0;width:var(--space-6);height:var(--space-6);border-radius:50%;background:var(--lamp);color:var(--on-lamp);font-weight:var(--fw-title);line-height:var(--space-6);letter-spacing:0;text-align:center}
+.open{font-weight:var(--fw-strong)}
+.calls{display:flex;flex-wrap:wrap;gap:var(--space-3);margin:var(--space-4) 0}
 figure{margin:var(--space-5) 0}
 figure img{display:block;width:100%;height:auto;border-radius:var(--r-m)}
 figure .tall{width:min(100%,22rem)}
-figcaption{margin-top:var(--space-2);font-size:var(--fs-2);color:var(--soft)}
-table{width:100%;margin:var(--space-4) 0;border-collapse:collapse;font-size:var(--fs-3);font-variant-numeric:tabular-nums}
-caption{padding-bottom:var(--space-2);text-align:left;font-size:var(--fs-4);font-weight:700}
-th,td{padding:var(--space-2) var(--space-2) var(--space-2) 0;border-bottom:1px solid var(--line);text-align:left;font-weight:500}
-thead th{font-size:var(--fs-2);color:var(--soft)}
+figcaption{margin-top:var(--space-2);font-size:var(--fs-2);line-height:var(--lh-body);color:var(--soft)}
+table{width:100%;margin:var(--space-4) 0;border-collapse:collapse;font-size:var(--fs-3);line-height:var(--lh-small);font-variant-numeric:tabular-nums}
+caption{padding-bottom:var(--space-2);text-align:left;font-size:var(--fs-4);font-weight:var(--fw-strong)}
+th,td{padding:var(--space-3) var(--space-2);border-bottom:1.5px solid var(--line);text-align:left;font-weight:var(--fw-text)}
+thead th{padding-block:var(--space-2);border:0;background:var(--card2);font-size:var(--fs-2);font-weight:var(--fw-strong);color:var(--soft)}
+thead th:first-child{border-radius:var(--r-s) 0 0 var(--r-s)}
+thead th:last-child{border-radius:0 var(--r-s) var(--r-s) 0}
+tbody tr:last-child>*{border-bottom:0}
 tbody th{word-break:auto-phrase}
 td{white-space:nowrap}
-.rest *{color:var(--soft)}
-dl{display:grid;grid-template-columns:auto 1fr;gap:var(--space-1) var(--space-4);margin:var(--space-2) 0;font-size:var(--fs-3)}
-dt{color:var(--soft)}
+.rest>*{color:var(--soft)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:var(--space-1) var(--space-4);margin:var(--space-3) 0;padding:var(--space-3);border-radius:var(--r-m);background:var(--card2);line-height:var(--lh-body)}
+dt{color:var(--soft);font-weight:var(--fw-strong)}
 dd{margin:0}
-footer{padding:var(--space-5) 0 var(--space-7);font-size:var(--fs-3);color:var(--soft)}
-footer nav{display:flex;flex-wrap:wrap;gap:0 var(--space-5)}
-footer nav a{display:inline-flex;align-items:center;min-height:var(--hit)}
-footer nav [aria-current]{color:var(--ink);font-weight:700;text-decoration:none}
-@media (min-width:640px){main{padding:var(--space-6) var(--space-7) var(--space-7)}h1{font-size:var(--fs-7)}}
-@media print{body{background:none}.top .btn,footer nav{display:none}main{border:0;box-shadow:none;padding:0;width:100%}h2,h3{break-after:avoid}}`;
-const STYLE = `:root{${[...new Set(RULES.match(/--[a-z0-9-]+/g))]
-	.flatMap(n => [n, ...(token(n).match(/--[a-z0-9-]+/g) || [])])
-	.filter((n, i, a) => a.indexOf(n) === i)
-	.map(n => `${n}:${token(n)}`)
-	.join(";")}}\n${RULES}`;
+footer{padding:var(--space-4) 0 var(--space-7);color:var(--soft)}
+footer nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:var(--space-2);margin-bottom:var(--space-5)}
+footer nav a{display:flex;align-items:center;gap:var(--space-3);min-height:var(--hit-l);padding:var(--space-1) var(--space-3);border:2px solid var(--edge);border-radius:var(--r-m);background:var(--card);color:var(--ink);font-weight:var(--fw-strong);line-height:var(--lh-tight);text-decoration:none}
+footer nav [aria-current]{border-color:var(--pick-edge);background:var(--pick);color:var(--pick-ink)}
+@media (hover:hover){.btn.main:hover{filter:brightness(1.05)}.btn:not(.main):hover,footer nav a:not([aria-current]):hover{background:var(--card2)}}
+@media (max-width:480px){th,td{padding-inline:var(--space-1)}}
+@media (max-width:359px){h1 .ic{display:none}}
+@media (min-width:640px){.head{--head:132px}.sec{padding:var(--space-5) var(--space-6) var(--space-6)}h1{font-size:var(--fs-7)}h2{font-size:var(--fs-6)}}
+@media print{body{background:none}.head{height:auto;background:none}.scene-art,.top .btn,footer nav{display:none}main{margin-top:0;width:100%}.sec{border:0;box-shadow:none;padding:0}h2,h3{break-after:avoid}figure,table{break-inside:avoid}}`;
+/* the first bytes of the page: the tokens that this page really uses, and those of them that are different in the evening */
+const styleOf = (html, more) => {
+	const used = [...new Set([...html.matchAll(/class="([fsb]-[a-z0-9]+)"/g)].map(m => m[1]))].map(k => shade.get(k)).join("\n"),
+		rules = RULES + "\n" + used + (more ? "\n" + more : ""),
+		names = [...new Set(rules.match(/--[a-z0-9-]+/g))]
+			.filter(n => n !== "--head")
+			.flatMap(n => [n, ...(token(n).match(/--[a-z0-9-]+/g) || [])])
+			.filter((n, i, a) => a.indexOf(n) === i),
+		night = names.filter(n => inBlock(evening, n));
+	return `:root{--head:104px;${names.map(n => `${n}:${token(n)}`).join(";")}}
+@media screen and (prefers-color-scheme:dark){:root{${night.map(n => `${n}:${inBlock(evening, n)}`).join(";")}}}\n${rules}`;
+};
 
 const pages = [];
 for (const f of fs.readdirSync(path.join(TOOLS, "pages")).filter(f => f.endsWith(".mjs")))
@@ -213,13 +266,31 @@ const day = site.updated.replace(/^(\d+)-0?(\d+)-0?(\d+)$/, "$1年$2月$3日");
 const foot = (p, up, timer) =>
 	pages
 		.filter(q => !q.bare && !!q.timer === timer)
-		.map(q => (q === p ? `<a aria-current="page">${esc(q.title)}</a>` : `<a href="${up}${q.dir}/">${esc(q.title)}</a>`))
+		.map(q => (q === p ? `<a aria-current="page">${icon(q.pic)}${esc(q.title)}</a>` : `<a href="${up}${q.dir}/">${icon(q.pic)}${esc(q.title)}</a>`))
 		.join("");
-/* the three files with the most used letters stand in the app's own page, zen-maru.css holds the rest: without them a page mixes two kinds of letters */
-const letters = (read("index.html").match(/@font-face\{[^}]+zen-maru-\d+-a\.woff2[^}]+\}/g) || []).map(r => r.replace(/\s*\n\s*/g, ""));
+/* the three files with the most used letters stand in the app's own page, ff-maru.css holds the rest: without them a page mixes two kinds of letters */
+const letters = (read("index.html").match(/@font-face\{[^}]+ff-maru-\d+-a\.woff2[^}]+\}/g) || []).map(r => r.replace(/\s*\n\s*/g, ""));
 if (letters.length !== 3) bad.push("index.html does not name its three main letter files any more");
+/* every part of a page that begins with an <h2> is a card of its own, like in the app; what stands before the first one lies in the card with the title */
+const cards = html =>
+	html
+		.trim()
+		.split(/\n(?=<h2)/)
+		.map(t => `<section class="sec">\n${t.trim()}\n</section>`)
+		.join("\n");
 const print = p => {
-	const up = "../".repeat(p.dir.split("/").length);
+	const up = "../".repeat(p.dir.split("/").length),
+		text = p.body(c).trim().replaceAll("{up}", up);
+	if (!p.bare && !SCENES.includes(p.scene)) throw new Error(`tools/pages/${p.file}: js/scene.js has no "${p.scene}"`);
+	const body = `<header class="head">${p.bare ? "" : scene(p.scene)}<div class="top"><a class="name" href="${up}"><img src="${up}assets/icon-48.png" width="32" height="32" alt="">Focusfamily</a>${p.bare ? `<a class="btn" href="../">戻る</a>` : `<a class="btn" href="${up}">町に戻る</a>`}</div></header>
+<main>
+${p.bare ? `<section class="sec">\n${text}\n</section>` : cards(`<h1>${icon(p.pic)}<span>${esc(p.title)}</span></h1>\n<p class="lead">${p.lead}</p>\n${text}`)}
+</main>
+<footer>
+<nav aria-label="ほかのページ">${foot(p, up, false)}</nav>
+<nav aria-label="試験のタイマー">${foot(p, up, true)}</nav>
+<p>最後に直した日：${day}</p>
+</footer>`;
 	return `<!DOCTYPE html>
 <!-- written by tools/pages.mjs from tools/pages/${p.file}: change it there -->
 <html lang="ja">
@@ -235,23 +306,15 @@ ${
 		: `<meta property="og:type" content="article"><meta property="og:site_name" content="Focusfamily"><meta property="og:locale" content="ja_JP"><meta property="og:title" content="${esc(p.head || p.title)}"><meta property="og:description" content="${esc(p.about)}"><meta property="og:url" content="${esc(address(p.dir + "/"))}"><meta property="og:image" content="${esc(address("assets/og.jpg"))}"><meta name="twitter:card" content="summary_large_image">`
 }
 <link rel="canonical" href="${esc(address(p.dir + "/"))}">
-<link rel="icon" type="image/png" sizes="48x48" href="${up}assets/icon-48.png"><link rel="apple-touch-icon" href="${up}assets/icon-180.png"><meta name="theme-color" content="${token("--bg")}">
-<link rel="stylesheet" href="${up}assets/fonts/zen-maru.css">
+<link rel="icon" type="image/png" sizes="48x48" href="${up}assets/icon-48.png"><link rel="apple-touch-icon" href="${up}assets/icon-180.png"><meta name="theme-color" content="${token("--sc-sky1")}" media="(prefers-color-scheme:light)"><meta name="theme-color" content="${inBlock(evening, "--sc-sky1")}" media="(prefers-color-scheme:dark)">
+<link rel="stylesheet" href="${up}assets/fonts/ff-maru.css">
 <style>
 ${letters.map(r => r.replace("url(", "url(" + up)).join("\n")}
-${STYLE}${p.style ? "\n" + p.style : ""}
+${styleOf(body, p.style)}
 </style>
 </head>
 <body>
-<header class="top"><a class="name" href="${up}"><img src="${up}assets/icon-48.png" width="32" height="32" alt="">Focusfamily</a>${p.bare ? `<a class="btn" href="../">もどる</a>` : `<a class="btn" href="${up}">町にもどる</a>`}</header>
-<main>
-${p.bare ? "" : `<h1>${esc(p.title)}</h1>\n<p class="lead">${p.lead}</p>\n`}${p.body(c).trim().replaceAll("{up}", up)}
-</main>
-<footer>
-<nav aria-label="ほかのページ">${foot(p, up, false)}</nav>
-<nav aria-label="試験のタイマー">${foot(p, up, true)}</nav>
-<p>最後に直した日：${day}</p>
-</footer>
+${body}
 </body>
 </html>
 `;
@@ -299,6 +362,30 @@ keep(
 		was = head.match(/<link rel="canonical" href="([^"]+)">/)?.[1];
 	if (!was || stop < 0) bad.push("index.html has no canonical address");
 	else if (was !== site.base) keep("index.html", app.slice(0, end) + head.replaceAll(was, site.base) + app.slice(stop));
+}
+/* the page of the operator has a program of its own; its colours, sizes and drawings are the ones of the app, so they are printed here */
+{
+	const was = read("admin.html"),
+		between = (t, a, z, now) => {
+			const i = t.indexOf(a),
+				k = t.indexOf(z, i);
+			if (i < 0 || k < 0) throw new Error(`admin.html has no "${a}"`);
+			return t.slice(0, i + a.length) + "\n" + now + t.slice(k);
+		},
+		css = was.slice(was.indexOf("/* end of tokens */"), was.indexOf("</style>")),
+		used = [...new Set([...was.matchAll(/href="#i-([a-z]+)"/g)].map(m => m[1]))],
+		head = `<svg hidden aria-hidden="true">${used.map(n => icon(n).replace(/^<svg[^>]*>/, `<symbol id="i-${n}" viewBox="0 0 48 48">`).replace("</svg>", "</symbol>")).join("")}</svg>
+<header class="top">${scene("home")}<h1><img src="assets/icon-48.png" width="32" height="32" alt="">Focusfamily 運営</h1></header>
+`,
+		cls = [...new Set([...head.matchAll(/class="([fsb]-[a-z0-9]+)"/g)].map(m => m[1]))].map(k => shade.get(k)),
+		names = [...new Set((css + cls.join("")).match(/var\(--[a-z0-9-]+/g).map(n => n.slice(4)))].filter(n => !["--v", "--h", "--w"].includes(n)).flatMap(n => [n, ...(token(n).match(/--[a-z0-9-]+/g) || [])]).filter((n, i, a) => a.indexOf(n) === i),
+		list = (l, get, d) => l.map(n => `${d}${n}:${get(n)}`).join(";\n"),
+		night = names.filter(n => inBlock(evening, n)),
+		tokens = `:root{\n\tcolor-scheme:light dark;\n${list(names, token, "\t")}}
+@media(prefers-color-scheme:dark){\n\t:root{\n${list(night, n => inBlock(evening, n), "\t\t")}}\n}
+${cls.map(r => r.replace("{", "{\n\t").replace(";", ";\n\t").replace("}", "\n}")).join("\n")}
+`;
+	keep("admin.html", between(between(was, "/* tokens: from index.html, by tools/pages.mjs */", "/* end of tokens */", tokens), "<!-- drawings: from js/icons.js and js/scene.js, by tools/pages.mjs -->", "<!-- end of drawings -->", head));
 }
 for (const w of warn) console.log("warning:", w);
 for (const w of bad) console.log("WRONG:", w);

@@ -5,14 +5,14 @@ Each item is a yes/no check. "Auto" = measured by `tools/audit.mjs` or `tools/ch
 ## 1. Purpose and hierarchy (each screen)
 1. The screen's one main job can be said in one sentence. [RL]
 2. The most important thing is the largest or highest-contrast element. [D]
-3. There is exactly one primary (solid lamp) button visible. [R]
+3. There is exactly one main button (blue, white words) visible. [R]
 4. Secondary actions are outlined/low-contrast; tertiary are text links. [R]
 5. Squint test: hierarchy still readable when blurred. [D]
 6. No element exists only for decoration (can be removed without loss). [RL]
 7. The 3D world is the hero in town/rooms; panels never cover more than ~45% of a phone screen at rest. [FF]
 8. Information order matches task order (choose → act → result). [RL]
 9. Repeated information is not shown twice on the same screen (e.g. clock in strip and pill). [FF]
-10. Choices specific to Focusfamily are visible (night town, chibi, paper UI); the screen wouldn't fit an unrelated product unchanged. [RL Q2]
+10. Choices specific to Focusfamily are visible (storybook town, its people, the drawn landscape, white cards on sky blue); the screen wouldn't fit an unrelated product unchanged. [RL Q2]
 
 ## 2. Layout and spacing
 11. Spacing values come only from `--space-*`. [FF]
@@ -32,9 +32,9 @@ Each item is a yes/no check. "Auto" = measured by `tools/audit.mjs` or `tools/ch
 25. Grids are used only for visual, equivalent items (places, store). [A]
 
 ## 3. Typography
-26. Font sizes come only from `--fs-1…7` plus timer digits. [FF]
+26. Sizes, weights, lines and distances come only from tokens (`typography.md`). [FF]
 27. No text under 12px (auto: TINY). [P]
-28. Phone body text ≥ 15px; form inputs ≥ 16px (no iOS zoom). [V][P]
+28. Phone body text 16px; form inputs ≥ 16px (no iOS zoom). [V][P]
 29. Body line-height 1.5–1.8 for paragraphs. [D][P]
 30. Headings use `text-wrap: balance`; paragraphs `pretty`. [I]
 31. No single-character orphan lines in headings/buttons. [I]
@@ -53,8 +53,8 @@ Each item is a yes/no check. "Auto" = measured by `tools/audit.mjs` or `tools/ch
 42. Large text (≥ 24px or ≥ 18.66px bold) ≥ 3:1 (auto). [W]
 43. Icons, borders that identify controls and focus rings ≥ 3:1. [W 1.4.11]
 44. Text on photos/3D has a solid or near-opaque backing. [R]
-45. `--lamp` used only for actions/selection. [D][FF]
-46. `--gold` only for premium. [FF]
+45. The blue `--lamp` used only for actions/selection. [D][FF]
+46. Yellow only for rewards, the ball of the timer and small marks, never for a main button. [FF]
 47. State colours always paired with icon or text. [W 1.4.1]
 48. No purple-blue gradients; gradients only within 30° hue. [A][R]
 49. No coloured glow on non-light UI. [A][FF]
@@ -63,7 +63,7 @@ Each item is a yes/no check. "Auto" = measured by `tools/audit.mjs` or `tools/ch
 52. Shadows are neutral, layered, consistent with `--shadow-*`. [V]
 53. Dark theme sets `color-scheme: dark` and `theme-color`. [V]
 54. Hover/active/focus states have more contrast than rest. [V]
-55. The palette has one dominant hue family (night) and one accent (lamp). [A]
+55. The palette has one dominant hue family (sky blue and navy) and one accent (yellow). [A]
 
 ## 5. Components
 56. Same function, same component, across screens (e.g. all close buttons). [RL]
@@ -118,7 +118,7 @@ Each item is a yes/no check. "Auto" = measured by `tools/audit.mjs` or `tools/ch
 101. Current place is always shown (place chip). [FF]
 102. The bottom bar has its five places on every screen, pages too (auto: navtest). [P]
 103. Bottom bar is never covered by panels/sheets (auto: covered). [FF]
-104. The middle button always says the next step (はじめる / time / 再開する / つづける) and is the only orange one (auto: navtest). [FF]
+104. The middle button always says the next step (はじめる / time / 再開する / つづける) and is the only blue one (auto: navtest). [FF]
 105. The bar shows where I am (aria-current). [V]
 106. There's a way back from every screen in one tap. [V]
 107. Hash routes reflect the view (#log, #exam…). [V]

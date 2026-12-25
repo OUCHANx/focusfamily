@@ -2,7 +2,7 @@
 
 Patterns that make an interface look generated rather than designed. Each entry: what it is, a bad and a good example (from this codebase where possible), how to fix it, and when it is allowed here. Sources in brackets; see "Sources" at the end.
 
-Focusfamily's own exceptions in one line: the night town is the brand, so **warm glow on lights and lit windows, rounded toy-like shapes and a dark theme are chosen, not defaults**. Everything else below applies normally.
+Focusfamily's own exceptions in one line: the storybook town is the brand, so **round toy-like shapes, a solid ledge under what can be pressed, a white rim with a ledge on cards, icons on soft squares in rows and warm glow on lit windows are chosen, not defaults**. Everything else below applies normally.
 
 ---
 
@@ -29,7 +29,7 @@ Focusfamily's own exceptions in one line: the night town is the brand, so **warm
 
 ### 4. Equal sizes for unequal importance
 - **Problem:** primary and secondary actions look the same size and weight. [Refactoring UI; adhamdannaway #12]
-- **Fix:** one solid `--lamp` primary per view; secondary outlined; tertiary as text link.
+- **Fix:** one blue `.btn.main` per view; `.btn` second; `.btn.quiet` third.
 
 ### 5. Center everything
 - **Problem:** long text and lists centred. [adhamdannaway #9]
@@ -37,7 +37,7 @@ Focusfamily's own exceptions in one line: the night town is the brand, so **warm
 
 ### 6. Panels covering the primary navigation
 - **Problem:** a sheet or panel slides over the bottom bar so its buttons can't be reached. (Found in this app, 2026-11-30.)
-- **Fix:** every overlay respects `--bar-h` (the bottom bar height + safe area) or hides the bar on purpose with a visible close.
+- **Fix:** every overlay ends at `--bar-gap` (the bottom bar and the safe area) or hides the bar on purpose with a visible close.
 
 ### 7. Monotonous spacing
 - **Problem:** the same gap everywhere, so groups don't read as groups. [Impeccable; Refactoring UI "more space around groups than inside"]
@@ -47,7 +47,7 @@ Focusfamily's own exceptions in one line: the night town is the brand, so **warm
 
 ### 8. Purple-blue gradient accents
 - **Problem:** indigo→violet gradients on buttons, headers, text. [avoid-ai-design C1; OpenAI]
-- **Fix:** solid colours; the only gradient allowed is a progress/lamp meter in lamp hues within 30° (`--lamp2`→`--lamp`).
+- **Fix:** solid colours; the only gradients are `--shine` (two blues of the main button), the sky of the drawn world and the pale ground behind the figure. Never blue into violet.
 
 ### 9. Gradient text
 - **Bad:** `background-clip:text` on headings. [avoid-ai-design C6]
@@ -59,8 +59,8 @@ Focusfamily's own exceptions in one line: the night town is the brand, so **warm
 - **Allowed when:** the element represents light (Focusfamily brand).
 
 ### 11. Several accents fighting
-- **Problem:** orange, purple, pink, green and gold all used for emphasis. [ralabs #3; adhamdannaway #13]
-- **Fix:** `--lamp` = action, `--lamp2` = progress, `--gold` = premium only, `--green` = open/break/success, `--purple` = solo card, `--pink` = cosmetic only. Never use a state colour for decoration.
+- **Problem:** blue, yellow, purple, pink and green all used for emphasis. [ralabs #3; adhamdannaway #13]
+- **Fix:** blue = act, pale blue = chosen, `--sun` = joy, `--mint` = break or done, `--purple` = solo card, `--pink` = cosmetics. The colourful things are the town, the icons and the people; words and frames stay navy and white.
 
 ### 12. Colour as the only signal
 - **Bad:** a green dot alone meaning "open". [Vercel; WCAG 1.4.1]
@@ -68,12 +68,12 @@ Focusfamily's own exceptions in one line: the night town is the brand, so **warm
 - **Fix:** pair every colour state with an icon or text.
 
 ### 13. Low-contrast muted text
-- **Problem:** grey on dark under 4.5:1; tiny 10–11px labels. [Impeccable; adhamdannaway #2]
-- **Fix:** `--soft` only for text ≥ 13px on `--panel`/`--bg`; never under 12px; check with `tools/audit.mjs`.
+- **Problem:** grey words under 4.5:1; tiny 10–11px labels. [Impeccable; adhamdannaway #2]
+- **Fix:** `--soft` is the lightest text there is; never under 12px; check with `tools/audit.mjs`, by day and in the evening.
 
 ### 14. Glassmorphism
 - **Problem:** blurred translucent cards over busy backgrounds. [developersdigest #17]
-- **Fix:** panels are near-opaque (`--panel` .95). No backdrop blur.
+- **Fix:** panels are opaque. No backdrop blur.
 
 ## Typography
 
@@ -85,10 +85,10 @@ Focusfamily's own exceptions in one line: the night town is the brand, so **warm
 - **Problem:** one word coloured or italic for flair. [Impeccable; avoid-ai-design SD5] **Fix:** whole headline one style.
 
 ### 17. Headline too big / hierarchy too flat
-- **Fix:** use the 7-step scale only; at most two sizes per card (title + body); numbers that matter use `--fs-7`.
+- **Fix:** use the scale of `typography.md` only; at most two sizes per card (title + body); numbers that matter use `--fs-7`.
 
 ### 18. Too many weights / fonts
-- **Fix:** Zen Maru Gothic only; weights 500 (body), 700 (emphasis), 900 (big numbers only).
+- **Fix:** "FF Maru" only (other letters are the choice of the student, never of a screen); weights 500 (body), 700 (emphasis), 800 (titles and numbers from 18px).
 
 ### 19. Unbalanced line breaks
 - **Fix:** `text-wrap: balance` on headings, `pretty` on paragraphs; avoid single-character orphans in Japanese (e.g. "ム" alone on a line).
@@ -104,14 +104,14 @@ Focusfamily's own exceptions in one line: the night town is the brand, so **warm
 
 ### 22. Emoji as interface icons
 - **Problem:** emoji render differently per OS and read as unfinished. [UI UX Pro Max; developersdigest #15]
-- **Fix:** use the `ICONS` set. Emoji allowed only as place stamps inside content (building emoji in lists) and character-level fun (closet item thumbnails are drawn, not emoji).
+- **Fix:** `js/icons.js`. What is missing there is drawn there.
 
 ### 23. Pills everywhere
 - **Problem:** every control a 999px pill. [avoid-ai-design K2]
-- **Fix:** pill only for chips/tags, segmented filters and the toast; buttons use `--r-m`; sheets `--r-l`.
+- **Fix:** pill only for tags, dots and the round start button; buttons, chips and fields `--r-m`; cards and sheets `--r-l`.
 
 ### 24. Ghost cards (hairline border + big soft shadow)
-- **Fix:** choose one: a surface colour change, or a border, or an elevation shadow. [avoid-ai-design K9]
+- **Fix:** here a card has a rim and a solid ledge (`--sh-1`); a hairline with a wide soft shadow and nothing under it does not exist. [avoid-ai-design K9]
 
 ### 25. Several primary buttons in one view
 - **Fix:** exactly one `.btn.main` visible per panel. [Refactoring UI]
@@ -138,7 +138,7 @@ Focusfamily's own exceptions in one line: the night town is the brand, so **warm
 - **Fix:** every motion behind `REDUCED`/`REDUCED_UI` or the CSS media query. Already in place; keep it.
 
 ### 32. Constant decorative motion
-- **Fix:** ambient motion is limited to the 3D world (fireflies, breathing people); UI chrome is still.
+- **Fix:** ambient motion is limited to the 3D world (petals, clouds, breathing people); UI chrome is still.
 
 ## Copy
 

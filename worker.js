@@ -6,6 +6,7 @@
    pages beside it   (privacy/, rules/ …) come from the network. Without a connection only help/ opens (somebody may need it just then), the others get a short answer
    A missing picture or script is never answered with the page. The page sends {keep, files} once the town stands (keepFiles in index.html):
    only then the core below and the files of this visit are stored, and files of older versions are thrown away.
+   The page is kept only together with its scripts: a new page without them could not start without a connection.
    The first versions of the app had their worker in sw.js. That file MUST stay byte for byte as it is: a changed sw.js would be fetched by itself in the middle of
    a visit, and Chrome then waits for minutes at the next reload if the old worker was still handing out a file. So the page changes over to this file once
    everything is loaded (keepFiles). An older worker is never pushed aside (no skipWaiting): this one takes over when the last tab is closed. Until then it already
@@ -13,7 +14,7 @@
 const CACHE = "focusfamily-files", WAIT = 3000, PAGE = "./index.html", HELP = "./help/index.html", THREE = "./vendor/three-0.170.0/";
 const CORE = [PAGE, HELP, "./manifest.webmanifest", "./config.js", "./assets/icon-192.png",
   THREE + "three.module.min.js", ...["controls/OrbitControls", "environments/RoomEnvironment", "geometries/RoundedBoxGeometry", "libs/meshopt_decoder.module", "loaders/GLTFLoader", "modifiers/TessellateModifier", "postprocessing/EffectComposer", "postprocessing/MaskPass", "postprocessing/OutputPass", "postprocessing/Pass", "postprocessing/RenderPass", "postprocessing/ShaderPass", "postprocessing/UnrealBloomPass", "shaders/CopyShader", "shaders/LuminosityHighPassShader", "shaders/OutputShader", "utils/BufferGeometryUtils"].map(f => THREE + "addons/" + f + ".js"),
-  "./vendor/supabase-js-2.119.0/supabase.js", "./assets/fonts/zen-maru.css", ...[500, 700, 900].map(w => `./assets/fonts/zen-maru-${w}-a.woff2`)];
+  "./vendor/supabase-js-2.119.0/supabase.js", "./assets/fonts/ff-maru.css", ...[500, 700, 800].map(w => `./assets/fonts/ff-maru-${w}-a.woff2`)];
 const HOME = new URL("./", location).href, full = f => new URL(f, HOME).href;
 /* the address where the page was opened (/, /index.html or an invitation): the browser still has that copy, so the page does not travel a second time to be kept */
 const opened = u => { const at = String(u).split(/[?#]/)[0]; return at === HOME || at === full(PAGE) ? String(u) : HOME };
@@ -22,16 +23,27 @@ const skip = u => !u.href.startsWith(HOME) || /\/(admin\.html|version\.json|sw\.
 const fixed = u => u.search.startsWith("?v=") || u.pathname.includes("/vendor/");
 const has = async q => await (await caches.open(CACHE)).match(q) || caches.match(q);
 /* what a filter or another address put in the place of the page is not kept */
+/* how many new pages are on their way right now: until one is whole, no kept page names its scripts */
+let coming = 0;
 const put = async (key, r) => {
+  const page = key === full(PAGE);
+  if (page) coming++;
   try {
     if (r.status !== 200 || r.redirected) return;
-    if (key === full(PAGE) || key === full(HELP)) {
+    if (page || key === full(HELP)) {
       const x = await r.text();
       if (!x.toLowerCase().includes("focusfamily")) return;
+      /* a slow line shows the old page while the new one still comes: its scripts are fetched here. When one of them does not come, the old page stays kept */
+      if (page) await Promise.all([...x.matchAll(/"\.\/(js\/[^"]+\?v=\w+)"/g)].map(async ([, f]) => {
+        if (await has(full(f))) return;
+        const q = await fetch(full(f));
+        if (q.status !== 200 || q.redirected) throw 0;
+        await (await caches.open(CACHE)).put(full(f), q);
+      }));
       r = new Response(x, {headers: {"content-type": "text/html; charset=utf-8"}});
     }
     await (await caches.open(CACHE)).put(key, r);
-  } catch (e) {}
+  } catch (e) {} finally { if (page) coming-- }
 };
 /* copies of older workers go as soon as the page itself is stored here */
 async function sweep() {
@@ -51,9 +63,11 @@ async function keep({keep, files, waits, page}) {
   }));
   /* the help page is asked for anew each time the worker starts: its telephone numbers must not grow old */
   if (!helped) await put(full(HELP), await fetch(HELP, {cache: "no-cache"}).then(r => { helped = r.ok; return r }, () => new Response("")));
-  if (!Array.isArray(files) || !files.length) return;
-  const now = new Set([...core, ...files.map(full)]);
-  for (const q of await c.keys()) if (fixed(new URL(q.url)) && !now.has(q.url)) await c.delete(q);
+  const kept = await c.keys();
+  if (coming || !Array.isArray(files) || !files.length) return;
+  /* the page that asks can be an older one than the page that is kept: what the kept one names stays */
+  const now = new Set([...core, ...files.map(full)]), p = await (await c.match(full(PAGE)))?.text() || "";
+  for (const q of kept) if (fixed(new URL(q.url)) && !now.has(q.url) && !p.includes(q.url.slice(HOME.length))) await c.delete(q);
 }
 
 /* the page; invitations and other endings of the address all share one copy. A page that a filter put in its place is not kept.
@@ -99,4 +113,12 @@ self.addEventListener("fetch", e => {
   const at = u.href.split(/[?#]/)[0];
   if (at === HOME || at === full(PAGE)) return e.respondWith(open(e));
   if (/\/(index\.html)?$/.test(at)) e.respondWith(beside(e, u));
+});
+/* Android tells only this file about a tap on a notification: the open app comes to the front, or it opens */
+self.addEventListener("notificationclick", e => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({type: "window", includeUncontrolled: true}).then(l => {
+    const w = l.find(c => [HOME, full(PAGE)].includes(c.url.split(/[?#]/)[0]));
+    return w ? w.focus() : self.clients.openWindow(full(PAGE));
+  }));
 });

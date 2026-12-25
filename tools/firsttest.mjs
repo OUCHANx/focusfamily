@@ -137,7 +137,7 @@ await part("c", async () => {
 	});
 	ok("c: no name tag under a chip, the bar or the edge", !under.length, under);
 	await v.tap("#placeChip");
-	await v.until(() => /えらぼう/.test(document.querySelector("#coach").innerText), null, 5000, "coach follows into the list");
+	await v.until(() => /選ぼう/.test(document.querySelector("#coach").innerText), null, 5000, "coach follows into the list");
 	await wait(500);
 	ok("c: the coach leaves the list free", !meet(await v.box("#coach"), await v.box("#places")), [await v.box("#coach"), await v.box("#places")]);
 	await shot(v, "coach-places");
@@ -201,7 +201,7 @@ await part("e", async () => {
 	await room(v);
 	await wait(1500);
 	const chip = await v.text("#placeChip");
-	ok("e: without a connection the chip says that the number is not known, and counts no samples", /人数はわかりません/.test(chip) && !/見本/.test(chip), chip);
+	ok("e: without a connection the chip names no number and counts no samples; the sign beside it says why", !/\d+人|見本/.test(chip) && /オフライン/.test(await v.text("#netChip")), chip);
 	await v.tap("#placeChip");
 	await wait(600);
 	const pl = await v.p.evaluate(() => {
@@ -377,6 +377,7 @@ await part("h", async () => {
 	const y = await o.p.evaluate(() => __y),
 		last = k => y.filter(x => x.startsWith(k)).map(x => +x.slice(k.length));
 	ok("h: the card does not move when the 3D picture arrives", !last("flat").length || Math.abs(last("flat").at(-1) - last("3D").at(-1)) < 2, y);
+	await o.p.evaluate(() => document.querySelector("#ccGoal").scrollIntoView({block: "center"}));
 	await o.tap('#ccGoal [data-goal="read"]');
 	await o.tap("#ccOk");
 	await walk(o);
@@ -439,7 +440,7 @@ await part("k", async () => {
 	ok("k: no store in the menu before the first session", (await v.box("#drawer [data-go=closet]")) && !(await v.box("#drawer [data-go=store]")));
 	await v.tap("#drawer [data-go=closet]");
 	await wait(400);
-	ok("k: says when it opens", /はじめての集中が終わると開きます/.test(await v.text("#shop")), (await v.text("#shop")).slice(0, 200));
+	ok("k: says when it opens", /はじめての集中が終わると/.test(await v.text("#shop")), (await v.text("#shop")).slice(0, 200));
 	await shot(v, "closet-locked");
 	await end(v, "k");
 	const o = await open({prefs: {...ROOM, city: true, seat: -1}, sessions: DONE});

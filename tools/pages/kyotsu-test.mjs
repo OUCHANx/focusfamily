@@ -1,6 +1,8 @@
 /* For somebody who searches the timetable of the 共通テスト. The times come from the app (examBlocks); on 2026-12-23 they were compared with what a web search
    quotes from 「受験上の注意」 of 令和9年度 (www.dnc.ac.jp, abm00017931.pdf); the file itself could not be opened from the place of work. New year: check the times, then change the dates here. */
 export const order = 70,
+	pic = "exam",
+	scene = "exam",
 	timer = true,
 	until = "2027-01-17",
 	title = "共通テストの本番タイマー",
@@ -24,8 +26,8 @@ ${c.list([
 
 <h2>タイマーでできること</h2>
 ${c.list([
-	"1日目と2日目をえらべます。",
-	"地理歴史・公民と理科は、1科目か2科目かをえらべます。",
+	"1日目と2日目を選べます。",
+	"地理歴史・公民と理科は、1科目か2科目かを選べます。",
 	"休憩を10分に縮めて、短い時間で通すこともできます。",
 	"科目が終わると知らせが出て、休憩と次の科目へ自動で進みます。",
 	"解いた時間は、科目ごとに記録に残ります。"
@@ -34,7 +36,7 @@ ${c.list([
 <h2>使いかた</h2>
 <ol>
 <li>問題と時計、筆記用具を用意します。</li>
-<li>上のボタンでタイマーをひらき、1日目か2日目をえらびます。</li>
+<li>上のボタンでタイマーをひらき、1日目か2日目を選びます。</li>
 <li>「この時間割ではじめる」を押すと、空いている席に座って、すぐに最初の科目がはじまります。</li>
 </ol>
 

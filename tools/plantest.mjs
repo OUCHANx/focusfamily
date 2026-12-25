@@ -87,7 +87,7 @@ const fill = (v, s, x) => v.p.fill(s, String(x));
 
 if (on("b")) {
 	const v = await app("2026-12-23T18:00", {prefs: {...BASE, goal: "juken", subjects: SUBJ.map(s => ({...s, goal: 0}))}, sessions: [rec("2026-12-22T10:00", 30)]}, 390, 844, "#log");
-	ok("b: without a plan きろく says what it is good for", /今日やる科目が出ます/.test(await v.text("#subjsN")) && /計画をつくる/.test(await v.text("#v-log [data-plan]")));
+	ok("b: without a plan 記録 says what it is good for", /今日やる科目が出ます/.test(await v.text("#subjsN")) && /計画を作る/.test(await v.text("#v-log [data-plan]")));
 	ok("b: and proposes nothing", !(await v.has(".pl")));
 	await v.press("#v-log [data-plan]");
 	await v.press("#plOk");
@@ -174,11 +174,12 @@ if (on("c")) {
 	await v.js("()=>{setGoal(30,true);return 1}");
 	ok("c: and the student's own choice wins again", !(await v.get("prefs")).goalPlan && (await v.get("prefs")).goalMin === 30);
 	/* the list of exams */
+	await v.press('#exams [data-ex=""]');
 	await fill(v, "#exName", "期末テスト");
 	await fill(v, "#exDate", "2027-03-01");
 	await v.p.selectOption("#exN", "4");
 	await v.press("#b-addEx");
-	ok("c: a test of four days", /期末テスト 2027\/3\/1.*〜4日/.test(await v.text("#exams")), await v.text("#exams"));
+	ok("c: a test of four days", /期末テスト 2027年3月1日.*〜4日/.test(await v.text("#exams")), await v.text("#exams"));
 	await end(v, "c");
 }
 
@@ -216,7 +217,7 @@ if (on("d")) {
 	await wait(900);
 	ok("d: the card comes once", !(await v.p.evaluate(() => document.querySelector("#exDay").open)));
 	await v.go("#exam");
-	ok("d: it stays in the list of the exams that are over, which takes no place away", /おわった試験/.test(await v.text("#exPast")) && (await v.text("#examsOver")).includes(sum + "時間"), await v.text("#exPast"));
+	ok("d: it stays in the list of the exams that are over, which takes no place away", /終わった試験/.test(await v.text("#exPast")) && (await v.text("#examsOver")).includes(sum + "時間"), await v.text("#exPast"));
 	await v.press("[data-keep]");
 	ok("d: and opens again, without the question", (await v.p.evaluate(() => document.querySelector("#exDay").open)) && !/つぎの目標/.test(await v.text("#exDay")));
 	await v.shot("exam-again");
@@ -227,7 +228,7 @@ if (on("d")) {
 	ok("d: with another exam ahead the card names it and asks nothing", /つぎは「英検」まで、あと89日/.test(await w.text("#exDay")) && !/つぎの目標/.test(await w.text("#exDay")), await w.text("#exDay"));
 	await w.press('[data-xd="on"]');
 	P = await w.get("prefs");
-	ok("d: まだつづいています: one day longer, the card will come later", P.exams[0].n === 2 && !P.exams[0].over, P.exams);
+	ok("d: まだ続いています: one day longer, the card will come later", P.exams[0].n === 2 && !P.exams[0].over, P.exams);
 	await end(w, "d");
 }
 
@@ -255,6 +256,7 @@ if (on("e")) {
 	let S = Object.values(await v.get("scores"));
 	ok("e: saved: only the subjects with points", S.length === 1 && S[0].k === "moshi" && S[0].d === "2026-12-23" && JSON.stringify(S[0].r) === '{"数学":[120,200],"英語":[71,100]}', S);
 	await v.go("#log");
+	await v.js('()=>{logTab("all");return 1}');
 	await v.press("#scC [data-score]");
 	await fill(v, "#scDate", "2026-10-04");
 	ok("e: the next time the full marks of the last time are there", (await v.p.evaluate(() => document.querySelector('[data-sf="0"]').value)) === "200");
@@ -318,7 +320,7 @@ if (on("g")) {
 	const sc = {};
 	for (let i = 0; i < 7; i++) sc["m" + i] = {k: i % 3 ? "moshi" : "ct", d: DAY.shift("2026-06-01", i * 28), n: i === 5 ? "とてもながい名前の全国統一高校生模擬試験" : "", r: {英語: [50 + i * 5, 100], "数学②（数学Ⅱ・B・C）": [40 + i * 7, 100], 国語: [100 + i, 200]}};
 	const v = await app("2026-12-23T18:00", {scores: sc, prefs: {...BASE, goal: "juken", subjects: [...SUBJ, {id: "l", name: "公共・倫理・政経と小論文", cat: "hum", goal: 90}], exams: [{id: "e", name: "とてもながい名前の県立第一高等学校の推薦入試", date: "2027-02-16", n: 2}, {id: "o", name: "二学期期末テスト", date: "2026-12-07", n: 4, over: 1}]}, sessions: [rec("2026-12-05T10:00", 200), rec("2026-12-21T10:00", 90), rec("2026-12-22T10:00", 50, "数学")]}, 390, 844, "#exam");
-	const bad = sel => v.p.evaluate(s => [...document.querySelectorAll(s + " *")].filter(e => e.getClientRects().length && !e.closest(".vh") && (e.getBoundingClientRect().right > innerWidth + 1 || (e.matches("button,select,input:not([type=checkbox])") && e.getBoundingClientRect().height < 43.5) || (e.matches("button:not(.plwk),.nm,b,output") && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== "inline" && getComputedStyle(e).overflow !== "hidden"))).map(e => (e.id || e.className || e.tagName) + ":" + e.textContent.slice(0, 12)), sel);
+	const bad = sel => v.p.evaluate(s => [...document.querySelectorAll(s + " *")].filter(e => e.getClientRects().length && !e.closest(".vh,.scene") && (e.getBoundingClientRect().right > innerWidth + 1 || (e.matches("button,select,input:not([type=checkbox])") && e.getBoundingClientRect().height < 43.5) || (e.matches("button:not(.plwk),.nm,b,output") && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== "inline" && getComputedStyle(e).overflow !== "hidden"))).map(e => (e.id || e.className || e.tagName) + ":" + e.textContent.slice(0, 12)), sel);
 	const words = [];
 	for (const [w, h] of [[390, 844], [390, 664], [360, 640], [320, 568], [844, 390], [768, 1024], [1280, 800]]) {
 		await v.p.setViewportSize({width: w, height: h});
@@ -345,7 +347,7 @@ if (on("g")) {
 		await v.js('()=>{$("scoreD").close();return 1}');
 		await v.go("#log");
 		x = await bad("#v-log");
-		ok(`g: ${w}x${h}: きろく`, !x.length, x.slice(0, 6));
+		ok(`g: ${w}x${h}: 記録`, !x.length, x.slice(0, 6));
 		await v.p.evaluate(() => document.querySelector("#scC").scrollIntoView());
 		await v.shot(`log-${w}-${h}`, w === 1280);
 		await v.go("#room");

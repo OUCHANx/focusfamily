@@ -31,7 +31,7 @@ export const shift = (k, n) => new Date(Date.parse(k) + n * 864e5).toISOString()
 const weekday = k => (new Date(Date.parse(k)).getUTCDay() + 6) % 7;
 export const monday = k => shift(k, -weekday(k));
 
-/* the records, day by day: {min, n, subj: name → minutes, hard: the last subject marked むずかしかった (record.feel = "hard") and not better since} */
+/* the records, day by day: {min, n, subj: name → minutes, hard: the last subject marked 難しかった (record.feel = "hard") and not better since} */
 export function tally(sessions, keyOf) {
 	const T = new Map();
 	for (const s of sessions) {

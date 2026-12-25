@@ -1,86 +1,125 @@
-<!doctype html><html lang="ja"><meta charset="utf-8"><title>Focusfamily キャラ確認</title>
-<style>html,body{margin:0;background:#1d1530;overflow:hidden}canvas{display:block}</style>
-<script type="importmap">{"imports":{"three":"../vendor/three-0.170.0/three.module.min.js","three/addons/":"../vendor/three-0.170.0/addons/"}}</script>
+<!doctype html>
+<meta charset="utf-8">
+<title>charlab</title>
+<link rel="icon" href="data:,">
+<style>
+body { margin: 0; background: #cfe6f2 }
+canvas { display: block }
+</style>
+<script type="importmap">
+{"imports": {"three": "../vendor/three-0.170.0/three.module.min.js", "three/addons/": "../vendor/three-0.170.0/addons/"}}
+</script>
 <script type="module">
-/* Character lab: ?view=turn|face|lineup|sit|walk &light=night|day &style=0..3. Sets window.ready when drawn. */
-import * as THREE from "three";import {GLTFLoader} from "three/addons/loaders/GLTFLoader.js";import {MeshoptDecoder} from "three/addons/libs/meshopt_decoder.module.js";import {RoomEnvironment} from "three/addons/environments/RoomEnvironment.js";
-import {readParts,makeAvatar,SKIN,HAIR,EXPR,faceIndex,EXPR_MARK,wearScale} from "../js/chibi.js";import {mergeGeometries} from "three/addons/utils/BufferGeometryUtils.js";import * as AVM from "../js/avatar.js";
-const q=new URLSearchParams(location.search),view=q.get("view")||"turn",light=q.get("light")||"night",W=innerWidth,H=innerHeight;
-const r=new THREE.WebGLRenderer({antialias:true,alpha:true});r.setSize(W,H);r.setPixelRatio(Math.min(2,devicePixelRatio));r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=light==="day"?1.0:.98;r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;document.body.append(r.domElement);
-const sc=new THREE.Scene();sc.background=new THREE.Color(light==="day"?"#bfe3f2":"#2a2040");
-const pm=new THREE.PMREMGenerator(r);sc.environment=pm.fromScene(new RoomEnvironment(),.04).texture;sc.environmentIntensity=light==="day"?.5:.28;
-if(light==="day"){sc.add(new THREE.HemisphereLight("#fff6e0","#7a9a6a",1.6));const d=new THREE.DirectionalLight("#fff2dc",2.2);d.position.set(3,6,-4);d.castShadow=true;sc.add(d)}
-else{sc.add(new THREE.HemisphereLight("#a99ad8","#3a2a3a",1.1));const d=new THREE.DirectionalLight("#ffd2a0",1.3);d.position.set(2.5,4,-3);d.castShadow=true;sc.add(d);const p=new THREE.PointLight("#ffb060",2.2,6,1.5);p.position.set(-1.2,1.6,-1.4);sc.add(p)}
-const fl=new THREE.Mesh(new THREE.CircleGeometry(30,48).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({color:light==="day"?"#9ccf86":"#5a4436",roughness:.95}));fl.receiveShadow=true;sc.add(fl);
-const g=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync("../assets/chibi.glb"),P=readParts(g.scene);
-const cam=new THREE.PerspectiveCamera(30,W/H,.05,100);const all=[];
-const mk=(o,x,z,ry)=>{const a=makeAvatar(P,o.av,o);if(q.get("wave"))a.wave(999);a.root.position.set(x,0,z);a.root.rotation.y=ry;sc.add(a.root);all.push([a,o]);return a};
-const st=+(q.get("style")||0),base={av:{hair:st,hc:1,skin:0,eyes:0},cloth:"#82945E"};
-const CL=["#82945E","#c8553d","#4f8a5a","#e8d8b8","#7a5aa8","#d88a3a"];
-if(view==="turn"){[0,-Math.PI/4,-Math.PI/2,Math.PI].forEach((ry,i)=>mk(base,(1.5-i)*1.05,0,ry));cam.position.set(0,1.0,-7.2);cam.lookAt(0,.8,0)}
-else if(view==="face"){mk(base,0,0,0);cam.fov=22;cam.position.set(0,1.32,-2.6);cam.lookAt(0,1.2,0)}
-else if(view==="lineup"){for(let i=0;i<6;i++)mk({av:{hair:i%4,hc:[1,0,5,3,6,7][i],skin:[0,1,2,3,4,5][i],eyes:i%4},cloth:CL[i]},(2.5-i)*1.0,0,0);cam.position.set(0,1.1,-8.4);cam.lookAt(0,.8,0)}
-else if(view==="hair"){for(let i=0;i<4;i++)for(let j=0;j<3;j++)mk({av:{hair:i,hc:[1,5,7][j],skin:j,eyes:i},cloth:CL[i]},(1.5-i)*1.1,j*1.6,[0,-.8,2.6][j]);cam.position.set(0,2.6,-9);cam.lookAt(0,.9,1.4)}
-else if(view==="hats"){/* the closet hats (same shapes as index.html WEAR_GEO) on several hairstyles */
-  const G={beret:()=>mergeGeometries([new THREE.SphereGeometry(.27,22,12).scale(1.18,.34,1.14).rotateZ(.14).translate(.03,.34,.02),new THREE.CylinderGeometry(.018,.022,.05,8).translate(.04,.445,.02)]),
-    knit:()=>mergeGeometries([new THREE.SphereGeometry(.33,22,12,0,Math.PI*2,0,Math.PI*.5).scale(1.16,1.06,1.14).translate(0,.08,.0),new THREE.TorusGeometry(.33,.04,8,24).rotateX(Math.PI/2).scale(1.16,1,1.14).translate(0,.09,.0),new THREE.SphereGeometry(.075,10,8).translate(0,.47,.0)]),
-    straw:()=>mergeGeometries([new THREE.CylinderGeometry(.46,.47,.03,28).translate(0,.3,0),new THREE.CylinderGeometry(.25,.28,.16,22).translate(0,.39,0)]),
-    crown:()=>mergeGeometries([new THREE.CylinderGeometry(.19,.2,.1,16,1,true).translate(0,.42,0),...[0,1,2,3,4].map(k=>new THREE.ConeGeometry(.045,.1,6).translate(Math.sin(k/5*Math.PI*2)*.19,.52,Math.cos(k/5*Math.PI*2)*.19))])};
-  if(window.HATGEO)Object.assign(G,window.HATGEO);
-  const C={beret:"#c8553d",knit:"#4a7ac8",straw:"#e8cf8a",crown:"#f2c14e"},wear={};for(const k in G){const g=P["wear_"+k]?P["wear_"+k].clone():G[k]();if(q.get("double")||!P["wear_"+k]){g.scale(...wearScale());g.translate(0,.035,0)}wear[k]={geometry:g,material:new THREE.MeshStandardMaterial({color:C[k],roughness:.85,side:THREE.DoubleSide})}}
-  const HS=(q.get("hairs")||"0,2,3,8,10").split(",").map(Number),HT=Object.keys(G);
-  HT.forEach((h,j)=>HS.forEach((hr,i)=>mk({av:{hair:hr,hc:5,skin:0,eyes:0,hat:h},wear,cloth:CL[i%CL.length]},((HS.length-1)/2-i)*1.05,j*2.4,0)));cam.fov=30;cam.position.set(0,7.5,-6.5);cam.lookAt(0,.9,3.4)}
-else if(view==="measure"){mk(base,0,0,0)}
-else if(view==="one"){document.documentElement.style.background=document.body.style.background="transparent";const k=q.get("preset");const a=k?AVM.applyPreset(null,k):AVM.normalize(null),L=AVM.legacy(a);sc.background=null;r.setClearColor(0,0);fl.visible=false;mk({av:L,outfit:AVM.outfitOf(a),hairCol:HAIR[L.hc],skinCol:SKIN[0]},0,0,.35);cam.fov=24;cam.position.set(0,1.0,-4.6);cam.lookAt(0,.82,0)}
-else if(view==="skins"||view==="skins10"){const K=view==="skins"?["bookworm","kitty","orbit"]:Object.keys(AVM.PRESETS);const WC={beret:"#c8553d",knit:"#4a7ac8",straw:"#e8cf8a",crown:"#f2c14e",round:"#2a2a33",star:"#ff8ad0"},wear={};for(const w in WC)if(P["wear_"+w])wear[w]={geometry:P["wear_"+w],material:new THREE.MeshStandardMaterial({color:WC[w],roughness:.8})};
-  K.forEach((k,i)=>{const a=AVM.applyPreset(null,k),L=AVM.legacy(a);mk({av:L,wear,outfit:AVM.outfitOf(a),hairCol:HAIR[L.hc],skinCol:SKIN[[0,2,3,1,4,5][i%6]]},((K.length-1)/2-i)*1.05,0,0)});cam.fov=K.length>3?20:30;cam.position.set(0,1.05,K.length>3?-18:-6.2);cam.lookAt(0,.8,0)}
-else if(view==="skins45"){["bookworm","kitty","orbit"].forEach((k,i)=>{const a=AVM.applyPreset(null,k),L=AVM.legacy(a);mk({av:L,outfit:AVM.outfitOf(a),hairCol:HAIR[L.hc],skinCol:SKIN[[0,2,3][i]]},(1-i)*1.2,0,i===1?Math.PI:-.8)});cam.position.set(0,1.05,-6.2);cam.lookAt(0,.8,0)}
-else if(view==="expr"){for(let k=0;k<7;k++)mk({...base,expr:k},(k-3)*.95,0,0);cam.fov=16;cam.position.set(0,1.45,-15);cam.lookAt(0,1.25,0)}
-else if(view==="top"){for(let i=0;i<4;i++)mk({av:{hair:i,hc:1,skin:0},cloth:CL[i]},(1.5-i)*1.0,0,0);cam.position.set(0,4.2,1.8);cam.lookAt(0,1.1,0)}
-cam.updateProjectionMatrix();
-
-/* ---------- measure: orthographic silhouettes vs the model sheet (docs/character/model-sheet.json) ---------- */
-if(view==="measure"){
-  const spec=await (await fetch("../docs/character/model-sheet.json")).json();const N=400;
-  sc.background=new THREE.Color("#ffffff");fl.visible=false;sc.environment=null;sc.children.filter(o=>o.isLight).forEach(l=>l.visible=false);
-  const black=new THREE.MeshBasicMaterial({color:"#000000",side:THREE.DoubleSide});
-  const a=all[0]?.[0]||mk(base,0,0,0);a.tick(0,{reduced:true});a.root.traverse(o=>{if(o.isMesh)o.material=black});
-  a.root.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(a.root),H=bb.max.y-bb.min.y;
-  const oc=new THREE.OrthographicCamera(-.6*H,.6*H,1.1*H,-.1*H,.1,50);r.setSize(N,N);r.setPixelRatio(1);
-  const grab=(ry)=>{a.root.rotation.y=ry;oc.position.set(0,bb.min.y,-10);oc.lookAt(0,bb.min.y,0);oc.updateProjectionMatrix();r.render(sc,oc);
-    const gl=r.getContext(),px=new Uint8Array(N*N*4);gl.readPixels(0,0,N,N,gl.RGBA,gl.UNSIGNED_BYTE,px);const m=new Uint8Array(N*N);for(let y=0;y<N;y++)for(let x=0;x<N;x++)m[(N-1-y)*N+x]=px[(y*N+x)*4]<128?1:0;return m};
-  // pixel <-> unit (H=1): x in [-.6,.6], y in [-.1,1.1]
-  const U2P=(x,y)=>[(x+.6)/1.2*N,(1.1-y)/1.2*N],S=N/1.2;
-  const target=(v)=>{const c=document.createElement("canvas");c.width=c.height=N;const g=c.getContext("2d");g.fillStyle="#000";const t=spec[v];
-    const ell=(cx,cy,rx,ry)=>{const [px,py]=U2P(cx,cy);g.beginPath();g.ellipse(px,py,rx*S,ry*S,0,0,7);g.fill()};
-    ell(0,t.head.cy,t.head.rx,t.head.ry);
-    if(v==="front"){const T=t.torso,[x0,y0]=U2P(-T.halfTop,T.top),[x1]=U2P(T.halfTop,T.top),[x2,y2]=U2P(T.halfBottom,T.bottom),[x3]=U2P(-T.halfBottom,T.bottom);g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y0);g.lineTo(x2,y2);g.lineTo(x3,y2);g.fill();
-      for(const s of[-1,1]){const L=t.legs,[lx,ly]=U2P(s*L.x-L.half,L.top);g.fillRect(lx,ly,2*L.half*S,(L.top-L.bottom)*S);ell(s*t.shoes.x,t.shoes.cy,t.shoes.rx,t.shoes.ry);
-        const A=t.arms,an=A.angleDeg*Math.PI/180,ex=s*(A.shoulderX+Math.sin(an)*A.length),ey=A.shoulderY-Math.cos(an)*A.length,[p0x,p0y]=U2P(s*A.shoulderX,A.shoulderY),[p1x,p1y]=U2P(ex,ey);
-        g.lineCap="round";g.lineWidth=2*A.radius*S;g.strokeStyle="#000";g.beginPath();g.moveTo(p0x,p0y);g.lineTo(p1x,p1y);g.stroke();ell(ex,ey,A.hand,A.hand)}}
-    else{const T=t.torso,[x0,y0]=U2P(-T.half,T.top);g.fillRect(x0,y0,2*T.half*S,(T.top-T.bottom)*S);const L=t.legs,[lx,ly]=U2P(-L.half,L.top);g.fillRect(lx,ly,2*L.half*S,(L.top-L.bottom)*S);ell(t.shoes.dx,t.shoes.cy,t.shoes.rx,t.shoes.ry)}
-    const d=g.getImageData(0,0,N,N).data,m=new Uint8Array(N*N);for(let i=0;i<N*N;i++)m[i]=d[i*4+3]>128?1:0;return m};
-  const iou=(a2,b2)=>{let I=0,Uu=0;for(let i=0;i<a2.length;i++){I+=a2[i]&b2[i];Uu+=a2[i]|b2[i]}return I/Uu};
-  const prof=m=>{const rows=[];for(let y=0;y<N;y++){let l=-1,rr=-1,seg=0,prev=0;for(let x=0;x<N;x++){const v=m[y*N+x];if(v&&l<0)l=x;if(v)rr=x;if(v&&!prev)seg++;prev=v}rows.push({l,r:rr,w:l<0?0:rr-l+1,seg})}return rows};
-  const meas=(m)=>{const R=prof(m),Y=py=>1.1-py/N*1.2;let top=R.findIndex(q=>q.w),bot=N-1-[...R].reverse().findIndex(q=>q.w);
-    // neck = narrowest row between 35% and 60% from the top of the figure
-    let neck=top,nw=1e9;for(let y=Math.round(top+(bot-top)*.35);y<top+(bot-top)*.6;y++)if(R[y].w&&R[y].w<nw){nw=R[y].w;neck=y}
-    let headW=0;for(let y=top;y<neck;y++)headW=Math.max(headW,R[y].w);
-    // crotch: first row from the bottom-up region where the centre column is empty but both sides are filled
-    let crotch=bot;for(let y=neck+5;y<bot;y++){if(!m[y*N+N/2]){crotch=y;break}}
-    const run=y=>{let l=N/2,rr=N/2;if(!m[y*N+N/2])return 0;while(l>0&&m[y*N+l-1])l--;while(rr<N-1&&m[y*N+rr+1])rr++;return rr-l+1};
-    const torsoW=run(Math.round(neck+(crotch-neck)*.45));
-    const Hh=(bot-top);return{heightPx:Hh,headH:+((neck-top)/Hh).toFixed(3),headWoverH:+(headW/(neck-top)).toFixed(3),headsTall:+(Hh/(neck-top)).toFixed(2),headOverTorso:+(headW/Math.max(1,torsoW)).toFixed(2),legFraction:+((bot-crotch)/Hh).toFixed(3),torsoFraction:+((crotch-neck)/Hh).toFixed(3)}};
-  const out={};const cv=document.createElement("canvas");cv.width=N*2;cv.height=N;const g2=cv.getContext("2d");
-  for(const [k,v,ry] of[[0,"front",0],[1,"side",-Math.PI/2]]){const m=grab(ry),t=target(v);out[v]={iou:+iou(m,t).toFixed(3),...(v==="front"?meas(m):{})};
-    const im=g2.createImageData(N,N);for(let i=0;i<N*N;i++){const a1=m[i],b1=t[i];im.data[i*4]=a1&&b1?60:a1?40:b1?240:255;im.data[i*4+1]=a1&&b1?60:a1?120:b1?150:255;im.data[i*4+2]=a1&&b1?70:a1?240:b1?150:255;im.data[i*4+3]=255}g2.putImageData(im,k*N,0)}
-  const tm=meas(target("front"));out.targetFront=tm;out.spec=spec.targets;out.H=H;out.mPerPx=1.2*H/N;out.axisCol=N/2;out.groundRow=1.1/1.2*N;
-  window.mattes={};for(const v of["front","side"]){const t=target(v),c=document.createElement("canvas");c.width=c.height=N;const g=c.getContext("2d"),im=g.createImageData(N,N);for(let i=0;i<N*N;i++){const k=t[i]?0:255;im.data.set([k,k,k,255],i*4)}g.putImageData(im,0,0);window.mattes[v]=c.toDataURL("image/png")}
-  document.body.innerHTML="";cv.style.width="800px";document.body.append(cv);const pre=document.createElement("pre");pre.style.cssText="color:#fff;font:12px monospace";pre.textContent=JSON.stringify(out,null,1);document.body.append(pre);
-  window.result=out;window.ready=true;
+/* The people of the app without the app. charlab.html?view=…&light=day|evening|night
+     looks[&plain=1]   the looks of js/avatar.js and the ones of other people, standing     desk   four at a table, each near and far     far   the same people with all details and as the simple shape
+     one&look=…        one person for a picture (skinshots.mjs)
+     grid              one person in each cell: who=start,crowd,sets,hats,hair (hair and who take numbers too: hats:2 = all hats on hair2, only=hat_beret,hat_cap), pose=stand|rest (as they really stand)|walk|write|…, cam=front|shoulder|wide (the cameras of a seat)
+                       |45|side|back45|back|head|hback|face|small|bust (the small picture of a friend)|hands, cols, mood, skin, hc (number of a colour); several pose and cam with a comma: every person with each of them
+     hair, eyes        every hair, every eye shape with every mood                          many&n=100   a crowd at desks; window.result: draw calls and triangles, with and without the simple shapes */
+import {three} from "../js/toon.js";
+const Q = new URLSearchParams(location.search), view = Q.get("view") || "looks", light = Q.get("light") || "day";
+const THREE = await three(), CH = await import("../js/chibi.js"), AVM = await import("../js/avatar.js");
+const [{GLTFLoader}, {MeshoptDecoder}] = await Promise.all([import("three/addons/loaders/GLTFLoader.js"), import("three/addons/libs/meshopt_decoder.module.js")]);
+async function open(url) {
+	const b = await (await fetch(url)).arrayBuffer(), v = new DataView(b);
+	if (v.getUint16(0) === 0x1f8b) return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+	const n = 20 + v.getUint32(12, true);
+	if (v.getUint32(n + 4, true) !== 0x50495a47) return b;
+	const all = await new Response(new Blob([new Uint8Array(b, n + 8)]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer(), o = new Uint8Array(n + 8 + all.byteLength), w = new DataView(o.buffer);
+	o.set(new Uint8Array(b, 0, n)); o.set(new Uint8Array(all), n + 8); w.setUint32(8, o.length, true); w.setUint32(n, all.byteLength, true); w.setUint32(n + 4, 0x004e4942, true);
+	return o.buffer;
 }
-
-if(view!=="measure"){
-const mood=q.get("mood");const t0=performance.now();let n=0;
-const loop=()=>{const t=(performance.now()-t0)/1000;for(const [a,o] of all){a.tick(1/60,{moving:view==="walk"?1:0,mood,reduced:o.expr!=null});if(o.expr!=null){a.skin.userData.face.value=faceIndex(0,o.expr);a.mark(EXPR_MARK[o.expr]||null)}}r.render(sc,cam);if(++n>40)window.ready=true;requestAnimationFrame(loop)};loop();}
-</script></html>
+const read = async (f, P) => CH.readParts((await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(await open("../assets/" + f), "")).scene, P);
+const P = Q.get("plain") ? await CH.plainParts() : await read("wardrobe.glb", await read("chibi.glb"));
+const R = new THREE.WebGLRenderer({antialias: true, alpha: true, preserveDrawingBuffer: true}), sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(24, innerWidth / innerHeight, 0.1, 100);
+R.setPixelRatio(devicePixelRatio); R.setSize(innerWidth, innerHeight); R.toneMapping = THREE.ACESFilmicToneMapping; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; document.body.append(R.domElement);
+/* sky, ground, strength | sun: colour, strength (as in GRADE of index.html) */
+const L = {day: ["#d8e4ff", "#e6d0d8", 2.9, "#fff0d2", 1.95, "#cfe6f2"], evening: ["#c0a8d8", "#d89a9a", 2.5, "#ffb070", 2, "#e8b8a8"], night: ["#7f8fe0", "#5a5296", 2.4, "#aebcff", 1, "#3b4478"]}[light];
+sc.background = new THREE.Color(L[5]); sc.add(new THREE.HemisphereLight(L[0], L[1], L[2]));
+const sun = new THREE.DirectionalLight(L[3], L[4]); sun.position.set(-4, 8, -7); sun.castShadow = true; Object.assign(sun.shadow.camera, {left: -12, right: 12, top: 12, bottom: -12, far: 40}); sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0006; sc.add(sun);
+if (light === "night") CH.LAMP.value.set(0.5, 0.36, 0.26);
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 60).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({color: "#cfe0b8"})); floor.receiveShadow = true; sc.add(floor);
+const put = (o, x, z, ry = 0) => { o.position.set(x, 0, z); o.rotation.y = ry; sc.add(o); return o; }, at = (x, z, ry = 0, k = 1) => new THREE.Matrix4().compose(new THREE.Vector3(x, 0, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), ry), new THREE.Vector3(k, k, k)),
+	UP = +(Q.get("up") || 0.1) /* how high the camera stands */, look = (y, w, h = w * innerHeight / innerWidth) => { const d = Math.max(w * innerHeight / innerWidth, h) / 2 / Math.tan(cam.fov * Math.PI / 360); cam.position.set(0, y + d * UP, -d); cam.lookAt(0, y, 0); };
+const everybody = Q.get("crowd") ? AVM.CROWD.map((x, i) => AVM.crowdLook(CH, i)) : [...Object.keys(AVM.PRESETS).map(k => AVM.lookOf(CH, AVM.applyPreset({}, k))), ...AVM.CROWD.map((x, i) => AVM.crowdLook(CH, i))];
+const desk = (x, z, ry) => { const g = new THREE.Group(), box = (w, h, d, c, a, b, e) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshLambertMaterial({color: c})); m.position.set(a, b, e); m.castShadow = m.receiveShadow = true; g.add(m); }; box(0.92, 0.035, 0.5, "#e9c59a", 0, 0.7525, -0.62); for (const s of [-1, 1]) box(0.04, 0.735, 0.4, "#c98f5e", s * 0.41, 0.3675, -0.62); box(0.42, 0.04, 0.4, "#e9c59a", 0, 0.485, 0); box(0.4, 0.24, 0.035, "#e9c59a", 0, 0.8, 0.205); const f = new THREE.Mesh(P.seat_footrest, new THREE.MeshLambertMaterial({color: "#c98f5e"})); f.position.y = CH.FOOT - 0.305; g.add(f); put(g, x, z, ry); };
+/* one person without a background, in the light of the closet: the pictures assets/skins (skinshots.mjs). look: none, a set of clothes, start_1 … */
+if (view === "one") {
+	const k = Q.get("look") || "none", a = /^start_/.test(k) ? AVM.STARTS[k.slice(6) - 1] : k === "none" ? {} : AVM.applyPreset({}, k);
+	document.body.style.background = "none"; sc.clear(); sc.background = null; R.shadowMap.enabled = false;
+	sc.add(new THREE.HemisphereLight("#f3edff", "#ffdcd6", 2.5)); const d = new THREE.DirectionalLight("#ffeed8", 1.25); d.position.set(-1.3, 2.1, -4.4); sc.add(d);
+	const p = CH.makeAvatar(P, {}, {look: {...AVM.lookOf(CH, a), tall: 1}, px: 512}); p.pose(p.look.extras.some(e => e.hand) ? "hold" : "easy"); put(p.root, 0, 0, 0.32); look(0.8, 1.35, 1.7);
+}
+/* everything that can be worn in one slot, side by side in the order of the catalogue: window.strip, cells of 224 x 288 (skinshots.mjs -> assets/wear/<slot>.webp).
+   FRAME: middle of the picture, its height, turn of the person */
+if (view === "wear") {
+	const FRAME = {hair: [1.14, 0.98, 0.32], top: [0.66, 0.6, 0.32], bottom: [0.35, 0.62, 0.32], shoes: [0.1, 0.36, 0.62], fullBody: [0.8, 1.72, 0.32], headwear: [1.22, 0.98, 0.32], eyewear: [1.1, 0.66, 0.2], neck: [0.93, 0.66, 0.32], back: [0.72, 0.86, 2.6], faceAccessory: [1.16, 0.8, -0.5], handheld: [0.65, 0.48, 0.32]};
+	const slot = Q.get("slot"), list = AVM.CATALOG.filter(x => x.slot === slot), [mid, high, ry] = FRAME[slot], cv = document.createElement("canvas"), g = cv.getContext("2d");
+	cv.width = 224 * list.length; cv.height = 288;
+	document.body.style.background = "none"; sc.clear(); sc.background = null; R.shadowMap.enabled = false; R.setPixelRatio(1); R.setSize(448, 576); cam.aspect = 448 / 576; cam.updateProjectionMatrix();
+	sc.add(new THREE.HemisphereLight("#f3edff", "#ffdcd6", 2.5)); const d = new THREE.DirectionalLight("#ffeed8", 1.25); d.position.set(-1.3, 2.1, -4.4); sc.add(d);
+	const base = AVM.equip(AVM.equip(AVM.normalize({v: 2}), "top", "top_plain"), "bottom", "bottom_slacks");
+	list.forEach((x, i) => {
+		const p = CH.makeAvatar(P, {}, {look: {...AVM.lookOf(CH, AVM.equip(slot === "faceAccessory" ? AVM.equip(base, "hair", x.id.endsWith("bows") ? "hair_twintails" : "hair_bob") : base, slot, x.id)), tall: 1}, px: 512}); p.pose(slot === "handheld" ? "hold" : "easy"); p.root.rotation.y = ry; sc.add(p.root);
+		const w = high * 448 / 576, dist = high / 2 / Math.tan(cam.fov * Math.PI / 360), ax = {handheld: -0.07, faceAccessory: -0.14}[slot] || 0; cam.position.set(ax, mid + dist * 0.12, -dist); cam.lookAt(ax, mid, 0); R.render(sc, cam);
+		g.drawImage(R.domElement, i * 224, 0, 224, 288); p.root.removeFromParent();
+	});
+	window.strip = cv.toDataURL("image/png");
+}
+if (view === "looks") { const n = +(Q.get("row") || 11), from = +(Q.get("from") || 0), list = everybody.slice(from, from + n); list.forEach((o, i) => { const a = CH.makeAvatar(P, {}, {look: o}); a.pose(Q.get("pose") || "stand"); put(a.root, (i - (list.length - 1) / 2) * -0.95, 0, +(Q.get("turn") || 0)); }); look(0.72, list.length * 0.98, 1.9); }
+if (view === "hair") { const H = Object.keys(P).filter(k => /^hair\d+$/.test(k)).sort((a, b) => a.slice(4) - b.slice(4)); H.forEach((h, i) => { const a = CH.makeAvatar(P, {}, {look: {...everybody[i % everybody.length], extras: [], hairPart: h}}); put(a.root, (i - (H.length - 1) / 2) * -0.95, 0, +(Q.get("turn") || 0)); }); look(0.72, H.length * 0.98, 1.9); }
+if (view === "eyes") { CH.MOODS.forEach((m, i) => { for (let s = 0; s < CH.EYE_STYLES; s++) { const a = CH.makeAvatar(P, {}, {look: {...everybody[s * 2], extras: [], face: {...everybody[s * 2].face, shape: s}}}); a.mood(m); a.root.position.set((i - 3) * -0.8, 2.5 - s * 0.82, 0); sc.add(a.root); } }); floor.visible = false; cam.fov = 14; cam.position.set(0, 1.7, -23); cam.lookAt(0, 1.7, 0); }
+let C;
+if (view === "far" || view === "desk" || view === "many") {
+	C = new CH.Crowd(P, {most: 220}); sc.add(C.group); C.begin();
+	const W = CH.poseOf("write"), S = CH.poseOf("stand");
+	if (view === "far") { everybody.slice(+(Q.get("from") || 0)).slice(0, 7).forEach((o, i) => { for (const near of [true, false]) C.add(C.look(o), at((i - 3) * -1.9 + (near ? 0.45 : -0.45), 0, +(Q.get("turn") || 0), o.tall), near ? S : i % 2 ? CH.poseOf("walk") : S, {near}); }); look(0.72, 13.4, 1.9); }
+	/* as in the app: do=<ms> the clock of js/people/desk.js, else everybody writes; from=<first person>, close=1 larger (only near ones) */
+	if (view === "desk") { const big = Q.get("close"), pen = C.thing("hold_pencil", {col: "#f2b13c", acc: "#f08a8a"}), T = Q.get("do"); [0, 1, 2, 3].forEach(i => { for (const near of big ? [true] : [true, false]) { const x = big ? (i - 1.5) * -1.25 : (i - 1.5) * -2.4 + (near ? 0.6 : -0.6), ry = +(Q.get("turn") || 0), D = CH.doing(i * 7919 + 11, +(T || 0), {cup: false, life: T != null}); desk(x, 0, ry); C.add(C.look(everybody[(i * (big ? 1 : 3) + +(Q.get("from") || 0)) % everybody.length]), at(x, 0, ry), D.p, {near, mood: D.face, hold: D.p.pen ? pen : null}); } }); look(+(Q.get("y") || 0.8), big ? 5 : 9.8, big ? 1.5 : 1.9); }
+	if (view === "many") { const n = +(Q.get("n") || 100); for (let i = 0; i < n; i++) C.add(C.look(everybody[i % everybody.length]), at((i % 10 - 4.5) * 1.2, Math.floor(i / 10) * 1.6 - 4, 0), W, {near: !Q.get("far"), mood: "focus"}); cam.fov = 30; cam.position.set(2, 7, -17); cam.lookAt(0, 0.4, 0); }
+	C.end();
+}
+/* every hair (across) under every hat (down; the first row without), as the simple shape: side=front|side|back|near; from, rows: which hats */
+if (view === "hats") {
+	C = new CH.Crowd(P, {most: 260}); sc.add(C.group); C.begin(); floor.visible = false; sc.background = new THREE.Color("#dfe9d0");
+	const hats = [null, ...AVM.CATALOG.filter(x => x.slot === "headwear").map(x => x.id)].slice(+(Q.get("from") || 0)).slice(0, +(Q.get("rows") || 20)), S = CH.poseOf("stand"), ry = {front: 0.35, side: 1.5, back: 2.7}[Q.get("side") || "back"];
+	const list = AVM.HAIRS;
+	hats.forEach((hat, r) => list.forEach((h, i) => {
+		const n = AVM.CROWD[i % 12], av = AVM.normalize({v: 2, ...n, faceAccessory: null, hair: {id: h, color: n.hair.color}}), o = AVM.lookOf(CH, hat ? AVM.equip(av, "headwear", hat) : av), m = at((i - (list.length - 1) / 2) * -0.95, 0, ry);
+		m.elements[13] = -r * 0.95; C.add(C.look(o), m, S, {near: !!Q.get("near")});
+	}));
+	C.end(); const w = list.length * 0.95, hh = hats.length * 0.95; cam.fov = 8; const d = Math.max(hh, w * innerHeight / innerWidth) / 2 / Math.tan(4 * Math.PI / 180); cam.position.set(0, 1.1 - (hats.length - 1) * 0.475 , -d); cam.lookAt(0, 1.1 - (hats.length - 1) * 0.475, 0);
+	/* only the heads: what lies below belongs to the row under it */
+	cam.near = d - 6; cam.far = d + 6;
+}
+if (view === "grid") {
+	/* lens and aim in the space of the person, opening of the lens; SEAT: as in SHOTS of index.html */
+	const round = (a, y, d, h) => [[Math.sin(a) * d, h, -Math.cos(a) * d], [0, y, 0], 24], CAMS = {front: [[0.45, 1.55, -1.7], [0, 1.05, 0.02], 50], shoulder: [[1.6, 2.75, 1.7], [-0.12, 0.85, -0.6], 50], wide: [[-2.5, 2.6, 3.1], [0.15, 0.95, -0.45], 50], over: [[0.95, 2.6, 1.05], [-0.1, 0.9, -0.95], 50],
+		full: round(0.3, 0.8, 4.4, 1.2), 45: round(0.78, 0.8, 4.4, 1.2), side: round(1.57, 0.8, 4.4, 1.2), back45: round(2.36, 0.8, 4.4, 1.5), back: round(3.14, 0.8, 4.4, 1.5), head: round(2.36, 1.2, 2.8, 1.9), hback: round(3.0, 1.2, 2.8, 1.9), face: round(0.25, 1.12, 2.2, 1.15), small: round(0.3, 0.8, 12, 2), hands: [[0.42, 1.1, -1.15], [0.02, 0.83, -0.45], 26], bust: round(0.22, 1.14, 2.117, 1.25)};
+	const cl = (k, v) => AVM.lookOf(CH, {v: 2, ...v}), only = Q.get("only")?.split(","), list = [], look0 = i => everyone[i % everyone.length], everyone = AVM.CROWD.map((x, i) => AVM.crowdLook(CH, i));
+	for (const w of (Q.get("who") || "start").split(",")) {
+		const [k, n] = w.split(":");
+		if (k === "start") AVM.STARTS.forEach(x => list.push(cl(0, x)));
+		if (k === "crowd") list.push(...everyone);
+		if (k === "sets") Object.keys(AVM.PRESETS).forEach(x => list.push(AVM.lookOf(CH, AVM.applyPreset({}, x))));
+		if (k === "hair") AVM.HAIRS.forEach((h, i) => list.push(AVM.lookOf(CH, {...AVM.normalize({v: 2, ...AVM.CROWD[i % 12], faceAccessory: null}), hair: {id: h, color: AVM.CROWD[i % 12].hair.color}})));
+		if (k === "hats") for (const x of AVM.CATALOG) if (x.slot === "headwear" && (!only || only.includes(x.wear.part))) for (const m of n.split("-")) list.push(AVM.lookOf(CH, AVM.equip(AVM.normalize({v: 2, ...AVM.CROWD[(+m + 1) % 12], faceAccessory: null, hair: {id: AVM.HAIRS[m], color: AVM.CROWD[(+m + 1) % 12].hair.color}}), "headwear", x.id)));
+		if (k === "number") for (const m of n.split("-")) list.push(everyone[m]);
+	}
+	for (const o of list) { if (Q.get("skin")) o.skin = AVM.SKINS[Q.get("skin")]; if (Q.get("hc")) o.hair = AVM.HAIR_COLS[Q.get("hc")]; }
+	const poses = (Q.get("pose") || "stand").split(","), cams = (Q.get("cam") || "full").split(","), moods = (Q.get("mood") || "").split(","), cells = list.flatMap(o => poses.flatMap(p => cams.flatMap(c => moods.map(m => [o, p, c, m])))), cols = +(Q.get("cols") || 8), W = Math.floor(innerWidth / cols), H = Math.round(W * +(Q.get("high") || 1.15));
+	R.setSize(W * cols, H * Math.ceil(cells.length / cols)); R.setScissorTest(true); desk(0, 0, 0); const table = sc.children.at(-1);
+	cells.forEach(([o, pose, c, mood], i) => {
+		const sit = pose === "write" || pose === "sit" || pose === "listen", D = sit && pose !== "listen" ? CH.doing(+(Q.get("do") ? i * 7919 + 11 : 0), +(Q.get("do") || 0), {cup: false, life: !!Q.get("do")}) : null, a = CH.makeAvatar(P, {}, {look: {...o, extras: [...o.extras, ...(D ? [{part: "hold_pencil", col: "#f2b13c", acc: "#f08a8a", hand: 1, pen: 1}] : [])]}}), [p, t, fov] = CAMS[c];
+		table.visible = sit; a.pose(D ? D.p : pose === "rest" ? CH.restOf(i, CH.wears(o, P)) : pose === "walk" ? CH.walk(+(Q.get("ph") || 0.9)) : pose); a.mood(mood || (D ? D.face : "open")); sc.add(a.root);
+		const x = (i % cols) * W, y = Math.floor(i / cols) * H, e = new THREE.PerspectiveCamera(fov, W / H, 0.1, 100); e.position.set(...p); e.lookAt(...t); R.shadowMap.needsUpdate = true;
+		R.setViewport(x, R.domElement.height / R.getPixelRatio() - y - H, W, H); R.setScissor(x, R.domElement.height / R.getPixelRatio() - y - H, W, H); R.render(sc, e); a.root.removeFromParent();
+	});
+	document.title = "grid"; window.result = {cells: cells.length}; window.ready = 1;
+} else {
+cam.updateProjectionMatrix();
+R.info.autoReset = false; R.info.reset(); R.render(sc, cam); const a = {...R.info.render}; R.shadowMap.autoUpdate = false; R.info.reset(); R.render(sc, cam);
+window.result = {view, calls: R.info.render.calls, triangles: R.info.render.triangles, withShadows: [a.calls, a.triangles], parts: Object.keys(P).length};
+window.ready = 1;
+}
+</script>

@@ -4,3 +4,4 @@
 
 - `ui-audit-2026-11-30.md` … 画面の点検（2026-11-30）
 - `character-report-2026-11-30.md` … キャラクターの作り直しの報告（2026-11-30）
+- `higgsfield-production.md`、`higgsfield-3d-list.md`、`higgsfield-3d-list.xlsx` … 2026年12月までの髪と服の作り方。いまのキャラクターは全部 `tools/blender/people/` で作っています（`docs/character/people.md`）

@@ -1,16 +1,17 @@
 /* The corners of the bar, the calm view and the sheets, with real taps and keys, without a server:
    a  the card of chapter 1: text and both buttons on the screen, also on a phone held sideways
    b  やること opens the panel with the list and its field in sight
-   c  Tab through せってい, 受験・テスト and きろく: the focused thing never lies under the bar or the header
+   c  Tab through 設定, 受験・テスト and 記録: the focused thing never lies under the bar or the header
    d  the character card: the text of the first button stays inside its rim
    e  a running session keeps its picture when a panel or a page was open
    f  the name of the middle button holds what stands on it: 残り時間 and the time
-   g  no old message in a running session: neither 座りました after つづきから nor 一時停止中 after 再開する, and the pause is said once
+   g  no old message in a running session: neither 座りました after 続きから nor 一時停止中 after 再開する, and the pause is said once
    h  マイホーム: 席を立つ and 立つ ask before a running session ends
    i  the day of the exam: no 「まで、あと」, nothing cut
    j  a used pause leaves no dead button above the bar; a break has one way on there; the panel has both
    k  targets of 44 px in the panel, on the cards and on a PC
    l  the card of another person never stands over the clock of a session
+   m  the sign of my home on the smallest phones: the word before the first あかり, the drawn house beside the number
    node edgetest.mjs [parts, for example a,c] [390x664 …]   (ROOT=/other/checkout, CHROME=/path, OUT=/folder for the pictures) */
 import fs from "fs";
 import path from "path";
@@ -115,7 +116,7 @@ await part("b", ["390x664", "320x568", "844x390", "1280x800", "390x844"], {todo:
 	await wait(500);
 	await list("two");
 	T("the first thing of the list too", !(await whole(p, "#todoHud .td label")), await whole(p, "#todoHud .td label"));
-	T("たたむ lies on nothing", !(await p.evaluate(() => { const q = s => document.querySelector(s).getBoundingClientRect(), a = q("#b-fold"), c = q("#clock"); return Math.min(a.right, c.right) - Math.max(a.left, c.left) > 0 && Math.min(a.bottom, c.bottom) - Math.max(a.top, c.top) > 0; })));
+	T("たたむ lies on nothing", (await p.evaluate(() => { const b = document.querySelector("#b-fold"), a = b.getBoundingClientRect(); return document.elementFromPoint(a.x + a.width / 2, a.y + a.height / 2) === b; })));
 });
 await part("c", ["390x664", "320x568", "844x390", "1280x800"], {city: true, exams: [{id: "x", name: "共通テスト", date: "2027-01-16"}]}, {}, async ({p, T, shot}) => {
 	for (const pg of ["prefs", "exam", "log"]) {
@@ -192,7 +193,7 @@ await part("g", ["390x664", "1280x800"], {city: true, seat: -1}, {}, async ({v, 
 	await v.until(() => JSON.parse(localStorage.getItem("focusfamily.v1.timer") || "{}").phase === "focus" && !document.querySelector("#travel").offsetParent, null, 90000, "running");
 	await wait(250);
 	const said = () => p.evaluate(() => (document.querySelector("#toast").hidden ? "" : document.querySelector("#toast").textContent));
-	T("つづきから: no 座りました over the running session", !(await said()), await said());
+	T("続きから: no 座りました over the running session", !(await said()), await said());
 	await wakeUp();
 	await v.tap("#b-pause");
 	await wait(700);
@@ -230,15 +231,16 @@ await part("h", ["390x844", "1280x800"], {mine: true, homeSit: true, qHomeSat: t
 	await shot("ask");
 	await v.tap("#bcard [data-w=stay]");
 	await wait(400);
-	T("このままつづける: it runs on", (await phase()) === "focus");
+	T("このまま続ける: it runs on", (await phase()) === "focus");
 	await up();
 	await v.tap("#bcard [data-w=out]");
 	await wait(700);
 	T("席を立つ on the card ends and records", (await phase()) === "idle" && (await p.evaluate(() => JSON.parse(localStorage.getItem("focusfamily.v1.sessions")).length)) === 3, await phase());
 });
 {
-	const d = new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10);
-	await part("i", ["320x568", "390x664", "1280x800"], {city: true, exams: [{id: "a", name: "とてもながい名前の県立第一高等学校の推薦入試", date: d}]}, {}, async ({v, p, T, shot}) => {
+	/* the app's day begins at four in the morning in Japan; the card of the day was answered already (seen) */
+	const d = new Date(Date.now() + 5 * 36e5).toISOString().slice(0, 10);
+	await part("i", ["320x568", "390x664", "1280x800"], {city: true, exams: [{id: "a", name: "とてもながい名前の県立第一高等学校の推薦入試", date: d, seen: d}]}, {}, async ({v, p, T, shot}) => {
 		await v.tap("#placeChip");
 		await wait(700);
 		const x = await v.text("#cdcard");
@@ -252,7 +254,7 @@ await part("j", ["390x664", "320x568", "1280x800"], {}, run(5, {mode: 25, custom
 		row = () => p.evaluate(() => { const l = [...document.querySelectorAll("#sessBar button")].filter(e => e.getClientRects().length); return {n: l.map(e => e.id), rows: new Set(l.map(e => Math.round(e.getBoundingClientRect().top))).size}; });
 	await wakeUp();
 	const r = await row();
-	T("the pause is used: おわる and やること in one row", r.n.sort().join() === "b-end,b-sess" && r.rows === 1, r);
+	T("the pause is used: 終わる and やること in one row", r.n.sort().join() === "b-end,b-sess" && r.rows === 1, r);
 	await shot("row");
 	await v.tap("#b-sess");
 	await wait(500);
@@ -263,7 +265,7 @@ await part("j", ["390x664", "320x568", "1280x800"], {}, run(5, {mode: 25, custom
 	await v.until(() => !document.querySelector("#loading") && document.querySelector("#sessBar button").offsetParent !== undefined, null, 90000, "the room");
 	await wait(2000);
 	if (!(await seen("#hudL"))) {
-		T("a break: つづける only in the bar", (await row()).n.join() === "b-sess", await row());
+		T("a break: 続ける only in the bar", (await row()).n.join() === "b-sess", await row());
 		await v.tap("#b-sess");
 		await wait(500);
 	}
@@ -274,7 +276,7 @@ await part("j", ["390x664", "320x568", "1280x800"], {}, run(5, {mode: 25, custom
 });
 await part("k", ["390x664", "844x390", "1280x800"], {}, {}, async ({v, p, T, shot}) => {
 	const small = () =>
-		p.evaluate(() => [...document.querySelectorAll("#hudL button,#bcard button,#hudL input:not([type=checkbox]),#hudL select")].filter(e => e.getClientRects().length).map(e => [e.id || e.textContent.trim().slice(0, 12), e.getBoundingClientRect()]).filter(x => x[1].height < 43.5 || x[1].width < 43.5).map(x => `${x[0]} ${x[1].width | 0}x${x[1].height | 0}`));
+		p.evaluate(() => [...document.querySelectorAll("#hudL button,#bcard button,#hudL input:not([type=checkbox],.vh),#hudL select:not(.vh)")].filter(e => e.getClientRects().length).map(e => [e.id || e.textContent.trim().slice(0, 12), e.getBoundingClientRect()]).filter(x => x[1].height < 43.5 || x[1].width < 43.5).map(x => `${x[0]} ${x[1].width | 0}x${x[1].height | 0}`));
 	await v.tap("#m-town");
 	await wait(500);
 	T("the card どこへ行く？", !(await small()).length, await small());
@@ -292,6 +294,15 @@ await part("k", ["390x664", "844x390", "1280x800"], {}, {}, async ({v, p, T, sho
 	T("the panel of a running session", !(await small()).length, await small());
 	await shot("panel");
 });
+for (const [n, extra] of [["before the first record", {sessions: []}], ["later", {}]])
+	await part("m", ["320x568", "360x640"], {city: true, seat: -1}, extra, async ({v, p, T, shot, w}) => {
+		await p.evaluate(() => window.__ff.goPlace("my"));
+		await v.until(() => document.querySelector("#placeChip.my")?.offsetParent && !document.querySelector("#travel").offsetParent, null, 60000, "my home");
+		await wait(400);
+		const x = await p.evaluate(() => [...document.querySelectorAll("#placeChip :is(.pc-r,.pc-t),#wallet")].filter(e => { const r = e.getBoundingClientRect(); return r.width > 20 && r.height > 12; }).map(e => e.id || e.className).join());
+		T(`${n}: the sign shows ${x}`, x === (n === "later" ? (w < 375 ? "pc-r,wallet" : "pc-r,pc-t,wallet") : w < 375 ? "pc-t" : "pc-r,pc-t"), x);
+		await shot("home-" + (n === "later" ? 2 : 1));
+	});
 await b.close();
 srv.close();
 console.log(bad ? `\n${bad} check(s) FAILED` : "\nall checks passed");

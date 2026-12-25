@@ -199,14 +199,18 @@ function look(page, n) {
 			}
 			const prop = f.type === "ObjectMethod" ? f : p.type === "ObjectProperty" ? p : null;
 			if (prop && propOf(prop)) {
-				const own = page.up.get(prop);
+				const own = page.up.get(prop),
+					mine = page.up.get(own),
+					called = mine?.type === "VariableDeclarator" ? mine.id.name : null;
 				return from(
 					callsOf(page, "." + propOf(prop)).filter(c => {
 						const o = c.callee.object;
 						if (o.type === "ThisExpression") return inside(page, c, own);
+						/* mesh.position.set() is not Letters.set(): without this the search walks through every place of the 3D rooms and does not come to an end */
+						if (called && /MemberExpression$/.test(o.type) && !o.computed && o.property.name !== called) return false;
 						/* Toast.show() is not Hint.show() */
 						const d = o.type === "Identifier" && holder(page, o.name, o)?.names.get(o.name);
-						return !d || d.length > 1 || d[0].way || d[0].expr?.type !== "ObjectExpression" || d[0].expr === own;
+						return !d || d.length > 1 || d[0].way || (d[0].expr?.type === "NewExpression" ? !called : d[0].expr?.type !== "ObjectExpression" || d[0].expr === own);
 					})
 				);
 			}

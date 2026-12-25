@@ -1,6 +1,6 @@
 /* The view from every seat of every room.
    node camall.mjs [rooms]          every seat × 4 cameras: is the lens blocked?
-   node camall.mjs shots [rooms]    what 自動 chooses for every seat while a session runs: another person or a window in view, wall or the back of the own head at most 40 % of the picture. Exits 1 when a seat fails
+   node camall.mjs shots [rooms]    what 自動 chooses for every seat while a session runs: my own face, or another person or a window in view, wall or the back of the own head at most 40 % of the picture, the back of the own head alone at most 15 %, the end of the built world at most 10 %. Exits 1 when a seat fails
    (PHONE=1 for a phone screen, CHROME=/path, ROOT=/other/checkout) */
 import {serve, launch, visitor, wait} from "./tap.mjs";
 const args = process.argv.slice(2),
@@ -29,19 +29,19 @@ for (const m of ROOMS) {
 	await v.until(() => window.__ffCam && !document.querySelector("#loading"), null, 90000, "the room");
 	await wait(1500);
 	if (shots) {
-		/* [seat, zone, kind of shot, people, faces, wall, window, how many good shots] */
+		/* [seat, zone, kind of shot, people, faces, wall, window, how many good shots, giant face, points of my body behind something, my head seen from behind, nothing built there] */
 		const r = await v.p.evaluate(() => window.__ff.Map3D.shots()),
 			k = {},
-			no = r.filter(x => x[2] === "none" || x[5] > 0.4),
-			/* nobody and no window in view, only my own figure. A booth has nobody beside it: that is what it is chosen for (the app never picks one by itself, freeSeat). In an empty room at most
-			   three sample people sit, and apart from one another: from a few seats none of them can be seen. More than one seat in ten is a fault */
-			alone = r.filter(x => !no.includes(x) && x[1] !== "booth" && x[3] < 1 && x[6] < 0.08),
+			no = r.filter(x => x[2] === "none" || x[5] > 0.4 || x[10] > 0.15 || x[11] > 0.1),
+			/* only my own back or side, and nobody and no window in view. My own face over the book is the picture of the app: that is never empty. A booth has nobody beside it: that is what
+			   it is chosen for (the app never picks one by itself, freeSeat). More than one seat in ten is a fault */
+			alone = r.filter(x => !no.includes(x) && x[1] !== "booth" && x[2] !== "front" && x[3] < 1 && x[6] < 0.08),
 			few = r.filter(x => x[3] < 2 && !(x[6] >= 0.08)).length; /* one other person beside me, no window: the samples fill only a part of a room */
 		for (const x of r) k[x[2]] = (k[x[2]] || 0) + 1;
 		if (alone.length > r.length / 10) no.push(...alone);
 		all += r.length;
 		bad += no.length;
-		console.log(m, r.length, "seats", JSON.stringify(k), "people in view", (r.reduce((a, x) => a + (x[3] || 0), 0) / r.length).toFixed(1), "only one:", few, "alone:", alone.length, no.length ? "FAIL " + no.map(x => x.join(":")).join(" ") : "ok");
+		console.log(m, r.length, "seats", JSON.stringify(k), "from behind", r.filter(x => x[10]).length, "people in view", (r.reduce((a, x) => a + (x[3] || 0), 0) / r.length).toFixed(1), "only one:", few, "alone:", alone.length, no.length ? "FAIL " + no.map(x => x.join(":")).join(" ") : "ok");
 	} else {
 		const r = await v.p.evaluate(() => window.__ffCam()),
 			no = r.filter(x => x[2] >= 0.35);

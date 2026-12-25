@@ -1,7 +1,7 @@
-/* The records: to-do and timer, the one tap after a session, records typed in, corrections, and the page きろく. One line per check; exits 1 when one fails.
+/* The records: to-do and timer, the one tap after a session, records typed in, corrections, and the page 記録. One line per check; exits 1 when one fails.
    node tools/logtest.mjs [outdir]      (CHROME=/path/to/chrome; ONLY=a,b to run some parts; ROOT=/other/checkout)
    a  the rules alone (js/log.js, js/day.js, no browser): joining two tabs, sums beside the time before, shares, hours, what is paid with typed records
-   b  a tap on a to-do takes it for the next session with subject and length; the minutes of a finished one stay in きろく
+   b  a tap on a to-do takes it for the next session with subject and length; the minutes of a finished one stay in 記録
    c  the card asks how it went (never on the first card) and offers to tick the to-do; what was hard comes the next day as ten minutes
    d  a record typed in: in the sums and the goal, never in あかり, places, looks, quests, never sent
    e  correcting, deleting, 5 seconds to take it back; the server: deleted there, sent again under the same id, waiting while the function or the connection is missing
@@ -19,6 +19,8 @@ const DAY = await import(path.join(ROOT, "js/day.js")),
 	on = k => !ONLY.length || ONLY.includes(k);
 fs.mkdirSync(OUT, {recursive: true});
 let fail = 0;
+/* 記録 has two sides: 今週 and これまで */
+const side = (v, k) => v.js(`()=>{logTab("${k}");return 1}`);
 const ok = (name, good, x = "") => {
 	if (!good) fail++;
 	console.log(good ? "ok  " : "FAIL", name, good ? "" : typeof x === "string" ? x : JSON.stringify(x));
@@ -49,7 +51,7 @@ if (on("a")) {
 	const h = LOG.hours([rec("2026-12-23T20:40", 40), rec("2026-12-23T23:30", 60), rec("2026-12-23T08:00", 90, "英語", {hand: 1})]);
 	ok("a: the hours, over the full hour and over midnight; typed records have none", [20, 21, 23, 0, 8].map(i => Math.round(h[i])).join() === "20,20,30,30,0" && LOG.topHour(LOG.hours([rec("2026-12-23T20:40", 40), rec("2026-12-23T21:00", 30)])) === 21 && LOG.topHour(Array(24).fill(0)) === -1, h);
 	const S = [{id: "a", name: "英語"}, {id: "b", name: "数学"}, {id: "c", name: "数学II"}];
-	ok("a: a to-do says its subject and length", JSON.stringify(["数学IIのワーク ３０分", "英語 単語50個", "かたづけ 3分"].map(x => LOG.guess(x, S))) === '[{"subj":"c","min":30},{"subj":"a"},{}]');
+	ok("a: a to-do says its subject and length", JSON.stringify(["数学IIのワーク ３０分", "英語 単語50個", "片づけ 3分"].map(x => LOG.guess(x, S))) === '[{"subj":"c","min":30},{"subj":"a"},{}]');
 	const {weekOf, weekText} = await import(path.join(ROOT, "js/week.js"));
 	const wk = weekOf([rec("2026-12-22T10:00", 60), rec("2026-12-23T12:00", 45, "数学", {hand: 1})], S, 0, new Date(at("2026-12-23T18:00")));
 	ok("a: the picture for the family says how much of the week was typed in", wk.total === 105 && wk.hand === 45 && /うち手入力は45分/.test(weekText(wk)), [wk.hand, weekText(wk)]);
@@ -99,19 +101,21 @@ if (on("b")) {
 	await v.press("#rwTodo");
 	await v.shot("card-ticked");
 	s = await v.js(`()=>({done:todoList()[0].done,memo:$("memo").value,sm:S.memo,f:days["2026-12-23"].f})`);
-	ok("b: ticked on the card: done, kept for きろく, and not chosen any more", s.done && s.memo === "" && s.sm === "" && Object.values(s.f).join() === "英単語 50個", s);
+	ok("b: ticked on the card: done, kept for 記録, and not chosen any more", s.done && s.memo === "" && s.sm === "" && Object.values(s.f).join() === "英単語 50個", s);
 	await v.js(`()=>{$("reward").hidden=true}`);
 	await v.go("#log");
-	ok("b: きろく shows the minutes of the finished one", /英単語 50個 25分/.test(await v.text("#fin")), await v.text("#fin"));
+	await side(v, "all");
+	ok("b: 記録 shows the minutes of the finished one", /英単語 50個 .*25分/.test(await v.text("#fin")), await v.text("#fin"));
+	await side(v, "week");
 	await v.p.fill("#v-log .td-in input", "数学ワーク 30分");
 	await v.p.press("#v-log .td-in input", "Enter");
 	await wait(300);
 	s = await v.js("()=>todoList().at(-1)");
 	ok("b: a new one takes its subject and length from its words", s.subj === "b" && s.min === 30, s);
-	/* the next day the finished ones leave the list, not きろく */
+	/* the next day the finished ones leave the list, not 記録 */
 	await v.to("2026-12-24T18:00");
-	await v.js("()=>{renderTodo();renderLog();return 1}");
-	ok("b: the next day the list is clean and きろく keeps it", (await v.js("()=>todoList().length")) === 2 && /英単語 50個 25分/.test(await v.text("#fin")), await v.text("#fin"));
+	await v.js("()=>{renderTodo();renderLog();logTab('all');return 1}");
+	ok("b: the next day the list is clean and 記録 keeps it", (await v.js("()=>todoList().length")) === 2 && /英単語 50個 .*25分/.test(await v.text("#fin")), await v.text("#fin"));
 	await end(v, "b");
 }
 
@@ -192,7 +196,7 @@ if (on("d")) {
 	const v = await app("2026-12-23T18:00", {sessions: [rec("2026-12-22T10:00", 55)]}, 390, 844, "#log"),
 		look = () => v.js("()=>({ak:MC.akari,done:doneMin(),st:totalMin(),looks:Day.looks(),own:Day.own().n,q:(Quests.st(),Quests.val(Quests.CH[1],Quests.CH[1].qs[0])),out:store.get('outbox',[]).length,del:store.get('sessdel',[]).length,open:ROOMS.filter(isOpen).join(),me:myStats()})"),
 		a = await look();
-	await v.press("#b-rec");
+	await v.press("#b-recT");
 	await v.shot("add");
 	await v.press("#recQ [data-n='90']");
 	await v.p.selectOption("#recSj", "b");
@@ -201,13 +205,14 @@ if (on("d")) {
 	await wait(500);
 	const s = (await v.get("sessions")).at(-1);
 	ok("d: typed in: today, 90 minutes, marked", s.hand === 1 && s.min === 90 && s.subjName === "数学" && s.memo === "塾の授業" && key(s.start) === "2026-12-23", s);
+	await side(v, "all");
 	ok("d: it says 手入力 in the list", /手入力 数学・塾の授業 1時間30分/.test(await v.text("#hist")), await v.text("#hist"));
-	ok("d: it counts for today, the week and the goal", /^今日 90/.test((await v.text("#v-log .stats")).replace("分", "")) && (await v.js("()=>Day.now().done")) && (await v.js("()=>Day.week().n")) === 2, await v.text("#v-log .stats"));
+	ok("d: it counts for today, the week and the goal", /^今日 1時間30分/.test((await v.text("#v-log .stats")).replace(/(\d) /g, "$1")) && (await v.js("()=>Day.now().done")) && (await v.js("()=>Day.week().n")) === 2, await v.text("#v-log .stats"));
 	const z = await look();
 	ok("d: nothing earned, nothing opened, nothing sent, nothing for others", JSON.stringify(z) === JSON.stringify(a), [a, z]);
 	await v.js("()=>{openDay()}");
 	await wait(300);
-	ok("d: the sheet of the day says why there are no あかり", /手入力をふくむので、あかりはつきません/.test(await v.text("#dayTasks")), await v.text("#dayTasks"));
+	ok("d: the sheet of the day says why there are no あかり", /手入力を含むので、あかりはつきません/.test(await v.text("#dayTasks")), await v.text("#dayTasks"));
 	await v.js(`()=>{$("day").close()}`);
 	/* limits */
 	await v.press("#b-rec");
@@ -232,6 +237,7 @@ if (on("d")) {
 	await wait(400);
 	ok("d: words of despair: help opens, nothing is stored", (await v.js(`()=>$("care").open`)) && (await v.get("sessions")).length === n1);
 	await v.js(`()=>{document.querySelectorAll("dialog[open]").forEach(d=>d.close());return 1}`);
+	await side(v, "week");
 	await v.p.fill("#v-log .td-in input", "もう死にたい");
 	await v.p.press("#v-log .td-in input", "Enter");
 	await wait(400);
@@ -249,6 +255,7 @@ if (on("e")) {
 	const A = rec("2026-12-23T10:00", 60, "英語", {id: "r1", memo: "長文"}),
 		B = rec("2026-12-23T12:00", 25, "数学", {id: "r2"}),
 		v = await app("2026-12-23T18:00", {sessions: [A, B], outbox: ["r1", "r2"], days: {"2026-12-23": {g: 20, m: "todo"}}}, 390, 844, "#log");
+	await side(v, "all");
 	await v.js(SERVER);
 	await v.js("async()=>{await Presence.flush()}");
 	ok("e: both are on the server", (await v.p.evaluate(() => Object.keys(window.srvRows).join())) === "r1,r2");
@@ -277,7 +284,7 @@ if (on("e")) {
 	await v.press("[data-rec=r2]");
 	await v.press("#recDel");
 	await wait(200);
-	ok("e: deleted: gone from the sums, with 元に戻す in its place", /「数学」の記録を消しました 元に戻す/.test(await v.text("#hist")) && (await v.get("sessions")).length === 1 && /^今日 40/.test(await v.text("#v-log .stats")), await v.text("#hist"));
+	ok("e: deleted: gone from the sums, with 元に戻す in its place", /「数学」の記録を消しました 元に戻す/.test(await v.text("#hist")) && (await v.get("sessions")).length === 1 && /^今日 40 ?分/.test(await v.text("#v-log .stats")), await v.text("#hist"));
 	await v.shot("undo");
 	await v.press("#recUndo");
 	await wait(300);
@@ -346,18 +353,16 @@ if (on("g")) {
 		rows.unshift(rec(k + "T20:10", 45, d % 2 ? "数学" : "英語", {id: "g" + d, feel: ["good", "ok", "hard"][d % 3]}));
 	}
 	const v = await app("2026-12-23T18:00", {sessions: rows, days: {"2026-12-22": {g: 20}}}, 390, 844, "#log");
+	/* the bars are in the colours of the subjects, the same as their dots; the hours in the colour of progress */
+	const lines = await v.p.evaluate(() => [...document.querySelectorAll("#subjs>*")].map(r => [r.querySelector("i[style*=background]"), r.querySelector(".fl")]).filter(x => x[0] && x[1]).map(x => x.map(e => getComputedStyle(e).backgroundColor)));
+	ok("g: the week in the colours of the subjects", lines.length >= 1 && lines.every(x => x[0] === x[1]), lines);
 	ok("g: the week beside the last one", /先週の水曜まで/.test(await v.text("#weekSum")), await v.text("#weekSum"));
+	await side(v, "all");
 	ok("g: the month beside the last one up to the same day", /11月23日まで/.test(await v.text("#calSum")) && /目標達成 2日/.test(await v.text("#calSum")), await v.text("#calSum"));
 	ok("g: the hour with the most study, in words", /20時台/.test(await v.text("#hours .lgtop")) && /20時台/.test(await v.p.evaluate(() => document.querySelector(".hrs").getAttribute("aria-label"))));
 	ok("g: the shares add up", /英語.*%.*数学.*%|数学.*%.*英語.*%/.test(await v.text("#share")), await v.text("#share"));
-	const col = await v.p.evaluate(() => {
-		const c = e => getComputedStyle(e).backgroundColor,
-			lamp = document.createElement("i");
-		lamp.style.background = "var(--lamp2)";
-		document.body.append(lamp);
-		return {lamp: c(lamp), bars: [...new Set([...document.querySelectorAll("#week .fl,#subjs .fl,#share .fl,.hrs b")].map(c))], dots: new Set([...document.querySelectorAll("#share .nm i")].map(c)).size};
-	});
-	ok("g: all bars in the colour of progress, the dots in the colours of the subjects", col.bars.join() === col.lamp && col.dots === 2, col);
+	const col = await v.p.evaluate(() => [...document.querySelectorAll("#share .nm")].map(n => [n.querySelector("i"), n.parentElement.querySelector(".fl")].map(e => getComputedStyle(e).backgroundColor)));
+	ok("g: every share has the colour of its subject", col.length === 2 && col.every(x => x[0] === x[1]) && col[0][0] !== col[1][0], col);
 	const list = await v.p.evaluate(() => document.querySelectorAll("[data-rec]").length);
 	await v.press("#lgMoreB");
 	ok("g: eight rows, then the whole month", list === 8 && (await v.p.evaluate(() => document.querySelectorAll("[data-rec]").length)) === rows.filter(s => key(s.start) >= "2026-12-01").length);
@@ -374,12 +379,26 @@ if (on("g")) {
 	await v.go("#room");
 	await v.js(`()=>{Bar.open("cal");return 1}`);
 	await wait(700);
-	ok("g: カレンダー in その他 opens きろく at this month", /2026年12月/.test(await v.text("#calMon")) && (await v.p.evaluate(() => { const r = document.querySelector("#calMon").getBoundingClientRect(); return location.hash === "#log" && r.top > 40 && r.top < innerHeight / 2; })));
+	ok("g: カレンダー in その他 opens 記録 at this month", /2026年12月/.test(await v.text("#calMon")) && (await v.p.evaluate(() => { const r = document.querySelector("#calMon").getBoundingClientRect(); return location.hash === "#log" && r.top > 40 && r.top < innerHeight / 2; })));
+	/* the same entry on the page itself: the address does not change */
+	await v.press("#calPrev");
+	await v.press("#calPrev");
+	await v.js(`()=>{Bar.open("cal");return 1}`);
+	await wait(300);
+	const again = await v.text("#calMon");
+	await v.go("#room");
+	await v.go("#log");
+	ok("g: カレンダー on the page 記録 goes back to this month, and the next visit begins with 今週", /2026年12月/.test(again) && (await v.js("()=>logT")) === "week", [again, await v.js("()=>logT")]);
+	const bad = () => v.p.evaluate(() => [...document.querySelectorAll("#v-log *")].filter(e => e.getClientRects().length && (e.getBoundingClientRect().right > innerWidth + 1 || (e.matches("button,select,input:not([type=checkbox])") && !e.matches(".d") && e.getBoundingClientRect().height < 43.5))).map(e => e.id || e.className || e.tagName));
 	for (const [w, h] of [[390, 844], [320, 568], [360, 640], [844, 390], [768, 1024], [1280, 800]]) {
 		await v.p.setViewportSize({width: w, height: h});
 		await wait(500);
+		await side(v, "week");
+		await v.shot(`week-${w}`, true);
+		const x = [...(await bad())];
+		await side(v, "all");
 		await v.shot(`page-${w}`, true);
-		const x = await v.p.evaluate(() => [...document.querySelectorAll("#v-log *")].filter(e => e.getClientRects().length && (e.getBoundingClientRect().right > innerWidth + 1 || (e.matches("button,select,input:not([type=checkbox])") && !e.matches(".d") && e.getBoundingClientRect().height < 43.5))).map(e => e.id || e.className || e.tagName));
+		x.push(...(await bad()));
 		ok(`g: ${w}: nothing wider than the screen, every button 44 px high`, !x.length, x.slice(0, 6));
 	}
 	ok("g: no English, nothing nameless", !/undefined|NaN|\[object|[A-Za-z]{3,}/.test((await v.p.evaluate(() => document.querySelector("#v-log").innerText)).replace(/Focusfamily/g, "")), "");
@@ -404,16 +423,20 @@ if (on("h")) {
 	const s = await v.js(`()=>({m:S.mode,j:$("subj").value})`);
 	ok("h: a to-do from before brings its subject and its length", s.m === 30 && s.j === "b", s);
 	/* sizes */
-	const size = () =>
-		v.p.evaluate(() => {
+	const size = async () => {
+		await side(v, "week");
+		const a = await v.p.evaluate(() => {
 			const h = s => document.querySelector(s).getBoundingClientRect();
-			return {day: h("#calGrid button.d, #calGrid span.d").width, box: h("#v-log .td label").width, unit: document.querySelector("#s-total small").getClientRects().length, add: h("#b-recT").bottom + scrollY, total: document.querySelector("#s-total").textContent};
+			return {box: h("#v-log .td label").width, add: h("#b-recT").bottom + scrollY - h("#menu").top};
 		});
+		await side(v, "all");
+		return {...a, ...(await v.p.evaluate(() => ({day: document.querySelector("#calGrid button.d, #calGrid span.d").getBoundingClientRect().width, unit: document.querySelector("#s-total small").getClientRects().length, total: document.querySelector("#s-total").textContent})))};
+	};
 	for (const w of [390, 375, 360, 320]) {
 		await v.p.setViewportSize({width: w, height: 664});
 		await wait(300);
 		const x = await size();
-		ok(`h: ${w}: the unit in one line, the box of a to-do 44 px, 記録を足す on the first screen, the days 44 px`, x.unit === 1 && x.box >= 43.9 && x.add < 500 && x.day >= 43.9 && x.total === "200時間", x);
+		ok(`h: ${w}: the unit in one line, the box of a to-do 44 px, 記録を足す on the first screen, the days ${w < 360 ? "40 px wide (and 58 px high), inside the common margin" : "44 px"}`, x.unit === 1 && x.box >= 43.9 && x.add <= 0 && x.day >= (w < 360 ? 39.9 : 43.9) && x.total === "200時間", x);
 		if (w !== 375) await v.shot("top-" + w);
 		await v.p.evaluate(() => document.querySelector("#lgMonth").scrollIntoView());
 		if (w < 375) await v.shot("month-" + w);

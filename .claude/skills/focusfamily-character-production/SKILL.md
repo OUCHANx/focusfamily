@@ -1,37 +1,47 @@
 ---
 name: focusfamily-character-production
-description: Produce or change Focusfamily's 3D characters end to end without paid services — reference study, proportion variants, Blender build (headless Python), Blender turnaround renders, numeric comparison with the references (Pillow/NumPy/OpenCV), independent image-only review, GLB export into the app. Use for any new hairstyle, outfit, face, body change or character re-design; read together with focusfamily-character-design (design rules).
+description: How Focusfamily's people are made and put into the app without paid services — a part as a small Python file (Blender's bpy, no window), check, pictures, packing, closet pictures, tests. Use for any new or changed hairstyle, outfit, hat, thing, face, pose or character material; read together with focusfamily-character-design (how it must look).
 ---
 
-# Focusfamily character production
+# Making a part of the people
 
-Free tools only: Blender 5.3 (headless, `/Applications/Blender.app/Contents/MacOS/Blender`), Python venv `tools/.venv` (Pillow, NumPy, OpenCV), Node + Playwright (in-app renders). No paid APIs, no image/3D generators, no Blender MCP needed.
+Everything comes from code: Python with `bpy`, `numpy` and `opencv` for the forms, three.js for colour, light and faces. No generators, no bought models. The handbook with examples for a hair, a top and a hat is `tools/blender/people/README.md`; how the app uses the parts, spaces, poses and extras: `docs/character/people.md`.
 
-## Design target
-The client's Notion spec v1.0 is the primary target: read `references/notion-spec-v1.md` first. ACNH and FocusTown are secondary references for shared principles only.
+| Change | File |
+|---|---|
+| a form | `tools/blender/people/parts/<name>.py`, tools in `common/` |
+| face, moods | `js/people/face.js` |
+| colour, pattern, light, hair under hats | `js/people/look.js` |
+| pose, walk, wave · what people do at a desk | `js/people/poses.js` · `js/people/desk.js` |
+| what can be worn, ready-made looks, first choice, people in the rooms | `js/avatar.js` (`CATALOG`, `PRESETS`, `STARTS`, `CROWD`) |
 
 ## The loop
-1. **References** (only Animal Crossing: New Horizons and FocusTown). Individual high-resolution images, never search-result grids. Keep them in `research_notes/character/refs/` (git-ignored) with `SOURCES.txt`. See `references/sources.md`.
-2. **Measure the references**: `tools/.venv/bin/python scripts/compare_character.py measure <ref.png>` (transparent PNGs measure best; others use `--tol`).
-3. **Variants**: `bash scripts/variants.sh <outdir> "A .20 1.12" "B .32 1.06" "C .40 1.0"` (name, leg length, head scale) → GLB + Blender renders + numbers + IoU vs ACNH and FocusTown + diff images.
-4. **Build** the chosen settings: `Blender -b -P scripts/build_character.py -- assets/chibi.glb` (env `FF_LEG`, `FF_HS`, `FF_HW`, `FF_BOX`; defaults are the approved values). Leg length/head scale go into glTF extras; `js/chibi.js` reads them, so the app needs no code change.
-5. **Render**: `Blender -b -P scripts/render_character.py -- assets/chibi.glb <outdir> --light both` (front/45/side/back/top, day & night, transparent film; clay — no face) and `node tools/charlab.mjs` + `node tools/charshots.mjs grand` (with faces, in the app).
-6. **Compare**: put renders beside the references at the same height (variants.sh does it for the front) and **look**. Numbers: `scripts/compare_character.py compare render.png ref.png --out diff.png`; `sh tools/char-gate.sh` for the model-sheet gate.
-7. **Independent review**: a separate agent that sees only references + renders (no notes, no scores, no effort). It scores face, silhouette, hair, head/body, limbs, clothing, materials, colour, consistency, gap to commercial games.
-8. Fix the top items, re-render, compare before/after at the same camera/light. Max 5 loops per method; if the score stalls, change the modelling method (see `references/modeling.md` for the history).
-9. Integrate: `node tools/walktest.mjs grand`, `node tools/check.mjs`, `node tools/audit.mjs`, `node tools/perf.mjs grand`, then PR.
+```
+export FF_PYTHON=<Python with bpy, numpy, opencv>          # tools/blender/run.sh says how
+sh tools/blender/people/build.sh beret                     # writes tools/blender/people/out/*.glb (not in git; "all" once at the beginning)
+sh tools/blender/people/build.sh check hat_beret           # triangles, holes, scalp, eyes, hair that comes through hats
+node tools/pack-glb.mjs chibi wardrobe                     # into assets/
+cd tools && SIZE=1800x900 node charlab.mjs <folder> "view=grid&who=hats:0-2-10&only=hat_beret&cam=back45&pose=stand" "view=grid&who=crowd&pose=write&cam=shoulder,front&light=night"
+```
+1. **Look first.** Take a picture of what is there and write down what is wrong with it.
+2. Change one part. Build, check, pack, picture. `view=grid` puts one person into each cell: `who=start|crowd|sets|hair|hats:<hairs>`, `pose=stand|walk|write|…`, `cam=front|shoulder|wide|over` (the cameras of a seat) or `full|45|side|back45|back|head|hback|face|small`, `mood`, `skin`, `hc`, `light=day|evening|night`.
+3. Look at the sheet with your own eyes, large enough. Pictures from behind first.
+4. Repeat until nothing disturbs, then the app itself: `node tools/scenes.mjs shoot <folder> grand-seat town` with `AT=12`, `17`, `20`.
+5. A second pair of eyes that gets only the pictures.
 
-## Targets (measured from the references, 2026-11-30)
-| | ACNH (Pleased/Confident) | FocusTown | Focusfamily |
-|---|---|---|---|
-| heads tall | 2.26 | 1.97–2.04 | 2.15 |
-| head (with hair) width / height | 1.20 | 1.09–1.27 | 1.21 |
-| head width / torso width | 2.0–2.4 | 1.3–2.5 | 2.3 |
-| legs / height | 0.21–0.22 | 0.14–0.16 | 0.216 |
-See `references/character-proportions.md`.
+## Into the app
+```
+node tools/skinshots.mjs            # assets/skins, assets/wear: after every change that is seen in them (names after the command: only those)
+node tools/peoplecheck.mjs          # every thing has its part, triangles, old saved looks
+sh tools/char-gate.sh               # both checks together
+node tools/budget.mjs files         # weights
+node tools/fmt.mjs                  # renews the policy line
+```
+Then the `focusfamily-check` skill. Tests that belong to the people: `chairtest` (soles and hands at a desk), `folktest` (the town), `weartest` (creator and closet: what was chosen stays, every picture comes).
 
-## References
-notion-spec-v1 · art-direction · character-proportions · modeling · hair · face · clothing · materials · animation · quality-checklist · sources
-
-## Done when
-Numbers inside the target ranges, the reviewer finds no uncanny/copied issues, the renders sit naturally beside the references, and all app checks pass.
+## Learned
+- Two surfaces never in one place; what lies on cloth is .002 to .004 above it. A sleeve or a leg bends in the shader: nothing may stick out at elbow and knee.
+- A round thing is made of rings (`dome`, `grid`, `spin`), not of melted forms: where a flat egg meets the head, `blend` leaves a dent with a dark edge.
+- Hair flickers when all pressed layers land on one surface: `ffPress` keeps a small distance between them.
+- A new hair needs `tail=` and `ff_clip` (written by `save_hair`), and its tie (`ff_tie`) in `CATALOG`.
+- The first picture of a crowd costs many programs for the graphics chip: a new kind of material is dear, a new colour is free.

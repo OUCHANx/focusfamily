@@ -47,6 +47,7 @@ cd tools && node check.mjs
 
 ## 2d. Pages beside the app, documents, what is sent
 - `node tools/pages.mjs --check`: every page is what the tool would write, and fits what the app does. `node tools/pagestest.mjs`: the pages without a program, what is sent and what is not, words of despair, the week picture, links with and without a connection.
+- `node tools/workertest.mjs`: the offline worker with a stand-in browser (a second): an update on a slow line, a script that does not come, a tap on a notification. Run it after every change in `worker.js`.
 - `node tools/docstest.mjs`: README and `docs/architecture.md` fit the files. `node tools/publish.mjs`: every folder is either needed by the site or named as not needed.
 
 ## 3. Database (only when supabase/*.sql changed)

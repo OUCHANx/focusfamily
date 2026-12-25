@@ -99,7 +99,7 @@ for (const size of [[1280, 800], [390, 844], [360, 640], [768, 1024], [1280, 800
 	await pic(p, "moon-" + size.join("-"));
 	const m = await p.evaluate(() => { const [x, y, r] = window.__ff.Map3D.orb(), at = [[0, 0], [-r, 0], [r, 0], [0, -r], [0, r]].map(([a, b]) => document.elementFromPoint(x + a, y + b)); return {x: Math.round(x), y: Math.round(y), r: Math.round(r), free: at.filter(e => e?.tagName === "CANVAS").length, hides: at.filter(e => e && e.tagName !== "CANVAS").map(e => e.id || e.className || e.tagName)}; });
 	/* seen, not behind a hill: the picture is bright there */
-	const c = await mean(path.join(OUT, `moon-${size.join("-")}.png`), [(m.x - 2) / size[0], (m.y - (size[2] ? m.r * 0.6 : 0) - 2) / size[1], 4 / size[0], 4 / size[1]]);
+	const c = await mean(path.join(OUT, `moon-${size.join("-")}.png`), [(m.x + m.r * 0.72 - 2) / size[0], (m.y - m.r * 0.35 - 2) / size[1], 4 / size[0], 4 / size[1]]); /* on the bright side of the sickle: on the right, above the middle */
 	/* on the narrowest phone a name may touch its edge; with less motion the town is flat and the hills hide the lower half of the moon */
 	say(m.y - m.r >= 0, `${size}: the whole moon is in the picture`, `${m.y - m.r} points above it`);
 	/* in the morning and in the evening the sun is brighter than the sky around it (it stands partly behind the hills: its upper half counts) */

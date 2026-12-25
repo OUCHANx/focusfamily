@@ -3,6 +3,8 @@
    No two pages have the same picture (tools/daytest.mjs, part j, checks it). Rules for the words: warm, two or three sentences, no motto, no desk lamps, nothing that promises that study time lights the town.
    The thread of the ten chapters: why did the great lighthouse go dark? Its own diary tells it page by page: it never took a day off. In the end it is only asleep, and wakes up by itself. */
 
+import {tomoru} from "./tomoru.js";
+
 /* ---------- drawing ---------- */
 let count = 0;
 const R = (x, y, w, h, f, r = 0) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}"/>`,
@@ -120,7 +122,7 @@ const PLACES = {
 	desk: ({t = "night", open = true}) => room(t, t === "day" || t === "dawn" ? "#ecd8b4" : "#5a4a6e", {win: [236, 24, 124, 108]}) + R(-100, 188, 600, 220, "#b98056") + R(-100, 188, 600, 9, "#9a6540") + (open ? THINGS.notebook() .replace(/^/, '<g transform="translate(176 236) scale(1.25)">') + "</g>" : ""),
 	school: ({t = "night"}) =>
 		sky(t) + hills(t) + R(76, 134, 248, 140, shade("#e2cfb4", 0.35)) + R(164, 78, 72, 60, shade("#ecdcc2", 0.3)) + P("M152 82L200 40L248 82Z", "#7d4a5a") + P("M184 128V108A16 16 0 0 1 216 108V128Z", "#2c2350") + THINGS.bell().replace(/^/, '<g transform="translate(200 114) scale(.34)">') + "</g>" + [96, 134, 246, 284].map((x, i) => window4(x, 154, 22, 28, i === 2 ? "#ffcf7d" : "#3d3760") + window4(x, 210, 22, 28, "#3d3760")).join("") + R(184, 218, 32, 56, "#6a4a44", 4) + grass(t, 268),
-	class: ({t = "night", word}) => room(t, "#cdb48e", {win: [276, 40, 96, 100]}) + R(18, 34, 222, 118, "#7a5238", 5) + R(26, 42, 206, 102, "#3f6a58", 3) + (word ? `<text x="212" y="126" text-anchor="end" font-size="19" font-weight="700" fill="#f4f0dc" font-family="Zen Maru Gothic,sans-serif">${word}</text>` : L("M48 72h92M48 94h66", "#dfe8d8", 3, 0.6)) + floor(212, "#b98a5c", "#a2744a"),
+	class: ({t = "night", word}) => room(t, "#cdb48e", {win: [276, 40, 96, 100]}) + R(18, 34, 222, 118, "#7a5238", 5) + R(26, 42, 206, 102, "#3f6a58", 3) + (word ? `<text x="212" y="126" text-anchor="end" font-size="19" font-weight="700" fill="#f4f0dc" data-voice="board" font-family="FF Maru,sans-serif">${word}</text>` : L("M48 72h92M48 94h66", "#dfe8d8", 3, 0.6)) + floor(212, "#b98a5c", "#a2744a"),
 	train: ({t = "night", go}) =>
 		sky(t) + hills(t) + R(-100, 252, 600, 9, "#6d6190") + Array.from({length: 13}, (_, i) => R(-10 + i * 36, 261, 20, 7, "#594d7a", 2)).join("") + R(22, 142, 356, 98, "#3f6394", 22) + R(22, 206, 356, 10, "#e8b754") + R(22, 142, 356, 20, "#35547f", 10) + [44, 100, 156, 212, 268, 324].map((x, i) => (i === 5 ? R(x, 166, 34, 74, "#35547f", 6) + R(x + 5, 172, 24, 30, "#ffdf9f", 4) : R(x, 168, 42, 32, "#ffdf9f", 7))).join("") + [70, 120, 280, 330].map(x => C(x, 246, 13, "#26264f") + C(x, 246, 5, "#a99cc8")).join("") + (go ? L("M-30 176h36M-44 196h44M-26 216h30", "#fff", 4, 0.5) : ""),
 	cabin: ({t = "night"}) => room(t, "#8f5f46", {win: [118, 42, 164, 98], out: t => hills(t) + row(t, 178)}) + R(-100, 30, 600, 6, "#6f4633") + P("M-10 156H112Q122 156 122 168V300H-10Z", "#5f8a7c") + P("M288 156H410V300H278V168Q278 156 288 156Z", "#5f8a7c") + R(-10, 210, 128, 90, "#4d7568", 12) + R(282, 210, 130, 90, "#4d7568", 12) + R(150, 196, 100, 9, "#c99a6a", 4) + R(194, 204, 12, 90, "#7a5238"),
@@ -155,14 +157,8 @@ const eyes = (x, y, d, r, sleep) =>
 	smile = (x, y, r) => L(`M${x - r} ${y}q${r} ${r} ${r * 2} 0`, "#3b2025", 2.6),
 	blush = (x, y, d) => E(x - d, y, 6, 3.6, "#ff5f7e", 0.5) + E(x + d, y, 6, 3.6, "#ff5f7e", 0.5);
 const THINGS = {
-	/* ともる. mood: "" happy, "sleep", "wow" */
-	tomoru: mood => {
-		const rib = [-88, -74, -60, -46, -32].map(y => {
-			const k = 44 * Math.sqrt(1 - ((y + 60) / 46) ** 2);
-			return L(`M${-k} ${y}Q0 ${y + 6} ${k} ${y}`, "#b8481c", 1.6, 0.5);
-		});
-		return `${C(0, -58, 62, "#ff9a4a", 0.14)}${L("M0 -128v12M-9 -126h18", "#4a3426", 4)}${R(-24, -117, 48, 12, "#3b2a34", 4)}${E(0, -60, 44, 48, "#f58a3f")}${E(-10, -72, 26, 28, "#ffc27a", 0.55)}${rib.join("")}${R(-22, -18, 44, 12, "#3b2a34", 4)}${L("M0 -6v7", "#ffc46b", 3)}${eyes(0, -66, 12, 5.6, mood === "sleep")}${blush(0, -53, 21)}${mood === "wow" ? E(0, -48, 4.6, 6, "#3b2025") : smile(0, -51, 7)}`;
-	},
+	/* ともる. mood: "" happy, "sleep", "wow", "wave" */
+	tomoru: mood => tomoru(mood || "happy"),
 	/* 栞: a bookmark that woke up */
 	shiori: () => `${P("M-23 -104H23V2L0 -15L-23 2Z", "#f4e8cc")}${R(-23, -104, 46, 15, "#6b4fa0")}${L("M0 -104q-3 -16 7 -28", "#b48cff", 3)}${C(8, -134, 5, "#b48cff")}${eyes(0, -62, 8.5, 4)}${blush(0, -53, 15)}${smile(0, -51, 5)}`,
 	/* the own character of the student: put in by draw() */
@@ -242,7 +238,7 @@ export const BOOK = {
 	1: [
 		[["town", {t: "dusk"}, []], "ここは、Focusfamily。机に向かう人たちが、いつのまにか集まってくる、小さな町です。"],
 		[["tower", {t: "night"}, []], "町のまんなかには、大きな灯台が立っています。ところがある夜、その火がふっと消えて、そのままになってしまいました。"],
-		[["hill", {t: "night", way: false}, [["tomoru", 214, 262, 1.25]]], "「あっ、来てくれたんだね！ ぼく、ともる。むかし、だれかの受験の夜に、ずっとそばにいた提灯なんだ」"],
+		[["hill", {t: "night", way: false}, [["tomoru", 214, 262, 1.25]]], "「あっ、来てくれたんだね！ ぼく、ともる。むかし、だれかの受験の夜に、空からずっと見ていた星なんだ」"],
 		[["tower", {t: "night", v: [190, 178, 1.35]}, [["tomoru", 124, 264, 0.72, "wow"]]], "「灯台がどうして消えたのか、だれも知らないんだ。ぼくは、わけを知りたい。よかったら、いっしょにさがしてくれる？」"],
 		[["library", {t: "night"}, [["oldbook", 200, 238, 1.2], ["shiori", 196, 214, 0.95], ["tomoru", 318, 268, 0.66]]], "大図書館の奥で、本にはさまった栞（しおり）が、むくりと起きあがりました。「長いお話は、1ページめからよ。あわてなくていいの」"],
 		[["desk", {t: "night", v: [178, 204, 1.7]}, [["pencil", 216, 262, 0.7, -24], ["me", 104, 206, 0.6, "seed"]]], "ノートのはしで、なにかがころんと動きました。米粒ほどの、あたたかい光のたね。あなたの灯り精が、生まれた夜でした。"]

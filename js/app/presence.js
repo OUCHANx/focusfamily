@@ -242,7 +242,9 @@ const Presence = {
 		if (!this.sb) {
 			/* the page shows first; the client is only for a configured server */
 			await firstPaint;
-			const {createClient} = await netEnd(import(SUPABASE_JS + (this.fails ? "?again=" + this.fails : "")));
+			/* the address counts from the page: a plain import() would look beside this file, in js/app/ */
+			const lib = new URL(SUPABASE_JS + (this.fails ? "?again=" + this.fails : ""), document.baseURI),
+				{createClient} = await netEnd(import(lib));
 			this.sb = createClient(CFG.supabaseUrl, CFG.supabaseKey, {
 				auth: {persistSession: true, autoRefreshToken: true},
 				global: {fetch: netFetch}

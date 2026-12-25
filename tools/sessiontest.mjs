@@ -340,6 +340,13 @@ if(on('q')){const V={clock:true,stub:true,viewport:{width:390,height:664}},vis=(
    await tap(p,'#places [data-k="m:class"]');await W(700);ok('q: choosing a building there opens its card',await vis(p,'bcard')&&!await vis(p,'places'));await tap(p,'#bcard .x');
    ok('q: 続ける in the bar ends the break and starts the next session',await tap(p,'#m-go')&&(await W(900),(await st(p)).phase==='focus'));
    ok('q: no script errors',!errs.length,errs.join(' | '));await ctx.close()}
+  /* until 2026-12-25 続ける did nothing in the town, and a loose 0 stood beside the button of the garden */
+  {const {ctx,p,errs}=await open(QUIET,V);await begin(p);await ff(p,26);await tap(p,'#rwRest');await W(500);const to=async w=>{await tap(p,'#m-town');await W(600);await tap(p,`#bcard [data-w=${w}]`);for(let i=0;i<60&&await p.evaluate(w=>document.documentElement.dataset.ready!==w,w);i++)await ff(p,0);await W(600)};
+   await to('home');ok('q: at home in a break the row of the garden holds its buttons and nothing else',(await st(p)).phase==='break'&&await vis(p,'b-inv')&&await p.evaluate(()=>['::before','::after'].every(x=>getComputedStyle(document.getElementById('myBar'),x).content==='none')));
+   await tap(p,'#m-town');for(let i=0;i<60&&await p.evaluate(()=>document.documentElement.dataset.ready!=='town');i++)await ff(p,0);await W(600);
+   ok('q: in the town in a break 続ける takes a seat and opens the timer',(await st(p)).phase==='break'&&await tap(p,'#m-go')&&await (async()=>{for(let i=0;i<60&&!await vis(p,'b-start');i++)await ff(p,0);return await vis(p,'b-start')&&(await st(p)).phase==='idle'})(),JSON.stringify(await st(p)));
+   ok('q: …and はじめる starts the next session',await tap(p,'#b-start')&&(await W(900),(await st(p)).phase==='focus'));
+   ok('q: town and home in a break: no script errors',!errs.length,errs.join(' | '));await ctx.close()}
   {const {ctx,p,errs}=await open(QUIET,V);await tap(p,'#b-sess');await W(900);const box=()=>p.evaluate(()=>{const e=document.querySelector('#hudL .grab'),r=e&&e.getBoundingClientRect();return r&&r.width?{x:r.left+r.width/2,y:r.top+r.height/2}:null});const g=await box();ok('q: the timer sheet has a handle',!!g);
    if(g){const c=await ctx.newCDPSession(p),drag=async(dy)=>{await c.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:g.x,y:g.y}]});for(let i=1;i<=6;i++)await c.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:g.x,y:g.y+dy*i/6}]});await c.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await W(800)};
     await drag(40);ok('q: a short drag springs back',await vis(p,'setup')&&(await hit(p,'#b-start')).ok);await drag(160);ok('q: a long drag down closes the setup sheet',!await vis(p,'hudL')&&await vis(p,'sessBar'));

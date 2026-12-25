@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-oH7GgZ2uebl9kf+1F0/R4MXx5sS4O3AsK88dHFUZemw=' 'sha256-Dk+iFEvEkXIuQk2oMXtdZ+rg+tnQSCiSOkCG/PoMeKs=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-UfRy8BbmfnDH0rTYarsHeFqAIOk+h9xI8EQIBLVKgII='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-oH7GgZ2uebl9kf+1F0/R4MXx5sS4O3AsK88dHFUZemw=' 'sha256-Dk+iFEvEkXIuQk2oMXtdZ+rg+tnQSCiSOkCG/PoMeKs=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-BS+J2EYpIUWYt0fv+LPE7lhB4fgk/KYWr+ojX3KBmzQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -787,7 +787,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 	display:none!important
 }
 /* at the desk the sheet and the two buttons of the session stand in this place; 飾る is back after standing up */
-.stage:has(#sessBar:not([hidden])) #myBar:not(.up),.stage #myBar.desk{
+.stage:has(#sessBar:not([hidden])) #myBar:not(.lift),.stage #myBar.desk{
 	display:none
 }
 #b-shop{
@@ -11844,7 +11844,7 @@ details.list summary{
 	width:30px;
 	height:30px
 }
-.stage:has(#sessBar:not([hidden])) #myBar.up{
+.stage:has(#sessBar:not([hidden])) #myBar.lift{
 	bottom:calc(var(--bar-gap) + 64px)
 }
 .stage .mybar.act{
@@ -18457,6 +18457,11 @@ function startAgain() {
 	if (S.phase === "focus" || S.phase === "paused" || S.phase === "exam") return false;
 	if (P.city) {
 		$("reward").hidden = true;
+		/* the break ends here: as long as it runs, Bar.go comes back to this place */
+		if (S.phase === "break") {
+			S = {phase: "idle", mode: S.mode, custom: S.custom, subj: S.subj, memo: S.memo};
+			saveS();
+		}
 		Bar.go();
 		return false;
 	}
@@ -22543,7 +22548,7 @@ function timerVis() {
 	$("b-sess").hidden = !((seated && S.phase === "idle" && !setupOpen) || rest || Calm.on);
 	$("b-cont").hidden = !last;
 	$("sessBar").hidden = !Shared.draw() && $("b-sess").hidden && !last;
-	$("myBar").classList.toggle("up", !!P.mine && !P.homeSit && !$("sessBar").hidden);
+	$("myBar").classList.toggle("lift", !!P.mine && !P.homeSit && !$("sessBar").hidden);
 	$("myBar").classList.toggle("desk", !!P.homeSit);
 	if (last && $("b-cont").dataset.x !== last) {
 		$("b-cont").dataset.x = last;

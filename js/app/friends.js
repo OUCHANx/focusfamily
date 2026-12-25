@@ -130,11 +130,13 @@ const lookJob = (a, view = "bust", smp = false) => {
 		})
 	];
 };
-/* somebody else: the server tells the colour of the clothes, everything more comes from the user name, by the same rule as for the people in the rooms */
+/* somebody else: the server tells the colour of the clothes, everything more comes from the user name, by the same rule as for the people in the rooms.
+   A friend whose home one may visit shows the real figure there, and so here too */
 const faceOf = (who, color, smp) =>
 	Faces.pic(
 		...lookJob(
-			AVM.crowdOne(hash(String(who || "?")), /^#[\da-f]{6}$/i.test(color || "") ? color : ""),
+			(!smp && Visit.lookAs(who)) ||
+				AVM.crowdOne(hash(String(who || "?")), /^#[\da-f]{6}$/i.test(color || "") ? color : ""),
 			"bust",
 			smp
 		)

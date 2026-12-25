@@ -69,7 +69,7 @@ const pals = (a, b, status = 'accepted') => d.query(`insert into friendships (a,
 const raw = (p, json) => one(p.u ?? p, 'select home_save($1::text::jsonb)', [json]).catch(e => 'error ' + e.code);
 const save = (p, o) => raw(p, JSON.stringify(o));
 const visit = (p, o) => call(p, 'home_visit', {who: o.h ?? o});
-const open = p => call(p, 'homes_open');
+const homes = p => call(p, 'homes_open'), open = async p => (await homes(p)).map(x => x.h);
 const state = (p, seen) => call(p, 'home_state', seen == null ? {} : {seen});
 const visits = () => val('select count(*)::int from home_visits');
 const fresh = () => d.exec(`delete from rate_hits`);
@@ -87,6 +87,7 @@ ok('at the start nobody shows anything and nobody has answered', [await state(yu
 ok('shown: the state is on, the friend finds it, also a friend under 13', [await save(yui, HOME), (await state(yui)).on, await open(sora), await open(kid)], ['ok', true, [yui.h], [yui.h]]);
 ok('a visit gives name, handle, colour, look and things, and nothing else', sorted(await visit(sora, yui)), sorted({name: 'ゆい', handle: yui.h, color: '#112233', look: LOOK, items: ITEMS}));
 ok('…also with @ and capital letters; under 13 the same', [(await visit(sora, ` @${yui.h.toUpperCase()} `))?.name, (await visit(kid, yui))?.name], ['ゆい', 'ゆい']);
+ok('the list gives handle and look, for the small faces, and nothing else', sorted(await homes(sora)), sorted([{h: yui.h, look: LOOK}]));
 const before = await visits();
 ok('null for a stranger, an unanswered request (both ways), oneself, an unknown handle, nothing, a very long text, without a sign-in', [await visit(alien, yui), await visit(asked, yui), await save(asked, HOME), await visit(yui, asked), await visit(yui, yui), await visit(sora, 'nobody_here'), await call(sora, 'home_visit', {who: null}), await visit(sora, 'x'.repeat(1e6)), await one('', `select home_visit('${yui.h}')`).catch(e => e.code)],
   [null, null, 'ok', null, null, null, null, null, '42501']);

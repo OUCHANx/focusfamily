@@ -58,9 +58,14 @@ const Visit = {
 	get of() {
 		return visiting() ? this.guest : null;
 	},
-	/* the handles of friends whose home is open now */
+	/* the handles of friends whose home is open now, and what their figures look like: a home shows the figure too, so its small face is the real one everywhere (faceOf) */
 	open: [],
+	looks: new Map(),
+	lookAs(h) {
+		return this.open.includes(h) ? this.looks.get(h) : null;
+	},
 	openAt: -1e9,
+	openWas: 0,
 	all: false,
 	going: false,
 	/* what this device knows about the own home: {u: account, on: true | false | null, sent: what was sent last (hash), seen: the last visit that was told}. Never in a backup */
@@ -93,18 +98,22 @@ const Visit = {
 		this.openAt = performance.now();
 		const l = await Circle.rpc("homes_open");
 		if (!Array.isArray(l)) return;
-		const was = this.open.join();
-		this.open = l.filter(h => typeof h === "string");
-		if (this.open.join() !== was) Friends.soft();
+		const old = this.openWas;
+		this.openWas = hash(JSON.stringify(l));
+		if (this.openWas === old || !(l.length || this.open.length)) return;
+		this.looks = new Map(l.filter(x => typeof x?.h === "string").map(x => [x.h, this.look(x.look, "")]));
+		this.open = [...this.looks.keys()];
+		Friends.soft();
 	},
 	/* who is no friend any more: the home is closed at once, and whoever is there goes home */
 	drop(ok) {
 		this.open = this.open.filter(ok);
+		this.openWas = 0;
 		if (this.of && !ok(this.of.handle)) this.end();
 	},
 	/* the lock for families, another account */
 	shut() {
-		Object.assign(this, {open: [], openAt: -1e9, all: false, asked: false});
+		Object.assign(this, {open: [], openAt: -1e9, openWas: 0, all: false, asked: false});
 		if (this.of) this.end();
 	},
 	forget() {
@@ -126,10 +135,11 @@ const Visit = {
 			const g = this.on && !No3D.why ? this.read(await Circle.rpc("home_visit", {p_who: h}), h) : null;
 			if (!g) {
 				this.open = this.open.filter(x => x !== h);
-				this.openAt = -1e9;
+				Object.assign(this, {openAt: -1e9, openWas: 0});
 				Friends.soft();
 				return msg("vsNo");
 			}
+			this.looks.set(h, g.look);
 			/* the answer took a moment: a session may have begun, or the student has gone somewhere else */
 			if (switching || this.busy()) return;
 			Bar.shut();

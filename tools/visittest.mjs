@@ -159,6 +159,12 @@ if (PART === "way") {
 	await S.evaluate(() => document.querySelector("#friends .vs").scrollIntoView({block: "center"}));
 	await W(400);
 	await shot(S, "section");
+	/* a home shows the figure of the friend, so the small face is the real one, over the homes and in the list */
+	const faces = () => S.evaluate(() => [".vs-f .u-face", ".f .u-face"].map(q => document.querySelector("#friends " + q)?.innerHTML));
+	await ok("…with the real face of the friend, the same one in the list below", !!(await until(async () => {
+		const [a, b] = await faces();
+		return a && a === b && /<img/.test(a);
+	}, 20e3)) && (await S.evaluate(h => JSON.stringify(__t.Visit.lookAs(h)), await handle(Y))) === (await Y.evaluate(() => JSON.stringify(__t.Visit.mine().look))), (await faces()).map(x => String(x).slice(0, 60)).join(" | "));
 	await tap(S, "#friends .fr-more");
 	await W(500);
 	await ok("…the card of the friend has it, too", /家におじゃまする/.test(await text(S, "dialog[open]")), (await text(S, "dialog[open]")).slice(0, 40).replace(/\s+/g, " "));

@@ -375,10 +375,11 @@ language sql stable security definer set search_path = public as $$
   select exists (select 1 from homes where user_id = p_o and shown) and _friends(p_o, p_uid) and not _blocked(p_o, p_uid) and not _banned(p_o) and not _moved(p_o);
 $$;
 
--- いま行ける友だちの家の@ID: ["sora", "yui"]
+-- いま行ける友だちの家: [{h: @ID, look: 見た目}]。見た目は、一覧の小さな顔に使う
 create or replace function public.homes_open() returns jsonb
 language sql stable security definer set search_path = public as $$
-  select coalesce(jsonb_agg(p.handle order by p.handle), '[]') from friendships f join profiles p on p.user_id = case when f.a = auth.uid() then f.b else f.a end
+  select coalesce(jsonb_agg(jsonb_build_object('h', p.handle, 'look', h.look) order by p.handle), '[]')
+    from friendships f join profiles p on p.user_id = case when f.a = auth.uid() then f.b else f.a end join homes h on h.user_id = p.user_id
   where f.status = 'accepted' and (f.a = auth.uid() or f.b = auth.uid()) and _home_open(p.user_id, auth.uid()) and not _banned(auth.uid()) and not _moved(auth.uid());
 $$;
 

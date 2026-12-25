@@ -30,13 +30,32 @@ const SUPABASE_JS = "../../vendor/supabase-js-2.119.0/supabase.js",
 /* every request to the server ends after 8 seconds at the latest, also loading the library for it */
 const netEnd = p =>
 	Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error("no answer in time")), NET_LIMIT))]);
-const netFetch = (url, o = {}) => {
+/* The sign-in of a device is the account of the student: friends, groups and gifts hang on it, and nobody can bring it back. The library throws it away after any "no" to its request for a new pass, also when only
+   too many have asked at the same moment (a whole school behind one address) or the server has been stopped for a while, and the app would go on as somebody new. So a "no" counts only when it says that this sign-in
+   is over. Any other one becomes "not now" (503): the sign-in stays, and it is asked again later. After "too many" this device keeps still for a minute; the library would ask eight times in half a minute */
+const SIGN_OVER =
+	/refresh_token_(not_found|already_used)|session_(not_found|expired)|user_(not_found|banned)|invalid_grant|invalid refresh token/i;
+const notNow = () => new Response('{"msg":"rate limit"}', {status: 503});
+let fullAt = 0;
+const netFetch = async (url, o = {}) => {
+	const pass = /\/auth\/v1\/token\b/.test(url);
+	/* the clock of the device may have been changed since, in both directions */
+	if (pass && Math.abs(Date.now() - fullAt) < 60e3) return notNow();
 	const c = new AbortController(),
 		stop = () => c.abort();
 	setTimeout(stop, NET_LIMIT);
 	if (o.signal?.aborted) stop();
 	else o.signal?.addEventListener("abort", stop);
-	return fetch(url, {...o, signal: c.signal});
+	const r = await fetch(url, {...o, signal: c.signal});
+	if (r.ok || !pass) return r;
+	const why = await r
+		.clone()
+		.text()
+		.catch(() => "");
+	if (SIGN_OVER.test(why)) return r;
+	if (r.status !== 429) return new Response(why, {status: 503});
+	fullAt = Date.now();
+	return notNow();
 };
 /* functions of schema12.sql */
 const New = {

@@ -150,7 +150,7 @@ const Visit = {
 				return msg("vsNo");
 			}
 			this.at = performance.now();
-			Toast.say(t("vsHome", {n: this.name(g)}), Toast.home());
+			Toast.say(t("vsHome", {n: this.name(g)}), document.body);
 		} finally {
 			this.going = false;
 			await Travel.end();
@@ -169,6 +169,11 @@ const Visit = {
 		} finally {
 			Travel.end();
 		}
+	},
+	/* that way led nowhere (a room that is not open, no free chair): the picture of the friend's garden goes all the same */
+	mend() {
+		if (!visiting() && !switching && document.documentElement.dataset.ready === "visit")
+			return walk(() => {});
 	},
 	/* what the server says, once more by the rules of the app: what does not fit is left out, null when it is no home at all */
 	read(d, h) {
@@ -215,6 +220,7 @@ const Visit = {
 		const g = this.of,
 			done = !!g && Circle.cheered(g.handle),
 			b = $("b-vch");
+		$("myBar").classList.toggle("visit", !!g);
 		$("b-inv").hidden = !!g;
 		$("b-vbye").hidden = !g;
 		b.hidden = !g || !!Safe.ban();

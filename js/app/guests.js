@@ -32,7 +32,7 @@ function guests(site, my) {
 			foot.position.y = 0.045;
 			g.add(A.root, foot);
 			scene.add(g);
-			return {A, g, x, z, ry: 0, to: 0, busy: 0, top: 1.86};
+			return {A, g, x, z, ry: 0, to: 0, busy: 0, top: 1.74};
 		},
 		you = person(AVM.lookOf(CH, host.look), 3, -6.95, -4.75),
 		me = person(myLook(CH), 7, -5.45, -4.55),
@@ -98,22 +98,22 @@ function guests(site, my) {
 	};
 	/* ---- the picture of the two: near enough to see the faces, the house behind them ---- */
 	let az = 0.3;
-	const heads = () => [you, stand].flatMap(p => [0.5, 1, 1.45].map(y => new THREE.Vector3(p.x, y, p.z))),
+	/* the chips above, the buttons and the bar below; on a phone on its side the buttons stand beside the picture */
+	const margins = () => {
+			const w = stage.clientWidth,
+				h = stage.clientHeight;
+			return h < 480 ? [14, 14, 14, 96] : h > w * 1.1 ? [14, 14, 110, 200] : [30, 30, 70, 190];
+		},
+		heads = () => [you, stand].flatMap(p => [0.5, 1, 1.45].map(y => new THREE.Vector3(p.x, y, p.z))),
 		shot = () => {
 			const w = stage.clientWidth || 1,
 				h = stage.clientHeight || 1,
 				up = h > w * 1.1,
 				low = h < 480,
 				/* on a wide screen the house and a piece of the garden stand beside them */
-				[l, r, top] = up ? [-7.9, -4.5, 2.5] : low ? [-8.6, -3.8, 2.25] : [-9, -3.2, 3],
+				[l, r, top] = up ? [-8.1, -4.3, 2.6] : low ? [-8.4, -4, 2.2] : [-8.8, -3.4, 2.55],
 				pts = [l, r].flatMap(x => [0, top].map(y => new THREE.Vector3(x, y, -4.65)));
-			return frameOn(
-				pts,
-				az,
-				up ? 1.2 : 1.22,
-				up ? [14, 14, 110, 210] : low ? [14, 14, 40, 128] : [30, 30, 70, 190],
-				0.5
-			);
+			return frameOn(pts, az, up ? 1.2 : 1.22, margins(), 0.72);
 		},
 		/* the direction from which nothing of the garden stands before them */
 		choose = () => {
@@ -155,7 +155,22 @@ function guests(site, my) {
 		last = performance.now(),
 		t0 = 0,
 		nod = null;
-	const wide = {pos: new THREE.Vector3(3.4, 4.9, 15.2), tg: new THREE.Vector3(-3.6, 1.2, 0.5)};
+	/* the whole way: from the gate, where one comes in, to the friend and the roof */
+	const wide = () =>
+		frameOn(
+			[
+				[0, 0, 9.9],
+				[0, 1.9, 9.9],
+				[-0.7, 1, 9.7],
+				[0.7, 1, 9.7],
+				[you.x - 0.8, 0, you.z],
+				[-7.5, 4.6, -8]
+			].map(p => new THREE.Vector3(...p)),
+			0.2,
+			1.16,
+			margins(),
+			1
+		);
 	if (alive && !host.met && (way = route())) {
 		step = 0;
 		[me.x, me.z] = way[0];
@@ -177,9 +192,10 @@ function guests(site, my) {
 		/* the camera goes along with the walk and ends in front of the two; a finger on the garden takes it over at once */
 		camGo = k => {
 			const e = k * k * (3 - 2 * k),
-				to = shot();
-			camera.position.lerpVectors(wide.pos, to.pos, e);
-			controls.target.lerpVectors(wide.tg, to.tg, e);
+				to = shot(),
+				from = wide();
+			camera.position.lerpVectors(from.pos, to.pos, e);
+			controls.target.lerpVectors(from.tg, to.tg, e);
 			controls.update();
 		};
 	let free = true;
@@ -188,8 +204,9 @@ function guests(site, my) {
 		controls.minAzimuthAngle = -1;
 		controls.maxAzimuthAngle = 1;
 		if (step === 0) {
-			camera.position.copy(wide.pos);
-			controls.target.copy(wide.tg);
+			const {pos, tg} = wide();
+			camera.position.copy(pos);
+			controls.target.copy(tg);
 			controls.update();
 		} else if (step === 1) free = true;
 		else {
@@ -316,6 +333,7 @@ function guests(site, my) {
 	};
 	/* for the tests (tools/visittest.mjs) */
 	Map3D.pair = () => ({
+		alive,
 		step,
 		you: [you.x, you.z],
 		me: [me.x, me.z],

@@ -1,13 +1,21 @@
 /* A visit to the home of a friend (js/app/visit.js, supabase/schema16.sql), two students in two browsers against the stand-in server, never the real one.
-     node visittest.mjs way      the question, the switch, going there, cheering, coming back, reload, the bar of the app, はじめる, 設定
+     node visittest.mjs way      the question, going there, cheering, coming back, the back button, a reload
+     node visittest.mjs own      from the own home, the bar of the app, はじめる, who came, what is sent, the switch in 設定
      node visittest.mjs no       what must not happen: turned off, unfriended, locked, no connection, while focusing, wrong data, an older database, without 3D
-     node visittest.mjs pics     pictures at five sizes, by day and by night, with a full and an empty garden (tools/shots/visit-*.png); TRI=1 also counts triangles
+     node visittest.mjs pics     pictures at four sizes, by day and by night, with a full and an empty garden (tools/shots/visit-*.png); TRI=1 also counts triangles
    Every visit is drawn in 3D; the other places are not (?3d is only in the address of whoever goes somewhere). */
 import path from "path";
 const PART = process.argv[2] || "way";
 process.argv[2] = "16";
-const {ok, user, online, until, over, API, OUT, W, said, srv, b} = await import("./roomlab.mjs");
+const {ok, user, online, until, over, world, API, OUT, W, said, srv, b} = await import("./roomlab.mjs");
 const {ready} = await import("./lib/app.mjs");
+
+/* the stand-in server ends with the test, also when a step breaks */
+process.on("uncaughtException", async e => {
+	console.log("     " + String(e?.stack || e).slice(0, 600));
+	await ok("the test ran to its end", false);
+	await over();
+});
 
 const sql = async q => {
 		const r = await (await fetch(API + "/mock/sql", {method: "POST", body: q})).json();
@@ -38,22 +46,29 @@ const sql = async q => {
 		__t.MC.items = items.map(([t, x, z, r], k) => ({k: k + 1, t, x, z, r, p: 1}));
 		__t.MC.nk = items.length + 1;
 	}, items),
+	/* the panel 友だち, read anew */
 	page = async p => {
+		await until(() => p.evaluate(() => document.getElementById("travel").hidden), 30e3);
 		await p.evaluate(async () => {
 			for (const d of document.querySelectorAll("dialog[open]")) d.close();
 			document.getElementById("bcard").hidden = true;
-			location.hash = "#room";
-			__t.Friends.tab = "fr";
-			__t.Friends.toggle(false);
+			const f = document.getElementById("friends");
+			if (f.hidden) document.getElementById("b-friends").click();
 			await __t.Friends.refresh();
 			__t.Visit.openAt = -1e9;
-			__t.Friends.toggle(true);
+			await __t.Visit.readOpen();
 		});
+		await W(500);
 	},
 	there = async (p, ms = 90e3) => {
 		await ready(p, "visit", ms);
 		await until(() => p.evaluate(() => document.getElementById("travel").hidden && __t.Map3D.pair?.().step === 2), 20e3);
 	};
+const toTown = async p => {
+	if (p.url().includes("3d")) await until(() => p.evaluate(() => !!document.documentElement.dataset.ready), 90e3);
+	await until(() => p.evaluate(async () => (await __t.goPlace("city"), __t.placeId() === "city")), 30e3);
+	if (p.url().includes("3d")) await ready(p, "town");
+};
 /* a garden somebody has loved for a month */
 const NICE = [
 	["path", 9, 17, 0], ["path", 9, 15, 0], ["bench", 6, 9, 0], ["sakura", 3, 9, 0], ["sakura", 13, 4, 0], ["flower", 5, 9, 0], ["flower", 8, 9, 0], ["lamp", 9, 7, 0], ["pond", 12, 7, 0],
@@ -62,13 +77,18 @@ const NICE = [
 ];
 /* a phone: the 3D is only drawn where the address asks for it */
 const PHONE = {viewport: {width: 390, height: 844}},
-	base = {seat: -1, akTold: true, city: true, mine: false, hints: {town: 9, room: 9, my: 9}},
+	/* the full picture: only there do the people move */
+	base = {q: "high", seat: -1, akTold: true, city: true, mine: false, hints: {town: 9, room: 9, my: 9}},
 	LOOK = {hair: {id: "hair_bob", color: "#8a5a3c"}},
 	two = async (view = PHONE.viewport, more = {}) => {
-		const Y = await user("127.0.0.1", "ゆい", {...base, color: "#5fae7c", avatar: {hair: 4, hc: 4, skin: 0, eyes: 1}}, {vp: {width: 390, height: 844}, q: PART === "way" ? "?3d" : ""}),
+		const Y = await user("127.0.0.1", "ゆい", {...base, color: "#5fae7c", avatar: {hair: 4, hc: 4, skin: 0, eyes: 1}}, {vp: {width: 390, height: 844}, q: PART === "way" || PART === "own" ? "?3d" : ""}),
 			S = await user("localhost", "そら", {...base, ...more}, {vp: view, q: "?3d"});
 		await ok("both are online", (await online(Y)) && (await online(S)));
-		for (const p of [Y, S]) await until(() => p.evaluate(() => __t.Friends.ready), 30e3);
+		/* user() leads into the first room */
+		for (const p of [Y, S]) {
+			await until(() => p.evaluate(() => __t.Friends.ready && !__t.switching), 30e3);
+			await toTown(p);
+		}
 		return [Y, S];
 	};
 const go = async (S, name = "ゆい") => {
@@ -115,9 +135,10 @@ if (PART === "way") {
 	await ok("友だち: 遊びに行ける家 stands over the friends, and says that the name is told", /遊びに行ける家/.test(f) && /相手にあなたの名前が伝わります/.test(f) && f.indexOf("遊びに行ける家") < f.lastIndexOf("ゆい"), f.slice(0, 90));
 	await W(500);
 	await shot(S, "friends");
-	await tap(S, "#friends .fr-more, #friends [data-a=more]").catch(() => {});
+	await tap(S, "#friends .fr-more");
 	await W(500);
-	await ok("…the card of the friend has it, too", /家におじゃまする/.test(await text(S, "dialog[open]")), (await text(S, "dialog[open]")).slice(0, 80));
+	await ok("…the card of the friend has it, too", /家におじゃまする/.test(await text(S, "dialog[open]")), (await text(S, "dialog[open]")).slice(0, 40).replace(/\s+/g, " "));
+	await shot(S, "card");
 	const before = await saved(S),
 		mc = await S.evaluate(() => JSON.stringify(__t.MC));
 	await go(S);
@@ -155,6 +176,13 @@ if (PART === "way") {
 	await ok("a reload: where one was before", !(await S.evaluate(() => __t.visiting())) && (await saved(S)) === before, await saved(S));
 	await online(S);
 	await until(() => S.evaluate(() => __t.Friends.ready && __t.Circle.lv >= 16), 20e3);
+}
+
+if (PART === "own") {
+	const [Y, S] = await two();
+	await pals(Y, S);
+	await garden(Y, NICE);
+	await Y.evaluate(() => __t.Visit.show(true));
 	/* ---- from the own home, and はじめる ---- */
 	await S.evaluate(() => __t.goPlace("my"));
 	await ready(S, "home");
@@ -281,6 +309,7 @@ if (PART === "no") {
 	await online(N);
 	await pals(Y, N);
 	await until(() => N.evaluate(() => __t.Circle.lv >= 16), 20e3);
+	await N.evaluate(() => __t.goPlace("city"));
 	const was = await saved(N);
 	await N.evaluate(h => __t.Visit.go(h), h);
 	await ok("without 3D: the sentence, and back where one was", !!(await until(() => said(N, "いまは、この家に行けません"), 30e3)) && !(await N.evaluate(() => __t.visiting())) && (await saved(N)) === was);
@@ -296,6 +325,11 @@ if (PART === "pics") {
 		sizes = process.env.SIZE ? [process.env.SIZE.split("x").map(Number)] : [[390, 844], [320, 568], [844, 390], [1280, 800]];
 	const [Y, S] = await two({width: sizes[0][0], height: sizes[0][1]}, night ? {tone: "night"} : {});
 	await ready(S, "town");
+	/* nine in the evening, for the server as well */
+	if (night) await world(await S.evaluate(() => {
+		const d = new Date();
+		return (21 * 60 - d.getHours() * 60 - d.getMinutes() + 1440) % 1440;
+	}), Y, S);
 	await pals(Y, S);
 	await garden(Y, process.env.EMPTY ? [] : NICE);
 	await Y.evaluate(() => __t.Visit.show(true));

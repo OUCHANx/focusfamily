@@ -57,6 +57,7 @@ They end with exit 1 when something is wrong. Time: S = seconds, M = one to thre
 | `safetest.mjs` | by hand: friends, reports, privacy | L | report, block, month of birth, stopped and moved accounts |
 | `friendtest.mjs` | by hand: friends page | M | cheers, invitations, promises, board, week of a group |
 | `friendguard.mjs` | by hand: friends page | L | what must never happen there: under 13, blocked, locked, too late |
+| `visittest.mjs way`, `own`, `no`, `pics` | by hand: the home of a friend, My Home, the place where one is | L | the question, going there, cheering, every way back, nothing of it on the device; `own`: はじめる, who came, the switch; `no`: turned off, locked, offline, wrong data, no 3D; `pics`: four sizes, `NIGHT=1`, `EMPTY=1` |
 | `grouptest.mjs` | by hand: groups (start `mock-supabase.mjs` first) | M | making a group, joining with the code, a plan |
 | `movetest.mjs` | by hand: move, lock, deleting | L | the lock for families, a new phone, everything deleted |
 | `perf.mjs` | by hand: anything that draws | L | draws only when there is something to see, gives everything back |

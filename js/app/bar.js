@@ -278,7 +278,7 @@ const Bar = {
 		if (S.phase === "break") return startAgain();
 		if (this.seated()) return $("b-start").click();
 		if (P.mine) homeSit(true);
-		else if (!(await takeSeat(P.city ? toPeople() || lastRoom() : P.map))) return;
+		else if (!(await takeSeat(P.city ? toPeople() || lastRoom() : P.map))) return Visit.mend();
 		this.sheet();
 	},
 	town() {

@@ -33,7 +33,6 @@ const People = {
 		const n = w.name || w.handle ? t("chSan", {n: this.name(w)}) : t("chSomeone"),
 			row = (k, x, i, tone) => UI.row({ic: i, tone, title: t(x), go: false, at: `data-p="${k}"`}),
 			own = [
-				w.friend && Visit.can(w.handle) && row("visit", "vsGo", "home", "mint"),
 				w.friend && row("rm", "frRemove", "person", "sky"),
 				w.kick && row("kick", "grKick", "door", "sky")
 			].filter(Boolean),
@@ -46,6 +45,9 @@ const People = {
 						? `${n}「${(STAMPS[w.msg.body] || w.msg.body).replace("|", "")}」`
 						: n,
 				(w.add ? `<div class="u-rows">${row("add", "frAddQ", "friends", "mint")}</div>` : "") +
+					(w.friend && Visit.can(w.handle)
+						? `<div class="u-rows">${row("visit", "vsGo", "home", "mint")}</div>`
+						: "") +
 					(rep
 						? UI.group(
 								t("ppH"),

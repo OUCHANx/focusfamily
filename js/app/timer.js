@@ -538,6 +538,7 @@ async function seatFirst() {
 	if (P.city) {
 		location.hash = "#room";
 		await switchMap(P.map);
+		await Visit.mend();
 	}
 	if (P.seat < 0 && !autoSeat()) return false;
 	for (let n = 0; n < 40 && P.seat < 0; n++) await new Promise(r => setTimeout(r, 100));

@@ -30,8 +30,9 @@
 	descent-override:12%;
 	line-gap-override:0%
 }
-/* index.html hides everything but its first picture until these rules are there: from here on #loading stands in its place and the page is as it is written */
-:where(body>*){
+/* index.html hides everything but its first picture until these rules are there: from here on #loading stands in its place and the page is as it is written.
+   Not the hidden ones: revert also takes back what the attribute "hidden" does, and an empty note would stand in the corner */
+:where(body>:not([hidden])){
 	display:revert
 }
 #first{
@@ -13758,6 +13759,17 @@ body.fv .stage .sessbar #b-sess{
 /* the row of buttons of a visit */
 .stage .mybar .btn[hidden]{
 	display:none
+}
+/* a phone on its side: both on the right, clear of the two people */
+@media (max-height:499.98px) and (min-width:560px){
+	.stage .mybar.visit{
+		right:var(--space-3);
+		bottom:var(--space-3);
+		left:auto;
+		flex-direction:column;
+		margin:0;
+		transform:none
+	}
 }
 /* My Home: who came to see it */
 .vs-w{

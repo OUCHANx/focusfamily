@@ -1,19 +1,16 @@
 /* Safe with other people, in real pages against the stand-in server: node safetest.mjs [13|12b|12|11] [out-dir]
    The month of birth asked in neutral words, the short rules before the chat, report and block from every place, the list of blocked people, the card プライバシー,
    the key in the invitation link, groups, a stopped and a moved account, a browser without Japanese. With an older database: what it cannot do is not shown. */
-import {chromium} from 'playwright-core';import http from 'http';import fs from 'fs';import path from 'path';import {spawn} from 'child_process';import {fileURLToPath} from 'url';
-const TOOLS=path.dirname(fileURLToPath(import.meta.url)),ROOT=path.resolve(TOOLS,'..'),MODE=process.argv[2]||'13',NEW=parseInt(MODE)>12,OUT=process.argv[3]||path.join(TOOLS,'shots');fs.mkdirSync(OUT,{recursive:true});
+import {launch,site} from './lib/app.mjs';import fs from 'fs';import path from 'path';import {spawn} from 'child_process';import {fileURLToPath} from 'url';
+const TOOLS=path.dirname(fileURLToPath(import.meta.url)),MODE=process.argv[2]||'13',NEW=parseInt(MODE)>12,OUT=process.argv[3]||path.join(TOOLS,'shots');fs.mkdirSync(OUT,{recursive:true});
 const MP=8900+Math.floor(Math.random()*90),API=`http://localhost:${MP}`,W=ms=>new Promise(r=>setTimeout(r,ms)),errs=[];let bad=0,mlog='';
 const until=async(f,ms=20e3)=>{const t=Date.now();let v;while(Date.now()-t<ms){try{v=await f()}catch(e){v=null}if(v)return v;await W(250)}return null};
 const ok=(n,got,want=true)=>{const g=JSON.stringify(got),w=JSON.stringify(want);if(g!==w)bad++;console.log(g===w?'ok   '+n:`FAIL ${n} → got ${g}, want ${w}`)};
 const mock=spawn(process.execPath,[path.join(TOOLS,'mock-supabase.mjs'),MODE,String(MP)],{stdio:['ignore','pipe','inherit']});mock.stdout.on('data',d=>{mlog+=d});await until(()=>mlog.includes('mock on'),90e3);
 const sql=q=>fetch(API+'/mock/sql',{method:'POST',body:q}).then(r=>r.json()),calls=async()=>(await(await fetch(API+'/mock/calls')).json());
 /* the page with a door for the test, only in the copy served here */
-const page0=fs.readFileSync(path.join(ROOT,'index.html'),'utf8'),cut=page0.lastIndexOf('</script>'),html=(page0.slice(0,cut)+`window.__t={Presence,Friends,Groups,Chat,Safe,P,store,select,switchMap,get S(){return S},get occ(){return occ},start(){start();loop()},msgs:[]};new MutationObserver(()=>__t.msgs.push($("toast").textContent)).observe($("toast"),{childList:true,subtree:true,characterData:true});\n`+page0.slice(cut)).replace('async function build3D() {',x=>x+'return;');
-const TYPE={'.js':'text/javascript','.mjs':'text/javascript','.html':'text/html; charset=utf-8','.css':'text/css','.json':'application/json'};
-const srv=http.createServer((q,s)=>{const u=decodeURIComponent(new URL(q.url,'http://x').pathname);if(u==='/config.js')return s.end(`window.FOCUSFAMILY_CONFIG={supabaseUrl:"${API}",supabaseKey:"test"};`);if(u==='/'||u==='/index.html'){s.writeHead(200,{'content-type':TYPE['.html']});return s.end(html)}
-  const f=path.join(ROOT,u);if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){s.writeHead(404);return s.end()}s.writeHead(200,{'content-type':TYPE[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(s)}).listen(0);
-const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{channel:'chrome'}),BASE=`http://localhost:${srv.address().port}/index.html`;
+const srv=site({api:API,last:`window.__t={Presence,Friends,Groups,Chat,Safe,P,store,select,switchMap,get S(){return S},get occ(){return occ},start(){start();loop()},msgs:[]};new MutationObserver(()=>__t.msgs.push($("toast").textContent)).observe($("toast"),{childList:true,subtree:true,characterData:true});`,change:[['async function build3D() {',x=>x+'return;']]});
+const b=await launch(),BASE=`http://localhost:${srv.port}/index.html`;
 /* a student. pr: saved settings, {} = everything as after the first visit (no month of birth, no rules read) */
 const user=async(nick,pr={},opt={})=>{const phone=(opt.vp||[390,844])[0]<500,ctx=opt.ctx||await b.newContext({bypassCSP:true /* the stand-in has another address than the one the page allows */,serviceWorkers:'block',viewport:{width:(opt.vp||[390,844])[0],height:(opt.vp||[390,844])[1]},isMobile:phone,hasTouch:phone,locale:opt.lang||'ja-JP',timezoneId:'Asia/Tokyo'});
   if(!opt.ctx)await ctx.addInitScript(([n,x])=>{if(!localStorage.getItem('focusfamily.v1.prefs'))localStorage.setItem('focusfamily.v1.prefs',JSON.stringify({nick:n,onboarded:true,helloD:'2999-12-31',hintN:9,coach:9,avatar:{hair:0,hc:1,skin:0},city:false,map:'grand',seat:-1,...x}));setInterval(()=>dispatchEvent(new Event('pointerdown')),10e3)},[nick,pr]);

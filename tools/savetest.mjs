@@ -8,23 +8,15 @@
    f  size: three years with 4 sessions a day; the upload queue holds ids, each once, and keeps what was added during an upload
    g  the reminder on the reward card
    h  the device slept with two pages in sight, in an old browser: they wake one after the other */
-import http from 'http';import fs from 'fs';import path from 'path';import {fileURLToPath} from 'url';
-import {chromium} from 'playwright-core';
-const HERE=path.dirname(fileURLToPath(import.meta.url)),ROOT=process.env.ROOT||path.resolve(HERE,'..'),OUT=process.argv[2]||path.join(HERE,'shots','save');fs.mkdirSync(OUT,{recursive:true});
+import {ROOT,launch,site} from './lib/app.mjs';import fs from 'fs';import path from 'path';import {fileURLToPath} from 'url';
+const HERE=path.dirname(fileURLToPath(import.meta.url)),OUT=process.argv[2]||path.join(HERE,'shots','save');fs.mkdirSync(OUT,{recursive:true});
 const ONLY=(process.env.ONLY||'').split(',').filter(Boolean),on=k=>!ONLY.length||ONLY.includes(k);
 setTimeout(()=>{console.log('FAIL timeout');process.exit(1)},300e3);
-const TYPE={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.json':'application/json','.webp':'image/webp','.png':'image/png'};
-const srv=http.createServer((q,s)=>{const u=decodeURIComponent(new URL(q.url,'http://x').pathname);if(u==='/config.js'){s.end('window.FOCUSFAMILY_CONFIG={};');return}
-  /* no 3D here: these checks are about data, and the page is ready at once */
-  if(u.endsWith('.glb')){s.writeHead(404);return s.end()}
-  const f=path.join(ROOT,u==='/'?'index.html':u);if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){s.writeHead(404);return s.end()}
-  /* the app is one module: this line lets a check look inside it (js below); the page's policy would refuse it, so it is switched off here (bypassCSP; the policy itself: nettest.mjs) */
-  if(f.endsWith('index.html')){s.writeHead(200,{'content-type':TYPE['.html']});const h=fs.readFileSync(f,'utf8'),i=h.lastIndexOf('</script>');return s.end(h.slice(0,i)+'window.__in=c=>eval(c);\n'+h.slice(i))}
-  s.writeHead(200,{'content-type':TYPE[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(s)});
-await new Promise(r=>srv.listen(0,r));
-const URL0=`http://127.0.0.1:${srv.address().port}/index.html`;
+/* no 3D here: these checks are about data, and the page is ready at once. The policy of the page itself: nettest.mjs */
+const srv=site({glb:false,inside:true});
+const URL0=`http://127.0.0.1:${srv.port}/index.html`;
 process.env.LC_ALL='C.UTF-8';   /* Japanese names of downloaded files */
-const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{}).catch(()=>chromium.launch({channel:'chrome'})).catch(()=>chromium.launch({executablePath:'/opt/pw-browsers/chromium'}));
+const b=await launch();
 const W=ms=>new Promise(r=>setTimeout(r,ms));let fail=0;const ok=(n,c,x='')=>{if(!c)fail++;console.log(c?'ok  ':'FAIL',n,c?'':typeof x==='string'?x:JSON.stringify(x))};
 const PRE='focusfamily.v1.',D=864e5,JST=9*3600e3;
 /* now in the tests: 2026-12-23 20:00 in Japan, unless a check sets another time */

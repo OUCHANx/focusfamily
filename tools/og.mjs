@@ -6,18 +6,13 @@ import {fileURLToPath} from "url";
 import {serve, launch, freezeInit, LOOKS} from "./scenes.mjs";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."), OUT = process.argv[2] || path.join(ROOT, "assets", "og.jpg");
 const VIEW = (process.env.VIEW || "9.5,5.8,25.5,-2,-1.6,-10,46").split(",").map(Number);
-const srv = await serve(ROOT), b = await launch();
+const srv = serve(ROOT, {change: [['const tagBox = $("tags"),', x => "window.__cam=camera;window.__of=scene;\n\t" + x]]}), b = await launch();
 const ctx = await b.newContext({viewport: {width: 1200, height: 630}, deviceScaleFactor: 1, timezoneId: "Asia/Tokyo", locale: "ja-JP", serviceWorkers: "block", bypassCSP: true});
 /* 1. the town with every piece of the interface hidden, and the camera where a visitor would stand */
 const wide = await b.newContext({viewport: {width: 1200, height: 630}, deviceScaleFactor: 2, timezoneId: "Asia/Tokyo", locale: "ja-JP", serviceWorkers: "block", bypassCSP: true});
-const p = await wide.newPage(), hook = 'const tagBox = $("tags"),';
-await p.route(/index\.html/, async r => {
-	const q = await r.fetch(), t = await q.text();
-	if (!t.includes(hook)) throw Error("og.mjs: the app changed, not found: " + hook);
-	r.fulfill({response: q, body: t.replace(hook, "window.__cam=camera;window.__of=scene;\n\t" + hook)});
-});
+const p = await wide.newPage();
 await p.addInitScript(freezeInit, {scene: "town", look: LOOKS[0], sessions: true, at: 12});
-await p.goto(`http://127.0.0.1:${srv.address().port}/index.html?ff-test&day=${process.env.DAY || "2027-05-08"}#room`);
+await p.goto(`http://127.0.0.1:${srv.port}/index.html?ff-test&day=${process.env.DAY || "2027-05-08"}#room`);
 await p.waitForFunction(() => window.__app?.ready(), null, {timeout: 90000, polling: 100});
 await p.waitForTimeout(700);
 await p.evaluate(([x, y, z, tx, ty, tz, fov]) => {

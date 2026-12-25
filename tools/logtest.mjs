@@ -11,7 +11,7 @@
 import fs from "fs";
 import path from "path";
 import {ROOT, wait} from "./tap.mjs";
-import {BASE, CITY, PRE, at, key, openLab, ready, rec} from "./applab.mjs";
+import {BASE, PRE, at, key, openLab, ready, rec} from "./applab.mjs";
 const DAY = await import(path.join(ROOT, "js/day.js")),
 	LOG = await import(path.join(ROOT, "js/log.js")),
 	OUT = process.argv[2] || path.join(ROOT, "tools/shots/log"),

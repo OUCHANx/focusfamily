@@ -1,7 +1,7 @@
 /* What brings people together, with two browsers against the stand-in server: node togethertest.mjs [12b|12|11] [pics]
    はじめる goes where people are, the sample people and the numbers, いっせいスタート (waiting, the server's clock, starting and ending together, a locked phone, coming late,
    leaving, the own start), and the notifications. 11 = a database without schema12.sql: nothing of the shared start is shown. */
-import {MODE, NEW, API, W, until, ok, user, online, world, said, ghost, pic, over} from "./roomlab.mjs";
+import {MODE, NEW, W, until, ok, user, online, world, said, ghost, pic, over} from "./roomlab.mjs";
 const HALF = 30 * 60e3,
 	DONE = [{start: Date.now() - 864e5, end: Date.now() - 864e5 + 25 * 60e3, min: 25, mode: 25, subj: "数学", map: "grand"}],
 	/* somebody who has studied before: the shared start is not offered on the first day */

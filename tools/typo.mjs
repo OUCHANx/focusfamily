@@ -1,10 +1,10 @@
 /* Typography / shape consistency survey across the main screens: font families, sizes, weights, radii, button heights. node typo.mjs [width] */
-import {chromium} from 'playwright-core';import http from 'http';import fs from 'fs';import path from 'path';import {fileURLToPath} from 'url';
-const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),Wd=+(process.argv[2]||1280);
-const srv=http.createServer((q,s)=>{const u=decodeURIComponent(new URL(q.url,'http://x').pathname);if(u==='/config.js'){s.end('window.FOCUSFAMILY_CONFIG={};');return}const f=path.join(ROOT,u==='/'?'index.html':u);if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){s.writeHead(404);return s.end()}s.writeHead(200,{'content-type':f.endsWith('.html')?'text/html; charset=utf-8':f.endsWith('.js')?'text/javascript':'application/octet-stream'});fs.createReadStream(f).pipe(s)}).listen(0);
-const b=await chromium.launch({channel:'chrome'});const p=await b.newPage({viewport:{width:Wd,height:800}});const W=ms=>new Promise(r=>setTimeout(r,ms));
+import {site,launch} from './lib/app.mjs';
+const Wd=+(process.argv[2]||1280);
+const srv=site();
+const b=await launch();const p=await b.newPage({viewport:{width:Wd,height:800}});const W=ms=>new Promise(r=>setTimeout(r,ms));
 await p.addInitScript(()=>{if(!localStorage.getItem('focusfamily.v1.prefs'))localStorage.setItem('focusfamily.v1.prefs',JSON.stringify({nick:'テスト',onboarded:true,helloD:'2999-12-31',hintN:9,closetOpen:true,avatar:{hair:0,hc:1,skin:0},city:true,map:'grand',seat:-1}))});
-await p.goto(`http://127.0.0.1:${srv.address().port}/index.html#room`);await W(6500);
+await p.goto(`http://127.0.0.1:${srv.port}/index.html#room`);await W(6500);
 const SURVEY=()=>{const out={fam:{},size:{},weight:{},radius:{},btnH:{},where:{}};const vis=e=>{const r=e.getBoundingClientRect();if(!r.width||!r.height)return false;let x=e;while(x){const c=getComputedStyle(x);if(c.display==='none'||c.visibility==='hidden')return false;x=x.parentElement}return r.bottom>0&&r.top<innerHeight};
   const add=(o,k,ex)=>{o[k]=(o[k]||0)+1;if(ex&&(!out.where[k]||out.where[k].length<3))(out.where[k]=out.where[k]||[]).push(ex)};
   const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;const seen=new Set();

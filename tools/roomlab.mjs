@@ -1,18 +1,15 @@
 /* Two and more browsers against the stand-in server, for seattest.mjs and togethertest.mjs. First argument: the database (13, 12b, 12 or 11); "pics" builds the 3D scene and takes pictures.
    window.__t gives the test the inside of the page, __clock(ms) moves its clock, __lock(true) is a locked phone */
-import {chromium} from 'playwright-core';import http from 'http';import fs from 'fs';import path from 'path';import {spawn} from 'child_process';import {fileURLToPath} from 'url';
-const TOOLS=path.dirname(fileURLToPath(import.meta.url)),ROOT=path.resolve(TOOLS,'..'),OUT=path.join(TOOLS,'shots');fs.mkdirSync(OUT,{recursive:true});
+import {launch,site} from './lib/app.mjs';import fs from 'fs';import path from 'path';import {spawn} from 'child_process';import {fileURLToPath} from 'url';
+const TOOLS=path.dirname(fileURLToPath(import.meta.url)),OUT=path.join(TOOLS,'shots');fs.mkdirSync(OUT,{recursive:true});
 const MODE=process.argv[2]||'12b',PICS=process.argv.includes('pics'),NEW=MODE!=='11',SAFE=parseInt(MODE)>12,MP=8800+Math.floor(Math.random()*90),API=`http://localhost:${MP}`,SKIN=PICS?20e3:0;
 const mock=spawn(process.execPath,[path.join(TOOLS,'mock-supabase.mjs'),MODE,String(MP)],{stdio:['ignore','pipe','inherit']});let mlog='';mock.stdout.on('data',d=>{mlog+=d});
 const W=ms=>new Promise(r=>setTimeout(r,ms)),until=async(f,ms,what)=>{const t=Date.now();let v;while(Date.now()-t<ms){try{v=await f()}catch(e){v=null}if(v)return v;await W(250)}return null};
 await until(()=>mlog.includes('mock on'),90e3);
-const page0=fs.readFileSync(path.join(ROOT,'index.html'),'utf8'),cut=page0.lastIndexOf('</script>');
-/* the test looks into the page: only in the copy served here */
-const html=(page0.slice(0,cut)+`document.getElementById('b-chat').hidden=false;window.__t={Circle,Groups,Hello,FR,Net,Quests,Toast,renderTimer,Presence,Ambient,Friends,Chat,Safe,People,Clock,P,MC,get S(){return S},get occ(){return occ},sit,autoSeat,select,Shared,Remind,Ntf,Bar,Map3D,who,get SEATS(){return SEATS},leave,start(){start();loop()},pause,finish,switchMap,goPlace,msgs:[]};\nnew MutationObserver(()=>__t.msgs.push($("toast").textContent)).observe($("toast"),{childList:true,subtree:true,characterData:true});\n`+page0.slice(cut)).replace('const track = (name, props = {}) => {',x=>x+'(window.__ev??=[]).push(name);').replace('async function build3D() {',x=>x+(PICS?'':"if(!location.search.includes('3d'))return;"));
-const TYPE={'.js':'text/javascript','.mjs':'text/javascript','.html':'text/html; charset=utf-8','.css':'text/css','.json':'application/json'};
-const srv=http.createServer((q,s)=>{const u=decodeURIComponent(new URL(q.url,'http://x').pathname);if(u==='/config.js')return s.end(`window.FOCUSFAMILY_CONFIG={supabaseUrl:"${API}",supabaseKey:"test"};`);if(u==='/'||u==='/index.html'){s.writeHead(200,{'content-type':TYPE['.html']});return s.end(html)}
-  const f=path.join(ROOT,u);if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){s.writeHead(404);return s.end()}s.writeHead(200,{'content-type':TYPE[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(s)}).listen(0);
-const port=srv.address().port,b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{channel:'chrome'}),errs=[];let bad=0;
+/* the test looks into the page: only in the copy served here. Without "pics" (or ?3d in the address) the 3D is not built */
+const srv=site({api:API,last:`document.getElementById('b-chat').hidden=false;window.__t={Circle,Groups,Hello,FR,Net,Quests,Toast,renderTimer,Presence,Ambient,Friends,Chat,Safe,People,Clock,P,MC,get S(){return S},get occ(){return occ},sit,autoSeat,select,Shared,Remind,Ntf,Bar,Map3D,who,get SEATS(){return SEATS},leave,start(){start();loop()},pause,finish,switchMap,goPlace,msgs:[]};\nnew MutationObserver(()=>__t.msgs.push($("toast").textContent)).observe($("toast"),{childList:true,subtree:true,characterData:true});`,
+  change:[['const track = (name, props = {}) => {',x=>x+'(window.__ev??=[]).push(name);'],['async function build3D() {',x=>x+(PICS?'':"if(!location.search.includes('3d'))return;")]]});
+const port=srv.port,b=await launch(),errs=[];let bad=0;
 const ok=async(what,v,more='')=>{if(!v)bad++;console.log((v?'ok   ':'FAIL ')+what+(more!==''?'  ['+more+']':''));if(!v)await state()};
 /* the state of a page, printed after a failed check */
 const all=[],state=async()=>{for(const p of all)if(!p.isClosed())console.log('       '+p.nick+' '+await p.evaluate(()=>{const X=__t.Presence;return JSON.stringify({room:X.room,seat0:X.seat0,want:X.want(),fails:X.fails,busy:X.busy,away:X.away,lost:X.lost,online:X.online,old:X.old,rev:X.rev,tick:Math.round((performance.now()-X.tickAt)/1e3),tried:Math.round((performance.now()-X.triedAt)/1e3),seat:__t.P.seat,map:__t.P.map,city:__t.P.city,ph:__t.S.phase,peers:[...X.peers.values()].map(p=>p.seat+p.name+p.phase)})}).catch(e=>e.message)+' '+p.warn.slice(-3).join(' / '))};
@@ -30,4 +27,4 @@ const said=(p,x)=>p.evaluate(x=>__t.msgs.some(m=>m.includes(x)),x),pic=async(p,n
 const ghost=async()=>{const r=await(await fetch(API+'/auth/v1/signup',{method:'POST',body:'{}'})).json();return{id:r.user.id,call:async(fn,a={})=>(await fetch(API+'/rest/v1/rpc/'+fn,{method:'POST',headers:{authorization:'Bearer '+r.access_token},body:JSON.stringify(a)})).json()}};
 /* the last line of a test */
 export const over=async()=>{await ok('no page errors',!errs.length,errs.slice(0,4).join(' | '));console.log(bad?`FAIL (${bad})`:'PASS');await b.close();srv.close();mock.kill();process.exit(bad?1:0)};
-export {TOOLS,ROOT,OUT,MODE,PICS,NEW,SAFE,API,mock,W,until,port,b,errs,ok,user,online,mock_,seen,world,said,pic,ghost,srv};
+export {TOOLS,OUT,MODE,PICS,SKIN,NEW,SAFE,API,mock,W,until,port,b,errs,ok,user,online,mock_,seen,world,said,pic,ghost,srv};

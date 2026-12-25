@@ -39,7 +39,7 @@ if (all || what === "visit" || what === "scenes") {
 			const body = fs.readFileSync(f), text = /\.(js|html|json|css|webmanifest)$/.test(u) || u === "/" || u.includes("fonts.googleapis.com");
 			got.push([u.replace("https://", ""), !text ? body.length : u.includes("jsdelivr") ? zlib.brotliCompressSync(body, {params: {[zlib.constants.BROTLI_PARAM_QUALITY]: 6}}).length : zlib.gzipSync(body).length]);
 		};
-		const srv = await T.serve(ROOT, {plain: true, sent}), at = `http://127.0.0.1:${srv.address().port}`;
+		const srv = T.serve(ROOT, {plain: true, sent}), at = `http://127.0.0.1:${srv.port}`;
 		const ctx = await b.newContext({viewport: {width: 390, height: 844}, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: "ja-JP", timezoneId: "Asia/Tokyo"});
 		/* no routes here: they would switch the browser's own cache off, and the offline worker (worker.js) takes what the page has loaded from there. So what is sent twice here travels twice in real life too */
 		const p = await ctx.newPage();
@@ -57,7 +57,7 @@ if (all || what === "visit" || what === "scenes") {
 		await ctx.close(); srv.close();
 	}
 	if (all || what === "scenes") {
-		const srv = await T.serve(ROOT), at = `http://127.0.0.1:${srv.address().port}`;
+		const srv = T.serve(ROOT), at = `http://127.0.0.1:${srv.port}`;
 		for (const s of only.length ? only : ["town", "home", ...T.ROOMS.flatMap(r => [r, r + "-seat"])]) {
 			const r = await T.shoot(b, at, s, path.join(HERE, "shots", "budget", s + ".png"));
 			line(s, r.tris, "triangles", 0); line(s, r.calls, "draw calls", 1);

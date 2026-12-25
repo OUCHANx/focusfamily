@@ -7,19 +7,14 @@
    net      the 3D files do not arrive: honest text, retry brings the town; in a room a seat can be picked and the timer starts
    gl       the device cannot draw 3D: the text about the device, no retry button; seat and timer work
    offline  second visit without any connection: town and a session */
-import http from 'http';import fs from 'fs';import path from 'path';import {fileURLToPath} from 'url';import {chromium} from 'playwright-core';
-const HERE=path.dirname(fileURLToPath(import.meta.url)),ROOT=process.env.ROOT||path.resolve(HERE,'..'),OUT=process.argv[2]||path.join(HERE,'shots','net');fs.mkdirSync(OUT,{recursive:true});
+import {ROOT,launch,site} from './lib/app.mjs';import fs from 'fs';import path from 'path';import {fileURLToPath} from 'url';const HERE=path.dirname(fileURLToPath(import.meta.url)),OUT=process.argv[2]||path.join(HERE,'shots','net');fs.mkdirSync(OUT,{recursive:true});
 const ONLY=(process.env.ONLY||'').split(',').filter(Boolean),on=k=>!ONLY.length||ONLY.includes(k);
 const DB=fs.readFileSync(path.join(ROOT,'config.js'),'utf8').match(/supabaseUrl:"([^"]+)"/)[1];
-const TYPE={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.json':'application/json','.webp':'image/webp','.png':'image/png','.woff2':'font/woff2','.webmanifest':'application/manifest+json'};
 let withDb=false,blocked=/^$/,port=0,srv;
-const serve=()=>new Promise(r=>{srv=http.createServer((q,s)=>{const u=decodeURIComponent(new URL(q.url,'http://x').pathname);if(blocked.test(u))return q.socket.destroy();
-  if(u==='/config.js'&&!withDb){s.writeHead(200,{'content-type':TYPE['.js']});return s.end('window.FOCUSFAMILY_CONFIG={};')}
-  const f=path.join(ROOT,u==='/'?'index.html':u);if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){s.writeHead(404);return s.end()}
-  s.writeHead(200,{'content-type':TYPE[path.extname(f)]||'application/octet-stream','cache-control':'no-cache'});fs.createReadStream(f).pipe(s)}).listen(port,()=>{port=srv.address().port;r()})});
+const serve=()=>{srv=site({port,config:false,headers:{'cache-control':'no-cache'},on:(q,s,u,say)=>blocked.test(u)?(q.socket.destroy(),true):u==='/config.js'&&!withDb&&say('window.FOCUSFAMILY_CONFIG={};','text/javascript')});port=srv.port;return new Promise(r=>srv.listening?r():srv.on('listening',r))};
 const down=()=>new Promise(r=>{srv.close(r);srv.closeAllConnections()});
 await serve();const AT=`http://localhost:${port}`;
-const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{}).catch(()=>chromium.launch({channel:'chrome'})).catch(()=>chromium.launch({executablePath:'/opt/pw-browsers/chromium'}));
+const b=await launch();
 const W=ms=>new Promise(r=>setTimeout(r,ms));let fail=0;const ok=(n,c,x='')=>{if(!c)fail++;console.log(c?'ok  ':'FAIL',n,c?'':typeof x==='string'?x:JSON.stringify(x))};
 const USER={nick:'ゆき',onboarded:true,helloD:'2999-12-31',avatar:{hair:0,hc:0,skin:0},city:true,map:'grand',seat:-1,hintN:9},ROOM={...USER,city:false};
 async function visit({prefs,hash='#room',vp={width:390,height:844},page='/index.html',init,answer,...o}={}){

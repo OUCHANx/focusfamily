@@ -4,11 +4,11 @@
    - tap targets (44px on touch widths ≤ 768, 24px otherwise)
    - icon-only controls without a name, inputs without a label, buttons covered by the bottom bar
    Usage: cd tools && node audit.mjs [widths=320,375,...]  → tools/shots/audit/report.json + index.html      TONE=night the dark colours, THEME=sakura|lavender|mint another colour set, DPR=2 sharp pictures */
-import {chromium} from 'playwright-core';import http from 'http';import fs from 'fs';import path from 'path';import {fileURLToPath} from 'url';
-const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),OUT=path.join(ROOT,'tools','shots','audit');fs.rmSync(OUT,{recursive:true,force:true});fs.mkdirSync(OUT,{recursive:true});
+import fs from 'fs';import path from 'path';import {ROOT,site,launch} from './lib/app.mjs';
+const OUT=path.join(ROOT,'tools','shots','audit');fs.rmSync(OUT,{recursive:true,force:true});fs.mkdirSync(OUT,{recursive:true});
 const WIDTHS=(process.argv[2]||'320,375,390,768,1024,1280,1440,1920').split(',').map(Number),H={320:640,375:812,390:844,768:1024,1024:768,1280:800,1440:900,1920:1080};
-const srv=http.createServer((q,s)=>{const u=decodeURIComponent(new URL(q.url,'http://x').pathname);if(u==='/config.js'){s.end('window.FOCUSFAMILY_CONFIG={};');return}const f=path.join(ROOT,u==='/'?'index.html':u);if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){s.writeHead(404);return s.end()}s.writeHead(200,{'content-type':f.endsWith('.html')?'text/html; charset=utf-8':f.endsWith('.js')?'text/javascript':f.endsWith('.css')?'text/css':'application/octet-stream'});fs.createReadStream(f).pipe(s)}).listen(0);
-const URL0=`http://127.0.0.1:${srv.address().port}/index.html?ff-test`;
+const srv=site();
+const URL0=`http://127.0.0.1:${srv.port}/index.html?ff-test`;
 const MEASURE=touch=>{const lum=c=>{const v=c.map(x=>{x/=255;return x<=.03928?x/12.92:Math.pow((x+.055)/1.055,2.4)});return .2126*v[0]+.7152*v[1]+.0722*v[2]};
   const rgb=s=>{const m=s.match(/rgba?\(([^)]+)\)/);if(!m)return null;const p=m[1].split(/[ ,\/]+/).filter(Boolean).map(Number);return{c:p.slice(0,3),a:p.length>3?p[3]:1}};
   const vis=el=>{const d=el.closest('dialog');if(d&&!d.open)return false;if(!el.checkVisibility())return false;const r=el.getBoundingClientRect();if(!r.width||!r.height)return false;let e=el;while(e){const cs=getComputedStyle(e);if(cs.display==='none'||cs.visibility==='hidden'||+cs.opacity===0)return false;e=e.parentElement}return r.bottom>0&&r.right>0&&r.top<innerHeight&&r.left<innerWidth};
@@ -41,7 +41,7 @@ const MEASURE=touch=>{const lum=c=>{const v=c.map(x=>{x/=255;return x<=.03928?x/
     for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],c=L[j];if(a.contains(c)||c.contains(a))continue;for(const A of boxes(a))for(const B of boxes(c)){const ox=Math.min(A.right,B.right)-Math.max(A.left,B.left),oy=Math.min(A.bottom,B.bottom)-Math.max(A.top,B.top);
       if(ox>4&&oy>4)out.overlap.push(`${nm2(a)} × ${nm2(c)} (${Math.round(ox)}×${Math.round(oy)})`)}}}
   for(const k of['contrast','targets','unnamed','unlabeled','offscreen','covered','overlap','shown'])out[k]=[...new Set(out[k])];return out};
-const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{channel:'chrome'});const W=ms=>new Promise(r=>setTimeout(r,ms));const report=[];
+const b=await launch();const W=ms=>new Promise(r=>setTimeout(r,ms));const report=[];
 for(const w of WIDTHS){const touch=w<=768;const ctx=await b.newContext({viewport:{width:w,height:H[w]||900},hasTouch:touch,isMobile:w<=390,locale:'ja-JP',deviceScaleFactor:+process.env.DPR||1});
   await ctx.addInitScript(([TH,TONE])=>{if(localStorage.getItem('focusfamily.v1.prefs'))return;const now=Date.now(),d=864e5;localStorage.setItem('focusfamily.v1.prefs',JSON.stringify({nick:'テスト',onboarded:true,helloD:'2999-12-31',avatar:{hair:1,hc:0,skin:0},city:true,map:'grand',seat:-1,hintN:9,closetOpen:true,theme:TH,tone:TONE,exams:[{name:'共通テスト',date:new Date(now+60*d).toISOString().slice(0,10)}]}));
     localStorage.setItem('focusfamily.v1.mycity',JSON.stringify({items:[],inv:{flower:2},akari:420,coins:60,seeded:true,starter:true,kkGift:true,nk:1}));localStorage.setItem('focusfamily.v1.sessions',JSON.stringify([0,1,3].map((k,i)=>({id:'s'+k,start:now-k*d-36e5,end:now-k*d-18e5,min:[35,50,25][i],subj:'',subjName:'英語',cat:'lang',memo:'',mode:25,pauses:0,pausedMin:0,leaves:0,seat:3,map:'grand'}))))},[process.env.THEME||'cream',process.env.TONE||'day']);

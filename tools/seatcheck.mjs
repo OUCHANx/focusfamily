@@ -1,11 +1,9 @@
-/* Compares the seats of the app (MAPS in index.html, or js/maps.js) with the seat_layout and maps rows the supabase/schema*.sql files make:
+/* Compares the seats of the app (MAPS and setSeats in its program) with the seat_layout and maps rows the supabase/schema*.sql files make:
    number of seats, zone and neighbours of every seat. A difference would put two students on one chair or make the solo card protect the wrong seat.
    Usage: cd tools && node seatcheck.mjs   (exit code 1 on a difference, 3 when a schema file does not run) */
-import {PGlite} from '@electric-sql/pglite';import fs from 'fs';import vm from 'vm';import {schemaFiles,sqlOf,boot} from './sql-env.mjs';
-const ROOT=new URL('../',import.meta.url).pathname;
+import {PGlite} from '@electric-sql/pglite';import {program} from './parts.mjs';import vm from 'vm';import {schemaFiles,sqlOf,boot} from './sql-env.mjs';
 /* the app: the block from "const MAPS" to the end of "function setSeats" */
-const src=['js/maps.js','index.html'].filter(f=>fs.existsSync(ROOT+f)).map(f=>fs.readFileSync(ROOT+f,'utf8')).find(s=>/const MAPS ?=/.test(s)&&/function setSeats\(/.test(s));
-if(!src){console.log('FAIL: MAPS and setSeats not found in js/maps.js or index.html');process.exit(1)}
+const src=program();
 const from=src.search(/(export )?const MAPS ?=/),at=src.indexOf('function setSeats(',from),end=src.slice(at).search(/\n(export )?(setSeats\(|const zoneOf)/);
 if(from<0||at<0||end<0){console.log('FAIL: the seat code in the app has moved; adjust tools/seatcheck.mjs');process.exit(1)}
 const code=src.slice(from,at+end).replace(/^export /gm,'');

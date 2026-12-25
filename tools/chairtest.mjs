@@ -4,13 +4,14 @@
 import fs from "fs";
 import path from "path";
 import {fileURLToPath} from "url";
-import {serve, launch, cacheNet} from "./scenes.mjs";
+import {program} from "./parts.mjs";
+import {serve, launch} from "./scenes.mjs";
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.resolve(process.env.ROOT || path.join(HERE, "..")), OUT = path.join(HERE, "shots/chairs");
 fs.mkdirSync(OUT, {recursive: true});
 let bad = 0;
 const say = (ok, what, more = "") => { if (!ok) bad++; console.log(ok ? "ok   " : "FAIL ", what, more); };
 /* the tables, read from the code */
-const page = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+const page = program(ROOT);
 const CHAIR = Function("return {" + /const CHAIR = \{([^]*?)\n\};/.exec(page)[1] + "}")(), rooms = ["grand", "class", "bloom", "train", "cafe", "light", "obs", "green", "wa", "roof", "night"];
 say(rooms.every(r => CHAIR[r]?.length >= 3), "every room has its own chairs");
 /* nobody has to tell a free chair by its colour: no seat is green or orange */
@@ -22,13 +23,12 @@ const cards = fs.readFileSync(path.join(ROOT, "DESIGN.md"), "utf8"), body = n =>
 say(rooms.every(r => new RegExp("^\\| \\S+ `" + r + "` \\|.*#[0-9a-f]{6}.*#[0-9a-f]{6}.*#[0-9a-f]{6}.*\\|.*#[0-9a-f]{6}.*\\|.*#[0-9a-f]{6}", "m").test(cards)), "every room has a palette card in DESIGN.md");
 say(!/shadeM\(|lantern/i.test(body("waRoom").replace(/no lanterns/g, "")) && !/#e8eaee|#3a6ad8/.test(body("nightRoom")), "no lanterns in the tatami room, no office colours in the night room");
 
-const srv = await serve(ROOT, {plain: true}), b = await launch();
+const srv = serve(ROOT, {plain: true}), b = await launch();
 const ctx = await b.newContext({viewport: {width: 1280, height: 800}, locale: "ja-JP", timezoneId: "Asia/Tokyo", serviceWorkers: "block", bypassCSP: true, reducedMotion: "reduce"});
-await cacheNet(ctx);
 await ctx.addInitScript(() => { window.__ffTest = 1; localStorage.setItem("focusfamily.v1.prefs", JSON.stringify({nick: "テスト", onboarded: true, helloD: "2999-12-31", hintN: 9, closetOpen: true, firstDay: "2026-12-01", avatar: {hair: 5, hc: 2, skin: 0, hat: "straw", glasses: "round"}, map: "cafe", city: false, seat: -1, q: "high"})); localStorage.setItem("focusfamily.v1.sessions", JSON.stringify([{id: "o", start: Date.now() - 9e8, end: Date.now() - 9e8 + 6e4, min: 700, subj: "", subjName: "", cat: "other", memo: "", mode: 0, pauses: 0}])); });
 const p = await ctx.newPage(), errs = [];
 p.on("pageerror", e => errs.push(e.message));
-await p.goto(`http://127.0.0.1:${srv.address().port}/index.html?ff-test#room`);
+await p.goto(`http://127.0.0.1:${srv.port}/index.html?ff-test#room`);
 await p.waitForFunction(() => window.__ffChairs && window.__ff?.Map3D.update && window.__ffDraw.n > 1, null, {timeout: 90000}).catch(() => say(false, "scene drawn"));
 /* the visit starts in the town; the classroom is open to everybody */
 await p.evaluate(() => window.__ff.switchMap("class"));

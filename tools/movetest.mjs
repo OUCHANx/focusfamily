@@ -1,14 +1,12 @@
 /* The own data in the own hands, in real pages against the stand-in server: node movetest.mjs [13|12b] [out-dir]
    The lock for families (four digits, wrong tries, forgotten number), a move to a new phone with the code of 12 letters, the older phone afterwards, one file with everything,
    deleting on the server and on this device, the steps for the home screen. With an older database: what it cannot do is not shown. */
-import {chromium} from "playwright-core";
-import http from "http";
+import {launch, site} from "./lib/app.mjs";
 import fs from "fs";
 import path from "path";
 import {spawn} from "child_process";
 import {fileURLToPath} from "url";
 const TOOLS = path.dirname(fileURLToPath(import.meta.url)),
-	ROOT = path.resolve(TOOLS, ".."),
 	MODE = process.argv[2] || "13",
 	NEW = parseInt(MODE) > 12,
 	OUT = process.argv[3] || path.join(TOOLS, "shots");
@@ -46,35 +44,15 @@ const sql = q => fetch(API + "/mock/sql", {method: "POST", body: q}).then(r => r
 	calls = async () => (await fetch(API + "/mock/calls")).json(),
 	net = m => fetch(API + "/mock/net?mode=" + m);
 /* the page with a door for the test, only in the copy served here; without the 3D picture */
-const page0 = fs.readFileSync(path.join(ROOT, "index.html"), "utf8"),
-	cut = page0.lastIndexOf("</script>"),
-	html = (
-		page0.slice(0, cut) +
-		`window.__t={Presence,Friends,Groups,Chat,Safe,Lock,Move,Wipe,Backup,Install,P,MC,store,Ask,switchMap,get S(){return S},get sessions(){return sessions},start(){start();loop()},msgs:[]};new MutationObserver(()=>__t.msgs.push($("toast").textContent)).observe($("toast"),{childList:true,subtree:true,characterData:true});\n` +
-		page0.slice(cut)
-	).replace("async function build3D() {", x => x + "return;");
-const TYPE = {".js": "text/javascript", ".mjs": "text/javascript", ".html": "text/html; charset=utf-8", ".css": "text/css", ".json": "application/json"};
-const srv = http
-	.createServer((q, s) => {
-		const u = decodeURIComponent(new URL(q.url, "http://x").pathname);
-		if (u === "/config.js") return s.end(`window.FOCUSFAMILY_CONFIG={supabaseUrl:"${API}",supabaseKey:"test"};`);
-		if (u === "/" || u === "/index.html") {
-			s.writeHead(200, {"content-type": TYPE[".html"]});
-			return s.end(html);
-		}
-		const f = path.join(ROOT, u);
-		if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) {
-			s.writeHead(404);
-			return s.end();
-		}
-		s.writeHead(200, {"content-type": TYPE[path.extname(f)] || "application/octet-stream"});
-		fs.createReadStream(f).pipe(s);
-	})
-	.listen(0);
+const srv = site({
+	api: API,
+	last: `window.__t={Presence,Friends,Groups,Chat,Safe,Lock,Move,Wipe,Backup,Install,P,MC,store,Ask,switchMap,get S(){return S},get sessions(){return sessions},start(){start();loop()},msgs:[]};new MutationObserver(()=>__t.msgs.push($("toast").textContent)).observe($("toast"),{childList:true,subtree:true,characterData:true});`,
+	change: [["async function build3D() {", x => x + "return;"]]
+});
 /* without a language of the machine Chromium calls every file with a Japanese name "download" */
 const env = {...process.env, LANG: process.env.LANG || "C.UTF-8"},
-	b = await chromium.launch(process.env.CHROME ? {executablePath: process.env.CHROME, env} : {channel: "chrome", env}),
-	BASE = `http://localhost:${srv.address().port}/index.html`,
+	b = await launch({env}),
+	BASE = `http://localhost:${srv.port}/index.html`,
 	PRE = "focusfamily.v1.";
 /* pr null: an empty phone. sess: number of saved records */
 const phone = async (nick, pr, {vp = [390, 844], sess = 0, ua, init} = {}) => {

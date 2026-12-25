@@ -8,6 +8,7 @@ import fs from "fs";
 import path from "path";
 import {fileURLToPath} from "url";
 import * as babel from "prettier/plugins/babel";
+import {joined} from "./parts.mjs";
 export const ROOT = path.resolve(process.env.ROOT || path.join(path.dirname(fileURLToPath(import.meta.url)), ".."));
 
 const isNode = n => n && typeof n === "object" && typeof n.type === "string",
@@ -35,13 +36,26 @@ export const scriptsOf = html =>
 	}));
 
 export async function readPage(file) {
-	const html = fs.readFileSync(path.join(ROOT, file), "utf8"),
-		blank = s => s.replace(/[^\n]/g, " "),
+	const src = fs.readFileSync(path.join(ROOT, file), "utf8"),
+		one = file === "index.html" ? joined(ROOT, src) : null;
+	/* the program of the app is cut into js/app/*.js: it is read as one again, in the place where the page asks for it */
+	if (!one) return programOf(file, src);
+	const page = await programOf(file, src, s => !/type="module"/.test(s.attrs || ""));
+	page.where = one.where;
+	const s = {attrs: ' type="module"', code: one.code, kind: "js", line: 1, text: one.code, joined: true};
+	s.ast = await parse(s.text);
+	page.code.push(s);
+	index(page, s);
+	return page;
+}
+/* the program of a text: a page (its scripts, or only those that pass) or a file of js/ */
+export async function programOf(file, html, only = () => true) {
+	const blank = s => s.replace(/[^\n]/g, " "),
 		/* the page alone; line numbers stay */
 		body = html.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>|<!--[\s\S]*?-->/g, blank),
 		page = {file, html, body, nodes: [], up: new Map(), scope: new Map(), assigned: new Map(), memberSet: new Map(), calls: []};
 	/* a file such as js/chibi.js is one script */
-	page.code = (file.endsWith(".js") ? [{code: html, line: 1}] : scriptsOf(html).filter(s => s.kind === "js")).map(s => ({...s, text: "\n".repeat(s.line - 1) + s.code}));
+	page.code = (file.endsWith(".js") ? [{code: html, line: 1}] : scriptsOf(html).filter(s => s.kind === "js" && only(s))).map(s => ({...s, text: "\n".repeat(s.line - 1) + s.code}));
 	for (const s of page.code) {
 		s.ast = await parse(s.text);
 		index(page, s);
@@ -97,6 +111,13 @@ function index(page, script) {
 }
 export const text = n => n.script.text.slice(n.start, n.end).replace(/\s+/g, " ");
 export const line = n => n.loc.start.line;
+/* "index.html:123" or, for the program in js/app/, "js/app/timer.js:45" */
+export function at(page, n) {
+	const l = line(n);
+	if (!n.script.joined) return `${page.file}:${l}`;
+	const w = page.where.findLast(([first]) => first <= l) || page.where[0];
+	return `${w[1]}:${l - w[0] + w[2]}`;
+}
 
 /* a "<" of a formula or of a shader is not a tag */
 export const TAG =
@@ -402,19 +423,22 @@ const BROWSER = new Set(
 const NODE = new Set(["global", "process", "Buffer", "require", "module", "exports", "__filename", "__dirname", "setImmediate", "clearImmediate"]),
 	LANGUAGE = new Set(Object.getOwnPropertyNames(globalThis).filter(k => !NODE.has(k)));
 export function unknown(page) {
-	const out = [],
-		/* what the classic scripts of the page leave for the others, and window.x = … */
-		shared = new Set(page.code.filter(s => !/type="module"/.test(s.attrs || "")).flatMap(s => [...s.names.keys()]));
+	/* what the classic scripts of the page leave for the others, and window.x = … */
+	const shared = new Set(page.code.filter(s => !/type="module"/.test(s.attrs || "")).flatMap(s => [...s.names.keys()]));
 	for (const n of page.nodes) if (n.type === "AssignmentExpression" && /MemberExpression$/.test(n.left.type) && !n.left.computed && /^(window|globalThis|self)$/.test(text(n.left.object))) shared.add(n.left.property.name);
+	return free(page).filter(n => !shared.has(n.name) && !everywhere(n.name) && !(page.up.get(n).type === "UnaryExpression" && page.up.get(n).operator === "typeof"));
+}
+export const everywhere = name => BROWSER.has(name) || LANGUAGE.has(name) || /^(HTML|SVG)\w+Element$/.test(name);
+/* every use of a name that is not made in this program */
+export function free(page) {
+	const out = [];
 	for (const n of page.nodes) {
 		if (n.type !== "Identifier" || n.name === "undefined" || n.name === "arguments") continue;
 		const p = page.up.get(n);
 		if (/MemberExpression$/.test(p.type) && p.property === n && !p.computed) continue;
 		if (/^(Object|Class)(Property|Method|PrivateProperty)$/.test(p.type) && p.key === n && p.value !== n && !p.computed) continue;
 		if (/^(LabeledStatement|BreakStatement|ContinueStatement|MetaProperty|Import\w*Specifier|Export\w*Specifier)$/.test(p.type)) continue;
-		if (p.type === "UnaryExpression" && p.operator === "typeof") continue;
-		if (holder(page, n.name, n) || shared.has(n.name) || BROWSER.has(n.name) || LANGUAGE.has(n.name) || /^(HTML|SVG)\w+Element$/.test(n.name)) continue;
-		out.push(n);
+		if (!holder(page, n.name, n)) out.push(n);
 	}
 	return out;
 }

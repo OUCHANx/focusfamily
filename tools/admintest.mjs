@@ -2,14 +2,13 @@
    Whole database: what needs a look today, reports with the lines around them and every action (with a note and a name), look-up by @ID, the record of what was done,
    numbers, voices, news, the number in the title, wrong pass phrase, no pass phrase. Older databases (13, 12, 11, and 13 run again after 14): one kind sentence naming the files,
    the reports of the chat still work, no error. At 390, 320 and 1280 px: nothing wider than the screen, every button at least 44 px, no text under 12 px, only Japanese. */
-import {chromium} from 'playwright-core';import http from 'http';import fs from 'fs';import path from 'path';import {spawn} from 'child_process';import {fileURLToPath} from 'url';
-const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),OUT=process.argv[2]||path.join(ROOT,'tools','shots');fs.mkdirSync(OUT,{recursive:true});
+import {ROOT,launch,site as serve} from './lib/app.mjs';import http from 'http';import fs from 'fs';import path from 'path';import {spawn} from 'child_process';
+const OUT=process.argv[2]||path.join(ROOT,'tools','shots');fs.mkdirSync(OUT,{recursive:true});
 const P0=+process.env.ADMIN_PORT||8870,W=ms=>new Promise(r=>setTimeout(r,ms)),errs=[];let bad=0;
 const ok=(n,got,want=true)=>{const p=JSON.stringify(got)===JSON.stringify(want);if(!p)bad++;console.log(`${p?'ok  ':'FAIL'} ${n}${p?'':` → got ${JSON.stringify(got)}, want ${JSON.stringify(want)}`}`)};
 const mocks=[],mock=(port,max='')=>new Promise((yes,no)=>{const c=spawn('node',[path.join(ROOT,'tools','mock-supabase.mjs')],{env:{...process.env,MOCK_PORT:port,FF_SQL_MAX:max},stdio:['ignore','pipe','inherit']});mocks.push(c);c.stdout.on('data',d=>/mock on/.test(d)&&yes(c));c.on('exit',x=>x&&no(new Error('mock '+port+' ended')))});
 const sql=async(port,q)=>{const r=await fetch(`http://localhost:${port}/mock/sql`,{method:'POST',body:q});const j=await r.json();if(!r.ok)throw new Error(j.message+' in '+q.slice(0,90));return j};
-const site=api=>new Promise(yes=>{const s=http.createServer((q,s)=>{const u=decodeURIComponent(new URL(q.url,'http://x').pathname);if(u==='/config.js')return s.end(`window.FOCUSFAMILY_CONFIG={supabaseUrl:"http://localhost:${api}",supabaseKey:"test"};`);
-  const f=path.join(ROOT,u);if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){s.writeHead(404);return s.end()}s.writeHead(200,{'content-type':{'.html':'text/html','.css':'text/css'}[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(s)}).listen(0,()=>yes(s))});
+const site=async port=>serve({api:`http://localhost:${port}`});
 /* one student: a call of a database function as this person */
 const ID=n=>`00000000-0000-0000-0000-${String(n).padStart(12,'0')}`,as=(n,call)=>`select set_config('test.uid','${ID(n)}',false); select ${call}; select set_config('test.uid','',false);`;
 const people=(names,age=true)=>names.map((n,i)=>`insert into auth.users values ('${ID(i+1)}');`+as(i+1,`my_profile('${n}','#112233','')`)+`update profiles set handle='test_${i+1}' where user_id='${ID(i+1)}';`+(age?as(i+1,"set_chat_age('2008-04')"):'')).join('');
@@ -25,8 +24,8 @@ const bulk=`do $$ declare i int; k int; u uuid; d int; begin perform setseed(.4)
   if i%5>1 and i%7>0 then insert into events(user_id,name,created_at) select u,n,now()-make_interval(days=>d) from unnest(array['start','finish','first_finish']) n; end if; if i%19=0 then insert into events(user_id,name,created_at) values(u,'gl_fail',now()-make_interval(days=>d%4)); insert into events(user_id,name,props,created_at) values(u,'err','{"m":"TypeError: x is null","f":"index.html","l":7,"v":"9"}',now()-interval '1 day'); end if;
   for k in 0..d loop if random()<.38 then insert into sessions(user_id,id,started_at,ended_at,minutes,created_at) select u,'s'||k,t,t+interval '40 minutes',40,t+interval '40 minutes' from (select date_trunc('day',now())-make_interval(days=>k+1)+make_interval(hours=>7+floor(random()*8)::int,mins=>i%50) t) x where t>now()-make_interval(days=>d+1); insert into events(user_id,name,created_at) values(u,'open',now()-make_interval(days=>k)); end if; end loop;
  end loop; end $$;`;
-const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{channel:'chrome'});
-const page=async(srv,[w,h]=[390,844])=>{const phone=w<500,ctx=await b.newContext({viewport:{width:w,height:h},bypassCSP:true,isMobile:phone,hasTouch:phone,locale:'ja-JP',timezoneId:'Asia/Tokyo'}),p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));p.on('dialog',d=>{errs.push('browser pop-up: '+d.message());d.dismiss()});await p.goto(`http://localhost:${srv.address().port}/admin.html`);return p};
+const b=await launch();
+const page=async(srv,[w,h]=[390,844])=>{const phone=w<500,ctx=await b.newContext({viewport:{width:w,height:h},bypassCSP:true,isMobile:phone,hasTouch:phone,locale:'ja-JP',timezoneId:'Asia/Tokyo'}),p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));p.on('dialog',d=>{errs.push('browser pop-up: '+d.message());d.dismiss()});await p.goto(`${srv.url}admin.html`);return p};
 const until=async(f,ms=15000)=>{const t=Date.now();for(;;){let v;try{v=await f()}catch(e){}if(v||Date.now()-t>ms)return v;await W(150)}};
 const enter=async(p,x='secret')=>{await p.fill('#pass',x);await p.click('#f button');return until(async()=>await p.isVisible('#out')||await p.textContent('#err'))};
 const txt=(p,s)=>p.evaluate(s=>[...document.querySelectorAll(s)].filter(e=>e.offsetParent!==null||e.tagName==='TITLE').map(e=>e.innerText).join('\n'),s);

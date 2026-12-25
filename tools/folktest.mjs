@@ -44,15 +44,14 @@ if (on("ways")) {
 }
 
 if (on("town")) {
-	const {serve, launch, cacheNet} = await import("./scenes.mjs");
+	const {serve, launch} = await import("./scenes.mjs");
 	fs.mkdirSync(OUT, {recursive: true});
-	const srv = await serve(path.resolve(process.env.ROOT || path.join(HERE, "..")), {plain: true}), b = await launch();
+	const srv = serve(path.resolve(process.env.ROOT || path.join(HERE, "..")), {plain: true}), b = await launch();
 	for (const [width, height] of [[390, 844], [320, 568], [1280, 800]]) {
 		const ctx = await b.newContext({viewport: {width, height}, locale: "ja-JP", timezoneId: "Asia/Tokyo", serviceWorkers: "block", bypassCSP: true, reducedMotion: "reduce", hasTouch: width < 700, isMobile: width < 700}), name = `${width}x${height}`;
-		await cacheNet(ctx);
 		await ctx.addInitScript(() => localStorage.setItem("focusfamily.v1.prefs", JSON.stringify({nick: "テスト", onboarded: true, helloD: "2999-12-31", hintN: 9, closetOpen: true, firstDay: "2026-12-01", avatar: {hair: 0, hc: 0, skin: 0}, map: "grand", seat: -1, city: true})));
 		const p = await ctx.newPage(), errs = []; p.on("pageerror", e => errs.push(e.message));
-		await p.goto(`http://127.0.0.1:${srv.address().port}/index.html?ff-test#room`);
+		await p.goto(`http://127.0.0.1:${srv.port}/index.html?ff-test#room`);
 		await p.waitForFunction(() => window.__ff?.Map3D.folk && window.__ffDraw.n > 1, null, {timeout: 110000}).catch(() => say(false, name, "scene drawn"));
 		const now = cnt => p.evaluate(async cnt => {
 			const {Presence, Map3D} = window.__ff;

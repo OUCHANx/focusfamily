@@ -19,14 +19,13 @@ import sharp from "sharp";
 import * as T from "./scenes.mjs";
 const ROOT = path.resolve(process.env.ROOT || path.join(path.dirname(fileURLToPath(import.meta.url)), ".."));
 const [what = "all", arg] = process.argv.slice(2), on = k => what === "all" || what === k;
-const wait = ms => new Promise(r => setTimeout(r, ms)), srv = await T.serve(ROOT, {plain: true}), at = `http://127.0.0.1:${srv.address().port}/index.html?ff-test#room`, b = await T.launch();
+const wait = ms => new Promise(r => setTimeout(r, ms)), srv = T.serve(ROOT, {plain: true}), at = `http://127.0.0.1:${srv.port}/index.html?ff-test#room`, b = await T.launch();
 let bad = 0;
 const say = (ok, name, more = "") => { if (!ok) bad++; console.log(ok ? "ok   " : "FAIL ", name, more); };
 const SHOTS = path.join(path.dirname(fileURLToPath(import.meta.url)), "shots");
 const PHONE = {viewport: {width: 390, height: 664}, deviceScaleFactor: 2, isMobile: true, hasTouch: true};
 async function open({prefs = {}, more = {}, ctx: c = {}, init, first = false} = {}) {
 	const ctx = await b.newContext({...PHONE, locale: "ja-JP", timezoneId: "Asia/Tokyo", serviceWorkers: "block", ...c});
-	await T.cacheNet(ctx);
 	await ctx.addInitScript(({prefs, more, first}) => {
 		/* lets a test pretend that time went by */
 		const real = performance.now.bind(performance); let add = 0;

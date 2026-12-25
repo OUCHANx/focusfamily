@@ -22,6 +22,7 @@ import {fileURLToPath, pathToFileURL} from "url";
 import {qrSVG} from "../js/qr.js";
 import {ICONS} from "../js/icons.js";
 import {SCENES, sceneSVG} from "../js/scene.js";
+import {whole} from "./parts.mjs";
 
 const TOOLS = path.dirname(fileURLToPath(import.meta.url)),
 	ROOT = path.resolve(TOOLS, ".."),
@@ -31,7 +32,9 @@ const TOOLS = path.dirname(fileURLToPath(import.meta.url)),
 const read = f => fs.readFileSync(path.join(ROOT, f), "utf8"),
 	has = f => fs.existsSync(path.join(ROOT, f));
 const site = JSON.parse(read("site.config.json")),
-	app = read("index.html"),
+	/* the look, the page and the program of the app, and the page alone */
+	app = whole(ROOT),
+	html0 = read("index.html"),
 	code = [app, ...fs.readdirSync(path.join(ROOT, "js")).filter(f => f.endsWith(".js")).map(f => read("js/" + f))].join("\n");
 const warn = [],
 	bad = [];
@@ -268,9 +271,9 @@ const foot = (p, up, timer) =>
 		.filter(q => !q.bare && !!q.timer === timer)
 		.map(q => (q === p ? `<a aria-current="page">${icon(q.pic)}${esc(q.title)}</a>` : `<a href="${up}${q.dir}/">${icon(q.pic)}${esc(q.title)}</a>`))
 		.join("");
-/* the three files with the most used letters stand in the app's own page, ff-maru.css holds the rest: without them a page mixes two kinds of letters */
-const letters = (read("index.html").match(/@font-face\{[^}]+ff-maru-\d+-a\.woff2[^}]+\}/g) || []).map(r => r.replace(/\s*\n\s*/g, ""));
-if (letters.length !== 3) bad.push("index.html does not name its three main letter files any more");
+/* the three files with the most used letters stand in the app's own rules, ff-maru.css holds the rest: without them a page mixes two kinds of letters */
+const letters = [...new Set(app.match(/@font-face\{[^}]+ff-maru-\d+-a\.woff2[^}]+\}/g))].map(r => r.replace(/\s*\n\s*/g, ""));
+if (letters.length !== 3) bad.push("the app does not name its three main letter files any more (js/app/app.css)");
 /* every part of a page that begins with an <h2> is a card of its own, like in the app; what stands before the first one lies in the card with the title */
 const cards = html =>
 	html
@@ -356,12 +359,12 @@ keep(
 	`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${["", ...pages.filter(p => !p.bare).map(p => p.dir + "/")].map(f => `<url><loc>${esc(address(f))}</loc><lastmod>${site.updated}</lastmod></url>`).join("\n")}\n</urlset>\n`
 );
 {
-	const end = app.indexOf("</title>"),
-		stop = app.indexOf("<style>\n/*"),
-		head = app.slice(end, stop),
+	const end = html0.indexOf("</title>"),
+		stop = html0.indexOf("<script>", end),
+		head = html0.slice(end, stop),
 		was = head.match(/<link rel="canonical" href="([^"]+)">/)?.[1];
 	if (!was || stop < 0) bad.push("index.html has no canonical address");
-	else if (was !== site.base) keep("index.html", app.slice(0, end) + head.replaceAll(was, site.base) + app.slice(stop));
+	else if (was !== site.base) keep("index.html", html0.slice(0, end) + head.replaceAll(was, site.base) + html0.slice(stop));
 }
 /* the page of the operator has a program of its own; its colours, sizes and drawings are the ones of the app, so they are printed here */
 {

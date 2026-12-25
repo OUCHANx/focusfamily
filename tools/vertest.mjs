@@ -9,23 +9,19 @@
       on its way, and without a connection after one visit, all with the new version; the new worker takes over in the next tab; closed early: the copy of the old one stays; an address that moved is followed
    f  several tabs open again at the same moment (after a backup was put back they do), and a page that stops half-way: never a page that loads for ever
    The 3D picture is switched off here (getContext), the rest of the 3D files is loaded; with the picture: nettest.mjs offline. */
-import http from 'http';import fs from 'fs';import path from 'path';import {fileURLToPath} from 'url';import {spawnSync} from 'child_process';import {createHash} from 'crypto';import {chromium} from 'playwright-core';
-const HERE=path.dirname(fileURLToPath(import.meta.url)),ROOT=path.resolve(HERE,'..'),OUT=process.argv[2]||path.join(HERE,'shots','ver');fs.mkdirSync(OUT,{recursive:true});
+import {ROOT,TYPES,launch,site} from './lib/app.mjs';import http from 'http';import fs from 'fs';import path from 'path';import {fileURLToPath} from 'url';import {spawnSync} from 'child_process';import {createHash} from 'crypto';const HERE=path.dirname(fileURLToPath(import.meta.url)),OUT=process.argv[2]||path.join(HERE,'shots','ver');fs.mkdirSync(OUT,{recursive:true});
 const ONLY=(process.env.ONLY||'').split(',').filter(Boolean),on=k=>!ONLY.length||ONLY.includes(k);setTimeout(()=>{console.log('FAIL timeout');process.exit(1)},540e3);
-const TYPE={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.json':'application/json','.webp':'image/webp','.png':'image/png','.woff2':'font/woff2','.webmanifest':'application/manifest+json'};
 /* what the server does differently for a check: edit(html), version, hang (addresses that never answer), page (another page for everything), half (the page begins and never ends) */
 let M={},log=[];
-const srv=http.createServer((q,s)=>{const u=decodeURIComponent(new URL(q.url,'http://x').pathname);log.push(q.url);if(M.off)return q.socket.destroy();if(M.move){s.writeHead(301,{location:M.move+q.url});return s.end()}if(M.hang?.test(u))return;
-  const say=(x,t)=>{s.writeHead(200,{'content-type':t,'cache-control':'no-cache'});s.end(x)};
-  if(u==='/config.js')return say('window.FOCUSFAMILY_CONFIG={};',TYPE['.js']);if(u==='/version.json')return say(JSON.stringify({v:M.v||VER}),TYPE['.json']);
-  const f=path.join(ROOT,u==='/'?'index.html':u);if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){s.writeHead(404);return s.end()}
-  if(f.endsWith('index.html')){if(M.page)return say(M.page,TYPE['.html']);let h=fs.readFileSync(f,'utf8'),i=h.lastIndexOf('</script>');h=h.slice(0,i)+'window.__in=c=>eval(c);\n'+h.slice(i);if(M.half){s.writeHead(200,{'content-type':TYPE['.html'],'cache-control':'no-cache'});return s.write(h.slice(0,3e5))}return say(M.edit?M.edit(h):h,TYPE['.html'])}
-  s.writeHead(200,{'content-type':TYPE[path.extname(f)]||'application/octet-stream','cache-control':'no-cache'});
+const srv=site({inside:true,headers:{'cache-control':'no-cache'},on:async(q,s,u,say)=>{log.push(q.url);if(M.off)return q.socket.destroy(),true;if(M.move){s.writeHead(301,{location:M.move+q.url});return s.end(),true}if(M.hang?.test(u))return true;
+  if(u==='/version.json')return say(JSON.stringify({v:M.v||VER}),TYPES['.json']);
+  if(u==='/'||u==='/index.html'){if(M.page)return say(M.page);const h=await srv.text('index.html');if(M.half){s.writeHead(200,{'content-type':TYPES['.html'],'cache-control':'no-cache'});return s.write(h.slice(0,3e5)),true}return say(M.edit?M.edit(h):h)}
+  /* the program itself, js/app/ */
+  if(M.edit&&/^\/js\/app\/.+\.js$/.test(u))return say(M.edit(await srv.text(u.slice(1))),TYPES['.js']);
   /* slow: the first half at once, the rest after M.wait ms */
-  if(M.slow?.test(u)){const x=fs.readFileSync(f),n=x.length>>1;s.write(x.subarray(0,n));return setTimeout(()=>s.end(x.subarray(n)),M.wait)}
-  fs.createReadStream(f).pipe(s)});
-await new Promise(r=>srv.listen(0,r));const AT=`http://localhost:${srv.address().port}`,HTML=fs.readFileSync(path.join(ROOT,'index.html'),'utf8'),VER=HTML.match(/APP_VER = "([\d.]+)"/)[1];
-const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{}).catch(()=>chromium.launch({channel:'chrome'})).catch(()=>chromium.launch({executablePath:'/opt/pw-browsers/chromium'}));
+  if(M.slow?.test(u)){const x=Buffer.from(await srv.text(u.slice(1))),n=x.length>>1;s.writeHead(200,{'content-type':TYPES['.js'],'cache-control':'no-cache'});s.write(x.subarray(0,n));setTimeout(()=>s.end(x.subarray(n)),M.wait);return true}}});
+const AT=`http://localhost:${srv.port}`,HTML=fs.readFileSync(path.join(ROOT,'index.html'),'utf8'),VER=HTML.match(/APP_VER = "([\d.]+)"/)[1];
+const b=await launch();
 const W=ms=>new Promise(r=>setTimeout(r,ms));let fail=0;const ok=(n,c,x='')=>{if(!c)fail++;console.log(c?'ok  ':'FAIL',n,c?'':typeof x==='string'?x:JSON.stringify(x))};
 const PRE='focusfamily.v1.',IPHONE='Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1';
 const USER={v:3,nick:'ゆき',onboarded:true,helloD:'2999-12-31',avatar:{hair:0,hc:0,skin:0},city:true,map:'grand',seat:-1,hintN:9,ana:true};
@@ -138,7 +134,7 @@ async e(){
   {const{ctx,p}=await before();M={hang:/plaza|chibi|vendor|\.webp/};await open(p,'/index.html?c=1#room');await W(2500);const q=await ctx.newPage();await p.close();await W(2500);M={off:true};srv.closeAllConnections();const r=await open(q,'/index.html#room');ok('e: closed early: something still opens without a connection',!r.e&&await q.title()!=='',r);await ctx.close()}
   /* the site moves to another address: every old address answers with 301 (no permission for other sites in the answer) */
   {M={};const{ctx,p}=await visit({sw:'allow'});for(let i=0;i<20&&!(await kept(p)).includes('/index.html');i++)await W(700);await open(p,'/index.html#room');await up(p);
-    const to=http.createServer((q,s)=>{s.writeHead(200,{'content-type':TYPE['.html']});s.end('<!DOCTYPE html><title>new home</title>')});await new Promise(r=>to.listen(0,r));const NEWAT='http://127.0.0.1:'+to.address().port;M={move:NEWAT};
+    const to=http.createServer((q,s)=>{s.writeHead(200,{'content-type':TYPES['.html']});s.end('<!DOCTYPE html><title>new home</title>')});await new Promise(r=>to.listen(0,r));const NEWAT='http://127.0.0.1:'+to.address().port;M={move:NEWAT};
     for(const at of['/?g=abc','/index.html?t=x','/']){const r=await open(p,at);await p.waitForLoadState().catch(()=>{});ok('e: a moved address is followed: '+at,p.url()===NEWAT+at&&await p.title()==='new home',[r,p.url()])}
     M={};const q=await ctx.newPage(),r=await open(q,'/index.html#room');ok('e: the kept copy is still the app',!r.e&&await up(q).then(()=>true,()=>false),r);await ctx.close();to.close();to.closeAllConnections()}M={}},
 async f(){

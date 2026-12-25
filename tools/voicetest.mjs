@@ -2,6 +2,7 @@
    node voicetest.mjs   (ONLY=a,b for single parts, OUT=folder for screenshots). Nothing here reaches the live database: the client library is answered here. */
 import fs from "fs";
 import path from "path";
+import {program} from "./parts.mjs";
 import {ROOT, serve, launch, visitor, meet, wait} from "./tap.mjs";
 const OUT = process.env.OUT || path.join(ROOT, "tools", "shots", "voice");
 fs.mkdirSync(OUT, {recursive: true});
@@ -16,7 +17,7 @@ const ok = (what, good, extra = "") => {
 
 /* w: the words. No browser needed */
 if (want("w")) {
-	const src = fs.readFileSync(path.join(ROOT, "index.html"), "utf8"),
+	const src = program(ROOT),
 		ja = {},
 		from = src.indexOf("\tja: {"),
 		to = src.indexOf("\n\ten: {"),

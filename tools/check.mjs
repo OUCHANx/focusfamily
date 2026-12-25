@@ -5,20 +5,15 @@
    LIGHT=1 starts the 3D in the light quality (for machines without a graphics chip, see tap.mjs).
    Usage: cd tools && npm i && node check.mjs            (uses the installed Google Chrome)
           CHROME=/path/to/chrome node check.mjs          (any other Chromium) */
-import {chromium} from 'playwright-core';
-import {RULE,english,writtenEnglish} from './japanese.mjs'; /* what may stand on the screen in Latin letters: one list, also for dictcheck.mjs */
-import {SEE,seen} from './see.mjs';import {light} from './tap.mjs';import http from 'http';import fs from 'fs';import path from 'path';import {fileURLToPath} from 'url';
-const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),OUT=path.join(ROOT,'tools','shots');
+import {ROOT,launch,site} from './lib/app.mjs';import {RULE,english,writtenEnglish} from './japanese.mjs'; /* what may stand on the screen in Latin letters: one list, also for dictcheck.mjs */
+import {whole} from './parts.mjs';import {SEE,seen} from './see.mjs';import {light} from './tap.mjs';import fs from 'fs';import path from 'path';
+const OUT=path.join(ROOT,'tools','shots');
 fs.rmSync(OUT,{recursive:true,force:true});fs.mkdirSync(OUT,{recursive:true});
-const TYPES={'.html':'text/html; charset=utf-8','.js':'text/javascript','.jpg':'image/jpeg','.png':'image/png','.css':'text/css'};
-const srv=http.createServer((q,s)=>{const u=decodeURIComponent(new URL(q.url,'http://x').pathname);
-  if(u==='/config.js'){s.writeHead(200,{'content-type':'text/javascript'});return s.end('window.FOCUSFAMILY_CONFIG={};')} /* never touch the live database */
-  const f=path.join(ROOT,u==='/'?'index.html':u);if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){s.writeHead(404);return s.end()}
-  s.writeHead(200,{'content-type':TYPES[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(s)}).listen(0);
-const PORT=srv.address().port,URL0=`http://127.0.0.1:${PORT}/index.html?ff-test`;
+const srv=site();
+const PORT=srv.port,URL0=`http://127.0.0.1:${PORT}/index.html?ff-test`;
 
 /* --- static checks on the source --- */
-const staticIssues=writtenEnglish(fs.readFileSync(path.join(ROOT,'index.html'),'utf8'));
+const staticIssues=writtenEnglish(whole(ROOT));
 
 /* --- per-screen scan, run inside the page --- */
 const SCAN=()=>{const vis=el=>{if(!el)return false;const d=el.closest('dialog');if(d&&!d.open)return false;const r=el.getBoundingClientRect();if(!r.width||!r.height)return false;const cs=getComputedStyle(el);return cs.visibility!=='hidden'&&cs.display!=='none'&&+cs.opacity!==0};
@@ -33,7 +28,7 @@ const SCAN=()=>{const vis=el=>{if(!el)return false;const d=el.closest('dialog');
   const line=document.getElementById('errline');
   return{...(line?{error:'the app says: '+line.innerText.replace(/\s+/g,' ')}:{}),latin:[...latin],noName,small:[...new Set(small)]}};
 
-const browser=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{channel:'chrome'});
+const browser=await launch();
 const W=ms=>new Promise(r=>setTimeout(r,ms)),report=[],ROOM=process.env.ROOM||'grand'; /* ROOM=bloom node check.mjs to walk a different room */
 for(const [dev,vp] of[['pc',{width:1280,height:800}],['phone',{width:390,height:844}]]){
   const ctx=await browser.newContext({viewport:vp,deviceScaleFactor:1,locale:'en-US'});

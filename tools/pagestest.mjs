@@ -13,6 +13,7 @@
 import fs from "fs";
 import path from "path";
 import {execFileSync} from "child_process";
+import {program} from "./parts.mjs";
 import {ROOT, serve, launch, visitor, wait} from "./tap.mjs";
 const OUT = process.env.OUT || path.join(ROOT, "tools", "shots", "pages");
 fs.mkdirSync(OUT, {recursive: true});
@@ -282,7 +283,7 @@ await part("e", async () => {
 });
 
 await part("f", async () => {
-	const page = fs.readFileSync(path.join(ROOT, "index.html"), "utf8"),
+	const page = program(ROOT),
 		from = page.indexOf("const CARE = "),
 		cut = page.slice(from, page.indexOf("const plain = ", from)),
 		care = new Function(cut + ";return careTalk")(),

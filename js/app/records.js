@@ -35,11 +35,13 @@ store.own = sessions.length > 0;
 /* what was deleted, id → moment: another tab, which still has the row, must not write it back */
 let gone = LOG.joinGone(store.get("gone", {}), {}, Date.now());
 if (Object.keys(gone).length) setRows(LOG.join(sessions, [], gone));
+store.here.gone = () => gone;
 store.live.gone = x => {
 	gone = LOG.joinGone(gone, x, Date.now());
 	setRows(LOG.join(sessions, [], gone));
 };
 const joinSessions = (a, b) => LOG.join(a, b, gone);
+store.here.sessions = () => sessions;
 store.live.sessions = x => {
 	store.pull("gone");
 	setRows(joinSessions(sessions, x));
@@ -163,6 +165,7 @@ const Rec = {
 /* ---------- the day: today's goal, three small tasks, the rhythm of the week. The rules stand in js/day.js; here they meet what is saved.
    Read: Day.now() (today as it stands), Day.week() (rhythm, best, yesterday, days away; own() without the records typed in, for quests and looks), Day.looks() (what opens looks). The log of days is the key "days" ---------- */
 let days = DAY.clean(store.get("days", {}));
+store.here.days = () => days;
 store.live.days = (x, base) => {
 	days = DAY.clean(merge3(base || {}, days, x));
 };
@@ -321,6 +324,7 @@ const Plan = {
 	}
 };
 let scores = PLAN.clean(store.get("scores", {}));
+store.here.scores = () => scores;
 store.live.scores = (x, base) => {
 	scores = PLAN.clean(merge3(base || {}, scores, x));
 };

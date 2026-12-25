@@ -60,6 +60,7 @@ const CATALOG = {
 const SHOP_OUT = new Set(["floorlamp"]);
 const MC = Object.assign({items: [], inv: {}, akari: 0, seeded: false, nk: 1}, store.get("mycity", {}));
 const saveMC = () => store.set("mycity", MC);
+store.here.mycity = () => MC;
 store.live.mycity = (x, base) => {
 	const n = merge3(base || {}, MC, x, !!base);
 	for (const k of Object.keys(MC)) if (!(k in n)) delete MC[k];

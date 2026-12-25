@@ -549,6 +549,8 @@ async function seatFirst() {
 	}
 	if (P.seat < 0 && !autoSeat()) return false;
 	for (let n = 0; n < 40 && P.seat < 0; n++) await new Promise(r => setTimeout(r, 100));
+	/* the phone may have slept on the way */
+	if (!store.awake()) await store.rouse;
 	return P.seat >= 0;
 }
 async function startExam(day, two, short) {
@@ -702,7 +704,7 @@ function stopExam() {
 	track("exam_end", {done: false});
 }
 function check() {
-	if (askHold || Clock.hold()) return;
+	if (askHold || Clock.hold() || !store.awake()) return;
 	if (RUN(S.phase) && !Tabs.mine()) return;
 	if (S.due) Shared.check();
 	if (S.phase === "focus" && P.strict && S.hiddenAt && now() - S.hiddenAt > 15e3) {

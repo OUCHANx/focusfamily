@@ -8,7 +8,8 @@ export {STORE_PRE, STORE_BIG, STORE_TEMP, merge3, Saver, store};
 /* ---------- saving on this device ----------
    get: a text that cannot be read is never overwritten. It is kept under "….broken", what is still readable is used, and the student is told.
    set: answers true or false. A failed save stays in memory, room is made, it is tried again with every later save and the student sees a line that stays (Saver).
-   Two tabs: before prefs, sessions and mycity are written, what another tab wrote in the meantime is taken over first (live, pull). */
+   Two tabs: before prefs, sessions and mycity are written, what another tab wrote in the meantime is taken over first (live, pull).
+   A tab that has slept: in its first moment it still reads what stood here when it fell asleep, so it writes nothing shared until everything has come (awake). */
 const STORE_PRE = "focusfamily.v1.",
 	/* shared by all open tabs: merged before they are written */
 	STORE_BIG = new Set(["prefs", "gone", "sessions", "mycity", "days"]),
@@ -88,6 +89,7 @@ const store = {
 	mem: {} /* key → text that could not be written yet */,
 	seen: {} /* key → text as this tab last read or wrote it (only the keys in live) */,
 	live: {} /* key → (their version, the last common one) => take it into the running app */,
+	here: {} /* the same keys → what the running app has now */,
 	kept: new Set() /* damaged and no room for the copy: this key is not written */,
 	lost: [] /* damaged at this start: [key, was a part readable] */,
 	works: true,
@@ -173,7 +175,63 @@ const store = {
 		if (STORE_BIG.has(k)) this.seen[k] = v;
 		return x;
 	},
+	/* ---- the first moment after sleep ----
+	   A phone puts a tab to sleep and wakes it up again, and meanwhile the student has gone on in another tab. What was written there reaches this page only some milliseconds after it runs again (measured: up to 26). Before that it reads old things:
+	   it would record a session that has long been ended there, and its old list would go over the new one. So for a third of a second it decides nothing about the session (Tabs.mine, saveS, check), and what is shared is written only after that (late).
+	   A page that is not seen gets its timers once a second at the best and once a minute at the worst. A page that is seen can only be so busy that it stands still, and whoever takes its session over meanwhile and
+	   changes it needs longer than five seconds for that. */
+	beat: performance.now() /* when it last ran */,
+	dark: document.hidden,
+	rouse: null /* a promise, as long as that moment lasts */,
+	anew: false /* that moment begins once more */,
+	late: new Set(),
+	woke() {} /* everything has come (clock.js) */,
+	awake() {
+		const n = performance.now(),
+			slept = n - this.beat > (this.dark ? 3e3 : 5e3);
+		this.beat = n;
+		this.dark = document.hidden;
+		if (slept) this.rouse ??= this.wait();
+		return !this.rouse;
+	},
+	/* the same for a tab that has just got the session from another one or lost it: what was written there last can still be on its way. A whole moment from now on, also when one is going on already */
+	doubt() {
+		this.anew = true;
+		return (this.rouse ??= this.wait());
+	},
+	async wait() {
+		const rest = ms => new Promise(r => setTimeout(r, ms)),
+			can = !!navigator.locks?.query,
+			ask = () => (can ? navigator.locks.query().catch(() => {}) : rest(100));
+		do {
+			this.anew = false;
+			let t = performance.now();
+			/* the second timer is set by the answer of the browser and not by another timer: else it could come a minute late in a page that is not seen */
+			await Promise.race([can && ask(), rest(1e3)]);
+			await rest(300);
+			/* It came late all the same: the page has slept once more, or the browser slows down the timers of a page that nobody sees. Its answers it does not slow down: forty of them, one after the other, take longer than words that are on their way (measured: 18) */
+			if (performance.now() - t > 3e3)
+				for (let i = can ? 40 : 1, from = (t = performance.now()); i && t - from < 300; i--) {
+					await ask();
+					const n = performance.now();
+					if (can && n - t > 3e3) [i, from] = [40, n];
+					t = n;
+				}
+		} while (this.anew);
+		this.rouse = null;
+		this.beat = performance.now();
+		this.woke();
+		for (const k of this.late) {
+			this.late.delete(k);
+			this.pull(k);
+			this.set(k, this.here[k]());
+		}
+	},
 	set(k, v) {
+		if (this.here[k] && !this.awake()) {
+			this.late.add(k);
+			return true;
+		}
 		if (this.moved()) return false;
 		this.pull(k);
 		/* looking showed that this tab opens again: it must not write over what it found */

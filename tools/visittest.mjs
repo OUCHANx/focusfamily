@@ -7,7 +7,7 @@
 import path from "path";
 const PART = process.argv[2] || "way";
 process.argv[2] = "16";
-const {ok, user, online, until, over, world, API, OUT, W, said, srv, b} = await import("./roomlab.mjs");
+const {ok, user, online, until, over, world, ghost, API, OUT, W, said, srv, b} = await import("./roomlab.mjs");
 const {ready} = await import("./lib/app.mjs");
 
 /* the stand-in server ends with the test, also when a step breaks */
@@ -156,6 +156,9 @@ if (PART === "way") {
 	await ok("友だち: 遊びに行ける家 stands over the friends, and says that the name is told", /遊びに行ける家/.test(f) && /相手にあなたの名前が伝わります/.test(f) && f.indexOf("遊びに行ける家") < f.lastIndexOf("ゆい"), f.slice(0, 90));
 	await W(500);
 	await shot(S, "friends");
+	await S.evaluate(() => document.querySelector("#friends .vs").scrollIntoView({block: "center"}));
+	await W(400);
+	await shot(S, "section");
 	await tap(S, "#friends .fr-more");
 	await W(500);
 	await ok("…the card of the friend has it, too", /家におじゃまする/.test(await text(S, "dialog[open]")), (await text(S, "dialog[open]")).slice(0, 40).replace(/\s+/g, " "));
@@ -364,9 +367,23 @@ if (PART === "pics") {
 	for (const [i, [w, h]] of sizes.entries()) {
 		await S.setViewportSize({width: w, height: h});
 		if (!i) {
+			/* a circle of many friends */
+			for (const [k, n] of ["はる", "みお", "けんたろう", "りこ", "あおい", "たいち", "さくら", "ゆうと", "ひなた"].entries()) {
+				const g = await ghost(),
+					[x, y] = [g.id, await uid(S)].sort();
+				await sql(`insert into profiles(user_id,name,handle,color) values('${g.id}','${n}','pal${k}','#4f96e0') on conflict (user_id) do update set name=excluded.name,handle=excluded.handle; insert into friendships(a,b,status,requested_by) values('${x}','${y}','accepted','${x}')`);
+				await g.call("home_save", {p: {on: true, items: [], look: {}}});
+			}
 			await page(S);
+			await S.evaluate(() => document.querySelector("#friends .vs").scrollIntoView({block: "center"}));
+			await W(500);
+			await shot(S, tag + "section");
+			const n = await S.evaluate(() => document.querySelectorAll("#friends .vs-f").length);
+			await tap(S, "#friends [data-a=vall]");
+			await ok("eight faces, then もっと見る shows all ten", n === 8 && (await S.evaluate(() => document.querySelectorAll("#friends .vs-f").length)) === 10, n);
+			await S.evaluate(h => document.querySelector(`#friends .vs-f[data-h="${h}"]`).setAttribute("data-first", ""), await handle(Y));
 			await see(S, "#friends .vs-f");
-			await tap(S, "#friends .vs-f");
+			await tap(S, "#friends .vs-f[data-first]");
 			await ready(S, "visit");
 			await S.evaluate(() => (window.__frames.length = 0));
 			await until(() => S.evaluate(() => __t.Map3D.pair().step === 1), 9e3);
@@ -386,5 +403,19 @@ if (PART === "pics") {
 		return {most: walk, still: [most(0), most(1)], pictures: window.__frames.length / 4};
 	});
 	console.log(`     the dearest picture (with the shadows, two sizes of screen): ${cost.most[1]} triangles, ${cost.most[0]} calls; standing still: ${cost.still[1]} triangles, ${cost.still[0]} calls, ${cost.pictures} pictures a second`);
+	/* the same garden as the own home, without the two people */
+	await S.evaluate(() => __t.Visit.end());
+	await ready(S, "town");
+	await garden(S, process.env.EMPTY ? [] : NICE);
+	await S.evaluate(() => __t.goPlace("my"));
+	await ready(S, "home");
+	const own = await S.evaluate(async () => {
+		window.__frames.length = 0;
+		__t.Map3D.redraw?.("event");
+		await new Promise(r => setTimeout(r, 3000));
+		return [0, 1].map(i => Math.max(...window.__frames.map(f => f[i])));
+	});
+	console.log(`     the same garden as My Home: ${own[1]} triangles, ${own[0]} calls`);
+	await ok("a visit costs no more than the same garden and two people of 25,000 triangles, shadows and all", cost.most[1] <= own[1] + 5e4, cost.most[1] - own[1]);
 }
 await over();

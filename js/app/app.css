@@ -13695,7 +13695,7 @@ body.fv .stage .sessbar #b-sess{
 }
 .vs-l{
 	display:grid;
-	grid-template-columns:repeat(auto-fill,minmax(76px,1fr));
+	grid-template-columns:repeat(auto-fill,minmax(72px,1fr));
 	gap:var(--space-1);
 	padding:var(--space-2)
 }

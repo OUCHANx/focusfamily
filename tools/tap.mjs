@@ -74,8 +74,20 @@ class Tapper {
 			if (Date.now() - t0 > ms) throw new Error(`"${sel}" ${a.why || "never stands still"}`);
 			await wait(250);
 		}
-		if (this.touch) await this.p.touchscreen.tap(a.x, a.y);
-		else await this.p.mouse.click(a.x, a.y);
+		if (!this.touch) await this.p.mouse.click(a.x, a.y);
+		/* On a busy computer the finger stays down until the page has answered, and from half a second on the browser takes that for a long press: nothing is clicked. A finger that was quick enough is never helped */
+		else
+			for (let i = 0; i < 4; i++) {
+				await this.p.evaluate(() => {
+					window.__click = 0;
+					addEventListener("click", () => window.__click++, {capture: true, once: true});
+				});
+				const down = Date.now();
+				await this.p.touchscreen.tap(a.x, a.y);
+				if (Date.now() - down < 400) break;
+				await wait(400);
+				if (await this.p.evaluate(() => window.__click !== 0).catch(() => true)) break;
+			}
 		this.taps++;
 		return a;
 	}

@@ -114,7 +114,7 @@ try {
 		await v.until(() => !document.querySelector("#loading") && !document.querySelector("#qDot").hidden, null, 90000, "dot on その他");
 		await wait(1000);
 		await v.tap("#b-info");
-		await wait(500);
+		await v.until(() => document.querySelector("#newsL").textContent.trim(), null, 9e3, "the news").catch(() => {});
 		ok("news: one line on top of その他, with a dot", await v.p.evaluate(() => [document.querySelector("#newsL").textContent.replace(/^\d+月\d+日　/, ""), document.querySelector("#newsDot").hidden]), ["夜の自習室に、雨の音をふやしました。", false]);
 		await shot(v, "more-390");
 		await v.tap("#newsC");

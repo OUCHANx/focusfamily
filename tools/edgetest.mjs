@@ -3,7 +3,7 @@
    b  やること opens the panel with the list and its field in sight
    c  Tab through 設定, 受験・テスト and 記録: the focused thing never lies under the bar or the header
    d  the character card: the text of the first button stays inside its rim
-   e  a running session keeps its picture when a panel or a page was open
+   e  a running session keeps its picture when a panel or a page was open, and no button is written anew with every second
    f  the name of the middle button holds what stands on it: 残り時間 and the time
    g  no old message in a running session: neither 座りました after 続きから nor 一時停止中 after 再開する, and the pause is said once
    h  マイホーム: 席を立つ and 立つ ask before a running session ends
@@ -158,7 +158,16 @@ await part("e", ["1280x800", "390x844"], {}, run(3), async ({v, p, T, shot, wake
 	const calm = () => v.until(() => document.body.classList.contains("calm"), null, 15000, "calm"),
 		cam = () => p.evaluate(() => window.__ff.Map3D.camAt());
 	await calm();
-	await wait(3000);
+	/* a mouse click is lost when what it was pressed on is written anew before it is let go: that must not happen with every second */
+	const anew = await p.evaluate(async () => {
+		let n = 0;
+		const o = new MutationObserver(l => (n += l.filter(m => m.target.closest("button,a") && [...m.removedNodes].some(x => x.nodeType === 1)).length));
+		o.observe(document.body, {childList: true, subtree: true});
+		await new Promise(r => setTimeout(r, 4000));
+		o.disconnect();
+		return n;
+	});
+	T("no button is written anew with every second", anew < 3, anew);
 	const c0 = await cam();
 	await shot("1");
 	/* the people around me change while the panel or the page is open */

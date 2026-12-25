@@ -49,8 +49,14 @@ const save = o => {
 	canTap = async (v, s) => {
 		/* the letters arrive in pieces, and nobody aims while they move */
 		let a;
-		for (let i = 0; i < 40 && (a = await v.aim(s)).why === "waits for the letters"; i++) await wait(250);
+		/* … and the sheet goes on its way for a moment when a part of it has been opened */
+		for (let i = 0; i < 40 && (a = await v.aim(s)).why && (i < 12 || a.why === "waits for the letters"); i++) await wait(250);
 		return [!a.why, a];
+	},
+	/* その他 is open: down to its links */
+	links = async v => {
+		await v.until(() => document.querySelector("#drawer .pagelinks").checkVisibility(), null, 15000, "the sheet その他");
+		await v.p.evaluate(() => document.querySelector("#drawer .pagelinks").scrollIntoView({block: "center"}));
 	},
 	/* words of a page that the browser draws with a letter of the device: a page that lacks one of the letter files looks like two kinds of writing */
 	foreign = async v => {
@@ -195,7 +201,7 @@ await part("d", async () => {
 		await v.p.goto(srv.url + "#room");
 		await v.until(() => !document.querySelector("#loading") && !document.querySelector("dialog[open]"), null, 90000, "room");
 		await v.tap("#b-info");
-		await v.p.evaluate(() => document.querySelector("#drawer .pagelinks").scrollIntoView({block: "center"}));
+		await links(v);
 		await wait(500);
 		await shot(v, `more-${w}`);
 		await v.tap('#drawer .pagelinks a[href="privacy/"]');
@@ -211,7 +217,7 @@ await part("d", async () => {
 	await v.p.goto(srv.url + "#room");
 	await v.until(() => !document.querySelector("#loading") && document.querySelector("#drawer .pagelinks a"), null, 90000, "session");
 	await v.tap("#b-info");
-	await v.p.evaluate(() => document.querySelector("#drawer .pagelinks").scrollIntoView({block: "center"}));
+	await links(v);
 	await v.tap('#drawer .pagelinks a[href="privacy/"]');
 	await wait(700);
 	const said = await v.text("#toast");

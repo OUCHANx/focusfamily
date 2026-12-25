@@ -573,8 +573,6 @@ const Visit = {
 		const m = this.mem,
 			say = m.srv === undefined && m.on === undefined ? "wp2Maybe" : "wp2Home";
 		let ok = false;
-		/* the connection may have just come back, and the page does not know it yet */
-		if (!this.shutUp && !Presence.online && navigator.onLine) await Presence.retry();
 		for (let i = 0; i < 3 && !ok; i++) {
 			/* from now on nothing opens the home any more, in no tab. Said anew every time: the device may have slept in between */
 			this.keep({bye: now()});

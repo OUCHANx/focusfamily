@@ -150,7 +150,12 @@ if(NEW){await C.evaluate(()=>{__t.msgs.length=0;__lock(true)});await W(800);awai
     await ok('… four questions at the same time: all are answered, with one new pass',r.every(x=>x===true)&&k===1,`${r} ${k}`);
     await clock(240);r=[];k=await asked(async()=>{for(let i=0;i<3;i++)r.push(await round())});
     await ok('a clock that is ahead: one new pass, not one for every question',r.every(Boolean)&&k===1&&await who()===id,`${r} ${k} new passes`);
-    await clock(-120)}
+    await clock(-120);
+    /* a pass of yesterday, a clock that is nine hours ahead, and no connection: the library writes down "no, and do not ask for a minute". Then the device sets its clock right */
+    await J.evaluate(`(k=>{const s=JSON.parse(localStorage.getItem(k));s.expires_at=Math.floor(Date.now()/1e3)-600;localStorage.setItem(k,JSON.stringify(s))})(${KEY})`);
+    await clock(540);await fetch(API+'/mock/net?mode=down');await round();const no=await until(()=>J.evaluate(()=>!!__t.Presence.sb.auth.lastRefreshFailure),45e3);
+    await fetch(API+'/mock/net?mode=ok');await clock(-540);const yes=await until(()=>round(),15e3);
+    await ok('the clock is set right after a "no": the next try gets through, not one nine hours later',!!no&&!!yes&&await who()===id,`${!!no} ${!!yes}`)}
   await back('over');await ok('a sign-in that is over: a new one, without a word from the student',!!await until(()=>J.evaluate(()=>__t.Presence.online),30e3)&&!!await who()&&await who()!==id,[id,await who(),await kept()].map(x=>x?.slice(0,4)).join(' '));await fetch(API+'/mock/net?mode=ok');await J.close()}
 
 /* a place whose free chairs are all kept free by solo cards: a chair in the next room (or, in an older database, a line that says so) */

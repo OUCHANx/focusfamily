@@ -808,6 +808,8 @@ if (PART === "lost") {
 	/* locked and at once put away */
 	await lock(Y, false);
 	await until(open, 25e3);
+	/* … and its answer has come: a phone that is put away while that is still on its way is not certain of anything until it is taken out again */
+	await until(() => Y.evaluate(() => __t.Visit.mem.srv === true && !__t.Visit.mem.fly?.length), 9e3);
 	await ok("the wish of the student has outlived all this", (await open()) && (await wish(Y)) === true, await mem(Y));
 	await Y.evaluate(() => {
 		__t.P.lock = {s: "a".repeat(32), h: "b".repeat(64), at: Date.now(), n: 0, w: 0, free: 0};
@@ -946,18 +948,55 @@ if (PART === "lost") {
 	});
 	await ok("a phone is emptied without a line: first it says that friends would still see the home, in sight, and nothing is lost yet", inSight && /友だちに見えたままになります/.test(first) && (await open()) && (await uid(N)) === n, first);
 	mode = "";
-	/* on the same sheet: the line is back, and the page would only notice it after its next try */
+	/* 1 can be pressed, 1 says when it can be pressed */
+	const one = p => p.evaluate(() => [!!document.querySelector("#askB [data-w=server]"), /つながっているときに消せます/.test(document.getElementById("askB").textContent)].join());
+	await N.context().setOffline(true);
+	await N.evaluate(() => __t.Presence.push(0));
+	const off = !!(await until(async () => (await one(N)) === "false,true", 40e3));
+	await N.context().setOffline(false);
+	await ok("…the open sheet follows the connection: without one the data on the server cannot be deleted, and the button comes back with it", off && !!(await until(async () => (await one(N)) === "true,false", 40e3)), await one(N));
+	/* on the same sheet: the line has gone and is back, and the page would only notice it after its next try */
 	await N.evaluate(() => Object.assign(__t.Presence, {lost: true, fails: 3, waitMs: 60e3, triedAt: performance.now()}));
+	const gone = !!(await until(async () => (await one(N)) === "false,true", 5e3)),
+		back = await empty(N);
+	await ok("…pressed when the line is back it says first that the data on the server can go too, and nothing is lost yet", gone && /いまは1も押せます/.test(back) && (await one(N)) === "true,false" && (await uid(N)) === n && (await open()), back);
 	await empty(N);
-	await ok("…with a line again it closes the home first, then everything goes", !!(await until(async () => !(await open()), 9e3)) && (await fresh(N, n)));
+	await ok("…then it closes the home first, and everything goes", !!(await until(async () => !(await open()), 9e3)) && (await fresh(N, n)));
+	/* a session is running */
+	await Z.evaluate(() => __t.start());
+	const runs = await empty(Z);
+	await Z.evaluate(() => __t.finish());
+	await until(() => Z.evaluate(() => __t.S.phase === "idle"), 9e3);
+	await ok("in the middle of a session nothing is deleted, and it is said when that is possible", /^集中が終わってから、もう一度押してください。$/.test(runs) && (await uid(Z)) === z, runs);
+	/* the server keeps us waiting: the sheet is closed and opened again meanwhile */
+	[mode, word] = ["hang", null];
+	await Z.evaluate(() => __t.Wipe.open());
+	const waits = empty(Z);
+	await W(500);
+	await Z.click("#askD .close");
+	await Z.evaluate(() => __t.Wipe.open());
+	const works = await Z.evaluate(() => [...document.querySelectorAll("#askB [data-w]")].map(b => b.dataset.w + (b.disabled ? " off " : " on ") + b.textContent).join());
+	await ok("closed and opened again while it works: the sheet shows it, and no button can be pressed", /^server off [^,]*,phone off 消しています…$/.test(works), works);
+	const tells = await waits;
+	await W(1500);
+	await ok("…and it ends with the sentence, not with an empty phone", /見えたままになります/.test(tells) && (await uid(Z)) === z && !!(await Z.evaluate(() => !document.querySelector("#askB [data-w=phone]").disabled)), tells);
+	word = null;
 	/* this one has never heard how it is (a new phone, and no connection since): it does not say that there is nothing */
 	mode = "cut";
 	await Z.evaluate(() => (__t.Visit.keep({say: undefined, on: undefined, srv: undefined}), (__t.Visit.knew = null)));
+	await Z.evaluate(() => __t.Wipe.open());
 	const once = await empty(Z),
 		still = await uid(Z);
+	/* that the account has been stopped is heard only while the button is at work */
+	await Z.evaluate(() => {
+		const {Visit} = __t,
+			bye = Visit.bye;
+		Visit.bye = async () => (localStorage.setItem("focusfamily.v1.mark", '{"k":"0123456789abcdef"}'), bye.call(Visit));
+	});
 	await empty(Z);
 	mode = "";
 	await ok("a phone that does not know it says “if”; pressed once more without a line it is emptied all the same", /友だちに家を見せていたら、見えたままになります/.test(once) && still === z && (await at(z)) === true && (await fresh(Z, z)), once);
+	await ok("…the mark of a stop stays, also when it has come in the last moment", (await Z.evaluate(() => JSON.parse(localStorage.getItem("focusfamily.v1.mark"))?.k)) === "0123456789abcdef");
 }
 
 if (PART === "near") {

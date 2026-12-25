@@ -39,7 +39,10 @@ const make = new Function(...NAMES, src.slice(from, to) + "\nreturn Visit;");
 /* the sheet データを消す */
 const sheet0 = house.indexOf("\nconst Wipe = {") + 1,
 	sheet1 = house.indexOf("\n};", sheet0) + 3,
-	sheetOf = new Function("Visit", "Presence", "store", "Backup", "$", "t", "STORE_PRE", "uid", "isKey", "localStorage", "sessionStorage", "location", house.slice(sheet0, sheet1) + "\nreturn Wipe;");
+	sheetOf = new Function(
+		..."Visit Presence store Backup $ t STORE_PRE uid isKey localStorage sessionStorage location Lock Safe navigator setTimeout".split(" "),
+		house.slice(sheet0, sheet1) + "\nreturn Wipe;"
+	);
 /* the first moment after sleep */
 const shop = fs.readFileSync(fileURLToPath(new URL("../js/app/store.js", import.meta.url)), "utf8"),
 	first = shop.indexOf("\n\tbeat: performance.now()"),
@@ -205,9 +208,12 @@ async function day(seed, fixed) {
 					get online() {
 						return tab.online;
 					},
-					/* one round with the server: only when it has answered the page knows that the line is back */
+					/* one round with the server, and one at a time: only when it has answered the page knows that the line is back */
 					async retry() {
-						if (!tab.online && !(await rpc("tick", {})).error) Object.assign(tab, {uid: "me", online: true});
+						if (tab.online || tab.hand) return tab.online;
+						tab.hand = true;
+						if (!(await rpc("tick", {})).error) Object.assign(tab, {uid: "me", online: true});
+						tab.hand = false;
 						return tab.online;
 					}
 				},
@@ -273,7 +279,7 @@ async function day(seed, fixed) {
 				}
 			};
 		tab.store = world.store;
-		tab.Presence = world.Presence;
+		tab.world = world;
 		tab.V = make(...NAMES.map(k => (k in world ? world[k] : none)));
 		tabs.push(tab);
 		if (!known) signs(tab, 300 + R() * 3e3);
@@ -531,21 +537,29 @@ const frozen = (away, x) => (away(x), (x.frozen = true)),
 	},
 	/* … and the sheet around it: what it says, and whether everything is gone in the end */
 	sheet = d => {
-		const o = {said: [], gone: false},
+		const o = {said: [], gone: false, busy: false},
 			none = {setItem() {}, removeItem() {}},
-			W = sheetOf(d.a.V, d.a.Presence, {get: () => null}, {busy: () => false}, () => ({querySelectorAll: () => []}), k => k, "", () => "g", () => false, none, none, {
-				replace() {
-					o.gone = true;
-					d.say(`everything is deleted, the home is ${d.srv.on ? "open" : "closed"}`);
-					for (const x of d.live()) x.dead = true;
-					d.dev.box.clear();
-				}
-			});
-		Object.assign(W, {told: "", draw() {}, err: k => (o.said.push(k), d.say(`the sheet says ${k}`))});
+			{Presence, navigator, setTimeout} = d.a.world,
+			W = sheetOf(
+				...[d.a.V, Presence, {get: () => null}, {busy: () => o.busy}, () => ({querySelectorAll: () => [], querySelector: () => null}), k => k, "", () => "g", () => false, none, none],
+				{
+					replace() {
+						o.gone = true;
+						d.say(`everything is deleted, the home is ${d.srv.on ? "open" : "closed"}`);
+						for (const x of d.live()) x.dead = true;
+						d.dev.box.clear();
+					}
+				},
+				...[{on: false}, {on: true}, navigator, setTimeout]
+			);
+		Object.assign(W, {draw() {}, err: k => (o.said.push(k), d.say(`the sheet says ${k}`))});
+		o.open = () => W.open();
+		/* while a button is at work the others are off, also on a sheet that has been closed and opened again */
 		o.press = async ms => {
-			W.phone({});
+			if (!W.run) W.phone({});
 			await d.wait(ms);
 		};
+		o.open();
 		return o;
 	},
 	/* the home is open, there is no connection, and the sheet has said what that means */
@@ -813,9 +827,11 @@ const frozen = (away, x) => (away(x), (x.frozen = true)),
 			await d.wait(150);
 			await deleted(d);
 		}],
-		["the data are to be deleted without a connection, the line comes back, and the page does not know it yet: the next press closes the home first", async d => {
+		["the data are to be deleted without a connection, the line comes back, and the page does not know it yet: that is said first, and the next press closes the home", async d => {
 			const o = await warned(d);
 			d.line.up = true;
+			await o.press(20e3);
+			if (o.gone || o.said[1] !== "wpBack") d.bad.push("it is not said that the data on the server can be deleted now");
 			await o.press(20e3);
 			if (!o.gone || d.srv.on) d.bad.push(`${o.gone ? "deleted" : "not deleted"}, and the home is ${d.srv.on ? "open" : "closed"}`);
 		}],
@@ -834,6 +850,31 @@ const frozen = (away, x) => (away(x), (x.frozen = true)),
 			await o.press(20e3);
 			if (!o.gone || o.said.length !== 1) d.bad.push("the student cannot delete the data of the device");
 			d.srv.on = false;
+		}],
+		["… the server gives no answer, and the sheet is closed and opened again meanwhile: nothing goes without one more press after the sentence", async d => {
+			d.press(d.a, true);
+			await d.wait(3e3);
+			d.a.online = false;
+			d.legs.push(...Array(8).fill(9e3));
+			const o = sheet(d);
+			await o.press(4e3);
+			o.open();
+			await o.press(60e3);
+			if (o.gone || o.said.length !== 1) d.bad.push(`${o.gone ? "deleted" : "not deleted"}, said ${o.said.length} times`);
+			d.line.up = false;
+			await o.press(20e3);
+			if (!o.gone) d.bad.push("the student cannot delete the data of the device");
+			d.srv.on = false;
+		}],
+		["… the sheet is closed meanwhile, and a session begins: nothing is deleted", async d => {
+			d.press(d.a, true);
+			await d.wait(3e3);
+			const o = sheet(d);
+			await o.press(20);
+			o.busy = true;
+			await d.wait(60e3);
+			if (o.gone || o.said[0] !== "wpBusy") d.bad.push(`${o.gone ? "deleted" : "not deleted"} in the middle of a session, said: ${o.said}`);
+			if (!d.srv.on) d.bad.push("the home does not open again");
 		}],
 		["the data are being deleted, and the phone is put away a moment later: the home is closed all the same", async d => {
 			d.press(d.a, true);

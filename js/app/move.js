@@ -419,6 +419,8 @@ Object.assign(I18N.ja, {
 	wp2Maybe:
 		"友だちに家を見せていたら、見えたままになります。つながりのよいときに消すと、見えなくなります。それでも消すときは、もう一度押してください。",
 	wp2Go: "この{dev}のデータも消す",
+	wpBack: "つながりました。いまは1も押せます。この{dev}のデータだけを消すときは、もう一度押してください。",
+	wpBusy: "集中が終わってから、もう一度押してください。",
 	wpKeep: "残しておきたい記録があるときは、先に「データを書き出す」を使ってください。",
 	wpLock: "データを消すには、おうちの人の番号がいります。",
 	m_wpAll: "この{dev}のデータを消しました"
@@ -461,17 +463,45 @@ const Wipe = {
 			if (await giveFile(x.f, onIos())) say.textContent = (x.why ? t(x.why) : "") + t("xpOk");
 		};
 	},
+	/* the button that is at work, and its word meanwhile: only one at a time. It goes on when the sheet is closed, and a sheet that is opened again shows it */
+	run: null,
+	work(k, say) {
+		this.run = [k, say];
+		const b = $("askB")?.querySelector(`[data-w=${k}]`);
+		if (!b) return;
+		for (const x of $("askB").querySelectorAll("button")) x.disabled = true;
+		b.textContent = t(say);
+	},
+	/* it is not deleted this time: the sheet as it is now, and why */
+	stays(why) {
+		this.run = null;
+		this.draw();
+		this.err(why);
+	},
+	/* there is something on the server that this device can delete */
+	get there() {
+		return Safe.on && !Presence.left;
+	},
 	async open() {
 		if (Lock.on && !(await Lock.pass(t("dtWipe"), t("wpLock")))) return;
-		this.told = "";
+		/* what has been said on this sheet already */
+		if (!this.run) Object.assign(this, {told: "", back: false});
 		this.draw();
 	},
+	btn: (k, x) =>
+		`<div class="askacts"><button type="button" class="btn danger" data-w="${k}">${esc(t(x))}</button></div>`,
+	/* the button of 1, and only its line without a connection */
+	one: () => (Presence.online ? Wipe.btn("server", "wp1Go") : `<p class="note">${esc(t("wp1Off"))}</p>`),
+	/* once a second (Presence): the connection comes and goes while the sheet is open */
+	line() {
+		const d = $("askB")?.querySelector("[data-one]"),
+			on = String(Presence.online);
+		if (!d || this.run || d.dataset.one === on) return;
+		d.dataset.one = on;
+		d.innerHTML = this.one();
+	},
 	draw(done) {
-		const mark = store.get("mark", null)?.k,
-			/* there is something on the server that this device can delete */
-			there = Safe.on && !Presence.left,
-			b = (k, x) =>
-				`<div class="askacts"><button type="button" class="btn danger" data-w="${k}">${esc(t(x))}</button></div>`;
+		const mark = store.get("mark", null)?.k;
 		Ask.show(
 			t("dtWipe"),
 			(done ? "" : `<p>${esc(t("wpKeep"))}</p>`) +
@@ -481,15 +511,16 @@ const Wipe = {
 							? `<p role="status">${esc(t("wp1Ok"))}</p>`
 							: Presence.left
 								? `<p>${esc(t("wp1Moved"))}</p>`
-								: `<p>${esc(t("wp1P"))}</p><p class="note">${esc(t("wp1N"))}</p>${Presence.online ? b("server", "wp1Go") : `<p class="note">${esc(t("wp1Off"))}</p>`}`) +
+								: `<p>${esc(t("wp1P"))}</p><p class="note">${esc(t("wp1N"))}</p><div data-one="${Presence.online}">${this.one()}</div>`) +
 						`<h3>${esc(t("wp2"))}</h3>`
 					: "") +
-				`<p>${esc(t("wp2P"))}${mark ? esc(t("wp2Mark")) : ""}</p>${there ? `<p class="note">${esc(t("wp2First"))}</p>` : ""}${b("phone", "wp2Go")}<p class="msg err" role="alert"></p>`
+				`<p>${esc(t("wp2P"))}${mark ? esc(t("wp2Mark")) : ""}</p>${this.there ? `<p class="note">${esc(t("wp2First"))}</p>` : ""}${this.btn("phone", "wp2Go")}<p class="msg err" role="alert"></p>`
 		);
 		$("askB").onclick = e => {
 			const x = e.target.closest("[data-w]");
-			if (x) Ask.twice(x, t("wp1Sure"), () => this[x.dataset.w](x));
+			if (x) Ask.twice(x, t("wp1Sure"), () => this[x.dataset.w]());
 		};
+		if (this.run) this.work(...this.run);
 	},
 	err(k) {
 		const e = $("askB").querySelector(".err");
@@ -498,14 +529,10 @@ const Wipe = {
 		/* the sheet has just been drawn anew and stands at its top again: the sentence is below its last button */
 		e.scrollIntoView({block: "nearest"});
 	},
-	async server(b) {
-		for (const x of $("askB").querySelectorAll("button")) x.disabled = true;
-		b.textContent = t("wp1Doing");
+	async server() {
+		this.work("server", "wp1Doing");
 		const {data, error} = await Friends.rpc("delete_my_account").catch(e => ({error: e}));
-		if (error || data !== "ok") {
-			this.draw();
-			return this.err("mvNet");
-		}
+		if (error || data !== "ok") return this.stays("mvNet");
 		store.set("wiped", Date.now());
 		Presence.wiped = true;
 		Presence.moveOn();
@@ -515,23 +542,33 @@ const Wipe = {
 		Chat.shut = [];
 		Net.render();
 		Safe.card();
+		this.run = null;
 		this.draw(true);
 	},
 	/* nothing of this app stays in the browser, except the mark of a stop */
-	async phone(b) {
-		if (Backup.busy()) return this.err("mvBusy");
-		for (const x of $("askB").querySelectorAll("button")) x.disabled = true;
-		b.textContent = t("wp1Doing");
-		const mark = store.get("mark", null)?.k,
-			open = await Visit.bye(),
+	async phone() {
+		if (Backup.busy()) return this.err("wpBusy");
+		/* the connection may have just come back, and the page does not know it yet. Then 1 can be pressed now, and that is said once: what stays on the server nobody could delete later */
+		if (this.there && !Presence.online && navigator.onLine) {
+			this.work("phone", "netDoing");
+			await Promise.race([Presence.retry(), new Promise(r => setTimeout(r, 10e3))]);
+			if (Presence.online && !this.back) {
+				this.back = true;
+				return this.stays("wpBack");
+			}
+		}
+		this.work("phone", "wp1Doing");
+		const open = await Visit.bye(),
 			line = Presence.online ? "on" : "off";
 		/* friends could still see the home, and nobody could close it any more: said once, the next time it goes on. Said without a connection it is said again when there is one now and it did not work all the same:
 		   the sentence itself advises to try it with a connection */
 		if (open && (!this.told || (this.told === "off" && line === "on"))) {
 			this.told = line;
-			this.draw();
-			return this.err(open);
+			return this.stays(open);
 		}
+		/* the sheet was closed meanwhile, and a session has begun */
+		if (Backup.busy()) return this.stays("wpBusy");
+		const mark = store.get("mark", null)?.k;
 		/* the empty shell that a moved account leaves behind */
 		if (Presence.left && !Presence.wiped && Presence.sb)
 			await Promise.race([

@@ -23,7 +23,7 @@ import {Circle} from "./circle.js";
 import {Visit} from "./visit.js";
 import {Safe} from "./safe.js";
 import {Lock} from "./lock.js";
-import {Move, isKey} from "./move.js";
+import {Move, Wipe, isKey} from "./move.js";
 import {changed, changedFar, myStats, renderProf} from "./profile.js";
 import {Map3D} from "./map3d.js";
 import {sendFb} from "./coach.js";
@@ -296,6 +296,7 @@ const Presence = {
 			/* a shared session starts and ends for everybody in the same second: the news of it are spread over some seconds */
 			this.push(Shared.crowd() ? 300 + Math.random() * 6e3 : 300);
 		}
+		Wipe.line();
 		const p = performance.now();
 		if (this.busy) return;
 		Friends.due();
@@ -379,7 +380,10 @@ const Presence = {
 		this.triedAt = performance.now();
 		let again = false;
 		try {
-			const first = !this.signed;
+			const first = !this.signed,
+				no = this.sb?.auth.lastRefreshFailure;
+			/* a "no" to the wish for a new pass is remembered by the library for a minute, by the clock of this device: when that has been set back since, the minute would last for hours */
+			if (no?.expiresAt > Date.now() + 60e3) this.sb.auth.lastRefreshFailure = null;
 			if (this.lost) Net.render();
 			if (first) await this.connect();
 			await Move.resume();

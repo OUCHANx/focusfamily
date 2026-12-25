@@ -372,7 +372,9 @@ await part("g", async () => {
 	await wait(1500);
 	const p = await v.p.evaluate(() => JSON.parse(localStorage.getItem("focusfamily.v1.prefs")));
 	ok("g: a name that was missing is there", !!p.nick && p.nickAuto === true, [p.nick, p.nickAuto]);
-	ok("g: one goal only", (await v.p.evaluate(() => document.querySelectorAll("#reward .rn").length)) === 1, await v.text("#reward"));
+	/* late in the evening the card says that it is time to rest, and nothing points to the next goal */
+	const goals = await v.p.evaluate(() => [document.querySelectorAll("#reward .rn").length, !!document.querySelector("#reward .rcare")]);
+	ok("g: one goal only, and none at night", goals[0] === (goals[1] ? 0 : 1), [goals, await v.text("#reward")]);
 	await shot(v, "reward-360");
 	await v.p.evaluate(() => (location.hash = "#story"));
 	await wait(900);

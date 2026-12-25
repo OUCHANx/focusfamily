@@ -51,6 +51,7 @@ function renderCountdown() {
 /* the name of the place on the screen, as it stands on the chip */
 const hereName = () =>
 	Visit.of ? t("vsHome", {n: Visit.name(Visit.of)}) : t(P.city ? "mapCity" : P.mine ? "mapMy" : MAP.name);
+let chipWas = "";
 /* the timer only appears once you sit at a study seat (or while a session is running) */
 function timerVis() {
 	updateMenu();
@@ -98,12 +99,14 @@ function timerVis() {
 	/* today's ring stands here before a session only; while one runs nothing counts but the time that is left */
 	const about = w ? whoShort(w) : "",
 		day = S.phase === "idle" && !P.mine && sessions.length ? Day.now() : null;
-	$("placeChip").innerHTML =
+	const chip =
 		(day
 			? `<span class="pc-r">${dayRing(day)}${day.done ? "" : ic("places")}</span><span class="vh">${esc(dayText(day))}</span>`
 			: `<span class="pc-r">${ic(P.mine ? "home" : "places")}</span>`) +
 		`<span class="pc-t"><b data-place="${esc(placeId())}">${esc(hereName())}</b>${about ? `<small>${phrases(about, "・")}</small>` : ""}</span>` +
 		(up ? `<span class="pc-cd">${esc(exLeft(up) ? t("nvDays", {n: exLeft(up)}) : t("cdToday"))}</span>` : "");
+	/* every second of a session comes by here, and a mouse click is lost when what it was pressed on is written anew before it is let go */
+	if (chip !== chipWas) $("placeChip").innerHTML = chipWas = chip;
 	/* the number of people and the days until the exam do not both fit on a phone */
 	$("placeChip").classList.toggle("one", !about);
 	$("placeChip").classList.toggle("my", placeId() === "my");

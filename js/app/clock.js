@@ -57,11 +57,28 @@ const Tabs = {
 		const o = store.raw("tab");
 		return !o || o === this.id;
 	},
-	/* false (and the sheet) when the running session belongs to another tab */
+	/* false (and the sheet) when the running session belongs to another tab, or has been ended there while this one slept */
 	mine() {
-		if (this.own()) return true;
+		const run = RUN(S.phase);
+		this.back();
+		if (this.own()) return !run || RUN(S.phase);
 		this.mirror();
 		return false;
+	},
+	/* This page slept, or the browser had put it away as a whole (a link, and back again), and let go of the session. What another tab has done with it meanwhile counts, not what stands here:
+	   else a session that was ended there would go on here and be recorded and paid once more. S.hb: when this page saved the session last */
+	back() {
+		const o = store.raw("tab"),
+			T = store.get("timer", {});
+		if (this.other || o === this.id) return;
+		if (!RUN(T.phase)) {
+			if (RUN(S.phase) && S.hb) this.free(T);
+		} else if (o || !RUN(S.phase)) this.mirror();
+		else if (T.hb !== S.hb) {
+			S = T;
+			changed();
+			loop();
+		}
 	},
 	claim(steal) {
 		if (this.drop) return Promise.resolve(true);
@@ -128,11 +145,13 @@ const Tabs = {
 			if (this.other || (o && o !== this.id)) this.mirror();
 			return;
 		}
-		if (!this.other) return;
-		this.other = false;
-		askHold = false;
+		if (this.other) this.free(T);
+	},
+	/* the session is over: this page is free again */
+	free(T) {
+		this.other = askHold = false;
 		S = {phase: "idle", mode: T.mode, custom: T.custom, subj: T.subj, memo: T.memo};
-		$("twin").close();
+		for (const k of ["twin", "away"]) if ($(k).open) $(k).close();
 		changed();
 		loop();
 	},
@@ -173,8 +192,12 @@ $("twin").addEventListener("cancel", e => e.preventDefault());
 addEventListener("pagehide", () => {
 	if (RUN(S.phase) && !Tabs.other) Tabs.release();
 });
+/* before every other listener: they save the session and reckon with it */
+addEventListener("visibilitychange", () => document.hidden || Tabs.back(), true);
 addEventListener("pageshow", e => {
-	if (e.persisted && RUN(S.phase) && !Tabs.other)
+	if (!e.persisted) return;
+	Tabs.back();
+	if (RUN(S.phase) && !Tabs.other)
 		Tabs.claim().then(ok => {
 			if (!ok) Tabs.mirror();
 		});

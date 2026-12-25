@@ -259,6 +259,8 @@ const student = async more => {
 	Object.assign(net, {page: PAGE, late: 3});
 	const x = await b.page();
 	ok("no import maps, a slow line: the old page still gets the old parts when the new page is kept already", which(x) === "old" && (await b.box("focusfamily-files").match(HOME + "index.html").then(r => r.text())) === PAGE && (await fit(b, OLD)) === all, which(x));
+	const again = browser(net, b.boxes);
+	ok("…also after the browser has stopped the worker and started it anew", (await fit(again, OLD)) === all, [await fit(again, OLD), all]);
 	net.late = 0;
 	const y = await b.page();
 	ok("no import maps: the new page gets the new parts", which(y) === "new" && (await fit(b, PAGE)) === all, [which(y), await fit(b, PAGE), all]);

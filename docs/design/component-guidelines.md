@@ -2,7 +2,7 @@
 
 ## The shared parts (24 December 2026): use these, make none of your own
 
-All of them on one page, in every state, by day and in the evening: `tools/parts.html` (through a local server; `?theme=sakura` for another colour set). The drawings: `js/scene.js`, `js/icons.js`, `js/tomoru.js`. The texts for `innerHTML`: `js/parts.js`, in `index.html` as `UI`. The look: the end of the style sheet, classes `u-…`. Where the table below says something else, this section wins.
+All of them on one page, in every state, by day and in the evening: `tools/parts.html` (through a local server; `?theme=sakura` for another colour set). The drawings: `js/scene.js`, `js/icons.js`, `js/tomoru.js`. The texts for `innerHTML`: `js/parts.js`, in the parts of `js/app/` as `UI`. The look: the end of the style sheet, classes `u-…`. Where the table below says something else, this section wins.
 
 `js/parts.js` makes words safe (`title`, `sub`, `val`, `name`, `say`, `text`). Not made safe: `pic`, `right`, `html`, `mid`, `more` and `at` (attributes as text: `at: 'data-a="open" id="x"'`).
 

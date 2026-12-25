@@ -7,7 +7,8 @@
    e  two tabs: one owns the session, the other brings it over, or goes on by itself when the first is closed; no double record or reward; purchases and records of both tabs stay
    f  size: three years with 4 sessions a day; the upload queue holds ids, each once, and keeps what was added during an upload
    g  the reminder on the reward card
-   h  the device slept with two pages in sight, in an old browser: they wake one after the other */
+   h  the device slept with two pages in sight, in an old browser: they wake one after the other
+   i  the browser puts the page with the running session away as a whole (a link, and back again): what another tab did with the session meanwhile counts */
 import {ROOT,launch,site} from './lib/app.mjs';import fs from 'fs';import path from 'path';import {fileURLToPath} from 'url';
 const HERE=path.dirname(fileURLToPath(import.meta.url)),OUT=process.argv[2]||path.join(HERE,'shots','save');fs.mkdirSync(OUT,{recursive:true});
 const ONLY=(process.env.ONLY||'').split(',').filter(Boolean),on=k=>!ONLY.length||ONLY.includes(k);
@@ -25,8 +26,8 @@ const day=ms=>new Date(ms+JST-4*3600e3).toISOString().slice(0,10);
 const fixture=(n,now=NOW0)=>{const f=JSON.parse(fs.readFileSync(path.join(HERE,'fixtures',`profile-${n}.json`),'utf8')),mid=Math.floor((now+JST)/D)*D-JST,
   put=v=>typeof v==='string'?(/^@-\d+d\d+h$/.test(v)?(([,d,h])=>mid-d*D+h*3600e3)(v.match(/@-(\d+)d(\d+)h/)):v==='@day'?day(now):v==='@utcday-3'?new Date(mid-3*D+21*3600e3).toISOString().slice(0,10):v):Array.isArray(v)?v.map(put):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,put(x)])):v;
   return Object.fromEntries([...Object.entries(f.keys||{}).map(([k,v])=>[(f.prefix||PRE)+k,JSON.stringify(put(v))]),...Object.entries(f.raw||{}).map(([k,v])=>[PRE+k,v])])};
-async function ctxOf(ls={},{now=NOW0,init,...o}={}){
-  const ctx=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true,locale:'ja-JP',timezoneId:'Asia/Tokyo',acceptDownloads:true,bypassCSP:true,permissions:['clipboard-read','clipboard-write'],...o});
+async function ctxOf(ls={},{now=NOW0,init,from=b,...o}={}){
+  const ctx=await from.newContext({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true,locale:'ja-JP',timezoneId:'Asia/Tokyo',acceptDownloads:true,bypassCSP:true,permissions:['clipboard-read','clipboard-write'],...o});
   await ctx.route('**/vendor/three-*/**',r=>r.abort());
   /* the clock runs, shifted; a test can move it on with __off */
   await ctx.addInitScript(([n,at])=>{const d=Date.now.bind(Date),R=Date;let off=n-at+(+localStorage.getItem('test.off')||0);
@@ -38,8 +39,8 @@ async function ctxOf(ls={},{now=NOW0,init,...o}={}){
 /* run something with the app's own names */
 const js=(p,f)=>p.evaluate(c=>window.__in(c),`(${f})()`);
 const errs=[];
-async function page(ctx,hash='#room'){const p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message+' '+String(e.stack).split('\n')[1]));p.on('dialog',d=>{errs.push('browser dialog '+d.message());d.accept()});
-  await p.goto(URL0+hash);await p.waitForFunction(()=>window.__fwd&&document.getElementById('wallet')?.dataset.ok,null,{timeout:30e3});await W(900);return p}
+async function page(ctx,hash='#room',at=URL0){const p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message+' '+String(e.stack).split('\n')[1]));p.on('dialog',d=>{errs.push('browser dialog '+d.message());d.accept()});
+  await p.goto(at+hash);await p.waitForFunction(()=>window.__fwd&&document.getElementById('wallet')?.dataset.ok,null,{timeout:30e3});await W(900);return p}
 const get=(p,k)=>p.evaluate(k=>JSON.parse(localStorage.getItem('focusfamily.v1.'+k)||'null'),k);
 const text=(p,s)=>p.evaluate(s=>{const e=document.querySelector(s);return e&&!e.hidden?e.innerText:null},s);
 const openDlg=p=>p.evaluate(()=>[...document.querySelectorAll('dialog[open]')].map(d=>d.id).join());
@@ -185,6 +186,43 @@ async h(){
    let asked=false;for(let i=0;i<60&&(await get(B,'sessions').catch(()=>[])).length<4;i++){await W(250);for(const p of [A,B])if((await openDlg(p).catch(()=>''))==='away'&&await get(p,'timer')){asked=true;await p.locator('#awayYes').click({timeout:3e3}).catch(()=>{})}}await W(5000);
    const S=await get(B,'sessions'),M=await get(B,'mycity'),tasks=await paid(B),T=await get(B,'timer'),st=[];for(const p of [A,B])st.push([await js(p,()=>[S.phase,Tabs.other,askHold]),await openDlg(p)]);
    ok(`h: ${w}: one record, one reward${asked?', after the question':''}`,was==='twin'&&S.length===4&&S[3].min===50&&M.akari===before+70+tasks,[was,S.length,S[3]&&S[3].min,M.akari-before,T,st]);ok(`h: ${w}: both pages are free`,st.every(x=>x[0][0]!=='focus'&&!x[0][1]&&!x[0][2]&&x[1]===''),st);await c.close()}
+},
+/* The browser puts a page away as a whole and brings it back as it was. Here the clock stands in the storage, so that the page that sleeps has the same time as the others.
+   With the address of a server (nobody answers there): without one the pages talk to each other, and the browser throws a page away that hears something while it sleeps */
+async i(){
+  const from=await launch({args:['--enable-features=BackForwardCache'],ignoreDefaultArgs:['--disable-back-forward-cache']}),far=site({glb:false,inside:true,api:'http://127.0.0.1:9'}),at=far.url+'index.html',
+    init=()=>{
+      const was=Date;
+      window.Date=class extends was{constructor(...a){a.length?super(...a):super(window.Date.now())}static now(){return was.now()+(+localStorage.getItem('test.on')||0)}};
+      addEventListener('pageshow',e=>(window.__back=e.persisted));
+    },
+    later=(p,min)=>p.evaluate(min=>localStorage.setItem('test.on',(+localStorage.getItem('test.on')||0)+min*6e4),min),
+    state=p=>js(p,()=>[S.phase,Tabs.other,S.pauses||0,Math.round((S.pausedMs||0)/6e4),sessions.length]),
+    away=async A=>{await start(A);await W(600);await A.goto(far.url+'privacy/');await W(300)},
+    back=async A=>{await A.bringToFront();await A.evaluate(()=>history.back()).catch(()=>{});if(!await until(()=>A.evaluate(()=>window.__back===true),8e3))ok('i: the page is brought back as it was, not loaded anew',false);await W(2500)},
+    end=p=>js(p,async()=>{const b=document.getElementById('b-end');b.click();await new Promise(r=>setTimeout(r,500));b.click();await new Promise(r=>setTimeout(r,900))}),
+    twice=async(name,A,n,min)=>{
+      const before=(await get(A,'mycity')).akari;await later(A,60);await W(3000);
+      const S=await get(A,'sessions'),left=[S.length,S.at(-1).min,(await get(A,'mycity')).akari-before];
+      ok('i: '+name,S.length===n&&S.at(-1).min===min&&(n>4||left[2]===0),left);
+    },
+    until=async(f,ms)=>{for(const t=Date.now();Date.now()-t<ms;await W(200))if(await f().catch(()=>false))return true;return false};
+  const open=async()=>{const c=await ctxOf(withPrefs(fixture('today'),seated),{init,from});return[c,await page(c,'#room',at)]};
+  /* ended in the other tab */
+  {const[c,A]=await open();await away(A);const B=await page(c,'#room',at);const on=await state(B);await later(B,10);await W(1500);await end(B);const S=await get(B,'sessions');
+   ok('i: the session goes on in the other tab and is ended there',on[0]==='focus'&&!on[1]&&S.length===4&&S[3].min===10,[on,S.length]);
+   await back(A);const st=await state(A);ok('i: the page that comes back is free, nothing runs there any more',st[0]==='idle'&&!st[1]&&st[4]===4&&await openDlg(A)==='',st);await twice('an hour later: still one record, and nothing was paid twice',A,4,10);
+   await A.reload();await W(1500);ok('i: …after opening it again, too',(await get(A,'sessions')).length===4);await c.close()}
+  /* paused there, and that tab is closed */
+  {const[c,A]=await open();await away(A);const B=await page(c,'#room',at);await js(B,()=>pause());await later(B,2);await js(B,()=>resume());await W(300);await B.close();await back(A);
+   const st=await state(A);ok('i: a pause made in the other tab counts, and the session goes on here',st[0]==='focus'&&!st[1]&&st[2]===1&&st[3]===2,st);await later(A,60);await until(async()=>(await get(A,'sessions')).length===4,5e3);await W(500);
+   const S=await get(A,'sessions');ok('i: …to its end, one record',S.length===4&&S[3].min===50&&S[3].pausedMin===2,[S.length,S[3]]);await c.close()}
+  /* the other tab is still there */
+  {const[c,A]=await open();await away(A);const B=await page(c,'#room',at);await back(A);const st=await state(A);ok('i: the other tab still has it: the sheet says so',st[1]===true&&(await openDlg(A)).includes('twin')&&(await state(B))[0]==='focus',[st,await openDlg(A)]);await c.close()}
+  /* nobody has touched it */
+  {const[c,A]=await open();await away(A);await later(A,1);await back(A);const st=await state(A);ok('i: nobody has touched it: it goes on',st[0]==='focus'&&!st[1]&&await openDlg(A)==='',st);await later(A,60);await until(async()=>(await get(A,'sessions')).length===4,5e3);await W(500);
+   const S=await get(A,'sessions');ok('i: …to its end, one record, one reward',S.length===4&&S[3].min===50,[S.length,S[3]]);await c.close()}
+  await from.close();far.close();
 },
 async f(){
   const c=await ctxOf(fixture('today')),p=await page(c);

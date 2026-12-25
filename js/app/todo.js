@@ -139,10 +139,13 @@ function renderTodo() {
 		const f = document.activeElement,
 			at = el.contains(f) ? f : null;
 		if (at?.value && at.type !== "checkbox") continue;
+		/* words that wait there, not added yet, stay */
+		const typed = el.querySelector(".td-in input")?.value;
 		const back = at && ["data-tdgo", "data-tdrv", "data-tdpl", "data-td"].find(k => at.hasAttribute(k)),
 			sel = back && `[${back}="${at.getAttribute(back)}"]`;
 		el.innerHTML = `<h2>${esc(t("tdH"))}${L.length ? `<small>${esc(t("tdProg", {d: n, n: L.length}))}</small>` : ""}</h2><ul class="td">${review}${plan}${rows || (review || plan ? "" : `<li class="note">${esc(t("tdNone"))}</li>`)}</ul>
    ${rows && !run && !P.tdTip && n < L.length ? `<p class="note">${esc(t("tdTip"))}</p>` : ""}${L.length < 12 ? `<form class="td-in"><input maxlength="40" autocomplete="off" placeholder="${esc(t("tdPh"))}" aria-label="${esc(t("tdPh"))}"><button type="submit" class="btn">${esc(t("tdAdd"))}</button></form>` : `<p class="note">${esc(t("tdMax"))}</p>`}`;
+		if (typed && el.querySelector(".td-in")) el.querySelector(".td-in input").value = typed;
 		if (sel) el.querySelector(sel)?.focus({preventScroll: true});
 	}
 }

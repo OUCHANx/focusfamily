@@ -9,7 +9,7 @@ description: Audit Focusfamily's UI for quality problems and score each screen �
 "見た目をチェックして", "UIの問題を探して", before `ui-polish`, after a large UI change.
 
 ## Steps
-1. `cd tools && node audit.mjs` → `tools/shots/audit/report.json` + screenshots for 17 screens × 8 widths (320…1920).
+1. `cd tools && node audit.mjs` → `tools/shots/audit/report.json` + screenshots for 20 screens × 8 widths (320…1920).
 2. Read the numbers: overflow, contrast (incl. TINY < 12px), targets, unnamed, unlabeled, offscreen, covered, console errors.
 3. Look at the screenshots at 320, 390, 768, 1280, 1920. Note what numbers can't see: hierarchy, card-in-card, overlap, alignment, crowding, AI-ish patterns.
 4. Walk `docs/design/ui-audit-checklist.md` for each screen; record failing item numbers.

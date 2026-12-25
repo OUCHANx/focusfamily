@@ -47,7 +47,7 @@ Three base colours for the large surfaces, one accent for small things (at most 
 - Large surfaces get a computed pattern (`paint(kind, …)`, `WM()` for wood; `js/paint.js`): boards, parquet, tiles, bricks, straw mats, stars, dots. No picture files for them, joints of two shades of the same colour, and the pattern fades out before it could flicker.
 - Plants are heaps of leaves or flat fans of long leaves (`heap()`, `plant()`), in two or three greens, with a few flowers; never round balls on a stick alone.
 - The same light everywhere (`GRADE.room`): one main light with a direction, a coloured sky light, lamps as accents. Evening is golden with violet shade, night is blue with lit lamps; a room is never so dark that one cannot read its colours.
-- The creator and the closet use `previewLight` (soft from the front, on a small round stand) before the pastel background of the stage.
+- The creator and the closet use `lightUp` (`js/faces.js`: soft from the front, on a small round stand) before the pastel background of the stage.
 - Furniture of the rooms comes from one kit (`tools/blender/props.py` → `props.glb`): `top`, `legs`, `trestle`, `foot`, `counter`, `frame`, `cushion` and `board`. In the app `piece(name, w, h, d, …)`, `table()`, `deskEach()` and `counterAt()` pull a part to its size without stretching the round corners. Do not build a new desk, bench or counter from sharp boxes.
 - Chairs come from `js/chairs.js`: one family with rounded legs, a cushion with piping and a back that belongs to the room (a book in the library, a star on the steel chair of the classroom, hearts and spindles in the cafés, a life belt in the lighthouse, a moon in the observatory, an armchair that goes around the shoulders in the night hall). One mesh for each kind, about 650 to 950 triangles, drawn once for all seats. The height of the seat (0.505 m) and the bar for the feet stay.
 - At my own place lie an open notebook, a pencil case and a cup, also while I rest; books have clear, light covers.
@@ -98,5 +98,5 @@ Three base colours for the large surfaces, one accent for small things (at most 
 - Empty states say the next step with one button.
 
 ## Checking
-Run `node tools/audit.mjs` (17 screens × 8 widths: contrast, tap sizes, overflow, overlap) and walk `docs/design/ui-audit-checklist.md` for UI changes.
+Run `node tools/audit.mjs` (20 screens × 8 widths: contrast, tap sizes, overflow, overlap) and walk `docs/design/ui-audit-checklist.md` for UI changes.
 Run the `focusfamily-check` skill before every PR and look at the screenshots (also `tools/portrait.mjs` for character close-ups, `tools/townshot.mjs` for buildings, `tools/walktest.mjs` for walking in and sitting).

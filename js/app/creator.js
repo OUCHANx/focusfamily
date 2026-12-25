@@ -229,7 +229,7 @@ const ccSw = (id, arr, cur, order, names) => {
 			x.html +
 			(id === "ccCloth"
 				? ""
-				: `<label class="ccpick" data-on="${free}" title="${esc(t("ccPick"))}"><input type="color" data-pick="1" value="${free ? cur : "#c08060"}" aria-label="${esc(t("ccPick"))}"></label>`);
+				: `<label class="ccpick" data-on="${free}" title="${esc(t("ccPick"))}"><input type="color" data-pick="1" value="${free ? esc(cur) : "#c08060"}" aria-label="${esc(t("ccPick"))}"></label>`);
 	$(id + "T").lastElementChild.textContent = !free ? x.name : id === "ccCloth" ? "" : t("ccPick");
 };
 /* only what a picture shows belongs to its look: new trousers do not draw the hair again */

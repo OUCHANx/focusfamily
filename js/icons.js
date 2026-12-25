@@ -123,7 +123,7 @@ export const ICONS = {
 };
 
 /* every icon stands once in a hidden sheet, the page only points to it: a hundred small stars cost one drawing */
-export const icon = (n, cls = "") => `<svg class="ic ${cls}" viewBox="0 0 48 48" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+export const icon = (n, cls = "") => `<svg class="ic ${cls}" viewBox="0 0 48 48" aria-hidden="true"><use href="#i-${ICONS[n] ? n : ""}"/></svg>`;
 export function iconSheet() {
 	const NS = "http://www.w3.org/2000/svg",
 		box = document.createElementNS(NS, "svg"),

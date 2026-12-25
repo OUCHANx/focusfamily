@@ -81,7 +81,7 @@ function nextUnlock(tot = doneMin()) {
 /* the house of the drawn world, cut out: My Home has no photograph */
 const HOME_PIC = sceneSVG("home").replace("0 0 1440 132", "767 14 210 118");
 const photo = (id, big = false) =>
-	`<span class="ph"${id === "my" ? " data-my" : ""}>${id === "my" ? HOME_PIC : `<img src="${asset(`places/s/${id}.webp`)}"${big ? ` srcset="${asset(`places/s/${id}.webp`)} 480w, ${asset(`places/${id}.webp`)} 960w" sizes="(max-width:640px) 88vw, 320px"` : ""} width="480" height="300" alt="" loading="lazy" decoding="async" data-gone>`}${id === "my" ? "" : `<span class="em">${ic("places")}</span>`}${isOpen(id) ? "" : `<span class="lk">${ic("lock")}</span>`}</span>`;
+	`<span class="ph"${id === "my" ? " data-my" : ""}>${id === "my" ? HOME_PIC : `<img src="${esc(asset(`places/s/${id}.webp`))}"${big ? ` srcset="${esc(asset(`places/s/${id}.webp`))} 480w, ${esc(asset(`places/${id}.webp`))} 960w" sizes="(max-width:640px) 88vw, 320px"` : ""} width="480" height="300" alt="" loading="lazy" decoding="async" data-gone>`}${id === "my" ? "" : `<span class="em">${ic("places")}</span>`}${isOpen(id) ? "" : `<span class="lk">${ic("lock")}</span>`}</span>`;
 let quickAfter = false;
 const setQuickAfter = v => (quickAfter = v);
 /* the real people in a place: r now, d today (for five minutes or more, since four in the morning), me: I am the only one here. Sample people are in no number.
@@ -149,7 +149,7 @@ function openCard(k) {
 	const name = t(id === "my" ? "mapMy" : MAPS[id].name),
 		x = id === "my" ? null : who(id),
 		/* picture with the people on it, name, one line of why */
-		top = `<button type="button" class="x" aria-label="閉じる">✕</button><div class="bcp">${photo(id, true)}${x ? whoPill(x) : ""}</div><div class="bcb"><h3 id="bcT" data-place="${id}">${esc(name)}</h3><p>${esc(why(id))}</p>`;
+		top = `<button type="button" class="x" aria-label="閉じる">✕</button><div class="bcp">${photo(id, true)}${x ? whoPill(x) : ""}</div><div class="bcb"><h3 id="bcT" data-place="${esc(id)}">${esc(name)}</h3><p>${esc(why(id))}</p>`;
 	if (!isOpen(id)) {
 		const nu = nextUnlock(),
 			pct = nu && nu.id === id ? nu.pct : Math.min(100, (doneMin() / UNLOCK[id]) * 100);

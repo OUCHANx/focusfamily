@@ -59,7 +59,7 @@ const Buy = {
 	},
 	coins() {
 		const best = this.PACKS.reduce((a, p) => (p.c / p.y > a.c / a.y ? p : a));
-		return `<p class="pm-status"><b>${ic("coin", "cur")} ${(MC.coins || 0).toLocaleString()} ${esc(t("coinUnit"))}</b>${esc(t("bCoinRate"))}</p>
+		return `<p class="pm-status"><b>${ic("coin", "cur")} ${esc((MC.coins || 0).toLocaleString())} ${esc(t("coinUnit"))}</b>${esc(t("bCoinRate"))}</p>
     <ul class="pm-rows buy-packs">${this.PACKS.map((p, i) => {
 			const extra = p.c - p.y;
 			return `<li><span class="pm-ic coin-pile" data-n="${i}">${ic("coin")}</span>
@@ -82,7 +82,7 @@ const Buy = {
     <h3 class="buy-h">${esc(t("bSupportH"))}</h3><p class="buy-lead">${esc(t("bSupport"))}</p>
     <ul class="pm-rows">${rows.map(([i, k]) => `<li><span class="pm-ic">${ic(i)}</span><span><b>${esc(t(k))}</b><small>${esc(t(k + "d"))}</small></span><em>${esc(t("pmUsing"))}</em></li>`).join("")}</ul>
     <div class="buy-plans" role="radiogroup" aria-label="${esc(t("bPlan"))}">${["month", "year"].map(k => `<button type="button" role="radio" aria-checked="${this.plan === k}" data-plan="${k}"><b>${esc(t(k === "month" ? "bMonth" : "bYear"))}</b><span>${this.yen(pl[k].y)}<small>${esc(t(pl[k].per))}</small></span>${k === "year" ? `<small class="buy-sub">${esc(t("bYearNote", {m: this.yen(Math.round(yr / 12)), p: off}))}</small>` : `<small class="buy-sub">${esc(t("bMonthNote"))}</small>`}</button>`).join("")}</div>
-    <button type="button" class="btn main buy-go" data-prem="${this.plan}">${esc(t("bPremGo"))}</button>
+    <button type="button" class="btn main buy-go" data-prem="${esc(this.plan)}">${esc(t("bPremGo"))}</button>
     <p class="note">${esc(t("bCancelHow"))}</p>${this.foot()}`;
 	},
 	ageForm() {

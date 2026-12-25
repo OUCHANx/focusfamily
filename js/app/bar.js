@@ -168,7 +168,7 @@ const Bar = {
 	/* the card above the bar: picture, words, a round start sign. While it stands there it leads and the middle button steps back (quiet) */
 	lastHTML() {
 		const id = lastRoom();
-		return `${photo(id)}<span class="u-txt"><b>${esc(t("nvCont"))}</b><small><span data-place="${id}">${esc(t(MAPS[id].name))}</span><span>${esc(this.plan())}</span></small></span><span class="ctgo">${ic("play")}</span>`;
+		return `${photo(id)}<span class="u-txt"><b>${esc(t("nvCont"))}</b><small><span data-place="${esc(id)}">${esc(t(MAPS[id].name))}</span><span>${esc(this.plan())}</span></small></span><span class="ctgo">${ic("play")}</span>`;
 	},
 	/* 続きから: the last room, subject and length, running with this one tap */
 	async cont() {

@@ -1120,7 +1120,7 @@ function myCity(site) {
 				list
 					.map(
 						([k, n]) =>
-							`<button type="button" data-put="${k}">${thumb(k)}<b>${esc(itemName(k))}</b>${n > 1 ? `<em>×${n}</em>` : ""}</button>`
+							`<button type="button" data-put="${esc(k)}">${thumb(k)}<b>${esc(itemName(k))}</b>${n > 1 ? `<em>×${esc(n)}</em>` : ""}</button>`
 					)
 					.join("") +
 				`<button type="button" data-a="shop">${ic("store")}<b>${esc(t("shop"))}</b></button></div>`;

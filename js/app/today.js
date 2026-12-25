@@ -157,7 +157,7 @@ function renderDay() {
 		g = DAY.goalOf(P);
 	$("dayRing").innerHTML = UI.ring(
 		v.done ? 1 : v.ratio,
-		v.done ? dayStamp(true) : `<b>${v.min}<small>${esc(t("unitMin"))}</small></b>`
+		v.done ? dayStamp(true) : `<b>${esc(v.min)}<small>${esc(t("unitMin"))}</small></b>`
 	);
 	$("dayBig").textContent = v.done ? t("dyDone") : t("dyLeft", {n: hmFmt(v.left)});
 	$("daySay").textContent = v.done

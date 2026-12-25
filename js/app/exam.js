@@ -95,7 +95,8 @@ function renderOwn() {
 					]
 						.sort((a, b) => a - b)
 						.map(
-							m => `<option value="${m}" ${m === r.min ? "selected" : ""}>${m}${esc(t("unitMin"))}</option>`
+							m =>
+								`<option value="${esc(m)}" ${m === r.min ? "selected" : ""}>${esc(m)}${esc(t("unitMin"))}</option>`
 						)
 						.join(
 							""
@@ -208,7 +209,7 @@ function renderExam() {
 			ownBlocks(hbType)
 				.map(
 					b =>
-						`<tr class="${b.brk ? "brk" : ""}"><td>${esc(blkName(b))}</td><td>${b.min}${esc(t("unitMin"))}</td></tr>`
+						`<tr class="${b.brk ? "brk" : ""}"><td>${esc(blkName(b))}</td><td>${esc(b.min)}${esc(t("unitMin"))}</td></tr>`
 				)
 				.join("") || `<tr><td>${esc(t("hbBlank"))}</td></tr>`;
 		return;

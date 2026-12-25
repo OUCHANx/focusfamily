@@ -146,7 +146,7 @@ const Hello = {
 			away
 				? ""
 				: `<div class="heweek"><b>${esc(r.n ? t("dyWeekN", {n: weekN(r)}) : t("dyWeek") + "：" + t("dyFresh"))}</b>${weekDots(r)}</div>${todo ? `<p class="hesay hetodo">${ic("quest")}<span>${esc(t("heTodo", {x: todo}))}</span></p>` : ""}`
-		}<div id="hePm">${sessions.length ? Circle.welcome() : ""}</div><div class="heplace">${photo(id)}<span class="u-txt"><b data-place="${id}">${esc(t(MAPS[id].name))}</b><small>${esc(as ? as + "・" + x : x)}</small></span></div><div class="hefoot"><button type="button" class="btn main" data-w="go">${esc(t(away ? "heShort" : "heGo"))}</button>${away && sessions.length ? `<button type="button" class="btn quiet" data-w="same">${esc(t("heGoN", {x}))}</button>` : ""}</div>`;
+		}<div id="hePm">${sessions.length ? Circle.welcome() : ""}</div><div class="heplace">${photo(id)}<span class="u-txt"><b data-place="${esc(id)}">${esc(t(MAPS[id].name))}</b><small>${esc(as ? as + "・" + x : x)}</small></span></div><div class="hefoot"><button type="button" class="btn main" data-w="go">${esc(t(away ? "heShort" : "heGo"))}</button>${away && sessions.length ? `<button type="button" class="btn quiet" data-w="same">${esc(t("heGoN", {x}))}</button>` : ""}</div>`;
 		c.hidden = false;
 		Toast.say(
 			c.querySelector("h3").textContent + "。" + (c.querySelector(".hesay")?.textContent || ""),

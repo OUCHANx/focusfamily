@@ -623,7 +623,7 @@ const ScoreSheet = {
 		$("scRows").innerHTML = this.rows
 			.map(
 				(r, i) =>
-					`<li><span class="nm">${esc(r.s)}</span><input type="number" inputmode="numeric" min="0" max="1000" data-sp="${i}" value="${r.p}" aria-label="${esc(t("scP", {s: r.s}))}"><span>${esc(t("scOf"))}</span><input type="number" inputmode="numeric" min="0" max="1000" data-sf="${i}" value="${r.f}" aria-label="${esc(t("scF", {s: r.s}))}"><span>${esc(t("scFull"))}</span></li>`
+					`<li><span class="nm">${esc(r.s)}</span><input type="number" inputmode="numeric" min="0" max="1000" data-sp="${i}" value="${esc(r.p)}" aria-label="${esc(t("scP", {s: r.s}))}"><span>${esc(t("scOf"))}</span><input type="number" inputmode="numeric" min="0" max="1000" data-sf="${i}" value="${esc(r.f)}" aria-label="${esc(t("scF", {s: r.s}))}"><span>${esc(t("scFull"))}</span></li>`
 			)
 			.join("");
 		const more = [

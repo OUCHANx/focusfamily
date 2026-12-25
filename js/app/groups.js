@@ -120,7 +120,7 @@ const Groups = {
 						.sort((a, b) => a - b)
 						.map(
 							n =>
-								`<option value="${n}"${n === w.goal ? " selected" : ""}>${esc(n ? t("gwHours", {n}) : t("gwNoGoal"))}</option>`
+								`<option value="${esc(n)}"${n === w.goal ? " selected" : ""}>${esc(n ? t("gwHours", {n}) : t("gwNoGoal"))}</option>`
 						)
 						.join(
 							""
@@ -193,7 +193,7 @@ const Groups = {
 				t("grMine"),
 				L.map(
 					g =>
-						`<button type="button" class="u-row gr" data-a="gopen" data-g="${g.id}">${UI.tile(...G_LOOK[g.purpose])}<span class="u-txt"><b>${esc(g.name)}</b>${g.studying ? `<small class="on">${esc(t("grStudying", {n: g.studying}))}</small>` : `<small>${esc(t("grp_" + g.purpose))}・${esc(t("grMembers", {n: g.members}))}</small>`}${g.next_at ? `<small>${esc(t("grNext", {d: this.when(g.next_at), p: g.next_title}))}</small>` : ""}</span><i class="u-go"></i></button>`
+						`<button type="button" class="u-row gr" data-a="gopen" data-g="${esc(g.id)}">${UI.tile(...G_LOOK[g.purpose])}<span class="u-txt"><b>${esc(g.name)}</b>${g.studying ? `<small class="on">${esc(t("grStudying", {n: g.studying}))}</small>` : `<small>${esc(t("grp_" + g.purpose))}・${esc(t("grMembers", {n: g.members}))}</small>`}${g.next_at ? `<small>${esc(t("grNext", {d: this.when(g.next_at), p: g.next_title}))}</small>` : ""}</span><i class="u-go"></i></button>`
 				),
 				"friends"
 			);
@@ -230,7 +230,7 @@ const Groups = {
 								t("grFoundH"),
 								this.found.map(
 									g =>
-										`<div class="f gf">${UI.tile(...G_LOOK[g.purpose])}<span class="u-txt"><b>${esc(g.name)}</b><small>${esc(t("grp_" + g.purpose))}・${esc(t("grMembers", {n: g.members}))}</small></span><span class="acts2">${g.joined ? `<button type="button" class="btn" data-a="gopen" data-g="${g.id}">${esc(t("grOpen"))}</button>` : `<button type="button" class="btn quiet" data-a="greport" data-g="${g.id}">${esc(t("grReport"))}</button><button type="button" class="btn" data-a="gjoinid" data-g="${g.id}">${esc(t("grJoinS"))}</button>`}</span></div>`
+										`<div class="f gf">${UI.tile(...G_LOOK[g.purpose])}<span class="u-txt"><b>${esc(g.name)}</b><small>${esc(t("grp_" + g.purpose))}・${esc(t("grMembers", {n: g.members}))}</small></span><span class="acts2">${g.joined ? `<button type="button" class="btn" data-a="gopen" data-g="${esc(g.id)}">${esc(t("grOpen"))}</button>` : `<button type="button" class="btn quiet" data-a="greport" data-g="${esc(g.id)}">${esc(t("grReport"))}</button><button type="button" class="btn" data-a="gjoinid" data-g="${esc(g.id)}">${esc(t("grJoinS"))}</button>`}</span></div>`
 								)
 							)
 						: `<p class="note">${esc(t("grFoundNone"))}</p>`;
@@ -257,8 +257,8 @@ const Groups = {
 					? (live && MAPS[p.map_id]
 							? `<button type="button" class="btn main" data-a="go" data-m="${esc(p.map_id)}">${esc(t("grGoNow"))}</button>`
 							: "") +
-						`<button type="button" class="btn quiet" data-a="gpleave" data-p="${p.id}">${esc(t(p.mine || g.mine ? "plDelete" : "plLeave"))}</button>`
-					: `<button type="button" class="btn" data-a="gpjoin" data-p="${p.id}">${esc(t("plJoin"))}</button>`
+						`<button type="button" class="btn quiet" data-a="gpleave" data-p="${esc(p.id)}">${esc(t(p.mine || g.mine ? "plDelete" : "plLeave"))}</button>`
+					: `<button type="button" class="btn" data-a="gpjoin" data-p="${esc(p.id)}">${esc(t("plJoin"))}</button>`
 			});
 		};
 		const F = Circle.on ? FR.foldTest(g.plans, now()) : {rest: g.plans, test: null};
@@ -300,7 +300,7 @@ const Groups = {
 						) + (Circle.on && g.mine && !F.test ? this.testForm() : "")
 			}
 			${UI.group(t("grMemH", {n: g.members.length}), g.members.map(mem), "person")}
-			<div class="gend">${!g.mine && (g.is_public || Safe.on) ? `<button type="button" class="btn quiet" data-a="greport" data-g="${g.id}">${esc(t("grReport"))}</button>` : ""}<button type="button" class="btn quiet" data-a="gleave">${esc(t("grLeave"))}</button>${g.mine ? `<button type="button" class="btn danger" data-a="gdel">${esc(t("grDelete"))}</button>` : ""}</div>`
+			<div class="gend">${!g.mine && (g.is_public || Safe.on) ? `<button type="button" class="btn quiet" data-a="greport" data-g="${esc(g.id)}">${esc(t("grReport"))}</button>` : ""}<button type="button" class="btn quiet" data-a="gleave">${esc(t("grLeave"))}</button>${g.mine ? `<button type="button" class="btn danger" data-a="gdel">${esc(t("grDelete"))}</button>` : ""}</div>`
 		);
 	},
 	/* how many fit into a group */

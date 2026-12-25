@@ -74,12 +74,13 @@ const toTown = async p => {
 	await until(() => p.evaluate(async () => (await __t.goPlace("city"), __t.placeId() === "city")), 30e3);
 	if (p.url().includes("3d")) await ready(p, "town");
 };
-/* pressed as with a finger: at the middle of what is seen, and only when nothing lies over it. Gives back what does lie there: "" is good */
+/* does anything lie over a button? Looked at nine places of it. Gives back what does lie there: "" is good */
 const free = (p, ...l) => p.evaluate(l => l.flatMap(s => [...document.querySelectorAll(s)].filter(e => e.checkVisibility()).flatMap(e => {
 		const r = e.getBoundingClientRect(),
-			at = [0.04, 0.5, 0.96].flatMap(x => [0.15, 0.5, 0.85].map(y => document.elementFromPoint(r.left + r.width * x, r.top + r.height * y))),
-			/* outside its round corners one sees what the button stands on */
-			over = at.find(h => !h || !(e.contains(h) || h.contains(e)));
+			/* outside its round corners there is no button: the places lie inside of them */
+			c = Math.min(parseFloat(getComputedStyle(e).borderTopLeftRadius) * (/%/.test(getComputedStyle(e).borderTopLeftRadius) ? r.width / 100 : 1) || 0, r.width / 2, r.height / 2) * 0.3 + 2,
+			at = [r.left + c, r.left + r.width / 2, r.right - c].flatMap(x => [r.top + c, r.top + r.height / 2, r.bottom - c].map(y => document.elementFromPoint(x, y))),
+			over = at.find(h => !h || !e.contains(h));
 		return over === undefined ? [] : [`${s} under ${over?.id || over?.className || over?.tagName || "the edge"}`];
 	})).join(), l),
 	/* where the keyboard is */
@@ -616,7 +617,8 @@ if (PART === "lost") {
 		/* what a friend sees, not only what stands in the table */
 		open = async () => /"h"/.test(JSON.stringify(await g.call("homes_open"))),
 		mem = p => p.evaluate(() => JSON.stringify([__t.Visit.mem, __t.Visit.rest, __t.msgs.slice(-3)])),
-		sure = (p, v) => until(() => p.evaluate(v => __t.Visit.mem.srv === v, v), 9e3),
+		/* the device is certain of the server, and for "closed" nothing may be on its way any more that would open it */
+		sure = (p, v) => until(() => p.evaluate(v => __t.Visit.mem.srv === v && (v || __t.Visit.shutUp), v), 9e3),
 		wish = p => p.evaluate(() => __t.Visit.mem.on),
 		later = p => p.evaluate(() => (__t.Visit.rest.at = 0)),
 		text1 = p => p.evaluate(() => (__t.Safe.card(), [document.getElementById("homeOn").checked, document.getElementById("homeP").textContent].join()));

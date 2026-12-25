@@ -67,9 +67,9 @@ const mk = async (name, age = '2008-04') => {
 const pals = (a, b, status = 'accepted') => d.query(`insert into friendships (a, b, status, requested_by) values (least($1::uuid, $2::uuid), greatest($1::uuid, $2::uuid), $3, $1) on conflict (a, b) do update set status = excluded.status`, [a.u, b.u, status]);
 /* p as a text, so that json which JavaScript cannot write goes in as well */
 const raw = (p, json) => one(p.u ?? p, 'select home_save($1::text::jsonb)', [json]).catch(e => 'error ' + e.code);
-/* the mark of the last 見せない: a 見せる has to bring it along */
+/* the mark of the last 見せない and the time of the server: a 見せる has to bring both along */
 const mark = async p => (await d.query('select closed from homes where user_id = $1', [p.u ?? p])).rows[0]?.closed ?? null;
-const save = async (p, o) => raw(p, JSON.stringify(o.on === true && !('closed' in o) ? {...o, closed: await mark(p)} : o));
+const save = async (p, o) => raw(p, JSON.stringify(o.on === true ? {closed: 'closed' in o ? null : await mark(p), at: Date.now(), ...o} : o));
 const visit = (p, o) => call(p, 'home_visit', {who: o.h ?? o});
 const homes = p => call(p, 'homes_open'), open = async p => (await homes(p)).map(x => x.h);
 const state = (p, seen) => call(p, 'home_state', seen == null ? {} : {seen});
@@ -85,7 +85,7 @@ await pals(kid, yui);
 await pals(yui, asked, 'pending');
 
 /* ---------- who sees a home ---------- */
-ok('at the start nobody shows anything and nobody has answered', [sorted(await state(yui)), await open(sora), await visit(sora, yui)], [{came: [], closed: null, on: null}, [], null]);
+ok('at the start nobody shows anything and nobody has answered', [sorted({...(await state(yui)), at: 0}), await open(sora), await visit(sora, yui)], [{at: 0, came: [], closed: null, on: null}, [], null]);
 ok('shown: the state is on, the friend finds it, also a friend under 13', [await save(yui, HOME), (await state(yui)).on, await open(sora), await open(kid)], ['ok', true, [yui.h], [yui.h]]);
 ok('a visit gives name, handle, colour, look and things, and nothing else', sorted(await visit(sora, yui)), sorted({name: 'ゆい', handle: yui.h, color: '#112233', look: LOOK, items: ITEMS}));
 ok('…also with @ and capital letters; under 13 the same', [(await visit(sora, ` @${yui.h.toUpperCase()} `))?.name, (await visit(kid, yui))?.name], ['ゆい', 'ゆい']);
@@ -164,6 +164,11 @@ const both = async () => [await open(sora), (await visit(sora, yui))?.name ?? nu
   ok('見せない once more, although it was closed: a 見せる between the two is old as well', [m1 !== m2, await late(m1), await there()], [true, 'old', false]);
   ok('with the newest mark it opens; the garden, a visit and the list leave the mark as it is', [await late(m2), await there(), await save(rin, {items: [], look: LOOK}), !!(await visit(sora, rin)), await at() === m2], ['ok', true, 'ok', true, true]);
   await save(rin, {on: false});
+  const old = s => save(rin, {...HOME, at: Date.now() - s * 1e3}), clock = (await state(rin)).at;
+  ok('the server tells its own time, in whole thousandths', [Number.isInteger(clock), Math.abs(clock - Date.now()) < 5e3], [true, true]);
+  ok('a 見せる that has been on its way for more than 20 seconds opens nothing, whatever its mark; nor does one from the future', [await old(21), await old(3600), await old(-60), await old(1e300), await old(-1e300), await there()], ['old', 'old', 'old', 'old', 'old', false]);
+  ok('…after 15 seconds on a slow line it still opens', [await old(15), await there()], ['ok', true]);
+  await save(rin, {on: false});
   ok('the mark of somebody else opens nothing, and nobody else hears of a mark', [await save(rin, {...HOME, closed: await mark(yui)}), await there(), JSON.stringify([await homes(sora), await visit(sora, yui)]).includes('closed')], ['old', false, false]);
   await d.query('delete from auth.users where id = $1', [rin.u]);
 }
@@ -171,12 +176,12 @@ const both = async () => [await open(sora), (await visit(sora, yui))?.name ?? nu
 /* ---------- the shape ---------- */
 await fresh();
 {
-  const was = JSON.stringify((await d.query('select * from homes where user_id = $1', [yui.u])).rows), L = JSON.stringify(LOOK), I = '["bench",3,4,1]', C = `"closed":${JSON.stringify(await mark(yui))}`;
+  const was = JSON.stringify((await d.query('select * from homes where user_id = $1', [yui.u])).rows), L = JSON.stringify(LOOK), I = '["bench",3,4,1]', C = `"at":${Date.now()},"closed":${JSON.stringify(await mark(yui))}`;
   const it = x => `{"on":true,${C},"items":[${x}],"look":${L}}`, lk = x => `{"on":true,${C},"items":[],"look":${x}}`;
   const deep = k => '['.repeat(k) + ']'.repeat(k);
   const wrong = {
     'null': 'null', 'a list': '[]', 'a word': '"on"', 'a number': '1', 'nothing in it': '{}', 'on is a word': `{"on":"true",${C},"items":[],"look":${L}}`, 'on is 1': `{"on":1,${C},"items":[],"look":${L}}`, 'on is null': `{"on":null,${C},"items":[],"look":${L}}`,
-    'no mark': `{"on":true,"items":[],"look":${L}}`, 'the mark is a number': `{"on":true,"closed":1,"items":[],"look":${L}}`, 'the mark is a list': `{"on":true,"closed":[],"items":[],"look":${L}}`, 'a mark, and no on': `{${C},"items":[],"look":${L}}`, 'an empty key beside a garden': `{"":1,"items":[],"look":${L}}`,
+    'no mark': `{"on":true,"items":[],"look":${L}}`, 'the mark is a number': `{"on":true,"closed":1,"items":[],"look":${L}}`, 'the mark is a list': `{"on":true,"closed":[],"items":[],"look":${L}}`, 'a mark, and no on': `{"closed":null,"items":[],"look":${L}}`, 'a time, and no on': `{"at":${Date.now()},"items":[],"look":${L}}`, 'no time': `{"on":true,"closed":null,"items":[],"look":${L}}`, 'the time is a word': `{"on":true,"closed":null,"at":"${Date.now()}","items":[],"look":${L}}`, 'the time is null': `{"on":true,"closed":null,"at":null,"items":[],"look":${L}}`, 'an empty key beside a garden': `{"":1,"items":[],"look":${L}}`,
     'no things': `{"on":true,${C},"look":${L}}`, 'no look': `{"on":true,${C},"items":[]}`, 'only on': `{"on":true,${C}}`, 'one more key': `{"on":true,${C},"items":[],"look":${L},"akari":500}`, 'things are an object': `{"on":true,${C},"items":{},"look":${L}}`, 'things are null': `{"on":true,${C},"items":null,"look":${L}}`,
     'a thing is a word': it('"bench"'), 'a thing is an object': it('{"t":"bench"}'), 'three parts': it('["bench",3,4]'), 'five parts (a time)': it('["bench",3,4,1,1766600000000]'), 'an empty thing': it('[]'), 'null as a thing': it('null'),
     'type is a number': it('[7,3,4,1]'), 'type is null': it('[null,3,4,1]'), 'type is empty': it('["",3,4,1]'), 'type has 25 letters': it(`["${'a'.repeat(25)}",3,4,1]`), 'type is Japanese': it('["ベンチ",3,4,1]'), 'type has a capital letter': it('["Bench",3,4,1]'), 'type has a line break': it('["bench\\n",3,4,1]'), 'type has a space': it('["see you at 5",3,4,1]'), 'type is a list': it('[["bench"],3,4,1]'),
@@ -220,7 +225,7 @@ await fresh();
   const big = [await save(yui, most), await val('select octet_length(items::text) + octet_length(look::text) from homes where user_id = $1', [yui.u])];
   ok('400 things and 24 keys, everything as long as possible: ok, and under 24 kB', [big[0], big[1] < 24000, (await visit(sora, yui)).items.length], ['ok', true, 400]);
   ok('an empty garden and the numbers at the edges are fine', [await save(yui, {on: true, items: [], look: {a: -1, b: 99999, c: '', d: null, e: '#AbCdEf'}}), (await visit(sora, yui)).items, await save(yui, {on: true, items: [['a', 0, 0, 0], ['a_1', 19, 19, 3]], look: {}})], ['ok', [], 'ok']);
-  ok('doubled keys: the last one counts', [await raw(yui, `{"on":true,"closed":${JSON.stringify(await mark(yui))},"items":[["bench",1,1,1]],"look":{"a":1,"a":2},"items":[["bench",2,2,2]]}`), (await visit(sora, yui)).items, (await visit(sora, yui)).look], ['ok', [['bench', 2, 2, 2]], {a: 2}]);
+  ok('doubled keys: the last one counts', [await raw(yui, `{"on":true,"at":${Date.now()},"closed":${JSON.stringify(await mark(yui))},"items":[["bench",1,1,1]],"look":{"a":1,"a":2},"items":[["bench",2,2,2]]}`), (await visit(sora, yui)).items, (await visit(sora, yui)).look], ['ok', [['bench', 2, 2, 2]], {a: 2}]);
   ok('off is always understood, whatever stands beside it', [await raw(yui, `{"on":false,"items":[${'[1],'.repeat(9)}1],"look":"x","more":1}`), await val('select items is null and look is null and not shown from homes where user_id = $1', [yui.u])], ['ok', true]);
   const t0 = await val(`update homes set updated_at = '2026-01-01' where user_id = $1 returning updated_at::date::text`, [yui.u]);
   await save(yui, {on: false});

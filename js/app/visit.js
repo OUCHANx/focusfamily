@@ -84,8 +84,8 @@ const Visit = {
 	all: false,
 	going: false,
 	/* what this device knows about the own home: {u: account, on: what the student wants (true | false | null: not answered yet | not there: this device does not know), srv: what the server has for certain
-	   (true: open | false: closed | null: never answered | not there: a question or an answer is still on its way, or got lost), n: a mark of the last press, w1, w0: of the last "open" and the last "close" that was
-	   sent or answered, sent: the garden and the look that were sent last (hash), seen: the last visit that was told, askD, asks: the day of the last question and how many there were}. Never in a backup, and read anew every time: another tab may have changed it */
+	   (true: open | false: closed | null: never answered | not there: nobody knows), n: a mark of the last press, w1, w0: of the last "open" and the last "close" that was
+	   sent or answered, fly: every "open" that is on its way: [its mark, when it was sent; 0: no answer came, so it may still arrive], bye: since when the data of the device are being deleted, sent: the garden and the look that were sent last (hash), seen: the last visit that was told, askD, asks: the day of the last question and how many there were}. Never in a backup, and read anew every time: another tab may have changed it */
 	get mem() {
 		const m = store.get("visit", {});
 		return m.u && Presence.uid && m.u !== Presence.uid ? {} : m;
@@ -373,18 +373,24 @@ const Visit = {
 	queue(f) {
 		return (this.line = this.line.then(f, f));
 	},
-	/* the next step: "ask" (what has the student once said?), true: open it, false: close it, null: all is well, or the same step has just failed (20 seconds, after a "no" ten minutes) */
-	next() {
+	/* the next step: "ask" (what has the student once said?), true: open it, false: close it, null: all is well, or the same step has just failed (20 seconds, after a "no" ten minutes).
+	   An "open" on its way is waited for a moment, because it may be a 見せる that has just been pressed in another tab: not under the lock, and not when the page is being put away */
+	next(leaving) {
 		const m = this.mem,
-			v = !!m.on && !Lock.on,
+			shut = Lock.on || this.goes(m),
+			v = !!m.on && !shut,
+			loose = (m.fly || []).some(f => leaving || shut || Math.abs(now() - f[1]) > 15e3),
+			well = v ? m.srv === true : !loose && (m.srv === false || (m.on === null && m.srv === null)),
 			k =
-				m.on !== undefined && m.srv !== v && !(m.on === null && m.srv === null) && (!v || this.on)
+				m.on !== undefined && !well && (!v || this.on)
 					? v
 					: m.on === undefined || ((m.on !== null || Lock.on) && this.knew !== Presence.uid)
 						? "ask"
 						: null;
 		return Circle.lv < 16 || (k === this.rest.k && performance.now() < this.rest.at) ? null : k;
 	},
+	/* the data of the device are being deleted, here or in another tab: from now on nothing opens the home any more */
+	goes: m => Math.abs(now() - (m.bye || 0)) < 15e3,
 	rest: {k: null, at: 0},
 	waits: false,
 	step() {
@@ -418,15 +424,20 @@ const Visit = {
 		if (data === "moved") Presence.moveOn();
 		return error ? null : data;
 	},
-	/* 見せる goes in two steps: first the mark that the server has given to the last 見せない, then the word together with it. When a 見せない has come in between, the answer is "old": so a word that was held up
-	   on its way opens nothing any more. Between the two steps it is looked once more whether the student still wants it: another window may have been quicker */
+	/* 見せる goes in two steps: first the mark that the server has given to the last 見せない and its clock, then the word together with both. When a 見せない has come in between, or when more than 20 seconds have
+	   gone by, the answer is "old": so a word that was held up on its way opens nothing any more. Between the two steps it is looked once more whether the student still wants it: another window may have been quicker.
+	   Until its answer has come it stands in "fly", for every tab and also after this page is gone: when the student does not want it (any more), a 見せない follows it */
 	async unlock(x) {
 		const wish = () => [this.on, this.mem.on, this.mem.n, this.mem.w0].join(),
 			w = wish(),
 			d = await this.tell("home_state", {p_seen: this.mem.seen || null});
-		return d && typeof d === "object" && wish() === w
-			? this.tell("home_save", {p: {on: true, closed: d.closed ?? null, ...x}})
-			: null;
+		if (!d || typeof d !== "object" || wish() !== w || this.goes(this.mem)) return null;
+		const id = uid(),
+			fly = () => this.mem.fly || [];
+		this.keep({fly: [...fly(), [id, now()]].slice(-9)});
+		const r = await this.tell("home_save", {p: {on: true, closed: d.closed ?? null, at: d.at, ...x}});
+		this.keep({fly: fly().flatMap(f => (f[0] !== id ? [f] : r ? [] : [[id, 0]]))});
+		return r;
 	},
 	/* opens or closes the home on the server. Every sending leaves a mark at its start and at its end: when another tab has sent the other word meanwhile, nobody knows which of the two came last */
 	async put(v) {
@@ -434,16 +445,18 @@ const Visit = {
 			x = v ? this.mine() : null,
 			[own, other] = v ? ["w1", "w0"] : ["w0", "w1"],
 			was = this.mem;
-		this.keep({on: v && was.on === undefined ? null : was.on, srv: undefined, [own]: uid()});
+		this.keep({on: v && was.on === undefined ? null : was.on, srv: v ? was.srv : undefined, [own]: uid()});
 		if (v) this.sentAt = performance.now();
 		const r = v ? await this.unlock(x) : await this.tell("home_save", {p: {on: false}}),
 			alone = this.mem[other] === was[other],
 			no = v && ["bad", "no", "slow"].includes(r);
-		if (!alone) this.keep({[own]: uid(), srv: undefined});
+		if (!alone || (!v && r !== "ok")) this.keep({[own]: uid(), srv: undefined});
 		else if (r === "ok") this.keep({[own]: uid(), srv: v, sent: v ? this.sum(x) : 0});
 		/* refused: everything is as it was */
-		else if (no) this.keep({[own]: uid(), srv: was.srv, ...(was.on === undefined ? {on: was.on} : {})});
-		else this.keep({[own]: uid()});
+		else this.keep({[own]: uid(), ...(no && was.on === undefined ? {on: was.on} : {})});
+		/* whatever was on its way when this 見せない was sent opens nothing any more */
+		if (!v && r === "ok")
+			this.keep({fly: (this.mem.fly || []).filter(f => !(was.fly || []).some(w => w[0] === f[0]))});
 		if (no) rest.at += 580e3;
 		if (r === "ok" && this.mem.srv === v) {
 			rest.k = null;
@@ -491,26 +504,28 @@ const Visit = {
 			return ok;
 		});
 	},
+	/* is it certain that nobody can see the home, and that nothing is on its way that would open it? */
+	get shutUp() {
+		const m = this.mem;
+		return [false, null].includes(m.srv) && !m.fly?.length;
+	},
 	/* 見せない was said, and it is not certain yet that the server has heard it */
 	get late() {
 		const m = this.mem;
-		return m.on !== undefined && !m.on && ![false, null].includes(m.srv);
+		return m.on !== undefined && !m.on && !this.shutUp;
 	},
 	/* this device gives the account up (設定, この端末のデータも消す): nobody could close the home later. Four seconds at most. False: friends may still see it */
 	async bye() {
 		const m = this.mem;
 		/* there is nothing to close, or the account has gone to another phone together with the home */
-		if (
-			Circle.lv < 16 ||
-			Presence.left ||
-			[false, null].includes(m.srv) ||
-			(m.srv === undefined && m.on === undefined)
-		)
+		if (Circle.lv < 16 || Presence.left || this.shutUp || (m.srv === undefined && m.on === undefined))
 			return true;
-		return (
-			Presence.online &&
-			(await Promise.race([this.put(false), new Promise(r => setTimeout(r, 4e3))])) === "ok"
-		);
+		if (!Presence.online) return false;
+		this.keep({bye: now()});
+		const ok = (await Promise.race([this.put(false), new Promise(r => setTimeout(r, 4e3))])) === "ok";
+		/* it did not work, and perhaps the student leaves it at that: then everything is as it was */
+		if (!ok) this.keep({bye: 0});
+		return ok;
 	},
 	/* once a second (Presence). leaving: the page is being put away */
 	due(leaving) {
@@ -525,7 +540,7 @@ const Visit = {
 		/* the last chance for a while: what has to be closed does not wait for its turn */
 		if (leaving) {
 			this.rest.k = null;
-			const k = this.next();
+			const k = this.next(true);
 			if (k === false || (k === "ask" && Lock.on)) this.put(false);
 		} else if (!this.waits && this.next() !== null) this.step();
 		if (!this.on) return;

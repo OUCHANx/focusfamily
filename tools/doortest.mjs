@@ -1,0 +1,372 @@
+/* The door of the own home: 見せる and 見せない (js/app/visit.js, supabase/schema16.sql). No browser, a few seconds.
+     node doortest.mjs [days] [first seed]     5000 days by chance; always the same ones for the same seed
+     SHOW=1 node doortest.mjs 1 11606          one day, step by step
+     FILE=<another visit.js>                   the same days with another version of the program
+   The program is taken as it is; the server, the line, the storage and the clock around it are made up. On such a day one phone or computer has one to three tabs, and things happen in any order: 見せる, 見せない,
+   the lock for families on and off, a tab is put away, comes back, is loaded anew or closed, the clock is set to another time, the data of the device are deleted, the line goes and comes. On a bad line words get lost,
+   hang somewhere and arrive much later or out of turn, and answers get lost.
+   Why like this: whoever thinks up such days one by one never thinks of all of them. The rules (1 to 6) stand where they are looked at. */
+import fs from "fs";
+import {fileURLToPath} from "url";
+const DAYS = +process.argv[2] || 5000,
+	SEED = +process.argv[3] || 1,
+	SHOW = !!process.env.SHOW,
+	/* only in this many seconds a 見せる opens the home, see schema16.sql */
+	FRESH = 20e3;
+const src = fs.readFileSync(process.env.FILE || fileURLToPath(new URL("../js/app/visit.js", import.meta.url)), "utf8"),
+	from = src.indexOf("\nconst Visit = {") + 1,
+	to = src.indexOf("\n};\n", from) + 3;
+if (!from || to < from) {
+	console.log("FAIL  visit.js has no part “const Visit = { … };” any more: tools/doortest.mjs has to learn where it is now");
+	process.exit(1);
+}
+/* every name that the part takes from outside; what a day does not need is an empty thing */
+const NAMES =
+	"Circle Lock Safe No3D visiting store Presence t esc ic faceOf hash Friends performance switching msg S Bar $ closeCard placeNow P Travel walk giveSeat setPlace Toast Map3D occ sit inRoom known CATALOG MC AVX AVM uid now document setTimeout clearTimeout Hint curView dayKey isUp burst byKeys hold onHouse".split(
+		" "
+	);
+const make = new Function(...NAMES, src.slice(from, to) + "\nreturn Visit;");
+/* always the same chance for the same seed */
+const dice = seed => () => {
+	seed = (seed + 0x6d2b79f5) | 0;
+	let x = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+	x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x;
+	return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
+};
+/* until every promise that can go on has gone on */
+const settle = async () => {
+	for (let i = 0; i < 40; i++) await null;
+};
+
+async function day(seed) {
+	const R = dice(seed),
+		chance = p => R() < p,
+		pick = l => l[Math.floor(R() * l.length)],
+		log = [],
+		bad = [],
+		/* ---- the clock: [when, number, what] ---- */
+		plan = [];
+	let T = 0,
+		n = 0,
+		moves = 0,
+		/* the clock of the device can be wrong */
+		wrong = 0;
+	const say = x => log.push(`${(T / 1e3).toFixed(2).padStart(9)}  ${x}`),
+		after = (ms, f) => {
+			const e = {t: T + ms, n: ++n, f};
+			plan.push(e);
+			return e;
+		};
+	/* ---- the server, as in schema16.sql ---- */
+	const srv = {on: null, closed: null, marks: 0, saves: 0, closedAt: -1, late: false};
+	/* ---- what the student has said, by the clock on the wall ---- */
+	const said = {on: -1, off: -1, lock: -1, last: null, wiped: false};
+	const hear = (name, a, sent, who) => {
+		if (name === "home_state") return {on: srv.on, closed: srv.closed, at: T, came: []};
+		const p = a.p;
+		if (p.on === false) {
+			/* late: from before the newest 見せる, or held up for so long that the app has given it up. That harms nobody: the home is closed, and the next look into My Home shows it */
+			Object.assign(srv, {on: false, closed: "c" + ++srv.marks, closedAt: T, late: srv.on ? sent < said.on || T - sent > 7.9e3 : srv.late});
+			say(`              closed            (${who})`);
+			return "ok";
+		}
+		if (++srv.saves > 60) return "slow";
+		if (p.on === undefined) return srv.on ? "ok" : "off";
+		if (srv.closed !== p.closed || T - p.at > FRESH) {
+			say(`              an old 見せる      (${who})`);
+			return "old";
+		}
+		if (!srv.on) {
+			/* RULE 1: when 見せない has been heard, only a newer 見せる opens the home, and nothing that was sent under the lock (another tab may hear of the lock a moment later) or after the data have been deleted */
+			if (said.off > said.on && srv.closedAt >= said.off) bad.push(`1: 見せない was the last word and has been heard, and the home opens again at ${T / 1e3}`);
+			if (dev.lock && sent - said.lock > 300 && srv.closedAt >= said.lock) bad.push(`1: closed under the lock, and the home opens again at ${T / 1e3}`);
+			if (said.wiped) bad.push(`1: the data are deleted, and the home opens again at ${T / 1e3}`);
+		}
+		Object.assign(srv, {on: true, late: false});
+		say(`              open              (${who})`);
+		return "ok";
+	};
+	/* ---- the device: one storage for all tabs ---- */
+	const dev = {box: new Map(), lock: false, items: [{t: "tree", x: 6, z: 9, r: 0}]},
+		line = {up: true, bad: 0},
+		tabs = [],
+		live = () => tabs.filter(x => !x.dead),
+		seen = () => live().filter(x => !x.hidden),
+		/* mostly at once, sometimes very late */
+		travel = () => (chance(line.bad ? 0.3 : 0.02) ? 1e3 + R() * 40e3 : 30 + R() * 400);
+	const open = id => {
+		const tab = {id, hidden: false, frozen: false, dead: false, online: line.up, lock: dev.lock, mine: chance(0.4), held: []},
+			/* a tab that is frozen goes on when it is seen again, a dead one never */
+			inside = f => (tab.dead ? 0 : tab.frozen ? tab.held.push(f) : f());
+		const rpc = (name, a) =>
+			new Promise(done => {
+				const arg = JSON.parse(JSON.stringify(a)),
+					sent = T,
+					who = `${id} ${name}${arg.p ? " " + arg.p.on : ""}, sent ${(T / 1e3).toFixed(2)}`;
+				let over = false;
+				const end = r => {
+					if (over) return;
+					over = true;
+					inside(() => done(r));
+				};
+				/* the app waits 8 seconds for an answer (Net); the words themselves may still be on their way */
+				after(8e3, () => end({error: true}));
+				if (!line.up || chance(line.bad)) {
+					say(`              lost              (${who})`);
+					if (!line.up) after(50 + R() * 2e3, () => end({error: true}));
+					return;
+				}
+				const mute = chance(line.bad);
+				after(travel(), () => {
+					const r = hear(name, arg, sent, who);
+					if (mute) say(`              its answer is lost (${who})`);
+					else after(travel(), () => end({data: r, error: null}));
+				});
+			});
+		const none = new Proxy(() => none, {get: (_, k) => (k === Symbol.toPrimitive ? () => "" : none)}),
+			world = {
+				Circle: {lv: 16, rpc: async (k, a) => (tab.online && !tab.lock ? ((await rpc(k, a)).data ?? null) : null)},
+				Presence: {
+					uid: "me",
+					left: false,
+					wiped: false,
+					sb: {rpc},
+					moveOn() {},
+					get online() {
+						return tab.online;
+					}
+				},
+				Lock: {
+					get on() {
+						return tab.lock;
+					}
+				},
+				Safe: {ban: () => false, card() {}},
+				No3D: {why: ""},
+				store: {get: (k, d) => (dev.box.has(k) ? JSON.parse(dev.box.get(k)) : d), set: (k, v) => void dev.box.set(k, JSON.stringify(v))},
+				P: {
+					lent: null,
+					color: "",
+					homeSit: false,
+					get mine() {
+						return tab.mine;
+					}
+				},
+				Friends: {ids: {size: 1}, list: [], ready: true, soft() {}},
+				S: {phase: "idle"},
+				MC: dev,
+				AVX: () => ({}),
+				AVM: {SLOTS: [], SKINS: {}, HAIR_COLS: {}, AVATAR_V: 1, normalize: a => a, byId: () => null},
+				CATALOG: {},
+				known: () => true,
+				visiting: () => false,
+				switching: false,
+				curView: "town",
+				hash: x => x,
+				uid: () => "m" + ++n,
+				now: () => T + wrong,
+				performance: {now: () => T},
+				setTimeout: (f, ms, ...x) => after(ms, () => inside(() => f(...x))),
+				clearTimeout: e => e && (e.f = () => {}),
+				document: {
+					querySelector: () => null,
+					documentElement: {
+						dataset: {
+							get ready() {
+								return tab.mine ? "home" : "town";
+							}
+						}
+					}
+				},
+				msg(k) {
+					say(`${id} says ${k}`);
+					/* RULE 2: what is said is true at that moment */
+					if (k === "vsIsOff" && srv.on && said.off > said.on) bad.push(`2: it is said that nobody can see the home, and it is open (${T / 1e3})`);
+					if (k === "vsIsOn" && !srv.on && said.on > said.off && srv.closedAt < said.on && !dev.lock) bad.push(`2: it is said that friends can come, and it is closed (${T / 1e3})`);
+				}
+			};
+		tab.V = make(...NAMES.map(k => (k in world ? world[k] : none)));
+		tabs.push(tab);
+		return tab;
+	};
+	const mem = () => JSON.parse(dev.box.get("visit") || "{}"),
+		/* the home is open and should not be */
+		open1 = () => srv.on === true && (dev.lock || !mem().on),
+		away = x => {
+			const good = line.up && !line.bad && x.online,
+				was = ++moves;
+			x.hidden = true;
+			x.since = T;
+			x.V.due(true);
+			x.frozen = chance(0.5);
+			/* RULE 6: put away on a good line, and nobody else looks: what should be closed is closed all the same */
+			if (good && !seen().length)
+				after(50e3, () => {
+					if (moves === was && open1()) bad.push(`6: put away on a good line, and the home stays open (${T / 1e3})`);
+				});
+		},
+		back = x => {
+			x.hidden = x.frozen = false;
+			Object.assign(x, {lock: dev.lock, online: line.up});
+			for (const f of x.held.splice(0)) f();
+			if (T - x.since > 300e3) Object.assign(x.V, {asked: false, homeAt: -1e9});
+		},
+		end = x => {
+			if (!x.hidden) away(x);
+			x.dead = true;
+		},
+		press = (x, v) => {
+			const me = (said.last = {v, on: said.on});
+			said[v ? "on" : "off"] = T;
+			x.V.show(v).then(ok => (me.ok = ok));
+		},
+		lock = x => {
+			dev.lock = x.lock = !dev.lock;
+			said.lock = T;
+			if (x.lock) x.V.shut();
+			for (const o of live())
+				if (o !== x && !o.frozen)
+					after(5 + R() * 200, () => {
+						if (o.lock === dev.lock) return;
+						o.lock = dev.lock;
+						if (o.lock) o.V.shut();
+					});
+		};
+	/* ---- what can happen: [how often, what] ---- */
+	const one = (l, name, f) => () => {
+			if (!l().length) return;
+			const x = pick(l());
+			say(`${x.id}: ${name(x)}`);
+			f(x);
+		},
+		ACTS = [
+			[6, one(() => seen().filter(x => !x.lock), () => "見せる", x => press(x, true))],
+			[6, one(seen, () => "見せない", x => press(x, false))],
+			[4, one(seen, () => (dev.lock ? "the lock goes" : "the lock comes"), lock)],
+			[2, one(() => (dev.lock ? [] : seen()), () => "the lock comes, and it is put away at once", x => (lock(x), away(x)))],
+			[2, one(seen, () => "is put away", away)],
+			[4, one(() => live().filter(x => x.hidden), () => "is seen again", back)],
+			[2, one(live, () => "is loaded anew", x => (end(x), open(x.id)))],
+			[2, () => live().length < 3 && say(`${open("ABCDEFGHIJKLMNOPQRSTUVWXYZ"[tabs.length % 26]).id}: a new tab`)],
+			[1, one(() => (live().length > 1 ? live() : []), () => "is closed", end)],
+			[2, () => {
+				line.up = !line.up;
+				say(line.up ? "--- the line is back" : "--- no line");
+				for (const x of live()) after(R() * 3e3, () => (x.online = line.up));
+			}],
+			[4, () => {
+				line.bad = line.bad ? 0 : 0.35;
+				say(line.bad ? "--- a bad line" : "--- a good line");
+			}],
+			[2, one(seen, x => (x.mine ? "leaves My Home" : "goes to My Home"), x => (x.mine = !x.mine))],
+			[1, () => {
+				wrong = chance(0.5) ? 0 : (R() - 0.5) * 1e9;
+				say("--- the clock of the device is set to another time");
+			}],
+			[1, () => {
+				dev.items.push({t: "tree", x: dev.items.length % 20, z: 9, r: 0});
+			}],
+			/* この端末のデータも消す: when the app says that nothing stays behind, nothing may stay behind */
+			[0.6, one(seen, () => "deletes the data of the device", x => {
+				x.V.bye().then(ok => {
+					say(`${x.id}: ${ok ? "deleted" : "not deleted"}`);
+					if (!ok) return;
+					for (const o of live()) o.dead = true;
+					dev.box.clear();
+					said.wiped = true;
+					if (srv.on) bad.push(`1: the data are deleted, and the home is open (${T / 1e3})`);
+				});
+			})]
+		],
+		sum = ACTS.reduce((a, x) => a + x[0], 0),
+		happen = () => {
+			let r = R() * sum;
+			moves++;
+			for (const [w, f] of ACTS) if ((r -= w) < 0) return f();
+		};
+	/* once a second every tab that is seen looks (Presence.beat), and in between comes whatever is due */
+	const go = async until => {
+		while (T < until) {
+			let i = -1;
+			for (let j = 0; j < plan.length; j++) if (i < 0 || plan[j].t < plan[i].t || (plan[j].t === plan[i].t && plan[j].n < plan[i].n)) i = j;
+			const tick = Math.floor(T / 1e3 + 1) * 1e3,
+				next = Math.min(tick, until);
+			if (i >= 0 && plan[i].t <= next) {
+				const [e] = plan.splice(i, 1);
+				T = Math.max(T, e.t);
+				e.f();
+				await settle();
+				continue;
+			}
+			T = next;
+			if (T === tick)
+				for (const x of seen()) {
+					x.V.due();
+					await settle();
+				}
+		}
+	};
+	/* every second day is a wild one: a bad line, two or three tabs, and one thing follows close upon the other */
+	const wild = chance(0.5);
+	open("A");
+	if (wild) {
+		line.bad = 0.35;
+		while (live().length < 3 && chance(0.7)) open("ABC"[tabs.length]);
+	}
+	await go(300 + R() * 4e3);
+	for (let i = 3 + Math.floor(R() * 12); i && !said.wiped; i--) {
+		happen();
+		await settle();
+		await go(T + (chance(wild ? 0.8 : 0.5) ? R() * (wild ? 1200 : 3e3) : chance(0.7) ? R() * 25e3 : R() * 700e3));
+	}
+	/* ---- the evening: a good line, and somebody looks at the app. After twelve minutes everything has to be as it was said (a "no" of the server is asked again after ten) ---- */
+	line.up = true;
+	line.bad = 0;
+	say("--- evening: a good line");
+	if (said.wiped) {
+		await go(T + 90e3);
+		return {bad, log};
+	}
+	const eye = seen()[0] || live()[0] || open("Z");
+	if (eye.hidden) back(eye);
+	for (const x of live()) x.online = true;
+	const shut1 = () => !srv.on && !dev.lock && !!mem().on && !srv.late,
+		t0 = T;
+	let well = null,
+		open9 = 0;
+	while (T < t0 + 720e3) {
+		await go(T + 1e3);
+		if (open1()) open9 = T - t0;
+		if (open1() || shut1()) well = null;
+		else well ??= T;
+		/* nothing is on its way any more, and nothing has changed for three quarters of a minute */
+		if (well !== null && T - well > 45e3 && !plan.length) break;
+	}
+	if (said.wiped) return {bad, log};
+	/* RULE 3: the server has what the switch says; what has to be closed is closed within a minute */
+	if (open9 > 60e3 && !open1()) bad.push(`3: the home stays open for ${open9 / 1e3} s in the evening`);
+	if (open1()) bad.push(`3: in the end the home is open, the switch says ${mem().on}${dev.lock ? ", and it is locked" : ""}`);
+	if (shut1()) bad.push("3: in the end the home is closed, and the switch says that it is open");
+	/* RULE 4: 見せない was the last word */
+	if (said.last?.v === false && (srv.on || mem().on !== false)) bad.push(`4: 見せない was the last word, the home is ${srv.on ? "open" : "closed"}, the switch says ${mem().on}`);
+	/* RULE 5: 見せる was the last word, and it was said that it worked */
+	if (said.last?.v && said.last.ok && !dev.lock && !srv.on && !srv.late) bad.push("5: 見せる was the last word and it worked, and the home is closed");
+	return {bad, log, open9: open9 / 1e3, well: well === null ? null : (well - t0) / 1e3};
+}
+
+const t0 = Date.now(),
+	red = [],
+	well = [];
+let open9 = 0;
+for (let s = SEED; s < SEED + DAYS; s++) {
+	const r = await day(s);
+	if (r.well != null) well.push(r.well);
+	open9 = Math.max(open9, r.open9 || 0);
+	if (r.bad.length) red.push([s, r]);
+	if (SHOW) console.log(`day ${s}\n${r.log.join("\n")}\n`);
+}
+well.sort((a, b) => a - b);
+for (const [s, r] of red.slice(0, 5)) console.log(`FAIL  day ${s}: ${r.bad.join(" | ")}`);
+if (red.length) console.log(`${red.length} of ${DAYS} days end badly. Step by step: SHOW=1 node doortest.mjs 1 ${red[0][0]}`);
+else console.log(`${DAYS} days by chance: 見せない, the lock and a deleted phone always close the home. With a good line that takes ${open9} s at the most; everything is as the switch says after ${well[well.length >> 1] ?? 0} s, at the latest after ${well.at(-1) ?? 0} s (${Math.round((Date.now() - t0) / 1e3)} s)`);
+process.exit(red.length ? 1 : 0);

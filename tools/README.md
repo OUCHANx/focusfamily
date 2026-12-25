@@ -22,6 +22,7 @@ They end with exit 1 when something is wrong. Time: S = seconds, M = one to thre
 | `publish.mjs` | GitHub | S | every file is either needed by the site or named as not needed |
 | `workertest.mjs` | GitHub | S | the offline worker, with a stand-in browser |
 | `seatcheck.mjs` | GitHub | S | the app and the database have the same seats |
+| `doortest.mjs` | GitHub | S | the own home: 5,000 days by chance (several tabs, a bad line, the lock, words that arrive late), and what was closed stays closed; `SHOW=1 node doortest.mjs 1 <day>` shows one of them step by step |
 | `sql-test.mjs` | GitHub | M | every schema file, twice, and the rules of the database; `node sql-test.mjs 14` for one part |
 | `sql-test14.mjs` | started by `sql-test.mjs` | M | the part of it for schema14.sql and schema15.sql |
 | `sql-test16.mjs` | started by `sql-test.mjs` | S | the part of it for schema16.sql: visiting the home of a friend |

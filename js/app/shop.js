@@ -90,10 +90,12 @@ function renderAkari() {
 	if (el) el.innerHTML = `${ic("spark", "cur")}<b>${esc(MC.akari.toLocaleString())}</b> ${esc(t("akari"))}`;
 	const w = $("wallet");
 	if (!w.dataset.ok) {
-		w.innerHTML = [["akari", "spark", "", "wAk"], ...(PAY ? [["coins", "coin", "", "wCo"]] : [])]
+		const all = [["akari", "spark", "", "wAk"], ...(PAY ? [["coins", "coin", "", "wCo"]] : [])];
+		w.title = all.map(([k]) => t(k)).join("・");
+		w.innerHTML = all
 			.map(
 				([k, i, c, id]) =>
-					`<span title="${esc(t(k))}">${ic(i, c)}<span class="vh">${esc(t(k))}</span><b class="n" id="${id}"></b></span>`
+					`<span>${ic(i, c)}<span class="vh">${esc(t(k))}</span><b class="n" id="${id}"></b></span>`
 			)
 			.join("");
 		w.dataset.ok = 1;

@@ -39,7 +39,7 @@ They end with exit 1 when something is wrong. Time: S = seconds, M = one to thre
 | `firsttest.mjs` | by hand: first visit, hints, coach | XL | what surrounds the first visit: links, invited friends, returning students |
 | `navtest.mjs` | by hand: bar, その他, rooms | L | the one navigation, with real taps |
 | `calmtest.mjs` | by hand: the running session | L | the calm view and the dark picture |
-| `edgetest.mjs` | by hand: bar, sheets, cards | L | low and narrow screens, Tab, what covers what |
+| `edgetest.mjs` | by hand: bar, sheets, cards, lists | L | low and narrow screens, Tab, what covers what; a mouse that slips; the place of the keyboard in a list that is drawn anew |
 | `studytest.mjs` | by hand: to-do, own timetable, story | M | carrying over, 本番モード, every page of the story |
 | `logtest.mjs` | by hand: 記録 | L | records typed in, corrected, deleted, sums |
 | `plantest.mjs` | by hand: 受験・テスト | L | plan of the week, exams, the exam day, scores |
@@ -64,6 +64,7 @@ They end with exit 1 when something is wrong. Time: S = seconds, M = one to thre
 | `visittest.mjs` | by hand: the home of a friend, My Home, the place where one is | L | `way`: the question, going there, cheering, every way back, nothing of it on the device; `own`: はじめる, who came, the switch; `no`: turned off, locked, offline, wrong data, no 3D; `safe`: a home that was closed never opens by itself, what is taken over from others; `near`: large things never hide one of the two, the way back to the same chair; `pics`: four sizes, `NIGHT=1`, `EMPTY=1` |
 | `grouptest.mjs` | by hand: groups (start `mock-supabase.mjs` first) | M | making a group, joining with the code, a plan |
 | `movetest.mjs` | by hand: move, lock, deleting | L | the lock for families, a new phone, everything deleted |
+| `wipetest.mjs` | by hand: the sheet データを消す, the sign-in, a storage that is full | L | the hard cases of deleting: no room for a word, a key held down, two windows, the app closed before the answer, an older phone after a move, called off in the last moment |
 | `perf.mjs` | by hand: anything that draws | L | draws only when there is something to see, gives everything back |
 | `fallbacktest.mjs` | by hand: 3D files | L | the app starts when 3D files fail |
 | `hourtest.mjs` | by hand: light, sky | L | the four times of day |

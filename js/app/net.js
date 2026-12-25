@@ -2,10 +2,11 @@
 /* ---- links: written by tools/fmt.mjs ---- */
 import "./calm.js";
 import {I18N} from "./words.js";
+import {store} from "./store.js";
 import {SEATS} from "./seats.js";
 import {Presence} from "./presence.js";
 import {Friends} from "./friends.js";
-export {CFG, SUPABASE_JS, NET_LIMIT, netEnd, netFetch, New, Old};
+export {CFG, SUPABASE_JS, NET_LIMIT, netEnd, SignIn, netFetch, New, Old};
 /* ---- end of links ---- */
 /* ================= the live room: seat, people, chat, gifts and head counts =================
    What the student does happens on this device at once; Presence tells the server in the background and tries again when that fails.
@@ -37,6 +38,38 @@ const SIGN_OVER =
 	/refresh_token_(not_found|already_used)|session_(not_found|expired)|user_(not_found|banned)|invalid_grant|invalid refresh token/i;
 const notNow = () => new Response('{"msg":"rate limit"}', {status: 503});
 let fullAt = 0;
+/* Where the library keeps the sign-in. Left to itself it first tries whether it can write, and when the storage of the browser is full it does not even read the sign-in that is there: the student would be somebody
+   new at every start. Here what is there is always read. A new pass makes room for itself, and one that finds none is kept in memory (now) until there is some, or until another page has written a newer one */
+const SignIn = {
+	now: {},
+	getItem(k) {
+		const x = this.now[k],
+			raw = this.raw(k);
+		if (!x || x.old !== raw) {
+			delete this.now[k];
+			return raw;
+		}
+		this.setItem(k, x.raw);
+		return x.raw;
+	},
+	setItem(k, raw) {
+		if (store.fit(k, raw)) delete this.now[k];
+		else this.now[k] = {raw, old: this.raw(k)};
+	},
+	removeItem(k) {
+		delete this.now[k];
+		try {
+			localStorage.removeItem(k);
+		} catch (e) {}
+	},
+	raw(k) {
+		try {
+			return localStorage.getItem(k);
+		} catch (e) {
+			return null;
+		}
+	}
+};
 /* The library compares the end of its pass with the clock of this device, and the server names that end by its own clock. On a device that is behind (an old PC, a clock set back for a game) the library takes a pass for
    good that has run out, and never asks for a new one; on one that is ahead it asks for one before every call. So the hour of a new pass is counted here, by the clock of this device … */
 const ownHour = async r => {

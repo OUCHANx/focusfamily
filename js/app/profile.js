@@ -1,7 +1,7 @@
 /* The card of a person, the people of the room, and changed(), which draws everything anew. */
 /* ---- links: written by tools/fmt.mjs ---- */
 import "./reward.js";
-import {$, esc} from "./base.js";
+import {$, esc, keepFocus} from "./base.js";
 import {P, indoors, now, placeId, subjOf, t, visiting} from "./prefs.js";
 import {MAPS, ROOMS} from "./seats.js";
 import {Day, timed} from "./records.js";
@@ -182,7 +182,7 @@ function renderPeople() {
 		.filter(Boolean)
 		.sort((a, b) => ({me: 0, tab: 1, sample: 2})[a.p.kind] - {me: 0, tab: 1, sample: 2}[b.p.kind]);
 	$("peopleT").textContent = t("inRoom");
-	$("people").innerHTML = list
+	const rows = list
 		.map(({p, i}) => {
 			const smp = p.kind === "sample";
 			return UI.person({
@@ -195,6 +195,7 @@ function renderPeople() {
 			});
 		})
 		.join("");
+	keepFocus($("people"), () => ($("people").innerHTML = rows));
 }
 $("people").addEventListener("click", e => {
 	const b = e.target.closest("button[data-s]");

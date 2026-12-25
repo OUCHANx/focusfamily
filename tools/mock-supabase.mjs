@@ -3,6 +3,7 @@
    Open two origins (localhost and 127.0.0.1) to act as two users. The operator password here is "secret". For local testing only.
    node mock-supabase.mjs [last file] [port]: 11 = before schema12.sql, 12 = after it, 12b = after schema12b.sql too, 13-12b = schema13.sql without schema12b.sql, nothing = every file (or FF_SQL_MAX=11, MOCK_PORT=8791).
    Requests run as the database role the app has, under row level security, one after the other. There is no realtime.
+   An account that has deleted itself is gone, as on the real server: it is not made again, 403 user_not_found, and there is no new pass for it.
    Extra addresses for tests (GET):
      /mock/advance?min=25[&user=<id>]   lets time pass on the server for all stored times of seats, rooms, chat and gifts (one user only: just that seat)
      /mock/advance?min=25&world=1       the same, and the server's clock in the answers moves on too: use it when the clocks of all test pages are moved by the same time
@@ -19,7 +20,7 @@ const send=(res,code,body)=>{res.writeHead(code,{'content-type':'application/jso
 /* like PostgREST: a fresh transaction with the caller's id and role */
 const asUser=(uid,sql,vals)=>db.transaction(async tx=>{await tx.query(`select set_config('test.uid',$1,true)`,[uid]);await tx.exec(`set local role ${uid?'authenticated':'anon'}`);return tx.query(sql,vals)});
 const CODES={'42883':[404,'PGRST202'],'42P01':[404,'PGRST205'],'42501':[403,'42501']};
-let calls=[],net='ok',skew=0,passes=0;const aged={};
+let calls=[],net='ok',skew=0,passes=0;const aged={},gone=new Set();
 /* the times in the answers of the new functions follow the moved clock */
 const moved=x=>!skew||!x||typeof x!=='object'?x:Array.isArray(x)?x.map(moved):Object.fromEntries(Object.entries(x).map(([k,v])=>[k,['now','at','since','until','quiet'].includes(k)&&v>1e12?v+skew:k==='starts_at'&&v?new Date(Date.parse(v)+skew).toISOString():moved(v)]));
 /* and the times the pages send (sessions, promises) are brought back to the clock of the database */
@@ -46,16 +47,18 @@ http.createServer(async(req,res)=>{if(req.method==='OPTIONS')return send(res,204
     /* a page whose clock was moved by more than an hour asks for a new pass */
     const again=u.pathname==='/auth/v1/token'&&JSON.parse(body||'{}').refresh_token?.slice(1);
     if(u.pathname==='/auth/v1/signup'||again){if(net==='limit')return send(res,429,{code:'over_request_rate_limit',error_code:'over_request_rate_limit',msg:'Request rate limit reached'});
-      if(again&&net==='over')return send(res,400,{code:'refresh_token_not_found',error_code:'refresh_token_not_found',msg:'Invalid Refresh Token: Refresh Token Not Found'});
+      if(again&&(net==='over'||gone.has(again)))return send(res,400,{code:'refresh_token_not_found',error_code:'refresh_token_not_found',msg:'Invalid Refresh Token: Refresh Token Not Found'});
       const id=again||crypto.randomUUID();if(!again)await db.query('insert into auth.users values ($1)',[id]);const exp=Math.floor(Date.now()/1000)+3600;
       const at=b64({alg:'HS256',typ:'JWT'})+'.'+b64({sub:id,role:'authenticated',exp,jti:++passes,aud:'authenticated',is_anonymous:true})+'.sig';
       return send(res,200,{access_token:at,token_type:'bearer',expires_in:3600,expires_at:exp,refresh_token:'r'+id,user:{id,aud:'authenticated',role:'authenticated',is_anonymous:true,app_metadata:{},user_metadata:{},created_at:new Date().toISOString()}})}
+    if(u.pathname.startsWith('/auth/v1/user')&&gone.has(uid))return send(res,403,{code:'user_not_found',error_code:'user_not_found',msg:'User from sub claim in JWT does not exist'});
     if(u.pathname.startsWith('/auth/v1/user'))return send(res,200,{id:uid,aud:'authenticated',role:'authenticated',app_metadata:{},user_metadata:{}});
-    if(uid)await db.query('insert into auth.users values ($1) on conflict do nothing',[uid]);
+    if(uid&&!gone.has(uid))await db.query('insert into auth.users values ($1) on conflict do nothing',[uid]);
     console.log(req.method,decodeURIComponent(req.url).slice(0,160),uid.slice(0,6));
     const m=u.pathname.match(/^\/rest\/v1\/rpc\/(\w+)/);
     if(m){const fn=m[1],args=back(body?JSON.parse(body):{}),ks=Object.keys(args).filter(k=>/^\w+$/.test(k));const sql=`select * from public.${fn}(${ks.map((k,i)=>`${k}=>$${i+1}`).join(',')})`;
       const r=await asUser(uid,sql,ks.map(k=>args[k]===null||Array.isArray(args[k])?args[k]:typeof args[k]==='object'?JSON.stringify(args[k]):args[k]));
+      if(fn==='delete_my_account'&&uid)gone.add(uid);
       if(SETOF.has(fn))return send(res,200,skew?r.rows.map(x=>x.starts_at?{...x,...moved({starts_at:x.starts_at})}:x):r.rows);const row=r.rows[0];return send(res,200,row?moved(Object.values(row)[0]):null)}
     const t=u.pathname.match(/^\/rest\/v1\/(\w+)/);
     if(t&&req.method==='POST'){const rows=back([].concat(JSON.parse(body||'[]')));if(!rows.length)return send(res,201,[]);const cols=[...new Set(rows.flatMap(Object.keys))].filter(k=>/^\w+$/.test(k)).join(',');

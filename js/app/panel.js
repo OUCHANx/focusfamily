@@ -1,7 +1,7 @@
 /* The panel beside the picture: chosen seat, days until the exam, lists of people. */
 /* ---- links: written by tools/fmt.mjs ---- */
 import "./music.js";
-import {$, PHONE, dayKey, esc} from "./base.js";
+import {$, PHONE, dayKey, esc, keepFocus} from "./base.js";
 import {P, indoors, now, placeId, t} from "./prefs.js";
 import {MAP, ROOMS, SEATS, seatName} from "./seats.js";
 import {Day, sessions} from "./records.js";
@@ -38,15 +38,18 @@ const daysTo = d => Math.round((new Date(d + "T00:00:00") - new Date(dayKey(now(
 /* the next exam, or the one that goes on today; exLeft: days until its first day, 0 while it goes on */
 const nextExam = () => PLAN.coming(P.exams, dayKey(now()))[0];
 const exLeft = e => Math.max(0, daysTo(e.date));
+let cdWas = "";
 /* the days until the next exam: a line in the sheet of places and a mark on the chip of the town. Without a date there is nothing to say */
 function renderCountdown() {
 	drawDayRow();
 	const up = nextExam(),
 		el = $("cdcard");
 	el.hidden = !up;
-	el.innerHTML = up
+	const html = up
 		? `<a class="cd" href="#exam">${ic("calendar")}<span class="u-txt"><small>${esc(up.name)}</small> <b>${esc(exLeft(up) ? t("nvDays", {n: exLeft(up)}) : t("cdToday"))}</b></span></a>`
 		: "";
+	/* only when it says something else: whoever has gone there with the keyboard keeps the place */
+	if (html !== cdWas) el.innerHTML = cdWas = html;
 }
 /* the name of the place on the screen, as it stands on the chip */
 const hereName = () =>
@@ -222,7 +225,7 @@ function renderLists() {
 			return `<div class="zone"><span>${esc(t(k))}</span><span class="tr"><span class="fl" style="width:${((u / all) * 100).toFixed(0)}%"></span></span><span class="n">${u} / ${all}</span></div>`;
 		})
 		.join("");
-	$("grids").innerHTML = MAP.zones
+	const grids = MAP.zones
 		.map(
 			([z, k]) =>
 				`<p class="f">${esc(t(k))}</p><div class="grid">` +
@@ -234,6 +237,7 @@ function renderLists() {
 				`</div>`
 		)
 		.join("");
+	keepFocus($("grids"), () => ($("grids").innerHTML = grids));
 	renderCountdown();
 	renderPeople();
 }

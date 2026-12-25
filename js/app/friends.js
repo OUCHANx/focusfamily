@@ -2,7 +2,7 @@
 /* ---- links: written by tools/fmt.mjs ---- */
 import "./speaker.js";
 import {I18N} from "./words.js";
-import {$, esc, isUp, oneMain} from "./base.js";
+import {$, esc, isUp, keepFocus, oneMain} from "./base.js";
 import {store} from "./store.js";
 import {AVX, HCC, P, SKC, hash, now, setP, t} from "./prefs.js";
 import {MAPS, ROOMS} from "./seats.js";
@@ -23,7 +23,6 @@ import {Age, Safe} from "./safe.js";
 import {Lock} from "./lock.js";
 import {People} from "./people.js";
 import {Bar} from "./bar.js";
-import {keepFocus} from "./closet.js";
 import {changed} from "./profile.js";
 import {peopleParts, three} from "./files3d.js";
 import {No3D, switchMap, switching} from "./go.js";

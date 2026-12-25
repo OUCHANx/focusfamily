@@ -5,8 +5,8 @@ import {now} from "./prefs.js";
 import {Toast} from "./toast.js";
 import {Bar} from "./bar.js";
 import {Coach, Hint} from "./coach.js";
-export {$, oneMain, isUp, must, firstPaint, PHONE, WIDE, TIGHT, headOf, Float, esc, asset, DAY_FROM, ymd, studyDate,
-	dayKey, monthKey, dayDiff, copyOf, isObj};
+export {$, oneMain, keepFocus, isUp, must, firstPaint, PHONE, WIDE, TIGHT, headOf, Float, esc, asset, DAY_FROM, ymd,
+	studyDate, dayKey, monthKey, dayDiff, copyOf, isObj};
 /* ---- end of links ---- */
 const $ = id => document.getElementById(id);
 /* Safari before 16 has no rounded box on a canvas: the same box out of four arcs (the flat character, the pictures to share). r: one number, or one for each corner from the top left on */
@@ -38,6 +38,32 @@ const oneMain = el => {
 	const k = ONE.map(q => el.querySelector(q)).find(Boolean) || el.querySelector(".net-go");
 	for (const b of el.querySelectorAll(".main")) if (b !== k) b.classList.remove("main");
 };
+/* A list is drawn anew: whoever uses the keyboard stays on the same button. When that one is gone they go to the open tab, or to the nearest button that is left */
+function keepFocus(el, draw) {
+	const a = el.contains(document.activeElement) && document.activeElement.closest("button"),
+		all = () => [...el.querySelectorAll("button")],
+		at = a ? all().indexOf(a) : 0,
+		same =
+			a &&
+			(a.id
+				? "#" + a.id
+				: a
+						.getAttributeNames()
+						.filter(n => n.startsWith("data-"))
+						.map(n => `[${n}="${CSS.escape(a.getAttribute(n))}"]`)
+						.join(""));
+	draw();
+	if (!a || el.contains(document.activeElement)) return;
+	const near = all()
+		.map((b, i) => [Math.abs(i - at), b])
+		.filter(([, b]) => !b.disabled)
+		.sort(([x], [y]) => x - y)[0]?.[1];
+	((same && el.querySelector(same)) || el.querySelector("[role=tab][aria-selected=true]") || near)?.focus({
+		preventScroll: true
+	});
+}
+/* A mouse that slips a little while its button is down begins to drag a link away, and the browser gives no click then: nothing would open */
+addEventListener("dragstart", e => e.target.closest?.("a") && e.preventDefault());
 const isUp = id => !$(id).hidden && !$(id).classList.contains("docked");
 /* A sheet that has to be answered: neither Esc nor the Back button of a phone puts it away (closedby="none" in index.html). Chromium before 134 does not know that and lets a page refuse it only once,
    until something is pressed on the page again: there the sheet comes back at once, as long as it still has to be answered */

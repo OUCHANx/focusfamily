@@ -156,6 +156,8 @@ const Ask = {
 		b.classList.add("armed");
 	}
 };
+/* A key that is held down is one press. The keyboard repeats it by itself after a moment, and that must not be the second press on a button that asks for two */
+addEventListener("keydown", e => e.repeat && e.target.closest?.(".armed") && e.preventDefault(), true);
 /* the month of birth: asked in the same words wherever chat, friends or groups are opened for the first time. It stays on this device; the server hears it once and keeps
    only "13 or over: yes / no". Until it is answered an account is treated like one of a child */
 const Age = {

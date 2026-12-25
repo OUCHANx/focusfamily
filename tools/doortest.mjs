@@ -871,13 +871,15 @@ const frozen = (away, x) => (away(x), (x.frozen = true)),
 			if (!o.gone) d.bad.push("the student cannot delete the data of the device");
 			d.srv.on = false;
 		}],
-		["the data are being deleted, and the sheet is closed at once: nothing is deleted, and the home opens again", async d => {
+		["the data are being deleted, and the sheet is closed at once: nothing is deleted, and the home opens again within a few seconds (the phone may be put away then)", async d => {
 			d.press(d.a, true);
 			await d.wait(3e3);
 			const o = sheet(d);
 			await o.press(150);
 			o.close();
-			await d.wait(60e3);
+			await d.wait(5e3);
+			if (!d.srv.on) d.bad.push("the home does not open again at once");
+			await d.wait(55e3);
 			if (o.gone || o.line !== "wpStop") d.bad.push(`closed, and ${o.gone ? "deleted all the same" : "not said that it stays"}`);
 			if (!d.srv.on) d.bad.push("the home does not open again");
 		}],

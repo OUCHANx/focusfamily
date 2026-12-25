@@ -411,6 +411,8 @@ Object.assign(I18N.ja, {
 	wp1Off: "つながっているときに消せます。",
 	wp1No:
 		"サーバーから返事がありませんでした。電波のよい所で、もう一度「サーバーのデータをすべて消す」を押してください。",
+	wp1Not:
+		"サーバーのデータは、まだ消えていません。消すときは、「設定」の「データを消す」から、もう一度押してください。",
 	wp2: "2. この{dev}のデータ",
 	wp2P: "記録、キャラクター、マイホーム、あかり、設定を、すべて消します。もとには戻せません。",
 	wp2First:
@@ -482,6 +484,10 @@ const Wipe = {
 	/* this sheet is on the screen, and no other question of the app has taken its place */
 	get up() {
 		return !!$("askD")?.open && !!$("askB").querySelector("[data-w]");
+	},
+	/* what the sheet can offer has changed: drawn anew, unless one of its buttons is at work */
+	fresh() {
+		if (this.up && !this.run) this.draw();
 	},
 	/* it is not deleted this time: the sheet as it is now, and why, under the button k. Whoever has gone on to something else hears it in a line and keeps what is on the screen */
 	stays(why, k) {
@@ -560,6 +566,18 @@ const Wipe = {
 	},
 	async server() {
 		this.work("server", "wp1Doing");
+		/* the account can have gone to a new phone without this one knowing it: here only an empty shell would be deleted */
+		const m = await Presence.sb.rpc("move_state").then(
+			r => r.data,
+			() => {}
+		);
+		if (m?.state === "moved") {
+			this.run = null;
+			Presence.moveOn();
+			return this.up ? this.draw() : msg("wp1Moved");
+		}
+		/* until the answer is there (over) */
+		store.set("wiping", Presence.uid);
 		/* An answer can get lost when everything is gone already. Whoever asks again hears "ok" then, too: not through Friends.rpc, which asks nothing while the page believes there is no connection */
 		for (let i = 0; ; i++) {
 			const {data, error} = await Presence.sb.rpc("delete_my_account").then(
@@ -573,19 +591,48 @@ const Wipe = {
 			}
 			await new Promise(r => setTimeout(r, 1500));
 		}
-		this.lost = false;
 		store.set("wiped", Date.now());
+		await this.gone(true);
+	},
+	/* Everything on the server is deleted. here: by this page, or it has just found out that it was */
+	async gone(here = false) {
+		this.lost = false;
 		Presence.wiped = true;
 		Presence.moveOn();
-		await Presence.forget();
+		await Presence.forget(here);
 		/* what was still waiting to be sent */
 		for (const k of ["outbox", "evq", "fbq", "blockq"]) store.set(k, []);
+		store.set("wiping", "");
 		Chat.shut = [];
 		Net.render();
 		Safe.card();
 		this.run = null;
 		if (this.up) this.draw(true);
-		else msg("wp1Ok");
+		else if (here) msg("wp1Ok");
+	},
+	/* another window of this browser has done it (clock.js) */
+	heard() {
+		if (store.get("wiped", 0) && !Presence.wiped) this.gone();
+	},
+	/* Before this device signs in (Presence.connect): true when everything on the server is deleted, and then nobody signs up again without being asked. Another window has done it meanwhile, or this app was closed
+	   between the press and the answer: then the server is asked whether the account is still there */
+	async over(session) {
+		const u = store.get("wiping", ""),
+			here = !store.get("wiped", 0);
+		if (here && !u) return false;
+		if (here && session) {
+			const mine = session.user.id === u,
+				no = mine && (await Presence.sb.auth.getUser()).error;
+			if (no && no.code !== "user_not_found") throw no;
+			if (!no) {
+				store.set("wiping", "");
+				if (mine) msg("wp1Not");
+				return false;
+			}
+		}
+		if (here) store.set("wiped", Date.now());
+		await this.gone(here);
+		return true;
 	},
 	/* nothing of this app stays in the browser, except the mark of a stop */
 	async phone() {
@@ -608,7 +655,11 @@ const Wipe = {
 		this.work("phone", "wp1Doing");
 		const open = await Visit.bye(),
 			line = Presence.online ? "on" : "off";
-		if (off()) return;
+		if (off()) {
+			/* called off: the home opens again at once, and not only when the mark is old. The phone may be put away before that */
+			if (!this.turn) Visit.keep({bye: 0});
+			return;
+		}
 		/* friends could still see the home, and nobody could close it any more: said once, the next time it goes on. Said without a connection it is said again when there is one now and it did not work all the same:
 		   the sentence itself advises to try it with a connection */
 		if (open && (!this.told || (this.told === "off" && line === "on"))) {
@@ -629,12 +680,25 @@ const Wipe = {
 			]);
 		if (off()) return;
 		store.reloading = true;
+		const all = () => {
+				for (const k of Object.keys(localStorage))
+					if (
+						(k.startsWith(STORE_PRE) && k !== STORE_PRE + "gen") ||
+						k.startsWith("tomoshibi.v1.") ||
+						isKey(k)
+					)
+						localStorage.removeItem(k);
+			},
+			tell = () => localStorage.setItem(STORE_PRE + "gen", uid());
 		try {
-			/* other open tabs hear of it first and write nothing back */
-			localStorage.setItem(STORE_PRE + "gen", uid());
-			for (const k of Object.keys(localStorage))
-				if ((k.startsWith(STORE_PRE) && k !== STORE_PRE + "gen") || k.startsWith("tomoshibi.v1.") || isKey(k))
-					localStorage.removeItem(k);
+			/* other open tabs hear of it first and write nothing back. In a storage that is full to the last letter there is no room for this one word before the rest has gone */
+			try {
+				tell();
+			} catch (e) {
+				all();
+				tell();
+			}
+			all();
 			if (mark) localStorage.setItem(STORE_PRE + "mark", JSON.stringify({k: mark}));
 			for (const k of Object.keys(sessionStorage))
 				if (k.startsWith("focusfamily.")) sessionStorage.removeItem(k);

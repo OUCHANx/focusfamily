@@ -15,7 +15,7 @@ const STORE_PRE = "focusfamily.v1.",
 	STORE_BIG = new Set(["prefs", "gone", "sessions", "mycity", "days", "scores"]),
 	/* can be made again or belongs to this moment on this device: never in a backup */
 	STORE_TEMP = new Set(
-		"evq fbq outbox sessdel gone blockq chatsrv safesrv linkkey invitek movekey mark wiped slow3d tab gen undo test invite ginvite inviter inapp errn err0 news ntfd srv circle cheered cheerSeen invSeen".split(
+		"evq fbq outbox sessdel gone blockq chatsrv safesrv linkkey invitek movekey mark wiped wiping slow3d tab gen undo test invite ginvite inviter inapp errn err0 news ntfd srv circle cheered cheerSeen invSeen".split(
 			" "
 		)
 	);
@@ -117,6 +117,10 @@ const store = {
 	},
 	/* write a text; when there is no room, first the waiting usage events go, then old copies */
 	put(k, raw) {
+		return this.fit(STORE_PRE + k, raw);
+	},
+	/* the same for a key of any name (the sign-in: net.js) */
+	fit(key, raw) {
 		const free = [
 			() => localStorage.removeItem(STORE_PRE + "evq"),
 			() => {
@@ -127,7 +131,7 @@ const store = {
 		];
 		for (;;) {
 			try {
-				localStorage.setItem(STORE_PRE + k, raw);
+				localStorage.setItem(key, raw);
 				return true;
 			} catch (e) {
 				const f = free.shift();

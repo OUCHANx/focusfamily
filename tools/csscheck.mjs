@@ -196,6 +196,8 @@ const {file: SHEET} = sheet(ROOT),
 const LETTERS = rules.findLast(r => /^@media.*\dem\)/.test(r.head))?.head;
 /* a condition: only (min|max)-(width|height):…px from the list; two ways to write one border are two borders */
 function borders(cond, file, line) {
+	/* no border: always true, but only for browsers that can read it. index.html asks with it whether the 3D people are worth loading ahead (Safari 16.4) */
+	if (cond === "(width>0px)") return;
 	for (const [, how, side, n, unit] of cond.matchAll(/\(\s*(min|max)-(?:device-)?(width|height)\s*:\s*([\d.]+)([a-z]+)\s*\)/g)) {
 		if (unit === "em" && cond === LETTERS) continue;
 		const b = unit === "px" && BORDER[side].get(n);

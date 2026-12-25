@@ -4,7 +4,7 @@ import "./pictures.js";
 import {I18N} from "./words.js";
 import {$, copyOf, dayDiff, dayKey, esc, isObj, ymd} from "./base.js";
 import {STORE_PRE, STORE_TEMP, Saver, store} from "./store.js";
-import {CATS, MIGRATIONS, P, now, saveP, t, uid} from "./prefs.js";
+import {CATS, MIGRATIONS, P, now, setP, t, uid} from "./prefs.js";
 import {Rec, gone, joinSessions, outId, scores, sessions, track} from "./records.js";
 import {RUN, S} from "./clock.js";
 import {msg} from "./toast.js";
@@ -192,8 +192,7 @@ const Backup = {
 		return t("bkHead", {d: this.day(new Date()), n: sessions.length}) + "\n" + (await Pack.pack(o));
 	},
 	done(how) {
-		P.bk = {at: Date.now(), n: sessions.length};
-		saveP();
+		setP({bk: {at: Date.now(), n: sessions.length}});
 		track("backup", {how});
 		this.card();
 	},
@@ -249,8 +248,7 @@ const Backup = {
 	},
 	offer(el) {
 		const n = this.age();
-		P.bkAsk = dayKey(now());
-		saveP();
+		setP({bkAsk: dayKey(now())});
 		const d = document.createElement("div");
 		d.className = "bkr";
 		d.innerHTML = `<p role="status">${esc(t(P.bk ? "bkrAgo" : "bkrNone", {n}))}</p><button type="button" class="btn">${esc(t("bkrGo"))}</button>`;

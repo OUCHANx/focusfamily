@@ -3,7 +3,7 @@
 import "./look.js";
 import {I18N} from "./words.js";
 import {$, DAY_FROM, dayKey, esc, isUp, studyDate, ymd} from "./base.js";
-import {AVX, P, now, saveP, t} from "./prefs.js";
+import {AVX, P, indoors, now, setP, t} from "./prefs.js";
 import {MAPS} from "./seats.js";
 import {Day, sessions, track} from "./records.js";
 import {S, focusMs} from "./clock.js";
@@ -312,7 +312,7 @@ const Pic = {
 						subjCol(c, s).replace(/^var\((--[\w-]+)\)$/, (m, v) => css.getPropertyValue(v).trim()),
 					/* at the desk where I sit, when it is the place of this picture */
 					photo: async (w, h) =>
-						!P.city && !P.mine && !No3D.why && (!x.map || x.map === P.map) ? Map3D.photo?.(w, h) : null,
+						indoors() && !No3D.why && (!x.map || x.map === P.map) ? Map3D.photo?.(w, h) : null,
 					figure: async (w, h) => (No3D.why ? null : Faces.large(job(), w, h)),
 					face
 				});
@@ -344,8 +344,7 @@ const Film = {
 	on: false,
 	tm: 0,
 	back: null,
-	can: () =>
-		curView === "room" && !P.city && !P.mine && P.seat >= 0 && !No3D.why && !$("loading") && !!Map3D.film,
+	can: () => curView === "room" && indoors() && P.seat >= 0 && !No3D.why && !$("loading") && !!Map3D.film,
 	start() {
 		if (this.on || !this.can() || !Map3D.film(true)) return;
 		this.on = true;
@@ -404,28 +403,23 @@ addEventListener(
 );
 $("tester").onchange = e => {
 	const v = e.target.value.trim();
-	P.tester = /^[A-Za-z0-9_-]{0,16}$/.test(v) ? v : P.tester;
+	setP({tester: /^[A-Za-z0-9_-]{0,16}$/.test(v) ? v : P.tester});
 	e.target.value = P.tester;
-	saveP();
 };
 $("dim").onchange = e => {
-	P.dim = e.target.checked;
+	setP({dim: e.target.checked});
 	$("darkRow").hidden = !P.dim;
-	saveP();
 	wake();
 };
 $("dark").onchange = e => {
-	P.dark = e.target.checked;
-	saveP();
+	setP({dark: e.target.checked});
 };
 $("awake").onchange = e => {
-	P.awake = e.target.checked;
-	saveP();
+	setP({awake: e.target.checked});
 	Awake.sync();
 };
 $("endSnd").onchange = e => {
-	P.endSnd = e.target.checked;
-	saveP();
+	setP({endSnd: e.target.checked});
 	if (P.endSnd) Music.chime("focus");
 }; /* turning it on lets the student hear it once */
 /* the browser's permission question appears only here, after the student's own tap */
@@ -437,8 +431,8 @@ async function ntfSet(el) {
 			n.hidden = !x;
 		},
 		no = why => {
-			el.checked = P[k] = false;
-			saveP();
+			el.checked = false;
+			setP({[k]: false});
 			say(why);
 		};
 	say("");
@@ -453,8 +447,7 @@ async function ntfSet(el) {
 		}
 	}
 	if (p !== "granted") return no("ntfDenied");
-	P[k] = true;
-	saveP();
+	setP({[k]: true});
 	say("ntfOn");
 	track("ntf_on", {k});
 	Remind.again();
@@ -462,14 +455,12 @@ async function ntfSet(el) {
 }
 for (const el of document.querySelectorAll("[data-ntf]")) el.onchange = () => ntfSet(el);
 $("ntfQuiet").onchange = e => {
-	P.ntfQuiet = e.target.checked;
-	saveP();
+	setP({ntfQuiet: e.target.checked});
 };
 $("colors").onclick = e => {
 	const b = e.target.closest("button");
 	if (!b) return;
-	P.color = b.dataset.c;
-	saveP();
+	setP({color: b.dataset.c});
 	renderPrefs();
 	Presence.push();
 	changed();

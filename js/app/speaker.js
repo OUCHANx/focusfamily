@@ -3,7 +3,7 @@
 import {Chat} from "./chat.js";
 import {I18N} from "./words.js";
 import {$, esc} from "./base.js";
-import {P, saveP, t} from "./prefs.js";
+import {P, setP, t} from "./prefs.js";
 import {careStop} from "./calm.js";
 import {sheetYield} from "./places.js";
 import {Music} from "./music.js";
@@ -20,8 +20,7 @@ export {Speaker};
 Object.assign(I18N.ja, {vibeQ: "勉強するときの音は、どれにしますか？"});
 const VIBES = ["none", "rain", "cafe", "fire", "waves"];
 if (P.vibeAsked === undefined) {
-	P.vibeAsked = !!P.avatar;
-	saveP();
+	setP({vibeAsked: !!P.avatar});
 }
 const Speaker = {
 	open: false,
@@ -72,9 +71,7 @@ $("spkP").addEventListener("click", e => {
 	if (!b) return;
 	if (b.dataset.sp === "close") Speaker.close();
 	else if (b.dataset.vibe) {
-		P.vibeAsked = true;
-		P.amb = b.dataset.vibe === "none" ? {} : {[b.dataset.vibe]: 0.5};
-		saveP();
+		setP({vibeAsked: true, amb: b.dataset.vibe === "none" ? {} : {[b.dataset.vibe]: 0.5}});
 		Music.amb();
 		renderMix?.();
 		Speaker.render();
@@ -87,8 +84,7 @@ $("spkP").addEventListener("input", e => {
 	const r = e.target.closest("[data-amb]");
 	if (!r) return;
 	r.style.setProperty("--at", r.value + "%");
-	P.amb = {...(P.amb || {}), [r.dataset.amb]: +r.value / 100};
-	saveP();
+	setP({amb: {...(P.amb || {}), [r.dataset.amb]: +r.value / 100}});
 	Music.amb();
 	renderMix?.();
 });
@@ -101,8 +97,7 @@ $("chatP").addEventListener("click", async e => {
 	}
 	if (T.closest("[data-ch=on]")) {
 		if (P.chatYes) return Chat.yes();
-		P.chatOff = false;
-		saveP();
+		setP({chatOff: false});
 		Chat.render();
 		return;
 	}

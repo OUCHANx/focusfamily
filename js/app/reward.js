@@ -3,7 +3,7 @@
 import {dayStamp, dayTask, dayText} from "./today.js";
 import {I18N} from "./words.js";
 import {$, Float, dayKey, esc, ymd} from "./base.js";
-import {P, now, saveP, t, uid} from "./prefs.js";
+import {P, now, setP, t, uid} from "./prefs.js";
 import {Day, Rec, closetNew, setClosetNew, timed, track} from "./records.js";
 import {S} from "./clock.js";
 import {rewardActs, rewardWire} from "./timer.js";
@@ -75,8 +75,7 @@ Object.assign(I18N.ja, {
 if (timed.length) {
 	/* saved data from before: the closet and the explanation of あかり are not news any more */
 	if (!P.closetOpen || !P.akTold) {
-		P.closetOpen = P.akTold = true;
-		saveP();
+		setP({closetOpen: true, akTold: true});
 	}
 }
 /* the character of the student, as a small round picture. Drawn in one place: the reward card, the welcome card */
@@ -121,8 +120,7 @@ const Tomorrow = {
 			f = new File([text], t("tmFile", {d: ymd(d)}), {type: "text/calendar"});
 		/* the app on the home screen of an iPhone cannot download: there the share sheet takes the file */
 		if (!(await giveFile(f, onIos() && Install.on))) return "";
-		P.planD = dayKey(now());
-		saveP();
+		setP({planD: dayKey(now())});
 		track("plan", {h: d.getHours()});
 		return t("tmDone", {h: d.getHours() + ":" + String(d.getMinutes()).padStart(2, "0")});
 	}
@@ -169,8 +167,7 @@ const OFFERS = [
 		/* the exam date, for whoever chose 受験 and has none yet, on three cards at most */
 		due: () => P.goal === "juken" && !P.exams.length && (P.examAsk || 0) < 3,
 		offer(el) {
-			P.examAsk = (P.examAsk || 0) + 1;
-			saveP();
+			setP({examAsk: (P.examAsk || 0) + 1});
 			rewardLink(el, "rwExam", "rwExam", () => {
 				el.hidden = true;
 				PlanSheet.open();
@@ -194,8 +191,7 @@ function careLine(day) {
 	if (k === "night") {
 		const d = dayKey(now());
 		if (P.nightD === d) return "";
-		P.nightD = d;
-		saveP();
+		setP({nightD: d});
 		return t("rwNight");
 	}
 	return k === "row"
@@ -314,9 +310,8 @@ function rewardCard(el, html, foot) {
 /* the very first reward: three short cards. What was earned and what あかり are for; the character is born and gets a name; tomorrow, and what is open now. とばす and ✕ end them at any point */
 const First = {
 	open(el, glow, body, o) {
-		P.akTold = true;
-		if (!P.read?.[1]) P.ch1 = 1;
-		saveP();
+		setP({akTold: true});
+		if (!P.read?.[1]) setP({ch1: 1});
 		this.card(el, 1, glow + rewardBody(body), "rwNext", () => this.born(el, o));
 	},
 	card(el, n, html, label, go) {

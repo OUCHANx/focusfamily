@@ -4,7 +4,7 @@ import {Circle} from "./circle.js";
 import {I18N} from "./words.js";
 import {$, dayKey, esc} from "./base.js";
 import {store} from "./store.js";
-import {P, now, saveP, t} from "./prefs.js";
+import {P, now, setP, t} from "./prefs.js";
 import {msg} from "./toast.js";
 import {Presence} from "./presence.js";
 import {Chat} from "./chat.js";
@@ -163,8 +163,7 @@ const Age = {
 		);
 	},
 	later() {
-		P.birthLater = dayKey(now());
-		saveP();
+		setP({birthLater: dayKey(now())});
 	},
 	/* at, later: what the two buttons do; without `later` there is one. The lists begin ten years ago; the button waits until both are chosen */
 	form(at, later, title = t("ageT")) {
@@ -189,8 +188,7 @@ const Age = {
 		const y = el.querySelector("[data-born=y]").value,
 			m = el.querySelector("[data-born=m]").value;
 		if (!y || !m) return false;
-		P.birth = `${y}-${m.padStart(2, "0")}`;
-		saveP();
+		setP({birth: `${y}-${m.padStart(2, "0")}`});
 		await Chat.sendAge(true);
 		Chat.sendOff();
 		if (!Chat.grown()) Safe.kid();
@@ -265,8 +263,7 @@ const Safe = {
 	/* under 13: no numbers about the use are kept, and none are sent */
 	kid() {
 		if (!P.ana) return;
-		P.ana = false;
-		saveP();
+		setP({ana: false});
 		store.set("evq", []);
 	},
 	async set(x) {

@@ -3,7 +3,7 @@
 import "./timerview.js";
 import {I18N} from "./words.js";
 import {$, isUp} from "./base.js";
-import {P, now, saveP, t} from "./prefs.js";
+import {P, indoors, now, setP, t} from "./prefs.js";
 import {S, askHold, endArm, focusMs, goalMs, hasEnd} from "./clock.js";
 import {myPhase, todoList} from "./todo.js";
 import {Presence} from "./presence.js";
@@ -111,7 +111,7 @@ const Calm = {
 			if (done != null) $(id).style.setProperty("--p", Math.max(0, Math.min(1, done)).toFixed(4));
 		}
 		const n =
-			myPhase() === "focus" && !P.city && !P.mine
+			myPhase() === "focus" && indoors()
 				? occ.filter(p => p && p.kind === "tab" && p.phase === "focus").length
 				: 0;
 		const here = n
@@ -184,8 +184,7 @@ const Calm = {
 		if (this.tip == null) {
 			this.tip = (P.calmN || 0) < this.TIPS;
 			if (this.tip) {
-				P.calmN = (P.calmN || 0) + 1;
-				saveP();
+				setP({calmN: (P.calmN || 0) + 1});
 			}
 		}
 		$("fvTip").hidden = !this.tip;

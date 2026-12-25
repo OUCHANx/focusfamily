@@ -2,7 +2,7 @@
 /* ---- links: written by tools/fmt.mjs ---- */
 import {Presence} from "./presence.js";
 import {dayKey} from "./base.js";
-import {COLORS, L, NOW, P, hash, now} from "./prefs.js";
+import {COLORS, DICT, NOW, P, hash, indoors, now, setPlace} from "./prefs.js";
 import {SEATS} from "./seats.js";
 import {S, saveS} from "./clock.js";
 import {msg} from "./toast.js";
@@ -209,12 +209,12 @@ function seating() {
 				)
 			),
 			i = [...apart, ...near, ...all.slice(from), ...all.slice(0, from)].find(i => fits(i, false));
-		if (i != null) take(i, {...p, name: L.names[p.ni], kind: "sample"});
+		if (i != null) take(i, {...p, name: DICT.names[p.ni], kind: "sample"});
 	}
 }
 /* somebody sits next to me: elbow to elbow, or across the same table. Sample people count, so that nobody needs a friend for a quest */
 const besideMe = () => {
-	const me = !P.mine && !P.city && SEATS[P.seat];
+	const me = indoors() && SEATS[P.seat];
 	return (
 		!!me &&
 		occ.some(
@@ -236,7 +236,8 @@ function freeSeat() {
 	if (!pool.length) {
 		pool = all.filter(i => fits(i, false));
 		if (!pool.length) return -1;
-		P.solo = false;
+		/* sit() follows at once and keeps it */
+		setPlace({solo: false}, {keep: false});
 	}
 	const table = i => SEATS.filter(s => s.grp[0] === SEATS[i].grp[0] && s.grp[1] === SEATS[i].grp[1]).length,
 		big = Math.min(4, Math.max(...pool.map(table))),

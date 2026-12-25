@@ -4,7 +4,7 @@ import {Toast, msg} from "./toast.js";
 import {I18N} from "./words.js";
 import {$, dayKey, esc} from "./base.js";
 import {store} from "./store.js";
-import {NOW, P, now, saveP, subjOf, t} from "./prefs.js";
+import {NOW, P, atDesk, now, setP, subjOf, t} from "./prefs.js";
 import {MAPS} from "./seats.js";
 import {Day, record, timed, track} from "./records.js";
 import {MAX_WATCH, PAUSE_MAX, RUN, S, Tabs, askHold, focusMs, goalMs, hasEnd, pausesLeft, saveS, setS, setSetupOpen,
@@ -40,7 +40,7 @@ const curSubj = () => subjOf($("subj").value) || P.subjects[0] || {id: "", name:
 /* sh: a shared session, {len, seg: when it began on this device, due: when it began on the server's clock} */
 function start(mk, mv, sh) {
 	if (S.phase !== "idle" || askHold) return;
-	if (!(P.mine && P.homeSit) && (!inRoom() || (P.seat < 0 && !autoSeat()))) return;
+	if (!atDesk() && (!inRoom() || (P.seat < 0 && !autoSeat()))) return;
 	if (!Tabs.take()) return;
 	$("reward").hidden = true;
 	/* 「座りました」 and the card of somebody I looked at are old news in a running session */
@@ -49,13 +49,12 @@ function start(mk, mv, sh) {
 	renderProf();
 	const sj = curSubj(),
 		it = picked();
-	P.curSubj = sj.id;
 	/* the to-do keeps the subject and the length it was started with */
 	if (it) {
 		it.subj = sj.id;
 		if (S.mode) it.min = target();
 	}
-	saveP();
+	setP({curSubj: sj.id});
 	setS({
 		phase: "focus",
 		mode: S.mode,
@@ -368,8 +367,7 @@ function finish(complete, o = {}) {
 	if (curView === "log") renderLog();
 	track("finish", {min: m, complete: !!complete});
 	if (!P.fin1 && (complete || m >= 25)) {
-		P.fin1 = true;
-		saveP();
+		setP({fin1: true});
 		track("first_finish", {min: m});
 	}
 	renderAsk();
@@ -433,7 +431,7 @@ function startAgain() {
 /* after a break: an invitation that stays until it is used or closed. If the reward card is still open it already offers the same button. */
 function showNext() {
 	const el = $("reward"),
-		seated = (P.seat >= 0 && !P.city && !P.mine) || (!!P.mine && !!P.homeSit);
+		seated = Bar.seated();
 	if (!el.hidden || !seated || S.phase !== "idle") return;
 	const same = [S.mode ? t("min", {n: S.was?.mode || target()}) : t("mWatch"), subjOf(S.subj)?.name]
 		.filter(Boolean)

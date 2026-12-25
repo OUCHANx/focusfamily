@@ -2,7 +2,7 @@
 /* ---- links: written by tools/fmt.mjs ---- */
 import "./places.js";
 import {$} from "./base.js";
-import {P, saveP} from "./prefs.js";
+import {P, setP} from "./prefs.js";
 export {Music};
 /* ---- end of links ---- */
 /* ---------- music: small tunes made in the browser, one per building (changeable) ---------- */
@@ -227,8 +227,7 @@ const Music = (() => {
 	const next = id => {
 		const s = station(id),
 			n = ST[(ST.indexOf(s) + 1) % ST.length];
-		P.music = {...(P.music || {}), [id]: n};
-		saveP();
+		setP({music: {...(P.music || {}), [id]: n}});
 		if (id === here() || !$("bcard").hidden) play(n);
 	};
 	/* ambient mixer (P.amb, 0..1 each): rain, cafe, fire, waves, birds — made from noise and short tones, mixed under the music */
@@ -382,8 +381,7 @@ const Music = (() => {
 		chime,
 		unlock,
 		set: (id, s) => {
-			P.music = {...(P.music || {}), [id]: s};
-			saveP();
+			setP({music: {...(P.music || {}), [id]: s}});
 			if (id === here()) play(s);
 		},
 		sync: () => {

@@ -4,7 +4,7 @@ import "./panel.js";
 import {I18N} from "./words.js";
 import {$, PHONE, asset, esc} from "./base.js";
 import {merge3, store} from "./store.js";
-import {P, t} from "./prefs.js";
+import {P, indoors, t} from "./prefs.js";
 import {timed, track} from "./records.js";
 import {Toast, msg} from "./toast.js";
 import {sheetYield} from "./places.js";
@@ -98,7 +98,7 @@ function renderAkari() {
 	/* a counter appears when it means something: あかり with the first reward. The days of study are not a counter up here: they stand in 記録 and in the sheet of today's goal */
 	const show = {wAk: timed.length > 0, ...(PAY ? {wCo: timed.length > 0} : {})};
 	for (const k in show) $(k).parentElement.hidden = !show[k];
-	w.hidden = (!P.city && !P.mine) || !Object.values(show).some(Boolean);
+	w.hidden = indoors() || !Object.values(show).some(Boolean);
 	rollTo($("wAk"), MC.akari);
 	if (PAY) rollTo($("wCo"), MC.coins || 0);
 }

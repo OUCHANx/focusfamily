@@ -3,7 +3,7 @@
 import {Shared} from "./together.js";
 import {I18N} from "./words.js";
 import {$, dayKey, esc} from "./base.js";
-import {P, now, saveP, subjOf, t, uid} from "./prefs.js";
+import {P, now, saveP, setP, subjOf, t, uid} from "./prefs.js";
 import {Day, Plan, sessions, timed} from "./records.js";
 import {RUN, S, askHold, focusMs, goalMs, hasEnd, saveS} from "./clock.js";
 import {msg} from "./toast.js";
@@ -45,6 +45,7 @@ function todoList() {
 		/* written before its words were read */
 		if (!x.done && !x.subj && !x.min) Object.assign(x, LOG.guess(x.t, P.subjects));
 	}
+	/* the list was only read: what is ticked, written or started keeps it */
 	P.todo = T;
 	return T.items;
 }
@@ -66,16 +67,16 @@ function pickTodo(x) {
 	if (RUN(S.phase)) return;
 	$("memo").value = S.memo = x?.t || "";
 	if (x) {
-		if (testOn()) P.testOn = false;
+		if (testOn()) setP({testOn: false});
 		if (subjOf(x.subj)) {
-			$("subj").value = S.subj = P.curSubj = x.subj;
+			$("subj").value = S.subj = x.subj;
+			setP({curSubj: x.subj});
 			memoHint();
 		}
 		if (x.min) S.mode = S.custom = x.min;
-		P.tdTip = 1;
+		setP({tdTip: 1});
 		if (curView !== "room") msg("tdPicked", {x: x.say || x.t});
 	}
-	saveP();
 	saveS();
 	renderTodo();
 	changed();
@@ -171,8 +172,7 @@ document.addEventListener("click", e => {
 		pl = e.target.closest("[data-tdpl],[data-tdplx]")?.dataset;
 	if (pl?.tdplx) {
 		const k = dayKey(now());
-		P.planX = {k, ids: [...(P.planX?.k === k ? P.planX.ids : []), pl.tdplx]};
-		saveP();
+		setP({planX: {k, ids: [...(P.planX?.k === k ? P.planX.ids : []), pl.tdplx]}});
 		renderTodo();
 	} else if (pl) {
 		const r = Plan.today().find(x => x.id === pl.tdpl),

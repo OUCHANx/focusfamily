@@ -3,7 +3,7 @@
 import "./shop.js";
 import {$, esc} from "./base.js";
 import {store} from "./store.js";
-import {P, now, saveP, t} from "./prefs.js";
+import {P, now, setP, t} from "./prefs.js";
 import {track} from "./records.js";
 import {msg} from "./toast.js";
 import {Net, Presence} from "./presence.js";
@@ -313,9 +313,7 @@ const Chat = {
 		`<p class="note">${esc(t("chRulesP"))}</p><ul class="chrules">${["chR1", "chR2", "chR3", "chR4"].map(k => `<li>${esc(t(k))}</li>`).join("")}</ul>`,
 	/* yes to the rules; from here on others can write to this student */
 	yes() {
-		P.chatYes = true;
-		P.chatOff = false;
-		saveP();
+		setP({chatYes: true, chatOff: false});
 		track("chat_on");
 		this.sendOff();
 		this.render();
@@ -515,8 +513,7 @@ const Chat = {
 		if (r === "ok") {
 			this.say("");
 			if (!P.chatKnown) {
-				P.chatKnown = true;
-				saveP();
+				setP({chatKnown: true});
 				this.render();
 			}
 			this.poll().then(() => this.newest());
@@ -528,8 +525,7 @@ const Chat = {
 	},
 	/* a line that was reported is not shown here any more */
 	hide(id) {
-		P.chatHide = [...(P.chatHide || []), id].slice(-200);
-		saveP();
+		setP({chatHide: [...(P.chatHide || []), id].slice(-200)});
 		this.list = this.list.filter(x => x.id !== id);
 		this.dot();
 		this.render();

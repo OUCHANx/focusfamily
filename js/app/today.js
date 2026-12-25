@@ -198,6 +198,7 @@ document.addEventListener("click", e => {
 $("day").addEventListener("click", e => {
 	if (e.target.closest(".close") || e.target === $("day")) $("day").close();
 });
+/* done: false while the slider still moves; letting go keeps the goal */
 const setGoal = (n, done) => {
 	P.goalMin = DAY.goalFit(n);
 	delete P.goalPlan;

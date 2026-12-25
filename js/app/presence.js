@@ -4,7 +4,7 @@ import {CFG, New, Old, SUPABASE_JS, netEnd, netFetch} from "./net.js";
 import {I18N} from "./words.js";
 import {$, Float, dayKey, esc, firstPaint} from "./base.js";
 import {store} from "./store.js";
-import {P, now, saveP, t} from "./prefs.js";
+import {P, indoors, now, saveP, setPlace, t} from "./prefs.js";
 import {ROOMS, seatName} from "./seats.js";
 import {EV_KNOWN, News, Rec, outId, timed, track, track1} from "./records.js";
 import {PAUSE_MAX, S, askHold, focusMs, goalMs, hasEnd} from "./clock.js";
@@ -450,7 +450,7 @@ const Presence = {
 	/* ---------- where we are ---------- */
 	/* the place this screen shows; in the town and at home only while a session keeps the seat */
 	want() {
-		return (!P.city && !P.mine) || (P.seat >= 0 && S.phase !== "idle") ? P.map : null;
+		return indoors() || (P.seat >= 0 && S.phase !== "idle") ? P.map : null;
 	},
 	/* what is running now, as lengths in seconds: the server counts with its own clock */
 	state() {
@@ -576,9 +576,7 @@ const Presence = {
 			/* no chair is left: a running session goes on without one, and it is asked for again every minute */
 			this.noSeatAt = performance.now();
 			if (S.phase === "idle") {
-				P.seat = -1;
-				P.solo = false;
-				saveP();
+				setPlace({seat: -1});
 				/* after a session that went on without a chair: that message waits until the reward card is closed */
 				if (!this.gone) msg(a.shut ? "m_noChairSolo" : "m_full");
 				changed();
@@ -590,7 +588,7 @@ const Presence = {
 		this.gone = false;
 		if (this.seat0 !== seat) {
 			const eye = Map3D.eyeOn;
-			P.seat = setSel(this.seat0);
+			setPlace({seat: setSel(this.seat0)});
 			setProfFor(-1);
 			const on = S.phase !== "idle" && S.phase !== "break";
 			if (other) msg("m_roomMoved");
@@ -602,10 +600,9 @@ const Presence = {
 			} else Map3D.focus?.(P.seat);
 		} else if (other) msg("m_roomMoved");
 		if (solo && P.solo && !a.solo) {
-			P.solo = false;
+			setPlace({solo: false});
 			if (this.seat0 === seat) msg("m_soloNo");
 		}
-		saveP();
 		changed();
 		await this.sendProfile().catch(() => {});
 		return true;
@@ -692,8 +689,7 @@ const Presence = {
 			if (P.seat >= 0) return this.once();
 		}
 		if (own && solo && !a.solo && P.solo && P.seat === seat) {
-			P.solo = false;
-			saveP();
+			setPlace({solo: false});
 			msg("m_soloNo");
 			changed();
 		}
@@ -714,8 +710,8 @@ const Presence = {
 		this.seat0 = -1;
 		this.drop();
 		if (S.phase === "idle") {
-			P.seat = setSel(-1);
-			P.solo = false;
+			/* not kept: the other screen can be a tab of this browser, which shares what is saved and sits on that chair */
+			setPlace({seat: setSel(-1)}, {keep: false});
 			Map3D.setEye?.(false);
 		}
 		msg(P.seat < 0 ? "m_elsewhere" : "m_elsewhere2");

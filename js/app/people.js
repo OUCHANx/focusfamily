@@ -4,7 +4,7 @@ import "./move.js";
 import {I18N} from "./words.js";
 import {$, esc} from "./base.js";
 import {store} from "./store.js";
-import {P, saveP, t} from "./prefs.js";
+import {P, setP, t} from "./prefs.js";
 import {sessions, track} from "./records.js";
 import {S} from "./clock.js";
 import {msg} from "./toast.js";
@@ -306,11 +306,12 @@ let goExam = "";
 if (!P.src) {
 	const s = new URLSearchParams(location.search).get("s") || "",
 		from = (/^https:\/\/([^/]+)/.exec(document.referrer) || [])[1] || "";
-	P.src = /^(line|x|ig|qr|card|home)$/.test(s)
-		? s
-		: {line: "line", x: "x", instagram: "ig"}[InApp.kind] ||
-			(from === "t.co" ? "x" : /(^|\.)instagram\.com$/.test(from) ? "ig" : "other");
-	saveP();
+	setP({
+		src: /^(line|x|ig|qr|card|home)$/.test(s)
+			? s
+			: {line: "line", x: "x", instagram: "ig"}[InApp.kind] ||
+				(from === "t.co" ? "x" : /(^|\.)instagram\.com$/.test(from) ? "ig" : "other")
+	});
 	if (!P.avatar && !sessions.length) track("source", {s: P.src});
 }
 {

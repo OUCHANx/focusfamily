@@ -3,7 +3,7 @@
 import "./files3d.js";
 import {I18N} from "./words.js";
 import {$, TIGHT} from "./base.js";
-import {P, saveP, t} from "./prefs.js";
+import {P, indoors, setPlace, t} from "./prefs.js";
 import {MAPS, setSeats} from "./seats.js";
 import {track1} from "./records.js";
 import {S, setSetupOpen} from "./clock.js";
@@ -77,8 +77,7 @@ async function goPlace(k) {
 		return;
 	}
 	if (k === "my" && P.seat >= 0) {
-		P.seat = -1;
-		P.solo = false;
+		setPlace({seat: -1});
 		Presence.leave();
 	}
 	if (P.homeSit && k !== "my") homeSit(false);
@@ -86,10 +85,8 @@ async function goPlace(k) {
 	setSetupOpen(false);
 	foldOnWay();
 	try {
-		P.city = k === "city";
-		P.mine = k === "my";
+		setPlace(k === "city" ? {town: true} : {home: true});
 		setSel(-1);
-		saveP();
 		if (P.city) Presence.counts();
 		await rebuild3D();
 	} finally {
@@ -101,7 +98,7 @@ const foldOnWay = () => S.phase !== "idle" && TIGHT.matches && window.setFold?.(
 /* moving rooms keeps the timer running; only the seat is given up */
 let switching = false;
 async function switchMap(id) {
-	if (!MAPS[id] || switching || (id === P.map && !P.city && !P.mine)) return;
+	if (!MAPS[id] || switching || (id === P.map && indoors())) return;
 	if (P.homeSit) homeSit(false);
 	if (!isOpen(id)) {
 		openCard("m:" + id);
@@ -122,19 +119,15 @@ async function switchMap(id) {
 		Travel.start(id);
 		try {
 			if (P.seat >= 0 && S.phase === "idle") {
-				P.seat = -1;
-				P.solo = false;
+				setPlace({seat: -1});
 				await Presence.leave();
 			}
-			P.city = P.mine = false;
-			saveP();
+			setPlace({room: id});
 			/* coming back into the same building with a different room number picked: move to that room */
 			const pk = (P.roomPick || {})[id];
 			if (pk && Presence.online && Presence.room !== id + "-" + pk) {
 				if (P.seat >= 0) {
-					P.seat = -1;
-					P.solo = false;
-					saveP();
+					setPlace({seat: -1});
 					await Presence.leave();
 				}
 				await Presence.move();
@@ -151,19 +144,17 @@ async function switchMap(id) {
 		msg("m_moveExam");
 		return;
 	}
-	P.city = P.mine = false;
+	/* out of the town or My Home; the new room comes when the old chair is given back */
+	setPlace({room: P.map});
 	switching = true;
 	$("maps").setAttribute("aria-busy", "true");
 	Travel.start(id);
 	try {
 		if (P.seat >= 0) {
-			P.seat = -1;
-			P.solo = false;
-			saveP();
+			setPlace({seat: -1});
 			await Presence.leave();
 		}
-		P.map = id;
-		saveP();
+		setPlace({room: id});
 		setSeats(id);
 		setSel(-1);
 		await Presence.move();
@@ -223,7 +214,7 @@ const No3D = {
 			keepFiles();
 		}
 		const net = why === "net",
-			out = P.city || P.mine;
+			out = !indoors();
 		c.querySelector("h2").hidden = !net;
 		c.querySelector("h2").textContent = t("n3Net");
 		c.querySelector("p").textContent = t(

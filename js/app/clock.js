@@ -4,7 +4,7 @@ import {track} from "./records.js";
 import {I18N} from "./words.js";
 import {$} from "./base.js";
 import {STORE_BIG, STORE_PRE, store} from "./store.js";
-import {P, now, saveP, uid} from "./prefs.js";
+import {now, placeNow, setPlace, uid} from "./prefs.js";
 import {renderTodo} from "./todo.js";
 import {loop} from "./timerview.js";
 import {drawShop, renderAkari} from "./shop.js";
@@ -159,10 +159,7 @@ const Tabs = {
 			this.look();
 			return;
 		}
-		if (T.at) {
-			[P.map, P.seat, P.city, P.mine, P.homeSit, P.solo] = T.at;
-			saveP();
-		}
+		if (T.at) setPlace({at: T.at});
 		track("tab_take");
 		/* without locks the page that opens now must find the session free, or it would take its own old number for another tab */
 		if (!this.can) this.name("");
@@ -198,7 +195,7 @@ const saveS = () => {
 	const run = RUN(S.phase);
 	if (run) {
 		if (!Tabs.mine()) return;
-		S.at = [P.map, P.seat, !!P.city, !!P.mine, !!P.homeSit, !!P.solo];
+		S.at = placeNow();
 	}
 	if (S.phase !== "idle" && !askHold) S.hb = now();
 	/* another tab waits for the shared start: its mark stays in what is saved */

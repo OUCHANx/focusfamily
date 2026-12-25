@@ -2,7 +2,7 @@
 /* ---- links: written by tools/fmt.mjs ---- */
 import {$, asset, esc} from "./base.js";
 import {store} from "./store.js";
-import {P, hash, myLook, saveP, t} from "./prefs.js";
+import {P, hash, indoors, myLook, setP, setPlace, t} from "./prefs.js";
 import {MAP, MAPS, SEATS, signOf} from "./seats.js";
 import {S} from "./clock.js";
 import {msg} from "./toast.js";
@@ -115,7 +115,7 @@ async function buildScene() {
 			peopleParts(),
 			(P.city && add("modifiers/TessellateModifier").catch(() => {}), placeParts()),
 			PLACES[P.city ? "town" : P.mine ? "my" : P.map](),
-			!P.city && !P.mine && PLACES.kit(),
+			indoors() && PLACES.kit(),
 			HQ &&
 				Promise.all(
 					[
@@ -537,10 +537,10 @@ async function buildScene() {
 	   byHour(f) runs f with the row of GRADE now, and again when another time of day begins (Map3D.hour) */
 	/* the place of this scene: the page may already name the next one while this one is still on the screen */
 	const HERE = P.map,
-		always = !P.city && !P.mine && NIGHT_ROOMS.includes(HERE) && "night",
+		always = indoors() && NIGHT_ROOMS.includes(HERE) && "night",
 		partNow = () => always || dayPart();
 	let part = partNow(),
-		flow = P.city || P.mine ? flowOf() : null,
+		flow = indoors() ? null : flowOf(),
 		G4 = flow ? flowRow(flow) : GRADE[part];
 	const hourly = [],
 		byHour = (f, k) => {
@@ -2231,8 +2231,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			W.jx = W.jz = 0;
 			W.tx = null;
 			W.ry += Math.PI;
-			P.walk = {x: W.x, z: W.z, ry: W.ry};
-			saveP();
+			setP({walk: {x: W.x, z: W.z, ry: W.ry}});
 			act(k);
 			setTimeout(() => {
 				W.busy = false;
@@ -2343,8 +2342,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			else {
 				lt = 0;
 				if (CITY) {
-					P.walk = {x: W.x, z: W.z, ry: W.ry};
-					saveP();
+					setP({walk: {x: W.x, z: W.z, ry: W.ry}});
 				}
 			}
 		};
@@ -5471,7 +5469,7 @@ void main(){
 			});
 			for (let i = 0; i < SEATS.length; i++)
 				for (const c of ["eye", "shoulder", "front", "wide"]) {
-					P.seat = i;
+					setPlace({seat: i}, {keep: false});
 					cam = c;
 					glide = null;
 					yaw = 0;
@@ -5503,7 +5501,8 @@ void main(){
 						}
 					out.push([i, c, +(near / n).toFixed(2), camPick.top && c !== "eye" ? 1 : 0]);
 				}
-			[P.seat, cam] = keep;
+			setPlace({seat: keep[0]}, {keep: false});
+			cam = keep[1];
 			return out;
 		};
 	const moveOn = () => {
@@ -6095,7 +6094,7 @@ void main(){
 		Map3D.shots = () => {
 			const was = [P.seat, good];
 			const out = SEATS.map((s, i) => {
-				P.seat = i;
+				setPlace({seat: i}, {keep: false});
 				seating();
 				good = {key: "", list: []};
 				goodShots();
@@ -6118,7 +6117,8 @@ void main(){
 						]
 					: [i, s.zone, "none"];
 			});
-			[P.seat, good] = was;
+			setPlace({seat: was[0]}, {keep: false});
+			good = was[1];
 			seating();
 			return out;
 		};

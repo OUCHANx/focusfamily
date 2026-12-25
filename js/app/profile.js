@@ -2,7 +2,7 @@
 /* ---- links: written by tools/fmt.mjs ---- */
 import "./reward.js";
 import {$, esc} from "./base.js";
-import {P, now, subjOf, t} from "./prefs.js";
+import {P, indoors, now, subjOf, t} from "./prefs.js";
 import {MAPS, ROOMS} from "./seats.js";
 import {Day, timed} from "./records.js";
 import {S} from "./clock.js";
@@ -69,7 +69,7 @@ function profDraw(html) {
 }
 function renderProf() {
 	const el = $("prof"),
-		seen = sel >= 0 && sel === profFor && !P.city && !P.mine ? occ[sel] : null,
+		seen = sel >= 0 && sel === profFor && indoors() ? occ[sel] : null,
 		card = seen?.kind === "tab" && Presence.online ? Presence.card(seen) : null,
 		/* what the room says of a person is newer than the card */
 		p = card
@@ -284,7 +284,7 @@ const renderMaps = () => {
 	]
 		.map(
 			([id, a, b]) =>
-				`<button type="button" data-map="${id}" aria-pressed="${id === "city" ? !!P.city : id === "my" ? !!P.mine : !P.city && !P.mine && P.map === id}"><b>${esc(t(a))}</b><span>${esc(t(b))}</span></button>`
+				`<button type="button" data-map="${id}" aria-pressed="${id === "city" ? !!P.city : id === "my" ? !!P.mine : indoors() && P.map === id}"><b>${esc(t(a))}</b><span>${esc(t(b))}</span></button>`
 		)
 		.join("");
 };

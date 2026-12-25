@@ -4,7 +4,7 @@ import {Ntf, late, sayStay, start} from "./timer.js";
 import {I18N} from "./words.js";
 import {$, esc} from "./base.js";
 import {store} from "./store.js";
-import {NOW, P, now, t} from "./prefs.js";
+import {NOW, P, indoors, now, t} from "./prefs.js";
 import {MAPS} from "./seats.js";
 import {sessions, track} from "./records.js";
 import {S, Tabs, askHold, fmt, saveS, setS, setupOpen} from "./clock.js";
@@ -177,7 +177,7 @@ const Shared = {
 		const o = store.raw("tab");
 		/* standing up, another place, another screen or tab: the waiting is over */
 		if (o && o !== Tabs.id) return this.cede();
-		if (P.seat < 0 || P.city || P.mine || Presence.away) return this.drop();
+		if (P.seat < 0 || !indoors() || Presence.away) return this.drop();
 		if (this.left() <= 0) this.go();
 	},
 	go(walked) {

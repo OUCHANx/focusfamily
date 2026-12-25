@@ -3,7 +3,7 @@
 import "./backup.js";
 import {I18N} from "./words.js";
 import {$, asset, esc} from "./base.js";
-import {CATS, P, now, saveP, t} from "./prefs.js";
+import {CATS, P, now, setP, t} from "./prefs.js";
 import {MAPS} from "./seats.js";
 import {Day, sessions, timed, track} from "./records.js";
 import {S} from "./clock.js";
@@ -159,8 +159,7 @@ const Road = {
 		for (const id of open)
 			if (!had.includes(id) && !got.some(x => x.k === "look" && x.id === id)) got.push({k: "look", id});
 		if (open.join() !== had.join() || !P.lookOn) {
-			P.lookOn = open;
-			saveP();
+			setP({lookOn: open});
 		}
 		return got;
 	},
@@ -295,9 +294,7 @@ const openLooks = () => {
 };
 /* saved data from before the road: what is open already is not news. The chapters that wait there are marked on the road, without a dot in the menu */
 if (!P.lookOn || !Number.isFinite(P.stSeen)) {
-	P.lookOn ||= openLooks();
-	if (!Number.isFinite(P.stSeen)) P.stSeen = totalMin();
-	saveP();
+	setP({lookOn: P.lookOn || openLooks(), stSeen: Number.isFinite(P.stSeen) ? P.stSeen : totalMin()});
 }
 /* the first chapter is the present for the first session. It never stands on the reward card itself: it is offered once that card is closed, and until it was answered; later it waits under 物語 */
 Object.assign(I18N.ja, {
@@ -341,8 +338,7 @@ const Ch1 = {
 		};
 	},
 	done() {
-		P.ch1 = 2;
-		saveP();
+		setP({ch1: 2});
 	},
 	/* the card of the next session comes instead */
 	yield() {
@@ -363,10 +359,8 @@ async function openBook(ch) {
 	bookCh = ch;
 	bookPg = 0;
 	drawBook();
-	P.read = P.read || {};
-	if (!P.read[ch]) track("story_read", {n: ch});
-	P.read[ch] = 1;
-	saveP();
+	if (!P.read?.[ch]) track("story_read", {n: ch});
+	setP({read: {...(P.read || {}), [ch]: 1}});
 	updateMenu();
 	try {
 		$("book").showModal();
@@ -451,8 +445,7 @@ function renderStory() {
 	Road.full = false;
 	Road.draw();
 	if (m > (P.stSeen || 0)) {
-		P.stSeen = m;
-		saveP();
+		setP({stSeen: m});
 		updateMenu();
 	}
 	if (!Story.mod)
@@ -471,8 +464,7 @@ Object.assign(I18N.ja, {spEdit: "名前を変える", spOk: "決める"});
 /* the name of the character stays on this device. Words of despair are not kept as a name: the numbers to call open instead */
 const nameSprite = el => {
 	if (careStop(el)) return false;
-	P.spName = el.value.replace(/\s+/g, " ").trim().slice(0, 10);
-	saveP();
+	setP({spName: el.value.replace(/\s+/g, " ").trim().slice(0, 10)});
 	return true;
 };
 $("spriteForm").onsubmit = e => {

@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-wa2LQSi6lMYJRUjDETsCX04Cayj2gW45swyQGR21mT0=' 'sha256-Dk+iFEvEkXIuQk2oMXtdZ+rg+tnQSCiSOkCG/PoMeKs=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-le3lKqe3mrfduO8fvNwoMP7j1+1BQK3r4Kl2k/DEQUQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-wa2LQSi6lMYJRUjDETsCX04Cayj2gW45swyQGR21mT0=' 'sha256-Dk+iFEvEkXIuQk2oMXtdZ+rg+tnQSCiSOkCG/PoMeKs=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-ViTcciBz6XDBcpQZbIQigp4XlKo2tRI+ukCznkpH43o='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -3007,7 +3007,7 @@ dialog.sheet{
 	margin-inline:calc(var(--space-3)*-1)
 }
 /* a line between rows without a picture begins with the words */
-.setp .u-row:not(:has(.u-tile,.sjdot))::before,#gc .u-row::before{
+.setp .u-row:not(:has(.u-tile,.sjdot))::before,:is(#gc,#pc) .u-row::before{
 	left:var(--space-3)
 }
 .setp .u-group>p.note{
@@ -48810,11 +48810,13 @@ const Film = {
 	on: false,
 	tm: 0,
 	back: null,
+	room: null /* the picture it was started in */,
 	can: () =>
 		curView === "room" && !P.city && !P.mine && P.seat >= 0 && !No3D.why && !$("loading") && !!Map3D.film,
 	start() {
 		if (this.on || !this.can() || !Map3D.film(true)) return;
 		this.on = true;
+		this.room = Map3D.film;
 		this.back = document.activeElement;
 		window.setFold?.(true);
 		Calm.show();
@@ -48828,8 +48830,9 @@ const Film = {
 		this.tm = setInterval(() => this.draw(), 250);
 	},
 	draw() {
-		/* a card, a question or another page has come: it is more important. A room that is built anew (the phone took the picture away) ends it too, before anybody else can be seen */
+		/* a card, a question or another page has come: it is more important. A room that was built anew (the phone took the picture away) knows nothing of the film and shows everybody */
 		if (
+			this.room !== Map3D.film ||
 			!this.can() ||
 			isUp("reward") ||
 			isUp("bcard") ||
@@ -49070,8 +49073,8 @@ async function giveFile(f, share) {
 			await navigator.share({files: [f]});
 			return "shared";
 		} catch (e) {
-			/* refused, although it said that it can: the file is saved instead */
-			if (e.name === "AbortError") return false;
+			/* closed again, or still open after a second tap. Every other refusal comes although it said that it can: the file is saved instead */
+			if (e.name === "AbortError" || e.name === "InvalidStateError") return false;
 		}
 	}
 	const a = document.createElement("a");

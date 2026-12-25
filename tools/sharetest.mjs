@@ -163,7 +163,7 @@ if (on("c")) {
 		await v.press("#pcGo");
 		return [await file, await v.p.evaluate(() => /保存しました/.test(document.getElementById("toast").textContent))].join();
 	};
-	ok("c: a closed sheet is silent", (await press("AbortError")) === ",false");
+	ok("c: a closed sheet is silent, a second tap while it is open too", (await press("AbortError")) === ",false" && (await press("InvalidStateError")) === ",false");
 	const kept = await press("NotAllowedError");
 	ok("c: a refused sheet: the file is saved instead, and it is said", kept === "focusfamily-2026-12-23.png,true", kept);
 	ok("c: nothing wider than a narrow phone", await v.p.evaluate(() => document.querySelector("#pc").scrollWidth <= document.querySelector("#pc").clientWidth + 1));

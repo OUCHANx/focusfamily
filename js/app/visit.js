@@ -8,7 +8,8 @@ import {AVX, P, hash, now, placeNow, setPlace, t, visiting} from "./prefs.js";
 import {S} from "./clock.js";
 import {Toast, msg} from "./toast.js";
 import {Presence} from "./presence.js";
-import {closeCard} from "./room.js";
+import {occ} from "./seating.js";
+import {closeCard, inRoom, sit} from "./room.js";
 import {CATALOG, MC, onHouse} from "./shop.js";
 import {Friends, faceOf} from "./friends.js";
 import {Safe} from "./safe.js";
@@ -171,6 +172,7 @@ const Visit = {
 			if (switching || this.busy()) return;
 			start(g);
 			await walk(() => {
+				g.chair = this.of ? this.of.chair : P.seat;
 				giveSeat();
 				g.from = this.of?.from || placeNow();
 				this.guest = g;
@@ -190,7 +192,7 @@ const Visit = {
 			if (this.of) Map3D.arrive?.();
 		}
 	},
-	/* back to where the student was. on: the way leads on at once, so the town between is not drawn */
+	/* back to where the student was, on the same chair when nobody has taken it. on: the way leads on at once, so the town between is not drawn */
 	async end(on) {
 		const g = this.of;
 		if (!g || switching) return;
@@ -202,6 +204,7 @@ const Visit = {
 		} finally {
 			Travel.end();
 		}
+		if (g.chair >= 0 && P.seat < 0 && inRoom() && !occ[g.chair]) sit(g.chair);
 	},
 	/* that way led nowhere (a room that is not open, no free chair): the picture of the friend's garden goes all the same */
 	mend() {

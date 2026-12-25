@@ -2,6 +2,8 @@
      node visittest.mjs way      the question, going there, cheering, coming back, the back button, a reload
      node visittest.mjs own      from the own home, the bar of the app, はじめる, who came, what is sent, the switch in 設定
      node visittest.mjs no       what must not happen: turned off, unfriended, locked, no connection, while focusing, wrong data, an older database, without 3D
+     node visittest.mjs safe     a home that was closed never opens by itself: two windows, a save that comes late, the lock for families, a new phone; what the app leaves out, and what it must not leave out
+     node visittest.mjs near     large things in front of the door never hide one of the two (four sizes), the same home once more, back to the same chair, a slow line
      node visittest.mjs pics     pictures at four sizes, by day and by night, with a full and an empty garden (tools/shots/visit-*.png); also what a picture costs
    Every visit is drawn in 3D; the other places are not (?3d is only in the address of whoever goes somewhere). */
 import path from "path";
@@ -393,6 +395,203 @@ if (PART === "no") {
 	await page(S);
 	await W(1000);
 	await ok("an older database: no word about homes", !/遊びに行ける家/.test(await text(S, "#friends")) && !(await S.evaluate(() => __t.Visit.on)));
+}
+
+if (PART === "safe") {
+	const Y = await user("127.0.0.1", "ゆい", {...base, color: "#5fae7c", avatar: {hair: 4, hc: 4, skin: 0, eyes: 1}}, {vp: PHONE.viewport}),
+		S = await user("localhost", "そら", base, {vp: PHONE.viewport});
+	await ok("both are online", (await online(Y)) && (await online(S)));
+	for (const p of [Y, S]) {
+		await until(() => p.evaluate(() => __t.Friends.ready && !__t.switching && __t.Circle.lv >= 16), 30e3);
+		await toTown(p);
+	}
+	await pals(Y, S);
+	const y = await uid(Y),
+		/* what the server says: is the home open? */
+		open = async () => (await sql(`select shown from homes where user_id='${y}'`))[0]?.shown === true,
+		/* time to look at the garden again, without waiting for the minute between two saves */
+		soon = p => p.evaluate(() => (__t.Visit.sentAt = __t.Visit.lookAt = __t.Visit.holdAt = -1e9)),
+		lock = (p, v) => p.evaluate(v => (v ? Object.defineProperty(__t.Lock, "on", {get: () => true, configurable: true}) : delete __t.Lock.on), v),
+		more = (p, x) => p.evaluate(x => __t.MC.items.push({k: 900 + x, t: "flower", x, z: 19, r: 0, p: 1}), x);
+	/* ---- what the app takes over from others ---- */
+	const own = await Y.evaluate(async () => {
+		const V = __t.Visit,
+			AVM = await import("/js/avatar.js"),
+			mine = V.mine(),
+			odd = V.look({top: {id: "constructor", color: "__proto__"}, hair: {id: "__proto__"}, headwear: {id: AVM.CATALOG.find(x => x.slot === "top").id}}),
+			gone = [];
+		for (const s of AVM.SLOTS)
+			for (const x of AVM.CATALOG.filter(x => x.slot === s)) if (V.look({[s]: {id: x.id, color: null}})[s]?.id !== x.id && AVM.normalize({v: AVM.AVATAR_V, [s]: {id: x.id, color: null}})[s]?.id === x.id) gone.push(x.id);
+		return {
+			first: [mine.items.length, V.read({items: mine.items}).items.length],
+			clothes: gone,
+			strange: JSON.stringify([odd.headwear, odd.top?.id === "constructor", odd.hair?.id === "__proto__", !!V.look([]) && !!V.look("x") && !!V.look(null)]),
+			one: V.read({items: Array.from({length: 400}, () => ["tree", 9, 9, 0])}).items.length,
+			house: V.read({items: [["tree", 0, 0, 0], ["bench", 4, 5, 0], ["tree", 5, 5, 0]]}).items.map(i => i.x + "," + i.z).join(" ")
+		};
+	});
+	await ok("the first garden arrives with everything in it", own.first[0] > 0 && own.first[0] === own.first[1], own.first.join());
+	await ok("every piece of clothing arrives, too", !own.clothes.length, own.clothes.slice(0, 5).join());
+	await ok("a hat that is a shirt, names from inside the language: left out", own.strange === "[null,false,false,true]", own.strange);
+	await ok("400 things on one place are one, and nothing stands on the house", own.one === 1 && own.house === "5,5", own.one + " | " + own.house);
+	/* ---- two windows of the same student ---- */
+	await Y.evaluate(() => __t.Visit.show(true));
+	await ok("見せる: open", await open());
+	const Y2 = await user("127.0.0.1", "ゆい", base, {ctx: Y.context(), vp: PHONE.viewport});
+	await until(() => Y2.evaluate(() => __t.Visit?.mem.on === true), 20e3);
+	await ok("a second window knows that it is open", await Y2.evaluate(() => __t.Visit.mem.on === true));
+	await online(Y2);
+	await until(() => Y2.evaluate(() => __t.Circle.lv >= 16), 20e3);
+	await Y2.evaluate(() => __t.Visit.show(false));
+	await ok("見せない in the second window: closed", !(await open()));
+	await more(Y, 1);
+	await soon(Y);
+	await W(4000);
+	await ok("…and a new flower in the first window does not open it again", !(await open()) && !(await Y.evaluate(() => __t.Visit.mem.on)));
+	await Y2.close();
+	/* ---- a save on a slow line comes after 見せない ---- */
+	await online(Y);
+	await Y.evaluate(() => __t.Visit.show(true));
+	await ok("open again", await open());
+	let held = null;
+	await Y.route("**/rpc/home_save", async r => {
+		const p = r.request().postDataJSON()?.p;
+		if (p && !("on" in p) && !held) {
+			await new Promise(go => (held = go));
+		}
+		await r.continue();
+	});
+	await more(Y, 2);
+	await soon(Y);
+	await until(() => held, 9e3);
+	await ok("a new flower is on its way", !!held);
+	await Y.evaluate(() => __t.Visit.show(false));
+	await ok("見せない meanwhile: closed", !(await open()));
+	held?.();
+	await W(1500);
+	await ok("…the late save does not open it", !(await open()) && (await Y.evaluate(() => __t.Visit.mem.on)) === false, await Y.evaluate(() => JSON.stringify(__t.Visit.mem)));
+	/* on, off, on, off: the last one counts */
+	await Y.evaluate(() => Promise.all([true, false, true, false].map(v => __t.Visit.show(v))));
+	await ok("four quick taps: the last one counts", !(await open()));
+	await Y.evaluate(() => Promise.all([true, false, true].map(v => __t.Visit.show(v))));
+	await ok("three quick taps: open", await open());
+	/* ---- the lock for families ---- */
+	await lock(Y, true);
+	await soon(Y);
+	await until(async () => !(await open()), 9e3);
+	await ok("the lock for families closes the home", !(await open()));
+	await more(Y, 3);
+	await soon(Y);
+	await W(3000);
+	await ok("…it stays closed as long as the lock is on", !(await open()));
+	await lock(Y, false);
+	await soon(Y);
+	await until(open, 9e3);
+	await ok("…and is open again afterwards, as the student wanted it", await open());
+	/* a phone that knows nothing yet (the account has moved there), already locked */
+	await lock(Y, true);
+	await Y.evaluate(() => {
+		__t.Visit.keep({on: undefined, held: undefined, sent: undefined});
+		__t.Visit.knew = null;
+	});
+	await soon(Y);
+	await until(async () => !(await open()), 12e3);
+	await ok("a new phone with the lock on asks and closes it, too", !(await open()), await Y.evaluate(() => JSON.stringify(__t.Visit.mem)));
+	await lock(Y, false);
+	await soon(Y);
+	await until(open, 9e3);
+	/* a phone that has forgotten everything, without a lock: the switch says how it is */
+	await Y.evaluate(() => {
+		__t.Visit.keep({on: undefined, held: undefined, sent: undefined});
+		__t.Visit.knew = null;
+	});
+	await until(() => Y.evaluate(() => __t.Visit.mem.on === true), 9e3);
+	await Y.evaluate(() => (location.hash = "#prefs/data"));
+	await see(Y, "#pvHome");
+	await ok("a phone that knows nothing asks once: the switch in 設定 is on", await Y.evaluate(() => document.getElementById("homeOn").checked));
+	/* somebody whom the operator has stopped can still close it */
+	await sql(`insert into user_bans (user_id, n, until, key) values ('${y}', 1, now() + interval '7 days', md5('test')); update chat_members set banned_until = now() + interval '7 days' where user_id = '${y}'`);
+	await Y.evaluate(() => __t.Safe.read());
+	await ok("a stopped student: the stop is known", await Y.evaluate(() => !!__t.Safe.ban() && !__t.Visit.on));
+	await W(600);
+	await ok("…still finds the switch, and can close the home with it", (await see(Y, "#pvHome", 4000)) && (await Y.evaluate(() => (document.getElementById("homeOn").click(), __t.Visit.line.then(() => true)))) && !(await open()), await Y.evaluate(() => JSON.stringify([__t.Visit.mem, __t.msgs.slice(-2)])));
+}
+
+if (PART === "near") {
+	const [Y, S] = await two();
+	await ready(S, "town");
+	await pals(Y, S);
+	await Y.evaluate(() => __t.Visit.show(true));
+	const h = await handle(Y),
+		G = {
+			"a tree house": [["treehouse", 3, 6, 0]],
+			"a café": [["cafe", 3, 6, 0]],
+			"three trees": [["tree", 2, 6, 0], ["tree", 4, 6, 0], ["tree", 5, 6, 0]],
+			"a small forest": [["tree", 0, 6, 0], ["sakura", 1, 6, 0], ["tree", 2, 6, 0], ["lamp", 3, 6, 0], ["sakura", 4, 6, 0], ["tree", 5, 6, 0], ["lamp", 5, 5, 0], ["tree", 5, 4, 0], ["sakura", 5, 3, 0], ["gazebo", 1, 7, 0], ["treehouse", 4, 7, 0]]
+		};
+	for (const [name, items] of Object.entries(G)) {
+		await garden(Y, items);
+		await ok(name + ": sent", (await Y.evaluate(() => __t.Visit.send())) === "ok");
+		await S.evaluate(h => __t.Visit.go(h), h);
+		await there(S);
+		const out = [];
+		for (const [w, hh] of [[390, 844], [320, 568], [844, 390], [1280, 800]]) {
+			await S.setViewportSize({width: w, height: hh});
+			await until(() => S.evaluate(() => !__t.Map3D.pair().hid), 12e3);
+			const x = await S.evaluate(() => __t.Map3D.pair());
+			out.push([`${w}x${hh}`, x.hid, x.away, x.az]);
+			if (name === "a small forest") await shot(S, `near-${w}`);
+		}
+		await ok(name + " in front of the door hides nobody, at four sizes", out.every(o => !o[1]), JSON.stringify(out));
+		await S.setViewportSize(PHONE.viewport);
+		await S.evaluate(() => __t.Visit.end());
+		await ready(S, "town");
+	}
+	/* ---- the same home once more ---- */
+	await S.evaluate(h => __t.Visit.go(h), h);
+	await there(S);
+	await page(S);
+	await S.evaluate(h => __t.Visit.go(h), h);
+	await W(500);
+	await ok("the home where one is already: the panel closes and the garden is there", !(await see(S, "#friends", 300)) && (await S.evaluate(() => !!__t.Visit.of && __t.Map3D.pair().step === 2)));
+	await S.evaluate(() => __t.Visit.end());
+	await ready(S, "town");
+	/* ---- a slow line: the way begins before the answer ---- */
+	let late = null;
+	await S.route("**/rpc/home_visit", async r => {
+		await new Promise(go => (late = go));
+		await r.continue();
+	});
+	await S.evaluate(h => void __t.Visit.go(h), h);
+	await W(1200);
+	await ok("a slow line: the way to the friend begins at once", /ゆいさんの家に向かっています/.test(await text(S, "#travel")), await text(S, "#travel"));
+	late();
+	await there(S);
+	await S.evaluate(() => __t.Visit.end());
+	await ready(S, "town");
+	await Y.evaluate(() => __t.Visit.show(false));
+	await S.evaluate(() => (__t.msgs.length = 0));
+	late = null;
+	await S.evaluate(h => void __t.Visit.go(h), h);
+	await until(() => late, 5e3);
+	await W(1200);
+	late();
+	await until(() => said(S, "いまは、この家に行けません"), 9e3);
+	await until(() => S.evaluate(() => document.getElementById("travel").hidden), 9e3);
+	await ok("…and when the answer is no: the sentence, and the town as before", (await said(S, "いまは、この家に行けません")) && (await S.evaluate(() => document.getElementById("travel").hidden && __t.placeId() === "city" && !__t.Visit.of)));
+	await S.unroute("**/rpc/home_visit");
+	/* ---- from a chair and back to it ---- */
+	await Y.evaluate(() => __t.Visit.show(true));
+	await S.evaluate(() => __t.switchMap("grand"));
+	await ready(S, "room:grand");
+	await until(() => S.evaluate(() => (__t.sit(20), __t.P.seat === 20)), 9e3);
+	await until(() => S.evaluate(() => __t.Presence.room), 9e3);
+	await S.evaluate(h => __t.Visit.go(h), h);
+	await there(S);
+	await ok("on a visit nobody holds a chair", await S.evaluate(() => __t.P.seat < 0));
+	await S.evaluate(() => __t.Visit.end());
+	await ready(S, "room:grand");
+	await ok("back from the visit on the same chair", !!(await until(() => S.evaluate(() => __t.P.seat === 20), 9e3)), await S.evaluate(() => __t.P.seat));
 }
 
 if (PART === "pics") {

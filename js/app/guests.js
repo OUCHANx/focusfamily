@@ -129,10 +129,17 @@ function guests(site, my) {
 				side = new THREE.Vector3(you.z - pos.z, 0, pos.x - you.x).normalize();
 			for (const [g, k] of low) if (k) size(g, 0);
 			for (const [g, b] of room) if (b.distanceToPoint(pos) < 0.7) out.add(g);
-			for (const p of [you, stand]) {
+			const wide = [-0.28, 0, 0.28],
+				mid = {x: (you.x + stand.x) / 2, z: (you.z + stand.z) / 2};
+			/* each of them, and the air between the two: a post there would cut the picture in two */
+			for (const [p, l] of [
+				[you, wide],
+				[stand, wide],
+				[mid, [-0.36, -0.18, 0, 0.18, 0.36]]
+			]) {
 				const hits = new Map();
 				for (const y of [0.5, 1, 1.5])
-					for (const k of [-0.28, 0, 0.28]) {
+					for (const k of l) {
 						const d = new THREE.Vector3(p.x, y, p.z).addScaledVector(side, k).sub(pos);
 						ray.far = d.length();
 						ray.set(pos, d.normalize());

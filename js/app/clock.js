@@ -28,7 +28,7 @@ const setSetupOpen = v => (setupOpen = v);
 let askHold = false; /* the start-up question "were you studying?" is open: the session neither runs nor ends nor refreshes its heartbeat until it is answered */
 const setAskHold = v => (askHold = v);
 let endArm = 0,
-	endAt = 0,
+	endAt = [0, 0],
 	endReset = () => {}; /* 終わる two-step state (see b-end) */
 const setEndArm = v => (endArm = v);
 const setEndAt = v => (endAt = v);

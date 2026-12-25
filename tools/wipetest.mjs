@@ -1,7 +1,7 @@
 /* Deleting the own data, where it could go wrong: node wipetest.mjs [full,hold,win,late,moved,off]
    Real pages against the stand-in server (roomlab.mjs), without the 3D picture. The sheet itself and its sentences are tested in movetest.mjs and in "visittest.mjs lost", its days by chance in doortest.mjs.
    full   the storage of the browser is full: the student keeps the account, 1 deletes the right one, 2 deletes everything
-   hold   a key that is held down is one press
+   hold   a key that is held down is one press, and so is a double tap, also on a phone that is busy just then
    win    other windows of the same browser: one with the same sheet open, one that nobody has looked at yet
    late   the app is closed before the server has answered: opened again it says what is true, and nobody signs up again without being asked
    moved  the account lives on a new phone already
@@ -35,6 +35,8 @@ const has = k => PARTS.includes(k),
 	},
 	twice = async (p, k) => {
 		await p.click(`#askB [data-w=${k}]`);
+		/* the second press comes from somebody who has read what the button says now */
+		await p.waitForSelector("#askB .armed");
 		await W(500);
 		await p.click(`#askB [data-w=${k}]`);
 	},
@@ -137,8 +139,34 @@ if (has("full")) {
 
 if (has("hold")) {
 	const Y = await here("ゆい", {vp: {width: 1280, height: 800}}),
+		ctx = Y.context(),
 		n = await calls("rpc/delete_my_account"),
-		word = k => Y.evaluate(k => document.querySelector(`#askB [data-w=${k}]`)?.innerText, k);
+		word = k => Y.evaluate(k => document.querySelector(`#askB [data-w=${k}]`)?.innerText, k),
+		cdp = await ctx.newCDPSession(Y);
+	/* a double tap, and between its two halves the page draws for 0.7 s: the second one is worked off late */
+	await sheet(Y);
+	{
+		const {x, y, width, height} = await (await Y.$("#askB [data-w=phone]")).boundingBox(),
+			tap = () => ["mousePressed", "mouseReleased"].map(type => cdp.send("Input.dispatchMouseEvent", {type, x: x + width / 2, y: y + height / 2, button: "left", clickCount: 1}));
+		await Y.evaluate(() => {
+			window.__kept = true;
+			document.addEventListener(
+				"click",
+				() => {
+					const till = performance.now() + 700;
+					while (performance.now() < till);
+				},
+				{once: true}
+			);
+		});
+		const sent = tap();
+		await W(130);
+		await Promise.all([...sent, ...tap()]).catch(() => {});
+		await W(1500);
+		await ok("hold: a double tap on a busy phone is one press", (await word("phone").catch(() => "")) === "もう一度押すと、消えます" && (await Y.evaluate(() => !!window.__kept)), await word("phone").catch(() => ""));
+		await Y.keyboard.press("Escape");
+		await W(300);
+	}
 	await sheet(Y);
 	for (const k of ["server", "phone"]) {
 		for (let i = 0; i < 8 && (await Y.evaluate(() => document.activeElement?.dataset.w)) !== k; i++) await Y.keyboard.press("Tab");

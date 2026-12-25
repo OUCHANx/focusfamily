@@ -5,8 +5,8 @@ import {now} from "./prefs.js";
 import {Toast} from "./toast.js";
 import {Bar} from "./bar.js";
 import {Coach, Hint} from "./coach.js";
-export {$, oneMain, keepFocus, keyOn, isUp, must, firstPaint, PHONE, WIDE, TIGHT, headOf, Float, esc, asset, DAY_FROM,
-	ymd, studyDate, dayKey, monthKey, dayDiff, copyOf, isObj};
+export {$, oneMain, keepFocus, keyOn, pressTime, samePress, isUp, must, firstPaint, PHONE, WIDE, TIGHT, headOf, Float,
+	esc, asset, DAY_FROM, ymd, studyDate, dayKey, monthKey, dayDiff, copyOf, isObj};
 /* ---- end of links ---- */
 const $ = id => document.getElementById(id);
 /* Safari before 16 has no rounded box on a canvas: the same box out of four arcs (the flat character, the pictures to share). r: one number, or one for each corner from the top left on */
@@ -68,6 +68,12 @@ addEventListener("pointerdown", () => (byMouse = true), true);
 addEventListener("keydown", e => e.key === "Tab" && (byMouse = false), true);
 const keyOn = e =>
 	byMouse && e.code === "Space" ? null : document.activeElement?.closest("button,a,summary");
+/* A button that asks twice: a double tap is one press. Its two halves lie close together, but on a slow device a picture that takes half a second can be drawn between them, and the second one is worked off late: so the times of
+   the clicks themselves have to lie apart, too */
+let clickAt = 0;
+addEventListener("click", e => (clickAt = e.timeStamp), true);
+const pressTime = () => [Date.now(), clickAt];
+const samePress = ([at, click]) => Math.min(Date.now() - at, clickAt - click) < 350;
 /* A mouse that slips a little while its button is down begins to drag a link away, and the browser gives no click then: nothing would open */
 addEventListener("dragstart", e => e.target.closest?.("a") && e.preventDefault());
 const isUp = id => !$(id).hidden && !$(id).classList.contains("docked");

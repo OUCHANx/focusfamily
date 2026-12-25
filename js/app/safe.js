@@ -2,7 +2,7 @@
 /* ---- links: written by tools/fmt.mjs ---- */
 import {Visit} from "./visit.js";
 import {I18N} from "./words.js";
-import {$, dayKey, esc} from "./base.js";
+import {$, dayKey, esc, pressTime, samePress} from "./base.js";
 import {store} from "./store.js";
 import {P, now, setP, t} from "./prefs.js";
 import {msg} from "./toast.js";
@@ -147,11 +147,11 @@ const Ask = {
 	/* a button that needs a second press */
 	twice(b, sure, go) {
 		if (b.classList.contains("armed")) {
-			if (Date.now() - b.dataset.at > 350) go(); /* a double tap is one press */
+			if (!samePress(b.armedAt)) go();
 			return;
 		}
 		b.dataset.was = b.textContent;
-		b.dataset.at = Date.now();
+		b.armedAt = pressTime();
 		b.textContent = sure;
 		b.classList.add("armed");
 	}

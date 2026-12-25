@@ -168,6 +168,8 @@ async function deleted() {
 		/* この端末のデータも消す */
 		await js(c, () => void Wipe.open());
 		await c.click("#askB [data-w=phone]");
+		/* the second press comes from somebody who has read what the button says now */
+		await c.waitForSelector("#askB .armed");
 		await wait(500);
 		await c.click("#askB [data-w=phone]");
 		const what = async () => [(await get(c, "sessions"))?.length || 0, (await get(c, "prefs"))?.nick || ""];

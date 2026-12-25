@@ -184,7 +184,10 @@ document.addEventListener("click", e => {
 	} else if (rv) pickTodo(reviewOn(rv) ? null : {t: t("tdRvMemo"), subj: rv.id, min: DAY.REVIEW});
 	else if (x) {
 		const [it] = todoList().splice(+x.dataset.tdx, 1);
-		if (!it.done && !RUN(S.phase) && $("memo").value.trim() === it.t) $("memo").value = S.memo = "";
+		if (!it.done && !RUN(S.phase) && $("memo").value.trim() === it.t) {
+			$("memo").value = S.memo = "";
+			saveS();
+		}
 		saveP();
 		renderTodo();
 	}

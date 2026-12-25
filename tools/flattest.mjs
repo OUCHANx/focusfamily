@@ -60,6 +60,13 @@ async function student(w = 390, h = 844) {
 	const sees = q => v.p.evaluate(q => !!document.querySelector(q)?.checkVisibility({visibilityProperty: true}), q);
 	return Object.assign(v, {
 		sees,
+		/* is this seen, and that not? What was opened or closed just now takes its place with the next picture, and a slow computer draws it late */
+		async shows(yes, no, ms = 3000) {
+			for (const t0 = Date.now(); ; await wait(50)) {
+				if ((await sees(yes)) && !(no && (await sees(no)))) return true;
+				if (Date.now() - t0 > ms) return false;
+			}
+		},
 		shot: shot(v.p),
 		ahead: ms => v.p.evaluate(ms => window.__clock(ms), ms),
 		/* what is kept: the timer and the place */
@@ -94,16 +101,16 @@ const PARTS = {
 		const v = await student();
 		await v.room();
 		await v.rest();
-		ok("a: in the break the big clock stands", (await v.sees("#fview")) && !(await v.sees("#grids")));
+		ok("a: in the break the big clock stands", await v.shows("#fview", "#grids"));
 		await v.tap("#m-town");
 		await v.tap("#bcard [data-w=seat]");
 		await wait(900);
 		await v.shot("a-break-stood");
-		ok("a: 席を変える in the break shows the list of seats", (await v.sees("#grids")) && !(await v.sees("#fview")), await v.state());
+		ok("a: 席を変える in the break shows the list of seats", await v.shows("#grids", "#fview"), await v.state());
 		await v.tap(SEAT);
 		await wait(900);
 		const s = await v.state();
-		ok("a: a tap sits down, and the clock of the break is back", s.seat >= 0 && s.ph === "break" && (await v.sees("#fview")), s);
+		ok("a: a tap sits down, and the clock of the break is back", s.seat >= 0 && s.ph === "break" && (await v.shows("#fview")), s);
 		await v.tap("#m-town");
 		await v.tap("#bcard [data-w=town]");
 		await v.room("class");
@@ -126,7 +133,7 @@ const PARTS = {
 		await wait(1500);
 		await v.shot("b-town-break");
 		const s = await v.state();
-		ok("b: 続ける in the town during a break takes a seat and opens the timer", s.seat >= 0 && !s.city && (await v.sees("#b-start")), s);
+		ok("b: 続ける in the town during a break takes a seat and opens the timer", s.seat >= 0 && !s.city && (await v.shows("#b-start")), s);
 		await v.tap("#b-start");
 		await wait(900);
 		ok("b: …and はじめる starts", (await v.state()).ph === "focus");
@@ -164,7 +171,7 @@ const PARTS = {
 		await v.until(() => window.__now().ph === "exam", null, 8000, "the exam");
 		await wait(1200);
 		await v.shot("d-exam");
-		ok("d: the exam closes the card, its clock is free", !(await v.sees("#bcard")) && (await v.sees("#fview")));
+		ok("d: the exam closes the card, its clock is free", await v.shows("#fview", "#bcard"));
 		ok("d: no script errors", !v.errs.length, v.errs);
 		await v.ctx.close();
 	},
@@ -190,7 +197,7 @@ const PARTS = {
 		}));
 		await v.tap("#spkP .close,#spkP .x");
 		await wait(1500);
-		ok("e: closed, the big clock is there and the bar shows its sign", (await v.sees("#fview")) && (await v.p.evaluate(() => document.getElementById("goT").getBoundingClientRect().width < 20)));
+		ok("e: closed, the big clock is there and the bar shows its sign", (await v.shows("#fview")) && (await v.p.evaluate(() => document.getElementById("goT").getBoundingClientRect().width < 20)));
 		ok("e: no script errors", !v.errs.length, v.errs);
 		await v.ctx.close();
 	},

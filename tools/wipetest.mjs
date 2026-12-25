@@ -38,6 +38,11 @@ const has = k => PARTS.includes(k),
 		await W(500);
 		await p.click(`#askB [data-w=${k}]`);
 	},
+	/* the part is over: the next one begins with nobody */
+	end = async (...pages) => {
+		for (const p of pages) await p.context().close();
+		await sql("delete from auth.users");
+	},
 	again = async p => {
 		await p.reload();
 		await p.waitForFunction(() => window.__t, null, {timeout: 60e3});
@@ -127,7 +132,7 @@ if (has("full")) {
 	await ok("full: 2 deletes everything, also where there is no room for a single word", !left[0] && left[2] === null, JSON.stringify(left).slice(0, 80));
 	await until(() => said(Y, "のデータを消しました"), 8e3);
 	await ok("full: … and says so", await said(Y, "のデータを消しました"));
-	await Y.context().close();
+	await end(Y);
 }
 
 if (has("hold")) {
@@ -151,7 +156,7 @@ if (has("hold")) {
 	await Y.keyboard.press("Enter");
 	await until(() => Y.evaluate(() => !window.__kept && !!window.__t), 30e3);
 	await ok("hold: the second press of its own deletes", await Y.evaluate(() => !window.__kept));
-	await Y.context().close();
+	await end(Y);
 }
 
 if (has("win")) {
@@ -183,8 +188,7 @@ if (has("win")) {
 	await again(A);
 	await until(() => A.evaluate(() => __t.Presence.online), 30e3);
 	await ok("win: whoever begins anew in one window stays that person", (await calls("signup")) === n + 1 && (await sql("select 1 from profiles")).length === 1, `${(await calls("signup")) - n} new`);
-	await ctx.close();
-	await sql("delete from auth.users");
+	await end(A);
 }
 
 if (has("late")) {
@@ -228,8 +232,7 @@ if (has("late")) {
 		await again(B);
 		await W(6000);
 		await ok(`${what}: it is said once`, !(await said(B, DONE)) && !(await said(B, N1)), JSON.stringify(await B.evaluate(() => __t.msgs.slice(-4))));
-		await ctx.close();
-		await sql("delete from auth.users");
+		await end(B);
 	}
 }
 
@@ -276,9 +279,7 @@ if (has("moved")) {
 			await ok("moved: 1 sends the student to the new phone and does not say that the data are deleted", /新しいスマホの「設定」から消して/.test(await text(A)) && !(await text(A)).includes(DONE), (await text(A)).slice(0, 120));
 		}
 		await ok("moved: everything is there with the new phone", await lives());
-		await A.context().close();
-		await N.context().close();
-		await sql("delete from auth.users");
+		await end(A, N);
 	}
 }
 
@@ -298,6 +299,6 @@ if (has("off")) {
 	await until(open, 14e3);
 	const s = (Date.now() - t) / 1e3;
 	await ok("off: called off, and friends can come in again at once", (await open()) && s < 6 && (await uid(Y)) === u, s.toFixed(1) + " s");
-	await Y.context().close();
+	await end(Y);
 }
 await over();

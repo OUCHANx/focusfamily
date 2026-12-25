@@ -482,6 +482,8 @@ async function day(seed, fixed) {
 	line.up = true;
 	line.bad = 0;
 	say("--- evening: a good line");
+	/* from here on rule 3 looks, and not rule 6 */
+	moves++;
 	if (said.wiped) {
 		await go(T + 90e3);
 		return {bad, log};

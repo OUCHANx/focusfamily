@@ -153,6 +153,19 @@ if (on("c")) {
 	await v.press("#pcGo");
 	const s = await v.p.evaluate(() => window.__shared);
 	ok("c: one file goes to the sheet of the phone, and nothing beside it", s?.n === 1 && s.type === "image/png" && s.size > 20000 && s.name === "focusfamily-2026-12-23.png" && s.more === "files", s);
+	/* a browser that says it can and then refuses (a rule of the place where the page stands): the file is saved, and the student reads so. A closed sheet is no fault and says nothing */
+	const press = async name => {
+		await v.p.evaluate(n => {
+			navigator.share = () => Promise.reject(new DOMException("x", n));
+			document.getElementById("toast").textContent = "";
+		}, name);
+		const file = v.p.waitForEvent("download", {timeout: 4000}).then(d => d.suggestedFilename(), () => "");
+		await v.press("#pcGo");
+		return [await file, await v.p.evaluate(() => /保存しました/.test(document.getElementById("toast").textContent))].join();
+	};
+	ok("c: a closed sheet is silent", (await press("AbortError")) === ",false");
+	const kept = await press("NotAllowedError");
+	ok("c: a refused sheet: the file is saved instead, and it is said", kept === "focusfamily-2026-12-23.png,true", kept);
 	ok("c: nothing wider than a narrow phone", await v.p.evaluate(() => document.querySelector("#pc").scrollWidth <= document.querySelector("#pc").clientWidth + 1));
 	ok("c: no errors", !v.errs.length, v.errs);
 	await v.ctx.close();
@@ -192,6 +205,21 @@ if (on("d"))
 		ok(`d: ${w}: no errors`, !v.errs.length, v.errs);
 		await v.ctx.close();
 	}
+if (on("d")) {
+	/* from 3:40 to 4:06 on a Monday: the session belongs to the evening before, and so does its picture */
+	const v = await flat("2026-12-21T03:40", data({}, []), 390, 844, "#room");
+	await v.js(`()=>{start("m_start");loop();return 1}`);
+	await wait(400);
+	await v.to("2026-12-21T04:06");
+	await v.js("()=>{finish(false);return 1}");
+	await v.card();
+	await v.tap("#rwPic");
+	await pic(v).catch(() => {});
+	const alt = await v.p.evaluate(() => document.querySelector("#pcPic img")?.alt || document.querySelector("#pcPic").innerText);
+	ok("d: a session over four in the morning: its picture is the one of the day on which it began", /12月20日.*25分/.test(alt), alt);
+	ok("d: no errors", !v.errs.length, v.errs);
+	await v.ctx.close();
+}
 if (on("e") || on("f")) {
 	const deep = await openLab(OUT, {glb: true}),
 		room = async (w, h, o, more) => {
@@ -293,6 +321,15 @@ if (on("e") || on("f")) {
 		await session(v);
 		await v.card();
 		ok("f: the card at the end of a session comes first", !(await seen()).film);
+		/* the phone takes the picture away (another app in front): the room is built anew, with everybody in it, and by then the film is over */
+		await v.js(`()=>{$("reward").hidden=true;Film.start();return 1}`);
+		await wait(800);
+		const before = (await seen()).film;
+		await v.js(`()=>{window.__late=[];const ext=GL3.r.getContext().getExtension("WEBGL_lose_context");ext.loseContext();const f=Film;window.__eye=setInterval(()=>{if(Map3D.film&&f.on&&!GL3.r.getContext().isContextLost())__late.push(1)},20);return 1}`);
+		await v.until(() => !window.__in("Film.on"), null, 40000, "the end of the film").catch(() => {});
+		await v.until(() => window.__in("!!Map3D.film&&buildReady"), null, 90000, "the new room").catch(() => {});
+		await wait(600);
+		ok("f: a room that is built anew ends it before anybody else can be seen", before && !(await seen()).film && !(await v.p.evaluate(() => (clearInterval(window.__eye), window.__late.length))), [before, await seen()]);
 		ok("f: no errors", !v.errs.length, v.errs);
 		await v.ctx.close();
 		const r = await room(844, 390, {q: "high"}, {reduced: true, touch: true});

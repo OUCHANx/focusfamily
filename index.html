@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-wa2LQSi6lMYJRUjDETsCX04Cayj2gW45swyQGR21mT0=' 'sha256-Dk+iFEvEkXIuQk2oMXtdZ+rg+tnQSCiSOkCG/PoMeKs=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-UL8OFxhjTyGM47owrnIdU7yaxohm3AemkINx35AEoj8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-wa2LQSi6lMYJRUjDETsCX04Cayj2gW45swyQGR21mT0=' 'sha256-Dk+iFEvEkXIuQk2oMXtdZ+rg+tnQSCiSOkCG/PoMeKs=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-TiBaeFScBA9XZ6yKgt69IhbfeZkPeiZpKPNOf3eFP0Q='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -25375,6 +25375,7 @@ const Circle = {
 	},
 	uid: "",
 	lvAt: -1e9,
+	meAt: -1e9,
 	at: -1e9,
 	plansAt: -1e9,
 	/* {u, plans: my_plans, me: my_social, pals: [[@ID, name]]}: kept for the first screen of the next visit, never in a backup */
@@ -25409,6 +25410,7 @@ const Circle = {
 			cheers: [],
 			fresh: [],
 			inv: null,
+			got: "",
 			asks: null,
 			quiet: 0,
 			board: null
@@ -25441,8 +25443,16 @@ const Circle = {
 	},
 	/* once per account and page: what this server can do. An older one is asked again after half an hour */
 	async hello() {
-		if (this.uid === Presence.uid && (this.lv >= 15 || performance.now() - this.lvAt < 1800e3)) return;
-		this.lvAt = performance.now();
+		const p = performance.now();
+		if (this.uid === Presence.uid && (this.lv >= 15 || p - this.lvAt < 1800e3)) {
+			/* the first round after a lost connection comes before the line stands again: the settings follow in the next one */
+			if (this.on && !this.me && p - this.meAt > 20e3) {
+				this.meAt = p;
+				if (await this.social()) this.goal();
+			}
+			return;
+		}
+		this.lvAt = p;
 		const {data, error} = await Presence.sb.rpc("app_meta");
 		if (error && !["PGRST202", "42501"].includes(error.code)) return;
 		const was = this.on;
@@ -25458,14 +25468,14 @@ const Circle = {
 	async social(x) {
 		const d = await this.rpc(x ? "set_social" : "my_social", x);
 		if (d) this.keep({me: d});
-		if (x && !d) msg("pvOff");
+		if (x && !d && !("p_goal" in x)) msg("pvOff");
 		Safe.card();
 		return !!d;
 	},
-	/* the board counts the days on which the goal was reached, so the server needs the goal */
+	/* the board counts the days on which the goal was reached, so the server needs the goal. Changed without a line or behind the lock: it follows with the next news (read) */
 	goal() {
 		const g = Math.max(15, Math.min(480, DAY.goalOf(P)));
-		if (this.on && this.me && this.me.goal !== g && Presence.signed) this.social({p_goal: g});
+		if (this.on && this.me && this.me.goal !== g && Presence.online && !Lock.on) this.social({p_goal: g});
 	},
 	/* ---- news: cheers, invited friends, promises that wait, the resting chat. One call at opening, after a session, and every 10 minutes while somebody looks ---- */
 	due() {
@@ -25505,6 +25515,7 @@ const Circle = {
 		if (this.asks && $("hePm") && !$("bcard").hidden && !$("hePm").querySelector(".hepm"))
 			$("hePm").innerHTML = this.welcome();
 		this.card();
+		this.goal();
 	},
 	async readPlans() {
 		this.plansAt = performance.now();
@@ -25567,7 +25578,7 @@ const Circle = {
 			store.set("cheerSeen", Math.max(...this.cheers.map(c => c.id)));
 			this.cheers = [];
 		}
-		if (this.fresh.length) this.lines.push([this.news(), 0, "gift", "sun"]);
+		if (this.fresh.length || this.got) this.lines.push([this.news(), 0, "gift", "sun"]);
 		if (!this.lines.length) return;
 		el.hidden = false;
 		el.innerHTML = this.lines
@@ -25634,14 +25645,14 @@ const Circle = {
 		saveP();
 		msg("crPairGot");
 	},
-	/* who finished the first 25 minutes, and what came for it; said once */
+	/* who finished the first 25 minutes, and what came for it; said once. The numbers follow the order in which they finished (schema15.sql). Nobody in the list: another device has told the names, this one the present */
 	news() {
 		const l = this.fresh,
 			n = l.length,
 			name = l.find(f => f.name)?.name,
 			by = name ? t("chSan", {n: name}) : t("crInvWho"),
 			got = this.got;
-		store.set("invSeen", Math.max(...l.map(f => f.id)));
+		if (n) store.set("invSeen", Math.max(...l.map(f => f.id)));
 		this.fresh = [];
 		this.got = "";
 		return (
@@ -25658,7 +25669,14 @@ const Circle = {
 	/* never into a running session; while the reward card is open it stands there (card) */
 	tell() {
 		this.fresh = this.fresh.filter(f => f.id > store.get("invSeen", 0));
-		if (!this.fresh.length || Lock.on || S.phase !== "idle" || document.hidden || !$("reward").hidden) return;
+		if (
+			!(this.fresh.length || this.got) ||
+			Lock.on ||
+			S.phase !== "idle" ||
+			document.hidden ||
+			!$("reward").hidden
+		)
+			return;
 		msg("crInvAny", {x: this.news()});
 	},
 	/* the invitation with its three steps. few: friends are here already, so it is a smaller card */
@@ -26015,7 +26033,7 @@ const GroupWeek = {
 		$("gcGo").onclick = async () => {
 			track("share_card", {of: "group"});
 			const {blob, name} = this.pic;
-			if ((await giveFile(new File([blob], name, {type: "image/png"}), share)) && !share) msg("wkSaved");
+			if ((await giveFile(new File([blob], name, {type: "image/png"}), share)) === "saved") msg("wkSaved");
 		};
 		d.showModal();
 		this.draw();
@@ -29222,7 +29240,7 @@ function showReward(m, gain, sn, note, day) {
 		"afterend",
 		`<button type="button" class="x rwpic" id="rwPic" aria-label="${esc(t("pcMake"))}" title="${esc(t("pcMake"))}">${ic("photo")}</button>`
 	);
-	$("rwPic").onclick = () => Pic.open("day", dayKey(now()));
+	$("rwPic").onclick = () => Pic.open("day", dayKey(day?.at ?? now()));
 	offerOne(el, o);
 	rewardWire(el, {end: day?.care === "night"});
 	Circle.lines = [];
@@ -30904,6 +30922,8 @@ async function buildScene() {
 			"celebrate",
 			"glowUp",
 			"cheer",
+			"film",
+			"photo",
 			"plan",
 			"seatInfo",
 			"W",
@@ -48705,7 +48725,7 @@ const Pic = {
 	async give(share) {
 		const {blob, name} = this.pic;
 		track("share_card", {of: this.of});
-		if ((await giveFile(new File([blob], name, {type: "image/png"}), share)) && !share) msg("wkSaved");
+		if ((await giveFile(new File([blob], name, {type: "image/png"}), share)) === "saved") msg("wkSaved");
 	},
 	/* what stands on it */
 	what({sumUp}) {
@@ -48808,7 +48828,7 @@ const Film = {
 		this.tm = setInterval(() => this.draw(), 250);
 	},
 	draw() {
-		/* a card, a question or another page has come: it is more important */
+		/* a card, a question or another page has come: it is more important. A room that is built anew (the phone took the picture away) ends it too, before anybody else can be seen */
 		if (
 			!this.can() ||
 			isUp("reward") ||
@@ -49043,14 +49063,15 @@ const Pack = {
 const onIos = () =>
 	/iP(hone|ad|od)/.test(navigator.userAgent) ||
 	(/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
-/* hands a file made here to the student: through the share sheet where share is asked for and possible, otherwise as a download; false when the sheet was closed */
+/* hands a file made here to the student: through the share sheet ("shared") where share is asked for and possible, otherwise as a download ("saved"); false when the sheet was closed */
 async function giveFile(f, share) {
 	if (share && navigator.canShare?.({files: [f]})) {
 		try {
 			await navigator.share({files: [f]});
-			return true;
+			return "shared";
 		} catch (e) {
-			return false;
+			/* refused, although it said that it can: the file is saved instead */
+			if (e.name === "AbortError") return false;
 		}
 	}
 	const a = document.createElement("a");
@@ -49060,7 +49081,7 @@ async function giveFile(f, share) {
 	a.click();
 	a.remove();
 	setTimeout(() => URL.revokeObjectURL(a.href), 60e3);
-	return true;
+	return "saved";
 }
 const Backup = {
 	/* what is saved now, key by key, together with what is only in memory because saving failed; all: also what stays on this device (for the undo) */

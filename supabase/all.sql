@@ -6596,10 +6596,25 @@ end $$;
 update public.group_plans gp set title = 'いっしょに集中' from public.groups g
   where g.id = gp.group_id and g.is_public and gp.title <> 'テスト週間' and gp.title <> all (public._plan_words());
 
--- ---------- 7. だれが呼べるか ----------
-revoke all on function public.group_card(bigint, int), public.group_named(bigint, boolean), public.join_group_test(bigint, boolean), public.end_group_test(bigint), public.my_pair(), public.cheer(text), public.create_group_plan(bigint, text, text, timestamptz, int), public.week_board(bigint), public.friends_month() from public, anon;
+-- ---------- 7. 招待した友だちのお知らせ ----------
+-- schema14.sql と同じ使い方。知らせる順番は、リンクを開いた順ではなく、はじめての25分を終えた順（id は終えた時刻。ミリ秒）。
+-- 先に終えた人を知らせたあとで、前に来ていた人が終えても、ちゃんと知らせる
+create or replace function public.invite_progress(p_seen bigint default null) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare uid uuid := auth.uid();
+begin
+  if uid is null then return null; end if;
+  if p_seen is not null then update invites set told = true where inviter = uid and done_at is not null and not told and floor(extract(epoch from done_at) * 1000) <= p_seen; end if;
+  return jsonb_build_object('came', (select count(*) from invites where inviter = uid), 'done', (select count(*) from invites where inviter = uid and done_at is not null),
+    'fresh', coalesce((select jsonb_agg(jsonb_build_object('id', x.no, 'name', case when x.fr then coalesce(p.name, '') else '' end, 'handle', case when x.fr then coalesce(p.handle, '') else '' end) order by x.no)
+      from (select floor(extract(epoch from i.done_at) * 1000)::bigint as no, i.friend, coalesce(_friends(i.friend, uid), false) as fr from invites i where i.inviter = uid and i.done_at is not null and not i.told and (i.friend is null or not _blocked(i.friend, uid)) order by i.done_at limit 20) x
+        left join profiles p on p.user_id = x.friend), '[]'));
+end $$;
+
+-- ---------- 8. だれが呼べるか ----------
+revoke all on function public.invite_progress(bigint), public.group_card(bigint, int), public.group_named(bigint, boolean), public.join_group_test(bigint, boolean), public.end_group_test(bigint), public.my_pair(), public.cheer(text), public.create_group_plan(bigint, text, text, timestamptz, int), public.week_board(bigint), public.friends_month() from public, anon;
 revoke all on function public._plan_words(), public._group_seen(bigint, uuid, date) from public, anon, authenticated;
-grant execute on function public.group_card(bigint, int), public.group_named(bigint, boolean), public.join_group_test(bigint, boolean), public.end_group_test(bigint), public.my_pair(), public.cheer(text), public.create_group_plan(bigint, text, text, timestamptz, int), public.week_board(bigint), public.friends_month() to authenticated;
+grant execute on function public.invite_progress(bigint), public.group_card(bigint, int), public.group_named(bigint, boolean), public.join_group_test(bigint, boolean), public.end_group_test(bigint), public.my_pair(), public.cheer(text), public.create_group_plan(bigint, text, text, timestamptz, int), public.week_board(bigint), public.friends_month() to authenticated;
 
 -- いちばん最後: このファイルまで終わったしるし
 select public._schema_ran('15');

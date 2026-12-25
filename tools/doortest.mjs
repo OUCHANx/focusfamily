@@ -710,6 +710,20 @@ const frozen = (away, x) => (away(x), (x.frozen = true)),
 			await d.wait(60e3);
 			if (d.mem().on !== false) d.bad.push("the 見せない is forgotten");
 		}],
+		["a window is put away right after 見せる and looked at again after less than three seconds, too short to be noticed as sleep: the 見せない of the other window stands", async d => {
+			const b = d.open("B");
+			await d.wait(5e3);
+			d.legs.push(1200);
+			d.press(b, true);
+			await d.wait(100);
+			frozen(d.away, b);
+			await d.wait(500);
+			d.press(d.a, false);
+			await d.wait(2e3);
+			d.back(b);
+			await d.wait(60e3);
+			if (d.mem().on !== false) d.bad.push("the 見せない is forgotten");
+		}],
 		["a word gets no answer at all, not even that it was lost: 見せない goes on all the same", async d => {
 			d.press(d.a, true);
 			await d.wait(3e3);

@@ -453,6 +453,8 @@ const Visit = {
 			),
 			new Promise(r => setTimeout(r, 12e3, {error: true}))
 		]);
+		/* A page that has slept for less than store.awake() notices still reads the old words of the other tabs, for some milliseconds */
+		await new Promise(r => setTimeout(r, 100));
 		if (!store.awake()) await store.rouse;
 		if (data === "moved") Presence.moveOn();
 		return error ? null : data;

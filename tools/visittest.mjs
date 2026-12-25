@@ -2,7 +2,7 @@
      node visittest.mjs way      the question, going there, cheering, coming back, the back button, a reload
      node visittest.mjs own      from the own home, the bar of the app, はじめる, who came, what is sent, the switch in 設定
      node visittest.mjs no       what must not happen: turned off, unfriended, locked, no connection, while focusing, wrong data, an older database, without 3D
-     node visittest.mjs pics     pictures at four sizes, by day and by night, with a full and an empty garden (tools/shots/visit-*.png); TRI=1 also counts triangles
+     node visittest.mjs pics     pictures at four sizes, by day and by night, with a full and an empty garden (tools/shots/visit-*.png); also what a picture costs
    Every visit is drawn in 3D; the other places are not (?3d is only in the address of whoever goes somewhere). */
 import path from "path";
 const PART = process.argv[2] || "way";
@@ -25,6 +25,7 @@ const sql = async q => {
 	calls = async name => (await (await fetch(API + "/mock/calls")).json()).filter(c => c.call.includes(name)),
 	net = m => fetch(`${API}/mock/net?mode=${m}`),
 	uid = p => p.evaluate(() => __t.Presence.uid),
+	handle = async p => (await sql(`select handle from profiles where user_id='${await uid(p)}'`))[0].handle,
 	pals = async (a, c) => {
 		const [x, y] = [await uid(a), await uid(c)].sort();
 		await sql(`insert into friendships(a,b,status,requested_by) values('${x}','${y}','accepted','${x}') on conflict do nothing`);
@@ -75,6 +76,26 @@ const NICE = [
 	["bush", 15, 7, 0], ["flower", 11, 7, 0], ["flower", 11, 8, 0], ["tree", 16, 3, 0], ["gazebo", 14, 11, 0], ["flower", 13, 12, 0], ["flower", 17, 12, 0], ["lamp", 13, 14, 0], ["armchair", 7, 2, 2], ["lowtable", 8, 3, 0],
 	["rug", 8, 4, 0], ["floorlamp", 10, 2, 0], ["shelf", 7, 1, 0], ["tree", 2, 13, 0], ["bush", 4, 14, 0], ["bench", 3, 11, 1], ["fence", 17, 17, 0], ["flower", 5, 16, 0], ["cactus", 12, 3, 0], ["fountain", 14, 15, 0]
 ];
+/* what one picture costs: [draw calls, triangles] of every frame */
+const count = p => p.addInitScript(() => {
+	window.__c = [0, 0];
+	window.__frames = [];
+	const raf = window.requestAnimationFrame.bind(window),
+		G = WebGL2RenderingContext.prototype;
+	window.requestAnimationFrame = f => raf(t => {
+		const [a, b] = window.__c;
+		f(t);
+		if (window.__c[0] > a) window.__frames.push([window.__c[0] - a, Math.round(window.__c[1] - b)]);
+	});
+	for (const [f, n, i] of [["drawElements", 1, 0], ["drawArrays", 2, 0], ["drawElementsInstanced", 1, 4], ["drawArraysInstanced", 2, 3]]) {
+		const o = G[f];
+		G[f] = function (...a) {
+			window.__c[0]++;
+			if (a[0] === 4) window.__c[1] += (a[n] / 3) * (i ? a[i] : 1);
+			return o.apply(this, a);
+		};
+	}
+});
 /* a phone: the 3D is only drawn where the address asks for it */
 const PHONE = {viewport: {width: 390, height: 844}},
 	/* the full picture: only there do the people move */
@@ -82,7 +103,7 @@ const PHONE = {viewport: {width: 390, height: 844}},
 	LOOK = {hair: {id: "hair_bob", color: "#8a5a3c"}},
 	two = async (view = PHONE.viewport, more = {}) => {
 		const Y = await user("127.0.0.1", "ゆい", {...base, color: "#5fae7c", avatar: {hair: 4, hc: 4, skin: 0, eyes: 1}}, {vp: {width: 390, height: 844}, q: PART === "way" || PART === "own" ? "?3d" : ""}),
-			S = await user("localhost", "そら", {...base, ...more}, {vp: view, q: "?3d"});
+			S = await user("localhost", "そら", {...base, ...more}, {vp: view, q: "?3d", route: PART === "pics" ? count : null});
 		await ok("both are online", (await online(Y)) && (await online(S)));
 		/* user() leads into the first room */
 		for (const p of [Y, S]) {
@@ -122,7 +143,7 @@ if (PART === "way") {
 	await tap(Y, "#bcard [data-v='1']");
 	await ok("見せる: said in one line, the card is gone", (await said(Y, "遊びに来られます")) || !!(await until(() => said(Y, "遊びに来られます"), 5e3)));
 	await ok("…with the things and the look, and nothing else", await (async () => {
-		const d = await S.evaluate(async h => __t.Circle.rpc("home_visit", {p_who: h}), await Y.evaluate(() => __t.P.handle));
+		const d = await S.evaluate(async h => __t.Circle.rpc("home_visit", {p_who: h}), await handle(Y));
 		return d && Object.keys(d).sort().join() === "color,handle,items,look,name" && d.items.length === NICE.length && !!d.look;
 	})());
 	await sql("delete from home_visits").catch(e => console.log("     " + e.message));
@@ -188,15 +209,20 @@ if (PART === "own") {
 	await ready(S, "home");
 	await S.evaluate(() => (document.getElementById("bcard").hidden = true));
 	await go(S);
-	await tap(S, "#m-town");
-	await W(900);
-	await ok("町 leads away as from any place", (await see(S, "#places", 500)) || !(await S.evaluate(() => __t.visiting())));
-	await S.evaluate(() => {
-		document.getElementById("places").hidden = true;
-	});
-	if (!(await S.evaluate(() => __t.visiting()))) await go(S);
 	await tap(S, "#m-go");
-	await ok("はじめる: one tap, home first, then the focus begins at the own desk", !!(await until(() => S.evaluate(() => !__t.visiting() && __t.P.mine && __t.P.homeSit && __t.S.phase === "focus"), 30e3)), await S.evaluate(() => JSON.stringify([__t.placeId(), __t.P.homeSit, __t.S.phase])));
+	await ok("はじめる: one tap, home first, then the own desk", !!(await until(() => S.evaluate(() => !__t.visiting() && __t.P.mine && __t.P.homeSit), 30e3)), await S.evaluate(() => JSON.stringify([__t.placeId(), __t.P.homeSit, __t.S.phase])));
+	await ready(S, "home");
+	await S.evaluate(() => __t.homeSit(false));
+	await go(S);
+	await tap(S, "#m-town");
+	await until(() => S.evaluate(() => !__t.visiting()), 8e3);
+	await ok("町 leads away as from any place", await S.evaluate(() => __t.placeId() === "city"));
+	await ready(S, "town");
+	await go(S);
+	await tap(S, "#m-go");
+	await ok("はじめる on a visit from the town: a chair in a room, as from the town", !!(await until(() => S.evaluate(() => !__t.visiting() && __t.P.seat >= 0), 40e3)), await S.evaluate(() => JSON.stringify([__t.placeId(), __t.P.seat])));
+	await ready(S, "room");
+	await S.evaluate(() => __t.start());
 	await S.evaluate(() => __t.Visit.go(__t.Visit.open[0]));
 	await ok("while focusing nobody goes", (await said(S, "集中しているあいだは")) && !(await S.evaluate(() => __t.visiting())));
 	/* ---- who came ---- */
@@ -240,10 +266,10 @@ if (PART === "no") {
 	await pals(Y, S);
 	await garden(Y, NICE);
 	await Y.evaluate(() => __t.Visit.show(true));
-	const h = await Y.evaluate(() => __t.P.handle),
+	const h = await handle(Y),
 		stay = async what => {
 			await until(() => said(S, "いまは、この家に行けません"), 12e3);
-			await ok(what, (await said(S, "いまは、この家に行けません")) && (await S.evaluate(() => __t.placeId() === "city" && !__t.Visit.of && document.getElementById("travel").hidden)));
+			await ok(what, (await said(S, "いまは、この家に行けません")) && (await S.evaluate(() => __t.placeId() === "city" && !__t.Visit.of && document.getElementById("travel").hidden)), await S.evaluate(() => JSON.stringify([__t.placeId(), document.getElementById("travel").hidden, __t.Visit.going, __t.msgs])));
 			await S.evaluate(() => (__t.msgs.length = 0));
 		};
 	/* the data of others: every kind of nonsense is left out */
@@ -310,9 +336,10 @@ if (PART === "no") {
 	await pals(Y, N);
 	await until(() => N.evaluate(() => __t.Circle.lv >= 16), 20e3);
 	await N.evaluate(() => __t.goPlace("city"));
-	const was = await saved(N);
+	const was = await saved(N),
+		me = await uid(N);
 	await N.evaluate(h => __t.Visit.go(h), h);
-	await ok("without 3D: the sentence, and back where one was", !!(await until(() => said(N, "いまは、この家に行けません"), 30e3)) && !(await N.evaluate(() => __t.visiting())) && (await saved(N)) === was);
+	await ok("without 3D: the sentence, and back where one was", !!(await until(() => said(N, "いまは、この家に行けません"), 30e3)) && !(await N.evaluate(() => __t.visiting())) && (await saved(N)) === was && !(await calls("home_visit")).some(c => c.user === me), await N.evaluate(() => JSON.stringify([__t.placeId(), __t.Visit.on, __t.msgs])));
 	/* an older database */
 	await S.evaluate(() => (__t.Circle.lv = 15));
 	await page(S);
@@ -341,6 +368,7 @@ if (PART === "pics") {
 			await see(S, "#friends .vs-f");
 			await tap(S, "#friends .vs-f");
 			await ready(S, "visit");
+			await S.evaluate(() => (window.__frames.length = 0));
 			await until(() => S.evaluate(() => __t.Map3D.pair().step === 1), 9e3);
 			await W(700);
 			await shot(S, tag + "walk");
@@ -350,5 +378,13 @@ if (PART === "pics") {
 		await shot(S, `${tag}${w}x${h}`);
 	}
 	console.log("     " + JSON.stringify(await S.evaluate(() => __t.Map3D.pair())));
+	const cost = await S.evaluate(async () => {
+		const most = i => Math.max(...window.__frames.map(f => f[i])),
+			walk = [most(0), most(1)];
+		window.__frames.length = 0;
+		await new Promise(r => setTimeout(r, 4000));
+		return {most: walk, still: [most(0), most(1)], pictures: window.__frames.length / 4};
+	});
+	console.log(`     the dearest picture (with the shadows, two sizes of screen): ${cost.most[1]} triangles, ${cost.most[0]} calls; standing still: ${cost.still[1]} triangles, ${cost.still[0]} calls, ${cost.pictures} pictures a second`);
 }
 await over();

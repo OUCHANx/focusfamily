@@ -119,12 +119,11 @@ const Visit = {
 		return true;
 	},
 	async go(h) {
-		if (switching || this.going || this.busy() || this.of?.handle === h) return;
+		if (switching || this.going || this.busy() || (this.of && this.of.handle === h)) return;
 		this.going = true;
 		try {
-			/* a device that cannot draw the garden has nothing to go to */
-			const g =
-				this.on && No3D.why !== "gl" ? this.read(await Circle.rpc("home_visit", {p_who: h}), h) : null;
+			/* where no 3D stands there is nothing to go to, and the friend is told of nobody */
+			const g = this.on && !No3D.why ? this.read(await Circle.rpc("home_visit", {p_who: h}), h) : null;
 			if (!g) {
 				this.open = this.open.filter(x => x !== h);
 				this.openAt = -1e9;

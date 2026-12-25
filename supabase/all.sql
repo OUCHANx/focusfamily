@@ -6392,7 +6392,7 @@ select public._schema_ran('14');
 select 'できました。これで終わりです（schema14.sql）' as "結果";
 
 -- ==================== schema15.sql ====================
--- Focusfamily 第15段階: グループの1週間のまとめ（名前は、出してよいと決めた人だけ）、テスト週間にまとめて参加する・まとめて消す、招待のおそろいの服、応援は13歳からの決まり、公開グループの約束の題は決まった言葉だけ
+-- Focusfamily 第15段階: グループの1週間のまとめ（名前は、出してよいと決めた人だけ）、テスト週間にまとめて参加する・まとめて消す、招待のおそろいの服、応援は13歳からの決まり、公開グループの予定の題は決まった言葉だけ
 -- Supabase の SQL Editor でこのファイルを丸ごと1回実行する（schema14.sql のあと）。何度実行しても壊れない。
 -- いちばん下に「できました」と出たら終わり。書き換えるところはない。
 -- 注意: あとから古い schema ファイルを実行し直したときは、最後にもう一度 schema11.sql → schema13.sql → schema14.sql → schema15.sql の順で実行する。
@@ -6400,13 +6400,15 @@ select 'できました。これで終わりです（schema14.sql）' as "結果
 --
 -- 決まり:
 --   ・まとめに出るのは、グループ全体の合計・目標・3人以上が勉強した日の数・人数だけ。だれが勉強したか、だれがしていないかは返さない。
---   ・「ボードに出ない」人が1人だけのとき、その人の時間は、ほかの人が見る合計に入れない（引き算でわかってしまうため）。2人以上なら入れる。
+--   ・グループの合計は、見る人が知ってよい時間だけを足す（_group_seen）。
+--     招待コードのグループ: 自分と、ボードに出ている人。「ボードに出ない」人の時間は、ほかの人が見る合計にも、日の数にも入らない。
+--     公開グループ: 6人以上いるときだけ、ほかの人の時間も足す。1時間単位で、グループに入った次の日の分から。だれかをブロックしても数は変わらない。
 --   ・まとめの絵に名前が出るのは、自分で「出してよい」を選んだ人だけ（はじめは出ない。13歳以上だけ）。勉強したかどうかに関係なく、選んだ人みんなが出る。
---   ・公開グループは知らない人どうしなので、名前は1つも返さない。約束の題も、決まった言葉の中から選ぶ（自由に書けるのは、招待コードだけで入るグループ）。
+--   ・公開グループは知らない人どうしなので、名前は1つも返さない。予定の題も、決まった言葉の中から選ぶ（自由に書けるのは、招待コードだけで入るグループ）。
 --
 -- 新しい関数（ログインした人だけ）:
 --   group_card        グループの今週（または先週）のまとめ / group_named まとめの絵に自分の名前を出してよいか
---   join_group_test   テスト週間の約束に、まとめて参加する・やめる / end_group_test リーダー: これからのテスト週間の約束を消す
+--   join_group_test   テスト週間の予定に、まとめて参加する・やめる / end_group_test リーダー: これからのテスト週間の予定を消す
 --   my_pair           わたしを招待した友だちが、おそろいの服をもらっているか
 
 do $$ begin
@@ -6419,25 +6421,60 @@ end $$;
 -- named: まとめの絵に名前を出してよい（本人が決める。グループごと）
 alter table public.group_members add column if not exists named boolean not null default false;
 
--- p_uid が見る合計（分）。p_closed 公開グループ: 自分のほかは、みんなボードに出ない人と同じ
-create or replace function public._group_sum(p_who uuid[], p_uid uuid, p_week date, p_closed boolean) returns int
+-- p_uid がグループの数として見てよいもの（上の決まり）: minutes 合計（分。1人1日600分まで） / days 3人以上が勉強した日の数 / few 公開グループでまだ6人いない（自分の時間だけ）
+create or replace function public._group_seen(p_id bigint, p_uid uuid, p_week date) returns table (minutes int, days int, few boolean)
 language sql stable security definer set search_path = public as $$
-  with h as (select u, u <> p_uid and (p_closed or not coalesce((select p.board from people p where p.user_id = u), true)) as hid from unnest(p_who) u)
-  select coalesce(sum(d.minutes), 0)::int from _week_days(p_who, p_week) d join h on h.u = d.user_id where not h.hid or (select count(*) from h where hid) > 1;
+  with m as materialized (select x.user_id, x.user_id = p_uid as me, g.is_public as open, _study_day(x.joined_at) as since, count(*) over () as n from group_members x join groups g on g.id = x.group_id where x.group_id = p_id),
+  w as materialized (select m.* from m left join people p on p.user_id = m.user_id where m.me or case when m.open then m.n > 5 else coalesce(p.board, true) and not _blocked(m.user_id, p_uid) end),
+  d as materialized (select w.me, w.open, x.day, x.minutes from _week_days((select array_agg(user_id) from w), p_week) x join w on w.user_id = x.user_id where w.me or not w.open or x.day > w.since)
+  select (coalesce(sum(d.minutes) filter (where d.me or not d.open), 0) + coalesce(sum(d.minutes) filter (where not d.me and d.open), 0) / 60 * 60)::int,
+    (select count(*) from (select 1 from d group by day having count(*) >= 3) y)::int, coalesce((select bool_or(open and n <= 5) from m), false) from d;
 $$;
+drop function if exists public._group_sum(uuid[], uuid, date, boolean); -- 作っているあいだの名前
 
--- 今週のボードの合計も同じ（week_board は schema14.sql のもの）
-do $$
-declare f text := pg_get_functiondef('public.week_board(bigint)'::regprocedure);
+-- schema14.sql と同じ使い方。グループの数だけが _group_seen から来る（studied は返さない）
+create or replace function public.week_board(p_group bigint default null) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare uid uuid := auth.uid(); w date := _week_of(_study_day(now())); who uuid[]; g groups; out jsonb; closed boolean := false;
 begin
-  if position('_group_sum(' in f) = 0 then
-    if position('(select coalesce(sum(minutes), 0) from d)' in f) = 0 then raise exception 'schema14.sql をもう一度実行してから、このファイルを実行してください'; end if;
-    execute replace(f, '(select coalesce(sum(minutes), 0) from d)', '_group_sum(who, uid, w, closed)');
+  if uid is null then return null; end if;
+  if p_group is null then
+    select array_agg(x.u) into who from (select uid as u union select case when a = uid then b else a end from friendships where status = 'accepted' and (a = uid or b = uid)) x where not _blocked(x.u, uid);
+  else
+    select * into g from groups where id = p_group;
+    if g.id is null or not _gmember(p_group, uid) then return null; end if;
+    closed := g.is_public;
+    select array_agg(m.user_id) into who from group_members m where m.group_id = p_group and not _blocked(m.user_id, uid);
   end if;
+  with d as materialized (select * from _week_days(who, w)),
+  t as (select u as user_id, coalesce(p.board, true) as board, coalesce(p.goals, '[]') as goals from unnest(who) u left join people p on p.user_id = u),
+  s as (select t.user_id, t.board, count(*) filter (where d.minutes >= _goal(t.goals, d.day))::int as days, coalesce(sum(d.minutes), 0)::int as minutes from t left join d on d.user_id = t.user_id group by t.user_id, t.board),
+  r as (select s.*, rank() over (order by s.days desc, s.minutes desc) as place from s where s.board and not closed)
+  select jsonb_strip_nulls(jsonb_build_object('week', w, 'until', floor(extract(epoch from _day_at(w + 7)) * 1000)::bigint, 'off', case when not (select board from t where user_id = uid) then true end,
+    'rows', coalesce((select jsonb_agg(jsonb_build_object('place', x.place, 'name', coalesce(p.name, ''), 'handle', coalesce(p.handle, ''), 'days', x.days, 'minutes', x.minutes, 'me', x.user_id = uid) order by x.place, x.user_id <> uid, p.name)
+      from (select * from r where minutes > 0 order by place, user_id <> uid, user_id limit 5) x left join profiles p on p.user_id = x.user_id), '[]'),
+    'me', (select jsonb_build_object('place', case when s.minutes > 0 then (select place from r where r.user_id = uid) end, 'days', s.days, 'minutes', s.minutes, 'goal', (select _goal(goals, _study_day(now())) from t where t.user_id = uid)) from s where s.user_id = uid),
+    'group', case when g.id is not null then (select jsonb_build_object('minutes', y.minutes, 'goal', g.week_goal, 'days', y.days, 'few', case when y.few then true end, 'quiet', g.quiet, 'mine', g.owner = uid) from _group_seen(p_group, uid, w) y) end)) into out;
+  return out;
 end $$;
 
+-- 前のアプリの「今月」の一覧（schema13.sql と同じ使い方）: 「ボードに出ない」人は、ここにも出ない
+create or replace function public.friends_month()
+returns table (name text, handle text, minutes int, me boolean)
+language sql stable security definer set search_path = public as $$
+  with f as (
+    select auth.uid() as u
+    union select case when a = auth.uid() then b else a end from friendships where status = 'accepted' and (a = auth.uid() or b = auth.uid())
+  )
+  select coalesce(p.name, ''), coalesce(p.handle, ''), coalesce(sum(s.minutes), 0)::int, f.u = auth.uid()
+  from f left join profiles p on p.user_id = f.u
+  left join sessions s on s.user_id = f.u and s.started_at >= _month_start(now()) and s.created_at <= s.ended_at + interval '3 days' and not s.overlap
+  where auth.uid() is not null and not _blocked(f.u, auth.uid()) and (f.u = auth.uid() or coalesce((select o.board from people o where o.user_id = f.u), true))
+  group by f.u, p.name, p.handle order by 3 desc, 2 limit 50;
+$$;
+
 -- p_back 0=今週 / 1=先週（それより前は見られない）。メンバーだけ。
--- {week 月曜の日付, until その週の終わり（ミリ秒）, minutes 全員の合計（1人1日600分まで）, goal 目標（時間。0=なし）, days 3人以上が勉強した日の数, members 人数,
+-- {week 月曜の日付, until その週の終わり（ミリ秒）, minutes 合計・days 日の数・few（_group_seen）, goal 目標（時間。0=なし）, members 人数,
 --  public: true 公開グループ, named 自分は名前を出す（公開グループにはない）, names: [出してよいと決めた人の名前]}。見られないとき null
 create or replace function public.group_card(p_id bigint, p_back int default 0) returns jsonb
 language plpgsql stable security definer set search_path = public as $$
@@ -6446,12 +6483,11 @@ begin
   select * into g from groups where id = p_id;
   if uid is null or g.id is null or not _gmember(p_id, uid) then return null; end if;
   select array_agg(m.user_id) into who from group_members m where m.group_id = p_id and not _blocked(m.user_id, uid);
-  with d as materialized (select * from _week_days(who, w))
-  select jsonb_strip_nulls(jsonb_build_object('week', w, 'until', floor(extract(epoch from _day_at(w + 7)) * 1000)::bigint, 'minutes', _group_sum(who, uid, w, g.is_public), 'goal', g.week_goal,
-    'days', (select count(*) from (select day from d group by day having count(*) >= 3) x), 'members', cardinality(who), 'public', case when g.is_public then true end,
+  select jsonb_strip_nulls(jsonb_build_object('week', w, 'until', floor(extract(epoch from _day_at(w + 7)) * 1000)::bigint, 'minutes', y.minutes, 'goal', g.week_goal,
+    'days', y.days, 'few', case when y.few then true end, 'members', cardinality(who), 'public', case when g.is_public then true end,
     'named', case when not g.is_public then (select m.named and _grown(uid) from group_members m where m.group_id = p_id and m.user_id = uid) end,
     'names', case when g.is_public then '[]'::jsonb else coalesce((select jsonb_agg(p.name order by m.joined_at, m.user_id) from group_members m join profiles p on p.user_id = m.user_id
-      where m.group_id = p_id and m.named and m.user_id = any (who) and _grown(m.user_id) and not _banned(m.user_id) and coalesce(p.name, '') <> ''), '[]') end)) into out;
+      where m.group_id = p_id and m.named and m.user_id = any (who) and _grown(m.user_id) and not _banned(m.user_id) and coalesce(p.name, '') <> ''), '[]') end)) into out from _group_seen(p_id, uid, w) y;
   return out;
 end $$;
 
@@ -6466,7 +6502,7 @@ begin
 end $$;
 
 -- ---------- 2. テスト週間にまとめて参加する ----------
--- group_test_week（schema14.sql）が作った、これからの約束ぜんぶに参加する・やめる。やめても約束は消えない。'ok' / 'no' メンバーではない・約束がない
+-- group_test_week（schema14.sql）が作った、これからの予定ぜんぶに参加する・やめる。やめても予定は消えない。'ok' / 'no' メンバーではない・予定がない
 create or replace function public.join_group_test(p_id bigint, p_join boolean) returns text
 language plpgsql security definer set search_path = public as $$
 declare uid uuid := auth.uid(); l bigint[];
@@ -6479,7 +6515,7 @@ begin
   return 'ok';
 end $$;
 
--- リーダーだけ: まだ始まっていないテスト週間の約束を、ぜんぶ消す。'ok' / 'no'
+-- リーダーだけ: まだ始まっていないテスト週間の予定を、ぜんぶ消す。'ok' / 'no'
 create or replace function public.end_group_test(p_id bigint) returns text
 language plpgsql security definer set search_path = public as $$
 begin
@@ -6536,7 +6572,7 @@ begin
   end if;
 end $$;
 
--- ---------- 6. 公開グループの約束の題は、決まった言葉だけ ----------
+-- ---------- 6. 公開グループの予定の題は、決まった言葉だけ ----------
 -- index.html の PLAN_WORDS と同じ並び。'テスト週間' はリーダーの group_test_week だけが使う
 create or replace function public._plan_words() returns text[] language sql immutable set search_path = public as $$
   select array['いっしょに集中', '朝の勉強', '放課後の勉強', '夜の勉強', '宿題', '過去問', '暗記', 'テスト勉強'] $$;
@@ -6561,9 +6597,9 @@ update public.group_plans gp set title = 'いっしょに集中' from public.gro
   where g.id = gp.group_id and g.is_public and gp.title <> 'テスト週間' and gp.title <> all (public._plan_words());
 
 -- ---------- 7. だれが呼べるか ----------
-revoke all on function public.group_card(bigint, int), public.group_named(bigint, boolean), public.join_group_test(bigint, boolean), public.end_group_test(bigint), public.my_pair(), public.cheer(text), public.create_group_plan(bigint, text, text, timestamptz, int) from public, anon;
-revoke all on function public._plan_words(), public._group_sum(uuid[], uuid, date, boolean) from public, anon, authenticated;
-grant execute on function public.group_card(bigint, int), public.group_named(bigint, boolean), public.join_group_test(bigint, boolean), public.end_group_test(bigint), public.my_pair(), public.cheer(text), public.create_group_plan(bigint, text, text, timestamptz, int) to authenticated;
+revoke all on function public.group_card(bigint, int), public.group_named(bigint, boolean), public.join_group_test(bigint, boolean), public.end_group_test(bigint), public.my_pair(), public.cheer(text), public.create_group_plan(bigint, text, text, timestamptz, int), public.week_board(bigint), public.friends_month() from public, anon;
+revoke all on function public._plan_words(), public._group_seen(bigint, uuid, date) from public, anon, authenticated;
+grant execute on function public.group_card(bigint, int), public.group_named(bigint, boolean), public.join_group_test(bigint, boolean), public.end_group_test(bigint), public.my_pair(), public.cheer(text), public.create_group_plan(bigint, text, text, timestamptz, int), public.week_board(bigint), public.friends_month() to authenticated;
 
 -- いちばん最後: このファイルまで終わったしるし
 select public._schema_ran('15');

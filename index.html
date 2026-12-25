@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-wa2LQSi6lMYJRUjDETsCX04Cayj2gW45swyQGR21mT0=' 'sha256-K7EVQvHIHyoli6+++YodmAtbxajt+Q5upXZoIekQYYA=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-9dCKFRh/vnebsg5+x8WbnGGc7YDmIKjP16Edl5klpOA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-wa2LQSi6lMYJRUjDETsCX04Cayj2gW45swyQGR21mT0=' 'sha256-Dk+iFEvEkXIuQk2oMXtdZ+rg+tnQSCiSOkCG/PoMeKs=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-UL8OFxhjTyGM47owrnIdU7yaxohm3AemkINx35AEoj8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -322,7 +322,7 @@ try {
 		"./js/day.js": "./js/day.js?v=e5d63f",
 		"./js/faces.js": "./js/faces.js?v=9ec6c5",
 		"./js/folk.js": "./js/folk.js?v=1bd5c4",
-		"./js/friends.js": "./js/friends.js?v=5ca766",
+		"./js/friends.js": "./js/friends.js?v=4eef38",
 		"./js/fx.js": "./js/fx.js?v=416501",
 		"./js/ground.js": "./js/ground.js?v=38a6be",
 		"./js/icons.js": "./js/icons.js?v=2ae3b7",
@@ -3007,7 +3007,7 @@ dialog.sheet{
 	margin-inline:calc(var(--space-3)*-1)
 }
 /* a line between rows without a picture begins with the words */
-.setp .u-row:not(:has(.u-tile,.sjdot))::before{
+.setp .u-row:not(:has(.u-tile,.sjdot))::before,#gc .u-row::before{
 	left:var(--space-3)
 }
 .setp .u-group>p.note{
@@ -7173,6 +7173,9 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 	gap:0
 }
 /* two answers need a line of their own: the day, the time and the place stay readable */
+.pl .nw{
+	white-space:nowrap
+}
 .pl:has(.acts2 .btn+.btn){
 	flex-wrap:wrap;
 	row-gap:0
@@ -7396,6 +7399,14 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 	line-height:var(--lh-tight);
 	word-break:auto-phrase
 }
+@media(max-width:360px){
+	.fr-inv.iv{
+		padding-inline:var(--space-2)
+	}
+	.ivs{
+		gap:var(--space-1)
+	}
+}
 .ivs b{
 	font-size:var(--fs-4);
 	font-weight:var(--fw-title)
@@ -7535,6 +7546,9 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 .stage .bcard .hepa .btn{
 	padding-inline:var(--space-3);
 	white-space:nowrap
+}
+.stage .bcard .hepa .btn.quiet:not(.armed){
+	color:var(--ink)
 }
 .stage .bcard .btn.helink{
 	justify-content:flex-start;
@@ -9617,7 +9631,7 @@ body:not(.inroom) main{
 		word-break:normal
 	}
 }
-#hd:not(.stuck) h1,.scene+.sh :is(h2,h3){
+#hd:not(.stuck) h1,:not(.stuck)>.scene+.sh :is(h2,h3){
 	text-shadow:0 0 3px var(--sc-sky1),0 0 8px var(--sc-sky1),0 0 8px var(--sc-sky1)
 }
 :is(.sheet,.places,.drawer)>.scene+.sh{
@@ -14352,7 +14366,7 @@ body.fv .stage .sessbar #b-sess{
     <section class="u-group"><h3>音</h3><div class="u-rows"><label class="u-row"><span class="u-txt"><b>終わりの音</b><small>集中と休憩が終わったときに鳴ります</small></span><input type="checkbox" role="switch" class="u-sw" id="endSnd"></label></div></section>
     <section class="u-group"><h3 data-i="ntfH">通知</h3><p class="note" data-i="ntfP">オンにしたものだけ、知らせます。アプリを開いているあいだ（ほかの画面を見ているときも）だけ届きます。</p><div class="u-rows">
      <label class="u-row"><span class="u-txt"><b>集中と休憩の終わり</b></span><input type="checkbox" role="switch" class="u-sw" id="endNtf" data-ntf></label>
-     <label class="u-row"><span class="u-txt"><b>約束の5分前</b><small>友だち・グループとの約束です</small></span><input type="checkbox" role="switch" class="u-sw" id="plNtf" data-ntf></label>
+     <label class="u-row"><span class="u-txt"><b>約束と予定の5分前</b><small>友だちとの約束と、グループの予定です</small></span><input type="checkbox" role="switch" class="u-sw" id="plNtf" data-ntf></label>
      <label class="u-row"><span class="u-txt"><b>一斉スタートの5分前</b></span><input type="checkbox" role="switch" class="u-sw" id="shNtf" data-ntf></label>
      <label class="u-row"><span class="u-txt"><b>夜はお休み</b><small>夜10時から朝7時までは出しません</small></span><input type="checkbox" role="switch" class="u-sw" id="ntfQuiet"></label></div><p class="note" id="ntfNote" role="status" hidden></p></section>
    </section>
@@ -14381,7 +14395,7 @@ body.fv .stage .sessbar #b-sess{
       <label class="u-row" id="pvChat"><span class="u-txt"><b>部屋のチャット</b><small>スタンプと、友だちへのひとことを使います</small></span><input type="checkbox" role="switch" class="u-sw" id="chatOn"></label>
       <label class="u-row" id="pvRoom" hidden><span class="u-txt"><b>いる部屋を友だちに見せる</b><small>オフのときは、友だちに「勉強中」とだけ見えます</small></span><input type="checkbox" role="switch" class="u-sw" id="roomOn"></label>
       <label class="u-row" id="pvAsk" hidden><span class="u-txt"><b>知らない人からの友だち申請</b><small>オフのときに申請できるのは、あなたの招待リンクかユーザー名を知っている人と、招待コードで入ったグループの人だけです</small></span><input type="checkbox" role="switch" class="u-sw" id="askOn"></label>
-      <label class="u-row" id="pvSoc" hidden><span class="u-txt"><b>ボードに出ない</b><small>オンにすると、友だちとグループの今週のボードに、名前と時間が出ません</small></span><input type="checkbox" role="switch" class="u-sw" id="boardOff"></label>
+      <label class="u-row" id="pvSoc" hidden><span class="u-txt"><b>ボードに出ない</b><small>オンにすると、今週のボードに名前と時間が出ません。グループの合計にも入りません</small></span><input type="checkbox" role="switch" class="u-sw" id="boardOff"></label>
       <label class="u-row" id="pvTot" hidden><span class="u-txt"><b>合計の時間と回数を友だちに見せる</b><small>オフのときは、だれにも見えません。友だちではない人には、オンでも見えません</small></span><input type="checkbox" role="switch" class="u-sw" id="totalOn"></label>
       <div class="u-row" id="pvAge" hidden><span class="u-txt"><b>生まれた年と月</b><small>まだ答えていません</small></span><button type="button" class="btn" id="b-age" data-i="pvAgeGo">答える</button></div>
       <div class="u-row" id="pvBlk" hidden><span class="u-txt"><b id="pvBlkN"></b></span><button type="button" class="btn" id="b-blk" data-i="pvBlkGo">見る</button></div>
@@ -15907,6 +15921,9 @@ const PHONE = matchMedia("(max-width:600px),(max-height:499.98px)");
 /* PC: larger controls, the friends list as a column (the same condition as the CSS block "PC and wide tablets") */
 const WIDE = matchMedia("(min-width:1024px)");
 const TIGHT = matchMedia("(max-width:600px),(max-height:999.98px)");
+/* .stuck: the list of a sheet has been moved up, the title no longer stands over the picture (the glow around its words goes) */
+const headOf = el =>
+	el.matches?.(".sheet,.places,.drawer") && el.classList.toggle("stuck", el.scrollTop > 56);
 const Float = (() => {
 	let q = 0;
 	const st = $("stage"),
@@ -15917,6 +15934,7 @@ const Float = (() => {
 		open = id => shown($(id)) && !$(id).classList.contains("docked");
 	const run = () => {
 		q = 0;
+		for (const id of SHEETS) headOf($(id));
 		if (!st) return;
 		if (!shown(st) || !st.getClientRects().length) {
 			/* on a page only the two sheets of the bottom bar can be open: their place is written in the style sheet */
@@ -16094,7 +16112,7 @@ const FILES = {
 	"js/day.js": "e5d63f",
 	"js/faces.js": "9ec6c5",
 	"js/folk.js": "1bd5c4",
-	"js/friends.js": "5ca766",
+	"js/friends.js": "4eef38",
 	"js/fx.js": "416501",
 	"js/ground.js": "38a6be",
 	"js/icons.js": "2ae3b7",
@@ -18180,14 +18198,14 @@ Object.assign(I18N.ja, {
 	ntfH: "通知",
 	ntfP: "オンにしたものだけ、知らせます。アプリを開いているあいだ（ほかの画面を見ているときも）だけ届きます。",
 	endNtfL: "集中と休憩の終わり",
-	plNtfL: "友だち・グループとの約束の5分前",
+	plNtfL: "友だちとの約束と、グループの予定の5分前",
 	shNtfL: "一斉スタートの5分前",
 	ntfQuietL: "夜10時から朝7時までは出さない",
 	ntfNo: "このブラウザでは通知が使えません。",
 	ntfDenied: "通知がゆるされていません。ブラウザの設定で通知をゆるすと使えます。",
 	ntfOn:
 		"通知をオンにしました。スマホの画面を消しているあいだは、遅れたり、届かなかったりすることがあります。",
-	ntfPlan: "あと{n}分で、約束の時間です（{m}・{l}分）。",
+	ntfPlan: "あと{n}分で、約束した時間です（{m}・{l}分）。",
 	ntfShare: "あと{n}分で、一斉スタートです。",
 	ntfShareIn: "あと{n}分で、一斉スタートです。席はとってあります。",
 	ntfFocus: "{m}分の集中が終わりました。おつかれさまです。",
@@ -23668,7 +23686,7 @@ setTimeout(() => Chat.poll(), 4000);
 Object.assign(I18N.ja, {
 	invFr: "いっしょに勉強しませんか。Focusfamilyで待っています。",
 	invGr: "グループ「{n}」で、いっしょに勉強しませんか。",
-	invQr: "コードを見せる",
+	invQr: "カメラで読むコードを見せる",
 	invQrHelp: "友だちのスマホのカメラをむけると、招待が開きます。",
 	invQrAria: "招待リンクのコード",
 	invQrNo: "つながっていないので、コードを出せません。下のリンクは使えます。",
@@ -24291,7 +24309,7 @@ const Friends = {
 	plan({title, at, min, map, by, live, acts, span, cls = ""}) {
 		const x = new Date(at),
 			day = Math.round((new Date(x).setHours(0, 0, 0, 0) - new Date(now()).setHours(0, 0, 0, 0)) / 864e5);
-		return `<div class="pl${cls}"><span class="pl-day"><small>${day === 0 ? "今日" : day === 1 ? "明日" : x.getMonth() + 1 + "月"}</small><b>${x.getDate()}</b></span><span class="u-txt"><b>${esc(title)}</b><small>${span ? esc(span) : `${x.getHours()}:${String(x.getMinutes()).padStart(2, "0")}から${min}分`}</small><small data-place="${esc(map)}">${esc(t(MAPS[map]?.name || "mapCity"))}</small><small>${esc(by)}${live ? `・<span class="on">${esc(t("grLive"))}</span>` : ""}</small></span><span class="acts2">${acts}</span></div>`;
+		return `<div class="pl${cls}"><span class="pl-day"><small>${day === 0 ? "今日" : day === 1 ? "明日" : x.getMonth() + 1 + "月"}</small><b>${x.getDate()}</b></span><span class="u-txt"><b>${esc(title)}</b><small>${span ? esc(span).replace(/[^〜・]+[〜・]?/g, '<span class="nw">$&</span>') : `${x.getHours()}:${String(x.getMinutes()).padStart(2, "0")}から${min}分`}</small><small data-place="${esc(map)}">${esc(t(MAPS[map]?.name || "mapCity"))}</small><small>${esc(by)}${live ? `・<span class="on">${esc(t("grLive"))}</span>` : ""}</small></span><span class="acts2">${acts}</span></div>`;
 	},
 	async extras() {
 		try {
@@ -24550,9 +24568,9 @@ const Groups = {
 		if (!w) return "";
 		const goal = w.goal * 60,
 			pct = goal ? Math.min(100, Math.round((w.minutes / goal) * 100)) : 0,
-			card = `<div class="gw"><p class="gwn">${w.minutes ? `<b>${esc(hmFmt(w.minutes))}</b>` : ""}${goal ? `<span>${esc(t("gwGoal", {n: w.goal}))}</span>` : ""}</p>${goal ? UI.bar(pct / 100, t("gwBar", {n: pct}), {tone: "sun"}) : ""}<p>${esc(goal && w.minutes >= goal ? t("gwDone") : t(w.minutes ? "gwAll" : "gwNew"))}</p>${w.days ? `<p class="gwd">${ic("friends")}<span>${esc(t("gwDays"))}</span><b>${esc(t("bdDays", {n: w.days}))}</b></p>` : ""}</div>`,
+			card = `<div class="gw"><p class="gwn">${w.minutes ? `<b>${esc(hmFmt(w.minutes))}</b>` : ""}${goal ? `<span>${esc(t("gwGoal", {n: w.goal}))}</span>` : ""}</p>${goal ? UI.bar(pct / 100, t("gwBar", {n: pct}), {tone: "sun"}) : ""}<p>${esc(goal && w.minutes >= goal ? t("gwDone") : t(w.few ? "gwFew" : !w.minutes ? "gwNew" : g.is_public ? "gwOpen" : "gwAll"))}</p>${w.days ? `<p class="gwd">${ic("friends")}<span>${esc(t("gwDays"))}</span><b>${esc(t("bdDays", {n: w.days}))}</b></p>` : ""}</div>`,
 			more =
-				Circle.lv >= 15
+				Circle.lv >= 15 && !w.few
 					? [UI.row({ic: "share", tone: "mint", title: t("gwCard"), at: 'data-a="gcard"'})]
 					: [];
 		return (
@@ -24598,7 +24616,7 @@ const Groups = {
 				(x.live && x.joined && MAPS[x.map]
 					? `<button type="button" class="btn main" data-a="go" data-m="${esc(x.map)}">${esc(t("grGoNow"))}</button>`
 					: "") +
-				(x.joined ? b("gtleave", "plLeave", "quiet") : b("gtjoin", "gtJoin", "main")) +
+				(x.joined ? b("gtleave", "gtLeave", "quiet") : b("gtjoin", "gtJoin", "main")) +
 				(g.mine ? b("gtend", "gtEnd", "quiet") : "")
 		});
 	},
@@ -25078,7 +25096,7 @@ Object.assign(I18N.ja, {
 	grPlans: "勉強の予定",
 	grPlansNone: "まだ予定はありません。時間と場所を決めて、みんなで勉強しよう",
 	grPlanNew: "予定を作る",
-	grPlanMake: "予定を作る",
+	grPlanMake: "この内容で作る",
 	grMemH: "メンバー（{n}人）",
 	grLeave: "グループからぬける",
 	grOut: "ぬける",
@@ -25145,6 +25163,8 @@ const wayPic = (el, id) => {
 	new IntersectionObserver(([e]) => $("hd").classList.toggle("stuck", !e.isIntersecting), {
 		rootMargin: "-80px 0px 0px 0px"
 	}).observe($("hdScene"));
+	/* the same for the sheets */
+	addEventListener("scroll", e => headOf(e.target), {capture: true, passive: true});
 	/* ✕ of the sheets over the picture; the way back to the button that opened it */
 	const FROM = {friends: "b-friends", drawer: "b-info", places: "placeChip"};
 	document.addEventListener("click", e => {
@@ -25363,7 +25383,7 @@ const Circle = {
 	fresh: [],
 	inv: null,
 	asks: null,
-	/* until when the chat rests, because a promise of a group with 「約束中はチャットを閉じる」 is running */
+	/* until when the chat rests, because a promise of a group with 「予定のあいだはチャットを閉じる」 is running */
 	quiet: 0,
 	board: null,
 	get plans() {
@@ -25904,12 +25924,14 @@ const Circle = {
 	}
 };
 Object.assign(I18N.ja, {
-	chRest: "グループの約束中なので、チャットは{h}まで閉じています。",
+	chRest: "グループの予定の時間なので、チャットは{h}まで閉じています。",
 	chRestN: "通報とブロックは、いつでも使えます。",
 	gwH: "グループの今週",
 	gwGoal: "目標 {n}時間",
 	gwBar: "目標の{n}パーセント",
 	gwAll: "みんなの勉強を合わせた時間です。",
+	gwOpen: "みんなの勉強を合わせた時間です。ほかの人の分は、1時間ごとに増えます。",
+	gwFew: "いまは、あなたの時間だけです。6人以上になると、みんなの分も入ります。",
 	gwNew: "だれかが勉強すると、ここに、みんなの時間が出ます。",
 	gwDone: "今週の目標に届きました。",
 	gwDays: "3人以上が勉強した日",
@@ -25920,37 +25942,39 @@ Object.assign(I18N.ja, {
 	gwNoGoal: "目標なし",
 	gwSave: "この目標にする",
 	gwSaved: "グループの目標を決めました",
-	gwQuiet: "約束中はチャットを閉じる",
-	gwQuietN: "このグループの約束に参加している人だけです",
-	gwQuietOn: "このグループの約束に参加しているあいだ、チャットは閉じます。",
-	gwQuietYes: "約束に参加している人のチャットは、約束のあいだ閉じます",
-	gwQuietNo: "約束中もチャットを使えます",
+	gwQuiet: "予定のあいだはチャットを閉じる",
+	gwQuietN: "このグループの予定に参加している人だけです",
+	gwQuietOn: "このグループの予定に参加しているあいだ、チャットは閉じます。",
+	gwQuietYes: "予定に参加している人のチャットは、予定のあいだ閉じます",
+	gwQuietNo: "予定のあいだもチャットを使えます",
 	gtH: "テスト週間",
 	gtNew: "テスト週間を作る（リーダー）",
-	gtP: "テストの前の日まで、毎日同じ時間の約束を作ります。長くて14日分です。参加するかは、それぞれが決めます。",
+	gtP: "テストの前の日まで、毎日同じ時間の予定を作ります。長くて14日分です。参加するかは、それぞれが決めます。",
 	gtDay: "テストの日",
 	gtTime: "はじめる時間",
 	gtWill: "{a}から{b}まで、毎日{h}に{m}分（{n}日分）",
 	gtWill1: "{a}{h}に{m}分（1日分）",
 	gtNo: "明日から40日くらいまでの日で、まだ来ていない時間を選んでください。",
 	gtMake: "この内容で作る",
-	gtMade: "テスト週間の約束を{n}日分、作りました",
+	gtMade: "テスト週間の予定を{n}日分、作りました",
 	gtSpan: "{a}〜{b}・毎日{h}・{m}分",
 	gtOne: "{a}{h}・{m}分",
 	gtJoin: "全部参加する",
 	gtJoined: "テスト週間に参加しました。来られない日があっても、だいじょうぶです",
-	gtEnd: "テスト週間をやめる",
-	gtEndQ: "テスト週間の約束を、全部消しますか？",
-	gtEndN: "まだはじまっていない日の約束が、みんなの予定から消えます。",
+	gtLeave: "参加をやめる",
+	gtEnd: "テスト週間を消す",
+	gtEndQ: "テスト週間の予定を、全部消しますか？",
+	gtEndN: "まだはじまっていない日の予定が、グループの全員の画面から消えます。",
 	gcT: "グループの1週間",
 	gcName: "グループ名を入れる",
 	gcMe: "自分の名前をのせる",
-	gcMeN: "名前がのるのは、自分でオンにした人だけです。何分勉強したかは、だれの分ものりません。",
+	gcMeN:
+		"名前がのるのは、自分でオンにした人だけです。オンにすると、グループのほかの人が送る画像にも、あなたの名前がのります。何分勉強したかは、だれの分ものりません。",
 	gcPub: "公開グループのまとめには、人の名前はのりません。",
 	gcSend: "画像を送る",
 	gcSave: "画像を保存する",
 	gcNote: "この画像は、あなたが送るまで、どこにも届きません。",
-	gcMeOn: "まとめに、あなたの名前がのるようになりました",
+	gcMeOn: "グループの人が作るまとめに、あなたの名前がのるようになりました",
 	gcMeOff: "まとめから、あなたの名前を消しました",
 	gcMeNo: "13歳になっていないか、まだ答えていないので、名前はのせられません"
 });

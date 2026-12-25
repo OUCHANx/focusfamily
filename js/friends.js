@@ -216,7 +216,7 @@ export async function drawGroup(c, {css, name = ""}) {
 		const part = Math.min(1, c.minutes / (c.goal * 60)),
 			w = W - 2 * PAD;
 		box(PAD, y, w, 40, 20, css("--line"));
-		if (part) box(PAD, y, Math.max(40, w * part), 40, 20, css("--lamp-deep"));
+		if (part) box(PAD, y, Math.max(40, w * part), 40, 20, css("--lamp2"));
 		font(46, 700);
 		text(part >= 1 ? `目標の${c.goal}時間に届きました` : `目標は${c.goal}時間`, PAD, y + 110, ink);
 		y += goalH;

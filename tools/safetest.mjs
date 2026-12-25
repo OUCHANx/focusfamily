@@ -10,7 +10,7 @@ const mock=spawn(process.execPath,[path.join(TOOLS,'mock-supabase.mjs'),MODE,Str
 const sql=q=>fetch(API+'/mock/sql',{method:'POST',body:q}).then(r=>r.json()),calls=async()=>(await(await fetch(API+'/mock/calls')).json());
 /* the page with a door for the test, only in the copy served here */
 const page0=fs.readFileSync(path.join(ROOT,'index.html'),'utf8'),cut=page0.lastIndexOf('</script>'),html=(page0.slice(0,cut)+`window.__t={Presence,Friends,Groups,Chat,Safe,P,store,select,switchMap,get S(){return S},get occ(){return occ},start(){start();loop()},msgs:[]};new MutationObserver(()=>__t.msgs.push($("toast").textContent)).observe($("toast"),{childList:true,subtree:true,characterData:true});\n`+page0.slice(cut)).replace('async function build3D() {',x=>x+'return;');
-const TYPE={'.js':'text/javascript','.mjs':'text/javascript','.html':'text/html; charset=utf-8','.json':'application/json'};
+const TYPE={'.js':'text/javascript','.mjs':'text/javascript','.html':'text/html; charset=utf-8','.css':'text/css','.json':'application/json'};
 const srv=http.createServer((q,s)=>{const u=decodeURIComponent(new URL(q.url,'http://x').pathname);if(u==='/config.js')return s.end(`window.FOCUSFAMILY_CONFIG={supabaseUrl:"${API}",supabaseKey:"test"};`);if(u==='/'||u==='/index.html'){s.writeHead(200,{'content-type':TYPE['.html']});return s.end(html)}
   const f=path.join(ROOT,u);if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){s.writeHead(404);return s.end()}s.writeHead(200,{'content-type':TYPE[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(s)}).listen(0);
 const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{channel:'chrome'}),BASE=`http://localhost:${srv.address().port}/index.html`;

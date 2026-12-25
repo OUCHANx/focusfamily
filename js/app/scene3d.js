@@ -130,6 +130,8 @@ async function buildScene() {
 		/* every 3D file and picture three.js loads from here on gets the address with its fingerprint */
 		THREE.DefaultLoadingManager.setURLModifier(asset);
 		CG = {...people, ...models};
+		/* a file of the town is missing: the older village takes its place. Asked for here, so that a line that is gone altogether brings the card and not a fault */
+		if (P.city && !CG.plaza) buildPlace = await PLACES.village();
 		if (HQ) Object.assign(FX, ...post);
 	} catch (e) {
 		if (dead) return;
@@ -1396,7 +1398,7 @@ float way(vec2 p){return ${way.glsl};}
 		}
 	};
 	if (CITY) {
-		const cr = await (CG?.plaza ? buildPlace : await PLACES.village())(site);
+		const cr = await buildPlace(site);
 		if (dead) throw OVERTAKEN;
 		({home, lim, walls, pts, picks, spots, cols: cityCols} = cr);
 		cityOut = cr.out || cityOut;

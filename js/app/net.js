@@ -24,7 +24,8 @@ Object.assign(I18N.ja, {
 	chBlockLater: "通信が届かなかったので、つながりしだいブロックします。",
 	seatTaken: "使用中です。"
 });
-const SUPABASE_JS = "./vendor/supabase-js-2.119.0/supabase.js",
+/* seen from js/app/, where presence.js loads it (refcheck.mjs looks whether it is there) */
+const SUPABASE_JS = "../../vendor/supabase-js-2.119.0/supabase.js",
 	NET_LIMIT = 8e3;
 /* every request to the server ends after 8 seconds at the latest, also loading the library for it */
 const netEnd = p =>

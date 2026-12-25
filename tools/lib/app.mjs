@@ -55,7 +55,7 @@ export const launch = (o = {}) =>
 
 /* The picture stands: "town", "home", "room:grand", "room" for any room, a pattern, or nothing for any picture. The app writes it into <html data-ready="…"> (js/app/go.js) when its first frame
    is asked for; here the cover has to be gone as well, the letters have to be there and two frames to be drawn. It throws after ms and says what stands there instead.
-   - Where the 3D is switched off, or its files are missing (glb: false), the mark never comes: use up(page), or wait for the card #no3d.
+   - Where there is no 3D, or a part of its program is missing, the mark never comes: use up(page), or wait for the card #no3d. Without the 3D files (glb: false) it does come: plain shapes stand in.
    - After a tap that leads to another place name that place, otherwise the picture that is about to go counts.
    - The camera still moves for a while afterwards: it comes down over the town, it glides to a seat. Who takes a picture waits for still(page) as well. */
 export async function ready(page, what, ms = 90e3) {
@@ -87,7 +87,7 @@ export async function ready(page, what, ms = 90e3) {
 	});
 }
 /* The camera has come to rest (the address needs ?ff-test). By drawn frames, not by the clock: on a slow machine the way down to the town takes as long as its frames do. After ms the check goes on */
-export const still = (page, ms = 25e3) =>
+export const still = (page, ms = 40e3) =>
 	page.evaluate(async ms => {
 		if (!window.__ff?.Map3D.camAt) throw new Error("still(page) needs ?ff-test in the address and a picture that stands");
 		const end = performance.now() + ms;

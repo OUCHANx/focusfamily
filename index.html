@@ -883,7 +883,9 @@ import "./js/app/hello.js";
 <link rel="modulepreload" href="vendor/three-0.170.0/three.module.min.js" fetchpriority="low">
 <link rel="modulepreload" href="vendor/three-0.170.0/addons/loaders/GLTFLoader.js" fetchpriority="low">
 <link rel="modulepreload" href="vendor/three-0.170.0/addons/libs/meshopt_decoder.module.js" fetchpriority="low">
-<link rel="modulepreload" href="js/chibi.js?v=26d083" fetchpriority="low"><link rel="preload" as="fetch" crossorigin href="assets/chibi.glb?v=b0ab2b" fetchpriority="low">
+<link rel="modulepreload" href="js/chibi.js?v=26d083" fetchpriority="low">
+<!-- (width>0px) is only understood by browsers that can also draw the 3D picture (Safari 16.4): an older one does not load the people for nothing -->
+<link rel="preload" as="fetch" crossorigin media="(width>0px)" href="assets/chibi.glb?v=b0ab2b" fetchpriority="low">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="assets/icon-180.png"><meta name="theme-color" content="#e6f0ff"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Focusfamily">
 <link rel="icon" type="image/png" sizes="48x48" href="assets/icon-48.png">
 </head>

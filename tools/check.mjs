@@ -4,7 +4,8 @@
    name and tap targets that are too small. Open tools/shots/index.html afterwards. Exit 1 when something must be fixed.
    LIGHT=1 starts the 3D in the light quality (for machines without a graphics chip, see tap.mjs).
    Usage: cd tools && npm i && node check.mjs            (uses the installed Google Chrome)
-          CHROME=/path/to/chrome node check.mjs          (any other Chromium) */
+          CHROME=/path/to/chrome node check.mjs          (any other Chromium)
+       ENGINE=webkit DEV=phone node check.mjs         (what an iPhone draws with, see lib/webkit.mjs; DEV=pc or phone: only one of the two) */
 import {ROOT,launch,ready,site,still} from './lib/app.mjs';import {RULE,english,writtenEnglish} from './japanese.mjs'; /* what may stand on the screen in Latin letters: one list, also for dictcheck.mjs */
 import {whole} from './parts.mjs';import {SEE,seen} from './see.mjs';import {light} from './tap.mjs';import fs from 'fs';import path from 'path';
 const OUT=path.join(ROOT,'tools','shots');
@@ -33,7 +34,7 @@ const SCAN=()=>{const vis=el=>{if(!el)return false;const d=el.closest('dialog');
 
 const browser=await launch();
 const W=ms=>new Promise(r=>setTimeout(r,ms)),report=[],ROOM=process.env.ROOM||'grand'; /* ROOM=bloom node check.mjs to walk a different room */
-for(const [dev,vp] of[['pc',{width:1280,height:800}],['phone',{width:390,height:844}]]){
+for(const [dev,vp] of[['pc',{width:1280,height:800}],['phone',{width:390,height:844}]].filter(([d])=>!process.env.DEV||d===process.env.DEV)){
   const ctx=await browser.newContext({viewport:vp,deviceScaleFactor:1,locale:'en-US'});
   /* a returning user with some history, so every screen has something to show */
   await ctx.addInitScript(room=>{if(localStorage.getItem('focusfamily.v1.prefs'))return;const now=Date.now(),d=864e5;

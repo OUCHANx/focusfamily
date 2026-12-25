@@ -45,13 +45,15 @@ export const TYPES = {
 	".woff2": "font/woff2"
 };
 
-/* the browser: CHROME=/path/to/chrome, else the one that stands ready on this machine, else the installed Google Chrome */
+/* the browser: CHROME=/path/to/chrome, else the one that stands ready on this machine, else the installed Google Chrome. ENGINE=webkit: the engine of Safari (lib/webkit.mjs) */
 const READY = "/opt/pw-browsers/chromium";
-export const launch = (o = {}) =>
-	chromium.launch({
-		...(process.env.CHROME ? {executablePath: process.env.CHROME} : fs.existsSync(READY) ? {executablePath: READY} : {channel: "chrome"}),
-		...o
-	});
+export const launch = async (o = {}) =>
+	process.env.ENGINE === "webkit"
+		? (await import("./webkit.mjs")).launch()
+		: chromium.launch({
+				...(process.env.CHROME ? {executablePath: process.env.CHROME} : fs.existsSync(READY) ? {executablePath: READY} : {channel: "chrome"}),
+				...o
+			});
 
 /* The picture stands: "town", "home", "room:grand", "room" for any room, a pattern, or nothing for any picture. The app writes it into <html data-ready="…"> (js/app/go.js) when its first frame
    is asked for; here the cover has to be gone as well, the letters have to be there and two frames to be drawn. It throws after ms and says what stands there instead.

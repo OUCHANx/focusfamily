@@ -8,7 +8,7 @@
      /mock/advance?min=25&world=1       the same, and the server's clock in the answers moves on too: use it when the clocks of all test pages are moved by the same time
      /mock/calls[?reset=1]              every request since the start or the last reset: [{at, user, call}] (count the requests of an hour)
      /mock/sql (POST)                   runs the body as the owner of the database (to fill it for a test); answers the rows of the last statement
-     /mock/net?mode=ok|down|slow|limit  down: every request answers 503; slow: every request takes 30 s; limit: signing in answers 429 */
+     /mock/net?mode=ok|down|slow|limit|over  down: every request answers 503; slow: every request takes 30 s; limit: signing in and asking for a new pass answer 429; over: every sign-in of before is over */
 import {PGlite} from '@electric-sql/pglite';import http from 'http';import crypto from 'crypto';import {schemaFiles,sqlOf,boot} from './sql-env.mjs';
 const db=new PGlite(),PORT=+(process.argv[3]||process.env.MOCK_PORT)||8790,upTo=process.argv[2]||process.env.FF_SQL_MAX||'';await boot(db);
 const files=schemaFiles(upTo);for(const f of files)await db.exec(sqlOf(f));
@@ -43,6 +43,7 @@ http.createServer(async(req,res)=>{if(req.method==='OPTIONS')return send(res,204
     /* a page whose clock was moved by more than an hour asks for a new pass */
     const again=u.pathname==='/auth/v1/token'&&JSON.parse(body||'{}').refresh_token?.slice(1);
     if(u.pathname==='/auth/v1/signup'||again){if(net==='limit')return send(res,429,{code:'over_request_rate_limit',error_code:'over_request_rate_limit',msg:'Request rate limit reached'});
+      if(again&&net==='over')return send(res,400,{code:'refresh_token_not_found',error_code:'refresh_token_not_found',msg:'Invalid Refresh Token: Refresh Token Not Found'});
       const id=again||crypto.randomUUID();if(!again)await db.query('insert into auth.users values ($1)',[id]);const exp=Math.floor(Date.now()/1000)+3600;
       const at=b64({alg:'HS256',typ:'JWT'})+'.'+b64({sub:id,role:'authenticated',exp,aud:'authenticated',is_anonymous:true})+'.sig';
       return send(res,200,{access_token:at,token_type:'bearer',expires_in:3600,expires_at:exp,refresh_token:'r'+id,user:{id,aud:'authenticated',role:'authenticated',is_anonymous:true,app_metadata:{},user_metadata:{},created_at:new Date().toISOString()}})}

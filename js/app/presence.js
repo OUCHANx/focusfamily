@@ -435,7 +435,8 @@ const Presence = {
 	},
 	/* pauses between tries grow: 5 s, 15 s, 60 s; never all devices of a class at the same moment. One lost answer says nothing yet, except before the first one */
 	bad(e) {
-		const full = e?.status === 429 || /rate_limit/.test(e?.code || "");
+		/* asked for a new pass, it says so only in words (netFetch) */
+		const full = e?.status === 429 || /rate.limit/i.test(`${e?.code} ${e?.message}`);
 		if (!e?.offline) console.warn("server not reached", e?.message || e);
 		if (!this.fails || !(e?.offline || this.hand))
 			this.fails++; /* pressing the button does not make the pauses longer */

@@ -59,10 +59,11 @@ Object.assign(I18N.ja, {
 const known = k => Object.prototype.hasOwnProperty.call(CATALOG, k);
 /* was it pressed with the keyboard? Then the next button that makes sense has the focus afterwards: what was pressed has often gone from the screen */
 const byKeys = () => !!document.activeElement?.matches(":focus-visible");
-/* on a low screen that button only comes back with the next picture (Float): tried again, as long as nothing else has the focus */
+/* on a low screen that button only comes back with the next picture (Float): tried again, as long as nothing else has the focus (what has just gone from the screen still has it until that picture) */
 const hold = (id, n = 3) => {
 	$(id).focus({preventScroll: true});
-	if (n && document.activeElement === document.body) requestAnimationFrame(() => hold(id, n - 1));
+	const a = document.activeElement;
+	if (n && (a === document.body || !a?.getClientRects().length)) requestAnimationFrame(() => hold(id, n - 1));
 };
 const Visit = {
 	/* does this server know homes? Remembered with the number of its newest file (Circle.lv) */

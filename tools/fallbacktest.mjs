@@ -26,7 +26,10 @@ const b = await T.launch(), {default: sharp} = await import("sharp");
 let bad = 0;
 for (const [name, [fail, must, never, look, cut]] of Object.entries(CASES)) {
 	let gone = false, armed = cut;
-	const asked = [], srv = T.serve(path.resolve(HERE, ".."), {block: u => { const f = u.split("/").pop(); if (f.endsWith(".glb")) asked.push(f); return gone || fail.includes(f); }, on: async (q, s, u) => { if (armed && u.endsWith("/" + armed)) { armed = ""; await wait(4000); gone = true; } }});
+	const asked = [], note = f => { if (f.endsWith(".glb")) asked.push(f); return f; }, last = u => u.split("/").pop();
+	/* no line is no answer at all: a "not found" would lie in the browser's own store afterwards */
+	const line = async (q, s, u) => { if (armed && last(u) === armed) { armed = ""; await wait(4000); gone = true; } if (!gone) return false; note(last(u)); q.socket.destroy(); return true; };
+	const srv = T.serve(path.resolve(HERE, ".."), {block: u => fail.includes(note(last(u))), on: line});
 	const ctx = await b.newContext({viewport: {width: 1000, height: 700}, locale: "ja-JP", timezoneId: "Asia/Tokyo", serviceWorkers: "block", bypassCSP: true /* serve() writes into the page */}), problems = [];
 	await ctx.addInitScript(T.freezeInit, {scene: "town", look: look || {hair: 0, hc: 0, skin: 0}, sessions: true, at: 12});
 	const p = await ctx.newPage(); p.on("pageerror", e => problems.push("error: " + e.message));

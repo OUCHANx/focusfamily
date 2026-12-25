@@ -311,8 +311,8 @@ const Safe = {
 						: stop && Visit.mem.on)
 		);
 		show("homeOn", !gone);
-		$("homeOn").checked = !!Visit.mem.on;
-		$("homeP").textContent = t(gone ? "vsLeft" : Visit.late ? "vsSoon" : "vsSee");
+		$("homeOn").checked = Visit.wait || !!Visit.mem.on;
+		$("homeP").textContent = t(gone ? "vsLeft" : Visit.wait ? "vsWait" : Visit.late ? "vsSoon" : "vsSee");
 		show("pvKid", open && g === false);
 		show("pvAge", open && g == null && Presence.online);
 		show("pvBlk", st);
@@ -355,6 +355,7 @@ Object.assign(I18N.ja, {
 	lkSayOff: "チャット・友だち・グループを、4けたの番号で閉じられます。タイマー、記録、町はそのまま使えます。",
 	lkHomeOff: "友だちに見せている家も、見えなくなります。",
 	lkHomeOn: "友だちに見せていた家も、いまは見えません。",
+	lkHomeSoon: "友だちに見せていた家は、つながりしだい見えなくなります。",
 	lkSayOn: "かかっています。チャット・友だち・グループは閉じています。通報とブロックは使えます。",
 	lkSayFree: "{d}から、番号なしで外せます。番号を入れてロックを外すと、この予定はなくなります。",
 	lkOn: "ロックをかける",

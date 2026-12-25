@@ -416,6 +416,8 @@ Object.assign(I18N.ja, {
 	wp2Mark: "利用停止の印だけは残ります。",
 	wp2Home:
 		"家は、友だちに見えたままになります。つながっているときに消すと、見えなくなります。それでも消すときは、もう一度押してください。",
+	wp2Maybe:
+		"友だちに家を見せていたら、見えたままになります。つながっているときに消すと、見えなくなります。それでも消すときは、もう一度押してください。",
 	wp2Go: "この{dev}のデータも消す",
 	wpKeep: "残しておきたい記録があるときは、先に「データを書き出す」を使ってください。",
 	wpLock: "データを消すには、おうちの人の番号がいります。",
@@ -516,15 +518,17 @@ const Wipe = {
 		this.draw(true);
 	},
 	/* nothing of this app stays in the browser, except the mark of a stop */
-	async phone() {
+	async phone(b) {
 		if (Backup.busy()) return this.err("mvBusy");
 		for (const x of $("askB").querySelectorAll("button")) x.disabled = true;
-		const mark = store.get("mark", null)?.k;
+		b.textContent = t("wp1Doing");
+		const mark = store.get("mark", null)?.k,
+			open = await Visit.bye();
 		/* friends could still see the home, and nobody could close it any more: said once, the next time it goes on */
-		if (!(await Visit.bye()) && !this.told) {
+		if (open && !this.told) {
 			this.told = true;
 			this.draw();
-			return this.err("wp2Home");
+			return this.err(open);
 		}
 		/* the empty shell that a moved account leaves behind */
 		if (Presence.left && !Presence.wiped && Presence.sb)

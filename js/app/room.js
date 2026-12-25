@@ -18,7 +18,7 @@ import {changed} from "./profile.js";
 import {goPlace, switching} from "./go.js";
 import {Map3D} from "./map3d.js";
 import * as UI from "../parts.js";
-export {sel, setSel, inRoom, sit, closeCard, stopMin, stopNote, noteTick, whereTo};
+export {sel, setSel, inRoom, sit, closeCard, dropCard, stopMin, stopNote, noteTick, whereTo};
 /* ---- end of links ---- */
 /* ================= room panel ================= */
 let sel = P.seat;
@@ -100,6 +100,8 @@ function closeCard() {
 	c.className = "bcard";
 	Music.sync();
 }
+/* put away without a tap (Escape, the Back button of a phone): the same as its own ✕, which may have more to do */
+const dropCard = () => ($("bcard").querySelector(".x") || {click: closeCard}).click();
 /* leaving the seat ends a running session: every way out says so in one line, with the minutes that will be recorded (no extra step) */
 Object.assign(I18N.ja, {
 	whStop: "立つと、いまの集中は{m}分で記録して終わります。",

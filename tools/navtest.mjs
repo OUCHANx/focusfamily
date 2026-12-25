@@ -9,6 +9,7 @@
    h  the character creator says キャラクターを変える / これにする to somebody who has a character; reached from the closet and the settings
    i  a room before a session: one chip, chat and view at the top; 席 → 全体 → 歩く; the overview fills the free part; one way to stand up
    j  続きから in the town: last room, subject and length, running after one tap
+   k  PC: Esc closes one thing with each press, the card first, also from inside a field; not the Esc that ends a conversion into kanji
    node navtest.mjs [390x844 …]   (ROOT=/other/checkout, CHROME=/path, OUT=/folder for the pictures) */
 import fs from "fs";
 import path from "path";
@@ -312,6 +313,21 @@ for (const size of sizes) {
 		T("j: the town offers the last room, subject and length", /(?:つづき|続き)から 放課後の教室\s*英語・\s?25分/.test(last), last);
 		T("j: the row lies on nothing", !meet(await v.box("#sessBar"), mini) && !meet(await v.box("#sessBar"), await v.box("#menu")), [await v.box("#sessBar"), mini]);
 		await look("town-again", "m-town");
+		if (wide) {
+			const up = () => p.evaluate(() => ["reward", "bcard", "places", "friends", "drawer", "prof"].filter(i => !document.getElementById(i).hidden).join()),
+				list = async () => (await p.evaluate(() => document.querySelector("#b-friends").click()), await wait(500)),
+				esc = async () => (await p.keyboard.press("Escape"), await wait(300), await up());
+			await list();
+			await p.evaluate(() => [...document.querySelectorAll("#tags .tag")].find(t => !t.hidden).click());
+			await wait(500);
+			const seen = [await up(), await esc(), await esc()];
+			T("k: Esc closes one thing with each press, the card first", seen.join("|") === "bcard,friends|friends|", seen);
+			await list();
+			await p.focus("#friends input");
+			await p.evaluate(() => document.activeElement.dispatchEvent(new KeyboardEvent("keydown", {key: "Escape", bubbles: true, isComposing: true})));
+			const still = await up();
+			T("k: from inside a field, too, but not while a word is being converted", still === "friends" && (await esc()) === "", [still, await up()]);
+		}
 		await v.tap("#b-cont");
 		await v.until(() => JSON.parse(localStorage.getItem("focusfamily.v1.timer") || "{}").phase === "focus" && !document.querySelector("#travel").offsetParent, null, 90000, "running");
 		pr = await p.evaluate(() => JSON.parse(localStorage.getItem("focusfamily.v1.prefs")));

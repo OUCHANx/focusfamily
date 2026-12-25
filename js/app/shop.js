@@ -143,17 +143,6 @@ $("wallet").onclick = () => openStore("shop");
 	};
 	for (const id of ["shop", "quests", "cal", "fb", "places", "friends", "drawer", "hudL", "day"])
 		$(id) && dragClose($(id));
-	addEventListener("keydown", e => {
-		if (e.key !== "Escape" || document.querySelector("dialog[open]")) return;
-		for (const id of ["friends", "places", "bcard", "drawer", "prof"]) {
-			const el = $(id);
-			if (el && !el.hidden) {
-				el.hidden = true;
-				e.preventDefault();
-				return;
-			}
-		}
-	});
 }
 /* two taps on the same price or thing within this time (ms) are one */
 const TWICE = 600,

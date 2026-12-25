@@ -74,6 +74,11 @@ const toTown = async p => {
 	await until(() => p.evaluate(async () => (await __t.goPlace("city"), __t.placeId() === "city")), 30e3);
 	if (p.url().includes("3d")) await ready(p, "town");
 };
+/* a friend without a screen shows the own home, in two steps like the app: the mark and the clock of the server, then the word */
+const shows = async (g, items = []) => {
+	const d = await g.call("home_state", {p_seen: null});
+	return g.call("home_save", {p: {on: true, closed: d.closed ?? null, at: d.at, items, look: {}}});
+};
 /* does anything lie over a button? Looked at nine places of it. Gives back what does lie there: "" is good */
 const free = (p, ...l) => p.evaluate(l => l.flatMap(s => [...document.querySelectorAll(s)].filter(e => e.checkVisibility()).flatMap(e => {
 		const r = e.getBoundingClientRect(),
@@ -193,6 +198,29 @@ if (PART === "way") {
 		const d = await S.evaluate(async h => __t.Circle.rpc("home_visit", {p_who: h}), await handle(Y));
 		return d && Object.keys(d).sort().join() === "color,handle,items,look,name" && d.items.length === NICE.length && !!d.look;
 	})());
+	/* ---- the same question on a phone on its side, on a slow line and with the keyboard: 飾る is not on the screen as long as the card is ---- */
+	const again = async () => {
+		await Y.evaluate(() => (__t.Visit.keep({on: null, askD: "", asks: 0}), __t.Visit.card()));
+		await see(Y, "#bcard");
+		await W(300);
+	};
+	await Y.setViewportSize({width: 844, height: 390});
+	await Y.route(/rpc\/home_state/, async r => (await W(1800), r.continue()));
+	await again();
+	await Y.focus("#bcard [data-v='1']");
+	await Y.keyboard.press("Enter");
+	await W(1000);
+	const waits = await text(Y, "#bcard .acts");
+	await shot(Y, "ask-slow");
+	await ok("a slow line: one button is left, and it says that the app is waiting", waits.trim() === "準備しています…", waits);
+	await ok("…then the card is gone, and 飾る has the focus at 844x390, too", !!(await until(async () => (await focus(Y)) === "b-inv", 8e3)) && !(await see(Y, "#bcard", 300)) && (await Y.evaluate(() => __t.Visit.mem.on)) === true, await focus(Y));
+	await Y.unroute(/rpc\/home_state/);
+	await again();
+	await Y.focus("#bcard [data-v='1']");
+	await Y.keyboard.press("Escape");
+	await ok("Escape is like the cross of the card: 飾る has the focus, and nothing has been answered", !!(await until(async () => (await focus(Y)) === "b-inv", 4e3)) && !(await see(Y, "#bcard", 300)) && (await Y.evaluate(() => __t.Visit.mem.on)) === null, await focus(Y));
+	await Y.setViewportSize(PHONE.viewport);
+	await Y.evaluate(() => __t.Visit.show(true));
 	await sql("delete from home_visits").catch(e => console.log("     " + e.message));
 	await Y.evaluate(() => __t.goPlace("city"));
 	await ready(Y, "town");
@@ -662,6 +690,19 @@ if (PART === "lost") {
 	await ok("…so the home that has opened all the same is closed again at once", !!(await until(async () => !(await open()), 5e3)) && !!(await sure(Y, false)), await mem(Y));
 	await Y.evaluate(() => __t.Visit.show(true));
 	await ok("once more on a good line: open", (await open()) && (await wish(Y)) === true);
+	/* ---- a slow line: the switch stays where it was put, and says that the app is waiting ---- */
+	await Y.evaluate(() => __t.Visit.show(false));
+	[mode, word] = ["wait", null];
+	await Y.evaluate(() => {
+		const b = document.getElementById("homeOn");
+		b.checked = true;
+		b.dispatchEvent(new Event("change", {bubbles: true}));
+	});
+	await W(1200);
+	const slow = await text1(Y);
+	await until(() => held.length, 5e3);
+	free();
+	await ok("見せる on a slow line: until the answer comes the switch says that it is being prepared", slow === "true,準備しています…" && !!(await until(async () => /^true,見えるのは/.test(await text1(Y)), 9e3)) && (await open()), slow + " | " + (await text1(Y)));
 	/* ---- 見せる hangs somewhere on its way and arrives when everybody has forgotten it ---- */
 	for (const [what, press] of [["the app has given it up", false], ["見せない was pressed meanwhile", true]]) {
 		await Y.evaluate(() => __t.Visit.show(false));
@@ -711,6 +752,19 @@ if (PART === "lost") {
 	await ok("no lock any more: open again within seconds", !!(await until(open, 4e3)), await mem(Y));
 	await lock(Y, true);
 	await ok("the lock again, a moment later: closed within seconds, too", !!(await until(async () => !(await open()), 4e3)), await mem(Y));
+	await lock(Y, false);
+	await until(open, 25e3);
+	/* ---- the lock is set where there is no connection: friends still see the home, and the lock does not say that they do not ---- */
+	const lockSays = p => p.evaluate(() => document.getElementById("lkSay").textContent);
+	[mode, word] = ["cut", null];
+	await lock(Y, true);
+	await W(1500);
+	const early = await lockSays(Y),
+		stillOpen = await open();
+	mode = "";
+	await later(Y);
+	await ok("the lock without a connection: it says that friends will see nothing as soon as there is one", stillOpen && /つながりしだい見えなくなります/.test(early) && !/いまは見えません/.test(early), early);
+	await ok("…and that nobody can see the home when the server has heard it", !!(await until(async () => /いまは見えません/.test(await lockSays(Y)), 9e3)) && !(await open()), await lockSays(Y));
 	/* the lock is taken off, and while the home opens again 見せない is pressed */
 	[mode, word] = ["wait", true];
 	await lock(Y, false);
@@ -805,6 +859,8 @@ if (PART === "lost") {
 	await Y.evaluate(() => (location.hash = "#prefs/data"));
 	await see(Y, "#pvHome");
 	await ok("…設定 says the same, and has no switch there, nor any other for what stands on the server", /新しいスマホに引っこしました/.test(await text(Y, "#homeP")) && !(await see(Y, "#homeOn", 300)) && !(await Y.evaluate(() => ["pvRoom", "pvAsk", "pvSoc", "pvTot", "pvBlk"].some(i => document.getElementById(i).checkVisibility()))), await text(Y, "#pvHome"));
+	await ok("…and the lock of the old phone promises nothing about that home", !/家/.test(await Y.evaluate(() => (__t.Visit.keep({on: true}), __t.Safe.card(), document.getElementById("lkSay").textContent))), await lockSays(Y));
+	await Y.evaluate(() => (__t.Visit.keep({on: false}), __t.Safe.card()));
 	await Y.evaluate(() => document.getElementById("pvHome").scrollIntoView({block: "center"}));
 	await W(400);
 	await shot(Y, "moved");
@@ -815,7 +871,7 @@ if (PART === "lost") {
 	const z = await uid(Z),
 		at = async u => (await sql(`select shown from homes where user_id='${u}'`))[0]?.shown,
 		empty = p => p.evaluate(async () => {
-			await __t.Wipe.phone();
+			await __t.Wipe.phone(document.querySelector("#askB [data-w=phone]"));
 			return document.querySelector("#askB .err")?.textContent || "";
 		}).catch(() => "gone"),
 		fresh = async (p, u) => {
@@ -839,12 +895,14 @@ if (PART === "lost") {
 	await N.evaluate(() => __t.Wipe.open());
 	await empty(N);
 	await ok("…with a line again it closes the home first, then everything goes", !!(await until(async () => !(await open()), 9e3)) && (await fresh(N, n)));
+	/* this one has never heard how it is (a new phone, and no connection since): it does not say that there is nothing */
 	mode = "cut";
+	await Z.evaluate(() => (__t.Visit.keep({on: undefined, srv: undefined}), (__t.Visit.knew = null)));
 	const once = await empty(Z),
 		still = await uid(Z);
 	await empty(Z);
 	mode = "";
-	await ok("…pressed once more without a line: emptied all the same", /友だちに見えたまま/.test(once) && still === z && (await at(z)) === true && (await fresh(Z, z)), once);
+	await ok("a phone that does not know it says “if”; pressed once more without a line it is emptied all the same", /友だちに家を見せていたら、見えたままになります/.test(once) && still === z && (await at(z)) === true && (await fresh(Z, z)), once);
 }
 
 if (PART === "near") {
@@ -1056,7 +1114,7 @@ if (PART === "turn") {
 	const g = await ghost(),
 		[f1, f2] = [g.id, await uid(S)].sort();
 	await sql(`insert into profiles(user_id,name,handle,color) values('${g.id}','みお','palmio','#4f96e0') on conflict (user_id) do update set name=excluded.name,handle=excluded.handle; insert into friendships(a,b,status,requested_by) values('${f1}','${f2}','accepted','${f1}')`);
-	await ok("a second friend shows the own home", (await g.call("home_save", {p: {on: true, closed: null, items: [["bench", 12, 12, 0]], look: {}}})) === "ok");
+	await ok("a second friend shows the own home", (await shows(g, [["bench", 12, 12, 0]])) === "ok");
 	await S.evaluate(() => __t.Friends.refresh());
 	await S.evaluate(() => document.getElementById("hudL").classList.add("min"));
 	await S.evaluate(() => __t.goPlace("city"));
@@ -1155,7 +1213,7 @@ if (PART === "pics") {
 				const g = await ghost(),
 					[x, y] = [g.id, await uid(S)].sort();
 				await sql(`insert into profiles(user_id,name,handle,color) values('${g.id}','${n}','pal${k}','#4f96e0') on conflict (user_id) do update set name=excluded.name,handle=excluded.handle; insert into friendships(a,b,status,requested_by) values('${x}','${y}','accepted','${x}')`);
-				await g.call("home_save", {p: {on: true, closed: null, items: [], look: {}}});
+				await shows(g);
 			}
 			await page(S);
 			await S.evaluate(() => document.querySelector("#friends .vs").scrollIntoView({block: "center"}));

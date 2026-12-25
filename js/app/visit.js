@@ -47,6 +47,7 @@ Object.assign(I18N.ja, {
 	vsIsOn: "友だちが、この家に遊びに来られます",
 	vsIsOff: "家は、だれにも見えません",
 	vsSoon: "つながりしだい、だれにも見えなくなります",
+	vsWait: "準備しています…",
 	vsLeft: "この家は、新しいスマホに引っこしました。見せるかどうかは、新しいスマホの「設定」で変えられます",
 	vsSee: "見えるのは、庭に置いたものと、あなたのキャラクターだけです",
 	vsOut: "いまは、この家を見られません。もとの場所にもどりました。",
@@ -58,7 +59,11 @@ Object.assign(I18N.ja, {
 const known = k => Object.prototype.hasOwnProperty.call(CATALOG, k);
 /* was it pressed with the keyboard? Then the next button that makes sense has the focus afterwards: what was pressed has often gone from the screen */
 const byKeys = () => !!document.activeElement?.matches(":focus-visible");
-const hold = id => $(id).focus({preventScroll: true});
+/* on a low screen that button only comes back with the next picture (Float): tried again, as long as nothing else has the focus */
+const hold = (id, n = 3) => {
+	$(id).focus({preventScroll: true});
+	if (n && document.activeElement === document.body) requestAnimationFrame(() => hold(id, n - 1));
+};
 const Visit = {
 	/* does this server know homes? Remembered with the number of its newest file (Circle.lv) */
 	get on() {
@@ -375,6 +380,10 @@ const Visit = {
 	},
 	/* the next step: "ask" (what has the student once said?), true: open it, false: close it, null: all is well, or the same step has just failed (20 seconds, after a "no" ten minutes).
 	   An "open" on its way is waited for a moment, because it may be a 見せる that has just been pressed in another tab: not under the lock, and not when the page is being put away */
+	/* what the server can do: the number that all tabs share. This page may have been opened before the newest file was run */
+	get lv() {
+		return Math.max(Circle.lv, store.get("srv", 0) || 0);
+	},
 	next(leaving) {
 		const m = this.mem,
 			shut = Lock.on || this.goes(m),
@@ -387,7 +396,7 @@ const Visit = {
 					: m.on === undefined || ((m.on !== null || Lock.on) && this.knew !== Presence.uid)
 						? "ask"
 						: null;
-		return Circle.lv < 16 || (k === this.rest.k && performance.now() < this.rest.at) ? null : k;
+		return this.lv < 16 || (k === this.rest.k && performance.now() < this.rest.at) ? null : k;
 	},
 	/* the data of the device are being deleted, here or in another tab: from now on nothing opens the home any more */
 	goes: m => Math.abs(now() - (m.bye || 0)) < 15e3,
@@ -484,14 +493,22 @@ const Visit = {
 			m = mark();
 		return () => mark() === m;
 	},
+	/* 見せる was pressed here, and its answer is not there yet: on a slow line that takes a while, and the switch says so */
+	asks: "",
+	get wait() {
+		return !!this.asks && this.mem.n === this.asks;
+	},
 	/* the switch in the settings and the two buttons of the card: what was pressed last counts. 見せない holds from this moment, also without a connection; 見せる only when the server has said yes */
 	show(v) {
 		const n = uid(),
 			last = () => this.mem.n === n;
 		this.keep(v ? {n} : {n, on: false});
+		this.asks = v ? n : "";
+		setTimeout(() => this.wait && Safe.card(), 600);
 		return this.queue(async () => {
 			if (!last()) return false;
 			const ok = Presence.online && (!v || this.on) && (await this.put(v)) === "ok";
+			if (this.asks === n) this.asks = "";
 			if (last()) {
 				if (v && ok) this.keep({on: true});
 				/* heard just now that the account has gone to another phone: that has been said already (Presence.moveOn), and nothing is promised here any more */
@@ -501,6 +518,8 @@ const Visit = {
 					);
 			}
 			Safe.card();
+			/* put away meanwhile: now nobody looks once a second (due). What a lost answer may have left open is closed at once */
+			if (document.hidden) this.due(true);
 			return ok;
 		});
 	},
@@ -514,18 +533,19 @@ const Visit = {
 		const m = this.mem;
 		return m.on !== undefined && !m.on && !this.shutUp;
 	},
-	/* this device gives the account up (設定, この端末のデータも消す): nobody could close the home later. Four seconds at most. False: friends may still see it */
+	/* this device gives the account up (設定, この端末のデータも消す): nobody could close the home later. A little longer than one request may take (Net). The answer is empty when nobody can see the home,
+	   otherwise it is the sentence for the student: friends see it, or perhaps they do (this device has never heard how it is: a new phone, and no connection since) */
 	async bye() {
-		const m = this.mem;
+		const m = this.mem,
+			say = m.srv === undefined && m.on === undefined ? "wp2Maybe" : "wp2Home";
 		/* there is nothing to close, or the account has gone to another phone together with the home */
-		if (Circle.lv < 16 || Presence.left || this.shutUp || (m.srv === undefined && m.on === undefined))
-			return true;
-		if (!Presence.online) return false;
+		if (this.lv < 16 || Presence.left || this.shutUp) return "";
+		if (!Presence.online) return say;
 		this.keep({bye: now()});
-		const ok = (await Promise.race([this.put(false), new Promise(r => setTimeout(r, 4e3))])) === "ok";
+		const ok = (await Promise.race([this.put(false), new Promise(r => setTimeout(r, 9e3))])) === "ok";
 		/* it did not work, and perhaps the student leaves it at that: then everything is as it was */
 		if (!ok) this.keep({bye: 0});
-		return ok;
+		return ok ? "" : say;
 	},
 	/* once a second (Presence). leaving: the page is being put away */
 	due(leaving) {
@@ -639,11 +659,21 @@ const Visit = {
 		c.querySelector(".x").onclick = () => shut(byKeys());
 		for (const b of c.querySelectorAll("[data-v]"))
 			b.onclick = async () => {
-				const keys = byKeys();
-				for (const x of c.querySelectorAll("[data-v]")) x.disabled = true;
+				const keys = byKeys(),
+					both = [...c.querySelectorAll("[data-v]")];
+				for (const x of both) x.disabled = true;
 				const said = this.show(!!b.dataset.v);
-				if (b.dataset.v) await said;
-				shut(keys);
+				if (b.dataset.v) {
+					/* a slow line: one button is left, and it says that the app is waiting */
+					const slow = setTimeout(() => {
+						b.textContent = t("vsWait");
+						for (const x of both) x.hidden = x !== b;
+					}, 600);
+					await said;
+					clearTimeout(slow);
+				}
+				/* closed meanwhile, and another card has come */
+				if (b.isConnected && !c.hidden) shut(keys);
 			};
 	}
 };

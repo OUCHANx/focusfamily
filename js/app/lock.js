@@ -40,12 +40,17 @@ const Lock = {
 	/* the sentence in the place of what is closed */
 	box: k =>
 		`<p class="calmline">${esc(t(k))}</p><div class="askacts"><button type="button" class="btn" data-lock>${esc(t("lkOff"))}</button></div>`,
+	/* friends come to the home from this device. An account that has gone to another phone has taken it along */
+	get home() {
+		return !!Visit.mem.on && !(Presence.left && !Presence.wiped);
+	},
 	draw() {
 		$("lockCard").hidden = !this.can && !this.on;
 		const f = this.on && P.lock.free;
 		$("lkSay").textContent =
 			t(this.on ? "lkSayOn" : "lkSayOff") +
-			(Visit.mem.on ? t(this.on ? "lkHomeOn" : "lkHomeOff") : "") +
+			/* locked without a connection: friends see the home until the server has heard of it */
+			(this.home ? t(!this.on ? "lkHomeOff" : Visit.shutUp ? "lkHomeOn" : "lkHomeSoon") : "") +
 			(f ? t("lkSayFree", {d: this.day(f)}) : "");
 		$("lkGo").textContent = t(this.on ? "lkOff" : "lkOn");
 	},
@@ -173,7 +178,7 @@ const Lock = {
 		Friends.at = -1e9;
 		this.all();
 		if (Friends.ready) Friends.claim().catch(() => {});
-		msg(Visit.mem.on ? "lkGoneH" : "lkGone");
+		msg(this.home && !Safe.ban() ? "lkGoneH" : "lkGone");
 	}
 };
 document.addEventListener("click", e => {

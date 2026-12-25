@@ -22,7 +22,7 @@ let calls=[],net='ok',skew=0;
 /* the times in the answers of the new functions follow the moved clock */
 const moved=x=>!skew||!x||typeof x!=='object'?x:Array.isArray(x)?x.map(moved):Object.fromEntries(Object.entries(x).map(([k,v])=>[k,['now','at','since','until','quiet'].includes(k)&&v>1e12?v+skew:k==='starts_at'&&v?new Date(Date.parse(v)+skew).toISOString():moved(v)]));
 /* and the times the pages send (sessions, promises) are brought back to the clock of the database */
-const back=x=>!skew||!x||typeof x!=='object'?x:Array.isArray(x)?x.map(back):Object.fromEntries(Object.entries(x).map(([k,v])=>[k,['started_at','ended_at','p_starts','p_first'].includes(k)&&v?new Date(Date.parse(v)-skew).toISOString():v]));
+const back=x=>!skew||!x||typeof x!=='object'?x:Array.isArray(x)?x.map(back):Object.fromEntries(Object.entries(x).map(([k,v])=>[k,['started_at','ended_at','p_starts','p_first'].includes(k)&&v?new Date(Date.parse(v)-skew).toISOString():k==='at'&&v>1e12?v-skew:typeof v==='object'?back(v):v]));
 const has=async(t,c)=>(await db.query('select 1 from information_schema.columns where table_name=$1 and column_name=$2',[t,c])).rows.length>0;
 const advance=async(min,user,world)=>{const by=`make_interval(secs=>${+min*60})`,lease=await has('seat_claims','until_at');
   await db.query(`update seat_claims set updated_at=updated_at-${by},since=since-${by}${lease?`,until_at=until_at-${by}`:''} where $1='' or user_id::text=$1`,[user]);

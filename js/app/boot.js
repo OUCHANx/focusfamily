@@ -16,7 +16,7 @@ import {loop, renderTimer} from "./timerview.js";
 import {wake} from "./calm.js";
 import {Presence} from "./presence.js";
 import {Ambient} from "./seating.js";
-import {closeCard} from "./room.js";
+import {dropCard} from "./room.js";
 import {renderCountdown, setProfFor, timerVis} from "./panel.js";
 import {Chat} from "./chat.js";
 import {Speaker} from "./speaker.js";
@@ -122,7 +122,7 @@ const NavBack = (() => {
 			return {
 				k: el,
 				close() {
-					if (id === "bcard") closeCard();
+					if (id === "bcard") dropCard();
 					else if (id === "chatP") Chat.close();
 					else if (id === "spkP") Speaker.close();
 					else if (id === "prof") {

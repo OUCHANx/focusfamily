@@ -193,7 +193,7 @@ const Circle = {
 	/* once per account and page: what this server can do. An older one is asked again after half an hour */
 	async hello() {
 		const p = performance.now();
-		if (this.uid === Presence.uid && (this.lv >= 15 || p - this.lvAt < 1800e3)) {
+		if (this.uid === Presence.uid && (this.lv >= 16 || p - this.lvAt < 1800e3)) {
 			/* the first round after a lost connection comes before the line stands again: the settings follow in the next one */
 			if (this.on && !this.me && p - this.meAt > 20e3) {
 				this.meAt = p;

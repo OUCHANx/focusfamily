@@ -246,7 +246,7 @@ async function day(seed, fixed) {
 					say(`${id} says ${k}`);
 					/* RULE 2: what is said is true at that moment */
 					if (k === "vsIsOff" && srv.on && said.off > said.on) bad.push(`2: it is said that nobody can see the home, and it is open (${T / 1e3})`);
-					if (k === "vsIsOn" && !srv.on && said.on > said.off && srv.closedAt < said.on && !dev.lock) bad.push(`2: it is said that friends can come, and it is closed (${T / 1e3})`);
+					if (k === "vsIsOn" && !srv.on && said.on > said.off && !dev.lock) bad.push(`2: it is said that friends can come, and it is closed (${T / 1e3})`);
 				}
 			};
 		tab.store = world.store;
@@ -286,13 +286,13 @@ async function day(seed, fixed) {
 					if (moves === was && open1()) bad.push(`6: put away on a good line, and the home stays open (${T / 1e3})`);
 				});
 		},
-		/* It goes on: first with what was due, its timers, its answers and its look once a second. What was written meanwhile comes some milliseconds after that (measured: up to 26) */
+		/* It goes on: first with what was due, one after the other: its timers, its answers and its look once a second. What was written meanwhile comes some milliseconds after that (measured: up to 26) */
 		wakes = x => {
 			if (!x.frozen) return;
 			x.frozen = false;
 			x.shown = T;
-			for (const f of x.held.splice(0)) f();
-			if (!x.hidden) x.V.due();
+			for (const f of [...x.held.splice(0), () => x.hidden || x.V.due()])
+				after(0, () => (x.dead ? 0 : x.frozen ? x.held.push(f) : f()));
 			const l = x.news.splice(0);
 			after(fixed ? 20 : 1 + R() * 25, () => {
 				for (const f of l) x.frozen ? x.news.push(f) : f();
@@ -495,16 +495,20 @@ const frozen = (away, x) => (away(x), (x.frozen = true)),
 		return d.open("B");
 	},
 	/* この端末のデータも消す in the first window: when nothing stays behind, every window begins anew */
-	deleted = async d => {
-		let said;
+	wipes = d => {
+		const o = {};
 		d.a.V.bye().then(x => {
-			said = x;
+			o.said = x;
 			if (x !== "") return;
 			for (const o of d.live()) o.dead = true;
 			d.dev.box.clear();
 		});
-		for (let i = 0; said === undefined && i < 100; i++) await d.wait(100);
-		if (said !== "") d.bad.push(`the data are not deleted (${said})`);
+		return o;
+	},
+	deleted = async d => {
+		const o = wipes(d);
+		for (let i = 0; o.said === undefined && i < 100; i++) await d.wait(100);
+		if (o.said !== "") d.bad.push(`the data are not deleted (${o.said})`);
 		await d.wait(10e3);
 	},
 	/* the page is closed while its 見せる hangs in the line for a quarter of a minute; then it is opened anew */
@@ -741,6 +745,36 @@ const frozen = (away, x) => (away(x), (x.frozen = true)),
 			d.press(d.a, true);
 			await d.wait(150);
 			await deleted(d);
+		}],
+		["the data are being deleted, and the phone is put away a moment later: the home is closed all the same", async d => {
+			d.press(d.a, true);
+			await d.wait(3e3);
+			d.a.V.bye();
+			await d.wait(20);
+			frozen(d.away, d.a);
+			await d.wait(600e3);
+			if (d.srv.on) d.bad.push("the home stays open");
+		}],
+		["…and it is looked at again minutes later, on a slow line: nothing opens the home while they are being deleted", async d => {
+			d.press(d.a, true);
+			await d.wait(3e3);
+			const o = wipes(d);
+			await d.wait(20);
+			frozen(d.away, d.a);
+			await d.wait(300e3);
+			d.legs.push(100, 2500);
+			d.back(d.a);
+			await d.wait(60e3);
+			if (o.said === undefined) d.bad.push("it never comes to an end");
+		}],
+		["見せる, put away before the answer is there, and looked at again: it is only said that friends can come when they can", async d => {
+			d.press(d.a, true);
+			await d.wait(350);
+			frozen(d.away, d.a);
+			await d.wait(5e3);
+			d.back(d.a);
+			await d.wait(3e3);
+			if (!d.srv.on || !d.mem().on) d.bad.push(`the last word was 見せる, the home is ${d.srv.on ? "open" : "closed"}, the switch says ${d.mem().on}`);
 		}],
 		["another window writes in the very moment in which 見せない is pressed: it stands", async d => {
 			d.press(d.a, true);

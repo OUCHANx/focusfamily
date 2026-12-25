@@ -533,7 +533,11 @@ const Visit = {
 		else Safe.card();
 		return this.queue(async () => {
 			if (!last()) return false;
-			const ok = Presence.online && (!v || this.on) && (await this.put(v)) === "ok";
+			const say = async () => Presence.online && (!v || this.on) && (await this.put(v)) === "ok",
+				first = await say(),
+				/* put away before the answer had come, this page (or another one, which did not know of this press yet) has closed it again */
+				shut = () => v && this.mem.srv !== true,
+				ok = first && (!shut() || (last() && (await say()) && !shut()));
 			if (this.asks === n) this.asks = "";
 			if (last()) {
 				if (v && ok) this.keep({on: true});
@@ -564,17 +568,24 @@ const Visit = {
 	async bye() {
 		/* no server file, or the account has gone to another phone together with the home */
 		if (this.lv < 16 || Presence.left) return "";
-		/* from now on nothing opens the home any more, in no tab. What one of them has just sent is heard a moment later */
-		this.keep({bye: now()});
-		await store.doubt();
 		const m = this.mem,
 			say = m.srv === undefined && m.on === undefined ? "wp2Maybe" : "wp2Home";
-		/* there is nothing to close */
-		if (this.shutUp) return "";
-		const ok =
-			Presence.online &&
-			(await Promise.race([this.put(false), new Promise(r => setTimeout(r, 9e3))])) === "ok";
-		if (!store.awake()) await store.rouse;
+		let ok = false;
+		for (let i = 0; i < 3 && !ok; i++) {
+			/* from now on nothing opens the home any more, in no tab. Said anew every time: the device may have slept in between */
+			this.keep({bye: now()});
+			if (
+				!this.shutUp &&
+				!(
+					Presence.online &&
+					(await Promise.race([this.put(false), new Promise(r => setTimeout(r, 9e3))])) === "ok"
+				)
+			)
+				break;
+			/* what another tab has sent just before it knew of this is heard a moment later */
+			await store.doubt();
+			ok = this.shutUp;
+		}
 		/* it did not work, and perhaps the student leaves it at that: then everything is as it was */
 		if (!ok) this.keep({bye: 0});
 		/* or it has just been heard that the account has gone to another phone */

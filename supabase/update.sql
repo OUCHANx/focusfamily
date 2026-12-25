@@ -24,6 +24,7 @@ end $$;
 --
 -- 決まり:
 --   ・まとめに出るのは、グループ全体の合計・目標・3人以上が勉強した日の数・人数だけ。だれが勉強したか、だれがしていないかは返さない。
+--   ・「ボードに出ない」人が1人だけのとき、その人の時間は、ほかの人が見る合計に入れない（引き算でわかってしまうため）。2人以上なら入れる。
 --   ・まとめの絵に名前が出るのは、自分で「出してよい」を選んだ人だけ（はじめは出ない。13歳以上だけ）。勉強したかどうかに関係なく、選んだ人みんなが出る。
 --   ・公開グループは知らない人どうしなので、名前は1つも返さない。約束の題も、決まった言葉の中から選ぶ（自由に書けるのは、招待コードだけで入るグループ）。
 --
@@ -42,6 +43,23 @@ end $$;
 -- named: まとめの絵に名前を出してよい（本人が決める。グループごと）
 alter table public.group_members add column if not exists named boolean not null default false;
 
+-- p_uid が見る合計（分）。p_closed 公開グループ: 自分のほかは、みんなボードに出ない人と同じ
+create or replace function public._group_sum(p_who uuid[], p_uid uuid, p_week date, p_closed boolean) returns int
+language sql stable security definer set search_path = public as $$
+  with h as (select u, u <> p_uid and (p_closed or not coalesce((select p.board from people p where p.user_id = u), true)) as hid from unnest(p_who) u)
+  select coalesce(sum(d.minutes), 0)::int from _week_days(p_who, p_week) d join h on h.u = d.user_id where not h.hid or (select count(*) from h where hid) > 1;
+$$;
+
+-- 今週のボードの合計も同じ（week_board は schema14.sql のもの）
+do $$
+declare f text := pg_get_functiondef('public.week_board(bigint)'::regprocedure);
+begin
+  if position('_group_sum(' in f) = 0 then
+    if position('(select coalesce(sum(minutes), 0) from d)' in f) = 0 then raise exception 'schema14.sql をもう一度実行してから、このファイルを実行してください'; end if;
+    execute replace(f, '(select coalesce(sum(minutes), 0) from d)', '_group_sum(who, uid, w, closed)');
+  end if;
+end $$;
+
 -- p_back 0=今週 / 1=先週（それより前は見られない）。メンバーだけ。
 -- {week 月曜の日付, until その週の終わり（ミリ秒）, minutes 全員の合計（1人1日600分まで）, goal 目標（時間。0=なし）, days 3人以上が勉強した日の数, members 人数,
 --  public: true 公開グループ, named 自分は名前を出す（公開グループにはない）, names: [出してよいと決めた人の名前]}。見られないとき null
@@ -53,7 +71,7 @@ begin
   if uid is null or g.id is null or not _gmember(p_id, uid) then return null; end if;
   select array_agg(m.user_id) into who from group_members m where m.group_id = p_id and not _blocked(m.user_id, uid);
   with d as materialized (select * from _week_days(who, w))
-  select jsonb_strip_nulls(jsonb_build_object('week', w, 'until', floor(extract(epoch from _day_at(w + 7)) * 1000)::bigint, 'minutes', (select coalesce(sum(minutes), 0) from d), 'goal', g.week_goal,
+  select jsonb_strip_nulls(jsonb_build_object('week', w, 'until', floor(extract(epoch from _day_at(w + 7)) * 1000)::bigint, 'minutes', _group_sum(who, uid, w, g.is_public), 'goal', g.week_goal,
     'days', (select count(*) from (select day from d group by day having count(*) >= 3) x), 'members', cardinality(who), 'public', case when g.is_public then true end,
     'named', case when not g.is_public then (select m.named and _grown(uid) from group_members m where m.group_id = p_id and m.user_id = uid) end,
     'names', case when g.is_public then '[]'::jsonb else coalesce((select jsonb_agg(p.name order by m.joined_at, m.user_id) from group_members m join profiles p on p.user_id = m.user_id
@@ -168,7 +186,7 @@ update public.group_plans gp set title = 'いっしょに集中' from public.gro
 
 -- ---------- 7. だれが呼べるか ----------
 revoke all on function public.group_card(bigint, int), public.group_named(bigint, boolean), public.join_group_test(bigint, boolean), public.end_group_test(bigint), public.my_pair(), public.cheer(text), public.create_group_plan(bigint, text, text, timestamptz, int) from public, anon;
-revoke all on function public._plan_words() from public, anon, authenticated;
+revoke all on function public._plan_words(), public._group_sum(uuid[], uuid, date, boolean) from public, anon, authenticated;
 grant execute on function public.group_card(bigint, int), public.group_named(bigint, boolean), public.join_group_test(bigint, boolean), public.end_group_test(bigint), public.my_pair(), public.cheer(text), public.create_group_plan(bigint, text, text, timestamptz, int) to authenticated;
 
 -- いちばん最後: このファイルまで終わったしるし

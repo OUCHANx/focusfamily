@@ -13,7 +13,7 @@ const A=await user('localhost','あお',{seat:-1,akTold:true,birth:'2008-04'},{v
 await ok('both are online',await online(A)&&await online(B));await until(()=>A.evaluate(()=>__t.Friends.ready),30e3);await until(()=>B.evaluate(()=>__t.Friends.ready),30e3);
 if(+MODE<14){
   await pals(A,B);await page(A);const x=await txt(A);
-  await ok('an older database: the page as it was, nothing new is offered',!(await A.evaluate(()=>__t.Circle.on))&&/今月/.test(x)&&!/今日の約束|応援する|ランキングに出ない/.test(x),x.slice(0,80));
+  await ok('an older database: the page as it was, nothing new is offered',!(await A.evaluate(()=>__t.Circle.on))&&/今月/.test(x)&&!/今日の約束|応援する|ボードに出ない/.test(x),x.slice(0,80));
   await A.evaluate(()=>{location.hash='#prefs/data'});await W(600);await ok('…no switches for a board that does not exist',await A.evaluate(()=>document.getElementById('pvSoc').hidden&&document.getElementById('pvTot').hidden));await over();
 }
 /* ---- nobody here yet: inviting first, this week beside the last one ---- */
@@ -38,7 +38,7 @@ await ok("the friend's next reward card says who cheered",await until(async()=>/
 await A.evaluate(()=>__t.Circle.after());await ok('both studied at the time they agreed on: 10 あかり, once',await until(async()=>{await B.evaluate(()=>__t.Circle.readPlans());return B.evaluate(id=>(__t.P.promPaid||[]).includes(id),T.id)},15e3)&&(await B.evaluate(async()=>{const a=__t.MC.akari;await __t.Circle.readPlans();return __t.MC.akari-a}))===0);await B.evaluate(()=>__t.Circle.card());await W(300);await shot(B,'reward');await ok('…the card fits',!(await fit(B,'#reward')).filter(x=>!/small/.test(x)).length,(await fit(B,'#reward')).join(' | '));
 /* ---- the board ---- */
 await sql(`insert into sessions(user_id,id,started_at,ended_at,minutes) values('${await uid(B)}','more',now()-interval '90 minutes',now()-interval '60 minutes',30)`);await A.evaluate(()=>{__t.Circle.boardAt=-1e9});await page(A);await W(600);x=await txt(A,'#bdBox');await ok('the board: days first, then the time; two people, and never a nought',/1\s+びー\s+1日\s+55分\s+2\s+あなた\s+25分/.test(x)&&!/(?<!\d)0[日分]/.test(x),x);await A.evaluate(()=>document.querySelector('#bdBox').scrollIntoView({block:'center'}));await shot(A,'board');
-await tap(A,'#bdOff');await ok('ランキングに出ない: the friend does not see me any more',await until(async()=>!/あなた/.test(await txt(A,'#bdBox .fr-rank')),6e3)&&(await B.evaluate(async()=>{await __t.Circle.readBoard();return!__t.Circle.board.rows.some(r=>r.name==='あお')})));await tap(A,'#bdOff');await W(800);
+await tap(A,'#bdOff');await ok('ボードに出ない: the friend does not see me any more',await until(async()=>!/あなた/.test(await txt(A,'#bdBox .fr-rank')),6e3)&&(await B.evaluate(async()=>{await __t.Circle.readBoard();return!__t.Circle.board.rows.some(r=>r.name==='あお')})));await tap(A,'#bdOff');await W(800);
 /* ---- totals: nobody, then friends ---- */
 const card=async()=>sql(`select hours,sessions from people where user_id='${await uid(B)}'`).catch(()=>null);
 await B.evaluate(()=>{location.hash='#prefs/data'});await W(500);await ok('プライバシー has both switches; the totals are off',await B.evaluate(()=>!document.getElementById('pvSoc').hidden&&!document.getElementById('pvTot').hidden&&!document.getElementById('totalOn').checked&&!document.getElementById('boardOff').checked));await B.evaluate(()=>{document.getElementById('priv').scrollIntoView()});await shot(B,'privacy');

@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-wa2LQSi6lMYJRUjDETsCX04Cayj2gW45swyQGR21mT0=' 'sha256-K7EVQvHIHyoli6+++YodmAtbxajt+Q5upXZoIekQYYA=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-WVi/Iki+vF53Fwlp9rzpLy2dOd7d9GboMuwBtMB8p/8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-wa2LQSi6lMYJRUjDETsCX04Cayj2gW45swyQGR21mT0=' 'sha256-K7EVQvHIHyoli6+++YodmAtbxajt+Q5upXZoIekQYYA=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-ZMiErvWito+3EWQurORZyp29HVK0eukayR5loriVuEw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -14365,7 +14365,7 @@ body.fv .stage .sessbar #b-sess{
       <label class="u-row" id="pvChat"><span class="u-txt"><b>部屋のチャット</b><small>スタンプと、友だちへのひとことを使います</small></span><input type="checkbox" role="switch" class="u-sw" id="chatOn"></label>
       <label class="u-row" id="pvRoom" hidden><span class="u-txt"><b>いる部屋を友だちに見せる</b><small>オフのときは、友だちに「勉強中」とだけ見えます</small></span><input type="checkbox" role="switch" class="u-sw" id="roomOn"></label>
       <label class="u-row" id="pvAsk" hidden><span class="u-txt"><b>知らない人からの友だち申請</b><small>オフのときに申請できるのは、あなたの招待リンクかユーザー名を知っている人と、招待コードで入ったグループの人だけです</small></span><input type="checkbox" role="switch" class="u-sw" id="askOn"></label>
-      <label class="u-row" id="pvSoc" hidden><span class="u-txt"><b>ランキングに出ない</b><small>オンにすると、友だちとグループの今週のボードに名前が出ません</small></span><input type="checkbox" role="switch" class="u-sw" id="boardOff"></label>
+      <label class="u-row" id="pvSoc" hidden><span class="u-txt"><b>ボードに出ない</b><small>オンにすると、友だちとグループの今週のボードに、名前と時間が出ません</small></span><input type="checkbox" role="switch" class="u-sw" id="boardOff"></label>
       <label class="u-row" id="pvTot" hidden><span class="u-txt"><b>合計の時間と回数を友だちに見せる</b><small>オフのときは、だれにも見えません。友だちではない人には、オンでも見えません</small></span><input type="checkbox" role="switch" class="u-sw" id="totalOn"></label>
       <div class="u-row" id="pvAge" hidden><span class="u-txt"><b>生まれた年と月</b><small>まだ答えていません</small></span><button type="button" class="btn" id="b-age" data-i="pvAgeGo">答える</button></div>
       <div class="u-row" id="pvBlk" hidden><span class="u-txt"><b id="pvBlkN"></b></span><button type="button" class="btn" id="b-blk" data-i="pvBlkGo">見る</button></div>
@@ -25314,7 +25314,7 @@ Object.assign(I18N.ja, {
 	bdDays: "{n}日",
 	bdBar: "目標に届いた日は7日のうち{n}日",
 	bdMe: "あなた",
-	bdOff: "ランキングに出ない",
+	bdOff: "ボードに出ない",
 	bdOffN: "いまは、ボードに名前が出ていません。",
 	bdNone: "だれかが勉強すると、ここにボードができます。",
 	bdMine: "今週のあなた",

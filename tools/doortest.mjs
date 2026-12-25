@@ -76,7 +76,7 @@ async function day(seed, fixed) {
 			return e;
 		};
 	/* ---- the server, as in schema16.sql ---- */
-	const srv = {on: null, closed: null, marks: 0, saves: 0, closedAt: -1, late: false, heard: -1};
+	const srv = {on: null, closed: null, marks: 0, saves: 0, closedAt: -1, shutAt: -1, late: false, heard: -1};
 	/* ---- what the student has said, by the clock on the wall ---- */
 	const said = {on: -1, off: -1, lock: -1, last: null, wiped: false},
 		/* a 見せない that is older than the answer to the newest 見せる or than the end of the lock, or that was held up for so long that the app has given it up. That harms nobody: the home is closed, and the next look into
@@ -87,6 +87,7 @@ async function day(seed, fixed) {
 		const p = a.p;
 		if (p.on !== undefined) srv.heard = T;
 		if (p.on === false) {
+			if (srv.on) srv.shutAt = T;
 			Object.assign(srv, {on: false, closed: "c" + ++srv.marks, closedAt: T, late: srv.on ? late(sent) : srv.late});
 			say(`              closed            (${who})`);
 			return "ok";
@@ -143,7 +144,7 @@ async function day(seed, fixed) {
 	const open = id => {
 		/* mostly the sign-in of the last time still holds; otherwise the page does not know its account until the server has answered */
 		const known = fixed || chance(0.6),
-			tab = {id, uid: known ? "me" : null, lv: 16, shown: T, hidden: false, frozen: false, dead: false, online: known && line.up, lock: dev.lock, mine: !fixed && chance(0.4), held: [], news: [], ways: new Map(), view: new Map(dev.box), upto: new Map()},
+			tab = {id, uid: known ? "me" : null, lv: 16, shown: T, hidden: false, frozen: false, dead: false, online: known && line.up, lock: dev.lock, mine: !fixed && chance(0.4), held: [], news: [], ways: new Map(), view: new Map(dev.box), upto: new Map(), ear: -1},
 			/* a tab that is frozen goes on when it is seen again, a dead one never */
 			inside = f => (tab.dead ? 0 : tab.frozen ? tab.held.push(f) : f());
 		const rpc = (name, a) =>
@@ -168,9 +169,14 @@ async function day(seed, fixed) {
 				}
 				const mute = chance(line.bad);
 				after(travel(), () => {
-					const r = hear(name, arg, sent, who);
+					const r = hear(name, arg, sent, who),
+						at = T;
 					if (mute) say(`              its answer is lost (${who})`);
-					else after(travel(), () => end({data: r, error: null}));
+					else
+						after(travel(), () => {
+							if (!over) tab.ear = Math.max(tab.ear, at);
+							end({data: r, error: null});
+						});
 				});
 			});
 		const none = new Proxy(() => none, {get: (_, k) => (k === Symbol.toPrimitive ? () => "" : none)}),
@@ -244,9 +250,9 @@ async function day(seed, fixed) {
 				},
 				msg(k) {
 					say(`${id} says ${k}`);
-					/* RULE 2: what is said is true at that moment */
+					/* RULE 2: what is said is true at that moment. That friends can come may be over again when an old 見せない has reached the server after its last answer to this tab: nobody can know that yet, and nobody is harmed */
 					if (k === "vsIsOff" && srv.on && said.off > said.on) bad.push(`2: it is said that nobody can see the home, and it is open (${T / 1e3})`);
-					if (k === "vsIsOn" && !srv.on && said.on > said.off && !dev.lock) bad.push(`2: it is said that friends can come, and it is closed (${T / 1e3})`);
+					if (k === "vsIsOn" && !srv.on && srv.shutAt <= tab.ear && said.on > said.off && !dev.lock) bad.push(`2: it is said that friends can come, and it is closed (${T / 1e3})`);
 				}
 			};
 		tab.store = world.store;

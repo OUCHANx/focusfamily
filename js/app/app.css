@@ -11717,7 +11717,8 @@ details.list summary{
 	width:min(380px,calc(100% - 2*var(--space-3)));
 	max-height:calc(100% - 2*var(--space-2));
 	padding:var(--space-5) var(--space-4) var(--space-4);
-	overflow:visible;
+	/* !important: Float (js/app/base.js) writes overflow-y:auto on every sheet that it moves; here only the middle (.rbody) may be scrolled, and the picture stands over the edge */
+	overflow:visible!important;
 	transform:translate(-50%,-50%);
 	border:2px solid var(--edge);
 	border-radius:var(--r-l);

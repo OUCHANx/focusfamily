@@ -289,6 +289,8 @@ if (PART === "no") {
 	const h = await handle(Y),
 		stay = async what => {
 			await until(() => said(S, "いまは、この家に行けません"), 12e3);
+			/* on a slow line the cover was up: it fades while the sentence is read */
+			await until(() => S.evaluate(() => document.getElementById("travel").hidden), 3e3);
 			await ok(what, (await said(S, "いまは、この家に行けません")) && (await S.evaluate(() => __t.placeId() === "city" && !__t.Visit.of && document.getElementById("travel").hidden)), await S.evaluate(() => JSON.stringify([__t.placeId(), document.getElementById("travel").hidden, __t.Visit.going, __t.msgs])));
 			await S.evaluate(() => (__t.msgs.length = 0));
 		};

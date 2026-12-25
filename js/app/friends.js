@@ -615,12 +615,12 @@ const Friends = {
 				this.sentHtml(sent) +
 				Circle.alone()
 			);
+		/* a promise that stands comes first; before the empty form for a new one stands whose home is open: it is a short row, and nobody finds it below the form */
+		const l = fr.map(x => x[0]),
+			top = [Circle.pmHtml(l, stop), Visit.html(l)];
+		if (!Circle.promised()) top.reverse();
 		return (
-			Circle.pmHtml(
-				fr.map(x => x[0]),
-				stop
-			) +
-			Visit.html(fr.map(x => x[0])) +
+			top.join("") +
 			this.friendsHtml(fr) +
 			Circle.bdHtml() +
 			Circle.invHtml(true) +

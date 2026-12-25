@@ -2,14 +2,14 @@
 /* ---- links: written by tools/fmt.mjs ---- */
 import {Circle} from "./circle.js";
 import {I18N} from "./words.js";
-import {$, esc, isUp} from "./base.js";
+import {$, dayKey, esc, isUp} from "./base.js";
 import {store} from "./store.js";
-import {AVX, P, hash, placeNow, setPlace, t, visiting} from "./prefs.js";
+import {AVX, P, hash, now, placeNow, setPlace, t, visiting} from "./prefs.js";
 import {S} from "./clock.js";
 import {Toast, msg} from "./toast.js";
 import {Presence} from "./presence.js";
 import {closeCard} from "./room.js";
-import {CATALOG, MC} from "./shop.js";
+import {CATALOG, MC, onHouse} from "./shop.js";
 import {Friends, faceOf} from "./friends.js";
 import {Safe} from "./safe.js";
 import {Lock} from "./lock.js";
@@ -40,7 +40,7 @@ Object.assign(I18N.ja, {
 	vsNo: "いまは、この家に行けません。",
 	vsBusy: "集中しているあいだは、友だちの家に行けません。",
 	vsAskT: "友だちに、この家を見せますか？",
-	vsAskP: "見えるのは、庭に置いたものと、あなたのキャラクターだけです。",
+	vsAskP: "見えるのは、庭に置いたものと、あなたのキャラクターだけです。あとから設定で変えられます。",
 	vsYes: "見せる",
 	vsNot: "見せない",
 	vsIsOn: "友だちが、この家に遊びに来られます",
@@ -72,11 +72,14 @@ const Visit = {
 	openWas: 0,
 	all: false,
 	going: false,
-	/* what this device knows about the own home: {u: account, on: true | false | null, sent: what was sent last (hash), seen: the last visit that was told}. Never in a backup */
-	mem: store.get("visit", {}),
+	/* what this device knows about the own home: {u: account, on: what the student wants (true | false | null: not answered yet), held: the lock for families has closed it, sent: what was sent last (hash),
+	   seen: the last visit that was told, askD, asks: the day of the last question and how many there were}. Never in a backup, and read anew every time: another tab may have changed it */
+	get mem() {
+		const m = store.get("visit", {});
+		return m.u && Presence.uid && m.u !== Presence.uid ? {} : m;
+	},
 	keep(x) {
-		this.mem = {...this.mem, ...x, u: Presence.uid};
-		store.set("visit", this.mem);
+		store.set("visit", {...this.mem, ...x, u: Presence.uid});
 	},
 	can(h) {
 		return this.way && this.open.includes(h);
@@ -122,7 +125,6 @@ const Visit = {
 	},
 	forget() {
 		this.shut();
-		this.mem = {};
 		store.set("visit", {});
 	},
 	/* ---- there and back ---- */
@@ -132,8 +134,29 @@ const Visit = {
 		return true;
 	},
 	async go(h) {
-		if (switching || this.going || this.busy() || (this.of && this.of.handle === h)) return;
+		if (switching || this.going || this.busy()) return;
+		const clear = () => {
+			Bar.shut();
+			Bar.world();
+			$("places").hidden = true;
+			if (!$("bcard").hidden) closeCard();
+		};
+		/* already there: the garden is shown again, and the friend waves */
+		if (this.of?.handle === h) {
+			clear();
+			return void Map3D.greet?.();
+		}
 		this.going = true;
+		/* on a slow line the way begins before the answer is there: a tap that shows nothing is pressed twice */
+		let off = false;
+		const f = Friends.list.find(x => x.handle === h),
+			start = g => {
+				if (off) return;
+				off = true;
+				clear();
+				Travel.start("my", t("vsWay", {n: this.name(g)}));
+			},
+			late = setTimeout(() => f && this.going && !switching && start(f), 400);
 		try {
 			/* where no 3D stands there is nothing to go to, and the friend is told of nobody */
 			const g = this.on && !No3D.why ? this.read(await Circle.rpc("home_visit", {p_who: h}), h) : null;
@@ -146,11 +169,7 @@ const Visit = {
 			this.looks.set(h, g.look);
 			/* the answer took a moment: a session may have begun, or the student has gone somewhere else */
 			if (switching || this.busy()) return;
-			Bar.shut();
-			Bar.world();
-			$("places").hidden = true;
-			if (!$("bcard").hidden) closeCard();
-			Travel.start("my", t("vsWay", {n: this.name(g)}));
+			start(g);
 			await walk(() => {
 				giveSeat();
 				g.from = this.of?.from || placeNow();
@@ -166,6 +185,7 @@ const Visit = {
 			Toast.say(t("vsHome", {n: this.name(g)}), document.body);
 		} finally {
 			this.going = false;
+			clearTimeout(late);
 			await Travel.end();
 			if (this.of) Map3D.arrive?.();
 		}
@@ -191,7 +211,8 @@ const Visit = {
 	/* what the server says, once more by the rules of the app: what does not fit is left out, null when it is no home at all */
 	read(d, h) {
 		if (!d || typeof d !== "object" || !Array.isArray(d.items)) return null;
-		const items = [];
+		const items = [],
+			full = new Set();
 		for (const x of d.items.slice(0, 400)) {
 			if (!Array.isArray(x)) continue;
 			const [k, a, b, r] = x;
@@ -200,6 +221,11 @@ const Visit = {
 			const [, w, d2] = CATALOG[k],
 				[lx, lz] = r % 2 ? [d2, w] : [w, d2];
 			if (r < 0 || r > 3 || a < 0 || b < 0 || a + lx > 20 || b + lz > 20) continue;
+			/* the rule of every garden: nothing on the house, and one thing on a place */
+			const here = [];
+			for (let i = 0; i < lx; i++) for (let j = 0; j < lz; j++) here.push([a + i, b + j]);
+			if (here.some(c => onHouse(...c) || full.has(c.join()))) continue;
+			for (const c of here) full.add(c.join());
 			items.push({k: items.length + 1, t: k, x: a, z: b, r});
 		}
 		const text = v => (typeof v === "string" ? v : "");
@@ -218,7 +244,8 @@ const Visit = {
 			r = raw && typeof raw === "object" ? raw : {};
 		for (const s of AVM.SLOTS) {
 			const x = r[s];
-			if (x && typeof x.id === "string")
+			/* what this version knows, and only where it belongs */
+			if (x && AVM.byId(x.id)?.slot === s)
 				a[s] = {id: x.id, color: hex(x.color) || (s === "hair" && AVM.HAIR_COLS[x.color]) ? x.color : null};
 		}
 		if (hex(r.skin) || AVM.SKINS[r.skin]) a.skin = r.skin;
@@ -264,13 +291,11 @@ const Visit = {
 	/* ---- the own home: may friends come? ---- */
 	asked: false,
 	came: [],
-	put: 0,
 	sentAt: -1e9,
 	lookAt: -1e9,
 	/* what lies in the box, words, times and あかり are not sent */
 	mine() {
 		return {
-			on: true,
 			items: MC.items
 				.filter(
 					i =>
@@ -281,19 +306,32 @@ const Visit = {
 			look: this.look(P.lent ? P.lent.a : AVX(), P.color)
 		};
 	},
-	/* the answer of the server; what was taken is remembered, so nothing is sent twice */
-	async send() {
+	/* on: shows the home. Without it only a home that is shown gets the new garden and the new look, and the server says "off" when it is not: so a save that comes late, or from another tab, never opens
+	   what was closed. What was taken is remembered, so nothing is sent twice */
+	async send(on) {
 		const x = this.mine(),
-			h = hash(JSON.stringify([x.items, x.look]));
+			h = hash(JSON.stringify([x.items, x.look])),
+			k = this.turn;
 		this.sentAt = performance.now();
-		const r = await Circle.rpc("home_save", {p: x});
+		const r = await Circle.rpc("home_save", {p: on ? {on: true, ...x} : x});
 		if (r === "ok" || r === "bad") this.keep({sent: h});
+		if (r === "off" && k === this.turn) {
+			this.keep({on: false, sent: 0});
+			Safe.card();
+		}
 		if (r === "slow") this.sentAt += 600e3;
 		return r;
 	},
-	/* the switch in the settings and the two buttons of the card */
-	async show(v) {
-		const r = Circle.lv >= 16 && (v ? await this.send() : await Circle.rpc("home_save", {p: {on: false}}));
+	/* the switch in the settings and the two buttons of the card, one after the other: what was pressed last counts */
+	turn: 0,
+	line: Promise.resolve(),
+	show(v) {
+		this.turn++;
+		const f = () => this.change(v);
+		return (this.line = this.line.then(f, f));
+	},
+	async change(v) {
+		const r = v ? await this.send(true) : await Circle.rpc("home_save", {p: {on: false}});
 		if (r === "ok") {
 			this.keep(v ? {on: true} : {on: false, sent: 0});
 			msg(v ? "vsIsOn" : "vsIsOff");
@@ -301,6 +339,21 @@ const Visit = {
 		Safe.card();
 		return r === "ok";
 	},
+	/* the lock for families closes the home as well; without the lock it is as the student wanted it. Tried again until the server has answered */
+	holdAt: -1e9,
+	async hold(v) {
+		this.holdAt = performance.now();
+		this.turn++;
+		const r = v ? await this.under("home_save", {p: {on: false}}) : await this.send(true);
+		if (r === "ok") this.keep(v ? {held: true, sent: 0} : {held: false});
+		if (r === "slow") this.holdAt += 600e3;
+	},
+	/* Circle.rpc lets nothing through under the lock */
+	under: (n, a) =>
+		Presence.sb.rpc(n, a).then(
+			x => x.data,
+			() => null
+		),
 	/* once a second (Presence). leaving: the page is being put away */
 	due(leaving) {
 		/* locked, stopped or no friend any more while the way was still going on */
@@ -310,32 +363,50 @@ const Visit = {
 			(!this.on || !Friends.list.some(f => f.state === "friend" && f.handle === this.of.handle))
 		)
 			this.end();
-		if (!this.on || !Presence.online) return;
-		if (this.mem.u && this.mem.u !== Presence.uid) this.mem = {};
-		const n = performance.now(),
-			home = P.mine && !visiting();
+		if (!Presence.online) return;
+		const m = this.mem,
+			n = performance.now();
+		if (m.on && Lock.on !== !!m.held && n - this.holdAt > 20e3) this.hold(Lock.on);
+		/* the account has come from another phone: asked once, so that the switch in 設定 says how it is, and the lock knows of the home */
+		if (Circle.lv >= 16 && m.on === undefined && !this.asked && this.knew !== Presence.uid) {
+			this.knew = Presence.uid;
+			this.state();
+		}
+		if (!this.on || m.held) return;
+		const home = P.mine && !visiting();
 		if (!home) this.asked = false;
 		else if (!leaving && !this.asked && document.documentElement.dataset.ready === "home") this.state();
 		else if (!leaving) this.card();
-		if (!this.mem.on || (!leaving && (n - this.lookAt < 5e3 || n - this.sentAt < 60e3))) return;
+		if (!m.on || (!leaving && (n - this.lookAt < 5e3 || n - this.sentAt < 60e3))) return;
 		this.lookAt = n;
 		const x = this.mine();
-		if (hash(JSON.stringify([x.items, x.look])) !== this.mem.sent) this.send();
+		if (hash(JSON.stringify([x.items, x.look])) !== m.sent) this.send();
 	},
+	knew: null,
 	/* asked once every time My Home opens: is it shown, and who came since */
 	async state() {
-		this.asked = true;
-		const d = await Circle.rpc("home_state", {p_seen: this.mem.seen || null});
-		if (!d || typeof d !== "object") return;
+		const k = this.turn;
+		this.asked = P.mine && !visiting();
+		const d = await (Lock.on ? this.under : Circle.rpc).call(Circle, "home_state", {
+			p_seen: this.mem.seen || null
+		});
+		if (!d || typeof d !== "object" || k !== this.turn) return;
 		this.keep({on: typeof d.on === "boolean" ? d.on : null});
+		if (Lock.on) return;
 		this.came = (Array.isArray(d.came) ? d.came : []).filter(c => c?.id > (this.mem.seen || 0));
-		this.put = 0;
 		Safe.card();
 		this.card();
 	},
-	/* in My Home, when nothing else is on the screen: who came, said once; the question, until it is answered */
+	/* in My Home, when nothing else is on the screen: who came, said once; the question. Closed without an answer it comes once a day, on three days: after that the switch in 設定 is enough */
 	card() {
-		const ask = this.mem.on === null && Friends.ready && Friends.ids.size && this.put !== 1;
+		if (!P.mine || visiting()) return;
+		const day = dayKey(now()),
+			ask =
+				this.mem.on === null &&
+				Friends.ready &&
+				Friends.ids.size &&
+				this.mem.askD !== day &&
+				!(this.mem.asks > 2);
 		if (
 			!(this.came.length || ask) ||
 			S.phase !== "idle" ||
@@ -356,10 +427,10 @@ const Visit = {
 		if (l.length) {
 			this.came = [];
 			this.keep({seen: Math.max(...l.map(x => x.id))});
-			const two = l
-				.slice(0, 2)
-				.map(x => this.name(x))
-				.join("、");
+			const two = l.slice(0, 2).map(x => this.name(x)),
+				k = l.length > 2 ? "vsMany" : "vsList",
+				n = l.length - 2;
+			Toast.say(t(k, {l: two.join("、"), n}), document.body);
 			c.innerHTML = `<button type="button" class="x" aria-label="閉じる">✕</button><div class="vs-w" aria-hidden="true">${l
 				.slice(0, 5)
 				.map(
@@ -368,9 +439,10 @@ const Visit = {
 				)
 				.join(
 					""
-				)}</div><h3 id="bcT">${esc(t(l.length > 2 ? "vsMany" : "vsList", {l: two, n: l.length - 2}))}</h3>`;
+				)}</div><h3 id="bcT">${esc(t(k, {l: "\n", n})).replace("\n", () => two.map(x => `<span class="vs-n">${esc(x)}</span>`).join("、"))}</h3>`;
 		} else {
-			this.put = 1;
+			this.keep({askD: day, asks: (this.mem.asks || 0) + 1});
+			Toast.say(t("vsAskT") + t("vsAskP"), document.body);
 			c.innerHTML = `<button type="button" class="x" aria-label="閉じる">✕</button><h3 id="bcT">${esc(t("vsAskT"))}</h3><p>${esc(t("vsAskP"))}</p><div class="acts"><button type="button" class="btn main" data-v="1">${esc(t("vsYes"))}</button><button type="button" class="btn" data-v="">${esc(t("vsNot"))}</button></div>`;
 		}
 		c.hidden = false;

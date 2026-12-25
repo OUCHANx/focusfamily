@@ -296,8 +296,8 @@ const Safe = {
 		for (const k of ["pvSoc", "pvTot"]) show(k, open && Circle.on && Circle.me);
 		$("boardOff").checked = Circle.me?.board === false;
 		$("totalOn").checked = !!Circle.me?.totals;
-		/* there is something to show once My Home has asked the server, or somebody could come */
-		show("pvHome", open && Visit.on && (Visit.mem.on != null || Friends.ids.size));
+		/* there is something to show once the server has said how it is, or somebody could come. Who is stopped can still take the home back */
+		show("pvHome", open && (Visit.on ? Visit.mem.on != null || Friends.ids.size : stop && Visit.mem.on));
 		$("homeOn").checked = !!Visit.mem.on;
 		show("pvKid", open && g === false);
 		show("pvAge", open && g == null && Presence.online);

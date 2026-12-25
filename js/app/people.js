@@ -46,7 +46,7 @@ const People = {
 						: n,
 				(w.add ? `<div class="u-rows">${row("add", "frAddQ", "friends", "mint")}</div>` : "") +
 					(w.friend && Visit.can(w.handle)
-						? `<div class="u-rows">${row("visit", "vsGo", "home", "mint")}</div>`
+						? `<div class="u-rows">${row("visit", "vsGo", "home", "mint")}</div><p class="note">${esc(t("vsTold"))}</p>`
 						: "") +
 					(rep
 						? UI.group(

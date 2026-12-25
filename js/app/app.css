@@ -13791,7 +13791,22 @@ body.fv .stage .sessbar #b-sess{
 		transform:none
 	}
 }
+/* over the garden: what is done for today stays easy to read */
+.stage #b-vch:disabled{
+	border-color:transparent;
+	background:var(--card);
+	box-shadow:none;
+	opacity:1
+}
 /* My Home: who came to see it */
+.vs-n{
+	display:inline-block;
+	max-width:100%;
+	overflow:hidden;
+	text-overflow:ellipsis;
+	white-space:nowrap;
+	vertical-align:bottom
+}
 .vs-w{
 	display:flex;
 	justify-content:center;

@@ -78,8 +78,9 @@ language sql immutable as $$
 $$;
 
 -- ---------- 3. 自分の家 ----------
--- p: {"on": true, "items": […], "look": {…}} / {"on": false}
--- 'ok' / 'bad' 形がちがう（何も変わらない） / 'slow' 1時間に60回まで / 'no' ログインしていない・利用停止中 / 'moved' 別の端末に引っこした
+-- p: {"on": true, "items": […], "look": {…}} 見せる / {"on": false} 見せない / {"items": […], "look": {…}} 見せているあいだだけ、新しい庭と見た目にする
+--    （3つめで「見せる」にもどることはない。ほかの画面で「見せない」にしたあとや、おくれて届いたときのため）
+-- 'ok' / 'off' 見せていないので、新しくしなかった / 'bad' 形がちがう（何も変わらない） / 'slow' 1時間に60回まで / 'no' ログインしていない・利用停止中 / 'moved' 別の端末に引っこした
 -- 「見せない」は、回数にも利用停止にも止められない。いっしょに何が書いてあっても、見せないにする
 create or replace function public.home_save(p jsonb) returns text
 language plpgsql security definer set search_path = public as $$
@@ -97,7 +98,11 @@ begin
   if _banned(uid) then return 'no'; end if;
   if not _rate(uid, 'home_save', 60, 3600) then return 'slow'; end if;
   -- 正しい形なら、どんなに大きくても24kBをこえない。大きすぎるものは、中を見る前に返す
-  if not b or pg_column_size(p) > 65536 or p->'on' is distinct from 'true' or (p - 'on' - 'items' - 'look') <> '{}' or not _home_items_ok(p->'items') or not _home_look_ok(p->'look') then return 'bad'; end if;
+  if not b or pg_column_size(p) > 65536 or coalesce(p->'on', 'true') <> 'true' or (p - 'on' - 'items' - 'look') <> '{}' or not _home_items_ok(p->'items') or not _home_look_ok(p->'look') then return 'bad'; end if;
+  if p->'on' is null then
+    update homes set items = p->'items', look = p->'look', updated_at = now() where user_id = uid and shown and (items, look) is distinct from (p->'items', p->'look');
+    return case when exists (select 1 from homes where user_id = uid and shown) then 'ok' else 'off' end;
+  end if;
   insert into homes as h (user_id, shown, items, look) values (uid, true, p->'items', p->'look')
     on conflict (user_id) do update set shown = true, items = excluded.items, look = excluded.look, updated_at = now()
       where (h.shown, h.items, h.look) is distinct from (true, excluded.items, excluded.look);

@@ -14,10 +14,12 @@ import {Buy} from "./buy.js";
 import {Map3D} from "./map3d.js";
 import {icon as ic} from "../icons.js";
 import * as UI from "../parts.js";
-export {CATALOG, MC, saveMC, itemName, REDUCED_UI, renderAkari, TWICE, twice, PAY, thumb, openShop, openInv, bought,
-	drawShop, lastBoost, setLastBoost, REDUCED};
+export {onHouse, CATALOG, MC, saveMC, itemName, REDUCED_UI, renderAkari, TWICE, twice, PAY, thumb, openShop, openInv,
+	bought, drawShop, lastBoost, setLastBoost, REDUCED};
 /* ---- end of links ---- */
 /* ---------- My City: study earns light (あかり); spend it on things for your own district ---------- */
+/* the north-west corner of a garden holds the house and the study desk: nothing can be placed there */
+const onHouse = (x, z) => x < 5 && z < 6;
 const CATALOG = {
 	path: [5, 1, 1],
 	flower: [20, 1, 1],

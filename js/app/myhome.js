@@ -3,7 +3,7 @@
 import {$, esc} from "./base.js";
 import {P, now, t} from "./prefs.js";
 import {msg} from "./toast.js";
-import {CATALOG, MC, REDUCED, TWICE, itemName, openShop, renderAkari, saveMC, thumb} from "./shop.js";
+import {CATALOG, MC, REDUCED, TWICE, itemName, onHouse, openShop, renderAkari, saveMC, thumb} from "./shop.js";
 import {Visit} from "./visit.js";
 import {updateMenu} from "./bar.js";
 import {Map3D} from "./map3d.js";
@@ -782,7 +782,7 @@ function myCity(site) {
 			for (let z = -2; z < G + 2; z++) if (near(own, x, z, false)) wide.add(x + "," + z);
 		for (const c of wide) {
 			const [x, z] = c.split(",").map(Number);
-			if (!others.has(c) && !HOME_CELLS(x, z) && near(wide, x, z, true)) own.add(c);
+			if (!others.has(c) && !onHouse(x, z) && near(wide, x, z, true)) own.add(c);
 		}
 		return own;
 	};
@@ -909,8 +909,6 @@ function myCity(site) {
 		deckG.add(me);
 		return cells;
 	};
-	/* the north-west corner holds your house and study desk, so nothing can be placed there */
-	const HOME_CELLS = (x, z) => x < 5 && z < 6;
 	const byKey = new Map();
 	const fp = (t, r) => {
 		const [, w, d] = CATALOG[t];
@@ -1046,7 +1044,7 @@ function myCity(site) {
 	const fits = (t, x, z, r, skip) => {
 		const [w, d] = fp(t, r);
 		if (x < 0 || z < 0 || x + w > G || z + d > G) return false;
-		for (let a = 0; a < w; a++) for (let b = 0; b < d; b++) if (HOME_CELLS(x + a, z + b)) return false;
+		for (let a = 0; a < w; a++) for (let b = 0; b < d; b++) if (onHouse(x + a, z + b)) return false;
 		const occ2 = occupied(skip);
 		for (let a = 0; a < w; a++) for (let b = 0; b < d; b++) if (occ2.has(x + a + "," + (z + b))) return false;
 		return true;

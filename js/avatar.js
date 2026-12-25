@@ -387,7 +387,7 @@ export function normalize(raw, legacyColor) {
 			if (!x) continue;
 			const it = byId(x.id),
 				c = typeof x.color === "string" ? x.color.toLowerCase() : "",
-				came = c && CAME_WITH[x.id]?.includes(c),
+				came = it && c && CAME_WITH[x.id]?.includes(c),
 				look = PRESETS[a.preset]?.[s];
 			if (!it) a[s] = clone(DEFAULTS[s]); /* unknown or removed item */
 			else if (look?.id === x.id) {

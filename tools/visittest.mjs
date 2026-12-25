@@ -323,13 +323,13 @@ if (PART === "no") {
 	await sql("delete from homes");
 	await Y.evaluate(() => {
 		__t.Visit.asked = false;
-		__t.Visit.put = 0;
+		__t.Visit.keep({askD: "", asks: 0});
 		__t.goPlace("my");
 	});
 	await Y.evaluate(() => __t.Visit.state());
 	for (const [w, h] of [[320, 568], [844, 390]]) {
 		await Y.setViewportSize({width: w, height: h});
-		await Y.evaluate(() => ((__t.Visit.put = 0), (document.getElementById("bcard").hidden = true), __t.Visit.card()));
+		await Y.evaluate(() => (__t.Visit.keep({askD: "", asks: 0}), (document.getElementById("bcard").hidden = true), __t.Visit.card()));
 		await W(500);
 		const q = await Y.evaluate(() => {
 			const r = document.getElementById("bcard").getBoundingClientRect();
@@ -342,6 +342,10 @@ if (PART === "no") {
 		await ok(`the question fits at ${w}x${h}`, /見せますか/.test(await text(Y, "#bcard")) && q[0] >= 0 && q[1] <= h && q[2] >= 0 && q[3] <= w && !q[4], q.join());
 		await shot(Y, `ask-${w}`);
 	}
+	/* closed without an answer: not again on this day, and never more than on three days */
+	const asks = (askD, asks) => Y.evaluate(([askD, asks]) => (__t.Visit.keep({askD: askD ?? __t.Visit.mem.askD, asks}), (document.getElementById("bcard").hidden = true), __t.Visit.card(), !document.getElementById("bcard").hidden), [askD, asks]);
+	await tap(Y, "#bcard .x");
+	await ok("the question closed with ✕: not again on this day, the next day once more, on a fourth day never", (await asks(null, 1)) === false && (await asks("2026-01-01", 2)) === true && (await asks("2026-01-01", 3)) === false);
 	await Y.evaluate(() => (document.getElementById("bcard").hidden = true));
 	await Y.evaluate(() => __t.goPlace("city"));
 	await Y.evaluate(() => __t.Visit.show(true));

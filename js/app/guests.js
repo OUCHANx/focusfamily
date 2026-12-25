@@ -103,7 +103,6 @@ function guests(site, my) {
 				h = stage.clientHeight;
 			return h < 480 ? [14, 14, 14, 96] : h > w * 1.1 ? [14, 14, 110, 200] : [30, 30, 70, 190];
 		},
-		heads = () => [you, stand].flatMap(p => [0.5, 1, 1.45].map(y => new THREE.Vector3(p.x, y, p.z))),
 		shot = () => {
 			const w = stage.clientWidth || 1,
 				h = stage.clientHeight || 1,
@@ -114,27 +113,77 @@ function guests(site, my) {
 				pts = [l, r].flatMap(x => [0, top].map(y => new THREE.Vector3(x, y, -4.65)));
 			return frameOn(pts, az, up ? 1.2 : 1.22, margins(), 0.72);
 		},
-		/* the direction from which nothing of the garden stands before them */
+		/* what has given way (below): how far it has sunk into the ground, 0 to 1 */
+		low = new Map(),
+		size = (g, k) => {
+			const s = 1 - k * k * (3 - 2 * k);
+			g.visible = s > 0.03;
+			g.scale.setScalar(Math.max(0.03, s));
+			g.updateMatrix();
+			g.updateMatrixWorld(true);
+		},
+		/* what stands between a camera there and the two, or right before the camera: a thing that covers more than a corner of one of them. Measured at its full size, also while it is away */
+		ray = new THREE.Raycaster(),
+		inWay = pos => {
+			const out = new Set(),
+				side = new THREE.Vector3(you.z - pos.z, 0, pos.x - you.x).normalize();
+			for (const [g, k] of low) if (k) size(g, 0);
+			for (const [g, b] of room) if (b.distanceToPoint(pos) < 0.7) out.add(g);
+			for (const p of [you, stand]) {
+				const hits = new Map();
+				for (const y of [0.5, 1, 1.5])
+					for (const k of [-0.28, 0, 0.28]) {
+						const d = new THREE.Vector3(p.x, y, p.z).addScaledVector(side, k).sub(pos);
+						ray.far = d.length();
+						ray.set(pos, d.normalize());
+						for (const [g, b] of room)
+							if (!out.has(g) && ray.ray.intersectsBox(b) && ray.intersectObject(g, true).length)
+								hits.set(g, (hits.get(g) || 0) + 1);
+					}
+				for (const [g, n] of hits) if (n > 1) out.add(g);
+			}
+			for (const [g, k] of low) if (k) size(g, k);
+			return out;
+		},
+		/* the direction from which the fewest things stand before them. Further to the right the post of the terrace stands before the student */
 		choose = () => {
-			const ray = new THREE.Raycaster();
 			let best = 1e9;
-			scene.updateMatrixWorld();
-			for (const [i, a] of [0.3, 0.12, 0.48, -0.08, 0.66, -0.28, 0.84].entries()) {
+			for (const [i, a] of [0.3, 0.12, 0.48, -0.08, -0.28, -0.5].entries()) {
 				az = a;
-				const {pos} = shot();
-				let n = i * 0.1;
-				for (const q of heads()) {
-					const d = q.clone().sub(pos);
-					ray.set(pos, d.clone().normalize());
-					ray.far = d.length();
-					n += ray.intersectObject(my.itemsG, true).length ? 1 : 0;
-				}
+				const n = inWay(shot().pos).size + i * 0.15;
 				if (n < best) [best, my.az] = [n, a];
-				if (n < 0.05 + i * 0.1) break;
+				if (n < 1) break;
 			}
 			az = my.az;
 		};
+	scene.updateMatrixWorld();
+	const room = my.itemsG.children.map(g => [g, new THREE.Box3().setFromObject(g)]);
 	choose();
+	/* ---- a thing that would hide the two gives way: it sinks into the ground as long as it stands in the way and comes back when the picture is turned. The garden itself stays as the friend has made it ---- */
+	for (const [g] of room) low.set(g, 0);
+	const at0 = new THREE.Vector3(1e9, 0, 0);
+	let away = new Set(),
+		sinking = false,
+		lookAt = 0;
+	const giveWay = (n, dt) => {
+		/* on the way to the house the place counts where the picture will end */
+		const there = step === 2 && camAt >= 1;
+		if (there ? (!alive || n - lookAt > 120) && at0.distanceToSquared(camera.position) > 0.01 : !lookAt) {
+			lookAt = n;
+			at0.copy(camera.position);
+			away = inWay(there ? camera.position : shot().pos);
+		}
+		sinking = false;
+		for (const [g, k] of low) {
+			const to = away.has(g) && camAt > 0.45 ? 1 : 0;
+			if (k === to) continue;
+			const v = alive ? Math.min(1, Math.max(0, k + Math.sign(to - k) * dt * 4)) : to;
+			low.set(g, v);
+			size(g, v);
+			sinking = true;
+		}
+		if (sinking && !alive) site.request("step");
+	};
 	/* ---- where everybody stands and looks ---- */
 	const place = p => {
 		p.g.position.set(p.x, 0, p.z);
@@ -151,6 +200,7 @@ function guests(site, my) {
 	let step = 2,
 		way = null,
 		leg = 0,
+		gone = 0,
 		last = performance.now(),
 		t0 = 0,
 		nod = null;
@@ -221,6 +271,7 @@ function guests(site, my) {
 			const [x, z] = way[leg + 1],
 				d = Math.hypot(x - me.x, z - me.z);
 			if (d > 1e-3) me.to = Math.atan2(me.x - x, me.z - z);
+			gone += Math.min(d, go);
 			if (d <= go) {
 				[me.x, me.z] = [x, z];
 				leg++;
@@ -251,12 +302,17 @@ function guests(site, my) {
 			nod.g.updateMatrixWorld(true);
 			if (k >= 1) nod = null;
 		}
+		giveWay(n, dt);
 		if (!alive) return;
+		/* the camera goes as fast as the student: on a slow device both take longer */
 		if (step === 1) {
 			walkOn(dt);
-			if (free) camGo(Math.min(1, (n - t0) / Math.max(2200, (len / SPEED) * 1000 + 300)));
-		} else if (camAt < 1 && free && t0)
-			camGo((camAt = Math.min(1, (n - t0) / Math.max(2200, (len / SPEED) * 1000 + 300))));
+			camAt = Math.min(0.95, (gone / len) * 0.95);
+			if (free) camGo(camAt);
+		} else if (camAt < 1 && t0) {
+			camAt = Math.min(1, camAt + dt * 0.2);
+			if (free) camGo(camAt);
+		}
 		for (const p of both) {
 			p.ry = turnTo(p.ry, p.to, Math.min(1, dt * (step === 1 ? 9 : 5)));
 			place(p);
@@ -320,7 +376,7 @@ function guests(site, my) {
 	my.beat = quiet => {
 		if (!alive) return null;
 		const n = performance.now();
-		if (step === 1 || camAt < 1) return step ? [30, "step"] : [250, "life"];
+		if (step === 1 || camAt < 1 || sinking) return step ? [30, "step"] : [250, "life"];
 		if (nod || both.some(p => p.busy > n)) return [30, "life"];
 		return [quiet < 60e3 ? 80 : 250, "life"];
 	};
@@ -332,7 +388,10 @@ function guests(site, my) {
 		me: [me.x, me.z],
 		az,
 		way: way?.length || 0,
-		seen: both.map(p => p.g.visible)
+		seen: both.map(p => p.g.visible),
+		/* what has given way, and what still covers one of the two */
+		away: room.filter(([g]) => !g.visible).length,
+		hid: [...inWay(camera.position)].filter(g => g.visible).length
 	});
 	return home;
 }

@@ -449,6 +449,7 @@ const Circle = {
 		if (!s.list.includes(this.at0)) this.at0 = s.pick;
 		return s.list;
 	},
+	promised: () => Object.values(FR.promises(Circle.plans, now())).some(l => l.length),
 	pmHtml(friends, stop) {
 		const L = FR.promises(this.plans, now()),
 			face = h => faceOf(h, Friends.list.find(f => f.handle === h)?.color),

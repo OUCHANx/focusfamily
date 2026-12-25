@@ -8,6 +8,7 @@ import {now, placeNow, setPlace, uid} from "./prefs.js";
 import {renderTodo} from "./todo.js";
 import {loop} from "./timerview.js";
 import {drawShop, renderAkari} from "./shop.js";
+import {Safe} from "./safe.js";
 import {changed} from "./profile.js";
 import {renderLog} from "./log.js";
 import {curView} from "./boot.js";
@@ -182,6 +183,7 @@ addEventListener("storage", e => {
 	const k = e.key?.startsWith(STORE_PRE) ? e.key.slice(STORE_PRE.length) : "";
 	if (k === "gen") store.moved();
 	else if (k === "timer" || k === "tab") Tabs.look();
+	else if (k === "visit") Safe.card();
 	else if (STORE_BIG.has(k) && store.pull(k)) {
 		renderAkari();
 		if (k === "mycity" && $("shop").open) drawShop();

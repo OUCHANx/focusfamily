@@ -112,7 +112,12 @@ const both = async () => [await open(sora), (await visit(sora, yui))?.name ?? nu
 {
   const on = [[yui.h], 'ゆい'], off = [[], null];
   ok('turned off: gone at once, things and look are deleted; the state is off', [await save(yui, {on: false}), await both(), (await d.query('select shown, items, look from homes where user_id = $1', [yui.u])).rows[0], (await state(yui)).on], ['ok', off, {shown: false, items: null, look: null}, false]);
+  /* a save without "on" is the garden of a home that is shown; it comes from a second tab, or late over a slow line, and never opens what was closed */
+  const {on: _on, ...NEW} = {...HOME, items: [['bench', 8, 8, 0]]}, things = async () => (await visit(sora, yui))?.items ?? null;
+  ok('a later save without "on" says off and opens nothing; the state stays off', [await save(yui, NEW), await both(), (await state(yui)).on], ['off', off, false]);
   ok('…turned on again', [await save(yui, HOME), await both()], ['ok', on]);
+  ok('…shown: the same save brings the new garden; "on": null is no answer', [await save(yui, NEW), await things(), await save(yui, {...NEW, on: null}), await save(yui, HOME), await things()], ['ok', NEW.items, 'bad', 'ok', ITEMS]);
+  ok('…who has never answered cannot open a home that way', [await save(alien, NEW), (await state(alien)).on], ['off', null]);
   await fresh();
   await call(sora, 'block_user', {handle: yui.h});
   await pals(yui, sora); /* also when a friendship is there in spite of the block */

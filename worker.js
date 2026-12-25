@@ -22,6 +22,16 @@ const opened = u => { const at = String(u).split(/[?#]/)[0]; return at === HOME 
 /* the operator page, the version number and this file always come from the network */
 const skip = u => !u.href.startsWith(HOME) || /\/(admin\.html|version\.json|sw\.js|worker\.js)$/.test(u.pathname);
 const fixed = u => u.search.startsWith("?v=") || u.pathname.includes("/vendor/");
+/* A browser without import maps (Safari before 16.4) asks for the parts of the program without their number. The number stands in the page that was handed out last (shown):
+   so every page gets the parts of its own version. Without this an update would mix a new page with the old parts, and nothing would start */
+const bare = u => !u.search && u.href.startsWith(HOME + "js/");
+let shown = "";
+const named = async u => {
+  if (!bare(u)) return "";
+  shown ||= await (await has(full(PAGE)))?.text() || "";
+  const at = shown.indexOf(`"./${u.href.slice(HOME.length)}?v=`);
+  return at < 0 ? "" : full(shown.slice(at + 1, shown.indexOf('"', at + 1)));
+};
 /* notes of this worker beside the files: since when a new page could not be completed (stuck), and that the copies of an older worker were compared with their numbers (keep) */
 const LATE = full("./?late"), SOUND = full("./?sound");
 /* The number behind ?v= is the beginning of the SHA-256 of the file (tools/files.mjs). While a new version is spread over the servers, one of them can still hand out the old file
@@ -97,8 +107,8 @@ async function keep({keep, files, waits, page}) {
   }
   /* while an older worker is in charge nobody renews the page here */
   if (waits) await put(full(PAGE), await fetch(from, {cache: "no-cache"}).catch(() => new Response("")));
-  /* one file that cannot be fetched must not keep the others out */
-  await Promise.all([...new Set([...core, ...keep.map(full)])].filter(f => f !== full(HELP)).map(async f => {
+  /* one file that cannot be fetched must not keep the others out. A part without its number is not kept: the page brings all of them, with their numbers */
+  await Promise.all([...new Set([...core, ...keep.map(full)])].filter(f => f !== full(HELP) && !bare(new URL(f))).map(async f => {
     try { if (!skip(new URL(f)) && !await c.match(f)) await put(f, await ask(f === full(PAGE) ? from : f)) } catch (x) {}
   }));
   /* the help page is asked for anew each time the worker starts: its telephone numbers must not grow old */
@@ -136,9 +146,12 @@ async function open(e) {
       if (got === "kept" || got === "wrong" && await stuck()) return page();
       throw 0;
     }).finally(() => waiting.delete(me));
+  shown = "";
   if (!old) return net;
   e.waitUntil(net.catch(() => {}));
-  return Promise.race([net, new Promise(r => setTimeout(r, WAIT, old))]).catch(() => old);
+  const r = await Promise.race([net, new Promise(r => setTimeout(r, WAIT, old))]).catch(() => old);
+  shown = await r.clone().text();
+  return r;
 }
 /* a page beside the app. index.html knows these addresses: opened there it says that this page needs a connection, and shows the way back */
 async function beside(e, u) {
@@ -149,9 +162,11 @@ async function beside(e, u) {
   return Promise.race([net, new Promise(r => setTimeout(r, WAIT, old))]).catch(() => old);
 }
 async function file(e, u) {
-  const old = await has(e.request);
-  if (old && fixed(u)) return old;
-  const net = ask(e.request).then(r => { e.waitUntil(put(e.request, r.clone())); return r });
+  const to = await named(u), q = to || e.request, old = await has(q);
+  /* no page is kept that names it: it comes from where the page has just come from */
+  if (!to && bare(u)) return fetch(q);
+  if (old && (to || fixed(u))) return old;
+  const net = ask(q).then(r => { e.waitUntil(put(q, r.clone())); return r });
   if (!old) return net;
   e.waitUntil(net.catch(() => {}));
   return old;

@@ -10,6 +10,7 @@
    f  several tabs open again at the same moment (after a backup was put back they do), and a page that stops half-way: never a page that loads for ever
    g  a slow line: the first picture (sky, meadow, one sentence) stands before the style sheet is there, the line with 開き直す comes when that sheet hangs or is missing;
       the 3D part (js/app/scene3d.js) does not arrive: the card with もう一度
+   h  a browser without import maps (Safari before 16.4), which asks for js/app/ without the numbers: after an update the new page gets the new parts
    The 3D picture is switched off here (getContext), the rest of the 3D files is loaded; with the picture: nettest.mjs offline. */
 import {ROOT,TYPES,launch,number,site} from './lib/app.mjs';import http from 'http';import fs from 'fs';import path from 'path';import {fileURLToPath} from 'url';import {spawnSync} from 'child_process';import {createHash} from 'crypto';const HERE=path.dirname(fileURLToPath(import.meta.url)),OUT=process.argv[2]||path.join(HERE,'shots','ver');fs.mkdirSync(OUT,{recursive:true});
 const ONLY=(process.env.ONLY||'').split(',').filter(Boolean),on=k=>!ONLY.length||ONLY.includes(k);setTimeout(()=>{console.log('FAIL timeout');process.exit(1)},540e3);
@@ -158,7 +159,17 @@ async f(){
   const slow=[];for(let i=0;i<6;i++){await Promise.all(tabs.map(async(q,n)=>{const t=Date.now(),l=q.waitForEvent('load',{timeout:15e3}).then(()=>true,()=>false);q.evaluate(()=>{setTimeout(()=>location.reload(),0)}).catch(()=>{});if(!await l)slow.push(`round ${i} tab ${n}: ${Date.now()-t} ms`)}));await W(300)}
   ok('f: three tabs open again at once, six times',!slow.length,slow);for(const q of tabs.slice(1))await q.close();
   M={half:true};let t=Date.now();await p.goto(AT+'/index.html?h=1#room',{waitUntil:'commit',timeout:25e3}).catch(()=>{});ok('f: a page that stops half-way: the kept one opens',await up(p).then(()=>true,()=>false)&&Date.now()-t<12e3,Date.now()-t);
-  M={};t=Date.now();await p.goto(AT+'/index.html?h=2#room',{waitUntil:'commit',timeout:25e3}).catch(()=>{});ok('f: and the next time the new one again',await up(p).then(()=>true,()=>false)&&Date.now()-t<12e3,Date.now()-t);srv.closeAllConnections();await ctx.close()}
+  M={};t=Date.now();await p.goto(AT+'/index.html?h=2#room',{waitUntil:'commit',timeout:25e3}).catch(()=>{});ok('f: and the next time the new one again',await up(p).then(()=>true,()=>false)&&Date.now()-t<12e3,Date.now()-t);srv.closeAllConnections();await ctx.close()},
+async h(){
+  /* Chrome behaves like that browser when the list is no import map any more, and nothing asks for the parts beforehand */
+  const plain=h=>h.startsWith('<!')?h.replace('type="importmap"','type="importmap-off"').replace(/<link rel="modulepreload"[^>]*>/g,''):h;M={edit:plain};
+  const{ctx,p}=await visit({sw:'allow',init:()=>{HTMLScriptElement.supports=()=>false}});for(let i=0;i<40&&!(await kept(p)).includes('/index.html');i++)await W(700);await p.goto(anew(),{waitUntil:'commit'});await up(p);
+  const l=await p.evaluate(()=>performance.getEntriesByType('resource').map(e=>e.name).filter(u=>/js\/app\/.+\.js/.test(u)));ok('h: the parts are asked for without their numbers',l.length>40&&!l.some(u=>u.includes('?v=')),l.length);ok('h: none of them is kept without its number',!(await kept(p)).some(u=>/\.js$/.test(u)&&u.startsWith('/js/')),(await kept(p)).filter(u=>/^\/js\/.*\.js$/.test(u)));
+  /* the next version: a new part takes something from a part that has changed. With the old copy of that one nothing at all would start */
+  const was=await srv.text('js/app/base.js'),base=was+'\nexport const NEXT = 1;\n',a=number(was),n=number(base),more='import {NEXT} from "./base.js";\nwindow.__next = NEXT;\n';
+  M={v:'2099.01.01',files:{'/js/app/base.js':base,'/js/app/next.js':more},edit:h=>plain(h).replaceAll(`js/app/base.js?v=${a}`,`js/app/base.js?v=${n}`).replace('import "./js/app/hello.js";','import "./js/app/hello.js";\nimport "./js/app/next.js";').replace(/"\.\/js\/app\/base\.js": /,m=>`"./js/app/next.js": "./js/app/next.js?v=${number(more)}",\n${m}`)};
+  const good=async()=>[await up(p).then(()=>true,()=>false),await p.evaluate(()=>window.__next)].join();await p.goto(anew(),{waitUntil:'commit'});let r=await good();ok('h: after an update the new page starts, with the new parts',r==='true,1',r);await W(1500);
+  M={off:true};await p.goto(anew(),{waitUntil:'commit'});r=await good();ok('h: and without a connection too',r==='true,1',r);await ctx.close();M={}}
 };
 for(const k in part)if(on(k))try{M={};log=[];await part[k]()}catch(e){ok(k+' ran to the end',false,e.message.split('\n').slice(0,2).join(' '))}
 await b.close();srv.close();console.log(fail?fail+' failed':'all passed');process.exit(fail?1:0);

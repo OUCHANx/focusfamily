@@ -29,10 +29,9 @@ const ok = (name, good, x = "") => {
 };
 /* net: what the site gives out now (page), what is lost on the way (lost), how long the page needs (slow), how much later each script comes than the one before it (late),
    no connection (off), which file is still the one from before the update (stale; oldStore: only in the browser's own store, a request past it brings the right one), what was asked for (log) */
-function browser(net) {
+function browser(net, boxes = new Map()) {
 	let nth;
-	const boxes = new Map(),
-		on = {},
+	const on = {},
 		key = q => (typeof q === "string" ? new URL(q, HOME).href : q.url),
 		box = name => {
 			if (!boxes.has(name)) boxes.set(name, new Map());
@@ -83,6 +82,7 @@ function browser(net) {
 	return {
 		fire,
 		clients,
+		boxes,
 		box,
 		kept: () => new Set([...boxes.values()].flatMap(m => [...m.keys()])),
 		page: then => fire("fetch", {request: {method: "GET", url: HOME, mode: "navigate"}}, then),
@@ -237,6 +237,45 @@ const student = async more => {
 	net.off = true;
 	const x = await b.page();
 	ok("while it waits beside an older worker it keeps a whole new version", which(x) === "new" && !missing(b, x).length, [which(x), missing(b, x).length]);
+}
+{
+	/* a browser without import maps asks for the parts without their number: they must be those of the page that it shows */
+	const parts = scripts(PAGE).map(u => u.split("?")[0]),
+		of = (page, u) => GIVES.get(scripts(page).find(s => s.startsWith(u + "?"))),
+		/* how many parts come from the page's own version */
+		fit = async (b, page) => {
+			let n = 0;
+			for (const url of parts) if ((await b.fire("fetch", {request: {method: "GET", url, mode: "cors"}})) === of(page, url)) n++;
+			return n;
+		},
+		all = parts.length,
+		net = {page: OLD},
+		b = browser(net);
+	await b.page();
+	await b.fire("message", {data: {keep: parts, files: scripts(OLD), page: HOME}});
+	ok("no import maps: every part comes in the version of its page", (await fit(b, OLD)) === all);
+	ok("and nothing is kept a second time, without its number", !parts.some(u => b.kept().has(u)), [...b.kept()]);
+	/* the parts of the new version need longer than the 3 s: the old page opens, and meanwhile the new one is kept */
+	Object.assign(net, {page: PAGE, late: 3});
+	const x = await b.page();
+	ok("no import maps, a slow line: the old page still gets the old parts when the new page is kept already", which(x) === "old" && (await b.box("focusfamily-files").match(HOME + "index.html").then(r => r.text())) === PAGE && (await fit(b, OLD)) === all, which(x));
+	net.late = 0;
+	const y = await b.page();
+	ok("no import maps: the new page gets the new parts", which(y) === "new" && (await fit(b, PAGE)) === all, [which(y), await fit(b, PAGE), all]);
+	/* the browser may stop the worker between the page and its parts */
+	const c = browser(net, b.boxes);
+	net.off = true;
+	ok("no import maps: a worker that was started anew finds them too, also without a connection", (await fit(c, PAGE)) === all, [await fit(c, PAGE), all]);
+	/* a filter changes one script each time, so no page is ever kept: then the parts come from the network like the page, not from an earlier visit */
+	const odd = {page: OLD, stale: /js\/avatar\.js/},
+		d = browser(odd),
+		come = () => d.fire("fetch", {request: {method: "GET", url: parts[0], mode: "cors"}});
+	await d.page();
+	await come();
+	odd.log = [];
+	await d.page();
+	await come();
+	ok("no import maps, no page can be kept: a part is asked for each time", odd.log.includes(parts[0]) && !d.kept().has(parts[0]), odd.log.slice(0, 3));
 }
 {
 	const b = browser({page: PAGE}),

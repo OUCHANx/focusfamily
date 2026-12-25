@@ -1,7 +1,7 @@
 /* ストア and クローゼット: trying on, wearing, the list of clothes. */
 /* ---- links: written by tools/fmt.mjs ---- */
 import "./bar.js";
-import {$, asset, esc} from "./base.js";
+import {$, asset, copyOf, esc} from "./base.js";
 import {AVX, AV_HC, P, myLook, setP, t} from "./prefs.js";
 import {Day} from "./records.js";
 import {MC, PAY, REDUCED, openShop} from "./shop.js";
@@ -264,7 +264,7 @@ const keepUnder = f => tryBack && tryOn({...tryBack, a: f(AVM.normalize(tryBack.
 let wore = null;
 const oldWear = () => {
 	const now = AVX(),
-		a = {...structuredClone(wore || now), skin: now.skin, eyes: now.eyes, hair: now.hair};
+		a = {...copyOf(wore || now), skin: now.skin, eyes: now.eyes, hair: now.hair};
 	for (const f of AVM.FACE_BODY) if (now[f] != null) a[f] = now[f];
 	return a;
 };
@@ -306,7 +306,7 @@ function drawStore() {
 			return;
 		}
 		/* the character stands on a small stage with what changes all of it at once; below it the kinds of clothes, then the things of that kind as pictures of the own character */
-		wore ||= structuredClone(AVX());
+		wore ||= copyOf(AVX());
 		const ax = AVX(),
 			stt = Day.looks(),
 			looks = P.looks || [],

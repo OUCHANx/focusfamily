@@ -24,6 +24,7 @@
 import fs from "fs";
 import http from "http";
 import path from "path";
+import {createHash} from "crypto";
 import {chromium} from "playwright-core";
 import {ROOT, programOf} from "../source.mjs";
 import {DIR, order, split} from "../parts.mjs";
@@ -44,17 +45,19 @@ export const TYPES = {
 	".woff2": "font/woff2"
 };
 
-/* the browser: CHROME=/path/to/chrome, else the one that stands ready on this machine, else the installed Google Chrome */
+/* the browser: CHROME=/path/to/chrome, else the one that stands ready on this machine, else the installed Google Chrome. ENGINE=webkit: the engine of Safari (lib/webkit.mjs) */
 const READY = "/opt/pw-browsers/chromium";
-export const launch = (o = {}) =>
-	chromium.launch({
-		...(process.env.CHROME ? {executablePath: process.env.CHROME} : fs.existsSync(READY) ? {executablePath: READY} : {channel: "chrome"}),
-		...o
-	});
+export const launch = async (o = {}) =>
+	process.env.ENGINE === "webkit"
+		? (await import("./webkit.mjs")).launch()
+		: chromium.launch({
+				...(process.env.CHROME ? {executablePath: process.env.CHROME} : fs.existsSync(READY) ? {executablePath: READY} : {channel: "chrome"}),
+				...o
+			});
 
 /* The picture stands: "town", "home", "room:grand", "room" for any room, a pattern, or nothing for any picture. The app writes it into <html data-ready="…"> (js/app/go.js) when its first frame
    is asked for; here the cover has to be gone as well, the letters have to be there and two frames to be drawn. It throws after ms and says what stands there instead.
-   - Where the 3D is switched off, or its files are missing (glb: false), the mark never comes: use up(page), or wait for the card #no3d.
+   - Where there is no 3D, or a part of its program is missing, the mark never comes: use up(page), or wait for the card #no3d. Without the 3D files (glb: false) it does come: plain shapes stand in.
    - After a tap that leads to another place name that place, otherwise the picture that is about to go counts.
    - The camera still moves for a while afterwards: it comes down over the town, it glides to a seat. Who takes a picture waits for still(page) as well. */
 export async function ready(page, what, ms = 90e3) {
@@ -86,7 +89,7 @@ export async function ready(page, what, ms = 90e3) {
 	});
 }
 /* The camera has come to rest (the address needs ?ff-test). By drawn frames, not by the clock: on a slow machine the way down to the town takes as long as its frames do. After ms the check goes on */
-export const still = (page, ms = 25e3) =>
+export const still = (page, ms = 40e3) =>
 	page.evaluate(async ms => {
 		if (!window.__ff?.Map3D.camAt) throw new Error("still(page) needs ?ff-test in the address and a picture that stands");
 		const end = performance.now() + ms;
@@ -125,7 +128,7 @@ function changed({root, inside, last, change = []}) {
 		if (n !== 1) throw new Error(`the app has changed: this text stands there ${n} times instead of once: ${a.slice(0, 120)}`);
 		out[at[0]] = out[at[0]].replace(a, typeof b === "function" ? b : () => b);
 	}
-	if (!inside && !last) return out;
+	if (!inside && !last) return numbered(out);
 	const html = out["index.html"].replace(POLICY, "");
 	if (!chain) {
 		const end = html.lastIndexOf("</script>"),
@@ -136,6 +139,19 @@ function changed({root, inside, last, change = []}) {
 		const boot = `${DIR}/${chain.at(-1)}.js`;
 		for (const [f, src] of Object.entries(out)) if (f.startsWith(DIR)) out[f] = names(f, src).then(x => src + x + (f === boot && last ? `window.__in(${JSON.stringify(last)});\n` : ""));
 	}
+	return numbered(out);
+}
+/* the number behind ?v= belongs to the text that is really handed out: the offline worker compares the two (right() in worker.js) */
+export const number = text => createHash("sha256").update(text).digest("hex").slice(0, 6);
+function numbered(out) {
+	const page = out["index.html"],
+		parts = Object.keys(out).filter(f => f !== "index.html");
+	out["index.html"] = Promise.all(parts.map(async f => [f, number(await out[f])])).then(all =>
+		all.reduce((html, [f, now]) => {
+			const was = html.split(`"${f}": "`)[1]?.split('"')[0];
+			return was && was !== now ? html.replace(`"${f}": "${was}"`, `"${f}": "${now}"`).replaceAll(`${f}?v=${was}`, `${f}?v=${now}`) : html;
+		}, page)
+	);
 	return out;
 }
 export function site(o = {}) {

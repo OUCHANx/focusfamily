@@ -21,7 +21,8 @@ import {keepFiles} from "./install.js";
 import {curView} from "./boot.js";
 import {sceneSVG} from "../scene.js";
 import {tomoruSVG} from "../tomoru.js";
-export {buildReady, setBuildReady, pictureStands, rebuild3D, giveSeat, walk, goPlace, switching, switchMap, No3D};
+export {buildReady, setBuildReady, pictureStands, rebuild3D, giveSeat, walk, goPlace, switching, switchMap,
+	importMaps, No3D};
 /* ---- end of links ---- */
 let buildReady = false;
 const setBuildReady = v => {
@@ -192,13 +193,18 @@ Object.assign(I18N.ja, {
 	n3NetTown: "立体の町を読みこめませんでした。勉強部屋とタイマーは使えます。",
 	n3NetMy: "立体の家を読みこめませんでした。勉強部屋とタイマーは使えます。",
 	n3GlTown: "この端末では立体表示ができませんでした。場所を選ぶと、席の一覧が出ます。",
+	n3GlMy: "この端末では立体表示ができませんでした。下の「はじめる」で、家の机に座れます。",
+	n3Old: "端末やブラウザを新しい版にすると、立体で見えることがあります。",
 	n3BugTown: "町の絵を出すとちゅうで止まりました。場所を選ぶと、席の一覧が出ます。",
+	n3BugMy: "家の絵を出すとちゅうで止まりました。下の「はじめる」で、家の机に座れます。",
 	n3BugRoom: "部屋の絵を出すとちゅうで止まりました。下の一覧から席を選べます。",
 	n3Again: "もう一度試す",
 	n3Busy: "つないでいます…"
 });
 /* the 3D picture cannot be drawn. "net": its files did not arrive (no connection, a filter), so trying again helps; "gl": this device cannot draw it; "bug": our own code broke while it was drawn.
    In a room the list of seats moves out of the sheet of places into this card, so that a seat can be picked at once. */
+/* without import maps (Safari before 16.4) three.js can never be loaded: that is the device, not the connection */
+const importMaps = !!HTMLScriptElement.supports?.("importmap");
 const No3D = {
 	why: "",
 	busy: false,
@@ -206,14 +212,15 @@ const No3D = {
 	show(why) {
 		this.why = why;
 		if (why !== "net" || navigator.onLine) track1(why === "net" ? "asset_fail" : "gl_fail", {why});
-		if ($("loading")) $("loading").hidden = true;
+		/* gone for good: who waits for the end of the loading picture (an invitation, the big clock) goes on */
+		$("loading")?.remove();
 		let c = $("no3d");
 		if (!c) {
 			c = document.createElement("div");
 			c.id = "no3d";
 			c.className = "no3d";
 			c.setAttribute("role", "status");
-			c.innerHTML = `<div class="scene">${sceneSVG("offline")}</div><div class="n3in"><div class="u-say"><span class="u-tm">${tomoruSVG("happy")}</span><div class="u-bub"><h2></h2><p></p><button type="button" class="btn" id="n3Again"></button></div></div><div class="n3t" id="n3Town"></div></div>`;
+			c.innerHTML = `<div class="n3way"><div class="scene"></div></div><div class="scene">${sceneSVG("offline")}</div><div class="n3in"><div class="u-say"><span class="u-tm">${tomoruSVG("happy")}</span><div class="u-bub"><h2></h2><p></p><button type="button" class="btn" id="n3Again"></button></div></div><div class="n3t" id="n3Town"></div></div>`;
 			/* first in the stage: it stands where the picture would be, every other card opens above it */
 			$("stage").prepend(c);
 			$("n3Again").onclick = () => this.retry(true);
@@ -227,25 +234,31 @@ const No3D = {
 			Letters.more();
 			keepFiles();
 		}
-		const net = why === "net",
-			out = !indoors();
+		const net = why === "net";
 		c.querySelector("h2").hidden = !net;
 		c.querySelector("h2").textContent = t("n3Net");
-		c.querySelector("p").textContent = t(
-			net
-				? P.city
-					? "n3NetTown"
-					: P.mine
-						? "n3NetMy"
-						: "n3NetRoom"
-				: why === "bug"
-					? out
-						? "n3BugTown"
-						: "n3BugRoom"
-					: out
-						? "n3GlTown"
-						: "noGL"
-		);
+		c.querySelector("p").textContent =
+			t(
+				net
+					? P.city
+						? "n3NetTown"
+						: P.mine
+							? "n3NetMy"
+							: "n3NetRoom"
+					: why === "bug"
+						? P.city
+							? "n3BugTown"
+							: P.mine
+								? "n3BugMy"
+								: "n3BugRoom"
+						: P.city
+							? "n3GlTown"
+							: P.mine
+								? "n3GlMy"
+								: "noGL"
+			) +
+			/* an older browser: a new version of it may show the town after all */
+			(why === "gl" && !importMaps ? t("n3Old") : "");
 		$("n3Again").hidden = !net;
 		$("n3Again").textContent = t("n3Again");
 		const l = $("list");
@@ -255,8 +268,14 @@ const No3D = {
 		renderPanel();
 		c.scrollTop = 0;
 	},
-	/* the town as cards: every place can be entered from here */
+	/* the town as cards: every place can be entered from here. While a session runs the house of the place stands under the big clock (Calm), drawn like on the way there */
 	town() {
+		const w = document.querySelector(".n3way .scene"),
+			k = P.mine ? "my" : P.map;
+		if (w.dataset.k !== k) {
+			w.dataset.k = k;
+			w.innerHTML = sceneSVG(k);
+		}
 		const el = $("n3Town"),
 			x = P.city ? placeCards() : "";
 		el.hidden = !P.city;

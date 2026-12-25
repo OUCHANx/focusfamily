@@ -169,7 +169,7 @@ async e(){
   await c.close();
   /* the tab with the timer is closed: the other one goes on by itself and records */
   {const c=await ctxOf(withPrefs(fixture('today'),seated),{init:locks?undefined:()=>{Object.defineProperty(Navigator.prototype,'locks',{value:undefined})}}),A=await page(c),B=await page(c);await start(A);await W(600);const was=await openDlg(B);await A.close();await B.bringToFront();
-   const on=await B.waitForFunction(()=>window.__in&&!document.getElementById('twin').open&&window.__in('S.phase==="focus"&&!Tabs.other&&!askHold'),null,{timeout:15e3}).then(()=>true,()=>false);await W(800);await js(B,()=>window.__fwd(51*6e4));await W(1500);
+   const on=await B.waitForFunction(()=>window.__in&&!document.getElementById('twin').open&&window.__in('typeof S!=="undefined"&&typeof Tabs!=="undefined"&&S.phase==="focus"&&!Tabs.other&&!askHold'),null,{timeout:15e3}).then(()=>true,()=>false);await W(800);await js(B,()=>window.__fwd(51*6e4));await W(1500);
    ok(`e (${w}): the owner was closed: goes on in the other tab and is recorded`,was==='twin'&&on&&(await get(B,'sessions')).length===4,[was,on,await js(B,()=>S.phase),(await get(B,'sessions')).length]);await c.close()}}
 },
 /* the device slept with two pages in sight and no locks: they wake one after the other, the session is over meanwhile. In every order it is recorded and paid once */

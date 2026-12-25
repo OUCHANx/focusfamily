@@ -31,6 +31,7 @@ All tokens live in `:root` of `js/app/app.css`; the evening set in `:root[data-n
 | `--clock-wall` | #26356f → #16204f | the same | behind the clock figures in 文字のきせかえ |
 | `--stick`, `--stick-rim`, `--stick-knob` | dark 45 %, white 25 %, cream 85 % | the same | the stick for walking; it lies on the 3D picture |
 | `--swatch-rim`, `--any-colour` | black 15 %, a ring of six colours | the same | the dot that shows a colour set, the button for a colour of one's own |
+| `--tick`, `--tick-s`, `--tick-ink` | a white tick | the same; `--tick-ink` #263069 | pictures of a tick: on `--st-on`, on `--accent`, on `--green` and `--accent2` (light in the evening) |
 | `--dark-full` | #000 | the same | もっと暗く: a black screen saves the battery |
 
 Contrast: `--ink` and `--soft` hold 4.5:1 on `--bg`, `--card` and `--card2` in every set. 3D colours come from `PAL` (`K` in `js/paint.js`) and the palette of `js/world.js`; UI colours appear in the 3D world only as state colours.

@@ -13,7 +13,7 @@ import {careTalk} from "./calm.js";
 import {Presence} from "./presence.js";
 import {isOpen, openCard, phrases} from "./places.js";
 import {Bar} from "./bar.js";
-import {switching} from "./go.js";
+import {No3D, switching} from "./go.js";
 import {Map3D} from "./map3d.js";
 import {openCare} from "./look.js";
 import {curView} from "./boot.js";
@@ -204,6 +204,7 @@ const Coach = {
 			curView !== "room" ||
 			S.phase !== "idle" ||
 			$("loading") ||
+			No3D.why /* its hints point at things in the 3D picture */ ||
 			!$("travel").hidden ||
 			document.querySelector("dialog[open]") ||
 			["drawer", "friends", "reward", "spkP", "chatP", "prof"].some(isUp)

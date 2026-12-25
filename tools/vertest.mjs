@@ -11,13 +11,14 @@
    g  a slow line: the first picture (sky, meadow, one sentence) stands before the style sheet is there, the line with 開き直す comes when that sheet hangs or is missing;
       the 3D part (js/app/scene3d.js) does not arrive: the card with もう一度
    The 3D picture is switched off here (getContext), the rest of the 3D files is loaded; with the picture: nettest.mjs offline. */
-import {ROOT,TYPES,launch,site} from './lib/app.mjs';import http from 'http';import fs from 'fs';import path from 'path';import {fileURLToPath} from 'url';import {spawnSync} from 'child_process';import {createHash} from 'crypto';const HERE=path.dirname(fileURLToPath(import.meta.url)),OUT=process.argv[2]||path.join(HERE,'shots','ver');fs.mkdirSync(OUT,{recursive:true});
+import {ROOT,TYPES,launch,number,site} from './lib/app.mjs';import http from 'http';import fs from 'fs';import path from 'path';import {fileURLToPath} from 'url';import {spawnSync} from 'child_process';import {createHash} from 'crypto';const HERE=path.dirname(fileURLToPath(import.meta.url)),OUT=process.argv[2]||path.join(HERE,'shots','ver');fs.mkdirSync(OUT,{recursive:true});
 const ONLY=(process.env.ONLY||'').split(',').filter(Boolean),on=k=>!ONLY.length||ONLY.includes(k);setTimeout(()=>{console.log('FAIL timeout');process.exit(1)},540e3);
-/* what the server does differently for a check: edit(html), version, hang (addresses that never answer), lost (addresses that do not exist), page (another page for everything), half (the page begins and never ends) */
+/* what the server does differently for a check: edit(html), version, hang (addresses that never answer), lost (addresses that do not exist), page (another page for everything), half (the page begins and never ends), files (address → text: a file of the next version) */
 let M={},log=[];
 const srv=site({inside:true,headers:{'cache-control':'no-cache'},on:async(q,s,u,say)=>{log.push(q.url);if(M.off)return q.socket.destroy(),true;if(M.move){s.writeHead(301,{location:M.move+q.url});return s.end(),true}if(M.hang?.test(u))return true;if(M.lost?.test(u))return say('','text/plain',404);
   if(u==='/version.json')return say(JSON.stringify({v:M.v||VER}),TYPES['.json']);
   if(u==='/'||u==='/index.html'){if(M.page)return say(M.page);const h=await srv.text('index.html');if(M.half){s.writeHead(200,{'content-type':TYPES['.html'],'cache-control':'no-cache'});return s.write(h.slice(0,h.length>>1)),true}return say(M.edit?M.edit(h):h)}
+  if(M.files?.[u])return say(M.files[u],TYPES['.js']);
   /* the program itself, js/app/ */
   if(M.edit&&/^\/js\/app\/.+\.js$/.test(u))return say(M.edit(await srv.text(u.slice(1))),TYPES['.js']);
   /* slow: the first half at once, the rest after M.wait ms */
@@ -39,6 +40,8 @@ let nth=0;const anew=()=>`${AT}/index.html?n=c${++nth}#room`;
 const see=(p,s)=>p.evaluate(s=>{const e=document.querySelector(s);return e?.checkVisibility()?e.innerText:null},s);
 const tap=async(p,sel)=>{const l=p.locator(sel).first();await l.scrollIntoViewIfNeeded({timeout:3000}).catch(()=>{});const r=await l.boundingBox({timeout:3000}).catch(()=>null);if(!r)return false;const x=r.x+r.width/2,y=r.y+r.height/2;
   if(!await p.evaluate(([s,x,y])=>!!document.elementFromPoint(x,y)?.closest(s),[sel,x,y]))return false;await p.mouse.click(x,y);await W(350);return r.height>=43.5};
+/* copies of the page itself; /?late and /?sound are notes of the worker */
+const PAGES=u=>/^\/(index\.html)?([?#]|$)/.test(u)&&!/^\/\?(late|sound)$/.test(u);
 const kept=p=>p.evaluate(async()=>{const o=[];for(const k of await caches.keys())for(const q of await(await caches.open(k)).keys())o.push(q.url.replace(location.origin,''));return o});
 const evs=(p,n)=>p.evaluate(n=>JSON.parse(localStorage.getItem('focusfamily.v1.evq')||'[]').filter(e=>e.name===n).map(e=>e.props),n);
 const done=(p,n=1)=>js(p,`()=>{for(let i=0;i<${n};i++)sessions.push({id:uid(),start:Date.now()-60e3*30,end:Date.now(),min:25,subj:'',subjName:'',cat:'other'});showReward(25,35,'','')}`);
@@ -49,19 +52,19 @@ async a(){
   let{ctx,p}=await visit({sw:'allow'}),l=[];
   for(let i=0;i<30;i++){await W(700);l=await kept(p);if(l.length>60&&l.some(u=>u.includes('OutputShader')))break}
   ok('a: the core is kept after the first view',['/index.html','/config.js','/manifest.webmanifest','three.module.min.js','supabase.js','ff-maru-800-a.woff2','ff-maru.css','js/avatar.js?v=','js/chibi.js?v=','plaza.glb?v='].every(x=>l.some(u=>u.includes(x))),l);
-  ok('a: one copy of the page, nothing of the operator page or the version number',l.filter(u=>/^\/(index.html)?([?#]|$)/.test(u)).length===1&&!l.some(u=>/admin|version|sw\.js|worker\.js/.test(u)),l.filter(u=>!u.includes('assets')));
+  ok('a: one copy of the page, nothing of the operator page or the version number',l.filter(PAGES).length===1&&!l.some(u=>/admin|version|sw\.js|worker\.js/.test(u)),l.filter(u=>!u.includes('assets')));
   ok('a: files of the app are asked for by fingerprint',log.filter(u=>/^\/(js|assets|places)\//.test(u)&&!/fonts|icon-|\?v=\w{6}$/.test(u)).length===0,log.filter(u=>!/\?v=|vendor|fonts/.test(u)));
   M={hang:/^\/(index\.html|config\.js)?$/};log=[];let t=Date.now();await p.goto(AT+'/?f=abc#room',{waitUntil:'commit'});await up(p);t=Date.now()-t;ok('a: a connection that hangs: the kept page opens after 3 s',t>2500&&t<9000,String(t));console.log('     hanging connection, ready after',t,'ms');
   ok('a: nothing kept is asked for again',!log.some(u=>/\?v=|vendor/.test(u)),log);
   M={off:true};t=Date.now();await p.goto(AT+'/index.html?utm=x&g=1#room',{waitUntil:'commit'});await up(p);ok('a: without a connection it opens at once',Date.now()-t<6000,String(Date.now()-t));
   const miss=await p.evaluate(()=>fetch('assets/ui/nothing.webp').then(r=>r.headers.get('content-type')||'answer','x').catch(()=>'failed'));ok('a: a missing picture is not answered with the page',miss!=='answer'&&!/html/.test(miss),miss);
-  ok('a: still one copy of the page',(await kept(p)).filter(u=>/^\/(index.html)?([?#]|$)/.test(u)).length===1);
+  ok('a: still one copy of the page',(await kept(p)).filter(PAGES).length===1);
   M={page:'<!DOCTYPE html><title>このページは見られません</title>'};await p.goto(AT+'/index.html?n=1',{waitUntil:'load'});ok('a: (the filter was there)',await p.title()!=='Focusfamily｜みんなで集中する、勉強の町');await W(600);M={off:true};await p.goto(AT+'/index.html?n=2#room',{waitUntil:'commit'});ok('a: the page of a filter did not take its place',await up(p).then(()=>true,()=>false));
   /* a new version: one file changed */
-  const old=HTML.match(/"js\/chibi\.js": "(\w+)"/)[1];M={v:'2099.01.01',edit:h=>h.replaceAll(`js/chibi.js?v=${old}`,'js/chibi.js?v=ffffff').replace(`"js/chibi.js": "${old}"`,'"js/chibi.js": "ffffff"').replace(`APP_VER = "${VER}"`,'APP_VER = "2099.01.01"')};log=[];
+  const old=HTML.match(/"js\/chibi\.js": "(\w+)"/)[1],text=fs.readFileSync(path.join(ROOT,'js/chibi.js'),'utf8')+'/* the next version */\n',now=number(text);M={v:'2099.01.01',files:{'/js/chibi.js':text},edit:h=>h.replaceAll(`js/chibi.js?v=${old}`,`js/chibi.js?v=${now}`).replace(`"js/chibi.js": "${old}"`,`"js/chibi.js": "${now}"`).replace(`APP_VER = "${VER}"`,'APP_VER = "2099.01.01"')};log=[];
   await p.goto(AT+'/index.html?n=3#room',{waitUntil:'commit'});await up(p);await W(3500);l=await kept(p);
-  ok('a: new version at the next start',await js(p,'()=>APP_VER')==='2099.01.01',[await js(p,'()=>APP_VER'),log]);const again=log.filter(u=>/\?v=|vendor/.test(u));ok('a: only the changed file is loaded again',again.length===1&&again[0]==='/js/chibi.js?v=ffffff',again);
-  ok('a: the old file is thrown away',!l.some(u=>u.includes(old))&&l.some(u=>u.includes('ffffff')),l.filter(u=>u.includes('chibi')));
+  ok('a: new version at the next start',await js(p,'()=>APP_VER')==='2099.01.01',[await js(p,'()=>APP_VER'),log]);const again=log.filter(u=>/\?v=|vendor/.test(u));ok('a: only the changed file is loaded again',again.length===1&&again[0]===`/js/chibi.js?v=${now}`,again);
+  ok('a: the old file is thrown away',!l.some(u=>u.includes(old))&&l.some(u=>u.includes(now)),l.filter(u=>u.includes('chibi')));
   ok('a: admin.html comes from the network',await p.evaluate(()=>fetch('admin.html').then(r=>r.ok))&&!(await kept(p)).some(u=>u.includes('admin')));M={};await ctx.close()},
 async b(){
   ok('b: version numbers and file addresses agree',spawnSync(process.execPath,[path.join(HERE,'release.mjs'),'--check']).status===0);

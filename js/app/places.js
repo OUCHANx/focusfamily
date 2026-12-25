@@ -114,10 +114,9 @@ Object.assign(I18N.ja, {
 	whoOff: "人数は不明",
 	whoOffFull: "人数は、つながると出ます"
 });
-/* Japanese has no spaces to break at: each part stays whole and the line breaks between the parts */
-const phrases = (s, at = /(?<=、)/) =>
-	s
-		.split(at)
+/* Japanese has no spaces to break at: each part stays whole and the line breaks between the parts, behind one of these signs */
+const phrases = (s, ends = "、") =>
+	(s.match(new RegExp(`[^${ends}]*[${ends}]|[^${ends}]+`, "g")) || [""])
 		.map(x => `<span>${esc(x)}</span>`)
 		.join("");
 /* the mark every sample person carries, wherever a name is shown */

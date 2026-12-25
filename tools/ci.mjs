@@ -1,7 +1,7 @@
 /* All checks with one command. GitHub runs the same two commands for every pull request (.github/workflows/check.yml).
      node ci.mjs fast            everything that needs no browser, about half a minute
      node ci.mjs screens         the real screens in the installed Chrome (CHROME=/path for another one), about 20 minutes
-     node ci.mjs fast words db   only the named checks (GitHub runs the screens in three parts at the same time: first all full, timer1 timer2 timer3, and letters wear)
+     node ci.mjs fast words db   only the named checks (GitHub runs the screens in four parts at the same time: first all full, timer1 timer2 timer3, letters wear, and safari)
    One line per check. When one fails: the end of what it said, and what that means, in Japanese for the person who presses Merge.
    On GitHub the table also goes to the summary of the run ($GITHUB_STEP_SUMMARY). Exit 1 when something is red.
    A check that uses a browser gets a second try: a machine that is busy for a moment is not a fault of the app. The table says so.
@@ -41,6 +41,7 @@ const CHECKS = {
 		["all", "全部の画面（スマホとパソコン）", ["check.mjs"], "ひらかない画面、英語、名前のないボタンのどれかがあります。", {min: 10}],
 		["letters", "文字のきせかえと時計の数字", ["letterstest.mjs"], "えらんだ文字が出なかったり、ボタンの言葉が切れたりすることがあります。", {min: 8}],
 		["wear", "服と顔（えらぶ・ためす・元に戻る）", ["weartest.mjs"], "えらんだ服や色が変わったり、ためしただけの服がそのまま残ったりすることがあります。", {min: 8}],
+		["safari", "iPhoneの画面（Safariと同じ部品で）", ["check.mjs"], "iPhone の生徒の画面に、ひらかない画面、英語、名前のないボタンのどれかがあります。", {min: 10, env: {ENGINE: "webkit", DEV: "phone"}}],
 		["full", "きれいな画質の3D（町・図書館・カフェ）", ["hqtest.mjs"], "多くの生徒の画面で、3Dの町や部屋が出なくなることがあります。", {min: 6}],
 		["timer1", "タイマー1（はじめる・終わる・席を立つ）", ["sessiontest.mjs"], "タイマーをはじめたり、終わったりするところが正しく動きません。", {min: 8, env: {ONLY: "a,b,c,d,e,f,g"}}],
 		["timer2", "タイマー2（終わりの音・休けい・本番タイマー）", ["sessiontest.mjs"], "終わりの音、一時停止、本番タイマーのどれかが正しく動きません。勉強した時間が正しく残らないことがあります。", {min: 8, env: {ONLY: "h,i,j,k,l"}}],
@@ -60,15 +61,24 @@ const env = {LIGHT: "1", ...process.env},
 	left = () => Math.max(0.1, (END - Date.now()) / 60e3),
 	/* a run on main looks at what the students already have */
 	live = process.env.GITHUB_REF === "refs/heads/main",
-	title = what === "fast" ? "すばやい検査" : list.every(c => c[0].startsWith("timer")) ? "タイマーの検査" : "画面の検査";
+	title = what === "fast" ? "すばやい検査" : list.every(c => c[0].startsWith("timer")) ? "タイマーの検査" : list.every(c => c[0] === "safari") ? "iPhoneの画面の検査" : "画面の検査";
 /* what the person who presses Merge does now */
 const todo = say => (live ? `**この変更は、もう公開されています。** すぐに Claude に「main の${say}」と伝えて、このページの住所を貼ってください。` : `**Merge（マージ）は押さないでください。** Claude に「${say}」と伝えて、このページの住所を貼ってください。いま公開されているアプリは、そのままなので大丈夫です。`);
+/* Safari's engine is only on machines where it has been put (tools/lib/webkit.mjs). Who does not name the check goes on without it */
+const safari = o => o.env?.ENGINE === "webkit",
+	gap = list.some(c => safari(c[4] || {})) ? (await import("./lib/webkit.mjs")).missing() : "";
+if (gap && only.length) {
+	console.log(`だめ    Safari と同じ部品がありません（アプリの間違いではありません）\n${gap} is missing, see tools/lib/webkit.mjs`);
+	summary(`## ${title}：🔴 はじめられませんでした\n\nSafari と同じ部品が用意できませんでした。アプリの間違いではありませんが、iPhone の画面はまだ確かめられていません。\n\n${todo(title + "がはじまりません")}`);
+	process.exit(1);
+}
 /* the installed Chrome */
-if (what === "screens" && !env.CHROME) {
+const chrome = what === "screens" && list.some(c => !safari(c[4] || {}));
+if (chrome && !env.CHROME) {
 	env.CHROME = ["/usr/bin/google-chrome", "/usr/bin/google-chrome-stable", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/chromium"].find(f => fs.existsSync(f));
 }
 /* does this machine have a browser that draws 3D? Otherwise every check would be red although the app is fine */
-if (what === "screens") {
+if (chrome) {
 	let fault = env.CHROME ? "" : "Chrome was not found: set CHROME=/path/to/chrome";
 	if (!fault)
 		try {
@@ -140,12 +150,13 @@ function summary(text) {
 for (const [id, name, cmd, means, o = {}] of list) {
 	const t0 = Date.now(),
 		first = rows.find(r => r.id === o.needs && !r.ok),
+		absent = gap && safari(o),
 		later = why => {
 			rows.push({id, name, means: "赤いところを直したあとで調べます", skip: true});
 			console.log(`まだ    ${name}\n  ${why}`);
 		};
-	if (first) {
-		later(`waits for: ${first.id}`);
+	if (first || absent) {
+		later(first ? `waits for: ${first.id}` : `${gap} is not on this machine, see tools/lib/webkit.mjs`);
 		continue;
 	}
 	let r = await run(cmd, o.env, o.min || 3),

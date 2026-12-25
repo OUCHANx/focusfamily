@@ -1,22 +1,26 @@
 /* Can a text of a person ever become part of the page? No browser, a few seconds. Exit 1 when a piece that goes into the page cannot be proved.
      node htmlcheck.mjs            (ROOT=/other/checkout for another copy, WHY=1 shows where each piece comes from)
-   Looks at every way into the page (innerHTML, insertAdjacentHTML, srcdoc, an address in href or src …) of the app, admin.html, js/ and the
+   Looks at every way into the page (innerHTML, insertAdjacentHTML, srcdoc, an address in href or src, location, open() …) of the app, admin.html, js/ and the
    printed pages, and follows every piece of it backwards through the program (the tree of source.mjs). Each piece has to be
      a text that stands in the program, also out of a list, a table, a parameter whose callers are all seen, or a return value,
      a number,
      something that went through esc(…), or
      the result of a function that is looked at in the same way (icon, row, sceneSVG …).
    What was saved, typed, sent by the server or read from an address is never one of these, nor is anything that cannot be followed.
-   Three things it cannot see: what a program writes into an object that nobody can name (x.name = … with an unknown x), a colour or a size inside of
-   style="…" that is made safe but strange (esc keeps it inside of the quotation marks), and words that a person of the team writes into the program itself.
+   What it cannot see:
+     what a program writes into an object that nobody can name (x.name = … with an unknown x),
+     el[name] = … and el.setAttribute(name, …) with a name that is worked out in a way strings() of source.mjs cannot follow (a chosen one or one out of a list is seen),
+     a question that was asked about x.name (if (LIST.includes(x.name))) and a function called after it that writes x.name anew; = and await in between are seen,
+     x.length, which counts as a number whatever x is,
+     a colour or a size inside of style="…" that is made safe but strange (esc keeps it inside of the quotation marks),
+     words that a person of the team writes into the program itself.
    It also finds what is made safe twice (the student would read &#38;), words made safe in a place without quotation marks, and handlers in the markup. */
 import fs from "fs";
 import path from "path";
-import {ROOT, readPage, programOf, holder, propOf, FN, results, text, at as placeOf, TAG} from "./source.mjs";
+import {ROOT, readPage, programOf, kids, holder, propOf, FN, results, strings, text, at as placeOf, TAG} from "./source.mjs";
 
 /* what is right although it cannot be proved: "file: the piece as it is written" → why. A row that nothing needs any more is a fault. */
 const EXCEPT = {
-	"js/chibi.js: name": "names the corners of a 3D form (three.js has a setAttribute of its own); nothing of the page is touched",
 	"tools/pages.mjs: esc(l.source)": "an address that a person has read; pages.mjs refuses everything that does not begin with https://",
 	"tools/pages.mjs: esc(l.page)": "the same"
 };
@@ -50,13 +54,14 @@ const refs = new Map(),
 const isMember = n => /MemberExpression$/.test(n?.type),
 	isCall = n => /^(Optional)?CallExpression$/.test(n?.type),
 	keyOf = n => (!n.computed ? n.property.name : n.property.type === "StringLiteral" ? n.property.value : n.property.type === "NumericLiteral" ? n.property.value : null);
-/* {a, b: [c]} = value: which way leads to every name */
+/* {a, b: [c]} = value: which way leads to every name; REST: …c takes what is left */
+const REST = {rest: 1};
 function ways(pat, way, out) {
 	if (!pat) return;
 	if (pat.type === "Identifier" || isMember(pat)) out.push([pat, way]);
 	else if (pat.type === "AssignmentPattern") ways(pat.left, way, out);
-	else if (pat.type === "ArrayPattern") pat.elements.forEach((e, i) => ways(e, [...way, i], out));
-	else if (pat.type === "ObjectPattern") for (const p of pat.properties) p.type !== "RestElement" && ways(p.value, [...way, propOf(p)], out);
+	else if (pat.type === "ArrayPattern") pat.elements.forEach((e, i) => (e?.type === "RestElement" ? ways(e.argument, [...way, REST], out) : ways(e, [...way, i], out)));
+	else if (pat.type === "ObjectPattern") for (const p of pat.properties) p.type === "RestElement" ? ways(p.argument, [...way, REST], out) : ways(p.value, [...way, propOf(p)], out);
 }
 for (const page of pages.values()) {
 	for (const s of page.code) s.page = page;
@@ -67,7 +72,8 @@ for (const page of pages.values()) {
 			const k = keyOf(n);
 			k === null ? computed.push(n) : add(reads, k, n);
 		}
-		if (n.type === "AssignmentExpression")
+		/* x = …, [a, b] = …, for (x of …) with an x that was made before */
+		if (n.type === "AssignmentExpression" || (/^For(Of|In)Statement$/.test(n.type) && n.left.type !== "VariableDeclaration"))
 			for (const [to, way] of /Pattern$/.test(n.left.type) ? (() => { const o = []; ways(n.left, [], o); return o; })() : [[n.left, null]]) {
 				const w = {n, way, to};
 				if (to.type === "Identifier") (add(sets, to.name, w), add(target, to, w));
@@ -206,6 +212,8 @@ const str = vs => {
 		go = vs => {
 			for (const v of vs)
 				if (v.bad || SAFE.has(v)) out.add(v);
+				/* [name, value] of Object.entries */
+				else if (v.pair) !seen.has(v) && (seen.add(v), go(all(step(v, 0), step(v, 1))));
 				else if (!v.how && v.n?.type !== "ArrayExpression") out.add(TXT);
 				else if (!seen.has(v)) (seen.add(v), go(elems(v)));
 		};
@@ -234,8 +242,8 @@ const anyOf = v => notes("any", v.n, () => anyWrites.map(w => [w, w.to.object]))
 	mergesOf = v => notes("merge", v.n, () => merges.map(c => [c, c.arguments[0]]));
 /* what x = … gives; inside the same function it keeps the caller */
 const written = (w, env = null) => {
-	let out = /^(\|\||&&|\?\?)?=$/.test(w.n.operator) ? V(w.n.right, env) : w.n.operator === "+=" ? str(V(w.n.right, env)) : [NUM];
-	for (const k of w.way || []) out = flat(out, v => step(v, k));
+	let out = !w.n.operator ? flat(V(w.n.right, env), w.n.type === "ForInStatement" ? keys : elems) : /^(\|\||&&|\?\?)?=$/.test(w.n.operator) ? V(w.n.right, env) : w.n.operator === "+=" ? str(V(w.n.right, env)) : [NUM];
+	for (const k of w.way || []) out = flat(out, v => (k !== REST ? step(v, k) : v.bad ? [v] : v.how || v.n?.type === "ArrayExpression" ? [make("r" + v.id, {how: "rest", of: v})] : [bad(w.n)]));
 	return out;
 };
 /* the names in an object */
@@ -268,12 +276,12 @@ function step(v, key) {
 	}
 	if (v.how || v.n.type === "ArrayExpression") {
 		if (key === "length") return [NUM];
-		if (typeof key === "number" && v.n.type === "ArrayExpression" && !v.how && !v.n.elements.slice(0, key + 1).some(e => e?.type === "SpreadElement")) return all([NUM], V(v.n.elements[key], v.env), put(v), indexed(v));
+		if (typeof key === "number" && !v.how && v.n.type === "ArrayExpression" && !v.n.elements.slice(0, key + 1).some(e => e?.type === "SpreadElement")) return all([NUM], V(v.n.elements[key], v.env), put(v), indexed(v));
 		if (v.how === "same" && typeof key === "number" && keyOf(v.n.callee) === "slice" && (!v.n.arguments[0] || v.n.arguments[0].value === 0)) return flat(V(v.n.callee.object, v.env), x => step(x, key));
-		return key === null || typeof key === "number" ? elems(v) : key in [] ? [NUM] : [bad(v.n)];
+		return key === null || typeof key === "number" ? elems(v) : key in [] ? [NUM] : [bad(v.n || v.of.n)];
 	}
-	if (key === "length" || key === "size") return [NUM];
 	const {n, env} = v;
+	if (key === "length" || (key === "size" && n.type === "NewExpression")) return [NUM];
 	if (n.type === "ObjectExpression")
 		return ask(`s${v.id}.${key}`, () => {
 			const out = [[NUM]];
@@ -295,7 +303,7 @@ function step(v, key) {
 	if (isCall(n)) return all(flat(V(n.arguments[0], env), l => flat(elems(l), x => step(x, 1))), flat(writesOf(v, key), w => written(w)), indexed(v));
 	if (/^Class/.test(n.type)) {
 		const m = n.body.body.find(m => (m.key?.name ?? m.key?.value) === key);
-		return all([NUM], m ? (/Method$/.test(m.type) ? [obj(m, env)] : V(m.value, env)) : [], flat(writesOf(v, key), w => written(w)));
+		return all([NUM], m ? (/Method$/.test(m.type) ? (m.kind === "get" ? returns(obj(m, env), m, env) : [obj(m, env)]) : V(m.value, env)) : [], flat(writesOf(v, key), w => written(w)));
 	}
 	if (FN.test(n.type)) return all([NUM], flat(writesOf(v, key), w => written(w)));
 	return [bad(n)];
@@ -442,13 +450,16 @@ function find(f) {
 			if (d?.type === "ExportNamedDeclaration") give(pageOf(n), p.id.name);
 			return;
 		}
+		/* f.bind(null, x), f.call(el, x) */
+		if (isMember(p) && p.object === n && /^(bind|call|apply)$/.test(keyOf(p))) return lost();
 		if (p.type === "ObjectProperty" && p.value === n) return up(p).type === "ObjectPattern" ? undefined : inObject(up(p), propOf(p));
 		if (p.type === "AssignmentExpression" && p.right === n) {
 			if (p.left.type === "Identifier") name(holder(pageOf(p), p.left.name, p.left), p.left);
 			else if (isMember(p.left)) {
 				const k = keyOf(p.left);
-				if (/^on[a-z]+$/.test(k)) lost();
-				else for (const r of reads.get(String(k)) || []) if (r !== p.left && [...cell(p.left.object, null).of].some(o => cell(r.object, null).of.has(o))) flow(r);
+				/* window.show = f, table[id] = f: called from where nobody sees it */
+				if (k === null || /^on[a-z]+$/.test(k) || cell(p.left.object, null).out.has(BAD)) lost();
+				if (k !== null) for (const r of reads.get(String(k)) || []) if (r !== p.left && [...cell(p.left.object, null).of].some(o => cell(r.object, null).of.has(o))) flow(r);
 			}
 			return flow(p);
 		}
@@ -540,7 +551,8 @@ function called(n, env) {
 			if (/^(Number|parseInt|parseFloat|Boolean|isNaN|isFinite|setTimeout|setInterval|requestAnimationFrame)$/.test(c.name)) return [NUM];
 			if (c.name === "String") return a[0] ? str(V(a[0], env)) : [TXT];
 		}
-		if (c.name === "t" && n.script.joined) return all([TXT], flat(V(a[1], env), v => str(step(v, null))));
+		/* t(key, {…}): a key that the dictionary does not know comes back as it is */
+		if (c.name === "t" && n.script.joined) return all([TXT], str(V(a[0], env)), flat(V(a[1], env), v => str(step(v, null))));
 	}
 	/* the app as one text, out of its files */
 	if (c.name === "whole" && pageOf(n).file === PRINT) return [TXT];
@@ -567,13 +579,15 @@ function builtin(n, env) {
 	if (root === "Array" && m === "from") return [list("from", n, env)];
 	if (root === "Array" && m === "isArray") return [NUM];
 	if (root === "Promise") return m === "all" ? [list("all", n, env)] : m === "resolve" ? V(a[0], env) : m === "race" ? flat(V(a[0], env), elems) : [bad(n)];
-	if (root === "String") return [NUM];
+	/* String.fromCharCode(60) is "<" */
+	if (root === "String") return a.every(x => x.type === "NumericLiteral" && !/[<>&"']/.test(String.fromCharCode(x.value))) ? [TXT] : [bad(n)];
 	if (root === "URL" && m === "createObjectURL") return [TXT];
 	/* a file of this repository, read when the pages are printed; what stands in a table for the operator (JSON.parse) is still made safe */
 	if (/^(readFileSync|readdirSync)$/.test(m)) return [TXT];
 	if (m === "toDataURL") return [TXT];
-	if (NUMBER.test(m)) return [NUM];
 	const on = V(c.object, env);
+	/* list.delete(x) says yes or no; what a server library answers to .delete() is an answer of the server */
+	if (NUMBER.test(m) && !(m === "delete" && on.has(BAD))) return [NUM];
 	if (m === "then") return flat(V(a[0], env), f => (f.n && FN.test(f.n.type) ? returns(f, n, env) : [bad(n)]));
 	if (/^(forEach|push|unshift)$/.test(m)) return [NUM];
 	if (m === "add" || m === "set") return on;
@@ -584,6 +598,8 @@ function builtin(n, env) {
 	if (/^reduce(Right)?$/.test(m)) return all(V(a[1], env), flat(V(a[0], env), f => (f.n && FN.test(f.n.type) ? returns(f, n, env) : [bad(n)])));
 	/* everything but digits and the like is taken out */
 	if (m === "replace" && a[1]?.value === "" && a[0].flags === "g" && /^\[\^(\\[dw]|[a-z]-[a-z]|[A-Z]-[A-Z]|\d-\d|[+._-])+\]$/.test(a[0].pattern)) return [TXT];
+	/* what was made safe and is turned back: esc(x).replace(/&#(\d+);/g, …) */
+	if (/^replace(All)?$/.test(m) && /[&#;]|^\.|\\d|\\[WS]/.test(a[0]?.pattern ?? a[0]?.value ?? "&") && str(on).has(ESC)) return [bad(n)];
 	if (/^replace(All)?$/.test(m)) return all(str(on), flat(V(a[1], env), f => (f.n && FN.test(f.n.type) ? str(returns(f, n, env)) : str([f]))));
 	const lists = [...on].filter(v => v.how || v.n?.type === "ArrayExpression" || v.n?.type === "NewExpression"),
 		rest = [...on].filter(v => !lists.includes(v));
@@ -661,7 +677,7 @@ function look(n, env) {
 		case "MemberExpression":
 		case "OptionalMemberExpression": {
 			const k = keyOf(n);
-			if (/^(length|size|childElementCount|(offset|client|scroll)(Width|Height|Top|Left)|valueAsNumber|checked|hidden|disabled|devicePixelRatio)$/.test(k)) return [NUM];
+			if (/^(length|childElementCount|(offset|client|scroll)(Width|Height|Top|Left)|valueAsNumber|devicePixelRatio)$/.test(k)) return [NUM];
 			/* what is read back from the page was looked at when it was put there */
 			if (/^(inner|outer)HTML$/.test(k)) return [HTM];
 			if (n.object.type === "Identifier" && NUMBERS.has(n.object.name) && !holder(pageOf(n), n.object.name, n.object)) return [NUM];
@@ -711,14 +727,26 @@ const strict = n => {
 	}
 	return true;
 };
-/* {test: x, yes: true}: when the test is (not) true, x is a word of the program */
+/* the same words that also mean the same: rows.map(k => …) inside of if (KINDS.includes(k)) has a k of its own */
+const twin = (a, b) => {
+	if (text(a) !== text(b)) return false;
+	const go = (x, y) => {
+		if (x.type !== y.type) return false;
+		if (x.type === "Identifier" && holder(pageOf(x), x.name, x) !== holder(pageOf(y), y.name, y)) return false;
+		const l = kids(x),
+			m = kids(y);
+		return l.length === m.length && l.every((k, i) => (isMember(x) && !x.computed && k === x.property) || go(k, m[i]));
+	};
+	return go(a, b);
+};
+/* {test: x, yes: true}: when the test is (not) true, the expression e is a word of the program */
 function sure(x, yes, e) {
 	if (x.type === "ParenthesizedExpression") return sure(x.expression, yes, e);
 	if (x.type === "UnaryExpression" && x.operator === "!") return sure(x.argument, !yes, e);
 	if (x.type === "LogicalExpression" && x.operator === (yes ? "&&" : "||")) return sure(x.left, yes, e) || sure(x.right, yes, e);
 	const same = n => {
 		const c = n?.type === "LogicalExpression" && n.right.type === "StringLiteral" ? n.left : n;
-		return c && text(c) === e;
+		return !!c && twin(c, e);
 	};
 	if (x.type === "BinaryExpression") {
 		if (x.operator !== (yes ? "===" : "!==")) return x.operator === "in" && yes && same(x.left) && own(x.right);
@@ -735,7 +763,7 @@ function sure(x, yes, e) {
 	}
 	/* hex(c) with hex = c => /^#…$/.test(c || "") */
 	const fs_ = [...V(x.callee, null)];
-	return !!fs_.length && fs_.every(f => f.n && FN.test(f.n.type) && f.n.params.length === 1 && results(f.n).length === 1 && sure(results(f.n)[0], true, f.n.params[0].name));
+	return !!fs_.length && fs_.every(f => f.n && FN.test(f.n.type) && f.n.params.length === 1 && f.n.params[0].type === "Identifier" && results(f.n).length === 1 && sure(results(f.n)[0], true, f.n.params[0]));
 }
 const only = n => {
 	const s = n.type === "Identifier" && holder(pageOf(n), n.name, n)?.names.get(n.name);
@@ -751,13 +779,31 @@ const answers = new Map();
 /* nothing is taken for sure until everything has been looked at once */
 let asked = false;
 const known = n => asked && answers.get(n) === true;
+/* is something else put into n between the question and this place? A new value there, or later in a loop that comes round again; while the program waits
+   (await) another part may write into what is not held here alone */
+const LOOP = /^(For|While|DoWhile)\w*Statement$/;
+function changed(n, r, from) {
+	const page = pageOf(n),
+		free = r.type !== "Identifier" || isMember(n),
+		again = [];
+	for (let p = up(n); p && p.start > from; p = up(p)) if (LOOP.test(p.type)) again.push(p);
+	const between = w => w.script === n.script && ((w.start > from && w.start < n.start && !holds(w, n)) || again.some(l => holds(l, w))),
+		here = w => holder(page, r.name, w.to) === holder(page, r.name, r),
+		root = r.type === "Identifier" ? (sets.get(r.name) || []).filter(w => w.n.script === n.script && here(w)) : [];
+	if (root.some(w => w.to === r || between(w.n))) return true;
+	/* x.a = … and x[k] = … for a proof about x.a or x.a.b */
+	for (let m = n; isMember(m); m = m.object) {
+		const k = keyOf(m);
+		if ([...(k === null ? [] : writes.get(String(k)) || []), ...anyWrites].some(w => between(w.n) && (text(w.to.object) === text(m.object) || text(w.to) === text(m)))) return true;
+	}
+	return (free || root.length > 0) && (waits.get(page) || []).some(between);
+}
+const waits = new Map([...pages.values()].map(p => [p, p.nodes.filter(n => n.type === "AwaitExpression")]));
 function check(n) {
-	const e = text(n);
 	let r = n;
 	while (r.object) r = r.object;
-	const page = pageOf(n);
 	for (let c = n, p = up(n); p; c = p, p = up(p)) {
-		const ok = (test, yes, from) => sure(test, yes, e) && !(r.type === "Identifier" && (sets.get(r.name) || []).some(w => w.to === r || (w.n.start > from && w.n.start < n.start && w.n.script === n.script && holder(page, r.name, w.to) === holder(page, r.name, r))));
+		const ok = (test, yes, from) => sure(test, yes, n) && !changed(n, r, from);
 		if ((p.type === "ConditionalExpression" || p.type === "IfStatement") && c !== p.test && ok(p.test, c === p.consequent, p.start)) return true;
 		if (p.type === "LogicalExpression" && c === p.right && p.operator !== "??" && ok(p.left, p.operator === "&&", p.start)) return true;
 		if (Array.isArray(p.body)) for (const s of p.body.slice(0, p.body.indexOf(c))) if (s.type === "IfStatement" && !s.alternate && leaves(s.consequent) && ok(s.test, false, s.start)) return true;
@@ -771,29 +817,63 @@ const constant = r => !sets.has(r.name),
 /* ---------- the ways into the page ---------- */
 const HTML = /^(innerHTML|outerHTML|srcdoc)$/,
 	URLS = /^(href|src|action|formAction|srcset)$/;
-const sinks = [];
+const sinks = [],
+	/* a name that is put together or chosen: el[html ? "innerHTML" : "title"], for (const k of ["href", "title"]) */
+	names = n => strings(pageOf(n), n, false, 4000),
+	can = (n, re) => names(n).some(x => x.text !== undefined && re.test(x.text)),
+	unknown = n => names(n).some(x => x.text === undefined),
+	/* what a name was made with */
+	born = n => (n?.type === "Identifier" ? holder(pageOf(n), n.name, n)?.names.get(n.name)?.map(s => s.expr) || [] : [n]),
+	/* a place of the page, not a table of the program: {…}, Object.assign({…}, …) and names for these */
+	alien = n => !born(n).length || !born(n).every(x => /^(Object|Array|New)Expression$/.test(x?.type) || (isCall(x) && text(x.callee) === "Object.assign" && !alien(x.arguments[0]))),
+	RAWWAY = /^(insertAdjacentHTML|createContextualFragment|setHTMLUnsafe|parseHTMLUnsafe)$/;
 for (const page of pages.values())
 	for (const n of page.nodes) {
-		if (n.type === "AssignmentExpression" && isMember(n.left)) {
-			const k = keyOf(n.left);
-			if (HTML.test(k)) sinks.push({n: n.right, how: k});
-			else if (URLS.test(k)) sinks.push({n: n.right, how: k, url: 1, on: n.left.object});
+		if ((n.type === "AssignmentExpression" || /^For(Of|In)Statement$/.test(n.type)) && n.left.type !== "VariableDeclaration") {
+			const parts = [];
+			/Pattern$/.test(n.left.type) ? ways(n.left, [], parts) : parts.push([n.left]);
+			for (const [to, way] of parts) {
+				if (!isMember(to)) continue;
+				const k = keyOf(to);
+				if (way || n.type !== "AssignmentExpression") {
+					if (HTML.test(k) || URLS.test(k)) fault(n, `${k} is written in a list or a loop, where nobody can follow it: write x.${k} = …`, true);
+				} else if (HTML.test(k)) sinks.push({n: n.right, how: k});
+				else if (URLS.test(k)) sinks.push({n: n.right, how: k, url: 1, on: to.object});
+				/* location = x, window.location = x */
+				else if (k === "location") sinks.push({n: n.right, how: k, url: 1});
+				else if (k === null && typeof to.property.value !== "number") {
+					if (can(to.property, HTML)) sinks.push({n: n.right, how: "[…HTML]"});
+					else if (can(to.property, URLS) && alien(to.object)) sinks.push({n: n.right, how: "[…address]", url: 1});
+				}
+			}
+			if (n.left.type === "Identifier" && n.left.name === "location" && !holder(page, "location", n)) sinks.push({n: n.right, how: "location", url: 1});
 		}
 		if (n.type === "ObjectProperty" && HTML.test(propOf(n))) sinks.push({n: n.value, how: propOf(n)});
+		/* el.insertAdjacentHTML handed on or called through .call */
+		if (isMember(n) && RAWWAY.test(keyOf(n)) && !(isCall(up(n)) && up(n).callee === n)) fault(n, `${keyOf(n)} is handed on, where nobody can follow it: call it right here`, true);
 		if (!isCall(n)) continue;
 		const a = n.arguments,
-			m = isMember(n.callee) ? keyOf(n.callee) : n.callee.name;
+			m = isMember(n.callee) ? keyOf(n.callee) : n.callee.name,
+			on = isMember(n.callee) ? text(n.callee.object) : "";
 		if (m === "writeFileSync" && page.file === PRINT) sinks.push({n: a[1], how: "a printed page"});
 		if (m === "insertAdjacentHTML") sinks.push({n: a[1], how: m});
 		if (/^(createContextualFragment|setHTMLUnsafe|parseHTMLUnsafe)$/.test(m)) sinks.push({n: a[0], how: m});
-		if (/^write(ln)?$/.test(m) && /document$/.test(text(n.callee.object))) a.forEach(x => sinks.push({n: x, how: "document." + m}));
+		if (/^write(ln)?$/.test(m) && /document$/.test(on)) a.forEach(x => sinks.push({n: x, how: "document." + m}));
 		if (m === "parseFromString" && a[1]?.value !== "text/xml") sinks.push({n: a[0], how: m});
+		if (/^(assign|replace)$/.test(m) && /(^|\.)location$/.test(on) && a[0]) sinks.push({n: a[0], how: "location." + m, url: 1});
+		if (m === "open" && a[0] && (/^(window|self|globalThis)$/.test(on) || (!on && !holder(page, "open", n)))) sinks.push({n: a[0], how: "open()", url: 1});
+		/* Object.assign(el, {href: x}), Reflect.set(el, "innerHTML", x) */
+		if (m === "assign" && on === "Object" && alien(a[0])) for (const o of a.slice(1)) for (const p of o.type === "ObjectExpression" ? o.properties : []) if (p.type === "ObjectProperty" && URLS.test(propOf(p)) && !/^\w*THREE/.test(text(a[0]))) sinks.push({n: p.value, how: propOf(p), url: 1});
+		if (m === "set" && on === "Reflect" && can(a[1], HTML)) sinks.push({n: a[2], how: "Reflect.set"});
 		if (/^setAttribute(NS)?$/.test(m)) {
 			const [k, v] = m === "setAttribute" ? a : a.slice(1);
 			/* the corners of a 3D form have the same word */
-			if (/Attribute\(|\.attributes\[/.test(text(v))) continue;
-			if (k.type !== "StringLiteral") sinks.push({n: k, how: "the name of an attribute"});
-			else if (/^on/i.test(k.value)) fault(n, `setAttribute("${k.value}") puts a handler into the page: use addEventListener`, true);
+			if (/Attribute\(|\.attributes\[/.test(text(v)) || (v.type === "Identifier" && born(v).length && born(v).every(x => x?.type === "NewExpression" && /Attribute$/.test(text(x.callee))))) continue;
+			if (k.type !== "StringLiteral") {
+				sinks.push({n: k, how: "the name of an attribute"});
+				if (can(k, /^on/i)) fault(n, `setAttribute(${text(k)}) can put a handler into the page: use addEventListener`, true);
+				if (can(k, HTML) || can(k, URLS) || unknown(k)) sinks.push({n: v, how: "an attribute with a chosen name", url: 1});
+			} else if (/^on/i.test(k.value)) fault(n, `setAttribute("${k.value}") puts a handler into the page: use addEventListener`, true);
 			else if (HTML.test(k.value) || URLS.test(k.value)) sinks.push({n: v, how: k.value, url: URLS.test(k.value)});
 		}
 	}
@@ -950,7 +1030,7 @@ function begins(n, env, seen = new Set()) {
 	if (n.type === "ParenthesizedExpression" || n.type === "AwaitExpression") return again(n.expression || n.argument);
 	if (n.type === "NewExpression" && n.callee.name === "URL") return again(n.arguments[0]);
 	if (isMember(n) && keyOf(n) === "href") return again(n.object);
-	if (isMember(n) && text(n) === "location.origin") return true;
+	if (isMember(n) && /^location\.(origin|pathname)$/.test(text(n))) return true;
 	if (isCall(n)) {
 		const fs_ = [...V(n.callee, env)].filter(f => f.n && FN.test(f.n.type));
 		if (fs_.length) return fs_.every(f => (isEsc(f.n) ? again(n.arguments[0]) : results(f.n).every(x => begins(x, frame(f.n, n, env, f.env), seen))));

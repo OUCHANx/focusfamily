@@ -102,7 +102,7 @@ function timerVis() {
 		(day
 			? `<span class="pc-r">${dayRing(day)}${day.done ? "" : ic("places")}</span><span class="vh">${esc(dayText(day))}</span>`
 			: `<span class="pc-r">${ic(P.mine ? "home" : "places")}</span>`) +
-		`<span class="pc-t"><b data-place="${esc(placeId())}">${esc(hereName())}</b>${about ? `<small>${phrases(about, /(?<=・)/)}</small>` : ""}</span>` +
+		`<span class="pc-t"><b data-place="${esc(placeId())}">${esc(hereName())}</b>${about ? `<small>${phrases(about, "・")}</small>` : ""}</span>` +
 		(up ? `<span class="pc-cd">${esc(exLeft(up) ? t("nvDays", {n: exLeft(up)}) : t("cdToday"))}</span>` : "");
 	/* the number of people and the days until the exam do not both fit on a phone */
 	$("placeChip").classList.toggle("one", !about);

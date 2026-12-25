@@ -696,7 +696,7 @@ dialog.sheet{
 .tr{
 	height:10px;
 	border-radius:var(--r-s);
-	background:rgba(255,255,255,.07);
+	background:var(--track);
 	overflow:hidden
 }
 .fl{
@@ -1027,7 +1027,7 @@ textarea{
 		width:40px;
 		height:5px;
 		border-radius:3px;
-		background:rgba(255,255,255,.25);
+		background:var(--off);
 		margin:-4px auto 8px
 	}
 }
@@ -1177,7 +1177,7 @@ textarea{
 	font-weight:var(--fw-strong)
 }
 .tagtip .live.lk{
-	color:var(--accent-deep)
+	color:var(--accent2)
 }
 .tagtip .tg-h{
 	font-size:var(--fs-1)
@@ -1481,7 +1481,7 @@ button.td-go{
 }
 .td input:checked,.td .ok .td-i{
 	border:0;
-	background:var(--green) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center/20px no-repeat
+	background:var(--green) var(--tick-ink) center/20px no-repeat
 }
 /* before a line that needs no tick (the plan, a second look): the dot of its subject, in the column of the ticks */
 .td-i{
@@ -1598,7 +1598,7 @@ h3:is(.mix-h,.lgday){
 }
 /* phones: while the chat is open the view buttons and the hint step back, so the panel has the room it needs */
 @media (max-width:559.98px),(max-height:499.98px){
-	.stage.chat-open #hint{
+	body:has(.stage.chat-open) #hint{
 		display:none
 	}
 }
@@ -1761,7 +1761,7 @@ dialog.askd{
 	height:10px;
 	border-radius:50%;
 	background:var(--danger);
-	border:2px solid #1a1328
+	border:2px solid var(--panel)
 }
 .stage .round{
 	position:relative
@@ -1906,6 +1906,9 @@ dialog{
 	color:var(--ink);
 	padding:20px;
 	width:min(520px,calc(100vw - 24px));
+	/* newer browsers do this by themselves; Safari 15 would stretch a dialog, and the rows of a grid in it, between top and bottom */
+	height:fit-content;
+	align-content:start;
 	max-height:calc(100svh - 24px)
 }
 dialog::backdrop{
@@ -2174,7 +2177,7 @@ body:has(#no3d) .newver{
 	align-self:start;
 	border-radius:50%;
 	background:var(--accent2);
-	color:var(--on-accent);
+	color:var(--card);
 	font-weight:var(--fw-strong)
 }
 .insteps p{
@@ -2372,7 +2375,7 @@ a.btn{
 	}
 }
 /* 7. the floating hint never sits under a card, dialog or the reward */
-.stage:has(#reward:not([hidden])) #hint,.stage:has(#bcard:not([hidden])) #hint,.stage:has(#places:not([hidden])) #hint,body:has(.over>.sheetp:not([hidden]):not(.docked)) #hint,body:has(dialog[open]) #hint{
+body:has(#reward:not([hidden])) #hint,body:has(#bcard:not([hidden])) #hint,body:has(#places:not([hidden])) #hint,body:has(.over>.sheetp:not([hidden]):not(.docked)) #hint,body:has(dialog[open]) #hint{
 	display:none
 }
 /* the coach stands above whatever card or sheet is open; Coach.place() sets left, top and the width */
@@ -3513,7 +3516,7 @@ dialog.sheet{
 	line-height:var(--lh-body)
 }
 .buy-first{
-	color:var(--accent-deep);
+	color:var(--accent2);
 	font-weight:var(--fw-strong)
 }
 .buy-best{
@@ -3705,7 +3708,7 @@ dialog.sheet{
 }
 /* ---- phones (up to 600px wide or lower than 500px): the timer panel is a bottom sheet. Timer first, seat second; the action row (はじめる) is pinned at the sheet's bottom edge and never scrolls away. JS (PHONE) moves the action row and the seat card to match. ---- */
 @media (max-width:600px),(max-height:499.98px){
-	.stage:has(#hudL:not(.min):not([hidden])) #hint,.stage:has(#hudL:not(.min):not([hidden])) #mini{
+	body:has(#hudL:not(.min):not([hidden])) #hint,.stage:has(#hudL:not(.min):not([hidden])) #mini{
 		visibility:hidden
 	}
 }
@@ -4270,7 +4273,7 @@ body:has(#startD[open]) :is(.over,.stage .hud,.stage .sessbar){
 }
 .daytasks .ok i,.dayweek .on i{
 	border-color:var(--accent2);
-	background:var(--accent2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fffaf0' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center/contain no-repeat
+	background:var(--accent2) var(--tick-ink) center/contain no-repeat
 }
 .dayweek{
 	display:grid;
@@ -4461,7 +4464,7 @@ body:has(#startD[open]) :is(.over,.stage .hud,.stage .sessbar){
 }
 .lgstamps .on i{
 	border:0;
-	background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center/24px no-repeat
+	background:var(--accent) var(--tick-s) center/24px no-repeat
 }
 .lgstamps .hit i{
 	border:0;
@@ -5662,10 +5665,10 @@ body.fv .stage .sessbar{
 	margin-bottom:var(--space-2)
 }
 /* everything but the block goes 4 s after the last touch */
-.stage>:not(canvas,.fview,.loading,.travel),.over>*{
+.stage>:not(canvas,.no3d,.fview,.loading,.travel),.over>*{
 	transition:opacity var(--t-slow)
 }
-body.calm :is(.stage>:not(canvas,.fview,.loading,.travel,.tags),.over>*),body.calm .tag:not(.sign){
+body.calm :is(.stage>:not(canvas,.no3d,.fview,.loading,.travel,.tags),.over>*),body.calm .tag:not(.sign){
 	opacity:0
 }
 /* what stays is true: the word 見本 over a sample person, in the light letters of this view */
@@ -5674,7 +5677,7 @@ body.calm .stage .tag.sign{
 	border-color:transparent;
 	color:var(--fv-soft)
 }
-body.calm :is(.stage>:not(canvas,.fview,.loading,.travel),.over>*),body.calm :is(.stage>:not(canvas,.fview,.loading,.travel),.over>*) *{
+body.calm :is(.stage>:not(canvas,.no3d,.fview,.loading,.travel),.over>*),body.calm :is(.stage>:not(canvas,.no3d,.fview,.loading,.travel),.over>*) *{
 	pointer-events:none
 }
 @keyframes dusk{
@@ -8214,8 +8217,10 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 	content:"";
 	position:absolute;
 	left:50%;
+	bottom:4%;
 	bottom:calc(min(100%,140cqw)*.04);
 	width:min(200px,54%);
+	height:15%;
 	height:calc(min(100%,140cqw)*.15);
 	translate:-50% 0;
 	border-radius:50%;
@@ -8240,7 +8245,7 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 .stg-t:focus-visible{
 	outline-offset:-4px
 }
-/* the figure always stands on the round floor: as high as the stage, in a narrow one as wide as it allows */
+/* the figure always stands on the round floor: as high as the stage, in a narrow one as wide as it allows (cqw: Safari 16; before it the line above counts) */
 .stg canvas{
 	position:absolute;
 	left:50%;
@@ -8248,6 +8253,7 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 	display:block;
 	width:auto;
 	max-width:none;
+	height:100%;
 	height:min(100%,140cqw);
 	translate:-50% 0
 }
@@ -8878,6 +8884,7 @@ dialog.shopd.shopd:has(>.sh){
 /* the warm cards of the day turn into the violet of dusk: yellow on night blue would be a muddy brown */
 :root[data-night] :is(.fr-inv,.q-card,.gr-tk,.wd-p[data-tone=sun]){
 	background:var(--tile-lilac);
+	background:var(--tile-lilac);
 	background:color-mix(in srgb,var(--tile-sun) 22%,var(--tile-lilac))
 }
 :root[data-night] :is(.fr-inv,.q-card) :is(small,summary,.q-gift){
@@ -9033,7 +9040,7 @@ dialog.shopd.shopd:has(>.sh){
 	height:var(--scene-h,100%)
 }
 /* while a place is being made, and on the way to another one: sky, meadow, and its house (sceneSVG("town"), sceneSVG("grand") …) */
-.stage .loading{
+.stage :is(.loading,.n3way){
 	--land:30%;
 	position:absolute;
 	inset:0;
@@ -9043,7 +9050,7 @@ dialog.shopd.shopd:has(>.sh){
 	background:radial-gradient(60% 24% at 4% 102%,var(--sc-grass) 99%,transparent) no-repeat,radial-gradient(70% 26% at 98% 100%,var(--sc-grass) 99%,transparent) no-repeat,linear-gradient(var(--sc-sky1),var(--sc-sky2) calc(100% - var(--land)),var(--sc-grass2) 0);
 	transition:opacity var(--t-slow)
 }
-.stage .loading .scene{
+.stage :is(.loading,.n3way) .scene{
 	position:absolute;
 	inset:auto 0 calc(var(--land) - 1px);
 	height:clamp(140px,24vh,260px);
@@ -9067,7 +9074,8 @@ dialog.shopd.shopd:has(>.sh){
 .ld-tm{
 	width:72px;
 	height:76px;
-	animation:spHop 1.2s var(--ease) infinite
+	transform-origin:50% 90%;
+	animation:spHop 1.2s var(--ease-out) infinite
 }
 .ld-tm svg{
 	width:100%;
@@ -9081,7 +9089,7 @@ dialog.shopd.shopd:has(>.sh){
 	pointer-events:none
 }
 @media (max-height:499.98px){
-	.stage .loading{
+	.stage :is(.loading,.n3way){
 		--land:22%}
 	.ld-tm{
 		display:none
@@ -11618,6 +11626,13 @@ details.list summary{
 	border-radius:var(--r-l) var(--r-l) 0 0;
 	background:var(--bg)
 }
+/* a running session: only the drawn place, the big clock stands over it */
+.no3d:not(.run) .n3way,.no3d.run>:not(.n3way){
+	display:none
+}
+.stage .no3d.run{
+	overflow:hidden
+}
 .stage .no3d .u-say{
 	margin-top:0
 }
@@ -11698,7 +11713,8 @@ details.list summary{
 .up{
 	--n:var(--to);
 	font-style:normal;
-	counter-reset:n var(--n);
+	/* calc() rounds: Safari counts in fractions, which a counter does not take, and showed 0 until the end */
+	counter-reset:n calc(var(--n));
 	animation:countUp .8s var(--ease-out) .15s both
 }
 .up::after{
@@ -12920,10 +12936,14 @@ details.list summary{
 	--fv-mint:#a9f0d4;
 	--fv-glow:rgba(255,214,110,.35);
 	--rw-glow:var(--tile-sun);
-	--tick:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.500 12.500l4 4 7.500-8.500'/%3E%3C/svg%3E")}
+	--tick:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.500 12.500l4 4 7.500-8.500'/%3E%3C/svg%3E");
+	/* the same, finer; -ink on --green and --accent2, which are light in the evening */
+	--tick-s:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E");
+	--tick-ink:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E")}
 /* yellow light on night paper turns olive: there the glow is the violet of dusk */
 :root[data-night]{
-	--rw-glow:#4b4590}
+	--rw-glow:#4b4590;
+	--tick-ink:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23263069' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E")}
 .fview{
 	--plate:clamp(224px,68vw,270px);
 	position:absolute;

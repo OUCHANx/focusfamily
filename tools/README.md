@@ -12,7 +12,7 @@ They end with exit 1 when something is wrong. Time: S = seconds, M = one to thre
 | Tool | Who runs it | Time | What it looks at |
 |---|---|---|---|
 | `ci.mjs` | GitHub, and by hand before a pull request | S / XL | runs the checks marked GitHub: `fast` without a browser, `screens` with one |
-| `syntax.mjs` | GitHub | S | the browser can read every program |
+| `syntax.mjs` | GitHub | S | the browser can read every program, an older one (Safari 15.4) too |
 | `dictcheck.mjs` | GitHub | S | every word on the screen has its Japanese text, no English slipped in |
 | `refcheck.mjs` | GitHub | S | every file, id and icon that is named exists |
 | `statecheck.mjs` | GitHub | S | what the student changes is kept on the device, and only one function says where the student is |
@@ -118,6 +118,8 @@ Used by the tools above, never run by themselves (`mock-supabase.mjs` can be). F
 | Tool | What it does |
 |---|---|
 | `lib/app.mjs` | serves the app without the live database, opens the browser, looks inside the program; `ready()`: the picture stands, `still()`: the camera has come to rest, `up()`: the program runs |
+| `lib/webkit.mjs` | the engine of Safari for `check.mjs` (`ENGINE=webkit`), what an iPhone draws with; Linux only, the head of the file names the packages |
+| `lib/webkit.py` | the window it draws in |
 | `tap.mjs` | a student who taps with a finger: only what can really be reached counts |
 | `applab.mjs` | the app without 3D and with a clock that can be moved |
 | `roomlab.mjs` | several students against the stand-in server |

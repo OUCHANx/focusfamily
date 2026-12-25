@@ -22,9 +22,9 @@ import {Start} from "./hello.js";
 import {started3D} from "./boot.js";
 import * as AVM from "../avatar.js";
 import {SKIN_NAMES} from "../colours.js";
-import {faceCard, figureSVG, lightUp} from "../faces.js";
+import {faceCard, figureSVG, flatFigure, lightUp} from "../faces.js";
 import {icon as ic} from "../icons.js";
-export {drawChibi, ccPainted, autoName, openCC};
+export {drawFlat, ccPainted, autoName, openCC};
 /* ---- end of links ---- */
 /* ---------- character creator: shown once before you first walk into town, later opened from the closet and the settings ---------- */
 Object.assign(I18N.ja, {
@@ -34,129 +34,31 @@ Object.assign(I18N.ja, {
 	ccDone: "これにする",
 	ccOpen: "顔や髪型を変える"
 });
-function drawChibi(cv, av, cloth) {
-	av = {...av, hair: [0, 1, 2, 3, 0, 1, 2, 2, 0, 0, 1, 2, 0][av.hair | 0] ?? 0};
-	const g = cv.getContext("2d"),
-		W2 = cv.width,
-		H2 = cv.height,
-		s = W2 / 200;
-	g.clearRect(0, 0, W2, H2);
-	g.save();
-	g.scale(s, s);
-	g.translate(0, 12);
-	/* same look as in 3D: an oversized round head, simple oval eyes, small nose, stubby limbs with round hands and shoes */
-	const hc = HCC(av.hc),
-		sk = SKC(av.skin),
-		E = (x, y, rx, ry, c) => {
-			g.fillStyle = c;
-			g.beginPath();
-			g.ellipse(x, y, rx, ry, 0, 0, 7);
-			g.fill();
-		},
-		RR = (x, y, w, h, r, c) => {
-			g.fillStyle = c;
-			g.beginPath();
-			g.roundRect(x, y, w, h, r);
-			g.fill();
-		};
-	E(100, 224, 44, 8, "rgba(0,0,0,.22)");
-	RR(86, 186, 11, 30, 5, sk);
-	RR(103, 186, 11, 30, 5, sk);
-	E(91, 218, 11, 7, "#6a4a3a");
-	E(109, 218, 11, 7, "#6a4a3a");
-	RR(78, 172, 44, 22, 10, "#4f5d86");
-	RR(74, 132, 52, 50, 20, cloth);
-	RR(60, 138, 15, 34, 7, cloth);
-	RR(125, 138, 15, 34, 7, cloth);
-	E(67, 176, 9, 9, sk);
-	E(133, 176, 9, 9, sk);
-	if (av.hair === 2) RR(30, 62, 140, 96, 34, hc);
-	if (av.hair === 1) RR(32, 56, 136, 74, 30, hc);
-	E(100, 84, 66, 58, sk);
-	g.fillStyle = hc;
-	g.beginPath();
-	g.ellipse(100, 80, 70, 61, 0, Math.PI * 1.03, Math.PI * 1.97);
-	g.fill();
-	E(100, 46, 56, 20, hc);
-	if (av.hair === 3) E(100, 16, 18, 17, hc);
-	for (const x of [76, 124]) {
-		E(x, 88, 8.5, 13, "#2a1d17");
-		E(x + 3, 82, 3.4, 3.4, "#fff");
-		E(x - 2, 94, 1.6, 1.6, "#fff");
-	}
-	E(100, 101, 5, 3.8, "#e9a48c");
-	E(58, 104, 10, 6, "rgba(244,164,160,.8)");
-	E(142, 104, 10, 6, "rgba(244,164,160,.8)");
-	g.strokeStyle = "#6a2a24";
-	g.lineWidth = 2.6;
-	g.lineCap = "round";
-	g.beginPath();
-	g.arc(100, 110, 5, 0.25, Math.PI - 0.25);
-	g.stroke();
-	/* closet items */
-	if (av.glasses === "round") {
-		g.strokeStyle = "#2a2a33";
-		g.lineWidth = 3;
-		for (const x of [76, 124]) {
-			g.beginPath();
-			g.arc(x, 88, 15, 0, 7);
-			g.stroke();
-		}
-		g.beginPath();
-		g.moveTo(91, 86);
-		g.lineTo(109, 86);
-		g.stroke();
-	}
-	if (av.glasses === "star") {
-		g.fillStyle = "rgba(255,138,208,.55)";
-		g.strokeStyle = "#ff8ad0";
-		g.lineWidth = 3;
-		for (const x of [76, 124]) {
-			g.beginPath();
-			for (let k = 0; k < 10; k++) {
-				const r = k % 2 ? 8 : 17,
-					a = -Math.PI / 2 + (k * Math.PI) / 5;
-				g.lineTo(x + Math.cos(a) * r, 88 + Math.sin(a) * r);
-			}
-			g.closePath();
-			g.fill();
-			g.stroke();
-		}
-	}
-	if (av.hat === "beret") {
-		E(104, 30, 64, 20, "#c8553d");
-		E(108, 12, 4, 7, "#c8553d");
-	}
-	if (av.hat === "knit") {
-		g.fillStyle = "#4a7ac8";
-		g.beginPath();
-		g.ellipse(100, 48, 70, 52, 0, Math.PI, 0);
-		g.fill();
-		RR(30, 40, 140, 16, 8, "#3a62a8");
-		E(100, -2, 11, 11, "#e8eef8");
-	}
-	if (av.hat === "straw") {
-		E(100, 44, 96, 16, "#e8cf8a");
-		RR(62, 12, 76, 34, 14, "#e8cf8a");
-		RR(62, 34, 76, 9, 3, "#c8553d");
-	}
-	if (av.hat === "crown") {
-		g.fillStyle = "#f2c14e";
-		g.beginPath();
-		g.moveTo(66, 34);
-		for (const [x, y] of [
-			[66, 6],
-			[83, 22],
-			[100, 0],
-			[117, 22],
-			[134, 6],
-			[134, 34]
-		])
-			g.lineTo(x, y);
-		g.closePath();
-		g.fill();
-	}
-	g.restore();
+/* the own character as a drawing (js/faces.js): where there is no 3D, and on a line on which its files take long */
+function drawFlat(cv, a) {
+	const col = sl => AVM.colorOfSlot(a, sl) || undefined,
+		hairC = HCC(a.hair.color ?? 0),
+		one = a.fullBody && col("fullBody");
+	flatFigure(cv, {
+		hair: a.hair.id,
+		hairC,
+		skin: SKC(a.skin),
+		eye: a.eyeC || AVM.eyeFor(hairC),
+		shape: a.eyes,
+		brow: a.brow,
+		mouth: a.mouth,
+		cheek: a.cheek,
+		ht: a.ht,
+		bd: a.bd,
+		top: one || col("top"),
+		bottom: one || col("bottom"),
+		skirt: !one && /skirt/.test(a.bottom?.id),
+		shoes: col("shoes"),
+		hat: a.headwear?.id,
+		hatC: col("headwear"),
+		glasses: a.eyewear?.id,
+		glassesC: col("eyewear")
+	});
 }
 let ccAv = null,
 	ccCol = null,
@@ -327,17 +229,40 @@ function renderCC() {
 	ccSw("ccEyeC", eyes, av.eyeC || eyes[0]);
 	ccSw("ccCloth", COLORS, ccTop());
 	if (back) $("cc").querySelector(`#${back[0]} [data-k="${back[1]}"]`)?.focus({preventScroll: true});
-	drawChibi($("ccPrev"), av, ccTop());
+	ccFlat();
 	ccPreview3D(av, ccTop());
 }
-/* the creator shows the real 3D character (js/chibi.js) turning slowly; the 2D drawing stays as the fallback */
+/* What stands on the stage until the real figure is drawn: the photograph of a ready figure, as large as the real one and in its place. A look put together by oneself is drawn, but not in the
+   first moment: mostly the real one is there by then, and nobody should see two figures flash by. */
+let ccPlain = false,
+	ccFlatIn = 0;
+function ccFlat() {
+	clearTimeout(ccFlatIn);
+	const cv = $("ccPrev"),
+		g = cv.getContext("2d"),
+		img = $("ccStart").querySelector("[aria-pressed=true] img");
+	if (cc3) return;
+	if (!img)
+		return void (ccFlatIn = setTimeout(
+			() => cc3 || !$("cc").open || drawFlat(cv, ccV2()),
+			ccPlain ? 0 : 700
+		));
+	const put = () => {
+		if (cc3 || !img.isConnected || !img.naturalWidth) return;
+		g.setTransform(1, 0, 0, 1, 0, 0);
+		g.clearRect(0, 0, 400, 480);
+		g.drawImage(img, 56, 75, 288, 360);
+	};
+	img.decode().then(put, put);
+}
+/* the creator shows the real 3D character (js/chibi.js) turning slowly. Where that is not possible the drawing stays */
 let cc3 = null,
 	ccPaintedNow;
 const ccPainted = new Promise(r => (ccPaintedNow = r));
 async function ccPreview3D(av, cloth) {
 	try {
 		const C = await peopleParts(false, CH => AVM.lookOf(CH, ccV2()));
-		if (!C?.v2) return ccPaintedNow();
+		if (!C?.v2) throw new Error("no figures");
 		const THREE = await three();
 		if (!$("cc").open) return;
 		if (!cc3) {
@@ -357,7 +282,6 @@ async function ccPreview3D(av, cloth) {
 			cam.position.set(0, 1.05, -4.7);
 			cam.lookAt(0, 0.82, 0);
 			cc3 = {r, sc, cam, cv, a: null, old: null, raf: 0, at: 0, skipped: 0};
-			$("ccPrev").hidden = true;
 		}
 		freeAvatar(cc3.old);
 		cc3.old = cc3.a;
@@ -379,7 +303,9 @@ async function ccPreview3D(av, cloth) {
 				}
 				const dt = Math.min(0.1, (n - lt) / 1000);
 				lt = n;
-				cc3.a.root.rotation.y = cc3.yaw ?? (REDUCED ? 0 : Math.sin(n / 2400) * 0.5);
+				/* it begins turned as on the photograph */
+				cc3.t0 ??= n;
+				cc3.a.root.rotation.y = cc3.yaw ?? (REDUCED ? 0 : Math.sin((n - cc3.t0) / 2400 + 0.69) * 0.5);
 				{
 					const near = ["face", "skin", "hair"].includes(ccTab),
 						k = Math.min(1, dt * 6),
@@ -393,6 +319,7 @@ async function ccPreview3D(av, cloth) {
 				}
 				cc3.a.tick(dt, {reduced: REDUCED});
 				drawPreview(cc3);
+				$("ccPrev").hidden = true;
 				ccPaintedNow();
 				cc3.raf = requestAnimationFrame(loop);
 			};
@@ -400,6 +327,9 @@ async function ccPreview3D(av, cloth) {
 		}
 	} catch (e) {
 		console.warn("cc3", e);
+		ccPlain = true;
+		ccFlat();
+		ccPaintedNow();
 	}
 }
 /* the question in the creator: your goal. It picks the subject or the timer to start with, is shown on your own profile, and 受験 is asked for the exam date after the first session */

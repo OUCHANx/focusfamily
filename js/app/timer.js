@@ -419,7 +419,7 @@ function startAgain() {
 	}
 	if (visiting()) {
 		$("reward").hidden = true;
-		Visit.end().then(startAgain);
+		Visit.end().then(() => visiting() || startAgain());
 		return false;
 	}
 	if (P.mine && !P.homeSit) homeSit(true);

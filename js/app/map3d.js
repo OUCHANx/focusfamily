@@ -472,7 +472,7 @@ const DAYPARTS = [
 	[16, "evening"],
 	[18, "night"]
 ];
-const dayPart = (d = new Date()) => DAYPARTS.findLast(([h]) => d.getHours() >= h)?.[1] || "night";
+const dayPart = (d = new Date()) => DAYPARTS.filter(([h]) => d.getHours() >= h).at(-1)?.[1] || "night";
 /* Under the open sky (town, My Home) one time of day flows into the next, half an hour before and after its hour, in steps of three minutes. A step is
    [from, to, how far from 0 to 1]. BETWEEN is what lies in the middle: gold before the evening, the last glow over the hills under a blue sky before the night */
 const BETWEEN = {

@@ -11,18 +11,20 @@ import {spawnSync} from "child_process";
 import {ROOT, kids, parse, scriptsOf} from "./source.mjs";
 const read = f => fs.readFileSync(path.join(ROOT, f), "utf8"),
 	tmp = fs.mkdtempSync(path.join(os.tmpdir(), "ff-syntax-"));
-/* what came to Safari after 15.4: functions called on something (.with()), and things made with "new" */
+/* what came to Safari after 15.4 (a number), or to Chrome after 92, the oldest the first script of index.html lets in: functions called on something (.with()), things made with "new",
+   functions with a name of their own (plain) */
 const LATER = {
 	calls: {
-		with: "16", toSorted: "16", toReversed: "16", toSpliced: "16", isWellFormed: "16.4", toWellFormed: "16.4", fromAsync: "16.4", groupBy: "17.4", withResolvers: "17.4", union: "17", intersection: "17",
+		findLast: "Chrome 97", findLastIndex: "Chrome 97", with: "16", toSorted: "16", toReversed: "16", toSpliced: "16", isWellFormed: "16.4", toWellFormed: "16.4", fromAsync: "16.4", groupBy: "17.4", withResolvers: "17.4", union: "17", intersection: "17",
 		difference: "17", symmetricDifference: "17", isSubsetOf: "17", isSupersetOf: "17", isDisjointFrom: "17", getOrInsert: "26.2", getOrInsertComputed: "26.2", checkVisibility: "17.4", showPopover: "17",
 		hidePopover: "17", togglePopover: "17", startViewTransition: "18", moveBefore: "nowhere yet", scrollIntoViewIfNeeded: "never everywhere", setHTMLUnsafe: "17.4", getHTML: "18", requestIdleCallback: "26", showPicker: "16", requestSubmit: "16", createConicGradient: "16.1",
 		attachInternals: "16.4", toBase64: "18.2", fromBase64: "18.2"
 	},
+	plain: {structuredClone: "Chrome 98"},
 	made: {OffscreenCanvas: "16.4", CompressionStream: "16.4", DecompressionStream: "16.4", CSSStyleSheet: "16.4", URLPattern: "26", CloseWatcher: "nowhere yet", Highlight: "17.2"},
 	/* a name of a certain object, called or not */
 	of: {
-		"AbortSignal.any": "17.4", "AbortSignal.timeout": "16", "Promise.try": "18.2", "RegExp.escape": "18.2", "Iterator.from": "18.4", "Intl.DurationFormat": "16.4", "document.adoptedStyleSheets": "16.4",
+		"Object.hasOwn": "Chrome 93", "AbortSignal.any": "17.4", "AbortSignal.timeout": "16", "Promise.try": "18.2", "RegExp.escape": "18.2", "Iterator.from": "18.4", "Intl.DurationFormat": "16.4", "document.adoptedStyleSheets": "16.4",
 		"navigator.userActivation": "16.4", "navigator.wakeLock": "16.4", "screen.orientation": "16.4", "HTMLScriptElement.supports": "16"
 	}
 };
@@ -60,7 +62,7 @@ const used = new Set();
 const older = async (name, code) => {
 	const say = (line, what, since) => {
 		if (ASKED[`${name} ${what}`]) used.add(`${name} ${what}`);
-		else fail(`${name}:${line}`, `${what}: Safari knows it since ${since}. Write it in another way, or ask for it first and give it a row in ASKED (tools/syntax.mjs)`);
+		else fail(`${name}:${line}`, `${what}: ${/\d/.test(since) ? "known since " + since.replace(/^\d/, "Safari $&") : since}. Write it in another way, or ask for it first and give it a row in ASKED (tools/syntax.mjs)`);
 	};
 	const walk = (x, up) => {
 		const line = x.loc?.start.line,
@@ -76,6 +78,7 @@ const older = async (name, code) => {
 			const o = x.callee.object;
 			if (o.type === "CallExpression" && o.callee.property && (o.callee.property.name === "matchAll" || (/^(values|keys|entries)$/.test(o.callee.property.name) && !o.arguments.length))) say(line, `${o.callee.property.name}().${call.name}`, "18.4");
 		}
+		if (x.type === "CallExpression" && Object.hasOwn(LATER.plain, x.callee.name || "")) say(line, x.callee.name, LATER.plain[x.callee.name]);
 		const made = x.type === "NewExpression" && (x.callee.name || x.callee.property?.name);
 		if (made && Object.hasOwn(LATER.made, made)) say(line, made, LATER.made[made]);
 		const of = /^(Optional)?MemberExpression$/.test(x.type) && !x.computed && `${x.object.name || x.object.property?.name}.${x.property.name}`;
@@ -85,15 +88,30 @@ const older = async (name, code) => {
 	walk(await parse(code));
 };
 /* a style sheet, rule by rule. up: the blocks around, seen: the properties that this block has already */
+/* the selectors of a list; a comma inside brackets divides nothing */
+const listed = s => {
+	const out = [""];
+	let deep = 0;
+	for (const c of s) {
+		if (/[(\[]/.test(c)) deep++;
+		if (/[)\]]/.test(c)) deep--;
+		if (c === "," && !deep) out.push("");
+		else out[out.length - 1] += c;
+	}
+	return out;
+};
 const sheet = (name, css) => {
 	const text = css.replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, " ")),
 		up = [];
 	let line = 1;
 	for (const m of text.matchAll(/([^{};]*)([{};])/g)) {
-		const say = (what, since, how) => fail(`${name}:${line + m[1].trimEnd().split("\n").length - 1}`, `${what}: Safari knows it since ${since}. ${how}`),
+		const at0 = `${name}:${line + m[1].trimEnd().split("\n").length - 1}`,
+			say = (what, since, how) => fail(at0, `${what}: Safari knows it since ${since}. ${how}`),
 			s = m[1].trim(),
 			asked = up.some(u => u.s.startsWith("@supports"));
 		if (m[2] === "{") {
+			/* one selector that a browser cannot read, and it skips the whole list */
+			if (!s.startsWith("@") && !asked && s.includes(":has(") && listed(s).some(x => !x.includes(":has("))) fail(at0, `${s}: Chrome knows :has() since 105, Firefox since 121. An older one skips the whole rule: give the selectors without :has() a rule of their own`);
 			if (!s.startsWith("@") && !asked) for (const [q, since] of CSS.selector) if (q.test(s)) say(s, since, "An older one skips the whole rule");
 			up.push({s, seen: new Set()});
 		} else {

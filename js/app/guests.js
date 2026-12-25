@@ -170,6 +170,7 @@ function guests(site, my) {
 	for (const [g] of room) low.set(g, 0);
 	const at0 = new THREE.Vector3(1e9, 0, 0);
 	let away = new Set(),
+		sunk = "",
 		sinking = false,
 		lookAt = 0;
 	const giveWay = (n, dt) => {
@@ -181,8 +182,17 @@ function guests(site, my) {
 			away = inWay(there ? camera.position : shot().pos);
 		}
 		sinking = false;
+		const down = camAt > 0.45 ? away : new Set(),
+			key = [...down].map(g => g.id).join();
+		/* the light of a lamp and the rim at its foot go and come with it, measured at its full size */
+		if (key !== sunk) {
+			sunk = key;
+			for (const [g, k] of low) if (k) size(g, 0);
+			my.around(down);
+			for (const [g, k] of low) if (k) size(g, k);
+		}
 		for (const [g, k] of low) {
-			const to = away.has(g) && camAt > 0.45 ? 1 : 0;
+			const to = down.has(g) ? 1 : 0;
 			if (k === to) continue;
 			const v = alive ? Math.min(1, Math.max(0, k + Math.sign(to - k) * dt * 4)) : to;
 			low.set(g, v);

@@ -1002,15 +1002,27 @@ function myCity(site) {
 			im.instanceMatrix.needsUpdate = true;
 		}
 	};
+	/* what belongs to the things and is drawn in one piece for all of them: the glow of the lamps [thing, light] and the dark rim at the foot. away: things that give way for a moment (guests.js) */
+	let shine = [];
+	const around = (away = new Set()) => {
+		if (halos3) {
+			scene.remove(halos3);
+			halos3.geometry.dispose();
+			halos3.material.dispose();
+		}
+		halos3 = land3 ? land3.glow(shine.filter(([g]) => !away.has(g)).map(([, l]) => l)) : null;
+		stood?.([...itemsG.children.filter(g => !away.has(g)), homeG]);
+	};
 	const draw = () => {
 		for (const g of byKey.values()) {
 			itemsG.remove(g);
 			g.traverse(me => !me.userData.shared && me.geometry?.dispose());
 		}
 		byKey.clear();
-		const shine = [],
-			deck = buildDeck(shine),
+		const lit = [],
+			deck = buildDeck(lit),
 			full = new Set(deck);
+		shine = lit.map(l => [null, l]);
 		for (const it of things()) {
 			const g = makeItem(it);
 			if (deck.has(it.x + "," + it.z)) g.position.y = DECK;
@@ -1020,16 +1032,10 @@ function myCity(site) {
 			const [w, d] = fp(it.t, it.r);
 			for (let a = 0; a < w; a++) for (let b = 0; b < d; b++) full.add(it.x + a + "," + (it.z + b));
 			for (const [x, y, z, k, c] of land3?.parts[it.t]?.userData.lamps || [])
-				shine.push([...g.localToWorld(new THREE.Vector3(x, y, z)).toArray(), k * 6.5, c]);
+				shine.push([g, [...g.localToWorld(new THREE.Vector3(x, y, z)).toArray(), k * 6.5, c]]);
 		}
-		if (halos3) {
-			scene.remove(halos3);
-			halos3.geometry.dispose();
-			halos3.material.dispose();
-		}
-		halos3 = land3 ? land3.glow(shine) : null;
 		bloomAround(full);
-		stood?.([itemsG, homeG]);
+		around();
 	};
 	draw();
 	const occupied = skip => {
@@ -1284,6 +1290,7 @@ function myCity(site) {
 				o.layers.set(1);
 			}
 		},
+		around,
 		stands(f) {
 			stood = f;
 			f([itemsG, homeG]);

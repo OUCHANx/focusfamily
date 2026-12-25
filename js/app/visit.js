@@ -4,7 +4,7 @@ import {Circle} from "./circle.js";
 import {I18N} from "./words.js";
 import {$, dayKey, esc, isUp} from "./base.js";
 import {store} from "./store.js";
-import {AVX, P, hash, now, placeNow, setPlace, t, visiting} from "./prefs.js";
+import {AVX, P, hash, now, placeNow, setPlace, t, uid, visiting} from "./prefs.js";
 import {S} from "./clock.js";
 import {Toast, msg} from "./toast.js";
 import {Presence} from "./presence.js";
@@ -46,9 +46,15 @@ Object.assign(I18N.ja, {
 	vsNot: "見せない",
 	vsIsOn: "友だちが、この家に遊びに来られます",
 	vsIsOff: "家は、だれにも見えません",
+	vsSoon: "つながりしだい、だれにも見えなくなります",
+	vsSee: "見えるのは、庭に置いたものと、あなたのキャラクターだけです",
+	vsOut: "いまは、この家を見られません。もとの場所にもどりました。",
+	vsTurn: "もとの場所にもどっています…",
 	vsList: "{l}が遊びに来ました",
 	vsMany: "{l}、ほか{n}人が遊びに来ました"
 });
+/* a thing of the catalogue, and no name from inside the language */
+const known = k => Object.prototype.hasOwnProperty.call(CATALOG, k);
 const Visit = {
 	/* does this server know homes? Remembered with the number of its newest file (Circle.lv) */
 	get on() {
@@ -73,14 +79,16 @@ const Visit = {
 	openWas: 0,
 	all: false,
 	going: false,
-	/* what this device knows about the own home: {u: account, on: what the student wants (true | false | null: not answered yet), held: the lock for families has closed it, sent: what was sent last (hash),
-	   seen: the last visit that was told, askD, asks: the day of the last question and how many there were}. Never in a backup, and read anew every time: another tab may have changed it */
+	/* what this device knows about the own home: {u: account, on: what the student wants (true | false | null: not answered yet | not there: this device does not know), srv: what the server has for certain
+	   (true: open | false: closed | null: never answered | not there: a question or an answer is still on its way, or got lost), n: a mark of the last press, w1, w0: of the last "open" and the last "close" that was
+	   sent or answered, sent: the garden and the look that were sent last (hash), seen: the last visit that was told, askD, asks: the day of the last question and how many there were}. Never in a backup, and read anew every time: another tab may have changed it */
 	get mem() {
 		const m = store.get("visit", {});
 		return m.u && Presence.uid && m.u !== Presence.uid ? {} : m;
 	},
 	keep(x) {
-		store.set("visit", {...this.mem, ...x, u: Presence.uid});
+		const m = this.mem;
+		store.set("visit", {...m, ...x, u: Presence.uid || m.u});
 	},
 	can(h) {
 		return this.way && this.open.includes(h);
@@ -104,8 +112,14 @@ const Visit = {
 	async readOpen() {
 		if (!this.on || !Friends.ids.size || performance.now() - this.openAt < 60e3) return;
 		this.openAt = performance.now();
-		const l = await Circle.rpc("homes_open");
+		const g = this.of,
+			l = await Circle.rpc("homes_open");
 		if (!Array.isArray(l)) return;
+		/* closed while somebody was there: the visit is over */
+		if (g && this.of === g && !l.some(x => x?.h === g.handle)) {
+			if (switching) this.openAt = -1e9;
+			else this.end().then(() => msg("vsOut"));
+		}
 		const old = this.openWas;
 		this.openWas = hash(JSON.stringify(l));
 		if (this.openWas === old || !(l.length || this.open.length)) return;
@@ -122,10 +136,11 @@ const Visit = {
 	/* the lock for families, another account */
 	shut() {
 		Object.assign(this, {open: [], openAt: -1e9, openWas: 0, all: false, asked: false});
-		if (this.of) this.end();
+		if (this.of || this.going) this.end();
 	},
 	forget() {
 		this.shut();
+		this.knew = null;
 		store.set("visit", {});
 	},
 	/* ---- there and back ---- */
@@ -134,12 +149,16 @@ const Visit = {
 		msg("vsBusy");
 		return true;
 	},
+	/* the way there, until one has arrived or is back. back: one has turned round on the way, stop: does not wait for the answer any longer */
+	trip: null,
+	back: false,
+	stop: null,
 	async go(h) {
 		if (switching || this.going || this.busy()) return;
 		const clear = () => {
 			Bar.shut();
 			Bar.world();
-			$("places").hidden = true;
+			for (const k of ["places", "reward"]) $(k).hidden = true;
 			if (!$("bcard").hidden) closeCard();
 		};
 		/* already there: the garden is shown again, and the friend waves */
@@ -148,11 +167,15 @@ const Visit = {
 			return void Map3D.greet?.();
 		}
 		this.going = true;
+		this.back = false;
+		return (this.trip = this.setOut(h, clear));
+	},
+	async setOut(h, clear) {
 		/* on a slow line the way begins before the answer is there: a tap that shows nothing is pressed twice */
 		let off = false;
 		const f = Friends.list.find(x => x.handle === h),
 			start = g => {
-				if (off) return;
+				if (off || this.back) return;
 				off = true;
 				clear();
 				Travel.start("my", t("vsWay", {n: this.name(g)}));
@@ -160,7 +183,12 @@ const Visit = {
 			late = setTimeout(() => f && this.going && !switching && start(f), 400);
 		try {
 			/* where no 3D stands there is nothing to go to, and the friend is told of nobody */
-			const g = this.on && !No3D.why ? this.read(await Circle.rpc("home_visit", {p_who: h}), h) : null;
+			const stop = new Promise(r => (this.stop = r)),
+				g =
+					this.on && !No3D.why
+						? this.read(await Promise.race([Circle.rpc("home_visit", {p_who: h}), stop]), h)
+						: null;
+			if (this.back) return;
 			if (!g) {
 				this.open = this.open.filter(x => x !== h);
 				Object.assign(this, {openAt: -1e9, openWas: 0});
@@ -179,21 +207,37 @@ const Visit = {
 				setPlace({home: true, desk: false, visit: true}, {keep: false});
 			});
 			if (!this.of) return;
+			if (this.back) return await this.leave();
 			if (No3D.why) {
-				await this.end();
+				await this.leave();
 				return msg("vsNo");
 			}
-			this.at = performance.now();
+			this.at = this.openAt = performance.now();
 			Toast.say(t("vsHome", {n: this.name(g)}), document.body);
 		} finally {
 			this.going = false;
 			clearTimeout(late);
 			await Travel.end();
-			if (this.of) Map3D.arrive?.();
+			if (this.of) {
+				Map3D.arrive?.();
+				/* when the picture has to be built anew later, the two stand together already */
+				this.of.met = true;
+			}
 		}
 	},
+	/* the way home. While one is still on the way there: not gone yet, one stays; else one turns round as soon as the garden stands */
+	end(on) {
+		if (!this.going) return this.leave(on);
+		this.back = true;
+		this.stop?.();
+		if (switching) {
+			const [map, , city, mine] = this.guest?.from || placeNow();
+			Travel.start(city ? "town" : mine ? "my" : map, t("vsTurn"));
+		}
+		return this.trip;
+	},
 	/* back to where the student was, on the same chair when nobody has taken it. on: the way leads on at once, so the town between is not drawn */
-	async end(on) {
+	async leave(on) {
 		const g = this.of;
 		if (!g || switching) return;
 		const back = () => setPlace({at: g.from});
@@ -220,7 +264,7 @@ const Visit = {
 			if (!Array.isArray(x)) continue;
 			const [k, a, b, r] = x;
 			/* a thing of a newer version is not known here */
-			if (typeof k !== "string" || !Object.hasOwn(CATALOG, k) || ![a, b, r].every(Number.isInteger)) continue;
+			if (typeof k !== "string" || !known(k) || ![a, b, r].every(Number.isInteger)) continue;
 			const [, w, d2] = CATALOG[k],
 				[lx, lz] = r % 2 ? [d2, w] : [w, d2];
 			if (r < 0 || r > 3 || a < 0 || b < 0 || a + lx > 20 || b + lz > 20) continue;
@@ -300,105 +344,189 @@ const Visit = {
 	mine() {
 		return {
 			items: MC.items
-				.filter(
-					i =>
-						Object.hasOwn(CATALOG, i.t) && [i.x, i.z, i.r].every(v => Number.isInteger(v) && v >= 0 && v < 20)
-				)
+				.filter(i => known(i.t) && [i.x, i.z, i.r].every(v => Number.isInteger(v) && v >= 0 && v < 20))
 				.slice(0, 400)
 				.map(i => [i.t, i.x, i.z, i.r % 4]),
 			look: this.look(P.lent ? P.lent.a : AVX(), P.color)
 		};
 	},
-	/* on: shows the home. Without it only a home that is shown gets the new garden and the new look, and the server says "off" when it is not: so a save that comes late, or from another tab, never opens
-	   what was closed. What was taken is remembered, so nothing is sent twice */
-	async send(on) {
+	sum: x => hash(JSON.stringify([x.items, x.look])),
+	/* Two things have to become the same: what the student wants (on; under the lock for families every home is closed) and what the server has (srv). A step sends one word and is sure of the server only when its
+	   answer has come; as long as it is not sure, the next step follows. So no lost answer leaves a home open that should be closed */
+	line: Promise.resolve(),
+	/* one after the other: each one looks at its start how things are then */
+	queue(f) {
+		return (this.line = this.line.then(f, f));
+	},
+	/* the next step: "ask" (what has the student once said?), true: open it, false: close it, null: all is well, or the same step has just failed (20 seconds, after a "no" ten minutes) */
+	next() {
+		const m = this.mem,
+			v = !!m.on && !Lock.on,
+			k =
+				m.on !== undefined && m.srv !== v && !(m.on === null && m.srv === null) && (!v || this.on)
+					? v
+					: m.on === undefined || ((m.on !== null || Lock.on) && this.knew !== Presence.uid)
+						? "ask"
+						: null;
+		return Circle.lv < 16 || (k === this.rest.k && performance.now() < this.rest.at) ? null : k;
+	},
+	rest: {k: null, at: 0},
+	waits: false,
+	step() {
+		this.waits = true;
+		return this.queue(async () => {
+			const k = this.next(),
+				at = performance.now() + 20e3;
+			try {
+				if (k === "ask") {
+					const a = await this.state();
+					/* locked, and no answer to the question: closed all the same */
+					if (!a && Lock.on) await this.put(false);
+					this.rest = {k: a ? null : k, at};
+				} else if (k !== null) await this.put(k);
+			} finally {
+				this.waits = false;
+			}
+			if (k !== null) Safe.card();
+		});
+	},
+	/* Circle.rpc lets nothing through under the lock. No answer within 12 seconds is none */
+	async tell(n, a) {
+		if (!Presence.online) return null;
+		const {data, error} = await Promise.race([
+			Presence.sb.rpc(n, a).then(
+				r => r,
+				error => ({error})
+			),
+			new Promise(r => setTimeout(r, 12e3, {error: true}))
+		]);
+		if (data === "moved") Presence.moveOn();
+		return error ? null : data;
+	},
+	/* opens or closes the home on the server. Every sending leaves a mark at its start and at its end: when another tab has sent the other word meanwhile, nobody knows which of the two came last */
+	async put(v) {
+		const rest = (this.rest = {k: v, at: performance.now() + 20e3}),
+			x = v ? this.mine() : null,
+			[own, other] = v ? ["w1", "w0"] : ["w0", "w1"],
+			was = this.mem;
+		this.keep({on: v && was.on === undefined ? null : was.on, srv: undefined, [own]: uid()});
+		if (v) this.sentAt = performance.now();
+		const r = await this.tell("home_save", {p: v ? {on: true, ...x} : {on: false}}),
+			alone = this.mem[other] === was[other],
+			no = v && ["bad", "no", "slow"].includes(r);
+		if (!alone) this.keep({[own]: uid(), srv: undefined});
+		else if (r === "ok") this.keep({[own]: uid(), srv: v, sent: v ? this.sum(x) : 0});
+		/* refused: everything is as it was */
+		else if (no) this.keep({[own]: uid(), srv: was.srv, ...(was.on === undefined ? {on: was.on} : {})});
+		else this.keep({[own]: uid()});
+		if (no) rest.at += 580e3;
+		if (r === "ok" && this.mem.srv === v) {
+			rest.k = null;
+			this.knew = Presence.uid;
+		}
+		return r;
+	},
+	/* the new garden and the new look of a home that is open. The server says "off" when it is not (any more): so a save that comes late, or from another tab, never opens what was closed */
+	async send() {
 		const x = this.mine(),
-			h = hash(JSON.stringify([x.items, x.look])),
-			k = this.turn;
+			same = this.watch();
 		this.sentAt = performance.now();
-		const r = await Circle.rpc("home_save", {p: on ? {on: true, ...x} : x});
-		if (r === "ok" || r === "bad") this.keep({sent: h});
-		if (r === "off" && k === this.turn) {
-			this.keep({on: false, sent: 0});
+		const r = await Circle.rpc("home_save", {p: x});
+		if (r === "ok" || r === "bad") this.keep({sent: this.sum(x)});
+		if (r === "off" && same()) {
+			this.keep({on: false, srv: false, sent: 0});
 			Safe.card();
 		}
 		if (r === "slow") this.sentAt += 600e3;
 		return r;
 	},
-	/* the switch in the settings and the two buttons of the card, one after the other: what was pressed last counts */
-	turn: 0,
-	line: Promise.resolve(),
+	/* has nothing been pressed or sent since? */
+	watch() {
+		const mark = () => [this.mem.n, this.mem.w0, this.mem.w1].join(),
+			m = mark();
+		return () => mark() === m;
+	},
+	/* the switch in the settings and the two buttons of the card: what was pressed last counts. 見せない holds from this moment, also without a connection; 見せる only when the server has said yes */
 	show(v) {
-		this.turn++;
-		const f = () => this.change(v);
-		return (this.line = this.line.then(f, f));
+		const n = uid(),
+			last = () => this.mem.n === n;
+		this.keep(v ? {n} : {n, on: false});
+		return this.queue(async () => {
+			if (!last()) return false;
+			const ok = Presence.online && (!v || this.on) && (await this.put(v)) === "ok";
+			if (last()) {
+				if (v && ok) this.keep({on: true});
+				msg(v ? (ok ? "vsIsOn" : Presence.online ? "fr_error" : "pvOff") : this.late ? "vsSoon" : "vsIsOff");
+			}
+			Safe.card();
+			return ok;
+		});
 	},
-	async change(v) {
-		const r = v ? await this.send(true) : await Circle.rpc("home_save", {p: {on: false}});
-		if (r === "ok") {
-			this.keep(v ? {on: true} : {on: false, sent: 0});
-			msg(v ? "vsIsOn" : "vsIsOff");
-		} else msg(Presence.online ? "fr_error" : "pvOff");
-		Safe.card();
-		return r === "ok";
+	/* 見せない was said, and it is not certain yet that the server has heard it */
+	get late() {
+		const m = this.mem;
+		return m.on !== undefined && !m.on && ![false, null].includes(m.srv);
 	},
-	/* the lock for families closes the home as well; without the lock it is as the student wanted it. Tried again until the server has answered */
-	holdAt: -1e9,
-	async hold(v) {
-		this.holdAt = performance.now();
-		this.turn++;
-		const r = v ? await this.under("home_save", {p: {on: false}}) : await this.send(true);
-		if (r === "ok") this.keep(v ? {held: true, sent: 0} : {held: false});
-		if (r === "slow") this.holdAt += 600e3;
+	/* this device gives the account up (設定, この端末のデータも消す): nobody could close the home later. Four seconds at most */
+	async bye() {
+		if (Circle.lv >= 16 && Presence.online && !Presence.left && ![false, null].includes(this.mem.srv))
+			await Promise.race([this.put(false), new Promise(r => setTimeout(r, 4e3))]);
 	},
-	/* Circle.rpc lets nothing through under the lock */
-	under: (n, a) =>
-		Presence.sb.rpc(n, a).then(
-			x => x.data,
-			() => null
-		),
 	/* once a second (Presence). leaving: the page is being put away */
 	due(leaving) {
 		/* locked, stopped or no friend any more while the way was still going on */
-		if (
-			this.of &&
-			!switching &&
-			(!this.on || !Friends.list.some(f => f.state === "friend" && f.handle === this.of.handle))
-		)
-			this.end();
-		if (!Presence.online) return;
-		const m = this.mem,
-			n = performance.now();
-		if (m.on && Lock.on !== !!m.held && n - this.holdAt > 20e3) this.hold(Lock.on);
-		/* the account has come from another phone: asked once, so that the switch in 設定 says how it is, and the lock knows of the home */
-		if (Circle.lv >= 16 && m.on === undefined && !this.asked && this.knew !== Presence.uid) {
-			this.knew = Presence.uid;
-			this.state();
+		if (this.of && !switching) {
+			if (!this.on || !Friends.list.some(f => f.state === "friend" && f.handle === this.of.handle))
+				this.end();
+			else if (!leaving) this.readOpen();
 		}
-		if (!this.on || m.held) return;
+		if (!Presence.online) return;
+		const n = performance.now();
+		/* the last chance for a while: what has to be closed does not wait for its turn */
+		if (leaving) {
+			this.rest.k = null;
+			const k = this.next();
+			if (k === false || (k === "ask" && Lock.on)) this.put(false);
+		} else if (!this.waits && this.next() !== null) this.step();
+		if (!this.on) return;
 		const home = P.mine && !visiting();
-		if (!home) this.asked = false;
-		else if (!leaving && !this.asked && document.documentElement.dataset.ready === "home") this.state();
-		else if (!leaving) this.card();
-		if (!m.on || (!leaving && (n - this.lookAt < 5e3 || n - this.sentAt < 60e3))) return;
+		if (!home) {
+			this.asked = false;
+			this.homeAt = -1e9;
+		} else if (leaving);
+		else if (this.asked) this.card();
+		else if (document.documentElement.dataset.ready === "home" && n > this.homeAt) {
+			this.homeAt = n + 20e3;
+			this.queue(() => this.state());
+		}
+		const m = this.mem;
+		if (!m.on || m.srv !== true || (!leaving && (n - this.lookAt < 5e3 || n - this.sentAt < 60e3))) return;
 		this.lookAt = n;
-		const x = this.mine();
-		if (hash(JSON.stringify([x.items, x.look])) !== m.sent) this.send();
+		if (this.sum(this.mine()) !== m.sent) this.send();
 	},
+	/* the account for which the server has said on this page how it is. Whoever has once answered the question asks it once on every page: so a mistake does not live long */
 	knew: null,
-	/* asked once every time My Home opens: is it shown, and who came since */
+	homeAt: -1e9,
+	/* asked every time My Home opens, and by step(): is it shown, and who came since? True when there was an answer that counts */
 	async state() {
-		const k = this.turn;
-		this.asked = P.mine && !visiting();
-		const d = await (Lock.on ? this.under : Circle.rpc).call(Circle, "home_state", {
-			p_seen: this.mem.seen || null
+		const same = this.watch(),
+			d = await this.tell("home_state", {p_seen: this.mem.seen || null}),
+			m = this.mem;
+		/* something was pressed or sent meanwhile: this answer is an old one */
+		if (!d || typeof d !== "object" || !same()) return false;
+		const v = typeof d.on === "boolean" ? d.on : null;
+		this.knew = Presence.uid;
+		/* a no stays a no. Any other wish is what the server says, when this device never knew it or was wrong about what is there */
+		this.keep({
+			srv: v,
+			on: m.on === undefined || (m.on !== false && ![undefined, v].includes(m.srv)) ? v : m.on
 		});
-		if (!d || typeof d !== "object" || k !== this.turn) return;
-		this.keep({on: typeof d.on === "boolean" ? d.on : null});
-		if (Lock.on) return;
-		this.came = (Array.isArray(d.came) ? d.came : []).filter(c => c?.id > (this.mem.seen || 0));
+		if (Lock.on) return true;
+		this.asked = P.mine && !visiting();
+		this.came = (Array.isArray(d.came) ? d.came : []).filter(c => c?.id > (m.seen || 0));
 		Safe.card();
 		this.card();
+		return true;
 	},
 	/* in My Home, when nothing else is on the screen: who came, said once; the question. Closed without an answer it comes once a day, on three days: after that the switch in 設定 is enough */
 	card() {
@@ -453,7 +581,8 @@ const Visit = {
 		for (const b of c.querySelectorAll("[data-v]"))
 			b.onclick = async () => {
 				for (const x of c.querySelectorAll("[data-v]")) x.disabled = true;
-				await this.show(!!b.dataset.v);
+				const said = this.show(!!b.dataset.v);
+				if (b.dataset.v) await said;
 				closeCard();
 			};
 	}

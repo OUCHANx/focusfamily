@@ -146,8 +146,8 @@ const NavBack = (() => {
 						timerVis();
 					}
 				}
-			: /* Back in the home of a friend is the way home */
-				curView === "room" && visiting()
+			: /* Back in the home of a friend is the way home, on the way there already */
+				curView === "room" && (visiting() || Visit.going)
 				? {k: "visit", close: () => Visit.end()}
 				: null;
 	};

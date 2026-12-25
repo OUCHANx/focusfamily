@@ -519,7 +519,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 	display:none
 }
 /* at the desk the sheet and the two buttons of the session stand in this place; 飾る is back after standing up */
-.stage:has(#sessBar:not([hidden])) #myBar:not(.lift),.stage #myBar.desk{
+.stage #myBar.desk{
+	display:none
+}
+.stage:has(#sessBar:not([hidden])) #myBar:not(.lift){
 	display:none
 }
 #b-shop{
@@ -2123,7 +2126,10 @@ button[data-del],button[data-rm]{
 	font-weight:var(--fw-strong);
 	line-height:var(--lh-tight)
 }
-.newver[hidden],body:not(.inroom) .newver,body:has(:is(#reward,#bcard,#coach,#places,#friends:not(.docked),#drawer,#chatP,#spkP,#keepline):not([hidden])) .newver{
+.newver[hidden],body:not(.inroom) .newver{
+	display:none
+}
+body:has(:is(#reward,#bcard,#coach,#places,#friends:not(.docked),#drawer,#chatP,#spkP,#keepline):not([hidden])) .newver{
 	display:none
 }
 body:has(#no3d) .newver{
@@ -2643,7 +2649,10 @@ dialog.sheet{
 	margin-inline:calc(var(--space-3)*-1)
 }
 /* a line between rows without a picture begins with the words */
-.setp .u-row:not(:has(.u-tile,.sjdot))::before,:is(#gc,#pc) .u-row::before{
+:is(#gc,#pc) .u-row::before{
+	left:var(--space-3)
+}
+.setp .u-row:not(:has(.u-tile,.sjdot))::before{
 	left:var(--space-3)
 }
 .setp .u-group>p.note{
@@ -2670,7 +2679,10 @@ dialog.sheet{
 	margin:var(--space-4) 0 0;
 	text-align:center
 }
-.setp .u-row[hidden],.u-rows>[hidden]:first-child+.u-row::before,.setp .u-rows:not(:has(>:not([hidden]))){
+.setp .u-row[hidden],.u-rows>[hidden]:first-child+.u-row::before{
+	display:none
+}
+.setp .u-rows:not(:has(>:not([hidden]))){
 	display:none
 }
 .setp .tone,.setp .theme-pick,.setp .chips{
@@ -8662,7 +8674,12 @@ dialog.cc .acts .quiet{
 }
 /* a computer, a tablet, a phone on its side: the stage at the left, what is chosen from at the right */
 @media (min-width:600.02px){
-	dialog.cc[open],#tabOther:not([hidden]):has(.stg){
+	dialog.cc[open]{
+		display:grid;
+		grid-template:auto auto minmax(0,1fr) auto auto auto/minmax(0,2fr) minmax(0,3fr);
+		column-gap:var(--space-4)
+	}
+	#tabOther:not([hidden]):has(.stg){
 		display:grid;
 		grid-template:auto auto minmax(0,1fr) auto auto auto/minmax(0,2fr) minmax(0,3fr);
 		column-gap:var(--space-4)
@@ -9373,7 +9390,11 @@ body:not(.inroom) main{
 :is(button,a,label).u-row:active{
 	background:var(--pick)
 }
-.u-row:focus-visible,.u-row:has(.u-sw:focus-visible){
+.u-row:focus-visible{
+	outline-offset:-4px;
+	border-radius:var(--r-l)
+}
+.u-row:has(.u-sw:focus-visible){
 	outline-offset:-4px;
 	border-radius:var(--r-l)
 }
@@ -10039,7 +10060,10 @@ body.inroom .stage:has(#b-chat:not([hidden])) .hud.tl{
 }
 @media(max-width:600px){
 	/* the number of people and the days until the exam do not both fit: the people win */
-	#placeChip:not(.one) .pc-cd,.stage .hud.tl:has(#netChip:not([hidden])) .pc-cd{
+	#placeChip:not(.one) .pc-cd{
+		display:none
+	}
+	.stage .hud.tl:has(#netChip:not([hidden])) .pc-cd{
 		display:none
 	}
 	.stage .hud #netChip{
@@ -10071,7 +10095,10 @@ body.inroom .stage:has(#b-chat:not([hidden])) .hud.tl{
 		padding-inline-end:var(--space-3)
 	}
 	/* no room for the ring beside the name of a room, none for the number beside the sign without connection */
-	#placeChip .pc-cd,.hud.tl:has(#wallet[hidden]) .pc-r,.hud.tl:has(#wallet:not([hidden])):has(#netChip:not([hidden])) #placeChip small{
+	#placeChip .pc-cd{
+		display:none
+	}
+	.hud.tl:has(#wallet[hidden]) .pc-r,.hud.tl:has(#wallet:not([hidden])):has(#netChip:not([hidden])) #placeChip small{
 		display:none
 	}
 	.stage .hud.tl:has(#wallet[hidden]) #placeChip{
@@ -12319,7 +12346,10 @@ details.list summary::-webkit-details-marker{
 	width:64px;
 	height:67px
 }
-.f3 .rday.got+.rwhy,.f3 .rwhy:has(+.rname),.f3 .ru .also,.f3 .rcare~.rtm,.f3 .rtm~.rn{
+.f3 .rday.got+.rwhy,.f3 .ru .also,.f3 .rcare~.rtm,.f3 .rtm~.rn{
+	display:none
+}
+.f3 .rwhy:has(+.rname){
 	display:none
 }
 .f3 #rwFeelL,.f3 .rtodo~#rwFeelL{
@@ -12344,7 +12374,10 @@ details.list summary::-webkit-details-marker{
 .f4 .feel.feel button{
 	min-height:var(--hit)
 }
-.f5 .rbody:has(.ru) :is(.rday,.rtasks),.f5 .rhead>.spirit{
+.f5 .rhead>.spirit{
+	display:none
+}
+.f5 .rbody:has(.ru) :is(.rday,.rtasks){
 	display:none
 }
 /* a phone on its side: what was reached at the left, the questions at the right */
@@ -12855,7 +12888,10 @@ details.list summary::-webkit-details-marker{
 	}
 }
 @media(max-width:600px),(max-height:499.98px){
-	.stage:has(.hudL:not([hidden],.min)) #netChip,body.fv #netChip{
+	body.fv #netChip{
+		display:none
+	}
+	.stage:has(.hudL:not([hidden],.min)) #netChip{
 		display:none
 	}
 	.stage .hudL.hudL{

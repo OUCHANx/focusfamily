@@ -3,7 +3,9 @@
      node visittest.mjs own      from the own home, the bar of the app, はじめる, who came, what is sent, the switch in 設定
      node visittest.mjs no       what must not happen: turned off, unfriended, locked, no connection, while focusing, wrong data, an older database, without 3D
      node visittest.mjs safe     a home that was closed never opens by itself: two windows, a save that comes late, the lock for families, a new phone; what the app leaves out, and what it must not leave out
+     node visittest.mjs lost     answers that never come, and who comes first: 見せる and 見せない on a bad line, the lock set and taken off quickly, a phone that is put away, the move to a new phone, a phone that is emptied
      node visittest.mjs near     large things in front of the door never hide one of the two (four sizes), the same home once more, back to the same chair, a slow line
+     node visittest.mjs turn     turning round on the way, the card after a session, はじめる after a chair, a friend who closes the home, a graphics chip that gives up, the light of a lamp that gives way
      node visittest.mjs pics     pictures at four sizes, by day and by night, with a full and an empty garden (tools/shots/visit-*.png); also what a picture costs
    Every visit is drawn in 3D; the other places are not (?3d is only in the address of whoever goes somewhere). */
 import path from "path";
@@ -100,6 +102,13 @@ const count = p => p.addInitScript(() => {
 });
 /* a phone: the 3D is only drawn where the address asks for it */
 const PHONE = {viewport: {width: 390, height: 844}},
+	/* the lock for families, as if somebody at home had just set it or taken it off */
+	lock = (p, v) => p.evaluate(v => {
+		__t.P.lock = v ? {s: "a".repeat(32), h: "b".repeat(64), at: Date.now(), n: 0, w: 0, free: 0} : null;
+		if (v) __t.Lock.shut();
+		else __t.Friends.at = -1e9;
+		__t.Lock.all();
+	}, v),
 	/* the full picture: only there do the people move */
 	base = {q: "high", seat: -1, akTold: true, city: true, mine: false, hints: {town: 9, room: 9, my: 9}},
 	LOOK = {hair: {id: "hair_bob", color: "#8a5a3c"}},
@@ -325,7 +334,7 @@ if (PART === "no") {
 	await sql("delete from homes");
 	await Y.evaluate(() => {
 		__t.Visit.asked = false;
-		__t.Visit.keep({askD: "", asks: 0});
+		__t.Visit.keep({on: undefined, srv: undefined, askD: "", asks: 0});
 		__t.goPlace("my");
 	});
 	await Y.evaluate(() => __t.Visit.state());
@@ -410,8 +419,7 @@ if (PART === "safe") {
 		/* what the server says: is the home open? */
 		open = async () => (await sql(`select shown from homes where user_id='${y}'`))[0]?.shown === true,
 		/* time to look at the garden again, without waiting for the minute between two saves */
-		soon = p => p.evaluate(() => (__t.Visit.sentAt = __t.Visit.lookAt = __t.Visit.holdAt = -1e9)),
-		lock = (p, v) => p.evaluate(v => (v ? Object.defineProperty(__t.Lock, "on", {get: () => true, configurable: true}) : delete __t.Lock.on), v),
+		soon = p => p.evaluate(() => (__t.Visit.sentAt = __t.Visit.lookAt = -1e9)),
 		more = (p, x) => p.evaluate(x => __t.MC.items.push({k: 900 + x, t: "flower", x, z: 19, r: 0, p: 1}), x);
 	/* ---- what the app takes over from others ---- */
 	const own = await Y.evaluate(async () => {
@@ -440,8 +448,7 @@ if (PART === "safe") {
 	const Y2 = await user("127.0.0.1", "ゆい", base, {ctx: Y.context(), vp: PHONE.viewport});
 	await until(() => Y2.evaluate(() => __t.Visit?.mem.on === true), 20e3);
 	await ok("a second window knows that it is open", await Y2.evaluate(() => __t.Visit.mem.on === true));
-	await online(Y2);
-	await until(() => Y2.evaluate(() => __t.Circle.lv >= 16), 20e3);
+	await until(() => Y2.evaluate(() => __t.Presence.online && __t.Circle.lv >= 16), 40e3);
 	await Y2.evaluate(() => __t.Visit.show(false));
 	await ok("見せない in the second window: closed", !(await open()));
 	await more(Y, 1);
@@ -491,7 +498,7 @@ if (PART === "safe") {
 	/* a phone that knows nothing yet (the account has moved there), already locked */
 	await lock(Y, true);
 	await Y.evaluate(() => {
-		__t.Visit.keep({on: undefined, held: undefined, sent: undefined});
+		__t.Visit.keep({on: undefined, srv: undefined, sent: undefined});
 		__t.Visit.knew = null;
 	});
 	await soon(Y);
@@ -502,7 +509,7 @@ if (PART === "safe") {
 	await until(open, 9e3);
 	/* a phone that has forgotten everything, without a lock: the switch says how it is */
 	await Y.evaluate(() => {
-		__t.Visit.keep({on: undefined, held: undefined, sent: undefined});
+		__t.Visit.keep({on: undefined, srv: undefined, sent: undefined});
 		__t.Visit.knew = null;
 	});
 	await until(() => Y.evaluate(() => __t.Visit.mem.on === true), 9e3);
@@ -515,6 +522,180 @@ if (PART === "safe") {
 	await ok("a stopped student: the stop is known", await Y.evaluate(() => !!__t.Safe.ban() && !__t.Visit.on));
 	await W(600);
 	await ok("…still finds the switch, and can close the home with it", (await see(Y, "#pvHome", 4000)) && (await Y.evaluate(() => (document.getElementById("homeOn").click(), __t.Visit.line.then(() => true)))) && !(await open()), await Y.evaluate(() => JSON.stringify([__t.Visit.mem, __t.msgs.slice(-2)])));
+}
+
+if (PART === "lost") {
+	const Y = await user("127.0.0.1", "ゆい", base, {vp: PHONE.viewport}),
+		N = await user("localhost", "ゆい", base, {vp: PHONE.viewport});
+	await ok("both are online", (await online(Y)) && (await online(N)));
+	for (const p of [Y, N]) {
+		await until(() => p.evaluate(() => __t.Friends.ready && !__t.switching && __t.Circle.lv >= 16 && __t.Visit.mem.srv === null), 30e3);
+		await toTown(p);
+	}
+	const g = await ghost(),
+		y = await uid(Y),
+		n = await uid(N),
+		friend = async u => {
+			const [a, c] = [u, g.id].sort();
+			await sql(`insert into friendships(a,b,status,requested_by) values('${a}','${c}','accepted','${a}') on conflict do nothing`);
+		},
+		/* what a friend sees, not only what stands in the table */
+		open = async () => /"h"/.test(JSON.stringify(await g.call("homes_open"))),
+		mem = p => p.evaluate(() => JSON.stringify([__t.Visit.mem, __t.Visit.rest, __t.msgs.slice(-3)])),
+		sure = (p, v) => until(() => p.evaluate(v => __t.Visit.mem.srv === v, v), 9e3),
+		wish = p => p.evaluate(() => __t.Visit.mem.on),
+		later = p => p.evaluate(() => (__t.Visit.rest.at = 0)),
+		text1 = p => p.evaluate(() => (__t.Safe.card(), [document.getElementById("homeOn").checked, document.getElementById("homeP").textContent].join()));
+	await friend(y);
+	for (const p of [Y, N]) await p.evaluate(() => __t.Friends.refresh());
+	/* what happens to the requests about the own home: "" nothing, "lose": the server hears it, the answer gets lost, "cut": it never arrives, "wait": it is held until let go. on: only this word */
+	let mode = "",
+		word = null,
+		held = [];
+	const line = p => p.route(/rpc\/home_(save|state)/, async r => {
+			const v = r.request().postDataJSON()?.p?.on,
+				k = r.request().url().includes("home_state") ? "state" : v;
+			if (!mode || (word !== null && word !== k)) return r.continue();
+			if (mode === "cut") return r.abort();
+			if (mode === "lose") {
+				await r.fetch();
+				return r.abort();
+			}
+			await new Promise(go => held.push(go));
+			await r.continue();
+		}),
+		free = () => {
+			mode = "";
+			for (const go of held.splice(0)) go();
+		};
+	await line(Y);
+	/* ---- 見せる, and the answer gets lost ---- */
+	[mode, word] = ["lose", true];
+	await Y.evaluate(() => __t.Visit.show(true));
+	mode = "";
+	await ok("見せる without an answer: the switch stays off, and it is said that it did not work", (await wish(Y)) !== true && (await said(Y, "うまくいきませんでした")), await mem(Y));
+	await ok("…so the home that has opened all the same is closed again at once", !!(await until(async () => !(await open()), 5e3)) && !!(await sure(Y, false)), await mem(Y));
+	await Y.evaluate(() => __t.Visit.show(true));
+	await ok("once more on a good line: open", (await open()) && (await wish(Y)) === true);
+	/* ---- 見せない, and nothing arrives ---- */
+	[mode, word] = ["cut", null];
+	await Y.evaluate(() => (__t.msgs.length = 0, __t.Visit.show(false)));
+	await ok("見せない on a dead line: the switch is off, and it says honestly that friends will see nothing as soon as there is a connection", (await wish(Y)) === false && (await said(Y, "つながりしだい")) && (await text1(Y)) === "false,つながりしだい、だれにも見えなくなります", (await text1(Y)) + " " + (await mem(Y)));
+	await W(2500);
+	const n1 = (await calls("home_save")).length;
+	mode = "";
+	await W(3000);
+	await ok("…it is not tried every second", (await calls("home_save")).length === n1);
+	await later(Y);
+	await ok("…it is tried until the server has heard it", !!(await until(async () => !(await open()), 5e3)) && !!(await sure(Y, false)) && /^false,見えるのは/.test(await text1(Y)), await text1(Y));
+	/* the same, and the phone is put away: the pause does not count */
+	await Y.evaluate(() => __t.Visit.show(true));
+	await ok("open again", await open());
+	mode = "cut";
+	await Y.evaluate(() => __t.Visit.show(false));
+	mode = "";
+	await Y.evaluate(() => __lock(true));
+	await ok("the phone is put away: it is sent at that moment", !!(await until(async () => !(await open()), 3e3)), await mem(Y));
+	await Y.evaluate(() => __lock(false));
+	await online(Y);
+	/* ---- the lock for families, quickly on and off ---- */
+	await Y.evaluate(() => __t.Visit.show(true));
+	await lock(Y, true);
+	await ok("lock: closed within seconds", !!(await until(async () => !(await open()), 4e3)), await mem(Y));
+	await lock(Y, false);
+	await ok("no lock any more: open again within seconds", !!(await until(open, 4e3)), await mem(Y));
+	await lock(Y, true);
+	await ok("the lock again, a moment later: closed within seconds, too", !!(await until(async () => !(await open()), 4e3)), await mem(Y));
+	/* the lock is taken off, and while the home opens again 見せない is pressed */
+	[mode, word] = ["wait", true];
+	await lock(Y, false);
+	await until(() => held.length, 5e3);
+	const press = Y.evaluate(() => __t.Visit.show(false));
+	await W(600);
+	free();
+	await press;
+	await W(1500);
+	await ok("見せない while the home was opening again after the lock: closed, and the switch is off", !(await open()) && (await wish(Y)) === false && !!(await sure(Y, false)), await mem(Y));
+	/* the answer to the opening after the lock gets lost, and the lock comes back */
+	await Y.evaluate(() => __t.Visit.show(true));
+	await lock(Y, true);
+	await until(async () => !(await open()), 4e3);
+	[mode, word] = ["lose", true];
+	await lock(Y, false);
+	await until(open, 4e3);
+	await W(500);
+	mode = "";
+	const lostOne = await open();
+	await lock(Y, true);
+	await ok("the answer to the opening after the lock got lost, then the lock again: closed", lostOne && !!(await until(async () => !(await open()), 4e3)), await mem(Y));
+	/* locked and at once put away */
+	await lock(Y, false);
+	await until(open, 25e3);
+	await ok("the wish of the student has outlived all this", (await open()) && (await wish(Y)) === true, await mem(Y));
+	await Y.evaluate(() => {
+		__t.P.lock = {s: "a".repeat(32), h: "b".repeat(64), at: Date.now(), n: 0, w: 0, free: 0};
+		__lock(true);
+	});
+	await ok("locked, and the phone put away in the same moment: closed", !!(await until(async () => !(await open()), 3e3)), await mem(Y));
+	await Y.evaluate(() => __lock(false));
+	await lock(Y, false);
+	await online(Y);
+	await until(open, 9e3);
+	/* ---- a phone that knows nothing, and the question fails ---- */
+	const blank = () => Y.evaluate(() => {
+		__t.Visit.keep({on: undefined, srv: undefined, sent: undefined});
+		__t.Visit.knew = null;
+		__t.Visit.rest.k = null;
+	});
+	[mode, word] = ["cut", "state"];
+	await blank();
+	await W(2500);
+	const n2 = (await calls("home_state")).length;
+	mode = "";
+	await later(Y);
+	await ok("the question how it is has failed: asked again, and the switch is on", !!(await until(async () => (await wish(Y)) === true, 5e3)) && (await calls("home_state")).length > n2, await mem(Y));
+	mode = "cut";
+	await blank();
+	await lock(Y, true);
+	await ok("the same under the lock: closed even so", !!(await until(async () => !(await open()), 5e3)), await mem(Y));
+	mode = "";
+	await lock(Y, false);
+	await later(Y);
+	await until(async () => (await wish(Y)) !== undefined, 9e3);
+	/* ---- two windows that both do not know it for certain ---- */
+	await Y.evaluate(() => __t.Visit.show(true));
+	const Y2 = await user("127.0.0.1", "ゆい", base, {ctx: Y.context(), vp: PHONE.viewport});
+	await until(() => Y2.evaluate(() => __t.Presence.online && __t.Circle.lv >= 16), 40e3);
+	await Y.evaluate(() => (__t.Visit.keep({srv: undefined}), (__t.Visit.rest.k = null)));
+	await ok("two windows find out together", !!(await until(() => Y.evaluate(() => __t.Visit.mem.srv === true), 25e3)) && (await open()), await mem(Y));
+	await Promise.all([Y.evaluate(() => __t.Visit.show(true)), Y2.evaluate(() => __t.Visit.show(false))]);
+	await W(4000);
+	await ok("見せる in one window and 見せない in the other at the same time: the switch says what is there", (await open()) === (await wish(Y)) && (await wish(Y)) === (await wish(Y2)), await mem(Y));
+	await Y2.close();
+	await Y.evaluate(() => __t.Visit.show(true));
+	await ok("open", await open());
+	/* ---- the move to a new phone that knows of its own empty account ---- */
+	await ok("the new phone has asked for itself: nobody has answered there yet", (await N.evaluate(() => JSON.stringify([__t.Visit.mem.on, __t.Visit.mem.srv]))) === "[null,null]", await mem(N));
+	await friend(n);
+	const code = await Y.evaluate(async () => (await __t.Move.make()) || __t.Move.mine.code);
+	await N.evaluate(async code => {
+		const x = await __t.Move.take(code);
+		if (typeof x === "string") throw new Error(x);
+		__t.Move.put(x);
+	}, code).catch(e => /context|navigat/i.test(e.message) || console.log("     " + e.message));
+	await N.waitForFunction(() => window.__t?.Friends.ready, null, {timeout: 60e3});
+	await until(() => N.evaluate(() => __t.Presence.online && __t.Circle.lv >= 16), 30e3);
+	await ok("after the move the new phone knows that the home is open", !!(await until(async () => (await wish(N)) === true, 9e3)) && (await open()), await mem(N));
+	await lock(N, true);
+	await ok("…and its lock closes it", !!(await until(async () => !(await open()), 5e3)), await mem(N));
+	await lock(N, false);
+	await until(open, 9e3);
+	/* ---- this phone is emptied ---- */
+	await N.evaluate(() => {
+		__t.Wipe.draw();
+		__t.Wipe.phone();
+	}).catch(() => {});
+	await ok("a phone that is emptied closes the home first", !!(await until(async () => !(await open()), 9e3)));
 }
 
 if (PART === "near") {
@@ -592,6 +773,108 @@ if (PART === "near") {
 	await S.evaluate(() => __t.Visit.end());
 	await ready(S, "room:grand");
 	await ok("back from the visit on the same chair", !!(await until(() => S.evaluate(() => __t.P.seat === 20), 9e3)), await S.evaluate(() => __t.P.seat));
+}
+
+if (PART === "turn") {
+	const [Y, S] = await two();
+	await ready(S, "town");
+	await pals(Y, S);
+	/* a lamp and trees before the door: some of them have to give way */
+	await garden(Y, [["lamp", 2, 6, 0], ["lamp", 3, 6, 0], ["tree", 4, 6, 0], ["lamp", 5, 6, 0], ["tree", 5, 5, 0], ["sakura", 1, 6, 0], ["bench", 12, 12, 0]]);
+	await Y.evaluate(() => __t.Visit.show(true));
+	const h = await handle(Y),
+		now = () => S.evaluate(() => JSON.stringify({place: __t.placeId(), seat: __t.P.seat, phase: __t.S.phase, switching: __t.switching, going: __t.Visit.going, way: !document.getElementById("travel").hidden, reward: !document.getElementById("reward").hidden, sheet: !document.getElementById("hudL").classList.contains("min")})),
+		walking = () => until(() => S.evaluate(() => __t.switching && __t.visiting()), 15e3),
+		quiet = () => until(() => S.evaluate(() => !__t.switching && !__t.Visit.going && document.getElementById("travel").hidden), 60e3),
+		set = () => S.evaluate(h => void __t.Visit.go(h), h);
+	/* ---- Back on the way ---- */
+	const url = S.url();
+	await set();
+	await walking();
+	await S.evaluate(() => history.back());
+	await ok("Back on the way: the cover says that one goes back", !!(await until(async () => /もとの場所にもどっています/.test(await text(S, "#travel")), 9e3)), await text(S, "#travel"));
+	await quiet();
+	await ready(S, "town");
+	await ok("…and one is where one was, the app is still open", (await S.evaluate(() => __t.placeId())) === "city" && S.url() === url, await now());
+	let late = null;
+	await S.route("**/rpc/home_visit", async r => {
+		await new Promise(go => (late = go));
+		await r.continue().catch(() => {});
+	});
+	await set();
+	await W(900);
+	const cover = await text(S, "#travel");
+	await S.evaluate(() => history.back());
+	await ok("Back while the answer is still on its way: the cover goes at once, one stays", /向かっています/.test(cover) && !!(await until(() => S.evaluate(() => document.getElementById("travel").hidden && !__t.Visit.going), 3e3)) && (await S.evaluate(() => __t.placeId())) === "city" && S.url() === url, await now());
+	late();
+	await S.unroute("**/rpc/home_visit");
+	await W(1500);
+	await ok("…also when the answer comes in the end", (await S.evaluate(() => __t.placeId())) === "city" && (await S.evaluate(() => document.getElementById("travel").hidden)), await now());
+	/* ---- the card after a session ---- */
+	await S.evaluate(() => __t.switchMap("class"));
+	await ready(S, "room:class");
+	await until(() => S.evaluate(() => (__t.sit(3), __t.P.seat === 3)), 9e3);
+	const done = async () => {
+		await S.evaluate(() => {
+			__t.start();
+			__t.S.seg -= 26 * 60e3;
+			__t.S.start -= 26 * 60e3;
+		});
+		await see(S, "#rwAgain", 20e3);
+	};
+	await done();
+	await S.evaluate(h => void __t.Visit.go(h), h);
+	await walking();
+	await ok("a visit in the break: the card of the session goes away", !(await S.evaluate(() => document.getElementById("reward").checkVisibility())));
+	/* もう1回集中する on the way: once the page stood still for good here */
+	await S.evaluate(() => void __t.startAgain());
+	const alive = await Promise.race([S.evaluate(() => 1), W(10e3)]);
+	await ok("もう1回集中する on the way: the page goes on", alive === 1);
+	if (!alive) await over();
+	await ok("…back to the own chair, and the next session runs", !!(await until(() => S.evaluate(() => __t.S.phase === "focus" && __t.P.seat === 3 && !__t.visiting()), 60e3)), await now());
+	await ready(S, "room:class");
+	/* ---- はじめる in the garden, after a chair ---- */
+	await S.evaluate(() => {
+		__t.S.seg -= 26 * 60e3;
+		__t.S.start -= 26 * 60e3;
+	});
+	await see(S, "#rwAgain", 20e3);
+	await S.evaluate(() => {
+		__t.S.phase = "idle";
+		document.getElementById("reward").hidden = true;
+	});
+	await until(() => S.evaluate(() => __t.P.seat === 3), 5e3);
+	await S.evaluate(h => void __t.Visit.go(h), h);
+	await there(S);
+	await tap(S, "#m-go");
+	await until(() => S.evaluate(() => !__t.visiting() && !__t.switching), 40e3);
+	await ready(S, "room:class");
+	await W(700);
+	const f = JSON.parse(await now());
+	await ok("はじめる in the garden, after a chair: on the chair again with the sheet open, nothing runs yet", f.seat === 3 && f.phase === "idle" && f.sheet, JSON.stringify(f));
+	await shot(S, "sheet");
+	/* ---- the light and the rim of what gives way ---- */
+	await S.evaluate(h => void __t.Visit.go(h), h);
+	await ready(S, "visit");
+	const full = await S.evaluate(() => __t.Map3D.feet.n);
+	await there(S);
+	await until(() => S.evaluate(() => __t.Map3D.pair().away), 9e3);
+	await W(600);
+	const less = await S.evaluate(() => [__t.Map3D.feet.n, __t.Map3D.pair().away]);
+	await ok("a thing that gives way takes the dark rim at its foot along", less[1] > 0 && less[0] < full, full + " → " + less);
+	/* ---- the friend closes the home while somebody is there ---- */
+	await Y.evaluate(() => __t.Visit.show(false));
+	await S.evaluate(() => (__t.msgs.length = 0, (__t.Visit.openAt = -1e9)));
+	await ok("the friend closes the home: the visit ends, in friendly words", !!(await until(() => S.evaluate(() => !__t.visiting()), 9e3)) && !!(await until(() => said(S, "もとの場所にもどりました"), 40e3)), await now());
+	await quiet();
+	/* ---- the graphics chip gives up while one walks ---- */
+	await Y.evaluate(() => __t.Visit.show(true));
+	await S.evaluate(h => void __t.Visit.go(h), h);
+	await until(() => S.evaluate(() => __t.Map3D.pair?.().step === 1), 60e3);
+	await S.evaluate(() => __t.GL3.r.forceContextLoss());
+	await W(1000);
+	await ok("the graphics chip gives up on the way through the garden: in the new picture the two stand together", !!(await until(() => S.evaluate(() => document.documentElement.dataset.ready === "visit" && __t.Map3D.pair().step === 2), 60e3)), await S.evaluate(() => JSON.stringify([__t.Map3D.pair?.(), __t.No3D.why])));
+	await shot(S, "again");
 }
 
 if (PART === "pics") {

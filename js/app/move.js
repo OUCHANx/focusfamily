@@ -11,6 +11,7 @@ import {CFG} from "./net.js";
 import {Net, Presence} from "./presence.js";
 import {Chat} from "./chat.js";
 import {Friends} from "./friends.js";
+import {Visit} from "./visit.js";
 import {Ask, Safe} from "./safe.js";
 import {Backup, Pack, giveFile, onIos} from "./backup.js";
 export {isKey, Move, Wipe};
@@ -324,7 +325,14 @@ const Move = {
 	async put({g, p_key}) {
 		if (Backup.busy()) return "mvBusy";
 		store.pull("sessions");
-		const back = Backup.write({...Backup.next(g), linkkey: null, undo: null, movekey: {k: p_key, n: 0}});
+		/* visit: what this device knew about the home of its own empty account does not hold for the one that comes */
+		const back = Backup.write({
+			...Backup.next(g),
+			linkkey: null,
+			undo: null,
+			visit: null,
+			movekey: {k: p_key, n: 0}
+		});
 		if (!back) return "bkNoRoom";
 		store.reloading = true; /* from here on this page writes nothing more */
 		for (let i = 0; i < 4; i++) {
@@ -363,7 +371,10 @@ const Move = {
 			if (!/^(PGRST\d+|[0-9A-Z]{5})$/.test(error.code || "") || (c.n = (c.n || 0) + 1) < 5) throw error;
 		}
 		this.forget();
-		if (data === "ok") return msg("m_mvDone");
+		if (data === "ok") {
+			Visit.forget();
+			return msg("m_mvDone");
+		}
 		Ask.show(
 			t("mvIn"),
 			`<p>${esc(t("mvLate"))}</p><div class="askacts"><button type="button" class="btn main" data-in>${esc(t("mvIn"))}</button></div>`
@@ -503,6 +514,7 @@ const Wipe = {
 		if (Backup.busy()) return this.err("mvBusy");
 		for (const x of $("askB").querySelectorAll("button")) x.disabled = true;
 		const mark = store.get("mark", null)?.k;
+		await Visit.bye();
 		/* the empty shell that a moved account leaves behind */
 		if (Presence.left && !Presence.wiped && Presence.sb)
 			await Promise.race([

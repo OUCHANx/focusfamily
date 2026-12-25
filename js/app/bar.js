@@ -269,7 +269,8 @@ const Bar = {
 	async go() {
 		if (switching) return;
 		/* out of a friend's home first to one's own place, then as always */
-		if (visiting()) await Visit.end(S.phase === "idle");
+		const out = visiting();
+		if (out) await Visit.end(S.phase === "idle");
 		const page = this.world(),
 			over = ["drawer", "places", "bcard"].some(isUp) || (isUp("friends") && !WIDE.matches),
 			shown = !over && !$("hudL").hidden && !$("hudL").classList.contains("min");
@@ -279,7 +280,8 @@ const Bar = {
 		if (S.phase === "focus" || S.phase === "exam") return window.setFold?.(page || shown);
 		if (S.phase === "paused") return $("b-resume").click();
 		if (S.phase === "break") return startAgain();
-		if (this.seated()) return $("b-start").click();
+		/* somebody who comes back to the own chair chooses first, like everybody who sits down */
+		if (this.seated()) return out ? this.sheet() : $("b-start").click();
 		if (P.mine) homeSit(true);
 		else if (!(await takeSeat(P.city ? toPeople() || lastRoom() : P.map))) return Visit.mend();
 		this.sheet();

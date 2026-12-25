@@ -299,6 +299,7 @@ const Safe = {
 		/* there is something to show once the server has said how it is, or somebody could come. Who is stopped can still take the home back */
 		show("pvHome", open && (Visit.on ? Visit.mem.on != null || Friends.ids.size : stop && Visit.mem.on));
 		$("homeOn").checked = !!Visit.mem.on;
+		$("homeP").textContent = t(Visit.late ? "vsSoon" : "vsSee");
 		show("pvKid", open && g === false);
 		show("pvAge", open && g == null && Presence.online);
 		show("pvBlk", st);

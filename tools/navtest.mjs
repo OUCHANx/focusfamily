@@ -120,7 +120,7 @@ for (const size of sizes) {
 		await wait(500);
 		await look("more", "b-info");
 		const g = await p.evaluate(() => ({h: [...document.querySelectorAll("#drawer h2")].map(e => e.textContent), n: [...document.querySelectorAll("#drawer [data-go]")].map(e => e.innerText.trim())}));
-		T("b: three groups", g.h.join() === "あなたの町,勉強,アプリ" && g.n.join() === "マイホーム,クローゼット,ストア,クエスト,受験・テスト,カレンダー,物語,音楽,設定,使い方,感想を送る", g);
+		T("b: three groups", g.h.join() === "あなたの町,勉強,アプリ" && g.n.join() === "マイホーム,クローゼット,ストア,クエスト,受験・テスト,カレンダー,物語,音楽,設定,さつえい,使い方,感想を送る", g);
 		await v.tap("#b-info");
 		await wait(300);
 		T("b: a second tap closes it", !(await seen("#drawer")));

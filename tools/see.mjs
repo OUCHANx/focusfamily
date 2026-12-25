@@ -34,6 +34,12 @@ export const SEE = {
 	"設定 data": "#set-data",
 	これまで: "#lgAllP"
 };
+/* what is different where a device draws no 3D (NO3D=1 or OLD=…): the card with the places and the seats stands there */
+export const FLAT = {
+	町: "#no3d:says(入れる場所)",
+	マイホーム: "#no3d:says(家の机に座れます)",
+	見取り図: ""
+};
 /* runs inside the page: is one of them really there to be seen? "#hudL:says(集中中)" must also show these words */
 export const seen = sel =>
 	sel.split(", ").some(one => {

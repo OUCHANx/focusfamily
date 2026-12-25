@@ -116,6 +116,8 @@ Used by the tools above, never run by themselves (`mock-supabase.mjs` can be). F
 | Tool | What it does |
 |---|---|
 | `lib/app.mjs` | serves the app without the live database, opens the browser, looks inside the program; `ready()`: the picture stands, `still()`: the camera has come to rest, `up()`: the program runs |
+| `lib/webkit.mjs` | the engine of Safari for `check.mjs` (`ENGINE=webkit`), what an iPhone draws with; Linux only, the head of the file names the packages |
+| `lib/webkit.py` | the window it draws in |
 | `tap.mjs` | a student who taps with a finger: only what can really be reached counts |
 | `applab.mjs` | the app without 3D and with a clock that can be moved |
 | `roomlab.mjs` | several students against the stand-in server |

@@ -70,14 +70,15 @@ const Calm = {
 	tip: null,
 	calm: () => document.body.classList.contains("calm"),
 	draw(label, clock, sub) {
+		const at =
+			S.phase !== "idle" && !P.city && !(P.mine && !P.homeSit); /* walking about at home in a break */
 		const on =
-			S.phase !== "idle" &&
-			!P.city &&
-			!(P.mine && !P.homeSit) /* walking about at home in a break */ &&
-			!No3D.why &&
+			at &&
 			!$("loading") &&
 			$("hudL").classList.contains("min") &&
 			curView === "room"; /* pages keep their bar */
+		/* without 3D the drawn place takes the room of the seat list until the session is over */
+		$("no3d")?.classList.toggle("run", at);
 		const put = (id, x) => $(id).textContent !== x && ($(id).textContent = x);
 		if (S.phase !== "focus" && S.phase !== "exam") this.tip = null;
 		put("fvPh", label);

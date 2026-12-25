@@ -5665,10 +5665,10 @@ body.fv .stage .sessbar{
 	margin-bottom:var(--space-2)
 }
 /* everything but the block goes 4 s after the last touch */
-.stage>:not(canvas,.fview,.loading,.travel),.over>*{
+.stage>:not(canvas,.no3d,.fview,.loading,.travel),.over>*{
 	transition:opacity var(--t-slow)
 }
-body.calm :is(.stage>:not(canvas,.fview,.loading,.travel,.tags),.over>*),body.calm .tag:not(.sign){
+body.calm :is(.stage>:not(canvas,.no3d,.fview,.loading,.travel,.tags),.over>*),body.calm .tag:not(.sign){
 	opacity:0
 }
 /* what stays is true: the word 見本 over a sample person, in the light letters of this view */
@@ -5677,7 +5677,7 @@ body.calm .stage .tag.sign{
 	border-color:transparent;
 	color:var(--fv-soft)
 }
-body.calm :is(.stage>:not(canvas,.fview,.loading,.travel),.over>*),body.calm :is(.stage>:not(canvas,.fview,.loading,.travel),.over>*) *{
+body.calm :is(.stage>:not(canvas,.no3d,.fview,.loading,.travel),.over>*),body.calm :is(.stage>:not(canvas,.no3d,.fview,.loading,.travel),.over>*) *{
 	pointer-events:none
 }
 @keyframes dusk{
@@ -9040,7 +9040,7 @@ dialog.shopd.shopd:has(>.sh){
 	height:var(--scene-h,100%)
 }
 /* while a place is being made, and on the way to another one: sky, meadow, and its house (sceneSVG("town"), sceneSVG("grand") …) */
-.stage .loading{
+.stage :is(.loading,.n3way){
 	--land:30%;
 	position:absolute;
 	inset:0;
@@ -9050,7 +9050,7 @@ dialog.shopd.shopd:has(>.sh){
 	background:radial-gradient(60% 24% at 4% 102%,var(--sc-grass) 99%,transparent) no-repeat,radial-gradient(70% 26% at 98% 100%,var(--sc-grass) 99%,transparent) no-repeat,linear-gradient(var(--sc-sky1),var(--sc-sky2) calc(100% - var(--land)),var(--sc-grass2) 0);
 	transition:opacity var(--t-slow)
 }
-.stage .loading .scene{
+.stage :is(.loading,.n3way) .scene{
 	position:absolute;
 	inset:auto 0 calc(var(--land) - 1px);
 	height:clamp(140px,24vh,260px);
@@ -9089,7 +9089,7 @@ dialog.shopd.shopd:has(>.sh){
 	pointer-events:none
 }
 @media (max-height:499.98px){
-	.stage .loading{
+	.stage :is(.loading,.n3way){
 		--land:22%}
 	.ld-tm{
 		display:none
@@ -11625,6 +11625,13 @@ details.list summary{
 	padding:var(--space-4) var(--space-4) 0;
 	border-radius:var(--r-l) var(--r-l) 0 0;
 	background:var(--bg)
+}
+/* a running session: only the drawn place, the big clock stands over it */
+.no3d:not(.run) .n3way,.no3d.run>:not(.n3way){
+	display:none
+}
+.stage .no3d.run{
+	overflow:hidden
 }
 .stage .no3d .u-say{
 	margin-top:0

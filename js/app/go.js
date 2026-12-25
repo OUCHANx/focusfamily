@@ -198,14 +198,15 @@ const No3D = {
 	show(why) {
 		this.why = why;
 		if (why !== "net" || navigator.onLine) track1(why === "net" ? "asset_fail" : "gl_fail", {why});
-		if ($("loading")) $("loading").hidden = true;
+		/* gone for good: who waits for the end of the loading picture (an invitation, the big clock) goes on */
+		$("loading")?.remove();
 		let c = $("no3d");
 		if (!c) {
 			c = document.createElement("div");
 			c.id = "no3d";
 			c.className = "no3d";
 			c.setAttribute("role", "status");
-			c.innerHTML = `<div class="scene">${sceneSVG("offline")}</div><div class="n3in"><div class="u-say"><span class="u-tm">${tomoruSVG("happy")}</span><div class="u-bub"><h2></h2><p></p><button type="button" class="btn" id="n3Again"></button></div></div><div class="n3t" id="n3Town"></div></div>`;
+			c.innerHTML = `<div class="n3way"><div class="scene"></div></div><div class="scene">${sceneSVG("offline")}</div><div class="n3in"><div class="u-say"><span class="u-tm">${tomoruSVG("happy")}</span><div class="u-bub"><h2></h2><p></p><button type="button" class="btn" id="n3Again"></button></div></div><div class="n3t" id="n3Town"></div></div>`;
 			/* first in the stage: it stands where the picture would be, every other card opens above it */
 			$("stage").prepend(c);
 			$("n3Again").onclick = () => this.retry(true);
@@ -253,8 +254,14 @@ const No3D = {
 		renderPanel();
 		c.scrollTop = 0;
 	},
-	/* the town as cards: every place can be entered from here */
+	/* the town as cards: every place can be entered from here. While a session runs the house of the place stands under the big clock (Calm), drawn like on the way there */
 	town() {
+		const w = document.querySelector(".n3way .scene"),
+			k = P.mine ? "my" : P.map;
+		if (w.dataset.k !== k) {
+			w.dataset.k = k;
+			w.innerHTML = sceneSVG(k);
+		}
 		const el = $("n3Town"),
 			x = P.city ? placeCards() : "";
 		el.hidden = !P.city;

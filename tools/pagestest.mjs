@@ -522,7 +522,7 @@ await part("i", async () => {
 		ok(`i: ${d} opened without a connection: a short answer and the way back`, r.h === "いまはつながっていません" && !r.app && r.back === srv.url && !r.tel && r.wide <= 0, r);
 		if (d === "privacy/") await shot(v, "offline-page");
 	}
-	await v.tap(".btn.main");
+	await v.tap(".offpage p:last-of-type a");
 	await v.until(() => document.querySelector("#m-go"), null, 60000, "the app");
 	ok("i: and back into the app", true);
 	await v.ctx.close();

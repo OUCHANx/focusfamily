@@ -24,6 +24,7 @@ They end with exit 1 when something is wrong. Time: S = seconds, M = one to thre
 | `seatcheck.mjs` | GitHub | S | the app and the database have the same seats |
 | `sql-test.mjs` | GitHub | M | every schema file, twice, and the rules of the database; `node sql-test.mjs 14` for one part |
 | `sql-test14.mjs` | started by `sql-test.mjs` | M | the part of it for schema14.sql and schema15.sql |
+| `sql-test16.mjs` | started by `sql-test.mjs` | S | the part of it for schema16.sql: visiting the home of a friend |
 | `budget.mjs` | GitHub (`files`), by hand after a change of 3D, pictures or loading | S / L | program, files, first visit and one frame against `docs/design/3d-budget.md` |
 | `firstvisit.mjs` | GitHub | L | from the first tap to the running timer, four sizes, both ways |
 | `check.mjs` | GitHub | L | all screens on a PC and a phone: English, buttons without a name, screens that do not open |

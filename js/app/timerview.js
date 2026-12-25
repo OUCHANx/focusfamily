@@ -3,11 +3,12 @@
 import {Awake, Away, myPhase, pipOpen, renderTodo, todoK, todoKey} from "./todo.js";
 import {I18N} from "./words.js";
 import {$, esc} from "./base.js";
+import {store} from "./store.js";
 import {P, now, setP, subjOf, t, uid} from "./prefs.js";
 import {MAPS, ROOMS} from "./seats.js";
 import {sessions, track} from "./records.js";
-import {MAX_WATCH, PAUSE_MAX, S, endArm, endAt, endReset, fmt, focusMs, goalMs, hasEnd, pausesLeft, saveS, setEndArm,
-	setEndAt, setEndReset, setSetupOpen, setupOpen, target} from "./clock.js";
+import {MAX_WATCH, PAUSE_MAX, RUN, S, endArm, endAt, endReset, fmt, focusMs, goalMs, hasEnd, pausesLeft, saveS,
+	setEndArm, setEndAt, setEndReset, setSetupOpen, setupOpen, target} from "./clock.js";
 import {msg} from "./toast.js";
 import {blkName, check, finish, ownBlocks, ownOf, pause, resume, sayBack, skipBreak, start, startOnce, startOwn,
 	stopExam, strictEnd} from "./timer.js";
@@ -380,6 +381,8 @@ async function takeSeat(id) {
 			for (let i = 0; i < 30 && Presence.online && P.map === id && Presence.okAt < t0; i++)
 				await new Promise(r => setTimeout(r, 100));
 	}
+	/* the phone may have slept on the way (store.awake) */
+	if (!store.awake()) await store.rouse;
 	if (P.map !== id || !inRoom()) return false;
 	return P.seat >= 0 || autoSeat();
 }
@@ -432,8 +435,9 @@ Object.assign(I18N.ja, {endSure: "もう一度押すと終わります"});
 		finish(false);
 	};
 }
+/* a sign of life. A break needs none: it was saved when it began, and must not go over a session that begins in another tab in the same moment */
 setInterval(() => {
-	if (S.phase !== "idle") saveS();
+	if (RUN(S.phase)) saveS();
 }, 30e3);
 /* leaving the page while focusing */
 document.addEventListener("visibilitychange", () => {

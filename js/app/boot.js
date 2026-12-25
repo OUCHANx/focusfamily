@@ -225,6 +225,7 @@ Object.assign(I18N.ja, {
 });
 const ASK_MAX = 12 * 3600e3;
 function recoverAt(hb) {
+	if (RUN(S.phase) && !Tabs.mine()) return;
 	const n0 = sessions.length;
 	setNOW(hb);
 	check();
@@ -304,9 +305,10 @@ if (RUN(S.phase)) {
 	Tabs.boot = true;
 	setAskHold(true);
 	(async () => {
-		const ok = (await Tabs.claim()) || (await new Promise(r => setTimeout(r, 400)), await Tabs.claim());
+		const ok = (await Tabs.sure()) || (await new Promise(r => setTimeout(r, 400)), await Tabs.sure());
 		Tabs.boot = false;
-		if (!ok) return Tabs.mirror();
+		/* refused, but it has been ended meanwhile: then there is nothing to show */
+		if (!ok && RUN(store.get("timer", {}).phase)) return Tabs.mirror();
 		if (!Tabs.fresh()) return;
 		setAskHold(false);
 		pickUp();
@@ -319,7 +321,7 @@ if (RUN(S.phase)) {
 if (S.due) {
 	Shared.hold = true;
 	(async () => {
-		const ok = (await Tabs.claim()) || (await new Promise(r => setTimeout(r, 400)), await Tabs.claim());
+		const ok = (await Tabs.sure()) || (await new Promise(r => setTimeout(r, 400)), await Tabs.sure());
 		Shared.hold = false;
 		if (!S.due) return;
 		if (!ok) Shared.cede();

@@ -335,6 +335,7 @@ const atDesk = () => !!P.mine && !!P.homeSit;
 /* the name of the place: "city", "my" or the room */
 const placeId = () => (P.city ? "city" : P.mine ? "my" : P.map);
 /* another tab changed something: taken over here, except where this tab is in the town */
+store.here.prefs = () => P;
 store.live.prefs = (x, base) => {
 	const here = ["id", "map", "seat", "solo", "city", "mine", "homeSit"],
 		locked = !!P.lock,

@@ -46,6 +46,9 @@ const Tabs = {
 	other: false /* another tab owns the running session */,
 	drop: null,
 	gone: 0 /* since when nobody has had the session */,
+	had: 0 /* the start of the session that this page had last */,
+	late: false /* the session wanted to be saved while nobody knew yet what had become of it (store.awake) */,
+	away: false /* the browser had put this page away as a whole, and the lock was let go */,
 	can: !!navigator.locks?.request,
 	name(v) {
 		try {
@@ -57,14 +60,15 @@ const Tabs = {
 		const o = store.raw("tab");
 		return !o || o === this.id;
 	},
-	/* false (and the sheet) when the running session belongs to another tab, or has been ended there while this one slept */
+	/* false (and the sheet) when the running session belongs to another tab, or has been ended there while this one slept. When only the name of another tab stands there and no session runs
+	   (it waits for the shared start), there is nothing to show */
 	mine() {
-		if (this.boot) return false;
+		if (this.boot || !store.awake()) return false;
 		const run = RUN(S.phase);
 		this.back();
-		if (this.own()) return !run || RUN(S.phase);
-		this.mirror();
-		return false;
+		if (!this.own()) return false;
+		if (RUN(S.phase)) this.had = S.start;
+		return !run || RUN(S.phase);
 	},
 	/* This page slept, or the browser had put it away as a whole (a link, and back again), and let go of the session. What another tab has done with it meanwhile counts, not what stands here:
 	   else a session that was ended there would go on here and be recorded and paid once more. S.hb: when this page saved the session last */
@@ -106,24 +110,35 @@ const Tabs = {
 			return Promise.resolve(true);
 		}
 		return new Promise(res => {
+			let own = null;
 			navigator.locks
 				.request("focusfamily-timer", steal ? {steal: true} : {ifAvailable: true}, lk => {
 					if (!lk) return res(false);
-					this.name(this.id);
+					/* the page has slept while the answer was on its way: another tab may have taken the lock long ago, and its name stays */
+					if (store.awake()) this.name(this.id);
+					else store.rouse.then(() => this.drop === own && this.name(this.id));
 					res(true);
-					return new Promise(r => (this.drop = r));
+					return new Promise(r => (this.drop = own = r));
 				})
 				.catch(() => {
-					/* another tab took the session over */
-					this.drop = null;
+					/* another tab took the session over (or this one asked for it twice, and has it still). What was written there may still be on its way: nothing is done until it is here, then it is looked at (store.woke) */
+					if (this.drop === own) this.drop = null;
 					res(false);
-					this.look();
+					store.doubt();
 				});
 		});
 	},
+	/* claim(), and certain of it. The tab that had the session until now may have written its end in the same moment (store.doubt). And the browser may put this page away meanwhile (a link, and Back), which lets go of the lock: once more */
+	async sure() {
+		while ((await this.claim()) || this.drop) {
+			await store.doubt();
+			if (this.drop || !this.can) return true;
+		}
+		return false;
+	},
 	/* a session starts here: false when one is running in another tab */
 	take() {
-		if (this.other) return false;
+		if (this.other || !store.awake()) return false;
 		const o = store.raw("tab"),
 			T = store.get("timer", {});
 		if (o && o !== this.id && RUN(T.phase) && Date.now() - (T.hb || 0) < 90e3) {
@@ -131,7 +146,8 @@ const Tabs = {
 			return false;
 		}
 		this.name(this.id);
-		this.claim(true);
+		/* the answer comes late, and meanwhile another tab has the session, or it is over: the lock is let go at once, or nobody could go on with it */
+		this.claim(true).then(ok => ok && (this.other || !(RUN(S.phase) || S.due)) && this.release());
 		return true;
 	},
 	release() {
@@ -158,11 +174,12 @@ const Tabs = {
 		if (this.boot) return;
 		const o = store.raw("tab"),
 			T = store.get("timer", {});
+		/* without a name nobody has the running session at this moment: not this page either, when it has none */
 		if (RUN(T.phase)) {
-			if (this.other || (o && o !== this.id)) this.mirror();
-			return;
-		}
-		if (this.other) this.free(T);
+			if (this.other || (o ? o !== this.id : !RUN(S.phase))) this.mirror();
+		} else if (this.other) this.free(T);
+		/* a break has ended in another tab in the moment in which the session began here: that tab could not read of it yet and has written over it. Saved again */
+		else if (o === this.id && RUN(S.phase)) saveS();
 	},
 	/* the session is over: this page is free again */
 	free(T) {
@@ -174,7 +191,7 @@ const Tabs = {
 	},
 	/* the screen with the timer was closed: this one goes on by itself, as soon as it is looked at. A few seconds are left for a screen that only opens again. */
 	async watch() {
-		if (!this.other || document.hidden) {
+		if (!this.other || document.hidden || !store.awake()) {
 			this.gone = 0;
 			return;
 		}
@@ -192,7 +209,9 @@ const Tabs = {
 	async here() {
 		if (!(await this.claim(true))) return;
 		const T = store.get("timer", {});
+		/* it has been ended meanwhile */
 		if (!RUN(T.phase)) {
+			this.release();
 			this.look();
 			return;
 		}
@@ -201,24 +220,67 @@ const Tabs = {
 		/* without locks the page that opens now must find the session free, or it would take its own old number for another tab */
 		if (!this.can) this.name("");
 		location.reload();
+	},
+	/* seen again, or awake again: what has become of the session? A page that had been put away as a whole asks for the lock again (while it still waits for it at its start: boot.js does that) */
+	again() {
+		if (this.other) this.look();
+		else this.back();
+		if (this.away && RUN(S.phase) && !this.other && !this.boot)
+			this.sure().then(ok => {
+				/* it has ended here meanwhile, or another tab has it */
+				if (!RUN(S.phase) || this.other) return ok && this.release();
+				if (ok || !RUN(store.get("timer", {}).phase)) this.fresh();
+				else this.mirror();
+			});
+		this.away = false;
 	}
 };
 $("twinGo").onclick = () => Tabs.here();
-setInterval(() => Tabs.other && Tabs.watch().catch(() => {}), 1e3);
+setInterval(() => {
+	store.awake();
+	if (Tabs.other) Tabs.watch().catch(() => {});
+}, 1e3);
 $("twin").addEventListener("cancel", e => e.preventDefault());
 addEventListener("pagehide", () => {
 	if (RUN(S.phase) && !Tabs.other) Tabs.release();
 });
 /* before every other listener: they save the session and reckon with it */
-addEventListener("visibilitychange", () => document.hidden || Tabs.back(), true);
+addEventListener("visibilitychange", () => store.awake() && !document.hidden && Tabs.again(), true);
 addEventListener("pageshow", e => {
 	if (!e.persisted) return;
-	Tabs.back();
-	if (RUN(S.phase) && !Tabs.other)
-		Tabs.claim().then(ok => {
-			if (!ok) Tabs.mirror();
-		});
+	Tabs.away = true;
+	if (store.awake()) Tabs.again();
 });
+/* a press in the first moment after sleep: the old state would decide about it, so it is done when everything has come */
+let press = null;
+addEventListener(
+	"click",
+	e => {
+		if (!e.isTrusted || store.awake()) return;
+		e.preventDefault();
+		e.stopImmediatePropagation();
+		press = {e, at: performance.now()};
+	},
+	true
+);
+store.woke = () => {
+	if (store.moved()) return;
+	for (const k of STORE_BIG) heard(k);
+	Tabs.again();
+	if (Tabs.late) saveS();
+	loop();
+	/* a moment later: whoever has waited for this goes on first (Tabs.sure) */
+	if (press) setTimeout(pressed);
+};
+const pressed = () => {
+	/* it waits for the next time */
+	if (!press || !store.awake()) return;
+	const {e, at} = press;
+	press = null;
+	/* after one more sleep it is old, and what was pressed can have gone */
+	if (performance.now() - at < 3e3 && e.target.isConnected && e.target.getClientRects().length)
+		e.target.dispatchEvent(new MouseEvent("click", e));
+};
 /* takes over what another tab has written, and draws it */
 const heard = k => {
 	if (!store.pull(k)) return;
@@ -239,17 +301,20 @@ addEventListener("pageshow", e => {
 	if (e.persisted && !store.moved()) for (const k of STORE_BIG) heard(k);
 });
 const saveS = () => {
-	if (Tabs.other) return;
+	Tabs.late = !Tabs.other && !store.awake();
+	if (Tabs.other || Tabs.late) return;
 	const run = RUN(S.phase);
 	if (run) {
 		if (!Tabs.mine()) return;
 		S.at = placeNow();
 	}
 	if (S.phase !== "idle" && !askHold) S.hb = now();
+	const o = store.raw("tab"),
+		T = run || S.due || o === Tabs.id ? {} : store.get("timer", {});
+	/* an old break never goes over a session that has begun in another tab */
+	if (RUN(T.phase) && T.start !== Tabs.had) return Tabs.mirror();
 	/* another tab waits for the shared start: its mark stays in what is saved */
-	const o = !run && !S.due && store.raw("tab"),
-		T = o && o !== Tabs.id ? store.get("timer", {}) : {};
-	store.set("timer", T.due > 0 && T.phase === "idle" ? {...S, due: T.due, off: T.off} : S);
+	store.set("timer", o && T.due > 0 && T.phase === "idle" ? {...S, due: T.due, off: T.off} : S);
 	if (!run && !S.due) Tabs.release();
 };
 const focusMs = () => S.acc + (S.phase === "focus" ? now() - S.seg : 0);

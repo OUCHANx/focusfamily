@@ -6402,7 +6402,7 @@ select 'できました。これで終わりです（schema14.sql）' as "結果
 --   ・まとめに出るのは、グループ全体の合計・目標・3人以上が勉強した日の数・人数だけ。だれが勉強したか、だれがしていないかは返さない。
 --   ・グループの合計は、見る人が知ってよい時間だけを足す（_group_seen）。
 --     招待コードのグループ: 自分と、ボードに出ている人。「ボードに出ない」人の時間は、ほかの人が見る合計にも、日の数にも入らない。
---     公開グループ: 6人以上いるときだけ、ほかの人の時間も足す。1時間単位で、グループに入った次の日の分から。だれかをブロックしても数は変わらない。
+--     公開グループ: 自分と、ボードに出ている人が、合わせて6人以上のときだけ、ほかの人の時間も足す。1時間単位で、グループに入った次の日の分から。だれかをブロックしても数は変わらない。
 --   ・まとめの絵に名前が出るのは、自分で「出してよい」を選んだ人だけ（はじめは出ない。13歳以上だけ）。勉強したかどうかに関係なく、選んだ人みんなが出る。
 --   ・公開グループは知らない人どうしなので、名前は1つも返さない。予定の題も、決まった言葉の中から選ぶ（自由に書けるのは、招待コードだけで入るグループ）。
 --
@@ -6421,11 +6421,12 @@ end $$;
 -- named: まとめの絵に名前を出してよい（本人が決める。グループごと）
 alter table public.group_members add column if not exists named boolean not null default false;
 
--- p_uid がグループの数として見てよいもの（上の決まり）: minutes 合計（分。1人1日600分まで） / days 3人以上が勉強した日の数 / few 公開グループでまだ6人いない（自分の時間だけ）
+-- p_uid がグループの数として見てよいもの（上の決まり）: minutes 合計（分。1人1日600分まで） / days 3人以上が勉強した日の数 / few 公開グループで、合計に入る人がまだ6人いない（自分の時間だけ）
 create or replace function public._group_seen(p_id bigint, p_uid uuid, p_week date) returns table (minutes int, days int, few boolean)
 language sql stable security definer set search_path = public as $$
-  with m as materialized (select x.user_id, x.user_id = p_uid as me, g.is_public as open, _study_day(x.joined_at) as since, count(*) over () as n from group_members x join groups g on g.id = x.group_id where x.group_id = p_id),
-  w as materialized (select m.* from m left join people p on p.user_id = m.user_id where m.me or case when m.open then m.n > 5 else coalesce(p.board, true) and not _blocked(m.user_id, p_uid) end),
+  with m as materialized (select x.user_id, x.user_id = p_uid as me, g.is_public as open, _study_day(x.joined_at) as since, count(*) over () as n from group_members x join groups g on g.id = x.group_id left join people p on p.user_id = x.user_id
+    where x.group_id = p_id and (x.user_id = p_uid or coalesce(p.board, true))),
+  w as materialized (select * from m where me or case when open then n > 5 else not _blocked(user_id, p_uid) end),
   d as materialized (select w.me, w.open, x.day, x.minutes from _week_days((select array_agg(user_id) from w), p_week) x join w on w.user_id = x.user_id where w.me or not w.open or x.day > w.since)
   select (coalesce(sum(d.minutes) filter (where d.me or not d.open), 0) + coalesce(sum(d.minutes) filter (where not d.me and d.open), 0) / 60 * 60)::int,
     (select count(*) from (select 1 from d group by day having count(*) >= 3) y)::int, coalesce((select bool_or(open and n <= 5) from m), false) from d;

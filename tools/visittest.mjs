@@ -927,10 +927,11 @@ if (PART === "lost") {
 	await until(() => Z.evaluate(() => __t.Friends.ready && !__t.switching && __t.Circle.lv >= 16), 30e3);
 	const z = await uid(Z),
 		at = async u => (await sql(`select shown from homes where user_id='${u}'`))[0]?.shown,
-		empty = p => p.evaluate(async () => {
+		empty = (p, first) => p.evaluate(async first => {
+			if (first) Object.assign(__t.Presence, first);
 			await __t.Wipe.phone();
 			return document.querySelector("#askB [data-e=phone]")?.textContent || "";
-		}).catch(() => "gone"),
+		}, first).catch(() => "gone"),
 		fresh = async (p, u) => {
 			await until(() => p.evaluate(() => !!window.__t), 30e3);
 			return !!(await until(() => p.evaluate(u => __t.Presence.uid && __t.Presence.uid !== u, u), 30e3));
@@ -957,9 +958,12 @@ if (PART === "lost") {
 	await N.context().setOffline(false);
 	await ok("…the open sheet follows the connection: without one the data on the server cannot be deleted, and the button comes back with it", off && !!(await until(async () => (await one(N)) === "true,false", 40e3)), await one(N));
 	/* on the same sheet: the line has gone and is back, and the page would only notice it after its next try */
-	await N.evaluate(() => Object.assign(__t.Presence, {lost: true, fails: 3, waitMs: 60e3, triedAt: performance.now()}));
+	const lost = {lost: true, fails: 3, waitMs: 60e3, triedAt: 1e9};
+	await until(() => N.evaluate(() => !__t.Presence.busy && __t.Presence.online), 20e3);
+	await N.evaluate(x => Object.assign(__t.Presence, x), lost);
+	/* once more in the moment of the press: a round that was still on its way may have found the line again */
 	const gone = !!(await until(async () => (await one(N)) === "false,true", 5e3)),
-		back = await empty(N);
+		back = await empty(N, {...lost, triedAt: 0});
 	await ok("…pressed when the line is back it says first that the data on the server can go too, and nothing is lost yet", gone && /いまは1も押せます/.test(back) && (await one(N)) === "true,false" && (await uid(N)) === n && (await open()), back);
 	await empty(N);
 	await ok("…then it closes the home first, and everything goes", !!(await until(async () => !(await open()), 9e3)) && (await fresh(N, n)));

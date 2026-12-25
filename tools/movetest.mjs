@@ -511,9 +511,12 @@ try {
 			return [b.top > d.top + 40, e.bottom <= d.bottom + 1, e.top >= b.bottom, e.bottom <= two.top];
 		});
 		ok("…right under the button of 1, and both are in sight", place, [true, true, true, true]);
-		await D.evaluate(() => Object.assign(__t.Presence, {lost: true, fails: 3, waitMs: 60e3, triedAt: performance.now()}));
+		await until(() => D.evaluate(() => !__t.Presence.busy && !__t.Presence.dueAt), 20e3);
+		await D.evaluate(() => Object.assign(__t.Presence, {lost: true, fails: 3, waitMs: 60e3, triedAt: 1e9}));
 		await W(2500);
 		ok("…1 can be pressed once more, although the page believes that it is offline", [await D.evaluate(() => __t.Presence.online), await see(D, "[data-w=server]")], [false, true]);
+		await D.evaluate(() => (__t.Presence.triedAt = 0));
+		await until(() => D.evaluate(() => __t.Presence.online), 20e3);
 		await D.setViewportSize(vp);
 		/* by the keyboard; the server takes its time, and the sheet is closed meanwhile */
 		await D.unroute(DEL);

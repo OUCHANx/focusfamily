@@ -187,6 +187,8 @@ await part("c", async () => {
 	ok("c: the numbers go without the nickname", rows.some(r => r[0] === "events") && !JSON.stringify(rows).includes("ひみつの名前"), rows);
 	await v.p.evaluate(() => document.querySelector(".helpers").scrollIntoView());
 	await v.tap(".helpers summary");
+	/* right after the start on a busy computer the app holds a press back for a moment */
+	await v.until(() => document.querySelector(".helpers").open, null, 15000, "the open list");
 	await v.p.evaluate(() => document.querySelector(".helpers").scrollIntoView({block: "end"}));
 	await wait(400);
 	await shot(v, "settings");

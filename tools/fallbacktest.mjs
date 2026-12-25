@@ -1,5 +1,5 @@
 /* What happens when a 3D file cannot be loaded: the app must still start, show a town whose buildings can be entered and let the student into a room.
-   node fallbacktest.mjs      pictures in tools/shots/fallback/ */
+   node fallbacktest.mjs [part of a name]     pictures in tools/shots/fallback/ */
 import fs from "fs";
 import path from "path";
 import {fileURLToPath} from "url";
@@ -7,7 +7,7 @@ import {ready} from "./lib/app.mjs";
 import * as T from "./scenes.mjs";
 const HERE = path.dirname(fileURLToPath(import.meta.url)), OUT = path.join(HERE, "shots", "fallback"), wait = ms => new Promise(r => setTimeout(r, ms));
 fs.mkdirSync(OUT, {recursive: true});
-/* name: [files that fail, files that must be asked for, files that must not be asked for before a room opens] */
+/* name: [files that fail, files that must be asked for, files that must not be asked for before a room opens, what I wear, where the line goes, the browser runs no WebAssembly] */
 const CASES = {
 	"nothing-fails": [[], ["chibi.glb", "plaza.glb", "houses.glb", "library.glb"], ["wardrobe.glb", "town.glb"]],
 	"new-town-and-people-fail": [["plaza.glb", "chibi.glb"], ["town.glb"], ["wardrobe.glb"]],
@@ -20,11 +20,18 @@ const CASES = {
 	   For the way into the room it is back */
 	"the-line-goes": [[], ["houses.glb"], [], null, "houses.glb"],
 	/* the line goes some seconds after the town stands: the first room opens all the same */
-	"the-line-goes-in-town": [[], [], [], null, "town"]
+	"the-line-goes-in-town": [[], [], [], null, "town"],
+	/* Chrome 92 to 96 with the policy line of the page: nothing packed can be opened, so nothing of it is loaded (only chibi.glb: a line in the head of the page asks for it) */
+	"no-webassembly": [[], [], ["plaza.glb", "houses.glb", "library.glb", "town.glb", "wardrobe.glb"], null, "", true]
+};
+const plain = () => {
+	const no = function () { throw new WebAssembly.CompileError("Wasm code generation disallowed by embedder"); };
+	Object.assign(WebAssembly, {Module: no, instantiate: async () => no(), compile: async () => no(), instantiateStreaming: async () => no()});
 };
 const b = await T.launch(), {default: sharp} = await import("sharp");
 let bad = 0;
-for (const [name, [fail, must, never, look, cut]] of Object.entries(CASES)) {
+for (const [name, [fail, must, never, look, cut, old]] of Object.entries(CASES)) {
+	if (process.argv[2] && !name.includes(process.argv[2])) continue;
 	let gone = false, armed = cut;
 	const asked = [], note = f => { if (f.endsWith(".glb")) asked.push(f); return f; }, last = u => u.split("/").pop();
 	/* no line is no answer at all: a "not found" would lie in the browser's own store afterwards */
@@ -32,6 +39,7 @@ for (const [name, [fail, must, never, look, cut]] of Object.entries(CASES)) {
 	const srv = T.serve(path.resolve(HERE, ".."), {block: u => fail.includes(note(last(u))), on: line});
 	const ctx = await b.newContext({viewport: {width: 1000, height: 700}, locale: "ja-JP", timezoneId: "Asia/Tokyo", serviceWorkers: "block", bypassCSP: true /* serve() writes into the page */}), problems = [];
 	await ctx.addInitScript(T.freezeInit, {scene: "town", look: look || {hair: 0, hc: 0, skin: 0}, sessions: true, at: 12});
+	if (old) await ctx.addInitScript(plain);
 	const p = await ctx.newPage(); p.on("pageerror", e => problems.push("error: " + e.message));
 	await p.goto(`http://127.0.0.1:${srv.port}/index.html#room`);
 	const stands = what => ready(p, what).catch(e => problems.push(e.message));

@@ -16,7 +16,8 @@ const CASES = {
 	"everything-fails": [["plaza.glb", "chibi.glb", "library.glb", "houses.glb", "props.glb", "kaykit.glb", "kit.glb", "town.glb"], [], []],
 	/* I wear something from the wardrobe and it does not come: then something else stands in */
 	"wardrobe-fails": [["wardrobe.glb"], ["wardrobe.glb"], ["town.glb"], {hair: 6, hc: 0, skin: 0, hat: "beret", glasses: "round"}],
-	/* the line goes while the houses are on their way, and nothing at all arrives after that: the plain village stands there. For the way into the room it is back */
+	/* the line goes while the houses are on their way (the program is here by then), and nothing at all arrives after that: the plain village stands there.
+	   For the way into the room it is back */
 	"the-line-goes": [[], ["houses.glb"], [], null, "houses.glb"],
 	/* the line goes some seconds after the town stands: the first room opens all the same */
 	"the-line-goes-in-town": [[], [], [], null, "town"]
@@ -24,8 +25,8 @@ const CASES = {
 const b = await T.launch(), {default: sharp} = await import("sharp");
 let bad = 0;
 for (const [name, [fail, must, never, look, cut]] of Object.entries(CASES)) {
-	let gone = false;
-	const asked = [], srv = T.serve(path.resolve(HERE, ".."), {block: u => { const f = u.split("/").pop(); if (f.endsWith(".glb")) asked.push(f); if (f === cut) gone = true; return gone || fail.includes(f); }});
+	let gone = false, armed = cut;
+	const asked = [], srv = T.serve(path.resolve(HERE, ".."), {block: u => { const f = u.split("/").pop(); if (f.endsWith(".glb")) asked.push(f); return gone || fail.includes(f); }, on: async (q, s, u) => { if (armed && u.endsWith("/" + armed)) { armed = ""; await wait(4000); gone = true; } }});
 	const ctx = await b.newContext({viewport: {width: 1000, height: 700}, locale: "ja-JP", timezoneId: "Asia/Tokyo", serviceWorkers: "block", bypassCSP: true /* serve() writes into the page */}), problems = [];
 	await ctx.addInitScript(T.freezeInit, {scene: "town", look: look || {hair: 0, hc: 0, skin: 0}, sessions: true, at: 12});
 	const p = await ctx.newPage(); p.on("pageerror", e => problems.push("error: " + e.message));

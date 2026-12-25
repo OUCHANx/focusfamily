@@ -24,6 +24,7 @@
 import fs from "fs";
 import http from "http";
 import path from "path";
+import {createHash} from "crypto";
 import {chromium} from "playwright-core";
 import {ROOT, programOf} from "../source.mjs";
 import {DIR, order, split} from "../parts.mjs";
@@ -125,7 +126,7 @@ function changed({root, inside, last, change = []}) {
 		if (n !== 1) throw new Error(`the app has changed: this text stands there ${n} times instead of once: ${a.slice(0, 120)}`);
 		out[at[0]] = out[at[0]].replace(a, typeof b === "function" ? b : () => b);
 	}
-	if (!inside && !last) return out;
+	if (!inside && !last) return numbered(out);
 	const html = out["index.html"].replace(POLICY, "");
 	if (!chain) {
 		const end = html.lastIndexOf("</script>"),
@@ -136,6 +137,19 @@ function changed({root, inside, last, change = []}) {
 		const boot = `${DIR}/${chain.at(-1)}.js`;
 		for (const [f, src] of Object.entries(out)) if (f.startsWith(DIR)) out[f] = names(f, src).then(x => src + x + (f === boot && last ? `window.__in(${JSON.stringify(last)});\n` : ""));
 	}
+	return numbered(out);
+}
+/* the number behind ?v= belongs to the text that is really handed out: the offline worker compares the two (right() in worker.js) */
+export const number = text => createHash("sha256").update(text).digest("hex").slice(0, 6);
+function numbered(out) {
+	const page = out["index.html"],
+		parts = Object.keys(out).filter(f => f !== "index.html");
+	out["index.html"] = Promise.all(parts.map(async f => [f, number(await out[f])])).then(all =>
+		all.reduce((html, [f, now]) => {
+			const was = html.split(`"${f}": "`)[1]?.split('"')[0];
+			return was && was !== now ? html.replace(`"${f}": "${was}"`, `"${f}": "${now}"`).replaceAll(`${f}?v=${was}`, `${f}?v=${now}`) : html;
+		}, page)
+	);
 	return out;
 }
 export function site(o = {}) {

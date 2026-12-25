@@ -30,6 +30,7 @@ They end with exit 1 when something is wrong. Time: S = seconds, M = one to thre
 | `check.mjs` | GitHub | L | all screens on a PC and a phone: English, buttons without a name, screens that do not open |
 | `letterstest.mjs` | GitHub | L | 文字のきせかえ and the clock faces |
 | `weartest.mjs` | GitHub | L | closet and character creator: choose, try on, go back |
+| `flattest.mjs` | GitHub | M | a device that draws no 3D: seats as a list, the same timer, a browser that is too old |
 | `hqtest.mjs` | GitHub | L | the 3D in full quality; the others see the light one |
 | `sessiontest.mjs` | GitHub, in three parts | XL | the timer from the start to the reward |
 | `audit.mjs` | by hand: anything people see | XL | 8 widths: overflow, contrast, tap areas, names, covered buttons (every count 0; it does not exit with 1) |

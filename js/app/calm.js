@@ -71,7 +71,11 @@ const Calm = {
 	calm: () => document.body.classList.contains("calm"),
 	draw(label, clock, sub) {
 		const at =
-			S.phase !== "idle" && !P.city && !(P.mine && !P.homeSit); /* walking about at home in a break */
+			S.phase !== "idle" &&
+			!P.city &&
+			!(P.mine && !P.homeSit) /* walking about at home in a break */ &&
+			/* without 3D the next seat is picked from the list, also in a break */
+			!(No3D.why && S.phase === "break" && !P.mine && P.seat < 0);
 		const on =
 			at &&
 			!$("loading") &&

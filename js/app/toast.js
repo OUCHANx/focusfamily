@@ -82,7 +82,7 @@ const Slot = {
 		/* everything is taken: over a panel then, where it covers the least that can be pressed: in the middle or, beside the ✕ of a head, at an edge */
 		const B = this.things(false);
 		if (el === $("toast")) delete el.dataset.low;
-		let best = {x, y: low},
+		let best = {x, y: low, over: true},
 			least = Infinity;
 		for (const x2 of [x, this.EDGE, innerWidth - this.EDGE - w]) {
 			const T = B.filter(r => r.left < x2 + w + 2 && r.right > x2 - 2);
@@ -93,7 +93,7 @@ const Slot = {
 				);
 				if (c < least) {
 					least = c;
-					best = {x: x2, y};
+					best = {x: x2, y, over: true};
 				}
 			}
 		}
@@ -122,6 +122,7 @@ const Slot = {
 		s.top = Math.round(p.y) + "px";
 		/* the list that ends above the message gets its height back when the message has moved away */
 		if (el.dataset.low && s.top !== y0) Float.later();
+		return !!p.over;
 	}
 };
 /* one message at a time: a new one replaces the old. While a session runs, only messages about it and answers to the student's own tap appear; the others wait until it is over */
@@ -247,7 +248,8 @@ const Toast = {
 			return clearInterval(this.at);
 		}
 		this.home();
-		Slot.put(el);
+		/* no free place: the panel of the break says that it is a break, so this message is not laid over it */
+		if (Slot.put(el) && this.key === "m_break") this.hide();
 	},
 	later() {
 		clearTimeout(this.nextT);

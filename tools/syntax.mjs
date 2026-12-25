@@ -1,7 +1,8 @@
 /* Can the browser read every program? Checks the scripts inside index.html and admin.html, js/ with all its folders, config.js, worker.js, sw.js, the tools and the JSON files. Exit 1 with the place of the mistake.
    And can an OLDER browser read them, too? The oldest we promise is Safari 15.4 (an iPhone of 2016 with its last iOS): everything works there but the 3D picture, which needs Safari 16.4.
    One pattern that looks back, "(?<=x)", was once enough: no student with such an iPhone could open the app. What the check looks for stands in the table LATER.
-   Not seen: rules of the style sheet, and a new object that is neither called with "new" nor named here. The real try is the walk in an old engine.
+   The style sheet is read for the table CSS: a value that an older Safari does not know needs an older line before it, and @supports when it holds var() (such a line is never skipped).
+   Not seen: a new object, event or property that is not named here, and a rule that only looks worse without its new word (text-wrap, overscroll-behavior). The real try is the walk in an old engine.
      node syntax.mjs            (ROOT=/other/checkout for another copy) */
 import fs from "fs";
 import os from "os";
@@ -15,14 +16,27 @@ const LATER = {
 	calls: {
 		with: "16", toSorted: "16", toReversed: "16", toSpliced: "16", isWellFormed: "16.4", toWellFormed: "16.4", fromAsync: "16.4", groupBy: "17.4", withResolvers: "17.4", union: "17", intersection: "17",
 		difference: "17", symmetricDifference: "17", isSubsetOf: "17", isSupersetOf: "17", isDisjointFrom: "17", getOrInsert: "26.2", getOrInsertComputed: "26.2", checkVisibility: "17.4", showPopover: "17",
-		hidePopover: "17", togglePopover: "17", startViewTransition: "18", moveBefore: "nowhere yet", scrollIntoViewIfNeeded: "never everywhere", setHTMLUnsafe: "17.4", getHTML: "18", requestIdleCallback: "26"
+		hidePopover: "17", togglePopover: "17", startViewTransition: "18", moveBefore: "nowhere yet", scrollIntoViewIfNeeded: "never everywhere", setHTMLUnsafe: "17.4", getHTML: "18", requestIdleCallback: "26", showPicker: "16", requestSubmit: "16", createConicGradient: "16.1",
+		attachInternals: "16.4", toBase64: "18.2", fromBase64: "18.2"
 	},
-	made: {OffscreenCanvas: "16.4", CompressionStream: "16.4", DecompressionStream: "16.4", CSSStyleSheet: "16.4", URLPattern: "26", CloseWatcher: "nowhere yet", Highlight: "17.2"}
+	made: {OffscreenCanvas: "16.4", CompressionStream: "16.4", DecompressionStream: "16.4", CSSStyleSheet: "16.4", URLPattern: "26", CloseWatcher: "nowhere yet", Highlight: "17.2"},
+	/* a name of a certain object, called or not */
+	of: {
+		"AbortSignal.any": "17.4", "AbortSignal.timeout": "16", "Promise.try": "18.2", "RegExp.escape": "18.2", "Iterator.from": "18.4", "Intl.DurationFormat": "16.4", "document.adoptedStyleSheets": "16.4",
+		"navigator.userActivation": "16.4", "navigator.wakeLock": "16.4", "screen.orientation": "16.4", "HTMLScriptElement.supports": "16"
+	}
+};
+/* the same for the style sheet: in a value, in a selector */
+const CSS = {
+	value: [[/color-mix\(/, "16.2"], [/light-dark\(/, "17.5"], [/\blinear\(/, "17.2"], [/[\d.]cq(w|h|i|b|min|max)\b/, "16"], [/[\d.]r?lh\b/, "16.4"]],
+	selector: [[/:modal/, "15.6"], [/:popover-open/, "17"], [/:user-(in)?valid/, "16.5"], [/:dir\(/, "16.4"]]
 };
 /* asked for before it is used, or part of the 3D picture. file name: why */
 const ASKED = {
 	"js/app/scene3d.js with": "runs only where three.js can be loaded: Safari 16.4",
 	"js/app/files3d.js DecompressionStream": "opens the files of the 3D picture",
+	"js/app/todo.js navigator.wakeLock": "asks \"wakeLock\" in navigator",
+	"js/app/go.js HTMLScriptElement.supports": "asks supports?.()",
 	"js/app/toast.js showPopover": "asks if (el.showPopover)",
 	"js/app/toast.js hidePopover": "asks if (el.popover)",
 	"js/app/backup.js CompressionStream": "asks Pack.can; the text for the notes stays unpacked",
@@ -50,7 +64,7 @@ const older = async (name, code) => {
 	};
 	const walk = (x, up) => {
 		const line = x.loc?.start.line,
-			call = x.type === "CallExpression" && x.callee.property;
+			call = (x.type === "CallExpression" || (x.type === "OptionalCallExpression" && !x.optional)) && x.callee.property;
 		if (x.type === "RegExpLiteral" && /\(\?<[=!]/.test(x.pattern)) say(line, "a pattern that looks back", "16.4");
 		if (x.type === "RegExpLiteral" && /v/.test(x.flags)) say(line, "a pattern with the letter v", "17");
 		/* a pattern put together from texts */
@@ -62,10 +76,40 @@ const older = async (name, code) => {
 			const o = x.callee.object;
 			if (o.type === "CallExpression" && o.callee.property && (o.callee.property.name === "matchAll" || (/^(values|keys|entries)$/.test(o.callee.property.name) && !o.arguments.length))) say(line, `${o.callee.property.name}().${call.name}`, "18.4");
 		}
-		if (x.type === "NewExpression" && Object.hasOwn(LATER.made, x.callee.name)) say(line, x.callee.name, LATER.made[x.callee.name]);
+		const made = x.type === "NewExpression" && (x.callee.name || x.callee.property?.name);
+		if (made && Object.hasOwn(LATER.made, made)) say(line, made, LATER.made[made]);
+		const of = /^(Optional)?MemberExpression$/.test(x.type) && !x.computed && `${x.object.name || x.object.property?.name}.${x.property.name}`;
+		if (of && Object.hasOwn(LATER.of, of)) say(line, of, LATER.of[of]);
 		for (const k of kids(x)) walk(k, x);
 	};
 	walk(await parse(code));
+};
+/* a style sheet, rule by rule. up: the blocks around, seen: the properties that this block has already */
+const sheet = (name, css) => {
+	const text = css.replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, " ")),
+		up = [];
+	let line = 1;
+	for (const m of text.matchAll(/([^{};]*)([{};])/g)) {
+		const say = (what, since, how) => fail(`${name}:${line + m[1].trimEnd().split("\n").length - 1}`, `${what}: Safari knows it since ${since}. ${how}`),
+			s = m[1].trim(),
+			asked = up.some(u => u.s.startsWith("@supports"));
+		if (m[2] === "{") {
+			if (!s.startsWith("@") && !asked) for (const [q, since] of CSS.selector) if (q.test(s)) say(s, since, "An older one skips the whole rule");
+			up.push({s, seen: new Set()});
+		} else {
+			const at = up.at(-1),
+				i = s.indexOf(":"),
+				k = s.slice(0, i).trim(),
+				v = s.slice(i + 1);
+			if (at && i > 0) {
+				if (!asked) for (const [q, since] of CSS.value) if (q.test(v) && (/var\(/.test(v) || !at.seen.has(k))) say(s, since, /var\(/.test(v) ? "A line with var() is never skipped, the property ends up empty: put it into @supports" : "Put an older line before it");
+				if (/::backdrop/.test(at.s) && /var\(--[\w-]+\)/.test(v)) say(`${at.s} {${s}}`, "17.4", "Before, the ground behind a dialog knows no token: give var() a second value");
+				at.seen.add(k);
+			}
+			if (m[2] === "}") up.pop();
+		}
+		line += m[0].split("\n").length - 1;
+	}
 };
 const json = (name, code) => {
 	n++;
@@ -85,6 +129,8 @@ try {
 			await older("js/" + f, read("js/" + f));
 		}
 	for (const f of ["config.js", "worker.js", "sw.js"]) await older(f, read(f));
+	sheet("js/app/app.css", read("js/app/app.css"));
+	for (const f of ["index.html", "admin.html"]) for (const m of read(f).matchAll(/<style>([\s\S]*?)<\/style>/g)) sheet(f, "\n".repeat(read(f).slice(0, m.index).split("\n").length - 1) + m[1]);
 	for (const k in ASKED) if (!used.has(k)) fail(k, "is no longer used: take the row out of ASKED (tools/syntax.mjs)");
 	for (const f of ["config.js", "worker.js", "sw.js"]) js(f, read(f), false);
 	for (const d of ["tools", "tools/lib", "tools/pages", "tools/ui"]) for (const f of fs.readdirSync(path.join(ROOT, d))) if (f.endsWith(".mjs")) js(`${d}/${f}`, read(`${d}/${f}`), true);

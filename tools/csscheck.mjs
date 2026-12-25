@@ -22,6 +22,8 @@ import {sheet} from "./parts.mjs";
 /* what may stay as it is: selector, property, why. A line that nothing needs any more is WRONG, too */
 const MAY = [
 	["html", "font-size", "the size chosen in the browser, up to a quarter larger: everything else is counted from it"],
+	["dialog::backdrop", "background", "an older browser does not know the tokens there: the second value is for it"],
+	["dialog.sheet::backdrop", "background", "the same"],
 	[".stamp text", "font", "letters inside a drawing: the px are points of its own viewBox and grow with it"],
 	[".fv-bar i::before", "box-shadow", "the light at the head of the ring follows --sun, which changes in the break: a token of :root would not see that"],
 	[".sw::after", "box-shadow", "the older switch (two of them are left); .u-sw takes its place"]

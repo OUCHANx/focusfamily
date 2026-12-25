@@ -207,8 +207,11 @@ const Bar = {
 			b = $("m-go"),
 			put = (el, x) => el.textContent !== x && (el.textContent = x);
 		if (b.dataset.k !== k) b.dataset.k = k;
-		/* while the big clock stands above, the ball carries a small clock sign; the time is still in the name of the button */
-		const big = run && document.body.classList.contains("fv") ? "timer" : "play";
+		/* while the big clock stands above, the ball carries a small clock sign; the time is still in the name of the button. On a tablet a panel or a card takes the place of the clock: then the time stands here */
+		const big =
+			run && document.body.classList.contains("fv") && getComputedStyle($("fview")).visibility !== "hidden"
+				? "timer"
+				: "play";
 		if (b.dataset.ic !== big) {
 			b.dataset.ic = big;
 			b.firstElementChild.innerHTML = ic(big);

@@ -259,13 +259,18 @@ addEventListener(
 	"click",
 	e => {
 		if (!e.isTrusted || store.awake()) return;
+		/* a switch: which way it was to go. When another page has brought it there meanwhile, one more press would turn it back */
+		const at = e.target,
+			box = at.closest("label")?.control || at,
+			want = box.type === "checkbox" ? (box === at ? box.checked : !box.checked) : null;
 		e.preventDefault();
 		e.stopImmediatePropagation();
 		pressLater(
 			() =>
-				e.target.isConnected &&
-				e.target.getClientRects().length &&
-				e.target.dispatchEvent(new MouseEvent("click", e))
+				at.isConnected &&
+				at.getClientRects().length &&
+				(want === null || box.checked !== want) &&
+				at.dispatchEvent(new MouseEvent("click", e))
 		);
 	},
 	true

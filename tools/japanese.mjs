@@ -1,6 +1,6 @@
 /* What may stand on the screen in Latin letters. The one list for check.mjs (what is seen on every screen) and dictcheck.mjs (what is written in the files).
    Names: allowed everywhere. Words: short forms that Japanese texts use as they are; only inside a Japanese text ("SNSのID"), never alone on a button. */
-export const NAMES = ["Focusfamily"],
+export const NAMES = ["ouchanx.github.io/focusfamily" /* the address, on the picture of 絵にする (js/share.js) */, "Focusfamily"],
 	WORDS = ["SNS", "ID", "URL", "iPhone", "Android", "数学Ⅱ・B・C", "Ⅰ・A"];
 const src = l => l.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
 /* as texts, so that check.mjs can hand them to the page in the browser */

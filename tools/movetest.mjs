@@ -53,7 +53,7 @@ const page0 = fs.readFileSync(path.join(ROOT, "index.html"), "utf8"),
 		`window.__t={Presence,Friends,Groups,Chat,Safe,Lock,Move,Wipe,Backup,Install,P,MC,store,Ask,switchMap,get S(){return S},get sessions(){return sessions},start(){start();loop()},msgs:[]};new MutationObserver(()=>__t.msgs.push($("toast").textContent)).observe($("toast"),{childList:true,subtree:true,characterData:true});\n` +
 		page0.slice(cut)
 	).replace("async function build3D() {", x => x + "return;");
-const TYPE = {".js": "text/javascript", ".mjs": "text/javascript", ".html": "text/html; charset=utf-8", ".json": "application/json"};
+const TYPE = {".js": "text/javascript", ".mjs": "text/javascript", ".html": "text/html; charset=utf-8", ".css": "text/css", ".json": "application/json"};
 const srv = http
 	.createServer((q, s) => {
 		const u = decodeURIComponent(new URL(q.url, "http://x").pathname);

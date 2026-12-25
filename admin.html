@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-nLtkUiR1JgfdVtXoQJtcrCrTzpeBxR1HPN/h0ksEWRY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-erItJfQtNV/th83LCuQdNIDYbNA6ZmNs0KsRkn7/e1I='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Focusfamily 運営</title>
@@ -987,7 +987,8 @@ td small{
 			c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"})[c]
 		);
 	const C = window.FOCUSFAMILY_CONFIG || {};
-	const NEEDS = 14; /* the newest file of supabase/ that this page uses */
+	const NEEDS = 14 /* the newest file of supabase/ that this page uses */,
+		NEWEST = 15; /* the newest file there is: the app uses it */
 	const day = x =>
 		new Date(x).toLocaleDateString("ja-JP", {timeZone: "Asia/Tokyo", month: "numeric", day: "numeric"});
 	const clock = x =>
@@ -1118,16 +1119,16 @@ The pass phrase is sent once and gives a pass for 12 hours ("tok:…"), which st
 			x = today?.db;
 		/* no pass for 12 hours in the answer: schema11.sql has not run either */
 		if (level === 11 && stats && !stats.session && !tok) level = 10;
-		if (rerun) o.push(`${file(13)} のあとに、もう一度 ${file(14)} を実行してください。`);
-		else if (level && level < NEEDS) {
+		if (rerun) o.push(`${file(13)} のあとに、もう一度 ${file(14)} → ${file(15)} を実行してください。`);
+		else if (level && level < NEWEST) {
 			const l = [];
-			for (let n = level + 1; n <= NEEDS; n++) l.push(file(n));
+			for (let n = level + 1; n <= NEWEST; n++) l.push(file(n));
 			o.push(`データベースの更新（${l.join(" → ")}）が必要です。${l.length > 1 ? "この順番で、" : ""}${HOW}`);
 		}
 		if (x?.missing?.length) o.push(`まだ実行していないファイルがあります：${x.missing.join("、")}。${HOW}`);
 		if (x?.changed)
 			o.push(
-				"古いファイルが、あとからもう一度実行されています。schema11.sql → schema13.sql → schema14.sql の順に、もう一度実行してください。"
+				"古いファイルが、あとからもう一度実行されています。schema11.sql → schema13.sql → schema14.sql → schema15.sql の順に、もう一度実行してください。"
 			);
 		if (x?.err) o.push("データベースの片づけが、とちゅうで止まりました。作る人に知らせてください。");
 		if (o.length && level < NEEDS && !$("out").hidden)
@@ -1406,7 +1407,7 @@ ${w?.next_at ? `<p class="note">この人は、停止したばかりです。次
 		hideP: () =>
 			"この人の名前と夢と科目名を空にします。同じ名前は、もう一度書いても使えません。もとには戻せません。",
 		handle: () => "ユーザー名を、意味のない文字に変えます。もとには戻せません。",
-		delete: () => "グループを消します。入っている人も、約束も消えます。もとには戻せません。",
+		delete: () => "グループを消します。入っている人も、予定も消えます。もとには戻せません。",
 		note: () => "メモを残します。通報は「まだ見ていない」のままです。",
 		unban: () => "停止をやめて、1つ前の段階に戻します。"
 	};

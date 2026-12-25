@@ -12,6 +12,7 @@
    k  targets of 44 px in the panel, on the cards and on a PC
    l  the card of another person never stands over the clock of a session
    m  the sign of my home on the smallest phones: the word before the first あかり, the drawn house beside the number
+   n  a long list ends above a message, and has its height again when the message stood somewhere else in between
    node edgetest.mjs [parts, for example a,c] [390x664 …]   (ROOT=/other/checkout, CHROME=/path, OUT=/folder for the pictures) */
 import fs from "fs";
 import path from "path";
@@ -303,6 +304,36 @@ for (const [n, extra] of [["before the first record", {sessions: []}], ["later",
 		T(`${n}: the sign shows ${x}`, x === (n === "later" ? (w < 375 ? "pc-r,wallet" : "pc-r,pc-t,wallet") : w < 375 ? "pc-t" : "pc-r,pc-t"), x);
 		await shot("home-" + (n === "later" ? 2 : 1));
 	});
+await part("n", ["320x568"], {}, {}, async ({v, p, T, shot}) => {
+	/* a message below a long list; a dialog comes, the message has to stand over it; when the dialog is gone the list ends above the message again and not where it stood in between */
+	const at = () =>
+		p.evaluate(() => {
+			const box = e => e.getBoundingClientRect(),
+				d = box(document.querySelector("#drawer")),
+				t = document.querySelector("#toast");
+			return {list: Math.round(d.height), gap: t.hidden ? null : Math.round(box(t).top - d.bottom)};
+		});
+	await v.tap("#b-info");
+	await wait(700);
+	await p.evaluate(() => window.__ff.msg("bkCopied"));
+	await wait(700);
+	const a = await at();
+	T(`the list ends ${a.gap} px above the message`, a.gap > 0 && a.gap < 20, JSON.stringify(a));
+	await p.evaluate(() => {
+		document.querySelector("#quests").showModal();
+		dispatchEvent(new Event("resize"));
+	});
+	await wait(900);
+	await p.evaluate(() => {
+		dispatchEvent(new Event("resize"));
+		return new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+	});
+	await p.evaluate(() => document.querySelector("#quests").close());
+	await wait(900);
+	const c = await at();
+	T(`after a dialog as well: ${c.list} px high`, c.gap > 0 && c.gap < 20 && Math.abs(c.list - a.list) < 3, JSON.stringify([a, c]));
+	await shot("list");
+});
 await b.close();
 srv.close();
 console.log(bad ? `\n${bad} check(s) FAILED` : "\nall checks passed");

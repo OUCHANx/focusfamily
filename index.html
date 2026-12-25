@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-wa2LQSi6lMYJRUjDETsCX04Cayj2gW45swyQGR21mT0=' 'sha256-uAMbGKSdCz3wTwPtnRQxcfN/l/veH+RLcbWRhEWE1QY=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-dvPyrOY0Rhul+syFjunxjy66w28yHW6wltfk+e180DY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-oH7GgZ2uebl9kf+1F0/R4MXx5sS4O3AsK88dHFUZemw=' 'sha256-Dk+iFEvEkXIuQk2oMXtdZ+rg+tnQSCiSOkCG/PoMeKs=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-BS+J2EYpIUWYt0fv+LPE7lhB4fgk/KYWr+ojX3KBmzQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -56,7 +56,7 @@ body>:not(noscript){
 <link rel="stylesheet" href="assets/fonts/ff-maru.css" media="print" id="moreFonts">
 <script>
 /* the version of the app: tools/release.mjs writes it here and in version.json */
-const APP_VER = "2026.12.25";
+const APP_VER = "2026.12.25.2";
 /* when something in the program breaks: counted for the operator (Err.send, further down), and only when the screen cannot be used any more a line with 「開き直す」 appears.
    This stands before everything else, so that it also works when the rest of the script does not start. */
 const Oops = {
@@ -315,16 +315,17 @@ try {
 	"imports": {
 		"three": "./vendor/three-0.170.0/three.module.min.js",
 		"three/addons/": "./vendor/three-0.170.0/addons/",
-		"./js/avatar.js": "./js/avatar.js?v=46c99f",
+		"./js/avatar.js": "./js/avatar.js?v=dca3cc",
 		"./js/chairs.js": "./js/chairs.js?v=cf9fd6",
 		"./js/chibi.js": "./js/chibi.js?v=629247",
 		"./js/colours.js": "./js/colours.js?v=e73ad9",
 		"./js/day.js": "./js/day.js?v=e5d63f",
-		"./js/faces.js": "./js/faces.js?v=2be2f8",
+		"./js/faces.js": "./js/faces.js?v=9ec6c5",
 		"./js/folk.js": "./js/folk.js?v=1bd5c4",
+		"./js/friends.js": "./js/friends.js?v=4eef38",
 		"./js/fx.js": "./js/fx.js?v=416501",
 		"./js/ground.js": "./js/ground.js?v=38a6be",
-		"./js/icons.js": "./js/icons.js?v=870a32",
+		"./js/icons.js": "./js/icons.js?v=2ae3b7",
 		"./js/journey.js": "./js/journey.js?v=589615",
 		"./js/letters.js": "./js/letters.js?v=64d978",
 		"./js/log.js": "./js/log.js?v=e3334a",
@@ -342,6 +343,7 @@ try {
 		"./js/qr.js": "./js/qr.js?v=699684",
 		"./js/quests.js": "./js/quests.js?v=9c95e0",
 		"./js/scene.js": "./js/scene.js?v=9eef4b",
+		"./js/share.js": "./js/share.js?v=c4b06c",
 		"./js/sky.js": "./js/sky.js?v=8b4186",
 		"./js/stamps.js": "./js/stamps.js?v=a11b1c",
 		"./js/story.js": "./js/story.js?v=655bf4",
@@ -785,7 +787,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 	display:none!important
 }
 /* at the desk the sheet and the two buttons of the session stand in this place; 飾る is back after standing up */
-.stage:has(#sessBar:not([hidden])) #myBar:not(.up),.stage #myBar.desk{
+.stage:has(#sessBar:not([hidden])) #myBar:not(.lift),.stage #myBar.desk{
 	display:none
 }
 #b-shop{
@@ -1631,6 +1633,113 @@ textarea{
 }
 #lgAllP.none .card:has(#share,#hours,#fin,#shelf){
 	display:none
+}
+/* 絵にする: the whole picture is to be seen, also the tall one */
+#pc .wkpic{
+	display:grid;
+	place-items:center;
+	min-height:min(46vh,460px)
+}
+#pc .wkpic.wide{
+	min-height:0;
+	aspect-ratio:16/9
+}
+#pc .wkpic img{
+	width:auto;
+	max-width:100%;
+	max-height:min(46vh,460px);
+	box-shadow:var(--sh-1)
+}
+/* a low phone: above the button, down to the address */
+@media (max-height:620px) and (orientation:portrait){
+	#pc .wkpic{
+		min-height:38vh
+	}
+	#pc .wkpic img{
+		max-height:38vh
+	}
+}
+#pc .u-rows{
+	margin-top:var(--space-3)
+}
+/* さつえいモード: nothing but the room, me, the time and a small mark */
+body.film-on :is(.stage>:not(canvas),.over,#toast,#hint){
+	visibility:hidden!important
+}
+.film{
+	position:fixed;
+	inset:0;
+	z-index:var(--z-sleep);
+	display:grid;
+	grid-template-rows:auto 1fr auto;
+	justify-items:center;
+	padding:calc(env(safe-area-inset-top,0px) + var(--space-6)) var(--space-4) calc(env(safe-area-inset-bottom,0px) + var(--space-5));
+	border:0;
+	background:none;
+	color:var(--fv-ink);
+	font:inherit;
+	cursor:pointer
+}
+.film[hidden]{
+	display:none
+}
+.film-n{
+	display:grid;
+	justify-items:center;
+	padding:var(--space-3) var(--space-6);
+	border-radius:var(--r-l);
+	background:var(--fv-shade);
+	font-weight:var(--fw-strong);
+	line-height:var(--lh-tight)
+}
+.film-n small{
+	font-size:var(--fs-3)
+}
+.film-n b{
+	white-space:nowrap;
+	font-size:min(calc(var(--fs-8)*1.6),13vw);
+	font-weight:var(--fw-clock);
+	font-variant-numeric:tabular-nums;
+	line-height:1.1
+}
+.film-n span{
+	font-size:var(--fs-4)
+}
+.film-n span:empty{
+	display:none
+}
+/* said once, then it goes, so that it is not in the picture */
+.film-h{
+	align-self:end;
+	margin-bottom:var(--space-3);
+	padding:var(--space-2) var(--space-4);
+	border-radius:var(--r-pill);
+	background:var(--fv-shade);
+	font-size:var(--fs-3);
+	animation:filmGo .4s linear 4s both
+}
+@keyframes filmGo{
+	to{
+		opacity:0;
+		visibility:hidden
+	}
+}
+.film-m{
+	grid-row:3;
+	padding:var(--space-1) var(--space-3);
+	border-radius:var(--r-pill);
+	background:var(--fv-shade);
+	font-size:var(--fs-3)
+}
+.film:focus-visible{
+	outline:0
+}
+/* a phone held sideways: beside me, not over my head */
+@media (max-height:500px){
+	.film{
+		justify-items:start;
+		padding-inline:calc(env(safe-area-inset-left,0px) + var(--space-5))
+	}
 }
 /* a week without a record: the sheet has nothing to save */
 #wk:has(.wkpic .empty) :is(.row,.plfoot,.note){
@@ -2898,7 +3007,7 @@ dialog.sheet{
 	margin-inline:calc(var(--space-3)*-1)
 }
 /* a line between rows without a picture begins with the words */
-.setp .u-row:not(:has(.u-tile,.sjdot))::before{
+.setp .u-row:not(:has(.u-tile,.sjdot))::before,:is(#gc,#pc) .u-row::before{
 	left:var(--space-3)
 }
 .setp .u-group>p.note{
@@ -3065,7 +3174,7 @@ dialog.sheet{
 #tone{
 	margin:0
 }
-:is(#tone,#wk .u-tabs) [aria-pressed=true]{
+:is(#tone,:is(#wk,#gc,#pc) .u-tabs) [aria-pressed=true]{
 	background:var(--card);
 	color:var(--pick-ink);
 	box-shadow:0 2px 0 var(--ledge)
@@ -3087,7 +3196,7 @@ dialog.sheet{
 	height:28px
 }
 /* the one button that finishes a sheet of ours is as wide as the sheet */
-:is(#recD,#planD,#scoreD,#examD,#subjD,#wk) .acts>.main{
+:is(#recD,#planD,#scoreD,#examD,#subjD,#wk,#pc) .acts>.main{
 	flex:1 1 100%;
 	margin:0
 }
@@ -6909,7 +7018,7 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 	margin:var(--space-2) 0;
 	font-size:var(--fs-2)
 }
-.fr :is(input:not([type=radio]),select){
+.fr :is(input:not([type=radio],[type=checkbox]),select){
 	width:100%;
 	min-width:0;
 	min-height:var(--hit-l);
@@ -6961,7 +7070,9 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 	padding:0 var(--space-3)
 }
 .fr .ask .acts2 .btn:not(.quiet){
-	flex:1
+	flex:1 1 auto;
+	padding-inline:var(--space-2);
+	white-space:nowrap
 }
 .fr .acts2 .btn.quiet{
 	padding-inline:var(--space-2)
@@ -7057,8 +7168,23 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 	font-weight:var(--fw-strong)
 }
 .pl .acts2{
-	flex-direction:column;
+	flex-wrap:wrap;
+	justify-content:flex-end;
 	gap:0
+}
+/* two answers need a line of their own: the day, the time and the place stay readable */
+.pl .nw{
+	white-space:nowrap
+}
+.pl:has(.acts2 .btn+.btn){
+	flex-wrap:wrap;
+	row-gap:0
+}
+.pl:has(.acts2 .btn+.btn) .u-txt{
+	flex:1 1 calc(100% - 80px)
+}
+.pl:has(.acts2 .btn+.btn) .acts2{
+	margin-left:auto
 }
 .pl .acts2 .btn{
 	min-height:var(--hit);
@@ -7124,6 +7250,313 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 	grid-template-columns:2fr 3fr;
 	gap:var(--space-3)
 }
+/* a friend: 応援 and the way there stay together; on a narrow phone they go below the name */
+.fr-do{
+	display:flex;
+	flex-wrap:wrap;
+	justify-content:flex-end;
+	gap:var(--space-1)
+}
+.fr .btn.fr-ch{
+	min-height:var(--hit);
+	padding:0 var(--space-3);
+	gap:var(--space-1);
+	font-size:var(--fs-2);
+	white-space:nowrap
+}
+.fr .btn.fr-ch .ic{
+	width:20px;
+	height:20px
+}
+/* a friend who can be visited has two buttons: they stand below the name, which keeps its room */
+.fr .f .u-person:has(.fr-go){
+	flex-wrap:wrap;
+	padding-block:var(--space-2)
+}
+.fr .f .u-person:has(.fr-go) .u-txt{
+	flex:1 1 0
+}
+.fr-do:has(.fr-go){
+	order:1;
+	flex:1 0 100%;
+	gap:var(--space-2);
+	padding-left:calc(var(--hit) + var(--space-4))
+}
+.fr .fr-do:has(.fr-go) .btn{
+	flex:1
+}
+/* on a very narrow phone the heart alone: the name of the friend needs the room */
+@media(max-width:374px){
+	.pl-when.gt-two{
+		grid-template-columns:1fr
+	}
+	.fr-do:not(:has(.fr-go)) .fr-chw{
+		display:none
+	}
+	.fr-do:has(.fr-go){
+		padding-left:0
+	}
+	.fr .f.pm .u-person,.fr .pl{
+		flex-wrap:wrap;
+		row-gap:0
+	}
+	.fr :is(.f.pm,.pl) .u-txt{
+		flex:1 1 calc(100% - 80px)
+	}
+	.fr :is(.f.pm,.pl) .u-txt~.acts2,.fr .f.pm .u-person .acts2{
+		margin-left:auto
+	}
+}
+/* the column of a PC is no wider than a phone and has a scroll bar: the same there */
+.fr.docked .fr-do:not(:has(.fr-go)) .fr-chw{
+	display:none
+}
+/* what is over for today is no button any more, only the word */
+:is(.fr .fr-ch,.prof [data-pa=cheer]):disabled{
+	border-color:transparent;
+	background:none;
+	box-shadow:none;
+	color:var(--soft);
+	opacity:1
+}
+/* a promise for two */
+.fr .pmf{
+	display:grid;
+	gap:var(--space-2);
+	padding:var(--space-3)
+}
+.fr .pmf>p{
+	margin:var(--space-1) 0 0;
+	font-size:var(--fs-2);
+	font-weight:var(--fw-strong)
+}
+.fr .pmf .u-chips{
+	flex-wrap:wrap;
+	margin:0;
+	padding:0;
+	overflow:visible;
+	-webkit-mask:none;
+	mask:none
+}
+.fr .u-rows>.note+.pmf{
+	padding-top:0
+}
+.pmw{
+	display:flex;
+	flex-wrap:wrap;
+	gap:var(--space-2)
+}
+.fr .btn.pm-b{
+	display:inline-flex;
+	align-items:center;
+	max-width:100%;
+	padding:var(--space-1) var(--space-4) var(--space-1) var(--space-1);
+	gap:var(--space-2)
+}
+.fr .pm-b .u-face{
+	flex:none;
+	width:36px;
+	height:36px
+}
+.fr .pm-b .u-face>*{
+	width:100%;
+	height:100%
+}
+.pm-b>span:last-child{
+	min-width:0;
+	overflow:hidden;
+	text-overflow:ellipsis;
+	white-space:nowrap
+}
+.fr .btn.pmntf{
+	display:flex;
+	margin:0 auto
+}
+/* the three steps of inviting */
+.fr-inv.iv>h3{
+	margin:0;
+	font-size:var(--fs-4);
+	font-weight:var(--fw-title)
+}
+.ivs{
+	display:grid;
+	grid-template-columns:repeat(3,minmax(0,1fr));
+	gap:var(--space-2);
+	width:100%;
+	margin:0;
+	padding:0;
+	list-style:none
+}
+.ivs li{
+	display:grid;
+	justify-items:center;
+	align-content:start;
+	gap:2px;
+	padding:var(--space-2) 0;
+	border-radius:var(--r-m);
+	background:var(--card);
+	font-size:var(--fs-2);
+	line-height:var(--lh-tight);
+	word-break:auto-phrase
+}
+@media(max-width:360px){
+	.fr-inv.iv{
+		padding-inline:var(--space-2)
+	}
+	.ivs{
+		gap:var(--space-1)
+	}
+}
+.ivs b{
+	font-size:var(--fs-4);
+	font-weight:var(--fw-title)
+}
+.iv-ic{
+	position:relative
+}
+.iv-ic>.ic{
+	width:40px;
+	height:40px
+}
+.iv-ic>i{
+	position:absolute;
+	right:-8px;
+	bottom:-2px
+}
+.iv-ic>i .ic{
+	width:20px;
+	height:20px
+}
+.ivs small{
+	font-size:var(--fs-1);
+	font-weight:var(--fw-strong);
+	color:var(--green)
+}
+/* the week of a group */
+.gw{
+	display:grid;
+	gap:var(--space-2);
+	padding:var(--space-4)
+}
+.gw p{
+	margin:0;
+	font-size:var(--fs-2)
+}
+.gw .gwn{
+	display:flex;
+	flex-wrap:wrap;
+	align-items:baseline;
+	justify-content:space-between;
+	gap:var(--space-2)
+}
+.gwn b{
+	font-size:var(--fs-6);
+	font-weight:var(--fw-title);
+	line-height:var(--lh-num)
+}
+.gw .gwd{
+	display:flex;
+	align-items:center;
+	gap:var(--space-2)
+}
+.gwd .ic{
+	width:24px;
+	height:24px
+}
+.gwd b{
+	margin-inline-start:auto;
+	font-size:var(--fs-4)
+}
+.gw-set[open]>.u-rows{
+	margin-top:var(--space-4)
+}
+.fr-rank.bd{
+	margin:0;
+	padding:0
+}
+.fr-rank.bd small{
+	display:block;
+	font-size:var(--fs-1);
+	font-weight:var(--fw-text);
+	color:var(--soft)
+}
+#bdBox>.note{
+	margin:0;
+	padding:var(--space-3) var(--space-4)
+}
+.fr-rank.two>li{
+	padding-inline:var(--space-4)
+}
+/* what friends sent, on the reward card */
+.reward .rcirc:not([hidden]){
+	display:grid;
+	gap:var(--space-2)
+}
+.rcirc .ru{
+	margin:0
+}
+.rcirc .ru b{
+	flex:1
+}
+.rcirc em{
+	flex:none;
+	display:inline-flex;
+	align-items:center;
+	font-style:normal;
+	font-weight:var(--fw-title)
+}
+.rcirc em .ic{
+	width:24px;
+	height:24px
+}
+/* a promise on the welcome card of the day */
+#hePm:empty{
+	display:none
+}
+.hepm{
+	display:grid;
+	gap:var(--space-2);
+	padding:var(--space-2) var(--space-3);
+	border-radius:var(--r-m);
+	background:var(--tile-sun)
+}
+.stage .bcard .go.pmgo{
+	margin-top:var(--space-3)
+}
+.stage .bcard .hepm p{
+	display:flex;
+	align-items:center;
+	gap:var(--space-2);
+	margin:0;
+	font-size:var(--fs-3);
+	font-weight:var(--fw-strong);
+	line-height:var(--lh-tight);
+	color:var(--ink)
+}
+:is(.hepm,.helink) .ic{
+	flex:none;
+	width:28px;
+	height:28px
+}
+.hepa{
+	display:grid;
+	grid-template-columns:1fr auto;
+	gap:var(--space-2)
+}
+.stage .bcard .hepa .btn{
+	padding-inline:var(--space-3);
+	white-space:nowrap
+}
+.stage .bcard .hepa .btn.quiet:not(.armed){
+	color:var(--ink)
+}
+.stage .bcard .btn.helink{
+	justify-content:flex-start;
+	width:100%;
+	font-size:var(--fs-2);
+	line-height:var(--lh-tight);
+	text-align:start
+}
 /* the month: place, face, a soft bar. Nobody stands on a podium */
 .fr-rank{
 	list-style:none
@@ -7159,6 +7592,15 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 	font-style:normal;
 	font-weight:var(--fw-strong);
 	text-align:end
+}
+/* a very narrow phone: the name has the room, so that eight letters stay on one line */
+@media (max-width:374.98px){
+	.fr-rank em{
+		min-width:0
+	}
+	.fr-rank .u-txt b{
+		font-size:var(--fs-2)
+	}
 }
 /* groups */
 .gacts{
@@ -9189,7 +9631,7 @@ body:not(.inroom) main{
 		word-break:normal
 	}
 }
-#hd:not(.stuck) h1,.scene+.sh :is(h2,h3){
+#hd:not(.stuck) h1,:not(.stuck)>.scene+.sh :is(h2,h3){
 	text-shadow:0 0 3px var(--sc-sky1),0 0 8px var(--sc-sky1),0 0 8px var(--sc-sky1)
 }
 :is(.sheet,.places,.drawer)>.scene+.sh{
@@ -9206,7 +9648,7 @@ body:not(.inroom) main{
 	:is(.sheet,.places,.drawer)>.scene+.sh{
 		margin-bottom:var(--space-2)
 	}
-	.scene+.sh :is(h2,h3){
+	:not(.stuck)>.scene+.sh :is(h2,h3){
 		text-shadow:none
 	}
 }
@@ -11232,6 +11674,14 @@ details.list summary{
 	.hello .hefoot{
 		grid-area:3/2
 	}
+	/* a promise takes the place of the week */
+	.hello:has(#hePm:not(:empty)) .heweek{
+		display:none
+	}
+	.hello #hePm{
+		grid-area:1/2;
+		margin-right:calc(var(--hit) + var(--space-1))
+	}
 }
 @media(min-width:600px) and (min-height:500px){
 	.stage .bcard.hello:not([hidden]){
@@ -11284,6 +11734,9 @@ details.list summary{
 	}
 }
 @media(max-height:619.98px){
+	.hello:has(.hepm) .heweek{
+		display:none
+	}
 	.hello .heplace .ph{
 		width:64px;
 		height:48px
@@ -11391,7 +11844,7 @@ details.list summary{
 	width:30px;
 	height:30px
 }
-.stage:has(#sessBar:not([hidden])) #myBar.up{
+.stage:has(#sessBar:not([hidden])) #myBar.lift{
 	bottom:calc(var(--bar-gap) + 64px)
 }
 .stage .mybar.act{
@@ -11676,6 +12129,14 @@ details.list summary{
 	font-size:var(--fs-4);
 	line-height:var(--lh-one);
 	cursor:pointer
+}
+/* 絵にする, under ✕ */
+.stage .reward .rwpic{
+	top:calc(var(--space-3) + var(--hit) + var(--space-2))
+}
+.rwpic .ic{
+	width:28px;
+	height:28px
 }
 .rhead,.rfoot{
 	flex:none
@@ -12156,6 +12617,13 @@ details.list summary{
 	.reward .btn.rlink{
 		padding:0;
 		font-size:var(--fs-1)
+	}
+}
+/* the button 絵にする stands beside it: on a narrow phone the star alone says what it is */
+@media (max-width:374.98px){
+	.f2 .rsum .rg span{
+		position:absolute;
+		clip-path:inset(50%)
 	}
 }
 .f2 .rfx-rays{
@@ -13795,6 +14263,7 @@ body.fv .stage .sessbar #b-sess{
    </div>
    <div class="stack">
     <div class="card"><h2 data-i="bySubj">今週の科目</h2><div id="subjs"></div><p class="note" id="subjsN" data-i="wpWhy" hidden></p><div class="acts"><button type="button" class="btn" data-plan data-plan-word></button></div></div>
+    <button type="button" class="u-row lgshow" id="b-pic" hidden></button>
     <button type="button" class="u-row lgshow" id="b-week"></button>
    </div>
   </div>
@@ -13814,7 +14283,7 @@ body.fv .stage .sessbar #b-sess{
     <div class="card lgo4"><h2 data-i="shelfH">本だな（読書の記録）</h2><ul class="lglist" id="shelf"></ul></div>
    </div>
   </div>
-  <p class="note" data-i="localNote">記録は、このスマホに自動で保存されます。消えないように「設定」からバックアップを取れます。タイマーで測った科目と時間は、友だちランキングのためにサーバーにも送ります。メモ、感想、手入力の記録は送りません。</p>
+  <p class="note" data-i="localNote">記録は、このスマホに自動で保存されます。消えないように「設定」からバックアップを取れます。タイマーで測った科目と時間は、友だちとの今週のボードのためにサーバーにも送ります。メモ、感想、手入力の記録は送りません。</p>
  </div>
  <div class="card" id="ask" hidden></div>
 </section>
@@ -13897,7 +14366,7 @@ body.fv .stage .sessbar #b-sess{
     <section class="u-group"><h3>音</h3><div class="u-rows"><label class="u-row"><span class="u-txt"><b>終わりの音</b><small>集中と休憩が終わったときに鳴ります</small></span><input type="checkbox" role="switch" class="u-sw" id="endSnd"></label></div></section>
     <section class="u-group"><h3 data-i="ntfH">通知</h3><p class="note" data-i="ntfP">オンにしたものだけ、知らせます。アプリを開いているあいだ（ほかの画面を見ているときも）だけ届きます。</p><div class="u-rows">
      <label class="u-row"><span class="u-txt"><b>集中と休憩の終わり</b></span><input type="checkbox" role="switch" class="u-sw" id="endNtf" data-ntf></label>
-     <label class="u-row"><span class="u-txt"><b>約束の5分前</b><small>友だち・グループとの約束です</small></span><input type="checkbox" role="switch" class="u-sw" id="plNtf" data-ntf></label>
+     <label class="u-row"><span class="u-txt"><b>約束と予定の5分前</b><small>友だちとの約束と、グループの予定です</small></span><input type="checkbox" role="switch" class="u-sw" id="plNtf" data-ntf></label>
      <label class="u-row"><span class="u-txt"><b>一斉スタートの5分前</b></span><input type="checkbox" role="switch" class="u-sw" id="shNtf" data-ntf></label>
      <label class="u-row"><span class="u-txt"><b>夜はお休み</b><small>夜10時から朝7時までは出しません</small></span><input type="checkbox" role="switch" class="u-sw" id="ntfQuiet"></label></div><p class="note" id="ntfNote" role="status" hidden></p></section>
    </section>
@@ -13926,6 +14395,8 @@ body.fv .stage .sessbar #b-sess{
       <label class="u-row" id="pvChat"><span class="u-txt"><b>部屋のチャット</b><small>スタンプと、友だちへのひとことを使います</small></span><input type="checkbox" role="switch" class="u-sw" id="chatOn"></label>
       <label class="u-row" id="pvRoom" hidden><span class="u-txt"><b>いる部屋を友だちに見せる</b><small>オフのときは、友だちに「勉強中」とだけ見えます</small></span><input type="checkbox" role="switch" class="u-sw" id="roomOn"></label>
       <label class="u-row" id="pvAsk" hidden><span class="u-txt"><b>知らない人からの友だち申請</b><small>オフのときに申請できるのは、あなたの招待リンクかユーザー名を知っている人と、招待コードで入ったグループの人だけです</small></span><input type="checkbox" role="switch" class="u-sw" id="askOn"></label>
+      <label class="u-row" id="pvSoc" hidden><span class="u-txt"><b>ボードに出ない</b><small>オンにすると、今週のボードに名前と時間が出ません。グループの合計にも入りません</small></span><input type="checkbox" role="switch" class="u-sw" id="boardOff"></label>
+      <label class="u-row" id="pvTot" hidden><span class="u-txt"><b>合計の時間と回数を友だちに見せる</b><small>オフのときは、だれにも見えません。友だちではない人には、オンでも見えません</small></span><input type="checkbox" role="switch" class="u-sw" id="totalOn"></label>
       <div class="u-row" id="pvAge" hidden><span class="u-txt"><b>生まれた年と月</b><small>まだ答えていません</small></span><button type="button" class="btn" id="b-age" data-i="pvAgeGo">答える</button></div>
       <div class="u-row" id="pvBlk" hidden><span class="u-txt"><b id="pvBlkN"></b></span><button type="button" class="btn" id="b-blk" data-i="pvBlkGo">見る</button></div>
       <div class="u-row" id="pvLink" hidden><span class="u-txt"><b data-i="pvLink">招待リンク</b><small>知らない人に広まったときに。前のリンクからは、申請が届きにくくなります</small></span><button type="button" class="btn" id="b-link" data-i="pvLinkGo">新しくする</button></div>
@@ -14026,17 +14497,19 @@ body.fv .stage .sessbar #b-sess{
   <h2 data-i="nvStudy">勉強</h2>
   <div class="more"><button type="button" data-go="#exam"><span class="u-tile" data-tone="lilac" data-ic="exam"></span><b data-i="navExam">受験・テスト</b></button><button type="button" data-go="cal"><span class="u-tile" data-tone="coral" data-ic="calendar"></span><b data-i="mnCal">カレンダー</b></button><button type="button" data-plan><span class="u-tile" data-tone="mint" data-ic="flag"></span><b data-i="nvPlanB">計画</b></button><button type="button" data-go="#story"><span class="u-tile" data-tone="sky" data-ic="book"></span><b data-i="navStory">物語</b><i class="dot" id="stDot" hidden></i></button></div>
   <h2 data-i="nvApp">アプリ</h2>
-  <div class="more"><button type="button" data-go="music"><span class="u-tile" data-tone="lilac" data-ic="music"></span><b data-i="nvMusic">音楽</b></button><button type="button" data-go="#prefs"><span class="u-tile" data-tone="sky" data-ic="gear"></span><b data-i="navPrefs">設定</b></button><button type="button" data-letters="let"><span class="u-tile" data-tone="rose" data-ic="pencil"></span><b data-i="ltTile">文字</b></button><button type="button" data-go="help"><span class="u-tile" data-tone="mint" data-ic="overview"></span><b data-i="nvHelp">使い方</b></button><button type="button" data-go="fb"><span class="u-tile" data-tone="rose" data-ic="mail"></span><b data-i="fbBtn">感想を送る</b></button></div>
+  <div class="more"><button type="button" data-go="music"><span class="u-tile" data-tone="lilac" data-ic="music"></span><b data-i="nvMusic">音楽</b></button><button type="button" data-go="#prefs"><span class="u-tile" data-tone="sky" data-ic="gear"></span><b data-i="navPrefs">設定</b></button><button type="button" data-letters="let"><span class="u-tile" data-tone="rose" data-ic="pencil"></span><b data-i="ltTile">文字</b></button><button type="button" data-go="film" id="filmB" hidden><span class="u-tile" data-tone="sun" data-ic="camera"></span><b data-i="fmTile">さつえい</b></button><button type="button" data-go="help"><span class="u-tile" data-tone="mint" data-ic="overview"></span><b data-i="nvHelp">使い方</b></button><button type="button" data-go="fb"><span class="u-tile" data-tone="rose" data-ic="mail"></span><b data-i="fbBtn">感想を送る</b></button></div>
   </div>
   <p class="pagelinks"></p>
  </section>
 </div>
 <div class="bubble" id="hint" hidden></div>
 <div class="bubble" id="toast" aria-hidden="true" hidden></div><p class="vh" id="live" role="status"></p>
+<button type="button" class="film" id="film" hidden><span class="film-n" aria-hidden="true"><small id="filmK"></small><b id="filmT"></b><span id="filmD"></span></span><span class="film-h" id="filmH" aria-hidden="true"></span><b class="film-m" aria-hidden="true">Focusfamily</b></button>
 <div id="sleep" hidden role="button" tabindex="0"><div class="fview"><div class="fv-plate"><div class="fv-bar" id="sleepBar" aria-hidden="true"><i></i></div><p class="fv-ph" id="sleepPh"></p><b class="fv-clock" id="sleepClock"></b></div><p class="fv-who" id="sleepWho"></p></div></div>
 <script type="module">
 import * as AVM from "./js/avatar.js";
 import * as DAY from "./js/day.js";
+import * as FR from "./js/friends.js";
 import * as WAY from "./js/journey.js";
 import {icon as ic, iconSheet} from "./js/icons.js";
 import {burst, pieces} from "./js/fx.js";
@@ -14330,7 +14803,7 @@ const I18N = {
 		unlockInvite: "{n}人招待すると、全部開きます（いま{h}人）",
 		shopCells: "広さ {w}×{d}マス",
 		localNote:
-			"記録は、この{dev}に自動で保存されます。消えないように「設定」からバックアップを取れます。タイマーで測った科目と時間は、友だちランキングのためにサーバーにも送ります。メモ、感想、手入力の記録は送りません。",
+			"記録は、この{dev}に自動で保存されます。消えないように「設定」からバックアップを取れます。タイマーで測った科目と時間は、友だちとの今週のボードのためにサーバーにも送ります。メモ、感想、手入力の記録は送りません。",
 		unitMin: "分",
 		unitDay: "日",
 		unitN: "回",
@@ -15418,9 +15891,19 @@ const I18N = {
 const $ = id => document.getElementById(id);
 /* a panel or sheet lies over the page (the docked list of friends of a PC does not) */
 /* one orange button per panel: the first of these that is there keeps its colour, the others are plain */
-const ONE = ["ok", "age", "go", "gcreate", "gjoin", "gsearch", "pljoin", "gpjoin", "copy", "gcopy"].map(
-	a => `[data-a=${a}].main`
-);
+const ONE = [
+	"ok",
+	"age",
+	"cyes",
+	"go",
+	"gcreate",
+	"gjoin",
+	"gsearch",
+	"pljoin",
+	"gpjoin",
+	"copy",
+	"gcopy"
+].map(a => `[data-a=${a}].main`);
 const oneMain = el => {
 	const k = ONE.map(q => el.querySelector(q)).find(Boolean) || el.querySelector(".net-go");
 	for (const b of el.querySelectorAll(".main")) if (b !== k) b.classList.remove("main");
@@ -15438,6 +15921,9 @@ const PHONE = matchMedia("(max-width:600px),(max-height:499.98px)");
 /* PC: larger controls, the friends list as a column (the same condition as the CSS block "PC and wide tablets") */
 const WIDE = matchMedia("(min-width:1024px)");
 const TIGHT = matchMedia("(max-width:600px),(max-height:999.98px)");
+/* .stuck: the list of a sheet has been moved up, the title no longer stands over the picture (the glow around its words goes) */
+const headOf = el =>
+	el.matches?.(".sheet,.places,.drawer") && el.classList.toggle("stuck", el.scrollTop > 56);
 const Float = (() => {
 	let q = 0;
 	const st = $("stage"),
@@ -15448,6 +15934,7 @@ const Float = (() => {
 		open = id => shown($(id)) && !$(id).classList.contains("docked");
 	const run = () => {
 		q = 0;
+		for (const id of SHEETS) headOf($(id));
 		if (!st) return;
 		if (!shown(st) || !st.getClientRects().length) {
 			/* on a page only the two sheets of the bottom bar can be open: their place is written in the style sheet */
@@ -15508,8 +15995,10 @@ const Float = (() => {
 				.map($)
 				.filter(e => shown(e) && e.offsetParent)
 				.map(box),
+			/* the message that a long list makes room for (Slot): the lists only, a card keeps its height */
+			low = $("toast").dataset.low && shown($("toast")) ? [box($("toast"))] : [],
+			LISTS = ["drawer", "places", "friends"],
 			placed = [];
-		if ($("toast").dataset.low && shown($("toast"))) below.push(box($("toast")));
 		/* on a phone the coach card needs its line above the sheet */
 		if (Coach.k && PHONE.matches) {
 			const c = box($("coach")),
@@ -15533,7 +16022,8 @@ const Float = (() => {
 			for (const a of above) if (across(a, r)) lid = Math.max(lid, a.bottom + 8);
 			top = Math.max(top, lid);
 			let floor = S.bottom - 8;
-			for (const b of below) if (id !== "reward" && across(b, r)) floor = Math.min(floor, b.top - 8);
+			for (const b of LISTS.includes(id) ? [...below, ...low] : below)
+				if (id !== "reward" && across(b, r)) floor = Math.min(floor, b.top - 8);
 			if (id !== "reward") {
 				/* pushed down by the chips above: it moves down as a whole while there is room, and only then gets shorter */
 				if (top > r.top) end = top + r.height;
@@ -15598,6 +16088,8 @@ const Float = (() => {
 		for (const e of [st, $("over")])
 			mo.observe(e, {subtree: true, attributes: true, attributeFilter: ["hidden"]});
 		mo.observe($("friends"), {childList: true});
+		/* a line that comes or goes in the card (a friend asks, the answer is given) changes its height */
+		mo.observe($("bcard"), {childList: true, subtree: true});
 		/* the reward card grows while it opens: measured again when it stands */
 		$("reward").addEventListener("animationend", later);
 		for (const id of PANELS) $(id) && mo.observe($(id), {childList: true});
@@ -15613,16 +16105,17 @@ const esc = s =>
 	);
 /* the app's own files with a fingerprint of their content, written by tools/fmt.mjs (tools/files.mjs): a changed file gets a new address, an unchanged one is never loaded twice */
 const FILES = {
-	"js/avatar.js": "46c99f",
+	"js/avatar.js": "dca3cc",
 	"js/chairs.js": "cf9fd6",
 	"js/chibi.js": "629247",
 	"js/colours.js": "e73ad9",
 	"js/day.js": "e5d63f",
-	"js/faces.js": "2be2f8",
+	"js/faces.js": "9ec6c5",
 	"js/folk.js": "1bd5c4",
+	"js/friends.js": "4eef38",
 	"js/fx.js": "416501",
 	"js/ground.js": "38a6be",
-	"js/icons.js": "870a32",
+	"js/icons.js": "2ae3b7",
 	"js/journey.js": "589615",
 	"js/letters.js": "64d978",
 	"js/log.js": "e3334a",
@@ -15640,6 +16133,7 @@ const FILES = {
 	"js/qr.js": "699684",
 	"js/quests.js": "9c95e0",
 	"js/scene.js": "9eef4b",
+	"js/share.js": "c4b06c",
 	"js/sky.js": "8b4186",
 	"js/stamps.js": "a11b1c",
 	"js/story.js": "655bf4",
@@ -15700,6 +16194,8 @@ const FILES = {
 	"assets/skins/moonlight.webp": "cefa92",
 	"assets/skins/none.webp": "3acb12",
 	"assets/skins/orbit.webp": "7eefb4",
+	"assets/skins/pairdusk.webp": "ce32e7",
+	"assets/skins/pairnight.webp": "9c2e7f",
 	"assets/skins/rainy.webp": "c3f75b",
 	"assets/skins/sleepy.webp": "353954",
 	"assets/skins/spell.webp": "202412",
@@ -15781,7 +16277,7 @@ const STORE_PRE = "focusfamily.v1.",
 	STORE_BIG = new Set(["prefs", "gone", "sessions", "mycity", "days"]),
 	/* can be made again or belongs to this moment on this device: never in a backup */
 	STORE_TEMP = new Set(
-		"evq fbq outbox sessdel gone blockq chatsrv safesrv linkkey invitek movekey mark wiped slow3d tab gen undo test invite ginvite inviter inapp errn err0 news ntfd".split(
+		"evq fbq outbox sessdel gone blockq chatsrv safesrv linkkey invitek movekey mark wiped slow3d tab gen undo test invite ginvite inviter inapp errn err0 news ntfd srv circle cheered cheerSeen invSeen".split(
 			" "
 		)
 	);
@@ -16881,7 +17377,8 @@ const Day = {
 		return this.wk.own;
 	},
 	looks() {
-		return DAY.looks(timed, this.own(), P.rh);
+		/* inv: the pair outfit comes with three invited friends, or from the friend who invited (Circle) */
+		return {...DAY.looks(timed, this.own(), P.rh), inv: P.pair ? 3 : invitedN()};
 	},
 	/* the days whose goal the timer alone reached, or that were paid: what the quests count. A record typed in never finishes a quest */
 	real() {
@@ -17384,6 +17881,7 @@ const Slot = {
 			}
 		/* everything is taken: over a panel then, where it covers the least that can be pressed: in the middle or, beside the ✕ of a head, at an edge */
 		const B = this.things(false);
+		if (el === $("toast")) delete el.dataset.low;
 		let best = {x, y: low},
 			least = Infinity;
 		for (const x2 of [x, this.EDGE, innerWidth - this.EDGE - w]) {
@@ -17402,7 +17900,8 @@ const Slot = {
 		return best;
 	},
 	put(el) {
-		const s = el.style;
+		const s = el.style,
+			y0 = s.top;
 		s.width = "";
 		s.left = s.top = "0px";
 		/* the box closes around its balanced lines */
@@ -17421,12 +17920,14 @@ const Slot = {
 		const p = this.find(w, el.offsetHeight, el);
 		s.left = Math.round(p.x) + "px";
 		s.top = Math.round(p.y) + "px";
+		/* the list that ends above the message gets its height back when the message has moved away */
+		if (el.dataset.low && s.top !== y0) Float.later();
 	}
 };
 /* one message at a time: a new one replaces the old. While a session runs, only messages about it and answers to the student's own tap appear; the others wait until it is over */
 const Toast = {
 	ABOUT: new Set(
-		"m_start m_again m_pause m_pauseOver m_pauseOver0 m_break m_done m_short m_breakEnd m_back m_recover m_awayGo m_exam m_examEnd m_examStop m_moveExam m_homeBusy m_strictEnd m_strictEnd0 examNext coachDone hm_stoodRec hm_stood0 m_seatMoved m_seatMovedOn m_seatGoneOn m_soloNo m_roomMoved m_elsewhere2 m_clock shGo shGoN shLate shLateN ntfPlan".split(
+		"m_start m_again m_pause m_pauseOver m_pauseOver0 m_break m_done m_short m_breakEnd m_back m_recover m_awayGo m_exam m_examEnd m_examStop m_moveExam m_homeBusy m_strictEnd m_strictEnd0 examNext coachDone hm_stoodRec hm_stood0 m_seatMoved m_seatMovedOn m_seatGoneOn m_soloNo m_roomMoved m_elsewhere2 m_clock shGo shGoN shLate shLateN ntfPlan pmSoonMsg".split(
 			" "
 		)
 	),
@@ -17437,7 +17938,7 @@ const Toast = {
 		)
 	),
 	/* these come from other people, whatever the student is doing */
-	NEWS: new Set(["gift_got", "netOn"]),
+	NEWS: new Set(["gift_got", "netOn", "crInvAny", "crPairGot", "pmBothMsg"]),
 	/* on the first visit the coach already says what comes next */
 	TOLD: new Set(["m_sat", "m_moved"]),
 	wait: [],
@@ -17697,14 +18198,14 @@ Object.assign(I18N.ja, {
 	ntfH: "通知",
 	ntfP: "オンにしたものだけ、知らせます。アプリを開いているあいだ（ほかの画面を見ているときも）だけ届きます。",
 	endNtfL: "集中と休憩の終わり",
-	plNtfL: "友だち・グループとの約束の5分前",
+	plNtfL: "友だちとの約束と、グループの予定の5分前",
 	shNtfL: "一斉スタートの5分前",
 	ntfQuietL: "夜10時から朝7時までは出さない",
 	ntfNo: "このブラウザでは通知が使えません。",
 	ntfDenied: "通知がゆるされていません。ブラウザの設定で通知をゆるすと使えます。",
 	ntfOn:
 		"通知をオンにしました。スマホの画面を消しているあいだは、遅れたり、届かなかったりすることがあります。",
-	ntfPlan: "あと{n}分で、約束の時間です（{m}・{l}分）。",
+	ntfPlan: "あと{n}分で、約束した時間です（{m}・{l}分）。",
 	ntfShare: "あと{n}分で、一斉スタートです。",
 	ntfShareIn: "あと{n}分で、一斉スタートです。席はとってあります。",
 	ntfFocus: "{m}分の集中が終わりました。おつかれさまです。",
@@ -17763,11 +18264,15 @@ const Remind = {
 	/* a plan was made, joined or left */
 	again() {
 		this.at = -1e9;
+		/* the chat of a group that rests during a promise follows with the next second */
+		Circle.at = -1e9;
 		return this.read();
 	},
 	/* the page goes into the background: once more what is planned, unless that was just read */
 	leave() {
-		if (performance.now() - this.at > 300e3) this.again();
+		if (performance.now() - this.at <= 300e3) return;
+		this.at = -1e9;
+		this.read();
 	},
 	/* a moment is said once, also after the page was loaded again or in a second tab */
 	once(k) {
@@ -17783,14 +18288,18 @@ const Remind = {
 		if (!document.hidden) this.seen = T;
 		/* nobody would see or hear it now (not allowed, or at night): it is not used up, whoever comes back in time reads it */
 		const deaf = document.hidden && (!Ntf.ok() || Ntf.hush());
-		if (P.plNtf) {
-			this.read();
-			for (const x of this.plans) {
-				const rest = x.at - (T + (Presence.offset || 0));
-				if (deaf || rest <= 0 || rest > this.AHEAD || !this.once("p" + x.at)) continue;
-				const v = {n: Math.ceil(rest / 60e3), m: t(MAPS[x.map]?.name || "mapCity"), l: x.min};
-				document.hidden ? Ntf.send(t("ntfPlan", v), "plNtf") : msg("ntfPlan", v);
-			}
+		if (P.plNtf) this.read();
+		/* a promise with a friend is said in the app without a switch, too: both have agreed to it */
+		for (const x of [...Circle.soon(), ...(P.plNtf ? this.plans : [])]) {
+			const rest = x.at - (T + (Presence.offset || 0));
+			if (deaf || (document.hidden && !P.plNtf) || rest <= 0 || rest > this.AHEAD || !this.once("p" + x.at))
+				continue;
+			const v = {n: Math.ceil(rest / 60e3), m: t(MAPS[x.map]?.name || "mapCity"), l: x.min};
+			document.hidden
+				? Ntf.send(t("ntfPlan", v), "plNtf")
+				: x.name
+					? Circle.call(x, rest)
+					: msg("ntfPlan", v);
 		}
 		if (!P.shNtf || !document.hidden || deaf || S.phase !== "idle" || !Presence.timed || late()) return;
 		if (!S.due && T - this.seen > 2 * 3600e3) return;
@@ -17800,7 +18309,7 @@ const Remind = {
 			Ntf.send(t(S.due ? "ntfShareIn" : "ntfShare", {n: Math.ceil(rest / 60e3)}), "shNtf");
 	}
 };
-setInterval(() => (P.plNtf || P.shNtf) && Remind.step(), 20e3);
+setInterval(() => (P.plNtf || P.shNtf || Circle.plans.length) && Remind.step(), 20e3);
 document.addEventListener("visibilitychange", () => {
 	Remind.seen = now();
 	if (document.hidden) Remind.leave();
@@ -17869,7 +18378,10 @@ function finish(complete, o = {}) {
 	if (card) {
 		const day = Day.card(dayKey(S.start), m);
 		care = day.care;
-		setTimeout(() => showReward(m, gain, sn, o.note || sh?.note, {...day, at: rec.start, rec}), 300);
+		setTimeout(() => {
+			showReward(m, gain, sn, o.note || sh?.note, {...day, at: rec.start, rec});
+			Circle.after();
+		}, 300);
 	}
 	/* ticked while the timer ran: the next session is for something else */
 	if (S.todo && todoList().find(x => x.id === S.todo)?.done !== false && $("memo").value.trim() === S.memo)
@@ -17945,6 +18457,11 @@ function startAgain() {
 	if (S.phase === "focus" || S.phase === "paused" || S.phase === "exam") return false;
 	if (P.city) {
 		$("reward").hidden = true;
+		/* the break ends here: as long as it runs, Bar.go comes back to this place */
+		if (S.phase === "break") {
+			S = {phase: "idle", mode: S.mode, custom: S.custom, subj: S.subj, memo: S.memo};
+			saveS();
+		}
 		Bar.go();
 		return false;
 	}
@@ -19468,7 +19985,7 @@ function wake() {
 	Presence.touchAt = performance.now();
 	clearTimeout(idleT);
 	idleT = setTimeout(() => {
-		if (P.dim && myPhase() === "focus" && !document.hidden && !askHold) Dim.on();
+		if (P.dim && myPhase() === "focus" && !document.hidden && !askHold && !Film.on) Dim.on();
 	}, 60e3);
 }
 for (const ev of ["pointerdown", "keydown", "wheel"]) {
@@ -19476,7 +19993,7 @@ for (const ev of ["pointerdown", "keydown", "wheel"]) {
 		ev,
 		e => {
 			/* a mouse that moves and clicks at once cannot have seen the buttons it just brought back. The time of the click itself counts, not the moment it is worked off: on a slow computer the picture of the room is drawn in between */
-			const gone = Calm.calm() || !$("sleep").hidden || e.timeStamp - Calm.woke < 300;
+			const gone = !Film.on && (Calm.calm() || !$("sleep").hidden || e.timeStamp - Calm.woke < 300);
 			Calm.ate = gone && ev === "pointerdown";
 			if (Calm.on) Calm.show();
 			/* a key that would press a button nobody sees only brings it back; in the dark every key only wakes */
@@ -19830,6 +20347,7 @@ const Presence = {
 		});
 		Object.assign(Groups, {list: null, view: 0, detail: null, mode: "", found: null});
 		Object.assign(Safe, {uid: "", st: null, at: -1e9});
+		Circle.forget();
 		Chat.under = false;
 		Chat.reset();
 		this.cards.clear();
@@ -20040,6 +20558,7 @@ const Presence = {
 		const p = performance.now();
 		if (this.busy) return;
 		Friends.due();
+		Circle.due();
 		if (
 			this.fails
 				? p >= this.triedAt + this.waitMs
@@ -20126,6 +20645,7 @@ const Presence = {
 			await Chat.sendOff();
 			await Safe.hello();
 			Lock.tell();
+			await Circle.hello();
 			await Chat.sendBlocks();
 			if (!this.left) again = await this.sync();
 			if (this.left) return;
@@ -20598,8 +21118,9 @@ const Presence = {
 				/* only a database that shows it to friends and group members alone gets it (schema13.sql) */
 				p_dream: Safe.on ? plain(P.dream).slice(0, 30) : "",
 				p_streak: 0 /* the rhythm of the days is nobody else's business; the server still asks for the field */,
-				p_hours: st.hours,
-				p_sessions: st.sess
+				/* the totals only when the student shows them, and the server (schema14.sql) gives them to friends alone */
+				p_hours: Circle.on && Circle.me?.totals ? st.hours : 0,
+				p_sessions: Circle.on && Circle.me?.totals ? st.sess : 0
 			},
 			k = JSON.stringify([this.room, a]);
 		if (k === this.profSent) return;
@@ -22027,7 +22548,7 @@ function timerVis() {
 	$("b-sess").hidden = !((seated && S.phase === "idle" && !setupOpen) || rest || Calm.on);
 	$("b-cont").hidden = !last;
 	$("sessBar").hidden = !Shared.draw() && $("b-sess").hidden && !last;
-	$("myBar").classList.toggle("up", !!P.mine && !P.homeSit && !$("sessBar").hidden);
+	$("myBar").classList.toggle("lift", !!P.mine && !P.homeSit && !$("sessBar").hidden);
 	$("myBar").classList.toggle("desk", !!P.homeSit);
 	if (last && $("b-cont").dataset.x !== last) {
 		$("b-cont").dataset.x = last;
@@ -22545,9 +23066,19 @@ const Chat = {
 	words() {
 		return this.grown() === true && !P.chatOff && !Lock.on;
 	},
+	/* a promise of a group is running whose leader wants the chat closed meanwhile: until when, or 0 */
+	rest: () => (Circle.quiet > now() ? Circle.quiet : 0),
 	/* off until the student has opened the panel and said yes to its rules */
 	usable() {
-		return Presence.online && !Lock.on && !Safe.ban() && !P.chatOff && !!P.chatYes && this.grown() === true;
+		return (
+			Presence.online &&
+			!Lock.on &&
+			!Safe.ban() &&
+			!P.chatOff &&
+			!!P.chatYes &&
+			this.grown() === true &&
+			!this.rest()
+		);
 	},
 	toggle() {
 		this.open ? this.close() : this.show();
@@ -22559,6 +23090,7 @@ const Chat = {
 		$("stage").classList.add("chat-open");
 		$("chatP").hidden = false;
 		$("b-chat").setAttribute("aria-expanded", "true");
+		if (performance.now() - Circle.at > 60e3) Circle.read();
 		this.dot();
 		this.say("");
 		this.render();
@@ -22646,6 +23178,7 @@ const Chat = {
 	},
 	/* what may be on screen */
 	shown() {
+		if (this.rest()) return [];
 		return this.list.filter(
 			r => r.kind === "stamp" || r.mine || this.srv === "new" || Friends.ids.has(r.user_id)
 		);
@@ -22811,9 +23344,11 @@ const Chat = {
 								? "age"
 								: !g
 									? "under"
-									: P.chatYes
-										? "chat"
-										: "rules";
+									: !P.chatYes
+										? "rules"
+										: this.rest()
+											? "rest" + this.rest()
+											: "chat";
 		if (view === this.view) {
 			if (view === "chat") this.paint();
 			return;
@@ -22838,6 +23373,10 @@ const Chat = {
 				head +
 				this.rules() +
 				`<div class="askacts"><button type="button" class="btn main" data-ch="yes">${esc(t("chYes"))}</button><button type="button" class="btn quiet" data-ch="close">${esc(t("chNotNow"))}</button></div>`;
+		else if (view.startsWith("rest"))
+			el.innerHTML =
+				head +
+				`<p class="calmline">${esc(t("chRest", {h: FR.hour(new Date(this.rest()))}))}</p><p class="note">${esc(t("chRestN"))}</p>`;
 		else if (view === "under") el.innerHTML = head + `<p class="note">${esc(t("chUnder13"))}</p>`;
 		else {
 			el.innerHTML =
@@ -23152,7 +23691,7 @@ setTimeout(() => Chat.poll(), 4000);
 Object.assign(I18N.ja, {
 	invFr: "いっしょに勉強しませんか。Focusfamilyで待っています。",
 	invGr: "グループ「{n}」で、いっしょに勉強しませんか。",
-	invQr: "コードを見せる",
+	invQr: "カメラで読むコードを見せる",
 	invQrHelp: "友だちのスマホのカメラをむけると、招待が開きます。",
 	invQrAria: "招待リンクのコード",
 	invQrNo: "つながっていないので、コードを出せません。下のリンクは使えます。",
@@ -23297,7 +23836,8 @@ const Friends = {
 			if (!data) return;
 			this.handle = data.handle;
 			store.set("handle", this.handle);
-			this.invited = data.invited || 0;
+			/* schema14.sql counts whoever finished the first 25 minutes (Circle.read), an older database whoever opened the link */
+			this.invited = Circle.on ? 0 : data.invited || 0;
 			if (this.rename(data)) await this.send();
 			this.ready = true;
 			if (this.invited > (P.invitedSeen || 0)) {
@@ -23307,6 +23847,7 @@ const Friends = {
 			await this.myLink();
 			await this.claim();
 			await this.refresh();
+			await Circle.read();
 			this.invited1();
 		} catch (e) {
 			console.warn("friends unavailable", e);
@@ -23364,7 +23905,7 @@ const Friends = {
 		if (a.req == null || a.req === this.req || Lock.on) return;
 		const more = this.req != null && a.req > this.req;
 		this.req = a.req;
-		$("frDot").hidden = !a.req;
+		$("frDot").hidden = !(a.req || Circle.asks);
 		if (more) this.refresh(true);
 	},
 	/* quiet: nobody asked for it. Then a field in use is not drawn over (the text in it would be gone); the next refresh shows the news */
@@ -23379,12 +23920,17 @@ const Friends = {
 		this.list = data || [];
 		const had = [...this.ids].sort().join();
 		this.ids = new Set(this.list.filter(f => f.state === "friend").map(f => f.user_id));
+		if (Circle.on) {
+			const l = new Set(this.list.filter(f => f.state === "friend").map(f => f.handle));
+			Circle.drop(h => l.has(h));
+			Circle.pals();
+		}
 		if ([...this.ids].sort().join() !== had) {
 			Chat.recheck();
 			Presence.cards.clear(); /* a friend sees more on the card than a stranger */
 			if (Presence.old) Presence.push(0);
 		}
-		$("frDot").hidden = !this.list.some(f => f.state === "received");
+		$("frDot").hidden = !(this.list.some(f => f.state === "received") || Circle.asks);
 		if (!$("friends").hidden) {
 			if (this.tab === "gr") Groups.refresh(quiet);
 			else if (!quiet || !this.typing()) this.render();
@@ -23530,6 +24076,15 @@ const Friends = {
 		if (data?.key) store.set("linkkey", {u: Presence.uid, k: data.key});
 		return !!data?.key;
 	},
+	/* drawn again after an answer, unless somebody is typing or has something open */
+	soft() {
+		if (
+			!$("friends").hidden &&
+			this.tab === "fr" &&
+			!$("friends").contains(document.activeElement?.closest("input:not([type=checkbox]),select,textarea"))
+		)
+			this.render();
+	},
 	/* p: the number of the person in this room */
 	async gift(p) {
 		if (MC.akari < 5) {
@@ -23642,40 +24197,98 @@ const Friends = {
 						"mail"
 					) + `<p class="note rq">${esc(t(Chat.words() ? "frReceivedNote" : "frReceivedNote0"))}</p>`
 				: "") +
-			this.card(fr.length) +
-			(fr.length ? "" : UI.say(t("frNone"), {mood: "wave"})) +
-			(fr.length
-				? UI.group(
-						t("frList"),
-						fr.map(([f, state, say]) =>
-							this.row(
-								f,
-								(f.map_id && MAPS[f.map_id]
-									? `<button type="button" class="btn fr-go" data-a="go" data-m="${esc(f.map_id)}" data-r="${esc(f.room_id || "")}" aria-label="${esc(t("frGoTo", {n: f.name || "@" + f.handle}))}">${esc(t("frGo"))}</button>`
-									: "") +
-									`<button type="button" class="fr-more" data-a="block" data-h="${esc(f.handle)}" aria-label="${esc(t("ppMore", {n: f.name || "@" + f.handle}))}">…</button>`,
-								say,
-								state
-							)
-						),
-						"friends"
-					)
-				: "") +
-			(sent.length
-				? UI.group(
-						t("frSent"),
-						sent.map(f => this.row(f, b("rm", f, "frCancel", "btn quiet"), "@" + f.handle, "none"))
-					)
-				: "") +
-			`<div class="u-rows fr-find"><details id="frFind"${open ? " open" : ""}><summary class="u-row">${UI.tile("search")}<span class="u-txt"><b>${esc(t("frFindT"))}</b><small>${esc(t("frMyId"))}　@${esc(this.handle)}</small></span><i class="u-go"></i></summary><div class="fr-in">${
-				stop
-					? ""
-					: `<div class="fr-line"><input id="frQ" placeholder="${esc(t("frSearchPh"))}" maxlength="16" autocomplete="off" autocapitalize="off" aria-label="${esc(t("frSearchPh"))}"><button type="button" class="btn" data-a="add">${esc(t("frAdd"))}</button></div>`
-			}<p class="fm" id="frMsg" role="status"></p>${stop || !Safe.on ? "" : `<p class="note">${esc(t("frAskNote"))}</p>`}<p class="fr-me"><span>${esc(t("frMyId"))}<b>@${esc(this.handle)}</b></span><button type="button" class="btn quiet" data-a="edit">${esc(t("frEdit"))}</button></p><div class="fr-line" id="frEditRow" hidden><input id="frNew" maxlength="15" value="${esc(this.handle)}" autocomplete="off" aria-label="${esc(t("frMyId"))}"><button type="button" class="btn" data-a="save">${esc(t("frSave"))}</button></div></div></details></div>` +
-			`<section class="u-group"><h3>${ic("calendar")}${esc(t("plH"))}</h3><div id="frPlans"><p class="note">${esc(t("frLoading"))}</p></div>${this.planForm("fp", t("plNew"), `<button type="button" class="btn main" data-a="plmake">${esc(t("plMake"))}</button>`)}</section>
-			<section class="u-group"><h3>${ic("medal")}${esc(t("rkH"))}</h3><ol class="u-rows fr-rank" id="frRank"><li class="note">${esc(t("frLoading"))}</li></ol></section>`;
+			(Circle.on ? this.page(fr, sent, stop, open) : this.pageOld(fr, sent, stop, open));
 		oneMain(el);
 		this.extras();
+	},
+	/* a friend: what they do now, 応援, the way to them, and what else can be done */
+	friendRow([f, state, say]) {
+		const n = f.name || "@" + f.handle,
+			on = Circle.on && Circle.cheered(f.handle);
+		return this.row(
+			f,
+			`<span class="fr-do">${
+				Circle.on && !Safe.ban()
+					? `<button type="button" class="btn fr-ch" data-a="ccheer" data-h="${esc(f.handle)}"${on ? " disabled" : ""} aria-label="${esc(t("crCheerAria", {n: t("chSan", {n})}) + (on ? "（" + t("crCheerOn") + "）" : ""))}">${ic(on ? "check" : "heart")}<span class="fr-chw">${esc(t(on ? "crCheerOn" : "crCheerS"))}</span></button>`
+					: ""
+			}${
+				f.map_id && MAPS[f.map_id]
+					? `<button type="button" class="btn fr-go" data-a="go" data-m="${esc(f.map_id)}" data-r="${esc(f.room_id || "")}" aria-label="${esc(t("frGoTo", {n}))}">${esc(t("frGo"))}</button>`
+					: ""
+			}</span><button type="button" class="fr-more" data-a="block" data-h="${esc(f.handle)}" aria-label="${esc(t("ppMore", {n}))}">…</button>`,
+			say,
+			state
+		);
+	},
+	friendsHtml(fr) {
+		return fr.length
+			? UI.group(
+					t("frList"),
+					fr.map(x => this.friendRow(x)),
+					"friends"
+				)
+			: "";
+	},
+	sentHtml(sent) {
+		return sent.length
+			? UI.group(
+					t("frSent"),
+					sent.map(f =>
+						this.row(
+							f,
+							`<button type="button" class="btn quiet" data-a="rm" data-h="${esc(f.handle)}">${esc(t("frCancel"))}</button>`,
+							"@" + f.handle,
+							"none"
+						)
+					)
+				)
+			: "";
+	},
+	/* find somebody by name, and the own name */
+	findHtml(stop, open) {
+		return `<div class="u-rows fr-find"><details id="frFind"${open ? " open" : ""}><summary class="u-row">${UI.tile("search")}<span class="u-txt"><b>${esc(t("frFindT"))}</b><small>${esc(t("frMyId"))}　@${esc(this.handle)}</small></span><i class="u-go"></i></summary><div class="fr-in">${
+			stop
+				? ""
+				: `<div class="fr-line"><input id="frQ" placeholder="${esc(t("frSearchPh"))}" maxlength="16" autocomplete="off" autocapitalize="off" aria-label="${esc(t("frSearchPh"))}"><button type="button" class="btn" data-a="add">${esc(t("frAdd"))}</button></div>`
+		}<p class="fm" id="frMsg" role="status"></p>${stop || !Safe.on ? "" : `<p class="note">${esc(t("frAskNote"))}</p>`}<p class="fr-me"><span>${esc(t("frMyId"))}<b>@${esc(this.handle)}</b></span><button type="button" class="btn quiet" data-a="edit">${esc(t("frEdit"))}</button></p><div class="fr-line" id="frEditRow" hidden><input id="frNew" maxlength="15" value="${esc(this.handle)}" autocomplete="off" aria-label="${esc(t("frMyId"))}"><button type="button" class="btn" data-a="save">${esc(t("frSave"))}</button></div></div></details></div>`;
+	},
+	plansBox(h, name) {
+		return `<section class="u-group"><h3>${ic("calendar")}${esc(t(h))}</h3><div id="frPlans"><p class="note">${esc(t("frLoading"))}</p></div>${this.planForm("fp", t(name), `<button type="button" class="btn main" data-a="plmake">${esc(t("plMake"))}</button>`)}</section>`;
+	},
+	/* today first: promises, who is there, the board. Inviting stands on top as long as nobody is here */
+	page(fr, sent, stop, open) {
+		if (!fr.length)
+			return (
+				UI.say(t("frNone"), {mood: "wave"}) +
+				Circle.pmHtml([], stop) +
+				Circle.invHtml() +
+				this.findHtml(stop, open) +
+				this.sentHtml(sent) +
+				Circle.alone()
+			);
+		return (
+			Circle.pmHtml(
+				fr.map(x => x[0]),
+				stop
+			) +
+			this.friendsHtml(fr) +
+			Circle.bdHtml() +
+			Circle.invHtml(true) +
+			this.findHtml(stop, open) +
+			this.sentHtml(sent) +
+			this.plansBox("plAll", "plAllNew")
+		);
+	},
+	/* the page of a database without schema14.sql */
+	pageOld(fr, sent, stop, open) {
+		return (
+			this.card(fr.length) +
+			(fr.length ? this.friendsHtml(fr) : UI.say(t("frNone"), {mood: "wave"})) +
+			this.sentHtml(sent) +
+			this.findHtml(stop, open) +
+			this.plansBox("plH", "plNew") +
+			`<section class="u-group"><h3>${ic("medal")}${esc(t("rkH"))}</h3><ol class="u-rows fr-rank" id="frRank"><li class="note">${esc(t("frLoading"))}</li></ol></section>`
+		);
 	},
 	/* day and time as two lists: the same on every device, in Japanese order. The first proposal is the full or half hour that comes after the next 60 minutes */
 	whenPick(p) {
@@ -23689,22 +24302,43 @@ const Friends = {
 			at = a.getHours() * 2 + (a.getMinutes() ? 1 : 0);
 		return `<span class="pl-when"><select id="${p}W" aria-label="${esc(t("plDay"))}">${Array.from({length: 15}, (_, i) => day(i)).join("")}</select><select id="${p}H" aria-label="${esc(t("plTime"))}">${Array.from({length: 48}, (_, i) => `<option value="${z(i >> 1)}:${i % 2 ? "30" : "00"}"${i === at ? " selected" : ""}>${i >> 1}:${i % 2 ? "30" : "00"}</option>`).join("")}</select></span>`;
 	},
-	/* the form for a time together, of friends (pl) and of a group (gp): closed it is a button */
-	planForm(p, name, go, {min = 25, open} = {}) {
-		return `<details class="pl-new"${open ? " open" : ""}><summary class="btn">${ic("calendar")}${esc(name)}</summary><div class="pl-form"><label>${esc(t("plTitle"))}<input id="${p}T" maxlength="20" placeholder="${esc(t("plTitlePh"))}"></label><label>${esc(t("plWhen"))}${this.whenPick(p)}</label><div class="pl-two"><label>${esc(t("plMin"))}<select id="${p}M">${[25, 50, 60, 90, 120].map(m => `<option value="${m}"${m === min ? " selected" : ""}>${m}分</option>`).join("")}</select></label><label>${esc(t("plWhere"))}<select id="${p}P">${ROOMS.filter(
-			r => MAPS[r]
-		)
+	placeSel: id =>
+		`<select id="${id}">${ROOMS.filter(r => MAPS[r])
 			.map(r => `<option value="${r}">${esc(t(MAPS[r].name))}</option>`)
-			.join("")}</select></label></div>${go}<p class="fm" id="${p}Msg" role="status"></p></div></details>`;
+			.join("")}</select>`,
+	/* the form for a time together, of friends (pl) and of a group (gp): closed it is a button. words: strangers read it, so what to do is chosen and not written (schema15.sql) */
+	planForm(p, name, go, {min = 25, open, words} = {}) {
+		return `<details class="pl-new"${open ? " open" : ""}><summary class="btn">${ic("calendar")}${esc(name)}</summary><div class="pl-form"><label>${esc(t("plTitle"))}${words ? `<select id="${p}T">${PLAN_WORDS.map(w => `<option>${esc(w)}</option>`).join("")}</select>` : `<input id="${p}T" maxlength="20" placeholder="${esc(t("plTitlePh"))}">`}</label><label>${esc(t("plWhen"))}${this.whenPick(p)}</label><div class="pl-two"><label>${esc(t("plMin"))}<select id="${p}M">${[25, 50, 60, 90, 120].map(m => `<option value="${m}"${m === min ? " selected" : ""}>${m}分</option>`).join("")}</select></label><label>${esc(t("plWhere"))}${this.placeSel(p + "P")}</label></div>${go}<p class="fm" id="${p}Msg" role="status"></p></div></details>`;
 	},
-	/* a time together: the day as a leaf of a calendar */
-	plan({title, at, min, map, by, live, acts}) {
+	/* a time together: the day as a leaf of a calendar. span: other words for the time (many days in one line) */
+	plan({title, at, min, map, by, live, acts, span, cls = ""}) {
 		const x = new Date(at),
 			day = Math.round((new Date(x).setHours(0, 0, 0, 0) - new Date(now()).setHours(0, 0, 0, 0)) / 864e5);
-		return `<div class="pl"><span class="pl-day"><small>${day === 0 ? "今日" : day === 1 ? "明日" : x.getMonth() + 1 + "月"}</small><b>${x.getDate()}</b></span><span class="u-txt"><b>${esc(title)}</b><small>${x.getHours()}:${String(x.getMinutes()).padStart(2, "0")}から${min}分</small><small data-place="${esc(map)}">${esc(t(MAPS[map]?.name || "mapCity"))}</small><small>${esc(by)}${live ? `・<span class="on">${esc(t("grLive"))}</span>` : ""}</small></span><span class="acts2">${acts}</span></div>`;
+		return `<div class="pl${cls}"><span class="pl-day"><small>${day === 0 ? "今日" : day === 1 ? "明日" : x.getMonth() + 1 + "月"}</small><b>${x.getDate()}</b></span><span class="u-txt"><b>${esc(title)}</b><small>${span ? esc(span).replace(/[^〜・]+[〜・]?/g, '<span class="nw">$&</span>') : `${x.getHours()}:${String(x.getMinutes()).padStart(2, "0")}から${min}分`}</small><small data-place="${esc(map)}">${esc(t(MAPS[map]?.name || "mapCity"))}</small><small>${esc(by)}${live ? `・<span class="on">${esc(t("grLive"))}</span>` : ""}</small></span><span class="acts2">${acts}</span></div>`;
 	},
 	async extras() {
 		try {
+			if (Circle.on) {
+				if (this.ids.size && performance.now() - (Circle.boardAt ?? -1e9) > 60e3) {
+					Circle.boardAt = performance.now();
+					await Circle.readBoard();
+				}
+				if ($("frPlans"))
+					this.plansHtml(
+						Circle.plans
+							.filter(x => !x.ask)
+							.map(x => ({
+								...x,
+								starts_at: x.at,
+								minutes: x.min,
+								map_id: x.map,
+								owner_name: x.name,
+								owner_handle: x.handle,
+								members: x.n
+							}))
+					);
+				return;
+			}
 			const {data: rk} = await this.rpc("friends_month");
 			const R = $("frRank"),
 				top = Math.max(1, ...(rk || []).map(r => r.minutes));
@@ -23716,28 +24350,30 @@ const Friends = {
 								`<li class="${r.me ? "me" : ""}"><span class="fr-no">${r.minutes ? i + 1 : ""}</span><span class="u-face">${r.me ? myFace() : faceOf(r.handle, r.color || this.list.find(f => f.handle === r.handle)?.color)}</span><span class="u-txt"><b>${esc(r.me ? t("you") : r.name || "@" + r.handle)}</b>${UI.bar(r.minutes / top, hmFmt(r.minutes), {tone: r.me ? "" : "sun"})}</span><em>${esc(hmFmt(r.minutes))}</em></li>`
 						)
 						.join("") || `<li class="note">${esc(t("rkNone"))}</li>`;
-			const {data: pl} = await this.rpc("list_plans");
-			const E = $("frPlans");
-			if (E)
-				E.innerHTML = pl?.length
-					? `<div class="u-rows">${pl
-							.map(x =>
-								this.plan({
-									title: x.title,
-									at: x.starts_at,
-									min: x.minutes,
-									map: x.map_id,
-									by: t("plBy", {n: x.mine ? t("you") : x.owner_name || "@" + x.owner_handle, m: x.members}),
-									acts:
-										x.mine || x.joined
-											? `<button type="button" class="btn quiet" data-a="plleave" data-p="${x.id}">${esc(t(x.mine ? "plDelete" : "plLeave"))}</button>`
-											: `<button type="button" class="btn" data-a="pljoin" data-p="${x.id}">${esc(t("plJoin"))}</button>`
-								})
-							)
-							.join("")}</div>`
-					: `<p class="note">${esc(t("plNone"))}</p>`;
-			oneMain($("friends"));
+			this.plansHtml((await this.rpc("list_plans")).data);
 		} catch (e) {}
+	},
+	plansHtml(pl) {
+		const E = $("frPlans");
+		if (!E) return;
+		E.innerHTML = pl?.length
+			? `<div class="u-rows">${pl
+					.map(x =>
+						this.plan({
+							title: x.title,
+							at: x.starts_at,
+							min: x.minutes,
+							map: x.map_id,
+							by: t("plBy", {n: x.mine ? t("you") : x.owner_name || "@" + x.owner_handle, m: x.members}),
+							acts:
+								x.mine || x.joined
+									? `<button type="button" class="btn quiet" data-a="plleave" data-p="${x.id}">${esc(t(x.mine ? "plDelete" : "plLeave"))}</button>`
+									: `<button type="button" class="btn" data-a="pljoin" data-p="${x.id}">${esc(t("plJoin"))}</button>`
+						})
+					)
+					.join("")}</div>`
+			: `<p class="note">${esc(t("plNone"))}</p>`;
+		oneMain($("friends"));
 	},
 	async act(b) {
 		const a = b.dataset.a,
@@ -23755,6 +24391,7 @@ const Friends = {
 			Groups.act(b);
 			return;
 		}
+		if (a[0] === "c" && a !== "copy") return Circle.act(b);
 		if (a === "age" || a === "agelater") {
 			if (a === "agelater") Age.later();
 			else if (!(await Age.take($("friends")))) return;
@@ -23833,6 +24470,7 @@ const Friends = {
 			if (r === "ok") {
 				msg("pl_ok");
 				Remind.again();
+				if (Circle.on) await Circle.readPlans();
 				this.render();
 			} else $("fpMsg").textContent = t("pl_" + (r || "invalid"));
 			return;
@@ -23841,6 +24479,7 @@ const Friends = {
 			await this.rpc("join_plan", {p_id: +b.dataset.p, p_join: a === "pljoin"});
 			Remind.again();
 			if (a === "pljoin") track("plan_join", {of: "friend"});
+			if (Circle.on) await Circle.readPlans();
 			this.extras();
 			return;
 		}
@@ -23864,12 +24503,26 @@ const G_LOOK = {
 	reading: ["book", "lilac"],
 	other: ["friends", "sky"]
 };
+/* what to do together in a public group: the same words stand in _plan_words() of schema15.sql */
+const PLAN_WORDS = [
+	"いっしょに集中",
+	"朝の勉強",
+	"放課後の勉強",
+	"夜の勉強",
+	"宿題",
+	"過去問",
+	"暗記",
+	"テスト勉強"
+];
 const Groups = {
 	list: null,
 	view: 0,
 	detail: null,
 	mode: "",
 	found: null,
+	/* the week of the open group (week_board): the sum of all, the goal, and in a private group who stands on the board */
+	board: null,
+	boardOf: 0,
 	/* {id, code}: the group to go on with when the month of birth is answered */
 	wait: null,
 	rpc(n, a) {
@@ -23887,8 +24540,16 @@ const Groups = {
 		}
 		if (this.view) {
 			try {
-				const {data} = await this.rpc("group_detail", {p_id: this.view});
+				const id = this.view,
+					[{data}, board] = await Promise.all([
+						this.rpc("group_detail", {p_id: id}),
+						Circle.on ? Circle.rpc("week_board", {p_group: id}) : null
+					]);
+				if (id !== this.view) return;
 				this.detail = data;
+				/* no answer about the week: the last one stays */
+				if (board || this.boardOf !== id) this.board = board;
+				this.boardOf = id;
 				if (!data) this.view = 0;
 			} catch (e) {}
 		}
@@ -23905,6 +24566,87 @@ const Groups = {
 	when(iso) {
 		const d = new Date(iso);
 		return `${d.getMonth() + 1}月${d.getDate()}日 ${d.getHours()}:${String(d.getMinutes()).padStart(2, "0")}`;
+	},
+	/* the week of the whole group. Who has not studied is said nowhere, and there is no nought: a group of two cannot have a day with three */
+	weekHtml(g) {
+		const w = this.boardOf === g.id && this.board?.group;
+		if (!w) return "";
+		const goal = w.goal * 60,
+			pct = goal ? Math.min(100, Math.round((w.minutes / goal) * 100)) : 0,
+			card = `<div class="gw"><p class="gwn">${w.minutes ? `<b>${esc(hmFmt(w.minutes))}</b>` : ""}${goal ? `<span>${esc(t("gwGoal", {n: w.goal}))}</span>` : ""}</p>${goal ? UI.bar(pct / 100, t("gwBar", {n: pct}), {tone: "sun"}) : ""}<p>${esc(goal && w.minutes >= goal ? t("gwDone") : t(w.few ? "gwFew" : !w.minutes ? "gwNew" : g.is_public ? "gwOpen" : "gwAll"))}</p>${w.days ? `<p class="gwd">${ic("friends")}<span>${esc(t("gwDays"))}</span><b>${esc(t("bdDays", {n: w.days}))}</b></p>` : ""}</div>`,
+			more =
+				Circle.lv >= 15 && !w.few
+					? [UI.row({ic: "share", tone: "mint", title: t("gwCard"), at: 'data-a="gcard"'})]
+					: [];
+		return (
+			UI.group(t("gwH"), [card, ...more], "chart") +
+			(w.mine
+				? `<details class="pl-new gw-set"${this.setOpen ? " open" : ""}><summary class="btn">${ic("gear")}${esc(t("gwSet"))}</summary><div class="pl-form"><label>${esc(t("gwSetL"))}<select id="gwG">${[
+						...new Set([0, 5, 10, 20, 30, 50, 80, 100, 150, 200, 300, w.goal])
+					]
+						.sort((a, b) => a - b)
+						.map(
+							n =>
+								`<option value="${n}"${n === w.goal ? " selected" : ""}>${esc(n ? t("gwHours", {n}) : t("gwNoGoal"))}</option>`
+						)
+						.join(
+							""
+						)}</select></label><button type="button" class="btn" data-a="ggoal">${esc(t("gwSave"))}</button></div><div class="u-rows">${UI.row({title: t("gwQuiet"), sub: t("gwQuietN"), sw: !!w.quiet, at: 'id="gwQ" data-a="gquiet"'})}</div></details>`
+				: w.quiet
+					? `<p class="note">${esc(t("gwQuietOn"))}</p>`
+					: "") +
+			(g.is_public
+				? ""
+				: UI.group(t("bdH"), Circle.rows(this.board), "medal") + `<p class="note">${esc(t("bdP"))}</p>`)
+		);
+	},
+	/* the promises of an exam week are one line: joined, left and taken away together */
+	testHtml(g, x) {
+		if (!x) return "";
+		const b = (a, k, cls) => `<button type="button" class="btn ${cls}" data-a="${a}">${esc(t(k))}</button>`;
+		return Friends.plan({
+			title: t("gtH"),
+			at: x.first,
+			map: x.map,
+			cls: " gt",
+			span: t(x.days > 1 ? "gtSpan" : "gtOne", {
+				a: FR.date(new Date(x.first)),
+				b: FR.date(new Date(x.last)),
+				h: FR.hour(new Date(x.first)),
+				m: x.minutes
+			}),
+			by: t("grPlanN", {n: x.n}),
+			live: x.live,
+			acts:
+				(x.live && x.joined && MAPS[x.map]
+					? `<button type="button" class="btn main" data-a="go" data-m="${esc(x.map)}">${esc(t("grGoNow"))}</button>`
+					: "") +
+				(x.joined ? b("gtleave", "gtLeave", "quiet") : b("gtjoin", "gtJoin", "main")) +
+				(g.mine ? b("gtend", "gtEnd", "quiet") : "")
+		});
+	},
+	testForm() {
+		const day = i => {
+				const d = new Date(new Date(now()).setHours(12, 0, 0, 0) + i * 864e5);
+				return `<option value="${FR.inputDate(d)}"${i === 7 ? " selected" : ""}>${esc(FR.date(d))}</option>`;
+			},
+			opt = (v, on, x) => `<option value="${v}"${on ? " selected" : ""}>${x}</option>`;
+		return `<details class="pl-new"><summary class="btn">${ic("exam")}${esc(t("gtNew"))}</summary><div class="pl-form"><p class="note">${esc(t("gtP"))}</p><div class="pl-when gt-two"><label>${esc(t("gtDay"))}<select id="gtD" data-t>${Array.from({length: 40}, (_, i) => day(i + 1)).join("")}</select></label><label>${esc(t("gtTime"))}<select id="gtT" data-t>${[6, 7, 8, 9, 10, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22].map(h => opt(h + ":00", h === 20, h + "時")).join("")}</select></label></div><div class="pl-two"><label>${esc(t("plMin"))}<select id="gtM" data-t>${[25, 50, 60, 90, 120].map(m => opt(m, m === 50, m + "分")).join("")}</select></label><label>${esc(t("plWhere"))}${Friends.placeSel("gtP")}</label></div><p class="note gt-say" id="gtSay" role="status"></p><button type="button" class="btn main" data-a="gtmake">${esc(t("gtMake"))}</button></div></details>`;
+	},
+	/* what the form would make, in words, before anything is made */
+	testSay() {
+		if (!$("gtSay")) return null;
+		const w = FR.testWeek($("gtD").value, $("gtT").value, now());
+		$("gtSay").textContent = w
+			? t(w.days > 1 ? "gtWill" : "gtWill1", {
+					a: FR.date(new Date(w.first)),
+					b: FR.date(new Date(w.last)),
+					h: FR.hour(new Date(w.first)),
+					m: $("gtM").value,
+					n: w.days
+				})
+			: t("gtNo");
+		return w;
 	},
 	html() {
 		if (this.view) return this.detailHtml();
@@ -23986,6 +24728,7 @@ const Groups = {
 					: `<button type="button" class="btn" data-a="gpjoin" data-p="${p.id}">${esc(t("plJoin"))}</button>`
 			});
 		};
+		const F = Circle.on ? FR.foldTest(g.plans, now()) : {rest: g.plans, test: null};
 		const mem = (x, i) =>
 			`<div class="f gm">${UI.person({
 				name: x.me ? t("you") : x.name || "@" + x.handle,
@@ -24011,8 +24754,8 @@ const Groups = {
 		return (
 			back +
 			`<div class="gr-top">${UI.tile(...G_LOOK[g.purpose])}<div class="u-txt"><h3>${esc(g.name)}</h3><small>${esc(t("grp_" + g.purpose))}・${esc(t(g.is_public ? "grIsPublic" : "grIsPrivate"))}・${esc(t("grMembers", {n: g.members.length}))}</small></div></div>
-			<section class="fr-inv gr-tk"><small>${esc(t("grInviteH"))}</small><b class="gcode">${esc(g.code)}</b><button type="button" class="btn main" data-a="gcopy">${ic("share")}${esc(t("grCopy"))}</button><p class="note">${esc(t(g.is_public ? "grTextPub" : Chat.words() ? "grTextPriv" : "grTextPriv0"))}</p>${Invite.box(this.link(g.code))}</section>
-			${UI.group(t("grPlans"), g.plans.length ? g.plans.map(plan) : [`<p class="note">${esc(t("grPlansNone"))}</p>`], "calendar")}
+			<section class="fr-inv gr-tk"><small>${esc(t("grInviteH"))}</small><b class="gcode">${esc(g.code)}</b><button type="button" class="btn main" data-a="gcopy">${ic("share")}${esc(t("grCopy"))}</button><p class="note">${esc(t(g.is_public ? "grTextPub" : Chat.words() ? "grTextPriv" : "grTextPriv0"))} ${esc(t("grInviteHelp", {n: this.max()}))}</p>${Invite.box(this.link(g.code))}</section>
+			${this.weekHtml(g)}${UI.group(t("grPlans"), g.plans.length ? [this.testHtml(g, F.test), ...F.rest.map(plan)] : [`<p class="note">${esc(t("grPlansNone"))}</p>`], "calendar")}
 			${
 				Safe.ban()
 					? ""
@@ -24020,13 +24763,15 @@ const Groups = {
 							"gp",
 							t("grPlanNew"),
 							`<button type="button" class="btn main" data-a="gpmake">${esc(t("grPlanMake"))}</button>`,
-							{min: 50, open: !g.plans.length}
-						)
+							{min: 50, open: !g.plans.length, words: g.is_public}
+						) + (Circle.on && g.mine && !F.test ? this.testForm() : "")
 			}
 			${UI.group(t("grMemH", {n: g.members.length}), g.members.map(mem), "person")}
 			<div class="gend">${!g.mine && (g.is_public || Safe.on) ? `<button type="button" class="btn quiet" data-a="greport" data-g="${g.id}">${esc(t("grReport"))}</button>` : ""}<button type="button" class="btn quiet" data-a="gleave">${esc(t("grLeave"))}</button>${g.mine ? `<button type="button" class="btn danger" data-a="gdel">${esc(t("grDelete"))}</button>` : ""}</div>`
 		);
 	},
+	/* how many fit into a group */
+	max: () => (Circle.on ? 50 : 30),
 	link(c) {
 		return location.origin + location.pathname + "?g=" + c;
 	},
@@ -24065,8 +24810,8 @@ const Groups = {
 					: r === "age" && Chat.grown() == null
 						? "grAgeNeed"
 						: "gr_" + (r || "error");
-			if (M) M.textContent = t(say);
-			else msg(say);
+			if (M) M.textContent = t(say, {n: this.max()});
+			else msg(say, {n: this.max()});
 		}
 		return r;
 	},
@@ -24165,6 +24910,60 @@ const Groups = {
 				Remind.again();
 				await this.refresh();
 			} else $("gpMsg").textContent = t("grp_err_" + (r || "invalid"));
+			return;
+		}
+		if (a === "gcard") return GroupWeek.open(D);
+		if (a === "ggoal" || a === "gquiet") {
+			this.setOpen = true;
+			const r = await Circle.rpc(
+				"set_group",
+				a === "ggoal" ? {p_id: D.id, p_goal: +$("gwG").value} : {p_id: D.id, p_quiet: b.checked}
+			);
+			Circle.at = -1e9;
+			msg(r !== "ok" ? "gr_error" : a === "ggoal" ? "gwSaved" : b.checked ? "gwQuietYes" : "gwQuietNo");
+			await this.refresh();
+			return;
+		}
+		if (a === "gtmake") {
+			const w = this.testSay();
+			if (!w) return;
+			b.disabled = true;
+			const r = await Circle.rpc("group_test_week", {
+				p_id: D.id,
+				p_first: new Date(w.first).toISOString(),
+				p_days: w.days,
+				p_minutes: +$("gtM").value,
+				p_map: $("gtP").value
+			});
+			b.disabled = false;
+			if (r !== "ok") return void ($("gtSay").textContent = t("pm_error"));
+			track("promise", {of: "test"});
+			msg("gtMade", {n: w.days});
+			Remind.again();
+			await this.refresh();
+			return;
+		}
+		if (a === "gtjoin" || a === "gtleave") {
+			const join = a === "gtjoin",
+				ids = FR.foldTest(D.plans, now()).test?.ids || [];
+			if (Circle.lv >= 15) await Circle.rpc("join_group_test", {p_id: D.id, p_join: join});
+			else for (const id of ids) await this.rpc("join_group_plan", {p_id: id, p_join: join});
+			Remind.again();
+			if (join) {
+				track("plan_join", {of: "group"});
+				msg("gtJoined");
+			}
+			await this.refresh();
+			return;
+		}
+		if (a === "gtend") {
+			if (!(await Ask.yes(t("gtEndQ"), t("gtEndN"), t("gtEnd")))) return;
+			if (Circle.lv >= 15) await Circle.rpc("end_group_test", {p_id: D.id});
+			else
+				for (const id of FR.foldTest(D.plans, now()).test?.ids || [])
+					await this.rpc("join_group_plan", {p_id: id, p_join: false});
+			Remind.again();
+			await this.refresh();
 			return;
 		}
 		if (a === "gpjoin" || a === "gpleave") {
@@ -24292,6 +25091,7 @@ Object.assign(I18N.ja, {
 	grIsPrivate: "招待のみ",
 	grInviteH: "招待コード",
 	grCopy: "招待を送る",
+	grInviteHelp: "コードかリンクで、{n}人まで入れます。",
 	grTextPriv:
 		"同じ部屋にいるグループの人どうしで、文字も送りあえます。知らない人にはコードを渡さないでください。",
 	grTextPriv0: "知らない人にはコードを渡さないでください。",
@@ -24301,7 +25101,7 @@ Object.assign(I18N.ja, {
 	grPlans: "勉強の予定",
 	grPlansNone: "まだ予定はありません。時間と場所を決めて、みんなで勉強しよう",
 	grPlanNew: "予定を作る",
-	grPlanMake: "予定を作る",
+	grPlanMake: "この内容で作る",
 	grMemH: "メンバー（{n}人）",
 	grLeave: "グループからぬける",
 	grOut: "ぬける",
@@ -24329,7 +25129,7 @@ Object.assign(I18N.ja, {
 	gr_joined: "グループに入りました",
 	gr_already: "もう入っているグループです",
 	gr_not_found: "そのコードのグループは見つかりません",
-	gr_full: "このグループは30人でいっぱいです",
+	gr_full: "このグループは{n}人でいっぱいです",
 	gr_limit: "入れるグループは10こまで（作れるのは3こまで）です",
 	gr_age: "公開グループは13歳から使えます",
 	gr_no: "このグループには入れません",
@@ -24368,6 +25168,8 @@ const wayPic = (el, id) => {
 	new IntersectionObserver(([e]) => $("hd").classList.toggle("stuck", !e.isIntersecting), {
 		rootMargin: "-80px 0px 0px 0px"
 	}).observe($("hdScene"));
+	/* the same for the sheets */
+	addEventListener("scroll", e => headOf(e.target), {capture: true, passive: true});
 	/* ✕ of the sheets over the picture; the way back to the button that opened it */
 	const FROM = {friends: "b-friends", drawer: "b-info", places: "placeChip"};
 	document.addEventListener("click", e => {
@@ -24383,13 +25185,25 @@ $("b-friends").onclick = () => {
 		Friends.render();
 		$("places").hidden = $("bcard").hidden = $("drawer").hidden = true;
 		Friends.refresh(true);
+		if (performance.now() - Circle.at > 60e3) Circle.read();
 	}
 	el.hidden = !el.hidden;
 };
 $("friends").addEventListener("click", e => {
-	const b = e.target.closest("button[data-a]");
+	const b = e.target.closest("button[data-a],input[data-a]");
 	if (b) Friends.act(b);
 });
+$("friends").addEventListener("input", e => {
+	if (e.target.matches("[data-t]")) Groups.testSay();
+});
+$("friends").addEventListener(
+	"toggle",
+	e => {
+		if (e.target.matches("[data-pmf]")) Circle.open = e.target.open;
+		else if (e.target.open) Groups.testSay();
+	},
+	true
+);
 /* ================= safe with other people (schema13.sql): the own questions of the app, month of birth, report, block, privacy, stop =================
    A database without schema13.sql has no reports on people, no list of blocked people and no switches: what it cannot do is not shown. */
 Object.assign(I18N.ja, {
@@ -24425,7 +25239,7 @@ Object.assign(I18N.ja, {
 	ppBlock: "ブロックする",
 	ppBlockSure: "もう一度押すと、ブロックします",
 	ppBlockN:
-		"おたがいに見えなくなり、部屋・チャット・申請・グループで会いません。相手には知らせません。「設定」からやめられます。",
+		"おたがいに見えなくなり、部屋・チャット・申請・応援・グループで会いません。相手には知らせません。「設定」からやめられます。",
 	ppBlockF: "友だちもやめることになります。",
 	ppBlockOld: "チャット・友だち申請・あかりが、おたがいに届かなくなります。相手には知らせません。",
 	ppBlocked: "ブロックしました。おたがいに見えません",
@@ -24462,8 +25276,8 @@ Object.assign(I18N.ja, {
 	pvLinkN: "知らない人に広まってしまったときに使います。前に送ったリンクからは、申請が届きにくくなります。",
 	pvLinkOk: "招待リンクを新しくしました",
 	pvOff: "つながっているときに変えられます",
-	stopUntil: "{d}まで、チャット、友だち申請、あかりを贈ること、グループに入ることはできません。",
-	stopEver: "チャット、友だち申請、あかりを贈ること、グループに入ることは、もうできません。",
+	stopUntil: "{d}まで、チャット、友だち申請、あかりや応援を送ること、グループに入ることはできません。",
+	stopEver: "チャット、友だち申請、あかりや応援を送ること、グループに入ることは、もうできません。",
 	stopWhy: "利用のルールが守られなかったためです。タイマーと記録は、いつもどおり使えます。",
 	stopRules: "利用のルールを読む"
 });
@@ -24471,6 +25285,806 @@ Object.assign(I18N.ja, {
 const JA = (navigator.languages?.length ? navigator.languages : [navigator.language || "ja"]).some(l =>
 	/^ja\b/i.test(l)
 );
+/* ---------- the circle of friends (schema14.sql, schema15.sql): cheers, invitations that count, promises for two, the board of the week ----------
+   The rules without a screen stand in js/friends.js. A database without schema14.sql keeps the page as it was: gifts of light and the list of the month. */
+Object.assign(I18N.ja, {
+	crCheer: "応援する",
+	crCheerS: "応援",
+	crCheerOn: "応援ずみ",
+	crCheerAria: "{n}を応援する",
+	cr_ok: "応援を送りました。次の「おつかれさま」のカードに出ます",
+	cr_limit: "この人には、今日もう送りました",
+	cr_full: "応援を送れるのは、1日30人までです",
+	cr_age: "13歳になるまでは、友だちだけを応援できます",
+	cr_no: "いまは送れません",
+	cr_error: "送れませんでした。もう一度どうぞ",
+	crInv: "{n}が、はじめての25分を終えました",
+	crInvN: "{n}さんたち{m}人が、はじめての25分を終えました",
+	crInvAny: "{x}",
+	crInvWho: "招待した人",
+	crInvPlace: "。お礼に「{x}」が開きました",
+	crInvLook: "。お礼に、おそろいの服が届きました",
+	crInvAll: "。町の場所が、全部開きました",
+	crPairGot: "招待してくれた友だちと、おそろいの服が届きました",
+	clNeedInv: "友だちを{n}人招待するともらえます（いま{h}人）",
+	unitP: "人",
+	ivH: "友だちをもっと招待する",
+	ivP: "リンクから来た友だちがはじめての25分を終えると、町からお礼が届きます。",
+	ivN: "いま{n}人が25分を終えました",
+	iv1: "次の場所が開く",
+	iv3: "おそろいの服",
+	iv5: "全部の場所が開く",
+	ivDone: "届きました",
+	ivWait: "リンクから来て、まだ25分に届いていない人：{n}人",
+	pmH: "今日の約束",
+	pmWhy: "友だちと同じ時間に座ると、はじめやすくなります。",
+	pmFrom: "{n}さんから",
+	pmWith: "{n}さんと",
+	pmYes: "やる",
+	pmNo: "こんどにする",
+	pmMake: "ほかの約束も作る",
+	pmWait: "返事を待っています",
+	pmBusy: "この時間は、難しいようです",
+	pmBack: "取り消す",
+	pmQuit: "やめる",
+	pmOk: "わかりました",
+	pmGo: "席へ行く",
+	pmLine: "{w}に{m}分・{p}",
+	pmLineNow: "いま、約束の時間です（{m}分・{p}）",
+	pmWhen: "いつ？",
+	pmLen: "長さ",
+	pmMin: "{n}分",
+	pmWho: "だれをさそう？（押すと、すぐ届きます）",
+	pmAsk: "{n}さん",
+	pmAskAria: "{n}さんを、{w}の{m}分にさそう",
+	pmMore: "ほかの友だち",
+	pmNote: "5分前に、アプリの中で知らせます。2人とも10分以上勉強できたら、2人にあかりが10届きます。",
+	pmNtf: "通知でも受け取る",
+	pm_ok: "さそいました。{w}に{m}分です",
+	pm_no: "いまは、この人をさそえません",
+	pm_already: "その時間には、もう約束があります",
+	pm_limit: "さそえるのは、1日10回、これからの約束は5つまでです",
+	pm_invalid: "その時間は、もう選べません",
+	pm_error: "送れませんでした。もう一度どうぞ",
+	pmYesOk: "約束しました。{w}に、いっしょにやりましょう",
+	pmNear: "もうすぐ約束の時間です",
+	pmSoonP: "{n}さんと、{w}から{m}分",
+	pmSoonMsg: "あと{k}分で、{n}さんとの約束の時間です",
+	pmBoth: "{n}さんとの約束を達成",
+	pmBothMsg: "{n}さんとの約束を守れました。あかり+10",
+	heProm: "{w}、{n}さんと{m}分の約束があります",
+	heAsk: "{n}さんから：{w}に{m}分、いっしょにやりませんか？",
+	heCall: "{n}さんを、{w}の{m}分にさそう",
+	bdH: "今週のボード",
+	bdP: "1日の目標に届いた日の数です。月曜の朝4時に、みんな0日からはじまります。",
+	bdDays: "{n}日",
+	bdBar: "目標に届いた日は7日のうち{n}日",
+	bdMe: "あなた",
+	bdOff: "ボードに出ない",
+	bdOffN: "いまは、ボードに名前が出ていません。",
+	bdNone: "だれかが勉強すると、ここにボードができます。",
+	bdMine: "今週のあなた",
+	bdAlone: "先週の自分とくらべています。友だちがふえると、ここが今週のボードになります。",
+	bdNow: "今週",
+	bdWas: "先週",
+	bdMore: "先週より{n}日多く、目標に届いています",
+	bdRow: "{d}日・{m}",
+	plAll: "みんなへの約束",
+	plAllNew: "友だちみんなに約束を出す"
+});
+const Circle = {
+	/* the newest file of supabase/ that this server has; remembered, so that the first screen is right */
+	lv: store.get("srv", 0),
+	get on() {
+		return this.lv >= 14;
+	},
+	uid: "",
+	lvAt: -1e9,
+	meAt: -1e9,
+	at: -1e9,
+	plansAt: -1e9,
+	/* {u, plans: my_plans, me: my_social, pals: [[@ID, name]]}: kept for the first screen of the next visit, never in a backup */
+	mem: store.get("circle", {}),
+	cheers: [],
+	fresh: [],
+	inv: null,
+	asks: null,
+	/* until when the chat rests, because a promise of a group with 「予定のあいだはチャットを閉じる」 is running */
+	quiet: 0,
+	board: null,
+	get plans() {
+		return this.mem.plans || [];
+	},
+	get me() {
+		return this.mem.me || null;
+	},
+	keep(x) {
+		this.mem = {...this.mem, ...x, u: Presence.uid};
+		store.set("circle", this.mem);
+	},
+	/* another account on this device, or none */
+	forget() {
+		this.mem = {};
+		store.set("circle", {});
+		store.set("cheerSeen", 0);
+		store.set("invSeen", 0);
+		Object.assign(this, {
+			uid: "",
+			at: -1e9,
+			plansAt: -1e9,
+			cheers: [],
+			fresh: [],
+			inv: null,
+			got: "",
+			asks: null,
+			quiet: 0,
+			board: null
+		});
+	},
+	/* the parents' lock: no name of a friend stays here. After it everything is asked again */
+	shut() {
+		this.keep({plans: [], pals: []});
+		Object.assign(this, {at: -1e9, boardAt: -1e9, cheers: [], fresh: [], asks: null, quiet: 0, board: null});
+	},
+	/* who is no friend any more is gone from the promises (so no reminder names them), the cheers, the board and the welcome card. A block counts without an answer of the server, too */
+	drop(ok) {
+		const l = this.plans.filter(p => !p.ask || ok(p.handle));
+		if (l.length < this.plans.length) this.keep({plans: l});
+		this.cheers = this.cheers.filter(c => !c.handle || ok(c.handle));
+		this.fresh = this.fresh.filter(f => !f.handle || ok(f.handle));
+		if (this.board) this.board = {...this.board, rows: this.board.rows.filter(r => r.me || ok(r.handle))};
+		if (this.mem.pals?.some(p => !ok(p[0]))) this.keep({pals: this.mem.pals.filter(p => ok(p[0]))});
+		this.asks = Math.min(this.asks || 0, FR.promises(this.plans, now()).asked.length);
+	},
+	/* no answer changes nothing: what is known stays */
+	async rpc(n, a) {
+		if (!Presence.online || Lock.on) return null;
+		const {data, error} = await Presence.sb.rpc(n, a || {}).then(
+			r => r,
+			error => ({error})
+		);
+		if (data === "moved") Presence.moveOn();
+		return error ? null : data;
+	},
+	/* once per account and page: what this server can do. An older one is asked again after half an hour */
+	async hello() {
+		const p = performance.now();
+		if (this.uid === Presence.uid && (this.lv >= 15 || p - this.lvAt < 1800e3)) {
+			/* the first round after a lost connection comes before the line stands again: the settings follow in the next one */
+			if (this.on && !this.me && p - this.meAt > 20e3) {
+				this.meAt = p;
+				if (await this.social()) this.goal();
+			}
+			return;
+		}
+		this.lvAt = p;
+		const {data, error} = await Presence.sb.rpc("app_meta");
+		if (error && !["PGRST202", "42501"].includes(error.code)) return;
+		const was = this.on;
+		this.lv = data?.schema || 0;
+		store.set("srv", this.lv);
+		if (this.mem.u && this.mem.u !== Presence.uid) this.forget();
+		this.uid = Presence.uid;
+		if (this.on && !this.me) await this.social();
+		if (this.on !== was) Friends.soft();
+		this.goal();
+	},
+	/* ---- my own settings on the server: the board, the totals, the goal of a day ---- */
+	async social(x) {
+		const d = await this.rpc(x ? "set_social" : "my_social", x);
+		if (d) this.keep({me: d});
+		if (x && !d && !("p_goal" in x)) msg("pvOff");
+		Safe.card();
+		return !!d;
+	},
+	/* the board counts the days on which the goal was reached, so the server needs the goal. Changed without a line or behind the lock: it follows with the next news (read) */
+	goal() {
+		const g = Math.max(15, Math.min(480, DAY.goalOf(P)));
+		if (this.on && this.me && this.me.goal !== g && Presence.online && !Lock.on) this.social({p_goal: g});
+	},
+	/* ---- news: cheers, invited friends, promises that wait, the resting chat. One call at opening, after a session, and every 10 minutes while somebody looks ---- */
+	due() {
+		if (!this.on || !Presence.online || Lock.on || document.hidden) return;
+		const p = performance.now();
+		if (this.quiet && now() > this.quiet) {
+			this.quiet = 0;
+			Chat.render();
+		}
+		this.tell();
+		/* a promise may begin while the chat is open: then it has to close soon */
+		const chat = Chat.open && Chat.usable();
+		if (p - this.at > (chat ? 60e3 : 600e3)) this.read(chat && this.asks != null);
+	},
+	/* few: only the news, not the list of promises, unless one more waits for an answer */
+	async read(few) {
+		if (!this.on || !Presence.online || Lock.on) return;
+		this.at = performance.now();
+		const d = await this.rpc("my_inbox", {
+			p_cheer: store.get("cheerSeen", 0) || null,
+			p_invite: store.get("invSeen", 0) || null
+		});
+		if (!d) return;
+		this.cheers = (d.cheers || []).filter(c => c.id > store.get("cheerSeen", 0));
+		this.count(d.invite);
+		const q = d.quiet || 0;
+		if (q !== this.quiet) {
+			this.quiet = q;
+			Chat.render();
+		}
+		const asks = this.asks;
+		this.asks = d.asks || 0;
+		if (few === true ? this.asks !== asks : this.asks || this.plans.length || Friends.ids.size)
+			await this.readPlans();
+		$("frDot").hidden = !(Friends.req || this.asks);
+		/* somebody asks since the last visit: the welcome card that stands there says so, too */
+		if (this.asks && $("hePm") && !$("bcard").hidden && !$("hePm").querySelector(".hepm"))
+			$("hePm").innerHTML = this.welcome();
+		this.card();
+		this.goal();
+	},
+	async readPlans() {
+		this.plansAt = performance.now();
+		const l = await this.rpc("my_plans");
+		if (!Array.isArray(l)) return;
+		const same = JSON.stringify(l) === JSON.stringify(this.plans);
+		this.keep({plans: l});
+		if (!same && !$("friends").hidden) Friends.soft();
+		this.reward();
+	},
+	/* everything that changed a promise */
+	async planned() {
+		await this.readPlans();
+		this.asks = FR.promises(this.plans).asked.length;
+		$("frDot").hidden = !(Friends.req || this.asks);
+		Friends.soft();
+	},
+	/* a session is over: it is sent first, because the server counts by it */
+	async after() {
+		if (!this.on) return;
+		await Presence.flush().catch(() => {});
+		for (let i = 0; i < 40 && Presence.flushing; i++) await new Promise(r => setTimeout(r, 250));
+		await this.read();
+	},
+	/* ---- cheers: free, once per person and day, no words. They wait for the next reward card ---- */
+	cheered(h) {
+		const c = store.get("cheered", {});
+		return c.d === dayKey(now()) && c.l.includes(h);
+	},
+	async cheer(who, ...also) {
+		const r = await this.rpc("cheer", {p_who: who});
+		if (r === "ok" || r === "limit") {
+			const c = store.get("cheered", {}),
+				d = dayKey(now());
+			store.set("cheered", {d, l: [...(c.d === d ? c.l : []), who, ...also.filter(Boolean)]});
+		}
+		if (r === "ok") track("cheer");
+		msg("cr_" + (r || "error"));
+		return r;
+	},
+	/* somebody who is no friend can be cheered from 13 on, like the stamps of the chat. The month of birth is asked when it is not known; true when the way is free */
+	async may() {
+		if (Chat.grown() == null && !(await Safe.askAge())) return false;
+		await Chat.sendAge();
+		if (Chat.grown()) return true;
+		msg("cr_age");
+		return false;
+	},
+	/* the place on the reward card for what came from friends: filled now, or when the answer arrives while the card is open */
+	slot: () => `<div class="rcirc" id="rwCirc" role="status" hidden></div>`,
+	lines: [],
+	card() {
+		const el = $("rwCirc");
+		if (!el || $("reward").hidden || Lock.on) return;
+		/* another tab may have told it already */
+		this.cheers = this.cheers.filter(c => c.id > store.get("cheerSeen", 0));
+		this.fresh = this.fresh.filter(f => f.id > store.get("invSeen", 0));
+		if (this.cheers.length) {
+			this.lines.push([FR.cheerText(this.cheers), 0, "heart", "rose"]);
+			store.set("cheerSeen", Math.max(...this.cheers.map(c => c.id)));
+			this.cheers = [];
+		}
+		if (this.fresh.length || this.got) this.lines.push([this.news(), 0, "gift", "sun"]);
+		if (!this.lines.length) return;
+		el.hidden = false;
+		el.innerHTML = this.lines
+			.map(
+				([x, a, i = "friends", tone = "mint"]) =>
+					`<p class="ru rfr">${UI.tile(i, tone)}<b>${esc(x)}</b>${a ? `<em>${ic("spark")}+${a}</em>` : ""}</p>`
+			)
+			.join("");
+		Float.later();
+	},
+	/* ---- invitations: a friend counts with the first 25 minutes. 1: the next place, 3: the pair outfit, 5: every place (INVITE_OPEN) ---- */
+	count(x) {
+		if (!x) return;
+		const before = this.inv ? this.inv.came + "/" + this.inv.done : "";
+		this.inv = {came: x.came || 0, done: x.done || 0};
+		Friends.invited = this.inv.done;
+		const was = P.invitedSeen || 0;
+		if (this.inv.done > was) P.invitedSeen = this.inv.done;
+		const got = this.gifts();
+		if (got || this.inv.done > was) {
+			saveP();
+			changed();
+		}
+		const ids = new Set(this.fresh.map(f => f.id));
+		this.fresh.push(...(x.fresh || []).filter(f => f.id > store.get("invSeen", 0) && !ids.has(f.id)));
+		if (got) this.got = got;
+		if (this.inv.came + "/" + this.inv.done !== before && !$("friends").hidden) Friends.soft();
+		this.tell();
+		if (this.inv.done < 3 && !P.pair && this.lv >= 15) this.pair();
+	},
+	/* what the number has opened. It is written down and never closes again */
+	gifts() {
+		const n = invitedN();
+		let got = "";
+		if (n >= 1 && !P.invPlace) {
+			const u = nextUnlock();
+			if (u) {
+				P.invPlace = u.id;
+				P.placeOn = [...(P.placeOn || []), u.id];
+				got = "place";
+			}
+		}
+		if (n >= 3 && !P.pair) {
+			this.wear();
+			got = "look";
+		}
+		if (n >= INVITE_OPEN && !P.invAll) {
+			P.invAll = 1;
+			got = "all";
+		}
+		return got;
+	},
+	/* said here, so the next reward card does not say it again */
+	wear() {
+		P.pair = 1;
+		P.lookOn = [...new Set([...(P.lookOn || []), "pairdusk", "pairnight"])];
+	},
+	/* the other half of the pair: whoever came through an invitation gets the outfit with the friend */
+	async pair() {
+		if (performance.now() - (this.pairAt ?? -1e9) < 3600e3) return;
+		this.pairAt = performance.now();
+		if ((await this.rpc("my_pair")) !== true || P.pair) return;
+		this.wear();
+		saveP();
+		msg("crPairGot");
+	},
+	/* who finished the first 25 minutes, and what came for it; said once. The numbers follow the order in which they finished (schema15.sql). Nobody in the list: another device has told the names, this one the present */
+	news() {
+		const l = this.fresh,
+			n = l.length,
+			name = l.find(f => f.name)?.name,
+			by = name ? t("chSan", {n: name}) : t("crInvWho"),
+			got = this.got;
+		if (n) store.set("invSeen", Math.max(...l.map(f => f.id)));
+		this.fresh = [];
+		this.got = "";
+		return (
+			(n > 1 && name ? t("crInvN", {n: name, m: n}) : t("crInv", {n: by})) +
+			(got === "place"
+				? t("crInvPlace", {x: t(MAPS[P.invPlace].name)})
+				: got === "look"
+					? t("crInvLook")
+					: got === "all"
+						? t("crInvAll")
+						: "")
+		);
+	},
+	/* never into a running session; while the reward card is open it stands there (card) */
+	tell() {
+		this.fresh = this.fresh.filter(f => f.id > store.get("invSeen", 0));
+		if (
+			!(this.fresh.length || this.got) ||
+			Lock.on ||
+			S.phase !== "idle" ||
+			document.hidden ||
+			!$("reward").hidden
+		)
+			return;
+		msg("crInvAny", {x: this.news()});
+	},
+	/* the invitation with its three steps. few: friends are here already, so it is a smaller card */
+	invHtml(few) {
+		const n = invitedN(),
+			step = (at, i) =>
+				`<li class="${n >= at ? "ok" : ""}"><span class="iv-ic">${ic(i)}${n >= at ? `<i>${ic("check")}</i>` : ""}</span><b>${at}人</b><span>${esc(t("iv" + at))}</span>${n >= at ? `<small>${esc(t("ivDone"))}</small>` : ""}</li>`,
+			wait = this.inv ? this.inv.came - this.inv.done : 0;
+		return `<section class="fr-inv iv">${few ? `<h3>${esc(t("ivH"))}</h3>` : `<div class="fr-two" aria-hidden="true"><span class="u-face">${myFace()}</span><span class="fr-x2">${ic("spark")}×2</span><span class="u-face fr-new">？</span></div><p>${esc(t("frInvT"))}</p>`}<button type="button" class="btn main" data-a="copy">${ic("share")}${esc(t("frCopy"))}</button><p class="note">${esc(t("ivP"))}</p><ol class="ivs">${step(1, "places")}${step(3, "shirt")}${step(5, "home")}</ol>${n ? `<small>${esc(t("ivN", {n}))}</small>` : ""}${wait > 0 ? `<small>${esc(t("ivWait", {n: wait}))}</small>` : ""}${Invite.box(Friends.link())}</section>`;
+	},
+	/* ---- promises: two people, one time. The words are fixed, nothing can be written ---- */
+	at0: 0,
+	len: 25,
+	/* the form for one more promise is open */
+	open: false,
+	/* a place that is open for everybody */
+	place: () => (UNLOCK[lastRoom()] === 0 ? lastRoom() : "grand"),
+	name: p => p.name || "@" + p.handle,
+	line: p =>
+		t(p.ask === "yes" && p.at <= now() ? "pmLineNow" : "pmLine", {
+			w: FR.when(p.at, now()),
+			m: p.min,
+			p: t(MAPS[p.map]?.name || "mapCity")
+		}),
+	slots() {
+		const s = FR.slots(now());
+		if (!s.list.includes(this.at0)) this.at0 = s.pick;
+		return s.list;
+	},
+	pmHtml(friends, stop) {
+		const L = FR.promises(this.plans, now()),
+			face = h => faceOf(h, Friends.list.find(f => f.handle === h)?.color),
+			row = (p, head, sub, acts, below) =>
+				`<div class="f pm${below ? " ask" : ""}">${UI.person({name: t(head, {n: this.name(p)}), state: "none", say: this.line(p) + (sub ? "\n" + t(sub) : ""), pic: face(p.handle), right: below ? "" : `<span class="acts2">${acts}</span>`})}${below ? `<div class="acts2">${acts}</div>` : ""}</div>`,
+			b = (a, k, p, cls = "btn") =>
+				`<button type="button" class="${cls}" data-a="${a}" data-p="${p.id}">${esc(t(k))}</button>`,
+			rows = [
+				...L.asked.map(p =>
+					row(p, "pmFrom", "", b("cyes", "pmYes", p, "btn main") + b("cno", "pmNo", p), true)
+				),
+				...L.next.map(p => {
+					const go = FR.live(p, now()) && MAPS[p.map] && isOpen(p.map);
+					return row(
+						p,
+						"pmWith",
+						"",
+						(go
+							? `<button type="button" class="btn main" data-a="go" data-m="${esc(p.map)}">${esc(t("pmGo"))}</button>`
+							: "") + b("cquit", "pmQuit", p, "btn quiet"),
+						go
+					);
+				}),
+				...L.mine.map(p => row(p, "pmWith", "pmWait", b("cquit", "pmBack", p, "btn quiet"))),
+				...L.no.map(p => row(p, "pmWith", "pmBusy", b("cquit", "pmOk", p, "btn quiet")))
+			];
+		if (!friends.length && !rows.length) return "";
+		const form = stop || !friends.length ? "" : this.pmForm(friends);
+		return (
+			UI.group(t("pmH"), rows.length ? rows : [`<p class="note">${esc(t("pmWhy"))}</p>`, form], "calendar") +
+			(rows.length && form
+				? `<details class="pl-new" data-pmf${this.open ? " open" : ""}><summary class="btn">${ic("calendar")}${esc(t("pmMake"))}</summary><div class="u-rows">${form}</div></details>`
+				: "") +
+			`<p class="note">${esc(t("pmNote"))}</p>${P.plNtf && Ntf.ok() ? "" : `<button type="button" class="btn quiet pmntf" data-a="cntf">${ic("bell")}${esc(t("pmNtf"))}</button>`}`
+		);
+	},
+	/* time and length are chosen already: one tap on a friend is the whole proposal */
+	pmForm(friends) {
+		const chip = (k, v, on, x) =>
+				`<button type="button" class="u-chip" data-a="cset" data-k="${k}" data-v="${v}" aria-pressed="${on}">${esc(x)}</button>`,
+			who = f =>
+				`<button type="button" class="btn pm-b" data-a="cask" data-h="${esc(f.handle)}" aria-label="${esc(t("pmAskAria", {n: this.name(f), w: FR.when(this.at0, now()), m: this.len}))}"><span class="u-face">${faceOf(f.handle, f.color)}</span><span>${esc(t("pmAsk", {n: this.name(f)}))}</span></button>`,
+			times = this.slots(),
+			l = [...friends].sort((a, b) => !!b.map_id - !!a.map_id);
+		return `<div class="pmf"><p id="pmL1">${esc(t("pmWhen"))}</p><div class="u-chips" role="group" aria-labelledby="pmL1">${times.map(x => chip("at0", x, x === this.at0, FR.when(x, now()))).join("")}</div><p id="pmL2">${esc(t("pmLen"))}</p><div class="u-chips" role="group" aria-labelledby="pmL2">${[25, 50].map(m => chip("len", m, m === this.len, t("pmMin", {n: m}))).join("")}</div><p id="pmL3">${esc(t("pmWho"))}</p><div class="pmw" role="group" aria-labelledby="pmL3">${l.slice(0, 6).map(who).join("")}</div>${l.length > 6 ? `<details class="pl-new"><summary class="btn">${esc(t("pmMore"))}</summary><div class="pmw">${l.slice(6).map(who).join("")}</div></details>` : ""}</div>`;
+	},
+	async ask(h, at, len = this.len) {
+		const r = await this.rpc("propose_plan", {
+			p_handle: h,
+			p_starts: new Date(at).toISOString(),
+			p_minutes: len,
+			p_map: this.place()
+		});
+		if (r === "ok") track("promise", {of: "ask"});
+		msg("pm_" + (r || "error"), {w: FR.when(at, now()), m: len});
+		await this.planned();
+		return r;
+	},
+	async answer(id, yes) {
+		const p = this.plans.find(x => x.id === id),
+			r = await this.rpc("answer_plan", {p_id: id, p_yes: yes});
+		if (!r) msg("pm_error");
+		else if (yes && r === "ok") {
+			track("promise", {of: "yes"});
+			if (p) msg("pmYesOk", {w: FR.when(p.at, now())});
+		} else if (yes) msg("pm_no");
+		await this.planned();
+		return r;
+	},
+	/* taken back, or not possible any more */
+	async quit(id) {
+		if (!(await this.rpc("join_plan", {p_id: id, p_join: false}))) msg("pm_error");
+		await this.planned();
+	},
+	/* what the reminder reads: agreed promises of the next hours, without asking the server again */
+	soon() {
+		if (Lock.on) return [];
+		return FR.promises(this.plans, now()).next.map(p => ({
+			at: p.at,
+			map: p.map,
+			min: p.min,
+			name: this.name(p)
+		}));
+	},
+	/* five minutes before: a card with the way there when the student is free, otherwise one line */
+	call(p, rest) {
+		if (!Hello.free() || !MAPS[p.map] || !isOpen(p.map))
+			return msg("pmSoonMsg", {k: Math.ceil(rest / 60e3), n: p.name});
+		const c = $("bcard");
+		c.className = "bcard mid";
+		c.dataset.k = "";
+		c.innerHTML = `<button type="button" class="x" aria-label="閉じる">✕</button><h3 id="bcT">${esc(t("pmNear"))}</h3><p>${esc(t("pmSoonP", {n: p.name, w: FR.when(p.at, now()), m: p.min}))}</p><button type="button" class="btn main go pmgo">${esc(t("pmGo"))}</button>`;
+		c.hidden = false;
+		Toast.say(t("pmNear") + "。" + c.querySelector("p").textContent, document.body);
+		c.querySelector(".x").onclick = closeCard;
+		c.querySelector(".go").onclick = () => {
+			c.hidden = true;
+			Friends.goTo(p.map, "");
+		};
+	},
+	/* both sat down: 10 あかり, once for each promise */
+	reward() {
+		const paid = P.promPaid || [],
+			l = FR.kept(this.plans, paid);
+		if (!l.length || !Tabs.mine()) return;
+		P.promPaid = [...paid, ...l.map(p => p.id)].slice(-60);
+		saveP();
+		MC.akari += 10 * l.length;
+		saveMC();
+		renderAkari();
+		track("promise", {of: "both"});
+		if (!$("reward").hidden && $("rwCirc"))
+			this.lines.push(...l.map(p => [t("pmBoth", {n: this.name(p)}), 10]));
+		else for (const p of l) msg("pmBothMsg", {n: this.name(p)});
+	},
+	/* ---- the welcome card: what is agreed, what waits for an answer, or one tap to ask a friend ---- */
+	welcome() {
+		if (!this.on || Lock.on || Safe.ban()) return "";
+		const L = FR.promises(this.plans, now()),
+			day = p => new Date(p.at).toDateString() === new Date(now()).toDateString(),
+			nx = L.next.find(day),
+			as = L.asked[0],
+			v = p => ({n: this.name(p), w: FR.when(p.at, now()), m: p.min});
+		if (nx) return `<div class="hepm"><p>${ic("calendar")}<span>${esc(t("heProm", v(nx)))}</span></p></div>`;
+		if (as && !Presence.lost)
+			return `<div class="hepm"><p>${ic("calendar")}<span>${esc(t("heAsk", v(as)))}</span></p><div class="hepa"><button type="button" class="btn" data-c="yes" data-p="${as.id}">${esc(t("pmYes"))}</button><button type="button" class="btn quiet" data-c="no" data-p="${as.id}">${esc(t("pmNo"))}</button></div></div>`;
+		const f = this.mem.pals?.[0];
+		if (!f || Presence.lost || L.mine.length) return "";
+		this.slots();
+		return `<button type="button" class="btn helink" data-c="ask" data-h="${esc(f[0])}">${ic("friends")}<span>${esc(t("heCall", {n: f[1], w: FR.when(this.at0, now()), m: this.len}))}</span></button>`;
+	},
+	helloTap(c) {
+		c.onclick = async e => {
+			const b = e.target.closest("[data-c]");
+			if (!b) return;
+			const box = b.closest(".hepm") || b;
+			for (const x of [b, ...box.querySelectorAll("button")]) x.disabled = true;
+			const r =
+				b.dataset.c === "ask"
+					? await this.ask(b.dataset.h, this.at0)
+					: await this.answer(+b.dataset.p, b.dataset.c === "yes");
+			if (r == null) for (const x of [b, ...box.querySelectorAll("button")]) x.disabled = false;
+			else box.remove();
+		};
+	},
+	/* the friends for that card: whom the last promise was with, then the others */
+	pals() {
+		const last = this.plans.filter(p => p.ask && p.handle).at(-1)?.handle,
+			l = Friends.list
+				.filter(f => f.state === "friend")
+				.sort((a, b) => (b.handle === last) - (a.handle === last));
+		const v = l.slice(0, 3).map(f => [f.handle, this.name(f)]);
+		if (JSON.stringify(v) !== JSON.stringify(this.mem.pals || [])) this.keep({pals: v});
+	},
+	/* ---- the board: days with the goal first, five people and the own place ---- */
+	/* days first, then the time; before the first day only the time stands there, never a nought */
+	score: (d, m) => (d ? `${esc(t("bdDays", {n: d}))}<small>${esc(hmFmt(m))}</small>` : esc(hmFmt(m))),
+	/* the bar is the seven days of the week, not a race against the first */
+	rowHtml: r =>
+		`<li class="${r.me ? "me" : ""}"><span class="fr-no">${r.place ?? ""}</span><span class="u-face">${r.me ? myFace() : faceOf(r.handle, r.color || Friends.list.find(f => f.handle === r.handle)?.color)}</span><span class="u-txt"><b>${esc(r.me ? t("bdMe") : r.name || "@" + r.handle)}</b>${UI.bar(r.days / 7, t("bdBar", {n: r.days}), {tone: r.me ? "" : "sun"})}</span><em>${Circle.score(r.days, r.minutes)}</em></li>`,
+	/* d: the answer of week_board, null while it is on its way */
+	rows(d) {
+		const me = d.me && !d.rows.some(r => r.me) ? {...d.me, me: true} : null;
+		return d.rows.length || me?.minutes
+			? `<ol class="fr-rank bd">${d.rows.map(this.rowHtml).join("")}${me?.place ? this.rowHtml(me) : ""}</ol>${me && !me.place && me.minutes ? `<p class="note">${esc(t("bdMine"))}：${esc(me.days ? t("bdRow", {d: me.days, m: hmFmt(me.minutes)}) : hmFmt(me.minutes))}</p>` : ""}`
+			: `<p class="note">${esc(t("bdNone"))}</p>`;
+	},
+	bdHtml() {
+		const d = this.board,
+			off = !!this.me && !this.me.board;
+		return (
+			UI.group(
+				t("bdH"),
+				[
+					`<div id="bdBox">${d ? this.rows(d) : `<p class="note">${esc(t("frLoading"))}</p>`}</div>`,
+					UI.row({title: t("bdOff"), sub: off ? t("bdOffN") : "", sw: off, at: 'id="bdOff" data-a="cboard"'})
+				],
+				"medal"
+			) + `<p class="note">${esc(t("bdP"))}</p>`
+		);
+	},
+	/* nobody to compare with: this week and the last one, from the records on this device */
+	alone() {
+		const k = dayKey(now()),
+			mon = DAY.monday(k),
+			seven = m => [...Array(7)].map((_, i) => DAY.shift(m, i)),
+			w = FR.twoWeeks(Day.tally(), days, DAY.goalOf(P), seven(mon), seven(DAY.shift(mon, -7))),
+			row = (x, l, tone) =>
+				`<li><span class="u-txt"><b>${esc(t(l))}</b>${UI.bar(x.days / 7, t("bdBar", {n: x.days}), {tone})}</span><em>${this.score(x.days, x.min)}</em></li>`;
+		/* two empty weeks say nothing to somebody who is new */
+		if (!w.now.min && !w.was.min) return "";
+		return (
+			UI.group(
+				t("bdMine"),
+				`<ol class="fr-rank bd two">${row(w.now, "bdNow", "")}${row(w.was, "bdWas", "sun")}</ol>`,
+				"chart"
+			) + `<p class="note">${w.more ? esc(t("bdMore", {n: w.more})) + "。" : ""}${esc(t("bdAlone"))}</p>`
+		);
+	},
+	async readBoard() {
+		const d = await this.rpc("week_board");
+		if (!d) return;
+		this.board = d;
+		if ($("bdBox")) $("bdBox").innerHTML = this.rows(d);
+	},
+	async act(b) {
+		const a = b.dataset.a,
+			id = +b.dataset.p;
+		if (a === "cset") {
+			this[b.dataset.k] = +b.dataset.v;
+			this.open = true;
+			Friends.render();
+			return;
+		}
+		if (a === "cboard") {
+			await this.social({p_board: !b.checked});
+			await this.readBoard();
+			return Friends.render();
+		}
+		if (a === "cntf") {
+			$("plNtf").checked = true;
+			await ntfSet($("plNtf"));
+			msg(P.plNtf ? "ntfOn" : "Notification" in window ? "ntfDenied" : "ntfNo");
+			return Friends.render();
+		}
+		b.disabled = true;
+		if (a === "ccheer") {
+			await this.cheer(b.dataset.h);
+			Friends.render();
+		} else if (a === "cask") await this.ask(b.dataset.h, this.at0);
+		else if (a === "cyes" || a === "cno") await this.answer(id, a === "cyes");
+		else if (a === "cquit") await this.quit(id);
+		b.disabled = false;
+	}
+};
+Object.assign(I18N.ja, {
+	chRest: "グループの予定の時間なので、チャットは{h}まで閉じています。",
+	chRestN: "通報とブロックは、いつでも使えます。",
+	gwH: "グループの今週",
+	gwGoal: "目標 {n}時間",
+	gwBar: "目標の{n}パーセント",
+	gwAll: "みんなの勉強を合わせた時間です。",
+	gwOpen: "みんなの勉強を合わせた時間です。ほかの人の分は、1時間ごとに増えます。",
+	gwFew: "いまは、あなたの時間だけです。合計に入る人が6人以上になると、みんなの分も出ます。",
+	gwNew: "だれかが勉強すると、ここに、みんなの時間が出ます。",
+	gwDone: "今週の目標に届きました。",
+	gwDays: "3人以上が勉強した日",
+	gwCard: "1週間のまとめを見る",
+	gwSet: "目標と決まり（リーダー）",
+	gwSetL: "1週間の目標（みんなの合計）",
+	gwHours: "{n}時間",
+	gwNoGoal: "目標なし",
+	gwSave: "この目標にする",
+	gwSaved: "グループの目標を決めました",
+	gwQuiet: "予定のあいだはチャットを閉じる",
+	gwQuietN: "このグループの予定に参加している人だけです",
+	gwQuietOn: "このグループの予定に参加しているあいだ、チャットは閉じます。",
+	gwQuietYes: "予定に参加している人のチャットは、予定のあいだ閉じます",
+	gwQuietNo: "予定のあいだもチャットを使えます",
+	gtH: "テスト週間",
+	gtNew: "テスト週間を作る（リーダー）",
+	gtP: "テストの前の日まで、毎日同じ時間の予定を作ります。長くて14日分です。参加するかは、それぞれが決めます。",
+	gtDay: "テストの日",
+	gtTime: "はじめる時間",
+	gtWill: "{a}から{b}まで、毎日{h}に{m}分（{n}日分）",
+	gtWill1: "{a}{h}に{m}分（1日分）",
+	gtNo: "明日から40日くらいまでの日で、まだ来ていない時間を選んでください。",
+	gtMake: "この内容で作る",
+	gtMade: "テスト週間の予定を{n}日分、作りました",
+	gtSpan: "{a}〜{b}・毎日{h}・{m}分",
+	gtOne: "{a}{h}・{m}分",
+	gtJoin: "全部参加する",
+	gtJoined: "テスト週間に参加しました。来られない日があっても、だいじょうぶです",
+	gtLeave: "参加をやめる",
+	gtEnd: "テスト週間を消す",
+	gtEndQ: "テスト週間の予定を、全部消しますか？",
+	gtEndN: "まだはじまっていない日の予定が、グループの全員の画面から消えます。",
+	gcT: "グループの1週間",
+	gcName: "グループ名を入れる",
+	gcMe: "自分の名前をのせる",
+	gcMeN:
+		"名前がのるのは、自分でオンにした人だけです。オンにすると、グループのほかの人が送る画像にも、あなたの名前がのります。何分勉強したかは、だれの分ものりません。",
+	gcPub: "公開グループのまとめには、人の名前はのりません。",
+	gcSend: "画像を送る",
+	gcSave: "画像を保存する",
+	gcNote: "この画像は、あなたが送るまで、どこにも届きません。",
+	gcMeOn: "グループの人が作るまとめに、あなたの名前がのるようになりました",
+	gcMeOff: "まとめから、あなたの名前を消しました",
+	gcMeNo: "13歳になっていないか、まだ答えていないので、名前はのせられません"
+});
+/* the week of a group as a picture to pass on (group_card in schema15.sql, js/friends.js). Without names, unless a member allows the own one; how much one person studied is never on it */
+const GroupWeek = {
+	g: null,
+	back: 0,
+	title: false,
+	pic: null,
+	n: 0,
+	open(g) {
+		this.g = g;
+		this.back = 0;
+		this.title = false;
+		let d = $("gc");
+		if (!d) {
+			d = document.createElement("dialog");
+			d.id = "gc";
+			d.className = "sheet";
+			d.setAttribute("aria-labelledby", "gcT");
+			document.body.append(d);
+		}
+		const share = !!navigator.canShare?.({files: [new File([""], "a.png", {type: "image/png"})]}),
+			sw = (at, k) => UI.row({title: t(k), sw: false, at});
+		d.innerHTML = `<div class="sh"><span class="sh-ic">${ic("chart")}</span><h2 id="gcT" tabindex="-1" autofocus>${esc(t("gcT"))}</h2><button type="button" class="close" aria-label="閉じる">✕</button></div><div class="u-tabs" role="group" aria-label="${esc(t("wkWhich"))}">${[0, 1].map(i => `<button type="button" data-w="${i}">${esc(t("wk" + i))}</button>`).join("")}</div><div class="wkpic" id="gcPic" role="status"></div><div class="u-rows">${sw(' id="gcG"', "gcName")}${g.is_public ? "" : sw(' id="gcMe"', "gcMe")}</div><p class="note">${esc(t(g.is_public ? "gcPub" : "gcMeN"))} ${esc(t("gcNote"))}</p><div class="plfoot"><div class="acts"><button type="button" class="btn main" id="gcGo">${esc(t(share ? "gcSend" : "gcSave"))}</button></div></div>`;
+		d.querySelector(".close").onclick = () => d.close();
+		d.querySelector(".u-tabs").onclick = e => {
+			const b = e.target.closest("button");
+			if (!b) return;
+			this.back = +b.dataset.w;
+			this.draw();
+		};
+		$("gcG").onchange = e => {
+			this.title = e.target.checked;
+			this.draw();
+		};
+		if ($("gcMe")) $("gcMe").onchange = e => this.name(e.target);
+		$("gcGo").onclick = async () => {
+			track("share_card", {of: "group"});
+			const {blob, name} = this.pic;
+			if ((await giveFile(new File([blob], name, {type: "image/png"}), share)) === "saved") msg("wkSaved");
+		};
+		d.showModal();
+		this.draw();
+	},
+	/* only for the own name. The server refuses it under 13 and in a public group */
+	async name(el) {
+		if (el.checked && Chat.grown() == null && !(await Safe.askAge())) return void (el.checked = false);
+		const on = el.checked;
+		if (on) await Chat.sendAge();
+		const r = await Circle.rpc("group_named", {p_id: this.g.id, p_on: on});
+		msg(r === "ok" ? (on ? "gcMeOn" : "gcMeOff") : r === "no" ? "gcMeNo" : "pvOff");
+		this.draw();
+	},
+	async draw() {
+		const n = ++this.n,
+			d = $("gc");
+		for (const b of d.querySelectorAll("[data-w]"))
+			b.setAttribute("aria-pressed", String(+b.dataset.w === this.back));
+		$("gcGo").disabled = true;
+		let html = `<p class="empty">${esc(t("wkNo"))}</p>`,
+			pic = null;
+		try {
+			const c = await Circle.rpc("group_card", {p_id: this.g.id, p_back: this.back}),
+				css = getComputedStyle(document.documentElement);
+			if (n !== this.n) return;
+			if (c && $("gcMe")) $("gcMe").checked = !!c.named;
+			if (c && !c.minutes) html = `<p class="empty">${esc(t("wkNone"))}</p>`;
+			else if (c) {
+				pic = await FR.drawGroup(c, {
+					css: x => css.getPropertyValue(x).trim(),
+					name: this.title ? this.g.name : ""
+				});
+				pic.name = `focusfamily-group-${c.week}.png`;
+			}
+		} catch (e) {}
+		if (n !== this.n) return;
+		if (this.pic) URL.revokeObjectURL(this.pic.url);
+		this.pic = pic;
+		if (pic) {
+			pic.url = URL.createObjectURL(pic.blob);
+			html = `<img src="${pic.url}" width="${pic.w}" height="${pic.h}" alt="${esc(pic.alt)}">`;
+		}
+		$("gcPic").innerHTML = html;
+		$("gcGo").disabled = !pic;
+	}
+};
 /* one sheet for all questions of this kind; the browser's own pop-ups are not used */
 const Ask = {
 	/* icon: a picture before the title (js/icons.js) */
@@ -24669,6 +26283,9 @@ const Safe = {
 		$("roomOn").checked = !!st?.room;
 		show("pvAsk", open && st && g !== false);
 		$("askOn").checked = !!st?.strangers;
+		for (const k of ["pvSoc", "pvTot"]) show(k, open && Circle.on && Circle.me);
+		$("boardOff").checked = Circle.me?.board === false;
+		$("totalOn").checked = !!Circle.me?.totals;
 		show("pvKid", open && g === false);
 		show("pvAge", open && g == null && Presence.online);
 		show("pvBlk", st);
@@ -24798,6 +26415,7 @@ const Lock = {
 		Friends.offerH = "";
 		$("frDot").hidden = true;
 		Object.assign(Groups, {list: null, view: 0, detail: null, mode: "", found: null, pend: ""});
+		Circle.shut();
 	},
 	/* another tab has locked or unlocked */
 	came() {
@@ -25556,6 +27174,7 @@ const People = {
 					Presence.peers.set(k, {...Presence.veil(p.seat), ts: Date.now()});
 			Presence.rev = 0;
 			Chat.forget(q.handle, q.t);
+			if (q.handle) Circle.drop(h => h !== q.handle);
 			changed();
 			if (b && Safe.st) {
 				Safe.st = {...Safe.st, blocked: (Safe.st.blocked || 0) + 1};
@@ -25814,6 +27433,11 @@ const HELP = [
 		"左上の場所の名前にある輪が、今日の目標です。達成すると、カレンダーにスタンプがつきます。目標の時間は、いつでも変えられます。1週間に2日はお休みの日です。"
 	],
 	[
+		"photo",
+		"絵にする・さつえい",
+		"「おつかれさま」のカードと「記録」にある絵のボタンで、がんばりを1枚の絵にできます。席に座って「その他」の「さつえい」を押すと、自分と時間だけの画面になります。"
+	],
+	[
 		"spark",
 		"あかり",
 		"1分集中すると、1あかりもらえます。15分以上をさいごまで集中すると、長さにあわせてさらに5〜30あかり。家具や服と交換できます。"
@@ -25998,6 +27622,7 @@ const Bar = {
 		else if (k === "quest") openQuests();
 		else if (k === "cal") openCal();
 		else if (k === "fb") openFb("manual");
+		else if (k === "film") Film.start();
 		else if (k === "help") {
 			$("howtoL").innerHTML = HELP.filter(x => !x[3] || x[3]())
 				.map(([i, h, x]) => `<div>${ic(i)}<dt>${esc(h)}</dt><dd>${esc(x)}</dd></div>`)
@@ -26021,6 +27646,7 @@ $("b-info").onclick = () => {
 		$("places").hidden = true;
 		if (!$("bcard").hidden) closeCard();
 	}
+	$("filmB").hidden = !Film.can();
 	$("drawer").hidden = !v;
 	if (v) News.get();
 };
@@ -26381,11 +28007,11 @@ function drawStore() {
 					({
 						min:
 							Math.round((x.have / 60) * 10) / 10 + " / " + Math.round((x.need / 60) * 10) / 10 + t("unitH")
-					})[x.kind] || x.have + " / " + x.need + t(x.kind === "sess" ? "unitN" : "unitDay"),
+					})[x.kind] || x.have + " / " + x.need + t({sess: "unitN", inv: "unitP"}[x.kind] || "unitDay"),
 				cond = x =>
 					x.kind === "min"
 						? t("clNeedMin", {n: Math.round((x.need / 60) * 10) / 10, h: Math.round((x.have / 60) * 10) / 10})
-						: t(x.kind === "sess" ? "clNeedSess" : "clNeedDays", {n: x.need, h: x.have});
+						: t({sess: "clNeedSess", inv: "clNeedInv"}[x.kind] || "clNeedDays", {n: x.need, h: x.have});
 			h =
 				wdItem(
 					wdPic(wearSet(""), view, icon, cell('data-skin=""') || setPic("")),
@@ -27229,7 +28855,7 @@ Object.assign(I18N.ja, {
 	recOk: "この内容にする",
 	recWhen: "{d} {h} にタイマーで測った記録です。",
 	recCap: "タイマーの記録は、短くだけできます（{n}分まで）。",
-	recHand: "手入力の記録は、合計と目標に入ります。あかり、クエスト、友だちのランキングには入りません。",
+	recHand: "手入力の記録は、合計と目標に入ります。あかり、クエスト、友だちとのボードには入りません。",
 	recKept: "もらったあかりは、そのままです。",
 	recEmin: "時間は1〜{n}分で入れてください。",
 	recEday: "今日までの日を選んでください。",
@@ -27237,7 +28863,7 @@ Object.assign(I18N.ja, {
 	recAdded: "記録を足しました",
 	recSaved: "記録を直しました",
 	recLost: "この記録は、べつの画面で消されています。",
-	recOld: "3日より前の記録です。科目か時間を直すと、友だちランキングには入らなくなります。",
+	recOld: "3日より前の記録です。科目か時間を直すと、友だちとのボードには入らなくなります。",
 	recGone: "「{x}」の記録を消しました",
 	recBack: "元に戻す",
 	recBacked: "元に戻しました",
@@ -27344,6 +28970,7 @@ const setGoal = (n, done) => {
 		Day.touch();
 		timerVis();
 		drawDayRow();
+		Circle.goal();
 	}
 	renderDay();
 };
@@ -27602,7 +29229,7 @@ function showReward(m, gain, sn, note, day) {
 	const title = `<p class="rt" data-voice="joy">${esc(t("rwTitle"))}</p>`,
 		pic = `<div class="rglow sp${day?.closed ? " st" : ""}" aria-hidden="true"><i class="rfx-rays"></i>${spirit(day?.closed || v?.done ? "bright" : "awake")}<span class="fly">${pieces(30, 130)}</span>${day?.closed ? dayStamp(true) : ""}</div>`,
 		glow = `<div class="rhead">${pic}<div class="rtop">${title}<div class="rsum"><p class="rm"><b>${countUp(m)}</b> ${esc(t("rwMin")).replace(/ (.+)/, "<span> $1</span>")}</p>${sn ? `<p class="rs">${esc(sn)}</p>` : ""}<p class="rg">${ic("spark")}<b>+${countUp(gain)}</b> <span>${esc(t("akari"))}</span></p></div></div></div>`,
-		body = `${note ? `<p class="rwhy">${esc(note)}</p>` : ""}${opened}${rest ? `<p class="rcare">${esc(rest)}</p>` : ""}${why}${ask}${today}${tm ? `<p class="rtm">${esc(tm)}</p>` : ""}${paid}${lastBoost ? `<p class="ru rfr">${UI.tile("friends", "coral")}<b>${esc(t("frBoost", {n: lastBoost}))}</b></p>` : ""}`,
+		body = `${note ? `<p class="rwhy">${esc(note)}</p>` : ""}${opened}${rest ? `<p class="rcare">${esc(rest)}</p>` : ""}${why}${first ? "" : Circle.slot()}${ask}${today}${tm ? `<p class="rtm">${esc(tm)}</p>` : ""}${paid}${lastBoost ? `<p class="ru rfr">${UI.tile("friends", "coral")}<b>${esc(t("frBoost", {n: lastBoost}))}</b></p>` : ""}`,
 		o = {m, sn, at: day?.at, day, read: first ? 0 : news.find(x => x.k === "chap" || x.k === "ep")?.id};
 	$("places").hidden = true;
 	Ch1.yield();
@@ -27613,8 +29240,16 @@ function showReward(m, gain, sn, note, day) {
 		glow + rewardBody(body + (day?.care || day?.closed ? "" : goal)),
 		rewardActs(restFirst(day), restLabel(day))
 	);
+	/* the picture of today: a small button under ✕, so that nothing else has to move */
+	el.querySelector("#rwX").insertAdjacentHTML(
+		"afterend",
+		`<button type="button" class="x rwpic" id="rwPic" aria-label="${esc(t("pcMake"))}" title="${esc(t("pcMake"))}">${ic("photo")}</button>`
+	);
+	$("rwPic").onclick = () => Pic.open("day", dayKey(day?.at ?? now()));
 	offerOne(el, o);
 	rewardWire(el, {end: day?.care === "night"});
+	Circle.lines = [];
+	Circle.card();
 	if (!ask) return;
 	el.querySelector(".feel").onclick = e => {
 		const v = feelTap(e);
@@ -27704,7 +29339,7 @@ function sideSkin() {
 	let best = null;
 	for (const k of Object.keys(AVM.PRESETS)) {
 		const x = AVM.skinStatus(k, stt);
-		if (!x.open && x.kind !== "min" && (!best || x.ratio > best.x.ratio)) best = {k, x};
+		if (!x.open && x.kind !== "min" && x.kind !== "inv" && (!best || x.ratio > best.x.ratio)) best = {k, x};
 	}
 	return (
 		best && {
@@ -27758,7 +29393,13 @@ function renderProf() {
 		seen = sel >= 0 && sel === profFor && !P.city && !P.mine ? occ[sel] : null,
 		card = seen?.kind === "tab" && Presence.online ? Presence.card(seen) : null,
 		/* what the room says of a person is newer than the card */
-		p = card ? {...card, ...Object.fromEntries(Object.entries(seen).filter(([, v]) => v != null))} : seen;
+		p = card
+			? {
+					...card,
+					...Object.fromEntries(Object.entries(seen).filter(([, v]) => v != null)),
+					friend: seen.friend || card.friend
+				}
+			: seen;
 	if (!p || p.hidden) {
 		el.hidden = true;
 		return;
@@ -27772,6 +29413,8 @@ function renderProf() {
 	}
 	const me = p.kind === "me",
 		st = me ? myStats() : {hours: p.hours, sess: p.nsess};
+	/* the totals: my own, or those of a friend who shows them. Whoever is not a friend sees the name, the look and what somebody is doing now */
+	const sum = me || (p.friend && st.hours > 0);
 	/* the own sentence of somebody is for friends and members of the same invitation-code group: schema13.sql sends it to nobody else, an older database sends it to all */
 	const dream = (me ? P.dream : Safe.on || p.friend ? p.dream : "") || "";
 	const v = x => esc(String(x));
@@ -27788,7 +29431,15 @@ function renderProf() {
 			: "";
 	const stop = real ? Safe.stop() : "",
 		safe = real ? `<button type="button" class="safe" data-pa="safe">${esc(t("frBlock"))}</button>` : "";
-	const gift = `<button type="button" class="btn${fst === "none" && Safe.on && p.ask ? "" : " main"}" data-pa="gift" data-u="${esc(p.id)}">${ic("gift")}${esc(t("pfGift"))}</button>`,
+	/* 応援 is free and has no words; a database without it still sends あかり */
+	const sent = Circle.on && (Circle.cheered(p.id) || (h && Circle.cheered(h))),
+		main = fst === "none" && Safe.on && p.ask ? "" : " main",
+		gift = Circle.on
+			? /* under 13 only friends are cheered */
+				fst !== "friend" && Chat.grown() === false
+				? ""
+				: `<button type="button" class="btn${sent ? "" : main}" data-pa="cheer" data-u="${esc(p.id)}" data-h="${esc(h)}"${sent ? " disabled" : ""}>${ic(sent ? "check" : "heart")}${esc(t(sent ? "crCheerOn" : "crCheer"))}</button>`
+			: `<button type="button" class="btn${main}" data-pa="gift" data-u="${esc(p.id)}">${ic("gift")}${esc(t("pfGift"))}</button>`,
 		acts = stop
 			? stop + safe
 			: real && Friends.ready && !Lock.on
@@ -27799,8 +29450,8 @@ function renderProf() {
 			`<p class="box${cls}">${ic(i)}<span><span class="vh">${esc(t(k))}：</span>${x}</span></p>`,
 		num = [
 			me && [v(st.streak) + t("unitDay"), "pfStreak"],
-			st.hours != null && [v(st.hours) + t("unitH"), "pfHours"],
-			st.sess != null && [v(st.sess) + t("unitN"), "pfSess"]
+			sum && [v(st.hours) + t("unitH"), "pfHours"],
+			sum && st.sess != null && [v(st.sess) + t("unitN"), "pfSess"]
 		].filter(Boolean);
 	profDraw(
 		`<button class="x" type="button" aria-label="${esc(t("bookEnd"))}">✕</button><div class="who"><span class="u-face" data-state="${{focus: "focus", break: "break"}[p.phase] || "on"}">${me ? myFace() : faceOf(p.id, p.color)}</span><div><b>${esc(p.name)}</b><small>${[me ? t("you") : fst === "friend" ? t("pfIsFriend") : fst === "pending" ? t("frSent") : "", statusOf(p), p.solo ? t("lbSolo") : ""].filter(Boolean).map(esc).join("・")}</small>${h ? `<small>@${esc(h)}</small>` : ""}</div></div>${me && P.nickAuto ? `<p class="pnote">${esc(t("pfAuto"))}</p><div class="pacts"><button type="button" class="btn" data-pa="name">${ic("pencil")}${esc(t("pfName"))}</button></div>` : ""}<div class="boxes">${
@@ -27840,6 +29491,8 @@ $("prof").addEventListener("click", async e => {
 		b.disabled = false;
 		openCC();
 		return;
+	} else if (b.dataset.pa === "cheer") {
+		if (occ[profFor]?.friend || (await Circle.may())) await Circle.cheer(b.dataset.u, b.dataset.h);
 	} else await Friends.gift(b.dataset.u);
 	profHtml = "";
 	renderProf();
@@ -29248,6 +30901,8 @@ async function buildScene() {
 	const camera = new THREE.PerspectiveCamera(38, 1, 0.3, 120);
 	const controls = new OrbitControls(camera, renderer.domElement);
 	bin.push(() => {
+		/* さつえい ends with the picture it was started in (the phone may take that away): the next one shows everybody */
+		Film.end();
 		buildReady = false;
 		renderer.clippingPlanes = [];
 		controls.dispose();
@@ -29274,6 +30929,8 @@ async function buildScene() {
 			"celebrate",
 			"glowUp",
 			"cheer",
+			"film",
+			"photo",
 			"plan",
 			"seatInfo",
 			"W",
@@ -32448,6 +34105,9 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		good = {key: "", list: []};
 	const autoShot = () => good.list[ai % good.list.length] || null,
 		shot = () => (cam === "auto" ? autoShot()?.k || "front" : cam);
+	/* only my own figure is drawn, with nobody else and no sign: "pic" for one picture to pass on (Map3D.photo), "film" for さつえいモード (Map3D.film). stand: where the camera is then */
+	let lone = "",
+		stand = null;
 	const place = (m, i, s, lx, ly, lz, sx = 1, sy = 1, sz = 1, rx = 0, ry = 0, rz = 0) => {
 		const c = Math.cos(s.ry),
 			sn = Math.sin(s.ry);
@@ -33086,7 +34746,7 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 			shade = true;
 		}
 		SEATS.forEach((s, i) => {
-			const p = occ[i],
+			const p = lone && i !== P.seat ? null : occ[i],
 				d = Math.hypot(s.x - cpos.x, s.z - cpos.z);
 			person.center.set(s.x, 1, s.z);
 			const near = inView.intersectsSphere(person),
@@ -33182,8 +34842,15 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 				spot(s, pz, hop);
 				meSeat.root.position.copy(o.position);
 				meSeat.root.rotation.y = s.ry;
-				const left = LIFE ? (meSeat.waveUntil - T) / 1000 : 0,
-					w = CH.wave(T / 1000, "R");
+				const left = lone === "pic" ? 1 : LIFE ? (meSeat.waveUntil - T) / 1000 : 0,
+					/* in a picture the hand on the side of the lens: the other one would be behind the hair */
+					hi = lone === "pic" && stand.left ? "L" : "R",
+					w = CH.wave(lone === "pic" ? 0 : T / 1000, hi);
+				/* and further away from the head */
+				if (lone === "pic") {
+					w["arm" + hi][2] -= 0.45;
+					w["arm" + hi][3] += 0.35;
+				}
 				meSeat
 					.pose(
 						left > 0
@@ -33191,13 +34858,13 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 									A.p,
 									{
 										...A.p,
-										armR: w.armR,
-										toR: null,
-										handR: "hand_open",
-										wristR: w.wristR,
-										palmR: 0,
-										pen: false,
-										head: [0, 0, -0.06]
+										["arm" + hi]: w["arm" + hi],
+										["to" + hi]: null,
+										["hand" + hi]: "hand_open",
+										["wrist" + hi]: w["wrist" + hi],
+										["palm" + hi]: 0,
+										pen: hi === "L" && A.p.pen,
+										head: [0, 0, hi === "L" ? 0.06 : -0.06]
 									},
 									Math.min(1, left * 4)
 								)
@@ -33480,6 +35147,7 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 					};
 				})
 			];
+		if (lone) return [];
 		const cp = camera.position,
 			list = [];
 		occ.forEach((p, i) => {
@@ -35200,6 +36868,21 @@ void main(){
 		asideFor = "";
 	/* rooms without a roof: nothing behind the things is the sky, not a dark corner */
 	const SKY = new Set(["roof", "green", "obs"]);
+	/* partitions and shelves in front of my own shoulders, chest, face and hands: how many of these points they hide */
+	const hiddenBy = (s, pos, list) =>
+		[
+			[-0.2, 0.93, -0.05],
+			[0.2, 0.93, -0.05],
+			[0, 0.86, -0.15],
+			[0, 1.08, -0.28],
+			[0, 0.84, s.bz + 0.05]
+		].filter(q => {
+			const v = seatAt(s, ...q).sub(pos);
+			camRay.near = 0;
+			camRay.far = v.length() - 0.05;
+			camRay.set(pos, v.normalize());
+			return camRay.intersectObjects(list.concat(camParts), false).length;
+		}).length;
 	/* what a shot shows of the part of the picture that stays free beside the clock: other people (n; f of them with their face), the share of rays that end at a wall or
 	   a chair close by or at the back of my own head (wall), and at a window or the sky (open) */
 	const rateShot = (s, L) => {
@@ -35375,22 +37058,7 @@ void main(){
 						Math.pow((0.41 / head(s).distanceTo(pos) / Math.tan((camera.fov * Math.PI) / 360) / 2) * h, 2)) /
 					(w * h)
 				: 0;
-		/* partitions and shelves in front of my own shoulders, chest, face and hands */
-		let hid = 0;
-		if (L.k !== "eye")
-			for (const q of [
-				[-0.2, 0.93, -0.05],
-				[0.2, 0.93, -0.05],
-				[0, 0.86, -0.15],
-				[0, 1.08, -0.28],
-				[0, 0.84, s.bz + 0.05]
-			]) {
-				const v = seatAt(s, ...q).sub(pos);
-				camRay.near = 0;
-				camRay.far = v.length() - 0.05;
-				camRay.set(pos, v.normalize());
-				if (camRay.intersectObjects(list.concat(camParts), false).length) hid++;
-			}
+		const hid = L.k === "eye" ? 0 : hiddenBy(s, pos, list);
 		return {
 			...L,
 			zoom,
@@ -35518,9 +37186,177 @@ void main(){
 		else camera.clearViewOffset();
 		return at;
 	};
+	/* the camera of a picture of only me: from the front, as near to the side as the room allows. swing: how far it may go round me to both sides */
+	const standAt = (far, swing) => {
+		const s = SEATS[P.seat],
+			free = (pos, tg) => lensFree(pos, tg, nearLens(pos, s));
+		let best = null;
+		/* low and nearly straight first; on the side where the 灯り精 does not stand before me */
+		const list = LOOKS.filter(L => L.k === "front").sort(
+			(a, b) => (a.c[1] > 1.7) - (b.c[1] > 1.7) || Math.abs(a.c[0]) - Math.abs(b.c[0]) || a.c[0] - b.c[0]
+		);
+		for (const {c, t: to} of list) {
+			const tg = seatAt(s, ...to),
+				off = seatAt(s, ...c)
+					.sub(tg)
+					.multiplyScalar(far),
+				pos = off.clone().add(tg);
+			if (!free(pos, tg)) continue;
+			const skip = nearLens(pos, s),
+				hid = hiddenBy(
+					s,
+					pos,
+					solids().filter(o => !skip.has(o))
+				);
+			if (!best || hid < best.hid) best = {tg, off, hid, a: 0, b: 0, left: c[0] < 0};
+			if (!hid) break;
+		}
+		/* boxed in: from above the table, as eyeCam does */
+		best ||= {
+			tg: seatAt(s, 0, 1.02, 0),
+			off: seatAt(s, 0.2, 1.13, -1.38 * far).sub(seatAt(s, 0, 0, 0)),
+			a: 0,
+			b: 0
+		};
+		if (swing)
+			for (const [side, way] of [
+				["a", -1],
+				["b", 1]
+			])
+				for (let x = 0.05; x <= swing; x += 0.05) {
+					const pos = best.off
+						.clone()
+						.applyAxisAngle(UP, x * way)
+						.add(best.tg);
+					/* never behind my shoulder */
+					if (!free(pos, best.tg) || (pos.x - s.x) * -Math.sin(s.ry) + (pos.z - s.z) * -Math.cos(s.ry) < 0.5)
+						break;
+					best[side] = x * way;
+				}
+		return best;
+	};
+	const standCam = () => {
+		const {tg, off, a, b, t0} = stand,
+			mid = (a + b) / 2,
+			half = (b - a) / 2,
+			/* once there and back in 50 seconds, beginning where the picture is best */
+			turn =
+				half && !REDUCED
+					? mid + half * Math.sin(Math.asin(-mid / half) + ((performance.now() - t0) / 50e3) * 2 * Math.PI)
+					: 0,
+			pos = off.clone().applyAxisAngle(UP, turn).add(tg);
+		glide = null;
+		shifted = [0, 0];
+		camera.clearViewOffset();
+		camera.position.copy(pos);
+		camera.lookAt(tg);
+		camera.userData.tg = tg;
+		/* a phone held sideways: the time stands on the left, so I sit a little to the right */
+		const w = stage.clientWidth,
+			h = stage.clientHeight;
+		if (lone === "film" && h < 500 && w > h) camera.setViewOffset(w, h, -0.14 * w, 0, w, h);
+		veil(pos, SEATS[P.seat]);
+	};
+	/* one picture of me at my desk, happy, from the front, as a canvas of w × h (js/share.js); null where nobody sits. The view of the student is the same as before when it is done */
+	Map3D.photo = (w, h) => {
+		if (dead || OUT || !compiled || lone || !SEATS[P.seat] || renderer.getContext().isContextLost())
+			return null;
+		const was = {eyeOn, cam, near: camera.near, p: camera.position.clone(), q: camera.quaternion.clone()},
+			fog = scene.fog,
+			clip = renderer.clippingPlanes,
+			out = document.createElement("canvas");
+		out.width = w;
+		out.height = h;
+		try {
+			lone = "pic";
+			eyeOn = true;
+			cam = "front";
+			stand = standAt(1.12, 0);
+			unveil();
+			renderer.clippingPlanes = [];
+			if (planOn) scene.fog = saved.fog;
+			camera.near = 0.08;
+			renderer.setPixelRatio(1);
+			renderer.setSize(w, h, false);
+			composer?.setSize(w, h);
+			if (composer) {
+				host.post.smooth(4);
+				host.post.gp.enabled = false;
+			}
+			Map3D.update();
+			camera.aspect = w / h;
+			camera.fov = 46;
+			standCam();
+			camera.updateProjectionMatrix();
+			people(true);
+			walls();
+			for (const g of eyeOnly) g.visible = true;
+			skyFollow?.();
+			shade = true;
+			draw();
+			out.getContext("2d").drawImage(renderer.domElement, 0, 0, w, h);
+		} finally {
+			lone = "";
+			stand = null;
+			({eyeOn, cam} = was);
+			unveil();
+			camera.near = was.near;
+			renderer.clippingPlanes = clip;
+			scene.fog = fog;
+			if (composer) host.post.gp.enabled = retro;
+			camera.position.copy(was.p);
+			camera.quaternion.copy(was.q);
+			sized = "";
+			shade = true;
+			fit();
+			Map3D.update();
+			request("resize");
+			Quality.fresh();
+		}
+		return out;
+	};
+	/* さつえいモード: true when it runs. The seat stays, the timer is not touched */
+	let filmed = null;
+	Map3D.film = on => {
+		if (!on) {
+			if (!filmed) return false;
+			lone = "";
+			stand = null;
+			unveil();
+			cam = filmed.cam;
+			good.key = "";
+			if (!filmed.eyeOn) Map3D.setEye(false);
+			filmed = null;
+			fit();
+			Map3D.update();
+			request();
+			return false;
+		}
+		if (dead || OUT || !compiled || filmed || !SEATS[P.seat]) return false;
+		filmed = {eyeOn, cam};
+		cam = "front";
+		stand = {...standAt(stage.clientWidth < 560 ? 1.45 : 1.3, 1), t0: performance.now()};
+		lone = "film";
+		if (eyeOn) fit();
+		else Map3D.setEye(true);
+		Map3D.update();
+		request();
+		const run = () => {
+			if (dead || !filmed) return;
+			if (!SEATS[P.seat]) return void Map3D.film(false);
+			if (!Draw.covered()) {
+				standCam();
+				request("film");
+			}
+			requestAnimationFrame(run);
+		};
+		if (!REDUCED) requestAnimationFrame(run);
+		return true;
+	};
 	const eyeCam = () => {
 		const s = SEATS[P.seat];
 		if (!s) return;
+		if (lone) return standCam();
 		goodShots();
 		const at = (...a) => seatAt(s, ...a),
 			L = cam === "auto" ? autoShot() : null,
@@ -44550,6 +46386,12 @@ function renderLog() {
 		$("b-week").innerHTML =
 			UI.tile("mail", "mint") +
 			`<span class="u-txt"><b>${esc(t("wkBtn"))}</b><small>${esc(t("wkRowS"))}</small></span><i class="u-go"></i>`;
+	/* a picture only of what there is */
+	$("b-pic").hidden = !Pic.rows("week", today).length;
+	if (!$("b-pic").innerHTML)
+		$("b-pic").innerHTML =
+			UI.tile("photo", "sun") +
+			`<span class="u-txt"><b>${esc(t("pcRow"))}</b><small>${esc(t("pcRowS"))}</small></span><i class="u-go"></i>`;
 	$("s-total").innerHTML =
 		total >= 6000
 			? u(Math.floor(total / 60), "unitH")
@@ -44730,6 +46572,9 @@ function drawHist(rows, m) {
 		(all > rows.length
 			? `<button type="button" class="btn" id="lgMoreB">${esc(t("lgMore", {n: all - rows.length}))}</button>`
 			: "") +
+		(logD && all && rows.some(s => s !== u && s.min >= 1)
+			? `<button type="button" class="btn" id="lgPic">${ic("photo")}${esc(t("pcMake"))}</button>`
+			: "") +
 		(logD ? `<button type="button" class="btn" id="lgBack">${esc(t("lgBack"))}</button>` : "") +
 		(html ? `<p class="note">${esc(t("lgTouch"))}</p>` : "");
 	/* the keyboard goes on where it was, or at the head of the list when that line is gone */
@@ -44754,6 +46599,7 @@ $("hist").onclick = e => {
 	if (!b) return;
 	if (b.dataset.rec) return RecSheet.open(sessions.find(s => s.id === b.dataset.rec));
 	if (b.id === "lgMoreB") logAll = true;
+	if (b.id === "lgPic") return Pic.open("day", logD);
 	if (b.id === "lgBack") logD = "";
 	if (b.id === "recUndo") {
 		Rec.back();
@@ -46378,7 +48224,7 @@ function keepFiles() {
 		/* every address of this version: what is not in the list belongs to an older one and is thrown away */
 		files = Object.keys(FILES).map(asset),
 		/* the small pictures of the rooms, which the first visit did not show yet. The large pictures (0.5 MB) are kept one by one when they are looked at; without a connection the small one takes the place */
-		more = ["js/qr.js", "js/week.js", "js/story.js", "js/letters.js"]
+		more = ["js/qr.js", "js/week.js", "js/share.js", "js/story.js", "js/letters.js"]
 			.concat(Object.keys(FILES).filter(f => f.startsWith("places/s/")))
 			.map(asset);
 	const tell = async () => {
@@ -46447,6 +48293,11 @@ $("chatOn").onchange = e => {
 	Chat.sendOff();
 };
 $("roomOn").onchange = e => Safe.set({p_room: e.target.checked});
+$("boardOff").onchange = e => Circle.social({p_board: !e.target.checked});
+$("totalOn").onchange = async e => {
+	/* what stands on the server follows at once: the totals, or nothing */
+	if (await Circle.social({p_totals: e.target.checked})) Presence.profile();
+};
 $("askOn").onchange = async e => {
 	/* on only after the month of birth is answered: it is asked here, the switch follows the answer */
 	if (e.target.checked && Chat.grown() == null && !(await Safe.askAge())) return Safe.card();
@@ -46780,6 +48631,250 @@ const Week = {
 	}
 };
 $("b-week").onclick = () => Week.open();
+$("b-pic").onclick = () => Pic.open("day", dayKey(now()));
+/* 絵にする: one picture of a day or a week to be proud of (js/share.js), shown first, then passed on by the student. Made on this device; other people and schools are never on it, the own name only when it is switched on */
+Object.assign(I18N.ja, {
+	pcMake: "絵にする",
+	pcRow: "がんばりを絵にする",
+	pcRowS: "今日か今週を、1枚の絵にします",
+	pcT: "絵にする",
+	pcDay: "今日",
+	pcDay1: "この日",
+	pcWeek: "今週",
+	pcWeek1: "この週",
+	pcForm: "絵の形",
+	pcTall: "たて長",
+	pcWide: "よこ長",
+	pcSubj: "科目も入れる",
+	pcName: "ニックネームを入れる",
+	pcNote: "絵は、この端末の中で作ります。あなたが送るまで、どこにも届きません。ほかの人は入りません。",
+	pcWait: "絵をかいています…",
+	pcNone: "まだ記録がありません。1回集中すると、絵にできます。",
+	pcSend: "送る",
+	pcSave: "保存する",
+	pcNo: "絵を作れませんでした。もう一度開いてください。"
+});
+const Pic = {
+	/* day or week, and the study day it is about */
+	of: "day",
+	k: "",
+	wide: false,
+	subj: true,
+	name: false,
+	pic: null,
+	n: 0,
+	/* the records of that day, or of its week from Monday */
+	rows(of, k) {
+		const a = of === "day" ? k : DAY.monday(k),
+			b = of === "day" ? k : DAY.shift(a, 6);
+		return sessions.filter(s => s.min >= 1 && dayKey(s.start) >= a && dayKey(s.start) <= b);
+	},
+	open(of, k) {
+		let d = $("pc");
+		if (!d) {
+			d = document.createElement("dialog");
+			d.id = "pc";
+			d.className = "sheet";
+			d.setAttribute("aria-labelledby", "pcT");
+			document.body.append(d);
+			d.addEventListener("close", () => {
+				this.n++;
+				this.free();
+				$("pcPic").innerHTML = "";
+			});
+		}
+		Object.assign(this, {of, k, name: false});
+		/* nothing studied today: the week has more to show */
+		if (of === "day" && !this.rows("day", k).length) this.of = "week";
+		const share = this.share(),
+			today = dayKey(now()),
+			here = k === today,
+			mon = DAY.monday(k) === DAY.monday(today),
+			seg = (at, name, items) =>
+				`<div class="u-tabs" id="${at}" role="group" aria-label="${esc(name)}">${items.map(([v, x]) => `<button type="button" data-v="${v}">${esc(x)}</button>`).join("")}</div>`;
+		d.innerHTML = `<div class="sh"><span class="sh-ic">${ic("photo")}</span><h2 id="pcT" tabindex="-1" autofocus>${esc(t("pcT"))}</h2><button type="button" class="close" aria-label="閉じる">✕</button></div>${seg(
+			"pcOf",
+			t("wkWhich"),
+			[
+				["day", t(here ? "pcDay" : "pcDay1")],
+				["week", t(mon ? "pcWeek" : "pcWeek1")]
+			]
+		)}<div class="wkpic" id="pcPic" role="status"></div>${seg("pcForm", t("pcForm"), [
+			["", t("pcTall")],
+			["1", t("pcWide")]
+		])}<div class="u-rows">${UI.row({title: t("pcSubj"), sw: this.subj, at: ' id="pcSubj"'})}${UI.row({title: t("pcName"), sw: false, at: ' id="pcName"'})}</div><p class="note">${esc(t("pcNote"))}</p><div class="plfoot"><div class="acts"><button type="button" class="btn main" id="pcGo">${esc(t(share ? "pcSend" : "pcSave"))}</button></div></div>`;
+		d.querySelector(".close").onclick = () => d.close();
+		const pick = (id, f) =>
+				($(id).onclick = e => {
+					const b = e.target.closest("button");
+					if (!b) return;
+					f(b.dataset.v);
+					this.draw();
+				}),
+			on = (id, key) =>
+				($(id).onchange = e => {
+					this[key] = e.target.checked;
+					this.draw();
+				});
+		pick("pcOf", v => (this.of = v));
+		pick("pcForm", v => (this.wide = !!v));
+		on("pcSubj", "subj");
+		on("pcName", "name");
+		$("pcGo").onclick = () => this.give(share);
+		d.showModal();
+		this.draw();
+	},
+	share: () => !!navigator.canShare?.({files: [new File([""], "a.png", {type: "image/png"})]}),
+	free() {
+		if (this.pic) URL.revokeObjectURL(this.pic.url);
+		this.pic = null;
+	},
+	async give(share) {
+		const {blob, name} = this.pic;
+		track("share_card", {of: this.of});
+		if ((await giveFile(new File([blob], name, {type: "image/png"}), share)) === "saved") msg("wkSaved");
+	},
+	/* what stands on it */
+	what({sumUp}) {
+		const {of, k} = this,
+			today = dayKey(now()),
+			mon = DAY.monday(k),
+			same = mon === DAY.monday(today),
+			T = Day.tally(),
+			x = sumUp(this.rows(of, k));
+		return {
+			...x,
+			map: x.place,
+			place: MAPS[x.place] ? t(MAPS[x.place].name) : "",
+			title: t(of === "day" ? (k === today ? "pcDay" : "pcDay1") : same ? "pcWeek" : "pcWeek1"),
+			wk: t(same ? "pcWeek" : "pcWeek1"),
+			date:
+				of === "day"
+					? dayName(k, true)
+					: `${+mon.slice(5, 7)}/${+mon.slice(8)}〜${+DAY.shift(mon, 6).slice(5, 7)}/${+DAY.shift(mon, 6).slice(8)}`,
+			week: [...Array(7)].map((_, i) => (T.get(DAY.shift(mon, i))?.min || 0) >= 1),
+			name: this.name ? P.nick || t("defName") : ""
+		};
+	},
+	async draw() {
+		const n = ++this.n,
+			box = $("pcPic");
+		for (const b of $("pcOf").children) b.setAttribute("aria-pressed", String(b.dataset.v === this.of));
+		for (const b of $("pcForm").children) b.setAttribute("aria-pressed", String(!!b.dataset.v === this.wide));
+		$("pcGo").disabled = true;
+		box.classList.toggle("wide", this.wide);
+		if (!this.pic) box.innerHTML = `<p class="empty">${esc(t("pcWait"))}</p>`;
+		let pic = null,
+			say = "pcNo";
+		try {
+			/* the words of the sheet come first */
+			await new Promise(z => requestAnimationFrame(() => setTimeout(z)));
+			const M = await import("./js/share.js"),
+				x = this.what(M),
+				css = getComputedStyle(document.documentElement),
+				[, job, face] = lookJob(AVX());
+			if (n !== this.n) return;
+			if (!x.total) say = "pcNone";
+			else {
+				pic = await M.drawShare(x, {
+					wide: this.wide,
+					subjects: this.subj,
+					css: v => css.getPropertyValue(v).trim(),
+					/* a canvas does not know var(--…) */
+					catColor: (c, s) =>
+						subjCol(c, s).replace(/^var\((--[\w-]+)\)$/, (m, v) => css.getPropertyValue(v).trim()),
+					/* at the desk where I sit, when it is the place of this picture */
+					photo: async (w, h) =>
+						!P.city && !P.mine && !No3D.why && (!x.map || x.map === P.map) ? Map3D.photo?.(w, h) : null,
+					figure: async (w, h) => (No3D.why ? null : Faces.large(job(), w, h)),
+					face
+				});
+				pic.name = `focusfamily-${this.of === "day" ? this.k : "week-" + DAY.monday(this.k)}.png`;
+			}
+		} catch (e) {
+			console.warn("picture", e);
+		}
+		if (n !== this.n) return;
+		this.free();
+		this.pic = pic;
+		if (pic) pic.url = URL.createObjectURL(pic.blob);
+		box.innerHTML = pic
+			? `<img src="${pic.url}" width="${pic.w}" height="${pic.h}" alt="${esc(pic.alt)}">`
+			: `<p class="empty">${esc(t(say))}</p>`;
+		$("pcGo").disabled = !pic;
+	}
+};
+/* さつえいモード: only me at my desk, the time and today's sum, no button and no name; the camera goes slowly round (Map3D.film). A tap or Esc ends it. The timer does not notice any of it */
+Object.assign(I18N.ja, {
+	fmTile: "さつえい",
+	fmEnd: "さつえいモードを終わる",
+	fmHint: "画面に触ると、もどります",
+	fmHintPc: "クリックすると、もどります",
+	fmToday: "今日",
+	fmDay: "今日 {n}"
+});
+const Film = {
+	on: false,
+	tm: 0,
+	back: null,
+	can: () =>
+		curView === "room" && !P.city && !P.mine && P.seat >= 0 && !No3D.why && !$("loading") && !!Map3D.film,
+	start() {
+		if (this.on || !this.can() || !Map3D.film(true)) return;
+		this.on = true;
+		this.back = document.activeElement;
+		window.setFold?.(true);
+		Calm.show();
+		const el = $("film");
+		el.setAttribute("aria-label", t("fmEnd"));
+		$("filmH").textContent = t(matchMedia("(hover:hover)").matches ? "fmHintPc" : "fmHint");
+		document.body.classList.add("film-on");
+		el.hidden = false;
+		el.focus({preventScroll: true});
+		this.draw();
+		this.tm = setInterval(() => this.draw(), 250);
+	},
+	draw() {
+		/* a card, a question or another page has come: it is more important */
+		if (
+			!this.can() ||
+			isUp("reward") ||
+			isUp("bcard") ||
+			document.querySelector("dialog[open]") ||
+			!$("travel").hidden
+		)
+			return this.end();
+		const run = S.phase !== "idle",
+			min =
+				(Day.tally().get(dayKey(now()))?.min || 0) +
+				(S.phase === "focus" || S.phase === "paused" ? Math.floor(focusMs() / 60e3) : 0),
+			put = (id, x) => $(id).textContent !== x && ($(id).textContent = x);
+		put("filmK", run ? $("fvPh").textContent : t("fmToday"));
+		put("filmT", run ? $("fvClock").textContent : hmFmt(min));
+		put("filmD", run ? t("fmDay", {n: hmFmt(min)}) : "");
+	},
+	end() {
+		if (!this.on) return;
+		this.on = false;
+		clearInterval(this.tm);
+		$("film").hidden = true;
+		document.body.classList.remove("film-on");
+		Map3D.film?.(false);
+		wake();
+		(this.back?.getClientRects().length ? this.back : $("b-info")).focus({preventScroll: true});
+	}
+};
+$("film").onclick = () => Film.end();
+addEventListener(
+	"keydown",
+	e => {
+		if (!Film.on || e.key !== "Escape") return;
+		e.preventDefault();
+		e.stopImmediatePropagation();
+		Film.end();
+	},
+	{capture: true}
+);
 $("tester").onchange = e => {
 	const v = e.target.value.trim();
 	P.tester = /^[A-Za-z0-9_-]{0,16}$/.test(v) ? v : P.tester;
@@ -46975,14 +49070,15 @@ const Pack = {
 const onIos = () =>
 	/iP(hone|ad|od)/.test(navigator.userAgent) ||
 	(/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
-/* hands a file made here to the student: through the share sheet where share is asked for and possible, otherwise as a download; false when the sheet was closed */
+/* hands a file made here to the student: through the share sheet ("shared") where share is asked for and possible, otherwise as a download ("saved"); false when the sheet was closed */
 async function giveFile(f, share) {
 	if (share && navigator.canShare?.({files: [f]})) {
 		try {
 			await navigator.share({files: [f]});
-			return true;
+			return "shared";
 		} catch (e) {
-			return false;
+			/* closed again, or still open after a second tap. Every other refusal comes although it said that it can: the file is saved instead */
+			if (e.name === "AbortError" || e.name === "InvalidStateError") return false;
 		}
 	}
 	const a = document.createElement("a");
@@ -46992,7 +49088,7 @@ async function giveFile(f, share) {
 	a.click();
 	a.remove();
 	setTimeout(() => URL.revokeObjectURL(a.href), 60e3);
-	return true;
+	return "saved";
 }
 const Backup = {
 	/* what is saved now, key by key, together with what is only in memory because saving failed; all: also what stays on this device (for the undo) */
@@ -47449,12 +49545,13 @@ const Road = {
 	all(min) {
 		/* five invited friends have opened every place: then places are no stations any more */
 		const free = invitedN() >= INVITE_OPEN,
-			h = Math.floor(min / 600) + (free ? "f" : "");
+			/* the place a friend's first 25 minutes have opened is a present, not a station */
+			h = Math.floor(min / 600) + (free ? "f" : P.invPlace || "");
 		if (this.way?.h !== h)
 			this.way = {
 				h,
 				R: WAY.road({
-					places: free ? {} : UNLOCK,
+					places: free ? {} : Object.fromEntries(Object.entries(UNLOCK).filter(([id]) => id !== P.invPlace)),
 					looks: Object.fromEntries(
 						Object.entries(AVM.SKIN_UNLOCK)
 							.filter(([, u]) => u.min > 0)
@@ -48907,7 +51004,7 @@ const Hello = {
 			away
 				? ""
 				: `<div class="heweek"><b>${esc(r.n ? t("dyWeekN", {n: weekN(r)}) : t("dyWeek") + "：" + t("dyFresh"))}</b>${weekDots(r)}</div>${todo ? `<p class="hesay hetodo">${ic("quest")}<span>${esc(t("heTodo", {x: todo}))}</span></p>` : ""}`
-		}<div class="heplace">${photo(id)}<span class="u-txt"><b data-place="${id}">${esc(t(MAPS[id].name))}</b><small>${esc(as ? as + "・" + x : x)}</small></span></div><div class="hefoot"><button type="button" class="btn main" data-w="go">${esc(t(away ? "heShort" : "heGo"))}</button>${away && sessions.length ? `<button type="button" class="btn quiet" data-w="same">${esc(t("heGoN", {x}))}</button>` : ""}</div>`;
+		}<div id="hePm">${sessions.length ? Circle.welcome() : ""}</div><div class="heplace">${photo(id)}<span class="u-txt"><b data-place="${id}">${esc(t(MAPS[id].name))}</b><small>${esc(as ? as + "・" + x : x)}</small></span></div><div class="hefoot"><button type="button" class="btn main" data-w="go">${esc(t(away ? "heShort" : "heGo"))}</button>${away && sessions.length ? `<button type="button" class="btn quiet" data-w="same">${esc(t("heGoN", {x}))}</button>` : ""}</div>`;
 		c.hidden = false;
 		Toast.say(
 			c.querySelector("h3").textContent + "。" + (c.querySelector(".hesay")?.textContent || ""),
@@ -48916,6 +51013,7 @@ const Hello = {
 		track("hello", {away: Math.min(99, r.away)});
 		c.querySelector(".x").onclick = closeCard;
 		c.querySelector("[data-w=go]").onclick = e => this.go(e.currentTarget, away);
+		Circle.helloTap($("hePm"));
 		const s = c.querySelector("[data-w=same]");
 		if (s) s.onclick = e => this.go(e.currentTarget, false);
 	},

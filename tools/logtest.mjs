@@ -447,13 +447,13 @@ if (on("h")) {
 	await v.p.focus("[data-rec=r0]");
 	await v.p.keyboard.press("Enter");
 	await wait(300);
-	ok("h: without a server nothing is said about the ranking", !/ランキング/.test(await v.text("#recNote")));
+	ok("h: without a server nothing is said about the ranking", !/ランキング|ボード/.test(await v.text("#recNote")));
 	await v.p.fill("#recMin", "45");
 	await v.p.press("#recMin", "Enter");
 	await wait(400);
 	ok("h: after saving, the keyboard is on the record", (await at()) === "r0" && (await v.get("sessions")).find(x => x.id === "r0").min === 45, await at());
 	await v.js("()=>{Presence.cfg=Presence.cfg||{};RecSheet.open(sessions.find(s=>s.id==='r0'));return 1}");
-	ok("h: older than three days: the sheet says what a correction does to the ranking", /友だちランキングには入らなくなります/.test(await v.text("#recNote")), await v.text("#recNote"));
+	ok("h: older than three days: the sheet says what a correction does to the ranking", /友だちとのボードには入らなくなります/.test(await v.text("#recNote")), await v.text("#recNote"));
 	await v.press("#recDel");
 	const u = await at();
 	await wait(5700);

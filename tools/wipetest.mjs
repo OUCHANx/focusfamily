@@ -188,21 +188,34 @@ if (has("win")) {
 	await again(A);
 	await until(() => A.evaluate(() => __t.Presence.online), 30e3);
 	await ok("win: whoever begins anew in one window stays that person", (await calls("signup")) === n + 1 && (await sql("select 1 from profiles")).length === 1, `${(await calls("signup")) - n} new`);
+	/* the other window has only heard of the deleting. Its button leads to the same new account, and what hangs on that one stays */
+	const x = await uid(A);
+	await friend(x);
+	await B.evaluate(() => __t.Presence.anew());
+	await until(() => B.evaluate(() => __t.Presence.online), 30e3);
+	await W(2000);
+	await again(A);
+	await until(() => A.evaluate(() => __t.Presence.online && __t.Friends.list.length), 30e3);
+	await ok("win: … also when the button of the other window is pressed later", (await uid(B)) === x && (await uid(A)) === x && (await A.evaluate(() => __t.Friends.list.length)) === 1 && (await calls("signup")) === n + 2 /* one of them is the friend */, `${(await uid(A)) === x} ${(await uid(B)) === x}`);
 	await end(A);
 }
 
 if (has("late")) {
 	const N1 = "サーバーのデータは、まだ消えていません。";
-	/* the answer does not come before the app is closed. arrives: does the server hear the question at all? later: opened again so many hours later */
-	for (const [arrives, later] of [
+	/* the answer does not come before the app is closed. arrives: does the server hear the question at all? later: opened again so many hours later. first: already the question before it (move_state) gets no answer */
+	for (const [arrives, later, first] of [
 		[true, 0],
 		[true, 26],
-		[false, 0]
+		[false, 0],
+		[false, 0, true]
 	]) {
-		const what = `late: ${arrives ? "deleted, but the app was closed before the answer" : "the question never reached the server"}${later ? `, opened again ${later} hours later` : ""}`,
+		let pressed = false;
+		const what = `late: ${arrives ? "deleted, but the app was closed before the answer" : "the question never reached the server"}${later ? `, opened again ${later} hours later` : ""}${first ? ", not even the first one" : ""}`,
 			A = await here("ゆい", {
 				route: p =>
-					p.route("**/rest/v1/rpc/delete_my_account", async r => {
+					p.route(`**/rest/v1/rpc/${first ? "move_state" : "delete_my_account"}`, async r => {
+						/* the page asks this one by itself, too: only the question after the two presses is held up */
+						if (first && !pressed) return r.continue();
 						if (arrives) await r.fetch();
 						await W(20e3);
 						await r.abort().catch(() => {});
@@ -211,6 +224,7 @@ if (has("late")) {
 			ctx = A.context(),
 			u = await uid(A);
 		await sheet(A);
+		pressed = true;
 		await twice(A, "server");
 		if (arrives) await until(async () => !(await there(u)), 15e3);
 		else await W(800);

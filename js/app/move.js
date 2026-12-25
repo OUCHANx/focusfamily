@@ -566,18 +566,19 @@ const Wipe = {
 	},
 	async server() {
 		this.work("server", "wp1Doing");
+		/* until the answer is there (over) */
+		store.set("wiping", Presence.uid);
 		/* the account can have gone to a new phone without this one knowing it: here only an empty shell would be deleted */
 		const m = await Presence.sb.rpc("move_state").then(
 			r => r.data,
 			() => {}
 		);
 		if (m?.state === "moved") {
+			store.set("wiping", "");
 			this.run = null;
 			Presence.moveOn();
 			return this.up ? this.draw() : msg("wp1Moved");
 		}
-		/* until the answer is there (over) */
-		store.set("wiping", Presence.uid);
 		/* An answer can get lost when everything is gone already. Whoever asks again hears "ok" then, too: not through Friends.rpc, which asks nothing while the page believes there is no connection */
 		for (let i = 0; ; i++) {
 			const {data, error} = await Presence.sb.rpc("delete_my_account").then(

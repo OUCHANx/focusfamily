@@ -39,7 +39,7 @@ They end with exit 1 when something is wrong. Time: S = seconds, M = one to thre
 | `firsttest.mjs` | by hand: first visit, hints, coach | XL | what surrounds the first visit: links, invited friends, returning students |
 | `navtest.mjs` | by hand: bar, その他, rooms | L | the one navigation, with real taps |
 | `calmtest.mjs` | by hand: the running session | L | the calm view and the dark picture |
-| `edgetest.mjs` | by hand: bar, sheets, cards, lists | L | low and narrow screens, Tab, what covers what; a mouse that slips; the place of the keyboard in a list that is drawn anew |
+| `edgetest.mjs` | by hand: bar, sheets, cards, lists | L | low and narrow screens, Tab, what covers what; a mouse that slips; the place of the keyboard in a list that is drawn anew; the space bar after a click |
 | `studytest.mjs` | by hand: to-do, own timetable, story | M | carrying over, 本番モード, every page of the story |
 | `logtest.mjs` | by hand: 記録 | L | records typed in, corrected, deleted, sums |
 | `plantest.mjs` | by hand: 受験・テスト | L | plan of the week, exams, the exam day, scores |

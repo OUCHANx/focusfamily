@@ -100,13 +100,14 @@ const Presence = {
 		this.signed = false;
 		this.uid = null;
 	},
-	/* go on here as a new person: a new account, what this device has stays */
+	/* go on here as a new person: a new account, what this device has stays. When another window has begun anew already, its new account is the one of this window, too, and stays as it is */
 	async anew() {
 		if (this.hand) return;
 		this.hand = true;
 		Net.render();
-		await this.forget();
+		if (!this.wiped || store.get("wiped", 0)) await this.forget();
 		store.set("wiped", 0);
+		store.set("wiping", "");
 		this.left = this.wiped = false;
 		this.fails = 0;
 		this.profSent = "";

@@ -15,6 +15,7 @@
    n  a long list ends above a message, and has its height again when the message stood somewhere else in between
    o  a mouse that slips a little on a picture or on a link still clicks, and so does one under which the picture is exchanged; a mouse that rests on a sign is told its name
    p  a list that is drawn anew, because somebody came or went or after an own press, keeps the place of the keyboard
+   q  after a click with the mouse the space bar belongs to the timer, as it is said under はじめる; a button that the keyboard has gone to keeps it
    node edgetest.mjs [parts, for example a,c] [390x664 …]   (ROOT=/other/checkout, CHROME=/path, OUT=/folder for the pictures) */
 import fs from "fs";
 import path from "path";
@@ -47,7 +48,7 @@ const run = (min, o) => {
 const srv = serve(),
 	b = await launch(),
 	/* the same with a door to the inside (window.__in): for what only other people could do */
-	open = only.length && !only.includes("p") ? null : site({inside: true}),
+	open = only.length && !/[pq]/.test(only) ? null : site({inside: true}),
 	exams = [{id: "x", name: "共通テスト", date: new Date(Date.now() + 60 * 864e5).toISOString().slice(0, 10)}];
 const part = async (k, sizes, prefs, extra, f) => {
 	if (only.length && !only.includes(k)) return;
@@ -58,7 +59,7 @@ const part = async (k, sizes, prefs, extra, f) => {
 			T = (n, c, x) => ok(`${k} ${size}: ${n}`, c, x),
 			shot = n => p.screenshot({path: path.join(OUT, `${k}-${size}-${n}.png`)});
 		try {
-			await p.goto((k === "p" ? open.url : srv.url) + "?ff-test");
+			await p.goto((/[pq]/.test(k) ? open.url : srv.url) + "?ff-test");
 			if (prefs) {
 				await v.until(() => !document.querySelector("#loading") && !document.querySelector("#travel").offsetParent, null, 90000, "the 3D view");
 				await wait(1500);
@@ -380,7 +381,7 @@ await part("o", ["1280x800"], {city: true, seat: -1, exams}, {}, async ({v, p, T
 	T("a mouse that rests on the star and the number is told what they are", (await p.evaluate(() => {
 		const r = document.querySelector("#wallet").getBoundingClientRect();
 		return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.closest("[title]")?.title;
-	})) === "あかり");
+	})) === "あかり：ストアで使えます");
 	/* a link: Chrome and Edge begin to drag it away from four pixels on */
 	for (const [name, sel, hash, first] of [
 		["the days until the exam", "#cdcard a", "#exam", async () => {
@@ -440,6 +441,49 @@ await part("p", ["1280x800"], {city: true, seat: -1, exams, akTold: true, qc: Ob
 	await run('$("quests").close(); openStore("closet"); setClCat("top"); drawShop()');
 	await wait(600);
 	T("a mouse that rests on a locked garment is told what it comes with", await p.evaluate(() => [...document.querySelectorAll("#shop .wd-i.locked[title]")].some(e => /もらえます/.test(e.title))));
+});
+await part("q", ["1280x800"], {map: "class", seat: 18, city: false, vibeAsked: true}, {}, async ({v, p, T}) => {
+	const phase = () => p.evaluate(() => __in("S.phase")),
+		space = async () => {
+			const a = await phase();
+			await p.keyboard.press("Space");
+			await wait(700);
+			return `${a} ${await phase()}`;
+		},
+		/* the keyboard goes there */
+		go = async sel => {
+			await p.keyboard.press("Tab");
+			await p.evaluate(s => document.querySelector(s).focus(), sel);
+		};
+	await v.tap("#b-sess");
+	await v.tap('#modes [data-len="15"]');
+	let x = await space();
+	T("15 minutes chosen with the mouse, then the space bar: it begins", x === "idle focus" && (await p.evaluate(() => __in("S.mode"))) === 15, x);
+	/* the list of the music is drawn anew with every choice */
+	await p.evaluate(() => void __in("finish(false); Speaker.show()"));
+	await v.tap("#spkP [data-st=piano]");
+	x = await space();
+	T("another music chosen with the mouse, then the space bar: it begins", x === "idle focus" && (await p.evaluate(() => __in("Music.station(Music.here())"))) === "piano", x);
+	/* the buttons have gone meanwhile */
+	await p.evaluate(() => void __in("Speaker.close()"));
+	await v.tap("#b-friends");
+	await wait(300);
+	await v.tap("#b-friends");
+	await p.mouse.move(640, 300);
+	await v.until(() => document.body.classList.contains("calm"), null, 15000, "the calm view");
+	x = await space();
+	T("in the calm view, with a button that was clicked before: one press on the space bar pauses", x === "focus paused", x);
+	x = await space();
+	T("… and one more goes on", x === "paused focus", x);
+	await go("#b-friends");
+	const was = await p.evaluate(() => document.querySelector("#friends").hidden);
+	x = await space();
+	T("a button that the keyboard has gone to: the space bar presses it", x === "focus focus" && (await p.evaluate(() => document.querySelector("#friends").hidden)) !== was, x);
+	await p.evaluate(() => void __in('for (const k of ["friends", "drawer"]) $(k).hidden = true; $("places").hidden && $("placeChip").click()'));
+	await wait(400);
+	await go("#list summary");
+	x = await space();
+	T("… and opens the list of seats", x === "focus focus" && (await p.evaluate(() => document.querySelector("#list").open)), x);
 });
 await b.close();
 srv.close();

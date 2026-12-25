@@ -8,6 +8,9 @@
 | Names | every control has a Japanese accessible name | check.mjs, audit unnamed/unlabeled |
 | Keyboard | everything reachable with Tab; Enter/Space activate; Esc closes; arrow keys move in segmented controls | manual |
 | Focus | `:focus-visible` 3px `--accent2` outline (dark blue by day, light blue in the evening), offset 2px; never removed | manual + screenshot |
+| Lists that are drawn anew | whoever is on a button with the keyboard stays there: `keepFocus(box, draw)` in `js/app/base.js` | `tools/edgetest.mjs p` |
+| Space bar | starts and pauses the timer; a button that the keyboard has gone to keeps it, one that was only clicked with the mouse does not (`keyOn` in `js/app/base.js`) | `tools/edgetest.mjs q` |
+| Held key | is one press, never the second one of a button that asks twice (`.armed`) | `tools/wipetest.mjs hold` |
 | Not obscured | focused element not hidden under the header, the bottom bar or a toast (2.4.11): `scroll-padding-block` of the page | `tools/edgetest.mjs c` |
 | Dialogs | native `<dialog>`; focus moves in and returns; title via `aria-labelledby` | manual |
 | Live | messages are read once from `#live` (`role=status`; the bubble itself is `aria-hidden`); timer phase changes announced once | manual |

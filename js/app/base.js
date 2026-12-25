@@ -5,8 +5,8 @@ import {now} from "./prefs.js";
 import {Toast} from "./toast.js";
 import {Bar} from "./bar.js";
 import {Coach, Hint} from "./coach.js";
-export {$, oneMain, keepFocus, isUp, must, firstPaint, PHONE, WIDE, TIGHT, headOf, Float, esc, asset, DAY_FROM, ymd,
-	studyDate, dayKey, monthKey, dayDiff, copyOf, isObj};
+export {$, oneMain, keepFocus, keyOn, isUp, must, firstPaint, PHONE, WIDE, TIGHT, headOf, Float, esc, asset, DAY_FROM,
+	ymd, studyDate, dayKey, monthKey, dayDiff, copyOf, isObj};
 /* ---- end of links ---- */
 const $ = id => document.getElementById(id);
 /* Safari before 16 has no rounded box on a canvas: the same box out of four arcs (the flat character, the pictures to share). r: one number, or one for each corner from the top left on */
@@ -62,6 +62,12 @@ function keepFocus(el, draw) {
 		preventScroll: true
 	});
 }
+/* What a key would press now. A click with the mouse leaves the focus on its button, too, but nobody has gone there with the keyboard: then the space bar belongs to the timer, as it is said under はじめる */
+let byMouse = false;
+addEventListener("pointerdown", () => (byMouse = true), true);
+addEventListener("keydown", e => e.key === "Tab" && (byMouse = false), true);
+const keyOn = e =>
+	byMouse && e.code === "Space" ? null : document.activeElement?.closest("button,a,summary");
 /* A mouse that slips a little while its button is down begins to drag a link away, and the browser gives no click then: nothing would open */
 addEventListener("dragstart", e => e.target.closest?.("a") && e.preventDefault());
 const isUp = id => !$(id).hidden && !$(id).classList.contains("docked");

@@ -91,7 +91,7 @@ function renderAkari() {
 	const w = $("wallet");
 	if (!w.dataset.ok) {
 		const all = [["akari", "spark", "", "wAk"], ...(PAY ? [["coins", "coin", "", "wCo"]] : [])];
-		w.title = all.map(([k]) => t(k)).join("・");
+		w.title = t("wkTip", {n: all.map(([k]) => t(k)).join("・")});
 		w.innerHTML = all
 			.map(
 				([k, i, c, id]) =>

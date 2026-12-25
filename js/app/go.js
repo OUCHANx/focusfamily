@@ -2,7 +2,7 @@
 /* ---- links: written by tools/fmt.mjs ---- */
 import "./files3d.js";
 import {I18N} from "./words.js";
-import {$, TIGHT} from "./base.js";
+import {$, TIGHT, keyOn} from "./base.js";
 import {store} from "./store.js";
 import {P, indoors, setPlace, t, visiting} from "./prefs.js";
 import {MAPS, setSeats} from "./seats.js";
@@ -49,12 +49,7 @@ addEventListener("keydown", e => {
 		const b = $(id);
 		return b && !b.hidden && !b.disabled && P.seat >= 0;
 	}; /* the timer panel may be folded while focusing */
-	if (
-		e.code === "Space" &&
-		!document.querySelector("dialog[open]") &&
-		curView === "room" &&
-		!tg.closest?.("button,a")
-	) {
+	if (e.code === "Space" && !document.querySelector("dialog[open]") && curView === "room" && !keyOn(e)) {
 		const id = ["b-start", "b-pause", "b-resume"].find(vis);
 		if (id) {
 			e.preventDefault();

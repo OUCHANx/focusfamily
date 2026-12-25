@@ -477,6 +477,7 @@ const EN = {
 	mapMy: "My City",
 	mapMySub: "Decorate your own district",
 	akari: "lights",
+	wkTip: "{n}: for the store",
 	shop: "Shop",
 	inv: "Inventory",
 	shopHelp:

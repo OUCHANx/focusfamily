@@ -2,7 +2,7 @@
 /* ---- links: written by tools/fmt.mjs ---- */
 import "./timerview.js";
 import {I18N} from "./words.js";
-import {$, isUp} from "./base.js";
+import {$, isUp, keyOn} from "./base.js";
 import {P, indoors, now, setP, t} from "./prefs.js";
 import {S, askHold, endArm, focusMs, goalMs, hasEnd} from "./clock.js";
 import {myPhase, todoList} from "./todo.js";
@@ -215,12 +215,7 @@ for (const ev of ["pointerdown", "keydown", "wheel"]) {
 			Calm.ate = gone && ev === "pointerdown";
 			if (Calm.on) Calm.show();
 			/* a key that would press a button nobody sees only brings it back; in the dark every key only wakes */
-			if (
-				gone &&
-				ev === "keydown" &&
-				["Enter", " "].includes(e.key) &&
-				(!$("sleep").hidden || document.activeElement?.closest?.("button,a"))
-			) {
+			if (gone && ev === "keydown" && ["Enter", " "].includes(e.key) && (!$("sleep").hidden || keyOn(e))) {
 				e.preventDefault();
 				e.stopPropagation();
 				wake();

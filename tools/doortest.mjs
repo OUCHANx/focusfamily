@@ -29,6 +29,11 @@ const NAMES =
 	"Circle Lock Safe No3D visiting store Presence t esc ic faceOf hash Friends performance switching msg S Bar $ closeCard placeNow P Travel walk giveSeat setPlace Toast Map3D occ sit inRoom known CATALOG MC AVX AVM uid now document setTimeout clearTimeout Hint curView dayKey isUp burst byKeys hold onHouse".split(
 		" "
 	);
+/* a phone that takes over the account of another one */
+if (!/\.\.\.Object\.fromEntries\(Visit\.KEYS\.map\(k => \["visit_" \+ k, null\]\)\)/.test(fs.readFileSync(fileURLToPath(new URL("../js/app/move.js", import.meta.url)), "utf8"))) {
+	console.log("FAIL  move.js: with the move to a new phone everything has to go that this device knew about the home of its own empty account (Visit.KEYS)");
+	process.exit(1);
+}
 const make = new Function(...NAMES, src.slice(from, to) + "\nreturn Visit;");
 /* the first moment after sleep */
 const shop = fs.readFileSync(fileURLToPath(new URL("../js/app/store.js", import.meta.url)), "utf8"),
@@ -136,7 +141,9 @@ async function day(seed, fixed) {
 		legs = [],
 		travel = () => (fixed ? (legs.shift() ?? 100) : chance(line.bad ? 0.3 : 0.02) ? 1e3 + R() * 40e3 : 30 + R() * 400);
 	const open = id => {
-		const tab = {id, lv: 16, shown: T, hidden: false, frozen: false, dead: false, online: line.up, lock: dev.lock, mine: !fixed && chance(0.4), held: [], news: [], ways: new Map(), view: new Map(dev.box), upto: new Map()},
+		/* mostly the sign-in of the last time still holds; otherwise the page does not know its account until the server has answered */
+		const known = fixed || chance(0.6),
+			tab = {id, uid: known ? "me" : null, lv: 16, shown: T, hidden: false, frozen: false, dead: false, online: known && line.up, lock: dev.lock, mine: !fixed && chance(0.4), held: [], news: [], ways: new Map(), view: new Map(dev.box), upto: new Map()},
 			/* a tab that is frozen goes on when it is seen again, a dead one never */
 			inside = f => (tab.dead ? 0 : tab.frozen ? tab.held.push(f) : f());
 		const rpc = (name, a) =>
@@ -175,7 +182,9 @@ async function day(seed, fixed) {
 					rpc: async (k, a) => (tab.online && !tab.lock ? ((await rpc(k, a)).data ?? null) : null)
 				},
 				Presence: {
-					uid: "me",
+					get uid() {
+						return tab.uid;
+					},
 					left: false,
 					wiped: false,
 					sb: {rpc},
@@ -243,18 +252,24 @@ async function day(seed, fixed) {
 		tab.store = world.store;
 		tab.V = make(...NAMES.map(k => (k in world ? world[k] : none)));
 		tabs.push(tab);
+		if (!known) signs(tab, 300 + R() * 3e3);
 		return tab;
 	};
+	const signs = (x, ms) => after(ms, () => line.up && Object.assign(x, {uid: "me", online: true}));
 	/* what the device knows, read as Visit.mem does */
 	const mem = () => {
 			const m = {};
-			for (const [k, v] of dev.box) if (k.startsWith("visit_")) m[k.slice(6)] = JSON.parse(v)[0];
+			for (const [k, l] of dev.box) {
+				if (!k.startsWith("visit_")) continue;
+				const [v, u] = JSON.parse(l);
+				if (v !== undefined && (!u || u === "me")) m[k.slice(6)] = v;
+			}
 			return m.say ? {...m, n: m.say.n, on: m.say.v && (m.yes === m.say.n || m.on)} : m;
 		},
 		/* the device knows this and nothing else */
-		knows = x => {
+		knows = (x, who = "me") => {
 			for (const k of [...dev.box.keys()]) if (k.startsWith("visit_")) dev.box.delete(k);
-			for (const k in x) dev.box.set("visit_" + k, JSON.stringify([x[k], "me"]));
+			for (const k in x) dev.box.set("visit_" + k, JSON.stringify([x[k], who]));
 		},
 		/* the home is open and should not be */
 		open1 = () => srv.on === true && (dev.lock || !mem().on),
@@ -285,7 +300,7 @@ async function day(seed, fixed) {
 		},
 		back = x => {
 			x.hidden = false;
-			Object.assign(x, {lock: dev.lock, online: line.up, shown: T});
+			Object.assign(x, {lock: dev.lock, online: line.up && !!x.uid, shown: T});
 			wakes(x);
 			if (T - x.since > 300e3) Object.assign(x.V, {asked: false, homeAt: -1e9});
 		},
@@ -347,7 +362,7 @@ async function day(seed, fixed) {
 			[2, () => {
 				line.up = !line.up;
 				say(line.up ? "--- the line is back" : "--- no line");
-				for (const x of live()) after(R() * 3e3, () => (x.online = line.up));
+				for (const x of live()) line.up ? signs(x, R() * 3e3) : after(R() * 3e3, () => (x.online = line.up && !!x.uid));
 			}],
 			[4, () => {
 				line.bad = line.bad ? 0 : 0.35;
@@ -444,7 +459,7 @@ async function day(seed, fixed) {
 	const eye = seen()[0] || live()[0] || open("Z");
 	for (const x of live()) if (!x.hidden && x.frozen) after(Math.max(0, x.since + 6e3 - T), () => wakes(x));
 	if (eye.hidden) back(eye);
-	for (const x of live()) x.online = true;
+	for (const x of live()) Object.assign(x, {uid: "me", online: true});
 	const shut1 = () => !srv.on && !dev.lock && !!mem().on && !srv.late,
 		t0 = T;
 	let well = null,
@@ -760,6 +775,23 @@ const frozen = (away, x) => (away(x), (x.frozen = true)),
 			await d.wait(235);
 			d.a.dead = true;
 			await d.wait(60e3);
+		}],
+		["the device has been somebody else before, and 見せない is pressed before the sign-in is done: it stands", async d => {
+			d.a.dead = true;
+			d.knows({askD: "2026-12-1", asks: 3}, "somebody");
+			const b = d.open("B");
+			d.press(b, true);
+			await d.wait(3e3);
+			b.dead = true;
+			d.line.up = false;
+			const c = d.open("C");
+			c.uid = null;
+			d.press(c, false);
+			await d.wait(3e3);
+			d.line.up = c.online = true;
+			c.uid = "me";
+			await d.wait(60e3);
+			if (d.mem().on !== false) d.bad.push("the 見せない is forgotten");
 		}],
 		["a new phone without a connection does not say that nobody can see the home", async d => {
 			d.a.dead = true;

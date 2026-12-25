@@ -850,6 +850,33 @@ if (PART === "lost") {
 	await Promise.all([Y.evaluate(() => __t.Visit.show(true)), Y2.evaluate(() => __t.Visit.show(false))]);
 	await W(4000);
 	await ok("見せる in one window and 見せない in the other at the same time: the switch says what is there", (await open()) === (await wish(Y)) && (await wish(Y)) === (await wish(Y2)), await mem(Y));
+	/* one window stands still and does not know yet that 見せない was pressed in the other one: pressed there, too, it does not turn it back */
+	for (const p of [Y, Y2]) {
+		await p.evaluate(() => (location.hash = "#prefs/data"));
+		await see(p, "#homeOn");
+		await p.evaluate(() => document.getElementById("pvHome").scrollIntoView({block: "center"}));
+	}
+	await Y.evaluate(() => __t.Visit.show(true));
+	await until(() => Y2.evaluate(() => document.getElementById("homeOn").checked), 5e3);
+	await W(600);
+	const mid = p => p.evaluate(() => {
+			const r = document.getElementById("homeOn").getBoundingClientRect();
+			return [r.x + r.width / 2, r.y + r.height / 2];
+		}),
+		[at1, at2] = [await mid(Y), await mid(Y2)],
+		busy = Y.evaluate(() => {
+			const end = performance.now() + 8e3;
+			while (performance.now() < end);
+			return document.getElementById("homeOn").checked;
+		});
+	await W(500);
+	await Y2.mouse.click(...at2);
+	await ok("見せない in the second window, while the first one stands still", !!(await until(async () => !(await open()), 5e3)));
+	const second = Y.mouse.click(...at1);
+	await ok("(the first one still shows 見せる)", (await busy) === true);
+	await second;
+	await W(3e3);
+	await ok("見せない in the first one, too: the home stays closed, and both say so", !(await open()) && !(await wish(Y)) && !(await wish(Y2)) && !(await Y.evaluate(() => document.getElementById("homeOn").checked)), await mem(Y));
 	await Y2.close();
 	await Y.evaluate(() => __t.Visit.show(true));
 	await ok("open", await open());

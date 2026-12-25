@@ -325,12 +325,12 @@ const Move = {
 	async put({g, p_key}) {
 		if (Backup.busy()) return "mvBusy";
 		store.pull("sessions");
-		/* visit: what this device knew about the home of its own empty account does not hold for the one that comes */
+		/* what this device knew about the home of its own empty account does not hold for the one that comes */
 		const back = Backup.write({
 			...Backup.next(g),
 			linkkey: null,
 			undo: null,
-			visit: null,
+			...Object.fromEntries(Visit.KEYS.map(k => ["visit_" + k, null])),
 			movekey: {k: p_key, n: 0}
 		});
 		if (!back) return "bkNoRoom";

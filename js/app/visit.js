@@ -110,11 +110,17 @@ const Visit = {
 		const {say, yes} = m;
 		return say ? {...m, n: say.n, on: say.v && (yes === say.n || m.on)} : m;
 	},
-	/* undefined: this device does not know it (any more) */
+	/* undefined: this device does not know it (any more). What it knew for an earlier account goes with the first word for a new one: before the next sign-in is done nobody could tell them apart */
 	keep(x) {
-		const m = this.mem;
+		const m = this.mem,
+			me = Presence.uid;
+		if (me)
+			for (const k of this.KEYS) {
+				const [, u] = store.get("visit_" + k, []);
+				if (u && u !== me) store.set("visit_" + k, []);
+			}
 		if ("on" in x && x.on !== m.on) x = {...x, yes: x.on ? m.n : ""};
-		for (const k in x) store.set("visit_" + k, x[k] === undefined ? [] : [x[k], Presence.uid || m.u || ""]);
+		for (const k in x) store.set("visit_" + k, x[k] === undefined ? [] : [x[k], me || m.u || ""]);
 	},
 	can(h) {
 		return this.way && this.open.includes(h);

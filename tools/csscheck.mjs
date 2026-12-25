@@ -3,19 +3,20 @@
        a size of letters in px, or an !important without its reason in a comment above it ("!important: …"),
      - a condition of the window (there, in a style text or in a matchMedia of the program) is not in the list BORDERS at the top of js/app/app.css, or that list names one nobody uses,
      - a raw colour stands in an inline style or in a style text of js/ or of the markup of index.html, or is given to a style there (style.color = …, setProperty, cssText,
-       setAttribute("style", …), Object.assign(x.style, …), animate). What comes from data is fine: style="--c:${…}",
+       setAttribute("style", …), Object.assign(x.style, …), animate). What comes from data is fine: style="--c:${…}". The same for a size of letters in px and a number as z-index,
      - a picture in an address (data:image/svg+xml) with a colour stands in a rule: it cannot ask for a token, so it has to be one,
-     - a colour in :root has no value for the evening, and its kind is not in the list SAME below,
+     - a colour in :root has no value for the evening and is not in the list SAME below, or the colour of a colour set (:root[data-theme=…]) wins over the evening,
      - a token is asked for, var(--x) without a second value, that nobody has made: in the app, in admin.html and in each printed page,
      - the colours of the first picture (<style> in the head of index.html) are not the ones of js/app/app.css, for the four colour sets by day and in the evening.
      node csscheck.mjs            (ROOT=/other/checkout for another copy)
-   Not seen: a colour that reaches a style through a function, a list or a name of another file; the colours of drawings (fill="…" in the markup, canvas, 3D), of
-   admin.html and of the printed pages; a width that is asked with innerWidth; a token that is made for one element only and asked for at another one; whether two
+   Right as they are: raw colours in @media print, in the first value of @property, and in the text of another window without tokens (w.document.head.innerHTML = …).
+   Not seen: a colour that reaches a style through a function, a list or a name of another file; the colours of drawings (fill="…" in the markup, <style> in an <svg>, canvas, 3D), of
+   admin.html and of the printed pages; a token block inside @media when the evening is compared; a width that is asked with innerWidth; a token that is made for one element only and asked for at another one; whether two
    colours can be told apart (tools/uicheck.mjs measures that).
    A new colour or shadow: a token in :root of js/app/app.css with its evening value, and its line in docs/design/design-system.md. */
 import fs from "fs";
 import path from "path";
-import {ROOT, kids, parse, scriptsOf} from "./source.mjs";
+import {ROOT, holder, kids, programOf, scriptsOf, text} from "./source.mjs";
 import {sheet} from "./parts.mjs";
 
 /* what may stay as it is: selector, property, why. A line that nothing needs any more is WRONG, too */
@@ -26,24 +27,24 @@ const MAY = [
 	[".sw::after", "box-shadow", "the older switch (two of them are left); .u-sw takes its place"]
 ];
 
-/* kinds of colours (the first word of the token) that are the same by day and in the evening, and why. A line that nothing needs is WRONG */
-const SAME = {
-	sky: "the first moment, before a picture is there",
-	stick: "the stick for walking lies on the 3D picture",
-	swatch: "the rim of a dot that shows a colour",
-	any: "the ring of all colours",
-	code: "a camera reads the code: dark on white",
-	sleep: "the black page for the night",
-	fv: "the plate over the picture of a running session is dark by day, too",
-	dark: "the black page for the night",
-	clock: "behind the clock figures, which are light",
-	sun: "joy is the same gold; words on it in --on-sun",
-	on: "words on --sun",
-	knob: "the knob of a switch",
-	st: "the dots of a person",
-	red: "the last question before deleting",
-	tick: "on --st-on and on --accent, which stay as they are"
-};
+/* colours that are the same by day and in the evening, name by name, and why. A new one is added by hand: is what lies behind it the same at night? A name that needs no line is WRONG */
+const SAME = [
+	["--sky", "the first moment, before a picture is there"],
+	["--stick --stick-rim --stick-knob", "the stick for walking lies on the 3D picture"],
+	["--swatch-rim", "the rim of a dot that shows a colour"],
+	["--any-colour", "the ring of all colours"],
+	["--code-paper", "a camera reads the code: dark on white"],
+	["--sleep-ink --dark --dark-full", "the black page for the night"],
+	["--fv-ink --fv-soft --fv-line --fv-shade --fv-plate --fv-rest --fv-halt --fv-glow", "the plate over the picture of a running session is dark by day, too"],
+	["--fv-sakura --fv-mint --fv-lavender --fv-lemon --fv-sora", "the figures on that plate"],
+	["--clock-wall", "behind the clock figures, which are light"],
+	["--sun --sun-ledge", "joy is the same gold; words on it in --on-sun"],
+	["--on-sun", "words on --sun"],
+	["--knob", "the knob of a switch"],
+	["--st-focus --st-on", "the dots of a person"],
+	["--red --red-ledge", "the last question before deleting"],
+	["--tick --tick-s", "on --st-on and on --accent, which stay as they are"]
+];
 
 const bad = [],
 	used = new Set(),
@@ -138,7 +139,35 @@ const ends = new Map(),
 		return o.map(x => x.trim());
 	},
 	/* :root, :root[data-night], several with commas; :root .btn is an element */
-	isToken = r => /^:root(\[[^\]]*\])*(,:root(\[[^\]]*\])*)*$/.test(r.head) && r.has.every(d => d.name.startsWith("--") || d.name === "color-scheme");
+	isToken = r => /^:root(\[[^\]]*\])*(,:root(\[[^\]]*\])*)*$/.test(r.head) && r.has.every(d => d.name.startsWith("--") || d.name === "color-scheme"),
+	NIGHT = "[data-night]",
+	/* what each part of :root[data-night][data-theme=mint],:root[…] asks for */
+	asks = r => r.head.split(",").flatMap(h => (/^:root(\[|$)/.test(h) ? [(h.match(/\[[^\]]*\]/g) || []).map(a => a.replace(/["']/g, ""))] : [])),
+	/* the line that gives a token its value while <html> has these attributes: the stronger selector wins, then the later one */
+	winner = (all, name, has) => {
+		let best = null;
+		for (const r of all) {
+			if (r.up.length) continue;
+			const mine = r.has.findLast(d => d.name === name);
+			if (mine) for (const a of asks(r)) if (a.every(x => has.includes(x)) && a.length >= (best?.asks.length || 0)) best = {asks: a, value: mine.value};
+		}
+		return best;
+	};
+
+/* --- sizes of letters and layers, in the sheet and in the program --- */
+const px = v => {
+		/* min(var(--fs-3),18px) only holds a token back */
+		let t = v,
+			was;
+		do {
+			was = t;
+			t = t.replace(/\b(?:min|max|clamp|calc)\(([^()]*(?:\(--[\w-]+\)[^()]*)*)\)/g, (m, x) => (/var\(--fs-/.test(x) ? "var(--fs-)" : /\d(vw|vh|em|%)/.test(x) && was !== v ? "var(--fs-)" : x));
+		} while (t !== was);
+		return /[\d.]px/.test(t);
+	},
+	layer = v => !/^(auto|inherit|-1|0|1|2|var\(--z-[\w-]+\))$/.test(v),
+	LAYER = "a number as layer: take a token --z-…",
+	LETTER = "a size of letters in px: take a token --fs-…, it follows the setting of the browser";
 
 /* --- the list of the borders: "600 | 600.02   phone | larger" under the lines Width and Height; "600 + 600" is meant to hold on both sides at 600 --- */
 const {file: SHEET} = sheet(ROOT),
@@ -181,28 +210,23 @@ for (const r of rules) {
 	const line = lineOf(css, r.at);
 	if (/^@(media|container)/.test(r.head)) borders(r.head, SHEET, line);
 	if (/^@font-face/.test(r.head) || isToken(r)) continue;
+	/* paper is white at any hour */
+	const paper = [r, ...r.up].some(u => /^@media (only )?print\b[^,]*$/.test(u.head));
 	for (const {name, value, at} of r.has) {
 		const l = lineOf(css, at),
 			say = what => may(r.head, name) || wrong(SHEET, l, `${r.head.slice(0, 80)} { ${name}:${value.slice(0, 90)} }  ${what}`),
 			v = value.replace(/\s*!important$/, ""),
 			asked = [r, ...r.up].some(u => /forced-colors:\s*active/.test(u.head)),
-			c = colour(name, asked ? v.replace(new RegExp(`(?<![\\w-])(?:${SYSTEM})(?![\\w-])`, "gi"), " ") : v),
-			pic = drawn(name, v);
+			/* @property allows no token as its first value */
+			raw = paper || (name === "initial-value" && /^@property/.test(r.head)),
+			c = !raw && colour(name, asked ? v.replace(new RegExp(`(?<![\\w-])(?:${SYSTEM})(?![\\w-])`, "gi"), " ") : v),
+			pic = !paper && drawn(name, v);
 		if (/-?shadow$/.test(name)) {
 			if (!/^(none|inherit|unset)$/.test(v) && !cut(v).every(x => /^var\(--(sh|ring)[\w-]*\)$/.test(x))) say("a shadow written by hand: take a token --sh-… or --ring-…, several with commas");
 		} else if (c) say(`the raw colour ${c}: take a token of :root, or add one with its evening value`);
 		if (pic) say(`a picture in an address with the colour ${pic}: it cannot follow the evening. Make it a token of :root (like --tick), with its evening value`);
-		if (name === "z-index" && !/^(auto|inherit|-1|0|1|2|var\(--z-[\w-]+\))$/.test(v)) say("a number as layer: take a token --z-…");
-		if (name === "font-size" || name === "font") {
-			/* min(var(--fs-3),18px) only holds a token back */
-			let t = v,
-				was;
-			do {
-				was = t;
-				t = t.replace(/\b(?:min|max|clamp|calc)\(([^()]*(?:\(--[\w-]+\)[^()]*)*)\)/g, (m, x) => (/var\(--fs-/.test(x) ? "var(--fs-)" : /\d(vw|vh|em|%)/.test(x) && was !== v ? "var(--fs-)" : x));
-			} while (t !== was);
-			if (/[\d.]px/.test(t)) say("a size of letters in px: take a token --fs-…, it follows the setting of the browser");
-		}
+		if (name === "z-index" && layer(v)) say(LAYER);
+		if (/^font(-size)?$/.test(name) && px(v)) say(LETTER);
 		if (/!important$/.test(value)) {
 			/* the reason: a comment above this line, above the rule or above the condition around it, with nothing but declarations between */
 			const above = i => {
@@ -215,20 +239,28 @@ for (const r of rules) {
 	}
 }
 
-/* --- a colour of :root has its evening value, or is of a kind that stays the same --- */
+/* --- a colour of :root has its evening value, or is one that stays the same; no colour set wins over the evening --- */
 {
-	const night = new Set(rules.filter(r => isToken(r) && /\[data-night\]/.test(r.head)).flatMap(r => r.has.map(d => d.name))),
-		kinds = new Set(),
-		/* the later one of two counts */
-		day = new Map(rules.filter(r => isToken(r) && r.head === ":root").flatMap(r => r.has.map(d => [d.name, d])));
-	for (const {name, value, at} of day.values()) {
+	const token = rules.filter(isToken),
+		night = new Set(token.filter(r => r.head.includes(NIGHT)).flatMap(r => r.has.map(d => d.name))),
+		same = new Set(SAME.flatMap(([names]) => names.split(" "))),
+		needed = new Set(),
 		/* a shadow is a soft dark at any hour; one of --shade changes with it */
-		if (night.has(name) || /^--(sh|ring|veil)\b/.test(name) || !(colour(name, value) || drawn(name, value))) continue;
-		const kind = name.match(/^--([a-z]+)/)?.[1];
-		if (kind && Object.hasOwn(SAME, kind)) kinds.add(kind);
-		else wrong(SHEET, lineOf(css, at), `${name}:${value.slice(0, 60)} has no value for the evening: give it one in :root[data-night]. If what lies behind it is the same at night: its kind into the list SAME, with the reason`);
+		raw = d => !/^--(sh|ring|veil)\b/.test(d.name) && (colour(d.name, d.value) || drawn(d.name, d.value)),
+		/* the later one of two counts */
+		day = new Map(token.filter(r => r.head === ":root").flatMap(r => r.has.map(d => [d.name, d])));
+	for (const d of day.values()) {
+		if (night.has(d.name) || !raw(d)) continue;
+		if (same.has(d.name)) needed.add(d.name);
+		else wrong(SHEET, lineOf(css, d.at), `${d.name}:${d.value.slice(0, 60)} has no value for the evening: give it one in :root[data-night]. If what lies behind it is the same at night: its name into the list SAME, with the reason`);
 	}
-	for (const k of Object.keys(SAME)) if (!kinds.has(k)) wrong("tools/csscheck.mjs", 1, `SAME: no colour --${k}… needs this line any more, take it out`);
+	for (const n of same) if (!needed.has(n)) wrong("tools/csscheck.mjs", 1, `SAME: ${n} needs no line there any more, take it out`);
+	for (const r of token)
+		for (const a of r.up.length ? [] : asks(r))
+			for (const d of a.length && !a.includes(NIGHT) ? r.has : []) {
+				if (same.has(d.name) || !raw(d) || winner(token, d.name, [...a, NIGHT]).asks.includes(NIGHT)) continue;
+				wrong(SHEET, lineOf(css, d.at), `${d.name}:${d.value.slice(0, 60)} of :root${a.join("")} also holds in the evening: both are equally strong and the later one wins. Give it a value in :root${NIGHT}${a.join("")}`);
+			}
 }
 
 /* --- style texts in the program and in the page --- */
@@ -236,9 +268,12 @@ const files = dir => fs.readdirSync(path.join(ROOT, dir), {withFileTypes: true})
 	PROP = "[a-z-]*color|background(?:-image)?|border(?:-(?:top|right|bottom|left|block|inline|image|start|end))*|outline|(?:box|text)-shadow|fill|stroke|(?:backdrop-)?filter|text-decoration|column-rule|--[\\w-]+",
 	STYLE = new RegExp(`(?:^|[;{\\s"'])(${PROP})\\s*:\\s*([^;}"]*)`, "g"),
 	CAMEL = /^(\w*[cC]olor|background(Image)?|border(Top|Right|Bottom|Left|Block|Inline|Image|Start|End)*|outline|(box|text)Shadow|fill|stroke|filter|backdropFilter|textDecoration|columnRule|--[\w-]+)$/,
+	/* style.fontSize, style.zIndex */
+	SIZE = /^(font|fontSize|zIndex)$/,
 	camel = k => (k.startsWith("--") ? k : k.replace(/-([a-z])/g, (_, c) => c.toUpperCase())),
 	/* where something of the data is put into a text */
-	HOLE = "\u0001";
+	HOLE = "\u0001",
+	blank = m => m.replace(/[^\n]/g, " ");
 /* the tokens that are made and the ones that are asked for: in the app, whose files belong together, and in every other page by itself */
 const made = new Set(),
 	asked = [];
@@ -254,12 +289,20 @@ function styleText(t, file, line, bare, holes = []) {
 	const at = i => line + t.slice(0, i).split("\n").length - 1,
 		/* a window of its own (the small timer) has tokens of its own */
 		alone = /:root\s*\{/.test(t),
+		/* a rule for paper, and one that belongs to a drawing */
+		ours = t.replace(/@media (?:only )?print\s*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, blank).replace(/(<svg\b(?:(?!<\/svg>)[\s\S])*?<style[^>]*>)([\s\S]*?)(?=<\/style>)/g, (_, a, b) => a + blank(b)),
 		say = (i, what, c) => wrong(file, at(i), `${what.replaceAll(HOLE, "…").trim().slice(0, 100)}  the raw colour ${c} in a style: take a token, or hand the value over from the data (--c:\${…})`),
 		look = (s, from) => {
 			for (const m of s.matchAll(STYLE)) {
 				const c = !(alone && m[1].startsWith("--")) && colour(m[1], m[2]);
 				if (c) say(from + m.index, m[0], c);
 			}
+			if (!alone)
+				for (const m of s.matchAll(/(?:^|[;{\s"'])(font-size|font|z-index)\s*:\s*([^;}"]*)/g)) {
+					const v = m[2].replace(/!important/, "").trim(),
+						what = m[1] !== "z-index" ? px(v) && LETTER : !v.includes(HOLE) && layer(v) && LAYER;
+					if (what) wrong(file, at(from + m.index), `${m[0].replaceAll(HOLE, "…").trim().slice(0, 100)}  ${what}`);
+				}
 			/* "color:" + (x ? "#fff" : "#000"); a brace with something else in it is a shader */
 			for (const m of s.matchAll(/(?:^|[;{])\s*[\w-]+\s*:[^;{}]*?\u0001[^;{}]*|^\s*\u0001/g))
 				for (const h of m[0].matchAll(/\u0001/g)) {
@@ -269,13 +312,17 @@ function styleText(t, file, line, bare, holes = []) {
 		};
 	if (bare) return look(t, 0);
 	for (const m of t.matchAll(/\sstyle=(["'])([\s\S]*?)(\1|$)/g)) look(m[2], m.index + m[0].indexOf(m[1]) + 1);
-	for (const m of t.matchAll(/[^{}]*\{([^{}]*)\}/g)) if (/^[\s\S]*[.#:\w\])*]\s*\{/.test(m[0]) && /[\w-]+\s*:/.test(m[1])) look(m[1], m.index + m[0].indexOf("{") + 1);
+	for (const m of ours.matchAll(/[^{}]*\{([^{}]*)\}/g)) if (/^[\s\S]*[.#:\w\])*]\s*\{/.test(m[0]) && /[\w-]+\s*:/.test(m[1])) look(m[1], m.index + m[0].indexOf("{") + 1);
 }
-/* the names of the file that is read now: const x = … */
-let names = new Map();
+/* the program that is read now, and what a name of it is made of at this place: const x = …, x = …, (x = …) => */
+let page = null;
+const madeOf = n => {
+	const home = page && holder(page, n.name, n);
+	return !home ? [] : [...home.names.get(n.name).flatMap(s => [s.way ? null : s.expr, s.or]), ...(page.assigned.get(n.name) || []).filter(a => a.operator === "=" && holder(page, n.name, a) === home).map(a => a.right)].filter(Boolean);
+};
 /* a text that is put together: `a${x}b`, "a" + x + "b" → {t: "a\u0001b", holes: [x]}; null for anything else */
 function joinedText(n) {
-	if (n?.type === "StringLiteral") return {t: n.value, holes: []};
+	if (/^(String|Numeric)Literal$/.test(n?.type)) return {t: String(n.value), holes: []};
 	if (n?.type === "ParenthesizedExpression") return joinedText(n.expression);
 	const parts = n?.type === "TemplateLiteral" ? n.quasis.flatMap((q, i) => [{t: q.value.cooked ?? q.value.raw, holes: []}, ...(n.expressions[i] ? [joinedText(n.expressions[i]) || {t: HOLE, holes: [n.expressions[i]]}] : [])]) : n?.type === "BinaryExpression" && n.operator === "+" ? [n.left, n.right].map(x => joinedText(x) || {t: HOLE, holes: [x]}) : null;
 	return parts && {t: parts.map(p => p.t).join(""), holes: parts.flatMap(p => p.holes)};
@@ -308,18 +355,27 @@ function words(n, sure = false, deep = 0) {
 		case "OptionalCallExpression":
 			return [...n.arguments.flatMap(a => go(a, true)), ...(n.callee.object ? go(n.callee.object) : [])];
 		case "Identifier":
-			return /^(StringLiteral|TemplateLiteral|ConditionalExpression|BinaryExpression)$/.test(names.get(n.name)?.type) ? go(names.get(n.name)) : [];
+			return madeOf(n)
+				.filter(x => /^(StringLiteral|NumericLiteral|TemplateLiteral|ConditionalExpression|BinaryExpression)$/.test(x.type))
+				.flatMap(x => go(x));
 	}
 	return [];
 }
 async function program(code, file, from) {
-	const tree = await parse(code),
-		lineAt = n => from + (n.loc?.start.line || 1) - 1,
+	page = await programOf("x.js", code);
+	const lineAt = n => from + (n.loc?.start.line || 1) - 1,
 		MEMBER = /^(Optional)?MemberExpression$/,
 		keyOf = m => (m.computed ? (m.property.type === "StringLiteral" ? m.property.value : null) : m.property.name),
 		/* el.style, and a name for it */
-		isStyle = n => (MEMBER.test(n?.type) ? keyOf(n) === "style" : n?.type === "Identifier" && MEMBER.test(names.get(n.name)?.type) && keyOf(names.get(n.name)) === "style"),
-		value = (n, as, v) => {
+		isStyle = n => (MEMBER.test(n?.type) ? keyOf(n) === "style" : n?.type === "Identifier" && madeOf(n).some(x => MEMBER.test(x.type) && keyOf(x) === "style")),
+		LOOKS = k => CAMEL.test(k) || SIZE.test(k),
+		value = (n, as, v, k) => {
+			if (SIZE.test(k)) {
+				/* what is handed to a function on the way, order(5), is no size yet */
+				const t = words(v).find(([t, sure]) => !sure && (k === "zIndex" ? !t.includes(HOLE) && layer(t) : px(t)))?.[0];
+				if (t) wrong(file, lineAt(n), `${as} = ${t.replaceAll(HOLE, "…").slice(0, 60)}  ${k === "zIndex" ? LAYER : LETTER}`);
+				return;
+			}
 			for (const [t, sure] of words(v)) {
 				const c = sure ? SURE.exec(t)?.[0] : colour("color", t);
 				if (c) wrong(file, lineAt(n), `${as} = ${t.replaceAll(HOLE, "…").slice(0, 60)}  the raw colour ${c}: take a token`);
@@ -335,19 +391,26 @@ async function program(code, file, from) {
 		fields = (n, o) => {
 			for (const p of o?.type === "ObjectExpression" ? o.properties : []) {
 				const k = p.key && !p.computed ? camel(String(p.key.name ?? p.key.value)) : "";
-				if (CAMEL.test(k)) value(p, "style." + k, p.value);
+				if (LOOKS(k)) value(p, "style." + k, p.value, k);
 				if (k === "cssText") sheetText(p, p.value);
 			}
 		};
-	names = new Map();
-	const all = [];
-	(function list(n) {
-		all.push(n);
-		if (n.type === "VariableDeclarator" && n.id.type === "Identifier") names.set(n.id.name, names.has(n.id.name) ? null : n.init);
-		for (const k of kids(n)) list(k);
-	})(tree);
+	const all = page.nodes,
+		calls = n => /^(Optional)?CallExpression$/.test(n.type),
+		/* setProperty(name, value): the names stand in a list or as keys */
+		byName = all.some(n => calls(n) && MEMBER.test(n.callee.type) && keyOf(n.callee) === "setProperty" && n.arguments[0]?.type !== "StringLiteral"),
+		/* the text of another window, which has no tokens and no evening unless it brings them along */
+		elsewhere = n => {
+			for (let x = page.up.get(n); x && !/Statement$|Declaration$/.test(x.type); x = page.up.get(x)) {
+				const to = x.type === "AssignmentExpression" ? x.left : calls(x) ? x.callee : null;
+				if (to && /^(?!(window|self|globalThis)\.)[\w$.]+\.document\.(head|body|write)/.test(text(to))) return true;
+			}
+			return false;
+		};
 	const inside = new Set();
 	for (const n of all) {
+		if (n.type === "ObjectProperty" && /^--[\w-]+$/.test(n.key.value)) made.add(n.key.value);
+		if (n.type === "ArrayExpression" && byName) for (const e of n.elements) if (/^--[\w-]+$/.test(e?.value)) made.add(e.value);
 		if (/^(StringLiteral|TemplateLiteral|BinaryExpression)$/.test(n.type) && !inside.has(n)) {
 			const j = joinedText(n);
 			if (j) {
@@ -355,7 +418,7 @@ async function program(code, file, from) {
 				(function mark(x) {
 					for (const k of kids(x)) if (joinedText(k)) (inside.add(k), mark(k));
 				})(n);
-				styleText(j.t, file, lineAt(n), false, j.holes);
+				if (/:root\s*\{/.test(j.t) || !elsewhere(n)) styleText(j.t, file, lineAt(n), false, j.holes);
 				const own = /:root\s*\{/.test(j.t) ? new Set() : made,
 					wants = [];
 				tokens(j.t, file, lineAt(n), own, wants);
@@ -369,13 +432,13 @@ async function program(code, file, from) {
 			const k = keyOf(n.left);
 			if (k === "cssText") sheetText(n, n.right);
 			else if (isStyle(n.left)) sheetText(n, n.right);
-			else if (isStyle(n.left.object) && (k === null || CAMEL.test(camel(k)))) value(n, `style.${k ?? "…"}`, n.right);
-		} else if (/^(Optional)?CallExpression$/.test(n.type)) {
+			else if (isStyle(n.left.object) && (k === null || LOOKS(camel(k)))) value(n, `style.${k ?? "…"}`, n.right, camel(k ?? ""));
+		} else if (calls(n)) {
 			const m = MEMBER.test(n.callee.type) ? keyOf(n.callee) : n.callee.name,
 				[a, b] = n.arguments;
 			/* setProperty("--x", …), and a function of one's own that ends there */
 			if (a?.type === "StringLiteral" && /^--[\w-]+$/.test(a.value)) /^(getPropertyValue|removeProperty)$/.test(m) ? m === "getPropertyValue" && asked.push([a.value, file, lineAt(n)]) : made.add(a.value);
-			if (m === "setProperty") (a?.type !== "StringLiteral" || CAMEL.test(camel(a.value))) && value(n, `style.setProperty(${a?.value ?? "…"})`, b);
+			if (m === "setProperty") (a?.type !== "StringLiteral" || LOOKS(camel(a.value))) && value(n, `style.setProperty(${a?.value ?? "…"})`, b, camel(a?.value ?? ""));
 			else if (m === "setAttribute" && a?.value === "style") sheetText(n, b);
 			else if (m === "assign" && isStyle(a)) n.arguments.slice(1).forEach(o => fields(n, o));
 			else if (m === "assign") n.arguments.slice(1).forEach(o => o.type === "ObjectExpression" && o.properties.filter(p => p.key?.name === "style").forEach(p => (sheetText(p, p.value), fields(p, p.value))));
@@ -388,8 +451,7 @@ for (const f of files("js")) {
 	const code = fs.readFileSync(path.join(ROOT, f), "utf8");
 	if (/style|matchMedia|@media|(min|max)-(width|height)|animate\(|["'(]--[a-z]/.test(code)) await program(code, f, 1);
 }
-const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8"),
-	blank = m => m.replace(/[^\n]/g, " ");
+const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
 for (const s of scriptsOf(html)) if (s.kind === "js") await program(s.code, "index.html", s.line || 1);
 {
 	const markup = html.replace(/<(script|style)\b[\s\S]*?<\/\1>|<!--[\s\S]*?-->/g, blank);
@@ -434,18 +496,8 @@ if (!first) wrong("index.html", 1, "the first picture (<style> in the head) is g
 else {
 	const picture = read(first),
 		line = lineOf(html, firstAt),
-		/* the value a token has in one of the eight sets: the stronger selector wins, then the later one */
-		value = (all, name, [theme, night]) => {
-			let best = -1,
-				v;
-			for (const r of all) {
-				if (!/^:root(\[|$)/.test(r.head) || r.up.length) continue;
-				const parts = r.head.slice(5).match(/\[[^\]]*\]/g) || [];
-				if (!parts.every(p => (p === "[data-night]" ? night : p.replace(/["']/g, "") === `[data-theme=${theme}]`))) continue;
-				for (const d of r.has) if (d.name === name && parts.length >= best) (best = parts.length), (v = d.value);
-			}
-			return v?.replace(/^var\((--[\w-]+)\)$/, (_, n) => value(all, n, [theme, night]));
-		},
+		/* the value a token has in one of the eight sets */
+		value = (all, name, set) => winner(all, name, [`[data-theme=${set[0]}]`, ...(set[1] ? [NIGHT] : [])])?.value.replace(/^var\((--[\w-]+)\)$/, (_, n) => value(all, n, set)),
 		names = [...new Set(picture.filter(r => /^:root/.test(r.head)).flatMap(r => r.has.map(d => d.name)))];
 	for (const set of SETS)
 		for (const n of names) {

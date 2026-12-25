@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-wa2LQSi6lMYJRUjDETsCX04Cayj2gW45swyQGR21mT0=' 'sha256-K7EVQvHIHyoli6+++YodmAtbxajt+Q5upXZoIekQYYA=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-ZMiErvWito+3EWQurORZyp29HVK0eukayR5loriVuEw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-wa2LQSi6lMYJRUjDETsCX04Cayj2gW45swyQGR21mT0=' 'sha256-K7EVQvHIHyoli6+++YodmAtbxajt+Q5upXZoIekQYYA=' 'sha256-fF4jI9trYZyT6A0c9zWtjuGIwmHt1JtA+Ch/oxOfudQ=' 'sha256-9dCKFRh/vnebsg5+x8WbnGGc7YDmIKjP16Edl5klpOA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -7168,8 +7168,20 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 	font-weight:var(--fw-strong)
 }
 .pl .acts2{
-	flex-direction:column;
+	flex-wrap:wrap;
+	justify-content:flex-end;
 	gap:0
+}
+/* two answers need a line of their own: the day, the time and the place stay readable */
+.pl:has(.acts2 .btn+.btn){
+	flex-wrap:wrap;
+	row-gap:0
+}
+.pl:has(.acts2 .btn+.btn) .u-txt{
+	flex:1 1 calc(100% - 80px)
+}
+.pl:has(.acts2 .btn+.btn) .acts2{
+	margin-left:auto
 }
 .pl .acts2 .btn{
 	min-height:var(--hit);
@@ -7291,6 +7303,10 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 	.fr :is(.f.pm,.pl) .u-txt~.acts2,.fr .f.pm .u-person .acts2{
 		margin-left:auto
 	}
+}
+/* the column of a PC is no wider than a phone and has a scroll bar: the same there */
+.fr.docked .fr-do:not(:has(.fr-go)) .fr-chw{
+	display:none
 }
 /* what is over for today is no button any more, only the word */
 :is(.fr .fr-ch,.prof [data-pa=cheer]):disabled{
@@ -15961,8 +15977,10 @@ const Float = (() => {
 				.map($)
 				.filter(e => shown(e) && e.offsetParent)
 				.map(box),
+			/* the message that a long list makes room for (Slot): the lists only, a card keeps its height */
+			low = $("toast").dataset.low && shown($("toast")) ? [box($("toast"))] : [],
+			LISTS = ["drawer", "places", "friends"],
 			placed = [];
-		if ($("toast").dataset.low && shown($("toast"))) below.push(box($("toast")));
 		/* on a phone the coach card needs its line above the sheet */
 		if (Coach.k && PHONE.matches) {
 			const c = box($("coach")),
@@ -15986,7 +16004,8 @@ const Float = (() => {
 			for (const a of above) if (across(a, r)) lid = Math.max(lid, a.bottom + 8);
 			top = Math.max(top, lid);
 			let floor = S.bottom - 8;
-			for (const b of below) if (id !== "reward" && across(b, r)) floor = Math.min(floor, b.top - 8);
+			for (const b of LISTS.includes(id) ? [...below, ...low] : below)
+				if (id !== "reward" && across(b, r)) floor = Math.min(floor, b.top - 8);
 			if (id !== "reward") {
 				/* pushed down by the chips above: it moves down as a whole while there is room, and only then gets shorter */
 				if (top > r.top) end = top + r.height;
@@ -16051,6 +16070,8 @@ const Float = (() => {
 		for (const e of [st, $("over")])
 			mo.observe(e, {subtree: true, attributes: true, attributeFilter: ["hidden"]});
 		mo.observe($("friends"), {childList: true});
+		/* a line that comes or goes in the card (a friend asks, the answer is given) changes its height */
+		mo.observe($("bcard"), {childList: true, subtree: true});
 		/* the reward card grows while it opens: measured again when it stands */
 		$("reward").addEventListener("animationend", later);
 		for (const id of PANELS) $(id) && mo.observe($(id), {childList: true});

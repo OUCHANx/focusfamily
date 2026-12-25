@@ -1,16 +1,18 @@
 /* Runs every supabase/schema*.sql twice (they must be re-runnable) on a local Postgres (PGlite) with a stand-in
-   auth.uid(), then checks the friends, gifts and room-number functions. Usage: cd tools && node sql-test.mjs [12|13|14]
+   auth.uid(), then checks the friends, gifts and room-number functions. Usage: cd tools && node sql-test.mjs [12|13|14|16]
    12 = the files up to schema12.sql, and schema12b.sql at the end (what a database looks like before schema13.sql).
    13 = the same checks with schema13.sql from the start (what it changes on purpose stands in SAME13), then the checks of schema13.sql.
    14 = the checks of schema14.sql, schema15.sql and of supabase/all.sql (sql-test14.mjs).
+   16 = the checks of schema16.sql (sql-test16.mjs).
    Without a word all run, side by side.
    Add a check here whenever a schema file adds a function. schema2.sql runs with stand-ins for crypt/gen_salt; the operator
    password is set before it runs, so the test also proves that running schema2.sql again does not overwrite it.
    The word-filter sentences live in tools/filter-fixture.json. */
 import {PGlite} from '@electric-sql/pglite';import fs from 'fs';import {program} from './parts.mjs';import {SQL_DIR as D,schemaFiles,sqlOf,boot} from './sql-env.mjs';import {spawn} from 'child_process';import {fileURLToPath} from 'url';
 if(!process.argv[2]){const run=m=>new Promise(res=>{let o='';const c=spawn(process.execPath,[fileURLToPath(import.meta.url),m]);for(const s of[c.stdout,c.stderr])s.on('data',x=>o+=x);c.on('close',code=>res([m,o,code]))});
-  const rs=await Promise.all(['12','13','14'].map(run));for(const[m,o]of rs)console.log(`===== ${m==='14'?'schema14':'up to schema'+m} =====\n${o}`);const bad=rs.filter(x=>x[2]).map(x=>x[0]);console.log(bad.length?`FAILED: ${bad}`:'all runs passed');process.exit(bad.length?1:0)}
+  const rs=await Promise.all(['12','13','14','16'].map(run));for(const[m,o]of rs)console.log(`===== ${m>'13'?'schema'+m:'up to schema'+m} =====\n${o}`);const bad=rs.filter(x=>x[2]).map(x=>x[0]);console.log(bad.length?`FAILED: ${bad}`:'all runs passed');process.exit(bad.length?1:0)}
 if(process.argv[2]==='14')await import('./sql-test14.mjs');
+if(process.argv[2]==='16')await import('./sql-test16.mjs');
 const M13=process.argv[2]==='13';   /* schema13.sql is there from the start */
 /* checks whose answer schema13.sql changes on purpose: name → what is right with it */
 const SAME13={

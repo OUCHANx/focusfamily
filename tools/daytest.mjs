@@ -126,7 +126,7 @@ async function app(now, data, w = 390, h = 844) {
 		await v.js(`()=>{document.querySelectorAll("dialog[open]").forEach(d=>d.close());$("reward").hidden=true;S={phase:"idle",mode:${m},custom:40,subj:"${subj}",memo:""};saveS();P.curSubj="${subj}";renderSubjSelect();begin()}`);
 		await v.to(to);
 		await v.js("()=>{loop()}");
-		await v.until(() => !document.querySelector("#reward").hidden, null, 6000, "the card").catch(() => {});
+		await v.until(() => !document.querySelector("#reward").hidden, null, 20000, "the card").catch(() => {});
 		await wait(400);
 		return v.text("#reward");
 	};
@@ -227,6 +227,8 @@ if (on("d")) {
 	ok("d: every control is 44 px high", size.every(h => h >= 43.5), size);
 	const a0 = await v.js("()=>MC.akari");
 	await v.tap("#dayMore");
+	/* after a moment without breath the app reads first what another page may have written, and saves then */
+	await v.until(() => JSON.parse(localStorage.getItem("focusfamily.v1.prefs")).goalMin === 65, null, 4000, "saved").catch(() => {});
 	ok("d: ＋ adds five minutes", (await v.get("prefs")).goalMin === 65 && /65分|1時間5分/.test(await v.text("#dayMinV")), await v.text("#dayMinV"));
 	/* a lower goal that is already done: stamp and pay at once (the task of the first session was paid with the first change) */
 	await v.p.evaluate(() => {

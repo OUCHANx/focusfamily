@@ -276,7 +276,7 @@ await part("e", async () => {
 	await v.until(() => document.querySelector("#b-week")?.getClientRects().length, null, 60000, "records");
 	await v.p.evaluate(() => document.querySelector("#b-week").scrollIntoView({block: "center"}));
 	await v.tap("#b-week", 60000);
-	await v.until(() => /まだありません/.test(document.querySelector("#wkPic").textContent), null, 20000, "nothing yet");
+	await v.until(() => /まだありません/.test(document.querySelector("#wkPic")?.textContent), null, 20000, "nothing yet");
 	ok("e: nothing recorded: said so, nothing to save", await v.p.evaluate(() => document.querySelector("#wkSave").disabled));
 	await shot(v, "week-none");
 	await v.ctx.close();

@@ -27,7 +27,8 @@ import * as UI from "../parts.js";
 export {spirit, showReward, feelChips, feelTap, sideSkin};
 /* ---- end of links ---- */
 /* a figure that counts up to n (by the style sheet); the true one stands there from the first moment for whoever listens */
-const countUp = n => `<span class="vh">${n}</span><i class="up" style="--to:${n}" aria-hidden="true"></i>`;
+const countUp = n =>
+	`<span class="vh">${esc(n)}</span><i class="up" style="--to:${esc(n)}" aria-hidden="true"></i>`;
 /* reward card after a focus session */
 Object.assign(I18N.ja, {
 	rwAkari: "あかりは、マイホームの家具や服と交換できます。",

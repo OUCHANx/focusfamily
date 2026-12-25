@@ -39,7 +39,7 @@ const site = JSON.parse(read("site.config.json")),
 const warn = [],
 	bad = [];
 
-export const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"})[c]);
+export const esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"})[c]);
 
 /* ---------- what the code really does ---------- */
 /* a sentence for every outside server except the database, which "privacy" always names. Empty since the app brings three.js, its client and its letters along */
@@ -119,11 +119,11 @@ const c = {
 	/* a table with the times of one day, and one with the own timetable that the app starts with */
 	ctTable: (day, date) =>
 		`<table><caption>${date}</caption><thead><tr><th scope="col">科目</th><th scope="col">時刻</th><th scope="col">長さ</th></tr></thead><tbody>
-${ctDay(day).map(r => `<tr><th scope="row">${esc(r[0])}</th><td>${hm(r[1])}〜${hm(r[2])}</td><td>${r[3]}分</td></tr>`).join("\n")}
+${ctDay(day).map(r => `<tr><th scope="row">${esc(r[0])}</th><td>${hm(r[1])}〜${hm(r[2])}</td><td>${+r[3]}分</td></tr>`).join("\n")}
 </tbody></table>`,
 	ownTable: (kind, says) =>
 		`<table><caption>${says}</caption><thead><tr><th scope="col">順番</th><th scope="col">長さ</th></tr></thead><tbody>
-${OWN_DEF[kind].rows.map(r => `<tr><th scope="row">${esc(r.s)}</th><td>${r.min}分</td></tr>`).join(`\n<tr class="rest"><th scope="row">休憩</th><td>${OWN_DEF[kind].brk}分</td></tr>\n`)}
+${OWN_DEF[kind].rows.map(r => `<tr><th scope="row">${esc(r.s)}</th><td>${+r.min}分</td></tr>`).join(`\n<tr class="rest"><th scope="row">休憩</th><td>${+OWN_DEF[kind].brk}分</td></tr>\n`)}
 </tbody></table>`,
 	/* the button that opens the app at this timetable */
 	star: STAR,
@@ -143,9 +143,10 @@ ${OWN_DEF[kind].rows.map(r => `<tr><th scope="row">${esc(r.s)}</th><td>${r.min}�
 		const all = JSON.parse(read("tools/pages/helplines.json")).lines,
 			sure = all.filter(l => l.number && l.source && l.checked),
 			open = all.filter(l => !sure.includes(l));
+		for (const l of all) for (const a of [l.source, l.page]) if (a && !/^https:\/\//.test(a)) bad.push(`tools/pages/helplines.json: ${l.name}: "${a}" is not the address of a page (https://…)`);
 		if (open.length) warn.push(`tools/pages/helplines.json: no checked number for ${open.map(l => l.name).join(", ")}; the page "help" shows only the names and the links to the official pages`);
 		return (
-			sure.map(l => `<p><b>${esc(l.name)}：<a href="tel:${l.number.replace(/[^0-9+]/g, "")}">${esc(l.number)}</a></b><br>${esc([l.who, l.hours].filter(Boolean).join("。"))}（<a href="${esc(l.source)}">公式のページ</a>で${l.checked.replace(/^(\d+)-0?(\d+)-0?(\d+)$/, "$1年$2月$3日")}に確かめました）</p>`).join("\n") +
+			sure.map(l => `<p><b>${esc(l.name)}：<a href="tel:${l.number.replace(/[^0-9+]/g, "")}">${esc(l.number)}</a></b><br>${esc([l.who, l.hours].filter(Boolean).join("。"))}（<a href="${esc(l.source)}">公式のページ</a>で${esc(l.checked.replace(/^(\d+)-0?(\d+)-0?(\d+)$/, "$1年$2月$3日"))}に確かめました）</p>`).join("\n") +
 			(open.length
 				? `\n<p>電話番号と、かけられる日や時間は、公式のページにのっています。年末年始にお休みするところもあります。</p>
 <p class="calls">${open.filter(l => l.page).map(l => `<a class="btn" href="${esc(l.page)}" rel="noreferrer">${esc(l.name)}（公式）</a>`).join("")}</p>
@@ -292,7 +293,7 @@ ${p.bare ? `<section class="sec">\n${text}\n</section>` : cards(`<h1>${icon(p.pi
 <footer>
 <nav aria-label="ほかのページ">${foot(p, up, false)}</nav>
 <nav aria-label="試験のタイマー">${foot(p, up, true)}</nav>
-<p>最後に直した日：${day}</p>
+<p>最後に直した日：${esc(day)}</p>
 </footer>`;
 	return `<!DOCTYPE html>
 <!-- written by tools/pages.mjs from tools/pages/${p.file}: change it there -->
@@ -356,7 +357,7 @@ const keep = (f, text) => {
 keep("robots.txt", `User-agent: *\n${["docs", "research_notes", "supabase", "tools"].map(d => `Disallow: ${new URL(d + "/", site.base).pathname}\n`).join("")}\nSitemap: ${address("sitemap.xml")}\n`);
 keep(
 	"sitemap.xml",
-	`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${["", ...pages.filter(p => !p.bare).map(p => p.dir + "/")].map(f => `<url><loc>${esc(address(f))}</loc><lastmod>${site.updated}</lastmod></url>`).join("\n")}\n</urlset>\n`
+	`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${["", ...pages.filter(p => !p.bare).map(p => p.dir + "/")].map(f => `<url><loc>${esc(address(f))}</loc><lastmod>${esc(site.updated)}</lastmod></url>`).join("\n")}\n</urlset>\n`
 );
 {
 	const end = html0.indexOf("</title>"),
@@ -364,7 +365,7 @@ keep(
 		head = html0.slice(end, stop),
 		was = head.match(/<link rel="canonical" href="([^"]+)">/)?.[1];
 	if (!was || stop < 0) bad.push("index.html has no canonical address");
-	else if (was !== site.base) keep("index.html", html0.slice(0, end) + head.replaceAll(was, site.base) + html0.slice(stop));
+	else if (was !== site.base) keep("index.html", html0.slice(0, end) + head.replaceAll(was, esc(site.base)) + html0.slice(stop));
 }
 /* the page of the operator has a program of its own; its colours, sizes and drawings are the ones of the app, so they are printed here */
 {

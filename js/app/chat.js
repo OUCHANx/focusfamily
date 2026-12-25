@@ -307,7 +307,7 @@ const Chat = {
 			r.kind === "stamp"
 				? `<span class="ch-stamp">${stampPic(r.body)}<span>${stampHtml(r.body)}</span></span>`
 				: esc(r.body);
-		return `<li class="${r.mine ? "me" : ""}${r.kind === "stamp" ? " st" : ""}"><b>${esc(who)}</b><span>${body}</span>${r.mine ? "" : `<button type="button" class="ch-more" data-rep="${r.id}" aria-label="${esc(t("chReportAria", {n: this.san(r)}))}">…</button>`}</li>`;
+		return `<li class="${r.mine ? "me" : ""}${r.kind === "stamp" ? " st" : ""}"><b>${esc(who)}</b><span>${body}</span>${r.mine ? "" : `<button type="button" class="ch-more" data-rep="${esc(r.id)}" aria-label="${esc(t("chReportAria", {n: this.san(r)}))}">…</button>`}</li>`;
 	},
 	rules: () =>
 		`<p class="note">${esc(t("chRulesP"))}</p><ul class="chrules">${["chR1", "chR2", "chR3", "chR4"].map(k => `<li>${esc(t(k))}</li>`).join("")}</ul>`,
@@ -360,7 +360,7 @@ const Chat = {
 			el.innerHTML =
 				head +
 				(Presence.lost
-					? `<p class="note">${Net.why("chOffline")}</p>${Net.again()}`
+					? `<p class="note">${esc(Net.why("chOffline"))}</p>${Net.again()}`
 					: `<p class="note">${esc(t("frLoading"))}</p>`);
 		else if (stop) el.innerHTML = head + stop;
 		else if (view === "off")

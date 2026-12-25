@@ -63,7 +63,7 @@ const Speaker = {
 			`<div class="ch-h"><b id="spkH">${ic("speaker", "sp-ic")}${esc(t("spkTitle"))}</b><button type="button" class="x sp-x" data-sp="close" aria-label="閉じる">✕</button></div>
       ${P.vibeAsked ? "" : `<div class="sp-q"><p class="sp-l">${esc(t("vibeQ"))}</p><div class="sp-st">${VIBES.map(v => `<button type="button" data-vibe="${v}">${ic(this.PIC[v])}${esc(t(v === "none" ? "vibe_none" : "mix_" + v))}</button>`).join("")}</div></div>`}
       <p class="sp-l">${esc(t("spkSong"))}</p><div class="sp-st">${Music.ST.map(k => `<button type="button" data-st="${k}" aria-pressed="${k === cur}">${UI.tile(this.PIC[k], {lofi: "coral", piano: "lilac", chip: "sun", rain: "", off: ""}[k])}<span>${esc(k === "off" ? t("musicOff") : t("st_" + k))}</span>${k === cur && k !== "off" ? '<i class="eq" aria-hidden="true"><b></b><b></b><b></b></i>' : ""}</button>`).join("")}</div>
-      <p class="sp-l">${esc(t("spkAmb"))}</p>${amb.map(k => `<label class="mix-r"><span>${ic(this.PIC[k])}${esc(t("mix_" + k))}</span><input type="range" min="0" max="100" step="5" value="${Math.round((A[k] || 0) * 100)}" style="--at:${Math.round((A[k] || 0) * 100)}%" data-amb="${k}" aria-label="${esc(t("mix_" + k))}"></label>`).join("")}`;
+      <p class="sp-l">${esc(t("spkAmb"))}</p>${amb.map(k => `<label class="mix-r"><span>${ic(this.PIC[k])}${esc(t("mix_" + k))}</span><input type="range" min="0" max="100" step="5" value="${Math.round((A[k] || 0) * 100)}" style="--at:${Math.round((A[k] || 0) * 100)}%" data-amb="${esc(k)}" aria-label="${esc(t("mix_" + k))}"></label>`).join("")}`;
 	}
 };
 $("b-spk").onclick = () => Speaker.toggle();

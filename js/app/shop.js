@@ -84,7 +84,7 @@ const rollTo = (el, to) => {
 };
 function renderAkari() {
 	const el = $("akari");
-	if (el) el.innerHTML = `${ic("spark", "cur")}<b>${MC.akari.toLocaleString()}</b> ${esc(t("akari"))}`;
+	if (el) el.innerHTML = `${ic("spark", "cur")}<b>${esc(MC.akari.toLocaleString())}</b> ${esc(t("akari"))}`;
 	const w = $("wallet");
 	if (!w.dataset.ok) {
 		w.innerHTML = [["akari", "spark", "", "wAk"], ...(PAY ? [["coins", "coin", "", "wCo"]] : [])]
@@ -186,7 +186,7 @@ const SHOP_CAT = {
 	build: ["path", "fence", "watertower", "house", "cafe", "books", "gazebo", "treehouse", "beacon"]
 };
 /* real 3D pictures of each item (tools/itemshots.mjs → assets/items/*.png) */
-const thumb = k => `<img class="thumb" src="${asset(`assets/items/${k}.png`)}" alt="" loading="lazy">`;
+const thumb = k => `<img class="thumb" src="${esc(asset(`assets/items/${k}.png`))}" alt="" loading="lazy">`;
 const catOf = k => Object.keys(SHOP_CAT).find(c => SHOP_CAT[c].includes(k)) || "furn";
 let shopCat = "all";
 const SHOP_NEW = new Set(["gazebo", "treehouse", "beacon"]),

@@ -21,7 +21,7 @@ export function kids(n) {
 	}
 	return out;
 }
-const FN = /^(ArrowFunctionExpression|FunctionExpression|FunctionDeclaration|ObjectMethod|ClassMethod|ClassPrivateMethod)$/;
+export const FN = /^(ArrowFunctionExpression|FunctionExpression|FunctionDeclaration|ObjectMethod|ClassMethod|ClassPrivateMethod)$/;
 
 export async function parse(code) {
 	return (await babel.parsers.babel.parse(code, {filepath: "x.mjs"})).program;
@@ -55,7 +55,7 @@ export async function programOf(file, html, only = () => true) {
 		body = html.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>|<!--[\s\S]*?-->/g, blank),
 		page = {file, html, body, nodes: [], up: new Map(), scope: new Map(), assigned: new Map(), memberSet: new Map(), calls: []};
 	/* a file such as js/chibi.js is one script */
-	page.code = (file.endsWith(".js") ? [{code: html, line: 1}] : scriptsOf(html).filter(s => s.kind === "js" && only(s))).map(s => ({...s, text: "\n".repeat(s.line - 1) + s.code}));
+	page.code = (/\.m?js$/.test(file) ? [{code: html, line: 1}] : scriptsOf(html).filter(s => s.kind === "js" && only(s))).map(s => ({...s, text: "\n".repeat(s.line - 1) + s.code}));
 	for (const s of page.code) {
 		s.ast = await parse(s.text);
 		index(page, s);
@@ -72,7 +72,7 @@ function index(page, script) {
 				if (!scope.names.has(pat.name)) scope.names.set(pat.name, []);
 				scope.names.get(pat.name).push(src);
 			} else if (pat.type === "AssignmentPattern") add(scope, pat.left, {...src, or: pat.right});
-			else if (pat.type === "ArrayPattern") pat.elements.forEach((e, i) => e && (e.type === "RestElement" ? add(scope, e.argument, {lost: 1}) : add(scope, e, {...src, way: [...(src.way || []), i]})));
+			else if (pat.type === "ArrayPattern") pat.elements.forEach((e, i) => e && (e.type === "RestElement" ? add(scope, e.argument, {...src, lost: 1, rest: 1}) : add(scope, e, {...src, way: [...(src.way || []), i]})));
 			else if (pat.type === "ObjectPattern") for (const p of pat.properties) p.type === "RestElement" ? add(scope, p.argument, {lost: 1}) : add(scope, p.value, {...src, way: [...(src.way || []), p.key.name ?? p.key.value]});
 			else if (pat.type === "RestElement") add(scope, pat.argument, {lost: 1});
 		},
@@ -127,11 +127,11 @@ const ANY = {any: "*"},
 	SET = new Set(["=", "||=", "??=", "&&="]),
 	PUT = new Set(["push", "unshift"]),
 	SAME = new Set(["filter", "slice", "sort", "reverse", "concat", "flat"]);
-const holder = (page, name, n) => {
+export const holder = (page, name, n) => {
 	for (let s = page.scope.get(n); s; s = s.up) if (s.names.has(name)) return s;
 	return null;
 };
-const propOf = p => (p.computed ? null : (p.key?.name ?? p.key?.value));
+export const propOf = p => (p.computed ? null : (p.key?.name ?? p.key?.value));
 
 /* the calls of a page by the name that is called: f(…) under "f", x.f(…) under ".f", list.push(…) also under "list.push" */
 const callsOf = (page, name) => {

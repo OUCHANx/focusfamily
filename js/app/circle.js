@@ -461,7 +461,7 @@ const Circle = {
 			row = (p, head, sub, acts, below) =>
 				`<div class="f pm${below ? " ask" : ""}">${UI.person({name: t(head, {n: this.name(p)}), state: "none", say: this.line(p) + (sub ? "\n" + t(sub) : ""), pic: face(p.handle), right: below ? "" : `<span class="acts2">${acts}</span>`})}${below ? `<div class="acts2">${acts}</div>` : ""}</div>`,
 			b = (a, k, p, cls = "btn") =>
-				`<button type="button" class="${cls}" data-a="${a}" data-p="${p.id}">${esc(t(k))}</button>`,
+				`<button type="button" class="${cls}" data-a="${a}" data-p="${esc(p.id)}">${esc(t(k))}</button>`,
 			rows = [
 				...L.asked.map(p =>
 					row(p, "pmFrom", "", b("cyes", "pmYes", p, "btn main") + b("cno", "pmNo", p), true)
@@ -580,7 +580,7 @@ const Circle = {
 			v = p => ({n: this.name(p), w: FR.when(p.at, now()), m: p.min});
 		if (nx) return `<div class="hepm"><p>${ic("calendar")}<span>${esc(t("heProm", v(nx)))}</span></p></div>`;
 		if (as && !Presence.lost)
-			return `<div class="hepm"><p>${ic("calendar")}<span>${esc(t("heAsk", v(as)))}</span></p><div class="hepa"><button type="button" class="btn" data-c="yes" data-p="${as.id}">${esc(t("pmYes"))}</button><button type="button" class="btn quiet" data-c="no" data-p="${as.id}">${esc(t("pmNo"))}</button></div></div>`;
+			return `<div class="hepm"><p>${ic("calendar")}<span>${esc(t("heAsk", v(as)))}</span></p><div class="hepa"><button type="button" class="btn" data-c="yes" data-p="${esc(as.id)}">${esc(t("pmYes"))}</button><button type="button" class="btn quiet" data-c="no" data-p="${esc(as.id)}">${esc(t("pmNo"))}</button></div></div>`;
 		const f = this.mem.pals?.[0];
 		if (!f || Presence.lost || L.mine.length) return "";
 		this.slots();
@@ -614,7 +614,7 @@ const Circle = {
 	score: (d, m) => (d ? `${esc(t("bdDays", {n: d}))}<small>${esc(hmFmt(m))}</small>` : esc(hmFmt(m))),
 	/* the bar is the seven days of the week, not a race against the first */
 	rowHtml: r =>
-		`<li class="${r.me ? "me" : ""}"><span class="fr-no">${r.place ?? ""}</span><span class="u-face">${r.me ? myFace() : faceOf(r.handle, r.color || Friends.list.find(f => f.handle === r.handle)?.color)}</span><span class="u-txt"><b>${esc(r.me ? t("bdMe") : r.name || "@" + r.handle)}</b>${UI.bar(r.days / 7, t("bdBar", {n: r.days}), {tone: r.me ? "" : "sun"})}</span><em>${Circle.score(r.days, r.minutes)}</em></li>`,
+		`<li class="${r.me ? "me" : ""}"><span class="fr-no">${esc(r.place ?? "")}</span><span class="u-face">${r.me ? myFace() : faceOf(r.handle, r.color || Friends.list.find(f => f.handle === r.handle)?.color)}</span><span class="u-txt"><b>${esc(r.me ? t("bdMe") : r.name || "@" + r.handle)}</b>${UI.bar(r.days / 7, t("bdBar", {n: r.days}), {tone: r.me ? "" : "sun"})}</span><em>${Circle.score(r.days, r.minutes)}</em></li>`,
 	/* d: the answer of week_board, null while it is on its way */
 	rows(d) {
 		const me = d.me && !d.rows.some(r => r.me) ? {...d.me, me: true} : null;

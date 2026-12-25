@@ -97,7 +97,7 @@ function renderTimer() {
 		d.disabled = !S.mode;
 		if (S.mode && document.activeElement !== d) d.value = target();
 		d.style.setProperty("--at", ((d.value - d.min) / (d.max - d.min)) * 100 + "%");
-		const v = S.mode ? `<b>${target()}</b>${esc(t("minU"))}` : esc(t("mWatch"));
+		const v = S.mode ? `<b>${esc(target())}</b>${esc(t("minU"))}` : esc(t("mWatch"));
 		if ($("durV").dataset.h !== v) $("durV").innerHTML = $("durV").dataset.h = v;
 		drawSubj();
 		$("b-watch").setAttribute("aria-pressed", String(!S.mode));

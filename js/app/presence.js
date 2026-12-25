@@ -1038,7 +1038,7 @@ const Net = {
 	btn: main =>
 		`<button type="button" class="btn${main ? " main" : ""} net-go" data-net${Presence.trying ? " disabled" : ""}>${esc(t(Presence.trying ? "netDoing" : "netTry"))}</button>`,
 	/* the one sentence where something needs the server: k is what this place says without a connection */
-	why: k => esc(t(Presence.wiped ? "wipWhy" : Presence.left ? "mvWhy" : k)),
+	why: k => t(Presence.wiped ? "wipWhy" : Presence.left ? "mvWhy" : k),
 	still() {
 		return `<p class="note net-still" role="status">${this.asked && !Presence.trying ? esc(t("netStill")) : ""}</p>`;
 	},
@@ -1090,7 +1090,7 @@ const Net = {
 		c.className = "bcard mid";
 		c.dataset.k = "net";
 		c.hidden = false;
-		c.innerHTML = `<button type="button" class="x" aria-label="閉じる">✕</button><h3>${esc(t(Presence.wiped ? "wipT" : Presence.left ? "mvT" : Presence.busyNet ? "netFull" : "netT"))}</h3><p>${Net.why(Presence.busyNet ? "netFullWhy" : "netWhy")}</p>${this.again()}`;
+		c.innerHTML = `<button type="button" class="x" aria-label="閉じる">✕</button><h3>${esc(t(Presence.wiped ? "wipT" : Presence.left ? "mvT" : Presence.busyNet ? "netFull" : "netT"))}</h3><p>${esc(Net.why(Presence.busyNet ? "netFullWhy" : "netWhy"))}</p>${this.again()}`;
 		c.querySelector(".x").onclick = closeCard;
 	}
 };

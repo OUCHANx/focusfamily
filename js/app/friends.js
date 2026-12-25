@@ -663,7 +663,7 @@ const Friends = {
 	plan({title, at, min, map, by, live, acts, span, cls = ""}) {
 		const x = new Date(at),
 			day = Math.round((new Date(x).setHours(0, 0, 0, 0) - new Date(now()).setHours(0, 0, 0, 0)) / 864e5);
-		return `<div class="pl${cls}"><span class="pl-day"><small>${day === 0 ? "今日" : day === 1 ? "明日" : x.getMonth() + 1 + "月"}</small><b>${x.getDate()}</b></span><span class="u-txt"><b>${esc(title)}</b><small>${span ? esc(span).replace(/[^〜・]+[〜・]?/g, '<span class="nw">$&</span>') : `${x.getHours()}:${String(x.getMinutes()).padStart(2, "0")}から${min}分`}</small><small data-place="${esc(map)}">${esc(t(MAPS[map]?.name || "mapCity"))}</small><small>${esc(by)}${live ? `・<span class="on">${esc(t("grLive"))}</span>` : ""}</small></span><span class="acts2">${acts}</span></div>`;
+		return `<div class="pl${cls}"><span class="pl-day"><small>${day === 0 ? "今日" : day === 1 ? "明日" : x.getMonth() + 1 + "月"}</small><b>${x.getDate()}</b></span><span class="u-txt"><b>${esc(title)}</b><small>${span ? esc(span).replace(/[^〜・]+[〜・]?/g, '<span class="nw">$&</span>') : `${x.getHours()}:${String(x.getMinutes()).padStart(2, "0")}から${esc(min)}分`}</small><small data-place="${esc(map)}">${esc(t(MAPS[map]?.name || "mapCity"))}</small><small>${esc(by)}${live ? `・<span class="on">${esc(t("grLive"))}</span>` : ""}</small></span><span class="acts2">${acts}</span></div>`;
 	},
 	async extras() {
 		try {
@@ -716,8 +716,8 @@ const Friends = {
 							by: t("plBy", {n: x.mine ? t("you") : x.owner_name || "@" + x.owner_handle, m: x.members}),
 							acts:
 								x.mine || x.joined
-									? `<button type="button" class="btn quiet" data-a="plleave" data-p="${x.id}">${esc(t(x.mine ? "plDelete" : "plLeave"))}</button>`
-									: `<button type="button" class="btn" data-a="pljoin" data-p="${x.id}">${esc(t("plJoin"))}</button>`
+									? `<button type="button" class="btn quiet" data-a="plleave" data-p="${esc(x.id)}">${esc(t(x.mine ? "plDelete" : "plLeave"))}</button>`
+									: `<button type="button" class="btn" data-a="pljoin" data-p="${esc(x.id)}">${esc(t("plJoin"))}</button>`
 						})
 					)
 					.join("")}</div>`

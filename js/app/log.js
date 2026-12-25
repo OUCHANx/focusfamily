@@ -49,7 +49,7 @@ function dateBox(el) {
 				`<option value="">${esc(unit)}</option>` +
 				nums
 					.sort((a, b) => a - b)
-					.map(n => `<option value="${n}"${n === v ? " selected" : ""}>${n}${esc(unit)}</option>`)
+					.map(n => `<option value="${esc(n)}"${n === v ? " selected" : ""}>${esc(n)}${esc(unit)}</option>`)
 					.join("");
 		},
 		draw = (y, m, d) => {
@@ -273,7 +273,7 @@ function renderLog() {
 				}
 			const L = [...by.values()].sort((a, b) => order.indexOf(a.name) - order.indexOf(b.name));
 			return L.length
-				? `<span class="stk" style="width:${Math.max(4, (L.reduce((a, x) => a + x.min, 0) / most) * 100).toFixed(1)}%">${L.map(x => `<i class="fl" style="flex-grow:${x.min};background:${subjCol(x.cat, x.name)}"></i>`).join("")}</span>`
+				? `<span class="stk" style="width:${Math.max(4, (L.reduce((a, x) => a + x.min, 0) / most) * 100).toFixed(1)}%">${L.map(x => `<i class="fl" style="flex-grow:${+x.min};background:${subjCol(x.cat, x.name)}"></i>`).join("")}</span>`
 				: "";
 		};
 	$("weekSum").innerHTML =

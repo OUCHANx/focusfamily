@@ -28,7 +28,7 @@ function openStore(tab) {
 }
 /* the closet: hats and glasses, bought with lights or coins, opened by the first finished session */
 let clCat = "skin";
-const setClCat = v => (clCat = v);
+const setClCat = v => (clCat = v in WD ? v : "skin");
 /* owned / price / which skin opens an item: free items are always yours (basic self-expression is never locked) */
 function itemState(it, stt) {
 	const u = it.unlock || {type: "free"},
@@ -295,9 +295,9 @@ function drawStore() {
 	const o = $("tabOther");
 	o.hidden = storeTab === "shop";
 	$("shopAk").innerHTML =
-		`<span class="wal ak">${ic("spark", "cur")}<b>${MC.akari.toLocaleString()}</b></span>` +
+		`<span class="wal ak">${ic("spark", "cur")}<b>${esc(MC.akari.toLocaleString())}</b></span>` +
 		(PAY
-			? `<span class="wal co">${ic("coin", "cur")}<b>${(MC.coins || 0).toLocaleString()}</b><button type="button" class="plus" data-st="coins" aria-label="${esc(t("stcoins"))}">＋</button></span>`
+			? `<span class="wal co">${ic("coin", "cur")}<b>${esc((MC.coins || 0).toLocaleString())}</b><button type="button" class="plus" data-st="coins" aria-label="${esc(t("stcoins"))}">＋</button></span>`
 			: "");
 	if (storeTab === "closet") {
 		if (!P.closetOpen) {

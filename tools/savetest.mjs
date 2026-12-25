@@ -8,7 +8,8 @@
    f  size: three years with 4 sessions a day; the upload queue holds ids, each once, and keeps what was added during an upload
    g  the reminder on the reward card
    h  the device slept with two pages in sight, in an old browser: they wake one after the other
-   i  the browser puts the page with the running session away as a whole (a link, and back again): what another tab did with the session meanwhile counts */
+   i  the browser puts the page with the running session away as a whole (a link, and back again): what another tab did with the session meanwhile counts
+   j  the page is opened with a running session and has to wait for the lock (a browser that opens a page before it is shown), and is shown meanwhile */
 import {ROOT,launch,site} from './lib/app.mjs';import fs from 'fs';import path from 'path';import {fileURLToPath} from 'url';
 const HERE=path.dirname(fileURLToPath(import.meta.url)),OUT=process.argv[2]||path.join(HERE,'shots','save');fs.mkdirSync(OUT,{recursive:true});
 const ONLY=(process.env.ONLY||'').split(',').filter(Boolean),on=k=>!ONLY.length||ONLY.includes(k);
@@ -52,6 +53,12 @@ const seated={city:false,map:'grand',seat:5,helloD:'2999-12-31',qc:Object.fromEn
 const withPrefs=(ls,o)=>({...ls,[PRE+'prefs']:JSON.stringify({...JSON.parse(ls[PRE+'prefs']),...o})});
 /* what the small tasks of the day paid (daytest.mjs) */
 const paid=p=>p.evaluate(()=>Object.values(JSON.parse(localStorage.getItem('focusfamily.v1.days')||'{}')).reduce((n,d)=>n+(d.p?.one?5:0)+(d.p?.goal?10:0)+(d.p?.more?5:0),0));
+/* i, j: the clock stands in the storage, so that all pages have the same time, also one that sleeps */
+const oneClock=()=>{const was=Date;window.Date=class extends was{constructor(...a){a.length?super(...a):super(window.Date.now())}static now(){return was.now()+(+localStorage.getItem('test.on')||0)}}},
+  later=(p,min)=>p.evaluate(min=>localStorage.setItem('test.on',(+localStorage.getItem('test.on')||0)+min*6e4),min),
+  until=async(f,ms)=>{for(const t=Date.now();Date.now()-t<ms;await W(200))if(await f().catch(()=>false))return true;return false},
+  /* 終わる asks back, the second press ends */
+  end=p=>js(p,async()=>{const b=document.getElementById('b-end');b.click();await new Promise(r=>setTimeout(r,500));b.click();await new Promise(r=>setTimeout(r,900))});
 const start=p=>p.evaluate(()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());document.getElementById('b-start').click()});
 const part={
 async a(){
@@ -187,26 +194,18 @@ async h(){
    const S=await get(B,'sessions'),M=await get(B,'mycity'),tasks=await paid(B),T=await get(B,'timer'),st=[];for(const p of [A,B])st.push([await js(p,()=>[S.phase,Tabs.other,askHold]),await openDlg(p)]);
    ok(`h: ${w}: one record, one reward${asked?', after the question':''}`,was==='twin'&&S.length===4&&S[3].min===50&&M.akari===before+70+tasks,[was,S.length,S[3]&&S[3].min,M.akari-before,T,st]);ok(`h: ${w}: both pages are free`,st.every(x=>x[0][0]!=='focus'&&!x[0][1]&&!x[0][2]&&x[1]===''),st);await c.close()}
 },
-/* The browser puts a page away as a whole and brings it back as it was. Here the clock stands in the storage, so that the page that sleeps has the same time as the others.
-   With the address of a server (nobody answers there): without one the pages talk to each other, and the browser throws a page away that hears something while it sleeps */
+/* The browser puts a page away as a whole and brings it back as it was. With the address of a server (nobody answers there): without one the pages talk to each other, and the browser throws a page away that hears something while it sleeps */
 async i(){
   const from=await launch({args:['--enable-features=BackForwardCache'],ignoreDefaultArgs:['--disable-back-forward-cache']}),far=site({glb:false,inside:true,api:'http://127.0.0.1:9'}),at=far.url+'index.html',
-    init=()=>{
-      const was=Date;
-      window.Date=class extends was{constructor(...a){a.length?super(...a):super(window.Date.now())}static now(){return was.now()+(+localStorage.getItem('test.on')||0)}};
-      addEventListener('pageshow',e=>(window.__back=e.persisted));
-    },
-    later=(p,min)=>p.evaluate(min=>localStorage.setItem('test.on',(+localStorage.getItem('test.on')||0)+min*6e4),min),
+    init=`(${oneClock})();addEventListener('pageshow',e=>(window.__back=e.persisted))`,
     state=p=>js(p,()=>[S.phase,Tabs.other,S.pauses||0,Math.round((S.pausedMs||0)/6e4),sessions.length]),
     away=async A=>{await start(A);await W(600);await A.goto(far.url+'privacy/');await W(300)},
     back=async A=>{await A.bringToFront();await A.evaluate(()=>history.back()).catch(()=>{});if(!await until(()=>A.evaluate(()=>window.__back===true),8e3))ok('i: the page is brought back as it was, not loaded anew',false);await W(2500)},
-    end=p=>js(p,async()=>{const b=document.getElementById('b-end');b.click();await new Promise(r=>setTimeout(r,500));b.click();await new Promise(r=>setTimeout(r,900))}),
     twice=async(name,A,n,min)=>{
       const before=(await get(A,'mycity')).akari;await later(A,60);await W(3000);
       const S=await get(A,'sessions'),left=[S.length,S.at(-1).min,(await get(A,'mycity')).akari-before];
       ok('i: '+name,S.length===n&&S.at(-1).min===min&&(n>4||left[2]===0),left);
-    },
-    until=async(f,ms)=>{for(const t=Date.now();Date.now()-t<ms;await W(200))if(await f().catch(()=>false))return true;return false};
+    };
   const open=async()=>{const c=await ctxOf(withPrefs(fixture('today'),seated),{init,from});return[c,await page(c,'#room',at)]};
   /* ended in the other tab */
   {const[c,A]=await open();await away(A);const B=await page(c,'#room',at);const on=await state(B);await later(B,10);await W(1500);await end(B);const S=await get(B,'sessions');
@@ -222,7 +221,32 @@ async i(){
   /* nobody has touched it */
   {const[c,A]=await open();await away(A);await later(A,1);await back(A);const st=await state(A);ok('i: nobody has touched it: it goes on',st[0]==='focus'&&!st[1]&&await openDlg(A)==='',st);await later(A,60);await until(async()=>(await get(A,'sessions')).length===4,5e3);await W(500);
    const S=await get(A,'sessions');ok('i: …to its end, one record, one reward',S.length===4&&S[3].min===50,[S.length,S[3]]);await c.close()}
+  /* the page went away while it asked 「勉強していましたか？」. In another tab that has been answered, and a newer session has run there until the tab was closed */
+  for(const gone of [0,15]){
+   const c=await ctxOf(withPrefs(fixture('today'),seated),{init,from}),Z=await page(c,'#room',at);await start(Z);await later(Z,5);await W(1500);await Z.close();
+   const n=await c.newPage();await n.goto(far.url+'privacy/');await later(n,20);
+   const A=await page(c,'#room',at),asked=await openDlg(A);await A.goto(far.url+'privacy/');await W(300);
+   const B=await page(c,'#room',at);await B.evaluate(()=>document.getElementById('awayNo').click());await W(500);const one=(await get(B,'sessions')).length;await start(B);await later(B,40);await W(1500);await B.close();if(gone)await later(n,gone);
+   await back(A);const st=await state(A),q=await openDlg(A);
+   if(!gone){ok('i: a question about an older session is not asked any more, the newer one goes on',asked==='away'&&one===4&&st[0]==='focus'&&!st[1]&&q==='',[asked,one,st,q]);await later(A,60);await until(async()=>(await get(A,'sessions')).length===5,5e3);await W(500)}
+   else{ok('i: …and when that is long ago, the question is about the newer one',asked==='away'&&one===4&&q==='away'&&/50分/.test(await text(A,'#awayP')),[asked,one,st,q,await text(A,'#awayP')]);await A.evaluate(()=>document.getElementById('awayYes').click());await W(900)}
+   const S=await get(A,'sessions');ok(`i: …one record of each${gone?', after the answer':''}`,S.length===5&&S[3].min===5&&S[4].min===50,S.slice(3).map(x=>x.min));await c.close()}
   await from.close();far.close();
+},
+async j(){
+  /* only the page with ?wait has to wait, until __go(). ?wait=killed: "tab" still names a page that was killed */
+  const init=`(${oneClock})();if(location.search==='?wait=killed')localStorage.setItem('focusfamily.v1.tab','killed');if(location.search.startsWith('?wait')){const q=LockManager.prototype.request,gate=new Promise(r=>(window.__go=r));LockManager.prototype.request=function(...a){return gate.then(()=>q.apply(this,a))}}`,
+    open=async()=>{const c=await ctxOf(withPrefs(fixture('today'),seated),{init}),Z=await page(c);await start(Z);await later(Z,5);await W(1500);return[c,Z]},
+    shown=p=>p.evaluate(()=>document.dispatchEvent(new Event('visibilitychange',{bubbles:true}))),
+    state=p=>js(p,()=>[S.phase,Tabs.other,askHold,sessions.length]),
+    go=async p=>{await p.evaluate(()=>window.__go());await W(1500)};
+  {const[c,Z]=await open();await Z.close();const A=await page(c,'#room',URL0+'?wait=killed');await shown(A);await W(300);const w=[await state(A),await openDlg(A)];await go(A);const st=[await state(A),await openDlg(A)];
+   ok('j: shown while it waits: no sheet about another screen, the session goes on',w[1]===''&&st[0].join()==='focus,false,false,3'&&st[1]==='',[w,st]);await later(A,60);await until(async()=>(await get(A,'sessions')).length===4,5e3);await W(500);
+   const S=await get(A,'sessions');ok('j: …to its end, one record',S.length===4&&S[3].min===50,S.slice(3));await c.close()}
+  {const[c,Z]=await open(),A=await page(c,'#room',URL0+'?wait');await end(Z);const one=await get(Z,'sessions');await shown(A);await go(A);const st=[await state(A),await openDlg(A)];
+   ok('j: ended in another tab while it waited: nothing runs here',one.length===4&&st[0].join()==='idle,false,false,4'&&st[1]==='',[one.length,st]);await start(Z);await W(600);ok('j: …and the other tab can start again',(await state(Z)).join()==='focus,false,false,4'&&await openDlg(Z)==='',[await state(Z),await openDlg(Z)]);await c.close()}
+  {const[c,Z]=await open(),A=await page(c,'#room',URL0+'?wait');await shown(A);await go(A);const st=[await state(A),await openDlg(A)];
+   ok('j: another tab still has it: the sheet says so',st[0][1]===true&&st[1]==='twin'&&(await state(Z)).join()==='focus,false,false,3',[st,await state(Z)]);await c.close()}
 },
 async f(){
   const c=await ctxOf(fixture('today')),p=await page(c);

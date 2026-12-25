@@ -11,7 +11,7 @@ import {drawShop, renderAkari} from "./shop.js";
 import {Safe} from "./safe.js";
 import {changed} from "./profile.js";
 import {renderLog} from "./log.js";
-import {curView} from "./boot.js";
+import {curView, pickUp} from "./boot.js";
 export {PAUSE_MAX, MAX_WATCH, STALE, S, setS, setupOpen, setSetupOpen, askHold, setAskHold, endArm, endAt, endReset,
 	setEndArm, setEndAt, setEndReset, RUN, Tabs, saveS, focusMs, target, goalMs, hasEnd, pausesLeft, fmt};
 /* ---- end of links ---- */
@@ -43,6 +43,7 @@ Object.assign(I18N.ja, {
 const RUN = p => p === "focus" || p === "paused" || p === "exam";
 const Tabs = {
 	id: uid(),
+	boot: false /* the page was opened with a running session and waits for the lock (boot.js): until it has an answer nobody knows whose session it is */,
 	other: false /* another tab owns the running session */,
 	drop: null,
 	gone: 0 /* since when nobody has had the session */,
@@ -59,6 +60,7 @@ const Tabs = {
 	},
 	/* false (and the sheet) when the running session belongs to another tab, or has been ended there while this one slept */
 	mine() {
+		if (this.boot) return false;
 		const run = RUN(S.phase);
 		this.back();
 		if (this.own()) return !run || RUN(S.phase);
@@ -70,15 +72,30 @@ const Tabs = {
 	back() {
 		const o = store.raw("tab"),
 			T = store.get("timer", {});
-		if (this.other || o === this.id) return;
+		if (this.other || this.boot || o === this.id) return;
 		if (!RUN(T.phase)) {
 			if (RUN(S.phase) && S.hb) this.free(T);
 		} else if (o || !RUN(S.phase)) this.mirror();
 		else if (T.hb !== S.hb) {
+			/* another page has gone on with it, or with a newer one, and has been closed: as if this page were opened now. A question about the older session is not asked any more */
 			S = T;
+			askHold = false;
+			if ($("away").open) $("away").close();
+			pickUp();
 			changed();
 			loop();
 		}
+	},
+	/* The page has got the lock at its start, perhaps after a long time (the browser may open a page before it is shown). What another tab has done with the session meanwhile counts. False: it is over */
+	fresh() {
+		const T = store.get("timer", {});
+		if (RUN(T.phase)) {
+			if (T.hb !== S.hb) S = T;
+			return true;
+		}
+		this.release();
+		this.free(T);
+		return false;
 	},
 	claim(steal) {
 		if (this.drop) return Promise.resolve(true);
@@ -139,6 +156,7 @@ const Tabs = {
 	},
 	/* the owner changed something */
 	look() {
+		if (this.boot) return;
 		const o = store.raw("tab"),
 			T = store.get("timer", {});
 		if (RUN(T.phase)) {

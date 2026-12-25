@@ -1,4 +1,4 @@
-/* The offline worker (worker.js) with a stand-in for the browser: an update on a slow line, a new script that does not come, a tap on a notification.
+/* The offline worker (worker.js) with a stand-in for the browser: an update on a slow line, a new script that does not come or does not fit, two tabs, a tap on a notification.
    node tools/workertest.mjs        No browser, about a second. One line per check; exits 1 when one fails. The same things in a real browser: vertest.mjs, nettest.mjs offline. */
 import fs from "fs";
 import path from "path";
@@ -6,8 +6,8 @@ import vm from "vm";
 import {createHash, webcrypto} from "crypto";
 import {fileURLToPath} from "url";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."),
-	/* the worker waits 3 s for a slow line; here 30 ms */
-	CODE = fs.readFileSync(path.join(ROOT, "worker.js"), "utf8").replace("WAIT = 3000", "WAIT = 30"),
+	/* the worker waits 3 s for a slow line; here 30 ms, or net.patience */
+	CODE = fs.readFileSync(path.join(ROOT, "worker.js"), "utf8").replace("WAIT = 3000", "WAIT = PATIENCE"),
 	PAGE = fs.readFileSync(path.join(ROOT, "index.html"), "utf8"),
 	HOME = "https://ouchanx.github.io/focusfamily/",
 	wait = ms => new Promise(r => setTimeout(r, ms)),
@@ -28,7 +28,7 @@ const ok = (name, good, x = "") => {
 	console.log(good ? "ok  " : "FAIL", name, good ? "" : JSON.stringify(x));
 };
 /* net: what the site gives out now (page), what is lost on the way (lost), how long the page needs (slow), how much later each script comes than the one before it (late),
-   no connection (off), which file is still the one from before the update (stale) */
+   no connection (off), which file is still the one from before the update (stale; oldStore: only in the browser's own store, a request past it brings the right one), what was asked for (log) */
 function browser(net) {
 	let nth;
 	const boxes = new Map(),
@@ -55,23 +55,27 @@ function browser(net) {
 			keys: async () => [...boxes.keys()],
 			delete: async n => boxes.delete(n)
 		},
-		fetch = async q => {
-			const u = key(q);
+		fetch = async (q, {cache} = {}) => {
+			const u = key(q),
+				stale = net.stale?.test(u) && !(net.oldStore && cache === "reload");
+			net.log?.push(u);
 			if (net.off || net.lost?.test(u)) throw new TypeError("Failed to fetch");
 			const page = u === HOME || u === HOME + "index.html";
 			if (page && net.slow) await wait(net.slow);
 			if (!page && net.late) await wait(net.late * (nth = (nth || 0) + 1));
-			return new Response(page ? net.page : net.stale?.test(u) ? "from before" : GIVES.get(u) || "focusfamily " + u, {status: 200, headers: {"content-type": page ? "text/html" : "text/plain"}});
+			return new Response(page ? net.page : stale ? "from before" : GIVES.get(u) || "focusfamily " + u, {status: 200, headers: {"content-type": page ? "text/html" : "text/plain"}});
 		},
 		clients = {list: [], opened: [], claim() {}, matchAll: async () => clients.list, openWindow: async u => clients.opened.push(u)},
 		self = {addEventListener: (n, f) => (on[n] = f), clients};
-	vm.runInNewContext(CODE, {self, caches, fetch, clients, location: new URL(HOME + "worker.js"), URL, Response, Set, Map, Promise, AbortController, setTimeout, Date, console, crypto: webcrypto});
-	const fire = async (n, e) => {
+	vm.runInNewContext(CODE, {PATIENCE: net.patience || 30, self, caches, fetch, clients, location: new URL(HOME + "worker.js"), URL, Response, Set, Map, Promise, AbortController, setTimeout, Date, console, crypto: webcrypto});
+	/* then: called as soon as the answer is there, while the worker may still be busy */
+	const fire = async (n, e, then) => {
 		const later = [];
 		let answer;
 		on[n]({...e, waitUntil: p => later.push(p), respondWith: p => (answer = p)});
 		const r = await Promise.resolve(answer).catch(() => null);
 		const text = r && (await r.clone().text());
+		then?.();
 		/* as in a browser: what is added while it waits is waited for as well */
 		for (let i = 0; i < later.length; i++) await later[i].catch(() => {});
 		return text;
@@ -79,8 +83,9 @@ function browser(net) {
 	return {
 		fire,
 		clients,
+		box,
 		kept: () => new Set([...boxes.values()].flatMap(m => [...m.keys()])),
-		page: () => fire("fetch", {request: {method: "GET", url: HOME, mode: "navigate"}}),
+		page: then => fire("fetch", {request: {method: "GET", url: HOME, mode: "navigate"}}, then),
 		/* what a page asks for, and the list it hands over once the town stands */
 		run: async page => {
 			for (const u of scripts(page)) await fire("fetch", {request: {method: "GET", url: u, mode: "cors"}});
@@ -150,6 +155,79 @@ const missing = (b, page) => scripts(page).filter(u => !b.kept().has(u)),
 	await b.page();
 	await b.run(PAGE);
 	ok("the next time it is asked for again, and everything is kept", (await ask()) === GIVES.get(one) && !missing(b, PAGE).length && b.kept().has(HOME + "index.html"), missing(b, PAGE));
+}
+/* somebody who used the version before, up to now */
+const student = async more => {
+	const net = {page: OLD, patience: more?.late || more?.slow ? 30 : 3000},
+		b = browser(net);
+	await b.page();
+	await b.run(OLD);
+	await b.tell(OLD);
+	Object.assign(net, {page: PAGE, log: []}, more);
+	return [net, b];
+};
+{
+	const [net, b] = await student({page: OLD});
+	ok("nothing new: only the page is asked for", which(await b.page()) === "old" && net.log.join() === HOME, net.log);
+}
+{
+	const [, b] = await student();
+	let open;
+	const x = await b.page(() => (open = missing(b, PAGE).length));
+	ok("a new version opens at once, and all its scripts are here before it does", which(x) === "new" && open === 0, [which(x), open]);
+}
+{
+	/* the page is small and comes quickly, its scripts take longer than the 3 s */
+	const [net, b] = await student({late: 3}),
+		x = await b.page();
+	ok("the page is quick, its program is not: the kept version opens", which(x) === "old" && !missing(b, OLD).length, which(x));
+	net.late = 0;
+	ok("and the new one the next time", which(await b.page()) === "new" && !missing(b, PAGE).length, missing(b, PAGE));
+}
+{
+	const [net, b] = await student({stale: /js\/avatar\.js/, oldStore: true}),
+		x = await b.page();
+	ok("a wrong script in the browser's own store is asked for once more, and the new version opens", which(x) === "new" && !missing(b, PAGE).length && net.log.filter(u => u.includes("js/avatar.js")).length === 2, [which(x), missing(b, PAGE)]);
+}
+{
+	/* a server that still has the old file, or a filter that changes it each time */
+	const [, b] = await student({stale: /js\/avatar\.js/}),
+		x = await b.page();
+	ok("a script that stays wrong: the kept version opens, whole", which(x) === "old" && !missing(b, OLD).length, which(x));
+	await b.box("focusfamily-files").put(HOME + "?late", new Response(String(Date.now() - 3700e3)));
+	ok("after an hour the new one is shown as it comes", which(await b.page()) === "new" && !b.kept().has(scripts(PAGE).find(u => u.includes("js/avatar.js"))));
+}
+{
+	const [net, b] = await student({page: "<title>This site is blocked</title>"}),
+		x = await b.page();
+	net.off = true;
+	ok("what a filter puts in the place of the page is shown, but not kept", x === net.page && which(await b.page()) === "old", x);
+}
+{
+	/* the page has heard of the new version: 「更新する」 opens it also when the line is bad by then */
+	const [net, b] = await student();
+	await b.fire("message", {data: {next: "2099.01.01"}});
+	net.late = 40;
+	ok("a new version that was announced is here already", which(await b.page()) === "new" && !missing(b, PAGE).length, missing(b, PAGE));
+}
+{
+	const [, b] = await student(),
+		gone = () => missing(b, OLD).length;
+	b.clients.list = [{url: HOME}, {url: HOME}];
+	await b.page();
+	await b.tell(PAGE);
+	const two = gone();
+	b.clients.list = [{url: HOME}];
+	await b.tell(PAGE);
+	ok("while another tab may still run the old version its files stay, then they go", two === 0 && gone() > 20, [two, gone()]);
+}
+{
+	/* the first worker with these numbers kept files without looking at them */
+	const b = browser({page: PAGE}),
+		one = scripts(PAGE).find(u => u.includes("js/avatar.js"));
+	await b.box("focusfamily-files").put(one, new Response("from before"));
+	await b.tell(PAGE);
+	ok("a wrong copy of an older worker is thrown away and fetched again", (await b.fire("fetch", {request: {method: "GET", url: one, mode: "cors"}})) === GIVES.get(one));
 }
 {
 	/* this worker waits beside an older one, whose page hands over the list */

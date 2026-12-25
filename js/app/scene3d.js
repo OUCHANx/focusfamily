@@ -3,7 +3,7 @@
 import {$, asset, esc} from "./base.js";
 import {store} from "./store.js";
 import {P, hash, indoors, myLook, setP, setPlace, t} from "./prefs.js";
-import {MAP, MAPS, SEATS, signOf} from "./seats.js";
+import {MAP, MAPS, ROOMS, SEATS, signOf} from "./seats.js";
 import {S} from "./clock.js";
 import {msg} from "./toast.js";
 import {myPhase} from "./todo.js";
@@ -35,25 +35,35 @@ export {buildScene};
 /* ---- end of links ---- */
 /* lets the browser handle taps and paint in between */
 const letPaint = () => (window.scheduler?.yield ? scheduler.yield() : new Promise(r => setTimeout(r)));
+/* one more try after a second: a short gap in the connection must not bring the card that says so */
+const oncemore = get => async () => {
+	try {
+		return await get();
+	} catch (e) {
+		if (e instanceof SyntaxError) throw e;
+		await new Promise(r => setTimeout(r, 1000));
+		return get();
+	}
+};
 /* the places, each in a file of its own. It comes when the place is shown for the first time; what it gives puts the place into the scene and says how to look at it */
 const PLACES = {
 	/* what the study rooms share */
-	kit: async () => (await import("./roomkit.js")).roomKit,
-	town: async () => (await import("./town.js")).plazaCity,
+	kit: oncemore(async () => (await import("./roomkit.js")).roomKit),
+	town: oncemore(async () => (await import("./town.js")).plazaCity),
 	/* only when the files of the town do not come */
-	village: async () => (await import("./village.js")).city,
-	my: async () => (await import("./myhome.js")).myCity,
-	grand: async () => (await import("./room-grand.js")).grandRoom,
-	class: async () => (await import("./room-class.js")).classroom,
-	bloom: async () => (await import("./room-bloom.js")).bloomRoom,
-	train: async () => (await import("./room-train.js")).trainRoom,
-	cafe: async () => (await import("./room-cafe.js")).cafeRoom,
-	light: async () => (await import("./room-light.js")).lightRoom,
-	obs: async () => (await import("./room-obs.js")).obsRoom,
-	green: async () => (await import("./room-green.js")).greenRoom,
-	wa: async () => (await import("./room-wa.js")).waRoom,
-	roof: async () => (await import("./room-roof.js")).roofRoom,
-	night: async () => (await import("./room-night.js")).nightRoom
+	village: oncemore(async () => (await import("./village.js")).city),
+	my: oncemore(async () => (await import("./myhome.js")).myCity),
+	grand: oncemore(async () => (await import("./room-grand.js")).grandRoom),
+	class: oncemore(async () => (await import("./room-class.js")).classroom),
+	bloom: oncemore(async () => (await import("./room-bloom.js")).bloomRoom),
+	train: oncemore(async () => (await import("./room-train.js")).trainRoom),
+	cafe: oncemore(async () => (await import("./room-cafe.js")).cafeRoom),
+	light: oncemore(async () => (await import("./room-light.js")).lightRoom),
+	obs: oncemore(async () => (await import("./room-obs.js")).obsRoom),
+	green: oncemore(async () => (await import("./room-green.js")).greenRoom),
+	wa: oncemore(async () => (await import("./room-wa.js")).waRoom),
+	roof: oncemore(async () => (await import("./room-roof.js")).roofRoom),
+	night: oncemore(async () => (await import("./room-night.js")).nightRoom)
 };
 async function buildScene() {
 	Map3D.destroy?.();
@@ -135,6 +145,8 @@ async function buildScene() {
 		if (HQ) Object.assign(FX, ...post);
 	} catch (e) {
 		if (dead) return;
+		/* a part that cannot be read: a page that stood open through an update meets a room of the new version. A fault like any other, 「開き直す」 brings a whole version */
+		if (e instanceof SyntaxError || e instanceof ReferenceError) throw e;
 		/* a browser without import maps can never load it: that is the device, not the connection */
 		return No3D.show(HTMLScriptElement.supports?.("importmap") ? "net" : "gl");
 	}
@@ -6196,7 +6208,8 @@ void main(){
 		}
 	}
 	No3D.clear();
-	if (CITY) fetchRoomsAhead();
+	if (CITY)
+		fetchRoomsAhead(() => ["kit", "my", ...ROOMS.filter(isOpen)].map(k => PLACES[k]().catch(() => {})));
 	Letters.more();
 	keepFiles();
 	if (!$("bcard").classList.contains("hello")) $("bcard").hidden = true;

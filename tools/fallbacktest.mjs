@@ -15,12 +15,17 @@ const CASES = {
 	"rooms-fail": [["props.glb", "kaykit.glb", "kit.glb"], [], ["wardrobe.glb", "town.glb"]],
 	"everything-fails": [["plaza.glb", "chibi.glb", "library.glb", "houses.glb", "props.glb", "kaykit.glb", "kit.glb", "town.glb"], [], []],
 	/* I wear something from the wardrobe and it does not come: then something else stands in */
-	"wardrobe-fails": [["wardrobe.glb"], ["wardrobe.glb"], ["town.glb"], {hair: 6, hc: 0, skin: 0, hat: "beret", glasses: "round"}]
+	"wardrobe-fails": [["wardrobe.glb"], ["wardrobe.glb"], ["town.glb"], {hair: 6, hc: 0, skin: 0, hat: "beret", glasses: "round"}],
+	/* the line goes while the houses are on their way, and nothing at all arrives after that: the plain village stands there. For the way into the room it is back */
+	"the-line-goes": [[], ["houses.glb"], [], null, "houses.glb"],
+	/* the line goes some seconds after the town stands: the first room opens all the same */
+	"the-line-goes-in-town": [[], [], [], null, "town"]
 };
 const b = await T.launch(), {default: sharp} = await import("sharp");
 let bad = 0;
-for (const [name, [fail, must, never, look]] of Object.entries(CASES)) {
-	const asked = [], srv = T.serve(path.resolve(HERE, ".."), {block: u => { const f = u.split("/").pop(); if (f.endsWith(".glb")) asked.push(f); return fail.includes(f); }});
+for (const [name, [fail, must, never, look, cut]] of Object.entries(CASES)) {
+	let gone = false;
+	const asked = [], srv = T.serve(path.resolve(HERE, ".."), {block: u => { const f = u.split("/").pop(); if (f.endsWith(".glb")) asked.push(f); if (f === cut) gone = true; return gone || fail.includes(f); }});
 	const ctx = await b.newContext({viewport: {width: 1000, height: 700}, locale: "ja-JP", timezoneId: "Asia/Tokyo", serviceWorkers: "block", bypassCSP: true /* serve() writes into the page */}), problems = [];
 	await ctx.addInitScript(T.freezeInit, {scene: "town", look: look || {hair: 0, hc: 0, skin: 0}, sessions: true, at: 12});
 	const p = await ctx.newPage(); p.on("pageerror", e => problems.push("error: " + e.message));
@@ -37,10 +42,12 @@ for (const [name, [fail, must, never, look]] of Object.entries(CASES)) {
 	await stands("town");
 	for (const f of must) if (!asked.includes(f)) problems.push(f + " was not asked for");
 	for (const f of never) if (asked.includes(f)) problems.push(f + " was loaded without need");
-	for (const f of new Set(asked)) if (!fail.includes(f) && asked.filter(x => x === f).length > 1) problems.push(f + " was loaded twice");
+	for (const f of new Set(asked)) if (!cut && !fail.includes(f) && asked.filter(x => x === f).length > 1) problems.push(f + " was loaded twice");
 	const tags = await p.evaluate(() => [...document.querySelectorAll('#tags .tag[data-k^="m:"]')].length);
 	if (tags < 5) problems.push("only " + tags + " buildings in view have a tag");
 	await picture("town");
+	if (cut === "town") await wait(9000);
+	gone = cut === "town";
 	await p.evaluate(() => document.getElementById("placeChip").click()); await wait(400);
 	await p.evaluate(() => document.querySelector('#places button[data-k="m:cafe"]').click()); await wait(400);
 	await p.evaluate(() => document.querySelector("#bcard .go").click());

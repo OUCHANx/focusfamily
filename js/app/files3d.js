@@ -265,15 +265,19 @@ async function townParts() {
 	/* something is missing: the older village */
 	return Object.assign({}, ...(await Promise.all([roomParts(), villageParts()])));
 }
-/* the rooms' files are fetched while the student looks around the town, so the first room opens at once; never on a data-saving connection */
+/* the rooms' files are fetched while the student looks around the town, so the first room opens at once, and also when the line is gone by then; never on a data-saving connection.
+   code: asks for the program of the places that are open */
 let roomsAhead = 0;
-function fetchRoomsAhead() {
+function fetchRoomsAhead(code) {
 	if (roomsAhead || navigator.connection?.saveData || /2g/.test(navigator.connection?.effectiveType || ""))
 		return;
 	roomsAhead = setTimeout(() => {
 		if (document.hidden) {
 			roomsAhead = 0;
-			addEventListener("visibilitychange", fetchRoomsAhead, {once: true});
-		} else roomParts();
+			addEventListener("visibilitychange", () => fetchRoomsAhead(code), {once: true});
+		} else {
+			code();
+			roomParts();
+		}
 	}, 4000);
 }

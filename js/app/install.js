@@ -42,6 +42,8 @@ const Ver = {
 			if (/^[\d.]{8,16}$/.test(v) && v.localeCompare(APP_VER, "en", {numeric: true}) > 0 && v !== tried)
 				this.next = v;
 			else this.next = "";
+			/* worker.js fetches it now: 「更新する」 then opens it at once, on a slow line too */
+			if (this.next) navigator.serviceWorker?.controller?.postMessage({next: this.next});
 		} catch (e) {}
 		this.draw();
 	},

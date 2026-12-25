@@ -12,8 +12,8 @@ import {Presence} from "./presence.js";
 import {Ambient, autoSeat} from "./seating.js";
 import {setSel} from "./room.js";
 import {isOpen, openCard, placeCards, quickAfter, setQuickAfter} from "./places.js";
-import {renderPanel} from "./panel.js";
 import {Speaker} from "./speaker.js";
+import {Friends} from "./friends.js";
 import {homeSit} from "./bar.js";
 import {Travel, changed, renderMaps} from "./profile.js";
 import {Map3D, draw3D} from "./map3d.js";
@@ -251,8 +251,11 @@ const No3D = {
 		if (!this.home) l.before((this.home = document.createComment("the list of seats")));
 		c.querySelector(".n3in").append(l);
 		l.open = true;
-		renderPanel();
+		/* the timer too: a session that goes on after a new start of the page has its clock at once, not the list of seats until the next second */
+		changed();
 		c.scrollTop = 0;
+		/* the offer of a friend waits until the place is reached, and here it is */
+		setTimeout(() => Friends.invited1());
 	},
 	/* the town as cards: every place can be entered from here. While a session runs the house of the place stands under the big clock (Calm), drawn like on the way there */
 	town() {

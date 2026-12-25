@@ -212,7 +212,7 @@ $("grids").addEventListener("click", e => {
 	if (!b) return;
 	select(i);
 	/* without the 3D picture there is no "sit here" sign over the seat: a tap on a free one is enough */
-	if (No3D.why && !occ[i] && S.phase === "idle") sit(i);
+	if (No3D.why && !occ[i] && (S.phase === "idle" || (S.phase === "break" && P.seat < 0))) sit(i);
 });
 function renderSubjSelect() {
 	$("subj").innerHTML = P.subjects.map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("");

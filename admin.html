@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-xSfIDBhgEwwm1gyCQnCdz6AimhdCDVWUIzeJVd0qYMs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-zvFh7ZhoPSVTlMJARpYfIcT4weDJuglPK+hpxVxIbpY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Focusfamily 運営</title>
@@ -763,8 +763,10 @@ tbody tr:last-child>td{
 	}
 }
 /* the darker, the more: --v = share in percent */
-.heat{
-	background:color-mix(in srgb,var(--accent2) calc(var(--v)*.42),transparent)
+@supports (color:color-mix(in srgb,red,red)){
+	.heat{
+		background:color-mix(in srgb,var(--accent2) calc(var(--v)*.42),transparent)
+	}
 }
 td small{
 	display:block;
@@ -979,6 +981,8 @@ td small{
  <p class="say" id="say" role="status"></p>
 </main>
 <script>
+/* strict: otherwise an older Safari (15.4) does not find the names of this block inside its functions, and nothing opens */
+"use strict";
 {
 	const $ = id => document.getElementById(id);
 	const esc = s =>

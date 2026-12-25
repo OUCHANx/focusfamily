@@ -78,7 +78,7 @@ function timerVis() {
 	$("b-sess").hidden = !((seated && S.phase === "idle" && !setupOpen) || rest || Calm.on);
 	$("b-cont").hidden = !last;
 	$("sessBar").hidden = !Shared.draw() && $("b-sess").hidden && !last;
-	$("myBar").classList.toggle("up", !!P.mine && !P.homeSit && !$("sessBar").hidden);
+	$("myBar").classList.toggle("lift", !!P.mine && !P.homeSit && !$("sessBar").hidden);
 	$("myBar").classList.toggle("desk", !!P.homeSit);
 	if (last && $("b-cont").dataset.x !== last) {
 		$("b-cont").dataset.x = last;

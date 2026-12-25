@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-fy24OVCepsPy324r2SN1tCu0RzIdOpZpZKYU/OwaPHw=' 'sha256-3OsL/PqpLiq6tr6A02Q66Pu2LEUFX7iIoK9WRhkUmA4=' 'sha256-fZHJN8ef79+vblD5bL+Xrus+nUfeac8FbEJahmcxSdM=' 'sha256-wt07nsZUfrEwvtnPxvJWebN2bB1fJj06s4unDNxiHEo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-5uk1lzBNPl49MEYVf17fmAYMX/7m3MU7dzXRmt0VdpY=' 'sha256-X6sLaa9P+OuIxmRKlivBD66FKZtCGmPtNqgTn4N7NCw=' 'sha256-3OsL/PqpLiq6tr6A02Q66Pu2LEUFX7iIoK9WRhkUmA4=' 'sha256-SN7QfgUqw08etpz3K2idC6aTLGlK4BSWINndzXNXolE=' 'sha256-wt07nsZUfrEwvtnPxvJWebN2bB1fJj06s4unDNxiHEo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -52,6 +52,20 @@ body>:not(noscript){
 	color:var(--wax)
 }
 </style></noscript>
+<script>
+/* A browser that is too old says so. The dialogs and the lists of the program need Safari 15.4 or Chrome 92; without them it stops half-way, and opening it again does not help.
+   This stands first and is written in the oldest words of the language, because such a browser cannot read the scripts below */
+if (!document.createElement("dialog").showModal || ![].at) {
+	document.addEventListener("DOMContentLoaded", function () {
+		var d = document.createElement("div");
+		d.id = "tooold";
+		d.setAttribute("role", "alert");
+		d.innerHTML =
+			"<p><b>このブラウザは古いため、アプリを開けません</b></p><p>スマホの「設定」にある「ソフトウェアアップデート」と、ブラウザの更新をすると、開けることがあります。</p><p>新しくできないときは、べつのスマホやパソコンで開いてください。</p>";
+		document.body.appendChild(d);
+	});
+}
+</script>
 <style>
 /* The first picture, before js/app/app.css is there: the sky, the meadow and the words of #loading, which takes over then. On a slow line it is seen at once, and when that
    sheet does not come at all, the line with 「開き直す」 stands on it. The colours are the ones of the sheet (tools/csscheck.mjs compares them); where() lets the sheet win */
@@ -119,6 +133,22 @@ body>:not(noscript){
 @media (max-height:499.98px){
 	#first{
 		--land:22%}
+}
+/* the words for a browser that is too old (the script above). Four sides: inset is younger than such a browser */
+#tooold{
+	position:fixed;
+	top:0;
+	right:0;
+	bottom:0;
+	left:0;
+	z-index:31;
+	display:block;
+	overflow:auto;
+	padding:72px 24px;
+	background:var(--bg);
+	color:var(--ink);
+	text-align:center;
+	line-height:1.8
 }
 /* nothing else of the page is seen as long as it has no look; the first rule of the sheet takes this back */
 :where(body>:not(#first,#errline,.offpage)){
@@ -430,13 +460,13 @@ const Letters = {
 };
 /* the app's own files with a fingerprint of their content, written by tools/fmt.mjs (tools/files.mjs): a changed file gets a new address, an unchanged one is never loaded twice */
 const FILES = {
-	"js/app/app.css": "1002c1",
+	"js/app/app.css": "cb1586",
 	"js/app/backup.js": "c22086",
-	"js/app/bar.js": "1ebcce",
+	"js/app/bar.js": "b88d69",
 	"js/app/base.js": "d969e9",
 	"js/app/boot.js": "750372",
 	"js/app/buy.js": "79a73f",
-	"js/app/calm.js": "1cc2a5",
+	"js/app/calm.js": "05d9c1",
 	"js/app/chat.js": "647815",
 	"js/app/circle.js": "ec29fb",
 	"js/app/clock.js": "60a8aa",
@@ -446,7 +476,7 @@ const FILES = {
 	"js/app/exam.js": "ac8b4d",
 	"js/app/files3d.js": "e424f4",
 	"js/app/friends.js": "2dd5c0",
-	"js/app/go.js": "1abffe",
+	"js/app/go.js": "e2d6ae",
 	"js/app/groups.js": "4c58d3",
 	"js/app/hello.js": "2463af",
 	"js/app/install.js": "d29028",
@@ -458,14 +488,14 @@ const FILES = {
 	"js/app/music.js": "e254fc",
 	"js/app/myhome.js": "1a7fbf",
 	"js/app/net.js": "da2335",
-	"js/app/panel.js": "6e95ea",
+	"js/app/panel.js": "cc1e6e",
 	"js/app/people.js": "fe07c9",
 	"js/app/pictures.js": "d68e6a",
 	"js/app/places.js": "34bdbe",
 	"js/app/plans.js": "cc94ae",
 	"js/app/prefs.js": "f4636f",
 	"js/app/presence.js": "d00993",
-	"js/app/profile.js": "27ed25",
+	"js/app/profile.js": "11c036",
 	"js/app/quests.js": "5ecc12",
 	"js/app/records.js": "285143",
 	"js/app/reward.js": "afdbe6",
@@ -491,9 +521,9 @@ const FILES = {
 	"js/app/shop.js": "114016",
 	"js/app/speaker.js": "3bb4da",
 	"js/app/store.js": "e68063",
-	"js/app/timer.js": "2f5f89",
+	"js/app/timer.js": "51d1fe",
 	"js/app/timerview.js": "155765",
-	"js/app/toast.js": "161fbe",
+	"js/app/toast.js": "7db948",
 	"js/app/today.js": "5432c4",
 	"js/app/todo.js": "5c67b0",
 	"js/app/together.js": "d6a714",
@@ -677,11 +707,11 @@ try {
 		"three": "./vendor/three-0.170.0/three.module.min.js",
 		"three/addons/": "./vendor/three-0.170.0/addons/",
 		"./js/app/backup.js": "./js/app/backup.js?v=c22086",
-		"./js/app/bar.js": "./js/app/bar.js?v=1ebcce",
+		"./js/app/bar.js": "./js/app/bar.js?v=b88d69",
 		"./js/app/base.js": "./js/app/base.js?v=d969e9",
 		"./js/app/boot.js": "./js/app/boot.js?v=750372",
 		"./js/app/buy.js": "./js/app/buy.js?v=79a73f",
-		"./js/app/calm.js": "./js/app/calm.js?v=1cc2a5",
+		"./js/app/calm.js": "./js/app/calm.js?v=05d9c1",
 		"./js/app/chat.js": "./js/app/chat.js?v=647815",
 		"./js/app/circle.js": "./js/app/circle.js?v=ec29fb",
 		"./js/app/clock.js": "./js/app/clock.js?v=60a8aa",
@@ -691,7 +721,7 @@ try {
 		"./js/app/exam.js": "./js/app/exam.js?v=ac8b4d",
 		"./js/app/files3d.js": "./js/app/files3d.js?v=e424f4",
 		"./js/app/friends.js": "./js/app/friends.js?v=2dd5c0",
-		"./js/app/go.js": "./js/app/go.js?v=1abffe",
+		"./js/app/go.js": "./js/app/go.js?v=e2d6ae",
 		"./js/app/groups.js": "./js/app/groups.js?v=4c58d3",
 		"./js/app/hello.js": "./js/app/hello.js?v=2463af",
 		"./js/app/install.js": "./js/app/install.js?v=d29028",
@@ -703,14 +733,14 @@ try {
 		"./js/app/music.js": "./js/app/music.js?v=e254fc",
 		"./js/app/myhome.js": "./js/app/myhome.js?v=1a7fbf",
 		"./js/app/net.js": "./js/app/net.js?v=da2335",
-		"./js/app/panel.js": "./js/app/panel.js?v=6e95ea",
+		"./js/app/panel.js": "./js/app/panel.js?v=cc1e6e",
 		"./js/app/people.js": "./js/app/people.js?v=fe07c9",
 		"./js/app/pictures.js": "./js/app/pictures.js?v=d68e6a",
 		"./js/app/places.js": "./js/app/places.js?v=34bdbe",
 		"./js/app/plans.js": "./js/app/plans.js?v=cc94ae",
 		"./js/app/prefs.js": "./js/app/prefs.js?v=f4636f",
 		"./js/app/presence.js": "./js/app/presence.js?v=d00993",
-		"./js/app/profile.js": "./js/app/profile.js?v=27ed25",
+		"./js/app/profile.js": "./js/app/profile.js?v=11c036",
 		"./js/app/quests.js": "./js/app/quests.js?v=5ecc12",
 		"./js/app/records.js": "./js/app/records.js?v=285143",
 		"./js/app/reward.js": "./js/app/reward.js?v=afdbe6",
@@ -736,9 +766,9 @@ try {
 		"./js/app/shop.js": "./js/app/shop.js?v=114016",
 		"./js/app/speaker.js": "./js/app/speaker.js?v=3bb4da",
 		"./js/app/store.js": "./js/app/store.js?v=e68063",
-		"./js/app/timer.js": "./js/app/timer.js?v=2f5f89",
+		"./js/app/timer.js": "./js/app/timer.js?v=51d1fe",
 		"./js/app/timerview.js": "./js/app/timerview.js?v=155765",
-		"./js/app/toast.js": "./js/app/toast.js?v=161fbe",
+		"./js/app/toast.js": "./js/app/toast.js?v=7db948",
 		"./js/app/today.js": "./js/app/today.js?v=5432c4",
 		"./js/app/todo.js": "./js/app/todo.js?v=5c67b0",
 		"./js/app/together.js": "./js/app/together.js?v=d6a714",
@@ -841,7 +871,7 @@ import "./js/app/coach.js";
 import "./js/app/creator.js";
 import "./js/app/hello.js";
 </script>
-<link rel="preload" as="style" href="./js/app/app.css?v=1002c1">
+<link rel="preload" as="style" href="./js/app/app.css?v=cb1586">
 <link rel="modulepreload" href="js/app/scene3d.js?v=2e2985" fetchpriority="low">
 <link rel="modulepreload" href="js/app/town.js?v=d4b623" fetchpriority="low">
 <link rel="modulepreload" href="js/app/village.js?v=e33395" fetchpriority="low">
@@ -854,7 +884,7 @@ import "./js/app/hello.js";
 </head>
 <body>
 <div id="first"><p>町を準備しています…</p></div>
-<link rel="stylesheet" href="./js/app/app.css?v=1002c1" id="css">
+<link rel="stylesheet" href="./js/app/app.css?v=cb1586" id="css">
 <noscript><div class="nojs"><h1>みんなで集中する、勉強の町 Focusfamily</h1><p>町を歩いて部屋に入り、席に座って、みんなと静かに勉強する中学生・高校生のためのアプリです。集中するためのタイマー、勉強の記録、共通テストや定期テストの本番タイマーがあります。登録、カメラ、マイクはいりません。いまは無料です。</p><p>このブラウザでは、町を動かすプログラム（ジャバスクリプト）が止められています。ブラウザの設定で許可してから、もう一度開いてください。</p><p><a href="about/">Focusfamilyとは</a><a href="parents/">保護者の方へ</a><a href="teachers/">先生の方へ</a><a href="privacy/">プライバシー</a><a href="rules/">利用のルール</a><a href="help/">こまったときは</a></p></div></noscript>
 <div class="scene" id="hdScene" data-scene="record"></div>
 <header id="hd">

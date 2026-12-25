@@ -15,7 +15,7 @@ import {loop} from "./timerview.js";
 import {wake} from "./calm.js";
 import {Presence} from "./presence.js";
 import {Boost, Clock, autoSeat, besideMe} from "./seating.js";
-import {inRoom} from "./room.js";
+import {closeCard, inRoom} from "./room.js";
 import {Music} from "./music.js";
 import {setProfFor} from "./panel.js";
 import {MC, renderAkari, saveMC, setLastBoost} from "./shop.js";
@@ -408,6 +408,11 @@ function startAgain() {
 	if (S.phase === "focus" || S.phase === "paused" || S.phase === "exam") return false;
 	if (P.city) {
 		$("reward").hidden = true;
+		/* the break ends here: as long as it runs, Bar.go comes back to this place */
+		if (S.phase === "break") {
+			setS({phase: "idle", mode: S.mode, custom: S.custom, subj: S.subj, memo: S.memo});
+			saveS();
+		}
 		Bar.go();
 		return false;
 	}
@@ -539,6 +544,8 @@ async function seatFirst() {
 async function startExam(day, two, short) {
 	if (!(await seatFirst())) return;
 	if (!Tabs.take()) return;
+	/* a card that was left open would lie over the clock for the whole exam */
+	if (!$("bcard").hidden) closeCard();
 	setS({
 		phase: "exam",
 		mode: S.mode,
@@ -596,6 +603,7 @@ async function startOwn(kind) {
 	if (!ownOf(kind).rows.length) return;
 	if (!(await seatFirst())) return;
 	if (!Tabs.take()) return;
+	if (!$("bcard").hidden) closeCard();
 	setS({
 		phase: "exam",
 		mode: S.mode,

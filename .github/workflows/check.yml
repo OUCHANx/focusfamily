@@ -1,7 +1,7 @@
 # The machine checks every change before it can go to the students.
 #   すばやい検査   node tools/ci.mjs fast      words, files, database, sizes (about 1 minute)
 #   画面の検査     node tools/ci.mjs screens first all full            the real screens in Chrome, phone and PC, and the 3D in full quality
-#   文字と服の検査 node tools/ci.mjs screens letters wear              every look and clock face of 文字のきせかえ, the closet and the character creator
+#   文字と服の検査 node tools/ci.mjs screens letters wear flat         every look and clock face of 文字のきせかえ, the closet and the character creator, a device that draws no 3D
 #   iPhoneの画面   node tools/ci.mjs screens safari                    every screen at the size of a phone, drawn by the engine of Safari
 #   タイマーの検査 node tools/ci.mjs screens timer1 timer2 timer3      the timer, from the start to the reward (10 to 15 minutes each, at the same time)
 # The result stands on the page of the run as a table in simple Japanese (tools/ci.mjs writes it).
@@ -44,7 +44,7 @@ jobs:
           - {what: fast, title: すばやい検査, minutes: 10}
           - {what: screens first all full, title: 画面の検査, minutes: 30}
           - {what: screens timer1 timer2 timer3, title: タイマーの検査, minutes: 30}
-          - {what: screens letters wear, title: 文字と服の検査, minutes: 20}
+          - {what: screens letters wear flat, title: 文字と服の検査, minutes: 25}
           - {what: screens safari, title: iPhoneの画面の検査, minutes: 20}
     env:
       WHAT: ${{ matrix.what }}

@@ -9648,7 +9648,7 @@ body:not(.inroom) main{
 	:is(.sheet,.places,.drawer)>.scene+.sh{
 		margin-bottom:var(--space-2)
 	}
-	.scene+.sh :is(h2,h3){
+	:not(.stuck)>.scene+.sh :is(h2,h3){
 		text-shadow:none
 	}
 }

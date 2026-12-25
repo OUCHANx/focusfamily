@@ -243,7 +243,8 @@ await part("h", ["390x844", "1280x800"], {mine: true, homeSit: true, qHomeSat: t
 	const d = new Date(Date.now() + 5 * 36e5).toISOString().slice(0, 10);
 	await part("i", ["320x568", "390x664", "1280x800"], {city: true, exams: [{id: "a", name: "とてもながい名前の県立第一高等学校の推薦入試", date: d, seen: d}]}, {}, async ({v, p, T, shot}) => {
 		await v.tap("#placeChip");
-		await wait(700);
+		await v.until(() => document.querySelector("#cdcard")?.checkVisibility() && document.querySelector("#cdcard").textContent.trim(), null, 9e3, "the card of the exam");
+		await wait(400);
 		const x = await v.text("#cdcard");
 		T("the day itself: 今日が本番, without あと", /推薦入試 ?今日が本番$/.test(x), x);
 		T("nothing is cut", await p.evaluate(() => { const a = document.querySelector("#cdcard").getBoundingClientRect(); return [...document.querySelectorAll("#cdcard :is(span,b)")].every(e => { const r = e.getBoundingClientRect(); return r.left >= a.left - 1 && r.right <= a.right + 1 && e.scrollWidth <= e.clientWidth + 1; }); }));

@@ -53,6 +53,10 @@ const Visit = {
 	get on() {
 		return Circle.lv >= 16 && !Lock.on && !Safe.ban();
 	},
+	/* a device that cannot draw 3D has no way there: nothing is offered that ends in a "no". Without a connection it is only for now */
+	get way() {
+		return this.on && !["gl", "bug"].includes(No3D.why);
+	},
 	/* the friend whose home stands on the screen: {handle, name, color, look, items: [{k, t, x, z, r}], from: placeNow() before the visit}, or null */
 	guest: null,
 	get of() {
@@ -75,12 +79,12 @@ const Visit = {
 		store.set("visit", this.mem);
 	},
 	can(h) {
-		return this.on && this.open.includes(h);
+		return this.way && this.open.includes(h);
 	},
 	name: f => t("chSan", {n: f.name || "@" + f.handle}),
 	/* ---- the page 友だち: whose home is open. friends: the list of the page ---- */
 	html(friends) {
-		const l = this.on ? friends.filter(f => this.open.includes(f.handle)) : [],
+		const l = this.way ? friends.filter(f => this.open.includes(f.handle)) : [],
 			few = this.all ? l : l.slice(0, 8);
 		if (!l.length) return "";
 		return `<section class="u-group vs"><h3>${ic("home")}${esc(t("vsH"))}</h3><p class="note">${esc(t("vsTold"))}</p><div class="u-rows vs-l">${few

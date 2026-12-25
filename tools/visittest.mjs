@@ -377,6 +377,13 @@ if (PART === "no") {
 		me = await uid(N);
 	await N.evaluate(h => __t.Visit.go(h), h);
 	await ok("without 3D: the sentence, and back where one was", !!(await until(() => said(N, "いまは、この家に行けません"), 30e3)) && !(await N.evaluate(() => __t.visiting())) && (await saved(N)) === was && !(await calls("home_visit")).some(c => c.user === me), await N.evaluate(() => JSON.stringify([__t.placeId(), __t.Visit.on, __t.msgs])));
+	await until(() => N.evaluate(() => (__t.Visit.openAt = -1e9, __t.Visit.readOpen(), __t.Visit.open.length)), 20e3);
+	await page(N);
+	await W(800);
+	const offered = /遊びに行ける家/.test(await text(N, "#friends"));
+	await N.evaluate(() => (__t.No3D.why = "gl", __t.Friends.render()));
+	await W(400);
+	await ok("without a connection the home is offered again; a device that cannot draw 3D is offered none", offered && !/遊びに行ける家/.test(await text(N, "#friends")), String(offered));
 	/* an older database */
 	await S.evaluate(() => (__t.Circle.lv = 15));
 	await page(S);

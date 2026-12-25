@@ -1,5 +1,5 @@
 /* The quest book of ともる: ten chapters, each with five tasks of which any four are enough, so that every chapter can be finished alone.
-   Only rules: no page, no storage, no clock. index.html (`Quests`) gives in what is saved and shows it; tools/questtest.mjs checks them. The reasons and the sums stand in docs/design/rewards.md.
+   Only rules: no page, no storage, no clock. js/app/quests.js (`Quests`) gives in what is saved and shows it; tools/questtest.mjs checks them. The reasons and the sums stand in docs/design/rewards.md.
    A chapter opens at the same hours of study as the chapter of the story with the same number (CHAPTERS in js/journey.js), once the chapter before it is finished. What is counted begins with that moment.
    What is kept: prefs.qAt {chapter: when it opened, 0 = everything counts}, prefs.qn {chapter: what leaves no record: {side: minutes next to somebody, wear, todo, g0: 1 = today's goal was reached before the chapter opened}},
    prefs.qc {"chapter-task": taken}, prefs.qb {chapter: finished}. The names of the tasks are saved: never use one again for something else. */

@@ -1,4 +1,4 @@
-/* 絵にする: one picture of a day or a week that a student can be proud of. Drawn on this device, sent nowhere by itself (Pic in index.html shows it first and passes it on).
+/* 絵にする: one picture of a day or a week that a student can be proud of. Drawn on this device, sent nowhere by itself (Pic in js/app/pictures.js shows it first and passes it on).
    drawShare(what, how) paints it and returns {blob, alt, w, h}. Two forms: tall 1080 × 1920 (stories), wide 1200 × 675 (a post).
    On it: my own figure, the time, up to three subjects, the days of the week, the name of the place in the app, Focusfamily and its address.
    Never on it: other people, a school, my name unless the student has switched it on. */

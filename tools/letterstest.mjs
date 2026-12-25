@@ -241,7 +241,7 @@ for (const w of [320, 390]) {
 	await v.ctx.close();
 	/* a room with a blackboard: its letters can come while the room is still being built */
 	const c = await app(T, {prefs: {...BASE, look: "retro", map: "class"}}, 390, 844, "#room");
-	await wait(6000);
+	await c.until(() => document.documentElement.dataset.ready || document.querySelector("#no3d"), null, 90000, "the room or the card without 3D");
 	ok("the blackboard in pixel letters: no mistakes in the program", c.errs, []);
 	await c.ctx.close();
 }
@@ -270,8 +270,12 @@ for (const w of [320, 390]) {
 	await open();
 	await pick("ud");
 	await v.until(() => JSON.parse(localStorage.getItem("focusfamily.v1.prefs")).let === "ud", null, 30000, "kept");
-	for (const t0 = Date.now(); Date.now() - t0 < 30000 && !(await kept("assets/fonts/look/ud-s-b.woff2")); ) await wait(300);
-	ok("the whole look is kept on the device", [await kept("assets/fonts/look/ud.css"), await kept("assets/fonts/look/ud-t-a.woff2"), await kept("assets/fonts/look/ud-t-b.woff2"), await kept("assets/fonts/look/ud-s-b.woff2")], [true, true, true, true]);
+	const all = async () => Promise.all(["ud.css", "ud-t-a.woff2", "ud-t-b.woff2", "ud-s-b.woff2"].map(f => kept("assets/fonts/look/" + f)));
+	for (const t0 = Date.now(); Date.now() - t0 < 30000 && (await all()).includes(false); ) await wait(300);
+	ok("the whole look is kept on the device", await all(), [true, true, true, true]);
+	/* the page is kept when all of its parts are there: on a busy computer that takes a while */
+	for (const t0 = Date.now(); Date.now() - t0 < 90000 && !(await kept("index.html")); ) await wait(500);
+	ok("the page with all of its parts is kept, too", await kept("index.html"));
 	await v.ctx.setOffline(true);
 	site.close();
 	await v.p.reload();

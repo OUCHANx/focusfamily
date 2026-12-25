@@ -147,7 +147,7 @@ export function sky(THREE, {lite = false, wait = null} = {}) {
 			U.uCover.value = cover;
 			return t;
 		}),
-		/* one row of GRADE in index.html */
+		/* one row of GRADE in js/app/map3d.js */
 		set(q) {
 			const [oc, r, glow, az, el, moon] = q.orb,
 				A = (az * Math.PI) / 180,

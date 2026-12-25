@@ -4,7 +4,7 @@
    c  the middle button by state: no seat → a seat in the last used room with the timer sheet; seated → starts; running → the time, opens and folds the controls, also from a page; paused → 再開する
    d  町: closes what is open, from a page back to the 3D view, in a room どこへ行く？, in the town the list of places with the town on top
    e  pages: one line of at most 60 px with back and title, no second navigation
-   f  never two orange buttons on one screen; what is chosen is never orange
+   f  never two main (blue) buttons on one screen; what is chosen never looks like one
    g  PC: 72 px buttons with 14 px labels, 44 px chips, digits of 72 to 96 px at the top centre, friends as a column that lies on nothing
    h  the character creator says キャラクターを変える / これにする to somebody who has a character; reached from the closet and the settings
    i  a room before a session: one chip, chat and view at the top; 席 → 全体 → 歩く; the overview fills the free part; one way to stand up
@@ -43,7 +43,7 @@ for (const size of sizes) {
 		more = async k => { await v.tap("#b-info"); await wait(400); await p.evaluate(k => document.querySelector(`#drawer [data-go="${k}"]`).scrollIntoView({block: "center"}), k); await v.tap(`#drawer [data-go="${k}"]`); await wait(800); },
 		close = async () => { await p.evaluate(() => document.querySelectorAll("dialog[open]").forEach(d => d.close())); await wait(300); },
 		phase = () => v.timer(),
-		/* the bar on this screen, and the orange buttons that can be seen */
+		/* the bar on this screen, and the main (blue) buttons that can be seen */
 		look = async (n, on) => {
 			const r = await p.evaluate(() => {
 				const m = document.querySelector("#menu"),
@@ -51,22 +51,22 @@ for (const size of sizes) {
 					bs = [...m.querySelectorAll("button")],
 					root = getComputedStyle(document.documentElement),
 					rgb = c => { const x = document.createElement("i"); x.style.color = c; document.body.append(x); const y = getComputedStyle(x).color; x.remove(); return y; },
-					lamp = rgb(root.getPropertyValue("--lamp").trim()),
+					accent = rgb(root.getPropertyValue("--accent").trim()),
 					top = document.querySelector("dialog[open]"),
 					vis = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.bottom > 0 && r.top < innerHeight && getComputedStyle(e).visibility !== "hidden" && (!top || top.contains(e)); };
 				return {
 					bar: q(m), bs: bs.map(e => ({...q(e), t: e.innerText.trim(), one: [...e.querySelectorAll("b")].every(x => { const g = document.createRange(); g.selectNodeContents(x); return x.scrollWidth <= e.clientWidth && new Set([...g.getClientRects()].map(z => z.top | 0)).size <= 1; })})),
 					on: bs.filter(e => e.classList.contains("on")).map(e => e.id),
-					orange: [...document.querySelectorAll("button,a,summary,[role=button]")].filter(e => vis(e) && !e.closest("#tags") && getComputedStyle(e).backgroundColor === lamp).map(e => e.id || e.textContent.trim().slice(0, 20)),
-					chosen: [...document.querySelectorAll("[aria-pressed=true],[aria-selected=true],[aria-checked=true]")].filter(e => vis(e) && e.getAttribute("role") !== "switch" && getComputedStyle(e).backgroundColor === lamp).map(e => e.textContent.trim().slice(0, 20)),
+					main: [...document.querySelectorAll("button,a,summary,[role=button]")].filter(e => vis(e) && !e.closest("#tags") && getComputedStyle(e).backgroundColor === accent).map(e => e.id || e.textContent.trim().slice(0, 20)),
+					chosen: [...document.querySelectorAll("[aria-pressed=true],[aria-selected=true],[aria-checked=true]")].filter(e => vis(e) && e.getAttribute("role") !== "switch" && getComputedStyle(e).backgroundColor === accent).map(e => e.textContent.trim().slice(0, 20)),
 					side: document.documentElement.scrollWidth > innerWidth
 				};
 			});
 			T(`a: ${n}: the bar is whole and at the bottom`, r.bs.length === 5 && r.bar.x >= 0 && r.bar.r <= w && r.bar.b <= h && r.bar.b > h - 40 && !r.side, r.bar);
 			T(`a: ${n}: five tap areas of 44 px, each name in one line`, r.bs.every(x => x.w >= 44 && x.h >= 44 && x.one), r.bs);
 			if (on) T(`a: ${n}: shows where I am`, r.on.length === 1 && r.on[0] === on, r.on);
-			T(`f: ${n}: at most one orange button`, r.orange.length <= 1, r.orange);
-			T(`f: ${n}: what is chosen is not orange`, !r.chosen.length, r.chosen);
+			T(`f: ${n}: at most one main button`, r.main.length <= 1, r.main);
+			T(`f: ${n}: what is chosen does not look like a main button`, !r.chosen.length, r.chosen);
 			await shot(n);
 			return r;
 		};
@@ -238,7 +238,7 @@ for (const size of sizes) {
 		await back();
 		const run = await look("running", "m-town"),
 			go = run.bs[2].t.replace(/\s/g, "");
-		T("c: running: the middle shows the time", /残り時間\d\d:\d\d/.test(go) && !run.orange.length, [go, run.orange]);
+		T("c: running: the middle shows the time", /残り時間\d\d:\d\d/.test(go) && !run.main.length, [go, run.main]);
 		if (wide) {
 			const c = await p.evaluate(() => { const e = document.querySelector("#fvClock"), r = e.getBoundingClientRect(); return {f: parseFloat(getComputedStyle(e).fontSize), mid: r.x + r.width / 2, y: r.y}; });
 			T("g: large digits at the top centre", c.f >= 72 && c.f <= 96 && Math.abs(c.mid - w / 2) < 12 && c.y < h / 4, c);

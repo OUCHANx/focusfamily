@@ -10,7 +10,7 @@
    dir = another folder than the name of the file, style = rules for this page only, bare = a sheet to print: no heading, not in the list of pages, not for search engines.
    head = the title for search engines when it says more than the heading, timer = a page about one exam timer (own line at the foot of every page),
    until = the last day on which the page is right (afterwards the tool warns).
-   The exam timetables on the pages are the ones of the app: they are read from examBlocks and OWN_DEF in index.html.
+   The exam timetables on the pages are the ones of the app: they are read from examBlocks and OWN_DEF in js/app/timer.js.
    It also writes robots.txt and sitemap.xml and puts the address from site.config.json into the head of index.html, so a new address needs one change here only.
    The colours, sizes and drawings of admin.html are printed here too (between its marks), so the page of the operator follows the app by itself.
    The pictures (assets/pages/*.webp) are made by pageshots.mjs. Phone lines come from pages/helplines.json: a number appears only when somebody has read it at the official page, until then the link to that page.
@@ -22,6 +22,7 @@ import {fileURLToPath, pathToFileURL} from "url";
 import {qrSVG} from "../js/qr.js";
 import {ICONS} from "../js/icons.js";
 import {SCENES, sceneSVG} from "../js/scene.js";
+import {whole} from "./parts.mjs";
 
 const TOOLS = path.dirname(fileURLToPath(import.meta.url)),
 	ROOT = path.resolve(TOOLS, ".."),
@@ -31,12 +32,14 @@ const TOOLS = path.dirname(fileURLToPath(import.meta.url)),
 const read = f => fs.readFileSync(path.join(ROOT, f), "utf8"),
 	has = f => fs.existsSync(path.join(ROOT, f));
 const site = JSON.parse(read("site.config.json")),
-	app = read("index.html"),
+	/* the look, the page and the program of the app, and the page alone */
+	app = whole(ROOT),
+	html0 = read("index.html"),
 	code = [app, ...fs.readdirSync(path.join(ROOT, "js")).filter(f => f.endsWith(".js")).map(f => read("js/" + f))].join("\n");
 const warn = [],
 	bad = [];
 
-export const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"})[c]);
+export const esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"})[c]);
 
 /* ---------- what the code really does ---------- */
 /* a sentence for every outside server except the database, which "privacy" always names. Empty since the app brings three.js, its client and its letters along */
@@ -116,11 +119,11 @@ const c = {
 	/* a table with the times of one day, and one with the own timetable that the app starts with */
 	ctTable: (day, date) =>
 		`<table><caption>${date}</caption><thead><tr><th scope="col">科目</th><th scope="col">時刻</th><th scope="col">長さ</th></tr></thead><tbody>
-${ctDay(day).map(r => `<tr><th scope="row">${esc(r[0])}</th><td>${hm(r[1])}〜${hm(r[2])}</td><td>${r[3]}分</td></tr>`).join("\n")}
+${ctDay(day).map(r => `<tr><th scope="row">${esc(r[0])}</th><td>${hm(r[1])}〜${hm(r[2])}</td><td>${+r[3]}分</td></tr>`).join("\n")}
 </tbody></table>`,
 	ownTable: (kind, says) =>
 		`<table><caption>${says}</caption><thead><tr><th scope="col">順番</th><th scope="col">長さ</th></tr></thead><tbody>
-${OWN_DEF[kind].rows.map(r => `<tr><th scope="row">${esc(r.s)}</th><td>${r.min}分</td></tr>`).join(`\n<tr class="rest"><th scope="row">休憩</th><td>${OWN_DEF[kind].brk}分</td></tr>\n`)}
+${OWN_DEF[kind].rows.map(r => `<tr><th scope="row">${esc(r.s)}</th><td>${+r.min}分</td></tr>`).join(`\n<tr class="rest"><th scope="row">休憩</th><td>${+OWN_DEF[kind].brk}分</td></tr>\n`)}
 </tbody></table>`,
 	/* the button that opens the app at this timetable */
 	star: STAR,
@@ -140,9 +143,10 @@ ${OWN_DEF[kind].rows.map(r => `<tr><th scope="row">${esc(r.s)}</th><td>${r.min}�
 		const all = JSON.parse(read("tools/pages/helplines.json")).lines,
 			sure = all.filter(l => l.number && l.source && l.checked),
 			open = all.filter(l => !sure.includes(l));
+		for (const l of all) for (const a of [l.source, l.page]) if (a && !/^https:\/\//.test(a)) bad.push(`tools/pages/helplines.json: ${l.name}: "${a}" is not the address of a page (https://…)`);
 		if (open.length) warn.push(`tools/pages/helplines.json: no checked number for ${open.map(l => l.name).join(", ")}; the page "help" shows only the names and the links to the official pages`);
 		return (
-			sure.map(l => `<p><b>${esc(l.name)}：<a href="tel:${l.number.replace(/[^0-9+]/g, "")}">${esc(l.number)}</a></b><br>${esc([l.who, l.hours].filter(Boolean).join("。"))}（<a href="${esc(l.source)}">公式のページ</a>で${l.checked.replace(/^(\d+)-0?(\d+)-0?(\d+)$/, "$1年$2月$3日")}に確かめました）</p>`).join("\n") +
+			sure.map(l => `<p><b>${esc(l.name)}：<a href="tel:${l.number.replace(/[^0-9+]/g, "")}">${esc(l.number)}</a></b><br>${esc([l.who, l.hours].filter(Boolean).join("。"))}（<a href="${esc(l.source)}">公式のページ</a>で${esc(l.checked.replace(/^(\d+)-0?(\d+)-0?(\d+)$/, "$1年$2月$3日"))}に確かめました）</p>`).join("\n") +
 			(open.length
 				? `\n<p>電話番号と、かけられる日や時間は、公式のページにのっています。年末年始にお休みするところもあります。</p>
 <p class="calls">${open.filter(l => l.page).map(l => `<a class="btn" href="${esc(l.page)}" rel="noreferrer">${esc(l.name)}（公式）</a>`).join("")}</p>
@@ -184,7 +188,7 @@ const RULES = `*{box-sizing:border-box}
 html{color-scheme:light dark;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:var(--fw-text) var(--fs-3)/var(--lh-story) "FF Maru","Hiragino Maru Gothic ProN","Yu Gothic UI","Noto Sans JP",sans-serif;overflow-wrap:anywhere;letter-spacing:var(--ls-text);line-break:strict}
 a{color:var(--wax);text-underline-offset:3px}
-:focus-visible{outline:3px solid var(--lamp2);outline-offset:3px;border-radius:var(--r-s)}
+:focus-visible{outline:3px solid var(--accent2);outline-offset:3px;border-radius:var(--r-s)}
 .ic{flex:none;width:var(--pic-m);height:var(--pic-m)}
 .head{position:relative;height:calc(var(--row2) + var(--head) + var(--space-5) + env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px);overflow:hidden;background:linear-gradient(var(--sc-sky1),var(--sc-sky2))}
 .scene-art{position:absolute;left:0;bottom:0;display:block;width:100%;height:var(--head)}
@@ -195,7 +199,7 @@ a{color:var(--wax);text-underline-offset:3px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);min-height:var(--hit);padding:var(--space-1) var(--space-4);border:2px solid var(--edge);border-radius:var(--r-m);background:var(--card);box-shadow:0 3px 0 var(--ledge);color:var(--ink);font-size:var(--fs-3);font-weight:var(--fw-strong);line-height:var(--lh-tight);text-decoration:none}
 .btn .ic{width:var(--pic-s);height:var(--pic-s)}
 .btn:active{transform:translateY(3px);box-shadow:none}
-.btn.main{min-height:var(--hit-l);padding-inline:var(--space-5);border:0;background:var(--shine) var(--lamp);box-shadow:0 4px 0 var(--lamp-ledge);color:var(--on-lamp);font-size:var(--fs-4)}
+.btn.main{min-height:var(--hit-l);padding-inline:var(--space-5);border:0;background:var(--shine) var(--accent);box-shadow:0 4px 0 var(--accent-ledge);color:var(--on-accent);font-size:var(--fs-4)}
 .btn.main svg{width:var(--pic-s);height:var(--pic-s);fill:var(--sun)}
 main{position:relative;margin-top:calc(-1*var(--space-5))}
 .sec{margin:0 0 var(--space-4);padding:var(--space-4) var(--space-4) var(--space-5);border:2px solid var(--edge);border-radius:var(--r-l);background:var(--card);box-shadow:var(--sh-1)}
@@ -214,7 +218,7 @@ ul>li::before{content:"";position:absolute;left:var(--space-1);top:calc(1em*var(
 li li{margin:var(--space-1) 0}
 ol{counter-reset:n}
 ol>li{padding-left:calc(var(--space-6) + var(--space-2));min-height:var(--space-6);counter-increment:n}
-ol>li::before{content:counter(n);position:absolute;left:0;top:0;width:var(--space-6);height:var(--space-6);border-radius:50%;background:var(--lamp);color:var(--on-lamp);font-weight:var(--fw-title);line-height:var(--space-6);letter-spacing:0;text-align:center}
+ol>li::before{content:counter(n);position:absolute;left:0;top:0;width:var(--space-6);height:var(--space-6);border-radius:50%;background:var(--accent);color:var(--on-accent);font-weight:var(--fw-title);line-height:var(--space-6);letter-spacing:0;text-align:center}
 .open{font-weight:var(--fw-strong)}
 .calls{display:flex;flex-wrap:wrap;gap:var(--space-3);margin:var(--space-4) 0}
 figure{margin:var(--space-5) 0}
@@ -268,9 +272,9 @@ const foot = (p, up, timer) =>
 		.filter(q => !q.bare && !!q.timer === timer)
 		.map(q => (q === p ? `<a aria-current="page">${icon(q.pic)}${esc(q.title)}</a>` : `<a href="${up}${q.dir}/">${icon(q.pic)}${esc(q.title)}</a>`))
 		.join("");
-/* the three files with the most used letters stand in the app's own page, ff-maru.css holds the rest: without them a page mixes two kinds of letters */
-const letters = (read("index.html").match(/@font-face\{[^}]+ff-maru-\d+-a\.woff2[^}]+\}/g) || []).map(r => r.replace(/\s*\n\s*/g, ""));
-if (letters.length !== 3) bad.push("index.html does not name its three main letter files any more");
+/* the three files with the most used letters stand in the app's own rules, ff-maru.css holds the rest: without them a page mixes two kinds of letters */
+const letters = [...new Set(app.match(/@font-face\{[^}]+ff-maru-\d+-a\.woff2[^}]+\}/g))].map(r => r.replace(/\s*\n\s*/g, ""));
+if (letters.length !== 3) bad.push("the app does not name its three main letter files any more (js/app/app.css)");
 /* every part of a page that begins with an <h2> is a card of its own, like in the app; what stands before the first one lies in the card with the title */
 const cards = html =>
 	html
@@ -289,7 +293,7 @@ ${p.bare ? `<section class="sec">\n${text}\n</section>` : cards(`<h1>${icon(p.pi
 <footer>
 <nav aria-label="ほかのページ">${foot(p, up, false)}</nav>
 <nav aria-label="試験のタイマー">${foot(p, up, true)}</nav>
-<p>最後に直した日：${day}</p>
+<p>最後に直した日：${esc(day)}</p>
 </footer>`;
 	return `<!DOCTYPE html>
 <!-- written by tools/pages.mjs from tools/pages/${p.file}: change it there -->
@@ -350,18 +354,18 @@ const keep = (f, text) => {
 	if (!CHECK) fs.writeFileSync(path.join(ROOT, f), text);
 	else if (!has(f) || read(f) !== text) bad.push(`${f} is not up to date: run node pages.mjs`);
 };
-keep("robots.txt", `User-agent: *\n${["docs", "research_notes", "supabase", "tools"].map(d => `Disallow: ${new URL(d + "/", site.base).pathname}\n`).join("")}\nSitemap: ${address("sitemap.xml")}\n`);
+keep("robots.txt", `User-agent: *\n${["docs", "supabase", "tools"].map(d => `Disallow: ${new URL(d + "/", site.base).pathname}\n`).join("")}\nSitemap: ${address("sitemap.xml")}\n`);
 keep(
 	"sitemap.xml",
-	`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${["", ...pages.filter(p => !p.bare).map(p => p.dir + "/")].map(f => `<url><loc>${esc(address(f))}</loc><lastmod>${site.updated}</lastmod></url>`).join("\n")}\n</urlset>\n`
+	`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${["", ...pages.filter(p => !p.bare).map(p => p.dir + "/")].map(f => `<url><loc>${esc(address(f))}</loc><lastmod>${esc(site.updated)}</lastmod></url>`).join("\n")}\n</urlset>\n`
 );
 {
-	const end = app.indexOf("</title>"),
-		stop = app.indexOf("<style>\n/*"),
-		head = app.slice(end, stop),
+	const end = html0.indexOf("</title>"),
+		stop = html0.indexOf("<script>", end),
+		head = html0.slice(end, stop),
 		was = head.match(/<link rel="canonical" href="([^"]+)">/)?.[1];
 	if (!was || stop < 0) bad.push("index.html has no canonical address");
-	else if (was !== site.base) keep("index.html", app.slice(0, end) + head.replaceAll(was, site.base) + app.slice(stop));
+	else if (was !== site.base) keep("index.html", html0.slice(0, end) + head.replaceAll(was, esc(site.base)) + html0.slice(stop));
 }
 /* the page of the operator has a program of its own; its colours, sizes and drawings are the ones of the app, so they are printed here */
 {

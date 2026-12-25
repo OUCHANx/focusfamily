@@ -1,6 +1,6 @@
 # Letters: which, how large, how close
 
-The person asked on 2026-12-24 to be particular about the letters: the font, the sizes, the distances. This page says what was decided and why. The tokens live in `:root` of `index.html`; the files are made by `tools/fonts.py`.
+The person asked on 2026-12-24 to be particular about the letters: the font, the sizes, the distances. This page says what was decided and why. The tokens live in `:root` of `js/app/app.css`; the files are made by `tools/fonts.py`.
 
 ## The family "FF Maru"
 One family for everything, in three weights, built from three free ones:

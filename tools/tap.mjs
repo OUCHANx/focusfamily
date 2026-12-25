@@ -1,39 +1,11 @@
 /* Shared helpers for browser tests that behave like a student: a local server without the live database, and taps that only count when the thing under the finger really is the thing that should be tapped. */
-import {chromium} from "playwright-core";
-import http from "http";
-import fs from "fs";
-import path from "path";
-import {fileURLToPath} from "url";
-export const ROOT = path.resolve(process.env.ROOT || path.join(path.dirname(fileURLToPath(import.meta.url)), ".."));
-const MIME = {
-	".html": "text/html; charset=utf-8",
-	".js": "text/javascript",
-	".json": "application/json",
-	".css": "text/css",
-	".webp": "image/webp",
-	".png": "image/png"
-};
+import {ROOT, launch, ready, site, still, up} from "./lib/app.mjs";
+export {ROOT, launch, ready, still, up};
 export const wait = ms => new Promise(r => setTimeout(r, ms));
-export function serve(config = "window.FOCUSFAMILY_CONFIG={};") {
-	const srv = http
-		.createServer((q, s) => {
-			const u = decodeURIComponent(new URL(q.url, "http://x").pathname);
-			if (u === "/config.js") {
-				s.writeHead(200, {"content-type": "text/javascript"});
-				return s.end(config);
-			}
-			const f = path.join(ROOT, u.endsWith("/") ? u + "index.html" : u);
-			if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) {
-				s.writeHead(404);
-				return s.end();
-			}
-			s.writeHead(200, {"content-type": MIME[path.extname(f)] || "application/octet-stream"});
-			fs.createReadStream(f).pipe(s);
-		})
-		.listen(0);
-	return {url: `http://127.0.0.1:${srv.address().port}/`, close: () => srv.close()};
+export function serve(config) {
+	const srv = site({config});
+	return {url: `http://127.0.0.1:${srv.port}/`, close: () => srv.close()};
 }
-export const launch = () => chromium.launch(process.env.CHROME ? {executablePath: process.env.CHROME} : {channel: "chrome"});
 /* LIGHT=1 (tools/ci.mjs): the app remembers that this machine was slow with 3D and starts in its light quality, as it does by itself on a weak phone.
    For machines that draw 3D without a graphics chip; words, buttons and steps are the same. */
 export const light = ctx =>
@@ -74,8 +46,8 @@ class Tapper {
 	/* where a finger would go for this element, and what is really there */
 	aim(sel) {
 		return this.p.evaluate(s => {
-			/* letters that arrive late move everything under the finger */
-			if (document.fonts.status !== "loaded") return {why: "waits for the letters"};
+			/* letters that arrive late move everything under the finger. Each file is asked: the word for all of them (document.fonts.status) stays "loading" as long as a slow computer has a picture to draw */
+			if ([...document.fonts].some(f => f.status === "loading")) return {why: "waits for the letters"};
 			const e = [...document.querySelectorAll(s)].find(x => x.getClientRects().length),
 				r = e?.getBoundingClientRect();
 			if (!e || !r.width || getComputedStyle(e).visibility === "hidden") return {why: "is not on screen"};
@@ -113,6 +85,10 @@ class Tapper {
 		} catch (e) {
 			throw new Error("never happened: " + (what || String(fn).slice(0, 90)));
 		}
+	}
+	/* the 3D picture stands: "town", "home", "room:cafe" (lib/app.mjs) */
+	ready(what, ms) {
+		return ready(this.p, what, ms);
 	}
 	box(sel) {
 		return this.p.evaluate(s => {

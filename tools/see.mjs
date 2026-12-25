@@ -34,9 +34,28 @@ export const SEE = {
 	"設定 data": "#set-data",
 	これまで: "#lgAllP"
 };
-/* runs inside the page: is one of them really there to be seen? "#hudL:says(集中中)" must also show these words */
-export const seen = sel =>
-	sel.split(", ").some(one => {
+/* what is different where a device draws no 3D (NO3D=1 or OLD=…): the card with the places and the seats stands there */
+export const FLAT = {
+	町: "#no3d:says(入れる場所)",
+	マイホーム: "#no3d:says(家の机に座れます)",
+	見取り図: ""
+};
+/* runs inside the page: is one of them really there to be seen? "#hudL:says(集中中)" must also show these words.
+   It must not lie behind something else either (once the card of a person stood behind the list of seats, only its ✕ was seen): of 25 places on it at least every fourth is its own */
+export const seen = sel => {
+	const top = e => {
+		if (getComputedStyle(e).pointerEvents === "none") return true;
+		const r = e.getBoundingClientRect(),
+			x0 = Math.max(0, r.left),
+			y0 = Math.max(0, r.top),
+			w = Math.min(innerWidth, r.right) - x0,
+			h = Math.min(innerHeight, r.bottom) - y0;
+		let own = 0;
+		for (let i = 0; i < 25; i++) own += e.contains(document.elementFromPoint(x0 + (w * ((i % 5) + 0.5)) / 5, y0 + (h * (Math.floor(i / 5) + 0.5)) / 5));
+		return w > 0 && h > 0 && own > 6;
+	};
+	return sel.split(", ").some(one => {
 		const [, css, words] = one.match(/^(.*?)(?::says\((.*)\))?$/);
-		return [...document.querySelectorAll(css)].some(e => e.checkVisibility({opacityProperty: true, visibilityProperty: true}) && e.getBoundingClientRect().width > 0 && (!words || e.innerText.includes(words)));
+		return [...document.querySelectorAll(css)].some(e => e.checkVisibility({opacityProperty: true, visibilityProperty: true}) && e.getBoundingClientRect().width > 0 && (!words || e.innerText.includes(words)) && top(e));
 	});
+};

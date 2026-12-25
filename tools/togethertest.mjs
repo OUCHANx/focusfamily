@@ -1,7 +1,7 @@
 /* What brings people together, with two browsers against the stand-in server: node togethertest.mjs [12b|12|11] [pics]
    はじめる goes where people are, the sample people and the numbers, いっせいスタート (waiting, the server's clock, starting and ending together, a locked phone, coming late,
    leaving, the own start), and the notifications. 11 = a database without schema12.sql: nothing of the shared start is shown. */
-import {MODE, NEW, API, W, until, ok, user, online, world, said, ghost, pic, over} from "./roomlab.mjs";
+import {MODE, NEW, W, until, ok, user, online, world, said, ghost, pic, over} from "./roomlab.mjs";
 const HALF = 30 * 60e3,
 	DONE = [{start: Date.now() - 864e5, end: Date.now() - 864e5 + 25 * 60e3, min: 25, mode: 25, subj: "数学", map: "grand"}],
 	/* somebody who has studied before: the shared start is not offered on the first day */
@@ -104,7 +104,8 @@ await ok("with somebody real beside me it says いっしょに", (await label(A)
 await pic(A, "shared-focus");
 
 /* the phone of B is locked over the end; A ends in time */
-await world(24.9, A, B);
+/* the steps before may have taken a minute on a busy computer: six seconds are left, whatever they took */
+await world(24.9 - (await S(A)).min, A, B);
 await until(async () => (await S(A)).phase === "break", 20e3);
 a = await S(A);
 await ok("the session ends after 25 minutes, the break runs to the next start", a.phase === "break" && (await last(A)) === 25 && a.brk > 2 && a.brk <= 5.1 && (await A.evaluate(() => { const x = (__t.S.breakEnd + __t.Presence.offset) % 18e5; return x < 3e3 || x > 1797e3; })), JSON.stringify(a) + (await last(A)));

@@ -4,19 +4,19 @@
    a third student in the room sees nothing of it; a block ends it at once; a server without schema11.sql means stamps only.
    A stranger's free nickname is not shown beside a stamp; words go to the readers named on the panel and to nobody who sat down since.
    Also: the newest line is in sight on every size, the report question inside the panel, keyboard use, words being typed survive new messages, reports, the operator's ban, students under 13. */
-import {chromium} from 'playwright-core';import http from 'http';import fs from 'fs';import path from 'path';import {spawn} from 'child_process';import {fileURLToPath} from 'url';
-const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),ARG=process.argv.slice(2),MODE=/^\d+b?$/.test(ARG[0]||'')?ARG.shift():'12b',OUT=ARG[0]||path.join(ROOT,'tools','shots');fs.mkdirSync(OUT,{recursive:true});
+import {ROOT,launch,site as serve} from './lib/app.mjs';import {program} from './parts.mjs';import http from 'http';import fs from 'fs';import path from 'path';import {spawn} from 'child_process';
+const ARG=process.argv.slice(2),MODE=/^\d+b?$/.test(ARG[0]||'')?ARG.shift():'12b',OUT=ARG[0]||path.join(ROOT,'tools','shots');fs.mkdirSync(OUT,{recursive:true});
 const NEW=+process.env.CHAT_PORT||8792,OLD=NEW+1,W=ms=>new Promise(r=>setTimeout(r,ms)),errs=[];let bad=0;
 const ok=(n,got,want=true)=>{const p=JSON.stringify(got)===JSON.stringify(want);if(!p)bad++;console.log(`${p?'ok  ':'FAIL'} ${n}${p?'':` → got ${JSON.stringify(got)}, want ${JSON.stringify(want)}`}`)};
 const mock=(port,env={})=>new Promise((yes,no)=>{const c=spawn('node',[path.join(ROOT,'tools','mock-supabase.mjs')],{env:{...process.env,MOCK_PORT:port,...env},stdio:['ignore','pipe','inherit']});c.stdout.on('data',d=>/mock on/.test(d)&&yes(c));c.on('exit',x=>x&&no(new Error('mock '+port+' ended')))});
 const mocks=await Promise.all([mock(NEW,{FF_SQL_MAX:MODE}),mock(OLD,{FF_SQL_MAX:10})]);
 /* one site per stand-in: the first has the schema files up to the one asked for, the second stops at schema10.sql */
-const site=api=>http.createServer((q,s)=>{const u=decodeURIComponent(new URL(q.url,'http://x').pathname);if(u==='/config.js'){s.end(`window.FOCUSFAMILY_CONFIG={supabaseUrl:"http://localhost:${api}",supabaseKey:"test"};`);return}const f=path.join(ROOT,u==='/'?'index.html':u);if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){s.writeHead(404);return s.end()}s.writeHead(200,{'content-type':f.endsWith('.js')||f.endsWith('.mjs')?'text/javascript':f.endsWith('.html')?'text/html':f.endsWith('.css')?'text/css':'application/octet-stream'});fs.createReadStream(f).pipe(s)}).listen(0);
-const sN=site(NEW),sO=site(OLD),b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{channel:'chrome'});
+const site=port=>serve({api:`http://localhost:${port}`});
+const sN=site(NEW),sO=site(OLD),b=await launch();
 const user=async(srv,nick,seat,vp,birth='2008-04')=>{const phone=vp[0]<500||vp[1]<500,ctx=await b.newContext({viewport:{width:vp[0],height:vp[1]},bypassCSP:true /* the stand-in has another address than the one the page allows */,isMobile:phone,hasTouch:phone,locale:'ja-JP',timezoneId:'Asia/Tokyo'});
   await ctx.addInitScript(([n,s,bd])=>{if(!localStorage.getItem('focusfamily.v1.prefs'))localStorage.setItem('focusfamily.v1.prefs',JSON.stringify({nick:n,onboarded:true,helloD:'2999-12-31',hintN:9,coach:9,birth:bd,chatYes:true,avatar:{hair:0,hc:1,skin:0},city:false,map:'grand',seat:s}))    /* somebody who uses the screen: the news come every few seconds (after some minutes without a touch the app asks less often) */
     setInterval(()=>dispatchEvent(new Event('pointerdown')),10e3)},[nick,seat,birth]);
-  const p=await ctx.newPage();p.nick=nick;p.phone=phone;p.api=srv===sN?NEW:OLD;p.on('pageerror',e=>errs.push(nick+': '+e.message));p.on('dialog',d=>{errs.push(nick+': browser pop-up '+d.message());d.accept()});await p.goto(`http://localhost:${srv.address().port}/index.html#room`);return p};
+  const p=await ctx.newPage();p.nick=nick;p.phone=phone;p.api=srv===sN?NEW:OLD;p.on('pageerror',e=>errs.push(nick+': '+e.message));p.on('dialog',d=>{errs.push(nick+': browser pop-up '+d.message());d.accept()});await p.goto(`http://localhost:${srv.port}/index.html#room`);return p};
 const until=async(f,ms=30000)=>{const t=Date.now();for(;;){let v;try{v=await f()}catch(e){}if(v)return v;if(Date.now()-t>ms)return v;await W(300)}};
 /* a call to the stand-in as this student */
 const rpc=(p,fn,args={})=>p.evaluate(async([api,fn,args])=>{const k=Object.keys(localStorage).find(k=>/^sb-.*-auth-token$/.test(k)),tok=JSON.parse(localStorage.getItem(k)).access_token;return(await fetch(`http://localhost:${api}/rest/v1/rpc/${fn}`,{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+tok},body:JSON.stringify(args)})).json()},[p.api,fn,args]);
@@ -48,7 +48,7 @@ const lineSeen=p=>p.evaluate(()=>{const l=[...document.querySelectorAll('.ch-lis
 const names=p=>p.evaluate(()=>[...new Set([...document.querySelectorAll('.ch-list li:not(.ch-empty)>b')].map(x=>x.textContent))]);
 const seated=p=>until(async()=>(await rpc(p,'send_room_message',{p_room:'grand-1',p_kind:'stamp',p_body:'bad'}))==='invalid'&&(await rpc(p,'handle_of',{p_user:null}),true));
 try{
-  {const keys=f=>[...fs.readFileSync(path.join(ROOT,f),'utf8').match(/const STAMPS = \{([\s\S]*?)\}/)[1].matchAll(/(s\d+): "([^"]*)"/g)].map(m=>m[1]+m[2].replace('|','')).sort();ok('the operator page knows the same twelve stamps',[keys('index.html').length,keys('admin.html')],[12,keys('index.html')])}
+  {const keys=f=>[...(f==='index.html'?program(ROOT):fs.readFileSync(path.join(ROOT,f),'utf8')).match(/const STAMPS = \{([\s\S]*?)\}/)[1].matchAll(/(s\d+): "([^"]*)"/g)].map(m=>m[1]+m[2].replace('|','')).sort();ok('the operator page knows the same twelve stamps',[keys('index.html').length,keys('admin.html')],[12,keys('index.html')])}
   const A=await user(sN,'あお',3,[390,844]);await ready(A);const B=await user(sN,'びー',5,[1280,800]);await ready(B);const C=await user(sN,'しー',7,[390,664]);await ready(C);
   for(const p of[A,B,C]){await seated(p);p.h=(await rpc(p,'my_profile',{p_name:p.nick,p_color:'#112233',p_country:''})).handle}await W(5000);
   /* 1. three strangers */

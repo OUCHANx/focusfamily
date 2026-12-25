@@ -1,4 +1,4 @@
-/* The shared parts of all screens, as text for innerHTML. What each one looks like stands at the end of the style sheet in index.html (classes u-…);
+/* The shared parts of all screens, as text for innerHTML. What each one looks like stands at the end of js/app/app.css (classes u-…);
    tools/parts.html shows them all, docs/design/component-guidelines.md has a snippet of each. Words are made safe here (names of people come from outside);
    what is called html, pic or go is put in as it is. at: attributes of the element, already safe, like 'data-a="open" id="x"'. */
 import {icon} from "./icons.js";
@@ -27,7 +27,7 @@ export const group = (title, rows, ic) => `<section class="u-group">${title ? `<
 
 /* somebody: state is focus, break, on or off; pic is an <img> or a drawing of the character, without it the figure on the own colour */
 export const person = ({name, state = "off", say, pic, color, right = "", at, tag = at ? "button" : "div"}) =>
-	`<${tag} class="u-row u-person"${tag === "button" ? ' type="button"' : ""} ${at || ""}><span class="u-face" data-state="${state}"${hex(color) ? ` style="--c:${color}"` : ""}>${pic || icon("person")}</span><span class="u-txt"><b>${esc(name)}</b>${say ? `<small>${esc(say)}</small>` : ""}</span>${right}</${tag}>`;
+	`<${tag} class="u-row u-person"${tag === "button" ? ' type="button"' : ""} ${at || ""}><span class="u-face" data-state="${esc(state)}"${hex(color) ? ` style="--c:${color}"` : ""}>${pic || icon("person")}</span><span class="u-txt"><b>${esc(name)}</b>${say ? `<small>${esc(say)}</small>` : ""}</span>${right}</${tag}>`;
 
 /* ともる says something: praise, a hint, an empty list. At most one on a screen, at most one button */
 export const say = (text, {mood = "happy", title, btn, at = "", main} = {}) =>

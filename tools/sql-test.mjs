@@ -7,7 +7,7 @@
    Add a check here whenever a schema file adds a function. schema2.sql runs with stand-ins for crypt/gen_salt; the operator
    password is set before it runs, so the test also proves that running schema2.sql again does not overwrite it.
    The word-filter sentences live in tools/filter-fixture.json. */
-import {PGlite} from '@electric-sql/pglite';import fs from 'fs';import {SQL_DIR as D,schemaFiles,sqlOf,boot} from './sql-env.mjs';import {spawn} from 'child_process';import {fileURLToPath} from 'url';
+import {PGlite} from '@electric-sql/pglite';import fs from 'fs';import {program} from './parts.mjs';import {SQL_DIR as D,schemaFiles,sqlOf,boot} from './sql-env.mjs';import {spawn} from 'child_process';import {fileURLToPath} from 'url';
 if(!process.argv[2]){const run=m=>new Promise(res=>{let o='';const c=spawn(process.execPath,[fileURLToPath(import.meta.url),m]);for(const s of[c.stdout,c.stderr])s.on('data',x=>o+=x);c.on('close',code=>res([m,o,code]))});
   const rs=await Promise.all(['12','13','14'].map(run));for(const[m,o]of rs)console.log(`===== ${m==='14'?'schema14':'up to schema'+m} =====\n${o}`);const bad=rs.filter(x=>x[2]).map(x=>x[0]);console.log(bad.length?`FAILED: ${bad}`:'all runs passed');process.exit(bad.length?1:0)}
 if(process.argv[2]==='14')await import('./sql-test14.mjs');
@@ -894,7 +894,7 @@ if(M13){
 
     const A=await mk('あやか'),B=await mk('ぶんた'),C=await mk('ちひろ'),K=await mk('けいこ','under');for(const[p,s]of[[A,1],[B,3],[C,5],[K,7]])await sit(W,p,s);
     await call(A,'ask_friend',{handle:B.h});await call(B,'respond_friend',{handle:A.h,accept:true});
-    if(closed){const care=JSON.parse(fs.readFileSync(new URL('./care-fixture.json',import.meta.url),'utf8')),src=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8'),talk=new Function(src.slice(src.indexOf('const CARE = (() => {'),src.indexOf('const plain = s =>'))+';return careTalk')();
+    if(closed){const care=JSON.parse(fs.readFileSync(new URL('./care-fixture.json',import.meta.url),'utf8')),src=program(),talk=new Function(src.slice(src.indexOf('const CARE = (() => {'),src.indexOf('const plain = s =>'))+';return careTalk')();
       const sql=async a=>(await rows('select _care(x) v from unnest($1::text[]) with ordinality t(x,i) order by i',[a])).map(r=>r.v);
       ok('care: every sentence of the list, and no study talk or insult',[(await sql(care.care)).every(Boolean),(await sql([...care.ordinary,...care.hostile])).some(Boolean)],[true,false]);
       /* the words of the page and of the server must stay the same: pieces of the sentences put together anew */

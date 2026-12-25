@@ -1,6 +1,6 @@
 # Rewards: today's goal, small tasks, the week, the sums
 
-What a student gets, when, and why. The rules stand in `js/day.js`, `js/journey.js` and `js/quests.js` (no screen, no storage: it is handed the records and answers), the screen in `index.html` (`const Day`, `today's goal on the screen`). `node tools/daytest.mjs` checks both. Change the numbers here and there in the same commit.
+What a student gets, when, and why. The rules stand in `js/day.js`, `js/journey.js` and `js/quests.js` (no screen, no storage: it is handed the records and answers), the screen in `js/app/records.js` (`Day`) and `js/app/today.js`. `node tools/daytest.mjs` checks both. Change the numbers here and there in the same commit.
 
 ## The three rules behind it
 1. **It is fine to stop.** Every day has an end that can be reached. When the goal is reached the app says so and does not ask for more: from that card on the quiet answer is the blue one, no next station is named, and the break ends with ここまでにしますか？.
@@ -49,7 +49,7 @@ One per minute, and a bonus for finishing:
 - Why: with the same bonus for every length, five sessions of 5 minutes paid more than twice as much as one of 25.
 
 ## Records typed in, corrected, deleted
-- 記録を足す in 記録: subject, minutes (1 to 600), day, note, how it went; marked 手入力. It counts in the student's own sums, the goal, the week and the subject goals, never for あかり, places, looks, quests, the story, the profile or a ranking, and it is never sent (`timed` in `index.html` = the records without them).
+- 記録を足す in 記録: subject, minutes (1 to 600), day, note, how it went; marked 手入力. It counts in the student's own sums, the goal, the week and the subject goals, never for あかり, places, looks, quests, the story, the profile or a ranking, and it is never sent (`timed` in `js/app/records.js` = the records without them).
 - Every record can be corrected. A measured one can only become shorter (its first length stays in `was`). Deleting has 元に戻す for 5 seconds. あかり that were paid stay; places and looks follow the records; a stamp that is not true any more goes unless it was paid.
 - A record that was sent is deleted on the server (`delete_session`, schema14.sql) and sent again under the same id when it still exists. Until there is a connection and the function, the ids wait (`sessdel`).
 
@@ -58,7 +58,7 @@ One per minute, and a bonus for finishing:
 - A thing is only paid when the student did it: the furniture of a new home (`STARTER`) does not count as placed.
 - One tap, never needed: よくできた / まあまあ / 難しかった (`feel` in the record, only on the device, no あかり for it), and the to-do of the session with a box to tick. Not on the very first card.
 - Quests that are finished are paid in the same card, together with the tasks (`Day.card`, `Quests.settle`): three lines at most, one on a low screen. What was finished without a session can still be taken in the quest book.
-- **One offer on a card**, the first of the list `OFFERS` in `index.html` that is due: a new part of the story, backup, home screen, exam date (受験, three cards at most), a plan for tomorrow, the way to My Home. A new offer goes into this list and nowhere else.
+- **One offer on a card**, the first of the list `OFFERS` in `js/app/reward.js` that is due: a new part of the story, backup, home screen, exam date (受験, three cards at most), a plan for tomorrow, the way to My Home. A new offer goes into this list and nowhere else.
 - **The first reward** is three short cards (`First`): what was earned and what あかり are for; the character is born and gets a name (it stays on the device, `prefs.spName`); tomorrow, and what is open now. とばす and ✕ end them.
 - **Until the first finished session** there is no wallet, no dot for quests and no store in その他.
 

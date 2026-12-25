@@ -1,7 +1,7 @@
 # Bundle chosen KayKit (CC0, Kay Lousberg) models into assets/kaykit.glb, one named object per model, textures embedded.
 # Run: Blender -b -P tools/blender/kaykit.py -- <packs folder> assets/kaykit.glb
 # Packs: github.com/KayKit-Game-Assets/KayKit-Furniture-Bits-1.0, -Restaurant-Bits-1.0, -City-Builder-Bits-1.0 (all CC0).
-# The colours of the packs are louder than ours: tint() pulls their pictures towards the palette of the app (PAL in index.html). It runs when the plain file gets its
+# The colours of the packs are louder than ours: tint() pulls their pictures towards the palette of the app (PAL in js/app/scene3d.js). It runs when the plain file gets its
 # soft shade (tools/build-assets.sh kaykit -> shade.py), so tools/models/kaykit.glb keeps the colours of the packs.
 import bpy, sys, os, re, mathutils
 

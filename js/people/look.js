@@ -149,7 +149,7 @@ function person(kind, color, {pars = "", base = "", over = "", uniforms = {}, ke
 		m = new THREE.MeshLambertMaterial({color}),
 		O = Object.entries(own),
 		id = kind + key + (limb ? "limb" : "");
-	/* byLamp: the light of the lamps is already in here; person: nothing of the furniture (index.html) */
+	/* byLamp: the light of the lamps is already in here; person: nothing of the furniture (js/app/scene3d.js) */
 	m.userData = {uniforms, own, limb, again, key: id + group, byLamp: true, person: true};
 	m.onBeforeCompile = s => {
 		Object.assign(s.uniforms, uniforms, {uBackD: BACK.dir, uBackC: BACK.col, uLamp: LAMP}, limb ? {uLimb: limb} : {}, press || {}, bones || {});

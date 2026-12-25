@@ -53,7 +53,7 @@ Each item is a yes/no check. "Auto" = measured by `tools/audit.mjs` or `tools/ch
 42. Large text (≥ 24px or ≥ 18.66px bold) ≥ 3:1 (auto). [W]
 43. Icons, borders that identify controls and focus rings ≥ 3:1. [W 1.4.11]
 44. Text on photos/3D has a solid or near-opaque backing. [R]
-45. The blue `--lamp` used only for actions/selection. [D][FF]
+45. The blue `--accent` used only for actions/selection. [D][FF]
 46. Yellow only for rewards, the ball of the timer and small marks, never for a main button. [FF]
 47. State colours always paired with icon or text. [W 1.4.1]
 48. No purple-blue gradients; gradients only within 30° hue. [A][R]

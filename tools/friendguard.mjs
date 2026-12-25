@@ -1,7 +1,7 @@
 /* What must never happen in the circle of friends (schema14.sql, schema15.sql), with two students against the stand-in server: a cheer from somebody under 13 to a stranger, a promise in the past, a second cheer on a day,
    a friend who was blocked or is no friend any more in a reminder, names of friends under the parents' lock, a cheer told twice in two tabs, an open chat during the promise of a group, a tap without a connection that says nothing.
    node friendguard.mjs [15 | 14]. 14: before supabase/update.sql has run; two of the rules need the new file and are left out there */
-import {ok,user,online,until,over,API,OUT,MODE,W,world,ghost,mock_} from './roomlab.mjs';import path from 'path';
+import {ok,user,online,until,over,API,OUT,MODE,W,world,mock_} from './roomlab.mjs';import path from 'path';
 const sql=async q=>{const r=await(await fetch(API+'/mock/sql',{method:'POST',body:q})).json();if(r.message)throw new Error(r.message+': '+q.slice(0,160));return r},uid=p=>p.evaluate(()=>__t.Presence.uid),shot=(p,n)=>p.screenshot({path:path.join(OUT,`guard-${MODE}-${n}.png`)});
 const T=async(n,f)=>{try{await f()}catch(e){await ok(n+' stopped',false,e.message.slice(0,300))}},NEWDB=+MODE>=15;
 const msgs=p=>p.evaluate(()=>__t.msgs.splice(0)),txt=(p,s)=>p.evaluate(s=>document.querySelector(s)?.innerText||'',s);

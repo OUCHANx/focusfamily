@@ -10,7 +10,7 @@ process.env.W ||= "800";
 process.env.H ||= "500";
 const {serve, launch, shoot} = await import("../scenes.mjs");
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.join(HERE, "../.."), OUT = path.join(HERE, "../shots/look");
-const srv = await serve(ROOT), b = await launch(), url = `http://127.0.0.1:${srv.address().port}`;
+const srv = serve(ROOT), b = await launch(), url = `http://127.0.0.1:${srv.port}`;
 /* where the picture is cut out, in points of the 800x500 page: face, book, window */
 const [x, y, w, h] = (process.env.CUT || "263,108,320,200").split(",").map(Number);
 for (const look of ["clear", "retro"]) {

@@ -13,12 +13,23 @@ export {three, peopleParts, placeParts, fetchRoomsAhead};
      town    plaza.glb + plaza.json, houses.glb, bld/library.glb
      rooms   props.glb, kaykit.glb, kit.glb         rooms and My Home; fetched quietly once the town stands still
    Fallbacks when a file fails: people of simple shapes built in code (js/people/plain.js), town.glb (the older village city()).
+   Chrome before 97 does not know the word 'wasm-unsafe-eval' of the policy line and runs no WebAssembly on this page. It cannot open a packed file, so none is loaded, and the shapes built in code stand there.
    A group that failed is asked for again the next time a scene is built. docs/design/3d-budget.md holds the size limits. */
+const unpacks = () => {
+	try {
+		/* the smallest program there is */
+		return !!new WebAssembly.Module(Uint8Array.of(0, 97, 115, 109, 1, 0, 0, 0));
+	} catch (e) {
+		return false;
+	}
+};
 let glbP = null;
 const glbLoader = () =>
 	(glbP ||= Promise.all([
 		import("three/addons/loaders/GLTFLoader.js"),
-		import("three/addons/libs/meshopt_decoder.module.js")
+		unpacks()
+			? import("three/addons/libs/meshopt_decoder.module.js")
+			: Promise.reject(Error("no WebAssembly"))
 	])
 		.then(([{GLTFLoader}, {MeshoptDecoder}]) => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder))
 		.catch(e => {

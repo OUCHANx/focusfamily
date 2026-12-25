@@ -120,6 +120,7 @@ const sheet = (name, css) => {
 				k = s.slice(0, i).trim(),
 				v = s.slice(i + 1);
 			if (at && i > 0) {
+				if (!asked && ["rotate", "translate", "scale"].includes(k)) fail(at0, `${k}: Chrome knows it as a line of its own since 104. Write transform`);
 				if (!asked) for (const [q, since] of CSS.value) if (q.test(v) && (/var\(/.test(v) || !at.seen.has(k))) say(s, since, /var\(/.test(v) ? "A line with var() is never skipped, the property ends up empty: put it into @supports" : "Put an older line before it");
 				if (/::backdrop/.test(at.s) && /var\(--[\w-]+\)/.test(v)) say(`${at.s} {${s}}`, "17.4", "Before, the ground behind a dialog knows no token: give var() a second value");
 				at.seen.add(k);

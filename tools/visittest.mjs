@@ -313,6 +313,32 @@ if (PART === "no") {
 	await S.evaluate(h => __t.Visit.go(h), h);
 	await stay("…and nobody else gets in");
 	await pals(Y, S);
+	/* the question on small screens */
+	await sql("delete from homes");
+	await Y.evaluate(() => {
+		__t.Visit.asked = false;
+		__t.Visit.put = 0;
+		__t.goPlace("my");
+	});
+	await Y.evaluate(() => __t.Visit.state());
+	for (const [w, h] of [[320, 568], [844, 390]]) {
+		await Y.setViewportSize({width: w, height: h});
+		await Y.evaluate(() => ((__t.Visit.put = 0), (document.getElementById("bcard").hidden = true), __t.Visit.card()));
+		await W(500);
+		const q = await Y.evaluate(() => {
+			const r = document.getElementById("bcard").getBoundingClientRect();
+			const g = document.createRange();
+			g.selectNodeContents(document.getElementById("bcT"));
+			const x = document.querySelector("#bcard .x").getBoundingClientRect(),
+				hit = [...g.getClientRects()].some(b => b.right > x.left && b.bottom > x.top && b.top < x.bottom);
+			return [...[r.top, r.bottom, r.left, r.right].map(Math.round), hit ? "the button lies on the title" : ""];
+		});
+		await ok(`the question fits at ${w}x${h}`, /見せますか/.test(await text(Y, "#bcard")) && q[0] >= 0 && q[1] <= h && q[2] >= 0 && q[3] <= w && !q[4], q.join());
+		await shot(Y, `ask-${w}`);
+	}
+	await Y.evaluate(() => (document.getElementById("bcard").hidden = true));
+	await Y.evaluate(() => __t.goPlace("city"));
+	await Y.evaluate(() => __t.Visit.show(true));
 	/* the lock for families */
 	await go(S);
 	await S.evaluate(() => {
@@ -332,6 +358,8 @@ if (PART === "no") {
 	await Y.evaluate(() => __t.Visit.send());
 	await go(S);
 	await ok("a garden with every place taken", (await S.evaluate(() => __t.Visit.of?.items.length)) === full.length, full.length);
+	await W(1200);
+	await shot(S, "full");
 	await S.evaluate(() => __t.Visit.end());
 	await ready(S, "town");
 	const N = await user("localhost", "のあ", {...base}, {vp: PHONE.viewport, q: "?3d", route: p => p.route(/three\.module|three\.core/, r => r.abort())});

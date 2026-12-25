@@ -13785,7 +13785,8 @@ body.fv .stage .sessbar #b-sess{
 }
 .stage .bcard.vs-c h3{
 	text-align:center;
-	padding-inline:var(--space-5)
+	/* as wide on both sides as the round button in the corner */
+	padding-inline:calc(var(--hit) - var(--space-1))
 }
 .stage .bcard.vs-c .acts .btn{
 	flex:1 1 0

@@ -289,6 +289,13 @@ const Visit = {
 	},
 	/* once a second (Presence). leaving: the page is being put away */
 	due(leaving) {
+		/* locked, stopped or no friend any more while the way was still going on */
+		if (
+			this.of &&
+			!switching &&
+			(!this.on || !Friends.list.some(f => f.state === "friend" && f.handle === this.of.handle))
+		)
+			this.end();
 		if (!this.on || !Presence.online) return;
 		if (this.mem.u && this.mem.u !== Presence.uid) this.mem = {};
 		const n = performance.now(),

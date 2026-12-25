@@ -164,6 +164,9 @@ async e(){
   const M2=await get(A,'mycity'),P2=await get(A,'prefs'),S2=await get(A,'sessions');ok(`e (${w}): changes of both tabs stay`,M2.akari===M.akari-100+25+1&&M2.inv.bench===1&&M2.inv.lamp===5&&P2.nick==='A'&&P2.dream==='B'&&S2.length===6,[M2.akari-M.akari,M2.inv,P2.nick,P2.dream,S2.length]);
   /* and at the very same moment, before any message between them arrives */
   await js(A,()=>{const raw=JSON.parse(localStorage.getItem('focusfamily.v1.mycity'));raw.akari+=40;localStorage.setItem('focusfamily.v1.mycity',JSON.stringify(raw));MC.akari-=10;saveMC()});ok(`e (${w}): amounts add up`,(await get(A,'mycity')).akari===M2.akari+30);
+  /* a page that the browser had put away as a whole (a link, and back) heard nothing: it looks again when it comes back */
+  await js(A,()=>{const k='focusfamily.v1.prefs',raw=JSON.parse(localStorage.getItem(k));raw.dream='C';localStorage.setItem(k,JSON.stringify(raw))});const old=await js(A,()=>P.dream);await js(A,()=>dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true})));
+  ok(`e (${w}): a page that comes back looks again`,old==='B'&&(await js(A,()=>P.dream))==='C',[old,await js(A,()=>P.dream)]);
   /* the owner closes the page in the middle: opening again just goes on */
   if(locks){await js(B,()=>{const el=document.getElementById('reward');el.hidden=true;S.phase='idle';saveS()});await start(B);await W(400);await B.reload();await W(2500);ok('e: reloading the owner goes on without a question',await js(B,()=>S.phase==='focus'&&!Tabs.other)&&await openDlg(B)==='',await openDlg(B));}
   await c.close();

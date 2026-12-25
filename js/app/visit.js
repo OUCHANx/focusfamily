@@ -168,7 +168,8 @@ const Visit = {
 		}
 		this.going = true;
 		this.back = false;
-		return (this.trip = this.setOut(h, clear));
+		/* what there is to say is said when the cover has gone */
+		return (this.trip = this.setOut(h, clear).then(k => k && msg(k)));
 	},
 	async setOut(h, clear) {
 		/* on a slow line the way begins before the answer is there: a tap that shows nothing is pressed twice */
@@ -188,16 +189,16 @@ const Visit = {
 					this.on && !No3D.why
 						? this.read(await Promise.race([Circle.rpc("home_visit", {p_who: h}), stop]), h)
 						: null;
-			if (this.back) return;
+			if (this.back) return "";
 			if (!g) {
 				this.open = this.open.filter(x => x !== h);
 				Object.assign(this, {openAt: -1e9, openWas: 0});
 				Friends.soft();
-				return msg("vsNo");
+				return "vsNo";
 			}
 			this.looks.set(h, g.look);
 			/* the answer took a moment: a session may have begun, or the student has gone somewhere else */
-			if (switching || this.busy()) return;
+			if (switching || this.busy()) return "";
 			start(g);
 			await walk(() => {
 				g.chair = this.of ? this.of.chair : P.seat;
@@ -206,14 +207,18 @@ const Visit = {
 				this.guest = g;
 				setPlace({home: true, desk: false, visit: true}, {keep: false});
 			});
-			if (!this.of) return;
-			if (this.back) return await this.leave();
+			if (!this.of) return "";
+			if (this.back) {
+				await this.leave();
+				return "";
+			}
 			if (No3D.why) {
 				await this.leave();
-				return msg("vsNo");
+				return "vsNo";
 			}
-			this.at = this.openAt = performance.now();
+			this.openAt = performance.now();
 			Toast.say(t("vsHome", {n: this.name(g)}), document.body);
+			return "";
 		} finally {
 			this.going = false;
 			clearTimeout(late);

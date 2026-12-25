@@ -133,7 +133,8 @@ try {
 			"on its side all three groups and the news fit above the bar, nothing lies over another",
 			await v.p.evaluate(() => {
 				const top = document.querySelector("#menu").getBoundingClientRect().top,
-					l = [...document.querySelectorAll("#drawer .more button")],
+					/* さつえい is there only at a seat */
+					l = [...document.querySelectorAll("#drawer .more button")].filter(e => e.offsetWidth),
 					r = l.map(e => e.getBoundingClientRect()),
 					n = document.querySelector("#newsC").getBoundingClientRect(),
 					hit = l.filter((e, i) => !e.contains(document.elementFromPoint(r[i].x + r[i].width / 2, r[i].y + r[i].height / 2)));

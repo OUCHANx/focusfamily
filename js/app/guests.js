@@ -1,6 +1,5 @@
 /* The two people of a visit: the friend waits in front of the house and waves, the student comes up the path from the gate. */
 /* ---- links: written by tools/fmt.mjs ---- */
-import {esc} from "./base.js";
 import {P, myLook, t} from "./prefs.js";
 import {REDUCED} from "./shop.js";
 import {Visit} from "./visit.js";
@@ -312,16 +311,10 @@ function guests(site, my) {
 		nod = {g, at: performance.now()};
 		site.request("life");
 	};
+	/* where the two names stand, as plain text: scene3d.js makes them safe for the page */
 	my.tags = () => [
-		{
-			key: "v:you",
-			x: you.x,
-			y: you.top,
-			z: you.z,
-			cls: "friend sign",
-			html: `<b>${esc(Visit.name(host))}</b>`
-		},
-		{key: "v:me", x: me.x, y: me.top, z: me.z, cls: "me sign", html: `<b>${esc(P.nick || t("defName"))}</b>`}
+		{key: "v:you", x: you.x, y: you.top, z: you.z, cls: "friend sign", name: Visit.name(host)},
+		{key: "v:me", x: me.x, y: me.top, z: me.z, cls: "me sign", name: P.nick || t("defName")}
 	];
 	/* ms until the next picture and its reason ("step": somebody moves over the ground, the shadows with them) */
 	my.beat = quiet => {

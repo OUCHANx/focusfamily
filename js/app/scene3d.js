@@ -3029,7 +3029,15 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 		tagEls = [];
 	tagBox.innerHTML = "";
 	const tagItems = () => {
-		if (visiting()) return my?.tags?.() || [];
+		if (visiting())
+			return (my?.tags?.() || []).map(n => ({
+				key: n.key,
+				x: n.x,
+				y: n.y,
+				z: n.z,
+				cls: n.cls,
+				html: `<b>${esc(n.name)}</b>`
+			}));
 		if (MY)
 			return [
 				{

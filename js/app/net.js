@@ -45,12 +45,13 @@ const ownHour = async r => {
 };
 /* … and when the server turns a pass away all the same (the clock was changed since), a new one is fetched: one for all calls that wait for it */
 let passing = null;
+const freshPass = async old => {
+	const {auth} = Presence.sb,
+		has = (await auth.getSession()).data.session?.access_token;
+	return has && has !== old ? has : (await auth.refreshSession()).data.session?.access_token;
+};
 const newPass = old =>
-	(passing ??= (async () => {
-		const {auth} = Presence.sb,
-			has = (await auth.getSession()).data.session?.access_token;
-		return has && has !== old ? has : (await auth.refreshSession()).data.session?.access_token;
-	})()
+	(passing ??= netEnd(freshPass(old))
 		.catch(() => "")
 		.finally(() => (passing = null)));
 const netFetch = async (url, o = {}, last) => {

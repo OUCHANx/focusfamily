@@ -190,6 +190,21 @@ for (const name of ["index.html", "admin.html", ...fs.readdirSync(path.join(ROOT
 		for (const p of open) if (FILES[p] || !mine.some(m => p.startsWith(m.split("*")[0]) && p.endsWith(m.split("*")[1]))) pattern(page, p, at(c));
 		if (!open.length) for (const x of found) file(f(x.text), at(c));
 	}
+	/* import(NAME) is seen from the folder of the part that says it, not from the page: "./vendor/…" would be js/app/vendor/… there. An address that stands in the import itself
+	   has been turned into one seen from the page (parts.mjs) and is looked at below */
+	for (const n of page.nodes) {
+		let arg = n.type === "ImportExpression" ? n.source : n.type === "CallExpression" && n.callee.type === "Import" ? n.arguments[0] : null;
+		if (!arg) continue;
+		/* what is hung on behind (?again=2) does not matter */
+		while (arg.type === "BinaryExpression") arg = arg.left;
+		if (arg.type === "StringLiteral") continue;
+		for (const x of strings(page, arg)) {
+			const p = x.text ?? x.any;
+			if (!p.startsWith(".")) continue;
+			const to = path.posix.join(path.posix.dirname(at(n).split(":")[0]), p.split(/[?*]/)[0]);
+			if (!fs.existsSync(path.join(ROOT, to))) wrong(`${at(n)}: import("${p}") is ${to}, which does not exist`);
+		}
+	}
 	for (const n of page.nodes) {
 		if (n.type === "StringLiteral" && OWN.test(n.value)) file(n.value, at(n), name.startsWith("js/") && n.value.startsWith("./") ? "js" : "");
 		if (n.type === "ObjectProperty" && OWN.test(n.key.value || "")) file(n.key.value, at(n));

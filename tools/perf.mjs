@@ -11,11 +11,12 @@
      node perf.mjs rooms        20 room changes: shapes, pictures, shaders, listeners and memory stay level
      node perf.mjs load         longest blocking tasks while the town is built (first visit and return); JS=1: with the drawing itself switched off, because without a graphics
                                 chip the processor paints every pixel, which no phone does
-     node perf.mjs speed [room] time per frame while the picture is pushed about (PHONE=1, CPU=4 as before)
+     node perf.mjs speed [town | room] pictures a second while the picture is pushed about (PHONE=1 a phone, CPU=4 a processor four times slower)
    ROOT=<other copy> measures that one (rooms and load only). Rules: docs/design/3d-budget.md */
 import path from "path";
 import {fileURLToPath} from "url";
 import sharp from "sharp";
+import {ready, still} from "./lib/app.mjs";
 import * as T from "./scenes.mjs";
 const ROOT = path.resolve(process.env.ROOT || path.join(path.dirname(fileURLToPath(import.meta.url)), ".."));
 const [what = "all", arg] = process.argv.slice(2), on = k => what === "all" || what === k;
@@ -109,8 +110,8 @@ if (on("lost")) {
 			};
 		}
 	};
-	const live = async (p, name) => {
-		await p.waitForFunction(() => window.__lostIn, null, {timeout: 60000}).catch(() => {}); await wait(9000); await closeAll(p); await touch(p); const c = await count(p, 1500);
+	const live = async (p, name, what) => {
+		await p.waitForFunction(() => window.__lostIn, null, {timeout: 60000}).catch(() => {}); await ready(p, what).catch(e => say(false, name, e.message)); await wait(1000); await closeAll(p); await touch(p); const c = await count(p, 1500);
 		const r = await p.evaluate(() => ({lostIn: window.__lostIn, canvases: document.querySelectorAll("#stage canvas:not(#mini):not(#globe)").length, loading: !!document.getElementById("loading")}));
 		/* only the 3D, photographed: how different its points are (0 = one empty colour) and how bright they are */
 		await p.addStyleTag({content: "body *{visibility:hidden!important}#stage canvas:not(#mini):not(#globe){visibility:visible!important}"}); await wait(300);
@@ -122,13 +123,13 @@ if (on("lost")) {
 	const cases = [["getActiveUniform", 5], ["getActiveUniform", 90], ["linkProgram", 2], ["texStorage2D", 2], ["drawElements", 1]];
 	for (const [fn, n] of cases) {
 		const p = await open({prefs: {map: "grand", seat: 9}, init: `(${arm})();window.__arm=["${fn}",${n}];`});
-		await live(p, `page start, lost in ${fn} ${n}`);
+		await live(p, `page start, lost in ${fn} ${n}`, "room:grand");
 	}
 	/* by the clock: town, then a room */
 	for (const ms of [60, 200, 500, 1000]) {
 		const p = await open({prefs: {city: true, seat: -1}, init: arm}); await drawn(p); await closeAll(p); await wait(800);
 		await p.evaluate(ms => { window.__ff.switchMap("cafe"); setTimeout(() => { const x = document.querySelector("#stage canvas").getContext("webgl2").getExtension("WEBGL_lose_context"); window.__lostIn = ms; x.loseContext(); setTimeout(() => x.restoreContext(), 400); }, ms); }, ms);
-		await live(p, `room opened, lost after ${ms} ms`);
+		await live(p, `room opened, lost after ${ms} ms`, "room:cafe");
 	}
 }
 if (on("bright")) for (const scene of arg && what === "bright" ? arg.split(",") : ["town", "grand", "light", "obs", "roof", "home"]) {
@@ -152,7 +153,7 @@ if (on("cost")) for (const scene of arg && what === "cost" ? [arg] : ["town", "g
 	await drawn(p); await wait(1500); await closeAll(p); if (seat) await p.evaluate(() => window.__ff.Map3D.setEye(true));
 	/* without a seat the app opens in the town: walk in */
 	else if (!town) await p.evaluate(k => window.__ff.switchMap(k), k);
-	await wait(4000); await p.evaluate(ms => window.__age(ms), town ? 21000 : 11000); await wait(800);
+	await ready(p, town ? "town" : "room:" + k); await still(p); await p.evaluate(ms => window.__age(ms), town ? 21000 : 11000); await wait(800);
 	const look = () => p.evaluate(() => [...window.__c, window.__ffDraw.n]), a = await look(); await wait(8000); const z = await look(), n = z[2] - a[2], calls = Math.round((z[0] - a[0]) / n), tris = Math.round((z[1] - a[1]) / n);
 	say(n > 3 && calls < 150 && tris < (town ? 300000 : 500000), scene + ": one frame, left alone", `${tris.toLocaleString("en-US")} triangles, ${calls} draw calls (average of ${n})`);
 	say(!p.errs.length, "no errors", p.errs.join(" | ").slice(0, 300)); await p.context().close();
@@ -164,7 +165,7 @@ if (on("full")) for (const seat of [false, true]) {
 		for (const [f, n, i] of [["drawElements", 1, 0], ["drawArrays", 2, 0], ["drawElementsInstanced", 1, 4], ["drawArraysInstanced", 2, 3]]) { const o = G[f]; G[f] = function (...a) { window.__c[0]++; if (a[0] === 4) window.__c[1] += (a[n] / 3) * (i ? a[i] : 1); return o.apply(this, a); }; }
 	}});
 	await drawn(p); await wait(1500); await closeAll(p); if (seat) await p.evaluate(() => window.__ff.Map3D.setEye(true)); else await p.evaluate(() => window.__ff.switchMap("grand"));
-	await wait(3000);
+	await ready(p, "room:grand"); await still(p);
 	const send = () => p.evaluate(() => { const c = (window.__ch ||= new BroadcastChannel("focusfamily-grand-1")), T = ["数学", "英語", "国語", "理科"]; for (let i = 0; i < 100; i++) if (i !== 9) c.postMessage({id: "full" + i * 7919, name: "生徒" + i, color: ["#3b4a7a", "#4e97e0", "#e4584f", "#f0b255"][i % 4], seat: i, solo: false, phase: i % 9 ? "focus" : "break", task: T[i % 4], since: Date.now() - i * 6e4, cc: "JP", ts: Date.now()}); });
 	await send(); await wait(5000); await send(); await wait(2000);
 	const n = await p.evaluate(() => window.__ff.Map3D.seatInfo().occ.filter(Boolean).length), one = await p.evaluate(async () => { await new Promise(r => setTimeout(r, 400)); const a = [...window.__c, window.__ffDraw.n]; await new Promise(r => setTimeout(r, 9000)); return [window.__c, a, window.__ffDraw.n].flat(); }), f = one[5] - one[4], calls = Math.round((one[0] - one[2]) / f), tris = Math.round((one[1] - one[3]) / f);
@@ -247,7 +248,7 @@ if (on("load")) for (const [name, o] of [["return visit, town", {prefs: {city: t
 	say(true, name, `scene after ${t} ms; ${l.length} long tasks, together ${l.reduce((x, y) => x + y, 0)} ms, longest ${l.slice(0, 6).join(", ")}`); await p.context().close();
 }
 if (what === "speed") {
-	const p = await open({prefs: {map: arg || "grand", seat: -1}, ...(process.env.PHONE ? {} : {ctx: {viewport: {width: 1280, height: 800}, deviceScaleFactor: 1, isMobile: false, hasTouch: false}})});
+	const p = await open({prefs: arg === "town" ? {city: true, seat: -1} : {map: arg || "grand", seat: -1}, ...(process.env.PHONE ? {} : {ctx: {viewport: {width: 1280, height: 800}, deviceScaleFactor: 1, isMobile: false, hasTouch: false}})});
 	if (process.env.CPU) await (await p.context().newCDPSession(p)).send("Emulation.setCPUThrottlingRate", {rate: +process.env.CPU});
 	await drawn(p); await closeAll(p); await wait(1500);
 	const c = await p.evaluate(async () => { const cv = document.querySelector("#stage canvas"), n0 = window.__ffDraw.n, t0 = Date.now(); for (let i = 0; Date.now() - t0 < 4000; i++) { cv.dispatchEvent(new WheelEvent("wheel", {deltaY: i % 2 ? 1 : -1, bubbles: true, cancelable: true})); await new Promise(r => requestAnimationFrame(r)); } return {frames: window.__ffDraw.n - n0, perSecond: +((window.__ffDraw.n - n0) / ((Date.now() - t0) / 1000)).toFixed(1)}; });

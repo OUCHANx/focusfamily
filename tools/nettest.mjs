@@ -7,7 +7,7 @@
    net      the 3D files do not arrive: honest text, retry brings the town; in a room a seat can be picked and the timer starts
    gl       the device cannot draw 3D: the text about the device, no retry button; seat and timer work
    offline  second visit without any connection: town and a session */
-import {ROOT,launch,site} from './lib/app.mjs';import fs from 'fs';import path from 'path';import {fileURLToPath} from 'url';const HERE=path.dirname(fileURLToPath(import.meta.url)),OUT=process.argv[2]||path.join(HERE,'shots','net');fs.mkdirSync(OUT,{recursive:true});
+import {ROOT,launch,ready,site} from './lib/app.mjs';import fs from 'fs';import path from 'path';import {fileURLToPath} from 'url';const HERE=path.dirname(fileURLToPath(import.meta.url)),OUT=process.argv[2]||path.join(HERE,'shots','net');fs.mkdirSync(OUT,{recursive:true});
 const ONLY=(process.env.ONLY||'').split(',').filter(Boolean),on=k=>!ONLY.length||ONLY.includes(k);
 const DB=fs.readFileSync(path.join(ROOT,'config.js'),'utf8').match(/supabaseUrl:"([^"]+)"/)[1];
 let withDb=false,blocked=/^$/,port=0,srv;
@@ -48,7 +48,7 @@ async function study(p,name){
   ok(name+': start',await tap(p,'#b-start'));await W(1200);await dialogs(p);
   ok(name+': the timer runs',(await phase(p))==='focus',await phase(p));await shot(p,name+'-timer')}
 const part={
-async own(){const v=await visit();ok('own: the town stands behind the first dialog',await drawn(v.p));await W(2500);await shot(v.p,'own-first');
+async own(){const v=await visit();ok('own: the town stands behind the first dialog',await drawn(v.p));await ready(v.p);await shot(v.p,'own-first');
   ok('own: no request to another address',!v.out.length,v.out);ok('own: nothing refused by the policy',!v.bad.length,v.bad);ok('own: no page error',!v.errs.length,v.errs);
   ok('own: no server set, so its client is not loaded',!v.own.some(u=>u.includes('supabase')));
   const f=await v.p.evaluate(async()=>{await document.fonts.ready;return[...document.fonts].filter(f=>f.status==='error').length});const font=v.own.filter(u=>u.endsWith('.woff2')).map(u=>u.replace(/.*ff-maru-|.woff2/g,''));ok('own: letters of all three weights, only the files that are needed',['500-a','700-a','800-a'].every(x=>font.includes(x))&&font.length<=7&&font.every(x=>/^\d00-(a|b|[cd]\d+)$|\/sign\/grand$/.test(x)),[f,font]);

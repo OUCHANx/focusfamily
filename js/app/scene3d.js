@@ -20,7 +20,7 @@ import {homeSit, homeUp} from "./bar.js";
 import {openStore} from "./closet.js";
 import {tagTime} from "./profile.js";
 import {fetchRoomsAhead, peopleParts, placeParts, three} from "./files3d.js";
-import {No3D, buildReady, goPlace, setBuildReady, switchMap} from "./go.js";
+import {No3D, buildReady, goPlace, pictureStands, setBuildReady, switchMap} from "./go.js";
 import {CHAIR, Draw, GL3, GRADE, GROUND, Map3D, NIGHT_ROOMS, OVERTAKEN, Quality, coarse, dayPart, draw3D, flowOf,
 	flowRow, glHost, mergeStill, nextPart, seenTown, setSeenTown, townDay, track3D} from "./map3d.js";
 import {keepFiles} from "./install.js";
@@ -6207,6 +6207,7 @@ void main(){
 		Friends.invited1();
 		Ch1.offer();
 		Hint.show();
+		if (!dead) pictureStands();
 	}, 60);
 	/* chosen in the settings while this room was being built */
 	if (!OUT && store.get("cam", "auto") !== cam) Map3D.setCam(store.get("cam", "auto"));

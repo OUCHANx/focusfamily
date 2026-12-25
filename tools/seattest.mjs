@@ -4,7 +4,7 @@
    (with the page shown and hidden), a place whose free chairs are kept by solo cards, the profile card, a page that knew the older database, and the requests of an hour.
    11 = a database without schema12.sql: everything works, but the seat of a locked phone cannot be kept there.
    Runs without the 3D scene (much faster); with "pics" the scene is built and screenshots go to tools/shots. */
-import {MODE,PICS,SKIN,NEW,SAFE,API,mock,W,until,b,ok,user,online,mock_,seen,world,said,pic,ghost,over} from './roomlab.mjs';
+import {ready} from './lib/app.mjs';import {MODE,PICS,NEW,SAFE,API,mock,W,until,b,ok,user,online,mock_,seen,world,said,pic,ghost,over} from './roomlab.mjs';
 
 console.log(`--- schema ${MODE}`);const tA=Date.now();
 const A=await user('localhost','あお'),B=await user('127.0.0.1','びー',{seat:6});
@@ -114,7 +114,7 @@ await ok('… and every request ends after 8 s',!!await until(()=>A.evaluate(()=
 
 /* the limit for sign-ups from one address */
 await fetch(API+'/mock/net?mode=limit');const C=await user('localhost','でぃー',{seat:8},{quick:1});
-const busy=await until(()=>chipOf(C),15e3);await ok('sign-up limit: said calmly',busy==='こみあっています',busy);if(PICS){await W(SKIN);await pic(C,'C-busy');await C.evaluate(()=>document.getElementById('netChip').click());await W(600);await pic(C,'C-busy-card');await C.evaluate(()=>document.querySelector('#bcard .x').click())}
+const busy=await until(()=>chipOf(C),15e3);await ok('sign-up limit: said calmly',busy==='こみあっています',busy);if(PICS){await ready(C);await pic(C,'C-busy');await C.evaluate(()=>document.getElementById('netChip').click());await W(600);await pic(C,'C-busy-card');await C.evaluate(()=>document.querySelector('#bcard .x').click())}
 await C.evaluate(()=>{__t.start()});await ok('… the student can study',await C.evaluate(()=>__t.S.phase==='focus'));await fetch(API+'/mock/net?mode=ok');
 await C.evaluate(()=>{__t.Presence.waitMs=0});await ok('… and gets in later by itself',!!await until(()=>C.evaluate(()=>__t.Presence.online&&__t.Presence.seat0===8&&!__t.Presence.lost),15e3));
 

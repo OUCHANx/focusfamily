@@ -21,7 +21,7 @@
    q  the middle button of the bar shows the running timer and starts the next session from a break; 場所 stays open during a session and a break; windows up to 600 px wide use the sheet; the sheet has a handle and closes by dragging down;
       a session closed under one minute says one thing, not two opposite ones
    (h-q use stand-ins for sound, vibration, notifications, the screen wake lock and a hidden page: see STUB) */
-import {ROOT,launch,site} from './lib/app.mjs';import fs from 'fs';import path from 'path';
+import {ROOT,launch,ready,site} from './lib/app.mjs';import fs from 'fs';import path from 'path';
 const OUT=process.argv[2]||path.join(ROOT,'tools','shots','session');fs.mkdirSync(OUT,{recursive:true});
 const ONLY=(process.env.ONLY||'').split(',').filter(Boolean),on=k=>!ONLY.length||ONLY.includes(k);
 setTimeout(()=>{console.log('FAIL timeout');process.exit(1)},(+process.env.LIMIT||1200)*1e3);   /* the whole run takes about 8 minutes on a slow machine; ONLY=m,n runs single parts */
@@ -44,7 +44,7 @@ async function open(prefs={},opt={}){
   if(stub)await ctx.addInitScript(STUB,stub===true?{}:stub);
   const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message+' @ '+String(e.stack).split('\n').slice(1,3).join(' / ').slice(0,200)));p.on('dialog',d=>{errs.push('browser dialog: '+d.message());d.accept()});
   await p.goto(URL0+'#room');
-  if(opt.first){await W(9000);return{ctx,p,errs}}   /* brand-new visitor: leave the opening dialog alone */
+  if(opt.first){await ready(p);return{ctx,p,errs}}   /* brand-new visitor: leave the opening dialog alone */
   /* running: the saved fixture has a session in progress, so the セッションを始める bar is not there and a start-up dialog must stay */
   await p.waitForFunction(run=>document.getElementById('loading')?.hidden!==false&&(run||!document.getElementById('sessBar').hidden),!!running,{timeout:60e3}).catch(()=>{});await W(1500);
   if(!running)await p.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));
@@ -127,7 +127,7 @@ if(on('e')||on('f')){const {ctx,p,errs}=await open({}, {clock:true,viewport:{wid
   const n0=s.n;ok('f: 席を変える works in one tap (no extra step)',await tap(p,'#bcard [data-w="seat"]')&&(await W(1200),s=await st(p),s.phase==='idle'&&s.n===n0+1&&s.lastMin===5&&s.seat===-1),JSON.stringify(s));
   await p.evaluate(()=>{document.getElementById('reward').hidden=true});await tap(p,'#m-go');await W(2500);await tap(p,'#b-setBack');await W(500);
   ok('f: without a running session the sheet has no such line',await tap(p,'#m-town')&&(await W(600),s=await st(p),/どこへ行く/.test(s.bcard)&&!/終わります/.test(s.bcard)),JSON.stringify(s));
-  await tap(p,'#bcard [data-w="home"]');await p.waitForFunction(()=>JSON.parse(localStorage.getItem('focusfamily.v1.prefs')).mine===true,null,{timeout:20e3}).catch(()=>{});await W(6000);await p.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));
+  await tap(p,'#bcard [data-w="home"]');await p.waitForFunction(()=>JSON.parse(localStorage.getItem('focusfamily.v1.prefs')).mine===true,null,{timeout:20e3}).catch(()=>{});await ready(p,'home');await p.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));
   ok('f: home: the middle button sits at the desk and はじめる is tappable',await tap(p,'#m-go')&&(await W(1200),(await hit(p,'#b-start')).ok)&&await tap(p,'#b-start'));await W(800);await ff(p,2);
   ok('f: home: 町 says first that the session ends, 町へ出る ends it and says 2分を記録して',await tap(p,'#m-town')&&(await W(500),/2分で記録して終わります/.test((await st(p)).bcard))&&await tap(p,'#bcard [data-w=out]')&&(await W(200),/2分を記録して集中を終わりました/.test(await p.evaluate(()=>document.getElementById('msg').textContent)))&&(s=await st(p),s.phase==='idle'&&s.lastMin===2),JSON.stringify(s))}
  ok('e/f: no script errors, no browser dialogs',!errs.length,errs.join(' | '));await ctx.close()}

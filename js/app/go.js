@@ -21,16 +21,17 @@ import {keepFiles} from "./install.js";
 import {curView} from "./boot.js";
 import {sceneSVG} from "../scene.js";
 import {tomoruSVG} from "../tomoru.js";
-export {buildReady, setBuildReady, rebuild3D, goPlace, switching, switchMap, No3D};
+export {buildReady, setBuildReady, pictureStands, rebuild3D, goPlace, switching, switchMap, No3D};
 /* ---- end of links ---- */
 let buildReady = false;
-/* the picture stands and can be used. The checks wait for <html data-ready="town"> ("home", "room:grand"), tools/lib/app.mjs */
 const setBuildReady = v => {
 	buildReady = v;
-	const r = document.documentElement;
-	if (v) r.dataset.ready = P.city ? "town" : P.mine ? "home" : "room:" + P.map;
-	else delete r.dataset.ready;
+	if (!v) delete document.documentElement.dataset.ready;
 };
+/* <html data-ready="town"> ("home", "room:grand"): the picture stands, its cover is taken away, and what is said on arrival is on the screen. The checks wait for it (ready() in tools/lib/app.mjs).
+   It is gone as soon as another picture is built, and never comes where there is no 3D */
+const pictureStands = () =>
+	(document.documentElement.dataset.ready = P.city ? "town" : P.mine ? "home" : "room:" + P.map);
 /* keyboard (browser): Space starts / pauses / resumes the focus timer while seated, Esc closes the open panel */
 addEventListener("keydown", e => {
 	if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
@@ -62,7 +63,7 @@ addEventListener("keydown", e => {
 });
 async function rebuild3D() {
 	Speaker.close();
-	buildReady = false;
+	setBuildReady(false);
 	Map3D.destroy?.();
 	renderMaps();
 	changed();

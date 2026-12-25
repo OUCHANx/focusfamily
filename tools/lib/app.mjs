@@ -2,6 +2,7 @@
 
      const srv = site(), b = await launch();      the app as it is; config.js is empty, so the live database is never touched
      await page.goto(srv.url + "index.html#room")
+     await ready(page, "town")                    not a guess of so many seconds: the app says itself when its picture stands (below)
 
    What can be asked for, site({…}):
      api      address of a stand-in server (mock-supabase.mjs) that the app takes for its database
@@ -50,6 +51,55 @@ export const launch = (o = {}) =>
 		...(process.env.CHROME ? {executablePath: process.env.CHROME} : fs.existsSync(READY) ? {executablePath: READY} : {channel: "chrome"}),
 		...o
 	});
+
+/* The picture stands: "town", "home", "room:grand", "room" for any room, a pattern, or nothing for any picture. The app writes it into <html data-ready="…"> (js/app/go.js) when its first frame
+   is asked for; here the cover has to be gone as well, the letters have to be there and two frames to be drawn. It throws after ms and says what stands there instead.
+   - Where the 3D is switched off, or its files are missing (glb: false), the mark never comes: use up(page), or wait for the card #no3d.
+   - After a tap that leads to another place name that place, otherwise the picture that is about to go counts.
+   - The camera still moves for a while afterwards: it comes down over the town, it glides to a seat. Who takes a picture waits for still(page) as well. */
+export async function ready(page, what, ms = 90e3) {
+	const faults = [],
+		hear = e => faults.push(e.message),
+		word = what instanceof RegExp ? what.source : what ? `^${what}${what === "room" ? ":" : "$"}` : "";
+	page.on("pageerror", hear);
+	try {
+		await page.waitForFunction(w => {
+			const m = document.documentElement.dataset.ready;
+			return !!m && new RegExp(w).test(m) && !document.querySelector(".loading:not([hidden])");
+		}, word, {timeout: ms, polling: 100});
+	} catch (e) {
+		const now = await page
+			.evaluate(() => {
+				const see = q => [...document.querySelectorAll(q)].filter(x => x.checkVisibility()).map(x => x.innerText.replace(/\s+/g, " ").trim().slice(0, 120)).join(" / "),
+					o = typeof Oops === "undefined" ? null : Oops;
+				return [`the mark says ${document.documentElement.dataset.ready || "nothing"}`, ...[["the cover", ".loading"], ["the card without 3D", "#no3d"], ["the line for a fault", "#errline"]].map(([n, q]) => see(q) && `${n}: ${see(q)}`), o ? !o.up && "the program has not started" : "this is not the page of the app"].filter(Boolean).join("; ");
+			})
+			.catch(() => "the page does not answer: " + e.message.split("\n")[0]);
+		throw new Error(`the picture ${what ? `"${what}" ` : ""}did not come within ${ms / 1e3} s: ${now}${faults.length ? `; faults: ${[...new Set(faults)].slice(0, 3).join(" | ").slice(0, 400)}` : ""}`);
+	} finally {
+		page.off("pageerror", hear);
+	}
+	await page.evaluate(() => {
+		const frame = () => new Promise(r => requestAnimationFrame(r));
+		/* five seconds at most: a page behind another one draws no frames */
+		return Promise.race([document.fonts.ready.then(frame).then(frame).then(() => {}), new Promise(r => setTimeout(r, 5e3))]);
+	});
+}
+/* The camera has come to rest (the address needs ?ff-test). By drawn frames, not by the clock: on a slow machine the way down to the town takes as long as its frames do. After ms the check goes on */
+export const still = (page, ms = 25e3) =>
+	page.evaluate(async ms => {
+		if (!window.__ff?.Map3D.camAt) throw new Error("still(page) needs ?ff-test in the address and a picture that stands");
+		const end = performance.now() + ms;
+		for (let was = [], same = 0; same < 2 && performance.now() < end; ) {
+			await new Promise(r => setTimeout(r, 200));
+			for (let i = 0; i < 3; i++) await new Promise(r => requestAnimationFrame(r));
+			const now = window.__ff.Map3D.camAt?.() || [];
+			same = now.length && now.every((x, i) => Math.abs(x - was[i]) < 0.005) ? same + 1 : 0;
+			was = now;
+		}
+	}, ms);
+/* The program runs and answers, with or without a picture */
+export const up = (page, ms = 60e3) => page.waitForFunction(() => typeof Oops !== "undefined" && Oops.up, null, {timeout: ms, polling: 100});
 
 const read = (root, f) => fs.readFileSync(path.join(root, f), "utf8"),
 	POLICY = /<meta http-equiv="Content-Security-Policy"[^>]*>/;

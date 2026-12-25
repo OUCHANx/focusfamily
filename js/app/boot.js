@@ -33,7 +33,7 @@ import {renderStory} from "./road.js";
 import {renderAsk} from "./coach.js";
 import {ccPainted, openCC} from "./creator.js";
 import {sceneSVG} from "../scene.js";
-export {curView, show, started3D};
+export {curView, show, pickUp, started3D};
 /* ---- end of links ---- */
 /* ================= routing & boot ================= */
 let curView = "room";
@@ -301,10 +301,13 @@ function pickUp() {
 }
 /* a session was running when this page was closed: it goes on here, unless another tab has it. The tab that is just closing may need a moment to let go. */
 if (RUN(S.phase)) {
+	Tabs.boot = true;
 	setAskHold(true);
 	(async () => {
 		const ok = (await Tabs.claim()) || (await new Promise(r => setTimeout(r, 400)), await Tabs.claim());
+		Tabs.boot = false;
 		if (!ok) return Tabs.mirror();
+		if (!Tabs.fresh()) return;
 		setAskHold(false);
 		pickUp();
 		changed();

@@ -202,16 +202,27 @@ for (const size of sizes) {
 		await v.tap("#m-go");
 		await wait(500);
 		T("f: it goes on", (await phase()) === "focus");
+		await v.until(() => +document.querySelector("#fvClock").textContent.split(":")[0] < 24, null, 75000, "a minute of study");
 		await goCalm();
 		/* the end */
 		await press(w / 2, h * 0.6);
-		/* the second press counts for four seconds: a busy computer may need one more */
-		for (let n = 0; n < 5 && (await phase()) === "focus"; n++) {
+		/* within the first minute one press ends the session: only after that the button asks back, for four seconds. On a busy computer a second tap from outside may come later than that: so it is made inside the page, as soon as the button asks.
+		   A click that comes with the first picture of the buttons only wakes (c): then nothing asks, and it is tapped again */
+		let asks = false;
+		for (let n = 0; n < 5 && !asks && (await phase()) === "focus"; n++) {
 			await v.tap("#b-end");
-			await wait(700);
+			asks = await p.evaluate(async () => {
+				const b = document.querySelector("#b-end"),
+					armed = () => b.classList.contains("armed");
+				for (let i = 0; i < 30 && !armed(); i++) await new Promise(r => setTimeout(r, 50));
+				if (!armed()) return false;
+				await new Promise(r => setTimeout(r, 450));
+				b.click();
+				return true;
+			});
 		}
-		await wait(600);
-		T("b: a second tap ends", (await phase()) !== "focus" && !/#fview/.test(await seen()), [await phase(), await seen()]);
+		await wait(1200);
+		T("b: a second tap ends", asks && (await phase()) !== "focus" && !/#fview/.test(await seen()), [asks, await phase(), await seen()]);
 		T("no page errors", !v.errs.length, v.errs);
 		if (size === "320x568") {
 			/* g, h: the fourth session */

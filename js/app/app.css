@@ -9067,7 +9067,8 @@ dialog.shopd.shopd:has(>.sh){
 .ld-tm{
 	width:72px;
 	height:76px;
-	animation:spHop 1.2s var(--ease) infinite
+	transform-origin:50% 90%;
+	animation:spHop 1.2s var(--ease-out) infinite
 }
 .ld-tm svg{
 	width:100%;

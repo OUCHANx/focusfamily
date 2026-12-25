@@ -113,6 +113,8 @@ async function day(seed, fixed) {
 					over = true;
 					inside(() => done(r));
 				};
+				/* it never even leaves the device, and nobody hears of it (the library waits for a new key of the account) */
+				if (line.mute) return;
 				/* the app waits 8 seconds for an answer (Net); the words themselves may still be on their way */
 				after(8e3, () => end({error: true}));
 				if (!line.up || chance(line.bad)) {
@@ -434,6 +436,7 @@ const frozen = (away, x) => (away(x), (x.frozen = true)),
 			d.dev.box.set("visit", JSON.stringify({u: "me", on: false, srv: false, n: "x"}));
 			d.open("B");
 			await d.wait(60e3);
+			if (d.mem().on !== false) d.bad.push("a no has become a yes");
 		}],
 		["the same under the lock, and the device believes that nobody has ever answered", async d => {
 			d.a.dead = d.srv.on = d.dev.lock = true;
@@ -548,6 +551,25 @@ const frozen = (away, x) => (away(x), (x.frozen = true)),
 			await d.wait(180e3);
 			if (d.srv.on) d.bad.push("it is open again");
 			if (d.mem().on !== false) d.bad.push("the switch still says that friends can come");
+		}],
+		["the same, and the app is opened anew", async d => {
+			d.press(d.a, true);
+			await d.wait(3e3);
+			d.srv.on = false;
+			d.a.dead = true;
+			d.open("B");
+			await d.wait(180e3);
+			if (d.srv.on) d.bad.push("it is open again");
+			if (d.mem().on !== false) d.bad.push("the switch still says that friends can come");
+		}],
+		["a word gets no answer at all, not even that it was lost: 見せない goes on all the same", async d => {
+			d.press(d.a, true);
+			await d.wait(3e3);
+			d.line.mute = true;
+			d.press(d.a, false);
+			await d.wait(1e3);
+			d.line.mute = false;
+			await d.wait(60e3);
 		}],
 		["locked, and put away in the same moment", async d => {
 			d.press(d.a, true);

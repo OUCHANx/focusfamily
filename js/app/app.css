@@ -11699,7 +11699,8 @@ details.list summary{
 .up{
 	--n:var(--to);
 	font-style:normal;
-	counter-reset:n var(--n);
+	/* calc() rounds: Safari counts in fractions, which a counter does not take, and showed 0 until the end */
+	counter-reset:n calc(var(--n));
 	animation:countUp .8s var(--ease-out) .15s both
 }
 .up::after{

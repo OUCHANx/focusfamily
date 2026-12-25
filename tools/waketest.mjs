@@ -2,7 +2,8 @@
      node waketest.mjs [part of a name]
    A phone stops the process of an app that nobody looks at, and a machine that has too much to do lets a page stand still although it is seen. When it runs on, it reads for some milliseconds what stood in the storage before
    (measured here with SIGSTOP and SIGCONT: up to 26), and what another tab has done with the session meanwhile comes only then. tabstest.mjs makes that up and tries thousands of days; here is the proof that the browser still does so
-   and that the program waits long enough: one session, one record, and あかり are paid once. The last two parts: a press in that moment is not lost, and it is done once.
+   and that the program waits long enough: one session, one record, and あかり are paid once. “press” and “key”: what is pressed in that moment is not lost, and it is done once. “deleted”: when the data of the device
+   were deleted in another page meanwhile, the page that slept does not bring them back.
    A browser in which the pages of one site share a process cannot be tried like this: the check says so. */
 import {execFileSync} from "child_process";
 import fs from "fs";
@@ -67,6 +68,14 @@ const kids = () => {
 		await busy(p, 900);
 		const is = worked();
 		return Object.keys(is).sort((x, y) => is[y] - (was[y] || 0) - (is[x] - (was[x] || 0)))[0];
+	},
+	/* the first page draws its picture meanwhile, and that can be more work than to count: then once more */
+	two = async (a, c) => {
+		for (let i = 0; i < 5; i++) {
+			const l = [await pidOf(a), await pidOf(c)];
+			if (l[0] !== l[1]) return l;
+		}
+		return null;
 	};
 
 /* a page with a session that has been running for so many ms */
@@ -85,7 +94,7 @@ const running = async (ctx, ms) => {
 	);
 	return p;
 };
-const world = () =>
+const world = (more = {}) =>
 	b.newContext({viewport: {width: 1000, height: 720}, locale: "ja-JP", timezoneId: "Asia/Tokyo", serviceWorkers: "block", bypassCSP: true}).then(async ctx => {
 		await ctx.addInitScript(
 			([l, pre]) => {
@@ -93,7 +102,7 @@ const world = () =>
 				localStorage.setItem("test.set", "1");
 				for (const k in l) localStorage.setItem(pre + k, JSON.stringify(l[k]));
 			},
-			[{prefs: BASE, mycity: CITY}, PRE]
+			[{prefs: BASE, mycity: CITY, ...more}, PRE]
 		);
 		return ctx;
 	});
@@ -104,10 +113,9 @@ async function ended(how, end) {
 	const ctx = await world(),
 		/* 25 minutes: 14 s before the end, or in the middle */
 		a = await running(ctx, end === "planned" ? 25 * MIN - 14e3 : 12 * MIN + 2e3),
-		pid = await pidOf(a),
 		c = await ctx.newPage(),
-		other = await pidOf(c);
-	if (pid === other) return ok(`${how}, ${end}: the two pages have a process each`, false);
+		pid = (await two(a, c))?.[0];
+	if (!pid) return ok(`${how}, ${end}: the two pages have a process each`, false);
 	const t = Date.now();
 	let runs;
 	if (how === "stopped") process.kill(+pid, "SIGSTOP");
@@ -141,8 +149,45 @@ async function ended(how, end) {
 	}
 }
 
-/* ---- a press while the page stands still: it is done when everything has come, and only once ---- */
-async function press() {
+/* ---- the page stands still, and everything is deleted in another one ---- */
+async function deleted() {
+	const ctx = await world({
+			sessions: [1, 2, 3].map(i => ({id: "old" + i, start: Date.now() - i * 9e7, end: Date.now() - i * 9e7 + 15e5, min: 25, subjName: "英語", cat: "lang", mode: 25, seat: 1, memo: "ひみつ"}))
+		}),
+		a = await open(ctx),
+		c = await ctx.newPage(),
+		pid = (await two(a, c))?.[0],
+		there = () => c.waitForFunction(() => window.__in && document.getElementById("wallet")?.dataset.ok, null, {timeout: 60e3});
+	if (!pid) return ok("deleted: the two pages have a process each", false);
+	await c.goto(HOME);
+	await there();
+	await wait(1500);
+	const was = (await get(c, "sessions")).length;
+	process.kill(+pid, "SIGSTOP");
+	try {
+		/* この端末のデータも消す */
+		await js(c, () => {
+			Ask.show("x", '<p class="msg err"></p>');
+			setTimeout(() => Wipe.phone(document.createElement("button")));
+		});
+		const what = async () => [(await get(c, "sessions"))?.length || 0, (await get(c, "prefs"))?.nick || ""];
+		await until(async () => String(await what()) === "0,");
+		await wait(3e3);
+		const gone = await what();
+		process.kill(+pid, "SIGCONT");
+		await wait(4e3);
+		await there();
+		await wait(1e3);
+		const then = [...(await what()), ...(await js(c, () => [sessions.length, P.nick]))];
+		ok("deleted: the page that slept brings nothing back", was === 3 && String(gone) === "0," && String(then) === "0,,0,", {was, gone, then});
+	} finally {
+		process.kill(+pid, "SIGCONT");
+		await ctx.close();
+	}
+}
+
+/* ---- a press while the page stands still, with the mouse or with the space bar: it is done when everything has come, and only once ---- */
+async function press(key) {
 	const ctx = await world(),
 		p = await running(ctx, 3 * MIN),
 		middle = async id => {
@@ -171,11 +216,12 @@ async function press() {
 		still = busy(p, 10.7e3);
 	await began;
 	await wait(500);
-	await p.mouse.click(...at);
+	if (key) await p.keyboard.press("Space");
+	else await p.mouse.click(...at);
 	const runs = await still;
 	await wait(1500);
 	const x = await js(p, runs => ({phase: S.phase, n: S.pauses, wait: Math.round(__t.paused - runs), presses: String(__t)}), runs);
-	ok("a press while the page stands still: the pause begins, once, a third of a second later", x.phase === "paused" && x.n === 1 && x.presses === "false" && x.wait > 250 && x.wait < 1200, x);
+	ok(`${key ? "the space bar" : "a press"} while the page stands still: the pause begins, once, a third of a second later`, x.phase === "paused" && x.n === 1 && x.presses === "false" && x.wait > 250 && x.wait < 1200, x);
 	await js(p, () => {
 		__t.length = 0;
 		__t.paused = 0;
@@ -193,7 +239,9 @@ const PARTS = [
 	["stopped planned", () => ended("stopped", "planned")],
 	["busy by hand", () => ended("busy", "by hand")],
 	["busy planned", () => ended("busy", "planned")],
-	["press", press]
+	["press", () => press()],
+	["key", () => press(true)],
+	["deleted", deleted]
 ];
 for (const [name, f] of PARTS) if (name.includes(ONLY)) await f().catch(e => ok(name, false, String(e.message).slice(0, 300)));
 await b.close();

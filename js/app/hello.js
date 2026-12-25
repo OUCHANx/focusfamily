@@ -2,7 +2,7 @@
 /* ---- links: written by tools/fmt.mjs ---- */
 import "./creator.js";
 import {I18N} from "./words.js";
-import {$, dayKey, esc, isUp} from "./base.js";
+import {$, dayKey, esc, isUp, must} from "./base.js";
 import {store} from "./store.js";
 import {P, now, setP, t} from "./prefs.js";
 import {MAPS} from "./seats.js";
@@ -57,7 +57,7 @@ const Start = {
 		track("first_way", {way});
 	}
 };
-$("startD").addEventListener("cancel", e => e.preventDefault());
+must("startD", () => !P.startSeen);
 $("stGo").onclick = async () => {
 	Start.done("focus");
 	S.mode = 25;

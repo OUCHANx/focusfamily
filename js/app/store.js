@@ -12,7 +12,7 @@ export {STORE_PRE, STORE_BIG, isTemp, merge3, Saver, store};
    A tab that has slept: in its first moment it still reads what stood here when it fell asleep, so it writes nothing shared until everything has come (awake). */
 const STORE_PRE = "focusfamily.v1.",
 	/* shared by all open tabs: merged before they are written */
-	STORE_BIG = new Set(["prefs", "gone", "sessions", "mycity", "days"]),
+	STORE_BIG = new Set(["prefs", "gone", "sessions", "mycity", "days", "scores"]),
 	/* can be made again or belongs to this moment on this device: never in a backup */
 	STORE_TEMP = new Set(
 		"evq fbq outbox sessdel gone blockq chatsrv safesrv linkkey invitek movekey mark wiped slow3d tab gen undo test invite ginvite inviter inapp errn err0 news ntfd srv circle cheered cheerSeen invSeen".split(
@@ -280,6 +280,8 @@ const store = {
 	},
 	/* the browser data was cleared while this tab was open and another tab began anew: the tab with records of its own puts them back, first of all whose data this is; the empty one opens again */
 	same() {
+		/* everything has been deleted or brought back in another tab: this page opens again, and until it does so it takes nothing over and, above all, puts nothing back */
+		if (this.moved()) return false;
 		let id = "";
 		try {
 			id = JSON.parse(this.raw("prefs")).id;

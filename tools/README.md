@@ -49,7 +49,7 @@ They end with exit 1 when something is wrong. Time: S = seconds, M = one to thre
 | `voicetest.mjs` | by hand: messages, words | L | what the app says and where: no connection, inviting, one message at a time, narrow phones |
 | `qrtest.mjs` | by hand: `js/qr.js` | S | another program can read our QR codes |
 | `savetest.mjs` | by hand: saving, start-up, `js/app/store.js` | L | nothing a student did is lost: damaged data, backup, two tabs, 04:00 |
-| `waketest.mjs` | by hand (Linux): `store.awake()`, `Tabs` in `js/app/clock.js` | L | a page of the real browser stands still while its session ends in another one: one record, nothing old goes over the new; a press in that moment is done once |
+| `waketest.mjs` | by hand (Linux): `store.awake()`, `Tabs` in `js/app/clock.js` | L | a page of the real browser stands still while its session ends in another one: one record, nothing old goes over the new; a press in that moment is done once; what was deleted meanwhile does not come back |
 | `nettest.mjs` | by hand: loading, the policy line | L | nothing from another address, no connection, no 3D |
 | `vertest.mjs` | by hand: versions, `worker.js` | L | the notice of a new version, faults at the start, the home screen |
 | `pagestest.mjs` | by hand: pages beside the app, what is sent | L | the pages without a program, words of despair, what leaves the device |

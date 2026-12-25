@@ -373,6 +373,8 @@ function openCC(after) {
 	ccGoal0 = P.goal || "";
 	$("ccIntro").hidden = $("ccLater").hidden = $("ccData").hidden = !first;
 	$("ccClose").hidden = first;
+	/* the first time it has to be answered: neither Esc nor Back puts it away */
+	$("cc").setAttribute("closedby", first ? "none" : "closerequest");
 	ccPast = [];
 	$("cc").classList.toggle("first", first);
 	$("ccT").textContent = t(first ? "ccTitle" : "ccEdit");

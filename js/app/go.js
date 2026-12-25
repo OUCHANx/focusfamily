@@ -3,10 +3,11 @@
 import "./files3d.js";
 import {I18N} from "./words.js";
 import {$, TIGHT} from "./base.js";
+import {store} from "./store.js";
 import {P, indoors, setPlace, t, visiting} from "./prefs.js";
 import {MAPS, setSeats} from "./seats.js";
 import {track1} from "./records.js";
-import {S, setSetupOpen} from "./clock.js";
+import {S, pressLater, setSetupOpen} from "./clock.js";
 import {msg} from "./toast.js";
 import {Presence} from "./presence.js";
 import {Ambient, autoSeat} from "./seating.js";
@@ -57,7 +58,10 @@ addEventListener("keydown", e => {
 		const id = ["b-start", "b-pause", "b-resume"].find(vis);
 		if (id) {
 			e.preventDefault();
-			$(id).click();
+			/* held down it is still one press */
+			if (e.repeat) return;
+			if (store.awake()) $(id).click();
+			else pressLater(() => vis(id) && $(id).click());
 		}
 	}
 });

@@ -180,7 +180,8 @@ async function day(seed, fixed) {
 					if (mute) say(`              its answer is lost (${who})`);
 					else
 						after(travel(), () => {
-							if (!over) tab.ear = Math.max(tab.ear, at);
+							/* the app goes on with an answer a tenth of a second after it has come (Visit.tell) */
+							if (!over) after(100, () => (tab.ear = Math.max(tab.ear, at)));
 							end({data: r, error: null});
 						});
 				});

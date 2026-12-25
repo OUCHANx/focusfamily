@@ -89,16 +89,32 @@ const Visit = {
 	openWas: 0,
 	all: false,
 	going: false,
-	/* what this device knows about the own home: {u: account, on: what the student wants (true | false | null: not answered yet | not there: this device does not know), srv: what the server has for certain
-	   (true: open | false: closed | null: never answered | not there: nobody knows), n: a mark of the last press, w1, w0: of the last "open" and the last "close" that was
-	   sent or answered, fly: every "open" that is on its way: [its mark, when it was sent; 0: no answer came, so it may still arrive], bye: since when the data of the device are being deleted, sent: the garden and the look that were sent last (hash), seen: the last visit that was told, askD, asks: the day of the last question and how many there were}. Never in a backup, and read anew every time: another tab may have changed it */
+	/* what this device knows about the own home. say: the last press {n: its mark, v: 見せる or 見せない}, yes: the mark of the press to which the server has said yes, on: what the student wants (true | false |
+	   null: not answered yet | not there: this device does not know), srv: what the server has for certain (true: open | false: closed | null: never answered | not there: nobody knows), w1, w0: a mark of the last "open"
+	   and of the last "close" that was sent or answered, fly: every "open" that is on its way: [its mark, when it was sent; 0: no answer came, so it may still arrive], bye: since when the data of the device are being
+	   deleted, sent: the garden and the look that were sent last (hash), seen: the last visit that was told, askD, asks: the day of the last question and how many there were. Never in a backup.
+	   Each of them stands in a small key of its own (visit_on …), with the account it belongs to: when two tabs write in the same moment, neither loses what the other one has just written, and none brings back something old
+	   while it writes something else. They are read anew every time.
+	   A page that has just woken up still reads the old ones for some milliseconds, and would send a 見せる after the 見せない of another tab. So due(), and whatever goes on after an answer, waits for that moment first
+	   (store.awake); a press is held back for all of the app (clock.js) */
+	KEYS: "say yes on srv w1 w0 fly bye sent seen askD asks".split(" "),
+	/* all of them, and n: the mark of the last press. A 見せない holds from the moment it is pressed, a 見せる from the yes of the server */
 	get mem() {
-		const m = store.get("visit", {});
-		return m.u && Presence.uid && m.u !== Presence.uid ? {} : m;
+		const m = {};
+		for (const k of this.KEYS) {
+			const [v, u] = store.get("visit_" + k, []);
+			if (v === undefined || (u && Presence.uid && u !== Presence.uid)) continue;
+			m[k] = v;
+			if (u) m.u = u;
+		}
+		const {say, yes} = m;
+		return say ? {...m, n: say.n, on: say.v && (yes === say.n || m.on)} : m;
 	},
+	/* undefined: this device does not know it (any more) */
 	keep(x) {
 		const m = this.mem;
-		store.set("visit", {...m, ...x, u: Presence.uid || m.u});
+		if ("on" in x && x.on !== m.on) x = {...x, yes: x.on ? m.n : ""};
+		for (const k in x) store.set("visit_" + k, x[k] === undefined ? [] : [x[k], Presence.uid || m.u || ""]);
 	},
 	can(h) {
 		return this.way && this.open.includes(h);
@@ -151,7 +167,7 @@ const Visit = {
 	forget() {
 		this.shut();
 		this.knew = null;
-		store.set("visit", {});
+		for (const k of this.KEYS) store.set("visit_" + k, []);
 	},
 	/* ---- there and back ---- */
 	busy() {
@@ -431,6 +447,7 @@ const Visit = {
 			),
 			new Promise(r => setTimeout(r, 12e3, {error: true}))
 		]);
+		if (!store.awake()) await store.rouse;
 		if (data === "moved") Presence.moveOn();
 		return error ? null : data;
 	},
@@ -455,7 +472,7 @@ const Visit = {
 			x = v ? this.mine() : null,
 			[own, other] = v ? ["w1", "w0"] : ["w0", "w1"],
 			was = this.mem;
-		this.keep({on: v && was.on === undefined ? null : was.on, srv: v ? was.srv : undefined, [own]: uid()});
+		this.keep({[own]: uid(), ...(!v ? {srv: undefined} : was.on === undefined ? {on: null} : {})});
 		if (v) this.sentAt = performance.now();
 		const r = v ? await this.unlock(x) : await this.tell("home_save", {p: {on: false}}),
 			alone = this.mem[other] === was[other],
@@ -480,6 +497,7 @@ const Visit = {
 			same = this.watch();
 		this.sentAt = performance.now();
 		const r = await Circle.rpc("home_save", {p: x});
+		if (!store.awake()) await store.rouse;
 		if (r === "ok" || r === "bad") this.keep({sent: this.sum(x)});
 		if (r === "off" && same()) {
 			this.keep({on: false, srv: false, sent: 0});
@@ -503,7 +521,7 @@ const Visit = {
 	show(v) {
 		const n = uid(),
 			last = () => this.mem.n === n;
-		this.keep(v ? {n} : {n, on: false});
+		this.keep({say: {n, v}, ...(v ? {} : {on: false})});
 		this.asks = v ? n : "";
 		if (v) setTimeout(() => this.wait && Safe.card(), 600);
 		else Safe.card();
@@ -538,13 +556,19 @@ const Visit = {
 	/* this device gives the account up (設定, この端末のデータも消す): nobody could close the home later. A little longer than one request may take (Net). The answer is empty when nobody can see the home,
 	   otherwise it is the sentence for the student: friends see it, or perhaps they do (this device has never heard how it is: a new phone, and no connection since) */
 	async bye() {
+		/* no server file, or the account has gone to another phone together with the home */
+		if (this.lv < 16 || Presence.left) return "";
+		/* from now on nothing opens the home any more, in no tab. What one of them has just sent is heard a moment later */
+		this.keep({bye: now()});
+		await store.doubt();
 		const m = this.mem,
 			say = m.srv === undefined && m.on === undefined ? "wp2Maybe" : "wp2Home";
-		/* there is nothing to close, or the account has gone to another phone together with the home */
-		if (this.lv < 16 || Presence.left || this.shutUp) return "";
-		if (!Presence.online) return say;
-		this.keep({bye: now()});
-		const ok = (await Promise.race([this.put(false), new Promise(r => setTimeout(r, 9e3))])) === "ok";
+		/* there is nothing to close */
+		if (this.shutUp) return "";
+		const ok =
+			Presence.online &&
+			(await Promise.race([this.put(false), new Promise(r => setTimeout(r, 9e3))])) === "ok";
+		if (!store.awake()) await store.rouse;
 		/* it did not work, and perhaps the student leaves it at that: then everything is as it was */
 		if (!ok) this.keep({bye: 0});
 		/* or it has just been heard that the account has gone to another phone */
@@ -552,6 +576,11 @@ const Visit = {
 	},
 	/* once a second (Presence). leaving: the page is being put away */
 	due(leaving) {
+		if (!store.awake()) {
+			/* put away in that very moment: as soon as it is over */
+			if (leaving) store.rouse.then(() => document.hidden && this.due(true));
+			return;
+		}
 		/* locked, stopped or no friend any more while the way was still going on */
 		if (this.of && !switching) {
 			if (!this.on || !Friends.list.some(f => f.state === "friend" && f.handle === this.of.handle))
@@ -595,10 +624,8 @@ const Visit = {
 		const v = typeof d.on === "boolean" ? d.on : null;
 		this.knew = Presence.uid;
 		/* a no stays a no. Any other wish is what the server says, when this device never knew it or was wrong about what is there */
-		this.keep({
-			srv: v,
-			on: m.on === undefined || (m.on !== false && ![undefined, v].includes(m.srv)) ? v : m.on
-		});
+		const wrong = m.on === undefined || (m.on !== false && ![undefined, v].includes(m.srv));
+		this.keep({srv: v, ...(wrong ? {on: v} : {})});
 		if (Lock.on) return true;
 		this.asked = P.mine && !visiting();
 		this.came = (Array.isArray(d.came) ? d.came : []).filter(c => c?.id > (m.seen || 0));

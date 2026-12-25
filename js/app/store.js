@@ -3,7 +3,7 @@
 import {isObj} from "./base.js";
 import {P} from "./prefs.js";
 import {track1} from "./records.js";
-export {STORE_PRE, STORE_BIG, STORE_TEMP, merge3, Saver, store};
+export {STORE_PRE, STORE_BIG, isTemp, merge3, Saver, store};
 /* ---- end of links ---- */
 /* ---------- saving on this device ----------
    get: a text that cannot be read is never overwritten. It is kept under "….broken", what is still readable is used, and the student is told.
@@ -15,10 +15,12 @@ const STORE_PRE = "focusfamily.v1.",
 	STORE_BIG = new Set(["prefs", "gone", "sessions", "mycity", "days"]),
 	/* can be made again or belongs to this moment on this device: never in a backup */
 	STORE_TEMP = new Set(
-		"evq fbq outbox sessdel gone blockq chatsrv safesrv linkkey invitek movekey mark wiped slow3d tab gen undo test invite ginvite inviter inapp errn err0 news ntfd srv circle cheered cheerSeen invSeen visit".split(
+		"evq fbq outbox sessdel gone blockq chatsrv safesrv linkkey invitek movekey mark wiped slow3d tab gen undo test invite ginvite inviter inapp errn err0 news ntfd srv circle cheered cheerSeen invSeen".split(
 			" "
 		)
 	);
+/* visit_…: what this device knows about the own home (visit.js) */
+const isTemp = k => STORE_TEMP.has(k) || k.startsWith("visit_");
 /* the readable part of a damaged save: whole rows of a list, or an object up to the last complete entry */
 function salvage(raw, list) {
 	if (list) {
@@ -245,7 +247,7 @@ const store = {
 			return true;
 		}
 		this.mem[k] = raw;
-		if (!STORE_TEMP.has(k)) {
+		if (!isTemp(k)) {
 			Saver.fail();
 			/* later: this can happen before the rest of the program is there */
 			setTimeout(() => track1("save_fail"));

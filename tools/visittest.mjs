@@ -200,7 +200,7 @@ if (PART === "way") {
 	})());
 	/* ---- the same question on a phone on its side, on a slow line and with the keyboard: 飾る is not on the screen as long as the card is ---- */
 	const again = async () => {
-		await Y.evaluate(() => (__t.Visit.keep({on: null, askD: "", asks: 0}), __t.Visit.card()));
+		await Y.evaluate(() => (__t.Visit.keep({say: undefined, on: null, askD: "", asks: 0}), __t.Visit.card()));
 		await see(Y, "#bcard");
 		await W(300);
 	};
@@ -436,7 +436,7 @@ if (PART === "no") {
 	await sql("delete from homes");
 	await Y.evaluate(() => {
 		__t.Visit.asked = false;
-		__t.Visit.keep({on: undefined, srv: undefined, askD: "", asks: 0});
+		__t.Visit.keep({say: undefined, on: undefined, srv: undefined, askD: "", asks: 0});
 		__t.goPlace("my");
 	});
 	await Y.evaluate(() => __t.Visit.state());
@@ -601,7 +601,7 @@ if (PART === "safe") {
 	/* a phone that knows nothing yet (the account has moved there), already locked */
 	await lock(Y, true);
 	await Y.evaluate(() => {
-		__t.Visit.keep({on: undefined, srv: undefined, sent: undefined});
+		__t.Visit.keep({say: undefined, on: undefined, srv: undefined, sent: undefined});
 		__t.Visit.knew = null;
 	});
 	await soon(Y);
@@ -612,7 +612,7 @@ if (PART === "safe") {
 	await until(open, 9e3);
 	/* a phone that has forgotten everything, without a lock: the switch says how it is */
 	await Y.evaluate(() => {
-		__t.Visit.keep({on: undefined, srv: undefined, sent: undefined});
+		__t.Visit.keep({say: undefined, on: undefined, srv: undefined, sent: undefined});
 		__t.Visit.knew = null;
 	});
 	await until(() => Y.evaluate(() => __t.Visit.mem.on === true), 9e3);
@@ -822,7 +822,7 @@ if (PART === "lost") {
 	await until(open, 9e3);
 	/* ---- a phone that knows nothing, and the question fails ---- */
 	const blank = () => Y.evaluate(() => {
-		__t.Visit.keep({on: undefined, srv: undefined, sent: undefined});
+		__t.Visit.keep({say: undefined, on: undefined, srv: undefined, sent: undefined});
 		__t.Visit.knew = null;
 		__t.Visit.rest.k = null;
 	});
@@ -879,11 +879,11 @@ if (PART === "lost") {
 	await Y.evaluate(() => (location.hash = "#prefs/data"));
 	await see(Y, "#pvHome");
 	await ok("…設定 says the same, and has no switch there, nor any other for what stands on the server", /新しいスマホに引っこしました/.test(await text(Y, "#homeP")) && !(await see(Y, "#homeOn", 300)) && !(await Y.evaluate(() => ["pvRoom", "pvAsk", "pvSoc", "pvTot", "pvBlk"].some(i => document.getElementById(i).checkVisibility()))), await text(Y, "#pvHome"));
-	await ok("…and the lock of the old phone promises nothing about that home", !/家/.test(await Y.evaluate(() => (__t.Visit.keep({on: true}), __t.Safe.card(), document.getElementById("lkSay").textContent))), await lockSays(Y));
+	await ok("…and the lock of the old phone promises nothing about that home", !/家/.test(await Y.evaluate(() => (__t.Visit.keep({say: undefined, on: true}), __t.Safe.card(), document.getElementById("lkSay").textContent))), await lockSays(Y));
 	/* the same, heard only at the moment when the data of the device are being deleted */
 	const told = await Y.evaluate(async () => {
 		Object.assign(__t.Presence, {left: false, lost: false});
-		__t.Visit.keep({on: true, srv: true, bye: 0});
+		__t.Visit.keep({say: undefined, on: true, srv: true, bye: 0});
 		return [await __t.Visit.bye(), __t.Presence.left];
 	});
 	await ok("…and says nothing about it when its data are deleted: it could not close it any more", told.join() === ",true", told.join());
@@ -924,7 +924,7 @@ if (PART === "lost") {
 	await ok("…with a line again it closes the home first, then everything goes", !!(await until(async () => !(await open()), 9e3)) && (await fresh(N, n)));
 	/* this one has never heard how it is (a new phone, and no connection since): it does not say that there is nothing */
 	mode = "cut";
-	await Z.evaluate(() => (__t.Visit.keep({on: undefined, srv: undefined}), (__t.Visit.knew = null)));
+	await Z.evaluate(() => (__t.Visit.keep({say: undefined, on: undefined, srv: undefined}), (__t.Visit.knew = null)));
 	const once = await empty(Z),
 		still = await uid(Z);
 	await empty(Z);

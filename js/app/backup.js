@@ -3,7 +3,7 @@
 import "./pictures.js";
 import {I18N} from "./words.js";
 import {$, copyOf, dayDiff, dayKey, esc, isObj, ymd} from "./base.js";
-import {STORE_PRE, STORE_TEMP, Saver, store} from "./store.js";
+import {STORE_PRE, Saver, isTemp, store} from "./store.js";
 import {CATS, MIGRATIONS, P, now, setP, t, uid} from "./prefs.js";
 import {Rec, gone, joinSessions, outId, scores, sessions, track} from "./records.js";
 import {RUN, S} from "./clock.js";
@@ -16,7 +16,7 @@ import * as PLAN from "../plan.js";
 export {sumMin, Pack, onIos, giveFile, Backup};
 /* ---- end of links ---- */
 /* ================= backup: everything on this device as one text or one file =================
-   Version 2 holds every saved key except STORE_TEMP: {app, v: 2, ver, at, keys: {prefs, sessions, mycity, …}}. Copied text is the same, packed (gzip, base64) behind one Japanese line; the file is plain JSON. Version 1 (sessions, subjects, exams) is still read.
+   Version 2 holds every saved key except isTemp: {app, v: 2, ver, at, keys: {prefs, sessions, mycity, …}}. Copied text is the same, packed (gzip, base64) behind one Japanese line; the file is plain JSON. Version 1 (sessions, subjects, exams) is still read.
    Not inside: the account (the transfer code moves friends), the month of birth and this device's own number. It does not depend on the address of the site. */
 Object.assign(I18N.ja, {
 	dayNote: "1日は朝4時に切りかわります。夜おそくの勉強は、前の日に入ります。",
@@ -168,7 +168,7 @@ const Backup = {
 				if (k.startsWith(STORE_PRE)) names.add(k.slice(STORE_PRE.length));
 		} catch (e) {}
 		for (const k of names) {
-			if (STORE_TEMP.has(k) || k.endsWith(".broken")) continue;
+			if (isTemp(k) || k.endsWith(".broken")) continue;
 			try {
 				out[k] = JSON.parse(store.mem[k] ?? store.raw(k));
 			} catch (e) {}
@@ -387,7 +387,7 @@ const Backup = {
 		}
 		if (g.v2) {
 			for (const [k, v] of Object.entries(g.d.keys))
-				if (!STORE_TEMP.has(k) && /^\w{1,24}$/.test(k) && k !== "sessions") next[k] = v;
+				if (!isTemp(k) && /^\w{1,24}$/.test(k) && k !== "sessions") next[k] = v;
 			/* scores are records too: both stay, and of one that is in both the one on this device */
 			store.pull("scores");
 			next.scores = {...PLAN.clean(isObj(next.scores) ? next.scores : {}), ...scores};

@@ -73,12 +73,12 @@ Each component: when to use, anatomy, states, a11y, Focusfamily notes. "States" 
 | Component | Use | Anatomy / size | States & rules | A11y |
 |---|---|---|---|---|
 | **Button** | an action | label (verb), optional 20px icon; 44px (touch), 52px session bar; `--r-m` | `.main` blue (1 per view), `.btn` white with a ledge, `.quiet` words, `.danger`; loading keeps width + "…中" | `<button>`; icon-only needs `aria-label` |
-| **Input** | short text (nickname, @ID) | label above, 44px, `--card2` fill, `--r-m`, 16px on phones | focus ring `--lamp2`; error text below in `--danger` + icon | `<label for>`; `aria-describedby` for hint/error |
+| **Input** | short text (nickname, @ID) | label above, 44px, `--card2` fill, `--r-m`, 16px on phones | focus ring `--accent2`; error text below in `--danger` + icon | `<label for>`; `aria-describedby` for hint/error |
 | **Textarea** | memo, feedback, backup | as Input, min 3 rows | counter when limited | needs a label (backup box was missing one) |
 | **Select** | subject, sort | native `<select>`, 44px; its list follows `color-scheme` of the page | — | label |
-| **Checkbox** | multi-choice in settings | 20px box inside 44px row | checked uses `--lamp` | native input + label |
+| **Checkbox** | multi-choice in settings | 20px box inside 44px row | checked uses `--accent` | native input + label |
 | **Radio / Segmented** | one of few (minutes 25/50/90, store tabs) | `u-tabs`, 44px each, selected: `--pick` with `--pick-ink` | arrow keys move | `aria-pressed` or radio group |
-| **Toggle** | on/off setting | `u-sw`, 44×28, inside a `u-row` with the label left | on `--lamp`, off `--off` | `role=switch` `aria-checked` or checkbox |
+| **Toggle** | on/off setting | `u-sw`, 44×28, inside a `u-row` with the label left | on `--accent`, off `--off` | `role=switch` `aria-checked` or checkbox |
 | **Dropdown / Popover** | small menus (sort, view) | `--panel`, `--sh-2`, `--r-m`, ≤ 280px | closes on outside tap/Esc; not clipped | focus first item |
 | **Tooltip** | desktop-only hint on icon buttons | `--fs-2`, `--chip` | never the only label | `aria-label` carries the text |
 | **Dialog / Modal** | blocking choice, forms, store, quests | `dialog.sheet`: head `sh` (icon, h2, ✕ 44px), before it a `.scene` when the sheet is tall, body scroll, ≤ 640px, `--r-l`, `--sh-4` | Esc, close button, backdrop click; phone: handle + drag down | native dialog, focus returns |
@@ -103,5 +103,5 @@ Each component: when to use, anatomy, states, a11y, Focusfamily notes. "States" 
 | **Row above the bar** | town, rooms (`#sessBar`) | one white button 52px: 続きから or 「英語・25分 変える」; during a session 一時停止 · 終わる · やること | gone while a sheet is open, and 4 s after the last touch of a session | says what it does |
 | **Tools of a thing** | My Home, while something is put down, moved or chosen (`#myAct`) | card over the bar, picture and words of the thing, buttons 64px in one row; on a phone held sideways 248px wide at the right | the garden turns into sight from above until the thing stands in the middle of the part that stays free (`showHand`), at once with less motion; done at the desk: the view of the desk again | `role=group` with a name |
 | **Focus block** | a running session (`#fview`), the dark screen (`#sleep`) | white letters `--fv-ink` / `--fv-soft` on a round plate `--fv-plate`: phase `--fs-3` with a dot, digits `--fs-clock` in `--fig`, subject, a yellow ring at its rim, people `--fs-2` | takes no taps; the same place on both, so nothing jumps; hidden under a sheet and the reward | digits are text; not a live region |
-| **Progress / meter** | quest progress, unlock, timer | `UI.bar`, `UI.ring`: `--lamp2`, `--sun` or `--mint` on `--track` + number | — | `role=progressbar` with values or text |
+| **Progress / meter** | quest progress, unlock, timer | `UI.bar`, `UI.ring`: `--accent2`, `--sun` or `--mint` on `--track` + number | — | `role=progressbar` with values or text |
 | **3D tag** | people and buildings in the world | pill / rounded rect, `--fs-2`, 30px+ on touch | hidden when a panel opens | buttons with names |

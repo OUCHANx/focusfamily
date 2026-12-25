@@ -195,7 +195,7 @@ for (const size of sizes) {
 		T("f: the pause is said", /一時停止中 .*5分をこえると/.test(await v.text("#fview")) && /一時停止/.test(await p.evaluate(() => document.querySelector("#live").textContent)));
 		await wait(5000);
 		const s2 = await seen(),
-			orange = await p.evaluate(lamp => [...document.querySelectorAll("#stage button,#menu button,#menu .ball")].filter(e => e.getClientRects().length && getComputedStyle(e).visibility !== "hidden" && getComputedStyle(e).backgroundColor === lamp).map(e => e.closest("button").id), await p.evaluate(() => { const x = document.createElement("i"); x.style.color = "var(--lamp)"; document.body.append(x); const c = getComputedStyle(x).color; x.remove(); return c; }));
+			orange = await p.evaluate(accent => [...document.querySelectorAll("#stage button,#menu button,#menu .ball")].filter(e => e.getClientRects().length && getComputedStyle(e).visibility !== "hidden" && getComputedStyle(e).backgroundColor === accent).map(e => e.closest("button").id), await p.evaluate(() => { const x = document.createElement("i"); x.style.color = "var(--accent)"; document.body.append(x); const c = getComputedStyle(x).color; x.remove(); return c; }));
 		T("f: in a pause the buttons stay", /#menu/.test(s2) && /#b-end/.test(s2) && !(await calm()), s2);
 		T("f: one strong button: 再開する in the bar", orange.join() === "m-go" && (await v.text("#m-go")) === "再開する", [orange, await v.text("#m-go")]);
 		await shot("paused");

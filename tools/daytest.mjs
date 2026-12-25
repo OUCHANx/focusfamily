@@ -321,7 +321,7 @@ const LOW = [[390, 844], [390, 664], [360, 640], [320, 568], [844, 390], [1280, 
 				}
 				if (c.scrollWidth > c.clientWidth + 1) out.push("too wide");
 				const x = document.createElement("i");
-				x.style.color = "var(--lamp)";
+				x.style.color = "var(--accent)";
 				document.body.append(x);
 				const lamp = getComputedStyle(x).color;
 				x.remove();

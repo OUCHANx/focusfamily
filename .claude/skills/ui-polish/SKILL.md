@@ -14,7 +14,7 @@ After `ui-audit`, or when asked to "きれいにして / 整えて / 改善し�
 3. Prefer token and component fixes (one CSS rule) over one-off overrides. Never `!important` unless overriding an existing `!important`.
 4. Don't change behaviour, IDs, localStorage keys or Supabase calls. Don't remove features.
 5. After each group: `node tools/audit.mjs`, compare counts with before, look at the changed screenshots.
-6. Run `node tools/walktest.mjs grand` if anything in the room/3D layer changed, and the `focusfamily-check` skill before the PR.
+6. Run `node tools/csscheck.mjs` (no raw colour, shadow, layer or width). Run `node tools/walktest.mjs grand` if anything in the room/3D layer changed, and the `focusfamily-check` skill before the PR.
 
 ## Rules
 - Spacing from `--space-*`; inside group < between groups.

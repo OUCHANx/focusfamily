@@ -51,14 +51,14 @@ for (const size of sizes) {
 					bs = [...m.querySelectorAll("button")],
 					root = getComputedStyle(document.documentElement),
 					rgb = c => { const x = document.createElement("i"); x.style.color = c; document.body.append(x); const y = getComputedStyle(x).color; x.remove(); return y; },
-					lamp = rgb(root.getPropertyValue("--lamp").trim()),
+					accent = rgb(root.getPropertyValue("--accent").trim()),
 					top = document.querySelector("dialog[open]"),
 					vis = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.bottom > 0 && r.top < innerHeight && getComputedStyle(e).visibility !== "hidden" && (!top || top.contains(e)); };
 				return {
 					bar: q(m), bs: bs.map(e => ({...q(e), t: e.innerText.trim(), one: [...e.querySelectorAll("b")].every(x => { const g = document.createRange(); g.selectNodeContents(x); return x.scrollWidth <= e.clientWidth && new Set([...g.getClientRects()].map(z => z.top | 0)).size <= 1; })})),
 					on: bs.filter(e => e.classList.contains("on")).map(e => e.id),
-					orange: [...document.querySelectorAll("button,a,summary,[role=button]")].filter(e => vis(e) && !e.closest("#tags") && getComputedStyle(e).backgroundColor === lamp).map(e => e.id || e.textContent.trim().slice(0, 20)),
-					chosen: [...document.querySelectorAll("[aria-pressed=true],[aria-selected=true],[aria-checked=true]")].filter(e => vis(e) && e.getAttribute("role") !== "switch" && getComputedStyle(e).backgroundColor === lamp).map(e => e.textContent.trim().slice(0, 20)),
+					orange: [...document.querySelectorAll("button,a,summary,[role=button]")].filter(e => vis(e) && !e.closest("#tags") && getComputedStyle(e).backgroundColor === accent).map(e => e.id || e.textContent.trim().slice(0, 20)),
+					chosen: [...document.querySelectorAll("[aria-pressed=true],[aria-selected=true],[aria-checked=true]")].filter(e => vis(e) && e.getAttribute("role") !== "switch" && getComputedStyle(e).backgroundColor === accent).map(e => e.textContent.trim().slice(0, 20)),
 					side: document.documentElement.scrollWidth > innerWidth
 				};
 			});

@@ -45,12 +45,12 @@
 	--line:#d8e3f7;
 	--ink:#26305f;
 	--soft:#545f8d;
-	--lamp:#1c6fe0;
-	--lamp2:#1a66cf;
+	--accent:#1c6fe0;
+	--accent2:#1a66cf;
 	--wax:#1a66cf;
 	--gold:#8a5a00;
-	--on-lamp:#fff;
-	--lamp-deep:#1559bd;
+	--on-accent:#fff;
+	--accent-deep:#1559bd;
 	--green:#0f7555;
 	--purple:#6547c9;
 	--pink:#c42e6d;
@@ -60,7 +60,7 @@
 	--ledge:#b9caee;
 	--sky:#16204f;
 	--dusk:#2b3a80;
-	--lamp-ledge:#114fae;
+	--accent-ledge:#114fae;
 	--deco:#ffc93c;
 	--r-s:8px;
 	--r-m:16px;
@@ -106,6 +106,62 @@
 	--sh-2:0 4px 0 var(--ledge),0 10px 24px rgba(var(--shade),.2);
 	--sh-3:0 5px 0 var(--ledge),0 16px 38px rgba(var(--shade),.26);
 	--sh-4:0 6px 0 var(--ledge),0 26px 60px rgba(var(--shade),.36);
+	/* what can be pressed stands on a solid ledge: -s the small round ones and the chosen tab, then every button, -l the large ones, -xl what lies over the picture. -in and -off: pressed */
+	--sh-key-s:0 2px 0 var(--ledge);
+	--sh-key:0 3px 0 var(--ledge);
+	--sh-key-l:0 4px 0 var(--ledge);
+	--sh-key-xl:0 5px 0 var(--ledge);
+	--sh-key-in:0 1px 0 var(--ledge);
+	--sh-key-off:0 0 0 var(--ledge);
+	/* the same under the coloured ones: the one blue button, joy, the friendly second one, the last question before deleting */
+	--sh-go:0 4px 0 var(--accent-ledge);
+	--sh-go-in:0 1px 0 var(--accent-ledge);
+	--sh-go-off:0 0 0 var(--accent-ledge);
+	--sh-sun:0 3px 0 var(--sun-ledge);
+	--sh-sun-l:0 4px 0 var(--sun-ledge);
+	--sh-mint:0 3px 0 var(--mint-ledge);
+	--sh-red:0 4px 0 var(--red-ledge);
+	/* rings: the rim of a round thing and of a small dot of colour; what is chosen, around it and inside its edge; a friend; the gap around a station */
+	--ring:0 0 0 2px var(--edge);
+	--ring-dot:0 0 0 1.5px var(--edge);
+	--ring-soft:inset 0 0 0 1.5px rgba(var(--shade),.14);
+	--ring-on-s:0 0 0 2px var(--accent);
+	--ring-on:0 0 0 3px var(--accent);
+	--ring-on-l:0 0 0 4px var(--pick-edge);
+	--ring-pick-s:inset 0 0 0 1px var(--pick-edge);
+	--ring-pick:inset 0 0 0 2px var(--pick-edge);
+	--ring-pick-l:inset 0 0 0 2.5px var(--pick-edge);
+	--ring-friend:0 0 0 2px var(--st-on);
+	--ring-friend-s:0 0 0 1.5px var(--st-on);
+	--ring-gap:0 0 0 4px var(--card2);
+	/* soft shades: a page card, a name over a head, chips and the round map over the picture, an icon on a picture, a knob, a tile, the plate of the time, the dark around the reward card */
+	--sh-card:0 4px 14px rgba(var(--shade),.06);
+	--sh-tag:0 4px 10px rgba(var(--shade),.22);
+	--sh-over:var(--ring),var(--sh-key-xl),0 8px 18px rgba(var(--shade),.18);
+	--sh-map:var(--ring),var(--sh-key-xl),0 8px 18px rgba(var(--shade),.2);
+	--sh-pic:0 1px 2px rgba(0,0,0,.6);
+	--sh-knob:0 1px 3px rgba(var(--shade),.4);
+	--sh-tile:inset 0 -4px 0 rgba(var(--shade),.08);
+	--sh-plate:0 0 0 1.5px var(--fv-line),0 10px 34px rgba(var(--shade),.35);
+	--sh-veil:0 0 0 100vmax rgba(var(--shade),.34);
+	/* the head that stays while a sheet or a page moves under it fades into its paper */
+	--sh-fade:0 var(--space-1) var(--space-2) var(--card);
+	--sh-fade-bg:0 var(--space-1) var(--space-3) var(--bg);
+	/* a title over a landscape: a breath of sky around the letters */
+	--sh-title:0 0 3px var(--sc-sky1),0 0 8px var(--sc-sky1),0 0 8px var(--sc-sky1);
+	/* the page behind an open sheet, and behind the book */
+	--veil:rgba(var(--shade),.5);
+	--veil-2:rgba(var(--shade),.6);
+	/* the stick for walking: it lies on the 3D picture, the same by day and at night */
+	--stick:rgba(20,14,34,.45);
+	--stick-rim:rgba(255,255,255,.25);
+	--stick-knob:rgba(255,226,168,.85);
+	--sh-stick:0 2px 10px rgba(0,0,0,.4);
+	/* the dot that shows a colour set, and the button for a colour of one's own */
+	--swatch-rim:rgba(0,0,0,.15);
+	--any-colour:conic-gradient(#e57373,#ffd54f,#81c784,#64b5f6,#ba68c8,#e57373);
+	--z-head:3;
+	--z-grab:4;
 	--z-stage:1;
 	--z-hud:5;
 	--z-tools:6;
@@ -142,6 +198,9 @@
 	--fv-line:rgba(255,255,255,.3);
 	--fv-shade:rgba(18,26,70,.72);
 	--dark:rgba(8,11,30,.8);
+	--dark-full:#000;
+	/* behind the clock figures to choose from */
+	--clock-wall:linear-gradient(180deg,#26356f,#16204f);
 	--chat-w:400px;
 	--chat-h:600px;
 	--stamp-w:78px;
@@ -213,7 +272,7 @@
 	--sc-win:#b9e2ff;
 	--sc-glass:#cfeeff;
 	--sc-water:#74bff5;
-	--sc-lamp:#fff3c4;
+	--sc-lantern:#fff3c4;
 	--sc-day:#ffd968;
 	--sc-ray:rgba(255,229,140,.45);
 	--sc-star:transparent;
@@ -249,6 +308,33 @@
    COLOUR sky blue ground, white cards, navy words, one blue button, yellow for joy; in the evening the same in navy (DESIGN.md)
    TYPE "FF Maru" 800/700/500 = M PLUS Rounded 1c with round figures of one width (tools/fonts.py, docs/design/typography.md)
    LAYOUT tabs; room = 3D hall + seat/timer panel (stacked on phones); records, exams and settings share the frame */
+/* BORDERS of the window: every condition in this sheet uses one of these numbers, written like this (tools/csscheck.mjs; the same in matchMedia of the program). max-width:600px still holds at 600, max-height:499.98px ends just below 500; "a | b" are the two sides of one border.
+   Width
+     350              the smallest phones: the reward card says less
+     359.98           narrower than the usual small phone: smaller gaps in 記録, 物語 and the book
+     360              the usual small phone, too: long words may break, the invitations close up
+     374.98           small phones: icons in three tabs go, the time of the session stands alone
+     420, 430         phones: the calendar closes up; long titles and what ともる says get a line of their own
+     559.98 | 560     phones held upright: the chat takes the whole width, the creator of the character shows one strip | a phone on its side
+     600 | 600.02     phone | larger: panels are sheets at the bottom | panels float (PHONE in js/app/base.js)
+     720              the book as two pages (when it is also 600 high)
+     768              fingers: buttons are 44 high, also where the pointer says nothing
+     800              a phone on its side with room for five tiles in a line
+     820 | 820.02     記録 in one column | in two (an iPad held upright is 820)
+     899.98 | 900     the room above its panel | 設定 in two columns, higher heads
+     1023.98 | 1024   the bar small | large, friends as a column of their own
+     1600             a large screen; only together with larger letters (the last block)
+   Height
+     480              a low phone on its side: the plan keeps its buttons in view
+     499.98 | 500     a phone on its side: panels lie beside the picture | upright
+     600 + 600        no landscape over a sheet + the book as two pages (both hold at 600)
+     619.98           small phones with the bars of the browser: pictures get lower
+     660, 680, 700    phones with the bars of the browser: chat, timer, 記録 and the reward close up
+     719.98 | 720     文字のきせかえ says less | the book gets larger letters
+     730, 780         the creator of the character on a phone keeps its button in view
+     739.98           the stamps of the chat get smaller
+     999.98           no room for two panels one above the other: opening one puts the other away (TIGHT in js/app/base.js)
+   In em only the last block of the sheet: letters that somebody made larger in the browser. */
 *{
 	box-sizing:border-box;
 	min-width:0
@@ -273,7 +359,7 @@
 	--ck:var(--ck-sora);
 	--fv-ck:var(--fv-sora)}
 :root[data-ink][data-night]{
-	--ck-sora:var(--lamp2)}
+	--ck-sora:var(--accent2)}
 :root[data-ink] #clock{
 	color:var(--ck)
 }
@@ -309,7 +395,7 @@ button,input,select,textarea{
 	color:inherit
 }
 :is(a,button,input,select,textarea,canvas):focus-visible{
-	outline:2px solid var(--lamp2);
+	outline:2px solid var(--accent2);
 	outline-offset:2px
 }
 main{
@@ -359,7 +445,7 @@ main{
 	gap:16px;
 	align-items:start
 }
-@media(max-width:900px){
+@media(max-width:899.98px){
 	.room{
 		grid-template-columns:minmax(0,1fr)
 	}
@@ -370,10 +456,9 @@ main{
 	min-height:360px;
 	border-radius:var(--r-l);
 	overflow:hidden;
-	background:radial-gradient(120% 90% at 50% 20%,#3b2a4f,#140e22 75%);
 	border:1px solid var(--line)
 }
-@media(max-width:900px){
+@media(max-width:899.98px){
 	.stage{
 		height:54svh
 	}
@@ -386,10 +471,11 @@ main{
 	cursor:grab
 }
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{
-	outline:3px solid var(--lamp2);
+	outline:3px solid var(--accent2);
 	outline-offset:2px
 }
-@media (prefers-reduced-motion: reduce){
+/* !important: whoever asked the device for less motion gets it, whatever a rule further down or a script says */
+@media (prefers-reduced-motion:reduce){
 	*,*::before,*::after{
 		animation-duration:.001ms!important;
 		animation-iteration-count:1!important;
@@ -403,9 +489,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 .stage .pill{
 	position:absolute;
 	left:10px;
-	bottom:10px;
+	bottom:var(--bar-gap);
 	background:var(--chip);
-	border:2px solid var(--lamp);
+	border:2px solid var(--accent);
 	border-radius:var(--r-m);
 	padding:4px 12px;
 	color:var(--ink);
@@ -421,6 +507,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 	font-size:var(--fs-2);
 	color:var(--soft)
 }
+/* !important: many of them have a display of their own by id or by state, and what the program hides stays hidden */
 .stage [hidden],#friends [hidden]{
 	display:none!important
 }
@@ -428,7 +515,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 	display:none
 }
 .stage .akari{
-	display:none!important
+	display:none
 }
 /* at the desk the sheet and the two buttons of the session stand in this place; 飾る is back after standing up */
 .stage:has(#sessBar:not([hidden])) #myBar:not(.up),.stage #myBar.desk{
@@ -436,21 +523,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 }
 #b-shop{
 	display:none
-}
-.stage .akari{
-	position:absolute;
-	left:12px;
-	top:44px;
-	background:var(--chip);
-	border:1px solid rgba(255,196,107,.5);
-	color:var(--wax);
-	border-radius:var(--r-pill);
-	padding:4px 14px;
-	font-size:var(--fs-3)
-}
-.stage .akari b{
-	font-size:var(--fs-4);
-	color:#fff
 }
 /* panels only fade in: moving them while they open made Float measure a wrong place */
 @keyframes panelIn{
@@ -526,14 +598,13 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 .ubar{
 	height:10px;
 	border-radius:var(--r-pill);
-	background:rgba(127,104,80,.25);
 	overflow:hidden
 }
 .ubar i{
 	display:block;
 	height:100%;
 	border-radius:var(--r-pill);
-	background:linear-gradient(90deg,var(--lamp2),var(--lamp))
+	background:linear-gradient(90deg,var(--accent2),var(--accent))
 }
 :is(.stage .pg,.over .places:not(.fr)) button.lock small{
 	color:var(--soft)
@@ -546,9 +617,6 @@ dialog.sheet{
 	background:var(--card);
 	color:var(--ink);
 	padding:16px 18px
-}
-dialog.sheet::backdrop{
-	background:rgba(10,6,20,.6)
 }
 .sheet .sh{
 	display:flex;
@@ -565,7 +633,6 @@ dialog.sheet::backdrop{
 	height:36px;
 	border-radius:50%;
 	border:0;
-	background:rgba(255,255,255,.08);
 	color:inherit;
 	font-size:var(--fs-4);
 	cursor:pointer
@@ -578,7 +645,6 @@ dialog.sheet::backdrop{
 /* very narrow: smaller sentences, so that the first seats of the list are seen; it begins below the second line of chips */
 .btn{
 	border:1px solid var(--line);
-	background:rgba(40,30,60,.88);
 	border-radius:var(--r-pill);
 	min-height:44px;
 	padding:0 16px;
@@ -587,20 +653,10 @@ dialog.sheet::backdrop{
 	cursor:pointer
 }
 .btn.main{
-	background:var(--lamp);
-	color:var(--on-lamp);
-	border-color:var(--lamp);
+	background:var(--accent);
+	color:var(--on-accent);
+	border-color:var(--accent);
 	padding:0 24px
-}
-.btn.green{
-	background:var(--green);
-	color:#0b5540;
-	border-color:var(--green)
-}
-.btn.purple{
-	background:var(--purple);
-	color:#1d0f3a;
-	border-color:var(--purple)
 }
 /* a quiet action beside the main one; .armed: the second press does it */
 .btn.quiet,.btn.quiet:active{
@@ -645,7 +701,7 @@ dialog.sheet::backdrop{
 .fl{
 	display:block;
 	height:100%;
-	background:var(--lamp);
+	background:var(--accent);
 	border-radius:var(--r-s)
 }
 .sub{
@@ -662,7 +718,6 @@ dialog.sheet::backdrop{
 }
 .chips button{
 	border:1px solid var(--line);
-	background:rgba(255,255,255,.05);
 	border-radius:var(--r-pill);
 	min-height:44px;
 	padding:0 14px;
@@ -713,7 +768,7 @@ textarea{
 }
 .msg{
 	font-size:var(--fs-3);
-	color:var(--lamp2);
+	color:var(--accent2);
 	min-height:1.5em;
 	margin:10px 0 0
 }
@@ -729,7 +784,7 @@ textarea{
 	display:none
 }
 /* records */
-.two .card+.card,.set .card+.card{
+.two .card+.card{
 	margin-top:0
 }
 .stat .k{
@@ -844,7 +899,6 @@ textarea{
 	gap:2px 10px;
 	padding:10px 12px;
 	border-radius:var(--r-m);
-	background:rgba(255,255,255,.04);
 	font-size:var(--fs-3)
 }
 .log .m{
@@ -861,18 +915,6 @@ textarea{
 	color:var(--soft);
 	font-size:var(--fs-3);
 	padding:10px 0
-}
-.set{
-	display:grid;
-	gap:12px;
-	max-width:720px
-}
-@media(min-width:1000px){
-	.set{
-		max-width:1200px;
-		grid-template-columns:1fr 1fr;
-		align-items:start
-	}
 }
 .row{
 	display:flex;
@@ -900,12 +942,12 @@ textarea{
 	width:24px;
 	height:24px;
 	border-radius:50%;
-	background:#fff;
+	background:var(--knob);
 	transition:left .2s;
 	box-shadow:0 1px 3px rgba(var(--shade),.35)
 }
 .sw:checked{
-	background:var(--lamp)
+	background:var(--accent)
 }
 .sw:checked::after{
 	left:25px
@@ -934,13 +976,10 @@ textarea{
 	z-index:1
 }
 /* a phone held upright shows the whole town in its opening view: there the small map would only cover a house */
-@media (max-width:560px) and (orientation:portrait){
+@media (max-width:559.98px) and (orientation:portrait){
 	.stage .mini.far{
 		visibility:hidden
 	}
-}
-:is(.stage,.over) .places{
-	bottom:var(--bar-gap)!important
 }
 .stage:has(#bcard:not([hidden])) .tags,.stage:has(#places:not([hidden])) .tags,body:has(.over>.sheetp:not([hidden]):not(.docked)) .tags{
 	visibility:hidden
@@ -974,11 +1013,11 @@ textarea{
 	text-align:center
 }
 .it small.short{
-	color:var(--lamp2);
+	color:var(--accent2);
 	font-weight:var(--fw-strong)
 }
 .it.on{
-	outline:2px solid var(--lamp)
+	outline:2px solid var(--accent)
 }
 @media(max-width:600px){
 	dialog.sheet::before,:is(.stage,.over) .places::before,.drawer::before{
@@ -1014,7 +1053,6 @@ textarea{
 	aspect-ratio:auto;
 	height:46px;
 	border-radius:var(--r-s);
-	background:rgba(255,255,255,.05);
 	display:grid;
 	place-items:center;
 	align-content:center;
@@ -1023,7 +1061,7 @@ textarea{
 }
 .calgrid .d small{
 	font-size:var(--fs-1);
-	color:var(--on-lamp);
+	color:var(--on-accent);
 	font-weight:var(--fw-strong)
 }
 .calgrid .d.today{
@@ -1067,16 +1105,6 @@ textarea{
 }
 .stage .round{
 	position:relative
-}
-.stage .round .dot{
-	position:absolute;
-	right:4px;
-	top:4px;
-	width:10px;
-	height:10px;
-	border-radius:50%;
-	background:#ff5a5a;
-	border:2px solid #1a1328
 }
 /* all places: a photo grid on the left (bottom sheet on phones) */
 /* banner shown when the mouse rests on a building name in town */
@@ -1127,7 +1155,6 @@ textarea{
 	inset:0;
 	display:grid;
 	place-items:center;
-	background:rgba(255,255,255,.55);
 	background:color-mix(in srgb,var(--card) 55%,transparent)
 }
 .tagtip .ph .lk .ic{
@@ -1149,7 +1176,7 @@ textarea{
 	font-weight:var(--fw-strong)
 }
 .tagtip .live.lk{
-	color:var(--lamp-deep)
+	color:var(--accent-deep)
 }
 .tagtip .tg-h{
 	font-size:var(--fs-1)
@@ -1165,7 +1192,7 @@ textarea{
 	background:var(--panel);
 	border-radius:var(--r-l);
 	border:1px solid var(--line);
-	z-index:8;
+	z-index:var(--z-panel);
 	animation:panelIn var(--t-base) ease-out
 }
 :is(.stage,.over) .places h3{
@@ -1191,7 +1218,6 @@ textarea{
 	gap:2px;
 	text-align:left;
 	border:1px solid var(--line);
-	background:rgba(255,255,255,.05);
 	border-radius:var(--r-m);
 	padding:0 0 8px;
 	color:inherit;
@@ -1203,14 +1229,10 @@ textarea{
 	word-break:keep-all;
 	overflow-wrap:anywhere
 }
-:is(.stage .pg,.over .places:not(.fr)) button:hover{
-	border-color:rgba(255,196,107,.7)
-}
 .ph{
 	position:relative;
 	display:block;
 	aspect-ratio:16/10;
-	background:linear-gradient(135deg,#4a3a6a,#2a2040);
 	overflow:hidden
 }
 .ph img{
@@ -1224,15 +1246,13 @@ textarea{
 	left:6px;
 	top:4px;
 	font-size:var(--fs-5);
-	filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))
+	filter:drop-shadow(var(--sh-pic))
 }
 .ph .lk{
 	position:absolute;
 	inset:0;
 	display:grid;
 	place-items:center;
-	background:rgba(255,255,255,.8);
-	background:color-mix(in srgb,var(--card) 80%,transparent);
 	font-size:var(--fs-6);
 	color:var(--ink)
 }
@@ -1295,7 +1315,7 @@ textarea{
 	box-shadow:var(--sh-1)
 }
 /* a low phone: above the button, down to the address */
-@media (max-height:620px) and (orientation:portrait){
+@media (max-height:619.98px) and (orientation:portrait){
 	#pc .wkpic{
 		min-height:38vh
 	}
@@ -1308,7 +1328,7 @@ textarea{
 }
 /* さつえいモード: nothing but the room, me, the time and a small mark */
 body.film-on :is(.stage>:not(canvas),.over,#toast,#hint){
-	visibility:hidden!important
+	visibility:hidden
 }
 .film{
 	position:fixed;
@@ -1379,7 +1399,7 @@ body.film-on :is(.stage>:not(canvas),.over,#toast,#hint){
 	outline:0
 }
 /* a phone held sideways: beside me, not over my head */
-@media (max-height:500px){
+@media (max-height:499.98px){
 	.film{
 		justify-items:start;
 		padding-inline:calc(env(safe-area-inset-left,0px) + var(--space-5))
@@ -1437,7 +1457,7 @@ button.td-go{
 }
 .td .on .td-go{
 	background:var(--pick);
-	box-shadow:inset 0 0 0 2.5px var(--pick-edge);
+	box-shadow:var(--ring-pick-l);
 	font-weight:var(--fw-strong)
 }
 .td .rv{
@@ -1542,7 +1562,7 @@ h3:is(.mix-h,.lgday){
 .mix-r input{
 	width:100%;
 	min-height:var(--hit);
-	accent-color:var(--lamp)
+	accent-color:var(--accent)
 }
 .stage .chatp{
 	position:absolute;
@@ -1739,7 +1759,8 @@ dialog.askd{
 	width:10px;
 	height:10px;
 	border-radius:50%;
-	background:var(--danger)
+	background:var(--danger);
+	border:2px solid #1a1328
 }
 .stage .round{
 	position:relative
@@ -1767,9 +1788,6 @@ dialog.askd{
 		max-height:62%
 	}
 }
-.stage .pill{
-	bottom:var(--bar-gap)!important
-}
 /* the speech bubble for messages and hints; Slot finds its place. The coach has the same paper */
 .bubble{
 	position:fixed;
@@ -1784,7 +1802,7 @@ dialog.askd{
 	color:var(--ink);
 	border:2px solid var(--edge);
 	border-radius:var(--r-m);
-	box-shadow:0 3px 0 var(--ledge);
+	box-shadow:var(--sh-key);
 	font-size:var(--fs-3);
 	font-weight:var(--fw-strong);
 	line-height:var(--lh-tight);
@@ -1831,8 +1849,8 @@ dialog.askd{
 	width:112px;
 	height:112px;
 	border-radius:50%;
-	background:rgba(20,14,34,.45);
-	border:2px solid rgba(255,255,255,.25);
+	background:var(--stick);
+	border:2px solid var(--stick-rim);
 	touch-action:none
 }
 .stage .joy i{
@@ -1843,8 +1861,8 @@ dialog.askd{
 	height:46px;
 	margin:-23px 0 0 -23px;
 	border-radius:50%;
-	background:rgba(255,226,168,.85);
-	box-shadow:0 2px 10px rgba(0,0,0,.4)
+	background:var(--stick-knob);
+	box-shadow:var(--sh-stick)
 }
 @media (pointer:fine){
 	.stage .joy{
@@ -1890,22 +1908,14 @@ dialog{
 	max-height:calc(100svh - 24px)
 }
 dialog::backdrop{
-	background:rgba(var(--shade),.6)
+	background:var(--veil-2)
 }
 dialog h2{
 	font-size:var(--fs-5);
 	margin:0 0 8px
 }
-.card.hi{
-	border-color:var(--lamp);
-	background:linear-gradient(160deg,#3a2546,var(--card))
-}
-.card.hi ol{
-	margin:6px 0 0;
-	padding-inline-start:1.3em;
-	font-size:var(--fs-3)
-}
 @media(prefers-reduced-motion:reduce){
+	/* !important: the same */
 	*{
 		transition:none!important
 	}
@@ -1976,8 +1986,8 @@ button[data-del],button[data-rm]{
 	overflow:hidden
 }
 .ccstart button[aria-pressed="true"]{
-	border-color:var(--lamp);
-	box-shadow:0 0 0 2px var(--lamp)
+	border-color:var(--accent);
+	box-shadow:var(--ring-on-s)
 }
 .ccstart img{
 	width:100%;
@@ -1986,7 +1996,7 @@ button[data-del],button[data-rm]{
 	display:block
 }
 /* phones: one row that moves sideways, so the question below stays in sight */
-@media (max-width:560px){
+@media (max-width:559.98px){
 	.ccstart{
 		grid-template-columns:none;
 		grid-auto-flow:column;
@@ -2162,8 +2172,8 @@ body:has(#no3d) .newver{
 	place-items:center;
 	align-self:start;
 	border-radius:50%;
-	background:var(--lamp2);
-	color:var(--on-lamp);
+	background:var(--accent2);
+	color:var(--on-accent);
 	font-weight:var(--fw-strong)
 }
 .insteps p{
@@ -2370,7 +2380,7 @@ a.btn{
 	content:"";
 	position:absolute;
 	inset:-7px;
-	border:3px solid var(--lamp);
+	border:3px solid var(--accent);
 	border-radius:calc(var(--r-m) + 7px);
 	animation:aim 1.6s var(--ease-out) infinite;
 	pointer-events:none
@@ -2391,53 +2401,40 @@ a.btn{
 	}
 }
 /* on a small screen the first steps have the room to themselves */
-@media (max-width:600px){
-	.stage:has(#coach:not([hidden])) #mini{
-		display:none!important
-	}
-}
 body:has(#coach:not([hidden])) #hint{
 	display:none
 }
 /* ===== picture-book UI (2026-12-24): the look of sheets, bars, cards and buttons =====
    white cards on a sky-blue page (navy at night), navy ink, a solid "ledge" under everything that can be pressed, one strong blue button per view.
    What is chosen is pale blue with a blue edge (--pick, --pick-edge, --pick-ink). Colours come from the tokens only, so the four colour sets and the evening need no rules of their own. */
-.btn,.chips button,.stage .chip,.stage .bcard .mu,.skins .sk{
-	background:var(--card);
-	color:var(--ink);
-	border:2px solid var(--edge);
-	box-shadow:0 3px 0 var(--ledge);
-	font-weight:var(--fw-strong);
-	transition:transform var(--t-fast),box-shadow var(--t-fast)
-}
 .btn,.chips button,.stage .chip,.stage .bcard .mu,.stage .hudL .fold{
 	background:var(--card);
 	color:var(--ink);
 	border:2px solid var(--edge);
-	box-shadow:0 3px 0 var(--ledge);
+	box-shadow:var(--sh-key);
 	font-weight:var(--fw-strong);
 	transition:transform var(--t-fast),box-shadow var(--t-fast)
 }
 .btn:active,.chips button:active,.stage .chip:active{
 	transform:translateY(3px);
-	box-shadow:0 0 0 var(--ledge)
+	box-shadow:var(--sh-key-off)
 }
 .btn.main,#b-start{
-	background:var(--shine) var(--lamp);
-	color:var(--on-lamp);
+	background:var(--shine) var(--accent);
+	color:var(--on-accent);
 	border-color:transparent;
-	box-shadow:0 4px 0 var(--lamp-ledge);
+	box-shadow:var(--sh-go);
 	font-weight:var(--fw-strong);
 	border:0
 }
 .btn.main:active{
-	box-shadow:0 0 0 var(--lamp-ledge)
+	box-shadow:var(--sh-go-off)
 }
 .btn.green{
 	background:var(--mint);
 	color:var(--mint-ink);
 	border-color:var(--mint-edge);
-	box-shadow:0 3px 0 var(--mint-ledge)
+	box-shadow:var(--sh-mint)
 }
 .btn:disabled,.chips button:disabled{
 	opacity:.5;
@@ -2450,13 +2447,13 @@ body:has(#coach:not([hidden])) #hint{
 	box-shadow:var(--sh-3)
 }
 dialog.sheet::backdrop{
-	background:rgba(var(--shade),.5)
+	background:var(--veil)
 }
 .sheet .close,.stage .bcard .x{
 	background:var(--card);
 	color:var(--ink);
 	border:2px solid var(--edge);
-	box-shadow:0 2px 0 var(--ledge)
+	box-shadow:var(--sh-key-s)
 }
 /* top chips: place, wallet, friends, tools */
 .stage .chip{
@@ -2470,8 +2467,7 @@ body{
 }
 .card{
 	background:var(--card);
-	border:2px solid var(--line);
-	box-shadow:0 4px 14px rgba(var(--shade),.06)
+	border:2px solid var(--line)
 }
 input,select,textarea{
 	background:var(--card);
@@ -2480,7 +2476,7 @@ input,select,textarea{
 	border-radius:var(--r-m)
 }
 input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{
-	outline:3px solid var(--lamp2);
+	outline:3px solid var(--accent2);
 	outline-offset:2px
 }
 /* calendar: light levels on paper (text always dark) */
@@ -2808,7 +2804,7 @@ dialog.sheet{
 :is(#tone,:is(#wk,#gc,#pc) .u-tabs) [aria-pressed=true]{
 	background:var(--card);
 	color:var(--pick-ink);
-	box-shadow:0 2px 0 var(--ledge)
+	box-shadow:var(--sh-key-s)
 }
 #bkCard .quiet{
 	padding-inline:0
@@ -2860,9 +2856,9 @@ dialog.sheet{
 .stage .bcard .net-go{
 	min-height:var(--hit);
 	padding:0 var(--space-5);
-	background:var(--lamp);
-	color:var(--on-lamp);
-	border-color:var(--lamp-ledge);
+	background:var(--accent);
+	color:var(--on-accent);
+	border-color:var(--accent-ledge);
 	font-weight:var(--fw-strong)
 }
 /* the name of a sample person is as pale as the person */
@@ -2875,7 +2871,7 @@ dialog.sheet{
 /* in the views from the seat: only the word 見本, small and quiet, not a button */
 .stage .tag.sign{
 	min-height:0;
-	padding:0 var(--space-2)!important;
+	padding:0 var(--space-2);
 	font-size:var(--fs-1);
 	font-weight:var(--fw-strong);
 	pointer-events:none
@@ -2911,10 +2907,10 @@ dialog.sheet{
 	--line:#f9dce8;
 	--ink:#4a2440;
 	--soft:#7c5270;
-	--lamp:#cf3274;
-	--lamp-deep:#b52763;
-	--lamp-ledge:#a01f56;
-	--lamp2:#bf2b6a;
+	--accent:#cf3274;
+	--accent-deep:#b52763;
+	--accent-ledge:#a01f56;
+	--accent2:#bf2b6a;
 	--wax:#bf2b6a;
 	--edge:#f4cbdc;
 	--ledge:#ebb4cc;
@@ -2938,10 +2934,10 @@ dialog.sheet{
 	--line:#e6dffb;
 	--ink:#35285f;
 	--soft:#645889;
-	--lamp:#7550d8;
-	--lamp-deep:#623fc0;
-	--lamp-ledge:#5836b0;
-	--lamp2:#6a45cc;
+	--accent:#7550d8;
+	--accent-deep:#623fc0;
+	--accent-ledge:#5836b0;
+	--accent2:#6a45cc;
 	--wax:#6a45cc;
 	--edge:#d8cdf7;
 	--ledge:#c2b3ee;
@@ -2965,10 +2961,10 @@ dialog.sheet{
 	--line:#d3eee3;
 	--ink:#173f3a;
 	--soft:#466c65;
-	--lamp:#0f8468;
-	--lamp-deep:#0b6c55;
-	--lamp-ledge:#0a5f4b;
-	--lamp2:#0c765d;
+	--accent:#0f8468;
+	--accent-deep:#0b6c55;
+	--accent-ledge:#0a5f4b;
+	--accent2:#0c765d;
 	--wax:#0c765d;
 	--edge:#c2e6d9;
 	--ledge:#a7d7c5;
@@ -2996,10 +2992,10 @@ dialog.sheet{
 	--line:#3a4689;
 	--ink:#fff;
 	--soft:#c5cdf3;
-	--lamp:#1c6fe0;
-	--lamp-deep:#1559bd;
-	--lamp-ledge:#0f3f8c;
-	--lamp2:#93cbff;
+	--accent:#1c6fe0;
+	--accent-deep:#1559bd;
+	--accent-ledge:#0f3f8c;
+	--accent2:#93cbff;
 	--wax:#93cbff;
 	--edge:#4c59a6;
 	--ledge:#111843;
@@ -3070,7 +3066,7 @@ dialog.sheet{
 	--sc-win:#ffd970;
 	--sc-glass:#6f86cf;
 	--sc-water:#4b7fd0;
-	--sc-lamp:#ffe9a3;
+	--sc-lantern:#ffe9a3;
 	--sc-day:transparent;
 	--sc-ray:transparent;
 	--sc-star:#fff3c4;
@@ -3082,7 +3078,7 @@ dialog.sheet{
 	--tile-coral:#8a4f7d;
 	--tile-rose:#8f4690;
 	--tile-lilac:#6250bd;
-	--on-lamp:#fff}
+	--on-accent:#fff}
 :root[data-night][data-theme=sakura]{
 	--sc-sky1:#341238;
 	--sc-sky2:#8a3f74;
@@ -3093,10 +3089,10 @@ dialog.sheet{
 	--line:#70406a;
 	--ink:#fff;
 	--soft:#f0c9de;
-	--lamp:#cf3274;
-	--lamp-deep:#b52763;
-	--lamp-ledge:#7d1843;
-	--lamp2:#ffb0d0;
+	--accent:#cf3274;
+	--accent-deep:#b52763;
+	--accent-ledge:#7d1843;
+	--accent2:#ffb0d0;
 	--wax:#ffb0d0;
 	--edge:#8a5582;
 	--ledge:#2a0f28;
@@ -3121,10 +3117,10 @@ dialog.sheet{
 	--line:#4f4193;
 	--ink:#fff;
 	--soft:#d6ccf7;
-	--lamp:#7550d8;
-	--lamp-deep:#623fc0;
-	--lamp-ledge:#3f2590;
-	--lamp2:#c9b7ff;
+	--accent:#7550d8;
+	--accent-deep:#623fc0;
+	--accent-ledge:#3f2590;
+	--accent2:#c9b7ff;
 	--wax:#c9b7ff;
 	--edge:#6656b3;
 	--ledge:#1a1340;
@@ -3149,10 +3145,10 @@ dialog.sheet{
 	--line:#2a6766;
 	--ink:#fff;
 	--soft:#bfe5da;
-	--lamp:#0f8468;
-	--lamp-deep:#0b6c55;
-	--lamp-ledge:#064537;
-	--lamp2:#86ecc9;
+	--accent:#0f8468;
+	--accent-deep:#0b6c55;
+	--accent-ledge:#064537;
+	--accent2:#86ecc9;
 	--wax:#86ecc9;
 	--edge:#3d8580;
 	--ledge:#092526;
@@ -3197,14 +3193,14 @@ dialog.sheet .sh::after{
 	color:var(--ink);
 	font:inherit;
 	font-weight:var(--fw-strong);
-	box-shadow:0 3px 0 var(--ledge);
+	box-shadow:var(--sh-key);
 	cursor:pointer
 }
 .theme-pick button i{
 	width:18px;
 	height:18px;
 	border-radius:50%;
-	border:2px solid rgba(0,0,0,.15)
+	border:2px solid var(--swatch-rim)
 }
 /* the look of the 3D: two small pictures of the same scene */
 .look-pick{
@@ -3243,7 +3239,7 @@ dialog.sheet .sh::after{
 	border:2px solid var(--edge);
 	background:var(--card);
 	color:var(--ink);
-	box-shadow:0 3px 0 var(--ledge)
+	box-shadow:var(--sh-key)
 }
 .look-pick img{
 	display:block;
@@ -3268,10 +3264,10 @@ dialog.sheet .sh::after{
 .look-pick input:checked + .pic{
 	background:var(--pick);
 	border-color:var(--pick-edge);
-	box-shadow:inset 0 0 0 1px var(--pick-edge),0 3px 0 var(--ledge)
+	box-shadow:var(--ring-pick-s),var(--sh-key)
 }
 .look-pick input:focus-visible + .pic{
-	outline:3px solid var(--lamp2);
+	outline:3px solid var(--accent2);
 	outline-offset:4px
 }
 /* ---- type & shape: one family, sizes --fs-*, weights --fw-*, lines --lh-*, distances --ls-*; the table of roles is in docs/design/typography.md ---- */
@@ -3309,7 +3305,6 @@ button[data-del],button[data-rm]{
 	color:var(--danger);
 	border:2px solid currentColor;
 	border-radius:var(--r-m);
-	box-shadow:0 3px 0 var(--ledge);
 	font-weight:var(--fw-strong);
 	padding:0 12px
 }
@@ -3326,8 +3321,7 @@ button[data-del],button[data-rm]{
 	color:var(--ink);
 	font:inherit;
 	font-weight:var(--fw-strong);
-	cursor:pointer;
-	box-shadow:0 3px 0 var(--ledge)
+	cursor:pointer
 }
 .fi .em{
 	font-size:var(--pic-m);
@@ -3345,7 +3339,7 @@ button[data-del],button[data-rm]{
 	--chip:var(--card)}
 .card{
 	border:2px solid var(--line);
-	box-shadow:0 4px 14px rgba(var(--shade),.06);
+	box-shadow:var(--sh-card);
 	border-radius:var(--r-l)
 }
 dialog.sheet{
@@ -3426,7 +3420,6 @@ p,li,dd,small,h2,h3,h4,.note,b,span{
 	font-size:var(--fs-2)
 }
 .subj .nm i{
-	box-shadow:0 0 0 1.5px var(--edge);
 	margin-inline-start:2px
 }
 /* things to wear: one picture strip for each slot, every thing shows its own part (tools/skinshots.mjs) */
@@ -3448,10 +3441,10 @@ button:focus:not(:focus-visible){
 }
 .colors button[aria-pressed=true]{
 	border-color:var(--ink);
-	box-shadow:0 0 0 3px var(--lamp)
+	box-shadow:var(--ring-on)
 }
 .subj .nm i{
-	box-shadow:0 0 0 2px var(--edge)
+	box-shadow:var(--ring)
 }
 /* sheets: centred in the space above the bottom bar */
 dialog.sheet{
@@ -3519,7 +3512,7 @@ dialog.sheet{
 	line-height:var(--lh-body)
 }
 .buy-first{
-	color:var(--lamp-deep);
+	color:var(--accent-deep);
 	font-weight:var(--fw-strong)
 }
 .buy-best{
@@ -3754,7 +3747,7 @@ body:has(#travel:not([hidden])) .over{
 	background:var(--panel);
 	border:2px solid var(--edge);
 	border-radius:26px;
-	box-shadow:0 4px 0 var(--ledge),var(--sh-2);
+	box-shadow:var(--sh-key-l),var(--sh-2);
 	z-index:1
 }
 .menu button{
@@ -3826,14 +3819,14 @@ body:has(#travel:not([hidden])) .over{
 	height:var(--ball);
 	border:4px solid var(--card);
 	border-radius:50%;
-	background:var(--shine) var(--lamp);
-	color:var(--on-lamp);
-	box-shadow:0 4px 0 var(--lamp-ledge),0 0 0 2px var(--edge);
+	background:var(--shine) var(--accent);
+	color:var(--on-accent);
+	box-shadow:var(--sh-go),var(--ring);
 	transition:transform var(--t-fast),box-shadow var(--t-fast)
 }
 .menu .go:active>.ball{
 	transform:translateY(3px);
-	box-shadow:0 1px 0 var(--lamp-ledge),0 0 0 2px var(--edge)
+	box-shadow:var(--sh-go-in),var(--ring)
 }
 .menu .go .ic{
 	width:62%;
@@ -3856,14 +3849,14 @@ body:has(#travel:not([hidden])) .over{
 	--ball:48px}
 .menu.quiet .go>.ball{
 	background:var(--card);
-	color:var(--lamp2);
-	box-shadow:0 4px 0 var(--ledge),0 0 0 2px var(--edge)
+	color:var(--accent2);
+	box-shadow:var(--sh-key-l),var(--ring)
 }
 /* the time stands in the ball, a ring around it shows how much of the session is done (--p) */
 .menu .go[data-k=run]>.ball{
 	border:0;
-	background:radial-gradient(closest-side,var(--card) 0 86%,transparent 87%),conic-gradient(var(--lamp) var(--p,0%),var(--track) 0);
-	box-shadow:0 3px 0 var(--ledge),0 0 0 2px var(--edge)
+	background:radial-gradient(closest-side,var(--card) 0 86%,transparent 87%),conic-gradient(var(--accent) var(--p,0%),var(--track) 0);
+	box-shadow:var(--sh-key),var(--ring)
 }
 .menu .go[data-k=run] .ic{
 	display:none
@@ -3952,7 +3945,7 @@ body.fv .menu .go[data-k=run]::after{
 	border:2px solid var(--edge);
 	border-radius:50%;
 	background:var(--card);
-	box-shadow:0 3px 0 var(--ledge);
+	box-shadow:var(--sh-key);
 	cursor:pointer
 }
 .hd-back .ic{
@@ -4086,7 +4079,7 @@ body:has(#startD[open]) :is(.over,.stage .hud,.stage .sessbar){
 	stroke:var(--line)
 }
 .ring .on,.ring path{
-	stroke:var(--lamp2)
+	stroke:var(--accent2)
 }
 .ring path{
 	stroke-width:4
@@ -4231,7 +4224,7 @@ body:has(#startD[open]) :is(.over,.stage .hud,.stage .sessbar){
 	width:100%;
 	min-height:var(--hit);
 	margin:0;
-	accent-color:var(--lamp2)
+	accent-color:var(--accent2)
 }
 .daytasks{
 	list-style:none;
@@ -4275,8 +4268,8 @@ body:has(#startD[open]) :is(.over,.stage .hud,.stage .sessbar){
 	background:var(--card)
 }
 .daytasks .ok i,.dayweek .on i{
-	border-color:var(--lamp2);
-	background:var(--lamp2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fffaf0' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center/contain no-repeat
+	border-color:var(--accent2);
+	background:var(--accent2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fffaf0' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center/contain no-repeat
 }
 .dayweek{
 	display:grid;
@@ -4321,7 +4314,7 @@ body:has(#startD[open]) :is(.over,.stage .hud,.stage .sessbar){
 /* the welcome card */
 /* a low screen: everything a little closer together (after the rules above, which it changes) */
 /* a phone on its side: the week as a number, two things in a row */
-@media (max-height:500px){
+@media (max-height:499.98px){
 	.hello .dayweek{
 		display:none
 	}
@@ -4467,7 +4460,7 @@ body:has(#startD[open]) :is(.over,.stage .hud,.stage .sessbar){
 }
 .lgstamps .on i{
 	border:0;
-	background:var(--lamp) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center/24px no-repeat
+	background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center/24px no-repeat
 }
 .lgstamps .hit i{
 	border:0;
@@ -4911,7 +4904,7 @@ button.d{
 	height:10px;
 	margin-inline-end:var(--space-2);
 	border-radius:50%;
-	box-shadow:0 0 0 1.5px var(--edge)
+	box-shadow:var(--ring-dot)
 }
 @media (hover:hover){
 	#hist .recs [data-rec]:hover{
@@ -4963,7 +4956,7 @@ button.d{
 	background:var(--cal3)
 }
 .hrs .top b{
-	background:var(--lamp2)
+	background:var(--accent2)
 }
 .hrs span{
 	grid-column:span 6;
@@ -5102,12 +5095,12 @@ input.vh:has(+.datebox){
 	padding-bottom:var(--space-2);
 	border-color:var(--card);
 	border-radius:var(--r-l);
-	box-shadow:0 4px 0 var(--sun-ledge)
+	box-shadow:var(--sh-sun-l)
 }
 .exhero .leaf i{
 	padding:var(--space-1) 0;
 	background:var(--red);
-	color:var(--on-lamp);
+	color:var(--on-accent);
 	font-size:var(--fs-3)
 }
 .exhero .leaf b{
@@ -5241,7 +5234,7 @@ input.vh:has(+.datebox){
 	font-weight:var(--fw-strong)
 }
 #hbTable tr:not(.brk) td:first-child{
-	border-inline-start-color:var(--lamp2)
+	border-inline-start-color:var(--accent2)
 }
 #hbTable td{
 	vertical-align:middle;
@@ -5287,10 +5280,10 @@ input.vh:has(+.datebox){
 	overflow-wrap:anywhere
 }
 #exPlan .fl{
-	background:var(--lamp2)
+	background:var(--accent2)
 }
 .plwk i i{
-	background:var(--lamp2)
+	background:var(--accent2)
 }
 /* the sheet of the plan */
 .plrows,.scrows,.sclines{
@@ -5319,7 +5312,7 @@ input.vh:has(+.datebox){
 	width:10px;
 	height:10px;
 	border-radius:50%;
-	box-shadow:0 0 0 1.5px var(--edge)
+	box-shadow:var(--ring-dot)
 }
 .plrows .btn{
 	min-width:var(--hit);
@@ -5605,7 +5598,7 @@ input.vh:has(+.datebox){
 	background:var(--card);
 	color:var(--ink);
 	border-color:var(--edge);
-	box-shadow:0 4px 0 var(--ledge)
+	box-shadow:var(--sh-key-l)
 }
 /* what is chosen: cream with a dark rim and bold dark letters; what is not chosen has a light rim. Orange stays with the one button that acts */
 :is(.chips,.qtabs,.rooms,.theme-pick,.sp-st) button[aria-pressed],.buy-plans button[aria-checked]{
@@ -5615,7 +5608,7 @@ input.vh:has(+.datebox){
 	background:var(--pick);
 	color:var(--pick-ink);
 	border-color:var(--pick-edge);
-	box-shadow:0 3px 0 var(--ledge);
+	box-shadow:var(--sh-key);
 	font-weight:var(--fw-strong)
 }
 /* narrow phones: the longest name (クローゼット) in bold letters keeps clear of its rim */
@@ -5645,7 +5638,7 @@ input.vh:has(+.datebox){
 	color:var(--soft)
 }
 #fvPh:is([data-ph=focus],[data-ph=exam])::before{
-	background:var(--lamp)
+	background:var(--accent)
 }
 body.calm .fv-tip{
 	opacity:1
@@ -5681,18 +5674,15 @@ body.calm .stage .tag.sign{
 	color:var(--fv-soft)
 }
 body.calm :is(.stage>:not(canvas,.fview,.loading,.travel),.over>*),body.calm :is(.stage>:not(canvas,.fview,.loading,.travel),.over>*) *{
-	pointer-events:none!important
+	pointer-events:none
 }
 @keyframes dusk{
 	from{
 		opacity:0
 	}
 }
-#sleep.black{
-	background:#000
-}
 body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.sign){
-	visibility:hidden!important
+	visibility:hidden
 }
 @media (max-width:1023.98px){
 	.menu .go[data-k=run] b.hr{
@@ -5741,12 +5731,12 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 		height:62%
 	}
 	.stage .chip{
-		min-height:var(--hit)!important
+		min-height:var(--hit)
 	}
 	:is(.stage,.over) .places.fr.docked{
 		top:var(--space-3);
 		right:var(--space-3);
-		bottom:var(--space-3)!important;
+		bottom:var(--space-3);
 		width:calc(var(--dock-w) - 2*var(--space-3))
 	}
 	/* while a session runs the column goes with the buttons: it lies over the picture, and only the buttons give it room */
@@ -5828,7 +5818,7 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 	#hbTable tr:not(.brk) td{
 		width:auto;
 		text-align:start;
-		border-inline-start:6px solid var(--lamp2);
+		border-inline-start:6px solid var(--accent2);
 		padding-inline-start:var(--space-3)
 	}
 	#hbTable tr:not(.brk) td:first-child{
@@ -5909,7 +5899,7 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 	transform:rotate(-90deg)
 }
 .sphero .rg .on{
-	stroke:var(--lamp2)
+	stroke:var(--accent2)
 }
 .sphero .sky{
 	position:absolute;
@@ -6116,7 +6106,7 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 }
 .way .next .stn{
 	border-color:var(--ink);
-	box-shadow:0 0 0 4px var(--card2)
+	box-shadow:var(--ring-gap)
 }
 /* the words of a station on a small sign beside the road */
 .way .row>.tx{
@@ -6180,7 +6170,7 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 	grid-template-columns:minmax(0,1fr) auto;
 	align-items:center;
 	gap:var(--space-1) var(--space-2);
-	box-shadow:0 3px 0 var(--ledge)
+	box-shadow:var(--sh-key)
 }
 .way .story-row .tx :is(b,.also){
 	grid-column:1/-1
@@ -6241,7 +6231,7 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 	height:8px;
 	margin-inline-end:var(--space-1);
 	border-radius:50%;
-	background:var(--lamp)
+	background:var(--accent)
 }
 .way .here .stn{
 	background:var(--ink);
@@ -6280,7 +6270,7 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 	padding:var(--space-2) var(--space-3);
 	border-radius:var(--r-m);
 	background:var(--card);
-	box-shadow:0 3px 0 var(--ledge);
+	box-shadow:var(--sh-key);
 	cursor:pointer
 }
 .way .side button b{
@@ -6433,8 +6423,8 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 	border-radius:50%
 }
 .bkdots .on{
-	background:var(--lamp);
-	border-color:var(--lamp)
+	background:var(--accent);
+	border-color:var(--accent)
 }
 @media (max-width:359.98px){
 	.bkfoot{
@@ -6464,7 +6454,7 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 	}
 }
 /* a phone on its side: picture beside the text */
-@media (max-height:500px){
+@media (max-height:499.98px){
 	.bkin{
 		grid-template:auto minmax(0,1fr)/1.1fr 1fr;
 		width:100%
@@ -6517,7 +6507,7 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 	}
 }
 /* a phone on its side: the character card is taller than the screen, so it scrolls with the road */
-@media (max-height:620px){
+@media (max-height:619.98px){
 	.u-hero.spcard{
 		position:static
 	}
@@ -6583,15 +6573,17 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 	width:100%;
 	height:100%
 }
+.fr-two .u-face.fr-new{
+	border-style:dashed;
+	border-color:var(--accent2)
+}
 .fr-new{
 	display:grid;
 	place-items:center;
-	border-style:dashed!important;
-	border-color:var(--lamp2)!important;
 	background:var(--card);
 	font-size:var(--fs-6);
 	font-weight:var(--fw-title);
-	color:var(--lamp2)
+	color:var(--accent2)
 }
 .fr-x2{
 	display:inline-flex;
@@ -6917,7 +6909,7 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 	flex:1
 }
 /* on a very narrow phone the heart alone: the name of the friend needs the room */
-@media(max-width:374px){
+@media(max-width:374.98px){
 	.pl-when.gt-two{
 		grid-template-columns:1fr
 	}
@@ -7252,7 +7244,7 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 	border-radius:var(--r-l);
 	background:var(--card);
 	color:var(--ink);
-	box-shadow:0 4px 0 var(--ledge);
+	box-shadow:var(--sh-key-l);
 	font:var(--fw-strong) var(--fs-3)/var(--lh-tight) var(--font);
 	cursor:pointer;
 	transition:transform var(--t-fast),box-shadow var(--t-fast)
@@ -7292,7 +7284,7 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 	flex:none;
 	width:22px;
 	height:22px;
-	accent-color:var(--lamp)
+	accent-color:var(--accent)
 }
 .fr .gf{
 	gap:var(--space-3);
@@ -7440,7 +7432,7 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 	border-radius:50%;
 	background:var(--card);
 	color:var(--ink);
-	box-shadow:0 2px 0 var(--ledge);
+	box-shadow:var(--sh-key-s);
 	font-size:var(--fs-4);
 	line-height:var(--lh-one);
 	cursor:pointer
@@ -7670,7 +7662,7 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 		height:38px
 	}
 }
-@media (max-width:559.98px) and (max-height:659.98px){
+@media (max-width:559.98px) and (max-height:660px){
 	#chatP.chatp:has(.ch-list){
 		height:calc(100% - var(--bar-gap) - 72px)
 	}
@@ -7937,7 +7929,7 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 	border-radius:var(--r-l);
 	background:var(--card);
 	color:var(--ink);
-	box-shadow:0 3px 0 var(--ledge);
+	box-shadow:var(--sh-key);
 	font:var(--fw-strong) min(var(--fs-3),5vw)/var(--lh-tight) var(--font);
 	cursor:pointer
 }
@@ -7989,7 +7981,7 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 	border-radius:12px;
 	background:var(--card);
 	color:var(--ink);
-	box-shadow:0 3px 0 var(--ledge);
+	box-shadow:var(--sh-key);
 	font:var(--fw-strong) var(--fs-3)/var(--lh-num) var(--font);
 	cursor:pointer
 }
@@ -8227,7 +8219,7 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 	translate:-50% 0;
 	border-radius:50%;
 	background:var(--card);
-	box-shadow:0 5px 0 var(--ledge);
+	box-shadow:var(--sh-key-xl);
 	transition:opacity var(--t-slow)
 }
 .stg[data-near=true]::before{
@@ -8274,7 +8266,7 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 	border-radius:var(--r-m);
 	background:var(--card);
 	color:var(--ink);
-	box-shadow:0 3px 0 var(--ledge);
+	box-shadow:var(--sh-key);
 	font:var(--fw-strong) var(--fs-1)/var(--lh-tight) var(--font);
 	white-space:nowrap;
 	cursor:pointer
@@ -8371,7 +8363,7 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 	padding:0;
 	border:3px solid var(--card);
 	border-radius:50%;
-	box-shadow:0 0 0 2px var(--edge);
+	box-shadow:var(--ring);
 	cursor:pointer
 }
 .dots.big{
@@ -8384,10 +8376,10 @@ body.dim :is(.stage>:not(canvas,.tags),.over,#toast,#hint),body.dim .tag:not(.si
 	height:50px
 }
 .dots>[aria-pressed=true],.dots>[data-on=true]{
-	box-shadow:0 0 0 4px var(--pick-edge)
+	box-shadow:var(--ring-on-l)
 }
 .dots>.ccpick{
-	background:conic-gradient(#e57373,#ffd54f,#81c784,#64b5f6,#ba68c8,#e57373)
+	background:var(--any-colour)
 }
 .dots>.ccpick:focus-within{
 	outline:3px solid var(--pick-edge);
@@ -8503,7 +8495,7 @@ dialog.shopd[open]{
 	border:2px solid var(--edge);
 	border-radius:var(--r-pill);
 	background:var(--card);
-	box-shadow:0 3px 0 var(--ledge);
+	box-shadow:var(--sh-key);
 	cursor:pointer
 }
 .sc .buy:active{
@@ -8554,10 +8546,10 @@ dialog.sheet.cc.cc::before{
 	mask-image:linear-gradient(#000 calc(100% - 20px),transparent)
 }
 /* a low phone (also a normal one with the bars of its browser): the name and its field in one row, then the welcome as a small second line of the title, so that everything asked is seen above the button */
-@media (max-width:560px) and (max-height:730px){
+@media (max-width:559.98px) and (max-height:730px){
 	.cc.first .ccintro{
 		position:relative;
-		z-index:3;
+		z-index:var(--z-head);
 		margin:calc(-1*var(--space-4)) 0 var(--space-1) 36px
 	}
 	.cc.first .ccintro p{
@@ -8568,7 +8560,7 @@ dialog.sheet.cc.cc::before{
 		display:none
 	}
 }
-@media (max-width:560px) and (max-height:780px){
+@media (max-width:559.98px) and (max-height:780px){
 	.cc.first label.f>span{
 		display:none
 	}
@@ -8589,7 +8581,7 @@ dialog.sheet.cc.cc::before{
 		clear:both
 	}
 }
-@media (max-width:560px) and (max-height:620px){
+@media (max-width:559.98px) and (max-height:619.98px){
 	.cc.first .ccstart{
 		grid-auto-columns:62px;
 		margin-bottom:var(--space-1)
@@ -8656,7 +8648,7 @@ dialog.cc .acts .quiet{
 	}
 }
 /* a computer, a tablet, a phone on its side: the stage at the left, what is chosen from at the right */
-@media (min-width:601px){
+@media (min-width:600.02px){
 	dialog.cc[open],#tabOther:not([hidden]):has(.stg){
 		display:grid;
 		grid-template:auto auto minmax(0,1fr) auto auto auto/minmax(0,2fr) minmax(0,3fr);
@@ -8707,7 +8699,7 @@ dialog.cc .acts .quiet{
 		grid-template-columns:repeat(auto-fill,minmax(112px,1fr))
 	}
 }
-@media (min-width:601px) and (max-height:499.98px){
+@media (min-width:600.02px) and (max-height:499.98px){
 	dialog.cc[open]{
 		height:calc(100dvh - 12px);
 		padding-block:var(--space-2)
@@ -8809,7 +8801,7 @@ dialog.cc .acts .quiet{
 	padding:0 var(--space-3);
 	border-color:var(--sun-ledge);
 	background:var(--sun);
-	box-shadow:0 3px 0 var(--sun-ledge);
+	box-shadow:var(--sh-sun);
 	color:var(--on-sun)
 }
 #qBody>.note{
@@ -8898,7 +8890,7 @@ dialog.shopd.shopd:has(>.sh){
 		width:100%
 	}
 }
-@media (min-width:601px){
+@media (min-width:600.02px){
 	dialog.cc[open]{
 		inset:0;
 		margin:auto
@@ -8924,7 +8916,7 @@ dialog.shopd.shopd:has(>.sh){
 	min-height:58px
 }
 /* a small phone, also on its side: all stamps in one row that is pushed sideways, no row of groups; so the words and the field are both in sight */
-@media (max-width:559.98px) and (max-height:659.98px),(max-height:499.98px){
+@media (max-width:559.98px) and (max-height:660px),(max-height:499.98px){
 	#chatP .ch-g{
 		display:none
 	}
@@ -9081,7 +9073,7 @@ dialog.shopd.shopd:has(>.sh){
 	height:100%
 }
 .stage .travel{
-	z-index:20
+	z-index:var(--z-travel)
 }
 .stage .loading.out{
 	opacity:0;
@@ -9118,7 +9110,7 @@ body.inroom>#hdScene{
 }
 #hd.stuck{
 	background:var(--bg);
-	box-shadow:0 var(--space-1) var(--space-3) var(--bg)
+	box-shadow:var(--sh-fade-bg)
 }
 #hd h1{
 	flex:1;
@@ -9149,12 +9141,12 @@ body:not(.inroom) main{
 	margin:0 calc(-1*var(--pad)) calc(-1*var(--top-row));
 	border-radius:0;
 	background:var(--card);
-	box-shadow:0 var(--space-1) var(--space-2) var(--card)
+	box-shadow:var(--sh-fade)
 }
 :is(.sheet,.places,.drawer)>.sh{
 	position:sticky;
 	top:0;
-	z-index:3;
+	z-index:var(--z-head);
 	display:flex;
 	align-items:center;
 	gap:var(--space-2);
@@ -9202,7 +9194,7 @@ body:not(.inroom) main{
 	border-radius:50%;
 	background:var(--card);
 	color:var(--ink);
-	box-shadow:0 2px 0 var(--ledge);
+	box-shadow:var(--sh-key-s);
 	font-size:var(--fs-4);
 	line-height:var(--lh-one);
 	cursor:pointer
@@ -9263,7 +9255,7 @@ body:not(.inroom) main{
 	}
 }
 #hd:not(.stuck) h1,:not(.stuck)>.scene+.sh :is(h2,h3){
-	text-shadow:0 0 3px var(--sc-sky1),0 0 8px var(--sc-sky1),0 0 8px var(--sc-sky1)
+	text-shadow:var(--sh-title)
 }
 :is(.sheet,.places,.drawer)>.scene+.sh{
 	margin-bottom:calc(var(--head-h) - var(--top-row))
@@ -9446,11 +9438,11 @@ input.u-sw::before{
 	height:24px;
 	border-radius:50%;
 	background:var(--knob);
-	box-shadow:0 1px 3px rgba(var(--shade),.4);
+	box-shadow:var(--sh-knob);
 	transition:transform var(--t-base) var(--ease-out)
 }
 input.u-sw:checked{
-	background:var(--lamp)
+	background:var(--accent)
 }
 input.u-sw:checked::before{
 	transform:translateX(20px)
@@ -9488,7 +9480,7 @@ input.u-sw:disabled{
 .u-tabs>[aria-selected=true]{
 	background:var(--card);
 	color:var(--pick-ink);
-	box-shadow:0 2px 0 var(--ledge)
+	box-shadow:var(--sh-key-s)
 }
 @media(max-width:374.98px){
 	.u-tabs:has(>:nth-child(3)) .ic{
@@ -9519,7 +9511,7 @@ input.u-sw:disabled{
 	border-radius:var(--r-pill);
 	background:var(--card);
 	color:var(--ink);
-	box-shadow:0 3px 0 var(--ledge);
+	box-shadow:var(--sh-key);
 	font:var(--fw-strong) var(--fs-3)/var(--lh-num) var(--font);
 	letter-spacing:inherit;
 	white-space:nowrap;
@@ -9572,7 +9564,7 @@ input.u-sw:disabled{
 	border-radius:50%;
 	background:var(--card);
 	color:var(--ink);
-	box-shadow:0 3px 0 var(--ledge);
+	box-shadow:var(--sh-key);
 	font:var(--fw-title) var(--fs-5)/var(--lh-one) var(--font);
 	cursor:pointer;
 	transition:transform var(--t-fast),box-shadow var(--t-fast)
@@ -9774,7 +9766,7 @@ input.u-sw:disabled{
 	display:block;
 	height:100%;
 	border-radius:inherit;
-	background:var(--tone,var(--lamp2));
+	background:var(--tone,var(--accent2));
 	transition:width var(--t-slow) var(--ease-out)
 }
 /* 9. the red stamp, a price, the line of a question */
@@ -9847,12 +9839,12 @@ input.u-sw:disabled{
 /* red all over only in the last question, on the button that really does it */
 .btn.danger.last{
 	background:var(--red);
-	color:var(--on-lamp);
+	color:var(--on-accent);
 	border-color:transparent;
-	box-shadow:0 4px 0 var(--red-ledge)
+	box-shadow:var(--sh-red)
 }
 .btn:focus-visible,.u-row:focus-visible{
-	outline:3px solid var(--lamp2)
+	outline:3px solid var(--accent2)
 }
 .btn:focus-visible{
 	outline-offset:3px
@@ -9886,14 +9878,14 @@ body.inroom .stage:has(#b-chat:not([hidden])) .hud.tl{
 	height:48px;
 	padding:0 var(--space-3) 0 var(--space-2);
 	border-color:var(--card);
-	box-shadow:0 0 0 2px var(--edge),0 5px 0 var(--ledge),0 8px 18px rgba(var(--shade),.18);
+	box-shadow:var(--sh-over);
 	line-height:var(--lh-num)
 }
 .stage .hud .chip[hidden]{
 	display:none
 }
 .stage .hud .chip:active{
-	box-shadow:0 0 0 2px var(--edge),0 1px 0 var(--ledge)
+	box-shadow:var(--ring),var(--sh-key-in)
 }
 .stage .hud #placeChip{
 	flex:0 1 auto;
@@ -9999,7 +9991,7 @@ body.inroom .stage:has(#b-chat:not([hidden])) .hud.tl{
 	height:48px;
 	border:2px solid var(--card);
 	background:var(--card);
-	box-shadow:0 0 0 2px var(--edge),0 5px 0 var(--ledge),0 8px 18px rgba(var(--shade),.18)
+	box-shadow:var(--sh-over)
 }
 .stage .hud .round.view{
 	width:auto
@@ -10008,7 +10000,7 @@ body.inroom .stage:has(#b-chat:not([hidden])) .hud.tl{
 .stage .hud .round.view:empty{
 	display:none
 }
-@media(max-width:599.98px){
+@media(max-width:600px){
 	/* the number of people and the days until the exam do not both fit: the people win */
 	#placeChip:not(.one) .pc-cd,.stage .hud.tl:has(#netChip:not([hidden])) .pc-cd{
 		display:none
@@ -10093,7 +10085,7 @@ body.inroom .stage:has(#b-chat:not([hidden])) .hud.tl{
 	border-radius:var(--r-pill);
 	background:var(--card);
 	color:var(--ink);
-	box-shadow:0 2px 0 var(--ledge),0 4px 10px rgba(var(--shade),.22);
+	box-shadow:var(--sh-key-s),var(--sh-tag);
 	font:var(--fw-strong) var(--fs-2)/var(--lh-tight) var(--font);
 	white-space:nowrap;
 	transform:translate(-50%,-100%);
@@ -10110,11 +10102,11 @@ body.inroom .stage:has(#b-chat:not([hidden])) .hud.tl{
 	border-radius:50%
 }
 .tag.me{
-	background:var(--lamp);
-	color:var(--on-lamp)
+	background:var(--accent);
+	color:var(--on-accent)
 }
 .tag.friend{
-	box-shadow:0 0 0 2px var(--st-on),0 4px 10px rgba(var(--shade),.22)
+	box-shadow:var(--ring-friend),var(--sh-tag)
 }
 .tag.big{
 	flex-direction:column;
@@ -10154,7 +10146,7 @@ body.inroom .stage:has(#b-chat:not([hidden])) .hud.tl{
 	height:14px;
 	border:3px solid var(--card);
 	background:var(--st-on);
-	box-shadow:0 0 0 1.5px var(--st-on)
+	box-shadow:var(--ring-friend-s)
 }
 .tag.big em{
 	font-style:normal;
@@ -10169,7 +10161,7 @@ body.inroom .stage:has(#b-chat:not([hidden])) .hud.tl{
 .tag.big.dot{
 	min-width:0;
 	min-height:0;
-	padding:0!important;
+	padding:0;
 	border-radius:50%
 }
 .tag.big.dot::before{
@@ -10235,10 +10227,10 @@ body.inroom .stage:has(#b-chat:not([hidden])) .hud.tl{
 	border:4px solid var(--card);
 	border-radius:50%;
 	background:var(--sc-grass);
-	box-shadow:0 0 0 2px var(--edge),0 5px 0 var(--ledge),0 8px 18px rgba(var(--shade),.2);
+	box-shadow:var(--sh-map);
 	cursor:pointer
 }
-@media(max-width:599.98px){
+@media(max-width:600px){
 	.stage .mini{
 		display:none
 	}
@@ -10299,12 +10291,12 @@ body.inroom .stage:has(#b-chat:not([hidden])) .hud.tl{
 	height:48px;
 	border-radius:50%;
 	background:var(--shine);
-	box-shadow:0 4px 0 var(--lamp-ledge)
+	box-shadow:var(--sh-go)
 }
 #b-cont .ctgo .ic{
 	width:30px;
 	height:30px;
-	color:var(--on-lamp)
+	color:var(--on-accent)
 }
 /* 5. the card of a place: picture to the edge, people on it, name, one line of why, one button */
 .stage .bcard{
@@ -10345,7 +10337,7 @@ body.inroom .stage:has(#b-chat:not([hidden])) .hud.tl{
 	position:absolute;
 	right:10px;
 	top:10px;
-	z-index:3;
+	z-index:var(--z-head);
 	display:grid;
 	place-items:center;
 	width:var(--hit);
@@ -10372,8 +10364,8 @@ body.inroom .stage:has(#b-chat:not([hidden])) .hud.tl{
 .stage .bcard .bcb>h3{
 	padding:0
 }
-.bcb>h3+p{
-	margin-top:calc(-1*var(--space-2))!important
+.stage .bcard .bcb>h3+p{
+	margin-top:calc(-1*var(--space-2))
 }
 .ppl{
 	position:absolute;
@@ -10563,7 +10555,7 @@ body.inroom .stage:has(#b-chat:not([hidden])) .hud.tl{
 	width:72px;
 	height:72px;
 	border-radius:var(--r-l);
-	box-shadow:inset 0 -4px 0 rgba(var(--shade),.08)
+	box-shadow:var(--sh-tile)
 }
 .stage .bcard .three .ic{
 	width:48px;
@@ -10842,18 +10834,18 @@ details.list summary{
 	display:block;
 	margin-bottom:6px;
 	border-radius:20px;
-	box-shadow:0 4px 0 var(--ledge);
+	box-shadow:var(--sh-key-l);
 	transition:transform var(--t-fast),box-shadow var(--t-fast)
 }
 .pp .ph{
 	aspect-ratio:4/3;
 	border:3px solid var(--card);
 	border-radius:20px;
-	box-shadow:0 0 0 2px var(--edge)
+	box-shadow:var(--ring)
 }
 .pg button:active .pp{
 	transform:translateY(3px);
-	box-shadow:0 1px 0 var(--ledge)
+	box-shadow:var(--sh-key-in)
 }
 :is(#plList,.n3t) .pg :is(b,small){
 	padding:0 var(--space-1);
@@ -11017,7 +11009,7 @@ details.list summary{
 	width:60px;
 	height:60px;
 	border-radius:20px;
-	box-shadow:inset 0 -4px 0 rgba(var(--shade),.08)
+	box-shadow:var(--sh-tile)
 }
 .more .u-tile .ic{
 	width:40px;
@@ -11184,7 +11176,7 @@ details.list summary{
 @media(max-height:499.98px) and (min-width:800px){
 	.stage .sessbar:has(#b-cont:not([hidden])):not(:has(#shLine:not([hidden]))){
 		left:var(--space-3);
-		bottom:var(--space-3)!important;
+		bottom:var(--space-3);
 		width:calc(50% - 246px);
 		max-width:220px;
 		transform:none
@@ -11314,7 +11306,7 @@ details.list summary{
 		margin-right:calc(var(--hit) + var(--space-1))
 	}
 }
-@media(min-width:600px) and (min-height:500px){
+@media(min-width:600.02px) and (min-height:500px){
 	.stage .bcard.hello:not([hidden]){
 		width:400px
 	}
@@ -11530,7 +11522,7 @@ details.list summary{
 	border-radius:50%;
 	background:var(--card);
 	color:var(--ink);
-	box-shadow:0 2px 0 var(--ledge);
+	box-shadow:var(--sh-key-s);
 	font:var(--fw-strong) var(--fs-4)/var(--lh-one) var(--font);
 	cursor:pointer
 }
@@ -11725,13 +11717,13 @@ details.list summary{
 	width:min(380px,calc(100% - 2*var(--space-3)));
 	max-height:calc(100% - 2*var(--space-2));
 	padding:var(--space-5) var(--space-4) var(--space-4);
-	overflow:visible!important;
+	overflow:visible;
 	transform:translate(-50%,-50%);
 	border:2px solid var(--edge);
 	border-radius:var(--r-l);
 	background:radial-gradient(90% 230px at 50% 0,var(--rw-glow) 20%,transparent),var(--panel);
 	color:var(--ink);
-	box-shadow:var(--sh-4),0 0 0 100vmax rgba(var(--shade),.34);
+	box-shadow:var(--sh-4),var(--sh-veil);
 	text-align:center;
 	animation:rwpop .28s var(--ease-out)
 }
@@ -11746,7 +11738,7 @@ details.list summary{
 	position:absolute;
 	right:var(--space-3);
 	top:var(--space-3);
-	z-index:3;
+	z-index:var(--z-head);
 	display:grid;
 	place-items:center;
 	width:var(--hit);
@@ -11756,7 +11748,7 @@ details.list summary{
 	border-radius:50%;
 	background:var(--card);
 	color:var(--ink);
-	box-shadow:0 2px 0 var(--ledge);
+	box-shadow:var(--sh-key-s);
 	font-size:var(--fs-4);
 	line-height:var(--lh-one);
 	cursor:pointer
@@ -12154,7 +12146,7 @@ details.list summary{
 }
 .rsteps .on{
 	width:26px;
-	background:var(--lamp)
+	background:var(--accent)
 }
 .reward .rq{
 	font-size:var(--fs-5);
@@ -12306,7 +12298,7 @@ details.list summary{
 	display:none
 }
 /* a phone on its side: what was reached at the left, the questions at the right */
-@media(max-height:500px){
+@media(max-height:499.98px){
 	.stage .reward{
 		width:min(720px,calc(100% - 2*var(--space-3)));
 		padding:var(--space-3)
@@ -12382,7 +12374,7 @@ details.list summary{
 	position:absolute;
 	right:var(--space-3);
 	top:64px;
-	z-index:5;
+	z-index:var(--z-hud);
 	display:flex;
 	flex-direction:column;
 	width:min(380px,calc(100% - 2*var(--space-3)));
@@ -12410,14 +12402,14 @@ details.list summary{
 .hudL>.grab{
 	position:absolute;
 	inset:0 0 auto;
-	z-index:4;
+	z-index:var(--z-grab);
 	height:var(--space-4);
 	pointer-events:none
 }
 .hudL>.sh{
 	position:sticky;
 	top:0;
-	z-index:3;
+	z-index:var(--z-head);
 	display:flex;
 	align-items:center;
 	gap:var(--space-2);
@@ -12530,7 +12522,7 @@ details.list summary{
 	font-weight:var(--fw-title)
 }
 .tmin:has(#dur:focus-visible) #durV{
-	outline:3px solid var(--lamp);
+	outline:3px solid var(--accent);
 	outline-offset:4px
 }
 .hudL .gainpv{
@@ -12580,7 +12572,7 @@ details.list summary{
 	padding:0 var(--space-3)
 }
 .tsubj .u-chip i{
-	box-shadow:inset 0 0 0 1.5px rgba(var(--shade),.14)
+	box-shadow:var(--ring-soft)
 }
 .tsubj .u-chip span{
 	overflow:hidden;
@@ -12622,8 +12614,8 @@ details.list summary{
 	outline:0
 }
 .tmemo:has(:focus-visible){
-	border-color:var(--lamp);
-	outline:1px solid var(--lamp)
+	border-color:var(--accent);
+	outline:1px solid var(--accent)
 }
 .hudL .test :is(.tsub,.tmemo){
 	display:none
@@ -12685,7 +12677,7 @@ details.list summary{
 	border-color:transparent;
 	border-radius:var(--r-m);
 	background:var(--pick);
-	box-shadow:inset 0 0 0 2px var(--pick-edge)
+	box-shadow:var(--ring-pick)
 }
 .hudL .td .on .td-go{
 	background:none;
@@ -12765,11 +12757,11 @@ details.list summary{
 	height:24px;
 	border-radius:50%;
 	background:var(--knob);
-	box-shadow:0 1px 3px rgba(var(--shade),.4);
+	box-shadow:var(--sh-knob);
 	transition:transform var(--t-base) var(--ease-out)
 }
 [aria-pressed=true]>.tsw{
-	background:var(--lamp)
+	background:var(--accent)
 }
 [aria-pressed=true]>.tsw::before{
 	transform:translateX(20px)
@@ -12862,7 +12854,7 @@ details.list summary{
 	}
 }
 /* a phone on its side: the minutes at the left, the subject at the right */
-@media(max-height:499.98px) and (min-width:601px){
+@media(max-height:499.98px) and (min-width:600.02px){
 	.stage .hudL.hudL{
 		--top-row:52px;
 		width:min(640px,calc(100% - 2*var(--space-2)));
@@ -12959,7 +12951,7 @@ details.list summary{
 	height:var(--plate);
 	border-radius:50%;
 	background:var(--fv-plate);
-	box-shadow:0 0 0 1.5px var(--fv-line),0 10px 34px rgba(var(--shade),.35);
+	box-shadow:var(--sh-plate);
 	transition:background var(--t-slow)
 }
 [data-ph=break]>.fv-plate{
@@ -13132,7 +13124,7 @@ body:has(#startD[open]) .stage .fview{
 	display:none
 }
 #sleep.black{
-	background:#000
+	background:var(--dark-full)
 }
 #sleep .fview{
 	transform:translate(var(--dx,0),var(--dy,0))
@@ -13150,7 +13142,7 @@ body:has(#startD[open]) .stage .fview{
 #sleep :is(p,b){
 	color:var(--sleep-ink)
 }
-@media(min-width:600px) and (min-height:500px){
+@media(min-width:600.02px) and (min-height:500px){
 	.fview{
 		--plate:300px;
 		padding-top:calc(env(safe-area-inset-top,0px) + var(--space-3))
@@ -13165,7 +13157,7 @@ body:has(#startD[open]) .stage .fview{
 		font-size:var(--fs-3)
 	}
 }
-@media(max-height:620px) and (max-width:599.98px){
+@media(max-height:619.98px) and (max-width:600px){
 	.fview{
 		--plate:212px}
 }
@@ -13202,8 +13194,8 @@ body:has(#startD[open]) .stage .fview{
 .stage .sessbar{
 	position:absolute;
 	left:50%;
-	bottom:var(--bar-gap)!important;
-	z-index:6;
+	bottom:var(--bar-gap);
+	z-index:var(--z-tools);
 	display:flex;
 	flex-wrap:wrap;
 	justify-content:center;
@@ -13235,7 +13227,7 @@ body:has(#startD[open]) .stage .fview{
 	background:var(--card);
 	color:var(--ink);
 	border:2px solid var(--edge);
-	box-shadow:0 3px 0 var(--ledge);
+	box-shadow:var(--sh-key);
 	text-decoration:none
 }
 .stage .sessbar #b-resume{
@@ -13283,7 +13275,7 @@ body:has(#startD[open]) .stage .fview{
 }
 /* the quiet ball keeps a clear sign in the evening too */
 .menu.quiet .go>.ball{
-	color:var(--lamp2)
+	color:var(--accent2)
 }
 .shline{
 	order:-1;
@@ -13422,7 +13414,7 @@ body.fv .stage .sessbar #b-sess{
 	border-radius:50%;
 	background:var(--card);
 	color:var(--ink);
-	box-shadow:0 2px 0 var(--ledge);
+	box-shadow:var(--sh-key-s);
 	font-size:var(--fs-4);
 	line-height:var(--lh-one);
 	cursor:pointer
@@ -13537,26 +13529,26 @@ body.fv .stage .sessbar #b-sess{
 .spkp input[type=range]::-webkit-slider-runnable-track{
 	height:12px;
 	border-radius:var(--r-pill);
-	background:linear-gradient(90deg,var(--lamp) var(--at,0%),var(--track) var(--at,0%))
+	background:linear-gradient(90deg,var(--accent) var(--at,0%),var(--track) var(--at,0%))
 }
 .spkp input[type=range]::-moz-range-track{
 	height:12px;
 	border-radius:var(--r-pill);
-	background:linear-gradient(90deg,var(--lamp) var(--at,0%),var(--track) var(--at,0%))
+	background:linear-gradient(90deg,var(--accent) var(--at,0%),var(--track) var(--at,0%))
 }
 .spkp input[type=range]::-webkit-slider-thumb{
 	appearance:none;
 	width:28px;
 	height:28px;
 	margin-top:-8px;
-	border:3px solid var(--lamp);
+	border:3px solid var(--accent);
 	border-radius:50%;
 	background:var(--knob)
 }
 .spkp input[type=range]::-moz-range-thumb{
 	width:22px;
 	height:22px;
-	border:3px solid var(--lamp);
+	border:3px solid var(--accent);
 	border-radius:50%;
 	background:var(--knob)
 }
@@ -13569,7 +13561,7 @@ body.fv .stage .sessbar #b-sess{
 		max-height:calc(100% - var(--bar-gap) - var(--top-row) - 2*var(--space-2))
 	}
 }
-@media(max-height:499.98px) and (min-width:601px){
+@media(max-height:499.98px) and (min-width:600.02px){
 	.stage .spkp.chatp{
 		top:var(--space-2);
 		display:grid;
@@ -13589,11 +13581,6 @@ body.fv .stage .sessbar #b-sess{
 	}
 	.spkp .sp-l{
 		margin:var(--space-2) 0 var(--space-1)
-	}
-}
-@media(max-width:600px){
-	.stage:has(#sessBar:not([hidden])) .mini{
-		bottom:calc(var(--bar-gap) + var(--hit-l) + var(--space-4))!important
 	}
 }
 @media(prefers-reduced-motion:reduce){
@@ -13616,31 +13603,31 @@ body.fv .stage .sessbar #b-sess{
 .u-range::-webkit-slider-runnable-track{
 	height:12px;
 	border-radius:var(--r-pill);
-	background:linear-gradient(90deg,var(--lamp2) var(--at,0%),var(--track) var(--at,0%))
+	background:linear-gradient(90deg,var(--accent2) var(--at,0%),var(--track) var(--at,0%))
 }
 .u-range::-moz-range-track{
 	height:12px;
 	border-radius:var(--r-pill);
-	background:linear-gradient(90deg,var(--lamp2) var(--at,0%),var(--track) var(--at,0%))
+	background:linear-gradient(90deg,var(--accent2) var(--at,0%),var(--track) var(--at,0%))
 }
 .u-range::-webkit-slider-thumb{
 	appearance:none;
 	width:28px;
 	height:28px;
 	margin-top:-8px;
-	border:3px solid var(--lamp2);
+	border:3px solid var(--accent2);
 	border-radius:50%;
 	background:var(--knob)
 }
 .u-range::-moz-range-thumb{
 	width:22px;
 	height:22px;
-	border:3px solid var(--lamp2);
+	border:3px solid var(--accent2);
 	border-radius:50%;
 	background:var(--knob)
 }
 /* A student whose browser writes larger than usual: an em in these conditions is the size chosen in the browser, so nobody else ever gets here. Words get a line of their own before they reach each other */
-@media (max-width:19.9em),(min-width:600px) and (max-width:37em),(min-width:1024px) and (max-width:63.9em),(min-width:1600px) and (max-width:99em){
+@media (max-width:19.9em),(min-width:600.02px) and (max-width:37em),(min-width:1024px) and (max-width:63.9em),(min-width:1600px) and (max-width:99em){
 	.u-bub{
 		grid-template-columns:minmax(0,1fr);
 		overflow-wrap:anywhere
@@ -13680,7 +13667,7 @@ body.fv .stage .sessbar #b-sess{
 		flex:1 1 6em
 	}
 	.u-stamp{
-		font-size:13px
+		font-size:min(var(--fs-1),13px)
 	}
 	#plHere{
 		grid-template-columns:minmax(0,1fr)

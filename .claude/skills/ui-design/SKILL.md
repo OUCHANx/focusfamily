@@ -16,13 +16,13 @@ Any change people will see: a new panel, a button, a layout tweak, colours, text
 5. Build it. Japanese only on screen (Focusfamily is the only English), including `aria-label`s, placeholders, toasts and canvas `fillText`.
 6. Cover every state: empty, loading, error, disabled-with-reason, long text, 320px.
 7. Run `node tools/audit.mjs` and look at the screenshots at 320, 390, 768 and 1280.
-8. Run the `focusfamily-check` skill before the PR.
+8. `node tools/csscheck.mjs` after every change of the look (a few seconds): colours, shadows, layers and widths come from the tokens and the list `BORDERS`. Then run the `focusfamily-check` skill before the PR.
 
 ## References
 DESIGN.md · docs/design/{design-system,ui-guidelines,ux-guidelines,component-guidelines,accessibility,responsive-design,anti-ai-patterns}.md
 
 ## Checklist
-- [ ] One `--lamp` primary per view
+- [ ] One `--accent` primary per view
 - [ ] Only tokens (colour, `--fs-*`, `--space-*`, `--r-*`, `--sh-*`, `--z-*`)
 - [ ] Text ≥ 12px, contrast ≥ 4.5:1
 - [ ] Targets ≥ 44px on touch

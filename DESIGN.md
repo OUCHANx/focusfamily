@@ -11,8 +11,8 @@ No motto under the name, no desk lamps and no floor lamps in the study rooms, an
 Built token → component → screen. Old looks (cream paper with brown rims, lamp yellow as the main colour, wood, generated clay icons) are gone; do not bring parts of them back.
 - **Surfaces**: page `--bg` sky blue, cards and sheets `--card` / `--panel` white with a 2 px rim `--edge`, a pale blue `--card2` for what lies inside a card. Text is navy `--ink`, never black.
 - **Ledge**: everything that can be pressed stands on a solid ledge (`--ledge`, 3 px; the main button 4 px) and goes down when pressed.
-- **One blue button per view** (`.btn.main`: `--shine` over `--lamp`, white words). In the bar it is the round button with the star in the middle (はじめる); while an open sheet has a blue button of its own, the round one turns white (`Bar.quiet`).
-- **Chosen** = pale blue with a blue rim: `--pick`, `--pick-edge`, `--pick-ink`. Never the colour of the main button. A switch that is on is `--lamp`.
+- **One blue button per view** (`.btn.main`: `--shine` over `--accent`, white words). In the bar it is the round button with the star in the middle (はじめる); while an open sheet has a blue button of its own, the round one turns white (`Bar.quiet`).
+- **Chosen** = pale blue with a blue rim: `--pick`, `--pick-edge`, `--pick-ink`. Never the colour of the main button. A switch that is on is `--accent`.
 - **Sun yellow** `--sun` is joy: the star, あかり, stamps, dots. It is never a button to press and never text on white.
 - **Drawn world**: the head of every page and every tall sheet is a small landscape with the houses of the town (`sceneSVG(kind)`, `js/scene.js`); the first card lies 24 px over it.
 - **Evening** (`:root[data-night]`: by itself from 18:00 to 5:00, or as chosen in 設定): the same page in navy, cards #263069, white words, lit windows and stars in the landscape. Only tokens change; no rule of its own for the evening unless the picture demands it.

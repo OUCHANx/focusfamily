@@ -10,7 +10,8 @@
 ## どこに何があるか
 | 場所 | 中身 |
 |---|---|
-| `index.html` | アプリの全部。中の地図は `docs/architecture.md` |
+| `index.html` | アプリのページ |
+| `js/app/` | アプリのプログラム（テーマごとに1つのファイル）と見た目（`js/app/app.css`）。どこに何があるかは `docs/architecture.md` |
 | `admin.html` | 運営の画面。合言葉がないと何も見えない |
 | `config.js` | データベース（Supabase）の住所と、公開してよいキー。空にすると、同じブラウザのタブどうしだけで動く |
 | `js/` | キャラクター、QRコード、1週間のまとめの部品 |
@@ -38,7 +39,7 @@ python3 -m http.server 8000     # このフォルダで。http://localhost:8000/
 ## 直したあと
 ```bash
 cd tools && npm ci
-node fmt.mjs          # index.html と admin.html の形をそろえる
+node fmt.mjs          # index.html・admin.html・js/app/ の形をそろえる
 node pages.mjs        # 説明ページ、robots.txt、sitemap.xml を作り直す
 node ci.mjs fast      # すばやい検査（言葉、ファイル、データベース、重さなど。1分くらい）
 node ci.mjs screens   # 画面とタイマーの検査（Chrome で、スマホとパソコンの画面。20分くらい）

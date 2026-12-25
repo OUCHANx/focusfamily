@@ -1,5 +1,5 @@
 /* The rules of the records: joining the rows of two tabs, corrections and deletions, sums of days, weeks and months, shares, hours of the day.
-   Only rules: no page, no storage, no clock. index.html (`Rec`, `renderLog`) gives in what is saved; tools/logtest.mjs checks them.
+   Only rules: no page, no storage, no clock. js/app/records.js (`Rec`) and js/app/log.js give in what is saved; tools/logtest.mjs checks them.
    A record: {id, start, end, min, subj, subjName, cat, memo, …} and, when there is something to say:
      hand 1     typed in by the student: it counts in the student's own sums and goals, never for あかり, looks, places, quests, the story or anything others see; it is never sent
      feel       "good" | "ok" | "hard", one tap on the reward card

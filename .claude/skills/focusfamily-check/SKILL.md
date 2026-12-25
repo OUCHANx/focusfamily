@@ -1,6 +1,6 @@
 ---
 name: focusfamily-check
-description: Check Focusfamily before a pull request or after any change to index.html, admin.html or supabase/*.sql — syntax check, Japanese-only scan (including 3D sign text and aria-labels), screenshots of every screen on PC and phone, accessibility scan, SQL tests on a local Postgres, and two-user tests against a stand-in Supabase. Use it whenever the person asks to check, verify, review or ship Focusfamily work.
+description: Check Focusfamily before a pull request or after any change to index.html, js/, admin.html or supabase/*.sql — syntax check, Japanese-only scan (including 3D sign text and aria-labels), screenshots of every screen on PC and phone, accessibility scan, SQL tests on a local Postgres, and two-user tests against a stand-in Supabase. Use it whenever the person asks to check, verify, review or ship Focusfamily work.
 ---
 
 # Focusfamily check
@@ -11,7 +11,7 @@ Run these in order. Fix what they find, then run them again. Only open a PR when
 ```bash
 cd tools && npm ci && node fmt.mjs && node ci.mjs fast
 ```
-- `fmt.mjs` re-prints `index.html` and `admin.html` (one statement per line) and writes the fingerprints and the policy line; it stops without writing if anything but white space would change.
+- `fmt.mjs` re-prints `index.html`, `admin.html`, the program and the style sheet in `js/app/` (one statement per line), writes what the parts take from each other (`tools/parts.mjs`), the fingerprints and the policy line; it stops without writing if anything but white space would change.
 - `ci.mjs fast` (under a minute, no browser): syntax, layout, `dictcheck.mjs` (keys written twice, missing keys, families of keys, English in the dictionary, the page and the programs), `refcheck.mjs` (every file, id, icon and name that is used exists), pages, documents, files of the site, version, vendor, seats, database, sizes. `node ci.mjs fast words db` runs single ones.
 - A new way to put a key or a file name together at run time needs one line in the table at the top of `dictcheck.mjs` or `refcheck.mjs`; the message says which. Latin words that a Japanese text may contain stand in `japanese.mjs`, for all checks.
 - `node ci.mjs screens` (about 20 minutes; GitHub runs it in two halves at the same time): first visit, all screens (part 2), the 3D in full quality (`hqtest.mjs`) and the timer in the installed Chrome. Everything but `hqtest.mjs` runs in the light 3D quality.

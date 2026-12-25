@@ -1,5 +1,5 @@
 /* The twelve stamps of the room chat: small pictures drawn for this app in code, 96 wide and 80 high, soft flat tones like js/icons.js, no letters (the words stand below as real text).
-   The keys are those of the server (STAMPS in index.html). GROUPS: how they are sorted in the panel; ともる is not among them, he hands out the quests. */
+   The keys are those of the server (STAMPS in js/app/chat.js). GROUPS: how they are sorted in the panel; ともる is not among them, he hands out the quests. */
 const INK = "#4a3442",
 	P = {
 		coral: "#ff8b68", coral2: "#e4684a", coral1: "#ffc3ab",

@@ -370,7 +370,7 @@ if (on("t")) {
 	await v.js("()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());MC.akari=400;saveMC();Toast.hide();goPlace('my')}");
 	await v.until(() => window.__in("!!Map3D.place"), null, 60000, "My Home");
 	await wait(1500);
-	/* the middle of the garden that stays free over the bar; it comes into sight there first (showHand in index.html) */
+	/* the middle of the garden that stays free over the bar; it comes into sight there first (showHand in js/app/myhome.js) */
 	const tile = await v.js("()=>{const t=$('stage').getBoundingClientRect();return [t.left+t.width*.5,t.top+t.height*.4]}"),
 		put = async () => {
 			await wait(1700);

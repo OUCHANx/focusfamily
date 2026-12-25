@@ -1,4 +1,4 @@
-# My Home and the country around it: the house of the student, the things one can put into the garden (one node for every key of CATALOG in index.html), the white fence of the
+# My Home and the country around it: the house of the student, the things one can put into the garden (one node for every key of CATALOG in js/app/shop.js), the white fence of the
 # plot, trees, and small houses for the town below the roof terrace. Same shapes and same material as the town (common/town.py, js/world.js). Writes out/home.glb.
 # A thing stands on whole cells of one metre, its middle at the origin, and looks toward +z; it stays inside its cells, only leaves and roofs may hang over a little.
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

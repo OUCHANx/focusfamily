@@ -4,7 +4,7 @@
                      tools/fmt.mjs writes these numbers, so a new version of the app only loads the files that really changed
    everything else   (letters, icons, manifest, config.js): the kept copy at once, a fresh one is fetched for the next visit
    pages beside it   (privacy/, rules/ …) come from the network. Without a connection only help/ opens (somebody may need it just then), the others get a short answer
-   A missing picture or script is never answered with the page. The page sends {keep, files} once the town stands (keepFiles in index.html):
+   A missing picture or script is never answered with the page. The page sends {keep, files} once the town stands (keepFiles in js/app/install.js):
    only then the core below and the files of this visit are stored, and files of older versions are thrown away.
    The page is kept only together with its scripts: a new page without them could not start without a connection.
    The first versions of the app had their worker in sw.js. That file MUST stay byte for byte as it is: a changed sw.js would be fetched by itself in the middle of
@@ -21,6 +21,14 @@ const opened = u => { const at = String(u).split(/[?#]/)[0]; return at === HOME 
 /* the operator page, the version number and this file always come from the network */
 const skip = u => !u.href.startsWith(HOME) || /\/(admin\.html|version\.json|sw\.js|worker\.js)$/.test(u.pathname);
 const fixed = u => u.search.startsWith("?v=") || u.pathname.includes("/vendor/");
+/* The number behind ?v= is the beginning of the SHA-256 of the file (tools/files.mjs). While a new version is spread over the servers, one of them can still hand out the old file
+   for the new address. Kept, such a copy would stay wrong for ever: it is used this once and asked for again the next time */
+const right = async (u, r) => {
+  const v = String(u).match(/\?v=(\w+)$/)?.[1];
+  if (!v) return true;
+  const h = new Uint8Array(await crypto.subtle.digest("SHA-256", await r.clone().arrayBuffer()));
+  return [...h.slice(0, 3)].map(x => x.toString(16).padStart(2, "0")).join("") === v;
+};
 const has = async q => await (await caches.open(CACHE)).match(q) || caches.match(q);
 /* what a filter or another address put in the place of the page is not kept */
 /* how many new pages are on their way right now: until one is whole, no kept page names its scripts */
@@ -37,11 +45,11 @@ const put = async (key, r) => {
       if (page) await Promise.all([...x.matchAll(/"\.\/(js\/[^"]+\?v=\w+)"/g)].map(async ([, f]) => {
         if (await has(full(f))) return;
         const q = await fetch(full(f));
-        if (q.status !== 200 || q.redirected) throw 0;
+        if (q.status !== 200 || q.redirected || !await right(f, q)) throw 0;
         await (await caches.open(CACHE)).put(full(f), q);
       }));
       r = new Response(x, {headers: {"content-type": "text/html; charset=utf-8"}});
-    }
+    } else if (!await right(key.url || key, r)) return;
     await (await caches.open(CACHE)).put(key, r);
   } catch (e) {} finally { if (page) coming-- }
 };

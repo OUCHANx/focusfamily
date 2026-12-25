@@ -10,7 +10,7 @@ New in December 2026. Everybody is made of parts that can be combined freely; ev
 | `js/people/poses.js`, `js/people/desk.js` | poses as numbers; what people do while they study |
 | `js/people/body.js` | from a pose to the places of the 11 joints, the hand at a given place, clothes on a chair |
 | `js/people/plain.js` | people of balls and tubes when `assets/chibi.glb` does not arrive |
-| `assets/chibi.glb`, `assets/wardrobe.glb` | what everybody in the rooms wears (always loaded); all other parts, loaded by `peopleParts` in index.html only for whoever wears one of them, the creator and the closet. `partsOfPeople` in `tools/pack-glb.mjs` divides them by `CROWD` in js/avatar.js |
+| `assets/chibi.glb`, `assets/wardrobe.glb` | what everybody in the rooms wears (always loaded); all other parts, loaded by `peopleParts` in js/app/files3d.js only for whoever wears one of them, the creator and the closet. `partsOfPeople` in `tools/pack-glb.mjs` divides them by `CROWD` in js/avatar.js |
 
 ## Rules
 

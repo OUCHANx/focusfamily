@@ -1,4 +1,4 @@
-/* The shared parts of all screens, as text for innerHTML. What each one looks like stands at the end of the style sheet in index.html (classes u-…);
+/* The shared parts of all screens, as text for innerHTML. What each one looks like stands at the end of js/app/app.css (classes u-…);
    tools/parts.html shows them all, docs/design/component-guidelines.md has a snippet of each. Words are made safe here (names of people come from outside);
    what is called html, pic or go is put in as it is. at: attributes of the element, already safe, like 'data-a="open" id="x"'. */
 import {icon} from "./icons.js";

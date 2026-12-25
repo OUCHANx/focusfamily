@@ -10,7 +10,7 @@
    dir = another folder than the name of the file, style = rules for this page only, bare = a sheet to print: no heading, not in the list of pages, not for search engines.
    head = the title for search engines when it says more than the heading, timer = a page about one exam timer (own line at the foot of every page),
    until = the last day on which the page is right (afterwards the tool warns).
-   The exam timetables on the pages are the ones of the app: they are read from examBlocks and OWN_DEF in index.html.
+   The exam timetables on the pages are the ones of the app: they are read from examBlocks and OWN_DEF in js/app/timer.js.
    It also writes robots.txt and sitemap.xml and puts the address from site.config.json into the head of index.html, so a new address needs one change here only.
    The colours, sizes and drawings of admin.html are printed here too (between its marks), so the page of the operator follows the app by itself.
    The pictures (assets/pages/*.webp) are made by pageshots.mjs. Phone lines come from pages/helplines.json: a number appears only when somebody has read it at the official page, until then the link to that page.

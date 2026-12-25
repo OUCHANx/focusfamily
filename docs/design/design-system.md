@@ -1,6 +1,6 @@
 # Design system: tokens
 
-All tokens live in `:root` of `index.html`; the evening set in `:root[data-night]`, the colour sets in `:root[data-theme=…]`. Use the token, never a raw value. If no token fits, add one here and in `:root` in the same PR. The pages beside the app and `admin.html` get the same values from `tools/pages.mjs`.
+All tokens live in `:root` of `js/app/app.css`; the evening set in `:root[data-night]`, the colour sets in `:root[data-theme=…]`. Use the token, never a raw value. If no token fits, add one here and in `:root` in the same PR. The pages beside the app and `admin.html` get the same values from `tools/pages.mjs`.
 
 ## Colour
 | Token | Day | Evening | Use |

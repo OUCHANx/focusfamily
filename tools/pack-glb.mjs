@@ -1,7 +1,7 @@
 /* Packs the plain .glb files that Blender writes into the small ones the app loads:
      takes out shapes nothing refers to, turns the pictures into WebP, then gltfpack: 14- or 16-bit positions, 10-bit normals, EXT_meshopt_compression.
    The numbers of every file are then packed once more with gzip (squeeze): together that is a third to a half smaller.
-   Node names, places, materials and extras stay as they are, so the app code reads a packed file like a plain one (see loadGLB in index.html).
+   Node names, places, materials and extras stay as they are, so the app code reads a packed file like a plain one (see loadGLB in js/app/files3d.js).
      node pack-glb.mjs [name ...]      from tools/build/<name>.glb or tools/models/<name>.glb into assets/   (no name: all)
      node pack-glb.mjs compare <a.glb> <b.glb>     are these the same shapes? (two plain files)
    Blender cannot open the packed files: look at tools/build/ or tools/models/ instead. */
@@ -15,7 +15,7 @@ import {packPeople, part} from "./pack-people.mjs";
 import {CROWD, normalize, outfitOf, byId} from "../js/avatar.js";
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.join(HERE, "..");
 /* out: file in assets/; drop: shapes that no code uses; webp: WebP quality of the pictures (0 = lossless) and their largest side;
-   shade: its vertex colours are only soft shade (grey, tools/blender/common.py): kept in the red channel alone, loadGLB in index.html makes them grey again;
+   shade: its vertex colours are only soft shade (grey, tools/blender/common.py): kept in the red channel alone, loadGLB in js/app/files3d.js makes them grey again;
    normals: exactness of the normals (10); bits: exactness of the positions (16 where thin layers lie on each other: town) */
 /* clay: shapes of the new town (tools/blender/town/): packed by pack-clay.mjs, all named files together in one */
 const TOWN = path.join(HERE, "blender", "town", "out"), HOUSES = ["cafe", "bloom", "school", "green", "light", "station", "wa", "roof", "night", "obs"];
@@ -72,7 +72,7 @@ export function differences(a, b, drop = [], room = 0) {
 	for (const n of b.blank) out.push(n + " has lost its colours");
 	return out;
 }
-/* packs the numbers of a packed file a second time: its second part becomes gzip and is called so (openGLB in index.html opens it). The first part, names and sizes, stays readable */
+/* packs the numbers of a packed file a second time: its second part becomes gzip and is called so (openGLB in js/app/files3d.js opens it). The first part, names and sizes, stays readable */
 export function squeeze(file) {
 	const b = fs.readFileSync(file), n = 20 + b.readUInt32LE(12);
 	if (b.readUInt32LE(n + 4) !== 0x004e4942) return;

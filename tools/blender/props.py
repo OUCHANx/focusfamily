@@ -28,7 +28,7 @@ P = {}
 # chair seat .5 x .48 x .09 centred; chair back .5 x .62 x .08 centred; legs: four tapered legs (further down), origin at floor
 P["chairSeat"] = join("chairSeat", [cube(.5, .48, .09, bev=.035)])
 P["chairBack"] = join("chairBack", [cube(.5, .08, .5, z=.06, bev=.035), cube(.46, .07, .1, z=-.27, bev=.03)])
-# ---- books: cream pages and a cover. Every piece has its own colour; "tint" pieces take the colour the app gives to the desk (its alpha is 0, see bookMat in index.html)
+# ---- books: cream pages and a cover. Every piece has its own colour; "tint" pieces take the colour the app gives to the desk (its alpha is 0, see bookMat in js/app/scene3d.js)
 def lin(h): return [((v+.055)/1.055)**2.4 if v > .04045 else v/12.92 for v in (int(h[i:i+2], 16)/255 for i in (1, 3, 5))]
 PAGE, LINE, BAND = lin("#f4e8cc"), lin("#b9a88c"), lin("#e8c27a")
 def paint(o, c=None):   # c: own colour; None: the colour of the desk; "mid", "top": index.html chooses one of four by the place of the desk (bookMat)
@@ -77,7 +77,7 @@ def open_book():
 P["books"] = join("books", open_book())
 P["stack"] = join("stack", book(.23, .17, .052, 0, 0) + book(.205, .155, .044, .052, .22, cover="mid") + book(.185, .14, .036, .096, -.16, cover="top"))
 
-# ---- furniture kit: every shape is made once and pulled to its size in the page (`kitFit` in index.html): each corner moves by half of what the piece is longer than
+# ---- furniture kit: every shape is made once and pulled to its size in the page (`kitFit` in js/app/roomkit.js): each corner moves by half of what the piece is longer than
 # here, so edges, legs and rounded corners keep their thickness at every size. No corner may lie in the middle of a piece that is pulled. x: along the desk, y: depth
 def outline(w, d, r, n=3):   # rounded rectangle, counter-clockwise
     return [(sx*(w/2 - r) + math.cos(a)*r, sy*(d/2 - r) + math.sin(a)*r) for k, (sx, sy) in enumerate(((1, 1), (-1, 1), (-1, -1), (1, -1))) for a in (math.pi/2*(k + i/n) for i in range(n + 1))]

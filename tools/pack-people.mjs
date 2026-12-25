@@ -5,7 +5,7 @@
      clay       shade in steps of 4; colour number, pattern number and number of the strand exactly; the free number only where something reads it
      far        beside every part that can be worn a second, much simpler shape far_<name> for people far away: it uses corners of the part, so only its list of triangles travels.
                 Hair is different: it comes with a closed smooth shape of its own
-   Everything together, names too, is gzip in the end (openGLB in index.html opens it). */
+   Everything together, names too, is gzip in the end (openGLB in js/app/files3d.js opens it). */
 import fs from "fs";
 import path from "path";
 import zlib from "zlib";

@@ -1,4 +1,4 @@
-/* The people in the streets of the town (js/folk.js, townLife in index.html).
+/* The people in the streets of the town (js/folk.js, townLife in js/app/town.js).
      node folktest.mjs [ways] [town]     CHROME=<path> when Chrome is not installed. Pictures in tools/shots/folk/
    ways: as many as asked for, nobody walks through a wall, a lamp or a bench, nobody jumps (no browser).
    town: the streets, the boards and the windows show the real numbers, 見本 people only while nobody real is there, names of open places come first. */

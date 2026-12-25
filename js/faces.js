@@ -1,6 +1,6 @@
 /* Small pictures of people and of what can be worn, made on the device from the real 3D character (js/chibi.js): the faces of friends, the strips of the creator, the grid of the closet.
    One small stage draws them one after the other, each only while something on the page waits for it; then the picture stays (as an <img>) until the page is closed, and the stage is given back.
-   Where there is no 3D, and until a picture is ready, a drawn face stands in its place (faceSVG). index.html gives in what it knows: three.js, the parts of the characters, whether 3D works. */
+   Where there is no 3D, and until a picture is ready, a drawn face stands in its place (faceSVG). js/app/friends.js (`Faces`) gives in what it knows: three.js, the parts of the characters, whether 3D works. */
 
 import {FACE, drawFace} from "./people/face.js";
 

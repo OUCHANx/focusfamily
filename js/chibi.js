@@ -1,4 +1,4 @@
-/* Focusfamily — the people: everybody who stands, walks and sits in the app. Shared by index.html, js/folk.js and tools/.
+/* Focusfamily — the people: everybody who stands, walks and sits in the app. Shared by the app (js/app/), js/folk.js and tools/.
    Shapes come from assets/chibi.glb (tools/blender/people/, one part for every hair, top, shoe …), light and colours from js/people/look.js, the drawn face from js/people/face.js, poses as numbers
    from js/people/poses.js, the joints from js/people/body.js. When the file does not come, js/people/plain.js builds very simple parts of the same measures, so that the app still starts.
      makeAvatar   one dressed person with a face of their own (my own figure, creator, closet)
@@ -49,7 +49,7 @@ export const PLAIN = {
 	tall: 1,
 	build: 1
 };
-/* does somebody wear something that is not loaded (yet)? Then index.html fetches wardrobe.glb */
+/* does somebody wear something that is not loaded (yet)? Then js/app/files3d.js fetches wardrobe.glb */
 export const lacks = (P, look) => {
 	const o = {...PLAIN, ...look};
 	return [o.hairPart, "top_" + o.top, "shoe_" + o.shoe, P["skirt_" + o.bottom] ? "head" : "hips_" + o.bottom, o.legs ? "leg_" + o.legs : "head", ...o.extras.map(e => e.part)].some(n => n && !P[n]);
@@ -156,7 +156,7 @@ function placeOf(x, J) {
 /* what somebody carries is put away on a chair; the pencil is only there while they write (pose: pen) */
 const wornNow = (x, J) => (x.item ? (x.u.ff_pen && x.pen ? J.pen : !J.sit) : !x.hand || J.hand[x.hand] === x.kind || (x.kind === "hand" && J.hand[x.hand] && !J.kinds?.has(J.hand[x.hand])));
 
-/* what my saved look means here: av = AV() of index.html {hair, hc, skin, eyes, eyeC, brow, mouth, cheek, ht, bd}, outfit = outfitOf() of js/avatar.js */
+/* what my saved look means here: av = AV() of js/app/prefs.js {hair, hc, skin, eyes, eyeC, brow, mouth, cheek, ht, bd}, outfit = outfitOf() of js/avatar.js */
 export function lookOf(av = {}, {outfit = null, hairCol = null, skinCol = null, cloth = null} = {}) {
 	const O = outfit || {},
 		hair = O.hair || hairCol || HAIR[av.hc | 0] || HAIR[0];

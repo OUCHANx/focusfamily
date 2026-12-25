@@ -1,6 +1,6 @@
 /* The drawn world: small landscapes with the houses of the town, for the head of a page or a tall sheet, for empty places and for the way without 3D.
    sceneSVG("record") gives one drawing, 1440 wide and 132 high. It is cut at the sides, never at the ground: a phone sees the 490 points in the middle, a wide screen the whole street.
-   The left part of the sky stays empty (there stands the title). Colours are the tokens --sc-… of index.html, so the evening comes by itself: stars, a moon, lit windows.
+   The left part of the sky stays empty (there stands the title). Colours are the tokens --sc-… of js/app/app.css, so the evening comes by itself: stars, a moon, lit windows.
    A thing is drawn around its foot: x = 0 is its middle, y = 0 the ground. put(x, y, size, thing) places it. */
 const c = n => `fill="var(--sc-${n})"`,
 	p = (n, d) => `<path ${c(n)} d="${d}"/>`,

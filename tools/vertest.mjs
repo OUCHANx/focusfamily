@@ -8,14 +8,16 @@
    e  students who still have the app's first service worker (sw.js, which must never change; the new one is worker.js): the page opens again at once, also while a big file is still
       on its way, and without a connection after one visit, all with the new version; the new worker takes over in the next tab; closed early: the copy of the old one stays; an address that moved is followed
    f  several tabs open again at the same moment (after a backup was put back they do), and a page that stops half-way: never a page that loads for ever
+   g  a slow line: the first picture (sky, meadow, one sentence) stands before the style sheet is there, the line with 開き直す comes when that sheet hangs or is missing;
+      the 3D part (js/app/scene3d.js) does not arrive: the card with もう一度
    The 3D picture is switched off here (getContext), the rest of the 3D files is loaded; with the picture: nettest.mjs offline. */
 import {ROOT,TYPES,launch,site} from './lib/app.mjs';import http from 'http';import fs from 'fs';import path from 'path';import {fileURLToPath} from 'url';import {spawnSync} from 'child_process';import {createHash} from 'crypto';const HERE=path.dirname(fileURLToPath(import.meta.url)),OUT=process.argv[2]||path.join(HERE,'shots','ver');fs.mkdirSync(OUT,{recursive:true});
 const ONLY=(process.env.ONLY||'').split(',').filter(Boolean),on=k=>!ONLY.length||ONLY.includes(k);setTimeout(()=>{console.log('FAIL timeout');process.exit(1)},540e3);
-/* what the server does differently for a check: edit(html), version, hang (addresses that never answer), page (another page for everything), half (the page begins and never ends) */
+/* what the server does differently for a check: edit(html), version, hang (addresses that never answer), lost (addresses that do not exist), page (another page for everything), half (the page begins and never ends) */
 let M={},log=[];
-const srv=site({inside:true,headers:{'cache-control':'no-cache'},on:async(q,s,u,say)=>{log.push(q.url);if(M.off)return q.socket.destroy(),true;if(M.move){s.writeHead(301,{location:M.move+q.url});return s.end(),true}if(M.hang?.test(u))return true;
+const srv=site({inside:true,headers:{'cache-control':'no-cache'},on:async(q,s,u,say)=>{log.push(q.url);if(M.off)return q.socket.destroy(),true;if(M.move){s.writeHead(301,{location:M.move+q.url});return s.end(),true}if(M.hang?.test(u))return true;if(M.lost?.test(u))return say('','text/plain',404);
   if(u==='/version.json')return say(JSON.stringify({v:M.v||VER}),TYPES['.json']);
-  if(u==='/'||u==='/index.html'){if(M.page)return say(M.page);const h=await srv.text('index.html');if(M.half){s.writeHead(200,{'content-type':TYPES['.html'],'cache-control':'no-cache'});return s.write(h.slice(0,3e5)),true}return say(M.edit?M.edit(h):h)}
+  if(u==='/'||u==='/index.html'){if(M.page)return say(M.page);const h=await srv.text('index.html');if(M.half){s.writeHead(200,{'content-type':TYPES['.html'],'cache-control':'no-cache'});return s.write(h.slice(0,h.length>>1)),true}return say(M.edit?M.edit(h):h)}
   /* the program itself, js/app/ */
   if(M.edit&&/^\/js\/app\/.+\.js$/.test(u))return say(M.edit(await srv.text(u.slice(1))),TYPES['.js']);
   /* slow: the first half at once, the rest after M.wait ms */
@@ -32,6 +34,8 @@ async function visit({prefs=USER,ls={},init,sw='block',path:at='/index.html#room
   if(init)await ctx.addInitScript(init);const p=await ctx.newPage();await p.goto(AT+at,{waitUntil:'commit'});if(ready)await up(p);return{ctx,p}}
 const up=async p=>{await p.waitForFunction(()=>window.__in&&document.getElementById('wallet')?.dataset.ok,null,{timeout:30e3});await W(500)};
 const js=(p,f)=>p.evaluate(c=>window.__in(c),`(${f})()`),shot=(p,n)=>p.screenshot({path:path.join(OUT,n+'.png')});
+/* the same address with #room again would only be a jump inside the page that stands: each time another one */
+let nth=0;const anew=()=>`${AT}/index.html?n=c${++nth}#room`;
 const see=(p,s)=>p.evaluate(s=>{const e=document.querySelector(s);return e?.checkVisibility()?e.innerText:null},s);
 const tap=async(p,sel)=>{const l=p.locator(sel).first();await l.scrollIntoViewIfNeeded({timeout:3000}).catch(()=>{});const r=await l.boundingBox({timeout:3000}).catch(()=>null);if(!r)return false;const x=r.x+r.width/2,y=r.y+r.height/2;
   if(!await p.evaluate(([s,x,y])=>!!document.elementFromPoint(x,y)?.closest(s),[sel,x,y]))return false;await p.mouse.click(x,y);await W(350);return r.height>=43.5};
@@ -74,10 +78,11 @@ async b(){
 async c(){
   M={edit:h=>h.replace('const I18N = {','null.boom;const I18N = {')};let{ctx,p}=await visit({ready:false});await p.waitForSelector('#errline',{timeout:15e3}).catch(()=>{});
   ok('c: the script stops at its start: the line comes',(await see(p,'#errline'))?.includes('うまく動かなかったところがあります'));await shot(p,'err-390');
-  M={edit:h=>h.replace('const I18N = {','const const I18N = {')};await p.goto(AT+'/index.html#room');await W(2500);ok('c: a script that cannot be read: the line comes',!!await see(p,'#errline'));
-  M={hang:/x^/,edit:h=>h.replaceAll(/\.\/js\/avatar\.js\?v=\w+/g,'./js/gone.js')};await p.goto(AT+'/index.html#room');await W(2500);ok('c: a part that does not arrive: the line comes',!!await see(p,'#errline'));
   M={};const nav=p.waitForNavigation({waitUntil:'commit'});ok('c: 開き直す',await tap(p,'#errline .btn')&&!!await nav);await up(p);let e=await evs(p,'err');ok('c: counted at the next good start',e.length>=1&&e.some(x=>x.m.includes('null')&&x.l>0&&x.v===VER),e);ok('c: no line on a good page',await see(p,'#errline')===null);
-  await ctx.close();({ctx,p}=await visit());
+  /* each of these is a start of its own: with the same address the page would only jump inside itself */
+  M={edit:h=>h.replace('const I18N = {','const const I18N = {')};await p.goto(anew());await W(2500);ok('c: a script that cannot be read: the line comes',!!await see(p,'#errline'));
+  M={hang:/x^/,edit:h=>h.replaceAll(/\.\/js\/avatar\.js\?v=\w+/g,'./js/gone.js')};await p.goto(anew());await W(2500);ok('c: a part that does not arrive: the line comes',!!await see(p,'#errline'));
+  M={};await ctx.close();({ctx,p}=await visit());
   await p.evaluate(()=>{setTimeout(()=>{throw new Error('bad name "ゆき" yuki@example.com https://x.jp/?t=1 1234567890 ゆきさん')})});await W(2500);e=await evs(p,'err');
   ok('c: a single fault is counted, no line',e.length===1&&await see(p,'#errline')===null,e);ok('c: no words of the student in it',!/ゆき|1234567|x\.jp/.test(JSON.stringify(e)),e);console.log('     sent:',JSON.stringify(e[0]));
   await p.evaluate(()=>{Promise.reject(new TypeError('Failed to fetch'));Promise.reject(new DOMException('x','NotAllowedError'));const i=new Image();i.src='assets/none.png';document.body.append(i)});await W(600);ok('c: no connection, no permission, a missing picture: not counted',(await evs(p,'err')).length===1,await evs(p,'err'));
@@ -90,6 +95,13 @@ async c(){
   ({ctx,p}=await visit({prefs:{...USER,ana:false}}));await p.evaluate(()=>{setTimeout(()=>{throw new Error('x1')})});await W(500);ok('c: switch off: nothing is counted',(await evs(p,'err')).length===0);await ctx.close();
   /* the scene breaks while it is built */
   M={edit:h=>h.replace('async function build3D() {','async function build3D() { null.scene;')};({ctx,p}=await visit());await W(900);ok('c: the scene breaks: line, and the seat list instead of the cover',!!await see(p,'#errline')&&await p.evaluate(()=>!!document.getElementById('no3d')&&!document.getElementById('loading')?.checkVisibility()));ok('c: the card does not blame the device',!/この端末/.test(await see(p,'#no3d'))&&/とちゅうで止まりました/.test(await see(p,'#no3d')),await see(p,'#no3d'));await shot(p,'err-scene');await js(p,'()=>{document.getElementById("errline").remove();Ver.next="2099.1.1";Ver.draw()}');for(const[w,h]of[[320,568],[844,390],[1280,800]]){await p.setViewportSize({width:w,height:h});await W(300);ok('c: the chip of a new version stands above the words of the page '+w,await p.evaluate(()=>{const a=document.getElementById('newver').getBoundingClientRect(),b=document.querySelector('#no3d .u-bub').getBoundingClientRect();return a.height>0&&a.bottom<=b.top&&b.height>20}));await shot(p,'chip-no3d-'+w)}await ctx.close();M={}},
+async g(){let{ctx,p}=await visit({ready:false});
+  /* js/app/app.css: until it is there the first picture of the page stands, and also when it never comes */
+  M={hang:/app\.css/};await p.goto(anew(),{waitUntil:'commit'});await p.waitForSelector('#first p',{timeout:5e3}).catch(()=>{});await W(700);ok('g: the style sheet is slow: sky, meadow and words at once',await see(p,'#first p')==='町を準備しています…'&&await p.evaluate(()=>getComputedStyle(document.getElementById('first')).backgroundImage.includes('linear-gradient')&&document.elementFromPoint(100,300)?.closest('#first')!==null));await shot(p,'first-sky');
+  await W(20e3);ok('g: it hangs: after 20 s the line comes, and its button is big enough',!!await see(p,'#errline')&&await p.evaluate(()=>{const r=document.querySelector('#errline .btn').getBoundingClientRect();return r.height>=44&&r.bottom<=innerHeight}));await shot(p,'first-slow');
+  M={lost:/app\.css/};await p.goto(anew(),{waitUntil:'commit'});await W(4e3);ok('g: it does not exist: the line stays, on the first picture',!!await see(p,'#errline')&&!!await see(p,'#first'));await shot(p,'first-lost');
+  M={};await p.goto(anew());await up(p);ok('g: with the style sheet the first picture is gone',!await see(p,'#first')&&!await see(p,'#errline'));
+  M={lost:/scene3d\.js/};await p.goto(anew());await up(p);await p.waitForSelector('#no3d',{timeout:8e3}).catch(()=>{});ok('g: the 3D part does not arrive: the card about the connection, no line about a fault',/つながりません|つながって/.test(await see(p,'#no3d')||'')&&!await see(p,'#errline'),await see(p,'#no3d'));await ctx.close();M={}},
 async d(){
   const ask=()=>{const e=new Event('beforeinstallprompt',{cancelable:true});e.prompt=()=>{window.__asked=(window.__asked||0)+1};e.userChoice=Promise.resolve({outcome:'accepted'});dispatchEvent(e)};
   let{ctx,p}=await visit({vp:{width:390,height:664}});await done(p);ok('d: no prompt from the browser: nothing is offered',await see(p,'#reward .bkr')===null);await js(p,"()=>{$('reward').hidden=true}");

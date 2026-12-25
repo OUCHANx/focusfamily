@@ -11,13 +11,15 @@ import path from "path";
 import {fileURLToPath} from "url";
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
+/* waits for the day when the app speaks English, too: nobody loads it, so the offline worker must not fetch it either */
+const REST = ["js/app/words-en.js"];
 export function files(root = ROOT) {
 	const out = {},
 		walk = dir => {
 			for (const f of fs.readdirSync(path.join(root, dir), {withFileTypes: true}).sort((a, b) => (a.name < b.name ? -1 : 1))) {
 				const p = `${dir}/${f.name}`;
 				if (f.isDirectory()) p === "assets/fonts" || walk(p);
-				else if (/\.(js|css|json|glb|webp|png)$/.test(f.name) && !/^assets\/icon-/.test(p)) out[p] = crypto.createHash("sha256").update(fs.readFileSync(path.join(root, p))).digest("hex").slice(0, 6);
+				else if (/\.(js|css|json|glb|webp|png)$/.test(f.name) && !/^assets\/icon-/.test(p) && !REST.includes(p)) out[p] = crypto.createHash("sha256").update(fs.readFileSync(path.join(root, p))).digest("hex").slice(0, 6);
 			}
 		};
 	for (const d of ["js", "assets", "places"]) walk(d);

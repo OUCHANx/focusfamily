@@ -1,6 +1,6 @@
 ---
 name: ui-design
-description: Design or change any Focusfamily screen, panel, button, sheet or 3D sign text. Use before writing UI code in index.html or admin.html — new features, layout changes, restyling, copy changes on screen.
+description: Design or change any Focusfamily screen, panel, button, sheet or 3D sign text. Use before writing UI code in index.html, js/app/ or admin.html — new features, layout changes, restyling, copy changes on screen.
 ---
 
 # Focusfamily UI design

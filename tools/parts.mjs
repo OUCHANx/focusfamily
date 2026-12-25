@@ -120,12 +120,16 @@ export async function linked(root) {
 				wrong.push(`${DIR}/${p.name}.js:${line(n) + p.lines}: ${DIR}/${to}.js is missing`);
 				continue;
 			}
+			const asked = [];
 			for (let u = p.page.up.get(n); u; u = p.page.up.get(u)) {
-				if (/MemberExpression$/.test(u.type) && u.property.name !== "then" && u.property.name !== "catch") gives.get(to).add(u.property.name);
-				else if (u.type === "VariableDeclarator" && u.id.type === "ObjectPattern") for (const x of u.id.properties) gives.get(to).add(x.key.name);
+				if (/MemberExpression$/.test(u.type) && u.property.name !== "then" && u.property.name !== "catch") asked.push(u.property.name);
+				else if (u.type === "VariableDeclarator" && u.id.type === "ObjectPattern") for (const x of u.id.properties) asked.push(x.key.name);
 				else if (/^(AwaitExpression|ParenthesizedExpression)$/.test(u.type)) continue;
 				break;
 			}
+			const own = parts.get(to).own;
+			if (!asked.length) wrong.push(`${DIR}/${p.name}.js:${line(n) + p.lines}: say in the same breath what you want from ${to}.js: (await import("./${to}.js")).name`);
+			for (const x of asked) own.has(x) ? gives.get(to).add(x) : wrong.push(`${DIR}/${p.name}.js:${line(n) + p.lines}: ${to}.js has no "${x}"`);
 		}
 	}
 	if (wrong.length) throw new Error(wrong.join("\n"));

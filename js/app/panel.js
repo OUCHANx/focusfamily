@@ -2,7 +2,7 @@
 /* ---- links: written by tools/fmt.mjs ---- */
 import "./music.js";
 import {$, PHONE, dayKey, esc} from "./base.js";
-import {P, now, t} from "./prefs.js";
+import {P, indoors, now, placeId, t} from "./prefs.js";
 import {MAP, ROOMS, SEATS, seatName} from "./seats.js";
 import {Day, sessions} from "./records.js";
 import {S, setupOpen} from "./clock.js";
@@ -50,7 +50,7 @@ function renderCountdown() {
 /* the timer only appears once you sit at a study seat (or while a session is running) */
 function timerVis() {
 	updateMenu();
-	const seated = (P.seat >= 0 && !P.city && !P.mine) || (!!P.mine && !!P.homeSit),
+	const seated = Bar.seated(),
 		show = S.phase !== "idle" || (seated && setupOpen);
 	/* at the desk nobody decorates */
 	if (P.homeSit || show) Map3D.things?.(false);
@@ -73,7 +73,7 @@ function timerVis() {
 	}
 	/* above the bar: before a session what will start and the way up; in a pause or a break, where the timer is folded away, the way to its buttons */
 	const rest = (S.phase === "paused" || S.phase === "break") && $("hudL").classList.contains("min");
-	const room = !P.city && !P.mine,
+	const room = indoors(),
 		last = P.city && S.phase === "idle" ? Bar.last() : "";
 	$("b-sess").hidden = !((seated && S.phase === "idle" && !setupOpen) || rest || Calm.on);
 	$("b-cont").hidden = !last;
@@ -97,7 +97,7 @@ function timerVis() {
 		(day
 			? `<span class="pc-r">${dayRing(day)}${day.done ? "" : ic("places")}</span><span class="vh">${esc(dayText(day))}</span>`
 			: `<span class="pc-r">${ic(P.mine ? "home" : "places")}</span>`) +
-		`<span class="pc-t"><b data-place="${P.city ? "city" : P.mine ? "my" : P.map}">${esc(t(P.city ? "mapCity" : P.mine ? "mapMy" : MAP.name))}</b>${about ? `<small>${phrases(about, /(?<=・)/)}</small>` : ""}</span>` +
+		`<span class="pc-t"><b data-place="${placeId()}">${esc(t(P.city ? "mapCity" : P.mine ? "mapMy" : MAP.name))}</b>${about ? `<small>${phrases(about, /(?<=・)/)}</small>` : ""}</span>` +
 		(up ? `<span class="pc-cd">${esc(exLeft(up) ? t("nvDays", {n: exLeft(up)}) : t("cdToday"))}</span>` : "");
 	/* the number of people and the days until the exam do not both fit on a phone */
 	$("placeChip").classList.toggle("one", !about);
@@ -115,7 +115,7 @@ function timerVis() {
 	}
 	$("mini").hidden = !P.city;
 	/* the list of places closes when the place changes; it used to close at every tick of a running timer, so 場所 did nothing in a session */
-	const at = P.city ? "city" : P.mine ? "my" : P.map;
+	const at = placeId();
 	if (at !== placesAt) $("places").hidden = true;
 	placesAt = at;
 }
@@ -131,14 +131,14 @@ function renderPanel() {
 	if (No3D.why) No3D.town();
 	listsOld = !lists;
 	$("seatname").closest(".seatrow").hidden = !!P.city || (!!P.mine && !P.homeSit);
-	document.querySelector(".legend").hidden = $("list").hidden = !!(P.city || P.mine);
+	document.querySelector(".legend").hidden = $("list").hidden = !indoors();
 	if (P.city && !lists) {
 		timerVis();
 		renderProf();
 		return;
 	}
 	$("plActs").hidden = !!P.city;
-	$("zones").hidden = $("peopleCard").hidden = !!(P.city || P.mine);
+	$("zones").hidden = $("peopleCard").hidden = !indoors();
 	if (P.city) {
 		const all = ROOMS.map(who),
 			tot = whoTown();

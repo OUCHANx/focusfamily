@@ -2,7 +2,7 @@
 /* ---- links: written by tools/fmt.mjs ---- */
 import {Ask, Safe} from "./safe.js";
 import {$, esc, isObj} from "./base.js";
-import {P, now, saveP, t} from "./prefs.js";
+import {P, now, saveP, setP, t} from "./prefs.js";
 import {msg} from "./toast.js";
 import {Presence} from "./presence.js";
 import {Chat} from "./chat.js";
@@ -105,9 +105,7 @@ const Lock = {
 			if (this.val("lkB") !== a) return say("lkDiff", "lkB");
 			f.querySelector("button").disabled = true;
 			const s = hexOf(crypto.getRandomValues(new Uint8Array(16)));
-			P.lock = {s, h: await this.hash(a, s), at: Date.now(), n: 0, w: 0, free: 0};
-			P.chatOff = true;
-			saveP();
+			setP({lock: {s, h: await this.hash(a, s), at: Date.now(), n: 0, w: 0, free: 0}, chatOff: true});
 			this.shut();
 			Ask.close();
 			this.all();
@@ -167,8 +165,7 @@ const Lock = {
 		)
 			return;
 		Ask.close();
-		P.lock = null;
-		saveP();
+		setP({lock: null});
 		Friends.at = -1e9;
 		this.all();
 		if (Friends.ready) Friends.claim().catch(() => {});

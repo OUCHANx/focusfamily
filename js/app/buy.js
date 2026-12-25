@@ -4,7 +4,7 @@ import {itemState, keepUnder, oldWear, openStore, rebuildSoon, renderStore, setC
 	tryOn, wearAx, wearSet} from "./closet.js";
 import {I18N} from "./words.js";
 import {$, esc, monthKey} from "./base.js";
-import {AVX, P, now, saveP, t} from "./prefs.js";
+import {AVX, P, now, setP, t} from "./prefs.js";
 import {Day} from "./records.js";
 import {S} from "./clock.js";
 import {msg} from "./toast.js";
@@ -182,8 +182,7 @@ const Buy = {
 		}
 		if (T.closest("[data-prem]")) return go({tab: "premium", kind: "confirm", what: "prem", plan: this.plan});
 		if (T.closest("[data-age]")) {
-			P.birth = `${$("bAgeY").value}-${String($("bAgeM").value).padStart(2, "0")}`;
-			saveP();
+			setP({birth: `${$("bAgeY").value}-${String($("bAgeM").value).padStart(2, "0")}`});
 			renderStore();
 			return true;
 		}
@@ -283,10 +282,8 @@ $("tabOther").addEventListener("click", e => {
 	if (e.target.closest("[data-cc]")) {
 		/* what is only tried on goes back first: the event "close" comes later than openCC reads the figure */
 		if (tryBack) {
-			P.avatar = tryBack.a;
-			P.color = topCol(tryBack.a);
+			setP({avatar: tryBack.a, color: topCol(tryBack.a)});
 			tryOn(null);
-			saveP();
 			rebuildSoon();
 		}
 		$("shop").close();
@@ -300,9 +297,7 @@ $("tabOther").addEventListener("click", e => {
 			msg("clTryMsg");
 		} else tryOn(null);
 		const a = wearSet(sk.dataset.skin);
-		P.avatar = a;
-		P.color = topCol(a);
-		saveP();
+		setP({avatar: a, color: topCol(a)});
 		if (!sk.dataset.try) worn();
 		renderStore();
 		rebuildSoon();
@@ -325,8 +320,7 @@ $("tabOther").addEventListener("click", e => {
 		if (tryBack) return msg("clTryMsg");
 		const looks = P.looks || [];
 		const name = t("clLookName", {n: looks.length + 1});
-		P.looks = [...looks, {name, a: AVX()}].slice(-3);
-		saveP();
+		setP({looks: [...looks, {name, a: AVX()}].slice(-3)});
 		msg("clSaved");
 		renderStore();
 		return;
@@ -380,8 +374,7 @@ $("tabOther").addEventListener("click", e => {
 					/* the store is closed: nothing is tried on any more, the own clothes come back */
 					const open = $("shop").open,
 						own = (!open && was.t) || was;
-					P.avatar = own.a;
-					P.color = own.c;
+					setP({avatar: own.a, color: own.c});
 					tryOn(open ? was.t : null);
 					Quests.did("wear", -1);
 					rebuildSoon();

@@ -73,7 +73,7 @@ const Q_LOOK = {
 const Quests = {
 	CH: QUEST.CH,
 	view: null,
-	/* what is saved, with the chapters that are open by now */
+	/* what is saved, with the chapters that are open by now. The empty boxes are kept as soon as something lies in them */
 	st() {
 		P.qc ||= {};
 		P.qb ||= {};

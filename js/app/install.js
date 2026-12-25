@@ -4,7 +4,7 @@ import "./settings.js";
 import {I18N} from "./words.js";
 import {$, asset, dayKey, esc} from "./base.js";
 import {store} from "./store.js";
-import {P, now, saveP, t} from "./prefs.js";
+import {P, now, setP, t} from "./prefs.js";
 import {sessions, track} from "./records.js";
 import {S} from "./clock.js";
 import {msg} from "./toast.js";
@@ -108,8 +108,7 @@ const Install = {
 	mates: () => !!(Friends.list?.length || Groups.list?.length),
 	ok(how) {
 		if (P.instOk) return;
-		P.instOk = true;
-		saveP();
+		setP({instOk: true});
 		track("install_ok", {how});
 	},
 	async prompt() {
@@ -130,8 +129,7 @@ const Install = {
 		);
 	},
 	offer(el) {
-		P.inst = {n: (P.inst?.n || 0) + 1, d: dayKey(now())};
-		saveP();
+		setP({inst: {n: (P.inst?.n || 0) + 1, d: dayKey(now())}});
 		track("install_shown", {how: pwaEv ? "prompt" : "ios", at: "reward"});
 		const d = document.createElement("div");
 		d.className = "bkr";
@@ -256,14 +254,12 @@ $("pwaBtn").onclick = async () => {
 	say(/iP(hone|ad|od)/.test(navigator.userAgent) ? "pwaIos" : "pwaOther");
 };
 $("strict").onchange = e => {
-	P.strict = e.target.checked;
-	saveP();
+	setP({strict: e.target.checked});
 };
 $("chatOn").onchange = e => {
 	/* the rules come first here too */
 	if (e.target.checked && !(P.chatYes && Chat.grown())) return Safe.gate();
-	P.chatOff = !e.target.checked;
-	saveP();
+	setP({chatOff: !e.target.checked});
 	Chat.render();
 	Chat.sendOff();
 };
@@ -300,23 +296,19 @@ Object.assign(I18N.ja, {
 	lookRetroS: "ドット絵ふう"
 });
 $("quality").onchange = e => {
-	P.q = e.target.value;
-	P.lp = P.q === "low";
+	setP({q: e.target.value, lp: e.target.value === "low"});
 	Quality.down = 0;
 	/* choosing 自動 again measures this phone anew */
 	store.set("slow3d", 0);
 	Quality.fresh(true);
-	saveP();
 	redraw3D();
 };
 $("season").onchange = e => {
-	P.season = e.target.checked;
-	saveP();
+	setP({season: e.target.checked});
 	if (P.city) redraw3D();
 };
 $("look").onchange = e => {
-	P.look = e.target.value;
-	saveP();
+	setP({look: e.target.value});
 	/* レトロ comes with pixel letters, unless the student chose others */
 	Letters.set(P);
 	lettersName().catch(() => {});

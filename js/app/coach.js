@@ -4,7 +4,7 @@ import "./road.js";
 import {I18N} from "./words.js";
 import {$, Float, dayDiff, dayKey, esc, isUp} from "./base.js";
 import {store} from "./store.js";
-import {DEV, P, now, saveP, t} from "./prefs.js";
+import {DEV, P, atDesk, now, saveP, setP, t} from "./prefs.js";
 import {News, sessions, timed, track} from "./records.js";
 import {S, setupOpen} from "./clock.js";
 import {Slot, msg} from "./toast.js";
@@ -224,15 +224,13 @@ const Coach = {
 		return setupOpen ? set : "coachSet";
 	},
 	end() {
-		P.onboarded = true;
-		saveP();
+		setP({onboarded: true});
 		this.sync();
 	},
 	sync() {
 		const el = $("coach");
 		if (!P.onboarded && (S.phase === "focus" || S.phase === "exam")) {
-			P.onboarded = true;
-			saveP();
+			setP({onboarded: true});
 			msg("coachDone");
 		}
 		const k = this.step();
@@ -319,13 +317,11 @@ const Coach = {
 };
 /* firstDay was a day in London in older versions; day1 is the first day where the student lives */
 if (!P.day1) {
-	P.day1 = P.firstDay === new Date().toISOString().slice(0, 10) ? dayKey(new Date()) : P.firstDay;
-	saveP();
+	setP({day1: P.firstDay === new Date().toISOString().slice(0, 10) ? dayKey(new Date()) : P.firstDay});
 }
 /* the first day only: whoever has studied before, or comes back on another day, knows the way */
 if (!P.onboarded && (sessions.length || P.day1 !== dayKey(new Date()))) {
-	P.onboarded = true;
-	saveP();
+	setP({onboarded: true});
 }
 {
 	const tm = setInterval(() => {
@@ -335,6 +331,7 @@ if (!P.onboarded && (sessions.length || P.day1 !== dayKey(new Date()))) {
 }
 /* one short line about the place, on the first three visits of each kind of place. It goes after 6 seconds, at the first tap and when anything opens; it never shows while seated */
 if (!P.hints) {
+	/* kept with the first hint that is shown */
 	const n = Math.min(3, P.hintN || 0);
 	P.hints = {town: n, room: n, my: n};
 }
@@ -345,7 +342,7 @@ const Hint = {
 	busy: () =>
 		curView !== "room" ||
 		P.seat >= 0 ||
-		(P.mine && P.homeSit) ||
+		atDesk() ||
 		S.phase !== "idle" ||
 		!!Coach.step() ||
 		!!document.querySelector("dialog[open]") ||
@@ -378,8 +375,7 @@ function renderAsk() {
 	if (!k) return;
 	el.innerHTML = `<p style="margin:0">${esc(t(k))}</p><div class="acts"><button type="button" class="btn" id="askGo">${esc(t("askGo"))}</button><button type="button" class="btn" id="askNo">${esc(t("askLater"))}</button></div>`;
 	const mark = () => {
-		P[k === "ask3" ? "asked3" : "asked7"] = true;
-		saveP();
+		setP({[k === "ask3" ? "asked3" : "asked7"]: true});
 		el.hidden = true;
 	};
 	$("askGo").onclick = () => {

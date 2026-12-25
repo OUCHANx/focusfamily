@@ -4,7 +4,7 @@ import "./install.js";
 import {I18N} from "./words.js";
 import {$, esc} from "./base.js";
 import {store} from "./store.js";
-import {P, saveP, t} from "./prefs.js";
+import {P, saveP, setP, t} from "./prefs.js";
 import {S} from "./clock.js";
 import {msg} from "./toast.js";
 import {icon as ic} from "../icons.js";
@@ -55,8 +55,7 @@ const applyTheme = () => {
 $("tone").onclick = e => {
 	const b = e.target.closest("[data-tone]");
 	if (!b) return;
-	P.tone = b.dataset.tone;
-	saveP();
+	setP({tone: b.dataset.tone});
 	applyTheme();
 };
 /* the evening comes while the app is open */
@@ -64,15 +63,13 @@ setInterval(() => Tone.set(P), 60e3);
 $("themePick").onclick = e => {
 	const b = e.target.closest("[data-theme]");
 	if (!b) return;
-	P.theme = b.dataset.theme;
-	saveP();
+	setP({theme: b.dataset.theme});
 	applyTheme();
 	msg("themeChanged");
 };
 applyTheme();
 $("react").onchange = e => {
-	P.react = e.target.checked;
-	saveP();
+	setP({react: e.target.checked});
 };
 Object.assign(I18N.ja, {
 	ccDataOn: "使った回数や時間だけを、名前なしで送ります。",
@@ -87,8 +84,7 @@ function drawAna() {
 	$("ccDataT").textContent = t(P.ana ? "ccDataOn" : "ccDataOff");
 }
 $("ana").onchange = $("ana1").onchange = e => {
-	P.ana = e.target.checked;
-	saveP();
+	setP({ana: e.target.checked});
 	if (!P.ana) store.set("evq", []);
 	drawAna();
 };

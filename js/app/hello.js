@@ -4,7 +4,7 @@ import "./creator.js";
 import {I18N} from "./words.js";
 import {$, dayKey, esc, isUp} from "./base.js";
 import {store} from "./store.js";
-import {P, now, saveP, t} from "./prefs.js";
+import {P, now, setP, t} from "./prefs.js";
 import {MAPS} from "./seats.js";
 import {Day, Plan, sessions, timed, track} from "./records.js";
 import {S, askHold, setupOpen} from "./clock.js";
@@ -44,8 +44,7 @@ const Start = {
 		if (!this.due() || $("startD").open) return;
 		/* who came for a timetable (kyotsu-test/ …) has chosen already: the page with it stays open, the library behind it */
 		if (goExam) {
-			P.startSeen = true;
-			return saveP();
+			return setP({startSeen: true});
 		}
 		const {r} = who("grand");
 		$("stWho").hidden = !r;
@@ -53,8 +52,7 @@ const Start = {
 		$("startD").showModal();
 	},
 	done(way) {
-		P.startSeen = true;
-		saveP();
+		setP({startSeen: true});
 		$("startD").close();
 		track("first_way", {way});
 	}
@@ -134,8 +132,7 @@ const Hello = {
 			{x, as} = this.plan(),
 			/* the last word stays in one piece on a narrow phone */
 			c = $("bcard");
-		P.helloD = dayKey(now());
-		saveP();
+		setP({helloD: dayKey(now())});
 		c.className = "bcard mid hello";
 		c.dataset.k = "";
 		const id = lastRoom();

@@ -3,7 +3,7 @@
 import "./seats.js";
 import {$, dayKey, esc} from "./base.js";
 import {merge3, store} from "./store.js";
-import {P, now, saveP, t, uid} from "./prefs.js";
+import {P, now, setP, t, uid} from "./prefs.js";
 import {RUN, S} from "./clock.js";
 import {msg} from "./toast.js";
 import {Presence} from "./presence.js";
@@ -74,8 +74,8 @@ const record = o => {
 	Quests.st();
 	/* the closet opens with the first finished session */
 	if (!P.closetOpen) {
-		P.closetOpen = closetNew = true;
-		saveP();
+		closetNew = true;
+		setP({closetOpen: true});
 	}
 	Presence.upload?.(o);
 	keepData();
@@ -238,8 +238,7 @@ const Day = {
 		const r = this.own(),
 			H = P.rh || {};
 		if (r.bestDays > (H.d || 0) || r.best > (H.w || 0)) {
-			P.rh = {...H, d: r.bestDays, w: r.best};
-			saveP();
+			setP({rh: {...H, d: r.bestDays, w: r.best}});
 		}
 	},
 	/* a to-do was finished today, or it was not after all: 記録 keeps its words */
@@ -308,21 +307,17 @@ const Plan = {
 	follow() {
 		if (!P.goalPlan) return;
 		const n = this.on() ? PLAN.perDay(P.subjects.reduce((a, s) => a + (+s.goal || 0), 0)) : 0;
-		if (n) P.goalMin = DAY.goalFit(n);
+		if (n) setP({goalMin: DAY.goalFit(n)});
 		else this.leave();
 	},
 	/* today's goal does not come from the plan any more: the one that the student had chosen before is back */
 	leave() {
-		if (P.goalWas) P.goalMin = P.goalWas;
-		else delete P.goalMin;
-		delete P.goalWas;
-		delete P.goalPlan;
+		setP({goalMin: P.goalWas || undefined, goalWas: undefined, goalPlan: undefined});
 	},
 	/* the student does not want proposals now. The hours stay for later */
 	away() {
-		P.planOff = 1;
+		setP({planOff: 1});
 		this.follow();
-		saveP();
 	}
 };
 let scores = PLAN.clean(store.get("scores", {}));
@@ -333,8 +328,7 @@ store.live.scores = (x, base) => {
 const keepData = async () => {
 	try {
 		if ((P.keepN || 0) >= 3 || !navigator.storage?.persist || (await navigator.storage.persisted())) return;
-		P.keepN = (await navigator.storage.persist()) ? 3 : (P.keepN || 0) + 1;
-		saveP();
+		setP({keepN: (await navigator.storage.persist()) ? 3 : (P.keepN || 0) + 1});
 	} catch (e) {}
 };
 /* anonymous usage events (opt-out in settings); queued locally, sent when online */
@@ -351,7 +345,7 @@ const EV_KNOWN = new Set([
 	"feedback_open",
 	"reconnect"
 ]);
-/* picture quality: 自動 / きれい / かるい. The old switch (P.lp) becomes かるい when it was on; it is still written for a page that is cached from before */
+/* picture quality: 自動 / きれい / かるい. The old switch (P.lp) becomes かるい when it was on; it is still written for a page that is cached from before. Not kept here: every start works it out again until something is saved */
 if (!["auto", "high", "low"].includes(P.q)) P.q = P.lp ? "low" : "auto";
 const track = (name, props = {}) => {
 	if (!P.ana) return;
@@ -430,7 +424,7 @@ const News = {
 		this.draw();
 	}
 };
-/* the first session that ran to its end (a stopwatch: 25 minutes); whoever has records already has done it */
+/* the first session that ran to its end (a stopwatch: 25 minutes); whoever has records already has done it. Not kept here either */
 if (P.fin1 == null) P.fin1 = timed.length > 0;
 /* faults of the program: at most 5 a day, each once; nothing when 「使い方のデータを送る」 is off (track) */
 const sendErr = o => {

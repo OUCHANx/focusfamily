@@ -8,7 +8,7 @@ import * as AVM from "../avatar.js";
 import {iconSheet} from "../icons.js";
 import * as LOG from "../log.js";
 export {MIGRATIONS, AV_SKIN, AV_HC, SKC, HCC, SKIN_ORDER, AV, AVX, myLook, COLORS, COLOR_NAMES, CATS, uid, TPL, P,
-	saveP, L, DEV, t, applyI18n, NOW, setNOW, now, hash, subjOf};
+	saveP, setP, setPlace, placeNow, indoors, atDesk, placeId, DICT, DEV, t, applyI18n, NOW, setNOW, now, hash, subjOf};
 /* ---- end of links ---- */
 /* ---------- data version: P.v counts the steps that already ran on this device ----------
    A change of what a saved field means is a new step at the END of this list; steps are never changed or taken out. Each gets {prefs, sessions, mycity, timer} as saved and changes them in place; it must also work on an empty profile. Tested with tools/fixtures/ by tools/savetest.mjs. */
@@ -296,6 +296,44 @@ if (!Array.isArray(P.subjects) || !P.subjects.length)
 	P.subjects = [{id: uid(), name: "その他", cat: "other", goal: 0}];
 if (!Array.isArray(P.exams)) P.exams = [];
 const saveP = () => store.set("prefs", P);
+/* the way to change a field: setP({goal: 60}) writes it and keeps it in one go, undefined takes the field out. saveP() alone is for what was changed inside a field (P.exams.push(…)) */
+const setP = patch => {
+	for (const [k, v] of Object.entries(patch))
+		if (v === undefined) delete P[k];
+		else P[k] = v;
+	return saveP();
+};
+/* ---------- where the student is ----------
+   Six saved fields: city = in the town, mine = in My Home (neither: in the study room map), homeSit = at the desk there, seat = the chair in the room map (-1: none), solo = with a solo card.
+   A chair is kept while the student walks through the town, so seat alone does not say "sitting there": Bar.seated() does. Only setPlace() writes these fields:
+     {town: true}, {home: true}, {room: "grand"}    walks there
+     {seat: 12}, {seat: -1}                         sits down; gets up, and the solo card goes back with the chair (unless solo is named, too)
+     {solo: true}, {desk: true}                     the solo card; the desk at home
+     {map: "grand"}                                 only the room that is remembered, wherever the student is
+     {at: placeNow()}                               all six as they were
+   {keep: false}: written, but not kept on the device. Every such call stands with its reason in tools/statecheck.mjs */
+function setPlace(
+	{town, home, room, map = room, seat, solo = seat < 0 ? false : undefined, desk, at},
+	{keep = true} = {}
+) {
+	if (at) [P.map, P.seat, P.city, P.mine, P.homeSit, P.solo] = at;
+	if (town || home || room) {
+		P.city = !!town;
+		P.mine = !!home;
+	}
+	if (map !== undefined) P.map = map;
+	if (seat !== undefined) P.seat = seat;
+	if (solo !== undefined) P.solo = solo;
+	if (desk !== undefined) P.homeSit = desk;
+	if (keep) saveP();
+}
+const placeNow = () => [P.map, P.seat, !!P.city, !!P.mine, !!P.homeSit, !!P.solo];
+/* in a study room, with or without a chair (inRoom() also asks whether the student is just on the way) */
+const indoors = () => !P.city && !P.mine;
+/* at the own desk at home */
+const atDesk = () => !!P.mine && !!P.homeSit;
+/* the name of the place: "city", "my" or the room */
+const placeId = () => (P.city ? "city" : P.mine ? "my" : P.map);
 /* another tab changed something: taken over here, except where this tab is in the town */
 store.live.prefs = (x, base) => {
 	const here = ["id", "map", "seat", "solo", "city", "mine", "homeSit"],
@@ -316,8 +354,8 @@ if (P.lent) {
 if (P.avatar && P.avatar.v !== AVM.AVATAR_V) P.avatar = AVM.normalize(P.avatar, P.color);
 saveP();
 P.lang = "ja";
-if (!P.mine) P.homeSit = false;
-let L = I18N[P.lang] || I18N.ja;
+if (!P.mine) setPlace({desk: false}, {keep: false});
+let DICT = I18N[P.lang] || I18N.ja;
 /* {dev} in a text is the thing in the student's hands */
 const DEV = !matchMedia("(pointer:coarse)").matches
 	? "パソコン"
@@ -325,9 +363,9 @@ const DEV = !matchMedia("(pointer:coarse)").matches
 		? "タブレット"
 		: "スマホ";
 const t = (k, v = {}) =>
-	String(L[k] ?? I18N.ja[k] ?? k).replace(/\{(\w+)\}/g, (_, x) => v[x] ?? (x === "dev" ? DEV : ""));
+	String(DICT[k] ?? I18N.ja[k] ?? k).replace(/\{(\w+)\}/g, (_, x) => v[x] ?? (x === "dev" ? DEV : ""));
 const applyI18n = () => {
-	L = I18N[P.lang] || I18N.ja;
+	DICT = I18N[P.lang] || I18N.ja;
 	document.documentElement.lang = P.lang;
 	document.title = t("appName");
 	for (const el of document.querySelectorAll("[data-i]")) el.textContent = t(el.dataset.i);

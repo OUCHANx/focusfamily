@@ -1,6 +1,6 @@
 /* The places and their seats: names, zones, rows, the little pictures on the boards at the doors. */
 /* ---- links: written by tools/fmt.mjs ---- */
-import {P, t} from "./prefs.js";
+import {P, setPlace, t} from "./prefs.js";
 export {SIGN, signOf, MAPS, ROOMS, SEATS, MAP, setSeats, seatName};
 /* ---- end of links ---- */
 /* ================= seats: one layout per map, with neighbours for solo cards ================= */
@@ -312,7 +312,8 @@ const MAPS = {
 	}
 };
 const ROOMS = ["grand", "class", "bloom", "train", "cafe", "light", "obs", "green", "wa", "roof", "night"];
-if (!MAPS[P.map]) P.map = "grand";
+/* a room that this version does not have. Both repairs are made again at every start until something else is saved */
+if (!MAPS[P.map]) setPlace({map: "grand"}, {keep: false});
 const SEATS = [];
 let MAP = MAPS[P.map];
 function setSeats(id) {
@@ -334,8 +335,8 @@ function setSeats(id) {
 	});
 }
 setSeats(P.map);
-if (!SEATS[P.seat])
-	P.seat = -1; /* a saved seat that this room does not have (an older room, a repaired save) */
+/* a saved seat that this room does not have (an older room, a repaired save) */
+if (!SEATS[P.seat]) setPlace({seat: -1, solo: P.solo}, {keep: false});
 const zoneOf = z => MAP.zones.find(a => a[0] === z) || MAP.zones[0];
 const seatName = i => {
 	const s = SEATS[i];

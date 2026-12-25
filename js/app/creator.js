@@ -4,7 +4,7 @@ import "./coach.js";
 import {I18N} from "./words.js";
 import {$, asset, esc} from "./base.js";
 import {store} from "./store.js";
-import {AV, AVX, AV_HC, AV_SKIN, COLORS, HCC, P, SKC, SKIN_ORDER, saveP, t} from "./prefs.js";
+import {AV, AVX, AV_HC, AV_SKIN, COLORS, HCC, P, SKC, SKIN_ORDER, setP, t} from "./prefs.js";
 import {track} from "./records.js";
 import {memoHint} from "./timerview.js";
 import {careTalk, plain} from "./calm.js";
@@ -413,8 +413,7 @@ function renderCCQ() {
 $("ccGoal").addEventListener("click", e => {
 	const b = e.target.closest("[data-goal]");
 	if (!b) return;
-	P.goal = b.dataset.goal;
-	saveP();
+	setP({goal: b.dataset.goal});
 	renderCCQ();
 });
 Object.assign(I18N.ja, {
@@ -434,9 +433,7 @@ const autoName = () => {
 };
 /* nobody is without a name: whoever left it empty earlier gets a friendly one, too */
 if (P.avatar && !P.nick) {
-	P.nick = autoName();
-	P.nickAuto = true;
-	saveP();
+	setP({nick: autoName(), nickAuto: true});
 }
 let ccGoal0 = "";
 function openCC(after) {
@@ -569,24 +566,21 @@ $("cc").addEventListener("cancel", e => {
 });
 $("ccOk").onclick = async () => {
 	if (!P.avatar) track("creator_done");
-	P.avatar = ccV2();
-	P.color = topCol(P.avatar);
+	const av = ccV2();
+	setP({avatar: av, color: topCol(av)});
 	/* looked at before the name is used anywhere: hello() below stores it on the server */
 	const sad = careTalk($("ccName").value),
 		name = sad ? plain(P.nick) : $("ccName").value.trim().slice(0, 12);
-	P.nickAuto = !name || (sad && P.nickAuto);
-	P.nick = name;
-	if (!P.nick) P.nick = autoName();
+	setP({nickAuto: !name || (sad && P.nickAuto), nick: name || autoName()});
 	if ((P.goal || "") !== ccGoal0) {
 		const read = P.goal === "read" && P.subjects.find(s => s.name === "読書");
 		if (read) {
-			P.curSubj = read.id;
+			setP({curSubj: read.id});
 			renderSubjSelect();
 			memoHint();
 		}
-		delete P.testOn;
+		setP({testOn: undefined});
 	}
-	saveP();
 	$("cc").close();
 	Presence.push();
 	Friends.hello();

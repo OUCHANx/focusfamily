@@ -4,7 +4,7 @@ import {Hello, Start} from "./hello.js";
 import {I18N} from "./words.js";
 import {$, Float, PHONE, isObj} from "./base.js";
 import {STORE_PRE, store} from "./store.js";
-import {P, applyI18n, now, saveP, setNOW, t} from "./prefs.js";
+import {P, applyI18n, atDesk, now, setNOW, setPlace, t} from "./prefs.js";
 import {setSeats} from "./seats.js";
 import {sendErr, sessions, track} from "./records.js";
 import {MAX_WATCH, RUN, S, STALE, Tabs, goalMs, hasEnd, saveS, setAskHold, setS, setSetupOpen, setupOpen, target} from "./clock.js";
@@ -193,18 +193,12 @@ const NavBack = (() => {
 	return {top};
 })();
 if (Start.due()) {
-	P.city = P.mine = false;
-	if (P.map !== "grand") {
-		P.map = "grand";
-		P.seat = -1;
-		setSeats(P.map);
-	}
-	saveP();
-} else if (P.seat < 0 && !P.city && !(P.mine && P.homeSit && RUN(S.phase))) {
+	const other = P.map !== "grand";
+	setPlace({room: "grand"});
+	if (other) setSeats(P.map);
+} else if (P.seat < 0 && !P.city && !(atDesk() && RUN(S.phase))) {
 	/* a session at the desk at home opens there again */
-	P.city = true;
-	P.mine = false;
-	saveP();
+	setPlace({town: true});
 }
 wayPic($("loading"), P.mine ? "my" : P.city ? "town" : P.map);
 if (!P.city) $("loadT").dataset.i = "loadRoom";

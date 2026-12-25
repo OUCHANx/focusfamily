@@ -3,7 +3,7 @@
 import {autoSeat, blocked, occ, seating} from "./seating.js";
 import {I18N} from "./words.js";
 import {$, esc} from "./base.js";
-import {P, now, saveP, t} from "./prefs.js";
+import {P, indoors, now, setP, setPlace, t} from "./prefs.js";
 import {SEATS, seatName} from "./seats.js";
 import {track, track1} from "./records.js";
 import {MAX_WATCH, S, focusMs, goalMs, hasEnd, setSetupOpen} from "./clock.js";
@@ -24,7 +24,7 @@ export {sel, setSel, inRoom, sit, closeCard, stopMin, stopNote, noteTick, whereT
 let sel = P.seat;
 const setSel = v => (sel = v);
 /* a seat exists only in the study room that is on screen. sit(), autoSeat(), start() and goPlace() refuse anything else by themselves, whoever calls them */
-const inRoom = () => !P.city && !P.mine && !switching;
+const inRoom = () => indoors() && !switching;
 /* any: the seat may be taken or kept free, because the server is asked for the next free one anyway. auto: the app has chosen it, not the student */
 function sit(i, any, auto) {
 	if (!inRoom() || !SEATS[i]) return;
@@ -43,20 +43,18 @@ function sit(i, any, auto) {
 		/* the quick start goes straight to a seat, without the door */
 		track1("enter_room", {map: P.map});
 		track1("sit", {map: P.map});
-		P.seat = i;
-		P.solo = solo;
+		setPlace({seat: i, solo});
 		Presence.seat(auto);
 	}
-	P.lastRoom = P.map;
+	setP({lastRoom: P.map});
 	sel = i;
 	setProfFor(-1);
 	setSetupOpen(false);
-	saveP();
 	msg("m_sat", {s: seatName(i)});
 	Presence.push();
 	changed();
 	Map3D.focus?.(i);
-	if (!P.city && !P.mine) {
+	if (indoors()) {
 		Map3D.wantEye = true;
 		Map3D.setEye?.(true);
 	}
@@ -65,9 +63,7 @@ function leave() {
 	if (S.phase === "exam") stopExam();
 	else if (S.phase === "focus" || S.phase === "paused") finish(false);
 	setSetupOpen(false);
-	P.seat = -1;
-	P.solo = false;
-	saveP();
+	setPlace({seat: -1});
 	msg("m_left");
 	Presence.leave();
 	Map3D.setEye?.(false);
@@ -81,14 +77,13 @@ function toggleSolo() {
 			msg("m_soloNo");
 			return;
 		}
-		P.solo = true;
+		setPlace({solo: true});
 		msg("m_soloOn");
 		track("solo_on");
 	} else {
-		P.solo = false;
+		setPlace({solo: false});
 		msg("m_soloOff");
 	}
-	saveP();
 	Presence.push();
 	changed();
 }

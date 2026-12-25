@@ -2,7 +2,7 @@
 /* ---- links: written by tools/fmt.mjs ---- */
 import {S} from "./clock.js";
 import {$, Float, esc} from "./base.js";
-import {P, t} from "./prefs.js";
+import {P, placeId, t} from "./prefs.js";
 import {inRoom} from "./room.js";
 import {phrases} from "./places.js";
 import {Hint} from "./coach.js";
@@ -153,8 +153,7 @@ const Toast = {
 	HERE: new Set(["m_sat", "m_moved", "m_placed", "m_noRoom", "m_cityLocked", "hm_sat"]),
 	key: "",
 	at0: "",
-	where: () =>
-		[curView, P.city ? "city" : P.mine ? "my" : P.map, !!document.querySelector("dialog[open]")].join(),
+	where: () => [curView, placeId(), !!document.querySelector("dialog[open]")].join(),
 	busy: () => ["focus", "exam"].includes(S.phase),
 	/* the layer of the topmost dialog, so that it neither lies under it nor stays behind it */
 	home() {

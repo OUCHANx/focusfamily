@@ -3,7 +3,7 @@
 import "./people.js";
 import {I18N} from "./words.js";
 import {$, WIDE, esc, isUp} from "./base.js";
-import {P, now, saveP, t} from "./prefs.js";
+import {P, atDesk, indoors, now, setP, setPlace, t} from "./prefs.js";
 import {MAPS} from "./seats.js";
 import {News, timed} from "./records.js";
 import {S, focusMs, goalMs, hasEnd, setSetupOpen, target} from "./clock.js";
@@ -36,12 +36,11 @@ export {homeUp, homeSit, updateMenu, Bar, roomPicker};
 const homeUp = () => (stopNote() ? Bar.ask(true) : homeSit(false));
 function homeSit(v) {
 	if (v && !P.mine) return;
-	if (v) P.qHomeSat = true;
+	if (v) setP({qHomeSat: true});
 	const m = !v && (S.phase === "focus" || S.phase === "paused") ? stopMin() : -1;
 	if (m >= 0) finish(false);
-	P.homeSit = !!v;
+	setPlace({desk: !!v});
 	setSetupOpen(false);
-	saveP();
 	Map3D.homeSit?.(P.homeSit);
 	msg(v ? "hm_sat" : m >= 1 ? "hm_stoodRec" : m === 0 ? "hm_stood0" : "hm_stood", {m});
 	changed();
@@ -153,7 +152,7 @@ const HELP = [
 	]
 ];
 const Bar = {
-	seated: () => (P.seat >= 0 && !P.city && !P.mine) || (!!P.mine && !!P.homeSit),
+	seated: () => (P.seat >= 0 && indoors()) || atDesk(),
 	/* what はじめる will start: 英語・25分 */
 	plan: () =>
 		testOn()

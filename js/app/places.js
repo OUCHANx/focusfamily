@@ -4,7 +4,7 @@ import {closeCard, noteTick, stopNote} from "./room.js";
 import {I18N} from "./words.js";
 import {$, Float, PHONE, TIGHT, asset, esc} from "./base.js";
 import {store} from "./store.js";
-import {P, saveP, t} from "./prefs.js";
+import {P, indoors, setP, t} from "./prefs.js";
 import {MAPS, ROOMS} from "./seats.js";
 import {timed} from "./records.js";
 import {RUN, S, setSetupOpen} from "./clock.js";
@@ -54,13 +54,12 @@ const isOpen = id =>
 	doneMin() >= UNLOCK[id] ||
 	!!P.placeOn?.includes(id) ||
 	invitedN() >= INVITE_OPEN ||
-	(id === P.map && !P.city && !P.mine);
+	(id === P.map && indoors());
 const keepOpen = () => {
 	const had = P.placeOn || [],
 		more = ROOMS.filter(id => UNLOCK[id] > 0 && doneMin() >= UNLOCK[id] && !had.includes(id));
 	if (!more.length) return;
-	P.placeOn = [...had, ...more];
-	saveP();
+	setP({placeOn: [...had, ...more]});
 };
 keepOpen();
 /* 1時間, not 1時間0分 */
@@ -89,7 +88,7 @@ const setQuickAfter = v => (quickAfter = v);
    off: nobody can know how many there are without the connection */
 const who = id => {
 	const d = Presence.today?.[id] || 0;
-	if (id === P.map && !P.city && !P.mine) {
+	if (id === P.map && indoors()) {
 		if (Presence.blind(true)) return {r: 0, d: 0, off: true};
 		const r = occ.filter(p => p && p.kind !== "sample").length;
 		return {r, d, me: r === 1 && P.seat >= 0};
@@ -184,9 +183,7 @@ function openCard(k) {
 		c.querySelectorAll("[data-rn]").forEach(
 			b =>
 				(b.onclick = () => {
-					P.roomPick = P.roomPick || {};
-					P.roomPick[id] = +b.dataset.rn;
-					saveP();
+					setP({roomPick: {...(P.roomPick || {}), [id]: +b.dataset.rn}});
 					draw();
 				})
 		);

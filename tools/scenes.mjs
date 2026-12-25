@@ -31,7 +31,7 @@ export function serve(root, {plain = false, change = [], ...o} = {}) {
 			? []
 			: [
 					['const stage = $("stage");\n\tlet renderer;', x => "window.__seed();" + x],
-					["if (P.seat < 0 && !P.city && !(P.mine && P.homeSit && RUN(S.phase))) {", `window.__app=window.__in("({P,S,AVM,openCC,Map3D,ready:()=>buildReady,ccTab:k=>{ccTab=k}})");window.__scene();\nif(false){`],
+					["if (P.seat < 0 && !P.city && !(atDesk() && RUN(S.phase))) {", `window.__app=window.__in("({P,S,AVM,openCC,Map3D,ready:()=>buildReady,ccTab:k=>{ccTab=k}})");window.__scene();\nif(false){`],
 					...change
 				],
 		headers: {"cache-control": "max-age=600"} /* ten minutes in the browser's own cache, like GitHub Pages */,

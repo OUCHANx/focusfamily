@@ -4,7 +4,7 @@ import "./groups.js";
 import {I18N} from "./words.js";
 import {$, Float, dayKey, esc} from "./base.js";
 import {store} from "./store.js";
-import {P, now, saveP, t} from "./prefs.js";
+import {P, now, setP, t} from "./prefs.js";
 import {MAPS} from "./seats.js";
 import {Day, days, track} from "./records.js";
 import {S, Tabs} from "./clock.js";
@@ -344,13 +344,10 @@ const Circle = {
 		const before = this.inv ? this.inv.came + "/" + this.inv.done : "";
 		this.inv = {came: x.came || 0, done: x.done || 0};
 		Friends.invited = this.inv.done;
-		const was = P.invitedSeen || 0;
-		if (this.inv.done > was) P.invitedSeen = this.inv.done;
+		const more = this.inv.done > (P.invitedSeen || 0);
+		if (more) setP({invitedSeen: this.inv.done});
 		const got = this.gifts();
-		if (got || this.inv.done > was) {
-			saveP();
-			changed();
-		}
+		if (got || more) changed();
 		const ids = new Set(this.fresh.map(f => f.id));
 		this.fresh.push(...(x.fresh || []).filter(f => f.id > store.get("invSeen", 0) && !ids.has(f.id)));
 		if (got) this.got = got;
@@ -365,8 +362,7 @@ const Circle = {
 		if (n >= 1 && !P.invPlace) {
 			const u = nextUnlock();
 			if (u) {
-				P.invPlace = u.id;
-				P.placeOn = [...(P.placeOn || []), u.id];
+				setP({invPlace: u.id, placeOn: [...(P.placeOn || []), u.id]});
 				got = "place";
 			}
 		}
@@ -375,15 +371,14 @@ const Circle = {
 			got = "look";
 		}
 		if (n >= INVITE_OPEN && !P.invAll) {
-			P.invAll = 1;
+			setP({invAll: 1});
 			got = "all";
 		}
 		return got;
 	},
 	/* said here, so the next reward card does not say it again */
 	wear() {
-		P.pair = 1;
-		P.lookOn = [...new Set([...(P.lookOn || []), "pairdusk", "pairnight"])];
+		setP({pair: 1, lookOn: [...new Set([...(P.lookOn || []), "pairdusk", "pairnight"])]});
 	},
 	/* the other half of the pair: whoever came through an invitation gets the outfit with the friend */
 	async pair() {
@@ -391,7 +386,6 @@ const Circle = {
 		this.pairAt = performance.now();
 		if ((await this.rpc("my_pair")) !== true || P.pair) return;
 		this.wear();
-		saveP();
 		msg("crPairGot");
 	},
 	/* who finished the first 25 minutes, and what came for it; said once. The numbers follow the order in which they finished (schema15.sql). Nobody in the list: another device has told the names, this one the present */
@@ -560,8 +554,7 @@ const Circle = {
 		const paid = P.promPaid || [],
 			l = FR.kept(this.plans, paid);
 		if (!l.length || !Tabs.mine()) return;
-		P.promPaid = [...paid, ...l.map(p => p.id)].slice(-60);
-		saveP();
+		setP({promPaid: [...paid, ...l.map(p => p.id)].slice(-60)});
 		MC.akari += 10 * l.length;
 		saveMC();
 		renderAkari();

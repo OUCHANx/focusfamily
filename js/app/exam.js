@@ -3,7 +3,7 @@
 import {ExamDay, dayOpts, exSpan, planBars, planWords, scSay, scTitle} from "./plans.js";
 import {I18N} from "./words.js";
 import {$, dayKey, esc} from "./base.js";
-import {P, now, saveP, t, uid} from "./prefs.js";
+import {P, now, saveP, setP, t, uid} from "./prefs.js";
 import {Plan, scores} from "./records.js";
 import {S} from "./clock.js";
 import {msg} from "./toast.js";
@@ -66,8 +66,7 @@ const ExamSheet = {
 	async drop(id) {
 		const e = P.exams.find(x => x.id === id);
 		if (!e || !(await Ask.yes(t("exDelT", {x: e.name}), t("exDelP"), t("exDelGo")))) return;
-		P.exams = P.exams.filter(x => x.id !== id);
-		saveP();
+		setP({exams: P.exams.filter(x => x.id !== id)});
 		$("examD").close();
 		$("exDay").close();
 		renderExam();
@@ -109,8 +108,7 @@ function renderOwn() {
 const ownEdit = f => {
 	const o = JSON.parse(JSON.stringify(ownOf(hbType)));
 	f(o);
-	P.own = {...(P.own || {}), [hbType]: o};
-	saveP();
+	setP({own: {...(P.own || {}), [hbType]: o}});
 	renderExam();
 };
 $("hbType").onclick = e => {

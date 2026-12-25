@@ -1,4 +1,4 @@
-/* Reads the program of a page (index.html, admin.html) for the checks that need no browser: dictcheck.mjs and refcheck.mjs.
+/* Reads the program of a page (index.html, admin.html) for the checks that need no browser: dictcheck.mjs, refcheck.mjs and statecheck.mjs.
    readPage(file)        the text, the page without its scripts and styles, and the program as a syntax tree
    unknown(page)         names the program uses that nobody has made
    strings(page, expr)   which texts an expression can be: "a", x ? "a" : "b", LIST.map(([k]) => …k…), say("a") → k, ROOMS[id].name + "Sub" …

@@ -4,7 +4,7 @@ import "./speaker.js";
 import {I18N} from "./words.js";
 import {$, esc, isUp, oneMain} from "./base.js";
 import {store} from "./store.js";
-import {AVX, HCC, P, SKC, hash, now, saveP, t} from "./prefs.js";
+import {AVX, HCC, P, SKC, hash, now, setP, t} from "./prefs.js";
 import {MAPS, ROOMS} from "./seats.js";
 import {track} from "./records.js";
 import {S, setupOpen} from "./clock.js";
@@ -190,8 +190,7 @@ const Friends = {
 			if (this.rename(data)) await this.send();
 			this.ready = true;
 			if (this.invited > (P.invitedSeen || 0)) {
-				P.invitedSeen = this.invited;
-				saveP();
+				setP({invitedSeen: this.invited});
 			}
 			await this.myLink();
 			await this.claim();
@@ -290,9 +289,8 @@ const Friends = {
 	/* the operator emptied this name (schema14.sql): the server does not take it again, so a friendly one stands there until the student chooses another */
 	rename(d) {
 		if (!d?.rename) return false;
-		P.nick = $("nick").value = txPrev.nick = autoName();
-		P.nickAuto = true;
-		saveP();
+		const n = ($("nick").value = txPrev.nick = autoName());
+		setP({nick: n, nickAuto: true});
 		Presence.nick = null;
 		Presence.push();
 		changed();
@@ -367,8 +365,7 @@ const Friends = {
 	goTo(map, room) {
 		const n = +(String(room || "").startsWith(map + "-") ? String(room).split("-")[1] : 0);
 		if (n > 0) {
-			P.roomPick = {...(P.roomPick || {}), [map]: n};
-			saveP();
+			setP({roomPick: {...(P.roomPick || {}), [map]: n}});
 		}
 		setQuickAfter(false);
 		Bar.world();
@@ -443,8 +440,7 @@ const Friends = {
 		const r = await Presence.api("gift", p).catch(() => null);
 		if (r === "ok") {
 			MC.akari -= 5;
-			P.giftsSent = (P.giftsSent || 0) + 1;
-			saveP();
+			setP({giftsSent: (P.giftsSent || 0) + 1});
 			saveMC();
 			renderAkari();
 			msg("gift_sent");

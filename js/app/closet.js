@@ -2,7 +2,7 @@
 /* ---- links: written by tools/fmt.mjs ---- */
 import "./bar.js";
 import {$, asset, esc} from "./base.js";
-import {AV, AVX, AV_HC, P, myLook, saveP, t} from "./prefs.js";
+import {AV, AVX, AV_HC, P, myLook, setP, t} from "./prefs.js";
 import {Day} from "./records.js";
 import {MC, PAY, REDUCED, openShop} from "./shop.js";
 import {Faces, lookJob} from "./friends.js";
@@ -240,9 +240,7 @@ const rebuildSoon = () => {
 /* the colour of the clothes as they are seen: things without a chosen colour have their own first one */
 const topCol = a => AVM.colorOfSlot(a, a.fullBody ? "fullBody" : "top") || P.color;
 const wearAx = a => {
-	P.avatar = a;
-	P.color = topCol(a);
-	saveP();
+	setP({avatar: a, color: topCol(a)});
 	renderStore();
 	rebuildSoon();
 };
@@ -259,7 +257,7 @@ const wearSet = k => {
 };
 /* try-on: the outfit to return to when the store closes. Also in the prefs (lent): when the page is closed in the middle, the own clothes are back at the next start */
 let tryBack = null;
-const tryOn = x => (P.lent = tryBack = x);
+const tryOn = x => setP({lent: (tryBack = x)});
 /* what the student may keep is put on under what is only tried on */
 const keepUnder = f => tryBack && tryOn({...tryBack, a: f(AVM.normalize(tryBack.a, tryBack.c))});
 /* もとの服: the clothes that were worn when the closet was opened, on the face and hair of now */
@@ -273,10 +271,8 @@ const oldWear = () => {
 $("shop").addEventListener("close", () => {
 	wore = null;
 	if (!tryBack) return;
-	P.avatar = tryBack.a;
-	P.color = topCol(tryBack.a);
+	setP({avatar: tryBack.a, color: topCol(tryBack.a)});
 	tryOn(null);
-	saveP();
 	rebuildSoon();
 });
 function renderStore() {

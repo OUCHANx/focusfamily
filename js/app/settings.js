@@ -4,7 +4,7 @@ import "./exam.js";
 import {I18N} from "./words.js";
 import {$, esc} from "./base.js";
 import {store} from "./store.js";
-import {CATS, COLORS, COLOR_NAMES, P, TPL, applyI18n, saveP, t, uid} from "./prefs.js";
+import {CATS, COLORS, COLOR_NAMES, P, TPL, applyI18n, saveP, setP, t, uid} from "./prefs.js";
 import {Plan} from "./records.js";
 import {msg} from "./toast.js";
 import {Ntf} from "./timer.js";
@@ -164,7 +164,7 @@ const SubjSheet = {
 		const s = P.subjects.find(x => x.id === this.id);
 		if (!s || P.subjects.length < 2) return;
 		if (!(await Ask.yes(t("sjDelT", {x: s.name}), t("sjDelP"), t("sjDelGo")))) return;
-		P.subjects = P.subjects.filter(x => x.id !== s.id);
+		setP({subjects: P.subjects.filter(x => x.id !== s.id)});
 		$("subjD").close();
 		subjChanged();
 	}
@@ -237,8 +237,7 @@ $("tpls").onclick = e => {
 	msg("sjAdded", {n});
 };
 $("lang").onchange = e => {
-	P.lang = e.target.value;
-	saveP();
+	setP({lang: e.target.value});
 	applyI18n();
 	renderMaps();
 	setTmLast("");
@@ -249,9 +248,7 @@ $("lang").onchange = e => {
 $("nick").oninput = e => {
 	/* the others keep seeing the old name until typing has stopped: the server takes only a few different names a day */
 	Presence.nick ??= P.nick || t("defName");
-	P.nick = e.target.value.trim().slice(0, 12);
-	P.nickAuto = false;
-	saveP();
+	setP({nick: e.target.value.trim().slice(0, 12), nickAuto: false});
 	changed();
 	clearTimeout(nickT);
 	nickT = setTimeout(() => {
@@ -262,8 +259,7 @@ $("nick").oninput = e => {
 };
 let nickT = 0;
 $("dream").oninput = e => {
-	P.dream = e.target.value.trim().slice(0, 30);
-	saveP();
+	setP({dream: e.target.value.trim().slice(0, 30)});
 	clearTimeout(dreamT);
 	dreamT = setTimeout(() => careTalk(P.dream) || Presence.profile?.(), 2500);
 };
@@ -295,13 +291,9 @@ async function guardText(key) {
 		return;
 	}
 	if ((P[key] || "") !== v) return;
-	P[key] = old && !careTalk(old) && (await textOk(old)) ? old : "";
-	if (key === "nick" && !P.nick) {
-		P.nick = autoName();
-		P.nickAuto = true;
-	}
+	setP({[key]: old && !careTalk(old) && (await textOk(old)) ? old : ""});
+	if (key === "nick" && !P.nick) setP({nick: autoName(), nickAuto: true});
 	txPrev[key] = P[key];
-	saveP();
 	const el = $(key);
 	if (el) el.value = P[key];
 	if (key === "nick") {
@@ -315,9 +307,8 @@ async function guardText(key) {
 }
 $("nick").addEventListener("change", () => {
 	if (!P.nick) {
-		P.nick = $("nick").value = autoName();
-		P.nickAuto = true;
-		saveP();
+		const n = ($("nick").value = autoName());
+		setP({nick: n, nickAuto: true});
 		changed();
 	}
 	guardText("nick");
@@ -337,8 +328,7 @@ $("mix").addEventListener("input", e => {
 	const r = e.target.closest("[data-mix]");
 	if (!r) return;
 	r.style.setProperty("--at", r.value + "%");
-	P.amb = {...(P.amb || {}), [r.dataset.mix]: +r.value / 100};
-	saveP();
+	setP({amb: {...(P.amb || {}), [r.dataset.mix]: +r.value / 100}});
 	Music.amb();
 });
 if (Object.values(P.amb || {}).some(v => v > 0)) setTimeout(() => Music.amb(), 500);

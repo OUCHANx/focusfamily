@@ -4,7 +4,7 @@ import {dayName, renderLog, setLogGo, subjCol, subjRow} from "./log.js";
 import {I18N} from "./words.js";
 import {$, dayKey, esc} from "./base.js";
 import {store} from "./store.js";
-import {P, now, saveP, subjOf, t, uid} from "./prefs.js";
+import {P, now, saveP, setP, subjOf, t, uid} from "./prefs.js";
 import {Day, Plan, scores} from "./records.js";
 import {S} from "./clock.js";
 import {msg} from "./toast.js";
@@ -313,22 +313,20 @@ const PlanSheet = {
 			if (k) x.k = k;
 			if (e) Object.assign(e, x);
 			else P.exams.push({id: uid(), ...x});
-		} else if (e) P.exams = P.exams.filter(x => x.id !== e.id);
+		} else if (e) setP({exams: P.exams.filter(x => x.id !== e.id)});
 		for (const r of this.rows) {
 			const s = subjOf(r.id);
 			if (s) s.goal = r.min;
 			else if (r.min || r.own) P.subjects.push({id: uid(), name: r.name, cat: r.cat, goal: r.min});
 		}
-		if (this.kind) P.planKind = this.kind;
-		delete P.planOff;
-		delete P.planX;
+		if (this.kind) setP({planKind: this.kind});
+		setP({planOff: undefined, planX: undefined});
 		if ($("plGoal").checked && total) {
-			if (!P.goalPlan && P.goalMin) P.goalWas = P.goalMin;
-			P.goalPlan = 1;
+			if (!P.goalPlan && P.goalMin) setP({goalWas: P.goalMin});
+			setP({goalPlan: 1});
 		} else if (total && P.goalWas) Plan.leave();
-		else if (total) delete P.goalPlan;
+		else if (total) setP({goalPlan: undefined});
 		Plan.follow();
-		saveP();
 		renderSubjSelect();
 		$("planD").close();
 		Day.touch();
@@ -410,8 +408,6 @@ const ExamDay = {
 		const c = PLAN.cardOf(P.exams, dayKey(now()), new Date(now()).getHours());
 		if (!c) return false;
 		this.card = c;
-		/* one card a day: おかえりなさい does not follow */
-		if (!(P.helloD > dayKey(now()))) P.helloD = dayKey(now());
 		const go = (id, k, main) =>
 			`<button type="button" class="btn${main ? " main" : ""}" data-xd="${id}">${esc(t(k))}</button>`;
 		if (c.k === "day") {
@@ -433,7 +429,8 @@ const ExamDay = {
 					: "") +
 				`<p class="note">${esc(t("xaKeep"))}</p>`;
 		}
-		saveP();
+		/* one card a day: おかえりなさい does not follow. This keeps e.seen, too */
+		setP({helloD: P.helloD > dayKey(now()) ? P.helloD : dayKey(now())});
 		$("exDay").showModal();
 		return true;
 	},
@@ -458,15 +455,14 @@ const ExamDay = {
 		$("exDay").close();
 		if (k === "exam") PlanSheet.open({fresh: 1});
 		if (k === "teiki") {
-			P.goal = "teiki";
-			saveP();
+			setP({goal: "teiki"});
 			PlanSheet.open({fresh: 1, kind: "teiki"});
 		}
 		if (k === "read" || k === "rest") {
 			if (k === "read") {
-				P.goal = "read";
+				setP({goal: "read"});
 				const b = P.subjects.find(s => s.name === "読書");
-				if (b) P.curSubj = b.id;
+				if (b) setP({curSubj: b.id});
 				renderSubjSelect();
 				memoHint();
 			}

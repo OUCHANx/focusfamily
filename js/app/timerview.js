@@ -3,7 +3,7 @@
 import {Awake, Away, myPhase, pipOpen, renderTodo, todoK, todoKey} from "./todo.js";
 import {I18N} from "./words.js";
 import {$, esc} from "./base.js";
-import {P, now, saveP, subjOf, t, uid} from "./prefs.js";
+import {P, now, setP, subjOf, t, uid} from "./prefs.js";
 import {MAPS, ROOMS} from "./seats.js";
 import {sessions, track} from "./records.js";
 import {MAX_WATCH, PAUSE_MAX, S, endArm, endAt, endReset, fmt, focusMs, goalMs, hasEnd, pausesLeft, saveS, setEndArm,
@@ -251,8 +251,7 @@ Object.assign(I18N.ja, {
 const setLen = m => {
 	if (S.phase !== "idle") return;
 	if (testOn()) {
-		P.testOn = false;
-		saveP();
+		setP({testOn: false});
 	}
 	const d = $("dur");
 	S.mode = S.custom = Math.max(+d.min, Math.min(+d.max, m));
@@ -293,15 +292,13 @@ Object.assign(I18N.ja, {tkSub: "この時間割で練習します", tkRow: "{s}{
 const testOn = () => P.goal === "teiki" && !!P.testOn;
 $("b-teiki").onclick = () => {
 	if (S.phase !== "idle") return;
-	P.testOn = !testOn();
-	saveP();
+	setP({testOn: !testOn()});
 	renderTimer();
 };
 $("b-watch").onclick = () => {
 	if (S.phase !== "idle") return;
 	if (testOn()) {
-		P.testOn = false;
-		saveP();
+		setP({testOn: false});
 		S.mode = +S.custom || 25;
 	}
 	S.mode = S.mode ? 0 : +S.custom || 25;
@@ -320,10 +317,9 @@ $("b-sess").onclick = () => {
 			e?.scrollIntoView({block: "nearest"});
 };
 if (!P.readAdded) {
-	P.readAdded = true;
 	if (!P.subjects.some(x => x.name === "読書"))
 		P.subjects.push({id: uid(), name: "読書", cat: "other", goal: 0});
-	saveP();
+	setP({readAdded: true});
 }
 /* reading timer: with the subject 読書 the note field becomes the book's title, and 記録 shows a bookshelf */
 const memoHint = () => {
@@ -333,8 +329,7 @@ const memoHint = () => {
 	$("memo").setAttribute("aria-label", t(rd ? "readLabel" : "memoLabel"));
 };
 $("subj").onchange = e => {
-	P.curSubj = e.target.value;
-	saveP();
+	setP({curSubj: e.target.value});
 	memoHint();
 	drawSubj();
 };

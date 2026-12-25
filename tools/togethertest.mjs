@@ -104,7 +104,8 @@ await ok("with somebody real beside me it says いっしょに", (await label(A)
 await pic(A, "shared-focus");
 
 /* the phone of B is locked over the end; A ends in time */
-await world(24.9, A, B);
+/* the steps before may have taken a minute on a busy computer: six seconds are left, whatever they took */
+await world(24.9 - (await S(A)).min, A, B);
 await until(async () => (await S(A)).phase === "break", 20e3);
 a = await S(A);
 await ok("the session ends after 25 minutes, the break runs to the next start", a.phase === "break" && (await last(A)) === 25 && a.brk > 2 && a.brk <= 5.1 && (await A.evaluate(() => { const x = (__t.S.breakEnd + __t.Presence.offset) % 18e5; return x < 3e3 || x > 1797e3; })), JSON.stringify(a) + (await last(A)));

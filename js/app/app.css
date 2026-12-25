@@ -3513,7 +3513,7 @@ dialog.sheet{
 	line-height:var(--lh-body)
 }
 .buy-first{
-	color:var(--accent-deep);
+	color:var(--accent2);
 	font-weight:var(--fw-strong)
 }
 .buy-best{

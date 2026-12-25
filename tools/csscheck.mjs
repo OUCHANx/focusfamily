@@ -16,11 +16,7 @@ const MAY = [
 	["html", "font-size", "the size chosen in the browser, up to a quarter larger: everything else is counted from it"],
 	[".stamp text", "font", "letters inside a drawing: the px are points of its own viewBox and grow with it"],
 	[".fv-bar i::before", "box-shadow", "the light at the head of the ring follows --sun, which changes in the break: a token of :root would not see that"],
-	[".sw::after", "box-shadow", "the older switch (two of them are left); .u-sw takes its place"],
-	/* these three wait for a decision: they were made for the dark cards of the first look and hardly fit on white ones */
-	[".tr", "background", "the empty part of the bars in the list of zones"],
-	["dialog.sheet::before,:is(.stage,.over) .places::before,.drawer::before", "background", "the handle of a sheet without a head"],
-	[".stage .round .dot", "border", "the rim of the red dot on the round buttons"]
+	[".sw::after", "box-shadow", "the older switch (two of them are left); .u-sw takes its place"]
 ];
 
 const bad = [],

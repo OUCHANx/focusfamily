@@ -30,8 +30,9 @@
 	descent-override:12%;
 	line-gap-override:0%
 }
-/* index.html hides everything but its first picture until these rules are there: from here on #loading stands in its place and the page is as it is written */
-:where(body>*){
+/* index.html hides everything but its first picture until these rules are there: from here on #loading stands in its place and the page is as it is written.
+   Not the hidden ones: revert also takes back what the attribute "hidden" does, and an empty note would stand in the corner */
+:where(body>:not([hidden])){
 	display:revert
 }
 #first{
@@ -695,7 +696,7 @@ dialog.sheet{
 .tr{
 	height:10px;
 	border-radius:var(--r-s);
-	background:rgba(255,255,255,.07);
+	background:var(--track);
 	overflow:hidden
 }
 .fl{
@@ -1026,7 +1027,7 @@ textarea{
 		width:40px;
 		height:5px;
 		border-radius:3px;
-		background:rgba(255,255,255,.25);
+		background:var(--off);
 		margin:-4px auto 8px
 	}
 }
@@ -1597,7 +1598,7 @@ h3:is(.mix-h,.lgday){
 }
 /* phones: while the chat is open the view buttons and the hint step back, so the panel has the room it needs */
 @media (max-width:559.98px),(max-height:499.98px){
-	.stage.chat-open #hint{
+	body:has(.stage.chat-open) #hint{
 		display:none
 	}
 }
@@ -1760,7 +1761,7 @@ dialog.askd{
 	height:10px;
 	border-radius:50%;
 	background:var(--danger);
-	border:2px solid #1a1328
+	border:2px solid var(--panel)
 }
 .stage .round{
 	position:relative
@@ -2371,7 +2372,7 @@ a.btn{
 	}
 }
 /* 7. the floating hint never sits under a card, dialog or the reward */
-.stage:has(#reward:not([hidden])) #hint,.stage:has(#bcard:not([hidden])) #hint,.stage:has(#places:not([hidden])) #hint,body:has(.over>.sheetp:not([hidden]):not(.docked)) #hint,body:has(dialog[open]) #hint{
+body:has(#reward:not([hidden])) #hint,body:has(#bcard:not([hidden])) #hint,body:has(#places:not([hidden])) #hint,body:has(.over>.sheetp:not([hidden]):not(.docked)) #hint,body:has(dialog[open]) #hint{
 	display:none
 }
 /* the coach stands above whatever card or sheet is open; Coach.place() sets left, top and the width */
@@ -3704,7 +3705,7 @@ dialog.sheet{
 }
 /* ---- phones (up to 600px wide or lower than 500px): the timer panel is a bottom sheet. Timer first, seat second; the action row (はじめる) is pinned at the sheet's bottom edge and never scrolls away. JS (PHONE) moves the action row and the seat card to match. ---- */
 @media (max-width:600px),(max-height:499.98px){
-	.stage:has(#hudL:not(.min):not([hidden])) #hint,.stage:has(#hudL:not(.min):not([hidden])) #mini{
+	body:has(#hudL:not(.min):not([hidden])) #hint,.stage:has(#hudL:not(.min):not([hidden])) #mini{
 		visibility:hidden
 	}
 }

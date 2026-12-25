@@ -26,7 +26,10 @@ const SCAN=()=>{const vis=el=>{if(!el)return false;const d=el.closest('dialog');
     const r=b.getBoundingClientRect();if(b.tagName==='BUTTON'&&!b.classList.contains('tag')&&(r.width<32||r.height<32))small.push(`${(name||b.id).slice(0,16)} ${Math.round(r.width)}×${Math.round(r.height)}`)}
   /* the line the app itself shows when something broke */
   const line=document.getElementById('errline');
-  return{...(line?{error:'the app says: '+line.innerText.replace(/\s+/g,' ')}:{}),latin:[...latin],noName,small:[...new Set(small)]}};
+  /* what carries the attribute hidden takes no room: a rule that lays it out again leaves an empty box somewhere */
+  const laid=[...document.querySelectorAll('[hidden]')].filter(e=>e.getClientRects().length).map(e=>'#'+(e.id||e.className||e.tagName));
+  const error=[line&&'the app says: '+line.innerText.replace(/\s+/g,' '),laid.length&&'hidden, but laid out: '+laid.slice(0,5).join(' ')].filter(Boolean).join(' / ');
+  return{...(error?{error}:{}),latin:[...latin],noName,small:[...new Set(small)]}};
 
 const browser=await launch();
 const W=ms=>new Promise(r=>setTimeout(r,ms)),report=[],ROOM=process.env.ROOM||'grand'; /* ROOM=bloom node check.mjs to walk a different room */

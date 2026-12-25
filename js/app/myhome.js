@@ -4,6 +4,7 @@ import {$, esc} from "./base.js";
 import {P, now, t} from "./prefs.js";
 import {msg} from "./toast.js";
 import {CATALOG, MC, REDUCED, TWICE, itemName, openShop, renderAkari, saveMC, thumb} from "./shop.js";
+import {Visit} from "./visit.js";
 import {updateMenu} from "./bar.js";
 import {Map3D} from "./map3d.js";
 import {icon as ic} from "../icons.js";
@@ -48,7 +49,10 @@ function myCity(site) {
 	controls.maxPolarAngle = 1.25;
 	const G = 20,
 		glowM = (c, k) => glowCol(new THREE.MeshBasicMaterial({color: c}), k),
-		o = new THREE.Object3D();
+		o = new THREE.Object3D(),
+		/* a visit shows the things of the friend. Nothing in it can be moved, and the own things (MC) are never touched */
+		host = Visit.of,
+		things = () => (host ? host.items : MC.items);
 	/* the plot is the flat top of a soft hill in the country outside the town: the same grass, light and trees as in the town, a path that comes up from the front */
 	const LOW = -2.4,
 		outside = (x, z) => {
@@ -763,7 +767,7 @@ function myCity(site) {
 					for (let b = -1; b < 2; b++) if (set.has(x + a + "," + (z + b)) !== all) return !all;
 				return all;
 			};
-		for (const it of MC.items) {
+		for (const it of things()) {
 			const [w, d] = fp(it.t, it.r);
 			for (let a = 0; a < w; a++)
 				for (let b = 0; b < d; b++) {
@@ -1009,7 +1013,7 @@ function myCity(site) {
 		const shine = [],
 			deck = buildDeck(shine),
 			full = new Set(deck);
-		for (const it of MC.items) {
+		for (const it of things()) {
 			const g = makeItem(it);
 			if (deck.has(it.x + "," + it.z)) g.position.y = DECK;
 			itemsG.add(g);
@@ -1407,6 +1411,30 @@ function myCity(site) {
 			(v ? bar.querySelector(".myt button") : $("b-inv"))?.focus({preventScroll: true});
 		}
 	};
+	if (host) {
+		const no = () => {};
+		Object.assign(my, {
+			place: no,
+			look: no,
+			rest: no,
+			unplace: no,
+			move: no,
+			click: no,
+			act: no,
+			tray: no,
+			itemsG
+		});
+		/* where nobody can walk: a stone of a path, a rug and the boards are no obstacle */
+		my.full = () => {
+			const set = new Set();
+			for (const it of host.items) {
+				if (it.t === "path" || it.t === "rug") continue;
+				const [w, d] = fp(it.t, it.r);
+				for (let a = 0; a < w; a++) for (let b = 0; b < d; b++) set.add(it.x + a + "," + (it.z + b));
+			}
+			return set;
+		};
+	}
 	bar.onclick = e => {
 		const b = e.target.closest("[data-a],[data-put]");
 		if (b?.dataset.put) Map3D.place(b.dataset.put);
@@ -1537,11 +1565,13 @@ function myCity(site) {
 		}
 	}
 	my.desk = {x: -8, z: -5.05};
-	Map3D.place = t => {
-		my.place(t);
-		if (mode) mode.at = performance.now();
-	};
+	if (!host)
+		Map3D.place = t => {
+			my.place(t);
+			if (mode) mode.at = performance.now();
+		};
 	Map3D.things = v => {
+		if (host) return;
 		if (v !== false) return my.tray(true);
 		if (!tray) return;
 		tray = false;

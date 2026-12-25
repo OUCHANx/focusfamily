@@ -13686,3 +13686,95 @@ body.fv .stage .sessbar #b-sess{
 		font-size:min(var(--fs-1),16px)
 	}
 }
+/* ---------- homes of friends (js/app/visit.js) ---------- */
+/* 友だち: whose home is open, a face with a small house, as many in a row as fit */
+.vs>.note{
+	margin:0 0 var(--space-2);
+	padding-inline:var(--space-1)
+}
+.vs-l{
+	display:grid;
+	grid-template-columns:repeat(auto-fill,minmax(76px,1fr));
+	gap:var(--space-1);
+	padding:var(--space-2)
+}
+.vs-f{
+	display:grid;
+	justify-items:center;
+	align-content:start;
+	gap:var(--space-1);
+	min-width:0;
+	min-height:var(--hit-l);
+	padding:var(--space-2) var(--space-1);
+	border:0;
+	border-radius:var(--r-m);
+	background:none;
+	color:var(--ink);
+	font:var(--fw-strong) var(--fs-2)/var(--lh-tight) var(--font);
+	cursor:pointer
+}
+.vs-f b{
+	max-width:100%;
+	overflow:hidden;
+	text-overflow:ellipsis;
+	white-space:nowrap
+}
+.vs-p{
+	position:relative;
+	display:block
+}
+.vs-p .u-face{
+	width:56px;
+	height:56px
+}
+.vs-p i{
+	position:absolute;
+	right:-8px;
+	bottom:-4px;
+	display:grid;
+	place-items:center;
+	width:28px;
+	height:28px;
+	border:2px solid var(--card);
+	border-radius:50%;
+	background:var(--mint)
+}
+.vs-p .ic{
+	width:20px;
+	height:20px
+}
+.vs>.btn{
+	width:100%;
+	margin-top:var(--space-2)
+}
+@media (hover:hover){
+	.vs-f:hover{
+		background:var(--chip)
+	}
+}
+.vs-f:active{
+	transform:translateY(2px)
+}
+/* the row of buttons of a visit */
+.stage .mybar .btn[hidden]{
+	display:none
+}
+/* My Home: who came to see it */
+.vs-w{
+	display:flex;
+	justify-content:center;
+	padding-top:var(--space-2)
+}
+.vs-w .u-face{
+	width:56px;
+	height:56px;
+	margin-inline:-5px;
+	border:3px solid var(--card)
+}
+.stage .bcard.vs-c h3{
+	text-align:center;
+	padding-inline:var(--space-5)
+}
+.stage .bcard.vs-c .acts .btn{
+	flex:1 1 0
+}

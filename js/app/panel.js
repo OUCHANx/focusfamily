@@ -14,6 +14,7 @@ import {Calm} from "./calm.js";
 import {blocked, occ} from "./seating.js";
 import {sel, setSel} from "./room.js";
 import {phrases, sheetSolo, sheetYield, smpMark, who, whoDay, whoShort, whoTown} from "./places.js";
+import {Visit} from "./visit.js";
 import {Bar, updateMenu} from "./bar.js";
 import {dayRing, dayText, drawDayRow} from "./today.js";
 import {renderPeople, renderProf, waits} from "./profile.js";
@@ -22,7 +23,7 @@ import {Map3D} from "./map3d.js";
 import {catCol} from "./log.js";
 import {icon as ic} from "../icons.js";
 import * as PLAN from "../plan.js";
-export {profFor, setProfFor, select, daysTo, nextExam, exLeft, renderCountdown, timerVis, renderPanel};
+export {profFor, setProfFor, select, daysTo, nextExam, exLeft, renderCountdown, hereName, timerVis, renderPanel};
 /* ---- end of links ---- */
 let profFor = -1;
 const setProfFor = v => (profFor = v);
@@ -47,6 +48,9 @@ function renderCountdown() {
 		? `<a class="cd" href="#exam">${ic("calendar")}<span class="u-txt"><small>${esc(up.name)}</small> <b>${esc(exLeft(up) ? t("nvDays", {n: exLeft(up)}) : t("cdToday"))}</b></span></a>`
 		: "";
 }
+/* the name of the place on the screen, as it stands on the chip */
+const hereName = () =>
+	Visit.of ? t("vsHome", {n: Visit.name(Visit.of)}) : t(P.city ? "mapCity" : P.mine ? "mapMy" : MAP.name);
 /* the timer only appears once you sit at a study seat (or while a session is running) */
 function timerVis() {
 	updateMenu();
@@ -78,6 +82,7 @@ function timerVis() {
 	$("b-sess").hidden = !((seated && S.phase === "idle" && !setupOpen) || rest || Calm.on);
 	$("b-cont").hidden = !last;
 	$("sessBar").hidden = !Shared.draw() && $("b-sess").hidden && !last;
+	Visit.bar();
 	$("myBar").classList.toggle("up", !!P.mine && !P.homeSit && !$("sessBar").hidden);
 	$("myBar").classList.toggle("desk", !!P.homeSit);
 	if (last && $("b-cont").dataset.x !== last) {
@@ -97,11 +102,11 @@ function timerVis() {
 		(day
 			? `<span class="pc-r">${dayRing(day)}${day.done ? "" : ic("places")}</span><span class="vh">${esc(dayText(day))}</span>`
 			: `<span class="pc-r">${ic(P.mine ? "home" : "places")}</span>`) +
-		`<span class="pc-t"><b data-place="${esc(placeId())}">${esc(t(P.city ? "mapCity" : P.mine ? "mapMy" : MAP.name))}</b>${about ? `<small>${phrases(about, /(?<=・)/)}</small>` : ""}</span>` +
+		`<span class="pc-t"><b data-place="${esc(placeId())}">${esc(hereName())}</b>${about ? `<small>${phrases(about, /(?<=・)/)}</small>` : ""}</span>` +
 		(up ? `<span class="pc-cd">${esc(exLeft(up) ? t("nvDays", {n: exLeft(up)}) : t("cdToday"))}</span>` : "");
 	/* the number of people and the days until the exam do not both fit on a phone */
 	$("placeChip").classList.toggle("one", !about);
-	$("placeChip").classList.toggle("my", !P.city && !!P.mine);
+	$("placeChip").classList.toggle("my", placeId() === "my");
 	const idle = S.phase === "idle",
 		what = idle ? Bar.plan() : t(Calm.on ? "fvMore" : S.phase === "break" ? "phBreak" : "nvPaused"),
 		say = t(idle ? "nvPlan" : Calm.on ? "fvMoreA" : "nvOf", {x: what});
@@ -196,7 +201,7 @@ function renderLists() {
 		here = who(P.map),
 		day = whoDay(here, true);
 	if (P.mine) {
-		$("occTitle").textContent = t("mapMy");
+		$("occTitle").textContent = hereName();
 		$("occsub").textContent = "";
 		renderCountdown();
 		return;

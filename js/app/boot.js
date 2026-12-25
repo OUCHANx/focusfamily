@@ -4,7 +4,7 @@ import {Hello, Start} from "./hello.js";
 import {I18N} from "./words.js";
 import {$, Float, PHONE, isObj} from "./base.js";
 import {STORE_PRE, store} from "./store.js";
-import {P, applyI18n, atDesk, now, setNOW, setPlace, t} from "./prefs.js";
+import {P, applyI18n, atDesk, now, setNOW, setPlace, t, visiting} from "./prefs.js";
 import {setSeats} from "./seats.js";
 import {sendErr, sessions, track} from "./records.js";
 import {MAX_WATCH, RUN, S, STALE, Tabs, goalMs, hasEnd, saveS, setAskHold, setS, setSetupOpen, setupOpen, target} from "./clock.js";
@@ -21,6 +21,7 @@ import {renderCountdown, setProfFor, timerVis} from "./panel.js";
 import {Chat} from "./chat.js";
 import {Speaker} from "./speaker.js";
 import {wayPic} from "./groups.js";
+import {Visit} from "./visit.js";
 import {InApp, goExam} from "./people.js";
 import {Bar} from "./bar.js";
 import {changed, renderMaps, renderProf, renderSubjSelect} from "./profile.js";
@@ -145,7 +146,10 @@ const NavBack = (() => {
 						timerVis();
 					}
 				}
-			: null;
+			: /* Back in the home of a friend is the way home */
+				curView === "room" && visiting()
+				? {k: "visit", close: () => Visit.end()}
+				: null;
 	};
 	const sync = () => {
 		q = 0;

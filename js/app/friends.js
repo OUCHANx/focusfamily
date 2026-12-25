@@ -18,6 +18,7 @@ import {MC, renderAkari, saveMC} from "./shop.js";
 import {Chat} from "./chat.js";
 import {Groups, PLAN_WORDS} from "./groups.js";
 import {Circle} from "./circle.js";
+import {Visit} from "./visit.js";
 import {Age, Safe} from "./safe.js";
 import {Lock} from "./lock.js";
 import {People} from "./people.js";
@@ -271,6 +272,7 @@ const Friends = {
 		if (Circle.on) {
 			const l = new Set(this.list.filter(f => f.state === "friend").map(f => f.handle));
 			Circle.drop(h => l.has(h));
+			Visit.drop(h => l.has(h));
 			Circle.pals();
 		}
 		if ([...this.ids].sort().join() !== had) {
@@ -616,6 +618,7 @@ const Friends = {
 				fr.map(x => x[0]),
 				stop
 			) +
+			Visit.html(fr.map(x => x[0])) +
 			this.friendsHtml(fr) +
 			Circle.bdHtml() +
 			Circle.invHtml(true) +
@@ -664,6 +667,7 @@ const Friends = {
 	async extras() {
 		try {
 			if (Circle.on) {
+				Visit.readOpen();
 				if (this.ids.size && performance.now() - (Circle.boardAt ?? -1e9) > 60e3) {
 					Circle.boardAt = performance.now();
 					await Circle.readBoard();
@@ -737,6 +741,12 @@ const Friends = {
 			return;
 		}
 		if (a[0] === "c" && a !== "copy") return Circle.act(b);
+		if (a === "visit") return Visit.go(h);
+		if (a === "vall") {
+			Visit.all = true;
+			this.render();
+			return $("friends").querySelectorAll(".vs-f")[8]?.focus();
+		}
 		if (a === "age" || a === "agelater") {
 			if (a === "agelater") Age.later();
 			else if (!(await Age.take($("friends")))) return;

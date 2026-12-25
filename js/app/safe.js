@@ -1,6 +1,6 @@
 /* Safe with other people: the one sheet for questions (Ask), the month of birth (Age), privacy (Safe). */
 /* ---- links: written by tools/fmt.mjs ---- */
-import {Circle} from "./circle.js";
+import {Visit} from "./visit.js";
 import {I18N} from "./words.js";
 import {$, dayKey, esc} from "./base.js";
 import {store} from "./store.js";
@@ -10,6 +10,7 @@ import {Presence} from "./presence.js";
 import {Chat} from "./chat.js";
 import {Friends} from "./friends.js";
 import {Groups} from "./groups.js";
+import {Circle} from "./circle.js";
 import {Lock} from "./lock.js";
 import {Move} from "./move.js";
 import {changedFar} from "./profile.js";
@@ -295,6 +296,9 @@ const Safe = {
 		for (const k of ["pvSoc", "pvTot"]) show(k, open && Circle.on && Circle.me);
 		$("boardOff").checked = Circle.me?.board === false;
 		$("totalOn").checked = !!Circle.me?.totals;
+		/* there is something to show once My Home has asked the server, or somebody could come */
+		show("pvHome", open && Visit.on && (Visit.mem.on != null || Friends.ids.size));
+		$("homeOn").checked = !!Visit.mem.on;
 		show("pvKid", open && g === false);
 		show("pvAge", open && g == null && Presence.online);
 		show("pvBlk", st);

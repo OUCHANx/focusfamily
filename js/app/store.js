@@ -14,7 +14,7 @@ const STORE_PRE = "focusfamily.v1.",
 	STORE_BIG = new Set(["prefs", "gone", "sessions", "mycity", "days"]),
 	/* can be made again or belongs to this moment on this device: never in a backup */
 	STORE_TEMP = new Set(
-		"evq fbq outbox sessdel gone blockq chatsrv safesrv linkkey invitek movekey mark wiped slow3d tab gen undo test invite ginvite inviter inapp errn err0 news ntfd srv circle cheered cheerSeen invSeen".split(
+		"evq fbq outbox sessdel gone blockq chatsrv safesrv linkkey invitek movekey mark wiped slow3d tab gen undo test invite ginvite inviter inapp errn err0 news ntfd srv circle cheered cheerSeen invSeen visit".split(
 			" "
 		)
 	);

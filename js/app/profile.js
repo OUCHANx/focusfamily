@@ -2,7 +2,7 @@
 /* ---- links: written by tools/fmt.mjs ---- */
 import "./reward.js";
 import {$, esc} from "./base.js";
-import {P, indoors, now, subjOf, t} from "./prefs.js";
+import {P, indoors, now, placeId, subjOf, t, visiting} from "./prefs.js";
 import {MAPS, ROOMS} from "./seats.js";
 import {Day, timed} from "./records.js";
 import {S} from "./clock.js";
@@ -235,7 +235,7 @@ let farSeen = "",
 const farLook = () =>
 	JSON.stringify([
 		P.city,
-		P.mine,
+		placeId(),
 		P.map,
 		P.seat,
 		sel,
@@ -284,7 +284,7 @@ const renderMaps = () => {
 	]
 		.map(
 			([id, a, b]) =>
-				`<button type="button" data-map="${id}" aria-pressed="${id === "city" ? !!P.city : id === "my" ? !!P.mine : indoors() && P.map === id}"><b>${esc(t(a))}</b><span>${esc(t(b))}</span></button>`
+				`<button type="button" data-map="${id}" aria-pressed="${id === "city" ? !!P.city : id === "my" ? P.mine && !visiting() : indoors() && P.map === id}"><b>${esc(t(a))}</b><span>${esc(t(b))}</span></button>`
 		)
 		.join("");
 };
@@ -297,12 +297,13 @@ $("maps").addEventListener("click", e => {
 const Travel = {
 	n: 0,
 	at: 0,
-	start(id) {
+	/* say: other words than the name of the place */
+	start(id, say = t("travelT", {name: t(MAPS[id]?.name)})) {
 		const n = whoTown().r;
 		this.n++;
 		this.at = now();
 		wayPic($("travel"), id);
-		$("travelT").textContent = t("travelT", {name: t(MAPS[id].name)});
+		$("travelT").textContent = say;
 		$("travelN").textContent = n > 1 ? t("whoReal", {r: n}) : "";
 		$("travel").classList.remove("out");
 		$("travel").hidden = false;

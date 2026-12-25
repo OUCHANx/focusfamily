@@ -4,7 +4,7 @@ import "./road.js";
 import {I18N} from "./words.js";
 import {$, Float, dayDiff, dayKey, esc, isUp} from "./base.js";
 import {store} from "./store.js";
-import {DEV, P, atDesk, now, saveP, setP, t} from "./prefs.js";
+import {DEV, P, atDesk, now, saveP, setP, t, visiting} from "./prefs.js";
 import {News, sessions, timed, track} from "./records.js";
 import {S, setupOpen} from "./clock.js";
 import {Slot, msg} from "./toast.js";
@@ -351,7 +351,7 @@ const Hint = {
 		const k = P.city ? "town" : P.mine ? "my" : "room",
 			n = P.hints[k] || 0;
 		this.hide();
-		if (n >= this.MAX || this.seen.has(k) || this.busy()) return;
+		if (visiting() || n >= this.MAX || this.seen.has(k) || this.busy()) return;
 		this.seen.add(k);
 		P.hints[k] = n + 1;
 		saveP();

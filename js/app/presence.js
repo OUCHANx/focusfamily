@@ -20,6 +20,7 @@ import {Chat} from "./chat.js";
 import {Friends} from "./friends.js";
 import {Groups} from "./groups.js";
 import {Circle} from "./circle.js";
+import {Visit} from "./visit.js";
 import {Safe} from "./safe.js";
 import {Lock} from "./lock.js";
 import {Move, isKey} from "./move.js";
@@ -83,6 +84,7 @@ const Presence = {
 		Object.assign(Groups, {list: null, view: 0, detail: null, mode: "", found: null});
 		Object.assign(Safe, {uid: "", st: null, at: -1e9});
 		Circle.forget();
+		Visit.forget();
 		Chat.under = false;
 		Chat.reset();
 		this.cards.clear();
@@ -294,6 +296,7 @@ const Presence = {
 		if (this.busy) return;
 		Friends.due();
 		Circle.due();
+		Visit.due();
 		if (
 			this.fails
 				? p >= this.triedAt + this.waitMs

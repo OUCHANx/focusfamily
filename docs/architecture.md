@@ -83,6 +83,7 @@ One file for each subject. The parts run one after the other in the order of thi
 | `js/app/friends.js` | `Friends`: @ID, requests, invite link, block; `Faces`: the small pictures of people |
 | `js/app/groups.js` | `Groups`: invitation code, plans, public groups |
 | `js/app/circle.js` | `Circle`: cheers, invitations that count, promises for two, the board of the week, the own switches for board and totals. Works from schema14.sql on; on an older database the page stays as it was. `GroupWeek`: the week of a group as a picture (schema15.sql) |
+| `js/app/visit.js` | `Visit`: whose home is open, going there and back, the buttons of a visit, what friends may see of the own home and who came (schema16.sql). `Visit.of` is the friend on the screen or null |
 | `js/app/safe.js` | safe with other people: `Safe` is what the server knows of age, stop and privacy, card プライバシー; `Ask` the app's own questions, `Age` month of birth |
 | `js/app/lock.js` | `Lock`: あんしんロック, a number that keeps chat and friends closed |
 | `js/app/move.js` | 引っこし to a new phone (`Move`), deleting everything (`Wipe`) |
@@ -118,6 +119,7 @@ Loaded later, when the 3D picture is built: only the place that is shown, the ot
 | `js/app/scene3d.js` | `buildScene()`: camera, light, people, chairs, signs, taps, walking; asks for the place it needs (`PLACES`) |
 | `js/app/town.js` | the town: square, fountain, houses, railway, the people who walk there (`plazaCity`, `townLife`) |
 | `js/app/village.js` | the older village; only when the files of the town do not come |
+| `js/app/guests.js` | a visit: the friend in front of the house, the student who comes up the path, the camera that shows the two |
 | `js/app/myhome.js` | My Home: the house, the garden with the things of the student, the ground around it |
 | `js/app/roomkit.js` | what stands in several study rooms: shelves, tables, curtains, cups, plants on the sill, the cat, the view from the windows |
 | `js/app/room-grand.js` | 中央図書館 |

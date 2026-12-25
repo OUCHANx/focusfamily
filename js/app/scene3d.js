@@ -2,8 +2,8 @@
 /* ---- links: written by tools/fmt.mjs ---- */
 import {$, asset, esc} from "./base.js";
 import {store} from "./store.js";
-import {P, hash, indoors, myLook, setP, setPlace, t} from "./prefs.js";
-import {MAP, MAPS, ROOMS, SEATS, signOf} from "./seats.js";
+import {P, hash, indoors, myLook, setP, setPlace, t, visiting} from "./prefs.js";
+import {MAPS, ROOMS, SEATS, signOf} from "./seats.js";
 import {S} from "./clock.js";
 import {msg} from "./toast.js";
 import {myPhase} from "./todo.js";
@@ -12,10 +12,11 @@ import {blocked, occ, seating} from "./seating.js";
 import {sel, sit} from "./room.js";
 import {isOpen, leftFor, openCard, photo, smpMark, who, whoShort} from "./places.js";
 import {Music} from "./music.js";
-import {select} from "./panel.js";
+import {hereName, select} from "./panel.js";
 import {REDUCED} from "./shop.js";
 import {Chat} from "./chat.js";
 import {Friends} from "./friends.js";
+import {Visit} from "./visit.js";
 import {homeSit, homeUp} from "./bar.js";
 import {openStore} from "./closet.js";
 import {tagTime} from "./profile.js";
@@ -53,6 +54,8 @@ const PLACES = {
 	/* only when the files of the town do not come */
 	village: oncemore(async () => (await import("./village.js")).city),
 	my: oncemore(async () => (await import("./myhome.js")).myCity),
+	/* the two people of a visit to a friend's home */
+	pair: oncemore(async () => (await import("./guests.js")).guests),
 	grand: oncemore(async () => (await import("./room-grand.js")).grandRoom),
 	class: oncemore(async () => (await import("./room-class.js")).classroom),
 	bloom: oncemore(async () => (await import("./room-bloom.js")).bloomRoom),
@@ -95,6 +98,7 @@ async function buildScene() {
 		RoundedBoxGeometry,
 		chairOf,
 		buildPlace,
+		buildPair,
 		roomKit,
 		CG = null;
 	const HQ = !Quality.low();
@@ -113,7 +117,8 @@ async function buildScene() {
 			models,
 			buildPlace,
 			roomKit,
-			post
+			post,
+			buildPair
 		] = await Promise.all([
 			three(),
 			import("../paint.js"),
@@ -122,7 +127,8 @@ async function buildScene() {
 			add("controls/OrbitControls"),
 			add("utils/BufferGeometryUtils"),
 			add("geometries/RoundedBoxGeometry"),
-			peopleParts(),
+			/* in a visit the friend wears other things than I */
+			peopleParts().then(C => (Visit.of ? peopleParts(false, CH => AVM.lookOf(CH, Visit.of.look)) : C)),
 			(P.city && add("modifiers/TessellateModifier").catch(() => {}), placeParts()),
 			PLACES[P.city ? "town" : P.mine ? "my" : P.map](),
 			indoors() && PLACES.kit(),
@@ -135,7 +141,8 @@ async function buildScene() {
 						"postprocessing/OutputPass",
 						"postprocessing/ShaderPass"
 					].map(add)
-				)
+				),
+			visiting() && PLACES.pair()
 		]);
 		/* every 3D file and picture three.js loads from here on gets the address with its fingerprint */
 		THREE.DefaultLoadingManager.setURLModifier(asset);
@@ -182,7 +189,7 @@ async function buildScene() {
 		shade = true,
 		reach = null;
 	stage.prepend(renderer.domElement);
-	renderer.domElement.setAttribute("aria-label", t(P.city ? "mapCity" : P.mine ? "mapMy" : MAP.name));
+	renderer.domElement.setAttribute("aria-label", hereName());
 	const scene = new THREE.Scene();
 	const camera = new THREE.PerspectiveCamera(38, 1, 0.3, 120);
 	const controls = new OrbitControls(camera, renderer.domElement);
@@ -210,6 +217,12 @@ async function buildScene() {
 			"setEye",
 			"compose",
 			"place",
+			"things",
+			"unplace",
+			"hand",
+			"arrive",
+			"greet",
+			"pair",
 			"enter",
 			"homeSit",
 			"celebrate",
@@ -2521,7 +2534,10 @@ vec4 bw=modelMatrix*mvPosition;vec2 bd=bw.xz-uBendC;bw.y-=dot(bd,bd)*uBend;mvPos
 		}
 	}
 	/* My Home: your character sits at the outdoor desk while you study there */
-	if (MY && my && V2) {
+	if (MY && my && Visit.of) {
+		if (V2) home = buildPair(site, my);
+		home();
+	} else if (MY && my && V2) {
 		const g = new THREE.Group(),
 			look = myLook(CH);
 		scene.add(g);
@@ -2990,7 +3006,8 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 			const n = performance.now();
 			if (
 				(shade && !MY) ||
-				(MY && [...whys].some(w => w !== "camera" && w !== "air")) ||
+				(MY && [...whys].some(w => !["camera", "air", "life", "step"].includes(w))) ||
+				(whys.has("step") && n - shT > 60) ||
 				/* the shadow of a walker: in the town 4 times a second, because every tree and house is drawn again with it */
 				(W.mv && n - shT > (CITY ? 250 : 60))
 			) {
@@ -3012,6 +3029,7 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 px=gl_FragCoord.xy;
 		tagEls = [];
 	tagBox.innerHTML = "";
 	const tagItems = () => {
+		if (visiting()) return my?.tags?.() || [];
 		if (MY)
 			return [
 				{
@@ -4418,6 +4436,7 @@ void main(){
 		if (Draw.covered()) return null;
 		const quiet = performance.now() - Draw.touched;
 		/* at home smoke, leaves and fireflies move for a while after the last touch, then everything rests */
+		if (MY && my.beat) return my.beat(quiet);
 		if (MY) return live && HQ && Quality.down < 4 && !REDUCED && quiet < 15e3 ? [100, "air"] : null;
 		if (CITY) {
 			if (REDUCED || quiet > 60e3) return null;
@@ -5656,7 +5675,7 @@ void main(){
 	};
 	let ratio = 0,
 		planOn = false,
-		untouched = !MY;
+		untouched = !MY || visiting();
 	controls.addEventListener("start", () => (untouched = false));
 	/* first visit: the town opens on the library, its name tag in the middle of the screen, until the student moves the map */
 	let aiming = CITY && !P.onboarded;

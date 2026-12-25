@@ -1,0 +1,363 @@
+/* Visits: the homes of friends one can go to, the visit itself, and what friends may see of one's own home (schema16.sql). */
+/* ---- links: written by tools/fmt.mjs ---- */
+import {Circle} from "./circle.js";
+import {I18N} from "./words.js";
+import {$, esc, isUp} from "./base.js";
+import {store} from "./store.js";
+import {AVX, P, hash, placeNow, setPlace, t, visiting} from "./prefs.js";
+import {S} from "./clock.js";
+import {Toast, msg} from "./toast.js";
+import {Presence} from "./presence.js";
+import {closeCard} from "./room.js";
+import {CATALOG, MC} from "./shop.js";
+import {Friends, faceOf} from "./friends.js";
+import {Safe} from "./safe.js";
+import {Lock} from "./lock.js";
+import {Bar} from "./bar.js";
+import {Travel} from "./profile.js";
+import {No3D, giveSeat, switching, walk} from "./go.js";
+import {Map3D} from "./map3d.js";
+import {Hint} from "./coach.js";
+import {curView} from "./boot.js";
+import * as AVM from "../avatar.js";
+import {burst} from "../fx.js";
+import {icon as ic} from "../icons.js";
+export {Visit};
+/* ---- end of links ---- */
+/* ---------- a friend comes to see the home (schema16.sql) ----------
+   The place is My Home (P.mine) with the things and the figure of a friend: js/app/myhome.js takes both from Visit.of. The device never hears of it: setPlace({visit: true}) keeps the place from before,
+   so a reload, a closed app and another tab find the student where they were. Every other walk ends the visit.
+   What friends see of the own home is sent only while the student has said yes, and nothing but the things that stand in the garden and the look of the figure. */
+Object.assign(I18N.ja, {
+	vsH: "遊びに行ける家",
+	vsTold: "行くと、相手にあなたの名前が伝わります。",
+	vsMore: "もっと見る",
+	vsGo: "家におじゃまする",
+	vsGoA: "{n}の家に遊びに行く",
+	vsHome: "{n}の家",
+	vsWay: "{n}の家に向かっています…",
+	vsBye: "帰る",
+	vsNo: "いまは、この家に行けません。",
+	vsBusy: "集中しているあいだは、友だちの家に行けません。",
+	vsAskT: "友だちに、この家を見せますか？",
+	vsAskP: "見えるのは、庭に置いたものと、あなたのキャラクターだけです。",
+	vsYes: "見せる",
+	vsNot: "見せない",
+	vsIsOn: "友だちが、この家に遊びに来られます",
+	vsIsOff: "家は、だれにも見えません",
+	vsList: "{l}が遊びに来ました",
+	vsMany: "{l}、ほか{n}人が遊びに来ました"
+});
+const Visit = {
+	/* does this server know homes? Remembered with the number of its newest file (Circle.lv) */
+	get on() {
+		return Circle.lv >= 16 && !Lock.on && !Safe.ban();
+	},
+	/* the friend whose home stands on the screen: {handle, name, color, look, items: [{k, t, x, z, r}], from: placeNow() before the visit}, or null */
+	guest: null,
+	get of() {
+		return visiting() ? this.guest : null;
+	},
+	/* the handles of friends whose home is open now */
+	open: [],
+	openAt: -1e9,
+	all: false,
+	going: false,
+	/* what this device knows about the own home: {u: account, on: true | false | null, sent: what was sent last (hash), seen: the last visit that was told}. Never in a backup */
+	mem: store.get("visit", {}),
+	keep(x) {
+		this.mem = {...this.mem, ...x, u: Presence.uid};
+		store.set("visit", this.mem);
+	},
+	can(h) {
+		return this.on && this.open.includes(h);
+	},
+	name: f => t("chSan", {n: f.name || "@" + f.handle}),
+	/* ---- the page 友だち: whose home is open. friends: the list of the page ---- */
+	html(friends) {
+		const l = this.on ? friends.filter(f => this.open.includes(f.handle)) : [],
+			few = this.all ? l : l.slice(0, 8);
+		if (!l.length) return "";
+		return `<section class="u-group vs"><h3>${ic("home")}${esc(t("vsH"))}</h3><p class="note">${esc(t("vsTold"))}</p><div class="u-rows vs-l">${few
+			.map(
+				f =>
+					`<button type="button" class="vs-f" data-a="visit" data-h="${esc(f.handle)}" aria-label="${esc(t("vsGoA", {n: this.name(f)}))}"><span class="vs-p"><span class="u-face">${faceOf(f.handle, f.color)}</span><i>${ic("home")}</i></span><b>${esc(f.name || "@" + f.handle)}</b></button>`
+			)
+			.join(
+				""
+			)}</div>${few.length < l.length ? `<button type="button" class="btn quiet" data-a="vall">${esc(t("vsMore"))}</button>` : ""}</section>`;
+	},
+	/* asked with the page, at most once a minute */
+	async readOpen() {
+		if (!this.on || !Friends.ids.size || performance.now() - this.openAt < 60e3) return;
+		this.openAt = performance.now();
+		const l = await Circle.rpc("homes_open");
+		if (!Array.isArray(l)) return;
+		const was = this.open.join();
+		this.open = l.filter(h => typeof h === "string");
+		if (this.open.join() !== was) Friends.soft();
+	},
+	/* who is no friend any more: the home is closed at once, and whoever is there goes home */
+	drop(ok) {
+		this.open = this.open.filter(ok);
+		if (this.of && !ok(this.of.handle)) this.end();
+	},
+	/* the lock for families, another account */
+	shut() {
+		Object.assign(this, {open: [], openAt: -1e9, all: false, asked: false});
+		if (this.of) this.end();
+	},
+	forget() {
+		this.shut();
+		this.mem = {};
+		store.set("visit", {});
+	},
+	/* ---- there and back ---- */
+	busy() {
+		if (!["focus", "paused", "exam"].includes(S.phase)) return false;
+		msg("vsBusy");
+		return true;
+	},
+	async go(h) {
+		if (switching || this.going || this.busy() || this.of?.handle === h) return;
+		this.going = true;
+		try {
+			/* a device that cannot draw the garden has nothing to go to */
+			const g =
+				this.on && No3D.why !== "gl" ? this.read(await Circle.rpc("home_visit", {p_who: h}), h) : null;
+			if (!g) {
+				this.open = this.open.filter(x => x !== h);
+				this.openAt = -1e9;
+				Friends.soft();
+				return msg("vsNo");
+			}
+			/* the answer took a moment: a session may have begun, or the student has gone somewhere else */
+			if (switching || this.busy()) return;
+			Bar.shut();
+			Bar.world();
+			$("places").hidden = true;
+			if (!$("bcard").hidden) closeCard();
+			Travel.start("my", t("vsWay", {n: this.name(g)}));
+			await walk(() => {
+				giveSeat();
+				g.from = this.of?.from || placeNow();
+				this.guest = g;
+				setPlace({home: true, desk: false, visit: true}, {keep: false});
+			});
+			if (!this.of) return;
+			if (No3D.why) {
+				await this.end();
+				return msg("vsNo");
+			}
+			this.at = performance.now();
+			Toast.say(t("vsHome", {n: this.name(g)}), Toast.home());
+		} finally {
+			this.going = false;
+			await Travel.end();
+			if (this.of) Map3D.arrive?.();
+		}
+	},
+	/* back to where the student was. on: the way leads on at once, so the town between is not drawn */
+	async end(on) {
+		const g = this.of;
+		if (!g || switching) return;
+		const back = () => setPlace({at: g.from});
+		if (on && g.from[2]) return back();
+		if (!g.from[2] && !g.from[3]) Travel.start(P.map);
+		try {
+			await walk(back);
+		} finally {
+			Travel.end();
+		}
+	},
+	/* what the server says, once more by the rules of the app: what does not fit is left out, null when it is no home at all */
+	read(d, h) {
+		if (!d || typeof d !== "object" || !Array.isArray(d.items)) return null;
+		const items = [];
+		for (const x of d.items.slice(0, 400)) {
+			if (!Array.isArray(x)) continue;
+			const [k, a, b, r] = x;
+			/* a thing of a newer version is not known here */
+			if (typeof k !== "string" || !Object.hasOwn(CATALOG, k) || ![a, b, r].every(Number.isInteger)) continue;
+			const [, w, d2] = CATALOG[k],
+				[lx, lz] = r % 2 ? [d2, w] : [w, d2];
+			if (r < 0 || r > 3 || a < 0 || b < 0 || a + lx > 20 || b + lz > 20) continue;
+			items.push({k: items.length + 1, t: k, x: a, z: b, r});
+		}
+		const text = v => (typeof v === "string" ? v : "");
+		return {
+			handle: text(d.handle) || h,
+			name: text(d.name),
+			color: /^#[\da-f]{6}$/i.test(d.color) ? d.color : "",
+			look: this.look(d.look, d.color),
+			items
+		};
+	},
+	/* a saved avatar with nothing in it that the 3D program does not know */
+	look(raw, color) {
+		const hex = v => typeof v === "string" && /^#[\da-f]{6}$/i.test(v),
+			a = {v: AVM.AVATAR_V},
+			r = raw && typeof raw === "object" ? raw : {};
+		for (const s of AVM.SLOTS) {
+			const x = r[s];
+			if (x && typeof x.id === "string")
+				a[s] = {id: x.id, color: hex(x.color) || (s === "hair" && AVM.HAIR_COLS[x.color]) ? x.color : null};
+		}
+		if (hex(r.skin) || AVM.SKINS[r.skin]) a.skin = r.skin;
+		if (hex(r.eyeC)) a.eyeC = r.eyeC;
+		for (const k of ["eyes", "brow", "mouth", "cheek", "ht", "bd"])
+			if (Number.isInteger(r[k]) && r[k] >= 0 && r[k] < 12) a[k] = r[k];
+		if (typeof r.preset === "string") a.preset = r.preset;
+		return AVM.normalize(a, hex(color) ? color : "");
+	},
+	/* the row of buttons under a friend's garden, in the place of 飾る */
+	bar() {
+		const g = this.of,
+			done = !!g && Circle.cheered(g.handle),
+			b = $("b-vch");
+		$("b-inv").hidden = !!g;
+		$("b-vbye").hidden = !g;
+		b.hidden = !g || !!Safe.ban();
+		if (b.dataset.on === String(done)) return;
+		b.dataset.on = done;
+		b.disabled = done;
+		b.classList.toggle("main", !done);
+		b.innerHTML = `${ic(done ? "check" : "heart")}<span>${esc(t(done ? "crCheerOn" : "crCheer"))}</span>`;
+		Bar.quiet();
+	},
+	async cheer() {
+		const g = this.of,
+			b = $("b-vch"),
+			q = b.getBoundingClientRect();
+		if (!g || b.disabled) return;
+		b.disabled = true;
+		const r = await Circle.cheer(g.handle);
+		if (this.of !== g) return;
+		b.disabled = false;
+		if (r === "ok") {
+			/* the hearts fly where the friend stands */
+			burst(...(Map3D.greet?.() || [q.left + q.width / 2, q.top]));
+		}
+		this.bar();
+		if (b.disabled) $("b-vbye").focus({preventScroll: true});
+		if (!$("friends").hidden) Friends.soft();
+	},
+	/* ---- the own home: may friends come? ---- */
+	asked: false,
+	came: [],
+	put: 0,
+	sentAt: -1e9,
+	lookAt: -1e9,
+	/* what lies in the box, words, times and あかり are not sent */
+	mine() {
+		return {
+			on: true,
+			items: MC.items
+				.filter(
+					i =>
+						Object.hasOwn(CATALOG, i.t) && [i.x, i.z, i.r].every(v => Number.isInteger(v) && v >= 0 && v < 20)
+				)
+				.slice(0, 400)
+				.map(i => [i.t, i.x, i.z, i.r % 4]),
+			look: this.look(P.lent ? P.lent.a : AVX(), P.color)
+		};
+	},
+	/* the answer of the server; what was taken is remembered, so nothing is sent twice */
+	async send() {
+		const x = this.mine(),
+			h = hash(JSON.stringify([x.items, x.look]));
+		this.sentAt = performance.now();
+		const r = await Circle.rpc("home_save", {p: x});
+		if (r === "ok" || r === "bad") this.keep({sent: h});
+		if (r === "slow") this.sentAt += 600e3;
+		return r;
+	},
+	/* the switch in the settings and the two buttons of the card */
+	async show(v) {
+		const r = Circle.lv >= 16 && (v ? await this.send() : await Circle.rpc("home_save", {p: {on: false}}));
+		if (r === "ok") {
+			this.keep(v ? {on: true} : {on: false, sent: 0});
+			msg(v ? "vsIsOn" : "vsIsOff");
+		} else msg(Presence.online ? "fr_error" : "pvOff");
+		Safe.card();
+		return r === "ok";
+	},
+	/* once a second (Presence). leaving: the page is being put away */
+	due(leaving) {
+		if (!this.on || !Presence.online) return;
+		if (this.mem.u && this.mem.u !== Presence.uid) this.mem = {};
+		const n = performance.now(),
+			home = P.mine && !visiting();
+		if (!home) this.asked = false;
+		else if (!leaving && !this.asked && document.documentElement.dataset.ready === "home") this.state();
+		else if (!leaving) this.card();
+		if (!this.mem.on || (!leaving && (n - this.lookAt < 5e3 || n - this.sentAt < 60e3))) return;
+		this.lookAt = n;
+		const x = this.mine();
+		if (hash(JSON.stringify([x.items, x.look])) !== this.mem.sent) this.send();
+	},
+	/* asked once every time My Home opens: is it shown, and who came since */
+	async state() {
+		this.asked = true;
+		const d = await Circle.rpc("home_state", {p_seen: this.mem.seen || null});
+		if (!d || typeof d !== "object") return;
+		this.keep({on: typeof d.on === "boolean" ? d.on : null});
+		this.came = (Array.isArray(d.came) ? d.came : []).filter(c => c?.id > (this.mem.seen || 0));
+		this.put = 0;
+		Safe.card();
+		this.card();
+	},
+	/* in My Home, when nothing else is on the screen: who came, said once; the question, until it is answered */
+	card() {
+		const ask = this.mem.on === null && Friends.ready && Friends.ids.size && this.put !== 1;
+		if (
+			!(this.came.length || ask) ||
+			S.phase !== "idle" ||
+			P.homeSit ||
+			switching ||
+			curView !== "room" ||
+			!$("travel").hidden ||
+			!$("myAct").hidden ||
+			document.querySelector("dialog[open]") ||
+			["bcard", "places", "friends", "drawer", "reward", "coach"].some(isUp)
+		)
+			return;
+		Hint.hide();
+		const c = $("bcard"),
+			l = this.came;
+		c.className = "bcard mid vs-c";
+		c.dataset.k = "";
+		if (l.length) {
+			this.came = [];
+			this.keep({seen: Math.max(...l.map(x => x.id))});
+			const two = l
+				.slice(0, 2)
+				.map(x => this.name(x))
+				.join("、");
+			c.innerHTML = `<button type="button" class="x" aria-label="閉じる">✕</button><div class="vs-w" aria-hidden="true">${l
+				.slice(0, 5)
+				.map(
+					x =>
+						`<span class="u-face">${faceOf(x.handle, Friends.list.find(f => f.handle === x.handle)?.color)}</span>`
+				)
+				.join(
+					""
+				)}</div><h3 id="bcT">${esc(t(l.length > 2 ? "vsMany" : "vsList", {l: two, n: l.length - 2}))}</h3>`;
+		} else {
+			this.put = 1;
+			c.innerHTML = `<button type="button" class="x" aria-label="閉じる">✕</button><h3 id="bcT">${esc(t("vsAskT"))}</h3><p>${esc(t("vsAskP"))}</p><div class="acts"><button type="button" class="btn main" data-v="1">${esc(t("vsYes"))}</button><button type="button" class="btn" data-v="">${esc(t("vsNot"))}</button></div>`;
+		}
+		c.hidden = false;
+		c.querySelector(".x").onclick = closeCard;
+		for (const b of c.querySelectorAll("[data-v]"))
+			b.onclick = async () => {
+				for (const x of c.querySelectorAll("[data-v]")) x.disabled = true;
+				await this.show(!!b.dataset.v);
+				closeCard();
+			};
+	}
+};
+$("b-vch").onclick = () => Visit.cheer();
+$("b-vbye").onclick = () => Visit.end();
+$("homeOn").onchange = e => Visit.show(e.target.checked);
+document.addEventListener("visibilitychange", () => document.hidden && Visit.due(true));

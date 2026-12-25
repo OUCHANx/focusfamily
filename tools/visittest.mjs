@@ -1,0 +1,320 @@
+/* A visit to the home of a friend (js/app/visit.js, supabase/schema16.sql), two students in two browsers against the stand-in server, never the real one.
+     node visittest.mjs way      the question, the switch, going there, cheering, coming back, reload, the bar of the app, はじめる, 設定
+     node visittest.mjs no       what must not happen: turned off, unfriended, locked, no connection, while focusing, wrong data, an older database, without 3D
+     node visittest.mjs pics     pictures at five sizes, by day and by night, with a full and an empty garden (tools/shots/visit-*.png); TRI=1 also counts triangles
+   Every visit is drawn in 3D; the other places are not (?3d is only in the address of whoever goes somewhere). */
+import path from "path";
+const PART = process.argv[2] || "way";
+process.argv[2] = "16";
+const {ok, user, online, until, over, API, OUT, W, said, srv, b} = await import("./roomlab.mjs");
+const {ready} = await import("./lib/app.mjs");
+
+const sql = async q => {
+		const r = await (await fetch(API + "/mock/sql", {method: "POST", body: q})).json();
+		if (r.message) throw new Error(r.message + ": " + q.slice(0, 120));
+		return r;
+	},
+	calls = async name => (await (await fetch(API + "/mock/calls")).json()).filter(c => c.call.includes(name)),
+	net = m => fetch(`${API}/mock/net?mode=${m}`),
+	uid = p => p.evaluate(() => __t.Presence.uid),
+	pals = async (a, c) => {
+		const [x, y] = [await uid(a), await uid(c)].sort();
+		await sql(`insert into friendships(a,b,status,requested_by) values('${x}','${y}','accepted','${x}') on conflict do nothing`);
+		for (const p of [a, c]) await p.evaluate(() => __t.Friends.refresh());
+	},
+	text = (p, s) => p.evaluate(s => [...document.querySelectorAll(s)].filter(e => e.checkVisibility()).map(e => e.innerText).join(" "), s),
+	tap = (p, s) => p.evaluate(s => {
+		const e = [...document.querySelectorAll(s)].find(e => e.checkVisibility());
+		if (!e) throw new Error("not to be seen: " + s);
+		e.click();
+	}, s),
+	see = (p, s, ms = 8e3) => until(() => p.evaluate(s => !!document.querySelector(s)?.checkVisibility(), s), ms),
+	shot = (p, n) => p.screenshot({path: path.join(OUT, `visit-${n}.png`), timeout: 90e3}),
+	saved = p => p.evaluate(() => {
+		const {map, seat, city, mine, homeSit} = JSON.parse(localStorage.getItem("focusfamily.v1.prefs"));
+		return JSON.stringify({map, seat, city, mine: !!mine, homeSit: !!homeSit});
+	}),
+	garden = (p, items) => p.evaluate(items => {
+		__t.MC.items = items.map(([t, x, z, r], k) => ({k: k + 1, t, x, z, r, p: 1}));
+		__t.MC.nk = items.length + 1;
+	}, items),
+	page = async p => {
+		await p.evaluate(async () => {
+			for (const d of document.querySelectorAll("dialog[open]")) d.close();
+			document.getElementById("bcard").hidden = true;
+			location.hash = "#room";
+			__t.Friends.tab = "fr";
+			__t.Friends.toggle(false);
+			await __t.Friends.refresh();
+			__t.Visit.openAt = -1e9;
+			__t.Friends.toggle(true);
+		});
+	},
+	there = async (p, ms = 90e3) => {
+		await ready(p, "visit", ms);
+		await until(() => p.evaluate(() => document.getElementById("travel").hidden && __t.Map3D.pair?.().step === 2), 20e3);
+	};
+/* a garden somebody has loved for a month */
+const NICE = [
+	["path", 9, 17, 0], ["path", 9, 15, 0], ["bench", 6, 9, 0], ["sakura", 3, 9, 0], ["sakura", 13, 4, 0], ["flower", 5, 9, 0], ["flower", 8, 9, 0], ["lamp", 9, 7, 0], ["pond", 12, 7, 0],
+	["bush", 15, 7, 0], ["flower", 11, 7, 0], ["flower", 11, 8, 0], ["tree", 16, 3, 0], ["gazebo", 14, 11, 0], ["flower", 13, 12, 0], ["flower", 17, 12, 0], ["lamp", 13, 14, 0], ["armchair", 7, 2, 2], ["lowtable", 8, 3, 0],
+	["rug", 8, 4, 0], ["floorlamp", 10, 2, 0], ["shelf", 7, 1, 0], ["tree", 2, 13, 0], ["bush", 4, 14, 0], ["bench", 3, 11, 1], ["fence", 17, 17, 0], ["flower", 5, 16, 0], ["cactus", 12, 3, 0], ["fountain", 14, 15, 0]
+];
+/* a phone: the 3D is only drawn where the address asks for it */
+const PHONE = {viewport: {width: 390, height: 844}},
+	base = {seat: -1, akTold: true, city: true, mine: false, hints: {town: 9, room: 9, my: 9}},
+	LOOK = {hair: {id: "hair_bob", color: "#8a5a3c"}},
+	two = async (view = PHONE.viewport, more = {}) => {
+		const Y = await user("127.0.0.1", "ゆい", {...base, color: "#5fae7c", avatar: {hair: 4, hc: 4, skin: 0, eyes: 1}}, {vp: {width: 390, height: 844}, q: PART === "way" ? "?3d" : ""}),
+			S = await user("localhost", "そら", {...base, ...more}, {vp: view, q: "?3d"});
+		await ok("both are online", (await online(Y)) && (await online(S)));
+		for (const p of [Y, S]) await until(() => p.evaluate(() => __t.Friends.ready), 30e3);
+		return [Y, S];
+	};
+const go = async (S, name = "ゆい") => {
+	await page(S);
+	await until(() => S.evaluate(() => __t.Visit.open.length), 10e3);
+	await tap(S, "#friends .vs-f");
+	await there(S);
+};
+
+if (PART === "way") {
+	const [Y, S] = await two();
+	/* ---- the question in the own home ---- */
+	await ready(Y, "town");
+	await Y.evaluate(() => __t.goPlace("my"));
+	await ready(Y, "home");
+	await W(2500);
+	await ok("a student without friends is asked nothing in My Home", !(await text(Y, "#bcard")));
+	await Y.evaluate(() => __t.goPlace("city"));
+	await ready(Y, "town");
+	await pals(Y, S);
+	await garden(Y, NICE);
+	await Y.evaluate(() => __t.goPlace("my"));
+	await ready(Y, "home");
+	await see(Y, "#bcard");
+	await ok("with a friend My Home asks once, and says what is seen", /見せますか？/.test(await text(Y, "#bcard")) && /庭に置いたものと、あなたのキャラクターだけです/.test(await text(Y, "#bcard")), await text(Y, "#bcard"));
+	await W(700);
+	await shot(Y, "ask");
+	await page(S);
+	await W(1500);
+	await ok("before the answer nobody can come: the friends page has no such place", !/遊びに行ける家/.test(await text(S, "#friends")));
+	await tap(Y, "#bcard [data-v='1']");
+	await ok("見せる: said in one line, the card is gone", (await said(Y, "遊びに来られます")) || !!(await until(() => said(Y, "遊びに来られます"), 5e3)));
+	await ok("…with the things and the look, and nothing else", await (async () => {
+		const d = await S.evaluate(async h => __t.Circle.rpc("home_visit", {p_who: h}), await Y.evaluate(() => __t.P.handle));
+		return d && Object.keys(d).sort().join() === "color,handle,items,look,name" && d.items.length === NICE.length && !!d.look;
+	})());
+	await sql("delete from home_visits").catch(e => console.log("     " + e.message));
+	await Y.evaluate(() => __t.goPlace("city"));
+	await ready(Y, "town");
+	/* ---- the friends page and the way ---- */
+	await page(S);
+	await see(S, "#friends .vs-f");
+	const f = await text(S, "#friends");
+	await ok("友だち: 遊びに行ける家 stands over the friends, and says that the name is told", /遊びに行ける家/.test(f) && /相手にあなたの名前が伝わります/.test(f) && f.indexOf("遊びに行ける家") < f.lastIndexOf("ゆい"), f.slice(0, 90));
+	await W(500);
+	await shot(S, "friends");
+	await tap(S, "#friends .fr-more, #friends [data-a=more]").catch(() => {});
+	await W(500);
+	await ok("…the card of the friend has it, too", /家におじゃまする/.test(await text(S, "dialog[open]")), (await text(S, "dialog[open]")).slice(0, 80));
+	const before = await saved(S),
+		mc = await S.evaluate(() => JSON.stringify(__t.MC));
+	await go(S);
+	await ok("the friend's home: its name on the chip", /ゆいさんの家/.test(await text(S, "#placeChip")), await text(S, "#placeChip"));
+	await ok("…応援する and 帰る, no 飾る, no shop, no desk", /応援する/.test(await text(S, "#myBar")) && /帰る/.test(await text(S, "#myBar")) && !/飾る|ストア/.test(await text(S, "#myBar")) && !(await see(S, "#akari", 300)) && !/すわる|クローゼット/.test(await text(S, "#tags")), await text(S, "#myBar"));
+	const pair = await S.evaluate(() => __t.Map3D.pair());
+	await ok("…both people stand there, side by side", pair.seen.every(Boolean) && Math.abs(pair.you[0] - pair.me[0]) < 2 && Math.abs(pair.you[1] - pair.me[1]) < 1, JSON.stringify(pair));
+	await ok("nothing of it is on the device", (await saved(S)) === before && (await S.evaluate(() => JSON.stringify(__t.MC))) === mc, await saved(S));
+	await S.evaluate(() => __t.P.nick = "そら") && (await S.evaluate(() => __t.homeSit(true)));
+	await ok("nobody sits down at the desk of a friend", !(await S.evaluate(() => __t.P.homeSit)) && (await saved(S)) === before);
+	await W(2600);
+	await shot(S, "there");
+	/* a tap on a thing and on the friend opens nothing */
+	await S.mouse.click(195, 400);
+	await W(300);
+	await ok("a tap in the garden opens nothing", !(await see(S, "#bcard", 200)) && !(await see(S, "#myAct", 200)));
+	/* ---- the cheer ---- */
+	await tap(S, "#b-vch");
+	await ok("応援する: sent, and the button says so", (await until(() => said(S, "応援を送りました"), 6e3)) && (await until(async () => /応援ずみ/.test(await text(S, "#myBar")), 4e3)) && (await S.evaluate(() => document.getElementById("b-vch").disabled)));
+	await W(350);
+	await shot(S, "cheer");
+	/* ---- home again ---- */
+	await tap(S, "#b-vbye");
+	await ready(S, "town");
+	await ok("帰る: where one was before", (await S.evaluate(() => __t.placeId() + !!__t.Visit.of)) === "cityfalse" && !(await see(S, "#myBar", 300)) && (await saved(S)) === before);
+	/* ---- Back, reload ---- */
+	await go(S);
+	await S.evaluate(() => history.back());
+	await ok("the back button leads home", !!(await until(() => S.evaluate(() => !__t.visiting()), 8e3)));
+	await ready(S, "town");
+	await go(S);
+	await S.reload();
+	await S.waitForFunction(() => window.__t);
+	await ready(S, "town");
+	await ok("a reload: where one was before", !(await S.evaluate(() => __t.visiting())) && (await saved(S)) === before, await saved(S));
+	await online(S);
+	await until(() => S.evaluate(() => __t.Friends.ready && __t.Circle.lv >= 16), 20e3);
+	/* ---- from the own home, and はじめる ---- */
+	await S.evaluate(() => __t.goPlace("my"));
+	await ready(S, "home");
+	await S.evaluate(() => (document.getElementById("bcard").hidden = true));
+	await go(S);
+	await tap(S, "#m-town");
+	await W(900);
+	await ok("町 leads away as from any place", (await see(S, "#places", 500)) || !(await S.evaluate(() => __t.visiting())));
+	await S.evaluate(() => {
+		document.getElementById("places").hidden = true;
+	});
+	if (!(await S.evaluate(() => __t.visiting()))) await go(S);
+	await tap(S, "#m-go");
+	await ok("はじめる: one tap, home first, then the focus begins at the own desk", !!(await until(() => S.evaluate(() => !__t.visiting() && __t.P.mine && __t.P.homeSit && __t.S.phase === "focus"), 30e3)), await S.evaluate(() => JSON.stringify([__t.placeId(), __t.P.homeSit, __t.S.phase])));
+	await S.evaluate(() => __t.Visit.go(__t.Visit.open[0]));
+	await ok("while focusing nobody goes", (await said(S, "集中しているあいだは")) && !(await S.evaluate(() => __t.visiting())));
+	/* ---- who came ---- */
+	await Y.evaluate(() => __t.goPlace("my"));
+	await ready(Y, "home");
+	await see(Y, "#bcard");
+	await ok("the owner is told by name who came", /そらさんが遊びに来ました/.test(await text(Y, "#bcard")), await text(Y, "#bcard"));
+	await W(500);
+	await shot(Y, "came");
+	await tap(Y, "#bcard .x");
+	await Y.evaluate(() => __t.goPlace("city"));
+	await ready(Y, "town");
+	await Y.evaluate(() => __t.goPlace("my"));
+	await ready(Y, "home");
+	await W(3500);
+	await ok("…once", !(await see(Y, "#bcard", 300)), await text(Y, "#bcard"));
+	/* ---- a change of the garden, the switch ---- */
+	const n0 = (await calls("home_save")).length;
+	await Y.evaluate(() => {
+		__t.MC.items.push({k: 99, t: "statue", x: 17, z: 0, r: 0, p: 1});
+		__t.Visit.sentAt = __t.Visit.lookAt = -1e9;
+	});
+	await until(async () => (await calls("home_save")).length > n0, 8e3);
+	await W(3000);
+	await ok("a change of the garden is sent once", (await calls("home_save")).length === n0 + 1, (await calls("home_save")).length - n0);
+	await Y.evaluate(() => (location.hash = "#prefs/data"));
+	await see(Y, "#pvHome");
+	await ok("設定 has the switch, and it is on", await Y.evaluate(() => document.getElementById("homeOn").checked));
+	await Y.evaluate(() => document.getElementById("pvHome").scrollIntoView({block: "center"}));
+	await W(400);
+	await shot(Y, "switch");
+	await Y.evaluate(() => document.getElementById("homeOn").click());
+	await until(() => said(Y, "だれにも見えません"), 6e3);
+	await page(S);
+	await ok("off: the friends page forgets the home at once", !!(await until(async () => !/遊びに行ける家/.test(await text(S, "#friends")), 8e3)));
+}
+
+if (PART === "no") {
+	const [Y, S] = await two();
+	await ready(S, "town");
+	await pals(Y, S);
+	await garden(Y, NICE);
+	await Y.evaluate(() => __t.Visit.show(true));
+	const h = await Y.evaluate(() => __t.P.handle),
+		stay = async what => {
+			await until(() => said(S, "いまは、この家に行けません"), 12e3);
+			await ok(what, (await said(S, "いまは、この家に行けません")) && (await S.evaluate(() => __t.placeId() === "city" && !__t.Visit.of && document.getElementById("travel").hidden)));
+			await S.evaluate(() => (__t.msgs.length = 0));
+		};
+	/* the data of others: every kind of nonsense is left out */
+	await S.evaluate(() => (__t.msgs.length = 0));
+	const r = await S.evaluate(() => {
+		const V = __t.Visit,
+			bad = {
+				name: "<img src=x onerror=alert(1)>",
+				color: "red",
+				look: {hair: {id: "nothing", color: "javascript:"}, skin: {a: 1}, eyes: 1e9, top: 7, x: "y"},
+				items: [["bench", 9, 9, 0], ["bench", 19, 9, 0], ["constructor", 1, 1, 0], ["ufo", 3, 9, 0], ["tree", 1.5, 2, 0], ["tree", -1, 2, 0], ["tree", 6, 9, 4], "x", null, ["tree", "6", 9, 0]]
+			};
+		return [V.read(bad, "yui"), V.read(null, "a"), V.read({items: "x"}, "a"), V.read({items: []}, "a")];
+	});
+	await ok("broken things are left out, a broken look becomes the plain one", r[0].items.length === 1 && r[0].color === "" && !!r[0].look && r[1] === null && r[2] === null && r[3].items.length === 0, JSON.stringify(r[0]).slice(0, 200));
+	/* turned off while the page is open */
+	await page(S);
+	await see(S, "#friends .vs-f");
+	await Y.evaluate(() => __t.Visit.show(false));
+	await tap(S, "#friends .vs-f");
+	await stay("turned off a moment ago: one quiet sentence, and everything as before");
+	/* no connection */
+	await Y.evaluate(() => __t.Visit.show(true));
+	await net("down");
+	await S.evaluate(h => __t.Visit.go(h), h);
+	await stay("no connection: the same sentence");
+	await net("ok");
+	await S.evaluate(() => __t.Presence.wakeUp());
+	await Y.evaluate(() => __t.Presence.wakeUp());
+	await online(S);
+	await online(Y);
+	/* no friend any more, during the visit */
+	await go(S);
+	await S.evaluate(() => __t.Visit.drop(() => false));
+	await ready(S, "town");
+	await ok("no friend any more: the visit is over", !(await S.evaluate(() => __t.visiting())));
+	await sql("delete from friendships");
+	await S.evaluate(h => __t.Visit.go(h), h);
+	await stay("…and nobody else gets in");
+	await pals(Y, S);
+	/* the lock for families */
+	await go(S);
+	await S.evaluate(() => {
+		Object.defineProperty(__t.Lock, "on", {get: () => true, configurable: true});
+		__t.Visit.shut();
+	});
+	await ready(S, "town");
+	await page(S);
+	await W(1200);
+	await ok("under the lock for families nothing of this is there", !(await S.evaluate(() => __t.Visit.on)) && !/遊びに行ける家/.test(await text(S, "#friends")));
+	await S.evaluate(() => delete __t.Lock.on);
+	/* 400 things, an empty garden, a device without 3D */
+	await S.evaluate(() => (__t.msgs.length = 0));
+	const full = [];
+	for (let x = 0; x < 20; x++) for (let z = 0; z < 20; z++) if (!(x < 5 && z < 6)) full.push([["flower", "tree", "bush", "lamp", "path"][(x * 3 + z) % 5], x, z, x % 4]);
+	await garden(Y, full);
+	await Y.evaluate(() => __t.Visit.send());
+	await go(S);
+	await ok("a garden with every place taken", (await S.evaluate(() => __t.Visit.of?.items.length)) === full.length, full.length);
+	await S.evaluate(() => __t.Visit.end());
+	await ready(S, "town");
+	const N = await user("localhost", "のあ", {...base}, {vp: PHONE.viewport, q: "?3d", route: p => p.route(/three\.module|three\.core/, r => r.abort())});
+	await online(N);
+	await pals(Y, N);
+	await until(() => N.evaluate(() => __t.Circle.lv >= 16), 20e3);
+	const was = await saved(N);
+	await N.evaluate(h => __t.Visit.go(h), h);
+	await ok("without 3D: the sentence, and back where one was", !!(await until(() => said(N, "いまは、この家に行けません"), 30e3)) && !(await N.evaluate(() => __t.visiting())) && (await saved(N)) === was);
+	/* an older database */
+	await S.evaluate(() => (__t.Circle.lv = 15));
+	await page(S);
+	await W(1000);
+	await ok("an older database: no word about homes", !/遊びに行ける家/.test(await text(S, "#friends")) && !(await S.evaluate(() => __t.Visit.on)));
+}
+
+if (PART === "pics") {
+	const night = !!process.env.NIGHT,
+		sizes = process.env.SIZE ? [process.env.SIZE.split("x").map(Number)] : [[390, 844], [320, 568], [844, 390], [1280, 800]];
+	const [Y, S] = await two({width: sizes[0][0], height: sizes[0][1]}, night ? {tone: "night"} : {});
+	await ready(S, "town");
+	await pals(Y, S);
+	await garden(Y, process.env.EMPTY ? [] : NICE);
+	await Y.evaluate(() => __t.Visit.show(true));
+	const tag = (night ? "night-" : "") + (process.env.EMPTY ? "empty-" : "");
+	for (const [i, [w, h]] of sizes.entries()) {
+		await S.setViewportSize({width: w, height: h});
+		if (!i) {
+			await page(S);
+			await see(S, "#friends .vs-f");
+			await tap(S, "#friends .vs-f");
+			await ready(S, "visit");
+			await until(() => S.evaluate(() => __t.Map3D.pair().step === 1), 9e3);
+			await W(700);
+			await shot(S, tag + "walk");
+			await there(S);
+		}
+		await W(1100);
+		await shot(S, `${tag}${w}x${h}`);
+	}
+	console.log("     " + JSON.stringify(await S.evaluate(() => __t.Map3D.pair())));
+}
+await over();

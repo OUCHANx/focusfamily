@@ -9,6 +9,7 @@ import {Chat} from "./chat.js";
 import {Friends} from "./friends.js";
 import {Groups} from "./groups.js";
 import {Circle} from "./circle.js";
+import {Visit} from "./visit.js";
 import {changed} from "./profile.js";
 export {pbkdf, hexOf, Lock};
 /* ---- end of links ---- */
@@ -75,6 +76,7 @@ const Lock = {
 		$("frDot").hidden = true;
 		Object.assign(Groups, {list: null, view: 0, detail: null, mode: "", found: null, pend: ""});
 		Circle.shut();
+		Visit.shut();
 	},
 	/* another tab has locked or unlocked */
 	came() {

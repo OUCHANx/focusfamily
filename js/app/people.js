@@ -13,6 +13,7 @@ import {Chat, STAMPS} from "./chat.js";
 import {Friends} from "./friends.js";
 import {Groups} from "./groups.js";
 import {Circle} from "./circle.js";
+import {Visit} from "./visit.js";
 import {Ask, Safe} from "./safe.js";
 import {changed} from "./profile.js";
 import {hbType} from "./exam.js";
@@ -32,6 +33,7 @@ const People = {
 		const n = w.name || w.handle ? t("chSan", {n: this.name(w)}) : t("chSomeone"),
 			row = (k, x, i, tone) => UI.row({ic: i, tone, title: t(x), go: false, at: `data-p="${k}"`}),
 			own = [
+				w.friend && Visit.can(w.handle) && row("visit", "vsGo", "home", "mint"),
 				w.friend && row("rm", "frRemove", "person", "sky"),
 				w.kick && row("kick", "grKick", "door", "sky")
 			].filter(Boolean),
@@ -84,6 +86,9 @@ const People = {
 			} else if (k === "add") {
 				Ask.close();
 				await Friends.request(w.handle);
+			} else if (k === "visit") {
+				Ask.close();
+				await Visit.go(w.handle);
 			} else if (k === "rm") {
 				if (!(await Ask.yes(t("frRemoveQ", {h: this.name(w)}), "", t("frRemove")))) return;
 				await Friends.rpc("remove_friend", {p_handle: w.handle});
@@ -164,6 +169,7 @@ const People = {
 			Presence.rev = 0;
 			Chat.forget(q.handle, q.t);
 			if (q.handle) Circle.drop(h => h !== q.handle);
+			if (q.handle) Visit.drop(h => h !== q.handle);
 			changed();
 			if (b && Safe.st) {
 				Safe.st = {...Safe.st, blocked: (Safe.st.blocked || 0) + 1};

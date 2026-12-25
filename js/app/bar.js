@@ -3,7 +3,7 @@
 import "./people.js";
 import {I18N} from "./words.js";
 import {$, WIDE, esc, isUp} from "./base.js";
-import {P, atDesk, indoors, now, setP, setPlace, t} from "./prefs.js";
+import {P, atDesk, indoors, now, setP, setPlace, t, visiting} from "./prefs.js";
 import {MAPS} from "./seats.js";
 import {News, timed} from "./records.js";
 import {S, focusMs, goalMs, hasEnd, setSetupOpen, target} from "./clock.js";
@@ -17,6 +17,7 @@ import {openPlaces, photo} from "./places.js";
 import {timerVis} from "./panel.js";
 import {REDUCED_UI, renderAkari} from "./shop.js";
 import {Speaker} from "./speaker.js";
+import {Visit} from "./visit.js";
 import {openStore} from "./closet.js";
 import {Quests, openQuests} from "./quests.js";
 import {openCal} from "./today.js";
@@ -35,7 +36,7 @@ export {homeUp, homeSit, updateMenu, Bar, roomPicker};
 /* ---------- My Home desk, the right-side menu and the calendar ---------- */
 const homeUp = () => (stopNote() ? Bar.ask(true) : homeSit(false));
 function homeSit(v) {
-	if (v && !P.mine) return;
+	if (v && (!P.mine || visiting())) return;
 	if (v) setP({qHomeSat: true});
 	const m = !v && (S.phase === "focus" || S.phase === "paused") ? stopMin() : -1;
 	if (m >= 0) finish(false);
@@ -264,6 +265,8 @@ const Bar = {
 	},
 	async go() {
 		if (switching) return;
+		/* out of a friend's home first to one's own place, then as always */
+		if (visiting()) await Visit.end(S.phase === "idle");
 		const page = this.world(),
 			over = ["drawer", "places", "bcard"].some(isUp) || (isUp("friends") && !WIDE.matches),
 			shown = !over && !$("hudL").hidden && !$("hudL").classList.contains("min");

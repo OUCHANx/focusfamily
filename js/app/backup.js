@@ -361,7 +361,10 @@ const Backup = {
 		if (!g) return;
 		if (this.busy()) return err("bkBusy");
 		store.pull("sessions");
-		const undo = {at: Date.now(), code: await Pack.pack(this.make(true))};
+		const was = this.make(true);
+		/* what comes with the backup and was not here before goes again with it */
+		for (const k of this.names(g)) was.keys[k] ??= null;
+		const undo = {at: Date.now(), code: await Pack.pack(was)};
 		if (!store.put("undo", JSON.stringify(undo))) return err("bkNoRoom");
 		const next = this.next(g);
 		track("restore", {v: g.v2 ? 2 : 1, n: g.rows.length});
@@ -370,6 +373,8 @@ const Backup = {
 			err("bkNoRoom");
 		}
 	},
+	/* what of g belongs on this device */
+	names: g => Object.keys(g.d.keys || {}).filter(k => !STORE_TEMP.has(k) && /^\w{1,24}$/.test(k)),
 	/* every key as it is after putting g back: the records of both, the rest from g */
 	next(g) {
 		/* a record that was deleted here after this backup comes back, and is sent again if the server had it */
@@ -386,8 +391,7 @@ const Backup = {
 			next.outbox = [...store.get("outbox", []).filter(x => !ids.includes(outId(x))), ...ids];
 		}
 		if (g.v2) {
-			for (const [k, v] of Object.entries(g.d.keys))
-				if (!STORE_TEMP.has(k) && /^\w{1,24}$/.test(k) && k !== "sessions") next[k] = v;
+			for (const k of this.names(g)) if (k !== "sessions") next[k] = g.d.keys[k];
 			/* scores are records too: both stay, and of one that is in both the one on this device */
 			store.pull("scores");
 			next.scores = {...PLAN.clean(isObj(next.scores) ? next.scores : {}), ...scores};

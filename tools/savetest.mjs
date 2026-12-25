@@ -9,7 +9,8 @@
    g  the reminder on the reward card
    h  the device slept with two pages in sight, in an old browser: they wake one after the other
    i  the browser puts the page with the running session away as a whole (a link, and back again): what another tab did with the session meanwhile counts
-   j  the page is opened with a running session and has to wait for the lock (a browser that opens a page before it is shown), and is shown meanwhile */
+   j  the page is opened with a running session and has to wait for the lock (a browser that opens a page before it is shown), and is shown meanwhile
+   k  the first character sheet has to be answered, and only once: made in one tab, it goes away in the other, which would write a chance figure over it */
 import {ROOT,launch,site} from './lib/app.mjs';import fs from 'fs';import path from 'path';import {fileURLToPath} from 'url';
 const HERE=path.dirname(fileURLToPath(import.meta.url)),OUT=process.argv[2]||path.join(HERE,'shots','save');fs.mkdirSync(OUT,{recursive:true});
 const ONLY=(process.env.ONLY||'').split(',').filter(Boolean),on=k=>!ONLY.length||ONLY.includes(k);
@@ -102,7 +103,7 @@ async b(){
   await q.evaluate(()=>window.__fwd(2*3600e3));ok('b: 04:00 begins January',await js(q,()=>monthKey(Date.now()))==='2027-01');await c2.close();
 },
 async c(){
-  const F=fixture('today'),c=await ctxOf(F),p=await page(c,'#prefs/data');
+  const F={...fixture('today'),[PRE+'scores']:JSON.stringify({mfix0001abc:{k:'moshi',d:'2026-12-01',n:'模試1',r:{'英語':[50,100]}}})},c=await ctxOf(F),p=await page(c,'#prefs/data');
   const card=await text(p,'#bkCard');ok('c: no code on the settings page',!/[{}\[\]"]|sessions|focusfamily/.test(card),card);ok('c: it says that there is none yet',/まだバックアップしていません/.test(card));
   ok('c: コピーする copies',await tap(p,'#b-copy'));await W(500);const code=await p.evaluate(()=>navigator.clipboard.readText());
   ok('c: the text starts with a Japanese line',/^Focusfamilyのバックアップ（2026年12月23日・記録3回）/.test(code),code.slice(0,80));ok('c: day of the last backup is shown',/2026年12月23日（記録3回）/.test(await text(p,'#bkDay')));await p.locator('#b-copy').scrollIntoViewIfNeeded();await p.screenshot({path:path.join(OUT,'card.png')});
@@ -121,8 +122,10 @@ async c(){
   const st=async()=>({P:await get(q,'prefs'),M:await get(q,'mycity'),S:(await get(q,'sessions')).map(s=>s.id).join()});
   await Promise.all([q.waitForNavigation(),tap(q,'#bkDo')]);await W(2500);let x=await st();
   ok('c: restored, sessions of both kept',x.P.nick==='ゆき'&&x.P.theme==='sakura'&&x.M.akari===1102&&x.S==='o0,o1,o2,new1',x);ok("c: this device's id and birth month stay",x.P.id==='other'&&x.P.birth==='2010-01');ok('c: it says so',/バックアップから戻しました/.test(await q.evaluate(()=>document.getElementById('toast').textContent)));
+  ok('c: the test results of the backup are here',!!(await get(q,'scores')).mfix0001abc,await get(q,'scores'));
   await q.evaluate(()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());location.hash='#prefs/data'});await W(400);
   await Promise.all([q.waitForNavigation(),tap(q,'#b-undo')]);await W(1500);x=await st();ok('c: one undo brings the state before back',x.P.nick==='新しい'&&x.M.akari===12&&x.S==='new1'&&await q.evaluate(()=>document.getElementById('b-undo').hidden),x);
+  ok('c: …also of the test results: there were none here',!Object.keys(await get(q,'scores')||{}).length&&!(await js(q,()=>Object.keys(scores).length)),await get(q,'scores'));
   /* a file; version 1; a file that wants to write markup into the page */
   await q.evaluate(()=>document.getElementById('b-restore').click());J.keys.prefs.nick='<img src=x onerror=alert(1)>';J.keys.prefs.color='red" onclick="x';await q.setInputFiles('#bkFile',{name:'b.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(J))});await W(500);
   await Promise.all([q.waitForNavigation(),q.locator('#bkDo').click()]);await W(1500);x=await st();ok('c: a file works; markup in it is harmless',x.S==='o0,o1,o2,new1'&&!/[<>"]/.test(x.P.nick+x.P.color),x.P.nick+x.P.color);
@@ -239,6 +242,19 @@ async i(){
    else{ok('i: …and when that is long ago, the question is about the newer one',asked==='away'&&one===4&&q==='away'&&/50分/.test(await text(A,'#awayP')),[asked,one,st,q,await text(A,'#awayP')]);await A.evaluate(()=>document.getElementById('awayYes').click());await W(900)}
    const S=await get(A,'sessions');ok(`i: …one record of each${gone?', after the answer':''}`,S.length===5&&S[3].min===5&&S[4].min===50,S.slice(3).map(x=>x.min));await c.close()}
   await from.close();far.close();
+},
+async k(){
+  /* a browser that does not know closedby lets a page refuse Esc only once: the second round is such a browser */
+  for(const old of [false,true]){const w=old?'an older browser':'closedby',c=await ctxOf(),A=await page(c);
+    ok(`k (${w}): the first visit asks for the character`,await openDlg(A)==='cc',await openDlg(A));
+    if(old)await A.evaluate(()=>document.getElementById('cc').removeAttribute('closedby'));
+    for(let i=0;i<3;i++){await A.keyboard.press('Escape');await W(200)}ok(`k (${w}): Esc, three times, does not put it away`,await openDlg(A)==='cc',await openDlg(A));
+    const B=await page(c);await B.fill('#ccName','しろくま');await B.locator('#ccOk').click();await W(900);const made=await get(B,'prefs'),gone=async()=>!(await openDlg(A)).split(',').includes('cc');
+    await A.bringToFront();await until(gone,5e3);await W(500);await js(A,()=>saveP());const z=await get(A,'prefs');
+    ok(`k (${w}): made in another tab, it is not asked for here any more`,made.nick==='しろくま'&&await gone(),[made.nick,await openDlg(A)]);
+    ok(`k (${w}): …and name and look are the ones that were made`,await js(A,()=>P.nick)==='しろくま'&&z.nick==='しろくま'&&JSON.stringify(z.avatar)===JSON.stringify(made.avatar),[z.nick,z.avatar,made.avatar]);
+    /* from now on the same sheet can be closed */
+    await js(A,()=>{document.querySelectorAll('dialog[open]').forEach(d=>{P.startSeen=true;d.close()});openCC()});await W(300);await A.keyboard.press('Escape');await W(300);ok(`k (${w}): opened again to change something, Esc closes it`,await gone());await c.close()}
 },
 async j(){
   /* only the page with ?wait has to wait, until __go(). ?wait=killed: "tab" still names a page that was killed */

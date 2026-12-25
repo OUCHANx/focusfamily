@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-5uk1lzBNPl49MEYVf17fmAYMX/7m3MU7dzXRmt0VdpY=' 'sha256-2JdlVIfnz9rM9PQoQgorS4YhfJjChrHAQkJgJP6oZ9M=' 'sha256-3OsL/PqpLiq6tr6A02Q66Pu2LEUFX7iIoK9WRhkUmA4=' 'sha256-RafBMJVpVwy6Zp1Fa6EsFKp4l5ra9NufooyjYPm5SQw=' 'sha256-wt07nsZUfrEwvtnPxvJWebN2bB1fJj06s4unDNxiHEo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-5uk1lzBNPl49MEYVf17fmAYMX/7m3MU7dzXRmt0VdpY=' 'sha256-axD1zAAS29kf4gBguKXr29BDSM4NC5AcHS1vLTnGJxM=' 'sha256-3OsL/PqpLiq6tr6A02Q66Pu2LEUFX7iIoK9WRhkUmA4=' 'sha256-cKqkOcA3GPeKCHhJ3ety3kpHa8cyzT4kpkj/6nbquNE=' 'sha256-wt07nsZUfrEwvtnPxvJWebN2bB1fJj06s4unDNxiHEo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://lrmsmkcaudwuiwssofui.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"><!-- written by tools/csp.mjs -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focusfamily｜みんなで集中する、勉強の町</title>
@@ -292,7 +292,9 @@ const Oops = {
 							).text()
 						: code
 				);
-			for (const k in keys) localStorage.setItem(pre + k, JSON.stringify(keys[k]));
+			for (const k in keys)
+				if (keys[k] == null) localStorage.removeItem(pre + k);
+				else localStorage.setItem(pre + k, JSON.stringify(keys[k]));
 			localStorage.removeItem(pre + "undo");
 			localStorage.setItem(pre + "gen", String(Date.now()));
 			sessionStorage.removeItem("focusfamily.back");
@@ -461,9 +463,9 @@ const Letters = {
 /* the app's own files with a fingerprint of their content, written by tools/fmt.mjs (tools/files.mjs): a changed file gets a new address, an unchanged one is never loaded twice */
 const FILES = {
 	"js/app/app.css": "fe7bce",
-	"js/app/backup.js": "c22086",
+	"js/app/backup.js": "64492d",
 	"js/app/bar.js": "b88d69",
-	"js/app/base.js": "a82da9",
+	"js/app/base.js": "b6f434",
 	"js/app/boot.js": "2c2477",
 	"js/app/buy.js": "79a73f",
 	"js/app/calm.js": "05d9c1",
@@ -472,7 +474,7 @@ const FILES = {
 	"js/app/clock.js": "7951cd",
 	"js/app/closet.js": "fad2cc",
 	"js/app/coach.js": "299157",
-	"js/app/creator.js": "47584b",
+	"js/app/creator.js": "f611be",
 	"js/app/exam.js": "ac8b4d",
 	"js/app/files3d.js": "109f6d",
 	"js/app/friends.js": "2dd5c0",
@@ -493,7 +495,7 @@ const FILES = {
 	"js/app/pictures.js": "d68e6a",
 	"js/app/places.js": "34bdbe",
 	"js/app/plans.js": "cc94ae",
-	"js/app/prefs.js": "cc2ef7",
+	"js/app/prefs.js": "b5c157",
 	"js/app/presence.js": "d00993",
 	"js/app/profile.js": "11c036",
 	"js/app/quests.js": "5ecc12",
@@ -520,7 +522,7 @@ const FILES = {
 	"js/app/settings.js": "ddfc3f",
 	"js/app/shop.js": "7ad5a6",
 	"js/app/speaker.js": "3bb4da",
-	"js/app/store.js": "d9953a",
+	"js/app/store.js": "0eb571",
 	"js/app/timer.js": "327d27",
 	"js/app/timerview.js": "afad26",
 	"js/app/toast.js": "7db948",
@@ -706,9 +708,9 @@ try {
 	"imports": {
 		"three": "./vendor/three-0.170.0/three.module.min.js",
 		"three/addons/": "./vendor/three-0.170.0/addons/",
-		"./js/app/backup.js": "./js/app/backup.js?v=c22086",
+		"./js/app/backup.js": "./js/app/backup.js?v=64492d",
 		"./js/app/bar.js": "./js/app/bar.js?v=b88d69",
-		"./js/app/base.js": "./js/app/base.js?v=a82da9",
+		"./js/app/base.js": "./js/app/base.js?v=b6f434",
 		"./js/app/boot.js": "./js/app/boot.js?v=2c2477",
 		"./js/app/buy.js": "./js/app/buy.js?v=79a73f",
 		"./js/app/calm.js": "./js/app/calm.js?v=05d9c1",
@@ -717,7 +719,7 @@ try {
 		"./js/app/clock.js": "./js/app/clock.js?v=7951cd",
 		"./js/app/closet.js": "./js/app/closet.js?v=fad2cc",
 		"./js/app/coach.js": "./js/app/coach.js?v=299157",
-		"./js/app/creator.js": "./js/app/creator.js?v=47584b",
+		"./js/app/creator.js": "./js/app/creator.js?v=f611be",
 		"./js/app/exam.js": "./js/app/exam.js?v=ac8b4d",
 		"./js/app/files3d.js": "./js/app/files3d.js?v=109f6d",
 		"./js/app/friends.js": "./js/app/friends.js?v=2dd5c0",
@@ -738,7 +740,7 @@ try {
 		"./js/app/pictures.js": "./js/app/pictures.js?v=d68e6a",
 		"./js/app/places.js": "./js/app/places.js?v=34bdbe",
 		"./js/app/plans.js": "./js/app/plans.js?v=cc94ae",
-		"./js/app/prefs.js": "./js/app/prefs.js?v=cc2ef7",
+		"./js/app/prefs.js": "./js/app/prefs.js?v=b5c157",
 		"./js/app/presence.js": "./js/app/presence.js?v=d00993",
 		"./js/app/profile.js": "./js/app/profile.js?v=11c036",
 		"./js/app/quests.js": "./js/app/quests.js?v=5ecc12",
@@ -765,7 +767,7 @@ try {
 		"./js/app/settings.js": "./js/app/settings.js?v=ddfc3f",
 		"./js/app/shop.js": "./js/app/shop.js?v=7ad5a6",
 		"./js/app/speaker.js": "./js/app/speaker.js?v=3bb4da",
-		"./js/app/store.js": "./js/app/store.js?v=d9953a",
+		"./js/app/store.js": "./js/app/store.js?v=0eb571",
 		"./js/app/timer.js": "./js/app/timer.js?v=327d27",
 		"./js/app/timerview.js": "./js/app/timerview.js?v=afad26",
 		"./js/app/toast.js": "./js/app/toast.js?v=7db948",

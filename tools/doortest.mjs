@@ -1,7 +1,7 @@
 /* The door of the own home: 見せる and 見せない (js/app/visit.js, supabase/schema16.sql). No browser, a few seconds.
      node doortest.mjs [days] [first seed]     first the days of the list FIXED, then 5000 days by chance (0: none); always the same ones for the same seed
      SHOW=1 node doortest.mjs 1 11606          one day, step by step
-     FILE=<another visit.js>                   the same days with another version of the program
+     FILE=<another visit.js>                   the same days with another version of the program (MOVE=<another move.js>: of the sheet that deletes the data)
      LIST=20                                   so many bad days are named (5)
    The program is taken as it is; the server, the line, the storage and the clock around it are made up. On such a day one phone or computer has one to three tabs, and things happen in any order: 見せる, 見せない,
    the lock for families on and off, a tab is put away, comes back, is loaded anew or closed, the clock is set to another time, the data of the device are deleted, the line goes and comes. On a bad line words get lost,
@@ -26,15 +26,20 @@ if (!from || to < from) {
 }
 /* every name that the part takes from outside; what a day does not need is an empty thing */
 const NAMES =
-	"Circle Lock Safe No3D visiting store Presence t esc ic faceOf hash Friends performance switching msg S Bar $ closeCard placeNow P Travel walk giveSeat setPlace Toast Map3D occ sit inRoom known CATALOG MC AVX AVM uid now document setTimeout clearTimeout Hint curView dayKey isUp burst byKeys hold onHouse".split(
+	"Circle Lock Safe No3D visiting store Presence t esc ic faceOf hash Friends performance switching msg S Bar $ closeCard placeNow P Travel walk giveSeat setPlace Toast Map3D occ sit inRoom known CATALOG MC AVX AVM uid now document setTimeout clearTimeout Hint curView dayKey isUp burst byKeys hold onHouse navigator".split(
 		" "
 	);
 /* a phone that takes over the account of another one */
-if (!/\.\.\.Object\.fromEntries\(Visit\.KEYS\.map\(k => \["visit_" \+ k, null\]\)\)/.test(fs.readFileSync(fileURLToPath(new URL("../js/app/move.js", import.meta.url)), "utf8"))) {
+const house = fs.readFileSync(process.env.MOVE || fileURLToPath(new URL("../js/app/move.js", import.meta.url)), "utf8");
+if (!/\.\.\.Object\.fromEntries\(Visit\.KEYS\.map\(k => \["visit_" \+ k, null\]\)\)/.test(house)) {
 	console.log("FAIL  move.js: with the move to a new phone everything has to go that this device knew about the home of its own empty account (Visit.KEYS)");
 	process.exit(1);
 }
 const make = new Function(...NAMES, src.slice(from, to) + "\nreturn Visit;");
+/* the sheet データを消す */
+const sheet0 = house.indexOf("\nconst Wipe = {") + 1,
+	sheet1 = house.indexOf("\n};", sheet0) + 3,
+	sheetOf = new Function("Visit", "Presence", "store", "Backup", "$", "t", "STORE_PRE", "uid", "isKey", "localStorage", "sessionStorage", "location", house.slice(sheet0, sheet1) + "\nreturn Wipe;");
 /* the first moment after sleep */
 const shop = fs.readFileSync(fileURLToPath(new URL("../js/app/store.js", import.meta.url)), "utf8"),
 	first = shop.indexOf("\n\tbeat: performance.now()"),
@@ -84,6 +89,7 @@ async function day(seed, fixed) {
 		late = sent => T - sent > 7.9e3 || (!!said.last?.v && !(sent >= said.last.at)) || (sent <= said.lock && !dev.lock);
 	const hear = (name, a, sent, who) => {
 		if (name === "home_state") return {on: srv.on, closed: srv.closed, at: T, came: []};
+		if (name === "tick") return "ok";
 		const p = a.p;
 		if (p.on !== undefined) srv.heard = T;
 		if (p.on === false) {
@@ -197,6 +203,16 @@ async function day(seed, fixed) {
 					moveOn() {},
 					get online() {
 						return tab.online;
+					},
+					/* one round with the server: only when it has answered the page knows that the line is back */
+					async retry() {
+						if (!tab.online && !(await rpc("tick", {})).error) Object.assign(tab, {uid: "me", online: true});
+						return tab.online;
+					}
+				},
+				navigator: {
+					get onLine() {
+						return line.up;
 					}
 				},
 				Lock: {
@@ -256,6 +272,7 @@ async function day(seed, fixed) {
 				}
 			};
 		tab.store = world.store;
+		tab.Presence = world.Presence;
 		tab.V = make(...NAMES.map(k => (k in world ? world[k] : none)));
 		tabs.push(tab);
 		if (!known) signs(tab, 300 + R() * 3e3);
@@ -509,6 +526,35 @@ const frozen = (away, x) => (away(x), (x.frozen = true)),
 			for (const o of d.live()) o.dead = true;
 			d.dev.box.clear();
 		});
+		return o;
+	},
+	/* … and the sheet around it: what it says, and whether everything is gone in the end */
+	sheet = d => {
+		const o = {said: [], gone: false},
+			none = {setItem() {}, removeItem() {}},
+			W = sheetOf(d.a.V, d.a.Presence, {get: () => null}, {busy: () => false}, () => ({querySelectorAll: () => []}), k => k, "", () => "g", () => false, none, none, {
+				replace() {
+					o.gone = true;
+					d.say(`everything is deleted, the home is ${d.srv.on ? "open" : "closed"}`);
+					for (const x of d.live()) x.dead = true;
+					d.dev.box.clear();
+				}
+			});
+		Object.assign(W, {told: "", draw() {}, err: k => (o.said.push(k), d.say(`the sheet says ${k}`))});
+		o.press = async ms => {
+			W.phone({});
+			await d.wait(ms);
+		};
+		return o;
+	},
+	/* the home is open, there is no connection, and the sheet has said what that means */
+	warned = async d => {
+		d.press(d.a, true);
+		await d.wait(3e3);
+		d.line.up = d.a.online = false;
+		const o = sheet(d);
+		await o.press(5e3);
+		if (o.gone || o.said.length !== 1) d.bad.push("without a connection it is not said that friends will still see the home");
 		return o;
 	},
 	deleted = async d => {
@@ -765,6 +811,28 @@ const frozen = (away, x) => (away(x), (x.frozen = true)),
 			d.press(d.a, true);
 			await d.wait(150);
 			await deleted(d);
+		}],
+		["the data are to be deleted without a connection, the line comes back, and the page does not know it yet: the next press closes the home first", async d => {
+			const o = await warned(d);
+			d.line.up = true;
+			await o.press(20e3);
+			if (!o.gone || d.srv.on) d.bad.push(`${o.gone ? "deleted" : "not deleted"}, and the home is ${d.srv.on ? "open" : "closed"}`);
+		}],
+		["… the line is back, but words get lost: it is said once more, and with a good line it works", async d => {
+			const o = await warned(d);
+			d.line.up = d.a.online = true;
+			d.line.bad = 1;
+			await o.press(60e3);
+			if (o.gone || o.said.length !== 2) d.bad.push(`${o.gone ? "deleted" : "not deleted"}, said ${o.said.length} times, and the home is open`);
+			d.line.bad = 0;
+			await o.press(20e3);
+			if (!o.gone || d.srv.on) d.bad.push(`${o.gone ? "deleted" : "not deleted"}, and the home is ${d.srv.on ? "open" : "closed"}`);
+		}],
+		["… there is no connection at all: whoever presses again gets what was said", async d => {
+			const o = await warned(d);
+			await o.press(20e3);
+			if (!o.gone || o.said.length !== 1) d.bad.push("the student cannot delete the data of the device");
+			d.srv.on = false;
 		}],
 		["the data are being deleted, and the phone is put away a moment later: the home is closed all the same", async d => {
 			d.press(d.a, true);

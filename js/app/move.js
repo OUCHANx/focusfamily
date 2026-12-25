@@ -415,9 +415,9 @@ Object.assign(I18N.ja, {
 		"先に1を押してください。2だけを消すと、サーバーに残ったデータを、あとから自分で消せなくなります。",
 	wp2Mark: "利用停止の印だけは残ります。",
 	wp2Home:
-		"家は、友だちに見えたままになります。つながっているときに消すと、見えなくなります。それでも消すときは、もう一度押してください。",
+		"家は、友だちに見えたままになります。つながりのよいときに消すと、見えなくなります。それでも消すときは、もう一度押してください。",
 	wp2Maybe:
-		"友だちに家を見せていたら、見えたままになります。つながっているときに消すと、見えなくなります。それでも消すときは、もう一度押してください。",
+		"友だちに家を見せていたら、見えたままになります。つながりのよいときに消すと、見えなくなります。それでも消すときは、もう一度押してください。",
 	wp2Go: "この{dev}のデータも消す",
 	wpKeep: "残しておきたい記録があるときは、先に「データを書き出す」を使ってください。",
 	wpLock: "データを消すには、おうちの人の番号がいります。",
@@ -463,7 +463,7 @@ const Wipe = {
 	},
 	async open() {
 		if (Lock.on && !(await Lock.pass(t("dtWipe"), t("wpLock")))) return;
-		this.told = false;
+		this.told = "";
 		this.draw();
 	},
 	draw(done) {
@@ -523,10 +523,12 @@ const Wipe = {
 		for (const x of $("askB").querySelectorAll("button")) x.disabled = true;
 		b.textContent = t("wp1Doing");
 		const mark = store.get("mark", null)?.k,
-			open = await Visit.bye();
-		/* friends could still see the home, and nobody could close it any more: said once, the next time it goes on */
-		if (open && !this.told) {
-			this.told = true;
+			open = await Visit.bye(),
+			line = Presence.online ? "on" : "off";
+		/* friends could still see the home, and nobody could close it any more: said once, the next time it goes on. Said without a connection it is said again when there is one now and it did not work all the same:
+		   the sentence itself advises to try it with a connection */
+		if (open && (!this.told || (this.told === "off" && line === "on"))) {
+			this.told = line;
 			this.draw();
 			return this.err(open);
 		}

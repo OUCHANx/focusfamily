@@ -8,7 +8,8 @@
      /mock/advance?min=25&world=1       the same, and the server's clock in the answers moves on too: use it when the clocks of all test pages are moved by the same time
      /mock/calls[?reset=1]              every request since the start or the last reset: [{at, user, call}] (count the requests of an hour)
      /mock/sql (POST)                   runs the body as the owner of the database (to fill it for a test); answers the rows of the last statement
-     /mock/net?mode=ok|down|slow|limit|over  down: every request answers 503; slow: every request takes 30 s; limit: signing in and asking for a new pass answer 429; over: every sign-in of before is over */
+     /mock/net?mode=ok|down|slow|limit|over  down: every request answers 503; slow: every request takes 30 s; limit: signing in and asking for a new pass answer 429; over: every sign-in of before is over
+     /mock/aged?user=<id>               the hour of the passes that this user has now is over: 401 "JWT expired", as a real server says it, until a new one has been fetched */
 import {PGlite} from '@electric-sql/pglite';import http from 'http';import crypto from 'crypto';import {schemaFiles,sqlOf,boot} from './sql-env.mjs';
 const db=new PGlite(),PORT=+(process.argv[3]||process.env.MOCK_PORT)||8790,upTo=process.argv[2]||process.env.FF_SQL_MAX||'';await boot(db);
 const files=schemaFiles(upTo);for(const f of files)await db.exec(sqlOf(f));
@@ -18,7 +19,7 @@ const send=(res,code,body)=>{res.writeHead(code,{'content-type':'application/jso
 /* like PostgREST: a fresh transaction with the caller's id and role */
 const asUser=(uid,sql,vals)=>db.transaction(async tx=>{await tx.query(`select set_config('test.uid',$1,true)`,[uid]);await tx.exec(`set local role ${uid?'authenticated':'anon'}`);return tx.query(sql,vals)});
 const CODES={'42883':[404,'PGRST202'],'42P01':[404,'PGRST205'],'42501':[403,'42501']};
-let calls=[],net='ok',skew=0;
+let calls=[],net='ok',skew=0,passes=0;const aged={};
 /* the times in the answers of the new functions follow the moved clock */
 const moved=x=>!skew||!x||typeof x!=='object'?x:Array.isArray(x)?x.map(moved):Object.fromEntries(Object.entries(x).map(([k,v])=>[k,['now','at','since','until','quiet'].includes(k)&&v>1e12?v+skew:k==='starts_at'&&v?new Date(Date.parse(v)+skew).toISOString():moved(v)]));
 /* and the times the pages send (sessions, promises) are brought back to the clock of the database */
@@ -31,21 +32,23 @@ const advance=async(min,user,world)=>{const by=`make_interval(secs=>${+min*60})`
   if(world)for(const[t,c]of[['sessions','started_at'],['sessions','ended_at'],['study_plans','starts_at'],['group_plans','starts_at']])if(await has(t,c))await db.query(`update ${t} set ${c}=${c}-${by}`)};
 http.createServer(async(req,res)=>{if(req.method==='OPTIONS')return send(res,204);
   let body='';for await(const c of req)body+=c;const u=new URL(req.url,'http://x'),q=u.searchParams;
-  const tok=(req.headers.authorization||'').split(' ')[1]||'';let uid='';try{uid=JSON.parse(Buffer.from(tok.split('.')[1]||'','base64url')).sub||''}catch(e){}
+  const tok=(req.headers.authorization||'').split(' ')[1]||'';let uid='',nr=0;try{({sub:uid='',jti:nr=0}=JSON.parse(Buffer.from(tok.split('.')[1]||'','base64url')))}catch(e){}
   try{
     if(u.pathname==='/mock/advance'){await advance(q.get('min')||0,q.get('user')||'',q.get('world'));if(q.get('world'))skew+=q.get('min')*60e3;return send(res,200,'ok')}
     if(u.pathname==='/mock/sql')return send(res,200,(await db.exec(body)).at(-1)?.rows||[]);
     if(u.pathname==='/mock/calls'){const r=calls;if(q.get('reset'))calls=[];return send(res,200,r)}
+    if(u.pathname==='/mock/aged'){aged[q.get('user')]=passes;return send(res,200,'ok')}
     if(u.pathname==='/mock/net'){net=q.get('mode')||'ok';return send(res,200,net)}
     calls.push({at:Date.now(),user:uid,call:u.pathname.replace(/^\/(rest|auth)\/v1\//,'')});
     if(net==='down')return send(res,503,{message:'down'});
     if(net==='slow')await new Promise(r=>setTimeout(r,30e3));
+    if(nr<=aged[uid]&&u.pathname.startsWith('/rest/'))return send(res,401,{code:'PGRST303',details:null,hint:null,message:'JWT expired'});
     /* a page whose clock was moved by more than an hour asks for a new pass */
     const again=u.pathname==='/auth/v1/token'&&JSON.parse(body||'{}').refresh_token?.slice(1);
     if(u.pathname==='/auth/v1/signup'||again){if(net==='limit')return send(res,429,{code:'over_request_rate_limit',error_code:'over_request_rate_limit',msg:'Request rate limit reached'});
       if(again&&net==='over')return send(res,400,{code:'refresh_token_not_found',error_code:'refresh_token_not_found',msg:'Invalid Refresh Token: Refresh Token Not Found'});
       const id=again||crypto.randomUUID();if(!again)await db.query('insert into auth.users values ($1)',[id]);const exp=Math.floor(Date.now()/1000)+3600;
-      const at=b64({alg:'HS256',typ:'JWT'})+'.'+b64({sub:id,role:'authenticated',exp,aud:'authenticated',is_anonymous:true})+'.sig';
+      const at=b64({alg:'HS256',typ:'JWT'})+'.'+b64({sub:id,role:'authenticated',exp,jti:++passes,aud:'authenticated',is_anonymous:true})+'.sig';
       return send(res,200,{access_token:at,token_type:'bearer',expires_in:3600,expires_at:exp,refresh_token:'r'+id,user:{id,aud:'authenticated',role:'authenticated',is_anonymous:true,app_metadata:{},user_metadata:{},created_at:new Date().toISOString()}})}
     if(u.pathname.startsWith('/auth/v1/user'))return send(res,200,{id:uid,aud:'authenticated',role:'authenticated',app_metadata:{},user_metadata:{}});
     if(uid)await db.query('insert into auth.users values ($1) on conflict do nothing',[uid]);

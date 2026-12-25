@@ -946,7 +946,8 @@ if (PART === "lost") {
 	});
 	await ok("a phone is emptied without a line: first it says that friends would still see the home, in sight, and nothing is lost yet", inSight && /友だちに見えたままになります/.test(first) && (await open()) && (await uid(N)) === n, first);
 	mode = "";
-	await N.evaluate(() => __t.Wipe.open());
+	/* on the same sheet: the line is back, and the page would only notice it after its next try */
+	await N.evaluate(() => Object.assign(__t.Presence, {lost: true, fails: 3, waitMs: 60e3, triedAt: performance.now()}));
 	await empty(N);
 	await ok("…with a line again it closes the home first, then everything goes", !!(await until(async () => !(await open()), 9e3)) && (await fresh(N, n)));
 	/* this one has never heard how it is (a new phone, and no connection since): it does not say that there is nothing */

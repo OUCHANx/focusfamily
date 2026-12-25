@@ -162,7 +162,7 @@ await ok("はじめる starts the own timer at once", a.phase === "focus" && !a.
 /* a promise that begins while something runs is said at once, not after it with words that are untrue by then */
 await A.evaluate(() => { __t.msgs.length = 0; __t.P.plNtf = true; __t.Remind.at = performance.now(); __t.Remind.plans = [{at: Date.now() + 4.5 * 60e3 + (__t.Presence.offset || 0), map: "grand", min: 50}]; __t.Toast.touched = -1e9; __t.Remind.step(); });
 await W(400);
-await ok("a promise during a session is said at once", (await S(A)).phase === "focus" && (await said(A, "あと5分で、約束の時間です")) && !(await A.evaluate(() => __t.Toast.wait.length)));
+await ok("a promise during a session is said at once", (await S(A)).phase === "focus" && (await said(A, "あと5分で、約束した時間です")) && !(await A.evaluate(() => __t.Toast.wait.length)));
 await A.evaluate(() => { __t.P.plNtf = false; __t.Remind.plans = []; });
 const own = (await A.evaluate(() => __t.S.start));
 await before(2, A, B);
@@ -223,7 +223,7 @@ await W(300);
 await ok("the switch on: one line five minutes before, once", s1.length === 1 && /あと5分で、一斉スタート/.test(s1[0]) && !(await soon(true)).length, s1.join());
 await A.evaluate(() => { __t.P.plNtf = true; __t.Remind.at = performance.now(); __t.Remind.plans = [{at: Date.now() + 4.5 * 60e3 + (__t.Presence.offset || 0), map: "grand", min: 50}]; });
 const s2 = await soon(true);
-await ok("a plan: place and length, once", s2.length === 1 && /約束の時間/.test(s2[0]) && /50分/.test(s2[0]) && !(await soon(true)).length, s2.join());
+await ok("a plan: place and length, once", s2.length === 1 && /約束した時間/.test(s2[0]) && /50分/.test(s2[0]) && !(await soon(true)).length, s2.join());
 /* a promise of the group, hours ahead: known before the page goes into the background */
 const made = await A.evaluate(async () => {
 	const c = (f, a) => __t.Presence.call(f, a);

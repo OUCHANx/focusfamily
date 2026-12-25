@@ -13,6 +13,7 @@
    l  the card of another person never stands over the clock of a session
    m  the sign of my home on the smallest phones: the word before the first あかり, the drawn house beside the number
    n  a long list ends above a message, and has its height again when the message stood somewhere else in between
+   o  a mouse that slips a little on a picture still clicks, and so does one under which the picture is exchanged
    node edgetest.mjs [parts, for example a,c] [390x664 …]   (ROOT=/other/checkout, CHROME=/path, OUT=/folder for the pictures) */
 import fs from "fs";
 import path from "path";
@@ -343,6 +344,33 @@ await part("n", ["320x568"], {}, {}, async ({v, p, T, shot}) => {
 	const c = await at();
 	T(`after a dialog as well: ${c.list} px high`, c.gap > 0 && c.gap < 20 && Math.abs(c.list - a.list) < 3, JSON.stringify([a, c]));
 	await shot("list");
+});
+await part("o", ["1280x800"], {city: true, seat: -1}, {}, async ({v, p, T, shot}) => {
+	const card = '#plList [data-k="m:grand"]',
+		press = async (slip, meanwhile) => {
+			if (!(await p.evaluate(() => document.querySelector("#bcard").hidden))) await p.keyboard.press("Escape");
+			if (await p.evaluate(() => document.querySelector("#places").hidden)) await v.tap("#placeChip");
+			await v.until(q => document.querySelector(q + " img")?.complete, card, 15000, "the photograph");
+			await wait(500);
+			const r = await v.box(card + " img"),
+				x = r.x + r.w / 2,
+				y = r.y + r.h / 2;
+			await p.mouse.move(x, y);
+			await p.mouse.down();
+			if (slip) await p.mouse.move(x + slip, y + 2, {steps: 3});
+			if (meanwhile) await p.evaluate(meanwhile, card);
+			await wait(120);
+			await p.mouse.up();
+			await wait(500);
+			return p.evaluate(() => !document.querySelector("#bcard").hidden);
+		};
+	T("a click on a photograph opens the card of the place", await press(0));
+	T("…also when the mouse slips eight pixels", await press(8));
+	T("…also when the photograph is exchanged in that moment", await press(0, q => {
+		const i = document.querySelector(q + " img");
+		i.outerHTML = i.outerHTML;
+	}));
+	await shot("card");
 });
 await b.close();
 srv.close();

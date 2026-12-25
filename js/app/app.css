@@ -395,6 +395,10 @@ button,input,select,textarea{
 	font:inherit;
 	color:inherit
 }
+/* A click belongs to the whole button. Else it is lost when a small picture or a word on it is exchanged while the mouse is pressed, or when the browser would rather drag the picture away */
+button *,:is(label,summary) img{
+	pointer-events:none
+}
 :is(a,button,input,select,textarea,canvas):focus-visible{
 	outline:2px solid var(--accent2);
 	outline-offset:2px
@@ -679,7 +683,7 @@ dialog.sheet{
 .btn[hidden]{
 	display:none
 }
-.btn:disabled{
+.btn:is(:disabled,[aria-disabled=true]){
 	opacity:.4;
 	cursor:default
 }
@@ -2451,7 +2455,7 @@ body:has(#coach:not([hidden])) #hint{
 	border-color:var(--mint-edge);
 	box-shadow:var(--sh-mint)
 }
-.btn:disabled,.chips button:disabled{
+.btn:is(:disabled,[aria-disabled=true]),.chips button:disabled{
 	opacity:.5;
 	box-shadow:none
 }

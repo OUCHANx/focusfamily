@@ -328,7 +328,8 @@ if (PART === "own") {
 	await tap(S, "#m-go");
 	await ok("はじめる on a visit from the town: a chair in a room, as from the town", !!(await until(() => S.evaluate(() => !__t.visiting() && __t.P.seat >= 0), 40e3)), await S.evaluate(() => JSON.stringify([__t.placeId(), __t.P.seat])));
 	await ready(S, "room");
-	await S.evaluate(() => __t.start());
+	/* a page that has stood still for seconds (a busy computer that draws a new room) lets nothing begin in the next moment */
+	await until(() => S.evaluate(() => (__t.start(), __t.S.phase === "focus")), 9e3);
 	await S.evaluate(() => __t.Visit.go(__t.Visit.open[0]));
 	await ok("while focusing nobody goes", (await said(S, "集中しているあいだは")) && !(await S.evaluate(() => __t.visiting())));
 	/* ---- who came ---- */
@@ -927,8 +928,8 @@ if (PART === "lost") {
 	const z = await uid(Z),
 		at = async u => (await sql(`select shown from homes where user_id='${u}'`))[0]?.shown,
 		empty = p => p.evaluate(async () => {
-			await __t.Wipe.phone(document.querySelector("#askB [data-w=phone]"));
-			return document.querySelector("#askB .err")?.textContent || "";
+			await __t.Wipe.phone();
+			return document.querySelector("#askB [data-e=phone]")?.textContent || "";
 		}).catch(() => "gone"),
 		fresh = async (p, u) => {
 			await until(() => p.evaluate(() => !!window.__t), 30e3);
@@ -942,7 +943,7 @@ if (PART === "lost") {
 	await W(300);
 	await shot(N, "wipe");
 	const inSight = await N.evaluate(() => {
-		const r = document.querySelector("#askB .err").getBoundingClientRect(),
+		const r = document.querySelector("#askB [data-e=phone]").getBoundingClientRect(),
 			d = document.getElementById("askD").getBoundingClientRect();
 		return r.top >= d.top && r.bottom <= d.bottom + 1 && r.height > 10;
 	});
@@ -968,18 +969,32 @@ if (PART === "lost") {
 	await Z.evaluate(() => __t.finish());
 	await until(() => Z.evaluate(() => __t.S.phase === "idle"), 9e3);
 	await ok("in the middle of a session nothing is deleted, and it is said when that is possible", /^集中が終わってから、もう一度押してください。$/.test(runs) && (await uid(Z)) === z, runs);
-	/* the server keeps us waiting: the sheet is closed and opened again meanwhile */
+	/* the server keeps us waiting: closing the sheet calls it off */
 	[mode, word] = ["hang", null];
+	const both = async p => {
+			await p.click("#askB [data-w=phone]");
+			await W(500);
+			await p.click("#askB [data-w=phone]");
+			await W(400);
+		},
+		buttons = p => p.evaluate(() => [...document.querySelectorAll("#askB [data-w]")].map(b => b.dataset.w + (b.disabled ? " off " : b.getAttribute("aria-disabled") ? " works " : " on ") + b.textContent).join());
 	await Z.evaluate(() => __t.Wipe.open());
-	const waits = empty(Z);
-	await W(500);
+	await both(Z);
+	const works = await buttons(Z);
+	await ok("while it works nothing else can be pressed, the button keeps the keyboard, and the word is said aloud", /^server off [^,]*,phone works 消しています…$/.test(works) && (await Z.evaluate(() => document.activeElement.dataset.w === "phone" && document.querySelector("#askB [data-say]").textContent === "消しています…")), works);
+	await Z.click("#askD .close");
+	await ok("closed meanwhile: a line says that nothing is deleted", !!(await until(() => said(Z, "消すのをやめました"), 3e3)));
+	/* another question of the app takes the place of the sheet: what is typed there stays */
+	await Z.evaluate(() => __t.Wipe.open());
+	await both(Z);
+	await Z.evaluate(() => __t.Ask.show("ためし", '<input id="zz">'));
+	await Z.fill("#zz", "ABCD");
+	await W(12e3);
+	await ok("…nor when another question has come in its place, and that one stays as it is", (await uid(Z)) === z && (await Z.evaluate(() => document.getElementById("zz")?.value)) === "ABCD");
 	await Z.click("#askD .close");
 	await Z.evaluate(() => __t.Wipe.open());
-	const works = await Z.evaluate(() => [...document.querySelectorAll("#askB [data-w]")].map(b => b.dataset.w + (b.disabled ? " off " : " on ") + b.textContent).join());
-	await ok("closed and opened again while it works: the sheet shows it, and no button can be pressed", /^server off [^,]*,phone off 消しています…$/.test(works), works);
-	const tells = await waits;
-	await W(1500);
-	await ok("…and it ends with the sentence, not with an empty phone", /見えたままになります/.test(tells) && (await uid(Z)) === z && !!(await Z.evaluate(() => !document.querySelector("#askB [data-w=phone]").disabled)), tells);
+	const again = await buttons(Z);
+	await ok("…opened again the sheet stands as at the beginning", /^server on [^,]*,phone on この[^,]*も消す$/.test(again), again);
 	word = null;
 	/* this one has never heard how it is (a new phone, and no connection since): it does not say that there is nothing */
 	mode = "cut";

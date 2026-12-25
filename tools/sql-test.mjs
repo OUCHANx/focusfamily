@@ -24,6 +24,9 @@ const SAME13={
   'changing the seat keeps the running session':w=>[w[0],{...w[1],dream:'医者になる'}],
 };
 const DREAM=M13?`(select dream from people where people.user_id=seat_claims.user_id)`:'dream';   /* schema13.sql keeps the dream apart from the seats */
+/* many records below are from the last two hours. In the first three hours of a month (it begins at 04:00 in Japan, at 00:00 world time in the files up to schema12.sql) those belong
+   to the month before, and the lists of the month would be empty: then this test runs with a clock that is three hours behind (the database asks the same clock) */
+{const now=Date.now.bind(Date),young=h=>(d=>d.getUTCDate()===1&&d.getUTCHours()<3)(new Date(now()+h*36e5));if(young(0)||young(5))globalThis.Date=class extends Date{constructor(...a){a.length?super(...a):super(now()-108e5)}static now(){return now()-108e5}}}
 const db=new PGlite();let fail=0;
 const ok=(name,got,want)=>{if(M13&&name in SAME13)want=typeof SAME13[name]==='function'?SAME13[name](want):SAME13[name];const p=JSON.stringify(got)===JSON.stringify(want);if(!p)fail++;console.log(`${p?'ok  ':'FAIL'} ${name}${p?'':` → got ${JSON.stringify(got)}, want ${JSON.stringify(want)}`}`)};
 await boot(db);

@@ -40,7 +40,7 @@ const make = new Function(...NAMES, src.slice(from, to) + "\nreturn Visit;");
 const sheet0 = house.indexOf("\nconst Wipe = {") + 1,
 	sheet1 = house.indexOf("\n};", sheet0) + 3,
 	sheetOf = new Function(
-		..."Visit Presence store Backup $ t STORE_PRE uid isKey localStorage sessionStorage location Lock Safe navigator setTimeout".split(" "),
+		..."Visit Presence store Backup $ msg t STORE_PRE uid isKey localStorage sessionStorage location Lock Safe navigator setTimeout".split(" "),
 		house.slice(sheet0, sheet1) + "\nreturn Wipe;"
 	);
 /* the first moment after sleep */
@@ -537,11 +537,12 @@ const frozen = (away, x) => (away(x), (x.frozen = true)),
 	},
 	/* … and the sheet around it: what it says, and whether everything is gone in the end */
 	sheet = d => {
-		const o = {said: [], gone: false, busy: false},
+		const o = {said: [], line: "", gone: false, busy: false, shown: false},
 			none = {setItem() {}, removeItem() {}},
 			{Presence, navigator, setTimeout} = d.a.world,
 			W = sheetOf(
-				...[d.a.V, Presence, {get: () => null}, {busy: () => o.busy}, () => ({querySelectorAll: () => [], querySelector: () => null}), k => k, "", () => "g", () => false, none, none],
+				...[d.a.V, Presence, {get: () => null}, {busy: () => o.busy}, () => ({open: o.shown, querySelectorAll: () => [], querySelector: () => (o.shown ? {} : null)})],
+				...[k => ((o.line = k), d.say(`a line says ${k}`)), k => k, "", () => "g", () => false, none, none],
 				{
 					replace() {
 						o.gone = true;
@@ -553,8 +554,9 @@ const frozen = (away, x) => (away(x), (x.frozen = true)),
 				...[{on: false}, {on: true}, navigator, setTimeout]
 			);
 		Object.assign(W, {draw() {}, err: k => (o.said.push(k), d.say(`the sheet says ${k}`))});
-		o.open = () => W.open();
-		/* while a button is at work the others are off, also on a sheet that has been closed and opened again */
+		o.open = () => ((o.shown = true), W.open());
+		o.close = () => ((o.shown = false), W.halt?.());
+		/* while a button is at work it cannot be pressed again */
 		o.press = async ms => {
 			if (!W.run) W.phone({});
 			await d.wait(ms);
@@ -851,22 +853,57 @@ const frozen = (away, x) => (away(x), (x.frozen = true)),
 			if (!o.gone || o.said.length !== 1) d.bad.push("the student cannot delete the data of the device");
 			d.srv.on = false;
 		}],
-		["… the server gives no answer, and the sheet is closed and opened again meanwhile: nothing goes without one more press after the sentence", async d => {
+		["… the server gives no answer, and the sheet is closed meanwhile: that calls it off. Opened again it takes one press for the sentence and one more", async d => {
 			d.press(d.a, true);
 			await d.wait(3e3);
 			d.a.online = false;
 			d.legs.push(...Array(8).fill(9e3));
 			const o = sheet(d);
 			await o.press(4e3);
+			o.close();
+			await d.wait(60e3);
+			if (o.gone || o.said.length || o.line !== "wpStop") d.bad.push(`closed, and ${o.gone ? "deleted all the same" : "not said that it stays"}`);
+			d.line.up = d.a.online = false;
 			o.open();
-			await o.press(60e3);
+			await o.press(20e3);
 			if (o.gone || o.said.length !== 1) d.bad.push(`${o.gone ? "deleted" : "not deleted"}, said ${o.said.length} times`);
-			d.line.up = false;
 			await o.press(20e3);
 			if (!o.gone) d.bad.push("the student cannot delete the data of the device");
 			d.srv.on = false;
 		}],
-		["… the sheet is closed meanwhile, and a session begins: nothing is deleted", async d => {
+		["the data are being deleted, and the sheet is closed at once: nothing is deleted, and the home opens again", async d => {
+			d.press(d.a, true);
+			await d.wait(3e3);
+			const o = sheet(d);
+			await o.press(150);
+			o.close();
+			await d.wait(60e3);
+			if (o.gone || o.line !== "wpStop") d.bad.push(`closed, and ${o.gone ? "deleted all the same" : "not said that it stays"}`);
+			if (!d.srv.on) d.bad.push("the home does not open again");
+		}],
+		["… closed, opened again and pressed again while the first one is still under way: it is deleted once, and the home is closed", async d => {
+			d.press(d.a, true);
+			await d.wait(3e3);
+			const o = sheet(d);
+			await o.press(150);
+			o.close();
+			await d.wait(50);
+			o.open();
+			await o.press(20e3);
+			if (!o.gone || o.said.length || d.srv.on) d.bad.push(`${o.gone ? "deleted" : "not deleted"}, said: ${o.said}, and the home is ${d.srv.on ? "open" : "closed"}`);
+		}],
+		["見せる, the data are deleted a moment later, and the phone sleeps for twenty seconds in that very moment: nothing opens the home", async d => {
+			d.press(d.a, true);
+			await d.wait(110);
+			const o = wipes(d);
+			await d.wait(20);
+			frozen(d.away, d.a);
+			await d.wait(19.5e3);
+			d.back(d.a);
+			await d.wait(60e3);
+			if (o.said !== "") d.bad.push(`the data are not deleted (${o.said})`);
+		}],
+		["the data are being deleted, and a shared start begins a session: nothing is deleted", async d => {
 			d.press(d.a, true);
 			await d.wait(3e3);
 			const o = sheet(d);

@@ -161,8 +161,10 @@ const Visit = {
 	},
 	/* who is no friend any more: the home is closed at once, and whoever is there goes home */
 	drop(ok) {
-		this.open = this.open.filter(ok);
-		this.openWas = 0;
+		const l = this.open.filter(ok);
+		/* only then the list has to be drawn anew: a click on it would be lost in that moment */
+		if (l.length < this.open.length) this.openWas = 0;
+		this.open = l;
 		if (this.of && !ok(this.of.handle)) this.end();
 	},
 	/* the lock for families, another account */
@@ -584,9 +586,9 @@ const Visit = {
 				)
 			)
 				break;
-			/* what another tab has sent just before it knew of this is heard a moment later */
+			/* what another tab has sent just before it knew of this is heard a moment later. Slept for longer than the mark holds: once more, for a 見せる that slept as well goes on now */
 			await store.doubt();
-			ok = this.shutUp;
+			ok = this.shutUp && this.goes(this.mem);
 		}
 		/* it did not work, and perhaps the student leaves it at that: then everything is as it was */
 		if (!ok) this.keep({bye: 0});

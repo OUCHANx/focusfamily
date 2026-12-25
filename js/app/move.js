@@ -409,6 +409,8 @@ Object.assign(I18N.ja, {
 	wp1Moved:
 		"この{dev}のデータは、サーバーでは新しいスマホのものになっています。消すときは、新しいスマホの「設定」から消してください。",
 	wp1Off: "つながっているときに消せます。",
+	wp1No:
+		"サーバーから返事がありませんでした。電波のよい所で、もう一度「サーバーのデータをすべて消す」を押してください。",
 	wp2: "2. この{dev}のデータ",
 	wp2P: "記録、キャラクター、マイホーム、あかり、設定を、すべて消します。もとには戻せません。",
 	wp2First:
@@ -421,6 +423,7 @@ Object.assign(I18N.ja, {
 	wp2Go: "この{dev}のデータも消す",
 	wpBack: "つながりました。いまは1も押せます。この{dev}のデータだけを消すときは、もう一度押してください。",
 	wpBusy: "集中が終わってから、もう一度押してください。",
+	wpStop: "消すのをやめました。この{dev}のデータは、そのままです。",
 	wpKeep: "残しておきたい記録があるときは、先に「データを書き出す」を使ってください。",
 	wpLock: "データを消すには、おうちの人の番号がいります。",
 	m_wpAll: "この{dev}のデータを消しました"
@@ -463,21 +466,38 @@ const Wipe = {
 			if (await giveFile(x.f, onIos())) say.textContent = (x.why ? t(x.why) : "") + t("xpOk");
 		};
 	},
-	/* the button that is at work, and its word meanwhile: only one at a time. It goes on when the sheet is closed, and a sheet that is opened again shows it */
+	/* the button that is at work, and its word meanwhile: only one at a time. 1 is on its way to the server and goes on when the sheet is closed; a sheet that is opened again shows it */
 	run: null,
+	/* The button keeps the keyboard, and the word is said aloud */
 	work(k, say) {
 		this.run = [k, say];
-		const b = $("askB")?.querySelector(`[data-w=${k}]`);
-		if (!b) return;
-		for (const x of $("askB").querySelectorAll("button")) x.disabled = true;
-		b.textContent = t(say);
+		if (!this.up) return;
+		for (const x of $("askB").querySelectorAll("[data-w]"))
+			if (x.dataset.w === k) {
+				x.setAttribute("aria-disabled", "true");
+				x.textContent = t(say);
+			} else x.disabled = true;
+		$("askB").querySelector("[data-say]").textContent = t(say);
 	},
-	/* it is not deleted this time: the sheet as it is now, and why */
-	stays(why) {
+	/* this sheet is on the screen, and no other question of the app has taken its place */
+	get up() {
+		return !!$("askD")?.open && !!$("askB").querySelector("[data-w]");
+	},
+	/* it is not deleted this time: the sheet as it is now, and why, under the button k. Whoever has gone on to something else hears it in a line and keeps what is on the screen */
+	stays(why, k) {
 		this.run = null;
+		if (!this.up) return msg(why);
 		this.draw();
-		this.err(why);
+		this.err(why, k);
 	},
+	/* the sheet was closed: 2 has not deleted anything yet as long as its button speaks, so that calls it off */
+	turn: null,
+	halt() {
+		if (this.run?.[0] !== "phone") return;
+		this.run = this.turn = null;
+		msg("wpStop");
+	},
+	shut: () => Wipe.halt(),
 	/* there is something on the server that this device can delete */
 	get there() {
 		return Safe.on && !Presence.left;
@@ -490,49 +510,70 @@ const Wipe = {
 	},
 	btn: (k, x) =>
 		`<div class="askacts"><button type="button" class="btn danger" data-w="${k}">${esc(t(x))}</button></div>`,
+	/* Can 1 be pressed? No answer the last time: then it can, whatever the page thinks of its connection. When everything is gone and only the answer got lost, the server knows this account no longer, and that looks like no connection */
+	lost: false,
+	get can() {
+		return Presence.online || this.lost;
+	},
 	/* the button of 1, and only its line without a connection */
-	one: () => (Presence.online ? Wipe.btn("server", "wp1Go") : `<p class="note">${esc(t("wp1Off"))}</p>`),
+	one: () => (Wipe.can ? Wipe.btn("server", "wp1Go") : `<p class="note">${esc(t("wp1Off"))}</p>`),
 	/* once a second (Presence): the connection comes and goes while the sheet is open */
 	line() {
 		const d = $("askB")?.querySelector("[data-one]"),
-			on = String(Presence.online);
+			on = String(this.can);
 		if (!d || this.run || d.dataset.one === on) return;
+		const here = d.contains(document.activeElement);
 		d.dataset.one = on;
 		d.innerHTML = this.one();
+		if (here) (d.querySelector("button") || d).focus();
 	},
 	draw(done) {
 		const mark = store.get("mark", null)?.k;
 		Ask.show(
 			t("dtWipe"),
-			(done ? "" : `<p>${esc(t("wpKeep"))}</p>`) +
+			`<p class="vh" role="status" data-say></p>` +
+				(done ? "" : `<p>${esc(t("wpKeep"))}</p>`) +
 				(Safe.on || Presence.left
 					? `<h3>${esc(t("wp1"))}</h3>` +
 						(Presence.wiped
 							? `<p role="status">${esc(t("wp1Ok"))}</p>`
 							: Presence.left
 								? `<p>${esc(t("wp1Moved"))}</p>`
-								: `<p>${esc(t("wp1P"))}</p><p class="note">${esc(t("wp1N"))}</p><div data-one="${Presence.online}">${this.one()}</div>`) +
+								: `<p>${esc(t("wp1P"))}</p><p class="note">${esc(t("wp1N"))}</p><div data-one="${this.can}" tabindex="-1" aria-live="polite">${this.one()}</div><p class="msg err" role="alert" data-e="server"></p>`) +
 						`<h3>${esc(t("wp2"))}</h3>`
 					: "") +
-				`<p>${esc(t("wp2P"))}${mark ? esc(t("wp2Mark")) : ""}</p>${this.there ? `<p class="note">${esc(t("wp2First"))}</p>` : ""}${this.btn("phone", "wp2Go")}<p class="msg err" role="alert"></p>`
-		);
+				`<p>${esc(t("wp2P"))}${mark ? esc(t("wp2Mark")) : ""}</p>${this.there ? `<p class="note">${esc(t("wp2First"))}</p>` : ""}${this.btn("phone", "wp2Go")}<p class="msg err" role="alert" data-e="phone"></p>`
+		).addEventListener("close", this.shut);
 		$("askB").onclick = e => {
 			const x = e.target.closest("[data-w]");
-			if (x) Ask.twice(x, t("wp1Sure"), () => this[x.dataset.w]());
+			if (x && !this.run) Ask.twice(x, t("wp1Sure"), () => this[x.dataset.w]());
 		};
 		if (this.run) this.work(...this.run);
 	},
-	err(k) {
-		const e = $("askB").querySelector(".err");
+	/* why, under the button that was pressed: a sentence that says 「もう一度」 must not stand at the other one */
+	err(why, k = "phone") {
+		const e = $("askB").querySelector(`[data-e=${k}]`);
 		if (!e) return;
-		e.textContent = t(k);
-		/* the sheet has just been drawn anew and stands at its top again: the sentence is below its last button */
+		e.textContent = t(why);
+		/* the sheet has just been drawn anew and stands at its top again */
 		e.scrollIntoView({block: "nearest"});
 	},
 	async server() {
 		this.work("server", "wp1Doing");
-		const {data, error} = await Friends.rpc("delete_my_account").catch(e => ({error: e}));
-		if (error || data !== "ok") return this.stays("mvNet");
+		/* An answer can get lost when everything is gone already. Whoever asks again hears "ok" then, too: not through Friends.rpc, which asks nothing while the page believes there is no connection */
+		for (let i = 0; ; i++) {
+			const {data, error} = await Presence.sb.rpc("delete_my_account").then(
+				r => Presence.heard(r),
+				e => ({error: e})
+			);
+			if (!error && data === "ok") break;
+			if (i > 1) {
+				this.lost = true;
+				return this.stays("wp1No", "server");
+			}
+			await new Promise(r => setTimeout(r, 1500));
+		}
+		this.lost = false;
 		store.set("wiped", Date.now());
 		Presence.wiped = true;
 		Presence.moveOn();
@@ -543,15 +584,22 @@ const Wipe = {
 		Net.render();
 		Safe.card();
 		this.run = null;
-		this.draw(true);
+		if (this.up) this.draw(true);
+		else msg("wp1Ok");
 	},
 	/* nothing of this app stays in the browser, except the mark of a stop */
 	async phone() {
 		if (Backup.busy()) return this.err("wpBusy");
+		const turn = (this.turn = {}),
+			off = () => {
+				if (this.turn === turn && !this.up) this.halt();
+				return this.turn !== turn;
+			};
 		/* the connection may have just come back, and the page does not know it yet. Then 1 can be pressed now, and that is said once: what stays on the server nobody could delete later */
 		if (this.there && !Presence.online && navigator.onLine) {
 			this.work("phone", "netDoing");
 			await Promise.race([Presence.retry(), new Promise(r => setTimeout(r, 10e3))]);
+			if (off()) return;
 			if (Presence.online && !this.back) {
 				this.back = true;
 				return this.stays("wpBack");
@@ -560,13 +608,14 @@ const Wipe = {
 		this.work("phone", "wp1Doing");
 		const open = await Visit.bye(),
 			line = Presence.online ? "on" : "off";
+		if (off()) return;
 		/* friends could still see the home, and nobody could close it any more: said once, the next time it goes on. Said without a connection it is said again when there is one now and it did not work all the same:
 		   the sentence itself advises to try it with a connection */
 		if (open && (!this.told || (this.told === "off" && line === "on"))) {
 			this.told = line;
 			return this.stays(open);
 		}
-		/* the sheet was closed meanwhile, and a session has begun */
+		/* a shared start has begun a session meanwhile */
 		if (Backup.busy()) return this.stays("wpBusy");
 		const mark = store.get("mark", null)?.k;
 		/* the empty shell that a moved account leaves behind */
@@ -578,6 +627,7 @@ const Wipe = {
 				),
 				new Promise(r => setTimeout(r, 4e3))
 			]);
+		if (off()) return;
 		store.reloading = true;
 		try {
 			/* other open tabs hear of it first and write nothing back */

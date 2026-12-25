@@ -11,7 +11,7 @@
      /mock/net?mode=ok|down|slow|limit|over  down: every request answers 503; slow: every request takes 30 s; limit: signing in and asking for a new pass answer 429; over: every sign-in of before is over
      /mock/aged?user=<id>               the hour of the passes that this user has now is over: 401 "JWT expired", as a real server says it, until a new one has been fetched */
 import {PGlite} from '@electric-sql/pglite';import http from 'http';import crypto from 'crypto';import {schemaFiles,sqlOf,boot} from './sql-env.mjs';
-const db=new PGlite(),PORT=+(process.argv[3]||process.env.MOCK_PORT)||8790,upTo=process.argv[2]||process.env.FF_SQL_MAX||'';await boot(db);
+const db=new PGlite(),PORT=+(process.argv[3]||process.env.MOCK_PORT||8790),upTo=process.argv[2]||process.env.FF_SQL_MAX||'';await boot(db);
 const files=schemaFiles(upTo);for(const f of files)await db.exec(sqlOf(f));
 const b64=o=>Buffer.from(JSON.stringify(o)).toString('base64url');
 const SETOF=new Set(['list_friends','take_gifts','room_messages_since','friends_month','list_plans','my_groups','find_groups','my_blocks']);
@@ -63,4 +63,4 @@ http.createServer(async(req,res)=>{if(req.method==='OPTIONS')return send(res,204
     if(t){if(req.method!=='GET')return send(res,201,[]);const conds=[],vals=[];for(const [k,v] of q){if(k==='select'||!/^\w+$/.test(k))continue;const [op,...rest]=v.split('.');vals.push(skew&&k==='updated_at'?new Date(Date.parse(rest.join('.'))-skew).toISOString():rest.join('.'));conds.push(`${k} ${op==='gt'?'>':'='} $${vals.length}`)}
       const r=await asUser(uid,`select * from public.${t[1]}${conds.length?' where '+conds.join(' and '):''}`,vals);return send(res,200,r.rows)}
     send(res,404,{})}catch(e){console.log('ERR',req.url,e.message);const[st,code]=CODES[e.code]||[400,e.code||'P0001'];send(res,st,{message:e.message,code})}
-}).listen(PORT,()=>console.log(`mock on ${PORT} (${files.at(-1)})`));
+}).listen(PORT,function(){console.log(`mock on ${this.address().port} (${files.at(-1)})`)});

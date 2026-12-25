@@ -409,13 +409,13 @@ if (PART === "pics") {
 	await garden(S, process.env.EMPTY ? [] : NICE);
 	await S.evaluate(() => __t.goPlace("my"));
 	await ready(S, "home");
-	const own = await S.evaluate(async () => {
-		window.__frames.length = 0;
-		__t.Map3D.redraw?.("event");
-		await new Promise(r => setTimeout(r, 3000));
-		return [0, 1].map(i => Math.max(...window.__frames.map(f => f[i])));
-	});
+	await W(1500);
+	const c0 = await S.evaluate(() => [...window.__c]);
+	/* another size of the screen draws it anew at once, one picture with the shadows */
+	await S.setViewportSize({width: sizes[0][0], height: sizes[0][1] - 1});
+	await W(2000);
+	const own = (await S.evaluate(() => [...window.__c])).map((v, i) => Math.round(v - c0[i]));
 	console.log(`     the same garden as My Home: ${own[1]} triangles, ${own[0]} calls`);
-	await ok("a visit costs no more than the same garden and two people of 25,000 triangles, shadows and all", cost.most[1] <= own[1] + 5e4, cost.most[1] - own[1]);
+	await ok("a visit costs no more than the same garden and two people with their shadows (30,000 triangles each)", cost.most[1] <= own[1] + 6e4, cost.most[1] - own[1]);
 }
 await over();

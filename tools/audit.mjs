@@ -4,7 +4,7 @@
    - tap targets (44px on touch widths ≤ 768, 24px otherwise)
    - icon-only controls without a name, inputs without a label, buttons covered by the bottom bar
    Usage: cd tools && node audit.mjs [widths=320,375,...]  → tools/shots/audit/report.json + index.html      TONE=night the dark colours, THEME=sakura|lavender|mint another colour set, DPR=2 sharp pictures */
-import fs from 'fs';import path from 'path';import {ROOT,site,launch} from './lib/app.mjs';
+import fs from 'fs';import path from 'path';import {ROOT,site,launch,ready,still} from './lib/app.mjs';
 const OUT=path.join(ROOT,'tools','shots','audit');fs.rmSync(OUT,{recursive:true,force:true});fs.mkdirSync(OUT,{recursive:true});
 const WIDTHS=(process.argv[2]||'320,375,390,768,1024,1280,1440,1920').split(',').map(Number),H={320:640,375:812,390:844,768:1024,1024:768,1280:800,1440:900,1920:1080};
 const srv=site();
@@ -46,12 +46,12 @@ for(const w of WIDTHS){const touch=w<=768;const ctx=await b.newContext({viewport
   await ctx.addInitScript(([TH,TONE])=>{if(localStorage.getItem('focusfamily.v1.prefs'))return;const now=Date.now(),d=864e5;localStorage.setItem('focusfamily.v1.prefs',JSON.stringify({nick:'テスト',onboarded:true,helloD:'2999-12-31',avatar:{hair:1,hc:0,skin:0},city:true,map:'grand',seat:-1,hintN:9,closetOpen:true,theme:TH,tone:TONE,exams:[{name:'共通テスト',date:new Date(now+60*d).toISOString().slice(0,10)}]}));
     localStorage.setItem('focusfamily.v1.mycity',JSON.stringify({items:[],inv:{flower:2},akari:420,coins:60,seeded:true,starter:true,kkGift:true,nk:1}));localStorage.setItem('focusfamily.v1.sessions',JSON.stringify([0,1,3].map((k,i)=>({id:'s'+k,start:now-k*d-36e5,end:now-k*d-18e5,min:[35,50,25][i],subj:'',subjName:'英語',cat:'lang',memo:'',mode:25,pauses:0,pausedMin:0,leaves:0,seat:3,map:'grand'}))))},[process.env.THEME||'cream',process.env.TONE||'day']);
   const p=await ctx.newPage();/* LETTERS=200: how the screens look for somebody whose browser writes twice as large */if(process.env.LETTERS){const c=await ctx.newCDPSession(p);await c.send('Page.setFontSizes',{fontSizes:{standard:+process.env.LETTERS*.16,fixed:+process.env.LETTERS*.13}})}const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
-  await p.goto(URL0+'#room');await W(6500);const js=f=>p.evaluate(f);const close=()=>js(()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());for(const id of['drawer','reward','bcard','places','friends'])document.getElementById(id)&&(document.getElementById(id).hidden=true)});await close();
-  const steps=[['町',()=>{}],['場所',()=>js(()=>document.getElementById('placeChip').click())],['建物カード',()=>js(()=>document.querySelector('#places button[data-k="m:grand"]').click())],
+  await p.goto(URL0+'#room');await ready(p,'town');const js=f=>p.evaluate(f);const close=()=>js(()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());for(const id of['drawer','reward','bcard','places','friends'])document.getElementById(id)&&(document.getElementById(id).hidden=true)});await close();
+  const steps=[['町',()=>still(p)],['場所',()=>js(()=>document.getElementById('placeChip').click())],['建物カード',()=>js(()=>document.querySelector('#places button[data-k="m:grand"]').click())],
     ['友だち',async()=>{await close();await js(()=>document.getElementById('b-friends').click())}],['その他',async()=>{await close();await js(()=>document.getElementById('b-info').click())}],
     ['クエスト',async()=>{await close();await js(()=>document.querySelector('#drawer [data-go=quest]').click())}],['ストア',async()=>{await close();await js(()=>document.querySelector('#drawer [data-go=store]').click())}],
     ['カレンダー',async()=>{await close();await js(()=>document.querySelector('#drawer [data-go=cal]').click())}],
-    ['部屋',async()=>{await close();await js(()=>location.hash='#room');await W(400);await js(()=>{document.getElementById('placeChip').click();document.querySelector('#places button[data-k="m:grand"]').click();document.querySelector('#bcard .go').click()});await W(8500);await close()}],
+    ['部屋',async()=>{await close();await js(()=>location.hash='#room');await W(400);await js(()=>{document.getElementById('placeChip').click();document.querySelector('#places button[data-k="m:grand"]').click();document.querySelector('#bcard .go').click()});await ready(p,'room:grand');await still(p);await close()}],
     ['部屋・人のプロフィール',async()=>{await js(()=>{const sel=window.__ff.select,{occ}=window.__ff.Map3D.seatInfo();const k=occ.findIndex(Boolean);if(k>=0)sel(k)});await W(400)}],
     ['部屋・チャット',async()=>{await js(()=>{document.getElementById('prof').hidden=true;document.getElementById('b-chat')?.click()});await W(400)}],
     ['着席・タイマー',async()=>{await js(()=>document.getElementById('m-go').click());await W(2500);await close();await js(()=>document.getElementById('b-start').getClientRects().length||document.getElementById('b-sess').click())}],

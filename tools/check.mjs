@@ -5,7 +5,7 @@
    LIGHT=1 starts the 3D in the light quality (for machines without a graphics chip, see tap.mjs).
    Usage: cd tools && npm i && node check.mjs            (uses the installed Google Chrome)
           CHROME=/path/to/chrome node check.mjs          (any other Chromium) */
-import {ROOT,launch,site} from './lib/app.mjs';import {RULE,english,writtenEnglish} from './japanese.mjs'; /* what may stand on the screen in Latin letters: one list, also for dictcheck.mjs */
+import {ROOT,launch,ready,site,still} from './lib/app.mjs';import {RULE,english,writtenEnglish} from './japanese.mjs'; /* what may stand on the screen in Latin letters: one list, also for dictcheck.mjs */
 import {whole} from './parts.mjs';import {SEE,seen} from './see.mjs';import {light} from './tap.mjs';import fs from 'fs';import path from 'path';
 const OUT=path.join(ROOT,'tools','shots');
 fs.rmSync(OUT,{recursive:true,force:true});fs.mkdirSync(OUT,{recursive:true});
@@ -46,9 +46,9 @@ for(const [dev,vp] of[['pc',{width:1280,height:800}],['phone',{width:390,height:
     const file=`${dev}-${String(report.filter(r=>r.dev===dev).length+1).padStart(2,'0')}-${name}.png`;await page.screenshot({path:path.join(OUT,file)});
     const s=await page.evaluate(SCAN);const e=[s.error,miss.length?`nothing to press: ${miss.join(', ')}`:'',shut?`this screen did not open (${see})`:''].filter(Boolean).join(' / ');if(e)s.error=e;
     s.latin=s.latin.filter(x=>english(x.replace(/^(placeholder|aria-label|title|alt): /,''),RULE)).map(x=>x.slice(0,50));report.push({dev,name,file,...s})};
-  await page.goto(URL0+'#room');await W(6500);await closeAll();
+  await page.goto(URL0+'#room');await ready(page,'town');await closeAll();
   const steps=[
-    ['町',async()=>{}],
+    ['町',()=>still(page)],
     ['すべての場所',async()=>{await clickJS('#placeChip')}],
     ['建物カード',async()=>{await clickJS('#places button[data-k="m:grand"]')}],
     ['友だち',async()=>{await closeAll();await clickJS('#b-friends')}],
@@ -59,7 +59,7 @@ for(const [dev,vp] of[['pc',{width:1280,height:800}],['phone',{width:390,height:
     ['クローゼット',async()=>{await clickJS('#storeTabs [data-st="closet"]')}],
     ['カレンダー',async()=>{await closeAll();await clickJS('#drawer [data-go=cal]')}],
     ['部屋に入る',async()=>{await closeAll();await clickJS('#placeChip');await clickJS(`#places button[data-k="m:${ROOM}"]`);await W(300);await clickJS('#bcard .go');await W(700)}],
-    ['部屋',async()=>{await W(7000);await closeAll();await clickJS('#m-go');await W(1800);await clickJS('#b-setBack');await W(600)}],
+    ['部屋',async()=>{await ready(page,'room:'+ROOM);await closeAll();await clickJS('#m-go');await W(1800);await clickJS('#b-setBack');await W(600)}],
     ['スピーカー',async()=>{await clickJS('#drawer [data-go=music]')}],
     ['タイマー準備',async()=>{await clickJS('#b-sess')}],
     ['集中中',async()=>{await clickJS('#b-start');await W(1200)}],
@@ -68,7 +68,7 @@ for(const [dev,vp] of[['pc',{width:1280,height:800}],['phone',{width:390,height:
     ['ごほうび',async()=>{await clickJS('#sleep');await page.evaluate(async()=>{const r=Date.now.bind(Date),e=document.getElementById('b-end'),press=()=>{if(!e.hidden)e.click()};Date.now=()=>r()+27*60e3;press();await new Promise(x=>setTimeout(x,500));press();Date.now=r});await W(800)}],
     ['見取り図',async()=>{await closeAll();await clickJS('#b-view');await W(800)}],
     ['プロフィール',async()=>{await clickJS('#b-view');await W(600);await clickJS('#placeChip');await W(600);/* the list of who is here is drawn when the sheet is open */await page.evaluate(()=>{[...document.querySelectorAll('#people button')].find(b=>!b.textContent.includes('あなた'))?.click();document.getElementById('places').hidden=true})}],
-    ['マイホーム',async()=>{await closeAll();await clickJS('#drawer [data-go=home]');await W(5500);await closeAll()}],
+    ['マイホーム',async()=>{await closeAll();await clickJS('#drawer [data-go=home]');await ready(page,'home');await closeAll()}],
     ['机に座る',async()=>{await page.evaluate(()=>[...document.querySelectorAll('#tags .tag')].find(b=>b.textContent.includes('机に座る'))?.click());await W(800)}],
     ['キャラ作成',async()=>{await page.evaluate(()=>document.getElementById('b-cc').click())}],
     ['記録',async()=>{await closeAll();await page.evaluate(()=>location.hash='#log')}],

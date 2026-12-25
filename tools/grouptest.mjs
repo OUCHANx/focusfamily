@@ -1,6 +1,6 @@
 /* Groups across two users against the local stand-in (node mock-supabase.mjs must be running on 8790, or on MOCK_PORT for both): node grouptest.mjs (CHROME=/path for another Chromium, SLOW=2.5 waits longer on a busy machine)
    A makes a group and a plan; B opens A's invite link (?g=CODE), joins, joins the plan. Screenshots on PC and phone. */
-import {ROOT,launch,site} from './lib/app.mjs';import http from 'http';import fs from 'fs';import path from 'path';
+import {ROOT,launch,ready,site} from './lib/app.mjs';import http from 'http';import fs from 'fs';import path from 'path';
 const OUT=path.join(ROOT,'tools','shots');fs.mkdirSync(OUT,{recursive:true});
 const srv=site({api:`http://localhost:${process.env.MOCK_PORT||8790}`});
 const port=srv.port,b=await launch(),W=ms=>new Promise(r=>setTimeout(r,ms*(+process.env.SLOW||1))),errs=[];
@@ -9,7 +9,7 @@ const user=async(host,nick,vp,q='')=>{const ctx=await b.newContext({viewport:vp,
   const p=await ctx.newPage();p.on('pageerror',e=>errs.push(nick+': '+e.message));p.on('dialog',d=>d.accept());await p.goto(`http://${host}:${port}/index.html${q}`);return p};
 const tap=async(p,sel)=>{await p.waitForSelector(sel,{state:'attached',timeout:60000});return p.evaluate(s=>document.querySelector(s).click(),sel)};
 const openGroups=async p=>{await p.evaluate(()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());document.getElementById('b-friends').click()});await W(800);await tap(p,'#friends [data-t=gr]');await W(1200)};
-const A=await user('localhost','あお',{width:1280,height:800});await W(9000);
+const A=await user('localhost','あお',{width:1280,height:800});await ready(A);
 await openGroups(A);await A.screenshot({path:path.join(OUT,'group-empty.png')});
 await tap(A,'[data-a=gmode][data-m=new]');await W(300);await A.fill('#gN','朝の数学部');await A.screenshot({path:path.join(OUT,'group-new.png')});
 await tap(A,'[data-a=gcreate]');await A.waitForSelector('.gcode',{state:'attached',timeout:60000});await W(500);

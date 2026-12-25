@@ -241,7 +241,7 @@ for (const w of [320, 390]) {
 	await v.ctx.close();
 	/* a room with a blackboard: its letters can come while the room is still being built */
 	const c = await app(T, {prefs: {...BASE, look: "retro", map: "class"}}, 390, 844, "#room");
-	await wait(6000);
+	await c.until(() => document.documentElement.dataset.ready || document.querySelector("#no3d"), null, 90000, "the room or the card without 3D");
 	ok("the blackboard in pixel letters: no mistakes in the program", c.errs, []);
 	await c.ctx.close();
 }

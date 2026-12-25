@@ -3,7 +3,7 @@
    Run: CHROME=/opt/pw-browsers/chromium node pageshots.mjs [town town-night room week] */
 import fs from "fs";
 import path from "path";
-import {ROOT, serve, launch, visitor, wait} from "./tap.mjs";
+import {ROOT, serve, launch, still, visitor, wait} from "./tap.mjs";
 const OUT = path.join(ROOT, "assets", "pages"),
 	want = process.argv.slice(2),
 	srv = serve(),
@@ -54,9 +54,10 @@ const save = ({shift, ...o}) => {
 	},
 	open = async (arg, hash, h = 650) => {
 		const v = await visitor(b, 1040, h, {init: save, arg});
-		await v.p.goto(srv.url + hash);
-		await v.until(() => !document.querySelector("#loading") && !document.querySelector("dialog[open]"), null, 90000, "the app");
-		await wait(7000);
+		await v.p.goto(srv.url + "?ff-test" + hash);
+		await v.ready();
+		await v.until(() => !document.querySelector("dialog[open]"), null, 90000, "the app");
+		await still(v.p);
 		return v;
 	};
 const go = n => !want.length || want.includes(n);

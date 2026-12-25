@@ -3,6 +3,7 @@
 import fs from "fs";
 import path from "path";
 import {fileURLToPath} from "url";
+import {ready} from "./lib/app.mjs";
 import * as T from "./scenes.mjs";
 const HERE = path.dirname(fileURLToPath(import.meta.url)), OUT = path.join(HERE, "shots", "fallback"), wait = ms => new Promise(r => setTimeout(r, ms));
 fs.mkdirSync(OUT, {recursive: true});
@@ -24,7 +25,7 @@ for (const [name, [fail, must, never, look]] of Object.entries(CASES)) {
 	await ctx.addInitScript(T.freezeInit, {scene: "town", look: look || {hair: 0, hc: 0, skin: 0}, sessions: true, at: 12});
 	const p = await ctx.newPage(); p.on("pageerror", e => problems.push("error: " + e.message));
 	await p.goto(`http://127.0.0.1:${srv.port}/index.html#room`);
-	const ready = () => p.waitForFunction(() => window.__app?.ready() && document.querySelector("#stage canvas"), null, {timeout: 90000}).catch(() => problems.push("the scene never came"));
+	const stands = what => ready(p, what).catch(e => problems.push(e.message));
 	const picture = async k => {
 		await p.evaluate(() => { document.querySelectorAll("dialog[open]").forEach(d => d.close()); window.__jump(); window.__app.Map3D.update?.(); });
 		await wait(1500);
@@ -33,7 +34,7 @@ for (const [name, [fail, must, never, look]] of Object.entries(CASES)) {
 		/* noon: the town is bright, also the plain village that stands in */
 		const light = st.slice(0, 3).reduce((a, c) => a + c.mean, 0) / 3; if (k === "town" && light < 130) problems.push(`the town is dark at noon (${light.toFixed(0)} of 255)`);
 	};
-	await ready(); await wait(1200);
+	await stands("town");
 	for (const f of must) if (!asked.includes(f)) problems.push(f + " was not asked for");
 	for (const f of never) if (asked.includes(f)) problems.push(f + " was loaded without need");
 	for (const f of new Set(asked)) if (!fail.includes(f) && asked.filter(x => x === f).length > 1) problems.push(f + " was loaded twice");
@@ -42,8 +43,8 @@ for (const [name, [fail, must, never, look]] of Object.entries(CASES)) {
 	await picture("town");
 	await p.evaluate(() => document.getElementById("placeChip").click()); await wait(400);
 	await p.evaluate(() => document.querySelector('#places button[data-k="m:cafe"]').click()); await wait(400);
-	await p.evaluate(() => document.querySelector("#bcard .go").click()); await wait(2500);
-	await ready(); await wait(1500); await picture("room");
+	await p.evaluate(() => document.querySelector("#bcard .go").click());
+	await stands("room:cafe"); await picture("room");
 	if (await p.evaluate(() => window.__app.P.city)) problems.push("the room did not open");
 	console.log(problems.length ? "FAIL" : "PASS", name, problems.join("; "));
 	if (problems.length) bad++;

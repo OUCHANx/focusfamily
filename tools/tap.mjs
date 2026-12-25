@@ -1,6 +1,6 @@
 /* Shared helpers for browser tests that behave like a student: a local server without the live database, and taps that only count when the thing under the finger really is the thing that should be tapped. */
-import {ROOT, launch, site} from "./lib/app.mjs";
-export {ROOT, launch};
+import {ROOT, launch, ready, site, still, up} from "./lib/app.mjs";
+export {ROOT, launch, ready, still, up};
 export const wait = ms => new Promise(r => setTimeout(r, ms));
 export function serve(config) {
 	const srv = site({config});
@@ -85,6 +85,10 @@ class Tapper {
 		} catch (e) {
 			throw new Error("never happened: " + (what || String(fn).slice(0, 90)));
 		}
+	}
+	/* the 3D picture stands: "town", "home", "room:cafe" (lib/app.mjs) */
+	ready(what, ms) {
+		return ready(this.p, what, ms);
 	}
 	box(sel) {
 		return this.p.evaluate(s => {

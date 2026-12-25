@@ -1,6 +1,6 @@
 /* Is the app still light enough? Reads the limits from docs/design/3d-budget.md and fails (exit 1) when a number is over its limit or a file has no line.
      node budget.mjs            everything (two browser runs, about 5 minutes)
-     node budget.mjs files      sizes of the 3D files and pictures only (no browser)
+     node budget.mjs files      sizes only: the program, the 3D files, the pictures (no browser)
      node budget.mjs visit      what a first visit loads until the town is on screen, and until the first room is
      (ROOT=<another copy of the app> measures that one)
      node budget.mjs scenes [scene ...]   triangles and draw calls of one frame in the town, My Home and every room */
@@ -8,6 +8,7 @@ import fs from "fs";
 import path from "path";
 import zlib from "zlib";
 import {fileURLToPath} from "url";
+import {DIR, order} from "./parts.mjs";
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.resolve(process.env.ROOT || path.join(HERE, "..")), DOC = path.join(HERE, "../docs/design/3d-budget.md");
 const [what = "all", ...only] = process.argv.slice(2), all = what === "all";
 /* every table row that starts with `name` and holds numbers behind it: {name: [numbers]} */
@@ -18,7 +19,27 @@ const n = x => Math.round(x).toLocaleString("en-US"), line = (name, now, unit, i
 	if (over) bad++;
 	console.log((over ? "OVER  " : "ok    ") + name.padEnd(28), n(now).padStart(10), unit.padEnd(20), max == null ? "no line in docs/design/3d-budget.md" : "limit " + n(max));
 };
+/* the program as it travels: gzipped, like GitHub Pages sends it. At the start run the parts of the list in index.html and everything they take from js/ with an import at the top; the rest comes later */
+function programSizes() {
+	const read = f => fs.readFileSync(path.join(ROOT, f)), kB = f => zlib.gzipSync(read(f)).length / 1000, chain = order(String(read("index.html")));
+	/* a copy from before the program stood in parts (ROOT=) */
+	if (!chain) return;
+	const start = new Set(), take = f => {
+		if (start.has(f)) return;
+		start.add(f);
+		for (const [, a, b] of String(read(f)).matchAll(/^[ \t]*(?:import|export)\b[^;"'()]*?(?:\bfrom\s*)?(?:"(\.[^"]+)"|'(\.[^']+)')/gm)) take(path.posix.join(path.posix.dirname(f), a || b));
+	};
+	for (const p of chain) take(`${DIR}/${p}.js`);
+	const js = fs.readdirSync(path.join(ROOT, "js"), {recursive: true}).map(f => "js/" + f.split(path.sep).join("/")).filter(f => f.endsWith(".js")),
+		places = js.filter(f => f.startsWith(DIR + "/") && !start.has(f) && !/\/(scene3d|roomkit|words-en)\.js$/.test(f)).map(f => [f, kB(f)]).sort((a, b) => b[1] - a[1]);
+	line("index.html", kB("index.html"), "kB gzipped");
+	line("program at the start", [...start].reduce((s, f) => s + kB(f), 0), `kB, ${start.size} files`);
+	for (const f of [DIR + "/app.css", DIR + "/words.js", DIR + "/scene3d.js", DIR + "/roomkit.js"]) line(f, kB(f), "kB gzipped");
+	line("largest place", places[0][1], "kB, " + path.basename(places[0][0]));
+	line("all of js/", js.reduce((s, f) => s + kB(f), 0), `kB, ${js.length} files`);
+}
 if (all || what === "files") {
+	programSizes();
 	const walk = d => fs.readdirSync(d, {withFileTypes: true}).flatMap(e => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)])), size = f => fs.statSync(path.join(ROOT, f)).size / 1000;
 	const files = ["assets", "places"].flatMap(d => walk(path.join(ROOT, d))).map(f => path.relative(ROOT, f)).filter(f => !f.endsWith(".DS_Store")), {glbInfo} = await import("./pack-glb.mjs");
 	/* a pattern line such as assets/ui/*.webp holds the sum of its files */

@@ -4,7 +4,7 @@ A student on a phone, on a train, on a data-capped plan pays for every kilobyte 
 
 ```
 cd tools
-node budget.mjs files     # sizes only, one second
+node budget.mjs files     # sizes only (program, 3D files, pictures), one second; also the check "weight" of tools/ci.mjs
 node budget.mjs visit     # what a first visit loads (browser)
 node budget.mjs scenes    # triangles and draw calls per scene (browser, about 4 minutes)
 node perf.mjs cost        # average frame of a scene left alone
@@ -25,6 +25,21 @@ Text counts gzipped, .glb, pictures and letters as they are: GitHub Pages does n
 The first visit opens in the library since 24 December 2026, so this line counts the page with that room. The files of the town come when the student first goes there: 0.85 MB more (houses 520 kB, plaza 260, library 63, plan 5), together 3.1 MB with the offline copy.
 
 Hard ceiling for the first town view: 5 MB. Of the 1.7 MB: the page 0.43 MB, 3D files 0.81 MB, letters 0.17 MB, three.js 0.22 MB, small pictures, icons and scripts 0.12 MB.
+
+## The program (kB, gzipped)
+
+What a phone has to read before it can show anything, and what each place costs on top. About a tenth of room over what stands there today: a new subject fits in, a block of code in the wrong place does not. `node tools/budget.mjs files` fails above it.
+
+| Part | Limit (kB) | Measured 2026-12-25 | Why this limit |
+|---|---|---|---|
+| `index.html` | 29 | 26 kB | markup, first picture, list of the parts. It was 530 kB while the whole program stood in it: a block of code that comes back here is seen at once. Never more than 200 kB, whatever the reason |
+| `program at the start` | 450 | 410 kB, 69 files | the parts of the list in index.html and what they take from js/: read and run before the first tap works. What only one sheet or one place needs is loaded there with `import()`, like js/week.js or js/share.js |
+| `js/app/app.css` | 67 | 60 kB | nothing is shown before it is there. `node tools/cssdead.mjs` finds rules nobody needs any more |
+| `js/app/words.js` | 13 | 12 kB | the words every screen needs; a newer part brings its own along |
+| `js/app/scene3d.js` | 82 | 75 kB | comes with the first picture, in every place |
+| `js/app/roomkit.js` | 18 | 16 kB | comes with every room: only what several rooms share |
+| `largest place` | 21 | 19 kB, myhome.js | one place is loaded at a time, so the heaviest one counts. The older village counts too |
+| `all of js/` | 800 | 725 kB, 106 files | what the offline copy may grow to; no student loads all of it at once |
 
 ## Files (kB)
 
